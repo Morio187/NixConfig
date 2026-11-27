@@ -217,6 +217,8 @@ in
   programs.direnv.enable = true; # auto-load per-project dev environments
   programs.nix-ld.enable = true; # run unpatched, non-Nix binaries
   programs.java.enable = true;
+  # Stable JDK 25 path for REA's Ghidra 12.2 (system JAVA_HOME stays on 21); same JDK the Ghidra package uses
+  environment.etc."jdk25".source = pkgsUnstable.jdk25;
 
   # Gaming
   programs.steam = {
@@ -298,6 +300,7 @@ in
     vscode
     zed-editor
     ripes         # RISC-V processor simulator
+    pkgsUnstable.ghidra  # reverse-engineering suite; REA needs >= 12.2, stable has 12.0.4
     linux-wallpaperengine  # plays Wallpaper Engine backgrounds (assets from Steam)
     github-desktop
     pkgsUnstable.jetbrains.clion
@@ -335,9 +338,28 @@ in
     jdk17
     jdk21
     gradle
-    claude-code
+    pkgsUnstable.claude-code
     nodejs        # Node.js + npm (needed by novamira CLI)
     inputs.claude-desktop.packages.${system}.default
+    # Nimbalyst: not in nixpkgs, so wrap the upstream AppImage
+    (let
+      nimbalyst = rec {
+        pname = "nimbalyst";
+        version = "0.83.0";
+        src = fetchurl {
+          url = "https://github.com/nimbalyst/nimbalyst/releases/download/v${version}/Nimbalyst-Linux.AppImage";
+          hash = "sha256-j1YU0CFfjir3YcBPgbCYRU+ItxEQRmeVN9Q6X+US3C8=";
+        };
+      };
+      contents = appimageTools.extractType2 nimbalyst;
+    in appimageTools.wrapType2 (nimbalyst // {
+      extraInstallCommands = ''
+        install -Dm444 ${contents}/nimbalyst.desktop -t $out/share/applications
+        substituteInPlace $out/share/applications/nimbalyst.desktop \
+          --replace-fail "Exec=AppRun" "Exec=nimbalyst"
+        cp -r ${contents}/usr/share/icons $out/share/
+      '';
+    }))
 
     # --- Browsers & communication ---
     pkgsUnstable.firefox
@@ -364,6 +386,17 @@ in
     # --- Media & gaming ---
     pkgsUnstable.cider-2  # Apple Music client
     pkgsUnstable.heroic   # Epic/GOG launcher
+    digital  # added by nix-shelf
+    # Python 3.13 dropped distutils; Thonny's plugin manager still imports it
+    (thonny.overridePythonAttrs (old: {
+      postPatch = (old.postPatch or "") + ''
+        substituteInPlace thonny/plugins/pip_gui.py \
+          --replace-fail "from distutils.version" "from setuptools._distutils.version"
+      '';
+    }))
+    openscad  # added by nix-shelf
+    github-cli  # added by nix-shelf
+    discord  # added by nix-shelf
   ];
 
   # ==========================================================================

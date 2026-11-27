@@ -8,6 +8,7 @@
   home.username = "lk";
   home.homeDirectory = "/home/lk";
   home.stateVersion = "25.05"; # Don't change this, it isn't the HM version you're on
+  home.sessionPath = [ "${config.home.homeDirectory}/.local/bin" ];
 
   # ==========================================================================
   # Packages
