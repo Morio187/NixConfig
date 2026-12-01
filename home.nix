@@ -1,5 +1,5 @@
 # Home Manager config for user "lk" (per-user settings and dotfiles)
-{ config, pkgs, ... }:
+{ config, pkgs, lib, ... }:
 
 {
   # ==========================================================================
@@ -14,6 +14,18 @@
   # Packages
   # ==========================================================================
   home.packages = [ pkgs.slack ];
+
+  # ==========================================================================
+  # Desktop config (Hyprland, caelestia CLI, foot, fastfetch, fish)
+  # ==========================================================================
+  # Every file under ./dotfiles is linked to ~/.config/<same path>. The links point at the
+  # repo checkout, not the Nix store, so edits apply live without a rebuild (like ./crema).
+  # Files tools write themselves (hypr/scheme/current.lua, fish_variables) stay unmanaged.
+  xdg.configFile = lib.listToAttrs (map (file:
+    let rel = lib.removePrefix "${toString ./dotfiles}/" (toString file);
+    in lib.nameValuePair rel {
+      source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/NixConfig/dotfiles/${rel}";
+    }) (lib.filesystem.listFilesRecursive ./dotfiles));
 
   # ==========================================================================
   # Default applications

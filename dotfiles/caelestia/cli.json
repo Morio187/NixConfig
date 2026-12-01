@@ -1,0 +1,7 @@
+{
+    "theme": {
+        "postHook": "dconf write /org/gnome/desktop/interface/gtk-theme \"'adw-gtk3$([ \"$SCHEME_MODE\" = dark ] && echo -dark)'\"; caelestia-icons",
+        "iconTheme": "Caelestia",
+        "enableTerm": false
+    }
+}
