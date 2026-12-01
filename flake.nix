@@ -16,12 +16,16 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # --- Desktop (Hyprland + Caelestia) ---
+    # --- Desktop (Hyprland + crema) ---
     hyprland.url = "github:hyprwm/Hyprland";
-    caelestia-shell.url = "github:caelestia-dots/shell";
-    caelestia-sddm = {
-      url = "github:ItsABigIgloo/caelestia-sddm";
-      flake = false; # plain source repo, only the theme files are used
+    quickshell = { # `qs`, the runtime crema runs on
+      url = "git+https://git.outfoxxed.me/outfoxxed/quickshell";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+    caelestia-cli = { # `caelestia` CLI: applies the colour scheme to GTK, Qt, terminals and Chrome
+      url = "github:caelestia-dots/cli";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.caelestia-shell.follows = ""; # the Caelestia shell itself is not used (only its with-shell build needs it)
     };
 
     # --- Apps not in nixpkgs ---

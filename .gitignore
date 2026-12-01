@@ -1,0 +1,5 @@
+# nixos-rebuild build output
+result
+# Third-party art (Steam Workshop), must not be published. Copied to /var/lib by configuration.nix
+sddm-crema/bonfire.gif
+__pycache__/

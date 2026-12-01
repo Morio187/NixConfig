@@ -1,0 +1,10 @@
+[SddmGreeterTheme]
+Name=crema
+Description=Coffee-shop login: bonfire behind glass, latte by day and espresso by night
+Author=lk
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+QtVersion=6
+X-SDDM-Theme-InterfaceVersion=2

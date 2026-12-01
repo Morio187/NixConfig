@@ -1,0 +1,49 @@
+//@ pragma DefaultEnv QSG_RENDER_LOOP=threaded
+//@ pragma DefaultEnv QS_NO_RELOAD_POPUP=1
+
+import QtQuick
+import Quickshell
+import qs.services
+import qs.modules.bar
+import qs.modules.launcher
+import qs.modules.session
+import qs.modules.notifs
+import qs.modules.osd
+import qs.modules.lock
+import qs.modules.control
+import qs.modules.desktop
+import qs.modules.pour
+import qs.dev
+
+// crema: a coffee-house shell. CREMA_ONLY=bar,osd loads just those parts (for testing).
+ShellRoot {
+    id: root
+
+    readonly property var only: (Quickshell.env("CREMA_ONLY") ?? "").split(",").filter(s => s)
+
+    settings.watchFiles: true
+
+    Component.onCompleted: {
+        Notifs;
+        Players;
+        Brightness;
+    }
+
+    component Part: LazyLoader {
+        required property string key
+        active: root.only.length === 0 ? key !== "swatch" : root.only.includes(key)
+    }
+
+    Shortcuts {}
+
+    Part { key: "desktop"; DesktopClock {} }
+    Part { key: "bar"; Bar {} }
+    Part { key: "notifs"; Notifications {} }
+    Part { key: "osd"; Osd {} }
+    Part { key: "control"; ControlCentre {} }
+    Part { key: "launcher"; Launcher {} }
+    Part { key: "session"; Session {} }
+    Part { key: "lock"; Lock {} }
+    Part { key: "pour"; Pour {} }
+    Part { key: "swatch"; Swatch {} }
+}

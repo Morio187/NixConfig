@@ -141,7 +141,7 @@ in
   services.getty.autologinUser = "lk";
 
   # ==========================================================================
-  # Desktop: Hyprland + Caelestia
+  # Desktop: Hyprland + crema (Quickshell)
   # ==========================================================================
   services.xserver.enable = true;
 
@@ -151,23 +151,25 @@ in
     portalPackage = inputs.hyprland.packages.${system}.xdg-desktop-portal-hyprland;
   };
 
-  # Login screen: SDDM with the Caelestia theme (theme is installed below)
+  # Login screen: SDDM with the crema theme from ./sddm-crema (installed below)
   services.displayManager.sddm = {
     enable = true;
     wayland.enable = true;
-    theme = "caelestia-locklike";
+    theme = "crema";
     # Qt modules and fonts the theme needs
     extraPackages = with pkgs; [
       qt6.qtdeclarative
-      qt6.qt5compat
-      qt6.qtmultimedia
-      qt6.qtsvg
-      roboto
-      rubik
-      nerd-fonts.caskaydia-cove
-      material-symbols
+      besley
+      literata
     ];
   };
+  # bonfire.gif is third-party art kept out of the public repo (.gitignore), so the flake can't
+  # see it: copy the local file to where the sddm user can read it (Main.qml loads it from there).
+  system.activationScripts.sddm-crema-background = ''
+    if [ -f /home/lk/NixConfig/sddm-crema/bonfire.gif ]; then
+      install -Dm644 /home/lk/NixConfig/sddm-crema/bonfire.gif /var/lib/sddm-crema/bonfire.gif
+    fi
+  '';
 
   # Qt apps: theme comes from Caelestia via qtengine (QT_QPA_PLATFORMTHEME set in hypr env.lua)
   qt.enable = true;
@@ -200,15 +202,25 @@ in
     fontDir.enable = true;
     packages = with pkgs; [
       material-symbols
-      material-icons
-      material-design-icons
       nerd-fonts.caskaydia-cove
       nerd-fonts.jetbrains-mono
-      rubik
+      besley   # crema shell: display serif (clock, headings)
+      literata # crema shell: UI serif
     ];
     fontconfig.antialias = true;
     fontconfig.hinting.enable = true;
   };
+
+  # crema: GTK/libadwaita apps use the shell's UI serif; terminals and code stay JetBrains Mono.
+  # These are dconf defaults: a value set in the user's own dconf still wins.
+  programs.dconf.profiles.user.databases = [{
+    settings."org/gnome/desktop/interface" = {
+      font-name = "Literata 11";
+      document-font-name = "Literata 11";
+      monospace-font-name = "JetBrains Mono 11";
+      cursor-theme = "Bibata-Original-Amber";
+    };
+  }];
 
   # ==========================================================================
   # Programs with NixOS modules
@@ -240,14 +252,19 @@ in
   # System packages
   # ==========================================================================
   environment.systemPackages = with pkgs; [
-    # --- Caelestia shell & its dependencies ---
-    inputs.caelestia-shell.packages.${system}.with-cli
+    # --- crema shell (./crema, run by Hyprland) & its dependencies ---
+    inputs.quickshell.packages.${system}.default # Quickshell (`qs`)
+    brightnessctl # crema brightness slider and keys
     # `caelestia` CLI on PATH (keybinds, scheme), plus our own schemes from ./caelestia-schemes
-    (inputs.caelestia-shell.inputs.caelestia-cli.packages.${system}.default.overrideAttrs (old: {
+    (inputs.caelestia-cli.packages.${system}.default.overrideAttrs (old: {
       postInstall = (old.postInstall or "") + "\n" + ''
         cp -r --no-preserve=mode ${./caelestia-schemes}/. $out/lib/python3*/site-packages/caelestia/data/schemes/
+        # crema: Qt apps (qtengine) get Literata for UI text and JetBrains Mono for fixed-width text
+        sed -i -e 's/"Sans Serif"/"Literata"/' -e 's/"Monospace"/"JetBrains Mono"/' -e 's/"size": 12/"size": 11/' \
+          $out/lib/python3*/site-packages/caelestia/data/templates/qtengine.json
       '';
     }))
+    bibata-cursors # crema: "Bibata-Original-Amber", the amber coffee-toned cursor
     foot          # default terminal in Caelestia
     starship      # prompt used by the Caelestia fish config
     fastfetch     # system info
@@ -257,20 +274,14 @@ in
     grim          # screenshot utilities
     slurp
     swappy
-    awww          # wallpaper daemon
     iio-hyprland  # auto screen rotation
     xdg-utils
 
-    # Caelestia SDDM theme, built from the caelestia-sddm input
-    (stdenv.mkDerivation {
-      pname = "caelestia-sddm";
-      version = "latest";
-      src = inputs.caelestia-sddm;
-      installPhase = ''
-        mkdir -p $out/share/sddm/themes/
-        cp -r themes/locklike $out/share/sddm/themes/caelestia-locklike
-      '';
-    })
+    # crema SDDM theme
+    (runCommand "sddm-theme-crema" { } ''
+      mkdir -p $out/share/sddm/themes
+      cp -r ${./sddm-crema} $out/share/sddm/themes/crema
+    '')
 
     # --- Icons & theming ---
     # Recolours installed apps' icons to the current Caelestia scheme (run by the postHook in ~/.config/caelestia/cli.json)

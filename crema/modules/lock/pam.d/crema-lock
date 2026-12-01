@@ -1,0 +1,4 @@
+#%PAM-1.0
+# Password check for the crema lock screen: the user's own unix password, nothing else.
+# No nullok (an empty password never unlocks) and no faillock (a typo must not lock the owner out).
+auth    required    pam_unix.so

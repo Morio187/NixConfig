@@ -1,0 +1,67 @@
+import QtQuick
+import QtQuick.Shapes
+import qs.theme
+
+// Authored coffee icons on a 24px grid, 2px rounded strokes to sit with Material Symbols Rounded.
+// filled: body is filled with `color` and the detail line is cut out in `cutColor`.
+Item {
+    id: root
+
+    required property string name
+    property int size: 20
+    property color color: Theme.c.ink
+    property color cutColor: Theme.c.surface
+    property bool filled: false
+
+    readonly property var paths: ({
+        bean: {
+            body: "M12 2.5C7.9 2.5 5 6.7 5 12s2.9 9.5 7 9.5 7-4.2 7-9.5-2.9-9.5-7-9.5Z",
+            line: "M12.6 3.2C10.6 6 10.6 9 12 12s1.4 6-.6 8.8"
+        },
+        cup: {
+            body: "M5 9h11v4.5A5.5 5.5 0 0 1 10.5 19A5.5 5.5 0 0 1 5 13.5Z",
+            line: "M16 10.5h1.2a2.3 2.3 0 0 1 0 4.6H16M3.5 21.5h15"
+        },
+        cupHot: {
+            body: "M5 10h11v4A5 5 0 0 1 11 19h-1a5 5 0 0 1-5-5Z",
+            line: "M16 11.5h1.2a2.2 2.2 0 0 1 0 4.4H16M3.5 21.5h15M8.5 2.8c-.9 1.1.9 2.1 0 3.4M12.5 2.8c-.9 1.1.9 2.1 0 3.4"
+        },
+        bell: {
+            body: "M5 17a7 7 0 0 1 14 0Z",
+            line: "M3 20.5h18M12 10V8.2M10.4 7.2h3.2"
+        },
+        ticket: {
+            body: "M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5Z",
+            line: "M9 8h6M9 12h6M9 16h3"
+        }
+    })
+    readonly property var p: paths[name] ?? paths.bean
+
+    implicitWidth: size
+    implicitHeight: size
+
+    Shape {
+        width: 24
+        height: 24
+        scale: root.size / 24
+        transformOrigin: Item.TopLeft
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            strokeColor: root.color
+            strokeWidth: 2
+            fillColor: root.filled ? root.color : "transparent"
+            capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
+            PathSvg { path: root.p.body }
+        }
+        ShapePath {
+            strokeColor: root.filled ? root.cutColor : root.color
+            strokeWidth: root.filled ? 1.6 : 2
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
+            PathSvg { path: root.p.line }
+        }
+    }
+}
