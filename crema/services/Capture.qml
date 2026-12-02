@@ -11,6 +11,8 @@ Singleton {
     id: root
 
     readonly property string dir: Quickshell.env("HOME") + "/Pictures/Screenshots"
+    // An area is being picked: click rings stay off, so they neither cover slurp mid-drag nor land in the shot.
+    readonly property bool busy: shooter.running || picker.running || reader.running
 
     signal shot(file: string)
     signal tasted(hex: string)
@@ -25,9 +27,11 @@ Singleton {
         reader.running = true;
     }
 
+    // slurp's own veil is a faint white that vanishes on latte: a roast veil with a crema edge instead.
+    // slurp reads preset boxes from a stdin that is not a terminal, and Process's stdin pipe never closes: /dev/null.
     Process {
         id: shooter
-        command: ["sh", "-c", 'g=$(slurp) || exit 0; mkdir -p "$1" && f="$1/$(date +%Y-%m-%d_%H-%M-%S).png" && grim -g "$g" "$f" || exit 1; wl-copy -t image/png < "$f" > /dev/null 2>&1; echo "$f"', "sh", root.dir]
+        command: ["sh", "-c", 'g=$(slurp -b \'#1c14104d\' -c \'#d9a877ff\' -w 2 < /dev/null) || exit 0; mkdir -p "$1" && f="$1/$(date +%Y-%m-%d_%H-%M-%S).png" && grim -g "$g" "$f" || exit 1; wl-copy -t image/png < "$f" > /dev/null 2>&1; echo "$f"', "sh", root.dir]
         stdout: StdioCollector {
             onStreamFinished: if (text.trim()) root.shot(text.trim())
         }
@@ -44,7 +48,7 @@ Singleton {
     // Prints "read" once an area was dragged, then the text; nothing at all when the drag is cancelled.
     Process {
         id: reader
-        command: ["sh", "-c", 'g=$(slurp) || exit 0; t=$(grim -g "$g" - | tesseract stdin stdout -l eng+deu 2> /dev/null | sed "s/[[:space:]]*$//"); echo read; if [ -n "$(printf %s "$t" | tr -d "[:space:]")" ]; then printf %s "$t" | wl-copy > /dev/null 2>&1; printf %s "$t"; fi']
+        command: ["sh", "-c", 'g=$(slurp -b \'#1c14104d\' -c \'#d9a877ff\' -w 2 < /dev/null) || exit 0; t=$(grim -g "$g" - | tesseract stdin stdout -l eng+deu 2> /dev/null | sed "s/[[:space:]]*$//"); echo read; if [ -n "$(printf %s "$t" | tr -d "[:space:]")" ]; then printf %s "$t" | wl-copy > /dev/null 2>&1; printf %s "$t"; fi']
         stdout: StdioCollector {
             onStreamFinished: {
                 if (!text.startsWith("read"))

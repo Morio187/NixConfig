@@ -15,7 +15,7 @@ Also read `PRODUCT.md` (goals and constraints) and `DESIGN.md` (the design syste
 - **Hot reload.** It runs straight from the repo, so saving a file under `crema/` reloads the running shell in place. Nothing needs rebuilding.
 - **Caelestia shell: uninstalled.** The flake input `caelestia-shell` is gone.
 - **Caelestia CLI: kept on purpose.** crema calls it to recolour GTK, Qt, terminals, Firefox and Chrome (see §6).
-- **Git: committed locally, not pushed.** The GitHub repo (`Morio187/NixConfig`) is **public**. Ask before every push.
+- **Git: commit locally, ask before every push.** The GitHub repo (`Morio187/NixConfig`) is **public**.
 - **Desktop config lives in the repo.** Hyprland, caelestia CLI, foot, fastfetch and fish configs are in `dotfiles/`, and home-manager links them into `~/.config` (see §4).
 
 ## 2. Hard rules (never break these)
@@ -164,7 +164,7 @@ Also read `PRODUCT.md` (goals and constraints) and `DESIGN.md` (the design syste
   - **Spike** (`modules/control/NotifRow.qml`, `ControlCentre.qml`): history rows are slips on a brass rod; the ListView's header is the point, its footer the foot. `history.lift` (0→1) pulls every slip off for Clear all before `Notifs.clear()`.
   - Checked on the live shell with a real D-Bus notification (`busctl --user call org.freedesktop.Notifications … Notify` with an `image-path` hint and a `pay` action; `notify-send` is not installed).
 - **Round 4, batch 5** (2026-12-02): screen tools in `services/Capture.qml` (singleton, three Processes, results as signals) and `modules/capture/` (Part `capture`: `Prints.qml` is a bottom-right Overlay window, namespace `crema-capture`, whose mask is only the polaroid):
-  - **Polaroid:** global shortcuts `screenshot` and `screenshotFreeze` (Super + Shift + S, Super + Shift + Alt + S) run slurp → grim into `~/Pictures/Screenshots/<date>_<time>.png` → `wl-copy -t image/png`, then `Polaroid.qml` shows it. Click runs `swappy -f <file>`; right-click dismisses; 8 s timeout, held while hovered. The old flow (straight into swappy, nothing saved) is gone.
+  - **Polaroid:** global shortcuts `screenshot` and `screenshotFreeze` (Super + Shift + S, Super + Shift + Alt + S) run slurp → grim into `~/Pictures/Screenshots/<date>_<time>.png` → `wl-copy -t image/png`, then `Polaroid.qml` shows it. slurp gets a roast veil with a crema edge, and click rings stay off while an area is picked (`Capture.busy`). Click runs `swappy -f <file>`; right-click dismisses; 8 s timeout, held while hovered. The old flow (straight into swappy, nothing saved) is gone.
   - **Taste:** new global shortcut `taste`; `keybinds.lua` now binds `kbColorPicker` (Super + Shift + C) to `caelestia:taste` instead of `hyprpicker -a`. `hyprpicker -f hex` → wl-copy → `TasteCard.qml` (5 s).
   - **Reader:** new global shortcut `read`, bound to Super + Shift + T in `hypr-user.lua`. slurp → grim → `tesseract stdin stdout -l eng+deu` → wl-copy, then `Notifs.fake(…, "Reader")`. A cancelled drag does nothing.
   - `rules.lua` blurs `crema-capture` like the other glass windows.
@@ -362,12 +362,13 @@ These files now live in `dotfiles/` (the `~/.config` paths are links). The `.bef
 - Hot reload keeps singletons: an edit to `Theme.applyScheme()` does not run it again until the mode changes or the shell restarts.
 - `gsettings` is not on the shell's or Hyprland's PATH (the `execs.lua` gsettings lines do nothing); `dconf` is.
 - Never test with `pkill -f "<pattern>"`: it matches Claude's own shell. Kill by pid from `ps -eo pid,args`.
+- slurp reads preset boxes from stdin whenever stdin is not a terminal, and a `Process`'s stdin pipe never closes: started from crema it hung unseen and every later press did nothing. Run it with `< /dev/null`. A test from Claude's shell passes anyway (stdin is already /dev/null), so test through the global shortcut.
 
 ## 9. Open items
 
 - The fish config still has a disabled Caelestia `sequences.txt` line and a `cConf` var. It is harmless.
 - The `.before-*` backups can be deleted once the owner is happy.
-- Rounds 2–4 (2026-12-02) are committed locally ("crema rounds 2-4: …"), **not pushed**. Ask before every push (the repo is public).
+- Rounds 2–4, batch 8 and the bar fixes are pushed (2026-12-02).
 - A shell reload can log three `Time.qml` "Unable to assign [undefined]" warnings once while SystemClock starts; the next tick fixes them.
 - `fd`, `hyprpicker` and `tesseract` are installed (rebuild of 2026-12-02), so the launcher's `/`, Super + Shift + C and Super + Shift + T work.
 - `Quickshell.statePath` is per shell (md5 of the shell.qml path), so a test copy under `/tmp` writes its own `napkin.txt` and `regulars.json`, never the live ones.

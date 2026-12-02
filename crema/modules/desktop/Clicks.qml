@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.theme
+import qs.services
 
 // A click leaves a ring where it landed, like a cup lifted off the counter, gone in 280 ms. Hyprland
 // passes every left click on to the app and tells crema as a custom "crema-click x y" event
@@ -11,7 +12,7 @@ Scope {
     Connections {
         target: Hyprland
         function onRawEvent(ev: HyprlandEvent): void {
-            if (ev.name !== "custom" || !ev.data.startsWith("crema-click "))
+            if (ev.name !== "custom" || !ev.data.startsWith("crema-click ") || Capture.busy)
                 return;
             const [x, y] = ev.data.slice(12).split(" ").map(Number);
             for (const w of screens.instances) {
