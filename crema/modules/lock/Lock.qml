@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.theme
 import qs.services
@@ -33,6 +34,26 @@ Scope {
         else
             sessionLock.locked = false;
         unlocking = false;
+        greet();
+    }
+
+    // The first unlock of the day prints a ticket: when the doors opened and how fresh the roast is.
+    function greet(): void {
+        const now = new Date();
+        const today = now.toDateString();
+        if (lastOpen.text().trim() === today)
+            return;
+        lastOpen.setText(today);
+        const h = now.getHours();
+        const hello = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+        const roast = Shift.roastText === "" ? "" : Shift.roastText + (Shift.stale ? ": time for a fresh roast (rebuild the system)." : ".");
+        Notifs.fake(hello, `Doors open at ${Qt.formatTime(now, "hh:mm")}. ${roast}`.trim(), "crema");
+    }
+
+    FileView {
+        id: lastOpen
+        path: Quickshell.statePath("last-open")
+        printErrors: false
     }
 
     onLockedChanged: Svc.State.locked = locked
@@ -56,7 +77,7 @@ Scope {
     // A timer, not an animation callback: nothing can stop the unlock once the password was accepted.
     Timer {
         id: unlockTimer
-        interval: Theme.anim.normal
+        interval: Theme.anim.shutter // the shutter rolls up first
         onTriggered: root.unlock()
     }
 

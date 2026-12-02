@@ -6,7 +6,7 @@ import qs.theme
 import qs.components
 import qs.services
 
-// Wallpaper-layer clock, lower left. The wallpaper is dark in both modes, so the text is
+// Wallpaper-layer clock, lower left, under the café window (weather). The wallpaper is dark in both modes, so the text is
 // milk and foam with a soft shadow whatever the palette. No input.
 PanelWindow {
     id: win
@@ -31,8 +31,8 @@ PanelWindow {
         id: face
         x: win.bleed
         y: win.bleed
-        width: Math.max(digits.width, date.implicitWidth)
-        height: digits.height + date.implicitHeight - 36
+        width: Math.max(digits.width, date.implicitWidth, cafe.implicitWidth)
+        height: digits.y + digits.height + date.implicitHeight - 36
 
         layer.enabled: true
         layer.effect: MultiEffect {
@@ -44,8 +44,16 @@ PanelWindow {
             shadowVerticalOffset: 5
         }
 
+        CafeWindow {
+            id: cafe
+            visible: Weather.ok
+            milk: win.milk
+            foam: win.foam
+        }
+
         Row {
             id: digits
+            y: cafe.visible ? cafe.implicitHeight + 20 : 0
             RollDigit { color: win.milk; char: win.hm[0] }
             RollDigit { color: win.milk; char: win.hm[1] }
             RollDigit { color: win.milk; char: ":"; sample: ":" }
@@ -55,7 +63,7 @@ PanelWindow {
 
         Txt {
             id: date
-            y: digits.height - 36
+            y: digits.y + digits.height - 36
             text: Time.format("dddd, d MMMM")
             color: win.foam
             font.pixelSize: Theme.size.large

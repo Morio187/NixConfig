@@ -22,6 +22,6 @@ return {
   shadowRenderPower = 3,
   shadowColour = dark and "rgba(0a060473)" or "rgba(3a271a38)",
 
-  -- crema: amber coffee-toned cursor (bibata-cursors in configuration.nix)
-  cursorTheme = "Bibata-Original-Amber",
+  -- crema: its own latte cursor (./cursors-crema); crema switches to espresso at night (Theme.qml)
+  cursorTheme = "crema-latte",
 }

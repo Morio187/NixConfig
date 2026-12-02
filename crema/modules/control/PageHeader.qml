@@ -1,0 +1,40 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.theme
+import qs.components
+
+// Top of a control-centre page: back to the main page, the title, then any controls put inside it.
+RowLayout {
+    id: root
+
+    property string title
+    default property alias trailing: end.data
+    signal back
+
+    Layout.fillWidth: true
+    spacing: 2
+
+    Tap {
+        Layout.preferredWidth: 32
+        Layout.preferredHeight: 32
+        onClicked: root.back()
+
+        MIcon {
+            anchors.centerIn: parent
+            icon: "chevron_left"
+            size: 26
+        }
+    }
+    Txt {
+        Layout.fillWidth: true
+        display: true
+        text: root.title
+        font.pixelSize: Theme.size.large
+        font.weight: Font.Medium
+    }
+    Row {
+        id: end
+        Layout.alignment: Qt.AlignVCenter
+        spacing: 4
+    }
+}

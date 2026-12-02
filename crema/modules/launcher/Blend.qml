@@ -1,0 +1,127 @@
+import QtQuick
+import QtQuick.Shapes
+import Quickshell
+import qs.theme
+import qs.components
+
+// A house blend: a pinned app as a kraft coffee bag with a crimped, tin-tied top and the app's icon
+// on its label. `ghost` draws only the outline, for the empty shelf.
+Tap {
+    id: root
+
+    property var entry: null
+    property bool ghost: false
+    readonly property color kraft: Theme.c.accentSoft
+    readonly property color fold: Qt.darker(kraft, 1.18)
+    readonly property color seam: Qt.darker(kraft, 1.45)
+
+    tint: false
+    enabled: !ghost
+    acceptedButtons: Qt.LeftButton | Qt.RightButton
+    implicitWidth: 72
+    implicitHeight: 86
+
+    Item {
+        id: bag
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: 52
+        height: 64
+        y: root.containsMouse ? 0 : 3 // lifted off the shelf under the pointer
+        Behavior on y { Anim { duration: Theme.anim.fast } }
+
+        Shape {
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+
+            // the bag's shadow on the shelf, narrower while it is lifted
+            ShapePath {
+                strokeColor: "transparent"
+                fillColor: root.ghost ? "transparent" : Theme.c.shadow
+                PathAngleArc { centerX: 26; centerY: 66 - bag.y; radiusX: 18 + bag.y; radiusY: 2; startAngle: 0; sweepAngle: 360 }
+            }
+            // the body, a little wider at the base
+            ShapePath {
+                strokeColor: root.ghost ? Theme.c.inkFaint : root.seam
+                strokeWidth: 1
+                strokeStyle: root.ghost ? ShapePath.DashLine : ShapePath.SolidLine
+                dashPattern: [3, 2]
+                joinStyle: ShapePath.RoundJoin
+                fillGradient: root.ghost ? null : body
+                fillColor: "transparent"
+                PathSvg { path: "M8.5 16 L43.5 16 L46.5 60 Q46.7 63 43.5 63 L8.5 63 Q5.3 63 5.5 60 Z" }
+            }
+            // side gussets
+            ShapePath {
+                strokeColor: root.ghost ? "transparent" : Qt.alpha(root.seam, 0.35)
+                strokeWidth: 1
+                fillColor: "transparent"
+                PathSvg { path: "M12 18 L11 61 M40 18 L41 61" }
+            }
+            // the rolled top, crimped along its edge
+            ShapePath {
+                strokeColor: root.ghost ? Theme.c.inkFaint : root.seam
+                strokeWidth: 1
+                strokeStyle: root.ghost ? ShapePath.DashLine : ShapePath.SolidLine
+                dashPattern: [3, 2]
+                joinStyle: ShapePath.RoundJoin
+                fillColor: root.ghost ? "transparent" : root.fold
+                PathSvg { path: "M9 16 L9.5 6 l2.75 -2 l2.75 2 l2.75 -2 l2.75 2 l2.75 -2 l2.75 2 l2.75 -2 l2.75 2 l2.75 -2 l2.75 2 l2.75 -2 l2.75 2 L43 16 Z" }
+            }
+            // the tin tie across the fold, longer than the bag is wide
+            ShapePath {
+                strokeColor: root.ghost ? "transparent" : Qt.rgba(Theme.c.brass.r, Theme.c.brass.g, Theme.c.brass.b, 1)
+                strokeWidth: 2.2
+                capStyle: ShapePath.RoundCap
+                fillColor: "transparent"
+                startX: 5
+                startY: 11
+                PathLine { x: 47; y: 11 }
+            }
+        }
+
+        LinearGradient {
+            id: body
+            x1: 5
+            x2: 47
+            GradientStop { position: 0; color: Qt.darker(root.kraft, 1.08) }
+            GradientStop { position: 0.35; color: root.kraft }
+            GradientStop { position: 1; color: Qt.darker(root.kraft, 1.12) }
+        }
+
+        // the label, with the app's icon printed on it
+        Rectangle {
+            visible: !root.ghost
+            x: 13
+            y: 25
+            width: 26
+            height: 28
+            radius: 3
+            color: Theme.c.foam
+            border.width: 1
+            border.color: Qt.alpha(root.seam, 0.4)
+
+            Image {
+                anchors.centerIn: parent
+                width: 20
+                height: 20
+                source: root.entry ? Quickshell.iconPath(root.entry.icon, true) : ""
+                sourceSize: Qt.size(20, 20)
+                fillMode: Image.PreserveAspectFit
+                asynchronous: true
+            }
+        }
+    }
+
+    Txt {
+        visible: !root.ghost
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 70
+        width: parent.width
+        horizontalAlignment: Text.AlignHCenter
+        elide: Text.ElideRight
+        text: root.entry?.name ?? ""
+        color: Theme.c.inkSoft
+        font.pixelSize: Theme.size.small
+    }
+}

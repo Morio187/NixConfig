@@ -197,6 +197,9 @@ create_tag(system_monitor_tag, { workspace = "special:sysmon" })
 create_tag(music_player_tag, { workspace = "special:music" })
 create_tag(communication_app_tag, { workspace = "special:communication" })
 create_tag(todo_app_tag, { workspace = "special:todo" })
+-- Set by the close keybind (keybinds.lua) while crema drains the window's cup over its tile:
+-- the window is already invisible, with no border or shadow, and closes when the drain ends.
+create_tag("crema-drain", { opacity = "0 override", border_size = 0, no_shadow = true })
 
 
 -------------------------
@@ -220,4 +223,4 @@ hl.layer_rule({ match = { namespace = "launcher" }, animation = "popin 80%", blu
 -- Shell
 -- crema animates its own panels; glass panels get blur, but not their soft shadows (alpha < 0.4)
 hl.layer_rule({ match = { namespace = "crema-.*" }, no_anim = true })
-hl.layer_rule({ match = { namespace = "crema-(bar|control|launcher|notifs|osd|session)" }, blur = true, ignore_alpha = 0.4 })
+hl.layer_rule({ match = { namespace = "crema-(bar|capture|control|launcher|notifs|osd|rail|session|tables)" }, blur = true, ignore_alpha = 0.4 })

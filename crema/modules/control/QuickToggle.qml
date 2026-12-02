@@ -5,6 +5,7 @@ import qs.components
 
 // One switch. On = filled roast with a filled icon and "On" text; off = raised with an outline icon.
 // compact: single row with the state at the end, for the less detailed switches.
+// more: the tile opens a page (chevron at the end) and only the round icon button toggles.
 Tap {
     id: root
 
@@ -13,6 +14,8 @@ Tap {
     property string sub
     property bool on: false
     property bool compact: false
+    property bool more: false
+    signal iconClicked
 
     readonly property color fg: on ? Theme.c.accentInk : Theme.c.ink
 
@@ -36,11 +39,32 @@ Tap {
         anchors.rightMargin: 12
         spacing: 10
 
-        MIcon {
-            icon: root.icon
-            size: 22
-            fill: root.on ? 1 : 0
-            color: root.fg
+        // with `more` the icon is its own round button; otherwise clicks fall through to the tile
+        Tap {
+            Layout.preferredWidth: root.more ? 32 : 22
+            Layout.preferredHeight: 32
+            Layout.leftMargin: root.more ? -5 : 0
+            radius: width / 2
+            enabled: root.more
+            opacity: 1
+            onClicked: root.iconClicked()
+
+            Rectangle {
+                anchors.fill: parent
+                z: -2
+                visible: root.more
+                radius: width / 2
+                color: root.on ? Qt.alpha(Theme.c.accentInk, 0.16) : Theme.c.sunken
+
+                Behavior on color { CAnim { duration: Theme.anim.fast } }
+            }
+            MIcon {
+                anchors.centerIn: parent
+                icon: root.icon
+                size: 22
+                fill: root.on ? 1 : 0
+                color: root.fg
+            }
         }
         ColumnLayout {
             Layout.fillWidth: true
@@ -66,6 +90,13 @@ Tap {
             text: root.sub
             color: root.fg
             font.pixelSize: Theme.size.small
+        }
+        MIcon {
+            visible: root.more
+            Layout.rightMargin: -4
+            icon: "chevron_right"
+            size: 20
+            color: root.fg
         }
     }
 }

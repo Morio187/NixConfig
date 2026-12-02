@@ -30,3 +30,34 @@ hl.config({ decoration = { shadow = { offset = "0 4" } } })
 
 -- crema group tabs: Literata labels, 4px chips
 hl.config({ group = { groupbar = { font_family = "Literata", font_size = 13, height = 22, gradient_rounding = 4 } } })
+
+-- crema low light: windows you are not using sit slightly dimmer
+hl.config({ decoration = { dim_inactive = true, dim_strength = 0.1 } })
+
+-- crema shot: a foot terminal that drops in from the top on SUPER + the key left of 1 (^ on the German layout)
+hl.workspace_rule({ workspace = "special:shot", on_created_empty = "foot -a crema-shot" })
+hl.window_rule({ match = { class = "crema-shot" }, float = true, size = "(monitor_w*0.6) (monitor_h*0.45)", move = "(monitor_w*0.2) (monitor_h*0.06)" })
+hl.bind("SUPER + code:49", hl.dsp.workspace.toggle_special("shot"), { description = "Workspaces: Shot terminal" })
+
+-- crema cheat card: every described bind on a café menu card, on SUPER + the key right of 0 (ß on the German layout)
+hl.bind("SUPER + code:20", hl.dsp.global("caelestia:cheat"), { description = "Shell: Keyboard shortcuts" })
+
+-- crema reader: drag over an area and its text (OCR, English and German) is copied
+hl.bind("SUPER + SHIFT + T", hl.dsp.global("caelestia:read"), { description = "Capture: Copy text from an area" })
+
+-- crema rail: letting go of Alt after Alt+Tab (or Shift+Alt+Tab) takes the ticket rail away
+hl.bind("ALT + ALT_L", hl.dsp.global("caelestia:railEnd"), { release = true, non_consuming = true })
+hl.bind("SHIFT + ALT + ALT_L", hl.dsp.global("caelestia:railEnd"), { release = true, non_consuming = true })
+
+-- crema café floor: every workspace as a table with its windows live on it; drag one to move it
+hl.bind("SUPER + TAB", hl.dsp.global("caelestia:tables"), { description = "Workspaces: Café floor (overview)" })
+
+-- crema lock-key OSD: Hyprland has no event for Caps or Num Lock, so tell the shell when they are pressed
+hl.bind("Caps_Lock", hl.dsp.global("caelestia:capsLock"), { non_consuming = true })
+hl.bind("Num_Lock", hl.dsp.global("caelestia:numLock"), { non_consuming = true })
+
+-- crema click ring: every left click still reaches the app (non-consuming); crema draws a ring where it landed (Clicks.qml)
+hl.bind("mouse:272", function()
+    local p = hl.get_cursor_pos()
+    hl.dispatch(hl.dsp.event(string.format("crema-click %d %d", math.floor(p.x), math.floor(p.y))))
+end, { non_consuming = true })

@@ -13,6 +13,9 @@ import qs.modules.lock
 import qs.modules.control
 import qs.modules.desktop
 import qs.modules.pour
+import qs.modules.capture
+import qs.modules.rail
+import qs.modules.tables
 import qs.dev
 
 // crema: a coffee-house shell. CREMA_ONLY=bar,osd loads just those parts (for testing).
@@ -40,10 +43,19 @@ ShellRoot {
     Part { key: "bar"; Bar {} }
     Part { key: "notifs"; Notifications {} }
     Part { key: "osd"; Osd {} }
+    Part { key: "onair"; OnAir {} }
     Part { key: "control"; ControlCentre {} }
     Part { key: "launcher"; Launcher {} }
     Part { key: "session"; Session {} }
+    Part { key: "cheat"; CheatCard {} }
     Part { key: "lock"; Lock {} }
+    Part { key: "opening"; Opening {} }
     Part { key: "pour"; Pour {} }
+    Part { key: "drain"; Drain {} }
+    Part { key: "pins"; Pins {} }
+    Part { key: "clicks"; Clicks {} }
+    Part { key: "capture"; Prints {} }
+    Part { key: "rail"; Rail {} }
+    Part { key: "tables"; Tables {} }
     Part { key: "swatch"; Swatch {} }
 }

@@ -20,8 +20,9 @@ Singleton {
         for (const o of list.slice())
             o.dismiss();
     }
-    function fake(summary: string, body: string, appName: string): void {
-        add(orderComp.createObject(root, { summary, body, appName, popup: !dnd }));
+    // extra: optional Order properties, e.g. { urgency: NotificationUrgency.Critical }
+    function fake(summary: string, body: string, appName: string, extra: var): void {
+        add(orderComp.createObject(root, Object.assign({ summary, body, appName, popup: !dnd }, extra ?? {})));
     }
     function add(order: Order): void {
         list = [order, ...list];
@@ -43,13 +44,24 @@ Singleton {
         property string appIcon: notif?.appIcon ?? ""
         property string image: notif?.image ?? ""
         property int urgency: notif?.urgency ?? NotificationUrgency.Normal
-        readonly property var actions: notif?.actions ?? []
+        property var actions: notif?.actions ?? [] // a fake passes plain { identifier, text, invoke() } objects
+        property bool hasReply: notif?.hasInlineReply ?? false
+        property string replyHint: notif?.inlineReplyPlaceholder ?? ""
+        // Came out of the printer once: shown again later (unclipped, or next under the clip), it just appears.
+        property bool printed: false
         readonly property date time: new Date()
         property bool popup: false
+        // The pointer rests on the ticket: its clock stops, and restarts with the print time already spent.
+        property bool held: false
+        property bool rested: false
+        onHeldChanged: if (held) rested = true
 
         // Hide the popup but keep it in history.
         function hide(): void {
             popup = false;
+        }
+        function reply(text: string): void {
+            notif?.sendInlineReply(text);
         }
         // Remove everywhere and tell the sender.
         function dismiss(): void {
@@ -58,9 +70,9 @@ Singleton {
         }
 
         readonly property Timer timer: Timer {
-            running: order.popup && order.urgency !== NotificationUrgency.Critical
+            running: order.popup && !order.held && order.urgency !== NotificationUrgency.Critical
             // The clock includes the print, so a ticket stays readable for its whole timeout.
-            interval: (order.notif?.expireTimeout > 0 ? order.notif.expireTimeout : root.timeout) + Theme.anim.printerSlide + Theme.anim.printTime
+            interval: (order.notif?.expireTimeout > 0 ? order.notif.expireTimeout : root.timeout) + (order.rested ? 0 : Theme.anim.printerSlide + Theme.anim.printTime)
             onTriggered: order.popup = false
         }
         readonly property Connections closed: Connections {
@@ -85,6 +97,7 @@ Singleton {
             bodyMarkupSupported: true
             bodyHyperlinksSupported: true
             imageSupported: true
+            inlineReplySupported: true
             persistenceSupported: true
 
             onNotification: n => {

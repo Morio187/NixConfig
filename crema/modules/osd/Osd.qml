@@ -6,19 +6,25 @@ import qs.theme
 import qs.components
 import qs.services
 
-// Volume / mic / brightness feedback: a glass plate with a crema line, bottom centre.
+// Volume / brightness feedback: a glass plate with a crema line, bottom centre.
+// The microphone and the lock keys say their state in words instead: a lid on the cup when the
+// microphone is muted, a chalk tag for Caps and Num Lock.
 Scope {
     id: root
 
     readonly property int pad: 16      // room around the plate for its shadow
-    property string kind: "volume"     // "volume" | "mic" | "brightness"
+    property string kind: "volume"     // "volume" | "mic" | "brightness" | "caps" | "num"
     property bool active: false
     property bool armed: false         // the values that arrive at startup are not changes
 
     readonly property bool muted: kind === "volume" ? Audio.muted : kind === "mic" ? Audio.micMuted : false
+    readonly property bool lockKey: kind === "caps" || kind === "num"
+    readonly property bool worded: kind === "mic" || lockKey
+    readonly property string words: kind === "mic" ? (muted ? "Microphone muted" : "Microphone on")
+        : kind === "caps" ? (Keyboard.caps ? "Caps Lock on" : "Caps Lock off")
+        : (Keyboard.num ? "Num Lock on" : "Num Lock off")
     readonly property real level: kind === "volume" ? Audio.volume : kind === "mic" ? Audio.micVolume : Brightness.value
-    readonly property string symbol: kind === "mic" ? (muted ? "mic_off" : "mic")
-        : kind === "brightness" ? (level < 0.34 ? "brightness_low" : level < 0.67 ? "brightness_medium" : "brightness_high")
+    readonly property string symbol: kind === "brightness" ? (level < 0.34 ? "brightness_low" : level < 0.67 ? "brightness_medium" : "brightness_high")
         : "volume_off"
 
     function show(k: string): void {
@@ -44,6 +50,10 @@ Scope {
         function onVolumeChanged(): void { root.show("volume") }
         function onMutedChanged(): void { root.show("volume") }
         function onMicMutedChanged(): void { root.show("mic") }
+    }
+    Connections {
+        target: Keyboard
+        function onLockToggled(key: string): void { root.show(key) }
     }
     Connections {
         target: Brightness
@@ -102,17 +112,47 @@ Scope {
                 anchors.verticalCenter: parent.verticalCenter
                 x: 14
                 size: 24
-                name: "cup"
-                visible: root.kind === "volume" && !root.muted
+                name: root.kind === "mic" ? (root.muted ? "cupLid" : "cupHot") : "cup"
+                visible: (root.kind === "volume" && !root.muted) || root.kind === "mic"
+            }
+            Slate {
+                id: slate
+                anchors.verticalCenter: parent.verticalCenter
+                x: 12
+                width: 46
+                height: 26
+                rotation: -4
+                visible: root.lockKey
+
+                Txt {
+                    anchors.centerIn: parent
+                    display: true
+                    text: root.kind === "caps" ? "CAPS" : "NUM"
+                    color: parent.chalk
+                    font.pixelSize: Theme.size.small
+                    font.weight: Font.DemiBold
+                    font.letterSpacing: 1
+                    opacity: (root.kind === "caps" ? Keyboard.caps : Keyboard.num) ? 1 : 0.45
+                }
+            }
+            Txt {
+                anchors.verticalCenter: parent.verticalCenter
+                x: slate.visible ? 72 : 50
+                visible: root.worded
+                display: true
+                text: root.words
+                font.pixelSize: Theme.size.label
+                font.weight: Font.Medium
             }
             MIcon {
                 anchors.centerIn: cup
                 size: 24
                 icon: root.symbol
-                visible: !cup.visible
+                visible: !cup.visible && !slate.visible
                 color: root.muted ? Theme.c.inkFaint : Theme.c.ink
             }
             CremaFill {
+                visible: !root.worded
                 anchors.verticalCenter: parent.verticalCenter
                 x: 50
                 width: parent.width - 50 - 72
@@ -122,6 +162,7 @@ Scope {
                 foam: root.muted ? Theme.c.inkFaint : Theme.c.foam
             }
             Txt {
+                visible: !root.worded
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.right: parent.right
                 anchors.rightMargin: 14

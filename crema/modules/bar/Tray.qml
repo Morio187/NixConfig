@@ -1,47 +1,115 @@
 import QtQuick
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Widgets
 import Quickshell.Services.SystemTray
 import qs.theme
 import qs.components
 
-// Status notifier tray: left click activates, right click opens the item's menu.
+// Status notifier tray as a sugar caddy: the icons are packets standing in it, and the caddy folds
+// shut to save room, its front showing how many are inside. Click the caddy to open or shut it.
+// In the open caddy, left click activates an icon and right click opens its menu.
 Row {
+    id: root
+
+    property bool open: false
+
     spacing: 2
 
-    Repeater {
-        model: SystemTray.items
+    Tap {
+        id: caddy
 
-        Tap {
-            id: tap
+        width: 28
+        height: Theme.barHeight - 8
+        onClicked: root.open = !root.open
 
-            required property SystemTrayItem modelData
-            // themed icon names the theme lacks would render as a magenta checker
-            readonly property string iconName: modelData.icon.startsWith("image://icon/") ? modelData.icon.slice(13) : ""
-            readonly property bool missing: /^[\w.-]+$/.test(iconName) && Quickshell.iconPath(iconName, true) === ""
+        Shape {
+            anchors.centerIn: parent
+            width: 24
+            height: 24
+            preferredRendererType: Shape.CurveRenderer
 
-            width: 28
-            height: Theme.barHeight - 8
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
-            onClicked: ev => {
-                if (ev.button === Qt.LeftButton && !modelData.onlyMenu) {
-                    modelData.activate();
-                } else if (modelData.hasMenu) {
-                    const p = mapToItem(null, 0, height + 6);
-                    modelData.display(QsWindow.window, p.x, p.y);
+            // packets standing up out of the caddy, gone when the lid is down
+            ShapePath {
+                strokeColor: root.open ? Theme.c.ink : "transparent"
+                strokeWidth: 1.2
+                fillColor: root.open ? Theme.c.foam : "transparent"
+                joinStyle: ShapePath.RoundJoin
+                PathSvg { path: "M6.8 12.5L6.2 6.8L9.4 6.4L10 12.5ZM10.6 12.5V5.2H13.6V12.5ZM14.3 12.5L15 7.4L17.9 7.8L17.3 12.5Z" }
+            }
+            // the caddy
+            ShapePath {
+                strokeColor: Theme.c.ink
+                strokeWidth: 1.5
+                fillColor: Theme.c.sunken
+                joinStyle: ShapePath.RoundJoin
+                PathSvg { path: "M5 12.5h14v6.5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z" }
+            }
+            // the lid, folded down over the packets
+            ShapePath {
+                strokeColor: root.open ? "transparent" : Theme.c.ink
+                strokeWidth: 1.5
+                fillColor: root.open ? "transparent" : Theme.c.raised
+                joinStyle: ShapePath.RoundJoin
+                PathSvg { path: "M4 9.5h16v3H4ZM10.5 9.5V8h3v1.5" }
+            }
+        }
+        Txt {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 4.5
+            display: true
+            text: SystemTray.items.values.length
+            font.pixelSize: 8
+            font.weight: Font.DemiBold
+        }
+    }
+
+    Item {
+        width: root.open ? icons.implicitWidth : 0
+        height: icons.implicitHeight
+        clip: true
+        Behavior on width { Anim {} }
+
+        Row {
+            id: icons
+            spacing: 2
+
+            Repeater {
+                model: SystemTray.items
+
+                Tap {
+                    id: tap
+
+                    required property SystemTrayItem modelData
+                    // themed icon names the theme lacks would render as a magenta checker
+                    readonly property string iconName: modelData.icon.startsWith("image://icon/") ? modelData.icon.slice(13) : ""
+                    readonly property bool missing: /^[\w.-]+$/.test(iconName) && Quickshell.iconPath(iconName, true) === ""
+
+                    width: 28
+                    height: Theme.barHeight - 8
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: ev => {
+                        if (ev.button === Qt.LeftButton && !modelData.onlyMenu) {
+                            modelData.activate();
+                        } else if (modelData.hasMenu) {
+                            const p = mapToItem(null, 0, height + 6);
+                            modelData.display(QsWindow.window, p.x, p.y);
+                        }
+                    }
+
+                    IconImage {
+                        anchors.centerIn: parent
+                        implicitSize: 18
+                        source: tap.missing ? "" : tap.modelData.icon
+                    }
+                    MIcon {
+                        anchors.centerIn: parent
+                        visible: tap.missing
+                        icon: "apps"
+                        size: 18
+                    }
                 }
-            }
-
-            IconImage {
-                anchors.centerIn: parent
-                implicitSize: 18
-                source: tap.missing ? "" : tap.modelData.icon
-            }
-            MIcon {
-                anchors.centerIn: parent
-                visible: tap.missing
-                icon: "apps"
-                size: 18
             }
         }
     }

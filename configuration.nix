@@ -218,7 +218,7 @@ in
       font-name = "Literata 11";
       document-font-name = "Literata 11";
       monospace-font-name = "JetBrains Mono 11";
-      cursor-theme = "Bibata-Original-Amber";
+      cursor-theme = "crema-latte"; # crema switches it to crema-espresso at night
     };
   }];
 
@@ -264,7 +264,11 @@ in
           $out/lib/python3*/site-packages/caelestia/data/templates/qtengine.json
       '';
     }))
-    bibata-cursors # crema: "Bibata-Original-Amber", the amber coffee-toned cursor
+    # crema cursors from ./cursors-crema, drawn in code: crema-latte and crema-espresso
+    (runCommand "crema-cursors" { nativeBuildInputs = [ python3 librsvg ]; } ''
+      python3 ${./cursors-crema/build.py} $out/share/icons
+    '')
+    bibata-cursors # "Bibata-Original-Amber": the crema cursors fall back to it for shapes they lack
     foot          # default terminal in Caelestia
     starship      # prompt used by the Caelestia fish config
     fastfetch     # system info
@@ -274,6 +278,9 @@ in
     grim          # screenshot utilities
     slurp
     swappy
+    fd            # crema launcher: "/" file search
+    hyprpicker    # crema colour picker
+    (tesseract.override { enableLanguages = [ "eng" "deu" ]; }) # crema: copy text from a screen area
     iio-hyprland  # auto screen rotation
     xdg-utils
 

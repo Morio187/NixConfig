@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Widgets
 import qs.theme
 import qs.components
 
@@ -9,6 +10,7 @@ RowLayout {
     id: root
 
     property string icon
+    property string image           // an app's icon file, shown instead of `icon` when set
     property real value: 0          // from the service
     property bool iconActive: false // icon is a button
     property bool dimmed: false     // e.g. muted
@@ -33,9 +35,17 @@ RowLayout {
 
         MIcon {
             anchors.centerIn: parent
+            visible: root.image === ""
             icon: root.icon
             size: 22
             fill: root.dimmed ? 0 : 1
+        }
+        IconImage {
+            anchors.centerIn: parent
+            visible: root.image !== ""
+            source: root.image
+            implicitSize: 22
+            opacity: root.dimmed ? 0.45 : 1
         }
     }
 

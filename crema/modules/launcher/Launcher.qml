@@ -1,12 +1,15 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.theme
 import qs.components
 import qs.services as Svc
 
-// The menu board: type to find an app, Enter to order it.
+// The menu board: type to find an app, Enter to order it. A sign first picks another menu: > open windows,
+// ; clipboard, ! run a command, ? look it up on the web, / files in home, + nixpkgs (opens Nix Shelf).
+// Up to five apps stand on the shelf above the list as house blends; right-click an app to put it there.
 Scope {
     id: root
 
@@ -14,7 +17,14 @@ Scope {
     readonly property int rowH: 52
     readonly property int maxRows: 8
     property alias query: field.text
-    readonly property var results: rank(field.text)
+    readonly property var signs: [[">", "windows"], [";", "clips"], ["!", "run"], ["?", "web"], ["/", "files"], ["+", "nixpkgs"]]
+    readonly property string mode: ({ ">": "windows", ";": "clip", "!": "shell", "?": "web", "/": "pantry", "+": "nix" })[field.text[0]] ?? "apps"
+    readonly property string term: mode === "apps" ? field.text : field.text.slice(1)
+    readonly property var results: mode === "windows" ? windows(term) : mode === "clip" ? clips(term)
+        : mode === "shell" ? say("terminal", "Run “" + term.trim() + "”", "with sh, no terminal window", ["sh", "-c", term])
+        : mode === "web" ? say("travel_explore", "Look up “" + term.trim() + "”", "a new Firefox tab with your search engine", ["firefox", "--search", term.trim()])
+        : mode === "pantry" ? pantryHits : mode === "nix" ? nixHits
+        : rank(term)
     readonly property int pageRows: Math.max(1, Math.floor(list.height / rowH) - 1)
 
     // Panel presence 0..1. Opening eases out over 200ms, closing leaves in 120ms.
@@ -30,6 +40,12 @@ Scope {
     property real t: 260
     NumberAnimation { id: stagger; target: root; property: "t"; from: 0; to: 260; duration: 260 }
 
+    // The house blends shelf shows on the apps menu before anything is typed.
+    readonly property bool blendsShown: mode === "apps" && field.text === ""
+    readonly property var blendApps: regulars.blends.map(id => DesktopEntries.byId(id)).filter(e => e)
+    property real blendsH: blendsShown ? 86 + Theme.gap : 0
+    Behavior on blendsH { Anim { duration: Theme.anim.fast } }
+
     // Height of the list area; eases when the result count changes.
     property real listH: results.length === 0 ? 112 : Math.min(results.length, maxRows) * rowH
     Behavior on listH { Anim { duration: Theme.anim.fast } }
@@ -40,12 +56,149 @@ Scope {
     // Live y of the sliding highlight, read by rows to pick their text colour.
     property real hlY: 0
 
+    onModeChanged: {
+        if (mode === "clip")
+            clipProc.running = true;
+        if (mode === "pantry" || mode === "nix")
+            seek.restart();
+    }
+    onTermChanged: if (mode === "pantry" || mode === "nix") seek.restart()
+    Timer {
+        id: seek
+        interval: 120
+        onTriggered: root.mode === "pantry" ? root.findFiles() : root.findPackages()
+    }
+
+    // Pantry: files and folders in home whose name holds the term (fd skips hidden and git-ignored ones).
+    readonly property string home: Quickshell.env("HOME")
+    property var pantryHits: []
+    property string pantryFor: ""
+    Process {
+        id: pantry
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (root.term.trim() !== root.pantryFor)
+                    return;
+                // shallow first: ~/Documents/x before ~/projects/a/b/c/x
+                root.pantryHits = text.split("\n").filter(l => l)
+                    .sort((a, b) => a.split("/").length - b.split("/").length || a.length - b.length)
+                    .slice(0, 40).map(path => root.pantryRow(path));
+            }
+        }
+    }
+    function findFiles(): void {
+        pantryFor = term.trim();
+        if (!pantryFor) {
+            pantryHits = [];
+            return;
+        }
+        pantry.exec(["fd", "-F", "-i", "--color", "never", "--max-results", "300", "--", pantryFor, home]);
+    }
+    function pantryRow(path: string): var {
+        const dir = path.endsWith("/");
+        const parts = path.replace(/\/$/, "").split("/");
+        const name = parts.pop();
+        const ext = name.includes(".") ? name.split(".").pop().toLowerCase() : "";
+        const kinds = {
+            picture_as_pdf: ["pdf"],
+            image: ["png", "jpg", "jpeg", "gif", "webp", "svg", "heic", "bmp"],
+            movie: ["mp4", "mkv", "webm", "mov", "avi"],
+            music_note: ["mp3", "flac", "ogg", "opus", "wav", "m4a"],
+            folder_zip: ["zip", "tar", "gz", "xz", "zst", "7z", "rar"],
+            table_chart: ["csv", "xlsx", "ods"],
+            description: ["md", "txt", "pdf", "doc", "docx", "odt", "rtf"],
+            code: ["qml", "rs", "py", "js", "ts", "nix", "lua", "c", "cpp", "h", "hpp", "sh", "go", "java", "json", "toml", "yaml", "yml", "html", "css"]
+        };
+        const glyph = dir ? "folder" : Object.keys(kinds).find(k => kinds[k].includes(ext)) ?? "draft";
+        const where = parts.join("/");
+        return { name, sub: where === home ? "~" : where.replace(home + "/", "~/"), icon: "", glyph,
+            run: () => Quickshell.execDetached(["xdg-open", path]) };
+    }
+
+    // nixpkgs from Nix Shelf's own index, searched off the UI thread: the index becomes a tab-separated list once
+    // (it is rebuilt when Nix Shelf re-indexes), then each search is a grep, ranked like Nix Shelf ranks:
+    // exact name, name prefix, name contains, description contains, shorter names first.
+    readonly property string nixScript: `
+        idx="$HOME/.cache/nix-shelf/packages-v2.json"
+        tsv="\${XDG_CACHE_HOME:-$HOME/.cache}/crema/nixpkgs.tsv"
+        [ -f "$idx" ] || exit 3
+        [ "$tsv" -nt "$idx" ] || { mkdir -p "\${tsv%/*}" && jq -r '.[] | [.[0], .[2], .[1]] | @tsv' "$idx" > "$tsv"; } || exit 4
+        grep -i -F -- "$1" "$tsv" | awk -F '\\t' -v q="$1" 'BEGIN { q = tolower(q) } { a = tolower($1); i = index(a, q); print (a == q ? 0 : i == 1 ? 1 : i ? 2 : 3) "\\t" length($1) "\\t" $0 }' | sort -s -k1,1n -k2,2n | head -40 | cut -f3-`
+    property var nixHits: []
+    property string nixFor: ""
+    property bool nixMissing: false
+    Process {
+        id: nixSearch
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (root.term.trim() !== root.nixFor)
+                    return;
+                const shelf = DesktopEntries.byId("nix-shelf")?.command ?? ["nix-shelf"];
+                root.nixHits = text.split("\n").filter(l => l).map(l => {
+                    const [attr, version, about] = l.split("\t");
+                    return { name: attr, sub: [version, about].filter(s => s).join(" · "), icon: "", glyph: "package_2",
+                        run: () => Quickshell.execDetached([...shelf, "--search=" + attr]) };
+                });
+            }
+        }
+        onExited: code => root.nixMissing = code === 3
+    }
+    function findPackages(): void {
+        nixFor = term.trim();
+        if (!nixFor) {
+            nixHits = [];
+            return;
+        }
+        // the term goes in as an argument, never into the script
+        nixSearch.exec(["sh", "-c", nixScript, "sh", nixFor]);
+    }
+
+    // cliphist entries, one "id<TAB>preview" line each, newest first; read again each time ; is typed.
+    property var clipLines: []
+    Process {
+        id: clipProc
+        command: ["cliphist", "list"]
+        stdout: StdioCollector { onStreamFinished: root.clipLines = text.split("\n").filter(l => l) }
+    }
+
+    // Regulars: how often each app was launched, so the usual orders come first.
+    FileView {
+        id: regularsFile
+        path: Quickshell.statePath("regulars.json")
+        printErrors: false // missing until the first launch
+        adapter: JsonAdapter {
+            id: regulars
+            property var counts: ({})
+            property var blends: [] // desktop entry ids, in shelf order
+        }
+    }
+    // Put an app on the shelf, or take it off. A full shelf shakes instead.
+    function blend(e): void {
+        if (!e?.id)
+            return;
+        const b = regulars.blends.slice();
+        const i = b.indexOf(e.id);
+        if (i >= 0)
+            b.splice(i, 1);
+        else if (b.length < 5)
+            b.push(e.id);
+        else
+            return shake.restart();
+        regulars.blends = b;
+        regularsFile.writeAdapter();
+    }
+    function count(e): int {
+        return regulars.counts[e.id] ?? 0;
+    }
+
     onOpenChanged: if (open) {
         stagger.restart();
         field.forceActiveFocus();
     }
     onPChanged: if (p === 0) {
         field.text = "";
+        nixHits = [];
+        pantryHits = [];
         list.currentIndex = 0;
         list.contentY = 0;
     }
@@ -79,7 +232,7 @@ Scope {
         const apps = DesktopEntries.applications.values.filter(e => !e.noDisplay);
         const words = query.toLowerCase().split(/\s+/).filter(w => w);
         if (!words.length)
-            return apps.sort((a, b) => a.name.localeCompare(b.name));
+            return apps.sort((a, b) => count(b) - count(a) || a.name.localeCompare(b.name));
         const hits = [];
         for (const e of apps) {
             let total = 0;
@@ -90,17 +243,49 @@ Scope {
             }
             if (total > 0) hits.push({ e, total });
         }
-        hits.sort((a, b) => b.total - a.total || a.e.name.length - b.e.name.length || a.e.name.localeCompare(b.e.name));
+        hits.sort((a, b) => b.total - a.total || count(b.e) - count(a.e) || a.e.name.length - b.e.name.length || a.e.name.localeCompare(b.e.name));
         return hits.map(h => h.e);
+    }
+
+    // Open windows whose title or app matches every word. Rows carry their own action in run().
+    function windows(query): var {
+        const words = query.toLowerCase().split(/\s+/).filter(w => w);
+        return ToplevelManager.toplevels.values.map(w => {
+            const app = DesktopEntries.heuristicLookup(w.appId);
+            return { name: w.title || w.appId, sub: app?.name ?? w.appId, icon: app?.icon ?? w.appId, glyph: "web_asset", run: () => w.activate() };
+        }).filter(r => words.every(w => (r.name + " " + r.sub).toLowerCase().includes(w)));
+    }
+
+    // Clipboard entries matching every word; Enter copies the entry back.
+    function clips(query): var {
+        const words = query.toLowerCase().split(/\s+/).filter(w => w);
+        return clipLines.map(line => {
+            const text = line.slice(line.indexOf("\t") + 1);
+            const image = text.startsWith("[[ binary data");
+            return { name: text, sub: "", icon: "", glyph: image ? "image" : "content_paste", line,
+                // the line goes in as an argument, never into the script
+                run: () => Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | cliphist decode | wl-copy', "sh", line]) };
+        }).filter(r => words.every(w => r.name.toLowerCase().includes(w)));
+    }
+
+    // One row that runs a command; nothing until something is typed after the prefix.
+    function say(glyph: string, name: string, sub: string, command: var): var {
+        return term.trim() ? [{ name, sub, icon: "", glyph, run: () => Quickshell.execDetached(command) }] : [];
     }
 
     function launch(entry): void {
         if (!entry)
             return;
-        if (entry.runInTerminal)
-            Quickshell.execDetached(["foot", ...entry.command]);
-        else
-            entry.execute();
+        if (entry.run) {
+            entry.run();
+        } else {
+            if (entry.runInTerminal)
+                Quickshell.execDetached(["foot", ...entry.command]);
+            else
+                entry.execute();
+            regulars.counts = Object.assign({}, regulars.counts, { [entry.id]: count(entry) + 1 });
+            regularsFile.writeAdapter();
+        }
         Svc.State.close();
     }
 
@@ -141,7 +326,7 @@ Scope {
             x: 10
             y: 10 + Theme.barHeight + Theme.gap
             width: 480
-            height: Theme.pad * 2 + search.height + Theme.gap + root.listH
+            height: Theme.pad * 2 + search.height + Theme.gap + root.blendsH + root.listH + Theme.gap + legend.height
             opacity: root.p
             scale: 0.97 + 0.03 * root.p
             transformOrigin: Item.TopLeft
@@ -162,7 +347,7 @@ Scope {
 
                 MIcon {
                     id: searchIcon
-                    icon: "search"
+                    icon: ({ windows: "web_asset", clip: "content_paste", shell: "terminal", web: "travel_explore", pantry: "folder_open", nix: "package_2" })[root.mode] ?? "search"
                     size: 20
                     color: Theme.c.inkSoft
                     x: 12
@@ -214,11 +399,64 @@ Scope {
                 }
             }
 
+            // House blends: the pinned apps stand on a shelf. Click one to order it, right-click to take it off.
+            Item {
+                id: blends
+
+                x: Theme.pad
+                y: search.y + search.height + Theme.gap
+                width: parent.width - 2 * Theme.pad
+                height: 86
+                opacity: root.blendsShown ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity { Anim { duration: Theme.anim.fast } }
+                transform: Translate { id: nudge }
+
+                SequentialAnimation {
+                    id: shake
+                    NumberAnimation { target: nudge; property: "x"; to: 5; duration: 40 }
+                    NumberAnimation { target: nudge; property: "x"; to: -4; duration: 50 }
+                    NumberAnimation { target: nudge; property: "x"; to: 2; duration: 40 }
+                    NumberAnimation { target: nudge; property: "x"; to: 0; duration: 40 }
+                }
+
+                // the shelf board the bags stand on
+                Rectangle {
+                    y: 66
+                    width: parent.width
+                    height: 3
+                    radius: 1.5
+                    color: Theme.c.sunken
+                }
+
+                Row {
+                    x: 4
+                    Repeater {
+                        model: root.blendApps
+                        Blend {
+                            required property var modelData
+                            entry: modelData
+                            onClicked: mouse => mouse.button === Qt.RightButton ? root.blend(modelData) : root.launch(modelData)
+                        }
+                    }
+                    Blend { visible: root.blendApps.length === 0; ghost: true }
+                }
+                Txt {
+                    visible: root.blendApps.length === 0
+                    x: 92
+                    y: 22
+                    width: parent.width - x
+                    text: "Right-click an app below to keep it on this shelf. Five fit."
+                    color: Theme.c.inkSoft
+                    wrapMode: Text.WordWrap
+                }
+            }
+
             ListView {
                 id: list
 
                 x: Theme.pad
-                y: search.y + search.height + Theme.gap
+                y: search.y + search.height + Theme.gap + root.blendsH
                 width: parent.width - 2 * Theme.pad
                 height: root.listH
                 clip: true
@@ -244,6 +482,7 @@ Scope {
                     color: Theme.c.accent
                     visible: list.count > 0
                     onYChanged: root.hlY = y
+                    Component.onCompleted: root.hlY = y // remade when the list refills; its first y fires no change
                     Behavior on y { Anim { duration: Theme.anim.fast } }
                     Behavior on color { CAnim {} }
                 }
@@ -258,7 +497,7 @@ Scope {
                         const x = Math.max(0, Math.min(1, (root.t - Math.min(index, 8) * 15) / 140));
                         return 1 - Math.pow(1 - x, 3);
                     }
-                    readonly property string sub: modelData.genericName || modelData.comment
+                    readonly property string sub: modelData.sub ?? (modelData.genericName || modelData.comment)
 
                     width: list.width
                     height: root.rowH
@@ -289,7 +528,7 @@ Scope {
                                 MIcon {
                                     anchors.centerIn: parent
                                     visible: icon.status !== Image.Ready
-                                    icon: "apps"
+                                    icon: row.modelData.glyph ?? "apps"
                                     size: 26
                                     color: row.lit ? Theme.c.accentInk : Theme.c.inkSoft
                                 }
@@ -319,6 +558,7 @@ Scope {
                     MouseArea {
                         anchors.fill: parent
                         hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
                         cursorShape: Qt.PointingHandCursor
                         onPositionChanged: mouse => {
                             const g = mapToItem(null, mouse.x, mouse.y);
@@ -328,7 +568,8 @@ Scope {
                             root.my = g.y;
                             list.currentIndex = row.index;
                         }
-                        onClicked: root.launch(row.modelData)
+                        // modelData is a copy without run(); right-click puts an app on the shelf or takes it off
+                        onClicked: mouse => mouse.button === Qt.RightButton ? root.mode === "apps" && root.blend(root.results[row.index]) : root.launch(root.results[row.index])
                     }
                 }
 
@@ -374,8 +615,82 @@ Scope {
                     width: parent.width - 2 * Theme.pad
                     anchors.horizontalCenter: parent.horizontalCenter
                     horizontalAlignment: Text.AlignHCenter
-                    text: field.text ? "No app matches “" + field.text.trim() + "”. Try fewer letters." : "No apps are installed."
+                    text: {
+                        const t = root.term.trim();
+                        if (root.mode === "windows")
+                            return t ? "No open window matches “" + t + "”." : "No windows are open.";
+                        if (root.mode === "clip")
+                            return t ? "Nothing copied matches “" + t + "”." : "The clipboard history is empty.";
+                        if (root.mode === "shell")
+                            return "Type a command, then press Enter to run it.";
+                        if (root.mode === "web")
+                            return "Type what to look up, then press Enter.";
+                        if (root.mode === "pantry")
+                            return t ? "No file in home is called “" + t + "”." : "Type part of a file name; Enter opens it.";
+                        if (root.mode === "nix")
+                            return root.nixMissing ? "Open Nix Shelf once so it can build its package list."
+                                : !t ? "Type a package; Enter opens it in Nix Shelf."
+                                : nixSearch.running ? "Looking on the shelf…" : "No package matches “" + t + "”.";
+                        return t ? "No app matches “" + t + "”. Try fewer letters." : "No apps are installed.";
+                    }
                     color: Theme.c.inkSoft
+                }
+            }
+
+            // The signs that pick another menu; the one in use is lit. Click one to start with it.
+            Row {
+                id: legend
+
+                x: Theme.pad
+                y: list.y + list.height + Theme.gap
+                height: 22
+                spacing: 2
+
+                Repeater {
+                    model: root.signs
+
+                    Tap {
+                        id: sign
+
+                        required property var modelData
+                        readonly property bool lit: field.text[0] === modelData[0]
+
+                        width: signRow.implicitWidth + 10
+                        height: parent.height
+                        radius: Theme.radiusSmall
+                        onClicked: {
+                            field.text = lit ? "" : modelData[0];
+                            field.forceActiveFocus();
+                        }
+
+                        Row {
+                            id: signRow
+                            anchors.centerIn: parent
+                            spacing: 4
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 16
+                                height: 16
+                                radius: Theme.radiusSmall
+                                color: sign.lit ? Theme.c.accent : Theme.c.sunken
+                                Behavior on color { CAnim {} }
+                                Txt {
+                                    anchors.centerIn: parent
+                                    display: true
+                                    text: sign.modelData[0]
+                                    color: sign.lit ? Theme.c.accentInk : Theme.c.ink
+                                    font.pixelSize: Theme.size.small
+                                    font.weight: Font.DemiBold
+                                }
+                            }
+                            Txt {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: sign.modelData[1]
+                                color: sign.lit ? Theme.c.ink : Theme.c.inkSoft
+                                font.pixelSize: Theme.size.small
+                            }
+                        }
+                    }
                 }
             }
         }

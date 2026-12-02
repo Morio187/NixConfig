@@ -8,17 +8,30 @@ import qs.services
 
 // Order tickets from a receipt printer under the right bar island: the printer slides in, the new
 // ticket feeds out of its slot and pushes the older ones down, then the printer slides back out and
-// tears it off. Newest on top.
+// tears it off. Newest on top. Tickets from one app go into a bulldog clip under the newest one.
 Scope {
     id: root
 
     property var orders: Notifs.list
     // Orders kept on screen while the pointer rests on them (Order's own timer cannot be paused).
     property var held: []
-    // Newest first. A fifth ticket waits until one above it leaves.
-    readonly property var shown: orders.filter(o => o.popup || held.includes(o)).slice(0, 4)
+    readonly property var live: orders.filter(o => o.popup || held.includes(o))
+    // Apps whose clip was opened: their tickets show one by one until the last of them goes.
+    property var unclipped: []
+    onLiveChanged: unclipped = unclipped.filter(a => live.some(o => o.appName === a))
+    // Newest first, one per app unless unclipped. A fifth ticket waits until one above it leaves.
+    readonly property var shown: live.filter((o, i) => !o.appName || unclipped.includes(o.appName) || live.findIndex(p => p.appName === o.appName) === i).slice(0, 4)
+    // The ticket being answered gets the keyboard.
+    property var replyingTo: null
+    readonly property bool replying: !!replyingTo && shown.includes(replyingTo)
+
+    function under(order: var): int {
+        return !order?.appName || unclipped.includes(order.appName) ? 0 : live.filter(o => o !== order && o.appName === order.appName).length;
+    }
 
     function hold(order: var, on: bool): void {
+        if (orders.includes(order))
+            order.held = on;
         held = held.filter(h => h && h !== order);
         if (on)
             held = [...held, order];
@@ -26,6 +39,7 @@ Scope {
 
     PanelWindow {
         WlrLayershell.namespace: "crema-notifs"
+        WlrLayershell.keyboardFocus: root.replying ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         anchors { top: true; right: true; bottom: true }
         implicitWidth: 400
         exclusionMode: ExclusionMode.Ignore
@@ -60,7 +74,12 @@ Scope {
             }
 
             delegate: Ticket {
+                under: root.under(order)
                 onHoldingChanged: root.hold(order, holding)
+                onUnclip: root.unclipped = [...root.unclipped, order.appName]
+                onReplyingChanged: root.replyingTo = replying ? order : root.replyingTo === order ? null : root.replyingTo
+                // gone under the clip or past the fourth: nothing is resting on it any more
+                Component.onDestruction: root.hold(order, false)
             }
             // The new paper pushes the older tickets down, line feed by line feed.
             addDisplaced: Transition {

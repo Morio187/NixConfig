@@ -1,0 +1,80 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell.Services.UPower
+import qs.theme
+import qs.components
+
+// Power profile as roast strength: one, two or three beans (power saver, balanced, performance).
+// Tap a bean to pick that strength. Same tile as a compact QuickToggle.
+Rectangle {
+    id: root
+
+    readonly property int level: PowerProfiles.profile === PowerProfile.Performance ? 3
+        : PowerProfiles.profile === PowerProfile.Balanced ? 2 : 1
+    readonly property var names: ["Light roast", "Medium roast", "Dark roast"]
+    readonly property var subs: ["Power saver", "Balanced", "Performance"]
+
+    implicitHeight: 40
+    radius: Theme.radius
+    color: Theme.c.raised
+    border.width: Theme.border
+    border.color: Theme.c.brass
+    Behavior on color { CAnim { duration: Theme.anim.fast } }
+
+    RowLayout {
+        anchors.fill: parent
+        anchors.leftMargin: 6
+        anchors.rightMargin: 12
+        spacing: 8
+
+        Row {
+            spacing: 0
+
+            Repeater {
+                model: 3
+
+                Tap {
+                    id: bean
+
+                    required property int index
+                    readonly property int strength: index + 1
+
+                    width: 24
+                    height: 32
+                    radius: Theme.radiusSmall
+                    enabled: strength < 3 || PowerProfiles.hasPerformanceProfile
+                    onClicked: PowerProfiles.profile = [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance][index]
+
+                    CoffeeIcon {
+                        anchors.centerIn: parent
+                        name: "bean"
+                        size: 18
+                        filled: bean.strength <= root.level
+                        color: filled ? Theme.c.accent : Theme.c.inkFaint
+                        cutColor: Theme.c.raised
+                        scale: bean.strength === root.level ? 1.12 : 1
+                        Behavior on scale { Anim { duration: Theme.anim.fast; easing.bezierCurve: Theme.anim.overshoot } }
+                    }
+                }
+            }
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
+
+            Txt {
+                Layout.fillWidth: true
+                text: root.names[root.level - 1]
+                font.pixelSize: Theme.size.body
+                font.weight: Font.Medium
+            }
+            Txt {
+                Layout.fillWidth: true
+                text: root.subs[root.level - 1]
+                color: Theme.c.inkSoft
+                font.pixelSize: Theme.size.small
+            }
+        }
+    }
+}

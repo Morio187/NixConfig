@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
@@ -70,11 +71,81 @@ Scope {
                 x: 6
                 spacing: 4
 
+                // The cup: click for the launcher, right-click for the brew timer.
+                // It drains while a brew runs; beans hop out of it while music plays.
                 Slot {
-                    onClicked: Svc.State.toggle("launcher")
-                    CoffeeIcon {
-                        name: "cupHot"
-                        size: 22
+                    id: cup
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.RightButton)
+                            brew.picking = !brew.picking;
+                        else
+                            Svc.State.toggle("launcher");
+                    }
+                    Item {
+                        width: 22
+                        height: 22
+                        // seen from above, with the day's latte art poured in
+                        LatteCup {
+                            visible: !Brew.running
+                            size: 22
+                            art: ["heart", "tulip", "rosetta"][Math.floor((Time.now - new Date(Time.now.getFullYear(), 0, 0)) / 86400000) % 3]
+                        }
+                        Mug {
+                            visible: Brew.running
+                            size: 22
+                            level: Brew.level
+                        }
+                        BeanPop {
+                            x: 4
+                            y: -3
+                            width: 14
+                            height: 10
+                            running: !Brew.running && (Players.active?.isPlaying ?? false)
+                        }
+                    }
+                }
+                Row {
+                    id: brew
+
+                    property bool picking: false
+
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: picking || Brew.running
+                    spacing: 2
+                    onPickingChanged: if (picking) pickTimeout.restart()
+
+                    Timer { id: pickTimeout; interval: 5000; onTriggered: brew.picking = false }
+
+                    Txt {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: Brew.running
+                        leftPadding: 2
+                        rightPadding: 4
+                        display: true
+                        text: Brew.left >= 60 ? Math.ceil(Brew.left / 60) + " min" : Brew.left + " s"
+                        font.pixelSize: Theme.size.label
+                        font.weight: Font.Medium
+                    }
+                    Repeater {
+                        model: brew.picking ? (Brew.running ? ["Stop"] : [5, 25, 50]) : []
+
+                        Slot {
+                            required property var modelData
+                            onClicked: {
+                                if (modelData === "Stop")
+                                    Brew.stop();
+                                else
+                                    Brew.start(modelData);
+                                brew.picking = false;
+                            }
+                            NumberAnimation on opacity { from: 0; to: 1; duration: Theme.anim.fast }
+                            Txt {
+                                text: typeof modelData === "number" ? modelData + " min" : modelData
+                                font.pixelSize: Theme.size.body
+                                font.weight: Font.Medium
+                            }
+                        }
                     }
                 }
                 Workspaces { id: spaces }
@@ -110,8 +181,54 @@ Scope {
 
                 Tray { visible: SystemTray.items.values.length > 0 }
 
+                // An app is listening to the microphone: a red cherry bean, like a phone's recording dot.
+                // Click to see the sound page and which app it is.
                 Slot {
-                    onClicked: Svc.State.toggle("control")
+                    id: listening
+                    visible: Audio.recorders.length > 0
+                    onClicked: Svc.State.show("control", "sound")
+                    CoffeeIcon {
+                        name: "bean"
+                        size: 14
+                        filled: true
+                        color: Theme.c.cherry
+                        cutColor: Theme.c.surface
+                        rotation: -24
+                        scale: listening.visible ? 1 : 0.3
+                        Behavior on scale { Anim { easing.bezierCurve: Theme.anim.overshoot } }
+                    }
+                }
+
+                // Double shot is on: the idle lock is paused. Click to switch it off.
+                Slot {
+                    visible: Svc.State.caffeine
+                    onClicked: Svc.State.caffeine = false
+                    MIcon {
+                        icon: "coffee"
+                        fill: 1
+                        color: Theme.c.accent
+                    }
+                }
+
+                // What's playing: hover to lower the specials board, click to play or pause.
+                Slot {
+                    id: music
+                    visible: Players.active !== null
+                    onClicked: Players.toggle()
+                    MIcon {
+                        icon: "music_note"
+                        fill: (Players.active?.isPlaying ?? false) ? 1 : 0
+                    }
+                }
+
+                // hover for the pour rate: how fast the network flows in and out
+                Slot {
+                    id: net
+                    onClicked: Svc.State.show("control", "wifi")
+                    PourRate {
+                        running: net.containsMouse
+                        visible: running
+                    }
                     MIcon {
                         icon: Net.wired ? "lan"
                             : !Net.wifiOn ? "wifi_off"
@@ -137,6 +254,43 @@ Scope {
                     }
                 }
 
+                // The keyboard layout on a price tag; click for the next layout.
+                Slot {
+                    visible: Keyboard.layout !== ""
+                    onClicked: Keyboard.next()
+                    Item {
+                        id: tag
+                        implicitWidth: tagText.implicitWidth + 14
+                        implicitHeight: 18
+                        Shape {
+                            anchors.fill: parent
+                            preferredRendererType: Shape.CurveRenderer
+                            ShapePath {
+                                strokeColor: Theme.c.inkSoft
+                                strokeWidth: 1.4
+                                fillColor: "transparent"
+                                joinStyle: ShapePath.RoundJoin
+                                PathSvg { path: `M5.5 1.5H${tag.width - 3.5}a2 2 0 0 1 2 2V14.5a2 2 0 0 1-2 2H5.5L1 9Z` }
+                            }
+                            ShapePath {
+                                strokeColor: Theme.c.inkSoft
+                                strokeWidth: 1.2
+                                fillColor: "transparent"
+                                PathAngleArc { centerX: 5.6; centerY: 9; radiusX: 1.1; radiusY: 1.1; startAngle: 0; sweepAngle: 360 }
+                            }
+                        }
+                        Txt {
+                            id: tagText
+                            x: 9
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: Keyboard.layout.toUpperCase()
+                            font.pixelSize: Theme.size.small
+                            font.weight: Font.DemiBold
+                            font.letterSpacing: 0.6
+                        }
+                    }
+                }
+
                 Slot {
                     visible: UPower.displayDevice.isPresent
                     onClicked: Svc.State.toggle("control")
@@ -146,13 +300,32 @@ Scope {
                 Slot {
                     onClicked: Svc.State.toggle("control")
                     Column {
-                        spacing: -1
-                        Txt {
+                        spacing: 1
+                        // the time on split-flap cards, like a café order board
+                        Row {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            display: true
-                            text: Time.format("hh:mm")
-                            font.pixelSize: Theme.size.label
-                            font.weight: Font.Medium
+                            spacing: 1
+                            Repeater {
+                                model: 5
+                                Item {
+                                    required property int index
+                                    implicitWidth: index === 2 ? colon.implicitWidth + 2 : card.implicitWidth
+                                    implicitHeight: card.implicitHeight
+                                    FlapDigit {
+                                        id: card
+                                        visible: parent.index !== 2
+                                        char: Time.format("hh:mm")[parent.index]
+                                    }
+                                    Txt {
+                                        id: colon
+                                        visible: parent.index === 2
+                                        anchors.centerIn: parent
+                                        display: true
+                                        text: ":"
+                                        font.weight: Font.Medium
+                                    }
+                                }
+                            }
                         }
                         Txt {
                             anchors.horizontalCenter: parent.horizontalCenter
@@ -163,5 +336,11 @@ Scope {
                 }
             }
         }
+    }
+
+    MediaBoard {
+        cx: right.x + rightRow.x + music.x + music.width / 2
+        hangY: win.edge + Theme.barHeight
+        slotHovered: music.containsMouse
     }
 }

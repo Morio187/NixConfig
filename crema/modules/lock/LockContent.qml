@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
+import QtQuick.Shapes
 import Quickshell.Wayland
 import Quickshell.Widgets
 import Quickshell.Services.Notifications
@@ -19,6 +20,8 @@ Item {
 
     // Lock-in progress: the snapshot shrinks and blurs while this runs 0 -> 1.
     property real shown: 0
+    property real roll: 0                    // the shutter: 0 up, 1 down
+    property real fore: unlocking ? 0 : 1    // clock and cards leave first on unlock
     readonly property int maxNotifs: 4
     readonly property var notifs: Notifs.list.slice(0, maxNotifs)
     readonly property string status: auth.state === "checking" ? "Checking password"
@@ -28,7 +31,6 @@ Item {
     readonly property bool statusBad: auth.state === "failed" && auth.message !== ""
 
     focus: true
-    opacity: unlocking ? 0 : 1
 
     Component.onCompleted: forceActiveFocus()
     Keys.onPressed: event => {
@@ -36,19 +38,42 @@ Item {
         event.accepted = true;
     }
 
-    Behavior on opacity {
+    Behavior on fore {
         Anim {
-            duration: Theme.anim.normal
+            duration: Theme.anim.fast
             easing.bezierCurve: Theme.anim.exit
         }
     }
 
     Anim {
+        id: lockIn
         running: true
         target: root
         property: "shown"
         to: 1
         duration: Theme.anim.slow
+    }
+    Anim {
+        id: rollDown
+        running: true
+        target: root
+        property: "roll"
+        to: 1
+        duration: Theme.anim.shutter
+    }
+
+    // Unlock: the sign flips, then the shutter rolls up and the desktop comes back sharp under it.
+    onUnlockingChanged: {
+        if (!unlocking)
+            return;
+        lockIn.stop();
+        rollDown.stop();
+        rollUp.start();
+    }
+    ParallelAnimation {
+        id: rollUp
+        NumberAnimation { target: root; property: "roll"; to: 0; duration: Theme.anim.shutter; easing.type: Easing.InOutCubic } // not Anim: its bezierCurve overrides the type
+        Anim { target: root; property: "shown"; to: 0; duration: Theme.anim.shutter }
     }
 
     // If the snapshot never arrives the palette colour stands in; until then the desktop shows through.
@@ -87,12 +112,73 @@ Item {
         opacity: (Theme.dark ? 0.62 : 0.74) * root.shown
     }
 
+    // The shutter comes down over the frozen desktop and is the backdrop while locked.
+    Shutter {
+        anchors.fill: parent
+        down: root.roll
+    }
+
+    // The door sign, hung on a nail in the shutter: "Closed" while locked, it spins round to "Open" as the
+    // password is taken, then goes up with the shutter.
+    Item {
+        id: hanger
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 28 + (root.roll - 1) * root.height // it hangs on the shutter and rides with it
+        width: 180
+        height: 104
+        transformOrigin: Item.Top
+
+        Anim on rotation { from: 5; to: 0; duration: Theme.anim.slow; easing.bezierCurve: Theme.anim.overshoot }
+
+        Shape {
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+
+            ShapePath {
+                strokeColor: Theme.c.inkSoft
+                strokeWidth: 1.4
+                fillColor: "transparent"
+                joinStyle: ShapePath.RoundJoin
+                PathSvg { path: "M30 44L90 4L150 44" }
+            }
+            ShapePath {
+                strokeColor: "transparent"
+                fillColor: Theme.c.ink
+                PathAngleArc { centerX: 90; centerY: 4; radiusX: 3.5; radiusY: 3.5; startAngle: 0; sweepAngle: 360 }
+            }
+        }
+
+        Flipable {
+            id: sign
+
+            y: 40
+            width: parent.width
+            height: 64
+
+            front: Slate {
+                anchors.fill: parent
+                SignWords { lead: "Sorry, we're"; word: "Closed"; chalk: parent.chalk }
+            }
+            back: Slate {
+                anchors.fill: parent
+                SignWords { lead: "Come in, we're"; word: "Open"; chalk: parent.chalk }
+            }
+            transform: Rotation {
+                origin.x: sign.width / 2
+                axis { x: 0; y: 1; z: 0 }
+                angle: root.unlocking ? 180 : 0
+                Behavior on angle { Anim { duration: Theme.anim.fast } }
+            }
+        }
+    }
+
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: -110
         spacing: 0
-        opacity: root.shown
+        opacity: root.shown * root.fore
 
         Txt {
             Layout.alignment: Qt.AlignHCenter
@@ -153,7 +239,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 96
         spacing: 16
-        opacity: root.shown
+        opacity: root.shown * root.fore
 
         // Media: only when a player exists.
         Glass {

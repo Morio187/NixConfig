@@ -26,9 +26,31 @@ Singleton {
             return;
         Quickshell.execDetached(["/run/current-system/sw/bin/caelestia", "scheme", "set", "-n", "coffee",
             "-f", dark ? "espresso" : "latte", "-m", dark ? "dark" : "light"]);
+        // The cursor follows too (./cursors-crema): Hyprland's own now, GTK's through dconf (gsettings is not on PATH).
+        const cursor = dark ? "crema-espresso" : "crema-latte";
+        Quickshell.execDetached(["hyprctl", "setcursor", cursor, Quickshell.env("XCURSOR_SIZE") ?? "24"]);
+        Quickshell.execDetached(["dconf", "write", "/org/gnome/desktop/interface/cursor-theme", `'${cursor}'`]);
     }
 
     Component.onCompleted: applyScheme()
+
+    // ---- seasonal blend: the accent shifts a little each month, always inside the roast browns ----
+    readonly property int month: Time.now.getMonth() // 0 = January
+    readonly property var blend: blends[month]
+    readonly property var blends: [
+        { name: "House roast", latte: "#784620", espresso: "#d9a877" },
+        { name: "Mocha", latte: "#6a3e28", espresso: "#d09c80" },
+        { name: "Hazelnut", latte: "#6e4a26", espresso: "#d2ac80" },
+        { name: "Honey", latte: "#7a5216", espresso: "#dcb468" },
+        { name: "Vanilla", latte: "#74522e", espresso: "#dcb88e" },
+        { name: "Cold brew", latte: "#5c4434", espresso: "#c9ac94" },
+        { name: "Caramel", latte: "#80501c", espresso: "#e0ae6c" },
+        { name: "Peach", latte: "#86462a", espresso: "#e8a682" },
+        { name: "Maple", latte: "#7e4818", espresso: "#dca468" },
+        { name: "Pumpkin spice", latte: "#8a4214", espresso: "#e89c5c" },
+        { name: "Chestnut", latte: "#6c3820", espresso: "#d29c7c" },
+        { name: "Gingerbread", latte: "#80401e", espresso: "#e2a272" }
+    ]
 
     // ---- colour ----
     readonly property QtObject latte: QtObject {
@@ -40,7 +62,7 @@ Singleton {
         readonly property color ink: "#3a271a"
         readonly property color inkSoft: "#5e4632"
         readonly property color inkFaint: "#735c43"
-        readonly property color accent: "#784620"        // roast brown
+        readonly property color accent: root.blend.latte     // roast brown, by the month
         readonly property color accentInk: "#f6efe4"
         readonly property color accentSoft: "#dcbd98"
         readonly property color liquid: "#9a6433"        // coffee body
@@ -59,7 +81,7 @@ Singleton {
         readonly property color ink: "#ebdfcc"
         readonly property color inkSoft: "#cdb9a0"
         readonly property color inkFaint: "#9a8068"
-        readonly property color accent: "#d9a877"        // crema
+        readonly property color accent: root.blend.espresso  // crema, by the month
         readonly property color accentInk: "#2a1a0e"
         readonly property color accentSoft: "#5a3a1c"
         readonly property color liquid: "#7a4a24"
@@ -106,6 +128,8 @@ Singleton {
         // Named exception (DESIGN.md, Motion): a ticket feeding out of the printer in slow motion, five line feeds.
         readonly property int printTime: 4200
         readonly property int printerSlide: 600 // the printer sliding in, and back out to tear the ticket off
+        // Named exception (DESIGN.md, Motion): the café shutter, down on lock, up on unlock and at login.
+        readonly property int shutter: 640
         readonly property list<real> feed: [0.03, 0.14, 0.1, 0.2, 0.2, 0.2, 0.23, 0.34, 0.3, 0.4, 0.4, 0.4,
             0.43, 0.54, 0.5, 0.6, 0.6, 0.6, 0.63, 0.74, 0.7, 0.8, 0.8, 0.8, 0.83, 0.94, 0.9, 1, 1, 1]
     }

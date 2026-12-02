@@ -38,18 +38,22 @@ Scope {
     Key { name: "showall"; description: "Control centre"; onPressed: Svc.State.toggle("control") }
     Key { name: "clearNotifs"; description: "Clear notifications"; onPressed: Notifs.clear() }
     Key { name: "lock"; description: "Lock"; onPressed: Svc.State.lock() }
+    Key { name: "cheat"; description: "Keyboard shortcuts card"; onPressed: Svc.State.toggle("cheat") }
     Key { name: "brightnessUp"; description: "Brightness up"; onPressed: Brightness.adjust(0.05) }
     Key { name: "brightnessDown"; description: "Brightness down"; onPressed: Brightness.adjust(-0.05) }
     Key { name: "mediaToggle"; description: "Play/pause"; onPressed: Players.toggle() }
     Key { name: "mediaNext"; description: "Next track"; onPressed: Players.next() }
     Key { name: "mediaPrev"; description: "Previous track"; onPressed: Players.previous() }
     Key { name: "mediaStop"; description: "Stop"; onPressed: Players.stop() }
-    Key { name: "screenshot"; description: "Region screenshot"; onPressed: root.shot() }
-    Key { name: "screenshotFreeze"; description: "Region screenshot"; onPressed: root.shot() }
-
-    function shot(): void {
-        Quickshell.execDetached(["sh", "-c", "grim -g \"$(slurp)\" - | swappy -f -"]);
-    }
+    Key { name: "capsLock"; description: "Caps Lock was pressed (OSD)"; onPressed: Keyboard.lockPressed("caps") }
+    Key { name: "numLock"; description: "Num Lock was pressed (OSD)"; onPressed: Keyboard.lockPressed("num") }
+    Key { name: "screenshot"; description: "Region screenshot"; onPressed: Capture.screenshot() }
+    Key { name: "screenshotFreeze"; description: "Region screenshot"; onPressed: Capture.screenshot() }
+    Key { name: "taste"; description: "Pick a colour"; onPressed: Capture.pick() }
+    Key { name: "read"; description: "Copy text from an area"; onPressed: Capture.read() }
+    Key { name: "rail"; description: "Show the window rail (Alt+Tab)"; onPressed: Svc.State.rail(true) }
+    Key { name: "railEnd"; description: "Hide the window rail (Alt released)"; onPressed: Svc.State.rail(false) }
+    Key { name: "tables"; description: "Workspace overview (café floor)"; onPressed: Svc.State.toggle("tables") }
 
     // `qs -p <crema> ipc call crema <fn> [args]` for scripts and testing.
     IpcHandler {
@@ -57,6 +61,9 @@ Scope {
 
         function toggle(name: string): void {
             Svc.State.toggle(name);
+        }
+        function page(name: string, pg: string): void {
+            Svc.State.show(name, pg);
         }
         function close(): void {
             Svc.State.close();
