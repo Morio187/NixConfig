@@ -16,7 +16,7 @@ Item {
     property real p: 1 // 0 = old card, 0.5 = flap on its edge, 1 = new card down
 
     implicitWidth: probe.implicitWidth + 5
-    implicitHeight: probe.implicitHeight + 1
+    implicitHeight: Math.round(root.pixelSize * 1.6) // the digit and a little card around it, not the font's tall line box
 
     onCharChanged: {
         if (cur === "") {

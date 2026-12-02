@@ -300,7 +300,8 @@ Scope {
                 Slot {
                     onClicked: Svc.State.toggle("control")
                     Column {
-                        spacing: 1
+                        spacing: 0
+                        topPadding: 4 // the date's fixed line leaves room under its glyphs: centre what shows
                         // the time on split-flap cards, like a café order board
                         Row {
                             anchors.horizontalCenter: parent.horizontalCenter
@@ -313,6 +314,7 @@ Scope {
                                     implicitHeight: card.implicitHeight
                                     FlapDigit {
                                         id: card
+                                        pixelSize: 12 // a size under body, so cards and date fit the island
                                         visible: parent.index !== 2
                                         char: Time.format("hh:mm")[parent.index]
                                     }
@@ -322,6 +324,7 @@ Scope {
                                         anchors.centerIn: parent
                                         display: true
                                         text: ":"
+                                        font.pixelSize: card.pixelSize
                                         font.weight: Font.Medium
                                     }
                                 }
@@ -331,6 +334,8 @@ Scope {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: Time.format("ddd d MMM")
                             font.pixelSize: Theme.size.small
+                            lineHeightMode: Text.FixedHeight
+                            lineHeight: 12 // the glyphs without Literata's tall line gap
                         }
                     }
                 }
