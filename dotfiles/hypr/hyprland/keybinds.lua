@@ -164,8 +164,8 @@ create_bind(vars.kbWindowFullscreen, hl.dsp.window.fullscreen({ mode = "fullscre
 create_bind(vars.kbWindowBorderedFullscreen, hl.dsp.window.fullscreen({ mode = "maximized" }), nil, "Windows: Maximise")
 create_bind(vars.kbToggleWindowFloating, hl.dsp.window.float(), nil, "Windows: Float")
 -- Close by draining (crema's Drain.qml): the window turns invisible under its crema-drain tag
--- (rules.lua) while the cup empties over its tile, then closes, so the other tiles only move after.
--- Fullscreen, special-workspace and small windows close at once, as before.
+-- (rules.lua) while the cup empties over its tile; crema closes it when the cup is gone, so the other
+-- tiles only move after. Fullscreen, special-workspace and small windows close at once, as before.
 create_bind(vars.kbCloseWindow, function()
     local w = hl.get_active_window()
     if not w then return end
@@ -176,14 +176,20 @@ create_bind(vars.kbCloseWindow, function()
     end
     hl.dispatch(hl.dsp.window.tag({ tag = "+crema-drain", window = sel }))
     hl.dispatch(hl.dsp.event("crema-drain " .. w.address))
+    -- Fallback for when crema is not running: still hidden after 3 s, so close it here.
+    local function hidden()
+        local x = hl.get_window(sel)
+        if not x then return false end
+        for _, t in ipairs(x.tags) do if t == "crema-drain" then return true end end
+        return false
+    end
     hl.timer(function()
+        if not hidden() then return end
         hl.dispatch(hl.dsp.window.close({ window = sel }))
         hl.timer(function() -- still open (a "save changes?" prompt): show it again
-            for _, x in ipairs(hl.get_windows()) do
-                if x.address == w.address then hl.dispatch(hl.dsp.window.tag({ tag = "-crema-drain", window = sel })) end
-            end
+            if hidden() then hl.dispatch(hl.dsp.window.tag({ tag = "-crema-drain", window = sel })) end
         end, { type = "oneshot", timeout = 1000 })
-    end, { type = "oneshot", timeout = 1400 })
+    end, { type = "oneshot", timeout = 3000 })
 end, nil, "Windows: Close")
 
 -- Special workspace toggles
