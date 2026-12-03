@@ -204,6 +204,10 @@ if ('bar' -in $Part) {
     # so the button cannot open crema's menu the way XF86PowerOff does under Hyprland.
     foreach ($v in '/setacvalueindex', '/setdcvalueindex') { powercfg $v SCHEME_CURRENT SUB_BUTTONS PBUTTONACTION 0 }
     powercfg /setactive SCHEME_CURRENT
+    # No "Learn about this picture" icon on the desktop: the Spotlight wallpaper stays, its info icon goes
+    $icons = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel'
+    if (-not (Test-Path $icons)) { New-Item $icons -Force | Out-Null }  # only when missing: -Force empties a key
+    Set-ItemProperty $icons '{2cc5ca98-6485-489a-920e-b3e88a6ccce3}' 1 -Type DWord
     Add-CremaStartup 'crema-win' $pyw "`"$Win\crema-win\main.py`""
     Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*crema-win\main.py*' } |
         ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
