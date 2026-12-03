@@ -29,6 +29,7 @@ def app_path(exe):
 
 class Apps(QObject):
     changed = Signal()
+    ordered = Signal()  # an app ordered from the launcher: its first window gets the pour
 
     def __init__(self):
         super().__init__()
@@ -71,6 +72,8 @@ class Apps(QObject):
     @Slot(str)
     def launch(self, aid):
         QProcess.startDetached("explorer.exe", ["shell:AppsFolder\\" + aid])
+        if "://" not in aid:  # a steam://rungameid shortcut is a game: no pour
+            self.ordered.emit()
 
     @Slot(str)
     def run(self, command):

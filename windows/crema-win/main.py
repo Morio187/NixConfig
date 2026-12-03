@@ -99,6 +99,8 @@ class Sys(QObject):
         self._online, self._wired = True, False
         self._rects = {}  # window id -> where it was last seen, if in sight: the drain needs it once the window is gone
         self._new = {}    # window id -> when it opened, until a query shows where it landed
+        self._orders = []  # when an app was ordered from the launcher, until its window pours
+        self._poured = set()  # windows that poured: only they drain
 
         # Windows' app theme: Auto Dark Mode flips it, the registry is the signal
         self._poll = QTimer(self, interval=1000, timeout=self._read_system)
@@ -163,8 +165,10 @@ class Sys(QObject):
             ev = msg.get("data") or {}
             if ev.get("eventType") == "window_managed":
                 self._new[ev["managedWindow"]["id"]] = time.monotonic()
-            elif ev.get("eventType") == "window_unmanaged" and ev.get("unmanagedId") in self._rects:
-                self.drained.emit(self._rects.pop(ev["unmanagedId"]))
+            elif ev.get("eventType") == "window_unmanaged" and ev.get("unmanagedId") in self._poured:
+                self._poured.discard(ev["unmanagedId"])
+                if ev["unmanagedId"] in self._rects:
+                    self.drained.emit(self._rects.pop(ev["unmanagedId"]))
             self._query()
             return
         if msg.get("clientMessage") != "query monitors" or not msg.get("success"):
@@ -201,14 +205,23 @@ class Sys(QObject):
         self._rects = rects
         # GlazeWM sends no event while a window is dragged: with a pin up, look four times a second
         self._titles.setInterval(250 if any(w["up"] for w in wins) else 1000)
-        for wid, at in list(self._new.items()):  # a new window pours once a query shows it in sight
-            if wid in rects:
+        # A new window pours once a query shows it in sight, if an app was ordered from the launcher in the last
+        # 10 s: one window per order, so pop-ups, Steam's games and windows opened any other way stay plain.
+        self._orders = [t for t in self._orders if time.monotonic() - t < 10]
+        for wid, at in list(self._new.items()):
+            if wid in rects and self._orders:
+                self._orders.pop(0)
+                self._poured.add(wid)
                 self.poured.emit(rects[wid])
             if wid in rects or time.monotonic() - at > 0.5:
                 del self._new[wid]
         if (spaces, title, wins) != (self._spaces, self._title, self._windows):
             self._spaces, self._title, self._windows = spaces, title, wins
             self.changed.emit()
+
+    def order(self):
+        """An app ordered from the launcher: the next window to open pours."""
+        self._orders.append(time.monotonic())
 
     # ---- what QML reads ----
     dark = Property(bool, lambda s: s._dark, notify=changed)
@@ -346,6 +359,7 @@ def main():
     keys.snip.connect(capture.snip)
     keys.taste.connect(capture.taste)
     keys.nix.connect(lambda: system.power("nixos"))
+    apps.ordered.connect(system.order)
     keys.volume.connect(hw.step)  # the volume keys, without Windows' flyout: crema's OSD shows instead
     app.aboutToQuit.connect(desk.restore)
     for name, obj in (("Sys", system), ("Hw", hw), ("Apps", apps), ("Hotkeys", keys), ("Desk", desk), ("Capture", capture)):

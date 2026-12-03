@@ -6,7 +6,8 @@ import CremaWin
 import qs.theme
 
 // crema/modules/pour/Pour.qml on Windows: GlazeWM's window_managed (Sys.poured, which has already skipped
-// dialogs, fullscreen and windows out of sight) instead of Hyprland's openwindow. Each pour is a
+// dialogs, fullscreen and windows out of sight, and pours only the first window of an app ordered from the
+// launcher: no pop-ups, no Steam games) instead of Hyprland's openwindow. Each pour is a
 // click-through window of its own over the new window, with room above it for the portafilter.
 // The drawing is crema's, unchanged.
 QtObject {

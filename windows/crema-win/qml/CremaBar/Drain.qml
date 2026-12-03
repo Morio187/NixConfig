@@ -6,7 +6,7 @@ import CremaWin
 import qs.theme
 
 // crema/modules/pour/Drain.qml on Windows: GlazeWM's window_unmanaged (Sys.drained, with where the window
-// was last seen, already skipping dialogs, fullscreen and windows out of sight) instead of Hyprland's
+// was last seen, only for windows that poured) instead of Hyprland's
 // closewindow. Each drain is a click-through window of its own where the window was. Windows closes the
 // window at once, so there is no early drain from the close keybind. The drawing is crema's, unchanged.
 QtObject {
