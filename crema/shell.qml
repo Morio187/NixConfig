@@ -39,7 +39,6 @@ ShellRoot {
 
     Shortcuts {}
 
-    Part { key: "desktop"; DesktopClock {} }
     Part { key: "bar"; Bar {} }
     Part { key: "notifs"; Notifications {} }
     Part { key: "osd"; Osd {} }
