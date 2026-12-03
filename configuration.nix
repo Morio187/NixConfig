@@ -59,9 +59,22 @@ in
   # ==========================================================================
   # Boot & Kernel
   # ==========================================================================
-  boot.loader.systemd-boot.enable = true;
+  # Secure Boot: lanzaboote signs and installs systemd-boot itself (keys in /var/lib/sbctl)
+  boot.loader.systemd-boot.enable = lib.mkForce false;
+  boot.lanzaboote = {
+    enable = true;
+    pkiBundle = "/var/lib/sbctl";
+  };
   boot.loader.efi.canTouchEfiVariables = true;
   boot.kernelPackages = pkgs.linuxPackages_latest;
+
+  # Windows dual-boot partition (nofail: boots fine if Windows is hibernated)
+  boot.supportedFilesystems = [ "ntfs" ];
+  fileSystems."/mnt/windows" = {
+    device = "/dev/disk/by-uuid/8A0E90AA0E909135";
+    fsType = "ntfs3";
+    options = [ "nofail" "uid=1000" "gid=100" "windows_names" ];
+  };
 
   # Compressed swap in RAM
   zramSwap.enable = true;
@@ -252,6 +265,7 @@ in
   # System packages
   # ==========================================================================
   environment.systemPackages = with pkgs; [
+    sbctl # Secure Boot keys: sudo sbctl status / verify
     # --- crema shell (./crema, run by Hyprland) & its dependencies ---
     inputs.quickshell.packages.${system}.default # Quickshell (`qs`)
     brightnessctl # crema brightness slider and keys

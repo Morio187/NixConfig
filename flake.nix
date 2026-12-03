@@ -28,6 +28,12 @@
       inputs.caelestia-shell.follows = ""; # the Caelestia shell itself is not used (only its with-shell build needs it)
     };
 
+    # --- Secure Boot (Windows dual boot: Riot Vanguard needs it on) ---
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.2.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # --- Apps not in nixpkgs ---
     claude-desktop.url = "github:poeck/claude-desktop-nix-flake";
   };
@@ -35,7 +41,7 @@
   # ==========================================================================
   # Outputs: the actual system definition
   # ==========================================================================
-  outputs = { nixpkgs, nixpkgs-unstable, home-manager, nix-flatpak, ...}@inputs: {
+  outputs = { nixpkgs, nixpkgs-unstable, home-manager, nix-flatpak, lanzaboote, ...}@inputs: {
     nixosConfigurations.lk = nixpkgs.lib.nixosSystem {
       # Makes `inputs` available as a module argument (inputs.hyprland, ...)
       specialArgs = { inherit inputs; };
@@ -43,6 +49,7 @@
       modules = [
         ./configuration.nix
         nix-flatpak.nixosModules.nix-flatpak
+        lanzaboote.nixosModules.lanzaboote
 
         # Unstable package set, usable as `pkgsUnstable.<name>` in modules
         {
