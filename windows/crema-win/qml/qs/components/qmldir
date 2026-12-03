@@ -1,0 +1,15 @@
+module qs.components
+Anim 1.0 ../../../../../crema/components/Anim.qml
+BeanPop 1.0 ../../../../../crema/components/BeanPop.qml
+CAnim 1.0 ../../../../../crema/components/CAnim.qml
+CoffeeIcon 1.0 ../../../../../crema/components/CoffeeIcon.qml
+CremaFill 1.0 ../../../../../crema/components/CremaFill.qml
+FlapDigit 1.0 ../../../../../crema/components/FlapDigit.qml
+Glass 1.0 ../../../../../crema/components/Glass.qml
+LatteCup 1.0 ../../../../../crema/components/LatteCup.qml
+MIcon 1.0 ../../../../../crema/components/MIcon.qml
+Mug 1.0 ../../../../../crema/components/Mug.qml
+Shutter 1.0 ../../../../../crema/components/Shutter.qml
+Slate 1.0 ../../../../../crema/components/Slate.qml
+Tap 1.0 ../../../../../crema/components/Tap.qml
+Txt 1.0 ../../../../../crema/components/Txt.qml

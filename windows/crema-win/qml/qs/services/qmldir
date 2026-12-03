@@ -1,0 +1,11 @@
+module qs.services
+singleton Time 1.0 Time.qml
+singleton Audio 1.0 Audio.qml
+singleton Brightness 1.0 Brightness.qml
+singleton Keyboard 1.0 Keyboard.qml
+singleton Shift 1.0 Shift.qml
+singleton Net 1.0 Net.qml
+singleton Bt 1.0 Bt.qml
+singleton State 1.0 ../../../../../crema/services/State.qml
+singleton Players 1.0 ../../../../../crema/services/Players.qml
+singleton Brew 1.0 Brew.qml

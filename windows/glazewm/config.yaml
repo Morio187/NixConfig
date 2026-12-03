@@ -1,0 +1,189 @@
+# crema: GlazeWM, the Windows stand-in for Hyprland (dotfiles/hypr/).
+# Template: windows/theme/apply.ps1 fills {{primary}} and {{outline}} for latte or espresso and writes
+# ~/.glzr/glazewm/config.yaml, then reloads GlazeWM. Edit this file, not the generated one.
+# Keys follow dotfiles/hypr/variables.lua (SUPER = lwin). Windows keeps Win+L (lock) and Ctrl+Alt+Del.
+
+general:
+  startup_commands: []
+  shutdown_commands: []
+  config_reload_commands: []
+  focus_follows_cursor: false
+  toggle_workspace_on_refocus: false
+  cursor_jump:
+    enabled: true
+    trigger: 'monitor_focus'
+  hide_method: 'cloak'
+  show_all_in_taskbar: false
+
+# Hyprland: gaps_in 5 (10 between windows), gaps_out 10; the work area already starts under crema-win's islands (its strip)
+gaps:
+  scale_with_dpi: true
+  inner_gap: '10px'
+  outer_gap:
+    top: '10px'
+    right: '10px'
+    bottom: '10px'
+    left: '10px'
+
+# 1px border: roast/crema when focused, brass hairline otherwise (DESIGN.md, Windows & apps)
+window_effects:
+  focused_window:
+    border:
+      enabled: true
+      color: '#{{primary}}'
+    hide_title_bar:
+      enabled: false
+    corner_style:
+      enabled: true
+      style: 'small_rounded'
+  other_windows:
+    border:
+      enabled: true
+      color: '#{{outline}}'
+    hide_title_bar:
+      enabled: false
+    corner_style:
+      enabled: true
+      style: 'small_rounded'
+
+window_behavior:
+  initial_state: 'tiling'
+  state_defaults:
+    floating:
+      centered: true
+      shown_on_top: false
+    fullscreen:
+      maximized: false
+      shown_on_top: false
+
+workspaces:
+  - name: '1'
+  - name: '2'
+  - name: '3'
+  - name: '4'
+  - name: '5'
+  - name: '6'
+  - name: '7'
+  - name: '8'
+  - name: '9'
+  - name: '10'
+
+window_rules:
+  # crema-win's own panels and overlays are never tiled
+  - commands: ['ignore']
+    match:
+      - window_process: { equals: 'crema-win' }
+      - window_title: { regex: '^crema-' }
+  # Dialogs and pickers float, as on Hyprland
+  - commands: ['set-floating']
+    match:
+      - window_class: { equals: '#32770' }
+      - window_process: { equals: 'sndvol' }
+      - window_title: { regex: '^(Picture-in-Picture|Picture in picture)$' }
+
+binding_modes: []
+
+keybindings:
+  # Windows: focus and move (SUPER + arrows, SUPER + SHIFT + arrows)
+  - commands: ['focus --direction left']  # Windows: Focus
+    bindings: ['lwin+left']
+  - commands: ['focus --direction right']  # Windows: Focus
+    bindings: ['lwin+right']
+  - commands: ['focus --direction up']  # Windows: Focus
+    bindings: ['lwin+up']
+  - commands: ['focus --direction down']  # Windows: Focus
+    bindings: ['lwin+down']
+  - commands: ['move --direction left']  # Windows: Move
+    bindings: ['lwin+shift+left']
+  - commands: ['move --direction right']  # Windows: Move
+    bindings: ['lwin+shift+right']
+  - commands: ['move --direction up']  # Windows: Move
+    bindings: ['lwin+shift+up']
+  - commands: ['move --direction down']  # Windows: Move
+    bindings: ['lwin+shift+down']
+
+  # Windows: size (SUPER + -/=, SUPER + SHIFT + -/=, SUPER + ALT + arrows)
+  - commands: ['resize --width -5%']  # Windows: Narrower
+    bindings: ['lwin+oem_minus', 'lwin+alt+left']
+  - commands: ['resize --width +5%']  # Windows: Wider
+    bindings: ['lwin+oem_plus', 'lwin+alt+right']
+  - commands: ['resize --height -5%']  # Windows: Shorter
+    bindings: ['lwin+shift+oem_minus', 'lwin+alt+up']
+  - commands: ['resize --height +5%']  # Windows: Taller
+    bindings: ['lwin+shift+oem_plus', 'lwin+alt+down']
+
+  # Windows: state
+  - commands: ['toggle-fullscreen']  # Windows: Fullscreen
+    bindings: ['lwin+f']
+  - commands: ['toggle-floating --centered']  # Windows: Float
+    bindings: ['lwin+alt+space']
+  - commands: ['toggle-tiling-direction']  # Windows: Flip the tiling direction
+    bindings: ['lwin+comma']
+  - commands: ['close']  # Windows: Close
+    bindings: ['lwin+q']
+
+  # Workspaces: go to (SUPER + n), move window there (SUPER + ALT + n)
+  - commands: ['focus --workspace 1']  # Workspaces: Go to workspace
+    bindings: ['lwin+1']
+  - commands: ['focus --workspace 2']  # Workspaces: Go to workspace
+    bindings: ['lwin+2']
+  - commands: ['focus --workspace 3']  # Workspaces: Go to workspace
+    bindings: ['lwin+3']
+  - commands: ['focus --workspace 4']  # Workspaces: Go to workspace
+    bindings: ['lwin+4']
+  - commands: ['focus --workspace 5']  # Workspaces: Go to workspace
+    bindings: ['lwin+5']
+  - commands: ['focus --workspace 6']  # Workspaces: Go to workspace
+    bindings: ['lwin+6']
+  - commands: ['focus --workspace 7']  # Workspaces: Go to workspace
+    bindings: ['lwin+7']
+  - commands: ['focus --workspace 8']  # Workspaces: Go to workspace
+    bindings: ['lwin+8']
+  - commands: ['focus --workspace 9']  # Workspaces: Go to workspace
+    bindings: ['lwin+9']
+  - commands: ['focus --workspace 10']  # Workspaces: Go to workspace
+    bindings: ['lwin+0']
+  - commands: ['move --workspace 1', 'focus --workspace 1']  # Workspaces: Move window there
+    bindings: ['lwin+alt+1']
+  - commands: ['move --workspace 2', 'focus --workspace 2']  # Workspaces: Move window there
+    bindings: ['lwin+alt+2']
+  - commands: ['move --workspace 3', 'focus --workspace 3']  # Workspaces: Move window there
+    bindings: ['lwin+alt+3']
+  - commands: ['move --workspace 4', 'focus --workspace 4']  # Workspaces: Move window there
+    bindings: ['lwin+alt+4']
+  - commands: ['move --workspace 5', 'focus --workspace 5']  # Workspaces: Move window there
+    bindings: ['lwin+alt+5']
+  - commands: ['move --workspace 6', 'focus --workspace 6']  # Workspaces: Move window there
+    bindings: ['lwin+alt+6']
+  - commands: ['move --workspace 7', 'focus --workspace 7']  # Workspaces: Move window there
+    bindings: ['lwin+alt+7']
+  - commands: ['move --workspace 8', 'focus --workspace 8']  # Workspaces: Move window there
+    bindings: ['lwin+alt+8']
+  - commands: ['move --workspace 9', 'focus --workspace 9']  # Workspaces: Move window there
+    bindings: ['lwin+alt+9']
+  - commands: ['move --workspace 10', 'focus --workspace 10']  # Workspaces: Move window there
+    bindings: ['lwin+alt+0']
+
+  # Workspaces: previous / next (CTRL + SUPER + left/right, SUPER + PageUp/PageDown)
+  - commands: ['focus --prev-active-workspace']  # Workspaces: Previous
+    bindings: ['lwin+ctrl+left', 'lwin+page_up']
+  - commands: ['focus --next-active-workspace']  # Workspaces: Next
+    bindings: ['lwin+ctrl+right', 'lwin+page_down']
+
+  # Apps (SUPER + T/W/C, CTRL + ALT + V); Win+E already opens Explorer
+  - commands: ['shell-exec wt']  # Apps: Terminal
+    bindings: ['lwin+t']
+  - commands: ['shell-exec firefox']  # Apps: Browser
+    bindings: ['lwin+w']
+  - commands: ['shell-exec code']  # Apps: Editor
+    bindings: ['lwin+c']
+  - commands: ['shell-exec sndvol']  # Apps: Sound settings
+    bindings: ['ctrl+alt+v']
+
+  # GlazeWM itself (CTRL + SUPER + SHIFT + R reloads, as it restarted crema on Hyprland)
+  - commands: ['wm-reload-config']  # Shell: Reload GlazeWM
+    bindings: ['lwin+ctrl+shift+r']
+  - commands: ['wm-redraw']  # Shell: Redraw windows
+    bindings: ['lwin+ctrl+alt+r']
+  - commands: ['wm-toggle-pause']  # Shell: Pause GlazeWM
+    bindings: ['lwin+shift+p']
