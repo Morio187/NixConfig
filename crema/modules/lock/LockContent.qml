@@ -8,6 +8,7 @@ import Quickshell.Services.Notifications
 import qs.theme
 import qs.components
 import qs.services
+import qs.modules.control
 
 // Everything on the lock surface: frozen blurred desktop, clock, password beans, media, notifications.
 // Used inside the real WlSessionLockSurface and inside the preview window.
@@ -17,6 +18,10 @@ Item {
     required property var auth        // Auth
     property var screen: null         // ShellScreen to snapshot
     property bool unlocking: false
+    property int notes: 0             // napkins already pinned for the owner (Lock.qml keeps them)
+    property bool writing: false      // the napkin is out: keys go to it, not to the password
+
+    signal noteLeft(string text)
 
     // Lock-in progress: the snapshot shrinks and blurs while this runs 0 -> 1.
     property real shown: 0
@@ -34,7 +39,12 @@ Item {
 
     Component.onCompleted: forceActiveFocus()
     Keys.onPressed: event => {
-        auth.handleKey(event);
+        if (!root.writing)
+            auth.handleKey(event);
+        else if (event.key === Qt.Key_Escape) // the napkin lost focus to a click: Esc still puts it away
+            root.closeNapkin();
+        else
+            napkinText.forceActiveFocus();
         event.accepted = true;
     }
 
@@ -239,7 +249,8 @@ Item {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 96
         spacing: 16
-        opacity: root.shown * root.fore
+        opacity: root.shown * root.fore * (root.writing ? 0 : 1)
+        Behavior on opacity { Anim { duration: Theme.anim.fast } }
 
         // Media: only when a player exists.
         Glass {
@@ -390,6 +401,114 @@ Item {
                     color: Theme.c.inkSoft
                     font.pixelSize: Theme.size.small
                 }
+            }
+        }
+    }
+
+    // Leave a note: anyone at the counter can write on a napkin for the owner. Each one is a ticket
+    // after unlock. Nothing on the napkin can be pasted in, so the clipboard never shows here.
+    function closeNapkin(): void {
+        writing = false;
+        napkinText.text = "";
+        root.forceActiveFocus();
+    }
+
+    Tap {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 36
+        width: noteRow.implicitWidth + 28
+        height: 36
+        opacity: root.shown * root.fore * (root.writing ? 0 : 1)
+        visible: opacity > 0
+        onClicked: {
+            root.writing = true;
+            napkinText.forceActiveFocus();
+        }
+        Behavior on opacity { Anim { duration: Theme.anim.fast } }
+
+        Row {
+            id: noteRow
+            anchors.centerIn: parent
+            spacing: 6
+            MIcon { anchors.verticalCenter: parent.verticalCenter; icon: "edit_note"; size: 20; color: Theme.c.inkSoft }
+            Txt {
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.notes === 0 ? "Leave a note" : root.notes === 1 ? "Leave another note · 1 pinned" : `Leave another note · ${root.notes} pinned`
+                color: Theme.c.inkSoft
+            }
+        }
+    }
+
+    Paper {
+        id: napkin
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 96 - 30 * (1 - opacity)
+        width: 360
+        height: 200
+        fold: true
+        rotation: -1.5
+        opacity: root.writing ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { Anim {} }
+
+        Column {
+            x: 22
+            y: 18
+            width: parent.width - 44
+            spacing: 8
+
+            Txt {
+                display: true
+                text: "Leave a note"
+                font.pixelSize: Theme.size.title
+                font.weight: Font.DemiBold
+            }
+            Item {
+                width: parent.width
+                height: 96
+
+                TextEdit {
+                    id: napkinText
+
+                    anchors.fill: parent
+                    wrapMode: TextEdit.Wrap
+                    color: Theme.c.ink
+                    font.family: Theme.display
+                    font.pixelSize: Theme.size.label + 1
+                    selectionColor: Theme.c.accent
+                    onTextChanged: if (length > 280) remove(280, length)
+                    Keys.onPressed: event => {
+                        if (event.key === Qt.Key_Escape) {
+                            root.closeNapkin();
+                            event.accepted = true;
+                        } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !(event.modifiers & Qt.ShiftModifier)) {
+                            if (text.trim() !== "")
+                                root.noteLeft(text.trim());
+                            root.closeNapkin();
+                            event.accepted = true;
+                        } else if (event.matches(StandardKey.Paste) || (event.key === Qt.Key_Insert && event.modifiers & Qt.ShiftModifier))
+                            event.accepted = true; // no pasting: the clipboard stays private
+                    }
+                    MouseArea { // and no middle-click paste either
+                        anchors.fill: parent
+                        acceptedButtons: Qt.MiddleButton
+                    }
+                }
+                Txt {
+                    visible: napkinText.length === 0
+                    text: "Who was here, and what for?"
+                    display: true
+                    color: Theme.c.inkFaint
+                    font.pixelSize: Theme.size.label + 1
+                }
+            }
+            Txt {
+                text: "Enter pins it · Shift+Enter for a new line · Esc puts it away"
+                color: Theme.c.inkFaint
+                font.pixelSize: Theme.size.small
             }
         }
     }

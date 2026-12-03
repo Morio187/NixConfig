@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.theme
+import qs.services as Svc
 
 // The drain: a closed window is a cup emptied. For a moment it is full of coffee, then the coffee
 // runs out through the middle of the bottom in a little whirlpool and the cup is gone. 1.6 s, a
@@ -94,19 +95,30 @@ Scope {
         interval: 100
         onTriggered: Hyprland.refreshToplevels()
     }
+    // Closing up (Session.qml): every window you can see drains at once and stays hidden; the
+    // power-off closes the apps as it always did, and Session shows them again if it never comes.
+    Connections {
+        target: Svc.State
+        function onClosingUp(): void {
+            for (const t of Hyprland.toplevels.values) {
+                if (Svc.Prefs.drain && root.drain(t.address))
+                    Hyprland.dispatch(`hl.dsp.window.tag({ tag = "+crema-drain", window = "address:0x${t.address}" })`);
+            }
+        }
+    }
     Connections {
         target: Hyprland
         function onRawEvent(event: HyprlandEvent): void {
             if (event.name === "custom" && event.data.startsWith("crema-drain ")) {
                 const a = event.data.slice(12).replace(/^0x/, "");
                 root.early[a] = Date.now();
-                if (!root.drain(a)) // nothing to drain where it is: close it now
+                if (!Svc.Prefs.drain || !root.drain(a)) // switched off, or nothing to drain where it is: close it now
                     root.close(a);
             }
             if (event.name === "closewindow") {
                 if (Date.now() - (root.early[event.data] ?? 0) < 3000)
                     delete root.seen[event.data];
-                else
+                else if (Svc.Prefs.drain)
                     root.drain(event.data);
                 delete root.early[event.data];
             }

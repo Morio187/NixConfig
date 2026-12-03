@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
 import qs.theme
+import qs.services as Svc // bare State would be QtQuick's State type
 
 // Notification history plus the popups currently showing.
 // Each entry is an Order (below), so fake orders and real ones look the same to the UI.
@@ -13,6 +14,10 @@ Singleton {
 
     property list<Order> list: []
     readonly property list<Order> popups: list.filter(o => o.popup)
+    // Orders not yet seen on the spike (the control centre's main page): the bar's Now serving count.
+    readonly property int unread: list.filter(o => !o.seen).length
+    readonly property bool spikeOpen: Svc.State.open === "control" && Svc.State.page === "main"
+    onSpikeOpenChanged: if (spikeOpen) for (const o of list) o.seen = true
     property bool dnd: false
     property int timeout: 6000
 
@@ -25,6 +30,10 @@ Singleton {
         add(orderComp.createObject(root, Object.assign({ summary, body, appName, popup: !dnd }, extra ?? {})));
     }
     function add(order: Order): void {
+        order.seen = spikeOpen;
+        order.printed = !Svc.Prefs.tickets; // printing switched off: the ticket just appears
+        if (order.urgency === NotificationUrgency.Critical && order.popup)
+            Svc.Brightness.pulse(); // the kitchen light for a rush ticket
         list = [order, ...list];
     }
     function remove(order: Order): void {
@@ -45,10 +54,12 @@ Singleton {
         property string image: notif?.image ?? ""
         property int urgency: notif?.urgency ?? NotificationUrgency.Normal
         property var actions: notif?.actions ?? [] // a fake passes plain { identifier, text, invoke() } objects
+        property var lines: [] // a fake's itemised rows, printed like a receipt: { text, value, beans }
         property bool hasReply: notif?.hasInlineReply ?? false
         property string replyHint: notif?.inlineReplyPlaceholder ?? ""
         // Came out of the printer once: shown again later (unclipped, or next under the clip), it just appears.
         property bool printed: false
+        property bool seen: false
         readonly property date time: new Date()
         property bool popup: false
         // The pointer rests on the ticket: its clock stops, and restarts with the print time already spent.

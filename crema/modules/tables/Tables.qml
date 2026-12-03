@@ -10,7 +10,8 @@ import qs.services as Svc // bare State would be QtQuick's State type
 
 // Super+Tab: the café floor. Every workspace is a table seen from above, its windows lying on it
 // live, where they sit on screen. Click a window to go to it, click a table to sit there, drag a
-// window onto another table (or the free one) to move it there without leaving the floor.
+// window onto another table (or the free one) to move it there without leaving the floor. Double-click a
+// table's brass token to name it; the name shows here and on the bar bean's peek.
 Scope {
     id: root
 
@@ -59,6 +60,7 @@ Scope {
             property point grab
             property point at
             property int over: -1
+            property int naming: -1 // the table whose name is being written
 
             function tableAt(x: real, y: real): int {
                 for (let i = 0; i < tableRep.count; i++) {
@@ -119,6 +121,7 @@ Scope {
                             readonly property bool here: Hyprland.focusedWorkspace?.id === ws
                             readonly property bool free: seated.length === 0 && !Hyprland.workspaces.values.some(w => w.id === ws)
                             readonly property bool target: win.held !== null && win.over === ws && win.held.workspace?.id !== ws
+                            readonly property string name: Svc.State.names[ws] ?? ""
 
                             width: win.tableW
                             height: top.height + 44
@@ -276,6 +279,12 @@ Scope {
                                 border.width: 1
                                 border.color: table.free ? Theme.c.inkFaint : Qt.darker(metal, 1.4)
 
+                                MouseArea { // a double-click names the table
+                                    anchors.fill: parent
+                                    anchors.margins: -4
+                                    cursorShape: Qt.PointingHandCursor
+                                    onDoubleClicked: win.naming = table.ws
+                                }
                                 Txt {
                                     anchors.centerIn: parent
                                     display: true
@@ -285,13 +294,84 @@ Scope {
                                     color: table.free ? Theme.c.inkSoft : Theme.latte.ink
                                 }
                             }
-                            Txt {
+                            Row {
+                                visible: win.naming !== table.ws
                                 anchors.top: top.bottom
                                 anchors.topMargin: 12
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: table.free ? "Free table" : table.seated.length === 1 ? "1 window" : `${table.seated.length} windows`
-                                color: table.here ? Theme.c.ink : Theme.c.inkSoft
-                                font.pixelSize: Theme.size.label
+                                spacing: 6
+                                Txt {
+                                    visible: table.name !== ""
+                                    display: true
+                                    text: table.name
+                                    font.pixelSize: Theme.size.label
+                                    font.weight: Font.DemiBold
+                                }
+                                Txt {
+                                    visible: table.name !== ""
+                                    text: "·"
+                                    color: Theme.c.inkFaint
+                                    font.pixelSize: Theme.size.label
+                                }
+                                Txt {
+                                    text: table.free ? "Free table" : table.seated.length === 1 ? "1 window" : `${table.seated.length} windows`
+                                    color: table.here ? Theme.c.ink : Theme.c.inkSoft
+                                    font.pixelSize: Theme.size.label
+                                }
+                            }
+                            // writing the table's name: Enter keeps it, an empty name takes it off, Esc leaves it as it was
+                            Rectangle {
+                                visible: win.naming === table.ws
+                                anchors.top: top.bottom
+                                anchors.topMargin: 7
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                width: 180
+                                height: 30
+                                radius: Theme.radiusSmall
+                                color: Theme.c.surface
+                                border.width: 1
+                                border.color: Theme.c.accent
+                                onVisibleChanged: if (visible) {
+                                    field.text = table.name;
+                                    field.selectAll();
+                                    field.forceActiveFocus();
+                                }
+
+                                TextInput {
+                                    id: field
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 10
+                                    anchors.rightMargin: 10
+                                    verticalAlignment: TextInput.AlignVCenter
+                                    horizontalAlignment: TextInput.AlignHCenter
+                                    clip: true
+                                    maximumLength: 24
+                                    selectByMouse: true
+                                    color: Theme.c.ink
+                                    selectionColor: Theme.c.accentSoft
+                                    selectedTextColor: Theme.c.ink
+                                    font.family: Theme.display
+                                    font.pixelSize: Theme.size.label
+                                    font.weight: Font.DemiBold
+                                    function done(keep: bool): void {
+                                        if (win.naming !== table.ws)
+                                            return;
+                                        if (keep)
+                                            Svc.State.nameTable(table.ws, text);
+                                        win.naming = -1;
+                                        floor.forceActiveFocus();
+                                    }
+                                    onAccepted: done(true)
+                                    Keys.onEscapePressed: done(false)
+                                    onActiveFocusChanged: if (!activeFocus) done(true)
+                                }
+                                Txt {
+                                    anchors.centerIn: parent
+                                    visible: field.text === ""
+                                    text: "Name this table"
+                                    color: Theme.c.inkFaint
+                                    font.pixelSize: Theme.size.label
+                                }
                             }
                         }
                     }
@@ -321,7 +401,7 @@ Scope {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 40
-                    text: "Click a window to go to it · drag it to another table to move it · Esc to close"
+                    text: "Click a window to go to it · drag it to another table to move it · double-click a number to name a table · Esc to close"
                     color: Theme.c.inkSoft
                     font.pixelSize: Theme.size.body
                 }

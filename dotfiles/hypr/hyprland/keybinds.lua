@@ -113,6 +113,8 @@ create_bind(vars.kbMoveWinToWsPrev, hl.dsp.window.move({ workspace = "-1" }), re
 create_bind(vars.kbMoveWinToWsSpecial, hl.dsp.window.move({ workspace = "special:special" }), nil, "Workspaces: Move window to scratchpad")
 -- crema's saucer: a minimised window waits in the bar until clicked
 create_bind("SUPER + H", hl.dsp.window.move({ workspace = "special:saucer", follow = false }), nil, "Windows: Put on the saucer (minimise)")
+-- the demitasse: a small live cup in the corner, above everything, until clicked (crema Demitasse.qml)
+create_bind("SUPER + SHIFT + H", hl.dsp.window.move({ workspace = "name:demitasse", follow = false }), nil, "Windows: Shrink to a demitasse in the corner")
 create_bind(vars.kbMoveWinFromWsSpecial, hl.dsp.window.move({ workspace = "e+0" }), nil, "Workspaces: Back from scratchpad")
 
 -- Window groups
@@ -168,31 +170,7 @@ create_bind(vars.kbToggleWindowFloating, hl.dsp.window.float(), nil, "Windows: F
 -- Close by draining (crema's Drain.qml): the window turns invisible under its crema-drain tag
 -- (rules.lua) while the cup empties over its tile; crema closes it when the cup is gone, so the other
 -- tiles only move after. Fullscreen, special-workspace and small windows close at once, as before.
-create_bind(vars.kbCloseWindow, function()
-    local w = hl.get_active_window()
-    if not w then return end
-    local sel = "address:" .. w.address
-    if w.fullscreen ~= 0 or w.workspace.id < 0 or w.size.x < 240 or w.size.y < 160 then
-        hl.dispatch(hl.dsp.window.close({ window = sel }))
-        return
-    end
-    hl.dispatch(hl.dsp.window.tag({ tag = "+crema-drain", window = sel }))
-    hl.dispatch(hl.dsp.event("crema-drain " .. w.address))
-    -- Fallback for when crema is not running: still hidden after 3 s, so close it here.
-    local function hidden()
-        local x = hl.get_window(sel)
-        if not x then return false end
-        for _, t in ipairs(x.tags) do if t == "crema-drain" then return true end end
-        return false
-    end
-    hl.timer(function()
-        if not hidden() then return end
-        hl.dispatch(hl.dsp.window.close({ window = sel }))
-        hl.timer(function() -- still open (a "save changes?" prompt): show it again
-            if hidden() then hl.dispatch(hl.dsp.window.tag({ tag = "-crema-drain", window = sel })) end
-        end, { type = "oneshot", timeout = 1000 })
-    end, { type = "oneshot", timeout = 3000 })
-end, nil, "Windows: Close")
+create_bind(vars.kbCloseWindow, fn.drain_close, nil, "Windows: Close")
 
 -- Special workspace toggles
 create_bind(vars.kbSpecialWs, fn.toggle("specialws"), nil, "Workspaces: Scratchpad")

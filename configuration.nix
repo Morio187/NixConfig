@@ -68,6 +68,22 @@ in
   boot.loader.efi.canTouchEfiVariables = true;
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
+  # crema boot splash (./plymouth-crema): a shot pulled into a glass while the system boots, drawn in code
+  boot.plymouth = {
+    enable = true;
+    theme = "crema";
+    themePackages = [
+      (pkgs.runCommand "plymouth-theme-crema" { nativeBuildInputs = [ pkgs.python3 pkgs.librsvg ]; } ''
+        python3 ${./plymouth-crema/build.py} $out/share/plymouth/themes/crema
+      '')
+    ];
+  };
+  boot.initrd.kernelModules = [ "amdgpu" ]; # the splash comes up at full resolution straight away
+  # a quiet boot, so the splash is not covered in kernel messages
+  boot.consoleLogLevel = 3;
+  boot.initrd.verbose = false;
+  boot.kernelParams = [ "quiet" "udev.log_level=3" ];
+
   # Windows dual-boot partition (nofail: boots fine if Windows is hibernated)
   boot.supportedFilesystems = [ "ntfs" ];
   fileSystems."/mnt/windows" = {
@@ -104,6 +120,8 @@ in
   # Power management
   services.upower.enable = true;
   services.power-profiles-daemon.enable = true;
+  # crema: USB sticks show up as a ticket and can be ejected from the bar
+  services.udisks2.enable = true;
 
   # Ignore the laptop power button so it can't shut down the system by accident
   services.logind.settings.Login = {
@@ -118,6 +136,12 @@ in
   # ==========================================================================
   networking.hostName = "lk";
   networking.networkmanager.enable = true;
+  # crema: notice a café Wi-Fi login page (captive portal); asks GNOME's check server every 5 minutes
+  networking.networkmanager.settings.connectivity = {
+    uri = "http://nmcheck.gnome.org/check_network_status.txt";
+    response = "NetworkManager is online";
+    interval = 300;
+  };
   programs.nm-applet.enable = true;
 
   # HPI root certificate for the university Wi-Fi (available at /etc/hpiroot.cer)
@@ -304,6 +328,11 @@ in
     wvkbd         # crema tablet mode: the on-screen keyboard
     iio-hyprland  # auto screen rotation
     xdg-utils
+    qrencode        # crema: the Wi-Fi password as a QR code
+    ffmpeg-headless # crema: record a screen area
+    poppler-utils   # crema: the launcher's taste spoon shows a PDF's first page (pdftoppm)
+    bat             # cat with colours (dotfiles/bat follows the terminal palette)
+    lazygit         # git in the terminal (dotfiles/lazygit, same palette)
 
     # crema SDDM theme
     (runCommand "sddm-theme-crema" { } ''
@@ -401,7 +430,16 @@ in
     }))
 
     # --- Browsers & communication ---
-    pkgsUnstable.firefox
+    # crema new tab (./startpage): a café menu card; the autoconfig needs its sandbox off to reach AboutNewTab
+    (pkgsUnstable.firefox.override {
+      extraAutoConfig = ''pref("general.config.sandbox_enabled", false);'';
+      extraPrefs = ''
+        try {
+          ChromeUtils.importESModule("resource:///modules/AboutNewTab.sys.mjs")
+            .AboutNewTab.newTabURL = "file:///home/lk/NixConfig/startpage/index.html";
+        } catch (e) { Components.utils.reportError(e); }
+      '';
+    })
     google-chrome
     pkgsUnstable.thunderbird
     signal-desktop

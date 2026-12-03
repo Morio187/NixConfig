@@ -1,0 +1,16 @@
+# crema: lazygit in the terminal's own ANSI colours, which follow the coffee scheme day and night
+gui:
+  theme:
+    activeBorderColor: [yellow, bold]
+    inactiveBorderColor: [default]
+    searchingActiveBorderColor: [magenta, bold]
+    optionsTextColor: [yellow]
+    selectedLineBgColor: [reverse]
+    inactiveViewSelectedLineBgColor: [bold]
+    cherryPickedCommitFgColor: [yellow]
+    cherryPickedCommitBgColor: [default]
+    markedBaseCommitFgColor: [yellow]
+    markedBaseCommitBgColor: [default]
+    unstagedChangesColor: [red]
+    defaultFgColor: [default]
+  nerdFontsVersion: "3"

@@ -9,9 +9,11 @@ import qs.components
 import qs.services as Svc
 
 // The menu board: type to find an app, Enter to order it. A sign first picks another menu: > open windows,
-// ; clipboard, ! run a command, ? look it up on the web, / files in home, + nixpkgs (opens Nix Shelf), # wallpapers.
-// Plain typing also finds settings by name ("dark mode", "wifi off") and converts measures ("250 ml to oz").
-// Up to five apps stand on the shelf above the list as house blends; right-click an app to put it there.
+// ; clipboard, ! run a command, ? look it up on the web, / files in home, + nixpkgs (opens Nix Shelf), # wallpapers,
+// @ tickets on the spike. Plain typing also finds settings by name ("dark mode", "wifi off") and converts measures
+// ("250 ml to oz"). Up to five apps stand on the shelf above the list as house blends; right-click an app to put it
+// there. With nothing typed, Tab opens the pastry case: every app, one shelf per kind. Among files, arrow to one and
+// Space gives a taste of it on a sheet beside the menu.
 Scope {
     id: root
 
@@ -19,14 +21,14 @@ Scope {
     readonly property int rowH: 52
     readonly property int maxRows: 8
     property alias query: field.text
-    readonly property var signs: [[">", "windows"], [";", "clips"], ["!", "run"], ["?", "web"], ["/", "files"], ["+", "nixpkgs"], ["#", "walls"]]
-    readonly property string mode: ({ ">": "windows", ";": "clip", "!": "shell", "?": "web", "/": "pantry", "+": "nix", "#": "walls" })[field.text[0]] ?? "apps"
+    readonly property var signs: [[">", "windows"], [";", "clips"], ["!", "run"], ["?", "web"], ["/", "files"], ["+", "nixpkgs"], ["#", "walls"], ["@", "orders"]]
+    readonly property string mode: ({ ">": "windows", ";": "clip", "!": "shell", "?": "web", "/": "pantry", "+": "nix", "#": "walls", "@": "orders" })[field.text[0]] ?? "apps"
     readonly property string term: mode === "apps" ? field.text : field.text.slice(1)
     readonly property var results: mode === "windows" ? windows(term) : mode === "clip" ? clips(term)
         : mode === "shell" ? say("terminal", "Run “" + term.trim() + "”", "with sh, no terminal window", ["sh", "-c", term])
         : mode === "web" ? say("travel_explore", "Look up “" + term.trim() + "”", "a new Firefox tab with your search engine", ["firefox", "--search", term.trim()])
         : mode === "pantry" ? pantryHits : mode === "nix" ? nixHits
-        : mode === "walls" ? walls(term)
+        : mode === "walls" ? walls(term) : mode === "orders" ? orders(term)
         : [...(converted ? [converted] : []), ...settings(term), ...rank(term)]
     readonly property int pageRows: Math.max(1, Math.floor(list.height / rowH) - 1)
 
@@ -44,14 +46,27 @@ Scope {
     NumberAnimation { id: stagger; target: root; property: "t"; from: 0; to: 260; duration: 260 }
 
     // The house blends shelf shows on the apps menu before anything is typed.
-    readonly property bool blendsShown: mode === "apps" && field.text === ""
+    readonly property bool blendsShown: mode === "apps" && field.text === "" && !caseOpen
     readonly property var blendApps: regulars.blends.map(id => DesktopEntries.byId(id)).filter(e => e)
     property real blendsH: blendsShown ? 86 + Theme.gap : 0
     Behavior on blendsH { Anim { duration: Theme.anim.fast } }
 
     // Height of the list area; eases when the result count changes.
-    property real listH: results.length === 0 ? 112 : Math.min(results.length, maxRows) * rowH
+    property real listH: caseOpen ? maxRows * rowH : results.length === 0 ? 112 : Math.min(results.length, maxRows) * rowH
     Behavior on listH { Anim { duration: Theme.anim.fast } }
+
+    // The pastry case stands in for the list until something is typed.
+    property bool caseOpen: false
+    function showCase(on: bool): void {
+        caseOpen = on;
+        pastry.reset();
+    }
+
+    // The taste spoon: after an arrow key picks a file (typing a space must still type one), Space shows it beside the menu.
+    property bool browsing: false
+    property bool tasting: false
+    readonly property string tasted: tasting && mode === "pantry" ? results[list.currentIndex]?.path ?? "" : ""
+    onTastedChanged: if (tasted) taste.path = tasted;
 
     // Mouse position (window coords) of the last hover select, so rows scrolling under a still cursor do not steal the selection.
     property real mx: -1
@@ -68,6 +83,10 @@ Scope {
             seek.restart();
     }
     onTermChanged: {
+        browsing = false;
+        tasting = false;
+        if (term)
+            caseOpen = false;
         if (mode === "pantry" || mode === "nix")
             seek.restart();
         converted = null;
@@ -122,7 +141,7 @@ Scope {
         };
         const glyph = dir ? "folder" : Object.keys(kinds).find(k => kinds[k].includes(ext)) ?? "draft";
         const where = parts.join("/");
-        return { name, sub: where === home ? "~" : where.replace(home + "/", "~/"), icon: "", glyph,
+        return { name, path, sub: where === home ? "~" : where.replace(home + "/", "~/"), icon: "", glyph,
             run: () => Quickshell.execDetached(["xdg-open", path]) };
     }
 
@@ -201,6 +220,17 @@ Scope {
     function count(e): int {
         return regulars.counts[e.id] ?? 0;
     }
+    // Live bags: a ticket or a player belongs to an app by its desktop entry id, or else by the app's name.
+    function owns(e, id: string, name: string): bool {
+        return (!!id && id.toLowerCase() === e.id.toLowerCase()) || (!!name && name.toLowerCase() === e.name.toLowerCase());
+    }
+    function unreadFor(e): int {
+        return Svc.Notifs.list.filter(o => !o.seen && owns(e, o.notif?.desktopEntry ?? "", o.appName)).length;
+    }
+    function trackFor(e): string {
+        const pl = Svc.Players.list.find(p => p.isPlaying && owns(e, p.desktopEntry, p.identity));
+        return pl ? pl.trackTitle : "";
+    }
 
     onOpenChanged: if (open) {
         stagger.restart();
@@ -210,6 +240,8 @@ Scope {
     }
     onPChanged: if (p === 0) {
         field.text = "";
+        caseOpen = false;
+        tasting = false;
         nixHits = [];
         pantryHits = [];
         list.currentIndex = 0;
@@ -385,6 +417,25 @@ Scope {
         }));
     }
 
+    // Tickets on the spike, newest first, matching every word. Enter runs the ticket's action again, or copies its
+    // text when it has none; Shift+Enter always copies the text.
+    function orders(query): var {
+        const words = query.toLowerCase().split(/\s+/).filter(w => w);
+        const ago = t => {
+            const m = Math.floor((Date.now() - t) / 60000);
+            return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 24 * 60 ? Math.floor(m / 60) + " h ago" : Qt.formatDateTime(t, "d MMM");
+        };
+        return Svc.Notifs.list.map(o => {
+            const body = o.body.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+            const text = [o.summary, body].filter(x => x).join("\n");
+            const again = Array.from(o.actions).find(a => a.identifier === "default");
+            const copy = () => Quickshell.execDetached(["wl-copy", text]);
+            return { name: o.summary || body, sub: [o.appName, ago(o.time), o.summary ? body : ""].filter(x => x).join(" · "),
+                icon: o.appIcon, glyph: "receipt_long", hint: again ? "Enter runs it again" : "Enter copies it",
+                run: again ? () => again.invoke() : copy, alt: copy, words: (o.appName + " " + text).toLowerCase() };
+        }).filter(r => words.every(w => r.words.includes(w)));
+    }
+
     // One row that runs a command; nothing until something is typed after the prefix.
     function say(glyph: string, name: string, sub: string, command: var): var {
         return term.trim() ? [{ name, sub, icon: "", glyph, run: () => Quickshell.execDetached(command) }] : [];
@@ -412,6 +463,7 @@ Scope {
         if (!results.length)
             return;
         list.currentIndex = Math.max(0, Math.min(results.length - 1, list.currentIndex + d));
+        browsing = true;
         const top = list.currentIndex * rowH;
         let y = list.contentY;
         if (top < y)
@@ -466,7 +518,7 @@ Scope {
 
                 MIcon {
                     id: searchIcon
-                    icon: ({ windows: "web_asset", clip: "content_paste", shell: "terminal", web: "travel_explore", pantry: "folder_open", nix: "package_2", walls: "wallpaper" })[root.mode] ?? "search"
+                    icon: ({ windows: "web_asset", clip: "content_paste", shell: "terminal", web: "travel_explore", pantry: "folder_open", nix: "package_2", walls: "wallpaper", orders: "receipt_long" })[root.mode] ?? "search"
                     size: 20
                     color: Theme.c.inkSoft
                     x: 12
@@ -495,8 +547,33 @@ Scope {
                     cursorDelegate: Rectangle { width: 2; radius: 1; color: Theme.c.accent }
 
                     Keys.onPressed: event => {
+                        if (root.caseOpen) {
+                            switch (event.key) {
+                            case Qt.Key_Escape: case Qt.Key_Tab: case Qt.Key_Backtab: root.showCase(false); break;
+                            case Qt.Key_Left: pastry.move(-1, 0); break;
+                            case Qt.Key_Right: pastry.move(1, 0); break;
+                            case Qt.Key_Up: pastry.move(0, -1); break;
+                            case Qt.Key_Down: pastry.move(0, 1); break;
+                            case Qt.Key_PageUp: pastry.move(0, -4); break;
+                            case Qt.Key_PageDown: pastry.move(0, 4); break;
+                            case Qt.Key_Return: case Qt.Key_Enter: root.launch(pastry.entry); break;
+                            default: return;
+                            }
+                            event.accepted = true;
+                            return;
+                        }
+                        if (event.key === Qt.Key_Tab && field.text === "") {
+                            root.showCase(true);
+                            event.accepted = true;
+                            return;
+                        }
+                        if (event.key === Qt.Key_Space && root.mode === "pantry" && root.browsing && root.results.length) {
+                            root.tasting = !root.tasting;
+                            event.accepted = true;
+                            return;
+                        }
                         switch (event.key) {
-                        case Qt.Key_Escape: Svc.State.close(); break;
+                        case Qt.Key_Escape: root.tasting ? root.tasting = false : Svc.State.close(); break;
                         case Qt.Key_Down: case Qt.Key_Tab: root.move(1); break;
                         case Qt.Key_Up: case Qt.Key_Backtab: root.move(-1); break;
                         case Qt.Key_PageDown: root.move(root.pageRows); break;
@@ -511,7 +588,7 @@ Scope {
                 Txt {
                     anchors.fill: field
                     visible: !field.text
-                    text: "Search apps"
+                    text: "Search apps · Tab opens the pastry case"
                     color: Theme.c.inkFaint
                     font.pixelSize: Theme.size.title
                     verticalAlignment: Text.AlignVCenter
@@ -555,6 +632,8 @@ Scope {
                         Blend {
                             required property var modelData
                             entry: modelData
+                            unread: root.unreadFor(modelData)
+                            track: root.trackFor(modelData)
                             onClicked: mouse => mouse.button === Qt.RightButton ? root.blend(modelData) : root.launch(modelData)
                         }
                     }
@@ -578,6 +657,9 @@ Scope {
                 y: search.y + search.height + Theme.gap + root.blendsH
                 width: parent.width - 2 * Theme.pad
                 height: root.listH
+                opacity: root.caseOpen ? 0 : 1
+                visible: opacity > 0
+                Behavior on opacity { Anim { duration: Theme.anim.fast } }
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 model: ScriptModel { values: root.results }
@@ -698,6 +780,13 @@ Scope {
                                     color: row.lit ? Qt.alpha(Theme.c.accentInk, 0.8) : Theme.c.inkSoft
                                 }
                             }
+                            // what Enter does, on the chosen row only
+                            Txt {
+                                visible: row.lit && !!row.modelData.hint
+                                text: row.modelData.hint ?? ""
+                                font.pixelSize: Theme.size.small
+                                color: Qt.alpha(Theme.c.accentInk, 0.8)
+                            }
                         }
                     }
 
@@ -739,7 +828,7 @@ Scope {
                 y: list.y
                 width: list.width
                 height: list.height
-                visible: root.results.length === 0
+                visible: root.results.length === 0 && !root.caseOpen
                 spacing: 6
 
                 Item { width: 1; height: 14 }
@@ -772,7 +861,9 @@ Scope {
                         if (root.mode === "web")
                             return "Type what to look up, then press Enter.";
                         if (root.mode === "pantry")
-                            return t ? "No file in home is called “" + t + "”." : "Type part of a file name; Enter opens it.";
+                            return t ? "No file in home is called “" + t + "”." : "Type part of a file name; Enter opens it. Arrow to one and Space gives a taste.";
+                        if (root.mode === "orders")
+                            return t ? "No ticket on the spike matches “" + t + "”." : "The spike is empty: no tickets yet.";
                         if (root.mode === "walls")
                             return wallProc.running ? "Looking through the postcards…" : root.wallList.length ? "No wallpaper is called “" + t + "”."
                                 : "No Wallpaper Engine items found. Subscribe to some in Steam first.";
@@ -786,6 +877,21 @@ Scope {
                 }
             }
 
+            Case {
+                id: pastry
+
+                x: list.x
+                y: list.y
+                width: list.width
+                height: root.maxRows * root.rowH
+                apps: DesktopEntries.applications.values.filter(e => !e.noDisplay)
+                opacity: root.caseOpen ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity { Anim { duration: Theme.anim.fast } }
+                onPicked: entry => root.launch(entry)
+                onPinned: entry => root.blend(entry)
+            }
+
             // The signs that pick another menu; the one in use is lit. Click one to start with it.
             Row {
                 id: legend
@@ -793,7 +899,7 @@ Scope {
                 x: Theme.pad
                 y: list.y + list.height + Theme.gap
                 height: 22
-                spacing: 2
+                spacing: 1
 
                 Repeater {
                     model: root.signs
@@ -804,7 +910,7 @@ Scope {
                         required property var modelData
                         readonly property bool lit: field.text[0] === modelData[0]
 
-                        width: signRow.implicitWidth + 10
+                        width: signRow.implicitWidth + 6
                         height: parent.height
                         radius: Theme.radiusSmall
                         onClicked: {
@@ -842,6 +948,16 @@ Scope {
                     }
                 }
             }
+        }
+
+        // keeps the last file while it fades out
+        Taste {
+            id: taste
+            x: panel.x + panel.width + Theme.gap
+            y: panel.y
+            opacity: root.tasted ? root.p : 0
+            visible: opacity > 0
+            Behavior on opacity { Anim { duration: Theme.anim.fast } }
         }
     }
 }

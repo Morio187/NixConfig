@@ -124,6 +124,8 @@ Row {
         readonly property real monW: (mon?.width ?? 1920) / (mon?.scale ?? 1)
         readonly property real monH: (mon?.height ?? 1200) / (mon?.scale ?? 1)
         readonly property real s: 280 / monW
+        readonly property string name: Svc.State.names[root.peeking?.wsId ?? -1] ?? "" // named on the café floor
+        readonly property int head: name ? 24 : 0
 
         visible: root.peeking !== null
         anchors { top: true; left: true }
@@ -132,19 +134,28 @@ Row {
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.namespace: "crema-peek"
         implicitWidth: 280 + 16
-        implicitHeight: Math.round(monH * s) + 16
+        implicitHeight: Math.round(monH * s) + 16 + head
         color: "transparent"
         mask: Region {}
 
         Glass {
             anchors.fill: parent
+            Txt {
+                visible: peek.name !== ""
+                x: 10
+                y: 7
+                width: parent.width - 20
+                display: true
+                text: peek.name
+                font.weight: Font.DemiBold
+            }
             Repeater {
                 model: Hyprland.toplevels.values.filter(t => t.workspace?.id === (root.peeking?.wsId ?? -1) && t.lastIpcObject?.at !== undefined)
                 ScreencopyView {
                     required property var modelData
                     readonly property var ipc: modelData.lastIpcObject
                     x: 8 + ((ipc.at?.[0] ?? 0) - (modelData.monitor?.x ?? 0)) * peek.s
-                    y: 8 + ((ipc.at?.[1] ?? 0) - (modelData.monitor?.y ?? 0)) * peek.s
+                    y: 8 + peek.head + ((ipc.at?.[1] ?? 0) - (modelData.monitor?.y ?? 0)) * peek.s
                     width: Math.max(8, (ipc.size?.[0] ?? 0) * peek.s)
                     height: Math.max(8, (ipc.size?.[1] ?? 0) * peek.s)
                     captureSource: modelData.wayland

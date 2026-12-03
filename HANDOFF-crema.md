@@ -1,4 +1,4 @@
-# Handoff: crema, the coffee desktop (updated 2026-12-02)
+# Handoff: crema, the coffee desktop (updated 2026-12-03)
 
 Read this file first in any new session that touches the desktop. It lists:
 
@@ -88,8 +88,8 @@ Also read `PRODUCT.md` (goals and constraints) and `DESIGN.md` (the design syste
 | Shell entry, part loader | `crema/shell.qml` (each module is a `Part`; `CREMA_ONLY=a,b` loads only those) |
 | Tokens: colours, fonts, sizes, motion | `crema/theme/Theme.qml` (singleton). Day/night and `applyScheme()` are here too |
 | Base components | `crema/components/`: Anim, CAnim, CoffeeIcon (code-drawn icons), CremaFill (liquid level), Glass, MIcon, Tap, Txt |
-| Services (singletons) | `crema/services/`: Audio, Brightness, Bt, Capture (screenshot, colour, OCR), Net, Notifs, Players, Shortcuts (global shortcuts + IPC), State (which panel is open), Time, Weather (Berlin, Open-Meteo) |
-| Modules | `crema/modules/`: bar, capture (polaroid + taste card), control (control centre + media), desktop (clock, CafeWindow: weather, Pins), launcher, lock (+ Idle, Auth, PAM file, Opening: the login shutter), notifs (printer + tickets), osd, pour (Pour: window open; Drain: window close), rail (Alt + Tab tickets), session (power menu), tables (Super + Tab overview) |
+| Services (singletons) | `crema/services/`: Audio, Barista (Claude chat), Brightness, Bt, Capture (screenshot, colour, OCR, QR), Live (bar island, modes, loyalty stamps), Net, Notifs, Phone (KDE Connect), Players, Shortcuts (global shortcuts + IPC), State (which panel is open), Tablet (rotation, tablet mode, keyboard), Time, Weather (Berlin, Open-Meteo) |
+| Modules | `crema/modules/`: bar, barista (AskPanel: the Claude sheet), capture (polaroid + taste card), control (control centre + media), desktop (Pins, Clicks; `DesktopClock.qml`/`CafeWindow.qml` are still on disk but no longer loaded), launcher, lock (+ Idle, Auth, PAM file, Opening: the login shutter), notifs (printer + tickets), osd, pour (Pour: window open; Drain: window close), rail (Alt + Tab tickets), session (power menu), tables (Super + Tab overview) |
 | Dev tools | `crema/dev/`: `try.sh` (run parts, screenshot), `Swatch.qml` (palette swatch), `BRIEF.md` (API brief for module work) |
 | Design docs | `PRODUCT.md`, `DESIGN.md`, `.impeccable/` (direction contract: `.impeccable/surfaces/crema-shell-qml.md`) |
 | Colour schemes | `caelestia-schemes/coffee/latte/light.txt`, `caelestia-schemes/coffee/espresso/dark.txt` (copied into the CLI at build time) |
@@ -184,7 +184,7 @@ Also read `PRODUCT.md` (goals and constraints) and `DESIGN.md` (the design syste
   - **Drain-first close:** the Super + Q bind in `keybinds.lua` is a Lua function. It tags the window `crema-drain` (rule in `rules.lua`: `opacity "0 override"`, `border_size 0`, `no_shadow`), sends `hl.dsp.event("crema-drain <address>")`, and leaves the close to crema: Drain.qml closes the window when its drain finishes (`done` → `close`), or at once if it cannot drain it, and takes the tag off again if the window still exists 1 s later. A keybind timer is the fallback for when crema is not running: if the window still carries the tag after 3 s, it closes it (tag off 1 s later if still open). The first version closed on the keybind's own 1400 ms timer, and that could land before the drain ended, because the overlay starts a little late; the tiles then moved under the cup. Fullscreen, special-workspace and windows under 240×160 close at once. Drain.qml drains on the custom event and skips that window's `closewindow` (the `early` map, 3 s). The brass cup-wall border was removed from the drain. Pins.qml refreshes on the drain event, so the pin hides with its window.
   - **Click ring** (`modules/desktop/Clicks.qml`, Part `clicks`): a non-consuming `mouse:272` bind in `hypr-user.lua` sends `crema-click <x> <y>` (floored layout coordinates) as a custom event. One click-through Overlay surface per screen, mapped only while rings show. Tested by sending the event from `hyprctl repl`; a real click was not tested by Claude (it must not click in the session).
   - **Cursors** (`cursors-crema/build.py`): writes XCursor themes `crema-latte` and `crema-espresso` (sizes 24/32/48/64, `Inherits=Bibata-Original-Amber`) with rsvg-convert and a hand-written PNG decoder and XCursor writer. `configuration.nix` builds them as the `crema-cursors` package; installed system-wide since the 2026-12-02 rebuild. `hypr-vars.lua` `cursorTheme = "crema-latte"`, the dconf default is `crema-latte`, and `Theme.applyScheme()` runs `hyprctl setcursor` and `dconf write …/cursor-theme` for the mode. `cursors-crema/` is tracked, so a flake rebuild sees it.
-- **Desktop clock:** a Besley clock with rolling digits.
+- **Desktop clock and café window:** removed on 2026-12-03 (commit `7e5d043`); the weather moved onto the bar glass (round 5).
 - **Notifications as order tickets** (`modules/notifs/`):
   - A receipt printer slides in from the right screen edge (600 ms).
   - The ticket feeds out of its slot in slow motion (4.2 s, five line feeds), pushing older tickets down.
@@ -213,6 +213,35 @@ Also read `PRODUCT.md` (goals and constraints) and `DESIGN.md` (the design syste
   - `toggle <panel>`, `close`, `lock`, `theme`;
   - `page control <wifi|bt|sound|calendar|main>` opens the control centre on that page (asking again for the page that is showing closes it);
   - `notify <summary> <body>` (a test notification; there is no `notify-send` on this system).
+
+### Round 5 (2026-12-03, commit `02f8724`)
+
+28 ideas from a list of 50 (the owner picked 1, 2, 4, 5, 7, 9, 10, 12, 13, 14, 16, 17, 18, 21, 26, 28, 29, 30, 34, 36, 37, 38, 39, 40, 41, 47, 48, 49; 17 already existed as the Bulldog clip). **DESIGN.md lines ~159–216 describe each one**; this list says where they live.
+
+- **Bar** (`modules/bar/Bar.qml`): live island (sharing, Rebuilding, work/game mode; `services/Live.qml`), steam wisps from cava beside the music note, saucer (`SUPER + H` minimises to `special:saucer`), stale-beans chip "Update · N days old" (flake.lock nixpkgs over 14 days), phone chip, tablet keyboard button. Weather on the glass: `modules/bar/WeatherGlass.qml`. Workspace sugar cubes (app icons) and the hover peek: `Workspaces.qml`. Lyrics: `MediaBoard.qml`.
+- **Launcher:** unit/currency conversions (qalc), settings search, `#` wallpapers (Wallpaper Engine items; the choice is saved to `~/.local/state/crema/wallpaper`, read by `hypr-user.lua` at login). Smart clipboard in `;`.
+- **Closing time:** 6 tiles now (reboot into Windows added, also `CTRL + ALT + SUPER + W`) and the day receipt under them (`services/Shift.qml` counts unlocked minutes and focused apps).
+- **Lock:** morning menu on the first unlock of the day, missed-orders ticket, latte art re-pour on unlock.
+- **Ask the barista** (`SUPER + A`, `services/Barista.qml`, `modules/barista/AskPanel.qml`): `claude -p --output-format json --tools "" --setting-sources "" --strict-mcp-config`, resumed with `--resume <session>`. **Explain this** (`SUPER + SHIFT + A`) runs as its own one-shot; its ticket's Ask more carries it into the chat.
+- **Tablet** (`services/Tablet.qml`): the accelerometer (`stdbuf -oL monitor-sensor --accel`) always turns eDP-1, touch, pen and the built-in touchpad (`hyprctl eval` with `hl.monitor`/`hl.config`/`hl.device`). `hypr-user.lua` binds both tablet-mode switches to `caelestia:tabletOn/Off`, which add the 1.25× scale and start a hidden `wvkbd-mobintl`. `autotate.sh` and its exec in `execs.lua` were deleted.
+- **Phone** (`services/Phone.qml`): first paired KDE Connect device, battery over `busctl --user`, polled every 60 s. Click = send the clipboard (the label says "Send clipboard" on hover); drop files to send them.
+- **Napkin:** shared with crema-win at `/mnt/windows/Users/drago/AppData/Local/crema/napkin.txt`; on load the newer copy (`ls -t`) wins; saves go to both.
+- **Also:** hot corner (top-left pixel, 120 ms → café floor), barista work/game modes (game turns on with fullscreen), loyalty card (a stamp per finished rebuild; 10 pour the swan), QR codes in the Reader (`SUPER + SHIFT + T`, zbar first, then tesseract).
+- **Nix:** `configuration.nix` adds zbar, cava, libqalculate, wvkbd and `programs.kdeconnect.enable` (opens ports 1714–1764). Secure Boot (lanzaboote, sbctl) and the `/mnt/windows` ntfs3 mount went in as their own commit `ce7479e` (from another session). Rebuilt and switched on 2026-12-03.
+- **New global shortcuts:** `barista`, `explain`, `tabletOn`, `tabletOff`.
+- **Verified live:** the bar, the scale on fold, the keyboard button, the phone poll parser (stubbed), the Claude call, cava's output, qalc, the reload log. **Not verified:** QR on a real code, the on-screen keyboard, lyrics, rotation by turning the laptop, the phone chip (no phone paired yet), napkin writes to the Windows copy.
+
+### Round 6 (2026-12-03, in progress, uncommitted)
+
+Ideas from `crema/dev/IDEAS-round6.md`; progress in the claude-mem work list `crema-round6-ideas`. Batches A–D and J by one session; batch E (52, 55, 81, 82, 83, 84, 93, 98, 99, 35) and batch F (71, 72, 97, 100, 86, 89, 77, 78) by the next two. DESIGN.md Components describes each.
+
+- **Batch E:** `services/Live.qml` (New on the menu: `diff-closures` after a rebuild, parsed by `menuItems()`; Extra seating on `monitoraddedv2`, applied with `hl.monitor` through `hyprctl repl`; Order up on the custom event `crema-order <ms> <status> <cmd>`), `services/Shift.qml` (Descale day, the week's receipt, `freshBeans()` moved here from Bar), `services/Net.qml` (`nmcli monitor` portal watch; `printWifi()` → qrencode), `modules/control/WifiPage.qml` (share receipt), `modules/bar/Battery.qml` (charger splash), `services/Brightness.qml` (`pulse()`), `services/Notifs.qml` + `modules/notifs/Ticket.qml` (itemised `lines`). The fish hook `order_up` is in `dotfiles/fish/config.fish`. 84 (USB) already existed as the back-door delivery. The firmware line on Descale day was left out: fwupd is not installed.
+- **Verified (dev copy, screenshots):** the menu, order-up, seating and descale tickets, the Wi-Fi receipt (zbarimg reads it back as a `WIFI:T:WPA;S:…` code), the keyboard pulse (0→2→0→2→0, restored). **Not verified:** a real screen plug, a real portal, plugging in the charger, a Sunday unlock, the fish hook on a real long command, a real rebuild's menu.
+- Claude's shell inherits the desktop app's `LD_LIBRARY_PATH`, which breaks `hyprctl` there (GLIBCXX not found); use `env -u LD_LIBRARY_PATH hyprctl`. A dev copy started from that shell inherits it too.
+- **Batch F:** `theme/Theme.qml` (sunrise/sunset, `sunTimes`, `clockOf`) + `services/Prefs.qml` (`sun`, default **true**, so the theme now follows Berlin's sun) + `modules/control/OfficePage.qml` (the switch), `modules/bar/ForecastBoard.qml` + `services/Weather.qml` (`hours`), `components/LatteCup.qml` (pumpkin, fir), `services/Live.qml` (badges) + `modules/control/CalendarPage.qml` (card flips to Badges), `services/Barista.qml` (`show()`, `photo`, notes in `notes.json`, `keep()`/`reopen()`) + `services/Capture.qml` (`glance()`) + `modules/barista/AskPanel.qml`, `modules/desktop/Edges.qml`, `modules/desktop/OrderPad.qml`, `modules/rail/Rail.qml` (touch mode: tap a ticket), the pen Slot in `modules/bar/Bar.qml`. Binds in `dotfiles/caelestia/hypr-user.lua`: Super+Alt+A → `caelestia:show`; `mouse:331`/`mouse:332` (pen side buttons) → `caelestia:pad`, `non_consuming`, so the app under the pen still gets the click.
+- A question with a picture goes through `claude -p --input-format stream-json --output-format stream-json --verbose` (one user message with an image block, base64 from the file), filtered to the `type=="result"` line, which has the same shape as `--output-format json`. Without a picture the plain json path is unchanged.
+- **Verified (dev copy, screenshots):** the Office switch, the slate, the badge side, the notes list, the pinned photo and photo bubble, the edge strips, the touch rail, the pad and its saved PNG. **Not verified:** a real answer about a picture (the CLI hit the 5-hour limit), `keep()` after a real answer, reopening a note, real touch/pen swipes and taps, whether Hyprland hands the stylus buttons to binds (the bar's pen is the fallback).
+- Hyprland reloads `hypr-user.lua` on save. Adding the same binds through `hyprctl repl` afterwards doubles them; `hyprctl reload` puts it right. In `hyprctl binds -j`, `arg` is numeric for Lua binds: filter on `description` or `key`.
 
 ### Windows and apps (all follow `caelestia scheme set`)
 
@@ -362,6 +391,11 @@ These files now live in `dotfiles/` (the `~/.config` paths are links). The `.bef
 - Hot reload keeps singletons: an edit to `Theme.applyScheme()` does not run it again until the mode changes or the shell restarts.
 - `gsettings` is not on the shell's or Hyprland's PATH (the `execs.lua` gsettings lines do nothing); `dconf` is.
 - Never test with `pkill -f "<pattern>"`: it matches Claude's own shell. Kill by pid from `ps -eo pid,args`.
+- `monitor-sensor` prints nothing through a pipe (block buffering): run it as `stdbuf -oL monitor-sensor --accel`.
+- wvkbd 0.19 takes `--fn`, not `-fn`; SIGUSR1 hides it, SIGUSR2 shows it.
+- A Markdown `TextEdit` draws links pure blue (#0000ff) and ignores `palette.link`; `Text.linkColor` is ignored with MarkdownText too. Inline HTML survives, so AskPanel rewrites links to `<a><span style="color:…">` (`inked()`).
+- `pgrep -f nixos-rebuild` matches any command line that mentions it (Claude's own shell included). Live.qml matches the interpreter + store path instead.
+- Auto mode refused `kill` and `git rm` on the owner's processes and files; leave those to the owner as commands to run.
 - slurp reads preset boxes from stdin whenever stdin is not a terminal, and a `Process`'s stdin pipe never closes: started from crema it hung unseen and every later press did nothing. Run it with `< /dev/null`. A test from Claude's shell passes anyway (stdin is already /dev/null), so test through the global shortcut.
 
 ## 9. Open items
@@ -373,6 +407,8 @@ These files now live in `dotfiles/` (the `~/.config` paths are links). The `.bef
 - `fd`, `hyprpicker` and `tesseract` are installed (rebuild of 2026-12-02), so the launcher's `/`, Super + Shift + C and Super + Shift + T work.
 - `Quickshell.statePath` is per shell (md5 of the shell.qml path), so a test copy under `/tmp` writes its own `napkin.txt` and `regulars.json`, never the live ones.
 - `sddm-crema/bonfire.gif` is third-party art (Steam Workshop preview). Keep it out of any public copy of the repo.
+- **Round 5 leftovers:** tablet mode starts unfolded after a shell start (Hyprland only reports switch changes; fold once to sync). The day receipt counts idle time as open. The bar fetches the weather at startup. The Windows user `drago` is hardcoded in Napkin.qml. No calendar event source yet. Optional motion polish not done: the re-pour could wait for `Theme.anim.shutter`, the peek card has no 120 ms entrance, WeatherGlass drops slide while the island width animates.
+- `NixOs Config/` in the repo root is a separate nested git repo, never committed here.
 - **Ideas not built yet** (offered on 2026-12-02, not picked):
   - a calculator in the launcher;
   - a kraft-paper/chalkboard window frame through the public-domain `imgborders` Hyprland plugin;

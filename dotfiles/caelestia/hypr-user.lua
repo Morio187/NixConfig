@@ -54,6 +54,11 @@ hl.bind("SUPER + SHIFT + T", hl.dsp.global("caelestia:read"), { description = "C
 -- crema barista: a Claude chat down the right edge; with Shift, the selected text is explained on a ticket
 hl.bind("SUPER + A", hl.dsp.global("caelestia:barista"), { description = "Shell: Ask the barista (Claude)" })
 hl.bind("SUPER + SHIFT + A", hl.dsp.global("caelestia:explain"), { description = "Shell: Explain the selected text" })
+hl.bind("SUPER + ALT + A", hl.dsp.global("caelestia:show"), { description = "Shell: Show the barista an area (sent to Anthropic)" })
+
+-- crema order pad: the pen's side buttons (BTN_STYLUS, BTN_STYLUS2) lay a napkin out in tablet mode; the click still reaches the app
+hl.bind("mouse:331", hl.dsp.global("caelestia:pad"), { non_consuming = true })
+hl.bind("mouse:332", hl.dsp.global("caelestia:pad"), { non_consuming = true })
 
 -- crema rail: letting go of Alt after Alt+Tab (or Shift+Alt+Tab) takes the ticket rail away
 hl.bind("ALT + ALT_L", hl.dsp.global("caelestia:railEnd"), { release = true, non_consuming = true })

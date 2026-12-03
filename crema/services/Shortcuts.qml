@@ -55,8 +55,10 @@ Scope {
     Key { name: "railEnd"; description: "Hide the window rail (Alt released)"; onPressed: Svc.State.rail(false) }
     Key { name: "barista"; description: "Ask the barista (Claude)"; onPressed: Svc.State.toggle("barista") }
     Key { name: "explain"; description: "Explain the selected text"; onPressed: Svc.Barista.explain() }
+    Key { name: "show"; description: "Show the barista an area of the screen"; onPressed: Svc.Barista.show() }
     Key { name: "tabletOn"; description: "The 2-in-1 folded into a tablet"; onPressed: Svc.Tablet.set(true) }
     Key { name: "tabletOff"; description: "The 2-in-1 unfolded"; onPressed: Svc.Tablet.set(false) }
+    Key { name: "pad"; description: "Order pad (the pen's button, in tablet mode)"; onPressed: if (Svc.Tablet.on) Svc.State.toggle("pad") }
     Key { name: "tables"; description: "Workspace overview (café floor)"; onPressed: Svc.State.toggle("tables") }
 
     // `qs -p <crema> ipc call crema <fn> [args]` for scripts and testing.

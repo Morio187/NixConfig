@@ -1,0 +1,2 @@
+# crema: bat uses the terminal's own 16 colours, which follow the coffee scheme day and night
+--theme=ansi

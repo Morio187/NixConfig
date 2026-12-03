@@ -14,6 +14,16 @@ Singleton {
     property int kbd: 0
     property int kbdMax: 0
 
+    // Kitchen light: the keyboard backlight blinks twice, then goes back to its step (a rush ticket, a finished brew).
+    function pulse(): void {
+        if (kbdMax > 0)
+            pulseProc.running = true;
+    }
+    Process {
+        id: pulseProc
+        command: ["sh", "-c", 'd="*::kbd_backlight"; o=$(brightnessctl -d "$d" g); for i in 1 2; do brightnessctl -q -d "$d" s "$1"; sleep 0.22; brightnessctl -q -d "$d" s 0; sleep 0.22; done; brightnessctl -q -d "$d" s "$o"', "sh", String(root.kbdMax)]
+    }
+
     function cycleKbd(): void {
         kbd = (kbd + 1) % (kbdMax + 1);
         setProc.command = ["brightnessctl", "-q", "-d", "*::kbd_backlight", "s", String(kbd)];

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Services.UPower
 import Quickshell.Services.Notifications
 import qs.theme
@@ -7,6 +8,7 @@ import qs.services
 
 // Battery as a mug: the crema line is the charge, the percentage beside it. Beans hop out while charging.
 // Below 15% the coffee turns cherry and a ticket prints; at 5% a second ticket stays until dismissed.
+// Plugging in pours the mug full again with a splash and a soft chime (the charger splash).
 Item {
     id: root
 
@@ -33,10 +35,63 @@ Item {
     onChargingChanged: check()
     Component.onCompleted: check()
 
+    property real fill: 1 // share of the level poured so far: the splash pours it from empty
+    Connections {
+        target: UPower
+        function onOnBatteryChanged(): void {
+            if (!UPower.onBattery)
+                splash.restart();
+        }
+    }
+    SequentialAnimation {
+        id: splash
+        ScriptAction {
+            script: if (!Notifs.dnd)
+                Quickshell.execDetached(["pw-play", "--volume", "0.3", "/run/current-system/sw/share/sounds/freedesktop/stereo/power-plug.oga"])
+        }
+        Anim { target: root; property: "fill"; from: 0; to: 1; duration: Theme.anim.slow; easing.type: Easing.OutCubic }
+    }
+
     Mug {
         id: mug
-        level: root.level
+        level: root.level * root.fill
         alert: root.level < 0.15
+    }
+    // three drops jump out of the mouth as the pour lands
+    Repeater {
+        model: 3
+
+        Rectangle {
+            id: drop
+            required property int index
+            readonly property real dx: (index - 1) * 4 * mug.k
+            width: 2.5 * mug.k
+            height: width
+            radius: width / 2
+            color: Theme.c.liquid
+            x: 10.5 * mug.k - width / 2
+            y: mug.rim
+            opacity: 0
+
+            Connections {
+                target: splash
+                function onStarted(): void {
+                    hop.restart();
+                }
+            }
+            SequentialAnimation {
+                id: hop
+                PauseAnimation { duration: 140 }
+                ParallelAnimation {
+                    Anim { target: drop; property: "opacity"; from: 1; to: 0; duration: Theme.anim.slow; easing.type: Easing.InQuad }
+                    Anim { target: drop; property: "x"; from: 10.5 * mug.k - drop.width / 2; to: 10.5 * mug.k - drop.width / 2 + drop.dx; duration: Theme.anim.slow }
+                    SequentialAnimation {
+                        Anim { target: drop; property: "y"; from: mug.rim; to: mug.rim - (drop.index === 1 ? 9 : 6) * mug.k; duration: 140; easing.type: Easing.OutQuad }
+                        Anim { target: drop; property: "y"; to: mug.rim; duration: 140; easing.type: Easing.InQuad }
+                    }
+                }
+            }
+        }
     }
     BeanPop {
         x: 5 * mug.k

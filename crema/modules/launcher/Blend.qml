@@ -5,12 +5,15 @@ import qs.theme
 import qs.components
 
 // A house blend: a pinned app as a kraft coffee bag with a crimped, tin-tied top and the app's icon
-// on its label. `ghost` draws only the outline, for the empty shelf.
+// on its label. `ghost` draws only the outline, for the empty shelf. Live: unread tickets from the app put a
+// round price sticker on its shoulder, and while it plays music its tag shows the track.
 Tap {
     id: root
 
     property var entry: null
     property bool ghost: false
+    property int unread: 0
+    property string track: ""
     readonly property color kraft: Theme.c.accentSoft
     readonly property color fold: Qt.darker(kraft, 1.18)
     readonly property color seam: Qt.darker(kraft, 1.45)
@@ -111,17 +114,51 @@ Tap {
                 asynchronous: true
             }
         }
+
+        // a price sticker slapped on the shoulder, a little crooked
+        Rectangle {
+            visible: root.unread > 0 && !root.ghost
+            x: 33
+            y: 13
+            width: Math.max(17, count.implicitWidth + 8)
+            height: 17
+            radius: 8.5
+            rotation: -8
+            color: Theme.c.accent
+            border.width: 1
+            border.color: Qt.darker(Theme.c.accent, 1.25)
+
+            Txt {
+                id: count
+                anchors.centerIn: parent
+                display: true
+                text: Math.min(root.unread, 99)
+                color: Theme.c.accentInk
+                font.pixelSize: 10
+                font.weight: Font.DemiBold
+            }
+        }
     }
 
-    Txt {
+    // its tag: the name, or the track while it plays
+    Row {
         visible: !root.ghost
         anchors.horizontalCenter: parent.horizontalCenter
         y: 70
-        width: parent.width
-        horizontalAlignment: Text.AlignHCenter
-        elide: Text.ElideRight
-        text: root.entry?.name ?? ""
-        color: Theme.c.inkSoft
-        font.pixelSize: Theme.size.small
+        spacing: 1
+
+        MIcon {
+            visible: root.track !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            icon: "music_note"
+            size: 12
+            color: Theme.c.accent
+        }
+        Txt {
+            width: Math.min(implicitWidth, root.width - (root.track ? 13 : 0))
+            text: root.track || (root.entry?.name ?? "")
+            color: root.track ? Theme.c.accent : Theme.c.inkSoft
+            font.pixelSize: Theme.size.small
+        }
     }
 }

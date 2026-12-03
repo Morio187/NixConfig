@@ -457,6 +457,69 @@ Item {
                         }
                     }
 
+                    // A fake's itemised rows (a receipt's lines): name left, figure right, beans for a tally.
+                    Column {
+                        width: parent.width
+                        visible: (root.order?.lines ?? []).length > 0
+                        topPadding: 2
+
+                        Repeater {
+                            model: root.order?.lines ?? []
+
+                            Item {
+                                id: line
+                                required property var modelData
+                                width: parent.width
+                                height: 20
+
+                                Txt {
+                                    width: 44
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    visible: line.modelData.beans !== undefined
+                                    text: line.modelData.text
+                                    color: Theme.c.inkSoft
+                                    font.pixelSize: Theme.size.small
+                                }
+                                Row {
+                                    x: 44
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    visible: line.modelData.beans !== undefined
+                                    spacing: 1
+                                    Repeater {
+                                        model: Math.min(line.modelData.beans ?? 0, 12)
+                                        CoffeeIcon {
+                                            required property int index
+                                            name: "bean"
+                                            size: 11
+                                            filled: true
+                                            color: Theme.c.accent
+                                            cutColor: Theme.c.glassStrong
+                                            rotation: index % 2 ? 24 : -18
+                                        }
+                                    }
+                                }
+                                Txt {
+                                    anchors.left: parent.left
+                                    anchors.right: value.left
+                                    anchors.rightMargin: 8
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    visible: line.modelData.beans === undefined
+                                    text: line.modelData.text
+                                    font.pixelSize: Theme.size.small
+                                }
+                                Txt {
+                                    id: value
+                                    anchors.right: parent.right
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: line.modelData.value ?? ""
+                                    color: Theme.c.inkSoft
+                                    font.pixelSize: Theme.size.small
+                                    font.features: { "tnum": 1 }
+                                }
+                            }
+                        }
+                    }
+
                     // The reply, written on a dotted line above the stubs. Enter sends, Escape puts the pen down.
                     Item {
                         width: parent.width

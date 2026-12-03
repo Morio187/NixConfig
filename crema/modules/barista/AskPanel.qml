@@ -39,6 +39,11 @@ PanelWindow {
             .replace(/(^|[\s(])(https?:\/\/[^\s)<]*[^\s)<.,;:!?])/g, `$1<a href="$2"><span style="color:${a}">$2</span></a>`)).join("");
     }
 
+    function stamp(ms: real): string {
+        const d = new Date(ms);
+        return d.toDateString() === new Date().toDateString() ? "Today, " + Qt.formatTime(d, "HH:mm") : Qt.formatDate(d, "ddd d MMM");
+    }
+
     Item {
         id: catcher
         anchors.fill: parent
@@ -128,15 +133,30 @@ PanelWindow {
                         Rectangle {
                             id: bubble
                             anchors.right: msg.you ? parent.right : undefined
-                            width: msg.you ? Math.min(list.width * 0.85, measure.implicitWidth + 25) : list.width
-                            height: body.implicitHeight + 16
+                            width: msg.you ? Math.min(list.width * 0.85, Math.max(measure.implicitWidth, shown.visible ? shown.paintedWidth : 0) + 25) : list.width
+                            height: body.y + body.implicitHeight + 8
                             radius: Theme.radius
                             color: msg.you ? Theme.c.accentSoft : Theme.c.raised
+
+                            // the area that went along with the question; gone after logout ($XDG_RUNTIME_DIR)
+                            Image {
+                                id: shown
+                                x: 12
+                                y: 10
+                                visible: status === Image.Ready
+                                width: list.width * 0.85 - 24
+                                height: 140
+                                source: msg.modelData.photo ? "file://" + msg.modelData.photo : ""
+                                fillMode: Image.PreserveAspectFit
+                                horizontalAlignment: Image.AlignLeft
+                                verticalAlignment: Image.AlignTop
+                                asynchronous: true
+                            }
 
                             TextEdit {
                                 id: body
                                 x: 12
-                                y: 8
+                                y: shown.visible ? shown.y + shown.paintedHeight + 8 : 8
                                 width: parent.width - 24
                                 readOnly: true
                                 selectByMouse: true
@@ -164,63 +184,177 @@ PanelWindow {
                     Txt {
                         anchors.centerIn: parent
                         width: parent.width - 40
-                        visible: list.count === 0 && !Svc.Barista.busy
+                        visible: list.count === 0 && !Svc.Barista.busy && Svc.Barista.notes.length === 0
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.Wrap
                         text: "Ask anything. To have an error explained, select it anywhere and press Super+Shift+A."
                         color: Theme.c.inkSoft
                     }
-                }
 
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: Math.min(input.implicitHeight, 120) + 20
-                    radius: Theme.radius
-                    color: Theme.c.surface
-                    border.width: Theme.border
-                    border.color: input.activeFocus ? Theme.c.accent : Theme.c.inkFaint
-
-                    Flickable {
-                        id: scroll
-                        x: 12
-                        y: 10
-                        width: parent.width - 24
-                        height: parent.height - 20
-                        contentHeight: input.implicitHeight
+                    // Regulars' notes: past chats, on the empty sheet, to pick up again
+                    ListView {
+                        id: notes
+                        anchors.fill: parent
+                        visible: list.count === 0 && !Svc.Barista.busy && count > 0
                         clip: true
-                        interactive: contentHeight > height
                         boundsBehavior: Flickable.StopAtBounds
+                        model: Svc.Barista.notes
 
-                        TextEdit {
-                            id: input
-                            width: scroll.width
-                            wrapMode: TextEdit.Wrap
-                            selectByMouse: true
-                            color: Theme.c.ink
-                            selectionColor: Theme.c.accentSoft
-                            selectedTextColor: Theme.c.ink
-                            font.family: Theme.ui
-                            font.pixelSize: Theme.size.body
-                            onCursorRectangleChanged: scroll.contentY = Math.max(0, cursorRectangle.y + cursorRectangle.height - scroll.height)
-                            Keys.onEscapePressed: Svc.State.close()
-                            Keys.onPressed: event => {
-                                if ((event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter) || event.modifiers & Qt.ShiftModifier)
-                                    return;
-                                event.accepted = true;
-                                if (!Svc.Barista.busy && text.trim()) {
-                                    Svc.Barista.ask(text);
-                                    text = "";
+                        header: Txt {
+                            bottomPadding: 6
+                            text: "Regulars' notes"
+                            color: Theme.c.inkSoft
+                            font.pixelSize: Theme.size.label
+                            font.weight: Font.Medium
+                        }
+                        delegate: Tap {
+                            id: note
+                            required property var modelData
+                            width: notes.width
+                            height: 50
+                            onClicked: {
+                                Svc.Barista.reopen(modelData);
+                                input.forceActiveFocus();
+                            }
+
+                            Column {
+                                x: 10
+                                width: parent.width - 20
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 2
+                                Txt {
+                                    width: parent.width
+                                    text: note.modelData.title
+                                    elide: Text.ElideRight
+                                }
+                                Txt {
+                                    text: win.stamp(note.modelData.when) + " · " + Math.ceil(note.modelData.log.length / 2) + (note.modelData.log.length > 2 ? " questions" : " question")
+                                    color: Theme.c.inkSoft
+                                    font.pixelSize: Theme.size.small
                                 }
                             }
                         }
+                        footer: Txt {
+                            width: notes.width
+                            topPadding: 14
+                            wrapMode: Text.Wrap
+                            text: "Or ask something new. To have an error explained, select it anywhere and press Super+Shift+A."
+                            color: Theme.c.inkSoft
+                            font.pixelSize: Theme.size.small
+                        }
+                    }
+                }
+
+                // Show the barista: the dragged area, pinned above the input until the next question takes it
+                RowLayout {
+                    Layout.fillWidth: true
+                    visible: Svc.Barista.photo !== ""
+                    spacing: 12
+
+                    Rectangle {
+                        implicitWidth: pinned.paintedWidth + 10
+                        implicitHeight: pinned.paintedHeight + 10
+                        radius: 4
+                        color: Theme.c.raised
+                        border.width: Theme.border
+                        border.color: Theme.c.inkFaint
+
+                        Image {
+                            id: pinned
+                            anchors.centerIn: parent
+                            width: 160
+                            height: 90
+                            source: Svc.Barista.photo ? "file://" + Svc.Barista.photo : ""
+                            fillMode: Image.PreserveAspectFit
+                        }
                     }
                     Txt {
-                        x: scroll.x
-                        y: scroll.y
-                        visible: input.text === ""
-                        text: Svc.Barista.busy ? "Wait for the answer…" : "Ask the barista…"
-                        color: Theme.c.inkFaint
-                        font.italic: true
+                        Layout.fillWidth: true
+                        wrapMode: Text.Wrap
+                        text: "Goes along with your next question, to Anthropic."
+                        color: Theme.c.inkSoft
+                        font.pixelSize: Theme.size.small
+                    }
+                    Tap {
+                        implicitWidth: 30
+                        implicitHeight: 30
+                        onClicked: Svc.Barista.photo = ""
+                        MIcon {
+                            anchors.centerIn: parent
+                            icon: "close"
+                            size: 18
+                            color: Theme.c.inkSoft
+                        }
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        implicitHeight: Math.min(input.implicitHeight, 120) + 20
+                        radius: Theme.radius
+                        color: Theme.c.surface
+                        border.width: Theme.border
+                        border.color: input.activeFocus ? Theme.c.accent : Theme.c.inkFaint
+
+                        Flickable {
+                            id: scroll
+                            x: 12
+                            y: 10
+                            width: parent.width - 24
+                            height: parent.height - 20
+                            contentHeight: input.implicitHeight
+                            clip: true
+                            interactive: contentHeight > height
+                            boundsBehavior: Flickable.StopAtBounds
+
+                            TextEdit {
+                                id: input
+                                width: scroll.width
+                                wrapMode: TextEdit.Wrap
+                                selectByMouse: true
+                                color: Theme.c.ink
+                                selectionColor: Theme.c.accentSoft
+                                selectedTextColor: Theme.c.ink
+                                font.family: Theme.ui
+                                font.pixelSize: Theme.size.body
+                                onCursorRectangleChanged: scroll.contentY = Math.max(0, cursorRectangle.y + cursorRectangle.height - scroll.height)
+                                Keys.onEscapePressed: Svc.State.close()
+                                Keys.onPressed: event => {
+                                    if ((event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter) || event.modifiers & Qt.ShiftModifier)
+                                        return;
+                                    event.accepted = true;
+                                    if (!Svc.Barista.busy && text.trim()) {
+                                        Svc.Barista.ask(text);
+                                        text = "";
+                                    }
+                                }
+                            }
+                        }
+                        Txt {
+                            x: scroll.x
+                            y: scroll.y
+                            visible: input.text === ""
+                            text: Svc.Barista.busy ? "Wait for the answer…" : Svc.Barista.photo ? "Ask about this area…" : "Ask the barista…"
+                            color: Theme.c.inkFaint
+                            font.italic: true
+                        }
+                    }
+                    Tap {
+                        Layout.alignment: Qt.AlignBottom
+                        implicitWidth: 40
+                        implicitHeight: 40
+                        enabled: !Svc.Barista.busy
+                        onClicked: Svc.Barista.show()
+                        MIcon {
+                            anchors.centerIn: parent
+                            icon: "screenshot_region"
+                            size: 20
+                            color: Theme.c.inkSoft
+                        }
                     }
                 }
             }

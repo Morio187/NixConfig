@@ -23,12 +23,16 @@ Scope {
             return;
         unlocking = false;
         lockedAt = new Date();
+        fails = 0;
         checker.reset();
         if (preview)
             previewLocked = true;
         else
             sessionLock.locked = true;
     }
+
+    // Napkins left at the counter while locked: each becomes a ticket after unlock.
+    property var notes: []
 
     function unlock(): void {
         if (preview)
@@ -38,6 +42,48 @@ Scope {
         unlocking = false;
         greet();
         digest();
+        for (const n of notes)
+            Notifs.fake("A note was left for you", n, "crema");
+        notes = [];
+        tellKnock();
+    }
+
+    // Who knocked: the third wrong password in one lock takes one photo with the camera. It stays on
+    // this machine and comes back as a ticket after unlock. The preview photographs a test pattern.
+    property int fails: 0
+    property string knock: "" // the photo, until its ticket is out
+    property date knockedAt
+    function tellKnock(): void {
+        if (!knock)
+            return;
+        const photo = knock;
+        Notifs.fake("Someone knocked", `Three wrong passwords at ${Qt.formatTime(knockedAt, "hh:mm")}. One photo was taken; it stays on this machine.`,
+            "crema", { image: "file://" + photo, actions: [{ identifier: "open", text: "Open photo", invoke: () => Quickshell.execDetached(["xdg-open", photo]) }] });
+        knock = "";
+    }
+    Connections {
+        target: checker
+        function onFailSerialChanged(): void {
+            if (++root.fails !== 3)
+                return;
+            root.knockedAt = new Date();
+            snap.path = Quickshell.statePath(`knocks/${Qt.formatDateTime(root.knockedAt, "yyyy-MM-dd_HH-mm-ss")}.jpg`);
+            snap.running = true;
+        }
+    }
+    Process {
+        id: snap
+        property string path
+        command: ["sh", "-c", 'mkdir -p "$1" && shift && exec ffmpeg "$@"', "sh", Quickshell.statePath("knocks"), "-loglevel", "error", "-y",
+            ...(root.preview ? ["-f", "lavfi", "-i", "testsrc2=size=640x480"] : ["-f", "v4l2", "-i", "/dev/video0", "-vf", "select=gte(n\\,8)"]), // skip the first frames: the camera is still finding its exposure
+            "-frames:v", "1", path]
+        onExited: code => {
+            if (code !== 0)
+                return;
+            root.knock = path;
+            if (!root.locked) // unlocked before the photo was saved
+                root.tellKnock();
+        }
     }
 
     // Orders that came in behind the shutter get one ticket on return, so none go unseen.
@@ -118,6 +164,8 @@ Scope {
                 auth: checker
                 screen: surface.screen
                 unlocking: root.unlocking
+                notes: root.notes.length
+                onNoteLeft: t => root.notes = [...root.notes, t]
             }
         }
     }
@@ -136,6 +184,8 @@ Scope {
                 auth: checker
                 screen: Quickshell.screens[0]
                 unlocking: root.unlocking
+                notes: root.notes.length
+                onNoteLeft: t => root.notes = [...root.notes, t]
             }
         }
     }

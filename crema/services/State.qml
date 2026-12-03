@@ -2,20 +2,26 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 // Which panel is open. Only one of launcher/session/control/cheat is open at a time.
 Singleton {
     id: root
 
-    property string open: ""   // "", "launcher", "session", "control", "cheat", "tables", "barista"
-    property string page: "main" // control centre page: main, wifi, bt, sound, calendar, orders, grounds
+    property string open: ""   // "", "launcher", "session", "control", "cheat", "tables", "barista", "pad"
+    property string page: "main" // control centre page: main, wifi, bt, sound, calendar, orders, grounds, battery, office
     property bool locked: false
     // Double shot: pause the idle lock and screen-off until switched off. Resets on reload, so the safe default returns.
     property bool caffeine: false
     property bool peeking: false // a bar bean shows its live thumbnail (the shell's own capture)
 
+    // Table names from the café floor (double-click a brass token), by workspace id; kept across restarts.
+    readonly property var names: tableNames.names
+
     signal lockRequested
+    signal closingUp // Reboot or Shut down: every window drains at once (Drain.qml)
     signal rail(on: bool) // Alt+Tab rail: true on each step, false when Alt is let go
+    signal railTouch // the rail swiped in from the left edge in tablet mode: it stays a while and its tickets take taps
 
     function toggle(name: string): void {
         open = open === name ? "" : name;
@@ -35,5 +41,24 @@ Singleton {
     function lock(): void {
         close();
         lockRequested();
+    }
+    function nameTable(ws: int, name: string): void {
+        const n = Object.assign({}, tableNames.names);
+        if (name.trim())
+            n[ws] = name.trim();
+        else
+            delete n[ws];
+        tableNames.names = n;
+        namesFile.writeAdapter();
+    }
+
+    FileView {
+        id: namesFile
+        path: Quickshell.statePath("tables.json")
+        printErrors: false // missing until a table is first named
+        adapter: JsonAdapter {
+            id: tableNames
+            property var names: ({})
+        }
     }
 }

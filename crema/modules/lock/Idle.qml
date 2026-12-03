@@ -17,8 +17,8 @@ Scope {
 
     required property bool dry
 
-    readonly property int lockAfter: parseInt(Quickshell.env("CREMA_IDLE_LOCK") ?? "") || 600
-    readonly property int offAfter: parseInt(Quickshell.env("CREMA_IDLE_OFF") ?? "") || 900
+    readonly property int lockAfter: parseInt(Quickshell.env("CREMA_IDLE_LOCK") ?? "") || Prefs.lockAfter
+    readonly property int offAfter: parseInt(Quickshell.env("CREMA_IDLE_OFF") ?? "") || Prefs.offAfter
 
     // Hyprland's Lua config takes Lua dispatchers; dpms actions are enable / disable.
     function screen(on: bool): void {

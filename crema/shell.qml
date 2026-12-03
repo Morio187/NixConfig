@@ -53,6 +53,10 @@ ShellRoot {
     Part { key: "pour"; Pour {} }
     Part { key: "drain"; Drain {} }
     Part { key: "pins"; Pins {} }
+    Part { key: "demitasse"; Demitasse {} }
+    Part { key: "corners"; Corners {} }
+    Part { key: "edges"; Edges {} }
+    Part { key: "pad"; OrderPad {} }
     Part { key: "clicks"; Clicks {} }
     Part { key: "capture"; Prints {} }
     Part { key: "rail"; Rail {} }

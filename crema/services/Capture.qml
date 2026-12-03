@@ -12,10 +12,11 @@ Singleton {
 
     readonly property string dir: Quickshell.env("HOME") + "/Pictures/Screenshots"
     // An area is being picked: click rings stay off, so they neither cover slurp mid-drag nor land in the shot.
-    readonly property bool busy: shooter.running || picker.running || reader.running
+    readonly property bool busy: shooter.running || picker.running || reader.running || glancer.running
 
     signal shot(file: string)
     signal tasted(hex: string)
+    signal glanced(file: string) // an area to show the barista, in $XDG_RUNTIME_DIR (gone at logout)
 
     function screenshot(): void {
         shooter.running = true;
@@ -26,6 +27,9 @@ Singleton {
     function read(): void {
         reader.running = true;
     }
+    function glance(): void {
+        glancer.running = true;
+    }
 
     // slurp's own veil is a faint white that vanishes on latte: a roast veil with a crema edge instead.
     // slurp reads preset boxes from a stdin that is not a terminal, and Process's stdin pipe never closes: /dev/null.
@@ -34,6 +38,14 @@ Singleton {
         command: ["sh", "-c", 'g=$(slurp -b \'#1c14104d\' -c \'#d9a877ff\' -w 2 < /dev/null) || exit 0; mkdir -p "$1" && f="$1/$(date +%Y-%m-%d_%H-%M-%S).png" && grim -g "$g" "$f" || exit 1; wl-copy -t image/png < "$f" > /dev/null 2>&1; echo "$f"', "sh", root.dir]
         stdout: StdioCollector {
             onStreamFinished: if (text.trim()) root.shot(text.trim())
+        }
+    }
+
+    Process {
+        id: glancer
+        command: ["sh", "-c", 'g=$(slurp -b \'#1c14104d\' -c \'#d9a877ff\' -w 2 < /dev/null) || exit 0; f=$(mktemp -p "$XDG_RUNTIME_DIR" --suffix .png crema-show-XXXXXX) && grim -g "$g" "$f" && echo "$f"']
+        stdout: StdioCollector {
+            onStreamFinished: if (text.trim()) root.glanced(text.trim())
         }
     }
 

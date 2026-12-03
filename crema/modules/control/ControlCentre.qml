@@ -148,6 +148,12 @@ PanelWindow {
                                 }
                             }
                             Item { Layout.fillWidth: true }
+                            Tap { // the back office: crema's own settings
+                                implicitWidth: 34
+                                implicitHeight: 34
+                                onClicked: Svc.State.page = "office"
+                                MIcon { anchors.centerIn: parent; icon: "tune"; size: 20; color: Theme.c.inkSoft }
+                            }
                             DayNightSwitch {}
                         }
                     }
@@ -478,7 +484,7 @@ PanelWindow {
                     opacity: win.pg
                     visible: win.pg > 0
                     active: win.page !== "main" || win.pg > 0
-                    sourceComponent: ({ wifi: wifiPage, bt: btPage, sound: soundPage, calendar: calendarPage, orders: ordersPage, grounds: groundsPage })[win.sub] ?? null
+                    sourceComponent: ({ wifi: wifiPage, bt: btPage, sound: soundPage, calendar: calendarPage, orders: ordersPage, grounds: groundsPage, battery: batteryPage, office: officePage })[win.sub] ?? null
                 }
             }
         }
@@ -515,8 +521,20 @@ PanelWindow {
         }
     }
     Component {
+        id: officePage
+        OfficePage {
+            onBack: Svc.State.page = "main"
+        }
+    }
+    Component {
         id: groundsPage
         GroundsPage {
+            onBack: Svc.State.page = "main"
+        }
+    }
+    Component {
+        id: batteryPage
+        BatteryPage {
             onBack: Svc.State.page = "main"
         }
     }

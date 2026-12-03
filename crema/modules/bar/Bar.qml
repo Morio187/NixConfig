@@ -106,12 +106,12 @@ Scope {
                         width: 22
                         height: 22
                         // seen from above, with the day's latte art poured in
-                        // the day's art, and a fresh one poured each time the café opens again after a lock
+                        // the day's art (the season's, in February, October and December), and a fresh one poured each time the café opens again after a lock
                         LatteCup {
                             id: latte
                             visible: !Brew.running
                             size: 22
-                            art: ["heart", "tulip", "rosetta"][Math.floor((Time.now - new Date(Time.now.getFullYear(), 0, 0)) / 86400000) % 3]
+                            art: seasonal || ["heart", "tulip", "rosetta"][Math.floor((Time.now - new Date(Time.now.getFullYear(), 0, 0)) / 86400000) % 3]
                             NumberAnimation on poured { id: pour; running: false; from: 0; to: 1; duration: Theme.anim.slow; easing.type: Easing.OutBack }
                             // a full loyalty card pours its swan at once
                             Connections {
@@ -128,7 +128,7 @@ Scope {
                                 function onLockedChanged(): void {
                                     if (Svc.State.locked)
                                         return;
-                                    const others = ["heart", "tulip", "rosetta"].concat(Live.swan ? ["swan"] : []).filter(a => a !== latte.art);
+                                    const others = [...new Set(["heart", "tulip", "rosetta", latte.seasonal, Live.swan ? "swan" : ""])].filter(a => a && a !== latte.art);
                                     latte.art = others[Math.floor(Math.random() * others.length)];
                                     pour.restart();
                                 }
@@ -293,9 +293,8 @@ Scope {
                     id: stale
                     readonly property string flake: Quickshell.env("HOME") + "/NixConfig"
                     property int days: 0
-                    visible: days > 14
-                    onClicked: Quickshell.execDetached(["foot", "-T", "Fresh beans", "sh", "-c",
-                        'cd "$1" && nix flake update nixpkgs nixpkgs-unstable && sudo nixos-rebuild switch --flake .#lk; echo; read -p "Press Enter to close. " _', "sh", flake])
+                    visible: days > 14 && !Prefs.hidden.includes("stale")
+                    onClicked: Shift.freshBeans()
                     FileView {
                         path: stale.flake + "/flake.lock"
                         watchChanges: true
@@ -358,6 +357,42 @@ Scope {
                         fill: Svc.Tablet.keyboard ? 1 : 0
                     }
                 }
+                // and lay the order pad out to write on
+                Slot {
+                    visible: Svc.Tablet.on
+                    onClicked: Svc.State.toggle("pad")
+                    MIcon {
+                        icon: "draw"
+                        fill: Svc.State.open === "pad" ? 1 : 0
+                    }
+                }
+
+                // Now serving: tickets not yet seen on the spike, on split-flap cards like a deli counter.
+                // Click to open the spike; the count clears once it has been seen.
+                Slot {
+                    id: serving
+                    readonly property string n: String(Math.min(99, Notifs.unread))
+                    visible: Notifs.unread > 0
+                    onClicked: Svc.State.show("control", "main")
+                    CoffeeIcon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "ticket"
+                        size: 16
+                        color: Theme.c.inkSoft
+                    }
+                    Row {
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 1
+                        Repeater {
+                            model: serving.n.length
+                            FlapDigit {
+                                required property int index
+                                pixelSize: 12
+                                char: serving.n[index] ?? ""
+                            }
+                        }
+                    }
+                }
 
                 // The phone at the counter (KDE Connect): its battery, filled while it charges.
                 // Hovered, it names what a click does: send the clipboard to it. Drop files on it to send them.
@@ -383,11 +418,63 @@ Scope {
                     }
                 }
 
+                // To-go cups: connected Bluetooth headphones with their battery. Hover for the name;
+                // click for the Bluetooth page.
+                Repeater {
+                    model: Bt.connected.filter(d => /^audio-head/.test(d.icon))
+                    Slot {
+                        id: togo
+                        required property var modelData
+                        onClicked: Svc.State.show("control", "bt")
+                        CoffeeIcon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: "togo"
+                            size: 18
+                        }
+                        Txt {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: text !== ""
+                            text: togo.containsMouse ? togo.modelData.name : togo.modelData.batteryAvailable ? Math.round(togo.modelData.battery * 100) + "%" : ""
+                            font.pixelSize: Theme.size.small
+                        }
+                    }
+                }
+
+                // A USB drive is mounted: an eject bean. Click to unmount it and power it off.
+                Repeater {
+                    model: Drives.mounted
+                    Slot {
+                        id: eject
+                        required property var modelData
+                        onClicked: Drives.eject(modelData.disk)
+                        MIcon {
+                            icon: "eject"
+                        }
+                        Txt {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: eject.containsMouse
+                            text: "Eject " + (eject.modelData.label || "drive")
+                            font.pixelSize: Theme.size.small
+                        }
+                    }
+                }
+
                 // What's playing: hover to lower the specials board, click to play or pause.
                 Slot {
                     id: music
-                    visible: Players.active !== null
+                    visible: Players.active !== null && !Prefs.hidden.includes("music")
                     onClicked: Players.toggle()
+                    // stir it: scroll down for the next track, up for the one before
+                    WheelHandler {
+                        property real acc: 0
+                        onWheel: ev => {
+                            acc += ev.angleDelta.y;
+                            if (Math.abs(acc) >= 120) {
+                                acc < 0 ? Players.next() : Players.previous();
+                                acc = 0;
+                            }
+                        }
+                    }
                     MIcon {
                         icon: "music_note"
                         fill: (Players.active?.isPlaying ?? false) ? 1 : 0
@@ -434,9 +521,20 @@ Scope {
                     }
                 }
 
+                // The pressure gauge: CPU load. Hover for memory and heat; click for btop.
+                Slot {
+                    id: pressure
+                    visible: !Prefs.hidden.includes("pressure")
+                    onClicked: Quickshell.execDetached(["foot", "-T", "Back of the machine", "btop"])
+                    Gauge {
+                        open: pressure.containsMouse
+                    }
+                }
+
                 // hover for the pour rate: how fast the network flows in and out
                 Slot {
                     id: net
+                    visible: !Prefs.hidden.includes("net")
                     onClicked: Svc.State.show("control", "wifi")
                     PourRate {
                         running: net.containsMouse
@@ -469,7 +567,7 @@ Scope {
 
                 // The keyboard layout on a price tag; click for the next layout.
                 Slot {
-                    visible: Keyboard.layout !== ""
+                    visible: Keyboard.layout !== "" && !Prefs.hidden.includes("keyboard")
                     onClicked: Keyboard.next()
                     Item {
                         id: tag
@@ -506,12 +604,36 @@ Scope {
 
                 Slot {
                     visible: UPower.displayDevice.isPresent
-                    onClicked: Svc.State.toggle("control")
+                    onClicked: Svc.State.show("control", "battery") // the coffee level over the day
+                    // stir the mug: scroll for screen brightness
+                    WheelHandler {
+                        enabled: Brightness.available
+                        onWheel: ev => Brightness.adjust(ev.angleDelta.y / 120 * 0.05)
+                    }
                     Battery {}
                 }
 
                 Slot {
+                    id: clock
+                    // scroll to page the date through the week; it returns to today a few seconds later
+                    property int days: 0
                     onClicked: Svc.State.toggle("control")
+                    WheelHandler {
+                        property real acc: 0
+                        onWheel: ev => {
+                            acc += ev.angleDelta.y;
+                            if (Math.abs(acc) >= 120) {
+                                clock.days += acc < 0 ? 1 : -1;
+                                acc = 0;
+                                today.restart();
+                            }
+                        }
+                    }
+                    Timer {
+                        id: today
+                        interval: 4000
+                        onTriggered: clock.days = 0
+                    }
                     Column {
                         spacing: 0
                         topPadding: 4 // the date's fixed line leaves room under its glyphs: centre what shows
@@ -545,7 +667,8 @@ Scope {
                         }
                         Txt {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: Time.format("ddd d MMM")
+                            text: clock.days === 0 ? Time.format("ddd d MMM") : Qt.formatDate(new Date(Time.now.getTime() + clock.days * 86400000), "ddd d MMM")
+                            color: clock.days === 0 ? Theme.c.ink : Theme.c.accent
                             font.pixelSize: Theme.size.small
                             lineHeightMode: Text.FixedHeight
                             lineHeight: 12 // the glyphs without Literata's tall line gap
@@ -554,11 +677,22 @@ Scope {
                 }
             }
         }
+
+        // on the rim just left of the clock, the one chip tall enough to reach the island's top
+        Cat {
+            x: right.x + rightRow.x + clock.x - width - 2
+            y: win.edge - 11
+        }
     }
 
     MediaBoard {
         cx: right.x + rightRow.x + music.x + music.width / 2
         hangY: win.edge + Theme.barHeight
         slotHovered: music.containsMouse
+    }
+    ForecastBoard {
+        cx: right.x + rightRow.x + clock.x + clock.width / 2
+        hangY: win.edge + Theme.barHeight
+        clockHovered: clock.containsMouse
     }
 }

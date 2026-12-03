@@ -93,19 +93,153 @@ Singleton {
         printErrors: false // no card yet before the first stamp
         onLoaded: root.stamps = parseInt(text()) || 0
     }
+
+    // Badges on the back of the loyalty card (the calendar page turns over to show them). Each prints a ticket once.
+    readonly property var badges: [
+        { id: "poured", icon: "local_cafe", title: "A hundred poured", sub: `100 windows brewed · ${Math.min(b.poured, 100)} so far`, got: b.poured >= 100 },
+        { id: "regular", icon: "event_repeat", title: "Regular", sub: `Open 7 days in a row · best ${b.best}`, got: b.best >= 7 },
+        { id: "rollback", icon: "history", title: "Second thoughts", sub: "Roll the system back once", got: b.rollback }
+    ]
+    onBadgesChanged: {
+        const fresh = badges.filter(x => x.got && !b.told.includes(x.id));
+        if (fresh.length === 0)
+            return;
+        b.told = [...b.told, ...fresh.map(x => x.id)];
+        Qt.callLater(badgeFile.writeAdapter);
+        for (const x of fresh)
+            Notifs.fake("Badge earned", `${x.title}: ${x.sub.split(" · ")[0]}.`, "crema");
+    }
+    // a day counts once the café is open (started or unlocked) on it; a day missed starts the streak again
+    function visit(): void {
+        const day = d => Qt.formatDate(d, "yyyy-MM-dd");
+        const today = day(new Date());
+        if (b.lastDay === today)
+            return;
+        b.streak = b.lastDay === day(new Date(Date.now() - 86400000)) ? b.streak + 1 : 1;
+        b.best = Math.max(b.best, b.streak);
+        b.lastDay = today;
+        Qt.callLater(badgeFile.writeAdapter);
+    }
+    FileView {
+        id: badgeFile
+        path: Quickshell.statePath("badges.json")
+        printErrors: false
+        blockLoading: true
+        adapter: JsonAdapter {
+            id: b
+            property int poured: 0
+            property int streak: 0
+            property int best: 0
+            property string lastDay: ""
+            property bool rollback: false
+            property var told: []
+        }
+    }
+    Component.onCompleted: visit()
     Connections {
-        target: Brew
-        function onRunningChanged(): void {
-            if (!Brew.running && Brew.end <= Date.now() + 999) // ran out, not stopped by hand
-                root.stamp();
+        target: Svc.State
+        function onLockedChanged(): void {
+            if (!Svc.State.locked)
+                root.visit();
         }
     }
 
+    Connections {
+        target: Brew
+        function onRunningChanged(): void {
+            if (!Brew.running && Brew.end <= Date.now() + 999) { // ran out, not stopped by hand
+                root.stamp();
+                Brightness.pulse();
+            }
+        }
+    }
+
+    // Extra seating: a screen plugged in prints a ticket to choose how it is used. Hyprland extends by default.
+    property bool laptopOff: false
+    function monitor(spec: var): void {
+        if (spec.output === "eDP-1")
+            laptopOff = !!spec.disabled;
+        const lua = "hl.monitor({ " + Object.entries(spec).map(([k, v]) => `${k} = ${JSON.stringify(v)}`).join(", ") + " })";
+        Quickshell.execDetached(["sh", "-c", 'printf "%s\\n" "$1" | hyprctl repl', "sh", lua]);
+    }
+    function seating(name: string): void {
+        if (!name || name === "eDP-1" || name.startsWith("HEADLESS"))
+            return;
+        const on = { output: name, mode: "preferred", position: "auto", scale: 1 };
+        Notifs.fake("Extra seating", `A screen joined on ${name}. How should it be used?`, "crema", {
+            actions: [{ identifier: "extend", text: "Extend", invoke: () => root.monitor(on) },
+                { identifier: "mirror", text: "Mirror", invoke: () => root.monitor(Object.assign({ mirror: "eDP-1" }, on)) },
+                { identifier: "only", text: "Only this one", invoke: () => { root.monitor(on); root.monitor({ output: "eDP-1", disabled: true }); } }]
+        });
+    }
+
+    // Order up: fish sends "crema-order <ms> <status> <command>" when a command over 30 s ends while its
+    // terminal is not the focused window (dotfiles/fish/config.fish).
+    function orderUp(data: string): void {
+        const [ms, code, ...cmd] = data.split(" ");
+        const s = Math.round(parseInt(ms) / 1000);
+        const took = s < 60 ? `${s} s` : Shift.span(Math.round(s / 60));
+        Notifs.fake("Order up!", cmd.join(" "), "Terminal", {
+            lines: [{ text: code === "0" ? "Done" : `Failed (exit ${code})`, value: took }]
+        });
+    }
+
     // shortcut: a failed rebuild earns a stamp too; read the exit status if that ever matters
-    onRebuildingChanged: if (!rebuilding) {
+    onRebuildingChanged: {
+        if (rebuilding) {
+            gen.running = true;
+            return;
+        }
         stamp();
         if (onCard < 10)
             Notifs.fake("Rebuild finished", `Stamp ${onCard} of 10 on the loyalty card.`, "crema");
+        if (gen.before)
+            menu.running = true;
+    }
+    // New on the menu: the system generation before a rebuild, then what changed version since.
+    Process {
+        id: gen
+        property string before: ""
+        command: ["readlink", "/nix/var/nix/profiles/system"]
+        stdout: StdioCollector {
+            onStreamFinished: gen.before = text.trim()
+        }
+    }
+    Process {
+        id: menu
+        // nothing when the rebuild made no new generation (failed, or test/build only)
+        command: ["sh", "-c", 'new=$(readlink /nix/var/nix/profiles/system); echo "$new"; [ "$new" != "$1" ] && nix --extra-experimental-features nix-command store diff-closures "/nix/var/nix/profiles/$1" "/nix/var/nix/profiles/$new"', "sh", gen.before]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                // shortcut: a rollback that finishes between two 3 s probes is not seen; watch the profile link if it matters
+                const num = l => parseInt(l.replace(/\D+/g, " ").trim().split(" ").pop());
+                if (num(text.split("\n")[0]) < num(gen.before)) {
+                    b.rollback = true;
+                    Qt.callLater(badgeFile.writeAdapter);
+                }
+                gen.before = "";
+                const items = root.menuItems(text);
+                if (items.length === 0)
+                    return;
+                const lines = items.slice(0, 5);
+                if (items.length > 5)
+                    lines.push({ text: `${items.length - 5} more`, value: "" });
+                Notifs.fake("New on the menu", "", "crema", { lines });
+            }
+        }
+    }
+    // diff-closures lines ("bat: 0.25 → 0.26.1, +1.2 MiB", "foo: ∅ → 1.0") as rows: upgrades, then new, then gone
+    function menuItems(out: string): var {
+        const rows = [];
+        for (const raw of out.replace(/\x1b\[[0-9;]*m/g, "").split("\n")) {
+            const m = raw.match(/^(.+?): (.*→.*?)(?:, [+-]?[\d.]+ [KMGT]?i?B)?$/);
+            if (!m || m[2].includes("ε"))
+                continue;
+            const [from, to] = m[2].split(" → ").map(v => v.split(", ")[0]);
+            const kind = from === "∅" ? 1 : to === "∅" ? 2 : 0;
+            rows.push({ kind, text: m[1], value: kind === 1 ? "new " + to : kind === 2 ? "gone" : `${from} → ${to}` });
+        }
+        return rows.sort((a, b) => a.kind - b.kind);
     }
     Process {
         id: probe
@@ -124,7 +258,16 @@ Singleton {
         target: Hyprland
         function onRawEvent(ev: HyprlandEvent): void {
             // screencast>>state,owner: a 1 when a capture of a screen or window starts, a 0 when it stops
-            if (ev.name === "screencast")
+            if (ev.name === "openwindow") {
+                b.poured++;
+                Qt.callLater(badgeFile.writeAdapter);
+            } else if (ev.name === "monitoraddedv2")
+                root.seating(ev.data.split(",")[1]);
+            else if (ev.name === "monitorremovedv2" && root.laptopOff)
+                root.monitor({ output: "eDP-1", mode: "preferred", position: "auto", scale: 1 }); // never leave no screen on
+            else if (ev.name === "custom" && ev.data.startsWith("crema-order "))
+                root.orderUp(ev.data.slice(12));
+            else if (ev.name === "screencast")
                 root.captures = Math.max(0, root.captures + (ev.data.startsWith("1") ? 1 : -1));
             else if (ev.name === "fullscreen")
                 root.fullscreen = ev.data === "1";

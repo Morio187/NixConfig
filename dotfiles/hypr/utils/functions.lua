@@ -277,6 +277,34 @@ local function toggle(special_workspace)
     end
 end
 
+-- Close the active window by draining it in crema first (see the close bind in keybinds.lua);
+-- also the 3-finger pinch in gestures.lua.
+local function drain_close()
+    local w = hl.get_active_window()
+    if not w then return end
+    local sel = "address:" .. w.address
+    if w.fullscreen ~= 0 or w.workspace.id < 0 or w.size.x < 240 or w.size.y < 160 then
+        hl.dispatch(hl.dsp.window.close({ window = sel }))
+        return
+    end
+    hl.dispatch(hl.dsp.window.tag({ tag = "+crema-drain", window = sel }))
+    hl.dispatch(hl.dsp.event("crema-drain " .. w.address))
+    -- Fallback for when crema is not running: still hidden after 3 s, so close it here.
+    local function hidden()
+        local x = hl.get_window(sel)
+        if not x then return false end
+        for _, t in ipairs(x.tags) do if t == "crema-drain" then return true end end
+        return false
+    end
+    hl.timer(function()
+        if not hidden() then return end
+        hl.dispatch(hl.dsp.window.close({ window = sel }))
+        hl.timer(function() -- still open (a "save changes?" prompt): show it again
+            if hidden() then hl.dispatch(hl.dsp.window.tag({ tag = "-crema-drain", window = sel })) end
+        end, { type = "oneshot", timeout = 1000 })
+    end, { type = "oneshot", timeout = 3000 })
+end
+
 return {
     resizer              = resizer,
     resize_by_screen     = resize_by_screen,
@@ -284,4 +312,5 @@ return {
     wsaction             = wsaction,
     move_actions         = move_actions,
     toggle               = toggle,
+    drain_close          = drain_close,
 }

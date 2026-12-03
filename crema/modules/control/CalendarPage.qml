@@ -7,6 +7,7 @@ import qs.services
 
 // Calendar page, kept like a café stamp card: each day gone by carries a bean stamp, today is the
 // fresh stamp, and the days to come are dashed rings still waiting for theirs. Weeks start on Monday.
+// Turned over, the card's back carries the badges (Live.badges).
 ColumnLayout {
     id: root
 
@@ -15,6 +16,7 @@ ColumnLayout {
     // the month on the card; follows the clock until the arrows move it
     property int year: Time.now.getFullYear()
     property int month: Time.now.getMonth()
+    property bool turned: false
 
     readonly property int todayKey: key(Time.now.getFullYear(), Time.now.getMonth(), Time.now.getDate())
     readonly property bool thisMonth: year === Time.now.getFullYear() && month === Time.now.getMonth()
@@ -38,14 +40,27 @@ ColumnLayout {
     spacing: Theme.gap
 
     PageHeader {
-        title: Qt.formatDate(new Date(root.year, root.month, 1), "MMMM yyyy")
+        title: root.turned ? "Badges" : Qt.formatDate(new Date(root.year, root.month, 1), "MMMM yyyy")
         onBack: root.back()
 
+        Tap {
+            width: 32
+            height: 32
+            onClicked: flip.restart()
+
+            MIcon {
+                anchors.centerIn: parent
+                icon: root.turned ? "calendar_month" : "workspace_premium"
+                size: 20
+                color: Theme.c.accent
+            }
+        }
         Repeater {
             model: [-1, 1]
 
             Tap {
                 required property int modelData
+                visible: !root.turned
                 width: 32
                 height: 32
                 onClicked: root.shift(modelData)
@@ -65,12 +80,96 @@ ColumnLayout {
         Layout.topMargin: 2
         implicitHeight: card.implicitHeight + 28
 
+        // turned over like a card in the hand: edge-on halfway, then the other side comes round
+        transform: Rotation {
+            id: turn
+            origin.x: width / 2
+            axis { x: 0; y: 1; z: 0 }
+        }
+        SequentialAnimation {
+            id: flip
+            NumberAnimation { target: turn; property: "angle"; from: 0; to: 90; duration: Theme.anim.slow / 2; easing.type: Easing.InCubic }
+            ScriptAction { script: root.turned = !root.turned }
+            NumberAnimation { target: turn; property: "angle"; from: -90; to: 0; duration: Theme.anim.slow / 2; easing.type: Easing.OutCubic }
+        }
+
         Paper {
             anchors.fill: parent
         }
 
         ColumnLayout {
+            x: 14
+            y: 14
+            width: parent.width - 28
+            visible: root.turned
+            spacing: 10
+
+            Repeater {
+                model: Live.badges
+
+                RowLayout {
+                    id: badge
+                    required property var modelData
+                    required property int index
+                    spacing: 12
+
+                    // earned: a stamped seal like today's; still to earn: a dashed ring with the badge faint inside
+                    Item {
+                        implicitWidth: 40
+                        implicitHeight: 40
+                        rotation: badge.modelData.got ? [-8, 5, -3][badge.index % 3] : 0
+
+                        Rectangle {
+                            anchors.centerIn: parent
+                            visible: badge.modelData.got
+                            width: 32
+                            height: 32
+                            radius: 16
+                            color: Theme.c.accent
+                        }
+                        Shape {
+                            anchors.fill: parent
+                            preferredRendererType: Shape.CurveRenderer
+                            ShapePath {
+                                fillColor: "transparent"
+                                strokeColor: badge.modelData.got ? Theme.c.accent : Theme.c.brass
+                                strokeWidth: 1.3
+                                capStyle: ShapePath.RoundCap
+                                strokeStyle: badge.modelData.got ? ShapePath.SolidLine : ShapePath.DashLine
+                                dashPattern: [2.5, 2.5]
+                                PathAngleArc { centerX: 20; centerY: 20; radiusX: 19; radiusY: 19; startAngle: -40; sweepAngle: badge.modelData.got ? 290 : 360 }
+                            }
+                        }
+                        MIcon {
+                            anchors.centerIn: parent
+                            icon: badge.modelData.icon
+                            size: 18
+                            fill: badge.modelData.got ? 1 : 0
+                            color: badge.modelData.got ? Theme.c.accentInk : Qt.alpha(Theme.c.inkSoft, 0.6)
+                        }
+                    }
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+                        Txt {
+                            display: true
+                            text: badge.modelData.title
+                            color: badge.modelData.got ? Theme.c.ink : Theme.c.inkSoft
+                            font.weight: Font.DemiBold
+                        }
+                        Txt {
+                            text: badge.modelData.sub
+                            color: Theme.c.inkSoft
+                            font.pixelSize: Theme.size.small
+                        }
+                    }
+                }
+            }
+        }
+
+        ColumnLayout {
             id: card
+            visible: !root.turned
             x: 14
             y: 14
             width: parent.width - 28

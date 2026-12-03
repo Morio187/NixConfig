@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.theme
+import qs.services
 
 // The pour: every new window is brewed. A portafilter drops in above it, two streams fill the
 // window like a cup, then the coffee clears to show the window. 6 s in slow motion, a named
@@ -22,7 +23,7 @@ Scope {
         target: Hyprland
         function onRawEvent(event: HyprlandEvent): void {
             // openwindow is "address,workspace,class,title"; swappy is a quick tool and opens at once.
-            if (event.name !== "openwindow" || event.data.split(",")[2] === "swappy")
+            if (event.name !== "openwindow" || event.data.split(",")[2] === "swappy" || !Prefs.pour)
                 return;
             root.pours = [...root.pours, event.data.split(",")[0]];
             Hyprland.refreshToplevels(); // geometry lands in lastIpcObject ~2 ms later

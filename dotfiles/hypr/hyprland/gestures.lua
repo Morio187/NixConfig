@@ -26,3 +26,13 @@ hl.gesture({
         hl.exec_cmd(vars.sleepGestureCmd)
     end,
 })
+
+-- crema's hand signals: four fingers up opens the café floor, a pinch drains the window
+hl.gesture({
+    fingers   = vars.gestureFingersMore,
+    direction = "up",
+    action    = function()
+        hl.dispatch(hl.dsp.global("caelestia:tables"))
+    end,
+})
+hl.gesture({ fingers = vars.gestureFingers, direction = "pinchin", action = fn.drain_close })

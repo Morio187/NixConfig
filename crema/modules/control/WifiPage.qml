@@ -8,7 +8,8 @@ import qs.services
 import qs.services as Svc
 
 // Wi-Fi page, laid out like a phone's settings: the radio switch, saved networks, then the rest in range.
-// A secured network asks for its password, which is typed as a row of beans.
+// A secured network asks for its password, which is typed as a row of beans. The joined network can be
+// shared as a QR code printed on a receipt.
 ColumnLayout {
     id: root
 
@@ -19,6 +20,7 @@ ColumnLayout {
     property bool sent: false // password handed over, waiting for the answer
     property string error: ""
     property bool reveal: false
+    property bool sharing: false
 
     readonly property var named: Net.networks.filter(n => n.name !== "")
     readonly property var saved: named.filter(n => n.known || n.connected).sort(rank)
@@ -83,7 +85,17 @@ ColumnLayout {
     spacing: Theme.gap
 
     Component.onCompleted: Net.scan(true)
-    Component.onDestruction: Net.scan(false)
+    Component.onDestruction: {
+        Net.scan(false);
+        Net.forgetQr();
+    }
+    function share(on: bool): void {
+        sharing = on;
+        if (on)
+            Net.printWifi();
+        else
+            Net.forgetQr();
+    }
 
     Connections {
         target: Net
@@ -107,11 +119,11 @@ ColumnLayout {
     }
 
     PageHeader {
-        title: root.joining ? root.joining.name : "Wi-Fi"
-        onBack: root.joining ? root.cancel() : root.back()
+        title: root.joining ? root.joining.name : root.sharing ? "Share Wi-Fi" : "Wi-Fi"
+        onBack: root.joining ? root.cancel() : root.sharing ? root.share(false) : root.back()
 
         BeanSwitch {
-            visible: !root.joining
+            visible: !root.joining && !root.sharing
             on: Net.wifiOn
             onClicked: Net.toggleWifi()
         }
@@ -122,7 +134,7 @@ ColumnLayout {
         id: scroll
         Layout.fillWidth: true
         Layout.preferredHeight: Math.min(contentHeight, 360)
-        visible: !root.joining && Net.wifiOn && root.named.length > 0
+        visible: !root.joining && !root.sharing && Net.wifiOn && root.named.length > 0
         contentHeight: lists.implicitHeight
         clip: true
         interactive: contentHeight > height
@@ -217,7 +229,7 @@ ColumnLayout {
         Layout.alignment: Qt.AlignHCenter
         Layout.topMargin: 8
         Layout.bottomMargin: 8
-        visible: !root.joining && !scroll.visible
+        visible: !root.joining && !root.sharing && !scroll.visible
         spacing: 4
 
         MIcon {
@@ -240,7 +252,74 @@ ColumnLayout {
     }
 
     PageRow {
-        visible: !root.joining
+        visible: !root.joining && !root.sharing && Net.active !== null && Net.wired === null
+        icon: "qr_code_2"
+        title: "Share this Wi-Fi"
+        sub: "Print it as a code for a phone to scan"
+        onClicked: root.share(true)
+    }
+
+    // ---- the Wi-Fi receipt: it feeds out of a slot once the code is printed ----
+    Item {
+        Layout.fillWidth: true
+        Layout.preferredHeight: receipt.height + 8
+        visible: root.sharing
+        clip: true
+
+        Txt {
+            anchors.centerIn: parent
+            visible: Net.qr === ""
+            text: "Printing…"
+            color: Theme.c.inkSoft
+        }
+        Paper {
+            id: receipt
+            x: (parent.width - width) / 2
+            width: 220
+            height: col.implicitHeight + 28
+            y: Net.qr !== "" ? 0 : -height
+            Behavior on y { Anim { duration: Theme.anim.slow } }
+
+            Column {
+                id: col
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 14
+                spacing: 6
+
+                Txt {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    display: true
+                    text: "Wi-Fi"
+                    color: Theme.c.inkSoft
+                    font.pixelSize: Theme.size.label
+                }
+                Txt {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: Math.min(implicitWidth, 190)
+                    text: Net.active?.name ?? ""
+                    font.weight: Font.DemiBold
+                }
+                Image {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 160
+                    height: 160
+                    source: Net.qr !== "" ? "file://" + Net.qr : ""
+                    cache: false
+                    smooth: false // a soft-edged code scans worse
+                    fillMode: Image.PreserveAspectFit
+                }
+                Txt {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "Point a phone's camera here"
+                    color: Theme.c.inkSoft
+                    font.pixelSize: Theme.size.small
+                }
+            }
+        }
+    }
+
+    PageRow {
+        visible: !root.joining && !root.sharing
         icon: "settings"
         title: "Network settings…"
         onClicked: root.settings()

@@ -22,10 +22,10 @@ Scope {
         { label: "Suspend", note: "kept warm", cup: "moon", run: () => { Svc.State.lock(); suspendTimer.start(); } },
         // Lua dispatch form; the legacy "exit" string is a syntax error under the Lua config.
         { label: "Log out", note: "settle up", symbol: "logout", run: () => { Svc.State.close(); Hyprland.dispatch("hl.dsp.exit()"); } },
-        { label: "Reboot", note: "fresh pot", symbol: "restart_alt", run: () => { Svc.State.close(); Quickshell.execDetached(["systemctl", "reboot"]); } },
+        { label: "Reboot", note: "fresh pot", symbol: "restart_alt", run: () => root.closeUp(["systemctl", "reboot"], "Back in a moment") },
         // The firmware boots Windows once (systemd-boot's auto-windows entry); the next start is back to NixOS.
-        { label: "Windows", note: "next door", cup: "door", run: () => { Svc.State.close(); Quickshell.execDetached(["systemctl", "reboot", "--boot-loader-entry=auto-windows"]); } },
-        { label: "Shut down", note: "lights out", cup: "upside", run: () => { Svc.State.close(); Quickshell.execDetached(["systemctl", "poweroff"]); } }
+        { label: "Windows", note: "next door", cup: "door", run: () => root.closeUp(["systemctl", "reboot", "--boot-loader-entry=auto-windows"], "Gone next door") },
+        { label: "Shut down", note: "lights out", cup: "upside", run: () => root.closeUp(["systemctl", "poweroff"], "Closed for the night") }
     ]
 
     property int sel: 0
@@ -46,6 +46,78 @@ Scope {
     // Mouse position (window coords) of the last hover select; a cursor resting where the tray appears must not pick a tile.
     property real mx: -1
     property real my: -1
+
+    // Closing up: every window drains at once, the shutter comes down with a sign on it, then the power
+    // goes. 1.4 s drain + 640 ms shutter, a named slow exception (DESIGN.md, Motion). If the power is
+    // still on 8 s later (refused, or a dev run), the shutter goes back up and the windows return.
+    property var closing: null // { cmd, sign }
+    property real roll: 0
+    function closeUp(cmd: var, sign: string): void {
+        Svc.State.close();
+        Svc.State.closingUp();
+        closing = { cmd: Quickshell.env("CREMA_DEV") ? ["true"] : cmd, sign: sign };
+        closeSeq.restart();
+    }
+    SequentialAnimation {
+        id: closeSeq
+        PauseAnimation { duration: 1400 } // the drain
+        NumberAnimation { target: root; property: "roll"; to: 1; duration: Theme.anim.shutter; easing.type: Easing.InOutCubic }
+        ScriptAction { script: Quickshell.execDetached(root.closing.cmd) }
+        PauseAnimation { duration: 8000 }
+        ScriptAction {
+            script: {
+                for (const t of Hyprland.toplevels.values)
+                    Hyprland.dispatch(`hl.dsp.window.tag({ tag = "-crema-drain", window = "address:0x${t.address}" })`);
+            }
+        }
+        NumberAnimation { target: root; property: "roll"; to: 0; duration: Theme.anim.shutter; easing.type: Easing.InOutCubic }
+        ScriptAction { script: root.closing = null }
+    }
+    LazyLoader {
+        active: root.closing !== null
+
+        Variants {
+            model: Quickshell.screens
+
+            PanelWindow {
+                required property ShellScreen modelData
+                screen: modelData
+                anchors { top: true; bottom: true; left: true; right: true }
+                exclusionMode: ExclusionMode.Ignore
+                color: "transparent"
+                WlrLayershell.namespace: "crema-closing"
+                WlrLayershell.layer: WlrLayer.Overlay
+                WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+                Shutter {
+                    id: shutter
+                    anchors.fill: parent
+                    down: root.roll
+                }
+                // the sign, hung on the shutter and riding down with it
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: parent.height * 0.42 + (root.roll - 1) * parent.height
+                    width: sign.implicitWidth + 48
+                    height: 52
+                    radius: 4
+                    color: "#f5ede1"
+                    border.width: 1
+                    border.color: "#e2d5c2"
+                    rotation: -1.5
+                    Txt {
+                        id: sign
+                        anchors.centerIn: parent
+                        display: true
+                        text: root.closing?.sign ?? ""
+                        color: "#3b2a1e"
+                        font.pixelSize: Theme.size.title + 3
+                        font.weight: Font.DemiBold
+                    }
+                }
+            }
+        }
+    }
 
     // Give the lock screen a moment to cover the display before sleeping.
     Timer {

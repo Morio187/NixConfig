@@ -41,6 +41,16 @@ if status is-interactive
         echo -en "\e]133;A\e\\"
     end
 
+    # Order up (crema): a command over 30 s that ends while its terminal is not focused prints a ticket
+    function order_up --on-event fish_postexec
+        set -l st $status
+        test "$CMD_DURATION" -gt 30000; or return
+        set -l term (ps -o ppid= -p $fish_pid | string trim)
+        test (hyprctl activewindow -j 2>/dev/null | jq .pid) = "$term"; and return
+        set -l cmd (string join ' ' -- $argv | string replace -ra '\s+' ' ' | string replace -a ']==]' '' | string shorten -m 80)
+        hyprctl dispatch "hl.dsp.event([==[crema-order $CMD_DURATION $st $cmd]==])" >/dev/null 2>&1
+    end
+
     # Custom fish config
     set -q XDG_CONFIG_HOME && set -l cConf $XDG_CONFIG_HOME/caelestia || set -l cConf $HOME/.config/caelestia
     source $cConf/user-config.fish 2> /dev/null

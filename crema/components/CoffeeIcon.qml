@@ -31,6 +31,11 @@ Item {
             body: "M5 9h11v4.5A5.5 5.5 0 0 1 10.5 19A5.5 5.5 0 0 1 5 13.5Z",
             line: "M16 10.5h1.2a2.3 2.3 0 0 1 0 4.6H16M3.5 21.5h15M3.5 6.8h14M5.5 6.8l1-2.4h8l1 2.4"
         },
+        // a to-go cup with its lid and sleeve: Bluetooth headphones
+        togo: {
+            body: "M6.6 8.5h10.8l-1.3 11.6a1.6 1.6 0 0 1-1.6 1.4H9.5a1.6 1.6 0 0 1-1.6-1.4Z",
+            line: "M5.2 8.5h13.6M6.8 8.5l.9-3.2h8.6l.9 3.2M7.5 12.5h9M8 16.5h8"
+        },
         bell: {
             body: "M5 17a7 7 0 0 1 14 0Z",
             line: "M3 20.5h18M12 10V8.2M10.4 7.2h3.2"

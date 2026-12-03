@@ -15,25 +15,34 @@ Scope {
     id: root
 
     property bool shown: false
+    property bool touch: false // swiped in (Svc.State.railTouch): no Alt to let go, so a tapped ticket is focused
     property real p: 0 // 0 gone, 1 shown
     readonly property var windows: Hyprland.toplevels.values.filter(t => t.workspace && t.workspace === Hyprland.focusedWorkspace)
     readonly property int ticketW: Math.min(176, Math.floor((1600 - 12 * windows.length) / Math.max(1, windows.length)))
 
+    function show(on: bool): void {
+        shown = on && windows.length > 0;
+        if (shown)
+            fallback.restart();
+        fade.to = shown ? 1 : 0;
+        fade.easing.bezierCurve = shown ? Theme.anim.curve : Theme.anim.exit;
+        fade.restart();
+    }
     Connections {
         target: Svc.State
         function onRail(on: bool): void {
-            root.shown = on && root.windows.length > 0;
-            if (root.shown)
-                fallback.restart();
-            fade.to = root.shown ? 1 : 0;
-            fade.easing.bezierCurve = root.shown ? Theme.anim.curve : Theme.anim.exit;
-            fade.restart();
+            root.touch = false;
+            root.show(on);
+        }
+        function onRailTouch(): void {
+            root.touch = true;
+            root.show(true);
         }
     }
-    // If the Alt release is missed (focus grab, layout switch), the rail still goes.
+    // If the Alt release is missed (focus grab, layout switch), the rail still goes; swiped in, it waits for a tap.
     Timer {
         id: fallback
-        interval: 4000
+        interval: root.touch ? 6000 : 4000
         onTriggered: Svc.State.rail(false)
     }
     Anim { id: fade; target: root; property: "p"; duration: Theme.anim.fast }
@@ -52,7 +61,7 @@ Scope {
             implicitHeight: 176
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
-            mask: Region {}
+            mask: Region { item: root.touch ? row : null }
 
             Item {
                 anchors.fill: parent
@@ -79,6 +88,14 @@ Scope {
 
                             width: root.ticketW
                             height: 150
+
+                            TapHandler {
+                                enabled: root.touch
+                                onTapped: {
+                                    slot.modelData.wayland?.activate();
+                                    Svc.State.rail(false);
+                                }
+                            }
 
                             Item {
                                 id: ticket

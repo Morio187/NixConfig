@@ -4,12 +4,16 @@ import QtQuick
 import Quickshell
 import qs.services
 
-// Palettes, type and motion for crema. Latte by day (07-19), espresso by night.
+// Palettes, type and motion for crema. Latte by day, espresso by night: from Berlin's sunrise to sunset, or the back office's hours.
 Singleton {
     id: root
 
     // ---- day / night ----
-    readonly property bool scheduleDark: Time.hours < 7 || Time.hours >= 19
+    readonly property string today: Time.now.toDateString()
+    property var sun: sunTimes(Time.now) // [sunrise, sunset] in minutes after midnight, worked out once a day
+    onTodayChanged: sun = sunTimes(Time.now)
+    readonly property bool scheduleDark: Prefs.sun ? Time.hours * 60 + Time.minutes < sun[0] || Time.hours * 60 + Time.minutes >= sun[1]
+                                                   : Time.hours < Prefs.dayFrom || Time.hours >= Prefs.nightFrom
     property bool dark: scheduleDark
     // A manual toggle holds until the schedule next flips.
     onScheduleDarkChanged: dark = scheduleDark
@@ -33,6 +37,28 @@ Singleton {
     }
 
     Component.onCompleted: applyScheme()
+
+    // The sunrise equation (Wikipedia) for Berlin, in local time. Within 2 min of published times.
+    function sunTimes(day: date): var {
+        const r = Math.PI / 180, lat = 52.52, lon = 13.405;
+        const noon = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 12);
+        const n = Math.round(noon.getTime() / 86400000 + 2440587.5 - 2451545 + 0.0008);
+        const j = n - lon / 360;
+        const m = (357.5291 + 0.98560028 * j) % 360;
+        const c = 1.9148 * Math.sin(m * r) + 0.02 * Math.sin(2 * m * r) + 0.0003 * Math.sin(3 * m * r);
+        const l = (m + c + 180 + 102.9372) % 360;
+        const transit = 2451545 + j + 0.0053 * Math.sin(m * r) - 0.0069 * Math.sin(2 * l * r);
+        const dec = Math.asin(Math.sin(l * r) * Math.sin(23.4397 * r));
+        const w = Math.acos((Math.sin(-0.833 * r) - Math.sin(lat * r) * Math.sin(dec)) / (Math.cos(lat * r) * Math.cos(dec))) / r;
+        const local = jd => {
+            const d = new Date((jd - 2440587.5) * 86400000);
+            return d.getHours() * 60 + d.getMinutes();
+        };
+        return [local(transit - w / 360), local(transit + w / 360)];
+    }
+    function clockOf(min: int): string {
+        return String(Math.floor(min / 60)).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0");
+    }
 
     // ---- seasonal blend: the accent shifts a little each month, always inside the roast browns ----
     readonly property int month: Time.now.getMonth() // 0 = January
