@@ -7,11 +7,12 @@ import Quickshell
 Singleton {
     id: root
 
-    property string open: ""   // "", "launcher", "session", "control", "cheat", "tables"
+    property string open: ""   // "", "launcher", "session", "control", "cheat", "tables", "barista"
     property string page: "main" // control centre page: main, wifi, bt, sound, calendar, orders, grounds
     property bool locked: false
     // Double shot: pause the idle lock and screen-off until switched off. Resets on reload, so the safe default returns.
     property bool caffeine: false
+    property bool peeking: false // a bar bean shows its live thumbnail (the shell's own capture)
 
     signal lockRequested
     signal rail(on: bool) // Alt+Tab rail: true on each step, false when Alt is let go

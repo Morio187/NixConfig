@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.UPower
 import Quickshell.Wayland
 import qs.theme
 import qs.services
@@ -21,6 +22,7 @@ Scope {
         if (locked)
             return;
         unlocking = false;
+        lockedAt = new Date();
         checker.reset();
         if (preview)
             previewLocked = true;
@@ -35,9 +37,25 @@ Scope {
             sessionLock.locked = false;
         unlocking = false;
         greet();
+        digest();
     }
 
-    // The first unlock of the day prints a ticket: when the doors opened and how fresh the roast is.
+    // Orders that came in behind the shutter get one ticket on return, so none go unseen.
+    property date lockedAt: new Date()
+    function digest(): void {
+        const missed = Notifs.list.filter(o => o.time >= lockedAt && o.appName !== "crema");
+        if (!missed.length)
+            return;
+        const apps = {};
+        for (const o of missed)
+            apps[o.appName || "Unknown app"] = (apps[o.appName || "Unknown app"] ?? 0) + 1;
+        const from = Object.entries(apps).map(([a, n]) => `${n} from ${a}`).join(", ");
+        Notifs.fake(missed.length === 1 ? "1 order while you were away" : `${missed.length} orders while you were away`,
+            `${from}. They wait in the control centre.`, "crema");
+    }
+
+    // The first unlock of the day prints the morning menu: when the doors opened, the date, the weather,
+    // the battery and how fresh the roast is.
     function greet(): void {
         const now = new Date();
         const today = now.toDateString();
@@ -47,7 +65,10 @@ Scope {
         const h = now.getHours();
         const hello = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
         const roast = Shift.roastText === "" ? "" : Shift.roastText + (Shift.stale ? ": time for a fresh roast (rebuild the system)." : ".");
-        Notifs.fake(hello, `Doors open at ${Qt.formatTime(now, "hh:mm")}. ${roast}`.trim(), "crema");
+        const sky = Weather.ok ? `${Weather.label}, ${Math.round(Weather.temp)}° in Berlin.` : "";
+        const bat = UPower.displayDevice;
+        const charge = bat.isPresent && bat.percentage > 0 ? `Battery ${Math.round(bat.percentage * 100)}%${bat.state === UPowerDeviceState.Charging ? ", charging" : ""}.` : "";
+        Notifs.fake(hello, [`Doors open at ${Qt.formatTime(now, "hh:mm")} on ${Qt.formatDate(now, "dddd d MMMM")}.`, sky, charge, roast].filter(x => x).join(" "), "crema");
     }
 
     FileView {

@@ -5,9 +5,9 @@ hl.on("hyprland.start", function()
 end)
 
 -- Animated wallpaper (Wallpaper Engine via linux-wallpaperengine)
--- To change it: replace the Workshop ID (folder name in ~/.local/share/Steam/steamapps/workshop/content/431960)
+-- To change it: type # in the crema launcher; it saves the Workshop ID to ~/.local/state/crema/wallpaper (default below)
 hl.on("hyprland.start", function()
-    hl.exec_cmd("linux-wallpaperengine --silent --fps 30 --fullscreen-pause-only-active --screen-root eDP-1 --bg 2325500626 --scaling fill")
+    hl.exec_cmd("w=$(cat ~/.local/state/crema/wallpaper 2>/dev/null); exec linux-wallpaperengine --silent --fps 30 --fullscreen-pause-only-active --screen-root eDP-1 --bg \"${w:-2325500626}\" --scaling fill")
 end)
 
 -- crema motion (DESIGN.md Motion): tap 70, fast 120, normal 200, slow 280 ceiling; speed is in 100 ms units
@@ -39,11 +39,21 @@ hl.workspace_rule({ workspace = "special:shot", on_created_empty = "foot -a crem
 hl.window_rule({ match = { class = "crema-shot" }, float = true, size = "(monitor_w*0.6) (monitor_h*0.45)", move = "(monitor_w*0.2) (monitor_h*0.06)" })
 hl.bind("SUPER + code:49", hl.dsp.workspace.toggle_special("shot"), { description = "Workspaces: Shot terminal" })
 
+-- tablet mode: folding the 2-in-1 tells crema, which rotates the screen with the sensor and offers the keyboard
+hl.bind("switch:on:Lenovo Yoga Tablet Mode Control switch", hl.dsp.global("caelestia:tabletOn"))
+hl.bind("switch:off:Lenovo Yoga Tablet Mode Control switch", hl.dsp.global("caelestia:tabletOff"))
+hl.bind("switch:on:AMD SFH tablet mode switch", hl.dsp.global("caelestia:tabletOn"))
+hl.bind("switch:off:AMD SFH tablet mode switch", hl.dsp.global("caelestia:tabletOff"))
+
 -- crema cheat card: every described bind on a café menu card, on SUPER + the key right of 0 (ß on the German layout)
 hl.bind("SUPER + code:20", hl.dsp.global("caelestia:cheat"), { description = "Shell: Keyboard shortcuts" })
 
--- crema reader: drag over an area and its text (OCR, English and German) is copied
-hl.bind("SUPER + SHIFT + T", hl.dsp.global("caelestia:read"), { description = "Capture: Copy text from an area" })
+-- crema reader: drag over an area and its QR code or its text (OCR, English and German) is copied
+hl.bind("SUPER + SHIFT + T", hl.dsp.global("caelestia:read"), { description = "Capture: Copy text or a QR code from an area" })
+
+-- crema barista: a Claude chat down the right edge; with Shift, the selected text is explained on a ticket
+hl.bind("SUPER + A", hl.dsp.global("caelestia:barista"), { description = "Shell: Ask the barista (Claude)" })
+hl.bind("SUPER + SHIFT + A", hl.dsp.global("caelestia:explain"), { description = "Shell: Explain the selected text" })
 
 -- crema rail: letting go of Alt after Alt+Tab (or Shift+Alt+Tab) takes the ticket rail away
 hl.bind("ALT + ALT_L", hl.dsp.global("caelestia:railEnd"), { release = true, non_consuming = true })

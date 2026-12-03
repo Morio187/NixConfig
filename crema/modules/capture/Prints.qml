@@ -34,7 +34,9 @@ Scope {
             implicitHeight: 500
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
-            mask: Region { item: polaroid.visible ? polaroid : null }
+            // The still slot, not the print: a Region follows geometry but not transforms, so the print's
+            // eject Translate left its input area below the screen and clicks went through.
+            mask: Region { item: slot.visible ? slot : null }
 
             Column {
                 anchors { right: parent.right; bottom: parent.bottom; margins: 24 }
@@ -45,11 +47,18 @@ Scope {
                     hex: root.colour
                     onDone: root.colour = ""
                 }
-                Polaroid {
-                    id: polaroid
+                Item {
+                    id: slot
                     anchors.right: parent.right
-                    file: root.snap
-                    onDone: root.snap = ""
+                    width: polaroid.width
+                    height: polaroid.height
+                    visible: root.snap !== ""
+
+                    Polaroid {
+                        id: polaroid
+                        file: root.snap
+                        onDone: root.snap = ""
+                    }
                 }
             }
         }

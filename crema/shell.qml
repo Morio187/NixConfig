@@ -16,6 +16,7 @@ import qs.modules.pour
 import qs.modules.capture
 import qs.modules.rail
 import qs.modules.tables
+import qs.modules.barista
 import qs.dev
 
 // crema: a coffee-house shell. CREMA_ONLY=bar,osd loads just those parts (for testing).
@@ -57,4 +58,5 @@ ShellRoot {
     Part { key: "rail"; Rail {} }
     Part { key: "tables"; Tables {} }
     Part { key: "swatch"; Swatch {} }
+    Part { key: "barista"; AskPanel {} }
 }

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Services.SystemTray
@@ -11,6 +12,7 @@ import qs.services
 import qs.services as Svc // bare State would be QtQuick's State type
 
 // Two glass islands in the top corners; the middle is click-through and unblurred.
+// The very top-left pixel is a hot corner: rest the pointer there to open the café floor.
 Scope {
     PanelWindow {
         id: win
@@ -37,10 +39,26 @@ Scope {
                 height: left.height
             }
             Region {
+                width: 3
+                height: 3
+            }
+            Region {
                 x: right.x
                 y: right.y
                 width: right.width
                 height: right.height
+            }
+        }
+
+        MouseArea {
+            width: 3
+            height: 3
+            hoverEnabled: true
+            onContainsMouseChanged: containsMouse && Live.mode !== "game" ? corner.restart() : corner.stop()
+            Timer {
+                id: corner
+                interval: 120 // a pass-through on the way to the cup does not count
+                onTriggered: if (Svc.State.open !== "tables") Svc.State.toggle("tables")
             }
         }
 
@@ -52,6 +70,8 @@ Scope {
             width: leftRow.implicitWidth + 12
             height: Theme.barHeight
             Behavior on width { Anim { duration: Theme.anim.fast } }
+
+            WeatherGlass { seed: 3 }
 
             WheelHandler {
                 property real acc: 0
@@ -86,10 +106,33 @@ Scope {
                         width: 22
                         height: 22
                         // seen from above, with the day's latte art poured in
+                        // the day's art, and a fresh one poured each time the café opens again after a lock
                         LatteCup {
+                            id: latte
                             visible: !Brew.running
                             size: 22
                             art: ["heart", "tulip", "rosetta"][Math.floor((Time.now - new Date(Time.now.getFullYear(), 0, 0)) / 86400000) % 3]
+                            NumberAnimation on poured { id: pour; running: false; from: 0; to: 1; duration: Theme.anim.slow; easing.type: Easing.OutBack }
+                            // a full loyalty card pours its swan at once
+                            Connections {
+                                target: Live
+                                function onStamped(): void {
+                                    if (Live.stamps === 10) {
+                                        latte.art = "swan";
+                                        pour.restart();
+                                    }
+                                }
+                            }
+                            Connections {
+                                target: Svc.State
+                                function onLockedChanged(): void {
+                                    if (Svc.State.locked)
+                                        return;
+                                    const others = ["heart", "tulip", "rosetta"].concat(Live.swan ? ["swan"] : []).filter(a => a !== latte.art);
+                                    latte.art = others[Math.floor(Math.random() * others.length)];
+                                    pour.restart();
+                                }
+                            }
                         }
                         Mug {
                             visible: Brew.running
@@ -148,6 +191,40 @@ Scope {
                         }
                     }
                 }
+                // Live cup: the island grows for the one thing going on now. Sharing the screen outranks a
+                // rebuild, which outranks a barista mode. Click a mode to end it.
+                Slot {
+                    id: live
+                    readonly property var now: Live.sharing ? { dot: Theme.c.cherry, text: "Sharing screen" }
+                        : Live.rebuilding ? { dot: Theme.c.accent, text: "Rebuilding" }
+                        : Live.mode === "work" ? { dot: Theme.c.ink, text: "Work mode", off: true }
+                        : Live.mode === "game" ? { dot: Theme.c.ink, text: Live.autoGame ? "Game mode · fullscreen" : "Game mode", off: true }
+                        : null
+                    visible: now !== null
+                    enabled: !!now?.off
+                    opacity: 1
+                    onClicked: Live.setMode("")
+                    Rectangle {
+                        id: dot
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 8
+                        height: 8
+                        radius: 4
+                        color: live.now?.dot ?? "transparent"
+                        SequentialAnimation on opacity {
+                            running: Live.rebuilding && !Live.sharing
+                            loops: Animation.Infinite
+                            onRunningChanged: if (!running) dot.opacity = 1
+                            NumberAnimation { to: 0.35; duration: 700; easing.type: Easing.InOutSine } // named exception: a slow breath, like the mic dot
+                            NumberAnimation { to: 1; duration: 700; easing.type: Easing.InOutSine }
+                        }
+                    }
+                    Txt {
+                        text: live.now?.text ?? ""
+                        font.pixelSize: Theme.size.label
+                        font.weight: Font.Medium
+                    }
+                }
                 Workspaces { id: spaces }
                 Txt {
                     id: title
@@ -173,6 +250,8 @@ Scope {
             height: Theme.barHeight
             Behavior on width { Anim { duration: Theme.anim.fast } }
 
+            WeatherGlass { seed: 11 }
+
             Row {
                 id: rightRow
                 anchors.verticalCenter: parent.verticalCenter
@@ -180,6 +259,66 @@ Scope {
                 spacing: 2
 
                 Tray { visible: SystemTray.items.values.length > 0 }
+
+                // The saucer: windows put aside with Super+H wait here. Click one to bring it back to this table.
+                Slot {
+                    id: saucer
+                    readonly property var cups: Hyprland.toplevels.values.filter(t => t.workspace?.name === "special:saucer")
+                    visible: cups.length > 0
+                    tint: false
+                    Repeater {
+                        model: saucer.cups
+                        Tap {
+                            required property var modelData
+                            implicitWidth: 22
+                            implicitHeight: 22
+                            radius: Theme.radiusSmall
+                            onClicked: {
+                                Hyprland.dispatch(`hl.dsp.window.move({ workspace = ${spaces.focusedId}, window = "address:0x${modelData.address}" })`);
+                                Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${modelData.address}" })`);
+                            }
+                            Image {
+                                anchors.centerIn: parent
+                                width: 16
+                                height: 16
+                                source: spaces.iconOf(parent.modelData)
+                                sourceSize: Qt.size(32, 32)
+                            }
+                        }
+                    }
+                }
+
+                // Stale beans: nixpkgs in the flake is over two weeks old. Click to update it and rebuild in a terminal.
+                Slot {
+                    id: stale
+                    readonly property string flake: Quickshell.env("HOME") + "/NixConfig"
+                    property int days: 0
+                    visible: days > 14
+                    onClicked: Quickshell.execDetached(["foot", "-T", "Fresh beans", "sh", "-c",
+                        'cd "$1" && nix flake update nixpkgs nixpkgs-unstable && sudo nixos-rebuild switch --flake .#lk; echo; read -p "Press Enter to close. " _', "sh", flake])
+                    FileView {
+                        path: stale.flake + "/flake.lock"
+                        watchChanges: true
+                        onFileChanged: reload()
+                        onLoaded: {
+                            const lock = JSON.parse(text());
+                            const node = lock.nodes[lock.nodes.root.inputs.nixpkgs];
+                            stale.days = Math.floor((Date.now() / 1000 - (node?.locked?.lastModified ?? Date.now() / 1000)) / 86400);
+                        }
+                    }
+                    CoffeeIcon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "bean"
+                        size: 14
+                        color: Theme.c.inkSoft
+                        rotation: 24
+                    }
+                    Txt {
+                        text: "Update · " + stale.days + " days old"
+                        font.pixelSize: Theme.size.small
+                        color: Theme.c.inkSoft
+                    }
+                }
 
                 // An app is listening to the microphone: a red cherry bean, like a phone's recording dot.
                 // Click to see the sound page and which app it is.
@@ -210,6 +349,40 @@ Scope {
                     }
                 }
 
+                // Folded into a tablet: show or hide the on-screen keyboard.
+                Slot {
+                    visible: Svc.Tablet.on
+                    onClicked: Svc.Tablet.toggleKeyboard()
+                    MIcon {
+                        icon: "keyboard"
+                        fill: Svc.Tablet.keyboard ? 1 : 0
+                    }
+                }
+
+                // The phone at the counter (KDE Connect): its battery, filled while it charges.
+                // Hovered, it names what a click does: send the clipboard to it. Drop files on it to send them.
+                Slot {
+                    id: phone
+                    visible: Phone.device !== ""
+                    onClicked: Phone.sendClipboard()
+                    DropArea {
+                        id: drop
+                        parent: phone
+                        anchors.fill: parent
+                        onDropped: d => Phone.send(d.urls.map(u => decodeURIComponent(String(u).replace(/^file:\/\//, ""))))
+                    }
+                    MIcon {
+                        icon: "smartphone"
+                        fill: Phone.charging ? 1 : 0
+                    }
+                    Txt {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: text !== ""
+                        text: drop.containsDrag ? "Drop to send" : phone.containsMouse ? "Send clipboard" : Phone.charge >= 0 ? Phone.charge + "%" : ""
+                        font.pixelSize: Theme.size.small
+                    }
+                }
+
                 // What's playing: hover to lower the specials board, click to play or pause.
                 Slot {
                     id: music
@@ -218,6 +391,46 @@ Scope {
                     MIcon {
                         icon: "music_note"
                         fill: (Players.active?.isPlaying ?? false) ? 1 : 0
+                    }
+                    // Steam: the music's loudness rising as six wisps beside the note (cava, only while playing)
+                    Row {
+                        id: steam
+                        property var levels: [0, 0, 0, 0, 0, 0]
+                        visible: steamProc.running
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 2
+                        Repeater {
+                            model: 6 // a count, not the levels: those change 30 times a second and would rebuild each wisp
+                            // a wisp of steam: a thin S rising from the bottom, as tall as its band is loud
+                            Shape {
+                                id: wisp
+                                required property int index
+                                readonly property real h: 3 + (steam.levels[index] ?? 0) / 100 * 15
+                                width: 4
+                                height: 18
+                                preferredRendererType: Shape.CurveRenderer
+                                ShapePath {
+                                    fillColor: "transparent"
+                                    strokeColor: Theme.c.inkSoft
+                                    strokeWidth: 1.5
+                                    capStyle: ShapePath.RoundCap
+                                    startX: 2; startY: 18
+                                    PathCubic {
+                                        x: 2; y: 18 - wisp.h
+                                        control1X: 4; control1Y: 18 - wisp.h * 0.35
+                                        control2X: 0; control2Y: 18 - wisp.h * 0.65
+                                    }
+                                }
+                            }
+                        }
+                        Process {
+                            id: steamProc
+                            running: Players.active?.isPlaying ?? false
+                            command: ["sh", "-c", 'f="$XDG_RUNTIME_DIR/crema-cava"; printf "[general]\\nbars=6\\nframerate=30\\n[output]\\nmethod=raw\\nraw_target=/dev/stdout\\ndata_format=ascii\\nascii_max_range=100\\n" > "$f"; exec cava -p "$f"']
+                            stdout: SplitParser {
+                                onRead: line => steam.levels = line.split(";").filter(v => v !== "").map(Number)
+                            }
+                        }
                     }
                 }
 

@@ -26,10 +26,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("mpris-proxy")
 
     -- Start shell (crema, run straight from the NixConfig repo)
-    hl.exec_cmd("qs -n -d -p /home/lk/NixConfig/crema")
-
-    -- Start autorotate
-    hl.exec_cmd("bash ~/.config/caelestia/autotate.sh")
+    hl.exec_cmd("qs -n -d -p /home/lk/NixConfig/crema") -- also turns the screen with the accelerometer
 end)
 
 -- Resizer listeners

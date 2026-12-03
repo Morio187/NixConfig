@@ -1,15 +1,26 @@
 import QtQuick
+import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Wayland
 import qs.theme
 import qs.components
+import qs.services as Svc // bare State would be QtQuick's State type
 
 // Workspaces as coffee beans on a roast scale: empty outline, occupied medium roast, focused dark roast.
+// Sugar cubes: the apps on a table sit beside its bean as small icons. Hover a bean to peek at that table live.
 Row {
     id: root
 
     readonly property var spaces: Hyprland.workspaces.values.filter(w => w.id > 0)
     readonly property int count: Math.max(5, ...spaces.map(w => w.id))
     readonly property int focusedId: Hyprland.focusedWorkspace?.id ?? 1
+    property Item peeking: null // the bean the pointer rests on
+    onPeekingChanged: Svc.State.peeking = peeking !== null
+
+    function iconOf(t: var): string {
+        const e = DesktopEntries.heuristicLookup(t.wayland?.appId ?? t.lastIpcObject?.class ?? "");
+        return Quickshell.iconPath(e?.icon ?? "", true);
+    }
 
     // Hyprland uses a Lua config: the legacy "workspace N" dispatch is a syntax error there.
     function go(n: int): void {
@@ -28,10 +39,46 @@ Row {
             readonly property var ws: root.spaces.find(w => w.id === wsId) ?? null
             readonly property bool focused: wsId === root.focusedId
             readonly property bool occupied: (ws?.toplevels.values.length ?? 0) > 0
+            // three cubes at most, one per app, in the order the windows opened
+            readonly property var cubes: [...new Set((ws?.toplevels.values ?? []).map(t => root.iconOf(t)).filter(i => i))].slice(0, 3)
 
-            width: 26
+            width: 26 + cubes.length * 14
             height: Theme.barHeight - 8
             onClicked: root.go(wsId)
+            onContainsMouseChanged: {
+                if (containsMouse && occupied && !focused) {
+                    leave.stop();
+                    if (root.peeking !== tap) {
+                        Hyprland.refreshToplevels(); // window geometry lives in lastIpcObject
+                        dwell.restart();
+                    }
+                } else {
+                    dwell.stop();
+                    leave.restart();
+                }
+            }
+            Timer { id: dwell; interval: 350; onTriggered: root.peeking = tap }
+            // mapping the peek makes Hyprland send the bar a leave and a fresh enter: wait that out
+            Timer { id: leave; interval: 150; onTriggered: if (root.peeking === tap && !tap.containsMouse) root.peeking = null }
+            Behavior on width { Anim { duration: Theme.anim.fast } }
+
+            Row {
+                x: 24
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2
+                Repeater {
+                    model: tap.cubes
+                    Image {
+                        required property string modelData
+                        width: 12
+                        height: 12
+                        source: modelData
+                        sourceSize: Qt.size(24, 24)
+                        asynchronous: true
+                        opacity: tap.focused ? 1 : 0.75
+                    }
+                }
+            }
 
             // coaster behind the focused bean
             Rectangle {
@@ -46,7 +93,8 @@ Row {
             }
 
             CoffeeIcon {
-                anchors.centerIn: parent
+                x: 4
+                anchors.verticalCenter: parent.verticalCenter
                 name: "bean"
                 size: 18
                 filled: tap.focused || tap.occupied
@@ -63,6 +111,45 @@ Row {
                     }
                 }
                 Behavior on color { CAnim { duration: Theme.anim.fast } }
+            }
+        }
+    }
+
+    // Peek: the table under the pointer, its windows live and where they sit, on a card under the bar.
+    // a layer window of its own under the bar (an xdg popup off the bar is not shown by Hyprland)
+    PanelWindow {
+        id: peek
+
+        readonly property var mon: Hyprland.focusedMonitor
+        readonly property real monW: (mon?.width ?? 1920) / (mon?.scale ?? 1)
+        readonly property real monH: (mon?.height ?? 1200) / (mon?.scale ?? 1)
+        readonly property real s: 280 / monW
+
+        visible: root.peeking !== null
+        anchors { top: true; left: true }
+        margins.left: Math.max(10, Math.round((root.peeking?.mapToItem(null, 0, 0).x ?? 0) + 13 - implicitWidth / 2))
+        margins.top: 10 + Theme.barHeight + 8 // ignores the exclusive zone, so clear the bar by hand: covering the bean would end the hover
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.namespace: "crema-peek"
+        implicitWidth: 280 + 16
+        implicitHeight: Math.round(monH * s) + 16
+        color: "transparent"
+        mask: Region {}
+
+        Glass {
+            anchors.fill: parent
+            Repeater {
+                model: Hyprland.toplevels.values.filter(t => t.workspace?.id === (root.peeking?.wsId ?? -1) && t.lastIpcObject?.at !== undefined)
+                ScreencopyView {
+                    required property var modelData
+                    readonly property var ipc: modelData.lastIpcObject
+                    x: 8 + ((ipc.at?.[0] ?? 0) - (modelData.monitor?.x ?? 0)) * peek.s
+                    y: 8 + ((ipc.at?.[1] ?? 0) - (modelData.monitor?.y ?? 0)) * peek.s
+                    width: Math.max(8, (ipc.size?.[0] ?? 0) * peek.s)
+                    height: Math.max(8, (ipc.size?.[1] ?? 0) * peek.s)
+                    captureSource: modelData.wayland
+                    live: peek.visible
+                }
             }
         }
     }

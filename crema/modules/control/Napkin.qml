@@ -16,9 +16,39 @@ Item {
     Layout.fillWidth: true
     implicitHeight: scroll.height + 32
 
+    // The same napkin as crema-win's: whichever copy was written last (this one or the one on the Windows disk)
+    // is read, and every save goes to both.
+    // shortcut: the Windows user (drago) is fixed here; change it if that account is ever renamed.
+    Process {
+        running: true
+        command: ["sh", "-c", 'ls -t -- "$@" 2>/dev/null | head -n1', "sh", shared.path, local.path]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const newest = text.trim();
+                if (newest === shared.path)
+                    shared.reload();
+                else if (newest)
+                    local.reload();
+                else
+                    root.ready = true; // no note yet
+            }
+        }
+    }
     FileView {
-        id: file
+        id: shared
+        path: "/mnt/windows/Users/drago/AppData/Local/crema/napkin.txt"
+        preload: false
+        printErrors: false // missing until either crema writes a note, or Windows is not mounted
+        onLoaded: {
+            note.text = text();
+            root.ready = true;
+        }
+        onLoadFailed: local.reload()
+    }
+    FileView {
+        id: local
         path: Quickshell.statePath("napkin.txt")
+        preload: false
         printErrors: false // missing until the first note
         onLoaded: {
             note.text = text();
@@ -29,9 +59,13 @@ Item {
     Timer {
         id: save
         interval: 600
-        onTriggered: file.setText(note.text)
+        onTriggered: root.write()
     }
-    Component.onDestruction: if (save.running) file.setText(note.text)
+    function write(): void {
+        local.setText(note.text);
+        shared.setText(note.text);
+    }
+    Component.onDestruction: if (save.running) write()
 
     FontMetrics {
         id: line

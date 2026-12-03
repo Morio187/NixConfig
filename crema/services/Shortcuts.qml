@@ -50,9 +50,13 @@ Scope {
     Key { name: "screenshot"; description: "Region screenshot"; onPressed: Capture.screenshot() }
     Key { name: "screenshotFreeze"; description: "Region screenshot"; onPressed: Capture.screenshot() }
     Key { name: "taste"; description: "Pick a colour"; onPressed: Capture.pick() }
-    Key { name: "read"; description: "Copy text from an area"; onPressed: Capture.read() }
+    Key { name: "read"; description: "Copy text or a QR code from an area"; onPressed: Capture.read() }
     Key { name: "rail"; description: "Show the window rail (Alt+Tab)"; onPressed: Svc.State.rail(true) }
     Key { name: "railEnd"; description: "Hide the window rail (Alt released)"; onPressed: Svc.State.rail(false) }
+    Key { name: "barista"; description: "Ask the barista (Claude)"; onPressed: Svc.State.toggle("barista") }
+    Key { name: "explain"; description: "Explain the selected text"; onPressed: Svc.Barista.explain() }
+    Key { name: "tabletOn"; description: "The 2-in-1 folded into a tablet"; onPressed: Svc.Tablet.set(true) }
+    Key { name: "tabletOff"; description: "The 2-in-1 unfolded"; onPressed: Svc.Tablet.set(false) }
     Key { name: "tables"; description: "Workspace overview (café floor)"; onPressed: Svc.State.toggle("tables") }
 
     // `qs -p <crema> ipc call crema <fn> [args]` for scripts and testing.

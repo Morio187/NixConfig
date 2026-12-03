@@ -95,8 +95,11 @@ in
   hardware.bluetooth.enable = true;
   hardware.bluetooth.powerOnBoot = true;
 
-  # Accelerometer / screen rotation sensor (used by iio-hyprland)
+  # Accelerometer / screen rotation sensor (crema tablet mode reads it via monitor-sensor)
   hardware.sensor.iio.enable = true;
+
+  # KDE Connect: the phone's battery and notifications in crema, files sent to it (opens ports 1714-1764)
+  programs.kdeconnect.enable = true;
 
   # Power management
   services.upower.enable = true;
@@ -295,6 +298,10 @@ in
     fd            # crema launcher: "/" file search
     hyprpicker    # crema colour picker
     (tesseract.override { enableLanguages = [ "eng" "deu" ]; }) # crema: copy text from a screen area
+    zbar          # crema: read a QR code from a screen area
+    cava          # crema: steam rising from the bar's music note
+    libqalculate  # crema launcher: unit and currency conversions (qalc)
+    wvkbd         # crema tablet mode: the on-screen keyboard
     iio-hyprland  # auto screen rotation
     xdg-utils
 

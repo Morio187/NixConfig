@@ -6,7 +6,7 @@ import qs.theme
 import qs.components
 import qs.services as Svc
 
-// Closing time: five ways to end the session, one tray over a dimmed desktop.
+// Closing time: six ways to end the session, one tray over a dimmed desktop.
 Scope {
     id: root
 
@@ -23,6 +23,8 @@ Scope {
         // Lua dispatch form; the legacy "exit" string is a syntax error under the Lua config.
         { label: "Log out", note: "settle up", symbol: "logout", run: () => { Svc.State.close(); Hyprland.dispatch("hl.dsp.exit()"); } },
         { label: "Reboot", note: "fresh pot", symbol: "restart_alt", run: () => { Svc.State.close(); Quickshell.execDetached(["systemctl", "reboot"]); } },
+        // The firmware boots Windows once (systemd-boot's auto-windows entry); the next start is back to NixOS.
+        { label: "Windows", note: "next door", cup: "door", run: () => { Svc.State.close(); Quickshell.execDetached(["systemctl", "reboot", "--boot-loader-entry=auto-windows"]); } },
         { label: "Shut down", note: "lights out", cup: "upside", run: () => { Svc.State.close(); Quickshell.execDetached(["systemctl", "poweroff"]); } }
     ]
 
@@ -109,7 +111,7 @@ Scope {
             strong: true
             anchors.centerIn: parent
             width: root.actions.length * root.tileW + (root.actions.length - 1) * root.tileGap + 2 * root.trayPad
-            height: heading.height + 14 + root.tileH + 2 * root.trayPad - 4
+            height: heading.height + 14 + root.tileH + 2 * root.trayPad - 4 + (slip.visible ? slip.height + 18 : 0)
             opacity: root.p
             scale: 0.97 + 0.03 * root.p
             transform: Translate { y: (1 - root.p) * 6 }
@@ -222,6 +224,45 @@ Scope {
                                 root.sel = tile.index;
                             }
                             onClicked: tile.modelData.run()
+                        }
+                    }
+                }
+            }
+
+            // The day's receipt under the tiles: how long the café was open today and its three busiest apps.
+            Column {
+                id: slip
+
+                visible: Svc.Shift.openMinutes > 0
+                x: root.trayPad + 4
+                y: tiles.y + tiles.height + 18
+                width: tiles.width - 8
+                spacing: 10
+
+                // the perforation along the tear
+                Row {
+                    spacing: 4
+                    Repeater {
+                        model: Math.max(0, Math.floor(slip.width / 8))
+                        Rectangle { width: 4; height: 1; color: Theme.c.inkSoft }
+                    }
+                }
+                Row {
+                    spacing: 24
+
+                    Txt {
+                        text: `Open ${Svc.Shift.span(Svc.Shift.openMinutes)} today`
+                        font.pixelSize: Theme.size.label
+                        font.weight: Font.DemiBold
+                    }
+                    Repeater {
+                        model: Svc.Shift.topApps
+
+                        Txt {
+                            required property var modelData
+                            text: `${modelData[0]} ${Svc.Shift.span(modelData[1])}`
+                            font.pixelSize: Theme.size.label
+                            color: Theme.c.inkSoft
                         }
                     }
                 }

@@ -111,6 +111,8 @@ create_bind(vars.kbMoveWinToWsPrev, hl.dsp.window.move({ workspace = "-1" }), re
 
 -- Move window to/from special workspace
 create_bind(vars.kbMoveWinToWsSpecial, hl.dsp.window.move({ workspace = "special:special" }), nil, "Workspaces: Move window to scratchpad")
+-- crema's saucer: a minimised window waits in the bar until clicked
+create_bind("SUPER + H", hl.dsp.window.move({ workspace = "special:saucer", follow = false }), nil, "Windows: Put on the saucer (minimise)")
 create_bind(vars.kbMoveWinFromWsSpecial, hl.dsp.window.move({ workspace = "e+0" }), nil, "Workspaces: Back from scratchpad")
 
 -- Window groups
@@ -246,6 +248,7 @@ create_bind(
 
 -- Sleep
 create_bind(vars.kbSleep, hl.dsp.exec_cmd(vars.sleepGestureCmd), locked, "Shell: Sleep")
+create_bind("CTRL + ALT + SUPER + W", hl.dsp.exec_cmd("systemctl reboot --boot-loader-entry=auto-windows"), nil, "Shell: Reboot into Windows")
 
 -- Clipboard and emoji picker
 create_bind(vars.kbClipboard, hl.dsp.exec_cmd("pkill fuzzel || caelestia clipboard"), nil, "Apps: Clipboard history")

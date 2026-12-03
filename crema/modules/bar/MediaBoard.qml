@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.theme
 import qs.components
@@ -71,6 +72,40 @@ PanelWindow {
         interval: 1000
         repeat: true
         onTriggered: win.player.positionChanged()
+    }
+
+    // Lyrics from lrclib.net, fetched once per track: while a synced line is sung it takes the artist's place.
+    readonly property string track: player ? (player.trackArtist ?? "") + "\n" + (player.trackTitle ?? "") : ""
+    property var lyrics: [] // [{ t: seconds, text }]
+    readonly property string lyric: {
+        const p = player?.position ?? 0;
+        let s = "";
+        for (const l of lyrics) {
+            if (l.t > p)
+                break;
+            s = l.text;
+        }
+        return s;
+    }
+    onTrackChanged: {
+        lyrics = [];
+        lrc.running = false;
+        if (player?.trackArtist && player?.trackTitle)
+            lrc.running = true;
+    }
+    Process {
+        id: lrc
+        property string asked
+        onStarted: asked = win.track
+        command: ["sh", "-c", 'curl -sfm 8 --get --data-urlencode "artist_name=$1" --data-urlencode "track_name=$2" https://lrclib.net/api/search | jq -r \'[.[] | select(.syncedLyrics)][0].syncedLyrics // empty\'', "sh", win.player?.trackArtist ?? "", win.player?.trackTitle ?? ""]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (lrc.asked !== win.track)
+                    return;
+                win.lyrics = text.split("\n").map(l => l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/))
+                    .filter(m => m).map(m => ({ t: m[1] * 60 + +m[2], text: m[3] }));
+            }
+        }
     }
 
     anchors { top: true; left: true }
@@ -222,8 +257,9 @@ PanelWindow {
                 Txt {
                     width: parent.width
                     visible: text !== ""
-                    text: win.player?.trackArtist ?? ""
-                    color: Qt.alpha(win.chalk, 0.7)
+                    text: win.lyric || (win.player?.trackArtist ?? "")
+                    color: Qt.alpha(win.chalk, win.lyric ? 0.9 : 0.7)
+                    font.italic: win.lyric !== ""
                     font.pixelSize: Theme.size.small + 1
                 }
             }

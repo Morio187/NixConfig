@@ -3,12 +3,14 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import Quickshell.Services.UPower
 import qs.theme
 import qs.components
 import qs.services as Svc
 
 // The menu board: type to find an app, Enter to order it. A sign first picks another menu: > open windows,
-// ; clipboard, ! run a command, ? look it up on the web, / files in home, + nixpkgs (opens Nix Shelf).
+// ; clipboard, ! run a command, ? look it up on the web, / files in home, + nixpkgs (opens Nix Shelf), # wallpapers.
+// Plain typing also finds settings by name ("dark mode", "wifi off") and converts measures ("250 ml to oz").
 // Up to five apps stand on the shelf above the list as house blends; right-click an app to put it there.
 Scope {
     id: root
@@ -17,14 +19,15 @@ Scope {
     readonly property int rowH: 52
     readonly property int maxRows: 8
     property alias query: field.text
-    readonly property var signs: [[">", "windows"], [";", "clips"], ["!", "run"], ["?", "web"], ["/", "files"], ["+", "nixpkgs"]]
-    readonly property string mode: ({ ">": "windows", ";": "clip", "!": "shell", "?": "web", "/": "pantry", "+": "nix" })[field.text[0]] ?? "apps"
+    readonly property var signs: [[">", "windows"], [";", "clips"], ["!", "run"], ["?", "web"], ["/", "files"], ["+", "nixpkgs"], ["#", "walls"]]
+    readonly property string mode: ({ ">": "windows", ";": "clip", "!": "shell", "?": "web", "/": "pantry", "+": "nix", "#": "walls" })[field.text[0]] ?? "apps"
     readonly property string term: mode === "apps" ? field.text : field.text.slice(1)
     readonly property var results: mode === "windows" ? windows(term) : mode === "clip" ? clips(term)
         : mode === "shell" ? say("terminal", "Run “" + term.trim() + "”", "with sh, no terminal window", ["sh", "-c", term])
         : mode === "web" ? say("travel_explore", "Look up “" + term.trim() + "”", "a new Firefox tab with your search engine", ["firefox", "--search", term.trim()])
         : mode === "pantry" ? pantryHits : mode === "nix" ? nixHits
-        : rank(term)
+        : mode === "walls" ? walls(term)
+        : [...(converted ? [converted] : []), ...settings(term), ...rank(term)]
     readonly property int pageRows: Math.max(1, Math.floor(list.height / rowH) - 1)
 
     // Panel presence 0..1. Opening eases out over 200ms, closing leaves in 120ms.
@@ -59,10 +62,18 @@ Scope {
     onModeChanged: {
         if (mode === "clip")
             clipProc.running = true;
+        if (mode === "walls" && !wallList.length)
+            wallProc.running = true;
         if (mode === "pantry" || mode === "nix")
             seek.restart();
     }
-    onTermChanged: if (mode === "pantry" || mode === "nix") seek.restart()
+    onTermChanged: {
+        if (mode === "pantry" || mode === "nix")
+            seek.restart();
+        converted = null;
+        if (mode === "apps" && measure.test(term))
+            weigh.restart();
+    }
     Timer {
         id: seek
         interval: 120
@@ -194,6 +205,8 @@ Scope {
     onOpenChanged: if (open) {
         stagger.restart();
         field.forceActiveFocus();
+        // qalc's exchange rates, fetched again once they are a day old
+        Quickshell.execDetached(["sh", "-c", 'f=~/.local/share/qalculate/rates.json; [ -n "$(find "$f" -mtime -1 2>/dev/null)" ] || qalc -e -t 1 >/dev/null 2>&1']);
     }
     onPChanged: if (p === 0) {
         field.text = "";
@@ -256,16 +269,120 @@ Scope {
         }).filter(r => words.every(w => (r.name + " " + r.sub).toLowerCase().includes(w)));
     }
 
-    // Clipboard entries matching every word; Enter copies the entry back.
+    // Clipboard entries matching every word; Enter copies the entry back. Links, email addresses, paths and colours
+    // are recognised and get a second action on Shift+Enter: open the link or path, write to the address, copy the colour as rgb().
     function clips(query): var {
         const words = query.toLowerCase().split(/\s+/).filter(w => w);
         return clipLines.map(line => {
             const text = line.slice(line.indexOf("\t") + 1);
             const image = text.startsWith("[[ binary data");
-            return { name: text, sub: "", icon: "", glyph: image ? "image" : "content_paste", line,
+            const t = text.trim();
+            const kind = image ? "image"
+                : /^([a-z][\w+.-]*:\/\/\S+|www\.\S+|[\w-]+(\.[\w-]+)*\.[a-z]{2,}\/\S*)$/i.test(t) ? "link"
+                : /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(t) ? "mail"
+                : /^(~|\/)\S*$/.test(t) ? "path"
+                : /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(t) ? "colour" : "";
+            const c = kind === "colour" ? Qt.color(t) : null;
+            const k = { image: ["image", "Image"], link: ["link", "Link · Shift+Enter opens it"], mail: ["mail", "Email address · Shift+Enter writes to it"],
+                        path: ["folder_open", "Path · Shift+Enter opens it"], colour: ["palette", "Colour · Shift+Enter copies it as rgb()"] }[kind] ?? ["content_paste", ""];
+            return { name: text, sub: k[1], icon: "", glyph: k[0], swatch: c, line,
                 // the line goes in as an argument, never into the script
-                run: () => Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | cliphist decode | wl-copy', "sh", line]) };
+                run: () => Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | cliphist decode | wl-copy', "sh", line]),
+                alt: kind === "colour" ? () => Quickshell.execDetached(["wl-copy", `rgb(${Math.round(c.r * 255)}, ${Math.round(c.g * 255)}, ${Math.round(c.b * 255)})`])
+                   : ["link", "mail", "path"].includes(kind) ? () => Quickshell.execDetached(["sh", "-c",
+                        'v=$(printf "%s" "$1" | cliphist decode); case $2 in link) case $v in *://*) ;; *) v="https://$v" ;; esac ;; mail) v="mailto:$v" ;; path) case $v in "~"*) v="$HOME${v#?}" ;; esac ;; esac; exec xdg-open "$v"',
+                        "sh", line, kind])
+                   : null };
         }).filter(r => words.every(w => r.name.toLowerCase().includes(w)));
+    }
+
+    // Measures: "<number> <unit> to|in <unit>" goes to qalc (units and currencies); a clean "number unit" answer
+    // becomes the top row, Enter copies it. Anything qalc could not read as a measure comes back as noise and is dropped.
+    readonly property var measure: /^\s*-?\d[\d.,]*\s*[^\s\d].*\s(to|in)\s+\S/i
+    property var converted: null
+    Timer {
+        id: weigh
+        interval: 120
+        onTriggered: scale.exec(["qalc", "-t", "-set", "max decimals 3", root.term.replace(/\s+in\s+(\S+)\s*$/i, " to $1")])
+    }
+    Process {
+        id: scale
+        property string asked
+        onStarted: asked = root.term
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const out = text.trim().replace(/_/g, " ");
+                if (scale.asked === root.term && /^-?[\d.,\s]+\s?[^\s\d+×·]*$/.test(out))
+                    root.converted = { name: out, sub: "Converted from " + root.term.trim() + ". Enter copies it.", icon: "", glyph: "scale",
+                        run: () => Quickshell.execDetached(["wl-copy", out]) };
+            }
+        }
+    }
+
+    // Settings by name: every word typed must appear in the setting's name or keywords. Three at most, above the apps.
+    function settings(query): var {
+        const words = query.toLowerCase().split(/\s+/).filter(w => w);
+        if (!words.length || query.trim().length < 2)
+            return [];
+        const N = Svc.Notifs, L = Svc.Live, prof = PowerProfiles.profile;
+        const all = [
+            { name: Theme.dark ? "Switch to latte (light)" : "Switch to espresso (dark)", keys: "dark light mode theme night day latte espresso", glyph: Theme.dark ? "light_mode" : "dark_mode", run: () => Theme.toggle() },
+            { name: Svc.Net.wifiOn ? "Turn Wi-Fi off" : "Turn Wi-Fi on", keys: "wifi wi-fi wlan wireless internet on off", glyph: Svc.Net.wifiOn ? "wifi_off" : "wifi", run: () => Svc.Net.toggleWifi() },
+            { name: "Wi-Fi networks", keys: "wifi wi-fi wlan network settings connect", glyph: "wifi", run: () => Svc.State.show("control", "wifi") },
+            { name: Svc.Bt.on ? "Turn Bluetooth off" : "Turn Bluetooth on", keys: "bluetooth bt on off", glyph: Svc.Bt.on ? "bluetooth_disabled" : "bluetooth", run: () => Svc.Bt.toggle() },
+            { name: "Bluetooth devices", keys: "bluetooth bt devices pair headphones settings", glyph: "bluetooth", run: () => Svc.State.show("control", "bt") },
+            { name: N.dnd ? "Turn Do not disturb off" : "Turn Do not disturb on", keys: "dnd do not disturb quiet notifications silence on off", glyph: N.dnd ? "notifications_active" : "notifications_off", run: () => N.dnd = !N.dnd },
+            { name: Svc.State.caffeine ? "Turn Double shot off" : "Keep awake (Double shot)", keys: "caffeine awake idle double shot lock sleep on off", glyph: "coffee", run: () => Svc.State.caffeine = !Svc.State.caffeine },
+            { name: Svc.Audio.muted ? "Unmute sound" : "Mute sound", keys: "mute unmute sound audio volume speaker", glyph: Svc.Audio.muted ? "volume_up" : "volume_off", run: () => Svc.Audio.toggleMute() },
+            { name: Svc.Audio.micMuted ? "Unmute microphone" : "Mute microphone", keys: "mute unmute microphone mic", glyph: Svc.Audio.micMuted ? "mic" : "mic_off", run: () => Svc.Audio.toggleMic() },
+            { name: "Sound settings", keys: "sound audio output input volume apps settings", glyph: "tune", run: () => Svc.State.show("control", "sound") },
+            { name: "Power saver", keys: "power saver battery profile light roast eco", glyph: "eco", on: prof === PowerProfile.PowerSaver, run: () => PowerProfiles.profile = PowerProfile.PowerSaver },
+            { name: "Balanced power", keys: "power balanced profile medium roast", glyph: "balance", on: prof === PowerProfile.Balanced, run: () => PowerProfiles.profile = PowerProfile.Balanced },
+            { name: "Performance power", keys: "power performance profile dark roast fast", glyph: "bolt", on: prof === PowerProfile.Performance, run: () => PowerProfiles.profile = PowerProfile.Performance },
+            { name: L.mode === "work" ? "Turn Work mode off" : "Work mode", keys: "work focus mode barista dnd quiet on off", glyph: "work", on: L.mode === "work", run: () => L.setMode(L.mode === "work" ? "" : "work") },
+            { name: L.mode === "game" ? "Turn Game mode off" : "Game mode", keys: "game gaming mode barista performance fullscreen on off", glyph: "sports_esports", on: L.mode === "game", run: () => L.setMode(L.mode === "game" ? "" : "game") },
+            { name: "Lock screen", keys: "lock screen", glyph: "lock", run: () => Svc.State.lock() },
+            { name: "Keyboard shortcuts", keys: "keyboard shortcuts keybinds binds menu cheat", glyph: "keyboard", run: () => Svc.State.toggle("cheat") },
+            { name: "Programs and memory", keys: "orders processes programs task manager cpu memory kill", glyph: "monitoring", run: () => Svc.State.show("control", "orders") },
+            { name: "Disk space and generations", keys: "grounds nix store disk space generations garbage clean", glyph: "delete_sweep", run: () => Svc.State.show("control", "grounds") }
+        ];
+        return all.filter(x => words.every(w => (x.name + " " + x.keys).toLowerCase().includes(w))).slice(0, 3)
+            .map(x => ({ name: x.name, sub: x.on ? "Setting · in use now" : "Setting", icon: "", glyph: x.glyph, run: x.run }));
+    }
+
+    // Wallpapers: the Wallpaper Engine items Steam has downloaded, as postcards. Enter plays one now and remembers it
+    // in ~/.local/state/crema/wallpaper, which Hyprland reads when it starts the player at login.
+    readonly property string workshop: home + "/.local/share/Steam/steamapps/workshop/content/431960"
+    readonly property string wallFile: home + "/.local/state/crema/wallpaper"
+    property var wallList: []
+    property string wallNow: ""
+    Process {
+        id: wallProc
+        command: ["sh", "-c", 'cat "$2" 2>/dev/null; echo; cd "$1" && jq -r \'[input_filename, .title, .type, .preview] | @tsv\' */project.json 2>/dev/null', "sh", root.workshop, root.wallFile]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = text.split("\n");
+                root.wallNow = lines.shift().trim() || "2325500626";
+                root.wallList = lines.filter(l => l).map(l => {
+                    const [file, title, type, preview] = l.split("\t");
+                    return { id: file.split("/")[0], title, type: (type || "").toLowerCase(), preview };
+                }).filter(w => w.type === "scene" || w.type === "video")
+                  .sort((a, b) => (b.id === root.wallNow) - (a.id === root.wallNow) || a.title.localeCompare(b.title));
+            }
+        }
+    }
+    function walls(query): var {
+        const words = query.toLowerCase().split(/\s+/).filter(w => w);
+        return wallList.filter(w => words.every(x => w.title.toLowerCase().includes(x))).map(w => ({
+            name: w.title, sub: (w.type === "scene" ? "Scene" : "Video") + (w.id === wallNow ? " · on the wall now" : ""),
+            icon: "", glyph: "wallpaper", thumb: w.preview ? "file://" + workshop + "/" + w.id + "/" + w.preview : "",
+            run: () => {
+                wallNow = w.id;
+                // the id goes in as an argument, never into the script
+                Quickshell.execDetached(["sh", "-c", 'mkdir -p "${2%/*}" && printf %s "$1" > "$2"; pkill -f "^linux-wallpaperengine"; sleep 0.3; '
+                    + 'exec linux-wallpaperengine --silent --fps 30 --fullscreen-pause-only-active --screen-root eDP-1 --bg "$1" --scaling fill', "sh", w.id, wallFile]);
+            }
+        }));
     }
 
     // One row that runs a command; nothing until something is typed after the prefix.
@@ -273,10 +390,12 @@ Scope {
         return term.trim() ? [{ name, sub, icon: "", glyph, run: () => Quickshell.execDetached(command) }] : [];
     }
 
-    function launch(entry): void {
+    function launch(entry, alt): void {
         if (!entry)
             return;
-        if (entry.run) {
+        if (alt && entry.alt) {
+            entry.alt();
+        } else if (entry.run) {
             entry.run();
         } else {
             if (entry.runInTerminal)
@@ -347,7 +466,7 @@ Scope {
 
                 MIcon {
                     id: searchIcon
-                    icon: ({ windows: "web_asset", clip: "content_paste", shell: "terminal", web: "travel_explore", pantry: "folder_open", nix: "package_2" })[root.mode] ?? "search"
+                    icon: ({ windows: "web_asset", clip: "content_paste", shell: "terminal", web: "travel_explore", pantry: "folder_open", nix: "package_2", walls: "wallpaper" })[root.mode] ?? "search"
                     size: 20
                     color: Theme.c.inkSoft
                     x: 12
@@ -382,7 +501,7 @@ Scope {
                         case Qt.Key_Up: case Qt.Key_Backtab: root.move(-1); break;
                         case Qt.Key_PageDown: root.move(root.pageRows); break;
                         case Qt.Key_PageUp: root.move(-root.pageRows); break;
-                        case Qt.Key_Return: case Qt.Key_Enter: root.launch(root.results[list.currentIndex]); break;
+                        case Qt.Key_Return: case Qt.Key_Enter: root.launch(root.results[list.currentIndex], event.modifiers & Qt.ShiftModifier); break;
                         default: return;
                         }
                         event.accepted = true;
@@ -513,21 +632,48 @@ Scope {
                             spacing: 12
 
                             Item {
-                                Layout.preferredWidth: 32
-                                Layout.preferredHeight: 32
+                                Layout.preferredWidth: row.modelData.thumb ? 64 : 32
+                                Layout.preferredHeight: row.modelData.thumb ? 36 : 32
 
+                                // a wallpaper's postcard: the first frame of its preview, with a brass edge
+                                Image {
+                                    anchors.fill: parent
+                                    visible: !!row.modelData.thumb
+                                    source: row.modelData.thumb ?? ""
+                                    sourceSize: Qt.size(128, 72)
+                                    fillMode: Image.PreserveAspectCrop
+                                    asynchronous: true
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        color: "transparent"
+                                        border.width: Theme.border
+                                        border.color: row.lit ? Theme.c.accentInk : Theme.c.brass
+                                        radius: 2
+                                    }
+                                }
                                 Image {
                                     id: icon
                                     anchors.fill: parent
-                                    source: Quickshell.iconPath(row.modelData.icon, true)
+                                    visible: !row.modelData.thumb && status === Image.Ready
+                                    source: row.modelData.thumb ? "" : Quickshell.iconPath(row.modelData.icon, true)
                                     sourceSize: Qt.size(32, 32)
                                     fillMode: Image.PreserveAspectFit
                                     asynchronous: true
-                                    visible: status === Image.Ready
+                                }
+                                // a copied colour shows itself
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: 24
+                                    height: 24
+                                    radius: Theme.radiusSmall
+                                    visible: !!row.modelData.swatch
+                                    color: row.modelData.swatch ?? "transparent"
+                                    border.width: Theme.border
+                                    border.color: row.lit ? Theme.c.accentInk : Theme.c.inkSoft
                                 }
                                 MIcon {
                                     anchors.centerIn: parent
-                                    visible: icon.status !== Image.Ready
+                                    visible: !row.modelData.thumb && !row.modelData.swatch && icon.status !== Image.Ready
                                     icon: row.modelData.glyph ?? "apps"
                                     size: 26
                                     color: row.lit ? Theme.c.accentInk : Theme.c.inkSoft
@@ -627,6 +773,9 @@ Scope {
                             return "Type what to look up, then press Enter.";
                         if (root.mode === "pantry")
                             return t ? "No file in home is called “" + t + "”." : "Type part of a file name; Enter opens it.";
+                        if (root.mode === "walls")
+                            return wallProc.running ? "Looking through the postcards…" : root.wallList.length ? "No wallpaper is called “" + t + "”."
+                                : "No Wallpaper Engine items found. Subscribe to some in Steam first.";
                         if (root.mode === "nix")
                             return root.nixMissing ? "Open Nix Shelf once so it can build its package list."
                                 : !t ? "Type a package; Enter opens it in Nix Shelf."

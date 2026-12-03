@@ -7,6 +7,7 @@ import qs.components
 //   lid:   takeaway cup with its lid on (lock)
 //   moon:  a moon over a resting cup (suspend)
 //   upside: cup turned over on the counter (shut down)
+//   door:  out of the shop's door to the one next door (reboot into Windows)
 Item {
     id: root
 
@@ -19,7 +20,8 @@ Item {
     readonly property var paths: ({
         lid: "M4.5 7h15v3h-15ZM6 10l1.2 10.5h9.6L18 10M10 4h4M7 15h10",
         moon: "M16.5 6.4A4.5 4.5 0 1 1 11.6 1.5 3.5 3.5 0 0 0 16.5 6.4ZM5 13h11v2.5A5.5 5.5 0 0 1 10.5 21h0A5.5 5.5 0 0 1 5 15.5ZM16 14.5h1.2a2.2 2.2 0 0 1 0 4.4H16",
-        upside: "M5 19v-5a5.5 5.5 0 0 1 11 0v5ZM16 12h1.2a2.2 2.2 0 0 1 0 4.4H16M3.5 21.5h15"
+        upside: "M5 19v-5a5.5 5.5 0 0 1 11 0v5ZM16 12h1.2a2.2 2.2 0 0 1 0 4.4H16M3.5 21.5h15",
+        door: "M14 21V3H5v18M2.5 21h12M11.5 12v1M16.5 12H22M19.5 9.5 22 12l-2.5 2.5"
     })
 
     implicitWidth: size

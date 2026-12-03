@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 
 // Screen tools: a region screenshot (saved and copied), a picked colour (copied), and the text in a
-// dragged area (OCR, copied). Results go out as signals; modules/capture shows them as prints.
+// dragged area (a QR or bar code if there is one, else OCR; copied). Results go out as signals; modules/capture shows them as prints.
 // wl-copy forks to serve the clipboard, so its output goes to /dev/null or the collector never finishes.
 Singleton {
     id: root
@@ -45,22 +45,28 @@ Singleton {
         }
     }
 
-    // Prints "read" once an area was dragged, then the text; nothing at all when the drag is cancelled.
+    // Prints "qr" or "read" once an area was dragged, then the code or text; nothing at all when the drag is cancelled.
     Process {
         id: reader
-        command: ["sh", "-c", 'g=$(slurp -b \'#1c14104d\' -c \'#d9a877ff\' -w 2 < /dev/null) || exit 0; t=$(grim -g "$g" - | tesseract stdin stdout -l eng+deu 2> /dev/null | sed "s/[[:space:]]*$//"); echo read; if [ -n "$(printf %s "$t" | tr -d "[:space:]")" ]; then printf %s "$t" | wl-copy > /dev/null 2>&1; printf %s "$t"; fi']
+        command: ["sh", "-c", 'g=$(slurp -b \'#1c14104d\' -c \'#d9a877ff\' -w 2 < /dev/null) || exit 0; f=$(mktemp --suffix .png); grim -g "$g" "$f"; t=$(zbarimg -q --raw "$f" 2> /dev/null | sed "s/[[:space:]]*$//"); if [ -n "$t" ]; then echo qr; else echo read; t=$(tesseract "$f" stdout -l eng+deu 2> /dev/null | sed "s/[[:space:]]*$//"); fi; rm -f "$f"; if [ -n "$(printf %s "$t" | tr -d "[:space:]")" ]; then printf %s "$t" | wl-copy > /dev/null 2>&1; printf %s "$t"; fi']
         stdout: StdioCollector {
             onStreamFinished: {
-                if (!text.startsWith("read"))
+                const qr = text.startsWith("qr\n");
+                if (!qr && !text.startsWith("read"))
                     return;
-                const t = text.slice(5).trim();
+                const t = text.slice(qr ? 3 : 5).trim();
+                const excerpt = (t.length > 160 ? t.slice(0, 160) + "…" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                if (qr) {
+                    const link = /^[a-z][\w+.-]*:\/\/\S+$/i.test(t);
+                    Notifs.fake("Copied the code", excerpt, "Reader", link ? { actions: [{ identifier: "open", text: "Open link", invoke: () => Qt.openUrlExternally(t) }] } : {});
+                    return;
+                }
                 if (!t) {
                     Notifs.fake("No text found", "Nothing readable in that area.", "Reader");
                     return;
                 }
                 const words = t.split(/\s+/).length;
-                const excerpt = t.length > 160 ? t.slice(0, 160) + "…" : t;
-                Notifs.fake(`Copied ${words} ${words === 1 ? "word" : "words"}`, excerpt.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), "Reader");
+                Notifs.fake(`Copied ${words} ${words === 1 ? "word" : "words"}`, excerpt, "Reader");
             }
         }
     }
