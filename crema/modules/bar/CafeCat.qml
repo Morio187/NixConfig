@@ -7,7 +7,8 @@ import qs.services as Svc // bare State would be QtQuick's State type
 import "CatMoves.js" as M
 
 // The café cat: a caramel cat curled up asleep on top of the right island. Every 30–90 s it does one of
-// a hundred little things (CatMoves.js); it stretches when you come back from the lock screen, bats at
+// a hundred little things (CatMoves.js), and now and then one of fifty bigger ones that take it along
+// the island on four legs; it stretches when you come back from the lock screen, bats at
 // each new ticket, purrs when stroked and boops when clicked. Drawn in code as a rig of parts that a small
 // step player moves; its colours stay the same day and night, like the order board's.
 Item {
@@ -50,18 +51,26 @@ Item {
     property real tailUp: 0
     property real tail: 0
     property real flick: 0
+    property real stand: 0
+    property real stride: 0
     property string p1: ""
     property real p1x: 0
     property real p1y: 0
     property real p1r: 0
     property real p1s: 1
     property real p1o: 0
+    property real p1f: 1
     property string p2: ""
     property real p2x: 0
     property real p2y: 0
     property real p2r: 0
     property real p2s: 1
     property real p2o: 0
+    property real p2f: 1
+
+    // how far left it may walk along the island, from Bar.qml
+    property real room: 300
+    readonly property bool away: Math.abs(bx) > 3
 
     // how the parts move to the next step's targets
     property int dur: 200
@@ -99,16 +108,20 @@ Item {
     Behavior on tailUp { Move {} }
     Behavior on tail { Move {} }
     Behavior on flick { Move {} }
+    Behavior on stand { Move {} }
+    Behavior on stride { Move {} }
     Behavior on p1x { Move {} }
     Behavior on p1y { Move {} }
     Behavior on p1r { Move {} }
     Behavior on p1s { Move {} }
     Behavior on p1o { Move {} }
+    Behavior on p1f { Move {} }
     Behavior on p2x { Move {} }
     Behavior on p2y { Move {} }
     Behavior on p2r { Move {} }
     Behavior on p2s { Move {} }
     Behavior on p2o { Move {} }
+    Behavior on p2f { Move {} }
 
     // ---- the player ----
     property bool busy: false
@@ -120,7 +133,7 @@ Item {
         stepper.stop();
         settler.stop();
         busy = true;
-        steps = move.s;
+        steps = typeof move.s === "function" ? move.s(Math.max(60, room)) : move.s;
         at = 0;
         next();
     }
@@ -140,6 +153,13 @@ Item {
         stepper.restart();
     }
     function settle(): void {
+        // out along the island: walk home first
+        if (away) {
+            steps = [{ d: 200, eyes: "open", p1o: 0, p2o: 0 }].concat(M.go(bx, 0, "trot"));
+            at = 0;
+            next();
+            return;
+        }
         dur = Theme.anim.slow;
         linear = false;
         curve = Theme.anim.curve;
@@ -171,14 +191,14 @@ Item {
             play(M.special.bat);
     }
 
-    // one of the hundred, now and then; never while locked or in game mode
+    // one of the hundred (or the fifty), now and then; never while locked or in game mode
     Timer {
         interval: 30000 + Math.random() * 60000
         running: !Svc.State.locked && Live.mode !== "game" && !root.busy && !root.petting
         onTriggered: {
             const d = new Date();
             const ctx = { month: d.getMonth(), hour: d.getHours(), music: Players.active?.isPlaying ?? false, weather: Weather.kind, cold: Weather.ok && Weather.temp < 3, day: Weather.day };
-            const pool = M.moves.filter(m => !root.recent.includes(m.n) && (!m.when || m.when(ctx)));
+            const pool = (Math.random() < 0.35 ? M.big : M.moves).filter(m => !root.recent.includes(m.n) && (!m.when || m.when(ctx)));
             const m = pool[Math.floor(Math.random() * pool.length)];
             root.recent = root.recent.concat([m.n]).slice(-15);
             interval = 30000 + Math.random() * 60000;
@@ -301,6 +321,7 @@ Item {
     }
 
     MouseArea {
+        enabled: !root.away
         width: root.width
         height: 13
         hoverEnabled: true
@@ -358,16 +379,16 @@ Item {
         visible: kind !== "" && opacity > 0
     }
 
-    // clips only while it ducks behind the rim (peekaboo), so walks and leaps stay free
+    // clips only while it ducks behind the rim (peekaboo), so walks and leaps stay free; wide for the walks
     Item {
-        x: -80
+        x: -1000
         y: -20
-        width: 150
+        width: 1100
         height: 36
         clip: root.by > 0.5
 
         Item {
-            x: 80 + root.bx
+            x: 1000 + root.bx
             y: 20 + root.by
             width: 30
             height: 16
@@ -412,6 +433,25 @@ Item {
                     fillColor: "transparent"
                     capStyle: ShapePath.RoundCap
                     PathSvg { path: "M26.5 13C30 12.5 31 8 29.2 4.5" }
+                }
+            }
+
+            // legs, when it stands: the far pair in shade behind, the near pair swinging the other way
+            Repeater {
+                model: [{ x: 9, c: root.shade, s: -1 }, { x: 22.5, c: root.shade, s: 1 }, { x: 7, c: root.fur, s: 1 }, { x: 20.5, c: root.fur, s: -1 }]
+                Rectangle {
+                    required property var modelData
+                    x: modelData.x
+                    y: 12.5
+                    width: 2.4
+                    height: 6.5
+                    radius: 1.2
+                    color: modelData.c
+                    antialiasing: true
+                    opacity: root.stand
+                    visible: opacity > 0
+                    transformOrigin: Item.Top
+                    rotation: modelData.s * root.stride
                 }
             }
 
@@ -467,7 +507,7 @@ Item {
                 height: 2.6
                 radius: 1.3
                 color: root.inner
-                opacity: root.feetO
+                opacity: root.feetO * (1 - root.stand)
             }
             Rectangle {
                 x: 6.6 + root.feet
@@ -476,7 +516,7 @@ Item {
                 height: 2.6
                 radius: 1.3
                 color: root.inner
-                opacity: root.feetO
+                opacity: root.feetO * (1 - root.stand)
             }
 
             // the head, resting on its paws
@@ -548,6 +588,7 @@ Item {
         rotation: root.p1r
         scale: root.p1s
         opacity: root.p1o
+        transform: Scale { xScale: root.p1f }
     }
     Prop {
         kind: root.p2
@@ -556,6 +597,7 @@ Item {
         rotation: root.p2r
         scale: root.p2s
         opacity: root.p2o
+        transform: Scale { xScale: root.p2f }
     }
 
     // hearts while it is stroked, each with its own rise

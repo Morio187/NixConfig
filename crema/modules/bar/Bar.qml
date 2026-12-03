@@ -685,6 +685,7 @@ Scope {
             id: cat
             x: right.x + rightRow.x + clock.x - width - 2
             y: win.edge - 11
+            room: cat.x - right.x - 10
         }
     }
 
