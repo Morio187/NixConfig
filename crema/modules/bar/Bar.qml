@@ -48,6 +48,8 @@ Scope {
                 width: right.width
                 height: right.height
             }
+            // the cat on the rim, to be stroked and booped
+            Region { item: cat }
         }
 
         MouseArea {
@@ -679,7 +681,8 @@ Scope {
         }
 
         // on the rim just left of the clock, the one chip tall enough to reach the island's top
-        Cat {
+        CafeCat {
+            id: cat
             x: right.x + rightRow.x + clock.x - width - 2
             y: win.edge - 11
         }

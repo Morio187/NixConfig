@@ -243,6 +243,13 @@ Ideas from `crema/dev/IDEAS-round6.md`; progress in the claude-mem work list `cr
 - **Verified (dev copy, screenshots):** the Office switch, the slate, the badge side, the notes list, the pinned photo and photo bubble, the edge strips, the touch rail, the pad and its saved PNG. **Not verified:** a real answer about a picture (the CLI hit the 5-hour limit), `keep()` after a real answer, reopening a note, real touch/pen swipes and taps, whether Hyprland hands the stylus buttons to binds (the bar's pen is the fallback).
 - Hyprland reloads `hypr-user.lua` on save. Adding the same binds through `hyprctl repl` afterwards doubles them; `hyprctl reload` puts it right. In `hyprctl binds -j`, `arg` is numeric for Lua binds: filter on `description` or `key`.
 
+### The cat (2026-12-03)
+
+- `modules/bar/CafeCat.qml` (was `Cat.qml`; renamed because the live shell cannot hot-reload a loaded file that gains inline components, see §8) is a rig: ~30 numeric properties (body `bx by rot sx sy face`, head `hx hy hr`, ears, eyes, mouth, tongue, paw, feet, tail, two props), each with a `Behavior` on a shared `Move` animation. `play(move)` walks the move's steps (`d` ≤ 280 ms, `h` hold, `e` curve) and `settle()` returns to `M.rest`.
+- `modules/bar/CatMoves.js` (`.pragma library`) holds `rest`, exactly 100 `moves` (`{n, s, when?(ctx)}`, ctx = month, hour, music, weather, cold, day), the `special` moves (stretch, bat, boop, swat), the eye and prop path builders, and `check()`, which the cat runs at load and warns on unknown keys, unknown props, steps over 280 ms or a count that is not 100.
+- Bar.qml: `id: cat` and `Region { item: cat }` in the bar's mask, so the cat takes the pointer.
+- **Verified (dev copy, a TEST-ONLY 5×5 grid harness at 3×, since removed):** all 100 moves and boop, swat, bat, stretch, pet render with no QML warnings; props, peekaboo clipping at the rim, facing the clock. Live shell loads it with no warnings and the cat is on the rim. **Not verified:** a real mouse stroke, hover and click (Claude does not move the cursor), the random timer firing in the live shell, the `when` moves in their real season or weather.
+
 ### Windows and apps (all follow `caelestia scheme set`)
 
 - **Hyprland windows** (`hypr-vars.lua`, `hypr-user.lua`):
@@ -373,7 +380,7 @@ These files now live in `dotfiles/` (the `~/.config` paths are links). The `.bef
 - A new file must land before any file that uses its type. If Bar.qml reloads before MediaBoard.qml exists, the reload fails ("is not a type") and the old config keeps running. After that failure, re-saving Theme.qml did **not** retrigger a reload; re-saving the file that failed (Bar.qml) did.
 - After the list empties and refills, a ListView recreates its highlight, and the new item's first `y` fires no change signal. The launcher syncs `hlY` in `Component.onCompleted` for this.
 - Claude's shell has a short `XDG_DATA_DIRS`, so a test instance sees only ~6 apps and `DesktopEntries.heuristicLookup` returns null. Run tests with `XDG_DATA_DIRS=/run/current-system/sw/share:/etc/profiles/per-user/lk/share:$HOME/.nix-profile/share`.
-- An **inline component added to a file the live shell already loaded** is not registered on hot reload ("X is not a type" at the `component` line), because Qt's type registry lives as long as the process. A fresh process loads it fine, so dev tests pass. Put new components in their own file.
+- An **inline component added to a file the live shell already loaded** is not registered on hot reload ("X is not a type" at the `component` line), because Qt's type registry lives as long as the process. A fresh process loads it fine, so dev tests pass. Retrying never helps. Put new components in their own file, or give the file a new name (done for `CafeCat.qml`).
 - An IPC function named `show` clashes with the `qs ipc call` CLI ("show: The following argument was not expected"). Use another name.
 - `/` is a tmpfs on this host; disk numbers must read `/home` (or `/nix`).
 - `qs` is not on PATH in Claude's shell; use `/run/current-system/sw/bin/qs`. The live instance runs on Quickshell 0.3.2 / Qt 6.12.
