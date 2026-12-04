@@ -420,7 +420,16 @@ in
     gradle
     pkgsUnstable.claude-code
     nodejs        # Node.js + npm (needed by novamira CLI)
-    inputs.claude-desktop.packages.${system}.default
+    # shortcut: poeck's flake stalled at 2.9939.4 (its hourly updater stopped after 2026-09-29), so the newer
+    # official .deb is pinned here; drop this override once the flake passes 6.28899.6.
+    (inputs.claude-desktop.packages.${system}.default.overrideAttrs (old: rec {
+      version = "6.28899.6";
+      src = fetchurl {
+        url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_${version}_amd64.deb";
+        hash = "sha256-fjgWAdhlcBSWQ9Uum4nCZXWrEvp4iqQf/dTMpbBjjPg=";
+      };
+      buildInputs = old.buildInputs ++ [ pipewire ]; # 6.x's native binding links libpipewire
+    }))
     # Nimbalyst: not in nixpkgs, so wrap the upstream AppImage
     (let
       nimbalyst = rec {
