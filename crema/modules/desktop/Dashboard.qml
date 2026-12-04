@@ -310,8 +310,39 @@ Variants {
                         visible: Commute.ready
                         width: win.colW
                         MenuHeading { text: Commute.toWork ? "S-Bahn to work" : "S-Bahn home"; bottomPadding: 6 }
+                        // the next trip from the planner: when to leave the door, then the bus, the train and the arrival
+                        Column {
+                            id: trip
+                            readonly property var t: Commute.tripsToWork === Commute.toWork ? Commute.upcoming[0] ?? null : null
+                            readonly property int mins: t ? Math.round((t.leave - Time.now.getTime() / 1000) / 60) : 0
+                            function at(s: real): string {
+                                return Qt.formatTime(new Date(s * 1000), "hh:mm");
+                            }
+                            visible: t !== null
+                            width: win.colW
+                            bottomPadding: 8
+                            MenuLine {
+                                label: trip.mins < 1 ? "Leave now" : trip.mins < 60 ? `Leave in ${trip.mins} min` : "Leave at"
+                                value: trip.t ? trip.at(trip.t.leave) : ""
+                                valueColor: trip.mins < 6 ? Theme.c.accent : Theme.c.ink
+                            }
+                            Txt {
+                                width: win.colW
+                                text: !trip.t ? "" : (Commute.toWork ? [trip.t.bus, trip.t.train, trip.t.arrive] : [trip.t.train, trip.t.arrive, trip.t.bus]).filter(s => s).join("  ·  ")
+                                color: Theme.c.inkSoft
+                                font.pixelSize: Theme.size.small
+                                elide: Text.ElideRight
+                            }
+                            Txt { // offline, the trips saved before
+                                visible: !Net.online && Commute.upcoming.length > 0
+                                text: `Saved at ${trip.at(Commute.savedAt)}, ${Commute.upcoming.length - 1} more until ${trip.at(Commute.upcoming[Commute.upcoming.length - 1]?.leave ?? 0)}`
+                                color: Theme.c.inkFaint
+                                font.italic: true
+                                font.pixelSize: Theme.size.small
+                            }
+                        }
                         Txt {
-                            visible: !Commute.ok
+                            visible: !Commute.ok && !trip.visible
                             text: Net.online ? "Asking BVG …" : "No trains while offline."
                             color: Theme.c.inkFaint
                             font.italic: true
