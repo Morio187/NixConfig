@@ -51,6 +51,8 @@ hl.bind("switch:off:AMD SFH tablet mode switch", hl.dsp.global("caelestia:tablet
 hl.bind("SUPER + code:20", hl.dsp.global("caelestia:cheat"), { description = "Shell: Keyboard shortcuts" })
 -- crema dashboard: the sheet that slides down from the top middle (resting the pointer there opens it too)
 hl.bind("SUPER + I", hl.dsp.global("caelestia:dash"), { description = "Shell: Dashboard" })
+-- crema settings: the whole machine in one window (the control centre's gear opens it too)
+hl.bind("SUPER + O", hl.dsp.global("caelestia:settings"), { description = "Shell: Settings" })
 
 -- crema reader: drag over an area and its QR code or its text (OCR, English and German) is copied
 hl.bind("SUPER + SHIFT + T", hl.dsp.global("caelestia:read"), { description = "Capture: Copy text or a QR code from an area" })

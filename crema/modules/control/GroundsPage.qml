@@ -11,6 +11,7 @@ ColumnLayout {
     id: root
 
     signal back
+    property bool embedded: false // shown in Settings: no way back, and room for a longer list
 
     readonly property int keepDays: 14
 
@@ -81,6 +82,7 @@ ColumnLayout {
     PageHeader {
         title: "Grounds"
         onBack: root.back()
+        backable: !root.embedded
     }
 
     // the weight, large, like the number on a scale

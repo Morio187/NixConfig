@@ -11,6 +11,7 @@ ColumnLayout {
     id: root
 
     signal back
+    property bool embedded: false // shown in Settings: no way back, and room for a longer list
 
     spacing: Theme.gap
 
@@ -22,12 +23,13 @@ ColumnLayout {
     PageHeader {
         title: "Sound"
         onBack: root.back()
+        backable: !root.embedded
     }
 
     Flickable {
         id: scroll
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.min(contentHeight, 420)
+        Layout.preferredHeight: Math.min(contentHeight, root.embedded ? 440 : 420)
         contentHeight: lists.implicitHeight
         clip: true
         interactive: contentHeight > height

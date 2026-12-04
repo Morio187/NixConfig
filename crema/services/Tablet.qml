@@ -27,7 +27,7 @@ Singleton {
     }
     function apply(): void {
         const t = transform;
-        Quickshell.execDetached(["hyprctl", "eval", `hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = ${on ? 1.25 : 1}, transform = ${t} })`
+        Quickshell.execDetached(["hyprctl", "eval", `hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = ${on ? Math.max(1.25, Prefs.scale) : Prefs.scale}, transform = ${t} })`
             + ` hl.config({ input = { touchdevice = { transform = ${t}, output = "eDP-1" }, tablet = { transform = ${t}, output = "eDP-1" } } })`
             // the built-in touchpad turns with the laptop; external mice stay on the desk
             + ["touchpad", "mouse"].map(d => ` hl.device({ name = "elan06fa:00-04f3:327e-${d}", rotation = ${t * 90} })`).join("")]);

@@ -160,6 +160,12 @@ PanelWindow {
                                 onClicked: Svc.State.page = "office"
                                 MIcon { anchors.centerIn: parent; icon: "tune"; size: 20; color: Theme.c.inkSoft }
                             }
+                            Tap { // Settings: the whole machine, in its own window
+                                implicitWidth: 34
+                                implicitHeight: 34
+                                onClicked: Svc.State.showSettings("")
+                                MIcon { anchors.centerIn: parent; icon: "settings"; size: 20; color: Theme.c.inkSoft }
+                            }
                             DayNightSwitch {}
                         }
                     }

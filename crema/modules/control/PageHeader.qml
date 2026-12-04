@@ -8,6 +8,7 @@ RowLayout {
     id: root
 
     property string title
+    property bool backable: true // false on a page shown in Settings, where there is nowhere to go back to
     default property alias trailing: end.data
     signal back
 
@@ -15,6 +16,7 @@ RowLayout {
     spacing: 2
 
     Tap {
+        visible: root.backable
         Layout.preferredWidth: 32
         Layout.preferredHeight: 32
         onClicked: root.back()

@@ -15,6 +15,9 @@ Singleton {
     property bool caffeine: false
     property string sign: ""     // a launcher menu sign to open on, set by a shortcut (Shortcuts.qml)
     property bool peeking: false // a bar bean shows its live thumbnail (the shell's own capture)
+    // The Settings window: an ordinary window beside the panels, not one of them.
+    property bool settings: false
+    property string pane: "wifi"
 
     // Table names from the café floor (double-click a brass token), by workspace id; kept across restarts.
     readonly property var names: tableNames.names
@@ -38,6 +41,13 @@ Singleton {
     }
     function close(): void {
         open = "";
+    }
+    // Settings on one of its panes; "" keeps the last one. Opening it puts the panels away.
+    function showSettings(p: string): void {
+        if (p)
+            pane = p;
+        settings = true;
+        close();
     }
     function lock(): void {
         close();

@@ -3,9 +3,10 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 
 // The back office: crema's own settings, kept in prefs.json in the shell's state folder and edited on
-// the control centre's Back office page. No file means the defaults below.
+// the control centre's Back office page and in Settings. No file means the defaults below.
 Singleton {
     id: root
 
@@ -18,6 +19,10 @@ Singleton {
     readonly property bool drain: a.drain
     readonly property bool tickets: a.tickets // printed, or they just appear
     readonly property var hidden: a.hidden       // bar chips put away: stale, music, pressure, net, keyboard
+    // Hyprland options changed in Settings, { "input.repeat_rate": 40 }: laid over the config at start and
+    // after each config reload, since the Lua config in the Nix store cannot be written
+    readonly property var hypr: a.hypr
+    readonly property real scale: a.scale // the screen's scale while unfolded (Tablet.qml)
 
     function set(key: string, value: var): void {
         a[key] = value;
@@ -26,6 +31,43 @@ Singleton {
     function save(): void {
         file.writeAdapter();
     }
+    function setHypr(path: string, value: var): void {
+        set("hypr", Object.assign({}, a.hypr, { [path]: value }));
+        Quickshell.execDetached(["hyprctl", "eval", lua({ [path]: value })]);
+    }
+    function setScale(s: real): void {
+        set("scale", s);
+        Tablet.apply();
+    }
+    // { "input.touchpad.tap_to_click": false } → hl.config({input={touchpad={tap_to_click=false}}})
+    function lua(opts: var): string {
+        const tree = {};
+        for (const [path, v] of Object.entries(opts)) {
+            const keys = path.split(".");
+            let t = tree;
+            for (const k of keys.slice(0, -1))
+                t = t[k] = t[k] ?? {};
+            t[keys[keys.length - 1]] = v;
+        }
+        const out = o => typeof o === "object" ? "{" + Object.entries(o).map(([k, v]) => `${k}=${out(v)}`).join(",") + "}"
+            : typeof o === "string" ? JSON.stringify(o) : String(o);
+        return `hl.config(${out(tree)})`;
+    }
+    function applyHypr(): void {
+        if (Object.keys(a.hypr).length > 0)
+            Quickshell.execDetached(["hyprctl", "eval", lua(a.hypr)]);
+        if (a.scale !== 1)
+            Tablet.apply();
+    }
+    Component.onCompleted: applyHypr()
+    Connections {
+        target: Hyprland
+        function onRawEvent(e: HyprlandEvent): void {
+            if (e.name === "configreloaded")
+                root.applyHypr();
+        }
+    }
+
     function showChip(chip: string, on: bool): void {
         set("hidden", on ? a.hidden.filter(c => c !== chip) : [...a.hidden.filter(c => c !== chip), chip]);
     }
@@ -46,6 +88,8 @@ Singleton {
             property bool drain: true
             property bool tickets: true
             property var hidden: []
+            property var hypr: ({})
+            property real scale: 1
         }
     }
 }

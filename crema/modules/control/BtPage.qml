@@ -12,6 +12,7 @@ ColumnLayout {
     id: root
 
     signal back
+    property bool embedded: false // shown in Settings: no way back, and room for a longer list
 
     property BluetoothDevice pairing: null // a new device being paired, to connect once it is
 
@@ -77,6 +78,7 @@ ColumnLayout {
     PageHeader {
         title: "Bluetooth"
         onBack: root.back()
+        backable: !root.embedded
 
         BeanSwitch {
             on: Bt.on
@@ -88,7 +90,7 @@ ColumnLayout {
     Flickable {
         id: scroll
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.min(contentHeight, 360)
+        Layout.preferredHeight: Math.min(contentHeight, root.embedded ? 440 : 360)
         visible: Bt.on && (root.mine.length > 0 || root.nearby.length > 0)
         contentHeight: lists.implicitHeight
         clip: true

@@ -10,78 +10,14 @@ ColumnLayout {
     id: root
 
     signal back
-
-    readonly property var minutes: [1, 2, 3, 5, 10, 15, 20, 30, 45, 60]
-
-    // the next value in the list from the current one, either way, held inside the list
-    function step(list: var, now: int, dir: int): int {
-        const i = dir > 0 ? list.findIndex(v => v > now) : list.findLastIndex(v => v < now);
-        return i < 0 ? now : list[i];
-    }
+    property bool embedded: false // in Settings' Appearance pane: no header, and no lock rows
 
     spacing: Theme.gap
 
     PageHeader {
+        visible: !root.embedded
         title: "Back office"
         onBack: root.back()
-    }
-
-    component Stepper: Row {
-        id: st
-        property string text
-        property bool canDown: true
-        property bool canUp: true
-        signal down
-        signal up
-        spacing: 2
-        Tap {
-            width: 28
-            height: 28
-            enabled: st.canDown
-            opacity: enabled ? 1 : 0.35
-            onClicked: st.down()
-            MIcon { anchors.centerIn: parent; icon: "remove"; size: 18 }
-        }
-        Txt {
-            anchors.verticalCenter: parent.verticalCenter
-            width: 58
-            horizontalAlignment: Text.AlignHCenter
-            display: true
-            text: st.text
-            font.weight: Font.Medium
-            font.features: { "tnum": 1 }
-        }
-        Tap {
-            width: 28
-            height: 28
-            enabled: st.canUp
-            opacity: enabled ? 1 : 0.35
-            onClicked: st.up()
-            MIcon { anchors.centerIn: parent; icon: "add"; size: 18 }
-        }
-    }
-    component Heading: Txt {
-        Layout.topMargin: 6
-        Layout.leftMargin: 6
-        text: ""
-        color: Theme.c.inkSoft
-        font.pixelSize: Theme.size.small
-        font.weight: Font.DemiBold
-        font.letterSpacing: 0.6
-    }
-    component Toggle: PageRow {
-        id: tg
-        property bool on
-        signal flip(bool on)
-        onClicked: flip(!on)
-        BeanSwitch {
-            on: tg.on
-            onClicked: tg.flip(!tg.on)
-        }
-    }
-    component Still: PageRow {
-        tint: false
-        cursorShape: Qt.ArrowCursor
     }
 
     Heading { text: "OPENING HOURS" }
@@ -117,36 +53,11 @@ ColumnLayout {
         }
     }
 
-    Heading { text: "AWAY FROM THE COUNTER" }
-    Still {
-        icon: "lock"
-        title: "Lock after"
-        Stepper {
-            readonly property int m: Math.round(Prefs.lockAfter / 60)
-            text: m + " min"
-            canDown: m > root.minutes[0]
-            canUp: m < root.minutes[root.minutes.length - 1]
-            onDown: Prefs.set("lockAfter", root.step(root.minutes, m, -1) * 60)
-            onUp: {
-                const v = root.step(root.minutes, m, 1) * 60;
-                Prefs.set("lockAfter", v);
-                if (Prefs.offAfter < v) // the screen never goes dark before the lock
-                    Prefs.set("offAfter", v);
-            }
-        }
+    Heading {
+        visible: !root.embedded
+        text: "AWAY FROM THE COUNTER"
     }
-    Still {
-        icon: "monitor"
-        title: "Screen off after"
-        Stepper {
-            readonly property int m: Math.round(Prefs.offAfter / 60)
-            text: m + " min"
-            canDown: m > Math.round(Prefs.lockAfter / 60)
-            canUp: m < root.minutes[root.minutes.length - 1]
-            onDown: Prefs.set("offAfter", root.step(root.minutes, m, -1) * 60)
-            onUp: Prefs.set("offAfter", root.step(root.minutes, m, 1) * 60)
-        }
-    }
+    LockRows { visible: !root.embedded } // Settings shows these under Battery & power
 
     Heading { text: "ON THE COUNTER" }
     Toggle {

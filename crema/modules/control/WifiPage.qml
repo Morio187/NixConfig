@@ -14,6 +14,7 @@ ColumnLayout {
     id: root
 
     signal back
+    property bool embedded: false // shown in Settings: no way back, and room for a longer list
 
     // the network whose password is being asked for; the lists step aside while it is set
     property WifiNetwork joining: null
@@ -121,6 +122,7 @@ ColumnLayout {
     PageHeader {
         title: root.joining ? root.joining.name : root.sharing ? "Share Wi-Fi" : "Wi-Fi"
         onBack: root.joining ? root.cancel() : root.sharing ? root.share(false) : root.back()
+        backable: !root.embedded || root.joining !== null || root.sharing
 
         BeanSwitch {
             visible: !root.joining && !root.sharing
@@ -133,7 +135,7 @@ ColumnLayout {
     Flickable {
         id: scroll
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.min(contentHeight, 360)
+        Layout.preferredHeight: Math.min(contentHeight, root.embedded ? 440 : 360)
         visible: !root.joining && !root.sharing && Net.wifiOn && root.named.length > 0
         contentHeight: lists.implicitHeight
         clip: true

@@ -12,6 +12,7 @@ ColumnLayout {
     id: root
 
     signal back
+    property bool embedded: false // shown in Settings: no way back, and room for a longer list
 
     readonly property var dev: UPower.displayDevice
     readonly property var bat: UPower.devices.values.find(d => d.isLaptopBattery) ?? null
@@ -44,6 +45,7 @@ ColumnLayout {
     PageHeader {
         title: "Coffee level"
         onBack: root.back()
+        backable: !root.embedded
     }
 
     // the level, large, and how long it lasts
