@@ -6,8 +6,8 @@ import qs.services
 import qs.services as Svc // bare State would be QtQuick's State type
 import "CatMoves.js" as M
 
-// The café cat: a caramel cat curled up asleep on top of the right island. Every 30–90 s it does one of
-// a hundred little things (CatMoves.js), and now and then one of fifty bigger ones that take it along
+// The café cat: a caramel cat curled up asleep on top of the right island. Every 12–30 s it does one of
+// 64 little things (CatMoves.js) or, more often, one of fifty bigger ones that take it along
 // the island on four legs; it stretches when you come back from the lock screen, bats at
 // each new ticket, purrs when stroked and boops when clicked. Drawn in code as a rig of parts that a small
 // step player moves; its colours stay the same day and night, like the order board's.
@@ -191,17 +191,17 @@ Item {
             play(M.special.bat);
     }
 
-    // one of the hundred (or the fifty), now and then; never while locked or in game mode
+    // one of the 64 (or, six times in ten, the fifty), every 12–30 s; never while locked or in game mode
     Timer {
-        interval: 30000 + Math.random() * 60000
+        interval: 12000 + Math.random() * 18000
         running: !Svc.State.locked && Live.mode !== "game" && !root.busy && !root.petting
         onTriggered: {
             const d = new Date();
             const ctx = { month: d.getMonth(), hour: d.getHours(), music: Players.active?.isPlaying ?? false, weather: Weather.kind, cold: Weather.ok && Weather.temp < 3, day: Weather.day };
-            const pool = (Math.random() < 0.35 ? M.big : M.moves).filter(m => !root.recent.includes(m.n) && (!m.when || m.when(ctx)));
+            const pool = (Math.random() < 0.6 ? M.big : M.moves).filter(m => !root.recent.includes(m.n) && (!m.when || m.when(ctx)));
             const m = pool[Math.floor(Math.random() * pool.length)];
             root.recent = root.recent.concat([m.n]).slice(-15);
-            interval = 30000 + Math.random() * 60000;
+            interval = 12000 + Math.random() * 18000;
             root.play(m);
         }
     }

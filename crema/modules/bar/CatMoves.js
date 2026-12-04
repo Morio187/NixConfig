@@ -61,53 +61,25 @@ function flight(p, pts, s) {
 
 const moves = [
     // ---- asleep ----
-    { n: "ear twitch", s: [{ d: 70, earL: -38 }, { d: 70, earL: 0, h: 500 }, { d: 70, earL: -38 }, { d: 120, earL: 0 }] },
-    { n: "the other ear", s: R(3, [{ d: 70, earR: 38 }, { d: 120, earR: 0, h: 250 }]) },
-    { n: "tail flick", s: R(2, [{ d: 120, flick: 18 }, { d: 200, flick: 0, h: 450 }]) },
-    { n: "tail thump", s: R(3, [{ d: 120, flick: 22 }, { d: 70, flick: -4 }, { d: 120, flick: 0, h: 250 }]) },
-    { n: "dream run", s: [{ d: 70, earL: -15 }].concat(R(6, [{ d: 70, fa: -1.2, fb: 0 }, { d: 70, fa: 0, fb: -1.2 }]), [{ d: 120, fa: 0, fb: 0, earL: 0 }]) },
-    { n: "nose twitch", s: R(4, [{ d: 70, hx: -0.9, hy: -0.4, hr: -4 }, { d: 70, hx: 0, hy: 0, hr: 0, h: 120 }]) },
     { n: "snore bubble", s: [put("p1", "bubble", 1.4, 12.6, 0.2), { d: 280, p1o: 1, p1s: 0.6, sy: 1.04, h: 200 }, { d: 280, p1s: 0.4, sy: 1, h: 200 },
         { d: 280, p1s: 0.9, sy: 1.04, h: 200 }, { d: 280, p1s: 0.6, sy: 1, h: 200 }, { d: 280, p1s: 1.3, sy: 1.04, h: 300 },
         { d: 70, p1s: 1.8, p1o: 0, sy: 1 }, { eyes: "winkL", d: 0, h: 700 }, { eyes: "shut", d: 0, h: 200 }] },
     { n: "Zzz", s: [put("p1", "z", 1, 9, 0.6), { d: 280, p1o: 1, p1x: -1, p1y: 7.5 }, { d: 280, p1x: -3, p1y: 6, p1s: 0.8 },
         put("p2", "z", 1, 9, 0.8), gone("p1", -5, 4), { d: 280, p2o: 1, p2x: -1, p2y: 7 }, { d: 280, p2x: -4, p2y: 5, p2s: 1 }, gone("p2", -7, 3)] },
     { n: "deep sigh", s: [{ d: 280, sy: 1.08, sx: 0.98, h: 250 }, { d: 280, sy: 0.95, sx: 1.01 }, { d: 280, sy: 1, h: 400 }] },
-    { n: "curls up tighter", s: [{ d: 280, sx: 0.93, hy: 0.4, hx: 1, flick: 10, h: 2500 }] },
     { n: "shivers", when: c => c.cold, s: [{ d: 120, earL: -20, earR: 20, sx: 0.95 }].concat(R(8, [{ d: 70, rot: 1 }, { d: 70, rot: -1 }]), [{ d: 120, rot: 0, h: 800 }]) },
-    { n: "sleep talk", s: [{ d: 120, mouth: 0.4 }, { d: 70, mouth: 0 }, { d: 120, mouth: 0.5, h: 70 }, { d: 120, mouth: 0, earL: -15 }, { d: 120, earL: 0, h: 300 }] },
-    { n: "rolls its head over", s: [{ d: 280, hr: -14, hy: 0.6, h: 2000 }] },
     { n: "paw over its eyes", s: [{ d: 0, paw: 100, pawX: 4.5, pawY: -1, reach: 5.5 }, { d: 200, pawO: 1, h: 2800 }] },
-    { n: "dream chirp", s: [{ d: 70, earR: 20 }].concat(R(4, [{ d: 70, mouth: 0.3 }, { d: 70, mouth: 0 }]), [{ d: 120, earR: 0 }]) },
-
     // ---- awake and watching ----
-    { n: "one eye open", s: [{ eyes: "winkL", d: 0, h: 900 }, { d: 200, look: -1, h: 700 }, { d: 200, look: 0, h: 400 }] },
     { n: "slow blink", s: [{ eyes: "half", d: 0, h: 900 }, { eyes: "shut", d: 0, h: 700 }, { eyes: "half", d: 0, h: 800 }, { eyes: "shut", d: 0, h: 500 }, { eyes: "half", d: 0, h: 300 }].concat(heart("p1")) },
-    { n: "blinks awake", s: [{ eyes: "open", d: 0, h: 900 }].concat(blink, [{ h: 700 }], blink, [{ eyes: "half", d: 0, h: 600 }]) },
-    { n: "looks left", s: [{ eyes: "open", d: 0, h: 300 }, { d: 200, look: -1, hr: -4, hx: -0.5, h: 1300 }, { d: 200, look: 0, hr: 0, hx: 0, h: 400 }] },
-    { n: "checks the clock", s: [{ eyes: "open", d: 0, h: 200 }, { d: 280, look: 1, hr: 5, hy: -1, earR: 10, h: 1200 }].concat(blink, [{ h: 600 }]) },
-    { n: "looks up", s: [{ eyes: "wide", d: 120, earL: 8, earR: -8 }, { d: 280, hy: -2, lookY: -1, h: 1600 }] },
-    { n: "double take", s: [{ eyes: "open", d: 120, look: -1, hr: -3, h: 400 }, { d: 120, look: 0, hr: 0, h: 250 }, { eyes: "wide", d: 70, look: -1, hr: -6, hy: -1, earL: 10, earR: -10, h: 1200 }] },
     { n: "watches a fly", s: [put("p1", "fly", -14, 3, 0.8), { eyes: "open", d: 0 }].concat(flight("p1", [[-6, 6, -1, 0], [-2, 3, -0.6, -1], [-10, 4, -1, -1], [-4, 8, -1, 0], [-12, 7, -1, 0], [-7, 2, -1, -1]], 1), [gone("p1", -22, 1), { eyes: "half", d: 0, h: 400 }]) },
     { n: "startled by nothing", s: [{ d: 70, eyes: "wide", by: -2, earL: -30, earR: 30, sx: 1.08, sy: 1.1 }, { d: 200, by: 0, h: 900 }, { d: 200, sx: 1, sy: 1, earL: 0, earR: 0, eyes: "open", h: 600 }, { eyes: "half", d: 0, h: 500 }] },
-    { n: "squints", s: [{ eyes: "squint", d: 200, earL: -8, earR: 8, h: 1800 }, { eyes: "half", d: 0, h: 600 }] },
     { n: "head tilt", s: [{ eyes: "open", d: 200, hr: 14, earL: 10, earR: -15, h: 300 }, put("p1", "q", 0, 7, 0.8), { d: 200, p1o: 1, p1y: 6, h: 1100 }, { d: 200, p1o: 0, hr: 0, h: 300 }] },
-    { n: "ear radar", s: [{ d: 120, earL: -25 }, { d: 120, earR: 25, h: 300 }, { d: 120, earL: 15 }, { d: 120, earR: -15, h: 300 }, { d: 120, earL: -20, earR: 20, h: 400 }, { eyes: "winkL", d: 0, h: 500 }] },
-    { n: "stares into the void", s: [{ eyes: "wide", d: 120, hy: -1, h: 3500 }].concat(blink, [{ eyes: "wide", d: 0, h: 1200 }]) },
-    { n: "sniffs the air", s: [{ eyes: "half", d: 200, hy: -1.5, hr: 4 }].concat(R(5, [{ d: 70, hx: -0.5 }, { d: 70, hx: 0 }]), [{ h: 300 }]) },
-    { n: "sees nothing, sleeps on", s: [{ eyes: "open", d: 0, h: 500 }, { d: 200, look: -1, h: 500 }, { d: 200, look: 1, h: 500 }, { d: 200, look: 0, eyes: "half", h: 700 }] },
-
     // ---- grooming ----
-    { n: "yawn", s: [{ d: 280, hy: -1.5, hr: -8, earL: -15, earR: 15, mouth: 1, h: 700 }, { d: 200, mouth: 0, hr: 0, hy: 0, earL: 0, earR: 0 }, { d: 70, mouth: 0.3 }, { d: 70, mouth: 0 }] },
     { n: "big yawn", s: [{ d: 280, hy: -2, hr: -10, earL: -25, earR: 25, mouth: 1.2, tongue: 1, sy: 1.05, h: 900 }, { d: 200, mouth: 0, tongue: 0, hr: 0, hy: 0, sy: 1, earL: 0, earR: 0 }, { d: 70, tongue: 1, mouth: 0.3 }, { d: 120, tongue: 0, mouth: 0 }] },
-    { n: "blep", s: [{ eyes: "open", d: 0, h: 300 }, { d: 120, tongue: 1, h: 3500 }, { d: 120, tongue: 0 }] },
-    { n: "licks its nose", s: [{ eyes: "half", d: 0 }].concat(R(2, [{ d: 70, mouth: 0.35, tongue: 1 }, { d: 120, mouth: 0, tongue: 0, h: 150 }])) },
     { n: "licks a paw", s: [{ d: 0, paw: 125, pawX: 2.5, pawY: 2, reach: 5.5 }, { d: 200, pawO: 1, hy: -1.5, eyes: "half" }].concat(R(4, [{ d: 120, mouth: 0.3, tongue: 1, hr: -5 }, { d: 120, mouth: 0, tongue: 0, hr: 0 }])) },
     { n: "washes its face", s: [{ d: 0, paw: 125, pawX: 2.5, pawY: 2, reach: 5.5 }, { d: 200, pawO: 1, hy: -1.5, eyes: "shut" }].concat(R(3, [{ d: 200, paw: 160, pawY: -1, hr: -8 }, { d: 200, paw: 120, pawY: 2, hr: 4 }])) },
     { n: "washes behind an ear", s: [{ d: 0, paw: 150, pawX: 3, pawY: 0, reach: 6 }, { d: 200, pawO: 1, hy: -1, hr: -10, eyes: "squint" }].concat(R(4, [{ d: 120, paw: 175, earL: -25 }, { d: 120, paw: 150, earL: 0 }])) },
-    { n: "grooms its back", s: [{ d: 280, hx: 6, hy: -1, hr: 35, eyes: "half" }].concat(R(4, [{ d: 120, hr: 28, mouth: 0.3, tongue: 1 }, { d: 120, hr: 38, mouth: 0, tongue: 0 }]), [{ d: 280, hx: 0, hy: 0, hr: 0 }]) },
     { n: "scratches an ear", s: [{ d: 200, hr: -18, earL: -25, eyes: "squint" }].concat(R(8, [{ d: 70, hy: -0.5, rot: -1 }, { d: 70, hy: 0, rot: 0 }])) },
-    { n: "head shake", s: R(3, [{ d: 70, hr: -12, earL: -20, earR: -10 }, { d: 70, hr: 12, earL: 10, earR: 20 }]).concat([{ d: 120, hr: 0, earL: 0, earR: 0, h: 300 }]) },
     { n: "sneeze", s: [{ d: 280, hy: -1.5, hr: -10, eyes: "squint", mouth: 0.3, h: 250 }, put("p1", "spray", 0, 12, 0.6), { d: 70, hy: 0.5, hx: -1.5, hr: 6, mouth: 0.6, p1o: 1, p1x: -2, p1s: 1 }, gone("p1", -5, 12, 200), { d: 200, hx: 0, hy: 0, hr: 0, mouth: 0, eyes: "open", h: 500 }].concat(blink) },
     { n: "hiccups", s: R(3, [{ d: 70, by: -1.5, sy: 1.05, eyes: "wide" }, { d: 120, by: 0, sy: 1, eyes: "open", h: 900 }]) },
     { n: "shakes itself off", s: [{ eyes: "squint", d: 0 }].concat(R(6, [{ d: 70, rot: -3, sx: 1.03, earL: -20 }, { d: 70, rot: 3, sx: 0.97, earR: 20 }]), [{ d: 120, rot: 0, sx: 1, earL: 0, earR: 0, eyes: "open", h: 400 }]) },
@@ -118,21 +90,12 @@ const moves = [
     { n: "loaf", s: [{ d: 280, feetO: 0, sx: 0.94, sy: 1.06, hy: -0.5, eyes: "half", h: 3500 }] },
     { n: "flops on its side", s: [{ d: 280, rot: -6, sy: 0.88, sx: 1.06, hr: -28, hy: 1, earL: -20, h: 2500 }] },
     { n: "circles, settles", s: [{ eyes: "open", d: 0 }].concat(R(2, [{ d: 200, face: -1 }, { d: 200, face: 1 }]), [{ d: 280, sy: 0.94, eyes: "half", h: 300 }, { d: 200, sy: 1 }]) },
-    { n: "makes biscuits", s: [{ eyes: "happy", d: 0 }].concat(R(8, [{ d: 120, fa: -1.3, fb: 0 }, { d: 120, fa: 0, fb: -1.3 }])) },
     { n: "reaches a paw out", s: [{ d: 0, paw: 70, reach: 8 }, { d: 200, pawO: 1, paw: 80, eyes: "half" }, { d: 280, paw: 88, pawX: -1, h: 700 }, { d: 200, paw: 75, pawX: 0 }] },
     { n: "downward cat", s: [{ eyes: "open", d: 280, sy: 1.2, sx: 1.05, hy: 1, hx: -2, feet: -4, earL: -10, h: 1000 }] },
     { n: "sprawls", s: [{ d: 280, sx: 1.25, sy: 0.86, feet: -5, hx: -3, hy: 0.8, hr: -6, eyes: "happy", h: 3000 }] },
     { n: "sits up", s: [{ eyes: "open", d: 280, sy: 1.18, sx: 0.86, hy: -3, hx: 2, feet: 2, h: 2500 }] },
     { n: "sunbathes", when: c => c.day && c.weather === "clear", s: [put("p1", "sparkle", 20, 5, 0.6), { d: 280, p1o: 1, eyes: "happy", sx: 1.1, sy: 0.9, h: 300 }, { d: 280, p1s: 0.9, p1x: 22, h: 600 }, { d: 280, p1o: 0, h: 1800 }] },
     { n: "melts", s: [{ d: 280, sy: 0.8, sx: 1.15, hy: 1.5, hr: -8, h: 400 }, { d: 280, sy: 0.68, sx: 1.25, hy: 2.5, eyes: "happy", h: 2500 }] },
-    { n: "tucks its tail in", s: [{ d: 280, flick: 25, sx: 0.96, h: 2500 }] },
-
-    // ---- the tail ----
-    { n: "question-mark tail", s: [{ d: 280, tailUp: 1, tail: -10, eyes: "open", h: 600 }, { d: 200, tail: 8, h: 1200 }] },
-    { n: "tick-tock tail", s: [{ d: 280, tailUp: 1, tail: -22, eyes: "half", h: 720 }].concat(R(3, [{ d: 280, tail: 22, h: 720 }, { d: 280, tail: -22, h: 720 }])) },
-    { n: "happy tail", s: [{ d: 280, tailUp: 1, eyes: "happy" }].concat(R(10, [{ d: 70, tail: 3 }, { d: 70, tail: -3 }])) },
-    { n: "tail lash", s: [{ d: 200, tailUp: 1, eyes: "squint", earL: -15 }].concat(R(3, [{ d: 120, tail: -30 }, { d: 120, tail: 25 }])) },
-
     // ---- play ----
     { n: "bats at the clock", s: [{ d: 200, face: -1, eyes: "open" }, { d: 0, paw: 70, reach: 8 }, { d: 120, pawO: 1, paw: 95 }, { d: 70, paw: 60 }, { d: 70, paw: 95 }, { d: 120, paw: 70, h: 300 }, { d: 120, pawO: 0 }, { d: 200, face: 1 }] },
     { n: "rubs the clock", s: [{ d: 200, face: -1, eyes: "happy" }].concat(R(2, [{ d: 120, hx: -1.5, hr: -10 }, { d: 200, hx: 0, hr: 0, h: 200 }]), [{ d: 200, face: 1 }]) },
@@ -170,8 +133,6 @@ const moves = [
         .concat(R(4, [{ d: 70, hx: -0.5, p2y: 4.4 }, { d: 70, hx: 0, p2y: 5 }]), [{ eyes: "happy", d: 0, earL: 8, earR: -8, h: 1500 }, { d: 280, p1o: 0, p2o: 0 }]) },
 
     // ---- moods ----
-    { n: "meow", s: [{ eyes: "open", d: 120, hy: -1, hr: -6, mouth: 0.8 }, { d: 200, mouth: 0.2 }, { d: 120, mouth: 0.6 }, { d: 200, mouth: 0, hr: 0, hy: 0, h: 500 }] },
-    { n: "silent meow", s: [{ eyes: "open", d: 0, h: 400 }, { d: 120, mouth: 0.5, h: 700 }, { d: 120, mouth: 0, h: 500 }] },
     { n: "hisses at a shadow", s: [{ eyes: "squint", d: 120, earL: -40, earR: 40, sx: 1.1, sy: 1.12, mouth: 1, hy: -1, tailUp: 1, tail: -5, h: 700 }, { d: 200, sx: 1, sy: 1, mouth: 0, earL: 0, earR: 0, tailUp: 0, eyes: "open", h: 400 }] },
     { n: "surprised", s: [put("p1", "bang", 0, 8, 0.7), { d: 70, eyes: "wide", earL: 12, earR: -12, by: -1, p1o: 1, p1y: 6.5 }, { d: 120, by: 0, h: 900 }, { d: 200, p1o: 0, h: 300 }] },
     { n: "dizzy", s: [{ eyes: "dizzy", d: 0 }, put("p1", "sparkle", 0, 5, 0.5)].concat(R(2, [{ d: 200, rot: 4, p1o: 1, p1x: 10, p1y: 3 }, { d: 200, rot: -4, p1x: 2, p1y: 6 }]), [gone("p1", -2, 4), { d: 200, rot: 0, h: 600 }]) },
@@ -186,14 +147,12 @@ const moves = [
         R(2, [{ d: 120, mouth: 0.3, tongue: 1 }, { d: 120, mouth: 0, tongue: 0 }])) },
     { n: "bobs to the music", when: c => c.music, s: [{ eyes: "happy", d: 0 }, put("p1", "note", 0, 8, 0.6), put("p2", "note", 0, 8, 0.7, 10)].concat(R(2, [{ d: 200, hr: -6, hy: -0.5, p1o: 1, p1x: -3, p1y: 5 }, { d: 200, hr: 6, hy: 0, p1x: -5, p1y: 3, p1o: 0 }]),
         R(2, [{ d: 200, hr: -6, hy: -0.5, p2o: 1, p2x: -3, p2y: 5 }, { d: 200, hr: 6, hy: 0, p2x: -6, p2y: 3, p2o: 0 }]), R(2, [{ d: 200, hr: -6, hy: -0.5 }, { d: 200, hr: 6, hy: 0 }])) },
-    { n: "night eyes", when: c => c.hour >= 20 || c.hour < 6, s: [{ eyes: "slit", d: 0, h: 700 }, { d: 200, look: -1, h: 900 }, { d: 200, look: 1, h: 900 }, { d: 200, look: 0, h: 500 }] },
     { n: "morning stretch", when: c => c.hour >= 6 && c.hour < 11, s: [{ eyes: "half", d: 280, sx: 1.18, sy: 0.8, hy: -2, hx: -3, feet: -7, mouth: 1, earL: -15, earR: 15, h: 900 }, { d: 200, mouth: 0, earL: 0, earR: 0 }, { d: 280, sx: 1, sy: 1, hy: 0, hx: 0, feet: 0, h: 300 }] },
     { n: "siesta", when: c => c.hour >= 13 && c.hour < 17, s: [put("p1", "z", 1, 9, 0.5), { d: 280, p1o: 1, p1x: -1, p1y: 7.5, sy: 1.04 }, { d: 280, p1x: -3, p1y: 6, p1s: 0.7, sy: 1 }, put("p2", "z", 1, 9, 0.7), gone("p1", -5, 4),
         { d: 280, p2o: 1, p2x: -1, p2y: 7, sy: 1.04 }, { d: 280, p2x: -4, p2y: 5, p2s: 0.9, sy: 1 }, put("p1", "z", 1, 9, 0.9), gone("p2", -7, 3), { d: 280, p1o: 1, p1x: -1, p1y: 7, sy: 1.04 }, { d: 280, p1x: -5, p1y: 4.5, p1s: 1.1, sy: 1 }, gone("p1", -8, 2.5)] },
     { n: "dreams of fish", s: [put("p1", "fish", -18, 5, 0.9), { d: 280, p1o: 0.7, p1x: -12, p1y: 6, e: "lin" }, { d: 120, mouth: 0.3, p1x: -10 }, { d: 120, mouth: 0 }, { d: 120, mouth: 0.3, p1x: -8 }, { d: 120, mouth: 0 },
         { d: 280, p1x: -6, p1y: 5, flick: 18, e: "lin" }, { d: 200, flick: 0 }, { d: 280, p1x: -14, p1o: 0, e: "lin" }] },
     { n: "midnight zoomies", when: c => c.hour >= 23 || c.hour < 4, s: [{ eyes: "slit", earL: -20, earR: 20, tailUp: 1, d: 120 }].concat(R(3, [{ d: 200, bx: -35, e: "in" }, { d: 120, face: -1 }, { d: 200, bx: 0 }, { d: 120, face: 1 }]), [{ d: 120, earL: 0, earR: 0, tailUp: 0, eyes: "wide", h: 1200 }]) },
-    { n: "judges you", s: [{ eyes: "half", d: 0, h: 500 }, { d: 280, look: 1, hr: 6, h: 3000 }, { eyes: "shut", d: 0, h: 500 }, { eyes: "half", d: 0, h: 800 }] }
 ];
 
 // the cat's reactions; not in the random draw
@@ -650,8 +609,8 @@ function check() {
                 if (k === "bx" && m.r && (s.bx < -m.r - 16 || s.bx > 4))
                     bad.push(m.n + ": bx " + s.bx);
             }
-    if (moves.length !== 100)
-        bad.push(moves.length + " moves, not 100");
+    if (moves.length !== 64)
+        bad.push(moves.length + " moves, not 64");
     if (big.length !== 50)
         bad.push(big.length + " big moves, not 50");
     return bad;
