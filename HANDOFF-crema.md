@@ -127,7 +127,7 @@ Also read `PRODUCT.md` (goals and constraints) and `DESIGN.md` (the design syste
     - **Wi-Fi** (`WifiPage.qml`): saved and nearby networks; the password is typed as beans. The bar's network icon opens this page too.
     - **Bluetooth** (`BtPage.qml`): pairs and connects; battery as a mug. Scans only while open.
     - **Sound** (`SoundPage.qml`): output and input pickers, per-app volume. Opened by the button at the end of the volume slider.
-    - **Calendar** (`CalendarPage.qml`): a stamp card, opened by clicking the date;
+    - **Calendar** (`CalendarPage.qml`): a stamp card, opened by clicking the date or the `calendar_month` icon in the header;
   - **Napkin** (`Napkin.qml`): one note, saved to `napkin.txt` in `Quickshell.statePath`;
   - **Gauges** (`Gauges.qml`): CPU, memory and temperature from `/proc` and hwmon (k10temp/coretemp/zenpower), read only while the main page shows.
 - **Listening bean:** a cherry bean in the bar while an app records from the microphone; click = Sound page.

@@ -148,6 +148,12 @@ PanelWindow {
                                 }
                             }
                             Item { Layout.fillWidth: true }
+                            Tap { // the date does the same; this says so
+                                implicitWidth: 34
+                                implicitHeight: 34
+                                onClicked: Svc.State.page = "calendar"
+                                MIcon { anchors.centerIn: parent; icon: "calendar_month"; size: 20; color: Theme.c.inkSoft }
+                            }
                             Tap { // the back office: crema's own settings
                                 implicitWidth: 34
                                 implicitHeight: 34
