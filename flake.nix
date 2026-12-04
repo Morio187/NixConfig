@@ -56,6 +56,8 @@
           _module.args.pkgsUnstable = import nixpkgs-unstable {
             system = "x86_64-linux";
             config.allowUnfree = true;
+            # shortcut: CVEs in nixpkgs#590447; drop once CLion/Rider 2026.3 land (the exact versions stop matching anyway)
+            config.permittedInsecurePackages = [ "clion-2026.2.4.1" "rider-2026.2.4" ];
           };
         }
 
