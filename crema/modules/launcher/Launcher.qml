@@ -235,6 +235,10 @@ Scope {
     onOpenChanged: if (open) {
         stagger.restart();
         field.forceActiveFocus();
+        if (Svc.State.sign) {
+            field.text = Svc.State.sign;
+            Svc.State.sign = "";
+        }
         // qalc's exchange rates, fetched again once they are a day old
         Quickshell.execDetached(["sh", "-c", 'f=~/.local/share/qalculate/rates.json; [ -n "$(find "$f" -mtime -1 2>/dev/null)" ] || qalc -e -t 1 >/dev/null 2>&1']);
     }

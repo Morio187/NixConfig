@@ -35,7 +35,9 @@ hl.config({ group = { groupbar = { font_family = "Literata", font_size = 13, hei
 hl.config({ decoration = { dim_inactive = true, dim_strength = 0.1 } })
 
 -- crema shot: a foot terminal that drops in from the top on SUPER + the key left of 1 (^ on the German layout)
-hl.workspace_rule({ workspace = "special:shot", on_created_empty = "foot -a crema-shot" })
+hl.on("workspace.created", function(ws) -- on_created_empty is deprecated (boot warning)
+    if ws.name == "special:shot" and ws.is_empty then hl.exec_cmd("foot -a crema-shot") end
+end)
 hl.window_rule({ match = { class = "crema-shot" }, float = true, size = "(monitor_w*0.6) (monitor_h*0.45)", move = "(monitor_w*0.2) (monitor_h*0.06)" })
 hl.bind("SUPER + code:49", hl.dsp.workspace.toggle_special("shot"), { description = "Workspaces: Shot terminal" })
 
@@ -66,6 +68,24 @@ hl.bind("SHIFT + ALT + ALT_L", hl.dsp.global("caelestia:railEnd"), { release = t
 
 -- crema café floor: every workspace as a table with its windows live on it; drag one to move it
 hl.bind("SUPER + TAB", hl.dsp.global("caelestia:tables"), { description = "Workspaces: Café floor (overview)" })
+
+-- crema without the mouse: the launcher's menus, the control centre's pages and its switches
+hl.bind("SUPER + SHIFT + F", hl.dsp.global("caelestia:files"), { description = "Apps: Find a file" })
+hl.bind("SUPER + SHIFT + P", hl.dsp.global("caelestia:walls"), { description = "Apps: Wallpapers" })
+hl.bind("SUPER + ALT + N", hl.dsp.global("caelestia:nixShelf"), { description = "Apps: Search nixpkgs" })
+hl.bind("SUPER + ALT + T", hl.dsp.global("caelestia:tickets"), { description = "Shell: Search the tickets" })
+hl.bind("SUPER + ALT + W", hl.dsp.global("caelestia:wifi"), { description = "Shell: Wi-Fi networks" })
+hl.bind("SUPER + ALT + B", hl.dsp.global("caelestia:bt"), { description = "Shell: Bluetooth devices" })
+hl.bind("SUPER + ALT + C", hl.dsp.global("caelestia:calendar"), { description = "Shell: Calendar" })
+hl.bind("SUPER + ALT + O", hl.dsp.global("caelestia:programs"), { description = "Shell: Programs and memory" })
+hl.bind("SUPER + ALT + G", hl.dsp.global("caelestia:grounds"), { description = "Shell: Disk space and generations" })
+hl.bind("SUPER + SHIFT + B", hl.dsp.global("caelestia:battery"), { description = "Shell: Battery" })
+hl.bind("SUPER + SHIFT + O", hl.dsp.global("caelestia:office"), { description = "Shell: Back office (settings)" })
+hl.bind("SUPER + SHIFT + N", hl.dsp.global("caelestia:dnd"), { description = "Shell: Do not disturb" })
+hl.bind("SUPER + SHIFT + K", hl.dsp.global("caelestia:caffeine"), { description = "Shell: Keep awake (Double shot)" })
+hl.bind("SUPER + SHIFT + D", hl.dsp.global("caelestia:theme"), { description = "Shell: Latte or espresso" })
+hl.bind("SUPER + SHIFT + W", hl.dsp.global("caelestia:work"), { description = "Shell: Work mode" })
+hl.bind("SUPER + SHIFT + G", hl.dsp.global("caelestia:game"), { description = "Shell: Game mode" })
 
 -- crema lock-key OSD: Hyprland has no event for Caps or Num Lock, so tell the shell when they are pressed
 hl.bind("Caps_Lock", hl.dsp.global("caelestia:capsLock"), { non_consuming = true })

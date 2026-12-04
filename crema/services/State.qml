@@ -13,6 +13,7 @@ Singleton {
     property bool locked: false
     // Double shot: pause the idle lock and screen-off until switched off. Resets on reload, so the safe default returns.
     property bool caffeine: false
+    property string sign: ""     // a launcher menu sign to open on, set by a shortcut (Shortcuts.qml)
     property bool peeking: false // a bar bean shows its live thumbnail (the shell's own capture)
 
     // Table names from the café floor (double-click a brass token), by workspace id; kept across restarts.

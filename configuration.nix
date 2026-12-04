@@ -176,7 +176,7 @@ in
   users.users.lk = {
     isNormalUser = true;
     description = "Leonard Kagerer";
-    extraGroups = [ "networkmanager" "wheel" ];
+    extraGroups = [ "networkmanager" "wheel" "ydotool" ]; # ydotool: "type the last copy" (CTRL+SHIFT+ALT+V)
   };
   services.getty.autologinUser = "lk";
 
@@ -268,6 +268,8 @@ in
   programs.fish.enable = true;
   programs.direnv.enable = true; # auto-load per-project dev environments
   programs.nix-ld.enable = true; # run unpatched, non-Nix binaries
+  programs.gpu-screen-recorder.enable = true; # `caelestia record` (CTRL+ALT+R and friends)
+  programs.ydotool.enable = true; # `caelestia clipboard` pastes the last copy through it
   programs.java.enable = true;
   # Stable JDK 25 path for REA's Ghidra 12.2 (system JAVA_HOME stays on 21); same JDK the Ghidra package uses
   environment.etc."jdk25".source = pkgsUnstable.jdk25;
@@ -296,6 +298,7 @@ in
     # --- crema shell (./crema, run by Hyprland) & its dependencies ---
     inputs.quickshell.packages.${system}.default # Quickshell (`qs`)
     brightnessctl # crema brightness slider and keys
+    fuzzel # `caelestia emoji` and clipboard delete (SUPER+., SUPER+ALT+V)
     # `caelestia` CLI on PATH (keybinds, scheme), plus our own schemes from ./caelestia-schemes
     (inputs.caelestia-cli.packages.${system}.default.overrideAttrs (old: {
       postInstall = (old.postInstall or "") + "\n" + ''

@@ -8,23 +8,25 @@ import qs.services
 
 // Volume / brightness feedback: a glass plate with a crema line, bottom centre.
 // The microphone and the lock keys say their state in words instead: a lid on the cup when the
-// microphone is muted, a chalk tag for Caps and Num Lock.
+// microphone is muted, a chalk tag for Caps and Num Lock, a bell for Do not disturb.
 Scope {
     id: root
 
     readonly property int pad: 16      // room around the plate for its shadow
-    property string kind: "volume"     // "volume" | "mic" | "brightness" | "caps" | "num"
+    property string kind: "volume"     // "volume" | "mic" | "brightness" | "caps" | "num" | "dnd"
     property bool active: false
     property bool armed: false         // the values that arrive at startup are not changes
 
     readonly property bool muted: kind === "volume" ? Audio.muted : kind === "mic" ? Audio.micMuted : false
     readonly property bool lockKey: kind === "caps" || kind === "num"
-    readonly property bool worded: kind === "mic" || lockKey
+    readonly property bool worded: kind === "mic" || kind === "dnd" || lockKey
     readonly property string words: kind === "mic" ? (muted ? "Microphone muted" : "Microphone on")
+        : kind === "dnd" ? (Notifs.dnd ? "Do not disturb on" : "Do not disturb off")
         : kind === "caps" ? (Keyboard.caps ? "Caps Lock on" : "Caps Lock off")
         : (Keyboard.num ? "Num Lock on" : "Num Lock off")
     readonly property real level: kind === "volume" ? Audio.volume : kind === "mic" ? Audio.micVolume : Brightness.value
     readonly property string symbol: kind === "brightness" ? (level < 0.34 ? "brightness_low" : level < 0.67 ? "brightness_medium" : "brightness_high")
+        : kind === "dnd" ? (Notifs.dnd ? "notifications_off" : "notifications")
         : "volume_off"
 
     function show(k: string): void {
@@ -54,6 +56,10 @@ Scope {
     Connections {
         target: Keyboard
         function onLockToggled(key: string): void { root.show(key) }
+    }
+    Connections {
+        target: Notifs
+        function onDndChanged(): void { root.show("dnd") }
     }
     Connections {
         target: Brightness

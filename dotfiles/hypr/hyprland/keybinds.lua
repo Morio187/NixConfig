@@ -184,7 +184,8 @@ create_bind(vars.kbTerminal, hl.dsp.exec_cmd(vars.terminal), nil, "Apps: Termina
 create_bind(vars.kbBrowser, hl.dsp.exec_cmd(vars.browser), nil, "Apps: Browser")
 create_bind(vars.kbEditor, hl.dsp.exec_cmd(vars.editor), nil, "Apps: Editor")
 create_bind(vars.kbFileExplorer, hl.dsp.exec_cmd(vars.fileExplorer), nil, "Apps: Files")
-create_bind(vars.kbAudioSettings, hl.dsp.exec_cmd(vars.audioSettings), nil, "Apps: Sound settings")
+-- crema's sound page: the pwvucontrol in variables.lua is not installed
+create_bind(vars.kbAudioSettings, hl.dsp.global("caelestia:sound"), nil, "Apps: Sound settings")
 
 -- Utilities
 create_bind(vars.kbScreenshot, hl.dsp.exec_cmd("caelestia screenshot"), locked, "Capture: Screenshot")
@@ -229,7 +230,8 @@ create_bind(vars.kbSleep, hl.dsp.exec_cmd(vars.sleepGestureCmd), locked, "Shell:
 create_bind("CTRL + ALT + SUPER + W", hl.dsp.exec_cmd("systemctl reboot --boot-loader-entry=auto-windows"), nil, "Shell: Reboot into Windows")
 
 -- Clipboard and emoji picker
-create_bind(vars.kbClipboard, hl.dsp.exec_cmd("pkill fuzzel || caelestia clipboard"), nil, "Apps: Clipboard history")
+-- crema's launcher on its ";" clipboard menu; deleting and emoji still go through fuzzel
+create_bind(vars.kbClipboard, hl.dsp.global("caelestia:clips"), nil, "Apps: Clipboard history")
 create_bind(vars.kbClipboardDel, hl.dsp.exec_cmd("pkill fuzzel || caelestia clipboard -d"), nil, "Apps: Delete from clipboard")
 create_bind(vars.kbEmoji, hl.dsp.exec_cmd("pkill fuzzel || caelestia emoji -p"), nil, "Apps: Emoji")
 create_bind(
@@ -243,12 +245,9 @@ create_bind(
 create_bind(
     "SUPER + ALT + F12",
     hl.dsp.exec_cmd(
-        "notify-send -u low -i dialog-information-symbolic 'Test notification' " ..
-        [["Here's a really long message to test truncation and wrapping\nYou can middle click or flick this notification to dismiss it!"]] ..
-        " -a 'Shell' -A 'Test1=I got it!' -A 'Test2=Another action'"
+        "qs ipc -p /home/lk/NixConfig/crema call crema notify 'Test notification' " ..
+        [["Here's a really long message to test truncation and wrapping. You can middle click or flick this notification to dismiss it!"]]
     )
 )
 
-create_bind(
-    hl.bind("XF86PowerOff", hl.dsp.global("caelestia:session"), { locked = true })
-)
+create_bind("XF86PowerOff", hl.dsp.global("caelestia:session"), locked)

@@ -60,6 +60,35 @@ Scope {
     Key { name: "tabletOff"; description: "The 2-in-1 unfolded"; onPressed: Svc.Tablet.set(false) }
     Key { name: "pad"; description: "Order pad (the pen's button, in tablet mode)"; onPressed: if (Svc.Tablet.on) Svc.State.toggle("pad") }
     Key { name: "tables"; description: "Workspace overview (café floor)"; onPressed: Svc.State.toggle("tables") }
+    // The launcher opened on one of its menus
+    Key { name: "clips"; description: "Clipboard history"; onPressed: root.sign(";") }
+    Key { name: "files"; description: "Find a file"; onPressed: root.sign("/") }
+    Key { name: "walls"; description: "Wallpapers"; onPressed: root.sign("#") }
+    Key { name: "nixShelf"; description: "Search nixpkgs"; onPressed: root.sign("+") }
+    Key { name: "tickets"; description: "Search the tickets"; onPressed: root.sign("@") }
+    // The control centre opened on one of its pages
+    Key { name: "wifi"; description: "Wi-Fi networks"; onPressed: Svc.State.show("control", "wifi") }
+    Key { name: "bt"; description: "Bluetooth devices"; onPressed: Svc.State.show("control", "bt") }
+    Key { name: "sound"; description: "Sound settings"; onPressed: Svc.State.show("control", "sound") }
+    Key { name: "calendar"; description: "Calendar"; onPressed: Svc.State.show("control", "calendar") }
+    Key { name: "programs"; description: "Programs and memory"; onPressed: Svc.State.show("control", "orders") }
+    Key { name: "grounds"; description: "Disk space and generations"; onPressed: Svc.State.show("control", "grounds") }
+    Key { name: "battery"; description: "Battery"; onPressed: Svc.State.show("control", "battery") }
+    Key { name: "office"; description: "Back office (settings)"; onPressed: Svc.State.show("control", "office") }
+    // Switches
+    Key { name: "dnd"; description: "Do not disturb"; onPressed: Notifs.dnd = !Notifs.dnd }
+    Key { name: "caffeine"; description: "Keep awake (Double shot)"; onPressed: Svc.State.caffeine = !Svc.State.caffeine }
+    Key { name: "theme"; description: "Latte or espresso"; onPressed: Theme.toggle() }
+    Key { name: "work"; description: "Work mode"; onPressed: Live.setMode(Live.mode === "work" ? "" : "work") }
+    Key { name: "game"; description: "Game mode"; onPressed: Live.setMode(Live.mode === "game" ? "" : "game") }
+
+    // Open the launcher with a menu sign typed; asked again while it is open, it closes.
+    function sign(s: string): void {
+        if (Svc.State.open === "launcher")
+            return Svc.State.close();
+        Svc.State.sign = s;
+        Svc.State.open = "launcher";
+    }
 
     // `qs -p <crema> ipc call crema <fn> [args]` for scripts and testing.
     IpcHandler {

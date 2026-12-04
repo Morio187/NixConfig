@@ -15,6 +15,7 @@ Scope {
 
     readonly property bool open: Svc.State.open === "cheat"
     readonly property var order: ["Shell", "Workspaces", "Windows", "Apps", "Capture", "Media"]
+    readonly property int cols: 4 // three ran off a 1200 px screen once Workspaces and Windows shared one
     readonly property int colW: 330
     readonly property int colGap: 40
     readonly property int pad: 40
@@ -127,14 +128,14 @@ Scope {
         sections = Object.keys(groups).sort((a, b) => rank(a) - rank(b)).map(g => ({ name: g, rows: groups[g] }));
     }
 
-    // Sections in three columns: each goes to the column its middle falls in, so the columns come out about even.
+    // Sections in `cols` columns: each goes to the column its middle falls in, so the columns come out about even.
     readonly property var columns: {
         const weight = s => s.rows.length + 2;
         const total = sections.reduce((n, s) => n + weight(s), 0);
-        const cols = [[], [], []];
+        const cols = Array.from({ length: root.cols }, () => []);
         let at = 0;
         for (const s of sections) {
-            cols[Math.min(2, Math.floor((at + weight(s) / 2) / (total / 3)))].push(s);
+            cols[Math.min(root.cols - 1, Math.floor((at + weight(s) / 2) / (total / root.cols)))].push(s);
             at += weight(s);
         }
         return cols.filter(c => c.length);
