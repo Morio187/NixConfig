@@ -290,22 +290,26 @@ Scope {
                     }
                 }
 
-                // Stale beans: nixpkgs in the flake is over two weeks old. Click to update it and rebuild in a terminal.
+                // Stale beans: the running system's nixpkgs is over two weeks old. Click to update it and rebuild in a terminal.
+                // Read from the running system, not flake.lock: an updated lock changes nothing until the rebuild.
                 Slot {
                     id: stale
-                    readonly property string flake: Quickshell.env("HOME") + "/NixConfig"
                     property int days: 0
                     visible: days > 14 && !Prefs.hidden.includes("stale")
                     onClicked: Shift.freshBeans()
                     FileView {
-                        path: stale.flake + "/flake.lock"
-                        watchChanges: true
-                        onFileChanged: reload()
+                        id: sysVersion
+                        path: "/run/current-system/nixos-version" // "26.05.20261108.ac588ef": the nixpkgs commit date
                         onLoaded: {
-                            const lock = JSON.parse(text());
-                            const node = lock.nodes[lock.nodes.root.inputs.nixpkgs];
-                            stale.days = Math.floor((Date.now() / 1000 - (node?.locked?.lastModified ?? Date.now() / 1000)) / 86400);
+                            const d = text().split(".")[2] ?? "";
+                            stale.days = d.length === 8 ? Math.floor((Date.now() - new Date(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8))) / 86400000) : 0;
                         }
+                    }
+                    Timer { // a switch swaps the symlink, which no file watch sees
+                        interval: 600000
+                        running: true
+                        repeat: true
+                        onTriggered: sysVersion.reload()
                     }
                     CoffeeIcon {
                         anchors.verticalCenter: parent.verticalCenter
