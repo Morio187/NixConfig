@@ -16,6 +16,8 @@ Item {
     readonly property real level: dev.percentage
     readonly property bool charging: dev.state === UPowerDeviceState.Charging
     property int warned: 100 // the last warning printed, in percent
+    property real tilt: 0 // the mug alone, pushed by the café cat
+    readonly property alias cup: mug // where it is, for the copy the cat dunks into (Bar.qml)
 
     implicitWidth: pct.x + pct.implicitWidth
     implicitHeight: mug.height
@@ -56,6 +58,8 @@ Item {
         id: mug
         level: root.level * root.fill
         alert: root.level < 0.15
+        rotation: root.tilt
+        transformOrigin: Item.BottomLeft
     }
     // three drops jump out of the mouth as the pour lands
     Repeater {

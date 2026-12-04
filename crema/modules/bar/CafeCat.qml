@@ -7,7 +7,7 @@ import qs.services as Svc // bare State would be QtQuick's State type
 import "CatMoves.js" as M
 
 // The café cat: a caramel cat curled up asleep on top of the right island. Every 12–30 s it does one of
-// 64 little things (CatMoves.js) or, more often, one of fifty bigger ones that take it along
+// 64 little things (CatMoves.js) or, more often, one of 63 bigger ones that take it along
 // the island on four legs; it stretches when you come back from the lock screen, bats at
 // each new ticket, purrs when stroked and boops when clicked. Drawn in code as a rig of parts that a small
 // step player moves; its colours stay the same day and night, like the order board's.
@@ -39,6 +39,14 @@ Item {
     property real lookY: 0
     property real mouth: 0
     property real tongue: 0
+    // the tongue's tip curls and uncurls while it is out, so it laps instead of sitting there
+    property real lap: 0
+    SequentialAnimation on lap {
+        running: root.tongue > 0.05
+        loops: Animation.Infinite
+        NumberAnimation { to: 1; duration: 130; easing.type: Easing.InOutSine }
+        NumberAnimation { to: 0; duration: 130; easing.type: Easing.InOutSine }
+    }
     property real paw: 70
     property real pawO: 0
     property real pawX: 0
@@ -53,6 +61,12 @@ Item {
     property real flick: 0
     property real stand: 0
     property real stride: 0
+    property bool gallop: false
+    property bool free: false // off the rim, hanging below it: the clipper lets it be seen there
+    property string poke: ""
+    property real pokeR: 0
+    // where the bar's things are, in the cat's x (Bar.qml), for the moves that reach for them
+    property var spots: ({})
     property string p1: ""
     property real p1x: 0
     property real p1y: 0
@@ -116,6 +130,7 @@ Item {
     Behavior on p1s { Move {} }
     Behavior on p1o { Move {} }
     Behavior on p1f { Move {} }
+    Behavior on pokeR { Move {} }
     Behavior on p2x { Move {} }
     Behavior on p2y { Move {} }
     Behavior on p2r { Move {} }
@@ -133,7 +148,7 @@ Item {
         stepper.stop();
         settler.stop();
         busy = true;
-        steps = typeof move.s === "function" ? move.s(Math.max(60, room)) : move.s;
+        steps = typeof move.s === "function" ? move.s(Math.max(60, room), spots) : move.s;
         at = 0;
         next();
     }
@@ -191,13 +206,13 @@ Item {
             play(M.special.bat);
     }
 
-    // one of the 64 (or, six times in ten, the fifty), every 12–30 s; never while locked or in game mode
+    // one of the 64 (or, six times in ten, the 63), every 12–30 s; never while locked or in game mode
     Timer {
         interval: 12000 + Math.random() * 18000
         running: !Svc.State.locked && Live.mode !== "game" && !root.busy && !root.petting
         onTriggered: {
             const d = new Date();
-            const ctx = { month: d.getMonth(), hour: d.getHours(), music: Players.active?.isPlaying ?? false, weather: Weather.kind, cold: Weather.ok && Weather.temp < 3, day: Weather.day };
+            const ctx = { month: d.getMonth(), hour: d.getHours(), music: Players.active?.isPlaying ?? false, weather: Weather.kind, cold: Weather.ok && Weather.temp < 3, day: Weather.day, at: root.spots };
             const pool = (Math.random() < 0.6 ? M.big : M.moves).filter(m => !root.recent.includes(m.n) && (!m.when || m.when(ctx)));
             const m = pool[Math.floor(Math.random() * pool.length)];
             root.recent = root.recent.concat([m.n]).slice(-15);
@@ -385,7 +400,7 @@ Item {
         y: -20
         width: 1100
         height: 36
-        clip: root.by > 0.5
+        clip: root.by > 0.5 && !root.free
 
         Item {
             x: 1000 + root.bx
@@ -405,7 +420,7 @@ Item {
                 height: 3
                 radius: 1.5
                 color: Theme.c.shadow
-                opacity: 0.5
+                opacity: root.free ? 0 : 0.5
             }
 
             // the tail, curled round the front; up and swinging when it is about something
@@ -438,7 +453,8 @@ Item {
 
             // legs, when it stands: the far pair in shade behind, the near pair swinging the other way
             Repeater {
-                model: [{ x: 9, c: root.shade, s: -1 }, { x: 22.5, c: root.shade, s: 1 }, { x: 7, c: root.fur, s: 1 }, { x: 20.5, c: root.fur, s: -1 }]
+                // s: the trot's diagonal pairs; g: the gallop's, front against back
+                model: [{ x: 9, c: root.shade, s: -1, g: 1 }, { x: 22.5, c: root.shade, s: 1, g: -1 }, { x: 7, c: root.fur, s: 1, g: 1 }, { x: 20.5, c: root.fur, s: -1, g: -1 }]
                 Rectangle {
                     required property var modelData
                     x: modelData.x
@@ -451,7 +467,7 @@ Item {
                     opacity: root.stand
                     visible: opacity > 0
                     transformOrigin: Item.Top
-                    rotation: modelData.s * root.stride
+                    rotation: (root.gallop ? modelData.g : modelData.s) * root.stride
                 }
             }
 
@@ -549,7 +565,7 @@ Item {
                 Layers {
                     anchors.fill: parent
                     visible: root.mouth > 0.01 || root.tongue > 0.01
-                    l: [{ f: root.dark, d: M.ell(3, 10.5, 0.85 * root.mouth, 1.05 * root.mouth) }, { f: Qt.rgba(0.9, 0.48, 0.48, root.tongue), d: M.ell(2.8, 11.4, 0.95, 0.85) }]
+                    l: [{ f: root.dark, d: M.ell(3, 10.5, 0.85 * root.mouth, 1.05 * root.mouth) }, { f: Qt.rgba(0.9, 0.48, 0.48, Math.min(1, root.tongue * 4)), d: M.tongueD(root.tongue, root.lap) }]
                 }
                 // eyes: lines, a gold iris at night, pupils, a shine when wide
                 Layers {

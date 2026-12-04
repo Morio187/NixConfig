@@ -482,6 +482,8 @@ Scope {
                         }
                     }
                     MIcon {
+                        rotation: cat.poke === "music" ? cat.pokeR : 0
+                        transformOrigin: Item.Bottom
                         icon: "music_note"
                         fill: (Players.active?.isPlaying ?? false) ? 1 : 0
                     }
@@ -533,6 +535,7 @@ Scope {
                     visible: !Prefs.hidden.includes("pressure")
                     onClicked: Quickshell.execDetached(["foot", "-T", "Back of the machine", "btop"])
                     Gauge {
+                        rotation: cat.poke === "gauge" ? cat.pokeR : 0 // rocked by the café cat's purr
                         open: pressure.containsMouse
                     }
                 }
@@ -560,11 +563,13 @@ Scope {
                 }
 
                 Slot {
+                    id: volSlot
                     onClicked: Audio.toggleMute()
                     WheelHandler {
                         onWheel: ev => Audio.adjust(ev.angleDelta.y / 120 * 0.05)
                     }
                     MIcon {
+                        rotation: cat.poke === "vol" ? cat.pokeR : 0
                         icon: Audio.muted || Audio.volume < 0.01 ? "volume_off"
                             : Audio.volume < 0.34 ? "volume_mute"
                             : Audio.volume < 0.67 ? "volume_down" : "volume_up"
@@ -573,12 +578,14 @@ Scope {
 
                 // The keyboard layout on a price tag; click for the next layout.
                 Slot {
+                    id: kbdSlot
                     visible: Keyboard.layout !== "" && !Prefs.hidden.includes("keyboard")
                     onClicked: Keyboard.next()
                     Item {
                         id: tag
                         implicitWidth: tagText.implicitWidth + 14
                         implicitHeight: 18
+                        transform: Rotation { origin.x: 5.6; origin.y: 9; angle: cat.poke === "tag" ? cat.pokeR : 0 } // swung by the cat, from its hole
                         Shape {
                             anchors.fill: parent
                             preferredRendererType: Shape.CurveRenderer
@@ -609,6 +616,7 @@ Scope {
                 }
 
                 Slot {
+                    id: battSlot
                     visible: UPower.displayDevice.isPresent
                     onClicked: Svc.State.show("control", "battery") // the coffee level over the day
                     // stir the mug: scroll for screen brightness
@@ -616,7 +624,10 @@ Scope {
                         enabled: Brightness.available
                         onWheel: ev => Brightness.adjust(ev.angleDelta.y / 120 * 0.05)
                     }
-                    Battery {}
+                    Battery {
+                        id: battery
+                        tilt: cat.poke === "batt" ? cat.pokeR : 0 // pushed by the cat
+                    }
                 }
 
                 Slot {
@@ -690,6 +701,30 @@ Scope {
             x: right.x + rightRow.x + clock.x - width - 2
             y: win.edge - 11
             room: cat.x - right.x - 10
+            spots: ({ tag: spot(kbdSlot), batt: spot(battSlot), vol: spot(volSlot), gauge: spot(pressure), music: spot(music), mug: battSlot.visible ? battSlot.x + battery.parent.x + 10.5 * battery.cup.k - clock.x + width + 2 : null })
+            function spot(el: Item): var {
+                return el.visible ? el.x + el.width / 2 - clock.x + width + 2 : null;
+            }
+        }
+        // the battery's mug again, over the cat, while it is in it head first: its wall hides the head, so only
+        // the back half shows, kicking (the real mug underneath stays where it is)
+        Item {
+            readonly property point at: visible ? battery.cup.mapToItem(parent, 0, 0) : Qt.point(0, 0)
+            visible: cat.poke === "dunk"
+            x: at.x
+            y: at.y
+            Rectangle {
+                x: 5 * battery.cup.k
+                y: battery.cup.rim
+                width: 11 * battery.cup.k
+                height: 13 * battery.cup.k
+                radius: 2 * battery.cup.k
+                color: Theme.c.surface
+            }
+            Mug {
+                level: battery.level
+                alert: battery.level < 0.15
+            }
         }
     }
 

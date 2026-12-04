@@ -15,7 +15,9 @@ const rest = {
     paw: 70, pawO: 0, pawX: 0, pawY: 0, reach: 8,  // the raised front paw, hung from the shoulder
     fa: 0, fb: 0, feet: 0, feetO: 1,               // the front paws under the chin
     tailUp: 0, tail: 0, flick: 0,                  // raised tail and its swing; the curled tip's lift
-    stand: 0, stride: 0,                           // up on four legs, and their swing in degrees
+    stand: 0, stride: 0, gallop: false,            // up on four legs, their swing in degrees; front and back pairs together
+    free: false,                                   // hanging off the rim, below it, where the clipper would cut it
+    poke: "", pokeR: 0,                            // a thing on the bar it is touching (see spots in Bar.qml), and how far that tilts
     p1: "", p1x: 0, p1y: 0, p1r: 0, p1s: 1, p1o: 0, p1f: 1, // two props, see propLayers; f -1 flips one
     p2: "", p2x: 0, p2y: 0, p2r: 0, p2s: 1, p2o: 0, p2f: 1
 };
@@ -165,23 +167,31 @@ const special = {
 
 // ---- out along the island: it stands up and walks; r is the room it has to the island's far end ----
 
-// pace: [ms a step, px a step, the legs' swing]
-const paces = { sneak: [200, 5, 14], walk: [140, 8, 24], trot: [120, 11, 30], run: [70, 14, 40] };
+// pace: [ms a step, px a step, the legs' swing, bob]. A step swings a 6.5 px leg from -swing to +swing, so its foot
+// travels 13·sin(swing) px: the step length matches it and the feet stay put. The run is a gallop: the body
+// stretches and gathers, which carries it further than the legs alone.
+const paces = { sneak: [160, 3.5, 16, 0.2], walk: [110, 5.5, 25, 0.5], trot: [90, 7, 33, 0.8], run: [70, 12, 45, 1.5] };
 const mouthX = f => f > 0 ? 3.5 : 26.5;
 // stands, turns the way it goes and walks from one bx to another; a carried prop p rides in its mouth
 function go(from, to, pace, p) {
-    const [d, len, sw] = paces[pace ?? "walk"];
+    const [d, len, sw, bob] = paces[pace ?? "walk"], g = pace === "run";
     const n = Math.max(1, Math.round(Math.abs(to - from) / len));
     const f = to < from ? 1 : -1;
-    const s = [{ d: 120, face: f, stand: 1, tailUp: 1, hy: -1, by: -1.5 }];
-    for (let i = 1; i <= n; i++)
-        s.push({ d, e: "lin", bx: from + (to - from) * i / n, stride: i % 2 ? sw : -sw, by: i % 2 ? -2 : -1.5 });
-    s.push({ d: 120, stride: 0, by: -1.5 });
+    const s = [{ d: 120, face: f, stand: 1, tailUp: 1, hy: -1, by: -1.5, gallop: g }];
+    for (let i = 1; i <= n; i++) {
+        const o = { d, e: "lin", bx: from + (to - from) * i / n, stride: i % 2 ? sw : -sw, by: -1.5 - (i % 2 ? bob : 0) };
+        if (g) // stretched out in the air, gathered on landing
+            Object.assign(o, { stride: i % 2 ? sw : -sw * 0.6, sx: i % 2 ? 1.08 : 0.95 });
+        s.push(o);
+    }
+    s.push({ d: 120, stride: 0, by: -1.5, sx: 1 });
     if (p)
         for (const o of s) {
             o[p + "x"] = (o.bx ?? (o === s[0] ? from : to)) + mouthX(f);
             o[p + "y"] = 12.5 + o.by;
         }
+    if (g)
+        s.push({ d: 0, gallop: false }); // legs at rest by now, so the switch back to the trot pairs is unseen
     return s;
 }
 // a prop kept dx ahead of the cat as it walks, at height y (or y(i))
@@ -206,6 +216,11 @@ const sneeze = (p, x) => [{ d: 280, hy: -1.5, hr: -10, eyes: "squint", mouth: 0.
 const of = (r, f) => -Math.round(r * f);
 // crouched low, for stalking
 const low = steps => steps.map(s => s.by !== undefined ? Object.assign(s, { by: s.by + 1, sy: 0.9 }) : s);
+// lying on the rim, a paw hung down over the island's face, onto the icons there; and drawn back up
+const hang = [lie, { d: 200, hy: 1.5, lookY: 1, eyes: "open", earL: 10, earR: -10, h: 300 }, { d: 0, paw: 0, pawX: 0, pawY: 1, reach: 3 }, { d: 200, pawO: 1, reach: 14 }];
+const unhang = [{ d: 200, reach: 3, paw: 0 }, { d: 0, pawO: 0, reach: 8, pawY: 0 }];
+// where to stand for the hung paw (4 + half its width from the cat's front) to land on x
+const pawOn = (x, f) => Math.round(f < 0 ? x - 24.4 : x - 5.6);
 
 const big = [
     { n: "patrols the island", s: r => [{ d: 0, eyes: "open" }].concat(go(0, of(r, 0.5)), [{ d: 200, look: -1, h: 500 }, { d: 200, look: 0, h: 300 }], go(of(r, 0.5), -r),
@@ -311,9 +326,35 @@ const big = [
             [put("p1", "dust", x + 26, 14, 0.5), { d: 200, bx: x + (y - x) * 0.55, rot: 4, sx: 0.92, stride: 0, p1o: 1, p1x: x + (y - x) * 0.55 + 26 }, { d: 200, bx: x + (y - x) * 0.85, rot: 5, p1x: x + (y - x) * 0.85 + 26, p1s: 0.8 },
                 { d: 280, bx: y, rot: 2, p1o: 0 }, { d: 200, rot: 0, sx: 1, earL: 0, earR: 0, h: 300 }, lie], lick);
     } },
+    // over the island's rounded end nose first, front paws paddling the air, tail windmilling, then hauled back by
+    // the hind claws; by stays at 0.5 or less, so the clipper never cuts the head that hangs past the end
     { n: "nearly slips off the end", s: r => [{ d: 0, eyes: "open" }].concat(go(0, -r + 2),
-        [{ d: 280, bx: -r - 14, rot: -14, by: 1, eyes: "wide", earL: -25, earR: 25, e: "in" }], R(5, [{ d: 70, stride: 30 }, { d: 70, stride: -30 }]),
-        [{ d: 280, bx: -r - 4, rot: 0, by: -1.5, stride: 0 }, { d: 200, bx: -r + 2, h: 200 }, { d: 0, eyes: "dizzy", h: 700 }, { d: 120, eyes: "open", earL: 0, earR: 0 }, lie], lick) },
+        [{ d: 200, by: -1, hy: 0.5, lookY: 1, look: -1, h: 400 }, { d: 280, bx: -r - 9, rot: -16, by: 0, hy: 1.5, eyes: "wide", earL: -25, earR: 25, tail: 30, e: "in" },
+            { d: 120, rot: -24, by: 0.5, h: 160 }], R(4, [{ d: 70, stride: 40, tail: -35, rot: -21 }, { d: 70, stride: -40, tail: 35, rot: -25 }]),
+        [put("p1", "claw", -r + 18, 13.5, 0.8), { d: 280, bx: -r - 3, rot: -6, by: -1, stride: 0, tail: 0, p1o: 1, e: "over" }, { d: 200, bx: -r + 4, rot: 0, by: -1.5, hy: -1, lookY: 0, look: 0 },
+            { d: 0, eyes: "dizzy", h: 700 }, { d: 120, eyes: "open", earL: 0, earR: 0 }, lie, gone("p1", -r + 18, 13.5), { d: 200, look: 1, eyes: "half", h: 600 }], lick) },
+    // off the island's front edge: it slips, catches the rim, hangs over the icons kicking, tries a chin-up, slips
+    // back, then claws its way up. Turned 90° the gallop pairs split: front legs reach up to the rim, hind ones dangle
+    { n: "hangs off the front edge", s: r => {
+        const x = of(r, 0.45);
+        return [{ d: 0, eyes: "open" }].concat(go(0, x),
+            [{ d: 200, hy: 1, lookY: 1, h: 400 }, { d: 120, rot: 25, eyes: "wide", earL: -25, earR: 25, e: "in" }, { d: 0, free: true, gallop: true },
+                { d: 200, rot: 90, bx: x - 10, by: 9, stride: 80, tailUp: 1, tail: 90, hy: 0, lookY: -1, e: "in" }, { d: 120, by: 8, h: 200 }],
+            R(4, [{ d: 120, stride: 70, tail: 70, sx: 1.04 }, { d: 120, stride: 90, tail: 110, sx: 1 }]),
+            [{ d: 280, by: 4.5, stride: 100, eyes: "squint", h: 120 }, { d: 200, by: 8.5, stride: 80, eyes: "wide", tail: 120, h: 300 }, { d: 120, by: 8, tail: 90 }],
+            R(3, [{ d: 120, stride: 70, sx: 1.04 }, { d: 120, stride: 90, sx: 1 }]),
+            [{ d: 280, by: 4, stride: 100, eyes: "squint" }, { d: 200, rot: 40, bx: x - 4, by: 0.5, stride: 40, tail: 30 }, { d: 200, rot: 0, bx: x, by: -1.5, stride: 0, tail: 0 },
+                { d: 0, free: false, gallop: false }, { d: 0, eyes: "dizzy", h: 600 }, { d: 120, eyes: "open", earL: 0, earR: 0 }, lie, { d: 200, look: 1, eyes: "half", h: 500 }], lick, go(x, 0));
+    } },
+    // trotting along, its hind legs go over the front edge: it scrabbles, claws marking the rim, and hauls itself up
+    { n: "hind legs slip off the rim", s: r => {
+        const x = of(r, 0.4);
+        return [{ d: 0, eyes: "open" }].concat(go(0, x, "trot"),
+            [{ d: 0, free: true }, { d: 120, rot: 38, by: 6, bx: x - 3, eyes: "wide", earL: -30, earR: 30, tail: 60, e: "in" }, put("p1", "claw", x + 7, 12, 0.8)],
+            R(5, [{ d: 70, stride: 45, tail: 30, rot: 36, p1o: 1 }, { d: 70, stride: -35, tail: 80, rot: 40 }]),
+            [{ d: 280, rot: 0, by: -1.5, bx: x, stride: 0, tail: 0, e: "over" }, { d: 0, free: false }, gone("p1", x + 7, 12, 200),
+                { d: 200, look: -1, hr: -6, h: 400 }, { d: 200, look: 1, hr: 6, h: 400 }, { d: 200, look: 0, hr: 0, eyes: "half", earL: 0, earR: 0 }, lie], lick, go(x, 0));
+    } },
     { n: "bunny hops", s: r => {
         const s = [{ d: 120, stand: 1, by: -1, hy: -1, eyes: "happy", tailUp: 1, face: 1 }], n = 6, x = of(r, 0.6);
         const hop = i => [{ d: 200, bx: Math.round(x * i / n), by: -2, stride: 30, sy: 1.05 }, { d: 120, by: -0.5, stride: -15, sy: 0.92 }];
@@ -360,14 +401,123 @@ const big = [
                 { d: 200, bx: -10, rot: 4, stride: -20, tail: 20, hr: 6, p2o: 1, p2y: 4, p2x: 22 }, { d: 200, bx: -6, rot: 0, stride: 0, by: -1.5, p2o: 0, p1y: 7, p1x: 4 });
         return s.concat(circle, [{ d: 200, bx: 0, hr: 0 }]);
     } },
-    { n: "sniffs along the island", s: r => {
-        let s = [{ d: 0, eyes: "half" }], from = 0;
-        for (let i = 1; i <= 4; i++) {
-            const x = of(r, i / 4.5);
-            s = s.concat(go(from, x), [{ d: 200, hy: 0.5, hr: -6 }], R(3, [{ d: 70, hx: -0.6 }, { d: 70, hx: 0 }]), [{ d: 120, hy: -1, hr: 0, h: 200 }]);
-            from = x;
-        }
-        return s.concat(sneeze("p1", from));
+    // a mug on the island: it sniffs the steam, rears up to look in, leans too far and goes in head first, hind legs
+    // kicking on the rim; it climbs out with foam on its head and shakes it off. The mug is drawn over the cat, so
+    // what is inside it is hidden; tilted 22° the cat still fits under the screen's top edge.
+    { n: "falls into the coffee", s: r => {
+        const m = of(r, 0.5), x = m + 5; // the mug's middle, and where the cat stops: its nose at the mug's wall
+        return [put("p1", "mug", m, 9.6, 1, 0, -1), put("p2", "steam", m, 3, 0.8), { d: 280, p1o: 1, p2o: 0.8, eyes: "open", look: -1, h: 400 }].concat(go(0, x),
+            [{ d: 200, hy: -1.5, eyes: "half", h: 200 }], R(3, [{ d: 70, hx: -0.6, p2y: 2.4 }, { d: 70, hx: 0, p2y: 3 }]),
+            [{ d: 200, rot: 12, by: -2.5, eyes: "open", lookY: 1, look: -1, h: 400 }, { d: 280, bx: m + 1, rot: -10, by: -3, e: "in" },
+                { d: 120, bx: m - 5.7, rot: -22, by: -3.5, eyes: "wide", earL: -25, earR: 25, tail: 30, p2o: 0, p1r: 8 },
+                put("p2", "spray", m, 4, 0.8), { d: 120, p2o: 1, p2y: 0, p2s: 1.6, p1r: -5 }, gone("p2", m + 3, -1, 200)],
+            R(4, [{ d: 70, stride: 40, tail: -30, p1r: 3 }, { d: 70, stride: -40, tail: 30, p1r: -3 }]),
+            [{ d: 120, stride: 0, tail: 0, p1r: 0, h: 500 },
+                put("p2", "foam", x + 7.5, 3.8, 0.9), { d: 280, bx: x, rot: 0, by: -1.5, hy: -1, eyes: "squint", earL: -15, earR: 15, p2o: 1, e: "over", h: 600 }],
+            R(3, [{ d: 70, hr: -14, p2x: x + 6.5, p2r: -14 }, { d: 70, hr: 14, p2x: x + 8.5, p2r: 14 }]),
+            [gone("p2", x + 24, 0, 200), { d: 120, hr: 0, eyes: "open", earL: 0, earR: 0, h: 300 }], R(2, [{ d: 120, mouth: 0.3, tongue: 1 }, { d: 120, mouth: 0, tongue: 0, eyes: "happy" }]),
+            [{ d: 280, p1o: 0, h: 600 }]);
+    } },
+
+    // ---- with the bar's own things: at holds each one's middle in the cat's x (null when it is hidden); the
+    // thing named by poke tilts by pokeR, so the real icon swings, tips or buzzes under the paw ----
+    { n: "bats the price tag", when: c => c.at.tag != null, s: (r, at) => {
+        const x = pawOn(at.tag + 8, 1); // its free end, away from the hole it swings on
+        return [{ d: 0, eyes: "open" }].concat(go(0, x), hang, [{ d: 0, poke: "tag", flick: 15 }],
+            R(3, [{ d: 70, paw: -25, pokeR: 16, hy: 2 }, { d: 120, paw: 12, pokeR: -6, hy: 1.5 }]), unhang,
+            [{ d: 200, pokeR: 10, look: 0.6 }, { d: 200, pokeR: -7, look: -0.5 }, { d: 200, pokeR: 4, look: 0.3 }, { d: 280, pokeR: 0, look: 0, flick: 0, h: 300 },
+                { d: 120, poke: "", eyes: "happy", lookY: 0, earL: 0, earR: 0, h: 500 }], lick);
+    } },
+    // the glass pushed to the table's edge, one slow shove at a time, eyes on you
+    { n: "pushes the coffee level over", when: c => c.at.batt != null, s: (r, at) => {
+        const x = pawOn(at.batt, -1);
+        return [{ d: 0, eyes: "open" }].concat(go(0, x), [{ d: 200, face: -1 }], hang,
+            [{ d: 0, poke: "batt" }, { d: 280, paw: -12, pokeR: -7, lookY: 0, look: 0, h: 500 }, { d: 280, paw: -20, pokeR: -13, h: 600 }, { d: 280, paw: -26, pokeR: -19, tail: 15, h: 700 }],
+            unhang, [{ d: 280, pokeR: 6, eyes: "wide", earL: -20, earR: 20, e: "over" }, { d: 200, pokeR: -3 }, { d: 200, pokeR: 0, h: 400 },
+                { d: 120, poke: "", look: -1, eyes: "half", earL: 0, earR: 0, tail: 0, h: 900 }], blink);
+    } },
+    { n: "taps along to the music", when: c => c.music && c.at.music != null, s: (r, at) => {
+        const x = pawOn(at.music, 1);
+        return [{ d: 0, eyes: "open" }].concat(go(0, x), hang, [{ d: 0, poke: "music" }, put("p1", "note", x + 2, 8, 0.7)],
+            R(3, [{ d: 200, paw: -18, pokeR: -12, hr: -8, tail: 25, eyes: "happy" }, { d: 200, paw: 8, pokeR: 8, hr: 8, tail: -25 }]),
+            [{ d: 280, p1o: 1, p1y: 1, p1x: x - 2, paw: -18, pokeR: -12, hr: -8 }, gone("p1", x - 6, -4, 280)],
+            R(2, [{ d: 200, paw: 8, pokeR: 8, hr: 8, tail: 25 }, { d: 200, paw: -18, pokeR: -12, hr: -8, tail: -25 }]),
+            unhang, [{ d: 200, pokeR: 0, hr: 0, tail: 0, h: 200 }, { d: 0, poke: "", h: 300 }], lick);
+    } },
+    // it meows down into the speaker; the speaker buzzes back
+    { n: "meows at the speaker", when: c => c.at.vol != null, s: (r, at) => {
+        const x = pawOn(at.vol, 1);
+        return [{ d: 0, eyes: "open" }].concat(go(0, x), [lie, { d: 200, hy: 1.5, lookY: 1, earL: 10, earR: -10, h: 300 }, { d: 200, mouth: 0.7, eyes: "shut", h: 400 }, { d: 120, mouth: 0, eyes: "open", h: 300 },
+            { d: 0, poke: "vol" }], R(5, [{ d: 70, pokeR: 13 }, { d: 70, pokeR: -13 }]),
+            [put("p1", "bang", x - 3, 4, 0.9), { d: 70, pokeR: 0, by: -4.5, hy: -1.5, lookY: 0, eyes: "wide", earL: -30, earR: 30, p1o: 1, flick: 25 }, { d: 200, by: 0, h: 400 }, gone("p1", x - 5, 2, 200)],
+            [{ d: 200, eyes: "squint", hy: 1.5, lookY: 1, h: 300 }, { d: 0, paw: 0, pawX: 0, pawY: 1, reach: 3, pawO: 1 }, { d: 120, reach: 14 }, { d: 70, paw: -30, pokeR: -14 }, { d: 120, paw: 0, pokeR: 6 }],
+            unhang, [{ d: 200, pokeR: 0, earL: 0, earR: 0, flick: 0, h: 200 }, { d: 0, poke: "", eyes: "half", lookY: 0, h: 600 }], blink);
+    } },
+    // the busy machine's gauge is warm: it curls up on the rim above it, heat shimmering up round it
+    { n: "naps on the warm gauge", when: c => c.at.gauge != null, s: (r, at) => {
+        const x = Math.round(at.gauge - 15);
+        // the room above the rim is 10 px: the heat and the z go beside it, not over it; the gauge rocks with its purr
+        return [{ d: 0, eyes: "open" }].concat(go(0, x), [lie, { d: 200, hy: 1, lookY: 1, h: 300 }, put("p1", "steam", x + 33, 9, 1.1), { d: 280, p1o: 0.8, p1y: 6, eyes: "half", lookY: 0 },
+            { d: 280, eyes: "happy", hy: 0.5, tail: -20, h: 400 }, put("p2", "z", x - 2, 7, 1), { d: 280, eyes: "shut", p2o: 1, p2y: 5, p2x: x - 4, poke: "gauge" }],
+            R(3, [{ d: 280, sy: 1.05, pokeR: 4, p1y: 5, p1s: 1.2 }, { d: 280, sy: 1, pokeR: -2, p1y: 6, p1s: 1.1, h: 400 }]),
+            [gone("p2", x - 8, 3, 280), { d: 280, p1o: 0, pokeR: 0, eyes: "half", h: 500 }, { d: 200, poke: "", tail: 0, hy: 0, eyes: "open" }]);
+    } },
+    // the battery's own mug: it leans in to look and goes in head first. Bar.qml draws a copy of the mug over the
+    // cat while poke is "dunk", so the head is under the coffee and only the back half shows, hind legs kicking
+    { n: "dunks into the coffee", when: c => c.at.mug != null, s: (r, at) => {
+        const m = at.mug, x = Math.round(m - 4), rim = 24;
+        return [{ d: 0, eyes: "open" }].concat(go(0, x), [{ d: 200, hy: 1.5, lookY: 1, look: -1, h: 300 }], R(3, [{ d: 70, hx: -0.6 }, { d: 70, hx: 0 }]),
+            [{ d: 200, rot: -18, by: -1, eyes: "half", h: 400 }, { d: 0, free: true, gallop: true, poke: "dunk" },
+                { d: 200, rot: -88, bx: m - 9.5, by: rim - 18.5, stride: -10, sx: 1.1, sy: 0.8, hy: 0, hx: 0, eyes: "wide", earL: -25, earR: 25, tail: 0, e: "in" },
+                put("p2", "spray", m, rim - 1, 0.8), { d: 120, p2o: 1, p2y: rim - 6, p2s: 1.6 }, gone("p2", m + 3, rim - 8, 200)],
+            R(5, [{ d: 70, stride: 25, tail: -40 }, { d: 70, stride: -45, tail: 40 }]), // head down, so stride 0 sticks the hind legs out sideways; stretched thin, they clear the body
+            [{ d: 120, stride: -10, tail: 0, h: 600 }, put("p2", "foam", x + 7.5, 3.8, 0.9),
+                { d: 280, rot: 0, bx: x, by: -1.5, stride: 0, sx: 1, sy: 1, eyes: "squint", earL: -15, earR: 15, p2o: 1, e: "over" }, { d: 0, free: false, gallop: false, poke: "", h: 500 }],
+            R(3, [{ d: 70, hr: -14, p2x: x + 6.5, p2r: -14 }, { d: 70, hr: 14, p2x: x + 8.5, p2r: 14 }]),
+            [gone("p2", x + 24, 0, 200), { d: 120, hr: 0, eyes: "open", earL: 0, earR: 0, h: 300 }], lick, go(x, 0));
+    } },
+    // a paw dipped in the battery's coffee and licked clean: bitter
+    { n: "dips a paw in the coffee", when: c => c.at.mug != null, s: (r, at) => {
+        const x = pawOn(at.mug, 1), dip = 16;
+        return [{ d: 0, eyes: "open" }].concat(go(0, x), hang, [{ d: 280, reach: dip, h: 300 }], R(2, [{ d: 200, reach: dip - 3 }, { d: 200, reach: dip }]), unhang,
+            [put("p1", "drip", x + 5.6, 14, 0.5), { d: 120, p1o: 1 }, gone("p1", x + 5.6, 26, 280), { d: 0, paw: 125, pawX: 2.5, pawY: 2, reach: 5.5 }, { d: 200, pawO: 1, hy: -1.5, lookY: 0, eyes: "half" }],
+            R(3, [{ d: 120, mouth: 0.3, tongue: 1 }, { d: 120, mouth: 0.15, tongue: 0.4 }]),
+            [{ d: 120, tongue: 0, mouth: 0 }, { d: 120, eyes: "squint", earL: -25, earR: 25, mouth: 0.5, hr: -8, h: 500 }, { d: 200, mouth: 0, hr: 0 }],
+            R(3, [{ d: 70, paw: 100, pawX: 4 }, { d: 70, paw: 150, pawX: 1 }]), [{ d: 200, pawO: 0, hy: 0, eyes: "open", earL: 0, earR: 0, h: 300 }], blink);
+    } },
+    // hooks the tag's free end, lifts it high and lets go: it swings itself out
+    { n: "lifts the tag and lets it drop", when: c => c.at.tag != null, s: (r, at) => {
+        const x = pawOn(at.tag + 8, 1);
+        return [{ d: 0, eyes: "open" }].concat(go(0, x), hang, [{ d: 0, poke: "tag" }, { d: 280, paw: -5, reach: 12.5, pokeR: -14, h: 200 }, { d: 280, paw: -10, reach: 11, pokeR: -30, eyes: "wide", h: 500 }],
+            [{ d: 70, paw: 10, reach: 14, eyes: "open" }, { d: 200, pokeR: 22, e: "in" }, { d: 200, pokeR: -16, look: 0.6, reach: 3 }, { d: 0, pawO: 0, reach: 8, pawY: 0 },
+                { d: 200, pokeR: 11, look: -0.5 }, { d: 200, pokeR: -7, look: 0.4 }, { d: 200, pokeR: 4, look: -0.2 }, { d: 280, pokeR: 0, look: 0, h: 200 },
+                { d: 0, poke: "" }, { d: 120, eyes: "happy", lookY: 0, earL: 0, earR: 0, h: 500 }], blink);
+    } },
+    // taps the gauge's glass like someone checking a stuck needle, puzzles, then taps harder
+    { n: "taps the gauge glass", when: c => c.at.gauge != null, s: (r, at) => {
+        const x = pawOn(at.gauge, 1);
+        return [{ d: 0, eyes: "open" }].concat(go(0, x), hang, [{ d: 0, poke: "gauge" }],
+            R(2, [{ d: 70, reach: 16, pokeR: 4 }, { d: 120, reach: 13, pokeR: -2, h: 200 }]),
+            [{ d: 120, pokeR: 0, hr: 14, earL: 10, earR: -20, h: 300 }, put("p1", "q", x + 2, 6, 0.8), { d: 200, p1o: 1, p1y: 4.5, h: 500 }, { d: 200, p1o: 0, hr: 0, earL: 0, earR: 0, eyes: "slit" }],
+            R(3, [{ d: 70, reach: 17, pokeR: 12, hy: 2 }, { d: 70, reach: 13, pokeR: -10, hy: 1.5 }]),
+            [{ d: 120, pokeR: 6 }, { d: 120, pokeR: -3 }, { d: 200, pokeR: 0 }], unhang, [{ d: 0, poke: "" }, { d: 120, eyes: "happy", lookY: 0, h: 500 }], blink);
+    } },
+    // with music on, an ear laid on the speaker, which hums against it
+    { n: "listens at the speaker", when: c => c.music && c.at.vol != null, s: (r, at) => {
+        const x = pawOn(at.vol, 1), hum = R(4, [{ d: 120, pokeR: 4, sy: 1.02, tail: 15 }, { d: 120, pokeR: -4, sy: 1, tail: -15 }]);
+        return [{ d: 0, eyes: "open" }].concat(go(0, x), [lie, { d: 280, hy: 2, hr: -22, lookY: 1, earL: 20, h: 300 }, { d: 0, poke: "vol", eyes: "happy" }, put("p1", "note", x + 3, 9, 0.6)],
+            hum, [{ d: 280, p1o: 1, p1y: 4, p1x: x + 1 }, gone("p1", x - 2, 0, 280)], hum,
+            [{ d: 200, pokeR: 0, hy: 0, hr: 0, earL: 0, tail: 0, eyes: "half", lookY: 0 }, { d: 0, poke: "", h: 500 }], blink);
+    } },
+    // a note rises off the playing music; it watches it climb and leaps for it
+    { n: "catches a note", when: c => c.music && c.at.music != null, s: (r, at) => {
+        const n = at.music, x = Math.round(n - 5.6);
+        return [{ d: 0, eyes: "open" }].concat(go(0, x), [lie, { d: 0, poke: "music" }, put("p1", "note", n, 24, 0.8), { d: 200, pokeR: -10, p1o: 1, p1y: 20, lookY: 1 }, { d: 200, pokeR: 6 },
+            { d: 200, pokeR: 0, h: 100 }, { d: 0, poke: "" }, { d: 280, p1y: 15, p1x: n + 2, eyes: "wide", lookY: 0.5, e: "lin" },
+            { d: 280, p1y: 10, p1x: n - 1, lookY: 0, earL: 10, earR: -10, e: "lin" }, { d: 280, p1y: 6, p1x: n + 1, lookY: -1, eyes: "slit", e: "lin" }],
+            wig(x), [{ d: 0, paw: 180, pawX: 0, pawY: 0, reach: 3 }, { d: 200, by: -3, stand: 1, stride: 30, sy: 1.1, pawO: 1, reach: 8, p1y: 3, e: "out" },
+                put("p2", "sparkle", n, 3, 0.4), { d: 120, p1o: 0, p2o: 1, p2s: 0.9, eyes: "happy" }, { d: 200, by: 0, stand: 0, stride: 0, sy: 1, reach: 3, p2o: 0 }, { d: 0, pawO: 0, reach: 8 }],
+            heart("p1"), [{ d: 0, lookY: 0, earL: 0, earR: 0, h: 300 }], go(x, 0));
     } },
     { n: "zoomies into the clock", s: r => {
         const x = of(r, 0.6);
@@ -511,6 +661,11 @@ const big = [
 function ell(cx, cy, rx, ry) {
     return `M${cx - rx} ${cy}A${rx} ${ry} 0 1 0 ${cx + rx} ${cy}A${rx} ${ry} 0 1 0 ${cx - rx} ${cy}Z`;
 }
+// the tongue, out by t (0..1), its tip curled up towards the nose by k (0..1) as it laps
+function tongueD(t, k) {
+    const L = 0.5 + 1.7 * t, y = 10.4 + L, c = k * t;
+    return `M3.9 10.4C4 ${y - 0.6} 3.6 ${y} ${2.9 - c} ${y - 0.8 * c}C${2.2 - 1.2 * c} ${y - 0.2 - 1.4 * c} 1.9 ${y - L / 2} 2 10.4Z`;
+}
 const none = "M0 0";
 
 // the eyes, in the head's own pixels: { line (stroked), iris, pupil, shine } as SVG paths
@@ -558,10 +713,13 @@ const props = {
     sparkle: [{ f: "#f2c14e", d: "M0 -2L0.5 -0.5L2 0L0.5 0.5L0 2L-0.5 0.5L-2 0L-0.5 -0.5Z" }],
     note: [{ s: cream, w: 1.3, d: "M0.6 -2.4V1.2M0.6 -2.4Q1.8 -1.8 1.6 -0.8" }, { s: ink, w: 0.5, d: "M0.6 -2.4V1.2M0.6 -2.4Q1.8 -1.8 1.6 -0.8" }, { f: ink, d: ell(-0.2, 1.3, 0.9, 0.65) }],
     drop: [{ f: "#6aa6d8", d: "M0 -2Q1.4 0 1.4 0.8A1.4 1.4 0 0 1 -1.4 0.8Q-1.4 0 0 -2Z" }],
+    drip: [{ f: "#6b4226", d: "M0 -2Q1.4 0 1.4 0.8A1.4 1.4 0 0 1 -1.4 0.8Q-1.4 0 0 -2Z" }],
     spray: [{ f: "#bbdcebf5", d: ell(-1, -0.6, 0.35, 0.35) + ell(-1.6, 0.4, 0.3, 0.3) + ell(-0.6, 0.6, 0.25, 0.25) }],
     snow: [{ s: "#7fa6c8", w: 0.9, d: "M0 -1.8V1.8M-1.56 -0.9L1.56 0.9M-1.56 0.9L1.56 -0.9" }, { s: "#ffffff", w: 0.45, d: "M0 -1.8V1.8M-1.56 -0.9L1.56 0.9M-1.56 0.9L1.56 -0.9" }],
     leaf: [{ f: "#d9782d", d: "M-1.8 1.4Q-1.8 -1.6 1.8 -1.4Q1.8 1.6 -1.8 1.4Z" }, { s: "#9c4f1a", w: 0.3, d: "M-1.8 1.4L1 -0.8" }],
     laser: [{ f: "#55ff3b30", d: ell(0, 0, 1.5, 1.5) }, { f: "#ff3b30", d: ell(0, 0, 0.7, 0.7) }],
+    mug: [{ f: "#f1e4cf", s: "#8a6a4a", w: 0.5, d: "M-5 -5H5L4.3 4.3Q4.1 5.4 3 5.4H-3Q-4.1 5.4 -4.3 4.3Z" }, { s: "#f1e4cf", w: 1.2, d: "M4.9 -2.8Q8 -2.8 7.6 0.2Q7.2 2.8 4.4 2.6" }, { s: "#6b4226", w: 1, d: "M-4.5 -4.4H4.5" }],
+    foam: [{ f: "#f4ead8", d: ell(-1.4, 0.3, 1.6, 1.1) + ell(0.4, -0.4, 1.9, 1.4) + ell(1.9, 0.4, 1.1, 0.8) }, { f: "#e2cfae", d: ell(0.6, 0.6, 1.6, 0.5) }],
     cup: [{ f: "#f1e4cf", s: "#8a6a4a", w: 0.3, d: "M-1.6 -1.4H1.6L1.2 1.4H-1.2Z" }, { s: "#f1e4cf", w: 0.5, d: "M1.5 -0.8Q2.6 -0.6 1.35 0.6" }, { s: "#6b4226", w: 0.5, d: "M-1.4 -1.1H1.4" }],
     steam: [{ s: "#ccffffff", w: 0.45, d: "M-0.6 1.6Q-1.2 0.6 -0.4 -0.2Q0.4 -1 -0.2 -2M0.8 1.6Q0.2 0.6 1 -0.2Q1.8 -1 1.2 -2" }],
     feather: [{ f: "#e9e3d6", d: "M-2.2 1.6Q-1.6 -1.6 2.2 -1.8Q0.8 1.2 -2.2 1.6Z" }, { s: "#a89f8c", w: 0.3, d: "M-2.6 2L1.2 -1" }],
@@ -592,7 +750,7 @@ function check() {
     const all = moves.concat(Object.values(special)), sized = [];
     for (const m of big)
         for (const r of [400, 80])
-            sized.push({ n: m.n + " @" + r, s: m.s(r), r });
+            sized.push({ n: m.n + " @" + r, s: m.s(r, { tag: of(r, 0.3), batt: 15, vol: of(r, 0.45), gauge: of(r, 0.6), music: of(r, 0.8), mug: -14 }), r });
     for (const m of all.concat(sized))
         for (const s of m.s)
             for (const k in s) {
@@ -611,7 +769,7 @@ function check() {
             }
     if (moves.length !== 64)
         bad.push(moves.length + " moves, not 64");
-    if (big.length !== 50)
-        bad.push(big.length + " big moves, not 50");
+    if (big.length !== 63)
+        bad.push(big.length + " big moves, not 63");
     return bad;
 }
