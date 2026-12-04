@@ -136,6 +136,13 @@ in
   # ==========================================================================
   networking.hostName = "lk";
   networking.networkmanager.enable = true;
+  # The RTL8922AE (rtw89) loses beacons and drops off in power save: keep the radio and its PCIe link awake.
+  # Costs a little battery; drop these if a newer kernel fixes the driver.
+  networking.networkmanager.wifi.powersave = false;
+  boot.extraModprobeConfig = ''
+    options rtw89_core disable_ps_mode=Y
+    options rtw89_pci disable_aspm_l1=Y disable_aspm_l1ss=Y
+  '';
   # crema: notice a café Wi-Fi login page (captive portal); asks GNOME's check server every 5 minutes
   networking.networkmanager.settings.connectivity = {
     uri = "http://nmcheck.gnome.org/check_network_status.txt";
@@ -299,6 +306,8 @@ in
     inputs.quickshell.packages.${system}.default # Quickshell (`qs`)
     brightnessctl # crema brightness slider and keys
     fuzzel # `caelestia emoji` and clipboard delete (SUPER+., SUPER+ALT+V)
+    pkgsUnstable.cider-2 # Apple Music, SUPER+M (unfree: Cider is paid)
+    planify # to-do list, SUPER+R
     # `caelestia` CLI on PATH (keybinds, scheme), plus our own schemes from ./caelestia-schemes
     (inputs.caelestia-cli.packages.${system}.default.overrideAttrs (old: {
       postInstall = (old.postInstall or "") + "\n" + ''

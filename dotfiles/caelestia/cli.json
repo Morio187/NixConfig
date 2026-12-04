@@ -3,5 +3,44 @@
         "postHook": "dconf write /org/gnome/desktop/interface/gtk-theme \"'adw-gtk3$([ \"$SCHEME_MODE\" = dark ] && echo -dark)'\"; caelestia-icons",
         "iconTheme": "Caelestia",
         "enableTerm": false
+    },
+    "toggles": {
+        "music": {
+            "spotify": {
+                "enable": false
+            },
+            "feishin": {
+                "enable": false
+            },
+            "cider": {
+                "enable": true,
+                "match": [
+                    {
+                        "class": "Cider"
+                    }
+                ],
+                "command": [
+                    "cider-2"
+                ],
+                "move": true
+            }
+        },
+        "todo": {
+            "todoist": {
+                "enable": false
+            },
+            "planify": {
+                "enable": true,
+                "match": [
+                    {
+                        "class": "io.github.alainm23.planify"
+                    }
+                ],
+                "command": [
+                    "io.github.alainm23.planify"
+                ],
+                "move": true
+            }
+        }
     }
 }

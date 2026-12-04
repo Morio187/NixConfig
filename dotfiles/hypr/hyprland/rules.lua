@@ -150,7 +150,7 @@ tagged_rule(communication_app_tag, {
     "whatsapp"                 -- Whatsapp
 }, "class")
 tagged_rule(todo_app_tag, {
-    "todoist" -- Todoist
+    "todoist|io.github.alainm23.planify" -- Todoist, Planify
 }, "class")
 
 
