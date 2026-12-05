@@ -8,7 +8,8 @@ import qs.components
 
 // Status notifier tray as a sugar caddy: the icons are packets standing in it, and the caddy folds
 // shut to save room, its front showing how many are inside. Click the caddy to open or shut it.
-// In the open caddy, left click activates an icon and right click opens its menu.
+// In the open caddy, left click activates an icon, right click presses the app's own Quit entry
+// (the menu opens instead when it has none), and middle click opens its menu.
 Row {
     id: root
 
@@ -88,14 +89,25 @@ Row {
 
                     width: 28
                     height: Theme.barHeight - 8
-                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                     onClicked: ev => {
-                        if (ev.button === Qt.LeftButton && !modelData.onlyMenu) {
+                        const quit = ev.button === Qt.RightButton
+                            ? opener.children.values.find(e => !e.isSeparator && e.enabled && /\b(quit|exit)\b/i.test(e.text))
+                            : undefined;
+                        if (quit) {
+                            quit.triggered();
+                        } else if (ev.button === Qt.LeftButton && !modelData.onlyMenu) {
                             modelData.activate();
                         } else if (modelData.hasMenu) {
                             const p = mapToItem(null, 0, height + 6);
                             modelData.display(QsWindow.window, p.x, p.y);
                         }
+                    }
+
+                    // keeps the menu's entries loaded so right click can find Quit
+                    QsMenuOpener {
+                        id: opener
+                        menu: tap.modelData.menu
                     }
 
                     IconImage {

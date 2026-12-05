@@ -143,7 +143,7 @@ Also read `PRODUCT.md` (goals and constraints) and `DESIGN.md` (the design syste
   - **Launcher prefixes:** `!` runs a command with `sh`, `?` searches in Firefox.
 - **Round 4, batch 2** (2026-12-02):
   - **Split-flap clock** (`components/FlapDigit.qml`, used in `modules/bar/Bar.qml`). It has an inline `component Half`; that worked on the live hot reload because the file was new. A later edit to it only showed after `touch shell.qml`: hot reload may keep an edited file under `components/` until the root file changes.
-  - **Sugar caddy** (`modules/bar/Tray.qml`): the tray folds shut behind a caddy with the item count; click to open.
+  - **Sugar caddy** (`modules/bar/Tray.qml`): the tray folds shut behind a caddy with the item count; click to open. Right click triggers the app's own dbusmenu Quit/Exit entry via `QsMenuOpener`, middle click opens the menu; platform menus need `//@ pragma UseQApplication` in `shell.qml` (applies on the next shell start).
   - **Pour rate** (`modules/bar/PourRate.qml`): runs only while the network slot is hovered.
   - **Orders page** (`modules/control/OrdersPage.qml`): `top -b -n 2 -d 0.5`, second frame only (the header match is `^ *PID +USER`, or awk's own command line matches). Grouped by program; interpreters (python, node, bun…) are named by their script. End = `kill -TERM` on the group after a second tap; session parts have no End.
   - **Grounds page** (`modules/control/GroundsPage.qml`): store size by `nix path-info --all -s` (about 5 s; `du` takes 41 s). Knock out opens `foot` with `sudo nix-collect-garbage --delete-older-than 14d`.

@@ -1,3 +1,4 @@
+//@ pragma UseQApplication
 //@ pragma DefaultEnv QSG_RENDER_LOOP=threaded
 //@ pragma DefaultEnv QS_NO_RELOAD_POPUP=1
 
