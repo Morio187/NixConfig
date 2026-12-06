@@ -52,6 +52,7 @@ ColumnLayout {
         color: Theme.c.raised
 
         CafeCat {
+            id: booth
             x: 20
             y: 120 - 16 * scale - 14
             scale: 3
@@ -109,6 +110,25 @@ ColumnLayout {
                     text: root.wished ? "Unwish" : full ? `Wishlist full · ${S.WISH}` : `Wish · ${S.WISHED}× odds`
                     enabled: root.wished || !full
                     onClicked: Svc.Wardrobe.wishFor(root.skin.id)
+                }
+                ClubButton { // the roastery
+                    visible: root.won && !root.riddle
+                    text: `Roast ${S.ROAST} → shiny`
+                    enabled: (Svc.Wardrobe.owned[root.skin.id] ?? 0) > S.ROAST
+                    onClicked: Svc.Wardrobe.roast(root.skin.id)
+                }
+                ClubButton { // the photo booth: the cat alone, into the screenshots folder
+                    visible: root.won
+                    text: "Photo"
+                    onClicked: {
+                        const f = `${Svc.Capture.dir}/crema-${root.skin.id}-${Date.now()}.png`;
+                        booth.grabToImage(r => Svc.Notifs.fake(r.saveToFile(f) ? "Photo saved" : "Photo not saved", f, "Café club", null));
+                    }
+                }
+                ClubButton { // the second cat, napping on the bar
+                    visible: root.won && Svc.Club.catLevel >= 10
+                    text: Svc.Club.second === root.skin.id ? "Off the bar" : "Second cat"
+                    onClicked: Svc.Club.setSecond(root.skin.id)
                 }
                 ClubButton {
                     visible: root.shinyWon

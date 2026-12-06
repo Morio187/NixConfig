@@ -120,7 +120,7 @@ Item {
         enabled: root.phase === "in" || root.phase === "stay"
         cursorShape: Qt.PointingHandCursor
         onClicked: {
-            Club.visit(root.rare);
+            Club.visit(root.rare, root.kind);
             hello.restart();
             stay.stop();
             root.leave();

@@ -716,11 +716,30 @@ Scope {
             }
             onWardrobe: Svc.State.show("control", "wardrobe")
         }
+        // from cat level 10, a second cat naps just left of the first, in the skin the collection picked
+        CafeCat {
+            id: second
+            skinId: Svc.Club.second
+            visible: skinId !== "" && Svc.Club.catLevel >= 10
+            alive: false
+            fx: false
+            x: cat.x - width + 2
+            y: cat.y
+        }
+        // a bar prop bought in the back room, left of the cats
+        PropShape {
+            id: prop
+            kind: Svc.Club.placed
+            visible: kind !== ""
+            scale: 1.5
+            x: (second.visible ? second.x : cat.x) - 8
+            y: cat.y + cat.height - 5
+        }
         // now and then a bird, a mouse or a butterfly on the island's rim, between its left end and the cat
         Visitor {
             id: visitor
             from: right.x + 6
-            to: cat.x - width - 4
+            to: (Svc.Club.placed ? prop.x - 16 : second.visible ? second.x : cat.x) - width - 4
             y: Theme.barTop - height
         }
         // the battery's mug again, over the cat, while it is in it head first: its wall hides the head, so only

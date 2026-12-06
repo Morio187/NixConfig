@@ -22,7 +22,16 @@ Singleton {
     readonly property int level: C.levelOf(a.xp, C.need)
     readonly property real levelFrac: (a.xp - C.need(level)) / (C.need(level + 1) - C.need(level))
     readonly property int toNext: C.need(level + 1) - a.xp
-    readonly property string title: C.titleAt(level)
+    readonly property string title: C.titleAt(level) + (a.stars ? " " + "★".repeat(a.stars) : "")
+    readonly property int stars: a.stars // prestige: each a reset from level 30
+    readonly property string catName: a.catName
+    readonly property var regulars: a.regulars // visits per visitor kind
+    readonly property var furniture: a.furniture // bought bar props
+    readonly property string placed: a.placed // the one beside the cat
+    readonly property string second: a.second // the second cat's skin
+    readonly property real fishAt: a.fishAt // the last cast, ms
+    readonly property int happyHour: C.happyOf(day)
+    property bool happy: false // happy hour is on: double XP
     readonly property int catXp: a.catXp
     readonly property int catLevel: C.levelOf(a.catXp, C.catNeed)
     readonly property real catFrac: (a.catXp - C.catNeed(catLevel)) / (C.catNeed(catLevel + 1) - C.catNeed(catLevel))
@@ -154,7 +163,7 @@ Singleton {
     // ---- the things that happen ----
     function gain(n: int): void {
         const was = level;
-        a.xp += n;
+        a.xp += happy ? 2 * n : n;
         for (let L = was + 1; L <= level; L++) {
             const p = C.perks(L);
             Svc.Wardrobe.earn(p.beans);
@@ -223,8 +232,16 @@ Singleton {
         count(holiday ? "holidayBuys" : "buys", 1);
     }
     // a visitor on the bar was greeted (Visitor.qml); the rare one is the courier, with a tin
-    function visit(rare: bool): void {
+    function visit(rare: bool, kind: string): void {
         count("visitors", 1);
+        if (kind) { // a regular: a heart every 10 visits, beans for each
+            const n = (a.regulars[kind] ?? 0) + 1, h = C.hearts(n);
+            a.regulars = Object.assign({}, a.regulars, { [kind]: n });
+            if (h > C.hearts(n - 1)) {
+                Svc.Wardrobe.earn(50 * h);
+                Svc.Notifs.fake(`The ${kind} is a regular`, `${"♥".repeat(h)} · ${50 * h} beans for coming back.`, "Café club", clubLink("backroom"));
+            }
+        }
         cheer(8);
         catGain(10);
         gain(5);
@@ -239,6 +256,52 @@ Singleton {
             }
             Svc.Notifs.fake("The courier came by", next ? `It left a café tin and a letter from ${C.writers[next.from].name}.` : "It left a café tin on the counter.", "Café club", clubLink(next ? "letters" : "tins"));
         }
+    }
+    function nameCat(s: string): void {
+        a.catName = s.trim().slice(0, 16);
+        Qt.callLater(save);
+    }
+    function prestigeUp(): void {
+        if (level < C.PRESTIGE)
+            return;
+        a.stars += 1;
+        a.xp = 0;
+        Svc.Wardrobe.earn(1000);
+        Svc.Notifs.fake(`A star · ${"★".repeat(a.stars)}`, "Back to level 1, with 1,000 beans and a star by your title.", "Café club", clubLink("profile"));
+        Qt.callLater(save);
+    }
+    // fishing: a cast an hour; the back room times the bite
+    function cast(): bool {
+        if (Date.now() - a.fishAt < 3600000)
+            return false;
+        a.fishAt = Date.now();
+        Qt.callLater(save);
+        return true;
+    }
+    function reel(): var {
+        const tin = Math.random() < 0.05, beans = tin ? 0 : 5 + Math.floor(Math.random() * 36);
+        if (tin)
+            Svc.Wardrobe.give("main", 1);
+        else
+            Svc.Wardrobe.earn(beans);
+        count("fish", 1);
+        return { tin, beans };
+    }
+    function buyFurniture(id: string): void {
+        const f = C.furniture.find(x => x.id === id);
+        if (!f || a.furniture.includes(id) || !Svc.Wardrobe.spend(f.price))
+            return;
+        a.furniture = a.furniture.concat([id]);
+        a.placed = id;
+        Qt.callLater(save);
+    }
+    function place(id: string): void {
+        a.placed = a.placed === id ? "" : id;
+        Qt.callLater(save);
+    }
+    function setSecond(id: string): void {
+        a.second = a.second === id ? "" : id;
+        Qt.callLater(save);
     }
     function jarPut(n: int): void {
         if (n > 0 && Svc.Wardrobe.spend(n)) {
@@ -324,6 +387,15 @@ Singleton {
         if ((a.stats.deskMin ?? 0) % 5 === 0)
             catGain(1);
         cheer(-0.5);
+        const h = new Date().getHours() === happyHour;
+        if (h && !happy)
+            Svc.Notifs.fake("Happy hour", "Double XP until the hour is up.", "Café club", clubLink("tins"));
+        happy = h;
+        if (a.rainDay !== day && Svc.Weather.ok && Svc.Weather.code >= 51) { // WMO 51 and up: drizzle, rain, snow, storms
+            a.rainDay = day;
+            Svc.Wardrobe.give("main", 1);
+            Svc.Notifs.fake("A rainy-day tin", "Wet out there. A café tin, on the house, once a wet day.", "Café club", clubLink("tins"));
+        }
         streakTins();
         holidayTins();
         week();
@@ -428,6 +500,14 @@ Singleton {
             property string orderId: ""
             property int orderBase: 0 // its stat then
             property bool orderPaid: false
+            property string catName: ""
+            property int stars: 0
+            property string rainDay: ""
+            property var regulars: ({})
+            property var furniture: []
+            property string placed: ""
+            property string second: ""
+            property real fishAt: 0
             property var letters: [] // { i, day, read }, in the order the courier brought them (Club.js letters)
         }
     }

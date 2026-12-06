@@ -130,6 +130,14 @@ Singleton {
         }
     }
     // a skin that comes without a tin (a secret, Club.qml)
+    function roast(id: string): bool { // the roastery: ROAST plain copies over the one kept for one shiny
+        if ((a.owned[id] ?? 0) <= S.ROAST)
+            return false;
+        a.owned = Object.assign({}, a.owned, { [id]: a.owned[id] - S.ROAST });
+        a.shinies = Object.assign({}, a.shinies, { [id]: (a.shinies[id] ?? 0) + 1 });
+        Qt.callLater(save);
+        return true;
+    }
     function grant(id: string): void {
         if (has(id) || !S.byId[id])
             return;

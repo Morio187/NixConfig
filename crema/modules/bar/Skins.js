@@ -933,6 +933,7 @@ function roll(pool, rand, since, wish) {
 
 // ---- trade-in: TRADE spare copies of one tier for a café-tin skin of the tier above ----
 const TRADE = 5;
+const ROAST = 10; // plain copies the roastery turns into one shiny
 // a tier's spare copies: all but one plain copy of each skin; shiny copies never count
 function spares(owned, shinies, tier) {
     return list.filter(s => s.tier === tier).map(s => ({ id: s.id, n: Math.max(0, (owned[s.id] || 0) - (shinies[s.id] || 0) - 1) })).filter(x => x.n > 0);

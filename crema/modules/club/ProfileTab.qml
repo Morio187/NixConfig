@@ -96,7 +96,7 @@ ColumnLayout {
                 Txt {
                     Layout.fillWidth: true
                     display: true
-                    text: `The cat is ${Svc.Club.moodName}`
+                    text: `${Svc.Club.catName || "The cat"} is ${Svc.Club.moodName}`
                     font.pixelSize: Theme.size.title
                     font.weight: Font.Medium
                 }
@@ -113,6 +113,23 @@ ColumnLayout {
                 text: (Svc.Club.nextMove ? `Learns "${Svc.Club.nextMove.n}" at level ${Svc.Club.nextMove.lv}` : "Knows every trick") + " · a tin every fifth level"
                 color: Theme.c.inkSoft
                 font.pixelSize: Theme.size.small
+            }
+            TextInput { // its name, saved on Enter or leaving the field
+                Layout.fillWidth: true
+                text: Svc.Club.catName
+                maximumLength: 16
+                color: Theme.c.ink
+                selectionColor: Theme.c.accentSoft
+                selectedTextColor: Theme.c.ink
+                font.family: Theme.ui
+                font.pixelSize: Theme.size.small
+                onEditingFinished: Svc.Club.nameCat(text)
+                Txt {
+                    visible: !parent.text && !parent.activeFocus
+                    text: "Name the cat…"
+                    color: Theme.c.inkSoft
+                    font.pixelSize: Theme.size.small
+                }
             }
             RowLayout {
                 Layout.fillWidth: true

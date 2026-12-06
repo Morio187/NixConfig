@@ -171,3 +171,17 @@ const letters = [
     ["crumb", "I traded the packet from across the river for a thimble. I sleep in it now. If I seem well rested, that's why."],
     ["all", "All of us at once, because the courier says one letter is cheaper. Thank you for keeping the counter open. We'll keep coming by."]
 ].map(([from, body]) => ({ from, body }));
+
+// ---- the back room and the odd extras ----
+// happy hour: one hour a day, 15, 16 or 17 o'clock, picked from the date so it stays put all day
+function happyOf(day) {
+    let h = 0;
+    for (const c of day)
+        h = (h * 31 + c.charCodeAt(0)) % 997;
+    return 15 + h % 3;
+}
+// a visitor kind's hearts: one every 10 visits, five at most
+const hearts = n => Math.min(5, Math.floor(n / 10));
+const PRESTIGE = 30; // the level a star resets from
+const furniture = [["yarn", "Yarn ball", 300], ["box", "Cardboard box", 300], ["lantern", "Lantern", 500], ["balloon", "Balloon", 600], ["crown", "Crown", 1500]]
+    .map(([id, name, price]) => ({ id, name, price }));

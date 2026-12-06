@@ -20,6 +20,7 @@ LazyLoader {
         { key: "trade", icon: "swap_horiz", title: "Trade-in" },
         { key: "accessories", icon: "checkroom", title: "Accessories" },
         { key: "letters", icon: "mail", title: "Letters" },
+        { key: "backroom", icon: "door_back", title: "Back room" },
         { key: "achievements", icon: "emoji_events", title: "Achievements" },
         { key: "themes", icon: "palette", title: "Café themes" },
         { key: "profile", icon: "badge", title: "Profile" }
@@ -162,7 +163,7 @@ LazyLoader {
                     x: 32
                     y: 28
                     width: detail.width - 64
-                    sourceComponent: ({ tins: tins, quests: quests, collection: collection, sets: sets, trade: trade, accessories: accessories, letters: letters, achievements: achievements, themes: themes, profile: profile })[Svc.State.clubTab] ?? tins
+                    sourceComponent: ({ tins: tins, quests: quests, collection: collection, sets: sets, trade: trade, accessories: accessories, letters: letters, backroom: backroom, achievements: achievements, themes: themes, profile: profile })[Svc.State.clubTab] ?? tins
                     onSourceComponentChanged: detail.contentY = 0
                 }
             }
@@ -174,6 +175,7 @@ LazyLoader {
             Component { id: trade; TradeTab {} }
             Component { id: accessories; AccessoriesTab {} }
             Component { id: letters; LettersTab {} }
+            Component { id: backroom; BackRoomTab {} }
             Component { id: achievements; AchievementsTab {} }
             Component { id: themes; ThemesTab {} }
             Component { id: profile; ProfileTab {} }

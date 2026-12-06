@@ -36,6 +36,7 @@ ColumnLayout {
     Txt {
         Layout.fillWidth: true
         text: `Epic or better within ${S.PITY} tins of each kind · one in ${S.SHINY} comes out shiny`
+            + ` · happy hour ${Svc.Club.happyHour}:00, double XP` + (Svc.Club.happy ? " · on now" : "") + " · a free tin on a wet day"
         color: Theme.c.inkSoft
         font.pixelSize: Theme.size.small
     }
