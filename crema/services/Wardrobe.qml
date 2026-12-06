@@ -131,10 +131,11 @@ Singleton {
     }
     // a skin that comes without a tin (a secret, Club.qml)
     function roast(id: string): bool { // the roastery: ROAST plain copies over the one kept for one shiny
-        if ((a.owned[id] ?? 0) <= S.ROAST)
+        const r = S.roast(a.owned, a.shinies, id);
+        if (!r)
             return false;
-        a.owned = Object.assign({}, a.owned, { [id]: a.owned[id] - S.ROAST });
-        a.shinies = Object.assign({}, a.shinies, { [id]: (a.shinies[id] ?? 0) + 1 });
+        a.owned = r.owned;
+        a.shinies = r.shinies;
         Qt.callLater(save);
         return true;
     }
@@ -179,8 +180,10 @@ Singleton {
         a.earned += n;
         Qt.callLater(save);
     }
+    property bool broken: false // wardrobe.json would not parse: never written over, so the collection in it survives
     function save(): void {
-        file.writeAdapter();
+        if (!broken)
+            file.writeAdapter();
     }
 
     // a minute at the desk; the 45th brings a tin
@@ -207,6 +210,14 @@ Singleton {
         path: Quickshell.statePath("wardrobe.json")
         printErrors: false
         blockLoading: true // the cat is drawn in its skin from the first frame
+        onLoaded: {
+            try {
+                JSON.parse(text() || "{}");
+            } catch (e) {
+                root.broken = true;
+                Qt.callLater(() => Svc.Notifs.fake("wardrobe.json would not read", "The cat's collection is not saved until the file is fixed. Nothing in it was lost.", "Café club", null));
+            }
+        }
         adapter: JsonAdapter {
             id: a
             property var owned: ({ house: 1 })

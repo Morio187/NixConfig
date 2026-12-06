@@ -117,7 +117,9 @@ Singleton {
         const today = day(new Date());
         if (b.lastDay === today)
             return;
-        b.streak = b.lastDay === day(new Date(Date.now() - 86400000)) ? b.streak + 1 : 1;
+        const y = new Date();
+        y.setDate(y.getDate() - 1); // the calendar day before, also across a clock change (now − 24 h is not)
+        b.streak = b.lastDay === day(y) ? b.streak + 1 : 1;
         b.best = Math.max(b.best, b.streak);
         b.lastDay = today;
         Qt.callLater(badgeFile.writeAdapter);

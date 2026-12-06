@@ -43,11 +43,5 @@
     shellAliases = {
       btw = "echo i use hyprland btw";
     };
-    # Start Hyprland automatically when logging in on TTY1
-    profileExtra = ''
-      if [ -z "$WAYLAND_DISPLAY" ] && [ "$XDG_VTNR" = 1 ]; then
-        exec start-hyprland
-      fi
-    '';
   };
 }

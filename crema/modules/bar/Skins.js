@@ -934,6 +934,12 @@ function roll(pool, rand, since, wish) {
 // ---- trade-in: TRADE spare copies of one tier for a café-tin skin of the tier above ----
 const TRADE = 5;
 const ROAST = 10; // plain copies the roastery turns into one shiny
+// the roastery: ROAST plain copies over the one kept become one shiny copy; null with too few plain ones
+function roast(owned, shinies, id) {
+    if ((owned[id] || 0) - (shinies[id] || 0) <= ROAST)
+        return null;
+    return { owned: Object.assign({}, owned, { [id]: owned[id] - ROAST + 1 }), shinies: Object.assign({}, shinies, { [id]: (shinies[id] || 0) + 1 }) };
+}
 // a tier's spare copies: all but one plain copy of each skin; shiny copies never count
 function spares(owned, shinies, tier) {
     return list.filter(s => s.tier === tier).map(s => ({ id: s.id, n: Math.max(0, (owned[s.id] || 0) - (shinies[s.id] || 0) - 1) })).filter(x => x.n > 0);

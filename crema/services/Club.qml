@@ -468,14 +468,24 @@ Singleton {
         daily();
     })
 
+    property bool broken: false // club.json would not parse: never written over, so the progress in it survives
     function save(): void {
-        file.writeAdapter();
+        if (!broken)
+            file.writeAdapter();
     }
     FileView {
         id: file
         path: Quickshell.statePath("club.json")
         printErrors: false
         blockLoading: true
+        onLoaded: {
+            try {
+                JSON.parse(text() || "{}");
+            } catch (e) {
+                root.broken = true;
+                Qt.callLater(() => Svc.Notifs.fake("club.json would not read", "Club progress is not saved until the file is fixed. Nothing in it was lost.", "Café club", null));
+            }
+        }
         adapter: JsonAdapter {
             id: a
             property int xp: 0

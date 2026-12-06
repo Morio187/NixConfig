@@ -114,7 +114,7 @@ ColumnLayout {
                 ClubButton { // the roastery
                     visible: root.won && !root.riddle
                     text: `Roast ${S.ROAST} → shiny`
-                    enabled: (Svc.Wardrobe.owned[root.skin.id] ?? 0) > S.ROAST
+                    enabled: !!S.roast(Svc.Wardrobe.owned, Svc.Wardrobe.shinies, root.skin.id)
                     onClicked: Svc.Wardrobe.roast(root.skin.id)
                 }
                 ClubButton { // the photo booth: the cat alone, into the screenshots folder

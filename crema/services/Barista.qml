@@ -40,7 +40,7 @@ Singleton {
             "--append-system-prompt", "You are answering inside a small desktop sidebar on NixOS with Hyprland. Be brief: a few sentences or a short list. Markdown renders."]
             .concat(resume ? ["--resume", resume] : []);
         if (!photo)
-            return ["claude", "-p", q, "--output-format", "json"].concat(flags);
+            return ["claude", "-p", "--output-format", "json"].concat(flags, ["--", q]); // after --, a question starting with "-" is not read as a flag
         return ["sh", "-c", 'f=$1 q=$2; shift 2; base64 -w0 "$f" | jq -Rc --arg q "$q" \'{type: "user", message: {role: "user", content: [{type: "image", source: {type: "base64", media_type: "image/png", data: .}}, {type: "text", text: $q}]}}\' | claude -p --input-format stream-json --output-format stream-json --verbose "$@" | jq -c \'select(.type == "result")\'', "sh", photo, q].concat(flags);
     }
     function parse(text: string): var {
