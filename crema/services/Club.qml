@@ -34,6 +34,8 @@ Singleton {
     readonly property var receipt: a.receipt // last week's, or null
     readonly property var rewardsOn: a.rewardsOn // { set id: true }
     readonly property var told: a.told // achievements earned
+    readonly property var letters: a.letters
+    readonly property int unread: a.letters.filter(l => !l.read).length
     readonly property int holidayPrice: 40
     readonly property var streakSteps: C.streak // { day, tins }
 
@@ -170,7 +172,18 @@ Singleton {
         if (rare) {
             count("rare", 1);
             Svc.Wardrobe.give("main", 1);
-            Svc.Notifs.fake("The courier came by", "It left a café tin on the counter.", "Café club", clubLink("tins"));
+            const next = C.letters[a.letters.length];
+            if (next) {
+                a.letters = a.letters.concat([{ i: a.letters.length, day, read: false }]);
+                Qt.callLater(save);
+            }
+            Svc.Notifs.fake("The courier came by", next ? `It left a café tin and a letter from ${C.writers[next.from].name}.` : "It left a café tin on the counter.", "Café club", clubLink(next ? "letters" : "tins"));
+        }
+    }
+    function readLetter(i: int): void {
+        if (a.letters[i] && !a.letters[i].read) {
+            a.letters = a.letters.map((l, k) => k === i ? Object.assign({}, l, { read: true }) : l);
+            Qt.callLater(save);
         }
     }
     function setBirthday(md: string): void {
@@ -209,7 +222,6 @@ Singleton {
         return { actions: [{ identifier: "club", text: "Open the café club", invoke: () => Svc.State.showClub(tab) }] };
     }
 
-    // ---- achievements: each earned once, for its XP and beans ----
     // a secret skin turns up the first time its stat reaches its mark (Skins.js secrets)
     function secrets(): void {
         for (const x of S.secrets.filter(x => !Svc.Wardrobe.has(x.id) && (stats[x.key] ?? 0) >= x.n)) {
@@ -217,6 +229,7 @@ Singleton {
             Svc.Notifs.fake("A secret skin turned up", `${S.byId[x.id].name}: "${x.riddle}" It's in the collection, under Secret.`, "Café club", clubLink("collection"));
         }
     }
+    // ---- achievements: each earned once, for its XP and beans ----
     function award(): void {
         const fresh = C.ach.filter(x => !a.told.includes(x.id) && C.earned(x, stats));
         if (!fresh.length)
@@ -330,6 +343,7 @@ Singleton {
             property string questWeek: "" // the Monday this week's quests were picked
             property var questBase: ({}) // the stats then
             property var questPaid: []
+            property var letters: [] // { i, day, read }, in the order the courier brought them (Club.js letters)
         }
     }
 }

@@ -113,3 +113,38 @@ function questsOf(monday) {
     }
     return out;
 }
+
+// ---- letters: the courier (one visitor in twenty) brings the next one with its tin, in this order ----
+const writers = {
+    pip: { name: "Pip", kind: "bird" },
+    crumb: { name: "Crumb", kind: "mouse" },
+    flit: { name: "Flit", kind: "butterfly" },
+    courier: { name: "The courier", kind: "envelope" },
+    all: { name: "Pip, Crumb and Flit", kind: "" }
+};
+const letters = [
+    ["courier", "First delivery on this route. The others asked me to carry their post, since none of them can reach the letterbox. Expect more. The tin is from the house."],
+    ["crumb", "Thank you for the hello on the rim. I took one crumb from under the counter. Only one. I'm telling you so it's honest."],
+    ["pip", "Your cat watched me the whole time. I watched back. I think we're friends now, or about to be."],
+    ["flit", "I only meant to rest on the rim for a moment, but the steam from the machine was warm, so I stayed. Is that allowed? I'll assume yes."],
+    ["crumb", "I've started a collection of sugar packets. Four so far, all different. Do you have any in the brown paper? I'd trade a button."],
+    ["pip", "I've been practising the sound your milk jug makes. I can do the first half. The hiss is harder than it looks."],
+    ["flit", "Today I went three streets over and came back. Everything there smells of bread and nothing of coffee. I don't know how they live."],
+    ["courier", "A note from the sorting room: the mouse keeps asking whether letters can be sent to cats. Officially, no. Unofficially, I'll see."],
+    ["crumb", "Five sugar packets. One is from a café across the river, and I'm not saying how I got it."],
+    ["pip", "Rain all morning. I sat under the awning and counted cups going out. Forty-one. Is that a good day? It looked like a good day."],
+    ["flit", "A spider asked me what I do all day. I said I visit a café. She said that isn't a job. I said it is if you do it every day."],
+    ["crumb", "This one is for the cat. Dear cat: I'm the grey one. Please don't run after me on Thursdays. Other days are fine."],
+    ["pip", "I did the hiss! Nobody was around to hear it, but I did it. Tomorrow I'll do it near the counter so you can judge."],
+    ["flit", "The cat sneezed while I was on the rim and I went quite high. I don't hold it against anyone."],
+    ["courier", "The bird would like it on record that it did the hiss. I heard it. It was close."],
+    ["crumb", "The collection outgrew the space behind the radiator, so I've moved behind the bookshelf. Lots of room. Smells of paper."],
+    ["pip", "There's a new bird on the roof. Bigger than me, very loud. I haven't told it about your café. Some things are for regulars."],
+    ["flit", "It's getting colder, so I may be away for a while. If you see a leaf that looks a bit like me, it isn't, but say hello anyway."],
+    ["crumb", "I counted the beans that fall on the floor at closing. Seven, on average. I don't take them. I just think someone should know."],
+    ["pip", "The loud bird came in for a crumb. I told it to say hello properly. It did. You're welcome."],
+    ["flit", "Back, and warmer now. The café smells the same, which is the best thing a place can do."],
+    ["courier", "The cat gave me something to carry back, I think. It was a whisker. I've filed it under miscellaneous."],
+    ["crumb", "I traded the packet from across the river for a thimble. I sleep in it now. If I seem well rested, that's why."],
+    ["all", "All of us at once, because the courier says one letter is cheaper. Thank you for keeping the counter open. We'll keep coming by."]
+].map(([from, body]) => ({ from, body }));

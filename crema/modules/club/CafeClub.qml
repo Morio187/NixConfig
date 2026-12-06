@@ -18,6 +18,7 @@ LazyLoader {
         { key: "collection", icon: "pets", title: "Collection" },
         { key: "sets", icon: "category", title: "Sets" },
         { key: "accessories", icon: "checkroom", title: "Accessories" },
+        { key: "letters", icon: "mail", title: "Letters" },
         { key: "achievements", icon: "emoji_events", title: "Achievements" },
         { key: "themes", icon: "palette", title: "Café themes" },
         { key: "profile", icon: "badge", title: "Profile" }
@@ -95,9 +96,10 @@ LazyLoader {
                                     color: entry.on ? Theme.c.accentInk : Theme.c.ink
                                     font.weight: entry.on ? Font.Medium : Font.Normal
                                 }
-                                Txt { // tins waiting
-                                    visible: entry.modelData.key === "tins" && Svc.Wardrobe.allTins > 0
-                                    text: Svc.Wardrobe.allTins
+                                Txt { // tins waiting, letters unread
+                                    readonly property int n: ({ tins: Svc.Wardrobe.allTins, letters: Svc.Club.unread })[entry.modelData.key] ?? 0
+                                    visible: n > 0
+                                    text: n
                                     color: entry.on ? Theme.c.accentInk : Theme.c.accent
                                     font.pixelSize: Theme.size.small
                                     font.weight: Font.DemiBold
@@ -159,7 +161,7 @@ LazyLoader {
                     x: 32
                     y: 28
                     width: detail.width - 64
-                    sourceComponent: ({ tins: tins, quests: quests, collection: collection, sets: sets, accessories: accessories, achievements: achievements, themes: themes, profile: profile })[Svc.State.clubTab] ?? tins
+                    sourceComponent: ({ tins: tins, quests: quests, collection: collection, sets: sets, accessories: accessories, letters: letters, achievements: achievements, themes: themes, profile: profile })[Svc.State.clubTab] ?? tins
                     onSourceComponentChanged: detail.contentY = 0
                 }
             }
@@ -169,6 +171,7 @@ LazyLoader {
             Component { id: collection; CollectionTab { room: detail.height - 56 } }
             Component { id: sets; SetsTab {} }
             Component { id: accessories; AccessoriesTab {} }
+            Component { id: letters; LettersTab {} }
             Component { id: achievements; AchievementsTab {} }
             Component { id: themes; ThemesTab {} }
             Component { id: profile; ProfileTab {} }
