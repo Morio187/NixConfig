@@ -478,7 +478,7 @@ The full gamification round. It is copied into the live tree and the live shell 
 
 ## 10. Next session start here (2026-12-06)
 
-**State:** skins committed as `fe81dbb`, **not pushed** (`git log origin/main..` shows it). Café club round live, uncommitted. Dev shell stopped.
+**State (end of 2026-12-06):** skins `fe81dbb`, café club `cb65ee5` and Task A `dbf974c` are committed and pushed. Task B (the reel) is built and verified, see below. Dev shell stopped. The owner still has to restart the live shell (Ctrl+Super+Alt+R) for the Club singleton and the tray's QApplication pragma.
 
 **Do first, in order:**
 1. **Commit the café club round — ask the owner first.** They answered "Commit, don't push" once, then interrupted; confirm again. Use `mcp__nimbalyst__developer_git_commit_proposal`. Leave out `configuration.nix` (an unrelated `gimp` line from nix-shelf) and `NixOs Config/` (a nested repo). Include this handoff and DESIGN.md.
@@ -491,7 +491,7 @@ The full gamification round. It is copied into the live tree and the live shell 
 - Hard-coded `10 + Theme.barHeight` in `modules/rail/Rail.qml:59`, `ControlCentre.qml:88`, `Workspaces.qml:133`, `Launcher.qml:502`, `AskPanel.qml:61`, `Notifications.qml:54`; `Theme.barHeight + 14` in `Idle.qml:57`.
 - Plan: add a Theme token (e.g. `barTop: 14`), use it for the bar's y only (keep x at 10 to match `gaps_out`), let the exclusive zone grow with it so windows stay below, and replace the hard-coded offsets with `Theme.barTop + Theme.barHeight`. Check the cat, visitor, hang moves and popups still line up. Screenshot it.
 
-**Task B, asked for, not started: a Counter-Strike-style case opening.**
+**Task B, done 2026-12-06: the reel.** `modules/bar/TinReel.qml` (in `bar` because `club` imports `control`, so a shared component can't live in either), used by `TinReveal.qml` and `WardrobePage.qml`. 5 s, OutQuint, skippable by click or Escape; documented in DESIGN.md → Motion as a named exception. The wardrobe's shake and glow were removed because they gave the tier away before the reel stopped. Also fixed: `WardrobePage.open()` called `Wardrobe.open()` with no kind, and a typed `string` parameter turns that into `"undefined"`, so the wardrobe's Open button did nothing since `cb65ee5`; it now passes `"main"`. Original notes kept for reference:
 - Today: `modules/club/TinReveal.qml` (overlay card, scales 0.86→1) and the `show` Item in `modules/control/WardrobePage.qml` (~375–689: `seq` drops the tin, shakes, pops the lid, rays, the skin climbs out, stamp, result; `root.open()` → `Wardrobe.open()` → `show.got = got; sel = got.id; show.run()`).
 - Wanted: a horizontal reel of skin cards in tier colours that spins and decelerates over a few seconds and stops on the drawn skin under a centre marker. The draw is decided first (`Wardrobe.open()`); the reel is built around it (fillers from the same pool, the winner at a fixed index, a small random offset inside the card).
 - One shared component (e.g. `modules/club/TinReel.qml`, its own file) used by both TinReveal and WardrobePage.

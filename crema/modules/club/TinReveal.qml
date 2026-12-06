@@ -6,12 +6,14 @@ import qs.services as Svc // bare State would be QtQuick's State type
 import qs.modules.bar
 import "../bar/Skins.js" as S
 
-// What came out of a tin, over the whole window: the skin, its tier's stamp, new or again (and the beans
-// for a duplicate), shiny or not. A click anywhere puts it away; "Open another" opens the same kind again.
+// What came out of a tin, over the whole window: first the reel runs onto it (TinReel, a click or Escape
+// skips), then the skin, its tier's stamp, new or again (and the beans for a duplicate), shiny or not.
+// A click anywhere puts it away; "Open another" opens the same kind again.
 Item {
     id: root
 
     property var got: null // the wardrobe's draw: { id, tier, kind, isNew, shiny, beans, xp, pity }
+    property bool rolled: false // the reel has stopped and the card is up
     readonly property var t: got ? S.tierOf[got.tier] : S.tiers[0]
     readonly property var skin: got ? S.byId[got.id] : S.byId.house
 
@@ -23,9 +25,11 @@ Item {
         if (!r)
             return;
         got = r;
+        rolled = false;
         card.scale = 0.86;
         cat.y = 20;
-        inn.restart();
+        dim.restart();
+        reel.spin();
     }
     function hide(): void {
         out.restart();
@@ -39,7 +43,17 @@ Item {
     }
     MouseArea {
         anchors.fill: parent
-        onClicked: root.hide()
+        onClicked: reel.spinning ? reel.skip() : root.hide()
+    }
+
+    TinReel {
+        id: reel
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 48, 560)
+        visible: !root.rolled
+        opacity: backdrop.opacity
+        got: root.got
+        onLanded: settle.restart()
     }
 
     Rectangle {
@@ -49,6 +63,7 @@ Item {
         height: 420
         radius: Theme.radius * 2
         color: Theme.c.raised
+        visible: root.rolled
         opacity: backdrop.opacity
         border.width: 2
         border.color: root.t.c
@@ -141,9 +156,15 @@ Item {
         }
     }
 
+    NumberAnimation { id: dim; target: backdrop; property: "opacity"; to: 0.94; duration: Theme.anim.normal }
+    SequentialAnimation { // a beat on the winner under the marker, then its card
+        id: settle
+        PauseAnimation { duration: 400 }
+        ScriptAction { script: root.rolled = true }
+        ScriptAction { script: inn.restart() }
+    }
     ParallelAnimation {
         id: inn
-        NumberAnimation { target: backdrop; property: "opacity"; to: 0.94; duration: Theme.anim.normal }
         NumberAnimation { target: card; property: "scale"; to: 1; duration: Theme.anim.slow; easing.type: Easing.OutBack; easing.overshoot: root.t.rank >= 3 ? 2.4 : 1.2 }
         NumberAnimation { target: cat; property: "y"; to: 60; duration: Theme.anim.slow; easing.type: Easing.OutBack }
     }

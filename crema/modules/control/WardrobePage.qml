@@ -35,7 +35,7 @@ Item {
         cat.play(pool[Math.floor(Math.random() * pool.length)]);
     }
     function open(): void {
-        const got = Wardrobe.open();
+        const got = Wardrobe.open("main");
         if (!got)
             return;
         show.got = got;
@@ -378,7 +378,6 @@ Item {
 
         property var got: null
         readonly property var t: got ? S.tierOf[got.tier] : S.tiers[0]
-        readonly property bool big: t.rank >= 3
 
         anchors.fill: parent
         visible: backdrop.opacity > 0
@@ -386,6 +385,7 @@ Item {
 
         function run(): void {
             seq.stop();
+            reveal.stop();
             raysSpin.stop();
             tin.y = -120;
             tin.rotation = 0;
@@ -393,7 +393,7 @@ Item {
             lid.y = 0;
             lid.rotation = 0;
             lid.opacity = 1;
-            glow.opacity = 0;
+            reel.opacity = 0;
             rays.scale = 0;
             rays.opacity = 0;
             won.opacity = 0;
@@ -405,6 +405,8 @@ Item {
         }
         function close(): void {
             seq.stop();
+            reveal.stop();
+            reel.skip();
             out.start();
         }
 
@@ -418,7 +420,7 @@ Item {
         MouseArea { // a click away puts it back
             anchors.fill: parent
             enabled: show.visible
-            onClicked: if (!seq.running) show.close()
+            onClicked: reel.spinning ? reel.skip() : !seq.running && !reveal.running && show.close()
         }
 
         Item {
@@ -478,15 +480,6 @@ Item {
                 transformOrigin: Item.Bottom
                 readonly property color brass: Qt.rgba(Theme.c.brass.r, Theme.c.brass.g, Theme.c.brass.b, 1)
 
-                Rectangle { // an Epic or better glows in the tier's colour while it shakes
-                    id: glow
-                    anchors.centerIn: body
-                    width: body.width + 22
-                    height: body.height + 22
-                    radius: 18
-                    color: "#73" + show.t.c.slice(1)
-                    opacity: 0
-                }
                 Rectangle {
                     id: body
                     y: 14
@@ -532,6 +525,18 @@ Item {
                         color: Qt.darker(tin.brass, 1.35)
                     }
                 }
+            }
+
+            // the reel, once the lid is off
+            TinReel {
+                id: reel
+                x: Theme.pad
+                y: 52
+                width: parent.width - 2 * Theme.pad
+                opacity: 0
+                visible: opacity > 0
+                got: show.got
+                onLanded: reveal.start()
             }
 
             // what came out
@@ -631,40 +636,33 @@ Item {
             }
         }
 
-        // the show, every step inside 280 ms; only the rays keep turning
+        // the tin, every step inside 280 ms: it drops in and its lid pops, then the reel runs (TinReel, 5 s)
         SequentialAnimation {
             id: seq
             NumberAnimation { target: backdrop; property: "opacity"; to: 0.97; duration: Theme.anim.normal; easing.type: Easing.OutCubic }
             NumberAnimation { target: tin; property: "y"; to: 60; duration: Theme.anim.slow; easing.type: Easing.OutBack; easing.overshoot: 1.6 }
             PauseAnimation { duration: Theme.anim.fast }
-            SequentialAnimation { // the shake
-                loops: show.big ? 3 : 2
-                NumberAnimation { target: tin; property: "rotation"; to: -6; duration: Theme.anim.tap; easing.type: Easing.OutQuad }
-                NumberAnimation { target: tin; property: "rotation"; to: 6; duration: Theme.anim.fast; easing.type: Easing.InOutQuad }
-                NumberAnimation { target: tin; property: "rotation"; to: 0; duration: Theme.anim.tap; easing.type: Easing.InQuad }
-                PauseAnimation { duration: Theme.anim.fast }
-            }
-            ParallelAnimation { // an Epic or better: one more, glowing
-                NumberAnimation { target: glow; property: "opacity"; to: show.big ? 1 : 0; duration: Theme.anim.normal }
-                SequentialAnimation {
-                    loops: show.big ? 2 : 0
-                    NumberAnimation { target: tin; property: "rotation"; to: -8; duration: Theme.anim.tap }
-                    NumberAnimation { target: tin; property: "rotation"; to: 8; duration: Theme.anim.fast }
-                    NumberAnimation { target: tin; property: "rotation"; to: 0; duration: Theme.anim.tap }
-                }
-            }
             ParallelAnimation { // the lid pops
                 NumberAnimation { target: lid; property: "y"; to: -46; duration: Theme.anim.slow; easing.type: Easing.OutCubic }
                 NumberAnimation { target: lid; property: "rotation"; to: -28; duration: Theme.anim.slow; easing.type: Easing.OutCubic }
                 NumberAnimation { target: lid; property: "opacity"; to: 0; duration: Theme.anim.slow; easing.type: Easing.InQuad }
+            }
+            ParallelAnimation { // the tin sinks away as the reel comes up
+                NumberAnimation { target: tin; property: "opacity"; to: 0; duration: Theme.anim.normal }
+                NumberAnimation { target: tin; property: "y"; to: 90; duration: Theme.anim.normal; easing.type: Easing.InCubic }
+                NumberAnimation { target: reel; property: "opacity"; to: 1; duration: Theme.anim.normal }
+                ScriptAction { script: reel.spin() }
+            }
+        }
+        // the reel has stopped: a beat on the winner, then it climbs out in its tier's light
+        SequentialAnimation {
+            id: reveal
+            PauseAnimation { duration: 400 }
+            NumberAnimation { target: reel; property: "opacity"; to: 0; duration: Theme.anim.fast }
+            ParallelAnimation {
                 NumberAnimation { target: rays; property: "scale"; to: 1; duration: Theme.anim.slow; easing.type: Easing.OutCubic }
                 NumberAnimation { target: rays; property: "opacity"; to: 1; duration: Theme.anim.slow }
                 ScriptAction { script: raysSpin.start() }
-            }
-            ParallelAnimation { // the tin sinks away as the skin climbs out
-                NumberAnimation { target: tin; property: "opacity"; to: 0; duration: Theme.anim.normal }
-                NumberAnimation { target: tin; property: "y"; to: 90; duration: Theme.anim.normal; easing.type: Easing.InCubic }
-                NumberAnimation { target: glow; property: "opacity"; to: 0; duration: Theme.anim.normal }
                 NumberAnimation { target: won; property: "opacity"; to: 1; duration: Theme.anim.normal }
                 NumberAnimation { target: won; property: "y"; to: 72; duration: Theme.anim.slow; easing.type: Easing.OutBack }
             }
