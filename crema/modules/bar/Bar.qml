@@ -729,17 +729,18 @@ Scope {
         // a bar prop bought in the back room, left of the cats
         PropShape {
             id: prop
+            readonly property var f: Svc.Club.prop ?? { s: 1, w: 0, b: 0 }
             kind: Svc.Club.placed
-            visible: kind !== ""
-            scale: 1.5
-            x: (second.visible ? second.x : cat.x) - 8
-            y: cat.y + cat.height - 5
+            visible: Svc.Club.prop !== null
+            scale: f.s
+            x: (second.visible ? second.x : cat.x) - 3 - f.w * f.s
+            y: cat.y + cat.height - 1 - f.b * f.s
         }
         // now and then a bird, a mouse or a butterfly on the island's rim, between its left end and the cat
         Visitor {
             id: visitor
             from: right.x + 6
-            to: (Svc.Club.placed ? prop.x - 16 : second.visible ? second.x : cat.x) - width - 4
+            to: (prop.visible ? prop.x - prop.f.w * prop.f.s : second.visible ? second.x : cat.x) - width - 4
             y: Theme.barTop - height
         }
         // the battery's mug again, over the cat, while it is in it head first: its wall hides the head, so only

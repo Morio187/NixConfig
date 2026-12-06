@@ -39,6 +39,7 @@ ColumnLayout {
             + ` · happy hour ${Svc.Club.happyHour}:00, double XP` + (Svc.Club.happy ? " · on now" : "") + " · a free tin on a wet day"
         color: Theme.c.inkSoft
         font.pixelSize: Theme.size.small
+        wrapMode: Text.Wrap
     }
 
     Flow {

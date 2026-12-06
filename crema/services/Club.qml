@@ -28,6 +28,7 @@ Singleton {
     readonly property var regulars: a.regulars // visits per visitor kind
     readonly property var furniture: a.furniture // bought bar props
     readonly property string placed: a.placed // the one beside the cat
+    readonly property var prop: C.furniture.find(x => x.id === a.placed) ?? null
     readonly property string second: a.second // the second cat's skin
     readonly property real fishAt: a.fishAt // the last cast, ms
     readonly property int happyHour: C.happyOf(day)

@@ -114,21 +114,40 @@ ColumnLayout {
                 color: Theme.c.inkSoft
                 font.pixelSize: Theme.size.small
             }
-            TextInput { // its name, saved on Enter or leaving the field
-                Layout.fillWidth: true
-                text: Svc.Club.catName
-                maximumLength: 16
-                color: Theme.c.ink
-                selectionColor: Theme.c.accentSoft
-                selectedTextColor: Theme.c.ink
-                font.family: Theme.ui
-                font.pixelSize: Theme.size.small
-                onEditingFinished: Svc.Club.nameCat(text)
-                Txt {
-                    visible: !parent.text && !parent.activeFocus
-                    text: "Name the cat…"
-                    color: Theme.c.inkSoft
-                    font.pixelSize: Theme.size.small
+            Rectangle { // its name, saved on Enter or leaving the field (the Wi-Fi password field, smaller)
+                Layout.preferredWidth: 200
+                Layout.topMargin: 2
+                implicitHeight: 30
+                radius: Theme.radius
+                color: Theme.c.sunken
+                border.width: Theme.border
+                border.color: name.activeFocus ? Theme.c.accent : Theme.c.brass
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.IBeamCursor
+                    onClicked: name.forceActiveFocus()
+                }
+                TextInput {
+                    id: name
+                    anchors.fill: parent
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 10
+                    verticalAlignment: TextInput.AlignVCenter
+                    clip: true
+                    text: Svc.Club.catName
+                    maximumLength: 16
+                    color: Theme.c.ink
+                    selectionColor: Theme.c.accentSoft
+                    selectedTextColor: Theme.c.ink
+                    font.family: Theme.ui
+                    font.pixelSize: Theme.size.label
+                    onEditingFinished: Svc.Club.nameCat(text)
+                    Txt {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: !name.text && !name.activeFocus
+                        text: "Name the cat…"
+                        color: Theme.c.inkFaint
+                    }
                 }
             }
             RowLayout {
