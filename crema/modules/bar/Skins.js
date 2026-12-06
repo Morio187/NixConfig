@@ -927,3 +927,33 @@ function roll(pool, rand, since) {
             return s.id;
     return p.skins[p.skins.length - 1].id;
 }
+
+// ---- trade-in: TRADE spare copies of one tier for a café-tin skin of the tier above ----
+const TRADE = 5;
+// a tier's spare copies: all but one plain copy of each skin; shiny copies never count
+function spares(owned, shinies, tier) {
+    return list.filter(s => s.tier === tier).map(s => ({ id: s.id, n: Math.max(0, (owned[s.id] || 0) - (shinies[s.id] || 0) - 1) })).filter(x => x.n > 0);
+}
+// the TRADE copies that go, one at a time from whichever skin has the most spares; [] if too few
+function tradeTake(owned, shinies, tier) {
+    const sp = spares(owned, shinies, tier), out = [];
+    while (out.length < TRADE && sp.length) {
+        sp.sort((a, b) => b.n - a.n || (a.id < b.id ? -1 : 1));
+        out.push(sp[0].id);
+        if (--sp[0].n === 0)
+            sp.shift();
+    }
+    return out.length === TRADE ? out : [];
+}
+// what comes back: a café-tin skin of the tier above, by its weight, one not owned yet if any is left
+function tradeFor(tier, owned, rand) {
+    const up = tiers[tierOf[tier].rank + 1];
+    if (!up)
+        return null; // Mythic: nothing above
+    const all = pools.main[up.id].skins, fresh = all.filter(s => !owned[s.id]), p = fresh.length ? fresh : all;
+    let y = rand() * p.reduce((a, s) => a + s.w, 0);
+    for (const s of p)
+        if ((y -= s.w) < 0)
+            return s.id;
+    return p[p.length - 1].id;
+}

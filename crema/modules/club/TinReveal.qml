@@ -125,7 +125,7 @@ Item {
             }
             Txt {
                 Layout.alignment: Qt.AlignHCenter
-                text: !root.got ? "" : (root.got.isNew ? "New for the collection" : `Again · +${root.got.beans} beans`) + ` · +${root.got.xp} XP` + (root.got.pity ? " · the pity tin" : "")
+                text: !root.got ? "" : (root.got.isNew ? "New for the collection" : `Again · +${root.got.beans} beans`) + ` · +${root.got.xp} XP` + (root.got.pity ? " · the pity tin" : "") + (root.got.trade ? " · traded in" : "")
                 color: Theme.c.inkSoft
                 font.features: { "tnum": 1 }
             }
@@ -147,7 +147,7 @@ Item {
                     }
                 }
                 ClubButton {
-                    readonly property int more: root.got ? Svc.Wardrobe.tinsOf(root.got.kind) : 0
+                    readonly property int more: root.got && !root.got.trade ? Svc.Wardrobe.tinsOf(root.got.kind) : 0 // a trade-in has no tin to open after it
                     text: more ? `Open another · ${more}` : "Done"
                     primary: true
                     onClicked: more ? root.show(Svc.Wardrobe.open(root.got.kind)) : root.hide()

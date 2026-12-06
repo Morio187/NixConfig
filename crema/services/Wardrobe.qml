@@ -87,6 +87,26 @@ Singleton {
         Svc.Club.drew(r);
         return r;
     }
+    // Trade S.TRADE spare copies of a tier (the most-doubled first) for a café-tin skin one tier up, new ones
+    // first: a draw like open()'s, with trade: true, or null when there are too few spares or no tier above.
+    function trade(tier: string): var {
+        const take = S.tradeTake(a.owned, a.shinies, tier), id = take.length ? S.tradeFor(tier, a.owned, Math.random) : null;
+        if (!id)
+            return null;
+        const o = Object.assign({}, a.owned);
+        for (const x of take)
+            o[x] -= 1;
+        const t = S.tierOf[S.byId[id].tier], isNew = !o[id];
+        o[id] = (o[id] ?? 0) + 1;
+        a.owned = o;
+        const got = isNew ? 0 : t.beans;
+        a.beans += got;
+        a.earned += got;
+        Qt.callLater(save);
+        const r = { id, tier: t.id, kind: "main", isNew, shiny: false, beans: got, xp: isNew ? Svc.Club.xpOf[t.id] : Math.ceil(Svc.Club.xpOf[t.id] / 2), trade: true };
+        Svc.Club.traded(r);
+        return r;
+    }
     function buy(): void {
         if (spend(S.TIN)) {
             give("main", 1);

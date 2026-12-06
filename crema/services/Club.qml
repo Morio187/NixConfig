@@ -215,6 +215,10 @@ Singleton {
         if (S.holidays.some(x => x.id === r.kind))
             count("holidayTins", 1);
     }
+    function traded(r: var): void { // a trade-in (Wardrobe.trade): its XP, none of a tin's odd-hour counts
+        gain(r.xp);
+        count("trades", 1);
+    }
     function bought(holiday: bool): void {
         count(holiday ? "holidayBuys" : "buys", 1);
     }

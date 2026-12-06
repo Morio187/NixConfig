@@ -1,0 +1,111 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.theme
+import qs.components
+import qs.services as Svc // bare State would be QtQuick's State type
+import qs.modules.control
+import "../bar/Skins.js" as S
+
+// Trade-in: five spare copies of one tier for a café-tin skin of the tier above, one not owned yet while any
+// are left. The most-doubled go first; one plain copy of every skin always stays and shinies are never traded.
+ColumnLayout {
+    id: root
+
+    spacing: Theme.gap
+
+    // per tier below Mythic: its spare copies and the café-tin skins of the tier above still to find
+    readonly property var rows: S.tiers.slice(0, -1).map(t => {
+        const up = S.tiers[t.rank + 1], all = S.pools.main[up.id].skins;
+        return {
+            t, up,
+            spare: S.spares(Svc.Wardrobe.owned, Svc.Wardrobe.shinies, t.id).reduce((a, x) => a + x.n, 0),
+            left: all.filter(s => !Svc.Wardrobe.owned[s.id]).length,
+            total: all.length
+        };
+    })
+
+    PageHeader {
+        title: "Trade-in"
+        backable: false
+    }
+    Txt {
+        Layout.fillWidth: true
+        text: `${S.TRADE} spares of a tier buy a skin of the tier above, one you don't have first · the most-doubled go first, one of every skin and all shinies stay · Mythic spares can't be traded`
+        color: Theme.c.inkSoft
+        font.pixelSize: Theme.size.small
+        wrapMode: Text.Wrap
+    }
+
+    Repeater {
+        model: root.rows
+        Rectangle {
+            id: row
+            required property var modelData
+            readonly property var r: modelData
+            Layout.fillWidth: true
+            Layout.topMargin: index === 0 ? 4 : 0
+            required property int index
+            implicitHeight: 78
+            radius: Theme.radius
+            color: Theme.c.raised
+
+            Rectangle { // the tier's colour
+                x: 14
+                y: 14
+                width: 10
+                height: 10
+                radius: 5
+                color: row.r.t.c
+            }
+            ColumnLayout {
+                x: 36
+                y: 10
+                width: parent.width - x - trade.width - 26
+                spacing: 2
+                Txt {
+                    text: `${row.r.t.name} → ${row.r.up.name}`
+                    font.weight: Font.Medium
+                }
+                Txt {
+                    Layout.fillWidth: true
+                    text: `${row.r.spare} spare · ${row.r.left ? `${row.r.left} of ${row.r.total} still to find` : "every one found"}`
+                    color: Theme.c.inkSoft
+                    font.pixelSize: Theme.size.small
+                    font.features: { "tnum": 1 }
+                    elide: Text.ElideRight
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 3
+                    spacing: 8
+                    Meter {
+                        Layout.fillWidth: true
+                        color: Theme.c.sunken
+                        frac: Math.min(row.r.spare, S.TRADE) / S.TRADE
+                    }
+                    Txt {
+                        text: `${Math.min(row.r.spare, S.TRADE)}/${S.TRADE}`
+                        color: Theme.c.inkSoft
+                        font.pixelSize: Theme.size.small
+                        font.features: { "tnum": 1 }
+                    }
+                }
+            }
+            ClubButton {
+                id: trade
+                anchors.right: parent.right
+                anchors.rightMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
+                text: `Trade ${S.TRADE}`
+                primary: true
+                enabled: row.r.spare >= S.TRADE
+                onClicked: reveal.show(Svc.Wardrobe.trade(row.r.t.id))
+            }
+        }
+    }
+
+    TinReveal {
+        id: reveal
+        parent: root.Window.contentItem
+    }
+}
