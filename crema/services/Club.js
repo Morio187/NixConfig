@@ -89,3 +89,27 @@ const achById = {};
 ach.forEach(a => achById[a.id] = a);
 const progress = (a, s) => Math.min(a.n, s[a.key] ?? 0);
 const earned = (a, s) => (s[a.key] ?? 0) >= a.n;
+
+// ---- barista quests: three a week from this pool, picked by the week's Monday so they hold all week.
+// Progress is a stat's rise since the week began; each pays once, all three add a café tin.
+const quests = [
+    ["tins", "Rush hour", "Open # tins", "opened", 10],
+    ["new", "Fresh stock", "Find # skins you didn't have", "count", 5],
+    ["pets", "Regular's cat", "Pet the cat # times", "pets", 25],
+    ["visitors", "Front of house", "Greet # visitors on the bar", "visitors", 5],
+    ["desk", "Long shift", "Spend # hours at the desk", "deskMin", 600],
+    ["buys", "Shopping run", "Buy # tins with beans", "buys", 3],
+    ["wear", "Dress rehearsal", "Wear # skins you haven't worn yet", "worn", 2],
+    ["beans", "Tip jar", "Earn # beans", "earned", 200]
+].map(([id, name, desc, key, n]) => ({ id, name, desc: desc.replace("#", key === "deskMin" ? n / 60 : fmt(n)), key, n, xp: 50, beans: 50 }));
+function questsOf(monday) {
+    let h = 0;
+    for (const ch of monday)
+        h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const left = quests.slice(), out = [];
+    while (out.length < 3) {
+        h = (h * 1103515245 + 12345) >>> 0;
+        out.push(left.splice((h >>> 16) % left.length, 1)[0]); // the low bits of an LCG repeat
+    }
+    return out;
+}

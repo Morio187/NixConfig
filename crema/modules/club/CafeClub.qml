@@ -14,6 +14,7 @@ LazyLoader {
 
     readonly property var tabs: [
         { key: "tins", icon: "redeem", title: "Tins" },
+        { key: "quests", icon: "checklist", title: "Quests" },
         { key: "collection", icon: "pets", title: "Collection" },
         { key: "sets", icon: "category", title: "Sets" },
         { key: "achievements", icon: "emoji_events", title: "Achievements" },
@@ -157,12 +158,13 @@ LazyLoader {
                     x: 32
                     y: 28
                     width: detail.width - 64
-                    sourceComponent: ({ tins: tins, collection: collection, sets: sets, achievements: achievements, themes: themes, profile: profile })[Svc.State.clubTab] ?? tins
+                    sourceComponent: ({ tins: tins, quests: quests, collection: collection, sets: sets, achievements: achievements, themes: themes, profile: profile })[Svc.State.clubTab] ?? tins
                     onSourceComponentChanged: detail.contentY = 0
                 }
             }
 
             Component { id: tins; TinsTab {} }
+            Component { id: quests; QuestsTab {} }
             Component { id: collection; CollectionTab { room: detail.height - 56 } }
             Component { id: sets; SetsTab {} }
             Component { id: achievements; AchievementsTab {} }

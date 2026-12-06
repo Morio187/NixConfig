@@ -64,7 +64,32 @@ Singleton {
             deskHours: Math.floor((a.stats.deskMin ?? 0) / 60), birthday: a.birthday ? 1 : 0, ach: a.told.length
         });
     }
-    onStatsChanged: Qt.callLater(award)
+    onStatsChanged: Qt.callLater(() => {
+        award();
+        questsPaid();
+    })
+
+    // ---- this week's barista quests (Club.js): how far each has come since Monday ----
+    readonly property var quests: C.questsOf(a.questWeek).map(q => Object.assign({}, q, {
+        at: Math.min(q.n, Math.max(0, (stats[q.key] ?? 0) - (a.questBase[q.key] ?? 0))),
+        paid: a.questPaid.includes(q.id)
+    }))
+    readonly property int questsLeft: quests.filter(q => !q.paid).length
+    function questsPaid(): void {
+        if (!a.questWeek)
+            return;
+        for (const q of quests)
+            if (!q.paid && q.at >= q.n) {
+                a.questPaid = a.questPaid.concat([q.id]);
+                Svc.Wardrobe.earn(q.beans);
+                Qt.callLater(() => gain(q.xp));
+                Svc.Notifs.fake(`Quest done · ${q.name}`, `${q.desc}. ${q.beans} beans, ${q.xp} XP.`, "Café club", clubLink("quests"));
+                if (a.questPaid.length === 3) {
+                    Svc.Wardrobe.give("main", 1);
+                    Svc.Notifs.fake("All three quests done", "A café tin for the week's work. New quests come Monday.", "Café club", clubLink("tins"));
+                }
+            }
+    }
 
     // ---- the things that happen ----
     function gain(n: int): void {
@@ -232,6 +257,14 @@ Singleton {
     // a new week prints last week's receipt
     function week(): void {
         const d = new Date(today), mon = Qt.formatDate(new Date(d.setDate(d.getDate() - (d.getDay() + 6) % 7)), "yyyy-MM-dd");
+        if (a.questWeek !== mon) { // new quests, counted from now
+            const base = {};
+            C.quests.forEach(q => base[q.key] = stats[q.key] ?? 0);
+            a.questBase = base;
+            a.questPaid = [];
+            a.questWeek = mon;
+            Qt.callLater(save);
+        }
         if (a.week === mon)
             return;
         const keys = ["opened", "count", "shinies", "pets", "visitors", "earned", "deskHours", "level", "catLevel", "ach", "sets"];
@@ -283,6 +316,9 @@ Singleton {
             property string week: ""
             property var weekBase: ({})
             property var receipt: null
+            property string questWeek: "" // the Monday this week's quests were picked
+            property var questBase: ({}) // the stats then
+            property var questPaid: []
         }
     }
 }
