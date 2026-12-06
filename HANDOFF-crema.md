@@ -522,7 +522,7 @@ The full gamification round. It is copied into the live tree and the live shell 
 
 **Polish after the last ten, 2026-12-06:** furniture scales per item (`Club.js` `furniture[].s/w/b`, half width and depth below centre in prop units) so each stands on the rim; Profile name field is a real bordered field; Tins intro line wraps. Checked every club tab by screenshot: sidebar fits 11 tabs, Collection buttons fit. A dimmed previous sidebar entry in grabs is `Txt`'s colour Behavior mid-fade, not a bug.
 
-**Control centre fit, 2026-12-06:** the top row (date, 4 icons, latte/espresso switch) needed 413 px of the 376 px column (439 on a Wednesday), which widened the whole main column past the panel edge. The switch is now the cup alone (44 px); worst case 361 px. Wardrobe chip says "1 more tin".
+**Control centre fit, 2026-12-06:** the top row (date, 4 icons, latte/espresso switch) needed 413 px of the 376 px column (439 on a Wednesday), which widened the whole main column past the panel edge. The switch is now the cup alone (44 px); worst case 361 px. Wardrobe chip says "1 more tin". "Clear all" sits 8 px further right (`Layout.rightMargin: -8`) so the word, not its tap padding, ends on the tiles' edge.
 
 - Queued: ~~daily order~~ (done 2026-12-06), ~~trade-in~~ (done 2026-12-06), ~~wishlist~~ (done 2026-12-06), and the last ten (island furniture, second cat, photo booth, fishing, weather tins, happy hour, roastery craft, regulars, prestige, name the cat), all done 2026-12-06. The queue is empty.
 

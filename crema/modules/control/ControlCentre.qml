@@ -385,6 +385,7 @@ PanelWindow {
                             Item { Layout.fillWidth: true }
                             Tap {
                                 visible: Notifs.list.length > 0
+                                Layout.rightMargin: -8 // the word, not its padding, lines up with the tiles
                                 implicitWidth: clear.implicitWidth + 16
                                 implicitHeight: 28
                                 onClicked: clearAll.start()
