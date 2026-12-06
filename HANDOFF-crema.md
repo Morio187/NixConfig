@@ -502,8 +502,10 @@ The full gamification round. It is copied into the live tree and the live shell 
 
 **Accessories, done 2026-12-06** (owner said "accessories next"; no questions asked, so: bought with beans like themes, not from tins): `Skins.js` `accessories` (15 of the `gear` items, slot + price, `coloured` from the gear function's arity), `accById`, `slots`, `dress(lk, wearing)`; `Wardrobe.qml` `accs`/`wearing` + `buyAcc()`/`wear(slot, id, c)`; `CafeCat.qml` `acc` defaults to the wardrobe's `wearing` when it shows the equipped skin; `modules/club/AccessoriesTab.qml`. Test: `/tmp/crema-test/acc-test.js`.
 
+**Secret skins, done 2026-12-06** (owner picked "hidden deeds" + "riddle hints"): `Skins.js` `secrets` (12 Legendary skins in pool `secret`, which is not a tin, so no draw reaches them; each has a club stat `key`, a mark `n` and a `riddle`), `secretOf`, `secretPool`; `odds()` returns "no tin" for them. `Club.qml` `secrets()` runs with `award()` on every stats change and calls `Wardrobe.grant(id)` plus a notification; new stats `accs`, `pet3` (a pet at 3 am, in `pet()`) and `questWeeks` (all three quests paid, in `questsPaid()`). `CollectionTab.qml`: a Secret chip after the tins, tier and shiny chips hidden there, and the counter card keys off the picked skin (`riddle`), not the shelf, so a worn secret on another shelf doesn't hit `tins.find()`. Test: `/tmp/crema-test/secret-test.js`.
+
 **Idea backlog the owner picked (build later, ask which first):**
-- New: ~~accessories on top of skins~~ (done 2026-12-06), letters from visitors, bean jar interest, secret skins, the cat walks on windows. (Focus brew was offered and **not** picked.)
+- New: ~~accessories on top of skins~~ (done 2026-12-06), letters from visitors, bean jar interest, ~~secret skins~~ (done 2026-12-06), the cat walks on windows. (Focus brew was offered and **not** picked.)
 - Queued: daily order, trade-in, wishlist, island furniture, second cat, photo booth, fishing, weather tins, happy hour, roastery craft, regulars, prestige, name the cat.
 
 **Owner preferences seen this round:** reply short (ADHD format, next action first), multiple-choice prompts with a recommended option, screenshots of visual work, DESIGN.md updated after visual changes, no subagents, ask before commit and push.

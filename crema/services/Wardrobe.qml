@@ -100,6 +100,13 @@ Singleton {
             Svc.Club.bought(true);
         }
     }
+    // a skin that comes without a tin (a secret, Club.qml)
+    function grant(id: string): void {
+        if (has(id) || !S.byId[id])
+            return;
+        a.owned = Object.assign({}, a.owned, { [id]: 1 });
+        Qt.callLater(save);
+    }
     function buyAcc(id: string): void {
         const x = S.accById[id];
         if (!x || a.accs.includes(id) || !spend(x.price))

@@ -14,6 +14,7 @@ ColumnLayout {
 
     property real room: 600 // the window's height for the tab: the shelves take what the rest leaves
     property string pool: "main"
+    readonly property bool secret: pool === "secret"
     property string tier: ""
     property bool shinyOnly: false
     property string sel: Svc.Wardrobe.equipped
@@ -21,6 +22,7 @@ ColumnLayout {
     readonly property color shadowInk: Qt.tint(Theme.c.raised, Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.22))
     readonly property var skin: S.byId[sel] ?? S.byId.house
     readonly property bool won: Svc.Wardrobe.has(skin.id)
+    readonly property var riddle: S.secretOf[skin.id] // the picked skin is a secret (it can be while another shelf shows: the worn skin)
     readonly property bool shinyWon: Svc.Wardrobe.hasShiny(skin.id)
     property bool showShiny: false
 
@@ -64,7 +66,7 @@ ColumnLayout {
             spacing: 2
             Txt {
                 display: true
-                text: root.won ? root.skin.name : "Not yet"
+                text: root.won ? root.skin.name : root.riddle ? "A secret" : "Not yet"
                 font.pixelSize: Theme.size.title
                 font.weight: Font.Medium
             }
@@ -78,13 +80,13 @@ ColumnLayout {
                     color: S.tierOf[root.skin.tier].c
                 }
                 Txt {
-                    text: `${S.tierOf[root.skin.tier].name} · ${S.tins.find(t => t.id === root.skin.pool).name} · ${S.odds(root.skin.id)}`
+                    text: `${S.tierOf[root.skin.tier].name} · ` + (root.riddle ? "Secret · no tin drops it" : `${S.tins.find(t => t.id === root.skin.pool).name} · ${S.odds(root.skin.id)}`)
                     color: Theme.c.inkSoft
                     font.pixelSize: Theme.size.small
                 }
             }
             Txt {
-                text: root.won ? `Drawn ${Svc.Wardrobe.owned[root.skin.id]}×` + (root.shinyWon ? ` · shiny ${Svc.Wardrobe.shinies[root.skin.id]}×` : "") + ` · ${root.skin.tags.join(", ")}` : `${root.skin.tags.join(", ")}`
+                text: root.riddle ? (root.won ? "Found · " : "") + `“${root.riddle.riddle}”` : root.won ? `Drawn ${Svc.Wardrobe.owned[root.skin.id]}×` + (root.shinyWon ? ` · shiny ${Svc.Wardrobe.shinies[root.skin.id]}×` : "") + ` · ${root.skin.tags.join(", ")}` : `${root.skin.tags.join(", ")}`
                 color: Theme.c.inkSoft
                 font.pixelSize: Theme.size.small
             }
@@ -112,19 +114,26 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 4
         Repeater {
-            model: S.tins
+            model: S.tins.concat([S.secretPool])
             Chip {
                 required property var modelData
                 text: modelData.name.replace(/ tin$/, "")
                 dot: modelData.c
                 on: root.pool === modelData.id
                 count: `${S.list.filter(s => s.pool === modelData.id && Svc.Wardrobe.has(s.id)).length}`
-                onClicked: root.pool = modelData.id
+                onClicked: {
+                    root.pool = modelData.id;
+                    if (root.secret) {
+                        root.tier = "";
+                        root.shinyOnly = false;
+                    }
+                }
             }
         }
     }
     Flow {
         Layout.fillWidth: true
+        visible: !root.secret // the secrets are all Legendary and come plain
         spacing: 4
         Repeater {
             model: [{ id: "", name: "All", c: "" }].concat(S.tiers)

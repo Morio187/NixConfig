@@ -59,7 +59,7 @@ Singleton {
         }
         return Object.assign(s, {
             opened: w.opened, count: w.count, earned: w.earned, worn: w.worn.length,
-            shinies: Object.keys(w.shinies).length, maxDup: Math.max(0, ...Object.values(o)),
+            shinies: Object.keys(w.shinies).length, accs: w.accs.length, maxDup: Math.max(0, ...Object.values(o)),
             catLevel, level, best: Svc.Live.best, sets: done.length, themes: a.themes.length,
             deskHours: Math.floor((a.stats.deskMin ?? 0) / 60), birthday: a.birthday ? 1 : 0, ach: a.told.length
         });
@@ -67,6 +67,7 @@ Singleton {
     onStatsChanged: Qt.callLater(() => {
         award();
         questsPaid();
+        secrets();
     })
 
     // ---- this week's barista quests (Club.js): how far each has come since Monday ----
@@ -85,6 +86,7 @@ Singleton {
                 Qt.callLater(() => gain(q.xp));
                 Svc.Notifs.fake(`Quest done · ${q.name}`, `${q.desc}. ${q.beans} beans, ${q.xp} XP.`, "Café club", clubLink("quests"));
                 if (a.questPaid.length === 3) {
+                    count("questWeeks", 1);
                     Svc.Wardrobe.give("main", 1);
                     Svc.Notifs.fake("All three quests done", "A café tin for the week's work. New quests come Monday.", "Café club", clubLink("tins"));
                 }
@@ -133,6 +135,8 @@ Singleton {
     }
     function pet(): void {
         count("pets", 1);
+        if (new Date().getHours() === 3)
+            count("pet3", 1, true);
         cheer(4);
         catGain(2);
     }
@@ -206,6 +210,13 @@ Singleton {
     }
 
     // ---- achievements: each earned once, for its XP and beans ----
+    // a secret skin turns up the first time its stat reaches its mark (Skins.js secrets)
+    function secrets(): void {
+        for (const x of S.secrets.filter(x => !Svc.Wardrobe.has(x.id) && (stats[x.key] ?? 0) >= x.n)) {
+            Svc.Wardrobe.grant(x.id);
+            Svc.Notifs.fake("A secret skin turned up", `${S.byId[x.id].name}: "${x.riddle}" It's in the collection, under Secret.`, "Café club", clubLink("collection"));
+        }
+    }
     function award(): void {
         const fresh = C.ach.filter(x => !a.told.includes(x.id) && C.earned(x, stats));
         if (!fresh.length)

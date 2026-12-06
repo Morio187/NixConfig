@@ -839,6 +839,37 @@ function shadow(lk, c) {
     });
 }
 
+// ---- secrets: twelve skins no tin drops; each turns up the first time its club stat (Club.qml) reaches n ----
+block("secret", ["secret"]);
+const secretPool = { id: "secret", name: "Secret", c: "#6a5a8a" };
+const secrets = [
+    ["Night shift", "pet3", 1, "Someone's up past three.", { fur: "#2a3050", shade: "#1a2038", inner: "#4a5078", eye: "#f0e0a0", stripes: false,
+        top: [{ f: "#f0e0a0", d: "M9 -0.6A1.8 1.8 0 1 0 11 2.6A1.4 1.4 0 1 1 9 -0.6Z" }], fx: { spark: "star", glow: "#8090d0" } }],
+    ["Regular's favourite", "pets", 1000, "A thousand strokes.", { fur: "#f2d8c8", shade: "#d8a890", inner: "#f8c0c0", stripes: false,
+        body: [{ f: "#e8708a", d: "M14 8.4C13.4 7.6 12.4 8.2 13 9.2L14 10.2L15 9.2C15.6 8.2 14.6 7.6 14 8.4ZM20 9.9C19.4 9.1 18.4 9.7 19 10.7L20 11.7L21 10.7C21.6 9.7 20.6 9.1 20 9.9Z" }], fx: { spark: "heart" } }],
+    ["Courier", "rare", 5, "The one with the parcel, five times over.", merge({ fur: "#c88a4a" }, merge(gear.beret("#2e4a7a"),
+        { body: [{ s: "#6a4a2a", w: 0.7, d: "M11 7L19 13" }, { f: "#b08850", s: "#6a4a2a", w: 0.3, d: "M18.4 12H22.4V15.2H18.4Z" }] }))],
+    ["Head barista", "questWeeks", 1, "Three for three.", merge({ fur: "#2a2420" }, merge(gear.toque(), gear.bowtie("#3a7a5a")))],
+    ["Storm cloud", "grumpy", 1, "Leave it alone long enough.", { fur: "#6a7280", shade: "#4a5260", inner: "#9aa2b0",
+        head: [{ s: "#2a3038", w: 0.6, d: "M3 4.4L5.4 5.2M10 4.4L7.6 5.2" }], top: [{ f: "#c8ccd4", d: ell(5, -0.4, 1.4, 1) + ell(7, -0.8, 1.6, 1.2) + ell(8.8, -0.2, 1.2, 0.9) }], fx: { spark: "bubble" } }],
+    ["Monk", "deskHours", 100, "A hundred hours at the counter.", merge({ fur: "#d8b890", shade: "#b89068" }, merge(gear.scarf("#d8802a"), { fx: { glow: "#ffe0a0" } }))],
+    ["Lucky", "pity", 1, "Forty tins and nothing to show.", merge({ fur: "#f6efe4", inner: "#f8c8c0", stripes: false, head: [{ f: "#e8a040", d: ell(4.2, 3.6, 1.2, 1) }],
+        body: [{ f: "#2a2420", d: ell(20, 9, 2, 1.6) }] }, merge(gear.bell("#c0392b"), { fx: { spark: "sparkle" } }))],
+    ["Dawn", "early", 1, "Before the first customer.", { fur: "#f0b890", shade: "#d88a70", inner: "#f8d8c8", fx: { glow: "#ffd0a0", spark: "petal" } }],
+    ["Owl", "night", 1, "A tin while the city sleeps.", { fur: "#8a6a4a", shade: "#5a4430", inner: "#c8a880",
+        head: [{ s: "#e8d8b0", w: 0.5, d: ell(4.3, 6.6, 1.6, 1.5) + ell(8.1, 6.6, 1.6, 1.5) }], fx: { spark: "star" } }],
+    ["Roasted bean", "earned", 5000, "Five thousand beans through the till.", { fur: "#4a2e1c", shade: "#2e1c10", inner: "#7a5038", eye: "#e8c860", stripes: false,
+        body: [{ s: "#2e1c10", w: 0.8, d: "M11 8Q16 11 14 13Q19 9 25 11" }], fx: { glow: "#d8a030", spark: "sparkle" } }],
+    ["Dandy", "accs", 15, "Something for every slot, and then some.", merge({ fur: "#b8a8d0" }, merge(gear.beret("#8a4a8a"), gear.glasses()))],
+    ["Archivist", "count", 500, "Five hundred on the shelves.", merge({ fur: "#c8b088", shade: "#a08860" }, merge(gear.glasses(), { fx: { spark: "note" } }))]
+].map(([name, key, n, riddle, spec]) => {
+    add("legendary", name, spec);
+    return { id: list[list.length - 1].id, key, n, riddle };
+});
+const secretOf = {};
+secrets.forEach(x => secretOf[x.id] = x);
+block("main", []);
+
 // ---- accessories: worn on top of any skin, one each on the head, face and neck; bought once with beans,
 // every colour in gearColours included ----
 const accessories = [
@@ -875,6 +906,8 @@ function chance(id) {
 }
 // "1 in 4,812"
 function odds(id) {
+    if (!pools[byId[id].pool])
+        return "no tin"; // a secret
     return "1 in " + String(Math.round(1 / chance(id))).replace(/\B(?=(\d{3})+(?!\d))/g, ","); // QML's toLocaleString leaves out the commas
 }
 // one tin of a pool: the 40th since the last Epic or better is one
