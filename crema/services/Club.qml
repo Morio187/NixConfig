@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import qs.services as Svc // bare State would be QtQuick's State type
 import "Club.js" as C
 import "../modules/bar/Skins.js" as S
@@ -72,6 +73,7 @@ Singleton {
     onStatsChanged: Qt.callLater(() => {
         award();
         questsPaid();
+        orderUp();
         secrets();
     })
 
@@ -81,6 +83,57 @@ Singleton {
         paid: a.questPaid.includes(q.id)
     }))
     readonly property int questsLeft: quests.filter(q => !q.paid).length
+    // ---- today's order (Club.js orders): one desktop deed, counted from the day's first minute ----
+    readonly property var order: {
+        const o = C.orders.find(x => x.id === a.orderId);
+        return o ? Object.assign({}, o, { at: Math.min(o.n, Math.max(0, (stats[o.key] ?? 0) - a.orderBase)), paid: a.orderPaid }) : null;
+    }
+    function orderUp(): void {
+        if (!order || order.paid || order.at < order.n)
+            return;
+        a.orderPaid = true;
+        Svc.Wardrobe.earn(order.beans);
+        Qt.callLater(() => gain(order.xp));
+        Svc.Notifs.fake(`Order up · ${order.name}`, `${order.desc}. ${order.beans} beans, ${order.xp} XP. A new order comes tomorrow.`, "Café club", clubLink("quests"));
+    }
+    // a new day prints its order
+    function daily(): void {
+        if (a.orderDay === day)
+            return;
+        const o = C.orderOf(day, a.orderId);
+        a.orderDay = day;
+        a.orderId = o.id;
+        a.orderBase = stats[o.key] ?? 0;
+        a.orderPaid = false;
+        Qt.callLater(save);
+        Svc.Notifs.fake(`Today's order · ${o.name}`, `${o.desc}. ${o.beans} beans and ${o.xp} XP when it's done.`, "Café club", clubLink("quests"));
+    }
+    // the desktop deeds the orders ask for
+    Connections {
+        target: Svc.Capture
+        function onShot(): void {
+            root.count("shots", 1);
+        }
+        function onTasted(): void {
+            root.count("tastes", 1);
+        }
+    }
+    Connections {
+        target: Svc.State
+        function onLockedChanged(): void {
+            if (Svc.State.locked)
+                root.count("breaks", 1);
+        }
+    }
+    Connections {
+        target: Hyprland
+        function onRawEvent(event: HyprlandEvent): void {
+            if (event.name === "workspacev2")
+                root.count("hops", 1);
+            else if (event.name === "custom" && event.data.startsWith("crema-drain "))
+                root.count("drains", 1);
+        }
+    }
     function questsPaid(): void {
         if (!a.questWeek)
             return;
@@ -270,6 +323,7 @@ Singleton {
         streakTins();
         holidayTins();
         week();
+        daily();
     }
     // the streak's milestones, each once a streak
     function streakTins(): void {
@@ -334,6 +388,7 @@ Singleton {
         streakTins();
         holidayTins();
         week();
+        daily();
     })
 
     function save(): void {
@@ -365,6 +420,10 @@ Singleton {
             property var questPaid: []
             property int jar: 0
             property int jarFresh: 0
+            property string orderDay: "" // the day today's order was printed
+            property string orderId: ""
+            property int orderBase: 0 // its stat then
+            property bool orderPaid: false
             property var letters: [] // { i, day, read }, in the order the courier brought them (Club.js letters)
         }
     }

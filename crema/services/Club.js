@@ -118,6 +118,25 @@ function questsOf(monday) {
     return out;
 }
 
+// ---- the daily order: one small desktop deed a day, picked by the date, never yesterday's again ----
+const orders = [
+    ["apps", "Pastry case", "Open # apps from the launcher", "launches", 3],
+    ["shot", "Snapshot", "Take a screenshot", "shots", 1],
+    ["colour", "Colour match", "Pick a colour off the screen", "tastes", 1],
+    ["tables", "Clear the tables", "Close # windows with Super + Q", "drains", 3],
+    ["break", "Coffee break", "Lock the screen for a break", "breaks", 1],
+    ["hop", "Table hopping", "Switch workspaces # times", "hops", 5],
+    ["hour", "Morning shift", "Spend an hour at the desk", "deskMin", 60]
+].map(([id, name, desc, key, n]) => ({ id, name, desc: desc.replace("#", n), key, n, xp: 30, beans: 30 }));
+function orderOf(day, last) {
+    let h = 0;
+    for (const ch of day)
+        h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    h = (h * 1103515245 + 12345) >>> 0;
+    const k = (h >>> 16) % orders.length;
+    return orders[orders[k].id === last ? (k + 1) % orders.length : k];
+}
+
 // ---- letters: the courier (one visitor in twenty) brings the next one with its tin, in this order ----
 const writers = {
     pip: { name: "Pip", kind: "bird" },

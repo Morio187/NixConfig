@@ -457,6 +457,7 @@ Scope {
                 Quickshell.execDetached(["foot", ...entry.command]);
             else
                 entry.execute();
+            Svc.Club.count("launches", 1); // for the daily order
             regulars.counts = Object.assign({}, regulars.counts, { [entry.id]: count(entry) + 1 });
             regularsFile.writeAdapter();
         }
