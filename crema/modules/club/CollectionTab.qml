@@ -8,22 +8,25 @@ import qs.modules.control
 import "../bar/Skins.js" as S
 
 // Every skin of every tin, by tin and tier, the ones not yet won as shadows. The one picked stands on the
-// counter at the top with its odds and how many came out, plain and shiny, to wear either way.
+// counter at the top with its odds and how many came out, plain and shiny, to wear either way. Up to three
+// not yet won can be wished for: twice as likely within their tier, shelved under the Wishlist chip.
 ColumnLayout {
     id: root
 
     property real room: 600 // the window's height for the tab: the shelves take what the rest leaves
     property string pool: "main"
     readonly property bool secret: pool === "secret"
+    readonly property bool wishes: pool === "wish" // the wishlist shelf, across every tin
     property string tier: ""
     property bool shinyOnly: false
     property string sel: Svc.Wardrobe.equipped
-    readonly property var ids: S.list.filter(s => s.pool === pool && (!tier || s.tier === tier) && (!shinyOnly || Svc.Wardrobe.hasShiny(s.id))).map(s => s.id)
+    readonly property var ids: wishes ? Svc.Wardrobe.wish : S.list.filter(s => s.pool === pool && (!tier || s.tier === tier) && (!shinyOnly || Svc.Wardrobe.hasShiny(s.id))).map(s => s.id)
     readonly property color shadowInk: Qt.tint(Theme.c.raised, Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.22))
     readonly property var skin: S.byId[sel] ?? S.byId.house
     readonly property bool won: Svc.Wardrobe.has(skin.id)
     readonly property var riddle: S.secretOf[skin.id] // the picked skin is a secret (it can be while another shelf shows: the worn skin)
     readonly property bool shinyWon: Svc.Wardrobe.hasShiny(skin.id)
+    readonly property bool wished: Svc.Wardrobe.wish.includes(skin.id)
     property bool showShiny: false
 
     height: room
@@ -80,7 +83,7 @@ ColumnLayout {
                     color: S.tierOf[root.skin.tier].c
                 }
                 Txt {
-                    text: `${S.tierOf[root.skin.tier].name} · ` + (root.riddle ? "Secret · no tin drops it" : `${S.tins.find(t => t.id === root.skin.pool).name} · ${S.odds(root.skin.id)}`)
+                    text: `${S.tierOf[root.skin.tier].name} · ` + (root.riddle ? "Secret · no tin drops it" : `${S.tins.find(t => t.id === root.skin.pool).name} · ${S.odds(root.skin.id, Svc.Wardrobe.wish)}` + (root.wished ? ` · wished, ${S.WISHED}×` : ""))
                     color: Theme.c.inkSoft
                     font.pixelSize: Theme.size.small
                 }
@@ -99,6 +102,13 @@ ColumnLayout {
                     primary: !parent.wearing
                     enabled: root.won && !parent.wearing
                     onClicked: Svc.Wardrobe.equip(root.skin.id, root.showShiny && root.shinyWon)
+                }
+                ClubButton { // the wishlist: a skin not won yet that a tin can drop
+                    readonly property bool full: Svc.Wardrobe.wish.length >= S.WISH
+                    visible: !root.won && !root.riddle
+                    text: root.wished ? "Unwish" : full ? `Wishlist full · ${S.WISH}` : `Wish · ${S.WISHED}× odds`
+                    enabled: root.wished || !full
+                    onClicked: Svc.Wardrobe.wishFor(root.skin.id)
                 }
                 ClubButton {
                     visible: root.shinyWon
@@ -130,10 +140,21 @@ ColumnLayout {
                 }
             }
         }
+        Chip {
+            text: "Wishlist"
+            dot: ""
+            on: root.wishes
+            count: `${Svc.Wardrobe.wish.length}/${S.WISH}`
+            onClicked: {
+                root.pool = "wish";
+                root.tier = "";
+                root.shinyOnly = false;
+            }
+        }
     }
     Flow {
         Layout.fillWidth: true
-        visible: !root.secret // the secrets are all Legendary and come plain
+        visible: !root.secret && !root.wishes // the secrets are all Legendary and come plain; wishes are few
         spacing: 4
         Repeater {
             model: [{ id: "", name: "All", c: "" }].concat(S.tiers)
@@ -194,6 +215,15 @@ ColumnLayout {
                 color: S.tierOf[cell.skin.tier].c
                 opacity: cell.won ? 1 : 0.45
             }
+            MIcon { // on the wishlist (never won, so never with the shiny mark)
+                x: cell.width - 16
+                y: 4
+                visible: Svc.Wardrobe.wish.includes(cell.modelData)
+                icon: "star"
+                size: 12
+                fill: 1
+                color: Theme.c.accent
+            }
             MIcon { // a shiny one is in the collection
                 x: cell.width - 16
                 y: 4
@@ -217,7 +247,7 @@ ColumnLayout {
         Txt {
             anchors.centerIn: parent
             visible: grid.count === 0
-            text: root.shinyOnly ? "No shiny ones here yet · one in 256 tins" : "Nothing here"
+            text: root.wishes ? `No wishes yet · pick a skin you don't have and press Wish` : root.shinyOnly ? "No shiny ones here yet · one in 256 tins" : "Nothing here"
             color: Theme.c.inkSoft
         }
     }

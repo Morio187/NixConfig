@@ -900,18 +900,21 @@ for (const tn of tins) {
         pools[tn.id][t.id] = { skins: p, total: p.reduce((a, s) => a + s.w, 0) };
     }
 }
-function chance(id) {
+// the wishlist: up to WISH skins not owned yet, each WISHED times as likely within its tier (the tier odds stay)
+const WISH = 3, WISHED = 2;
+const weight = (s, wish) => s.w * (wish && wish.includes(s.id) ? WISHED : 1);
+function chance(id, wish) {
     const s = byId[id];
-    return tierOf[s.tier].p * s.w / pools[s.pool][s.tier].total;
+    return tierOf[s.tier].p * weight(s, wish) / pools[s.pool][s.tier].skins.reduce((a, x) => a + weight(x, wish), 0);
 }
 // "1 in 4,812"
-function odds(id) {
+function odds(id, wish) {
     if (!pools[byId[id].pool])
         return "no tin"; // a secret
-    return "1 in " + String(Math.round(1 / chance(id))).replace(/\B(?=(\d{3})+(?!\d))/g, ","); // QML's toLocaleString leaves out the commas
+    return "1 in " + String(Math.round(1 / chance(id, wish))).replace(/\B(?=(\d{3})+(?!\d))/g, ","); // QML's toLocaleString leaves out the commas
 }
-// one tin of a pool: the 40th since the last Epic or better is one
-function roll(pool, rand, since) {
+// one tin of a pool: the 40th since the last Epic or better is one; wished skins weigh WISHED times as much
+function roll(pool, rand, since, wish) {
     rand = rand ?? Math.random;
     const ts = (since ?? 0) >= PITY - 1 ? tiers.filter(t => t.rank >= 3) : tiers;
     let x = rand() * ts.reduce((a, t) => a + t.p, 0), tier = ts[ts.length - 1];
@@ -920,12 +923,12 @@ function roll(pool, rand, since) {
             tier = t;
             break;
         }
-    const p = pools[pool][tier.id];
-    let y = rand() * p.total;
-    for (const s of p.skins)
-        if ((y -= s.w) < 0)
+    const p = pools[pool][tier.id].skins;
+    let y = rand() * p.reduce((a, s) => a + weight(s, wish), 0);
+    for (const s of p)
+        if ((y -= weight(s, wish)) < 0)
             return s.id;
-    return p.skins[p.skins.length - 1].id;
+    return p[p.length - 1].id;
 }
 
 // ---- trade-in: TRADE spare copies of one tier for a café-tin skin of the tier above ----

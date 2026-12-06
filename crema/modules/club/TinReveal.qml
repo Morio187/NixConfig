@@ -125,7 +125,7 @@ Item {
             }
             Txt {
                 Layout.alignment: Qt.AlignHCenter
-                text: !root.got ? "" : (root.got.isNew ? "New for the collection" : `Again · +${root.got.beans} beans`) + ` · +${root.got.xp} XP` + (root.got.pity ? " · the pity tin" : "") + (root.got.trade ? " · traded in" : "")
+                text: !root.got ? "" : (root.got.isNew ? "New for the collection" : `Again · +${root.got.beans} beans`) + ` · +${root.got.xp} XP` + (root.got.pity ? " · the pity tin" : "") + (root.got.trade ? " · traded in" : "") + (root.got.wished ? " · a wish come true" : "")
                 color: Theme.c.inkSoft
                 font.features: { "tnum": 1 }
             }

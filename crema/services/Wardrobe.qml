@@ -27,6 +27,7 @@ Singleton {
     readonly property int sinceEpic: a.sinceEpic // tins since the last Epic or better, for the pity
     readonly property int count: Object.keys(a.owned).filter(id => S.byId[id]).length
     readonly property var accs: a.accs // accessories bought
+    readonly property var wish: a.wish.filter(id => !a.owned[id]) // wished skins; one drawn leaves the list
     readonly property var wearing: a.wearing // { head: { id, c }, face: ..., neck: ... }
     readonly property int nextIn: 45 - a.activeMin // minutes at the desk until the next tin
 
@@ -65,7 +66,7 @@ Singleton {
         if (tinsOf(kind) < 1)
             return null;
         const pity = since(kind) >= S.PITY - 1;
-        const id = S.roll(kind, Math.random, since(kind));
+        const id = S.roll(kind, Math.random, since(kind), wish), wished = wish.includes(id);
         const t = S.tierOf[S.byId[id].tier];
         const shiny = Math.random() < 1 / S.SHINY;
         const isNew = shiny ? !hasShiny(id) : !has(id);
@@ -83,7 +84,7 @@ Singleton {
         else
             a.since = Object.assign({}, a.since, { [kind]: t.rank >= 3 ? 0 : since(kind) + 1 });
         Qt.callLater(save);
-        const r = { id, tier: t.id, kind, isNew, shiny, beans: got, xp, pity: pity && t.rank >= 3 };
+        const r = { id, tier: t.id, kind, isNew, shiny, beans: got, xp, pity: pity && t.rank >= 3, wished };
         Svc.Club.drew(r);
         return r;
     }
@@ -106,6 +107,14 @@ Singleton {
         const r = { id, tier: t.id, kind: "main", isNew, shiny: false, beans: got, xp: isNew ? Svc.Club.xpOf[t.id] : Math.ceil(Svc.Club.xpOf[t.id] / 2), trade: true };
         Svc.Club.traded(r);
         return r;
+    }
+    // star or unstar a skin; up to S.WISH, only ones a tin can drop and not owned yet
+    function wishFor(id: string): void {
+        if (wish.includes(id))
+            a.wish = wish.filter(x => x !== id);
+        else if (wish.length < S.WISH && !has(id) && S.pools[S.byId[id]?.pool])
+            a.wish = wish.concat([id]);
+        Qt.callLater(save);
     }
     function buy(): void {
         if (spend(S.TIN)) {
@@ -207,6 +216,7 @@ Singleton {
             property int activeMin: 0
             property var accs: []
             property var wearing: ({})
+            property var wish: []
         }
     }
 }
