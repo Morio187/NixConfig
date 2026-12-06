@@ -25,7 +25,7 @@ Scope {
             left: true
             right: true
         }
-        implicitHeight: edge + Theme.barHeight
+        implicitHeight: Theme.barTop + Theme.barHeight
         exclusionMode: ExclusionMode.Normal
         exclusiveZone: implicitHeight
         color: "transparent"
@@ -74,7 +74,7 @@ Scope {
             id: left
 
             x: win.edge
-            y: win.edge
+            y: Theme.barTop
             width: leftRow.implicitWidth + 12
             height: Theme.barHeight
             Behavior on width { Anim { duration: Theme.anim.fast } }
@@ -253,7 +253,7 @@ Scope {
 
             anchors.right: parent.right
             anchors.rightMargin: win.edge
-            y: win.edge
+            y: Theme.barTop
             width: rightRow.implicitWidth + 12
             height: Theme.barHeight
             Behavior on width { Anim { duration: Theme.anim.fast } }
@@ -706,7 +706,7 @@ Scope {
             id: cat
             club: true
             x: right.x + rightRow.x + clock.x - width - 2
-            y: win.edge - 11
+            y: Theme.barTop - 11
             room: cat.x - right.x - 10
             spots: ({ tag: spot(kbdSlot), batt: spot(battSlot), vol: spot(volSlot), gauge: spot(pressure), music: spot(music), mug: battSlot.visible ? battSlot.x + battery.parent.x + 10.5 * battery.cup.k - clock.x + width + 2 : null })
             function spot(el: Item): var {
@@ -719,7 +719,7 @@ Scope {
             id: visitor
             from: right.x + 6
             to: cat.x - width - 4
-            y: win.edge - height
+            y: Theme.barTop - height
         }
         // the battery's mug again, over the cat, while it is in it head first: its wall hides the head, so only
         // the back half shows, kicking (the real mug underneath stays where it is)
@@ -745,12 +745,12 @@ Scope {
 
     MediaBoard {
         cx: right.x + rightRow.x + music.x + music.width / 2
-        hangY: win.edge + Theme.barHeight
+        hangY: Theme.barTop + Theme.barHeight
         slotHovered: music.containsMouse
     }
     ForecastBoard {
         cx: right.x + rightRow.x + clock.x + clock.width / 2
-        hangY: win.edge + Theme.barHeight
+        hangY: Theme.barTop + Theme.barHeight
         clockHovered: clock.containsMouse
     }
 }

@@ -499,7 +499,7 @@ Scope {
 
             strong: true
             x: 10
-            y: 10 + Theme.barHeight + Theme.gap
+            y: Theme.barTop + Theme.barHeight + Theme.gap
             width: 480
             height: Theme.pad * 2 + search.height + Theme.gap + root.blendsH + root.listH + Theme.gap + legend.height
             opacity: root.p

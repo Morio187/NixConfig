@@ -146,6 +146,7 @@ Singleton {
     readonly property int gap: 8
     readonly property int pad: 12
     readonly property int barHeight: 38
+    readonly property int barTop: 14 // the bars sit this far down; their exclusive zone grows with it
 
     // ---- motion: fast, exponential ease-out, never delays input ----
     readonly property QtObject anim: QtObject {

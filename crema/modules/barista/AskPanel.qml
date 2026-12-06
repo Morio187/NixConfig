@@ -58,7 +58,7 @@ PanelWindow {
             strong: true
             width: 420
             x: parent.width - width - 10 + (1 - win.t) * 24
-            y: 10 + Theme.barHeight + 6
+            y: Theme.barTop + Theme.barHeight + 6
             height: parent.height - y - 10
             opacity: win.t
 

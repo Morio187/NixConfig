@@ -64,6 +64,7 @@ spacing:
   gap: "8px"
   pad: "12px"
   bar-height: "38px"
+  bar-top: "14px"
 components:
   glass-panel:
     backgroundColor: "{colors.latte-glass}"
@@ -126,7 +127,7 @@ Besley (display serif) sets numerals, clocks and headings; Literata (UI serif) s
 
 ## Layout
 
-- Bar islands are 38px tall and float with a gap from the screen edge, so they never span the full width.
+- Bar islands are 38px tall and float 14px below the screen's top edge and 10px in from its sides, so they never span the full width. Windows start below them; everything that clears the bar uses `Theme.barTop + Theme.barHeight`.
 - Panels use 12px inner padding and 8px gaps. The control centre drops down from the right island. The launcher opens from the left island. Tickets print from a receipt printer under the right island, newest on top.
 - The barista sheet is 420px wide down the right edge, under the bar. In tablet mode everything is drawn at 1.25×.
 

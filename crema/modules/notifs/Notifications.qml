@@ -51,7 +51,7 @@ Scope {
             anchors {
                 top: parent.top
                 right: parent.right
-                topMargin: 10 + Theme.barHeight + Theme.gap + 16 // the slot, 16px into the printer
+                topMargin: Theme.barTop + Theme.barHeight + Theme.gap + 16 // the slot, 16px into the printer
                 rightMargin: 16 // centred in the printer, whose right edge lines up with the island
             }
             width: 360

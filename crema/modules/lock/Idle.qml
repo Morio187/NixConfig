@@ -54,7 +54,7 @@ Scope {
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             anchors.top: true
-            margins.top: Theme.barHeight + 14
+            margins.top: Theme.barTop + Theme.barHeight + 4
             implicitWidth: 380 + 32
             implicitHeight: 64 + 32
             exclusionMode: ExclusionMode.Ignore

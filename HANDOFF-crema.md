@@ -485,7 +485,7 @@ The full gamification round. It is copied into the live tree and the live shell 
 2. **Push only when asked.**
 3. **The owner restarts the live shell** for the new Club singleton. Never do it yourself.
 
-**Task A, asked for, not started: move the bars a few pixels lower, still above the windows.**
+**Task A, done 2026-12-06: bars moved 4 px lower (`Theme.barTop: 14`), reserved top zone now 52.** Notes kept for reference:
 - `modules/bar/Bar.qml`: `readonly property int edge: 10 // matches Hyprland gaps_out`, `implicitHeight: edge + Theme.barHeight`, `exclusiveZone: implicitHeight`. `win.edge` is used for x (lines ~76, 255) and y (~77, 256, 709, 722, 748 `hangY`, 753).
 - `Theme.barHeight: 38` (`theme/Theme.qml:148`).
 - Hard-coded `10 + Theme.barHeight` in `modules/rail/Rail.qml:59`, `ControlCentre.qml:88`, `Workspaces.qml:133`, `Launcher.qml:502`, `AskPanel.qml:61`, `Notifications.qml:54`; `Theme.barHeight + 14` in `Idle.qml:57`.

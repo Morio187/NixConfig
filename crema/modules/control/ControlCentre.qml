@@ -85,7 +85,7 @@ PanelWindow {
             width: 400
             height: stage.height + 2 * Theme.pad
             x: parent.width - width - 10
-            y: 10 + Theme.barHeight + 6 - (1 - win.t) * 10
+            y: Theme.barTop + Theme.barHeight + 6 - (1 - win.t) * 10
             opacity: win.t
 
             // Clicks on the panel body must not fall through to the catcher.

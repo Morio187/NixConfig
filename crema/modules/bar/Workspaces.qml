@@ -130,7 +130,7 @@ Row {
         visible: root.peeking !== null
         anchors { top: true; left: true }
         margins.left: Math.max(10, Math.round((root.peeking?.mapToItem(null, 0, 0).x ?? 0) + 13 - implicitWidth / 2))
-        margins.top: 10 + Theme.barHeight + 8 // ignores the exclusive zone, so clear the bar by hand: covering the bean would end the hover
+        margins.top: Theme.barTop + Theme.barHeight + 8 // ignores the exclusive zone, so clear the bar by hand: covering the bean would end the hover
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.namespace: "crema-peek"
         implicitWidth: 280 + 16
