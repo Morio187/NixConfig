@@ -119,7 +119,7 @@ Scope {
                             id: latte
                             visible: !Brew.running
                             size: 22
-                            art: seasonal || ["heart", "tulip", "rosetta"][Math.floor((Time.now - new Date(Time.now.getFullYear(), 0, 0)) / 86400000) % 3]
+                            art: seasonal || ["heart", "tulip", "rosetta"][Math.round((new Date(Time.now).setHours(0, 0, 0, 0) - new Date(Time.now.getFullYear(), 0, 0)) / 86400000) % 3]
                             NumberAnimation on poured { id: pour; running: false; from: 0; to: 1; duration: Theme.anim.slow; easing.type: Easing.OutBack }
                             // a full loyalty card pours its swan at once
                             Connections {
@@ -308,7 +308,7 @@ Scope {
                         path: "/run/current-system/nixos-version" // "26.05.20261108.ac588ef": the nixpkgs commit date
                         onLoaded: {
                             const d = text().split(".")[2] ?? "";
-                            stale.days = d.length === 8 ? Math.floor((Date.now() - new Date(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8))) / 86400000) : 0;
+                            stale.days = d.length === 8 ? Math.round((new Date().setHours(0, 0, 0, 0) - new Date(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8))) / 86400000) : 0;
                         }
                     }
                     Timer { // a switch swaps the symlink, which no file watch sees

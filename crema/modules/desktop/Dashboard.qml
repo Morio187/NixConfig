@@ -263,14 +263,18 @@ Variants {
                             }
                         }
                         Rectangle { visible: Weather.ok; width: win.colW; height: 1; color: Qt.alpha(Theme.c.inkFaint, 0.35) }
-                        // the next five days
-                        Row {
+                        // the next five days, centred under the first and last of the hours so both rows end on the same edges
+                        Item {
                             visible: Weather.ok
+                            width: win.colW
+                            height: childrenRect.height
                             Repeater {
                                 model: Weather.days
                                 Column {
                                     required property var modelData
-                                    width: win.colW / 5
+                                    required property int index
+                                    width: win.colW / 6
+                                    x: win.colW / 24 + index * win.colW * 11 / 48 - width / 2
                                     spacing: 1
                                     Txt { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.day; color: Theme.c.inkSoft; font.pixelSize: Theme.size.small }
                                     MIcon { anchors.horizontalCenter: parent.horizontalCenter; icon: win.glyph(modelData.kind, true); size: 18; color: Theme.c.inkSoft }

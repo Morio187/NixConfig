@@ -55,12 +55,12 @@ hl.bind("SUPER + I", hl.dsp.global("caelestia:dash"), { description = "Shell: Da
 hl.bind("SUPER + O", hl.dsp.global("caelestia:settings"), { description = "Shell: Settings" })
 
 -- crema reader: drag over an area and its QR code or its text (OCR, English and German) is copied
-hl.bind("SUPER + SHIFT + T", hl.dsp.global("caelestia:read"), { description = "Capture: Copy text or a QR code from an area" })
+hl.bind("SUPER + SHIFT + T", hl.dsp.global("caelestia:read"), { description = "Capture: Copy text or a QR code" })
 
 -- crema barista: a Claude chat down the right edge; with Shift, the selected text is explained on a ticket
 hl.bind("SUPER + A", hl.dsp.global("caelestia:barista"), { description = "Shell: Ask the barista (Claude)" })
 hl.bind("SUPER + SHIFT + A", hl.dsp.global("caelestia:explain"), { description = "Shell: Explain the selected text" })
-hl.bind("SUPER + ALT + A", hl.dsp.global("caelestia:show"), { description = "Shell: Show the barista an area (sent to Anthropic)" })
+hl.bind("SUPER + ALT + A", hl.dsp.global("caelestia:show"), { description = "Shell: Send an area to Claude" })
 
 -- crema order pad: the pen's side buttons (BTN_STYLUS, BTN_STYLUS2) lay a napkin out in tablet mode; the click still reaches the app
 hl.bind("mouse:331", hl.dsp.global("caelestia:pad"), { non_consuming = true })

@@ -43,9 +43,11 @@ ColumnLayout {
         title: root.turned ? "Badges" : Qt.formatDate(new Date(root.year, root.month, 1), "MMMM yyyy")
         onBack: root.back()
 
+        // the icons' built-in padding left the last arrow 13 px in from the card's edge: move all three, taps too
         Tap {
             width: 32
             height: 32
+            transform: Translate { x: 12 }
             onClicked: flip.restart()
 
             MIcon {
@@ -63,6 +65,7 @@ ColumnLayout {
                 visible: !root.turned
                 width: 32
                 height: 32
+                transform: Translate { x: 12 }
                 onClicked: root.shift(modelData)
 
                 MIcon {

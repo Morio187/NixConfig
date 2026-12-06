@@ -41,7 +41,10 @@ Singleton {
         command: ["hyprctl", "devices", "-j"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const kb = JSON.parse(text).keyboards.find(k => k.main);
+                let kb = null;
+                try {
+                    kb = JSON.parse(text).keyboards.find(k => k.main);
+                } catch (e) {} // hyprctl failed (no output): keep the last state, still clear the pending toggle
                 if (kb) {
                     root.layouts = kb.layout.split(",");
                     root.index = kb.active_layout_index;

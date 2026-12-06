@@ -14,7 +14,7 @@ Singleton {
 
     property real bootTime: 0  // ms since the epoch
     property real roastTime: 0 // ms since the epoch; 0 until read
-    readonly property int roastDays: roastTime > 0 ? Math.floor((Time.now - roastTime) / 86400000) : -1
+    readonly property int roastDays: roastTime > 0 ? Math.round((new Date(Time.now).setHours(0, 0, 0, 0) - new Date(roastTime).setHours(0, 0, 0, 0)) / 86400000) : -1 // calendar days, also across a clock change
     readonly property bool stale: roastDays > 14
     readonly property string roastText: roastDays < 0 ? "" : roastDays === 0 ? "Roasted today" : roastDays === 1 ? "Roasted yesterday" : `Roasted ${roastDays} days ago`
     readonly property string shiftText: "On shift " + span(bootTime > 0 ? Math.floor((Time.now - bootTime) / 60000) : 0)

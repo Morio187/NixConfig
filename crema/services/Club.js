@@ -58,7 +58,8 @@ const poolName = { main: "Café", streak: "Streak", halloween: "Halloween", chri
     newyear: "New Year's Eve", lunar: "Lunar New Year", midsummer: "Midsummer", birthday: "Birthday" };
 for (const p in poolName) {
     add("pool-first-" + p, `${poolName[p]} debut`, `Draw a skin from the ${poolName[p]} tin`, "p-" + p, 1, 0);
-    add("pool-all-" + p, `${poolName[p]} complete`, `Collect every skin of the ${poolName[p]} tin`, "pc-" + p, 1, 4);
+    // the two long pool names would elide on the achievement card
+    add("pool-all-" + p, `${{ newyear: "New Year", lunar: "Lunar year" }[p] ?? poolName[p]} complete`, `Collect every skin of the ${poolName[p]} tin`, "pc-" + p, 1, 4);
 }
 ladder("shinies", [1, 5, 10, 25], ["Something shiny", "Magpie", "Glitter", "Disco ball"], "Draw # shiny skins");
 ladder("pets", [1, 100, 1000, 5000, 10000], ["Hello, cat", "Good cat", "Best friends", "Inseparable", "Ten thousand pets"], "Pet the cat # times");

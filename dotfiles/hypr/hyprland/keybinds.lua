@@ -84,7 +84,8 @@ end, nil, "Shell: Bring the lock screen back")
 create_bind("CTRL + SUPER + SHIFT + R", hl.dsp.exec_cmd("qs kill -p /home/lk/NixConfig/crema"), release, "Shell: Quit crema")
 create_bind(
     "CTRL + SUPER + ALT + R",
-    hl.dsp.exec_cmd("qs kill -p /home/lk/NixConfig/crema; sleep .1; qs -n -d -p /home/lk/NixConfig/crema"),
+    -- wait (up to 3 s) for the old shell to be gone: -n quits at once while it is still exiting
+    hl.dsp.exec_cmd("qs kill -p /home/lk/NixConfig/crema; for i in $(seq 30); do qs list -p /home/lk/NixConfig/crema | grep -q '^Instance' || break; sleep .1; done; qs -n -d -p /home/lk/NixConfig/crema"),
     release,
     "Shell: Restart crema"
 )
@@ -114,7 +115,7 @@ create_bind(vars.kbMoveWinToWsSpecial, hl.dsp.window.move({ workspace = "special
 -- crema's saucer: a minimised window waits in the bar until clicked
 create_bind("SUPER + H", hl.dsp.window.move({ workspace = "special:saucer", follow = false }), nil, "Windows: Put on the saucer (minimise)")
 -- the demitasse: a small live cup in the corner, above everything, until clicked (crema Demitasse.qml)
-create_bind("SUPER + SHIFT + H", hl.dsp.window.move({ workspace = "name:demitasse", follow = false }), nil, "Windows: Shrink to a demitasse in the corner")
+create_bind("SUPER + SHIFT + H", hl.dsp.window.move({ workspace = "name:demitasse", follow = false }), nil, "Windows: Shrink to a demitasse")
 create_bind(vars.kbMoveWinFromWsSpecial, hl.dsp.window.move({ workspace = "e+0" }), nil, "Workspaces: Back from scratchpad")
 
 -- Window groups
