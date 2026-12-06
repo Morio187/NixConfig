@@ -351,6 +351,10 @@ The full gamification round. It is copied into the live tree and the live shell 
 - **Economy notes told to the owner:** streak tins are slow (about 39 a year for 200 skins); a holiday tin can also be bought for 40 beans in its week.
 - **Verified (dev copy, screenshots):** all six tabs, the reveal, collection, sets, achievements (20/119), themes and the Matcha recolour (window and bar), Profile, the visitor bird, the Halloween tin under `CREMA_DATE=2026-10-31`. Node tests pass. **Not verified:** a real 7/14/30-day streak, a real holiday week, the live shell after a restart (the new Club singleton may need one; the owner restarts it, never Claude).
 
+### House guide (2026-12-07)
+Super + G (global `guide`, bound in `dotfiles/caelestia/hypr-user.lua`) or `qs ipc call crema guide <section>` opens a 920 × 700 window with every feature of the shell, by area, with its keys and a search field. `State.guide` / `State.guideSection` / `State.showGuide(s)`; `modules/guide/` (`HouseGuide.qml`, `GuideEntry.qml`, `KeyCap.qml`, the text in `Guide.js`: 12 sections, 87 entries, `search(q)` names first). Section keys: start, bar, cat, club, launcher, control, tickets, windows, capture, barista, lock, desk.
+**Keep `Guide.js` in step:** a new feature, key or rename gets its entry there in the same change. Keys are written "Super+Shift+B", alternatives split by " / ".
+
 ## 6. How the colour switch works
 
 1. `Theme.dark` flips: on the 07/19 schedule, or by the day/night switch, or by IPC `theme`.

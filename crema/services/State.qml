@@ -21,6 +21,9 @@ Singleton {
     // The café club window (modules/club): tins, collection, sets, achievements, themes, profile.
     property bool club: false
     property string clubTab: "tins"
+    // The house guide window (modules/guide): every feature, by section.
+    property bool guide: false
+    property string guideSection: "start"
 
     // Table names from the café floor (double-click a brass token), by workspace id; kept across restarts.
     readonly property var names: tableNames.names
@@ -56,6 +59,12 @@ Singleton {
         if (t)
             clubTab = t;
         club = true;
+        close();
+    }
+    function showGuide(s: string): void {
+        if (s)
+            guideSection = s;
+        guide = true;
         close();
     }
     function lock(): void {

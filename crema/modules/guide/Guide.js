@@ -1,0 +1,132 @@
+.pragma library
+
+// The house guide's pages: every crema feature in a few sentences, by area. `k` is the key ("Super+G";
+// " / " between alternatives), `d` what it is and how to use it. Keep it in step with DESIGN.md.
+var sections = [
+    { key: "start", icon: "home", title: "Start here", intro: "Crema is the shell around your windows, set out like a café counter. These are the ways in.", items: [
+        { t: "House guide", k: "Super+G", d: "This window. Pick an area on the left or type in the search field to find a feature by name or by what it does. Escape closes it." },
+        { t: "Launcher (menu board)", k: "Super", d: "Tap Super on its own to open the launcher. Type to find an app, a setting or a sum. Its signs (> ; ! ? / + # @) open its other menus, see Launcher." },
+        { t: "Control centre", k: "Super+K / Super+N", d: "Toggles, sliders, music, notifications, gauges and the pages for Wi-Fi, Bluetooth, sound, calendar and more. The top-right hot corner opens it too." },
+        { t: "Settings", k: "Super+O", d: "One window for the whole machine, laid out as on macOS: Wi-Fi, sound, display, appearance, keyboard, pointer, power, storage, privacy and more." },
+        { t: "Menu card (keyboard shortcuts)", k: "Super+ß", d: "Every Hyprland key with a description, printed like a café menu. The bottom-left hot corner opens it too." },
+        { t: "Hot corners", k: "", d: "Rest the pointer on a screen's very corner for a moment. Top-left: café floor. Top-right: control centre. Bottom-right: the barista. Bottom-left: the menu card. Passing through does not count; game mode turns them off." },
+        { t: "Restart or quit the shell", k: "Ctrl+Super+Alt+R / Ctrl+Super+Shift+R", d: "Restart waits for the old shell to close, then starts a fresh one. Quit stops it." }
+    ] },
+    { key: "bar", icon: "view_day", title: "The bar", intro: "Two islands along the top. Everything on them is a button, and scrolling stirs them.", items: [
+        { t: "Bean workspaces", k: "Super+1 … 0", d: "One bean per workspace: the one you are on is roasted, used ones are half-tone. Up to three app icons sit beside each as sugar cubes. Hover a bean to peek at that table live; named tables show their name." },
+        { t: "Bar cup and brew timer", k: "", d: "Click the cup for the launcher. Right-click it for a 5, 25 or 50 minute brew: the cup drains with the minutes left and prints a ticket when done. The cup's latte art changes daily, with a pumpkin in October and a fir in December." },
+        { t: "Mug battery", k: "", d: "The battery as a mug of coffee with the percentage. Beans hop out while charging; it turns cherry below 15 %. Click it for the Coffee level page. Scroll on it to change brightness." },
+        { t: "Specials board (music)", k: "", d: "Hover the music slot and a slate board drops with the track, synced lyrics, buttons and progress. Scroll on the slot for next and previous. Steam rises beside the note as loud as the music." },
+        { t: "Split-flap clock and forecast", k: "", d: "The clock's digits flip like a station board. Hover it for a chalk slate with the next six hours of weather. Scroll on it to page the date a day at a time." },
+        { t: "Weather on the glass", k: "", d: "Rain puts water beads on both islands, snow gathers rime in their corners. It never takes clicks." },
+        { t: "Live cup", k: "", d: "The left island grows for the one thing going on now: Sharing screen, Rebuilding, or a barista mode. Click a mode to end it." },
+        { t: "Price tag (keyboard layout)", k: "", d: "A string tag with the layout code, like DE. Click it for the next layout." },
+        { t: "Sugar caddy (tray)", k: "", d: "Tray icons stand in a caddy that folds shut and shows how many are inside. Click to open. Right-click an app to quit it, middle-click for its menu." },
+        { t: "Pressure gauge and pour rate", k: "", d: "CPU load as an espresso manometer; hover for memory and heat, click for btop. Hover the network icon to see the speed in and out as two streams." },
+        { t: "Status chips", k: "", d: "They appear only when needed: stale beans (the system is over two weeks old, click to update), a listening bean (an app uses the mic), the phone, to-go cups for headsets, an eject icon for USB drives, the Double shot badge, the saucer, and Now serving (unread tickets)." },
+        { t: "Saucer (minimise)", k: "Super+H", d: "Puts the window on the saucer. Its icon waits in the right island; click it to bring the window back." }
+    ] },
+    { key: "cat", icon: "pets", title: "The cat", intro: "A caramel cat sleeps on the right island. It only plays: it never changes anything real.", items: [
+        { t: "Moves", k: "", d: "Every 12 to 30 seconds it does something: over 60 little moves on the spot and over 60 bigger ones along the island, like chases, fetches, stunts and naps. Some wait for their moment: snow, music, October, dinner time." },
+        { t: "Pet and boop", k: "", d: "Stroke it left and right with the pointer: it purrs, leans in and hearts rise. Pet it too long and it swats once. Click its nose for a boop." },
+        { t: "Window walk", k: "", d: "Every 20 to 40 minutes it hops down and walks along the tops of your windows, then comes home. Any window change sends it straight back." },
+        { t: "Visitors", k: "", d: "A bird, mouse or butterfly comes by every 10 to 25 minutes. Click one to greet it. One in twenty is the courier with a letter and a tin." },
+        { t: "Wardrobe and skins", k: "", d: "Right-click the cat, or the coat hanger in the control centre. 1,500 skins in tiers from Common to Mythic, one in 256 shiny. Tins arrive every 45 minutes at the desk; duplicates turn into beans." },
+        { t: "Second cat and furniture", k: "", d: "From cat level 10 a second skin can nap beside it. Furniture from the Back room (yarn, box, lantern, balloon, crown) stands on the rim." }
+    ] },
+    { key: "club", icon: "local_cafe", title: "Café club", intro: "The cat's own window, with tins, quests and a collection. Open it from the wardrobe's link or a club ticket.", items: [
+        { t: "Tins", k: "", d: "Open the tins you have, or buy more with beans. Holiday tins come once a day during their week. A reel spins and lands on your new skin." },
+        { t: "Quests and today's order", k: "", d: "One small desk deed a day, like taking a screenshot or switching workspaces five times, and three barista quests a week. Each pays beans and XP." },
+        { t: "Collection and wishlist", k: "", d: "Every skin, owned or as a shadow. Wish for up to three to double their odds. Twelve secret skins appear only after a special deed. Roast 10 copies into a shiny, or take a photo of the cat." },
+        { t: "Sets and trade-in", k: "", d: "Finish a set of skins to unlock a new move. Trade five spare copies for one skin of the next tier you do not own yet." },
+        { t: "Accessories", k: "", d: "Hats, glasses and scarves bought once with beans, worn over any skin, in five colours." },
+        { t: "Letters", k: "", d: "The courier brings letters from the regulars, one at a time. They are read here." },
+        { t: "Back room", k: "", d: "Go fishing once an hour, count visits from the regulars, buy bar furniture, and from level 30 start over for a star." },
+        { t: "Achievements, themes and profile", k: "", d: "119 achievements. Café themes recolour the whole shell, day and night. Profile names the cat and holds the bean jar, which grows 10 % each Monday. Happy hour doubles XP for one hour a day." }
+    ] },
+    { key: "launcher", icon: "search", title: "Launcher", intro: "Tap Super and type. Apps rank by match, then by how often you open them.", items: [
+        { t: "Signs", k: "", d: "Start with a sign for another menu: > open windows, ; clipboard history, ! run a command, ? search the web, / find a file, + search nixpkgs, # wallpapers, @ search past tickets. With nothing typed, the foot lists them." },
+        { t: "Sums and conversions", k: "", d: "Type a sum or \"250 ml to oz\" and the answer is the top row. Enter copies it." },
+        { t: "Settings by name", k: "", d: "Type \"dark mode\", \"wifi off\" or \"work mode\" and the setting shows above the apps." },
+        { t: "Smart clipboard", k: "Super+V", d: "Links, addresses, paths and colours are recognised. Shift+Enter opens the link or path, or copies the colour as rgb()." },
+        { t: "House blends", k: "", d: "Right-click an app to pin it as a coffee bag on the shelf above the list, five at most. Bags show unread tickets and the track an app is playing." },
+        { t: "Pastry case", k: "Tab", d: "With nothing typed, Tab shows every app in a glass case, one shelf per kind. Arrows walk it, Enter opens." },
+        { t: "Taste spoon", k: "Space", d: "In a file search, pick a row with the arrows and press Space for a preview of the file beside the menu." },
+        { t: "Files and wallpapers", k: "Super+Shift+F / Super+Shift+P", d: "Open the launcher straight on the file search or the wallpapers. In wallpapers, Enter plays one and keeps it for the next login." },
+        { t: "Nixpkgs and past tickets", k: "Super+Alt+N / Super+Alt+T", d: "Open the launcher on the nixpkgs search (Enter opens the package in Nix Shelf) or on the tickets from the spike (Enter runs one again)." }
+    ] },
+    { key: "control", icon: "tune", title: "Control centre", intro: "Super+K, or the top-right corner. The main page, with pages that push in from the right.", items: [
+        { t: "Toggles and sliders", k: "", d: "Wi-Fi, Bluetooth, Do not disturb and more. The Wi-Fi and Bluetooth tiles are split: the icon switches the radio, the rest opens the page. Sliders for volume and brightness; the key at the end of brightness steps the keyboard light." },
+        { t: "Day and night", k: "Super+Shift+D", d: "Switch between latte (day) and espresso (night). With Follow the sun on, it switches by itself at sunrise and sunset." },
+        { t: "Double shot and roast level", k: "Super+Shift+K", d: "Double shot keeps the screen awake. Roast level is the power profile: light, medium or dark beans." },
+        { t: "Counter gauges", k: "", d: "A mill for CPU, a jar for memory, a thermometer for heat and a knock box for disk. They open Orders (busiest programs, with End) and Grounds (old generations to clear)." },
+        { t: "Order spike", k: "", d: "Past notifications on a brass spike. Clear all lifts them off at once." },
+        { t: "Napkin", k: "", d: "One note that saves as you type, shared with Windows." },
+        { t: "Wi-Fi page", k: "Super+Alt+W", d: "Saved networks first, then the rest in range. The password is typed as beans. Share this Wi-Fi prints a QR code a phone can join with." },
+        { t: "Bluetooth and sound pages", k: "Super+Alt+B", d: "Your devices with their batteries, and devices in range. Sound has outputs, inputs and a level for each app; the app using the mic is marked." },
+        { t: "Calendar page", k: "Super+Alt+C", d: "The month as a loyalty stamp card, time on shift since boot and how many days ago the system was rebuilt. Tap the card to flip it for badges." },
+        { t: "Coffee level", k: "Super+Shift+B", d: "The battery's last 24 hours as coffee in a glass, time left, and how much the battery still holds compared to new." },
+        { t: "Back office", k: "Super+Shift+O", d: "Crema's own settings: when latte turns to espresso, idle lock and screen-off times, the pour, drain and print effects, and which chips the bar shows." }
+    ] },
+    { key: "tickets", icon: "receipt_long", title: "Tickets", intro: "Notifications print out of a receipt printer under the right island.", items: [
+        { t: "Order tickets", k: "", d: "Each notification is a torn receipt. Hover one to keep it; click it for its default action." },
+        { t: "Stubs and reply", k: "", d: "Actions are tear-off stubs under a dotted line. When an app allows it, Reply opens a write-in line: Enter sends, Escape gives the keyboard back." },
+        { t: "Bulldog clip", k: "", d: "Tickets from one app share a clip with the count. Click the clip to spread them out." },
+        { t: "Do not disturb", k: "Super+Shift+N", d: "Tickets go straight to the spike without printing." },
+        { t: "Clear", k: "Ctrl+Alt+C", d: "Clears every notification." },
+        { t: "Notices from the café", k: "", d: "The shell prints its own: New on the menu after a rebuild, Extra seating when a screen is plugged in, Order up when a long terminal command ends, Descale day on the 1st, Sign in please for Wi-Fi portals, Back-door delivery for USB drives, and the week's receipt on Sundays." }
+    ] },
+    { key: "windows", icon: "select_window", title: "Windows", intro: "Hyprland tiles the windows; crema adds the café around them.", items: [
+        { t: "The pour and the drain", k: "Super+Q", d: "A new window is brewed into its frame. Super+Q drains it like a cup before it closes. Both can be switched off in Back office." },
+        { t: "Café floor", k: "Super+Tab", d: "Every workspace as a wooden table with its windows live. Click to go there, drag a window to another table, double-click a table's token to name it. Four fingers up on the touchpad opens it too." },
+        { t: "Ticket rail", k: "Alt+Tab", d: "The windows on this workspace hang as tickets on a kitchen rail. Let go of Alt to pick one." },
+        { t: "Brass pin and cup sizes", k: "Super+P", d: "Floating and pinned windows wear a brass pin. Click it for four sizes: Small, Medium, Large and Fill." },
+        { t: "Demitasse", k: "Super+Shift+H", d: "Shrinks a window to a small live cup in the bottom-right corner. Click the cup to bring it back." },
+        { t: "Deli label and click rings", k: "", d: "The focused window wears a paper label with its app's name. A left click leaves a small ring where it lands." },
+        { t: "Hand signals", k: "", d: "Four fingers up: café floor. Three-finger pinch: drain the window like Super+Q." }
+    ] },
+    { key: "capture", icon: "photo_camera", title: "Capture", intro: "Screenshots, colours and text off the screen.", items: [
+        { t: "Polaroid", k: "Super+Shift+S", d: "Drag an area. It is saved to Pictures/Screenshots, copied, and ejects as an instant print. Click it to draw on it, right-click to put it away." },
+        { t: "Taste card", k: "Super+Shift+C", d: "Pick a colour off the screen. It is copied and shown as a cup of that colour with its hex." },
+        { t: "Reader", k: "Super+Shift+T", d: "Drag an area to copy a QR code or the text in it (English and German)." },
+        { t: "Record", k: "Ctrl+Alt+R", d: "Records the screen. The On air frame shows while anything shares or records the screen." }
+    ] },
+    { key: "barista", icon: "coffee_maker", title: "Barista", intro: "Claude in a sheet down the right edge. It only talks; nothing runs on this machine.", items: [
+        { t: "Ask the barista", k: "Super+A", d: "Enter asks, Shift+Enter breaks the line, New chat starts over. The bottom-right corner opens it too." },
+        { t: "Explain this", k: "Super+Shift+A", d: "Select text anywhere, press the key, and the answer prints as a ticket. Ask more opens it in the sheet." },
+        { t: "Show the barista", k: "Super+Alt+A", d: "Drag an area; the picture goes along with your next question, to Anthropic." },
+        { t: "Regulars' notes", k: "", d: "With the sheet empty, your last 20 chats are listed. Tap one to pick it up again." }
+    ] },
+    { key: "lock", icon: "lock", title: "Lock and closing", intro: "The shutter comes down when you leave and goes up when you are back.", items: [
+        { t: "Lock", k: "Super+L", d: "A shutter rolls down with a Closed sign. Type the password as a row of beans. A cup warns you 30 seconds before the idle lock." },
+        { t: "Leave a note", k: "", d: "Anyone at the lock can leave you a note on a napkin. It arrives as a ticket after you unlock." },
+        { t: "Who knocked", k: "", d: "The third wrong password takes one photo with the camera, kept only on this machine, and shows it after unlock." },
+        { t: "Morning menu and missed orders", k: "", d: "The first unlock of the day prints a greeting with the weather and battery. Tickets that came while locked arrive as one." },
+        { t: "Closing time", k: "Ctrl+Alt+Delete", d: "Six tiles: Lock, Suspend, Log out, Reboot, Windows and Shut down, with today's receipt under them. Windows reboots once into Windows (also Ctrl+Alt+Super+W)." },
+        { t: "Sleep", k: "Super+Shift+L", d: "Suspends the laptop." }
+    ] },
+    { key: "desk", icon: "dashboard", title: "Desk and system", intro: "Everything else the café looks after.", items: [
+        { t: "Dashboard", k: "Super+I", d: "A paper sheet slides down from the top middle: weather, warnings, holidays, your next trip, the canteen menu and Claude usage. Resting the pointer on the top edge's middle opens it too." },
+        { t: "Barista modes", k: "Super+Shift+W / Super+Shift+G", d: "Work mode turns on Do not disturb. Game mode adds performance power, keeps the screen awake and turns off the hot corners; it comes on by itself in fullscreen." },
+        { t: "Tablet mode", k: "", d: "Fold the laptop and everything grows for fingers, with an on-screen keyboard button and edge swipes. The pen's button opens the order pad to draw on a napkin." },
+        { t: "Phone at the counter", k: "", d: "With KDE Connect, your phone's icon and battery show in the bar. Click to send the clipboard, drop files on it to send them." },
+        { t: "Loyalty card and badges", k: "", d: "Each finished brew or rebuild earns a stamp; ten add a swan to the bar cup. Flip the calendar's card for badges." },
+        { t: "Charger splash and kitchen light", k: "", d: "Plugging in fills the mug with a quiet chime. A critical ticket or finished brew blinks the keyboard light twice." }
+    ] }
+];
+
+// Every entry with its section, for the search field. Matches the title first, then the text and keys.
+function search(q) {
+    q = q.trim().toLowerCase();
+    if (!q)
+        return [];
+    var hits = [];
+    for (var i = 0; i < sections.length; i++)
+        for (var j = 0; j < sections[i].items.length; j++) {
+            var it = sections[i].items[j];
+            var inTitle = it.t.toLowerCase().indexOf(q) >= 0;
+            if (inTitle || (it.d + " " + it.k).toLowerCase().indexOf(q) >= 0)
+                hits.push({ t: it.t, k: it.k, d: it.d, s: sections[i].title, rank: inTitle ? 0 : 1 });
+        }
+    return hits.sort(function (a, b) { return a.rank - b.rank; });
+}

@@ -53,6 +53,8 @@ hl.bind("SUPER + code:20", hl.dsp.global("caelestia:cheat"), { description = "Sh
 hl.bind("SUPER + I", hl.dsp.global("caelestia:dash"), { description = "Shell: Dashboard" })
 -- crema settings: the whole machine in one window (the control centre's gear opens it too)
 hl.bind("SUPER + O", hl.dsp.global("caelestia:settings"), { description = "Shell: Settings" })
+-- crema house guide: every feature of the shell, by area, with its keys
+hl.bind("SUPER + G", hl.dsp.global("caelestia:guide"), { description = "Shell: House guide" })
 
 -- crema reader: drag over an area and its QR code or its text (OCR, English and German) is copied
 hl.bind("SUPER + SHIFT + T", hl.dsp.global("caelestia:read"), { description = "Capture: Copy text or a QR code" })

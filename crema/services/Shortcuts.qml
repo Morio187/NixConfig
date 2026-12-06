@@ -61,6 +61,7 @@ Scope {
     Key { name: "pad"; description: "Order pad (the pen's button, in tablet mode)"; onPressed: if (Svc.Tablet.on) Svc.State.toggle("pad") }
     Key { name: "tables"; description: "Workspace overview (café floor)"; onPressed: Svc.State.toggle("tables") }
     Key { name: "dash"; description: "Dashboard"; onPressed: Svc.State.toggle("dash") }
+    Key { name: "guide"; description: "House guide (every feature)"; onPressed: Svc.State.guide ? Svc.State.guide = false : Svc.State.showGuide("") }
     Key { name: "settings"; description: "Settings"; onPressed: Svc.State.settings ? Svc.State.settings = false : Svc.State.showSettings("") }
 
     // The launcher opened on one of its menus
@@ -111,6 +112,9 @@ Scope {
         }
         function club(tab: string): void {
             Svc.State.showClub(tab);
+        }
+        function guide(section: string): void {
+            Svc.State.showGuide(section);
         }
         function lock(): void {
             Svc.State.lock();
