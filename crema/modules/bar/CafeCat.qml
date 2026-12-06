@@ -24,6 +24,8 @@ Item {
     property string silhouette: ""
     property bool shiny: skinId === Wardrobe.equipped && Wardrobe.equippedShiny
     property bool club: false // the bar's own cat: its pets count, and it does the club's moves (Club.qml)
+    property bool roaming: false // out on the window tops (WindowWalk.qml): stroked where it stands, and the trip waits for it
+    property var paused: null // the rest of the trip, kept while it is stroked
     property var acc: skinId === Wardrobe.equipped ? Wardrobe.wearing : ({}) // accessories, over the skin
     readonly property var lk: silhouette ? S.shadow(S.look(skinId), silhouette) : S.dress(S.look(skinId, shiny), acc)
 
@@ -196,8 +198,16 @@ Item {
         stepper.restart();
     }
     function settle(): void {
+        // stroked out on the windows: back on its feet and on with the trip
+        if (paused) {
+            steps = [{ d: 200, eyes: "open", earL: 0, earR: 0, hx: 0, hr: 0, sy: 1 }].concat(paused);
+            paused = null;
+            at = 0;
+            next();
+            return;
+        }
         // out along the island: walk home first
-        if (away) {
+        if (away && !roaming) {
             steps = [{ d: 200, eyes: "open", p1o: 0, p2o: 0 }].concat(M.go(bx, 0, "trot"));
             at = 0;
             next();
@@ -226,11 +236,11 @@ Item {
     }
 
     function stretch(): void {
-        if (!petting && alive)
+        if (!petting && alive && !roaming)
             play(M.special.stretch);
     }
     function bat(): void {
-        if (!petting && alive)
+        if (!petting && alive && !roaming)
             play(M.special.bat);
     }
 
@@ -301,6 +311,8 @@ Item {
         petting = on;
         if (on && club)
             Club.pet();
+        if (on && roaming && !paused)
+            paused = steps.slice(at);
         if (on) {
             stepper.stop();
             settler.stop();
@@ -382,7 +394,9 @@ Item {
     signal wardrobe // right-clicked: the bar opens the wardrobe
 
     MouseArea {
-        enabled: !root.away && root.alive
+        enabled: (!root.away || root.roaming) && root.alive
+        x: root.roaming ? root.bx : 0
+        y: root.roaming ? root.by : 0
         width: root.width
         height: 13
         hoverEnabled: true
@@ -399,7 +413,7 @@ Item {
         onClicked: m => {
             if (m.button === Qt.RightButton)
                 root.wardrobe();
-            else if (!root.petting)
+            else if (!root.petting && !root.roaming)
                 root.play(M.special.boop);
         }
     }
@@ -790,7 +804,7 @@ Item {
                 ScriptAction {
                     script: {
                         tw.x = root.bx + 3 + Math.random() * 24;
-                        tw.baseY = tw.falls ? 3 + Math.random() * 3 : 6 + Math.random() * 5;
+                        tw.baseY = (tw.falls ? 3 + Math.random() * 3 : 6 + Math.random() * 5) + (root.roaming ? root.by : 0);
                         tw.dy = 0;
                     }
                 }
@@ -827,29 +841,33 @@ Item {
         transform: Scale { xScale: root.p2f }
     }
 
-    // hearts while it is stroked, each with its own rise
-    Repeater {
-        id: hearts
-        model: 3
-        Prop {
-            id: h
-            kind: "heart"
-            opacity: 0
-            function rise(): void {
-                x = 3 + Math.random() * 4;
-                rising.restart();
-            }
-            SequentialAnimation {
-                id: rising
-                ParallelAnimation {
-                    Anim { target: h; property: "y"; from: 9; to: 5; duration: Theme.anim.slow }
-                    Anim { target: h; property: "opacity"; from: 0; to: 1; duration: Theme.anim.fast }
-                    Anim { target: h; property: "scale"; from: 0.5; to: 0.9; duration: Theme.anim.slow; easing.bezierCurve: Theme.anim.overshoot }
+    // hearts while it is stroked, each with its own rise; out on the windows they rise where it stands
+    Item {
+        x: root.roaming ? root.bx : 0
+        y: root.roaming ? root.by : 0
+        Repeater {
+            id: hearts
+            model: 3
+            Prop {
+                id: h
+                kind: "heart"
+                opacity: 0
+                function rise(): void {
+                    x = 3 + Math.random() * 4;
+                    rising.restart();
                 }
-                PauseAnimation { duration: 200 }
-                ParallelAnimation {
-                    Anim { target: h; property: "y"; to: 2; duration: Theme.anim.slow }
-                    Anim { target: h; property: "opacity"; to: 0; duration: Theme.anim.slow; easing.bezierCurve: Theme.anim.exit }
+                SequentialAnimation {
+                    id: rising
+                    ParallelAnimation {
+                        Anim { target: h; property: "y"; from: 9; to: 5; duration: Theme.anim.slow }
+                        Anim { target: h; property: "opacity"; from: 0; to: 1; duration: Theme.anim.fast }
+                        Anim { target: h; property: "scale"; from: 0.5; to: 0.9; duration: Theme.anim.slow; easing.bezierCurve: Theme.anim.overshoot }
+                    }
+                    PauseAnimation { duration: 200 }
+                    ParallelAnimation {
+                        Anim { target: h; property: "y"; to: 2; duration: Theme.anim.slow }
+                        Anim { target: h; property: "opacity"; to: 0; duration: Theme.anim.slow; easing.bezierCurve: Theme.anim.exit }
+                    }
                 }
             }
         }

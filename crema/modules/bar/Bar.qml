@@ -705,6 +705,8 @@ Scope {
         CafeCat {
             id: cat
             club: true
+            alive: !walk.out
+            opacity: walk.out ? 0 : 1 // out on the windows: the walk's own cat is the one seen
             x: right.x + rightRow.x + clock.x - width - 2
             y: Theme.barTop - 11
             room: cat.x - right.x - 10
@@ -752,5 +754,10 @@ Scope {
         cx: right.x + rightRow.x + clock.x + clock.width / 2
         hangY: Theme.barTop + Theme.barHeight
         clockHovered: clock.containsMouse
+    }
+    WindowWalk {
+        id: walk
+        screen: win.screen
+        barCat: cat
     }
 }

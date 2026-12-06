@@ -1019,6 +1019,75 @@ function propLayers(kind) {
     return [0, 1, 2].map(i => Object.assign({ f: "transparent", s: "transparent", w: 0, d: none }, l[i]));
 }
 
+// ---- the walk on the windows (WindowWalk.qml). Places are { x: bx, y: by lying there }; home is 0, 0 ----
+
+// steps shifted down by y, for a walk on a window top
+const atY = (steps, y) => steps.map(s => s.by !== undefined ? Object.assign({}, s, { by: s.by + y }) : s);
+// a crouch, an arc through the air in straight bits of at most 200 ms, a landing in a puff of dust
+function leap(x0, y0, x1, y1) {
+    const dist = Math.hypot(x1 - x0, y1 - y0), h = 14 + Math.max(0, y0 - y1) * 0.6;
+    const n = Math.max(2, Math.ceil(Math.min(900, 240 + dist * 1.6) / 200)), d = Math.round(Math.min(900, 240 + dist * 1.6) / n);
+    const s = [{ d: 200, stand: 1, tailUp: 1, stride: 0, sx: 1, sy: 0.85, by: y0 - 0.5, rot: 0 }];
+    if (Math.abs(x1 - x0) > 2)
+        s[0].face = x1 < x0 ? 1 : -1;
+    for (let i = 1; i <= n; i++) {
+        const t = i / n;
+        s.push({ d, e: "lin", bx: x0 + (x1 - x0) * t, by: y0 - 1.5 + (y1 - y0) * t - 4 * h * t * (1 - t),
+            rot: t <= 0.5 ? 4 : -4, stride: t <= 0.5 ? 40 : -30, sx: 1.2, sy: 0.9 });
+    }
+    return s.concat([put("p2", "dust", x1 + 15, y1 + 14, 0.6), { d: 120, by: y1 - 1.5, rot: 0, stride: 0, sx: 1, sy: 1, p2o: 1, p2s: 1.2, p2y: y1 + 13 },
+        gone("p2", x1 + 15, y1 + 11, 280)]);
+}
+// a chain of up to four window tops, each a short leap from the last: { x, y } landed on, then walked to
+function route(segs) {
+    const path = [], used = [];
+    let cur = { x: 0, y: 0 };
+    for (let k = 0; k < 4; k++) {
+        let best = null;
+        segs.forEach((g, i) => {
+            if (used.includes(i))
+                return;
+            const x = Math.max(g.a, Math.min(g.b, cur.x)), dx = Math.abs(x - cur.x), dy = g.y - cur.y;
+            if (dx <= 160 && dy >= -200 && dy <= 400 && Math.abs(dy) + dx > 4 && (!best || dx + Math.abs(dy) < best.cost))
+                best = { i, x, cost: dx + Math.abs(dy) };
+        });
+        if (!best)
+            break;
+        const g = segs[best.i];
+        used.push(best.i);
+        // on to the end with more room, at most 400 px
+        const end = best.x - g.a > g.b - best.x ? Math.max(g.a, best.x - 400) : Math.min(g.b, best.x + 400);
+        path.push({ land: { x: best.x, y: g.y }, end: { x: end, y: g.y } });
+        cur = path[path.length - 1].end;
+    }
+    return path;
+}
+// out along the route and back: a look round halfway along each top, a sit at the last peering down, then home at a run
+function roam(segs) {
+    const path = route(segs);
+    if (!path.length)
+        return [];
+    let s = [{ d: 0, free: true, eyes: "open" }, { d: 200, stand: 1, tailUp: 1, hy: -1, by: -1.5, lookY: 1, h: 500 }, { d: 200, lookY: 0 }];
+    let cur = { x: 0, y: 0 };
+    for (const p of path) {
+        const mid = (p.land.x + p.end.x) / 2;
+        s = s.concat(leap(cur.x, cur.y, p.land.x, p.land.y), atY(go(p.land.x, mid, "walk"), p.land.y),
+            [{ d: 200, look: p.end.x > p.land.x ? 1 : -1, lookY: 0.6, h: 500 }, { d: 200, look: 0, lookY: 0 }],
+            atY(go(mid, p.end.x, "walk"), p.land.y));
+        cur = p.end;
+    }
+    s = s.concat([{ d: 200, stand: 0, stride: 0, tailUp: 0, by: cur.y, hy: 1.5, lookY: 1, h: 1200 }, { d: 200, lookY: 0, hy: 0, h: 300 }], blink);
+    for (let i = path.length - 1; i >= 0; i--) {
+        const back = i ? path[i - 1].end : { x: 0, y: 0 };
+        s = s.concat(atY(go(path[i].end.x, path[i].land.x, "run"), path[i].land.y), leap(path[i].land.x, path[i].land.y, back.x, back.y));
+    }
+    return s;
+}
+// cut short (the windows moved): straight home from wherever it stands
+function roamHome(bx, by) {
+    return [{ d: 120, eyes: "open", stand: 1, stride: 0, rot: 0, sx: 1, sy: 1, lookY: 0, hy: -1, p1o: 0, p2o: 0 }].concat(leap(bx, by + 1.5, 0, 0));
+}
+
 // self-check: every move uses known rig parts and props, and no step moves for longer than the ceiling
 function check() {
     const bad = [];
