@@ -839,6 +839,26 @@ function shadow(lk, c) {
     });
 }
 
+// ---- accessories: worn on top of any skin, one each on the head, face and neck; bought once with beans,
+// every colour in gearColours included ----
+const accessories = [
+    ["beanie", "Beanie", "head", 300], ["beret", "Beret", "head", 300], ["partyhat", "Party hat", "head", 250], ["flowers", "Flower crown", "head", 400],
+    ["headphones", "Headphones", "head", 500], ["toque", "Chef's hat", "head", 600], ["santa", "Santa hat", "head", 600], ["witch", "Witch hat", "head", 600],
+    ["crown", "Crown", "head", 1500], ["glasses", "Round glasses", "face", 300], ["shades", "Sunglasses", "face", 400],
+    ["scarf", "Scarf", "neck", 300], ["bowtie", "Bow tie", "neck", 250], ["bandana", "Bandana", "neck", 250], ["bell", "Bell", "neck", 200]
+].map(([id, name, slot, price]) => ({ id, name, slot, price, coloured: gear[id].length > 0 }));
+const accById = {};
+accessories.forEach(x => accById[x.id] = x);
+const slots = [{ id: "head", name: "Head" }, { id: "face", name: "Face" }, { id: "neck", name: "Neck" }];
+// a look with its accessories on ({ head: { id, c }, ... }); neck first, so a hat sits over the glasses
+function dress(lk, wearing) {
+    const on = ["neck", "face", "head"].map(k => wearing && wearing[k]).filter(w => w && accById[w.id]);
+    if (!on.length)
+        return lk;
+    const g = on.map(w => gear[w.id](w.c || gearColours[0])).reduce(merge, {});
+    return Object.assign({}, lk, { marks: Object.assign({}, lk.marks, { body: lk.marks.body.concat(g.body), top: lk.marks.top.concat(g.top) }) });
+}
+
 // ---- the draw: every tin draws from its own pool, by tier ----
 const tins = [{ id: "main", name: "Café tin", c: "#c08550" }, { id: "streak", name: "Streak tin", c: "#4b84b6" }].concat(holidays.map(h => ({ id: h.id, name: h.name + " tin", c: h.c })));
 const pools = {};

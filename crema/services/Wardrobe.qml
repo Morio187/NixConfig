@@ -26,6 +26,8 @@ Singleton {
     readonly property int opened: a.opened
     readonly property int sinceEpic: a.sinceEpic // tins since the last Epic or better, for the pity
     readonly property int count: Object.keys(a.owned).filter(id => S.byId[id]).length
+    readonly property var accs: a.accs // accessories bought
+    readonly property var wearing: a.wearing // { head: { id, c }, face: ..., neck: ... }
     readonly property int nextIn: 45 - a.activeMin // minutes at the desk until the next tin
 
     function has(id: string): bool {
@@ -98,6 +100,25 @@ Singleton {
             Svc.Club.bought(true);
         }
     }
+    function buyAcc(id: string): void {
+        const x = S.accById[id];
+        if (!x || a.accs.includes(id) || !spend(x.price))
+            return;
+        a.accs = a.accs.concat([id]);
+        wear(x.slot, id, S.gearColours[0]);
+    }
+    // put an accessory bought on, in a colour; an empty id takes off what the slot has
+    function wear(slot: string, id: string, c: string): void {
+        if (id && !a.accs.includes(id))
+            return;
+        const w = Object.assign({}, a.wearing);
+        if (id)
+            w[slot] = { id, c };
+        else
+            delete w[slot];
+        a.wearing = w;
+        Qt.callLater(save);
+    }
     function spend(n: int): bool {
         if (a.beans < n)
             return false;
@@ -153,6 +174,8 @@ Singleton {
             property int opened: 0
             property int sinceEpic: 0
             property int activeMin: 0
+            property var accs: []
+            property var wearing: ({})
         }
     }
 }

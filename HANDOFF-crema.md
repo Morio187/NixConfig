@@ -500,8 +500,10 @@ The full gamification round. It is copied into the live tree and the live shell 
 
 **Weekly barista quests, done 2026-12-06** (owner's first backlog pick): `Club.js` `quests` + `questsOf(monday)` (seeded, high LCG bits), `Club.qml` `quests`/`questsPaid()` with `questWeek`/`questBase`/`questPaid` in club.json, reset inside `week()`; `modules/club/QuestsTab.qml`. Tests in `/tmp/crema-test/club-test.js`.
 
+**Accessories, done 2026-12-06** (owner said "accessories next"; no questions asked, so: bought with beans like themes, not from tins): `Skins.js` `accessories` (15 of the `gear` items, slot + price, `coloured` from the gear function's arity), `accById`, `slots`, `dress(lk, wearing)`; `Wardrobe.qml` `accs`/`wearing` + `buyAcc()`/`wear(slot, id, c)`; `CafeCat.qml` `acc` defaults to the wardrobe's `wearing` when it shows the equipped skin; `modules/club/AccessoriesTab.qml`. Test: `/tmp/crema-test/acc-test.js`.
+
 **Idea backlog the owner picked (build later, ask which first):**
-- New: accessories on top of skins, letters from visitors, bean jar interest, secret skins, the cat walks on windows. (Focus brew was offered and **not** picked.)
+- New: ~~accessories on top of skins~~ (done 2026-12-06), letters from visitors, bean jar interest, secret skins, the cat walks on windows. (Focus brew was offered and **not** picked.)
 - Queued: daily order, trade-in, wishlist, island furniture, second cat, photo booth, fishing, weather tins, happy hour, roastery craft, regulars, prestige, name the cat.
 
 **Owner preferences seen this round:** reply short (ADHD format, next action first), multiple-choice prompts with a recommended option, screenshots of visual work, DESIGN.md updated after visual changes, no subagents, ask before commit and push.

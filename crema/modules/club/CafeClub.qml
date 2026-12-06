@@ -17,6 +17,7 @@ LazyLoader {
         { key: "quests", icon: "checklist", title: "Quests" },
         { key: "collection", icon: "pets", title: "Collection" },
         { key: "sets", icon: "category", title: "Sets" },
+        { key: "accessories", icon: "checkroom", title: "Accessories" },
         { key: "achievements", icon: "emoji_events", title: "Achievements" },
         { key: "themes", icon: "palette", title: "Café themes" },
         { key: "profile", icon: "badge", title: "Profile" }
@@ -158,7 +159,7 @@ LazyLoader {
                     x: 32
                     y: 28
                     width: detail.width - 64
-                    sourceComponent: ({ tins: tins, quests: quests, collection: collection, sets: sets, achievements: achievements, themes: themes, profile: profile })[Svc.State.clubTab] ?? tins
+                    sourceComponent: ({ tins: tins, quests: quests, collection: collection, sets: sets, accessories: accessories, achievements: achievements, themes: themes, profile: profile })[Svc.State.clubTab] ?? tins
                     onSourceComponentChanged: detail.contentY = 0
                 }
             }
@@ -167,6 +168,7 @@ LazyLoader {
             Component { id: quests; QuestsTab {} }
             Component { id: collection; CollectionTab { room: detail.height - 56 } }
             Component { id: sets; SetsTab {} }
+            Component { id: accessories; AccessoriesTab {} }
             Component { id: achievements; AchievementsTab {} }
             Component { id: themes; ThemesTab {} }
             Component { id: profile; ProfileTab {} }

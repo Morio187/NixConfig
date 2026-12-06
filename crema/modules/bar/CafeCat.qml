@@ -24,7 +24,8 @@ Item {
     property string silhouette: ""
     property bool shiny: skinId === Wardrobe.equipped && Wardrobe.equippedShiny
     property bool club: false // the bar's own cat: its pets count, and it does the club's moves (Club.qml)
-    readonly property var lk: silhouette ? S.shadow(S.look(skinId), silhouette) : S.look(skinId, shiny)
+    property var acc: skinId === Wardrobe.equipped ? Wardrobe.wearing : ({}) // accessories, over the skin
+    readonly property var lk: silhouette ? S.shadow(S.look(skinId), silhouette) : S.dress(S.look(skinId, shiny), acc)
 
     // the rainbow skin's fur turns round the colour wheel a step at a time
     property real hue: 0
