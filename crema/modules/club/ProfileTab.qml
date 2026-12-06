@@ -6,8 +6,8 @@ import qs.services as Svc // bare State would be QtQuick's State type
 import qs.modules.bar
 import qs.modules.control
 
-// The account and the cat: levels, the title, the cat's mood and tricks, the streak, the birthday (for its
-// tin) and last week's receipt.
+// The account and the cat: levels, the title, the cat's mood and tricks, the bean jar, the streak, the
+// birthday (for its tin) and last week's receipt.
 ColumnLayout {
     id: root
 
@@ -157,6 +157,74 @@ ColumnLayout {
         }
     }
 
+    // ---- the bean jar ----
+    Heading { text: "BEAN JAR"; Layout.topMargin: 12 }
+    Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: Math.max(104, jar.implicitHeight + 28)
+        radius: Theme.radius
+        color: Theme.c.raised
+        JarIcon {
+            x: 24
+            anchors.verticalCenter: parent.verticalCenter
+            frac: Svc.Club.jar / 3000 // full where the 300-bean cap starts
+        }
+        ColumnLayout {
+            id: jar
+            x: 100
+            y: 14
+            width: parent.width - x - 16
+            spacing: 4
+            RowLayout {
+                Layout.fillWidth: true
+                Txt {
+                    Layout.fillWidth: true
+                    display: true
+                    text: Svc.Club.jar ? `${root.fmt(Svc.Club.jar)} beans in the jar` : "The jar is empty"
+                    font.pixelSize: Theme.size.title
+                    font.weight: Font.Medium
+                    font.features: { "tnum": 1 }
+                }
+                Txt {
+                    visible: Svc.Club.jarNext > 0
+                    text: `+${Svc.Club.jarNext} on Monday`
+                    color: Theme.c.accent
+                    font.weight: Font.Medium
+                    font.features: { "tnum": 1 }
+                }
+            }
+            Txt {
+                Layout.fillWidth: true
+                text: "Each Monday the beans that sat in it all week grow 10%, up to 300. Take them out whenever you like."
+                    + (Svc.Club.jarFresh ? ` The ${root.fmt(Svc.Club.jarFresh)} put in this week sit out Monday's payout.` : "")
+                color: Theme.c.inkSoft
+                font.pixelSize: Theme.size.small
+                font.features: { "tnum": 1 }
+                wrapMode: Text.WordWrap
+            }
+            Row {
+                Layout.topMargin: 6
+                spacing: 8
+                ClubButton {
+                    text: "Put in 100"
+                    primary: true
+                    enabled: Svc.Wardrobe.beans >= 100
+                    onClicked: Svc.Club.jarPut(100)
+                }
+                ClubButton {
+                    text: "Put in all"
+                    enabled: Svc.Wardrobe.beans > 0
+                    onClicked: Svc.Club.jarPut(Svc.Wardrobe.beans)
+                }
+                ClubButton {
+                    text: "Take out"
+                    enabled: Svc.Club.jar > 0
+                    onClicked: Svc.Club.jarTake()
+                }
+            }
+        }
+    }
+
     // ---- the streak and the birthday ----
     Heading { text: "DAYS" }
     PageRow {
@@ -197,7 +265,7 @@ ColumnLayout {
     }
     Repeater {
         model: Svc.Club.receipt ? [["Tins opened", "opened"], ["New skins", "count"], ["Shiny skins", "shinies"], ["Pets", "pets"], ["Visitors greeted", "visitors"],
-            ["Beans earned", "earned"], ["Hours at the counter", "deskHours"], ["Levels", "level"], ["Cat levels", "catLevel"], ["Achievements", "ach"], ["Sets completed", "sets"]] : []
+            ["Beans earned", "earned"], ["Bean jar interest", "interest"], ["Hours at the counter", "deskHours"], ["Levels", "level"], ["Cat levels", "catLevel"], ["Achievements", "ach"], ["Sets completed", "sets"]] : []
         PageRow {
             required property var modelData
             icon: ""

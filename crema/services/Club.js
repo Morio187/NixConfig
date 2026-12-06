@@ -24,6 +24,10 @@ const titleAt = L => titles.filter(t => t.lv <= L).pop().name;
 // XP for a tin's draw; a duplicate gives half, with its beans
 const xpOf = { common: 5, uncommon: 8, rare: 15, epic: 30, legendary: 80, mythic: 200 };
 
+// the bean jar: each Monday the beans that sat in it all week grow 10%, up to 300
+const jarCap = 300;
+const jarPay = settled => Math.min(jarCap, Math.floor(Math.max(0, settled) * 0.1));
+
 // streak tins: days in a row → tins, once for each streak
 const streak = [[7, 1], [14, 2], [30, 3], [60, 5], [100, 8], [365, 20]].map(([day, tins]) => ({ day, tins }));
 

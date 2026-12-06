@@ -133,6 +133,10 @@ Singleton {
         Qt.callLater(save);
         return true;
     }
+    function refund(n: int): void { // beans back from the bean jar: not earned twice
+        a.beans += n;
+        Qt.callLater(save);
+    }
     function earn(n: int): void {
         a.beans += n;
         a.earned += n;

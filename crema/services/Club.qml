@@ -35,6 +35,9 @@ Singleton {
     readonly property var rewardsOn: a.rewardsOn // { set id: true }
     readonly property var told: a.told // achievements earned
     readonly property var letters: a.letters
+    readonly property int jar: a.jar // beans in the bean jar
+    readonly property int jarFresh: a.jarFresh // of those, put in since Monday: they grow from next Monday on
+    readonly property int jarNext: C.jarPay(a.jar - a.jarFresh) // what this Monday adds
     readonly property int unread: a.letters.filter(l => !l.read).length
     readonly property int holidayPrice: 40
     readonly property var streakSteps: C.streak // { day, tins }
@@ -180,6 +183,19 @@ Singleton {
             Svc.Notifs.fake("The courier came by", next ? `It left a café tin and a letter from ${C.writers[next.from].name}.` : "It left a café tin on the counter.", "Café club", clubLink(next ? "letters" : "tins"));
         }
     }
+    function jarPut(n: int): void {
+        if (n > 0 && Svc.Wardrobe.spend(n)) {
+            a.jar += n;
+            a.jarFresh += n;
+            Qt.callLater(save);
+        }
+    }
+    function jarTake(): void {
+        Svc.Wardrobe.refund(a.jar);
+        a.jar = 0;
+        a.jarFresh = 0;
+        Qt.callLater(save);
+    }
     function readLetter(i: int): void {
         if (a.letters[i] && !a.letters[i].read) {
             a.letters = a.letters.map((l, k) => k === i ? Object.assign({}, l, { read: true }) : l);
@@ -291,14 +307,18 @@ Singleton {
         }
         if (a.week === mon)
             return;
+        const interest = jarNext; // last week's, so it goes on last week's receipt
+        a.jar += interest;
+        a.jarFresh = 0;
         const keys = ["opened", "count", "shinies", "pets", "visitors", "earned", "deskHours", "level", "catLevel", "ach", "sets"];
         const now = {};
         keys.forEach(k => now[k] = stats[k] ?? 0);
         if (a.week) {
             const r = { from: a.week, to: mon };
             keys.forEach(k => r[k] = now[k] - (a.weekBase[k] ?? 0));
+            r.interest = interest;
             a.receipt = r;
-            Svc.Notifs.fake("Your weekly receipt", `${r.opened} tins, ${r.count} new skins, ${r.pets} pets, ${r.earned} beans.`, "Café club", clubLink("profile"));
+            Svc.Notifs.fake("Your weekly receipt", `${r.opened} tins, ${r.count} new skins, ${r.pets} pets, ${r.earned} beans` + (interest ? `, and the bean jar grew by ${interest}.` : "."), "Café club", clubLink("profile"));
         }
         a.week = mon;
         a.weekBase = now;
@@ -343,6 +363,8 @@ Singleton {
             property string questWeek: "" // the Monday this week's quests were picked
             property var questBase: ({}) // the stats then
             property var questPaid: []
+            property int jar: 0
+            property int jarFresh: 0
             property var letters: [] // { i, day, read }, in the order the courier brought them (Club.js letters)
         }
     }
