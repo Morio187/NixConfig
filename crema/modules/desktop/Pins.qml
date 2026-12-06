@@ -199,6 +199,7 @@ Scope {
                     && !(o.tags ?? []).includes("crema-drain")
                 readonly property string name: {
                     const id = t?.wayland?.appId ?? o.class ?? "";
+                    if (/quickshell/i.test(id)) return t?.title ?? ""; // the shell's own windows (Settings) go by their title
                     return DesktopEntries.heuristicLookup(id)?.name || id || (t?.title ?? "");
                 }
                 property bool resting: true

@@ -19,7 +19,8 @@ const rest = {
     free: false,                                   // hanging off the rim, below it, where the clipper would cut it
     poke: "", pokeR: 0,                            // a thing on the bar it is touching (see spots in Bar.qml), and how far that tilts
     p1: "", p1x: 0, p1y: 0, p1r: 0, p1s: 1, p1o: 0, p1f: 1, // two props, see propLayers; f -1 flips one
-    p2: "", p2x: 0, p2y: 0, p2r: 0, p2s: 1, p2o: 0, p2f: 1
+    p2: "", p2x: 0, p2y: 0, p2r: 0, p2s: 1, p2o: 0, p2f: 1,
+    wing: 0                                        // wings, for the skins that have them (Skins.js); up is negative
 };
 
 function R(n, steps) {
@@ -656,6 +657,165 @@ const big = [
             lead(go(-r + 4, 0, "run"), "p1", 40, 9.8), [gone("p1", 60, 9.8, 200)]) }
 ];
 
+// ---- the moves of the skins (Skins.js): a worn skin's own join the random draw ----
+// A head's thing held to its mouth sits about (2.6, 13.8); the screen's top edge is y 1, so nothing rises above y 2.
+
+// a prop rises from x, y and fades as it goes
+function up(p, kind, x, y, s) {
+    s = s ?? 1;
+    return [put(p, kind, x, y, s * 0.6), { d: 200, [p + "o"]: 1, [p + "y"]: y - 3, [p + "s"]: s }, gone(p, x + 0.6, Math.max(2, y - 7))];
+}
+// a prop drifts down past x, swaying
+function fall(p, kind, x, s) {
+    return [put(p, kind, x, 2, s ?? 0.8, 30), { d: 280, e: "lin", [p + "o"]: 1, [p + "y"]: 6, [p + "x"]: x - 2, [p + "r"]: -20 },
+        { d: 280, e: "lin", [p + "y"]: 10, [p + "x"]: x + 1, [p + "r"]: 25 }, gone(p, x - 1, 14)];
+}
+// two step lists at once, b starting off steps after a
+function both(a, b, off) {
+    const out = [], dd = x => x.d ?? (Object.keys(x).length ? 200 : 0);
+    for (let i = 0; i < Math.max(a.length, b.length + off); i++) {
+        const x = a[i] ?? {}, y = b[i - off] ?? {};
+        out.push(Object.assign({}, x, y, { d: Math.max(dd(x), dd(y)), h: Math.max(x.h ?? 0, y.h ?? 0) }));
+    }
+    return out;
+}
+// chewing what is held at the mouth, which shrinks as it goes
+function chew(p, n, s) {
+    const out = [];
+    for (let i = 0; i < n; i++)
+        out.push({ d: 70, mouth: 0.45, [p + "s"]: s * (1 - i / (n + 2)) }, { d: 70, mouth: 0.05 });
+    return out;
+}
+const seed = x => [put("p1", "bean", x, 15, 0.5), { d: 120, p1o: 1 }, { d: 200, p1x: 3, p1y: 13.8, p1s: 0.3, mouth: 0.4 }, { d: 70, p1o: 0, mouth: 0 }];
+const drip = [put("p2", "drip", -1, 9, 0.5), { d: 120, p2o: 1 }, { d: 280, p2y: 13.4, e: "in" }, { d: 0, p2o: 0 }];
+const flap = steps => steps.map((s, i) => Object.assign({ wing: i % 2 ? 22 : -14 }, s));
+const sink = by => [{ d: 280, by: by / 3, e: "lin" }, { d: 280, by: 2 * by / 3, e: "lin" }, { d: 280, by, e: "lin" }];
+
+const extra = {};
+[
+    // the animals
+    { n: "binky", s: [{ d: 0, eyes: "happy" }].concat(R(2, [{ d: 120, stand: 1, by: -3, rot: -12, sx: 1.05, earL: 12, earR: -12, e: "out" }, { d: 120, by: -1, rot: 8, e: "in" }, { d: 120, stand: 0, by: 0, rot: 0, sx: 1 }]), [{ earL: 0, earR: 0, h: 300 }], blink) },
+    { n: "play bow", s: [{ d: 200, eyes: "wide", earL: 10, earR: -10, stand: 1, by: -1.5, tailUp: 1 }, { d: 200, rot: -14, hy: 1.5, hx: -1 }]
+        .concat(R(4, [{ d: 120, tail: 28 }, { d: 120, tail: -12 }]), [{ d: 200, rot: 0, hy: 0, hx: 0, tail: 0, eyes: "happy", h: 300 }]) },
+    { n: "rears up", s: [{ d: 200, eyes: "open", earL: 10, earR: -10, stand: 1, by: -1.5, tailUp: 1 }, { d: 280, rot: 26, hr: -18, e: "over" }, { d: 0, paw: 160, reach: 6, pawX: 1, pawO: 1 }]
+        .concat(R(2, [{ d: 200, paw: 185, eyes: "wide" }, { d: 200, paw: 150, eyes: "open" }]), [{ d: 0, pawO: 0 }, { d: 280, rot: 0, hr: 0 }, { d: 200, stand: 0, by: 0, tailUp: 0, earL: 0, earR: 0, eyes: "happy", h: 400 }]) },
+    { n: "washes a snack", s: [{ d: 200, eyes: "open", lookY: 1, hy: 0.5 }, put("p1", "fish", 3, 15, 0.6), { d: 200, p1o: 1 }]
+        .concat(R(4, [{ d: 120, fa: -1.2, fb: 0, p1x: 2.4, p1r: -10 }, { d: 120, fa: 0, fb: -1.2, p1x: 3.6, p1r: 10 }]),
+            [{ d: 200, p1x: 2.6, p1y: 13.8, p1r: 0, fa: 0, fb: 0, lookY: 0, hy: 0, eyes: "happy" }], chew("p1", 4, 0.6), [gone("p1", 2, 13.8, 200), { h: 300 }]) },
+    { n: "ear tufts twitch", s: [{ d: 120, eyes: "open", look: -1 }].concat(R(2, [{ d: 70, earL: 14 }, { d: 70, earL: 0, h: 120 }]), [{ d: 200, look: 1 }],
+        R(2, [{ d: 70, earR: -14 }, { d: 70, earR: 0, h: 120 }]), [{ d: 200, look: 0, h: 300 }], blink) },
+    { n: "roar", s: [{ d: 200, eyes: "open", hy: -1 }, { d: 120, hy: -2, hr: -10, mouth: 1, eyes: "squint", earL: -25, earR: 25 }, put("p1", "roar", 0, 11, 0.6),
+        { d: 200, p1o: 1, p1x: -3, p1s: 1.1, h: 500 }, gone("p1", -6, 11, 200), { d: 200, mouth: 0, hr: 0, hy: 0, earL: 0, earR: 0, eyes: "happy", h: 400 }] },
+    { n: "hugs its tail", s: [{ d: 200, eyes: "half", hy: 0.8, hr: 6 }, { d: 280, flick: 10, feet: 1.5 }, { d: 200, eyes: "shut", h: 400 }].concat(heart("p1"), [{ h: 600 }, { d: 200, flick: 0, feet: 0, hy: 0, hr: 0 }]) },
+    { n: "howl", s: [{ d: 200, eyes: "open", hy: -1 }, { d: 280, hr: 26, hy: -2, hx: 0.5, eyes: "shut", earL: -15, earR: 15 }, { d: 200, mouth: 0.7 }, put("p1", "note", 2, 7, 0.6),
+        { d: 280, p1o: 1, p1x: 0, p1y: 4, p1s: 0.8, mouth: 0.9 }, { d: 280, p1x: -2, p1y: 3, h: 400 }, gone("p1", -4, 2), { d: 200, mouth: 0 },
+        { d: 280, hr: 0, hy: 0, hx: 0, earL: 0, earR: 0, eyes: "happy", h: 400 }] },
+    { n: "nibbles cheese", s: [{ d: 120, eyes: "open", lookY: 1 }, put("p1", "cheese", 2.4, 14, 0.8), { d: 200, p1o: 1, h: 200 }, { d: 0, eyes: "happy" }]
+        .concat(chew("p1", 6, 0.8), [gone("p1", 2.4, 14, 200), { d: 200, lookY: 0, tongue: 0.6, mouth: 0.3 }, { d: 200, tongue: 0, mouth: 0, h: 300 }]) },
+    { n: "stuffs its cheeks", s: [{ d: 120, eyes: "wide", lookY: 1 }].concat(seed(-3), seed(-1), seed(-5), [{ d: 200, hx: -0.5, sx: 1.04, lookY: 0, eyes: "happy", h: 500 }, { d: 200, hx: 0, sx: 1 }]) },
+    { n: "juggles a pebble", s: [{ d: 120, eyes: "open", hy: -0.5 }, put("p1", "pebble", 5, 13.6, 0.9), { d: 120, p1o: 1 }]
+        .concat(R(4, [{ d: 200, p1y: 6, p1r: 180, fa: -1.5, lookY: -1, e: "out" }, { d: 200, p1y: 13.6, p1r: 360, fa: 0, lookY: 0.5, e: "in" }]), [{ d: 200, p1o: 0, hy: 0, lookY: 0, eyes: "happy", h: 400 }]) },
+    { n: "scratches its back", s: [{ d: 200, eyes: "happy", mouth: 0.25 }].concat(R(5, [{ d: 120, rot: 4, bx: 0.6, hr: -3 }, { d: 120, rot: -3, bx: -0.4, hr: 3 }]),
+        [{ d: 200, rot: 0, bx: 0, hr: 0, mouth: 0 }], up("p1", "fluff", 20, 8, 0.8), [{ h: 300 }]) },
+    { n: "munches bamboo", s: [{ d: 120, eyes: "open" }, put("p1", "bamboo", 2, 13.8, 0.9, -20), { d: 200, p1o: 1, eyes: "happy" }].concat(chew("p1", 7, 0.9), [gone("p1", 1, 13.8, 200), { h: 300 }]) },
+    { n: "war dance", s: [{ d: 120, eyes: "wide", mouth: 0.6, earL: 12, earR: -12, stand: 1, by: -1.5, sy: 1.08 }]
+        .concat(R(3, [{ d: 120, by: -3, bx: -3, rot: -6, e: "out" }, { d: 120, by: -1.5, bx: -5, rot: 0, e: "in" }, { d: 120, by: -3, bx: -2, rot: 6, e: "out" }, { d: 120, by: -1.5, bx: 0, rot: 0, e: "in" }]),
+            [{ d: 200, stand: 0, by: 0, sy: 1, mouth: 0, earL: 0, earR: 0, eyes: "happy", h: 300 }]) },
+    { n: "blows bubbles", s: [{ d: 200, eyes: "open", mouth: 0.3, hy: -0.5 }].concat(both(up("p1", "bubble", 1, 12, 0.8), up("p2", "bubble", 0, 11, 0.6), 1), up("p1", "bubble", 1.5, 12, 1),
+        [{ d: 200, mouth: 0, hy: 0, eyes: "happy", h: 400 }]) },
+    { n: "hot spring", s: [{ d: 280, eyes: "shut", by: 1.5, sy: 0.92, earL: -10, earR: 10 }, put("p2", "yuzu", 7.5, 4.6, 0.7), { d: 200, p2o: 1 }]
+        .concat(up("p1", "steam", 18, 10), up("p1", "steam", 10, 11), up("p1", "steam", 22, 10), [{ h: 400 }, { d: 200, p2o: 0 }, { d: 280, by: 0, sy: 1, earL: 0, earR: 0 }]) },
+    { n: "mouse dive", s: r => {
+        const x = of(r, 0.35);
+        return [{ d: 0, eyes: "open" }].concat(low(go(0, x, "sneak")), [
+            { d: 200, earL: 12, earR: -12, hy: 1, lookY: 1, eyes: "wide", h: 600 }, // it hears one under the snow
+            { d: 200, sy: 0.85, h: 200 },
+            { d: 200, by: -3, bx: x - 5, rot: 25, sx: 1.1, sy: 1, stride: 30, e: "out" },
+            { d: 200, by: 2, bx: x - 9, rot: -55, stride: 0, e: "in" },
+            { d: 120, by: 6, h: 500 }, // nose first, in up to its haunches
+            { d: 200, by: -1.5, rot: 0, hy: -1, lookY: 0, earL: 0, earR: 0, eyes: "happy" },
+            put("p1", "mouse", x - 9 + 3.5, 11, 0.8, 0, -1), { d: 120, p1o: 1, h: 400 }
+        ], go(x - 9, 0, "trot", "p1"), [gone("p1", 26.5, 11, 200)]);
+    } },
+
+    // the characters
+    { n: "pulls a shot", s: [{ d: 200, eyes: "open", lookY: 1 }, put("p1", "cup", -1, 14.6, 0.9), { d: 200, p1o: 1 }].concat(drip, drip,
+        [put("p2", "steam", -1, 12, 0.6), { d: 280, p2o: 1, p2y: 10, eyes: "happy" }, gone("p2", -0.6, 7), { d: 200, p1x: 2.6, p1y: 13.8, lookY: 0 },
+            { d: 200, mouth: 0.3, tongue: 0.6, h: 300 }, { d: 200, mouth: 0, tongue: 0 }, gone("p1", 0, 14.6, 200)]) },
+    { n: "floats off", s: [{ d: 200, eyes: "open", earL: 8, earR: -8 }, { d: 280, by: -1.2, rot: 3, e: "lin" }, { d: 280, by: -2.4, rot: -3, e: "lin" },
+        { d: 280, by: -3, rot: 2, eyes: "happy", look: -1, h: 300 }, { d: 280, by: -2.6, rot: -2, look: 1, h: 300 }, { d: 280, by: -3, rot: 0, look: 0 },
+        { d: 280, by: -1.6, e: "lin" }, { d: 280, by: 0, earL: 0, earR: 0 }] },
+    { n: "casts a spell", s: [{ d: 200, eyes: "slit", earL: 10, earR: -10 }, { d: 0, paw: 150, reach: 7, pawO: 1 }, { d: 200, paw: 175 }, put("p1", "star", 2, 5, 0.4),
+        { d: 200, paw: 120, p1o: 1, p1s: 1, p1r: 72, p1x: -2, e: "over" }, put("p2", "sparkle", -4, 8, 0.4), { d: 200, p2o: 1, p2s: 0.9, p1r: 144, h: 200 },
+        { d: 280, p1o: 0, p2o: 0, p1s: 1.4, p2s: 1.3 }, { d: 200, paw: 70 }, { d: 0, pawO: 0, eyes: "happy", earL: 0, earR: 0, h: 400 }] },
+    { n: "spyglass", s: [{ d: 200, eyes: "winkR" }, put("p1", "spyglass", 4.2, 10.1, 0.9), { d: 200, p1o: 1 },
+        { d: 280, look: -1, hr: -4, h: 500 }, { d: 280, hr: 4, p1y: 9.6, h: 500 }, { d: 280, hr: 0, p1y: 10.1, h: 300 }, gone("p1", 4.2, 12, 200), { d: 0, eyes: "open", look: 0, h: 300 }].concat(blink) },
+    { n: "charges", s: r => [{ d: 200, eyes: "squint", earL: -20, earR: 20, sx: 0.9, h: 400 }, { d: 120, sx: 1 }].concat(go(0, -r + 6, "run"),
+        [{ d: 120, rot: 18, by: -3, hr: -10 }, put("p1", "bang", -r + 3, 4, 0.9), { d: 200, p1o: 1, h: 300 }, { d: 200, rot: 0, by: -1.5, hr: 0, p1o: 0, eyes: "happy", earL: 0, earR: 0, h: 400 }]) },
+    { n: "vanishes in smoke", s: [{ d: 200, eyes: "squint" }, put("p1", "dust", 15, 11, 2), { d: 120, p1o: 1, p1s: 3.6 }, { d: 0, by: 16 }, { d: 280, p1o: 0, p1s: 4.4, h: 900 },
+        put("p1", "dust", 15, 11, 2), { d: 120, p1o: 1, p1s: 3.6 }, { d: 0, by: 0, eyes: "happy" }, gone("p1", 15, 9, 280), { h: 300 }] },
+    { n: "paints", s: [{ d: 200, eyes: "open", lookY: 1 }, { d: 0, paw: 70, reach: 8, pawO: 1 }].concat(
+        R(3, [{ d: 120, paw: 40 }, { d: 120, paw: 80 }]), [put("p1", "paint", -3, 14, 0.8), { d: 200, p1o: 1, paw: 70, eyes: "happy", h: 400 }, { d: 0, pawO: 0 },
+            { d: 280, lookY: 0, hr: -6, h: 500 }, gone("p1", -3, 14, 280), { d: 200, hr: 0 }]) },
+    { n: "drops a beat", s: [{ d: 200, eyes: "half", earL: -8, earR: 8 }].concat(both(R(6, [{ d: 120, hy: 1, hr: -6 }, { d: 120, hy: -0.5, hr: 4 }]),
+        up("p1", "note", 0, 8, 0.7).concat(up("p1", "note", -2, 9, 0.6), up("p1", "note", 1, 8, 0.7)), 1), [{ d: 200, hy: 0, hr: 0, earL: 0, earR: 0, eyes: "happy", h: 300 }]) },
+    { n: "beckons", s: [{ d: 200, eyes: "happy", hr: -6 }, { d: 0, paw: 165, reach: 6, pawO: 1 }].concat(R(4, [{ d: 200, paw: 130 }, { d: 200, paw: 168 }]),
+        [{ d: 200, paw: 70 }, { d: 0, pawO: 0 }, { d: 200, hr: 0, h: 300 }]) },
+    { n: "calls lightning", s: [{ d: 200, eyes: "open", lookY: -1, earL: 10, earR: -10, h: 300 }, put("p1", "bolt", -5, 6, 1.2), { d: 70, p1o: 1, eyes: "wide", earL: -30, earR: 30, flick: 25, h: 200 },
+        { d: 120, p1o: 0 }, { d: 70, p1o: 1, h: 120 }, { d: 200, p1o: 0, h: 300 }, { d: 200, lookY: 0, earL: 0, earR: 0, flick: 0, eyes: "happy", h: 400 }] },
+    { n: "sips tea", s: [{ d: 200, eyes: "open" }, put("p1", "cup", 2.6, 14, 0.9), { d: 200, p1o: 1 }, put("p2", "steam", 2.6, 11, 0.5), { d: 280, p2o: 1, p2y: 9, hr: -8, eyes: "happy" },
+        gone("p2", 3, 6), { d: 200, mouth: 0.3, tongue: 0.5, h: 400 }, { d: 200, mouth: 0, tongue: 0, hr: 0, h: 300 }, gone("p1", 2.6, 15, 200)] },
+    { n: "pounds mochi", s: [{ d: 200, eyes: "open", lookY: 1 }, put("p1", "mochi", -2, 14.6, 0.9), { d: 200, p1o: 1 }, { d: 0, paw: 150, reach: 7, pawO: 1 }]
+        .concat(R(4, [{ d: 200, paw: 165, p1s: 0.9 }, { d: 120, paw: 60, p1s: 1.15, e: "in" }]), [{ d: 200, paw: 70 }, { d: 0, pawO: 0, eyes: "happy" }, gone("p1", -2, 14.6, 200)]) },
+    { n: "petal shower", s: [{ d: 200, eyes: "open", lookY: -1 }].concat(both(fall("p1", "petal", 6), fall("p2", "petal", 16, 0.7), 1), fall("p1", "petal", 10), [{ d: 200, lookY: 0, eyes: "happy", h: 400 }]) },
+    { n: "leaf fall", s: [{ d: 200, eyes: "open", lookY: -1 }].concat(both(fall("p1", "leaf", 8), fall("p2", "leaf", 20, 0.7), 2), [{ d: 200, lookY: 0.5, h: 200 }, { d: 0, paw: 70, pawO: 1 }, { d: 120, paw: 30 }, { d: 120, paw: 70 }, { d: 0, pawO: 0, lookY: 0, eyes: "happy", h: 300 }]) },
+    { n: "snow flurry", s: [{ d: 200, eyes: "wide", lookY: -1 }].concat(both(fall("p1", "snow", 4, 0.6), fall("p2", "snow", 14, 0.5), 1), both(fall("p1", "snow", 22, 0.6), fall("p2", "snow", 9, 0.5), 2), sneeze("p1", 0)) },
+    { n: "shines", s: [{ d: 200, eyes: "happy", hy: -0.5 }].concat(both(up("p1", "sparkle", 4, 7, 0.7), up("p2", "sparkle", 20, 8, 0.6), 1), up("p1", "sparkle", 12, 6, 0.8), [{ d: 200, hy: 0, h: 300 }]) },
+
+    // the mythics
+    { n: "breathes fire", s: [{ d: 200, hy: -1, mouth: 0.2, eyes: "squint", earL: -12, earR: 12 }, { d: 120, hr: -6, mouth: 1 }, put("p1", "flame", 1, 13, 0.5), { d: 200, p1o: 1, p1x: -3, p1s: 1.3 }]
+        .concat(R(3, [{ d: 120, p1s: 1.1, p1x: -2.6 }, { d: 120, p1s: 1.4, p1x: -3.2 }]), [gone("p1", -7, 12, 200), put("p2", "dust", 0, 11, 0.6), { d: 280, p2o: 0.8, p2y: 8, p2s: 1, mouth: 0, hr: 0, hy: 0 },
+            gone("p2", -1, 4), { d: 200, earL: 0, earR: 0, eyes: "happy", h: 300 }]) },
+    { n: "takes flight", s: r => {
+        const x = of(r, 0.5), n = 10, s = [{ d: 200, eyes: "open", stand: 1, by: -1.5, tailUp: 1, wing: -10 }, { d: 120, sy: 0.9, wing: 25 }];
+        for (let i = 1; i <= n; i++)
+            s.push({ d: 140, e: "lin", bx: x * i / n, by: -1.5 - 1.5 * Math.sin(Math.PI * i / n), sy: 1, stride: 0 });
+        s.push({ d: 200, face: -1, h: 200 });
+        for (let i = n - 1; i >= 0; i--)
+            s.push({ d: 140, e: "lin", bx: x * i / n, by: -1.5 - 1.5 * Math.sin(Math.PI * i / n) });
+        return flap(s).concat([{ d: 200, wing: 0, face: 1, stand: 0, by: 0, tailUp: 0, eyes: "happy", h: 300 }]);
+    } },
+    { n: "foxfire", s: [{ d: 200, eyes: "slit", earL: 8, earR: -8 }, put("p1", "foxfire", 2, 8, 0.5), put("p2", "foxfire", 24, 8, 0.5)].concat(
+        flight("p1", [[-2, 9, -1], [2, 5], [14, 3, 0], [26, 5], [28, 10, 1], [14, 8, 0]], 0.9).map((o, i) => Object.assign(o, { p2o: 1, p2x: [28, 24, 14, 2, -2, 10][i], p2y: [9, 5, 3, 5, 9, 8][i], p2s: 0.8 })),
+        [{ d: 280, p1o: 0, p2o: 0, eyes: "happy", earL: 0, earR: 0, h: 300 }]) },
+    { n: "nine-tail fan", s: [{ d: 200, eyes: "slit", tailUp: 1 }].concat(R(3, [{ d: 280, tail: 18 }, { d: 280, tail: -18 }]), [{ d: 200, tail: 0 }], up("p1", "sparkle", 26, 6, 0.8), [{ d: 200, eyes: "happy", tailUp: 0, h: 300 }]) },
+    { n: "boo", s: [{ d: 280, by: -2, eyes: "shut", earL: -10, earR: 10 }, { d: 70, eyes: "wide", mouth: 0.9, hy: -1, earL: 12, earR: -12 }, put("p1", "bang", -1, 5, 0.8), { d: 120, p1o: 1, h: 600 },
+        { d: 200, p1o: 0, mouth: 0, hy: 0, eyes: "happy" }, { d: 280, by: 0, earL: 0, earR: 0, h: 300 }] },
+    { n: "fades through the bar", s: [{ d: 200, eyes: "half" }].concat(sink(16), [{ h: 900 }], sink(16).reverse().map((o, i) => Object.assign({}, o, { by: [10.7, 5.3, 0][i] })), [{ d: 0, eyes: "happy", h: 400 }]) },
+    { n: "reboot", s: [{ d: 200, eyes: "shut", hy: 1.5, hr: 14, earL: -20, earR: 20, h: 600 }, put("p1", "gear", 7, 5, 0.6), { d: 200, p1o: 1, p1r: 120 }, { d: 280, p1r: 300, e: "lin" },
+        { d: 280, p1r: 480, e: "lin" }, { d: 70, eyes: "dizzy" }, gone("p1", 7, 3, 200), { d: 70, hy: -1, hr: 0, earL: 10, earR: -10, eyes: "wide", h: 400 }, { d: 200, hy: 0, earL: 0, earR: 0, eyes: "open" }].concat(blink) },
+    { n: "scans", s: [{ d: 120, eyes: "wide" }, put("p1", "laser", 2, 15, 0.8), { d: 200, p1o: 1, look: -1, lookY: 1 }, { d: 280, p1x: -14, e: "lin" }, { d: 280, p1x: 30, look: 1, e: "lin" },
+        { d: 280, p1x: 12, look: 0, e: "lin" }, { d: 200, p1o: 0, lookY: 0, eyes: "open", h: 300 }].concat(blink) },
+    { n: "wish star", s: [{ d: 200, eyes: "open", lookY: -1, look: -1 }, put("p1", "star", -16, 2, 0.6), { d: 120, p1o: 1 }, { d: 280, p1x: 0, p1y: 4, p1r: 144, look: 0, e: "lin" },
+        { d: 280, p1x: 16, p1y: 5, p1r: 288, look: 1, e: "lin" }, gone("p1", 30, 7, 280), { d: 200, eyes: "shut", lookY: 0, look: 0, h: 600 }].concat(heart("p1"), [{ eyes: "happy", h: 300 }]) },
+    { n: "rises from the ashes", s: [{ d: 280, eyes: "shut", sy: 0.8, by: 1.5, hy: 1, wing: 15 }].concat(up("p1", "ember", 10, 12, 0.8), up("p2", "ember", 20, 12, 0.7),
+        [{ d: 200, sy: 0.75 }, { d: 200, sy: 1.12, by: -2, wing: -14, eyes: "wide", earL: 10, earR: -10, e: "over" }, put("p1", "flame", 15, 4, 0.8, 90), { d: 120, p1o: 1 },
+            { d: 200, wing: 20, h: 200 }, gone("p1", 15, 2, 200), { d: 280, sy: 1, by: 0, hy: 0, wing: 0, earL: 0, earR: 0, eyes: "happy", h: 300 }]) },
+    { n: "horn sparkle", s: [{ d: 200, eyes: "half", hy: -0.5 }, put("p1", "sparkle", 8.4, 2.4, 0.3), { d: 200, p1o: 1, p1s: 1, p1r: 45, e: "over" }, { d: 200, p1s: 0.6, p1r: 90 },
+        { d: 200, p1s: 1.1, p1r: 135, h: 200 }, { d: 200, p1o: 0, p1s: 0.4 }, { d: 200, hy: 0, eyes: "happy", h: 300 }] },
+    { n: "rainbow sneeze", s: [{ d: 280, hy: -1.5, hr: -10, eyes: "squint", mouth: 0.3, h: 250 }, put("p1", "rainbow", -2, 11, 0.3), { d: 70, hy: 0.5, hx: -1.5, hr: 6, mouth: 0.6, p1o: 1, p1x: -4, p1s: 1 },
+        { d: 280, p1x: -6, p1y: 9, p1s: 1.2, h: 400 }, gone("p1", -8, 8), { d: 200, hx: 0, hy: 0, hr: 0, mouth: 0, eyes: "happy", h: 400 }] },
+    { n: "glitches out", s: [{ d: 0, eyes: "wide" }].concat(R(5, [{ d: 0, bx: 1.5, h: 60 }, { d: 0, bx: -1, face: -1, h: 50, eyes: "dizzy" }, { d: 0, bx: 0.5, face: 1, h: 70, sy: 1.1 }, { d: 0, bx: 0, sy: 1, h: 90, eyes: "slit" }]),
+        [{ d: 0, eyes: "open", h: 400 }], blink) },
+    { n: "opens a portal", s: r => {
+        const x = of(r, 0.6);
+        return [{ d: 200, eyes: "slit", earL: -10, earR: 10 }, put("p1", "portal", 15, 15.4, 0.4), { d: 280, p1o: 1, p1s: 1.6, e: "over", h: 200 }].concat(sink(16),
+            [{ d: 200, p1o: 0, p1s: 0.4 }, put("p2", "portal", x + 15, 15.4, 0.4), { d: 280, p2o: 1, p2s: 1.6, e: "over" }, { d: 0, bx: x }],
+            sink(16).reverse().map((o, i) => Object.assign({}, o, { by: [10.7, 5.3, 0][i] })), [{ d: 200, p2o: 0, p2s: 0.4, eyes: "open", earL: 0, earR: 0, h: 400 }]);
+    } }
+
+].forEach(m => extra[m.n] = m);
+
 // ---- drawing ----
 
 function ell(cx, cy, rx, ry) {
@@ -737,8 +897,44 @@ const props = {
     claw: [{ s: "#bb8a6a4a", w: 0.35, d: "M-2 -0.6L1.6 -0.9M-2.2 0.1L1.8 -0.1M-2 0.8L1.6 0.7" }],
     dust: [{ f: "#99d8cbb8", d: ell(-1.4, 0.2, 1.2, 0.8) + ell(0.2, -0.3, 1.3, 1) + ell(1.6, 0.3, 1, 0.7) }],
     fluff: [{ f: "#c8bfb3", d: ell(0, 0, 1.6, 1.3) }, { s: "#a89f93", w: 0.3, d: "M-1.8 -0.4L-1.2 -0.2M1.2 -0.8L1.9 -1.1M0.4 1.1L0.6 1.8M-0.9 1L-1.5 1.6" }],
-    ghost: [{ f: "#eef4ead8", d: "M-3 3V-0.6Q-3 -3.6 0 -3.6Q3 -3.6 3 -0.6V3L2 2.2L1 3L0 2.2L-1 3L-2 2.2Z" }, { f: ink, d: ell(-1.1, -0.8, 0.45, 0.6) + ell(1.1, -0.8, 0.45, 0.6) }]
+    ghost: [{ f: "#eef4ead8", d: "M-3 3V-0.6Q-3 -3.6 0 -3.6Q3 -3.6 3 -0.6V3L2 2.2L1 3L0 2.2L-1 3L-2 2.2Z" }, { f: ink, d: ell(-1.1, -0.8, 0.45, 0.6) + ell(1.1, -0.8, 0.45, 0.6) }],
+    // the skins' own
+    cheese: [{ f: "#f2c14e", s: "#c8962a", w: 0.3, d: "M-2 1.2H2V-0.4L-2 -1.4Z" }, { f: "#c8962a", d: ell(-0.6, 0.2, 0.35, 0.35) + ell(1, 0.5, 0.3, 0.3) }],
+    bamboo: [{ s: "#7aa04a", w: 1, d: "M-3 0.6L3 -0.6" }, { s: "#5a7a34", w: 0.3, d: "M-1 -0.4L-0.8 0.6M1.4 -0.8L1.6 0.2" }, { f: "#8ab85a", d: "M1 -0.4Q2 -2.4 3.6 -2.2Q2.6 -0.8 1 -0.4Z" }],
+    pebble: [{ f: "#9a958c", d: ell(0, 0, 1, 0.8) }, { f: "#c4beb4", d: ell(-0.3, -0.3, 0.4, 0.25) }],
+    yuzu: [{ f: "#f2c84a", d: ell(0, 0, 1.8, 1.6) }, { f: "#5a8a3a", d: "M0 -1.6Q0.8 -2.6 1.8 -2.2Q1 -1.4 0 -1.6Z" }, { f: "#fff2b0", d: ell(-0.6, -0.6, 0.4, 0.3) }],
+    flame: [{ f: "#e8602a", d: "M2 0C1 -1.8 -1.6 -2 -4 -0.6C-2.6 -0.2 -2.6 0.2 -4 0.6C-1.6 2 1 1.8 2 0Z" }, { f: "#f8c040", d: "M1.6 0C0.8 -1 -0.8 -1 -2.2 -0.3C-1.4 0 -1.4 0 -2.2 0.3C-0.8 1 0.8 1 1.6 0Z" }],
+    foxfire: [{ f: "#557ad0ff", d: ell(0, 0.4, 1.6, 1.6) }, { f: "#7ad0ff", d: "M0 -2.2Q1.4 -0.2 1 0.8Q0.6 1.6 0 1.6Q-0.6 1.6 -1 0.8Q-1.4 -0.2 0 -2.2Z" }, { f: "#e8f8ff", d: ell(0, 0.6, 0.45, 0.6) }],
+    bolt: [{ f: "#f2d040", s: "#b89020", w: 0.3, d: "M0.6 -3L-1.4 0.4H0L-0.8 3L1.6 -0.6H0.2Z" }],
+    star: [{ f: "#f2c14e", s: "#c8962a", w: 0.2, d: star(2, 0.85) }],
+    petal: [{ f: "#f4b0c4", d: "M-1.2 0Q0 -1.4 1.2 0Q0 1.4 -1.2 0Z" }, { s: "#e08aa4", w: 0.2, d: "M-0.8 0H0.6" }],
+    ember: [{ f: "#55ff8a30", d: ell(0, 0, 1.2, 1.2) }, { f: "#ffb040", d: ell(0, 0, 0.5, 0.5) }],
+    firefly: [{ f: "#55d8f070", d: ell(0, 0, 1.4, 1.4) }, { f: "#f0ffa0", d: ell(0, 0, 0.5, 0.5) }],
+    rainbow: [{ s: "#e85a5a", w: 0.6, d: "M-4 1.5A4 4 0 0 1 4 1.5" }, { s: "#f2c14e", w: 0.6, d: "M-3.4 1.5A3.4 3.4 0 0 1 3.4 1.5" }, { s: "#5aa0d8", w: 0.6, d: "M-2.8 1.5A2.8 2.8 0 0 1 2.8 1.5" }],
+    spyglass: [{ f: "#c89a3a", s: "#7a5a20", w: 0.25, d: "M0 -0.6H-3V-0.9H-5.5V0.9H-3V0.6H0Z" }, { s: "#7a5a20", w: 0.3, d: "M-3 -0.9V0.9" }],
+    gear: [{ f: "#8a929c", d: cog(1.9, 1.4, 8) }, { f: "#d0d6dc", d: ell(0, 0, 0.6, 0.6) }],
+    portal: [{ f: "#552a0a40", d: ell(0, 0, 5, 1.4) }, { s: "#b070ff", w: 0.6, d: ell(0, 0, 5, 1.4) }, { f: "#1a0a2a", d: ell(0, 0, 3.6, 0.9) }],
+    roar: [{ s: cream, w: 0.9, d: "M0 -2Q-1.4 0 0 2M-1.6 -3Q-3.4 0 -1.6 3" }, { s: ink, w: 0.4, d: "M0 -2Q-1.4 0 0 2M-1.6 -3Q-3.4 0 -1.6 3" }],
+    mochi: [{ f: "#fbf6ee", s: "#e0d4c4", w: 0.25, d: ell(0, 0, 2.2, 1.3) }, { f: "#ffffff", d: ell(-0.6, -0.4, 0.6, 0.3) }],
+    paint: [{ f: "#4b84b6", d: ell(-1, 0, 0.7, 0.5) }, { f: "#d64541", d: ell(0.6, -0.6, 0.6, 0.45) }, { f: "#f2c14e", d: ell(0.8, 0.7, 0.6, 0.45) }]
 };
+// a star of five points, radius r out and k in; a cog of n teeth
+function star(r, k) {
+    let d = "";
+    for (let i = 0; i < 10; i++) {
+        const a = Math.PI * i / 5 - Math.PI / 2, q = i % 2 ? k : r;
+        d += (i ? "L" : "M") + (q * Math.cos(a)).toFixed(2) + " " + (q * Math.sin(a)).toFixed(2);
+    }
+    return d + "Z";
+}
+function cog(r, k, n) {
+    let d = "";
+    for (let i = 0; i < n * 4; i++) {
+        const a = 2 * Math.PI * i / (n * 4), q = (i % 4) < 2 ? r : k;
+        d += (i ? "L" : "M") + (q * Math.cos(a)).toFixed(2) + " " + (q * Math.sin(a)).toFixed(2);
+    }
+    return d + "Z";
+}
 function propLayers(kind) {
     const l = props[kind] ?? [];
     return [0, 1, 2].map(i => Object.assign({ f: "transparent", s: "transparent", w: 0, d: none }, l[i]));
@@ -747,8 +943,9 @@ function propLayers(kind) {
 // self-check: every move uses known rig parts and props, and no step moves for longer than the ceiling
 function check() {
     const bad = [];
-    const all = moves.concat(Object.values(special)), sized = [];
-    for (const m of big)
+    const ex = Object.values(extra);
+    const all = moves.concat(Object.values(special), ex.filter(m => typeof m.s !== "function")), sized = [];
+    for (const m of big.concat(ex.filter(m => typeof m.s === "function")))
         for (const r of [400, 80])
             sized.push({ n: m.n + " @" + r, s: m.s(r, { tag: of(r, 0.3), batt: 15, vol: of(r, 0.45), gauge: of(r, 0.6), music: of(r, 0.8), mug: -14 }), r });
     for (const m of all.concat(sized))

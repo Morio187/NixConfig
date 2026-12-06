@@ -5,19 +5,42 @@ import qs.components
 import qs.services
 import qs.services as Svc // bare State would be QtQuick's State type
 import "CatMoves.js" as M
+import "Skins.js" as S
 
 // The café cat: a caramel cat curled up asleep on top of the right island. Every 12–30 s it does one of
 // 64 little things (CatMoves.js) or, more often, one of 63 bigger ones that take it along
 // the island on four legs; it stretches when you come back from the lock screen, bats at
 // each new ticket, purrs when stroked and boops when clicked. Drawn in code as a rig of parts that a small
 // step player moves; its colours stay the same day and night, like the order board's.
+// It wears the skin picked in the wardrobe (Skins.js, Wardrobe.qml); a skin with tricks of its own does
+// them now and then. The wardrobe draws more of them: alive off for no moves, fx off for no sparkle,
+// silhouette for a skin not yet won.
 Item {
     id: root
 
-    readonly property color fur: "#c08550"
-    readonly property color shade: "#94603a"
-    readonly property color inner: "#e8b48c"
-    readonly property color dark: "#3a271a"
+    property string skinId: Wardrobe.equipped
+    property bool alive: true
+    property bool fx: true
+    property string silhouette: ""
+    readonly property var lk: silhouette ? S.shadow(S.look(skinId), silhouette) : S.look(skinId)
+
+    // the rainbow skin's fur turns round the colour wheel a step at a time
+    property real hue: 0
+    Behavior on hue { NumberAnimation { duration: Theme.anim.slow } }
+    Timer {
+        running: root.lk.fx.hue && root.fx && !Svc.State.locked
+        interval: 1400
+        repeat: true
+        onTriggered: root.hue += 0.07
+    }
+    readonly property color fur: lk.fx.hue ? Qt.hsla(hue % 1, 0.6, 0.66, 1) : lk.fur
+    readonly property color shade: lk.fx.hue ? Qt.hsla((hue + 0.06) % 1, 0.5, 0.5, 1) : lk.shade
+    readonly property color inner: lk.inner
+    readonly property color dark: lk.dark
+    // the skin's own colours, with its fur and shade following the rainbow's
+    function tint(c: string): color {
+        return c === lk.fur ? fur : c === lk.shade ? shade : c;
+    }
 
     width: 30
     height: 16
@@ -61,6 +84,7 @@ Item {
     property real flick: 0
     property real stand: 0
     property real stride: 0
+    property real wing: 0 // a winged skin's wings, swung up and down
     property bool gallop: false
     property bool free: false // off the rim, hanging below it: the clipper lets it be seen there
     property string poke: ""
@@ -124,6 +148,7 @@ Item {
     Behavior on flick { Move {} }
     Behavior on stand { Move {} }
     Behavior on stride { Move {} }
+    Behavior on wing { Move {} }
     Behavior on p1x { Move {} }
     Behavior on p1y { Move {} }
     Behavior on p1r { Move {} }
@@ -198,22 +223,25 @@ Item {
     }
 
     function stretch(): void {
-        if (!petting)
+        if (!petting && alive)
             play(M.special.stretch);
     }
     function bat(): void {
-        if (!petting)
+        if (!petting && alive)
             play(M.special.bat);
     }
 
-    // one of the 64 (or, six times in ten, the 63), every 12–30 s; never while locked or in game mode
+    // one of the 64 (or, six times in ten, the 63), every 12–30 s; never while locked or in game mode.
+    // A skin with tricks of its own does one of them about one time in three.
     Timer {
         interval: 12000 + Math.random() * 18000
-        running: !Svc.State.locked && Live.mode !== "game" && !root.busy && !root.petting
+        running: root.alive && !Svc.State.locked && Live.mode !== "game" && !root.busy && !root.petting
         onTriggered: {
             const d = new Date();
             const ctx = { month: d.getMonth(), hour: d.getHours(), music: Players.active?.isPlaying ?? false, weather: Weather.kind, cold: Weather.ok && Weather.temp < 3, day: Weather.day, at: root.spots };
-            const pool = (Math.random() < 0.6 ? M.big : M.moves).filter(m => !root.recent.includes(m.n) && (!m.when || m.when(ctx)));
+            const own = root.lk.moves.map(n => M.extra[n]).filter(m => m && !root.recent.includes(m.n));
+            const pool = own.length && Math.random() < 0.35 ? own
+                : (Math.random() < 0.6 ? M.big : M.moves).filter(m => !root.recent.includes(m.n) && (!m.when || m.when(ctx)));
             const m = pool[Math.floor(Math.random() * pool.length)];
             root.recent = root.recent.concat([m.n]).slice(-15);
             interval = 12000 + Math.random() * 18000;
@@ -222,6 +250,8 @@ Item {
     }
 
     Component.onCompleted: {
+        if (!alive)
+            return;
         const bad = M.check();
         if (bad.length)
             console.warn("Cat moves:", bad.join("; "));
@@ -335,12 +365,15 @@ Item {
         }
     }
 
+    signal wardrobe // right-clicked: the bar opens the wardrobe
+
     MouseArea {
-        enabled: !root.away
+        enabled: !root.away && root.alive
         width: root.width
         height: 13
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
 
         onPositionChanged: m => root.stroked(m.x)
         onEntered: if (!root.busy) root.eyes = "winkL"
@@ -349,7 +382,12 @@ Item {
             if (!root.busy)
                 root.eyes = "shut";
         }
-        onClicked: if (!root.petting) root.play(M.special.boop)
+        onClicked: m => {
+            if (m.button === Qt.RightButton)
+                root.wardrobe();
+            else if (!root.petting)
+                root.play(M.special.boop);
+        }
     }
 
     // ---- drawing ----
@@ -394,6 +432,44 @@ Item {
         visible: kind !== "" && opacity > 0
     }
 
+    readonly property string tailKind: lk.tail.n > 1 ? "fan" : lk.tail.k
+    readonly property string upTail: "M26.5 13C30 12.5 31 8 29.2 4.5"
+    readonly property string upTip: "M29.95 6.68C29.81 5.94 29.56 5.2 29.2 4.5" // the last fifth of upTail
+    // a lynx's ear tufts, one per ear
+    readonly property var tufts: lk.ear.x === "M0 0" ? [] : lk.ear.x.split("M").filter(s => s.trim()).map(s => "M" + s)
+
+    // a glitching skin skips sideways and flickers now and then; a floating one bobs
+    property real jx: 0
+    property real flickO: 1
+    Timer {
+        running: root.lk.fx.glitch && root.fx && !Svc.State.locked
+        interval: 2600 + Math.random() * 3000
+        repeat: true
+        onTriggered: {
+            interval = 2600 + Math.random() * 3000;
+            glitch.restart();
+        }
+    }
+    SequentialAnimation {
+        id: glitch
+        PropertyAction { target: root; property: "jx"; value: 1.2 }
+        PropertyAction { target: root; property: "flickO"; value: 0.35 }
+        PauseAnimation { duration: Theme.anim.tap }
+        PropertyAction { target: root; property: "jx"; value: -0.8 }
+        PropertyAction { target: root; property: "flickO"; value: 0.8 }
+        PauseAnimation { duration: Theme.anim.tap }
+        PropertyAction { target: root; property: "jx"; value: 0 }
+        PropertyAction { target: root; property: "flickO"; value: 1 }
+    }
+    property real bob: 0
+    SequentialAnimation on bob {
+        running: root.lk.fx.float && root.fx && !Svc.State.locked
+        loops: Animation.Infinite
+        onRunningChanged: if (!running) root.bob = 0
+        NumberAnimation { to: -0.7; duration: 900; easing.type: Easing.InOutSine }
+        NumberAnimation { to: 0.2; duration: 900; easing.type: Easing.InOutSine }
+    }
+
     // clips only while it ducks behind the rim (peekaboo), so walks and leaps stay free; wide for the walks
     Item {
         x: -1000
@@ -403,14 +479,39 @@ Item {
         clip: root.by > 0.5 && !root.free
 
         Item {
-            x: 1000 + root.bx
-            y: 20 + root.by
+            x: 1000 + root.bx + root.jx
+            y: 20 + root.by + root.bob
             width: 30
             height: 16
+            opacity: root.lk.fx.alpha * root.flickO
             transform: [
                 Scale { origin.x: 15; origin.y: 16; xScale: root.face },
                 Rotation { origin.x: 15; origin.y: 16; angle: root.rot }
             ]
+
+            // a skin's glow: a soft halo behind it
+            Shape {
+                id: halo
+                anchors.fill: parent
+                visible: root.lk.fx.glow !== ""
+                preferredRendererType: Shape.CurveRenderer
+                readonly property string g: (root.lk.fx.glow || "#000000").slice(1)
+                ShapePath {
+                    strokeWidth: -1
+                    strokeColor: "transparent"
+                    fillGradient: RadialGradient {
+                        centerX: 15
+                        centerY: 10
+                        centerRadius: 13
+                        focalX: 15
+                        focalY: 10
+                        GradientStop { position: 0; color: "#90" + halo.g }
+                        GradientStop { position: 0.55; color: "#40" + halo.g }
+                        GradientStop { position: 1; color: "#00" + halo.g }
+                    }
+                    PathSvg { path: M.ell(15, 10, 13, 13) }
+                }
+            }
 
             // a soft shadow where it lies on the glass
             Rectangle {
@@ -423,38 +524,69 @@ Item {
                 opacity: root.free ? 0 : 0.5
             }
 
-            // the tail, curled round the front; up and swinging when it is about something
-            Shape {
-                anchors.fill: parent
-                preferredRendererType: Shape.CurveRenderer
+            // the tail, curled round the front; up and swinging when it is about something.
+            // A bobtail is short, a curly tail curls over the back, a stub is a pompom, a fan is nine tails up at once.
+            CatTail {
+                cat: root
+                visible: root.tailKind === "cat"
                 opacity: 1 - root.tailUp
-                ShapePath {
-                    strokeColor: root.shade
-                    strokeWidth: 2.6
-                    fillColor: "transparent"
-                    capStyle: ShapePath.RoundCap
-                    PathSvg { path: "M26.5 11.5C29.5 15 25 15.6 19 15.6" }
+                d: "M26.5 11.5C29.5 15 25 15.6 19 15.6"
+            }
+            CatTail {
+                cat: root
+                visible: root.tailKind === "cat" && opacity > 0
+                opacity: root.tailUp
+                transform: Rotation { origin.x: 26.5; origin.y: 13; angle: root.tail }
+                d: root.upTail
+                tipD: root.upTip
+            }
+            CatTail {
+                cat: root
+                visible: root.tailKind === "bob"
+                opacity: 1 - root.tailUp
+                d: "M26.5 11.5C28.4 12.6 28.2 14 26.6 14.6"
+                tipD: "M27.86 13.24C27.85 13.8 27.4 14.3 26.6 14.6"
+            }
+            CatTail {
+                cat: root
+                visible: root.tailKind === "bob" && opacity > 0
+                opacity: root.tailUp
+                transform: Rotation { origin.x: 26.5; origin.y: 13; angle: root.tail }
+                d: "M26.5 13C28 12.6 28.8 11.6 28.8 10.2"
+                tipD: "M28.21 11.98C28.6 11.5 28.8 10.9 28.8 10.2"
+            }
+            CatTail {
+                cat: root
+                visible: root.tailKind === "curl"
+                transform: Rotation { origin.x: 26.8; origin.y: 11.4; angle: root.tail * 0.4 }
+                d: "M26.8 11.4C30.4 10.6 30.2 6.4 26.8 7.2C25.4 7.6 25.8 9.4 27.2 9.2"
+            }
+            Repeater {
+                model: root.tailKind === "fan" ? root.lk.tail.n : 0
+                CatTail {
+                    cat: root
+                    required property int index
+                    transform: Rotation { origin.x: 26.5; origin.y: 13; angle: (index - (root.lk.tail.n - 1) / 2) * 14 + root.tail }
+                    d: root.upTail
+                    tipD: root.upTip
                 }
             }
             Shape {
                 anchors.fill: parent
+                visible: root.tailKind === "stub"
                 preferredRendererType: Shape.CurveRenderer
-                opacity: root.tailUp
-                visible: opacity > 0
-                transform: Rotation { origin.x: 26.5; origin.y: 13; angle: root.tail }
                 ShapePath {
-                    strokeColor: root.shade
-                    strokeWidth: 2.4
-                    fillColor: "transparent"
-                    capStyle: ShapePath.RoundCap
-                    PathSvg { path: "M26.5 13C30 12.5 31 8 29.2 4.5" }
+                    strokeWidth: -1
+                    strokeColor: "transparent"
+                    fillColor: root.tint(root.lk.tail.c)
+                    PathSvg { path: M.ell(27.6, 12.2, 0.6 + root.lk.tail.w * 0.45, 0.6 + root.lk.tail.w * 0.45) }
                 }
             }
 
             // legs, when it stands: the far pair in shade behind, the near pair swinging the other way
             Repeater {
                 // s: the trot's diagonal pairs; g: the gallop's, front against back
-                model: [{ x: 9, c: root.shade, s: -1, g: 1 }, { x: 22.5, c: root.shade, s: 1, g: -1 }, { x: 7, c: root.fur, s: 1, g: 1 }, { x: 20.5, c: root.fur, s: -1, g: -1 }]
+                model: [{ x: 9, c: root.tint(root.lk.legs[0]), s: -1, g: 1 }, { x: 22.5, c: root.tint(root.lk.legs[0]), s: 1, g: -1 }, { x: 7, c: root.tint(root.lk.legs[1]), s: 1, g: 1 }, { x: 20.5, c: root.tint(root.lk.legs[1]), s: -1, g: -1 }]
                 Rectangle {
                     required property var modelData
                     x: modelData.x
@@ -468,10 +600,28 @@ Item {
                     visible: opacity > 0
                     transformOrigin: Item.Top
                     rotation: (root.gallop ? modelData.g : modelData.s) * root.stride
+                    Rectangle { // a sock
+                        y: parent.height - 2.2
+                        width: parent.width
+                        height: 2.2
+                        radius: 1.1
+                        color: root.lk.sock
+                        antialiasing: true
+                    }
                 }
             }
 
-            // the body, from the haunch
+            // what grows from its back (wings), swung by the rig's wing
+            Item {
+                anchors.fill: parent
+                transform: Rotation { origin.x: 17; origin.y: 7.5; angle: root.wing }
+                Repeater {
+                    model: root.lk.marks.back
+                    CatMark {}
+                }
+            }
+
+            // the body, from the haunch, with the skin's marks on it
             Item {
                 anchors.fill: parent
                 transform: Scale { origin.x: 27; origin.y: 16; xScale: root.sx; yScale: root.sy }
@@ -489,30 +639,21 @@ Item {
                         fillColor: root.shade
                         PathSvg { path: "M18.5 15.8C22 14.6 24.6 12 26.1 8.9C27.2 10.2 27.6 11.8 27.6 13.3C27.6 15 26.6 15.8 25 15.8Z" }
                     }
-                    // a stripe or two
-                    ShapePath {
-                        strokeColor: root.shade
-                        strokeWidth: 1.2
-                        fillColor: "transparent"
-                        capStyle: ShapePath.RoundCap
-                        PathSvg { path: "M15.5 6.4Q16.2 8.2 15.4 9.6M19.4 6.6Q19.9 8.4 19 9.8" }
-                    }
+                }
+                Repeater {
+                    model: root.lk.marks.body
+                    CatMark {}
                 }
             }
 
             // the tail's tip, along the front; it lifts and thumps
-            Shape {
-                anchors.fill: parent
-                preferredRendererType: Shape.CurveRenderer
+            CatTail {
+                cat: root
+                visible: root.tailKind === "cat"
                 opacity: 1 - root.tailUp
                 transform: Rotation { origin.x: 19; origin.y: 15.6; angle: root.flick }
-                ShapePath {
-                    strokeColor: root.shade
-                    strokeWidth: 2.6
-                    fillColor: "transparent"
-                    capStyle: ShapePath.RoundCap
-                    PathSvg { path: "M19 15.6H11.5" }
-                }
+                d: "M19 15.6H11.5"
+                tipD: "M14 15.6H11.5"
             }
 
             // front paws, under the chin
@@ -522,7 +663,7 @@ Item {
                 width: 3.2
                 height: 2.6
                 radius: 1.3
-                color: root.inner
+                color: root.lk.paw
                 opacity: root.feetO * (1 - root.stand)
             }
             Rectangle {
@@ -531,7 +672,7 @@ Item {
                 width: 3.2
                 height: 2.6
                 radius: 1.3
-                color: root.inner
+                color: root.lk.paw
                 opacity: root.feetO * (1 - root.stand)
             }
 
@@ -546,20 +687,33 @@ Item {
 
                 readonly property var eye: M.eyeLayers(root.eyes, root.look, root.lookY)
 
+                // a mane or what hangs behind the head
+                Repeater {
+                    model: root.lk.marks.behind
+                    CatMark {}
+                }
                 Layers {
                     anchors.fill: parent
                     transform: Rotation { origin.x: 4.2; origin.y: 4.4; angle: root.earL }
-                    l: [{ f: root.fur, d: "M2.6 5.2L2.4 0.6L6 3.4Z" }, { f: root.inner, d: "M3.2 4.2L3.1 2L4.9 3.4Z" }]
+                    l: [{ f: root.tint(root.lk.ear.c), d: root.lk.ear.L }, { f: root.lk.ear.inC, d: root.lk.ear.Li }, root.tufts[0] ? { s: root.dark, w: 0.6, d: root.tufts[0] } : {}]
                 }
                 Layers {
                     anchors.fill: parent
                     transform: Rotation { origin.x: 9; origin.y: 4.2; angle: root.earR }
-                    l: [{ f: root.fur, d: "M7.4 3.2L10.4 0.8L10.6 5Z" }, { f: root.inner, d: "M8.4 3.2L9.8 2.1L9.9 4Z" }]
+                    l: [{ f: root.tint(root.lk.ear.c), d: root.lk.ear.R }, { f: root.lk.ear.inC, d: root.lk.ear.Ri }, root.tufts[1] ? { s: root.dark, w: 0.6, d: root.tufts[1] } : {}]
                 }
-                // face, muzzle and nose
+                // face and muzzle, the skin's face marks, then the nose
                 Layers {
                     anchors.fill: parent
-                    l: [{ f: root.fur, d: M.ell(6.5, 7.3, 4.9, 4.5) }, { f: root.inner, d: M.ell(3.6, 9.4, 2.2, 1.7) }, { f: root.dark, d: M.ell(2.2, 8.7, 0.8, 0.6) }]
+                    l: [{ f: root.fur, d: M.ell(6.5, 7.3, 4.9, 4.5) }, { f: root.inner, d: M.ell(3.6, 9.4, 2.2, 1.7) }]
+                }
+                Repeater {
+                    model: root.lk.marks.head
+                    CatMark {}
+                }
+                Layers {
+                    anchors.fill: parent
+                    l: [{ f: root.lk.nose, d: M.ell(2.2, 8.7, 0.8, 0.6) }]
                 }
                 // the mouth when it opens, and the tongue
                 Layers {
@@ -567,14 +721,19 @@ Item {
                     visible: root.mouth > 0.01 || root.tongue > 0.01
                     l: [{ f: root.dark, d: M.ell(3, 10.5, 0.85 * root.mouth, 1.05 * root.mouth) }, { f: Qt.rgba(0.9, 0.48, 0.48, Math.min(1, root.tongue * 4)), d: M.tongueD(root.tongue, root.lap) }]
                 }
-                // eyes: lines, a gold iris at night, pupils, a shine when wide
+                // eyes: lines, an iris when slit, pupils, a shine when wide
                 Layers {
                     anchors.fill: parent
-                    l: [{ s: root.dark, w: 1, d: head.eye.line }, { f: "#d9a63a", d: head.eye.iris }, { f: root.dark, d: head.eye.pupil }]
+                    l: [{ s: root.lk.eye, w: 1, d: head.eye.line }, { f: root.lk.iris, d: head.eye.iris }, { f: root.eyes === "slit" ? root.dark : root.lk.eye, d: head.eye.pupil }]
                 }
                 Layers {
                     anchors.fill: parent
-                    l: [{ f: "#ffffff", d: head.eye.shine }]
+                    l: [{ f: root.silhouette || "#ffffff", d: head.eye.shine }]
+                }
+                // hats, glasses, collars
+                Repeater {
+                    model: root.lk.marks.top
+                    CatMark {}
                 }
             }
 
@@ -585,7 +744,7 @@ Item {
                 width: 3.2
                 height: root.reach
                 radius: 1.6
-                color: root.inner
+                color: root.lk.paw
                 border.width: 0.7
                 border.color: root.dark
                 antialiasing: true
@@ -593,6 +752,44 @@ Item {
                 visible: opacity > 0
                 rotation: root.paw
                 transformOrigin: Item.Top
+            }
+        }
+    }
+
+    // a skin's sparkle: three twinkles around it, each in its own time; snow, leaves and petals drift down
+    Repeater {
+        model: root.lk.fx.spark && root.fx ? 3 : 0
+        Prop {
+            id: tw
+            required property int index
+            readonly property bool falls: ["snow", "leaf", "petal"].includes(root.lk.fx.spark)
+            property real baseY
+            property real dy
+            kind: root.lk.fx.spark
+            opacity: 0
+            scale: 0.5
+            y: baseY + dy
+            SequentialAnimation {
+                running: !Svc.State.locked
+                loops: Animation.Infinite
+                PauseAnimation { duration: 700 + tw.index * 1100 }
+                ScriptAction {
+                    script: {
+                        tw.x = root.bx + 3 + Math.random() * 24;
+                        tw.baseY = tw.falls ? 3 + Math.random() * 3 : 6 + Math.random() * 5;
+                        tw.dy = 0;
+                    }
+                }
+                ParallelAnimation {
+                    Anim { target: tw; property: "opacity"; to: 1; duration: Theme.anim.normal }
+                    Anim { target: tw; property: "scale"; from: 0.2; to: 0.55; duration: Theme.anim.slow; easing.bezierCurve: Theme.anim.overshoot }
+                }
+                PauseAnimation { duration: 500 }
+                ParallelAnimation {
+                    Anim { target: tw; property: "opacity"; to: 0; duration: Theme.anim.slow; easing.bezierCurve: Theme.anim.exit }
+                    Anim { target: tw; property: "dy"; to: tw.falls ? 2 : -2; duration: Theme.anim.slow }
+                }
+                PauseAnimation { duration: 1800 }
             }
         }
     }

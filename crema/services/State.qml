@@ -9,7 +9,7 @@ Singleton {
     id: root
 
     property string open: ""   // "", "launcher", "session", "control", "cheat", "tables", "barista", "pad", "dash"
-    property string page: "main" // control centre page: main, wifi, bt, sound, calendar, orders, grounds, battery, office
+    property string page: "main" // control centre page: main, wifi, bt, sound, calendar, orders, grounds, battery, office, wardrobe
     property bool locked: false
     // Double shot: pause the idle lock and screen-off until switched off. Resets on reload, so the safe default returns.
     property bool caffeine: false

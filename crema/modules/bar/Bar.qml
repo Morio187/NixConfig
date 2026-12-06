@@ -705,6 +705,7 @@ Scope {
             function spot(el: Item): var {
                 return el.visible ? el.x + el.width / 2 - clock.x + width + 2 : null;
             }
+            onWardrobe: Svc.State.show("control", "wardrobe")
         }
         // the battery's mug again, over the cat, while it is in it head first: its wall hides the head, so only
         // the back half shows, kicking (the real mug underneath stays where it is)

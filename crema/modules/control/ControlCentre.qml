@@ -154,6 +154,12 @@ PanelWindow {
                                 onClicked: Svc.State.page = "calendar"
                                 MIcon { anchors.centerIn: parent; icon: "calendar_month"; size: 20; color: Theme.c.inkSoft }
                             }
+                            Tap { // the cat's wardrobe: its skins and the tins
+                                implicitWidth: 34
+                                implicitHeight: 34
+                                onClicked: Svc.State.page = "wardrobe"
+                                MIcon { anchors.centerIn: parent; icon: "checkroom"; size: 20; color: Theme.c.inkSoft }
+                            }
                             Tap { // the back office: crema's own settings
                                 implicitWidth: 34
                                 implicitHeight: 34
@@ -496,7 +502,7 @@ PanelWindow {
                     opacity: win.pg
                     visible: win.pg > 0
                     active: win.page !== "main" || win.pg > 0
-                    sourceComponent: ({ wifi: wifiPage, bt: btPage, sound: soundPage, calendar: calendarPage, orders: ordersPage, grounds: groundsPage, battery: batteryPage, office: officePage })[win.sub] ?? null
+                    sourceComponent: ({ wifi: wifiPage, bt: btPage, sound: soundPage, calendar: calendarPage, orders: ordersPage, grounds: groundsPage, battery: batteryPage, office: officePage, wardrobe: wardrobePage })[win.sub] ?? null
                 }
             }
         }
@@ -535,6 +541,12 @@ PanelWindow {
     Component {
         id: officePage
         OfficePage {
+            onBack: Svc.State.page = "main"
+        }
+    }
+    Component {
+        id: wardrobePage
+        WardrobePage {
             onBack: Svc.State.page = "main"
         }
     }
