@@ -37,6 +37,7 @@ Row {
         enabled: st.canUp
         opacity: enabled ? 1 : 0.35
         onClicked: st.up()
-        MIcon { anchors.centerIn: parent; icon: "add"; size: 18 }
+        // the plus's ink, not the tap's padding, ends on the row's edge with the switches and values
+        MIcon { anchors.right: parent.right; anchors.rightMargin: -4; anchors.verticalCenter: parent.verticalCenter; icon: "add"; size: 18 }
     }
 }

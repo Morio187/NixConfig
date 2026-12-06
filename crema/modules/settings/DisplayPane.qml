@@ -37,6 +37,7 @@ ColumnLayout {
     Heading { text: "BRIGHTNESS" }
     LevelSlider {
         Layout.fillWidth: true
+        Layout.rightMargin: 8 // the percentage ends with the rows' values
         icon: Brightness.value < 0.34 ? "brightness_low" : Brightness.value < 0.67 ? "brightness_medium" : "brightness_high"
         value: Brightness.value
         enabled: Brightness.available

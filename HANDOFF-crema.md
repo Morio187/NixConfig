@@ -527,3 +527,5 @@ The full gamification round. It is copied into the live tree and the live shell 
 - Queued: ~~daily order~~ (done 2026-12-06), ~~trade-in~~ (done 2026-12-06), ~~wishlist~~ (done 2026-12-06), and the last ten (island furniture, second cat, photo booth, fishing, weather tins, happy hour, roastery craft, regulars, prestige, name the cat), all done 2026-12-06. The queue is empty.
 
 **Owner preferences seen this round:** reply short (ADHD format, next action first), multiple-choice prompts with a recommended option, screenshots of visual work, DESIGN.md updated after visual changes, no subagents, ask before commit and push.
+
+**Panel alignment, 2026-12-06:** every panel probed (control pages, launcher, session, cheat card, barista, order pad, dashboard, all Settings panes, all club tabs): nothing overflows. The Stepper's "+" now hugs the row's right edge (`anchors.rightMargin: -4`) instead of sitting 13 px short of the switches; the Display brightness and Sound per-app LevelSliders get `Layout.rightMargin: 8` so their percentage ends with the row values. Still elided: three cheat-card descriptions and two long achievement names.

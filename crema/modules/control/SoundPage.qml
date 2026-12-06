@@ -109,6 +109,7 @@ ColumnLayout {
                         font.pixelSize: Theme.size.small
                     }
                     LevelSlider {
+                        Layout.rightMargin: 8 // the percentage ends with the rows' ticks
                         icon: "graphic_eq"
                         image: Quickshell.iconPath(app.modelData.properties["application.icon-name"] ?? "", true)
                         value: app.a?.volume ?? 0
