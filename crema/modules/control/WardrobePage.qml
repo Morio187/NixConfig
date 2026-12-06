@@ -73,7 +73,7 @@ Item {
                 Txt {
                     id: clubTxt
                     anchors.centerIn: parent
-                    text: Wardrobe.allTins > Wardrobe.tins ? `Café club · ${Wardrobe.allTins - Wardrobe.tins} more tins` : "Café club"
+                    text: Wardrobe.allTins > Wardrobe.tins ? `Café club · ${Wardrobe.allTins - Wardrobe.tins} more tin${Wardrobe.allTins - Wardrobe.tins === 1 ? "" : "s"}` : "Café club"
                     font.pixelSize: Theme.size.small
                     font.weight: Font.Medium
                 }

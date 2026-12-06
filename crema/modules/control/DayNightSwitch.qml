@@ -3,13 +3,13 @@ import QtQuick.Shapes
 import qs.theme
 import qs.components
 
-// Latte / espresso switch: a cup whose fill flips between milky latte and dark espresso.
+// Latte / espresso switch: a cup whose fill flips between milky latte and dark espresso, no label.
 Tap {
     id: root
 
     readonly property int cup: 30
 
-    implicitWidth: row.implicitWidth + 24
+    implicitWidth: 44 // the cup alone: with a word the control centre's top row overflowed
     implicitHeight: 40
     onClicked: Theme.toggle()
 
@@ -70,11 +70,5 @@ Tap {
             }
         }
 
-        Txt {
-            anchors.verticalCenter: parent.verticalCenter
-            text: Theme.dark ? "Espresso" : "Latte"
-            font.pixelSize: Theme.size.label
-            font.weight: Font.Medium
-        }
     }
 }

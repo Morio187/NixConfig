@@ -97,7 +97,7 @@ The first viewport has two glass islands in the top corners: beans and the focus
 
 ## Colors
 
-Two palettes with the same roles. `Theme.dark` picks one: espresso before 07:00 and from 19:00, latte otherwise. The control centre's Latte/Espresso chip overrides this until the next scheduled change. Each switch also runs `caelestia scheme set -n coffee -f latte|espresso`, so GTK, Qt, Chrome and Hyprland borders follow. The scheme files live in `caelestia-schemes/coffee/`.
+Two palettes with the same roles. `Theme.dark` picks one: espresso before 07:00 and from 19:00, latte otherwise. The control centre's cup button (a 44 px chip, the cup's fill shows which: milky latte or dark espresso, no word, so the top row fits a 376 px column even on "Wednesday") overrides this until the next scheduled change. Each switch also runs `caelestia scheme set -n coffee -f latte|espresso`, so GTK, Qt, Chrome and Hyprland borders follow. The scheme files live in `caelestia-schemes/coffee/`.
 
 QML writes alpha first (`#AARRGGBB`). The frontmatter uses CSS order (`#RRGGBBAA`).
 
