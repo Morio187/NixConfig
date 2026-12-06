@@ -185,4 +185,4 @@ const hearts = n => Math.min(5, Math.floor(n / 10));
 const PRESTIGE = 30; // the level a star resets from
 // s: its scale on the bar; w, b: its half width and its depth below the centre, in prop units (CatMoves.js)
 const furniture = [["yarn", "Yarn ball", 300, 3.6, 1.9, 1.9], ["box", "Cardboard box", 300, 1.6, 11, 3], ["lantern", "Lantern", 500, 3.4, 2, 2.8],
-    ["balloon", "Balloon", 600, 3, 1.8, 4.2], ["crown", "Crown", 1500, 3.8, 2.4, 1]].map(([id, name, price, s, w, b]) => ({ id, name, price, s, w, b }));
+    ["balloon", "Balloon", 600, 2.1, 1.8, 4.2], ["crown", "Crown", 1500, 3.8, 2.4, 1]].map(([id, name, price, s, w, b]) => ({ id, name, price, s, w, b }));
