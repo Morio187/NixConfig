@@ -1,0 +1,222 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.theme
+import qs.components
+import qs.services as Svc // bare State would be QtQuick's State type
+import qs.modules.bar
+import qs.modules.control
+
+// The account and the cat: levels, the title, the cat's mood and tricks, the streak, the birthday (for its
+// tin) and last week's receipt.
+ColumnLayout {
+    id: root
+
+    readonly property var months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    readonly property int bm: Svc.Club.birthday ? parseInt(Svc.Club.birthday.slice(0, 2)) : 0
+    readonly property int bd: Svc.Club.birthday ? parseInt(Svc.Club.birthday.slice(3)) : 0
+    function fmt(n: int): string {
+        return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+    function setBirthday(m: int, d: int): void {
+        const days = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+        m = (m + 11) % 12 + 1;
+        d = Math.max(1, Math.min(days[m - 1], d));
+        Svc.Club.setBirthday(String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0"));
+    }
+
+    spacing: Theme.gap
+    Component.onCompleted: if (Svc.Club.receipt) Svc.Club.readReceipt()
+
+    PageHeader {
+        title: "Profile"
+        backable: false
+    }
+
+    // ---- the account ----
+    Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: acct.implicitHeight + 28
+        radius: Theme.radius
+        color: Theme.c.raised
+        ColumnLayout {
+            id: acct
+            x: 16
+            y: 14
+            width: parent.width - 32
+            spacing: 4
+            RowLayout {
+                Layout.fillWidth: true
+                Txt {
+                    Layout.fillWidth: true
+                    display: true
+                    text: Svc.Club.title
+                    font.pixelSize: Theme.size.large
+                    font.weight: Font.Medium
+                }
+                Txt {
+                    display: true
+                    text: `Level ${Svc.Club.level}`
+                    font.pixelSize: Theme.size.title
+                    font.features: { "tnum": 1 }
+                }
+            }
+            Meter { Layout.fillWidth: true; frac: Svc.Club.levelFrac }
+            Txt {
+                text: `${root.fmt(Svc.Club.xp)} XP · ${root.fmt(Svc.Club.toNext)} to level ${Svc.Club.level + 1} · every level pays beans, every fifth a tin`
+                color: Theme.c.inkSoft
+                font.pixelSize: Theme.size.small
+                font.features: { "tnum": 1 }
+            }
+        }
+    }
+
+    // ---- the cat ----
+    Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: Math.max(120, cat.implicitHeight + 28)
+        radius: Theme.radius
+        color: Theme.c.raised
+        CafeCat {
+            x: 18
+            y: 120 - 16 * scale - 16
+            scale: 3
+            transformOrigin: Item.TopLeft
+            alive: false
+            room: 30
+            skinId: Svc.Wardrobe.equipped
+        }
+        ColumnLayout {
+            id: cat
+            x: 140
+            y: 14
+            width: parent.width - x - 16
+            spacing: 4
+            RowLayout {
+                Layout.fillWidth: true
+                Txt {
+                    Layout.fillWidth: true
+                    display: true
+                    text: `The cat is ${Svc.Club.moodName}`
+                    font.pixelSize: Theme.size.title
+                    font.weight: Font.Medium
+                }
+                Txt {
+                    display: true
+                    text: `Level ${Svc.Club.catLevel}`
+                    font.pixelSize: Theme.size.title
+                    font.features: { "tnum": 1 }
+                }
+            }
+            Meter { Layout.fillWidth: true; frac: Svc.Club.catFrac }
+            Txt {
+                Layout.fillWidth: true
+                text: (Svc.Club.nextMove ? `Learns "${Svc.Club.nextMove.n}" at level ${Svc.Club.nextMove.lv}` : "Knows every trick") + " · a tin every fifth level"
+                color: Theme.c.inkSoft
+                font.pixelSize: Theme.size.small
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: 4
+                spacing: 8
+                Txt {
+                    text: "Mood"
+                    color: Theme.c.inkSoft
+                    font.pixelSize: Theme.size.small
+                }
+                Meter {
+                    Layout.fillWidth: true
+                    frac: Svc.Club.mood / 100
+                    fill: Svc.Club.mood >= 65 ? Theme.c.sage : Svc.Club.mood < 40 ? Theme.c.cherry : Theme.c.accent
+                }
+            }
+            Txt {
+                Layout.fillWidth: true
+                text: Svc.Club.mood >= 65 ? "Happy cats learn half as fast again. Keep stroking." : "Stroke it, greet its visitors, open tins: it notices. Left alone it sulks."
+                color: Theme.c.inkSoft
+                font.pixelSize: Theme.size.small
+                wrapMode: Text.WordWrap
+            }
+            Flow {
+                Layout.fillWidth: true
+                Layout.topMargin: 4
+                visible: Svc.Club.learnt.length > 0
+                spacing: 4
+                Repeater {
+                    model: Svc.Club.learnt
+                    Chip {
+                        required property string modelData
+                        text: modelData
+                        dot: ""
+                        count: ""
+                        tint: false // read-only: not dimmed like enabled: false
+                        acceptedButtons: Qt.NoButton
+                        cursorShape: Qt.ArrowCursor
+                    }
+                }
+            }
+        }
+    }
+
+    // ---- the streak and the birthday ----
+    Heading { text: "DAYS" }
+    PageRow {
+        icon: "local_fire_department"
+        title: "Streak"
+        sub: Svc.Club.streakSteps.find(m => m.day > Svc.Live.streak) ? `Streak tins on days ${Svc.Club.streakSteps.map(m => m.day).join(", ")}` : "Every milestone reached"
+        tint: false // read-only: not dimmed like enabled: false
+        acceptedButtons: Qt.NoButton
+        cursorShape: Qt.ArrowCursor
+        Txt {
+            text: `${Svc.Live.streak} ${Svc.Live.streak === 1 ? "day" : "days"} · best ${Svc.Live.best}`
+            font.features: { "tnum": 1 }
+        }
+    }
+    PageRow {
+        icon: "cake"
+        title: "Birthday"
+        sub: Svc.Club.birthday ? "Its tin comes in the week around it" : "For the birthday tin, a week of it each year"
+        Stepper {
+            text: root.bm ? root.months[root.bm - 1] : "Month"
+            onDown: root.setBirthday((root.bm || 1) - 1, root.bd || 1)
+            onUp: root.setBirthday((root.bm || 12) + 1, root.bd || 1)
+        }
+        Stepper {
+            text: root.bd ? root.bd : "Day"
+            onDown: root.setBirthday(root.bm || 1, (root.bd || 2) - 1)
+            onUp: root.setBirthday(root.bm || 1, (root.bd || 0) + 1)
+        }
+    }
+
+    // ---- last week's receipt ----
+    Heading { text: "LAST WEEK"; Layout.topMargin: 12 }
+    Txt {
+        visible: !Svc.Club.receipt
+        Layout.leftMargin: 6
+        text: "The first receipt prints next Monday."
+        color: Theme.c.inkSoft
+    }
+    Repeater {
+        model: Svc.Club.receipt ? [["Tins opened", "opened"], ["New skins", "count"], ["Shiny skins", "shinies"], ["Pets", "pets"], ["Visitors greeted", "visitors"],
+            ["Beans earned", "earned"], ["Hours at the counter", "deskHours"], ["Levels", "level"], ["Cat levels", "catLevel"], ["Achievements", "ach"], ["Sets completed", "sets"]] : []
+        PageRow {
+            required property var modelData
+            icon: ""
+            title: modelData[0]
+            tint: false // read-only: not dimmed like enabled: false
+            acceptedButtons: Qt.NoButton
+            cursorShape: Qt.ArrowCursor
+            Txt {
+                display: true
+                text: root.fmt(Svc.Club.receipt[modelData[1]] ?? 0)
+                font.features: { "tnum": 1 }
+            }
+        }
+    }
+    Txt {
+        visible: !!Svc.Club.receipt
+        Layout.leftMargin: 6
+        text: Svc.Club.receipt ? `${Svc.Club.receipt.from} to ${Svc.Club.receipt.to} · thank you for your custom` : ""
+        color: Theme.c.inkSoft
+        font.pixelSize: Theme.size.small
+    }
+}

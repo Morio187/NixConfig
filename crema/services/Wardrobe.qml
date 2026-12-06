@@ -7,15 +7,22 @@ import qs.services as Svc // bare State would be QtQuick's State type
 import "../modules/bar/Skins.js" as S
 
 // The cat's wardrobe: the skins won so far, the one it wears and the tins not yet opened, kept in
-// wardrobe.json in the shell's state folder. Every 45 minutes at the desk (unlocked) a tin comes in on a
-// ticket; a skin drawn twice turns into beans, and 25 beans buy a tin. The draw itself is Skins.js.
+// wardrobe.json in the shell's state folder. Every 45 minutes at the desk (unlocked) a café tin comes in on
+// a ticket; the club (Club.qml) brings streak and holiday tins. A skin drawn twice turns into beans, and 25
+// beans buy a tin. One draw in S.SHINY comes out shiny. The draw itself is Skins.js.
 Singleton {
     id: root
 
     readonly property var owned: a.owned // { id: how many drawn }
+    readonly property var shinies: a.shinies // { id: how many drawn shiny }
     readonly property string equipped: S.byId[a.equipped] ? a.equipped : "house"
-    readonly property int tins: a.tins
+    readonly property bool equippedShiny: a.equippedShiny && (a.shinies[equipped] ?? 0) > 0
+    readonly property int tins: a.tins // café tins
+    readonly property var kinds: a.kinds // { streak: n, halloween: n, ... }: the other tins
+    readonly property int allTins: Object.values(a.kinds).reduce((n, k) => n + k, a.tins)
+    readonly property var worn: a.worn // every skin it has worn
     readonly property int beans: a.beans
+    readonly property int earned: a.earned // beans in all, spent or not
     readonly property int opened: a.opened
     readonly property int sinceEpic: a.sinceEpic // tins since the last Epic or better, for the pity
     readonly property int count: Object.keys(a.owned).filter(id => S.byId[id]).length
@@ -24,33 +31,83 @@ Singleton {
     function has(id: string): bool {
         return (a.owned[id] ?? 0) > 0;
     }
-    function equip(id: string): void {
-        if (has(id)) {
-            a.equipped = id;
-            Qt.callLater(save);
-        }
+    function hasShiny(id: string): bool {
+        return (a.shinies[id] ?? 0) > 0;
     }
-    // Open one tin: { id, tier, isNew, beans }, or null with none left.
-    function open(): var {
-        if (a.tins < 1)
-            return null;
-        const id = S.roll(Math.random, a.sinceEpic);
-        const t = S.tierOf[S.byId[id].tier];
-        const isNew = !has(id);
-        const got = isNew ? 0 : t.beans;
-        a.owned = Object.assign({}, a.owned, { [id]: (a.owned[id] ?? 0) + 1 });
-        a.tins -= 1;
-        a.beans += got;
-        a.opened += 1;
-        a.sinceEpic = t.rank >= 3 ? 0 : a.sinceEpic + 1;
+    function tinsOf(kind: string): int {
+        return kind === "main" ? a.tins : a.kinds[kind] ?? 0;
+    }
+    function since(kind: string): int {
+        return kind === "main" ? a.sinceEpic : a.since[kind] ?? 0;
+    }
+    function equip(id: string, shiny: bool): void {
+        if (!has(id))
+            return;
+        a.equipped = id;
+        a.equippedShiny = !!shiny && hasShiny(id);
+        if (!a.worn.includes(id))
+            a.worn = a.worn.concat([id]);
         Qt.callLater(save);
-        return { id, tier: t.id, isNew, beans: got };
+    }
+    function give(kind: string, n: int): void {
+        if (kind === "main")
+            a.tins += n;
+        else
+            a.kinds = Object.assign({}, a.kinds, { [kind]: (a.kinds[kind] ?? 0) + n });
+        Qt.callLater(save);
+    }
+    // Open one tin of a kind: { id, tier, kind, isNew, shiny, beans, xp }, or null with none left.
+    // A duplicate gives its beans and half its XP; a shiny is new until one of that skin is drawn shiny.
+    function open(kind: string): var {
+        kind = kind || "main";
+        if (tinsOf(kind) < 1)
+            return null;
+        const pity = since(kind) >= S.PITY - 1;
+        const id = S.roll(kind, Math.random, since(kind));
+        const t = S.tierOf[S.byId[id].tier];
+        const shiny = Math.random() < 1 / S.SHINY;
+        const isNew = shiny ? !hasShiny(id) : !has(id);
+        const got = isNew ? 0 : t.beans;
+        const xp = isNew ? Svc.Club.xpOf[t.id] : Math.ceil(Svc.Club.xpOf[t.id] / 2);
+        a.owned = Object.assign({}, a.owned, { [id]: (a.owned[id] ?? 0) + 1 });
+        if (shiny)
+            a.shinies = Object.assign({}, a.shinies, { [id]: (a.shinies[id] ?? 0) + 1 });
+        give(kind, -1);
+        a.beans += got;
+        a.earned += got;
+        a.opened += 1;
+        if (kind === "main")
+            a.sinceEpic = t.rank >= 3 ? 0 : a.sinceEpic + 1;
+        else
+            a.since = Object.assign({}, a.since, { [kind]: t.rank >= 3 ? 0 : since(kind) + 1 });
+        Qt.callLater(save);
+        const r = { id, tier: t.id, kind, isNew, shiny, beans: got, xp, pity: pity && t.rank >= 3 };
+        Svc.Club.drew(r);
+        return r;
     }
     function buy(): void {
-        if (a.beans < S.TIN)
-            return;
-        a.beans -= S.TIN;
-        a.tins += 1;
+        if (spend(S.TIN)) {
+            give("main", 1);
+            Svc.Club.bought(false);
+        }
+    }
+    // a holiday's own tin, while its week is on
+    function buyHoliday(kind: string): void {
+        if (Svc.Club.holidays.includes(kind) && spend(Svc.Club.holidayPrice)) {
+            give(kind, 1);
+            Svc.Club.bought(true);
+        }
+    }
+    function spend(n: int): bool {
+        if (a.beans < n)
+            return false;
+        a.beans -= n;
+        Qt.callLater(save);
+        return true;
+    }
+    function earn(n: int): void {
+        a.beans += n;
+        a.earned += n;
         Qt.callLater(save);
     }
     function save(): void {
@@ -68,7 +125,7 @@ Singleton {
                 return;
             }
             a.activeMin = 0;
-            a.tins += 1;
+            root.give("main", 1);
             Qt.callLater(root.save);
             Svc.Notifs.fake("A tin came in", "45 minutes at the counter. Something for the cat is inside.", "Wardrobe", {
                 actions: [{ identifier: "open", text: "Open the wardrobe", invoke: () => Svc.State.show("control", "wardrobe") }]
@@ -85,8 +142,14 @@ Singleton {
             id: a
             property var owned: ({ house: 1 })
             property string equipped: "house"
+            property bool equippedShiny: false
+            property var shinies: ({})
+            property var kinds: ({})
+            property var since: ({})
+            property var worn: ["house"]
             property int tins: 3 // three to start with
             property int beans: 0
+            property int earned: 0
             property int opened: 0
             property int sinceEpic: 0
             property int activeMin: 0

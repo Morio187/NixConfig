@@ -22,6 +22,7 @@ Singleton {
     // Hyprland options changed in Settings, { "input.repeat_rate": 40 }: laid over the config at start and
     // after each config reload, since the Lua config in the Nix store cannot be written
     readonly property var hypr: a.hypr
+    readonly property string cafeTheme: a.cafeTheme // a café theme bought in the club (theme/Themes.js), "" for the house colours
     readonly property real scale: a.scale // the screen's scale while unfolded (Tablet.qml)
 
     function set(key: string, value: var): void {
@@ -90,6 +91,7 @@ Singleton {
             property var hidden: []
             property var hypr: ({})
             property real scale: 1
+            property string cafeTheme: ""
         }
     }
 }

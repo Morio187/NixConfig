@@ -1,0 +1,288 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.services as Svc // bare State would be QtQuick's State type
+import "Club.js" as C
+import "../modules/bar/Skins.js" as S
+import "../modules/bar/CatMoves.js" as M
+import "../theme/Themes.js" as Themes
+
+// The café club, kept in club.json: the account's level (XP from everything) and the cat's (XP from
+// attention), the cat's mood, the streak and holiday tins, the achievements, café themes, visitors, set
+// rewards and the weekly receipt. Beans and tins themselves live in the wardrobe (Wardrobe.qml); the rules
+// are Club.js. CREMA_DATE=2026-10-31 pretends it is another day, for trying the holiday tins.
+Singleton {
+    id: root
+
+    readonly property var xpOf: C.xpOf
+    readonly property int xp: a.xp
+    readonly property int level: C.levelOf(a.xp, C.need)
+    readonly property real levelFrac: (a.xp - C.need(level)) / (C.need(level + 1) - C.need(level))
+    readonly property int toNext: C.need(level + 1) - a.xp
+    readonly property string title: C.titleAt(level)
+    readonly property int catXp: a.catXp
+    readonly property int catLevel: C.levelOf(a.catXp, C.catNeed)
+    readonly property real catFrac: (a.catXp - C.catNeed(catLevel)) / (C.catNeed(catLevel + 1) - C.catNeed(catLevel))
+    readonly property real mood: a.mood
+    readonly property string moodName: C.moodOf(a.mood)
+    readonly property var learnt: M.level.filter(l => l.lv <= catLevel).map(l => l.n) // the cat's moves from its levels
+    readonly property var nextMove: M.level.find(l => l.lv > catLevel) ?? null
+    readonly property string birthday: a.birthday // "MM-DD"
+    readonly property var themes: a.themes // bought
+    readonly property var receipt: a.receipt // last week's, or null
+    readonly property var rewardsOn: a.rewardsOn // { set id: true }
+    readonly property var told: a.told // achievements earned
+    readonly property int holidayPrice: 40
+    readonly property var streakSteps: C.streak // { day, tins }
+
+    readonly property date today: {
+        Svc.Time.now; // a new day, a new check
+        const fake = Quickshell.env("CREMA_DATE");
+        return fake ? new Date(fake + "T12:00") : new Date();
+    }
+    readonly property string day: Qt.formatDate(today, "yyyy-MM-dd")
+    readonly property var holidays: S.holidaysOn(today, a.birthday) // ids of the holidays on now
+
+    // ---- what the achievements count ----
+    readonly property var done: S.sets.filter(st => st.skins.every(id => Svc.Wardrobe.owned[id])).map(st => st.id)
+    readonly property var stats: {
+        const w = Svc.Wardrobe, o = w.owned, s = Object.assign({}, a.stats);
+        const mine = S.list.filter(k => o[k.id]);
+        for (const t of S.tiers)
+            s["t-" + t.id] = mine.filter(k => k.tier === t.id).length;
+        for (const tn of S.tins) {
+            const n = mine.filter(k => k.pool === tn.id).length;
+            s["p-" + tn.id] = n;
+            s["pc-" + tn.id] = n === S.list.filter(k => k.pool === tn.id).length ? 1 : 0;
+        }
+        return Object.assign(s, {
+            opened: w.opened, count: w.count, earned: w.earned, worn: w.worn.length,
+            shinies: Object.keys(w.shinies).length, maxDup: Math.max(0, ...Object.values(o)),
+            catLevel, level, best: Svc.Live.best, sets: done.length, themes: a.themes.length,
+            deskHours: Math.floor((a.stats.deskMin ?? 0) / 60), birthday: a.birthday ? 1 : 0, ach: a.told.length
+        });
+    }
+    onStatsChanged: Qt.callLater(award)
+
+    // ---- the things that happen ----
+    function gain(n: int): void {
+        const was = level;
+        a.xp += n;
+        for (let L = was + 1; L <= level; L++) {
+            const p = C.perks(L);
+            Svc.Wardrobe.earn(p.beans);
+            if (p.tins)
+                Svc.Wardrobe.give("main", p.tins);
+            Svc.Notifs.fake(`Level ${L}` + (p.title ? ` · ${p.title}` : ""), `${p.beans} beans` + (p.tins ? " and a café tin" : "") + " on the house.", "Café club", clubLink("profile"));
+        }
+        Qt.callLater(save);
+    }
+    function catGain(n: int): void {
+        const was = catLevel;
+        a.catXp += Math.round(n * (a.mood >= 65 ? 1.5 : 1)); // a happy cat learns faster
+        for (let L = was + 1; L <= catLevel; L++) {
+            const m = M.level.find(l => l.lv === L);
+            if (L % 5 === 0)
+                Svc.Wardrobe.give("main", 1);
+            Svc.Notifs.fake(`The cat is level ${L}`, (m ? `It learnt a new trick: ${m.n}.` : "It looks pleased with itself.") + (L % 5 === 0 ? " A café tin came with it." : ""), "Café club", clubLink("profile"));
+        }
+        Qt.callLater(save);
+    }
+    function cheer(n: real): void {
+        a.mood = Math.max(0, Math.min(100, a.mood + n));
+        if (a.mood >= 88)
+            count("joy", 1, true);
+        if (a.mood < 20)
+            count("grumpy", 1, true);
+    }
+    // a counter for the achievements; once, it stays at n
+    function count(key: string, n: int, once: bool): void {
+        const s = Object.assign({}, a.stats);
+        s[key] = once ? n : (s[key] ?? 0) + n;
+        if (s[key] !== a.stats[key]) {
+            a.stats = s;
+            Qt.callLater(save);
+        }
+    }
+    function pet(): void {
+        count("pets", 1);
+        cheer(4);
+        catGain(2);
+    }
+    // the wardrobe drew one: { id, tier, kind, isNew, shiny, beans, xp, pity }
+    function drew(r: var): void {
+        gain(r.xp);
+        const h = new Date().getHours();
+        if (r.pity)
+            count("pity", 1, true);
+        if (r.shiny && ["legendary", "mythic"].includes(r.tier))
+            count("shinyLegend", 1, true);
+        if (Svc.Wardrobe.opened <= 10 && ["epic", "legendary", "mythic"].includes(r.tier))
+            count("lucky", 1, true);
+        if (h >= 2 && h < 5)
+            count("night", 1, true);
+        if (h >= 5 && h < 7)
+            count("early", 1, true);
+        if (S.holidays.some(x => x.id === r.kind))
+            count("holidayTins", 1);
+    }
+    function bought(holiday: bool): void {
+        count(holiday ? "holidayBuys" : "buys", 1);
+    }
+    // a visitor on the bar was greeted (Visitor.qml); the rare one is the courier, with a tin
+    function visit(rare: bool): void {
+        count("visitors", 1);
+        cheer(8);
+        catGain(10);
+        gain(5);
+        Svc.Wardrobe.earn(2);
+        if (rare) {
+            count("rare", 1);
+            Svc.Wardrobe.give("main", 1);
+            Svc.Notifs.fake("The courier came by", "It left a café tin on the counter.", "Café club", clubLink("tins"));
+        }
+    }
+    function setBirthday(md: string): void {
+        a.birthday = /^\d\d-\d\d$/.test(md) ? md : "";
+        Qt.callLater(save);
+    }
+    function toggleReward(id: string): void {
+        const on = Object.assign({}, a.rewardsOn);
+        if (on[id])
+            delete on[id];
+        else {
+            on[id] = true;
+            count("toggles", 1);
+        }
+        a.rewardsOn = on;
+        Qt.callLater(save);
+    }
+    // the rewards of the completed sets that are turned on, for the cat's draw
+    readonly property var rewards: S.sets.filter(st => a.rewardsOn[st.id] && done.includes(st.id)).map(st => st.reward)
+    function buyTheme(id: string): void {
+        const t = Themes.byId[id];
+        if (!t || a.themes.includes(id) || !Svc.Wardrobe.spend(t.price))
+            return;
+        a.themes = a.themes.concat([id]);
+        Svc.Prefs.set("cafeTheme", id);
+        Qt.callLater(save);
+    }
+    function wearTheme(id: string): void {
+        if (!id || a.themes.includes(id))
+            Svc.Prefs.set("cafeTheme", id);
+    }
+    function readReceipt(): void {
+        count("receipts", 1);
+    }
+    function clubLink(tab: string): var {
+        return { actions: [{ identifier: "club", text: "Open the café club", invoke: () => Svc.State.showClub(tab) }] };
+    }
+
+    // ---- achievements: each earned once, for its XP and beans ----
+    function award(): void {
+        const fresh = C.ach.filter(x => !a.told.includes(x.id) && C.earned(x, stats));
+        if (!fresh.length)
+            return;
+        a.told = a.told.concat(fresh.map(x => x.id));
+        const xp = fresh.reduce((n, x) => n + x.xp, 0), beans = fresh.reduce((n, x) => n + x.beans, 0);
+        Svc.Wardrobe.earn(beans);
+        Qt.callLater(() => gain(xp));
+        if (fresh.length === 1)
+            Svc.Notifs.fake(`Achievement · ${fresh[0].name}`, `${fresh[0].desc}. ${beans} beans, ${xp} XP.`, "Café club", clubLink("achievements"));
+        else
+            Svc.Notifs.fake(`${fresh.length} achievements`, fresh.slice(0, 3).map(x => x.name).join(", ") + (fresh.length > 3 ? " and more" : "") + `. ${beans} beans, ${xp} XP.`, "Café club", clubLink("achievements"));
+    }
+
+    // ---- a minute at the desk ----
+    function tick(): void {
+        count("deskMin", 1);
+        gain(1);
+        if ((a.stats.deskMin ?? 0) % 5 === 0)
+            catGain(1);
+        cheer(-0.5);
+        streakTins();
+        holidayTins();
+        week();
+    }
+    // the streak's milestones, each once a streak
+    function streakTins(): void {
+        const n = Svc.Live.streak;
+        if (n < a.streakSeen)
+            a.streakPaid = 0; // a new streak
+        a.streakSeen = n;
+        for (const m of C.streak)
+            if (n >= m.day && a.streakPaid < m.day) {
+                a.streakPaid = m.day;
+                Svc.Wardrobe.give("streak", m.tins);
+                Svc.Notifs.fake(`${m.day} days in a row`, `${m.tins === 1 ? "A streak tin" : m.tins + " streak tins"} for keeping the café open.`, "Café club", clubLink("tins"));
+            }
+    }
+    // a holiday's tin, one a day while its week is on
+    function holidayTins(): void {
+        for (const id of holidays)
+            if (a.holidayDay[id] !== day) {
+                a.holidayDay = Object.assign({}, a.holidayDay, { [id]: day });
+                Svc.Wardrobe.give(id, 1);
+                const h = S.holidays.find(x => x.id === id);
+                Svc.Notifs.fake(`A ${h.name} tin came in`, `One a day while it lasts. Its 100 skins only come in these.`, "Café club", clubLink("tins"));
+            }
+    }
+    // a new week prints last week's receipt
+    function week(): void {
+        const d = new Date(today), mon = Qt.formatDate(new Date(d.setDate(d.getDate() - (d.getDay() + 6) % 7)), "yyyy-MM-dd");
+        if (a.week === mon)
+            return;
+        const keys = ["opened", "count", "shinies", "pets", "visitors", "earned", "deskHours", "level", "catLevel", "ach", "sets"];
+        const now = {};
+        keys.forEach(k => now[k] = stats[k] ?? 0);
+        if (a.week) {
+            const r = { from: a.week, to: mon };
+            keys.forEach(k => r[k] = now[k] - (a.weekBase[k] ?? 0));
+            a.receipt = r;
+            Svc.Notifs.fake("Your weekly receipt", `${r.opened} tins, ${r.count} new skins, ${r.pets} pets, ${r.earned} beans.`, "Café club", clubLink("profile"));
+        }
+        a.week = mon;
+        a.weekBase = now;
+        Qt.callLater(save);
+    }
+    Timer {
+        running: !Svc.State.locked
+        interval: 60000
+        repeat: true
+        onTriggered: root.tick()
+    }
+    Component.onCompleted: Qt.callLater(() => {
+        streakTins();
+        holidayTins();
+        week();
+    })
+
+    function save(): void {
+        file.writeAdapter();
+    }
+    FileView {
+        id: file
+        path: Quickshell.statePath("club.json")
+        printErrors: false
+        blockLoading: true
+        adapter: JsonAdapter {
+            id: a
+            property int xp: 0
+            property int catXp: 0
+            property real mood: 60
+            property var stats: ({})
+            property var told: []
+            property var themes: []
+            property var rewardsOn: ({})
+            property int streakSeen: 0
+            property int streakPaid: 0
+            property var holidayDay: ({})
+            property string birthday: ""
+            property string week: ""
+            property var weekBase: ({})
+            property var receipt: null
+        }
+    }
+}

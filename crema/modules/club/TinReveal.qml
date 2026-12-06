@@ -1,0 +1,157 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.theme
+import qs.components
+import qs.services as Svc // bare State would be QtQuick's State type
+import qs.modules.bar
+import "../bar/Skins.js" as S
+
+// What came out of a tin, over the whole window: the skin, its tier's stamp, new or again (and the beans
+// for a duplicate), shiny or not. A click anywhere puts it away; "Open another" opens the same kind again.
+Item {
+    id: root
+
+    property var got: null // the wardrobe's draw: { id, tier, kind, isNew, shiny, beans, xp, pity }
+    readonly property var t: got ? S.tierOf[got.tier] : S.tiers[0]
+    readonly property var skin: got ? S.byId[got.id] : S.byId.house
+
+    anchors.fill: parent
+    visible: backdrop.opacity > 0
+    z: 100
+
+    function show(r: var): void {
+        if (!r)
+            return;
+        got = r;
+        card.scale = 0.86;
+        cat.y = 20;
+        inn.restart();
+    }
+    function hide(): void {
+        out.restart();
+    }
+
+    Rectangle {
+        id: backdrop
+        anchors.fill: parent
+        color: Theme.c.surface
+        opacity: 0
+    }
+    MouseArea {
+        anchors.fill: parent
+        onClicked: root.hide()
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 360
+        height: 420
+        radius: Theme.radius * 2
+        color: Theme.c.raised
+        opacity: backdrop.opacity
+        border.width: 2
+        border.color: root.t.c
+
+        MouseArea { anchors.fill: parent } // a click on the card keeps it
+
+        Rectangle { // the tier's glow behind the cat
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 40
+            width: 200
+            height: 200
+            radius: 100
+            color: root.t.c
+            opacity: 0.14 + 0.08 * root.t.rank
+        }
+        CafeCat {
+            id: cat
+            x: (card.width - 30 * scale) / 2
+            y: 60
+            scale: 5
+            transformOrigin: Item.TopLeft
+            alive: false
+            room: 40
+            skinId: root.got?.id ?? "house"
+            shiny: root.got?.shiny ?? false
+        }
+
+        ColumnLayout {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 236
+            width: parent.width - 48
+            spacing: 4
+
+            Rectangle { // the stamp
+                Layout.alignment: Qt.AlignHCenter
+                implicitWidth: stamp.implicitWidth + 22
+                implicitHeight: 26
+                radius: 4
+                rotation: -4
+                color: "transparent"
+                border.width: 2
+                border.color: root.t.c
+                Txt {
+                    id: stamp
+                    anchors.centerIn: parent
+                    text: (root.got?.shiny ? "SHINY " : "") + root.t.name.toUpperCase()
+                    color: root.t.c
+                    font.pixelSize: Theme.size.small
+                    font.weight: Font.Bold
+                    font.letterSpacing: 1.2
+                }
+            }
+            Txt {
+                Layout.alignment: Qt.AlignHCenter
+                display: true
+                text: root.skin.name
+                font.pixelSize: Theme.size.large
+                font.weight: Font.Medium
+            }
+            Txt {
+                Layout.alignment: Qt.AlignHCenter
+                text: !root.got ? "" : (root.got.isNew ? "New for the collection" : `Again · +${root.got.beans} beans`) + ` · +${root.got.xp} XP` + (root.got.pity ? " · the pity tin" : "")
+                color: Theme.c.inkSoft
+                font.features: { "tnum": 1 }
+            }
+            Txt {
+                Layout.alignment: Qt.AlignHCenter
+                text: root.got ? S.odds(root.got.id) : ""
+                color: Theme.c.inkSoft
+                font.pixelSize: Theme.size.small
+            }
+            Row {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: 8
+                spacing: 6
+                ClubButton {
+                    text: "Wear it"
+                    onClicked: {
+                        Svc.Wardrobe.equip(root.got.id, root.got.shiny);
+                        root.hide();
+                    }
+                }
+                ClubButton {
+                    readonly property int more: root.got ? Svc.Wardrobe.tinsOf(root.got.kind) : 0
+                    text: more ? `Open another · ${more}` : "Done"
+                    primary: true
+                    onClicked: more ? root.show(Svc.Wardrobe.open(root.got.kind)) : root.hide()
+                }
+            }
+        }
+    }
+
+    ParallelAnimation {
+        id: inn
+        NumberAnimation { target: backdrop; property: "opacity"; to: 0.94; duration: Theme.anim.normal }
+        NumberAnimation { target: card; property: "scale"; to: 1; duration: Theme.anim.slow; easing.type: Easing.OutBack; easing.overshoot: root.t.rank >= 3 ? 2.4 : 1.2 }
+        NumberAnimation { target: cat; property: "y"; to: 60; duration: Theme.anim.slow; easing.type: Easing.OutBack }
+    }
+    NumberAnimation {
+        id: out
+        target: backdrop
+        property: "opacity"
+        to: 0
+        duration: Theme.anim.fast
+    }
+}

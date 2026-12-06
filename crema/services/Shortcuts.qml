@@ -109,6 +109,9 @@ Scope {
         function settings(pane: string): void {
             Svc.State.showSettings(pane);
         }
+        function club(tab: string): void {
+            Svc.State.showClub(tab);
+        }
         function lock(): void {
             Svc.State.lock();
         }

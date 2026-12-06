@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import qs.services
+import "Themes.js" as Themes
 
 // Palettes, type and motion for crema. Latte by day, espresso by night: from Berlin's sunrise to sunset, or the back office's hours.
 Singleton {
@@ -78,44 +79,48 @@ Singleton {
         { name: "Gingerbread", latte: "#80401e", espresso: "#e2a272" }
     ]
 
-    // ---- colour ----
+    // ---- colour: the house roast, or a café theme from the club, key by key ----
+    readonly property var cafe: Themes.byId[Prefs.cafeTheme] ?? null
+    function pick(mode: string, key: string, house: color): color {
+        return cafe?.[mode][key] ?? house;
+    }
     readonly property QtObject latte: QtObject {
-        readonly property color glass: "#c8f2e8da"       // milk foam, 78%
-        readonly property color glassStrong: "#ebf2e8da" // popups that hold text blocks
-        readonly property color surface: "#f2e8da"
-        readonly property color raised: "#e6d8c4"
-        readonly property color sunken: "#d8c7af"
-        readonly property color ink: "#3a271a"
-        readonly property color inkSoft: "#5e4632"
-        readonly property color inkFaint: "#735c43"
-        readonly property color accent: root.blend.latte     // roast brown, by the month
-        readonly property color accentInk: "#f6efe4"
-        readonly property color accentSoft: "#dcbd98"
-        readonly property color liquid: "#9a6433"        // coffee body
-        readonly property color foam: "#f7efe3"          // crema line on top of the liquid
-        readonly property color brass: "#9cb08a55"
-        readonly property color cherry: "#a1221a"
-        readonly property color sage: "#445b20"
-        readonly property color shadow: "#38000000"
+        readonly property color glass: root.pick("latte", "glass", "#c8f2e8da")       // milk foam, 78%
+        readonly property color glassStrong: root.pick("latte", "glassStrong", "#ebf2e8da") // popups that hold text blocks
+        readonly property color surface: root.pick("latte", "surface", "#f2e8da")
+        readonly property color raised: root.pick("latte", "raised", "#e6d8c4")
+        readonly property color sunken: root.pick("latte", "sunken", "#d8c7af")
+        readonly property color ink: root.pick("latte", "ink", "#3a271a")
+        readonly property color inkSoft: root.pick("latte", "inkSoft", "#5e4632")
+        readonly property color inkFaint: root.pick("latte", "inkFaint", "#735c43")
+        readonly property color accent: root.pick("latte", "accent", root.blend.latte)     // roast brown, by the month
+        readonly property color accentInk: root.pick("latte", "accentInk", "#f6efe4")
+        readonly property color accentSoft: root.pick("latte", "accentSoft", "#dcbd98")
+        readonly property color liquid: root.pick("latte", "liquid", "#9a6433")        // coffee body
+        readonly property color foam: root.pick("latte", "foam", "#f7efe3")          // crema line on top of the liquid
+        readonly property color brass: root.pick("latte", "brass", "#9cb08a55")
+        readonly property color cherry: root.pick("latte", "cherry", "#a1221a")
+        readonly property color sage: root.pick("latte", "sage", "#445b20")
+        readonly property color shadow: root.pick("latte", "shadow", "#38000000")
     }
     readonly property QtObject espresso: QtObject {
-        readonly property color glass: "#b81c1410"
-        readonly property color glassStrong: "#e61c1410"
-        readonly property color surface: "#1c1410"
-        readonly property color raised: "#30231b"
-        readonly property color sunken: "#140e0a"
-        readonly property color ink: "#ebdfcc"
-        readonly property color inkSoft: "#cdb9a0"
-        readonly property color inkFaint: "#9a8068"
-        readonly property color accent: root.blend.espresso  // crema, by the month
-        readonly property color accentInk: "#2a1a0e"
-        readonly property color accentSoft: "#5a3a1c"
-        readonly property color liquid: "#7a4a24"
-        readonly property color foam: "#e8cfa8"
-        readonly property color brass: "#73c9a26b"
-        readonly property color cherry: "#e8796b"
-        readonly property color sage: "#a8bf7e"
-        readonly property color shadow: "#66000000"
+        readonly property color glass: root.pick("espresso", "glass", "#b81c1410")
+        readonly property color glassStrong: root.pick("espresso", "glassStrong", "#e61c1410")
+        readonly property color surface: root.pick("espresso", "surface", "#1c1410")
+        readonly property color raised: root.pick("espresso", "raised", "#30231b")
+        readonly property color sunken: root.pick("espresso", "sunken", "#140e0a")
+        readonly property color ink: root.pick("espresso", "ink", "#ebdfcc")
+        readonly property color inkSoft: root.pick("espresso", "inkSoft", "#cdb9a0")
+        readonly property color inkFaint: root.pick("espresso", "inkFaint", "#9a8068")
+        readonly property color accent: root.pick("espresso", "accent", root.blend.espresso)  // crema, by the month
+        readonly property color accentInk: root.pick("espresso", "accentInk", "#2a1a0e")
+        readonly property color accentSoft: root.pick("espresso", "accentSoft", "#5a3a1c")
+        readonly property color liquid: root.pick("espresso", "liquid", "#7a4a24")
+        readonly property color foam: root.pick("espresso", "foam", "#e8cfa8")
+        readonly property color brass: root.pick("espresso", "brass", "#73c9a26b")
+        readonly property color cherry: root.pick("espresso", "cherry", "#e8796b")
+        readonly property color sage: root.pick("espresso", "sage", "#a8bf7e")
+        readonly property color shadow: root.pick("espresso", "shadow", "#66000000")
     }
     readonly property QtObject c: dark ? espresso : latte
 

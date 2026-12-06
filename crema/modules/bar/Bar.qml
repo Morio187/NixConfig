@@ -50,6 +50,12 @@ Scope {
             }
             // the cat on the rim, to be stroked and booped
             Region { item: cat }
+            Region {
+                x: visitor.x
+                y: visitor.y
+                width: visitor.visible ? visitor.width : 0
+                height: visitor.height
+            }
         }
 
         MouseArea {
@@ -698,6 +704,7 @@ Scope {
         // on the rim just left of the clock, the one chip tall enough to reach the island's top
         CafeCat {
             id: cat
+            club: true
             x: right.x + rightRow.x + clock.x - width - 2
             y: win.edge - 11
             room: cat.x - right.x - 10
@@ -706,6 +713,13 @@ Scope {
                 return el.visible ? el.x + el.width / 2 - clock.x + width + 2 : null;
             }
             onWardrobe: Svc.State.show("control", "wardrobe")
+        }
+        // now and then a bird, a mouse or a butterfly on the island's rim, between its left end and the cat
+        Visitor {
+            id: visitor
+            from: right.x + 6
+            to: cat.x - width - 4
+            y: win.edge - height
         }
         // the battery's mug again, over the cat, while it is in it head first: its wall hides the head, so only
         // the back half shows, kicking (the real mug underneath stays where it is)

@@ -22,7 +22,9 @@ Item {
     property bool alive: true
     property bool fx: true
     property string silhouette: ""
-    readonly property var lk: silhouette ? S.shadow(S.look(skinId), silhouette) : S.look(skinId)
+    property bool shiny: skinId === Wardrobe.equipped && Wardrobe.equippedShiny
+    property bool club: false // the bar's own cat: its pets count, and it does the club's moves (Club.qml)
+    readonly property var lk: silhouette ? S.shadow(S.look(skinId), silhouette) : S.look(skinId, shiny)
 
     // the rainbow skin's fur turns round the colour wheel a step at a time
     property real hue: 0
@@ -233,14 +235,23 @@ Item {
 
     // one of the 64 (or, six times in ten, the 63), every 12–30 s; never while locked or in game mode.
     // A skin with tricks of its own does one of them about one time in three.
+    // The bar's own cat also does its club moves: a set's reward about one time in eight, a mood one in seven, a learnt trick one in eight.
     Timer {
         interval: 12000 + Math.random() * 18000
         running: root.alive && !Svc.State.locked && Live.mode !== "game" && !root.busy && !root.petting
         onTriggered: {
             const d = new Date();
             const ctx = { month: d.getMonth(), hour: d.getHours(), music: Players.active?.isPlaying ?? false, weather: Weather.kind, cold: Weather.ok && Weather.temp < 3, day: Weather.day, at: root.spots };
-            const own = root.lk.moves.map(n => M.extra[n]).filter(m => m && !root.recent.includes(m.n));
-            const pool = own.length && Math.random() < 0.35 ? own
+            const fresh = m => m && !root.recent.includes(m.n);
+            const named = n => M.extra[n] ?? M.moves.find(m => m.n === n);
+            const own = root.lk.moves.map(n => M.extra[n]).filter(fresh);
+            // the club's: tricks learnt by level, moods, and the rewards of the sets turned on
+            const learnt = root.club ? Club.learnt.map(named).filter(fresh) : [];
+            const moody = !root.club ? [] : M.mood[Club.mood < 40 ? "low" : Club.mood >= 65 ? "high" : ""]?.map(named).filter(fresh) ?? [];
+            const gifts = root.club ? Club.rewards.map(r => r.m ? M.extra[r.m] : { n: "reward " + r.t + " " + r.p, s: M.reward(r) }).filter(fresh) : [];
+            const x = Math.random();
+            const pool = x < 0.3 && own.length ? own : x >= 0.3 && x < 0.42 && gifts.length ? gifts
+                : x >= 0.42 && x < 0.57 && moody.length ? moody : x >= 0.57 && x < 0.69 && learnt.length ? learnt
                 : (Math.random() < 0.6 ? M.big : M.moves).filter(m => !root.recent.includes(m.n) && (!m.when || m.when(ctx)));
             const m = pool[Math.floor(Math.random() * pool.length)];
             root.recent = root.recent.concat([m.n]).slice(-15);
@@ -287,6 +298,8 @@ Item {
         if (on === petting)
             return;
         petting = on;
+        if (on && club)
+            Club.pet();
         if (on) {
             stepper.stop();
             settler.stop();

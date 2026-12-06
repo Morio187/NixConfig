@@ -19,6 +19,7 @@ import qs.modules.rail
 import qs.modules.tables
 import qs.modules.barista
 import qs.modules.settings
+import qs.modules.club
 import qs.dev
 
 // crema: a coffee-house shell. CREMA_ONLY=bar,osd loads just those parts (for testing).
@@ -59,6 +60,7 @@ ShellRoot {
     Part { key: "corners"; Corners {} }
     Part { key: "dash"; Dashboard {} }
     Part { key: "settings"; Settings {} }
+Part { key: "club"; CafeClub {} }
     Part { key: "edges"; Edges {} }
     Part { key: "pad"; OrderPad {} }
     Part { key: "clicks"; Clicks {} }

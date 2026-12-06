@@ -18,6 +18,9 @@ Singleton {
     // The Settings window: an ordinary window beside the panels, not one of them.
     property bool settings: false
     property string pane: "wifi"
+    // The café club window (modules/club): tins, collection, sets, achievements, themes, profile.
+    property bool club: false
+    property string clubTab: "tins"
 
     // Table names from the café floor (double-click a brass token), by workspace id; kept across restarts.
     readonly property var names: tableNames.names
@@ -47,6 +50,12 @@ Singleton {
         if (p)
             pane = p;
         settings = true;
+        close();
+    }
+    function showClub(t: string): void {
+        if (t)
+            clubTab = t;
+        club = true;
         close();
     }
     function lock(): void {

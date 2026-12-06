@@ -1,0 +1,91 @@
+.pragma library
+
+// The café club's rules, kept apart from Club.qml so they can be tested: two levels, the streak's payouts,
+// the cat's moods and the achievements. Every achievement is a counter in the stats Club.qml keeps and a
+// target for it, so the club can show how far along each one is.
+
+// the account: XP from everything; the cat: XP from attention. total XP to reach level L
+const need = L => 50 * L * (L - 1);
+const catNeed = L => 20 * L * (L - 1);
+function levelOf(xp, f) {
+    let L = 1;
+    while (f(L + 1) <= xp)
+        L++;
+    return L;
+}
+const titles = [[1, "Walk-in"], [3, "Regular"], [5, "Barista"], [10, "Head barista"], [15, "Latte artist"], [20, "Roaster"], [25, "Cupper"],
+    [30, "Café owner"], [40, "Bean baron"], [50, "Coffee legend"], [75, "The bean itself"], [100, "Crema"]].map(([lv, name]) => ({ lv, name }));
+// what each account level brings: beans always, a tin every fifth, a title now and then
+function perks(L) {
+    return { beans: 10 * L, tins: L % 5 === 0 ? 1 : 0, title: titles.find(t => t.lv === L)?.name ?? "" };
+}
+const titleAt = L => titles.filter(t => t.lv <= L).pop().name;
+
+// XP for a tin's draw; a duplicate gives half, with its beans
+const xpOf = { common: 5, uncommon: 8, rare: 15, epic: 30, legendary: 80, mythic: 200 };
+
+// streak tins: days in a row → tins, once for each streak
+const streak = [[7, 1], [14, 2], [30, 3], [60, 5], [100, 8], [365, 20]].map(([day, tins]) => ({ day, tins }));
+
+// mood 0..100: up with attention, down slowly when left alone
+const moods = [[0, "grumpy"], [20, "bored"], [40, "content"], [65, "happy"], [88, "overjoyed"]].map(([at, name]) => ({ at, name }));
+const moodOf = m => moods.filter(x => x.at <= m).pop().name;
+
+// ---- achievements: { id, name, desc, key, n, xp, beans } ----
+const ach = [];
+function add(id, name, desc, key, n, size) {
+    const k = [1, 2, 4, 8, 16][size ?? 1];
+    ach.push({ id, name, desc, key, n, xp: 25 * k, beans: 10 * k });
+}
+const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+function ladder(key, steps, name, desc) {
+    steps.forEach((n, i) => add(key + "-" + n, name[i], desc.replace("#", fmt(n)), key, n, Math.min(4, Math.floor(i * 5 / steps.length))));
+}
+ladder("opened", [1, 10, 50, 100, 250, 500, 1000, 2500],
+    ["First sip", "Tin opener", "Habit forming", "Hundred tins", "Tin stacker", "Tin tower", "Tin mountain", "Tin moon"], "Open # tins");
+ladder("count", [10, 25, 50, 100, 250, 500, 750, 1000, 1500],
+    ["Wardrobe", "Dresser", "Closet", "Walk-in closet", "Boutique", "Department store", "Fashion house", "Couture", "Every last one"], "Collect # different skins");
+for (const [t, a, b] of [["common", "Plain and simple", "The whole menu"], ["uncommon", "Off the menu", "Specials board"], ["rare", "Rare roast", "Rare collection"],
+    ["epic", "Epic brew", "Epic shelf"], ["legendary", "Legend has it", "Hall of legends"], ["mythic", "Myth made real", "Mythology"]]) {
+    add("first-" + t, a, `Draw your first ${t[0].toUpperCase() + t.slice(1)} skin`, "t-" + t, 1, ["common", "uncommon"].includes(t) ? 0 : ["rare", "epic"].includes(t) ? 1 : 3);
+    add("ten-" + t, b, `Collect 10 ${t[0].toUpperCase() + t.slice(1)} skins`, "t-" + t, 10, ["common", "uncommon", "rare"].includes(t) ? 1 : t === "epic" ? 2 : 4);
+}
+const poolName = { main: "Café", streak: "Streak", halloween: "Halloween", christmas: "Christmas", valentine: "Valentine's", easter: "Easter",
+    newyear: "New Year's Eve", lunar: "Lunar New Year", midsummer: "Midsummer", birthday: "Birthday" };
+for (const p in poolName) {
+    add("pool-first-" + p, `${poolName[p]} debut`, `Draw a skin from the ${poolName[p]} tin`, "p-" + p, 1, 0);
+    add("pool-all-" + p, `${poolName[p]} complete`, `Collect every skin of the ${poolName[p]} tin`, "pc-" + p, 1, 4);
+}
+ladder("shinies", [1, 5, 10, 25], ["Something shiny", "Magpie", "Glitter", "Disco ball"], "Draw # shiny skins");
+ladder("pets", [1, 100, 1000, 5000, 10000], ["Hello, cat", "Good cat", "Best friends", "Inseparable", "Ten thousand pets"], "Pet the cat # times");
+ladder("visitors", [1, 25, 100, 500], ["Company", "Bird watcher", "Open house", "Grand central"], "Greet # visitors");
+ladder("rare", [1, 10], ["Special delivery", "On first-name terms"], "Meet the courier # times");
+ladder("catLevel", [5, 10, 15, 20, 25, 30], ["Kitten no more", "Clever cat", "Trickster", "Show cat", "Star of the show", "Crowned"], "Raise the cat to level #");
+ladder("level", [5, 10, 25, 50, 75, 100], ["Barista", "Head barista", "Cupper", "Coffee legend", "The bean itself", "Crema"], "Reach account level #");
+ladder("best", [7, 14, 30, 60, 100, 365], ["A week straight", "Fortnight", "A month of mornings", "Two months", "Hundred days", "A year of coffee"], "Open the café # days in a row");
+ladder("sets", [1, 5, 10, 25, 50, 99], ["Matching set", "Coordinated", "Curated", "Archivist", "Completionist", "Every set"], "Complete # sets");
+ladder("themes", [1, 3, 6], ["Redecorated", "Interior designer", "Every room"], "Own # café themes");
+ladder("earned", [100, 1000, 5000, 10000, 50000], ["Tip jar", "Savings", "Bean counter", "Ten thousand beans", "Bean empire"], "Earn # beans in all");
+ladder("deskHours", [10, 100, 500, 1000, 2500], ["Opening shift", "Full-timer", "Old hand", "Fixture", "Part of the furniture"], "Spend # hours at the counter");
+ladder("holidayTins", [1, 10, 50], ["Festive", "Holiday spirit", "Every day's a holiday"], "Open # holiday tins");
+// one-offs
+add("pity", "Third time lucky", "Get an Epic or better from the pity tin", "pity", 1, 1);
+add("lucky", "Beginner's luck", "Draw an Epic or better in your first ten tins", "lucky", 1, 2);
+add("night", "Night owl", "Open a tin between 2 and 5 at night", "night", 1, 1);
+add("early", "Early bird", "Open a tin before 7 in the morning", "early", 1, 1);
+add("worn", "Quick change", "Wear 25 different skins", "worn", 25, 1);
+add("worn100", "Costume party", "Wear 100 different skins", "worn", 100, 2);
+add("dup", "Same again", "Draw one skin five times", "maxDup", 5, 1);
+add("receipt", "Bookkeeper", "Read a weekly receipt", "receipts", 1, 0);
+add("toggle", "Show-off", "Turn on a set's reward", "toggles", 1, 0);
+add("overjoyed", "Spoilt rotten", "Make the cat overjoyed", "joy", 1, 1);
+add("grumpy", "Cold shoulder", "Leave the cat grumpy", "grumpy", 1, 0);
+add("buy", "Shopkeeper", "Buy 10 tins with beans", "buys", 10, 1);
+add("holidayBuy", "Seasonal splurge", "Buy a holiday tin", "holidayBuys", 1, 0);
+add("birthday", "Many happy returns", "Set your birthday", "birthday", 1, 0);
+add("legendShiny", "Gilded legend", "Draw a shiny Legendary or Mythic", "shinyLegend", 1, 4);
+
+const achById = {};
+ach.forEach(a => achById[a.id] = a);
+const progress = (a, s) => Math.min(a.n, s[a.key] ?? 0);
+const earned = (a, s) => (s[a.key] ?? 0) >= a.n;

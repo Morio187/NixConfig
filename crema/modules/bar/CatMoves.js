@@ -816,6 +816,71 @@ const extra = {};
 
 ].forEach(m => extra[m.n] = m);
 
+// ---- the café club (Club.qml): moves the cat learns by level, moods, and the sets' small rewards ----
+[
+    // levels
+    { n: "high five", s: [{ d: 200, eyes: "open", hy: -0.5 }, { d: 0, paw: 170, reach: 6, pawX: 1, pawO: 1 }, { d: 200, paw: 185, eyes: "happy", h: 400 }, put("p1", "sparkle", 0, 3, 0.3),
+        { d: 120, p1o: 1, p1s: 0.8, p1r: 45 }, { d: 200, p1o: 0, p1s: 1.1, p1r: 90 }, { d: 200, paw: 120, reach: 8 }, { d: 0, pawO: 0, hy: 0, h: 300 }] },
+    { n: "waves its tail", s: [{ d: 200, eyes: "happy", tailUp: 1 }].concat(R(4, [{ d: 200, tail: 30, flick: 6 }, { d: 200, tail: -20, flick: -4 }]), [{ d: 200, tail: 0, flick: 0, tailUp: 0, h: 300 }]) },
+    { n: "somersault", s: [{ d: 200, eyes: "wide", stand: 1, by: -1.5, sy: 0.9 }, { d: 120, by: -3, sy: 1.05, rot: -120, eyes: "shut", e: "lin" }, { d: 120, rot: -240, e: "lin" },
+        { d: 120, rot: -360, by: -1.5, e: "lin" }, { d: 0, rot: 0 }, { d: 120, sy: 0.9, by: 0, stand: 0 }, { d: 120, sy: 1, eyes: "happy", h: 400 }] },
+    { n: "balances a bean", s: [{ d: 200, eyes: "open", hy: -1, hr: -12, lookY: -1 }, put("p1", "bean", 1, 3, 0.5), { d: 200, p1o: 1, h: 200 }]
+        .concat(R(3, [{ d: 200, hx: -0.6, p1x: 0.2, p1r: -20 }, { d: 200, hx: 0.6, p1x: 1.8, p1r: 20 }]), [{ d: 200, hx: 0, p1x: 1, p1r: 0, eyes: "happy", h: 400 }, gone("p1", 1, 2, 200), { d: 200, hy: 0, hr: 0, lookY: 0 }]) },
+    { n: "juggles beans", s: [{ d: 200, eyes: "open", lookY: -1, stand: 1, by: -1.5 }, put("p1", "bean", 2, 12, 0.5), put("p2", "bean", 6, 12, 0.5)]
+        .concat(R(3, [{ d: 200, p1o: 1, p2o: 1, p1x: 4, p1y: 3, p2x: 4, p2y: 12, fa: -1.4, fb: 0 }, { d: 200, p1x: 6, p1y: 12, p2x: 2, p2y: 12, fa: 0 },
+            { d: 200, p2x: 4, p2y: 3, p1x: 4, p1y: 12, fb: -1.4 }, { d: 200, p2x: 2, p2y: 12, p1x: 6, p1y: 12, fb: 0 }]),
+            [{ d: 200, p1o: 0, p2o: 0, lookY: 0, stand: 0, by: 0, eyes: "happy", h: 400 }]) },
+    { n: "moonwalk", s: [{ d: 200, eyes: "slit", stand: 1, by: -1.5, face: 1 }].concat(R(4, [{ d: 200, bx: 0, stride: 18, e: "lin" }, { d: 200, stride: -18, e: "lin" }]).map((o, i) => Object.assign(o, { bx: 2 - 1.2 * i })),
+        [{ d: 200, stride: 0, h: 200 }, { d: 280, bx: 0, stand: 0, by: 0, eyes: "happy", h: 300 }]) },
+    { n: "spins on the spot", s: [{ d: 120, eyes: "happy", stand: 1, by: -1.5 }].concat(R(3, [{ d: 120, face: -1, sx: 0.9 }, { d: 120, face: 1, sx: 1 }]), [{ d: 70, eyes: "dizzy", h: 400 }, { d: 200, stand: 0, by: 0, eyes: "open" }], blink) },
+    { n: "takes a bow", s: [{ d: 200, eyes: "open", stand: 1, by: -1.5 }, { d: 280, rot: -16, hy: 1.5, hx: -1, eyes: "shut", h: 500 }, { d: 200, rot: 0, hy: 0, hx: 0, eyes: "happy" }].concat(heart("p1"), [{ d: 200, stand: 0, by: 0, h: 300 }]) },
+    { n: "sneaks a sip", s: [{ d: 120, eyes: "open", look: -1, lookY: 1 }, put("p1", "cup", 2, 14.6, 0.8), { d: 200, p1o: 1, h: 200 }, { d: 200, hy: 1, eyes: "half" }]
+        .concat(R(3, [{ d: 120, mouth: 0.3, tongue: 1 }, { d: 120, mouth: 0, tongue: 0 }]), [{ d: 200, hy: 0, look: 1, eyes: "wide" }, gone("p1", 2, 14.6, 200), { d: 200, look: 0, eyes: "happy", h: 300 }]) },
+    { n: "drums the bar", s: [{ d: 200, eyes: "slit", hy: 0.5 }].concat(R(6, [{ d: 70, fa: -1.4, fb: 0 }, { d: 70, fa: 0, fb: -1.4 }]).map((o, i) => i === 5 ? Object.assign(o, put("p1", "note", 4, 9, 0.5), { p1o: 1, d: 70 }) : o),
+        [{ d: 280, p1x: 2, p1y: 4, p1o: 0, fa: 0, fb: 0, hy: 0, eyes: "happy", h: 300 }]) },
+    { n: "walks the tightrope", s: [{ d: 200, eyes: "wide", stand: 1, by: -1.5, tailUp: 1 }].concat(R(3, [{ d: 280, rot: 7, tail: -26, bx: -1 }, { d: 280, rot: -7, tail: 26, bx: -2 }]),
+        [{ d: 200, rot: 0, tail: 0, bx: 0, eyes: "happy" }, { d: 200, stand: 0, by: 0, tailUp: 0, h: 300 }]) },
+    { n: "blows a kiss", s: [{ d: 0, paw: 125, pawX: 2.5, pawY: 2, reach: 5.5 }, { d: 200, pawO: 1, eyes: "shut", mouth: 0.2, h: 300 }, { d: 120, paw: 160, reach: 9, mouth: 0 }, { d: 0, pawO: 0, eyes: "winkL" }]
+        .concat(heart("p1"), [{ d: 0, eyes: "happy", h: 300 }]) },
+    { n: "pulls a bean from its ear", s: [{ d: 200, eyes: "open", hr: 10 }, { d: 0, paw: 150, reach: 7, pawX: 3, pawY: -3 }, { d: 200, pawO: 1, h: 300 }, put("p1", "bean", 6, 3, 0.3),
+        { d: 200, p1o: 1, p1s: 0.6, p1x: 2, p1y: 6, paw: 100, eyes: "wide" }, { d: 0, pawO: 0, hr: 0 }].concat(up("p2", "sparkle", 2, 6, 0.6), [gone("p1", 2, 4, 200), { eyes: "happy", h: 400 }]) },
+    { n: "victory lap", s: r => {
+        const x = of(r, 0.35);
+        return go(0, x, "trot").concat([{ d: 200, eyes: "happy", h: 200 }], up("p1", "star", x + 6, 8, 0.7), go(x, 0, "trot"), [lie, { eyes: "happy", h: 300 }]);
+    } },
+    { n: "grand finale", s: [{ d: 200, eyes: "wide", stand: 1, by: -1.5, tailUp: 1 }].concat(both(fall("p1", "confetti", 6, 1), fall("p2", "confetti", 22, 1), 1),
+        [{ d: 280, rot: -16, hy: 1.5, hx: -1, eyes: "shut", h: 400 }, { d: 200, rot: 0, hy: 0, hx: 0, eyes: "happy" }], up("p1", "star", 15, 8, 0.8), [lie, { h: 300 }]) },
+    { n: "crowns itself", s: [{ d: 200, eyes: "open", lookY: -1 }, put("p1", "crown", 6, 2, 0.6), { d: 200, p1o: 1 }, { d: 280, p1y: 3.6, p1x: 6.4, e: "in" },
+        { d: 120, hy: 0.6, lookY: 0, eyes: "slit", h: 200 }, { d: 120, hy: 0, p1y: 3, h: 1200 }, gone("p1", 6.4, 2, 280), { d: 200, eyes: "happy", h: 300 }] },
+    // moods
+    { n: "sulks", s: [{ d: 200, eyes: "half", earL: -18, earR: 18 }, { d: 200, face: -1, hy: 0.8, h: 900 }].concat(R(3, [{ d: 120, flick: 8 }, { d: 120, flick: 0, h: 300 }]), [{ d: 200, face: 1, h: 400 }, { d: 200, hy: 0, earL: 0, earR: 0, eyes: "shut" }]) },
+    { n: "turns its back", s: [{ d: 200, eyes: "half", look: 1 }, { d: 200, face: -1, h: 1800 }, { d: 200, face: 1, eyes: "squint", h: 500 }, { d: 200, eyes: "shut" }] },
+    { n: "kneads", s: [{ d: 200, eyes: "half", hy: 0.5 }].concat(R(6, [{ d: 200, fa: -1.4, fb: 0, sy: 1.02 }, { d: 200, fa: 0, fb: -1.4, sy: 1 }]), [{ d: 200, fa: 0, fb: 0, hy: 0, eyes: "happy", h: 400 }]) },
+    { n: "happy trill", s: [{ d: 120, eyes: "happy", hy: -1, earL: 8, earR: -8, tailUp: 1, mouth: 0.4 }, put("p1", "note", 3, 8, 0.5), { d: 200, p1o: 1, p1y: 5, mouth: 0 }, gone("p1", 1, 3),
+        { d: 200, hy: 0, earL: 0, earR: 0, tailUp: 0, h: 300 }] }
+].forEach(m => extra[m.n] = m);
+// learnt at these cat levels (the tins come every five)
+const level = [[2, "high five"], [3, "waves its tail"], [4, "somersault"], [6, "balances a bean"], [7, "juggles beans"], [8, "moonwalk"], [9, "spins on the spot"],
+    [11, "takes a bow"], [12, "sneaks a sip"], [13, "drums the bar"], [14, "walks the tightrope"], [16, "blows a kiss"], [18, "pulls a bean from its ear"],
+    [20, "victory lap"], [25, "grand finale"], [30, "crowns itself"]].map(([lv, n]) => ({ lv, n }));
+// drawn more often by mood: left alone it sulks, spoilt it trills
+const mood = { low: ["sulks", "turns its back", "deep sigh"], high: ["kneads", "happy trill", "purrs"] };
+// a set's small reward: its prop rises off the cat, rains down, is tossed, circles it, or pops over its head
+function reward(r) {
+    const p = r.p;
+    switch (r.t) {
+    case "rise": return [{ d: 200, eyes: "happy", lookY: -1 }].concat(both(up("p1", p, 6, 9, 0.8), up("p2", p, 20, 10, 0.7), 1), [{ d: 200, lookY: 0, h: 300 }]);
+    case "rain": return [{ d: 200, eyes: "wide", lookY: -1 }].concat(both(fall("p1", p, 8), fall("p2", p, 22), 2), [{ d: 200, eyes: "happy", lookY: 0, h: 300 }]);
+    case "toss": return [{ d: 200, eyes: "open", lookY: 1 }, put("p1", p, 2, 14, 0.8), { d: 120, p1o: 1, fa: -1.4 }, { d: 200, p1x: 5, p1y: 5, p1r: 180, lookY: -1, fa: 0, e: "out" },
+        { d: 200, p1x: 8, p1y: 3, p1r: 300, e: "lin" }, { d: 200, p1x: 4, p1y: 9, p1r: 420, lookY: 0, e: "in" }, { d: 120, p1x: 2.6, p1y: 13.8, p1r: 360, mouth: 0.3, eyes: "happy" },
+        gone("p1", 2.6, 13.8, 200), { d: 200, mouth: 0, h: 300 }];
+    case "orbit": return [{ d: 200, eyes: "open" }, put("p1", p, -2, 8, 0.7)].concat(
+        flight("p1", [[0, 3, -1, -1], [8, 2, 0, -1], [18, 2, 1, -1], [28, 5, 1, 0], [26, 13, 1, 1], [15, 15, 0, 1], [2, 13, -1, 1], [-2, 7, -1, 0]], 0.8),
+        [gone("p1", 2, 3), { d: 200, look: 0, lookY: 0, eyes: "happy", h: 300 }]);
+    default: return [{ d: 120, eyes: "wide", hy: -0.5 }, put("p1", p, 5, 6, 0.2), { d: 200, p1o: 1, p1y: 3.4, p1s: 1.2, e: "over", h: 500 }, { d: 120, p1s: 1.6, p1o: 0 }, { d: 200, hy: 0, eyes: "happy", h: 300 }];
+    }
+}
+
 // ---- drawing ----
 
 function ell(cx, cy, rx, ry) {
@@ -916,7 +981,21 @@ const props = {
     portal: [{ f: "#552a0a40", d: ell(0, 0, 5, 1.4) }, { s: "#b070ff", w: 0.6, d: ell(0, 0, 5, 1.4) }, { f: "#1a0a2a", d: ell(0, 0, 3.6, 0.9) }],
     roar: [{ s: cream, w: 0.9, d: "M0 -2Q-1.4 0 0 2M-1.6 -3Q-3.4 0 -1.6 3" }, { s: ink, w: 0.4, d: "M0 -2Q-1.4 0 0 2M-1.6 -3Q-3.4 0 -1.6 3" }],
     mochi: [{ f: "#fbf6ee", s: "#e0d4c4", w: 0.25, d: ell(0, 0, 2.2, 1.3) }, { f: "#ffffff", d: ell(-0.6, -0.4, 0.6, 0.3) }],
-    paint: [{ f: "#4b84b6", d: ell(-1, 0, 0.7, 0.5) }, { f: "#d64541", d: ell(0.6, -0.6, 0.6, 0.45) }, { f: "#f2c14e", d: ell(0.8, 0.7, 0.6, 0.45) }]
+    paint: [{ f: "#4b84b6", d: ell(-1, 0, 0.7, 0.5) }, { f: "#d64541", d: ell(0.6, -0.6, 0.6, 0.45) }, { f: "#f2c14e", d: ell(0.8, 0.7, 0.6, 0.45) }],
+    // the sets' and the levels' own
+    candy: [{ f: "#d64541", d: "M-2.6 -1L-1.2 0L-2.6 1ZM2.6 -1L1.2 0L2.6 1Z" }, { f: "#f4ead8", s: "#d64541", w: 0.3, d: ell(0, 0, 1.3, 1.1) }, { s: "#d64541", w: 0.35, d: "M-0.8 -0.6Q0 0.4 0.8 -0.6" }],
+    croissant: [{ f: "#d9a050", s: "#9c6a2a", w: 0.3, d: "M-3 0.8Q-2.4 -2 0 -2Q2.4 -2 3 0.8Q1.6 0 0 0.2Q-1.6 0 -3 0.8Z" }, { s: "#9c6a2a", w: 0.3, d: "M-1.4 -1.6L-1 0.1M0 -2L0 0.2M1.4 -1.6L1 0.1" }],
+    macaron: [{ f: "#f4b0c4", d: ell(0, -0.7, 1.8, 0.8) + ell(0, 0.7, 1.8, 0.8) }, { f: "#fbf6ee", d: "M-1.8 -0.25H1.8V0.25H-1.8Z" }],
+    apple: [{ f: "#c0392b", d: "M0 -1.2Q1.8 -2 2 0Q2 2 0 1.8Q-2 2 -2 0Q-1.8 -2 0 -1.2Z" }, { s: "#6b4226", w: 0.35, d: "M0 -1.2L0.3 -2.2" }, { f: "#5d8a3a", d: "M0.3 -1.8Q1.2 -2.6 1.8 -2Q1 -1.4 0.3 -1.8Z" }],
+    coin: [{ f: "#e0b040", s: "#a87a20", w: 0.35, d: ell(0, 0, 1.6, 1.6) }, { s: "#a87a20", w: 0.3, d: ell(0, 0, 1, 1) }, { f: "#fff2b0", d: ell(-0.5, -0.6, 0.3, 0.2) }],
+    gem: [{ f: "#5ab0e0", s: "#2a6a9a", w: 0.25, d: "M-1.8 -0.6L-1 -1.6H1L1.8 -0.6L0 1.8Z" }, { s: "#2a6a9a", w: 0.2, d: "M-1.8 -0.6H1.8M-0.6 -1.6L-0.8 -0.6L0 1.8L0.8 -0.6L0.6 -1.6" }, { f: "#e8f8ff", d: "M-1 -1.3L-0.5 -1.3L-0.8 -0.8Z" }],
+    confetti: [{ f: "#d64541", d: "M-2 -1.6L-1.2 -1.8L-1.1 -1.3L-1.9 -1.1Z" + "M1.2 0.8L2 0.6L2.1 1.1L1.3 1.3Z" }, { f: "#5aa0d8", d: "M0.6 -1.8L1.4 -1.4L1.2 -1L0.4 -1.4Z" + "M-1.6 1L-1 1.6L-1.4 1.9L-2 1.3Z" }, { f: "#f2c14e", d: "M-0.4 -0.3L0.4 -0.4L0.4 0.2L-0.4 0.3Z" }],
+    envelope: [{ f: "#fbf6ee", s: "#b89c80", w: 0.3, d: "M-2.2 -1.4H2.2V1.4H-2.2Z" }, { s: "#b89c80", w: 0.3, d: "M-2.2 -1.4L0 0.4L2.2 -1.4" }, { f: "#d64541", d: "M0 0.9L-0.6 0.3A0.35 0.35 0 1 1 0 -0.1A0.35 0.35 0 1 1 0.6 0.3Z" }],
+    gift: [{ f: "#c0392b", d: "M-2 -0.6H2V2H-2Z" }, { f: "#f2c14e", d: "M-0.35 -1.4H0.35V2H-0.35ZM-2.2 -1.4H2.2V-0.4H-2.2Z" }, { s: "#f2c14e", w: 0.4, d: "M0 -1.4Q-1.6 -3 -1.4 -1.4M0 -1.4Q1.6 -3 1.4 -1.4" }],
+    egg: [{ f: "#f4d8e8", d: "M0 -2.2Q1.7 -2.2 1.7 0.4A1.7 1.7 0 0 1 -1.7 0.4Q-1.7 -2.2 0 -2.2Z" }, { s: "#7ab0d8", w: 0.4, d: "M-1.6 0Q-0.8 -0.7 0 0Q0.8 0.7 1.6 0" }, { f: "#f2c14e", d: ell(-0.6, -1.1, 0.3, 0.3) + ell(0.7, 1.1, 0.3, 0.3) }],
+    lantern: [{ s: "#7a3a20", w: 0.35, d: "M0 -2.6V-1.8M0 1.8V2.8" }, { f: "#d64541", d: ell(0, 0, 2, 1.7) }, { s: "#f2c14e", w: 0.35, d: "M-1.6 -1.1H1.6M-1.6 1.1H1.6M0 -1.7V1.7" }],
+    balloon: [{ s: "#8a6a4a", w: 0.25, d: "M0 1.8Q-0.6 3 0.2 4.2" }, { f: "#d64541", d: "M0 -2.4Q1.8 -2.4 1.8 -0.4Q1.8 1.2 0 1.8Q-1.8 1.2 -1.8 -0.4Q-1.8 -2.4 0 -2.4Z" }, { f: "#ffffff88", d: ell(-0.7, -1.1, 0.35, 0.5) }],
+    crown: [{ f: "#e0b040", s: "#a87a20", w: 0.25, d: "M-2 1H2V0.2L2.4 -1.6L1 -0.4L0 -2L-1 -0.4L-2.4 -1.6L-2 0.2Z" }, { f: "#d64541", d: ell(0, 0.4, 0.35, 0.35) }, { f: "#5ab0e0", d: ell(-1.2, 0.5, 0.25, 0.25) + ell(1.2, 0.5, 0.25, 0.25) }]
 };
 // a star of five points, radius r out and k in; a cog of n teeth
 function star(r, k) {
@@ -964,6 +1043,17 @@ function check() {
                 if (k === "bx" && m.r && (s.bx < -m.r - 16 || s.bx > 4))
                     bad.push(m.n + ": bx " + s.bx);
             }
+    for (const l of level)
+        if (!extra[l.n])
+            bad.push("level " + l.lv + ": " + l.n);
+    for (const n of mood.low.concat(mood.high))
+        if (!extra[n] && !moves.some(m => m.n === n))
+            bad.push("mood: " + n);
+    for (const t of ["rise", "rain", "toss", "orbit", "pop"])
+        for (const s of reward({ t, p: "heart" }))
+            for (const k in s)
+                if (!(k in rest) && k !== "d" && k !== "h" && k !== "e" || (s.d ?? 200) > 280 || (/^p[12]y$/.test(k) && s[k] < 2))
+                    bad.push("reward " + t + ": " + k + " " + s[k]);
     if (moves.length !== 64)
         bad.push(moves.length + " moves, not 64");
     if (big.length !== 63)

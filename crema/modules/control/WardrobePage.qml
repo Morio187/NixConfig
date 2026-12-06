@@ -4,6 +4,7 @@ import QtQuick.Shapes
 import qs.theme
 import qs.components
 import qs.services
+import qs.services as Svc
 import qs.modules.bar
 import "../bar/Skins.js" as S
 import "../bar/CatMoves.js" as M
@@ -20,11 +21,12 @@ Item {
 
     property string sel: Wardrobe.equipped // the skin on the stage
     property string tier: "" // the shelves' filter; "" for every tier
-    readonly property var ids: S.list.filter(s => !tier || s.tier === tier).map(s => s.id)
+    readonly property var mains: S.list.filter(s => s.pool === "main") // the café tin's; the rest are in the club window
+    readonly property var ids: mains.filter(s => !tier || s.tier === tier).map(s => s.id)
     readonly property color shadowInk: Qt.tint(Theme.c.surface, Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.22))
 
     function ownedIn(t: string): int {
-        return S.list.filter(s => (!t || s.tier === t) && Wardrobe.has(s.id)).length;
+        return mains.filter(s => (!t || s.tier === t) && Wardrobe.has(s.id)).length;
     }
     // one of the skin's own tricks, or any small move
     function trick(cat: Item, id: string): void {
@@ -56,6 +58,25 @@ Item {
                 color: Theme.c.inkSoft
                 font.pixelSize: Theme.size.label
                 font.features: { "tnum": 1 }
+            }
+            Tap {
+                anchors.verticalCenter: parent.verticalCenter
+                implicitWidth: clubTxt.implicitWidth + 16
+                implicitHeight: 28
+                onClicked: Svc.State.showClub("tins")
+                Rectangle {
+                    anchors.fill: parent
+                    z: -2
+                    radius: Theme.radius
+                    color: Theme.c.raised
+                }
+                Txt {
+                    id: clubTxt
+                    anchors.centerIn: parent
+                    text: Wardrobe.allTins > Wardrobe.tins ? `Café club · ${Wardrobe.allTins - Wardrobe.tins} more tins` : "Café club"
+                    font.pixelSize: Theme.size.small
+                    font.weight: Font.Medium
+                }
             }
         }
 
@@ -277,7 +298,7 @@ Item {
                             font.weight: chip.on ? Font.DemiBold : Font.Normal
                         }
                         Txt {
-                            text: `${root.ownedIn(chip.modelData.id)}/${chip.modelData.id ? S.pools[chip.modelData.id].skins.length : S.list.length}`
+                            text: `${root.ownedIn(chip.modelData.id)}/${chip.modelData.id ? S.pools.main[chip.modelData.id].skins.length : root.mains.length}`
                             color: Theme.c.inkSoft
                             font.pixelSize: Theme.size.small
                             font.features: { "tnum": 1 }

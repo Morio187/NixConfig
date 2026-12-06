@@ -1,4 +1,4 @@
-# Handoff: crema, the coffee desktop (updated 2026-12-03)
+# Handoff: crema, the coffee desktop (updated 2026-12-06)
 
 Read this file first in any new session that touches the desktop. It lists:
 
@@ -16,6 +16,7 @@ Also read `PRODUCT.md` (goals and constraints) and `DESIGN.md` (the design syste
 - **Caelestia shell: uninstalled.** The flake input `caelestia-shell` is gone.
 - **Caelestia CLI: kept on purpose.** crema calls it to recolour GTK, Qt, terminals, Firefox and Chrome (see §6).
 - **Git: commit locally, ask before every push.** The GitHub repo (`Morio187/NixConfig`) is **public**.
+- **2026-12-06: start at §10.** It holds the newest work: the skins round (commit `fe81dbb`), the café club round (live but **not committed**), the two tasks asked for next, and the idea backlog the owner picked.
 - **Desktop config lives in the repo.** Hyprland, caelestia CLI, foot, fastfetch and fish configs are in `dotfiles/`, and home-manager links them into `~/.config` (see §4).
 
 ## 2. Hard rules (never break these)
@@ -331,6 +332,25 @@ Ideas from `crema/dev/IDEAS-round6.md`; progress in the claude-mem work list `cr
 
 These files now live in `dotfiles/` (the `~/.config` paths are links). The `.before-*` backups stay in `~/.config`. To roll one back, copy the backup over `dotfiles/<path>`.
 
+### Skins and tins (2026-12-06, commit `fe81dbb`)
+
+The cat got 300 skins and tin lootboxes. Files: `modules/bar/Skins.js` (catalogue, tiers, draw rules), `CatMark.qml`, `CatTail.qml`, `CafeCat.qml` (skins reuse the rig; rarer skins add custom moves), `CatMoves.js`, `services/Wardrobe.qml` (beans, tins, owned skins, `open()`), `modules/control/WardrobePage.qml` (the quick wardrobe in the control centre, with the tin-opening `show` sequence). Rarity follows how different a skin is: recolours are common, other animals and skins with custom moves are rare, mythics are very rare. DESIGN.md → Skins and Wardrobe.
+
+### Café club (2026-12-06, live, **uncommitted**)
+
+The full gamification round. It is copied into the live tree and the live shell hot-reloaded it (IPC `club(tab)` answers), but **nothing is committed**. DESIGN.md → Café club is the full spec (tabs, rules, prices, env vars, `club.json`).
+
+- **Skins (`modules/bar/Skins.js`):** 1,500 in total. Main pool 500 (tiers 150/120/105/70/40/15), streak pool 200 (streak tins only), 8 holiday pools × 100 (halloween, christmas, valentine, easter, newyear, lunar, midsummer, birthday; only from that holiday's tin, in its week). 99 sets of 5–35 skins grouped by tag/theme plus rarity, each with a small toggleable reward (e.g. Fantasy → a portal the cat walks through, Tea house → leaves, Bakery → croissant, Mythics → rainbow sneeze). Shiny chance 1/256, pity at 40. Duplicates give beans and XP.
+- **Rules (`services/Club.js`, `.pragma library`):** `need`/`catNeed` (XP curves), `levelOf`, `titles`, `perks`, `titleAt`, `xpOf`, `streak` milestones `[7,1],[14,2],[30,3],[60,5],[100,8],[365,20]` (days, tins), moods, 119 achievements built with `add`/`ladder`, `progress`, `earned`. `titles` must stay above `perks` (used before declared otherwise).
+- **State (`services/Club.qml`, Singleton):** account XP/level, cat XP/level, mood, learnt moves and `nextMove`, birthday, owned themes, receipt, `rewardsOn`, `told`, `holidayPrice: 40`, `today` (honours `CREMA_DATE`), holidays, stats. Functions: `gain`, `catGain`, `cheer`, `count`, `pet`, `drew`, `bought`, `visit`, `setBirthday`, `toggleReward`, `rewards`, `buyTheme`, `wearTheme`, `readReceipt`, `clubLink`, `award`, `tick` (60 s timer), `streakTins`, `holidayTins`, `week`. Persisted in `club.json` (FileView + JsonAdapter) in the shell's state dir.
+- **Window (`modules/club/`):** its own window, Part `club`. Tabs Tins, Collection, Sets, Achievements, Themes, Profile. Files: `CafeClub.qml`, `Meter.qml`, `ClubButton.qml`, `Chip.qml`, `TinIcon.qml`, `TinsTab.qml`, `TinReveal.qml`, `CollectionTab.qml`, `SetsTab.qml`, `AchievementsTab.qml`, `ThemesTab.qml`, `Swatch.qml`, `ProfileTab.qml`.
+- **Themes (`theme/Themes.js`):** six café themes (day + night palettes), bought with beans: matcha 800, earlgrey 1100, strawberry 1400, lavender 1800, diner 2400, gold 3000. `Theme.qml` reads `Prefs.cafeTheme`.
+- **Cat (`CatMoves.js`, `CafeCat.qml`):** 16 level moves from lv 2 "high five" to lv 30 "crowns itself", mood moves, set-reward props.
+- **Visitors (`modules/bar/Visitor.qml`, `PropShape.qml`):** a small guest walks the bar between the right island and the cat. Bar.qml adds a visitor mask Region and `Visitor { from: right.x + 6; to: cat.x - width - 4; y: win.edge - height }`.
+- **Wiring:** `services/State.qml` (`club`, `clubTab`, `showClub`), `services/Shortcuts.qml` (IPC `club(tab)`), `shell.qml` (`import qs.modules.club`, `Part { key: "club"; CafeClub {} }`), `services/Prefs.qml` (`cafeTheme`), `services/Live.qml`, `services/Wardrobe.qml`, `modules/control/WardrobePage.qml` (main pool only, plus a "Café club" link).
+- **Economy notes told to the owner:** streak tins are slow (about 39 a year for 200 skins); a holiday tin can also be bought for 40 beans in its week.
+- **Verified (dev copy, screenshots):** all six tabs, the reveal, collection, sets, achievements (20/119), themes and the Matcha recolour (window and bar), Profile, the visitor bird, the Halloween tin under `CREMA_DATE=2026-10-31`. Node tests pass. **Not verified:** a real 7/14/30-day streak, a real holiday week, the live shell after a restart (the new Club singleton may need one; the owner restarts it, never Claude).
+
 ## 6. How the colour switch works
 
 1. `Theme.dark` flips: on the 07/19 schedule, or by the day/night switch, or by IPC `theme`.
@@ -385,6 +405,16 @@ These files now live in `dotfiles/` (the `~/.config` paths are links). The `.bef
 - update DESIGN.md if a rule or component changed;
 - show the owner a screenshot.
 
+**Café club testing (2026-12-06):**
+- Dev copy at `/tmp/crema-dev` (rsync of `crema/`). Launch, from Claude's shell:
+  `export $(systemctl --user show-environment | grep -E "^XDG_DATA_DIRS="); (CREMA_DEV=1 CREMA_ONLY=bar,control,notifs,club setsid /run/current-system/sw/bin/qs -p /tmp/crema-dev > /tmp/crema-test/dev.log 2>&1 &)`
+- Env vars: `CREMA_DATE=YYYY-MM-DD` fakes today (holiday tins), `CREMA_VISIT=<s>` brings a visitor after that many seconds, `CREMA_ONLY` limits the parts.
+- Kill only the dev copy: `kill $(ps -eo pid,args | grep "quickshell -p /tmp/crema-dev" | grep -v grep | awk '{print $1}')`.
+- Dev state dir (holds `club.json`; the live one has none yet): `~/.local/state/quickshell/by-shell/46573dae4b4555ae28b9211136507cee/`. Delete or edit `club.json` there to reset or seed progress.
+- Open a tab: `qs ipc -p /tmp/crema-dev call crema club <tins|collection|sets|achievements|themes|profile>`. **Wait about 7 s** (the pour) before a screenshot. Window: `grim -g "500,298 920x700"`. The dev bar draws just under the live bar: `grim -g "1300,0 620x110" -s 2`.
+- ImageMagick is available through `nix-shell -p imagemagick --run "magick a.png b.png -append out.png"`.
+- Node tests: `/tmp/crema-test/{skins,moves,club}-test.js` (plus `_m.js`, `content.js`, `tail.js`). `/tmp` is wiped on reboot; copy them to `crema/dev/` if they should survive.
+
 ## 8. QML and Quickshell pitfalls (already hit once)
 
 - A property named `onSomething` is read as a signal handler: `onAccent` broke Theme, so it is `accentInk`.
@@ -421,6 +451,13 @@ These files now live in `dotfiles/` (the `~/.config` paths are links). The `.bef
 - Auto mode refused `kill` and `git rm` on the owner's processes and files; leave those to the owner as commands to run.
 - slurp reads preset boxes from stdin whenever stdin is not a terminal, and a `Process`'s stdin pipe never closes: started from crema it hung unseen and every later press did nothing. Run it with `< /dev/null`. A test from Claude's shell passes anyway (stdin is already /dev/null), so test through the global shortcut.
 
+- `Tap.qml` has `opacity: enabled ? 1 : 0.4`, so `enabled: false` dims a row. For read-only rows use `tint: false`, `acceptedButtons: Qt.NoButton`, `cursorShape: Qt.ArrowCursor`.
+- Do not name a property `left` (clashes with anchors/grouped names).
+- A ColumnLayout ignores an `implicitHeight` override on a child; set `Layout.preferredHeight` or a plain `height` (CollectionTab uses an explicit height).
+- `Skins.allTins` already includes the main tin; do not add it again.
+- In `.pragma library` JS, a `const` used before its declaration (Club.js `titles` vs `perks`) warns at load; keep declarations in order.
+- Hot reload sometimes misses the second of two quick edits to one file; `touch` it.
+
 ## 9. Open items
 
 - The fish config still has a disabled Caelestia `sequences.txt` line and a `cConf` var. It is harmless.
@@ -438,3 +475,31 @@ These files now live in `dotfiles/` (the `~/.config` paths are links). The `.bef
   - a kraft-paper/chalkboard window frame through the public-domain `imgborders` Hyprland plugin;
   - an emoji picker;
   - a warm-light (night colour) toggle.
+
+## 10. Next session start here (2026-12-06)
+
+**State:** skins committed as `fe81dbb`, **not pushed** (`git log origin/main..` shows it). Café club round live, uncommitted. Dev shell stopped.
+
+**Do first, in order:**
+1. **Commit the café club round — ask the owner first.** They answered "Commit, don't push" once, then interrupted; confirm again. Use `mcp__nimbalyst__developer_git_commit_proposal`. Leave out `configuration.nix` (an unrelated `gimp` line from nix-shelf) and `NixOs Config/` (a nested repo). Include this handoff and DESIGN.md.
+2. **Push only when asked.**
+3. **The owner restarts the live shell** for the new Club singleton. Never do it yourself.
+
+**Task A, asked for, not started: move the bars a few pixels lower, still above the windows.**
+- `modules/bar/Bar.qml`: `readonly property int edge: 10 // matches Hyprland gaps_out`, `implicitHeight: edge + Theme.barHeight`, `exclusiveZone: implicitHeight`. `win.edge` is used for x (lines ~76, 255) and y (~77, 256, 709, 722, 748 `hangY`, 753).
+- `Theme.barHeight: 38` (`theme/Theme.qml:148`).
+- Hard-coded `10 + Theme.barHeight` in `modules/rail/Rail.qml:59`, `ControlCentre.qml:88`, `Workspaces.qml:133`, `Launcher.qml:502`, `AskPanel.qml:61`, `Notifications.qml:54`; `Theme.barHeight + 14` in `Idle.qml:57`.
+- Plan: add a Theme token (e.g. `barTop: 14`), use it for the bar's y only (keep x at 10 to match `gaps_out`), let the exclusive zone grow with it so windows stay below, and replace the hard-coded offsets with `Theme.barTop + Theme.barHeight`. Check the cat, visitor, hang moves and popups still line up. Screenshot it.
+
+**Task B, asked for, not started: a Counter-Strike-style case opening.**
+- Today: `modules/club/TinReveal.qml` (overlay card, scales 0.86→1) and the `show` Item in `modules/control/WardrobePage.qml` (~375–689: `seq` drops the tin, shakes, pops the lid, rays, the skin climbs out, stamp, result; `root.open()` → `Wardrobe.open()` → `show.got = got; sel = got.id; show.run()`).
+- Wanted: a horizontal reel of skin cards in tier colours that spins and decelerates over a few seconds and stops on the drawn skin under a centre marker. The draw is decided first (`Wardrobe.open()`); the reel is built around it (fillers from the same pool, the winner at a fixed index, a small random offset inside the card).
+- One shared component (e.g. `modules/club/TinReel.qml`, its own file) used by both TinReveal and WardrobePage.
+- **Breaks the 280 ms motion ceiling.** Confirm with the owner, make it skippable (click or Escape jumps to the result), and add it as a named exception in DESIGN.md → Motion next to the pour and the print.
+- Use the mechanic only, crema style; no CS art, sounds or names (public repo).
+
+**Idea backlog the owner picked (build later, ask which first):**
+- New: weekly barista quests, accessories on top of skins, letters from visitors, bean jar interest, secret skins, the cat walks on windows. (Focus brew was offered and **not** picked.)
+- Queued: daily order, trade-in, wishlist, island furniture, second cat, photo booth, fishing, weather tins, happy hour, roastery craft, regulars, prestige, name the cat.
+
+**Owner preferences seen this round:** reply short (ADHD format, next action first), multiple-choice prompts with a recommended option, screenshots of visual work, DESIGN.md updated after visual changes, no subagents, ask before commit and push.

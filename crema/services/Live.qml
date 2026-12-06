@@ -95,6 +95,8 @@ Singleton {
     }
 
     // Badges on the back of the loyalty card (the calendar page turns over to show them). Each prints a ticket once.
+    readonly property int streak: b.streak // days in a row the café has been open
+    readonly property int best: b.best
     readonly property var badges: [
         { id: "poured", icon: "local_cafe", title: "A hundred poured", sub: `100 windows brewed · ${Math.min(b.poured, 100)} so far`, got: b.poured >= 100 },
         { id: "regular", icon: "event_repeat", title: "Regular", sub: `Open 7 days in a row · best ${b.best}`, got: b.best >= 7 },

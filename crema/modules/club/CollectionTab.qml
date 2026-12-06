@@ -1,0 +1,215 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.theme
+import qs.components
+import qs.services as Svc // bare State would be QtQuick's State type
+import qs.modules.bar
+import qs.modules.control
+import "../bar/Skins.js" as S
+
+// Every skin of every tin, by tin and tier, the ones not yet won as shadows. The one picked stands on the
+// counter at the top with its odds and how many came out, plain and shiny, to wear either way.
+ColumnLayout {
+    id: root
+
+    property real room: 600 // the window's height for the tab: the shelves take what the rest leaves
+    property string pool: "main"
+    property string tier: ""
+    property bool shinyOnly: false
+    property string sel: Svc.Wardrobe.equipped
+    readonly property var ids: S.list.filter(s => s.pool === pool && (!tier || s.tier === tier) && (!shinyOnly || Svc.Wardrobe.hasShiny(s.id))).map(s => s.id)
+    readonly property color shadowInk: Qt.tint(Theme.c.raised, Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.22))
+    readonly property var skin: S.byId[sel] ?? S.byId.house
+    readonly property bool won: Svc.Wardrobe.has(skin.id)
+    readonly property bool shinyWon: Svc.Wardrobe.hasShiny(skin.id)
+    property bool showShiny: false
+
+    height: room
+    spacing: Theme.gap
+    onSelChanged: showShiny = Svc.Wardrobe.equipped === sel && Svc.Wardrobe.equippedShiny
+
+    PageHeader {
+        title: "Collection"
+        backable: false
+        Txt {
+            anchors.verticalCenter: parent.verticalCenter
+            text: `${Svc.Wardrobe.count} / ${S.list.length} · ${Object.keys(Svc.Wardrobe.shinies).length} shiny`
+            color: Theme.c.inkSoft
+            font.features: { "tnum": 1 }
+        }
+    }
+
+    // ---- the counter ----
+    Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: 120
+        radius: Theme.radius
+        color: Theme.c.raised
+
+        CafeCat {
+            x: 20
+            y: 120 - 16 * scale - 14
+            scale: 3
+            transformOrigin: Item.TopLeft
+            alive: false
+            room: 30
+            skinId: root.skin.id
+            shiny: root.showShiny && root.shinyWon
+            silhouette: root.won ? "" : root.shadowInk.toString()
+        }
+        ColumnLayout {
+            x: 140
+            y: 14
+            width: parent.width - x - 14
+            spacing: 2
+            Txt {
+                display: true
+                text: root.won ? root.skin.name : "Not yet"
+                font.pixelSize: Theme.size.title
+                font.weight: Font.Medium
+            }
+            Row {
+                spacing: 6
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 8
+                    height: 8
+                    radius: 4
+                    color: S.tierOf[root.skin.tier].c
+                }
+                Txt {
+                    text: `${S.tierOf[root.skin.tier].name} · ${S.tins.find(t => t.id === root.skin.pool).name} · ${S.odds(root.skin.id)}`
+                    color: Theme.c.inkSoft
+                    font.pixelSize: Theme.size.small
+                }
+            }
+            Txt {
+                text: root.won ? `Drawn ${Svc.Wardrobe.owned[root.skin.id]}×` + (root.shinyWon ? ` · shiny ${Svc.Wardrobe.shinies[root.skin.id]}×` : "") + ` · ${root.skin.tags.join(", ")}` : `${root.skin.tags.join(", ")}`
+                color: Theme.c.inkSoft
+                font.pixelSize: Theme.size.small
+            }
+            Row {
+                Layout.topMargin: 6
+                spacing: 6
+                readonly property bool wearing: Svc.Wardrobe.equipped === root.skin.id && Svc.Wardrobe.equippedShiny === (root.showShiny && root.shinyWon)
+                ClubButton {
+                    text: parent.wearing ? "Wearing" : "Wear"
+                    primary: !parent.wearing
+                    enabled: root.won && !parent.wearing
+                    onClicked: Svc.Wardrobe.equip(root.skin.id, root.showShiny && root.shinyWon)
+                }
+                ClubButton {
+                    visible: root.shinyWon
+                    text: root.showShiny ? "Plain" : "Shiny"
+                    onClicked: root.showShiny = !root.showShiny
+                }
+            }
+        }
+    }
+
+    // ---- the filters ----
+    Flow {
+        Layout.fillWidth: true
+        spacing: 4
+        Repeater {
+            model: S.tins
+            Chip {
+                required property var modelData
+                text: modelData.name.replace(/ tin$/, "")
+                dot: modelData.c
+                on: root.pool === modelData.id
+                count: `${S.list.filter(s => s.pool === modelData.id && Svc.Wardrobe.has(s.id)).length}`
+                onClicked: root.pool = modelData.id
+            }
+        }
+    }
+    Flow {
+        Layout.fillWidth: true
+        spacing: 4
+        Repeater {
+            model: [{ id: "", name: "All", c: "" }].concat(S.tiers)
+            Chip {
+                required property var modelData
+                text: modelData.name
+                dot: modelData.c
+                on: root.tier === modelData.id
+                count: `${S.list.filter(s => s.pool === root.pool && (!modelData.id || s.tier === modelData.id) && Svc.Wardrobe.has(s.id)).length}/${S.list.filter(s => s.pool === root.pool && (!modelData.id || s.tier === modelData.id)).length}`
+                onClicked: root.tier = modelData.id
+            }
+        }
+        Chip {
+            text: "Shiny only"
+            dot: ""
+            on: root.shinyOnly
+            count: ""
+            onClicked: root.shinyOnly = !root.shinyOnly
+        }
+    }
+
+    // ---- the shelves ----
+    GridView {
+        id: grid
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        cellWidth: Math.floor(width / 8)
+        cellHeight: 56
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        model: root.ids
+        cacheBuffer: 120
+
+        delegate: Tap {
+            id: cell
+            required property string modelData
+            readonly property var skin: S.byId[modelData]
+            readonly property bool won: Svc.Wardrobe.has(modelData)
+            width: grid.cellWidth
+            height: grid.cellHeight
+            onClicked: root.sel = modelData
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 2
+                z: -2
+                radius: Theme.radius
+                color: root.sel === cell.modelData ? Theme.c.raised : "transparent"
+                border.width: Svc.Wardrobe.equipped === cell.modelData ? 1.5 : 0
+                border.color: Theme.c.accent
+            }
+            Rectangle {
+                x: 7
+                y: 7
+                width: 6
+                height: 6
+                radius: 3
+                color: S.tierOf[cell.skin.tier].c
+                opacity: cell.won ? 1 : 0.45
+            }
+            MIcon { // a shiny one is in the collection
+                x: cell.width - 16
+                y: 4
+                visible: Svc.Wardrobe.hasShiny(cell.modelData)
+                icon: "auto_awesome"
+                size: 12
+                fill: 1
+                color: Theme.c.accent
+            }
+            CafeCat {
+                x: (cell.width - 30 * scale) / 2
+                y: cell.height - 16 * scale - 9
+                scale: 1.7
+                transformOrigin: Item.TopLeft
+                alive: false
+                fx: false
+                skinId: cell.modelData
+                silhouette: cell.won ? "" : root.shadowInk.toString()
+            }
+        }
+        Txt {
+            anchors.centerIn: parent
+            visible: grid.count === 0
+            text: root.shinyOnly ? "No shiny ones here yet · one in 256 tins" : "Nothing here"
+            color: Theme.c.inkSoft
+        }
+    }
+}
