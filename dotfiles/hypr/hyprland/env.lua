@@ -8,6 +8,9 @@ hl.env("QT_AUTO_SCREEN_SCALE_FACTOR", "1")
 hl.env("XCURSOR_THEME", vars.cursorTheme)
 hl.env("XCURSOR_SIZE", vars.cursorSize)
 
+-- Time zone files: Qt (crema) looks in /usr/share/zoneinfo, which NixOS lacks. Not TZ, which glibc then reads as UTC.
+hl.env("TZDIR", "/etc/zoneinfo")
+
 -- Toolkit backends
 hl.env("GDK_BACKEND", "wayland,x11")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
