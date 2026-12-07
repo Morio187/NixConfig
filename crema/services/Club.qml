@@ -52,15 +52,17 @@ Singleton {
     readonly property int jarFresh: a.jarFresh // of those, put in since Monday: they grow from next Monday on
     readonly property int jarNext: C.jarPay(a.jar - a.jarFresh) // what this Monday adds
     readonly property int unread: a.letters.filter(l => !l.read).length
-    readonly property int holidayPrice: 40
+    readonly property int holidayPrice: 40 - boost.holiday // the gifts take some off
     readonly property var streakSteps: C.streak // { day, tins }
     // the cat's gifts (Gifts.js): today's, waiting on the counter until taken or midnight, and what they add up to
     readonly property string gift: a.giftDay === day ? a.gift : ""
     readonly property var giftOf: G.byId
     readonly property var giftEffects: G.effects
+    readonly property var giftOrder: G.order
+    readonly property var giftThings: G.thingsOf // the four things behind each boost
     readonly property int giftKinds: Object.keys(a.gifts).length
     readonly property int giftAll: G.list.length
-    readonly property var boost: G.boosts(a.gifts) // { luck, beans, xp }, capped
+    readonly property var boost: G.boosts(a.gifts) // { luck, beans, xp, tin, dupe, shiny, tips, quests, holiday, weather }, capped
 
     readonly property date today: {
         Svc.Time.now; // a new day, a new check
@@ -120,9 +122,10 @@ Singleton {
             return;
         a.orderPaid = true;
         count("orders", 1);
-        Svc.Wardrobe.earn(order.beans);
+        const beans = order.beans + boost.quests;
+        Svc.Wardrobe.earn(beans);
         Qt.callLater(() => gain(order.xp));
-        Svc.Notifs.fake(`Order up · ${order.name}`, `${order.desc}. ${order.beans} beans, ${order.xp} XP. A new order comes tomorrow.`, "Café club", clubLink("quests"));
+        Svc.Notifs.fake(`Order up · ${order.name}`, `${order.desc}. ${beans} beans, ${order.xp} XP. A new order comes tomorrow.`, "Café club", clubLink("quests"));
     }
     // a new day prints its order
     function daily(): void {
@@ -168,9 +171,10 @@ Singleton {
         for (const q of quests)
             if (!q.paid && q.at >= q.n) {
                 a.questPaid = a.questPaid.concat([q.id]);
-                Svc.Wardrobe.earn(q.beans);
+                const beans = q.beans + boost.quests;
+                Svc.Wardrobe.earn(beans);
                 Qt.callLater(() => gain(q.xp));
-                Svc.Notifs.fake(`Quest done · ${q.name}`, `${q.desc}. ${q.beans} beans, ${q.xp} XP.`, "Café club", clubLink("quests"));
+                Svc.Notifs.fake(`Quest done · ${q.name}`, `${q.desc}. ${beans} beans, ${q.xp} XP.`, "Café club", clubLink("quests"));
                 if (a.questPaid.length === 3) {
                     count("questWeeks", 1);
                     Svc.Wardrobe.give("main", 1);
@@ -258,7 +262,7 @@ Singleton {
     }
     // the cat said hello to a visitor, who leaves a tip: 1–5 beans, 10–25 from the courier or the owl
     function tip(big: bool): int {
-        const n = big ? 10 + Math.floor(Math.random() * 16) : 1 + Math.floor(Math.random() * 5);
+        const n = (big ? 10 + Math.floor(Math.random() * 16) : 1 + Math.floor(Math.random() * 5)) + boost.tips;
         Svc.Wardrobe.earn(n);
         return n;
     }
@@ -395,7 +399,7 @@ Singleton {
         catGain(3);
         Qt.callLater(save);
         Svc.Notifs.fake(`A gift from ${a.catName || "the cat"} · ${g.name}`, (isNew ? "A new kind for the collection. " : "")
-            + (was < e.cap ? `+1${e.unit}, ${boost[g.effect]} now, for good.` : `Its ${e.name} is already at the ${e.cap} cap.`), "Café club", clubLink("profile"));
+            + (was < e.cap ? `${e.name}: +${Math.min(e.per, e.cap - was)}${e.unit}, ${boost[g.effect]}${e.unit} of ${e.cap}${e.unit} now, for good. ${e.sub}.` : `Its ${e.name.toLowerCase()} is already at the ${e.cap}${e.unit} cap.`), "Café club", clubLink("profile"));
     }
     function readReceipt(): void {
         count("receipts", 1);
@@ -413,18 +417,31 @@ Singleton {
         }
     }
     // ---- achievements: each earned once, for its XP and beans ----
+    // One achievement can earn the next (the achievement count, a level, a quest): they gather in toldSoon for
+    // a moment and print one toast, so none is told twice.
+    property var toldSoon: []
     function award(): void {
         const fresh = C.ach.filter(x => !a.told.includes(x.id) && C.earned(x, stats));
         if (!fresh.length)
             return;
         a.told = a.told.concat(fresh.map(x => x.id));
-        const xp = fresh.reduce((n, x) => n + x.xp, 0), beans = fresh.reduce((n, x) => n + x.beans, 0);
-        Svc.Wardrobe.earn(beans);
-        Qt.callLater(() => gain(xp));
-        if (fresh.length === 1)
-            Svc.Notifs.fake(`Achievement · ${fresh[0].name}`, `${fresh[0].desc}. ${beans} beans, ${xp} XP.`, "Café club", clubLink("achievements"));
-        else
-            Svc.Notifs.fake(`${fresh.length} achievements`, fresh.slice(0, 3).map(x => x.name).join(", ") + (fresh.length > 3 ? " and more" : "") + `. ${beans} beans, ${xp} XP.`, "Café club", clubLink("achievements"));
+        Svc.Wardrobe.earn(fresh.reduce((n, x) => n + x.beans, 0));
+        Qt.callLater(() => gain(fresh.reduce((n, x) => n + x.xp, 0)));
+        Qt.callLater(save);
+        toldSoon = toldSoon.concat(fresh);
+        tellAch.restart();
+    }
+    Timer {
+        id: tellAch
+        interval: 1500
+        onTriggered: {
+            const f = root.toldSoon, xp = f.reduce((n, x) => n + x.xp, 0), beans = f.reduce((n, x) => n + x.beans, 0);
+            root.toldSoon = [];
+            if (f.length === 1)
+                Svc.Notifs.fake(`Achievement · ${f[0].name}`, `${f[0].desc}. ${beans} beans, ${xp} XP.`, "Café club", root.clubLink("achievements"));
+            else if (f.length)
+                Svc.Notifs.fake(`${f.length} achievements`, f.slice(0, 3).map(x => x.name).join(", ") + (f.length > 3 ? " and more" : "") + `. ${beans} beans, ${xp} XP.`, "Café club", root.clubLink("achievements"));
+        }
     }
 
     // ---- a minute at the desk ----
@@ -539,7 +556,7 @@ Singleton {
     }
     FileView {
         id: file
-        path: Quickshell.statePath("club.json")
+        path: Vault.kept("club.json")
         printErrors: false
         blockLoading: true
         onLoadFailed: root.loaded = true // no file yet: the defaults are the progress

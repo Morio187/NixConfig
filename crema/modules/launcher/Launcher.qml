@@ -194,7 +194,7 @@ Scope {
     // Regulars: how often each app was launched, so the usual orders come first.
     FileView {
         id: regularsFile
-        path: Quickshell.statePath("regulars.json")
+        path: Svc.Vault.kept("regulars.json")
         printErrors: false // missing until the first launch
         adapter: JsonAdapter {
             id: regulars

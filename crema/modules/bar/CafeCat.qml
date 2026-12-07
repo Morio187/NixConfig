@@ -69,14 +69,28 @@ Item {
     property real lookY: 0
     property real mouth: 0
     property real tongue: 0
-    // the tongue's tip curls and uncurls while it is out, so it laps instead of sitting there
-    property real lap: 0
-    SequentialAnimation on lap {
+    // the tongue laps: flat going out, its tip scooping up on the way back in (curl), and while it stays out
+    // it sways slowly (sway), so it is never a stiff pink tab
+    property real curl: 0
+    property real tongueWas: 0
+    onTongueChanged: {
+        const back = tongue < tongueWas - 0.001, out = tongue > tongueWas + 0.001;
+        tongueWas = tongue;
+        if (back)
+            curl = 1;
+        else if (out)
+            curl = 0;
+    }
+    Behavior on curl { NumberAnimation { duration: 90; easing.type: Easing.OutSine } }
+    property real sway: 0
+    SequentialAnimation on sway {
         running: root.tongue > 0.05
         loops: Animation.Infinite
-        NumberAnimation { to: 1; duration: 130; easing.type: Easing.InOutSine }
-        NumberAnimation { to: 0; duration: 130; easing.type: Easing.InOutSine }
+        NumberAnimation { to: 1; duration: 260; easing.type: Easing.InOutSine }
+        NumberAnimation { to: 0; duration: 260; easing.type: Easing.InOutSine }
+        onRunningChanged: if (!running) root.sway = 0
     }
+    readonly property real lap: Math.min(1, curl + 0.45 * sway)
     property real paw: 70
     property real pawO: 0
     property real pawX: 0

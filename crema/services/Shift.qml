@@ -35,7 +35,7 @@ Singleton {
     readonly property var topApps: receiptToday ? Object.entries(receipt.apps).sort((a, b) => b[1] - a[1]).slice(0, 3) : [] // [[name, minutes]]
     FileView {
         id: receiptFile
-        path: Quickshell.statePath("receipt.json")
+        path: Vault.kept("receipt.json")
         printErrors: false // missing until the first minute
         adapter: JsonAdapter {
             id: receipt

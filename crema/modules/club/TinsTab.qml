@@ -19,7 +19,7 @@ ColumnLayout {
     }
     function sub(id: string): string {
         if (id === "main")
-            return `Every 45 min at the desk · next in ${Svc.Wardrobe.nextIn} min`;
+            return `Every ${Svc.Wardrobe.every} min at the desk · next in ${Svc.Wardrobe.nextIn} min`;
         if (id === "streak")
             return next ? `Day ${Svc.Live.streak} of a streak · ${next.tins === 1 ? "one" : next.tins} more on day ${next.day}` : `Day ${Svc.Live.streak} · every milestone reached`;
         if (Svc.Club.holidays.includes(id))
@@ -35,7 +35,7 @@ ColumnLayout {
     }
     Txt {
         Layout.fillWidth: true
-        text: `Every ${S.DRY} tins of a kind without a Legendary or better make one 1% likelier, until it comes · one in ${S.SHINY} comes out shiny · ${S.WEATHERED * 100}% of café tins draw from the weather outside`
+        text: `Every ${S.DRY} tins of a kind without a Legendary or better make one 1% likelier, until it comes · one in ${Math.round(S.SHINY / (1 + Svc.Club.boost.shiny / 100))} comes out shiny · ${Math.round(S.WEATHERED * 100) + Svc.Club.boost.weather}% of café tins draw from the weather outside`
             + (Svc.Club.boost.luck ? ` · the cat's gifts make Epic or better ${Svc.Club.boost.luck}% likelier` : "")
             + ` · happy hour ${Svc.Club.happyHour}:00, double XP` + (Svc.Club.happy ? " · on now" : "") + " · a free tin on a wet day"
         color: Theme.c.inkSoft

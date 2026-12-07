@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import qs.theme
 import qs.components
+import qs.services as Svc
 
 // A paper napkin to jot on. What is written stays, saved a moment after the typing stops.
 // Escape puts the pen down first; the next Escape closes the panel.
@@ -47,7 +48,7 @@ Item {
     }
     FileView {
         id: local
-        path: Quickshell.statePath("napkin.txt")
+        path: Svc.Vault.kept("napkin.txt")
         preload: false
         printErrors: false // missing until the first note
         onLoaded: {

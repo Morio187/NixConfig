@@ -149,7 +149,7 @@ Singleton {
 
     FileView {
         id: noteFile
-        path: Quickshell.statePath("notes.json")
+        path: Vault.kept("notes.json")
         printErrors: false // no notes before the first answer
         blockLoading: true
         adapter: JsonAdapter {

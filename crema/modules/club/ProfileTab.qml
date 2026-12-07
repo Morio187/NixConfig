@@ -292,17 +292,18 @@ ColumnLayout {
         wrapMode: Text.WordWrap
     }
     Repeater {
-        model: [["auto_awesome", "luck", "Luck", "Epic or better, in every tin", "%"], ["savings", "beans", "Beans", "Each hour at the desk", ""], ["bolt", "xp", "XP", "On all the XP you earn", "%"]]
+        model: Svc.Club.giftOrder
         PageRow {
-            required property var modelData
-            icon: modelData[0]
-            title: modelData[2]
-            sub: modelData[3]
+            required property string modelData
+            readonly property var e: Svc.Club.giftEffects[modelData]
+            icon: e.icon
+            title: e.name
+            sub: `${e.sub} · from the ${Svc.Club.giftThings[modelData].join(", the ")}`
             tint: false // read-only: not dimmed like enabled: false
             acceptedButtons: Qt.NoButton
             cursorShape: Qt.ArrowCursor
             Txt {
-                text: `+${Svc.Club.boost[modelData[1]]}${modelData[4]} of ${Svc.Club.giftEffects[modelData[1]].cap}${modelData[4]}`
+                text: `${Svc.Club.boost[modelData]} of ${e.cap}${e.unit}`
                 font.features: { "tnum": 1 }
             }
         }

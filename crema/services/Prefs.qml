@@ -74,7 +74,7 @@ Singleton {
 
     FileView {
         id: file
-        path: Quickshell.statePath("prefs.json")
+        path: Vault.kept("prefs.json")
         printErrors: false
         blockLoading: true // the hours count from the first frame, or the palette flips once at start
         onLoaded: root.applyHypr() // not on completed: that runs before the file is read, with the defaults

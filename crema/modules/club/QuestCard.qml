@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.theme
 import qs.components
+import qs.services as Svc
 
 // One quest or the daily order: name, reward, what to do and a meter until done, then accentSoft with a check.
 Rectangle {
@@ -37,7 +38,7 @@ Rectangle {
                 elide: Text.ElideRight
             }
             Txt {
-                text: `${card.q.xp} XP · ${card.q.beans} beans`
+                text: `${card.q.xp} XP · ${card.q.beans + Svc.Club.boost.quests} beans` // with the gifts' quest pay
                 color: Theme.c.inkSoft
                 font.pixelSize: Theme.size.small
                 font.features: { "tnum": 1 }

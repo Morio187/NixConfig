@@ -147,7 +147,7 @@ Singleton {
     readonly property int gap: 8
     readonly property int pad: 12
     readonly property int barHeight: 38
-    readonly property int barTop: 14 // the bars sit this far down; their exclusive zone grows with it
+    readonly property int barTop: 20 // the bars sit this far down; their exclusive zone grows with it, so windows (and their group tags) start below
 
     // ---- motion: fast, exponential ease-out, never delays input. A café theme may make it snappier, floatier
     // (longer, a gentle sine) or bouncier (the settle past target everywhere), never past 280 ms ----

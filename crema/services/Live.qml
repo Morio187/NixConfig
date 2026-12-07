@@ -89,7 +89,7 @@ Singleton {
     }
     FileView {
         id: card
-        path: Quickshell.statePath("loyalty")
+        path: Vault.kept("loyalty")
         printErrors: false // no card yet before the first stamp
         onLoaded: root.stamps = parseInt(text()) || 0
     }
@@ -126,7 +126,7 @@ Singleton {
     }
     FileView {
         id: badgeFile
-        path: Quickshell.statePath("badges.json")
+        path: Vault.kept("badges.json")
         printErrors: false
         blockLoading: true
         // the day counts once the file is read: a visit before would be overwritten by the load

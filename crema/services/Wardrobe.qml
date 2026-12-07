@@ -7,7 +7,7 @@ import qs.services as Svc // bare State would be QtQuick's State type
 import "../modules/bar/Skins.js" as S
 
 // The cat's wardrobe: the skins won so far, the one it wears and the tins not yet opened, kept in
-// wardrobe.json in the shell's state folder. Every 45 minutes at the desk (unlocked) a café tin comes in on
+// wardrobe.json in the shell's state folder. Every 45 minutes at the desk (less with the cat's gifts) (unlocked) a café tin comes in on
 // a ticket; the club (Club.qml) brings streak and holiday tins. A skin drawn twice turns into beans, and 25
 // beans buy a tin. One draw in S.SHINY comes out shiny. The draw itself is Skins.js.
 Singleton {
@@ -32,7 +32,8 @@ Singleton {
     readonly property var accs: a.accs // accessories bought
     readonly property var wish: a.wish.filter(id => !a.owned[id]) // wished skins; one drawn leaves the list
     readonly property var wearing: a.wearing // { head: { id, c }, face: ..., neck: ... }
-    readonly property int nextIn: 45 - a.activeMin // minutes at the desk until the next tin
+    readonly property int every: 45 - Svc.Club.boost.tin // minutes at the desk a tin takes; the gifts make it quicker
+    readonly property int nextIn: Math.max(1, every - a.activeMin) // minutes at the desk until the next tin
 
     function has(id: string): bool {
         return (a.owned[id] ?? 0) > 0;
@@ -75,12 +76,12 @@ Singleton {
             return null;
         const pity = since(kind) >= S.DRY; // the dry-spell boost was on
         // the café tin draws one in S.WEATHERED from the pool of the weather outside, while there is a reading
-        const pool = kind === "main" && Svc.Weather.ok && Math.random() < S.WEATHERED ? "wx-" + Svc.Weather.kind : kind;
+        const pool = kind === "main" && Svc.Weather.ok && Math.random() < S.WEATHERED + Svc.Club.boost.weather / 100 ? "wx-" + Svc.Weather.kind : kind;
         const id = S.roll(pool, Math.random, since(kind), wish, Svc.Club.boost.luck / 100), wished = wish.includes(id);
         const t = S.tierOf[S.byId[id].tier];
-        const shiny = Math.random() < 1 / S.SHINY;
+        const shiny = Math.random() < (1 + Svc.Club.boost.shiny / 100) / S.SHINY;
         const isNew = shiny ? !hasShiny(id) : !has(id);
-        const got = isNew ? 0 : t.beans;
+        const got = isNew ? 0 : t.beans + Svc.Club.boost.dupe;
         const xp = isNew ? Svc.Club.xpOf[t.id] : Math.ceil(Svc.Club.xpOf[t.id] / 2);
         a.owned = Object.assign({}, a.owned, { [id]: (a.owned[id] ?? 0) + 1 });
         stamp(id);
@@ -208,20 +209,20 @@ Singleton {
             file.writeAdapter();
     }
 
-    // a minute at the desk; the 45th brings a tin
+    // a minute at the desk; the 45th (fewer with the gifts) brings a tin
     Timer {
         running: !Svc.State.locked
         interval: 60000
         repeat: true
         onTriggered: {
-            if (++a.activeMin < 45) {
+            if (++a.activeMin < root.every) {
                 Qt.callLater(root.save);
                 return;
             }
             a.activeMin = 0;
             root.give("main", 1);
             Qt.callLater(root.save);
-            Svc.Notifs.fake("A tin came in", "45 minutes at the counter. Something for the cat is inside.", "Wardrobe", {
+            Svc.Notifs.fake("A tin came in", `${root.every} minutes at the counter. Something for the cat is inside.`, "Wardrobe", {
                 actions: [{ identifier: "open", text: "Open the wardrobe", invoke: () => Svc.State.show("control", "wardrobe") }]
             });
         }
@@ -229,7 +230,7 @@ Singleton {
 
     FileView {
         id: file
-        path: Quickshell.statePath("wardrobe.json")
+        path: Vault.kept("wardrobe.json")
         printErrors: false
         blockLoading: true // the cat is drawn in its skin from the first frame
         onLoadFailed: root.loaded = true

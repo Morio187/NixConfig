@@ -85,7 +85,7 @@ Singleton {
 
     FileView {
         id: namesFile
-        path: Quickshell.statePath("tables.json")
+        path: Vault.kept("tables.json")
         printErrors: false // missing until a table is first named
         adapter: JsonAdapter {
             id: tableNames
