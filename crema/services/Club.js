@@ -64,8 +64,8 @@ for (const p in poolName) {
 }
 // the café tin's weather pools (Skins.js WX)
 for (const [k, n] of [["clear", "Clear skies"], ["partly", "Sun and cloud"], ["cloudy", "Cloudy"], ["fog", "Fog"], ["drizzle", "Drizzle"], ["rain", "Rain"], ["snow", "Snow"], ["storm", "Thunderstorm"]]) {
-    add("wx-first-" + k, `${n} debut`, `Draw a ${n.toLowerCase()} skin from the café tin in that weather`, "p-wx-" + k, 1, 0);
-    add("wx-all-" + k, `${n} complete`, `Collect every ${n.toLowerCase()} skin`, "pc-wx-" + k, 1, 4);
+    add("wx-first-" + k, `${n} debut`, `Draw a ${n.toLowerCase()} skin`, "p-wx-" + k, 1, 0);
+    add("wx-all-" + k, `${k === "storm" ? "Storm" : n} complete`, `Collect every ${n.toLowerCase()} skin`, "pc-wx-" + k, 1, 4);
 }
 ladder("shinies", [1, 5, 10, 25], ["Something shiny", "Magpie", "Glitter", "Disco ball"], "Draw # shiny skins");
 ladder("pets", [1, 100, 1000, 5000, 10000], ["Hello, cat", "Good cat", "Best friends", "Inseparable", "Ten thousand pets"], "Pet the cat # times");
