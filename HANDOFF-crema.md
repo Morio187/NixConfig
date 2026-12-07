@@ -582,3 +582,4 @@ Batch 7, the last two, done 2026-12-07:
 
 The crema-ideas-100 list is finished (91 skipped, see above).
 
+**Gifts tab, done 2026-12-07 (owner asked for a menu of the gifts collected):** `modules/club/GiftsTab.qml`, between Letters and Back room in `ClubBody.qml` (`qs ipc call crema club gifts`). The parcel drawing moved out of `modules/bar/Gift.qml` into `components/Parcel.qml` (`c`, `k`, and `shadow` for a flat not-found one); the bar gift now wraps it. `Club.qml` exposes `gifts` (id: times taken) and `giftList`. Dev-checked with 340 seeded gifts and a grabToImage of the club window; the bar's own gift parcel was not seen in dev (none was waiting), but its drawing is the same component the tab shows.

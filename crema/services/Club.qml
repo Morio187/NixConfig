@@ -61,6 +61,8 @@ Singleton {
     readonly property var giftOrder: G.order
     readonly property var giftThings: G.thingsOf // the four things behind each boost
     readonly property int giftKinds: Object.keys(a.gifts).length
+    readonly property var gifts: a.gifts // id: times taken (the Gifts tab)
+    readonly property var giftList: G.list
     readonly property int giftAll: G.list.length
     readonly property var boost: G.boosts(a.gifts) // { luck, beans, xp, tin, dupe, shiny, tips, quests, holiday, weather }, capped
 
