@@ -32,12 +32,32 @@ Scope {
     property var hushed: []
     onOpenChanged: {
         if (open) {
+            tried = {};
+            Svc.Club.count("placeVisits", 1);
+            if (Weather.ok) {
+                if (["drizzle", "rain", "storm"].includes(Weather.kind))
+                    Svc.Club.count("placeRain", 1, true);
+                if (Weather.kind === "snow")
+                    Svc.Club.count("placeSnow", 1, true);
+                if (!Weather.day)
+                    Svc.Club.count("placeNight", 1, true);
+                else if (Weather.kind === "clear")
+                    Svc.Club.count("placeSun", 1, true);
+            }
             hushed = Players.list.filter(pl => pl.isPlaying && pl.canPause);
             hushed.forEach(pl => pl.pause());
         } else {
             hushed.forEach(pl => pl?.canPlay && pl.play());
             hushed = [];
         }
+    }
+    // the club stat for one way of playing, and "every trick in the book" once all four came up in one visit
+    property var tried: ({})
+    function played(stat: string): void {
+        Svc.Club.count(stat, 1);
+        tried[stat] = true;
+        if (["toyPlays", "flings", "lasers", "treats"].every(k => tried[k]))
+            Svc.Club.count("placeAll", 1, true);
     }
     // the lock screen needs the keyboard
     Connections {
@@ -176,11 +196,15 @@ Scope {
                         // spread along the floor, leaving the rug's middle to the cat
                         x: (index % 2 ? 0.62 + 0.3 * (index / pieces.count) : 0.08 + 0.3 * (index / pieces.count)) * stage.width
                         onPoked: {
+                            root.played("toyPlays");
                             const m = M.extra[f.m];
                             const s = !m ? M.special.bat.s : typeof m.s === "function" ? m.s(60, {}) : m.s;
                             stage.reach(x, half, "trot", () => s, m ? 400 : 300, () => piece.nudge(x < cat.x + 15 * stage.k ? -1 : 1));
                         }
-                        onLanded: stage.reach(x, half, "run", dir => M.wig(0).concat(M.pounce(dir * 4)), stage.ms(M.wig(0)) + 200, () => piece.nudge(x < cat.x + 15 * stage.k ? -1 : 1))
+                        onLanded: {
+                            root.played("flings");
+                            stage.reach(x, half, "run", dir => M.wig(0).concat(M.pounce(dir * 4)), stage.ms(M.wig(0)) + 200, () => piece.nudge(x < cat.x + 15 * stage.k ? -1 : 1));
+                        }
                     }
                 }
 
@@ -221,6 +245,7 @@ Scope {
                             const near = Math.abs(laser.x - (cat.x + (cat.face > 0 ? 3.5 : 26.5) * stage.k)) < 4 * stage.k;
                             if (!near && Math.abs(laser.x - laser.chased) > 25) {
                                 laser.chased = laser.x;
+                                root.played("lasers");
                                 stage.reach(laser.x, 0, "run", dir => M.pounce(dir * 3), 0, null);
                             } else if (near && !cat.busy) {
                                 stage.reach(laser.x, 0, "run", dir => M.wig(0).concat(M.pounce(dir * 3)), 0, null);
@@ -250,6 +275,7 @@ Scope {
                             const chew = M.R(3, [{ d: 120, mouth: 0.5 }, { d: 120, mouth: 0 }]);
                             stage.reach(treat.x, 3 * stage.k, "run", () => [{ d: 200, hy: 1.5, lookY: 1, eyes: "half" }].concat(chew, [{ d: 200, hy: 0, lookY: 0, eyes: "happy", h: 400 }], M.heart("p1")), 200 + 120, () => {
                                 treat.visible = false;
+                                root.played("treats");
                                 if (Date.now() - stage.lastCheer > 600000) { // a little happier, once in ten minutes
                                     stage.lastCheer = Date.now();
                                     Svc.Club.cheer(5);

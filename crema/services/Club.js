@@ -140,6 +140,17 @@ ladder("fish", [1, 10, 50, 100], ["First bite", "Angler", "Fish tales", "Old cat
 ladder("trades", [1, 10, 50], ["Swap shop", "Trader", "Merchant prince"], "Make # trade-ins");
 ladder("kinds", [5, 15], ["Menagerie", "Everyone's welcome"], "Have # kinds of visitor come by");
 ladder("ach", [25, 50, 100], ["Trophy case", "Trophy cabinet", "Hall of fame"], "Earn # achievements");
+// the cat's place (Super+C)
+ladder("placeVisits", [1, 10, 50, 250], ["Come on in", "Make yourself at home", "Rug regular", "Lives here now"], "Visit the cat's place # times");
+ladder("toyPlays", [1, 25, 100, 500, 2000], ["Playtime", "Toy box", "Play date", "Recess", "Playground legend"], "Play with a toy # times");
+ladder("flings", [1, 25, 100, 500], ["Fetch!", "Throw it again", "Long toss", "Catapult"], "Fling a toy for the cat # times");
+ladder("lasers", [10, 100, 1000], ["Red dot", "Dot com", "Laser focus"], "Send the cat after the laser # times");
+ladder("treats", [1, 10, 50, 250], ["Snack time", "Treat yourself", "Fish Friday", "Spoilt for fish"], "Give the cat # treats");
+add("placeAll", "Every trick in the book", "Play with a toy, fling one, use the laser and give a treat in one visit", "placeAll", 1, 2);
+add("placeRain", "Rainy day in", "Visit the cat's place while it rains", "placeRain", 1, 1);
+add("placeSnow", "Snowed in", "Visit the cat's place while it snows", "placeSnow", 1, 1);
+add("placeNight", "Lamp-lit", "Visit the cat's place after dark", "placeNight", 1, 0);
+add("placeSun", "Sunbeam", "Visit the cat's place on a clear day", "placeSun", 1, 0);
 add("second", "Two's company", "Invite a second cat", "second", 1, 1);
 add("named", "What's in a name", "Name the cat", "named", 1, 0);
 // each regular: the first visit, the first heart, all five

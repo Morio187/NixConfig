@@ -1294,7 +1294,7 @@ function shadow(lk, c) {
     });
 }
 
-// ---- secrets: sixty skins no tin drops; each turns up the first time its club stat (Club.qml) reaches n ----
+// ---- secrets: sixty-five skins no tin drops; each turns up the first time its club stat (Club.qml) reaches n ----
 block("secret", ["secret"]);
 const secretPool = { id: "secret", name: "Secret", c: "#6a5a8a" };
 // the later secrets: a coat in its colours, its parts and a spark, with a soft glow
@@ -1312,7 +1312,8 @@ const deeds = {
     launches: "Launched # apps", trades: "Made # trade-ins", holidayTins: "Opened # holiday tins", opened: "Opened # tins",
     shinies: "Owned # shinies", maxDup: "Drew one skin # times", catLevel: "Got the cat to level #", level: "Reached club level #",
     sets: "Completed # sets", themes: "Bought # café themes", ach: "Earned # achievements", "t-ins": "Drew an Insanity skin",
-    "p-wx-": "Owned # % skins"
+    "p-wx-": "Owned # % skins", lasers: "Sent the cat after the laser # times", flings: "Flung a toy # times",
+    placeRain: "Visited the cat's place in the rain", treats: "Gave the cat # treats", toyPlays: "Played with a toy # times"
 };
 const secrets = [
     ["Night shift", "pet3", 1, "Someone's up past three.", { fur: "#2a3050", shade: "#1a2038", inner: "#4a5078", eye: "#f0e0a0", stripes: false,
@@ -1381,7 +1382,13 @@ const secrets = [
     ["Rainmaker", "p-wx-rain", 50, "Fifty from the rain.", secretSpec("#3a5a80", "#a8c8e0", "cap+scarf", "drip")],
     ["Snow angel", "p-wx-snow", 50, "Fifty from the snow.", secretSpec("#f0f4f8", "#7ab8e0", "earmuffs+halo", "snow")],
     ["Lightning rod", "p-wx-storm", 25, "Twenty-five from the storm.", secretSpec("#4a4a6a", "#e8e060", "horns", "bolt")],
-    ["Fog walker", "p-wx-fog", 25, "Twenty-five from the fog.", secretSpec("#b8b8b0", "#5a5a54", "lantern+scarf", "dust")]
+    ["Fog walker", "p-wx-fog", 25, "Twenty-five from the fog.", secretSpec("#b8b8b0", "#5a5a54", "lantern+scarf", "dust")],
+    // from the cat's place
+    ["Red dot", "lasers", 500, "Never caught it. Never stopped.", secretSpec("#2a2420", "#ff3b30", "shades", "sparkle")],
+    ["Fetch", "flings", 250, "Thrown and brought back, again and again.", secretSpec("#c89a5a", "#3a7a5a", "bandana", "dust")],
+    ["Window seat", "placeRain", 1, "Rain on the glass, a warm rug inside.", secretSpec("#8a9aa8", "#3a5a80", "scarf", "drip")],
+    ["Fishmonger", "treats", 100, "A hundred fish, and still asking.", secretSpec("#d8d0c8", "#4a7aa0", "apron", "fish")],
+    ["Toy chest", "toyPlays", 1000, "A thousand games on the rug.", secretSpec("#c8604a", "#e8c860", "partyhat", "confetti")]
 ].map(([name, key, n, riddle, spec]) => {
     add("legendary", name, spec);
     return { id: list[list.length - 1].id, key, n, riddle, deed: (deeds[key] ?? deeds[key.slice(0, 5)]).replace("#", fmt(n)).replace("%", key.slice(5)) };
