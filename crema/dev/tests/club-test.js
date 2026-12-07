@@ -6,9 +6,9 @@ const V=new Function(require("fs").readFileSync(__dirname + "/../../services/Clu
 for (const v of V) assert(C.ach.some(a => a.key === "v-" + v.id), "no achievement for " + v.id);
 assert.strictEqual(new Set(C.ach.map(a=>a.id)).size, C.ach.length, "dupe ach ids");
 assert.strictEqual(new Set(C.ach.map(a=>a.name)).size, C.ach.length, "dupe ach names " + C.ach.map(a=>a.name).filter((x,i,a)=>a.indexOf(x)!==i));
-assert.strictEqual(C.levelOf(0,C.need),1); assert.strictEqual(C.levelOf(100,C.need),2); assert.strictEqual(C.levelOf(99,C.need),1);
+assert.strictEqual(C.levelOf(0,C.need),1); assert.strictEqual(C.levelOf(200,C.need),2); assert.strictEqual(C.levelOf(199,C.need),1);
 assert.strictEqual(C.levelOf(C.catNeed(30),C.catNeed),30);
-assert.strictEqual(C.need(30),165300); assert.strictEqual(C.catNeed(2),40); assert.strictEqual(C.levelOf(329,C.need),2);
+assert.strictEqual(C.need(30),330600); assert.strictEqual(C.catNeed(2),80); assert.strictEqual(C.levelOf(659,C.need),2);
 assert.strictEqual(C.titleAt(1),"Walk-in"); assert.strictEqual(C.titleAt(12),"Bean Me Up"); assert.strictEqual(C.titleAt(31),"Café owner"); assert.strictEqual(C.titles.length,50);
 assert.deepStrictEqual(C.perks(10),{beans:100,tins:1,title:"Head barista"});
 assert.strictEqual(C.moodOf(0),"grumpy"); assert.strictEqual(C.moodOf(70),"happy"); assert.strictEqual(C.moodOf(100),"overjoyed");

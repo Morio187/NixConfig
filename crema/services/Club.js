@@ -5,9 +5,9 @@
 // target for it, so the club can show how far along each one is.
 
 // the account: XP from everything; the cat: XP from attention. total XP to reach level L,
-// cubic so the first levels come quickly and the late ones slowly (level 30: 165,300 and 66,120)
-const need = L => 5 * L * (L - 1) * (L + 8);
-const catNeed = L => 2 * L * (L - 1) * (L + 8);
+// cubic so the first levels come quickly and the late ones slowly (level 30: 330,600 and 132,240)
+const need = L => 10 * L * (L - 1) * (L + 8);
+const catNeed = L => 4 * L * (L - 1) * (L + 8);
 function levelOf(xp, f) {
     let L = 1;
     while (f(L + 1) <= xp)
