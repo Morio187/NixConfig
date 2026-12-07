@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.theme
-import qs.components
 import qs.services as Svc // bare State would be QtQuick's State type
 import qs.modules.control
 

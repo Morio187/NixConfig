@@ -1,5 +1,4 @@
 import QtQuick
-import qs.theme
 
 // A café tin in its colour: a can with a lid and a label band.
 Item {

@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import qs.theme
 import qs.services as Svc // bare State would be QtQuick's State type
 
 // Edge swipes, in tablet mode only: a finger (or pen) drawn in from the right edge opens the control centre,

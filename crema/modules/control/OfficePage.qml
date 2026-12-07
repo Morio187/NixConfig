@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.theme
-import qs.components
 import qs.services
 
 // The back office: opening hours (when latte turns to espresso), how long the counter waits before

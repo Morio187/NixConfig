@@ -48,7 +48,7 @@ ColumnLayout {
         }
     }
     function search(on: bool): void {
-        if (Bt.adapter && Bt.on)
+        if (Bt.adapter && Bt.on && Bt.adapter.discovering !== on) // stopping a search that never ran logs a warning
             Bt.adapter.discovering = on;
     }
 

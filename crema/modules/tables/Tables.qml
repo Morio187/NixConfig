@@ -124,11 +124,11 @@ Scope {
                             readonly property string name: Svc.State.names[ws] ?? ""
 
                             width: win.tableW
-                            height: top.height + 44
+                            height: tabletop.height + 44
 
                             // The tabletop: warm wood with a little grain, a bevelled edge, its shadow on the floor.
                             Item {
-                                id: top
+                                id: tabletop
                                 width: parent.width
                                 height: Math.round(2 * 14 + win.monH * table.s)
 
@@ -160,7 +160,7 @@ Scope {
                                         capStyle: ShapePath.RoundCap
                                         PathSvg {
                                             path: {
-                                                const w = top.width, h = top.height;
+                                                const w = tabletop.width, h = tabletop.height;
                                                 let p = "";
                                                 for (let i = 1; i < 6; i++) {
                                                     const y = h * i / 6 + 5 * Math.sin(i * 2.3 + table.ws);
@@ -296,7 +296,7 @@ Scope {
                             }
                             Row {
                                 visible: win.naming !== table.ws
-                                anchors.top: top.bottom
+                                anchors.top: tabletop.bottom
                                 anchors.topMargin: 12
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 spacing: 6
@@ -322,7 +322,7 @@ Scope {
                             // writing the table's name: Enter keeps it, an empty name takes it off, Esc leaves it as it was
                             Rectangle {
                                 visible: win.naming === table.ws
-                                anchors.top: top.bottom
+                                anchors.top: tabletop.bottom
                                 anchors.topMargin: 7
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 width: 180

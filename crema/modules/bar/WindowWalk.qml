@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
-import qs.theme
 import qs.services
 import qs.services as Svc // bare State would be QtQuick's State type
 import "CatMoves.js" as M

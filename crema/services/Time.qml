@@ -4,17 +4,20 @@ import QtQuick
 import Quickshell
 
 Singleton {
-    // ?? because on a hot reload the old clock goes first and these read undefined once
-    readonly property date now: clock.date ?? new Date()
-    readonly property int hours: clock.hours ?? 0
-    readonly property int minutes: clock.minutes ?? 0
+    id: root
+
+    // Set by the clock's tick, not bound to the clock: a hot reload invalidates the old context first, and a binding
+    // the next tick re-runs then writes undefined (the expression is skipped, so ?? can't help). A handler just doesn't run.
+    property date now: new Date()
+    readonly property int hours: now.getHours()
+    readonly property int minutes: now.getMinutes()
 
     function format(fmt: string): string {
-        return Qt.formatDateTime(clock.date, fmt);
+        return Qt.formatDateTime(now, fmt);
     }
 
     SystemClock {
-        id: clock
         precision: SystemClock.Seconds
+        onDateChanged: root.now = date
     }
 }

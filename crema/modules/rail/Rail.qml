@@ -141,7 +141,7 @@ Scope {
                                 }
 
                                 Image {
-                                    id: icon
+                                    id: appIcon
                                     x: 12
                                     y: 16
                                     width: 24
@@ -151,8 +151,8 @@ Scope {
                                     visible: status === Image.Ready
                                 }
                                 MIcon {
-                                    anchors.centerIn: icon
-                                    visible: !icon.visible
+                                    anchors.centerIn: appIcon
+                                    visible: !appIcon.visible
                                     icon: "web_asset"
                                     size: 22
                                     color: Theme.c.inkSoft
@@ -160,7 +160,7 @@ Scope {
                                 Txt {
                                     x: 44
                                     width: parent.width - 56
-                                    anchors.verticalCenter: icon.verticalCenter
+                                    anchors.verticalCenter: appIcon.verticalCenter
                                     text: slot.entry?.name ?? slot.modelData.lastIpcObject?.class ?? ""
                                     font.pixelSize: Theme.size.small
                                     color: Theme.c.inkSoft

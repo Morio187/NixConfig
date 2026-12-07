@@ -1,6 +1,5 @@
 import QtQuick
 import qs.theme
-import qs.components
 import "Skins.js" as S
 
 // A tin opened as a reel: a strip of skin cards from the tin's pool runs past a brass marker and slows to a

@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.theme
-import qs.components
 import qs.modules.control
 
 // Latte or espresso now, then the back office's hours, motions and bar chips.

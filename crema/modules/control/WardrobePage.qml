@@ -112,7 +112,7 @@ Item {
                 skinId: stage.skin.id
                 silhouette: stage.won ? "" : root.shadowInk.toString()
             }
-            onSkinChanged: if (won) root.trick(big, skin.id)
+            onSkinChanged: if (stage.won) root.trick(big, skin.id)
             Tap {
                 x: big.x - 30
                 y: 0
@@ -396,8 +396,8 @@ Item {
             reel.opacity = 0;
             rays.scale = 0;
             rays.opacity = 0;
-            won.opacity = 0;
-            won.y = 40;
+            prize.opacity = 0;
+            prize.y = 40;
             stamp.opacity = 0;
             stamp.scale = 1.3;
             result.opacity = 0;
@@ -541,7 +541,7 @@ Item {
 
             // what came out
             CafeCat {
-                id: won
+                id: prize
                 x: (parent.width - 30 * scale) / 2
                 y: 40
                 scale: 3.6
@@ -663,10 +663,10 @@ Item {
                 NumberAnimation { target: rays; property: "scale"; to: 1; duration: Theme.anim.slow; easing.type: Easing.OutCubic }
                 NumberAnimation { target: rays; property: "opacity"; to: 1; duration: Theme.anim.slow }
                 ScriptAction { script: raysSpin.start() }
-                NumberAnimation { target: won; property: "opacity"; to: 1; duration: Theme.anim.normal }
-                NumberAnimation { target: won; property: "y"; to: 72; duration: Theme.anim.slow; easing.type: Easing.OutBack }
+                NumberAnimation { target: prize; property: "opacity"; to: 1; duration: Theme.anim.normal }
+                NumberAnimation { target: prize; property: "y"; to: 72; duration: Theme.anim.slow; easing.type: Easing.OutBack }
             }
-            ScriptAction { script: root.trick(won, show.got.id) }
+            ScriptAction { script: root.trick(prize, show.got.id) }
             ParallelAnimation { // the stamp thumps down
                 NumberAnimation { target: stamp; property: "opacity"; to: 1; duration: Theme.anim.fast }
                 NumberAnimation { target: stamp; property: "scale"; to: 1; duration: Theme.anim.normal; easing.type: Easing.OutBack; easing.overshoot: 2.2 }

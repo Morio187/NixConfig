@@ -103,7 +103,7 @@ PanelWindow {
                 if (lrc.asked !== win.track)
                     return;
                 win.lyrics = text.split("\n").map(l => l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/))
-                    .filter(m => m).map(m => ({ t: m[1] * 60 + +m[2], text: m[3] }));
+                    .filter(m => m).map(m => ({ t: m[1] * 60 + Number(m[2]), text: m[3] }));
             }
         }
     }

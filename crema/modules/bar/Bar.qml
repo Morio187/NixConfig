@@ -43,10 +43,10 @@ Scope {
                 height: 3
             }
             Region {
-                x: right.x
-                y: right.y
-                width: right.width
-                height: right.height
+                x: rightGlass.x
+                y: rightGlass.y
+                width: rightGlass.width
+                height: rightGlass.height
             }
             // the cat on the rim, to be stroked and booped
             Region { item: cat }
@@ -249,7 +249,7 @@ Scope {
         }
 
         Glass {
-            id: right
+            id: rightGlass
 
             anchors.right: parent.right
             anchors.rightMargin: win.edge
@@ -707,9 +707,9 @@ Scope {
             club: true
             alive: !walk.out
             opacity: walk.out ? 0 : 1 // out on the windows: the walk's own cat is the one seen
-            x: right.x + rightRow.x + clock.x - width - 2
+            x: rightGlass.x + rightRow.x + clock.x - width - 2
             y: Theme.barTop - 11
-            room: cat.x - right.x - 10
+            room: cat.x - rightGlass.x - 10
             spots: ({ tag: spot(kbdSlot), batt: spot(battSlot), vol: spot(volSlot), gauge: spot(pressure), music: spot(music), mug: battSlot.visible ? battSlot.x + battery.parent.x + 10.5 * battery.cup.k - clock.x + width + 2 : null })
             function spot(el: Item): var {
                 return el.visible ? el.x + el.width / 2 - clock.x + width + 2 : null;
@@ -739,7 +739,7 @@ Scope {
         // now and then a bird, a mouse or a butterfly on the island's rim, between its left end and the cat
         Visitor {
             id: visitor
-            from: right.x + 6
+            from: rightGlass.x + 6
             to: (prop.visible ? prop.x - prop.f.w * prop.f.s : second.visible ? second.x : cat.x) - width - 4
             y: Theme.barTop - height
         }
@@ -766,12 +766,12 @@ Scope {
     }
 
     MediaBoard {
-        cx: right.x + rightRow.x + music.x + music.width / 2
+        cx: rightGlass.x + rightRow.x + music.x + music.width / 2
         hangY: Theme.barTop + Theme.barHeight
         slotHovered: music.containsMouse
     }
     ForecastBoard {
-        cx: right.x + rightRow.x + clock.x + clock.width / 2
+        cx: rightGlass.x + rightRow.x + clock.x + clock.width / 2
         hangY: Theme.barTop + Theme.barHeight
         clockHovered: clock.containsMouse
     }

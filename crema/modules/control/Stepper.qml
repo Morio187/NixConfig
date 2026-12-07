@@ -1,5 +1,4 @@
 import QtQuick
-import qs.theme
 import qs.components
 
 // A value between − and +, in tabular Besley: the back office's minutes and hours, Settings' rates.

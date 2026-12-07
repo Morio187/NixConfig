@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
 import qs.theme
-import qs.components
 
 // the dotted leader from a dish to its price
 Shape {
