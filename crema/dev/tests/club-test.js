@@ -1,7 +1,7 @@
 const fs=require("fs"),assert=require("assert");
 const C=new Function(fs.readFileSync(__dirname + "/../../services/Club.js","utf8").replace(".pragma library","")+";return {need,catNeed,levelOf,perks,titles,titleAt,xpOf,streak,moods,moodOf,ach,achById,progress,earned}")();
 console.log("achievements", C.ach.length);
-assert.strictEqual(C.ach.length, 275);
+assert.strictEqual(C.ach.length, 276);
 const V=new Function(require("fs").readFileSync(__dirname + "/../../services/Club.js","utf8").replace(".pragma library","")+";return visitors")();
 for (const v of V) assert(C.ach.some(a => a.key === "v-" + v.id), "no achievement for " + v.id);
 assert.strictEqual(new Set(C.ach.map(a=>a.id)).size, C.ach.length, "dupe ach ids");

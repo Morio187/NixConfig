@@ -16,6 +16,7 @@ Item {
     readonly property real half: Math.max(20, f.w * f.s * k)
     readonly property real low: f.b * f.s * k // how far it reaches below its centre
     readonly property bool held: grab.pressed || flung.running
+    property real setOff // where its last fling left the hand
 
     signal poked
     signal landed
@@ -40,6 +41,17 @@ Item {
         NumberAnimation { target: root; property: "spin"; to: 10 * knock.dir; duration: 70 }
         NumberAnimation { target: root; property: "spin"; to: -6 * knock.dir; duration: 120 }
         NumberAnimation { target: root; property: "spin"; to: 0; duration: 120 }
+    }
+
+    // in front of the cat for ms, while it sits inside (the box)
+    function cover(ms: real): void {
+        z = 2;
+        uncover.interval = ms;
+        uncover.restart();
+    }
+    Timer {
+        id: uncover
+        onTriggered: root.z = 0
     }
 
     // flung: it flies on along the floor, bounces down and rolls a turn
@@ -107,6 +119,7 @@ Item {
             }
             flung.toX = Math.max(root.half, Math.min(root.maxX - root.half, root.x + Math.max(-1.5, Math.min(1.5, vx)) * 280));
             flung.turn = (flung.toX - root.x) / root.half * 40;
+            root.setOff = root.x;
             flung.restart();
         }
     }

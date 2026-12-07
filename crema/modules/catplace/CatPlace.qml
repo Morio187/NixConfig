@@ -34,6 +34,8 @@ Scope {
         if (open) {
             tried = {};
             Svc.Club.count("placeVisits", 1);
+            if (Weather.ok && Weather.day && Date.now() - Weather.wetAt < 3600000 && !["drizzle", "rain", "storm", "fog", "snow"].includes(Weather.kind))
+                Svc.Club.count("placeRainbow", 1, true);
             if (Weather.ok) {
                 if (["drizzle", "rain", "storm"].includes(Weather.kind))
                     Svc.Club.count("placeRain", 1, true);
@@ -59,6 +61,7 @@ Scope {
         if (["toyPlays", "flings", "lasers", "treats"].every(k => tried[k]))
             Svc.Club.count("placeAll", 1, true);
     }
+    property bool lamp: true
     // the lock screen needs the keyboard
     Connections {
         target: Svc.State
@@ -106,6 +109,23 @@ Scope {
                 CatRoom {
                     id: room
                     anchors.fill: parent
+                    lamp: root.lamp
+                    // in a storm the cat dives under the rug, and shivers there at each thunder
+                    onThunder: {
+                        if (stage.hiding)
+                            shiver.restart();
+                        else if (!cat.busy && !stage.pending)
+                            stage.reach(stage.rugX, 0, "run", () => [{ d: 200, sy: 0.6, by: 3, eyes: "shut" }], 200, () => stage.hiding = true);
+                    }
+                    onKindChanged: if (kind !== "storm") stage.hiding = false
+                }
+                Lamp {
+                    k: stage.k
+                    on: root.lamp
+                    dark: !room.day
+                    x: stage.width * 0.11
+                    y: room.floorY + 6 - height
+                    onToggled: root.lamp = !root.lamp
                 }
 
                 // hold right-click anywhere for the laser dot
@@ -128,6 +148,7 @@ Scope {
                 // walks (at pace) until its mouth is at x, the thing's edge half from its centre, then does after(dir),
                 // dir -1 for a thing on its left
                 function reach(x: real, half: real, pace: string, after: var, at: real, hit: var): void {
+                    hiding = false;
                     const left = x < cat.x + 15 * k;
                     const dir = left ? -1 : 1;
                     let bx = left ? (x + half * 0.6 - cat.x) / k - M.mouthX(1) : (x - half * 0.6 - cat.x) / k - M.mouthX(-1);
@@ -197,19 +218,113 @@ Scope {
                         x: (index % 2 ? 0.62 + 0.3 * (index / pieces.count) : 0.08 + 0.3 * (index / pieces.count)) * stage.width
                         onPoked: {
                             root.played("toyPlays");
+                            if (f.id === "box") { // it hops in and peeks out over the rim
+                                const peek = dir => [{ d: 120, by: -4, bx: dir * 6, stand: 1 }, { d: 120, by: 0, bx: dir * 11.5, stand: 0 },
+                                    { d: 200, eyes: "wide", hy: -2, earL: 10, earR: -10, h: 700 }, { d: 200, hy: 2, eyes: "open", h: 900 },
+                                    { d: 120, hy: -1.5, eyes: "happy", h: 600 }, { d: 200, hy: 0 }, { d: 120, by: -4, bx: dir * 6, stand: 1 }, { d: 120, by: 0, bx: 0, stand: 0 }];
+                                stage.reach(x, 0, "trot", peek, 200, () => piece.cover(stage.ms(peek(1)) - 400));
+                                return;
+                            }
                             const m = M.extra[f.m];
                             const s = !m ? M.special.bat.s : typeof m.s === "function" ? m.s(60, {}) : m.s;
                             stage.reach(x, half, "trot", () => s, m ? 400 : 300, () => piece.nudge(x < cat.x + 15 * stage.k ? -1 : 1));
                         }
                         onLanded: {
                             root.played("flings");
-                            stage.reach(x, half, "run", dir => M.wig(0).concat(M.pounce(dir * 4)), stage.ms(M.wig(0)) + 200, () => piece.nudge(x < cat.x + 15 * stage.k ? -1 : 1));
+                            const yarn = f.id === "yarn";
+                            if (yarn) // it leaves its thread behind, and the cat gets in a tangle with it
+                                thread.lay(setOff, x);
+                            const tangle = M.R(3, [{ d: 200, rot: -25, face: -1, eyes: "squint" }, { d: 200, rot: 20, face: 1 }]).concat([{ d: 200, rot: 0, eyes: "happy", h: 300 }]);
+                            stage.reach(x, half, "run", dir => M.wig(0).concat(M.pounce(dir * 4), yarn ? tangle : []), stage.ms(M.wig(0)) + 200, () => piece.nudge(x < cat.x + 15 * stage.k ? -1 : 1));
                         }
+                    }
+                }
+
+                // ---- the room's own things: the scratching post, a bird on the sill, the toy mouse, yarn's thread ----
+                Post {
+                    id: post
+                    k: stage.k
+                    x: stage.width * 0.95 - width / 2
+                    y: stage.ground + stage.k - height
+                    onPicked: stage.reach(x + width / 2, width / 2, "trot", () => [{ d: 200, stand: 1, rot: 18, by: -3, hy: -2, lookY: -1, eyes: "squint" }]
+                        .concat(M.R(5, [{ d: 0, pawO: 1, reach: 10 }, { d: 120, paw: 160 }, { d: 120, paw: 120 }]), [{ d: 0, pawO: 0 }, { d: 200, stand: 0, rot: 0, by: 0, hy: 0, lookY: 0, eyes: "happy", h: 400 }]), 500, () => post.scratch())
+                }
+                Caller {
+                    id: bird
+                    kind: "bird"
+                    flies: true
+                    scale: 1.6 * stage.k
+                    homeX: stage.width + 60
+                    homeY: room.sillY - stage.height * 0.3
+                    onArrived: {
+                        birdAway.restart();
+                        stage.reach(x, 0, "trot", () => [{ d: 200, eyes: "wide", lookY: -1, hy: -1.5, earL: 10, earR: -10 }].concat(M.R(8, [{ d: 70, mouth: 0.35 }, { d: 70, mouth: 0 }]), [{ d: 200, lookY: 0, hy: 0, eyes: "open", h: 300 }]), 0, null);
+                    }
+                    Timer {
+                        id: birdAway
+                        interval: 5000
+                        onTriggered: bird.leave()
+                    }
+                }
+                Caller {
+                    id: mouse
+                    kind: "mouse"
+                    scale: 1.2 * stage.k
+                    homeX: room.holeX
+                    homeY: room.floorY - stage.k
+                    onArrived: stage.reach(x, 2 * stage.k, "run", dir => M.wig(0).concat(M.pounce(dir * 3)), stage.ms(M.wig(0)) + 150, () => mouse.leave())
+                }
+                Thread {
+                    id: thread
+                    y: stage.ground - stage.k
+                }
+
+                // now and then, while it's quiet, something happens on its own
+                Timer {
+                    running: root.open
+                    interval: 20000
+                    repeat: true
+                    onTriggered: {
+                        if (cat.busy || stage.pending || stage.hiding || Math.random() < 0.4)
+                            return;
+                        const can = [];
+                        if (room.day && !room.wet)
+                            can.push(() => bird.come(room.paneX + room.paneW * (0.2 + 0.6 * Math.random()), room.sillY - 3 * stage.k));
+                        can.push(() => mouse.come(stage.width * (0.25 + 0.5 * Math.random()), stage.ground - 2 * stage.k));
+                        if (!room.day && room.wet) // it paws at the drops running down the glass
+                            can.push(() => stage.reach(room.paneX + room.paneW * (0.3 + 0.4 * Math.random()), 0, "walk", () => [{ d: 200, stand: 1, rot: 18, by: -3, hy: -2, lookY: -1, eyes: "wide" }]
+                                .concat(M.R(3, [{ d: 0, pawO: 1, reach: 9 }, { d: 120, paw: 165 }, { d: 200, paw: 130 }]), [{ d: 0, pawO: 0 }, { d: 200, stand: 0, rot: 0, by: 0, hy: 0, lookY: 0, eyes: "open" }]), 0, null));
+                        if (room.sunny) // a nap in the sun patch
+                            can.push(() => stage.reach(room.sunX, 0, "walk", () => [{ d: 200, eyes: "half", h: 400 }, { d: 200, eyes: "shut", hy: 1, h: 8000 }, { d: 200, eyes: "open", hy: 0 }], 0, null));
+                        can[Math.floor(Math.random() * can.length)]();
+                    }
+                }
+
+                // hidden from the storm, a lump under the rug
+                property bool hiding: false
+                Rectangle {
+                    id: lump
+                    visible: stage.hiding
+                    x: cat.x + 3 * stage.k
+                    y: stage.ground - 8 * stage.k
+                    width: 24 * stage.k
+                    height: 9 * stage.k
+                    radius: height / 2
+                    color: room.rugColor
+                    border.width: 0.8 * stage.k
+                    border.color: room.rug[1]
+                    SequentialAnimation {
+                        id: shiver
+                        loops: 3
+                        NumberAnimation { target: lump; property: "rotation"; to: 2; duration: 70 }
+                        NumberAnimation { target: lump; property: "rotation"; to: -2; duration: 70 }
+                        NumberAnimation { target: lump; property: "rotation"; to: 0; duration: 70 }
                     }
                 }
 
                 CafeCat {
                     id: cat
+                    visible: !stage.hiding
                     club: true
                     scale: stage.k
                     transformOrigin: Item.TopLeft

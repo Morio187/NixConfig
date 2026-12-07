@@ -32,6 +32,9 @@ Singleton {
     property date alertUntil
 
     readonly property string kind: kindOf(code)
+    // when it last read wet: the cat's place hangs a rainbow in its window for an hour after
+    property real wetAt: 0
+    onKindChanged: if (["drizzle", "rain", "storm"].includes(kind)) wetAt = Date.now()
     function kindOf(code: int): string {
         return code === 0 ? "clear"
             : code <= 2 ? "partly"

@@ -2,14 +2,39 @@ import QtQuick
 import QtQuick.Shapes
 import qs.theme
 import qs.services
+import qs.components
 
 // The cat's place, the room behind it: a café wall with a big window, and a plank floor with a rug.
 // Outside the window, hills under the real sky: day or night and the weather from Weather.qml.
-// It only paints; floorY is where the cat and its things stand.
+// It only paints; floorY is where the cat and its things stand, sunX where the sun falls on the floor, holeX the
+// mouse hole in the skirting. thunder fires with each flash of a storm.
 Item {
     id: root
 
+    property bool lamp: true // the lamp by the wall (Lamp.qml); off after dark, the room goes dim
+    signal thunder
+
     readonly property real floorY: Math.round(height * 0.76)
+    readonly property real holeX: width * 0.05
+    readonly property real sillY: pane.y + pane.height + 10 // the window sill's top, and the glass's span
+    readonly property real paneX: pane.x
+    readonly property real paneW: pane.width
+    readonly property int month: new Date().getMonth()
+    // an hour after the rain, with the sky clearing: a rainbow
+    readonly property bool rainbow: day && Weather.ok && !wet && !["fog", "snow"].includes(kind) && Date.now() - Weather.wetAt < 3600000
+    // the rug changes with the season: winter berry, spring sage, summer sea, autumn pumpkin
+    readonly property var rug: month === 11 || month < 2 ? ["#9e2f36", "#f1e6d4"] : month < 5 ? ["#7d9a6a", "#efe2b8"] : month < 8 ? ["#4f86a8", "#f3dcb4"] : ["#c0652b", "#e8c890"]
+    readonly property color rugColor: rug[0]
+    // the sun through the window: a patch on the floor that slides from right to left as the day goes
+    readonly property bool sunny: day && Weather.ok && ["clear", "partly"].includes(kind)
+    property real hour: new Date().getHours() + new Date().getMinutes() / 60
+    Timer {
+        running: root.visible
+        interval: 60000
+        repeat: true
+        onTriggered: root.hour = new Date().getHours() + new Date().getMinutes() / 60
+    }
+    readonly property real sunX: pane.x + pane.width * (0.85 - 0.7 * Math.max(0, Math.min(1, (hour - 7) / 12)))
     readonly property string kind: Weather.ok ? Weather.kind : "clear"
     readonly property bool day: !Weather.ok || Weather.day
     readonly property bool wet: ["drizzle", "rain", "storm"].includes(kind)
@@ -84,6 +109,24 @@ Item {
                 opacity: 0.85
             }
         }
+        Repeater { // a rainbow over the hills, after the rain
+            model: root.rainbow ? ["#e05a4f", "#ef9a3c", "#f2d04b", "#6fb36a", "#4f8fd0", "#8a6cc8"] : []
+            Shape {
+                required property string modelData
+                required property int index
+                readonly property real r: pane.width * 0.42 - index * 7
+                anchors.fill: parent
+                opacity: 0.55
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    fillColor: "transparent"
+                    strokeColor: modelData
+                    strokeWidth: 7
+                    capStyle: ShapePath.FlatCap
+                    PathSvg { path: `M ${pane.width * 0.45 - r} ${pane.height * 0.75} A ${r} ${r * 0.8} 0 0 1 ${pane.width * 0.45 + r} ${pane.height * 0.75}` }
+                }
+            }
+        }
         Shape { // two hills, the far one paler
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
@@ -135,6 +178,22 @@ Item {
                 opacity: snow ? 0.9 : 0.45
             }
         }
+        Drift { // autumn leaves, falling past
+            kind: "leaf"
+            count: root.month >= 8 && root.month <= 10 ? 7 : 0
+            s: root.height / 60
+            sway: 14
+            fall: pane.height / 9
+            area: Qt.size(pane.width, pane.height)
+        }
+        Drift { // drops running down the glass
+            kind: "drop"
+            count: root.wet ? 5 : 0
+            s: root.height / 110
+            sway: 0
+            fall: pane.height / 14
+            area: Qt.size(pane.width, pane.height)
+        }
         Rectangle { // a flash now and then in a storm
             id: flash
             anchors.fill: parent
@@ -147,6 +206,7 @@ Item {
                 onTriggered: {
                     interval = 7000 + Math.random() * 9000;
                     bolt.restart();
+                    root.thunder();
                 }
             }
             SequentialAnimation {
@@ -202,15 +262,52 @@ Item {
         height: 8
         color: root.woodDark
     }
+    Shape { // the mouse hole, an arch in the skirting
+        x: root.holeX - width / 2
+        y: root.floorY - height + 2
+        width: root.height * 0.034
+        height: root.height * 0.04
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            strokeWidth: -1
+            fillColor: "#1e140e"
+            PathSvg {
+                readonly property real w: root.height * 0.034
+                readonly property real h: root.height * 0.04
+                path: `M 0 ${h} L 0 ${w / 2} A ${w / 2} ${w / 2} 0 0 1 ${w} ${w / 2} L ${w} ${h} Z`
+            }
+        }
+    }
+    Shape { // a sun patch on the floor, the window's light, its cross of bars in it
+        visible: root.sunny
+        anchors.fill: parent
+        opacity: 0.3
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            id: patch
+            strokeWidth: -1
+            fillColor: "#fff3c8"
+            readonly property real w: pane.width * 0.32
+            readonly property real top: root.floorY + 4
+            readonly property real low: root.floorY + (root.height - root.floorY) * 0.75
+            PathSvg { path: `M ${root.sunX - patch.w / 2} ${patch.top} L ${root.sunX + patch.w / 2} ${patch.top} L ${root.sunX + patch.w * 0.7} ${patch.low} L ${root.sunX - patch.w * 0.7} ${patch.low} Z` }
+        }
+    }
     Rectangle { // the rug the cat comes home to
         x: parent.width * 0.3
         y: root.floorY + (root.height - root.floorY) * 0.22
         width: parent.width * 0.4
         height: (root.height - root.floorY) * 0.5
         radius: height / 2
-        color: Theme.c.cherry
-        opacity: 0.75
+        color: root.rugColor
+        opacity: 0.8
         border.width: 6
-        border.color: "#e8c890"
+        border.color: root.rug[1]
+    }
+    Rectangle { // the lamp off after dark: the room goes dim
+        anchors.fill: parent
+        color: "#0c0806"
+        opacity: !root.day && !root.lamp ? 0.4 : 0
+        Behavior on opacity { Anim { duration: Theme.anim.slow } }
     }
 }

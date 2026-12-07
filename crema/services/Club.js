@@ -151,6 +151,7 @@ add("placeRain", "Rainy day in", "Visit the cat's place while it rains", "placeR
 add("placeSnow", "Snowed in", "Visit the cat's place while it snows", "placeSnow", 1, 1);
 add("placeNight", "Lamp-lit", "Visit the cat's place after dark", "placeNight", 1, 0);
 add("placeSun", "Sunbeam", "Visit the cat's place on a clear day", "placeSun", 1, 0);
+add("placeRainbow", "Over the rainbow", "See a rainbow from the cat's place window, in the hour after rain", "placeRainbow", 1, 1);
 add("second", "Two's company", "Invite a second cat", "second", 1, 1);
 add("named", "What's in a name", "Name the cat", "named", 1, 0);
 // each regular: the first visit, the first heart, all five
