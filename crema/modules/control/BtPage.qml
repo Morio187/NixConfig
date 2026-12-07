@@ -47,9 +47,13 @@ ColumnLayout {
             d.pair();
         }
     }
+    // Stop only a search this page started: BlueZ refuses (and logs) stopping another client's search.
+    property bool searching: false
     function search(on: bool): void {
-        if (Bt.adapter && Bt.on && Bt.adapter.discovering !== on) // stopping a search that never ran logs a warning
-            Bt.adapter.discovering = on;
+        if (!Bt.adapter || !Bt.on || on === searching || (on && Bt.adapter.discovering))
+            return;
+        Bt.adapter.discovering = on;
+        searching = on;
     }
 
     spacing: Theme.gap
@@ -60,6 +64,8 @@ ColumnLayout {
     Connections {
         target: Bt
         function onOnChanged(): void {
+            if (!Bt.on)
+                root.searching = false; // the adapter dropped the search with the power
             root.search(true);
         }
     }
