@@ -66,7 +66,9 @@ Singleton {
         if (tinsOf(kind) < 1)
             return null;
         const pity = since(kind) >= S.PITY - 1;
-        const id = S.roll(kind, Math.random, since(kind), wish), wished = wish.includes(id);
+        // the café tin draws one in S.WEATHERED from the pool of the weather outside, while there is a reading
+        const pool = kind === "main" && Svc.Weather.ok && Math.random() < S.WEATHERED ? "wx-" + Svc.Weather.kind : kind;
+        const id = S.roll(pool, Math.random, since(kind), wish), wished = wish.includes(id);
         const t = S.tierOf[S.byId[id].tier];
         const shiny = Math.random() < 1 / S.SHINY;
         const isNew = shiny ? !hasShiny(id) : !has(id);
@@ -84,7 +86,7 @@ Singleton {
         else
             a.since = Object.assign({}, a.since, { [kind]: t.rank >= 3 ? 0 : since(kind) + 1 });
         Qt.callLater(save);
-        const r = { id, tier: t.id, kind, isNew, shiny, beans: got, xp, pity: pity && t.rank >= 3, wished };
+        const r = { id, tier: t.id, kind, pool, isNew, shiny, beans: got, xp, pity: pity && t.rank >= 3, wished };
         Svc.Club.drew(r);
         return r;
     }
@@ -130,12 +132,12 @@ Singleton {
         }
     }
     // a skin that comes without a tin (a secret, Club.qml)
-    function roast(id: string): bool { // the roastery: ROAST plain copies over the one kept for one shiny
+    function roast(id: string): bool { // the roastery: ROAST plain copies over the one kept for beans
         const r = S.roast(a.owned, a.shinies, id);
         if (!r)
             return false;
         a.owned = r.owned;
-        a.shinies = r.shinies;
+        earn(r.beans);
         Qt.callLater(save);
         return true;
     }

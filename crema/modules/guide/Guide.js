@@ -31,14 +31,14 @@ var sections = [
         { t: "Pet and boop", k: "", d: "Stroke it left and right with the pointer: it purrs, leans in and hearts rise. Pet it too long and it swats once. Click its nose for a boop." },
         { t: "Window walk", k: "", d: "Every 20 to 40 minutes it hops down and walks along the tops of your windows, then comes home. Any window change sends it straight back." },
         { t: "Visitors", k: "", d: "A bird, mouse or butterfly comes by every 10 to 25 minutes. Click one to greet it. One in twenty is the courier with a letter and a tin." },
-        { t: "Wardrobe and skins", k: "", d: "Right-click the cat, or the coat hanger in the control centre. 1,500 skins in tiers from Common to Mythic, one in 256 shiny. Tins arrive every 45 minutes at the desk; duplicates turn into beans." },
+        { t: "Wardrobe and skins", k: "", d: "Right-click the cat, or the coat hanger in the control centre. About 9,200 skins in tiers from Common to Insanity (one in ten million). Any tin can come out shiny, one in 256, and shinies glow. Tins arrive every 45 minutes at the desk; duplicates turn into beans. From cat level 100 many skins add a big move of their own." },
         { t: "Second cat and furniture", k: "", d: "From cat level 10 a second skin can nap beside it. Furniture from the Back room (yarn, box, lantern, balloon, crown) stands on the rim." }
     ] },
     { key: "club", icon: "local_cafe", title: "Café club", intro: "The cat's own window, with tins, quests and a collection. Open it from the wardrobe's link or a club ticket.", items: [
-        { t: "Tins", k: "", d: "Open the tins you have, or buy more with beans. Holiday tins come once a day during their week. A reel spins and lands on your new skin." },
+        { t: "Tins", k: "", d: "Open the tins you have, or buy more with beans. Holiday tins come once a day during their week. A quarter of café tins draw from the weather outside, 200 skins for each kind of weather. A reel spins and lands on your new skin." },
         { t: "Quests and today's order", k: "", d: "One small desk deed a day, like taking a screenshot or switching workspaces five times, and three barista quests a week. Each pays beans and XP." },
-        { t: "Collection and wishlist", k: "", d: "Every skin, owned or as a shadow. Wish for up to three to double their odds. Twelve secret skins appear only after a special deed. Roast 10 copies into a shiny, or take a photo of the cat." },
-        { t: "Sets and trade-in", k: "", d: "Finish a set of skins to unlock a new move. Trade five spare copies for one skin of the next tier you do not own yet." },
+        { t: "Collection and wishlist", k: "", d: "Every skin, owned or as a shadow. Wish for up to three to double their odds. Sixty secret skins appear only after a special deed. Roast 10 spare copies into beans, or take a photo of the cat." },
+        { t: "Sets and trade-in", k: "", d: "Finish a set of skins to unlock a new move. Trade five spare copies for one skin of the next tier you do not own yet, up to Mythic." },
         { t: "Accessories", k: "", d: "Hats, glasses and scarves bought once with beans, worn over any skin, in five colours." },
         { t: "Letters", k: "", d: "The courier brings letters from the regulars, one at a time. They are read here." },
         { t: "Back room", k: "", d: "Go fishing once an hour, count visits from the regulars, buy bar furniture, and from level 30 start over for a star." },

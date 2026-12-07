@@ -22,7 +22,7 @@ function perks(L) {
 const titleAt = L => titles.filter(t => t.lv <= L).pop().name;
 
 // XP for a tin's draw; a duplicate gives half, with its beans
-const xpOf = { common: 5, uncommon: 8, rare: 15, epic: 30, legendary: 80, mythic: 200 };
+const xpOf = { common: 5, uncommon: 8, rare: 15, epic: 30, legendary: 80, mythic: 200, insanity: 5000 };
 
 // the bean jar: each Monday the beans that sat in it all week grow 10%, up to 300
 const jarCap = 300;
@@ -54,12 +54,18 @@ for (const [t, a, b] of [["common", "Plain and simple", "The whole menu"], ["unc
     add("first-" + t, a, `Draw your first ${t[0].toUpperCase() + t.slice(1)} skin`, "t-" + t, 1, ["common", "uncommon"].includes(t) ? 0 : ["rare", "epic"].includes(t) ? 1 : 3);
     add("ten-" + t, b, `Collect 10 ${t[0].toUpperCase() + t.slice(1)} skins`, "t-" + t, 10, ["common", "uncommon", "rare"].includes(t) ? 1 : t === "epic" ? 2 : 4);
 }
+add("first-insanity", "One in ten million", "Draw an Insanity skin", "t-insanity", 1, 4);
 const poolName = { main: "Café", streak: "Streak", halloween: "Halloween", christmas: "Christmas", valentine: "Valentine's", easter: "Easter",
     newyear: "New Year's Eve", lunar: "Lunar New Year", midsummer: "Midsummer", birthday: "Birthday" };
 for (const p in poolName) {
     add("pool-first-" + p, `${poolName[p]} debut`, `Draw a skin from the ${poolName[p]} tin`, "p-" + p, 1, 0);
     // the two long pool names would elide on the achievement card
     add("pool-all-" + p, `${{ newyear: "New Year", lunar: "Lunar year" }[p] ?? poolName[p]} complete`, `Collect every skin of the ${poolName[p]} tin`, "pc-" + p, 1, 4);
+}
+// the café tin's weather pools (Skins.js WX)
+for (const [k, n] of [["clear", "Clear skies"], ["partly", "Sun and cloud"], ["cloudy", "Cloudy"], ["fog", "Fog"], ["drizzle", "Drizzle"], ["rain", "Rain"], ["snow", "Snow"], ["storm", "Thunderstorm"]]) {
+    add("wx-first-" + k, `${n} debut`, `Draw a ${n.toLowerCase()} skin from the café tin in that weather`, "p-wx-" + k, 1, 0);
+    add("wx-all-" + k, `${n} complete`, `Collect every ${n.toLowerCase()} skin`, "pc-wx-" + k, 1, 4);
 }
 ladder("shinies", [1, 5, 10, 25], ["Something shiny", "Magpie", "Glitter", "Disco ball"], "Draw # shiny skins");
 ladder("pets", [1, 100, 1000, 5000, 10000], ["Hello, cat", "Good cat", "Best friends", "Inseparable", "Ten thousand pets"], "Pet the cat # times");
@@ -68,7 +74,7 @@ ladder("rare", [1, 10], ["Special delivery", "On first-name terms"], "Meet the c
 ladder("catLevel", [5, 10, 15, 20, 25, 30], ["Kitten no more", "Clever cat", "Trickster", "Show cat", "Star of the show", "Crowned"], "Raise the cat to level #");
 ladder("level", [5, 10, 25, 50, 75, 100], ["Barista", "Head barista", "Cupper", "Coffee legend", "The bean itself", "Crema"], "Reach account level #");
 ladder("best", [7, 14, 30, 60, 100, 365], ["A week straight", "Fortnight", "A month of mornings", "Two months", "Hundred days", "A year of coffee"], "Open the café # days in a row");
-ladder("sets", [1, 5, 10, 25, 50, 99], ["Matching set", "Coordinated", "Curated", "Archivist", "Completionist", "Every set"], "Complete # sets");
+ladder("sets", [1, 5, 10, 25, 50, 99], ["Matching set", "Coordinated", "Curated", "Archivist", "Completionist", "Set ninety-nine"], "Complete # sets");
 ladder("themes", [1, 3, 6], ["Redecorated", "Interior designer", "Every room"], "Own # café themes");
 ladder("earned", [100, 1000, 5000, 10000, 50000], ["Tip jar", "Savings", "Bean counter", "Ten thousand beans", "Bean empire"], "Earn # beans in all");
 ladder("deskHours", [10, 100, 500, 1000, 2500], ["Opening shift", "Full-timer", "Old hand", "Fixture", "Part of the furniture"], "Spend # hours at the counter");
@@ -88,7 +94,8 @@ add("grumpy", "Cold shoulder", "Leave the cat grumpy", "grumpy", 1, 0);
 add("buy", "Shopkeeper", "Buy 10 tins with beans", "buys", 10, 1);
 add("holidayBuy", "Seasonal splurge", "Buy a holiday tin", "holidayBuys", 1, 0);
 add("birthday", "Many happy returns", "Set your birthday", "birthday", 1, 0);
-add("legendShiny", "Gilded legend", "Draw a shiny Legendary or Mythic", "shinyLegend", 1, 4);
+add("legendShiny", "Gilded legend", "Draw a shiny Legendary, Mythic or Insanity skin", "shinyLegend", 1, 4);
+add("sets-all", "Every set", "Complete all 285 sets", "sets", 285, 4);
 
 const achById = {};
 ach.forEach(a => achById[a.id] = a);

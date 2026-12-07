@@ -84,7 +84,7 @@ ColumnLayout {
                     color: S.tierOf[root.skin.tier].c
                 }
                 Txt {
-                    text: `${S.tierOf[root.skin.tier].name} · ` + (root.riddle ? "Secret · no tin drops it" : `${S.tins.find(t => t.id === root.skin.pool).name} · ${S.odds(root.skin.id, Svc.Wardrobe.wish)}` + (root.wished ? ` · wished, ${S.WISHED}×` : ""))
+                    text: `${S.tierOf[root.skin.tier].name} · ` + (root.riddle ? "Secret · no tin drops it" : `${S.poolName(root.skin.pool)} · ${S.odds(root.skin.id, Svc.Wardrobe.wish)}` + (root.wished ? ` · wished, ${S.WISHED}×` : ""))
                     color: Theme.c.inkSoft
                     font.pixelSize: Theme.size.small
                 }
@@ -113,7 +113,7 @@ ColumnLayout {
                 }
                 ClubButton { // the roastery
                     visible: root.won && !root.riddle
-                    text: `Roast ${S.ROAST} → shiny`
+                    text: `Roast ${S.ROAST} → ${S.roastBeans(root.skin.id)} beans`
                     enabled: !!S.roast(Svc.Wardrobe.owned, Svc.Wardrobe.shinies, root.skin.id)
                     onClicked: Svc.Wardrobe.roast(root.skin.id)
                 }
@@ -144,7 +144,7 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 4
         Repeater {
-            model: S.tins.concat([S.secretPool])
+            model: S.tins.concat(S.weathers, [S.secretPool])
             Chip {
                 required property var modelData
                 text: modelData.name.replace(/ tin$/, "")

@@ -1,13 +1,18 @@
 const fs = require("fs");
+delete Array.prototype.flat; delete Array.prototype.flatMap; // the shell's JS engine (Qt V4) has neither
 const load = (p, names) => new Function(fs.readFileSync(p, "utf8").replace(".pragma library", "") + `;return {${names}}`)();
-const S = load(__dirname + "/../../modules/bar/Skins.js", "list,tiers,look,shadow,roll,odds,chance,byId,PITY,pools,tins,sets,holidaysOn,SHINY");
+const S = load(__dirname + "/../../modules/bar/Skins.js", "list,tiers,look,shadow,roll,odds,chance,byId,PITY,pools,tins,weathers,sets,holidaysOn,SHINY,tradeFor");
 const M = load(__dirname + "/../../modules/bar/CatMoves.js", "extra,props,reward");
 const assert = require("assert");
 const dupe = a => a.filter((x, i) => a.indexOf(x) !== i);
-const want = { main: 500, streak: 200 };
-for (const t of S.tins) {
+// five times the first catalogue, plus five Insanity skins a tin; 200 per weather, its five Insanity among them
+const want = { main: 2505, streak: 1005 };
+assert.deepStrictEqual(Object.keys(S.pools), S.tins.concat(S.weathers).map(t => t.id), "weather pools draw, weather is no tin");
+assert.strictEqual(S.weathers.length, 8);
+for (const t of S.tins.concat(S.weathers)) {
   const ps = S.list.filter(s => s.pool === t.id);
-  assert.strictEqual(ps.length, want[t.id] ?? 100, t.id + " count");
+  assert.strictEqual(ps.length, want[t.id] ?? (t.id.startsWith("wx-") ? 200 : 505), t.id + " count");
+  assert.strictEqual(ps.filter(s => s.tier === "insanity").length, 5, t.id + " insanity");
   const per = {}; ps.forEach(s => per[s.tier] = (per[s.tier] ?? 0) + 1);
   console.log(t.id.padEnd(10), ps.length, JSON.stringify(per));
   assert.deepStrictEqual(dupe(ps.map(s => s.name)), [], t.id + " dupe names");
@@ -31,6 +36,8 @@ const check = (l, id) => {
   assert(!l.fx.glow || col.test(l.fx.glow), id + " glow " + l.fx.glow);
   assert(!l.fx.spark || M.props[l.fx.spark] || ["sparkle","snow","leaf","petal"].includes(l.fx.spark), id + " spark " + l.fx.spark);
   for (const n of l.moves) assert(M.extra[n], id + " move " + n);
+  assert(!l.bigMove || M.extra[l.bigMove], id + " big move " + l.bigMove);
+  assert(!l.shiny || l.fx.glow, id + " shiny without a glow");
 };
 for (const s of S.list) {
   assert(s.tags.length > 0, s.id + " untagged");
@@ -41,12 +48,15 @@ for (const s of S.list) {
 }
 // distribution and pity, per pool
 let r = 1; const rand = () => (r = (r * 16807) % 2147483647) / 2147483647;
-for (const pool of ["main", "streak", "lunar"]) {
+for (const pool of ["main", "streak", "lunar", "wx-rain"]) {
   const got = {}; const N = 3e5;
   for (let i = 0; i < N; i++) { const s = S.byId[S.roll(pool, rand, 0)]; assert.strictEqual(s.pool, pool); got[s.tier] = (got[s.tier] ?? 0) + 1; }
-  for (const t of S.tiers) assert(Math.abs(got[t.id] / N - t.p) < 0.004, pool + " " + t.id + " " + got[t.id] / N);
-  for (let i = 0; i < 2000; i++) assert(["epic","legendary","mythic"].includes(S.byId[S.roll(pool, rand, 39)].tier));
+  for (const t of S.tiers) assert(Math.abs((got[t.id] ?? 0) / N - t.p) < 0.004, pool + " " + t.id + " " + (got[t.id] ?? 0) / N);
+  for (let i = 0; i < 2000; i++) assert(["epic","legendary","mythic","insanity"].includes(S.byId[S.roll(pool, rand, 39)].tier));
 }
+assert.strictEqual(S.tiers.find(t => t.id === "insanity").p, 1e-7);
+assert.strictEqual(S.tradeFor("mythic", {}, Math.random), null, "no trade reaches Insanity");
+assert(S.list.filter(s => s.bigMove).length >= 100, "big moves for level 100");
 // sets: none empty, rewards real
 for (const st of S.sets) {
   assert(st.skins.length >= 2, st.id + " has " + st.skins.length);

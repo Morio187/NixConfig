@@ -45,7 +45,7 @@ ColumnLayout {
             onClicked: root.pool = ""
         }
         Repeater {
-            model: S.tins.filter(t => S.sets.some(st => st.pool === t.id))
+            model: S.tins.concat(S.weathers).filter(t => S.sets.some(st => st.pool === t.id))
             Chip {
                 required property var modelData
                 text: modelData.name.replace(/ tin$/, "")

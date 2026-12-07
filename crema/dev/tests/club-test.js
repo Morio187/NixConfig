@@ -22,3 +22,6 @@ assert.strictEqual(seen.size, Q.quests.length, "every quest comes up");
 assert.strictEqual(Q.quests.find(q=>q.id==="desk").desc, "Spend 10 hours at the desk");
 console.log("quests", a.map(q=>q.id).join(","), "|", c.map(q=>q.id).join(","));
 }
+// "Every set" names the number of sets
+{ const Sk = new Function(require("fs").readFileSync(__dirname + "/../../modules/bar/Skins.js", "utf8").replace(".pragma library", "") + ";return {sets}")();
+  assert.strictEqual(C.ach.find(a => a.id === "sets-all").n, Sk.sets.length, "sets-all out of date"); }

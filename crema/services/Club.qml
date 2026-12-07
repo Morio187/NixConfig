@@ -68,10 +68,10 @@ Singleton {
         const mine = S.list.filter(k => o[k.id]);
         for (const t of S.tiers)
             s["t-" + t.id] = mine.filter(k => k.tier === t.id).length;
-        for (const tn of S.tins) {
-            const n = mine.filter(k => k.pool === tn.id).length;
-            s["p-" + tn.id] = n;
-            s["pc-" + tn.id] = n === S.list.filter(k => k.pool === tn.id).length ? 1 : 0;
+        for (const id in S.pools) { // the tins and the weather pools
+            const n = mine.filter(k => k.pool === id).length;
+            s["p-" + id] = n;
+            s["pc-" + id] = n === S.tiers.reduce((x, t) => x + S.pools[id][t.id].skins.length, 0) ? 1 : 0;
         }
         return Object.assign(s, {
             opened: w.opened, count: w.count, earned: w.earned, worn: w.worn.length,
@@ -214,9 +214,9 @@ Singleton {
         const h = new Date().getHours();
         if (r.pity)
             count("pity", 1, true);
-        if (r.shiny && ["legendary", "mythic"].includes(r.tier))
+        if (r.shiny && ["legendary", "mythic", "insanity"].includes(r.tier))
             count("shinyLegend", 1, true);
-        if (Svc.Wardrobe.opened <= 10 && ["epic", "legendary", "mythic"].includes(r.tier))
+        if (Svc.Wardrobe.opened <= 10 && ["epic", "legendary", "mythic", "insanity"].includes(r.tier))
             count("lucky", 1, true);
         if (h >= 2 && h < 5)
             count("night", 1, true);

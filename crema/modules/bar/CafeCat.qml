@@ -245,7 +245,7 @@ Item {
     }
 
     // one of the 64 (or, six times in ten, the 63), every 12–30 s; never while locked or in game mode.
-    // A skin with tricks of its own does one of them about one time in three.
+    // A skin with tricks of its own does one of them about one time in three (its big one too, once the cat is level 100).
     // The bar's own cat also does its club moves: a set's reward about one time in eight, a mood one in seven, a learnt trick one in eight.
     Timer {
         interval: 12000 + Math.random() * 18000
@@ -255,7 +255,8 @@ Item {
             const ctx = { month: d.getMonth(), hour: d.getHours(), music: Players.active?.isPlaying ?? false, weather: Weather.kind, cold: Weather.ok && Weather.temp < 3, day: Weather.day, at: root.spots };
             const fresh = m => m && !root.recent.includes(m.n);
             const named = n => M.extra[n] ?? M.moves.find(m => m.n === n);
-            const own = root.lk.moves.map(n => M.extra[n]).filter(fresh);
+            const big = root.club && Club.catLevel >= 100 && root.lk.bigMove ? [root.lk.bigMove] : []; // a skin's big move, from cat level 100
+            const own = root.lk.moves.concat(big).map(n => M.extra[n]).filter(fresh);
             // the club's: tricks learnt by level, moods, and the rewards of the sets turned on
             const learnt = root.club ? Club.learnt.map(named).filter(fresh) : [];
             const moody = !root.club ? [] : M.mood[Club.mood < 40 ? "low" : Club.mood >= 65 ? "high" : ""]?.map(named).filter(fresh) ?? [];

@@ -1,23 +1,26 @@
 .pragma library
 
-// The café cat's wardrobe: 300 looks won from tins (Wardrobe.qml, WardrobePage.qml). A look is a set of
+// The café cat's wardrobe: about 9,200 looks won from tins (Wardrobe.qml, WardrobePage.qml). A look is a set of
 // colours, ears, a tail and marks laid on the rig CafeCat.qml draws, plus effects and the moves of its own
 // that join the cat's random draw (CatMoves.js `extra`). The further a look is from the house cat, the rarer:
 // recolours are common, patterns uncommon, gear rare, other animals epic, animals with tricks legendary,
 // and the mythics carry wings, nine tails or glitches. A few weigh far less than the rest of their tier.
+// Insanity is one tin in ten million: five per tin and five per weather pool, each with a grand finale.
 
 const tiers = [
-    { id: "common", name: "Common", p: 0.52, c: "#9c8a78", beans: 1 },
+    { id: "common", name: "Common", p: 0.52 - 1e-7, c: "#9c8a78", beans: 1 },
     { id: "uncommon", name: "Uncommon", p: 0.26, c: "#6b9a4b", beans: 2 },
     { id: "rare", name: "Rare", p: 0.13, c: "#4b84b6", beans: 5 },
     { id: "epic", name: "Epic", p: 0.065, c: "#9159b8", beans: 15 },
     { id: "legendary", name: "Legendary", p: 0.02, c: "#d49a2a", beans: 40 },
-    { id: "mythic", name: "Mythic", p: 0.005, c: "#d64541", beans: 100 }
+    { id: "mythic", name: "Mythic", p: 0.005, c: "#d64541", beans: 100 },
+    { id: "insanity", name: "Insanity", p: 1e-7, c: "#e8308c", beans: 5000 }
 ];
 const tierOf = {};
 tiers.forEach((t, i) => { t.rank = i; tierOf[t.id] = t; });
 const PITY = 40;     // the 40th tin since the last Epic or better is one
 const TIN = 25;      // beans a tin costs
+const WEATHERED = 0.25; // share of café tins drawn from the weather outside (Wardrobe.qml)
 
 // ---- colour ----
 function rgb(h) {
@@ -29,9 +32,14 @@ function rgb(h) {
 function hex(a) {
     return "#" + a.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("");
 }
+const mixed = Object.create(null); // the same palette colours mix thousands of times while the catalogue is built (a Map is slower in Qt's engine)
 function mix(a, b, t) {
+    const k = a + b + t;
+    const m = mixed[k];
+    if (m !== undefined)
+        return m;
     const x = rgb(a), y = rgb(b);
-    return hex(x.map((v, i) => v + (y[i] - v) * t));
+    return mixed[k] = hex(x.map((v, i) => v + (y[i] - v) * t));
 }
 const darker = (c, t) => mix(c, "#24160c", t);
 const lighter = (c, t) => mix(c, "#fff6ec", t);
@@ -140,6 +148,10 @@ const themeTags = {
     stage: "DJ|Rock star|Jester|Lantern cat|Royal lion|Sakura red panda",
     elements: "Storm wolf|Firefly|Frost fox|Ember tiger|Crystal|Golden|Phoenix"
 };
+const themesOf = Object.create(null); // name -> its themes, split once rather than for every skin added
+for (const k in themeTags)
+    for (const n of themeTags[k].split("|"))
+        themesOf[n] = (themesOf[n] ?? []).concat(k);
 // every skin belongs to a tin (its pool) and carries theme tags, which the sets (below) are made of;
 // skins outside the main tin get the pool in their id
 let POOL = "main", TAGS = [];
@@ -149,7 +161,7 @@ function block(pool, tags) {
 }
 function add(tier, name, spec, w, tags) {
     const id = list.length === 0 ? "house" : (POOL === "main" ? "" : POOL + "-") + slug(name);
-    const theme = POOL === "main" ? Object.keys(themeTags).filter(k => themeTags[k].split("|").includes(name)) : [];
+    const theme = POOL === "main" ? themesOf[name] ?? [] : [];
     const t = TAGS.concat(tags ?? [], theme);
     const s = Object.assign({ id, name, tier, w: w ?? 10, pool: POOL, tags: t.length ? t : [tier] }, spec);
     list.push(s);
@@ -697,6 +709,381 @@ H.forEach((h, hi) => {
     h.mythics.forEach(([n, s]) => add("mythic", n, s));
 });
 block("main", []);
+
+// ---- the 5× catalogue: generated families on top of the hand-made ones, then the weather pools ----
+// Pun names wink at films (tag reel), TV (screen) and games (arcade) without using a title. Pun skins carry a move
+// of their own and a bigMove the cat learns for them at cat level 100 (CafeCat.qml).
+const OLD = list.length; // skins before the 5×: the first Mythics set keeps to these
+// add candidates in order until n skins of the tier are in; a name already in the pool is skipped
+function fill(tier, n, cands) {
+    let k = 0;
+    for (const [name, spec, tags, w] of cands) {
+        if (k === n)
+            break;
+        if (byId[(POOL === "main" ? "" : POOL + "-") + slug(name)])
+            continue;
+        add(tier, name, spec, w, tags);
+        k++;
+    }
+    if (k < n)
+        throw new Error(`Skins: ${POOL} ${tier} has ${k} of ${n}`); // the tests catch it before the shell does
+}
+const tone = (c, t) => t > 0 ? lighter(c, t) : darker(c, -t);
+// a named part: a species, a pattern or a piece of gear, in fur f and accent a
+const part = (k, f, a) => sp[k] ? (k === "bunny" ? sp.bunny(f) : sp[k](f, a, darker(a, 0.5))) : pat[k] ? pat[k](a, darker(a, 0.5)) : gear[k](a, lighter(a, 0.5));
+// a pun row: [name, fur, accent, "part+part", spark, move, bigMove]
+function pun([name, f, a, parts, spark, move, big], tags, fx) {
+    const s = parts.split("+").filter(k => k).reduce((o, k) => merge(o, part(k, f, a)), { fur: f });
+    return [name, merge(s, { fx: Object.assign({ spark }, fx), moves: [move], bigMove: big }), tags];
+}
+// round-robin over lists of candidates, so a family short of names doesn't crowd the rest out
+const flatMap = (a, f) => [].concat(...a.map(f)); // the shell's JS engine has no Array.flat or flatMap
+const weave = (...ls) => [].concat(...Array.from({ length: Math.max(...ls.map(l => l.length)) }, (_, i) => ls.map(l => l[i]).filter(x => x)));
+// the five Insanity looks of a tin, on any base spec
+const wildFx = [
+    (c) => ({ fx: { hue: true, glow: lighter(c, 0.4) } }),
+    (c) => ({ fx: { glow: c, float: true } }),
+    (c) => ({ fx: { glow: "#f0f0ff", float: true, spark: "star" } }),
+    (c) => ({ fx: { glitch: true, hue: true } }),
+    (c) => merge(gear.halo("#ffe8a0"), { fx: { glow: "#ffe8a0", float: true } })
+];
+const wildNames = ["Infinite", "Primordial", "Celestial", "Paradox", "Ascended"];
+const wild = (base, c, i, spark, move) => merge(merge(i === 1 ? recolour(base, darker(c, 0.4)) : base, { fx: { spark } }), merge(wildFx[i](c), { moves: [move], bigMove: "grand finale" }));
+// a winged or horned beast for the mythics, in colour c
+const beasts = [
+    ["dragon", c => merge(gear.horns(lighter(c, 0.4)), { back: [{ f: darker(c, 0.2), d: WING }], tail: { w: 3.6 }, moves: ["breathes fire"] })],
+    ["phoenix", c => ({ back: [{ f: lighter(c, 0.2), d: FEATHER }], fx: { spark: "ember", float: true }, moves: ["rises from the ashes"] })],
+    ["griffin", c => ({ ear: "tuft", back: [{ f: lighter(c, 0.3), d: FEATHER }], moves: ["takes flight"] })],
+    ["kirin", c => merge(gear.horns(lighter(c, 0.5)), { fx: { glow: lighter(c, 0.45) }, moves: ["horn sparkle"] })],
+    ["wyrm", c => merge(pat.ticked(darker(c, 0.3)), { tail: { w: 4.6 }, moves: ["opens a portal"] })]
+];
+const gearName = { beanie: "beanie", scarf: "scarf", bowtie: "bow tie", beret: "beret", cap: "cap", tophat: "top hat", tie: "tie", headband: "headband", bell: "bell", ribbon: "ribbon",
+    monocle: "monocle", circlet: "circlet", gemcollar: "gem collar", laurel: "laurel", medal: "medal", earring: "earring", tiara: "tiara", halo: "halo", chain: "chain", crown: "crown",
+    straw: "straw hat", shades: "shades", flowers: "flower crown", bandana: "bandana", glasses: "glasses", earmuffs: "earmuffs", headphones: "headphones", lantern: "lantern",
+    jumper: "jumper", cape: "cape", horns: "horns", bigbow: "big bow" };
+
+// main · common: coffee origins, spices and blooms, each in a dozen tones
+const origins = [["Ethiopian", "#8a5a3a"], ["Kenyan", "#7a3a2a"], ["Colombian", "#6a4428"], ["Brazilian", "#9a6a3a"], ["Sumatran", "#4a3424"], ["Guatemalan", "#7a4a30"], ["Yemeni", "#8a4a2a"],
+    ["Kona", "#a8784a"], ["Costa Rican", "#6a3a22"], ["Rwandan", "#8a3a3a"], ["Peruvian", "#9a7448"], ["Honduran", "#5a3a26"], ["Panama", "#b08050"], ["Burundi", "#7a4a3a"], ["Java", "#4a3020"],
+    ["Mexican", "#a06a40"], ["Nicaraguan", "#6a4a34"], ["Ugandan", "#5a3220"], ["Tanzanian", "#8a6040"], ["Salvadoran", "#7a5434"]];
+const processes = [["washed", 0.3], ["natural", -0.1], ["honey", 0.15], ["anaerobic", -0.25], ["light roast", 0.42], ["medium roast", 0], ["dark roast", -0.4], ["cold brew", -0.2],
+    ["pour-over", 0.22], ["French press", -0.15], ["espresso", -0.32], ["ristretto", 0.08]];
+const spices = [["Cinnamon", "#a0582a"], ["Cardamom", "#a8a070"], ["Nutmeg", "#8a5a3a"], ["Clove", "#5a3424"], ["Ginger", "#d0903a"], ["Vanilla", "#f0e0b8"], ["Saffron", "#e0a020"],
+    ["Anise", "#6a5040"], ["Maple", "#b8703a"], ["Honey", "#d8a040"], ["Molasses", "#3a2418"], ["Hazelnut", "#a07850"], ["Almond", "#e0c8a0"], ["Cocoa", "#5a3a2a"], ["Mint", "#a8d8b8"],
+    ["Orange", "#e8883a"], ["Cherry", "#a83040"], ["Coconut", "#f2ece0"], ["Toffee", "#b8804a"], ["Pistachio", "#b8c888"]];
+const treats = [["bun", 0.25], ["biscuit", 0.1], ["cake", 0.35], ["latte", 0.45], ["swirl", -0.1], ["crumble", -0.2], ["loaf", 0.05], ["tart", -0.3], ["cookie", 0.18], ["fudge", -0.38],
+    ["scone", 0.3], ["roll", -0.05]];
+const blooms = [["Rose", "#d87a8a"], ["Lilac", "#b8a0d0"], ["Peony", "#f0a0b8"], ["Tulip", "#e05a5a"], ["Iris", "#6a6ab8"], ["Poppy", "#d8402a"], ["Marigold", "#e8a030"], ["Violet", "#8a5ab0"],
+    ["Daffodil", "#f0d050"], ["Orchid", "#c870c0"], ["Magnolia", "#f0d8d0"], ["Camellia", "#d8506a"], ["Dahlia", "#a8304a"], ["Aster", "#9a8ad0"], ["Heather", "#a87a9a"], ["Foxglove", "#c880b0"],
+    ["Bluebell", "#7a8ad8"], ["Clover", "#d8a0b8"], ["Thistle", "#9a7ab0"], ["Lotus", "#f0b8c8"]];
+const forms = [["petal", 0.3], ["bud", -0.15], ["bloom", 0], ["meadow", -0.3], ["posy", 0.15], ["garland", -0.08], ["dew", 0.42], ["blush", 0.22], ["stem", -0.22], ["wreath", -0.36],
+    ["bouquet", 0.08], ["leaf", -0.42]];
+const family = (names, mods, tag) => flatMap(names, ([n, c]) => mods.map(([m, t]) => [n + " " + m, { fur: tone(c, t) }, [tag]]));
+fill("common", 600, weave(family(origins, processes, "origin"), family(spices, treats, "spice"), family(blooms, forms, "bloom")));
+
+// main · uncommon: the sixty coats above in nine mixed patterns
+const coats60 = origins.concat(spices, blooms);
+const combos = [
+    ["harlequin", c => merge(merge({ fur: W, shade: "#d8ccbc" }, pat.van(c)), pat.spots(c))],
+    ["masked", c => merge({ fur: c }, pat.mask(darker(c, 0.45)))],
+    ["mitted", c => merge(merge({ fur: c }, pat.socks()), pat.blaze())],
+    ["smoke", c => merge({ fur: darker(c, 0.3) }, pat.ticked(lighter(c, 0.25)))],
+    ["lynx point", c => merge(merge({ fur: lighter(c, 0.6) }, pat.point(c)), pat.tabby(darker(c, 0.2)))],
+    ["caliby", c => merge(merge({ fur: W }, pat.calico(c, darker(c, 0.5))), pat.tabby(darker(c, 0.3)))],
+    ["torbie", c => merge(merge({ fur: c }, pat.tortie(darker(c, 0.45))), pat.tabby(darker(c, 0.3)))],
+    ["blaze tuxedo", c => merge(merge({ fur: darker(c, 0.4) }, pat.tuxedo()), pat.blaze())],
+    ["ghost tabby", c => merge({ fur: lighter(c, 0.3) }, pat.tabby(lighter(c, 0.1)))]
+];
+fill("uncommon", 480, weave(...combos.map(([k, mk]) => coats60.map(([n, c]) => [n + " " + k, mk(c), [k.replace(" ", "")]]))));
+
+// main · rare: thirty-five outfits in seven trades, on thirteen coats
+const outfits = [
+    ["harbour", "#2e4a7a", [["harbour pilot", "cap", "scarf"], ["deckhand", "beanie", "bandana"], ["lighthouse keeper", "earmuffs", "scarf"], ["harbour master", "cap", "tie"], ["sailor", "beret", "bowtie"]]],
+    ["alpine", "#c0392b", [["ski bum", "beanie", "shades"], ["mountaineer", "headband", "scarf"], ["chalet host", "earmuffs", "bell"], ["alpine guide", "cap", "bandana"], ["snowshoer", "earmuffs", "shades"]]],
+    ["atelier", "#8a4a8a", [["painter", "beret", "apron"], ["sculptor", "headband", "apron"], ["tailor", "glasses", "tie"], ["milliner", "tophat", "ribbon"], ["designer", "shades", "bigbow"]]],
+    ["parlour", "#d8a030", [["card sharp", "tophat", "bowtie"], ["dealer", "cap", "tie"], ["magician", "tophat", "cape"], ["socialite", "tiara", "chain"], ["dowager", "bonnet", "chain"]]],
+    ["orchestra", "#7a2a3a", [["conductor", "glasses", "bowtie"], ["cellist", "beret", "scarf"], ["drummer", "headphones", "bandana"], ["soprano", "flowers", "bigbow"], ["pianist", "glasses", "tie"]]],
+    ["meadow", "#6a9a4a", [["beekeeper", "straw", "scarf"], ["shepherd", "straw", "bell"], ["botanist", "glasses", "flowers"], ["meadow picnic", "straw", "bigbow"], ["hayrider", "cowboy", "bandana"]]],
+    ["lodge", "#7a4a2a", [["trapper", "beanie", "scarf"], ["woodcutter", "cap", "bandana"], ["fireside reader", "glasses", "scarf"], ["innkeeper", "apron", "bowtie"], ["lodge cook", "toque", "apron"]]]
+];
+const coats13 = tenCoats.concat([["Smoke", "#4a4a52"], ["Fawn", "#d8b898"], ["Silver", "#b8b8c0"]]);
+const gearOn = (g, c) => gear[g](c, lighter(c, 0.5));
+fill("rare", 420, weave(...flatMap(outfits, ([tag, c, os]) => os.map(([o, g1, g2]) =>
+    coats13.map(([n, f]) => [n + " " + o, merge(merge({ fur: f }, gearOn(g1, c)), gearOn(g2, c)), [tag]])))));
+
+// main · epic: thirty animals in ten jobs
+const roster30 = roster.concat([["seal", () => sp.seal("#8a8a90", "#6a6a72")], ["badger", () => sp.badger("#6a6a6a", W)], ["cheetah", () => sp.cheetah("#e0b060", "#2a2018")],
+    ["jaguar", () => sp.jaguar("#d8a050", "#2a2018")], ["ferret", () => sp.ferret("#c8a878", "#5a4430", "#3a2a1e")], ["capybara", () => sp.capybara("#9a6a40")],
+    ["leopard", () => sp.leopard("#d8b070", "#3a2a1a")], ["lion", () => sp.lion("#d8a050")]]);
+const jobs = [["barista", [["apron", "#3a7a5a"]]], ["chef", [["toque", "#f6efe4"]]], ["captain", [["cap", "#2e4a7a"], ["scarf", "#f6efe4"]]], ["dandy", [["tophat", "#2a2420"], ["monocle", "#d8a030"]]],
+    ["bard", [["beret", "#8a4a8a"], ["scarf", "#d8a030"]]], ["ranger", [["leafcrown", "#6a9a4a"], ["scarf", "#7a5a3a"]]], ["cowpoke", [["cowboy", "#8a5a2a"], ["bandana", "#c0392b"]]],
+    ["rocker", [["headphones", "#c0392b"], ["shades", "#2a2420"]]], ["monarch", [["crown", "#d8a030"], ["cape", "#8a2a3a"]]], ["sage", [["glasses", "#2a2420"], ["bowtie", "#3a5a8a"]]]];
+fill("epic", 280, weave(...jobs.map(([j, gs]) => roster30.map(([n, mk]) => [cap1(j) + " " + n, gs.reduce((o, [g, c]) => merge(o, gearOn(g, c)), mk()), [j]]))));
+
+// main · puns for the legendary and mythic tiers
+const reel = [
+    ["Lord of the Rinds", "#c8a060", "#d8a030", "circlet+cape", "sparkle", "casts a spell", "opens a portal", 1],
+    ["Purrassic Park", "#6a8a4a", "#c8b070", "horns", "leaf", "roar", "breathes fire", 1],
+    ["Star Paws", "#e8dcc8", "#3a5a9a", "cape+headband", "star", "charges", "takes flight", 1],
+    ["The Catrix", "#1a1a1a", "#3ac060", "shades+cape", "sparkle", "glitches out", "somersault", 1],
+    ["Furzen", "#e0f0f8", "#7ab8e0", "tiara", "snow", "snow flurry", "wish star", 1],
+    ["The Lyin' King", "#d8a050", "#8a4a1e", "lion+crown", "sun", "roar", "crowns itself", 1],
+    ["Bread Runner", "#2a2a3a", "#e05a8a", "shades+chain", "drop", "scans", "fades through the bar", 1],
+    ["Interstellatte", "#1a1a2a", "#e8e0f0", "halo", "star", "floats off", "opens a portal", 1],
+    ["Catatouille", "#8a8a90", "#f6efe4", "mouse+toque", "croissant", "juggles beans", "takes a bow"],
+    ["Mewception", "#4a4a52", "#c8c8d0", "tie+chain", "gear", "spins on the spot", "opens a portal"],
+    ["Jumeownji", "#7a5a2a", "#3a6a2a", "leopard+bandana", "leaf", "drums the bar", "war dance"],
+    ["The Meowtian", "#d86a3a", "#f6efe4", "headband", "dust", "balances a bean", "victory lap"],
+    ["Back to the Furture", "#b8b0a8", "#d8802a", "cap+shades", "bolt", "charges", "fades through the bar"],
+    ["The Godfurther", "#2a2420", "#c0392b", "tuxedo+bowtie+rose", "petal", "beckons", "crowns itself"],
+    ["Furry Road", "#c8803a", "#3a3a3a", "shades+bandana", "flame", "charges", "breathes fire"],
+    ["The Purrminator", "#3a3a40", "#d64541", "shades+chain", "gear", "scans", "reboot"],
+    ["Ghost Dusters", "#d8c8a0", "#d8802a", "cap+bandana", "ghost", "boo", "vanishes in smoke"],
+    ["Catanic", "#e8d8c8", "#2e4a7a", "gemcollar", "drop", "takes a bow", "floats off"],
+    ["Catsablanca", "#d8c8b0", "#4a3a2a", "cap+tie", "note", "sips tea", "blows a kiss"],
+    ["Purrates of the Caribbean", "#8a5a3a", "#c0392b", "bandana+earring", "coin", "spyglass", "somersault"],
+    ["The Princess Pride", "#e8c8a0", "#8a2a3a", "tiara+cape", "heart", "blows a kiss", "crowns itself"],
+    ["Groundcat Day", "#8a6a4a", "#d8a030", "hamster+scarf", "sun", "spins on the spot", "moonwalk"],
+    ["Bite Club", "#c8b8a8", "#c0392b", "bandana", "bubble", "charges", "war dance"],
+    ["Mean Purrls", "#f2c0d0", "#e8608a", "bigbow+heartglasses", "heart", "blows a kiss", "takes a bow"],
+    ["The Sound of Mewsic", "#c8a878", "#6a9a4a", "flowers+apron", "note", "spins on the spot", "drops a beat"],
+    ["Night at the Mewseum", "#5a4a3a", "#d8a030", "cap+tie", "star", "beckons", "fades through the bar"],
+    ["Ocean's Elevenses", "#3a3a40", "#d8a030", "tie+shades", "coin", "pulls a bean from its ear", "vanishes in smoke"],
+    ["Top Bun", "#c8a060", "#3a5a2a", "shades+cap", "croissant", "takes flight", "victory lap"],
+    ["Gravitea", "#f0f0f8", "#5a6a8a", "headphones", "cup", "floats off", "somersault"],
+    ["The Whining", "#6a4a3a", "#c0392b", "jumper", "z", "beckons", "fades through the bar"],
+    ["Ameowlie", "#2a2420", "#c0392b", "beret", "heart", "blows a kiss", "wish star"],
+    ["Twilatte", "#e8e0d8", "#8a2a3a", "fangs+cape", "sparkle", "shines", "takes flight"],
+    ["Meowlien", "#2a2a30", "#7ac060", "fangs", "drop", "glitches out", "vanishes in smoke"]
+];
+const screen = [
+    ["Game of Scones", "#d8d0c8", "#3a3a3a", "crown+cape", "flame", "breathes fire", "crowns itself", 1],
+    ["Stranger Strings", "#6a4a3a", "#d64541", "headphones", "bolt", "glitches out", "opens a portal", 1],
+    ["Doctor Mew", "#7a5a3a", "#2e4a7a", "scarf", "box", "vanishes in smoke", "opens a portal", 1],
+    ["Furturama", "#e08a3a", "#2a6ab8", "antlers", "gear", "reboot", "takes flight", 1],
+    ["House of the Flagon", "#f0e8e0", "#c0392b", "horns+cape", "ember", "breathes fire", "takes flight", 1],
+    ["Star Treat", "#d8b040", "#2a2420", "headband", "star", "spins on the spot", "wish star", 1],
+    ["The Coffice", "#c8b090", "#2e4a7a", "tie+glasses", "mug", "sneaks a sip", "takes a bow"],
+    ["Purrlock", "#3a3a40", "#8a6a4a", "scarf+monocle", "spyglass", "scans", "pulls a bean from its ear"],
+    ["Peaky Blenders", "#4a4a4a", "#2a2420", "cap+tie", "dust", "beckons", "charges"],
+    ["Downton Tabby", "#c8a070", "#2a2420", "tabby+bowtie", "cup", "sips tea", "takes a bow"],
+    ["Breaking Bread", "#c8b080", "#e8c030", "apron+glasses", "croissant", "pulls a shot", "vanishes in smoke"],
+    ["Barks and Recreation", "#c89060", "#3a7a5a", "cap+scarf", "leaf", "waves its tail", "victory lap"],
+    ["The Walking Bread", "#8a9a7a", "#5a4a3a", "bandana", "croissant", "moonwalk", "rises from the ashes"],
+    ["Westwhirled", "#c89060", "#8a5a2a", "cowboy+bandana", "gear", "reboot", "glitches out"],
+    ["The Bean", "#2a2a30", "#c0392b", "tie", "bean", "balances a bean", "juggles beans"],
+    ["Brooklyn Nine Lives", "#3a3a40", "#d8a030", "medal", "star", "high five", "victory lap"],
+    ["The Last Hairbender", "#e0a050", "#3a6ab8", "headband+ticked", "fluff", "spins on the spot", "leaf fall"],
+    ["The Sopurranos", "#3a3a3a", "#e8e0d0", "chain+shades", "coin", "beckons", "crowns itself"],
+    ["Gilmore Purrls", "#a87a5a", "#c0392b", "beanie+scarf", "mug", "sneaks a sip", "pulls a shot"],
+    ["The Whisker Files", "#5a5a60", "#7ac060", "tie+glasses", "star", "scans", "opens a portal"],
+    ["Furgo", "#f0f0f0", "#8a4a2a", "earmuffs+scarf", "snow", "snow flurry", "spins on the spot"],
+    ["True Defective", "#4a4440", "#6a5a4a", "tie+cap", "dust", "sulks", "fades through the bar"],
+    ["Mad Mew", "#c89870", "#2a2420", "tie+chain", "sparkle", "sips tea", "takes a bow"],
+    ["Twin Teaks", "#7a5a4a", "#c0392b", "cap", "mug", "sneaks a sip", "moonwalk"]
+];
+const arcade = [
+    ["Purrcraft", "#6a9a4a", "#7a5a3a", "ticked", "pebble", "juggles a pebble", "opens a portal", 1],
+    ["Feline Fantasy", "#f0f0f8", "#3a3a6a", "cape+chain", "sparkle", "casts a spell", "calls lightning", 1],
+    ["Purrtal", "#e8e8e8", "#3a8ad8", "headphones", "portal", "opens a portal", "somersault", 1],
+    ["Elden Purring", "#c8a878", "#d8a030", "circlet+cape", "ember", "casts a spell", "rises from the ashes", 1],
+    ["Hollow Kitten", "#1a1a1a", "#f6efe4", "horns+cape", "firefly", "charges", "somersault", 1],
+    ["Dark Scones", "#5a5a5a", "#d8802a", "chain+cape", "ember", "shines", "rises from the ashes", 1],
+    ["Breath of the Mild", "#e8c890", "#3a8a4a", "cap+bandana", "sparkle", "takes flight", "calls lightning", 1],
+    ["Meowtroid", "#e08a3a", "#c0392b", "headband", "bolt", "spins on the spot", "calls lightning", 1],
+    ["Catris", "#3a5ab8", "#e8c030", "tuxedo", "gem", "spins on the spot", "victory lap"],
+    ["Mortal Kombucha", "#e0c040", "#2a2420", "bandana+headband", "flame", "war dance", "breathes fire"],
+    ["Half-Latte", "#d88a3a", "#2a2a2a", "glasses", "foam", "pulls a shot", "charges"],
+    ["Star Brew Valley", "#c88a5a", "#6a9a4a", "straw+bandana", "leaf", "waves its tail", "wish star"],
+    ["Undertail", "#e8e0d0", "#d64541", "hearthead", "heart", "beckons", "takes a bow"],
+    ["Animal Crossaint", "#d8a868", "#6a9a4a", "leafcrown", "leaf", "waves its tail", "petal shower"],
+    ["Pac-Mew", "#f0d030", "#2a2420", "", "bean", "juggles beans", "victory lap"],
+    ["Spice Invaders", "#3ac060", "#2a2420", "horns", "star", "drums the bar", "glitches out"],
+    ["Street Biter", "#e8d0b0", "#c0392b", "headband", "bang", "war dance", "somersault"],
+    ["Kettle Gear Solid", "#7a7a6a", "#3a3a3a", "bandana", "box", "vanishes in smoke", "fades through the bar"],
+    ["Cod of War", "#d8d0c8", "#c0392b", "tabby", "fish", "war dance", "calls lightning"],
+    ["The Latte of Us", "#6a5a4a", "#3a6a3a", "beanie+bandana", "leaf", "sneaks a sip", "takes a bow"],
+    ["Red Bread Redemption", "#8a4a2a", "#c0392b", "cowboy+bandana", "dust", "charges", "victory lap"],
+    ["Mughead", "#f0e8e0", "#c0392b", "bowtie", "mug", "spins on the spot", "somersault"],
+    ["A Mug Us", "#c0392b", "#a8d8e8", "", "mug", "scans", "vanishes in smoke"],
+    ["Untitled Mouse Game", "#f6efe4", "#d8802a", "bell", "feather", "sneaks a sip", "charges"],
+    ["Catamari", "#6ac040", "#d64541", "crown", "star", "spins on the spot", "rainbow sneeze"],
+    ["Overbrewed", "#d8a868", "#c0392b", "toque+apron", "steam", "pulls a shot", "juggles beans"],
+    ["Disco Mewsium", "#6a5a5a", "#3a7a5a", "tie", "note", "drops a beat", "moonwalk"],
+    ["Catslevania", "#3a2a3a", "#8a2a3a", "chain+cape", "flame", "charges", "takes flight"],
+    ["Bioscone", "#a8c8d8", "#c8a040", "tophat", "bubble", "blows bubbles", "floats off"],
+    ["Grand Theft Tuna", "#5a5a5a", "#3a7a5a", "shades+chain", "fish", "sneaks a sip", "victory lap"]
+];
+const puns = [[reel, "reel"], [screen, "screen"], [arcade, "arcade"]];
+const punsOf = myth => weave(...puns.map(([rows, t]) => rows.filter(r => !!r[7] === myth).map(r => pun(r, [t], myth ? { glow: lighter(r[2], 0.45) } : {}))));
+// main · legendary: the puns, then ten elements in ten callings
+const elements = [["Ember", "#c8482a", "ember", "breathes fire"], ["Frost", "#9ac8e0", "snow", "snow flurry"], ["Tide", "#2a7a9a", "bubble", "blows bubbles"], ["Gale", "#b8c8c8", "leaf", "leaf fall"],
+    ["Thorn", "#5a7a3a", "petal", "petal shower"], ["Dusk", "#4a3a6a", "star", "vanishes in smoke"], ["Dawn", "#f0a878", "sun", "shines"], ["Storm", "#4a5260", "bolt", "calls lightning"],
+    ["Moss", "#6a8a4a", "firefly", "leaf fall"], ["Ash", "#6a6262", "dust", "fades through the bar"]];
+const callings = [["sage", ["glasses", "scarf"]], ["warden", ["cape"]], ["monk", ["knot"]], ["bard", ["beret"]], ["oracle", ["circlet"]], ["wanderer", ["headband", "scarf"]],
+    ["keeper", ["lantern"]], ["druid", ["antlers"]], ["alchemist", ["glasses", "apron"]], ["herald", ["laurel", "cape"]]];
+fill("legendary", 160, punsOf(false).concat(weave(...callings.map(([t, gs]) => elements.map(([e, c, spark, move]) =>
+    [e + " " + t, merge(gs.reduce((o, g) => merge(o, gearOn(g, lighter(c, 0.35))), { fur: c }), { fx: { spark, glow: lighter(c, 0.4) }, moves: [move] }), [e.toLowerCase()]])))));
+// main · mythic: the grandest puns, then eight skies in five beasts
+const skies = [["Comet", "#e8e0d0", "star", { float: true }], ["Nebula", "#6a4a9a", "sparkle", { hue: true }], ["Aurora", "#4ac8a0", "sparkle", { hue: true }], ["Eclipse", "#1a1820", "star", { glow: "#f0c060" }],
+    ["Solstice", "#f0a030", "sun", { glow: "#ffe0a0" }], ["Quasar", "#3a5ad0", "bolt", { float: true }], ["Zenith", "#f0f0f8", "star", { glow: "#f0f0ff" }], ["Nova", "#f06a4a", "ember", { float: true }]];
+fill("mythic", 60, punsOf(true).concat(weave(...beasts.map(([b, mk]) => skies.map(([n, c, spark, fx]) =>
+    [n + " " + b, merge(merge({ fur: c }, mk(c)), { fx: Object.assign({ spark, glow: lighter(c, 0.4) }, fx) }), ["cosmos"]])))));
+// main · insanity: one in ten million tins
+fill("insanity", 5, [
+    ["A Space Mewdyssey", { fur: "#101018", shade: "#202030", eye: "#f04040", stripes: false, fx: { glow: "#f0f0ff", float: true, spark: "star" }, moves: ["opens a portal"], bigMove: "grand finale" }, ["reel"]],
+    ["The Neverending Purry", { fur: "#f0c8e0", fx: { hue: true, spark: "rainbow", glow: "#ffe0f0" }, moves: ["wish star"], bigMove: "grand finale" }, ["reel"]],
+    ["Everything Everywhere All a Latte", merge({ fur: "#d8b088" }, { fx: { glitch: true, hue: true, spark: "sparkle" }, moves: ["glitches out"], bigMove: "grand finale" }), ["reel"]],
+    ["The Infinite Crema", merge(merge({ fur: "#c08550", shade: "#94603a" }, gear.halo("#ffe0a0")), { fx: { glow: "#ffe0a0", float: true, spark: "foam" }, moves: ["pulls a shot"], bigMove: "grand finale" }), []],
+    ["Godcat", merge(merge({ fur: "#f6efe4" }, gear.crown()), merge(gear.halo("#ffe8a0"), { fx: { glow: "#ffe8a0", float: true, spark: "sparkle" }, moves: ["crowns itself"], bigMove: "grand finale" })), []]
+]);
+
+// ---- streak tin ×5: minerals, ores, alloys, carvings, geode guardians, titans ----
+block("streak", ["streak"]);
+const minerals = [["Quartz", "#e8e0e0"], ["Feldspar", "#e0b8a0"], ["Mica", "#b8a890"], ["Calcite", "#f0e8d0"], ["Gypsum", "#f2ece4"], ["Talc", "#e0e0d8"], ["Fluorite", "#9a7ac0"],
+    ["Apatite", "#4ab0b0"], ["Beryl", "#9ad0b0"], ["Corundum", "#a04a5a"], ["Pyrite", "#c8b060"], ["Galena", "#6a6a74"], ["Hematite", "#5a3a3a"], ["Magnetite", "#3a3a40"], ["Cinnabar", "#c0402a"],
+    ["Azurite", "#2a4aa0"], ["Rhodonite", "#d07080"], ["Serpentine", "#6a8a5a"], ["Obsidian", "#1e1a22"], ["Pumice", "#c8c0b4"], ["Marble", "#ece8e0"], ["Slate", "#4a5058"], ["Travertine", "#d8c8a8"],
+    ["Soapstone", "#8a9088"], ["Jasper", "#a04a30"], ["Agate", "#b07a5a"], ["Chalcedony", "#a8b8c8"], ["Dolomite", "#e0d4c4"], ["Selenite", "#f0f0ec"], ["Lepidolite", "#b090b8"]];
+const finishes = [["Polished", c => ({ fur: c, stripes: false })], ["Rough", c => merge({ fur: c }, pat.ticked(darker(c, 0.25)))], ["Banded", c => merge({ fur: c }, pat.tabby(darker(c, 0.3)))],
+    ["Veined", c => merge({ fur: c }, pat.tortie(lighter(c, 0.35)))], ["Speckled", c => merge({ fur: c }, pat.spots(darker(c, 0.4)))], ["Frosted", c => merge({ fur: lighter(c, 0.3) }, pat.socks())],
+    ["Tumbled", c => merge({ fur: c }, pat.calico(lighter(c, 0.3), darker(c, 0.3)))], ["Cracked", c => merge({ fur: c }, pat.tiger(darker(c, 0.45)))],
+    ["Layered", c => merge({ fur: lighter(c, 0.6) }, pat.van(c))], ["Dusted", c => merge({ fur: lighter(c, 0.45) }, pat.point(c))]];
+fill("common", 280, weave(...finishes.map(([f, mk]) => minerals.map(([n, c]) => [f + " " + n.toLowerCase(), mk(c), ["mineral", f.toLowerCase()]]))));
+const ores = [["Bauxite", "#b8704a"], ["Chromite", "#3a3a3a"], ["Cassiterite", "#5a4030"], ["Cuprite", "#8a2a2a"], ["Sphalerite", "#a07030"], ["Bornite", "#5a4a8a"], ["Chalcopyrite", "#b8a040"],
+    ["Ilmenite", "#2a2a30"], ["Rutile", "#a05a2a"], ["Wolframite", "#3a3430"], ["Molybdenite", "#7a7a88"], ["Stibnite", "#6a6a70"], ["Realgar", "#d0502a"], ["Orpiment", "#e0a030"],
+    ["Smithsonite", "#8ac0c0"], ["Vanadinite", "#c0402a"], ["Wulfenite", "#e08a2a"], ["Crocoite", "#e06a2a"], ["Dioptase", "#2a9a7a"], ["Celestine", "#a8c0e0"], ["Barite", "#e0d8c8"],
+    ["Siderite", "#8a6a4a"], ["Covellite", "#2a3a7a"], ["Galaxite", "#2a2028"]];
+const orePats = [["tabby", c => pat.tabby(darker(c, 0.35))], ["tuxedo", () => pat.tuxedo()], ["socks", () => pat.socks()], ["point", c => pat.point(darker(c, 0.4))],
+    ["calico", c => pat.calico(lighter(c, 0.35), darker(c, 0.4))], ["tortie", c => pat.tortie(darker(c, 0.4))], ["spotted", c => pat.spots(darker(c, 0.4))],
+    ["rosette", c => pat.rosettes(darker(c, 0.45))], ["masked", c => pat.mask(darker(c, 0.45))], ["blaze", () => pat.blaze()]];
+fill("uncommon", 220, weave(...orePats.map(([p, mk]) => ores.map(([n, c]) => [n + " " + p, merge({ fur: c }, mk(c)), ["ore", p]]))));
+const alloys = [["Brass", "#c8a040"], ["Pewter", "#8a8a90"], ["Electrum", "#d8c878"], ["Rose gold", "#d89880"], ["Damascus", "#5a5a64"], ["Titanium", "#a8aab8"], ["Cobalt", "#3a5ab0"],
+    ["Orichalcum", "#d0803a"], ["Bismuth", "#a080c0"], ["Gunmetal", "#3e4248"]];
+const alloyGear = ["circlet", "gemcollar", "laurel", "medal", "earring", "tiara", "halo", "chain", "crown", "beanie", "scarf", "bowtie", "beret", "cap", "tophat", "tie", "headband", "bell", "ribbon", "monocle"];
+fill("rare", 160, weave(...alloys.map(([n, c], ai) => alloyGear.map((g, gi) =>
+    [n + " " + gearName[g], merge(merge({ fur: stones[(ai * 7 + gi) % stones.length][1] }, gearOn(g, c)), { fx: { spark: "sparkle" } }), [slug(n).replace("-", "")]]))));
+const carvings = [["Alabaster", "#f0e8dc"], ["Onyx", "#2a2628"], ["Malachite", "#2a8a5a"], ["Moonstone", "#c8d0e0"], ["Jade", "#5aa07a"]];
+fill("epic", 80, weave(...carvings.map(([m, c]) => roster.map(([n, mk]) => [m + " " + n, merge(recolour(mk(), c), { fx: { spark: "dust" } }), ["carved", m.toLowerCase()]]))));
+const geodes = [["Amethyst", "#8a5ab8"], ["Citrine", "#e8b030"], ["Celestite", "#9ab8e0"], ["Aquamarine", "#6ac8d0"], ["Peridot", "#9ac040"], ["Tanzanite", "#4a4ab0"], ["Sunstone", "#e8803a"],
+    ["Labradorite", "#4a6a7a"], ["Opal", "#e8e0f0"], ["Garnet", "#8a1e2e"]];
+const guardians = [["lion", () => sp.lion("#d8a050")], ["wolf", () => sp.wolf("#8a8580", "#d8d2c8", "#4a4642")], ["bear", () => sp.bear("#7a5030", "#b08860")],
+    ["fox", () => sp.fox("#d0702a", W, "#2a2018")], ["tiger", () => sp.tiger("#e0802a", "#2a1810")]];
+fill("legendary", 40, weave(...guardians.map(([g, mk]) => geodes.map(([n, c]) =>
+    [n + " " + g, merge(recolour(mk(), c), { fx: { spark: "gem", glow: lighter(c, 0.4) }, moves: ["shines"] }), ["vault"]]))));
+const titanOf = [["Magma", "#c8402a", "ember"], ["Glacier", "#a8d0e8", "snow"], ["Bedrock", "#5a5048", "dust"], ["Meteorite", "#3a3440", "star"], ["Starfall", "#e8e0f8", "sparkle"]];
+const titanForms = [["titan", c => merge(recolour(sp.lion("#d8a050"), c), gear.crown())], ["colossus", c => merge(recolour(sp.bear("#7a5030", "#b08860"), c), gear.halo(lighter(c, 0.5)))],
+    ["wyrm", c => merge({ fur: c }, beasts[4][1](c))], ["phoenix", c => merge({ fur: c }, beasts[1][1](c))],
+    ["sentinel", c => merge(recolour(sp.wolf("#8a8580", "#d8d2c8", "#4a4642"), c), gear.circlet(lighter(c, 0.4), lighter(c, 0.7)))]];
+fill("mythic", 20, weave(...titanForms.map(([t, mk]) => titanOf.map(([n, c, spark]) =>
+    [n + " " + t, merge(mk(c), { fx: { spark, glow: lighter(c, 0.4) } }), ["titan"]]))));
+fill("insanity", 5, ["Primordial Ore", "The Living Mountain", "Infinite Geode", "Starforged", "Heart of the World"].map((n, i) =>
+    [n, wild(recolour(sp.bear("#7a5030", "#b08860"), ["#6a5040", "#5a6a4a", "#8a5ab8", "#e8e0f8", "#c8402a"][i]), ["#d8a030", "#6a9a4a", "#b88ae0", "#f0f0ff", "#f06a4a"][i], i, "gem", "shines"), []]));
+
+// ---- holiday tins ×5 ----
+const holidayPuns = {
+    halloween: ["The Nightmare Before Catmas", "Hocus Mocha"], christmas: ["Home a Scone", "Pie Hard"], valentine: ["Love Catually", "Knotting Hill"], easter: ["The Great Eggscape", "Eggs Machina"],
+    newyear: ["Midnight in Purris", "Saturday Night Purr"], lunar: ["Kung Fu Pawnda", "Crouching Tabby Hidden Dragon"], midsummer: ["A Midsummer Night's Cream", "Dirty Prancing"],
+    birthday: ["Sixteen Crumbles", "Cake Expectations"] };
+const holidayBig = { halloween: "vanishes in smoke", christmas: "wish star", valentine: "rainbow sneeze", easter: "somersault", newyear: "grand finale", lunar: "breathes fire",
+    midsummer: "petal shower", birthday: "victory lap" };
+const holidayStyles = [[" ticked", (f, a) => pat.ticked(a)], [" smoke", (f, a) => merge({ fur: darker(f, 0.3) }, pat.ticked(lighter(f, 0.2)))], [" van", (f, a) => merge({ fur: W }, pat.van(f))],
+    [" bicolor", () => pat.bicolor()], [" masked", (f, a) => pat.mask(darker(f, 0.45))], [" point", (f, a) => pat.point(a)], [" calico", (f, a) => pat.calico(a, darker(f, 0.4))],
+    [" tortie", (f, a) => pat.tortie(darker(f, 0.4))], [" blaze", () => pat.blaze()], [" striped", (f, a) => pat.tiger(darker(f, 0.4))], [" rosette", (f, a) => pat.rosettes(darker(f, 0.45))],
+    [" mitted", () => merge(pat.socks(), pat.blaze())], [" harlequin", (f, a) => merge({ fur: W }, merge(pat.van(f), pat.spots(f)))], [" torbie", (f, a) => merge(pat.tortie(a), pat.tabby(darker(f, 0.3)))],
+    [" caliby", (f, a) => merge(pat.calico(a, darker(f, 0.4)), pat.tabby(darker(f, 0.3)))], [" lynx point", (f, a) => merge(pat.point(a), pat.tabby(darker(f, 0.2)))], [" ghost", f => ({ fur: lighter(f, 0.35), fx: { alpha: 0.85 } })]];
+const festwear = [["beanie", "a beanie"], ["scarf", "a scarf"], ["beret", "a beret"], ["bowtie", "a bow tie"], ["bandana", "a bandana"], ["bell", "a bell"], ["cap", "a cap"],
+    ["headband", "a headband"], ["ribbon", "a ribbon"], ["bigbow", "a big bow"], ["earmuffs", "earmuffs"], ["flowers", "flowers"]];
+const relics = [["Golden", (s, h) => merge(recolour(s, "#d8a030"), { fx: { glow: "#ffe0a0" } })], ["Midnight", (s, h) => merge(recolour(s, "#2a3050"), { fx: { spark: "star" } })],
+    ["Frosted", (s, h) => merge(recolour(s, "#c8e0f0"), { fx: { spark: "snow" } })], ["Ghostly", (s, h) => merge(s, { fx: { alpha: 0.6, float: true } })]];
+H.forEach((h, hi) => {
+    const gearOf = (g, c) => gear[g](c, lighter(c, 0.5));
+    block(h.id, [h.id, "patterned"]);
+    fill("common", 140, weave(...holidayStyles.map(([st, mk]) => h.pal.map(([n, f, a]) => [n + st, merge(merge({ fur: f }, mk(f, a)), charm(h.charm, a))]))));
+    block(h.id, [h.id, "festwear"]);
+    fill("uncommon", 100, weave(...festwear.map(([g, w]) => h.pal.map(([n, f, a]) => [n + " in " + w, merge({ fur: f }, gearOf(g, a))]))));
+    block(h.id, [h.id, "masquerade"]);
+    fill("rare", 80, weave(...flatMap([["masked", (f, a) => pat.mask(darker(f, 0.45))], ["ticked", (f, a) => pat.ticked(a)]], ([p, mk]) => h.roles.map(([g, r]) =>
+        h.pal.map(([n, f, a]) => [n + " " + p + " " + r, merge(merge({ fur: f }, mk(f, a)), merge(gearOf(g, a), { fx: { spark: h.spark } }))])))));
+    block(h.id, [h.id, "troupe"]);
+    fill("epic", 48, Array.from({ length: 70 }, (_, j) => {
+        const [n, mk] = roster[(hi * 7 + j) % roster.length], [pn, f, a] = h.pal[j % 9], [g] = h.roles[j % 5];
+        return [pn + " " + n, merge(recolour(mk(), f), merge(gearOf(g, a), { fx: { spark: h.spark }, moves: [h.move] }))];
+    }));
+    block(h.id, [h.id, "relic"]);
+    fill("legendary", 24, weave(...relics.map(([r, mk]) => h.legends.map(([n, s]) => [r + " " + n, mk(s, h)]))));
+    block(h.id, [h.id, "spectacle"]);
+    fill("mythic", 8, holidayPuns[h.id].map((n, i) => [n, merge(recolour(h.mythics[i][1], h.c), { fx: { glow: lighter(h.c, 0.4), spark: h.spark }, moves: [h.move], bigMove: holidayBig[h.id] })])
+        .concat(weave(...relics.filter(([r]) => r !== "Frosted").concat([relics[2]]).map(([r, mk]) => h.mythics.map(([n, s]) => [r + " " + n, mk(s, h)])))));
+    block(h.id, [h.id]);
+    fill("insanity", 5, wildNames.map((w, i) => [w + " " + h.name, wild(h.mythics[i % 2][1], h.c, i, h.spark, h.move)]));
+});
+
+// ---- weather pools: no tin of their own; while it rains (Weather.qml), a share of café tins draw from the rain's pool ----
+const WX = [
+    { kind: "clear", name: "Clear skies", word: "Sunshine", title: "Sun", c: "#f0b030", spark: "sun", move: "shines", big: "wish star", adj: "Sunlit",
+        pal: [["Sunbeam", "#f2c060"], ["Noon", "#f0d890"], ["Honey sky", "#e8a840"], ["Marigold", "#e89030"], ["Saffron", "#e8b020"], ["Apricot", "#f0a070"], ["Haze", "#f0e0b0"], ["Golden hour", "#d89040"], ["Zest", "#f0c830"], ["Glare", "#fff0c8"]],
+        gear: ["straw", "shades", "cap", "flowers", "bandana"],
+        puns: [["Eternal Sunshine of the Spotless Tabby", "tabby+flowers"], ["Little Mew Sunshine", "straw+bigbow"], ["Some Like It Hot Chocolate", "shades+chain"]] },
+    { kind: "partly", name: "Sun and cloud", word: "Silver lining", title: "Patchwork", c: "#a8b8c8", spark: "fluff", move: "waves its tail", big: "somersault", adj: "Dappled",
+        pal: [["Silver lining", "#c8ccd4"], ["Patch", "#a8b0b8"], ["Peekaboo", "#d8c890"], ["Break", "#b8c0c8"], ["Dapple", "#98a0a8"], ["Lull", "#c0b8a8"], ["Halfsun", "#e0c890"], ["Drift", "#b0b8c0"], ["Breeze", "#c8d0d8"], ["Mottle", "#8a929a"]],
+        gear: ["cap", "scarf", "headband", "beret", "glasses"],
+        puns: [["Partly Purrdy", "beret+bowtie"], ["Silver Linings Pawbook", "glasses+scarf"], ["The True Meow Show", "cap+tie"]] },
+    { kind: "cloudy", name: "Cloudy", word: "Overcast", title: "Cloud", c: "#8a929a", spark: "fluff", move: "floats off", big: "takes flight", adj: "Overcast",
+        pal: [["Overcast", "#8a929a"], ["Nimbus", "#6a727a"], ["Cumulus", "#d8dce0"], ["Stratus", "#a0a8b0"], ["Pewter sky", "#7a8088"], ["Ashen", "#9a9898"], ["Dove", "#c0bcb8"], ["Slate cloud", "#5a6068"], ["Murk", "#4a4e54"], ["Billow", "#e8eaec"]],
+        gear: ["beanie", "scarf", "earmuffs", "headphones", "beret"],
+        puns: [["Cloudy with a Chance of Meowballs", "beanie+glasses"], ["Cloud Catlas", "scarf+ticked"], ["Catsle in the Sky", "cape+headband"]] },
+    { kind: "fog", name: "Fog", word: "Fog", title: "Fog", c: "#b8b8b0", spark: "dust", move: "fades through the bar", big: "vanishes in smoke", adj: "Misty",
+        pal: [["Mist", "#c8c8c0"], ["Haar", "#b0b4b0"], ["Brume", "#a8a8a0"], ["Murk", "#7a7a74"], ["Vapour", "#d8d8d0"], ["Shroud", "#9a9a94"], ["Pall", "#8a8a84"], ["Smog", "#9a9080"], ["Wisp", "#e4e4dc"], ["Veil", "#bcb8b0"]],
+        gear: ["scarf", "earmuffs", "glasses", "beanie", "lantern"],
+        puns: [["Silent Chill", "lantern+scarf"], ["The Mog", "ticked"], ["Purrillas in the Mist", "bear+scarf"]] },
+    { kind: "drizzle", name: "Drizzle", word: "Drizzle", title: "Drizzle", c: "#7a98b0", spark: "drop", move: "sips tea", big: "blows bubbles", adj: "Dewy",
+        pal: [["Dewdrop", "#a8c0d0"], ["Spritz", "#8ab0c8"], ["Mizzle", "#7a98b0"], ["Sprinkle", "#b8d0e0"], ["Damp", "#6a8090"], ["Spatter", "#90a8b8"], ["Seep", "#5a7080"], ["Trickle", "#a0b8c8"], ["Drip", "#7088a0"], ["Puddle", "#4a6070"]],
+        gear: ["cap", "scarf", "bandana", "beanie", "ribbon"],
+        puns: [["The Umbrellas of Purrbourg", "beret+ribbon"], ["The Big Drizzle", "cap+scarf"], ["Dew Hard", "bandana+tie"]] },
+    { kind: "rain", name: "Rain", word: "Downpour", title: "Rain", c: "#3a5a80", spark: "drip", move: "blows bubbles", big: "calls lightning", adj: "Soaked",
+        pal: [["Downpour", "#3a5a80"], ["Deluge", "#2a4a70"], ["Torrent", "#4a6a90"], ["Monsoon", "#2a5a6a"], ["Shower", "#6a8aa8"], ["Cloudburst", "#3a4a60"], ["Gutter", "#4a5460"], ["Rainfall", "#5a7a98"], ["Petrichor", "#6a6458"], ["Splash", "#7aa0c0"]],
+        gear: ["cap", "bandana", "beanie", "scarf", "headphones"],
+        puns: [["Purrin' in the Rain", "tophat+bowtie"], ["Floodborne", "cape+chain"], ["Rain Whirled", "headphones+shades"]] },
+    { kind: "snow", name: "Snow", word: "Winter", title: "Snow", c: "#e0e8f0", spark: "snow", move: "snow flurry", big: "wish star", adj: "Frosted",
+        pal: [["Powder", "#f0f4f8"], ["Flurry", "#e0e8f0"], ["Sleet", "#b8c4d0"], ["Blizzard", "#d0dce8"], ["Frostbite", "#a8c0d8"], ["Drift", "#e8ecf0"], ["Hoarfrost", "#c8d4dc"], ["Icicle", "#b8d8e8"], ["Slush", "#9aa4ac"], ["Snowcap", "#f8f8f8"]],
+        gear: ["beanie", "earmuffs", "scarf", "jumper", "headband"],
+        puns: [["Snowpurrcer", "beanie+scarf"], ["Ice Sage", "seal+scarf"], ["March of the Purrguins", "tuxedo+bowtie"]] },
+    { kind: "storm", name: "Thunderstorm", word: "Storm", title: "Storm", c: "#4a4a6a", spark: "bolt", move: "calls lightning", big: "breathes fire", adj: "Thundering",
+        pal: [["Thunder", "#4a4a6a"], ["Squall", "#5a6070"], ["Gale", "#6a7080"], ["Tempest", "#3a3a5a"], ["Cyclone", "#5a5a7a"], ["Lightning", "#d8d8a0"], ["Rumble", "#4a4450"], ["Hail", "#c0c8d0"], ["Maelstrom", "#2a2a40"], ["Thunderhead", "#3e4250"]],
+        gear: ["headphones", "cape", "bandana", "shades", "horns"],
+        puns: [["The Purrfect Storm", "cape+horns"], ["Whisker Twister", "cowboy+bandana"], ["Thunderhairball", "headphones+chain"]] }
+];
+const wxStyles = [["", f => ({ fur: f })], [" tabby", f => merge({ fur: f }, pat.tabby(darker(f, 0.35)))], [" with socks", f => merge({ fur: f }, pat.socks())], [" tuxedo", f => merge({ fur: f }, pat.tuxedo())],
+    [" spotted", f => merge({ fur: f }, pat.spots(darker(f, 0.4)))], [" ticked", f => merge({ fur: f }, pat.ticked(darker(f, 0.3)))], [" smoke", f => merge({ fur: darker(f, 0.3) }, pat.ticked(lighter(f, 0.2)))],
+    [" masked", f => merge({ fur: f }, pat.mask(darker(f, 0.45)))]];
+const wxRoles = [["watcher", f => pat.tabby(darker(f, 0.35))], ["rambler", f => pat.spots(darker(f, 0.4))], ["chaser", f => pat.tortie(darker(f, 0.4))], ["dreamer", f => pat.point(darker(f, 0.4))],
+    ["keeper", f => pat.calico(lighter(f, 0.3), darker(f, 0.4))]];
+const wxSpirits = ["fox", "wolf", "lynx", "tiger", "bear", "otter", "fennec", "husky", "hedgehog"].map(n => roster.find(r => r[0] === n));
+WX.forEach((x, xi) => {
+    const pool = "wx-" + x.kind, acc = darker(x.c, 0.35);
+    block(pool, ["weather", pool, "wxcoat"]);
+    fill("common", 70, weave(...wxStyles.map(([st, mk]) => x.pal.map(([n, f]) => [n + st, mk(f)]))));
+    block(pool, ["weather", pool, "wxwear"]);
+    fill("uncommon", 50, weave(...x.gear.concat(["bell"]).map(g => x.pal.map(([n, f]) => [n + " " + gearName[g], merge({ fur: f }, gearOn(g, acc))]))));
+    block(pool, ["weather", pool, "wxwalker"]);
+    fill("rare", 40, weave(...wxRoles.map(([r, mk], ri) => x.pal.map(([n, f]) => [n + " " + r, merge(merge({ fur: f }, mk(f)), merge(gearOn(x.gear[ri], acc), { fx: { spark: x.spark } }))]))));
+    block(pool, ["weather", pool, "wxbeast"]);
+    fill("epic", 20, Array.from({ length: 22 }, (_, j) => {
+        const [n, mk] = roster[(xi * 3 + j) % roster.length];
+        return [x.adj + " " + n, merge(mk(), merge(gearOn(x.gear[j % 5], x.c), { fx: { spark: x.spark }, moves: [x.move] }))];
+    }));
+    block(pool, ["weather", pool, "wxspirit"]);
+    const wxPun = ([n, parts], myth) => pun([n, x.pal[myth ? 0 : 2][1], acc, parts, x.spark, x.move, x.big], ["wxpun"], myth ? { glow: lighter(x.c, 0.4), float: true } : { glow: lighter(x.c, 0.4) });
+    fill("legendary", 10, x.puns.slice(0, 2).map(p => wxPun(p, false)).concat(wxSpirits.map(([n, mk]) =>
+        [x.title + " " + n, merge(recolour(mk(), x.c), { fx: { spark: x.spark, glow: lighter(x.c, 0.4) }, moves: [x.move] })])));
+    fill("mythic", 5, [wxPun(x.puns[2], true)].concat(beasts.map(([b, mk]) =>
+        [x.title + " " + b, merge(merge({ fur: x.c }, mk(x.c)), { fx: { spark: x.spark, glow: lighter(x.c, 0.45) } })])));
+    block(pool, ["weather", pool]);
+    fill("insanity", 5, wildNames.map((w, i) => [w + " " + x.word.toLowerCase(), wild(merge({ fur: x.c }, beasts[i][1](x.c)), x.c, i, x.spark, x.move)]));
+});
+const weatherAt = { clear: "in the sunshine", partly: "under sun and cloud", cloudy: "under cloud", fog: "in the fog", drizzle: "in the drizzle", rain: "in the rain", snow: "in the snow", storm: "in the storm" };
+const weathers = WX.map(x => ({ id: "wx-" + x.kind, kind: x.kind, name: x.name, c: x.c, at: weatherAt[x.kind] }));
+block("main", []);
 // the holidays on now: at a date, with the birthday as "MM-DD" (or "" when not set)
 function holidaysOn(date, birthday) {
     const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -717,9 +1104,27 @@ const holidays = H.map(h => ({ id: h.id, name: h.name, c: h.c, spark: h.spark })
 // ---- sets: small groups of skins by tin, tag and tier; each brings a little trick the cat can do ----
 // reward: { m: a move of CatMoves.extra } or { t: rise | rain | toss | orbit | pop, p: a prop }
 const sets = [];
-function set(pool, name, tags, reward, tier) {
+let index = null, indexAt = -1; // pool -> tag -> places in the list: a set reads the skins under its first tag, not all 9,000
+function set(pool, name, tags, reward, tier, upTo) { // upTo: only skins added before that index
     const id = pool + "-" + slug(name);
-    const skins = list.filter(s => s.pool === pool && tags.every(t => s.tags.includes(t)) && (!tier || s.tier === tier)).map(s => s.id);
+    if (indexAt !== list.length) {
+        index = Object.create(null);
+        list.forEach((s, i) => {
+            const p = index[s.pool] = index[s.pool] ?? Object.create(null);
+            for (const t of [""].concat(s.tags)) { // "": the whole pool
+                const at = p[t] = p[t] ?? [];
+                if (at[at.length - 1] !== i)
+                    at.push(i);
+            }
+        });
+        indexAt = list.length;
+    }
+    const end = upTo ?? list.length, skins = [];
+    for (const i of index[pool]?.[tags[0] ?? ""] ?? []) {
+        const s = list[i];
+        if (i < end && (!tier || s.tier === tier) && tags.every(t => s.tags.includes(t)))
+            skins.push(s.id);
+    }
     sets.push({ id, name, pool, tags, tier: tier ?? "", reward, skins });
 }
 [["Dark roast", "dark", "rise", "steam"], ["Milk bar", "milk", "toss", "cup"], ["Cuppa", "cuppa", "orbit", "cup"], ["Sweet tooth", "sweet", "pop", "candy"], ["Bakery", "bakery", "toss", "croissant"],
@@ -736,7 +1141,7 @@ set("main", "Café staff", ["staff"], { m: "pulls a shot" });
 set("main", "Adventure", ["adventure"], { m: "spyglass" });
 set("main", "Stage", ["stage"], { m: "drops a beat" });
 set("main", "Elements", ["elements"], { m: "calls lightning" });
-set("main", "Mythics", [], { m: "rainbow sneeze" }, "mythic");
+set("main", "Mythics", [], { m: "rainbow sneeze" }, "mythic", OLD);
 [["plain", "Quarry", "pebble"], ["tabby", "Striped stone", "pebble"], ["socks", "Stone socks", "dust"], ["tuxedo", "Stone tuxedos", "gem"], ["point", "Stone points", "gem"]
 ].forEach(([t, n, p]) => set("streak", n, ["stone", t], { t: "toss", p }));
 [["calico", "Gem calicos"], ["tortie", "Gem torties"], ["spotted", "Gem spots"], ["rosette", "Gem rosettes"], ["marbled", "Marbled gems"]
@@ -756,6 +1161,55 @@ H.forEach(h => {
     set(h.id, h.name + " dress-up", ["dressup"], { t: "orbit", p: c });
     set(h.id, h.name + " menagerie", ["menagerie"], { t: "pop", p: a });
     set(h.id, h.name + " legends", ["legend"], { m: h.move });
+});
+
+// ---- sets for the 5x catalogue: one per family the generator made, the rarest by tier
+[["Origins", "origin", "rise", "steam"], ["Spice rack", "spice", "toss", "candy"], ["Flower shop", "bloom", "rain", "petal"],
+ ["Harlequins", "harlequin", "pop", "confetti"], ["Masks", "masked", "toss", "coin"], ["Mittens", "mitted", "toss", "yarn"], ["Smokes", "smoke", "rise", "dust"],
+ ["Lynx points", "lynxpoint", "orbit", "sparkle"], ["Calibies", "caliby", "toss", "fish"], ["Torbies", "torbie", "rain", "leaf"], ["Blaze tuxedos", "blazetuxedo", "pop", "note"],
+ ["Ghost tabbies", "ghosttabby", "orbit", "ghost"], ["Harbour", "harbour", "rise", "bubble"], ["Alpine", "alpine", "rain", "snow"], ["Atelier", "atelier", "pop", "paint"],
+ ["Parlour", "parlour", "orbit", "coin"], ["Orchestra", "orchestra", "pop", "note"], ["Meadow", "meadow", "rain", "butterfly"], ["Lodge", "lodge", "rise", "ember"],
+ ["Baristas", "barista", "rise", "foam"], ["Chefs", "chef", "toss", "croissant"], ["Cowpokes", "cowpoke", "toss", "dust"],
+ ["Embers", "ember", "orbit", "ember"], ["Frost", "frost", "orbit", "snow"], ["Tides", "tide", "orbit", "bubble"], ["Gales", "gale", "orbit", "leaf"], ["Thorns", "thorn", "orbit", "petal"],
+ ["Dusk", "dusk", "orbit", "firefly"], ["Dawn", "dawn", "orbit", "sun"], ["Storms", "storm", "orbit", "bolt"], ["Moss", "moss", "orbit", "leaf"], ["Ash", "ash", "orbit", "dust"]
+].forEach(([n, t, k, p]) => set("main", n, [t], { t: k, p }));
+[["Captains", "captain", "spyglass"], ["Dandies", "dandy", "takes a bow"], ["Bards", "bard", "drops a beat"], ["Rangers", "ranger", "leaf fall"],
+ ["Rockers", "rocker", "drums the bar"], ["Monarchs", "monarch", "crowns itself"], ["Sages", "sage", "sips tea"]
+].forEach(([n, t, m]) => set("main", n, [t], { m }));
+set("main", "Silver screen", ["reel"], { m: "takes a bow" }, "legendary");
+set("main", "Box set", ["screen"], { m: "moonwalk" }, "legendary");
+set("main", "High score", ["arcade"], { m: "victory lap" }, "legendary");
+set("main", "Cosmos", ["cosmos"], { m: "opens a portal" }, "mythic");
+set("main", "Insanity", [], { m: "grand finale" }, "insanity");
+["polished", "rough", "banded", "veined", "speckled", "frosted", "tumbled", "cracked", "layered", "dusted"]
+    .forEach(f => set("streak", f[0].toUpperCase() + f.slice(1) + " minerals", ["mineral", f], { t: "toss", p: "pebble" }));
+["tabby", "tuxedo", "socks", "point", "calico", "tortie", "spotted", "rosette", "masked", "blaze"]
+    .forEach(t => set("streak", t[0].toUpperCase() + t.slice(1) + " ore", ["ore", t], { t: "orbit", p: "gem" }));
+[["brass", "Brass"], ["pewter", "Pewter"], ["electrum", "Electrum"], ["rosegold", "Rose gold"], ["damascus", "Damascus"],
+ ["titanium", "Titanium"], ["cobalt", "Cobalt"], ["orichalcum", "Orichalcum"], ["bismuth", "Bismuth"], ["gunmetal", "Gunmetal"]
+].forEach(([t, n]) => set("streak", n, [t], { t: "pop", p: "coin" }));
+["alabaster", "onyx", "malachite", "moonstone", "jade"].forEach(t => set("streak", "Carved " + t, ["carved", t], { t: "rise", p: "dust" }));
+set("streak", "The vault", ["vault"], { m: "shines" });
+set("streak", "Titans", ["titan"], { m: "rises from the ashes" });
+set("streak", "Streak insanity", [], { m: "grand finale" }, "insanity");
+H.forEach(h => {
+    const [a, b, c] = setProps[h.id];
+    set(h.id, h.name + " patterns", ["patterned"], { t: "toss", p: a });
+    set(h.id, h.name + " festwear", ["festwear"], { t: "rain", p: b });
+    set(h.id, h.name + " masquerade", ["masquerade"], { t: "orbit", p: c });
+    set(h.id, h.name + " troupe", ["troupe"], { t: "pop", p: b });
+    set(h.id, h.name + " relics", ["relic"], { t: "rise", p: c });
+    set(h.id, h.name + " spectacle", ["spectacle"], { m: holidayBig[h.id] });
+    set(h.id, h.name + " insanity", [], { m: "grand finale" }, "insanity");
+});
+WX.forEach(x => {
+    const pool = "wx-" + x.kind;
+    set(pool, x.name + " coats", ["wxcoat"], { t: "rain", p: x.spark });
+    set(pool, x.name + " wear", ["wxwear"], { t: "toss", p: x.spark });
+    set(pool, x.name + " walkers", ["wxwalker"], { t: "orbit", p: x.spark });
+    set(pool, x.name + " beasts", ["wxbeast"], { m: x.move });
+    set(pool, x.name + " spirits", ["wxspirit"], { m: x.big });
+    set(pool, x.name + " insanity", [], { m: "grand finale" }, "insanity");
 });
 
 // ---- a look, fully resolved for CafeCat.qml ----
@@ -813,7 +1267,8 @@ function look(id, shiny) {
             top: s.top ?? []
         },
         fx: Object.assign({ alpha: 1, float: false, hue: false, glow: "", spark: "", glitch: false }, s.fx),
-        moves: s.moves ?? []
+        moves: s.moves ?? [],
+        bigMove: s.bigMove ?? "" // the cat's at level 100
     };
     if (!shiny)
         return lk;
@@ -824,7 +1279,7 @@ function look(id, shiny) {
         ear: Object.assign(lk.ear, { c: k(lk.ear.c), inC: k(lk.ear.inC) }),
         tail: Object.assign(lk.tail, { c: k(lk.tail.c), tip: k(lk.tail.tip), ring: k(lk.tail.ring) }),
         marks: { back: marks(lk.marks.back), body: marks(lk.marks.body), behind: marks(lk.marks.behind), head: marks(lk.marks.head), top: marks(lk.marks.top) },
-        fx: Object.assign(lk.fx, { spark: lk.fx.spark || "sparkle", glow: lk.fx.glow && k(lk.fx.glow) })
+        fx: Object.assign(lk.fx, { spark: lk.fx.spark || "sparkle", glow: lk.fx.glow ? k(lk.fx.glow) : lighter(k(fur), 0.45) }) // every shiny glows
     });
 }
 // the same look as a flat shape in one colour, for skins not yet won
@@ -839,9 +1294,11 @@ function shadow(lk, c) {
     });
 }
 
-// ---- secrets: twelve skins no tin drops; each turns up the first time its club stat (Club.qml) reaches n ----
+// ---- secrets: sixty skins no tin drops; each turns up the first time its club stat (Club.qml) reaches n ----
 block("secret", ["secret"]);
 const secretPool = { id: "secret", name: "Secret", c: "#6a5a8a" };
+// the later secrets: a coat in its colours, its parts and a spark, with a soft glow
+const secretSpec = (f, a, parts, spark) => merge(parts.split("+").reduce((o, k) => merge(o, part(k, f, a)), { fur: f }), { fx: { spark, glow: lighter(a, 0.45) } });
 const secrets = [
     ["Night shift", "pet3", 1, "Someone's up past three.", { fur: "#2a3050", shade: "#1a2038", inner: "#4a5078", eye: "#f0e0a0", stripes: false,
         top: [{ f: "#f0e0a0", d: "M9 -0.6A1.8 1.8 0 1 0 11 2.6A1.4 1.4 0 1 1 9 -0.6Z" }], fx: { spark: "star", glow: "#8090d0" } }],
@@ -861,7 +1318,55 @@ const secrets = [
     ["Roasted bean", "earned", 5000, "Five thousand beans through the till.", { fur: "#4a2e1c", shade: "#2e1c10", inner: "#7a5038", eye: "#e8c860", stripes: false,
         body: [{ s: "#2e1c10", w: 0.8, d: "M11 8Q16 11 14 13Q19 9 25 11" }], fx: { glow: "#d8a030", spark: "sparkle" } }],
     ["Dandy", "accs", 15, "Something for every slot, and then some.", merge({ fur: "#b8a8d0" }, merge(gear.beret("#8a4a8a"), gear.glasses()))],
-    ["Archivist", "count", 500, "Five hundred on the shelves.", merge({ fur: "#c8b088", shade: "#a08860" }, merge(gear.glasses(), { fx: { spark: "note" } }))]
+    ["Archivist", "count", 500, "Five hundred on the shelves.", merge({ fur: "#c8b088", shade: "#a08860" }, merge(gear.glasses(), { fx: { spark: "note" } }))],
+    ["Shutterbug", "shots", 25, "Twenty-five pictures of the screen.", secretSpec("#3a3a40", "#d8a030", "glasses", "sparkle")],
+    ["Darkroom", "shots", 250, "Two hundred and fifty frames developed.", secretSpec("#2a2228", "#c0392b", "beret", "star")],
+    ["Palette", "tastes", 25, "Twenty-five colours lifted off the screen.", secretSpec("#e8c8a0", "#8a4a8a", "beret+apron", "paint")],
+    ["Sommelier", "tastes", 250, "A nose for every hue.", secretSpec("#6a2a3a", "#d8a030", "bowtie+glasses", "drop")],
+    ["Coffee break", "breaks", 50, "Fifty times the screen went dark.", secretSpec("#8a5a3a", "#f6efe4", "scarf", "steam")],
+    ["Long lunch", "breaks", 500, "Five hundred breaks, all well earned.", secretSpec("#c8a070", "#3a7a5a", "straw", "croissant")],
+    ["Commuter", "hops", 1000, "A thousand trips between desks.", secretSpec("#5a6a7a", "#d8802a", "cap+bandana", "dust")],
+    ["Globetrotter", "hops", 10000, "Ten thousand desks later.", secretSpec("#3a6a8a", "#d8a030", "straw+scarf", "star")],
+    ["Flat battery", "drains", 10, "Ran on fumes ten times.", secretSpec("#6a6a70", "#d64541", "headphones", "bolt")],
+    ["Shift lead", "questWeeks", 5, "Five weeks of orders, every one filled.", secretSpec("#2a2420", "#3a7a5a", "cap+apron", "foam")],
+    ["Master roaster", "questWeeks", 20, "Twenty weeks behind the counter.", secretSpec("#4a2e1c", "#d8a030", "toque+apron", "steam")],
+    ["Sunny side", "joy", 1, "Kept it purring at the top.", secretSpec("#f0c060", "#e8608a", "flowers", "heart")],
+    ["Lap cat", "pets", 100, "A hundred strokes.", secretSpec("#e8d0c0", "#e8608a", "bell", "heart")],
+    ["Velvet paw", "pets", 10000, "Ten thousand strokes.", secretSpec("#c8a8d8", "#8a4a8a", "ribbon+bigbow", "heart")],
+    ["Doorman", "visitors", 50, "Fifty guests greeted.", secretSpec("#3a3a40", "#c0392b", "cap+bowtie", "note")],
+    ["Maître d'", "visitors", 500, "Five hundred guests, every one by name.", secretSpec("#2a2420", "#f6efe4", "tophat+bowtie", "sparkle")],
+    ["Angler", "fish", 10, "Ten from the pond.", secretSpec("#4a6a8a", "#d8a030", "straw", "fish")],
+    ["Old salt", "fish", 100, "A hundred from the pond.", secretSpec("#7a8a9a", "#2e4a7a", "cap+scarf", "fish")],
+    ["Switchboard", "toggles", 100, "A hundred switches flicked.", secretSpec("#5a5a60", "#3ac060", "headphones", "bolt")],
+    ["Ledger", "receipts", 10, "Ten receipts read to the end.", secretSpec("#c8b090", "#2a2420", "glasses+tie", "envelope")],
+    ["Regular hours", "deskHours", 500, "Five hundred hours at the counter.", secretSpec("#a08060", "#3a5a8a", "scarf+glasses", "mug")],
+    ["Lifer", "deskHours", 2000, "Two thousand hours, and still here.", secretSpec("#6a5a4a", "#d8a030", "laurel+scarf", "cup")],
+    ["Quick draw", "launches", 100, "A hundred apps called up.", secretSpec("#d88a3a", "#2a2420", "cap", "gear")],
+    ["Power user", "launches", 1000, "A thousand apps, never a menu.", secretSpec("#3a5ab8", "#e8c030", "headphones+shades", "gear")],
+    ["Haggler", "trades", 10, "Ten trade-ins at the counter.", secretSpec("#8a6a4a", "#d8a030", "tophat", "coin")],
+    ["Broker", "trades", 100, "A hundred trade-ins, never short-changed.", secretSpec("#2a3a2a", "#d8a030", "tophat+monocle", "coin")],
+    ["Festive spirit", "holidayTins", 25, "Twenty-five tins for the holidays.", secretSpec("#c0392b", "#f6efe4", "partyhat", "confetti")],
+    ["Every season", "holidayTins", 200, "Two hundred holiday tins.", secretSpec("#6a9a4a", "#d8a030", "wreath+scarf", "confetti")],
+    ["Can-do", "opened", 100, "A hundred tins opened.", secretSpec("#b8b0a8", "#c08550", "bandana", "bean")],
+    ["Stacked high", "opened", 1000, "A thousand tins, stacked to the ceiling.", secretSpec("#8a8a90", "#c08550", "cap+apron", "bean")],
+    ["Hoarder", "opened", 10000, "Ten thousand tins.", secretSpec("#5a4a3a", "#d8a030", "crown+chain", "coin")],
+    ["Shelf stacker", "count", 2000, "Two thousand on the shelves.", secretSpec("#c8a878", "#7a4a2a", "glasses+apron", "note")],
+    ["Curator", "count", 5000, "Five thousand on the shelves.", secretSpec("#e8e0d0", "#8a2a3a", "monocle+bowtie", "star")],
+    ["Till keeper", "earned", 50000, "Fifty thousand beans through the till.", secretSpec("#3a2418", "#e8c860", "glasses+chain", "bean")],
+    ["Glint", "shinies", 10, "Ten that shine.", secretSpec("#2a2a30", "#e8e0f0", "earring", "sparkle")],
+    ["Hall of mirrors", "shinies", 50, "Fifty that shine.", secretSpec("#d8e0e8", "#a8b8d8", "circlet+chain", "sparkle")],
+    ["Echo", "maxDup", 50, "Fifty of the same one.", secretSpec("#9a9aa0", "#6a5a8a", "headphones", "bubble")],
+    ["Old soul", "catLevel", 50, "Halfway to a hundred.", secretSpec("#8a7a6a", "#d8a030", "glasses+scarf", "leaf")],
+    ["Nine lives", "catLevel", 100, "The cat's hundredth level.", secretSpec("#f6efe4", "#d8a030", "halo", "sparkle")],
+    ["Club veteran", "level", 50, "Level fifty in the club.", secretSpec("#7a2a3a", "#d8a030", "medal+cape", "star")],
+    ["Full set", "sets", 50, "Fifty sets complete.", secretSpec("#3a5a3a", "#d8a030", "laurel", "gem")],
+    ["Decorator", "themes", 3, "Three palettes on the walls.", secretSpec("#d8a868", "#8a4a8a", "beret+bigbow", "paint")],
+    ["Medallist", "ach", 50, "Fifty achievements.", secretSpec("#c8a040", "#2a2420", "medal", "coin")],
+    ["Wild card", "t-insanity", 1, "One in ten million.", secretSpec("#e8308c", "#f0e0f8", "crown", "rainbow")],
+    ["Rainmaker", "p-wx-rain", 50, "Fifty from the rain.", secretSpec("#3a5a80", "#a8c8e0", "cap+scarf", "drip")],
+    ["Snow angel", "p-wx-snow", 50, "Fifty from the snow.", secretSpec("#f0f4f8", "#7ab8e0", "earmuffs+halo", "snow")],
+    ["Lightning rod", "p-wx-storm", 25, "Twenty-five from the storm.", secretSpec("#4a4a6a", "#e8e060", "horns", "bolt")],
+    ["Fog walker", "p-wx-fog", 25, "Twenty-five from the fog.", secretSpec("#b8b8b0", "#5a5a54", "lantern+scarf", "dust")]
 ].map(([name, key, n, riddle, spec]) => {
     add("legendary", name, spec);
     return { id: list[list.length - 1].id, key, n, riddle };
@@ -892,13 +1397,23 @@ function dress(lk, wearing) {
 
 // ---- the draw: every tin draws from its own pool, by tier ----
 const tins = [{ id: "main", name: "Café tin", c: "#c08550" }, { id: "streak", name: "Streak tin", c: "#4b84b6" }].concat(holidays.map(h => ({ id: h.id, name: h.name + " tin", c: h.c })));
-const pools = {};
-for (const tn of tins) {
+const pools = {}; // the weather pools too: the café tin draws from one while its weather lasts
+for (const tn of tins.concat(weathers)) {
     pools[tn.id] = {};
-    for (const t of tiers) {
-        const p = list.filter(s => s.pool === tn.id && s.tier === t.id);
-        pools[tn.id][t.id] = { skins: p, total: p.reduce((a, s) => a + s.w, 0) };
+    for (const t of tiers)
+        pools[tn.id][t.id] = { skins: [], total: 0 };
+}
+for (const s of list) { // one pass; secrets belong to no tin
+    const p = pools[s.pool]?.[s.tier];
+    if (p) {
+        p.skins.push(s);
+        p.total += s.w;
     }
+}
+// where a pool's skins come from, for the club's labels: "Café tin", or "Café tin in the rain"
+function poolName(id) {
+    const w = weathers.find(x => x.id === id);
+    return w ? "Café tin " + w.at : (tins.find(t => t.id === id) ?? { name: "" }).name;
 }
 // the wishlist: up to WISH skins not owned yet, each WISHED times as likely within its tier (the tier odds stay)
 const WISH = 3, WISHED = 2;
@@ -911,7 +1426,8 @@ function chance(id, wish) {
 function odds(id, wish) {
     if (!pools[byId[id].pool])
         return "no tin"; // a secret
-    return "1 in " + String(Math.round(1 / chance(id, wish))).replace(/\B(?=(\d{3})+(?!\d))/g, ","); // QML's toLocaleString leaves out the commas
+    const pool = byId[id].pool, w = pool.startsWith("wx-") ? WEATHERED : pool === "main" ? 1 - WEATHERED : 1; // weather skins: a café tin in that weather
+    return "1 in " + String(Math.round(1 / (chance(id, wish) * w))).replace(/\B(?=(\d{3})+(?!\d))/g, ","); // QML's toLocaleString leaves out the commas
 }
 // one tin of a pool: the 40th since the last Epic or better is one; wished skins weigh WISHED times as much
 function roll(pool, rand, since, wish) {
@@ -933,12 +1449,15 @@ function roll(pool, rand, since, wish) {
 
 // ---- trade-in: TRADE spare copies of one tier for a café-tin skin of the tier above ----
 const TRADE = 5;
-const ROAST = 10; // plain copies the roastery turns into one shiny
-// the roastery: ROAST plain copies over the one kept become one shiny copy; null with too few plain ones
+const ROAST = 10, ROASTED = 1.5; // the roastery takes ROAST plain copies and pays ROASTED times what they'd fetch as duplicates
+// the roastery: ROAST plain copies over the one kept go for beans; null with too few plain ones. Shinies are never roasted.
+function roastBeans(id) {
+    return Math.round(ROAST * tierOf[byId[id].tier].beans * ROASTED);
+}
 function roast(owned, shinies, id) {
     if ((owned[id] || 0) - (shinies[id] || 0) <= ROAST)
         return null;
-    return { owned: Object.assign({}, owned, { [id]: owned[id] - ROAST + 1 }), shinies: Object.assign({}, shinies, { [id]: (shinies[id] || 0) + 1 }) };
+    return { owned: Object.assign({}, owned, { [id]: owned[id] - ROAST }), beans: roastBeans(id) };
 }
 // a tier's spare copies: all but one plain copy of each skin; shiny copies never count
 function spares(owned, shinies, tier) {
@@ -958,8 +1477,8 @@ function tradeTake(owned, shinies, tier) {
 // what comes back: a café-tin skin of the tier above, by its weight, one not owned yet if any is left
 function tradeFor(tier, owned, rand) {
     const up = tiers[tierOf[tier].rank + 1];
-    if (!up)
-        return null; // Mythic: nothing above
+    if (!up || up.id === "insanity")
+        return null; // Mythic: nothing above that a trade can reach
     const all = pools.main[up.id].skins, fresh = all.filter(s => !owned[s.id]), p = fresh.length ? fresh : all;
     let y = rand() * p.reduce((a, s) => a + s.w, 0);
     for (const s of p)

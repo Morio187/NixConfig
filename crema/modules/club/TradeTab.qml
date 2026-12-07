@@ -14,7 +14,7 @@ ColumnLayout {
     spacing: Theme.gap
 
     // per tier below Mythic: its spare copies and the café-tin skins of the tier above still to find
-    readonly property var rows: S.tiers.slice(0, -1).map(t => {
+    readonly property var rows: S.tiers.slice(0, -2).map(t => { // nothing trades up to Insanity
         const up = S.tiers[t.rank + 1], all = S.pools.main[up.id].skins;
         return {
             t, up,
