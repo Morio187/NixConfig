@@ -98,6 +98,7 @@ ladder("pets", [1, 100, 1000, 5000, 10000], ["Hello, cat", "Good cat", "Best fri
 ladder("visitors", [1, 25, 100, 500], ["Company", "Bird watcher", "Open house", "Grand central"], "Greet # visitors");
 ladder("rare", [1, 10], ["Special delivery", "On first-name terms"], "Meet the courier # times");
 ladder("catLevel", [5, 10, 15, 20, 25, 30], ["Kitten no more", "Clever cat", "Trickster", "Show cat", "Star of the show", "Crowned"], "Raise the cat to level #");
+ladder("giftKinds", [1, 25, 100, 250, 1000], ["It's the thought", "Show and tell", "Hoarder", "Little museum", "A thousand thanks"], "Find # kinds of the cat's gifts");
 ladder("level", [5, 10, 25, 50, 75, 100], ["Barista", "Head barista", "Cupper", "Coffee legend", "The bean itself", "Crema"], "Reach account level #");
 ladder("best", [7, 14, 30, 60, 100, 365], ["A week straight", "Fortnight", "A month of mornings", "Two months", "Hundred days", "A year of coffee"], "Open the café # days in a row");
 ladder("sets", [1, 5, 10, 25, 50, 99], ["Matching set", "Coordinated", "Curated", "Archivist", "Completionist", "Set ninety-nine"], "Complete # sets");

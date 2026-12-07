@@ -261,6 +261,34 @@ ColumnLayout {
         }
     }
 
+    // ---- the cat's gifts: what they add up to, for good ----
+    Heading { text: "THE CAT'S GIFTS" }
+    Txt {
+        Layout.fillWidth: true
+        Layout.leftMargin: 6
+        text: `${root.fmt(Svc.Club.giftKinds)} of ${root.fmt(Svc.Club.giftAll)} kinds found. The cat leaves up to five a day by the bar cat and in its place; one not taken by midnight is gone.`
+        color: Theme.c.inkSoft
+        font.pixelSize: Theme.size.small
+        font.features: { "tnum": 1 }
+        wrapMode: Text.WordWrap
+    }
+    Repeater {
+        model: [["auto_awesome", "luck", "Luck", "Epic or better, in every tin", "%"], ["savings", "beans", "Beans", "Each hour at the desk", ""], ["bolt", "xp", "XP", "On all the XP you earn", "%"]]
+        PageRow {
+            required property var modelData
+            icon: modelData[0]
+            title: modelData[2]
+            sub: modelData[3]
+            tint: false // read-only: not dimmed like enabled: false
+            acceptedButtons: Qt.NoButton
+            cursorShape: Qt.ArrowCursor
+            Txt {
+                text: `+${Svc.Club.boost[modelData[1]]}${modelData[4]} of ${Svc.Club.giftEffects[modelData[1]].cap}${modelData[4]}`
+                font.features: { "tnum": 1 }
+            }
+        }
+    }
+
     // ---- the streak and the birthday ----
     Heading { text: "DAYS" }
     PageRow {

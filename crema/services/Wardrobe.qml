@@ -68,7 +68,7 @@ Singleton {
         const pity = since(kind) >= S.PITY - 1;
         // the café tin draws one in S.WEATHERED from the pool of the weather outside, while there is a reading
         const pool = kind === "main" && Svc.Weather.ok && Math.random() < S.WEATHERED ? "wx-" + Svc.Weather.kind : kind;
-        const id = S.roll(pool, Math.random, since(kind), wish), wished = wish.includes(id);
+        const id = S.roll(pool, Math.random, since(kind), wish, Svc.Club.boost.luck / 100), wished = wish.includes(id);
         const t = S.tierOf[S.byId[id].tier];
         const shiny = Math.random() < 1 / S.SHINY;
         const isNew = shiny ? !hasShiny(id) : !has(id);

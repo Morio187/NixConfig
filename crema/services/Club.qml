@@ -6,6 +6,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import qs.services as Svc // bare State would be QtQuick's State type
 import "Club.js" as C
+import "Gifts.js" as G
 import "../modules/bar/Skins.js" as S
 import "../modules/bar/CatMoves.js" as M
 import "../theme/Themes.js" as Themes
@@ -53,6 +54,13 @@ Singleton {
     readonly property int unread: a.letters.filter(l => !l.read).length
     readonly property int holidayPrice: 40
     readonly property var streakSteps: C.streak // { day, tins }
+    // the cat's gifts (Gifts.js): today's, waiting on the counter until taken or midnight, and what they add up to
+    readonly property string gift: a.giftDay === day ? a.gift : ""
+    readonly property var giftOf: G.byId
+    readonly property var giftEffects: G.effects
+    readonly property int giftKinds: Object.keys(a.gifts).length
+    readonly property int giftAll: G.list.length
+    readonly property var boost: G.boosts(a.gifts) // { luck, beans, xp }, capped
 
     readonly property date today: {
         Svc.Time.now; // a new day, a new check
@@ -80,7 +88,7 @@ Singleton {
             catLevel, level, best: Svc.Live.best, sets: done.length, themes: a.themes.length,
             deskHours: Math.floor((a.stats.deskMin ?? 0) / 60), birthday: a.birthday ? 1 : 0, ach: a.told.length,
             letters: a.letters.length, furniture: a.furniture.length, stars: a.stars, kinds: Object.keys(a.regulars).length,
-            second: a.second ? 1 : 0, named: a.catName ? 1 : 0
+            second: a.second ? 1 : 0, named: a.catName ? 1 : 0, giftKinds
         }, ...C.visitors.map(v => ({ ["v-" + v.id]: a.regulars[v.id] ?? 0 })),
             ...S.slots.map(sl => ({ ["ac-" + sl.id]: S.accessories.every(x => x.slot !== sl.id || w.accs.includes(x.id)) ? 1 : 0 })));
     }
@@ -172,9 +180,11 @@ Singleton {
     }
 
     // ---- the things that happen ----
+    property real xpCarry: 0 // the gifts' XP boost in fractions of a point, until they make one
     function gain(n: int): void {
         const was = level;
-        const got = happy ? 2 * n : n;
+        const more = (happy ? 2 * n : n) * (1 + boost.xp / 100) + xpCarry, got = Math.floor(more);
+        xpCarry = more - got;
         a.xp += got;
         count("xpGained", got); // weekly XP quests count this, not levels: late levels take weeks
         for (let L = was + 1; L <= level; L++) {
@@ -366,6 +376,21 @@ Singleton {
         if (!id || a.themes.includes(id))
             Svc.Prefs.set("cafeTheme", id);
     }
+    // the gift on the counter, taken: one more of its kind, its effect a point up to the cap
+    function takeGift(): void {
+        const g = G.byId[gift];
+        if (!g)
+            return;
+        const was = boost[g.effect], e = G.effects[g.effect], isNew = !a.gifts[g.id];
+        a.gifts = Object.assign({}, a.gifts, { [g.id]: (a.gifts[g.id] ?? 0) + 1 });
+        a.gift = "";
+        count("gifts", 1);
+        cheer(3);
+        catGain(3);
+        Qt.callLater(save);
+        Svc.Notifs.fake(`A gift from ${a.catName || "the cat"} · ${g.name}`, (isNew ? "A new kind for the collection. " : "")
+            + (was < e.cap ? `+1${e.unit}, ${boost[g.effect]} now, for good.` : `Its ${e.name} is already at the ${e.cap} cap.`), "Café club", clubLink("profile"));
+    }
     function readReceipt(): void {
         count("receipts", 1);
     }
@@ -400,6 +425,18 @@ Singleton {
     function tick(): void {
         count("deskMin", 1);
         gain(1);
+        if (boost.beans && (a.stats.deskMin ?? 0) % 60 === 0)
+            Svc.Wardrobe.earn(boost.beans);
+        if (a.giftDay !== day) { // midnight: an untaken gift is gone, the day's count starts over
+            a.giftDay = day;
+            a.gift = "";
+            a.giftsToday = 0;
+        }
+        if (!a.gift && a.giftsToday < G.DAILY && Math.random() < 1 / 40) { // about one in 40 minutes at the desk
+            a.gift = G.pick(a.gifts, Math.random);
+            a.giftsToday += 1;
+            Qt.callLater(save);
+        }
         if ((a.stats.deskMin ?? 0) % 5 === 0)
             catGain(1);
         cheer(-0.5);
@@ -543,6 +580,10 @@ Singleton {
             property string placed: ""
             property string second: ""
             property real fishAt: 0
+            property var gifts: ({}) // gift id: times taken
+            property string gift: "" // the one on the counter
+            property string giftDay: ""
+            property int giftsToday: 0
             property var letters: [] // { i, day, read }, in the order the courier brought them (Club.js letters)
         }
     }

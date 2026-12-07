@@ -1601,22 +1601,24 @@ function odds(id, wish) {
     const pool = byId[id].pool, w = pool.startsWith("wx-") ? WEATHERED : pool === "main" ? 1 - WEATHERED : 1; // weather skins: a café tin in that weather
     return "1 in " + String(Math.round(1 / (chance(id, wish) * w))).replace(/\B(?=(\d{3})+(?!\d))/g, ","); // QML's toLocaleString leaves out the commas
 }
-// one tin of a pool: the 40th since the last Epic or better is one; wished skins weigh WISHED times as much
-function roll(pool, rand, since, wish) {
+// one tin of a pool: the 40th since the last Epic or better is one; wished skins weigh WISHED times as much;
+// luck (0.12 for +12%, from the cat's gifts) makes Epic or better that much likelier
+function roll(pool, rand, since, wish, luck) {
     rand = rand ?? Math.random;
     const ts = (since ?? 0) >= PITY - 1 ? tiers.filter(t => t.rank >= 3) : tiers;
-    let x = rand() * ts.reduce((a, t) => a + t.p, 0), tier = ts[ts.length - 1];
+    const p = t => t.p * (t.rank >= 3 ? 1 + (luck ?? 0) : 1);
+    let x = rand() * ts.reduce((a, t) => a + p(t), 0), tier = ts[ts.length - 1];
     for (const t of ts)
-        if ((x -= t.p) < 0) {
+        if ((x -= p(t)) < 0) {
             tier = t;
             break;
         }
-    const p = pools[pool][tier.id].skins;
-    let y = rand() * p.reduce((a, s) => a + weight(s, wish), 0);
-    for (const s of p)
+    const ps = pools[pool][tier.id].skins;
+    let y = rand() * ps.reduce((a, s) => a + weight(s, wish), 0);
+    for (const s of ps)
         if ((y -= weight(s, wish)) < 0)
             return s.id;
-    return p[p.length - 1].id;
+    return ps[ps.length - 1].id;
 }
 
 // ---- trade-in: TRADE spare copies of one tier for a café-tin skin of the tier above ----

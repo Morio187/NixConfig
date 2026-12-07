@@ -740,11 +740,18 @@ Scope {
             x: (second.visible ? second.x : cat.x) - 3 - f.w * f.s
             y: cat.y + cat.height - 1 - f.b * f.s
         }
+        // the cat's gift, left of the cat and its things, until it is taken or the day is out
+        Gift {
+            id: gift
+            x: (prop.visible ? prop.x - prop.f.w * prop.f.s : second.visible ? second.x : cat.x) - width - 3
+            y: cat.y + cat.height - height - 1
+            onPicked: Svc.Club.takeGift()
+        }
         // now and then a bird, a mouse or a butterfly on the island's rim, between its left end and the cat
         Visitor {
             id: visitor
             from: rightGlass.x + 6
-            to: (prop.visible ? prop.x - prop.f.w * prop.f.s : second.visible ? second.x : cat.x) - width - 4
+            to: (gift.visible ? gift.x : prop.visible ? prop.x - prop.f.w * prop.f.s : second.visible ? second.x : cat.x) - width - 4
             y: Theme.barTop - height
         }
         // the battery's mug again, over the cat, while it is in it head first: its wall hides the head, so only

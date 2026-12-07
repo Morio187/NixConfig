@@ -249,6 +249,14 @@ Scope {
                     onPicked: stage.reach(x + width / 2, width / 2, "trot", () => [{ d: 200, stand: 1, rot: 18, by: -3, hy: -2, lookY: -1, eyes: "squint" }]
                         .concat(M.R(5, [{ d: 0, pawO: 1, reach: 10 }, { d: 120, paw: 160 }, { d: 120, paw: 120 }]), [{ d: 0, pawO: 0 }, { d: 200, stand: 0, rot: 0, by: 0, hy: 0, lookY: 0, eyes: "happy", h: 400 }]), 500, () => post.scratch())
                 }
+                // the cat's gift, the same one as on the bar, at the rug's edge: the cat trots over and noses it to you
+                Gift {
+                    id: gift
+                    k: stage.k
+                    x: stage.rugX + 22 * stage.k
+                    y: stage.ground + 3 * stage.k - height
+                    onPicked: stage.reach(x + width / 2, width / 2, "trot", () => [{ d: 200, by: 2, hy: 3, eyes: "happy", h: 300 }, { d: 200, by: 0, hy: 0 }], 300, () => Svc.Club.takeGift())
+                }
                 Caller {
                     id: bird
                     kind: "bird"
