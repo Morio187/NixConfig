@@ -16,3 +16,9 @@ for (const m of Object.values(M.extra)) {
   steps.forEach(s => { for (const p of ["p1", "p2"]) if (s[p + "y"] !== undefined && s[p + "y"] < 2) high.push(m.n + " " + p + "y " + s[p + "y"]); if (s.by < -3.1) high.push(m.n + " by " + s.by); });
 }
 console.log("too high:", high);
+// the moments: full moons of Nov and Dec 2026 found, a quarter moon not; every step within the 280 ms ceiling
+const X = new Function(fs.readFileSync(__dirname + "/../../modules/bar/CatMoves.js", "utf8").replace(".pragma library", "") + ";return {fullMoon,moments}")();
+const assert = require("assert");
+assert(X.fullMoon(new Date(Date.UTC(2026, 11, 24, 1))) && X.fullMoon(new Date(Date.UTC(2026, 10, 24, 15))));
+assert(!X.fullMoon(new Date(Date.UTC(2026, 11, 10))));
+X.moments.forEach(m => (typeof m.s === "function" ? m.s(300, { batt: -60 }) : m.s).forEach(s => assert((s.d ?? 0) <= 280, m.n)));

@@ -701,10 +701,14 @@ Scope {
             }
         }
 
+        HoverHandler {
+            id: barHover
+        }
         // on the rim just left of the clock, the one chip tall enough to reach the island's top
         CafeCat {
             id: cat
             club: true
+            watch: barHover.hovered ? barHover.point.position.x - x : NaN
             alive: !walk.out
             opacity: walk.out ? 0 : 1 // out on the windows: the walk's own cat is the one seen
             x: rightGlass.x + rightRow.x + clock.x - width - 2

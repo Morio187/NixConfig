@@ -27,8 +27,8 @@ var sections = [
         { t: "Saucer (minimise)", k: "Super+H", d: "Puts the window on the saucer. Its icon waits in the right island; click it to bring the window back." }
     ] },
     { key: "cat", icon: "pets", title: "The cat", intro: "A caramel cat sleeps on the right island. It only plays: it never changes anything real.", items: [
-        { t: "Moves", k: "", d: "Every 12 to 30 seconds it does something: over 60 little moves on the spot and over 60 bigger ones along the island, like chases, fetches, stunts and naps. Some wait for their moment: snow, music, October, dinner time." },
-        { t: "Pet and boop", k: "", d: "Stroke it left and right with the pointer: it purrs, leans in and hearts rise. Pet it too long and it swats once. Click its nose for a boop." },
+        { t: "Moves", k: "", d: "Every 12 to 30 seconds it does something: over 60 little moves on the spot and over 60 bigger ones along the island, like chases, fetches, stunts and naps. Some wait for their moment: snow, music, October, dinner time. Above 28 °C it lies flat, in a storm it hides under a rug, on a low battery it frets beside the mug, and a full moon gives it the zoomies." },
+        { t: "Pet and boop", k: "", d: "Stroke it left and right with the pointer: it purrs, leans in and hearts rise. Pet it too long and it swats once. Click its nose for a boop. Double-click it for its signature move, once a minute. Hover the bar and its eyes follow the pointer." },
         { t: "Window walk", k: "", d: "Every 20 to 40 minutes it hops down and walks along the tops of your windows, then comes home. Any window change sends it straight back." },
         { t: "Visitors", k: "", d: "Fifteen kinds of visitor, from a bird to a little robot, come by every 10 to 25 minutes. Click one to greet it. One in twenty is the courier with a letter and a tin." },
         { t: "Wardrobe and skins", k: "", d: "Right-click the cat, or the coat hanger in the control centre. About 9,200 skins in tiers from Common to Insanity (one in ten million). Any tin can come out shiny, one in 256, and shinies glow. Tins arrive every 45 minutes at the desk; duplicates turn into beans. From cat level 100 many skins add a big move of their own." },
@@ -43,7 +43,7 @@ var sections = [
         { t: "Accessories", k: "", d: "150 accessories for head, face, neck, back and paw, bought once with beans and worn over any skin in five colours. Some teach the cat a move." },
         { t: "Letters", k: "", d: "The courier brings 100 letters from the regulars, one at a time. They are read here." },
         { t: "Back room", k: "", d: "Go fishing once an hour, count visits from the regulars, buy bar furniture, and from level 30 start over for a star." },
-        { t: "Achievements, themes and profile", k: "", d: "276 achievements and 50 titles. 50 café themes recolour the whole shell, day and night; some also swap icons, change how things move or teach the cat a move. Profile names the cat and holds the bean jar, which grows 10 % each Monday. Happy hour doubles XP for one hour a day." }
+        { t: "Achievements, themes and profile", k: "", d: "277 achievements and 50 titles. 50 café themes recolour the whole shell, day and night; some also swap icons, change how things move or teach the cat a move. Profile names the cat and holds the bean jar, which grows 10 % each Monday. Happy hour doubles XP for one hour a day." }
     ] },
     { key: "launcher", icon: "search", title: "Launcher", intro: "Tap Super and type. Apps rank by match, then by how often you open them.", items: [
         { t: "Signs", k: "", d: "Start with a sign for another menu: > open windows, ; clipboard history, ! run a command, ? search the web, / find a file, + search nixpkgs, # wallpapers, @ search past tickets. With nothing typed, the foot lists them." },

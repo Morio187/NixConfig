@@ -859,6 +859,26 @@ const extra = {};
     { n: "happy trill", s: [{ d: 120, eyes: "happy", hy: -1, earL: 8, earR: -8, tailUp: 1, mouth: 0.4 }, put("p1", "note", 3, 8, 0.5), { d: 200, p1o: 1, p1y: 5, mouth: 0 }, gone("p1", 1, 3),
         { d: 200, hy: 0, earL: 0, earR: 0, tailUp: 0, h: 300 }] }
 ].forEach(m => extra[m.n] = m);
+// what the day brings, drawn now and then while their `when` holds (CafeCat.qml); not in the 64
+const moments = [
+    { n: "flat out in the heat", when: c => c.hot, s: [{ d: 280, sy: 0.72, sx: 1.22, hy: 2.2, hr: -6, feet: -4, eyes: "half", earL: -15, earR: 15, h: 300 }, { d: 120, mouth: 0.4, tongue: 1 }]
+        .concat(R(6, [{ d: 200, sy: 0.75 }, { d: 200, sy: 0.71 }]), [{ d: 120, mouth: 0, tongue: 0, h: 1500 }]) },
+    { n: "hides under the rug", when: c => c.weather === "storm", s: [put("p1", "rug", 14, 13, 1), { d: 200, eyes: "wide", earL: -30, earR: 30 }, { d: 280, sy: 0.8, by: 1.5, p1o: 1, h: 600 },
+        put("p2", "bolt", 26, 4, 0.8), { d: 70, p2o: 1 }].concat(R(6, [{ d: 70, p1r: 1.5 }, { d: 70, p1r: -1.5 }]), [{ d: 120, p1r: 0, p2o: 0, h: 2500 }, { d: 280, p1o: 0 }, { d: 200, sy: 1, by: 0, eyes: "open", h: 400 }], blink) },
+    { n: "worries about the battery", when: c => c.flat && c.at.batt != null, s: (r, at) => {
+        const x = Math.round(at.batt - 14);
+        return [{ d: 0, eyes: "open" }].concat(go(0, x), [{ d: 280, sy: 1.12, sx: 0.9, hy: -1, eyes: "wide", lookY: 1, earL: -25, earR: 25 }, put("p1", "drop", x + 2, 3, 0.5), { d: 200, p1o: 1, p1y: 4.5 }],
+            R(3, [{ d: 200, hr: -6 }, { d: 200, hr: 6 }]), [{ d: 200, hr: 0, h: 1500 }, gone("p1", x + 2, 9), { d: 200, sy: 1, sx: 1, hy: 0, lookY: 0, earL: 0, earR: 0 }]);
+    } },
+    { n: "full-moon zoomies", when: c => c.moon && (c.hour >= 21 || c.hour < 5), s: [{ eyes: "wide", earL: -20, earR: 20, tailUp: 1, d: 120 }]
+        .concat(R(4, [{ d: 200, bx: -35, e: "in" }, { d: 120, face: -1 }, { d: 200, bx: 0 }, { d: 120, face: 1 }]),
+            [{ d: 200, stand: 1, rot: 18, by: -3, lookY: -1, earL: 0, earR: 0 }, put("p1", "sparkle", 2, 3, 0.6), { d: 200, p1o: 1, h: 1200 }, { d: 200, p1o: 0, stand: 0, rot: 0, by: 0, lookY: 0, tailUp: 0, eyes: "open", h: 400 }]) }
+];
+// a full moon tonight: within a day of the cycle's middle, counted from the new moon of 6 Jan 2000, 18:14 UTC
+function fullMoon(d) {
+    const age = ((d.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) % 29.530589;
+    return Math.abs(age - 14.765) < 1;
+}
 // learnt at these cat levels (the tins come every five)
 const level = [[2, "high five"], [3, "waves its tail"], [4, "somersault"], [6, "balances a bean"], [7, "juggles beans"], [8, "moonwalk"], [9, "spins on the spot"],
     [11, "takes a bow"], [12, "sneaks a sip"], [13, "drums the bar"], [14, "walks the tightrope"], [16, "blows a kiss"], [18, "pulls a bean from its ear"],
@@ -949,6 +969,7 @@ const props = {
     steam: [{ s: "#ccffffff", w: 0.45, d: "M-0.6 1.6Q-1.2 0.6 -0.4 -0.2Q0.4 -1 -0.2 -2M0.8 1.6Q0.2 0.6 1 -0.2Q1.8 -1 1.2 -2" }],
     feather: [{ f: "#e9e3d6", d: "M-2.2 1.6Q-1.6 -1.6 2.2 -1.8Q0.8 1.2 -2.2 1.6Z" }, { s: "#a89f8c", w: 0.3, d: "M-2.6 2L1.2 -1" }],
     wand: [{ s: "#8a6a4a", w: 0.35, d: "M0 0V6" }, { f: "#d64541", d: "M0 6Q-1.6 7.4 -0.4 9.4Q0 8 0 6Q0 8 0.4 9.4Q1.6 7.4 0 6Z" }],
+    rug: [{ f: "#a84a3a", s: "#7a3024", w: 0.4, d: "M-15 2.6Q-15 -10 0 -10.5Q15 -10 15 2.6Z" }, { s: "#e8c58a", w: 0.6, d: "M-12.5 -4Q0 -8 12.5 -4M-14.2 -0.5Q0 -4 14.2 -0.5" }, { s: "#e8c58a", w: 0.4, d: "M-13 2.6V4M-10 2.6V4M-7 2.6V4M-4 2.6V4M-1 2.6V4M2 2.6V4M5 2.6V4M8 2.6V4M11 2.6V4M14 2.6V4" }],
     box: [{ f: "#b98a55", d: "M-9 -3H9V3H-9Z" }, { s: "#9c7244", w: 0.8, d: "M-9 -3L-11 -4.6M9 -3L11 -4.6" }, { s: "#9c7244", w: 0.3, d: "M-6 -0.6H6" }],
     shades: [{ f: "#16110d", d: "M-2.6 -0.8H2.6V-0.2L2.2 0.9H0.6L0.2 -0.2H-0.2L-0.6 0.9H-2.2L-2.6 -0.2Z" }, { s: "#88ffffff", w: 0.3, d: "M-2 -0.4L-1.5 0.4M1.6 -0.4L2.1 0.4" }],
     hat: [{ f: "#c0392b", d: "M-2.6 1.2Q-0.8 -3 2.8 -2.2Q0.6 -1.2 2.6 1.2Z" }, { f: "#f4f1ea", d: "M-3 0.8H3V2H-3Z" + ell(3, -2.2, 0.8, 0.8) }],
