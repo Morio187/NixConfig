@@ -129,6 +129,9 @@ Singleton {
         path: Quickshell.statePath("badges.json")
         printErrors: false
         blockLoading: true
+        // the day counts once the file is read: a visit before would be overwritten by the load
+        onLoaded: root.visit()
+        onLoadFailed: root.visit() // no card yet
         adapter: JsonAdapter {
             id: b
             property int poured: 0
@@ -139,7 +142,6 @@ Singleton {
             property var told: []
         }
     }
-    Component.onCompleted: visit()
     Connections {
         target: Svc.State
         function onLockedChanged(): void {

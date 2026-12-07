@@ -62,6 +62,7 @@ Scope {
     Key { name: "tables"; description: "Workspace overview (café floor)"; onPressed: Svc.State.toggle("tables") }
     Key { name: "dash"; description: "Dashboard"; onPressed: Svc.State.toggle("dash") }
     Key { name: "guide"; description: "House guide (every feature)"; onPressed: Svc.State.guide ? Svc.State.guide = false : Svc.State.showGuide("") }
+    Key { name: "club"; description: "Café club"; onPressed: Svc.State.club ? Svc.State.club = false : Svc.State.showClub("") }
     Key { name: "settings"; description: "Settings"; onPressed: Svc.State.settings ? Svc.State.settings = false : Svc.State.showSettings("") }
 
     // The launcher opened on one of its menus

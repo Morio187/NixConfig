@@ -215,13 +215,13 @@ Singleton {
         blockLoading: true // the cat is drawn in its skin from the first frame
         onLoadFailed: root.loaded = true
         onLoaded: {
-            root.loaded = true;
             try {
                 JSON.parse(text() || "{}");
             } catch (e) {
                 root.broken = true;
                 Qt.callLater(() => Svc.Notifs.fake("wardrobe.json would not read", "The cat's collection is not saved until the file is fixed. Nothing in it was lost.", "Café club", null));
             }
+            root.loaded = true; // after broken: Club pays out only for a file that read
         }
         adapter: JsonAdapter {
             id: a

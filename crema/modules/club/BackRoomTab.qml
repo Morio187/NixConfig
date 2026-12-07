@@ -92,7 +92,7 @@ ColumnLayout {
             readonly property bool out: Svc.Club.placed === modelData.id
             icon: "chair"
             title: modelData.name
-            sub: (own ? (out ? "Beside the cat" : "In the back") : `${modelData.price} beans · one out at a time`) + (modelData.m ? ` · the cat ${modelData.m}` : "")
+            sub: (own ? (out ? "Beside the cat" : "In the back") : `${modelData.price} beans · one out at a time`) + (modelData.m ? ` · cat move “${modelData.m}”` : "")
             cursorShape: Qt.ArrowCursor
             ClubButton {
                 text: !row.own ? "Buy" : row.out ? "Put away" : "Put out"

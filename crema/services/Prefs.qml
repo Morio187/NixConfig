@@ -60,7 +60,6 @@ Singleton {
         if (a.scale !== 1)
             Tablet.apply();
     }
-    Component.onCompleted: applyHypr()
     Connections {
         target: Hyprland
         function onRawEvent(e: HyprlandEvent): void {
@@ -78,6 +77,7 @@ Singleton {
         path: Quickshell.statePath("prefs.json")
         printErrors: false
         blockLoading: true // the hours count from the first frame, or the palette flips once at start
+        onLoaded: root.applyHypr() // not on completed: that runs before the file is read, with the defaults
         adapter: JsonAdapter {
             id: a
             property bool sun: true

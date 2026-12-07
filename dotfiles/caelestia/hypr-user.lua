@@ -55,6 +55,8 @@ hl.bind("SUPER + I", hl.dsp.global("caelestia:dash"), { description = "Shell: Da
 hl.bind("SUPER + O", hl.dsp.global("caelestia:settings"), { description = "Shell: Settings" })
 -- crema house guide: every feature of the shell, by area, with its keys
 hl.bind("SUPER + G", hl.dsp.global("caelestia:guide"), { description = "Shell: House guide" })
+-- crema café club: tins, quests, collection (B for beans)
+hl.bind("SUPER + B", hl.dsp.global("caelestia:club"), { description = "Shell: Café club" })
 
 -- crema reader: drag over an area and its QR code or its text (OCR, English and German) is copied
 hl.bind("SUPER + SHIFT + T", hl.dsp.global("caelestia:read"), { description = "Capture: Copy text or a QR code" })

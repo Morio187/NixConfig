@@ -6,7 +6,7 @@ import qs.components
 import qs.services as Svc // bare State would be QtQuick's State type
 
 // The café club: a window like Settings, with the tabs down the left and the account's card under them.
-// Opened from the wardrobe, a club notification or `qs ipc call crema club <tab>`.
+// Opened with Super+B, from the wardrobe, a club notification or `qs ipc call crema club <tab>`.
 LazyLoader {
     id: root
 

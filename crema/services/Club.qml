@@ -84,9 +84,10 @@ Singleton {
         }, ...C.visitors.map(v => ({ ["v-" + v.id]: a.regulars[v.id] ?? 0 })),
             ...S.slots.map(sl => ({ ["ac-" + sl.id]: S.accessories.every(x => x.slot !== sl.id || w.accs.includes(x.id)) ? 1 : 0 })));
     }
-    // nothing pays out before club.json and wardrobe.json are read: against the defaults it would pay again
+    // nothing pays out before club.json and wardrobe.json are read: against the defaults it would pay again.
+    // Nor while either would not parse: the defaults would pay again into the file that still saves.
     property bool loaded: false
-    readonly property bool ready: loaded && Svc.Wardrobe.loaded
+    readonly property bool ready: loaded && !broken && Svc.Wardrobe.loaded && !Svc.Wardrobe.broken
     function settle(): void {
         award();
         questsPaid();
@@ -478,7 +479,7 @@ Singleton {
         running: !Svc.State.locked
         interval: 60000
         repeat: true
-        onTriggered: root.tick()
+        onTriggered: if (root.ready) root.tick()
     }
     onReadyChanged: if (ready) Qt.callLater(() => {
         streakTins();
@@ -500,13 +501,13 @@ Singleton {
         blockLoading: true
         onLoadFailed: root.loaded = true // no file yet: the defaults are the progress
         onLoaded: {
-            root.loaded = true;
             try {
                 JSON.parse(text() || "{}");
             } catch (e) {
                 root.broken = true;
                 Qt.callLater(() => Svc.Notifs.fake("club.json would not read", "Club progress is not saved until the file is fixed. Nothing in it was lost.", "Café club", null));
             }
+            root.loaded = true; // after broken, so ready never flickers on for a broken file
         }
         adapter: JsonAdapter {
             id: a
