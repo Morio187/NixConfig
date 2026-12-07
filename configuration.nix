@@ -185,7 +185,6 @@ in
     description = "Leonard Kagerer";
     extraGroups = [ "networkmanager" "wheel" "ydotool" ]; # ydotool: "type the last copy" (CTRL+SHIFT+ALT+V)
   };
-  services.getty.autologinUser = "lk";
 
   # ==========================================================================
   # Desktop: Hyprland + crema (Quickshell)
@@ -482,7 +481,6 @@ in
     })
 
     # --- Media & gaming ---
-    pkgsUnstable.cider-2  # Apple Music client
     pkgsUnstable.heroic   # Epic/GOG launcher
     digital  # added by nix-shelf
     # Python 3.13 dropped distutils; Thonny's plugin manager still imports it
@@ -495,6 +493,8 @@ in
     openscad  # added by nix-shelf
     github-cli  # added by nix-shelf
     discord  # added by nix-shelf
+    gimp  # added by nix-shelf
+    drawio  # added by nix-shelf
   ];
 
   # ==========================================================================
