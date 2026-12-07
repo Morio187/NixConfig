@@ -18,7 +18,7 @@ const tiers = [
 ];
 const tierOf = {};
 tiers.forEach((t, i) => { t.rank = i; tierOf[t.id] = t; });
-const PITY = 40;     // the 40th tin since the last Epic or better is one
+const DRY = 20;      // every DRY tins of a kind without a Legendary or better make one 1% likelier, until it comes
 const TIN = 25;      // beans a tin costs
 const WEATHERED = 0.25; // share of café tins drawn from the weather outside (Wardrobe.qml)
 
@@ -1304,7 +1304,7 @@ const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 const deeds = {
     pet3: "Petted the cat at three in the morning", pets: "Petted the cat # times", rare: "Met the courier # times",
     questWeeks: "Finished all three weekly quests, # weeks", grumpy: "Let the cat's mood sink below 20",
-    deskHours: "Spent # hours at the desk", pity: "Went 39 tins without an Epic", early: "Opened a tin between 5 and 7 am",
+    deskHours: "Spent # hours at the desk", pity: "Drew a Legendary after a dry spell", early: "Opened a tin between 5 and 7 am",
     night: "Opened a tin between 2 and 5 am", earned: "Earned # beans", accs: "Owned # accessories", count: "Owned # skins",
     shots: "Took # screenshots", tastes: "Picked # colours off the screen", breaks: "Locked the screen # times",
     hops: "Switched desks # times", drains: "Ran the battery low # times", joy: "Kept the cat's mood above 88",
@@ -1326,7 +1326,7 @@ const secrets = [
     ["Storm cloud", "grumpy", 1, "Leave it alone long enough.", { fur: "#6a7280", shade: "#4a5260", inner: "#9aa2b0",
         head: [{ s: "#2a3038", w: 0.6, d: "M3 4.4L5.4 5.2M10 4.4L7.6 5.2" }], top: [{ f: "#c8ccd4", d: ell(5, -0.4, 1.4, 1) + ell(7, -0.8, 1.6, 1.2) + ell(8.8, -0.2, 1.2, 0.9) }], fx: { spark: "bubble" } }],
     ["Monk", "deskHours", 100, "A hundred hours at the counter.", merge({ fur: "#d8b890", shade: "#b89068" }, merge(gear.scarf("#d8802a"), { fx: { glow: "#ffe0a0" } }))],
-    ["Lucky", "pity", 1, "Forty tins and nothing to show.", merge({ fur: "#f6efe4", inner: "#f8c8c0", stripes: false, head: [{ f: "#e8a040", d: ell(4.2, 3.6, 1.2, 1) }],
+    ["Lucky", "pity", 1, "Twenty tins and nothing to show.", merge({ fur: "#f6efe4", inner: "#f8c8c0", stripes: false, head: [{ f: "#e8a040", d: ell(4.2, 3.6, 1.2, 1) }],
         body: [{ f: "#2a2420", d: ell(20, 9, 2, 1.6) }] }, merge(gear.bell("#c0392b"), { fx: { spark: "sparkle" } }))],
     ["Dawn", "early", 1, "Before the first customer.", { fur: "#f0b890", shade: "#d88a70", inner: "#f8d8c8", fx: { glow: "#ffd0a0", spark: "petal" } }],
     ["Owl", "night", 1, "A tin while the city sleeps.", { fur: "#8a6a4a", shade: "#5a4430", inner: "#c8a880",
@@ -1601,12 +1601,16 @@ function odds(id, wish) {
     const pool = byId[id].pool, w = pool.startsWith("wx-") ? WEATHERED : pool === "main" ? 1 - WEATHERED : 1; // weather skins: a café tin in that weather
     return "1 in " + String(Math.round(1 / (chance(id, wish) * w))).replace(/\B(?=(\d{3})+(?!\d))/g, ","); // QML's toLocaleString leaves out the commas
 }
-// one tin of a pool: the 40th since the last Epic or better is one; wished skins weigh WISHED times as much;
-// luck (0.12 for +12%, from the cat's gifts) makes Epic or better that much likelier
+// how much likelier a Legendary or better is after `since` tins without one: 0.03 for +3%
+function dry(since) {
+    return Math.floor((since ?? 0) / DRY) / 100;
+}
+// one tin of a pool, `since` tins after its last Legendary or better (see dry); wished skins weigh WISHED times
+// as much; luck (0.12 for +12%, from the cat's gifts) makes Epic or better that much likelier
 function roll(pool, rand, since, wish, luck) {
     rand = rand ?? Math.random;
-    const ts = (since ?? 0) >= PITY - 1 ? tiers.filter(t => t.rank >= 3) : tiers;
-    const p = t => t.p * (t.rank >= 3 ? 1 + (luck ?? 0) : 1);
+    const ts = tiers, d = dry(since);
+    const p = t => t.p * (t.rank >= 3 ? 1 + (luck ?? 0) : 1) * (t.rank >= 4 ? 1 + d : 1);
     let x = rand() * ts.reduce((a, t) => a + p(t), 0), tier = ts[ts.length - 1];
     for (const t of ts)
         if ((x -= p(t)) < 0) {

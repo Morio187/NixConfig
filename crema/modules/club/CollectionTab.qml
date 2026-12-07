@@ -19,8 +19,23 @@ ColumnLayout {
     readonly property bool wishes: pool === "wish" // the wishlist shelf, across every tin
     property string tier: ""
     property bool shinyOnly: false
+    property string query: "" // a name to find across every tin, secrets only once won
+    property string sort: "" // "" tin order, "rarity", "new", "name" or "most"
     property string sel: Svc.Wardrobe.equipped
-    readonly property var ids: wishes ? Svc.Wardrobe.wish : S.list.filter(s => s.pool === pool && (!tier || s.tier === tier) && (!shinyOnly || Svc.Wardrobe.hasShiny(s.id))).map(s => s.id)
+    readonly property var ids: {
+        const q = query.trim().toLowerCase(), o = Svc.Wardrobe.owned, g = Svc.Wardrobe.gotOn;
+        let l = q ? S.list.filter(s => s.name.toLowerCase().includes(q) && (!S.secretOf[s.id] || Svc.Wardrobe.has(s.id)))
+            : wishes ? Svc.Wardrobe.wish.map(id => S.byId[id]) : S.list.filter(s => s.pool === pool);
+        if (!wishes || q)
+            l = l.filter(s => (!tier || s.tier === tier) && (!shinyOnly || Svc.Wardrobe.hasShiny(s.id)));
+        const cmp = sort === "rarity" ? (a, b) => S.tierOf[b.tier].rank - S.tierOf[a.tier].rank
+            : sort === "new" ? (a, b) => (g[b.id] ?? "").localeCompare(g[a.id] ?? "")
+            : sort === "name" ? (a, b) => a.name.localeCompare(b.name)
+            : sort === "most" ? (a, b) => (o[b.id] ?? 0) - (o[a.id] ?? 0) : null;
+        if (cmp) // ties keep tin order
+            l = l.map((s, i) => [s, i]).sort((x, y) => cmp(x[0], y[0]) || x[1] - y[1]).map(x => x[0]);
+        return l.map(s => s.id);
+    }
     readonly property color shadowInk: Qt.tint(Theme.c.raised, Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.22))
     readonly property var skin: S.byId[sel] ?? S.byId.house
     readonly property bool won: Svc.Wardrobe.has(skin.id)
@@ -202,6 +217,70 @@ ColumnLayout {
         }
     }
 
+    // ---- find and sort ----
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 4
+        Rectangle { // the search field (the cat's name field, chip height)
+            Layout.preferredWidth: 200
+            implicitHeight: 26
+            radius: height / 2
+            color: Theme.c.sunken
+            border.width: Theme.border
+            border.color: find.activeFocus ? Theme.c.accent : Theme.c.brass
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.IBeamCursor
+                onClicked: find.forceActiveFocus()
+            }
+            MIcon {
+                x: 8
+                anchors.verticalCenter: parent.verticalCenter
+                icon: "search"
+                size: 14
+                color: Theme.c.inkSoft
+            }
+            TextInput {
+                id: find
+                anchors.fill: parent
+                anchors.leftMargin: 26
+                anchors.rightMargin: 10
+                verticalAlignment: TextInput.AlignVCenter
+                clip: true
+                maximumLength: 40
+                color: Theme.c.ink
+                selectionColor: Theme.c.accentSoft
+                selectedTextColor: Theme.c.ink
+                font.family: Theme.ui
+                font.pixelSize: Theme.size.small
+                onTextChanged: root.query = text
+                Keys.onEscapePressed: event => { // the first Esc clears the search, the next one closes
+                    event.accepted = !!text;
+                    text = "";
+                }
+                Txt {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: !find.text && !find.activeFocus
+                    text: "Find a skin…"
+                    color: Theme.c.inkFaint
+                    font.pixelSize: Theme.size.small
+                }
+            }
+        }
+        Item { Layout.fillWidth: true }
+        Repeater {
+            model: [{ id: "", name: "Tin order" }, { id: "rarity", name: "Rarest" }, { id: "new", name: "Newest" }, { id: "name", name: "A–Z" }, { id: "most", name: "Most drawn" }]
+            Chip {
+                required property var modelData
+                text: modelData.name
+                dot: ""
+                count: ""
+                on: root.sort === modelData.id
+                onClicked: root.sort = modelData.id
+            }
+        }
+    }
+
     // ---- the shelves ----
     GridView {
         id: grid
@@ -259,6 +338,15 @@ ColumnLayout {
                 fill: 1
                 color: Theme.c.accent
             }
+            Txt { // drawn more than once, by the tier dot
+                x: 17
+                y: 10 - height / 2
+                visible: (Svc.Wardrobe.owned[cell.modelData] ?? 0) > 1
+                text: `×${Svc.Wardrobe.owned[cell.modelData] ?? 0}`
+                color: Theme.c.inkSoft
+                font.pixelSize: Theme.size.small
+                font.features: { "tnum": 1 }
+            }
             CafeCat {
                 x: (cell.width - 30 * scale) / 2
                 y: cell.height - 16 * scale - 9
@@ -273,7 +361,7 @@ ColumnLayout {
         Txt {
             anchors.centerIn: parent
             visible: grid.count === 0
-            text: root.wishes ? `No wishes yet · pick a skin you don't have and press Wish` : root.shinyOnly ? "No shiny ones here yet · one in 256 tins" : "Nothing here"
+            text: root.query.trim() ? `No skin called “${root.query.trim()}” yet` : root.wishes ? `No wishes yet · pick a skin you don't have and press Wish` : root.shinyOnly ? "No shiny ones here yet · one in 256 tins" : "Nothing here"
             color: Theme.c.inkSoft
         }
     }

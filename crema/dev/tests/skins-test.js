@@ -1,7 +1,7 @@
 const fs = require("fs");
 delete Array.prototype.flat; delete Array.prototype.flatMap; // the shell's JS engine (Qt V4) has neither
 const load = (p, names) => new Function(fs.readFileSync(p, "utf8").replace(".pragma library", "") + `;return {${names}}`)();
-const S = load(__dirname + "/../../modules/bar/Skins.js", "list,tiers,look,shadow,roll,odds,chance,byId,PITY,pools,tins,weathers,sets,holidaysOn,SHINY,tradeFor");
+const S = load(__dirname + "/../../modules/bar/Skins.js", "list,tiers,look,shadow,roll,odds,chance,byId,tierOf,DRY,dry,pools,tins,weathers,sets,holidaysOn,SHINY,tradeFor");
 const M = load(__dirname + "/../../modules/bar/CatMoves.js", "extra,props,reward");
 const assert = require("assert");
 const dupe = a => a.filter((x, i) => a.indexOf(x) !== i);
@@ -52,7 +52,13 @@ for (const pool of ["main", "streak", "lunar", "wx-rain"]) {
   const got = {}; const N = 3e5;
   for (let i = 0; i < N; i++) { const s = S.byId[S.roll(pool, rand, 0)]; assert.strictEqual(s.pool, pool); got[s.tier] = (got[s.tier] ?? 0) + 1; }
   for (const t of S.tiers) assert(Math.abs((got[t.id] ?? 0) / N - t.p) < 0.004, pool + " " + t.id + " " + (got[t.id] ?? 0) / N);
-  for (let i = 0; i < 2000; i++) assert(["epic","legendary","mythic","insanity"].includes(S.byId[S.roll(pool, rand, 39)].tier));
+}
+// dry spells: every DRY tins without a Legendary+ make one 1% likelier; 2000 dry tins double it
+assert.strictEqual(S.dry(0), 0); assert.strictEqual(S.dry(19), 0); assert.strictEqual(S.dry(20), 0.01); assert.strictEqual(S.dry(65), 0.03);
+{
+  const rate = since => { let n = 0; for (let i = 0; i < 3e5; i++) n += S.tierOf[S.byId[S.roll("main", rand, since)].tier].rank >= 4; return n / 3e5; };
+  const a = rate(0), b = rate(100 * S.DRY);
+  assert(Math.abs(b / a - 2) < 0.15, "dry spell doubles Legendary+ " + a + " → " + b);
 }
 assert.strictEqual(S.tiers.find(t => t.id === "insanity").p, 1e-7);
 assert.strictEqual(S.tradeFor("mythic", {}, Math.random), null, "no trade reaches Insanity");

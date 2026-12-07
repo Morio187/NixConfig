@@ -24,7 +24,9 @@ Singleton {
     readonly property int beans: a.beans
     readonly property int earned: a.earned // beans in all, spent or not
     readonly property int opened: a.opened
-    readonly property int sinceEpic: a.sinceEpic // tins since the last Epic or better, for the pity
+    readonly property int dry: a.sinceLegend // café tins since the last Legendary or better (S.dry)
+    readonly property var months: a.months // the tin diary: { "2026-12": tins opened }
+    readonly property var gotOn: a.gotOn // the day each skin first came: { id: "2026-12-07" }, from 2026-12-07 on
     readonly property int count: Object.keys(a.owned).filter(id => S.byId[id]).length
     readonly property var accs: a.accs // accessories bought
     readonly property var wish: a.wish.filter(id => !a.owned[id]) // wished skins; one drawn leaves the list
@@ -41,7 +43,12 @@ Singleton {
         return kind === "main" ? a.tins : a.kinds[kind] ?? 0;
     }
     function since(kind: string): int {
-        return kind === "main" ? a.sinceEpic : a.since[kind] ?? 0;
+        return kind === "main" ? a.sinceLegend : a.since[kind] ?? 0;
+    }
+    // a skin is in the collection: stamp the day it first came
+    function stamp(id: string): void {
+        if (!a.gotOn[id])
+            a.gotOn = Object.assign({}, a.gotOn, { [id]: Qt.formatDate(new Date(), "yyyy-MM-dd") });
     }
     function equip(id: string, shiny: bool): void {
         if (!has(id))
@@ -65,7 +72,7 @@ Singleton {
         kind = kind || "main";
         if (tinsOf(kind) < 1)
             return null;
-        const pity = since(kind) >= S.PITY - 1;
+        const pity = since(kind) >= S.DRY; // the dry-spell boost was on
         // the café tin draws one in S.WEATHERED from the pool of the weather outside, while there is a reading
         const pool = kind === "main" && Svc.Weather.ok && Math.random() < S.WEATHERED ? "wx-" + Svc.Weather.kind : kind;
         const id = S.roll(pool, Math.random, since(kind), wish, Svc.Club.boost.luck / 100), wished = wish.includes(id);
@@ -75,6 +82,9 @@ Singleton {
         const got = isNew ? 0 : t.beans;
         const xp = isNew ? Svc.Club.xpOf[t.id] : Math.ceil(Svc.Club.xpOf[t.id] / 2);
         a.owned = Object.assign({}, a.owned, { [id]: (a.owned[id] ?? 0) + 1 });
+        stamp(id);
+        const month = Qt.formatDate(new Date(), "yyyy-MM");
+        a.months = Object.assign({}, a.months, { [month]: (a.months[month] ?? 0) + 1 });
         if (shiny)
             a.shinies = Object.assign({}, a.shinies, { [id]: (a.shinies[id] ?? 0) + 1 });
         give(kind, -1);
@@ -82,11 +92,11 @@ Singleton {
         a.earned += got;
         a.opened += 1;
         if (kind === "main")
-            a.sinceEpic = t.rank >= 3 ? 0 : a.sinceEpic + 1;
+            a.sinceLegend = t.rank >= 4 ? 0 : a.sinceLegend + 1;
         else
-            a.since = Object.assign({}, a.since, { [kind]: t.rank >= 3 ? 0 : since(kind) + 1 });
+            a.since = Object.assign({}, a.since, { [kind]: t.rank >= 4 ? 0 : since(kind) + 1 });
         Qt.callLater(save);
-        const r = { id, tier: t.id, kind, pool, isNew, shiny, beans: got, xp, pity: pity && t.rank >= 3, wished };
+        const r = { id, tier: t.id, kind, pool, isNew, shiny, beans: got, xp, pity: pity && t.rank >= 4, wished };
         Svc.Club.drew(r);
         return r;
     }
@@ -102,6 +112,7 @@ Singleton {
         const t = S.tierOf[S.byId[id].tier], isNew = !o[id];
         o[id] = (o[id] ?? 0) + 1;
         a.owned = o;
+        stamp(id);
         const got = isNew ? 0 : t.beans;
         a.beans += got;
         a.earned += got;
@@ -145,6 +156,7 @@ Singleton {
         if (has(id) || !S.byId[id])
             return;
         a.owned = Object.assign({}, a.owned, { [id]: 1 });
+        stamp(id);
         Qt.callLater(save);
     }
     function buyAcc(id: string): void {
@@ -236,7 +248,9 @@ Singleton {
             property int beans: 0
             property int earned: 0
             property int opened: 0
-            property int sinceEpic: 0
+            property int sinceLegend: 0
+            property var months: ({})
+            property var gotOn: ({})
             property int activeMin: 0
             property var accs: []
             property var wearing: ({})

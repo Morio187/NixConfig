@@ -35,7 +35,7 @@ ColumnLayout {
     }
     Txt {
         Layout.fillWidth: true
-        text: `Epic or better within ${S.PITY} tins of each kind · one in ${S.SHINY} comes out shiny · ${S.WEATHERED * 100}% of café tins draw from the weather outside`
+        text: `Every ${S.DRY} tins of a kind without a Legendary or better make one 1% likelier, until it comes · one in ${S.SHINY} comes out shiny · ${S.WEATHERED * 100}% of café tins draw from the weather outside`
             + (Svc.Club.boost.luck ? ` · the cat's gifts make Epic or better ${Svc.Club.boost.luck}% likelier` : "")
             + ` · happy hour ${Svc.Club.happyHour}:00, double XP` + (Svc.Club.happy ? " · on now" : "") + " · a free tin on a wet day"
         color: Theme.c.inkSoft
@@ -126,6 +126,11 @@ ColumnLayout {
                 }
             }
         }
+    }
+
+    TinDiary {
+        Layout.fillWidth: true
+        Layout.topMargin: Theme.gap
     }
 
     TinReveal {

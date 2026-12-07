@@ -250,7 +250,7 @@ Item {
         }
         Txt {
             Layout.fillWidth: true
-            text: `Epic or better within ${S.PITY - Wardrobe.sinceEpic} tins · the next tin comes in ${Wardrobe.nextIn} min at the desk`
+            text: (S.dry(Wardrobe.dry) ? `Legendary or better ${Math.round(S.dry(Wardrobe.dry) * 100)}% likelier after ${Wardrobe.dry} tins without` : `Every ${S.DRY} tins without a Legendary make one 1% likelier`) + ` · the next tin comes in ${Wardrobe.nextIn} min at the desk`
             color: Theme.c.inkSoft
             font.pixelSize: Theme.size.small
             wrapMode: Text.WordWrap

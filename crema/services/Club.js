@@ -107,7 +107,7 @@ ladder("earned", [100, 1000, 5000, 10000, 50000], ["Tip jar", "Savings", "Bean c
 ladder("deskHours", [10, 100, 500, 1000, 2500], ["Opening shift", "Full-timer", "Old hand", "Fixture", "Part of the furniture"], "Spend # hours at the counter");
 ladder("holidayTins", [1, 10, 50], ["Festive", "Holiday spirit", "Every day's a holiday"], "Open # holiday tins");
 // one-offs
-add("pity", "Third time lucky", "Get an Epic or better from the pity tin", "pity", 1, 1);
+add("pity", "Third time lucky", "Get a Legendary or better after 20 tins without one", "pity", 1, 1);
 add("lucky", "Beginner's luck", "Draw an Epic or better in your first ten tins", "lucky", 1, 2);
 add("night", "Night owl", "Open a tin between 2 and 5 at night", "night", 1, 1);
 add("early", "Early bird", "Open a tin before 7 in the morning", "early", 1, 1);
