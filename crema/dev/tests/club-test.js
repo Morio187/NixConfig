@@ -4,7 +4,6 @@ console.log("achievements", C.ach.length);
 assert.strictEqual(C.ach.length, 250);
 const V=new Function(require("fs").readFileSync(__dirname + "/../../services/Club.js","utf8").replace(".pragma library","")+";return visitors")();
 for (const v of V) assert(C.ach.some(a => a.key === "v-" + v.id), "no achievement for " + v.id);
-assert(V.every(v => (v.id === "spook" ? "ghost" : v.id) === v.name), "visitor names drifted from the achievement descs");
 assert.strictEqual(new Set(C.ach.map(a=>a.id)).size, C.ach.length, "dupe ach ids");
 assert.strictEqual(new Set(C.ach.map(a=>a.name)).size, C.ach.length, "dupe ach names " + C.ach.map(a=>a.name).filter((x,i,a)=>a.indexOf(x)!==i));
 assert.strictEqual(C.levelOf(0,C.need),1); assert.strictEqual(C.levelOf(100,C.need),2); assert.strictEqual(C.levelOf(99,C.need),1);

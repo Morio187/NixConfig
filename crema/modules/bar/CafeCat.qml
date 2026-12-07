@@ -257,7 +257,8 @@ Item {
             const named = n => M.extra[n] ?? M.moves.find(m => m.n === n);
             const big = root.club && Club.catLevel >= 100 && root.lk.bigMove ? [root.lk.bigMove] : []; // a skin's big move, from cat level 100
             const own = root.lk.moves.concat(big).map(n => M.extra[n]).filter(fresh);
-            // the club's: tricks learnt by level and the ones the bar furniture out and the café theme teach, moods, and the rewards of the sets turned on
+            // the club's: tricks learnt by level and the ones the bar furniture out and the café theme teach,
+            // moods, and the rewards of the sets turned on
             const learnt = root.club ? Club.learnt.concat([Club.prop?.m, Theme.cafe?.idle].filter(m => m)).map(named).filter(fresh) : [];
             const moody = !root.club ? [] : M.mood[Club.mood < 40 ? "low" : Club.mood >= 65 ? "high" : ""]?.map(named).filter(fresh) ?? [];
             const gifts = root.club ? Club.rewards.map(r => r.m ? M.extra[r.m] : { n: "reward " + r.t + " " + r.p, s: M.reward(r) }).filter(fresh) : [];

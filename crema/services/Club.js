@@ -44,6 +44,22 @@ const streak = [[7, 1], [14, 2], [30, 3], [60, 5], [100, 8], [365, 20]].map(([da
 const moods = [[0, "grumpy"], [20, "bored"], [40, "content"], [65, "happy"], [88, "overjoyed"]].map(([at, name]) => ({ at, name }));
 const moodOf = m => moods.filter(x => x.at <= m).pop().name;
 
+// ---- visitors on the bar's rim (Visitor.qml): id is the CatMoves prop; face 1 if drawn facing right, -1 left,
+// 0 if it looks the same both ways; move is how it gets about ----
+const visitors = [
+    ["bird", "bird", "flutter_dash", "hop", -1], ["mouse", "mouse", "pest_control_rodent", "scurry", 1],
+    ["butterfly", "butterfly", "emoji_nature", "flutter", -1], ["snail", "snail", "spa", "crawl", -1], ["frog", "frog", "eco", "hop", -1],
+    ["hedgehog", "hedgehog", "psychiatry", "scurry", -1], ["ladybird", "ladybird", "bug_report", "crawl", -1], ["duck", "duck", "sailing", "waddle", -1],
+    ["bee", "bee", "hive", "flutter", -1], ["squirrel", "squirrel", "forest", "scurry", -1], ["owl", "owl", "owl", "hop", 0],
+    ["rabbit", "rabbit", "cruelty_free", "hop", -1], ["spook", "ghost", "bedtime", "float", 0], ["robot", "robot", "smart_toy", "waddle", -1],
+    ["slime", "slime", "water_drop", "squish", 0]
+].map(([id, name, icon, move, face]) => ({ id, name, icon, move, face }));
+const visitorById = {};
+visitors.forEach(v => visitorById[v.id] = v);
+// a gait: pixels per 300 ms step, how high it bobs, whether it keeps moving while it waits
+const gaits = { hop: { step: 7, up: 2 }, scurry: { step: 11, up: 0 }, flutter: { step: 7, up: 2, still: true }, crawl: { step: 3, up: 0 },
+    waddle: { step: 5, up: 0.5 }, float: { step: 6, up: 1, still: true }, squish: { step: 8, up: 0 } };
+
 // ---- achievements: { id, name, desc, key, n, xp, beans } ----
 const ach = [];
 function add(id, name, desc, key, n, size) {
@@ -134,7 +150,7 @@ for (const [v, a, b, c] of [["bird", "Little tweeter", "Birdman", "Free bird"], 
     ["owl", "Who's there?", "Hootenanny", "Night at the owlseum"], ["rabbit", "Down the hole", "What's up, doc?", "Hare apparent"],
     ["spook", "Ghost of a chance", "Who you gonna call?", "Boo-tiful friendship"], ["robot", "Beep boop", "I, Barista", "Domo arigato"],
     ["slime", "Gooey hello", "Slimer time", "Gelatinous regular"]]) {
-    const who = v === "spook" ? "ghost" : v; // visitors is defined further down
+    const who = visitorById[v].name;
     add(`v-${v}-1`, a, `Greet the ${who} on the bar`, "v-" + v, 1, 0);
     add(`v-${v}-10`, b, `Greet the ${who} 10 times: a first heart`, "v-" + v, 10, 1);
     add(`v-${v}-50`, c, `Greet the ${who} 50 times: five hearts`, "v-" + v, 50, 3);
@@ -206,22 +222,6 @@ function orderOf(day, last) {
     const k = (h >>> 16) % orders.length;
     return orders[orders[k].id === last ? (k + 1) % orders.length : k];
 }
-
-// ---- visitors on the bar's rim (Visitor.qml): id is the CatMoves prop; face 1 if drawn facing right, -1 left,
-// 0 if it looks the same both ways; move is how it gets about ----
-const visitors = [
-    ["bird", "bird", "flutter_dash", "hop", -1], ["mouse", "mouse", "pest_control_rodent", "scurry", 1],
-    ["butterfly", "butterfly", "emoji_nature", "flutter", -1], ["snail", "snail", "spa", "crawl", -1], ["frog", "frog", "eco", "hop", -1],
-    ["hedgehog", "hedgehog", "psychiatry", "scurry", -1], ["ladybird", "ladybird", "bug_report", "crawl", -1], ["duck", "duck", "sailing", "waddle", -1],
-    ["bee", "bee", "hive", "flutter", -1], ["squirrel", "squirrel", "forest", "scurry", -1], ["owl", "owl", "owl", "hop", 0],
-    ["rabbit", "rabbit", "cruelty_free", "hop", -1], ["spook", "ghost", "bedtime", "float", 0], ["robot", "robot", "smart_toy", "waddle", -1],
-    ["slime", "slime", "water_drop", "squish", 0]
-].map(([id, name, icon, move, face]) => ({ id, name, icon, move, face }));
-const visitorById = {};
-visitors.forEach(v => visitorById[v.id] = v);
-// a gait: pixels per 300 ms step, how high it bobs, whether it keeps moving while it waits
-const gaits = { hop: { step: 7, up: 2 }, scurry: { step: 11, up: 0 }, flutter: { step: 7, up: 2, still: true }, crawl: { step: 3, up: 0 },
-    waddle: { step: 5, up: 0.5 }, float: { step: 6, up: 1, still: true }, squish: { step: 8, up: 0 } };
 
 // ---- letters: the courier (one visitor in twenty) brings the next one with its tin, in this order ----
 const writers = {

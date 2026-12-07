@@ -6,7 +6,8 @@ import qs.services as Svc // bare State would be QtQuick's State type
 import "../../services/Club.js" as C
 
 // Now and then a visitor comes along the right island's rim: one of fifteen (Club.js visitors), each with its
-// gait: a bird hops, a mouse scurries, a snail crawls, a ghost floats. Click it to say hello (beans, XP, a happier cat; Club.qml); left alone it goes after a while.
+// gait: a bird hops, a mouse scurries, a snail crawls, a ghost floats. Click it to say hello (beans, XP,
+// a happier cat; Club.qml); left alone it goes after a while.
 // One in twenty is the courier, a bird with an envelope, who leaves a café tin. CREMA_VISIT=20 sends one
 // every 20 s, for testing.
 Item {
