@@ -6,7 +6,7 @@ import qs.services as Svc // bare State would be QtQuick's State type
 import qs.modules.control
 
 // The cat's gifts, all 1,000: one chip per boost, then its four things, each a shelf of 25 parcels in
-// their colours, the ones not found yet as shadows. The one picked sits on the counter at the top with
+// their colours with how many were taken under each, the ones not found yet as shadows. The one picked sits on the counter at the top with
 // how often it was taken and where its boost stands.
 ColumnLayout {
     id: root
@@ -150,8 +150,9 @@ ColumnLayout {
                             id: cell
                             required property var modelData
                             readonly property bool on: root.sel === modelData.id
+                            readonly property int n: Svc.Club.gifts[modelData.id] ?? 0
                             width: 23
-                            height: 23
+                            height: 36
                             radius: 4
                             onClicked: root.sel = modelData.id
 
@@ -164,10 +165,20 @@ ColumnLayout {
                                 visible: cell.on
                             }
                             Parcel {
-                                anchors.centerIn: parent
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: 3
                                 k: 1.7
                                 c: cell.modelData.c
-                                shadow: Svc.Club.gifts[cell.modelData.id] ? "transparent" : root.shadowInk
+                                shadow: cell.n ? "transparent" : root.shadowInk
+                            }
+                            Txt { // how many taken
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: 21
+                                visible: cell.n > 0
+                                text: cell.n
+                                color: cell.on ? Theme.c.accent : Theme.c.inkSoft
+                                font.pixelSize: Theme.size.small
+                                font.features: { "tnum": 1 }
                             }
                         }
                     }
