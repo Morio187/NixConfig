@@ -4,9 +4,10 @@
 // the cat's moods and the achievements. Every achievement is a counter in the stats Club.qml keeps and a
 // target for it, so the club can show how far along each one is.
 
-// the account: XP from everything; the cat: XP from attention. total XP to reach level L
-const need = L => 50 * L * (L - 1);
-const catNeed = L => 20 * L * (L - 1);
+// the account: XP from everything; the cat: XP from attention. total XP to reach level L,
+// cubic so the first levels come quickly and the late ones slowly (level 30: 165,300 and 66,120)
+const need = L => 5 * L * (L - 1) * (L + 8);
+const catNeed = L => 2 * L * (L - 1) * (L + 8);
 function levelOf(xp, f) {
     let L = 1;
     while (f(L + 1) <= xp)
