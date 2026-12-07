@@ -574,9 +574,11 @@ Super + G (global `guide`, bound in `dotfiles/caelestia/hypr-user.lua`) or `qs i
 - 100 Barista badges (`services/Live.qml`: poured, regular, rollback)
 - 91 Grinder boot: a crema Plymouth splash already exists (a shot pulled into a glass, `configuration.nix` → `plymouth-crema`); "beans ground into a cup" would only redraw it and needs a rebuild and a reboot to see. Skipped unless the owner asks.
 
-Two are still to build (batch 7):
+Batch 7, the last two, done 2026-12-07:
 1. **80 Big order:** Super + plus / minus step the whole shell's scale through 1×, 1.25×, 1.5×. The scale already exists (`Prefs.scale`, `Prefs.setScale`, used by `Tablet.qml` and the stepper in `modules/settings/DisplayPane.qml`); only the two binds are missing. Binds live in `dotfiles/caelestia/hypr-user.lua` and reach the shell as global shortcuts (see `services/Shortcuts.qml`). A ticket or toast can name the new scale.
 2. **87 Remix:** select text, press a key, pick Fix, Shorter, Friendlier or DE ↔ EN; Claude rewrites it, the result goes to the clipboard and prints on a ticket. Reuse the barista's Claude call (`services/Barista.qml`) and the primary selection (`wl-paste -p`); the choice can be a ticket with four actions, as Extra seating does. A new key that is free in `hypr-user.lua`. Dev runs must not write the real clipboard: stub the copy in the test copy.
 
-With those two the crema-ideas-100 list is finished.
+**Batch 7 as built:** `Prefs.stepScale(up)` steps through `[1, 1.25, 1.5]` (from 2× set in Settings, minus goes to 1.5) and emits `scaleStepped`, which the OSD shows as kind `scale`. Binds in `hypr-user.lua`: Super + Alt + plus / minus (globals `bigger` / `smaller`; Super + minus / equal are Windows: Narrower / Wider) and Super + Shift + R (`remix`); IPC `scale <bool>` and `remix`. `Barista.claude()` takes a 4th `system` argument (empty = the sidebar brief); Remix passes its own. Dev-tested with PATH stubs for `hyprctl eval`, `wl-paste`, `wl-copy` and `claude` (no real screen scale, clipboard or Anthropic call). **Not verified:** a real Claude rewrite, the real clipboard, the real scale change, the keys pressed for real.
+
+The crema-ideas-100 list is finished (91 skipped, see above).
 

@@ -40,6 +40,15 @@ Singleton {
         set("scale", s);
         Tablet.apply();
     }
+    // Big order (Super+Alt+plus / minus): the next step up or down; the OSD says where it landed, also at the ends
+    signal scaleStepped
+    function stepScale(up: bool): void {
+        const steps = [1, 1.25, 1.5];
+        const s = up ? steps.find(x => x > a.scale) : steps.filter(x => x < a.scale).pop();
+        if (s !== undefined)
+            setScale(s);
+        scaleStepped();
+    }
     // { "input.touchpad.tap_to_click": false } → hl.config({input={touchpad={tap_to_click=false}}})
     function lua(opts: var): string {
         const tree = {};

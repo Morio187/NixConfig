@@ -97,6 +97,7 @@ var sections = [
     { key: "barista", icon: "coffee_maker", title: "Barista", intro: "Claude in a sheet down the right edge. It only talks; nothing runs on this machine.", items: [
         { t: "Ask the barista", k: "Super+A", d: "Enter asks, Shift+Enter breaks the line, New chat starts over. The bottom-right corner opens it too." },
         { t: "Explain this", k: "Super+Shift+A", d: "Select text anywhere, press the key, and the answer prints as a ticket. Ask more opens it in the sheet." },
+        { t: "Remix", k: "Super+Shift+R", d: "Select text anywhere, press the key, and tear a stub: Fix, Shorter, Friendlier or DE ↔ EN. The rewrite is copied and prints as a ticket." },
         { t: "Show the barista", k: "Super+Alt+A", d: "Drag an area; the picture goes along with your next question, to Anthropic." },
         { t: "Regulars' notes", k: "", d: "With the sheet empty, your last 20 chats are listed. Tap one to pick it up again." }
     ] },
@@ -111,6 +112,7 @@ var sections = [
     { key: "desk", icon: "dashboard", title: "Desk and system", intro: "Everything else the café looks after.", items: [
         { t: "Dashboard", k: "Super+I", d: "A paper sheet slides down from the top middle: weather, warnings, holidays, your next trip, the canteen menu and Claude usage. Resting the pointer on the top edge's middle opens it too." },
         { t: "Barista modes", k: "Super+Shift+W / Super+Shift+G", d: "Work mode turns on Do not disturb. Game mode adds performance power, keeps the screen awake and turns off the hot corners; it comes on by itself in fullscreen." },
+        { t: "Big order", k: "Super+Alt+plus / Super+Alt+minus", d: "Draw everything bigger or smaller: 1×, 1.25× or 1.5×." },
         { t: "Tablet mode", k: "", d: "Fold the laptop and everything grows for fingers, with an on-screen keyboard button and edge swipes. The pen's button opens the order pad to draw on a napkin." },
         { t: "Phone at the counter", k: "", d: "With KDE Connect, your phone's icon and battery show in the bar. Click to send the clipboard, drop files on it to send them." },
         { t: "Loyalty card and badges", k: "", d: "Each finished brew or rebuild earns a stamp; ten add a swan to the bar cup. Flip the calendar's card for badges." },

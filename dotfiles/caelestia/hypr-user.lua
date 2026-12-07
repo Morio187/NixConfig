@@ -67,6 +67,12 @@ hl.bind("SUPER + SHIFT + T", hl.dsp.global("caelestia:read"), { description = "C
 hl.bind("SUPER + A", hl.dsp.global("caelestia:barista"), { description = "Shell: Ask the barista (Claude)" })
 hl.bind("SUPER + SHIFT + A", hl.dsp.global("caelestia:explain"), { description = "Shell: Explain the selected text" })
 hl.bind("SUPER + ALT + A", hl.dsp.global("caelestia:show"), { description = "Shell: Send an area to Claude" })
+-- crema remix: the selected text rewritten by Claude (Fix, Shorter, Friendlier, DE <-> EN on the ticket), then copied
+hl.bind("SUPER + SHIFT + R", hl.dsp.global("caelestia:remix"), { description = "Shell: Remix the selected text" })
+
+-- crema big order: the whole screen drawn at 1x, 1.25x or 1.5x (Super + minus is already Windows: Narrower)
+hl.bind("SUPER + ALT + plus", hl.dsp.global("caelestia:bigger"), { description = "Shell: Big order, bigger" })
+hl.bind("SUPER + ALT + minus", hl.dsp.global("caelestia:smaller"), { description = "Shell: Big order, smaller" })
 
 -- crema order pad: the pen's side buttons (BTN_STYLUS, BTN_STYLUS2) lay a napkin out in tablet mode; the click still reaches the app
 hl.bind("mouse:331", hl.dsp.global("caelestia:pad"), { non_consuming = true })

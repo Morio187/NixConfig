@@ -56,6 +56,9 @@ Scope {
     Key { name: "barista"; description: "Ask the barista (Claude)"; onPressed: Svc.State.toggle("barista") }
     Key { name: "explain"; description: "Explain the selected text"; onPressed: Svc.Barista.explain() }
     Key { name: "show"; description: "Show the barista an area of the screen"; onPressed: Svc.Barista.show() }
+    Key { name: "remix"; description: "Rewrite the selected text"; onPressed: Svc.Barista.remix() }
+    Key { name: "bigger"; description: "Big order: everything bigger"; onPressed: Svc.Prefs.stepScale(true) }
+    Key { name: "smaller"; description: "Big order: everything smaller"; onPressed: Svc.Prefs.stepScale(false) }
     Key { name: "tabletOn"; description: "The 2-in-1 folded into a tablet"; onPressed: Svc.Tablet.set(true) }
     Key { name: "tabletOff"; description: "The 2-in-1 unfolded"; onPressed: Svc.Tablet.set(false) }
     Key { name: "pad"; description: "Order pad (the pen's button, in tablet mode)"; onPressed: if (Svc.Tablet.on) Svc.State.toggle("pad") }
@@ -126,6 +129,12 @@ Scope {
         }
         function theme(): void {
             Theme.toggle();
+        }
+        function scale(up: bool): void {
+            Svc.Prefs.stepScale(up);
+        }
+        function remix(): void {
+            Svc.Barista.remix();
         }
         function notify(summary: string, body: string): void {
             Notifs.fake(summary, body, "crema");
