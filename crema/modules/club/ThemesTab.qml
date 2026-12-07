@@ -36,7 +36,7 @@ ColumnLayout {
             readonly property bool owned: modelData.id === "" || Svc.Club.themes.includes(modelData.id)
             readonly property bool wearing: Svc.Prefs.cafeTheme === modelData.id || (modelData.id === "" && !Svc.Prefs.cafeTheme)
             Layout.fillWidth: true
-            implicitHeight: 104
+            implicitHeight: Math.max(104, info.implicitHeight + 28)
             radius: Theme.radius
             color: Theme.c.raised
             border.width: card.wearing ? 1.5 : 0
@@ -50,6 +50,7 @@ ColumnLayout {
                 Swatch { p: Object.assign({}, root.house.espresso, card.modelData.espresso) }
             }
             ColumnLayout {
+                id: info
                 x: 12 + 2 * 96 + 6 + 16
                 y: 14
                 width: parent.width - x - 12
@@ -66,6 +67,16 @@ ColumnLayout {
                     color: Theme.c.inkSoft
                     font.pixelSize: Theme.size.small
                     wrapMode: Text.WordWrap
+                }
+                // what it changes besides the colours
+                Txt {
+                    Layout.fillWidth: true
+                    readonly property var extras: [card.modelData.icons ? "its own icons" : "", card.modelData.motion ? card.modelData.motion + " motion" : "", card.modelData.idle ? "cat move “" + card.modelData.idle + "”" : ""].filter(x => x)
+                    visible: extras.length > 0
+                    text: "With " + extras.join(" · ")
+                    color: Theme.c.accent
+                    font.pixelSize: Theme.size.small
+                    elide: Text.ElideRight
                 }
                 Row {
                     Layout.topMargin: 6

@@ -8,7 +8,7 @@ Text {
     property real fill: 0
     property int size: 20
 
-    text: icon
+    text: Theme.icons[icon] ?? icon // a café theme may swap the glyph
     color: Theme.c.ink
     font.family: Theme.symbols
     font.pixelSize: size

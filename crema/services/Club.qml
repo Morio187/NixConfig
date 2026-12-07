@@ -46,6 +46,7 @@ Singleton {
     readonly property var rewardsOn: a.rewardsOn // { set id: true }
     readonly property var told: a.told // achievements earned
     readonly property var letters: a.letters
+    readonly property var found: a.found // secret skin id: the day it turned up
     readonly property int jar: a.jar // beans in the bean jar
     readonly property int jarFresh: a.jarFresh // of those, put in since Monday: they grow from next Monday on
     readonly property int jarNext: C.jarPay(a.jar - a.jarFresh) // what this Monday adds
@@ -77,8 +78,11 @@ Singleton {
             opened: w.opened, count: w.count, earned: w.earned, worn: w.worn.length,
             shinies: Object.keys(w.shinies).length, accs: w.accs.length, maxDup: Math.max(0, ...Object.values(o)),
             catLevel, level, best: Svc.Live.best, sets: done.length, themes: a.themes.length,
-            deskHours: Math.floor((a.stats.deskMin ?? 0) / 60), birthday: a.birthday ? 1 : 0, ach: a.told.length
-        });
+            deskHours: Math.floor((a.stats.deskMin ?? 0) / 60), birthday: a.birthday ? 1 : 0, ach: a.told.length,
+            letters: a.letters.length, furniture: a.furniture.length, stars: a.stars, kinds: Object.keys(a.regulars).length,
+            second: a.second ? 1 : 0, named: a.catName ? 1 : 0
+        }, ...C.visitors.map(v => ({ ["v-" + v.id]: a.regulars[v.id] ?? 0 })),
+            ...S.slots.map(sl => ({ ["ac-" + sl.id]: S.accessories.every(x => x.slot !== sl.id || w.accs.includes(x.id)) ? 1 : 0 })));
     }
     onStatsChanged: Qt.callLater(() => {
         award();
@@ -102,6 +106,7 @@ Singleton {
         if (!order || order.paid || order.at < order.n)
             return;
         a.orderPaid = true;
+        count("orders", 1);
         Svc.Wardrobe.earn(order.beans);
         Qt.callLater(() => gain(order.xp));
         Svc.Notifs.fake(`Order up · ${order.name}`, `${order.desc}. ${order.beans} beans, ${order.xp} XP. A new order comes tomorrow.`, "Café club", clubLink("quests"));
@@ -240,7 +245,7 @@ Singleton {
             a.regulars = Object.assign({}, a.regulars, { [kind]: n });
             if (h > C.hearts(n - 1)) {
                 Svc.Wardrobe.earn(50 * h);
-                Svc.Notifs.fake(`The ${kind} is a regular`, `${"♥".repeat(h)} · ${50 * h} beans for coming back.`, "Café club", clubLink("backroom"));
+                Svc.Notifs.fake(`The ${C.visitorById[kind]?.name ?? kind} is a regular`, `${"♥".repeat(h)} · ${50 * h} beans for coming back.`, "Café club", clubLink("backroom"));
             }
         }
         cheer(8);
@@ -363,6 +368,7 @@ Singleton {
     function secrets(): void {
         for (const x of S.secrets.filter(x => !Svc.Wardrobe.has(x.id) && (stats[x.key] ?? 0) >= x.n)) {
             Svc.Wardrobe.grant(x.id);
+            a.found = Object.assign({}, a.found, { [x.id]: day });
             Svc.Notifs.fake("A secret skin turned up", `${S.byId[x.id].name}: "${x.riddle}" It's in the collection, under Secret.`, "Café club", clubLink("collection"));
         }
     }
@@ -435,6 +441,11 @@ Singleton {
             a.questPaid = [];
             a.questWeek = mon;
             Qt.callLater(save);
+        } else if (C.quests.some(q => !(q.key in a.questBase))) { // a stat new to the quests counts from now, not from zero
+            const base = Object.assign({}, a.questBase);
+            C.quests.forEach(q => base[q.key] = base[q.key] ?? stats[q.key] ?? 0);
+            a.questBase = base;
+            Qt.callLater(save);
         }
         if (a.week === mon)
             return;
@@ -493,6 +504,7 @@ Singleton {
             property real mood: 60
             property var stats: ({})
             property var told: []
+            property var found: ({})
             property var themes: []
             property var rewardsOn: ({})
             property int streakSeen: 0

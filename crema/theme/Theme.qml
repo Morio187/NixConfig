@@ -81,6 +81,7 @@ Singleton {
 
     // ---- colour: the house roast, or a café theme from the club, key by key ----
     readonly property var cafe: Themes.byId[Prefs.cafeTheme] ?? null
+    readonly property var icons: cafe?.icons ?? ({}) // glyphs a theme swaps (MIcon)
     function pick(mode: string, key: string, house: color): color {
         return cafe?.[mode][key] ?? house;
     }
@@ -148,13 +149,15 @@ Singleton {
     readonly property int barHeight: 38
     readonly property int barTop: 14 // the bars sit this far down; their exclusive zone grows with it
 
-    // ---- motion: fast, exponential ease-out, never delays input ----
+    // ---- motion: fast, exponential ease-out, never delays input. A café theme may make it snappier, floatier
+    // (longer, a gentle sine) or bouncier (the settle past target everywhere), never past 280 ms ----
+    readonly property string motion: cafe?.motion ?? ""
     readonly property QtObject anim: QtObject {
-        readonly property int tap: 70      // press / hover feedback
-        readonly property int fast: 120
-        readonly property int normal: 200  // panel open, matches Hyprland windows
-        readonly property int slow: 280    // the longest anything may take
-        readonly property list<real> curve: [0.23, 1, 0.32, 1, 1, 1]       // easeOutQuint
+        readonly property int tap: root.motion === "snappy" ? 50 : 70      // press / hover feedback
+        readonly property int fast: root.motion === "snappy" ? 90 : root.motion === "floaty" ? 160 : 120
+        readonly property int normal: root.motion === "snappy" ? 150 : root.motion === "floaty" ? 250 : 200  // panel open, matches Hyprland windows
+        readonly property int slow: root.motion === "snappy" ? 210 : 280    // the longest anything may take
+        readonly property list<real> curve: root.motion === "floaty" ? [0.37, 0, 0.63, 1, 1, 1] : root.motion === "bouncy" ? [0.34, 1.56, 0.64, 1, 1, 1] : [0.23, 1, 0.32, 1, 1, 1] // easeOutQuint
         readonly property list<real> exit: [0.5, 0, 0.75, 0, 1, 1]          // quick accelerate out
         readonly property list<real> overshoot: [0.34, 1.56, 0.64, 1, 1, 1] // small settle past target
         // Named exception (DESIGN.md, Motion): a ticket feeding out of the printer in slow motion, five line feeds.

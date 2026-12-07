@@ -67,12 +67,12 @@ ColumnLayout {
 
     Heading { text: "REGULARS" }
     Repeater {
-        model: ["bird", "mouse", "butterfly"]
+        model: C.visitors
         PageRow {
-            required property string modelData
-            readonly property int n: Svc.Club.regulars[modelData] ?? 0
-            icon: ({ bird: "flutter_dash", mouse: "pest_control_rodent", butterfly: "emoji_nature" })[modelData]
-            title: modelData[0].toUpperCase() + modelData.slice(1)
+            required property var modelData
+            readonly property int n: Svc.Club.regulars[modelData.id] ?? 0
+            icon: modelData.icon
+            title: modelData.name[0].toUpperCase() + modelData.name.slice(1)
             sub: `${n} visits · ` + (C.hearts(n) < 5 ? `a heart and ${50 * (C.hearts(n) + 1)} beans at ${10 * (C.hearts(n) + 1)}` : "a regular through and through")
             cursorShape: Qt.ArrowCursor
             Txt {
@@ -92,7 +92,7 @@ ColumnLayout {
             readonly property bool out: Svc.Club.placed === modelData.id
             icon: "chair"
             title: modelData.name
-            sub: own ? (out ? "Beside the cat" : "In the back") : `${modelData.price} beans · one out at a time`
+            sub: (own ? (out ? "Beside the cat" : "In the back") : `${modelData.price} beans · one out at a time`) + (modelData.m ? ` · the cat ${modelData.m}` : "")
             cursorShape: Qt.ArrowCursor
             ClubButton {
                 text: !row.own ? "Buy" : row.out ? "Put away" : "Put out"

@@ -3,9 +3,10 @@ import Quickshell
 import qs.theme
 import qs.services
 import qs.services as Svc // bare State would be QtQuick's State type
+import "../../services/Club.js" as C
 
-// Now and then a visitor comes along the right island's rim: a bird hops, a mouse scurries, a butterfly
-// flutters. Click it to say hello (beans, XP, a happier cat; Club.qml); left alone it goes after a while.
+// Now and then a visitor comes along the right island's rim: one of fifteen (Club.js visitors), each with its
+// gait: a bird hops, a mouse scurries, a snail crawls, a ghost floats. Click it to say hello (beans, XP, a happier cat; Club.qml); left alone it goes after a while.
 // One in twenty is the courier, a bird with an envelope, who leaves a café tin. CREMA_VISIT=20 sends one
 // every 20 s, for testing.
 Item {
@@ -15,12 +16,14 @@ Item {
     property real to: 100 // the furthest it comes, short of the cat
     property string kind: ""
     property bool rare: false
+    readonly property var v: C.visitorById[kind] ?? null
+    readonly property var gait: C.gaits[v?.move ?? "hop"]
     property string phase: "" // in, stay, out
     property real goal: 0
     property int bob: 0
     readonly property real s: 2.2 // the props are drawn in the cat's pixels; a visitor is a bit bigger
-    // the bird faces left, the mouse right; turned to face where it is going, and the cat while it waits
-    readonly property real dir: (goal >= x ? 1 : -1) * (kind === "mouse" ? 1 : -1)
+    // turned to face where it is going, and the cat while it waits
+    readonly property real dir: (goal >= x ? 1 : -1) * (v?.face === 1 ? 1 : -1)
 
     width: 7 * s
     height: 4 * s
@@ -31,7 +34,7 @@ Item {
 
     function come(): void {
         rare = Math.random() < 0.05;
-        kind = rare ? "bird" : ["bird", "mouse", "butterfly"][Math.floor(Math.random() * 3)];
+        kind = rare ? "bird" : C.visitors[Math.floor(Math.random() * C.visitors.length)].id;
         x = from;
         goal = from + (to - from) * (0.4 + Math.random() * 0.6);
         phase = "in";
@@ -41,14 +44,14 @@ Item {
         phase = "out";
     }
 
-    // a hop, a scurry or a flap every 300 ms until it is where it is going
+    // a hop, a scurry, a flap or a crawl every 300 ms until it is where it is going
     Timer {
         running: root.phase === "in" || root.phase === "out"
         interval: 300
         repeat: true
         onTriggered: {
             root.bob = 1 - root.bob;
-            const step = root.kind === "mouse" ? 11 : 7;
+            const step = root.gait.step;
             if (Math.abs(root.goal - root.x) <= step) {
                 root.x = root.goal;
                 if (root.phase === "in") {
@@ -63,9 +66,9 @@ Item {
             root.x += root.goal > root.x ? step : -step;
         }
     }
-    // a butterfly keeps fluttering while it waits
+    // a butterfly or a ghost keeps going while it waits
     Timer {
-        running: root.phase === "stay" && root.kind === "butterfly"
+        running: root.phase === "stay" && !!root.gait.still
         interval: 280
         repeat: true
         onTriggered: root.bob = 1 - root.bob
@@ -93,9 +96,11 @@ Item {
     Item {
         id: body
         x: root.width / 2
-        y: root.height - 1.2 * root.s - (root.kind === "butterfly" ? 1 + 2 * root.bob : root.kind === "bird" ? 2 * root.bob : 0)
+        y: root.height - 1.2 * root.s - (root.gait.still ? 1 : 0) - root.gait.up * root.bob
+        rotation: root.v?.move === "waddle" ? (root.bob ? 6 : -6) : 0
         Behavior on y { NumberAnimation { duration: Theme.anim.fast } }
-        transform: Scale { xScale: root.dir * root.s; yScale: root.kind === "butterfly" ? root.s * (root.bob ? 0.7 : 1) : root.s }
+        Behavior on rotation { NumberAnimation { duration: Theme.anim.fast } }
+        transform: Scale { xScale: root.dir * root.s; yScale: root.s * (root.bob && root.v?.move === "flutter" ? 0.7 : root.bob && root.v?.move === "squish" ? 0.8 : 1) }
         PropShape { kind: root.kind }
         PropShape { kind: root.rare ? "envelope" : ""; x: -3; y: -0.6; scale: 0.45; visible: root.rare }
     }

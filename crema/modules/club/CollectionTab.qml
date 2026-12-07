@@ -89,8 +89,14 @@ ColumnLayout {
                     font.pixelSize: Theme.size.small
                 }
             }
+            Txt { // a found secret: how it was earned, and when
+                visible: !!root.riddle && root.won
+                text: root.riddle ? root.riddle.deed + (Svc.Club.found[root.skin.id] ? ` · unlocked ${Qt.formatDate(new Date(Svc.Club.found[root.skin.id] + "T12:00"), "d MMM yyyy")}` : "") : ""
+                color: Theme.c.ink
+                font.pixelSize: Theme.size.small
+            }
             Txt {
-                text: root.riddle ? (root.won ? "Found · " : "") + `“${root.riddle.riddle}”` : root.won ? `Drawn ${Svc.Wardrobe.owned[root.skin.id]}×` + (root.shinyWon ? ` · shiny ${Svc.Wardrobe.shinies[root.skin.id]}×` : "") + ` · ${root.skin.tags.join(", ")}` : `${root.skin.tags.join(", ")}`
+                text: root.riddle ? `“${root.riddle.riddle}”` : root.won ? `Drawn ${Svc.Wardrobe.owned[root.skin.id]}×` + (root.shinyWon ? ` · shiny ${Svc.Wardrobe.shinies[root.skin.id]}×` : "") + ` · ${root.skin.tags.join(", ")}` : `${root.skin.tags.join(", ")}`
                 color: Theme.c.inkSoft
                 font.pixelSize: Theme.size.small
             }

@@ -6,5 +6,6 @@ assert.equal(S.secrets.length,60);
 assert.equal(new Set(S.secrets.map(x=>x.key+">="+x.n)).size,60,"two secrets on one threshold");
 for(const x of S.secrets){const s=S.byId[x.id];assert(s&&s.pool==="secret"&&s.tier==="legendary",x.id);assert.equal(S.odds(x.id),"no tin");S.look(x.id,false);S.look(x.id,true);}
 assert(!S.list.some(s=>s.pool==="main"&&s.id.startsWith("secret-")));
-console.log(S.secrets.map(x=>x.id+" "+x.key+">="+x.n).join("\n"));
+for(const x of S.secrets) assert(x.deed && !/undefined|#|%/.test(x.deed),x.id+": "+x.deed);
+console.log(S.secrets.map(x=>x.deed).slice(-6).join("\n"));
 console.log("main odds ok:",S.odds(S.list[5].id), "total",S.list.length);

@@ -30,19 +30,19 @@ var sections = [
         { t: "Moves", k: "", d: "Every 12 to 30 seconds it does something: over 60 little moves on the spot and over 60 bigger ones along the island, like chases, fetches, stunts and naps. Some wait for their moment: snow, music, October, dinner time." },
         { t: "Pet and boop", k: "", d: "Stroke it left and right with the pointer: it purrs, leans in and hearts rise. Pet it too long and it swats once. Click its nose for a boop." },
         { t: "Window walk", k: "", d: "Every 20 to 40 minutes it hops down and walks along the tops of your windows, then comes home. Any window change sends it straight back." },
-        { t: "Visitors", k: "", d: "A bird, mouse or butterfly comes by every 10 to 25 minutes. Click one to greet it. One in twenty is the courier with a letter and a tin." },
+        { t: "Visitors", k: "", d: "Fifteen kinds of visitor, from a bird to a little robot, come by every 10 to 25 minutes. Click one to greet it. One in twenty is the courier with a letter and a tin." },
         { t: "Wardrobe and skins", k: "", d: "Right-click the cat, or the coat hanger in the control centre. About 9,200 skins in tiers from Common to Insanity (one in ten million). Any tin can come out shiny, one in 256, and shinies glow. Tins arrive every 45 minutes at the desk; duplicates turn into beans. From cat level 100 many skins add a big move of their own." },
-        { t: "Second cat and furniture", k: "", d: "From cat level 10 a second skin can nap beside it. Furniture from the Back room (yarn, box, lantern, balloon, crown) stands on the rim." }
+        { t: "Second cat and furniture", k: "", d: "From cat level 10 a second skin can nap beside it. One of 50 pieces of furniture from the Back room stands on the rim; many teach the cat a move while they are out." }
     ] },
     { key: "club", icon: "local_cafe", title: "Café club", intro: "The cat's own window, with tins, quests and a collection. Open it from the wardrobe's link or a club ticket.", items: [
         { t: "Tins", k: "", d: "Open the tins you have, or buy more with beans. Holiday tins come once a day during their week. A quarter of café tins draw from the weather outside, 200 skins for each kind of weather. A reel spins and lands on your new skin." },
-        { t: "Quests and today's order", k: "", d: "One small desk deed a day, like taking a screenshot or switching workspaces five times, and three barista quests a week. Each pays beans and XP." },
-        { t: "Collection and wishlist", k: "", d: "Every skin, owned or as a shadow. Wish for up to three to double their odds. Sixty secret skins appear only after a special deed. Roast 10 spare copies into beans, or take a photo of the cat." },
+        { t: "Quests and today's order", k: "", d: "One small desk deed a day, like taking a screenshot or switching workspaces five times, and three barista quests a week out of 300. Each pays 50 beans and 50 XP; all three add a tin." },
+        { t: "Collection and wishlist", k: "", d: "Every skin, owned or as a shadow. Wish for up to three to double their odds. Sixty secret skins appear only after a special deed; once found, each shows the deed and the day. Roast 10 spare copies into beans, or take a photo of the cat." },
         { t: "Sets and trade-in", k: "", d: "Finish a set of skins to unlock a new move. Trade five spare copies for one skin of the next tier you do not own yet, up to Mythic." },
-        { t: "Accessories", k: "", d: "Hats, glasses and scarves bought once with beans, worn over any skin, in five colours." },
-        { t: "Letters", k: "", d: "The courier brings letters from the regulars, one at a time. They are read here." },
+        { t: "Accessories", k: "", d: "150 accessories for head, face, neck, back and paw, bought once with beans and worn over any skin in five colours. Some teach the cat a move." },
+        { t: "Letters", k: "", d: "The courier brings 100 letters from the regulars, one at a time. They are read here." },
         { t: "Back room", k: "", d: "Go fishing once an hour, count visits from the regulars, buy bar furniture, and from level 30 start over for a star." },
-        { t: "Achievements, themes and profile", k: "", d: "119 achievements. Café themes recolour the whole shell, day and night. Profile names the cat and holds the bean jar, which grows 10 % each Monday. Happy hour doubles XP for one hour a day." }
+        { t: "Achievements, themes and profile", k: "", d: "250 achievements and 50 titles. 50 café themes recolour the whole shell, day and night; some also swap icons, change how things move or teach the cat a move. Profile names the cat and holds the bean jar, which grows 10 % each Monday. Happy hour doubles XP for one hour a day." }
     ] },
     { key: "launcher", icon: "search", title: "Launcher", intro: "Tap Super and type. Apps rank by match, then by how often you open them.", items: [
         { t: "Signs", k: "", d: "Start with a sign for another menu: > open windows, ; clipboard history, ! run a command, ? search the web, / find a file, + search nixpkgs, # wallpapers, @ search past tickets. With nothing typed, the foot lists them." },

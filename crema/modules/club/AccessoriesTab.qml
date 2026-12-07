@@ -7,11 +7,13 @@ import qs.modules.control
 import qs.modules.bar
 import "../bar/Skins.js" as S
 
-// Accessories: worn over whatever skin the cat has on, one each on the head, face and neck. Each is bought
-// once with beans; the coloured ones come in all five colours.
+// Accessories: worn over whatever skin the cat has on, one each on the head, face, neck, back and paw. Each
+// is bought once with beans; the coloured ones come in all five colours, and some teach the cat a move.
+// One slot's shelf shows at a time, so the tab draws a few dozen cats rather than all of them.
 ColumnLayout {
     id: root
 
+    property string slot: "head"
     readonly property var on: S.slots.map(s => Svc.Wardrobe.wearing[s.id]).filter(w => w && S.accById[w.id])
 
     spacing: Theme.gap
@@ -59,11 +61,37 @@ ColumnLayout {
                 font.pixelSize: Theme.size.small
                 wrapMode: Text.WordWrap
             }
+            Txt {
+                Layout.fillWidth: true
+                readonly property var moves: root.on.map(w => S.accById[w.id].move).filter(m => m)
+                visible: moves.length > 0
+                text: "Teaches " + moves.join(", ")
+                color: Theme.c.inkSoft
+                font.pixelSize: Theme.size.small
+                wrapMode: Text.WordWrap
+            }
+        }
+    }
+
+    Flow {
+        Layout.fillWidth: true
+        spacing: 4
+        Repeater {
+            model: S.slots
+            Chip {
+                required property var modelData
+                readonly property var all: S.accessories.filter(x => x.slot === modelData.id)
+                text: modelData.name
+                dot: ""
+                on: root.slot === modelData.id
+                count: `${all.filter(x => Svc.Wardrobe.accs.includes(x.id)).length}/${all.length}`
+                onClicked: root.slot = modelData.id
+            }
         }
     }
 
     Repeater {
-        model: S.slots
+        model: S.slots.filter(s => s.id === root.slot)
         ColumnLayout {
             id: slot
             required property var modelData
@@ -129,6 +157,16 @@ ColumnLayout {
                         color: Theme.c.raised
                         border.width: tile.wearing ? 1.5 : 0
                         border.color: Theme.c.accent
+
+                        // it teaches a move while worn
+                        MIcon {
+                            x: tile.width - width - 6
+                            y: 6
+                            visible: tile.modelData.move !== ""
+                            icon: "auto_awesome"
+                            size: 14
+                            color: Theme.c.inkSoft
+                        }
 
                         CafeCat {
                             x: (tile.width - 30 * scale) / 2

@@ -13,8 +13,17 @@ function levelOf(xp, f) {
         L++;
     return L;
 }
-const titles = [[1, "Walk-in"], [3, "Regular"], [5, "Barista"], [10, "Head barista"], [15, "Latte artist"], [20, "Roaster"], [25, "Cupper"],
-    [30, "Café owner"], [40, "Bean baron"], [50, "Coffee legend"], [75, "The bean itself"], [100, "Crema"]].map(([lv, name]) => ({ lv, name }));
+// fifty titles; the in-between ones nod at films, shows and games
+const titles = [[1, "Walk-in"], [2, "A New Brew"], [3, "Regular"], [4, "Fellowship of the Bean"], [5, "Barista"], [6, "Milk Runner"],
+    [7, "Grind Theft Mocha"], [8, "Espresso Patronum"], [9, "Foam Alone"], [10, "Head barista"], [11, "Breaking Bean"], [12, "Bean Me Up"],
+    [13, "Latte Kart champ"], [14, "Pour Fighter"], [15, "Latte artist"], [16, "Grand Brewdapest"], [17, "Bean There, Brewed That"],
+    [18, "Breath of the Mild Roast"], [19, "Cup Fiction"], [20, "Roaster"], [21, "The Brewne Identity"], [22, "Mission: Steamable"],
+    [23, "Final Fantasip"], [24, "This Is the Whey"], [25, "Cupper"], [26, "Stranger Brews"], [27, "Game of Grounds"], [28, "Beancraft"],
+    [29, "The Cake Is a Latte"], [30, "Café owner"], [32, "The Big Lebrewski"], [34, "Doctor Brew"], [36, "Ghostbrewers"],
+    [38, "Back to the Frother"], [40, "Bean baron"], [42, "Lord of the Grinds"], [44, "Roast Hunter"], [46, "Jurassic Perk"],
+    [48, "The Dark Roast Rises"], [50, "Coffee legend"], [55, "Raiders of the Lost Roast"], [60, "Brew Raider"], [65, "Red Bean or Blue Bean"],
+    [70, "Interstellatte"], [75, "The bean itself"], [80, "Hollow Bean"], [85, "Elden Grind"], [90, "The Last of Brews"], [95, "A Space Latte"],
+    [100, "Crema"]].map(([lv, name]) => ({ lv, name }));
 // what each account level brings: beans always, a tin every fifth, a title now and then
 function perks(L) {
     return { beans: 10 * L, tins: L % 5 === 0 ? 1 : 0, title: titles.find(t => t.lv === L)?.name ?? "" };
@@ -75,7 +84,7 @@ ladder("catLevel", [5, 10, 15, 20, 25, 30], ["Kitten no more", "Clever cat", "Tr
 ladder("level", [5, 10, 25, 50, 75, 100], ["Barista", "Head barista", "Cupper", "Coffee legend", "The bean itself", "Crema"], "Reach account level #");
 ladder("best", [7, 14, 30, 60, 100, 365], ["A week straight", "Fortnight", "A month of mornings", "Two months", "Hundred days", "A year of coffee"], "Open the café # days in a row");
 ladder("sets", [1, 5, 10, 25, 50, 99], ["Matching set", "Coordinated", "Curated", "Archivist", "Completionist", "Set ninety-nine"], "Complete # sets");
-ladder("themes", [1, 3, 6], ["Redecorated", "Interior designer", "Every room"], "Own # café themes");
+ladder("themes", [1, 3, 6, 10, 25, 50], ["Redecorated", "Interior designer", "Every room", "Mood board", "Paint the town", "Full spectrum"], "Own # café themes");
 ladder("earned", [100, 1000, 5000, 10000, 50000], ["Tip jar", "Savings", "Bean counter", "Ten thousand beans", "Bean empire"], "Earn # beans in all");
 ladder("deskHours", [10, 100, 500, 1000, 2500], ["Opening shift", "Full-timer", "Old hand", "Fixture", "Part of the furniture"], "Spend # hours at the counter");
 ladder("holidayTins", [1, 10, 50], ["Festive", "Holiday spirit", "Every day's a holiday"], "Open # holiday tins");
@@ -96,6 +105,40 @@ add("holidayBuy", "Seasonal splurge", "Buy a holiday tin", "holidayBuys", 1, 0);
 add("birthday", "Many happy returns", "Set your birthday", "birthday", 1, 0);
 add("legendShiny", "Gilded legend", "Draw a shiny Legendary, Mythic or Insanity skin", "shinyLegend", 1, 4);
 add("sets-all", "Every set", "Complete all 285 sets", "sets", 285, 4);
+// the back room, the post and the desk; names nod at films, shows and games
+ladder("letters", [1, 10, 25, 50, 100], ["Post haste", "Pen pal", "Letterbox", "Correspondent", "The postmaster"], "Get # letters from the courier");
+ladder("accs", [1, 5, 10, 25, 50, 100, 150], ["Accessorised", "Dressed up", "Fashionista", "Bling ring", "Haberdasher", "Prop department", "Every last trinket"], "Buy # accessories");
+for (const [k, name] of [["head", "Mad hatter"], ["face", "Face value"], ["neck", "Neck and neck"], ["back", "Got your back"], ["paw", "Paws for applause"]])
+    add("acc-all-" + k, name, `Own every ${k} accessory`, "ac-" + k, 1, 3);
+ladder("furniture", [1, 5, 10, 25, 50], ["Moving in", "Home sweet home", "Set dresser", "Furnished", "The whole back room"], "Buy # pieces of bar furniture");
+ladder("stars", [1, 3, 5], ["Rising star", "Star-studded", "Constellation"], "Earn # prestige stars");
+ladder("questWeeks", [1, 4, 12, 26, 52], ["Side quest", "Quest log", "Questing season", "Half a year of quests", "Quest of a lifetime"], "Finish all three quests in # weeks");
+ladder("orders", [1, 7, 30, 100], ["Order up", "Regular order", "The usual, please", "Menu memorised"], "Fill # daily orders");
+ladder("breaks", [10, 100, 500], ["Coffee break", "Breaktime", "Away from keys"], "Lock the screen # times");
+ladder("shots", [1, 25, 100, 500], ["Say cheese", "Shutterbug", "Photo album", "Paparazzo"], "Take # screenshots");
+ladder("tastes", [1, 25, 100], ["Colour me curious", "Palette", "Chromatic"], "Pick # colours off the screen");
+ladder("hops", [100, 1000, 10000], ["Desk hopper", "Frequent flyer", "Warp drive"], "Switch desks # times");
+ladder("launches", [10, 100, 1000, 5000], ["Liftoff", "Launch control", "Mission specialist", "Rocket scientist"], "Launch # apps");
+ladder("fish", [1, 10, 50, 100], ["First bite", "Angler", "Fish tales", "Old cat and the pond"], "Catch # fish");
+ladder("trades", [1, 10, 50], ["Swap shop", "Trader", "Merchant prince"], "Make # trade-ins");
+ladder("kinds", [5, 15], ["Menagerie", "Everyone's welcome"], "Have # kinds of visitor come by");
+ladder("ach", [25, 50, 100], ["Trophy case", "Trophy cabinet", "Hall of fame"], "Earn # achievements");
+add("second", "Two's company", "Invite a second cat", "second", 1, 1);
+add("named", "What's in a name", "Name the cat", "named", 1, 0);
+// each regular: the first visit, the first heart, all five
+for (const [v, a, b, c] of [["bird", "Little tweeter", "Birdman", "Free bird"], ["mouse", "Squeak peek", "Mouse of cards", "Big cheese"],
+    ["butterfly", "Flutter by", "Social butterfly", "The butterfly affect"], ["snail", "Slow and steady", "Snail mail", "Shell shocked"],
+    ["frog", "Hop on", "Who framed Ribbit?", "Pond royalty"], ["hedgehog", "Spiky", "Gotta go slow", "Hedge fund"],
+    ["ladybird", "Lucky spots", "Lady and the bug", "Spot on"], ["duck", "Quack", "Mighty quacks", "Ducks in a row"],
+    ["bee", "Bee-line", "Bee movie night", "Queen bee"], ["squirrel", "Nutcase", "Scrat-ch that", "Nuts about you"],
+    ["owl", "Who's there?", "Hootenanny", "Night at the owlseum"], ["rabbit", "Down the hole", "What's up, doc?", "Hare apparent"],
+    ["spook", "Ghost of a chance", "Who you gonna call?", "Boo-tiful friendship"], ["robot", "Beep boop", "I, Barista", "Domo arigato"],
+    ["slime", "Gooey hello", "Slimer time", "Gelatinous regular"]]) {
+    const who = v === "spook" ? "ghost" : v; // visitors is defined further down
+    add(`v-${v}-1`, a, `Greet the ${who} on the bar`, "v-" + v, 1, 0);
+    add(`v-${v}-10`, b, `Greet the ${who} 10 times: a first heart`, "v-" + v, 10, 1);
+    add(`v-${v}-50`, c, `Greet the ${who} 50 times: five hearts`, "v-" + v, 50, 3);
+}
 
 const achById = {};
 ach.forEach(a => achById[a.id] = a);
@@ -104,16 +147,33 @@ const earned = (a, s) => (s[a.key] ?? 0) >= a.n;
 
 // ---- barista quests: three a week from this pool, picked by the week's Monday so they hold all week.
 // Progress is a stat's rise since the week began; each pays once, all three add a café tin.
-const quests = [
-    ["tins", "Rush hour", "Open # tins", "opened", 10],
-    ["new", "Fresh stock", "Find # skins you didn't have", "count", 5],
-    ["pets", "Regular's cat", "Pet the cat # times", "pets", 25],
-    ["visitors", "Front of house", "Greet # visitors on the bar", "visitors", 5],
-    ["desk", "Long shift", "Spend # hours at the desk", "deskMin", 600],
-    ["buys", "Shopping run", "Buy # tins with beans", "buys", 3],
-    ["wear", "Dress rehearsal", "Wear # skins you haven't worn yet", "worn", 2],
-    ["beans", "Tip jar", "Earn # beans", "earned", 200]
-].map(([id, name, desc, key, n]) => ({ id, name, desc: desc.replace("#", key === "deskMin" ? n / 60 : fmt(n)), key, n, xp: 50, beans: 50 }));
+// three hundred weekly quests: per stat, a line of names that nod at films, shows and games; the amount
+// cycles through a range a normal week reaches, so every name pays the same 50 XP and 50 beans
+const questKinds = [
+    ["pets", "Pet the cat # times", 10, 10, 15, "Regular's cat|Purr Pressure|The Purrsuit of Happiness|Cat Me If You Can|The Good, the Bad and the Fluffy|Paws of Thrones|Whiskered Away|My Neighbour Furball|Fast & Furry-ous|Star Purrs|The Nap-ening|Strokes of Genius|Purrsona|Kitty Kart|Feline Fantasy|Animal Purrsing|Catsablanca|The Silence of the Purrs|Mittens Impossible|Breakfast at Whiskers'|Paws|Lion Around|Catpocalypse Now|The Furminator|The Meowtrix|The Clawfather|Pawrasite|Purrfect Dark|Super Pet Bros.|Lap of Duty"],
+    ["opened", "Open # tin(s)", 3, 1, 10, "Rush hour|Tin Can Alley|Can't Stop the Tin|The Lidtle Mermaid|Unboxing Day|Lid Wars|The Tin Crowd|Crack the Lid|Loot Box Office|Pandora's Tin|Tinception|Lid Road|The Tin Commandments|Tin Story|Gacha Gotcha|Lootin' Tootin'|Unlid Potential|Tin Pan Alley|Raiders of the Lost Tin|Open Sesame"],
+    ["count", "Find # skin(s) you didn't have", 2, 1, 8, "Fresh stock|New Arrivals|Gotta Brew 'Em All|The Fresh Prince of Bean-Air|Mint Condition|Collector's Edition|First Edition|New Kid on the Block|Fresh Off the Roast|Dex Completionist|Rookie Season|The Neverending Shelf|Shelf Help|Catalogue Fever|Brand New Bag"],
+    ["visitors", "Greet # visitor(s) on the bar", 3, 1, 18, "Front of house|Guess Who's Coming to Brunch|Bird Watch|The Birds and the Beans|Close Encounters of the Bird Kind|Where Everybody Knows Your Beak|Squeak Peek|The Butterfly Affect|Moth to a Latte|Wingardium Visitosa|Night at the Café|Meet the Squeakers|Flock Star|Tweet Dreams|The Maître D' Strikes Back|Bird Is the Word|Cheese Louise|Social Butterfly|Open Door Policy|House Guests|The Fellowship of the Wing|Mouse of Cards|Free Bird|Fly Me to the Foam|Wing It"],
+    ["deskMin", "Spend # hour(s) at the desk", 120, 60, 19, "Long shift|Desk Wars|Office Hours|Overtime Overlord|Clock Watchers|Groundhog Shift|The Daily Grind|Workaholic|Desk Souls|Keyboard Warrior|Hours of Our Lives|Twenty-Four Shots|Mad Mugs|Parks and Percolation|Chair Force|Shift Happens|Burning the Midnight Roast|Desk of Duty|Full Shift Alchemist|The Long Haul|Endless Shift|Grind Fidelity|The Sit-uation Room|Lord of the Desk|Brew Hard"],
+    ["buys", "Buy # tin(s) with beans", 1, 1, 5, "Shopping run|Retail Therapy|Bean Counter|Shop Till You Drop|Till Bill|Window Shopper|The Wolf of Bean Street|Grand Total Auto"],
+    ["worn", "Wear # skin(s) you haven't worn yet", 1, 1, 5, "Dress rehearsal|Catwalk|Project Purrway|Quick Change|Fashion Police|Costume Party|The Devil Wears Crema|Through the Wardrobe|Style Points|Glow Up"],
+    ["earned", "Earn # beans", 100, 100, 10, "Tip jar|Spill the Beans|Show Me the Beans|Bean Machine|Beanstalker|Cool Beans|Full of Beans|Bean Dreams|Hill of Beans|Ocean's Beans|Money Talks|Beanflation|Has Bean|Bean Bag|The Bean Scene|Bean Royale|GoldenBean|Bean Quest|Dragon Bean Z|Counting House|Pay Day|The Treasure of the Sierra Mocha|Rich Roast|The Big Bean Theory|A Fistful of Beans"],
+    ["shots", "Take # screenshot(s)", 1, 1, 10, "Say Cheese|Snapshot|Photo Finish|Rear Windows|Picture Purrfect|Pics or It Didn't Happen|Frame Job|Shutter Speed|The Big Picture|Paparazzi|Instant Classic|Darkroom Days|Screen Test|Camera Obscura|Lights, Camera, Latte"],
+    ["tastes", "Pick # colour(s) off the screen", 1, 1, 8, "Pick a Colour|Palette Cleanser|Fifty Shades of Brew|Hue Are You?|Roy G. Biv|Splash of Colour|The Colour of Mocha|Dye Another Day|Over the Rainbow|Eyedropper|Shade Shifter|Chromatic Aberration"],
+    ["breaks", "Lock the screen # time(s)", 2, 1, 11, "Lock and Load|Lock, Stock and Two Smoking Mugs|Gone in Sixty Sips|Take Five|Out to Lunch|Breather|The Great Escapade|Lockdown|Shut-Eye|Away From Keyboard|Back in Five|Pause Menu|The Break-fast Club|Intermission|Do Not Disturb"],
+    ["hops", "Switch desks # times", 25, 25, 16, "Desk Hopper|Commuter|Workspace Warp|Teleporter|Portal Jumper|Warp Zone|Fast Travel|Hopscotch|Bunny Hop|Quantum Hop|Bigger on the Inside|Planes, Trains and Desktops|Around the Desks in 80 Days|Desk Odyssey|Hop Gun|Speed Hopper|Gotta Go Fast|Road Trip|The Hoppening|Fast Forward|21 Desk Street|Leap of Faith|Grasshopper|Bounce House|Tour de Desk|Desk Jockey|The Amazing Pace|Hyperdrive|Light Speed|Wormhole"],
+    ["launches", "Launch # apps", 10, 10, 15, "Quick Draw|Launch Pad|Lift Off|Houston, We Have a Latte|Ready Player Brew|App-ocalypse|Rocket Brew|Mission Control|Blast Off|Barrel Roll|Space Program|To Infinity and Beyond|Ignition|Countdown|Zero Gravity|Apollo Brew|Launch Codes|Command Line Hero|Speed Dial|Hot Keys|App Happy|One Click Wonder|Open Season|Summoner|Spellbook|Power Up|Press Start|Insert Coin|Player One|Boot Camp"],
+    ["fish", "Catch # fish", 1, 1, 10, "Gone Fishing|Finding Lunch|Something Fishy|The Old Cat and the Pond|A Fish Called Latte|We're Gonna Need a Bigger Bowl|Reel Life|Bigger Fish|Hook, Line and Sipper|Catch of the Day|Fishy Business|Moby Sip|Plenty of Fish|Valley Angler|Off the Hook"],
+    ["trades", "Make # trade-in(s)", 1, 1, 6, "Trade Secrets|Swap Meet|Trading Faces|The Haggle|Deal With It|Done Deal|Bartertown|Fair Trade|Pawn Shop|Two for One|The Exchange|Wheeler Dealer"],
+    ["toggles", "Switch on # set reward(s)", 1, 1, 3, "Flip the Switch|Light Switch Rave|On Air"],
+    ["ach", "Earn # achievement(s)", 1, 1, 3, "Achievement Unlocked|Trophy Hunter|Platinum Run|Gold Star|Hall of Fame"],
+    ["catLevel", "Raise the cat # level(s)", 1, 1, 2, "Training Montage|Nine Lives Club|Experience Purrs"],
+    ["level", "Gain # club level(s)", 1, 1, 2, "Level Up|Grind Session"]
+];
+const quests = questKinds.reduce((all, [key, desc, n0, step, levels, names]) => all.concat(names.split("|").map((name, i) => {
+    const n = n0 + step * (i % levels), shown = key === "deskMin" ? n / 60 : n;
+    return { id: key + "-" + i, name, desc: desc.replace("#", fmt(shown)).replace(/\((\w+)\)/g, shown === 1 ? "" : "$1"), key, n, xp: 50, beans: 50 };
+})), []);
 function questsOf(monday) {
     let h = 0;
     for (const ch of monday)
@@ -121,7 +181,9 @@ function questsOf(monday) {
     const left = quests.slice(), out = [];
     while (out.length < 3) {
         h = (h * 1103515245 + 12345) >>> 0;
-        out.push(left.splice((h >>> 16) % left.length, 1)[0]); // the low bits of an LCG repeat
+        const q = left.splice((h >>> 16) % left.length, 1)[0]; // the low bits of an LCG repeat
+        if (!out.some(o => o.key === q.key)) // three different stats
+            out.push(q);
     }
     return out;
 }
@@ -145,13 +207,42 @@ function orderOf(day, last) {
     return orders[orders[k].id === last ? (k + 1) % orders.length : k];
 }
 
+// ---- visitors on the bar's rim (Visitor.qml): id is the CatMoves prop; face 1 if drawn facing right, -1 left,
+// 0 if it looks the same both ways; move is how it gets about ----
+const visitors = [
+    ["bird", "bird", "flutter_dash", "hop", -1], ["mouse", "mouse", "pest_control_rodent", "scurry", 1],
+    ["butterfly", "butterfly", "emoji_nature", "flutter", -1], ["snail", "snail", "spa", "crawl", -1], ["frog", "frog", "eco", "hop", -1],
+    ["hedgehog", "hedgehog", "psychiatry", "scurry", -1], ["ladybird", "ladybird", "bug_report", "crawl", -1], ["duck", "duck", "sailing", "waddle", -1],
+    ["bee", "bee", "hive", "flutter", -1], ["squirrel", "squirrel", "forest", "scurry", -1], ["owl", "owl", "owl", "hop", 0],
+    ["rabbit", "rabbit", "cruelty_free", "hop", -1], ["spook", "ghost", "bedtime", "float", 0], ["robot", "robot", "smart_toy", "waddle", -1],
+    ["slime", "slime", "water_drop", "squish", 0]
+].map(([id, name, icon, move, face]) => ({ id, name, icon, move, face }));
+const visitorById = {};
+visitors.forEach(v => visitorById[v.id] = v);
+// a gait: pixels per 300 ms step, how high it bobs, whether it keeps moving while it waits
+const gaits = { hop: { step: 7, up: 2 }, scurry: { step: 11, up: 0 }, flutter: { step: 7, up: 2, still: true }, crawl: { step: 3, up: 0 },
+    waddle: { step: 5, up: 0.5 }, float: { step: 6, up: 1, still: true }, squish: { step: 8, up: 0 } };
+
 // ---- letters: the courier (one visitor in twenty) brings the next one with its tin, in this order ----
 const writers = {
     pip: { name: "Pip", kind: "bird" },
     crumb: { name: "Crumb", kind: "mouse" },
     flit: { name: "Flit", kind: "butterfly" },
     courier: { name: "The courier", kind: "envelope" },
-    all: { name: "Pip, Crumb and Flit", kind: "" }
+    all: { name: "Pip, Crumb and Flit", kind: "" },
+    escargo: { name: "Escargo", kind: "snail" },
+    croaky: { name: "Croaky", kind: "frog" },
+    quill: { name: "Quill", kind: "hedgehog" },
+    speck: { name: "Speck", kind: "ladybird" },
+    puddle: { name: "Puddle", kind: "duck" },
+    bumble: { name: "Bumble", kind: "bee" },
+    nutmeg: { name: "Nutmeg", kind: "squirrel" },
+    hoot: { name: "Professor Hoot", kind: "owl" },
+    tardy: { name: "Tardy", kind: "rabbit" },
+    wisp: { name: "Wisp", kind: "spook" },
+    beep: { name: "Beep", kind: "robot" },
+    gloop: { name: "Gloop", kind: "slime" },
+    everyone: { name: "Everyone on the rim", kind: "" }
 };
 const letters = [
     ["courier", "First delivery on this route. The others asked me to carry their post, since none of them can reach the letterbox. Expect more. The tin is from the house."],
@@ -177,7 +268,83 @@ const letters = [
     ["flit", "Back, and warmer now. The café smells the same, which is the best thing a place can do."],
     ["courier", "The cat gave me something to carry back, I think. It was a whisker. I've filed it under miscellaneous."],
     ["crumb", "I traded the packet from across the river for a thimble. I sleep in it now. If I seem well rested, that's why."],
-    ["all", "All of us at once, because the courier says one letter is cheaper. Thank you for keeping the counter open. We'll keep coming by."]
+    ["all", "All of us at once, because the courier says one letter is cheaper. Thank you for keeping the counter open. We'll keep coming by."],
+    ["courier", "New faces on the route. A snail, a frog and a robot have all asked for stamps. I've said yes to the first two. The robot is still being considered."],
+    ["escargo", "I set off to visit you on Monday. It's Friday. I'm very nearly at the door. Keep the light on."],
+    ["croaky", "Getting to your café takes four lanes of road and a river with logs on it. I've got it down to a system. Mostly."],
+    ["quill", "Hello! I came by fast, so you might have missed me. I'm the round one. If you see a blur, wave."],
+    ["speck", "I landed on your windowsill by mistake and stayed on purpose. Seven spots, in case anyone's counting. Someone always is."],
+    ["puddle", "I am a duck. I want that on record before anyone says goose. I have taken nothing from the café. Yet."],
+    ["bumble", "On paper I shouldn't be able to fly. Nobody has shown me the paper, so I carry on."],
+    ["nutmeg", "I've been chasing one particular acorn for a very long time. It rolled under your counter. I'm not asking you to get it. I'm asking you to keep an eye on it."],
+    ["hoot", "Professor Hoot here. I keep a small museum of things people drop, and your café has been very generous to the collection. I'm awake at night if you'd like a tour. Hoo."],
+    ["tardy", "Sorry I'm late. I'm always late, it's a whole thing. I meant to write this last week."],
+    ["wisp", "I'm the one who goes shy when the cat looks at me. If you see me with my hands over my face, I'm not hiding. I'm resting."],
+    ["beep", "BEEP. Translation: hello. I tidy things into small cubes. I found a seedling in an old boot behind your café, and I'm keeping it safe."],
+    ["gloop", "Most people who meet a slime hit it with a stick and walk on. You said hello. I'm still a bit wobbly about it."],
+    ["pip", "The bird count on the roof is now three. We've agreed a roster for the awning. I have Tuesdays."],
+    ["crumb", "There are a lot more of us now. I've started a guest list. The ghost isn't on it; it was here before me, apparently."],
+    ["flit", "The bee says it's a professional and I'm an amateur. I've never been happier to be an amateur."],
+    ["courier", "The snail handed me a letter on Monday and it arrived on Monday. I'd like that noted, since the snail keeps telling everyone it got there itself."],
+    ["escargo", "I've been dreaming of going fast. Not fast like the hedgehog. Fast like a snail who's had a coffee. Is that something you could arrange?"],
+    ["croaky", "Lost a life on the way here. Not mine, a sandwich's. It's fine. The duck ate it."],
+    ["quill", "I found a gold ring under your doormat. Then another. I don't know why I collect them. I just feel I have to."],
+    ["speck", "The cat sat next to me for a whole minute and didn't do anything. I think that was a hug."],
+    ["puddle", "I may have taken a teaspoon. And a bell. And somebody's glasses. Ducks don't honk, but it's what I'd say if I could."],
+    ["bumble", "The flowers by your window are a bit sad. I've had a word with them. Give it a week."],
+    ["nutmeg", "The acorn moved. I don't know how. I was watching it the whole time and it moved."],
+    ["hoot", "A visitor brought in a fossil this morning. It was a croissant. I've catalogued it anyway: croissant, late period."],
+    ["tardy", "Oh dear, oh dear. I've got a watch now, so I'll never be late again. It's two days slow, but it's a start."],
+    ["wisp", "The robot asked whether I'm real. I asked whether it was. We left it there."],
+    ["beep", "Cube count: 412. Seedling count: 1. The seedling is doing well. I water it at 07:00, as instructed by myself."],
+    ["gloop", "An adventurer came through and asked if I had any gold. I said no, but I had a nice café to recommend. He looked confused, but he went."],
+    ["pip", "The loud bird has started bringing its friends. They're all loud. They can come if they use their indoor voices. They do not have indoor voices."],
+    ["crumb", "The thimble has a draught, so I've stuffed it with a napkin from your counter. It says thank you on it. Feels right."],
+    ["flit", "I rode the steam from your machine up to the ceiling. Don't tell anyone. It was the best morning of the season."],
+    ["courier", "The owl would like it known that it is not a bird like the other birds. I asked what kind it is. It said the academic kind."],
+    ["escargo", "Nearly halfway across the counter. The view from here is lovely. No rush."],
+    ["croaky", "I sat on a lily pad and thought about your café for an hour. Then I ate a fly. A very full day."],
+    ["quill", "Ran three laps of the block before breakfast. I don't know how to slow down. I've tried. I just end up going in a circle."],
+    ["speck", "It rained, so I sheltered under a sugar packet. Crumb says it's his. We've agreed I can borrow it on wet days."],
+    ["puddle", "Everyone keeps saying they saw a goose near the bins. It was me. I was being a duck near the bins."],
+    ["bumble", "I've been dancing to tell the others where your café is. It's a complicated dance. Left, left, wiggle, steam."],
+    ["nutmeg", "I put the acorn somewhere very safe. I've forgotten where. This happens more than I'd like."],
+    ["hoot", "The museum now has a wing for lost buttons. Crumb tried to trade one back. I explained that acquisitions are final. Hoo."],
+    ["tardy", "I came to the café on time today! It was closed. I'd got the day wrong. Still counts."],
+    ["wisp", "I tried haunting the coffee machine, but it's louder than me, so now we just hum together."],
+    ["beep", "BEEP BEEP. Translation: the duck took one of my cubes. I am not upset. I am recalibrating."],
+    ["gloop", "I split in two by accident. We've both decided to visit. Please greet whichever of us is closer."],
+    ["courier", "More letters this year than I can carry at once. I've started doing two trips. My wings have never looked better."],
+    ["pip", "I taught the hiss to the frog. The frog does it better. I'm happy for the frog. Mostly."],
+    ["crumb", "Dear cat. It's still me, the grey one. Thursdays are still a bad day, and I've now added Sundays. Thank you for your understanding."],
+    ["flit", "The bee and I raced to the rim. I lost on purpose. Don't tell the bee."],
+    ["escargo", "I made it to your counter! Then you moved the cup. That's fine. I'll start again."],
+    ["croaky", "If you ever see a frog stuck between two cars with a puzzled face, that's my cousin. He's fine. He always gets there in the end."],
+    ["quill", "I tried walking slowly for a day, like the snail. I got just as far, only later. I think that's progress."],
+    ["speck", "The cat let me walk along its tail. It was a very long walk. I'll write a book about it."],
+    ["puddle", "I returned the teaspoon. I kept the bell. A duck has to have something."],
+    ["bumble", "There's honey in your cupboard that wasn't made by anyone I know. I'm not jealous. I'm interested."],
+    ["nutmeg", "Found the acorn! It was in my cheek. It had been in my cheek all along."],
+    ["hoot", "I've finished my lecture on the history of foam. Twenty minutes, no slides. The robot attended and took notes in cubes."],
+    ["tardy", "I had tea with a hatter on the way here, which is why I'm late. He asked why a raven is like a writing desk. I never know what to say."],
+    ["wisp", "I stopped being shy for a whole morning. Then the cat yawned at me and it all came back."],
+    ["beep", "The seedling has grown a leaf. I have shown it to everyone. Everyone has said nice leaf. Correct response."],
+    ["gloop", "Both of me are back together. It was nice to have company, but we kept finishing each other's wobbles."],
+    ["courier", "A sealed letter came for the cat. It's from the mouse. I've decided I didn't see it. Please don't show the mouse this."],
+    ["pip", "The roof has a nest on it now. Not mine. I'm the godbird. I take it very seriously."],
+    ["crumb", "I'm turning the collection into a museum. The owl is furious. Competition, she says. I say there's room for two museums on this street."],
+    ["flit", "Saw a leaf that looked just like me. Said hello anyway. It didn't answer, but I think it wanted to."],
+    ["escargo", "A year of visiting. Total distance: the length of your counter, twice. I'm counting it as a marathon."],
+    ["croaky", "The pond has started calling your café the far bank. As in: where's Croaky? Gone to the far bank. I like it."],
+    ["quill", "I've decided to stop sometimes. I stopped by your cup this morning for nearly four seconds. Too long, but lovely."],
+    ["speck", "Seven spots, still. I check every morning. You can't be too careful."],
+    ["puddle", "I would like to apologise formally for the glasses. They were someone else's. I have no idea whose. They suit me, though."],
+    ["bumble", "The sad flowers aren't sad any more. I won't take all the credit. Most of it."],
+    ["hoot", "I've made you an honorary member of the museum. Your exhibit is the receipt from your first week. Hoo, hoo."],
+    ["tardy", "I've decided being late is part of my charm. The watch agrees. It stopped yesterday, out of solidarity."],
+    ["beep", "BEEP. Translation: the seedling is a small tree now. I've put it outside your door. It's yours. Please don't cube it."],
+    ["gloop", "The adventurer came back. No stick this time. He brought a cup. I took him to your café, and now he's a regular too."],
+    ["everyone", "From all of us on the rim, because the courier says one big letter is still cheaper than fifteen small ones: thank you for keeping the counter open. We'll keep coming by. Even the snail."]
 ].map(([from, body]) => ({ from, body }));
 
 // ---- the back room and the odd extras ----
@@ -191,6 +358,53 @@ function happyOf(day) {
 // a visitor kind's hearts: one every 10 visits, five at most
 const hearts = n => Math.min(5, Math.floor(n / 10));
 const PRESTIGE = 30; // the level a star resets from
-// s: its scale on the bar; w, b: its half width and its depth below the centre, in prop units (CatMoves.js)
+// bar furniture, each one of CatMoves.js's props by its id. s: its scale on the bar; w, b: its half width and its
+// depth below the centre, in prop units; m: a move the cat does while it is out
 const furniture = [["yarn", "Yarn ball", 300, 3.6, 1.9, 1.9], ["box", "Cardboard box", 300, 1.6, 11, 3], ["lantern", "Lantern", 500, 3.4, 2, 2.8],
-    ["balloon", "Balloon", 600, 2.1, 1.8, 4.2], ["crown", "Crown", 1500, 3.8, 2.4, 1]].map(([id, name, price, s, w, b]) => ({ id, name, price, s, w, b }));
+    ["balloon", "Balloon", 600, 2.1, 1.8, 4.2], ["crown", "Crown", 1500, 3.8, 2.4, 1, "crowns itself"],
+    ["mug", "Espresso cup", 250, 1.3, 8.6, 5.7, "pulls a shot"],
+    ["cup", "Teacup", 200, 4, 2.9, 1.6, "sips tea"],
+    ["croissant", "Croissant", 150, 4, 3.1, 0.9],
+    ["macaron", "Macaron", 180, 4, 3.6, 1.5],
+    ["apple", "Teacher's apple", 200, 3, 2, 2],
+    ["candy", "Swirl lollipop", 220, 4, 2.8, 1.3],
+    ["mochi", "Mochi", 350, 4, 4.5, 1.4, "pounds mochi"],
+    ["pumpkin", "Jack-o'-lantern", 600, 2.3, 6, 2.4, "boo"],
+    ["cucumber", "Suspicious cucumber", 150, 4, 4.6, 1.4],
+    ["cheese", "Cheese wedge", 300, 4, 2.1, 1.4, "nibbles cheese"],
+    ["bamboo", "Bamboo shoot", 450, 4, 3.6, 1.1, "munches bamboo"],
+    ["yuzu", "Yuzu", 160, 3.3, 3.6, 1.6],
+    ["gem", "Heart of the Sea", 3500, 3.8, 1.9, 1.9],
+    ["coin", "Plumber's coin", 400, 3.9, 3.4, 1.8, "somersault"],
+    ["gift", "Wrapped gift", 350, 2.7, 2.2, 2],
+    ["egg", "Dragon egg", 2800, 3.3, 1.8, 2.1, "breathes fire"],
+    ["envelope", "Owl-post letter", 300, 4, 2.4, 1.6],
+    ["snowball", "Snowball", 250, 3.6, 3.8, 1.9, "snow flurry"],
+    ["hat", "Spare Santa hat", 450, 2.8, 4.6, 2, "snow flurry"],
+    ["wand", "Magic wand", 1200, 1.5, 1.6, 9.4, "casts a spell"],
+    ["spyglass", "Pirate's spyglass", 700, 4, 0.1, 1.1, "spyglass"],
+    ["gear", "Clockwork gear", 500, 3.7, 1.9, 1.9],
+    ["portal", "Portal ring", 3000, 4, 10.3, 1.7, "opens a portal"],
+    ["rainbow", "Pot-less rainbow", 1800, 1.6, 8.3, 5.8, "rainbow sneeze"],
+    ["star", "Wishing star", 1500, 3.7, 2, 1.7, "wish star"],
+    ["sun", "Sun lamp", 800, 3.2, 12, 2.2, "shines"],
+    ["firefly", "Shiny firefly", 400, 4, 2.8, 1.4],
+    ["feather", "Quill feather", 220, 3.5, 2.2, 2.1],
+    ["flame", "Moving-castle fire", 2200, 3.5, 2, 2, "breathes fire"],
+    ["snail", "Snail racer", 650, 3.7, 4.6, 1.2, "victory lap"],
+    ["frog", "Frog prince", 700, 3.7, 3.4, 1.2, "blows a kiss"],
+    ["hedgehog", "Speedy hedgehog", 900, 3.5, 3.6, 1.2, "spins on the spot"],
+    ["ladybird", "Ladybird", 300, 4, 5.2, 1.2],
+    ["duck", "Rubber duck", 250, 3.2, 3.2, 1.2, "blows bubbles"],
+    ["bee", "Bumblebee bot", 1100, 3.5, 4.8, 1.2, "reboot"],
+    ["squirrel", "Acorn chaser", 600, 2.9, 3.8, 1.2, "stuffs its cheeks"],
+    ["owl", "Post owl", 1300, 3, 2.8, 1.2, "takes flight"],
+    ["rabbit", "Late white rabbit", 1000, 2.5, 5, 1.2, "binky"],
+    ["spook", "Friendly spook", 1400, 2.7, 2.4, 1.2, "boo"],
+    ["robot", "Trash-compactor bot", 2500, 2.4, 2.3, 1.2, "reboot"],
+    ["slime", "Pet slime", 500, 3.2, 3, 1.2, "juggles beans"],
+    ["bird", "Grumpy bird", 450, 3, 3.8, 2, "rears up"],
+    ["fish", "Lost clownfish", 550, 4, 2.6, 1.6],
+    ["mouse", "Toy mouse", 200, 4, 2.4, 0.8, "mouse dive"],
+    ["bolt", "Lightning in a bottle", 2000, 2.2, 1.8, 3.1, "calls lightning"]
+].map(([id, name, price, s, w, b, m]) => ({ id, name, price, s, w, b, m: m ?? "" }));
