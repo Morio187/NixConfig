@@ -1138,6 +1138,13 @@ function roamHome(bx, by) {
 }
 
 // self-check: every move uses known rig parts and props, and no step moves for longer than the ceiling
+// moves that need the bar under the cat: its ends, front edge and rim to slip, hang or knock things off, the clock
+// beside it, the rim to duck behind. The cat's place (on its rug, CatPlace.qml) never draws these.
+const barOnly = ["bats at the clock", "rubs the clock", "knocks a bean off", "pushes the coffee off", "slips off the edge", "peekaboo",
+    "rolls the yarn off the end", "noses a bean to the edge", "knocks the cup off the far end", "nearly slips off the end",
+    "hangs off the front edge", "hind legs slip off the rim", "sleepwalks to the edge", "zoomies into the clock",
+    "pounces on the clock from afar", "whack-a-mole", "cucumber!", "fades through the bar"];
+
 function check() {
     const bad = [];
     const ex = Object.values(extra);
@@ -1174,6 +1181,9 @@ function check() {
                     bad.push("reward " + t + ": " + k + " " + s[k]);
     if (moves.length !== 64)
         bad.push(moves.length + " moves, not 64");
+    for (const n of barOnly)
+        if (!extra[n] && !moves.some(m => m.n === n) && !big.some(m => m.n === n))
+            bad.push("barOnly: " + n);
     if (big.length !== 63)
         bad.push(big.length + " big moves, not 63");
     return bad;

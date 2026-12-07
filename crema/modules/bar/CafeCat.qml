@@ -25,6 +25,7 @@ Item {
     property string silhouette: ""
     property bool shiny: skinId === Wardrobe.equipped && Wardrobe.equippedShiny
     property bool club: false // the bar's own cat: its pets count, and it does the club's moves (Club.qml)
+    property bool onBar: true // off the bar (the cat's place) it skips the moves that need the bar (M.barOnly)
     property bool roaming: false // out on the window tops (WindowWalk.qml): stroked where it stands, and the trip waits for it
     property var paused: null // the rest of the trip, kept while it is stroked
     property bool stay: false // stops where a move ends instead of walking home (the cat's place moves its home there)
@@ -278,7 +279,7 @@ Item {
             const ctx = { month: d.getMonth(), hour: d.getHours(), music: Players.active?.isPlaying ?? false, weather: Weather.kind, cold: Weather.ok && Weather.temp < 3, day: Weather.day, at: root.spots,
                 hot: Weather.ok && Weather.temp > 28, moon: M.fullMoon(d),
                 flat: UPower.displayDevice.isPresent && UPower.displayDevice.percentage < 0.1 && UPower.displayDevice.state !== UPowerDeviceState.Charging };
-            const fresh = m => m && !root.recent.includes(m.n);
+            const fresh = m => m && !root.recent.includes(m.n) && root.fits(m);
             const named = n => M.extra[n] ?? M.moves.find(m => m.n === n);
             const big = root.club && Club.catLevel >= 100 && root.lk.bigMove ? [root.lk.bigMove] : []; // a skin's big move, from cat level 100
             const own = root.lk.moves.concat(big).map(n => M.extra[n]).filter(fresh);
@@ -291,7 +292,7 @@ Item {
             const x = Math.random();
             const pool = now.length && Math.random() < 0.25 ? now : x < 0.3 && own.length ? own : x >= 0.3 && x < 0.42 && gifts.length ? gifts
                 : x >= 0.42 && x < 0.57 && moody.length ? moody : x >= 0.57 && x < 0.69 && learnt.length ? learnt
-                : (Math.random() < 0.6 ? M.big : M.moves).filter(m => !root.recent.includes(m.n) && (!m.when || m.when(ctx)));
+                : (Math.random() < 0.6 ? M.big : M.moves).filter(m => fresh(m) && (!m.when || m.when(ctx)));
             const m = pool[Math.floor(Math.random() * pool.length)];
             root.recent = root.recent.concat([m.n]).slice(-15);
             if (root.club && m.n === "full-moon zoomies")
@@ -434,7 +435,10 @@ Item {
     }
 
     // double-clicked: its signature move (a skin's big one from level 100, else its own first, else zoomies), once a minute
-    readonly property var signature: (club && Club.catLevel >= 100 && lk.bigMove ? M.extra[lk.bigMove] : null) ?? M.extra[lk.moves[0]] ?? M.moves.find(m => m.n === "zoomies")
+    readonly property var signature: [club && Club.catLevel >= 100 && lk.bigMove ? M.extra[lk.bigMove] : null, M.extra[lk.moves[0]]].find(m => m && fits(m)) ?? M.moves.find(m => m.n === "zoomies")
+    function fits(m: var): bool {
+        return onBar || !M.barOnly.includes(m.n);
+    }
     property real lastSignature: 0
 
     MouseArea {
