@@ -753,6 +753,7 @@ Scope {
             from: rightGlass.x + 6
             to: (gift.visible ? gift.x : prop.visible ? prop.x - prop.f.w * prop.f.s : second.visible ? second.x : cat.x) - width - 4
             y: Theme.barTop - height
+            onArrived: if (cat.greet()) tip(Svc.Club.tip(rare || kind === "owl"))
         }
         // the battery's mug again, over the cat, while it is in it head first: its wall hides the head, so only
         // the back half shows, kicking (the real mug underneath stays where it is)

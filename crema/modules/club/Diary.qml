@@ -2,45 +2,44 @@ import QtQuick
 import QtQuick.Layouts
 import qs.theme
 import qs.components
-import qs.services as Svc
 
-// The tin diary: how many tins were opened in each of the last twelve months, as a row of bars, this month
-// in the accent. Counted from 2026-12-07 on (Wardrobe.months).
+// A row of bars for a diary: rows is [{ n, label }], oldest first; the last one (today, this month) is in the
+// accent, the others brass, empty ones a 2 px raised stub. Counts above each bar unless counts is off.
+// The tin diary (TinsTab) and the beans of the last 30 days (ProfileTab).
 ColumnLayout {
     id: root
 
-    readonly property var months: {
-        const now = new Date(), out = [];
-        for (let i = 11; i >= 0; i--) {
-            const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-            out.push({ key: Qt.formatDate(d, "yyyy-MM"), label: Qt.formatDate(d, "MMM"), n: Svc.Wardrobe.months[Qt.formatDate(d, "yyyy-MM")] ?? 0 });
-        }
-        return out;
-    }
-    readonly property int peak: Math.max(1, ...months.map(m => m.n))
+    property string title
+    property var rows: []
+    property bool counts: true
+    readonly property int peak: Math.max(1, ...rows.map(m => m.n))
 
     spacing: 6
 
     Txt {
-        text: "TIN DIARY"
+        visible: !!root.title
+        text: root.title
         color: Theme.c.inkSoft
         font.pixelSize: Theme.size.small
         font.weight: Font.DemiBold
         font.letterSpacing: 1
+        font.features: { "tnum": 1 }
     }
     RowLayout {
         Layout.fillWidth: true
-        spacing: 6
+        spacing: root.rows.length > 15 ? 3 : 6
         Repeater {
-            model: root.months
+            model: root.rows
             ColumnLayout {
                 required property var modelData
                 required property int index
+                readonly property bool last: index === root.rows.length - 1
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
                 spacing: 3
                 Txt {
                     Layout.alignment: Qt.AlignHCenter
+                    visible: root.counts
                     text: modelData.n || ""
                     color: Theme.c.inkSoft
                     font.pixelSize: Theme.size.small
@@ -54,14 +53,14 @@ ColumnLayout {
                         width: parent.width
                         height: Math.max(2, parent.height * modelData.n / root.peak)
                         radius: 3
-                        color: index === 11 ? Theme.c.accent : modelData.n ? Theme.c.brass : Theme.c.raised
+                        color: last ? Theme.c.accent : modelData.n ? Theme.c.brass : Theme.c.raised
                         Behavior on height { Anim { duration: Theme.anim.fast } }
                     }
                 }
                 Txt {
                     Layout.alignment: Qt.AlignHCenter
                     text: modelData.label
-                    color: index === 11 ? Theme.c.ink : Theme.c.inkSoft
+                    color: last ? Theme.c.ink : Theme.c.inkSoft
                     font.pixelSize: Theme.size.small
                 }
             }

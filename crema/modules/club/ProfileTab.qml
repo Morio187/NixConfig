@@ -261,6 +261,25 @@ ColumnLayout {
         }
     }
 
+    // ---- beans earned each day of the last 30 (Wardrobe.days, from 2026-12-07 on), a date under every 7th ----
+    Diary {
+        id: beanDays
+        readonly property int total: rows.reduce((t, r) => t + r.n, 0)
+        Layout.fillWidth: true
+        Layout.topMargin: 6
+        Layout.leftMargin: 6
+        title: `BEANS, LAST 30 DAYS · ${root.fmt(total)}`
+        counts: false
+        rows: {
+            const now = new Date(), out = [];
+            for (let i = 29; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+                out.push({ label: i % 7 ? "" : Qt.formatDate(d, "d MMM"), n: Svc.Wardrobe.days[Qt.formatDate(d, "yyyy-MM-dd")] ?? 0 });
+            }
+            return out;
+        }
+    }
+
     // ---- the cat's gifts: what they add up to, for good ----
     Heading { text: "THE CAT'S GIFTS" }
     Txt {

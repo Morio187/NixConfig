@@ -239,25 +239,27 @@ function orderOf(day, last) {
 }
 
 // ---- letters: the courier (one visitor in twenty) brings the next one with its tin, in this order ----
+// Each writer's town is on the postcard with their letter (Postcard.qml): its sky (day, dusk, night) and what
+// is drawn in it (hills, roofs, trees, water).
 const writers = {
-    pip: { name: "Pip", kind: "bird" },
-    crumb: { name: "Crumb", kind: "mouse" },
-    flit: { name: "Flit", kind: "butterfly" },
-    courier: { name: "The courier", kind: "envelope" },
-    all: { name: "Pip, Crumb and Flit", kind: "" },
-    escargo: { name: "Escargo", kind: "snail" },
-    croaky: { name: "Croaky", kind: "frog" },
-    quill: { name: "Quill", kind: "hedgehog" },
-    speck: { name: "Speck", kind: "ladybird" },
-    puddle: { name: "Puddle", kind: "duck" },
-    bumble: { name: "Bumble", kind: "bee" },
-    nutmeg: { name: "Nutmeg", kind: "squirrel" },
-    hoot: { name: "Professor Hoot", kind: "owl" },
-    tardy: { name: "Tardy", kind: "rabbit" },
-    wisp: { name: "Wisp", kind: "spook" },
-    beep: { name: "Beep", kind: "robot" },
-    gloop: { name: "Gloop", kind: "slime" },
-    everyone: { name: "Everyone on the rim", kind: "" }
+    pip: { name: "Pip", kind: "bird", town: "Chimney Hollow", sky: "day", land: "hills roofs" },
+    crumb: { name: "Crumb", kind: "mouse", town: "Bookshelf End", sky: "dusk", land: "roofs" },
+    flit: { name: "Flit", kind: "butterfly", town: "Breadmore", sky: "day", land: "hills roofs trees" },
+    courier: { name: "The courier", kind: "envelope", town: "The Sorting Office", sky: "day", land: "roofs" },
+    all: { name: "Pip, Crumb and Flit", kind: "", town: "The Rim", sky: "dusk", land: "hills roofs" },
+    escargo: { name: "Escargo", kind: "snail", town: "Slowbridge", sky: "day", land: "hills water" },
+    croaky: { name: "Croaky", kind: "frog", town: "Lilypad Ford", sky: "day", land: "water trees" },
+    quill: { name: "Quill", kind: "hedgehog", town: "Hedgerow Halt", sky: "dusk", land: "hills trees" },
+    speck: { name: "Speck", kind: "ladybird", town: "Sillside", sky: "day", land: "hills" },
+    puddle: { name: "Puddle", kind: "duck", town: "Duckpond Green", sky: "day", land: "water roofs" },
+    bumble: { name: "Bumble", kind: "bee", town: "Clover Heath", sky: "day", land: "hills trees" },
+    nutmeg: { name: "Nutmeg", kind: "squirrel", town: "Acorn Oaks", sky: "dusk", land: "trees" },
+    hoot: { name: "Professor Hoot", kind: "owl", town: "Owlbury", sky: "night", land: "hills roofs trees" },
+    tardy: { name: "Tardy", kind: "rabbit", town: "Lateham", sky: "dusk", land: "hills roofs" },
+    wisp: { name: "Wisp", kind: "spook", town: "Fogmoor", sky: "night", land: "hills water" },
+    beep: { name: "Beep", kind: "robot", town: "Cubeworth", sky: "day", land: "roofs" },
+    gloop: { name: "Gloop", kind: "slime", town: "Bogwater", sky: "dusk", land: "water trees" },
+    everyone: { name: "Everyone on the rim", kind: "", town: "The Rim", sky: "day", land: "hills roofs trees" }
 };
 const letters = [
     ["courier", "First delivery on this route. The others asked me to carry their post, since none of them can reach the letterbox. Expect more. The tin is from the house."],

@@ -256,6 +256,12 @@ Singleton {
     function bought(holiday: bool): void {
         count(holiday ? "holidayBuys" : "buys", 1);
     }
+    // the cat said hello to a visitor, who leaves a tip: 1–5 beans, 10–25 from the courier or the owl
+    function tip(big: bool): int {
+        const n = big ? 10 + Math.floor(Math.random() * 16) : 1 + Math.floor(Math.random() * 5);
+        Svc.Wardrobe.earn(n);
+        return n;
+    }
     // a visitor on the bar was greeted (Visitor.qml); the rare one is the courier, with a tin
     function visit(rare: bool, kind: string): void {
         count("visitors", 1);

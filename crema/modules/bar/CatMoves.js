@@ -163,6 +163,9 @@ const special = {
     stretch: moves.find(m => m.n === "stretch"),
     bat: { n: "bats at a ticket", s: [{ d: 120, hy: -1.5, eyes: "open" }, { d: 0, paw: 70, reach: 8, pawO: 1 }, { d: 120, paw: 0 }, { d: 70, paw: 45 }, { d: 70, paw: -8 }, { d: 120, paw: 70 }, { d: 0, pawO: 0, h: 700 }] },
     boop: { n: "boop", s: [{ d: 70, eyes: "wide", hy: -0.6, earL: 10, earR: -10, h: 350 }, { eyes: "shut", d: 0, h: 110 }, { eyes: "happy", d: 120, hy: 0, earL: 0, earR: 0 }].concat(heart("p1"), [{ h: 300 }]) },
+    // a visitor came along the rim: it looks over, ears up, and says hello twice (the visitor tips; Bar.qml)
+    greet: { n: "says hello to a visitor", s: [{ d: 200, eyes: "wide", look: -1, hy: -1, earL: 10, earR: -10 }, { d: 120, mouth: 0.4 }, { d: 120, mouth: 0 }, { d: 120, mouth: 0.4 }, { d: 120, mouth: 0 },
+        { d: 200, eyes: "happy", hy: 0, earL: 0, earR: 0, h: 600 }] },
     swat: { n: "had enough", s: [{ d: 120, eyes: "squint", earL: -35, earR: 35, flick: 20 }, { d: 0, paw: 70, reach: 8, pawO: 1 }, { d: 70, paw: 115 }, { d: 120, paw: 70 }, { d: 0, pawO: 0, h: 700 }, { d: 200, earL: 0, earR: 0, flick: 0, eyes: "half", h: 900 }] }
 };
 

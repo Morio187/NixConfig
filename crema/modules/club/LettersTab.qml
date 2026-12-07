@@ -9,7 +9,8 @@ import "../../services/Club.js" as C
 
 // The regulars' post: the courier (one visitor in twenty) brings the next letter with its tin. Envelopes on
 // the left, newest first and sealed until read; the picked one on paper on the right. Paper and ink are
-// fixed colours, like the cat, so a letter looks like a letter in every theme.
+// fixed colours, like the cat, so a letter looks like a letter in every theme. A postcard of the writer's
+// town (Postcard.qml) sits at the top.
 ColumnLayout {
     id: root
 
@@ -158,11 +159,19 @@ ColumnLayout {
                 y: 28
                 width: parent.width - 64
                 spacing: 14
-                Txt {
-                    Layout.alignment: Qt.AlignRight
-                    text: root.shown >= 0 ? root.dayOf(root.list[root.shown].day) : ""
-                    color: "#8a7460"
-                    font.pixelSize: Theme.size.small
+                // the writer's postcard on the left, the day on the right
+                RowLayout {
+                    Layout.fillWidth: true
+                    Postcard {
+                        who: root.letter?.from ?? ""
+                    }
+                    Item { Layout.fillWidth: true }
+                    Txt {
+                        Layout.alignment: Qt.AlignTop
+                        text: root.shown >= 0 ? root.dayOf(root.list[root.shown].day) : ""
+                        color: "#8a7460"
+                        font.pixelSize: Theme.size.small
+                    }
                 }
                 Txt {
                     display: true

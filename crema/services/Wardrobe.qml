@@ -26,6 +26,7 @@ Singleton {
     readonly property int opened: a.opened
     readonly property int dry: a.sinceLegend // café tins since the last Legendary or better (S.dry)
     readonly property var months: a.months // the tin diary: { "2026-12": tins opened }
+    readonly property var days: a.days // beans earned each day, the last 40: { "2026-12-07": n }, from 2026-12-07 on
     readonly property var gotOn: a.gotOn // the day each skin first came: { id: "2026-12-07" }, from 2026-12-07 on
     readonly property int count: Object.keys(a.owned).filter(id => S.byId[id]).length
     readonly property var accs: a.accs // accessories bought
@@ -88,8 +89,7 @@ Singleton {
         if (shiny)
             a.shinies = Object.assign({}, a.shinies, { [id]: (a.shinies[id] ?? 0) + 1 });
         give(kind, -1);
-        a.beans += got;
-        a.earned += got;
+        earn(got);
         a.opened += 1;
         if (kind === "main")
             a.sinceLegend = t.rank >= 4 ? 0 : a.sinceLegend + 1;
@@ -114,8 +114,7 @@ Singleton {
         a.owned = o;
         stamp(id);
         const got = isNew ? 0 : t.beans;
-        a.beans += got;
-        a.earned += got;
+        earn(got);
         Qt.callLater(save);
         const r = { id, tier: t.id, kind: "main", isNew, shiny: false, beans: got, xp: isNew ? Svc.Club.xpOf[t.id] : Math.ceil(Svc.Club.xpOf[t.id] / 2), trade: true };
         Svc.Club.traded(r);
@@ -192,6 +191,14 @@ Singleton {
     function earn(n: int): void {
         a.beans += n;
         a.earned += n;
+        const now = new Date(), day = Qt.formatDate(now, "yyyy-MM-dd");
+        if (n > 0) { // the day's tally; one 40 days old drops out
+            const keep = Qt.formatDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 40), "yyyy-MM-dd"), d = { [day]: (a.days[day] ?? 0) + n };
+            for (const k in a.days)
+                if (k > keep && k !== day)
+                    d[k] = a.days[k];
+            a.days = d;
+        }
         Qt.callLater(save);
     }
     property bool loaded: false // Club waits for it before paying out
@@ -251,6 +258,7 @@ Singleton {
             property int sinceLegend: 0
             property var months: ({})
             property var gotOn: ({})
+            property var days: ({})
             property int activeMin: 0
             property var accs: []
             property var wearing: ({})

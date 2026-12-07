@@ -241,6 +241,13 @@ Item {
         if (!petting && alive && !roaming)
             play(M.special.stretch);
     }
+    // says hello to a visitor, when it is free to: true if it did
+    function greet(): bool {
+        if (petting || !alive || roaming || busy || away)
+            return false;
+        play(M.special.greet);
+        return true;
+    }
     function bat(): void {
         if (!petting && alive && !roaming)
             play(M.special.bat);

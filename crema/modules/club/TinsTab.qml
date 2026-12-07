@@ -128,9 +128,19 @@ ColumnLayout {
         }
     }
 
-    TinDiary {
+    // the tin diary: tins opened in each of the last twelve months (Wardrobe.months, from 2026-12-07 on)
+    Diary {
         Layout.fillWidth: true
         Layout.topMargin: Theme.gap
+        title: "TIN DIARY"
+        rows: {
+            const now = new Date(), out = [];
+            for (let i = 11; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                out.push({ label: Qt.formatDate(d, "MMM"), n: Svc.Wardrobe.months[Qt.formatDate(d, "yyyy-MM")] ?? 0 });
+            }
+            return out;
+        }
     }
 
     TinReveal {

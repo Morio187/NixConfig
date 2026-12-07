@@ -1,13 +1,16 @@
 import QtQuick
 import Quickshell
 import qs.theme
+import qs.components
 import qs.services
 import qs.services as Svc // bare State would be QtQuick's State type
 import "../../services/Club.js" as C
 
 // Now and then a visitor comes along the right island's rim: one of fifteen (Club.js visitors), each with its
 // gait: a bird hops, a mouse scurries, a snail crawls, a ghost floats. Click it to say hello (beans, XP,
-// a happier cat; Club.qml); left alone it goes after a while.
+// a happier cat; Club.qml); left alone it goes after a while. When it stops, the cat says hello if it is free,
+// and the visitor leaves a tip of beans (tip(n), from Bar.qml). The owl comes only between 1 and 4 am, and then
+// one visitor in three is the owl.
 // One in twenty is the courier, a bird with an envelope, who leaves a café tin. CREMA_VISIT=20 sends one
 // every 20 s, for testing.
 Item {
@@ -25,6 +28,7 @@ Item {
     readonly property real s: 2.2 // the props are drawn in the cat's pixels; a visitor is a bit bigger
     // turned to face where it is going, and the cat while it waits
     readonly property real dir: (goal >= x ? 1 : -1) * (v?.face === 1 ? 1 : -1)
+    signal arrived // stopped where it waits
 
     width: 7 * s
     height: 4 * s
@@ -34,8 +38,9 @@ Item {
     Behavior on x { NumberAnimation { duration: Theme.anim.slow; easing.type: Easing.Linear } }
 
     function come(): void {
+        const h = new Date().getHours(), day = C.visitors.filter(v => v.id !== "owl");
         rare = Math.random() < 0.05;
-        kind = rare ? "bird" : C.visitors[Math.floor(Math.random() * C.visitors.length)].id;
+        kind = rare ? "bird" : h >= 1 && h < 4 && Math.random() < 1 / 3 ? "owl" : day[Math.floor(Math.random() * day.length)].id;
         x = from;
         goal = from + (to - from) * (0.4 + Math.random() * 0.6);
         phase = "in";
@@ -58,6 +63,7 @@ Item {
                 if (root.phase === "in") {
                     root.phase = "stay";
                     stay.restart();
+                    root.arrived();
                 } else {
                     root.phase = "";
                     gone.restart();
@@ -118,6 +124,37 @@ Item {
         NumberAnimation { target: heart; property: "opacity"; to: 1; duration: Theme.anim.fast }
         NumberAnimation { target: heart; property: "y"; from: 2; to: -6; duration: Theme.anim.slow }
         NumberAnimation { target: heart; property: "opacity"; to: 0; duration: Theme.anim.fast }
+    }
+
+    // the tip: a bean and its count rise from where the visitor waits, once the cat has said hello
+    function tip(n: int): void {
+        tipText.text = "+" + n;
+        tipped.restart();
+    }
+    Item {
+        id: tipBox
+        x: root.width / 2
+        opacity: 0
+        PropShape { kind: "bean"; scale: root.s * 0.8 }
+        Txt {
+            id: tipText
+            x: 6
+            y: -height / 2
+            color: Theme.c.brass
+            font.pixelSize: Theme.size.small
+            font.weight: Font.DemiBold
+            font.features: { "tnum": 1 }
+        }
+    }
+    SequentialAnimation {
+        id: tipped
+        PauseAnimation { duration: 700 }
+        ParallelAnimation {
+            NumberAnimation { target: tipBox; property: "opacity"; from: 0; to: 1; duration: Theme.anim.fast }
+            NumberAnimation { target: tipBox; property: "y"; from: 0; to: -4; duration: Theme.anim.slow }
+        }
+        PauseAnimation { duration: 900 }
+        NumberAnimation { target: tipBox; property: "opacity"; to: 0; duration: Theme.anim.fast }
     }
 
     MouseArea {
