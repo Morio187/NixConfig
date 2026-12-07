@@ -5,6 +5,7 @@ import Quickshell.Services.Notifications
 import qs.theme
 import qs.components
 import qs.services
+import "Days.js" as D
 
 // Battery as a mug: the crema line is the charge, the percentage beside it. Beans hop out while charging.
 // Below 15% the coffee turns cherry and a ticket prints; at 5% a second ticket stays until dismissed.
@@ -17,6 +18,8 @@ Item {
     readonly property bool charging: dev.state === UPowerDeviceState.Charging
     property int warned: 100 // the last warning printed, in percent
     property real tilt: 0 // the mug alone, pushed by the café cat
+    property bool hovered: false // then the time to full or empty shows instead of the percentage, once UPower knows it
+    readonly property string remain: charging ? D.timeLeft(dev.timeToFull) : dev.state === UPowerDeviceState.Discharging ? D.timeLeft(dev.timeToEmpty) : ""
     readonly property alias cup: mug // where it is, for the copy the cat dunks into (Bar.qml)
 
     implicitWidth: pct.x + pct.implicitWidth
@@ -109,7 +112,7 @@ Item {
         id: pct
         x: mug.width + 3
         anchors.verticalCenter: mug.verticalCenter
-        text: Math.round(root.level * 100) + "%"
+        text: root.hovered && root.remain ? root.remain + (root.charging ? " to full" : " left") : Math.round(root.level * 100) + "%"
         color: root.level < 0.15 && !root.charging ? Theme.c.cherry : Theme.c.inkSoft
         font.pixelSize: Theme.size.small
         font.weight: Font.DemiBold

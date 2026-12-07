@@ -10,6 +10,7 @@ import qs.theme
 import qs.components
 import qs.services
 import qs.services as Svc // bare State would be QtQuick's State type
+import "Days.js" as D
 
 // Two glass islands in the top corners; the middle is click-through and unblurred.
 // The very top-left pixel is a hot corner: rest the pointer there to open the café floor.
@@ -637,6 +638,7 @@ Scope {
                     }
                     Battery {
                         id: battery
+                        hovered: battSlot.containsMouse
                         tilt: cat.poke === "batt" ? cat.pokeR : 0 // pushed by the cat
                     }
                 }
@@ -693,13 +695,35 @@ Scope {
                                 }
                             }
                         }
-                        Txt {
+                        // hovered, the date gives way to its week and day of the year (W50 · 341); both keep one
+                        // width, so the clock and the cat on it stay put
+                        Item {
+                            readonly property date shown: clock.days === 0 ? Time.now : new Date(Time.now.getTime() + clock.days * 86400000)
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: clock.days === 0 ? Time.format("ddd d MMM") : Qt.formatDate(new Date(Time.now.getTime() + clock.days * 86400000), "ddd d MMM")
-                            color: clock.days === 0 ? Theme.c.ink : Theme.c.accent
-                            font.pixelSize: Theme.size.small
-                            lineHeightMode: Text.FixedHeight
-                            lineHeight: 12 // the glyphs without Literata's tall line gap
+                            implicitWidth: Math.max(date.implicitWidth, week.implicitWidth)
+                            implicitHeight: date.implicitHeight
+                            Txt {
+                                id: date
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: Qt.formatDate(parent.shown, "ddd d MMM")
+                                opacity: clock.containsMouse ? 0 : 1
+                                color: clock.days === 0 ? Theme.c.ink : Theme.c.accent
+                                font.pixelSize: Theme.size.small
+                                lineHeightMode: Text.FixedHeight
+                                lineHeight: 12 // the glyphs without Literata's tall line gap
+                                Behavior on opacity { Anim { duration: Theme.anim.fast } }
+                            }
+                            Txt {
+                                id: week
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: `W${D.weekOf(parent.shown)} · ${D.dayOfYear(parent.shown)}`
+                                opacity: clock.containsMouse ? 1 : 0
+                                color: clock.days === 0 ? Theme.c.ink : Theme.c.accent
+                                font.pixelSize: Theme.size.small
+                                lineHeightMode: Text.FixedHeight
+                                lineHeight: 12
+                                Behavior on opacity { Anim { duration: Theme.anim.fast } }
+                            }
                         }
                     }
                 }

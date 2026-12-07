@@ -472,6 +472,11 @@ Singleton {
             Svc.Wardrobe.give("main", 1);
             Svc.Notifs.fake("A rainy-day tin", "Wet out there. A café tin, on the house, once a wet day.", "Café club", clubLink("tins"));
         }
+        if (a.snowYear !== day.slice(0, 4) && Svc.Weather.ok && Svc.Weather.kind === "snow") { // once a calendar year
+            a.snowYear = day.slice(0, 4);
+            Svc.Wardrobe.give("main", 1);
+            Svc.Notifs.fake("First snow", "The first snow of the year. A café tin to celebrate, on the house.", "Café club", clubLink("tins"));
+        }
         streakTins();
         holidayTins();
         week();
@@ -598,6 +603,7 @@ Singleton {
             property string catName: ""
             property int stars: 0
             property string rainDay: ""
+            property string snowYear: "" // the year the first-snow tin came
             property var regulars: ({})
             property var furniture: []
             property string placed: ""

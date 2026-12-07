@@ -33,7 +33,7 @@ PanelWindow {
     // A peek on track change waits out startup and stays off while a ticket is printing.
     property bool armed: false
     property bool peek: false
-    readonly property bool want: player !== null && Svc.State.open === "" && (slotHovered || hover.hovered || peek)
+    readonly property bool want: player !== null && Svc.State.open === "" && (slotHovered || hover.hovered || peek || scrub.pressed)
     property bool shown: want
     onWantChanged: {
         if (want) {
@@ -303,8 +303,9 @@ PanelWindow {
                 }
             }
 
-            // how far into the track, as a chalk crema line along the bottom
+            // how far into the track, as a chalk crema line along the bottom; drag along it (or click) to scrub
             CremaFill {
+                id: line
                 anchors {
                     left: parent.left
                     right: parent.right
@@ -318,7 +319,18 @@ PanelWindow {
                 foamWidth: 0
                 color: Qt.alpha(win.chalk, 0.18)
                 liquid: win.chalk
-                value: (win.player?.length ?? 0) > 0 ? win.player.position / win.player.length : 0
+                value: scrub.pressed ? scrub.at : (win.player?.length ?? 0) > 0 ? win.player.position / win.player.length : 0
+            }
+            MouseArea {
+                id: scrub
+                readonly property real at: Math.max(0, Math.min(1, (mouseX - 4) / (width - 8)))
+                enabled: (win.player?.canSeek ?? false) && (win.player?.length ?? 0) > 0
+                x: line.x - 4
+                y: line.y - 6 // a 14 px band round the 2 px line, easy to hit
+                width: line.width + 8
+                height: 14
+                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onReleased: if (win.player?.canSeek) win.player.position = at * win.player.length // one seek, where it is let go
             }
         }
     }
