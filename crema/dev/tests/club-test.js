@@ -22,7 +22,7 @@ assert.deepStrictEqual(a.map(q=>q.id), b.map(q=>q.id), "same week, same quests")
 assert.strictEqual(new Set(a.map(q=>q.id)).size, 3, "three different quests"); assert.strictEqual(new Set(a.map(q=>q.key)).size, 3, "three different stats");
 const seen=new Set(); for(let d=1;d<=1000;d++){ Q.questsOf("2026-W"+d).forEach(q=>seen.add(q.id)); }
 assert.strictEqual(seen.size, Q.quests.length, "every quest comes up");
-assert.strictEqual(Q.quests.length, 300); assert.strictEqual(Q.quests.find(q=>q.id==="deskMin-8").desc, "Spend 10 hours at the desk");
+assert.strictEqual(Q.quests.length, 300); assert.strictEqual(Q.quests.find(q=>q.id==="xpGained-1").desc, "Earn 1,000 XP"); assert(!Q.quests.some(q=>q.key==="level"||q.key==="catLevel"), "no level quests"); assert.strictEqual(Q.quests.find(q=>q.id==="deskMin-8").desc, "Spend 10 hours at the desk");
 console.log("quests", a.map(q=>q.id).join(","), "|", c.map(q=>q.id).join(","));
 }
 // "Every set" names the number of sets

@@ -184,8 +184,8 @@ const questKinds = [
     ["trades", "Make # trade-in(s)", 1, 1, 6, "Trade Secrets|Swap Meet|Trading Faces|The Haggle|Deal With It|Done Deal|Bartertown|Fair Trade|Pawn Shop|Two for One|The Exchange|Wheeler Dealer"],
     ["toggles", "Switch on # set reward(s)", 1, 1, 3, "Flip the Switch|Light Switch Rave|On Air"],
     ["ach", "Earn # achievement(s)", 1, 1, 3, "Achievement Unlocked|Trophy Hunter|Platinum Run|Gold Star|Hall of Fame"],
-    ["catLevel", "Raise the cat # level(s)", 1, 1, 2, "Training Montage|Nine Lives Club|Experience Purrs"],
-    ["level", "Gain # club level(s)", 1, 1, 2, "Level Up|Grind Session"]
+    ["catXpGained", "Give the cat # XP", 100, 100, 3, "Training Montage|Nine Lives Club|Experience Purrs"],
+    ["xpGained", "Earn # XP", 500, 500, 2, "Level Up|Grind Session"]
 ];
 const quests = questKinds.reduce((all, [key, desc, n0, step, levels, names]) => all.concat(names.split("|").map((name, i) => {
     const n = n0 + step * (i % levels), shown = key === "deskMin" ? n / 60 : n;

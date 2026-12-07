@@ -84,12 +84,16 @@ Singleton {
         }, ...C.visitors.map(v => ({ ["v-" + v.id]: a.regulars[v.id] ?? 0 })),
             ...S.slots.map(sl => ({ ["ac-" + sl.id]: S.accessories.every(x => x.slot !== sl.id || w.accs.includes(x.id)) ? 1 : 0 })));
     }
-    onStatsChanged: Qt.callLater(() => {
+    // nothing pays out before club.json and wardrobe.json are read: against the defaults it would pay again
+    property bool loaded: false
+    readonly property bool ready: loaded && Svc.Wardrobe.loaded
+    function settle(): void {
         award();
         questsPaid();
         orderUp();
         secrets();
-    })
+    }
+    onStatsChanged: if (ready) Qt.callLater(settle)
 
     // ---- this week's barista quests (Club.js): how far each has come since Monday ----
     readonly property var quests: C.questsOf(a.questWeek).map(q => Object.assign({}, q, {
@@ -169,7 +173,9 @@ Singleton {
     // ---- the things that happen ----
     function gain(n: int): void {
         const was = level;
-        a.xp += happy ? 2 * n : n;
+        const got = happy ? 2 * n : n;
+        a.xp += got;
+        count("xpGained", got); // weekly XP quests count this, not levels: late levels take weeks
         for (let L = was + 1; L <= level; L++) {
             const p = C.perks(L);
             Svc.Wardrobe.earn(p.beans);
@@ -181,7 +187,9 @@ Singleton {
     }
     function catGain(n: int): void {
         const was = catLevel;
-        a.catXp += Math.round(n * (a.mood >= 65 ? 1.5 : 1)); // a happy cat learns faster
+        const got = Math.round(n * (a.mood >= 65 ? 1.5 : 1)); // a happy cat learns faster
+        a.catXp += got;
+        count("catXpGained", got);
         for (let L = was + 1; L <= catLevel; L++) {
             const m = M.level.find(l => l.lv === L);
             if (L % 5 === 0)
@@ -472,11 +480,12 @@ Singleton {
         repeat: true
         onTriggered: root.tick()
     }
-    Component.onCompleted: Qt.callLater(() => {
+    onReadyChanged: if (ready) Qt.callLater(() => {
         streakTins();
         holidayTins();
         week();
         daily();
+        settle();
     })
 
     property bool broken: false // club.json would not parse: never written over, so the progress in it survives
@@ -489,7 +498,9 @@ Singleton {
         path: Quickshell.statePath("club.json")
         printErrors: false
         blockLoading: true
+        onLoadFailed: root.loaded = true // no file yet: the defaults are the progress
         onLoaded: {
+            root.loaded = true;
             try {
                 JSON.parse(text() || "{}");
             } catch (e) {

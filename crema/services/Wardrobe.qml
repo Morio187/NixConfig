@@ -182,6 +182,7 @@ Singleton {
         a.earned += n;
         Qt.callLater(save);
     }
+    property bool loaded: false // Club waits for it before paying out
     property bool broken: false // wardrobe.json would not parse: never written over, so the collection in it survives
     function save(): void {
         if (!broken)
@@ -212,7 +213,9 @@ Singleton {
         path: Quickshell.statePath("wardrobe.json")
         printErrors: false
         blockLoading: true // the cat is drawn in its skin from the first frame
+        onLoadFailed: root.loaded = true
         onLoaded: {
+            root.loaded = true;
             try {
                 JSON.parse(text() || "{}");
             } catch (e) {
