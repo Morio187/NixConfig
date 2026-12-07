@@ -26,6 +26,7 @@ Item {
     property bool club: false // the bar's own cat: its pets count, and it does the club's moves (Club.qml)
     property bool roaming: false // out on the window tops (WindowWalk.qml): stroked where it stands, and the trip waits for it
     property var paused: null // the rest of the trip, kept while it is stroked
+    property bool stay: false // stops where a move ends instead of walking home (the cat's place moves its home there)
     property var acc: skinId === Wardrobe.equipped ? Wardrobe.wearing : ({}) // accessories, over the skin
     readonly property var lk: silhouette ? S.shadow(S.look(skinId), silhouette) : S.dress(S.look(skinId, shiny), acc)
 
@@ -207,7 +208,7 @@ Item {
             return;
         }
         // out along the island: walk home first
-        if (away && !roaming) {
+        if (away && !roaming && !stay) {
             steps = [{ d: 200, eyes: "open", p1o: 0, p2o: 0 }].concat(M.go(bx, 0, "trot"));
             at = 0;
             next();
@@ -217,7 +218,7 @@ Item {
         linear = false;
         curve = Theme.anim.curve;
         for (const k in M.rest)
-            if (k !== "p1" && k !== "p2")
+            if (k !== "p1" && k !== "p2" && !(stay && k === "bx"))
                 root[k] = M.rest[k];
         settler.restart();
     }

@@ -24,6 +24,8 @@ Singleton {
     // The house guide window (modules/guide): every feature, by section.
     property bool guide: false
     property string guideSection: "start"
+    // The cat's place (modules/catplace): the bar cat's corner zoomed up to the whole screen, to play in.
+    property bool catPlace: false
 
     // Table names from the café floor (double-click a brass token), by workspace id; kept across restarts.
     readonly property var names: tableNames.names

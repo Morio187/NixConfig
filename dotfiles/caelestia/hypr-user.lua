@@ -55,6 +55,8 @@ hl.bind("SUPER + I", hl.dsp.global("caelestia:dash"), { description = "Shell: Da
 hl.bind("SUPER + O", hl.dsp.global("caelestia:settings"), { description = "Shell: Settings" })
 -- crema house guide: every feature of the shell, by area, with its keys
 hl.bind("SUPER + G", hl.dsp.global("caelestia:guide"), { description = "Shell: House guide" })
+-- crema cat's place: the bar cat's corner zoomed up to the whole screen, with its furniture to play with
+hl.bind("SUPER + C", hl.dsp.global("caelestia:cat"), { description = "Shell: The cat's place" })
 -- crema café club: tins, quests, collection (B for beans)
 hl.bind("SUPER + B", hl.dsp.global("caelestia:club"), { description = "Shell: Café club" })
 
