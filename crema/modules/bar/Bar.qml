@@ -738,7 +738,7 @@ Scope {
         // turned back by k
         CafeCat {
             id: cat
-            readonly property real k: 1.25
+            readonly property real k: 1.75
             readonly property real from: x + width * (1 - k) // where it is drawn from, for what stands left of it
             readonly property real foot: y + 11 + 5 * k // the line its feet stand on
             transform: Scale { origin.x: cat.width; origin.y: 11; xScale: cat.k; yScale: cat.k }

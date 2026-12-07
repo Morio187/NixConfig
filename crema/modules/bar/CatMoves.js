@@ -407,7 +407,7 @@ const big = [
     } },
     // a mug on the island: it sniffs the steam, rears up to look in, leans too far and goes in head first, hind legs
     // kicking on the rim; it climbs out with foam on its head and shakes it off. The mug is drawn over the cat, so
-    // what is inside it is hidden; tilted 22° the cat still fits under the screen's top edge.
+    // what is inside it is hidden; tilted 22° on the bar (k 1.75) its ear tips reach past the screen's top edge.
     { n: "falls into the coffee", s: r => {
         const m = of(r, 0.5), x = m + 5; // the mug's middle, and where the cat stops: its nose at the mug's wall
         return [put("p1", "mug", m, 9.6, 1, 0, -1), put("p2", "steam", m, 3, 0.8), { d: 280, p1o: 1, p2o: 0.8, eyes: "open", look: -1, h: 400 }].concat(go(0, x),
