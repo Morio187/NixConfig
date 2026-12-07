@@ -48,8 +48,13 @@ Scope {
                 width: rightGlass.width
                 height: rightGlass.height
             }
-            // the cat on the rim, to be stroked and booped
-            Region { item: cat }
+            // the cat on the rim, to be stroked and booped (drawn bigger by its Scale)
+            Region {
+                x: cat.from
+                y: cat.y + 11 * (1 - cat.k)
+                width: cat.width * cat.k
+                height: cat.height * cat.k
+            }
             Region {
                 x: visitor.x
                 y: visitor.y
@@ -704,19 +709,28 @@ Scope {
         HoverHandler {
             id: barHover
         }
-        // on the rim just left of the clock, the one chip tall enough to reach the island's top
+        // on the rim just left of the clock, the one chip tall enough to reach the island's top; drawn k times its
+        // own 30 × 16 round its right end on the rim (its y 11), so its own numbers (watch, room, spots) are
+        // turned back by k
         CafeCat {
             id: cat
+            readonly property real k: 1.25
+            readonly property real from: x + width * (1 - k) // where it is drawn from, for what stands left of it
+            readonly property real foot: y + 11 + 5 * k // the line its feet stand on
+            transform: Scale { origin.x: cat.width; origin.y: 11; xScale: cat.k; yScale: cat.k }
             club: true
-            watch: barHover.hovered ? barHover.point.position.x - x : NaN
+            watch: barHover.hovered ? at(barHover.point.position.x - x) : NaN
             alive: !walk.out
             opacity: walk.out ? 0 : 1 // out on the windows: the walk's own cat is the one seen
             x: rightGlass.x + rightRow.x + clock.x - width - 2
             y: Theme.barTop - 11
-            room: cat.x - rightGlass.x - 10
-            spots: ({ tag: spot(kbdSlot), batt: spot(battSlot), vol: spot(volSlot), gauge: spot(pressure), music: spot(music), mug: battSlot.visible ? battSlot.x + battery.parent.x + 10.5 * battery.cup.k - clock.x + width + 2 : null })
+            room: (from - rightGlass.x - 10) / k
+            spots: ({ tag: spot(kbdSlot), batt: spot(battSlot), vol: spot(volSlot), gauge: spot(pressure), music: spot(music), mug: battSlot.visible ? at(battSlot.x + battery.parent.x + 10.5 * battery.cup.k - clock.x + width + 2) : null })
             function spot(el: Item): var {
-                return el.visible ? el.x + el.width / 2 - clock.x + width + 2 : null;
+                return el.visible ? at(el.x + el.width / 2 - clock.x + width + 2) : null;
+            }
+            function at(dx: real): real { // a distance right of its x, in its own numbers
+                return (dx - width) / k + width;
             }
             onWardrobe: Svc.State.show("control", "wardrobe")
         }
@@ -727,7 +741,9 @@ Scope {
             visible: skinId !== "" && Svc.Club.catLevel >= 10
             alive: false
             fx: false
-            x: cat.x - width + 2
+            readonly property real from: x + width * (1 - cat.k)
+            transform: Scale { origin.x: second.width; origin.y: 11; xScale: cat.k; yScale: cat.k }
+            x: cat.from - width + 2
             y: cat.y
         }
         // a bar prop bought in the back room, left of the cats
@@ -737,21 +753,21 @@ Scope {
             kind: Svc.Club.placed
             visible: Svc.Club.prop !== null
             scale: f.s
-            x: (second.visible ? second.x : cat.x) - 3 - f.w * f.s
-            y: cat.y + cat.height - 1 - f.b * f.s
+            x: (second.visible ? second.from : cat.from) - 3 - f.w * f.s
+            y: cat.foot - 1 - f.b * f.s
         }
         // the cat's gift, left of the cat and its things, until it is taken or the day is out
         Gift {
             id: gift
-            x: (prop.visible ? prop.x - prop.f.w * prop.f.s : second.visible ? second.x : cat.x) - width - 3
-            y: cat.y + cat.height - height - 1
+            x: (prop.visible ? prop.x - prop.f.w * prop.f.s : second.visible ? second.from : cat.from) - width - 3
+            y: cat.foot - height - 1
             onPicked: Svc.Club.takeGift()
         }
         // now and then a bird, a mouse or a butterfly on the island's rim, between its left end and the cat
         Visitor {
             id: visitor
             from: rightGlass.x + 6
-            to: (gift.visible ? gift.x : prop.visible ? prop.x - prop.f.w * prop.f.s : second.visible ? second.x : cat.x) - width - 4
+            to: (gift.visible ? gift.x : prop.visible ? prop.x - prop.f.w * prop.f.s : second.visible ? second.from : cat.from) - width - 4
             y: Theme.barTop - height
             onArrived: if (cat.greet()) tip(Svc.Club.tip(rare || kind === "owl"))
         }

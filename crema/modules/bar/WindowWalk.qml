@@ -38,9 +38,10 @@ Scope {
             .map(i => ({ x: i.at[0] - mon.x, y: i.at[1] - mon.y, w: i.size[0], h: i.size[1] }));
         // shortcut: a top whose middle lies inside another window counts as covered; z-order is not checked
         const under = (x, y, r) => x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h;
-        // a top, in the cat's own bx/by from home: in from the rounded corners, its rim at the window's top edge
-        const segs = rects.filter(r => r.w >= 120 && !rects.some(o => o !== r && under(r.x + r.w / 2, r.y + 2, o)))
-            .map(r => ({ a: r.x - home.x + 18, b: r.x + r.w - home.x - 18 - cat.width, y: r.y - home.y - 11 }))
+        // a top, in the cat's own bx/by from home (drawn k times bigger, like the bar's cat): in from the rounded
+        // corners, its rim at the window's top edge
+        const k = cat.k, segs = rects.filter(r => r.w >= 120 && !rects.some(o => o !== r && under(r.x + r.w / 2, r.y + 2, o)))
+            .map(r => ({ a: (r.x - home.x + 18) / k, b: (r.x + r.w - home.x - 18) / k - cat.width, y: (r.y - home.y) / k - 11 }))
             .filter(g => g.b - g.a >= 40);
         const steps = M.roam(segs);
         if (!steps.length)
@@ -103,14 +104,17 @@ Scope {
         WlrLayershell.layer: WlrLayer.Overlay
         // only the cat itself, wherever it is, takes the pointer
         mask: Region {
-            x: cat.x + cat.bx
-            y: cat.y + cat.by
-            width: cat.width
-            height: cat.height
+            x: cat.x + cat.bx * cat.k
+            y: cat.y + cat.by * cat.k
+            width: cat.width * cat.k
+            height: cat.height * cat.k
         }
 
         CafeCat {
             id: cat
+            readonly property real k: root.barCat.k
+            scale: k
+            transformOrigin: Item.TopLeft // home is where the bar's cat has its 0, 0
             club: true
             alive: root.out
             roaming: root.out
