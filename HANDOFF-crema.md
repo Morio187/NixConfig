@@ -563,3 +563,20 @@ Super + G (global `guide`, bound in `dotfiles/caelestia/hypr-user.lua`) or `qs i
 
 **Bigger bar cat, done 2026-12-07:** the bar's `CafeCat` has `k: 1.75` (first 1.25, then 1.4× that on request) and a `Scale` (origin its right end, y 11 = the rim), so it grows left and up from where it sat. Anything in its own numbers is turned back by k: `watch` and `spots` through `at(dx)`, `room` from `from` (its drawn left edge). The second cat has the same Scale; prop, gift and visitor line up on `from` and `foot`; the bar mask region is the drawn rect. `WindowWalk`'s cat takes `scale: barCat.k` from its top-left (home = the bar cat's mapped 0, 0), its window tops divided by k, its mask scaled. At 1.75 the resting cat's top is 0.75 px under the screen edge; the few moves that lift it more than about half a unit (`by` down to −4.5, standing, falling into the coffee) clip their ear tips at the screen's top for a moment. The owner chose that over lowering the bars.
 
+**Ideas-100, what is left (checked 2026-12-07, after batch 6 `14e646e` and the 1.75× cat `0de8a9c`):** of the 11 picked ideas still open, 9 already exist from earlier rounds, so they are done and need no work:
+- 81 Wi-Fi QR receipt (`modules/control/WifiPage.qml`, `Net.forgetQr`)
+- 83 Extra seating ticket (`services/Live.qml`, `monitor()`: Extend / Mirror / Only this one)
+- 89 Regulars' notes (`modules/barista/AskPanel.qml`, `Barista.keep()/reopen()`, `notes.json`)
+- 93 Order up! (`dotfiles/fish/config.fish`, over 30 s → `crema-order` event)
+- 95 Café menu new tab (`configuration.nix`, `startpage/`)
+- 97 Seasonal latte art (`components/LatteCup.qml`, `seasonal`)
+- 98 Charger splash and chime (`modules/bar/Battery.qml`)
+- 100 Barista badges (`services/Live.qml`: poured, regular, rollback)
+- 91 Grinder boot: a crema Plymouth splash already exists (a shot pulled into a glass, `configuration.nix` → `plymouth-crema`); "beans ground into a cup" would only redraw it and needs a rebuild and a reboot to see. Skipped unless the owner asks.
+
+Two are still to build (batch 7):
+1. **80 Big order:** Super + plus / minus step the whole shell's scale through 1×, 1.25×, 1.5×. The scale already exists (`Prefs.scale`, `Prefs.setScale`, used by `Tablet.qml` and the stepper in `modules/settings/DisplayPane.qml`); only the two binds are missing. Binds live in `dotfiles/caelestia/hypr-user.lua` and reach the shell as global shortcuts (see `services/Shortcuts.qml`). A ticket or toast can name the new scale.
+2. **87 Remix:** select text, press a key, pick Fix, Shorter, Friendlier or DE ↔ EN; Claude rewrites it, the result goes to the clipboard and prints on a ticket. Reuse the barista's Claude call (`services/Barista.qml`) and the primary selection (`wl-paste -p`); the choice can be a ticket with four actions, as Extra seating does. A new key that is free in `hypr-user.lua`. Dev runs must not write the real clipboard: stub the copy in the test copy.
+
+With those two the crema-ideas-100 list is finished.
+
