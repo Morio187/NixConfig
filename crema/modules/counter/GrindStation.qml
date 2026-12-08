@@ -82,21 +82,38 @@ Row {
                     PathLine { x: 0; y: 0 }
                 }
             }
-            Grid { // the beans in it
-                x: 30
-                y: 40
-                columns: 6
-                spacing: 2
-                Repeater {
-                    model: 24
+            Repeater { // the beans in it, heaped in the hopper's narrowing, each turned its own way with its crease
+                model: 46
+                Rectangle {
+                    required property int index
+                    readonly property int row: Math.floor(index / 7)
+                    readonly property real across: 74 - row * 7 // the hopper narrows toward the foot
+                    x: 60 - across / 2 + ((index % 7) + (row % 2) * 0.5) * across / 7.5
+                    y: 22 + row * 9 + (index * 3) % 4
+                    width: 9
+                    height: 6.5
+                    radius: 3.25
+                    rotation: (index * 47) % 70 - 35
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: index % 3 ? "#7a4a2c" : "#8a5634" }
+                        GradientStop { position: 1; color: index % 3 ? "#3e2214" : "#4a2a18" }
+                    }
                     Rectangle {
-                        required property int index
-                        width: 8
-                        height: 6
-                        radius: 3
-                        color: index % 3 ? "#5a3320" : "#6e4026"
+                        anchors.centerIn: parent
+                        width: 6
+                        height: 1
+                        color: "#2a160c"
                     }
                 }
+            }
+            Rectangle { // the hopper's glass, a long glint
+                x: 22
+                y: 8
+                width: 4
+                height: 66
+                radius: 2
+                color: "#80ffffff"
+                rotation: -17
             }
             Rectangle { // the lid
                 x: 6
@@ -113,8 +130,10 @@ Row {
                 height: 154
                 radius: 10
                 gradient: Gradient {
-                    GradientStop { position: 0; color: "#3d3633" }
-                    GradientStop { position: 1; color: "#26211f" }
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "#1e1a18" }
+                    GradientStop { position: 0.25; color: "#4b4540" }
+                    GradientStop { position: 1; color: "#1e1a18" }
                 }
                 Rectangle { // the front plate in the house colour, the grind dial on it
                     anchors.horizontalCenter: parent.horizontalCenter

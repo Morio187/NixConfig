@@ -32,7 +32,12 @@ Prop {
             width: 10
             height: 14
             radius: 4
-            color: "#8a7a5e"
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: "#8a7a5e" }
+                GradientStop { position: 0.4; color: "#f0e2b8" }
+                GradientStop { position: 1; color: "#7a6a4e" }
+            }
         }
         Item {
             anchors.fill: parent
@@ -42,26 +47,51 @@ Prop {
                 height: parent.height * 2
                 radius: width / 2
                 gradient: Gradient {
-                    GradientStop { position: 0; color: "#f0d58a" }
-                    GradientStop { position: 0.5; color: "#b98a35" }
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "#8a6224" }
+                    GradientStop { position: 0.28; color: "#f6dc94" }
+                    GradientStop { position: 0.5; color: "#d4a84c" }
+                    GradientStop { position: 1; color: "#7a5420" }
                 }
             }
-            Rectangle { // a highlight
-                x: 14
-                y: 10
-                width: 14
-                height: 6
-                radius: 3
-                color: "#fff6d8"
-                opacity: 0.7
+            Rectangle { // the window's light on it
+                x: 15
+                y: 9
+                width: 12
+                height: 7
+                radius: 3.5
+                color: "#fffaea"
+                opacity: 0.8
+                rotation: -30
+            }
+            Rectangle {
+                x: 12
+                y: 22
+                width: 3
+                height: 14
+                radius: 1.5
+                color: "#fffaea"
+                opacity: 0.45
+                rotation: -12
             }
         }
+        Rectangle { // the rolled edge at its foot
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: 4
+            radius: 2
+            color: "#9a7030"
+        }
     }
-    Rectangle { // the base
+    Rectangle { // the base, black lacquer
         y: root.artHeight - 12
         width: root.artWidth
         height: 12
         radius: 6
-        color: "#2a2523"
+        gradient: Gradient {
+            GradientStop { position: 0; color: "#4b4540" }
+            GradientStop { position: 0.4; color: "#2a2523" }
+            GradientStop { position: 1; color: "#161312" }
+        }
     }
 }

@@ -63,11 +63,37 @@ Prop {
         height: parent.height - 12
         radius: 10
         gradient: Gradient {
-            GradientStop { position: 0; color: "#ddd6cb" }
-            GradientStop { position: 1; color: "#a49b8f" }
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: "#a49b8f" }
+            GradientStop { position: 0.22; color: "#efeae3" }
+            GradientStop { position: 0.5; color: "#d3ccc2" }
+            GradientStop { position: 0.8; color: "#c4bcb1" }
+            GradientStop { position: 1; color: "#8f867b" }
         }
         border.width: 1
         border.color: "#7d746a"
+        Column { // brushed: fine lines across the steel
+            x: 4
+            y: 6
+            spacing: 5
+            Repeater {
+                model: 60
+                Rectangle {
+                    required property int index
+                    width: 332
+                    height: 1
+                    color: index % 2 ? "#0cffffff" : "#08000000"
+                }
+            }
+        }
+        Rectangle { // the top edge catching the light
+            x: 8
+            y: 2
+            width: parent.width - 16
+            height: 2
+            radius: 1
+            color: "#a0ffffff"
+        }
     }
     Rectangle { // side panels in the house colour
         x: 10
@@ -76,6 +102,7 @@ Prop {
         height: 260
         radius: 6
         color: Theme.c.accent
+        Rectangle { x: 4; y: 6; width: 4; height: parent.height - 12; radius: 2; color: "#38ffffff" }
     }
     Rectangle {
         x: parent.width - 38
@@ -84,6 +111,7 @@ Prop {
         height: 260
         radius: 6
         color: Theme.c.accent
+        Rectangle { x: 4; y: 6; width: 4; height: parent.height - 12; radius: 2; color: "#38ffffff" }
     }
     Rectangle { // the warmer rail, two cups on it
         x: 30
@@ -114,7 +142,55 @@ Prop {
         width: parent.width - 92
         height: 200
         radius: 6
-        color: "#4a433d"
+        gradient: Gradient {
+            GradientStop { position: 0; color: "#2e2926" }
+            GradientStop { position: 1; color: "#4a433d" }
+        }
+        Rectangle { // the splash plate's sheen
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 34
+            width: parent.width - 30
+            height: 2
+            color: "#20ffffff"
+        }
+    }
+
+    // the steam wand on the right, its knob on top
+    Rectangle {
+        x: 286
+        y: 104
+        width: 18
+        height: 10
+        radius: 3
+        color: "#2a2523"
+    }
+    Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            fillColor: "transparent"
+            strokeColor: "#9a9188"
+            strokeWidth: 5
+            capStyle: ShapePath.RoundCap
+            startX: 295; startY: 160
+            PathQuad { x: 318; y: 270; controlX: 296; controlY: 230 }
+        }
+        ShapePath {
+            fillColor: "transparent"
+            strokeColor: "#e6e1da"
+            strokeWidth: 1.5
+            capStyle: ShapePath.RoundCap
+            startX: 294; startY: 164
+            PathQuad { x: 315; y: 266; controlX: 294; controlY: 230 }
+        }
+    }
+    Rectangle { // where it joins the body
+        x: 287
+        y: 150
+        width: 16
+        height: 14
+        radius: 4
+        color: "#6f675e"
     }
 
     // the pressure gauge
@@ -130,6 +206,15 @@ Prop {
             color: "#f6f0e6"
             border.width: 4
             border.color: "#8a7a5e"
+        }
+        Rectangle { // the glass over it, a glint
+            x: 16
+            y: 12
+            width: 22
+            height: 8
+            radius: 4
+            color: "#90ffffff"
+            rotation: -35
         }
         Shape {
             anchors.fill: parent
@@ -182,7 +267,15 @@ Prop {
             width: 68
             height: 26
             radius: 6
-            color: "#3a3532"
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: "#6f675e" }
+                GradientStop { position: 0.3; color: "#e6e1da" }
+                GradientStop { position: 0.6; color: "#a49b8f" }
+                GradientStop { position: 1; color: "#5b534b" }
+            }
+            border.width: 1
+            border.color: "#4b4540"
             Rectangle { // the spout
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: parent.bottom
@@ -200,7 +293,11 @@ Prop {
         width: 84
         height: 14
         radius: 7
-        color: "#2a2523"
+        gradient: Gradient {
+            GradientStop { position: 0; color: "#5b534b" }
+            GradientStop { position: 0.4; color: "#2a2523" }
+            GradientStop { position: 1; color: "#161312" }
+        }
         transformOrigin: Item.Right
         rotation: root.pulling ? -10 : 0
         Behavior on rotation { Anim { duration: Theme.anim.fast } }

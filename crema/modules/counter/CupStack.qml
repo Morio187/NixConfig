@@ -26,5 +26,6 @@ Prop {
         id: base
         y: 24
         size: root.size
+        shadow: false // the prop's own is under it
     }
 }

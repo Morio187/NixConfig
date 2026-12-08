@@ -4,80 +4,20 @@ import qs.theme
 import qs.components
 
 // A jug on the counter by what it pours: the kettle (water), the steel milk jug (whole), the oat carton. Pick it up
-// and carry it; with its spout over the glass it tips and pours, the longer the fuller. spout is where the spout
-// is, in space's coordinates; whoever knows where the glass is says when it is over it.
+// and carry it (Prop's carry); with its spout over the glass it tips and pours, the longer the fuller.
 Prop {
     id: root
 
     property string liquid
-    property Item space
-    property bool over: false
-    property point spout
-    signal poured(string liquid, real dt)
 
-    readonly property point tip: ({ water: Qt.point(12, 30), whole: Qt.point(14, 34), oat: Qt.point(39, 14) })[liquid] ?? Qt.point(0, 0)
-    readonly property color stream: ({ water: "#cfe3ea", whole: "#fbf6ee", oat: "#e6d2ae" })[liquid] ?? "white"
-    property real last: 0
-    // carried this far from where it stands, and where it was picked up
-    property real dx: 0
-    property real dy: 0
-    property real px: 0
-    property real py: 0
-    Behavior on dx { enabled: !root.pressed; Anim { duration: Theme.anim.normal } }
-    Behavior on dy { enabled: !root.pressed; Anim { duration: Theme.anim.normal } }
-
+    carry: true
+    tip: ({ water: Qt.point(12, 30), whole: Qt.point(14, 34), oat: Qt.point(39, 14) })[liquid] ?? Qt.point(0, 0)
+    stream: ({ water: "#cfe3ea", whole: "#fbf6ee", oat: "#e6d2ae" })[liquid] ?? "white"
     label: ({ water: "Hot water", whole: "Whole milk", oat: "Oat milk" })[liquid] ?? ""
     artWidth: 96
     artHeight: 130
-    scale: 1 // it moves instead
-    lifts: !pressed
-    cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-
-    function aim(): void {
-        if (space)
-            spout = mapToItem(space, (width - artWidth) / 2 + dx + tip.x, dy + tip.y);
-    }
-
-    Timer {
-        id: flow
-        interval: 16
-        repeat: true
-        onTriggered: {
-            const now = Date.now();
-            if (root.over)
-                root.poured(root.liquid, (now - root.last) / 1000);
-            root.last = now;
-        }
-    }
-    onPressed: m => {
-        px = m.x;
-        py = m.y;
-        last = Date.now();
-        aim();
-        flow.start();
-    }
-    onPositionChanged: m => {
-        if (!pressed)
-            return;
-        dx = m.x - px;
-        dy = m.y - py;
-        aim();
-    }
-    onReleased: {
-        flow.stop();
-        dx = 0;
-        dy = 0;
-    }
-    onCanceled: {
-        flow.stop();
-        dx = 0;
-        dy = 0;
-    }
 
     Item {
-        id: art
-        x: root.dx
-        y: root.dy
         width: root.artWidth
         height: root.artHeight
         // tips around the spout, so the stream leaves from where it was aimed
@@ -88,7 +28,7 @@ Prop {
             Behavior on angle { Anim { duration: Theme.anim.fast } }
         }
 
-        // the kettle: a round steel body, a gooseneck spout and a wooden knob
+        // the kettle: a round steel body, a gooseneck spout, a black handle and a wooden knob
         Item {
             visible: root.liquid === "water"
             anchors.fill: parent
@@ -103,6 +43,14 @@ Prop {
                     startX: 34; startY: 100
                     PathQuad { x: 12; y: 30; controlX: 4; controlY: 96 }
                 }
+                ShapePath { // light along it
+                    fillColor: "transparent"
+                    strokeColor: "#d8d2ca"
+                    strokeWidth: 2
+                    capStyle: ShapePath.RoundCap
+                    startX: 32; startY: 97
+                    PathQuad { x: 12; y: 33; controlX: 4; controlY: 92 }
+                }
             }
             Rectangle {
                 x: 26
@@ -110,9 +58,38 @@ Prop {
                 width: 68
                 height: 84
                 radius: 22
+                border.width: 1
+                border.color: "#7d746a"
                 gradient: Gradient {
-                    GradientStop { position: 0; color: "#e2ddd6" }
-                    GradientStop { position: 1; color: "#9a9188" }
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "#a59c92" }
+                    GradientStop { position: 0.3; color: "#f1ede7" }
+                    GradientStop { position: 0.55; color: "#c9c2b9" }
+                    GradientStop { position: 1; color: "#857c72" }
+                }
+                Rectangle { // the window: the water's level behind it
+                    x: 12
+                    y: 18
+                    width: 8
+                    height: 50
+                    radius: 4
+                    color: "#3a3532"
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        anchors.margins: 1
+                        x: 1
+                        width: 6
+                        height: 30
+                        radius: 3
+                        color: "#8fb9c6"
+                    }
+                }
+                Rectangle { // the base band
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+                    height: 10
+                    radius: 5
+                    color: "#2a2523"
                 }
             }
             Rectangle { // the handle
@@ -131,14 +108,22 @@ Prop {
                 width: 40
                 height: 10
                 radius: 5
-                color: "#b9b2a8"
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "#9a9188" }
+                    GradientStop { position: 0.4; color: "#e2ddd6" }
+                    GradientStop { position: 1; color: "#8f877d" }
+                }
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: -8
                     width: 14
                     height: 10
                     radius: 5
-                    color: "#9a6433"
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: "#c08a52" }
+                        GradientStop { position: 1; color: "#7a4a24" }
+                    }
                 }
             }
         }
@@ -151,13 +136,16 @@ Prop {
                 anchors.fill: parent
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
-                    strokeColor: "#8f877d"
+                    strokeColor: "#7d746a"
                     strokeWidth: 1
+                    joinStyle: ShapePath.RoundJoin
                     fillGradient: LinearGradient {
-                        x1: 0; y1: 0; x2: 100; y2: 0
-                        GradientStop { position: 0; color: "#cfc9c1" }
-                        GradientStop { position: 0.4; color: "#f2eee8" }
-                        GradientStop { position: 1; color: "#9a9188" }
+                        x1: 18; y1: 0; x2: 88; y2: 0
+                        GradientStop { position: 0; color: "#a59c92" }
+                        GradientStop { position: 0.28; color: "#f6f3ee" }
+                        GradientStop { position: 0.45; color: "#cdc6bd" }
+                        GradientStop { position: 0.8; color: "#b3aba1" }
+                        GradientStop { position: 1; color: "#7f766c" }
                     }
                     startX: 14; startY: 34
                     PathLine { x: 30; y: 40 }
@@ -166,6 +154,34 @@ Prop {
                     PathLine { x: 20; y: 130 }
                     PathLine { x: 30; y: 50 }
                     PathLine { x: 14; y: 34 }
+                }
+                ShapePath { // the rolled rim
+                    fillColor: "transparent"
+                    strokeColor: "#e8e3dc"
+                    strokeWidth: 2
+                    capStyle: ShapePath.RoundCap
+                    startX: 15; startY: 34
+                    PathLine { x: 30; y: 39 }
+                    PathLine { x: 76; y: 39 }
+                }
+                ShapePath { // a long highlight down the front
+                    fillColor: "transparent"
+                    strokeColor: "#c0ffffff"
+                    strokeWidth: 3
+                    capStyle: ShapePath.RoundCap
+                    startX: 40; startY: 50
+                    PathLine { x: 36; y: 122 }
+                }
+                ShapePath { // the measuring lines inside, etched
+                    fillColor: "transparent"
+                    strokeColor: "#5a8f877d"
+                    strokeWidth: 1
+                    startX: 66; startY: 70
+                    PathLine { x: 74; y: 70 }
+                    PathMove { x: 67; y: 86 }
+                    PathLine { x: 76; y: 86 }
+                    PathMove { x: 68; y: 102 }
+                    PathLine { x: 78; y: 102 }
                 }
             }
             Rectangle { // the handle
@@ -178,17 +194,9 @@ Prop {
                 border.width: 5
                 border.color: "#8f877d"
             }
-            Rectangle { // a cream band
-                x: 26
-                y: 84
-                width: 56
-                height: 14
-                color: "#fbf6ee"
-                opacity: 0.9
-            }
         }
 
-        // the oat carton: a tall box with a gable top and a cap
+        // the oat carton: a tall box with a gable top, a cap, a printed oat and a fold line
         Item {
             visible: root.liquid === "oat"
             anchors.fill: parent
@@ -198,9 +206,15 @@ Prop {
                 width: 56
                 height: 100
                 radius: 3
-                color: "#e6d2ae"
                 border.width: 1
                 border.color: "#b59a6c"
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "#f2e2c4" }
+                    GradientStop { position: 0.7; color: "#e6d2ae" }
+                    GradientStop { position: 0.72; color: "#d3bd94" } // the corner fold
+                    GradientStop { position: 1; color: "#c9b086" }
+                }
                 Rectangle { // the label band
                     y: 40
                     width: parent.width
@@ -208,11 +222,36 @@ Prop {
                     color: "#7a8a4a"
                     Txt {
                         anchors.centerIn: parent
+                        anchors.verticalCenterOffset: -3
                         text: "OAT"
                         display: true
                         font.weight: Font.Bold
                         font.letterSpacing: 2
                         color: "#f6efe4"
+                    }
+                    Rectangle { // a wavy cream line under it
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 5
+                        width: 30
+                        height: 2
+                        radius: 1
+                        color: "#e6d2ae"
+                    }
+                }
+                Shape { // an oat grain, printed
+                    x: 22
+                    y: 14
+                    width: 14
+                    height: 22
+                    preferredRendererType: Shape.CurveRenderer
+                    ShapePath {
+                        fillColor: "#c9a35c"
+                        strokeColor: "#8a6a32"
+                        strokeWidth: 1
+                        startX: 7; startY: 1
+                        PathQuad { x: 7; y: 21; controlX: 15; controlY: 11 }
+                        PathQuad { x: 7; y: 1; controlX: -1; controlY: 11 }
                     }
                 }
             }
@@ -229,6 +268,15 @@ Prop {
                     PathLine { x: 82; y: 30 }
                     PathLine { x: 26; y: 30 }
                 }
+                ShapePath { // the sealed seam on top
+                    fillColor: "#cbb489"
+                    strokeColor: "#b59a6c"
+                    strokeWidth: 1
+                    startX: 40; startY: 12
+                    PathLine { x: 40; y: 8 }
+                    PathLine { x: 68; y: 8 }
+                    PathLine { x: 68; y: 12 }
+                }
             }
             Rectangle { // the cap, at the corner it pours from
                 x: 32
@@ -237,6 +285,13 @@ Prop {
                 height: 8
                 radius: 2
                 color: "#7a8a4a"
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 1
+                    width: 10
+                    height: 1
+                    color: "#a0b06a"
+                }
             }
         }
     }

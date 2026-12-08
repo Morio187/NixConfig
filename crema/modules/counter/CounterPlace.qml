@@ -10,8 +10,9 @@ import "../../services/Counter.js" as K
 // The counter: a workspace of its own left of 1 ("counter", Super+0 or the previous-workspace keys from 1) with the
 // coffee game on it, under the bar: the café behind, the regulars queueing across the counter (Svc.Counter), the
 // props on it as the controls. Click a regular, make its order (a cup; grind, weigh and lock in the handle, pull;
-// pour, syrup, topping) and ring the bell. The glass and the jugs are dragged: a glass out of its stack, under the
-// spout or anywhere on the counter; a jug over the glass, where it pours.
+// pour, syrup, topping) and ring the bell. The glass and the rest are dragged: a glass out of its stack, under the
+// spout or anywhere on the counter; a jug, a syrup bottle or a shaker over the glass, where it pours, drizzles or
+// dusts.
 // No window stays here: one that opens or is moved here goes to workspace 1, and the view with it.
 Scope {
     id: root
@@ -45,6 +46,7 @@ Scope {
     property real fill: 0
     property string syrup: ""
     property string topping: ""
+    property real dust: 0 // how thick the topping is, 0..1
     property var cupAt: "tray" // under the machine's spout, or where on the counter (a point: left, foot)
     readonly property var cup: ({ size, shots, liquid, fill, syrup, topping })
     // the handle: grams ground into it on the scale, locked into the machine, its puck spent by a pull
@@ -66,6 +68,7 @@ Scope {
         fill = 0;
         syrup = "";
         topping = "";
+        dust = 0;
     }
     function take(s: string): void {
         bin();
@@ -98,6 +101,19 @@ Scope {
             return;
         liquid = !liquid || liquid === l ? l : "mixed";
         fill = Math.min(1, fill + K.POUR * dt);
+    }
+    // a syrup drizzled in is the syrup; another one drizzled after takes its place
+    function drizzle(s: string): void {
+        if (size)
+            syrup = s;
+    }
+    function sprinkle(t: string, dt: real): void {
+        if (!size)
+            return;
+        if (topping !== t)
+            dust = 0;
+        topping = t;
+        dust = Math.min(1, dust + 1.5 * dt);
     }
     function serve(): void {
         if (!size || !up)
@@ -191,16 +207,60 @@ Scope {
                         GradientStop { position: 0; color: stage.woodDay ? "#c9955e" : "#6e4626" }
                         GradientStop { position: 1; color: stage.woodDay ? "#b07a44" : "#573620" }
                     }
-                    Row { // the blocks
+                    Row { // the blocks: strips of wood running back, each a little its own shade, with its grain
                         Repeater {
                             model: Math.ceil(stage.width / 64)
-                            Rectangle {
+                            Item {
+                                id: strip
+                                required property int index
+                                readonly property real h: (index * 53) % 17 / 17 // a steady random per strip
                                 width: 64
                                 height: stage.height - stage.roomH
-                                color: "transparent"
-                                border.width: 1
-                                border.color: stage.woodDay ? "#20000000" : "#30000000"
+                                Rectangle {
+                                    anchors.fill: parent
+                                    color: strip.h > 0.5 ? "#ffffff" : "#000000"
+                                    opacity: Math.abs(strip.h - 0.5) * 0.12
+                                }
+                                Repeater {
+                                    model: 5
+                                    Rectangle {
+                                        required property int index
+                                        x: 4 + ((strip.index * 31 + index * 23) % 56)
+                                        y: (strip.index * 7 + index * 41) % 30
+                                        width: index % 2 ? 1 : 2
+                                        height: strip.height - y
+                                        radius: 1
+                                        color: stage.woodDay ? "#5a3418" : "#24150a"
+                                        opacity: 0.1 + (index % 3) * 0.05
+                                    }
+                                }
+                                Rectangle { // a knot, now and then
+                                    visible: strip.index % 5 === 2
+                                    x: 14 + (strip.index * 13) % 30
+                                    y: 40 + (strip.index * 29) % 120
+                                    width: 9
+                                    height: 16
+                                    radius: 5
+                                    color: "transparent"
+                                    border.width: 2
+                                    border.color: stage.woodDay ? "#5a3418" : "#24150a"
+                                    opacity: 0.22
+                                }
+                                Rectangle { // the glue line between strips
+                                    anchors.right: parent.right
+                                    width: 1
+                                    height: parent.height
+                                    color: stage.woodDay ? "#30000000" : "#40000000"
+                                }
                             }
+                        }
+                    }
+                    Rectangle { // the oiled sheen, strongest toward the back
+                        width: parent.width
+                        height: parent.height * 0.5
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: stage.woodDay ? "#30fff4e0" : "#18fff4e0" }
+                            GradientStop { position: 1; color: "transparent" }
                         }
                     }
                     Rectangle { // the far lip
@@ -215,6 +275,11 @@ Scope {
                     width: parent.width
                     height: 40
                     color: stage.woodDay ? "#7a4a24" : "#3e2715"
+                    Rectangle { // the rounded front edge catching the light
+                        width: parent.width
+                        height: 3
+                        color: stage.woodDay ? "#a06a3a" : "#5a3a22"
+                    }
                     Txt {
                         anchors.centerIn: parent
                         color: "#f6efe4"
@@ -245,7 +310,7 @@ Scope {
                     property real dragY: 0
                     property real grabX: 0
                     property real grabY: 0
-                    property Item lifted: null // the jug in hand
+                    property Item lifted: null // the jug, bottle or shaker in hand
                     readonly property Item pourer: lifted?.over ? lifted : null
 
                     function grab(from: Item, mx: real, my: real, gx: real, gy: real): void {
@@ -367,9 +432,10 @@ Scope {
                             onClicked: root.knock()
                         }
                         Row {
+                            id: jugs
                             anchors.bottom: parent.bottom
                             spacing: 10
-                            z: desk.lifted ? 1 : 0 // a jug in hand passes over the props after it
+                            z: desk.lifted?.parent === jugs ? 1 : 0 // a jug in hand passes over the props after it
                             Repeater {
                                 model: K.liquids
                                 Jug {
@@ -381,37 +447,49 @@ Scope {
                                     space: desk
                                     over: pressed && desk.mouthHas(spout)
                                     onPressedChanged: desk.lifted = pressed ? jug : null
-                                    onPoured: (l, dt) => root.pour(l, dt)
+                                    onFlowing: dt => root.pour(modelData, dt)
                                 }
                             }
                         }
                         Row {
+                            id: bottles
                             anchors.bottom: parent.bottom
                             spacing: 8
+                            z: desk.lifted?.parent === bottles ? 1 : 0
                             Repeater {
                                 model: K.syrups
                                 Bottle {
+                                    id: bottle
                                     required property string modelData
                                     anchors.bottom: parent.bottom
+                                    z: pressed ? 1 : 0
                                     syrup: modelData
                                     picked: root.syrup === modelData
-                                    onClicked: if (root.size)
-                                        root.syrup = root.syrup === modelData ? "" : modelData
+                                    space: desk
+                                    over: pressed && desk.mouthHas(spout)
+                                    onPressedChanged: desk.lifted = pressed ? bottle : null
+                                    onFlowing: root.drizzle(modelData)
                                 }
                             }
                         }
                         Row {
+                            id: shakers
                             anchors.bottom: parent.bottom
                             spacing: 8
+                            z: desk.lifted?.parent === shakers ? 1 : 0
                             Repeater {
                                 model: K.toppings
                                 Shaker {
+                                    id: shaker
                                     required property string modelData
                                     anchors.bottom: parent.bottom
+                                    z: pressed ? 1 : 0
                                     topping: modelData
                                     picked: root.topping === modelData
-                                    onClicked: if (root.size)
-                                        root.topping = root.topping === modelData ? "" : modelData
+                                    space: desk
+                                    over: pressed && desk.mouthHas(spout)
+                                    onPressedChanged: desk.lifted = pressed ? shaker : null
+                                    onFlowing: dt => root.sprinkle(modelData, dt)
                                 }
                             }
                         }
@@ -433,6 +511,7 @@ Scope {
                         fill: root.fill
                         syrup: root.syrup
                         topping: root.topping
+                        dust: root.dust
                         target: root.up?.order.liquid ? K.drinkById[root.up.order.drink].fill : -1
                         readonly property real restX: root.cupAt === "tray" ? desk.tray.x - width / 2 : root.cupAt.x
                         readonly property real restY: (root.cupAt === "tray" ? desk.tray.y : root.cupAt.y) - height
@@ -453,16 +532,10 @@ Scope {
                         }
                     }
                     // the pour, from the tipped spout down to the drink
-                    Rectangle {
-                        readonly property Item jug: desk.pourer
+                    Pour {
                         z: 2
-                        visible: jug !== null
-                        x: (jug?.spout.x ?? 0) - 2.5
-                        y: jug?.spout.y ?? 0
-                        width: 5
-                        height: Math.max(0, glass.y + glass.surfaceY - y)
-                        radius: 2.5
-                        color: jug?.stream ?? "white"
+                        from: desk.pourer
+                        toY: glass.y + glass.surfaceY
                     }
                 }
             }

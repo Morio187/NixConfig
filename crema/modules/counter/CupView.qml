@@ -16,6 +16,7 @@ Item {
     property real fill: 0 // all of it, 0..1
     property string syrup: ""
     property string topping: ""
+    property real dust: 1 // how thick the topping lies, 0..1
     property real target: -1 // the order's line, -1 none
     property bool shadow: true
 
@@ -117,25 +118,48 @@ Item {
         }
     }
 
-    // the surface, seen a little from above, the topping dusted on it
+    // the surface, seen a little from above, the topping dusted on it: a tint where it lies thickest, and its
+    // grains, more the longer it was shaken
     Rectangle {
+        id: surface
         visible: root.shown > 0.01
+        readonly property color tone: root.topping === "cocoa" ? "#5a3422" : "#a8642c"
         x: root.cx - width / 2
         y: root.surfaceY - height / 2
         width: root.half(root.surfaceY) * 2
-        height: 8
-        radius: 4
+        height: 10
+        radius: 5
         color: Qt.lighter(root.crown, 1.06)
+        Rectangle { // thinning out toward the rim
+            anchors.centerIn: parent
+            width: parent.width * 0.94
+            height: 9
+            radius: 4.5
+            color: surface.tone
+            opacity: root.topping ? 0.08 + 0.12 * root.dust : 0
+        }
+        Rectangle {
+            anchors.centerIn: parent
+            width: parent.width * 0.8
+            height: 7
+            radius: 3.5
+            color: surface.tone
+            opacity: root.topping ? 0.15 + 0.35 * root.dust : 0
+        }
         Repeater {
-            model: root.topping ? 9 : 0
+            model: root.topping ? Math.round(70 * root.dust) : 0
             Rectangle {
                 required property int index
-                x: parent.width * (0.14 + ((index * 37) % 72) / 100) - 1.5
-                y: 1 + (index * 3) % 5
-                width: 3
-                height: 3
-                radius: 1.5
-                color: root.topping === "cocoa" ? "#4a2a18" : "#a0602a"
+                // spread like seeds in a sunflower, so they fill the ellipse evenly
+                readonly property real r: Math.sqrt((index + 0.5) / 70)
+                readonly property real a: index * 2.39996
+                x: surface.width / 2 + Math.cos(a) * r * (surface.width / 2 - 3) - width / 2
+                y: surface.height / 2 + Math.sin(a) * r * (surface.height / 2 - 1.5) - height / 2
+                width: index % 5 ? 1.5 : 2.5
+                height: width
+                radius: width / 2
+                color: index % 3 ? Qt.darker(surface.tone, 1.2) : Qt.lighter(surface.tone, 1.25)
+                opacity: 0.55 + (index * 7 % 10) / 22
             }
         }
     }
