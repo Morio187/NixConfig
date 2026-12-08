@@ -21,6 +21,7 @@ Scope {
         readonly property int edge: 10 // matches Hyprland gaps_out
 
         WlrLayershell.namespace: "crema-bar"
+        WlrLayershell.layer: Svc.State.overPlace ? WlrLayer.Overlay : WlrLayer.Top // over the cat's place while it shows
         anchors {
             top: true
             left: true
@@ -53,7 +54,7 @@ Scope {
             Region {
                 x: cat.from
                 y: cat.y + 11 * (1 - cat.k)
-                width: cat.width * cat.k
+                width: Svc.State.catPlace ? 0 : cat.width * cat.k // gone into its place
                 height: cat.height * cat.k
             }
             Region {
@@ -741,11 +742,21 @@ Scope {
             readonly property real k: 1.75
             readonly property real from: x + width * (1 - k) // where it is drawn from, for what stands left of it
             readonly property real foot: y + 11 + 5 * k // the line its feet stand on
-            transform: Scale { origin.x: cat.width; origin.y: 11; xScale: cat.k; yScale: cat.k }
+            // while the cat's place is open the cat is in there: it hops up off the rim and fades, and drops back after
+            property real gone: Svc.State.catPlace ? 1 : 0
+            Behavior on gone {
+                Anim {
+                    easing.bezierCurve: Svc.State.catPlace ? Theme.anim.exit : Theme.anim.curve
+                }
+            }
+            transform: [
+                Scale { origin.x: cat.width; origin.y: 11; xScale: cat.k; yScale: cat.k },
+                Translate { y: -10 * cat.gone }
+            ]
             club: true
             watch: barHover.hovered ? at(barHover.point.position.x - x) : NaN
-            alive: !walk.out
-            opacity: walk.out ? 0 : 1 // out on the windows: the walk's own cat is the one seen
+            alive: !walk.out && !Svc.State.catPlace
+            opacity: (walk.out ? 0 : 1) * (1 - gone) // out on the windows: the walk's own cat is the one seen
             x: rightGlass.x + rightRow.x + clock.x - width - 2
             y: Theme.barTop - 11
             room: (from - rightGlass.x - 10) / k

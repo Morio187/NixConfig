@@ -82,6 +82,15 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "crema-catplace"
+            // a layer surface joins the top of its layer when it maps or moves there: the bar and notifications move up
+            // to Overlay a moment after this window shows, so they land above it, and back down once it is gone
+            onBackingWindowVisibleChanged: if (backingWindowVisible) lift.start()
+            Component.onDestruction: Svc.State.overPlace = false
+            Timer {
+                id: lift
+                interval: Theme.anim.tap
+                onTriggered: Svc.State.overPlace = true
+            }
             WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
             Item {
@@ -416,10 +425,11 @@ Scope {
                     drop.restart();
                 }
 
-                // ---- the signs, top left: a treat, the club, and the way out ----
+                // ---- the signs, top left: a treat, the club, and the way out. Under the bar, which shows over the room ----
+                readonly property real under: Theme.barTop + Theme.barHeight // the bar's bottom edge
                 Row {
                     x: 24
-                    y: 24
+                    y: stage.under + 24
                     spacing: Theme.gap
                     Repeater {
                         model: [{ icon: "set_meal", t: "Treat", go: () => stage.giveTreat() }, { icon: "local_cafe", t: "Café club", go: () => stage.club = !stage.club }, { icon: "close", t: "Close", go: () => Svc.State.catPlace = false }]
@@ -451,7 +461,9 @@ Scope {
                 }
                 Txt {
                     x: 24
-                    y: 24 + 44 + 10
+                    y: stage.under + 24 + 44 + 10
+                    width: room.paneX - 72 // on the plaster left of the window, its frame and a margin clear
+                    wrapMode: Text.WordWrap
                     text: pieces.count ? "Click a toy to play · fling it for a chase · hold right-click for the laser · Esc to leave" : "No toys yet: furniture bought in the club's Back room lands here · hold right-click for the laser · Esc to leave"
                     color: room.day ? "#5a4636" : "#d9c7ae"
                     font.pixelSize: Theme.size.body
@@ -462,13 +474,13 @@ Scope {
                 Glass {
                     id: panel
                     strong: true
-                    readonly property real zoom: Math.min(1.25, (stage.height - 96) / 700, stage.width * 0.62 / 920)
+                    readonly property real zoom: Math.min(1.25, (stage.height - stage.under - 72) / 700, stage.width * 0.62 / 920)
                     width: 920
                     height: 700
                     scale: zoom * (0.96 + 0.04 * show)
                     transformOrigin: Item.TopRight
                     x: stage.width - 24 - width
-                    y: (stage.height - height * zoom) / 2
+                    y: stage.under + (stage.height - stage.under - height * zoom) / 2 // centred in the room below the bar
                     opacity: show
                     visible: show > 0
                     clip: true

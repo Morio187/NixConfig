@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import qs.theme
 import qs.components
 import qs.services
+import qs.services as Svc // bare State would be QtQuick's State type
 
 // Order tickets from a receipt printer under the right bar island: the printer slides in, the new
 // ticket feeds out of its slot and pushes the older ones down, then the printer slides back out and
@@ -39,6 +40,7 @@ Scope {
 
     PanelWindow {
         WlrLayershell.namespace: "crema-notifs"
+        WlrLayershell.layer: Svc.State.overPlace ? WlrLayer.Overlay : WlrLayer.Top // over the cat's place while it shows
         WlrLayershell.keyboardFocus: root.replying ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         anchors { top: true; right: true; bottom: true }
         implicitWidth: 400

@@ -26,6 +26,9 @@ Singleton {
     property string guideSection: "start"
     // The cat's place (modules/catplace): the bar cat's corner zoomed up to the whole screen, to play in.
     property bool catPlace: false
+    // the bar, its boards and the notifications sit over it (Overlay instead of Top) while its window is up; set by
+    // CatPlace.qml, after the window shows, so they land above it
+    property bool overPlace: false
 
     // Table names from the café floor (double-click a brass token), by workspace id; kept across restarts.
     readonly property var names: tableNames.names

@@ -115,6 +115,7 @@ PanelWindow {
     implicitHeight: rope + boardH + pad
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "crema-board"
+    WlrLayershell.layer: Svc.State.overPlace ? WlrLayer.Overlay : WlrLayer.Top // over the cat's place while it shows
     color: "transparent"
     visible: shown || t > 0
     mask: Region { item: win.shown ? board : null }

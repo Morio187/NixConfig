@@ -99,6 +99,7 @@ Variants {
         implicitHeight: sheet.height + pad
         exclusionMode: ExclusionMode.Ignore // sits on the screen's top edge, not under the bar
         WlrLayershell.namespace: "crema-dash"
+        WlrLayershell.layer: Svc.State.overPlace ? WlrLayer.Overlay : WlrLayer.Top // over the cat's place while it shows
         color: "transparent"
         mask: Region { item: win.open ? sheet : tip }
 

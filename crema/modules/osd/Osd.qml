@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import qs.theme
 import qs.components
 import qs.services
+import qs.services as Svc // bare State would be QtQuick's State type
 
 // Volume / brightness feedback: a glass plate with a crema line, bottom centre.
 // The microphone and the lock keys say their state in words instead: a lid on the cup when the
@@ -74,6 +75,7 @@ Scope {
 
     PanelWindow {
         WlrLayershell.namespace: "crema-osd"
+        WlrLayershell.layer: Svc.State.overPlace ? WlrLayer.Overlay : WlrLayer.Top // over the cat's place while it shows
         anchors.bottom: true
         margins.bottom: 80 - root.pad
         implicitWidth: 260 + 2 * root.pad

@@ -133,6 +133,7 @@ Row {
         margins.top: Theme.barTop + Theme.barHeight + 8 // ignores the exclusive zone, so clear the bar by hand: covering the bean would end the hover
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.namespace: "crema-peek"
+        WlrLayershell.layer: Svc.State.overPlace ? WlrLayer.Overlay : WlrLayer.Top // over the cat's place while it shows
         implicitWidth: 280 + 16
         implicitHeight: Math.round(monH * s) + 16 + head
         color: "transparent"
