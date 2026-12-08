@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.UPower
 import Quickshell.Services.Notifications
 import qs.theme
@@ -16,7 +17,7 @@ Item {
     readonly property var dev: UPower.displayDevice
     readonly property real level: dev.percentage
     readonly property bool charging: dev.state === UPowerDeviceState.Charging
-    property int warned: 100 // the last warning printed, in percent
+    property int warned: parseInt(warnFile.text()) || 100 // the last warning printed, in percent; kept so a reload doesn't print it again
     property real tilt: 0 // the mug alone, pushed by the café cat
     property bool hovered: false // then the time to full or empty shows instead of the percentage, once UPower knows it
     readonly property string remain: charging ? D.timeLeft(dev.timeToFull) : dev.state === UPowerDeviceState.Discharging ? D.timeLeft(dev.timeToEmpty) : ""
@@ -26,15 +27,28 @@ Item {
     implicitHeight: mug.height
 
     function check(): void {
-        if (charging || !dev.isPresent || level <= 0) { // 0 = UPower not read yet
-            warned = 100;
+        if (!dev.isPresent || level <= 0) // 0 = UPower not read yet
+            return;
+        if (charging) {
+            if (warned !== 100)
+                warn(100);
         } else if (level <= 0.05 && warned > 5) {
-            warned = 5;
+            warn(5);
             Notifs.fake("Last drops", "5% battery left. Plug in now or the laptop will shut down.", "Battery", { urgency: NotificationUrgency.Critical });
         } else if (level <= 0.15 && warned > 15) {
-            warned = 15;
+            warn(15);
             Notifs.fake("Running on fumes", `${Math.round(level * 100)}% battery left. Plug in soon.`, "Battery");
         }
+    }
+    function warn(n: int): void {
+        warned = n;
+        warnFile.setText(String(n));
+    }
+    FileView {
+        id: warnFile
+        path: Quickshell.statePath("battery-warned")
+        printErrors: false // none until the first warning
+        blockLoading: true
     }
     onLevelChanged: check()
     onChargingChanged: check()

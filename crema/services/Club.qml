@@ -466,8 +466,10 @@ Singleton {
             catGain(1);
         cheer(-0.5);
         const h = new Date().getHours() === happyHour;
-        if (h && !happy)
+        if (h && a.happyDay !== day) { // once a day, also across a reload in the hour
+            a.happyDay = day;
             Svc.Notifs.fake("Happy hour", "Double XP until the hour is up.", "Café club", clubLink("tins"));
+        }
         happy = h;
         if (a.rainDay !== day && Svc.Weather.ok && Svc.Weather.code >= 51) { // WMO 51 and up: drizzle, rain, snow, storms
             a.rainDay = day;
@@ -588,6 +590,7 @@ Singleton {
             property var rewardsOn: ({})
             property int streakSeen: 0
             property int streakPaid: 0
+            property string happyDay: "" // the day happy hour was announced
             property var holidayDay: ({})
             property string birthday: ""
             property string week: ""
