@@ -62,14 +62,14 @@ ColumnLayout {
     // ---- the counter ----
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: 120
+        implicitHeight: Math.max(120, info.implicitHeight + 28) // a secret's deed or a wrapped button row grows it
         radius: Theme.radius
         color: Theme.c.raised
 
         CafeCat {
             id: booth
             x: 20
-            y: 120 - 16 * scale - 14
+            y: parent.height - 16 * scale - 14
             scale: 3
             transformOrigin: Item.TopLeft
             alive: false
@@ -79,6 +79,7 @@ ColumnLayout {
             silhouette: root.won ? "" : root.shadowInk.toString()
         }
         ColumnLayout {
+            id: info
             x: 140
             y: 14
             width: parent.width - x - 14
@@ -115,8 +116,9 @@ ColumnLayout {
                 color: Theme.c.inkSoft
                 font.pixelSize: Theme.size.small
             }
-            Row {
+            Flow {
                 Layout.topMargin: 6
+                Layout.fillWidth: true
                 spacing: 6
                 readonly property bool wearing: Svc.Wardrobe.equipped === root.skin.id && Svc.Wardrobe.equippedShiny === (root.showShiny && root.shinyWon)
                 ClubButton {
@@ -195,7 +197,9 @@ ColumnLayout {
     }
     Flow {
         Layout.fillWidth: true
-        visible: !root.secret && !root.wishes // the secrets are all Legendary and come plain; wishes are few
+        // the secrets are all Legendary and come plain; wishes are few. Dimmed, not hidden, so the shelves never jump
+        enabled: !root.secret && !root.wishes
+        opacity: enabled ? 1 : 0.35
         spacing: 4
         Repeater {
             model: [{ id: "", name: "All", c: "" }].concat(S.tiers)

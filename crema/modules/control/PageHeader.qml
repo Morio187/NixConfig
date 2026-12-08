@@ -10,6 +10,7 @@ RowLayout {
     property string title
     property bool backable: true // false on a page shown in Settings, where there is nowhere to go back to
     default property alias trailing: end.data
+    property alias inset: end.rightPadding // 8 on a page of rows, so a header switch ends with the rows' ink
     signal back
 
     Layout.fillWidth: true

@@ -82,6 +82,7 @@ ColumnLayout {
     }
 
     PageHeader {
+        inset: 8
         title: "Bluetooth"
         onBack: root.back()
         backable: !root.embedded

@@ -134,6 +134,7 @@ PanelWindow {
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
                     anchors.margins: 18
+                    anchors.rightMargin: 22 // the title's inset, mirrored
                     spacing: 10
 
                     Tap {

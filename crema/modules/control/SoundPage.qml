@@ -150,6 +150,7 @@ ColumnLayout {
                 icon: "check"
                 size: 18
                 color: Theme.c.accent
+                rightPadding: -4 // ink, not the glyph box, on the row edge
             }
         }
     }

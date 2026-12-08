@@ -328,6 +328,7 @@ ColumnLayout {
         title: "Birthday"
         sub: Svc.Club.birthday ? "Its tin comes in the week around it" : "For the birthday tin, a week of it each year"
         Stepper {
+            rightPadding: 12 // the plus's ink overhangs its tap; keep it off the day's minus
             text: root.bm ? root.months[root.bm - 1] : "Month"
             onDown: root.setBirthday((root.bm || 1) - 1, root.bd || 1)
             onUp: root.setBirthday((root.bm || 12) + 1, root.bd || 1)

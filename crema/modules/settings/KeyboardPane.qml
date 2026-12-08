@@ -80,6 +80,6 @@ ColumnLayout {
             Svc.State.settings = false;
             Svc.State.toggle("cheat");
         }
-        MIcon { icon: "chevron_right"; size: 18; color: Theme.c.inkSoft }
+        MIcon { icon: "chevron_right"; size: 18; color: Theme.c.inkSoft; rightPadding: -6 } // ink, not the glyph box, on the row edge
     }
 }

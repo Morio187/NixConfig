@@ -120,6 +120,7 @@ ColumnLayout {
     }
 
     PageHeader {
+        inset: 8
         title: root.joining ? root.joining.name : root.sharing ? "Share Wi-Fi" : "Wi-Fi"
         onBack: root.joining ? root.cancel() : root.sharing ? root.share(false) : root.back()
         backable: !root.embedded || root.joining !== null || root.sharing
@@ -331,6 +332,7 @@ ColumnLayout {
             icon: "open_in_new"
             size: 16
             color: Theme.c.inkSoft
+            rightPadding: -2 // ink, not the glyph box, on the row edge
         }
     }
 

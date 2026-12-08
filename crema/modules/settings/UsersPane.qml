@@ -51,7 +51,7 @@ ColumnLayout {
         title: "Change password"
         sub: "Opens passwd in a terminal"
         onClicked: Quickshell.execDetached(["foot", "-a", "crema-passwd", "passwd"])
-        MIcon { icon: "open_in_new"; size: 18; color: Theme.c.inkSoft }
+        MIcon { icon: "open_in_new"; size: 18; color: Theme.c.inkSoft; rightPadding: -2 } // ink, not the glyph box, on the row edge
     }
     Txt {
         Layout.fillWidth: true

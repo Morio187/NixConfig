@@ -292,10 +292,22 @@ Item {
                             radius: 3.5
                             color: chip.modelData.c || "transparent"
                         }
-                        Txt {
-                            text: chip.modelData.name
-                            font.pixelSize: Theme.size.small
-                            font.weight: chip.on ? Font.DemiBold : Font.Normal
+                        Item { // as wide as the bold name, so picking a tier never shifts the ones after it
+                            width: bold.implicitWidth
+                            height: bold.implicitHeight
+                            Txt {
+                                id: bold
+                                visible: false
+                                text: chip.modelData.name
+                                font.pixelSize: Theme.size.small
+                                font.weight: Font.DemiBold
+                            }
+                            Txt {
+                                anchors.centerIn: parent
+                                text: chip.modelData.name
+                                font.pixelSize: Theme.size.small
+                                font.weight: chip.on ? Font.DemiBold : Font.Normal
+                            }
                         }
                         Txt {
                             text: `${root.ownedIn(chip.modelData.id)}/${chip.modelData.id ? S.pools.main[chip.modelData.id].skins.length : root.mains.length}`

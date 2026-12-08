@@ -274,6 +274,7 @@ PanelWindow {
                             Tap {
                                 Layout.preferredWidth: 34
                                 Layout.preferredHeight: 34
+                                Layout.rightMargin: -6 // the chevron's ink, not the tap, ends on the tiles' edge
                                 onClicked: Svc.State.page = "sound"
 
                                 MIcon {
@@ -306,12 +307,14 @@ PanelWindow {
                             Tap {
                                 Layout.preferredWidth: 34
                                 Layout.preferredHeight: 34
+                                Layout.rightMargin: -6 // same shift as the output picker, so the tracks still match
                                 visible: Brightness.kbdMax > 0
                                 onClicked: Brightness.cycleKbd()
 
                                 MIcon {
                                     anchors.centerIn: parent
                                     anchors.verticalCenterOffset: -3
+                                    anchors.horizontalCenterOffset: 3 // its ink ends on the tiles' edge too
                                     icon: "keyboard"
                                     size: 20
                                     fill: Brightness.kbd > 0 ? 1 : 0
@@ -319,6 +322,7 @@ PanelWindow {
                                 }
                                 Row {
                                     anchors.horizontalCenter: parent.horizontalCenter
+                                    anchors.horizontalCenterOffset: 3
                                     anchors.bottom: parent.bottom
                                     anchors.bottomMargin: 4
                                     spacing: 3
@@ -336,6 +340,7 @@ PanelWindow {
                             }
                             Item {
                                 Layout.preferredWidth: 34
+                                Layout.rightMargin: -6
                                 visible: Brightness.kbdMax === 0
                             }
                         }
