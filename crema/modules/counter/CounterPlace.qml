@@ -100,6 +100,9 @@ Scope {
         milkIn = 0;
     }
     function take(w: string, s: string): void {
+        // a group's finished drink goes on the tray, not in the bin (an empty cup can score a pass, so it needs content)
+        if (size && up && wants.length > 1 && (shots.length || fill > 0) && K.match(up, cup).score >= K.PASS)
+            serve();
         bin();
         ware = w;
         size = s;
