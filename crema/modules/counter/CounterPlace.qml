@@ -463,9 +463,20 @@ Scope {
                             return;
                         const cx = dragX + glass.width / 2, by = dragY + glass.height;
                         const back = mapFromItem(stage, 0, stage.roomH + 14).y;
+                        if (overBin(dragX, dragY)) { // in the bin: start again
+                            held = false;
+                            root.cupAt = "tray";
+                            root.bin();
+                            binCan.tip();
+                            return;
+                        }
                         root.cupAt = Math.abs(cx - tray.x) < 70 && Math.abs(by - tray.y) < 120 ? "tray"
                             : Qt.point(Math.max(0, Math.min(width - glass.width, dragX)), Math.max(back, Math.min(floor, by)));
                         held = false;
+                    }
+                    function overBin(x: real, y: real): bool {
+                        const b = binCan.mapToItem(desk, 0, 0), cx = x + glass.width / 2, by = y + glass.height;
+                        return cx > b.x && cx < b.x + binCan.width && by > b.y - 60 && by < b.y + binCan.artHeight + 20;
                     }
                     function mouthHas(p: point): bool {
                         return glass.visible && !held && p.x > glass.x + glass.mouthL + 4 && p.x < glass.x + glass.mouthR - 4
@@ -747,6 +758,17 @@ Scope {
                             anchors.bottom: parent.bottom
                             label: !root.up ? "Nobody to serve" : !root.size ? "No glass yet" : "Ring to serve"
                             onClicked: stage.serve()
+                        }
+                        Bin {
+                            id: binCan
+                            anchors.bottom: parent.bottom
+                            label: root.size ? "Tip it out" : "Bin"
+                            open: desk.held && desk.overBin(desk.dragX, desk.dragY)
+                            onClicked: if (root.size) {
+                                root.bin();
+                                root.cupAt = "tray";
+                                binCan.tip();
+                            }
                         }
                     }
 
