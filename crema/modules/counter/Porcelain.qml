@@ -169,6 +169,8 @@ Item {
         readonly property real d: 1 - root.cup.shown
         readonly property real w: root.wid(d)
         readonly property real cy: root.at(d)
+        // how far the crown reaches toward the wall: milk foam the further the more of it there is
+        readonly property real cr: root.cup.milky ? 0.7 + 0.24 * Math.min(1, root.cup.foam * 1.6) : 0.84
         visible: root.cup.shown > 0.01
         anchors.fill: parent
         Shape {
@@ -191,13 +193,13 @@ Item {
                     GradientStop { position: 0.7; color: root.cup.crown }
                     GradientStop { position: 1; color: Qt.darker(root.cup.crown, 1.15) }
                 }
-                startX: root.cx - drink.w * (root.cup.milky ? 0.9 : 0.84); startY: drink.cy
-                PathArc { x: root.cx + drink.w * (root.cup.milky ? 0.9 : 0.84); y: drink.cy; radiusX: drink.w * (root.cup.milky ? 0.9 : 0.84); radiusY: drink.w * (root.cup.milky ? 0.9 : 0.84) * root.k; direction: PathArc.Clockwise }
-                PathArc { x: root.cx - drink.w * (root.cup.milky ? 0.9 : 0.84); y: drink.cy; radiusX: drink.w * (root.cup.milky ? 0.9 : 0.84); radiusY: drink.w * (root.cup.milky ? 0.9 : 0.84) * root.k; direction: PathArc.Clockwise }
+                startX: root.cx - drink.w * drink.cr; startY: drink.cy
+                PathArc { x: root.cx + drink.w * drink.cr; y: drink.cy; radiusX: drink.w * drink.cr; radiusY: drink.w * drink.cr * root.k; direction: PathArc.Clockwise }
+                PathArc { x: root.cx - drink.w * drink.cr; y: drink.cy; radiusX: drink.w * drink.cr; radiusY: drink.w * drink.cr * root.k; direction: PathArc.Clockwise }
             }
         }
         Repeater { // crema's tiger flecks, on coffee
-            model: root.cup.milky || root.cup.topping ? 0 : 14
+            model: root.cup.milky || root.cup.topping || !root.cup.shotFill ? 0 : 14
             Rectangle {
                 required property int index
                 readonly property real r: Math.sqrt((index + 0.5) / 14) * 0.75
@@ -242,6 +244,30 @@ Item {
                 radius: width / 2
                 color: index % 3 ? Qt.darker(root.cup.dustTone, 1.2) : Qt.lighter(root.cup.dustTone, 1.25)
                 opacity: 0.45 + (index * 7 % 10) / 25
+            }
+        }
+        Repeater { // ice, the cubes' tops showing through the surface
+            model: root.cup.ice ? 4 : 0
+            Rectangle {
+                required property int index
+                readonly property real s: drink.w * 0.42
+                x: root.cx + [-0.5, 0.1, -0.12, 0.42][index] * drink.w - width / 2
+                y: drink.cy + [-0.3, -0.45, 0.35, 0.1][index] * drink.w * root.k - height / 2
+                width: s
+                height: s * 0.62
+                radius: s * 0.16
+                rotation: [-12, 18, 6, -24][index]
+                color: "#a0eef7fa"
+                border.width: 1
+                border.color: "#e0ffffff"
+                Rectangle {
+                    x: parent.width * 0.15
+                    y: parent.height * 0.18
+                    width: parent.width * 0.5
+                    height: 1.5
+                    radius: 0.75
+                    color: "#ffffff"
+                }
             }
         }
         Rectangle { // a glint of light on it

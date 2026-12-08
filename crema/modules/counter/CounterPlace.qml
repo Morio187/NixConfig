@@ -9,11 +9,13 @@ import "../../services/Counter.js" as K
 
 // The counter: a workspace of its own left of 1 ("counter", Super+0 or the previous-workspace keys from 1) with the
 // coffee game on it, under the bar: the café behind, the regulars queueing across the counter (Svc.Counter), the
-// props on it as the controls. Click a regular, make its order (a cup; grind, weigh and lock in the handle, pull;
-// pour, syrup, topping) and ring the bell. The cup and the rest are dragged: a glass out of its stack (or a cup, a
-// demitasse, a mug or a paper cup off the back of the counter), under the spout or anywhere on the counter; a jug,
-// a syrup bottle or a shaker over the cup, where it pours, drizzles or dusts. A group's drinks wait on the tray
-// until the last is made; each one served gets a face from whoever ordered it.
+// props on it as the controls. Click a regular, make its order (a cup; grind (house or decaf), weigh, tamp and lock
+// in the handle, pull; milk from the fridge, steamed in the pitcher on the wand; water, ice, a tea bag, syrup,
+// topping) and ring the bell. The cup and the rest are dragged: a glass out of its stack (or a cup, a demitasse, a
+// mug or a paper cup off the back of the counter), under the spout or anywhere on the counter; the kettle, a carton,
+// the pitcher, a syrup bottle or a shaker over the cup, where it pours, drizzles or dusts (a carton also into the
+// pitcher). A group's drinks wait on the tray until the last is made; each one served gets a face from whoever
+// ordered it. The hoppers and cartons run out and are refilled for a few beans.
 // No window stays here: one that opens or is moved here goes to workspace 1, and the view with it.
 Scope {
     id: root
@@ -49,12 +51,27 @@ Scope {
     property string syrup: ""
     property string topping: ""
     property real dust: 0 // how thick the topping is, 0..1
+    property bool decaf: false // its shots pulled from decaf grounds
+    property bool ice: false
+    property string tea: "" // the bag in it
+    property real temp: 0 // the milk in it, °C, and its foam (0..1), weighed by how much of each went in
+    property real foam: 0
+    property real milkIn: 0
     property var cupAt: "tray" // under the machine's spout, or where on the counter (a point: left, foot)
-    readonly property var cup: ({ ware, size, shots, liquid, fill, syrup, topping, dust })
-    // the handle: grams ground into it on the scale, locked into the machine, its puck spent by a pull
+    readonly property var cup: ({ ware, size, shots, liquid, fill, syrup, topping, dust, decaf, ice, tea, temp, foam })
+    // the handle: grams ground into it on the scale (from which hopper), tamped (how level, -1 not yet), locked into
+    // the machine, its puck spent by a pull
     property real grams: 0
+    property string grounds: "" // "beans", "decaf" or "mixed"
+    property bool useDecaf: false // the grinder's switch
+    property real tamp: -1
     property bool locked: false
     property bool spent: false
+    // the pitcher: what milk is in it, how much (of a cup), how hot, how much foam
+    property string milk: ""
+    property real milkAmount: 0
+    property real milkTemp: 5
+    property real milkFoam: 0
     property int pick: -1 // the customer whose order is up; gone or -1: the front of the line
     readonly property var up: Svc.Counter.line.find(c => c.id === pick) ?? Svc.Counter.line[0] ?? null
     readonly property var wants: up ? K.wants(up) : [] // its drinks still to make
@@ -75,22 +92,40 @@ Scope {
         syrup = "";
         topping = "";
         dust = 0;
+        decaf = false;
+        ice = false;
+        tea = "";
+        temp = 0;
+        foam = 0;
+        milkIn = 0;
     }
     function take(w: string, s: string): void {
         bin();
         ware = w;
         size = s;
     }
-    function grind(dt: real): void {
-        if (!locked)
-            grams = Math.min(K.BASKET, grams + K.GRIND * dt);
+    // grounds from the hopper the switch picks, as far as cap (the dosing grinder's next dose); fresh grounds on a
+    // tamped puck want tamping again
+    function grind(dt: real, cap: real): void {
+        const k = useDecaf ? "decaf" : "beans";
+        if (locked || Svc.Counter.left(k) <= 0)
+            return;
+        const g = Math.min(cap, grams + K.GRIND * dt);
+        if (g <= grams)
+            return;
+        Svc.Counter.use(k, (g - grams) / K.HOPPER);
+        grounds = grams <= 0 || !grounds || grounds === k ? k : "mixed";
+        grams = g;
+        tamp = -1;
     }
     function lock(): void {
-        if (K.dose(grams).shots)
+        if (K.dose(grams).shots && tamp >= 0)
             locked = true;
     }
     function knock(): void {
         grams = 0;
+        grounds = "";
+        tamp = -1;
         locked = false;
         spent = false;
     }
@@ -98,16 +133,76 @@ Scope {
     function pull(g: real): void {
         if (!size || !locked || spent)
             return;
-        const n = Math.min(K.dose(grams).shots, 3 - shots.length), q = K.pullQuality(g, grams);
+        const n = Math.min(K.dose(grams).shots, 3 - shots.length), q = K.pullQuality(g, grams, tamp, K.sweet(Svc.Counter.st));
+        decaf = (!shots.length || decaf) && grounds === "decaf";
         shots = shots.concat(Array(n).fill(q));
         fill = Math.min(1, fill + K.shotOf(ware) * n);
         spent = true;
     }
-    function pour(l: string, dt: real): void {
+    // water or milk into the cup; milk at its heat t and foam f, over ice it goes cold
+    function pour(l: string, dt: real, t: real, f: real): void {
         if (!size)
             return;
+        const add = Math.min(1 - fill, K.POUR * dt);
         liquid = !liquid || liquid === l ? l : "mixed";
+        if (l !== "water" && add > 0) {
+            temp = Math.min(ice ? 6 : 100, (temp * milkIn + t * add) / (milkIn + add));
+            foam = (foam * milkIn + f * add) / (milkIn + add);
+            milkIn += add;
+        }
         fill = Math.min(1, fill + K.POUR * dt);
+    }
+    // a carton straight into the cup, cold and flat
+    function pourCarton(m: string, dt: real): void {
+        if (!size || fill >= 1)
+            return;
+        pour(m, dt, 5, 0);
+        Svc.Counter.use(m, K.POUR * dt / K.CARTON);
+    }
+    // a carton into the pitcher: cold milk, stirred into what is there
+    function fillPitcher(m: string, dt: real): void {
+        const add = Math.min(1.2 - milkAmount, K.POUR * dt); // Pitcher's cap
+        if (add <= 0)
+            return;
+        milk = milkAmount <= 0.005 || milk === m ? m : "mixed";
+        milkTemp = (milkTemp * milkAmount + 5 * add) / (milkAmount + add);
+        milkFoam = milkFoam * milkAmount / (milkAmount + add);
+        milkAmount += add;
+        Svc.Counter.use(m, add / K.CARTON);
+    }
+    // the pitcher into the cup; emptied, it is clean again
+    function pourPitcher(dt: real): void {
+        if (!size || fill >= 1)
+            return;
+        pour(milk, dt, milkTemp, milkFoam);
+        milkAmount = Math.max(0, milkAmount - K.POUR * dt);
+        if (milkAmount <= 0.005)
+            emptyPitcher();
+    }
+    function emptyPitcher(): void {
+        milk = "";
+        milkAmount = 0;
+        milkTemp = 5;
+        milkFoam = 0;
+    }
+    function steam(depth: real, dt: real): void {
+        const m = K.steam({ amount: milkAmount, temp: milkTemp, foam: milkFoam }, depth, dt,
+            Svc.Counter.level("frother") > 0 && order ? K.aim(order).temp : 0);
+        milkTemp = m.temp;
+        milkFoam = m.foam;
+    }
+    // a scoop of ice: it takes up room, and what milk is in goes cold
+    function addIce(): void {
+        if (!size || ice)
+            return;
+        ice = true;
+        fill = Math.min(1, fill + 0.2);
+        if (milkIn > 0)
+            temp = Math.min(temp, 6);
+    }
+    function dunk(kind: string): void {
+        if (size)
+            tea = kind;
     }
     // a syrup drizzled in is the syrup; another one drizzled after takes its place
     function drizzle(s: string): void {
@@ -129,9 +224,11 @@ Scope {
         shown.restart();
         if (result?.beans) {
             bin();
+            emptyPitcher();
             pick = -1;
         } else if (result?.tray) {
             bin();
+            emptyPitcher();
             part = 0;
         }
     }
@@ -326,7 +423,7 @@ Scope {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: band.top
                     anchors.bottomMargin: 10
-                    width: props.implicitWidth
+                    width: Math.max(props.implicitWidth, backRight.x + backRight.width * backRight.scale + 8) // the back row can run past the props
                     height: props.implicitHeight
                     // all of it fits the width, and leaves the room above most of the height
                     transformOrigin: Item.Bottom
@@ -404,6 +501,7 @@ Scope {
                         id: backRight
                         x: machine.x + machine.width + 14
                         y: desk.backY - height
+                        z: desk.lifted?.objectName === "carton" ? 2 : 0 // a carton in hand passes over the glass
                         spacing: 4
                         scale: 0.85
                         transformOrigin: Item.BottomLeft
@@ -432,6 +530,38 @@ Scope {
                             anchors.bottom: parent.bottom
                             made: root.up?.made ?? []
                             total: (root.up?.made?.length ?? 0) + root.wants.length
+                        }
+                        Fridge {
+                            anchors.bottom: parent.bottom
+                            z: desk.lifted?.objectName === "carton" ? 1 : 0
+                            Repeater {
+                                model: K.milks
+                                Carton {
+                                    id: carton
+                                    required property string modelData
+                                    z: pressed ? 1 : 0
+                                    milk: modelData
+                                    stock: Svc.Counter.left(modelData)
+                                    refill: K.RESTOCK[modelData]
+                                    space: desk
+                                    into: !pressed ? "" : desk.mouthHas(spout) ? "cup" : pitcher.mouthHas(spout) ? "pitcher" : ""
+                                    over: pressed && !out && into !== ""
+                                    onPressedChanged: desk.lifted = pressed ? carton : null
+                                    onClicked: if (out)
+                                        Svc.Counter.restock(modelData)
+                                    onFlowing: dt => into === "cup" ? root.pourCarton(modelData, dt) : root.fillPitcher(modelData, dt)
+                                }
+                            }
+                        }
+                        IceBucket {
+                            anchors.bottom: parent.bottom
+                            iced: root.ice
+                            onClicked: root.addIce()
+                        }
+                        TeaBox {
+                            anchors.bottom: parent.bottom
+                            picked: root.tea
+                            onDunk: k => root.dunk(k)
                         }
                     }
 
@@ -467,18 +597,28 @@ Scope {
                             anchors.bottom: parent.bottom
                             grams: root.grams
                             locked: root.locked
-                            onGround: dt => root.grind(dt)
+                            doser: Svc.Counter.level("doser") > 0
+                            useDecaf: root.useDecaf
+                            tamp: root.tamp
+                            beansLeft: Svc.Counter.left("beans")
+                            decafLeft: Svc.Counter.left("decaf")
+                            onGround: (dt, cap) => root.grind(dt, cap)
+                            onTamped: l => root.tamp = l
+                            onRefill: k => Svc.Counter.restock(k)
+                            onFlip: root.useDecaf = !root.useDecaf
                             onLock: root.lock()
                         }
                         Machine {
                             id: machine
                             anchors.bottom: parent.bottom
                             twin: Svc.Counter.owned("machine") > 0
+                            sweet: K.sweet(Svc.Counter.st)
+                            steaming: pitcher.steaming
                             locked: root.locked
                             ready: root.size !== "" && root.cupAt === "tray" && !desk.held && root.locked && !root.spent && root.shots.length < 3
                             streamTo: root.cupAt === "tray" && !desk.held ? glass.y + glass.surfaceY - y : trayY
                             hint: !root.size ? "Drag a glass out first" : root.cupAt !== "tray" || desk.held ? "Put the glass under the spout"
-                                : !root.locked ? "Grind, weigh, lock the handle in"
+                                : !root.locked ? (root.grams > 0 && root.tamp < 0 ? "Tamp the grounds first" : "Grind, weigh, tamp, lock the handle in")
                                 : root.spent ? "Knock the old puck out" : root.shots.length >= 3 ? "Three shots is the most" : ""
                             onPulled: g => root.pull(g)
 
@@ -526,30 +666,35 @@ Scope {
                                 }
                             }
                         }
+                        Pitcher {
+                            id: pitcher
+                            anchors.bottom: parent.bottom
+                            z: pressed ? 1 : 0
+                            space: desk
+                            milk: root.milk
+                            amount: root.milkAmount
+                            temp: root.milkTemp
+                            foam: root.milkFoam
+                            aimTemp: root.order ? K.aim(root.order).temp : K.HOT
+                            wand: Qt.point(machine.x + (machine.width - machine.artWidth) / 2 + 318, machine.y + 270)
+                            over: pressed && amount > 0.005 && desk.mouthHas(spout)
+                            onPressedChanged: desk.lifted = pressed ? pitcher : null
+                            onSteam: (depth, dt) => root.steam(depth, dt)
+                            onFlowing: dt => root.pourPitcher(dt)
+                        }
                         KnockBox {
                             anchors.bottom: parent.bottom
                             label: root.spent || root.grams > 0 ? "Knock out" : "Knock box"
                             onClicked: root.knock()
                         }
-                        Row {
-                            id: jugs
+                        Jug {
+                            id: kettle
                             anchors.bottom: parent.bottom
-                            spacing: 10
-                            z: desk.lifted?.parent === jugs ? 1 : 0 // a jug in hand passes over the props after it
-                            Repeater {
-                                model: K.liquids
-                                Jug {
-                                    id: jug
-                                    required property string modelData
-                                    anchors.bottom: parent.bottom
-                                    z: pressed ? 1 : 0
-                                    liquid: modelData
-                                    space: desk
-                                    over: pressed && desk.mouthHas(spout)
-                                    onPressedChanged: desk.lifted = pressed ? jug : null
-                                    onFlowing: dt => root.pour(modelData, dt)
-                                }
-                            }
+                            z: pressed ? 1 : 0 // in hand it passes over the props after it
+                            space: desk
+                            over: pressed && desk.mouthHas(spout)
+                            onPressedChanged: desk.lifted = pressed ? kettle : null
+                            onFlowing: dt => root.pour("water", dt, 0, 0)
                         }
                         Row {
                             id: bottles
@@ -613,7 +758,11 @@ Scope {
                         syrup: root.syrup
                         topping: root.topping
                         dust: root.dust
-                        target: root.order?.liquid ? K.drinkById[root.order.drink].fill : -1
+                        ice: root.ice
+                        tea: root.tea
+                        temp: root.temp
+                        foam: root.foam
+                        target: root.order?.liquid ? K.aim(root.order).fill : -1
                         readonly property real restX: root.cupAt === "tray" ? desk.tray.x - width / 2 : root.cupAt.x
                         readonly property real restY: (root.cupAt === "tray" ? desk.tray.y : root.cupAt.y) - height
                         x: desk.held ? desk.dragX : restX
@@ -636,7 +785,7 @@ Scope {
                     Pour {
                         z: 2
                         from: desk.pourer
-                        toY: glass.y + glass.surfaceY
+                        toY: desk.pourer?.into === "pitcher" ? pitcher.surfaceIn() : glass.y + glass.surfaceY
                     }
                 }
 

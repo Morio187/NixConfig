@@ -1,7 +1,7 @@
 // the counter's rules: orders, scoring, staff, upgrades and the run-on while nobody is there
 const fs = require("fs");
 const src = fs.readFileSync(__dirname + "/../../services/Counter.js", "utf8").replace(".pragma library", "");
-const C = new Function(src + "; return { dose, pullQuality, DOSE, GRIND, BASKET, order, visit, wants, match, week, wareText, shotOf, wares, score, stars, shot, pay, cost, genCost, boost, nextMile, price, line, arrive, level, menu, advance, apprenticeMs, apprenticePay, rate, perMinute, renownFor, bonus, drinkById, LINE, ARRIVE, TICK };")();
+const C = new Function(src + "; return { dose, pullQuality, DOSE, GRIND, BASKET, order, visit, wants, match, week, wareText, shotOf, wares, aim, steam, sweet, milkText, RESTOCK, HOPPER, CARTON, score, stars, shot, pay, cost, genCost, boost, nextMile, price, line, arrive, level, menu, advance, apprenticeMs, apprenticePay, rate, perMinute, renownFor, bonus, drinkById, LINE, ARRIVE, TICK };")();
 const eq = (a, b, m) => { if (a !== b) throw new Error(`${m || ""} ${a} !== ${b}`); };
 const near = (a, b, m) => { if (Math.abs(a - b) > 1e-6) throw new Error(`${m || ""} ${a} != ${b}`); };
 let seed = 7;
@@ -15,25 +15,57 @@ for (let i = 0; i < 500; i++) {
     if (o.drink === "mocha") eq(o.syrup, "chocolate");
     if (o.drink === "flatwhite" || o.drink === "cortado") eq(o.shots, 2);
     if (o.drink === "redeye") { eq(o.shots, 3); eq(o.liquid, "water"); }
-    if (d.liquid === "milk" && !["whole", "oat"].includes(o.liquid)) throw new Error("milk " + o.liquid);
+    if (d.liquid === "milk" && !["whole", "oat", "almond", "soy"].includes(o.liquid)) throw new Error("milk " + o.liquid);
+    if (o.drink === "hotchoc") { eq(o.shots, 0); eq(o.syrup, "chocolate"); eq(o.decaf, false); }
+    if (o.drink === "tea") { eq(o.shots, 0); eq(o.liquid, "water"); if (!["black", "green", "mint"].includes(o.tea)) throw new Error("tea " + o.tea); }
+    else eq(o.tea, "");
+    if (o.note && (d.liquid !== "milk" || d.iced)) throw new Error("note on " + o.drink);
+    if (d.iced) eq(o.topping, "");
     if (!["espresso", "americano", "latte"].includes(C.order(rand, 0).drink)) throw new Error("level 0 menu");
 }
 eq(C.level(0), 0); eq(C.level(9), 0); eq(C.level(10), 1); eq(C.level(5000), 7);
-eq(C.menu(0).length, 3); eq(C.menu(7).length, 8);
+eq(C.menu(0).length, 3); eq(C.menu(7).length, 12);
 
 // a perfect cup scores 100 and tips; a wrong size alone still passes; a mess pays nothing
 const o = { drink: "latte", size: "M", shots: 2, liquid: "oat", syrup: "vanilla", topping: "" };
-const good = { size: "M", shots: [1, 1], liquid: "oat", fill: 0.9, syrup: "vanilla", topping: "" };
+const good = { size: "M", shots: [1, 1], liquid: "oat", fill: 0.9, syrup: "vanilla", topping: "", temp: 62, foam: 0.3 };
 eq(C.score(o, good), 100); eq(C.stars(100), 3);
 eq(C.pay({}, "latte", 100), 8); // 5 + latte 1 + tip 2
 eq(C.score(o, Object.assign({}, good, { size: "L" })), 70); eq(C.pay({}, "americano", 70), 5);
 eq(C.score(o, { size: "S", shots: [], liquid: "water", fill: 0.2, syrup: "", topping: "cocoa" }), 0);
+// the milk: a few degrees off is nothing, cold or scalded costs; the foam; decaf, ice and tea are each right or wrong
+eq(C.score(o, Object.assign({}, good, { temp: 65 })), 100); eq(C.score(o, Object.assign({}, good, { temp: 5 })), 80);
+eq(C.score(o, Object.assign({}, good, { temp: 80 })), 70); eq(C.score(o, Object.assign({}, good, { foam: 0.8 })), 85);
+eq(C.score(o, Object.assign({}, good, { decaf: true })), 75); eq(C.score(Object.assign({}, o, { decaf: true }), Object.assign({}, good, { decaf: true })), 100);
+eq(C.score(o, Object.assign({}, good, { ice: true })), 80);
+const iced = { drink: "icedlatte", size: "M", ware: "glass", shots: 1, liquid: "soy", syrup: "", topping: "" };
+eq(C.score(iced, { size: "M", ware: "glass", shots: [1], liquid: "soy", fill: 0.85, syrup: "", topping: "", ice: true, temp: 6, foam: 0.5 }), 100);
+const tea = { drink: "tea", size: "L", ware: "mug", shots: 0, liquid: "water", syrup: "", topping: "", tea: "mint" };
+eq(C.score(tea, { size: "L", ware: "mug", shots: [], liquid: "water", fill: 0.85, syrup: "", topping: "", tea: "mint" }), 100);
+eq(C.score(tea, { size: "L", ware: "mug", shots: [], liquid: "water", fill: 0.85, syrup: "", topping: "", tea: "green" }), 75);
+// notes move the aim: half milk, dry, extra foam, extra hot
+near(C.aim(Object.assign({}, o, { note: "half milk" })).fill, 0.2 + 0.35); eq(C.aim(Object.assign({}, o, { note: "dry" })).foam, 1);
+near(C.aim(Object.assign({}, o, { note: "extra foam" })).foam, 0.6); eq(C.aim(Object.assign({}, o, { note: "extra hot" })).temp, 70);
+eq(C.aim(iced).temp, 4); eq(C.milkText(o), "steamed to 62°, some foam"); eq(C.milkText(iced), "cold, over ice");
+// steaming: near the surface it foams and warms, deep it heats faster; the frother stops it at the heat
+const cold = { amount: 1, temp: 5, foam: 0 };
+let st = C.steam(cold, 5, 1, 0); near(st.temp, 15); near(st.foam, 0.35);
+st = C.steam(cold, 40, 1, 0); near(st.temp, 21); eq(st.foam, 0);
+eq(C.steam(cold, -1, 1, 0), cold); eq(C.steam({ amount: 0, temp: 5, foam: 0 }, 5, 1, 0).temp, 5);
+eq(C.steam({ amount: 1, temp: 60, foam: 0 }, 40, 1, 62).temp, 62); eq(C.steam({ amount: 1, temp: 62, foam: 0 }, 5, 1, 62).foam, 0);
+// stock: a hopper is 250 g, a carton four pitchers, each bought back for a few beans
+eq(C.HOPPER, 250); eq(C.CARTON, 4); eq(C.RESTOCK.beans, 3); eq(C.RESTOCK.soy, 2);
 eq(C.pay({ lv: { price: 3, tips: 2 } }, "americano", 95), 12);
 near(C.pay({ renown: 3 }, "americano", 60), 6.5);
 // grinding and weighing: 9 g a shot, up to three; a gram and a half off spoils it
 eq(C.dose(0).shots, 0); eq(C.dose(4).shots, 0); eq(C.dose(18).shots, 2); eq(C.dose(18).q, 1);
 near(C.dose(18.75).q, 0.5); eq(C.dose(20).q, 0); eq(C.dose(40).shots, 3);
 eq(C.pullQuality(0.7, 9), 1); eq(C.pullQuality(0.7, 7), 0);
+// tamped level it is all there; tamped crooked, six tenths at worst
+eq(C.pullQuality(0.7, 9, 1), 1); near(C.pullQuality(0.7, 9, 0), 0.6); near(C.pullQuality(0.7, 9, 0.5), 0.8);
+// the gauge upgrade widens the green
+eq(C.sweet({}).join(), "0.6,0.8"); near(C.sweet({ lv: { gauge: 2 } })[0], 0.54); eq(C.shot(0.55), C.shot(0.55, C.sweet({})));
+eq(C.shot(0.55, C.sweet({ lv: { gauge: 2 } })), 1); if (C.shot(0.55) >= 1) throw new Error("0.55 outside the green");
 eq(C.score(o, Object.assign({}, good, { shots: [0, 0] })), 80); // two ruined shots cost a fifth
 eq(C.shot(0.7), 1); eq(Math.round(C.shot(0.9) * 1000), 667); eq(C.shot(0), 0);
 
@@ -76,6 +108,9 @@ eq(C.bonus("sign", 0), "a customer every 60 s"); eq(C.bonus("sign", 1), "a custo
 eq(C.bonus("queue", 2), "14 can wait"); eq(C.bonus("price", 3), "8 beans a drink");
 eq(C.bonus("tips", 1), "a perfect cup tips 3"); eq(C.bonus("training", 2), "apprentices 30% faster");
 eq(C.bonus("card", 4), "+40% without you"); eq(C.bonus("training", 0), "none yet");
+eq(C.bonus("doser", 1), "stops at 9, 18 and 27 g"); eq(C.bonus("doser", 0), "none yet");
+eq(C.bonus("gauge", 0), "green on 20% of the dial"); eq(C.bonus("gauge", 3), "green on 38% of the dial");
+eq(C.bonus("frother", 1), "stops at the order's heat");
 
 // cups: each drink in its own, a fifth to go (never an espresso), sizes only where the cup has them
 let togo = 0;

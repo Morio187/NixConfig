@@ -77,6 +77,10 @@ Item {
                 syrup: modelData.syrup ?? ""
                 topping: modelData.topping ?? ""
                 dust: modelData.dust ?? 1
+                ice: !!modelData.ice
+                tea: modelData.tea ?? ""
+                temp: modelData.temp ?? 62
+                foam: modelData.foam ?? 0.3
                 lid: ware === "paper"
                 shadow: false
                 opacity: 0

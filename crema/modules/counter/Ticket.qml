@@ -11,7 +11,7 @@ import "../../services/Counter.js" as K
 Item {
     id: root
 
-    property var order: null // { drink, size, ware, shots, liquid, syrup, topping }
+    property var order: null // { drink, size, ware, shots, liquid, syrup, topping, decaf, tea, note }
     property var cup: ({}) // the cup in hand, as Counter.js scores it
     property var group: [] // all its drinks still to make, order among them
     property int part: 0
@@ -21,14 +21,21 @@ Item {
     readonly property var lines: {
         if (!order)
             return [];
-        const d = K.drinkById[order.drink];
-        return [
+        const d = K.drinkById[order.drink], a = K.aim(order), milk = d.liquid === "milk";
+        const l = [
             { t: d.name + ", " + K.wareText(order), ok: cup.size === order.size && (cup.ware ?? "glass") === (order.ware ?? "glass") },
-            { t: order.shots + (order.shots > 1 ? " shots" : " shot") + ` · ${order.shots * K.DOSE} g`, ok: cup.shots.length === order.shots },
-            { t: order.liquid ? (order.liquid === "water" ? "hot water" : order.liquid + " milk") + " to the line" : "nothing poured", ok: cup.liquid === order.liquid && (!order.liquid || Math.abs(cup.fill - d.fill) < 0.05) },
-            { t: order.syrup ? order.syrup + " syrup" : "no syrup", ok: cup.syrup === order.syrup },
-            { t: order.topping ? order.topping + " on top" : "nothing on top", ok: cup.topping === order.topping }
+            order.tea ? { t: `a ${order.tea} tea bag`, ok: cup.tea === order.tea }
+                : { t: !order.shots ? "no coffee" : order.shots + (order.shots > 1 ? " shots" : " shot") + ` · ${order.shots * K.DOSE} g` + (order.decaf ? " · decaf" : ""),
+                    ok: cup.shots.length === order.shots && !!cup.decaf === !!order.decaf },
+            { t: order.liquid ? K.milkNames[order.liquid] + " to the line" : "nothing poured", ok: cup.liquid === order.liquid && (!order.liquid || Math.abs(cup.fill - a.fill) < 0.05) }
         ];
+        if (d.iced)
+            l.push({ t: "over ice", ok: !!cup.ice });
+        if (milk)
+            l.push({ t: K.milkText(order), ok: d.iced ? !!cup.ice : Math.abs((cup.temp ?? 0) - a.temp) <= K.WARM && Math.abs((cup.foam ?? 0) - a.foam) <= 0.15 });
+        l.push({ t: order.syrup ? order.syrup + " syrup" : "no syrup", ok: cup.syrup === order.syrup });
+        l.push({ t: order.topping ? K.toppingNames[order.topping] + " on top" : "nothing on top", ok: cup.topping === order.topping });
+        return l;
     }
     readonly property int teeth: 5
 
@@ -92,6 +99,14 @@ Item {
                 color: Theme.c.inkSoft
                 text: ({ critic: "A cup of 95 or more pays ten times over, and a café star", star: "Pays five times over, and signs a photo for the wall",
                     office: "All to go, half as much again" })[root.vip] ?? ""
+            }
+            Txt { // what they asked for on top of the drink
+                visible: !!root.order?.note
+                text: `“${root.order?.note ?? ""}”`
+                font.italic: true
+                font.pixelSize: Theme.size.title
+                font.weight: Font.DemiBold
+                color: Theme.c.cherry
             }
             Flow { // a group's drinks
                 visible: root.group.length + root.made.length > 1

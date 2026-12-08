@@ -16,6 +16,8 @@ Prop {
     property bool twin: false // the second group head
     property string hint: "" // why it will not pull, shown on the tag
     property real streamTo: trayY // where the shot lands: the drink's surface
+    property var sweet: K.SWEET // the green on the gauge, wider with the upgrade
+    property bool steaming: false // the knob open, the wand in the pitcher's milk
     signal pulled(real g)
 
     property real g: 0 // where the needle is, 0..1
@@ -156,13 +158,23 @@ Prop {
     }
 
     // the steam wand on the right, its knob on top
-    Rectangle {
+    Rectangle { // turned open while it steams, the wand's pipe trembling a little
         x: 286
         y: 104
         width: 18
         height: 10
         radius: 3
         color: "#2a2523"
+        rotation: root.steaming ? -70 : 0
+        Behavior on rotation { Anim { duration: Theme.anim.fast } }
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 2
+            width: 10
+            height: 2
+            radius: 1
+            color: root.steaming ? Theme.c.accent : "#6f675e"
+        }
     }
     Shape {
         anchors.fill: parent
@@ -233,8 +245,8 @@ Prop {
                 capStyle: ShapePath.FlatCap
                 PathAngleArc {
                     centerX: 42; centerY: 42; radiusX: 30; radiusY: 30
-                    startAngle: -210 + 240 * K.SWEET[0]
-                    sweepAngle: 240 * (K.SWEET[1] - K.SWEET[0])
+                    startAngle: -210 + 240 * root.sweet[0]
+                    sweepAngle: 240 * (root.sweet[1] - root.sweet[0])
                 }
             }
         }

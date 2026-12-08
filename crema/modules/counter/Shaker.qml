@@ -9,7 +9,7 @@ Prop {
     id: root
 
     property string topping
-    readonly property color tone: ({ cocoa: "#5a3422", cinnamon: "#a8642c" })[topping] ?? "#999"
+    readonly property color tone: ({ cocoa: "#5a3422", cinnamon: "#a8642c", nutmeg: "#8a5a34", shavings: "#3a1e10" })[topping] ?? "#999"
     property real shake: 0 // -1..1 while it shakes
     property real turn: over ? 160 : 0 // turned over the glass on its holes
     Behavior on turn { Anim { duration: Theme.anim.fast } }
@@ -18,7 +18,7 @@ Prop {
     tip: Qt.point(24, 2) // the middle of the cap's holes
     pours: "dust"
     stream: tone
-    label: topping.charAt(0).toUpperCase() + topping.slice(1)
+    label: topping === "shavings" ? "Choc shavings" : topping.charAt(0).toUpperCase() + topping.slice(1)
     artWidth: 48
     artHeight: 92
 

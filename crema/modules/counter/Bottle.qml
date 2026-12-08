@@ -9,7 +9,7 @@ Prop {
     id: root
 
     property string syrup
-    readonly property color tone: ({ vanilla: "#e9cf7c", caramel: "#b86a24", chocolate: "#4a2616" })[syrup] ?? "#999"
+    readonly property color tone: ({ vanilla: "#e9cf7c", caramel: "#b86a24", hazelnut: "#a8743a", lavender: "#9a86c0", chocolate: "#4a2616" })[syrup] ?? "#999"
 
     carry: true
     tip: Qt.point(28, 2) // the spout's mouth

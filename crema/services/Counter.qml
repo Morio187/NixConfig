@@ -19,6 +19,7 @@ Singleton {
 
     readonly property var line: a.line // [{ id, kind, orders, made, owed, vip }], the front first; K.wants reads it
     readonly property int stars: a.stars
+    readonly property var stock: a.stock // what is left in each hopper and carton, 0..1 (K.RESTOCK's keys); missing is full
     readonly property var photos: a.photos // [{ kind, at }], the famous guests served
     readonly property var st: ({ lv: a.lv, gens: a.gens, renown: a.renown }) // what K's rules read
     readonly property int room: K.line(st)
@@ -59,6 +60,22 @@ Singleton {
                 a.apprAt = Date.now(); // the first drink one interval from now
             a.gens = Object.assign({}, a.gens, { [id]: owned(id) + 1 });
         }
+        save();
+    }
+    // what is left of a hopper or a carton, 0..1
+    function left(k: string): real {
+        return a.stock[k] ?? 1;
+    }
+    // used up a little; saved with whatever is saved next (it changes each frame while grinding or pouring)
+    function use(k: string, n: real): void {
+        if (loaded && !broken && n > 0)
+            a.stock = Object.assign({}, a.stock, { [k]: Math.max(0, left(k) - n) });
+    }
+    // a hopper or carton filled again, for a few beans
+    function restock(k: string): void {
+        if (!loaded || broken || left(k) >= 1 || !Svc.Wardrobe.spend(K.RESTOCK[k]))
+            return;
+        a.stock = Object.assign({}, a.stock, { [k]: 1 });
         save();
     }
     // start over: staff, kit and upgrades go, the renown stays and grows
@@ -183,6 +200,7 @@ Singleton {
             property int starWeek: -1 // the week the famous guest came (K.week)
             property int stars: 0 // the critic's raves
             property var photos: []
+            property var stock: ({})
         }
     }
 }
