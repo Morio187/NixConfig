@@ -13,11 +13,14 @@ Tap {
     property string progressNote
     property int cost: 0 // 0: bought to the top
     property bool afford: false
+    property bool free: false // owned already: tap to use, no price
+    property string doneText: "Done"
+    property bool bar: true
     property color chalk
     property color chalkSoft
     property color crema
 
-    enabled: cost > 0
+    enabled: cost > 0 || free
     opacity: 1
     tint: false
     implicitHeight: col.implicitHeight + 14
@@ -50,6 +53,7 @@ Tap {
             color: root.chalkSoft
         }
         Row {
+            visible: root.bar
             spacing: 8
             Rectangle { // how far to the next milestone, or the top
                 anchors.verticalCenter: parent.verticalCenter
@@ -78,9 +82,9 @@ Tap {
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
         display: true
-        text: root.cost ? root.cost.toLocaleString(Qt.locale(), "f", 0) + " beans" : "Done"
+        text: root.free ? "Put up" : root.cost ? root.cost.toLocaleString(Qt.locale(), "f", 0) + " beans" : root.doneText
         font.pixelSize: Theme.size.label
-        color: !root.cost ? root.chalkSoft : root.afford ? root.crema : root.chalkSoft
+        color: root.free ? root.chalk : !root.cost ? root.chalkSoft : root.afford ? root.crema : root.chalkSoft
         opacity: root.cost && !root.afford ? 0.6 : 1
     }
 }

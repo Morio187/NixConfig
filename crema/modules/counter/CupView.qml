@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import qs.theme
 import qs.components
+import "../../services/Counter.js" as K
 
 // The glass being made, from the side: the drink mixed from the espresso and what was poured over it, crema or
 // milk foam on top, the syrup sunk to the bottom, the topping dusted on the surface, and a dashed line where the
@@ -117,7 +118,7 @@ Item {
             fillGradient: LinearGradient {
                 x1: 0; y1: root.innerBottom - 16; x2: 0; y2: root.innerBottom
                 GradientStop { position: 0; color: "transparent" }
-                GradientStop { position: 1; color: ({ vanilla: "#e8cf78", caramel: "#b86a24", chocolate: "#2a140a" })[root.syrup] ?? "transparent" }
+                GradientStop { position: 1; color: root.syrup === "chocolate" ? "#2a140a" : K.syrupTones[root.syrup] ?? "transparent" }
             }
             startX: root.cx - root.half(syrupPath.top); startY: syrupPath.top
             PathLine { x: root.cx + root.half(syrupPath.top); y: syrupPath.top }

@@ -280,6 +280,7 @@ Scope {
 
                 // ---- the café behind, the order on its rail, the shop on the wall ----
                 CafeBack {
+                    id: cafeBack
                     width: parent.width
                     height: stage.roomH
                     fromX: ticket.x + ticket.width
@@ -413,6 +414,7 @@ Scope {
                         text: (Svc.Counter.line.length >= Svc.Counter.room ? `The line is full: ${Svc.Counter.room} waiting`
                             : `${Svc.Counter.line.length} of ${Svc.Counter.room} waiting · the next one in ${Math.max(0, Math.ceil((Svc.Counter.nextAt - stage.now) / 1000))} s`)
                             + `   ·   a level ${Svc.Counter.cafeLevel + 1} café   ·   ${Svc.Counter.served} served`
+                            + (Svc.Counter.fest ? "   ·   coffee festival: double pay" : "")
                     }
                 }
 
@@ -702,7 +704,7 @@ Scope {
                             spacing: 8
                             z: desk.lifted?.parent === bottles ? 1 : 0
                             Repeater {
-                                model: K.syrups
+                                model: K.syrups.concat(Svc.Counter.seasonal.map(d => d.syrup)) // the season's bottle too, in its week
                                 Bottle {
                                     id: bottle
                                     required property string modelData
@@ -742,6 +744,24 @@ Scope {
                             anchors.bottom: parent.bottom
                             label: !root.up ? "Nobody to serve" : !root.size ? "No glass yet" : "Ring to serve"
                             onClicked: stage.serve()
+                        }
+                    }
+
+                    // the café's cat, up on the worktop now and then; it bats a glass standing on the counter along
+                    CounterCat {
+                        id: counterCat
+                        z: 1
+                        width: desk.width
+                        height: desk.height
+                        active: root.here
+                        line: desk.mapFromItem(stage, 0, stage.roomH + 14).y + 40
+                        glassThere: glass.visible && root.cupAt !== "tray" && !desk.held
+                        glassL: glass.x
+                        glassR: glass.x + glass.width
+                        glassFoot: glass.y + glass.height
+                        onNudged: dir => {
+                            if (root.cupAt !== "tray" && !desk.held)
+                                root.cupAt = Qt.point(Math.max(0, Math.min(desk.width - glass.width, root.cupAt.x + dir * 26)), root.cupAt.y);
                         }
                     }
 

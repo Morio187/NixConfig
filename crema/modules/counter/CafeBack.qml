@@ -1,27 +1,63 @@
 import QtQuick
+import QtQuick.Shapes
 import qs.theme
 import qs.components
 import qs.services as Svc // bare State would be QtQuick's State type
 
 // The café behind the counter, growing with what was bought: a table on the floor for each one (up to six), a
 // jar on the shelf for each grinder, the pastry case, the roaster, the delivery bike outside, more lamps as the
-// café levels up, a plant for each point of renown. Its own plaster and wood, warm by day and lamp-lit at night,
-// like the cat's place. Fill the area above the counter with it; fromX and toX are where the ticket ends and
-// the board begins (the window, the wall of fame and the door go between, the cases under the ticket).
+// café levels up, a plant for each point of renown. The wallpaper, the floor, the lamps and the shelf are the
+// decor bought on the board (Svc.Counter.decorOf). The light follows the clock: the street (Street) goes from
+// sunrise to night with the weather, the room dims after sunset and the lamps glow, and the holiday tins' weeks
+// and the coffee festival dress it (HolidayDecor). Fill the area above the counter with it; fromX and toX are
+// where the ticket ends and the board begins (the window, the wall of fame and the door go between, the cases
+// and the shelf under the ticket).
 Item {
     id: root
 
     property real fromX: 0 // where the ticket ends
     property real toX: width // where the board begins
 
-    readonly property bool day: !Theme.dark
-    readonly property color wall: day ? "#e9d9c0" : "#3b2a20"
-    readonly property color wood: day ? "#9a6433" : "#5c3a20"
-    readonly property color woodDark: day ? "#7a4a24" : "#3e2715"
+    // the light by the clock: minutes since midnight (a probe may set it), sunrise and sunset from the weather
+    property real clock: Svc.Time.hours * 60 + Svc.Time.minutes
+    readonly property real rise: mins(Svc.Weather.sunrise, 450)
+    readonly property real set: mins(Svc.Weather.sunset, 1050)
+    readonly property real light: clamp(Math.min((clock - rise + 30) / 70, (set + 30 - clock) / 70)) // 1 day .. 0 night
+    readonly property real warm: clamp(Math.max(1 - Math.abs(clock - rise) / 50, 1 - Math.abs(clock - set) / 50))
+    readonly property real night: 1 - light
+    property string weather: Svc.Weather.ok ? Svc.Weather.kind : "clear"
+    property var holidays: Svc.Club.holidays
+
+    readonly property string wallDecor: Svc.Counter.decorOf("wall")
+    readonly property string floorDecor: Svc.Counter.decorOf("floor")
+    readonly property string lampDecor: Svc.Counter.decorOf("lamp")
+    readonly property string shelfDecor: Svc.Counter.decorOf("shelf")
+
+    readonly property bool day: true // the room's own colours; the clock's shade goes over them
+    readonly property color wall: "#e9d9c0"
+    readonly property color wood: "#9a6433"
+    readonly property color woodDark: "#7a4a24"
     readonly property real floorY: height * 0.86
     readonly property real winX: fromX + 30
     readonly property bool fame: Svc.Counter.stars > 0 || Svc.Counter.photos.length > 0
     readonly property real winW: Math.max(200, toX - fromX - 220 - (fame ? 136 : 0)) // narrower for the wall of fame
+    readonly property real winY: height * 0.1
+    readonly property real winH: floorY - height * 0.3 - winY
+    readonly property real doorX: winX + winW + 30 + (fame ? 136 : 0)
+    readonly property real dadoY: floorY - height * 0.2
+
+    function clamp(v: real): real {
+        return Math.max(0, Math.min(1, v));
+    }
+    function mins(hm: string, or: real): real {
+        const m = /^(\d+):(\d+)/.exec(hm ?? "");
+        return m ? +m[1] * 60 + +m[2] : or;
+    }
+    // a colour as it looks in the room now, for what is drawn over the shade
+    function d(c: color): color {
+        const k = night * 0.6;
+        return Qt.rgba(c.r + (0.07 - c.r) * k, c.g + (0.03 - c.g) * k, c.b + (0.02 - c.b) * k, c.a);
+    }
 
     // ---- the wall, the wainscot, the floor ----
     Rectangle {
@@ -29,8 +65,14 @@ Item {
         height: root.floorY
         color: root.wall
     }
+    WallPattern { // stripes, damask, tiles or brick over the plaster
+        width: parent.width
+        height: root.dadoY - 4
+        kind: root.wallDecor
+        base: root.wall
+    }
     Rectangle {
-        y: root.floorY - root.height * 0.2
+        y: root.dadoY
         width: parent.width
         height: root.height * 0.2
         color: root.woodDark
@@ -47,7 +89,13 @@ Item {
         width: parent.width
         height: root.height - root.floorY
         color: root.wood
+        FloorPattern { // checker, herringbone or terrazzo over the planks
+            anchors.fill: parent
+            kind: root.floorDecor
+            wood: root.woodDark
+        }
         Row {
+            visible: root.floorDecor === "planks"
             Repeater {
                 model: Math.ceil(root.width / 90)
                 Rectangle {
@@ -61,97 +109,14 @@ Item {
         }
     }
 
-    // ---- the window, the street, the bike ----
-    Rectangle {
+    // ---- the window's frame ----
+    Rectangle { // the frame; the street in it and the bars go over the shade
         x: root.winX
-        y: root.height * 0.1
+        y: root.winY
         width: root.winW
-        height: root.floorY - root.height * 0.3 - y
+        height: root.winH
         radius: 4
         color: root.wood
-        Rectangle {
-            id: pane
-            anchors.fill: parent
-            anchors.margins: 10
-            clip: true
-            gradient: Gradient {
-                GradientStop { position: 0; color: root.day ? "#9cc4dc" : "#1b2338" }
-                GradientStop { position: 1; color: root.day ? "#e8e2d0" : "#3a3550" }
-            }
-            Rectangle { // the street's far side
-                y: parent.height * 0.72
-                width: parent.width
-                height: parent.height
-                color: root.day ? "#b9ad98" : "#2a2630"
-            }
-            Repeater { // the houses opposite
-                model: 6
-                Rectangle {
-                    required property int index
-                    x: index * pane.width / 6 + 8
-                    y: pane.height * (0.3 + 0.08 * (index % 3))
-                    width: pane.width / 6 - 16
-                    height: pane.height * 0.72 - y + 2
-                    color: root.day ? ["#d8b9a0", "#c9c2b0", "#b9a48f"][index % 3] : ["#3d3442", "#35303e", "#41384a"][index % 3]
-                    Rectangle { // a lit window
-                        x: parent.width / 2 - 8
-                        y: 14
-                        width: 16
-                        height: 20
-                        color: root.day ? "#8fb3c8" : "#e8c070"
-                        opacity: root.day ? 0.6 : 0.85
-                    }
-                }
-            }
-            Item { // the delivery bike, parked
-                visible: Svc.Counter.owned("bike") > 0
-                x: pane.width * 0.62
-                y: pane.height * 0.72 - 34
-                width: 90
-                height: 40
-                Repeater {
-                    model: [8, 66]
-                    Rectangle {
-                        required property real modelData
-                        x: modelData
-                        y: 16
-                        width: 26
-                        height: 26
-                        radius: 13
-                        color: "transparent"
-                        border.width: 3
-                        border.color: "#2a2523"
-                    }
-                }
-                Rectangle { // the frame and the box on the front
-                    x: 20
-                    y: 22
-                    width: 58
-                    height: 4
-                    color: "#2a2523"
-                }
-                Rectangle {
-                    x: 58
-                    y: 2
-                    width: 30
-                    height: 20
-                    radius: 3
-                    color: Theme.c.accent
-                }
-            }
-        }
-        Rectangle { // the cross bars
-            x: parent.width / 2 - 3
-            width: 6
-            height: parent.height
-            color: root.wood
-        }
-        Rectangle {
-            y: parent.height * 0.42
-            width: parent.width
-            height: 6
-            color: root.wood
-        }
     }
 
     // ---- the wall of fame, between the window and the door ----
@@ -165,20 +130,21 @@ Item {
 
     // ---- the door ----
     Rectangle {
-        x: root.winX + root.winW + 30 + (root.fame ? 136 : 0)
-        y: root.height * 0.1
+        x: root.doorX
+        y: root.winY
         width: 130
         height: root.floorY - y
         radius: 4
         color: root.woodDark
-        Rectangle { // its glass
+        Rectangle { // its panel, below the glass
             x: 18
-            y: 18
+            y: parent.height * 0.5
             width: parent.width - 36
-            height: parent.height * 0.4
+            height: parent.height * 0.42
             radius: 3
-            color: root.day ? "#9cc4dc" : "#1b2338"
-            opacity: 0.85
+            color: "transparent"
+            border.width: 2
+            border.color: root.wood
         }
         Rectangle { // the handle
             x: parent.width - 26
@@ -187,36 +153,6 @@ Item {
             height: 26
             radius: 4
             color: "#c9a25a"
-        }
-    }
-
-    // ---- bean jars on the sill, one for each grinder ----
-    Item {
-        x: root.winX + root.winW - 180
-        y: root.floorY - root.height * 0.3 - 38
-        width: 170
-        height: 40
-        Row {
-            x: 4
-            spacing: 3
-            Repeater {
-                model: Math.min(10, Svc.Counter.owned("grinder"))
-                Rectangle {
-                    width: 13
-                    height: 34
-                    y: 2
-                    radius: 3
-                    color: "#55e8e2d8"
-                    border.width: 1
-                    border.color: "#9a9188"
-                    Rectangle {
-                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 2 }
-                        height: parent.height * 0.6
-                        radius: 2
-                        color: "#5a3320"
-                    }
-                }
-            }
         }
     }
 
@@ -355,6 +291,100 @@ Item {
         }
     }
 
+    // ---- the shelf under the ticket ----
+    Shelf {
+        x: 24
+        y: root.dadoY - 110
+        width: 268
+        height: 58
+        kind: root.shelfDecor
+        wood: root.wood
+        woodDark: root.woodDark
+    }
+
+    // ---- the clock's shade over the room: dim after sunset, warm-dark ----
+    Rectangle {
+        anchors.fill: parent
+        color: "#120804"
+        opacity: root.night * 0.6
+    }
+
+    // ---- over the shade: the street through the window and the door, the lamps' light, the decorations ----
+    Street {
+        x: root.winX + 10
+        y: root.winY + 10
+        width: root.winW - 20
+        height: root.winH - 20
+        light: root.light
+        warm: root.warm
+        sun: root.clamp((root.clock - root.rise) / Math.max(1, root.set - root.rise))
+        kind: root.weather
+        bike: Svc.Counter.owned("bike") > 0
+        holidays: root.holidays
+        fest: Svc.Counter.fest
+    }
+    Rectangle { // the window's cross bars
+        x: root.winX + root.winW / 2 - 3
+        y: root.winY
+        width: 6
+        height: root.winH
+        color: root.d(root.wood)
+    }
+    Rectangle {
+        x: root.winX
+        y: root.winY + root.winH * 0.42
+        width: root.winW
+        height: 6
+        color: root.d(root.wood)
+    }
+    Rectangle { // the door's glass: the sky outside
+        x: root.doorX + 18
+        y: root.winY + 18
+        width: 94
+        height: (root.floorY - root.winY) * 0.4
+        radius: 3
+        gradient: Gradient {
+            GradientStop { position: 0; color: Qt.rgba(0.11 + 0.5 * root.light, 0.14 + 0.63 * root.light, 0.22 + 0.64 * root.light, 1) }
+            GradientStop { position: 1; color: Qt.rgba(0.23 + 0.68 * root.light, 0.21 + 0.68 * root.light, 0.31 + 0.5 * root.light, 1) }
+        }
+        Rectangle { // its sheen
+            x: parent.width * 0.6
+            width: 10
+            height: parent.height
+            rotation: 0
+            color: "#14ffffff"
+        }
+    }
+    // ---- bean jars on the sill, one for each grinder ----
+    Item {
+        x: root.winX + root.winW - 180
+        y: root.floorY - root.height * 0.3 - 38
+        width: 170
+        height: 40
+        Row {
+            x: 4
+            spacing: 3
+            Repeater {
+                model: Math.min(10, Svc.Counter.owned("grinder"))
+                Rectangle {
+                    width: 13
+                    height: 34
+                    y: 2
+                    radius: 3
+                    color: root.d("#55e8e2d8")
+                    border.width: 1
+                    border.color: root.d("#9a9188")
+                    Rectangle {
+                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 2 }
+                        height: parent.height * 0.6
+                        radius: 2
+                        color: root.d("#5a3320")
+                    }
+                }
+            }
+        }
+    }
+
     // ---- plants on the sill, one for each point of renown, up to four ----
     Repeater {
         model: Math.min(4, Svc.Counter.renown)
@@ -370,7 +400,7 @@ Item {
                 width: 30
                 height: 32
                 radius: 4
-                color: "#b5653a"
+                color: root.d("#b5653a")
             }
             Repeater {
                 model: 5
@@ -381,7 +411,7 @@ Item {
                     width: 14
                     height: 44
                     radius: 7
-                    color: root.day ? "#5d7a3a" : "#3e5226"
+                    color: root.d("#5d7a3a")
                     transformOrigin: Item.Bottom
                     rotation: -50 + index * 25
                 }
@@ -389,43 +419,32 @@ Item {
         }
     }
 
-    // ---- the lamps: more as the café levels up ----
+    HolidayDecor {
+        anchors.fill: parent
+        holidays: root.holidays
+        fest: Svc.Counter.fest
+        night: root.night
+        win: Qt.rect(root.winX, root.winY, root.winW, root.winH)
+        door: Qt.rect(root.doorX, root.winY, 130, root.floorY - root.winY)
+        sillY: root.floorY - root.height * 0.3
+        floorY: root.floorY
+        year: Svc.Club.today.getFullYear()
+    }
+
+    // ---- the lamps: more as the café levels up, the style bought on the board ----
     Repeater {
         model: Math.min(5, 2 + Math.floor(Svc.Counter.cafeLevel / 2))
-        Item {
+        CafeLamp {
             required property int index
             readonly property int n: Math.min(5, 2 + Math.floor(Svc.Counter.cafeLevel / 2))
             x: root.winX + (index + 0.5) * (root.winW + 160) / n - 30
             width: 60
             height: root.height * 0.3
-            Rectangle { // the cord
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 2
-                height: parent.height - 30
-                color: "#2a2523"
-            }
-            Rectangle { // the glow, at night
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: parent.height - 30
-                width: 120
-                height: 120
-                radius: 60
-                color: "#f2c46a"
-                opacity: root.day ? 0 : 0.18
-            }
-            Rectangle { // the shade
-                y: parent.height - 34
-                width: 60
-                height: 30
-                radius: 30
-                color: Theme.c.accent
-                Rectangle {
-                    y: 15
-                    width: 60
-                    height: 15
-                    color: Theme.c.accent
-                }
-            }
+            kind: root.lampDecor
+            on: root.night
+            shade: root.d(Theme.c.accent)
+            cord: root.d("#2a2523")
+            phase: index
         }
     }
 }

@@ -33,7 +33,7 @@ Item {
             l.push({ t: "over ice", ok: !!cup.ice });
         if (milk)
             l.push({ t: K.milkText(order), ok: d.iced ? !!cup.ice : Math.abs((cup.temp ?? 0) - a.temp) <= K.WARM && Math.abs((cup.foam ?? 0) - a.foam) <= 0.15 });
-        l.push({ t: order.syrup ? order.syrup + " syrup" : "no syrup", ok: cup.syrup === order.syrup });
+        l.push({ t: order.syrup ? (K.syrupNames[order.syrup] ?? order.syrup) + " syrup" : "no syrup", ok: cup.syrup === order.syrup });
         l.push({ t: order.topping ? K.toppingNames[order.topping] + " on top" : "nothing on top", ok: cup.topping === order.topping });
         return l;
     }

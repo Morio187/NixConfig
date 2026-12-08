@@ -37,6 +37,34 @@ Singleton {
     property bool loaded: false
     property bool broken: false // counter.json would not parse: never written over
     readonly property var kinds: C.visitors.filter(v => v.id !== "owl").map(v => v.id)
+    // the season's and the festival's drinks: the holiday tins' weeks (CREMA_DATE moves the day, for testing), the
+    // first weekend of each month
+    readonly property bool fest: K.festival(Svc.Club.today)
+    readonly property var ctx: ({ seasons: Svc.Club.holidays, fest, month: Svc.Club.today.getMonth() })
+    readonly property var seasonal: K.seasonal(ctx) // the season's lattes on the menu now
+    readonly property var decor: a.decor // { slot: id } in use; a missing slot has its free first piece
+    readonly property var decorOwned: a.decorOwned
+
+    // the piece in use in a slot (wall, floor, lamp, shelf)
+    function decorOf(slot: string): string {
+        return a.decor[slot] ?? K.decor.find(d => d.slot === slot).id;
+    }
+    function hasDecor(id: string): bool {
+        return !K.decorById[id].cost || a.decorOwned.includes(id);
+    }
+    // put a piece up, bought first when it is not owned yet
+    function useDecor(id: string): void {
+        const d = K.decorById[id];
+        if (!loaded || broken || !d)
+            return;
+        if (!hasDecor(id)) {
+            if (!Svc.Wardrobe.spend(d.cost))
+                return;
+            a.decorOwned = a.decorOwned.concat([id]);
+        }
+        a.decor = Object.assign({}, a.decor, { [d.slot]: id });
+        save();
+    }
 
     function level(id: string): int {
         return a.lv[id] ?? 0;
@@ -95,7 +123,7 @@ Singleton {
         const c = a.line.find(x => x.id === id);
         if (!c)
             return null;
-        const os = K.wants(c), m = K.match(c, cup), o = os[m.i], beans = K.pay(st, o.drink, m.score, c.vip);
+        const os = K.wants(c), m = K.match(c, cup), o = os[m.i], beans = K.pay(st, o.drink, m.score, c.vip, fest);
         if (!beans)
             return { score: m.score, stars: K.stars(m.score), beans: 0, left: os.length, vip: c.vip ?? "" };
         a.served += 1;
@@ -135,7 +163,7 @@ Singleton {
         if (!loaded || broken)
             return;
         const s = { line: a.line.slice(), arriveAt: a.arriveAt, apprAt: a.apprAt, paidAt: a.paidAt, next: a.next, served: a.served, starWeek: a.starWeek };
-        const r = K.advance(s, Date.now(), st, Math.random, kinds);
+        const r = K.advance(s, Date.now(), st, Math.random, kinds, ctx);
         a.apprAt = s.apprAt;
         if (s.next === a.next && !r.served && s.paidAt === a.paidAt && s.arriveAt === a.arriveAt)
             return;
@@ -201,6 +229,8 @@ Singleton {
             property int stars: 0 // the critic's raves
             property var photos: []
             property var stock: ({})
+            property var decor: ({})
+            property var decorOwned: []
         }
     }
 }

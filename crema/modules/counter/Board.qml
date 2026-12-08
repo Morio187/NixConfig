@@ -5,8 +5,9 @@ import qs.services as Svc // bare State would be QtQuick's State type
 import "../../services/Counter.js" as K
 
 // The chalkboard on the café's wall: the shop. Staff & kit (bought again and again, each dearer, twice as good
-// at each milestone; the next kind shows once the one before is bought), upgrades (levels up to a top), and the
-// café itself (its level, the menu it opens, renown and a new café). Tap a line to buy it.
+// at each milestone; the next kind shows once the one before is bought), upgrades (levels up to a top), the
+// café itself (its level, the menu it opens, renown and a new café), and its decor (wallpaper, floor, lamps,
+// shelf: bought once, then put up for free). Tap a line to buy it.
 Rectangle {
     id: root
 
@@ -65,7 +66,7 @@ Rectangle {
         Row {
             spacing: 18
             Repeater {
-                model: ["Staff & kit", "Upgrades", "The café"]
+                model: ["Staff & kit", "Upgrades", "The café", "Decor"]
                 Tap {
                     required property int index
                     required property string modelData
@@ -105,7 +106,7 @@ Rectangle {
             width: parent.width
             height: root.height - 44 - y
             clip: true
-            contentHeight: [staff, ups, cafe][root.tab].implicitHeight
+            contentHeight: [staff, ups, cafe, decor][root.tab].implicitHeight
             boundsBehavior: Flickable.StopAtBounds
             Connections {
                 target: root
@@ -210,11 +211,19 @@ Rectangle {
                     color: root.chalkSoft
                 }
             }
+            Txt { // the season's drinks and the festival, while they are on
+                visible: text !== ""
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: [Svc.Counter.seasonal.length ? `On for the season: ${Svc.Counter.seasonal.map(d => d.name).join(", ")}` : "",
+                    Svc.Counter.fest ? "Coffee festival this weekend: everything pays double, and the festival latte is on" : ""].filter(t => t).join(" · ")
+                color: root.crema
+            }
             Flow {
                 width: parent.width
                 spacing: 8
                 Repeater {
-                    model: K.drinks
+                    model: K.drinks.filter(d => !d.season && !d.fest || Svc.Counter.seasonal.includes(d) || d.fest && Svc.Counter.fest)
                     Rectangle {
                         required property var modelData
                         readonly property bool open: modelData.lvl <= Svc.Counter.cafeLevel
@@ -290,6 +299,50 @@ Rectangle {
                         : fresh.sure ? "Tap again to start over" : `Open a new café: +${Svc.Counter.renownNext} renown`
                     font.weight: Font.DemiBold
                     color: fresh.sure ? Theme.espresso.accentInk : root.chalk
+                }
+            }
+        }
+
+        // ---- decor: each slot's pieces, the first free, the rest bought once ----
+        Column {
+            id: decor
+            visible: root.tab === 3
+            width: parent.width
+            spacing: 4
+            Repeater {
+                model: K.decorSlots
+                Column {
+                    id: slot
+                    required property string modelData
+                    width: parent.width
+                    spacing: 4
+                    Txt {
+                        topPadding: 8
+                        display: true
+                        text: ({ wall: "The walls", floor: "The floor", lamp: "The lamps", shelf: "The shelf" })[slot.modelData]
+                        font.pixelSize: Theme.size.label
+                        color: root.chalk
+                    }
+                    Repeater {
+                        model: K.decor.filter(d => d.slot === slot.modelData)
+                        BoardLine {
+                            required property var modelData
+                            readonly property bool using: Svc.Counter.decorOf(modelData.slot) === modelData.id
+                            readonly property bool has: Svc.Counter.hasDecor(modelData.id)
+                            width: parent.width
+                            chalk: root.chalk
+                            chalkSoft: root.chalkSoft
+                            crema: root.crema
+                            title: modelData.name
+                            note: modelData.line
+                            bar: false
+                            cost: has ? 0 : modelData.cost
+                            free: has && !using
+                            doneText: "Up now"
+                            afford: root.beans >= modelData.cost
+                            onClicked: Svc.Counter.useDecor(modelData.id)
+                        }
+                    }
                 }
             }
         }

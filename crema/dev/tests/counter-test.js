@@ -1,7 +1,7 @@
 // the counter's rules: orders, scoring, staff, upgrades and the run-on while nobody is there
 const fs = require("fs");
 const src = fs.readFileSync(__dirname + "/../../services/Counter.js", "utf8").replace(".pragma library", "");
-const C = new Function(src + "; return { dose, pullQuality, DOSE, GRIND, BASKET, order, visit, wants, match, week, wareText, shotOf, wares, aim, steam, sweet, milkText, RESTOCK, HOPPER, CARTON, score, stars, shot, pay, cost, genCost, boost, nextMile, price, line, arrive, level, menu, advance, apprenticeMs, apprenticePay, rate, perMinute, renownFor, bonus, drinkById, LINE, ARRIVE, TICK };")();
+const C = new Function(src + "; return { dose, pullQuality, DOSE, GRIND, BASKET, order, visit, wants, match, week, wareText, shotOf, wares, aim, steam, sweet, milkText, RESTOCK, HOPPER, CARTON, score, stars, shot, pay, cost, genCost, boost, nextMile, price, line, arrive, level, menu, advance, apprenticeMs, apprenticePay, rate, perMinute, renownFor, bonus, drinkById, LINE, ARRIVE, TICK, seasonal, festival, festRecipe, decor, decorById, decorSlots, syrupTones, drinks, syrups, toppings };")();
 const eq = (a, b, m) => { if (a !== b) throw new Error(`${m || ""} ${a} !== ${b}`); };
 const near = (a, b, m) => { if (Math.abs(a - b) > 1e-6) throw new Error(`${m || ""} ${a} != ${b}`); };
 let seed = 7;
@@ -164,4 +164,31 @@ const w = { line: [], arriveAt: 0, apprAt: 0, paidAt: 0, next: 0, served: 20 };
 C.advance(w, 9 * C.ARRIVE, { lv: { queue: 5 } }, () => 0.05, ["bird"]);
 eq(w.line.filter(c => c.vip === "star").length, 1, "one star"); eq(w.starWeek, C.week(C.ARRIVE));
 eq(C.week(0), 0); eq(C.week(4 * 86400000 - 1), 0, "Thursday 1 Jan 1970 to Sunday"); eq(C.week(4 * 86400000), 1, "Monday");
+// the season's lattes only in their week, the festival latte on the first weekend of a month, each always with its
+// syrup and topping; and every syrup has a colour
+eq(C.seasonal({ seasons: ["halloween"] }).map(d => d.id).join(), "pumpkin"); eq(C.seasonal({}).length, 0); eq(C.seasonal(null).length, 0);
+const xmas = { seasons: ["christmas"], fest: true, month: 11 };
+let nSeason = 0, nFest = 0;
+for (let i = 0; i < 2000; i++) {
+    const o = C.order(rand, 0, false, xmas), d = C.drinkById[o.drink];
+    if (d.season && d.season !== "christmas") throw new Error("out of season " + o.drink);
+    if (o.drink === "gingerbread") { nSeason++; eq(o.syrup, "gingerbread"); eq(o.topping, "nutmeg"); }
+    if (o.drink === "festival") { nFest++; eq(o.syrup, C.festRecipe(11).syrup); eq(o.topping, C.festRecipe(11).topping); }
+}
+if (nFest < 400 || nFest > 600) throw new Error("festival share " + nFest);
+if (nSeason < 350 || nSeason > 600) throw new Error("season share " + nSeason);
+for (let i = 0; i < 300; i++) if (C.drinkById[C.order(rand, 7).drink].season || C.order(rand, 7).drink === "festival") throw new Error("seasonal without ctx");
+C.drinks.forEach(d => { if (d.syrup && !C.syrupTones[d.syrup]) throw new Error("no tone " + d.syrup); });
+C.syrups.forEach(s => { if (!C.syrupTones[s]) throw new Error("no tone " + s); });
+for (let m = 0; m < 12; m++) { const r = C.festRecipe(m); if (!C.syrupTones[r.syrup] || !C.toppings.includes(r.topping)) throw new Error("recipe " + m); }
+eq(C.festival(new Date(2026, 11, 5)), true, "Sat 5 Dec"); eq(C.festival(new Date(2026, 11, 6)), true, "Sun 6 Dec");
+eq(C.festival(new Date(2026, 11, 12)), false, "Sat 12 Dec"); eq(C.festival(new Date(2026, 10, 1)), false, "Sun 1 Nov, before the Saturday");
+eq(C.festival(new Date(2026, 10, 7)), true, "Sat 7 Nov"); eq(C.festival(new Date(2026, 10, 8)), true, "Sun 8 Nov"); eq(C.festival(new Date(2026, 11, 8)), false, "Tue 8 Dec");
+eq(C.pay({}, "americano", 70, "", true), 10, "double on a festival"); eq(C.pay({}, "pumpkin", 70), 8);
+const sv = { line: [], arriveAt: 0, apprAt: 0, paidAt: 0, next: 0, served: 0 };
+C.advance(sv, 40 * C.ARRIVE, { lv: { queue: 5 } }, rand, ["bird"], { seasons: ["halloween"] });
+if (!sv.line.some(c => C.wants(c).some(o => o.drink === "pumpkin"))) throw new Error("no pumpkin in the line");
+// the decor: each slot has a free first piece, and ids are unique
+C.decorSlots.forEach(sl => { const ds = C.decor.filter(d => d.slot === sl); if (ds.length < 3 || ds[0].cost !== 0) throw new Error("slot " + sl); });
+eq(Object.keys(C.decorById).length, C.decor.length);
 console.log("counter ok");

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import qs.theme
 import qs.components
+import "../../services/Counter.js" as K
 
 // A syrup bottle with a pour spout. Pick it up and carry it (Prop's carry); over the glass it tips and drizzles its
 // syrup in, and it sinks to the bottom.
@@ -9,13 +10,13 @@ Prop {
     id: root
 
     property string syrup
-    readonly property color tone: ({ vanilla: "#e9cf7c", caramel: "#b86a24", hazelnut: "#a8743a", lavender: "#9a86c0", chocolate: "#4a2616" })[syrup] ?? "#999"
+    readonly property color tone: K.syrupTones[syrup] ?? "#999"
 
     carry: true
     tip: Qt.point(28, 2) // the spout's mouth
     pours: "drizzle"
     stream: tone
-    label: syrup.charAt(0).toUpperCase() + syrup.slice(1)
+    label: (s => s.charAt(0).toUpperCase() + s.slice(1))(K.syrupNames[syrup] ?? syrup)
     artWidth: 56
     artHeight: 150
 

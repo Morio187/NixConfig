@@ -46,6 +46,8 @@ const CARTON = 4;       // pitchers a carton of milk fills
 const RESTOCK = { beans: 3, decaf: 3, whole: 2, oat: 2, almond: 2, soy: 2 }; // beans to fill each again
 const NOTE = 0.2;       // of the hot milk drinks that come with a note, from café level 2
 const DECAF = 0.1;      // of the coffees asked for decaf, from café level 1
+const SEASONAL = 0.3;   // of the orders that are the season's drink, in a holiday's week
+const FESTIVE = 0.25;   // of the orders that are the festival latte, on a festival weekend
 
 // drink: the liquid it takes ("" none, "milk" any of them), how full it goes, the cup it is served in here, the
 // cafe level it opens at, the beans it pays over the price; the foam on its milk (0..1), its shots when they are
@@ -62,7 +64,18 @@ const drinks = [
     { id: "mocha", name: "Mocha", liquid: "milk", fill: 0.85, ware: "mug", lvl: 3, pay: 2, foam: 0.3 },
     { id: "icedlatte", name: "Iced latte", liquid: "milk", fill: 0.85, ware: "glass", lvl: 3, pay: 2, iced: true },
     { id: "cortado", name: "Cortado", liquid: "milk", fill: 0.45, ware: "glass", lvl: 4, pay: 3, foam: 0.1, shots: 2 },
-    { id: "redeye", name: "Red eye", liquid: "water", fill: 0.6, ware: "mug", lvl: 5, pay: 4, shots: 3 }
+    { id: "redeye", name: "Red eye", liquid: "water", fill: 0.6, ware: "mug", lvl: 5, pay: 4, shots: 3 },
+    // the season's lattes, on the menu only in their holiday's week (Skins.js's holiday ids), each with its syrup
+    // and topping always; and the festival latte, on the first weekend of each month
+    { id: "pumpkin", name: "Pumpkin spice latte", liquid: "milk", fill: 0.9, ware: "glass", lvl: 0, pay: 3, foam: 0.3, season: "halloween", syrup: "pumpkin", topping: "cinnamon" },
+    { id: "gingerbread", name: "Gingerbread latte", liquid: "milk", fill: 0.9, ware: "glass", lvl: 0, pay: 3, foam: 0.3, season: "christmas", syrup: "gingerbread", topping: "nutmeg" },
+    { id: "rose", name: "Rose latte", liquid: "milk", fill: 0.9, ware: "glass", lvl: 0, pay: 3, foam: 0.3, season: "valentine", syrup: "rose", topping: "shavings" },
+    { id: "honey", name: "Honey latte", liquid: "milk", fill: 0.9, ware: "glass", lvl: 0, pay: 3, foam: 0.3, season: "easter", syrup: "honey", topping: "cinnamon" },
+    { id: "maple", name: "Maple latte", liquid: "milk", fill: 0.9, ware: "glass", lvl: 0, pay: 3, foam: 0.3, season: "newyear", syrup: "maple", topping: "" },
+    { id: "sesame", name: "Black sesame latte", liquid: "milk", fill: 0.9, ware: "glass", lvl: 0, pay: 3, foam: 0.3, season: "lunar", syrup: "sesame", topping: "" },
+    { id: "coconut", name: "Iced coconut latte", liquid: "milk", fill: 0.85, ware: "glass", lvl: 0, pay: 3, season: "summer", syrup: "coconut", topping: "", iced: true },
+    { id: "birthday", name: "Birthday latte", liquid: "milk", fill: 0.9, ware: "glass", lvl: 0, pay: 3, foam: 0.3, season: "birthday", syrup: "cake", topping: "shavings" },
+    { id: "festival", name: "Festival latte", liquid: "milk", fill: 0.9, ware: "glass", lvl: 0, pay: 3, foam: 0.5, fest: true }
 ];
 const drinkById = {};
 drinks.forEach(d => drinkById[d.id] = d);
@@ -73,6 +86,10 @@ const wareNames = { glass: "glass", paper: "to go", cup: "cup and saucer", mug: 
 const milks = ["whole", "oat", "almond", "soy"];
 const milkNames = { whole: "whole milk", oat: "oat milk", almond: "almond milk", soy: "soy milk", water: "hot water" };
 const syrups = ["vanilla", "caramel", "hazelnut", "lavender", "chocolate"];
+// each syrup's colour in the bottle and the cup, and its name on the ticket
+const syrupTones = { vanilla: "#e9cf7c", caramel: "#b86a24", hazelnut: "#a8743a", lavender: "#9a86c0", chocolate: "#4a2616",
+    pumpkin: "#d9772b", gingerbread: "#8a4a22", rose: "#e58fa6", honey: "#e2a92c", maple: "#a8541c", sesame: "#3a3532", coconut: "#f1ece2", cake: "#f2b8cf" };
+const syrupNames = { pumpkin: "pumpkin spice", gingerbread: "gingerbread", cake: "birthday cake", sesame: "black sesame" };
 const toppings = ["cocoa", "cinnamon", "nutmeg", "shavings"];
 const toppingNames = { cocoa: "cocoa", cinnamon: "cinnamon", nutmeg: "nutmeg", shavings: "chocolate shavings" };
 const teas = ["black", "green", "mint"];
@@ -112,21 +129,40 @@ function pick(list, rand) {
 function level(served) {
     return LEVELS.filter(t => served >= t).length - 1;
 }
+// the drinks the cafe's level opens, all year round
 function menu(lvl) {
-    return drinks.filter(d => d.lvl <= lvl);
+    return drinks.filter(d => d.lvl <= lvl && !d.season && !d.fest);
+}
+// the season's drinks today: ctx { seasons: [holiday id], fest (a festival weekend), month (0..11) }
+function seasonal(ctx) {
+    return drinks.filter(d => d.season && (ctx?.seasons || []).includes(d.season));
+}
+// the first Saturday of the month and the Sunday after it
+function festival(date) {
+    const dow = date.getDay(), n = date.getDate();
+    return (dow === 6 && n <= 7) || (dow === 0 && n >= 2 && n <= 8);
+}
+// the festival latte's syrup and topping, a different pair each month
+function festRecipe(month) {
+    return { syrup: ["vanilla", "caramel", "hazelnut", "lavender"][month % 4], topping: toppings[(month + Math.floor(month / 4)) % 4] };
 }
 // one drink: { drink, size, ware, shots, liquid, syrup, topping, decaf, tea, note }, from the drinks the cafe's
-// level opens; to go always for an office. Most milk is whole; oat, almond and soy for the rest.
-function order(rand, lvl, togo) {
+// level opens; to go always for an office. Most milk is whole; oat, almond and soy for the rest. ctx: as in
+// seasonal; in a holiday's week some ask for its latte, on a festival weekend for the festival latte.
+function order(rand, lvl, togo, ctx) {
     lvl = lvl || 0;
-    const d = pick(menu(lvl), rand);
+    const season = seasonal(ctx);
+    const d = ctx?.fest && rand() < FESTIVE ? drinkById.festival
+        : season.length && rand() < SEASONAL ? pick(season, rand) : pick(menu(lvl), rand);
     const ware = togo || (d.id !== "espresso" && rand() < TAKEAWAY) ? "paper" : d.ware;
     const r = rand();
     const milk = d.liquid === "milk" ? (r < 0.2 ? "oat" : r < 0.3 ? "almond" : r < 0.4 ? "soy" : "whole") : d.liquid;
     const plain = ["espresso", "cortado", "redeye", "tea", "icedamericano"].includes(d.id);
-    const syrup = d.id === "mocha" || d.id === "hotchoc" ? "chocolate"
+    const fest = d.fest ? festRecipe(ctx.month || 0) : null;
+    const syrup = fest ? fest.syrup : d.season ? d.syrup : d.id === "mocha" || d.id === "hotchoc" ? "chocolate"
         : !plain && rand() < 0.3 ? pick(["vanilla", "caramel", "hazelnut", "lavender"], rand) : "";
-    const topping = d.id === "cappuccino" ? (rand() < 0.6 ? "cocoa" : "") : !plain && !d.iced && rand() < 0.15 ? pick(toppings, rand) : "";
+    const topping = fest ? fest.topping : d.season ? d.topping : d.id === "cappuccino" ? (rand() < 0.6 ? "cocoa" : "")
+        : !plain && !d.iced && rand() < 0.15 ? pick(toppings, rand) : "";
     const shots = d.shots ?? (rand() < 0.35 ? 2 : 1);
     return {
         drink: d.id,
@@ -174,18 +210,19 @@ function milkText(o) {
 function shotOf(ware) {
     return ware === "demitasse" ? 0.3 : SHOT;
 }
-// who comes in: { orders: [order], vip ("" | "critic" | "office" | "star") }; star: the week's famous guest
-function visit(rand, lvl, star) {
+// who comes in: { orders: [order], vip ("" | "critic" | "office" | "star") }; star: the week's famous guest;
+// ctx: as in seasonal
+function visit(rand, lvl, star, ctx) {
     lvl = lvl || 0;
     if (star)
-        return { vip: "star", orders: [order(rand, lvl)] };
+        return { vip: "star", orders: [order(rand, lvl, false, ctx)] };
     const r = lvl >= 1 ? rand() : 1;
     if (lvl >= 2 && r < OFFICE)
-        return { vip: "office", orders: Array.from({ length: 6 + Math.floor(rand() * 5) }, () => order(rand, lvl, true)) };
+        return { vip: "office", orders: Array.from({ length: 6 + Math.floor(rand() * 5) }, () => order(rand, lvl, true, ctx)) };
     if (r < OFFICE + CRITIC)
-        return { vip: "critic", orders: [order(rand, lvl)] };
+        return { vip: "critic", orders: [order(rand, lvl, false, ctx)] };
     const n = r < OFFICE + CRITIC + GROUP ? 2 + Math.floor(rand() * 3) : 1;
-    return { vip: "", orders: Array.from({ length: n }, () => order(rand, lvl)) };
+    return { vip: "", orders: Array.from({ length: n }, () => order(rand, lvl, false, ctx)) };
 }
 // the drinks a customer still waits for (a line saved before groups has one order)
 function wants(c) {
@@ -301,8 +338,8 @@ function price(st) {
     return PRICE + up(st, "price");
 }
 // a drink made by hand, for whom: the critic pays ten drinks more for a rave, the famous guest five, an office
-// half again
-function pay(st, drink, s, vip) {
+// half again; all of it twice on a festival weekend (fest)
+function pay(st, drink, s, vip, fest) {
     if (s < PASS)
         return 0;
     let base = price(st) + (drinkById[drink]?.pay || 0) + (s >= TIP ? 2 + up(st, "tips") : 0);
@@ -312,7 +349,7 @@ function pay(st, drink, s, vip) {
         base += 5 * price(st);
     else if (vip === "office")
         base *= 1.5;
-    return base * renownMult(st);
+    return base * renownMult(st) * (fest ? 2 : 1);
 }
 // what an upgrade gives at level n, all of it, for the board
 function bonus(id, n) {
@@ -357,10 +394,11 @@ function renownFor(earned) {
 
 // Run the counter on to now: customers come in and apprentices serve, in the order they fall, and the kit pays
 // each TICK (also for the time the shell was not running). s = { line, arriveAt, apprAt, paidAt, next, served,
-// starWeek }; changed in place. Returns { beans, served } earned on their own. kinds: who may come in.
+// starWeek }; changed in place. Returns { beans, served } earned on their own. kinds: who may come in; ctx: the
+// season's and the festival's drinks, as in seasonal.
 // Apprentices serve from the back, a drink at a time, and leave you the front, a group already on the tray, the
 // critic, the office and the famous guest.
-function advance(s, now, st, rand, kinds) {
+function advance(s, now, st, rand, kinds, ctx) {
     let beans = 0, served = 0;
     const every = apprenticeMs(st), gap = arrive(st), room = line(st), lvl = level(s.served || 0);
     if (!every)
@@ -376,7 +414,7 @@ function advance(s, now, st, rand, kinds) {
                 const star = lvl >= 1 && s.starWeek !== week(t) && rand() < STAR;
                 if (star)
                     s.starWeek = week(t);
-                s.line.push(Object.assign({ id: s.next++, kind: pick(kinds, rand), made: [] }, visit(rand, lvl, star)));
+                s.line.push(Object.assign({ id: s.next++, kind: pick(kinds, rand), made: [] }, visit(rand, lvl, star, ctx)));
             }
         } else {
             s.apprAt = t;
@@ -405,3 +443,27 @@ function advance(s, now, st, rand, kinds) {
     }
     return { beans, served };
 }
+
+// the café's look, bought with beans and kept through a new café: one of each slot in use, the first of each free
+const decor = [
+    { id: "plaster", slot: "wall", name: "Plaster", line: "Warm, plain and patient", cost: 0 },
+    { id: "stripes", slot: "wall", name: "Striped paper", line: "Cream and caramel stripes", cost: 150 },
+    { id: "damask", slot: "wall", name: "Damask paper", line: "A curling leaf, over and over", cost: 400 },
+    { id: "tiles", slot: "wall", name: "Metro tiles", line: "White brick tiles, dark grout", cost: 800 },
+    { id: "brick", slot: "wall", name: "Bare brick", line: "Plaster knocked off to the brick", cost: 1500 },
+    { id: "planks", slot: "floor", name: "Plank floor", line: "Long oak boards", cost: 0 },
+    { id: "checker", slot: "floor", name: "Checkerboard", line: "Black and cream tiles", cost: 200 },
+    { id: "herringbone", slot: "floor", name: "Herringbone", line: "Short boards in a zigzag", cost: 600 },
+    { id: "terrazzo", slot: "floor", name: "Terrazzo", line: "Chips of stone set in pale cement", cost: 1200 },
+    { id: "domes", slot: "lamp", name: "Dome shades", line: "Enamel domes in the café's colour", cost: 0 },
+    { id: "globes", slot: "lamp", name: "Opal globes", line: "Milk glass, soft all round", cost: 150 },
+    { id: "edison", slot: "lamp", name: "Bare bulbs", line: "Glowing filaments on long cords", cost: 500 },
+    { id: "lanterns", slot: "lamp", name: "Paper lanterns", line: "Round and warm, they sway a little", cost: 1000 },
+    { id: "bare", slot: "shelf", name: "No shelf", line: "Just the wall", cost: 0 },
+    { id: "mugs", slot: "shelf", name: "Mug shelf", line: "Odd mugs from the regulars", cost: 250 },
+    { id: "books", slot: "shelf", name: "Book shelf", line: "Paperbacks to borrow", cost: 600 },
+    { id: "hanging", slot: "shelf", name: "Hanging plants", line: "Trailing green over a plank", cost: 900 }
+];
+const decorById = {};
+decor.forEach(d => decorById[d.id] = d);
+const decorSlots = ["wall", "floor", "lamp", "shelf"];
