@@ -2,7 +2,8 @@ local function wsaction(action, range, i)
     return function()
         local activews = hl.get_active_workspace()
         if activews then
-            local id = math.max(activews.id, 1) -- from the counter (a named workspace, id below 0) count as from 1
+            local id = tonumber(activews.id) or 1 -- the counter (a named workspace) has no number: count as from 1
+            if id < 1 then id = 1 end
             local s  = (i - 1) * 10 + (id % 10)
             local t  = math.floor((id - 1) / 10) * 10 + i
             local z  = (range == "group") and s or t

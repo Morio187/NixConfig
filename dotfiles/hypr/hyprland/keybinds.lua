@@ -115,15 +115,16 @@ end
 -- left of 1 is the counter; right of the counter is 1
 create_bind(vars.kbPrevWs, function()
     local ws = hl.get_active_workspace()
-    if ws and ws.id == 1 then
+    local id = ws and tonumber(ws.id) or 0 -- nil on the counter
+    if id == 1 then
         hl.dispatch(hl.dsp.focus({ workspace = "name:counter" }))
-    elseif ws and ws.id > 1 then
+    elseif id > 1 then
         hl.dispatch(hl.dsp.focus({ workspace = "-1" }))
     end
 end, repeating_unless_mouse, "Workspaces: Previous workspace")
 create_bind(vars.kbNextWs, function()
     local ws = hl.get_active_workspace()
-    if ws and ws.id < 1 then
+    if ws and (tonumber(ws.id) or 0) < 1 then -- nil on the counter
         hl.dispatch(hl.dsp.focus({ workspace = 1 }))
     else
         hl.dispatch(hl.dsp.focus({ workspace = "+1" }))
