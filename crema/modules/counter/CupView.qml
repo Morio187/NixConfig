@@ -1,127 +1,208 @@
 import QtQuick
+import QtQuick.Shapes
 import qs.theme
 import qs.components
 
-// The cup in hand, drawn from the side: espresso at the bottom, what was poured over it, a line where the order
-// wants it to reach, the syrup as a ribbon and the topping dusted on top. No cup yet: a dashed outline.
+// The glass being made, from the side: the drink mixed from the espresso and what was poured over it, crema or
+// milk foam on top, the syrup sunk to the bottom, the topping dusted on the surface, and a dashed line where the
+// order wants it to reach. The glass stands on the item's bottom edge; its mouth is at mouthY, between mouthL and
+// mouthR, and the drink's surface at surfaceY (all in the item's own coordinates).
 Item {
     id: root
 
-    property string size: "" // "" no cup, S, M, L
-    property int shots: 0
-    property real shotFill: 0 // of the cup the shots take
+    property string size: "M"
+    property real shotFill: 0 // of the glass the shots take
     property string liquid: ""
     property real fill: 0 // all of it, 0..1
     property string syrup: ""
     property string topping: ""
     property real target: -1 // the order's line, -1 none
+    property bool shadow: true
 
-    readonly property real h: ({ S: 120, M: 150, L: 180 })[size] ?? 150
-    readonly property real w: ({ S: 96, M: 112, L: 128 })[size] ?? 112
-    readonly property color pour: ({ water: Qt.lighter(Theme.c.liquid, 1.35), whole: Theme.c.foam, oat: "#e6d2ae", mixed: Theme.c.inkFaint })[liquid] ?? "transparent"
+    readonly property real h: ({ S: 96, M: 122, L: 148 })[size] ?? 122
+    readonly property real w: ({ S: 66, M: 76, L: 86 })[size] ?? 76 // across the mouth
+    readonly property real foot: w * 0.78
+    readonly property real cx: width / 2
+    readonly property real mouthY: 8
+    readonly property real mouthL: cx - w / 2
+    readonly property real mouthR: cx + w / 2
+    readonly property real bottomY: mouthY + h
+    readonly property real innerTop: mouthY + 3
+    readonly property real innerBottom: bottomY - 9 // the thick glass foot
+    readonly property real surfaceY: innerBottom - (innerBottom - innerTop) * shown
+    readonly property real markY: innerBottom - (innerBottom - innerTop) * target
 
-    implicitWidth: 180
-    implicitHeight: 206
+    property real shown: fill
+    Behavior on shown { Anim { duration: Theme.anim.tap } }
 
-    // the saucer it stands on, and the handle on its right
-    Rectangle {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        width: body.width + 44
-        height: 10
-        radius: 5
-        color: Theme.c.surface
-        border.width: 1
-        border.color: Theme.c.brass
+    // milk turns it to a warm tan, water only thins it; the more of it, the more so (eased, so a little milk shows)
+    readonly property color espresso: "#3d2416"
+    readonly property color poured: ({ water: "#6e3f22", whole: "#ecd8bd", oat: "#e4cba3", mixed: "#c9a47e" })[liquid] ?? espresso
+    readonly property real coffee: fill > 0 ? Math.min(1, shotFill / fill) : 1
+    readonly property color drink: mix(espresso, poured, liquid ? Math.sqrt(1 - coffee) : 0)
+    readonly property bool milky: liquid === "whole" || liquid === "oat"
+    readonly property color crown: milky ? "#f7f0e4" : "#c38a55" // foam on milk, crema on coffee
+    readonly property real crownH: milky ? 9 : 4
+
+    implicitWidth: w + 16
+    implicitHeight: h + mouthY
+
+    function mix(a: color, b: color, t: real): color {
+        return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1);
     }
-    Rectangle {
-        x: body.x + body.width - 8
-        y: body.y + body.height * 0.22
-        width: 30
-        height: body.height * 0.4
-        radius: width / 2
-        color: "transparent"
-        border.width: 4
-        border.color: body.border.color
-        opacity: body.opacity
+    // the inside's half width at a height
+    function half(y: real): real {
+        const t = (y - mouthY) / h;
+        return w / 2 - 3 - t * (w - foot) / 2;
     }
+
+    // its shadow on the counter
     Rectangle {
-        id: body
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 6
+        visible: root.shadow
+        x: root.cx - width / 2
+        y: root.bottomY - 4
+        width: root.foot + 14
+        height: 8
+        radius: 4
+        color: "#38000000"
+    }
+
+    Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        visible: root.shown > 0.005
+
+        ShapePath { // the drink
+            strokeColor: "transparent"
+            fillGradient: LinearGradient {
+                x1: 0; y1: root.surfaceY; x2: 0; y2: root.innerBottom
+                GradientStop { position: 0; color: root.drink }
+                GradientStop { position: 1; color: Qt.darker(root.drink, 1.25) }
+            }
+            startX: root.cx - root.half(root.surfaceY); startY: root.surfaceY
+            PathLine { x: root.cx + root.half(root.surfaceY); y: root.surfaceY }
+            PathLine { x: root.cx + root.half(root.innerBottom); y: root.innerBottom }
+            PathLine { x: root.cx - root.half(root.innerBottom); y: root.innerBottom }
+            PathLine { x: root.cx - root.half(root.surfaceY); y: root.surfaceY }
+        }
+        ShapePath { // the syrup, sunk to the bottom
+            id: syrupPath
+            readonly property real top: Math.max(root.surfaceY, root.innerBottom - 16)
+            strokeColor: "transparent"
+            fillGradient: LinearGradient {
+                x1: 0; y1: root.innerBottom - 16; x2: 0; y2: root.innerBottom
+                GradientStop { position: 0; color: "transparent" }
+                GradientStop { position: 1; color: ({ vanilla: "#e8cf78", caramel: "#b86a24", chocolate: "#2a140a" })[root.syrup] ?? "transparent" }
+            }
+            startX: root.cx - root.half(syrupPath.top); startY: syrupPath.top
+            PathLine { x: root.cx + root.half(syrupPath.top); y: syrupPath.top }
+            PathLine { x: root.cx + root.half(root.innerBottom); y: root.innerBottom }
+            PathLine { x: root.cx - root.half(root.innerBottom); y: root.innerBottom }
+            PathLine { x: root.cx - root.half(syrupPath.top); y: syrupPath.top }
+        }
+        ShapePath { // crema or foam, a band under the surface
+            id: crownPath
+            readonly property real low: Math.min(root.innerBottom, root.surfaceY + root.crownH)
+            strokeColor: "transparent"
+            fillGradient: LinearGradient {
+                x1: 0; y1: root.surfaceY; x2: 0; y2: root.surfaceY + root.crownH
+                GradientStop { position: 0; color: root.crown }
+                GradientStop { position: 1; color: Qt.rgba(root.crown.r, root.crown.g, root.crown.b, 0) }
+            }
+            startX: root.cx - root.half(root.surfaceY); startY: root.surfaceY
+            PathLine { x: root.cx + root.half(root.surfaceY); y: root.surfaceY }
+            PathLine { x: root.cx + root.half(crownPath.low); y: crownPath.low }
+            PathLine { x: root.cx - root.half(crownPath.low); y: crownPath.low }
+            PathLine { x: root.cx - root.half(root.surfaceY); y: root.surfaceY }
+        }
+    }
+
+    // the surface, seen a little from above, the topping dusted on it
+    Rectangle {
+        visible: root.shown > 0.01
+        x: root.cx - width / 2
+        y: root.surfaceY - height / 2
+        width: root.half(root.surfaceY) * 2
+        height: 8
+        radius: 4
+        color: Qt.lighter(root.crown, 1.06)
+        Repeater {
+            model: root.topping ? 9 : 0
+            Rectangle {
+                required property int index
+                x: parent.width * (0.14 + ((index * 37) % 72) / 100) - 1.5
+                y: 1 + (index * 3) % 5
+                width: 3
+                height: 3
+                radius: 1.5
+                color: root.topping === "cocoa" ? "#4a2a18" : "#a0602a"
+            }
+        }
+    }
+
+    // the order's line
+    Repeater {
+        model: root.target > 0 ? Math.floor(root.half(root.markY) * 2 / 8) : 0
+        Rectangle {
+            required property int index
+            x: root.cx - root.half(root.markY) + 2 + index * 8
+            y: root.markY - 1
+            width: 4
+            height: 2
+            color: Theme.c.cherry
+        }
+    }
+
+    // the glass over it all: a faint body, a thick foot, the rim and two highlights
+    Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            fillColor: "#1cffffff"
+            strokeColor: "#a8bcc2"
+            strokeWidth: 1.5
+            joinStyle: ShapePath.RoundJoin
+            startX: root.mouthL; startY: root.mouthY
+            PathLine { x: root.mouthR; y: root.mouthY }
+            PathLine { x: root.cx + root.foot / 2; y: root.bottomY - 3 }
+            PathQuad { x: root.cx + root.foot / 2 - 4; y: root.bottomY; controlX: root.cx + root.foot / 2; controlY: root.bottomY }
+            PathLine { x: root.cx - root.foot / 2 + 4; y: root.bottomY }
+            PathQuad { x: root.cx - root.foot / 2; y: root.bottomY - 3; controlX: root.cx - root.foot / 2; controlY: root.bottomY }
+            PathLine { x: root.mouthL; y: root.mouthY }
+        }
+        ShapePath { // the foot
+            fillColor: "#40ffffff"
+            strokeColor: "transparent"
+            startX: root.cx - root.half(root.innerBottom) - 1; startY: root.innerBottom
+            PathLine { x: root.cx + root.half(root.innerBottom) + 1; y: root.innerBottom }
+            PathLine { x: root.cx + root.foot / 2 - 2; y: root.bottomY - 1 }
+            PathLine { x: root.cx - root.foot / 2 + 2; y: root.bottomY - 1 }
+        }
+        ShapePath { // highlights
+            fillColor: "transparent"
+            strokeColor: "#a0ffffff"
+            strokeWidth: 3
+            capStyle: ShapePath.RoundCap
+            startX: root.mouthL + 7; startY: root.mouthY + 10
+            PathLine { x: root.cx - root.foot / 2 + 6; y: root.bottomY - 16 }
+        }
+        ShapePath {
+            fillColor: "transparent"
+            strokeColor: "#50ffffff"
+            strokeWidth: 2
+            capStyle: ShapePath.RoundCap
+            startX: root.mouthR - 8; startY: root.mouthY + 14
+            PathLine { x: root.mouthR - 10; y: root.mouthY + 34 }
+        }
+    }
+    Rectangle { // the rim
+        x: root.mouthL
+        y: root.mouthY - 3
         width: root.w
-        height: root.h
-        radius: Theme.radius * 2
-        color: Theme.c.sunken
-        border.width: 2
-        border.color: root.size ? Theme.c.ink : Theme.c.inkFaint
-        opacity: root.size ? 1 : 0.5
-        clip: true
-        Behavior on width { Anim { duration: Theme.anim.normal } }
-        Behavior on height { Anim { duration: Theme.anim.normal } }
-
-        // what was poured, under it the shots
-        Rectangle {
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 2 }
-            height: (parent.height - 4) * root.fill
-            color: root.pour
-            Behavior on height { Anim { duration: Theme.anim.tap } }
-        }
-        Rectangle {
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 2 }
-            height: (parent.height - 4) * root.shotFill
-            color: Theme.c.liquid
-            Behavior on height { Anim { duration: Theme.anim.fast } }
-        }
-        // the syrup: a ribbon through it
-        Rectangle {
-            visible: root.syrup !== ""
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 6
-            width: 6
-            height: Math.max(12, (parent.height - 4) * root.fill - 10)
-            radius: 3
-            color: ({ vanilla: "#f3e2a0", caramel: "#c8823a", chocolate: "#5a3320" })[root.syrup] ?? "transparent"
-            opacity: 0.8
-        }
-        // the topping, dusted where the drink ends
-        Row {
-            visible: root.topping !== ""
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: (parent.height - 2) * (1 - root.fill) - 4
-            spacing: 6
-            Repeater {
-                model: 6
-                Rectangle {
-                    width: 4
-                    height: 4
-                    radius: 2
-                    color: root.topping === "cocoa" ? "#4a2a18" : "#a0602a"
-                }
-            }
-        }
-        // the order's line
-        Row {
-            visible: root.target > 0 && root.size !== ""
-            y: (parent.height - 4) * (1 - root.target) + 2
-            x: 4
-            spacing: 4
-            Repeater {
-                model: Math.max(0, Math.floor((body.width - 8) / 8))
-                Rectangle {
-                    width: 4
-                    height: 2
-                    color: Theme.c.cherry
-                }
-            }
-        }
-    }
-    Txt {
-        visible: !root.size
-        anchors.centerIn: body
-        text: "Pick a cup"
-        color: Theme.c.inkSoft
+        height: 6
+        radius: 3
+        color: "transparent"
+        border.width: 1.5
+        border.color: "#c4d4d8"
     }
 }

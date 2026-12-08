@@ -3,21 +3,40 @@ import QtQuick.Shapes
 import qs.theme
 import qs.components
 
-// A jug on the counter by what it pours: the kettle (water), the steel milk jug (whole), the oat carton. Hold it
-// and it tips and pours, the longer the fuller.
+// A jug on the counter by what it pours: the kettle (water), the steel milk jug (whole), the oat carton. Pick it up
+// and carry it; with its spout over the glass it tips and pours, the longer the fuller. spout is where the spout
+// is, in space's coordinates; whoever knows where the glass is says when it is over it.
 Prop {
     id: root
 
     property string liquid
+    property Item space
+    property bool over: false
+    property point spout
     signal poured(string liquid, real dt)
 
-    readonly property bool pouring: flow.running
+    readonly property point tip: ({ water: Qt.point(12, 30), whole: Qt.point(14, 34), oat: Qt.point(39, 14) })[liquid] ?? Qt.point(0, 0)
     readonly property color stream: ({ water: "#cfe3ea", whole: "#fbf6ee", oat: "#e6d2ae" })[liquid] ?? "white"
     property real last: 0
+    // carried this far from where it stands, and where it was picked up
+    property real dx: 0
+    property real dy: 0
+    property real px: 0
+    property real py: 0
+    Behavior on dx { enabled: !root.pressed; Anim { duration: Theme.anim.normal } }
+    Behavior on dy { enabled: !root.pressed; Anim { duration: Theme.anim.normal } }
 
     label: ({ water: "Hot water", whole: "Whole milk", oat: "Oat milk" })[liquid] ?? ""
     artWidth: 96
     artHeight: 130
+    scale: 1 // it moves instead
+    lifts: !pressed
+    cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+
+    function aim(): void {
+        if (space)
+            spout = mapToItem(space, (width - artWidth) / 2 + dx + tip.x, dy + tip.y);
+    }
 
     Timer {
         id: flow
@@ -25,37 +44,49 @@ Prop {
         repeat: true
         onTriggered: {
             const now = Date.now();
-            root.poured(root.liquid, (now - root.last) / 1000);
+            if (root.over)
+                root.poured(root.liquid, (now - root.last) / 1000);
             root.last = now;
         }
     }
-    onPressed: {
+    onPressed: m => {
+        px = m.x;
+        py = m.y;
         last = Date.now();
+        aim();
         flow.start();
     }
-    onReleased: flow.stop()
-    onCanceled: flow.stop()
-
-    // the pour, from the tipped spout down to the counter
-    Rectangle {
-        x: -27
-        y: 84
-        width: 5
-        height: root.pouring ? 46 : 0
-        radius: 2.5
-        color: root.stream
-        border.width: 1
-        border.color: "#30000000"
-        Behavior on height { Anim { duration: Theme.anim.fast } }
+    onPositionChanged: m => {
+        if (!pressed)
+            return;
+        dx = m.x - px;
+        dy = m.y - py;
+        aim();
+    }
+    onReleased: {
+        flow.stop();
+        dx = 0;
+        dy = 0;
+    }
+    onCanceled: {
+        flow.stop();
+        dx = 0;
+        dy = 0;
     }
 
     Item {
         id: art
+        x: root.dx
+        y: root.dy
         width: root.artWidth
         height: root.artHeight
-        transformOrigin: Item.BottomRight
-        rotation: root.pouring ? -28 : 0
-        Behavior on rotation { Anim { duration: Theme.anim.fast } }
+        // tips around the spout, so the stream leaves from where it was aimed
+        transform: Rotation {
+            origin.x: root.tip.x
+            origin.y: root.tip.y
+            angle: root.over ? -40 : 0
+            Behavior on angle { Anim { duration: Theme.anim.fast } }
+        }
 
         // the kettle: a round steel body, a gooseneck spout and a wooden knob
         Item {

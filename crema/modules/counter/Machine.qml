@@ -5,9 +5,9 @@ import qs.components
 import "../../services/Counter.js" as K
 
 // The espresso machine: with a weighed handle locked in (GrindStation), hold it and the pressure needle sweeps up
-// and back; let go inside the green for a good shot (pulled gives where it stopped, 0..1). The cup being made
-// stands on its drip tray (put it inside, at trayX / trayY). A second machine bought
-// on the board shows as a second group head.
+// and back; let go inside the green for a good shot (pulled gives where it stopped, 0..1). The glass goes on its
+// drip tray, under the spout at trayX / trayY; the shot runs down to streamTo. A second machine bought on the board
+// shows as a second group head.
 Prop {
     id: root
 
@@ -15,6 +15,7 @@ Prop {
     property bool locked: false // the handle is in the first group head
     property bool twin: false // the second group head
     property string hint: "" // why it will not pull, shown on the tag
+    property real streamTo: trayY // where the shot lands: the drink's surface
     signal pulled(real g)
 
     property real g: 0 // where the needle is, 0..1
@@ -28,6 +29,7 @@ Prop {
     artWidth: 340
     artHeight: 360
     scale: 1 // too big to dip; the handle turns instead
+    lifts: false // the glass stands on it
 
     Timer {
         id: sweep
@@ -207,7 +209,7 @@ Prop {
         x: root.headX - 2
         y: 168
         width: 4
-        height: root.pulling ? 150 : 0
+        height: root.pulling ? Math.max(0, root.streamTo - y) : 0
         color: Theme.c.liquid
         Behavior on height { Anim { duration: Theme.anim.fast } }
     }

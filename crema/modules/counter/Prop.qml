@@ -9,6 +9,7 @@ Tap {
 
     property string label
     property bool picked: false
+    property bool lifts: true // rises under the pointer
     property real artWidth: 60
     property real artHeight: 60
     default property alias art: body.data
@@ -23,7 +24,7 @@ Tap {
         anchors.horizontalCenter: parent.horizontalCenter
         width: root.artWidth
         height: root.artHeight
-        y: root.containsMouse && root.enabled ? -4 : 0
+        y: root.lifts && root.containsMouse && root.enabled ? -4 : 0
         Behavior on y { Anim { duration: Theme.anim.fast } }
     }
     Rectangle {

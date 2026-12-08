@@ -10,7 +10,8 @@ import "../../services/Counter.js" as K
 // The counter: a workspace of its own left of 1 ("counter", Super+0 or the previous-workspace keys from 1) with the
 // coffee game on it, under the bar: the café behind, the regulars queueing across the counter (Svc.Counter), the
 // props on it as the controls. Click a regular, make its order (a cup; grind, weigh and lock in the handle, pull;
-// pour, syrup, topping) and ring the bell.
+// pour, syrup, topping) and ring the bell. The glass and the jugs are dragged: a glass out of its stack, under the
+// spout or anywhere on the counter; a jug over the glass, where it pours.
 // No window stays here: one that opens or is moved here goes to workspace 1, and the view with it.
 Scope {
     id: root
@@ -44,6 +45,7 @@ Scope {
     property real fill: 0
     property string syrup: ""
     property string topping: ""
+    property var cupAt: "tray" // under the machine's spout, or where on the counter (x)
     readonly property var cup: ({ size, shots, liquid, fill, syrup, topping })
     // the handle: grams ground into it on the scale, locked into the machine, its puck spent by a pull
     property real grams: 0
@@ -222,153 +224,242 @@ Scope {
                     }
                 }
 
-                // ---- the props on the counter: cups, grinder and scale, machine, knock box, jugs, syrups,
-                // toppings, the bell ----
-                Row {
+                // ---- the props on the counter: glasses, grinder and scale, machine, knock box, jugs, syrups,
+                // toppings, the bell; the glass in hand stands among them, on the tray or the counter ----
+                Item {
+                    id: desk
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: band.top
                     anchors.bottomMargin: 10
-                    spacing: 12
+                    width: props.implicitWidth
+                    height: props.implicitHeight
                     // all of it fits the width, and leaves the room above most of the height
                     transformOrigin: Item.Bottom
-                    scale: Math.min(1, (stage.width - 24) / implicitWidth, (stage.height - band.height - 10 - stage.roomH + 90) / implicitHeight)
+                    scale: Math.min(1, (stage.width - 24) / width, (stage.height - band.height - 10 - stage.roomH + 90) / height)
+
+                    readonly property real floor: height - 30 // the counter top, above the props' tags
+                    readonly property point tray: Qt.point(machine.x + (machine.width - machine.artWidth) / 2 + machine.trayX, machine.y + machine.trayY)
+                    // the glass while dragged: where, and where in it it was taken
+                    property bool held: false
+                    property real dragX: 0
+                    property real dragY: 0
+                    property real grabX: 0
+                    property real grabY: 0
+                    property Item lifted: null // the jug in hand
+                    readonly property Item pourer: lifted?.over ? lifted : null
+
+                    function grab(from: Item, mx: real, my: real, gx: real, gy: real): void {
+                        grabX = gx;
+                        grabY = gy;
+                        held = true;
+                        follow(from, mx, my);
+                    }
+                    function follow(from: Item, mx: real, my: real): void {
+                        const p = from.mapToItem(desk, mx, my);
+                        dragX = p.x - grabX;
+                        dragY = p.y - grabY;
+                    }
+                    // let go near the spout, it goes on the tray; anywhere else, down on the counter
+                    function drop(): void {
+                        if (!held)
+                            return;
+                        const cx = dragX + glass.width / 2, by = dragY + glass.height;
+                        root.cupAt = Math.abs(cx - tray.x) < 70 && Math.abs(by - tray.y) < 120 ? "tray" : Math.max(0, Math.min(width - glass.width, dragX));
+                        held = false;
+                    }
+                    function mouthHas(p: point): bool {
+                        return glass.visible && !held && p.x > glass.x + glass.mouthL + 4 && p.x < glass.x + glass.mouthR - 4
+                            && p.y < glass.y + glass.mouthY && p.y > glass.y + glass.mouthY - 260;
+                    }
 
                     Row {
-                        anchors.bottom: parent.bottom
-                        spacing: 6
-                        Repeater {
-                            model: K.sizes
-                            CupStack {
-                                required property string modelData
-                                anchors.bottom: parent.bottom
-                                size: modelData
-                                picked: root.size === modelData
-                                onClicked: root.take(modelData)
+                        id: props
+                        spacing: 12
+
+                        Row {
+                            anchors.bottom: parent.bottom
+                            spacing: 6
+                            Repeater {
+                                model: K.sizes
+                                CupStack {
+                                    id: stack
+                                    required property string modelData
+                                    anchors.bottom: parent.bottom
+                                    size: modelData
+                                    picked: root.size === modelData
+                                    onPressed: m => {
+                                        root.take(modelData);
+                                        desk.grab(stack, m.x, m.y, glass.width / 2, glass.height * 0.4);
+                                    }
+                                    onPositionChanged: m => {
+                                        if (desk.held)
+                                            desk.follow(stack, m.x, m.y);
+                                    }
+                                    onReleased: desk.drop()
+                                    onCanceled: desk.drop()
+                                }
                             }
                         }
-                    }
-                    GrindStation {
-                        anchors.bottom: parent.bottom
-                        grams: root.grams
-                        locked: root.locked
-                        onGround: dt => root.grind(dt)
-                        onLock: root.lock()
-                    }
-                    Machine {
-                        id: machine
-                        anchors.bottom: parent.bottom
-                        twin: Svc.Counter.owned("machine") > 0
-                        locked: root.locked
-                        ready: root.size !== "" && root.locked && !root.spent && root.shots.length < 3
-                        hint: !root.size ? "Take a cup first" : !root.locked ? "Grind, weigh, lock the handle in"
-                            : root.spent ? "Knock the old puck out" : root.shots.length >= 3 ? "Three shots is the most" : ""
-                        onPulled: g => root.pull(g)
-
-                        CupView {
-                            x: machine.trayX - width / 2
-                            y: machine.trayY - height
-                            transformOrigin: Item.Bottom
-                            scale: 0.75
-                            size: root.size
-                            shots: root.shots.length
-                            shotFill: root.shots.length * K.SHOT
-                            liquid: root.liquid
-                            fill: root.fill
-                            syrup: root.syrup
-                            topping: root.topping
-                            target: root.up?.order.liquid ? K.drinkById[root.up.order.drink].fill : -1
+                        GrindStation {
+                            anchors.bottom: parent.bottom
+                            grams: root.grams
+                            locked: root.locked
+                            onGround: dt => root.grind(dt)
+                            onLock: root.lock()
                         }
-                        // how the last cup went, over the machine a moment
-                        Rectangle {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            y: -64
-                            width: verdict.implicitWidth + 28
-                            height: 40
-                            radius: 20
-                            color: Theme.c.raised
-                            border.width: 1
-                            border.color: Theme.c.brass
-                            opacity: shown.running ? 1 : 0
-                            visible: opacity > 0
-                            Behavior on opacity { Anim { duration: Theme.anim.normal } }
-                            Row {
-                                id: verdict
-                                anchors.centerIn: parent
-                                spacing: 4
-                                Repeater {
-                                    model: root.result?.beans ? 3 : 0
-                                    MIcon {
-                                        required property int index
+                        Machine {
+                            id: machine
+                            anchors.bottom: parent.bottom
+                            twin: Svc.Counter.owned("machine") > 0
+                            locked: root.locked
+                            ready: root.size !== "" && root.cupAt === "tray" && !desk.held && root.locked && !root.spent && root.shots.length < 3
+                            streamTo: root.cupAt === "tray" && !desk.held ? glass.y + glass.surfaceY - y : trayY
+                            hint: !root.size ? "Drag a glass out first" : root.cupAt !== "tray" || desk.held ? "Put the glass under the spout"
+                                : !root.locked ? "Grind, weigh, lock the handle in"
+                                : root.spent ? "Knock the old puck out" : root.shots.length >= 3 ? "Three shots is the most" : ""
+                            onPulled: g => root.pull(g)
+
+                            // how the last cup went, over the machine a moment
+                            Rectangle {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: -64
+                                width: verdict.implicitWidth + 28
+                                height: 40
+                                radius: 20
+                                color: Theme.c.raised
+                                border.width: 1
+                                border.color: Theme.c.brass
+                                opacity: shown.running ? 1 : 0
+                                visible: opacity > 0
+                                Behavior on opacity { Anim { duration: Theme.anim.normal } }
+                                Row {
+                                    id: verdict
+                                    anchors.centerIn: parent
+                                    spacing: 4
+                                    Repeater {
+                                        model: root.result?.beans ? 3 : 0
+                                        MIcon {
+                                            required property int index
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            icon: "star"
+                                            fill: index < (root.result?.stars ?? 0) ? 1 : 0
+                                            size: 20
+                                            color: Theme.c.accent
+                                        }
+                                    }
+                                    Txt {
                                         anchors.verticalCenter: parent.verticalCenter
-                                        icon: "star"
-                                        fill: index < (root.result?.stars ?? 0) ? 1 : 0
-                                        size: 20
-                                        color: Theme.c.accent
+                                        leftPadding: root.result?.beans ? 6 : 0
+                                        display: true
+                                        font.pixelSize: Theme.size.title
+                                        text: !root.result ? "" : root.result.beans ? `+${root.result.beans.toFixed(1)} beans`
+                                            : `Not quite (${root.result.score}): they hand it back`
                                     }
                                 }
-                                Txt {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    leftPadding: root.result?.beans ? 6 : 0
-                                    display: true
-                                    font.pixelSize: Theme.size.title
-                                    text: !root.result ? "" : root.result.beans ? `+${root.result.beans.toFixed(1)} beans`
-                                        : `Not quite (${root.result.score}): they hand it back`
+                            }
+                        }
+                        KnockBox {
+                            anchors.bottom: parent.bottom
+                            label: root.spent || root.grams > 0 ? "Knock out" : "Knock box"
+                            onClicked: root.knock()
+                        }
+                        Row {
+                            anchors.bottom: parent.bottom
+                            spacing: 10
+                            z: desk.lifted ? 1 : 0 // a jug in hand passes over the props after it
+                            Repeater {
+                                model: K.liquids
+                                Jug {
+                                    id: jug
+                                    required property string modelData
+                                    anchors.bottom: parent.bottom
+                                    z: pressed ? 1 : 0
+                                    liquid: modelData
+                                    space: desk
+                                    over: pressed && desk.mouthHas(spout)
+                                    onPressedChanged: desk.lifted = pressed ? jug : null
+                                    onPoured: (l, dt) => root.pour(l, dt)
                                 }
                             }
                         }
-                    }
-                    KnockBox {
-                        anchors.bottom: parent.bottom
-                        label: root.spent || root.grams > 0 ? "Knock out" : "Knock box"
-                        onClicked: root.knock()
-                    }
-                    Row {
-                        anchors.bottom: parent.bottom
-                        spacing: 10
-                        Repeater {
-                            model: K.liquids
-                            Jug {
-                                required property string modelData
-                                anchors.bottom: parent.bottom
-                                liquid: modelData
-                                onPoured: (l, dt) => root.pour(l, dt)
+                        Row {
+                            anchors.bottom: parent.bottom
+                            spacing: 8
+                            Repeater {
+                                model: K.syrups
+                                Bottle {
+                                    required property string modelData
+                                    anchors.bottom: parent.bottom
+                                    syrup: modelData
+                                    picked: root.syrup === modelData
+                                    onClicked: if (root.size)
+                                        root.syrup = root.syrup === modelData ? "" : modelData
+                                }
                             }
                         }
-                    }
-                    Row {
-                        anchors.bottom: parent.bottom
-                        spacing: 8
-                        Repeater {
-                            model: K.syrups
-                            Bottle {
-                                required property string modelData
-                                anchors.bottom: parent.bottom
-                                syrup: modelData
-                                picked: root.syrup === modelData
-                                onClicked: if (root.size)
-                                    root.syrup = root.syrup === modelData ? "" : modelData
+                        Row {
+                            anchors.bottom: parent.bottom
+                            spacing: 8
+                            Repeater {
+                                model: K.toppings
+                                Shaker {
+                                    required property string modelData
+                                    anchors.bottom: parent.bottom
+                                    topping: modelData
+                                    picked: root.topping === modelData
+                                    onClicked: if (root.size)
+                                        root.topping = root.topping === modelData ? "" : modelData
+                                }
                             }
                         }
-                    }
-                    Row {
-                        anchors.bottom: parent.bottom
-                        spacing: 8
-                        Repeater {
-                            model: K.toppings
-                            Shaker {
-                                required property string modelData
-                                anchors.bottom: parent.bottom
-                                topping: modelData
-                                picked: root.topping === modelData
-                                onClicked: if (root.size)
-                                    root.topping = root.topping === modelData ? "" : modelData
-                            }
+                        Bell {
+                            anchors.bottom: parent.bottom
+                            label: !root.up ? "Nobody to serve" : !root.size ? "No glass yet" : "Ring to serve"
+                            onClicked: root.serve()
                         }
                     }
-                    Bell {
-                        anchors.bottom: parent.bottom
-                        label: !root.up ? "Nobody to serve" : !root.size ? "No cup yet" : "Ring to serve"
-                        onClicked: root.serve()
+
+                    // the glass in hand: dragged by itself, out of a stack, under the spout, anywhere on the counter
+                    CupView {
+                        id: glass
+                        z: 1
+                        visible: root.size !== ""
+                        size: root.size || "M"
+                        shotFill: root.shots.length * K.SHOT
+                        liquid: root.liquid
+                        fill: root.fill
+                        syrup: root.syrup
+                        topping: root.topping
+                        target: root.up?.order.liquid ? K.drinkById[root.up.order.drink].fill : -1
+                        readonly property real restX: root.cupAt === "tray" ? desk.tray.x - width / 2 : root.cupAt
+                        readonly property real restY: (root.cupAt === "tray" ? desk.tray.y : desk.floor) - height
+                        x: desk.held ? desk.dragX : restX
+                        y: desk.held ? desk.dragY : restY
+                        // it follows the pointer at once, and settles where it is let go
+                        Behavior on x { Anim { duration: desk.held ? 0 : Theme.anim.normal } }
+                        Behavior on y { Anim { duration: desk.held ? 0 : Theme.anim.normal } }
+
+                        MouseArea {
+                            id: hand
+                            anchors.fill: parent
+                            cursorShape: desk.held ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                            onPressed: m => desk.grab(hand, m.x, m.y, m.x, m.y)
+                            onPositionChanged: m => desk.follow(hand, m.x, m.y)
+                            onReleased: desk.drop()
+                            onCanceled: desk.drop()
+                        }
+                    }
+                    // the pour, from the tipped spout down to the drink
+                    Rectangle {
+                        readonly property Item jug: desk.pourer
+                        z: 2
+                        visible: jug !== null
+                        x: (jug?.spout.x ?? 0) - 2.5
+                        y: jug?.spout.y ?? 0
+                        width: 5
+                        height: Math.max(0, glass.y + glass.surfaceY - y)
+                        radius: 2.5
+                        color: jug?.stream ?? "white"
                     }
                 }
             }
