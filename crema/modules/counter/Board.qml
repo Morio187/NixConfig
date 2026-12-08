@@ -194,6 +194,22 @@ Rectangle {
                 text: parent.nextAt ? `${Svc.Counter.served} drinks served · the next level at ${parent.nextAt}` : `${Svc.Counter.served} drinks served · the top level`
                 color: root.chalkSoft
             }
+            Row { // the wall of fame: the critic's stars, the famous guests' photos
+                spacing: 6
+                MIcon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    icon: "star"
+                    fill: Svc.Counter.stars ? 1 : 0
+                    size: 16
+                    color: Svc.Counter.stars ? "#e8c160" : root.chalkSoft
+                }
+                Txt {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: (Svc.Counter.stars ? `${Svc.Counter.stars} ${Svc.Counter.stars === 1 ? "star" : "stars"} from the critic` : "No star from the critic yet")
+                        + " · " + (Svc.Counter.photos.length ? `${Svc.Counter.photos.length} signed ${Svc.Counter.photos.length === 1 ? "photo" : "photos"}` : "no signed photo yet")
+                    color: root.chalkSoft
+                }
+            }
             Flow {
                 width: parent.width
                 spacing: 8
@@ -235,7 +251,7 @@ Rectangle {
             Txt {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: "A new café starts over without staff, kit or upgrades, and keeps the beans, the menu and the renown. Each point of renown pays 10% more on everything, for good."
+                text: "A new café starts over without staff, kit or upgrades, and keeps the beans, the menu, the renown and the wall of fame. Each point of renown pays 10% more on everything, for good."
                 color: root.chalkSoft
             }
             Tap {

@@ -10,9 +10,10 @@ import "../../services/Counter.js" as K
 // The counter: a workspace of its own left of 1 ("counter", Super+0 or the previous-workspace keys from 1) with the
 // coffee game on it, under the bar: the café behind, the regulars queueing across the counter (Svc.Counter), the
 // props on it as the controls. Click a regular, make its order (a cup; grind, weigh and lock in the handle, pull;
-// pour, syrup, topping) and ring the bell. The glass and the rest are dragged: a glass out of its stack, under the
-// spout or anywhere on the counter; a jug, a syrup bottle or a shaker over the glass, where it pours, drizzles or
-// dusts.
+// pour, syrup, topping) and ring the bell. The cup and the rest are dragged: a glass out of its stack (or a cup, a
+// demitasse, a mug or a paper cup off the back of the counter), under the spout or anywhere on the counter; a jug,
+// a syrup bottle or a shaker over the cup, where it pours, drizzles or dusts. A group's drinks wait on the tray
+// until the last is made; each one served gets a face from whoever ordered it.
 // No window stays here: one that opens or is moved here goes to workspace 1, and the view with it.
 Scope {
     id: root
@@ -40,6 +41,7 @@ Scope {
     }
 
     // the cup in hand: size "" is none yet; kept while away from the counter
+    property string ware: "glass"
     property string size: ""
     property var shots: [] // each shot's quality
     property string liquid: ""
@@ -48,14 +50,18 @@ Scope {
     property string topping: ""
     property real dust: 0 // how thick the topping is, 0..1
     property var cupAt: "tray" // under the machine's spout, or where on the counter (a point: left, foot)
-    readonly property var cup: ({ size, shots, liquid, fill, syrup, topping })
+    readonly property var cup: ({ ware, size, shots, liquid, fill, syrup, topping, dust })
     // the handle: grams ground into it on the scale, locked into the machine, its puck spent by a pull
     property real grams: 0
     property bool locked: false
     property bool spent: false
     property int pick: -1 // the customer whose order is up; gone or -1: the front of the line
     readonly property var up: Svc.Counter.line.find(c => c.id === pick) ?? Svc.Counter.line[0] ?? null
-    property var result: null // the last cup handed over: { score, stars, beans }, shown a moment
+    readonly property var wants: up ? K.wants(up) : [] // its drinks still to make
+    property int part: 0 // the one of them on the ticket
+    readonly property var order: wants[Math.min(part, wants.length - 1)] ?? null
+    onUpChanged: part = Math.min(part, Math.max(0, wants.length - 1))
+    property var result: null // the last cup handed over (Svc.Counter.serve), shown a moment
     Timer {
         id: shown
         interval: 2400
@@ -70,8 +76,9 @@ Scope {
         topping = "";
         dust = 0;
     }
-    function take(s: string): void {
+    function take(w: string, s: string): void {
         bin();
+        ware = w;
         size = s;
     }
     function grind(dt: real): void {
@@ -93,7 +100,7 @@ Scope {
             return;
         const n = Math.min(K.dose(grams).shots, 3 - shots.length), q = K.pullQuality(g, grams);
         shots = shots.concat(Array(n).fill(q));
-        fill = Math.min(1, fill + K.SHOT * n);
+        fill = Math.min(1, fill + K.shotOf(ware) * n);
         spent = true;
     }
     function pour(l: string, dt: real): void {
@@ -123,6 +130,9 @@ Scope {
         if (result?.beans) {
             bin();
             pick = -1;
+        } else if (result?.tray) {
+            bin();
+            part = 0;
         }
     }
 
@@ -147,6 +157,18 @@ Scope {
                 focus: true
                 Keys.onEscapePressed: Hyprland.dispatch(`hl.dsp.focus({ workspace = "previous" })`)
 
+                // ring the bell: whoever's order is up answers with a face, and walks out if it was their last
+                function serve(): void {
+                    const c = root.up;
+                    if (!root.size || !c)
+                        return;
+                    const who = queue.children.find(x => x.modelData?.id === c.id);
+                    const at = who ? who.mapToItem(stage, who.width / 2, who.height - 14) : Qt.point(queue.x + 42, queue.y + 136);
+                    root.serve();
+                    if (root.result)
+                        reaction.show(at, root.result, c.kind);
+                }
+
                 readonly property real roomH: Math.round(height * 0.56)
                 readonly property bool woodDay: !Theme.dark
                 // the next customer's countdown, while there is room
@@ -170,8 +192,13 @@ Scope {
                     id: ticket
                     x: 20
                     width: 280
-                    order: root.up?.order ?? null
+                    order: root.order
                     cup: root.cup
+                    group: root.wants
+                    part: root.part
+                    made: root.up?.made ?? []
+                    vip: root.up?.vip ?? ""
+                    onChoose: i => root.part = i
                 }
                 Board {
                     id: board
@@ -193,7 +220,10 @@ Scope {
                         model: Svc.Counter.line
                         Customer {
                             up: root.up?.id === modelData.id
-                            onClicked: root.pick = modelData.id
+                            onClicked: {
+                                root.pick = modelData.id;
+                                root.part = 0;
+                            }
                         }
                     }
                 }
@@ -340,6 +370,71 @@ Scope {
                             && p.y < glass.y + glass.mouthY && p.y > glass.y + glass.mouthY - 260;
                     }
 
+                    // ---- the back of the counter, behind the props: the cups that are not glasses, and the tray ----
+                    readonly property real backY: floor - 180 // where the back row stands, a little smaller for being further
+                    Row {
+                        x: 8
+                        y: desk.backY - height
+                        spacing: 4
+                        scale: 0.85
+                        transformOrigin: Item.BottomLeft
+                        Repeater {
+                            model: [["demitasse", "S"], ["cup", "M"]]
+                            CupStack {
+                                id: rack
+                                required property var modelData
+                                anchors.bottom: parent.bottom
+                                ware: modelData[0]
+                                size: modelData[1]
+                                picked: root.ware === modelData[0]
+                                onPressed: m => {
+                                    root.take(modelData[0], modelData[1]);
+                                    desk.grab(rack, m.x, m.y, glass.width / 2, glass.height * 0.4);
+                                }
+                                onPositionChanged: m => {
+                                    if (desk.held)
+                                        desk.follow(rack, m.x, m.y);
+                                }
+                                onReleased: desk.drop()
+                                onCanceled: desk.drop()
+                            }
+                        }
+                    }
+                    Row {
+                        id: backRight
+                        x: machine.x + machine.width + 14
+                        y: desk.backY - height
+                        spacing: 4
+                        scale: 0.85
+                        transformOrigin: Item.BottomLeft
+                        Repeater {
+                            model: [["mug", "L"], ["paper", "S"], ["paper", "M"], ["paper", "L"]]
+                            CupStack {
+                                id: rack2
+                                required property var modelData
+                                anchors.bottom: parent.bottom
+                                ware: modelData[0]
+                                size: modelData[1]
+                                picked: root.ware === modelData[0] && root.size === modelData[1]
+                                onPressed: m => {
+                                    root.take(modelData[0], modelData[1]);
+                                    desk.grab(rack2, m.x, m.y, glass.width / 2, glass.height * 0.4);
+                                }
+                                onPositionChanged: m => {
+                                    if (desk.held)
+                                        desk.follow(rack2, m.x, m.y);
+                                }
+                                onReleased: desk.drop()
+                                onCanceled: desk.drop()
+                            }
+                        }
+                        Tray {
+                            anchors.bottom: parent.bottom
+                            made: root.up?.made ?? []
+                            total: (root.up?.made?.length ?? 0) + root.wants.length
+                        }
+                    }
+
                     Row {
                         id: props
                         spacing: 12
@@ -354,9 +449,9 @@ Scope {
                                     required property string modelData
                                     anchors.bottom: parent.bottom
                                     size: modelData
-                                    picked: root.size === modelData
+                                    picked: root.ware === "glass" && root.size === modelData
                                     onPressed: m => {
-                                        root.take(modelData);
+                                        root.take("glass", modelData);
                                         desk.grab(stack, m.x, m.y, glass.width / 2, glass.height * 0.4);
                                     }
                                     onPositionChanged: m => {
@@ -405,7 +500,7 @@ Scope {
                                     anchors.centerIn: parent
                                     spacing: 4
                                     Repeater {
-                                        model: root.result?.beans ? 3 : 0
+                                        model: root.result?.beans || root.result?.tray ? 3 : 0
                                         MIcon {
                                             required property int index
                                             anchors.verticalCenter: parent.verticalCenter
@@ -417,11 +512,16 @@ Scope {
                                     }
                                     Txt {
                                         anchors.verticalCenter: parent.verticalCenter
-                                        leftPadding: root.result?.beans ? 6 : 0
+                                        readonly property var r: root.result
+                                        leftPadding: r?.beans || r?.tray ? 6 : 0
                                         display: true
                                         font.pixelSize: Theme.size.title
-                                        text: !root.result ? "" : root.result.beans ? `+${root.result.beans.toFixed(1)} beans`
-                                            : `Not quite (${root.result.score}): they hand it back`
+                                        text: !r ? "" : r.tray ? `On the tray, ${r.left} more to make`
+                                            : !r.beans ? `Not quite (${r.score}): they hand it back`
+                                            : r.rave ? `A rave! +${r.beans.toFixed(1)} beans and a café star`
+                                            : r.vip === "star" ? `+${r.beans.toFixed(1)} beans and a signed photo`
+                                            : r.drinks > 1 ? `+${r.beans.toFixed(1)} beans for ${r.drinks} drinks`
+                                            : `+${r.beans.toFixed(1)} beans`
                                     }
                                 }
                             }
@@ -496,7 +596,7 @@ Scope {
                         Bell {
                             anchors.bottom: parent.bottom
                             label: !root.up ? "Nobody to serve" : !root.size ? "No glass yet" : "Ring to serve"
-                            onClicked: root.serve()
+                            onClicked: stage.serve()
                         }
                     }
 
@@ -505,14 +605,15 @@ Scope {
                         id: glass
                         z: 1
                         visible: root.size !== ""
+                        ware: root.ware
                         size: root.size || "M"
-                        shotFill: root.shots.length * K.SHOT
+                        shotFill: root.shots.length * K.shotOf(root.ware)
                         liquid: root.liquid
                         fill: root.fill
                         syrup: root.syrup
                         topping: root.topping
                         dust: root.dust
-                        target: root.up?.order.liquid ? K.drinkById[root.up.order.drink].fill : -1
+                        target: root.order?.liquid ? K.drinkById[root.order.drink].fill : -1
                         readonly property real restX: root.cupAt === "tray" ? desk.tray.x - width / 2 : root.cupAt.x
                         readonly property real restY: (root.cupAt === "tray" ? desk.tray.y : root.cupAt.y) - height
                         x: desk.held ? desk.dragX : restX
@@ -537,6 +638,12 @@ Scope {
                         from: desk.pourer
                         toY: glass.y + glass.surfaceY
                     }
+                }
+
+                // the face a customer makes at a cup, over its head
+                Reaction {
+                    id: reaction
+                    z: 3
                 }
             }
         }

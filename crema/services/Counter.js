@@ -1,9 +1,12 @@
 .pragma library
 
 // The counter's rules (Counter.qml keeps the state, modules/counter draws it), kept apart so they can be tested.
-// Customers come in one a minute while there is room in the line; each wants one drink. The barista builds it:
-// a cup, espresso ground and weighed into the handle on the scale (DOSE grams a shot), locked in and pulled on
-// the machine, a liquid poured to the line, a syrup and a topping. score() marks
+// Customers come in one a minute while there is room in the line; most want one drink, a group two to four, an
+// office order six to ten to go (visit()). The barista builds each: the right cup (ware: a glass, a cup and
+// saucer, a mug, a demitasse, a paper cup to go), espresso ground and weighed into the handle on the scale (DOSE
+// grams a shot), locked in and pulled on the machine, a liquid poured to the line, a syrup and a topping. A drink
+// of a group waits on the tray until the last one is made; then the lot pays. Now and then the critic comes
+// (a perfect cup earns the café a star) and once a week a famous guest (a signed photo for the wall). score() marks
 // it out of 100; from PASS it pays, from TIP it tips. Beans come in fractions (0.x a minute) and are handed to
 // the wardrobe whole.
 // The incremental part, all bought with beans:
@@ -29,22 +32,30 @@ const GROW = 1.15;
 const MILES = [10, 25, 50, 100, 200];
 const LEVELS = [0, 10, 30, 75, 150, 300, 600, 1200]; // drinks served for each cafe level
 const TICK = 10000;     // ms between the kit's payouts
+const TAKEAWAY = 0.2;   // of the orders that go out in a paper cup
+const GROUP = 0.15, OFFICE = 0.02, CRITIC = 0.03; // of the customers who come in, from café level 2 (office 3)
+const STAR = 0.1;       // the chance each customer is the week's famous guest, until one has come
+const RAVE = 95;        // the critic's score for a star
+const WEEK = 7 * 86400000;
 
-// drink: the liquid it takes ("" none, "milk" whole or oat), how full it goes, the cafe level it opens at and
-// the beans it pays over the price
+// drink: the liquid it takes ("" none, "milk" whole or oat), how full it goes, the cup it is served in here, the
+// cafe level it opens at and the beans it pays over the price
 const drinks = [
-    { id: "espresso", name: "Espresso", liquid: "", fill: 0, lvl: 0, pay: 0 },
-    { id: "americano", name: "Americano", liquid: "water", fill: 0.85, lvl: 0, pay: 0 },
-    { id: "latte", name: "Latte", liquid: "milk", fill: 0.9, lvl: 0, pay: 1 },
-    { id: "cappuccino", name: "Cappuccino", liquid: "milk", fill: 0.7, lvl: 1, pay: 1 },
-    { id: "flatwhite", name: "Flat white", liquid: "milk", fill: 0.75, lvl: 2, pay: 2 },
-    { id: "mocha", name: "Mocha", liquid: "milk", fill: 0.85, lvl: 3, pay: 2 },
-    { id: "cortado", name: "Cortado", liquid: "milk", fill: 0.45, lvl: 4, pay: 3 },
-    { id: "redeye", name: "Red eye", liquid: "water", fill: 0.6, lvl: 5, pay: 4 }
+    { id: "espresso", name: "Espresso", liquid: "", fill: 0, ware: "demitasse", lvl: 0, pay: 0 },
+    { id: "americano", name: "Americano", liquid: "water", fill: 0.85, ware: "mug", lvl: 0, pay: 0 },
+    { id: "latte", name: "Latte", liquid: "milk", fill: 0.9, ware: "glass", lvl: 0, pay: 1 },
+    { id: "cappuccino", name: "Cappuccino", liquid: "milk", fill: 0.7, ware: "cup", lvl: 1, pay: 1 },
+    { id: "flatwhite", name: "Flat white", liquid: "milk", fill: 0.75, ware: "cup", lvl: 2, pay: 2 },
+    { id: "mocha", name: "Mocha", liquid: "milk", fill: 0.85, ware: "mug", lvl: 3, pay: 2 },
+    { id: "cortado", name: "Cortado", liquid: "milk", fill: 0.45, ware: "glass", lvl: 4, pay: 3 },
+    { id: "redeye", name: "Red eye", liquid: "water", fill: 0.6, ware: "mug", lvl: 5, pay: 4 }
 ];
 const drinkById = {};
 drinks.forEach(d => drinkById[d.id] = d);
 const sizes = ["S", "M", "L"];
+// the cups, each in the sizes it comes in; a glass or a paper cup in three, the rest in one
+const wares = { glass: sizes, paper: sizes, cup: ["M"], mug: ["L"], demitasse: ["S"] };
+const wareNames = { glass: "glass", paper: "to go", cup: "cup and saucer", mug: "mug", demitasse: "demitasse" };
 const liquids = ["water", "whole", "oat"];
 const syrups = ["vanilla", "caramel", "chocolate"];
 const toppings = ["cocoa", "cinnamon"];
@@ -83,21 +94,65 @@ function level(served) {
 function menu(lvl) {
     return drinks.filter(d => d.lvl <= lvl);
 }
-// one customer's order: { drink, size, shots, liquid, syrup, topping }, from the drinks the cafe's level opens
-function order(rand, lvl) {
+// one drink: { drink, size, ware, shots, liquid, syrup, topping }, from the drinks the cafe's level opens; to go
+// always for an office
+function order(rand, lvl, togo) {
     const d = pick(menu(lvl || 0), rand);
+    const ware = togo || (d.id !== "espresso" && rand() < TAKEAWAY) ? "paper" : d.ware;
     const milk = d.liquid === "milk" ? (rand() < 0.3 ? "oat" : "whole") : d.liquid;
     const plain = d.id === "espresso" || d.id === "cortado" || d.id === "redeye";
     const syrup = d.id === "mocha" ? "chocolate" : !plain && rand() < 0.3 ? pick(["vanilla", "caramel"], rand) : "";
     const topping = d.id === "cappuccino" ? (rand() < 0.6 ? "cocoa" : "") : !plain && rand() < 0.15 ? pick(toppings, rand) : "";
     return {
         drink: d.id,
-        size: d.id === "espresso" || d.id === "cortado" ? "S" : pick(sizes, rand),
+        size: d.id === "cortado" || d.id === "espresso" ? "S" : wares[ware].length > 1 ? pick(sizes, rand) : wares[ware][0],
+        ware,
         shots: d.id === "redeye" ? 3 : d.id === "flatwhite" || d.id === "cortado" ? 2 : rand() < 0.35 ? 2 : 1,
         liquid: milk,
         syrup,
         topping
     };
+}
+// of the cup a shot fills: a demitasse is small
+function shotOf(ware) {
+    return ware === "demitasse" ? 0.3 : SHOT;
+}
+// who comes in: { orders: [order], vip ("" | "critic" | "office" | "star") }; star: the week's famous guest
+function visit(rand, lvl, star) {
+    lvl = lvl || 0;
+    if (star)
+        return { vip: "star", orders: [order(rand, lvl)] };
+    const r = lvl >= 1 ? rand() : 1;
+    if (lvl >= 2 && r < OFFICE)
+        return { vip: "office", orders: Array.from({ length: 6 + Math.floor(rand() * 5) }, () => order(rand, lvl, true)) };
+    if (r < OFFICE + CRITIC)
+        return { vip: "critic", orders: [order(rand, lvl)] };
+    const n = r < OFFICE + CRITIC + GROUP ? 2 + Math.floor(rand() * 3) : 1;
+    return { vip: "", orders: Array.from({ length: n }, () => order(rand, lvl)) };
+}
+// the drinks a customer still waits for (a line saved before groups has one order)
+function wants(c) {
+    return c.orders ?? (c.order ? [c.order] : []);
+}
+// which of them a cup is closest to: { i, score }
+function match(c, cup) {
+    let i = 0, best = -1;
+    wants(c).forEach((o, k) => {
+        const s = score(o, cup);
+        if (s > best) {
+            best = s;
+            i = k;
+        }
+    });
+    return { i, score: best };
+}
+function week(t) {
+    return Math.floor((t + 3 * 86400000) / WEEK); // from Mondays
+}
+// the order's cup in words: "large glass", "medium to go", "mug"
+function wareText(o) {
+    const w = o.ware ?? "glass";
+    return wares[w].length > 1 ? `${({ S: "small", M: "medium", L: "large" })[o.size]} ${wareNames[w]}` : wareNames[w];
 }
 // a shot's quality from where the gauge stopped, 0..1
 function shot(g) {
@@ -117,7 +172,7 @@ function pullQuality(g, grams) {
 // a cup: { size, shots: [quality], liquid ("" | water | whole | oat | "mixed"), fill (0..1, all of it), syrup, topping }
 function score(o, c) {
     let s = 100;
-    if (c.size !== o.size)
+    if (c.size !== o.size || (c.ware ?? "glass") !== (o.ware ?? "glass"))
         s -= 30;
     s -= 15 * Math.abs(c.shots.length - o.shots);
     if (c.shots.length)
@@ -168,11 +223,18 @@ function arrive(st) {
 function price(st) {
     return PRICE + up(st, "price");
 }
-// a drink made by hand
-function pay(st, drink, s) {
+// a drink made by hand, for whom: the critic pays ten drinks more for a rave, the famous guest five, an office
+// half again
+function pay(st, drink, s, vip) {
     if (s < PASS)
         return 0;
-    const base = price(st) + (drinkById[drink]?.pay || 0) + (s >= TIP ? 2 + up(st, "tips") : 0);
+    let base = price(st) + (drinkById[drink]?.pay || 0) + (s >= TIP ? 2 + up(st, "tips") : 0);
+    if (vip === "critic" && s >= RAVE)
+        base += 10 * price(st);
+    else if (vip === "star")
+        base += 5 * price(st);
+    else if (vip === "office")
+        base *= 1.5;
     return base * renownMult(st);
 }
 // what an upgrade gives at level n, all of it, for the board
@@ -214,8 +276,10 @@ function renownFor(earned) {
 }
 
 // Run the counter on to now: customers come in and apprentices serve, in the order they fall, and the kit pays
-// each TICK (also for the time the shell was not running). s = { line, arriveAt, apprAt, paidAt, next, served };
-// changed in place. Returns { beans, served } earned on their own. kinds: who may come in.
+// each TICK (also for the time the shell was not running). s = { line, arriveAt, apprAt, paidAt, next, served,
+// starWeek }; changed in place. Returns { beans, served } earned on their own. kinds: who may come in.
+// Apprentices serve from the back, a drink at a time, and leave you the front, a group already on the tray, the
+// critic, the office and the famous guest.
 function advance(s, now, st, rand, kinds) {
     let beans = 0, served = 0;
     const every = apprenticeMs(st), gap = arrive(st), room = line(st), lvl = level(s.served || 0);
@@ -228,12 +292,23 @@ function advance(s, now, st, rand, kinds) {
             break;
         if (t === tArrive) {
             s.arriveAt = t;
-            if (s.line.length < room)
-                s.line.push({ id: s.next++, kind: pick(kinds, rand), order: order(rand, lvl) });
+            if (s.line.length < room) {
+                const star = lvl >= 1 && s.starWeek !== week(t) && rand() < STAR;
+                if (star)
+                    s.starWeek = week(t);
+                s.line.push(Object.assign({ id: s.next++, kind: pick(kinds, rand), made: [] }, visit(rand, lvl, star)));
+            }
         } else {
             s.apprAt = t;
-            if (s.line.length > 1) { // from the back of the line; the front one waits for you
-                s.line.pop();
+            let k = s.line.length - 1;
+            while (k > 0 && (s.line[k].vip || s.line[k].made?.length))
+                k--;
+            if (k > 0) { // never the front one: that one waits for you
+                const c = s.line[k], rest = wants(c).slice(1);
+                if (rest.length)
+                    s.line[k] = Object.assign({}, c, { orders: rest });
+                else
+                    s.line.splice(k, 1);
                 beans += apprenticePay(st);
                 served++;
             }

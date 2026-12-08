@@ -6,11 +6,14 @@ import qs.components
 // The glass being made, from the side: the drink mixed from the espresso and what was poured over it, crema or
 // milk foam on top, the syrup sunk to the bottom, the topping dusted on the surface, and a dashed line where the
 // order wants it to reach. The glass stands on the item's bottom edge; its mouth is at mouthY, between mouthL and
-// mouthR, and the drink's surface at surfaceY (all in the item's own coordinates).
+// mouthR, and the drink's surface at surfaceY (all in the item's own coordinates). Any other ware (a cup and saucer,
+// a demitasse, a mug, a paper cup) is opaque and seen a little from above instead: Porcelain draws it.
 Item {
     id: root
 
+    property string ware: "glass"
     property string size: "M"
+    property bool lid: false // a paper cup that is done
     property real shotFill: 0 // of the glass the shots take
     property string liquid: ""
     property real fill: 0 // all of it, 0..1
@@ -20,17 +23,25 @@ Item {
     property real target: -1 // the order's line, -1 none
     property bool shadow: true
 
-    readonly property real h: ({ S: 96, M: 122, L: 148 })[size] ?? 122
-    readonly property real w: ({ S: 66, M: 76, L: 86 })[size] ?? 76 // across the mouth
-    readonly property real foot: w * 0.78
+    readonly property bool glassy: ware === "glass"
+    // height, mouth, foot, saucer, handle's reach; a glass or a paper cup by its size
+    readonly property var form: ({ demitasse: [52, 56, 30, 100, 11], cup: [66, 86, 44, 136, 15], mug: [96, 82, 72, 0, 20] })[ware] ?? null
+    readonly property real h: form ? form[0] : ({ S: 96, M: 122, L: 148 })[size] ?? 122
+    readonly property real w: form ? form[1] : ({ S: 66, M: 76, L: 86 })[size] ?? 76 // across the mouth
+    readonly property real foot: form ? form[2] : w * (ware === "paper" ? 0.68 : 0.78)
+    readonly property real saucer: form ? form[3] : 0
+    readonly property real handle: form ? form[4] : 0
+    readonly property real k: 0.26 // how round the mouth looks from a little above
+    readonly property real drop: w / 2 * k * 1.5 // how far below the rim the floor shows: the drink stays in sight
+    readonly property real below: glassy ? 0 : saucer ? saucer / 2 * k + 8 : 2
     readonly property real cx: width / 2
-    readonly property real mouthY: 8
+    readonly property real mouthY: glassy ? 8 : Math.round(w / 2 * k) + 12
     readonly property real mouthL: cx - w / 2
     readonly property real mouthR: cx + w / 2
     readonly property real bottomY: mouthY + h
     readonly property real innerTop: mouthY + 3
     readonly property real innerBottom: bottomY - 9 // the thick glass foot
-    readonly property real surfaceY: innerBottom - (innerBottom - innerTop) * shown
+    readonly property real surfaceY: glassy ? innerBottom - (innerBottom - innerTop) * shown : mouthY + (1 - shown) * drop
     readonly property real markY: innerBottom - (innerBottom - innerTop) * target
 
     property real shown: fill
@@ -44,9 +55,10 @@ Item {
     readonly property bool milky: liquid === "whole" || liquid === "oat"
     readonly property color crown: milky ? "#f7f0e4" : "#c38a55" // foam on milk, crema on coffee
     readonly property real crownH: milky ? 9 : 4
+    readonly property color dustTone: topping === "cocoa" ? "#5a3422" : "#a8642c"
 
-    implicitWidth: w + 16
-    implicitHeight: h + mouthY
+    implicitWidth: glassy ? w + 16 : Math.max(w + handle * 2.8, saucer) + 8
+    implicitHeight: h + mouthY + below
 
     function mix(a: color, b: color, t: real): color {
         return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1);
@@ -61,8 +73,8 @@ Item {
     Rectangle {
         visible: root.shadow
         x: root.cx - width / 2
-        y: root.bottomY - 4
-        width: root.foot + 14
+        y: root.height - (root.saucer ? 8 : 4)
+        width: Math.max(root.foot, root.saucer * 0.9) + 14
         height: 8
         radius: 4
         color: "#38000000"
@@ -71,7 +83,7 @@ Item {
     Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
-        visible: root.shown > 0.005
+        visible: root.glassy && root.shown > 0.005
 
         ShapePath { // the drink
             strokeColor: "transparent"
@@ -122,8 +134,8 @@ Item {
     // grains, more the longer it was shaken
     Rectangle {
         id: surface
-        visible: root.shown > 0.01
-        readonly property color tone: root.topping === "cocoa" ? "#5a3422" : "#a8642c"
+        visible: root.glassy && root.shown > 0.01
+        readonly property color tone: root.dustTone
         x: root.cx - width / 2
         y: root.surfaceY - height / 2
         width: root.half(root.surfaceY) * 2
@@ -166,7 +178,7 @@ Item {
 
     // the order's line
     Repeater {
-        model: root.target > 0 ? Math.floor(root.half(root.markY) * 2 / 8) : 0
+        model: root.glassy && root.target > 0 ? Math.floor(root.half(root.markY) * 2 / 8) : 0
         Rectangle {
             required property int index
             x: root.cx - root.half(root.markY) + 2 + index * 8
@@ -179,6 +191,7 @@ Item {
 
     // the glass over it all: a faint body, a thick foot, the rim and two highlights
     Shape {
+        visible: root.glassy
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
@@ -220,6 +233,7 @@ Item {
         }
     }
     Rectangle { // the rim
+        visible: root.glassy
         x: root.mouthL
         y: root.mouthY - 3
         width: root.w
@@ -228,5 +242,13 @@ Item {
         color: "transparent"
         border.width: 1.5
         border.color: "#c4d4d8"
+    }
+
+    Loader {
+        active: !root.glassy
+        anchors.fill: parent
+        sourceComponent: Porcelain {
+            cup: root
+        }
     }
 }

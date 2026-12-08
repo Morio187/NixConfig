@@ -8,14 +8,18 @@ import "Counter.js" as K
 import "Club.js" as C
 
 // The counter: the coffee game on the workspace left of 1 (modules/counter). The regulars queue at it, one a
-// minute to start; a drink made well enough pays K.pay beans. Staff and kit bought with beans keep it paying
+// minute to start, some in groups; a drink made well enough pays K.pay beans, a group's all at once when its
+// last drink is made. The critic's rave adds a star to the café (stars), the week's famous guest a signed photo
+// (photos). Staff and kit bought with beans keep it paying
 // while nobody is there, in fractions of a bean (bank) handed to the wardrobe whole; upgrades bring more
 // customers and better pay; a new cafe trades it all for renown. Everything runs from timestamps in
 // counter.json, so a reload or a night off picks up where the clock is; nothing here sends a notification.
 Singleton {
     id: root
 
-    readonly property var line: a.line // [{ id, kind, order }], the front first
+    readonly property var line: a.line // [{ id, kind, orders, made, owed, vip }], the front first; K.wants reads it
+    readonly property int stars: a.stars
+    readonly property var photos: a.photos // [{ kind, at }], the famous guests served
     readonly property var st: ({ lv: a.lv, gens: a.gens, renown: a.renown }) // what K's rules read
     readonly property int room: K.line(st)
     readonly property int price: K.price(st)
@@ -67,22 +71,36 @@ Singleton {
         a.gens = {};
         save();
     }
-    // the barista hands customer id a cup: { score, stars, beans }; a cup that does not pass is handed back
+    // the barista hands customer id a cup, for the drink of theirs it is closest to: { score, stars, beans, left,
+    // vip, rave }. A cup that does not pass is handed back; one of a group goes on the tray (left: still to make)
+    // and the group pays for all when the last is made (beans, stars from all of them).
     function serve(id: int, cup: var): var {
-        const o = a.line.find(x => x.id === id);
-        if (!o)
+        const c = a.line.find(x => x.id === id);
+        if (!c)
             return null;
-        const score = K.score(o.order, cup), beans = K.pay(st, o.order.drink, score);
-        if (beans) {
-            a.line = a.line.filter(x => x.id !== id);
-            a.served += 1;
-            a.byHand += 1;
-            if (score >= K.TIP)
-                a.perfect += 1;
-            earn(beans);
+        const os = K.wants(c), m = K.match(c, cup), o = os[m.i], beans = K.pay(st, o.drink, m.score, c.vip);
+        if (!beans)
+            return { score: m.score, stars: K.stars(m.score), beans: 0, left: os.length, vip: c.vip ?? "" };
+        a.served += 1;
+        a.byHand += 1;
+        if (m.score >= K.TIP)
+            a.perfect += 1;
+        const made = (c.made ?? []).concat([Object.assign({ drink: o.drink, score: m.score }, cup)]);
+        const left = os.filter((x, i) => i !== m.i), owed = (c.owed ?? 0) + beans;
+        if (left.length) {
+            a.line = a.line.map(x => x.id === id ? Object.assign({}, x, { orders: left, made, owed, order: undefined }) : x);
             save();
+            return { score: m.score, stars: K.stars(m.score), beans: 0, left: left.length, vip: c.vip ?? "", tray: true };
         }
-        return { score, stars: K.stars(score), beans };
+        a.line = a.line.filter(x => x.id !== id);
+        const all = Math.round(made.reduce((t, x) => t + x.score, 0) / made.length), rave = c.vip === "critic" && m.score >= K.RAVE;
+        if (rave)
+            a.stars += 1;
+        if (c.vip === "star")
+            a.photos = a.photos.concat([{ kind: c.kind, at: Date.now() }]);
+        earn(owed);
+        save();
+        return { score: all, stars: K.stars(all), beans: owed, left: 0, vip: c.vip ?? "", rave, drinks: made.length };
     }
     function earn(n: real): void {
         const b = a.bank + n, whole = Math.floor(b);
@@ -99,7 +117,7 @@ Singleton {
     function run(): void {
         if (!loaded || broken)
             return;
-        const s = { line: a.line.slice(), arriveAt: a.arriveAt, apprAt: a.apprAt, paidAt: a.paidAt, next: a.next, served: a.served };
+        const s = { line: a.line.slice(), arriveAt: a.arriveAt, apprAt: a.apprAt, paidAt: a.paidAt, next: a.next, served: a.served, starWeek: a.starWeek };
         const r = K.advance(s, Date.now(), st, Math.random, kinds);
         a.apprAt = s.apprAt;
         if (s.next === a.next && !r.served && s.paidAt === a.paidAt && s.arriveAt === a.arriveAt)
@@ -108,6 +126,7 @@ Singleton {
         a.arriveAt = s.arriveAt;
         a.paidAt = s.paidAt;
         a.next = s.next;
+        a.starWeek = s.starWeek;
         a.served += r.served;
         if (r.beans)
             earn(r.beans);
@@ -161,6 +180,9 @@ Singleton {
             property real earned: 0
             property real bank: 0
             property int renown: 0
+            property int starWeek: -1 // the week the famous guest came (K.week)
+            property int stars: 0 // the critic's raves
+            property var photos: []
         }
     }
 }

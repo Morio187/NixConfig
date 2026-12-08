@@ -7,7 +7,7 @@ import qs.services as Svc // bare State would be QtQuick's State type
 // jar on the shelf for each grinder, the pastry case, the roaster, the delivery bike outside, more lamps as the
 // café levels up, a plant for each point of renown. Its own plaster and wood, warm by day and lamp-lit at night,
 // like the cat's place. Fill the area above the counter with it; fromX and toX are where the ticket ends and
-// the board begins (the window and the door go between, the cases under the ticket).
+// the board begins (the window, the wall of fame and the door go between, the cases under the ticket).
 Item {
     id: root
 
@@ -20,7 +20,8 @@ Item {
     readonly property color woodDark: day ? "#7a4a24" : "#3e2715"
     readonly property real floorY: height * 0.86
     readonly property real winX: fromX + 30
-    readonly property real winW: Math.max(200, toX - fromX - 220)
+    readonly property bool fame: Svc.Counter.stars > 0 || Svc.Counter.photos.length > 0
+    readonly property real winW: Math.max(200, toX - fromX - 220 - (fame ? 136 : 0)) // narrower for the wall of fame
 
     // ---- the wall, the wainscot, the floor ----
     Rectangle {
@@ -153,9 +154,18 @@ Item {
         }
     }
 
+    // ---- the wall of fame, between the window and the door ----
+    WallPhotos {
+        visible: root.fame
+        x: root.winX + root.winW + 14
+        y: root.height * 0.1
+        width: 108
+        height: root.floorY - root.height * 0.2 - 12 - y
+    }
+
     // ---- the door ----
     Rectangle {
-        x: root.winX + root.winW + 30
+        x: root.winX + root.winW + 30 + (root.fame ? 136 : 0)
         y: root.height * 0.1
         width: 130
         height: root.floorY - y

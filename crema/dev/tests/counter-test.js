@@ -1,7 +1,7 @@
 // the counter's rules: orders, scoring, staff, upgrades and the run-on while nobody is there
 const fs = require("fs");
 const src = fs.readFileSync(__dirname + "/../../services/Counter.js", "utf8").replace(".pragma library", "");
-const C = new Function(src + "; return { dose, pullQuality, DOSE, GRIND, BASKET, order, score, stars, shot, pay, cost, genCost, boost, nextMile, price, line, arrive, level, menu, advance, apprenticeMs, apprenticePay, rate, perMinute, renownFor, bonus, drinkById, LINE, ARRIVE, TICK };")();
+const C = new Function(src + "; return { dose, pullQuality, DOSE, GRIND, BASKET, order, visit, wants, match, week, wareText, shotOf, wares, score, stars, shot, pay, cost, genCost, boost, nextMile, price, line, arrive, level, menu, advance, apprenticeMs, apprenticePay, rate, perMinute, renownFor, bonus, drinkById, LINE, ARRIVE, TICK };")();
 const eq = (a, b, m) => { if (a !== b) throw new Error(`${m || ""} ${a} !== ${b}`); };
 const near = (a, b, m) => { if (Math.abs(a - b) > 1e-6) throw new Error(`${m || ""} ${a} != ${b}`); };
 let seed = 7;
@@ -76,4 +76,57 @@ eq(C.bonus("sign", 0), "a customer every 60 s"); eq(C.bonus("sign", 1), "a custo
 eq(C.bonus("queue", 2), "14 can wait"); eq(C.bonus("price", 3), "8 beans a drink");
 eq(C.bonus("tips", 1), "a perfect cup tips 3"); eq(C.bonus("training", 2), "apprentices 30% faster");
 eq(C.bonus("card", 4), "+40% without you"); eq(C.bonus("training", 0), "none yet");
+
+// cups: each drink in its own, a fifth to go (never an espresso), sizes only where the cup has them
+let togo = 0;
+for (let i = 0; i < 2000; i++) {
+    const o = C.order(rand, 7);
+    if (!C.wares[o.ware].includes(o.size)) throw new Error(`${o.ware} ${o.size}`);
+    if (o.ware === "paper") togo++;
+    else eq(o.ware, C.drinkById[o.drink].ware);
+    if (o.drink === "espresso") { eq(o.ware, "demitasse"); eq(o.size, "S"); }
+    if (o.drink === "cortado") eq(o.size, "S");
+}
+if (togo < 250 || togo > 400) throw new Error("to go " + togo);
+eq(C.wareText({ ware: "paper", size: "L" }), "large to go"); eq(C.wareText({ ware: "cup", size: "M" }), "cup and saucer");
+eq(C.wareText({ size: "S" }), "small glass", "a saved order is a glass");
+eq(C.shotOf("demitasse"), 0.3); eq(C.shotOf("mug"), 0.1);
+// the wrong cup is the wrong size; a saved order without a cup is a glass
+eq(C.score(Object.assign({ ware: "mug" }, o, { ware: "mug" }), good), 70);
+eq(C.score(Object.assign({}, o, { ware: "glass" }), good), 100);
+// who comes in: at level 1 one drink each; later groups of 2-4, now and then the critic or an office of 6-10 to go
+for (let i = 0; i < 300; i++) {
+    const v = C.visit(rand, 0);
+    eq(v.orders.length, 1); eq(v.vip, "");
+}
+const kinds = {};
+for (let i = 0; i < 4000; i++) {
+    const v = C.visit(rand, 5), n = v.orders.length;
+    const k = v.vip || (n > 1 ? "group" : "one");
+    kinds[k] = (kinds[k] || 0) + 1;
+    if (v.vip === "office") { if (n < 6 || n > 10) throw new Error("office " + n); v.orders.forEach(x => eq(x.ware, "paper")); }
+    else if (v.vip === "critic") eq(n, 1);
+    else if (n < 1 || n > 4) throw new Error("group " + n);
+}
+["one", "group", "critic", "office"].forEach(k => { if (!kinds[k]) throw new Error("never " + k); });
+if (kinds.group < 450 || kinds.group > 750) throw new Error("groups " + kinds.group);
+eq(C.visit(rand, 3, true).vip, "star");
+eq(C.wants({ order: o }).length, 1, "a saved line"); eq(C.wants({ orders: [o, o] }).length, 2);
+// a cup goes to the drink of the group it is closest to
+const espresso = { drink: "espresso", size: "S", ware: "demitasse", shots: 1, liquid: "", syrup: "", topping: "" };
+const m = C.match({ orders: [espresso, o] }, good);
+eq(m.i, 1); eq(m.score, 100);
+// pay: the critic's rave, the famous guest, the office
+eq(C.pay({}, "americano", 96, "critic"), 57); eq(C.pay({}, "americano", 94, "critic"), 7);
+eq(C.pay({}, "americano", 60, "star"), 30); eq(C.pay({}, "americano", 60, "office"), 7.5); eq(C.pay({}, "americano", 40, "star"), 0);
+// apprentices leave the critic, the office, the star and a group with drinks on the tray; a group goes a drink at a time
+const v = { line: [{ id: 0, orders: [o] }, { id: 1, orders: [o, o] }, { id: 2, vip: "critic", orders: [o] }, { id: 3, made: [good], orders: [o] }],
+    arriveAt: T, apprAt: T - C.apprenticeMs(one), paidAt: T, next: 4, served: 0 };
+C.advance(v, T + 1, one, rand, ["bird"]);
+eq(v.line.map(c => c.id + ":" + C.wants(c).length).join(), "0:1,1:1,2:1,3:1");
+// the week's famous guest comes once a week, from level 2
+const w = { line: [], arriveAt: 0, apprAt: 0, paidAt: 0, next: 0, served: 20 };
+C.advance(w, 9 * C.ARRIVE, { lv: { queue: 5 } }, () => 0.05, ["bird"]);
+eq(w.line.filter(c => c.vip === "star").length, 1, "one star"); eq(w.starWeek, C.week(C.ARRIVE));
+eq(C.week(0), 0); eq(C.week(4 * 86400000 - 1), 0, "Thursday 1 Jan 1970 to Sunday"); eq(C.week(4 * 86400000), 1, "Monday");
 console.log("counter ok");

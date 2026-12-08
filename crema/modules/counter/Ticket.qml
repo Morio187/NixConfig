@@ -6,18 +6,24 @@ import qs.components
 import "../../services/Counter.js" as K
 
 // The order being made, written out line by line on a ticket hung from a brass rail (like the Alt + Tab rail's):
-// straight top, torn zigzag foot. Each line ticks once the cup in hand matches it.
+// straight top, torn zigzag foot. Each line ticks once the cup in hand matches it. A group's drinks are chips above
+// the lines: the ones on the tray ticked, the rest to click, the one being made lit.
 Item {
     id: root
 
-    property var order: null // { drink, size, shots, liquid, syrup, topping }
+    property var order: null // { drink, size, ware, shots, liquid, syrup, topping }
     property var cup: ({}) // the cup in hand, as Counter.js scores it
+    property var group: [] // all its drinks still to make, order among them
+    property int part: 0
+    property var made: [] // the ones on the tray
+    property string vip: ""
+    signal choose(int i)
     readonly property var lines: {
         if (!order)
             return [];
         const d = K.drinkById[order.drink];
         return [
-            { t: d.name + ", " + ({ S: "small", M: "medium", L: "large" })[order.size], ok: cup.size === order.size },
+            { t: d.name + ", " + K.wareText(order), ok: cup.size === order.size && (cup.ware ?? "glass") === (order.ware ?? "glass") },
             { t: order.shots + (order.shots > 1 ? " shots" : " shot") + ` · ${order.shots * K.DOSE} g`, ok: cup.shots.length === order.shots },
             { t: order.liquid ? (order.liquid === "water" ? "hot water" : order.liquid + " milk") + " to the line" : "nothing poured", ok: cup.liquid === order.liquid && (!order.liquid || Math.abs(cup.fill - d.fill) < 0.05) },
             { t: order.syrup ? order.syrup + " syrup" : "no syrup", ok: cup.syrup === order.syrup },
@@ -72,9 +78,82 @@ Item {
             width: parent.width - 36
             spacing: 10
             Txt {
-                text: root.order ? "Order" : "Nobody in line"
+                text: !root.order ? "Nobody in line" : ({ critic: "The critic", star: "A famous guest", office: "An office order" })[root.vip]
+                    ?? (root.group.length + root.made.length > 1 ? `Order for ${root.group.length + root.made.length}` : "Order")
                 display: true
                 font.pixelSize: Theme.size.large
+            }
+            Txt {
+                visible: root.order !== null && root.vip !== ""
+                width: parent.width
+                wrapMode: Text.WordWrap
+                font.italic: true
+                font.pixelSize: Theme.size.small
+                color: Theme.c.inkSoft
+                text: ({ critic: "A cup of 95 or more pays ten times over, and a café star", star: "Pays five times over, and signs a photo for the wall",
+                    office: "All to go, half as much again" })[root.vip] ?? ""
+            }
+            Flow { // a group's drinks
+                visible: root.group.length + root.made.length > 1
+                width: parent.width
+                spacing: 6
+                Repeater {
+                    model: root.made
+                    Rectangle {
+                        required property var modelData
+                        width: doneName.implicitWidth + 30
+                        height: 24
+                        radius: 12
+                        color: "transparent"
+                        border.width: 1
+                        border.color: Theme.c.sage
+                        MIcon {
+                            x: 6
+                            anchors.verticalCenter: parent.verticalCenter
+                            icon: "check"
+                            size: 14
+                            color: Theme.c.sage
+                        }
+                        Txt {
+                            id: doneName
+                            x: 22
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: K.drinkById[modelData.drink]?.name ?? ""
+                            font.pixelSize: Theme.size.small
+                            color: Theme.c.inkSoft
+                        }
+                    }
+                }
+                Repeater {
+                    model: root.group
+                    Tap {
+                        id: chip
+                        required property var modelData
+                        required property int index
+                        readonly property bool on: index === root.part
+                        width: chipName.implicitWidth + 18
+                        height: 24
+                        radius: 12
+                        tint: false
+                        onClicked: root.choose(index)
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: 12
+                            color: chip.on ? Theme.c.accent : chip.containsMouse ? Theme.c.raised : "transparent"
+                            border.width: chip.on ? 0 : 1
+                            border.color: Theme.c.brass
+                            Behavior on color { CAnim { duration: Theme.anim.fast } }
+                        }
+                        Txt {
+                            id: chipName
+                            anchors.centerIn: parent
+                            text: (K.drinkById[chip.modelData.drink]?.name ?? "") + " " + chip.modelData.size
+                            font.pixelSize: Theme.size.small
+                            font.weight: chip.on ? Font.DemiBold : Font.Medium
+                            color: chip.on ? Theme.c.accentInk : Theme.c.ink
+                        }
+                    }
+                }
             }
             Txt {
                 visible: !root.order
