@@ -175,6 +175,18 @@ function pay(st, drink, s) {
     const base = price(st) + (drinkById[drink]?.pay || 0) + (s >= TIP ? 2 + up(st, "tips") : 0);
     return base * renownMult(st);
 }
+// what an upgrade gives at level n, all of it, for the board
+function bonus(id, n) {
+    const st = { lv: { [id]: n } };
+    return {
+        sign: `a customer every ${Math.round(arrive(st) / 1000)} s`,
+        queue: `${line(st)} can wait`,
+        price: `${price(st)} beans a drink`,
+        tips: `a perfect cup tips ${2 + n}`,
+        training: n ? `apprentices ${15 * n}% faster` : "none yet",
+        card: n ? `+${10 * n}% without you` : "none yet"
+    }[id] ?? "";
+}
 function passiveMult(st) {
     return (1 + 0.1 * up(st, "card")) * renownMult(st);
 }

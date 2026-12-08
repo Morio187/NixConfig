@@ -165,7 +165,7 @@ Rectangle {
                     chalkSoft: root.chalkSoft
                     crema: root.crema
                     title: modelData.name
-                    note: modelData.line
+                    note: `${modelData.line} · now ${K.bonus(modelData.id, lv)}`
                     progress: lv / modelData.max
                     progressNote: `${lv} of ${modelData.max}`
                     cost: Svc.Counter.cost(modelData.id)

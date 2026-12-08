@@ -1,7 +1,7 @@
 // the counter's rules: orders, scoring, staff, upgrades and the run-on while nobody is there
 const fs = require("fs");
 const src = fs.readFileSync(__dirname + "/../../services/Counter.js", "utf8").replace(".pragma library", "");
-const C = new Function(src + "; return { dose, pullQuality, DOSE, GRIND, BASKET, order, score, stars, shot, pay, cost, genCost, boost, nextMile, price, line, arrive, level, menu, advance, apprenticeMs, apprenticePay, rate, perMinute, renownFor, drinkById, LINE, ARRIVE, TICK };")();
+const C = new Function(src + "; return { dose, pullQuality, DOSE, GRIND, BASKET, order, score, stars, shot, pay, cost, genCost, boost, nextMile, price, line, arrive, level, menu, advance, apprenticeMs, apprenticePay, rate, perMinute, renownFor, bonus, drinkById, LINE, ARRIVE, TICK };")();
 const eq = (a, b, m) => { if (a !== b) throw new Error(`${m || ""} ${a} !== ${b}`); };
 const near = (a, b, m) => { if (Math.abs(a - b) > 1e-6) throw new Error(`${m || ""} ${a} != ${b}`); };
 let seed = 7;
@@ -70,4 +70,10 @@ r = C.advance(h, 3 * C.TICK + 5, { gens: { grinder: 3 } }, rand, ["bird"]);
 near(r.beans, 0.3 * 30 / 60); eq(h.paidAt, 3 * C.TICK);
 // renown: the square root of all earned over 500
 eq(C.renownFor(499), 0); eq(C.renownFor(500), 1); eq(C.renownFor(8000), 4);
+
+// the board's current bonus per upgrade
+eq(C.bonus("sign", 0), "a customer every 60 s"); eq(C.bonus("sign", 1), "a customer every 51 s");
+eq(C.bonus("queue", 2), "14 can wait"); eq(C.bonus("price", 3), "8 beans a drink");
+eq(C.bonus("tips", 1), "a perfect cup tips 3"); eq(C.bonus("training", 2), "apprentices 30% faster");
+eq(C.bonus("card", 4), "+40% without you"); eq(C.bonus("training", 0), "none yet");
 console.log("counter ok");
