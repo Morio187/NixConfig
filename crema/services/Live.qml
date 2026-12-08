@@ -102,7 +102,11 @@ Singleton {
         { id: "regular", icon: "event_repeat", title: "Regular", sub: `Open 7 days in a row · best ${b.best}`, got: b.best >= 7 },
         { id: "rollback", icon: "history", title: "Second thoughts", sub: "Roll the system back once", got: b.rollback }
     ]
-    onBadgesChanged: {
+    property bool read: false // the save loads key by key (poured before told): a badge looks new until it is all in
+    onBadgesChanged: tell()
+    function tell(): void {
+        if (!read)
+            return;
         const fresh = badges.filter(x => x.got && !b.told.includes(x.id));
         if (fresh.length === 0)
             return;
@@ -130,8 +134,15 @@ Singleton {
         printErrors: false
         blockLoading: true
         // the day counts once the file is read: a visit before would be overwritten by the load
-        onLoaded: root.visit()
-        onLoadFailed: root.visit() // no card yet
+        onLoaded: {
+            root.read = true;
+            root.tell();
+            root.visit();
+        }
+        onLoadFailed: { // no card yet
+            root.read = true;
+            root.visit();
+        }
         adapter: JsonAdapter {
             id: b
             property int poured: 0
