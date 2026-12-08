@@ -51,7 +51,7 @@ const toppings = ["cocoa", "cinnamon"];
 
 // staff and kit: base price, beans a minute each (the apprentice serves the line instead)
 const gens = [
-    { id: "apprentice", name: "Apprentice", line: "Serves the line while you are away", base: 40, rate: 0 },
+    { id: "apprentice", name: "Apprentice", line: "Serves the back of the line, never the front", base: 40, rate: 0 },
     { id: "grinder", name: "Second grinder", line: "Grinds ahead for the takeaway crowd", base: 100, rate: 0.1 },
     { id: "tables", name: "Cafe table", line: "Somebody always sits at it", base: 500, rate: 0.4 },
     { id: "pastry", name: "Pastry case", line: "A croissant with every other cup", base: 2500, rate: 1.5 },
@@ -220,8 +220,8 @@ function advance(s, now, st, rand, kinds) {
                 s.line.push({ id: s.next++, kind: pick(kinds, rand), order: order(rand, lvl) });
         } else {
             s.apprAt = t;
-            if (s.line.length) {
-                s.line.shift();
+            if (s.line.length > 1) { // from the back of the line; the front one waits for you
+                s.line.pop();
                 beans += apprenticePay(st);
                 served++;
             }

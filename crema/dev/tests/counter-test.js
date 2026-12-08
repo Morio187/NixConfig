@@ -51,10 +51,18 @@ let r = C.advance(s, 3 * C.ARRIVE, {}, rand, ["bird"]);
 eq(s.line.length, 3); eq(r.beans, 0);
 C.advance(s, 60 * C.ARRIVE, {}, rand, ["bird"]);
 eq(s.line.length, C.LINE, "line full");
-// ten apprentices with a milestone serve two a minute, but only one comes in a minute: each pays a fifth of the price
+// ten apprentices with a milestone serve two a minute, but only one comes in a minute: each pays a fifth of the price.
+// They serve from the back and leave the front one for you, so one always waits
 const t = { line: [], arriveAt: 0, apprAt: 0, paidAt: 0, next: 0, served: 0 };
 r = C.advance(t, 60 * C.ARRIVE + 1, { gens: { apprentice: 10 } }, rand, ["bird"]);
-eq(r.served, 60, "apprentice served"); near(r.beans, 60); eq(t.line.length, 0);
+eq(r.served, 59, "apprentice served"); near(r.beans, 59); eq(t.line.length, 1); eq(t.line[0].id, 0, "the front one is left");
+// a full line: the back one goes, the front stays
+const one = { gens: { apprentice: 1 } }, T = 1e6;
+const f = { line: [{ id: 0 }, { id: 1 }, { id: 2 }], arriveAt: T, apprAt: T - C.apprenticeMs(one), paidAt: T, next: 3, served: 0 };
+C.advance(f, T + 1, one, rand, ["bird"]);
+eq(f.line.map(c => c.id).join(), "0,1", "back served, front kept");
+const g = { line: [{ id: 0 }], arriveAt: T, apprAt: T - C.apprenticeMs(one), paidAt: T, next: 1, served: 0 };
+eq(C.advance(g, T + 1, one, rand, ["bird"]).served, 0, "a lone customer is yours"); eq(g.line.length, 1);
 near(C.perMinute({ gens: { apprentice: 10 } }), 1);
 // the kit pays each tick, in fractions
 const h = { line: [], arriveAt: 0, apprAt: 0, paidAt: 0, next: 0, served: 0 };
