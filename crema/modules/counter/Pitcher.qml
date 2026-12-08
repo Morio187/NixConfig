@@ -15,6 +15,7 @@ Prop {
     property real temp: 5
     property real foam: 0
     property real aimTemp: 62
+    property real aimFoam: -1 // the foam the order wants, 0..1; < 0 none asked for
     property point wand
     signal steam(real depth, real dt)
 
@@ -62,6 +63,58 @@ Prop {
             if (root.steaming)
                 root.steam(a.y - root.surfaceY, (now - root.lastS) / 1000);
             root.lastS = now;
+        }
+    }
+
+    // the foam gauge beside it: how much the milk has stretched, bubbles on top, the order's foam marked in green
+    Item {
+        x: 2
+        y: 66
+        width: 9
+        height: 58
+        opacity: root.amount > 0.005 ? 1 : 0.35
+        Behavior on opacity { Anim { duration: Theme.anim.fast } }
+        Rectangle { // the track
+            anchors.fill: parent
+            radius: width / 2
+            color: "#40000000"
+            border.width: 1
+            border.color: "#8f877d"
+        }
+        Rectangle { // the foam so far
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 1
+            x: 1
+            width: parent.width - 2
+            height: Math.max(0, (parent.height - 2) * root.foam)
+            radius: width / 2
+            color: "#fbf8f2"
+            Behavior on height { Anim { duration: Theme.anim.fast } }
+        }
+        Rectangle { // the order's foam, a tenth either way
+            visible: root.aimFoam >= 0
+            x: -2
+            y: parent.height * (1 - Math.min(1, root.aimFoam + 0.1))
+            width: parent.width + 4
+            height: parent.height * (Math.min(1, root.aimFoam + 0.1) - Math.max(0, root.aimFoam - 0.1))
+            radius: 2
+            color: Qt.alpha(Theme.c.sage, 0.25)
+            border.width: 1.5
+            border.color: Theme.c.sage
+        }
+        Repeater { // bubbles: it is the foam one
+            model: [[0, 4, 4], [4, 0, 5], [5, 5, 3]]
+            Rectangle {
+                required property var modelData
+                x: modelData[0]
+                y: -9 + modelData[1]
+                width: modelData[2]
+                height: width
+                radius: width / 2
+                color: "transparent"
+                border.width: 1
+                border.color: "#cfc7bd"
+            }
         }
     }
 

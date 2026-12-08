@@ -483,6 +483,12 @@ Scope {
                             && p.y < glass.y + glass.mouthY && p.y > glass.y + glass.mouthY - 260;
                     }
 
+                    // how to steam, taped to the back of the counter above the cups
+                    SteamNote {
+                        x: 14
+                        y: desk.backY - 108 - height
+                    }
+
                     // ---- the back of the counter, behind the props: the cups that are not glasses, and the tray ----
                     readonly property real backY: floor - 180 // where the back row stands, a little smaller for being further
                     Row {
@@ -692,6 +698,7 @@ Scope {
                             temp: root.milkTemp
                             foam: root.milkFoam
                             aimTemp: root.order ? K.aim(root.order).temp : K.HOT
+                            aimFoam: root.order && K.drinkById[root.order.drink]?.liquid === "milk" && !K.drinkById[root.order.drink].iced ? K.aim(root.order).foam : -1
                             wand: Qt.point(machine.x + (machine.width - machine.artWidth) / 2 + 318, machine.y + 270)
                             over: pressed && amount > 0.005 && desk.mouthHas(spout)
                             onPressedChanged: desk.lifted = pressed ? pitcher : null
