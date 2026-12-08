@@ -1,0 +1,166 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.services as Svc // bare State would be QtQuick's State type
+import "Counter.js" as K
+import "Club.js" as C
+
+// The counter: the coffee game on the workspace left of 1 (modules/counter). The regulars queue at it, one a
+// minute to start; a drink made well enough pays K.pay beans. Staff and kit bought with beans keep it paying
+// while nobody is there, in fractions of a bean (bank) handed to the wardrobe whole; upgrades bring more
+// customers and better pay; a new cafe trades it all for renown. Everything runs from timestamps in
+// counter.json, so a reload or a night off picks up where the clock is; nothing here sends a notification.
+Singleton {
+    id: root
+
+    readonly property var line: a.line // [{ id, kind, order }], the front first
+    readonly property var st: ({ lv: a.lv, gens: a.gens, renown: a.renown }) // what K's rules read
+    readonly property int room: K.line(st)
+    readonly property int price: K.price(st)
+    readonly property int served: a.served
+    readonly property int byHand: a.byHand
+    readonly property int perfect: a.perfect
+    readonly property real earned: a.earned // in all, every cafe
+    readonly property real bank: a.bank // the fraction of a bean not yet handed over
+    readonly property int renown: a.renown
+    readonly property int renownNext: Math.max(0, K.renownFor(a.earned) - a.renown) // a new cafe would add this
+    readonly property int cafeLevel: K.level(a.served)
+    readonly property real perMinute: K.perMinute(st)
+    readonly property real nextAt: a.arriveAt + K.arrive(st) // ms the next customer comes, with room in the line
+    property bool loaded: false
+    property bool broken: false // counter.json would not parse: never written over
+    readonly property var kinds: C.visitors.filter(v => v.id !== "owl").map(v => v.id)
+
+    function level(id: string): int {
+        return a.lv[id] ?? 0;
+    }
+    function owned(id: string): int {
+        return a.gens[id] ?? 0;
+    }
+    function cost(id: string): int {
+        return K.upgradeById[id] ? K.cost(id, level(id)) : K.genCost(id, owned(id));
+    }
+    // an upgrade's next level, or one more of a kind of staff or kit
+    function buy(id: string): void {
+        const c = cost(id);
+        if (!loaded || broken || !c || !Svc.Wardrobe.spend(c))
+            return;
+        run(); // pay what is owed at the old rates first
+        if (K.upgradeById[id])
+            a.lv = Object.assign({}, a.lv, { [id]: level(id) + 1 });
+        else {
+            if (id === "apprentice" && !owned(id))
+                a.apprAt = Date.now(); // the first drink one interval from now
+            a.gens = Object.assign({}, a.gens, { [id]: owned(id) + 1 });
+        }
+        save();
+    }
+    // start over: staff, kit and upgrades go, the renown stays and grows
+    function newCafe(): void {
+        if (!loaded || broken || !renownNext)
+            return;
+        run();
+        a.renown += renownNext;
+        a.lv = {};
+        a.gens = {};
+        save();
+    }
+    // the barista hands customer id a cup: { score, stars, beans }; a cup that does not pass is handed back
+    function serve(id: int, cup: var): var {
+        const o = a.line.find(x => x.id === id);
+        if (!o)
+            return null;
+        const score = K.score(o.order, cup), beans = K.pay(st, o.order.drink, score);
+        if (beans) {
+            a.line = a.line.filter(x => x.id !== id);
+            a.served += 1;
+            a.byHand += 1;
+            if (score >= K.TIP)
+                a.perfect += 1;
+            earn(beans);
+            save();
+        }
+        return { score, stars: K.stars(score), beans };
+    }
+    function earn(n: real): void {
+        const b = a.bank + n, whole = Math.floor(b);
+        if (whole)
+            Svc.Wardrobe.earn(whole);
+        a.bank = b - whole;
+        a.earned += n;
+    }
+    function save(): void {
+        if (loaded && !broken)
+            file.writeAdapter();
+    }
+    // run the counter on to now; saved only when someone came or was served, or the kit paid
+    function run(): void {
+        if (!loaded || broken)
+            return;
+        const s = { line: a.line.slice(), arriveAt: a.arriveAt, apprAt: a.apprAt, paidAt: a.paidAt, next: a.next, served: a.served };
+        const r = K.advance(s, Date.now(), st, Math.random, kinds);
+        a.apprAt = s.apprAt;
+        if (s.next === a.next && !r.served && s.paidAt === a.paidAt && s.arriveAt === a.arriveAt)
+            return;
+        a.line = s.line;
+        a.arriveAt = s.arriveAt;
+        a.paidAt = s.paidAt;
+        a.next = s.next;
+        a.served += r.served;
+        if (r.beans)
+            earn(r.beans);
+        save();
+    }
+    function start(): void {
+        const now = Date.now();
+        if (!a.arriveAt) { // the first day: the first customer a few seconds in
+            a.arriveAt = now - K.ARRIVE + 3000;
+            a.apprAt = now;
+        }
+        if (!a.paidAt)
+            a.paidAt = now;
+        loaded = true; // after the whole file is in: the adapter fills key by key
+        run();
+    }
+
+    Timer {
+        running: root.loaded
+        interval: 1000
+        repeat: true
+        onTriggered: root.run()
+    }
+
+    FileView {
+        id: file
+        path: Svc.Vault.kept("counter.json")
+        printErrors: false // missing until the first customer
+        onLoadFailed: root.start()
+        onLoaded: {
+            try {
+                JSON.parse(text() || "{}");
+            } catch (e) {
+                root.broken = true;
+                return;
+            }
+            root.start();
+        }
+        adapter: JsonAdapter {
+            id: a
+            property var lv: ({}) // upgrade levels
+            property var gens: ({}) // staff and kit owned
+            property var line: []
+            property real arriveAt: 0
+            property real apprAt: 0
+            property real paidAt: 0
+            property int next: 0
+            property int served: 0
+            property int byHand: 0
+            property int perfect: 0
+            property real earned: 0
+            property real bank: 0
+            property int renown: 0
+        }
+    }
+}

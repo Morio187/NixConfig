@@ -1,0 +1,282 @@
+import QtQuick
+import qs.theme
+import qs.components
+import qs.services as Svc // bare State would be QtQuick's State type
+import "../../services/Counter.js" as K
+
+// The chalkboard on the café's wall: the shop. Staff & kit (bought again and again, each dearer, twice as good
+// at each milestone; the next kind shows once the one before is bought), upgrades (levels up to a top), and the
+// café itself (its level, the menu it opens, renown and a new café). Tap a line to buy it.
+Rectangle {
+    id: root
+
+    property int tab: 0
+    readonly property color chalk: Theme.espresso.ink
+    readonly property color chalkSoft: Theme.espresso.inkFaint
+    readonly property color crema: Theme.espresso.accent
+    readonly property int beans: Svc.Wardrobe.beans
+    // the staff and kit shown: all owned, and the next one after
+    readonly property int shown: {
+        let n = 1;
+        K.gens.forEach((g, i) => {
+            if (Svc.Counter.owned(g.id))
+                n = i + 2;
+        });
+        return Math.min(K.gens.length, Math.max(2, n));
+    }
+
+    radius: 6
+    color: "#2e2c2b"
+    border.width: 8
+    border.color: "#7a4a24" // the wooden frame
+
+    Column {
+        anchors.fill: parent
+        anchors.margins: 22
+        spacing: 12
+
+        // beans and what comes in a minute without anyone
+        Row {
+            width: parent.width
+            spacing: 8
+            CoffeeIcon {
+                anchors.verticalCenter: parent.verticalCenter
+                name: "bean"
+                size: 22
+                filled: true
+                color: root.crema
+                cutColor: root.color
+            }
+            Txt {
+                id: total
+                display: true
+                text: root.beans.toLocaleString(Qt.locale(), "f", 0)
+                font.pixelSize: Theme.size.large
+                color: root.chalk
+            }
+            Txt {
+                anchors.baseline: total.baseline
+                text: Svc.Counter.perMinute > 0 ? `+${Svc.Counter.perMinute.toFixed(1)} a minute` : "nothing yet without you"
+                color: root.chalkSoft
+            }
+        }
+
+        // the tabs, chalked, the open one underlined
+        Row {
+            spacing: 18
+            Repeater {
+                model: ["Staff & kit", "Upgrades", "The café"]
+                Tap {
+                    required property int index
+                    required property string modelData
+                    tint: false
+                    width: t.implicitWidth
+                    height: 28
+                    onClicked: root.tab = index
+                    Txt {
+                        id: t
+                        text: parent.modelData
+                        font.pixelSize: Theme.size.label
+                        font.weight: root.tab === parent.index ? Font.DemiBold : Font.Normal
+                        color: root.tab === parent.index || parent.containsMouse ? root.chalk : root.chalkSoft
+                    }
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        width: parent.width
+                        height: 2
+                        radius: 1
+                        color: root.crema
+                        opacity: root.tab === parent.index ? 1 : 0
+                        Behavior on opacity { Anim { duration: Theme.anim.fast } }
+                    }
+                }
+            }
+        }
+        Rectangle {
+            width: parent.width
+            height: 1
+            color: root.chalkSoft
+            opacity: 0.4
+        }
+
+        // the open tab, scrolling when it is longer than the board
+        Flickable {
+            id: page
+            width: parent.width
+            height: root.height - 44 - y
+            clip: true
+            contentHeight: [staff, ups, cafe][root.tab].implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
+            Connections {
+                target: root
+                function onTabChanged(): void {
+                    page.contentY = 0;
+                }
+            }
+
+        // ---- staff and kit ----
+        Column {
+            id: staff
+            visible: root.tab === 0
+            width: parent.width
+            spacing: 4
+            Repeater {
+                model: K.gens.slice(0, root.shown)
+                BoardLine {
+                    required property var modelData
+                    readonly property int n: Svc.Counter.owned(modelData.id)
+                    readonly property int mile: K.nextMile(n)
+                    width: parent.width
+                    chalk: root.chalk
+                    chalkSoft: root.chalkSoft
+                    crema: root.crema
+                    title: modelData.name + (n ? `  ×${n}` : "")
+                    note: modelData.rate ? `${modelData.line} · ${(modelData.rate * K.boost(n)).toFixed(1)} beans a minute each`
+                        : `${modelData.line} · ${(60000 / K.APPR * K.boost(n)).toFixed(2)} drinks a minute each`
+                    progress: mile ? n / mile : 1
+                    progressNote: mile ? `twice as good at ${mile}` : "every milestone reached"
+                    cost: Svc.Counter.cost(modelData.id)
+                    afford: root.beans >= cost
+                    onClicked: Svc.Counter.buy(modelData.id)
+                }
+            }
+            Txt {
+                visible: root.shown < K.gens.length
+                topPadding: 6
+                text: "Buy the last one to see what comes next"
+                font.italic: true
+                color: root.chalkSoft
+            }
+        }
+
+        // ---- upgrades ----
+        Column {
+            id: ups
+            visible: root.tab === 1
+            width: parent.width
+            spacing: 4
+            Repeater {
+                model: K.upgrades
+                BoardLine {
+                    required property var modelData
+                    readonly property int lv: Svc.Counter.level(modelData.id)
+                    width: parent.width
+                    chalk: root.chalk
+                    chalkSoft: root.chalkSoft
+                    crema: root.crema
+                    title: modelData.name
+                    note: modelData.line
+                    progress: lv / modelData.max
+                    progressNote: `${lv} of ${modelData.max}`
+                    cost: Svc.Counter.cost(modelData.id)
+                    afford: root.beans >= cost
+                    onClicked: Svc.Counter.buy(modelData.id)
+                }
+            }
+        }
+
+        // ---- the café: its level, the menu, renown ----
+        Column {
+            id: cafe
+            visible: root.tab === 2
+            width: parent.width
+            spacing: 10
+            readonly property int lvl: Svc.Counter.cafeLevel
+            readonly property int nextAt: K.LEVELS[lvl + 1] ?? 0
+
+            Txt {
+                display: true
+                text: `A level ${parent.lvl + 1} café`
+                font.pixelSize: Theme.size.title
+                color: root.chalk
+            }
+            Txt {
+                text: parent.nextAt ? `${Svc.Counter.served} drinks served · the next level at ${parent.nextAt}` : `${Svc.Counter.served} drinks served · the top level`
+                color: root.chalkSoft
+            }
+            Flow {
+                width: parent.width
+                spacing: 8
+                Repeater {
+                    model: K.drinks
+                    Rectangle {
+                        required property var modelData
+                        readonly property bool open: modelData.lvl <= Svc.Counter.cafeLevel
+                        width: dn.implicitWidth + 20
+                        height: 26
+                        radius: 13
+                        color: "transparent"
+                        border.width: 1
+                        border.color: open ? root.chalk : root.chalkSoft
+                        opacity: open ? 1 : 0.55
+                        Txt {
+                            id: dn
+                            anchors.centerIn: parent
+                            text: parent.open ? parent.modelData.name + (parent.modelData.pay ? ` +${parent.modelData.pay}` : "")
+                                : `${parent.modelData.name} · level ${parent.modelData.lvl + 1}`
+                            font.pixelSize: Theme.size.small
+                            color: parent.open ? root.chalk : root.chalkSoft
+                        }
+                    }
+                }
+            }
+            Rectangle {
+                width: parent.width
+                height: 1
+                color: root.chalkSoft
+                opacity: 0.4
+            }
+            Txt {
+                display: true
+                text: Svc.Counter.renown ? `Renown ${Svc.Counter.renown}: everything pays ${Svc.Counter.renown * 10}% more` : "No renown yet"
+                font.pixelSize: Theme.size.label
+                color: root.chalk
+            }
+            Txt {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: "A new café starts over without staff, kit or upgrades, and keeps the beans, the menu and the renown. Each point of renown pays 10% more on everything, for good."
+                color: root.chalkSoft
+            }
+            Tap {
+                id: fresh
+                property bool sure: false
+                enabled: Svc.Counter.renownNext > 0
+                tint: false
+                width: parent.width
+                height: 40
+                radius: Theme.radius
+                onClicked: {
+                    if (!sure) {
+                        sure = true;
+                        unsure.restart();
+                        return;
+                    }
+                    sure = false;
+                    Svc.Counter.newCafe();
+                }
+                Timer {
+                    id: unsure
+                    interval: 3000
+                    onTriggered: fresh.sure = false
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Theme.radius
+                    color: fresh.sure ? root.crema : "transparent"
+                    border.width: 2
+                    border.color: root.crema
+                    Behavior on color { CAnim { duration: Theme.anim.fast } }
+                }
+                Txt {
+                    anchors.centerIn: parent
+                    text: !fresh.enabled ? "Earn more to open a new café"
+                        : fresh.sure ? "Tap again to start over" : `Open a new café: +${Svc.Counter.renownNext} renown`
+                    font.weight: Font.DemiBold
+                    color: fresh.sure ? Theme.espresso.accentInk : root.chalk
+                }
+            }
+        }
+        }
+    }
+}

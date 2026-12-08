@@ -13,7 +13,7 @@ import "Vault.js" as V
 Singleton {
     id: root
 
-    readonly property var names: ["club.json", "wardrobe.json", "badges.json", "prefs.json", "receipt.json", "regulars.json", "notes.json", "tables.json", "loyalty", "napkin.txt"]
+    readonly property var names: ["club.json", "wardrobe.json", "badges.json", "prefs.json", "receipt.json", "regulars.json", "notes.json", "tables.json", "loyalty", "napkin.txt", "counter.json"]
     readonly property string keyPath: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/crema/save.key"
     readonly property var box: ({ saved: null, gone: {} }) // saved: { name: text } from save.enc, read on first use
     property bool locked: false // save.enc is there but the key does not open it: never written over

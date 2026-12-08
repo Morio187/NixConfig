@@ -90,17 +90,45 @@ create_bind(
     "Shell: Restart crema"
 )
 
+-- crema's counter: the coffee game on a workspace of its own, left of 1; there and back again
+local function counter()
+    local ws = hl.get_active_workspace()
+    if ws and ws.name == "counter" then
+        hl.dispatch(hl.dsp.focus({ workspace = "previous" }))
+    else
+        hl.dispatch(hl.dsp.focus({ workspace = "name:counter" }))
+    end
+end
+create_bind(extend_keybind(vars.kbGoToWs, 0), counter, nil, "Workspaces: The counter")
+
 for i = 1, 10 do
     local key = i % 10 -- 10 maps to key 0
-    create_bind(extend_keybind(vars.kbGoToWs, key), fn.wsaction("focus", "", i), nil, "Workspaces: Go to workspace")
+    if i < 10 then -- key 0 is the counter's
+        create_bind(extend_keybind(vars.kbGoToWs, key), fn.wsaction("focus", "", i), nil, "Workspaces: Go to workspace")
+    end
     create_bind(extend_keybind(vars.kbMoveWinToWs, key), fn.wsaction("move", "", i), nil, "Workspaces: Move window to workspace")
     create_bind(extend_keybind(vars.kbGoToWsGroup, key), fn.wsaction("focus", "group", i), nil, "Workspaces: Go to workspace group")
     create_bind(extend_keybind(vars.kbMoveWinToWsGroup, key), fn.wsaction("move", "group", i), nil, "Workspaces: Move window to group")
 end
 
 -- Go to workspace -1/+1
-create_bind(vars.kbPrevWs, hl.dsp.focus({ workspace = "-1" }), repeating_unless_mouse, "Workspaces: Previous workspace")
-create_bind(vars.kbNextWs, hl.dsp.focus({ workspace = "+1" }), repeating_unless_mouse, "Workspaces: Next workspace")
+-- left of 1 is the counter; right of the counter is 1
+create_bind(vars.kbPrevWs, function()
+    local ws = hl.get_active_workspace()
+    if ws and ws.id == 1 then
+        hl.dispatch(hl.dsp.focus({ workspace = "name:counter" }))
+    elseif ws and ws.id > 1 then
+        hl.dispatch(hl.dsp.focus({ workspace = "-1" }))
+    end
+end, repeating_unless_mouse, "Workspaces: Previous workspace")
+create_bind(vars.kbNextWs, function()
+    local ws = hl.get_active_workspace()
+    if ws and ws.id < 1 then
+        hl.dispatch(hl.dsp.focus({ workspace = 1 }))
+    else
+        hl.dispatch(hl.dsp.focus({ workspace = "+1" }))
+    end
+end, repeating_unless_mouse, "Workspaces: Next workspace")
 
 -- Go to workspace group -1/+1
 create_bind(vars.kbPrevWsGroup, hl.dsp.focus({ workspace = "-10" }), repeating_unless_mouse, "Workspaces: Previous group")

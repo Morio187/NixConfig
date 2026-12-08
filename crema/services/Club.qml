@@ -49,8 +49,8 @@ Singleton {
     readonly property var letters: a.letters
     readonly property var found: a.found // secret skin id: the day it turned up
     readonly property int jar: a.jar // beans in the bean jar
-    readonly property int jarFresh: a.jarFresh // of those, put in since Monday: they grow from next Monday on
-    readonly property int jarNext: C.jarPay(a.jar - a.jarFresh) // what this Monday adds
+    readonly property int jarFresh: a.jarFresh // of those, put in today: they grow from tomorrow on
+    readonly property int jarNext: C.jarPay(a.jar - a.jarFresh) // what tomorrow adds
     readonly property int unread: a.letters.filter(l => !l.read).length
     readonly property int holidayPrice: 40 - boost.holiday // the gifts take some off
     readonly property var streakSteps: C.streak // { day, tins }
@@ -483,6 +483,7 @@ Singleton {
         }
         streakTins();
         holidayTins();
+        jarDaily();
         week();
         daily();
     }
@@ -509,6 +510,20 @@ Singleton {
                 Svc.Notifs.fake(`A ${h.name} tin came in`, `One a day while it lasts. Its 100 skins only come in these.`, "Café club", clubLink("tins"));
             }
     }
+    // a new day: the jar pays on what sat in it since yesterday (one day's worth, however long the shell was off),
+    // counted toward the week's receipt
+    function jarDaily(): void {
+        if (a.jarDay === day)
+            return;
+        if (a.jarDay) {
+            const n = jarNext;
+            a.jar += n;
+            a.jarWeek += n;
+        }
+        a.jarDay = day;
+        a.jarFresh = 0;
+        Qt.callLater(save);
+    }
     // a new week prints last week's receipt
     function week(): void {
         const d = new Date(today), mon = Qt.formatDate(new Date(d.setDate(d.getDate() - (d.getDay() + 6) % 7)), "yyyy-MM-dd");
@@ -527,9 +542,8 @@ Singleton {
         }
         if (a.week === mon)
             return;
-        const interest = jarNext; // last week's, so it goes on last week's receipt
-        a.jar += interest;
-        a.jarFresh = 0;
+        const interest = a.jarWeek; // what the jar paid last week, on last week's receipt
+        a.jarWeek = 0;
         const keys = ["opened", "count", "shinies", "pets", "visitors", "earned", "deskHours", "level", "catLevel", "ach", "sets"];
         const now = {};
         keys.forEach(k => now[k] = stats[k] ?? 0);
@@ -553,6 +567,7 @@ Singleton {
     onReadyChanged: if (ready) Qt.callLater(() => {
         streakTins();
         holidayTins();
+        jarDaily();
         week();
         daily();
         settle();
@@ -601,6 +616,8 @@ Singleton {
             property var questPaid: []
             property int jar: 0
             property int jarFresh: 0
+            property string jarDay: ""
+            property int jarWeek: 0
             property string orderDay: "" // the day today's order was printed
             property string orderId: ""
             property int orderBase: 0 // its stat then

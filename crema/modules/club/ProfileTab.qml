@@ -203,7 +203,7 @@ ColumnLayout {
         JarIcon {
             x: 24
             anchors.verticalCenter: parent.verticalCenter
-            frac: Svc.Club.jar / 3000 // full where the 300-bean cap starts
+            frac: Svc.Club.jar / 3000 // full where the 30-bean cap starts
         }
         ColumnLayout {
             id: jar
@@ -223,7 +223,7 @@ ColumnLayout {
                 }
                 Txt {
                     visible: Svc.Club.jarNext > 0
-                    text: `+${Svc.Club.jarNext} on Monday`
+                    text: `+${Svc.Club.jarNext} tomorrow`
                     color: Theme.c.accent
                     font.weight: Font.Medium
                     font.features: { "tnum": 1 }
@@ -231,8 +231,8 @@ ColumnLayout {
             }
             Txt {
                 Layout.fillWidth: true
-                text: "Each Monday the beans that sat in it all week grow 10%, up to 300. Take them out whenever you like."
-                    + (Svc.Club.jarFresh ? ` The ${root.fmt(Svc.Club.jarFresh)} put in this week sit out Monday's payout.` : "")
+                text: "Each day the beans that sat in it since yesterday grow 1%, up to 30. Take them out whenever you like."
+                    + (Svc.Club.jarFresh ? ` The ${root.fmt(Svc.Club.jarFresh)} put in today start growing tomorrow.` : "")
                 color: Theme.c.inkSoft
                 font.pixelSize: Theme.size.small
                 font.features: { "tnum": 1 }

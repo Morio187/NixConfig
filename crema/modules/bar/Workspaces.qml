@@ -28,6 +28,50 @@ Row {
             Hyprland.dispatch(`hl.dsp.focus({ workspace = ${n} })`);
     }
 
+    // the counter (modules/counter), left of 1: a cup, and how many wait in its line
+    Tap {
+        id: counter
+        readonly property bool focused: Hyprland.focusedWorkspace?.name === "counter"
+        readonly property int waiting: Svc.Counter.line.length
+        width: 26
+        height: Theme.barHeight - 8
+        onClicked: if (!focused) Hyprland.dispatch(`hl.dsp.focus({ workspace = "name:counter" })`)
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 1
+            radius: Theme.radiusSmall
+            color: Theme.c.accentSoft
+            opacity: counter.focused ? 1 : 0
+            z: -1
+            Behavior on opacity { Anim { duration: Theme.anim.fast } }
+        }
+        CoffeeIcon {
+            x: 4
+            anchors.verticalCenter: parent.verticalCenter
+            name: "cup"
+            size: 18
+            filled: counter.focused
+            color: counter.focused ? (Theme.dark ? Theme.c.accent : Theme.c.ink) : Theme.c.inkSoft
+            cutColor: Theme.c.accentInk
+        }
+        Rectangle {
+            visible: counter.waiting > 0
+            x: parent.width - width + 2
+            y: 2
+            width: Math.max(14, n.implicitWidth + 6)
+            height: 14
+            radius: 7
+            color: counter.waiting >= Svc.Counter.room ? Theme.c.cherry : Theme.c.accent
+            Txt {
+                id: n
+                anchors.centerIn: parent
+                text: counter.waiting
+                font.pixelSize: 9
+                color: Theme.c.accentInk
+            }
+        }
+    }
+
     Repeater {
         model: root.count
 

@@ -1,0 +1,237 @@
+import QtQuick
+import QtQuick.Shapes
+import qs.theme
+import qs.components
+import "../../services/Counter.js" as K
+
+// The espresso machine: with a weighed handle locked in (GrindStation), hold it and the pressure needle sweeps up
+// and back; let go inside the green for a good shot (pulled gives where it stopped, 0..1). The cup being made
+// stands on its drip tray (put it inside, at trayX / trayY). A second machine bought
+// on the board shows as a second group head.
+Prop {
+    id: root
+
+    property bool ready: true // a cup on the tray with room, a weighed handle locked in
+    property bool locked: false // the handle is in the first group head
+    property bool twin: false // the second group head
+    property string hint: "" // why it will not pull, shown on the tag
+    signal pulled(real g)
+
+    property real g: 0 // where the needle is, 0..1
+    property real t0: 0
+    readonly property bool pulling: sweep.running
+    readonly property real headX: twin ? 120 : 170 // the group head the cup stands under
+    readonly property real trayX: headX
+    readonly property real trayY: 328
+
+    label: pulling ? "Let go in the green" : hint || "Hold to pull a shot"
+    artWidth: 340
+    artHeight: 360
+    scale: 1 // too big to dip; the handle turns instead
+
+    Timer {
+        id: sweep
+        interval: 16
+        repeat: true
+        // one sweep up and back each 1.6 s
+        onTriggered: {
+            const t = ((Date.now() - root.t0) / 800) % 2;
+            root.g = t < 1 ? t : 2 - t;
+        }
+    }
+    onPressed: {
+        if (!ready)
+            return;
+        t0 = Date.now();
+        g = 0;
+        sweep.start();
+    }
+    onReleased: {
+        if (!sweep.running)
+            return;
+        sweep.stop();
+        pulled(g);
+    }
+    onCanceled: sweep.stop()
+
+    // the body: brushed steel, with the cup warmer on top
+    Rectangle {
+        y: 12
+        width: parent.width
+        height: parent.height - 12
+        radius: 10
+        gradient: Gradient {
+            GradientStop { position: 0; color: "#ddd6cb" }
+            GradientStop { position: 1; color: "#a49b8f" }
+        }
+        border.width: 1
+        border.color: "#7d746a"
+    }
+    Rectangle { // side panels in the house colour
+        x: 10
+        y: 40
+        width: 28
+        height: 260
+        radius: 6
+        color: Theme.c.accent
+    }
+    Rectangle {
+        x: parent.width - 38
+        y: 40
+        width: 28
+        height: 260
+        radius: 6
+        color: Theme.c.accent
+    }
+    Rectangle { // the warmer rail, two cups on it
+        x: 30
+        width: parent.width - 60
+        height: 14
+        radius: 4
+        color: "#6f675e"
+    }
+    Repeater {
+        model: 2
+        Rectangle {
+            required property int index
+            x: 70 + index * 150
+            y: -20
+            width: 34
+            height: 22
+            radius: 6
+            color: "#f6f0e6"
+            border.width: 1
+            border.color: "#b9a78f"
+        }
+    }
+
+    // the recess the cup stands in
+    Rectangle {
+        x: 46
+        y: 132
+        width: parent.width - 92
+        height: 200
+        radius: 6
+        color: "#4a433d"
+    }
+
+    // the pressure gauge
+    Item {
+        id: dial
+        x: (root.artWidth - width) / 2
+        y: 30
+        width: 84
+        height: 84
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            color: "#f6f0e6"
+            border.width: 4
+            border.color: "#8a7a5e"
+        }
+        Shape {
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath { // the dial's span, then the green where a shot comes out right
+                fillColor: "transparent"
+                strokeColor: "#cdbfa8"
+                strokeWidth: 6
+                capStyle: ShapePath.RoundCap
+                PathAngleArc { centerX: 42; centerY: 42; radiusX: 30; radiusY: 30; startAngle: -210; sweepAngle: 240 }
+            }
+            ShapePath {
+                fillColor: "transparent"
+                strokeColor: Theme.c.sage
+                strokeWidth: 6
+                capStyle: ShapePath.FlatCap
+                PathAngleArc {
+                    centerX: 42; centerY: 42; radiusX: 30; radiusY: 30
+                    startAngle: -210 + 240 * K.SWEET[0]
+                    sweepAngle: 240 * (K.SWEET[1] - K.SWEET[0])
+                }
+            }
+        }
+        Rectangle { // the needle, resting at zero when nobody pulls
+            x: 42 - 1.5
+            y: 42 - 30
+            width: 3
+            height: 32
+            radius: 1.5
+            color: "#3a271a"
+            transformOrigin: Item.Bottom
+            rotation: -120 + 240 * (root.pulling ? root.g : 0)
+        }
+        Rectangle {
+            anchors.centerIn: parent
+            width: 10
+            height: 10
+            radius: 5
+            color: "#3a271a"
+        }
+    }
+
+    // the group heads and the portafilter in the first
+    Repeater {
+        model: root.twin ? [120, 220] : [170]
+        Rectangle {
+            required property real modelData
+            x: modelData - 34
+            y: 132
+            width: 68
+            height: 26
+            radius: 6
+            color: "#3a3532"
+            Rectangle { // the spout
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: parent.bottom
+                width: 22
+                height: 10
+                radius: 3
+                color: "#2a2523"
+            }
+        }
+    }
+    Rectangle { // the handle, once locked in, turning a little while it pulls
+        visible: root.locked
+        x: root.headX - 112
+        y: 140
+        width: 84
+        height: 14
+        radius: 7
+        color: "#2a2523"
+        transformOrigin: Item.Right
+        rotation: root.pulling ? -10 : 0
+        Behavior on rotation { Anim { duration: Theme.anim.fast } }
+    }
+    Rectangle { // the shot running into the cup
+        x: root.headX - 2
+        y: 168
+        width: 4
+        height: root.pulling ? 150 : 0
+        color: Theme.c.liquid
+        Behavior on height { Anim { duration: Theme.anim.fast } }
+    }
+
+    // the drip tray
+    Rectangle {
+        x: 46
+        y: root.trayY
+        width: parent.width - 92
+        height: 14
+        radius: 3
+        color: "#5b534b"
+        Row {
+            anchors.centerIn: parent
+            spacing: 6
+            Repeater {
+                model: 22
+                Rectangle {
+                    width: 4
+                    height: 6
+                    radius: 1
+                    color: "#3a3532"
+                }
+            }
+        }
+    }
+}
