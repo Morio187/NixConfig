@@ -45,7 +45,7 @@ Scope {
     property real fill: 0
     property string syrup: ""
     property string topping: ""
-    property var cupAt: "tray" // under the machine's spout, or where on the counter (x)
+    property var cupAt: "tray" // under the machine's spout, or where on the counter (a point: left, foot)
     readonly property var cup: ({ size, shots, liquid, fill, syrup, topping })
     // the handle: grams ground into it on the scale, locked into the machine, its puck spent by a pull
     property real grams: 0
@@ -259,12 +259,15 @@ Scope {
                         dragX = p.x - grabX;
                         dragY = p.y - grabY;
                     }
-                    // let go near the spout, it goes on the tray; anywhere else, down on the counter
+                    // let go near the spout, it goes on the tray; anywhere else, it stands where it is let go, between
+                    // the near edge and the far lip of the worktop
                     function drop(): void {
                         if (!held)
                             return;
                         const cx = dragX + glass.width / 2, by = dragY + glass.height;
-                        root.cupAt = Math.abs(cx - tray.x) < 70 && Math.abs(by - tray.y) < 120 ? "tray" : Math.max(0, Math.min(width - glass.width, dragX));
+                        const back = mapFromItem(stage, 0, stage.roomH + 14).y;
+                        root.cupAt = Math.abs(cx - tray.x) < 70 && Math.abs(by - tray.y) < 120 ? "tray"
+                            : Qt.point(Math.max(0, Math.min(width - glass.width, dragX)), Math.max(back, Math.min(floor, by)));
                         held = false;
                     }
                     function mouthHas(p: point): bool {
@@ -431,8 +434,8 @@ Scope {
                         syrup: root.syrup
                         topping: root.topping
                         target: root.up?.order.liquid ? K.drinkById[root.up.order.drink].fill : -1
-                        readonly property real restX: root.cupAt === "tray" ? desk.tray.x - width / 2 : root.cupAt
-                        readonly property real restY: (root.cupAt === "tray" ? desk.tray.y : desk.floor) - height
+                        readonly property real restX: root.cupAt === "tray" ? desk.tray.x - width / 2 : root.cupAt.x
+                        readonly property real restY: (root.cupAt === "tray" ? desk.tray.y : root.cupAt.y) - height
                         x: desk.held ? desk.dragX : restX
                         y: desk.held ? desk.dragY : restY
                         // it follows the pointer at once, and settles where it is let go
