@@ -7,7 +7,7 @@ import "../../services/Counter.js" as K
 // The chalkboard on the café's wall: the shop. Staff & kit (bought again and again, each dearer, twice as good
 // at each milestone; the next kind shows once the one before is bought), upgrades (levels up to a top), the
 // café itself (its level, the menu it opens, renown and a new café), and its decor (wallpaper, floor, lamps,
-// shelf: bought once, then put up for free). Tap a line to buy it.
+// shelf: bought once, then put up for free), and the renown perks (PerkTree). Tap a line to buy it.
 Rectangle {
     id: root
 
@@ -64,9 +64,9 @@ Rectangle {
 
         // the tabs, chalked, the open one underlined
         Row {
-            spacing: 18
+            spacing: 14
             Repeater {
-                model: ["Staff & kit", "Upgrades", "The café", "Decor"]
+                model: ["Staff & kit", "Upgrades", "The café", "Decor", "Renown"]
                 Tap {
                     required property int index
                     required property string modelData
@@ -106,7 +106,7 @@ Rectangle {
             width: parent.width
             height: root.height - 44 - y
             clip: true
-            contentHeight: [staff, ups, cafe, decor][root.tab].implicitHeight
+            contentHeight: [staff, ups, cafe, decor, perkTree][root.tab].implicitHeight
             boundsBehavior: Flickable.StopAtBounds
             Connections {
                 target: root
@@ -260,7 +260,7 @@ Rectangle {
             Txt {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: "A new café starts over without staff, kit or upgrades, and keeps the beans, the menu, the renown and the wall of fame. Each point of renown pays 10% more on everything, for good."
+                text: "A new café starts over without staff, kit or upgrades, and keeps the beans, the menu, the renown, the perks and the wall of fame. Each point of renown pays 10% more on everything, for good, and buys a perk on the Renown tab."
                 color: root.chalkSoft
             }
             Tap {
@@ -345,6 +345,16 @@ Rectangle {
                     }
                 }
             }
+        }
+
+        // ---- renown perks ----
+        PerkTree {
+            id: perkTree
+            visible: root.tab === 4
+            width: parent.width
+            chalk: root.chalk
+            chalkSoft: root.chalkSoft
+            crema: root.crema
         }
         }
     }

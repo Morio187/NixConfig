@@ -21,7 +21,7 @@ Singleton {
     readonly property int stars: a.stars
     readonly property var stock: a.stock // what is left in each hopper and carton, 0..1 (K.RESTOCK's keys); missing is full
     readonly property var photos: a.photos // [{ kind, at }], the famous guests served
-    readonly property var st: ({ lv: a.lv, gens: a.gens, renown: a.renown }) // what K's rules read
+    readonly property var st: ({ lv: a.lv, gens: a.gens, renown: a.renown, perks: a.perks }) // what K's rules read
     readonly property int room: K.line(st)
     readonly property int price: K.price(st)
     readonly property int served: a.served
@@ -30,6 +30,8 @@ Singleton {
     readonly property real earned: a.earned // in all, every cafe
     readonly property real bank: a.bank // the fraction of a bean not yet handed over
     readonly property int renown: a.renown
+    readonly property var perks: a.perks // the renown perks bought (K.perks)
+    readonly property int perkPoints: K.perkPoints(st) // renown not yet spent on one
     readonly property int renownNext: Math.max(0, K.renownFor(a.earned) - a.renown) // a new cafe would add this
     readonly property int cafeLevel: K.level(a.served)
     readonly property real perMinute: K.perMinute(st)
@@ -106,14 +108,23 @@ Singleton {
         a.stock = Object.assign({}, a.stock, { [k]: 1 });
         save();
     }
-    // start over: staff, kit and upgrades go, the renown stays and grows
+    // start over: staff, kit and upgrades go, the renown stays and grows (old friends: an apprentice stays on)
     function newCafe(): void {
         if (!loaded || broken || !renownNext)
             return;
         run();
         a.renown += renownNext;
         a.lv = {};
-        a.gens = {};
+        a.gens = K.perk(st, "friends") ? { apprentice: 1 } : {};
+        a.apprAt = Date.now();
+        save();
+    }
+    // a renown perk, for good: open when the one before it in its branch is owned and the renown not spent covers it
+    function buyPerk(id: string): void {
+        if (!loaded || broken || K.perkState(st, id) !== "open")
+            return;
+        run(); // pay what is owed at the old rates first
+        a.perks = a.perks.concat([id]);
         save();
     }
     // the barista hands customer id a cup, for the drink of theirs it is closest to: { score, stars, beans, left,
@@ -130,6 +141,10 @@ Singleton {
         a.byHand += 1;
         if (m.score >= K.TIP)
             a.perfect += 1;
+        if (fest)
+            Svc.Club.count("cFest", 1);
+        if (K.drinkById[o.drink]?.season)
+            Svc.Club.count("cSeason", 1);
         const made = (c.made ?? []).concat([Object.assign({ drink: o.drink, score: m.score }, cup)]);
         const left = os.filter((x, i) => i !== m.i), owed = (c.owed ?? 0) + beans;
         if (left.length) {
@@ -143,6 +158,10 @@ Singleton {
             a.stars += 1;
         if (c.vip === "star")
             a.photos = a.photos.concat([{ kind: c.kind, at: Date.now() }]);
+        if (c.vip === "office")
+            Svc.Club.count("cOffices", 1);
+        else if (made.length > 1)
+            Svc.Club.count("cGroups", 1);
         earn(owed);
         save();
         return { score: all, stars: K.stars(all), beans: owed, left: 0, vip: c.vip ?? "", rave, drinks: made.length };
@@ -155,8 +174,19 @@ Singleton {
         a.earned += n;
     }
     function save(): void {
-        if (loaded && !broken)
+        if (loaded && !broken) {
             file.writeAdapter();
+            tell();
+        }
+    }
+    // what the club's counter achievements read; set to the count, so none can count twice
+    function tell(): void {
+        if (!Svc.Club.loaded)
+            return;
+        const c = { cServed: a.served, cPerfect: a.perfect, cRaves: a.stars, cPhotos: a.photos.length, cRenown: a.renown,
+            cLevel: cafeLevel + 1, cDecor: a.decorOwned.length, cPerks: a.perks.length };
+        for (const k in c)
+            Svc.Club.count(k, c[k], true);
     }
     // run the counter on to now; saved only when someone came or was served, or the kit paid
     function run(): void {
@@ -187,6 +217,7 @@ Singleton {
             a.paidAt = now;
         loaded = true; // after the whole file is in: the adapter fills key by key
         run();
+        tell(); // what was earned before the club counted it
     }
 
     Timer {
@@ -231,6 +262,7 @@ Singleton {
             property var stock: ({})
             property var decor: ({})
             property var decorOwned: []
+            property var perks: []
         }
     }
 }

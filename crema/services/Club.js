@@ -147,6 +147,20 @@ ladder("toyPlays", [1, 25, 100, 500, 2000], ["Playtime", "Toy box", "Play date",
 ladder("flings", [1, 25, 100, 500], ["Fetch!", "Throw it again", "Long toss", "Catapult"], "Fling a toy for the cat # times");
 ladder("lasers", [10, 100, 1000], ["Red dot", "Dot com", "Laser focus"], "Send the cat after the laser # times");
 ladder("treats", [1, 10, 50, 250], ["Snack time", "Treat yourself", "Fish Friday", "Spoilt for fish"], "Give the cat # treats");
+// the counter (Counter.qml sets these; cBats from CounterPlace)
+ladder("cServed", [10, 100, 500, 2500, 10000], ["Open for business", "Morning rush", "Steady trade", "Bustling", "Ten thousand cups"], "Serve # drinks at the counter");
+ladder("cPerfect", [1, 25, 100, 500], ["Nailed it", "Latte artist", "Precision pour", "Master of the bar"], "Make # perfect cups");
+ladder("cRaves", [1, 3, 10], ["A good review", "Critics' darling", "Five-star café"], "Earn # stars from the critic");
+ladder("cPhotos", [1, 5, 15], ["Signed and framed", "Wall of fame", "Where the stars drink"], "Serve # famous guests");
+ladder("cGroups", [1, 25, 100], ["Table for four", "A round of coffees", "Party of many"], "Serve # groups");
+ladder("cOffices", [1, 10, 50], ["Office run", "Coffee for the meeting", "Catering contract"], "Fill # office orders");
+ladder("cLevel", [3, 5, 8], ["Growing café", "Neighbourhood café", "The full menu"], "Reach café level #");
+ladder("cRenown", [1, 5, 10, 18], ["A fresh start", "Known in town", "Renowned", "The talk of the town"], "Earn # renown");
+ladder("cPerks", [1, 9], ["Perk of the job", "Every perk going"], "Own # counter perks");
+ladder("cDecor", [1, 5, 13], ["Fresh coat", "Feathering the nest", "Showroom"], "Buy # pieces of café decor");
+ladder("cFest", [1, 50], ["Festival goer", "Festival veteran"], "Serve # drinks on a festival weekend");
+ladder("cSeason", [1, 50], ["Seasonal special", "Taste of the season"], "Serve # seasonal drinks");
+ladder("cBats", [1, 10], ["Nudge nudge", "Paws off the counter"], "Watch the cat bat a glass # times");
 add("placeAll", "Every trick in the book", "Play with a toy, fling one, use the laser and give a treat in one visit", "placeAll", 1, 2);
 add("placeRain", "Rainy day in", "Visit the cat's place while it rains", "placeRain", 1, 1);
 add("placeSnow", "Snowed in", "Visit the cat's place while it snows", "placeSnow", 1, 1);

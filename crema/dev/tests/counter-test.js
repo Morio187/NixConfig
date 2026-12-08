@@ -1,7 +1,7 @@
 // the counter's rules: orders, scoring, staff, upgrades and the run-on while nobody is there
 const fs = require("fs");
 const src = fs.readFileSync(__dirname + "/../../services/Counter.js", "utf8").replace(".pragma library", "");
-const C = new Function(src + "; return { dose, pullQuality, DOSE, GRIND, BASKET, order, visit, wants, match, week, wareText, shotOf, wares, aim, steam, sweet, milkText, RESTOCK, HOPPER, CARTON, score, stars, shot, pay, cost, genCost, boost, nextMile, price, line, arrive, level, menu, advance, apprenticeMs, apprenticePay, rate, perMinute, renownFor, bonus, drinkById, LINE, ARRIVE, TICK, seasonal, festival, festRecipe, decor, decorById, decorSlots, syrupTones, drinks, syrups, toppings };")();
+const C = new Function(src + "; return { dose, pullQuality, DOSE, GRIND, BASKET, order, visit, wants, match, week, wareText, shotOf, wares, aim, steam, sweet, milkText, RESTOCK, HOPPER, CARTON, score, stars, shot, pay, cost, genCost, boost, nextMile, price, line, arrive, level, menu, advance, apprenticeMs, apprenticePay, rate, perMinute, renownFor, bonus, drinkById, LINE, ARRIVE, TICK, seasonal, festival, festRecipe, decor, decorById, decorSlots, syrupTones, drinks, syrups, toppings, perks, perkById, perkPoints, perkState, branches, passiveMult };")();
 const eq = (a, b, m) => { if (a !== b) throw new Error(`${m || ""} ${a} !== ${b}`); };
 const near = (a, b, m) => { if (Math.abs(a - b) > 1e-6) throw new Error(`${m || ""} ${a} != ${b}`); };
 let seed = 7;
@@ -191,4 +191,22 @@ if (!sv.line.some(c => C.wants(c).some(o => o.drink === "pumpkin"))) throw new E
 // the decor: each slot has a free first piece, and ids are unique
 C.decorSlots.forEach(sl => { const ds = C.decor.filter(d => d.slot === sl); if (ds.length < 3 || ds[0].cost !== 0) throw new Error("slot " + sl); });
 eq(Object.keys(C.decorById).length, C.decor.length);
+// the perks: each branch a ladder of 1, 2, 3; each changes its rule, and none without it
+eq(C.perks.length, 9); C.branches.forEach(b => eq(C.perks.filter(p => p.branch === b.id).map(p => p.cost).join(), "1,2,3", b.id));
+eq(C.perks.reduce((t, p) => t + p.cost, 0), 18);
+const pk = ps => ({ renown: 6, perks: ps });
+eq(C.perkPoints(pk(["regulars", "door"])), 3); eq(C.perkPoints({}), 0);
+eq(C.perkState(pk([]), "regulars"), "open"); eq(C.perkState(pk([]), "door"), "locked");
+eq(C.perkState(pk(["regulars"]), "door"), "open"); eq(C.perkState(pk(["regulars", "door", "hand"]), "word"), "short");
+eq(C.perkState(pk(["regulars"]), "regulars"), "own");
+eq(C.arrive(pk(["regulars"])), 54000); eq(C.line(pk(["regulars", "door"])), C.LINE + 3);
+near(C.sweet(pk(["hand"]))[0], 0.56); near(C.sweet(pk(["hand"]))[1], 0.84);
+near(C.pay({}, "americano", 95), 5 + 2); near(C.pay({ perks: ["tips"] }, "americano", 95), 5 + 4);
+near(C.pay({ perks: ["signature"] }, "americano", 95), 7 * 1.5); near(C.pay({ perks: ["signature"] }, "americano", 70), 5);
+near(C.pay({ perks: ["favourite"] }, "americano", 70, "", true), 15);
+near(C.passiveMult({ perks: ["night"] }), 1.25); near(C.passiveMult({ renown: 2 }), 1.2);
+// word of mouth: the critic twice as often
+let crit = [0, 0];
+[1, 2].forEach((b, i) => { seed = 11; for (let k = 0; k < 20000; k++) if (C.visit(rand, 3, false, null, b).vip === "critic") crit[i]++; });
+if (crit[1] < crit[0] * 1.7) throw new Error("word of mouth " + crit);
 console.log("counter ok");

@@ -760,6 +760,7 @@ Scope {
                         glassR: glass.x + glass.width
                         glassFoot: glass.y + glass.height
                         onNudged: dir => {
+                            Svc.Club.count("cBats", 1);
                             if (root.cupAt !== "tray" && !desk.held)
                                 root.cupAt = Qt.point(Math.max(0, Math.min(desk.width - glass.width, root.cupAt.x + dir * 26)), root.cupAt.y);
                         }

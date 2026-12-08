@@ -15,6 +15,7 @@
 //   upgrades: levels up to a max: more customers, a longer line, better prices, tips, faster staff.
 //   the cafe's level: more drinks served opens more of the menu, and the newer drinks pay more.
 //   a new cafe: start over (staff, kit, upgrades) for renown, each point +10% on everything, kept for good.
+//   perks: each point of renown is also spent once on a perk (perks), kept for good too.
 
 const LINE = 10;        // customers waiting at most, before the longer line
 const ARRIVE = 60000;   // ms between customers, before the sign
@@ -211,17 +212,18 @@ function shotOf(ware) {
     return ware === "demitasse" ? 0.3 : SHOT;
 }
 // who comes in: { orders: [order], vip ("" | "critic" | "office" | "star") }; star: the week's famous guest;
-// ctx: as in seasonal
-function visit(rand, lvl, star, ctx) {
+// ctx: as in seasonal; buzz: how many times as often the critic comes (word of mouth)
+function visit(rand, lvl, star, ctx, buzz) {
+    const critic = CRITIC * (buzz || 1);
     lvl = lvl || 0;
     if (star)
         return { vip: "star", orders: [order(rand, lvl, false, ctx)] };
     const r = lvl >= 1 ? rand() : 1;
     if (lvl >= 2 && r < OFFICE)
         return { vip: "office", orders: Array.from({ length: 6 + Math.floor(rand() * 5) }, () => order(rand, lvl, true, ctx)) };
-    if (r < OFFICE + CRITIC)
+    if (r < OFFICE + critic)
         return { vip: "critic", orders: [order(rand, lvl, false, ctx)] };
-    const n = r < OFFICE + CRITIC + GROUP ? 2 + Math.floor(rand() * 3) : 1;
+    const n = r < OFFICE + critic + GROUP ? 2 + Math.floor(rand() * 3) : 1;
     return { vip: "", orders: Array.from({ length: n }, () => order(rand, lvl, false, ctx)) };
 }
 // the drinks a customer still waits for (a line saved before groups has one order)
@@ -250,8 +252,8 @@ function wareText(o) {
 }
 // where on the gauge a pull comes out right, the green widened by the gauge upgrade
 function sweet(st) {
-    const n = up(st || {}, "gauge");
-    return [SWEET[0] - 0.03 * n, SWEET[1] + 0.03 * n];
+    const w = 0.03 * up(st || {}, "gauge") + (perk(st || {}, "hand") ? 0.04 : 0);
+    return [SWEET[0] - w, SWEET[1] + w];
 }
 // a shot's quality from where the gauge stopped, 0..1
 function shot(g, sw) {
@@ -305,12 +307,15 @@ function stars(s) {
     return s >= TIP ? 3 : s >= 70 ? 2 : s >= PASS ? 1 : 0;
 }
 
-// st: { lv: {upgrade: level}, gens: {gen: owned}, renown }
+// st: { lv: {upgrade: level}, gens: {gen: owned}, renown, perks: [perk id] }
 function up(st, id) {
     return (st.lv || {})[id] || 0;
 }
 function owned(st, id) {
     return (st.gens || {})[id] || 0;
+}
+function perk(st, id) {
+    return (st.perks || []).includes(id);
 }
 function renownMult(st) {
     return 1 + 0.1 * (st.renown || 0);
@@ -329,27 +334,30 @@ function genCost(id, n) {
     return Math.ceil(genById[id].base * Math.pow(GROW, n));
 }
 function line(st) {
-    return LINE + 2 * up(st, "queue");
+    return LINE + 2 * up(st, "queue") + (perk(st, "door") ? 3 : 0);
 }
 function arrive(st) {
-    return Math.round(ARRIVE * Math.pow(0.85, up(st, "sign")));
+    return Math.round(ARRIVE * Math.pow(0.85, up(st, "sign")) * (perk(st, "regulars") ? 0.9 : 1));
 }
 function price(st) {
     return PRICE + up(st, "price");
 }
 // a drink made by hand, for whom: the critic pays ten drinks more for a rave, the famous guest five, an office
-// half again; all of it twice on a festival weekend (fest)
+// half again; all of it twice on a festival weekend (fest). The perks: a tip twice, a perfect cup half again, a
+// festival three times.
 function pay(st, drink, s, vip, fest) {
     if (s < PASS)
         return 0;
-    let base = price(st) + (drinkById[drink]?.pay || 0) + (s >= TIP ? 2 + up(st, "tips") : 0);
+    let base = price(st) + (drinkById[drink]?.pay || 0) + (s >= TIP ? (2 + up(st, "tips")) * (perk(st, "tips") ? 2 : 1) : 0);
+    if (s >= TIP && perk(st, "signature"))
+        base *= 1.5;
     if (vip === "critic" && s >= RAVE)
         base += 10 * price(st);
     else if (vip === "star")
         base += 5 * price(st);
     else if (vip === "office")
         base *= 1.5;
-    return base * renownMult(st) * (fest ? 2 : 1);
+    return base * renownMult(st) * (fest ? perk(st, "favourite") ? 3 : 2 : 1);
 }
 // what an upgrade gives at level n, all of it, for the board
 function bonus(id, n) {
@@ -367,7 +375,7 @@ function bonus(id, n) {
     }[id] ?? "";
 }
 function passiveMult(st) {
-    return (1 + 0.1 * up(st, "card")) * renownMult(st);
+    return (1 + 0.1 * up(st, "card")) * renownMult(st) * (perk(st, "night") ? 1.25 : 1);
 }
 // ms an apprentice drink takes with all of them at it, 0 none
 function apprenticeMs(st) {
@@ -411,10 +419,10 @@ function advance(s, now, st, rand, kinds, ctx) {
         if (t === tArrive) {
             s.arriveAt = t;
             if (s.line.length < room) {
-                const star = lvl >= 1 && s.starWeek !== week(t) && rand() < STAR;
+                const buzz = perk(st, "word") ? 2 : 1, star = lvl >= 1 && s.starWeek !== week(t) && rand() < STAR * buzz;
                 if (star)
                     s.starWeek = week(t);
-                s.line.push(Object.assign({ id: s.next++, kind: pick(kinds, rand), made: [] }, visit(rand, lvl, star, ctx)));
+                s.line.push(Object.assign({ id: s.next++, kind: pick(kinds, rand), made: [] }, visit(rand, lvl, star, ctx, buzz)));
             }
         } else {
             s.apprAt = t;
@@ -467,3 +475,33 @@ const decor = [
 const decorById = {};
 decor.forEach(d => decorById[d.id] = d);
 const decorSlots = ["wall", "floor", "lamp", "shelf"];
+
+// renown perks: three branches of three, each needing the one before it; a point of renown spent on one is spent
+// for good (the +10% a point stays too), so all nine take 18
+const branches = [{ id: "front", name: "Front of house" }, { id: "craft", name: "Craft" }, { id: "trade", name: "The business" }];
+const perks = [
+    { id: "regulars", branch: "front", cost: 1, name: "Regulars", line: "Customers come 10% sooner" },
+    { id: "door", branch: "front", cost: 2, name: "A wider door", line: "Three more can wait in line" },
+    { id: "word", branch: "front", cost: 3, name: "Word of mouth", line: "The critic and famous guests come twice as often" },
+    { id: "hand", branch: "craft", cost: 1, name: "Steady hand", line: "The green on the gauge a little wider" },
+    { id: "tips", branch: "craft", cost: 2, name: "Generous tips", line: "A cup that tips tips twice as much" },
+    { id: "signature", branch: "craft", cost: 3, name: "Signature cup", line: "A perfect cup pays half again" },
+    { id: "friends", branch: "trade", cost: 1, name: "Old friends", line: "A new café opens with an apprentice" },
+    { id: "night", branch: "trade", cost: 2, name: "Night shift", line: "Staff and kit pay 25% more" },
+    { id: "favourite", branch: "trade", cost: 3, name: "Festival favourite", line: "A festival weekend pays three times" }
+];
+const perkById = {};
+perks.forEach(p => perkById[p.id] = p);
+// renown not yet spent on perks
+function perkPoints(st) {
+    return (st.renown || 0) - (st.perks || []).reduce((t, id) => t + (perkById[id]?.cost || 0), 0);
+}
+// "own", "open" (affordable, the one before owned), "short" (the one before owned, not enough renown), "locked"
+function perkState(st, id) {
+    const p = perkById[id], i = perks.indexOf(p);
+    if (perk(st, id))
+        return "own";
+    if (i > 0 && perks[i - 1].branch === p.branch && !perk(st, perks[i - 1].id))
+        return "locked";
+    return perkPoints(st) >= p.cost ? "open" : "short";
+}
