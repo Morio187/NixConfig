@@ -58,18 +58,21 @@ Singleton {
         if (p)
             pane = p;
         settings = true;
+        catPlace = false; // a window would open behind its overlay
         close();
     }
     function showClub(t: string): void {
         if (t)
             clubTab = t;
         club = true;
+        catPlace = false; // a window would open behind its overlay
         close();
     }
     function showGuide(s: string): void {
         if (s)
             guideSection = s;
         guide = true;
+        catPlace = false; // a window would open behind its overlay
         close();
     }
     function lock(): void {

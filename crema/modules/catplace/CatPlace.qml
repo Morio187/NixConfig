@@ -14,7 +14,6 @@ import "../../services/Club.js" as C
 // the café window (CatRoom.qml), with every piece of furniture bought in the back room on the floor (Piece.qml).
 // Click a piece and the cat comes to play with it; fling one and it chases it; hold right-click for a laser dot;
 // the treat sign drops a fish it runs to eat. The club sign opens the café club's tabs, larger, over the room.
-// Music and videos playing when it opens are paused, and only those play on when it closes.
 Scope {
     id: root
 
@@ -28,8 +27,6 @@ Scope {
         }
     }
 
-    // the one place the cat changes something real: the players it paused, played on again when it closes
-    property var hushed: []
     onOpenChanged: {
         if (open) {
             tried = {};
@@ -46,11 +43,6 @@ Scope {
                 else if (Weather.kind === "clear")
                     Svc.Club.count("placeSun", 1, true);
             }
-            hushed = Players.list.filter(pl => pl.isPlaying && pl.canPause);
-            hushed.forEach(pl => pl.pause());
-        } else {
-            hushed.forEach(pl => pl?.canPlay && pl.play());
-            hushed = [];
         }
     }
     // the club stat for one way of playing, and "every trick in the book" once all four came up in one visit
