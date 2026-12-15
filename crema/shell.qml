@@ -46,7 +46,7 @@ ShellRoot {
 
     Shortcuts {}
 
-    Part { key: "bar"; Bar {} }
+    Part { key: "bar"; Variants { model: Quickshell.screens; Bar {} } }
     Part { key: "notifs"; Notifications {} }
     Part { key: "osd"; Osd {} }
     Part { key: "onair"; OnAir {} }

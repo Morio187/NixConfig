@@ -1139,6 +1139,19 @@ function roam(segs) {
 function roamHome(bx, by) {
     return [{ d: 120, eyes: "open", stand: 1, stride: 0, rot: 0, sx: 1, sy: 1, lookY: 0, hy: -1, p1o: 0, p2o: 0 }].concat(leap(bx, by + 1.5, 0, 0));
 }
+// over to the screen beside and back (WindowWalk.qml): at a run along the bar off this screen's end (bx off), in over
+// there from its end (bx edge; over: true takes the walk to that screen), round its window tops as roam goes, and home
+// the same way
+function leave(off, edge) {
+    return go(0, edge, "run").concat([{ d: 0, over: false, bx: off }], go(off, 0, "run"));
+}
+function visit(segs, off, edge) {
+    const there = roam(segs);
+    if (!there.length)
+        return [];
+    return [{ d: 0, free: true, eyes: "open" }].concat(go(0, off, "run"), [{ d: 0, over: true, bx: edge }], go(edge, 0, "run"), there,
+        leave(off, edge));
+}
 
 // self-check: every move uses known rig parts and props, and no step moves for longer than the ceiling
 // moves that need the bar under the cat: its ends, front edge and rim to slip, hang or knock things off, the clock

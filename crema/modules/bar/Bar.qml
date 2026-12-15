@@ -14,11 +14,19 @@ import "Days.js" as D
 
 // Two glass islands in the top corners; the middle is click-through and unblurred.
 // The very top-left pixel is a hot corner: rest the pointer there to open the café floor.
+// One bar per screen (shell.qml); the cat and its things live on the laptop's (the first screen's, without one).
 Scope {
+    id: bar
+
+    required property var modelData
+    readonly property bool home: modelData === (Quickshell.screens.find(s => s.name === "eDP-1") ?? Quickshell.screens[0])
+
     PanelWindow {
         id: win
 
         readonly property int edge: 10 // matches Hyprland gaps_out
+
+        screen: bar.modelData
 
         WlrLayershell.namespace: "crema-bar"
         WlrLayershell.layer: Svc.State.overPlace ? WlrLayer.Overlay : WlrLayer.Top // over the cat's place while it shows
@@ -54,7 +62,7 @@ Scope {
             Region {
                 x: cat.from
                 y: cat.y + 11 * (1 - cat.k)
-                width: Svc.State.catPlace ? 0 : cat.width * cat.k // gone into its place
+                width: Svc.State.catPlace || !bar.home ? 0 : cat.width * cat.k // gone into its place
                 height: cat.height * cat.k
             }
             Region {
@@ -240,7 +248,10 @@ Scope {
                         font.weight: Font.Medium
                     }
                 }
-                Workspaces { id: spaces }
+                Workspaces {
+                    id: spaces
+                    screen: win.screen
+                }
                 Txt {
                     id: title
                     anchors.verticalCenter: parent.verticalCenter
@@ -753,9 +764,11 @@ Scope {
                 Scale { origin.x: cat.width; origin.y: 11; xScale: cat.k; yScale: cat.k },
                 Translate { y: -10 * cat.gone }
             ]
-            club: true
+            visible: bar.home
+            club: bar.home
+            fx: bar.home
             watch: barHover.hovered ? at(barHover.point.position.x - x) : NaN
-            alive: !walk.out && !Svc.State.catPlace
+            alive: bar.home && !walk.out && !Svc.State.catPlace
             opacity: (walk.out ? 0 : 1) * (1 - gone) // out on the windows: the walk's own cat is the one seen
             x: rightGlass.x + rightRow.x + clock.x - width - 2
             y: Theme.barTop - 11
@@ -773,7 +786,7 @@ Scope {
         CafeCat {
             id: second
             skinId: Svc.Club.second
-            visible: skinId !== "" && Svc.Club.catLevel >= 10
+            visible: bar.home && skinId !== "" && Svc.Club.catLevel >= 10
             alive: false
             fx: false
             readonly property real from: x + width * (1 - cat.k)
@@ -786,7 +799,7 @@ Scope {
             id: prop
             readonly property var f: Svc.Club.prop ?? { s: 1, w: 0, b: 0 }
             kind: Svc.Club.placed
-            visible: Svc.Club.prop !== null
+            visible: bar.home && Svc.Club.prop !== null
             scale: f.s
             x: (second.visible ? second.from : cat.from) - 3 - f.w * f.s
             y: cat.foot - 1 - f.b * f.s
@@ -796,11 +809,13 @@ Scope {
             id: gift
             x: (prop.visible ? prop.x - prop.f.w * prop.f.s : second.visible ? second.from : cat.from) - width - 3
             y: cat.foot - height - 1
+            visible: bar.home && scale > 0.01
             onPicked: Svc.Club.takeGift()
         }
         // now and then a bird, a mouse or a butterfly on the island's rim, between its left end and the cat
         Visitor {
             id: visitor
+            enabled: bar.home
             from: rightGlass.x + 6
             to: (gift.visible ? gift.x : prop.visible ? prop.x - prop.f.w * prop.f.s : second.visible ? second.from : cat.from) - width - 4
             y: Theme.barTop - height
@@ -829,11 +844,13 @@ Scope {
     }
 
     MediaBoard {
+        screen: win.screen
         cx: rightGlass.x + rightRow.x + music.x + music.width / 2
         hangY: Theme.barTop + Theme.barHeight
         slotHovered: music.containsMouse
     }
     ForecastBoard {
+        screen: win.screen
         cx: rightGlass.x + rightRow.x + clock.x + clock.width / 2
         hangY: Theme.barTop + Theme.barHeight
         clockHovered: clock.containsMouse

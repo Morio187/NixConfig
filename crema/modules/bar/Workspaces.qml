@@ -8,12 +8,17 @@ import qs.services as Svc // bare State would be QtQuick's State type
 
 // Workspaces as coffee beans on a roast scale: empty outline, occupied medium roast, focused dark roast.
 // Sugar cubes: the apps on a table sit beside its bean as small icons. Hover a bean to peek at that table live.
+// Each screen's bar shows the ten its monitor is on (1–10 on the laptop, 11–20 on the second; hyprland.lua).
 Row {
     id: root
 
-    readonly property var spaces: Hyprland.workspaces.values.filter(w => w.id > 0)
-    readonly property int count: Math.max(5, ...spaces.map(w => w.id))
-    readonly property int focusedId: Hyprland.focusedWorkspace?.id ?? 1
+    required property var screen
+    readonly property var mon: Hyprland.monitorFor(screen)
+    readonly property int focusedId: mon?.activeWorkspace?.id ?? 1
+    // the ten the active one is in, as Super+1–9 counts them; a named one (the counter) keeps the monitor's own
+    readonly property int base: focusedId > 0 ? Math.floor((focusedId - 1) / 10) * 10 : mon?.name === "eDP-1" ? 0 : 10
+    readonly property var spaces: Hyprland.workspaces.values.filter(w => w.id > base && w.id <= base + 10)
+    readonly property int count: Math.max(5, ...spaces.map(w => w.id - base))
     property Item peeking: null // the bean the pointer rests on
     onPeekingChanged: Svc.State.peeking = peeking !== null
 
@@ -24,7 +29,7 @@ Row {
 
     // Hyprland uses a Lua config: the legacy "workspace N" dispatch is a syntax error there.
     function go(n: int): void {
-        if (n >= 1 && n <= count && n !== focusedId)
+        if (n > base && n <= base + count && n !== focusedId)
             Hyprland.dispatch(`hl.dsp.focus({ workspace = ${n} })`);
     }
 
@@ -79,7 +84,7 @@ Row {
             id: tap
 
             required property int index
-            readonly property int wsId: index + 1
+            readonly property int wsId: root.base + index + 1
             readonly property var ws: root.spaces.find(w => w.id === wsId) ?? null
             readonly property bool focused: wsId === root.focusedId
             readonly property bool occupied: (ws?.toplevels.values.length ?? 0) > 0
@@ -164,13 +169,14 @@ Row {
     PanelWindow {
         id: peek
 
-        readonly property var mon: Hyprland.focusedMonitor
+        readonly property var mon: root.mon
         readonly property real monW: (mon?.width ?? 1920) / (mon?.scale ?? 1)
         readonly property real monH: (mon?.height ?? 1200) / (mon?.scale ?? 1)
         readonly property real s: 280 / monW
         readonly property string name: Svc.State.names[root.peeking?.wsId ?? -1] ?? "" // named on the café floor
         readonly property int head: name ? 24 : 0
 
+        screen: root.screen
         visible: root.peeking !== null
         anchors { top: true; left: true }
         margins.left: Math.max(10, Math.round((root.peeking?.mapToItem(null, 0, 0).x ?? 0) + 13 - implicitWidth / 2))

@@ -92,7 +92,7 @@ Item {
     }
     Timer {
         readonly property int test: parseInt(Quickshell.env("CREMA_VISIT") ?? "") || 0
-        running: root.kind === "" && !Svc.State.locked && Live.mode !== "game"
+        running: root.enabled && root.kind === "" && !Svc.State.locked && Live.mode !== "game"
         interval: test ? test * 1000 : (10 + Math.random() * 15) * 60000
         onTriggered: {
             interval = test ? test * 1000 : (10 + Math.random() * 15) * 60000;

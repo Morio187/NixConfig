@@ -57,6 +57,25 @@ hl.monitor({
     position = "auto",
     scale    = 1,
 })
+-- any other monitor sits left of the laptop
+hl.monitor({
+    output   = "",
+    mode     = "preferred",
+    position = "auto-left",
+    scale    = 1,
+})
+
+-- Two sets of workspaces: 1–10 on the laptop, 11–20 on the other monitor (Super+1–9 stays in the focused set)
+for id = 1, 10 do hl.workspace_rule({ workspace = tostring(id), monitor = "eDP-1" }) end
+local function second_set(mon)
+    if mon.name == "eDP-1" then return false end
+    for id = 11, 20 do hl.workspace_rule({ workspace = tostring(id), monitor = mon.name, default = id == 11 }) end
+    return true
+end
+for _, mon in ipairs(hl.get_monitors()) do second_set(mon) end
+hl.on("monitor.added", function(mon)
+    if second_set(mon) then hl.dispatch(hl.dsp.focus({ workspace = 11 })) end
+end)
 
 -- Configs
 require("hyprland.env")
