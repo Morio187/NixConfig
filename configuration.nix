@@ -3,6 +3,15 @@
 
 let
   system = pkgs.stdenv.hostPlatform.system;
+  # Boots Windows once, then NixOS again: sets the firmware's BootNext, so it works whatever the boot menu is.
+  # The shell's "Windows" tile and Ctrl+Alt+Super+W run it through sudo (rule below).
+  rebootWindows = pkgs.writeShellScriptBin "reboot-windows" ''
+    set -eu
+    n=$(${pkgs.efibootmgr}/bin/efibootmgr | ${pkgs.gnused}/bin/sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} Windows Boot Manager.*/\1/p' | ${pkgs.coreutils}/bin/head -n 1)
+    [ -n "$n" ] || { echo "reboot-windows: no Windows Boot Manager entry" >&2; exit 1; }
+    ${pkgs.efibootmgr}/bin/efibootmgr --quiet --bootnext "$n"
+    exec ${pkgs.systemd}/bin/systemctl reboot
+  '';
 in
 {
   imports = [
@@ -22,6 +31,9 @@ in
     # Drop nix-channel tooling, flakes are used instead
     channel.enable = false;
 
+    # hard-link identical store files once a week (store is ~120G)
+    optimise.automatic = true;
+
 
     # Keep NIX_PATH so non-flake tools (e.g. nix-shell) still find nixpkgs
     nixPath = lib.mkDefault [ "nixpkgs=${inputs.nixpkgs}" ];
@@ -32,6 +44,9 @@ in
     users = [ "lk" ];
     commands = [{
       command = "/run/current-system/sw/bin/nixos-rebuild";
+      options = [ "NOPASSWD" ];
+    } {
+      command = "/run/current-system/sw/bin/reboot-windows";
       options = [ "NOPASSWD" ];
     }];
   }];
@@ -54,18 +69,54 @@ in
   services.flatpak.packages = [
     { appId = "com.brave.Browser"; origin = "flathub";  }
     "com.obsproject.Studio"
+    "org.zotero.Zotero" # paper references; the nixpkgs build compiles Firefox ESR from source (not cached)
   ];
 
   # ==========================================================================
   # Boot & Kernel
   # ==========================================================================
-  # Secure Boot: lanzaboote signs and installs systemd-boot itself (keys in /var/lib/sbctl)
-  boot.loader.systemd-boot.enable = lib.mkForce false;
-  boot.lanzaboote = {
+  # Limine, themed like the shell: espresso dark, crema accents, the splash's glass behind the menu.
+  # Secure Boot: Limine signs itself with sbctl (keys in /var/lib/sbctl). Rollback: the old systemd-boot
+  # entry ("Linux Boot Manager") stays on the ESP, reachable from the F12 firmware menu.
+  boot.loader.limine = {
     enable = true;
-    pkiBundle = "/var/lib/sbctl";
+    secureBoot.enable = true;
+    maxGenerations = 10;
+    style = {
+      wallpapers = [
+        (pkgs.runCommand "limine-crema.png" { nativeBuildInputs = [ pkgs.python3 pkgs.librsvg ]; } ''
+          python3 ${./plymouth-crema/build.py} --wallpaper $out
+        '')
+      ];
+      wallpaperStyle = "stretched";
+      backdrop = "1c1410";
+      interface = {
+        resolution = "1920x1200";
+        branding = "crema";
+        brandingColor = "d9a877";
+        helpColor = "9a8068";
+        helpColorBright = "d9a877";
+      };
+      graphicalTerminal = {
+        font.scale = "2x2";
+        foreground = "ebdfcc";
+        background = "a01c1410"; # TTRRGGBB: the menu sits on a see-through espresso panel
+        brightForeground = "e8cfa8";
+        brightBackground = "30231b";
+        palette = "1c1410;e8796b;a8bf7e;c9a26b;9a8068;d9a877;cdb9a0;ebdfcc";
+        brightPalette = "5a3a1c;e8796b;a8bf7e;d9a877;cdb9a0;e8cfa8;e8cfa8;fbf6ee";
+        margin = 120;
+        marginGradient = 24;
+      };
+    };
+    extraEntries = ''
+      /Windows
+        protocol: efi
+        path: boot():/EFI/Microsoft/Boot/bootmgfw.efi
+    '';
   };
   boot.loader.efi.canTouchEfiVariables = true;
+  boot.loader.timeout = 3; # Limine's default 5 s was a third of the boot
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
   # crema boot splash (./plymouth-crema): a shot pulled into a glass while the system boots, drawn in code
@@ -94,6 +145,12 @@ in
 
   # Compressed swap in RAM
   zramSwap.enable = true;
+  # zram is cheap to swap to: swap early, and read one page at a time
+  boot.kernel.sysctl = { "vm.swappiness" = 180; "vm.page-cluster" = 0; };
+  services.journald.extraConfig = "SystemMaxUse=500M";
+  services.fwupd.enable = true; # firmware updates: fwupdmgr refresh && fwupdmgr update
+  # Location for gammastep's night light (Hyprland starts it); also runs geoclue's demo agent per user
+  services.geoclue2.enable = true;
 
   # ==========================================================================
   # Hardware
@@ -183,7 +240,7 @@ in
   users.users.lk = {
     isNormalUser = true;
     description = "Leonard Kagerer";
-    extraGroups = [ "networkmanager" "wheel" "ydotool" ]; # ydotool: "type the last copy" (CTRL+SHIFT+ALT+V)
+    extraGroups = [ "networkmanager" "wheel" "ydotool" "dialout" ]; # ydotool: "type the last copy" (CTRL+SHIFT+ALT+V); dialout: flash the ESP32 boards over USB serial
   };
 
   # ==========================================================================
@@ -250,6 +307,7 @@ in
       material-symbols
       nerd-fonts.caskaydia-cove
       nerd-fonts.jetbrains-mono
+      jetbrains-mono # plain "JetBrains Mono", the name VS Code, foot, Qt and GTK ask for
       besley   # crema shell: display serif (clock, headings)
       literata # crema shell: UI serif
     ];
@@ -272,7 +330,46 @@ in
   # Programs with NixOS modules
   # ==========================================================================
   programs.fish.enable = true;
+  programs.nh = {
+    enable = true; # `nh os switch`: rebuild with a diff of what changed
+    flake = "/home/lk/NixConfig";
+    clean = { enable = true; extraArgs = "--keep-since 14d --keep 10"; }; # weekly GC of old generations
+  };
+  programs.gamemode.enable = true; # gamemoderun %command% in Steam's launch options
+  # PDFs, pictures and videos open in Papers, Loupe and mpv (/etc/xdg; ~/.config/mimeapps.list still wins)
+  xdg.mime.defaultApplications = {
+    "application/pdf" = "org.gnome.Papers.desktop";
+  } // lib.genAttrs [ "image/png" "image/jpeg" "image/gif" "image/webp" "image/svg+xml" "image/bmp" "image/tiff" "image/avif" ]
+    (_: "org.gnome.Loupe.desktop")
+    // lib.genAttrs [ "video/mp4" "video/x-matroska" "video/webm" "video/quicktime" "video/x-msvideo" "audio/mpeg" "audio/flac" "audio/ogg" "audio/x-wav" ]
+    (_: "mpv.desktop")
+    // lib.genAttrs [ "text/plain" "text/markdown" "text/x-c" "text/x-csrc" "text/x-chdr" "text/x-c++src" "text/x-c++hdr"
+      "text/x-python" "text/x-java" "text/x-lua" "text/x-nix" "text/x-csharp" "text/x-cmake" "text/x-log" "text/csv"
+      "application/json" "application/xml" "application/toml" "application/x-yaml" "application/x-shellscript" ]
+    (_: "dev.zed.Zed.desktop")
+    // lib.genAttrs [ "application/zip" "application/x-7z-compressed" "application/x-tar" "application/x-compressed-tar"
+      "application/x-xz-compressed-tar" "application/zstd" "application/x-rar" "application/gzip" ]
+    (_: "org.kde.ark.desktop")
+    // {
+      "inode/directory" = "org.kde.dolphin.desktop";
+      "model/stl" = "OrcaSlicer.desktop";
+      "model/3mf" = "OrcaSlicer.desktop";
+    };
+  # Dolphin (KService) finds apps only through a menu file, which only Plasma ships: without it double-click asks every time
+  environment.etc."xdg/menus/applications.menu".text = ''
+    <!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN" "http://www.freedesktop.org/standards/menu-spec/menu-1.0.dtd">
+    <Menu>
+      <Name>Applications</Name>
+      <DefaultAppDirs/>
+      <DefaultDirectoryDirs/>
+      <Include><All/></Include>
+    </Menu>
+  '';
+  # "open a terminal here" from Dolphin and .desktop files with Terminal=true use foot
+  xdg.terminal-exec = { enable = true; settings.default = [ "foot.desktop" ]; };
+  environment.pathsToLink = [ "/libexec" ]; # polkit-gnome's agent, started by Hyprland
   programs.direnv.enable = true; # auto-load per-project dev environments
+  programs.localsend.enable = true; # AirDrop-style file transfer to phones and PCs (opens its port 53317)
   programs.nix-ld.enable = true; # run unpatched, non-Nix binaries
   programs.gpu-screen-recorder.enable = true; # `caelestia record` (CTRL+ALT+R and friends)
   programs.ydotool.enable = true; # `caelestia clipboard` pastes the last copy through it
@@ -300,6 +397,7 @@ in
   # System packages
   # ==========================================================================
   environment.systemPackages = with pkgs; [
+    rebootWindows
     sbctl # Secure Boot keys: sudo sbctl status / verify
     # --- crema shell (./crema, run by Hyprland) & its dependencies ---
     inputs.quickshell.packages.${system}.default # Quickshell (`qs`)
@@ -373,6 +471,10 @@ in
     git
     jq
     p7zip
+    ripgrep       # rg: fast search
+    fzf           # fuzzy finder
+    tealdeer      # tldr: short man pages
+    dust          # disk usage tree
     desktop-file-utils
 
     # --- Development ---
@@ -417,6 +519,22 @@ in
     jdk17
     jdk21
     gradle
+    platformio    # `pio` for the ESP32 projects (toolchains already in ~/.platformio)
+    tio           # serial monitor for the boards
+    nixd          # Nix language server (VS Code nix-ide, Zed)
+    alejandra     # Nix formatter, the one Zed's nixd config already calls
+    # qmlls + qmlformat for crema's QML in Zed: only the two binaries. The whole package would put nixpkgs' QtQuick
+    # (another Qt version) on every app's QML import path, and the shell's Quickshell crashed loading it
+    (runCommand "qml-tools" { } ''
+      mkdir -p $out/bin
+      ln -s ${kdePackages.qtdeclarative}/bin/qmlls ${kdePackages.qtdeclarative}/bin/qmlformat $out/bin/
+    '')
+    lua-language-server # Hyprland's Lua config (Zed's downloaded copy can't run on NixOS)
+    texlab        # LaTeX language server
+    pandoc        # Obsidian's Pandoc plugin
+    typst         # write-ups and homework
+    tinymist      # Typst language server and preview
+    texliveMedium # LaTeX for VS Code's LaTeX Workshop
     pkgsUnstable.claude-code
     nodejs        # Node.js + npm (needed by novamira CLI)
     # shortcut: poeck's flake stalled at 2.9939.4 (its hourly updater stopped after 2026-09-29), so the newer
@@ -467,8 +585,26 @@ in
 
     # --- Productivity ---
     kdePackages.dolphin
+    kdePackages.ark # archives
+    polkit_gnome  # password prompts for GUI apps (Hyprland starts the agent)
+    gammastep     # night light
+    trash-cli     # trash-empty (Hyprland clears 30-day-old trash at login)
+    zoxide        # fish: z <dir>
+    eza           # fish: ls replacement its config already uses
     pkgsUnstable.obsidian
     pkgsUnstable.fetch
+    papers        # PDF viewer
+    loupe         # image viewer
+    mpv           # video player
+    anki          # flashcards for exams
+    rnote         # handwriting with the pen (Wayland-native)
+    libreoffice-fresh # .docx/.xlsx/.pptx
+    bitwarden-desktop # passwords (Hyprland floats its window)
+    mission-center # graphical task manager
+    pwvucontrol   # per-app volume
+    easyeffects   # speaker equaliser
+    gparted       # partitions (Windows shares the disk)
+    bleachbit     # clear caches and leftovers
     # Xournal++ forced to X11 (runs under XWayland)
     (symlinkJoin {
       name = "xournalpp-x11";
@@ -482,6 +618,9 @@ in
 
     # --- Media & gaming ---
     pkgsUnstable.heroic   # Epic/GOG launcher
+    mangohud      # FPS overlay: MANGOHUD=1 %command% in Steam's launch options
+    protonplus    # installs Proton-GE for Steam and Heroic
+    orca-slicer   # slicer for the Bambu printer
     digital  # added by nix-shelf
     # Python 3.13 dropped distutils; Thonny's plugin manager still imports it
     (thonny.overridePythonAttrs (old: {

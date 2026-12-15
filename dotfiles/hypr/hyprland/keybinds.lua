@@ -257,7 +257,7 @@ create_bind(
 
 -- Sleep
 create_bind(vars.kbSleep, hl.dsp.exec_cmd(vars.sleepGestureCmd), locked, "Shell: Sleep")
-create_bind("CTRL + ALT + SUPER + W", hl.dsp.exec_cmd("systemctl reboot --boot-loader-entry=auto-windows"), nil, "Shell: Reboot into Windows")
+create_bind("CTRL + ALT + SUPER + W", hl.dsp.exec_cmd("sudo -n /run/current-system/sw/bin/reboot-windows"), nil, "Shell: Reboot into Windows")
 
 -- Clipboard and emoji picker
 -- crema's launcher on its ";" clipboard menu; deleting and emoji still go through fuzzel

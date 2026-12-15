@@ -23,8 +23,8 @@ Scope {
         // Lua dispatch form; the legacy "exit" string is a syntax error under the Lua config.
         { label: "Log out", note: "settle up", symbol: "logout", run: () => { Svc.State.close(); Hyprland.dispatch("hl.dsp.exit()"); } },
         { label: "Reboot", note: "fresh pot", symbol: "restart_alt", run: () => root.closeUp(["systemctl", "reboot"], "Back in a moment") },
-        // The firmware boots Windows once (systemd-boot's auto-windows entry); the next start is back to NixOS.
-        { label: "Windows", note: "next door", cup: "door", run: () => root.closeUp(["systemctl", "reboot", "--boot-loader-entry=auto-windows"], "Gone next door") },
+        // The firmware boots Windows once (BootNext, set by reboot-windows in configuration.nix); the next start is back to NixOS.
+        { label: "Windows", note: "next door", cup: "door", run: () => root.closeUp(["sudo", "-n", "/run/current-system/sw/bin/reboot-windows"], "Gone next door") },
         { label: "Shut down", note: "lights out", cup: "upside", run: () => root.closeUp(["systemctl", "poweroff"], "Closed for the night") }
     ]
 

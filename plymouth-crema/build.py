@@ -4,6 +4,7 @@ system boots. Drops fall from a portafilter spout into a glass that fills with t
 Espresso palette (DESIGN.md), cel-shaded, drawn in code; no text.
 
     python3 build.py <theme dir>      # needs rsvg-convert (librsvg) on PATH
+    python3 build.py --wallpaper <out.png>   # the Limine boot menu's backdrop, the same glass full
 
 The theme dir is where the files end up (…/share/plymouth/themes/crema); its absolute path goes into
 crema.plymouth, which NixOS rewrites when it copies the theme into the initrd.
@@ -167,4 +168,24 @@ def main():
                 f"ModuleName=script\n\n[script]\nImageDir={OUT}\nScriptFile={OUT}/crema.script\n")
 
 
-main()
+def wallpaper(path):
+    """The boot menu behind Limine's text: the espresso surface, a warm glow rising from below, and the glass,
+    full, steaming on its saucer at the bottom, out of the way of the menu."""
+    w, h, k = 1920, 1200, 1.3
+    gx, gy = w / 2 - 100 * k, h - 40 - 230 * k
+    steam = "".join(
+        f'<path d="M{x} {gy + 20} c-14 -30 14 -50 0 -80 c-14 -30 14 -50 0 -80" fill="none" stroke="{INK_FAINT}" '
+        f'stroke-width="5" stroke-linecap="round" stroke-opacity="{o}"/>'
+        for x, o in ((w / 2 - 34, 0.32), (w / 2, 0.45), (w / 2 + 34, 0.32)))
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">'
+           f'<defs><radialGradient id="glow" cx="{w / 2}" cy="{h + 120}" r="{h * 0.8}" gradientUnits="userSpaceOnUse">'
+           f'<stop offset="0" stop-color="{RAISED}"/><stop offset="1" stop-color="{BG}"/></radialGradient></defs>'
+           f'<rect width="{w}" height="{h}" fill="url(#glow)"/>{steam}'
+           f'<g transform="translate({gx} {gy}) scale({k})">{glass(1)}</g></svg>')
+    subprocess.run(["rsvg-convert", "-w", str(w), "-h", str(h), "-o", path], input=svg.encode(), check=True)
+
+
+if OUT == "--wallpaper":
+    wallpaper(sys.argv[2])
+else:
+    main()
