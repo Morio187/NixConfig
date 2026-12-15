@@ -404,8 +404,8 @@ function renownFor(earned) {
 // each TICK (also for the time the shell was not running). s = { line, arriveAt, apprAt, paidAt, next, served,
 // starWeek }; changed in place. Returns { beans, served } earned on their own. kinds: who may come in; ctx: the
 // season's and the festival's drinks, as in seasonal.
-// Apprentices serve from the back, a drink at a time, and leave you the front, a group already on the tray, the
-// critic, the office and the famous guest.
+// Apprentices serve from the back, a drink at a time (an office too, one cup after another, and the critic), and leave
+// you the front, a group already on the tray and the famous guest.
 function advance(s, now, st, rand, kinds, ctx) {
     let beans = 0, served = 0;
     const every = apprenticeMs(st), gap = arrive(st), room = line(st), lvl = level(s.served || 0);
@@ -427,7 +427,7 @@ function advance(s, now, st, rand, kinds, ctx) {
         } else {
             s.apprAt = t;
             let k = s.line.length - 1;
-            while (k > 0 && (s.line[k].vip || s.line[k].made?.length))
+            while (k > 0 && (s.line[k].vip === "star" || s.line[k].made?.length))
                 k--;
             if (k > 0) { // never the front one: that one waits for you
                 const c = s.line[k], rest = wants(c).slice(1);

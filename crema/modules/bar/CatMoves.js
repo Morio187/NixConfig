@@ -948,6 +948,9 @@ function eyeLayers(state, look, lookY) {
 const ink = "#3a271a", cream = "#f4ead8";
 const props = {
     heart: [{ f: "#d64541", d: "M0 2L-1.9 0A1.1 1.1 0 1 1 0 -1.4A1.1 1.1 0 1 1 1.9 0Z" }],
+    // Miro's treat: a green heart on a stick
+    lollipop: [{ s: "#f4ead8", w: 0.45, d: "M0 1.6V5.4" }, { f: "#5fae5a", s: "#3f8a44", w: 0.25, d: "M0 2L-1.9 0A1.1 1.1 0 1 1 0 -1.4A1.1 1.1 0 1 1 1.9 0Z" },
+        { s: "#c8f0b8", w: 0.3, d: "M-1.3 -0.6Q-1.2 -1.3 -0.6 -1.4" }],
     bean: [{ f: "#4a2c1a", d: ell(0, 0, 1.6, 2.1) }, { s: "#c9935e", w: 0.5, d: "M0 -1.6Q-0.6 0 0 1.6" }],
     z: [{ s: cream, w: 1.5, d: "M-1.2 -1.2H1.2L-1.2 1.2H1.2" }, { s: ink, w: 0.6, d: "M-1.2 -1.2H1.2L-1.2 1.2H1.2" }],
     bang: [{ f: "#d64541", s: cream, w: 0.3, d: "M-0.55 -2.4H0.55L0.3 0.8H-0.3Z" + ell(0, 1.8, 0.5, 0.5) }],

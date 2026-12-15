@@ -197,7 +197,7 @@ ColumnLayout {
     }
     Flow {
         Layout.fillWidth: true
-        // the secrets are all Legendary and come plain; wishes are few. Dimmed, not hidden, so the shelves never jump
+        // the secrets are Legendary (Miro Unique) and come plain; wishes are few. Dimmed, not hidden, so the shelves never jump
         enabled: !root.secret && !root.wishes
         opacity: enabled ? 1 : 0.35
         spacing: 4

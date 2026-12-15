@@ -3,7 +3,7 @@ import qs.theme
 import qs.components
 
 // The scratching post in the cat's place: click it and the cat sharpens its claws on it. The marks it leaves
-// fade over a few minutes.
+// fade over a few minutes. knock() rocks it three times, for a cat banging on it with a paw.
 Item {
     id: root
 
@@ -16,6 +16,17 @@ Item {
 
     function scratch(): void {
         marks = 1;
+    }
+    function knock(): void {
+        rock.restart();
+    }
+    transformOrigin: Item.Bottom
+    SequentialAnimation {
+        id: rock
+        loops: 3 // one per hit, in step with the paw (CatPlace.qml knocks)
+        NumberAnimation { target: root; property: "rotation"; to: 3; duration: 70; easing.type: Easing.OutQuad }
+        NumberAnimation { target: root; property: "rotation"; to: 0; duration: 120; easing.type: Easing.OutBack }
+        PauseAnimation { duration: 120 }
     }
     Behavior on marks { Anim { duration: Theme.anim.slow } }
     Timer {

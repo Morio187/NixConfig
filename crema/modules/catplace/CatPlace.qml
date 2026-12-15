@@ -8,12 +8,13 @@ import qs.services as Svc // bare State would be QtQuick's State type
 import qs.modules.club
 import "../bar"
 import "../bar/CatMoves.js" as M
+import "../bar/Skins.js" as S
 import "../../services/Club.js" as C
 
 // The cat's place: Super+C zooms the bar cat's corner up to the whole screen. The cat, big, on its rug in front of
 // the café window (CatRoom.qml), with every piece of furniture bought in the back room on the floor (Piece.qml).
 // Click a piece and the cat comes to play with it; fling one and it chases it; hold right-click for a laser dot;
-// the treat sign drops a fish it runs to eat. The club sign opens the café club's tabs, larger, over the room.
+// the treat sign drops a fish it runs to eat (Miro's is a green heart lollipop, and Miro bangs on the post for it). The club sign opens the café club's tabs, larger, over the room.
 Scope {
     id: root
 
@@ -150,6 +151,7 @@ Scope {
                 // dir -1 for a thing on its left
                 function reach(x: real, half: real, pace: string, after: var, at: real, hit: var): void {
                     hiding = false;
+                    begging = false;
                     const left = x < cat.x + 15 * k;
                     const dir = left ? -1 : 1;
                     let bx = left ? (x + half * 0.6 - cat.x) / k - M.mouthX(1) : (x - half * 0.6 - cat.x) / k - M.mouthX(-1);
@@ -187,6 +189,8 @@ Scope {
                         cat.bx = 0;
                         if (stage.pending)
                             stage.start();
+                        else if (stage.begging)
+                            stage.knock();
                         else
                             cat.stay = false;
                     }
@@ -250,6 +254,23 @@ Scope {
                     onPicked: stage.reach(x + width / 2, width / 2, "trot", () => [{ d: 200, stand: 1, rot: 18, by: -3, hy: -2, lookY: -1, eyes: "squint" }]
                         .concat(M.R(5, [{ d: 0, pawO: 1, reach: 10 }, { d: 120, paw: 160 }, { d: 120, paw: 120 }]), [{ d: 0, pawO: 0 }, { d: 200, stand: 0, rot: 0, by: 0, hy: 0, lookY: 0, eyes: "happy", h: 400 }]), 500, () => post.scratch())
                 }
+                // Miro (Skins.js treat) wants its own treat: it sits at the post and bangs on it with one paw, three
+                // knocks and a meow, over and over until the lollipop comes. Anything else it is sent after stops it.
+                readonly property string treatKind: S.byId[Svc.Wardrobe.equipped]?.treat ?? "fish"
+                property bool begging: false
+                readonly property var knocks: M.R(3, [{ d: 120, pawO: 1, paw: 85, reach: 9 }, { d: 70, paw: 108 }, { d: 120, paw: 90 }])
+                    .concat([{ d: 120, pawO: 0, paw: 70 }, { d: 120, eyes: "wide", mouth: 0.45, lookY: -1, h: 280 }, { d: 200, mouth: 0, eyes: "open", lookY: 0, h: 1400 }])
+                function beg(): void {
+                    reach(post.x + post.width / 2, post.width / 2, "walk", () => knocks, 190, () => post.knock());
+                    begging = true;
+                }
+                function knock(): void {
+                    cat.play({ n: "bangs on the post", s: knocks });
+                    hitter.fn = () => post.knock();
+                    hitter.interval = 190;
+                    hitter.restart();
+                }
+
                 // the cat's gift, the same one as on the bar, at the rug's edge: the cat trots over and noses it to you
                 Gift {
                     id: gift
@@ -303,6 +324,8 @@ Scope {
                         if (!room.day && room.wet) // it paws at the drops running down the glass
                             can.push(() => stage.reach(room.paneX + room.paneW * (0.3 + 0.4 * Math.random()), 0, "walk", () => [{ d: 200, stand: 1, rot: 18, by: -3, hy: -2, lookY: -1, eyes: "wide" }]
                                 .concat(M.R(3, [{ d: 0, pawO: 1, reach: 9 }, { d: 120, paw: 165 }, { d: 200, paw: 130 }]), [{ d: 0, pawO: 0 }, { d: 200, stand: 0, rot: 0, by: 0, hy: 0, lookY: 0, eyes: "open" }]), 0, null));
+                        if (stage.treatKind === "lollipop" && !treat.visible) // Miro wants a lollipop, more often than anything else
+                            can.push(() => stage.beg(), () => stage.beg());
                         if (room.sunny) // a nap in the sun patch
                             can.push(() => stage.reach(room.sunX, 0, "walk", () => [{ d: 200, eyes: "half", h: 400 }, { d: 200, eyes: "shut", hy: 1, h: 8000 }, { d: 200, eyes: "open", hy: 0 }], 0, null));
                         can[Math.floor(Math.random() * can.length)]();
@@ -383,8 +406,9 @@ Scope {
                 property real lastCheer: 0
                 PropShape {
                     id: treat
-                    kind: "fish"
-                    scale: 3 * stage.k
+                    kind: stage.treatKind
+                    rotation: kind === "lollipop" ? -100 : 0 // lying on the floor, the stick out to the right
+                    scale: (kind === "lollipop" ? 2 : 3) * stage.k // the same treat, only drawn differently: about a fish long
                     transformOrigin: Item.TopLeft
                     visible: false
                     property real at: stage.ground - 1.5 * stage.k
@@ -424,7 +448,7 @@ Scope {
                     y: stage.under + 24
                     spacing: Theme.gap
                     Repeater {
-                        model: [{ icon: "set_meal", t: "Treat", go: () => stage.giveTreat() }, { icon: "local_cafe", t: "Café club", go: () => stage.club = !stage.club }, { icon: "close", t: "Close", go: () => Svc.State.catPlace = false }]
+                        model: [{ icon: stage.treatKind === "lollipop" ? "favorite" : "set_meal", t: "Treat", go: () => stage.giveTreat() }, { icon: "local_cafe", t: "Café club", go: () => stage.club = !stage.club }, { icon: "close", t: "Close", go: () => Svc.State.catPlace = false }]
                         Glass {
                             id: sign
                             required property var modelData

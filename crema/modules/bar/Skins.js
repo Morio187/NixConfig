@@ -18,6 +18,9 @@ const tiers = [
 ];
 const tierOf = {};
 tiers.forEach((t, i) => { t.rank = i; tierOf[t.id] = t; });
+// above them all, and in no tin: one of a kind, given (Miro). Kept out of `tiers`, which is what the tins draw from
+const unique = { id: "unique", name: "Unique", p: 0, c: "#3a9e96", beans: 40, rank: tiers.length };
+tierOf.unique = unique;
 const DRY = 20;      // every DRY tins of a kind without a Legendary or better make one 1% likelier, until it comes
 const TIN = 25;      // beans a tin costs
 const WEATHERED = 0.25; // share of café tins drawn from the weather outside (Wardrobe.qml)
@@ -1294,7 +1297,7 @@ function shadow(lk, c) {
     });
 }
 
-// ---- secrets: sixty-five skins no tin drops; each turns up the first time its club stat (Club.qml) reaches n ----
+// ---- secrets: sixty-six skins no tin drops; each turns up the first time its club stat (Club.qml) reaches n ----
 block("secret", ["secret"]);
 const secretPool = { id: "secret", name: "Secret", c: "#6a5a8a" };
 // the later secrets: a coat in its colours, its parts and a spark, with a soft glow
@@ -1313,7 +1316,8 @@ const deeds = {
     shinies: "Owned # shinies", maxDup: "Drew one skin # times", catLevel: "Got the cat to level #", level: "Reached club level #",
     sets: "Completed # sets", themes: "Bought # café themes", ach: "Earned # achievements", "t-ins": "Drew an Insanity skin",
     "p-wx-": "Owned # % skins", lasers: "Sent the cat after the laser # times", flings: "Flung a toy # times",
-    placeRain: "Visited the cat's place in the rain", treats: "Gave the cat # treats", toyPlays: "Played with a toy # times"
+    placeRain: "Visited the cat's place in the rain", treats: "Gave the cat # treats", toyPlays: "Played with a toy # times",
+    miro: "A gift from the house"
 };
 const secrets = [
     ["Night shift", "pet3", 1, "Someone's up past three.", { fur: "#2a3050", shade: "#1a2038", inner: "#4a5078", eye: "#f0e0a0", stripes: false,
@@ -1388,9 +1392,13 @@ const secrets = [
     ["Fetch", "flings", 250, "Thrown and brought back, again and again.", secretSpec("#c89a5a", "#3a7a5a", "bandana", "dust")],
     ["Window seat", "placeRain", 1, "Rain on the glass, a warm rug inside.", secretSpec("#8a9aa8", "#3a5a80", "scarf", "drip")],
     ["Fishmonger", "treats", 100, "A hundred fish, and still asking.", secretSpec("#d8d0c8", "#4a7aa0", "apron", "fish")],
-    ["Toy chest", "toyPlays", 1000, "A thousand games on the rug.", secretSpec("#c8604a", "#e8c860", "partyhat", "confetti")]
-].map(([name, key, n, riddle, spec]) => {
-    add("legendary", name, spec);
+    ["Toy chest", "toyPlays", 1000, "A thousand games on the rug.", secretSpec("#c8604a", "#e8c860", "partyhat", "confetti")],
+    // a gift, there from the start (no stat counts "miro", so 0 >= 0): all black, a white spot on the throat, muted
+    // yellow eyes. In the cat's place its treat is a green heart lollipop, and now and then it bangs on the post for one
+    ["Miro", "miro", 0, "Bangs on the post until the green heart comes.", { fur: "#151214", shade: "#221d20", inner: "#2e2629", paw: "#1c181a",
+        eye: "#c4ad5e", iris: "#a8923e", nose: "#2a2226", stripes: false, treat: "lollipop", head: [{ f: W, d: ell(5.8, 11.8, 1.45, 1) }] }, "unique"]
+].map(([name, key, n, riddle, spec, tier]) => {
+    add(tier ?? "legendary", name, spec);
     return { id: list[list.length - 1].id, key, n, riddle, deed: (deeds[key] ?? deeds[key.slice(0, 5)]).replace("#", fmt(n)).replace("%", key.slice(5)) };
 });
 const secretOf = {};

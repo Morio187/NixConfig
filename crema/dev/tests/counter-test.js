@@ -154,11 +154,19 @@ eq(m.i, 1); eq(m.score, 100);
 // pay: the critic's rave, the famous guest, the office
 eq(C.pay({}, "americano", 96, "critic"), 57); eq(C.pay({}, "americano", 94, "critic"), 7);
 eq(C.pay({}, "americano", 60, "star"), 30); eq(C.pay({}, "americano", 60, "office"), 7.5); eq(C.pay({}, "americano", 40, "star"), 0);
-// apprentices leave the critic, the office, the star and a group with drinks on the tray; a group goes a drink at a time
+// apprentices serve the critic, and leave the front, the star and a group with drinks on the tray; a group goes a drink at a time
 const v = { line: [{ id: 0, orders: [o] }, { id: 1, orders: [o, o] }, { id: 2, vip: "critic", orders: [o] }, { id: 3, made: [good], orders: [o] }],
     arriveAt: T, apprAt: T - C.apprenticeMs(one), paidAt: T, next: 4, served: 0 };
 C.advance(v, T + 1, one, rand, ["bird"]);
-eq(v.line.map(c => c.id + ":" + C.wants(c).length).join(), "0:1,1:1,2:1,3:1");
+eq(v.line.map(c => c.id + ":" + C.wants(c).length).join(), "0:1,1:2,3:1", "critic served");
+const fv = { line: [{ id: 0, vip: "critic", orders: [o] }, { id: 1, vip: "star", orders: [o] }],
+    arriveAt: T, apprAt: T - C.apprenticeMs(one), paidAt: T, next: 2, served: 0 };
+eq(C.advance(fv, T + 1, one, rand, ["bird"]).served, 0, "front critic and star stay yours");
+// an office at the back goes down a drink at a time, and a line of offices does not stall
+const ov = { line: [{ id: 0, orders: [o] }, { id: 1, vip: "office", orders: [o, o, o] }, { id: 2, vip: "office", orders: [o, o] }],
+    arriveAt: T, apprAt: T - C.apprenticeMs(one), paidAt: T, next: 3, served: 0 };
+eq(C.advance(ov, T + 1, one, rand, ["bird"]).served, 1);
+eq(ov.line.map(c => c.id + ":" + C.wants(c).length).join(), "0:1,1:3,2:1", "office a drink at a time");
 // the week's famous guest comes once a week, from level 2
 const w = { line: [], arriveAt: 0, apprAt: 0, paidAt: 0, next: 0, served: 20 };
 C.advance(w, 9 * C.ARRIVE, { lv: { queue: 5 } }, () => 0.05, ["bird"]);

@@ -7,7 +7,7 @@ import qs.modules.control
 import "../bar/Skins.js" as S
 
 // Every kind of tin: the café's from the desk, the streak's from days in a row, and the eight holidays',
-// which only come in their week (one a day, or bought). Opening one shows what came out.
+// which only come in their week (one a day, or bought). Opening one shows what came out; the Open menu opens 5 or 20.
 ColumnLayout {
     id: root
 
@@ -16,6 +16,16 @@ ColumnLayout {
     readonly property var next: Svc.Club.streakSteps.find(m => m.day > Svc.Live.streak) ?? null
     function fmt(n: int): string {
         return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+    function openMany(kind: string, count: int): var {
+        const out = [];
+        for (let i = 0; i < count; i++) {
+            const r = Svc.Wardrobe.open(kind);
+            if (!r)
+                break;
+            out.push(r);
+        }
+        return out;
     }
     function sub(id: string): string {
         if (id === "main")
@@ -110,11 +120,9 @@ ColumnLayout {
                     anchors.leftMargin: 74
                     anchors.bottomMargin: 12
                     spacing: 6
-                    ClubButton {
-                        text: "Open"
-                        primary: true
-                        enabled: card.n > 0
-                        onClicked: reveal.show(Svc.Wardrobe.open(card.kind))
+                    OpenButton {
+                        n: card.n
+                        onOpened: count => count === 1 ? reveal.show(Svc.Wardrobe.open(card.kind)) : haul.show(root.openMany(card.kind, count))
                     }
                     ClubButton { // the café's tin for beans; a holiday's only in its week
                         visible: card.kind === "main" || Svc.Club.holidays.includes(card.kind)
@@ -145,6 +153,10 @@ ColumnLayout {
 
     TinReveal {
         id: reveal
+        parent: root.Window.contentItem
+    }
+    TinHaul {
+        id: haul
         parent: root.Window.contentItem
     }
 }
