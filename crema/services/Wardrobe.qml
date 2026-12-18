@@ -71,35 +71,53 @@ Singleton {
     // Open one tin of a kind: { id, tier, kind, isNew, shiny, beans, xp }, or null with none left.
     // A duplicate gives its beans and half its XP; a shiny is new until one of that skin is drawn shiny.
     function open(kind: string): var {
+        return openMany(kind, 1)[0] ?? null;
+    }
+    // Open up to n tins of a kind, drawn one by one as open() would, but written to the file once: each write
+    // re-runs every binding that reads the wardrobe, which took 50 ms a tin.
+    function openMany(kind: string, n: int): var {
         kind = kind || "main";
-        if (tinsOf(kind) < 1)
-            return null;
-        const pity = since(kind) >= S.DRY; // the dry-spell boost was on
-        // the café tin draws one in S.WEATHERED from the pool of the weather outside, while there is a reading
-        const pool = kind === "main" && Svc.Weather.ok && Math.random() < S.WEATHERED + Svc.Club.boost.weather / 100 ? "wx-" + Svc.Weather.kind : kind;
-        const id = S.roll(pool, Math.random, since(kind), wish, Svc.Club.boost.luck / 100), wished = wish.includes(id);
-        const t = S.tierOf[S.byId[id].tier];
-        const shiny = Math.random() < (1 + Svc.Club.boost.shiny / 100) / S.SHINY;
-        const isNew = shiny ? !hasShiny(id) : !has(id);
-        const got = isNew ? 0 : t.beans + Svc.Club.boost.dupe;
-        const xp = isNew ? Svc.Club.xpOf[t.id] : Math.ceil(Svc.Club.xpOf[t.id] / 2);
-        a.owned = Object.assign({}, a.owned, { [id]: (a.owned[id] ?? 0) + 1 });
-        stamp(id);
+        n = Math.min(n, tinsOf(kind));
+        if (n < 1)
+            return [];
+        const owned = Object.assign({}, a.owned), shinies = Object.assign({}, a.shinies), gotOn = Object.assign({}, a.gotOn);
+        const day = Qt.formatDate(new Date(), "yyyy-MM-dd"), out = [];
+        let dry = since(kind), beans = 0;
+        for (let i = 0; i < n; i++) {
+            const pity = dry >= S.DRY; // the dry-spell boost was on
+            // the café tin draws one in S.WEATHERED from the pool of the weather outside, while there is a reading
+            const pool = kind === "main" && Svc.Weather.ok && Math.random() < S.WEATHERED + Svc.Club.boost.weather / 100 ? "wx-" + Svc.Weather.kind : kind;
+            const wishing = a.wish.filter(w => !owned[w]);
+            const id = S.roll(pool, Math.random, dry, wishing, Svc.Club.boost.luck / 100), wished = wishing.includes(id);
+            const t = S.tierOf[S.byId[id].tier];
+            const shiny = Math.random() < (1 + Svc.Club.boost.shiny / 100) / S.SHINY;
+            const isNew = shiny ? !shinies[id] : !owned[id];
+            const got = isNew ? 0 : t.beans + Svc.Club.boost.dupe;
+            const xp = isNew ? Svc.Club.xpOf[t.id] : Math.ceil(Svc.Club.xpOf[t.id] / 2);
+            owned[id] = (owned[id] ?? 0) + 1;
+            if (!gotOn[id])
+                gotOn[id] = day;
+            if (shiny)
+                shinies[id] = (shinies[id] ?? 0) + 1;
+            beans += got;
+            dry = t.rank >= 4 ? 0 : dry + 1;
+            out.push({ id, tier: t.id, kind, pool, isNew, shiny, beans: got, xp, pity: pity && t.rank >= 4, wished });
+        }
+        a.owned = owned;
+        a.gotOn = gotOn;
+        a.shinies = shinies;
         const month = Qt.formatDate(new Date(), "yyyy-MM");
-        a.months = Object.assign({}, a.months, { [month]: (a.months[month] ?? 0) + 1 });
-        if (shiny)
-            a.shinies = Object.assign({}, a.shinies, { [id]: (a.shinies[id] ?? 0) + 1 });
-        give(kind, -1);
-        earn(got);
-        a.opened += 1;
+        a.months = Object.assign({}, a.months, { [month]: (a.months[month] ?? 0) + n });
+        give(kind, -n);
+        earn(beans);
+        a.opened += n;
         if (kind === "main")
-            a.sinceLegend = t.rank >= 4 ? 0 : a.sinceLegend + 1;
+            a.sinceLegend = dry;
         else
-            a.since = Object.assign({}, a.since, { [kind]: t.rank >= 4 ? 0 : since(kind) + 1 });
+            a.since = Object.assign({}, a.since, { [kind]: dry });
         Qt.callLater(save);
-        const r = { id, tier: t.id, kind, pool, isNew, shiny, beans: got, xp, pity: pity && t.rank >= 4, wished };
-        Svc.Club.drew(r);
-        return r;
+        Svc.Club.drew(out);
+        return out;
     }
     // Trade S.TRADE spare copies of a tier (the most-doubled first) for a café-tin skin one tier up, new ones
     // first: a draw like open()'s, with trade: true, or null when there are too few spares or no tier above.

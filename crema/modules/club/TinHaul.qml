@@ -5,8 +5,9 @@ import qs.components
 import qs.modules.bar
 import "../bar/Skins.js" as S
 
-// Several tins opened at once (the Open menu's 5 or 20): every cat that came out on one card, the best tier
-// first, each framed in its tier's colour and marked new, shiny or +beans; a line sums it up. A click shuts it.
+// Several tins opened at once (the Open menu's 5, 20 or all): every cat that came out on one card, the best tier
+// first, each framed in its tier's colour and marked new, shiny or +beans; a line sums it up. A long haul scrolls
+// (GridView: only the tiles in view are made). A click shuts it.
 Item {
     id: root
 
@@ -21,6 +22,7 @@ Item {
         if (!list.length)
             return;
         got = list;
+        grid.positionViewAtBeginning();
         card.scale = 0.92;
         inn.restart();
     }
@@ -39,7 +41,7 @@ Item {
     Rectangle {
         id: card
         anchors.centerIn: parent
-        width: grid.width + 48
+        width: grid.implicitWidth + 40
         height: body.implicitHeight + 48
         radius: Theme.radius * 2
         color: Theme.c.raised
@@ -53,11 +55,12 @@ Item {
             id: body
             x: 24
             y: 24
-            width: grid.width
+            width: grid.implicitWidth
             spacing: 12
 
             Txt {
                 Layout.alignment: Qt.AlignHCenter
+                Layout.rightMargin: 8
                 display: true
                 text: `${root.got.length} tins`
                 font.pixelSize: Theme.size.large
@@ -65,6 +68,7 @@ Item {
             }
             Txt {
                 Layout.alignment: Qt.AlignHCenter
+                Layout.rightMargin: 8
                 text: {
                     const fresh = root.got.filter(r => r.isNew).length, shiny = root.got.filter(r => r.shiny).length;
                     const beans = root.got.reduce((s, r) => s + r.beans, 0), xp = root.got.reduce((s, r) => s + r.xp, 0);
@@ -73,63 +77,70 @@ Item {
                 color: Theme.c.inkSoft
                 font.features: { "tnum": 1 }
             }
-            Grid {
+            GridView {
                 id: grid
-                columns: 5
-                spacing: 8
-                Repeater {
-                    model: root.best
-                    Rectangle {
-                        id: tile
-                        required property var modelData
-                        readonly property var t: S.tierOf[modelData.tier]
-                        width: 104
-                        height: 104
-                        radius: Theme.radius
-                        color: "transparent"
-                        border.width: 2
-                        border.color: t.c
-                        Rectangle { // the tier's glow
-                            anchors.fill: parent
-                            radius: parent.radius
-                            color: tile.t.c
-                            opacity: 0.08 + 0.04 * tile.t.rank
-                        }
-                        CafeCat {
-                            x: (tile.width - 30 * scale) / 2
-                            y: 14
-                            scale: 2
-                            transformOrigin: Item.TopLeft
-                            alive: false
-                            room: 40
-                            skinId: tile.modelData.id
-                            shiny: tile.modelData.shiny
-                        }
-                        Txt {
-                            x: 6
-                            y: 58
-                            width: tile.width - 12
-                            horizontalAlignment: Text.AlignHCenter
-                            text: S.byId[tile.modelData.id].name
-                            font.pixelSize: Theme.size.small
-                            font.weight: Font.Medium
-                            elide: Text.ElideRight
-                        }
-                        Txt {
-                            x: 6
-                            y: 78
-                            width: tile.width - 12
-                            horizontalAlignment: Text.AlignHCenter
-                            text: (tile.modelData.shiny ? "Shiny · " : "") + (tile.modelData.isNew ? "New" : `+${tile.modelData.beans} beans`)
-                            color: tile.modelData.isNew ? tile.t.c : Theme.c.inkSoft
-                            font.pixelSize: Theme.size.small
-                            font.features: { "tnum": 1 }
-                        }
+                implicitWidth: 5 * cellWidth // the last column's gap hangs into the card's padding
+                implicitHeight: { // a haul taller than the window shows half a row at the foot, so it reads as more below
+                    const rows = Math.ceil(count / 5), fit = Math.max(2, Math.floor((root.height - 252) / cellHeight));
+                    return rows <= fit ? rows * cellHeight - 8 : (fit - 0.5) * cellHeight;
+                }
+                cellWidth: 112
+                cellHeight: 112
+                clip: true
+                interactive: contentHeight > height
+                boundsBehavior: Flickable.StopAtBounds
+                model: root.best
+                delegate: Rectangle {
+                    id: tile
+                    required property var modelData
+                    readonly property var t: S.tierOf[modelData.tier]
+                    width: 104
+                    height: 104
+                    radius: Theme.radius
+                    color: "transparent"
+                    border.width: 2
+                    border.color: t.c
+                    Rectangle { // the tier's glow
+                        anchors.fill: parent
+                        radius: parent.radius
+                        color: tile.t.c
+                        opacity: 0.08 + 0.04 * tile.t.rank
+                    }
+                    CafeCat {
+                        x: (tile.width - 30 * scale) / 2
+                        y: 14
+                        scale: 2
+                        transformOrigin: Item.TopLeft
+                        alive: false
+                        room: 40
+                        skinId: tile.modelData.id
+                        shiny: tile.modelData.shiny
+                    }
+                    Txt {
+                        x: 6
+                        y: 58
+                        width: tile.width - 12
+                        horizontalAlignment: Text.AlignHCenter
+                        text: S.byId[tile.modelData.id].name
+                        font.pixelSize: Theme.size.small
+                        font.weight: Font.Medium
+                        elide: Text.ElideRight
+                    }
+                    Txt {
+                        x: 6
+                        y: 78
+                        width: tile.width - 12
+                        horizontalAlignment: Text.AlignHCenter
+                        text: (tile.modelData.shiny ? "Shiny · " : "") + (tile.modelData.isNew ? "New" : `+${tile.modelData.beans} beans`)
+                        color: tile.modelData.isNew ? tile.t.c : Theme.c.inkSoft
+                        font.pixelSize: Theme.size.small
+                        font.features: { "tnum": 1 }
                     }
                 }
             }
             ClubButton {
                 Layout.alignment: Qt.AlignHCenter
+                Layout.rightMargin: 8
                 text: "Done"
                 primary: true
                 onClicked: out.restart()

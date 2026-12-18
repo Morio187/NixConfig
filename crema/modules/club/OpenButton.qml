@@ -2,8 +2,8 @@ import QtQuick
 import qs.theme
 import qs.components
 
-// A tin card's Open as a split button: the left part opens one, the chevron drops a menu to open 5 or 20 at
-// once (an entry fades while there are fewer tins). The menu sits over the whole window; a click outside shuts it.
+// A tin card's Open as a split button: the left part opens one, the chevron drops a menu to open 5, 20 or all
+// at once (an entry fades while there are fewer tins). The menu sits over the whole window; a click outside shuts it.
 Item {
     id: root
 
@@ -34,7 +34,7 @@ Item {
         }
         ClubButton {
             primary: true
-            enabled: root.n >= 5
+            enabled: root.n >= 2
             implicitWidth: 30
             onClicked: root.toggle()
             MIcon {
@@ -57,7 +57,7 @@ Item {
         id: pop
         parent: root.Window.contentItem
         z: 110
-        width: 132
+        width: 156
         height: col.implicitHeight + 8
         radius: Theme.radius
         color: Theme.c.raised
@@ -73,20 +73,21 @@ Item {
             y: 4
             width: parent.width - 8
             Repeater {
-                model: [5, 20]
+                model: [5, 20, 0] // 0: all of them
                 Tap {
                     required property int modelData
+                    readonly property int count: modelData || root.n
                     width: col.width
                     height: 32
-                    enabled: root.n >= modelData
+                    enabled: root.n >= count
                     onClicked: {
                         root.menu = false;
-                        root.opened(modelData);
+                        root.opened(count);
                     }
                     Txt {
                         anchors.verticalCenter: parent.verticalCenter
                         x: 10
-                        text: `Open ${parent.modelData}`
+                        text: parent.modelData ? `Open ${parent.modelData}` : `Open all · ${root.n.toLocaleString(Qt.locale(), "f", 0)}`
                         font.weight: Font.Medium
                         font.features: { "tnum": 1 }
                     }

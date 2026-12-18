@@ -238,22 +238,26 @@ Singleton {
         cheer(4);
         catGain(2);
     }
-    // the wardrobe drew one: { id, tier, kind, isNew, shiny, beans, xp, pity }
-    function drew(r: var): void {
-        gain(r.xp);
-        const h = new Date().getHours();
-        if (r.pity)
+    // the wardrobe drew some: [{ id, tier, kind, isNew, shiny, beans, xp, pity }]
+    function drew(rs: var): void {
+        if (!rs.length)
+            return;
+        gain(rs.reduce((t, r) => t + r.xp, 0));
+        const h = new Date().getHours(), big = ["legendary", "mythic", "insanity"];
+        if (rs.some(r => r.pity))
             count("pity", 1, true);
-        if (r.shiny && ["legendary", "mythic", "insanity"].includes(r.tier))
+        if (rs.some(r => r.shiny && big.includes(r.tier)))
             count("shinyLegend", 1, true);
-        if (Svc.Wardrobe.opened <= 10 && ["epic", "legendary", "mythic", "insanity"].includes(r.tier))
+        // the first ten tins ever: Wardrobe.opened already counts these, so step back to each one's own number
+        if (rs.some((r, i) => Svc.Wardrobe.opened - rs.length + i + 1 <= 10 && ["epic"].concat(big).includes(r.tier)))
             count("lucky", 1, true);
         if (h >= 2 && h < 5)
             count("night", 1, true);
         if (h >= 5 && h < 7)
             count("early", 1, true);
-        if (S.holidays.some(x => x.id === r.kind))
-            count("holidayTins", 1);
+        const hol = rs.filter(r => S.holidays.some(x => x.id === r.kind)).length;
+        if (hol)
+            count("holidayTins", hol);
     }
     function traded(r: var): void { // a trade-in (Wardrobe.trade): its XP, none of a tin's odd-hour counts
         gain(r.xp);
