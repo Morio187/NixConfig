@@ -7,7 +7,8 @@ import "../catplace"
 // sunrise's glow to day and back (light, warm), the sun crosses it (sun) or the moon and the stars are out; clouds
 // drift over, rain falls and runs down the glass, snow settles on the roofs, fog hangs in the street, a storm
 // flashes. The houses opposite light their windows after dark, a chimney smokes, the street lamp comes on and
-// shines in the wet road. The delivery bike parks out front (bike); bats at Halloween, fireworks at New Year,
+// shines in the wet road. The delivery bike parks out front (bike), the coffee cart stands on the square (cart), the
+// A-board on the pavement (board) and the tram stop at the kerb (tram); bats at Halloween, fireworks at New Year,
 // bunting across the street on a festival weekend. Fill the window's pane with it.
 Item {
     id: root
@@ -17,6 +18,9 @@ Item {
     property real sun: 0.5 // how far the sun is along its day, 0..1
     property string kind: "clear" // Weather.kind
     property bool bike: false
+    property int board: 0 // the A-board's level, 0 none
+    property int tram: 0 // the tram stop's level, 0 none
+    property bool cart: false
     property var holidays: []
     property bool fest: false
 
@@ -329,6 +333,28 @@ Item {
                 PathSvg { path: "M3 6 L12 0 L21 6 Z M5 20 L19 20 L18 23 L6 23 Z" }
             }
         }
+    }
+    CoffeeCart {
+        visible: root.cart
+        x: root.width * 0.05
+        y: root.ground + root.height * 0.05 - height
+        light: root.light
+        snowy: root.snowy
+    }
+    StreetBoard {
+        visible: root.board > 0
+        x: root.width * 0.4
+        y: root.ground + root.height * 0.05 - height
+        level: root.board
+        light: root.light
+    }
+    TramStop {
+        visible: root.tram > 0
+        x: root.width * 0.88
+        y: root.ground + root.height * 0.075 - height
+        level: root.tram
+        light: root.light
+        snowy: root.snowy
     }
     BikeParked {
         visible: root.bike

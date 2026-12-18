@@ -214,7 +214,7 @@ Item {
                 implicitWidth: buyRow.implicitWidth + 24
                 implicitHeight: 44
                 enabled: Wardrobe.beans >= S.TIN
-                onClicked: Wardrobe.buy()
+                onClicked: Wardrobe.buy(1)
                 Rectangle {
                     anchors.fill: parent
                     z: -2

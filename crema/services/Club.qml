@@ -259,8 +259,8 @@ Singleton {
         gain(r.xp);
         count("trades", 1);
     }
-    function bought(holiday: bool): void {
-        count(holiday ? "holidayBuys" : "buys", 1);
+    function bought(holiday: bool, n: int): void {
+        count(holiday ? "holidayBuys" : "buys", Math.max(1, n || 1));
     }
     // the cat said hello to a visitor, who leaves a tip: 1–5 beans, 10–25 from the courier or the owl
     function tip(big: bool): int {

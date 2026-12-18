@@ -1,7 +1,7 @@
 // the counter's rules: orders, scoring, staff, upgrades and the run-on while nobody is there
 const fs = require("fs");
 const src = fs.readFileSync(__dirname + "/../../services/Counter.js", "utf8").replace(".pragma library", "");
-const C = new Function(src + "; return { dose, pullQuality, DOSE, GRIND, BASKET, order, visit, wants, match, week, wareText, shotOf, wares, aim, steam, sweet, milkText, RESTOCK, HOPPER, CARTON, score, stars, shot, pay, cost, genCost, boost, nextMile, price, line, arrive, level, menu, advance, apprenticeMs, apprenticePay, rate, perMinute, renownFor, bonus, drinkById, LINE, ARRIVE, TICK, seasonal, festival, festRecipe, decor, decorById, decorSlots, syrupTones, drinks, syrups, toppings, perks, perkById, perkPoints, perkState, branches, passiveMult };")();
+const C = new Function(src + "; return { dose, pullQuality, DOSE, GRIND, BASKET, order, visit, wants, match, week, wareText, shotOf, wares, aim, steam, sweet, milkText, RESTOCK, HOPPER, CARTON, score, stars, shot, pay, cost, genCost, boost, nextMile, price, line, arrive, level, menu, advance, apprenticeMs, apprenticePay, rate, perMinute, renownFor, bonus, drinkById, LINE, ARRIVE, TICK, seasonal, festival, festRecipe, decor, decorById, decorSlots, syrupTones, drinks, syrups, toppings, perks, perkById, perkPoints, perkState, branches, passiveMult, crowd, arrivals, upgrades, gens };")();
 const eq = (a, b, m) => { if (a !== b) throw new Error(`${m || ""} ${a} !== ${b}`); };
 const near = (a, b, m) => { if (Math.abs(a - b) > 1e-6) throw new Error(`${m || ""} ${a} != ${b}`); };
 let seed = 7;
@@ -217,4 +217,19 @@ near(C.passiveMult({ perks: ["night"] }), 1.25); near(C.passiveMult({ renown: 2 
 let crit = [0, 0];
 [1, 2].forEach((b, i) => { seed = 11; for (let k = 0; k < 20000; k++) if (C.visit(rand, 3, false, null, b).vip === "critic") crit[i]++; });
 if (crit[1] < crit[0] * 1.7) throw new Error("word of mouth " + crit);
+// more customers: the awning sooner, the A-board and the tram several at once, the bench a longer line, the
+// record player more groups; old saves (no new levels) run as before
+eq(C.crowd({}), 1); eq(C.crowd({ lv: { board: 2, tram: 3 } }), 3);
+eq(C.arrive({ lv: { awning: 1 } }), 54000); eq(C.line({ lv: { bench: 2 } }), C.LINE + 6);
+seed = 5; let two = 0; for (let k = 0; k < 4000; k++) two += C.arrivals({ lv: { board: 1 } }, rand); if (two < 4800 || two > 5200) throw new Error("a quarter bring a friend " + two);
+{ let calls = 0; eq(C.arrivals({}, () => (calls++, 0)), 1); eq(calls, 0, "no draw without the board or the tram"); }
+const cr = { line: [], arriveAt: 0, apprAt: 0, paidAt: 0, next: 0, served: 0 };
+C.advance(cr, 3 * C.ARRIVE, { lv: { tram: 2 } }, rand, ["bird"]);
+eq(cr.line.length, 6, "the tram lets off two each time");
+C.advance(cr, 60 * C.ARRIVE, { lv: { tram: 2 } }, rand, ["bird"]);
+eq(cr.line.length, C.LINE, "never past the line's room");
+near(C.perMinute({ gens: { apprentice: 100 }, lv: { tram: 2 } }), Math.min(60000 / C.apprenticeMs({ gens: { apprentice: 100 } }), 2) * C.apprenticePay({}));
+seed = 3; let gr = [0, 0]; [0, 0.25].forEach((m, i) => { for (let k = 0; k < 20000; k++) if (C.visit(rand, 0, false, null, 1, m).orders.length > 1) gr[i]++; });
+if (gr[1] < gr[0] * 2) throw new Error("the record player's groups " + gr);
+C.upgrades.forEach(u => { if (C.bonus(u.id, 0) === "" || C.bonus(u.id, u.max) === "") throw new Error("no board text for " + u.id); });
 console.log("counter ok");

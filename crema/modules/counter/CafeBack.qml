@@ -5,7 +5,9 @@ import qs.components
 import qs.services as Svc // bare State would be QtQuick's State type
 
 // The café behind the counter, growing with what was bought: a table on the floor for each one (up to six), a
-// jar on the shelf for each grinder, the pastry case, the roaster, the delivery bike outside, more lamps as the
+// jar on the shelf for each grinder, the pastry case, the roaster, the delivery bike and the coffee cart outside;
+// the upgrades show too: the "open" sign, the awning, the A-board and the tram stop outside, the window bench,
+// the tip jar and the record player on the sill; more lamps as the
 // café levels up, a plant for each point of renown. The wallpaper, the floor, the lamps and the shelf are the
 // decor bought on the board (Svc.Counter.decorOf). The light follows the clock: the street (Street) goes from
 // sunrise to night with the weather, the room dims after sunset and the lamps glow, and the holiday tins' weeks
@@ -250,6 +252,18 @@ Item {
         }
     }
 
+    // ---- the bench built in under the window's sill, behind the tables ----
+    WindowBench {
+        visible: Svc.Counter.level("bench") > 0
+        level: Math.max(1, Svc.Counter.level("bench"))
+        x: root.winX + (root.winW - width) / 2
+        y: root.floorY - root.height * 0.3 + 36
+        height: 70
+        wood: root.wood
+        woodDark: root.woodDark
+        cushion: Theme.c.accent
+    }
+
     // ---- the tables, one for each bought, up to six ----
     Repeater {
         model: Math.min(6, Svc.Counter.owned("tables"))
@@ -320,8 +334,20 @@ Item {
         sun: root.clamp((root.clock - root.rise) / Math.max(1, root.set - root.rise))
         kind: root.weather
         bike: Svc.Counter.owned("bike") > 0
+        cart: Svc.Counter.owned("cart") > 0
+        board: Svc.Counter.level("board")
+        tram: Svc.Counter.level("tram")
         holidays: root.holidays
         fest: Svc.Counter.fest
+    }
+    Awning { // outside, its edge in the top of the pane
+        visible: Svc.Counter.level("awning") > 0
+        level: Svc.Counter.level("awning")
+        x: root.winX + 10
+        y: root.winY + 10
+        width: root.winW - 20
+        stripe: root.d(Theme.c.accent)
+        cream: root.d("#f3ead8")
     }
     Rectangle { // the window's cross bars
         x: root.winX + root.winW / 2 - 3
@@ -355,6 +381,14 @@ Item {
             color: "#14ffffff"
         }
     }
+    NeonSign { // hung in the door's glass, clear of the lamps
+        visible: Svc.Counter.level("sign") > 0
+        x: root.doorX + 23
+        y: root.winY + 18 + (root.floorY - root.winY) * 0.4 - height - 12
+        width: 84
+        height: 34
+        night: root.night
+    }
     // ---- bean jars on the sill, one for each grinder ----
     Item {
         x: root.winX + root.winW - 180
@@ -383,6 +417,26 @@ Item {
                 }
             }
         }
+    }
+
+    // ---- either side of the centre bar on the sill: the tip jar, the record player ----
+    TipJar {
+        visible: Svc.Counter.level("tips") > 0
+        level: Svc.Counter.level("tips")
+        x: root.winX + root.winW / 2 - 46
+        y: root.floorY - root.height * 0.3 - height
+        glass: root.d("#55e8e2d8")
+        rim: root.d("#9a9188")
+        coin: root.d("#c9a25a")
+    }
+    RecordPlayer {
+        visible: Svc.Counter.level("music") > 0
+        level: Math.max(1, Svc.Counter.level("music"))
+        x: root.winX + root.winW / 2 + 16
+        y: root.floorY - root.height * 0.3 - height
+        wood: root.d(root.wood)
+        vinyl: root.d("#1c1816")
+        label: root.d(Theme.c.accent)
     }
 
     // ---- plants on the sill, one for each point of renown, up to four ----

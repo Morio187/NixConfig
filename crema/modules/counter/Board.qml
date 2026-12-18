@@ -133,7 +133,7 @@ Rectangle {
                     crema: root.crema
                     title: modelData.name + (n ? `  ×${n}` : "")
                     note: modelData.rate ? `${modelData.line} · ${(modelData.rate * K.boost(n)).toFixed(1)} beans a minute each`
-                        : `${modelData.line} · ${(60000 / K.APPR * K.boost(n)).toFixed(2)} drinks a minute each`
+                        : `${modelData.line} · ${(60000 / K.APPR * K.boost(n) * (1 + 0.15 * Svc.Counter.level("training"))).toFixed(2)} drinks a minute each`
                     progress: mile ? n / mile : 1
                     progressNote: mile ? `twice as good at ${mile}` : "every milestone reached"
                     cost: Svc.Counter.cost(modelData.id)

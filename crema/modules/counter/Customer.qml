@@ -86,6 +86,8 @@ Tap {
             Txt {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.vip === "office" ? `Office · ${root.n}` : (root.d?.name ?? "") + (root.wants.length > 1 ? ` +${root.wants.length - 1}` : "")
+                width: Math.min(implicitWidth, slip.width - 8) // a long name stays on its slip
+                elide: Text.ElideRight
                 font.pixelSize: Theme.size.small
                 font.weight: Font.DemiBold
                 color: root.ink
@@ -94,6 +96,8 @@ Tap {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.n > 1 ? `${root.made} of ${root.n} made`
                     : !root.first ? "" : root.first.size + (root.first.ware === "paper" ? " · to go" : "") + (root.first.shots > 1 ? ` · ${root.first.shots} shots` : "")
+                width: Math.min(implicitWidth, slip.width - 8)
+                elide: Text.ElideRight
                 font.pixelSize: Theme.size.small
                 color: root.soft
             }

@@ -1,7 +1,7 @@
 .pragma library
 
 // The counter's rules (Counter.qml keeps the state, modules/counter draws it), kept apart so they can be tested.
-// Customers come in one a minute while there is room in the line; most want one drink, a group two to four, an
+// Customers come in one a minute while there is room in the line (the A-board and the tram bring several at once); most want one drink, a group two to four, an
 // office order six to ten to go (visit()). The barista builds each: the right cup (ware: a glass, a cup and
 // saucer, a mug, a demitasse, a paper cup to go), espresso ground and weighed into the handle on the scale (DOSE
 // grams a shot), locked in and pulled on the machine, a liquid poured to the line, a syrup and a topping. A drink
@@ -12,7 +12,7 @@
 // The incremental part, all bought with beans:
 //   staff and kit (gens): bought again and again, each one dearer (GROW); at 10, 25, 50, 100 and 200 owned
 //     one kind works twice as hard. Apprentices serve the line; the rest pay a little each minute.
-//   upgrades: levels up to a max: more customers, a longer line, better prices, tips, faster staff.
+//   upgrades: levels up to a max: more customers, more at once, a longer line, better prices, tips, faster staff.
 //   the cafe's level: more drinks served opens more of the menu, and the newer drinks pay more.
 //   a new cafe: start over (staff, kit, upgrades) for renown, each point +10% on everything, kept for good.
 //   perks: each point of renown is also spent once on a perk (perks), kept for good too.
@@ -104,7 +104,8 @@ const gens = [
     { id: "pastry", name: "Pastry case", line: "A croissant with every other cup", base: 2500, rate: 1.5 },
     { id: "machine", name: "Second machine", line: "Two group heads, twice the crowd", base: 12500, rate: 5 },
     { id: "bike", name: "Delivery bike", line: "Coffee to the offices nearby", base: 60000, rate: 16 },
-    { id: "roaster", name: "Roastery", line: "Roasts your own beans, sells the rest", base: 300000, rate: 50 }
+    { id: "roaster", name: "Roastery", line: "Roasts your own beans, sells the rest", base: 300000, rate: 50 },
+    { id: "cart", name: "Coffee cart", line: "Out on the square, rain or shine", base: 1500000, rate: 160 }
 ];
 const genById = {};
 gens.forEach(g => genById[g.id] = g);
@@ -112,7 +113,12 @@ gens.forEach(g => genById[g.id] = g);
 // upgrades: lv[id] from 0 to max
 const upgrades = [
     { id: "sign", name: "Sign outside", line: "Customers come 15% sooner", max: 10, base: 80, grow: 1.7 },
+    { id: "awning", name: "Striped awning", line: "Passers-by stop: customers come 10% sooner", max: 10, base: 1500, grow: 1.8 },
+    { id: "board", name: "Chalk A-board", line: "One customer in four more brings a friend", max: 4, base: 600, grow: 2.2 },
+    { id: "tram", name: "Tram stop", line: "Each tram lets off half a customer more", max: 6, base: 8000, grow: 2.1 },
+    { id: "music", name: "Record player", line: "Groups come 5% more often", max: 5, base: 1000, grow: 2 },
     { id: "queue", name: "Longer line", line: "Two more can wait", max: 5, base: 120, grow: 2 },
+    { id: "bench", name: "Window bench", line: "Three more can wait", max: 5, base: 2500, grow: 2.2 },
     { id: "price", name: "Better beans", line: "Each drink pays a bean more", max: 20, base: 60, grow: 1.6 },
     { id: "tips", name: "Tip jar", line: "A perfect cup tips a bean more", max: 10, base: 50, grow: 1.5 },
     { id: "training", name: "Training", line: "Apprentices work 15% faster", max: 10, base: 150, grow: 1.7 },
@@ -212,9 +218,9 @@ function shotOf(ware) {
     return ware === "demitasse" ? 0.3 : SHOT;
 }
 // who comes in: { orders: [order], vip ("" | "critic" | "office" | "star") }; star: the week's famous guest;
-// ctx: as in seasonal; buzz: how many times as often the critic comes (word of mouth)
-function visit(rand, lvl, star, ctx, buzz) {
-    const critic = CRITIC * (buzz || 1);
+// ctx: as in seasonal; buzz: how many times as often the critic comes (word of mouth); more: groups' extra chance
+function visit(rand, lvl, star, ctx, buzz, more) {
+    const critic = CRITIC * (buzz || 1), group = GROUP + (more || 0);
     lvl = lvl || 0;
     if (star)
         return { vip: "star", orders: [order(rand, lvl, false, ctx)] };
@@ -223,7 +229,7 @@ function visit(rand, lvl, star, ctx, buzz) {
         return { vip: "office", orders: Array.from({ length: 6 + Math.floor(rand() * 5) }, () => order(rand, lvl, true, ctx)) };
     if (r < OFFICE + critic)
         return { vip: "critic", orders: [order(rand, lvl, false, ctx)] };
-    const n = r < OFFICE + critic + GROUP ? 2 + Math.floor(rand() * 3) : 1;
+    const n = r < OFFICE + critic + group ? 2 + Math.floor(rand() * 3) : 1;
     return { vip: "", orders: Array.from({ length: n }, () => order(rand, lvl, false, ctx)) };
 }
 // the drinks a customer still waits for (a line saved before groups has one order)
@@ -334,10 +340,19 @@ function genCost(id, n) {
     return Math.ceil(genById[id].base * Math.pow(GROW, n));
 }
 function line(st) {
-    return LINE + 2 * up(st, "queue") + (perk(st, "door") ? 3 : 0);
+    return LINE + 2 * up(st, "queue") + 3 * up(st, "bench") + (perk(st, "door") ? 3 : 0);
 }
 function arrive(st) {
-    return Math.round(ARRIVE * Math.pow(0.85, up(st, "sign")) * (perk(st, "regulars") ? 0.9 : 1));
+    return Math.round(ARRIVE * Math.pow(0.85, up(st, "sign")) * Math.pow(0.9, up(st, "awning")) * (perk(st, "regulars") ? 0.9 : 1));
+}
+// customers who come in at once, on average: the A-board's friends, the tram's crowd
+function crowd(st) {
+    return 1 + 0.25 * up(st, "board") + 0.5 * up(st, "tram");
+}
+// how many come in this time: crowd's whole part, and one more by chance for its fraction
+function arrivals(st, rand) {
+    const c = crowd(st), f = c % 1;
+    return Math.floor(c) + (f && rand() < f ? 1 : 0);
 }
 function price(st) {
     return PRICE + up(st, "price");
@@ -364,6 +379,11 @@ function bonus(id, n) {
     const st = { lv: { [id]: n } };
     return {
         sign: `a customer every ${Math.round(arrive(st) / 1000)} s`,
+        awning: n ? `${100 - Math.round(100 * Math.pow(0.9, n))}% sooner` : "none yet",
+        board: n ? `${crowd(st)} come in at once` : "one at a time",
+        tram: n ? `${crowd(st)} come in at once` : "one at a time",
+        music: `groups ${Math.round(100 * (GROUP + 0.05 * n))}% of the time`,
+        bench: n ? `${3 * n} more wait` : "none yet",
         queue: `${line(st)} can wait`,
         price: `${price(st)} beans a drink`,
         tips: `a perfect cup tips ${2 + n}`,
@@ -392,7 +412,7 @@ function rate(st) {
 // beans a minute without you, apprentices at a full line
 function perMinute(st) {
     const ms = apprenticeMs(st);
-    const drinks = ms ? Math.min(60000 / ms, 60000 / arrive(st)) : 0;
+    const drinks = ms ? Math.min(60000 / ms, 60000 / arrive(st) * crowd(st)) : 0;
     return rate(st) + drinks * apprenticePay(st);
 }
 // renown a cafe that has earned this much in all is worth
@@ -418,11 +438,11 @@ function advance(s, now, st, rand, kinds, ctx) {
             break;
         if (t === tArrive) {
             s.arriveAt = t;
-            if (s.line.length < room) {
+            for (let j = s.line.length < room ? arrivals(st, rand) : 0; j > 0 && s.line.length < room; j--) {
                 const buzz = perk(st, "word") ? 2 : 1, star = lvl >= 1 && s.starWeek !== week(t) && rand() < STAR * buzz;
                 if (star)
                     s.starWeek = week(t);
-                s.line.push(Object.assign({ id: s.next++, kind: pick(kinds, rand), made: [] }, visit(rand, lvl, star, ctx, buzz)));
+                s.line.push(Object.assign({ id: s.next++, kind: pick(kinds, rand), made: [] }, visit(rand, lvl, star, ctx, buzz, 0.05 * up(st, "music"))));
             }
         } else {
             s.apprAt = t;

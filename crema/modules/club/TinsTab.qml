@@ -13,6 +13,7 @@ ColumnLayout {
 
     spacing: Theme.gap
 
+    property int qty: 1 // tins each Buy buys, picked at the top
     readonly property var next: Svc.Club.streakSteps.find(m => m.day > Svc.Live.streak) ?? null
     function fmt(n: int): string {
         return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -51,6 +52,25 @@ ColumnLayout {
         color: Theme.c.inkSoft
         font.pixelSize: Theme.size.small
         wrapMode: Text.Wrap
+    }
+    Row { // how many each Buy buys
+        spacing: 6
+        Txt {
+            anchors.verticalCenter: parent.verticalCenter
+            rightPadding: 4
+            text: "Buy at a time"
+            color: Theme.c.inkSoft
+            font.pixelSize: Theme.size.small
+        }
+        Repeater {
+            model: [1, 5, 10, 25]
+            Chip {
+                required property int modelData
+                text: `×${modelData}`
+                on: root.qty === modelData
+                onClicked: root.qty = modelData
+            }
+        }
     }
 
     Flow {
@@ -126,10 +146,10 @@ ColumnLayout {
                     }
                     ClubButton { // the café's tin for beans; a holiday's only in its week
                         visible: card.kind === "main" || Svc.Club.holidays.includes(card.kind)
-                        readonly property int price: card.kind === "main" ? S.TIN : Svc.Club.holidayPrice
-                        text: `Buy · ${price} beans`
+                        readonly property int price: (card.kind === "main" ? S.TIN : Svc.Club.holidayPrice) * root.qty
+                        text: `Buy${root.qty > 1 ? " " + root.qty : ""} · ${root.fmt(price)} beans`
                         enabled: Svc.Wardrobe.beans >= price
-                        onClicked: card.kind === "main" ? Svc.Wardrobe.buy() : Svc.Wardrobe.buyHoliday(card.kind)
+                        onClicked: card.kind === "main" ? Svc.Wardrobe.buy(root.qty) : Svc.Wardrobe.buyHoliday(card.kind, root.qty)
                     }
                 }
             }

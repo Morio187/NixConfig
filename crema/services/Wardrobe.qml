@@ -129,17 +129,20 @@ Singleton {
             a.wish = wish.concat([id]);
         Qt.callLater(save);
     }
-    function buy(): void {
-        if (spend(S.TIN)) {
-            give("main", 1);
-            Svc.Club.bought(false);
+    // n café tins at once (1 when not given), paid in one go
+    function buy(n: int): void {
+        n = Math.max(1, n || 1);
+        if (spend(S.TIN * n)) {
+            give("main", n);
+            Svc.Club.bought(false, n);
         }
     }
-    // a holiday's own tin, while its week is on
-    function buyHoliday(kind: string): void {
-        if (Svc.Club.holidays.includes(kind) && spend(Svc.Club.holidayPrice)) {
-            give(kind, 1);
-            Svc.Club.bought(true);
+    // n of a holiday's own tins, while its week is on
+    function buyHoliday(kind: string, n: int): void {
+        n = Math.max(1, n || 1);
+        if (Svc.Club.holidays.includes(kind) && spend(Svc.Club.holidayPrice * n)) {
+            give(kind, n);
+            Svc.Club.bought(true, n);
         }
     }
     // a skin that comes without a tin (a secret, Club.qml)

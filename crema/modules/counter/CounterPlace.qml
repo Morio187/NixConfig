@@ -320,6 +320,8 @@ Scope {
                     Repeater {
                         model: Svc.Counter.line
                         Customer {
+                            required property int index
+                            z: containsMouse || up ? 1 : -index / 100 // a long line overlaps: the front stays on top
                             up: root.up?.id === modelData.id
                             onClicked: {
                                 root.pick = modelData.id;
