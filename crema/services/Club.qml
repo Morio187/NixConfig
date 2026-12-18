@@ -23,7 +23,7 @@ Singleton {
     readonly property int level: C.levelOf(a.xp, C.need)
     readonly property real levelFrac: (a.xp - C.need(level)) / (C.need(level + 1) - C.need(level))
     readonly property int toNext: C.need(level + 1) - a.xp
-    readonly property string title: C.titleAt(level) + (a.stars ? " " + "★".repeat(a.stars) : "")
+    readonly property string title: C.titleAt(level) + ((stats.cRenown ?? 0) >= 100 ? " · Café legend" : "") + (a.stars ? " " + "★".repeat(a.stars) : "")
     readonly property int stars: a.stars // prestige: each a reset from level 30
     readonly property string catName: a.catName
     readonly property var regulars: a.regulars // visits per visitor kind
@@ -105,6 +105,15 @@ Singleton {
         questsPaid();
         orderUp();
         secrets();
+        renownTheme();
+    }
+    // the café counter's renown milestone at 50: its theme, given (Themes.js renowned)
+    function renownTheme(): void {
+        if ((stats.cRenown ?? 0) < 50 || a.themes.includes("renowned"))
+            return;
+        a.themes = a.themes.concat(["renowned"]);
+        Qt.callLater(save);
+        Svc.Notifs.fake("Renown 50", "The Renowned café theme is yours. Wear it from the club's Themes tab.", "Café club", clubLink("themes"));
     }
     onStatsChanged: if (ready) Qt.callLater(settle)
 
@@ -382,7 +391,7 @@ Singleton {
     readonly property var rewards: S.sets.filter(st => a.rewardsOn[st.id] && done.includes(st.id)).map(st => st.reward)
     function buyTheme(id: string): void {
         const t = Themes.byId[id];
-        if (!t || a.themes.includes(id) || !Svc.Wardrobe.spend(t.price))
+        if (!t || t.renown || a.themes.includes(id) || !Svc.Wardrobe.spend(t.price))
             return;
         a.themes = a.themes.concat([id]);
         Svc.Prefs.set("cafeTheme", id);

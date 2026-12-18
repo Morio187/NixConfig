@@ -133,7 +133,7 @@ Rectangle {
                     crema: root.crema
                     title: modelData.name + (n ? `  ×${n}` : "")
                     note: modelData.rate ? `${modelData.line} · ${(modelData.rate * K.boost(n)).toFixed(1)} beans a minute each`
-                        : `${modelData.line} · ${(60000 / K.APPR * K.boost(n) * (1 + 0.15 * Svc.Counter.level("training"))).toFixed(2)} drinks a minute each`
+                        : `${modelData.line} · ${(60000 / K.APPR * K.boost(n) * (1 + 0.15 * Svc.Counter.level("training")) * K.fxMul(Svc.Counter.st, "appr")).toFixed(2)} drinks a minute each`
                     progress: mile ? n / mile : 1
                     progressNote: mile ? `twice as good at ${mile}` : "every milestone reached"
                     cost: Svc.Counter.cost(modelData.id)
@@ -147,6 +147,43 @@ Rectangle {
                 text: "Buy the last one to see what comes next"
                 font.italic: true
                 color: root.chalkSoft
+            }
+            Tap { // the manager perk's switch
+                visible: K.perk(Svc.Counter.st, "manager")
+                tint: false
+                width: parent.width
+                height: 40
+                onClicked: Svc.Counter.setManager(!Svc.Counter.manager)
+                Txt {
+                    anchors.left: parent.left
+                    anchors.right: sw.left
+                    anchors.rightMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    wrapMode: Text.WordWrap
+                    text: Svc.Counter.manager ? "The manager buys what costs a tenth of your beans or less" : "The manager is off: you buy everything yourself"
+                    color: root.chalkSoft
+                }
+                Rectangle {
+                    id: sw
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 40
+                    height: 22
+                    radius: 11
+                    color: Svc.Counter.manager ? root.crema : "transparent"
+                    border.width: Svc.Counter.manager ? 0 : 1
+                    border.color: root.chalkSoft
+                    Behavior on color { CAnim { duration: Theme.anim.fast } }
+                    Rectangle {
+                        x: Svc.Counter.manager ? parent.width - width - 3 : 3
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 16
+                        height: 16
+                        radius: 8
+                        color: Svc.Counter.manager ? Theme.espresso.accentInk : root.chalkSoft
+                        Behavior on x { Anim { duration: Theme.anim.fast } }
+                    }
+                }
             }
         }
 
@@ -216,14 +253,16 @@ Rectangle {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 text: [Svc.Counter.seasonal.length ? `On for the season: ${Svc.Counter.seasonal.map(d => d.name).join(", ")}` : "",
-                    Svc.Counter.fest ? "Coffee festival this weekend: everything pays double, and the festival latte is on" : ""].filter(t => t).join(" · ")
+                    Svc.Counter.fest ? "Coffee festival this weekend: everything pays double, and the festival latte is on" : "",
+                    Svc.Counter.rush ? "Morning rush: guests come twice as fast and pay double" : "",
+                    Svc.Counter.night ? "Open at night: the night drinks are on, and everything pays half again" : ""].filter(t => t).join(" · ")
                 color: root.crema
             }
             Flow {
                 width: parent.width
                 spacing: 8
                 Repeater {
-                    model: K.drinks.filter(d => !d.season && !d.fest || Svc.Counter.seasonal.includes(d) || d.fest && Svc.Counter.fest)
+                    model: K.drinks.filter(d => !d.season && !d.fest && !d.night || Svc.Counter.seasonal.includes(d) || d.fest && Svc.Counter.fest || d.night && Svc.Counter.night)
                     Rectangle {
                         required property var modelData
                         readonly property bool open: modelData.lvl <= Svc.Counter.cafeLevel
@@ -253,14 +292,14 @@ Rectangle {
             }
             Txt {
                 display: true
-                text: Svc.Counter.renown ? `Renown ${Svc.Counter.renown}: everything pays ${Svc.Counter.renown * 10}% more` : "No renown yet"
+                text: Svc.Counter.renown ? `Renown ${Svc.Counter.renown}: everything pays ${Math.round((K.renownMult(Svc.Counter.st) - 1) * 100)}% more` : "No renown yet"
                 font.pixelSize: Theme.size.label
                 color: root.chalk
             }
             Txt {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: "A new café starts over without staff, kit or upgrades, and keeps the beans, the menu, the renown, the perks and the wall of fame. Each point of renown pays 10% more on everything, for good, and buys a perk on the Renown tab."
+                text: "A new café starts over without staff, kit or upgrades, and keeps the beans, the menu, the renown, the perks and the wall of fame. Each point of renown pays more on everything, for good, and buys a perk on the Renown tab."
                 color: root.chalkSoft
             }
             Tap {

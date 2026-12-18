@@ -54,11 +54,12 @@ Scope {
     property bool decaf: false // its shots pulled from decaf grounds
     property bool ice: false
     property string tea: "" // the bag in it
+    property string pastry: "" // plated beside it, out of the bakery case
     property real temp: 0 // the milk in it, °C, and its foam (0..1), weighed by how much of each went in
     property real foam: 0
     property real milkIn: 0
     property var cupAt: "tray" // under the machine's spout, or where on the counter (a point: left, foot)
-    readonly property var cup: ({ ware, size, shots, liquid, fill, syrup, topping, dust, decaf, ice, tea, temp, foam })
+    readonly property var cup: ({ ware, size, shots, liquid, fill, syrup, topping, dust, decaf, ice, tea, temp, foam, pastry })
     // the handle: grams ground into it on the scale (from which hopper), tamped (how level, -1 not yet), locked into
     // the machine, its puck spent by a pull
     property real grams: 0
@@ -95,9 +96,20 @@ Scope {
         decaf = false;
         ice = false;
         tea = "";
+        pastry = "";
         temp = 0;
         foam = 0;
         milkIn = 0;
+    }
+    // a pastry out of the case beside the cup; the same one again goes back (a twelfth of the case each)
+    function plate(k: string): void {
+        if (!size)
+            return;
+        if (pastry === k)
+            return pastry = "";
+        if (!pastry)
+            Svc.Counter.use("pastry", 1 / 12);
+        pastry = k;
     }
     function take(w: string, s: string): void {
         // a group's finished drink goes on the tray, not in the bin (an empty cup can score a pass, so it needs content)
@@ -141,6 +153,14 @@ Scope {
         shots = shots.concat(Array(n).fill(q));
         fill = Math.min(1, fill + K.shotOf(ware) * n);
         spent = true;
+        if (K.perk(Svc.Counter.st, "knock"))
+            knockOut.restart();
+    }
+    Timer { // the auto knock-out perk: the puck goes by itself a moment after the pull
+        id: knockOut
+        interval: 700
+        onTriggered: if (root.spent)
+            root.knock()
     }
     // water or milk into the cup; milk at its heat t and foam f, over ice it goes cold
     function pour(l: string, dt: real, t: real, f: real): void {
@@ -225,14 +245,14 @@ Scope {
             return;
         result = Svc.Counter.serve(up.id, cup);
         shown.restart();
-        if (result?.beans) {
-            bin();
-            emptyPitcher();
-            pick = -1;
-        } else if (result?.tray) {
+        if (result?.tray) {
             bin();
             emptyPitcher();
             part = 0;
+        } else if (result?.beans) {
+            bin();
+            emptyPitcher();
+            pick = -1;
         }
     }
 
@@ -298,7 +318,8 @@ Scope {
                     group: root.wants
                     part: root.part
                     made: root.up?.made ?? []
-                    vip: root.up?.vip ?? ""
+                    vip: root.up?.vip === "catering" && Svc.Time.now.getTime() > root.up.due ? "late" : root.up?.vip ?? ""
+                    due: root.up?.due ?? 0
                     onChoose: i => root.part = i
                 }
                 Board {
@@ -559,7 +580,7 @@ Scope {
                             anchors.bottom: parent.bottom
                             z: desk.lifted?.objectName === "carton" ? 1 : 0
                             Repeater {
-                                model: K.milks
+                                model: Svc.Counter.milks
                                 Carton {
                                     id: carton
                                     required property string modelData
@@ -586,6 +607,15 @@ Scope {
                             anchors.bottom: parent.bottom
                             picked: root.tea
                             onDunk: k => root.dunk(k)
+                        }
+                        PastryCase {
+                            visible: K.perk(Svc.Counter.st, "bakery")
+                            anchors.bottom: parent.bottom
+                            plated: root.pastry
+                            stock: Svc.Counter.left("pastry")
+                            refill: K.RESTOCK.pastry
+                            onPlate: k => root.plate(k)
+                            onRestock: Svc.Counter.restock("pastry")
                         }
                     }
 
@@ -680,7 +710,7 @@ Scope {
                                         leftPadding: r?.beans || r?.tray ? 6 : 0
                                         display: true
                                         font.pixelSize: Theme.size.title
-                                        text: !r ? "" : r.tray ? `On the tray, ${r.left} more to make`
+                                        text: !r ? "" : r.tray ? (r.beans ? `+${r.beans.toFixed(1)} beans, ${r.left} more to make` : `On the tray, ${r.left} more to make`)
                                             : !r.beans ? `Not quite (${r.score}): they hand it back`
                                             : r.rave ? `A rave! +${r.beans.toFixed(1)} beans and a café star`
                                             : r.vip === "star" ? `+${r.beans.toFixed(1)} beans and a signed photo`

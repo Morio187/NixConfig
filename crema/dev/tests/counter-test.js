@@ -1,7 +1,7 @@
 // the counter's rules: orders, scoring, staff, upgrades and the run-on while nobody is there
 const fs = require("fs");
 const src = fs.readFileSync(__dirname + "/../../services/Counter.js", "utf8").replace(".pragma library", "");
-const C = new Function(src + "; return { dose, pullQuality, DOSE, GRIND, BASKET, order, visit, wants, match, week, wareText, shotOf, wares, aim, steam, sweet, milkText, RESTOCK, HOPPER, CARTON, score, stars, shot, pay, cost, genCost, boost, nextMile, price, line, arrive, level, menu, advance, apprenticeMs, apprenticePay, rate, perMinute, renownFor, bonus, drinkById, LINE, ARRIVE, TICK, seasonal, festival, festRecipe, decor, decorById, decorSlots, syrupTones, drinks, syrups, toppings, perks, perkById, perkPoints, perkState, branches, passiveMult, crowd, arrivals, upgrades, gens };")();
+const C = new Function(src + "; return { dose, pullQuality, DOSE, GRIND, BASKET, order, visit, wants, match, week, wareText, shotOf, wares, aim, steam, sweet, milkText, RESTOCK, HOPPER, CARTON, score, stars, shot, pay, cost, genCost, boost, nextMile, price, line, arrive, level, menu, advance, apprenticeMs, apprenticePay, rate, perMinute, renownFor, bonus, drinkById, LINE, ARRIVE, TICK, seasonal, festival, festRecipe, decor, decorById, decorSlots, syrupTones, drinks, syrups, toppings, perks, perkById, perkPoints, perkState, branches, passiveMult, fxMul, fxAdd, renownMult, grads, rush, night, milksFor, pass, PASTRY, HEAD, crowd, arrivals, upgrades, gens };")();
 const eq = (a, b, m) => { if (a !== b) throw new Error(`${m || ""} ${a} !== ${b}`); };
 const near = (a, b, m) => { if (Math.abs(a - b) > 1e-6) throw new Error(`${m || ""} ${a} != ${b}`); };
 let seed = 7;
@@ -192,27 +192,72 @@ for (let m = 0; m < 12; m++) { const r = C.festRecipe(m); if (!C.syrupTones[r.sy
 eq(C.festival(new Date(2026, 11, 5)), true, "Sat 5 Dec"); eq(C.festival(new Date(2026, 11, 6)), true, "Sun 6 Dec");
 eq(C.festival(new Date(2026, 11, 12)), false, "Sat 12 Dec"); eq(C.festival(new Date(2026, 10, 1)), false, "Sun 1 Nov, before the Saturday");
 eq(C.festival(new Date(2026, 10, 7)), true, "Sat 7 Nov"); eq(C.festival(new Date(2026, 10, 8)), true, "Sun 8 Nov"); eq(C.festival(new Date(2026, 11, 8)), false, "Tue 8 Dec");
-eq(C.pay({}, "americano", 70, "", true), 10, "double on a festival"); eq(C.pay({}, "pumpkin", 70), 8);
+eq(C.pay({}, "americano", 70, "", { fest: true }), 10, "double on a festival"); eq(C.pay({}, "pumpkin", 70), 8);
 const sv = { line: [], arriveAt: 0, apprAt: 0, paidAt: 0, next: 0, served: 0 };
 C.advance(sv, 40 * C.ARRIVE, { lv: { queue: 5 } }, rand, ["bird"], { seasons: ["halloween"] });
 if (!sv.line.some(c => C.wants(c).some(o => o.drink === "pumpkin"))) throw new Error("no pumpkin in the line");
 // the decor: each slot has a free first piece, and ids are unique
 C.decorSlots.forEach(sl => { const ds = C.decor.filter(d => d.slot === sl); if (ds.length < 3 || ds[0].cost !== 0) throw new Error("slot " + sl); });
 eq(Object.keys(C.decorById).length, C.decor.length);
-// the perks: each branch a ladder of 1, 2, 3; each changes its rule, and none without it
-eq(C.perks.length, 9); C.branches.forEach(b => eq(C.perks.filter(p => p.branch === b.id).map(p => p.cost).join(), "1,2,3", b.id));
-eq(C.perks.reduce((t, p) => t + p.cost, 0), 18);
+// the perks: five branches of eight, each a ladder 1,2,2,3,3,4,5,6; each changes its rule, and none without it
+eq(C.perks.length, 40); C.branches.forEach(b => eq(C.perks.filter(p => p.branch === b.id).map(p => p.cost).join(), "1,2,2,3,3,4,5,6", b.id));
+eq(C.perks.reduce((t, p) => t + p.cost, 0), 130); eq(Object.keys(C.perkById).length, 40, "unique ids");
 const pk = ps => ({ renown: 6, perks: ps });
 eq(C.perkPoints(pk(["regulars", "door"])), 3); eq(C.perkPoints({}), 0);
 eq(C.perkState(pk([]), "regulars"), "open"); eq(C.perkState(pk([]), "door"), "locked");
-eq(C.perkState(pk(["regulars"]), "door"), "open"); eq(C.perkState(pk(["regulars", "door", "hand"]), "word"), "short");
+eq(C.perkState(pk(["regulars"]), "door"), "open"); eq(C.perkState(pk(["regulars", "door", "hand"]), "rush"), "open"); eq(C.perkState(pk(["regulars", "door", "rush"]), "word"), "short");
 eq(C.perkState(pk(["regulars"]), "regulars"), "own");
-eq(C.arrive(pk(["regulars"])), 54000); eq(C.line(pk(["regulars", "door"])), C.LINE + 3);
-near(C.sweet(pk(["hand"]))[0], 0.56); near(C.sweet(pk(["hand"]))[1], 0.84);
+eq(C.arrive(pk(["regulars"])), 54000); eq(C.line(pk(["regulars", "door", "terrace"])), C.LINE + 8);
+near(C.sweet(pk(["hand"]))[0], 0.56); near(C.sweet(pk(["hand", "green"]))[1], 0.88);
 near(C.pay({}, "americano", 95), 5 + 2); near(C.pay({ perks: ["tips"] }, "americano", 95), 5 + 4);
 near(C.pay({ perks: ["signature"] }, "americano", 95), 7 * 1.5); near(C.pay({ perks: ["signature"] }, "americano", 70), 5);
-near(C.pay({ perks: ["favourite"] }, "americano", 70, "", true), 15);
-near(C.passiveMult({ perks: ["night"] }), 1.25); near(C.passiveMult({ renown: 2 }), 1.2);
+near(C.pay({ perks: ["favourite"] }, "americano", 70, "", { fest: true }), 15);
+near(C.passiveMult({ perks: ["overtime", "wholesale"] }), 1.5625); near(C.passiveMult({ renown: 2 }), 1.2);
+near(C.renownMult({ renown: 10, perks: ["investors"] }), 2.2); eq(C.renownFor(8000, { perks: ["franchise"] }), 5);
+eq(C.pay({}, "americano", 45), 0); eq(C.pay({ perks: ["kind"] }, "americano", 45), 5); eq(C.pass({ perks: ["kind"] }), 40);
+near(C.pay({ perks: ["champion", "dualhead"] }, "americano", 70), 12.5); near(C.pay({ perks: ["blend"] }, "americano", 70), 7);
+near(C.pay({ perks: ["darling"] }, "americano", 96, "critic"), 107); near(C.pay({ perks: ["photowall"] }, "americano", 60, "star"), 55);
+eq(C.crowd({ perks: ["crowd"] }), 2); near(C.fxMul({ perks: ["hoppers"] }, "use"), 0.5);
+// the morning rush and the night: by the hour in ctx, only with the perk
+const rushed = { perks: ["rush"], hour: 8 };
+eq(C.rush(rushed), true); eq(C.rush({ perks: ["rush"], hour: 9 }), false); eq(C.rush({ hour: 8 }), false);
+eq(C.arrive({}, rushed), 30000); near(C.pay({}, "americano", 70, "", rushed), 10);
+eq(C.night({ perks: ["late"], hour: 23 }), true); eq(C.night({ perks: ["late"], hour: 5 }), true); eq(C.night({ perks: ["late"], hour: 12 }), false);
+near(C.pay({}, "americano", 70, "", { perks: ["late"], hour: 22 }), 7.5);
+{ seed = 4; let n = 0; for (let k = 0; k < 2000; k++) if (C.drinkById[C.order(rand, 5, false, { perks: ["late"], hour: 22 }).drink].night) n++;
+  if (n < 450 || n > 750) throw new Error("night drinks " + n);
+  seed = 4; for (let k = 0; k < 2000; k++) if (C.drinkById[C.order(rand, 5, false, { perks: ["late"], hour: 12 }).drink].night) throw new Error("a night drink by day"); }
+if (C.menu(9).some(d => d.night)) throw new Error("night drinks on the day menu");
+{ seed = 2; const o = Array.from({ length: 400 }, () => C.order(rand, 5, false, { perks: ["late"], hour: 22 })).find(o => o.drink === "nightcap");
+  eq(o.decaf, true, "a nightcap is decaf"); eq(o.syrup, "vanilla"); eq(o.topping, "nutmeg"); }
+// the milk menu: coconut in the fridge and on orders, a plant milk two more
+eq(C.milksFor({}).includes("coconut"), false); eq(C.milksFor({ perks: ["milkmenu"] }).includes("coconut"), true);
+{ seed = 6; let co = 0; for (let k = 0; k < 3000; k++) if (C.order(rand, 5, false, { perks: ["milkmenu"] }).liquid === "coconut") co++; if (co < 60) throw new Error("coconut " + co); }
+near(C.pay({ perks: ["milkmenu"] }, { drink: "latte", liquid: "oat" }, 70), 8); near(C.pay({ perks: ["milkmenu"] }, { drink: "latte", liquid: "whole" }, 70), 6);
+// the bakery: a pastry on some orders, plated it pays three (six with the night baker), the wrong one costs the score
+{ seed = 8; let pa = 0; for (let k = 0; k < 2000; k++) if (C.order(rand, 5, false, { perks: ["bakery"] }).pastry) pa++; if (pa < 400 || pa > 600) throw new Error("pastries " + pa);
+  seed = 8; for (let k = 0; k < 500; k++) if (C.order(rand, 5, false, null).pastry) throw new Error("a pastry without the bakery"); }
+near(C.pay({}, { drink: "americano", pastry: "cake" }, 70, "", null, { pastry: "cake" }), 5 + C.PASTRY);
+near(C.pay({}, { drink: "americano", pastry: "cake" }, 70, "", null, { pastry: "" }), 5);
+near(C.pay({ perks: ["baker"] }, { drink: "americano", pastry: "cake" }, 70), 5 + 2 * C.PASTRY);
+// catering: eight to twelve to go with a due, apprentices leave it; three times, half again late
+{ seed = 9; let ca = null; for (let k = 0; k < 4000 && !ca; k++) { const v = C.visit(rand, 3, false, { perks: ["catering"] }); if (v.vip === "catering") ca = v; }
+  if (!ca || ca.orders.length < 8 || ca.orders.length > 12 || ca.orders.some(o => o.ware !== "paper")) throw new Error("catering " + JSON.stringify(ca));
+  seed = 9; for (let k = 0; k < 4000; k++) if (C.visit(rand, 3, false, null).vip === "catering") throw new Error("catering without the perk"); }
+near(C.pay({}, "americano", 70, "catering"), 15); near(C.pay({}, "americano", 70, "late"), 7.5);
+{ const cv = { line: [{ id: 0, kind: "bird", orders: [{ drink: "latte" }], made: [] }, { id: 1, kind: "bird", vip: "catering", due: 0, orders: [{ drink: "latte" }, { drink: "latte" }], made: [] }],
+    arriveAt: 1e12, apprAt: 0, paidAt: 0, next: 2, served: 0 };
+  eq(C.advance(cv, C.APPR * 3, { gens: { apprentice: 1 } }, rand, ["bird"]).served, 0, "apprentices leave a catering order"); }
+// staff: quick hands, school, graduation, the head barista, the merch shelf
+near(C.apprenticeMs({ gens: { apprentice: 1 }, perks: ["quick"] }), C.apprenticeMs({ gens: { apprentice: 1 } }) / 1.2);
+near(C.apprenticePay({ perks: ["school"] }), C.apprenticePay({}) * 1.5);
+eq(C.grads({ gens: { apprentice: 2 }, perks: ["grads"], taught: 250 }), 2); eq(C.grads({ gens: { apprentice: 2 }, perks: ["grads"], taught: 150 }), 1); eq(C.grads({ gens: { apprentice: 2 }, taught: 250 }), 0);
+near(C.apprenticeMs({ gens: { apprentice: 1 }, perks: ["grads"], taught: 100 }), C.apprenticeMs({ gens: { apprentice: 1 } }) / 3);
+{ const hv = { line: [{ id: 0, kind: "bird", orders: [{ drink: "latte" }], made: [] }, { id: 1, kind: "bird", orders: [{ drink: "americano" }], made: [] }],
+    arriveAt: 1e12, apprAt: 0, headAt: 1, paidAt: 0, next: 2, served: 0 };
+  const hr = C.advance(hv, 1 + C.HEAD, { perks: ["head"] }, rand, ["bird"]);
+  eq(hr.served, 1, "the head barista serves the back"); eq(hr.taught, 0); near(hr.beans, 7); eq(hv.line.length, 1); }
+near(C.rate({ perks: ["merch"] }), 2.5); eq(C.rate({}), 0);
 // word of mouth: the critic twice as often
 let crit = [0, 0];
 [1, 2].forEach((b, i) => { seed = 11; for (let k = 0; k < 20000; k++) if (C.visit(rand, 3, false, null, b).vip === "critic") crit[i]++; });

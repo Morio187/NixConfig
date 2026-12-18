@@ -3,8 +3,8 @@ import QtQuick.Shapes
 import qs.theme
 import qs.components
 
-// A carton of milk out of the fridge: whole, oat, almond or soy, each its own print (a drop, an oat grain, an
-// almond, a soy pod) on a gable-topped box, with a bar under it for what is left. Carried like the jugs, it pours
+// A carton of milk out of the fridge: whole, oat, almond, soy or coconut (the milk menu perk), each its own print (a drop, an oat grain, an
+// almond, a soy pod, a coconut) on a gable-topped box, with a bar under it for what is left. Carried like the jugs, it pours
 // cold milk into the glass or the pitcher. Out of milk, it cannot be lifted; its tag offers a refill instead.
 Prop {
     id: root
@@ -18,14 +18,15 @@ Prop {
         whole: { band: "#2f5f9a", box: "#f6f3ee", name: "WHOLE", mark: "#2f5f9a", path: "M 7 1 C 12 8 14 12 14 15 A 7 7 0 0 1 0 15 C 0 12 2 8 7 1 Z" },
         oat: { band: "#7a8a4a", box: "#f2e2c4", name: "OAT", mark: "#c9a35c", path: "M 7 0 Q 15 10 7 21 Q -1 10 7 0 Z" },
         almond: { band: "#9a6a3e", box: "#f4eadb", name: "ALMOND", mark: "#b07a44", path: "M 7 0 Q 15 9 10 18 Q 7 22 4 18 Q -1 9 7 0 Z" },
-        soy: { band: "#5e8a3a", box: "#f1ecd8", name: "SOY", mark: "#8aa84a", path: "M 2 3 Q 8 -1 12 4 Q 15 10 12 16 Q 8 22 2 18 Q 5 10 2 3 Z" }
+        soy: { band: "#5e8a3a", box: "#f1ecd8", name: "SOY", mark: "#8aa84a", path: "M 2 3 Q 8 -1 12 4 Q 15 10 12 16 Q 8 22 2 18 Q 5 10 2 3 Z" },
+        coconut: { band: "#6a4a32", box: "#f7f3ea", name: "COCONUT", mark: "#7a5a3e", path: "M 7 2 A 7 7 0 1 1 6.9 2 Z M 4 8 A 1.2 1.2 0 1 0 4.1 8 Z" }
     })[milk]
     readonly property bool out: stock <= 0.001
 
     objectName: "carton" // lifted from the back of the counter, over the props
     carry: !out
     tip: Qt.point(12, 8)
-    stream: ({ whole: "#fbf6ee", oat: "#e6d2ae", almond: "#efe2cc", soy: "#f1e8d2" })[milk] ?? "white"
+    stream: ({ whole: "#fbf6ee", oat: "#e6d2ae", almond: "#efe2cc", soy: "#f1e8d2", coconut: "#f7f2e8" })[milk] ?? "white"
     label: out ? `Out · ${refill} to refill` : look.name.charAt(0) + look.name.slice(1).toLowerCase()
     picked: out
     artWidth: 60

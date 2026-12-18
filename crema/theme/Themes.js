@@ -120,10 +120,12 @@ const brewed = [
     ["powerpellet", "Power pellet", 1500, "Maze blue, ghost pink, wakka wakka.", 95, 0.17, 270, { icons: "arcade", motion: "snappy", idle: "stuffs its cheeks" }],
     ["blueblur", "Gotta go roast", 2100, "A blue blur and golden rings.", 255, 0.17, null, { icons: "arcade", motion: "snappy", idle: "victory lap" }],
     ["islandlife", "Island life", 1400, "Bells, fossils and a raccoon landlord.", 150, 0.1, 110, { icons: "nature", motion: "floaty", idle: "waves its tail" }],
-    ["valleyfarm", "Valley farm", 1300, "Parsnips, a letter from grandpa, the town hall.", 95, 0.11, 75, { icons: "nature", idle: "kneads" }]
+    ["valleyfarm", "Valley farm", 1300, "Parsnips, a letter from grandpa, the town hall.", 95, 0.11, 75, { icons: "nature", idle: "kneads" }],
+    // not for sale: the café counter's renown milestone at 50 (Club.qml grants it)
+    ["renowned", "Renowned", 0, "Brass, cream and gold leaf on the window.", 80, 0.13, 75, { idle: "pulls a shot", renown: 50 }]
 ];
 for (const [id, name, price, about, h, c, ph, x] of brewed)
-    list.push(Object.assign({ id, name, price, about, icons: iconSets[x.icons] ?? null, motion: x.motion ?? "", idle: x.idle ?? "" }, brew(h, c, ph)));
+    list.push(Object.assign({ id, name, price, about, icons: iconSets[x.icons] ?? null, motion: x.motion ?? "", idle: x.idle ?? "", renown: x.renown ?? 0 }, brew(h, c, ph)));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false), espresso: glassOf(t.espresso, true) }));
 const byId = {};
 list.forEach(t => byId[t.id] = t);

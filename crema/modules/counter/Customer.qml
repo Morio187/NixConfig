@@ -85,7 +85,7 @@ Tap {
             anchors.centerIn: parent
             Txt {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: root.vip === "office" ? `Office · ${root.n}` : (root.d?.name ?? "") + (root.wants.length > 1 ? ` +${root.wants.length - 1}` : "")
+                text: root.vip === "office" ? `Office · ${root.n}` : root.vip === "catering" ? `Catering · ${root.n}` : (root.d?.name ?? "") + (root.wants.length > 1 ? ` +${root.wants.length - 1}` : "")
                 width: Math.min(implicitWidth, slip.width - 8) // a long name stays on its slip
                 elide: Text.ElideRight
                 font.pixelSize: Theme.size.small
@@ -115,10 +115,10 @@ Tap {
             border.color: root.vip === "critic" ? "#2b2420" : Theme.c.brass
             MIcon {
                 anchors.centerIn: parent
-                icon: ({ critic: "edit", star: "star", office: "business_center" })[root.vip] ?? "star"
+                icon: ({ critic: "edit", star: "star", office: "business_center", catering: "takeout_dining" })[root.vip] ?? "star"
                 fill: 1
                 size: 14
-                color: root.vip === "star" ? "#fff8e6" : root.vip === "office" ? Theme.c.ink : "#2b2420"
+                color: root.vip === "star" ? "#fff8e6" : root.vip === "office" || root.vip === "catering" ? Theme.c.ink : "#2b2420"
             }
         }
     }

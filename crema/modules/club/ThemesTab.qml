@@ -82,14 +82,14 @@ ColumnLayout {
                     Layout.topMargin: 6
                     spacing: 8
                     ClubButton {
-                        text: card.wearing ? "Wearing" : card.owned ? "Wear" : `Buy · ${card.modelData.price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")} beans`
+                        text: card.wearing ? "Wearing" : card.owned ? "Wear" : card.modelData.renown ? `At renown ${card.modelData.renown}` : `Buy · ${card.modelData.price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")} beans`
                         primary: !card.wearing
-                        enabled: !card.wearing && (card.owned || Svc.Wardrobe.beans >= card.modelData.price)
+                        enabled: !card.wearing && (card.owned || !card.modelData.renown && Svc.Wardrobe.beans >= card.modelData.price)
                         onClicked: card.owned ? Svc.Club.wearTheme(card.modelData.id) : Svc.Club.buyTheme(card.modelData.id)
                     }
                     Txt {
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: !card.owned && Svc.Wardrobe.beans < card.modelData.price
+                        visible: !card.owned && !card.modelData.renown && Svc.Wardrobe.beans < card.modelData.price
                         text: `${(card.modelData.price - Svc.Wardrobe.beans).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")} beans to go`
                         color: Theme.c.inkSoft
                         font.pixelSize: Theme.size.small

@@ -4,22 +4,32 @@ import qs.components
 import qs.services as Svc
 import "../../services/Counter.js" as K
 
-// The chalkboard's renown tab: the perks as three chalked branches of medallions, each joined to the one above,
-// the price in pips under it. Tap one to read it in the card below; the card's button takes it for good.
+// The chalkboard's renown tab: the renown and what is left to spend, the five branches as chalked chips (how many
+// of eight owned, a dot where one can be taken now), the open branch as a chain of eight perks from cheap to dear
+// (PerkNode, each with its own Take), and the renown milestones: a skin at 25, a café theme at 50, a title at 100.
 Column {
     id: root
 
     property color chalk
     property color chalkSoft
     property color crema
-    property string pick: "" // the perk tapped; empty: the first one open, else the first not owned
-    readonly property var shown: K.perkById[pick] ?? K.perks.find(p => K.perkState(Svc.Counter.st, p.id) === "open")
-        ?? K.perks.find(p => !Svc.Counter.perks.includes(p.id)) ?? K.perks[K.perks.length - 1]
-    readonly property string shownState: K.perkState(Svc.Counter.st, shown.id)
-    readonly property var icons: ({ regulars: "group", door: "door_front", word: "campaign", hand: "pan_tool",
-            tips: "savings", signature: "local_cafe", friends: "handshake", night: "dark_mode", favourite: "celebration" })
+    property string branch: "" // the chip tapped; empty: the first branch with a perk to take, else one not done
+    readonly property string open: branch || (K.branches.find(b => K.perks.some(p => p.branch === b.id && K.perkState(Svc.Counter.st, p.id) === "open"))
+        ?? K.branches.find(b => K.perks.some(p => p.branch === b.id && !Svc.Counter.perks.includes(p.id))) ?? K.branches[0]).id
+    readonly property var icons: ({
+            regulars: "group", door: "door_front", rush: "wb_twilight", word: "campaign", terrace: "deck", late: "dark_mode",
+            catering: "takeout_dining", crowd: "groups",
+            hand: "pan_tool", knock: "delete_sweep", tips: "savings", milkmenu: "water_drop", signature: "local_cafe",
+            bakery: "bakery_dining", baker: "cake", champion: "emoji_events",
+            friends: "handshake", quick: "bolt", cashier: "point_of_sale", grads: "school", head: "badge", restock: "autorenew",
+            manager: "manage_accounts", school: "menu_book",
+            overtime: "schedule", merch: "shopping_bag", favourite: "celebration", wholesale: "inventory_2", haggler: "sell",
+            headstart: "rocket_launch", investors: "trending_up", franchise: "storefront",
+            hoppers: "kitchen", blend: "blender", green: "eco", kind: "favorite", darling: "rate_review", dualhead: "coffee_maker",
+            photowall: "photo_library", roastmaster: "local_fire_department"
+        })
 
-    spacing: 10
+    spacing: 12
 
     Item { // the renown, and what is left of it to spend
         width: parent.width
@@ -40,119 +50,112 @@ Column {
         }
     }
 
-    // the card: the perk tapped, what it does, and the button that takes it
-    Rectangle {
+    // the branches
+    Flow {
         width: parent.width
-        height: Math.max(card.implicitHeight, take.height) + 22
-        radius: Theme.radius
-        color: Qt.alpha(root.chalk, 0.04)
-        border.width: 1
-        border.color: Qt.alpha(root.chalk, 0.22)
-        Column {
-            id: card
-            x: 14
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - 28 - take.width - 12
-            spacing: 2
-            Txt {
-                display: true
-                text: root.shown.name
-                font.pixelSize: Theme.size.label
-                color: root.chalk
-            }
-            Txt {
-                width: parent.width
-                wrapMode: Text.WordWrap
-                text: root.shown.line
-                font.pixelSize: Theme.size.small
-                color: root.chalkSoft
-            }
-        }
-        Tap {
-            id: take
-            anchors.right: parent.right
-            anchors.rightMargin: 12
-            anchors.verticalCenter: parent.verticalCenter
-            enabled: root.shownState === "open"
-            opacity: 1
-            tint: false
-            width: 118
-            height: 36
-            radius: height / 2
-            onClicked: Svc.Counter.buyPerk(root.shown.id)
-            Rectangle {
-                anchors.fill: parent
+        spacing: 6
+        Repeater {
+            model: K.branches
+            Tap {
+                id: chip
+                required property var modelData
+                readonly property var mine: K.perks.filter(p => p.branch === modelData.id)
+                readonly property int owned: mine.filter(p => Svc.Counter.perks.includes(p.id)).length
+                readonly property bool ready: mine.some(p => K.perkState(Svc.Counter.st, p.id) === "open")
+                readonly property bool on: root.open === modelData.id
+                tint: false
+                width: chipText.implicitWidth + 24
+                height: 28
                 radius: height / 2
-                color: take.enabled ? root.crema : "transparent"
-                opacity: take.enabled && take.containsMouse ? 0.88 : 1
-                border.width: take.enabled ? 0 : 1
-                border.color: Qt.alpha(root.chalk, 0.3)
-                Behavior on color { CAnim { duration: Theme.anim.fast } }
-            }
-            Row {
-                anchors.centerIn: parent
-                spacing: 5
-                MIcon {
-                    visible: root.shownState !== "open"
-                    anchors.verticalCenter: parent.verticalCenter
-                    icon: ({ own: "check", short: "hourglass_empty", locked: "lock" })[root.shownState] ?? "check"
-                    size: 15
-                    color: root.chalkSoft
+                onClicked: root.branch = modelData.id
+                Rectangle {
+                    anchors.fill: parent
+                    radius: height / 2
+                    color: chip.on ? Qt.alpha(root.chalk, 0.12) : chip.containsMouse ? Qt.alpha(root.chalk, 0.05) : "transparent"
+                    border.width: 1
+                    border.color: chip.on ? root.chalk : Qt.alpha(root.chalk, 0.25)
+                    Behavior on color { CAnim { duration: Theme.anim.fast } }
                 }
                 Txt {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: ({
-                            own: "Yours",
-                            open: `Take for ${root.shown.cost}`,
-                            short: `${root.shown.cost - Svc.Counter.perkPoints} more`,
-                            locked: "Locked"
-                        })[root.shownState]
-                    font.weight: Font.DemiBold
-                    color: take.enabled ? Theme.espresso.accentInk : root.chalkSoft
+                    id: chipText
+                    anchors.centerIn: parent
+                    text: `${chip.modelData.name} · ${chip.owned}/8`
+                    font.pixelSize: Theme.size.small
+                    font.weight: chip.on ? Font.DemiBold : Font.Normal
+                    color: chip.on ? root.chalk : root.chalkSoft
+                }
+                Rectangle { // a perk to take in here
+                    visible: chip.ready
+                    x: parent.width - width + 1
+                    y: -1
+                    width: 9
+                    height: 9
+                    radius: 4.5
+                    color: root.crema
+                    border.width: 2
+                    border.color: "#2e2c2b"
                 }
             }
         }
     }
 
-    // the three branches side by side
-    Row {
-        id: tree
-        readonly property real colW: (width - 2 * spacing) / 3
+    // the open branch, cheap to dear
+    Column {
         width: parent.width
-        spacing: 8
-        topPadding: 4
         Repeater {
-            model: K.branches
-            Column {
-                id: branch
+            model: K.perks.filter(p => p.branch === root.open)
+            PerkNode {
                 required property var modelData
-                width: tree.colW
-                Txt {
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    text: branch.modelData.name
-                    font.pixelSize: Theme.size.small
-                    font.weight: Font.DemiBold
-                    color: root.chalkSoft
-                    bottomPadding: 8
+                required property int index
+                width: parent.width
+                perk: modelData
+                first: index === 0
+                last: index === 7
+                state_: K.perkState(Svc.Counter.st, modelData.id)
+                above: index > 0 && Svc.Counter.perks.includes(K.perks[K.perks.indexOf(modelData) - 1].id)
+                points: Svc.Counter.perkPoints
+                icon: root.icons[modelData.id] ?? "star"
+                chalk: root.chalk
+                chalkSoft: root.chalkSoft
+                crema: root.crema
+                onTake: Svc.Counter.buyPerk(modelData.id)
+            }
+        }
+    }
+
+    Rectangle {
+        width: parent.width
+        height: 1
+        color: root.chalkSoft
+        opacity: 0.4
+    }
+    // the milestones: reached ones in crema with a check
+    Column {
+        width: parent.width
+        spacing: 6
+        Txt {
+            display: true
+            text: "Milestones"
+            font.pixelSize: Theme.size.label
+            color: root.chalk
+        }
+        Repeater {
+            model: [[25, "A secret skin for the cat"], [50, "The Renowned café theme"], [100, "“Café legend” after your title"]]
+            Row {
+                required property var modelData
+                readonly property bool got: Svc.Counter.renown >= modelData[0]
+                spacing: 8
+                MIcon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    icon: parent.got ? "check_circle" : "radio_button_unchecked"
+                    fill: parent.got ? 1 : 0
+                    size: 16
+                    color: parent.got ? root.crema : root.chalkSoft
                 }
-                Repeater {
-                    model: K.perks.filter(p => p.branch === branch.modelData.id)
-                    PerkNode {
-                        required property var modelData
-                        required property int index
-                        width: branch.width
-                        perk: modelData
-                        first: index === 0
-                        state_: K.perkState(Svc.Counter.st, modelData.id)
-                        above: index > 0 && Svc.Counter.perks.includes(K.perks[K.perks.findIndex(p => p.id === modelData.id) - 1].id)
-                        picked: root.shown.id === modelData.id
-                        icon: root.icons[modelData.id]
-                        chalk: root.chalk
-                        chalkSoft: root.chalkSoft
-                        crema: root.crema
-                        onClicked: root.pick = modelData.id
-                    }
+                Txt {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: `${parent.modelData[0]} · ${parent.modelData[1]}`
+                    color: parent.got ? root.chalk : root.chalkSoft
                 }
             }
         }
@@ -160,9 +163,8 @@ Column {
 
     Txt {
         width: parent.width
-        topPadding: 4
         wrapMode: Text.WordWrap
-        text: "A new café earns renown. Each point spent on a perk stays spent, and every point still pays 10% more on everything, for good."
+        text: `A new café earns renown. Each point spent on a perk stays spent, and every point still pays ${Math.round((0.1 + K.fxAdd(Svc.Counter.st, "renownPt")) * 100)}% more on everything, for good.`
         font.pixelSize: Theme.size.small
         color: root.chalkSoft
     }

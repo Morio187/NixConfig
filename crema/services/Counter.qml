@@ -21,7 +21,7 @@ Singleton {
     readonly property int stars: a.stars
     readonly property var stock: a.stock // what is left in each hopper and carton, 0..1 (K.RESTOCK's keys); missing is full
     readonly property var photos: a.photos // [{ kind, at }], the famous guests served
-    readonly property var st: ({ lv: a.lv, gens: a.gens, renown: a.renown, perks: a.perks }) // what K's rules read
+    readonly property var st: ({ lv: a.lv, gens: a.gens, renown: a.renown, perks: a.perks, taught: a.taught }) // what K's rules read
     readonly property int room: K.line(st)
     readonly property int price: K.price(st)
     readonly property int served: a.served
@@ -32,17 +32,21 @@ Singleton {
     readonly property int renown: a.renown
     readonly property var perks: a.perks // the renown perks bought (K.perks)
     readonly property int perkPoints: K.perkPoints(st) // renown not yet spent on one
-    readonly property int renownNext: Math.max(0, K.renownFor(a.earned) - a.renown) // a new cafe would add this
+    readonly property int renownNext: Math.max(0, K.renownFor(a.earned, st) - a.renown) // a new cafe would add this
+    readonly property bool manager: a.manager // the manager perk's switch: buys on its own while on
     readonly property int cafeLevel: K.level(a.served)
     readonly property real perMinute: K.perMinute(st)
-    readonly property real nextAt: a.arriveAt + K.arrive(st) // ms the next customer comes, with room in the line
+    readonly property real nextAt: a.arriveAt + K.arrive(st, ctx) // ms the next customer comes, with room in the line
     property bool loaded: false
     property bool broken: false // counter.json would not parse: never written over
     readonly property var kinds: C.visitors.filter(v => v.id !== "owl").map(v => v.id)
     // the season's and the festival's drinks: the holiday tins' weeks (CREMA_DATE moves the day, for testing), the
     // first weekend of each month
     readonly property bool fest: K.festival(Svc.Club.today)
-    readonly property var ctx: ({ seasons: Svc.Club.holidays, fest, month: Svc.Club.today.getMonth() })
+    readonly property var ctx: ({ seasons: Svc.Club.holidays, fest, month: Svc.Club.today.getMonth(), perks: a.perks, hour: Svc.Time.hours })
+    readonly property bool rush: K.rush(ctx) // the morning rush perk, 7 to 9
+    readonly property bool night: K.night(ctx) // the night opening perk, 20 to 6
+    readonly property var milks: K.milksFor(st) // in the fridge
     readonly property var seasonal: K.seasonal(ctx) // the season's lattes on the menu now
     readonly property var decor: a.decor // { slot: id } in use; a missing slot has its free first piece
     readonly property var decorOwned: a.decorOwned
@@ -75,7 +79,7 @@ Singleton {
         return a.gens[id] ?? 0;
     }
     function cost(id: string): int {
-        return K.upgradeById[id] ? K.cost(id, level(id)) : K.genCost(id, owned(id));
+        return Math.round((K.upgradeById[id] ? K.cost(id, level(id)) : K.genCost(id, owned(id))) * K.fxMul(st, "cost"));
     }
     // an upgrade's next level, or one more of a kind of staff or kit
     function buy(id: string): void {
@@ -97,9 +101,12 @@ Singleton {
         return a.stock[k] ?? 1;
     }
     // used up a little; saved with whatever is saved next (it changes each frame while grinding or pouring)
+    // (big hoppers: half as fast; auto-restock: a hopper or carton that runs dry is full again, the pastry case not)
     function use(k: string, n: real): void {
-        if (loaded && !broken && n > 0)
-            a.stock = Object.assign({}, a.stock, { [k]: Math.max(0, left(k) - n) });
+        if (!loaded || broken || n <= 0)
+            return;
+        const v = Math.max(0, left(k) - n * K.fxMul(st, "use"));
+        a.stock = Object.assign({}, a.stock, { [k]: !v && k !== "pastry" && K.perk(st, "restock") ? 1 : v });
     }
     // a hopper or carton filled again, for a few beans
     function restock(k: string): void {
@@ -108,16 +115,44 @@ Singleton {
         a.stock = Object.assign({}, a.stock, { [k]: 1 });
         save();
     }
-    // start over: staff, kit and upgrades go, the renown stays and grows (old friends: an apprentice stays on)
+    // start over: staff, kit and upgrades go, the renown stays and grows (old friends: an apprentice stays on; the
+    // starting bonus: two more, five grinders, two tables, two levels of the sign and the line, 100 beans a renown)
     function newCafe(): void {
         if (!loaded || broken || !renownNext)
             return;
         run();
         a.renown += renownNext;
-        a.lv = {};
-        a.gens = K.perk(st, "friends") ? { apprentice: 1 } : {};
+        const bonus = K.perk(st, "headstart"), appr = (K.perk(st, "friends") ? 1 : 0) + (bonus ? 2 : 0);
+        a.lv = bonus ? { sign: 2, queue: 2 } : {};
+        a.gens = Object.assign(appr ? { apprentice: appr } : {}, bonus ? { grinder: 5, tables: 2 } : {});
+        a.taught = 0;
         a.apprAt = Date.now();
+        if (bonus)
+            Svc.Wardrobe.earn(100 * a.renown); // a gift, not counted in earned
         save();
+    }
+    function setManager(on: bool): void {
+        if (loaded && !broken) {
+            a.manager = on;
+            save();
+        }
+    }
+    // the manager perk: the cheapest staff, kit (up to the next kind not owned) or upgrade, once it costs a tenth
+    // of the beans or less; one a second, from the timer
+    function manage(): void {
+        if (!loaded || broken || !a.manager || !K.perk(st, "manager"))
+            return;
+        const next = K.gens.findIndex(g => !owned(g.id));
+        let best = "", low = Infinity;
+        for (const id of K.gens.slice(0, next < 0 ? K.gens.length : next + 1).map(g => g.id).concat(K.upgrades.map(u => u.id))) {
+            const c = cost(id);
+            if (c && c < low) {
+                best = id;
+                low = c;
+            }
+        }
+        if (best && low <= 0.1 * Svc.Wardrobe.beans)
+            buy(best);
     }
     // a renown perk, for good: open when the one before it in its branch is owned and the renown not spent covers it
     function buyPerk(id: string): void {
@@ -129,14 +164,17 @@ Singleton {
     }
     // the barista hands customer id a cup, for the drink of theirs it is closest to: { score, stars, beans, left,
     // vip, rave }. A cup that does not pass is handed back; one of a group goes on the tray (left: still to make)
-    // and the group pays for all when the last is made (beans, stars from all of them).
+    // and the group pays for all when the last is made (beans, stars from all of them); with the cashier perk each
+    // drink pays as it is made, 10% more. A catering order past its due pays as "late".
     function serve(id: int, cup: var): var {
         const c = a.line.find(x => x.id === id);
         if (!c)
             return null;
-        const os = K.wants(c), m = K.match(c, cup), o = os[m.i], beans = K.pay(st, o.drink, m.score, c.vip, fest);
+        const vip = c.vip === "catering" && Date.now() > c.due ? "late" : c.vip ?? "";
+        const os = K.wants(c), m = K.match(c, cup), o = os[m.i], cash = K.perk(st, "cashier") && os.length + (c.made?.length ?? 0) > 1;
+        const beans = K.pay(st, o, m.score, vip, ctx, cup) * (cash ? 1.1 : 1);
         if (!beans)
-            return { score: m.score, stars: K.stars(m.score), beans: 0, left: os.length, vip: c.vip ?? "" };
+            return { score: m.score, stars: K.stars(m.score), beans: 0, left: os.length, vip };
         a.served += 1;
         a.byHand += 1;
         if (m.score >= K.TIP)
@@ -146,11 +184,13 @@ Singleton {
         if (K.drinkById[o.drink]?.season)
             Svc.Club.count("cSeason", 1);
         const made = (c.made ?? []).concat([Object.assign({ drink: o.drink, score: m.score }, cup)]);
-        const left = os.filter((x, i) => i !== m.i), owed = (c.owed ?? 0) + beans;
+        const left = os.filter((x, i) => i !== m.i), owed = (c.owed ?? 0) + (cash && left.length ? 0 : beans);
         if (left.length) {
+            if (cash)
+                earn(beans);
             a.line = a.line.map(x => x.id === id ? Object.assign({}, x, { orders: left, made, owed, order: undefined }) : x);
             save();
-            return { score: m.score, stars: K.stars(m.score), beans: 0, left: left.length, vip: c.vip ?? "", tray: true };
+            return { score: m.score, stars: K.stars(m.score), beans: cash ? beans : 0, left: left.length, vip, tray: true };
         }
         a.line = a.line.filter(x => x.id !== id);
         const all = Math.round(made.reduce((t, x) => t + x.score, 0) / made.length), rave = c.vip === "critic" && m.score >= K.RAVE;
@@ -164,7 +204,7 @@ Singleton {
             Svc.Club.count("cGroups", 1);
         earn(owed);
         save();
-        return { score: all, stars: K.stars(all), beans: owed, left: 0, vip: c.vip ?? "", rave, drinks: made.length };
+        return { score: all, stars: K.stars(all), beans: owed, left: 0, vip, rave, drinks: made.length };
     }
     function earn(n: real): void {
         const b = a.bank + n, whole = Math.floor(b);
@@ -192,9 +232,16 @@ Singleton {
     function run(): void {
         if (!loaded || broken)
             return;
-        const s = { line: a.line.slice(), arriveAt: a.arriveAt, apprAt: a.apprAt, paidAt: a.paidAt, next: a.next, served: a.served, starWeek: a.starWeek };
+        const day = Svc.Time.now.toDateString();
+        if (K.perk(st, "baker") && Svc.Time.hours >= 6 && a.bakedDay !== day) { // the night baker filled the case
+            a.bakedDay = day;
+            a.stock = Object.assign({}, a.stock, { pastry: 1 });
+            save();
+        }
+        const s = { line: a.line.slice(), arriveAt: a.arriveAt, apprAt: a.apprAt, headAt: a.headAt, paidAt: a.paidAt, next: a.next, served: a.served, starWeek: a.starWeek };
         const r = K.advance(s, Date.now(), st, Math.random, kinds, ctx);
         a.apprAt = s.apprAt;
+        a.headAt = s.headAt;
         if (s.next === a.next && !r.served && s.paidAt === a.paidAt && s.arriveAt === a.arriveAt)
             return;
         a.line = s.line;
@@ -203,6 +250,7 @@ Singleton {
         a.next = s.next;
         a.starWeek = s.starWeek;
         a.served += r.served;
+        a.taught += r.taught;
         if (r.beans)
             earn(r.beans);
         save();
@@ -215,7 +263,14 @@ Singleton {
         }
         if (!a.paidAt)
             a.paidAt = now;
+        const refund = a.tree < 2; // the tree of forty: the nine old perks handed back, every renown point to spend again
+        if (refund) {
+            a.perks = [];
+            a.tree = 2;
+        }
         loaded = true; // after the whole file is in: the adapter fills key by key
+        if (refund)
+            save();
         run();
         tell(); // what was earned before the club counted it
     }
@@ -224,7 +279,10 @@ Singleton {
         running: root.loaded
         interval: 1000
         repeat: true
-        onTriggered: root.run()
+        onTriggered: {
+            root.run();
+            root.manage(); // not in run: buy() runs run() first
+        }
     }
 
     FileView {
@@ -263,6 +321,11 @@ Singleton {
             property var decor: ({})
             property var decorOwned: []
             property var perks: []
+            property int tree: 0 // the perk tree's version; under 2 the old nine, refunded in start()
+            property bool manager: true
+            property int taught: 0 // drinks the apprentices made this café (graduation)
+            property real headAt: 0
+            property string bakedDay: ""
         }
     }
 }

@@ -15,7 +15,8 @@
 //   upgrades: levels up to a max: more customers, more at once, a longer line, better prices, tips, faster staff.
 //   the cafe's level: more drinks served opens more of the menu, and the newer drinks pay more.
 //   a new cafe: start over (staff, kit, upgrades) for renown, each point +10% on everything, kept for good.
-//   perks: each point of renown is also spent once on a perk (perks), kept for good too.
+//   perks: each point of renown is also spent once on a perk (perks), kept for good too: five branches of
+//     eight, some a number (fx), some a new thing at the counter (perk(st, id) where it happens).
 
 const LINE = 10;        // customers waiting at most, before the longer line
 const ARRIVE = 60000;   // ms between customers, before the sign
@@ -44,11 +45,16 @@ const SCALD = 76;       // past this the milk scalds
 const STRETCH = 14;     // px under the milk's surface the wand's tip stretches it (foam); deeper it only heats
 const HOPPER = 250;     // grams of beans a full hopper holds
 const CARTON = 4;       // pitchers a carton of milk fills
-const RESTOCK = { beans: 3, decaf: 3, whole: 2, oat: 2, almond: 2, soy: 2 }; // beans to fill each again
+const RESTOCK = { beans: 3, decaf: 3, whole: 2, oat: 2, almond: 2, soy: 2, coconut: 2, pastry: 4 }; // beans to fill each again
 const NOTE = 0.2;       // of the hot milk drinks that come with a note, from café level 2
 const DECAF = 0.1;      // of the coffees asked for decaf, from café level 1
 const SEASONAL = 0.3;   // of the orders that are the season's drink, in a holiday's week
 const FESTIVE = 0.25;   // of the orders that are the festival latte, on a festival weekend
+const NIGHT = 0.3;      // of the orders that are a night drink, open at night (the late perk)
+const CATER = 0.02;     // of the customers who are a catering order, with its perk, from café level 3
+const PASTRY = 3, PASTRIES = 0.25; // beans a plated pastry pays; of the orders that want one (the bakery perk)
+const HEAD = 240000;    // ms the head barista takes over a drink
+const PLANT = ["oat", "almond", "soy", "coconut"];
 
 // drink: the liquid it takes ("" none, "milk" any of them), how full it goes, the cup it is served in here, the
 // cafe level it opens at, the beans it pays over the price; the foam on its milk (0..1), its shots when they are
@@ -76,7 +82,10 @@ const drinks = [
     { id: "sesame", name: "Black sesame latte", liquid: "milk", fill: 0.9, ware: "glass", lvl: 0, pay: 3, foam: 0.3, season: "lunar", syrup: "sesame", topping: "" },
     { id: "coconut", name: "Iced coconut latte", liquid: "milk", fill: 0.85, ware: "glass", lvl: 0, pay: 3, season: "summer", syrup: "coconut", topping: "", iced: true },
     { id: "birthday", name: "Birthday latte", liquid: "milk", fill: 0.9, ware: "glass", lvl: 0, pay: 3, foam: 0.3, season: "birthday", syrup: "cake", topping: "shavings" },
-    { id: "festival", name: "Festival latte", liquid: "milk", fill: 0.9, ware: "glass", lvl: 0, pay: 3, foam: 0.5, fest: true }
+    { id: "festival", name: "Festival latte", liquid: "milk", fill: 0.9, ware: "glass", lvl: 0, pay: 3, foam: 0.5, fest: true },
+    // the night's drinks, on the menu from 20:00 to 06:00 once the café opens at night
+    { id: "nightcap", name: "Decaf nightcap", liquid: "milk", fill: 0.85, ware: "mug", lvl: 0, pay: 3, foam: 0.3, night: true, syrup: "vanilla", topping: "nutmeg", decaf: true },
+    { id: "moonlatte", name: "Moon latte", liquid: "milk", fill: 0.9, ware: "glass", lvl: 0, pay: 3, foam: 0.4, night: true, syrup: "lavender", topping: "shavings" }
 ];
 const drinkById = {};
 drinks.forEach(d => drinkById[d.id] = d);
@@ -85,7 +94,9 @@ const sizes = ["S", "M", "L"];
 const wares = { glass: sizes, paper: sizes, cup: ["M"], mug: ["L"], demitasse: ["S"] };
 const wareNames = { glass: "glass", paper: "to go", cup: "cup and saucer", mug: "mug", demitasse: "demitasse" };
 const milks = ["whole", "oat", "almond", "soy"];
-const milkNames = { whole: "whole milk", oat: "oat milk", almond: "almond milk", soy: "soy milk", water: "hot water" };
+const milkNames = { whole: "whole milk", oat: "oat milk", almond: "almond milk", soy: "soy milk", coconut: "coconut milk", water: "hot water" };
+const pastries = ["croissant", "cake"];
+const pastryNames = { croissant: "a croissant", cake: "a slice of cake" };
 const syrups = ["vanilla", "caramel", "hazelnut", "lavender", "chocolate"];
 // each syrup's colour in the bottle and the cup, and its name on the ticket
 const syrupTones = { vanilla: "#e9cf7c", caramel: "#b86a24", hazelnut: "#a8743a", lavender: "#9a86c0", chocolate: "#4a2616",
@@ -138,7 +149,21 @@ function level(served) {
 }
 // the drinks the cafe's level opens, all year round
 function menu(lvl) {
-    return drinks.filter(d => d.lvl <= lvl && !d.season && !d.fest);
+    return drinks.filter(d => d.lvl <= lvl && !d.season && !d.fest && !d.night);
+}
+// the milks in the fridge: coconut too with the milk menu
+function milksFor(st) {
+    return perk(st, "milkmenu") ? milks.concat(["coconut"]) : milks;
+}
+// ctx's perks (Counter.qml passes a.perks and the hour): the morning rush 7 to 9, the night 20 to 6
+function has(ctx, id) {
+    return (ctx?.perks || []).includes(id);
+}
+function rush(ctx) {
+    return has(ctx, "rush") && ctx.hour >= 7 && ctx.hour < 9;
+}
+function night(ctx) {
+    return has(ctx, "late") && (ctx.hour >= 20 || ctx.hour < 6);
 }
 // the season's drinks today: ctx { seasons: [holiday id], fest (a festival weekend), month (0..11) }
 function seasonal(ctx) {
@@ -160,15 +185,16 @@ function order(rand, lvl, togo, ctx) {
     lvl = lvl || 0;
     const season = seasonal(ctx);
     const d = ctx?.fest && rand() < FESTIVE ? drinkById.festival
-        : season.length && rand() < SEASONAL ? pick(season, rand) : pick(menu(lvl), rand);
+        : season.length && rand() < SEASONAL ? pick(season, rand)
+        : night(ctx) && rand() < NIGHT ? pick(drinks.filter(x => x.night), rand) : pick(menu(lvl), rand);
     const ware = togo || (d.id !== "espresso" && rand() < TAKEAWAY) ? "paper" : d.ware;
     const r = rand();
-    const milk = d.liquid === "milk" ? (r < 0.2 ? "oat" : r < 0.3 ? "almond" : r < 0.4 ? "soy" : "whole") : d.liquid;
+    const milk = d.liquid === "milk" ? (r < 0.2 ? "oat" : r < 0.3 ? "almond" : r < 0.4 ? "soy" : r < 0.47 && has(ctx, "milkmenu") ? "coconut" : "whole") : d.liquid;
     const plain = ["espresso", "cortado", "redeye", "tea", "icedamericano"].includes(d.id);
     const fest = d.fest ? festRecipe(ctx.month || 0) : null;
-    const syrup = fest ? fest.syrup : d.season ? d.syrup : d.id === "mocha" || d.id === "hotchoc" ? "chocolate"
+    const syrup = fest ? fest.syrup : d.syrup !== undefined ? d.syrup : d.id === "mocha" || d.id === "hotchoc" ? "chocolate"
         : !plain && rand() < 0.3 ? pick(["vanilla", "caramel", "hazelnut", "lavender"], rand) : "";
-    const topping = fest ? fest.topping : d.season ? d.topping : d.id === "cappuccino" ? (rand() < 0.6 ? "cocoa" : "")
+    const topping = fest ? fest.topping : d.topping !== undefined ? d.topping : d.id === "cappuccino" ? (rand() < 0.6 ? "cocoa" : "")
         : !plain && !d.iced && rand() < 0.15 ? pick(toppings, rand) : "";
     const shots = d.shots ?? (rand() < 0.35 ? 2 : 1);
     return {
@@ -179,9 +205,10 @@ function order(rand, lvl, togo, ctx) {
         liquid: milk,
         syrup,
         topping,
-        decaf: shots > 0 && lvl >= 1 && rand() < DECAF,
+        decaf: shots > 0 && (!!d.decaf || lvl >= 1 && rand() < DECAF),
         tea: d.id === "tea" ? pick(teas, rand) : "",
-        note: d.liquid === "milk" && !d.iced && lvl >= 2 && rand() < NOTE ? pick(notes, rand) : ""
+        note: d.liquid === "milk" && !d.iced && lvl >= 2 && rand() < NOTE ? pick(notes, rand) : "",
+        pastry: has(ctx, "bakery") && rand() < PASTRIES ? pick(pastries, rand) : ""
     };
 }
 // what an order wants of the cup beyond its parts: how full, how much foam on the milk (0..1), how hot the milk.
@@ -217,10 +244,11 @@ function milkText(o) {
 function shotOf(ware) {
     return ware === "demitasse" ? 0.3 : SHOT;
 }
-// who comes in: { orders: [order], vip ("" | "critic" | "office" | "star") }; star: the week's famous guest;
-// ctx: as in seasonal; buzz: how many times as often the critic comes (word of mouth); more: groups' extra chance
+// who comes in: { orders: [order], vip ("" | "critic" | "office" | "star" | "catering") }; star: the week's famous
+// guest; ctx: as in seasonal; buzz: how many times as often the critic comes (word of mouth); more: groups' extra
+// chance. A catering order (its perk) is eight to twelve to go, wanted by its due (advance sets it).
 function visit(rand, lvl, star, ctx, buzz, more) {
-    const critic = CRITIC * (buzz || 1), group = GROUP + (more || 0);
+    const critic = CRITIC * (buzz || 1), group = GROUP + (more || 0), cater = lvl >= 2 && has(ctx, "catering") ? CATER : 0;
     lvl = lvl || 0;
     if (star)
         return { vip: "star", orders: [order(rand, lvl, false, ctx)] };
@@ -229,7 +257,9 @@ function visit(rand, lvl, star, ctx, buzz, more) {
         return { vip: "office", orders: Array.from({ length: 6 + Math.floor(rand() * 5) }, () => order(rand, lvl, true, ctx)) };
     if (r < OFFICE + critic)
         return { vip: "critic", orders: [order(rand, lvl, false, ctx)] };
-    const n = r < OFFICE + critic + group ? 2 + Math.floor(rand() * 3) : 1;
+    if (r < OFFICE + critic + cater)
+        return { vip: "catering", orders: Array.from({ length: 8 + Math.floor(rand() * 5) }, () => order(rand, lvl, true, ctx)) };
+    const n = r < OFFICE + critic + cater + group ? 2 + Math.floor(rand() * 3) : 1;
     return { vip: "", orders: Array.from({ length: n }, () => order(rand, lvl, false, ctx)) };
 }
 // the drinks a customer still waits for (a line saved before groups has one order)
@@ -258,7 +288,7 @@ function wareText(o) {
 }
 // where on the gauge a pull comes out right, the green widened by the gauge upgrade
 function sweet(st) {
-    const w = 0.03 * up(st || {}, "gauge") + (perk(st || {}, "hand") ? 0.04 : 0);
+    const w = 0.03 * up(st || {}, "gauge") + fxAdd(st || {}, "sweet");
     return [SWEET[0] - w, SWEET[1] + w];
 }
 // a shot's quality from where the gauge stopped, 0..1
@@ -302,6 +332,8 @@ function score(o, c) {
         s -= 20;
     if ((c.tea || "") !== (o.tea || ""))
         s -= 25;
+    if ((c.pastry || "") !== (o.pastry || ""))
+        s -= 10;
     if (d.liquid === "milk") { // the milk's heat, a few degrees either way nothing; scalded is spoilt; its foam
         s -= Math.min(20, Math.max(0, Math.abs((c.temp ?? 0) - a.temp) - WARM) * 1.5) + ((c.temp ?? 0) > SCALD ? 10 : 0);
         if (!d.iced)
@@ -323,8 +355,15 @@ function owned(st, id) {
 function perk(st, id) {
     return (st.perks || []).includes(id);
 }
+// the perks' numbers (fx): all of a key multiplied, or added up
+function fxMul(st, key) {
+    return (st.perks || []).reduce((m, id) => m * (perkById[id]?.fx?.[key] ?? 1), 1);
+}
+function fxAdd(st, key) {
+    return (st.perks || []).reduce((t, id) => t + (perkById[id]?.fx?.[key] ?? 0), 0);
+}
 function renownMult(st) {
-    return 1 + 0.1 * (st.renown || 0);
+    return 1 + (0.1 + fxAdd(st, "renownPt")) * (st.renown || 0);
 }
 function boost(n) {
     return Math.pow(2, MILES.filter(m => n >= m).length);
@@ -340,14 +379,15 @@ function genCost(id, n) {
     return Math.ceil(genById[id].base * Math.pow(GROW, n));
 }
 function line(st) {
-    return LINE + 2 * up(st, "queue") + 3 * up(st, "bench") + (perk(st, "door") ? 3 : 0);
+    return LINE + 2 * up(st, "queue") + 3 * up(st, "bench") + fxAdd(st, "line");
 }
-function arrive(st) {
-    return Math.round(ARRIVE * Math.pow(0.85, up(st, "sign")) * Math.pow(0.9, up(st, "awning")) * (perk(st, "regulars") ? 0.9 : 1));
+// ms between customers; ctx: the morning rush halves it
+function arrive(st, ctx) {
+    return Math.round(ARRIVE * Math.pow(0.85, up(st, "sign")) * Math.pow(0.9, up(st, "awning")) * fxMul(st, "arrive") * (rush(ctx) ? 0.5 : 1));
 }
 // customers who come in at once, on average: the A-board's friends, the tram's crowd
 function crowd(st) {
-    return 1 + 0.25 * up(st, "board") + 0.5 * up(st, "tram");
+    return 1 + 0.25 * up(st, "board") + 0.5 * up(st, "tram") + fxAdd(st, "crowd");
 }
 // how many come in this time: crowd's whole part, and one more by chance for its fraction
 function arrivals(st, rand) {
@@ -355,24 +395,36 @@ function arrivals(st, rand) {
     return Math.floor(c) + (f && rand() < f ? 1 : 0);
 }
 function price(st) {
-    return PRICE + up(st, "price");
+    return PRICE + up(st, "price") + fxAdd(st, "price");
 }
-// a drink made by hand, for whom: the critic pays ten drinks more for a rave, the famous guest five, an office
-// half again; all of it twice on a festival weekend (fest). The perks: a tip twice, a perfect cup half again, a
-// festival three times.
-function pay(st, drink, s, vip, fest) {
-    if (s < PASS)
+// the score a cup pays from (the kind regulars perk takes it lower)
+function pass(st) {
+    return PASS + fxAdd(st, "pass");
+}
+// a drink made by hand (o: the order, or only its drink's id), for whom: the critic pays ten drinks more for a
+// rave, the famous guest five, an office half again, a catering order three times (half again when late); all
+// of it twice on a festival weekend (ctx.fest). The perks: their fx, a plant milk two more on the milk menu, a
+// plated pastry (cup: what was handed over; none, the head barista's), the morning rush twice, the night half again.
+function pay(st, o, s, vip, ctx, cup) {
+    if (s < pass(st))
         return 0;
-    let base = price(st) + (drinkById[drink]?.pay || 0) + (s >= TIP ? (2 + up(st, "tips")) * (perk(st, "tips") ? 2 : 1) : 0);
-    if (s >= TIP && perk(st, "signature"))
-        base *= 1.5;
+    o = typeof o === "string" ? { drink: o } : o;
+    let base = price(st) + (drinkById[o.drink]?.pay || 0) + (s >= TIP ? (2 + up(st, "tips")) * fxMul(st, "tip") : 0);
+    if (perk(st, "milkmenu") && PLANT.includes(o.liquid))
+        base += 2;
+    if (o.pastry && (!cup || cup.pastry === o.pastry))
+        base += PASTRY * (perk(st, "baker") ? 2 : 1);
+    if (s >= TIP)
+        base *= fxMul(st, "perfect");
     if (vip === "critic" && s >= RAVE)
-        base += 10 * price(st);
+        base += 10 * price(st) * fxMul(st, "rave");
     else if (vip === "star")
-        base += 5 * price(st);
-    else if (vip === "office")
+        base += 5 * price(st) * fxMul(st, "starPay");
+    else if (vip === "office" || vip === "late")
         base *= 1.5;
-    return base * renownMult(st) * (fest ? perk(st, "favourite") ? 3 : 2 : 1);
+    else if (vip === "catering")
+        base *= 3;
+    return base * renownMult(st) * fxMul(st, "hand") * (ctx?.fest ? 2 * fxMul(st, "fest") : 1) * (rush(ctx) ? 2 : 1) * (night(ctx) ? 1.5 : 1);
 }
 // what an upgrade gives at level n, all of it, for the board
 function bonus(id, n) {
@@ -395,19 +447,23 @@ function bonus(id, n) {
     }[id] ?? "";
 }
 function passiveMult(st) {
-    return (1 + 0.1 * up(st, "card")) * renownMult(st) * (perk(st, "night") ? 1.25 : 1);
+    return (1 + 0.1 * up(st, "card")) * renownMult(st) * fxMul(st, "passive");
 }
-// ms an apprentice drink takes with all of them at it, 0 none
+// apprentices graduated (the perk): one per hundred drinks they made this café (st.taught), up to one each
+function grads(st) {
+    return perk(st, "grads") ? Math.min(owned(st, "apprentice"), Math.floor((st.taught || 0) / 100)) : 0;
+}
+// ms an apprentice drink takes with all of them at it, 0 none; a graduate works as three
 function apprenticeMs(st) {
     const n = owned(st, "apprentice");
-    return n ? APPR / (n * boost(n) * (1 + 0.15 * up(st, "training"))) : 0;
+    return n ? APPR / ((n + 2 * grads(st)) * boost(n) * (1 + 0.15 * up(st, "training")) * fxMul(st, "appr")) : 0;
 }
 function apprenticePay(st) {
-    return price(st) * SHARE * passiveMult(st);
+    return price(st) * SHARE * passiveMult(st) * fxMul(st, "apprPay");
 }
-// the kit's beans a minute (apprentices not counted)
+// the kit's beans a minute (apprentices not counted); the merch shelf half a drink a minute
 function rate(st) {
-    return gens.reduce((a, g) => a + owned(st, g.id) * g.rate * boost(owned(st, g.id)), 0) * passiveMult(st);
+    return (gens.reduce((a, g) => a + owned(st, g.id) * g.rate * boost(owned(st, g.id)), 0) + (perk(st, "merch") ? 0.5 * price(st) : 0)) * passiveMult(st);
 }
 // beans a minute without you, apprentices at a full line
 function perMinute(st) {
@@ -415,39 +471,50 @@ function perMinute(st) {
     const drinks = ms ? Math.min(60000 / ms, 60000 / arrive(st) * crowd(st)) : 0;
     return rate(st) + drinks * apprenticePay(st);
 }
-// renown a cafe that has earned this much in all is worth
-function renownFor(earned) {
-    return Math.floor(Math.sqrt(Math.max(0, earned) / 500));
+// renown a cafe that has earned this much in all is worth (the franchise perk: more)
+function renownFor(earned, st) {
+    return Math.floor(Math.sqrt(Math.max(0, earned) / 500) * fxMul(st || {}, "renownGain"));
 }
 
-// Run the counter on to now: customers come in and apprentices serve, in the order they fall, and the kit pays
-// each TICK (also for the time the shell was not running). s = { line, arriveAt, apprAt, paidAt, next, served,
-// starWeek }; changed in place. Returns { beans, served } earned on their own. kinds: who may come in; ctx: the
-// season's and the festival's drinks, as in seasonal.
+// Run the counter on to now: customers come in, apprentices and the head barista serve, in the order they fall,
+// and the kit pays each TICK (also for the time the shell was not running). s = { line, arriveAt, apprAt, headAt,
+// paidAt, next, served, starWeek }; changed in place. Returns { beans, served, taught } earned on their own (taught:
+// the apprentices' drinks). kinds: who may come in; ctx: the season's and the festival's drinks, as in seasonal,
+// the perks and the hour (shortcut: a night off is caught up at the hour it is now, not hour by hour).
 // Apprentices serve from the back, a drink at a time (an office too, one cup after another, and the critic), and leave
-// you the front, a group already on the tray and the famous guest.
+// you the front, a group already on the tray, the famous guest and a catering order. The head barista (the perk)
+// serves the same way, every HEAD, a drink paid as one made by hand.
 function advance(s, now, st, rand, kinds, ctx) {
-    let beans = 0, served = 0;
-    const every = apprenticeMs(st), gap = arrive(st), room = line(st), lvl = level(s.served || 0);
+    let beans = 0, served = 0, taught = 0;
+    const every = apprenticeMs(st), head = perk(st, "head") ? HEAD : 0, gap = arrive(st, ctx), room = line(st), lvl = level(s.served || 0);
     if (!every)
         s.apprAt = now;
+    if (!head || !s.headAt)
+        s.headAt = now;
     for (let i = 0; i < 40000; i++) { // a guard: some days of customers
-        const tArrive = s.arriveAt + gap, tAppr = every ? s.apprAt + every : Infinity;
-        const t = Math.min(tArrive, tAppr);
+        const tArrive = s.arriveAt + gap, tAppr = every ? s.apprAt + every : Infinity, tHead = head ? s.headAt + head : Infinity;
+        const t = Math.min(tArrive, tAppr, tHead);
         if (t > now)
             break;
         if (t === tArrive) {
             s.arriveAt = t;
             for (let j = s.line.length < room ? arrivals(st, rand) : 0; j > 0 && s.line.length < room; j--) {
-                const buzz = perk(st, "word") ? 2 : 1, star = lvl >= 1 && s.starWeek !== week(t) && rand() < STAR * buzz;
+                const buzz = fxMul(st, "buzz"), star = lvl >= 1 && s.starWeek !== week(t) && rand() < STAR * buzz;
                 if (star)
                     s.starWeek = week(t);
-                s.line.push(Object.assign({ id: s.next++, kind: pick(kinds, rand), made: [] }, visit(rand, lvl, star, ctx, buzz, 0.05 * up(st, "music"))));
+                const c = Object.assign({ id: s.next++, kind: pick(kinds, rand), made: [] }, visit(rand, lvl, star, ctx, buzz, 0.05 * up(st, "music")));
+                if (c.vip === "catering")
+                    c.due = t + 300000 + 30000 * c.orders.length;
+                s.line.push(c);
             }
         } else {
-            s.apprAt = t;
+            const byHead = t === tHead && t !== tAppr;
+            if (byHead)
+                s.headAt = t;
+            else
+                s.apprAt = t;
             let k = s.line.length - 1;
-            while (k > 0 && (s.line[k].vip === "star" || s.line[k].made?.length))
+            while (k > 0 && (s.line[k].vip === "star" || s.line[k].vip === "catering" || s.line[k].made?.length))
                 k--;
             if (k > 0) { // never the front one: that one waits for you
                 const c = s.line[k], rest = wants(c).slice(1);
@@ -455,8 +522,9 @@ function advance(s, now, st, rand, kinds, ctx) {
                     s.line[k] = Object.assign({}, c, { orders: rest });
                 else
                     s.line.splice(k, 1);
-                beans += apprenticePay(st);
+                beans += byHead ? pay(st, wants(c)[0], 92, c.vip, ctx) : apprenticePay(st);
                 served++;
+                taught += byHead ? 0 : 1;
             }
         }
     }
@@ -464,12 +532,14 @@ function advance(s, now, st, rand, kinds, ctx) {
         s.arriveAt = now;
     if (every && s.apprAt + every <= now)
         s.apprAt = now;
+    if (head && s.headAt + head <= now)
+        s.headAt = now;
     const n = Math.floor((now - s.paidAt) / TICK);
     if (n > 0) {
         s.paidAt += n * TICK;
         beans += rate(st) * n * TICK / 60000;
     }
-    return { beans, served };
+    return { beans, served, taught };
 }
 
 // the café's look, bought with beans and kept through a new café: one of each slot in use, the first of each free
@@ -496,20 +566,55 @@ const decorById = {};
 decor.forEach(d => decorById[d.id] = d);
 const decorSlots = ["wall", "floor", "lamp", "shelf"];
 
-// renown perks: three branches of three, each needing the one before it; a point of renown spent on one is spent
-// for good (the +10% a point stays too), so all nine take 18
-const branches = [{ id: "front", name: "Front of house" }, { id: "craft", name: "Craft" }, { id: "trade", name: "The business" }];
+// renown perks: five branches of eight, each needing the one before it; a point of renown spent on one is spent
+// for good (the 10% a point pays stays too), so all forty take 130. fx: the numbers a perk changes, read with
+// fxMul (arrive, buzz, tip, perfect, hand, appr, apprPay, passive, fest, cost, renownGain, use, rave, starPay) or
+// fxAdd (line, crowd, sweet, price, pass, renownPt); the rest are things at the counter, read with perk(st, id).
+const branches = [{ id: "front", name: "Front of house" }, { id: "craft", name: "Craft" }, { id: "staff", name: "Staff" },
+    { id: "trade", name: "The business" }, { id: "bar", name: "The bar" }];
+const TIERS = [1, 2, 2, 3, 3, 4, 5, 6];
 const perks = [
-    { id: "regulars", branch: "front", cost: 1, name: "Regulars", line: "Customers come 10% sooner" },
-    { id: "door", branch: "front", cost: 2, name: "A wider door", line: "Three more can wait in line" },
-    { id: "word", branch: "front", cost: 3, name: "Word of mouth", line: "The critic and famous guests come twice as often" },
-    { id: "hand", branch: "craft", cost: 1, name: "Steady hand", line: "The green on the gauge a little wider" },
-    { id: "tips", branch: "craft", cost: 2, name: "Generous tips", line: "A cup that tips tips twice as much" },
-    { id: "signature", branch: "craft", cost: 3, name: "Signature cup", line: "A perfect cup pays half again" },
-    { id: "friends", branch: "trade", cost: 1, name: "Old friends", line: "A new café opens with an apprentice" },
-    { id: "night", branch: "trade", cost: 2, name: "Night shift", line: "Staff and kit pay 25% more" },
-    { id: "favourite", branch: "trade", cost: 3, name: "Festival favourite", line: "A festival weekend pays three times" }
-];
+    ["front", "regulars", "Regulars", "Customers come 10% sooner", { arrive: 0.9 }],
+    ["front", "door", "A wider door", "Three more can wait in line", { line: 3 }],
+    ["front", "rush", "Morning rush", "From 7 to 9 customers come twice as fast, and every drink pays double"],
+    ["front", "word", "Word of mouth", "The critic and famous guests come twice as often", { buzz: 2 }],
+    ["front", "terrace", "Street seating", "Five more can wait, out on the pavement", { line: 5 }],
+    ["front", "late", "Night opening", "Open from 20 to 6: night drinks on the menu, and what you make pays half again"],
+    ["front", "catering", "Catering orders", "Now and then eight to twelve to go, by a time: three times the pay, half again when late"],
+    ["front", "crowd", "Crowd puller", "One more customer comes in each time", { crowd: 1 }],
+    ["craft", "hand", "Steady hand", "The green on the gauge a little wider", { sweet: 0.04 }],
+    ["craft", "knock", "Auto knock-out", "The handle empties itself after a pull"],
+    ["craft", "tips", "Generous tips", "A cup that tips tips twice as much", { tip: 2 }],
+    ["craft", "milkmenu", "Milk menu", "Coconut milk in the fridge, and a plant milk pays two beans more"],
+    ["craft", "signature", "Signature cup", "A perfect cup pays half again", { perfect: 1.5 }],
+    ["craft", "bakery", "Bakery counter", "One order in four wants a pastry from the case, for three beans more"],
+    ["craft", "baker", "Night baker", "The pastry case is full every morning, and pastries pay twice"],
+    ["craft", "champion", "Barista champion", "Everything you make pays twice", { hand: 2 }],
+    ["staff", "friends", "Old friends", "A new café opens with an apprentice"],
+    ["staff", "quick", "Quick hands", "Apprentices work 20% faster", { appr: 1.2 }],
+    ["staff", "cashier", "Cashier", "A group or an office pays each drink as you make it, and 10% more"],
+    ["staff", "grads", "Graduation", "Every hundred drinks an apprentice makes, one graduates and works as three"],
+    ["staff", "head", "Head barista", "Serves the back of the line every four minutes, paid as if by hand"],
+    ["staff", "restock", "Auto-restock", "An empty hopper or carton fills itself, for free"],
+    ["staff", "manager", "Manager", "Buys the cheapest staff, kit or upgrade when it costs a tenth of your beans"],
+    ["staff", "school", "Barista school", "An apprentice's drink pays half again", { apprPay: 1.5 }],
+    ["trade", "overtime", "Overtime", "Staff and kit pay 25% more", { passive: 1.25 }],
+    ["trade", "merch", "Merch shelf", "Mugs and tote bags sell themselves: half a drink a minute"],
+    ["trade", "favourite", "Festival favourite", "A festival weekend pays three times", { fest: 1.5 }],
+    ["trade", "wholesale", "Wholesale beans", "Staff and kit pay 25% more again", { passive: 1.25 }],
+    ["trade", "haggler", "Haggler", "Staff, kit and upgrades cost 10% less", { cost: 0.9 }],
+    ["trade", "headstart", "Starting bonus", "A new café opens with staff, kit, two upgrades and 100 beans a renown"],
+    ["trade", "investors", "Investors", "Each point of renown pays 12% instead of 10%", { renownPt: 0.02 }],
+    ["trade", "franchise", "Franchise", "A new café earns a quarter more renown", { renownGain: 1.25 }],
+    ["bar", "hoppers", "Big hoppers", "Hoppers and cartons last twice as long", { use: 0.5 }],
+    ["bar", "blend", "House blend", "Each drink pays two beans more", { price: 2 }],
+    ["bar", "green", "Fresh beans", "The green on the gauge wider again", { sweet: 0.04 }],
+    ["bar", "kind", "Kind regulars", "A cup pays from 40, not 50", { pass: -10 }],
+    ["bar", "darling", "Critic's darling", "A rave pays twice as much", { rave: 2 }],
+    ["bar", "dualhead", "Dual boiler", "Everything you make pays 25% more", { hand: 1.25 }],
+    ["bar", "photowall", "Photo wall", "A famous guest pays twice as much", { starPay: 2 }],
+    ["bar", "roastmaster", "Roastmaster", "Staff and kit pay half again", { passive: 1.5 }]
+].map(([branch, id, name, line, fx], i) => ({ branch, id, name, line, fx: fx ?? null, cost: TIERS[i % 8] }));
 const perkById = {};
 perks.forEach(p => perkById[p.id] = p);
 // renown not yet spent on perks

@@ -3,6 +3,7 @@ import QtQuick.Shapes
 import QtQuick.Effects
 import qs.theme
 import qs.components
+import qs.services as Svc
 import "../../services/Counter.js" as K
 
 // The order being made, written out line by line on a ticket hung from a brass rail (like the Alt + Tab rail's):
@@ -17,6 +18,7 @@ Item {
     property int part: 0
     property var made: [] // the ones on the tray
     property string vip: ""
+    property real due: 0 // a catering order's deadline, ms
     signal choose(int i)
     readonly property var lines: {
         if (!order)
@@ -35,6 +37,8 @@ Item {
             l.push({ t: K.milkText(order), ok: d.iced ? !!cup.ice : Math.abs((cup.temp ?? 0) - a.temp) <= K.WARM && Math.abs((cup.foam ?? 0) - a.foam) <= 0.15 });
         l.push({ t: order.syrup ? (K.syrupNames[order.syrup] ?? order.syrup) + " syrup" : "no syrup", ok: cup.syrup === order.syrup });
         l.push({ t: order.topping ? K.toppingNames[order.topping] + " on top" : "nothing on top", ok: cup.topping === order.topping });
+        if (order.pastry)
+            l.push({ t: `with ${K.pastryNames[order.pastry]}`, ok: cup.pastry === order.pastry });
         return l;
     }
     readonly property int teeth: 5
@@ -85,7 +89,7 @@ Item {
             width: parent.width - 36
             spacing: 10
             Txt {
-                text: !root.order ? "Nobody in line" : ({ critic: "The critic", star: "A famous guest", office: "An office order" })[root.vip]
+                text: !root.order ? "Nobody in line" : ({ critic: "The critic", star: "A famous guest", office: "An office order", catering: "A catering order", late: "A catering order, late" })[root.vip]
                     ?? (root.group.length + root.made.length > 1 ? `Order for ${root.group.length + root.made.length}` : "Order")
                 display: true
                 font.pixelSize: Theme.size.large
@@ -98,7 +102,9 @@ Item {
                 font.pixelSize: Theme.size.small
                 color: Theme.c.inkSoft
                 text: ({ critic: "A cup of 95 or more pays ten times over, and a café star", star: "Pays five times over, and signs a photo for the wall",
-                    office: "All to go, half as much again" })[root.vip] ?? ""
+                    office: "All to go, half as much again",
+                    catering: `All to go, three times the pay, ${Math.max(0, Math.ceil((root.due - Svc.Time.now.getTime()) / 60000))} min to make them`,
+                    late: "Past its time: half as much again, not three times" })[root.vip] ?? ""
             }
             Txt { // what they asked for on top of the drink
                 visible: !!root.order?.note
