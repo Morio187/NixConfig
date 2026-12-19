@@ -355,13 +355,6 @@ function owned(st, id) {
 function perk(st, id) {
     return (st.perks || []).includes(id);
 }
-// the perks' numbers (fx): all of a key multiplied, or added up
-function fxMul(st, key) {
-    return (st.perks || []).reduce((m, id) => m * (perkById[id]?.fx?.[key] ?? 1), 1);
-}
-function fxAdd(st, key) {
-    return (st.perks || []).reduce((t, id) => t + (perkById[id]?.fx?.[key] ?? 0), 0);
-}
 function renownMult(st) {
     return 1 + (0.1 + fxAdd(st, "renownPt")) * (st.renown || 0);
 }
@@ -617,6 +610,13 @@ const perks = [
 ].map(([branch, id, name, line, fx], i) => ({ branch, id, name, line, fx: fx ?? null, cost: TIERS[i % 8] }));
 const perkById = {};
 perks.forEach(p => perkById[p.id] = p);
+// the perks' numbers (fx): all of a key multiplied, or added up
+function fxMul(st, key) {
+    return (st.perks || []).reduce((m, id) => m * (perkById[id]?.fx?.[key] ?? 1), 1);
+}
+function fxAdd(st, key) {
+    return (st.perks || []).reduce((t, id) => t + (perkById[id]?.fx?.[key] ?? 0), 0);
+}
 // renown not yet spent on perks
 function perkPoints(st) {
     return (st.renown || 0) - (st.perks || []).reduce((t, id) => t + (perkById[id]?.cost || 0), 0);
