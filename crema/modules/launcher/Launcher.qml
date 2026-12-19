@@ -203,7 +203,7 @@ Scope {
     Lookup {
         id: photos
         pause: 600
-        script: '[ -d "$HOME/.cache/huggingface/hub/models--timm--vit_base_patch32_clip_224.openai" ] || exit 3; cd "$HOME/Pictures" && HF_HUB_OFFLINE=1 rclip -d cpu -f -t 12 -- "$1" 2>/dev/null'
+        script: '[ -d "$HOME/.cache/huggingface/hub/models--timm--vit_base_patch32_clip_224.openai" ] || exit 3; cd "$HOME/Pictures" && HF_HUB_OFFLINE=1 rclip -f -t 12 -- "$1" 2>/dev/null'
         rows: lines => lines.filter(l => l.startsWith("/")).map(path => root.pantryRow(path))
     }
 
