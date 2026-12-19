@@ -114,7 +114,7 @@ Column {
                 first: index === 0
                 last: index === 7
                 state_: K.perkState(Svc.Counter.st, modelData.id)
-                above: index > 0 && Svc.Counter.perks.includes(chain.perks[index - 1].id)
+                above: index > 0 && Svc.Counter.perks.includes(chain.perks[index - 1]?.id)
                 points: Svc.Counter.perkPoints
                 icon: root.icons[modelData.id] ?? "star"
                 chalk: root.chalk
