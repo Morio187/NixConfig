@@ -70,6 +70,7 @@ Part { key: "club"; CafeClub {} }
     Part { key: "catplace"; CatPlace {} }
     Part { key: "counter"; CounterPlace {} }
     Part { key: "edges"; Edges {} }
+    Part { key: "tint"; WallTint {} }
     Part { key: "pad"; OrderPad {} }
     Part { key: "clicks"; Clicks {} }
     Part { key: "capture"; Prints {} }

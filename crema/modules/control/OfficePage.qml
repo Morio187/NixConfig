@@ -58,6 +58,13 @@ ColumnLayout {
         on: Prefs.nightLight
         onFlip: v => NightLight.set(v)
     }
+    Toggle {
+        icon: "wallpaper"
+        title: "Wallpaper follows the day"
+        sub: "Rose at dawn, amber at dusk, darker at night"
+        on: Prefs.wallTint
+        onFlip: v => Prefs.set("wallTint", v)
+    }
 
     Heading {
         visible: !root.embedded
@@ -87,7 +94,7 @@ ColumnLayout {
     Toggle {
         icon: Prefs.sounds ? "volume_up" : "volume_off"
         title: "Sounds"
-        sub: "Unlock, tickets, timer, charger, mistakes, bell"
+        sub: "Lock, tickets, timer, charger, shots, ticks, USB, bell"
         on: Prefs.sounds
         onFlip: v => Prefs.set("sounds", v)
     }

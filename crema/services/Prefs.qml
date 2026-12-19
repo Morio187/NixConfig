@@ -27,6 +27,7 @@ Singleton {
     readonly property real scale: a.scale // the screen's scale while unfolded (Tablet.qml)
     readonly property bool nightLight: a.nightLight // warmer screen 21:00–07:00 (NightLight.qml)
     readonly property bool sounds: a.sounds // Sounds.qml: off mutes them all
+    readonly property bool wallTint: a.wallTint // the wallpaper's wash follows dawn, day, dusk and night (WallTint.qml)
 
     function set(key: string, value: var): void {
         a[key] = value;
@@ -106,6 +107,7 @@ Singleton {
             property real scale: 1
             property bool nightLight: true
             property bool sounds: true
+            property bool wallTint: false
             property string cafeTheme: ""
         }
     }
