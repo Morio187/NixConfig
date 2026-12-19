@@ -41,6 +41,7 @@ Variants {
             }
         }
         onOpenChanged: seen = false
+        readonly property string day: iso(Time.now) // changes at midnight, not every second
 
         // ---- helpers for the sheet ----
         function iso(d: date): string {
@@ -294,7 +295,7 @@ Variants {
                         width: win.colW
                         MenuHeading { text: "Holidays"; bottomPadding: 6 }
                         Repeater {
-                            model: Holidays.next(Time.now, 3)
+                            model: Holidays.next(new Date(win.day + "T12:00"), 3)
                             MenuLine {
                                 required property var modelData
                                 label: Qt.formatDate(modelData.date, "ddd d MMM")
