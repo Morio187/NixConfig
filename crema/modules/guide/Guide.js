@@ -98,6 +98,7 @@ var sections = [
     ] },
     { key: "capture", icon: "photo_camera", title: "Capture", intro: "Screenshots, colours and text off the screen.", items: [
         { t: "Polaroid", k: "Super+Shift+S", d: "Drag an area. It is saved to Pictures/Screenshots, copied, and ejects as an instant print. Click it to draw on it, right-click to put it away." },
+        { t: "Scrolling screenshot", k: "Super+Ctrl+S", d: "Drag an area, then scroll it slowly from top to bottom. Press Super+Ctrl+S again and the frames are joined into one tall picture, saved to Pictures/Screenshots and copied." },
         { t: "Taste card", k: "Super+Shift+C", d: "Pick a colour off the screen. It is copied and shown as a cup of that colour with its hex." },
         { t: "Reader", k: "Super+Shift+T", d: "Drag an area to copy a QR code or the text in it (English and German)." },
         { t: "Record", k: "Ctrl+Alt+R", d: "Records the screen; Super+Alt+R records with sound, Super+Alt+Shift+R an area. The On air frame shows while anything shares or records the screen." }

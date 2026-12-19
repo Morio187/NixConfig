@@ -62,6 +62,8 @@ hl.bind("SUPER + B", hl.dsp.global("caelestia:club"), { description = "Shell: Ca
 
 -- crema reader: drag over an area and its QR code or its text (OCR, English and German) is copied
 hl.bind("SUPER + SHIFT + T", hl.dsp.global("caelestia:read"), { description = "Capture: Copy text or a QR code" })
+-- crema scrolling screenshot: pick an area, scroll, press again; the frames are stitched into one tall PNG
+hl.bind("SUPER + CTRL + S", hl.dsp.global("caelestia:scrollshot"), { description = "Capture: Scrolling screenshot (again to save)" })
 
 -- crema barista: a Claude chat down the right edge; with Shift, the selected text is explained on a ticket
 hl.bind("SUPER + A", hl.dsp.global("caelestia:barista"), { description = "Shell: Ask the barista (Claude)" })

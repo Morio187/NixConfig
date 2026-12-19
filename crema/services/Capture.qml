@@ -6,13 +6,16 @@ import Quickshell.Io
 
 // Screen tools: a region screenshot (saved and copied), a picked colour (copied), and the text in a
 // dragged area (a QR or bar code if there is one, else OCR; copied). Results go out as signals; modules/capture shows them as prints.
+// A scrolling screenshot grabs one area again and again while the user scrolls; services/scrollshot.py stitches it.
 // wl-copy forks to serve the clipboard, so its output goes to /dev/null or the collector never finishes.
 Singleton {
     id: root
 
     readonly property string dir: Quickshell.env("HOME") + "/Pictures/Screenshots"
     // An area is being picked: click rings stay off, so they neither cover slurp mid-drag nor land in the shot.
-    readonly property bool busy: shooter.running || picker.running || reader.running || glancer.running
+    readonly property bool busy: shooter.running || picker.running || reader.running || glancer.running || scroller.running
+    // The area being scrolled, in layout pixels ({x, y, w, h}), once it is picked; null otherwise.
+    property var scrollArea: null
 
     signal shot(file: string)
     signal tasted(hex: string)
@@ -30,6 +33,13 @@ Singleton {
     function glance(): void {
         glancer.running = true;
     }
+    // Pick an area and start grabbing; the same key again finishes and saves.
+    function scrollshot(): void {
+        if (!scroller.running)
+            scroller.running = true;
+        else if (scrollArea)
+            scroller.signal(15);
+    }
 
     // slurp's own veil is a faint white that vanishes on latte: a roast veil with a crema edge instead.
     // slurp reads preset boxes from a stdin that is not a terminal, and Process's stdin pipe never closes: /dev/null.
@@ -40,6 +50,24 @@ Singleton {
             onStreamFinished: if (text.trim()) {
                 Sounds.play("shot");
                 root.shot(text.trim());
+            }
+        }
+    }
+
+    Process {
+        id: scroller
+        command: ["sh", "-c", 'g=$(slurp -b \'#1c14104d\' -c \'#d9a877ff\' -w 2 < /dev/null) || exit 0; echo "area $g"; exec python3 "$2" "$g" "$1"', "sh", root.dir, Quickshell.shellPath("services/scrollshot.py")]
+        onRunningChanged: if (!running) root.scrollArea = null
+        stdout: SplitParser {
+            onRead: line => {
+                const m = /^area (-?\d+),(-?\d+) (\d+)x(\d+)$/.exec(line);
+                if (m) {
+                    root.scrollArea = { x: +m[1], y: +m[2], w: +m[3], h: +m[4] };
+                } else if (line.endsWith(".png")) {
+                    Quickshell.execDetached(["sh", "-c", 'wl-copy -t image/png < "$1" > /dev/null 2>&1', "sh", line]);
+                    Sounds.play("shot");
+                    root.shot(line);
+                }
             }
         }
     }

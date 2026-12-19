@@ -51,6 +51,7 @@ Scope {
     Key { name: "screenshotFreeze"; description: "Region screenshot"; onPressed: Capture.screenshot() }
     Key { name: "taste"; description: "Pick a colour"; onPressed: Capture.pick() }
     Key { name: "read"; description: "Copy text or a QR code from an area"; onPressed: Capture.read() }
+    Key { name: "scrollshot"; description: "Scrolling screenshot (again to finish)"; onPressed: Capture.scrollshot() }
     Key { name: "rail"; description: "Show the window rail (Alt+Tab)"; onPressed: Svc.State.rail(true) }
     Key { name: "railEnd"; description: "Hide the window rail (Alt released)"; onPressed: Svc.State.rail(false) }
     Key { name: "barista"; description: "Ask the barista (Claude)"; onPressed: Svc.State.toggle("barista") }

@@ -75,6 +75,7 @@ Part { key: "club"; CafeClub {} }
     Part { key: "clicks"; Clicks {} }
     Part { key: "findmouse"; FindMouse {} }
     Part { key: "capture"; Prints {} }
+    Part { key: "scrollframe"; ScrollFrame {} }
     Part { key: "rail"; Rail {} }
     Part { key: "tables"; Tables {} }
     Part { key: "swatch"; Swatch {} }
