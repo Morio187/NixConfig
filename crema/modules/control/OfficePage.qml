@@ -51,6 +51,13 @@ ColumnLayout {
             onUp: Prefs.set("nightFrom", Prefs.nightFrom + 1)
         }
     }
+    Toggle {
+        icon: "nightlight"
+        title: "Night light"
+        sub: "A warmer screen from 21:00 to 07:00"
+        on: Prefs.nightLight
+        onFlip: v => NightLight.set(v)
+    }
 
     Heading {
         visible: !root.embedded

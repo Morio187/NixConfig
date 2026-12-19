@@ -18,8 +18,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-theme " .. vars.cursorTheme)
     hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-size " .. vars.cursorSize)
 
-    -- Night light (geoclue and its agent run as NixOS services)
-    hl.exec_cmd("sleep 1 && gammastep")
+    -- Night light: crema starts gammastep itself (services/NightLight.qml), so its toggle can stop it
 
     -- Forward bluetooth media commands to MPRIS
     hl.exec_cmd("mpris-proxy")

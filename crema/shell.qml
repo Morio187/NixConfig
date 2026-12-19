@@ -37,6 +37,7 @@ ShellRoot {
         Notifs;
         Players;
         Brightness;
+        NightLight;
     }
 
     component Part: LazyLoader {
