@@ -134,7 +134,8 @@ Also read `PRODUCT.md` (goals and constraints) and `DESIGN.md` (the design syste
 - **Listening bean:** a cherry bean in the bar while an app records from the microphone; click = Sound page.
 - **Round 4, batch 1** (2026-12-02):
   - **Latte cup** (`components/LatteCup.qml`): the bar cup from above, daily art (heart, tulip, rosetta).
-  - **Layout tag:** a price tag with the keyboard layout (`services/Keyboard.qml`, `hyprctl devices -j`); click = next layout.
+  - **Layout tag:** a price tag with the keyboard layout (`services/Keyboard.qml`, `hyprctl devices -j`); click = next layout. Super+Space also switches DE / US (`hyprctl switchxkblayout all next` in `dotfiles/hypr/hyprland/keybinds.lua`; `kb_layout = "de,us"` in `input.lua`).
+  - **Magnifier** (Hyprland only, `dotfiles/hypr/hyprland/keybinds.lua`): Super+Plus zooms in ×1.5 around the cursor, Super+Minus zooms out (never below 1), Super+Escape turns it off. It sets `cursor:zoom_factor` through `hyprctl eval`.
   - **Lock-key OSD:** Caps/Num Lock as a chalk `Slate` tag; mic mute as a lidded cup. Hyprland has no Caps/Num event, so `hypr-user.lua` sends non-consuming binds to the `capsLock`/`numLock` global shortcuts and the shell then reads `hyprctl devices -j`.
   - **On air** (`modules/osd/OnAir.qml`): a cherry frame on every screen while the Hyprland `screencast` event says a share is running.
   - **Knock box:** a 4th gauge for disk use of `/home` (`/` is a tmpfs here).
@@ -202,8 +203,9 @@ Also read `PRODUCT.md` (goals and constraints) and `DESIGN.md` (the design syste
   - the clock;
   - password beans (cherry and a shake on failure);
   - media and notification cards.
-  - **PAM:** it uses the bundled `modules/lock/pam.d/crema-lock`. If PAM errors, it falls back to the system `passwd` service.
-  - **Idle** (`Idle.qml`): Quickshell IdleMonitor, 10 min lock, 15 min dpms off, no suspend. Both are off while Double shot is on.
+  - **PAM:** `Auth.qml` watches `/etc/pam.d/crema-lock` (a FileView). Once NixOS writes it (`security.pam.services.crema-lock.howdy.enable` in `configuration.nix`), the lock uses it: howdy tries the face first, then the password, and Enter with nothing typed just looks at the IR camera. Until then it uses the bundled `modules/lock/pam.d/crema-lock` (password only). If PAM errors, it falls back to the system `passwd` service.
+  - **Idle** (`Idle.qml`): Quickshell IdleMonitor, screensaver at 10 min, lock at 15, dpms off at 20, no suspend. All are off while Double shot is on.
+  - **Screensaver** (`Saver.qml`, made in `Lock.qml`; the face is `SaverFace.qml`): after `Prefs.saverAfter` seconds idle (600; 0 turns it off; `CREMA_IDLE_SAVER` overrides it for testing), every screen goes dark espresso with the café cat asleep in the middle and the time under it. Cat and clock wander a little each minute so nothing burns into the OLED. Any input ends it. It respects idle inhibitors (a playing video) and Double shot, and never shows over the lock.
 - **Global shortcuts** (`services/Shortcuts.qml`), all under appid `caelestia`:
   - launcher, launcherInterrupt, session, sidebar, showall, clearNotifs, lock;
   - brightnessUp/Down;
