@@ -165,7 +165,8 @@ Singleton {
         target: Brew
         function onRunningChanged(): void {
             if (!Brew.running && Brew.end <= Date.now() + 999) { // ran out, not stopped by hand
-                root.stamp();
+                if (!Brew.resting) // a pomodoro break is no brew
+                    root.stamp();
                 Brightness.pulse();
             }
         }

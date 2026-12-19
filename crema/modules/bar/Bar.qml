@@ -189,18 +189,22 @@ Scope {
                         leftPadding: 2
                         rightPadding: 4
                         display: true
-                        text: Brew.left >= 60 ? Math.ceil(Brew.left / 60) + " min" : Brew.left + " s"
+                        text: (Brew.resting ? "Break · " : "") + (Brew.left >= 60 ? Math.ceil(Brew.left / 60) + " min" : Brew.left + " s")
                         font.pixelSize: Theme.size.label
                         font.weight: Font.Medium
                     }
                     Repeater {
-                        model: brew.picking ? (Brew.running ? ["Stop"] : [5, 25, 50]) : []
+                        model: brew.picking ? (Brew.running ? ["Stop"] : [5, 25, 50, "Pomodoro"]) : []
 
                         Slot {
                             required property var modelData
                             onClicked: {
                                 if (modelData === "Stop")
                                     Brew.stop();
+                                else if (modelData === "Pomodoro") {
+                                    Brew.pomodoro = true;
+                                    Brew.start(25);
+                                }
                                 else
                                     Brew.start(modelData);
                                 brew.picking = false;
