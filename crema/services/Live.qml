@@ -265,7 +265,7 @@ Singleton {
         onExited: code => root.rebuilding = code === 0
     }
     Timer {
-        interval: 3000
+        interval: root.rebuilding ? 3000 : 10000 // a pgrep scans every process (~20 ms CPU); look rarely until one runs
         running: true
         repeat: true
         onTriggered: probe.running = true
