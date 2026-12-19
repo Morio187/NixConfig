@@ -39,6 +39,7 @@ ShellRoot {
         Brightness;
         NightLight;
         Sounds;
+        ScreenTime;
     }
 
     component Part: LazyLoader {

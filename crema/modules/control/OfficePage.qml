@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.theme
 import qs.services
+import qs.components
 
 // The back office: opening hours (when latte turns to espresso), how long the counter waits before
 // locking, the café's motions, and which chips the bar shows. Saved at once (Prefs.qml).
@@ -9,6 +10,7 @@ ColumnLayout {
     id: root
 
     signal back
+    signal screenTime
     property bool embedded: false // in Settings' Appearance pane: no header, and no lock rows
 
     spacing: Theme.gap
@@ -104,6 +106,14 @@ ColumnLayout {
         sub: "Tap Ctrl twice for a ring around it"
         on: Prefs.findMouse
         onFlip: v => Prefs.set("findMouse", v)
+    }
+    PageRow {
+        visible: !root.embedded
+        icon: "hourglass_empty"
+        title: "Screen time"
+        sub: Prefs.screenTime ? "Each app's time today and this week" : "Not counting"
+        onClicked: root.screenTime()
+        MIcon { anchors.verticalCenter: parent.verticalCenter; icon: "chevron_right"; size: 20; color: Theme.c.inkSoft }
     }
 
     Heading { text: "ON THE BAR" }

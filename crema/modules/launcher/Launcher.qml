@@ -382,6 +382,7 @@ Scope {
             { name: "Lock screen", keys: "lock screen", glyph: "lock", run: () => Svc.State.lock() },
             { name: "Keyboard shortcuts", keys: "keyboard shortcuts keybinds binds menu cheat", glyph: "keyboard", run: () => Svc.State.toggle("cheat") },
             { name: "Programs and memory", keys: "orders processes programs task manager cpu memory kill", glyph: "monitoring", run: () => Svc.State.show("control", "orders") },
+            { name: "Screen time", keys: "screen time usage apps hours focus today week", glyph: "hourglass_empty", run: () => Svc.State.show("control", "screentime") },
             { name: "Disk space and generations", keys: "grounds nix store disk space generations garbage clean", glyph: "delete_sweep", run: () => Svc.State.show("control", "grounds") }
         ];
         return all.filter(x => words.every(w => (x.name + " " + x.keys).toLowerCase().includes(w))).slice(0, 3)

@@ -76,6 +76,7 @@ var sections = [
         { t: "Back office", k: "Super+Shift+O", d: "Crema's own settings: when latte turns to espresso, idle lock and screen-off times, the pour, drain and print effects, and which chips the bar shows." },
         { t: "Night light", k: "", d: "The screen turns warmer from 21:00 to 07:00, fading in over half an hour. Switch it off in the Back office or type \"night light\" in the launcher." },
         { t: "Wallpaper follows the day", k: "", d: "A thin wash over the wallpaper: rose at dawn, none by day, amber at dusk, darker at night, on the same sunrise and sunset as latte and espresso. Off unless you switch it on in the Back office." },
+        { t: "Screen time", k: "", d: "How long each app had the focus today and over the last 7 days, under Back office (or type \"screen time\" in the launcher). Kept on this laptop for 30 days and never sent; only the app's name, never a window title. The clock stops while locked, after 5 idle minutes and while asleep." },
         { t: "Sounds", k: "", d: "Small sounds, all made for crema: the shutter going up and down, a new ticket and one swept away, the brew timer, the charger, a wrong password, the counter's bell, a screenshot, a soft tick for each volume or brightness step, a quest or achievement done, low battery, and a USB device plugged in or out. Switch them off in the Back office." }
     ] },
     { key: "tickets", icon: "receipt_long", title: "Tickets", intro: "Notifications print out of a receipt printer under the right island.", items: [
