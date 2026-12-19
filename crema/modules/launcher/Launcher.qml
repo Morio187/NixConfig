@@ -59,7 +59,7 @@ Scope {
     property bool caseOpen: false
     function showCase(on: bool): void {
         caseOpen = on;
-        pastry.reset();
+        pastry.item?.reset();
     }
 
     // The taste spoon: after an arrow key picks a file (typing a space must still type one), Space shows it beside the menu.
@@ -558,13 +558,13 @@ Scope {
                         if (root.caseOpen) {
                             switch (event.key) {
                             case Qt.Key_Escape: case Qt.Key_Tab: case Qt.Key_Backtab: root.showCase(false); break;
-                            case Qt.Key_Left: pastry.move(-1, 0); break;
-                            case Qt.Key_Right: pastry.move(1, 0); break;
-                            case Qt.Key_Up: pastry.move(0, -1); break;
-                            case Qt.Key_Down: pastry.move(0, 1); break;
-                            case Qt.Key_PageUp: pastry.move(0, -4); break;
-                            case Qt.Key_PageDown: pastry.move(0, 4); break;
-                            case Qt.Key_Return: case Qt.Key_Enter: root.launch(pastry.entry); break;
+                            case Qt.Key_Left: pastry.item.move(-1, 0); break;
+                            case Qt.Key_Right: pastry.item.move(1, 0); break;
+                            case Qt.Key_Up: pastry.item.move(0, -1); break;
+                            case Qt.Key_Down: pastry.item.move(0, 1); break;
+                            case Qt.Key_PageUp: pastry.item.move(0, -4); break;
+                            case Qt.Key_PageDown: pastry.item.move(0, 4); break;
+                            case Qt.Key_Return: case Qt.Key_Enter: root.launch(pastry.item.entry); break;
                             default: return;
                             }
                             event.accepted = true;
@@ -885,19 +885,23 @@ Scope {
                 }
             }
 
-            Case {
+            // built only while it shows: kept hidden, it was rebuilt for every app the desktop list added
+            Loader {
                 id: pastry
 
                 x: list.x
                 y: list.y
                 width: list.width
                 height: root.maxRows * root.rowH
-                apps: DesktopEntries.applications.values.filter(e => !e.noDisplay)
+                active: root.caseOpen || opacity > 0
                 opacity: root.caseOpen ? 1 : 0
                 visible: opacity > 0
                 Behavior on opacity { Anim { duration: Theme.anim.fast } }
-                onPicked: entry => root.launch(entry)
-                onPinned: entry => root.blend(entry)
+                sourceComponent: Case {
+                    apps: DesktopEntries.applications.values.filter(e => !e.noDisplay)
+                    onPicked: entry => root.launch(entry)
+                    onPinned: entry => root.blend(entry)
+                }
             }
 
             // The signs that pick another menu; the one in use is lit. Click one to start with it.

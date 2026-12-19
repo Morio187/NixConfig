@@ -125,13 +125,18 @@ const gear = {
     santa: () => ({ top: [{ f: "#c0392b", d: "M2 4.6Q3.6 -1.2 9 0.2Q11.6 1 12 3.6Q10 2 8.6 2.6Q11 3.4 11 4.6Z" }, { f: W, d: "M1.6 4H11.4V5.4H1.6Z" + ell(12, 3.8, 0.9, 0.9) }] }),
     witch: c => ({ top: [{ f: "#2a2230", d: HAT }, { f: c, d: "M4 3.4H9.4V4.2H4Z" }] })
 };
+// a skin's lists and parts are only read once made, so a merge with nothing on one side keeps the other side's
+// own list or part rather than copying it (thousands of skins would each hold copies of the same ones)
+const NONE = [], BARE = {};
+const join = (x, y) => !y || !y.length ? x ?? NONE : !x || !x.length ? y : x.concat(y);
+const over = (x, y) => !y ? x ?? BARE : !x ? y : Object.assign({}, x, y);
 function merge(a, b) {
     const o = Object.assign({}, a, b);
     for (const k of ["body", "head", "top", "back", "behind"])
-        o[k] = (a[k] ?? []).concat(b[k] ?? []);
-    o.tail = Object.assign({}, a.tail, b.tail);
-    o.fx = Object.assign({}, a.fx, b.fx);
-    o.moves = (a.moves ?? []).concat(b.moves ?? []);
+        o[k] = join(a[k], b[k]);
+    o.tail = over(a.tail, b.tail);
+    o.fx = over(a.fx, b.fx);
+    o.moves = join(a.moves, b.moves);
     return o;
 }
 
