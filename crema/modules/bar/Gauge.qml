@@ -11,6 +11,8 @@ Row {
 
     property bool open: false
     property real load: 0 // 0..1
+    property real shown: 0 // the needle's load: it only moves for a change the eye can see (3% is about a pixel at its tip)
+    onLoadChanged: if (Math.abs(load - shown) >= 0.03) shown = load
     property var last: null // [busy, total] at the previous reading
     property real memGb: 0
     property int temp: 0 // °C, 0 until the sensor is found
@@ -121,7 +123,7 @@ Row {
             antialiasing: true
             color: root.load >= 0.9 ? Theme.c.cherry : Theme.c.ink
             transformOrigin: Item.Bottom
-            rotation: root.angle(Math.min(1, root.load)) + 90
+            rotation: root.angle(Math.min(1, root.shown)) + 90
             Behavior on rotation { Anim { duration: Theme.anim.normal } }
         }
         Rectangle {
