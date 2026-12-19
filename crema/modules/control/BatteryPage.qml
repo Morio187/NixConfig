@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Shapes
 import Quickshell.Io
 import Quickshell.Services.UPower
 import qs.theme
@@ -13,6 +12,7 @@ ColumnLayout {
 
     signal back
     signal room
+    signal report
     property bool embedded: false // shown in Settings: no way back, and room for a longer list
 
     readonly property var dev: UPower.displayDevice
@@ -70,116 +70,13 @@ ColumnLayout {
         }
     }
 
-    // The glass: the line is the charge over the day, the coffee stands under it. Charging time is
-    // marked along the foot of the glass.
-    Item {
+    ChargeGlass { // the day as coffee in a glass
         id: chart
-
-        Layout.fillWidth: true
-        Layout.preferredHeight: 128
-
-        readonly property real h: height - 18 // room for the hours under it
-        function xAt(t: real): real {
-            return Math.max(0, Math.min(width, (t - (root.now - 86400)) / 86400 * width));
-        }
-        function yAt(v: real): real {
-            return h - v / 100 * (h - 6);
-        }
-        // the history in the window, carried on to the level now
-        readonly property var pts: {
-            const inside = root.points.filter(p => p.t >= root.now - 86400);
-            const before = root.points.filter(p => p.t < root.now - 86400).pop();
-            const out = before ? [{ t: root.now - 86400, v: before.v, s: before.s }, ...inside] : inside;
-            if (out.length)
-                out.push({ t: root.now, v: root.dev.percentage * 100, s: root.charging ? 1 : 2 });
-            return out;
-        }
-
-        Rectangle {
-            width: parent.width
-            height: chart.h
-            radius: Theme.radius
-            color: Theme.c.sunken
-        }
-        Repeater { // half and full marks on the glass
-            model: [50, 100]
-            Rectangle {
-                required property int modelData
-                x: 6
-                width: chart.width - 12
-                y: chart.yAt(modelData)
-                height: 1
-                color: Theme.c.raised
-            }
-        }
-        Shape {
-            width: parent.width
-            height: chart.h
-            visible: chart.pts.length > 1
-            preferredRendererType: Shape.CurveRenderer
-
-            ShapePath { // the coffee
-                strokeColor: "transparent"
-                fillColor: Qt.rgba(Theme.c.liquid.r, Theme.c.liquid.g, Theme.c.liquid.b, 0.55)
-                PathSvg {
-                    path: {
-                        const p = chart.pts;
-                        if (p.length < 2)
-                            return "";
-                        let d = `M${chart.xAt(p[0].t)} ${chart.h}`;
-                        for (const q of p)
-                            d += `L${chart.xAt(q.t)} ${chart.yAt(q.v)}`;
-                        return d + `L${chart.xAt(p[p.length - 1].t)} ${chart.h}Z`;
-                    }
-                }
-            }
-            ShapePath { // the crema on top
-                strokeColor: Theme.c.liquid
-                strokeWidth: 2
-                fillColor: "transparent"
-                joinStyle: ShapePath.RoundJoin
-                capStyle: ShapePath.RoundCap
-                PathSvg {
-                    path: {
-                        const p = chart.pts;
-                        let d = "";
-                        for (let i = 0; i < p.length; i++)
-                            d += `${i ? "L" : "M"}${chart.xAt(p[i].t)} ${chart.yAt(p[i].v)}`;
-                        return d;
-                    }
-                }
-            }
-        }
-        Repeater { // on the charger (charging, full or waiting to charge), along the foot of the glass
-            model: chart.pts.slice(0, -1).map((p, i) => ({ a: p, b: chart.pts[i + 1] })).filter(s => [1, 4, 5].includes(s.a.s))
-            Rectangle {
-                required property var modelData
-                x: chart.xAt(modelData.a.t)
-                width: Math.max(2, chart.xAt(modelData.b.t) - x)
-                y: chart.h - 4
-                height: 4
-                color: Theme.c.accent
-            }
-        }
-        Txt {
-            anchors.centerIn: parent
-            anchors.verticalCenterOffset: -9
-            visible: chart.pts.length < 2
-            text: "No history yet"
-            color: Theme.c.inkFaint
-            font.pixelSize: Theme.size.small
-        }
-        Repeater {
-            model: [{ x: 0, t: "24 h ago" }, { x: 1, t: "now" }]
-            Txt {
-                required property var modelData
-                x: Math.max(0, Math.min(chart.width - implicitWidth, modelData.x * chart.width - implicitWidth * modelData.x))
-                y: chart.h + 3
-                text: modelData.t
-                color: Theme.c.inkFaint
-                font.pixelSize: Theme.size.small
-            }
-        }
+        points: root.points
+        now: root.now
+        level: root.dev.percentage * 100
+        charging: root.charging
+        labels: [{ x: 0, t: "24 h ago" }, { x: 1, t: "now" }]
     }
 
     Row { // the key to the band under the glass
@@ -215,6 +112,15 @@ ColumnLayout {
             text: `${(root.bat?.energyCapacity ?? 0).toFixed(1)} Wh`
             font.weight: Font.Medium
         }
+    }
+
+    PageRow {
+        visible: !root.embedded
+        icon: "assignment"
+        title: "Battery report"
+        sub: "Health, charge cycles, the last 7 days"
+        onClicked: root.report()
+        MIcon { anchors.verticalCenter: parent.verticalCenter; icon: "chevron_right"; size: 20; color: Theme.c.inkSoft }
     }
 
     PageRow { // the laptop's own switches; Settings shows them under this page instead
