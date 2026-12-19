@@ -10,7 +10,7 @@ import qs.services as Svc
 
 // The menu board: type to find an app, Enter to order it. A sign first picks another menu: > open windows,
 // ; clipboard, ! run a command, ? look it up on the web, / files in home, + nixpkgs (opens Nix Shelf), # wallpapers,
-// @ tickets on the spike. Plain typing also finds settings by name ("dark mode", "wifi off") and converts measures
+// @ tickets on the spike, = translate German and English, * photos by what is in them. Plain typing also finds settings by name ("dark mode", "wifi off") and converts measures
 // ("250 ml to oz"). Up to five apps stand on the shelf above the list as house blends; right-click an app to put it
 // there. With nothing typed, Tab opens the pastry case: every app, one shelf per kind. Among files, arrow to one and
 // Space gives a taste of it on a sheet beside the menu.
@@ -21,14 +21,15 @@ Scope {
     readonly property int rowH: 52
     readonly property int maxRows: 8
     property alias query: field.text
-    readonly property var signs: [[">", "windows"], [";", "clips"], ["!", "run"], ["?", "web"], ["/", "files"], ["+", "nixpkgs"], ["#", "walls"], ["@", "orders"]]
-    readonly property string mode: ({ ">": "windows", ";": "clip", "!": "shell", "?": "web", "/": "pantry", "+": "nix", "#": "walls", "@": "orders" })[field.text[0]] ?? "apps"
+    readonly property var signs: [[">", "windows"], [";", "clips"], ["!", "run"], ["?", "web"], ["/", "files"], ["+", "nixpkgs"], ["#", "walls"], ["@", "orders"], ["=", "translate"], ["*", "photos"]]
+    readonly property string mode: ({ ">": "windows", ";": "clip", "!": "shell", "?": "web", "/": "pantry", "+": "nix", "#": "walls", "@": "orders", "=": "translate", "*": "photos" })[field.text[0]] ?? "apps"
     readonly property string term: mode === "apps" ? field.text : field.text.slice(1)
     readonly property var results: mode === "windows" ? windows(term) : mode === "clip" ? clips(term)
         : mode === "shell" ? say("terminal", "Run “" + term.trim() + "”", "with sh, no terminal window", ["sh", "-c", term])
         : mode === "web" ? say("travel_explore", "Look up “" + term.trim() + "”", "a new Firefox tab with your search engine", ["firefox", "--search", term.trim()])
         : mode === "pantry" ? pantryHits : mode === "nix" ? nixHits
         : mode === "walls" ? walls(term) : mode === "orders" ? orders(term)
+        : mode === "translate" ? translator.hits : mode === "photos" ? photos.hits
         : [...(converted ? [converted] : []), ...settings(term), ...rank(term)]
     readonly property int pageRows: Math.max(1, Math.floor(list.height / rowH) - 1)
 
@@ -65,7 +66,7 @@ Scope {
     // The taste spoon: after an arrow key picks a file (typing a space must still type one), Space shows it beside the menu.
     property bool browsing: false
     property bool tasting: false
-    readonly property string tasted: tasting && mode === "pantry" ? results[list.currentIndex]?.path ?? "" : ""
+    readonly property string tasted: tasting && (mode === "pantry" || mode === "photos") ? results[list.currentIndex]?.path ?? "" : ""
     onTastedChanged: if (tasted) taste.path = tasted;
 
     // Mouse position (window coords) of the last hover select, so rows scrolling under a still cursor do not steal the selection.
@@ -89,6 +90,8 @@ Scope {
             caseOpen = false;
         if (mode === "pantry" || mode === "nix")
             seek.restart();
+        translator.ask(mode === "translate" ? term : "");
+        photos.ask(mode === "photos" ? term : "");
         converted = null;
         if (mode === "apps" && measure.test(term))
             weigh.restart();
@@ -181,6 +184,27 @@ Scope {
         }
         // the term goes in as an argument, never into the script
         nixSearch.exec(["sh", "-c", nixScript, "sh", nixFor]);
+    }
+
+    // Translator (=): German into English, anything else into German, with Argos models on this machine.
+    readonly property bool german: /[äöüß]/i.test(term) || /\b(der|die|das|und|ist|sind|nicht|ich|du|wir|ein|eine|mit|zu|auf|für|wie|was|wo|bitte|danke|ja|nein|guten|morgen|heute|hallo|gut)\b/i.test(term)
+    Lookup {
+        id: translator
+        args: root.german ? ["de", "en"] : ["en", "de"]
+        script: 'p="${XDG_DATA_HOME:-$HOME/.local/share}/argos-translate/packages"; ls "$p" 2>/dev/null | grep -q "$1_$2" || exit 3; argos-translate -f "$1" -t "$2" -- "$3" 2>/dev/null'
+        rows: lines => {
+            const t = lines.join(" ").trim();
+            return t ? [{ name: t, sub: (root.german ? "German → English" : "English → German") + " · Enter copies it", icon: "", glyph: "translate",
+                run: () => Quickshell.execDetached(["wl-copy", "--", t]) }] : [];
+        }
+    }
+    // Photo search (*): pictures in ~/Pictures by what is in them, with rclip's CLIP model; offline, so it never
+    // fetches the model itself. Each search also files new pictures into rclip's index.
+    Lookup {
+        id: photos
+        pause: 600
+        script: '[ -d "$HOME/.cache/huggingface/hub/models--timm--vit_base_patch32_clip_224.openai" ] || exit 3; cd "$HOME/Pictures" && HF_HUB_OFFLINE=1 rclip -d cpu -f -t 12 -- "$1" 2>/dev/null'
+        rows: lines => lines.filter(l => l.startsWith("/")).map(path => root.pantryRow(path))
     }
 
     // cliphist entries, one "id<TAB>preview" line each, newest first; read again each time ; is typed.
@@ -874,6 +898,14 @@ Scope {
                             return "Type what to look up, then press Enter.";
                         if (root.mode === "pantry")
                             return t ? "No file in home is called “" + t + "”." : "Type part of a file name; Enter opens it. Arrow to one and Space gives a taste.";
+                        if (root.mode === "translate")
+                            return translator.missing ? "The translator's language models are not downloaded yet."
+                                : !t ? "Type German for English, anything else for German. Enter copies it."
+                                : translator.busy ? "Translating…" : "No translation came back.";
+                        if (root.mode === "photos")
+                            return photos.missing ? "Photo search's model is not downloaded yet."
+                                : !t ? "Describe a picture in ~/Pictures: “a cat on a sofa”."
+                                : photos.busy ? "Looking through the pictures…" : "No picture matches “" + t + "”.";
                         if (root.mode === "orders")
                             return t ? "No ticket on the spike matches “" + t + "”." : "The spike is empty: no tickets yet.";
                         if (root.mode === "walls")
@@ -908,13 +940,14 @@ Scope {
                 }
             }
 
-            // The signs that pick another menu; the one in use is lit. Click one to start with it.
-            Row {
+            // The signs that pick another menu; the one in use is lit. Click one to start with it. They wrap onto a
+            // second line when they no longer fit.
+            Flow {
                 id: legend
 
                 x: Theme.pad
                 y: list.y + list.height + Theme.gap
-                height: 22
+                width: parent.width - 2 * Theme.pad
                 spacing: 1
 
                 Repeater {
@@ -927,7 +960,7 @@ Scope {
                         readonly property bool lit: field.text[0] === modelData[0]
 
                         width: signRow.implicitWidth + 6
-                        height: parent.height
+                        height: 22
                         radius: Theme.radiusSmall
                         onClicked: {
                             field.text = lit ? "" : modelData[0];
