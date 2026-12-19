@@ -45,6 +45,7 @@ Item {
     readonly property color shade: lk.fx.hue ? Qt.hsla((hue + 0.06) % 1, 0.5, 0.5, 1) : lk.shade
     readonly property color inner: lk.inner
     readonly property color dark: lk.dark
+    readonly property color light: silhouette ? fur : Qt.tint(fur, "#38fff6ec") // the lit top of its back
     // the skin's own colours, with its fur and shade following the rainbow's
     function tint(c: string): color {
         return c === lk.fur ? fur : c === lk.shade ? shade : c;
@@ -722,6 +723,12 @@ Item {
                         fillColor: root.shade
                         PathSvg { path: "M18.5 15.8C22 14.6 24.6 12 26.1 8.9C27.2 10.2 27.6 11.8 27.6 13.3C27.6 15 26.6 15.8 25 15.8Z" }
                     }
+                    // and the light along the top of its back
+                    ShapePath {
+                        strokeWidth: -1
+                        fillColor: root.light
+                        PathSvg { path: "M10.9 7C12.2 6.5 13.8 6.1 15.5 6C18.7 5.8 21.4 6.4 23.5 7.5C21.2 7.3 18.4 7.1 15.5 7.2C13.6 7.3 12 7.4 10.9 7Z" }
+                    }
                 }
                 Repeater {
                     model: root.lk.marks.body
@@ -785,10 +792,10 @@ Item {
                     transform: Rotation { origin.x: 9; origin.y: 4.2; angle: root.earR }
                     l: [{ f: root.tint(root.lk.ear.c), d: root.lk.ear.R }, { f: root.lk.ear.inC, d: root.lk.ear.Ri }, root.tufts[1] ? { s: root.dark, w: 0.6, d: root.tufts[1] } : {}]
                 }
-                // face and muzzle, the skin's face marks, then the nose
+                // face, its shaded back and muzzle, the skin's face marks, then the nose
                 Layers {
                     anchors.fill: parent
-                    l: [{ f: root.fur, d: M.ell(6.5, 7.3, 4.9, 4.5) }, { f: root.inner, d: M.ell(3.6, 9.4, 2.2, 1.7) }]
+                    l: [{ f: root.fur, d: M.ell(6.5, 7.3, 4.9, 4.5) }, { f: root.shade, d: "M9.65 3.85A4.9 4.5 0 0 1 5.65 11.73A5.6 5.6 0 0 0 9.65 3.85Z" }, { f: root.inner, d: M.ell(3.6, 9.4, 2.2, 1.7) }]
                 }
                 Repeater {
                     model: root.lk.marks.head
