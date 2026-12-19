@@ -76,8 +76,9 @@ Singleton {
 
     // ---- what the achievements count ----
     readonly property var done: S.sets.filter(st => st.skins.every(id => Svc.Wardrobe.owned[id])).map(st => st.id)
-    readonly property var stats: {
-        const w = Svc.Wardrobe, o = w.owned, s = Object.assign({}, a.stats);
+    // the collection's counts, kept apart: rebuilt when a skin comes in, not with each bean the counter pays
+    readonly property var owns: {
+        const o = Svc.Wardrobe.owned, s = { maxDup: Math.max(0, ...Object.values(o)) };
         const mine = S.list.filter(k => o[k.id]);
         for (const t of S.tiers)
             s["t-" + t.id] = mine.filter(k => k.tier === t.id).length;
@@ -86,9 +87,13 @@ Singleton {
             s["p-" + id] = n;
             s["pc-" + id] = n === S.tiers.reduce((x, t) => x + S.pools[id][t.id].skins.length, 0) ? 1 : 0;
         }
+        return s;
+    }
+    readonly property var stats: {
+        const w = Svc.Wardrobe, s = Object.assign({}, a.stats, owns);
         return Object.assign(s, {
             opened: w.opened, count: w.count, earned: w.earned, worn: w.worn.length,
-            shinies: Object.keys(w.shinies).length, accs: w.accs.length, maxDup: Math.max(0, ...Object.values(o)),
+            shinies: Object.keys(w.shinies).length, accs: w.accs.length,
             catLevel, level, best: Svc.Live.best, sets: done.length, themes: a.themes.length,
             deskHours: Math.floor((a.stats.deskMin ?? 0) / 60), birthday: a.birthday ? 1 : 0, ach: a.told.length,
             letters: a.letters.length, furniture: a.furniture.length, stars: a.stars, kinds: Object.keys(a.regulars).length,
