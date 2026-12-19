@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 
 // Which panel is open. Only one of launcher/session/control/cheat is open at a time.
 Singleton {
@@ -12,6 +13,13 @@ Singleton {
     property string page: "main" // control centre page: main, wifi, bt, sound, calendar, orders, grounds, battery, office, wardrobe
     property bool locked: false
     property bool dark: false // the idle policy turned the screen off (modules/lock/Idle.qml): looping decoration rests
+    // no key or pointer for two minutes (an idle inhibitor such as a playing video does not hold it off): the cat's twinkles rest, back on the next touch
+    readonly property bool still: stillWatch.isIdle
+    IdleMonitor {
+        id: stillWatch
+        timeout: 120
+        respectInhibitors: false
+    }
     // Double shot: pause the idle lock and screen-off until switched off. Resets on reload, so the safe default returns.
     property bool caffeine: false
     property string sign: ""     // a launcher menu sign to open on, set by a shortcut (Shortcuts.qml)

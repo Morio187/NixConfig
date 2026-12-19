@@ -862,7 +862,7 @@ Item {
             y: baseY + dy
             // the waits are Timers, not PauseAnimations: a running animation redraws the bar every frame, even paused
             Timer {
-                running: root.awake && root.visible && root.opacity > 0
+                running: root.awake && !Svc.State.still && root.visible && root.opacity > 0
                 repeat: true
                 interval: 700 + tw.index * 1100 + Theme.anim.slow * 2 + 500 + 1800
                 onTriggered: {
