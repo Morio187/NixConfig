@@ -338,10 +338,41 @@ Scope {
                     x: ticket.x + ticket.width + 16
                     y: stage.roomH + 14 - 150
                     spacing: n > 1 ? Math.min(8, (room - n * 84) / (n - 1)) : 8
+                    // one row per guest by id, so a guest coming or going adds or drops one delegate, not all of them
+                    property var byId: ({})
+                    function sync(): void {
+                        const line = Svc.Counter.line, ids = line.map(c => c.id), m = {};
+                        for (let i = rows.count - 1; i >= 0; i--)
+                            if (!ids.includes(rows.get(i).cid))
+                                rows.remove(i);
+                        for (const c of line)
+                            m[c.id] = c;
+                        byId = m; // after the gone ones are out, before new ones come in: every row finds its guest
+                        for (let i = 0; i < ids.length; i++) {
+                            if (i < rows.count && rows.get(i).cid === ids[i])
+                                continue;
+                            let j = -1;
+                            for (let k = i + 1; k < rows.count && j < 0; k++)
+                                if (rows.get(k).cid === ids[i])
+                                    j = k;
+                            if (j >= 0)
+                                rows.move(j, i, 1);
+                            else
+                                rows.insert(i, { cid: ids[i] });
+                        }
+                    }
+                    Component.onCompleted: sync()
+                    Connections {
+                        target: Svc.Counter
+                        function onLineChanged(): void { queue.sync(); }
+                    }
+                    ListModel { id: rows }
                     Repeater {
-                        model: Svc.Counter.line
+                        model: rows
                         Customer {
                             required property int index
+                            required property int cid
+                            modelData: queue.byId[cid]
                             z: containsMouse || up ? 1 : -index / 100 // a long line overlaps: the front stays on top
                             up: root.up?.id === modelData.id
                             onClicked: {

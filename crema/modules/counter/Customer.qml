@@ -11,7 +11,7 @@ import "../../services/Counter.js" as K
 Tap {
     id: root
 
-    required property var modelData
+    property var modelData // the guest, set by the line's row for it
     property bool up: false // its order is the one on the ticket
     readonly property var wants: K.wants(modelData)
     readonly property int made: modelData.made?.length ?? 0
@@ -58,14 +58,15 @@ Tap {
         }
     }
     Repeater {
-        model: root.vip === "star" ? [[8, 70, 12], [70, 62, 9], [64, 104, 7]] : []
+        model: root.vip === "star" ? 3 : 0
         MIcon {
-            required property var modelData
-            x: modelData[0]
-            y: modelData[1] + root.rise
+            required property int index
+            readonly property var at: [[8, 70, 12], [70, 62, 9], [64, 104, 7]][index]
+            x: at[0]
+            y: at[1] + root.rise
             icon: "star"
             fill: 1
-            size: modelData[2]
+            size: at[2]
             color: "#e8c160"
         }
     }
