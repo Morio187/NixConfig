@@ -57,7 +57,7 @@ var sections = [
         { t: "Smart clipboard", k: "Super+V", d: "Links, addresses, paths and colours are recognised. Shift+Enter opens the link or path, or copies the colour as rgb()." },
         { t: "House blends", k: "", d: "Right-click an app to pin it as a coffee bag on the shelf above the list, five at most. Bags show unread tickets and the track an app is playing." },
         { t: "Pastry case", k: "Tab", d: "With nothing typed, Tab shows every app in a glass case, one shelf per kind. Arrows walk it, Enter opens." },
-        { t: "Taste spoon", k: "Space", d: "In a file search, pick a row with the arrows and press Space for a preview of the file beside the menu." },
+        { t: "Taste spoon", k: "Space", d: "In a file search, pick a row with the arrows and press Space for a preview of the file beside the menu. Under its folder it says which of your programs have it open." },
         { t: "Files and wallpapers", k: "Super+Shift+F / Super+Shift+P", d: "Open the launcher straight on the file search or the wallpapers. In wallpapers, Enter plays one and keeps it for the next login." },
         { t: "Nixpkgs and past tickets", k: "Super+Alt+N / Super+Alt+T", d: "Open the launcher on the nixpkgs search (Enter opens the package in Nix Shelf) or on the tickets from the spike (Enter runs one again)." }
     ] },

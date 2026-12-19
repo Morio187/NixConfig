@@ -7,6 +7,7 @@ import qs.modules.control
 
 // The taste spoon: a quick look at a file from the pantry (/), on a sheet of paper beside the menu. A picture
 // shows itself, a PDF its first page (pdftoppm), text its first lines; anything else just its name.
+// Under the path: which of your programs have it open (no fuser or lsof here, so /proc is read directly).
 Paper {
     id: root
 
@@ -19,6 +20,7 @@ Paper {
     property string lines: ""
     property string shown: "" // the rendered PDF page, with a stamp so the image is read again
     property string none: "" // why there is nothing to taste
+    property string users: "" // "firefox, foot": programs holding the file, or inside the folder
 
     width: 340
     height: Math.min(440, body.y + body.height + 40)
@@ -36,8 +38,11 @@ Paper {
         shown = "";
         none = "";
         reader.running = false;
+        users = "";
+        holders.running = false;
         if (!path)
             return;
+        holders.exec(["sh", "-c", holders.script, "sh", path.replace(/\/$/, "")]);
         if (kind === "text")
             reader.exec(["sh", "-c", 'head -c 65536 "$1" | grep -qI . || exit 2; head -n 21 "$1" | cut -c1-160', "sh", path]);
         else if (kind === "pdf")
@@ -64,6 +69,17 @@ Paper {
         }
     }
 
+    Process {
+        id: holders
+        property string asked
+        // the path's glob characters escaped for -lname; cd / so this scan is never counted inside a folder
+        readonly property string script: "cd / && e=$(printf '%s' \"$1\" | sed 's/[][*?\\\\]/\\\\&/g') && find /proc/[0-9]*/fd /proc/[0-9]*/cwd -maxdepth 1 \\( -lname \"$e\" -o -lname \"$e/*\" \\) 2>/dev/null | cut -d/ -f3 | sort -u | while read -r p; do cat \"/proc/$p/comm\" 2>/dev/null; done | sort -u"
+        onStarted: asked = root.path
+        stdout: StdioCollector {
+            onStreamFinished: if (holders.asked === root.path) root.users = text.trim().split("\n").filter(l => l).join(", ") || "-"
+        }
+    }
+
     // the sheet takes its own clicks, so the menu stays open
     MouseArea { anchors.fill: parent }
 
@@ -86,6 +102,14 @@ Paper {
             width: parent.width
             text: root.path.replace(/\/[^/]*\/?$/, "").replace(root.home, "~") || "~"
             color: Theme.c.inkSoft
+            font.pixelSize: Theme.size.small
+        }
+        Txt {
+            visible: root.users !== ""
+            width: parent.width
+            wrapMode: Text.WordWrap
+            text: root.users === "-" ? "Not open in any of your programs" : "Open in " + root.users
+            color: root.users === "-" ? Theme.c.inkFaint : Theme.c.ink
             font.pixelSize: Theme.size.small
         }
         Item { width: 1; height: 8 }
