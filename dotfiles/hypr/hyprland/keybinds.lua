@@ -226,6 +226,18 @@ create_bind(vars.kbRecordSound, hl.dsp.exec_cmd("caelestia record -s"), nil, "Ca
 create_bind(vars.kbRecordRegion, hl.dsp.exec_cmd("caelestia record -r"), nil, "Capture: Record an area")
 create_bind(vars.kbColorPicker, hl.dsp.global("caelestia:taste"), nil, "Capture: Pick a colour")
 
+-- Keyboard layout: Super+Space flips German / US (the bar shows which)
+create_bind("SUPER + Space", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"), nil, "Keyboard: Switch layout DE / US")
+
+-- Magnifier: Super+Plus / Super+Minus zoom round the cursor, Super+Escape back to normal
+local zoom = "sh -c 'z=$(hyprctl getoption cursor:zoom_factor | awk \"NR==1{v=\\$2%s; print (v<1?1:v)}\"); hyprctl eval \"hl.config({cursor={zoom_factor=$z}})\"'"
+create_bind({ "SUPER + plus", "SUPER + KP_Add" }, hl.dsp.exec_cmd(zoom:format("*1.5")), nil, "Magnifier: Zoom in")
+create_bind({ "SUPER + minus", "SUPER + KP_Subtract" }, hl.dsp.exec_cmd(zoom:format("/1.5")), nil, "Magnifier: Zoom out")
+create_bind("SUPER + Escape", hl.dsp.exec_cmd("hyprctl eval 'hl.config({cursor={zoom_factor=1}})'"), nil, "Magnifier: Off")
+
+-- Lenovo's star key opens the dashboard
+create_bind("XF86Favorites", hl.dsp.global("caelestia:dash"), nil, "Open the dashboard")
+
 -- Brightness
 create_bind("XF86MonBrightnessUp", hl.dsp.global("caelestia:brightnessUp"), locked)
 create_bind("XF86MonBrightnessDown", hl.dsp.global("caelestia:brightnessDown"), locked)

@@ -21,7 +21,8 @@ var sections = [
         { t: "Split-flap clock and forecast", k: "", d: "The clock's digits flip like a station board. Hover it for a chalk slate with the next six hours of weather, and the week number and day of the year under the digits. Scroll on it to page the date a day at a time." },
         { t: "Weather on the glass", k: "", d: "Rain puts water beads on both islands, snow gathers rime in their corners. It never takes clicks." },
         { t: "Live cup", k: "", d: "The left island grows for the one thing going on now: Sharing screen, Rebuilding, or a barista mode. Click a mode to end it." },
-        { t: "Price tag (keyboard layout)", k: "", d: "A string tag with the layout code, like DE. Click it for the next layout." },
+        { t: "Price tag (keyboard layout)", k: "Super+Space", d: "A string tag with the layout code, like DE. Click it or press Super+Space for the next layout (DE and US)." },
+        { t: "Magnifier", k: "Super+Plus", d: "Super+Plus zooms in around the pointer, Super+Minus zooms out, Super+Esc turns it off." },
         { t: "Sugar caddy (tray)", k: "", d: "Tray icons stand in a caddy that folds shut and shows how many are inside. Click to open. Right-click an app to quit it, middle-click for its menu." },
         { t: "Pressure gauge and pour rate", k: "", d: "CPU load as an espresso manometer; hover for memory and heat, click for btop. Hover the network icon to see the speed in and out as two streams." },
         { t: "Status chips", k: "", d: "They appear only when needed: stale beans (the system is over two weeks old, click to update), a listening bean (an app uses the mic), the phone, to-go cups for headsets, an eject icon for USB drives, the Double shot badge, the saucer, and Now serving (unread tickets)." },
@@ -104,6 +105,7 @@ var sections = [
     ] },
     { key: "lock", icon: "lock", title: "Lock and closing", intro: "The shutter comes down when you leave and goes up when you are back.", items: [
         { t: "Lock", k: "Super+L", d: "A shutter rolls down with a Closed sign. Type the password as a row of beans. A cup warns you 30 seconds before the idle lock. If the lock screen ever goes away, Super+Alt+L brings it back." },
+        { t: "Screensaver", k: "", d: "After 10 idle minutes every screen goes dark with the café cat asleep and the time under it, moving a little each minute so nothing burns in. Any key or touch ends it. The lock follows at 15 minutes; a playing video or a Double shot holds both off." },
         { t: "Leave a note", k: "", d: "Anyone at the lock can leave you a note on a napkin. It arrives as a ticket after you unlock." },
         { t: "Who knocked", k: "", d: "The third wrong password takes one photo with the camera, kept only on this machine, and shows it after unlock." },
         { t: "Morning menu and missed orders", k: "", d: "The first unlock of the day prints a greeting with the weather and battery. Tickets that came while locked arrive as one." },

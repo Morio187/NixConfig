@@ -15,6 +15,7 @@ Singleton {
     readonly property int nightFrom: a.nightFrom // espresso from this hour
     readonly property int lockAfter: a.lockAfter // seconds idle
     readonly property int offAfter: a.offAfter
+    readonly property int saverAfter: a.saverAfter // seconds idle before the screensaver, 0: none
     readonly property bool pour: a.pour
     readonly property bool drain: a.drain
     readonly property bool tickets: a.tickets // printed, or they just appear
@@ -92,8 +93,9 @@ Singleton {
             property bool sun: true
             property int dayFrom: 7
             property int nightFrom: 19
-            property int lockAfter: 600
-            property int offAfter: 900
+            property int lockAfter: 900
+            property int offAfter: 1200
+            property int saverAfter: 600
             property bool pour: true
             property bool drain: true
             property bool tickets: true

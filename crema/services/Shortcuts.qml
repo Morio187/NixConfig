@@ -127,6 +127,10 @@ Scope {
         function lock(): void {
             Svc.State.lock();
         }
+        // a setting from a script: `pref lockAfter 900` (the value is JSON)
+        function pref(key: string, value: string): void {
+            Svc.Prefs.set(key, JSON.parse(value));
+        }
         function theme(): void {
             Theme.toggle();
         }

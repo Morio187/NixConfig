@@ -151,6 +151,7 @@ Scope {
     Idle {
         dry: root.preview
     }
+    Saver {}
 
     WlSessionLock {
         id: sessionLock

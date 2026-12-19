@@ -8,7 +8,7 @@ import qs.components
 import qs.services
 import qs.services as Svc // bare State would be QtQuick's State type
 
-// Idle policy: lock after 10 minutes, screen off after 15, never suspend.
+// Idle policy: screensaver after 10 minutes (Saver.qml), lock after 15, screen off after 20, never suspend.
 // Both timers respect inhibitors (a playing video keeps the screen alive) and pause for a Double shot.
 // Half a minute before the lock, a cup goes cold at the top of the screen; any input keeps working.
 // CREMA_IDLE_LOCK / CREMA_IDLE_OFF override the seconds for testing; dry runs never touch the screen.
