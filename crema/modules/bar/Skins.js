@@ -577,6 +577,10 @@ add("legendary", "Stone guardian", { fur: "#8a8480", ear: "fox", stripes: false,
     fx: { glow: "#a0b8ff", spark: "star", float: true }, moves: ["wish star", "floats off"] }, 1]
 ].forEach(([n, s, w]) => add("mythic", n, s, w, ["eternal"]));
 
+// building the catalogue makes far more short-lived objects than it keeps, and the shell's JS engine collects
+// them too late to hand its pages back: a collection before each big section keeps the shell ~17 MB smaller
+const settle = typeof gc === "function" ? gc : () => {}; // node (the tests) has no gc
+settle();
 // ---- the holiday tins: one a day in the week around each, while at the desk ----
 // at(y): the day itself in year y; from, to: the window in days around it
 function easter(y) { // Meeus/Jones/Butcher
@@ -718,6 +722,7 @@ H.forEach((h, hi) => {
 });
 block("main", []);
 
+settle();
 // ---- the 5× catalogue: generated families on top of the hand-made ones, then the weather pools ----
 // Pun names wink at films (tag reel), TV (screen) and games (arcade) without using a title. Pun skins carry a move
 // of their own and a bigMove the cat learns for them at cat level 100 (CafeCat.qml).
@@ -946,6 +951,7 @@ fill("insanity", 5, [
     ["Godcat", merge(merge({ fur: "#f6efe4" }, gear.crown()), merge(gear.halo("#ffe8a0"), { fx: { glow: "#ffe8a0", float: true, spark: "sparkle" }, moves: ["crowns itself"], bigMove: "grand finale" })), []]
 ]);
 
+settle();
 // ---- streak tin ×5: minerals, ores, alloys, carvings, geode guardians, titans ----
 block("streak", ["streak"]);
 const minerals = [["Quartz", "#e8e0e0"], ["Feldspar", "#e0b8a0"], ["Mica", "#b8a890"], ["Calcite", "#f0e8d0"], ["Gypsum", "#f2ece4"], ["Talc", "#e0e0d8"], ["Fluorite", "#9a7ac0"],
@@ -987,6 +993,7 @@ fill("mythic", 20, weave(...titanForms.map(([t, mk]) => titanOf.map(([n, c, spar
 fill("insanity", 5, ["Primordial Ore", "The Living Mountain", "Infinite Geode", "Starforged", "Heart of the World"].map((n, i) =>
     [n, wild(recolour(sp.bear("#7a5030", "#b08860"), ["#6a5040", "#5a6a4a", "#8a5ab8", "#e8e0f8", "#c8402a"][i]), ["#d8a030", "#6a9a4a", "#b88ae0", "#f0f0ff", "#f06a4a"][i], i, "gem", "shines"), []]));
 
+settle();
 // ---- holiday tins ×5 ----
 const holidayPuns = {
     halloween: ["The Nightmare Before Catmas", "Hocus Mocha"], christmas: ["Home a Scone", "Pie Hard"], valentine: ["Love Catually", "Knotting Hill"], easter: ["The Great Eggscape", "Eggs Machina"],
@@ -1026,6 +1033,7 @@ H.forEach((h, hi) => {
     fill("insanity", 5, wildNames.map((w, i) => [w + " " + h.name, wild(h.mythics[i % 2][1], h.c, i, h.spark, h.move)]));
 });
 
+settle();
 // ---- weather pools: no tin of their own; while it rains (Weather.qml), a share of café tins draw from the rain's pool ----
 const WX = [
     { kind: "clear", name: "Clear skies", word: "Sunshine", title: "Sun", c: "#f0b030", spark: "sun", move: "shines", big: "wish star", adj: "Sunlit",
@@ -1109,6 +1117,7 @@ function holidaysOn(date, birthday) {
 }
 const holidays = H.map(h => ({ id: h.id, name: h.name, c: h.c, spark: h.spark }));
 
+settle();
 // ---- sets: small groups of skins by tin, tag and tier; each brings a little trick the cat can do ----
 // reward: { m: a move of CatMoves.extra } or { t: rise | rain | toss | orbit | pop, p: a prop }
 const sets = [];
@@ -1220,6 +1229,7 @@ WX.forEach(x => {
     set(pool, x.name + " insanity", [], { m: "grand finale" }, "insanity");
 });
 
+settle();
 // ---- a look, fully resolved for CafeCat.qml ----
 // shiny: one in SHINY tins comes out in other colours, the same turn of the wheel for the same skin every time
 const SHINY = 256;
