@@ -54,6 +54,7 @@ Scope {
     Key { name: "rail"; description: "Show the window rail (Alt+Tab)"; onPressed: Svc.State.rail(true) }
     Key { name: "railEnd"; description: "Hide the window rail (Alt released)"; onPressed: Svc.State.rail(false) }
     Key { name: "barista"; description: "Ask the barista (Claude)"; onPressed: Svc.State.toggle("barista") }
+    Key { name: "house"; description: "Chat with the house blend (local model, Copilot key)"; onPressed: Svc.State.toggle("house") }
     Key { name: "explain"; description: "Explain the selected text"; onPressed: Svc.Barista.explain() }
     Key { name: "show"; description: "Show the barista an area of the screen"; onPressed: Svc.Barista.show() }
     Key { name: "remix"; description: "Rewrite the selected text"; onPressed: Svc.Barista.remix() }

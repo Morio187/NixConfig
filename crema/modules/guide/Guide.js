@@ -103,7 +103,8 @@ var sections = [
         { t: "Explain this", k: "Super+Shift+A", d: "Select text anywhere, press the key, and the answer prints as a ticket. Ask more opens it in the sheet." },
         { t: "Remix", k: "Super+Shift+R", d: "Select text anywhere, press the key, and tear a stub: Fix, Shorter, Friendlier or DE ↔ EN. The rewrite is copied and prints as a ticket." },
         { t: "Show the barista", k: "Super+Alt+A", d: "Drag an area; the picture goes along with your next question, to Anthropic." },
-        { t: "Regulars' notes", k: "", d: "With the sheet empty, your last 20 chats are listed. Tap one to pick it up again." }
+        { t: "Regulars' notes", k: "", d: "With the sheet empty, your last 20 chats are listed. Tap one to pick it up again." },
+        { t: "The house blend", k: "Copilot key", d: "The same sheet for a small model that runs on this laptop, so nothing leaves it and it works offline. If the model isn't downloaded yet, the sheet tells you the one command to run." }
     ] },
     { key: "lock", icon: "lock", title: "Lock and closing", intro: "The shutter comes down when you leave and goes up when you are back.", items: [
         { t: "Lock", k: "Super+L", d: "A shutter rolls down with a Closed sign. Type the password as a row of beans. A cup warns you 30 seconds before the idle lock. If the lock screen ever goes away, Super+Alt+L brings it back." },

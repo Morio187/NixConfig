@@ -238,6 +238,9 @@ create_bind("SUPER + Escape", hl.dsp.exec_cmd("hyprctl eval 'hl.config({cursor={
 -- Lenovo's star key opens the dashboard
 create_bind("XF86Favorites", hl.dsp.global("caelestia:dash"), nil, "Open the dashboard")
 
+-- The Copilot key sends Super+Shift+F23: the house blend, a chat with the local model
+create_bind("SUPER + SHIFT + F23", hl.dsp.global("caelestia:house"), nil, "Chat with the local model")
+
 -- Brightness
 create_bind("XF86MonBrightnessUp", hl.dsp.global("caelestia:brightnessUp"), locked)
 create_bind("XF86MonBrightnessDown", hl.dsp.global("caelestia:brightnessDown"), locked)

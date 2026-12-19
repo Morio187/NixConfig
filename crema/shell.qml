@@ -75,4 +75,5 @@ Part { key: "club"; CafeClub {} }
     Part { key: "tables"; Tables {} }
     Part { key: "swatch"; Swatch {} }
     Part { key: "barista"; AskPanel {} }
+    Part { key: "house"; HousePanel {} }
 }
