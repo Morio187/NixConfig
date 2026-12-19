@@ -859,27 +859,33 @@ Item {
             opacity: 0
             scale: 0.5
             y: baseY + dy
-            SequentialAnimation {
-                running: !Svc.State.locked
-                loops: Animation.Infinite
-                PauseAnimation { duration: 700 + tw.index * 1100 }
-                ScriptAction {
-                    script: {
-                        tw.x = root.bx + 3 + Math.random() * 24;
-                        tw.baseY = (tw.falls ? 3 + Math.random() * 3 : 6 + Math.random() * 5) + (root.roaming ? root.by : 0);
-                        tw.dy = 0;
-                    }
+            // the waits are Timers, not PauseAnimations: a running animation redraws the bar every frame, even paused
+            Timer {
+                running: !Svc.State.locked && root.visible && root.opacity > 0
+                repeat: true
+                interval: 700 + tw.index * 1100 + Theme.anim.slow * 2 + 500 + 1800
+                onTriggered: {
+                    tw.x = root.bx + 3 + Math.random() * 24;
+                    tw.baseY = (tw.falls ? 3 + Math.random() * 3 : 6 + Math.random() * 5) + (root.roaming ? root.by : 0);
+                    tw.dy = 0;
+                    twIn.restart();
+                    twHold.restart();
                 }
-                ParallelAnimation {
-                    Anim { target: tw; property: "opacity"; to: 1; duration: Theme.anim.normal }
-                    Anim { target: tw; property: "scale"; from: 0.2; to: 0.55; duration: Theme.anim.slow; easing.bezierCurve: Theme.anim.overshoot }
-                }
-                PauseAnimation { duration: 500 }
-                ParallelAnimation {
-                    Anim { target: tw; property: "opacity"; to: 0; duration: Theme.anim.slow; easing.bezierCurve: Theme.anim.exit }
-                    Anim { target: tw; property: "dy"; to: tw.falls ? 2 : -2; duration: Theme.anim.slow }
-                }
-                PauseAnimation { duration: 1800 }
+            }
+            ParallelAnimation {
+                id: twIn
+                Anim { target: tw; property: "opacity"; to: 1; duration: Theme.anim.normal }
+                Anim { target: tw; property: "scale"; from: 0.2; to: 0.55; duration: Theme.anim.slow; easing.bezierCurve: Theme.anim.overshoot }
+            }
+            Timer {
+                id: twHold
+                interval: Theme.anim.slow + 500
+                onTriggered: twOut.restart()
+            }
+            ParallelAnimation {
+                id: twOut
+                Anim { target: tw; property: "opacity"; to: 0; duration: Theme.anim.slow; easing.bezierCurve: Theme.anim.exit }
+                Anim { target: tw; property: "dy"; to: tw.falls ? 2 : -2; duration: Theme.anim.slow }
             }
         }
     }
