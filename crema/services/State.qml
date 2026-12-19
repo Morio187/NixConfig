@@ -11,6 +11,7 @@ Singleton {
     property string open: ""   // "", "launcher", "session", "control", "cheat", "tables", "barista", "house", "pad", "dash", "ruler"
     property string page: "main" // control centre page: main, wifi, bt, sound, calendar, orders, grounds, battery, office, wardrobe
     property bool locked: false
+    property bool dark: false // the idle policy turned the screen off (modules/lock/Idle.qml): looping decoration rests
     // Double shot: pause the idle lock and screen-off until switched off. Resets on reload, so the safe default returns.
     property bool caffeine: false
     property string sign: ""     // a launcher menu sign to open on, set by a shortcut (Shortcuts.qml)

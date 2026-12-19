@@ -24,8 +24,10 @@ Scope {
     function screen(on: bool): void {
         if (dry)
             console.log("crema idle: screen", on ? "on" : "off", "(dry run, not sent)");
-        else
+        else {
             Hyprland.dispatch(`hl.dsp.dpms({ action = "${on ? "enable" : "disable"}" })`);
+            Svc.State.dark = !on;
+        }
     }
 
     readonly property int warnFor: 30

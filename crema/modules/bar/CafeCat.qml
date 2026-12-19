@@ -22,6 +22,7 @@ Item {
     property string skinId: Wardrobe.equipped
     property bool alive: true
     property bool fx: true
+    readonly property bool awake: !Svc.State.locked && !Svc.State.dark // no one sees it then: its loops rest
     property string silhouette: ""
     property bool shiny: skinId === Wardrobe.equipped && Wardrobe.equippedShiny
     property bool club: false // the bar's own cat: its pets count, and it does the club's moves (Club.qml)
@@ -36,7 +37,7 @@ Item {
     property real hue: 0
     Behavior on hue { NumberAnimation { duration: Theme.anim.slow } }
     Timer {
-        running: root.lk.fx.hue && root.fx && !Svc.State.locked
+        running: root.lk.fx.hue && root.fx && root.awake
         interval: 1400
         repeat: true
         onTriggered: root.hue += 0.07
@@ -274,7 +275,7 @@ Item {
     // The bar's own cat also does its club moves: a set's reward about one time in eight, a mood one in seven, a learnt trick one in eight.
     Timer {
         interval: 12000 + Math.random() * 18000
-        running: root.alive && !Svc.State.locked && Live.mode !== "game" && !root.busy && !root.petting
+        running: root.alive && root.awake && Live.mode !== "game" && !root.busy && !root.petting
         onTriggered: {
             const d = new Date();
             const ctx = { month: d.getMonth(), hour: d.getHours(), music: Players.active?.isPlaying ?? false, weather: Weather.kind, cold: Weather.ok && Weather.temp < 3, day: Weather.day, at: root.spots,
@@ -526,7 +527,7 @@ Item {
     property real jx: 0
     property real flickO: 1
     Timer {
-        running: root.lk.fx.glitch && root.fx && !Svc.State.locked
+        running: root.lk.fx.glitch && root.fx && root.awake
         interval: 2600 + Math.random() * 3000
         repeat: true
         onTriggered: {
@@ -547,7 +548,7 @@ Item {
     }
     property real bob: 0
     SequentialAnimation on bob {
-        running: root.lk.fx.float && root.fx && !Svc.State.locked
+        running: root.lk.fx.float && root.fx && root.awake
         loops: Animation.Infinite
         onRunningChanged: if (!running) root.bob = 0
         NumberAnimation { to: -0.7; duration: 900; easing.type: Easing.InOutSine }
@@ -861,7 +862,7 @@ Item {
             y: baseY + dy
             // the waits are Timers, not PauseAnimations: a running animation redraws the bar every frame, even paused
             Timer {
-                running: !Svc.State.locked && root.visible && root.opacity > 0
+                running: root.awake && root.visible && root.opacity > 0
                 repeat: true
                 interval: 700 + tw.index * 1100 + Theme.anim.slow * 2 + 500 + 1800
                 onTriggered: {
