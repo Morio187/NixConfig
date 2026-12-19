@@ -37,6 +37,8 @@ Scope {
             return;
         kind = k;
         active = true;
+        if (k === "volume" || k === "brightness")
+            Sounds.play("tick");
         hideTimer.restart();
     }
 

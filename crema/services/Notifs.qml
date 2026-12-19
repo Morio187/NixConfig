@@ -76,6 +76,7 @@ Singleton {
         }
         // Remove everywhere and tell the sender.
         function dismiss(): void {
+            Svc.Sounds.play("dismiss");
             notif?.dismiss();
             root.remove(order);
         }

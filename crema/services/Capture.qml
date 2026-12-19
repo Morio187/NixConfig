@@ -37,7 +37,10 @@ Singleton {
         id: shooter
         command: ["sh", "-c", 'g=$(slurp -b \'#1c14104d\' -c \'#d9a877ff\' -w 2 < /dev/null) || exit 0; mkdir -p "$1" && f="$1/$(date +%Y-%m-%d_%H-%M-%S).png" && grim -g "$g" "$f" || exit 1; wl-copy -t image/png < "$f" > /dev/null 2>&1; echo "$f"', "sh", root.dir]
         stdout: StdioCollector {
-            onStreamFinished: if (text.trim()) root.shot(text.trim())
+            onStreamFinished: if (text.trim()) {
+                Sounds.play("shot");
+                root.shot(text.trim());
+            }
         }
     }
 

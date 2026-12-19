@@ -186,6 +186,7 @@ Singleton {
                 Svc.Wardrobe.earn(beans);
                 Qt.callLater(() => gain(q.xp));
                 Svc.Notifs.fake(`Quest done · ${q.name}`, `${q.desc}. ${beans} beans, ${q.xp} XP.`, "Café club", clubLink("quests"));
+                Svc.Sounds.play("quest");
                 if (a.questPaid.length === 3) {
                     count("questWeeks", 1);
                     Svc.Wardrobe.give("main", 1);
@@ -452,6 +453,8 @@ Singleton {
         onTriggered: {
             const f = root.toldSoon, xp = f.reduce((n, x) => n + x.xp, 0), beans = f.reduce((n, x) => n + x.beans, 0);
             root.toldSoon = [];
+            if (f.length)
+                Svc.Sounds.play("quest");
             if (f.length === 1)
                 Svc.Notifs.fake(`Achievement · ${f[0].name}`, `${f[0].desc}. ${beans} beans, ${xp} XP.`, "Café club", root.clubLink("achievements"));
             else if (f.length)

@@ -34,9 +34,12 @@ Item {
                 warn(100);
         } else if (level <= 0.05 && warned > 5) {
             warn(5);
+            Sounds.play("low");
             Notifs.fake("Last drops", "5% battery left. Plug in now or the laptop will shut down.", "Battery", { urgency: NotificationUrgency.Critical });
         } else if (level <= 0.15 && warned > 15) {
             warn(15);
+            if (!Notifs.dnd)
+                Sounds.play("low");
             Notifs.fake("Running on fumes", `${Math.round(level * 100)}% battery left. Plug in soon.`, "Battery");
         }
     }

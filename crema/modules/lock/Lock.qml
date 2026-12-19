@@ -25,6 +25,7 @@ Scope {
         lockedAt = new Date();
         fails = 0;
         checker.reset();
+        Sounds.play("lock");
         if (preview)
             previewLocked = true;
         else

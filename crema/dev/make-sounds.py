@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synthesises crema's six sounds into crema/assets/sounds (16-bit mono WAV). Standard library only.
+"""Synthesises crema's sounds into crema/assets/sounds (16-bit mono WAV). Standard library only.
 
 Run from anywhere: python3 crema/dev/make-sounds.py. Every sound is made here from sine partials and envelopes,
 so nothing third-party ships with the shell.
@@ -68,5 +68,23 @@ write("error", mix(tone(311, 0.16, ((1, 1), (2, 0.2)), decay=22, glide=-0.12),
 write("plug", tone(330, 0.28, ((1, 1), (2, 0.15)), decay=9, attack=0.01, glide=1.2), peak=0.55)
 # the counter's service bell: a bright ding with a long tail
 write("bell", tone(2093, 1.3, bell, decay=3.2, attack=0.002), peak=0.6)
+
+# Queue 3: all short (< 250 ms) and quieter, except the battery alert.
+wood = ((1, 1), (1.58, 0.3), (2.43, 0.15))  # a light knock on a wooden counter
+# lock: the unlock's two notes falling, the shutter coming down
+write("lock", mix(tone(987.8, 0.14, glass, decay=22), tone(659.3, 0.16, glass, decay=20, start=0.07)), peak=0.45)
+# screenshot: two dry clicks, a camera's shutter
+write("shot", mix(tone(2400, 0.04, glass, decay=110, attack=0.001), tone(1900, 0.06, glass, decay=90, attack=0.001, start=0.06)), peak=0.4)
+# volume / brightness step: one tiny wooden tick
+write("tick", tone(1760, 0.035, wood, decay=140, attack=0.001), peak=0.3)
+# notification dismissed: a soft falling blip, the ticket off the spike
+write("dismiss", tone(880, 0.12, wood, decay=30, glide=-0.35), peak=0.35)
+# quest or achievement done: two quick bright notes up a fifth
+write("quest", mix(tone(1318.5, 0.11, bell, decay=26), tone(1975.5, 0.14, bell, decay=22, start=0.08)), peak=0.5)
+# battery low (an alert): a slow falling pair, the cup running dry, twice as long as the rest
+write("low", mix(tone(784, 0.35, glass, decay=7), tone(587.3, 0.45, glass, decay=6, start=0.22)), peak=0.6)
+# USB device in / out: a short rising or falling pair of knocks
+write("usb-in", mix(tone(523.3, 0.08, wood, decay=40), tone(784, 0.1, wood, decay=35, start=0.06)), peak=0.45)
+write("usb-out", mix(tone(784, 0.08, wood, decay=40), tone(523.3, 0.1, wood, decay=35, start=0.06)), peak=0.45)
 
 print("wrote", ", ".join(sorted(os.listdir(OUT))), "to", os.path.normpath(OUT))
