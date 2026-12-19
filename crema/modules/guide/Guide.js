@@ -74,7 +74,8 @@ var sections = [
         { t: "Machine room", k: "", d: "The laptop's own switches, under Coffee level (and in Settings under Battery & power): stop charging at 80 %, the fan (quiet, normal, strong), Fn lock, and the camera's power. Shows the charge and the roast." },
         { t: "Phone as webcam", k: "", d: "In the Machine room, or type \"webcam\" in the launcher: asks for your password or face, loads the phone camera driver and opens DroidCam. Switch it off there when done; the driver never loads at boot, so face unlock keeps the camera." },
         { t: "Back office", k: "Super+Shift+O", d: "Crema's own settings: when latte turns to espresso, idle lock and screen-off times, the pour, drain and print effects, and which chips the bar shows." },
-        { t: "Night light", k: "", d: "The screen turns warmer from 21:00 to 07:00, fading in over half an hour. Switch it off in the Back office or type \"night light\" in the launcher." }
+        { t: "Night light", k: "", d: "The screen turns warmer from 21:00 to 07:00, fading in over half an hour. Switch it off in the Back office or type \"night light\" in the launcher." },
+        { t: "Sounds", k: "", d: "Six small sounds, all made for crema: the shutter going up, a new ticket, the brew timer, the charger, a wrong password and the counter's bell. Switch them off in the Back office." }
     ] },
     { key: "tickets", icon: "receipt_long", title: "Tickets", intro: "Notifications print out of a receipt printer under the right island.", items: [
         { t: "Order tickets", k: "", d: "Each notification is a torn receipt. Hover one to keep it; click it for its default action." },

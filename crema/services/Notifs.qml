@@ -114,6 +114,8 @@ Singleton {
             onNotification: n => {
                 n.tracked = true;
                 root.add(orderComp.createObject(root, { notif: n, popup: !root.dnd }));
+                if (!root.dnd)
+                    Sounds.play("notification");
             }
         }
     }

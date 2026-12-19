@@ -84,6 +84,13 @@ ColumnLayout {
         on: Prefs.tickets
         onFlip: v => Prefs.set("tickets", v)
     }
+    Toggle {
+        icon: Prefs.sounds ? "volume_up" : "volume_off"
+        title: "Sounds"
+        sub: "Unlock, tickets, timer, charger, mistakes, bell"
+        on: Prefs.sounds
+        onFlip: v => Prefs.set("sounds", v)
+    }
 
     Heading { text: "ON THE BAR" }
     Repeater {

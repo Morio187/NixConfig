@@ -1,6 +1,7 @@
 import QtQuick
 import qs.theme
 import qs.components
+import qs.services
 
 // The service bell: tap it to hand the cup over. It rings with a little wobble.
 Prop {
@@ -10,7 +11,10 @@ Prop {
 
     artWidth: 90
     artHeight: 72
-    onClicked: ding.restart()
+    onClicked: {
+        ding.restart();
+        Sounds.play("bell");
+    }
 
     SequentialAnimation {
         id: ding

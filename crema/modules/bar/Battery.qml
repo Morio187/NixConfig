@@ -64,10 +64,6 @@ Item {
     }
     SequentialAnimation {
         id: splash
-        ScriptAction {
-            script: if (!Notifs.dnd)
-                Quickshell.execDetached(["pw-play", "--volume", "0.3", "/run/current-system/sw/share/sounds/freedesktop/stereo/power-plug.oga"])
-        }
         Anim { target: root; property: "fill"; from: 0; to: 1; duration: Theme.anim.slow; easing.type: Easing.OutCubic }
     }
 

@@ -26,6 +26,7 @@ Singleton {
     readonly property string cafeTheme: a.cafeTheme // a café theme bought in the club (theme/Themes.js), "" for the house colours
     readonly property real scale: a.scale // the screen's scale while unfolded (Tablet.qml)
     readonly property bool nightLight: a.nightLight // warmer screen 21:00–07:00 (NightLight.qml)
+    readonly property bool sounds: a.sounds // Sounds.qml: off mutes all six
 
     function set(key: string, value: var): void {
         a[key] = value;
@@ -104,6 +105,7 @@ Singleton {
             property var hypr: ({})
             property real scale: 1
             property bool nightLight: true
+            property bool sounds: true
             property string cafeTheme: ""
         }
     }

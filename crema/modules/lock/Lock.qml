@@ -40,6 +40,7 @@ Scope {
         else
             sessionLock.locked = false;
         unlocking = false;
+        Sounds.play("unlock");
         greet();
         digest();
         for (const n of notes)

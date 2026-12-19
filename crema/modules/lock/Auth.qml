@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pam
+import qs.services as Svc
 
 // Password buffer and the check behind it, shared by every lock surface.
 // Preview mode swaps PAM for a fake check: "ok" unlocks, "err" and "max" show those errors,
@@ -81,6 +82,7 @@ Scope {
         message = text + (capsLock ? " Caps Lock is on." : "");
         state = "failed";
         failSerial++;
+        Svc.Sounds.play("error");
         settle.restart();
     }
 

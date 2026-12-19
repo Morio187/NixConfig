@@ -25,6 +25,7 @@ Singleton {
     function tick(): void {
         left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
         if (left === 0) {
+            Sounds.play("timer");
             Notifs.fake("Your brew is ready", `The ${minutes}-minute timer is done. Stamp ${Live.onCard} of 10 on the loyalty card.`, "Brew timer");
             minutes = 0;
         }
