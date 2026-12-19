@@ -91,7 +91,7 @@ var sections = [
     { key: "windows", icon: "select_window", title: "Windows", intro: "Hyprland tiles the windows; crema adds the café around them.", items: [
         { t: "The pour and the drain", k: "Super+Q", d: "A new window is brewed into its frame. Super+Q drains it like a cup before it closes. Both can be switched off in Back office." },
         { t: "Café floor", k: "Super+Tab", d: "Every workspace as a wooden table with its windows live. Click to go there, drag a window to another table, double-click a table's token to name it. Four fingers up on the touchpad opens it too." },
-        { t: "Ticket rail", k: "Alt+Tab", d: "The windows on this workspace hang as tickets on a kitchen rail. Let go of Alt to pick one." },
+        { t: "Ticket rail", k: "Alt+Tab", d: "The windows on this workspace hang as tickets on a kitchen rail, each with a live picture of its window. Let go of Alt to pick one." },
         { t: "Brass pin and cup sizes", k: "Super+P", d: "Floating and pinned windows wear a brass pin. Click it for four sizes: Small, Medium, Large and Fill." },
         { t: "Demitasse", k: "Super+Shift+H", d: "Shrinks a window to a small live cup in the bottom-right corner. Click the cup to bring it back." },
         { t: "Deli label and click rings", k: "", d: "The focused window wears a paper label with its app's name. A left click leaves a small ring where it lands." },

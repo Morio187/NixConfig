@@ -58,7 +58,7 @@ Scope {
             anchors.top: true
             margins.top: Theme.barTop + Theme.barHeight + Theme.gap
             implicitWidth: row.width + 2 * 48
-            implicitHeight: 176
+            implicitHeight: 262
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
             mask: Region { item: root.touch ? row : null }
@@ -87,7 +87,7 @@ Scope {
                             readonly property var entry: DesktopEntries.heuristicLookup(modelData.lastIpcObject?.class ?? modelData.wayland?.appId ?? "")
 
                             width: root.ticketW
-                            height: 150
+                            height: 236
 
                             TapHandler {
                                 enabled: root.touch
@@ -100,7 +100,7 @@ Scope {
                             Item {
                                 id: ticket
                                 width: parent.width
-                                height: 104
+                                height: 190
                                 y: slot.current ? 22 : 4
                                 Behavior on y { Anim { duration: Theme.anim.fast } }
                                 transform: Rotation {
@@ -176,6 +176,34 @@ Scope {
                                     font.pixelSize: Theme.size.label
                                     font.weight: slot.current ? Font.DemiBold : Font.Normal
                                     color: slot.current ? Theme.c.ink : Theme.c.inkSoft
+                                }
+
+                                // The window itself, live while the rail is up, fitted into the ticket's lower half.
+                                Item {
+                                    id: shot
+                                    x: 12
+                                    y: 96
+                                    width: parent.width - 24
+                                    height: 80
+                                    readonly property var size: slot.modelData.lastIpcObject?.size ?? [16, 10]
+                                    readonly property real s: Math.min(width / Math.max(1, size[0]), height / Math.max(1, size[1]))
+
+                                    Rectangle {
+                                        anchors.fill: view
+                                        anchors.margins: -1
+                                        radius: 3
+                                        color: Theme.c.sunken
+                                        border.width: 1
+                                        border.color: slot.current ? Theme.c.accent : Qt.darker(Theme.c.raised, 1.35)
+                                    }
+                                    ScreencopyView {
+                                        id: view
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        width: shot.size[0] * shot.s
+                                        height: shot.size[1] * shot.s
+                                        captureSource: slot.modelData.wayland
+                                        live: root.shown
+                                    }
                                 }
                             }
                         }
