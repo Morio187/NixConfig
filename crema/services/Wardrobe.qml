@@ -21,7 +21,10 @@ Singleton {
     readonly property var kinds: a.kinds // { streak: n, halloween: n, ... }: the other tins
     readonly property int allTins: Object.values(a.kinds).reduce((n, k) => n + k, a.tins)
     readonly property var worn: a.worn // every skin it has worn
-    readonly property int beans: a.beans
+    readonly property int beans: a.beans + owed
+    // the counter's steady pay not yet in the file, folded in when it is written: each write to the adapter costs
+    // ~0.2 ms with a big collection, and the counter pays every second
+    property int owed: 0
     readonly property int earned: a.earned // beans in all, spent or not
     readonly property int opened: a.opened
     readonly property int dry: a.sinceLegend // café tins since the last Legendary or better (S.dry)
@@ -200,6 +203,7 @@ Singleton {
         Qt.callLater(save);
     }
     function spend(n: int): bool {
+        fold();
         if (a.beans < n)
             return false;
         a.beans -= n;
@@ -211,6 +215,23 @@ Singleton {
         Qt.callLater(save);
     }
     function earn(n: int, lazy): void { // lazy: the counter's steady pay, written within 10 s
+        if (lazy) {
+            owed += n;
+            if (!later.running)
+                later.start();
+            return;
+        }
+        add(n);
+        Qt.callLater(save);
+    }
+    function fold(): void {
+        if (owed) {
+            const n = owed;
+            owed = 0;
+            add(n);
+        }
+    }
+    function add(n: int): void {
         a.beans += n;
         a.earned += n;
         const now = new Date(), day = Qt.formatDate(now, "yyyy-MM-dd");
@@ -221,14 +242,11 @@ Singleton {
                     d[k] = a.days[k];
             a.days = d;
         }
-        if (!lazy)
-            Qt.callLater(save);
-        else if (!later.running)
-            later.start();
     }
     property bool loaded: false // Club waits for it before paying out
     property bool broken: false // wardrobe.json would not parse: never written over, so the collection in it survives
     function save(): void {
+        fold();
         if (!broken)
             file.writeAdapter();
     }
