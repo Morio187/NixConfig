@@ -265,11 +265,20 @@ Singleton {
         command: ["pgrep", "-f", "^([^ ]+ (-[^ ]+ )*)?/nix/store/[^ ]*-nixos-rebuild[^ /]*/bin/|^nh os"]
         onExited: code => root.rebuilding = code === 0
     }
+    // A rebuild builds through the Nix daemon, which forks a worker for each client: while the daemon is alone in
+    // its cgroup nothing is building, so the pgrep (a fork and a read of every process, ~15 ms and 3.4 MB) waits
+    FileView {
+        id: daemon
+        path: "/sys/fs/cgroup/system.slice/nix-daemon.service/cgroup.procs"
+        printErrors: false
+        onLoaded: if (text().trim().includes("\n"))
+            probe.running = true
+    }
     Timer {
-        interval: root.rebuilding ? 3000 : 10000 // a pgrep scans every process (~20 ms CPU); look rarely until one runs
+        interval: root.rebuilding ? 3000 : 10000 // look rarely until one runs
         running: true
         repeat: true
-        onTriggered: probe.running = true
+        onTriggered: root.rebuilding ? probe.running = true : daemon.reload()
     }
 
     Connections {
