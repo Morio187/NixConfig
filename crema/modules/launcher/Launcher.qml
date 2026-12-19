@@ -186,12 +186,12 @@ Scope {
         nixSearch.exec(["sh", "-c", nixScript, "sh", nixFor]);
     }
 
-    // Translator (=): German into English, anything else into German, with Argos models on this machine.
+    // Translator (=): German into English, anything else into German, with Bergamot models (translateLocally) on this machine.
     readonly property bool german: /[äöüß]/i.test(term) || /\b(der|die|das|und|ist|sind|nicht|ich|du|wir|ein|eine|mit|zu|auf|für|wie|was|wo|bitte|danke|ja|nein|guten|morgen|heute|hallo|gut)\b/i.test(term)
     Lookup {
         id: translator
         args: root.german ? ["de", "en"] : ["en", "de"]
-        script: 'p="${XDG_DATA_HOME:-$HOME/.local/share}/argos-translate/packages"; ls "$p" 2>/dev/null | grep -q "$1_$2" || exit 3; argos-translate -f "$1" -t "$2" -- "$3" 2>/dev/null'
+        script: 'm=$(translateLocally -l 2>/dev/null | grep -o -- "$1-$2-[A-Za-z0-9-]*" | head -1); [ -n "$m" ] || exit 3; printf "%s\\n" "$3" | translateLocally -m "$m" 2>/dev/null'
         rows: lines => {
             const t = lines.join(" ").trim();
             return t ? [{ name: t, sub: (root.german ? "German → English" : "English → German") + " · Enter copies it", icon: "", glyph: "translate",
