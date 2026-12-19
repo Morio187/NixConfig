@@ -210,7 +210,7 @@ Singleton {
         a.beans += n;
         Qt.callLater(save);
     }
-    function earn(n: int): void {
+    function earn(n: int, lazy): void { // lazy: the counter's steady pay, written within 10 s
         a.beans += n;
         a.earned += n;
         const now = new Date(), day = Qt.formatDate(now, "yyyy-MM-dd");
@@ -221,7 +221,10 @@ Singleton {
                     d[k] = a.days[k];
             a.days = d;
         }
-        Qt.callLater(save);
+        if (!lazy)
+            Qt.callLater(save);
+        else if (!later.running)
+            later.start();
     }
     property bool loaded: false // Club waits for it before paying out
     property bool broken: false // wardrobe.json would not parse: never written over, so the collection in it survives
@@ -230,6 +233,11 @@ Singleton {
             file.writeAdapter();
     }
 
+    Timer {
+        id: later
+        interval: 10000
+        onTriggered: root.save()
+    }
     // a minute at the desk; the 45th (fewer with the gifts) brings a tin
     Timer {
         running: !Svc.State.locked

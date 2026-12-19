@@ -206,10 +206,10 @@ Singleton {
         save();
         return { score: all, stars: K.stars(all), beans: owed, left: 0, vip, rave, drinks: made.length };
     }
-    function earn(n: real): void {
+    function earn(n: real, lazy): void {
         const b = a.bank + n, whole = Math.floor(b);
         if (whole)
-            Svc.Wardrobe.earn(whole);
+            Svc.Wardrobe.earn(whole, lazy);
         a.bank = b - whole;
         a.earned += n;
     }
@@ -228,7 +228,7 @@ Singleton {
         for (const k in c)
             Svc.Club.count(k, c[k], true);
     }
-    // run the counter on to now; saved only when someone came or was served, or the kit paid
+    // run the counter on to now; saved (within 10 s) only when someone came or was served, or the kit paid
     function run(): void {
         if (!loaded || broken)
             return;
@@ -244,7 +244,9 @@ Singleton {
         a.headAt = s.headAt;
         if (s.next === a.next && !r.served && s.paidAt === a.paidAt && s.arriveAt === a.arriveAt)
             return;
-        a.line = s.line;
+        const moved = s.next !== a.next || r.served > 0; // the line only changes when someone came or was served
+        if (moved)
+            a.line = s.line;
         a.arriveAt = s.arriveAt;
         a.paidAt = s.paidAt;
         a.next = s.next;
@@ -252,8 +254,9 @@ Singleton {
         a.served += r.served;
         a.taught += r.taught;
         if (r.beans)
-            earn(r.beans);
-        save();
+            earn(r.beans, true);
+        if (!later.running) // the day running on by itself: written within 10 s, not every second
+            later.start();
     }
     function start(): void {
         const now = Date.now();
@@ -275,6 +278,11 @@ Singleton {
         tell(); // what was earned before the club counted it
     }
 
+    Timer {
+        id: later
+        interval: 10000
+        onTriggered: root.save()
+    }
     Timer {
         running: root.loaded
         interval: 1000

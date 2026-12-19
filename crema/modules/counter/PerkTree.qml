@@ -101,9 +101,11 @@ Column {
 
     // the open branch, cheap to dear
     Column {
+        id: chain
+        readonly property var perks: K.perks.filter(p => p.branch === root.open)
         width: parent.width
         Repeater {
-            model: K.perks.filter(p => p.branch === root.open)
+            model: chain.perks
             PerkNode {
                 required property var modelData
                 required property int index
@@ -112,7 +114,7 @@ Column {
                 first: index === 0
                 last: index === 7
                 state_: K.perkState(Svc.Counter.st, modelData.id)
-                above: index > 0 && Svc.Counter.perks.includes(K.perks[K.perks.indexOf(modelData) - 1].id)
+                above: index > 0 && Svc.Counter.perks.includes(chain.perks[index - 1].id)
                 points: Svc.Counter.perkPoints
                 icon: root.icons[modelData.id] ?? "star"
                 chalk: root.chalk
