@@ -22,6 +22,13 @@ Scope {
     onLiveChanged: unclipped = unclipped.filter(a => live.some(o => o.appName === a))
     // Newest first, one per app unless unclipped. A fifth ticket waits until one above it leaves.
     readonly property var shown: live.filter((o, i) => !o.appName || unclipped.includes(o.appName) || live.findIndex(p => p.appName === o.appName) === i).slice(0, 4)
+    // the window is unmapped with none (a hidden ListView never updates its count, so this keys on the list)
+    property int had: 0
+    onShownChanged: {
+        if (had && !shown.length)
+            tearOff.restart(); // the last ticket's remove transition still runs
+        had = shown.length;
+    }
     // The ticket being answered gets the keyboard.
     property var replyingTo: null
     readonly property bool replying: !!replyingTo && shown.includes(replyingTo)
@@ -44,6 +51,8 @@ Scope {
         WlrLayershell.keyboardFocus: root.replying ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         anchors { top: true; right: true; bottom: true }
         implicitWidth: 400
+        // unmapped with no ticket out: an empty full-height window still holds its buffers
+        visible: root.shown.length > 0 || tearOff.running || printing.running || slideIn.running || rip.running
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
         mask: Region { item: view }
@@ -101,6 +110,10 @@ Scope {
             }
         }
 
+        Timer {
+            id: tearOff
+            interval: Theme.anim.fast + 50
+        }
         Timer {
             id: printing
             onTriggered: {
