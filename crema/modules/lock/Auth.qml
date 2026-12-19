@@ -63,7 +63,7 @@ Scope {
     }
 
     function submit(): void {
-        if (buffer.length === 0)
+        if (buffer.length === 0 && !face.loaded)
             return fail("Type your password, then press Enter.");
         message = "";
         pamNote = "";
@@ -134,11 +134,19 @@ Scope {
         onTriggered: root.finish(root.buffer === "ok" ? PamResult.Success : root.buffer === "err" ? PamResult.Error : root.buffer === "max" ? PamResult.MaxTries : PamResult.Failed)
     }
 
+    // Face unlock: once NixOS writes /etc/pam.d/crema-lock (howdy, then the password), the lock uses it, and
+    // Enter with no password just looks at the IR camera.
+    FileView {
+        id: face
+        path: "/etc/pam.d/crema-lock"
+        printErrors: false
+    }
+
     PamContext {
         id: pam
 
         config: root.useSystem ? "passwd" : "crema-lock"
-        configDirectory: root.useSystem ? "/etc/pam.d" : Quickshell.shellPath("modules/lock/pam.d")
+        configDirectory: root.useSystem || face.loaded ? "/etc/pam.d" : Quickshell.shellPath("modules/lock/pam.d")
 
         onResponseRequiredChanged: if (responseRequired)
             respond(root.buffer)
