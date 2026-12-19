@@ -22,6 +22,7 @@ var sections = [
         { t: "Weather on the glass", k: "", d: "Rain puts water beads on both islands, snow gathers rime in their corners. It never takes clicks." },
         { t: "Live cup", k: "", d: "The left island grows for the one thing going on now: Sharing screen, Rebuilding, or a barista mode. Click a mode to end it." },
         { t: "Price tag (keyboard layout)", k: "Super+Space", d: "A string tag with the layout code, like DE. Click it or press Super+Space for the next layout (DE and US)." },
+        { t: "Screen ruler", k: "Super+Alt+M", d: "Drag between two points to read the distance in pixels: across, down and straight. Drag again for a new measure; Esc or a right click puts it away." },
         { t: "Magnifier", k: "Super+Plus", d: "Super+Plus zooms in around the pointer, Super+Minus zooms out, Super+Esc turns it off." },
         { t: "Sugar caddy (tray)", k: "", d: "Tray icons stand in a caddy that folds shut and shows how many are inside. Click to open. Right-click an app to quit it, middle-click for its menu." },
         { t: "Pressure gauge and pour rate", k: "", d: "CPU load as an espresso manometer; hover for memory and heat, click for btop. Hover the network icon to see the speed in and out as two streams." },

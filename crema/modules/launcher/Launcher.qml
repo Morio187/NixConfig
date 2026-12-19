@@ -383,6 +383,7 @@ Scope {
             { name: "Keyboard shortcuts", keys: "keyboard shortcuts keybinds binds menu cheat", glyph: "keyboard", run: () => Svc.State.toggle("cheat") },
             { name: "Programs and memory", keys: "orders processes programs task manager cpu memory kill", glyph: "monitoring", run: () => Svc.State.show("control", "orders") },
             { name: "Battery report", keys: "battery report health capacity cycles wear week history", glyph: "assignment", run: () => Svc.State.show("control", "report") },
+            { name: "Screen ruler", keys: "ruler measure pixels distance px", glyph: "straighten", run: () => Svc.State.toggle("ruler") },
             { name: "Screen time", keys: "screen time usage apps hours focus today week", glyph: "hourglass_empty", run: () => Svc.State.show("control", "screentime") },
             { name: "Disk space and generations", keys: "grounds nix store disk space generations garbage clean", glyph: "delete_sweep", run: () => Svc.State.show("control", "grounds") }
         ];

@@ -87,6 +87,9 @@ hl.bind("SHIFT + ALT + ALT_L", hl.dsp.global("caelestia:railEnd"), { release = t
 -- crema café floor: every workspace as a table with its windows live on it; drag one to move it
 hl.bind("SUPER + TAB", hl.dsp.global("caelestia:tables"), { description = "Workspaces: Café floor (overview)" })
 
+-- crema screen ruler: drag between two points for the distance in pixels; Esc puts it away
+hl.bind("SUPER + ALT + M", hl.dsp.global("caelestia:ruler"), { description = "Shell: Screen ruler" })
+
 -- crema without the mouse: the launcher's menus, the control centre's pages and its switches
 hl.bind("SUPER + SHIFT + F", hl.dsp.global("caelestia:files"), { description = "Apps: Find a file" })
 hl.bind("SUPER + SHIFT + P", hl.dsp.global("caelestia:walls"), { description = "Apps: Wallpapers" })

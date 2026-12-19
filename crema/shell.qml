@@ -79,6 +79,7 @@ Part { key: "club"; CafeClub {} }
     Part { key: "scrollframe"; ScrollFrame {} }
     Part { key: "rail"; Rail {} }
     Part { key: "tables"; Tables {} }
+    Part { key: "ruler"; Ruler {} }
     Part { key: "swatch"; Swatch {} }
     Part { key: "barista"; AskPanel {} }
     Part { key: "house"; HousePanel {} }

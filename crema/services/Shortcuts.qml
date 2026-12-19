@@ -65,6 +65,7 @@ Scope {
     Key { name: "tabletOff"; description: "The 2-in-1 unfolded"; onPressed: Svc.Tablet.set(false) }
     Key { name: "pad"; description: "Order pad (the pen's button, in tablet mode)"; onPressed: if (Svc.Tablet.on) Svc.State.toggle("pad") }
     Key { name: "tables"; description: "Workspace overview (café floor)"; onPressed: Svc.State.toggle("tables") }
+    Key { name: "ruler"; description: "Screen ruler"; onPressed: Svc.State.toggle("ruler") }
     Key { name: "dash"; description: "Dashboard"; onPressed: Svc.State.toggle("dash") }
     Key { name: "cat"; description: "The cat's place (play with the cat)"; onPressed: Svc.State.catPlace = !Svc.State.catPlace }
     Key { name: "guide"; description: "House guide (every feature)"; onPressed: Svc.State.guide ? Svc.State.guide = false : Svc.State.showGuide("") }
