@@ -18,22 +18,25 @@ function sha256(bytes) {
     const bits = n * 8;
     for (let i = 0; i < 4; i++)
         m[len - 1 - i] = (bits / Math.pow(2, 8 * i)) & 0xff;
-    const w = new Array(64), rot = (x, r) => (x >>> r) | (x << (32 - r));
+    const w = new Int32Array(64);
+    let h0 = h[0], h1 = h[1], h2 = h[2], h3 = h[3], h4 = h[4], h5 = h[5], h6 = h[6], h7 = h[7];
     for (let o = 0; o < len; o += 64) {
         for (let i = 0; i < 16; i++)
             w[i] = (m[o + 4 * i] << 24) | (m[o + 4 * i + 1] << 16) | (m[o + 4 * i + 2] << 8) | m[o + 4 * i + 3];
         for (let i = 16; i < 64; i++) {
-            const s0 = rot(w[i - 15], 7) ^ rot(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = rot(w[i - 2], 17) ^ rot(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+            const x = w[i - 15], y = w[i - 2];
+            const s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3), s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
             w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
         }
-        let [a, b, c, d, e, f, g, k] = h;
+        let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, k = h7;
         for (let i = 0; i < 64; i++) {
-            const t1 = (k + (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
-            const t2 = ((rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+            const t1 = (k + (((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7))) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+            const t2 = ((((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10))) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
             k = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
         }
-        [a, b, c, d, e, f, g, k].forEach((x, i) => h[i] = (h[i] + x) | 0);
+        h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0; h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + k) | 0;
     }
+    h[0] = h0; h[1] = h1; h[2] = h2; h[3] = h3; h[4] = h4; h[5] = h5; h[6] = h6; h[7] = h7;
     const out = new Uint8Array(32);
     h.forEach((x, i) => { out[4 * i] = x >>> 24; out[4 * i + 1] = x >>> 16; out[4 * i + 2] = x >>> 8; out[4 * i + 3] = x; });
     return out;
@@ -55,34 +58,63 @@ function chacha20(key, nonce, counter, data) {
     for (let i = 0; i < 8; i++)
         s.push(u32(key, 4 * i));
     s.push(counter, u32(nonce, 0), u32(nonce, 4), u32(nonce, 8));
-    const out = new Uint8Array(data.length), x = new Array(16);
-    const rot = (v, r) => (v << r) | (v >>> (32 - r));
-    const q = (a, b, c, d) => {
-        x[a] = (x[a] + x[b]) | 0; x[d] = rot(x[d] ^ x[a], 16);
-        x[c] = (x[c] + x[d]) | 0; x[b] = rot(x[b] ^ x[c], 12);
-        x[a] = (x[a] + x[b]) | 0; x[d] = rot(x[d] ^ x[a], 8);
-        x[c] = (x[c] + x[d]) | 0; x[b] = rot(x[b] ^ x[c], 7);
-    };
+    const out = new Uint8Array(data.length), ks = new Int32Array(16);
     for (let o = 0; o < data.length; o += 64) {
-        for (let i = 0; i < 16; i++)
-            x[i] = s[i];
+        let x0 = s[0], x1 = s[1], x2 = s[2], x3 = s[3], x4 = s[4], x5 = s[5], x6 = s[6], x7 = s[7], x8 = s[8], x9 = s[9], x10 = s[10], x11 = s[11], x12 = s[12], x13 = s[13], x14 = s[14], x15 = s[15], t;
         for (let r = 0; r < 10; r++) {
-            q(0, 4, 8, 12); q(1, 5, 9, 13); q(2, 6, 10, 14); q(3, 7, 11, 15);
-            q(0, 5, 10, 15); q(1, 6, 11, 12); q(2, 7, 8, 13); q(3, 4, 9, 14);
+            x0 = (x0 + x4) | 0; t = x12 ^ x0; x12 = (t << 16) | (t >>> 16);
+            x8 = (x8 + x12) | 0; t = x4 ^ x8; x4 = (t << 12) | (t >>> 20);
+            x0 = (x0 + x4) | 0; t = x12 ^ x0; x12 = (t << 8) | (t >>> 24);
+            x8 = (x8 + x12) | 0; t = x4 ^ x8; x4 = (t << 7) | (t >>> 25);
+            x1 = (x1 + x5) | 0; t = x13 ^ x1; x13 = (t << 16) | (t >>> 16);
+            x9 = (x9 + x13) | 0; t = x5 ^ x9; x5 = (t << 12) | (t >>> 20);
+            x1 = (x1 + x5) | 0; t = x13 ^ x1; x13 = (t << 8) | (t >>> 24);
+            x9 = (x9 + x13) | 0; t = x5 ^ x9; x5 = (t << 7) | (t >>> 25);
+            x2 = (x2 + x6) | 0; t = x14 ^ x2; x14 = (t << 16) | (t >>> 16);
+            x10 = (x10 + x14) | 0; t = x6 ^ x10; x6 = (t << 12) | (t >>> 20);
+            x2 = (x2 + x6) | 0; t = x14 ^ x2; x14 = (t << 8) | (t >>> 24);
+            x10 = (x10 + x14) | 0; t = x6 ^ x10; x6 = (t << 7) | (t >>> 25);
+            x3 = (x3 + x7) | 0; t = x15 ^ x3; x15 = (t << 16) | (t >>> 16);
+            x11 = (x11 + x15) | 0; t = x7 ^ x11; x7 = (t << 12) | (t >>> 20);
+            x3 = (x3 + x7) | 0; t = x15 ^ x3; x15 = (t << 8) | (t >>> 24);
+            x11 = (x11 + x15) | 0; t = x7 ^ x11; x7 = (t << 7) | (t >>> 25);
+            x0 = (x0 + x5) | 0; t = x15 ^ x0; x15 = (t << 16) | (t >>> 16);
+            x10 = (x10 + x15) | 0; t = x5 ^ x10; x5 = (t << 12) | (t >>> 20);
+            x0 = (x0 + x5) | 0; t = x15 ^ x0; x15 = (t << 8) | (t >>> 24);
+            x10 = (x10 + x15) | 0; t = x5 ^ x10; x5 = (t << 7) | (t >>> 25);
+            x1 = (x1 + x6) | 0; t = x12 ^ x1; x12 = (t << 16) | (t >>> 16);
+            x11 = (x11 + x12) | 0; t = x6 ^ x11; x6 = (t << 12) | (t >>> 20);
+            x1 = (x1 + x6) | 0; t = x12 ^ x1; x12 = (t << 8) | (t >>> 24);
+            x11 = (x11 + x12) | 0; t = x6 ^ x11; x6 = (t << 7) | (t >>> 25);
+            x2 = (x2 + x7) | 0; t = x13 ^ x2; x13 = (t << 16) | (t >>> 16);
+            x8 = (x8 + x13) | 0; t = x7 ^ x8; x7 = (t << 12) | (t >>> 20);
+            x2 = (x2 + x7) | 0; t = x13 ^ x2; x13 = (t << 8) | (t >>> 24);
+            x8 = (x8 + x13) | 0; t = x7 ^ x8; x7 = (t << 7) | (t >>> 25);
+            x3 = (x3 + x4) | 0; t = x14 ^ x3; x14 = (t << 16) | (t >>> 16);
+            x9 = (x9 + x14) | 0; t = x4 ^ x9; x4 = (t << 12) | (t >>> 20);
+            x3 = (x3 + x4) | 0; t = x14 ^ x3; x14 = (t << 8) | (t >>> 24);
+            x9 = (x9 + x14) | 0; t = x4 ^ x9; x4 = (t << 7) | (t >>> 25);
         }
+        ks[0] = x0 + s[0]; ks[1] = x1 + s[1]; ks[2] = x2 + s[2]; ks[3] = x3 + s[3]; ks[4] = x4 + s[4]; ks[5] = x5 + s[5]; ks[6] = x6 + s[6]; ks[7] = x7 + s[7]; ks[8] = x8 + s[8]; ks[9] = x9 + s[9]; ks[10] = x10 + s[10]; ks[11] = x11 + s[11]; ks[12] = x12 + s[12]; ks[13] = x13 + s[13]; ks[14] = x14 + s[14]; ks[15] = x15 + s[15];
         for (let i = 0; i < 64 && o + i < data.length; i++)
-            out[o + i] = data[o + i] ^ (((x[i >> 2] + s[i >> 2]) | 0) >>> (8 * (i & 3)) & 0xff);
+            out[o + i] = data[o + i] ^ ((ks[i >> 2] >>> (8 * (i & 3))) & 0xff);
         s[12] = (s[12] + 1) | 0;
     }
     return out;
 }
 
 const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-function toB64(b) {
-    let s = "";
-    for (let i = 0; i < b.length; i += 3) {
-        const n = (b[i] << 16) | ((b[i + 1] ?? 0) << 8) | (b[i + 2] ?? 0);
-        s += B64[n >> 18] + B64[(n >> 12) & 63] + (i + 1 < b.length ? B64[(n >> 6) & 63] : "=") + (i + 2 < b.length ? B64[n & 63] : "=");
+const B64P = Array.from({ length: 4096 }, (_, i) => B64[i >> 6] + B64[i & 63]); // 12 bits to two letters
+function toB64(b) { // pieces joined once: building the string a letter at a time is slow in the shell's JS
+    const n = b.length, m = n - n % 3, out = [];
+    for (let i = 0; i < m; i += 3) {
+        const x = (b[i] << 16) | (b[i + 1] << 8) | b[i + 2];
+        out.push(B64P[x >> 12] + B64P[x & 4095]);
+    }
+    let s = out.join("");
+    if (n > m) {
+        const x = (b[m] << 16) | (m + 1 < n ? b[m + 1] << 8 : 0);
+        s += B64[x >> 18] + B64[(x >> 12) & 63] + (m + 1 < n ? B64[(x >> 6) & 63] : "=") + "=";
     }
     return s;
 }
@@ -102,14 +134,32 @@ function fromB64(s) {
 }
 const hex = b => Array.from(b, x => (x < 16 ? "0" : "") + x.toString(16)).join("");
 function utf8(s) {
-    const e = encodeURIComponent(s), out = [];
-    for (let i = 0; i < e.length; i++)
-        if (e[i] === "%") {
-            out.push(parseInt(e.substr(i + 1, 2), 16));
-            i += 2;
-        } else
-            out.push(e.charCodeAt(i));
-    return new Uint8Array(out);
+    const out = new Uint8Array(s.length * 3);
+    let j = 0;
+    for (let i = 0; i < s.length; i++) {
+        let c = s.charCodeAt(i);
+        if (c < 0x80)
+            out[j++] = c;
+        else if (c < 0x800) {
+            out[j++] = 0xc0 | (c >> 6);
+            out[j++] = 0x80 | (c & 63);
+        } else if (c >= 0xd800 && c < 0xe000) {
+            const d = s.charCodeAt(i + 1);
+            if (c >= 0xdc00 || !(d >= 0xdc00 && d < 0xe000))
+                throw new URIError("lone surrogate");
+            c = 0x10000 + ((c - 0xd800) << 10) + (d - 0xdc00);
+            i++;
+            out[j++] = 0xf0 | (c >> 18);
+            out[j++] = 0x80 | ((c >> 12) & 63);
+            out[j++] = 0x80 | ((c >> 6) & 63);
+            out[j++] = 0x80 | (c & 63);
+        } else {
+            out[j++] = 0xe0 | (c >> 12);
+            out[j++] = 0x80 | ((c >> 6) & 63);
+            out[j++] = 0x80 | (c & 63);
+        }
+    }
+    return out.slice(0, j);
 }
 const unutf8 = b => decodeURIComponent(Array.from(b, x => "%" + (x < 16 ? "0" : "") + x.toString(16)).join(""));
 // the two keys, one to hide and one to sign, from the one in save.key
