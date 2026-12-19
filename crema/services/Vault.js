@@ -18,25 +18,22 @@ function sha256(bytes) {
     const bits = n * 8;
     for (let i = 0; i < 4; i++)
         m[len - 1 - i] = (bits / Math.pow(2, 8 * i)) & 0xff;
-    const w = new Int32Array(64);
-    let h0 = h[0], h1 = h[1], h2 = h[2], h3 = h[3], h4 = h[4], h5 = h[5], h6 = h[6], h7 = h[7];
+    const w = new Array(64), rot = (x, r) => (x >>> r) | (x << (32 - r));
     for (let o = 0; o < len; o += 64) {
         for (let i = 0; i < 16; i++)
             w[i] = (m[o + 4 * i] << 24) | (m[o + 4 * i + 1] << 16) | (m[o + 4 * i + 2] << 8) | m[o + 4 * i + 3];
         for (let i = 16; i < 64; i++) {
-            const x = w[i - 15], y = w[i - 2];
-            const s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3), s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
+            const s0 = rot(w[i - 15], 7) ^ rot(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = rot(w[i - 2], 17) ^ rot(w[i - 2], 19) ^ (w[i - 2] >>> 10);
             w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
         }
-        let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, k = h7;
+        let [a, b, c, d, e, f, g, k] = h;
         for (let i = 0; i < 64; i++) {
-            const t1 = (k + (((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7))) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
-            const t2 = ((((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10))) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+            const t1 = (k + (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+            const t2 = ((rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
             k = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
         }
-        h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0; h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + k) | 0;
+        [a, b, c, d, e, f, g, k].forEach((x, i) => h[i] = (h[i] + x) | 0);
     }
-    h[0] = h0; h[1] = h1; h[2] = h2; h[3] = h3; h[4] = h4; h[5] = h5; h[6] = h6; h[7] = h7;
     const out = new Uint8Array(32);
     h.forEach((x, i) => { out[4 * i] = x >>> 24; out[4 * i + 1] = x >>> 16; out[4 * i + 2] = x >>> 8; out[4 * i + 3] = x; });
     return out;
@@ -104,17 +101,11 @@ function chacha20(key, nonce, counter, data) {
 }
 
 const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-const B64P = Array.from({ length: 4096 }, (_, i) => B64[i >> 6] + B64[i & 63]); // 12 bits to two letters
-function toB64(b) { // pieces joined once: building the string a letter at a time is slow in the shell's JS
-    const n = b.length, m = n - n % 3, out = [];
-    for (let i = 0; i < m; i += 3) {
-        const x = (b[i] << 16) | (b[i + 1] << 8) | b[i + 2];
-        out.push(B64P[x >> 12] + B64P[x & 4095]);
-    }
-    let s = out.join("");
-    if (n > m) {
-        const x = (b[m] << 16) | (m + 1 < n ? b[m + 1] << 8 : 0);
-        s += B64[x >> 18] + B64[(x >> 12) & 63] + (m + 1 < n ? B64[(x >> 6) & 63] : "=") + "=";
+function toB64(b) {
+    let s = "";
+    for (let i = 0; i < b.length; i += 3) {
+        const n = (b[i] << 16) | ((b[i + 1] ?? 0) << 8) | (b[i + 2] ?? 0);
+        s += B64[n >> 18] + B64[(n >> 12) & 63] + (i + 1 < b.length ? B64[(n >> 6) & 63] : "=") + (i + 2 < b.length ? B64[n & 63] : "=");
     }
     return s;
 }
