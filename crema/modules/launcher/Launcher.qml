@@ -377,6 +377,7 @@ Scope {
             { name: "Performance power", keys: "power performance profile dark roast fast", glyph: "bolt", on: prof === PowerProfile.Performance, run: () => PowerProfiles.profile = PowerProfile.Performance },
             { name: L.mode === "work" ? "Turn Work mode off" : "Work mode", keys: "work focus mode barista dnd quiet on off", glyph: "work", on: L.mode === "work", run: () => L.setMode(L.mode === "work" ? "" : "work") },
             { name: L.mode === "game" ? "Turn Game mode off" : "Game mode", keys: "game gaming mode barista performance fullscreen on off", glyph: "sports_esports", on: L.mode === "game", run: () => L.setMode(L.mode === "game" ? "" : "game") },
+            { name: "Phone as webcam", keys: "phone webcam camera droidcam video call", glyph: "smartphone", on: Svc.Webcam.loaded, run: () => Svc.Webcam.start() },
             { name: "Lock screen", keys: "lock screen", glyph: "lock", run: () => Svc.State.lock() },
             { name: "Keyboard shortcuts", keys: "keyboard shortcuts keybinds binds menu cheat", glyph: "keyboard", run: () => Svc.State.toggle("cheat") },
             { name: "Programs and memory", keys: "orders processes programs task manager cpu memory kill", glyph: "monitoring", run: () => Svc.State.show("control", "orders") },

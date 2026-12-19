@@ -655,4 +655,5 @@ The crema-ideas-100 list is finished (91 skipped, see above).
 ## Worker queue (2026-12-19)
 
 - **Machine room** (`modules/control/VantagePage.qml`, page `vantage`): IdeaPad switches (charge limit, fan, Fn lock, camera power) from `VPC2004:00`. Opened from the last row of Coffee level (the header row has no room for a fifth icon: long weekdays overflow it); embedded in Settings → Power. Verified with a dev-copy render (`/tmp/crema-test/shot.sh`, a Bottom-layer PanelWindow that grabToImage's one component) and by writing each file's current value back from the shell; no setting was changed.
+- **Phone as webcam** (`services/Webcam.qml`, row in Machine room, launcher setting "webcam"): `pkexec` loads v4l2loopback on demand (never at boot: it clashes with howdy) and opens `droidcam`. `modprobe -d /run/current-system/kernel-modules` because NixOS's modprobe reads the *booted* system's tree, which lacks the module until a reboot after the switch that added it. Verified: dry-run `modprobe -n -d …` resolves the module, the page renders, the launcher loads. Not verified: the real pkexec prompt and the app (needs the owner's approval).
 

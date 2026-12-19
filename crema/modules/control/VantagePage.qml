@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Services.UPower
 import qs.theme
 import qs.components
+import qs.services
 
 // The machine room: the IdeaPad's own switches in /sys/bus/platform/devices/VPC2004:00 (the charge
 // limit, the fan, Fn lock, the camera's power), which the boot service makes writable by `users`.
@@ -21,6 +22,7 @@ ColumnLayout {
         : PowerProfiles.profile === PowerProfile.Balanced ? "Medium roast · balanced" : "Light roast · power saver"
 
     spacing: Theme.gap
+    Component.onCompleted: Webcam.refresh()
 
     function put(file: string, n: int) {
         writer.command = ["sh", "-c", 'echo "$1" > "$2"', "sh", String(n), `${dir}/${file}`];
@@ -109,5 +111,13 @@ ColumnLayout {
         enabled: root.v.camera_power !== undefined
         on: root.v.camera_power === 1
         onFlip: on => root.put("camera_power", on ? 1 : 0)
+    }
+    Toggle {
+        icon: "smartphone"
+        title: "Phone as webcam"
+        sub: Webcam.busy ? "Waiting for your approval" : Webcam.loaded ? "Ready · connect in the app" : "Loaded only when asked"
+        enabled: !Webcam.busy
+        on: Webcam.loaded
+        onFlip: on => on ? Webcam.start() : Webcam.stop()
     }
 }

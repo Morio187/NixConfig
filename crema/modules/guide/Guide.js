@@ -72,6 +72,7 @@ var sections = [
         { t: "Calendar page", k: "Super+Alt+C", d: "The month as a loyalty stamp card, time on shift since boot and how many days ago the system was rebuilt. Tap the card to flip it for badges." },
         { t: "Coffee level", k: "Super+Shift+B", d: "The battery's last 24 hours as coffee in a glass, time left, and how much the battery still holds compared to new." },
         { t: "Machine room", k: "", d: "The laptop's own switches, under Coffee level (and in Settings under Battery & power): stop charging at 80 %, the fan (quiet, normal, strong), Fn lock, and the camera's power. Shows the charge and the roast." },
+        { t: "Phone as webcam", k: "", d: "In the Machine room, or type \"webcam\" in the launcher: asks for your password or face, loads the phone camera driver and opens DroidCam. Switch it off there when done; the driver never loads at boot, so face unlock keeps the camera." },
         { t: "Back office", k: "Super+Shift+O", d: "Crema's own settings: when latte turns to espresso, idle lock and screen-off times, the pour, drain and print effects, and which chips the bar shows." }
     ] },
     { key: "tickets", icon: "receipt_long", title: "Tickets", intro: "Notifications print out of a receipt printer under the right island.", items: [
