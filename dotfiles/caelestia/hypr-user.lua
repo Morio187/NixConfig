@@ -89,6 +89,9 @@ hl.bind("SUPER + TAB", hl.dsp.global("caelestia:tables"), { description = "Works
 
 -- crema screen ruler: drag between two points for the distance in pixels; Esc puts it away
 hl.bind("SUPER + ALT + M", hl.dsp.global("caelestia:ruler"), { description = "Shell: Screen ruler" })
+-- crema dictation (press, speak, press again: typed into the focused window) and live captions, both whisper small, offline
+hl.bind("SUPER + ALT + D", hl.dsp.global("caelestia:dictate"), { description = "Shell: Dictate" })
+hl.bind("SUPER + CTRL + L", hl.dsp.global("caelestia:captions"), { description = "Shell: Live captions" })
 
 -- crema without the mouse: the launcher's menus, the control centre's pages and its switches
 hl.bind("SUPER + SHIFT + F", hl.dsp.global("caelestia:files"), { description = "Apps: Find a file" })

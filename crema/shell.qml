@@ -80,6 +80,7 @@ Part { key: "club"; CafeClub {} }
     Part { key: "rail"; Rail {} }
     Part { key: "tables"; Tables {} }
     Part { key: "ruler"; Ruler {} }
+    Part { key: "captions"; Captions {} }
     Part { key: "swatch"; Swatch {} }
     Part { key: "barista"; AskPanel {} }
     Part { key: "house"; HousePanel {} }

@@ -409,6 +409,8 @@ Scope {
             { name: "Battery report", keys: "battery report health capacity cycles wear week history", glyph: "assignment", run: () => Svc.State.show("control", "report") },
             { name: "Sort Downloads", keys: "downloads sort tidy clean folders files undo", glyph: "download", run: () => Svc.State.show("control", "downloads") },
             { name: "Screen ruler", keys: "ruler measure pixels distance px", glyph: "straighten", run: () => Svc.State.toggle("ruler") },
+            { name: Svc.Whisper.listening ? "Stop dictating" : "Dictate", keys: "dictate dictation speech voice type speak", glyph: "mic", run: () => Svc.Whisper.dictate() },
+            { name: Svc.Whisper.captioning ? "Live captions off" : "Live captions", keys: "live captions subtitles transcribe", glyph: "closed_caption", run: () => Svc.Whisper.captionsToggle() },
             { name: "Screen time", keys: "screen time usage apps hours focus today week", glyph: "hourglass_empty", run: () => Svc.State.show("control", "screentime") },
             { name: "Disk space and generations", keys: "grounds nix store disk space generations garbage clean", glyph: "delete_sweep", run: () => Svc.State.show("control", "grounds") }
         ];

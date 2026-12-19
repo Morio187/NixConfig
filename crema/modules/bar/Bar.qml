@@ -223,6 +223,8 @@ Scope {
                 Slot {
                     id: live
                     readonly property var now: Live.sharing ? { dot: Theme.c.cherry, text: "Sharing screen" }
+                        : Whisper.listening ? { dot: Theme.c.cherry, text: "Listening · click to type it", off: true, stop: () => Whisper.dictate() }
+                        : Whisper.writing ? { dot: Theme.c.accent, text: "Writing it down" }
                         : Live.rebuilding ? { dot: Theme.c.accent, text: "Rebuilding" }
                         : Live.mode === "work" ? { dot: Theme.c.ink, text: "Work mode", off: true }
                         : Live.mode === "game" ? { dot: Theme.c.ink, text: Live.autoGame ? "Game mode · fullscreen" : "Game mode", off: true }
@@ -230,7 +232,7 @@ Scope {
                     visible: now !== null
                     enabled: !!now?.off
                     opacity: 1
-                    onClicked: Live.setMode("")
+                    onClicked: now.stop ? now.stop() : Live.setMode("")
                     Rectangle {
                         id: dot
                         anchors.verticalCenter: parent.verticalCenter
