@@ -112,3 +112,12 @@ hl.bind("mouse:272", function()
     local p = hl.get_cursor_pos()
     hl.dispatch(hl.dsp.event(string.format("crema-click %d %d", math.floor(p.x), math.floor(p.y))))
 end, { non_consuming = true })
+
+-- crema find-the-pointer: every Ctrl release still reaches the app; crema rings the pointer on two within 400 ms (FindMouse.qml).
+-- Like Super alone for the launcher, a release bind on a modifier is meant for the key tapped alone (Ctrl+C should not count).
+local function ctrl_tap()
+    local p = hl.get_cursor_pos()
+    hl.dispatch(hl.dsp.event(string.format("crema-ctrl %d %d", math.floor(p.x), math.floor(p.y))))
+end
+hl.bind("CTRL + CONTROL_L", ctrl_tap, { release = true, non_consuming = true, description = "Shell: Find the pointer (tap twice)" })
+hl.bind("CTRL + CONTROL_R", ctrl_tap, { release = true, non_consuming = true })

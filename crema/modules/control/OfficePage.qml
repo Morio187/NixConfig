@@ -98,6 +98,13 @@ ColumnLayout {
         on: Prefs.sounds
         onFlip: v => Prefs.set("sounds", v)
     }
+    Toggle {
+        icon: "point_scan"
+        title: "Find the pointer"
+        sub: "Tap Ctrl twice for a ring around it"
+        on: Prefs.findMouse
+        onFlip: v => Prefs.set("findMouse", v)
+    }
 
     Heading { text: "ON THE BAR" }
     Repeater {
