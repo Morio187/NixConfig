@@ -12,6 +12,7 @@ ColumnLayout {
     id: root
 
     signal back
+    signal room
     property bool embedded: false // shown in Settings: no way back, and room for a longer list
 
     readonly property var dev: UPower.displayDevice
@@ -214,5 +215,14 @@ ColumnLayout {
             text: `${(root.bat?.energyCapacity ?? 0).toFixed(1)} Wh`
             font.weight: Font.Medium
         }
+    }
+
+    PageRow { // the laptop's own switches; Settings shows them under this page instead
+        visible: !root.embedded
+        icon: "laptop"
+        title: "Machine room"
+        sub: "Charge limit, fan, Fn lock, camera"
+        onClicked: root.room()
+        MIcon { anchors.verticalCenter: parent.verticalCenter; icon: "chevron_right"; size: 20; color: Theme.c.inkSoft }
     }
 }

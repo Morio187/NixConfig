@@ -508,7 +508,7 @@ PanelWindow {
                     opacity: win.pg
                     visible: win.pg > 0
                     active: win.page !== "main" || win.pg > 0
-                    sourceComponent: ({ wifi: wifiPage, bt: btPage, sound: soundPage, calendar: calendarPage, orders: ordersPage, grounds: groundsPage, battery: batteryPage, office: officePage, wardrobe: wardrobePage })[win.sub] ?? null
+                    sourceComponent: ({ wifi: wifiPage, bt: btPage, sound: soundPage, calendar: calendarPage, orders: ordersPage, grounds: groundsPage, battery: batteryPage, office: officePage, wardrobe: wardrobePage, vantage: vantagePage })[win.sub] ?? null
                 }
             }
         }
@@ -563,9 +563,16 @@ PanelWindow {
         }
     }
     Component {
+        id: vantagePage
+        VantagePage {
+            onBack: Svc.State.page = "main"
+        }
+    }
+    Component {
         id: batteryPage
         BatteryPage {
             onBack: Svc.State.page = "main"
+            onRoom: Svc.State.page = "vantage"
         }
     }
 }

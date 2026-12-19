@@ -71,6 +71,7 @@ var sections = [
         { t: "Bluetooth and sound pages", k: "Super+Alt+B", d: "Your devices with their batteries, and devices in range. Sound has outputs, inputs and a level for each app; the app using the mic is marked." },
         { t: "Calendar page", k: "Super+Alt+C", d: "The month as a loyalty stamp card, time on shift since boot and how many days ago the system was rebuilt. Tap the card to flip it for badges." },
         { t: "Coffee level", k: "Super+Shift+B", d: "The battery's last 24 hours as coffee in a glass, time left, and how much the battery still holds compared to new." },
+        { t: "Machine room", k: "", d: "The laptop's own switches, under Coffee level (and in Settings under Battery & power): stop charging at 80 %, the fan (quiet, normal, strong), Fn lock, and the camera's power. Shows the charge and the roast." },
         { t: "Back office", k: "Super+Shift+O", d: "Crema's own settings: when latte turns to espresso, idle lock and screen-off times, the pour, drain and print effects, and which chips the bar shows." }
     ] },
     { key: "tickets", icon: "receipt_long", title: "Tickets", intro: "Notifications print out of a receipt printer under the right island.", items: [

@@ -13,6 +13,11 @@ ColumnLayout {
         embedded: true
     }
 
+    VantagePage {
+        Layout.fillWidth: true
+        embedded: true
+    }
+
     Heading { text: "POWER" }
     RoastLevel { Layout.fillWidth: true }
     Toggle {
