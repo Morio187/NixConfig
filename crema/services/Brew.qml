@@ -21,6 +21,9 @@ Singleton {
         end = Date.now() + min * 60000;
         tick();
     }
+    function slept(): bool { // ended over a minute ago: the 1 s tick was asleep
+        return end < Date.now() - 60000;
+    }
     function stop(): void {
         pomodoro = false;
         resting = false;
@@ -31,6 +34,11 @@ Singleton {
         left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
         if (left === 0) {
             Sounds.play("timer");
+            if (pomodoro && slept()) { // a round that ended while the laptop slept: no break after hours away
+                Notifs.fake("Pomodoro stopped", "The laptop slept through the end of a round, so the pomodoro stopped there.", "Pomodoro");
+                stop();
+                return;
+            }
             if (pomodoro) {
                 Notifs.fake(resting ? "Back to work" : "Time for a break", resting ? "The break is over. Another 25 minutes are brewing." : `25 minutes done, take 5. Stamp ${Live.onCard} of 10 on the loyalty card.`, "Pomodoro");
                 resting = !resting;

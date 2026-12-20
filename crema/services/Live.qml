@@ -164,7 +164,7 @@ Singleton {
     Connections {
         target: Brew
         function onRunningChanged(): void {
-            if (!Brew.running && Brew.end <= Date.now() + 999) { // ran out, not stopped by hand
+            if (!Brew.running && Brew.end <= Date.now() + 999 && !(Brew.pomodoro && Brew.slept())) { // ran out, not stopped by hand or slept through
                 if (!Brew.resting) // a pomodoro break is no brew
                     root.stamp();
                 Brightness.pulse();
