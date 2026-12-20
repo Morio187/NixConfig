@@ -5,15 +5,13 @@ import Quickshell
 import Quickshell.Io
 
 // Phone as webcam: loads the v4l2loopback module only when asked (it clashes with face unlock if it loads
-// at boot), then opens the DroidCam app. -d finds the module in the running system even before a reboot,
-// since the booted system's module tree may not have it yet.
+// at boot), then opens the DroidCam app. phone-webcam (configuration.nix) does the modprobe through a
+// password-free sudo rule: a pkexec prompt can't use face unlock and failed without asking.
 Singleton {
     id: root
 
     property bool loaded: false
     property bool busy: false
-
-    readonly property string args: "v4l2loopback exclusive_caps=1 card_label=DroidCam"
 
     function refresh(): void {
         probe.running = true;
@@ -25,13 +23,13 @@ Singleton {
         }
         busy = true;
         loader.starting = true;
-        loader.command = ["pkexec", "sh", "-c", `modprobe -d /run/current-system/kernel-modules ${args} || modprobe ${args}`];
+        loader.command = ["sudo", "-n", "/run/current-system/sw/bin/phone-webcam", "on"];
         loader.running = true;
     }
     function stop(): void { // fails while the app still holds the camera; refresh() shows what stuck
         busy = true;
         loader.starting = false;
-        loader.command = ["pkexec", "modprobe", "-r", "v4l2loopback"];
+        loader.command = ["sudo", "-n", "/run/current-system/sw/bin/phone-webcam", "off"];
         loader.running = true;
     }
 
