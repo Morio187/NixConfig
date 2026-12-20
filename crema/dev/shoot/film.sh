@@ -6,4 +6,4 @@ export SHOT=${SHOT:-/tmp/crema-shots-film} DEV=${DEV:-/tmp/crema-dev-film} PROBE
 rm -rf $SHOT $SHOT_FILM; mkdir -p $SHOT_FILM; python3 $H/prep.py
 id=$LOOK; [ "$LOOK" = house ] && id=""
 SHOT_FILM=$SHOT_FILM bash $H/shoot.sh $W $SECS pref "cafeTheme|\"$id\"" wait 3 "$@" 2>&1 | grep -E "TypeError|ReferenceError" | head -3
-python3 $H/filmstrip.py $SHOT_FILM $W "$OUT"
+python3 $H/filmstrip.py $SHOT_FILM ${WIN:-$W} "$OUT"  # WIN: the probe's window name when it is not the part's (control -> office)

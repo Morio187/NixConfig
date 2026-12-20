@@ -67,6 +67,8 @@ Rectangle {
             Txt {
                 Layout.fillWidth: true
                 text: root.names[root.level - 1]
+                fontSizeMode: Text.HorizontalFit // as QuickToggle: shrink a little before eliding
+                minimumPixelSize: Math.max(9, Theme.size.body - 3)
                 font.pixelSize: Theme.size.body
                 font.weight: Font.Medium
             }

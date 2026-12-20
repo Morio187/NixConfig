@@ -74,6 +74,9 @@ Tap {
                 Layout.fillWidth: true
                 text: root.title
                 color: root.fg
+                // a wide world face shrinks a long title a little before it elides ("Do not dis…")
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: Math.max(9, Theme.size.body - 3)
                 font.pixelSize: Theme.size.body
                 font.weight: Font.Medium
             }
