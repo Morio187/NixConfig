@@ -136,24 +136,34 @@ Item {
 
     // how the parts move to the next step's targets
     property int dur: 200
-    property var curve: Theme.anim.curve
+    property var curve: pose
     property bool linear: false
+    // a body eases in and out of a pose (a UI curve snaps there and drifts); a stepped world keeps its steps
+    readonly property var pose: Theme.world?.steps ? Theme.anim.curve : [0.42, 0, 0.2, 1, 1, 1]
+    // Named exception (DESIGN.md, Motion): a step may take up to 910 ms, so a stretch or a yawn builds; Less motion still snaps it
+    readonly property int longest: Theme.anim.slow * 3.25
     component Move: NumberAnimation {
-        duration: root.dur
+        property real lag: 1 // the ears and the tail trail the body, the head a little: follow-through
+        duration: root.dur * lag
         easing.type: root.linear ? Easing.Linear : Easing.BezierSpline
         easing.bezierCurve: root.curve
     }
     Behavior on bx { Move {} }
     Behavior on by { Move {} }
     Behavior on rot { Move {} }
-    Behavior on face { Move {} }
+    Behavior on face {
+        SequentialAnimation {
+            PauseAnimation { duration: root.dur / 2 }
+            PropertyAction {}
+        }
+    }
     Behavior on sx { Move {} }
     Behavior on sy { Move {} }
-    Behavior on hx { Move {} }
-    Behavior on hy { Move {} }
-    Behavior on hr { Move {} }
-    Behavior on earL { Move {} }
-    Behavior on earR { Move {} }
+    Behavior on hx { Move { lag: 1.12 } }
+    Behavior on hy { Move { lag: 1.12 } }
+    Behavior on hr { Move { lag: 1.12 } }
+    Behavior on earL { Move { lag: 1.35 } }
+    Behavior on earR { Move { lag: 1.35 } }
     Behavior on look { Move {} }
     Behavior on lookY { Move {} }
     Behavior on mouth { Move {} }
@@ -167,9 +177,9 @@ Item {
     Behavior on fb { Move {} }
     Behavior on feet { Move {} }
     Behavior on feetO { Move {} }
-    Behavior on tailUp { Move {} }
-    Behavior on tail { Move {} }
-    Behavior on flick { Move {} }
+    Behavior on tailUp { Move { lag: 1.3 } }
+    Behavior on tail { Move { lag: 1.45 } }
+    Behavior on flick { Move { lag: 1.45 } }
     Behavior on stand { Move {} }
     Behavior on stride { Move {} }
     Behavior on wing { Move {} }
@@ -207,9 +217,9 @@ Item {
             return;
         }
         const s = steps[at++];
-        dur = Math.min(s.d ?? Theme.anim.normal, Theme.anim.slow);
+        dur = Math.min(s.d ?? Theme.anim.normal, root.longest);
         linear = s.e === "lin";
-        curve = s.e === "in" ? Theme.anim.exit : s.e === "over" ? Theme.anim.overshoot : Theme.anim.curve;
+        curve = s.e === "in" ? Theme.anim.exit : s.e === "over" ? Theme.anim.overshoot : root.pose;
         for (const k in s)
             if (k !== "d" && k !== "h" && k !== "e")
                 root[k] = s[k];
@@ -234,7 +244,7 @@ Item {
         }
         dur = Theme.anim.slow;
         linear = false;
-        curve = Theme.anim.curve;
+        curve = root.pose;
         for (const k in M.rest)
             if (k !== "p1" && k !== "p2" && !(stay && k === "bx"))
                 root[k] = M.rest[k];
@@ -613,30 +623,26 @@ Item {
             // A bobtail is short, a curly tail curls over the back, a stub is a pompom, a fan is nine tails up at once.
             CatTail {
                 cat: root
-                visible: root.tailKind === "cat"
-                opacity: 1 - root.tailUp
+                visible: root.tailKind === "cat" && root.tailUp < 0.35
                 d: "M26.5 11.5C29.5 15 25 15.6 19 15.6"
             }
             CatTail {
                 cat: root
-                visible: root.tailKind === "cat" && opacity > 0
-                opacity: root.tailUp
-                transform: Rotation { origin.x: 26.5; origin.y: 13; angle: root.tail }
+                visible: root.tailKind === "cat" && root.tailUp >= 0.35
+                transform: Rotation { origin.x: 26.5; origin.y: 13; angle: root.tail + (1 - root.tailUp) * 75 }
                 d: root.upTail
                 tipD: root.upTip
             }
             CatTail {
                 cat: root
-                visible: root.tailKind === "bob"
-                opacity: 1 - root.tailUp
+                visible: root.tailKind === "bob" && root.tailUp < 0.35
                 d: "M26.5 11.5C28.4 12.6 28.2 14 26.6 14.6"
                 tipD: "M27.86 13.24C27.85 13.8 27.4 14.3 26.6 14.6"
             }
             CatTail {
                 cat: root
-                visible: root.tailKind === "bob" && opacity > 0
-                opacity: root.tailUp
-                transform: Rotation { origin.x: 26.5; origin.y: 13; angle: root.tail }
+                visible: root.tailKind === "bob" && root.tailUp >= 0.35
+                transform: Rotation { origin.x: 26.5; origin.y: 13; angle: root.tail + (1 - root.tailUp) * 75 }
                 d: "M26.5 13C28 12.6 28.8 11.6 28.8 10.2"
                 tipD: "M28.21 11.98C28.6 11.5 28.8 10.9 28.8 10.2"
             }
@@ -677,18 +683,17 @@ Item {
                     x: modelData.x
                     y: 12.5
                     width: 2.4
-                    height: 6.5
+                    height: 6.5 * root.stand
                     radius: 1.2
                     color: modelData.c
                     antialiasing: true
-                    opacity: root.stand
-                    visible: opacity > 0
+                    visible: root.stand > 0.02
                     transformOrigin: Item.Top
                     rotation: (root.gallop ? modelData.g : modelData.s) * root.stride
                     Rectangle { // a sock
-                        y: parent.height - 2.2
+                        y: parent.height - height
                         width: parent.width
-                        height: 2.2
+                        height: Math.min(2.2, parent.height)
                         radius: 1.1
                         color: root.lk.sock
                         antialiasing: true
@@ -755,7 +760,8 @@ Item {
                 height: 2.6
                 radius: 1.3
                 color: root.lk.paw
-                opacity: root.feetO * (1 - root.stand)
+                opacity: root.feetO * (1 - root.pawO)
+                visible: root.stand < 0.5
             }
             Rectangle {
                 x: 6.6 + root.feet
@@ -764,7 +770,8 @@ Item {
                 height: 2.6
                 radius: 1.3
                 color: root.lk.paw
-                opacity: root.feetO * (1 - root.stand)
+                opacity: root.feetO
+                visible: root.stand < 0.5
             }
 
             // the head, resting on its paws
@@ -835,14 +842,24 @@ Item {
                 width: 3.2
                 height: root.reach
                 radius: 1.6
-                color: root.lk.paw
-                border.width: 0.7
-                border.color: root.dark
+                color: root.tint(root.lk.legs[0])
+                border.width: 0.45
+                border.color: root.shade
                 antialiasing: true
                 opacity: root.pawO
                 visible: opacity > 0
                 rotation: root.paw
                 transformOrigin: Item.Top
+                Rectangle { // the toe
+                    y: parent.height - height
+                    width: parent.width
+                    height: Math.min(2.6, parent.height)
+                    radius: 1.6
+                    color: root.lk.paw
+                    border.width: 0.45
+                    border.color: root.shade
+                    antialiasing: true
+                }
             }
         }
     }

@@ -69,7 +69,7 @@ const moves = [
         { d: 70, p1s: 1.8, p1o: 0, sy: 1 }, { eyes: "winkL", d: 0, h: 700 }, { eyes: "shut", d: 0, h: 200 }] },
     { n: "Zzz", s: [put("p1", "z", 1, 9, 0.6), { d: 280, p1o: 1, p1x: -1, p1y: 7.5 }, { d: 280, p1x: -3, p1y: 6, p1s: 0.8 },
         put("p2", "z", 1, 9, 0.8), gone("p1", -5, 4), { d: 280, p2o: 1, p2x: -1, p2y: 7 }, { d: 280, p2x: -4, p2y: 5, p2s: 1 }, gone("p2", -7, 3)] },
-    { n: "deep sigh", s: [{ d: 280, sy: 1.08, sx: 0.98, h: 250 }, { d: 280, sy: 0.95, sx: 1.01 }, { d: 280, sy: 1, h: 400 }] },
+    { n: "deep sigh", s: [{ d: 650, sy: 1.08, sx: 0.98, h: 250 }, { d: 550, sy: 0.95, sx: 1.01 }, { d: 280, sy: 1, h: 400 }] },
     { n: "shivers", when: c => c.cold, s: [{ d: 120, earL: -20, earR: 20, sx: 0.95 }].concat(R(8, [{ d: 70, rot: 1 }, { d: 70, rot: -1 }]), [{ d: 120, rot: 0, h: 800 }]) },
     { n: "paw over its eyes", s: [{ d: 0, paw: 100, pawX: 4.5, pawY: -1, reach: 5.5 }, { d: 200, pawO: 1, h: 2800 }] },
     // ---- awake and watching ----
@@ -78,7 +78,7 @@ const moves = [
     { n: "startled by nothing", s: [{ d: 70, eyes: "wide", by: -2, earL: -30, earR: 30, sx: 1.08, sy: 1.1 }, { d: 200, by: 0, h: 900 }, { d: 200, sx: 1, sy: 1, earL: 0, earR: 0, eyes: "open", h: 600 }, { eyes: "half", d: 0, h: 500 }] },
     { n: "head tilt", s: [{ eyes: "open", d: 200, hr: 14, earL: 10, earR: -15, h: 300 }, put("p1", "q", 0, 7, 0.8), { d: 200, p1o: 1, p1y: 6, h: 1100 }, { d: 200, p1o: 0, hr: 0, h: 300 }] },
     // ---- grooming ----
-    { n: "big yawn", s: [{ d: 280, hy: -2, hr: -10, earL: -25, earR: 25, mouth: 1.2, tongue: 1, sy: 1.05, h: 900 }, { d: 200, mouth: 0, tongue: 0, hr: 0, hy: 0, sy: 1, earL: 0, earR: 0 }, { d: 70, tongue: 1, mouth: 0.3 }, { d: 120, tongue: 0, mouth: 0 }] },
+    { n: "big yawn", s: [{ d: 450, hy: -1, hr: -5, earL: -12, earR: 12, mouth: 0.45, sy: 1.03, eyes: "squint" }, { d: 420, hy: -2, hr: -10, earL: -25, earR: 25, mouth: 1.2, tongue: 1, sy: 1.05, h: 650 }, { d: 200, mouth: 0, tongue: 0, hr: 0, hy: 0, sy: 1, earL: 0, earR: 0 }, { d: 70, tongue: 1, mouth: 0.3 }, { d: 120, tongue: 0, mouth: 0 }] },
     { n: "licks a paw", s: [{ d: 0, paw: 125, pawX: 2.5, pawY: 2, reach: 5.5 }, { d: 200, pawO: 1, hy: -1.5, eyes: "half" }].concat(R(4, [{ d: 120, mouth: 0.3, tongue: 1, hr: -5 }, { d: 120, mouth: 0, tongue: 0, hr: 0 }])) },
     { n: "washes its face", s: [{ d: 0, paw: 125, pawX: 2.5, pawY: 2, reach: 5.5 }, { d: 200, pawO: 1, hy: -1.5, eyes: "shut" }].concat(R(3, [{ d: 200, paw: 160, pawY: -1, hr: -8 }, { d: 200, paw: 120, pawY: 2, hr: 4 }])) },
     { n: "washes behind an ear", s: [{ d: 0, paw: 150, pawX: 3, pawY: 0, reach: 6 }, { d: 200, pawO: 1, hy: -1, hr: -10, eyes: "squint" }].concat(R(4, [{ d: 120, paw: 175, earL: -25 }, { d: 120, paw: 150, earL: 0 }])) },
@@ -88,15 +88,15 @@ const moves = [
     { n: "shakes itself off", s: [{ eyes: "squint", d: 0 }].concat(R(6, [{ d: 70, rot: -3, sx: 1.03, earL: -20 }, { d: 70, rot: 3, sx: 0.97, earR: 20 }]), [{ d: 120, rot: 0, sx: 1, earL: 0, earR: 0, eyes: "open", h: 400 }]) },
 
     // ---- stretches and poses ----
-    { n: "stretch", s: [{ eyes: "open", d: 280, sx: 1.18, sy: 0.8, hy: -2, hx: -3, feet: -7, h: 1100 }, { d: 280, sx: 1, sy: 1, hy: 0, hx: 0, feet: 0, h: 500 }] },
-    { n: "arches its back", s: [{ eyes: "open", d: 280, sy: 1.25, sx: 0.92, hy: 0.6, earL: -10, earR: 10, flick: 15, h: 1200 }] },
-    { n: "loaf", s: [{ d: 280, feetO: 0, sx: 0.94, sy: 1.06, hy: -0.5, eyes: "half", h: 3500 }] },
-    { n: "flops on its side", s: [{ d: 280, rot: -6, sy: 0.88, sx: 1.06, hr: -28, hy: 1, earL: -20, h: 2500 }] },
+    { n: "stretch", s: [{ eyes: "squint", d: 120, sx: 0.97, sy: 1.03 }, { eyes: "open", d: 750, sx: 1.18, sy: 0.8, hy: -2, hx: -3, feet: -7, h: 500 }, { d: 280, sx: 1.21, feet: -7.6, eyes: "squint", h: 250 }, { d: 600, sx: 1, sy: 1, hy: 0, hx: 0, feet: 0, eyes: "open", h: 400 }] },
+    { n: "arches its back", s: [{ eyes: "open", d: 550, sy: 1.25, sx: 0.92, hy: 0.6, earL: -10, earR: 10, flick: 15, h: 1200 }] },
+    { n: "loaf", s: [{ d: 450, feetO: 0, sx: 0.94, sy: 1.06, hy: -0.5, eyes: "half", h: 3500 }] },
+    { n: "flops on its side", s: [{ d: 160, sy: 1.04, hy: -0.5 }, { d: 420, e: "in", rot: -6, sy: 0.88, sx: 1.06, hr: -28, hy: 1, earL: -20, h: 2500 }] },
     { n: "circles, settles", s: [{ eyes: "open", d: 0 }].concat(R(2, [{ d: 200, face: -1 }, { d: 200, face: 1 }]), [{ d: 280, sy: 0.94, eyes: "half", h: 300 }, { d: 200, sy: 1 }]) },
     { n: "reaches a paw out", s: [{ d: 0, paw: 70, reach: 8 }, { d: 200, pawO: 1, paw: 80, eyes: "half" }, { d: 280, paw: 88, pawX: -1, h: 700 }, { d: 200, paw: 75, pawX: 0 }] },
-    { n: "downward cat", s: [{ eyes: "open", d: 280, sy: 1.2, sx: 1.05, hy: 1, hx: -2, feet: -4, earL: -10, h: 1000 }] },
-    { n: "sprawls", s: [{ d: 280, sx: 1.25, sy: 0.86, feet: -5, hx: -3, hy: 0.8, hr: -6, eyes: "happy", h: 3000 }] },
-    { n: "sits up", s: [{ eyes: "open", d: 280, sy: 1.18, sx: 0.86, hy: -3, hx: 2, feet: 2, h: 2500 }] },
+    { n: "downward cat", s: [{ eyes: "open", d: 600, sy: 1.2, sx: 1.05, hy: 1, hx: -2, feet: -4, earL: -10, h: 1000 }] },
+    { n: "sprawls", s: [{ d: 600, sx: 1.25, sy: 0.86, feet: -5, hx: -3, hy: 0.8, hr: -6, eyes: "happy", h: 3000 }] },
+    { n: "sits up", s: [{ eyes: "open", d: 160, sy: 0.96, hy: 0.5 }, { d: 450, sy: 1.18, sx: 0.86, hy: -3, hx: 2, feet: 2, h: 2500 }] },
     { n: "sunbathes", when: c => c.day && c.weather === "clear", s: [put("p1", "sparkle", 20, 5, 0.6), { d: 280, p1o: 1, eyes: "happy", sx: 1.1, sy: 0.9, h: 300 }, { d: 280, p1s: 0.9, p1x: 22, h: 600 }, { d: 280, p1o: 0, h: 1800 }] },
     { n: "melts", s: [{ d: 280, sy: 0.8, sx: 1.15, hy: 1.5, hr: -8, h: 400 }, { d: 280, sy: 0.68, sx: 1.25, hy: 2.5, eyes: "happy", h: 2500 }] },
     // ---- play ----
@@ -1179,7 +1179,7 @@ function check() {
                     bad.push(m.n + ": prop " + s[k]);
                 else if (typeof s[k] === "number" && !isFinite(s[k]))
                     bad.push(m.n + ": " + k + " NaN");
-                if ((s.d ?? 200) > 280)
+                if ((s.d ?? 200) > 910) // the cat's ceiling (CafeCat.longest)
                     bad.push(m.n + ": " + s.d + " ms");
                 if (k === "bx" && m.r && (s.bx < -m.r - 16 || s.bx > 4))
                     bad.push(m.n + ": bx " + s.bx);
@@ -1193,7 +1193,7 @@ function check() {
     for (const t of ["rise", "rain", "toss", "orbit", "pop"])
         for (const s of reward({ t, p: "heart" }))
             for (const k in s)
-                if (!(k in rest) && k !== "d" && k !== "h" && k !== "e" || (s.d ?? 200) > 280 || (/^p[12]y$/.test(k) && s[k] < 2))
+                if (!(k in rest) && k !== "d" && k !== "h" && k !== "e" || (s.d ?? 200) > 910 || (/^p[12]y$/.test(k) && s[k] < 2))
                     bad.push("reward " + t + ": " + k + " " + s[k]);
     if (moves.length !== 64)
         bad.push(moves.length + " moves, not 64");
