@@ -6,7 +6,8 @@ import qs.services as Svc // bare State would be QtQuick's State type
 import qs.modules.control
 import "../../theme/Themes.js" as Themes
 
-// The whole shell in other colours, day and night, bought with beans; apps keep the coffee colours.
+// The whole shell in other colours, day and night, bought with beans; apps keep the coffee colours. Most themes are
+// whole worlds (Themes.js worlds): their cards preview its shape, face, texture, emblem and money.
 // Once bought a theme is yours to wear or take off; the house roast is always there.
 ColumnLayout {
     id: root
@@ -50,8 +51,8 @@ ColumnLayout {
                 x: 12
                 y: 12
                 spacing: 6
-                Swatch { p: Object.assign({}, root.house.latte, card.modelData.latte) }
-                Swatch { p: Object.assign({}, root.house.espresso, card.modelData.espresso) }
+                Swatch { p: Object.assign({}, root.house.latte, card.modelData.latte); w: Themes.worldOf(card.modelData.id) }
+                Swatch { p: Object.assign({}, root.house.espresso, card.modelData.espresso); w: Themes.worldOf(card.modelData.id); dark: true }
             }
             ColumnLayout {
                 id: info
@@ -75,7 +76,7 @@ ColumnLayout {
                 // what it changes besides the colours
                 Txt {
                     Layout.fillWidth: true
-                    readonly property var extras: [card.modelData.icons ? "its own icons" : "", card.modelData.motion ? card.modelData.motion + " motion" : "", card.modelData.idle ? "cat move “" + card.modelData.idle + "”" : ""].filter(x => x)
+                    readonly property var extras: (Themes.worldOf(card.modelData.id).props ? ["its own icons, cursor, money and motion"] : [card.modelData.icons ? "its own icons" : "", card.modelData.motion ? card.modelData.motion + " motion" : ""]).concat([card.modelData.idle ? "cat move “" + card.modelData.idle + "”" : ""]).filter(x => x)
                     visible: extras.length > 0
                     text: "With " + extras.join(" · ")
                     color: Theme.c.accent

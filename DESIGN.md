@@ -307,6 +307,36 @@ Motion is fast and never delays input. The tokens are tap 70 ms, fast 120, norma
 
 **Named exception: the reel.** Opening a tin spins a reel of skin cards for 5 s on easeOutQuint, in the wardrobe and in the café club (`crema/modules/bar/TinReel.qml`, one component for both). The skin is drawn first; the reel is built around it: 48 cards of 76 px (a 6 px gap), fillers drawn from the same tin, the winner at card 45, and the stop lands at a random point inside its middle 70 %. Each card is `raised` tinted with its tier colour, the cat at 2.1× (still, no effects; only the winner shows its shine), and a 4 px tier band at its foot. A brass 2 px marker with a notch at each end marks the centre; both ends fade into the surface over 48 px. A click anywhere or Escape jumps straight to the result.
 
+## Theme worlds
+
+44 of the café themes are whole worlds, not recolours (`crema/theme/Themes.js` `worlds`, `own`, `props`). A world
+changes the shell's shape, type, texture, icons, cursor, motion and things; a key a world leaves out keeps the house
+look, and the house look (`Prefs.cafeTheme` "") never changes. Theme switching is instant and reversible.
+
+- **Tokens** (`Theme.world`, merged over `house` by `Themes.worldOf`): `round` (corners × the house radius), `border`,
+  `bevel`, `solid`, `display` / `ui` (fonts from nixpkgs, open licence), `caps`, `track`, `weight`, `slant`, `sizes` (pixel
+  faces), `texture` (a still tile on every panel, `theme/textures/<id>-latte|espresso.svg`, written by `dev/worlds.py`),
+  `trim` ("double" or a strip along popups' feet), `glyphs` (the icon set), `pixel`, `tint`, `cursor`, `steps` (stepped
+  motion), `shadow` ("hard" offset block), `press` ("drop"), `edge` (ticket ends: zig, crenel, tractor, straight),
+  `enter` (`Arrive.qml`), `signature` (the ticket's exit, `modules/notifs/Exits.qml`), `frame` (app tiles, `AppFrame.qml`),
+  `pip` (the bar's workspace marker, `WorldPip.qml`), `pieces` (extra colours), and an `own` latte/espresso palette.
+- **Icon sets** (`theme/glyphs/Glyphs.js`): every set is the same drawings (`blocks.js`, 8-cell grid) put through one
+  render style: cell, scan, tile, voxel, dither, dot, lean, trace, outline, seam, chamfer, hatch, diamond, blade, bead,
+  stitch, pane, bulb, lace, puff, drip, lattice, nib, bubble, round, grain, leaf, brush, droplet, pebble, patch, facet,
+  rope, polyp, wave, flake, sprinkle, bean, staple, heart, tuft, stud, bauble, piping. `node dev/glyphs.js` writes the SVGs.
+- **Props** (`Themes.js` `props`, `Theme.prop(slot)`, `Theme.money(n)`): each world's own objects stand in for the coffee:
+  an emblem (the bar's cup, the cup icon, the window pour), a tool (the hot cup), something that holds a charge (battery,
+  brew timer), its money (beans' name and glyph) and the Back office gauges. They are `prop_*` drawings in `blocks.js`,
+  homage drawn in code: no logos, traced art or faces. `PropFill.qml` fills one to a level. The café counter and its bar
+  button stay a café; the save counts beans whatever a world calls them.
+- **Motion**: entries ≤ 280 ms on Theme tokens, exits ≤ 280 ms, a world's signature moves once per event and never loops;
+  Less motion (`Theme.pace` 0) makes them instant.
+- **Cursors** (`cursors-crema/build.py`): `crema-<cursor>-latte|espresso`, every standard shape, painted cell by cell;
+  `Theme.applyCursor` sets them with `hyprctl setcursor` and restores the house cursor.
+- **Checks**: `dev/tests/props-test.js` lists every world's objects and every drawn shape outside the counter with how a
+  world themes it (prop, glyph, world, palette); `glyph-test.js` the icon gaps; shots of every world, day and night, in
+  `crema/dev/shots/themes/<id>/`.
+
 ## Windows & apps
 
 App windows stand on the same counter as the shell panels. They all follow `caelestia scheme set`, so the latte/espresso switch reaches them too.
