@@ -82,8 +82,10 @@ Singleton {
         printErrors: false
         onLoaded: {
             try {
-                root.days = JSON.parse(text()) ?? {};
-            } catch (e) {
+                root.days = ST.clean(JSON.parse(text()));
+            } catch (e) { // unreadable: kept aside as screentime.json.broken before the next save writes over it
+                if (text().trim())
+                    Quickshell.execDetached(["cp", "-f", root.file, root.file + ".broken"]);
                 root.days = {};
             }
             root.loaded = true;

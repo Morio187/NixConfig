@@ -15,6 +15,18 @@ function add(days, d, app, secs) {
     return days;
 }
 
+// What the file held, kept only where it has the shape above: a hand-edited or odd file can't stop the counting.
+function clean(d) {
+    const out = {};
+    if (d && typeof d === "object" && !Array.isArray(d))
+        for (const [k, day] of Object.entries(d))
+            if (/^\d{4}-\d\d-\d\d$/.test(k) && day && typeof day === "object" && !Array.isArray(day))
+                for (const [app, s] of Object.entries(day))
+                    if (Number.isFinite(s) && s >= 0)
+                        (out[k] = out[k] ?? {})[app] = s;
+    return out;
+}
+
 // Today and the keep - 1 days before it stay.
 function prune(days, today, keep) {
     const from = key(new Date(today.getFullYear(), today.getMonth(), today.getDate() - keep + 1));

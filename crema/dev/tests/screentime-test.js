@@ -1,5 +1,5 @@
 const fs = require("fs"), assert = require("assert");
-const S = new Function(fs.readFileSync(__dirname + "/../../services/ScreenTime.js", "utf8").replace(".pragma library", "") + ";return {key,add,prune,total,week,top,span}")();
+const S = new Function(fs.readFileSync(__dirname + "/../../services/ScreenTime.js", "utf8").replace(".pragma library", "") + ";return {key,add,clean,prune,total,week,top,span}")();
 
 const today = new Date(2026, 11, 19, 15, 30);
 assert.strictEqual(S.key(today), "2026-12-19");
@@ -12,6 +12,13 @@ S.add(days, today, "firefox", 60.04);
 S.add(days, today, "kitty", 30);
 S.add(days, today, "kitty", -300);
 assert.deepStrictEqual(days, { "2026-12-19": { firefox: 120, kitty: 0 } });
+
+// an odd file: only well-formed days and seconds stay
+assert.deepStrictEqual(S.clean([]), {});
+assert.deepStrictEqual(S.clean(5), {});
+assert.deepStrictEqual(S.clean(null), {});
+assert.deepStrictEqual(S.clean({ "2026-12-18": { code: 3600, bad: "z", neg: -3 }, "2026-12-19": 5, x: { a: 1 }, "2026-12-17": [] }), { "2026-12-18": { code: 3600 } });
+assert.deepStrictEqual(S.clean({ "2026-12-19": { firefox: 120, kitty: 0 } }), { "2026-12-19": { firefox: 120, kitty: 0 } });
 
 // 30 days kept: today and the 29 before; a month edge on the way
 for (let i = 0; i < 40; i++)
