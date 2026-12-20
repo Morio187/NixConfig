@@ -9,6 +9,7 @@ for (const m of fs.readFileSync(path.join(dir, "Glyphs.js"), "utf8").matchAll(/^
     sets[m[1]] = new Function(strip(path.join(dir, m[1] + ".js")) + "; return { grid, g };")();
 const G = new Function("SETS", strip(path.join(dir, "Glyphs.js")).replace(/^var sets = .*$/m, "var sets = SETS;")
     + "; return { has, shape, appKind, apps };")(sets);
+delete sets.paint; // the painted props' one-colour layers (Glyphs.paintLayers): made at run time, not a set to check
 
 // every glyph: only # and ., at most 12 rows, rows of one width, and an SVG written for it
 for (const [set, s] of Object.entries(sets)) // blocks, and rain, which Glyphs.js derives from it

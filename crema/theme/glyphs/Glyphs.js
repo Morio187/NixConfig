@@ -125,6 +125,86 @@ var styles = {
     piping: { smooth: true } // a piped rosette per cell: an eight-pointed star of cream
 };
 
+// ---- painted props: a prop drawn in its own colours as crisp cells (the bar's workspace markers), from its plain
+// drawing and a short spec: c the body, o an outline on the cells at its edge, t [rows, colour] a band from the top
+// (a donut's frosting, a cherry's stalk), d colours sprinkled over the band (or the body), h one lit cell top left.
+// paintLayers(name) splits it into one-colour drawings (set "paint") that PixelGlyph stacks.
+var paints = {
+    prop_donut: { c: "#d8a060", t: [4, "#f27fb2"], d: ["#3f8fe0", "#f2d13a", "#5cc25c", "#ffffff"] },
+    prop_coin: { c: "#f2c230", o: "#a8740c", h: "#fff2b0" },
+    prop_emerald: { c: "#2fbf5f", o: "#0f6e30", h: "#b8ffd4" },
+    prop_grass: { c: "#8a5a30", t: [2, "#5ab040"], d: ["#6c4420"] },
+    prop_ball: { c: "#f4f4f4", t: [4, "#e23a3a"], o: "#24242a" },
+    prop_cherry: { c: "#d4223a", t: [3, "#3f9a3f"], h: "#ffb0b8" },
+    prop_ring: { c: "#f2c21e", o: "#a07000", h: "#fff2a0" },
+    prop_disc: { c: "#3fe2ff", o: "#0f6a86" },
+    prop_origami: { c: "#f2f0e2", o: "#8c8a78" },
+    prop_ccube: { c: "#c4ccd4", o: "#5c646c", d: ["#f070b0"] },
+    prop_flux: { c: "#c8ccd4", o: "#5a5e66", d: ["#ffd23c"] },
+    prop_sprout: { c: "#52c252", o: "#1f6e1f" },
+    prop_xwing: { c: "#dcdce4", o: "#6c6c7c", d: ["#e24040"] },
+    prop_tie: { c: "#767e8e", o: "#2c2c3a" },
+    prop_communicator: { c: "#e2c25e", o: "#7c5c1c" },
+    prop_towel: { c: "#4a8fd2", t: [2, "#f2f2f2"] },
+    prop_policebox: { c: "#1f4fa0", t: [2, "#121a26"], h: "#f2f2f2" },
+    prop_waffle: { c: "#e2a24e", o: "#8c4c1c" },
+    prop_cello: { c: "#a2521e", o: "#4c1e0c" },
+    prop_wisp: { c: "#a8f2e2", o: "#3c9c8c" },
+    prop_slime: { c: "#82e23e", o: "#2c7c0c" },
+    prop_pie: { c: "#c21e32", t: [3, "#e2b06e"] },
+    prop_goblet: { c: "#e2c24e", o: "#7c5c0c" },
+    prop_flask: { c: "#3ec270", t: [3, "#d2e2ea"] },
+    prop_door: { c: "#3e9e3e", o: "#1c4c1c", d: ["#f2c230"] },
+    prop_spice: { c: "#f2902e", o: "#8c4c0c" },
+    prop_rupee: { c: "#2ec24e", o: "#0c6a1e", h: "#c2ffd2" },
+    prop_token: { c: "#e2b23e", o: "#7c5c0c" },
+    prop_acorn: { c: "#c28040", t: [3, "#7a4e2c"] },
+    prop_bellbag: { c: "#e2d292", o: "#7c6040", d: ["#f2c230"] },
+    prop_parsnip: { c: "#f2e2b2", t: [2, "#4ea040"] },
+    prop_amber: { c: "#f2a21e", o: "#8c4c0c", d: ["#4c2c0c"] },
+    prop_fish: { c: "#f2701e", o: "#7c2c0c", d: ["#ffffff"] },
+    prop_spiral: { c: "#3ea262", o: "#0c5230" },
+    prop_snow: { c: "#e2f4ff", o: "#5c8cc2" },
+    prop_bigmug: { c: "#e2702e", o: "#7c2c0c" },
+    prop_stapler: { c: "#c22e2e", o: "#5c0c0c" },
+    prop_heel: { c: "#f25ea2", o: "#8c1e52" },
+    prop_paw: { c: "#c2803e", o: "#6c3c0c" },
+    prop_rocket: { c: "#e2e2ea", t: [2, "#e24040"], o: "#5c5c6c" },
+    prop_balloon: { c: "#e2403e", o: "#7c0c0c", h: "#ffb2b2" },
+    prop_cheese: { c: "#f2d23e", o: "#a2820c", d: ["#c2a21e"] },
+    prop_pill: { c: "#e23a3a", h: "#ffb2a2" }
+};
+sets.paint = { grid: 8, g: {}, render: "cell" };
+var painted = {};
+function paintLayers(name) {
+    if (name in painted)
+        return painted[name];
+    var sp = paints[name], r = rows("blocks", name);
+    if (!sp || !r)
+        return painted[name] = [];
+    var on = function (x, y) { return y >= 0 && y < r.length && x >= 0 && x < r[y].length && r[y][x] === "#"; };
+    var layer = {}, order = [], put = function (col, x, y) {
+        if (!layer[col]) { layer[col] = r.map(function (row) { return row.replace(/./g, "."); }); order.push(col); }
+        layer[col][y] = layer[col][y].slice(0, x) + "#" + layer[col][y].slice(x + 1);
+    };
+    var dot = 0, lit = false;
+    for (var y = 0; y < r.length; y++)
+        for (var x = 0; x < r[y].length; x++) {
+            if (!on(x, y)) continue;
+            var edge = !on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1);
+            var band = sp.t && y < sp.t[0];
+            var col = sp.o && edge ? sp.o : band ? sp.t[1] : sp.c;
+            if (!edge && sp.h && !lit) { col = sp.h; lit = true; }
+            else if (!edge && sp.d && (band || !sp.t) && (x * 3 + y * 5) % 4 === 0) col = sp.d[dot++ % sp.d.length];
+            put(col, x, y);
+        }
+    return painted[name] = order.map(function (col, i) {
+        var n = name + "/" + i;
+        sets.paint.g[n] = layer[col].join(" ");
+        return { name: n, color: col };
+    });
+}
+
 var cache = {};
 function rows(set, name) {
     var s = sets[set], src = s && s.g[name];

@@ -4,8 +4,9 @@ import qs.components
 import "../../theme/glyphs/Glyphs.js" as Glyphs
 
 // A theme world's workspace marker: one of the world's own props (Themes.js props.pip, a list rotating by workspace:
-// donuts, rings, sabres, paw prints…) drawn in its icon set. Empty it stands small in the soft ink, with windows full
-// size in ink, focused in the accent, popping past its size and settling like the house bean.
+// donuts, rings, sabres, paw prints…) as crisp pixel art in its own colours (Glyphs.paints), so it reads as the thing
+// at bar size; a prop without colours is drawn in solid cells in ink. Empty it stays the same shape, dimmed (never
+// stippled smaller); with windows it is full strength; focused it pops past its size and settles like the house bean.
 Item {
     id: root
 
@@ -14,26 +15,45 @@ Item {
     property bool occupied: false
     readonly property var list: Theme.world.props?.pip ?? []
     readonly property string glyph: list.length ? list[index % list.length] : ""
-    readonly property bool active: glyph !== "" && Glyphs.has(Theme.world.glyphs, glyph)
+    readonly property bool active: glyph !== "" && Glyphs.has("blocks", glyph)
+    readonly property var layers: active ? Glyphs.paintLayers(glyph) : []
 
     visible: active
     implicitWidth: 16
     implicitHeight: 16
 
-    PixelGlyph {
+    Item {
         anchors.centerIn: parent
-        set: Theme.world.glyphs
-        name: root.active ? root.glyph : "add"
-        heavy: Glyphs.heavy(Theme.world.glyphs, 16)
-        cell: Glyphs.style(Theme.world.glyphs).smooth ? 2 : 2
-        color: root.focused ? Theme.c.accent : root.occupied ? Theme.c.ink : Theme.c.inkSoft
-        scale: root.focused ? 1.12 : root.occupied ? 0.92 : 0.72
+        width: 16
+        height: 16
+        opacity: root.focused || root.occupied ? 1 : 0.42
+        scale: root.focused ? 1.15 : root.occupied ? 1 : 0.9
+        Behavior on opacity { Anim { duration: Theme.anim.fast } }
         Behavior on scale {
             Anim {
                 duration: Theme.anim.normal
                 easing.bezierCurve: root.focused ? Theme.anim.overshoot : Theme.anim.curve
             }
         }
-        Behavior on color { CAnim { duration: Theme.anim.fast } }
+
+        Repeater {
+            model: root.layers
+            PixelGlyph {
+                required property var modelData
+                anchors.centerIn: parent
+                set: "paint"
+                name: modelData.name
+                cell: 2
+                color: modelData.color
+            }
+        }
+        PixelGlyph { // no colours for this prop: solid cells in the ink
+            visible: root.layers.length === 0
+            anchors.centerIn: parent
+            set: "blocks"
+            name: root.active ? root.glyph : "add"
+            cell: 2
+            color: root.focused ? Theme.c.accent : Theme.c.ink
+        }
     }
 }
