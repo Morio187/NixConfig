@@ -74,3 +74,26 @@ if (process.argv.includes("-v"))
         console.log(`${id}: ${SLOTS.map(k => `${k} ${slot(p, k)}`).join(", ")}, money ${p.money[1]} (${p.money[2]})`);
     }
 console.log(`props ok: ${Object.keys(T.worlds).length} worlds, ${Object.keys(shapes).length} drawn shapes`);
+
+// Workspace pips must stand off the bar: the silhouette (the paint's edge layer, inked by PropPip where it would
+// fall under 4.5:1) at 3:1 active, and still 2:1 at the inactive 62 % opacity, in every world, latte and espresso.
+{
+    const G = new Function("Blocks", strip("theme/glyphs/Glyphs.js") + "; return { paintLayers };")({ g: B, grid: 8 });
+    const P = new Function(strip("theme/Themes.js") + "; return byId;")();
+    const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+    const L = c => { const v = c.map(x => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const cr = (a, b) => { const x = L(a), y = L(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const mix = (a, b, t) => a.map((x, i) => x * t + b[i] * (1 - t));
+    const low = [];
+    for (const [id, p] of Object.entries(T.props))
+        for (const mode of ["latte", "espresso"]) {
+            const pal = P[id][mode], bar = rgb(pal.surface.length > 7 ? "#" + pal.surface.slice(3) : pal.surface), ink = rgb(pal.ink.length > 7 ? "#" + pal.ink.slice(3) : pal.ink);
+            for (const g of p.pip) {
+                const edges = G.paintLayers(g).filter(l => l.edge).map(l => rgb(l.color)).map(c => cr(c, bar) < 4.5 ? ink : c);
+                if (!edges.length) continue;
+                const act = Math.min(...edges.map(c => cr(c, bar))), off = Math.min(...edges.map(c => cr(mix(c, bar, 0.62), bar)));
+                if (act < 3 || off < 2) low.push(`${id} ${mode} ${g}: active ${act.toFixed(2)}, inactive ${off.toFixed(2)}`);
+            }
+        }
+    a.deepStrictEqual(low, [], "workspace pips that fade into the bar:\n" + low.join("\n"));
+}

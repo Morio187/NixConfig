@@ -167,6 +167,7 @@ var paints = {
     prop_snow: { c: "#e2f4ff", o: "#5c8cc2" },
     prop_bigmug: { c: "#e2702e", o: "#7c2c0c" },
     prop_stapler: { c: "#c22e2e", o: "#5c0c0c" },
+    prop_ream: { c: "#f4f2ea", t: [2, "#c23030"], o: "#6c6a60" },
     prop_heel: { c: "#f25ea2", o: "#8c1e52" },
     prop_paw: { c: "#c2803e", o: "#6c3c0c" },
     prop_rocket: { c: "#e2e2ea", t: [2, "#e24040"], o: "#5c5c6c" },
@@ -196,12 +197,12 @@ function paintLayers(name) {
             var col = sp.o && edge ? sp.o : band ? sp.t[1] : sp.c;
             if (!edge && sp.h && !lit) { col = sp.h; lit = true; }
             else if (!edge && sp.d && (band || !sp.t) && (x * 3 + y * 5) % 4 === 0) col = sp.d[dot++ % sp.d.length];
-            put(col, x, y);
+            put(edge ? "edge " + col : col, x, y); // the silhouette is its own layer: PropPip inks it where it would vanish
         }
     return painted[name] = order.map(function (col, i) {
         var n = name + "/" + i;
         sets.paint.g[n] = layer[col].join(" ");
-        return { name: n, color: col };
+        return { name: n, color: col.replace("edge ", ""), edge: col.indexOf("edge ") === 0 };
     });
 }
 

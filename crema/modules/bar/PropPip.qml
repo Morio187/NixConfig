@@ -18,6 +18,15 @@ Item {
     readonly property bool active: glyph !== "" && Glyphs.has("blocks", glyph)
     readonly property var layers: active ? Glyphs.paintLayers(glyph) : []
 
+    function lum(c: color): real {
+        const f = v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+    }
+    function contrast(a: color, b: color): real {
+        const x = lum(a), y = lum(b);
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    }
+
     visible: active
     implicitWidth: 16
     implicitHeight: 16
@@ -26,7 +35,7 @@ Item {
         anchors.centerIn: parent
         width: 16
         height: 16
-        opacity: root.focused || root.occupied ? 1 : 0.42
+        opacity: root.focused || root.occupied ? 1 : 0.62
         scale: root.focused ? 1.15 : root.occupied ? 1 : 0.9
         Behavior on opacity { Anim { duration: Theme.anim.fast } }
         Behavior on scale {
@@ -44,7 +53,8 @@ Item {
                 set: "paint"
                 name: modelData.name
                 cell: 2
-                color: modelData.color
+                // the silhouette keeps 4.5:1 on the bar (2:1 still when dimmed): a dark ring on a dark bar is inked instead
+                color: modelData.edge && root.contrast(modelData.color, Theme.c.surface) < 4.5 ? Theme.c.ink : modelData.color
             }
         }
         PixelGlyph { // no colours for this prop: solid cells in the ink

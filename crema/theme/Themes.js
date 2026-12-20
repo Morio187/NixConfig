@@ -460,7 +460,7 @@ const props = {
     letitsnow: { emblem: "prop_snow", tool: "prop_carrot", battery: "prop_gem", money: ["snowflake", "snowflakes", "prop_snow"], pip: ["prop_snow"], counter: "prop_carrot", tray: "prop_snow" },
     donutyellow: { emblem: "prop_donut", tool: "prop_rod", battery: "prop_rod", money: ["dollar", "dollars", "prop_buck"], pip: ["prop_donut"], counter: "prop_rod", tray: "prop_donut" },
     orangecouch: { emblem: "prop_bigmug", tool: "prop_couch", battery: "prop_bigmug", money: ["tip", "tips", "prop_coin"], pip: ["prop_bigmug"], counter: "prop_couch", tray: "prop_bigmug" },
-    papercompany: { emblem: "prop_jelly", tool: "prop_stapler", battery: "prop_stapler", money: ["Schrute buck", "Schrute bucks", "prop_buck"], pip: ["prop_stapler"], counter: "prop_jelly", tray: "prop_typewriter" },
+    papercompany: { emblem: "prop_jelly", tool: "prop_stapler", battery: "prop_stapler", money: ["Schrute buck", "Schrute bucks", "prop_buck"], pip: ["prop_ream"], counter: "prop_jelly", tray: "prop_typewriter" },
     dreamhouse: { emblem: "prop_heel", tool: "prop_car", battery: "prop_perfume", money: ["heart", "hearts", "prop_heart"], pip: ["prop_heel"], counter: "prop_car", tray: "prop_perfume" },
     pride: { emblem: "prop_rock", tool: "prop_tree", battery: "prop_rock", money: ["pawprint", "pawprints", "prop_paw"], pip: ["prop_paw"], counter: "prop_tree", tray: "prop_rock" },
     spaceranger: { emblem: "prop_rocket", tool: "prop_laser", battery: "prop_battery", money: ["battery", "batteries", "prop_battery"], pip: ["prop_rocket"], counter: "prop_laser", tray: "prop_battery" },
