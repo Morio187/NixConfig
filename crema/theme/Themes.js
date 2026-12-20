@@ -311,7 +311,38 @@ const worlds = {
     wilds: { round: 0.8, border: 2, solid: true, display: "Cormorant SC", ui: "Fraunces 9pt", track: 2, weight: 700,
         texture: "map", glyphs: "leaf", cursor: "compass", signature: "slash", edge: "straight", shadow: "hard", enter: "drop",
         frame: "shield", pip: "heart",
-        pieces: ["#2f8a3a", "#e8c040", "#e04a4a", "#4a8ad8", "#8a6a3a", "#f2ecd8"] }
+        pieces: ["#2f8a3a", "#e8c040", "#e04a4a", "#4a8ad8", "#8a6a3a", "#f2ecd8"] },
+    // ---- hand-painted nature ----
+    // a bathhouse at dusk: lacquered red, paper screens, a heavy painted sign face, brush-stroke icons, apps
+    // in paper lanterns; panels rise like steam and a ticket drifts off in it
+    bathhouse: { round: 0.4, border: 2, solid: true, display: "Fraunces 72pt", ui: "Spectral", weight: 900,
+        texture: "shoji", glyphs: "brush", cursor: "lantern", signature: "steam", edge: "straight", enter: "rez",
+        frame: "lantern", pip: "lantern",
+        pieces: ["#c8301e", "#f0c060", "#2a2a2a", "#8ac8c0", "#e8e0d0", "#7a3a28"] },
+    // rain on a big leaf: soft round letters, rain on every panel, droplet icons on leaves, acorns for tables;
+    // a ticket drifts down like a falling leaf
+    forestspirit: { round: 1.8, border: 1, solid: true, display: "Comfortaa", ui: "Nunito", weight: 700,
+        texture: "rain", glyphs: "droplet", cursor: "raindrop", signature: "leaffall", enter: "drop", frame: "leaf",
+        pip: "acorn",
+        pieces: ["#4a9a3a", "#8ab8e0", "#8a6a4a", "#c8a040", "#2f6a2a", "#e8e0c8"] },
+    // an island holiday: chunky friendly letters, sand and shells, pebble icons on name tags, a bell for each
+    // table; a ticket is buried in the sand
+    islandlife: { round: 2, border: 2, solid: true, display: "Shantell Sans", ui: "Lexend Deca", weight: 800,
+        texture: "sand", glyphs: "pebble", cursor: "shovel", signature: "bury", edge: "straight", enter: "pop",
+        frame: "tag", pip: "bell",
+        pieces: ["#6ac08a", "#f2c860", "#7ab8e8", "#f0a0a0", "#c8a070", "#f0f0e0"] },
+    // a valley farm: wooden planks with a bevel, a handwritten sign, icons in tilled rows on a plank board;
+    // a table's crop grows with its use, and a ticket is pulled up like a harvest and tossed in the basket
+    valleyfarm: { round: 0.3, border: 2, bevel: true, solid: true, display: "Dancing Script", ui: "Fraunces 9pt Soft", weight: 700,
+        texture: "planks", glyphs: "patch", pixel: 16, cursor: "can", signature: "harvest", edge: "straight", shadow: "hard",
+        press: "drop", enter: "drop", frame: "plank", pip: "crop",
+        pieces: ["#6aa83a", "#e8c060", "#a8743a", "#d86a3a", "#7ab8e0", "#f0e8d0"] },
+    // an island park in the rain: park-sign capitals, ferns, faceted icons set in amber, eggs for tables;
+    // panels slide in and a ticket shudders with heavy footsteps before it goes
+    islandpark: { round: 0.6, border: 2, solid: true, display: "Oswald", ui: "IBM Plex Sans", caps: true, track: 2, weight: 700,
+        texture: "fern", glyphs: "facet", cursor: "egg", signature: "tremor", edge: "straight", shadow: "hard", enter: "slide",
+        frame: "amber", pip: "egg",
+        pieces: ["#e89020", "#3f7a2a", "#c83a1e", "#e8d050", "#6a5a3a", "#f0ead8"] }
 };
 function worldOf(id) {
     return Object.assign({}, house, worlds[id] ?? {});
@@ -515,7 +546,42 @@ const own = {
                  brass: "#9a8040", cherry: "#b02a2a", sage: "#2a6e30" },
         espresso: { surface: "#0d1410", raised: "#16211a", sunken: "#070c09", ink: "#eef2e4", inkSoft: "#c8d0bc", inkFaint: "#9aa490",
                  accent: "#6ad07a", accentInk: "#062010", accentSoft: "#1e4426", liquid: "#e8c040", foam: "#d8f8d0",
-                 brass: "#8a7a40", cherry: "#ff5a5a", sage: "#6ad07a" } }
+                 brass: "#8a7a40", cherry: "#ff5a5a", sage: "#6ad07a" } },
+    bathhouse: {
+        latte: { surface: "#f5eee2", raised: "#fcf8f0", sunken: "#e8dece", ink: "#22150e", inkSoft: "#43302a", inkFaint: "#58443c",
+                 accent: "#b0261a", accentInk: "#fff4ee", accentSoft: "#f2c2b8", liquid: "#2a7a72", foam: "#ffffff",
+                 brass: "#8a4a30", cherry: "#b0261a", sage: "#2f6a4a" },
+        espresso: { surface: "#160c0a", raised: "#22120f", sunken: "#0c0605", ink: "#f6ebe0", inkSoft: "#d6c6b8", inkFaint: "#a8968a",
+                 accent: "#ff6a4a", accentInk: "#200602", accentSoft: "#4a1a10", liquid: "#8ac8c0", foam: "#ffd8c8",
+                 brass: "#7a3a28", cherry: "#ff6a5a", sage: "#7ac09a" } },
+    forestspirit: {
+        latte: { surface: "#edf3ec", raised: "#f7faf6", sunken: "#dce7da", ink: "#142018", inkSoft: "#2e4034", inkFaint: "#425446",
+                 accent: "#2f6a2a", accentInk: "#f2fff0", accentSoft: "#c4e2bc", liquid: "#2a5a8a", foam: "#ffffff",
+                 brass: "#6a7a66", cherry: "#b3261e", sage: "#2f6a2a" },
+        espresso: { surface: "#0c140f", raised: "#141f18", sunken: "#060b08", ink: "#e8f2ea", inkSoft: "#c0d2c4", inkFaint: "#90a696",
+                 accent: "#8ad08a", accentInk: "#0a200c", accentSoft: "#20441f", liquid: "#8ab8e0", foam: "#d8f8d8",
+                 brass: "#4a5a48", cherry: "#ff7a6a", sage: "#8ad08a" } },
+    islandlife: {
+        latte: { surface: "#f2f5e8", raised: "#fbfcf4", sunken: "#e2e8d4", ink: "#182418", inkSoft: "#34443a", inkFaint: "#48584c",
+                 accent: "#1f7a4a", accentInk: "#f0fff6", accentSoft: "#c0e8d0", liquid: "#a07a10", foam: "#ffffff",
+                 brass: "#8a9a70", cherry: "#b3261e", sage: "#1f7a4a" },
+        espresso: { surface: "#0e1618", raised: "#162226", sunken: "#080e10", ink: "#eef6f0", inkSoft: "#c6d6cc", inkFaint: "#96aa9e",
+                 accent: "#7ad8a8", accentInk: "#082014", accentSoft: "#1a4430", liquid: "#f2c860", foam: "#d8fff0",
+                 brass: "#4a6a60", cherry: "#ff7a6a", sage: "#7ad8a8" } },
+    valleyfarm: {
+        latte: { surface: "#f4ecd8", raised: "#fbf6e8", sunken: "#e6dcc2", ink: "#241a0e", inkSoft: "#45382a", inkFaint: "#5a4c3c",
+                 accent: "#5a6a10", accentInk: "#fafff0", accentSoft: "#dfe6b0", liquid: "#a0561a", foam: "#ffffff",
+                 brass: "#8a6a40", cherry: "#a8361e", sage: "#3f6a1a" },
+        espresso: { surface: "#15120c", raised: "#211c13", sunken: "#0c0a06", ink: "#f2ead6", inkSoft: "#d2c8ae", inkFaint: "#a69c84",
+                 accent: "#c8d050", accentInk: "#1a1e04", accentSoft: "#3e4214", liquid: "#d88a3a", foam: "#f0f8c8",
+                 brass: "#7a5a36", cherry: "#ff6a4a", sage: "#8ac85a" } },
+    islandpark: {
+        latte: { surface: "#eef0e2", raised: "#f8f9f0", sunken: "#dee2cc", ink: "#1a1e10", inkSoft: "#363c2a", inkFaint: "#4a503c",
+                 accent: "#9a5200", accentInk: "#fff8ea", accentSoft: "#f2d6a8", liquid: "#3f7a2a", foam: "#ffffff",
+                 brass: "#8a8050", cherry: "#b02a1a", sage: "#3f7a2a" },
+        espresso: { surface: "#0c120b", raised: "#141d12", sunken: "#060a05", ink: "#eef0e2", inkSoft: "#c8ceba", inkFaint: "#98a08a",
+                 accent: "#f0a030", accentInk: "#1e1000", accentSoft: "#4a3008", liquid: "#6ab04a", foam: "#ffe0a8",
+                 brass: "#5a5a3a", cherry: "#ff5a3a", sage: "#6ab04a" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));

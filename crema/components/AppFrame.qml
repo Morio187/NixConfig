@@ -20,6 +20,9 @@ import qs.theme
 //   flask   a round glass flask, filled with the app's colour (Dungeon potions)
 //   door    a round door with a brass knob (Second breakfast)     suns    two suns over a dune (Spice harvest)
 //   shield  a heater shield in the app's colour (Hero of the wilds)
+//   lantern a paper lantern with ribs, a cap and a foot (Spirit bathhouse)
+//   leaf    a broad leaf with a midrib (Forest spirit)            tag     a name tag on a string (Island life)
+//   plank   a board of planks with two nails (Valley farm)        amber   a drop of amber (Island park)
 Item {
     id: root
 
@@ -30,12 +33,14 @@ Item {
     readonly property color ink: kind === "block" || kind === "rivet" ? onBlock : kind === "screen" ? Theme.c.accent : kind === "ring" ? "#ffffff"
         : kind === "panel" || kind === "crate" || kind === "towel" ? Theme.c.ink : kind === "plate" && !Theme.dark ? Qt.darker(block, 1.7)
         : kind === "nest" ? Theme.c.accent : kind === "collar" ? "#f2f2f2" : kind === "dish" || kind === "suns" ? Theme.c.ink
-        : kind === "banner" || kind === "shield" || kind === "door" ? onBlock : kind === "flask" ? Theme.c.ink : block
+        : kind === "banner" || kind === "shield" || kind === "door" || kind === "lantern" ? onBlock : kind === "flask" ? Theme.c.ink
+        : kind === "leaf" ? "#ffffff" : kind === "tag" || kind === "plank" ? Theme.c.ink : kind === "amber" ? "#3a2006" : block
     readonly property real fit: kind === "ring" ? 0.72 : kind === "party" || kind === "sign" || kind === "panel" ? 0.8 : kind === "crate" ? 0.74 : kind === "circuit" ? 0.86
         : kind === "porthole" ? 0.66 : kind === "deck" || kind === "towel" ? 0.76 : kind === "key" || kind === "nest" ? 0.7
         : kind === "bulbs" || kind === "slime" ? 0.74 : kind === "collar" ? 0.56 : kind === "portrait" ? 0.68 : kind === "dish" ? 0.64
-        : kind === "banner" || kind === "shield" ? 0.62 : kind === "flask" ? 0.56 : kind === "door" ? 0.6 : kind === "suns" ? 0.66 : 1
-    readonly property real lower: kind === "collar" || kind === "flask" ? 0.14 : kind === "suns" ? 0.1 : kind === "banner" || kind === "shield" ? -0.06 : 0 // how far below the middle the glyph sits, of the tile's height
+        : kind === "banner" || kind === "shield" ? 0.62 : kind === "flask" ? 0.56 : kind === "door" ? 0.6 : kind === "suns" ? 0.66
+        : kind === "lantern" ? 0.56 : kind === "leaf" ? 0.5 : kind === "tag" ? 0.62 : kind === "plank" ? 0.66 : kind === "amber" ? 0.58 : 1
+    readonly property real lower: kind === "collar" || kind === "flask" ? 0.14 : kind === "suns" ? 0.1 : kind === "banner" || kind === "shield" ? -0.06 : kind === "tag" ? 0.08 : kind === "amber" ? 0.06 : 0 // how far below the middle the glyph sits, of the tile's height
     readonly property int u: Math.max(1, Math.round(width / 12)) // one cell of the tile
 
     // block, rivet, screen, maze: a square body
@@ -502,5 +507,93 @@ Item {
             PathQuad { x: root.width * 0.1; y: root.height * 0.45; controlX: root.width * 0.12; controlY: root.height * 0.82 }
             PathLine { x: root.width * 0.1; y: root.u * 0.6 }
         }
+    }
+
+    // lantern: a paper body in the app's colour, ribbed, with a dark cap and foot
+    Item {
+        visible: root.kind === "lantern"
+        anchors.fill: parent
+        Rectangle {
+            x: root.width * 0.1; y: root.height * 0.12
+            width: root.width * 0.8; height: root.height * 0.76
+            radius: width * 0.42
+            color: root.block
+            clip: true
+            Repeater {
+                model: root.kind === "lantern" ? 3 : 0
+                Rectangle { y: parent.height * (index + 1) / 4; width: parent.width; height: 1; color: Qt.darker(root.block, 1.35); opacity: 0.6 }
+            }
+        }
+        Rectangle { x: root.width * 0.28; y: root.height * 0.05; width: root.width * 0.44; height: root.u * 1.3; radius: 1; color: "#2a2a2a" }
+        Rectangle { x: root.width * 0.28; y: root.height * 0.95 - height; width: root.width * 0.44; height: root.u * 1.3; radius: 1; color: "#2a2a2a" }
+    }
+
+    // leaf: a broad leaf, tip up and to the right, a pale midrib down it
+    Shape {
+        visible: root.kind === "leaf"
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            fillColor: root.block
+            strokeColor: Qt.darker(root.block, 1.4)
+            strokeWidth: 1
+            startX: root.width * 0.12; startY: root.height * 0.9
+            PathQuad { x: root.width * 0.92; y: root.height * 0.08; controlX: root.width * 0.02; controlY: root.height * 0.1 }
+            PathQuad { x: root.width * 0.12; y: root.height * 0.9; controlX: root.width * 0.9; controlY: root.height * 0.88 }
+        }
+        ShapePath {
+            fillColor: "transparent"
+            strokeColor: Qt.lighter(root.block, 1.5)
+            strokeWidth: Math.max(1, root.u * 0.4)
+            startX: root.width * 0.12; startY: root.height * 0.9
+            PathLine { x: root.width * 0.86; y: root.height * 0.14 }
+        }
+    }
+
+    // tag: a rounded card, a hole at its top on a loop of string, a band of the app's colour across the top
+    Item {
+        visible: root.kind === "tag"
+        anchors.fill: parent
+        Rectangle {
+            y: root.u * 1.2
+            width: parent.width; height: parent.height - y
+            radius: Theme.r(4)
+            color: Theme.c.raised
+            border.width: 1
+            border.color: Theme.c.brass
+            clip: true
+            Rectangle { width: parent.width; height: root.u * 2.6; color: root.block }
+            Rectangle { x: parent.width / 2 - width / 2; y: root.u * 0.6; width: root.u * 1.2; height: width; radius: width / 2; color: Theme.c.raised }
+        }
+        Rectangle { x: parent.width / 2 - 0.5; y: 0; width: 1; height: root.u * 2; color: Theme.c.inkSoft }
+    }
+
+    // plank: three boards across, a nail at each end of the top one
+    Rectangle {
+        visible: root.kind === "plank"
+        anchors.fill: parent
+        radius: Theme.r(1)
+        color: Theme.dark ? "#4a3420" : "#c8945a"
+        border.width: 1
+        border.color: Theme.dark ? "#1e140a" : "#6a4420"
+        Repeater {
+            model: root.kind === "plank" ? 2 : 0
+            Rectangle { x: 1; y: root.height * (index + 1) / 3; width: root.width - 2; height: 1; color: Theme.dark ? "#1e140a" : "#8a5a2a" }
+        }
+        Rectangle { x: root.u; y: root.u; width: root.u * 0.8; height: width; color: Theme.dark ? "#a8a090" : "#4a3a2a" }
+        Rectangle { x: root.width - root.u * 1.8; y: root.u; width: root.u * 0.8; height: width; color: Theme.dark ? "#a8a090" : "#4a3a2a" }
+        Rectangle { x: root.u; y: root.height - root.u * 1.4; width: root.width - root.u * 2; height: Math.max(1, root.u * 0.5); color: root.block; opacity: 0.85 }
+    }
+
+    // amber: a rounded drop of amber, lit at its top left
+    Rectangle {
+        visible: root.kind === "amber"
+        anchors.fill: parent
+        anchors.topMargin: root.u * 0.5
+        radius: width * 0.46
+        color: Theme.world.pieces[0] ?? "#e89020"
+        border.width: 1
+        border.color: Qt.darker(Theme.world.pieces[0] ?? "#e89020", 1.6)
+        Rectangle { x: root.u * 1.6; y: root.u * 1.4; width: root.u * 2.4; height: root.u * 1.2; radius: height / 2; rotation: -30; color: "#ffffff"; opacity: 0.5 }
     }
 }

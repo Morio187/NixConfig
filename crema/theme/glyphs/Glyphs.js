@@ -53,6 +53,13 @@ sets.bubble = look("blocks", "bubble");
 sets.round = look("blocks", "round");
 sets.grain = look("blocks", "grain");
 sets.leaf = look("blocks", "leaf");
+// hand-painted nature: Spirit bathhouse's brush strokes, Forest spirit's raindrops, Island life's pebbles,
+// Valley farm's tilled rows, Island park's amber facets
+sets.brush = look("blocks", "brush");
+sets.droplet = look("blocks", "droplet");
+sets.pebble = look("blocks", "pebble");
+sets.patch = look("blocks", "patch");
+sets.facet = look("blocks", "facet");
 
 // render styles. smooth: drawn antialiased at any scale; stroke: outline width in cells.
 var styles = {
@@ -82,7 +89,12 @@ var styles = {
     bubble: { smooth: true }, // a round bubble per cell with a glint cut out of it
     round: { smooth: true }, // a soft rounded square per cell: cosy, carved wood
     grain: { smooth: true }, // each cell a few grains with gaps between: sand
-    leaf: { smooth: true } // each run a leaf, pointed at both ends
+    leaf: { smooth: true }, // each run a leaf, pointed at both ends
+    brush: { smooth: true }, // each run a brush stroke: full at its start, tapering off to a point
+    droplet: { smooth: true }, // a raindrop per cell, its point up
+    pebble: { smooth: true }, // a flat oval per cell: a pebble, a shell
+    patch: { smooth: false }, // a square per cell with darker soil along its foot: tilled ground
+    facet: { smooth: true } // an eight-sided chip per cell: a cut stone, amber
 };
 
 var cache = {};
@@ -212,6 +224,31 @@ function shape(set, name) {
             runs.forEach(function (u) {
                 var x0 = u[0] + 0.02, x1 = u[0] + u[2] - 0.02, m = (x0 + x1) / 2, y = u[1];
                 fill += "M" + f(x0) + " " + f(y + 0.5) + "Q" + f(m) + " " + f(y - 0.25) + " " + f(x1) + " " + f(y + 0.5) + "Q" + f(m) + " " + f(y + 1.25) + " " + f(x0) + " " + f(y + 0.5) + "Z";
+            });
+        else if (kind === "brush")
+            runs.forEach(function (u) {
+                var x0 = u[0] + 0.02, x1 = u[0] + u[2], y = u[1];
+                fill += "M" + f(x0 + 0.3) + " " + f(y + 0.06) + "L" + f(x1) + " " + f(y + 0.4) + "L" + f(x1) + " " + f(y + 0.6) + "L" + f(x0 + 0.3) + " " + f(y + 0.94)
+                    + "A0.44 0.44 0 0 1 " + f(x0 + 0.3) + " " + f(y + 0.06) + "Z";
+            });
+        else if (kind === "droplet")
+            each(function (x, y) {
+                fill += "M" + f(x + 0.5) + " " + f(y + 0.02) + "L" + f(x + 0.86) + " " + f(y + 0.56) + "A0.36 0.36 0 1 1 " + f(x + 0.14) + " " + f(y + 0.56) + "Z";
+            });
+        else if (kind === "pebble")
+            each(function (x, y) {
+                fill += "M" + f(x + 0.04) + " " + f(y + 0.5) + "A0.46 0.38 0 1 1 " + f(x + 0.96) + " " + f(y + 0.5) + "A0.46 0.38 0 1 1 " + f(x + 0.04) + " " + f(y + 0.5) + "Z";
+            });
+        else if (kind === "patch")
+            each(function (x, y) {
+                fill += rect(x + 0.06, y + 0.06, 0.88, 0.88);
+                if (!on(x, y + 1))
+                    shade += rect(x + 0.06, y + 0.94, 0.88, 0.3);
+            });
+        else if (kind === "facet")
+            each(function (x, y) {
+                var a = x + 0.05, b = y + 0.05, s = 0.9, c = 0.27;
+                fill += quad([a + c, b, a + s - c, b, a + s, b + c, a + s, b + s - c, a + s - c, b + s, a + c, b + s, a, b + s - c, a, b + c]);
             });
         else if (kind === "tile")
             each(function (x, y) { fill += rect(x + 0.08, y + 0.08, 0.84, 0.84); });

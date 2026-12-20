@@ -254,7 +254,8 @@ def build(out):
 # flux (Eighty-eight), scrap (Trash planet), stars (Hyperspace), saber (Dark side), comm (Final frontier),
 # towel (Towel day), nest (Police box), bulbs (The other side), candle (Woe), ghost (Ghost tour), goo (Slime green),
 # pie (Damn fine coffee), wand (Great hall), cauldron (Dungeon potions), pipe (Second breakfast), hourglass (Spice
-# harvest), compass (Hero of the wilds). Drawn on a 12x12 cell grid and painted straight into pixels at whole
+# harvest), compass (Hero of the wilds), lantern (Spirit bathhouse), raindrop (Forest spirit), shovel (Island life),
+# can (Valley farm), egg (Island park). Drawn on a 12x12 cell grid and painted straight into pixels at whole
 # cells (2, 3, 4 or 6 px), so they stay hard-edged at every size. Cells: . clear, O outline, F fill, A accent,
 # L light, D dim, 0-6 the world's piece colours. KITS says which drawings a world uses and how it paints:
 # shadow, a hard one-cell drop shadow; lit, a lighter top pixel row on piece cells; rain by night draws every
@@ -318,6 +319,16 @@ PIXEL_THEMES = {
     "crema-hourglass-espresso": dict(world="hourglass", O="#f2e8d4", F="#17130c", A="#4aa8ff", L="#f0a030", D="#6a5a3a"),
     "crema-compass-latte": dict(world="compass", O="#1c2014", F="#f9f6ea", A="#2a6e30", L="#e04a4a", D="#9a9070"),
     "crema-compass-espresso": dict(world="compass", O="#eef2e4", F="#0d1410", A="#6ad07a", L="#ff5a5a", D="#6a7466"),
+    "crema-lantern-latte": dict(world="lantern", O="#22150e", F="#fcf8f0", A="#b0261a", L="#f0c060", D="#e8dece"),
+    "crema-lantern-espresso": dict(world="lantern", O="#f6ebe0", F="#160c0a", A="#ff6a4a", L="#ffd27a", D="#4a1a10"),
+    "crema-raindrop-latte": dict(world="raindrop", O="#142018", F="#f7faf6", A="#2f6a2a", L="#2a5a8a", D="#c4e2bc"),
+    "crema-raindrop-espresso": dict(world="raindrop", O="#e8f2ea", F="#0c140f", A="#8ad08a", L="#8ab8e0", D="#20441f"),
+    "crema-shovel-latte": dict(world="shovel", O="#182418", F="#fbfcf4", A="#1f7a4a", L="#c8a070", D="#8a9a70"),
+    "crema-shovel-espresso": dict(world="shovel", O="#eef6f0", F="#0e1618", A="#7ad8a8", L="#c8a070", D="#4a6a60"),
+    "crema-can-latte": dict(world="can", O="#241a0e", F="#fbf6e8", A="#5a6a10", L="#3a7ac8", D="#a8743a"),
+    "crema-can-espresso": dict(world="can", O="#f2ead6", F="#15120c", A="#c8d050", L="#7ab8e0", D="#7a5a36"),
+    "crema-egg-latte": dict(world="egg", O="#1a1e10", F="#f8f9f0", A="#9a5200", L="#f0ead8", D="#8a8060"),
+    "crema-egg-espresso": dict(world="egg", O="#eef0e2", F="#0c120b", A="#f0a030", L="#f0ead8", D="#5a5a3a"),
 }
 # each world's piece colours (Themes.js pieces), for cells 0-6
 WORLD_PIECES = {
@@ -345,6 +356,11 @@ WORLD_PIECES = {
     "pipe": ["#3f7a2a", "#e0a040", "#8a5a30", "#c8a060", "#5a8a3a", "#b0442a"],
     "hourglass": ["#f0a030", "#ffd27a", "#4aa8ff", "#c87a3a", "#e8d0a0", "#1450a8"],
     "compass": ["#2f8a3a", "#e8c040", "#e04a4a", "#4a8ad8", "#8a6a3a", "#f2ecd8"],
+    "lantern": ["#c8301e", "#f0c060", "#2a2a2a", "#8ac8c0", "#e8e0d0", "#7a3a28"],
+    "raindrop": ["#4a9a3a", "#8ab8e0", "#8a6a4a", "#c8a040", "#2f6a2a", "#e8e0c8"],
+    "shovel": ["#6ac08a", "#f2c860", "#7ab8e8", "#f0a0a0", "#c8a070", "#f0f0e0"],
+    "can": ["#6aa83a", "#e8c060", "#a8743a", "#d86a3a", "#7ab8e0", "#f0e8d0"],
+    "egg": ["#e89020", "#3f7a2a", "#c83a1e", "#e8d050", "#6a5a3a", "#f0ead8"],
 }
 
 def g(*rows):
@@ -844,6 +860,77 @@ def compass_progress(f, frames):
     """The arrow with a small needle beside it, swinging."""
     return put(ARROW, [(8, 10), (9, 10)] if f % 2 == 0 else [(9, 9), (9, 10)], "L")
 
+def shift(m, dc):
+    """The whole drawing moved dc columns, what falls off the edge lost."""
+    return ["".join(row[c - dc] if 0 <= c - dc < N else "." for c in range(N)) for row in m]
+
+def lantern_wait(f, frames):
+    """A paper lantern on its string, swinging a little, its light inside it."""
+    m = put(BLANK, [(0, 5), (1, 5)], "O")
+    body = [(r, c) for r in range(3, 10) for c in range(3, 9) if not ((r in (3, 9)) and c in (3, 8))]
+    m = blob(m, body, "0")
+    m = put(m, [(5, c) for c in range(3, 9)] + [(7, c) for c in range(3, 9)], "A")
+    m = put(m, [(2, c) for c in range(4, 8)] + [(10, c) for c in range(4, 8)], "O")
+    m = put(m, [(6, 5), (6, 6)], "1")
+    return shift(m, [-1, 0, 1, 0][f % 4])
+
+def lantern_progress(f, frames):
+    """The arrow with a small lantern beside it, its light going up and down."""
+    m = blob(ARROW, [(r, c) for r in (8, 9, 10) for c in (9, 10)], "0")
+    return put(m, [(9, 9), (9, 10)], "1" if f % 2 == 0 else "0")
+
+LEAF = [(9 - i, 1 + i) for i in range(9)] + [(10 - i, 1 + i) for i in range(9)] + [(8 - i, 1 + i) for i in range(1, 8)]
+
+def raindrop_wait(f, frames):
+    """A raindrop slides down a big leaf, gathers at its tip, and drops off."""
+    m = blob(BLANK, LEAF, "0")
+    m = put(m, [(9 - i, 1 + i) for i in range(1, 9)], "A")
+    path = [(1, 8), (3, 6), (5, 4), (7, 2), (9, 0), (11, 0)]
+    r, c = path[f]
+    return put(m, [(r - 1, c), (r, c)], "1")
+
+def raindrop_progress(f, frames):
+    """The arrow with a drop falling beside it."""
+    return blob(ARROW, [(8 + 2 * (f % 2), 10)], "L")
+
+def shovel_wait(f, frames):
+    """A spade biting into the sand and flicking it up, over and over."""
+    m = put(BLANK, [(r, c) for r in (10, 11) for c in range(N)], "L")
+    d = [0, 1, 2, 1][f]
+    m = blob(m, [(r - 1 + d, 9 - r // 2) for r in range(1, 6)], "D")
+    m = blob(m, [(r + d, c) for r in (6, 7, 8) for c in (5, 6, 7)], "O")
+    return put(m, [(4, 2), (3, 3)] if f == 3 else [], "L")
+
+def shovel_progress(f, frames):
+    """The arrow with a little sand flicked up beside it."""
+    return put(ARROW, [(10, 9), (10, 10), (10, 11)] + ([(8, 10)] if f % 2 else [(9, 11)]), "L")
+
+def can_wait(f, frames):
+    """A watering can tipped over a seedling, drops falling from its spout."""
+    m = box(BLANK, 3, 1, 7, 6, "0")
+    m = put(m, [(2, 2), (2, 3), (2, 4), (2, 5)], "O")
+    m = put(m, [(5, 7), (4, 8), (3, 9), (3, 10)], "O")
+    m = put(m, [(r, 10) for r in range(4 + f % 2, 9, 2)] + [(r, 11) for r in range(5 - f % 2, 9, 2)], "L")
+    return put(m, [(11, c) for c in range(8, 12)] + [(10, 10), (9, 10)] + ([(9, 9), (9, 11)] if f >= 2 else []), "4")
+
+def can_progress(f, frames):
+    """The arrow with drops falling beside it."""
+    return put(ARROW, [(8 + f % 2, 10), (10 + f % 2, 11)], "L")
+
+EGG = [(r, c) for r in range(1, 11) for c in range(N) if ((c - 5.5) / 3.6) ** 2 + ((r - 6.2) / 5.2) ** 2 <= 1]
+
+def egg_wait(f, frames):
+    """An egg that rocks, and a crack spreads across it."""
+    m = blob(BLANK, EGG, "L")
+    cracks = [[], [(5, 5), (6, 6)], [(5, 5), (6, 6), (5, 7), (6, 4)], [(5, 5), (6, 6), (5, 7), (6, 4), (6, 8), (5, 3)]][min(f, 3)]
+    m = put(m, cracks, "D")
+    return shift(m, [0, -1, 0, 1, 0][f % 5])
+
+def egg_progress(f, frames):
+    """The arrow with a small egg beside it, a crack showing and going."""
+    m = blob(ARROW, [(r, c) for r in (8, 9, 10) for c in (9, 10)], "L")
+    return put(m, [(9, 9)], "D") if f % 2 else m
+
 def still(m):
     return lambda f, n: m
 
@@ -876,6 +963,11 @@ KITS = {
     "pipe": dict(wait=(pipe_wait, 4, 200), progress=(pipe_progress, 2, 320)),
     "hourglass": dict(wait=(hourglass_wait, 5, 220), progress=(hourglass_progress, 2, 400)),
     "compass": dict(wait=(compass_wait, 8, 90), progress=(compass_progress, 2, 300), shadow=True),
+    "lantern": dict(wait=(lantern_wait, 4, 200), progress=(lantern_progress, 2, 360)),
+    "raindrop": dict(wait=(raindrop_wait, 6, 150), progress=(raindrop_progress, 2, 300)),
+    "shovel": dict(wait=(shovel_wait, 4, 160), progress=(shovel_progress, 2, 300)),
+    "can": dict(wait=(can_wait, 4, 180), progress=(can_progress, 2, 260), shadow=True),
+    "egg": dict(wait=(egg_wait, 5, 200), progress=(egg_progress, 2, 360), shadow=True),
     "scrap": dict(arrow=recolour(ARROW, "F", "0"), wait=(scrap_wait, 6, 170), progress=(scrap_progress, 2, 400), shadow=True),
 }
 

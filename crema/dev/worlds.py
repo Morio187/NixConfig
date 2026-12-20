@@ -208,6 +208,36 @@ TEXTURES = {
         "latte": '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><path d="M10 40c0-16 14-26 30-26s30 10 30 26-14 26-30 26S10 56 10 40zM24 40c0-8 7-14 16-14s16 6 16 14-7 14-16 14-16-6-16-14z" fill="none" stroke="#1c2014" stroke-opacity=".05"/></svg>\n',
         "espresso": '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><path d="M10 40c0-16 14-26 30-26s30 10 30 26-14 26-30 26S10 56 10 40zM24 40c0-8 7-14 16-14s16 6 16 14-7 14-16 14-16-6-16-14z" fill="none" stroke="#6ad07a" stroke-opacity=".06"/></svg>\n',
     },
+    # ---- hand-painted nature ----
+    # Spirit bathhouse: paper screens on a wooden lattice, tall panes
+    "shoji": {
+        "latte": svg(32, 48, '<path d="M31 0h1v48h-1zM0 47h31v1H0zM15 0h1v47h-1z" fill="#8a4a30" fill-opacity=".07"/>'),
+        "espresso": svg(32, 48, '<path d="M31 0h1v48h-1zM0 47h31v1H0zM15 0h1v47h-1z" fill="#000000" fill-opacity=".3"/>'),
+    },
+    # Forest spirit: rain falling straight down, a few long drops
+    "rain": {
+        "latte": svg(20, 40, '<path d="M4 3h1v6H4zM13 18h1v7h-1zM8 31h1v5H8z" fill="#2a5a8a" fill-opacity=".1"/>'),
+        "espresso": svg(20, 40, '<path d="M4 3h1v6H4zM13 18h1v7h-1zM8 31h1v5H8z" fill="#8ab8e0" fill-opacity=".1"/>'),
+    },
+    # Island life: sand with a few tiny shells
+    "sand": {
+        "latte": svg(32, 32, '<path d="M3 4h1v1H3zM17 9h1v1h-1zM26 3h1v1h-1zM9 19h1v1H9zM22 24h1v1h-1zM5 28h1v1H5zM29 16h1v1h-1z" fill="#8a6a30" fill-opacity=".14"/>'
+                             '<path d="M13 13h3v1h-3zM14 12h1v1h-1z" fill="#f0a0a0" fill-opacity=".35"/>'),
+        "espresso": svg(32, 32, '<path d="M3 4h1v1H3zM17 9h1v1h-1zM26 3h1v1h-1zM9 19h1v1H9zM22 24h1v1h-1zM5 28h1v1H5zM29 16h1v1h-1z" fill="#f2c860" fill-opacity=".09"/>'
+                                '<path d="M13 13h3v1h-3zM14 12h1v1h-1z" fill="#f0a0a0" fill-opacity=".14"/>'),
+    },
+    # Valley farm: wooden planks, butted end to end, a nail at each join
+    "planks": {
+        "latte": svg(64, 16, '<path d="M0 15h64v1H0zM40 0h1v15h-1z" fill="#45382a" fill-opacity=".1"/><path d="M38 7h1v1h-1zM42 7h1v1h-1z" fill="#45382a" fill-opacity=".3"/>'
+                             '<path d="M0 0h64v1H0z" fill="#ffffff" fill-opacity=".45"/>'),
+        "espresso": svg(64, 16, '<path d="M0 15h64v1H0zM40 0h1v15h-1z" fill="#000000" fill-opacity=".4"/><path d="M38 7h1v1h-1zM42 7h1v1h-1z" fill="#d2c8ae" fill-opacity=".25"/>'
+                                '<path d="M0 0h64v1H0z" fill="#ffffff" fill-opacity=".03"/>'),
+    },
+    # Island park: a fern frond, faint, now and then
+    "fern": {
+        "latte": '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><path d="M14 58Q22 34 40 10M19 46l-8-3M21 41l-9-5M24 35l-8-7M27 29l-7-8M31 23l-5-8M23 44l8-1M26 38l9-2M29 32l8-3M33 26l7-4M36 20l6-5" fill="none" stroke="#3f7a2a" stroke-opacity=".08" stroke-linecap="round"/></svg>\n',
+        "espresso": '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><path d="M14 58Q22 34 40 10M19 46l-8-3M21 41l-9-5M24 35l-8-7M27 29l-7-8M31 23l-5-8M23 44l8-1M26 38l9-2M29 32l8-3M33 26l7-4M36 20l6-5" fill="none" stroke="#6ab04a" stroke-opacity=".08" stroke-linecap="round"/></svg>\n',
+    },
 }
 
 

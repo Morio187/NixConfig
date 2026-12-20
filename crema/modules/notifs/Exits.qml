@@ -13,7 +13,8 @@ QtObject {
             derez: derez, flicker: flicker, portal: portal, jump: jump, compact: compact,
             lightspeed: lightspeed, choke: choke, beam: beam, floatoff: floatOff, wheeze: wheeze,
             flip: flipUnder, snap: snap, passthrough: passThrough, trap: trap, curtain: curtain,
-            spell: spell, popbubble: popBubble, smokering: smokeRing, sink: sink, slash: slash })[sig] ?? slideOut;
+            spell: spell, popbubble: popBubble, smokering: smokeRing, sink: sink, slash: slash,
+            steam: steam, leaffall: leafFall, bury: bury, harvest: harvest, tremor: tremor })[sig] ?? slideOut;
     }
 
     // the house: slides right and fades
@@ -348,6 +349,82 @@ QtObject {
                 NumberAnimation { property: "spin"; to: 9; duration: Theme.pace * 200; easing.type: Easing.InQuad }
                 NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 200; easing.type: Easing.InQuad }
             }
+        }
+    }
+    // Spirit bathhouse: it rises off like steam from a bath, wavering, thinning away
+    readonly property Transition steam: Transition {
+        ParallelAnimation {
+            NumberAnimation { property: "fall"; to: -26; duration: Theme.pace * 270; easing.type: Easing.OutSine }
+            SequentialAnimation {
+                NumberAnimation { property: "slide"; to: 5; duration: Theme.pace * 90; easing.type: Easing.InOutSine }
+                NumberAnimation { property: "slide"; to: -4; duration: Theme.pace * 90; easing.type: Easing.InOutSine }
+                NumberAnimation { property: "slide"; to: 3; duration: Theme.pace * 90; easing.type: Easing.InOutSine }
+            }
+            NumberAnimation { property: "squash"; to: 1.15; duration: Theme.pace * 270; easing.type: Easing.OutSine }
+            NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 270; easing.type: Easing.InSine }
+        }
+    }
+    // Forest spirit: it drops like a leaf, swaying side to side, tipping each way as it goes
+    readonly property Transition leafFall: Transition {
+        ParallelAnimation {
+            NumberAnimation { property: "fall"; to: 48; duration: Theme.pace * 270; easing.type: Easing.InSine }
+            SequentialAnimation {
+                ParallelAnimation {
+                    NumberAnimation { property: "slide"; to: 14; duration: Theme.pace * 135; easing.type: Easing.InOutSine }
+                    NumberAnimation { property: "spin"; to: 6; duration: Theme.pace * 135; easing.type: Easing.InOutSine }
+                }
+                ParallelAnimation {
+                    NumberAnimation { property: "slide"; to: -8; duration: Theme.pace * 135; easing.type: Easing.InOutSine }
+                    NumberAnimation { property: "spin"; to: -5; duration: Theme.pace * 135; easing.type: Easing.InOutSine }
+                }
+            }
+            NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 270; easing.type: Easing.InQuad }
+        }
+    }
+    // Island life: it sinks into the sand from the bottom up, gone into a hole
+    readonly property Transition bury: Transition {
+        SequentialAnimation {
+            NumberAnimation { property: "fall"; to: -6; duration: Theme.pace * 70; easing.type: Easing.OutQuad }
+            ParallelAnimation {
+                NumberAnimation { property: "fall"; to: 20; duration: Theme.pace * 170; easing.type: Easing.InQuad }
+                NumberAnimation { property: "squash"; to: 0.05; duration: Theme.pace * 170; easing.type: Easing.InQuad }
+            }
+            PropertyAction { property: "opacity"; value: 0 }
+        }
+    }
+    // Valley farm: pulled up out of the soil with a squish, then tossed over into the basket
+    readonly property Transition harvest: Transition {
+        SequentialAnimation {
+            PropertyAction { property: "squash"; value: 0.88 }
+            PauseAnimation { duration: Theme.pace * 50 }
+            ParallelAnimation {
+                NumberAnimation { property: "squash"; to: 1.06; duration: Theme.pace * 80; easing.type: Easing.OutQuad }
+                NumberAnimation { property: "fall"; to: -16; duration: Theme.pace * 80; easing.type: Easing.OutQuad }
+            }
+            ParallelAnimation {
+                NumberAnimation { property: "squash"; to: 1; duration: Theme.pace * 140 }
+                NumberAnimation { property: "fall"; to: 50; duration: Theme.pace * 140; easing.type: Easing.InQuad }
+                NumberAnimation { property: "spin"; to: 14; duration: Theme.pace * 140; easing.type: Easing.InQuad }
+                NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 140; easing.type: Easing.InQuad }
+            }
+        }
+    }
+    // Island park: three heavy footsteps shake it, each fainter, and it is gone
+    readonly property Transition tremor: Transition {
+        SequentialAnimation {
+            PropertyAction { property: "fall"; value: 3 }
+            PauseAnimation { duration: Theme.pace * 40 }
+            PropertyAction { property: "fall"; value: 0 }
+            PropertyAction { property: "opacity"; value: 0.75 }
+            PauseAnimation { duration: Theme.pace * 50 }
+            PropertyAction { property: "fall"; value: 4 }
+            PauseAnimation { duration: Theme.pace * 40 }
+            PropertyAction { property: "fall"; value: 0 }
+            PropertyAction { property: "opacity"; value: 0.45 }
+            PauseAnimation { duration: Theme.pace * 50 }
+            PropertyAction { property: "fall"; value: 5 }
+            PauseAnimation { duration: Theme.pace * 40 }
+            PropertyAction { property: "opacity"; value: 0 }
         }
     }
 }

@@ -17,6 +17,9 @@ import qs.components
 // banner: a small swallowtail banner in its table's house colour, hung lower when empty. flask: a flask filled to how
 // busy the table is. door: a round door, painted when busy, its knob lit on the focused table. sun: one sun on a busy
 // table, two on the focused one. heart: full, half or empty.
+// lantern: a paper lantern, lit on the focused table. acorn: an acorn, capped. bell: a bell, swung when focused.
+// crop: soil for an empty table, a sprout on a busy one, a grown plant with its fruit on the focused one.
+// egg: an egg, cracked on the focused table.
 // The focused one moves once as it takes focus (the coin hops, the ring spins, the bar fills), never on its own after.
 Item {
     id: root
@@ -31,7 +34,7 @@ Item {
     implicitWidth: kind === "hp" || kind === "trail" || kind === "pill" ? 18 : 14
     implicitHeight: 14
 
-    onFocusedChanged: if (focused) (kind === "ring" || kind === "star" ? spin : hop).restart()
+    onFocusedChanged: if (focused) (kind === "ring" || kind === "star" ? spin : kind === "bell" ? ring : hop).restart()
     // which bulb colour a table gets, so a row of tables reads as a string of lights
     property int index: 0
     SequentialAnimation {
@@ -40,6 +43,12 @@ Item {
         Anim { target: shift; property: "y"; to: 0; duration: Theme.anim.fast / 2 }
     }
     Anim { id: spin; target: turn; property: "xScale"; from: 0.15; to: 1; duration: Theme.anim.normal }
+    SequentialAnimation { // the bell swings once as its table takes focus
+        id: ring
+        Anim { target: swing; property: "angle"; to: 18; duration: Theme.anim.fast / 2 }
+        Anim { target: swing; property: "angle"; to: -12; duration: Theme.anim.fast / 2 }
+        Anim { target: swing; property: "angle"; to: 0; duration: Theme.anim.fast / 2 }
+    }
 
     transform: [
         Translate { id: shift },
@@ -449,6 +458,77 @@ Item {
             Rectangle { x: 0; y: 1; width: 7; height: 7; radius: 3.5; color: parent.parent.red }
             Rectangle { x: 5; y: 1; width: 7; height: 7; radius: 3.5; color: parent.parent.red }
             Rectangle { x: 6 - width / 2; y: 3; width: 7.4; height: 7.4; rotation: 45; color: parent.parent.red }
+        }
+    }
+
+    // lantern: a paper body on a cap, lit and warm when focused
+    Item {
+        visible: root.kind === "lantern"
+        anchors.fill: parent
+        Rectangle { x: 5; y: 0; width: 4; height: 2; color: Theme.c.inkSoft }
+        Rectangle {
+            x: 2.5; y: 2
+            width: 9; height: 10
+            radius: 4
+            color: root.focused ? (Theme.world.pieces[0] ?? Theme.c.accent) : root.occupied ? Qt.alpha(Theme.world.pieces[0] ?? Theme.c.accent, 0.5) : "transparent"
+            border.width: 1
+            border.color: root.focused || root.occupied ? Qt.darker(Theme.world.pieces[0] ?? Theme.c.accent, 1.5) : root.empty
+            Rectangle { visible: root.focused; anchors.centerIn: parent; width: 3; height: 4; radius: 1.5; color: Theme.world.pieces[1] ?? "#f0c060" }
+        }
+        Rectangle { x: 5; y: 12; width: 4; height: 2; color: Theme.c.inkSoft }
+    }
+
+    // acorn: a nut under a cap
+    Item {
+        visible: root.kind === "acorn"
+        anchors.centerIn: parent
+        width: root.focused ? 11 : 9
+        height: width + 3
+        Rectangle { y: 4; x: 1; width: parent.width - 2; height: parent.height - 4; radius: width / 2; color: root.focused || root.occupied ? root.gold : "transparent"; border.width: root.focused || root.occupied ? 0 : 1; border.color: root.empty }
+        Rectangle { y: 1; width: parent.width; height: 5; radius: 2.5; color: root.focused || root.occupied ? root.dirt : "transparent"; border.width: root.focused || root.occupied ? 0 : 1; border.color: root.empty }
+        Rectangle { x: parent.width / 2 - 0.75; y: -1; width: 1.5; height: 3; color: root.focused || root.occupied ? root.dirt : root.empty }
+    }
+
+    // bell: a dome over a rim, a clapper below
+    Item {
+        visible: root.kind === "bell"
+        anchors.fill: parent
+        transform: Rotation { id: swing; origin.x: 7; origin.y: 1 }
+        readonly property color metal: root.focused || root.occupied ? (Theme.world.pieces[1] ?? Theme.c.liquid) : root.empty
+        Rectangle { x: 3; y: 1; width: 8; height: 9; radius: 4; color: root.focused || root.occupied ? parent.metal : "transparent"; border.width: root.focused || root.occupied ? 0 : 1; border.color: root.empty }
+        Rectangle { x: 1.5; y: 8; width: 11; height: 3; radius: 1.5; color: root.focused || root.occupied ? parent.metal : "transparent"; border.width: root.focused || root.occupied ? 0 : 1; border.color: root.empty }
+        Rectangle { visible: root.focused || root.occupied; x: 5.5; y: 11; width: 3; height: 3; radius: 1.5; color: Qt.darker(parent.metal, 1.5) }
+    }
+
+    // crop: a mound of soil; a sprout on a busy table; a grown plant with its fruit on the focused one
+    Item {
+        visible: root.kind === "crop"
+        anchors.fill: parent
+        Rectangle { x: 1; y: 11; width: 12; height: 3; radius: 1.5; color: Theme.world.pieces[2] ?? Theme.c.brass; opacity: root.focused || root.occupied ? 1 : 0.5 }
+        Rectangle { visible: root.focused || root.occupied; x: 6; y: root.focused ? 3 : 7; width: 2; height: 11 - y; color: Theme.world.pieces[0] ?? Theme.c.sage }
+        Rectangle { visible: root.focused || root.occupied; x: 2.5; y: root.focused ? 4 : 7; width: 4; height: 2.5; radius: 1.25; color: Theme.world.pieces[0] ?? Theme.c.sage }
+        Rectangle { visible: root.focused; x: 7.5; y: 5; width: 4; height: 2.5; radius: 1.25; color: Theme.world.pieces[0] ?? Theme.c.sage }
+        Rectangle { visible: root.focused; x: 4.5; y: 0; width: 5; height: 4; radius: 2; color: Theme.world.pieces[3] ?? Theme.c.accent }
+    }
+
+    // egg: an egg, a crack across it on the focused table
+    Rectangle {
+        visible: root.kind === "egg"
+        anchors.centerIn: parent
+        width: root.focused ? 10 : 8
+        height: root.focused ? 13 : 11
+        radius: width / 2
+        color: root.focused || root.occupied ? (Theme.world.pieces[5] ?? Theme.c.foam) : "transparent"
+        border.width: 1
+        border.color: root.focused || root.occupied ? Qt.darker(Theme.world.pieces[5] ?? Theme.c.foam, 1.8) : root.empty
+        Row {
+            visible: root.focused
+            y: parent.height * 0.42
+            x: 1
+            Repeater {
+                model: root.kind === "egg" ? 4 : 0
+                Rectangle { width: 2; height: 1; y: index % 2 ? 1.5 : 0; color: Qt.darker(Theme.world.pieces[5] ?? Theme.c.foam, 2.2) }
+            }
         }
     }
 }
