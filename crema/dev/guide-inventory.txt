@@ -1,0 +1,252 @@
+# Every file under services/ and modules/ -> the House guide entry (Guide.js item title) that explains it,
+# a section title, or "internal" for helpers with nothing of their own to see. dev/tests/guide-test.js fails on a file missing
+# here or a title missing from the guide, so a new feature ships with its guide line.
+services/Audio.qml: Toggles and sliders
+services/Barista.qml: Ask the barista
+services/Brew.qml: Bar cup and brew timer
+services/Brightness.qml: Toggles and sliders
+services/Bt.qml: Bluetooth and sound pages
+services/Capture.qml: Polaroid
+services/Club.js: Tins
+services/Club.qml: Tins
+services/Commute.qml: Dashboard
+services/Counter.js: The counter (coffee game)
+services/Counter.qml: The counter (coffee game)
+services/Drives.qml: Notices from the café
+services/Gifts.js: The cat's gifts
+services/HouseBlend.qml: The house blend
+services/Keyboard.qml: Price tag (keyboard layout)
+services/Live.qml: Live cup
+services/Mensa.qml: Dashboard
+services/Net.qml: Wi-Fi page
+services/NightLight.qml: Night light
+services/Notifs.qml: Order tickets
+services/Phone.qml: Phone at the counter
+services/Players.qml: Specials board (music)
+services/Prefs.qml: Back office
+services/ScreenTime.js: Screen time
+services/ScreenTime.qml: Screen time
+services/Shift.qml: Closing time
+services/Shortcuts.qml: internal
+services/Sounds.qml: Sounds
+services/State.qml: internal
+services/Tablet.qml: Tablet mode
+services/Time.qml: internal
+services/Vault.js: The encrypted save
+services/Vault.qml: The encrypted save
+services/Wall.qml: Files and wallpapers
+services/Wardrobe.qml: Wardrobe and skins
+services/Weather.qml: Weather on the glass
+services/Webcam.qml: Phone as webcam
+services/Whisper.qml: Dictation
+services/scrollshot.py: Scrolling screenshot
+services/sortdl.py: Sort Downloads
+modules/bar/Bar.qml: Bar cup and brew timer
+modules/bar/Battery.qml: Mug battery
+modules/bar/CafeCat.qml: Moves
+modules/bar/CatMark.qml: internal
+modules/bar/CatMoves.js: Moves
+modules/bar/CatTail.qml: Pet and boop
+modules/bar/Days.js: Split-flap clock and forecast
+modules/bar/ForecastBoard.qml: Split-flap clock and forecast
+modules/bar/Gauge.qml: Pressure gauge and pour rate
+modules/bar/Gift.qml: The cat's gifts
+modules/bar/MediaBoard.qml: Specials board (music)
+modules/bar/PourRate.qml: Pressure gauge and pour rate
+modules/bar/PropShape.qml: internal
+modules/bar/Skins.js: Wardrobe and skins
+modules/bar/Slot.qml: internal
+modules/bar/TinReel.qml: Tins
+modules/bar/Tray.qml: Sugar caddy (tray)
+modules/bar/Visitor.qml: Visitors
+modules/bar/WeatherGlass.qml: Weather on the glass
+modules/bar/WindowWalk.qml: Window walk
+modules/bar/Workspaces.qml: Bean workspaces
+modules/barista/AskPanel.qml: Ask the barista
+modules/barista/HousePanel.qml: The house blend
+modules/capture/Polaroid.qml: Polaroid
+modules/capture/Prints.qml: Polaroid
+modules/capture/ScrollFrame.qml: Scrolling screenshot
+modules/capture/TasteCard.qml: Taste card
+modules/catplace/Caller.qml: The cat's place
+modules/catplace/CatPlace.qml: The cat's place
+modules/catplace/CatRoom.qml: The cat's place
+modules/catplace/Drift.qml: The cat's place
+modules/catplace/Lamp.qml: The cat's place
+modules/catplace/Piece.qml: The cat's place
+modules/catplace/Post.qml: The cat's place
+modules/catplace/Thread.qml: The cat's place
+modules/club/AccessoriesTab.qml: Accessories
+modules/club/AchievementsTab.qml: Achievements, themes and profile
+modules/club/AmountButton.qml: Tins
+modules/club/BackRoomTab.qml: Back room
+modules/club/CafeClub.qml: Café club
+modules/club/Chip.qml: internal
+modules/club/ClubBody.qml: internal
+modules/club/ClubButton.qml: internal
+modules/club/CollectionTab.qml: Collection and wishlist
+modules/club/Diary.qml: internal
+modules/club/GiftsTab.qml: The cat's gifts
+modules/club/JarIcon.qml: internal
+modules/club/LettersTab.qml: Letters
+modules/club/Meter.qml: internal
+modules/club/OwnedFilter.qml: Collection and wishlist
+modules/club/Postcard.qml: Letters
+modules/club/ProfileTab.qml: Achievements, themes and profile
+modules/club/QuestCard.qml: Quests and today's order
+modules/club/QuestsTab.qml: Quests and today's order
+modules/club/SetsTab.qml: Sets and trade-in
+modules/club/Swatch.qml: internal
+modules/club/ThemesTab.qml: Achievements, themes and profile
+modules/club/TinHaul.qml: Tins
+modules/club/TinIcon.qml: internal
+modules/club/TinReveal.qml: Tins
+modules/club/TinsTab.qml: Tins
+modules/club/TradeTab.qml: Sets and trade-in
+modules/control/BatteryPage.qml: Coffee level
+modules/control/BatteryReportPage.qml: Battery report
+modules/control/BeanSwitch.qml: internal
+modules/control/BtPage.qml: Bluetooth and sound pages
+modules/control/CalendarPage.qml: Calendar page
+modules/control/ChargeGlass.qml: Battery report
+modules/control/CheatCard.qml: Menu card (keyboard shortcuts)
+modules/control/ControlCentre.qml: Control centre
+modules/control/DayNightSwitch.qml: Day and night
+modules/control/DownloadsPage.qml: Sort Downloads
+modules/control/Gauge.qml: Counter gauges
+modules/control/Gauges.qml: Counter gauges
+modules/control/GroundsPage.qml: Counter gauges
+modules/control/Heading.qml: internal
+modules/control/LevelSlider.qml: Toggles and sliders
+modules/control/LockRows.qml: Back office
+modules/control/MediaCard.qml: Control centre
+modules/control/Napkin.qml: Napkin
+modules/control/NotifRow.qml: Order spike
+modules/control/OfficePage.qml: Back office
+modules/control/OrdersPage.qml: Counter gauges
+modules/control/PageHeader.qml: internal
+modules/control/PageRow.qml: internal
+modules/control/Paper.qml: internal
+modules/control/QuickToggle.qml: Toggles and sliders
+modules/control/RoastLevel.qml: Double shot and roast level
+modules/control/ScreenTimePage.qml: Screen time
+modules/control/Section.qml: internal
+modules/control/SoundPage.qml: Bluetooth and sound pages
+modules/control/Stepper.qml: internal
+modules/control/Still.qml: internal
+modules/control/Toggle.qml: internal
+modules/control/VantagePage.qml: Machine room
+modules/control/WardrobePage.qml: Wardrobe and skins
+modules/control/WifiPage.qml: Wi-Fi page
+modules/counter/Awning.qml: The counter (coffee game)
+modules/counter/Bell.qml: The counter (coffee game)
+modules/counter/BikeParked.qml: The counter (coffee game)
+modules/counter/Bin.qml: The counter (coffee game)
+modules/counter/BoardLine.qml: The counter (coffee game)
+modules/counter/Board.qml: The counter (coffee game)
+modules/counter/Bottle.qml: The counter (coffee game)
+modules/counter/Burst.qml: The counter (coffee game)
+modules/counter/CafeBack.qml: The counter (coffee game)
+modules/counter/CafeLamp.qml: The counter (coffee game)
+modules/counter/Carton.qml: The counter (coffee game)
+modules/counter/Cloud.qml: The counter (coffee game)
+modules/counter/CoffeeCart.qml: The counter (coffee game)
+modules/counter/CounterCat.qml: The counter (coffee game)
+modules/counter/CounterPlace.qml: The counter (coffee game)
+modules/counter/CupStack.qml: The counter (coffee game)
+modules/counter/CupView.qml: The counter (coffee game)
+modules/counter/Customer.qml: The counter (coffee game)
+modules/counter/FloorPattern.qml: The counter (coffee game)
+modules/counter/Fridge.qml: The counter (coffee game)
+modules/counter/Garland.qml: The counter (coffee game)
+modules/counter/GrindStation.qml: The counter (coffee game)
+modules/counter/HolidayDecor.qml: The counter (coffee game)
+modules/counter/House.qml: The counter (coffee game)
+modules/counter/IceBucket.qml: The counter (coffee game)
+modules/counter/Jug.qml: The counter (coffee game)
+modules/counter/KnockBox.qml: The counter (coffee game)
+modules/counter/Machine.qml: The counter (coffee game)
+modules/counter/NeonSign.qml: The counter (coffee game)
+modules/counter/PastryCase.qml: The counter (coffee game)
+modules/counter/PerkNode.qml: The counter (coffee game)
+modules/counter/PerkTree.qml: The counter (coffee game)
+modules/counter/Pitcher.qml: The counter (coffee game)
+modules/counter/Porcelain.qml: The counter (coffee game)
+modules/counter/Pour.qml: The counter (coffee game)
+modules/counter/Prop.qml: The counter (coffee game)
+modules/counter/Pumpkin.qml: The counter (coffee game)
+modules/counter/Reaction.qml: The counter (coffee game)
+modules/counter/RecordPlayer.qml: The counter (coffee game)
+modules/counter/Shaker.qml: The counter (coffee game)
+modules/counter/Shelf.qml: The counter (coffee game)
+modules/counter/SteamNote.qml: The counter (coffee game)
+modules/counter/StreetBoard.qml: The counter (coffee game)
+modules/counter/Street.qml: The counter (coffee game)
+modules/counter/TeaBox.qml: The counter (coffee game)
+modules/counter/Ticket.qml: The counter (coffee game)
+modules/counter/TipJar.qml: The counter (coffee game)
+modules/counter/TramStop.qml: The counter (coffee game)
+modules/counter/Tray.qml: The counter (coffee game)
+modules/counter/WallPattern.qml: The counter (coffee game)
+modules/counter/WallPhotos.qml: The counter (coffee game)
+modules/counter/WindowBench.qml: The counter (coffee game)
+modules/counter/Wisps.qml: The counter (coffee game)
+modules/desktop/Captions.qml: Live captions
+modules/desktop/Clicks.qml: Deli label and click rings
+modules/desktop/Corner.qml: internal
+modules/desktop/Corners.qml: Hot corners
+modules/desktop/Dashboard.qml: Dashboard
+modules/desktop/Demitasse.qml: Demitasse
+modules/desktop/Edges.qml: Tablet mode
+modules/desktop/FindMouse.qml: Find the pointer
+modules/desktop/Holidays.js: Dashboard
+modules/desktop/MenuHeading.qml: internal
+modules/desktop/MenuLeader.qml: internal
+modules/desktop/MenuLine.qml: internal
+modules/desktop/OrderPad.qml: Tablet mode
+modules/desktop/Pins.qml: Brass pin and cup sizes
+modules/desktop/Ruler.qml: Screen ruler
+modules/desktop/WallTint.qml: Wallpaper follows the day
+modules/guide/Guide.js: House guide
+modules/guide/GuideEntry.qml: internal
+modules/guide/HouseGuide.qml: House guide
+modules/guide/KeyCap.qml: internal
+modules/launcher/Blend.qml: House blends
+modules/launcher/Case.qml: Pastry case
+modules/launcher/Doily.qml: internal
+modules/launcher/Launcher.qml: Launcher (menu board)
+modules/launcher/Lookup.qml: Translator and photo search
+modules/launcher/Taste.qml: Taste spoon
+modules/lock/Auth.qml: Lock
+modules/lock/Beans.qml: Lock
+modules/lock/Idle.qml: Screensaver
+modules/lock/Lock.qml: Lock
+modules/lock/LockContent.qml: Lock
+modules/lock/Opening.qml: Lock
+modules/lock/Saver.qml: Screensaver
+modules/lock/SaverFace.qml: Screensaver
+modules/lock/SignWords.qml: Lock
+modules/notifs/Notifications.qml: Order tickets
+modules/notifs/Ticket.qml: Order tickets
+modules/osd/OnAir.qml: Record
+modules/osd/Osd.qml: Toggles and sliders
+modules/pour/Drain.qml: The pour and the drain
+modules/pour/Pour.qml: The pour and the drain
+modules/rail/Rail.qml: Ticket rail
+modules/session/Session.qml: Closing time
+modules/session/SessionIcon.qml: internal
+modules/settings/AboutPane.qml: Settings, pane by pane
+modules/settings/AppearancePane.qml: Settings, pane by pane
+modules/settings/AppsPane.qml: Settings, pane by pane
+modules/settings/DisplayPane.qml: Settings, pane by pane
+modules/settings/HyprValues.qml: internal
+modules/settings/KeyboardPane.qml: Settings, pane by pane
+modules/settings/NotifPane.qml: Settings, pane by pane
+modules/settings/PointerPane.qml: Settings, pane by pane
+modules/settings/PowerPane.qml: Settings, pane by pane
+modules/settings/PrivacyPane.qml: Settings, pane by pane
+modules/settings/Settings.qml: Settings
+modules/settings/StoragePane.qml: Settings, pane by pane
+modules/settings/TimePane.qml: Settings, pane by pane
+modules/settings/UsersPane.qml: Settings, pane by pane
+modules/tables/Tables.qml: Café floor

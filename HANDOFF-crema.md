@@ -358,7 +358,7 @@ Super + C (global `cat` in `dotfiles/caelestia/hypr-user.lua`; the editor moved 
 
 ### House guide (2026-12-07)
 Super + G (global `guide`, bound in `dotfiles/caelestia/hypr-user.lua`) or `qs ipc call crema guide <section>` opens a 920 × 700 window with every feature of the shell, by area, with its keys and a search field. `State.guide` / `State.guideSection` / `State.showGuide(s)`; `modules/guide/` (`HouseGuide.qml`, `GuideEntry.qml`, `KeyCap.qml`, the text in `Guide.js`: 12 sections, 87 entries, `search(q)` names first). Section keys: start, bar, cat, club, launcher, control, tickets, windows, capture, barista, lock, desk.
-**Keep `Guide.js` in step:** a new feature, key or rename gets its entry there in the same change. Keys are written "Super+Shift+B", alternatives split by " / ".
+**Keep `Guide.js` in step:** a new feature, key or rename gets its entry there in the same change. Keys are written "Super+Shift+B", alternatives split by " / ". Every file under `services/` and `modules/` has a line in `crema/dev/guide-inventory.txt` naming its guide item or section (or `internal`); `node crema/dev/tests/guide-test.js` fails on a file without one.
 
 ## 6. How the colour switch works
 

@@ -9,7 +9,7 @@ var sections = [
         { t: "Control centre", k: "Super+K / Super+N", d: "Toggles, sliders, music, notifications, gauges and the pages for Wi-Fi, Bluetooth, sound, calendar and more. The top-right hot corner opens it too." },
         { t: "Settings", k: "Super+O", d: "One window for the whole machine, laid out as on macOS: Wi-Fi, sound, display, appearance, keyboard, pointer, power, storage, privacy and more." },
         { t: "Menu card (keyboard shortcuts)", k: "Super+ß", d: "Every Hyprland key with a description, printed like a café menu. The bottom-left hot corner opens it too." },
-        { t: "Hot corners", k: "", d: "Rest the pointer on a screen's very corner for a moment. Top-left: café floor. Top-right: control centre. Bottom-right: the barista. Bottom-left: the menu card. Passing through does not count; game mode turns them off." },
+        { t: "Hot corners", k: "", d: "Rest the pointer on a screen's very corner for a moment. Top-left: café floor. Top-right: control centre. Bottom-right: the barista. Bottom-left: the menu card. Passing through does not count; game mode turns them off. Every screen's corners are rounded like a cup's rim, except in game mode." },
         { t: "Restart or quit the shell", k: "Ctrl+Super+Alt+R / Ctrl+Super+Shift+R", d: "Restart waits for the old shell to close, then starts a fresh one. Quit stops it." }
     ] },
     { key: "bar", icon: "view_day", title: "The bar", intro: "Two islands along the top. Everything on them is a button, and scrolling stirs them.", items: [
@@ -65,7 +65,7 @@ var sections = [
         { t: "Nixpkgs and past tickets", k: "Super+Alt+N / Super+Alt+T", d: "Open the launcher on the nixpkgs search (Enter opens the package in Nix Shelf) or on the tickets from the spike (Enter runs one again)." }
     ] },
     { key: "control", icon: "tune", title: "Control centre", intro: "Super+K, or the top-right corner. The main page, with pages that push in from the right.", items: [
-        { t: "Toggles and sliders", k: "", d: "Wi-Fi, Bluetooth, Do not disturb and more. The Wi-Fi and Bluetooth tiles are split: the icon switches the radio, the rest opens the page. Sliders for volume and brightness; the key at the end of brightness steps the keyboard light." },
+        { t: "Toggles and sliders", k: "", d: "Wi-Fi, Bluetooth, Do not disturb and more. The Wi-Fi and Bluetooth tiles are split: the icon switches the radio, the rest opens the page. Sliders for volume and brightness; the key at the end of brightness steps the keyboard light. The volume and brightness keys show a glass plate at the bottom; the mute, Caps and Num Lock keys say their state in words." },
         { t: "Day and night", k: "Super+Shift+D", d: "Switch between latte (day) and espresso (night). With Follow the sun on, it switches by itself at sunrise and sunset." },
         { t: "Double shot and roast level", k: "Super+Shift+K", d: "Double shot keeps the screen awake. Roast level is the power profile: light, medium or dark beans." },
         { t: "Counter gauges", k: "Super+Alt+O / Super+Alt+G", d: "A mill for CPU, a jar for memory, a thermometer for heat and a knock box for disk. They open Orders (busiest programs, with End) and Grounds (old generations to clear)." },
@@ -134,7 +134,7 @@ var sections = [
         { t: "Dashboard", k: "Super+I", d: "A paper sheet slides down from the top middle: weather, warnings, holidays, the next S-Bahn to work or home (late or cancelled trains marked; the last known times stay when offline), the canteen menu and Claude usage. Resting the pointer on the top edge's middle opens it too." },
         { t: "Barista modes", k: "Super+Shift+W / Super+Shift+G", d: "Work mode turns on Do not disturb. Game mode adds performance power, keeps the screen awake and turns off the hot corners; it comes on by itself in fullscreen." },
         { t: "Big order", k: "Super+Alt+plus / Super+Alt+minus", d: "Draw everything bigger or smaller: 1×, 1.25× or 1.5×." },
-        { t: "Tablet mode", k: "", d: "Fold the laptop and everything grows for fingers, with an on-screen keyboard button and edge swipes. The pen's button opens the order pad to draw on a napkin." },
+        { t: "Tablet mode", k: "", d: "The screen, pen and touch turn with the laptop. Fold it and everything grows for fingers, with an on-screen keyboard button and edge swipes. The pen's button opens the order pad to draw on a napkin." },
         { t: "Phone at the counter", k: "", d: "With KDE Connect, your phone's icon and battery show in the bar. Click to send the clipboard, drop files on it to send them." },
         { t: "Loyalty card and badges", k: "", d: "Each finished brew or rebuild earns a stamp; ten add a swan to the bar cup. Flip the calendar's card for badges." },
         { t: "Charger splash and kitchen light", k: "", d: "Plugging in fills the mug with a quiet chime. A critical ticket or finished brew blinks the keyboard light twice." },
