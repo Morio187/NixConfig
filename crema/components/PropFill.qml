@@ -22,6 +22,10 @@ Item {
     readonly property bool active: glyph !== "" && Glyphs.has(set, glyph)
     readonly property real cell: Glyphs.style(set).smooth ? size / 11 : Math.max(1, Math.round(size / 11))
 
+    // shown whole (the emblem, the counter's button, the tray's holder), a prop with its own colours is drawn as the
+    // workspaces' painted pixel art; a gauge part way full keeps the fill in the world's style
+    readonly property var paint: active && level >= 1 ? Glyphs.paintLayers(glyph) : []
+
     visible: active
     implicitWidth: size
     implicitHeight: size
@@ -35,8 +39,21 @@ Item {
         cell: root.cell
         color: root.empty
         opacity: root.level >= 1 ? 0 : 1
+        visible: root.paint.length === 0
+    }
+    Repeater {
+        model: root.paint
+        PixelGlyph {
+            required property var modelData
+            anchors.centerIn: parent
+            set: "paint"
+            name: modelData.name
+            cell: Math.max(1, Math.round(root.size / 9))
+            color: modelData.edge ? Theme.standOff(modelData.color, Theme.c.surface) : modelData.color
+        }
     }
     Item { // the full part, cut off at the level
+        visible: root.paint.length === 0
         x: base.x
         width: base.width
         height: base.height * Math.max(0, Math.min(1, root.level))

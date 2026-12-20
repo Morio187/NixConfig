@@ -98,6 +98,25 @@ Singleton {
             return "";
         return world.props[slot] ?? ({ cpu: "memory", memory: "memory_alt", temp: "local_fire_department", disk: "storage" })[slot] ?? "";
     }
+    // contrast (WCAG) between two colours, and a colour moved in lightness, hue and saturation kept, until it stands
+    // 4.5:1 off a background (the ink if it never does): a painted prop's silhouette on the bar
+    function lum(c: color): real {
+        const f = v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+    }
+    function contrast(a: color, b: color): real {
+        const x = lum(a), y = lum(b);
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    }
+    function standOff(c: color, on: color): color {
+        const up = lum(on) < 0.18;
+        for (let i = 0, l = c.hslLightness; i <= 14; i++, l += up ? 0.04 : -0.04) {
+            const t = Qt.hsla(c.hslHue, c.hslSaturation, Math.max(0, Math.min(1, l)), 1);
+            if (contrast(t, on) >= 4.5)
+                return t;
+        }
+        return root.c.ink;
+    }
     // The money's name: beans in the house look, the world's own coins, rings or gems otherwise. The save still
     // counts beans; only the word changes.
     readonly property string moneyOne: world.props?.money?.[0] ?? "bean"
