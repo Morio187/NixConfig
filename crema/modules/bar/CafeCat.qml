@@ -223,7 +223,7 @@ Item {
         for (const k in s)
             if (k !== "d" && k !== "h" && k !== "e")
                 root[k] = s[k];
-        stepper.interval = dur + (s.h ?? 0);
+        stepper.interval = dur + (s.h ?? 0) * (0.85 + Math.random() * 0.3); // no two holds alike
         stepper.restart();
     }
     function settle(): void {
@@ -557,14 +557,80 @@ Item {
         PropertyAction { target: root; property: "flickO"; value: 1 }
     }
     // asleep at rest it breathes: a slow rise of the back, the head riding on it (owner's call: it costs a redraw while it runs)
+    readonly property bool sleeping: alive && awake && visible && !busy && !petting && eyes === "shut" && !away && !Prefs.still
     property real breath: 0
     SequentialAnimation on breath {
-        running: root.alive && root.awake && root.visible && !root.busy && !root.petting && root.eyes === "shut" && !root.away && !Prefs.still
+        running: root.sleeping
         loops: Animation.Infinite
         onRunningChanged: if (!running) root.breath = 0
         NumberAnimation { to: 1; duration: 1500; easing.type: Easing.InOutSine }
         NumberAnimation { to: 0; duration: 1900; easing.type: Easing.InOutSine }
         PauseAnimation { duration: 700 }
+    }
+    // and it is never quite still: an ear twitches (sometimes twice), the tail's tip lifts, the head shifts on its paws
+    Timer {
+        interval: 5000
+        repeat: true
+        running: root.sleeping
+        onTriggered: {
+            interval = 3500 + Math.random() * 8000;
+            const r = Math.random(), left = Math.random() < 0.5;
+            root.dur = 80;
+            root.linear = false;
+            root.curve = root.pose;
+            if (r < 0.5) {
+                root.earL = left ? -22 : 0;
+                root.earR = left ? 0 : 22;
+                twitchBack.twice = Math.random() < 0.35;
+                twitchBack.interval = 150;
+            } else if (r < 0.8) {
+                root.dur = 220;
+                root.flick = 10 + Math.random() * 8;
+                twitchBack.twice = false;
+                twitchBack.interval = 420;
+            } else {
+                root.dur = 700;
+                root.hr = (left ? -1 : 1) * (2 + Math.random() * 2);
+                root.hx = (left ? -0.3 : 0.3);
+                twitchBack.twice = false;
+                twitchBack.interval = 2600;
+            }
+            twitchBack.restart();
+        }
+    }
+    Timer {
+        id: twitchBack
+        property bool twice
+        onTriggered: {
+            if (root.busy || root.petting)
+                return;
+            const was = [root.earL, root.earR];
+            root.dur = twice ? 90 : 300;
+            root.earL = 0;
+            root.earR = 0;
+            root.flick = 0;
+            root.hr = 0;
+            root.hx = 0;
+            if (twice) { // flick, flick
+                twice = false;
+                again.was = was;
+                again.restart();
+            }
+        }
+    }
+    Timer {
+        id: again
+        interval: 140
+        property var was: [0, 0]
+        onTriggered: {
+            if (root.busy || root.petting)
+                return;
+            root.dur = 80;
+            root.earL = was[0];
+            root.earR = was[1];
+            twitchBack.interval = 150;
+            twitchBack.restart();
+        }
     }
     property real bob: 0
     SequentialAnimation on bob {
