@@ -754,8 +754,10 @@ Item {
         running: root.lk.fx.float && root.fx && root.awake && root.visible && !Prefs.still // a running animation redraws every frame, even unseen
         loops: Animation.Infinite
         onRunningChanged: if (!running) root.bob = 0
-        NumberAnimation { to: -0.7; duration: 900; easing.type: Easing.InOutSine }
-        NumberAnimation { to: 0.2; duration: 900; easing.type: Easing.InOutSine }
+        // buoyant: it rises slowly and sinks a little quicker, and rests a moment at the top
+        NumberAnimation { to: -0.7; duration: 1100; easing.type: Easing.InOutSine }
+        PauseAnimation { duration: 180 }
+        NumberAnimation { to: 0.2; duration: 800; easing.type: Easing.InOutSine }
     }
 
     // clips only while it ducks behind the rim (peekaboo), so walks and leaps stay free; wide for the walks
@@ -774,7 +776,7 @@ Item {
             opacity: root.lk.fx.alpha * root.flickO
             transform: [
                 Scale { origin.x: 15; origin.y: 16; xScale: root.face },
-                Rotation { origin.x: 15; origin.y: 16; angle: root.rot }
+                Rotation { origin.x: 15; origin.y: 16; angle: root.rot - root.bob * 3 * root.face } // a floater rocks as it bobs, nose up as it rises
             ]
 
             // a skin's glow: a soft halo behind it
