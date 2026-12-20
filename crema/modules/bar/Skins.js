@@ -1116,6 +1116,19 @@ function holidaysOn(date, birthday) {
     }).map(h => h.id);
 }
 const holidays = H.map(h => ({ id: h.id, name: h.name, c: h.c, spark: h.spark }));
+// the day a holiday's week next starts on or after `date` (null: a birthday not set)
+function holidayNext(id, date, birthday) {
+    const h = H.find(x => x.id === id), day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    for (const y of [day.getFullYear(), day.getFullYear() + 1, day.getFullYear() + 2]) {
+        const at = !h ? null : h.id === "birthday" ? md(y, birthday) : h.at(y);
+        if (at) {
+            const start = new Date(at.getFullYear(), at.getMonth(), at.getDate() + h.from);
+            if (start >= day)
+                return start;
+        }
+    }
+    return null;
+}
 
 settle();
 // ---- sets: small groups of skins by tin, tag and tier; each brings a little trick the cat can do ----

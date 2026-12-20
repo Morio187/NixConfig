@@ -39,8 +39,9 @@ Text {
         x: Math.round((root.width - width) / 2)
         y: Math.round((root.height - height) / 2)
         sourceComponent: PixelGlyph {
-            readonly property string at: Glyphs.legible(Theme.world.glyphs, root.size) // fine styles read as plain cells when small
+            readonly property string at: Theme.world.glyphs
             set: at
+            heavy: Glyphs.heavy(at, root.size)
             name: Glyphs.has(at, root.drawn) ? root.drawn : root.glyph
             cell: Glyphs.style(at).smooth ? root.size / 9 : Math.max(2, Math.round(root.size / 10))
             color: root.color

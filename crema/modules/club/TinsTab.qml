@@ -14,6 +14,16 @@ ColumnLayout {
     spacing: Theme.gap
 
     readonly property var next: Svc.Club.streakSteps.find(m => m.day > Svc.Live.streak) ?? null
+    // tins that can be opened or bought now come first, as cards; the rest wait in the "Coming later" row
+    function ready(t: var): bool {
+        return t.id === "main" || t.id === "streak" || Svc.Club.holidays.includes(t.id) || Svc.Wardrobe.tinsOf(t.id) > 0;
+    }
+    readonly property var now: S.tins.filter(t => ready(t))
+    readonly property var later: S.tins.filter(t => !ready(t)).sort((a, b) => (S.holidayNext(a.id, Svc.Club.today, Svc.Club.birthday) ?? 9e15) - (S.holidayNext(b.id, Svc.Club.today, Svc.Club.birthday) ?? 9e15)) // soonest first
+    function when(id: string): string {
+        const d = S.holidayNext(id, Svc.Club.today, Svc.Club.birthday);
+        return d ? "from " + Qt.formatDate(d, "d MMM") : "set your birthday in Profile";
+    }
     function fmt(n: int): string {
         return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     }
@@ -33,14 +43,34 @@ ColumnLayout {
         title: "Tins"
         backable: false
     }
-    Txt {
+    // the house rules, one fact a chip (was one 30-word line)
+    Flow {
         Layout.fillWidth: true
-        text: `Every ${S.DRY} tins of a kind without a Legendary or better make one 1% likelier, until it comes · one in ${Math.round(S.SHINY / (1 + Svc.Club.boost.shiny / 100))} comes out shiny · ${Math.round(S.WEATHERED * 100) + Svc.Club.boost.weather}% of café tins draw from the weather outside`
-            + (Svc.Club.boost.luck ? ` · the cat's gifts make Epic or better ${Svc.Club.boost.luck}% likelier` : "")
-            + ` · happy hour ${Svc.Club.happyHour}:00, double XP` + (Svc.Club.happy ? " · on now" : "") + " · a free tin on a wet day"
-        color: Theme.c.inkSoft
-        font.pixelSize: Theme.size.small
-        wrapMode: Text.Wrap
+        spacing: 6
+        Repeater {
+            model: [
+                `Dry spell: Legendary +1% every ${S.DRY} tins without`,
+                `Shiny: 1 in ${Math.round(S.SHINY / (1 + Svc.Club.boost.shiny / 100))}`,
+                `Weather: ${Math.round(S.WEATHERED * 100) + Svc.Club.boost.weather}% of café tins`,
+                ...(Svc.Club.boost.luck ? [`Gifts: Epic or better +${Svc.Club.boost.luck}%`] : []),
+                `Happy hour ${Svc.Club.happyHour}:00 · double XP` + (Svc.Club.happy ? " · on now" : ""),
+                "A free tin on a wet day"
+            ]
+            Rectangle {
+                required property string modelData
+                width: rule.implicitWidth + 16
+                height: 24
+                radius: Theme.r(12)
+                color: Theme.c.sunken
+                Txt {
+                    id: rule
+                    anchors.centerIn: parent
+                    text: parent.modelData
+                    color: Theme.c.inkSoft
+                    font.pixelSize: Theme.size.small
+                }
+            }
+        }
     }
     Flow {
         Layout.fillWidth: true
@@ -48,20 +78,18 @@ ColumnLayout {
         spacing: Theme.gap
 
         Repeater {
-            model: S.tins
+            model: root.now
             Rectangle {
                 id: card
                 required property var modelData
                 readonly property string kind: modelData.id
                 readonly property int n: Svc.Wardrobe.tinsOf(kind)
-                readonly property bool season: kind === "main" || kind === "streak" || Svc.Club.holidays.includes(kind)
                 readonly property int total: S.list.filter(s => s.pool === kind).length
                 readonly property int mine: S.list.filter(s => s.pool === kind && Svc.Wardrobe.has(s.id)).length
                 width: (root.width - Theme.gap) / 2
                 height: 132
                 radius: Theme.radius
                 color: Theme.c.raised
-                opacity: card.season || card.n > 0 ? 1 : 0.6
 
                 TinIcon {
                     x: 14
@@ -124,6 +152,62 @@ ColumnLayout {
                         price: each
                         max: Math.floor(Svc.Wardrobe.beans / each)
                         onChose: count => card.kind === "main" ? Svc.Wardrobe.buy(count) : Svc.Wardrobe.buyHoliday(card.kind, count)
+                    }
+                }
+            }
+        }
+    }
+
+    // out of season and none in hand: a row of small chips with the day each comes back, full-strength text
+    Txt {
+        visible: root.later.length > 0
+        Layout.topMargin: Theme.gap
+        text: "COMING LATER"
+        color: Theme.c.inkSoft
+        font.pixelSize: Theme.size.small
+        font.weight: Font.DemiBold
+        font.letterSpacing: 1
+    }
+    Flow {
+        visible: root.later.length > 0
+        Layout.fillWidth: true
+        spacing: Theme.gap
+        Repeater {
+            model: root.later
+            Rectangle {
+                id: chip
+                required property var modelData
+                readonly property int total: S.list.filter(s => s.pool === modelData.id).length
+                readonly property int mine: S.list.filter(s => s.pool === modelData.id && Svc.Wardrobe.has(s.id)).length
+                width: (root.width - Theme.gap) / 2
+                height: 56
+                radius: Theme.radius
+                color: Theme.c.raised
+                TinIcon {
+                    x: 12
+                    y: 9
+                    scale: 0.7
+                    transformOrigin: Item.TopLeft
+                    tint: chip.modelData.c
+                }
+                Column {
+                    x: 56
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - x - 12
+                    spacing: 1
+                    Txt {
+                        width: parent.width
+                        text: chip.modelData.name
+                        font.weight: Font.Medium
+                        elide: Text.ElideRight
+                    }
+                    Txt {
+                        width: parent.width
+                        text: `${root.when(chip.modelData.id)} · ${chip.mine} of ${chip.total} skins`
+                        color: Theme.c.inkSoft
+                        font.pixelSize: Theme.size.small
+                        font.features: { "tnum": 1 }
+                        elide: Text.ElideRight
                     }
                 }
             }

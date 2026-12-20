@@ -13,6 +13,7 @@ Item {
     required property string name
     property real cell: 2
     property color color: Theme.c.ink
+    property bool heavy: false // fattened for small sizes (Glyphs.heavy): fills outlined in their colour, lines ×1.9
 
     readonly property var shape: Glyphs.shape(set, name)
 
@@ -35,12 +36,14 @@ Item {
             PathSvg { path: root.shape?.shade ?? "" }
         }
         ShapePath {
-            strokeWidth: -1
+            strokeWidth: root.heavy ? 0.36 : -1
+            strokeColor: root.heavy ? root.color : "transparent"
+            joinStyle: ShapePath.RoundJoin
             fillColor: root.color
             PathSvg { path: root.shape?.fill ?? "" }
         }
         ShapePath {
-            strokeWidth: root.shape?.sw || -1
+            strokeWidth: root.shape?.sw ? root.shape.sw * (root.heavy ? 1.9 : 1) : -1
             strokeColor: root.shape?.sw ? root.color : "transparent"
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap

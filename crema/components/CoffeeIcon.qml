@@ -64,7 +64,8 @@ Item {
         x: Math.round((root.size - width) / 2)
         y: Math.round((root.size - height) / 2)
         sourceComponent: PixelGlyph {
-            set: Glyphs.legible(Theme.world.glyphs, root.size) // fine styles read as plain cells when small
+            set: Theme.world.glyphs
+            heavy: Glyphs.heavy(set, root.size)
             name: root.glyph
             cell: Glyphs.style(set).smooth ? root.size / 9 : Math.max(2, Math.round(root.size / 10))
             color: root.color

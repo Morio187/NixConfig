@@ -17,8 +17,8 @@ Item {
     property color empty: Theme.c.inkSoft
     property color fill: alert ? Theme.c.cherry : Theme.c.accent
     property bool alert: false
-    // a fine style (dotted, stapled, droplets) turns to dust at bar size: take the plain blocks there, like MIcon
-    readonly property string set: Glyphs.legible(Theme.world.glyphs, size)
+    readonly property string set: Theme.world.glyphs
+    readonly property bool heavy: Glyphs.heavy(set, size) // a fine style drawn fattened at bar size, like MIcon
     readonly property bool active: glyph !== "" && Glyphs.has(set, glyph)
     readonly property real cell: Glyphs.style(set).smooth ? size / 11 : Math.max(1, Math.round(size / 11))
 
@@ -30,6 +30,7 @@ Item {
         id: base
         anchors.centerIn: parent
         set: root.set
+        heavy: root.heavy
         name: root.active ? root.glyph : "add"
         cell: root.cell
         color: root.empty
@@ -45,6 +46,7 @@ Item {
         PixelGlyph {
             y: -(base.height - parent.height)
             set: root.set
+            heavy: root.heavy
             name: root.active ? root.glyph : "add"
             cell: root.cell
             color: root.level >= 1 ? root.color : root.fill

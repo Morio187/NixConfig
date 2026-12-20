@@ -21,12 +21,12 @@ for w in session cheat dash tables barista house pad; do steps+=(toggle $w wait 
 steps+=(guide start wait 2 keep guide:guide close - wait 1 cat - wait 3 keep catplace:catplace cat - wait 2 keep bar:bar lock - wait 3 keep lock:lock)
 for look in "$@"; do
   id=$look; [ "$look" = house ] && id=""
-  rm -rf /tmp/crema-shots/parts /tmp/crema-shots/kept; python3 $H/prep.py
+  rm -rf ${SHOT:-/tmp/crema-shots}/parts ${SHOT:-/tmp/crema-shots}/kept; python3 $H/prep.py
   for t in dark light; do
     if [ $t = light ]; then L="theme -"; else L=""; fi
     bash $H/shoot.sh $ONLY 1 $L pref "cafeTheme|\"$id\"" wait 3 "${steps[@]}" 2>&1 | grep -v grabToImage
   done
-  rm -rf /tmp/crema-shots/parts; mv /tmp/crema-shots/kept /tmp/crema-shots/parts
+  rm -rf ${SHOT:-/tmp/crema-shots}/parts; mv ${SHOT:-/tmp/crema-shots}/kept ${SHOT:-/tmp/crema-shots}/parts
   (unset LD_LIBRARY_PATH; bash $H/compose.sh $OUT/$look >/dev/null 2>&1)
   echo "$look: $(ls $OUT/$look | wc -l) shots"
 done

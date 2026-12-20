@@ -1,7 +1,8 @@
 # dev-only: fresh /tmp/crema-dev with a probe in each window that saves its content every 1.5 s
-import re, shutil
-shutil.rmtree("/tmp/crema-dev", ignore_errors=True)
-shutil.copytree("/home/lk/NixConfig/crema", "/tmp/crema-dev")
+import os, re, shutil
+DEV = os.environ.get("DEV", "/tmp/crema-dev")  # shoot.sh runs the shell from here
+shutil.rmtree(DEV, ignore_errors=True)
+shutil.copytree(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), DEV)
 files = {"bar": "modules/bar/Bar.qml", "launcher": "modules/launcher/Launcher.qml", "office": "modules/control/ControlCentre.qml",
          "club": "modules/club/CafeClub.qml", "notif": "modules/notifs/Notifications.qml", "rail": "modules/rail/Rail.qml",
          "settings": "modules/settings/Settings.qml", "guide": "modules/guide/HouseGuide.qml", "session": "modules/session/Session.qml",
@@ -11,7 +12,7 @@ files = {"bar": "modules/bar/Bar.qml", "launcher": "modules/launcher/Launcher.qm
          "osd": "modules/osd/Osd.qml"}
 T = open(__file__.rsplit("/", 1)[0] + "/probe.qml").read().strip()
 for name, f in files.items():
-    p = "/tmp/crema-dev/" + f; s = open(p).read()
+    p = DEV + "/" + f; s = open(p).read()
     m = re.search(r"^(\s*)(PanelWindow|FloatingWindow) \{\n", s, re.M)
     s = s[:m.end()] + m.group(1) + "    " + T.replace("NAME", name) + "\n" + s[m.end():]
     open(p, "w").write(s)

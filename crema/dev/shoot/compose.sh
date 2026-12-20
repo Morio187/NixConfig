@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # compose probe parts into one png per window/scheme: compose.sh <outdir>
-cd /tmp/crema-shots/parts || exit; mkdir -p "$1"
+cd ${SHOT:-/tmp/crema-shots}/parts || exit; mkdir -p "$1"
 for key in $(ls | sed -E 's/^([a-z.]+-(latte|espresso)-[0-9.]+x[0-9.]+)-.*/\1/' | sort -u); do
   sz=${key##*-}; w=${sz%x*}; h=${sz#*x}; w=${w%.*}; h=${h%.*}; [ "$h" -gt 1200 ] && h=1200
   bg=$([[ $key == *espresso* ]] && echo "#3a3532" || echo "#c9c2b8")

@@ -77,7 +77,7 @@ sets.bauble = look("blocks", "bauble");
 sets.piping = look("blocks", "piping");
 
 // render styles. smooth: drawn antialiased at any scale; stroke: outline width in cells; fine: too fine to read small
-// (legible() swaps in the base cells below 20 px).
+// (heavy() has them drawn fattened at bar size).
 var styles = {
     cell: { smooth: false }, // a hard square per cell (Falling blocks)
     scan: { smooth: false, fine: true }, // half-height rows: a raster (Green rain)
@@ -136,11 +136,12 @@ function has(set, name) {
 function grid(set) {
     return sets[set] ? sets[set].grid : 8;
 }
-// The set to draw a glyph from at px pixels: a style of fine lines, dots or stitches turns to mush below about 20 px, so
-// small icons (the bar, tiles' corners) fall back to the plain hard cells of the base drawings, in the world's colours.
-function legible(set, px) {
+// A style of fine lines, dots or stitches turns to dust at about 26 px and under (the bar's icons and props): there
+// PixelGlyph draws it heavy, every fill outlined in its own colour and every line near twice as thick, so the glyph
+// reads and keeps the world's shape (droplets stay droplets, staples stay staples).
+function heavy(set, px) {
     var st = styles[(sets[set] && sets[set].render) || "cell"];
-    return st && st.fine && px <= 22 ? "blocks" : set; // 22: the bar's props and status icons
+    return !!(st && st.fine && px <= 26); // 26: the bar's battery
 }
 function style(set) {
     return styles[(sets[set] && sets[set].render) || "cell"];

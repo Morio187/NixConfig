@@ -27,9 +27,9 @@ Item {
 
     Image {
         id: img
-        // inside a world's frame the icon shrinks to the frame's opening, but never under 62 % of the tile, where a
+        // inside a world's frame the icon shrinks to the frame's opening, but never under 74 % of the tile, where a
         // shipped icon stops reading at list size (a leaf or fish frame may then overlap its edge); bare, it fills the item
-        readonly property real inset: root.framed && !root.tile ? root.width * (1 - Math.max(frame.fit * 0.82, 0.62)) / 2 : 0
+        readonly property real inset: root.framed && !root.tile ? root.width * (1 - Math.max(frame.fit * 0.82, 0.74)) / 2 : 0
         anchors.fill: parent
         anchors.margins: inset
         anchors.topMargin: inset + root.height * frame.lower
@@ -65,6 +65,7 @@ Item {
         sourceComponent: PixelGlyph {
             set: Theme.world.glyphs
             name: "app_" + root.kind
+            heavy: !!Glyphs.style(Theme.world.glyphs).fine && root.width <= 48 // a fine style is too faint on a launcher-size tile
             cell: Glyphs.style(Theme.world.glyphs).smooth ? root.width * frame.fit / 12 : Math.max(1, Math.floor(root.width * frame.fit / 12))
             color: frame.ink
         }

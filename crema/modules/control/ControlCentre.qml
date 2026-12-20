@@ -31,6 +31,7 @@ PanelWindow {
     // Instant while the panel is closed, so opening straight onto a page does not play the push.
     readonly property string page: Svc.State.page
     property string sub: ""   // last page shown, kept through the slide back
+    property string tip: ""   // the header button under the pointer (Calendar, Wardrobe…), named under the row
     property real pg: page !== "main" ? 1 : 0
     onPageChanged: if (page !== "main") sub = page
 
@@ -164,27 +165,49 @@ PanelWindow {
                                 implicitWidth: 34
                                 implicitHeight: 34
                                 onClicked: Svc.State.page = "calendar"
+                                onContainsMouseChanged: win.tip = containsMouse ? "Calendar" : ""
                                 MIcon { anchors.centerIn: parent; icon: "calendar_month"; size: 20; color: Theme.c.inkSoft }
                             }
                             Tap { // the cat's wardrobe: its skins and the tins
                                 implicitWidth: 34
                                 implicitHeight: 34
                                 onClicked: Svc.State.page = "wardrobe"
+                                onContainsMouseChanged: win.tip = containsMouse ? "Wardrobe" : ""
                                 MIcon { anchors.centerIn: parent; icon: "checkroom"; size: 20; color: Theme.c.inkSoft }
                             }
                             Tap { // the back office: crema's own settings
                                 implicitWidth: 34
                                 implicitHeight: 34
                                 onClicked: Svc.State.page = "office"
+                                onContainsMouseChanged: win.tip = containsMouse ? "Back office" : ""
                                 MIcon { anchors.centerIn: parent; icon: "tune"; size: 20; color: Theme.c.inkSoft }
                             }
                             Tap { // Settings: the whole machine, in its own window
                                 implicitWidth: 34
                                 implicitHeight: 34
                                 onClicked: Svc.State.showSettings("")
+                                onContainsMouseChanged: win.tip = containsMouse ? "Settings" : ""
                                 MIcon { anchors.centerIn: parent; icon: "settings"; size: 20; color: Theme.c.inkSoft }
                             }
-                            DayNightSwitch {}
+                            DayNightSwitch {
+                                onContainsMouseChanged: win.tip = !containsMouse ? "" : Theme.world.props ? (Theme.dark ? "Switch to day" : "Switch to night") : Theme.dark ? "Switch to latte (light)" : "Switch to espresso (dark)"
+                            }
+                        }
+                        // the hovered button's name, in the gap under the row: the icons carry no words of their own
+                        Item {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 0
+                            Txt {
+                                anchors.right: parent.right
+                                y: -4
+                                text: win.tip || shown
+                                property string shown: ""
+                                onTextChanged: if (win.tip) shown = win.tip
+                                opacity: win.tip ? 1 : 0
+                                color: Theme.c.inkSoft
+                                font.pixelSize: Theme.size.small
+                                Behavior on opacity { Anim { duration: Theme.anim.fast } }
+                            }
                         }
                     }
 
