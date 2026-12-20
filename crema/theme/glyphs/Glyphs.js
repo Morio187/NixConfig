@@ -32,6 +32,13 @@ sets.neon = look("blocks", "outline");
 sets.lab = look("blocks", "seam");
 sets.flux = look("blocks", "chamfer");
 sets.scrap = look("blocks", "hatch");
+// space: Hyperspace's twinkling stars, Dark side's blades, Final frontier's soft console, Towel day's
+// cross-stitch, Police box's window panes
+sets.twinkle = look("blocks", "diamond");
+sets.saber = look("blocks", "blade");
+sets.console = look("blocks", "bead");
+sets.guide = look("blocks", "stitch");
+sets.pane = look("blocks", "pane");
 
 // render styles. smooth: drawn antialiased at any scale; stroke: outline width in cells.
 var styles = {
@@ -50,7 +57,9 @@ var styles = {
     drip: { smooth: true }, // pills that drip below their lowest cells: slime, wax, paint
     lean: { smooth: true }, // each row a parallelogram leaning forward: speed
     seam: { smooth: false }, // each row a strip with a seam above and below: wall panels
-    chamfer: { smooth: true } // each run a bar with its corners cut off: stamped metal
+    chamfer: { smooth: true }, // each run a bar with its corners cut off: stamped metal
+    blade: { smooth: true }, // each run a thin bar with round ends: a lit blade
+    pane: { smooth: true, stroke: 0.16 } // each cell a small framed window pane
 };
 
 var cache = {};
@@ -134,6 +143,13 @@ function shape(set, name) {
             runs.forEach(function (u) {
                 var x0 = u[0] + 0.04, x1 = u[0] + u[2] - 0.04, y0 = u[1] + 0.04, y1 = u[1] + 0.96, c = 0.26;
                 fill += quad([x0 + c, y0, x1 - c, y0, x1, y0 + c, x1, y1 - c, x1 - c, y1, x0 + c, y1, x0, y1 - c, x0, y0 + c]);
+            });
+        else if (kind === "blade")
+            runs.forEach(function (u) { fill += pill(u[0] + 0.02, u[1] + 0.2, u[2] - 0.04, 0.6); });
+        else if (kind === "pane")
+            each(function (x, y) {
+                stroke += "M" + f(x + 0.14) + " " + f(y + 0.14) + "H" + f(x + 0.86) + "V" + f(y + 0.86) + "H" + f(x + 0.14) + "Z";
+                fill += rect(x + 0.34, y + 0.34, 0.32, 0.32);
             });
         else if (kind === "tile")
             each(function (x, y) { fill += rect(x + 0.08, y + 0.08, 0.84, 0.84); });

@@ -7,7 +7,9 @@ import qs.components
 // focused table, half on an occupied one. pellet: a dot, the focused table the big pellet. ring: a gold ring.
 // trail: a light trail, yours long in front, the others' short behind. tube: an upright neon tube, lit when
 // focused. portal: an upright oval, orange for yours, blue for busy ones. lamp: a dashboard lamp, green, amber or off.
-// sprout: a scrap cube that grows a sprout on the focused table.
+// sprout: a scrap cube that grows a sprout on the focused table. star: a four-point star, big and gold when focused.
+// blade: a hilt whose blade is lit full on the focused table, short on a busy one. pill: a console pill bar.
+// towel: a folded towel, striped when busy. nest: squares inside squares, one more for each step in.
 // The focused one moves once as it takes focus (the coin hops, the ring spins, the bar fills), never on its own after.
 Item {
     id: root
@@ -19,10 +21,10 @@ Item {
     readonly property color dirt: Theme.world.pieces[1] ?? Theme.c.accent
     readonly property color empty: Theme.c.inkSoft
 
-    implicitWidth: kind === "hp" || kind === "trail" ? 18 : 14
+    implicitWidth: kind === "hp" || kind === "trail" || kind === "pill" ? 18 : 14
     implicitHeight: 14
 
-    onFocusedChanged: if (focused) (kind === "ring" ? spin : hop).restart()
+    onFocusedChanged: if (focused) (kind === "ring" || kind === "star" ? spin : hop).restart()
     SequentialAnimation {
         id: hop
         Anim { target: shift; property: "y"; from: 0; to: root.kind === "coin" ? -5 : 0; duration: Theme.anim.fast / 2 }
@@ -199,5 +201,89 @@ Item {
         Rectangle { visible: root.focused; x: 6; y: 2; width: 2; height: 4; color: Theme.world.pieces[2] ?? Theme.c.sage; antialiasing: false }
         Rectangle { visible: root.focused; x: 3; y: 1; width: 3; height: 2; color: Theme.world.pieces[2] ?? Theme.c.sage; antialiasing: false }
         Rectangle { visible: root.focused; x: 8; y: 2; width: 3; height: 2; color: Theme.world.pieces[2] ?? Theme.c.sage; antialiasing: false }
+    }
+
+    // star: four points, drawn as two thin diamonds crossed
+    Item {
+        visible: root.kind === "star"
+        anchors.centerIn: parent
+        width: root.focused ? 14 : root.occupied ? 10 : 6
+        height: width
+        Repeater {
+            model: root.kind === "star" ? 2 : 0
+            Item { // a square turned to a diamond, then pressed thin: one tall, one wide
+                id: arm
+                required property int index
+                anchors.fill: parent
+                transform: Scale { origin.x: arm.width / 2; origin.y: arm.height / 2; xScale: arm.index ? 1 : 0.3; yScale: arm.index ? 0.3 : 1 }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: parent.width * 0.7
+                    height: width
+                    rotation: 45
+                    color: root.focused ? root.gold : root.occupied ? Theme.c.ink : root.empty
+                }
+            }
+        }
+    }
+
+    // blade: a grey hilt, the blade above it lit to how busy the table is
+    Item {
+        visible: root.kind === "blade"
+        anchors.fill: parent
+        Rectangle { x: 5; y: 10; width: 4; height: 4; color: root.focused || root.occupied ? Theme.c.inkSoft : root.empty; antialiasing: false }
+        Rectangle {
+            x: 6
+            width: 2
+            height: root.focused ? 10 : root.occupied ? 5 : 0
+            y: 10 - height
+            radius: 1
+            color: root.gold
+            Behavior on height { Anim { duration: Theme.anim.fast } }
+        }
+    }
+
+    // pill: a console pill bar, amber for yours, blue for busy ones
+    Rectangle {
+        visible: root.kind === "pill"
+        anchors.verticalCenter: parent.verticalCenter
+        width: root.focused ? 18 : root.occupied ? 11 : 6
+        height: 6
+        radius: 3
+        color: root.focused ? root.gold : root.occupied ? root.dirt : root.empty
+        Behavior on width { Anim { duration: Theme.anim.fast } }
+    }
+
+    // towel: a folded towel, a stripe across it on a busy or focused table
+    Rectangle {
+        visible: root.kind === "towel"
+        anchors.centerIn: parent
+        width: root.focused ? 12 : 10
+        height: root.focused ? 10 : 8
+        radius: 2
+        color: root.focused ? root.gold : "transparent"
+        border.width: 1
+        border.color: root.focused || root.occupied ? Qt.darker(root.gold, 1.6) : root.empty
+        Rectangle {
+            visible: root.focused || root.occupied
+            x: 1; y: parent.height - 4
+            width: parent.width - 2
+            height: 2
+            color: root.dirt
+        }
+    }
+
+    // nest: one square for an empty table, two for a busy one, three for yours
+    Repeater {
+        model: root.kind === "nest" ? (root.focused ? 3 : root.occupied ? 2 : 1) : 0
+        Rectangle {
+            x: 1 + index * 2.5
+            y: 1 + index * 2.5
+            width: 12 - index * 5
+            height: width
+            color: index === 2 ? Theme.c.accent : "transparent"
+            border.width: 1
+            border.color: root.focused ? Theme.c.accent : root.occupied ? Theme.c.ink : root.empty
+        }
     }
 }

@@ -138,7 +138,7 @@ for (const [id, name, price, about, h, c, ph, x] of brewed)
 // edge: how a ticket ends ("zig" torn teeth, "crenel" square teeth, "tractor" a straight cut with feed holes,
 // "straight" a plain cut).
 // shadow: "soft" (blurred, the house) or "hard" (a flat offset block). press: "dip" (shrinks) or "drop" (sinks 2 px).
-// enter: how panels arrive (Arrive.qml: pop, crt, slide, unfurl, warp, dash, drop, rez, portal). frame: what an app's tile sits
+// enter: how panels arrive (Arrive.qml: pop, crt, slide, unfurl, warp, dash, drop, rez, portal, door, sweep). frame: what an app's tile sits
 // in (AppFrame.qml). trim: "double" (a second line inside every popup's edge) or a strip along its foot
 // (theme/textures/<trim>-latte.svg…). slant: headings in italic. weight: the headings' weight (0 = the face's own).
 // pip: the bar's workspace marker ("" a bean, "piece" a falling piece, or a WorldPip.qml kind).
@@ -220,7 +220,38 @@ const worlds = {
     trashplanet: { round: 0.3, border: 2, solid: true, display: "The Neue", ui: "Courier Prime", caps: true, track: 1,
         texture: "corrugated", glyphs: "scrap", cursor: "scrap", signature: "compact", edge: "straight", shadow: "hard",
         press: "drop", enter: "drop", frame: "crate", trim: "hazard", pip: "sprout",
-        pieces: ["#c8642a", "#e0b030", "#8ad06a", "#7a6a50", "#a8a090", "#5a8aa8"] }
+        pieces: ["#c8642a", "#e0b030", "#8ad06a", "#7a6a50", "#a8a090", "#5a8aa8"] },
+    // ---- space ----
+    // a star field: tall wide-set capitals, twinkling icons in portholes; panels jump out of hyperspace and a
+    // ticket goes to lightspeed. A desert planet's sand by day
+    hyperspace: { round: 0.8, border: 1, solid: true, display: "Oswald", ui: "Barlow", caps: true, track: 4, weight: 600,
+        texture: "stars", glyphs: "twinkle", cursor: "stars", signature: "lightspeed", edge: "straight", enter: "warp",
+        frame: "porthole", pip: "star",
+        pieces: ["#ffd84a", "#4ab0ff", "#6ae07a", "#ff5a4a", "#f2f0e6", "#c8a0ff"] },
+    // the flagship's deck: black panels behind vent grilles, chiselled imperial capitals over a plain mono,
+    // icons drawn in blades; panels part like blast doors and a ticket is crushed in two jerks
+    darkside: { round: 0.2, border: 1, solid: true, display: "Cinzel", ui: "IBM Plex Mono", caps: true, track: 4,
+        texture: "vents", glyphs: "saber", cursor: "saber", signature: "choke", edge: "straight", shadow: "hard", press: "drop",
+        enter: "door", frame: "deck", pip: "blade",
+        pieces: ["#ff3030", "#4a4a50", "#5ad07a", "#4a8aff", "#ffd23a", "#eeeeee"] },
+    // a starship console: flat black, round keys and pill bars in amber, blue and salmon, soft round icons;
+    // panels sweep in and a ticket shimmers away in a beam
+    frontier: { round: 2, border: 1, solid: true, display: "Barlow Condensed", ui: "Lexend", caps: true, track: 2, weight: 600,
+        glyphs: "console", cursor: "comm", signature: "beam", edge: "straight", enter: "sweep", frame: "key", trim: "console",
+        pip: "pill",
+        pieces: ["#f2a93a", "#8ab0ff", "#c77a5a", "#cc99cc", "#ffcc66", "#7ad0a0"] },
+    // a friendly guidebook: big fat letters, a handwritten hand, a striped towel weave, cross-stitched icons;
+    // panels pop up and a ticket floats off
+    towelday: { round: 1.4, border: 2, solid: true, display: "Shrikhand", ui: "Shantell Sans",
+        texture: "towel", glyphs: "guide", cursor: "towel", signature: "floatoff", edge: "straight", enter: "pop",
+        frame: "towel", pip: "towel",
+        pieces: ["#9ae05a", "#ff8a3a", "#4ac8e0", "#ffd23a", "#e05a8a", "#eef4ea"] },
+    // bigger on the inside: every panel, tile and table marker is a square inside a square inside a square,
+    // receding; icons in window panes, and a ticket wheezes out of being, fading and coming back
+    policebox: { round: 0.3, border: 2, solid: true, display: "IBM Plex Sans Condensed", ui: "Spectral", caps: true, track: 2, weight: 600,
+        texture: "recede", glyphs: "pane", cursor: "nest", signature: "wheeze", edge: "straight", shadow: "hard",
+        trim: "double", frame: "nest", pip: "nest",
+        pieces: ["#ffe08a", "#3a64d8", "#f0f2fa", "#6a8ad8", "#ff6a6a", "#6ad08a"] }
 };
 function worldOf(id) {
     return Object.assign({}, house, worlds[id] ?? {});
@@ -319,7 +350,42 @@ const own = {
                  brass: "#7a6a50", cherry: "#a8261c", sage: "#3c7428" },
         espresso: { surface: "#1c1914", raised: "#28231b", sunken: "#12100c", ink: "#f0e8d8", inkSoft: "#cabfa8", inkFaint: "#9c917c",
                  accent: "#e8954a", accentInk: "#1e0e02", accentSoft: "#4a2c12", liquid: "#e0b030", foam: "#ffe0b8",
-                 brass: "#6a5a40", cherry: "#ff6a4a", sage: "#8ad06a" } }
+                 brass: "#6a5a40", cherry: "#ff6a4a", sage: "#8ad06a" } },
+    hyperspace: {
+        latte: { surface: "#f3ead6", raised: "#faf3e2", sunken: "#e6dabd", ink: "#24190c", inkSoft: "#463620", inkFaint: "#5a4830",
+                 accent: "#8a5200", accentInk: "#fff8e8", accentSoft: "#f0d8a8", liquid: "#1a6ad0", foam: "#fffbf0",
+                 brass: "#a08a60", cherry: "#a8261c", sage: "#3a7a2a" },
+        espresso: { surface: "#05060d", raised: "#0c0f1c", sunken: "#000000", ink: "#f2f0e6", inkSoft: "#c8c6d8", inkFaint: "#9896b0",
+                 accent: "#ffd84a", accentInk: "#1a1400", accentSoft: "#3e3410", liquid: "#4ab0ff", foam: "#fff0b0",
+                 brass: "#5a6080", cherry: "#ff5a4a", sage: "#6ae07a" } },
+    darkside: {
+        latte: { surface: "#ececee", raised: "#f8f8fa", sunken: "#d8d8dc", ink: "#111113", inkSoft: "#2e2e33", inkFaint: "#444449",
+                 accent: "#b0141a", accentInk: "#fff2f2", accentSoft: "#f2c0c0", liquid: "#b0141a", foam: "#ffffff",
+                 brass: "#6a6a72", cherry: "#b0141a", sage: "#2a7a3a" },
+        espresso: { surface: "#0a0a0b", raised: "#151517", sunken: "#000000", ink: "#eeeeee", inkSoft: "#c0c0c4", inkFaint: "#909096",
+                 accent: "#ff3030", accentInk: "#1a0000", accentSoft: "#4a0c0c", liquid: "#ff3030", foam: "#ffb0a0",
+                 brass: "#4a4a50", cherry: "#ff6a5a", sage: "#5ad07a" } },
+    frontier: {
+        latte: { surface: "#f1efe8", raised: "#fbfaf5", sunken: "#e1ddd0", ink: "#161820", inkSoft: "#343846", inkFaint: "#4a4e5e",
+                 accent: "#9a5200", accentInk: "#fff8ec", accentSoft: "#f2d6a8", liquid: "#2a5ab8", foam: "#ffffff",
+                 brass: "#a8603a", cherry: "#b3261e", sage: "#2a7a4a" },
+        espresso: { surface: "#07080e", raised: "#11131e", sunken: "#000000", ink: "#f4eee0", inkSoft: "#cfc8b8", inkFaint: "#a09a8a",
+                 accent: "#f2a93a", accentInk: "#1c1000", accentSoft: "#4a3410", liquid: "#8ab0ff", foam: "#ffe0a8",
+                 brass: "#c77a5a", cherry: "#e0503a", sage: "#7ad0a0" } },
+    towelday: {
+        latte: { surface: "#f4f2e6", raised: "#fdfcf4", sunken: "#e6e2cc", ink: "#1a2018", inkSoft: "#364034", inkFaint: "#4a5648",
+                 accent: "#2f6e12", accentInk: "#f6ffee", accentSoft: "#cde8b8", liquid: "#c8501a", foam: "#ffffff",
+                 brass: "#8a8a6a", cherry: "#b3261e", sage: "#2f6e12" },
+        espresso: { surface: "#0b1416", raised: "#13201f", sunken: "#060c0d", ink: "#eef4ea", inkSoft: "#c4d2c4", inkFaint: "#93a396",
+                 accent: "#9ae05a", accentInk: "#0e1a04", accentSoft: "#2c4a14", liquid: "#ff8a3a", foam: "#e0ffc0",
+                 brass: "#4a6a5a", cherry: "#ff6a5a", sage: "#9ae05a" } },
+    policebox: {
+        latte: { surface: "#eef1f8", raised: "#f8f9fd", sunken: "#dde3f0", ink: "#0e1a3a", inkSoft: "#283a66", inkFaint: "#3a4c78",
+                 accent: "#1d3f9a", accentInk: "#f4f7ff", accentSoft: "#c4d0f0", liquid: "#1d3f9a", foam: "#ffffff",
+                 brass: "#1d3f9a", cherry: "#b3261e", sage: "#2a7a3a" },
+        espresso: { surface: "#0a1430", raised: "#12204a", sunken: "#060c1e", ink: "#f0f2fa", inkSoft: "#c6cce4", inkFaint: "#98a0c4",
+                 accent: "#ffe08a", accentInk: "#1a1400", accentSoft: "#3a3418", liquid: "#3a64d8", foam: "#fff4c8",
+                 brass: "#2e4a9a", cherry: "#ff6a6a", sage: "#6ad08a" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));

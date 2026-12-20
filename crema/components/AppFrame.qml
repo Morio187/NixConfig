@@ -9,6 +9,9 @@ import qs.theme
 //   ring    a gold ring (Gotta go roast)                          circuit a black chip on a light trail (Light cycle)
 //   sign    a dark board ringed in a neon tube (Neon rain)        panel   a white wall panel, a portal at two corners (Test chamber)
 //   plate   a steel plate with four screws (Eighty-eight)         crate   a crate with two slats in the app's colour (Trash planet)
+//   porthole a round window, bolted (Hyperspace)                  deck    a black panel with a row of buttons (Dark side)
+//   key     a console key, a bar of the app's colour on top (Final frontier)
+//   towel   a towel with a stripe and a fringe (Towel day)        nest    squares inside squares (Police box)
 Item {
     id: root
 
@@ -17,8 +20,10 @@ Item {
     readonly property string kind: Theme.world.frame || (pieces ? "block" : "screen")
     readonly property color onBlock: block.hslLightness > 0.55 ? "#15122b" : "#ffffff"
     readonly property color ink: kind === "block" || kind === "rivet" ? onBlock : kind === "screen" ? Theme.c.accent : kind === "ring" ? "#ffffff"
-        : kind === "panel" || kind === "crate" ? Theme.c.ink : kind === "plate" && !Theme.dark ? Qt.darker(block, 1.7) : block
-    readonly property real fit: kind === "ring" ? 0.72 : kind === "party" || kind === "sign" || kind === "panel" ? 0.8 : kind === "crate" ? 0.74 : kind === "circuit" ? 0.86 : 1
+        : kind === "panel" || kind === "crate" || kind === "towel" ? Theme.c.ink : kind === "plate" && !Theme.dark ? Qt.darker(block, 1.7)
+        : kind === "nest" ? Theme.c.accent : block
+    readonly property real fit: kind === "ring" ? 0.72 : kind === "party" || kind === "sign" || kind === "panel" ? 0.8 : kind === "crate" ? 0.74 : kind === "circuit" ? 0.86
+        : kind === "porthole" ? 0.66 : kind === "deck" || kind === "towel" ? 0.76 : kind === "key" || kind === "nest" ? 0.7 : 1
     readonly property int u: Math.max(1, Math.round(width / 12)) // one cell of the tile
 
     // block, rivet, screen, maze: a square body
@@ -188,5 +193,96 @@ Item {
         border.color: Qt.darker(root.block, 1.4)
         Rectangle { x: 0; y: 0; width: parent.width; height: root.u * 1.5; color: root.block }
         Rectangle { x: 0; y: parent.height - height; width: parent.width; height: root.u * 1.5; color: root.block }
+    }
+
+    // porthole: a dark round window in a thick rim, six bolts round it
+    Rectangle {
+        visible: root.kind === "porthole"
+        anchors.fill: parent
+        radius: width / 2
+        color: Theme.dark ? "#000000" : "#1a1610"
+        border.width: Math.max(2, root.u * 1.3)
+        border.color: Theme.dark ? "#5a6080" : "#a08a60"
+        Repeater {
+            model: root.kind === "porthole" ? 6 : 0
+            Rectangle {
+                readonly property real a: index * Math.PI / 3
+                width: Math.max(1.5, root.u * 0.6)
+                height: width
+                radius: width / 2
+                x: root.width / 2 + Math.cos(a) * (root.width / 2 - root.u * 0.65) - width / 2
+                y: root.height / 2 + Math.sin(a) * (root.height / 2 - root.u * 0.65) - height / 2
+                color: Theme.dark ? "#9096b8" : "#5a4830"
+            }
+        }
+    }
+
+    // deck: a black panel, three small buttons along its foot
+    Rectangle {
+        visible: root.kind === "deck"
+        anchors.fill: parent
+        radius: Theme.r(2)
+        color: "#0a0a0b"
+        border.width: 1
+        border.color: Theme.dark ? "#4a4a50" : "#2e2e33"
+        Row {
+            x: root.u * 1.5
+            y: parent.height - root.u * 2
+            spacing: root.u * 0.8
+            Repeater {
+                model: root.kind === "deck" ? 3 : 0
+                Rectangle { width: root.u * 1.4; height: root.u; color: [Theme.world.pieces[0] ?? "#ff3030", Theme.world.pieces[2] ?? "#5ad07a", Theme.world.pieces[3] ?? "#4a8aff"][index] }
+            }
+        }
+    }
+
+    // key: a rounded console key, dark, the app's colour as a bar across its top
+    Rectangle {
+        visible: root.kind === "key"
+        anchors.fill: parent
+        radius: width * 0.3
+        color: Theme.dark ? "#11131e" : "#e1ddd0"
+        clip: true
+        Rectangle { width: parent.width; height: root.u * 2.2; color: root.block }
+    }
+
+    // towel: soft cloth, a stripe in the app's colour near its foot, a fringe below
+    Item {
+        visible: root.kind === "towel"
+        anchors.fill: parent
+        Rectangle {
+            width: parent.width
+            height: parent.height - root.u
+            radius: Theme.r(3)
+            color: Theme.c.raised
+            border.width: 1
+            border.color: Theme.c.brass
+            Rectangle { x: 1; y: parent.height - root.u * 3; width: parent.width - 2; height: root.u; color: root.block }
+            Rectangle { x: 1; y: parent.height - root.u * 1.6; width: parent.width - 2; height: root.u * 0.5; color: root.block; opacity: 0.6 }
+        }
+        Row {
+            x: root.u
+            y: parent.height - root.u
+            spacing: root.u
+            Repeater {
+                model: root.kind === "towel" ? 5 : 0
+                Rectangle { width: Math.max(1, root.u / 2); height: root.u; color: Theme.c.brass }
+            }
+        }
+    }
+
+    // nest: three squares, each inside the last, the innermost holding the glyph
+    Repeater {
+        model: root.kind === "nest" ? 3 : 0
+        Rectangle {
+            x: index * root.u
+            y: index * root.u
+            width: root.width - 2 * x
+            height: root.height - 2 * y
+            color: index === 2 ? Theme.c.raised : "transparent"
+            border.width: 1
+            border.color: Theme.c.brass
+            opacity: 1 - index * 0.2
+        }
     }
 }

@@ -251,7 +251,8 @@ def build(out):
 # ---- pixel worlds: crema-<world>-latte / -espresso, one set per café world with its own cursor ----
 # blocks (Falling blocks), rain (Green rain), overworld (Mushroom kingdom), voxel (Blocks), handheld (Pocket),
 # maze (Power pellet), rings (Blue blur), cycle (Light cycle), neon (Neon rain), lab (Test chamber),
-# flux (Eighty-eight), scrap (Trash planet). Drawn on a 12x12 cell grid and painted straight into pixels at whole
+# flux (Eighty-eight), scrap (Trash planet), stars (Hyperspace), saber (Dark side), comm (Final frontier),
+# towel (Towel day), nest (Police box). Drawn on a 12x12 cell grid and painted straight into pixels at whole
 # cells (2, 3, 4 or 6 px), so they stay hard-edged at every size. Cells: . clear, O outline, F fill, A accent,
 # L light, D dim, 0-6 the world's piece colours. KITS says which drawings a world uses and how it paints:
 # shadow, a hard one-cell drop shadow; lit, a lighter top pixel row on piece cells; rain by night draws every
@@ -285,6 +286,16 @@ PIXEL_THEMES = {
     "crema-flux-espresso": dict(world="flux", O="#eceef1", F="#1a1c20", A="#ff8a1e", L="#ffd8a8", D="#2a1a10"),
     "crema-scrap-latte": dict(world="scrap", O="#2a2116", F="#fff8e8", A="#94400f", L="#ffffff", D="#ecc8a8"),
     "crema-scrap-espresso": dict(world="scrap", O="#f0e8d8", F="#1c1914", A="#e8954a", L="#ffe0b8", D="#4a2c12"),
+    "crema-stars-latte": dict(world="stars", O="#24190c", F="#faf3e2", A="#8a5200", L="#24190c", D="#e0c890"),
+    "crema-stars-espresso": dict(world="stars", O="#f2f0e6", F="#05060d", A="#ffd84a", L="#ffffff", D="#6a5a20"),
+    "crema-saber-latte": dict(world="saber", O="#111113", F="#f8f8fa", A="#b0141a", L="#ff8080", D="#f2c0c0"),
+    "crema-saber-espresso": dict(world="saber", O="#eeeeee", F="#0a0a0b", A="#ff3030", L="#ffd0d0", D="#4a0c0c"),
+    "crema-comm-latte": dict(world="comm", O="#161820", F="#fbfaf5", A="#9a5200", L="#2a5ab8", D="#f2d6a8"),
+    "crema-comm-espresso": dict(world="comm", O="#f4eee0", F="#07080e", A="#f2a93a", L="#ffffff", D="#4a3410"),
+    "crema-towel-latte": dict(world="towel", O="#1a2018", F="#fdfcf4", A="#2f6e12", L="#ffffff", D="#cde8b8"),
+    "crema-towel-espresso": dict(world="towel", O="#eef4ea", F="#0b1416", A="#9ae05a", L="#e0ffc0", D="#2c4a14"),
+    "crema-nest-latte": dict(world="nest", O="#0e1a3a", F="#f8f9fd", A="#1d3f9a", L="#ffffff", D="#9aaee0"),
+    "crema-nest-espresso": dict(world="nest", O="#f0f2fa", F="#0a1430", A="#ffe08a", L="#fff4c8", D="#3a5090"),
 }
 # each world's piece colours (Themes.js pieces), for cells 0-6
 WORLD_PIECES = {
@@ -297,6 +308,11 @@ WORLD_PIECES = {
     "lab": ["#ff9a2e", "#3aa0ff", "#e8ecef", "#5a626c", "#ffd23a", "#c8d0d8"],
     "flux": ["#ff8a1e", "#ff3b2a", "#4aff6a", "#ffb000", "#c8ccd2", "#3a8aff"],
     "scrap": ["#c8642a", "#e0b030", "#8ad06a", "#7a6a50", "#a8a090", "#5a8aa8"],
+    "stars": ["#ffd84a", "#4ab0ff", "#6ae07a", "#ff5a4a", "#f2f0e6", "#c8a0ff"],
+    "saber": ["#ff3030", "#4a4a50", "#5ad07a", "#4a8aff", "#ffd23a", "#eeeeee"],
+    "comm": ["#f2a93a", "#8ab0ff", "#c77a5a", "#cc99cc", "#ffcc66", "#7ad0a0"],
+    "towel": ["#9ae05a", "#ff8a3a", "#4ac8e0", "#ffd23a", "#e05a8a", "#eef4ea"],
+    "nest": ["#ffe08a", "#3a64d8", "#f0f2fa", "#6a8ad8", "#ff6a6a", "#6ad08a"],
 }
 
 def g(*rows):
@@ -558,6 +574,87 @@ def scrap_progress(f, frames):
     m = recolour(ARROW, "F", "0")
     return blob(m, [(11, 10), (10, 10), (9, 9)] + ([(9, 11)] if f % 2 else []), "2")
 
+DIRS = [(0, 1), (1, 0), (0, -1), (-1, 0), (1, 1), (-1, 1), (1, -1), (-1, -1)]
+
+def stars_wait(f, frames):
+    """A viewscreen at the jump: stars race out from the middle, each a dot that stretches into a streak."""
+    m = box(BLANK, 0, 0, 11, 11, "F")
+    for i, (dr, dc) in enumerate(DIRS):
+        d = (f + i * 2) % 6
+        if d == 0:
+            continue
+        cells = [(int(5.5 + dr * k), int(5.5 + dc * k)) for k in range(max(1, d - 2), d + 1)]
+        cells = [(r, c) for r, c in cells if 1 <= r <= 10 and 1 <= c <= 10]
+        m = put(m, cells[:-1], "A")
+        m = put(m, cells[-1:], "L")
+    return m
+
+def stars_progress(f, frames):
+    """The arrow with a star beside it, twinkling small and big."""
+    cells = [(9, 10)] if f % 2 else [(8, 10), (9, 9), (9, 10), (9, 11), (10, 10)]
+    return blob(ARROW, cells, "0")
+
+def saber_wait(f, frames):
+    """A blade ignites out of its hilt to full length, holds, and goes back in."""
+    n = [0, 3, 5, 7, 7, 5, 3, 0][f]
+    m = box(BLANK, 8, 4, 11, 7, "1")
+    m = put(m, [(9, 5), (9, 6)], "O")
+    blade = [(r, c) for r in range(7 - n + 1, 8) for c in (5, 6)]
+    return blob(put(m, [(r, 5) for r, c in blade if c == 5], "L"), [(r, 6) for r, c in blade if c == 6], "A") if n else m
+
+def saber_progress(f, frames):
+    """The arrow with a small blade beside it, lit and out."""
+    m = put(ARROW, [(11, 10)], "1")
+    return blob(m, [(r, 10) for r in (8, 9, 10)], "A") if f % 2 == 0 else m
+
+def comm_wait(f, frames):
+    """A column of sparkle, twinkling on and off where something is being beamed in."""
+    m = BLANK
+    for c in (3, 5, 7, 9):
+        for r in range(1, 11):
+            k = (r * 7 + c * 3 + f * 5) % 6
+            if k == 0:
+                m = blob(m, [(r, c)], "L")
+            elif k == 3:
+                m = blob(m, [(r, c)], "A")
+    return m
+
+def comm_progress(f, frames):
+    """The arrow with a console pill bar beside it, its two halves lit in turn."""
+    m = put(ARROW, [(10, 8), (10, 9)], "0" if f % 2 == 0 else "D")
+    return put(m, [(10, 10), (10, 11)], "1" if f % 2 else "D")
+
+def towel_wait(f, frames):
+    """A striped towel waving, a ripple running down it, its fringe swinging."""
+    m = BLANK
+    for r in range(2, 10):
+        off = [0, 1, 1, 0, -1, -1][(f + r) % 6]
+        m = put(m, [(r, c + off) for c in range(3, 9)], "1" if r == 7 else "0")
+    m = put(m, [(10, c + [0, 1, 1, 0, -1, -1][(f + 10) % 6]) for c in range(3, 9, 2)], "O")
+    return put(m, [(1, c) for c in range(2, 10)], "O")  # the rail it hangs from
+
+def towel_progress(f, frames):
+    """The arrow with a small towel beside it, its fringe swinging."""
+    m = put(ARROW, [(r, c) for r in (8, 9) for c in range(8, 12)], "0")
+    m = put(m, [(9, c) for c in range(8, 12)], "1")
+    return put(m, [(10, c) for c in range(8 + f % 2, 12, 2)], "O")
+
+def nest_wait(f, frames):
+    """Squares inside squares, each moving one step in, like falling into something bigger on the inside."""
+    m = box(BLANK, 0, 0, 11, 11, "F")
+    for j in range(2):
+        d = 1 + (f + 2 * j) % 5
+        if d > 5:
+            continue
+        rim = [(r, c) for r in range(d, 12 - d) for c in range(d, 12 - d) if r in (d, 11 - d) or c in (d, 11 - d)]
+        m = put(m, rim, "A" if d < 3 else "D")
+    return m
+
+def nest_progress(f, frames):
+    """The arrow with a small nest of squares beside it, its middle lit and out."""
+    m = put(ARROW, [(r, c) for r in (8, 9, 10) for c in (9, 10, 11) if (r, c) != (9, 10)], "O")
+    return put(m, [(9, 10)], "A" if f % 2 == 0 else "F")
+
 def still(m):
     return lambda f, n: m
 
@@ -575,6 +672,11 @@ KITS = {
     "neon": dict(arrow=recolour(ARROW, "F", "A"), wait=(neon_wait, 6, 100), progress=(neon_progress, 3, 160)),
     "lab": dict(wait=(lab_wait, 6, 140), progress=(lab_progress, 2, 300)),
     "flux": dict(wait=(flux_wait, 4, 260), progress=(flux_progress, 2, 120), shadow=True),
+    "stars": dict(wait=(stars_wait, 6, 80), progress=(stars_progress, 2, 300)),
+    "saber": dict(arrow=recolour(ARROW, "O", "A"), wait=(saber_wait, 8, 90), progress=(saber_progress, 2, 300), shadow=True),
+    "comm": dict(wait=(comm_wait, 6, 100), progress=(comm_progress, 2, 320)),
+    "towel": dict(wait=(towel_wait, 6, 120), progress=(towel_progress, 2, 300)),
+    "nest": dict(wait=(nest_wait, 5, 130), progress=(nest_progress, 2, 320), shadow=True),
     "scrap": dict(arrow=recolour(ARROW, "F", "0"), wait=(scrap_wait, 6, 170), progress=(scrap_progress, 2, 400), shadow=True),
 }
 

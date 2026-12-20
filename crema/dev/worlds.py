@@ -116,6 +116,36 @@ TEXTURES = {
         "latte": svg(12, 6, '<rect width="12" height="6" fill="#d8a020"/><path d="M0 6L6 0h3L3 6zM6 6l6-6v3L9 6z" fill="#2a2116"/>'),
         "espresso": svg(12, 6, '<rect width="12" height="6" fill="#e0b030"/><path d="M0 6L6 0h3L3 6zM6 6l6-6v3L9 6z" fill="#12100c"/>'),
     },
+    # ---- space ----
+    # Hyperspace: a sparse star field, a few stars brighter than the rest
+    "stars": {
+        "latte": svg(64, 64, '<path d="M7 9h1v1H7zM41 4h1v1h-1zM23 30h1v1h-1zM55 22h1v1h-1zM12 47h1v1h-1zM36 57h1v1h-1zM60 44h1v1h-1z" fill="#24190c" fill-opacity=".12"/>'
+                             '<path d="M48 36h1v1h-1zM28 12h1v1h-1z" fill="#8a5200" fill-opacity=".25"/>'),
+        "espresso": svg(64, 64, '<path d="M7 9h1v1H7zM41 4h1v1h-1zM23 30h1v1h-1zM55 22h1v1h-1zM12 47h1v1h-1zM36 57h1v1h-1zM60 44h1v1h-1z" fill="#ffffff" fill-opacity=".22"/>'
+                                '<path d="M48 36h1v1h-1zM28 12h1v1h-1z" fill="#fff0b0" fill-opacity=".55"/>'),
+    },
+    # Dark side: a deck's vent grille, slats with a dark gap under each
+    "vents": {
+        "latte": svg(8, 6, '<rect y="4" width="8" height="1" fill="#111113" fill-opacity=".06"/><rect y="5" width="8" height="1" fill="#ffffff" fill-opacity=".5"/>'),
+        "espresso": svg(8, 6, '<rect y="4" width="8" height="1" fill="#000000" fill-opacity=".45"/><rect y="5" width="8" height="1" fill="#ffffff" fill-opacity=".03"/>'),
+    },
+    # Final frontier's trim: pill bars in the console colours, a gap between each
+    "console": {
+        "latte": svg(96, 6, '<rect x="2" width="38" height="6" rx="3" fill="#a8603a"/><rect x="44" width="22" height="6" rx="3" fill="#2a5ab8"/><rect x="70" width="24" height="6" rx="3" fill="#9a5200"/>'),
+        "espresso": svg(96, 6, '<rect x="2" width="38" height="6" rx="3" fill="#c77a5a"/><rect x="44" width="22" height="6" rx="3" fill="#8ab0ff"/><rect x="70" width="24" height="6" rx="3" fill="#f2a93a"/>'),
+    },
+    # Towel day: a terry weave, loops in rows, with a wide stripe now and then
+    "towel": {
+        "latte": svg(8, 40, '<path d="M0 1h1v1H0zM4 1h1v1H4zM2 3h1v1H2zM6 3h1v1H6zM0 5h1v1H0zM4 5h1v1H4z" fill="#1a2018" fill-opacity=".06"/>'
+                            '<rect y="30" width="8" height="4" fill="#2f6e12" fill-opacity=".06"/>'),
+        "espresso": svg(8, 40, '<path d="M0 1h1v1H0zM4 1h1v1H4zM2 3h1v1H2zM6 3h1v1H6zM0 5h1v1H0zM4 5h1v1H4z" fill="#ffffff" fill-opacity=".04"/>'
+                               '<rect y="30" width="8" height="4" fill="#9ae05a" fill-opacity=".05"/>'),
+    },
+    # Police box: squares inside squares, each a little smaller, receding into the panel
+    "recede": {
+        "latte": svg(96, 96, '<path d="M8 8h80v80H8zM9 9v78h78V9zM22 22h52v52H22zM23 23v50h50V23zM34 34h28v28H34zM35 35v26h26V35z" fill="#1d3f9a" fill-opacity=".07" fill-rule="evenodd"/>'),
+        "espresso": svg(96, 96, '<path d="M8 8h80v80H8zM9 9v78h78V9zM22 22h52v52H22zM23 23v50h50V23zM34 34h28v28H34zM35 35v26h26V35z" fill="#6a8ad8" fill-opacity=".09" fill-rule="evenodd"/>'),
+    },
 }
 
 

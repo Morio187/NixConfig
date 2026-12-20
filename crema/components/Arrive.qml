@@ -12,6 +12,8 @@ import qs.theme
 //   drop    falls in from above
 //   rez     builds up out of the floor, its foot first
 //   portal  opens out of a narrow upright slit
+//   door    parts from its middle like a blast door, top and bottom at once
+//   sweep   in from the right
 Matrix4x4 {
     property real p: 1
     property real w: 0
@@ -24,10 +26,10 @@ Matrix4x4 {
     readonly property real sx: kind === "pop" ? 0.84 + 0.16 * o : kind === "crt" ? Math.min(1, 0.04 + o / 0.45) : kind === "warp" ? 1 - 0.5 * q
         : kind === "portal" ? Math.max(0.04, Math.min(1, o)) : 1
     readonly property real sy: kind === "pop" ? 0.84 + 0.16 * o : kind === "crt" ? Math.max(0.015, Math.min(1, (o - 0.35) / 0.65))
-        : kind === "unfurl" || kind === "rez" ? Math.max(0.02, Math.min(1, o)) : kind === "warp" ? 1 + 0.35 * q : kind === "portal" ? 0.7 + 0.3 * Math.min(1, o) : 1
+        : kind === "unfurl" || kind === "rez" || kind === "door" ? Math.max(0.02, Math.min(1, o)) : kind === "warp" ? 1 + 0.35 * q : kind === "portal" ? 0.7 + 0.3 * Math.min(1, o) : 1
     readonly property real k: kind === "dash" ? -0.3 * q : 0
     readonly property real oy: kind === "unfurl" ? 0 : kind === "rez" ? h : h / 2
-    readonly property real tx: w / 2 * (1 - sx) - k * h / 2 + (kind === "slide" ? -48 * q : kind === "dash" ? -64 * q : 0)
+    readonly property real tx: w / 2 * (1 - sx) - k * h / 2 + (kind === "slide" ? -48 * q : kind === "sweep" ? 48 * q : kind === "dash" ? -64 * q : 0)
     readonly property real ty: oy * (1 - sy) + (kind === "drop" ? -40 * q : 0)
 
     matrix: kind === "" ? Qt.matrix4x4() : Qt.matrix4x4(sx, k, 0, tx, 0, sy, 0, ty, 0, 0, 1, 0, 0, 0, 0, 1)

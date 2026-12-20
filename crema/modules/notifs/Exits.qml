@@ -10,7 +10,8 @@ QtObject {
 
     function pick(sig: string): Transition {
         return ({ lineclear: lineClear, rain: rainOut, bump: bump, mine: mine, capture: capture, chomp: chomp, dash: dash,
-            derez: derez, flicker: flicker, portal: portal, jump: jump, compact: compact })[sig] ?? slideOut;
+            derez: derez, flicker: flicker, portal: portal, jump: jump, compact: compact,
+            lightspeed: lightspeed, choke: choke, beam: beam, floatoff: floatOff, wheeze: wheeze })[sig] ?? slideOut;
     }
 
     // the house: slides right and fades
@@ -172,6 +173,67 @@ QtObject {
                 NumberAnimation { property: "fall"; to: 40; duration: Theme.pace * 110; easing.type: Easing.InQuad }
                 NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 110; easing.type: Easing.InQuad }
             }
+        }
+    }
+    // Hyperspace: pressed into a thin streak, then stretched long and gone to the right at once
+    readonly property Transition lightspeed: Transition {
+        SequentialAnimation {
+            PropertyAction { property: "ox"; value: 0 }
+            NumberAnimation { property: "squash"; to: 0.18; duration: Theme.pace * 90; easing.type: Easing.OutQuad }
+            ParallelAnimation {
+                NumberAnimation { property: "stretch"; to: 4; duration: Theme.pace * 110; easing.type: Easing.InQuad }
+                NumberAnimation { property: "slide"; to: 360; duration: Theme.pace * 110; easing.type: Easing.InQuad }
+                NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 110; easing.type: Easing.InQuad }
+            }
+        }
+    }
+    // Dark side: squeezed in two jerks, held, then crumpled to nothing
+    readonly property Transition choke: Transition {
+        SequentialAnimation {
+            PropertyAction { properties: "squash"; value: 0.82 }
+            PropertyAction { property: "spin"; value: -1.5 }
+            PauseAnimation { duration: Theme.pace * 60 }
+            PropertyAction { properties: "squash"; value: 0.62 }
+            PropertyAction { property: "spin"; value: 1.5 }
+            PauseAnimation { duration: Theme.pace * 70 }
+            ParallelAnimation {
+                NumberAnimation { property: "squash"; to: 0; duration: Theme.pace * 120; easing.type: Easing.InQuad }
+                NumberAnimation { property: "stretch"; to: 0.6; duration: Theme.pace * 120; easing.type: Easing.InQuad }
+            }
+            PropertyAction { property: "opacity"; value: 0 }
+        }
+    }
+    // Final frontier: it shimmers, and goes to light as it fades, beamed out
+    readonly property Transition beam: Transition {
+        SequentialAnimation {
+            PropertyAction { property: "clearing"; value: 0.5 }
+            PauseAnimation { duration: Theme.pace * 40 }
+            PropertyAction { property: "clearing"; value: 0.15 }
+            PauseAnimation { duration: Theme.pace * 40 }
+            PropertyAction { property: "clearing"; value: 0.7 }
+            PauseAnimation { duration: Theme.pace * 40 }
+            ParallelAnimation {
+                NumberAnimation { property: "clearing"; to: 1; duration: Theme.pace * 140 }
+                NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 140; easing.type: Easing.InQuad }
+            }
+        }
+    }
+    // Towel day: it floats off, up and a little askew, fading as it goes
+    readonly property Transition floatOff: Transition {
+        ParallelAnimation {
+            NumberAnimation { property: "fall"; to: -36; duration: Theme.pace * 260; easing.type: Easing.OutQuad }
+            NumberAnimation { property: "spin"; to: 8; duration: Theme.pace * 260; easing.type: Easing.OutQuad }
+            NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 260; easing.type: Easing.InQuad }
+        }
+    }
+    // Police box: it wheezes out of being, fading and coming back, each time less, until it is gone
+    readonly property Transition wheeze: Transition {
+        SequentialAnimation {
+            NumberAnimation { property: "opacity"; to: 0.3; duration: Theme.pace * 60; easing.type: Easing.InOutSine }
+            NumberAnimation { property: "opacity"; to: 0.8; duration: Theme.pace * 60; easing.type: Easing.InOutSine }
+            NumberAnimation { property: "opacity"; to: 0.15; duration: Theme.pace * 60; easing.type: Easing.InOutSine }
+            NumberAnimation { property: "opacity"; to: 0.45; duration: Theme.pace * 50; easing.type: Easing.InOutSine }
+            NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 50; easing.type: Easing.InOutSine }
         }
     }
 }
