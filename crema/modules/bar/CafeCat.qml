@@ -556,6 +556,16 @@ Item {
         PropertyAction { target: root; property: "jx"; value: 0 }
         PropertyAction { target: root; property: "flickO"; value: 1 }
     }
+    // asleep at rest it breathes: a slow rise of the back, the head riding on it (owner's call: it costs a redraw while it runs)
+    property real breath: 0
+    SequentialAnimation on breath {
+        running: root.alive && root.awake && root.visible && !root.busy && !root.petting && root.eyes === "shut" && !root.away && !Prefs.still
+        loops: Animation.Infinite
+        onRunningChanged: if (!running) root.breath = 0
+        NumberAnimation { to: 1; duration: 1500; easing.type: Easing.InOutSine }
+        NumberAnimation { to: 0; duration: 1900; easing.type: Easing.InOutSine }
+        PauseAnimation { duration: 700 }
+    }
     property real bob: 0
     SequentialAnimation on bob {
         running: root.lk.fx.float && root.fx && root.awake && root.visible && !Prefs.still // a running animation redraws every frame, even unseen
@@ -714,7 +724,7 @@ Item {
             // the body, from the haunch, with the skin's marks on it
             Item {
                 anchors.fill: parent
-                transform: Scale { origin.x: 27; origin.y: 16; xScale: root.sx; yScale: root.sy }
+                transform: Scale { origin.x: 27; origin.y: 16; xScale: root.sx; yScale: root.sy * (1 + 0.035 * root.breath) }
                 Shape {
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer
@@ -778,7 +788,7 @@ Item {
             Item {
                 id: head
                 x: 1 + root.hx
-                y: 3.5 + root.hy
+                y: 3.5 + root.hy - 0.22 * root.breath
                 width: 13
                 height: 13
                 transform: Rotation { origin.x: 6.5; origin.y: 10; angle: root.hr }
