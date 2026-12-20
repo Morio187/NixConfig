@@ -11,7 +11,7 @@ Tap {
     property string note
     property real progress: 0
     property string progressNote
-    property int cost: 0 // 0: bought to the top
+    property real cost: 0 // 0: bought to the top
     property bool afford: false
     property bool free: false // owned already: tap to use, no price
     property string doneText: "Done"

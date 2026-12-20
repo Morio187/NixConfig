@@ -63,7 +63,7 @@ ColumnLayout {
 
     Rectangle { // "Enable all" / "Disable all": every earned reward at once, nothing spent so no second press
         id: bulk
-        readonly property int earned: Svc.Club.done.length
+        readonly property int earned: Svc.Club.done.length // int-ok: a count of sets
         readonly property int lit: Svc.Club.rewards.length
         property string said: ""
         Layout.fillWidth: true

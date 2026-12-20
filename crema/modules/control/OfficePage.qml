@@ -133,7 +133,7 @@ ColumnLayout {
     Heading { text: "ON THE BAR" }
     Repeater {
         model: [
-            { chip: "stale", icon: "eco", title: "Stale beans" },
+            { chip: "stale", icon: "eco", title: Theme.world.props ? "Out of date" : "Stale beans" },
             { chip: "music", icon: "music_note", title: "Now playing" },
             { chip: "pressure", icon: "speed", title: "Pressure gauge" },
             { chip: "net", icon: "swap_vert", title: "Pour rate" },

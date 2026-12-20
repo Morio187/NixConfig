@@ -887,7 +887,7 @@ Scope {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     display: true
-                    text: "Nothing on the menu"
+                    text: Theme.world.props ? "Nothing found" : "Nothing on the menu"
                     font.pixelSize: Theme.size.title
                 }
                 Txt {

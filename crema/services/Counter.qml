@@ -23,16 +23,16 @@ Singleton {
     readonly property var photos: a.photos // [{ kind, at }], the famous guests served
     readonly property var st: ({ lv: a.lv, gens: a.gens, renown: a.renown, perks: a.perks, taught: a.taught }) // what K's rules read
     readonly property int room: K.line(st)
-    readonly property int price: K.price(st)
+    readonly property real price: K.price(st)
     readonly property int served: a.served
     readonly property int byHand: a.byHand
     readonly property int perfect: a.perfect
     readonly property real earned: a.earned // in all, every cafe
     readonly property real bank: a.bank // the fraction of a bean not yet handed over
-    readonly property int renown: a.renown
+    readonly property real renown: a.renown
     readonly property var perks: a.perks // the renown perks bought (K.perks)
     readonly property int perkPoints: K.perkPoints(st) // renown not yet spent on one
-    readonly property int renownNext: Math.max(0, K.renownFor(a.earned, st) - a.renown) // a new cafe would add this
+    readonly property real renownNext: Math.max(0, K.renownFor(a.earned, st) - a.renown) // a new cafe would add this
     readonly property bool manager: a.manager // the manager perk's switch: buys on its own while on
     readonly property int cafeLevel: K.level(a.served)
     readonly property real perMinute: K.perMinute(st)
@@ -321,7 +321,7 @@ Singleton {
             property int perfect: 0
             property real earned: 0
             property real bank: 0
-            property int renown: 0
+            property real renown: 0
             property int starWeek: -1 // the week the famous guest came (K.week)
             property int stars: 0 // the critic's raves
             property var photos: []

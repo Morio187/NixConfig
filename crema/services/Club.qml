@@ -19,7 +19,7 @@ Singleton {
     id: root
 
     readonly property var xpOf: C.xpOf
-    readonly property int xp: a.xp
+    readonly property real xp: a.xp
     readonly property int level: C.levelOf(a.xp, C.need)
     readonly property real levelFrac: (a.xp - C.need(level)) / (C.need(level + 1) - C.need(level))
     readonly property int toNext: C.need(level + 1) - a.xp
@@ -34,7 +34,7 @@ Singleton {
     readonly property real fishAt: a.fishAt // the last cast, ms
     readonly property int happyHour: C.happyOf(day)
     property bool happy: false // happy hour is on: double XP
-    readonly property int catXp: a.catXp
+    readonly property real catXp: a.catXp
     readonly property int catLevel: C.levelOf(a.catXp, C.catNeed)
     readonly property real catFrac: (a.catXp - C.catNeed(catLevel)) / (C.catNeed(catLevel + 1) - C.catNeed(catLevel))
     readonly property real mood: a.mood
@@ -52,7 +52,7 @@ Singleton {
     readonly property real jarFresh: a.jarFresh // of those, put in today: they grow from tomorrow on
     readonly property real jarNext: C.jarPay(a.jar - a.jarFresh) // what tomorrow adds
     readonly property int unread: a.letters.filter(l => !l.read).length
-    readonly property int holidayPrice: 40 - boost.holiday // the gifts take some off
+    readonly property real holidayPrice: 40 - boost.holiday // the gifts take some off
     readonly property var streakSteps: C.streak // { day, tins }
     // the cat's gifts (Gifts.js): today's, waiting on the counter until taken or midnight, and what they add up to
     readonly property string gift: a.giftDay === day ? a.gift : ""
@@ -194,7 +194,7 @@ Singleton {
 
     // ---- the things that happen ----
     property real xpCarry: 0 // the gifts' XP boost in fractions of a point, until they make one
-    function gain(n: int): void {
+    function gain(n: real): void {
         const was = level;
         const more = (happy ? 2 * n : n) * (1 + boost.xp / 100) + xpCarry, got = Math.floor(more);
         xpCarry = more - got;
@@ -209,7 +209,7 @@ Singleton {
         }
         Qt.callLater(save);
     }
-    function catGain(n: int): void {
+    function catGain(n: real): void {
         const was = catLevel;
         const got = Math.round(n * (a.mood >= 65 ? 1.5 : 1)); // a happy cat learns faster
         a.catXp += got;
@@ -651,8 +651,8 @@ Singleton {
         }
         adapter: JsonAdapter {
             id: a
-            property int xp: 0
-            property int catXp: 0
+            property real xp: 0
+            property real catXp: 0
             property real mood: 60
             property var stats: ({})
             property var told: []

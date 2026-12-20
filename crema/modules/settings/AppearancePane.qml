@@ -16,7 +16,7 @@ ColumnLayout {
     Toggle {
         icon: Theme.dark ? "dark_mode" : "light_mode"
         title: "Espresso"
-        sub: Theme.dark ? "Dark until the hours below say latte" : "Light until the hours below say espresso"
+        sub: Theme.world.props ? (Theme.dark ? "Dark until the hours below say light" : "Light until the hours below say dark") : Theme.dark ? "Dark until the hours below say latte" : "Light until the hours below say espresso"
         on: Theme.dark
         onFlip: Theme.toggle()
     }

@@ -9,6 +9,17 @@ import qs.components
 Rectangle {
     id: root
 
+    // how much of the title fits at the body size (1: all of it), and the scale the row's siblings agreed on
+    readonly property real fit: titleText.width > 0 && natural.width > 0 ? Math.min(1, titleText.width / natural.width) : 1
+    property real titleScale: 1
+    TextMetrics {
+        id: natural
+        text: titleText.text
+        font.family: Theme.ui // as Txt's, from the theme (titleText.font would loop through its own size)
+        font.weight: Font.Medium
+        font.pixelSize: Theme.size.body
+    }
+
     readonly property int level: PowerProfiles.profile === PowerProfile.Performance ? 3
         : PowerProfiles.profile === PowerProfile.Balanced ? 2 : 1
     // a theme world names the profiles plainly; its money glyph stands in for the beans (CoffeeIcon)
@@ -66,10 +77,10 @@ Rectangle {
 
             Txt {
                 Layout.fillWidth: true
+                id: titleText
                 text: root.names[root.level - 1]
-                fontSizeMode: Text.HorizontalFit // as QuickToggle: shrink a little before eliding
-                minimumPixelSize: Math.max(9, Theme.size.body - 3)
-                font.pixelSize: Theme.size.body
+                font.pixelSize: Math.max(Theme.size.body - 3, Math.floor(Theme.size.body * root.titleScale))
+                elide: Text.ElideRight
                 font.weight: Font.Medium
             }
             Txt {

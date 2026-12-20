@@ -108,7 +108,7 @@ Scope {
                     spacing: 2
                     Txt {
                         display: true
-                        text: "Your coffee is getting cold"
+                        text: Theme.world.props ? "Still there?" : "Your coffee is getting cold"
                         font.pixelSize: Theme.size.label
                         font.weight: Font.DemiBold
                     }

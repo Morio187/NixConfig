@@ -17,7 +17,7 @@ ColumnLayout {
     Toggle {
         icon: "do_not_disturb_on"
         title: "Do not disturb"
-        sub: Notifs.dnd ? "Tickets wait on the spike" : "Tickets show as they come"
+        sub: Notifs.dnd ? (Theme.world.props ? "Notifications wait until you look" : "Tickets wait on the spike") : "Tickets show as they come"
         on: Notifs.dnd
         onFlip: v => Notifs.dnd = v
     }

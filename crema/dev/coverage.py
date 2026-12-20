@@ -78,6 +78,26 @@ def build():
     return "\n".join(md) + "\n", pct, filemap, R, L
 
 
+# café metaphors in visible copy; a world shows its own words (Theme.world.props ? world : café). The named café
+# features keep theirs: the counter game, the club, the barista, the guide and the café-cat's letters.
+CAFE = re.compile(r'(text|title|sub|label|placeholderText)\s*:.*"[^"]*\b(spike|coffee|Coffee|pastry|Stale beans|on the menu|getting cold)\b')
+CAFE_OK = ("modules/counter/", "modules/club/", "modules/barista/", "modules/guide/")
+
+
+def cafe_copy():
+    hits = []
+    for top in ("modules", "components"):
+        for d, _, fs in os.walk(os.path.join(ROOT, top)):
+            for f in fs:
+                rel = os.path.relpath(os.path.join(d, f), ROOT)
+                if not f.endswith(".qml") or rel.startswith(CAFE_OK):
+                    continue
+                for n, l in enumerate(open(os.path.join(d, f)), 1):
+                    if CAFE.search(l) and "world.props" not in l:
+                        hits.append(f"{rel}:{n}")
+    return hits
+
+
 def check():
     md, pct, filemap, R, L = build()
     errs = []
@@ -92,6 +112,7 @@ def check():
     for name, kinds, reason in R:
         if not kinds and not reason:
             errs.append(f"row without shots needs a reason: {name}")
+    errs += [f"café words a theme world would show (give the line a Theme.world.props wording): {h}" for h in cafe_copy()]
     if not os.path.exists(OUT) or open(OUT).read() != md:
         errs.append("COVERAGE.md is stale: run python3 crema/dev/coverage.py")
     for e in errs:

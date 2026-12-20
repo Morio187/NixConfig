@@ -44,7 +44,7 @@ ColumnLayout {
     }
 
     PageHeader {
-        title: "Coffee level"
+        title: Theme.world.props ? "Battery" : "Coffee level"
         onBack: root.back()
         backable: !root.embedded
     }

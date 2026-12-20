@@ -10,7 +10,7 @@ Item {
     property bool failed: false     // lit beans turn cherry
     property bool checking: false
     readonly property int slots: 16
-    readonly property int beanSize: 30
+    readonly property int beanSize: 30 // int-ok: pixels
     readonly property int gap: 6
 
     implicitWidth: slots * beanSize + (slots - 1) * gap

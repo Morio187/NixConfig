@@ -75,7 +75,7 @@ ColumnLayout {
     PageRow {
         icon: "keyboard_command_key"
         title: "Keyboard shortcuts"
-        sub: "Every key, printed like a menu"
+        sub: Theme.world.props ? "Every key on one card" : "Every key, printed like a menu"
         onClicked: {
             Svc.State.settings = false;
             Svc.State.toggle("cheat");

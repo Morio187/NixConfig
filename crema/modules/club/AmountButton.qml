@@ -13,7 +13,7 @@ Item {
     property string verb: "Open"
     property string text: verb // the left part's label
     property int max: 0 // how many can be done now: tins owned, or tins the beans pay for
-    property int price: 0 // beans each, shown on the picker's button; 0 for none
+    property real price: 0 // beans each, shown on the picker's button; 0 for none
     property bool menu: false
     property int amount: 1
     signal chose(int count)

@@ -31,6 +31,9 @@ PanelWindow {
     // Instant while the panel is closed, so opening straight onto a page does not play the push.
     readonly property string page: Svc.State.page
     property string sub: ""   // last page shown, kept through the slide back
+    // sibling toggles share one title size: the smallest any of them needs to fit (then they elide)
+    readonly property real netFit: Math.min(wifiTile.fit, btTile.fit)
+    readonly property real gridFit: Math.min(dndTile.fit, micTile.fit, awakeTile.fit, roastTile.fit)
     property string tip: ""   // the header button under the pointer (Calendar, Wardrobe…), named under the row
     property real pg: page !== "main" ? 1 : 0
     onPageChanged: if (page !== "main") sub = page
@@ -223,6 +226,8 @@ PanelWindow {
                             QuickToggle {
                                 Layout.preferredWidth: (netRow.width - netRow.spacing) * 0.58
                                 icon: Net.wifiOn ? "wifi" : "wifi_off"
+                                id: wifiTile
+                                titleScale: win.netFit
                                 title: "Wi-Fi"
                                 sub: !Net.wifiOn ? "Off" : Net.name !== "" ? Net.name : "Not connected"
                                 on: Net.wifiOn
@@ -233,6 +238,8 @@ PanelWindow {
                             QuickToggle {
                                 Layout.fillWidth: true
                                 icon: Bt.on ? "bluetooth" : "bluetooth_disabled"
+                                id: btTile
+                                titleScale: win.netFit
                                 title: "Bluetooth"
                                 sub: !Bt.on ? "Off" : Bt.connected.length > 0 ? Bt.connected.length + " connected" : "On"
                                 on: Bt.on
@@ -250,6 +257,8 @@ PanelWindow {
                                 Layout.fillWidth: true
                                 compact: true
                                 icon: Notifs.dnd ? "notifications_off" : "notifications"
+                                id: dndTile
+                                titleScale: win.gridFit
                                 title: "Do not disturb"
                                 sub: Notifs.dnd ? "On" : "Off"
                                 on: Notifs.dnd
@@ -259,6 +268,8 @@ PanelWindow {
                                 Layout.fillWidth: true
                                 compact: true
                                 icon: Audio.micMuted ? "mic_off" : "mic"
+                                id: micTile
+                                titleScale: win.gridFit
                                 title: "Microphone"
                                 sub: Audio.micMuted ? "Muted" : "On"
                                 on: !Audio.micMuted
@@ -275,12 +286,16 @@ PanelWindow {
                                 Layout.preferredWidth: 1
                                 compact: true
                                 icon: Theme.world.props ? "bolt" : "coffee"
+                                id: awakeTile
+                                titleScale: win.gridFit
                                 title: Theme.world.props ? "Keep awake" : "Double shot" // a theme world drops the café words
                                 sub: Svc.State.caffeine ? "Awake" : "Off"
                                 on: Svc.State.caffeine
                                 onClicked: Svc.State.caffeine = !Svc.State.caffeine
                             }
                             RoastLevel {
+                                id: roastTile
+                                titleScale: win.gridFit
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: 1
                             }
@@ -465,7 +480,7 @@ PanelWindow {
                                 }
                                 Txt {
                                     Layout.alignment: Qt.AlignHCenter
-                                    text: "Nothing on the spike."
+                                    text: Theme.world.props ? "Nothing waiting." : "Nothing on the spike."
                                     color: Theme.c.inkSoft
                                 }
                             }
