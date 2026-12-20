@@ -21,7 +21,7 @@ Item {
     implicitWidth: row.implicitWidth
     implicitHeight: 32
 
-    function fmt(n: int): string {
+    function fmt(n: real): string {
         return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     }
     function set(n: int): void {

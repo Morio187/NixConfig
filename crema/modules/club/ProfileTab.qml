@@ -14,7 +14,7 @@ ColumnLayout {
     readonly property var months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     readonly property int bm: Svc.Club.birthday ? parseInt(Svc.Club.birthday.slice(0, 2)) : 0
     readonly property int bd: Svc.Club.birthday ? parseInt(Svc.Club.birthday.slice(3)) : 0
-    function fmt(n: int): string {
+    function fmt(n: real): string {
         return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     }
     function setBirthday(m: int, d: int): void {

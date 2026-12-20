@@ -24,7 +24,7 @@ ColumnLayout {
         const d = S.holidayNext(id, Svc.Club.today, Svc.Club.birthday);
         return d ? "from " + Qt.formatDate(d, "d MMM") : "set your birthday in Profile";
     }
-    function fmt(n: int): string {
+    function fmt(n: real): string {
         return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     }
     function sub(id: string): string {

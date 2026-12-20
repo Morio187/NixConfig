@@ -48,9 +48,9 @@ Singleton {
     readonly property var told: a.told // achievements earned
     readonly property var letters: a.letters
     readonly property var found: a.found // secret skin id: the day it turned up
-    readonly property int jar: a.jar // beans in the bean jar
-    readonly property int jarFresh: a.jarFresh // of those, put in today: they grow from tomorrow on
-    readonly property int jarNext: C.jarPay(a.jar - a.jarFresh) // what tomorrow adds
+    readonly property real jar: a.jar // beans in the bean jar
+    readonly property real jarFresh: a.jarFresh // of those, put in today: they grow from tomorrow on
+    readonly property real jarNext: C.jarPay(a.jar - a.jarFresh) // what tomorrow adds
     readonly property int unread: a.letters.filter(l => !l.read).length
     readonly property int holidayPrice: 40 - boost.holiday // the gifts take some off
     readonly property var streakSteps: C.streak // { day, tins }
@@ -373,7 +373,7 @@ Singleton {
         a.second = a.second === id ? "" : id;
         Qt.callLater(save);
     }
-    function jarPut(n: int): void {
+    function jarPut(n: real): void {
         if (n > 0 && Svc.Wardrobe.spend(n)) {
             a.jar += n;
             a.jarFresh += n;
@@ -670,10 +670,10 @@ Singleton {
             property string questWeek: "" // the Monday this week's quests were picked
             property var questBase: ({}) // the stats then
             property var questPaid: []
-            property int jar: 0
-            property int jarFresh: 0
+            property real jar: 0
+            property real jarFresh: 0
             property string jarDay: ""
-            property int jarWeek: 0
+            property real jarWeek: 0
             property string orderDay: "" // the day today's order was printed
             property string orderId: ""
             property int orderBase: 0 // its stat then

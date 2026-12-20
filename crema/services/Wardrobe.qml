@@ -21,11 +21,11 @@ Singleton {
     readonly property var kinds: a.kinds // { streak: n, halloween: n, ... }: the other tins
     readonly property int allTins: Object.values(a.kinds).reduce((n, k) => n + k, a.tins)
     readonly property var worn: a.worn // every skin it has worn
-    readonly property int beans: a.beans + owed
+    readonly property real beans: a.beans + owed
     // the counter's steady pay not yet in the file, folded in when it is written: each write to the adapter costs
     // ~0.2 ms with a big collection, and the counter pays every second
-    property int owed: 0
-    readonly property int earned: a.earned // beans in all, spent or not
+    property real owed: 0
+    readonly property real earned: a.earned // beans in all, spent or not
     readonly property int opened: a.opened
     readonly property int dry: a.sinceLegend // café tins since the last Legendary or better (S.dry)
     readonly property var months: a.months // the tin diary: { "2026-12": tins opened }
@@ -220,7 +220,7 @@ Singleton {
         Qt.callLater(save);
     }
     // n café tins at once (1 when not given), paid in one go
-    function buy(n: int): void {
+    function buy(n: real): void {
         n = Math.max(1, n || 1);
         if (spend(S.TIN * n)) {
             give("main", n);
@@ -281,7 +281,7 @@ Singleton {
         a.wearing = w;
         Qt.callLater(save);
     }
-    function spend(n: int): bool {
+    function spend(n: real): bool {
         fold();
         if (a.beans < n)
             return false;
@@ -289,11 +289,11 @@ Singleton {
         Qt.callLater(save);
         return true;
     }
-    function refund(n: int): void { // beans back from the bean jar: not earned twice
+    function refund(n: real): void { // beans back from the bean jar: not earned twice
         a.beans += n;
         Qt.callLater(save);
     }
-    function earn(n: int, lazy): void { // lazy: the counter's steady pay, written within 10 s
+    function earn(n: real, lazy): void { // lazy: the counter's steady pay, written within 10 s
         if (lazy) {
             owed += n;
             if (!later.running)
@@ -310,7 +310,7 @@ Singleton {
             add(n);
         }
     }
-    function add(n: int): void {
+    function add(n: real): void {
         a.beans += n;
         a.earned += n;
         const now = new Date(), day = Qt.formatDate(now, "yyyy-MM-dd");
@@ -367,6 +367,17 @@ Singleton {
                 root.broken = true;
                 Qt.callLater(() => Svc.Notifs.fake("wardrobe.json would not read", "The cat's collection is not saved until the file is fixed. Nothing in it was lost.", "Café club", null));
             }
+            // beans and earned were ints until 2026-12-20 and wrapped past 2,147,483,647 (earned did, twice). A count is
+            // never below 0, and earned is never under the day log's sum (days is a plain number, it never wrapped), so
+            // each gets 2^32 back until it is neither; saved as the real number
+            if (!root.broken) {
+                const logged = Object.values(a.days ?? {}).reduce((t, n) => t + n, 0);
+                let fixed = false;
+                while (a.beans < 0) { a.beans += 4294967296; fixed = true; }
+                while (a.earned < 0 || a.earned + 1e6 < logged) { a.earned += 4294967296; fixed = true; }
+                if (fixed)
+                    Qt.callLater(root.save);
+            }
             root.loaded = true; // after broken: Club pays out only for a file that read
         }
         adapter: JsonAdapter {
@@ -379,8 +390,8 @@ Singleton {
             property var since: ({})
             property var worn: ["house"]
             property int tins: 3 // three to start with
-            property int beans: 0
-            property int earned: 0
+            property real beans: 0 // real, not int: an int wraps negative past 2,147,483,647 and would be saved that way
+            property real earned: 0
             property int opened: 0
             property int sinceLegend: 0
             property var months: ({})

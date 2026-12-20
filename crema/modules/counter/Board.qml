@@ -15,7 +15,7 @@ Rectangle {
     readonly property color chalk: Theme.espresso.ink
     readonly property color chalkSoft: Theme.espresso.inkFaint
     readonly property color crema: Theme.espresso.accent
-    readonly property int beans: Svc.Wardrobe.beans
+    readonly property real beans: Svc.Wardrobe.beans
     // the staff and kit shown: all owned, and the next one after
     readonly property int shown: {
         let n = 1;

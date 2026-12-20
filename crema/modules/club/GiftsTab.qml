@@ -18,7 +18,7 @@ ColumnLayout {
     readonly property int taken: g ? Svc.Club.gifts[g.id] ?? 0 : 0
     readonly property color shadowInk: Qt.tint(Theme.c.raised, Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.22))
 
-    function fmt(n: int): string {
+    function fmt(n: real): string {
         return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     }
     function ofThing(t: string): var {
