@@ -22,6 +22,8 @@ import qs.components
 // egg: an egg, cracked on the focused table.
 // medallion: a coin with a square hole. fish: a little fish, facing the way you work. wave: a crest, higher the busier.
 // flake: a snowflake, bigger and brighter on the focused table.
+// donut: an iced donut, iced only on busy tables. mug: a mug filled to how busy the table is. paper: a stack of sheets,
+// taller the busier. bow: a bow, tied on busy tables.
 // The focused one moves once as it takes focus (the coin hops, the ring spins, the bar fills), never on its own after.
 Item {
     id: root
@@ -592,5 +594,65 @@ Item {
                 color: root.focused ? Theme.c.accent : root.occupied ? Theme.c.ink : root.empty
             }
         }
+    }
+
+    // donut: a ring, iced in pink when the table is busy
+    Rectangle {
+        visible: root.kind === "donut"
+        anchors.centerIn: parent
+        width: root.focused ? 14 : 12
+        height: width
+        radius: width / 2
+        color: root.focused || root.occupied ? root.gold : "transparent"
+        border.width: root.focused || root.occupied ? 2 : 1
+        border.color: root.focused || root.occupied ? "#d8a060" : root.empty
+        Rectangle { anchors.centerIn: parent; width: 4; height: 4; radius: 2; color: Theme.c.surface; border.width: 1; border.color: root.focused || root.occupied ? "#d8a060" : root.empty }
+    }
+
+    // mug: a mug on its handle, filled to how busy its table is
+    Item {
+        visible: root.kind === "mug"
+        anchors.fill: parent
+        Rectangle { x: 8; y: 4; width: 5; height: 6; radius: 2.5; color: "transparent"; border.width: 1.5; border.color: root.focused || root.occupied ? Theme.c.ink : root.empty }
+        Rectangle {
+            x: 1; y: 2
+            width: 9; height: 11
+            radius: 2
+            color: "transparent"
+            border.width: 1
+            border.color: root.focused || root.occupied ? Theme.c.ink : root.empty
+            clip: true
+            Rectangle {
+                y: parent.height - height
+                width: parent.width
+                height: parent.height * (root.focused ? 0.85 : root.occupied ? 0.45 : 0)
+                color: Theme.c.accent
+                Behavior on height { Anim { duration: Theme.anim.normal } }
+            }
+        }
+    }
+
+    // paper: sheets stacked up, one for an empty table, three for a busy one, five for yours
+    Repeater {
+        model: root.kind === "paper" ? (root.focused ? 5 : root.occupied ? 3 : 1) : 0
+        Rectangle {
+            x: 2 + (index % 2) * 0.8
+            y: 12 - index * 2.4
+            width: 10
+            height: 2
+            color: index === (root.focused ? 4 : root.occupied ? 2 : 0) && root.focused ? Theme.c.accent : root.focused || root.occupied ? Theme.c.ink : root.empty
+            antialiasing: false
+        }
+    }
+
+    // bow: two loops and a knot
+    Item {
+        visible: root.kind === "bow"
+        anchors.centerIn: parent
+        width: 14; height: 10
+        readonly property color ribbon: root.focused ? Theme.c.accent : root.occupied ? (Theme.world.pieces[2] ?? Theme.c.accentSoft) : root.empty
+        Rectangle { x: 0; y: 1; width: 6; height: 8; radius: 3; rotation: -20; color: root.focused || root.occupied ? parent.ribbon : "transparent"; border.width: root.focused || root.occupied ? 0 : 1; border.color: root.empty }
+        Rectangle { x: 8; y: 1; width: 6; height: 8; radius: 3; rotation: 20; color: root.focused || root.occupied ? parent.ribbon : "transparent"; border.width: root.focused || root.occupied ? 0 : 1; border.color: root.empty }
+        Rectangle { x: 5; y: 2.5; width: 4; height: 5; radius: 1.5; color: root.focused || root.occupied ? Qt.darker(parent.ribbon, 1.3) : root.empty }
     }
 }

@@ -25,6 +25,8 @@ import qs.theme
 //   plank   a board of planks with two nails (Valley farm)        amber   a drop of amber (Island park)
 //   barrel  a barrel with iron hoops (Cursed rum)                 fish    a fish in the app's colour, its tail behind (Reef swim)
 //   sail    a sail over a hull (Wayfinder)                        ice     a block of ice, lit along one edge (Let it snow)
+//   donut   an iced donut, sprinkles on the icing (Donut town)    mug     a big mug with its handle (Orange couch)
+//   folder  a manila folder with a tab (Paper company)            mirror  an oval vanity mirror ringed with bulbs (Dream house)
 Item {
     id: root
 
@@ -37,14 +39,16 @@ Item {
         : kind === "nest" ? Theme.c.accent : kind === "collar" ? "#f2f2f2" : kind === "dish" || kind === "suns" ? Theme.c.ink
         : kind === "banner" || kind === "shield" || kind === "door" || kind === "lantern" ? onBlock : kind === "flask" ? Theme.c.ink
         : kind === "leaf" ? "#ffffff" : kind === "tag" || kind === "plank" ? Theme.c.ink : kind === "amber" ? "#3a2006"
-        : kind === "barrel" ? "#f0e6d2" : kind === "fish" ? onBlock : kind === "sail" || kind === "ice" ? Theme.c.ink : block
+        : kind === "barrel" ? "#f0e6d2" : kind === "fish" ? onBlock : kind === "sail" || kind === "ice" ? Theme.c.ink
+        : kind === "donut" ? "#3a1a0a" : kind === "mug" || kind === "folder" || kind === "mirror" ? Theme.c.ink : block
     readonly property real fit: kind === "ring" ? 0.72 : kind === "party" || kind === "sign" || kind === "panel" ? 0.8 : kind === "crate" ? 0.74 : kind === "circuit" ? 0.86
         : kind === "porthole" ? 0.66 : kind === "deck" || kind === "towel" ? 0.76 : kind === "key" || kind === "nest" ? 0.7
         : kind === "bulbs" || kind === "slime" ? 0.74 : kind === "collar" ? 0.56 : kind === "portrait" ? 0.68 : kind === "dish" ? 0.64
         : kind === "banner" || kind === "shield" ? 0.62 : kind === "flask" ? 0.56 : kind === "door" ? 0.6 : kind === "suns" ? 0.66
         : kind === "lantern" ? 0.56 : kind === "leaf" ? 0.5 : kind === "tag" ? 0.62 : kind === "plank" ? 0.66 : kind === "amber" ? 0.58
-        : kind === "barrel" ? 0.56 : kind === "fish" ? 0.48 : kind === "sail" ? 0.5 : kind === "ice" ? 0.64 : 1
-    readonly property real lower: kind === "collar" || kind === "flask" ? 0.14 : kind === "suns" ? 0.1 : kind === "banner" || kind === "shield" ? -0.06 : kind === "tag" ? 0.08 : kind === "amber" ? 0.06 : kind === "sail" ? -0.08 : 0 // how far below the middle the glyph sits, of the tile's height
+        : kind === "barrel" ? 0.56 : kind === "fish" ? 0.48 : kind === "sail" ? 0.5 : kind === "ice" ? 0.64
+        : kind === "donut" ? 0.4 : kind === "mug" ? 0.52 : kind === "folder" ? 0.6 : kind === "mirror" ? 0.5 : 1
+    readonly property real lower: kind === "collar" || kind === "flask" ? 0.14 : kind === "suns" ? 0.1 : kind === "banner" || kind === "shield" ? -0.06 : kind === "tag" ? 0.08 : kind === "amber" ? 0.06 : kind === "sail" ? -0.08 : kind === "mug" || kind === "folder" ? 0.06 : 0 // how far below the middle the glyph sits, of the tile's height
     readonly property int u: Math.max(1, Math.round(width / 12)) // one cell of the tile
 
     // block, rivet, screen, maze: a square body
@@ -680,5 +684,108 @@ Item {
         border.color: Qt.alpha(Theme.world.pieces[0] ?? "#8ad0ff", 0.9)
         Rectangle { x: 1; y: 1; width: parent.width - 2; height: Math.max(1, root.u * 0.6); color: "#ffffff"; opacity: 0.8 }
         Rectangle { x: 1; y: 1; width: Math.max(1, root.u * 0.6); height: parent.height - 2; color: "#ffffff"; opacity: 0.6 }
+    }
+
+    // donut: a ring of dough, the app's colour iced over it, sprinkles, and a hole the glyph sits in
+    Rectangle {
+        visible: root.kind === "donut"
+        anchors.fill: parent
+        radius: width / 2
+        color: "#d8a060"
+        border.width: Math.max(1.5, root.u * 0.6)
+        border.color: "#3a1a0a"
+        Rectangle { // the icing
+            anchors.fill: parent
+            anchors.margins: root.u * 1.1
+            radius: width / 2
+            color: root.block
+            Repeater {
+                model: root.kind === "donut" ? 6 : 0
+                Rectangle {
+                    readonly property real turn: index * Math.PI / 3 + 0.4
+                    width: root.u * 1.1
+                    height: Math.max(1, root.u * 0.45)
+                    radius: height / 2
+                    rotation: index * 47
+                    x: parent.width / 2 + Math.cos(turn) * parent.width * 0.34 - width / 2
+                    y: parent.height / 2 + Math.sin(turn) * parent.height * 0.34 - height / 2
+                    color: [Theme.world.pieces[1] ?? "#ffd83a", Theme.world.pieces[2] ?? "#7ac8ff", Theme.world.pieces[3] ?? "#7ad07a"][index % 3]
+                }
+            }
+            Rectangle { // the hole
+                anchors.centerIn: parent
+                width: parent.width * 0.42
+                height: width
+                radius: width / 2
+                color: "#f6e0b0"
+                border.width: 1
+                border.color: "#3a1a0a"
+            }
+        }
+    }
+
+    // mug: a tall mug in the app's colour, its handle on the right, coffee at the brim
+    Item {
+        visible: root.kind === "mug"
+        anchors.fill: parent
+        Rectangle { // the handle
+            x: root.width * 0.62; y: root.height * 0.3
+            width: root.width * 0.34; height: root.height * 0.4
+            radius: height / 2
+            color: "transparent"
+            border.width: Math.max(1.5, root.u * 0.9)
+            border.color: Qt.darker(root.block, 1.3)
+        }
+        Rectangle {
+            x: root.width * 0.06; y: root.height * 0.1
+            width: root.width * 0.66; height: root.height * 0.84
+            radius: Theme.r(4)
+            color: root.block
+            Rectangle { x: root.u * 0.7; y: root.u * 0.7; width: parent.width - root.u * 1.4; height: root.u * 1.2; radius: height / 2; color: Theme.world.pieces[1] ?? "#6a3a1e" }
+            Rectangle { x: root.u * 0.7; y: root.u * 3; width: parent.width - root.u * 1.4; height: parent.height - root.u * 4; radius: Theme.r(3); color: Theme.c.raised; opacity: 0.9 }
+        }
+    }
+
+    // folder: a manila folder, its tab up at the left, the app's colour on the tab
+    Item {
+        visible: root.kind === "folder"
+        anchors.fill: parent
+        Rectangle { x: root.width * 0.06; y: root.height * 0.08; width: root.width * 0.42; height: root.u * 2.4; radius: Theme.r(2); color: root.block }
+        Rectangle {
+            x: 0; y: root.height * 0.18
+            width: parent.width; height: parent.height * 0.82
+            radius: Theme.r(2)
+            color: Theme.world.pieces[0] ?? "#e8c060"
+            border.width: 1
+            border.color: Qt.darker(Theme.world.pieces[0] ?? "#e8c060", 1.5)
+        }
+    }
+
+    // mirror: an oval glass in a frame, a ring of bulbs round it
+    Rectangle {
+        visible: root.kind === "mirror"
+        anchors.fill: parent
+        radius: width / 2
+        color: Theme.world.pieces[2] ?? Theme.c.accentSoft
+        border.width: Math.max(1.5, root.u * 0.8)
+        border.color: Theme.world.pieces[3] ?? Theme.c.accent
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: root.u * 1.8
+            radius: width / 2
+            color: Theme.c.raised
+        }
+        Repeater {
+            model: root.kind === "mirror" ? 8 : 0
+            Rectangle {
+                readonly property real turn: index * Math.PI / 4
+                width: Math.max(1.5, root.u * 0.7)
+                height: width
+                radius: width / 2
+                x: root.width / 2 + Math.cos(turn) * (root.width / 2 - root.u * 1.1) - width / 2
+                y: root.height / 2 + Math.sin(turn) * (root.height / 2 - root.u * 1.1) - height / 2
+                color: "#ffffff"
+            }
+        }
     }
 }

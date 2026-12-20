@@ -15,7 +15,8 @@ QtObject {
             flip: flipUnder, snap: snap, passthrough: passThrough, trap: trap, curtain: curtain,
             spell: spell, popbubble: popBubble, smokering: smokeRing, sink: sink, slash: slash,
             steam: steam, leaffall: leafFall, bury: bury, harvest: harvest, tremor: tremor,
-            plank: walkPlank, current: current, wave: wave, freeze: freeze })[sig] ?? slideOut;
+            plank: walkPlank, current: current, wave: wave, freeze: freeze,
+            boing: boing, flop: flop, file: fileAway, kiss: kiss })[sig] ?? slideOut;
     }
 
     // the house: slides right and fades
@@ -475,6 +476,51 @@ QtObject {
                 NumberAnimation { property: "fall"; to: 50; duration: Theme.pace * 120; easing.type: Easing.InQuad }
                 NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 120; easing.type: Easing.InQuad }
             }
+        }
+    }
+    // Donut town: squashed down, stretched tall, and sprung off the top like a cartoon
+    readonly property Transition boing: Transition {
+        SequentialAnimation {
+            NumberAnimation { property: "squash"; to: 0.6; duration: Theme.pace * 70; easing.type: Easing.OutQuad }
+            ParallelAnimation {
+                NumberAnimation { property: "squash"; to: 1.3; duration: Theme.pace * 70; easing.type: Easing.OutQuad }
+                NumberAnimation { property: "stretch"; to: 0.85; duration: Theme.pace * 70; easing.type: Easing.OutQuad }
+            }
+            ParallelAnimation {
+                NumberAnimation { property: "fall"; to: -90; duration: Theme.pace * 130; easing.type: Easing.InQuad }
+                NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 130; easing.type: Easing.InQuad }
+            }
+        }
+    }
+    // Orange couch: it flops down into the cushions, sagging and tipping, and sinks out of sight
+    readonly property Transition flop: Transition {
+        SequentialAnimation {
+            ParallelAnimation {
+                NumberAnimation { property: "fall"; to: 18; duration: Theme.pace * 140; easing.type: Easing.OutBounce }
+                NumberAnimation { property: "spin"; to: -5; duration: Theme.pace * 140; easing.type: Easing.OutQuad }
+                NumberAnimation { property: "squash"; to: 0.8; duration: Theme.pace * 140; easing.type: Easing.OutQuad }
+            }
+            NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 120; easing.type: Easing.InQuad }
+        }
+    }
+    // Paper company: slid down into a drawer, its top edge last, and the drawer shuts
+    readonly property Transition fileAway: Transition {
+        SequentialAnimation {
+            ParallelAnimation {
+                NumberAnimation { property: "fall"; to: 28; duration: Theme.pace * 160; easing.type: Easing.InCubic }
+                NumberAnimation { property: "squash"; to: 0.2; duration: Theme.pace * 160; easing.type: Easing.InCubic }
+            }
+            PropertyAction { property: "opacity"; value: 0 }
+        }
+    }
+    // Dream house: it shrinks to nothing as it floats up and away, blown like a kiss
+    readonly property Transition kiss: Transition {
+        ParallelAnimation {
+            NumberAnimation { properties: "squash,stretch"; to: 0.1; duration: Theme.pace * 260; easing.type: Easing.InQuad }
+            NumberAnimation { property: "fall"; to: -40; duration: Theme.pace * 260; easing.type: Easing.OutSine }
+            NumberAnimation { property: "slide"; to: 60; duration: Theme.pace * 260; easing.type: Easing.InSine }
+            NumberAnimation { property: "spin"; to: 15; duration: Theme.pace * 260 }
+            NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 260; easing.type: Easing.InQuart }
         }
     }
 }

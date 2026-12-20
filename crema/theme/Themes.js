@@ -366,7 +366,31 @@ const worlds = {
     // frosts over and drops like an icicle
     letitsnow: { display: "Fraunces 144pt", ui: "Lexend", slant: true, weight: 300,
         texture: "frost", glyphs: "flake", cursor: "snowflake", signature: "freeze", edge: "straight", frame: "ice", pip: "flake",
-        pieces: ["#8ad0ff", "#ffffff", "#d8b4ff", "#4a8ad8", "#c8e8ff", "#ff9ab0"] }
+        pieces: ["#8ad0ff", "#ffffff", "#d8b4ff", "#4a8ad8", "#c8e8ff", "#ff9ab0"] },
+    // ---- tv rooms ----
+    // a cartoon town: fat outlines and hard shadows, a blue sky with clouds, sprinkle icons on iced donuts;
+    // panels boing in and a ticket squashes, stretches and springs off the top
+    donutyellow: { round: 1.4, border: 2, solid: true, display: "Knewave", ui: "Nunito",
+        texture: "clouds", glyphs: "sprinkle", cursor: "donut", signature: "boing", edge: "straight", shadow: "hard", enter: "pop",
+        frame: "donut", pip: "donut",
+        pieces: ["#ff7ab0", "#ffd83a", "#7ac8ff", "#7ad07a", "#ff8a3a", "#f4f2ea"] },
+    // a coffee house with a big couch: warm brick, a clean geometric sans over a bookish serif, coffee-bean
+    // icons on mugs, a mug for each table filled to its use; a ticket flops down onto the cushions
+    orangecouch: { round: 1, border: 1, solid: true, display: "Jost*", ui: "EB Garamond", weight: 600,
+        texture: "brickwall", glyphs: "bean", cursor: "pour", signature: "flop", frame: "mug", pip: "mug",
+        pieces: ["#f28a3a", "#6a3a1e", "#7a2a5a", "#3a7a8a", "#e8c070", "#f6ece0"] },
+    // an open-plan office: drop-ceiling tiles, letterhead capitals over typed memos, stapled icons in manila
+    // folders, a stack of paper per table; a ticket is filed away in a drawer
+    papercompany: { round: 0.2, border: 1, solid: true, display: "Lexend Exa", ui: "Courier Prime", weight: 600,
+        texture: "ceiling", glyphs: "staple", pixel: 16, cursor: "stapler", signature: "file", edge: "straight", enter: "slide",
+        frame: "folder", pip: "paper",
+        pieces: ["#e8c060", "#3a5a8a", "#d8d2c2", "#a8261e", "#5a8a3a", "#ffe080"] },
+    // everything pink: polka dots, a glamorous italic, heart icons in a vanity mirror ringed with bulbs, bows for
+    // tables; panels pop and a ticket blows away like a kiss
+    dreamhouse: { round: 2, border: 2, solid: true, display: "Bodoni Moda", ui: "Nunito", slant: true, weight: 800,
+        texture: "polka", glyphs: "heart", cursor: "hearts", signature: "kiss", edge: "straight", enter: "pop", frame: "mirror",
+        pip: "bow",
+        pieces: ["#ff6ab4", "#ffffff", "#ffb4d8", "#c8186e", "#ffd0e8", "#e8c060"] }
 };
 function worldOf(id) {
     return Object.assign({}, house, worlds[id] ?? {});
@@ -633,7 +657,35 @@ const own = {
                  brass: "#8aa0c0", cherry: "#b3261e", sage: "#1f7a6a" },
         espresso: { surface: "#0a1222", raised: "#121c32", sunken: "#060a16", ink: "#eef4ff", inkSoft: "#c6d2ec", inkFaint: "#96a4c4",
                  accent: "#8ad0ff", accentInk: "#041a2a", accentSoft: "#16344e", liquid: "#d8b4ff", foam: "#e8f6ff",
-                 brass: "#3a5078", cherry: "#ff7a8a", sage: "#7ad8c0" } }
+                 brass: "#3a5078", cherry: "#ff7a8a", sage: "#7ad8c0" } },
+    donutyellow: {
+        latte: { surface: "#e6f2fb", raised: "#f4f9fd", sunken: "#d0e4f4", ink: "#121a28", inkSoft: "#2c3648", inkFaint: "#404a5e",
+                 accent: "#b0306a", accentInk: "#fff2f8", accentSoft: "#f6c4da", liquid: "#c89a00", foam: "#ffffff",
+                 brass: "#4a6a9a", cherry: "#b3261e", sage: "#2a7a3a" },
+        espresso: { surface: "#101626", raised: "#182036", sunken: "#0a0e1a", ink: "#f4f2ea", inkSoft: "#cfcfd8", inkFaint: "#a0a2b4",
+                 accent: "#ffd83a", accentInk: "#1e1600", accentSoft: "#4a3e0c", liquid: "#ff7ab0", foam: "#fff0a0",
+                 brass: "#3a4a7a", cherry: "#ff6a6a", sage: "#7ad07a" } },
+    orangecouch: {
+        latte: { surface: "#f6ece0", raised: "#fcf6ee", sunken: "#e8dccb", ink: "#22160e", inkSoft: "#43342a", inkFaint: "#58483c",
+                 accent: "#a84a10", accentInk: "#fff6ee", accentSoft: "#f4cdb0", liquid: "#6a3a1e", foam: "#ffffff",
+                 brass: "#8a5a3a", cherry: "#a8261e", sage: "#3a6a3a" },
+        espresso: { surface: "#1a120c", raised: "#261a12", sunken: "#100a06", ink: "#f6ece0", inkSoft: "#d8c8b8", inkFaint: "#a89888",
+                 accent: "#f28a3a", accentInk: "#200c00", accentSoft: "#4a2810", liquid: "#6a3a1e", foam: "#ffd8b8",
+                 brass: "#7a5030", cherry: "#ff6a5a", sage: "#8ac07a" } },
+    papercompany: {
+        latte: { surface: "#f1ede2", raised: "#faf8f2", sunken: "#e2dccd", ink: "#1e1c16", inkSoft: "#3c3830", inkFaint: "#504c42",
+                 accent: "#3a5a8a", accentInk: "#f4f8ff", accentSoft: "#c8d6ea", liquid: "#8a6a1a", foam: "#ffffff",
+                 brass: "#8a8270", cherry: "#a8261e", sage: "#3a6a3a" },
+        espresso: { surface: "#1a1814", raised: "#25221c", sunken: "#100f0c", ink: "#f0ece2", inkSoft: "#cfc9bc", inkFaint: "#a19b8e",
+                 accent: "#e8c060", accentInk: "#1e1604", accentSoft: "#4a3e1a", liquid: "#8ab0d0", foam: "#fff0c8",
+                 brass: "#5a5448", cherry: "#ff6a5a", sage: "#8ac08a" } },
+    dreamhouse: {
+        latte: { surface: "#fff0f6", raised: "#fff8fb", sunken: "#f8dcea", ink: "#2a0e1e", inkSoft: "#4a2a3c", inkFaint: "#603e52",
+                 accent: "#c8186e", accentInk: "#fff4fa", accentSoft: "#f8c4de", liquid: "#e8609c", foam: "#ffffff",
+                 brass: "#c06a9a", cherry: "#b3261e", sage: "#2a7a5a" },
+        espresso: { surface: "#1e0c18", raised: "#2c1224", sunken: "#12060e", ink: "#fff0f8", inkSoft: "#e8c8dc", inkFaint: "#b896ac",
+                 accent: "#ff6ab4", accentInk: "#2a0618", accentSoft: "#5a1a40", liquid: "#ffd0e8", foam: "#ffe0f0",
+                 brass: "#7a3a62", cherry: "#ff6a8a", sage: "#7ad0b0" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));

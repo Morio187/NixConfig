@@ -65,6 +65,11 @@ sets.rope = look("blocks", "rope");
 sets.coral = look("blocks", "polyp");
 sets.wave = look("blocks", "wave");
 sets.flake = look("blocks", "flake");
+// tv rooms: Donut town's sprinkles, Orange couch's coffee beans, Paper company's staples, Dream house's hearts
+sets.sprinkle = look("blocks", "sprinkle");
+sets.bean = look("blocks", "bean");
+sets.staple = look("blocks", "staple");
+sets.heart = look("blocks", "heart");
 
 // render styles. smooth: drawn antialiased at any scale; stroke: outline width in cells.
 var styles = {
@@ -103,7 +108,11 @@ var styles = {
     rope: { smooth: true }, // each cell a slanted strand, so a run twists like rope
     polyp: { smooth: true }, // a round polyp per cell, joined to its neighbours by short stalks: coral
     wave: { smooth: true, stroke: 0.3 }, // each run one wavy line: the sea
-    flake: { smooth: true, stroke: 0.14 } // a six-armed star per cell: snow
+    flake: { smooth: true, stroke: 0.14 }, // a six-armed star per cell: snow
+    sprinkle: { smooth: true }, // a short sprinkle per cell, tipped one way or the other
+    bean: { smooth: true }, // a coffee bean per cell: two halves with the crease between
+    staple: { smooth: false }, // each run a staple: a bar with a leg bent down at each end
+    heart: { smooth: true } // a small heart per cell
 };
 
 var cache = {};
@@ -277,6 +286,25 @@ function shape(set, name) {
             each(function (x, y) {
                 var cx = x + 0.5, cy = y + 0.5;
                 stroke += line(cx - 0.42, cy, cx + 0.42, cy) + line(cx - 0.21, cy - 0.36, cx + 0.21, cy + 0.36) + line(cx - 0.21, cy + 0.36, cx + 0.21, cy - 0.36);
+            });
+        else if (kind === "sprinkle")
+            each(function (x, y) {
+                var a = ((x + y) % 2 ? 35 : -35) * Math.PI / 180, cx = x + 0.5, cy = y + 0.5, l = 0.44, w = 0.15;
+                var dx = Math.cos(a), dy = Math.sin(a);
+                fill += quad([cx - dx * l - dy * w, cy - dy * l + dx * w, cx + dx * l - dy * w, cy + dy * l + dx * w,
+                              cx + dx * l + dy * w, cy + dy * l - dx * w, cx - dx * l + dy * w, cy - dy * l - dx * w]);
+            });
+        else if (kind === "bean")
+            each(function (x, y) { fill += pill(x + 0.08, y + 0.1, 0.38, 0.8) + pill(x + 0.54, y + 0.1, 0.38, 0.8); });
+        else if (kind === "staple")
+            runs.forEach(function (u) {
+                fill += rect(u[0], u[1] + 0.25, u[2], 0.25);
+                fill += rect(u[0], u[1] + 0.25, 0.25, 0.6) + rect(u[0] + u[2] - 0.25, u[1] + 0.25, 0.25, 0.6);
+            });
+        else if (kind === "heart")
+            each(function (x, y) {
+                fill += "M" + f(x + 0.5) + " " + f(y + 0.92) + "L" + f(x + 0.06) + " " + f(y + 0.44) + "A0.22 0.22 0 0 1 " + f(x + 0.5) + " " + f(y + 0.24)
+                    + "A0.22 0.22 0 0 1 " + f(x + 0.94) + " " + f(y + 0.44) + "Z";
             });
         else if (kind === "tile")
             each(function (x, y) { fill += rect(x + 0.08, y + 0.08, 0.84, 0.84); });

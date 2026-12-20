@@ -255,7 +255,8 @@ def build(out):
 # towel (Towel day), nest (Police box), bulbs (The other side), candle (Woe), ghost (Ghost tour), goo (Slime green),
 # pie (Damn fine coffee), wand (Great hall), cauldron (Dungeon potions), pipe (Second breakfast), hourglass (Spice
 # harvest), compass (Hero of the wilds), lantern (Spirit bathhouse), raindrop (Forest spirit), shovel (Island life),
-# can (Valley farm), egg (Island park), spyglass (Cursed rum), fish (Reef swim), canoe (Wayfinder), snowflake (Let it snow). Drawn on a 12x12 cell grid and painted straight into pixels at whole
+# can (Valley farm), egg (Island park), spyglass (Cursed rum), fish (Reef swim), canoe (Wayfinder), snowflake (Let it snow),
+# donut (Donut town), pour (Orange couch), stapler (Paper company), hearts (Dream house). Drawn on a 12x12 cell grid and painted straight into pixels at whole
 # cells (2, 3, 4 or 6 px), so they stay hard-edged at every size. Cells: . clear, O outline, F fill, A accent,
 # L light, D dim, 0-6 the world's piece colours. KITS says which drawings a world uses and how it paints:
 # shadow, a hard one-cell drop shadow; lit, a lighter top pixel row on piece cells; rain by night draws every
@@ -337,6 +338,14 @@ PIXEL_THEMES = {
     "crema-canoe-espresso": dict(world="canoe", O="#eef4f8", F="#071420", A="#ffb46a", L="#ffe4c4", D="#3aa0d8"),
     "crema-snowflake-latte": dict(world="snowflake", O="#0e1a30", F="#fafcff", A="#1a5aa8", L="#8ad0ff", D="#c4daf4"),
     "crema-snowflake-espresso": dict(world="snowflake", O="#eef4ff", F="#0a1222", A="#8ad0ff", L="#ffffff", D="#16344e"),
+    "crema-donut-latte": dict(world="donut", O="#121a28", F="#f4f9fd", A="#b0306a", L="#ffffff", D="#d8a060"),
+    "crema-donut-espresso": dict(world="donut", O="#f4f2ea", F="#101626", A="#ff7ab0", L="#ffffff", D="#d8a060"),
+    "crema-pour-latte": dict(world="pour", O="#22160e", F="#fcf6ee", A="#a84a10", L="#ffffff", D="#6a3a1e"),
+    "crema-pour-espresso": dict(world="pour", O="#f6ece0", F="#1a120c", A="#f28a3a", L="#ffd8b8", D="#9a5a30"),
+    "crema-stapler-latte": dict(world="stapler", O="#1e1c16", F="#faf8f2", A="#3a5a8a", L="#ffffff", D="#a8a090"),
+    "crema-stapler-espresso": dict(world="stapler", O="#f0ece2", F="#1a1814", A="#e8c060", L="#ffffff", D="#5a5448"),
+    "crema-hearts-latte": dict(world="hearts", O="#2a0e1e", F="#fff8fb", A="#c8186e", L="#ff9ac8", D="#f8c4de"),
+    "crema-hearts-espresso": dict(world="hearts", O="#fff0f8", F="#1e0c18", A="#ff6ab4", L="#ffd0e8", D="#5a1a40"),
 }
 # each world's piece colours (Themes.js pieces), for cells 0-6
 WORLD_PIECES = {
@@ -373,6 +382,10 @@ WORLD_PIECES = {
     "fish": ["#ff8a5a", "#f2c84a", "#3ad0d0", "#ff5a8a", "#8a6ad8", "#f4f4f0"],
     "canoe": ["#0f6aa0", "#ffb46a", "#e8d8b8", "#3aa0d8", "#c8603a", "#f4f4ee"],
     "snowflake": ["#8ad0ff", "#ffffff", "#d8b4ff", "#4a8ad8", "#c8e8ff", "#ff9ab0"],
+    "donut": ["#ff7ab0", "#ffd83a", "#7ac8ff", "#7ad07a", "#ff8a3a", "#f4f2ea"],
+    "pour": ["#f28a3a", "#6a3a1e", "#7a2a5a", "#3a7a8a", "#e8c070", "#f6ece0"],
+    "stapler": ["#e8c060", "#3a5a8a", "#d8d2c2", "#a8261e", "#5a8a3a", "#ffe080"],
+    "hearts": ["#ff6ab4", "#ffffff", "#ffb4d8", "#c8186e", "#ffd0e8", "#e8c060"],
 }
 
 def g(*rows):
@@ -993,6 +1006,67 @@ def snowflake_progress(f, frames):
     """The arrow with a small snowflake beside it, twinkling."""
     return blob(ARROW, [(9, 10), (8, 10), (10, 10), (9, 9), (9, 11)] if f % 2 == 0 else [(9, 10), (8, 9), (8, 11), (10, 9), (10, 11)], "L")
 
+def donut_wait(f, frames):
+    """An iced donut with sprinkles, a bite out of it, then two, then half of it, then a fresh one."""
+    bites = [[], [(5.5, 11.5)], [(5.5, 11.5), (10, 9)], [(5.5, 11.5), (10, 9), (2, 9), (5.5, 8)]][f % 4]
+    m = BLANK
+    for r in range(N):
+        for c in range(N):
+            d = ((r - 5.5) ** 2 + (c - 5.5) ** 2) ** 0.5
+            if d > 5.9 or d < 1.5 or any((r - br) ** 2 + (c - bc) ** 2 < 6.5 for br, bc in bites):
+                continue
+            ch = "O" if d > 5.2 or d < 2.2 else "D" if d > 4.5 or r > 7 else ("1", "2", "3")[(r * 5 + c * 3) % 3] if (r * 7 + c) % 5 == 0 else "0"
+            m = put(m, [(r, c)], ch)
+    return m
+
+def donut_progress(f, frames):
+    """The arrow with a small donut beside it."""
+    m = put(ARROW, [(8, 9), (8, 10), (8, 11), (9, 9), (9, 11), (10, 9), (10, 10), (10, 11)], "0" if f % 2 == 0 else "D")
+    return put(m, [(9, 10)], ".")
+
+def pour_wait(f, frames):
+    """A coffee pot tipped over a mug, the coffee running in and rising."""
+    m = box(BLANK, 6, 0, 11, 6, "F", "A")
+    m = put(m, [(7, 7), (8, 8), (9, 8), (10, 7)], "A")
+    m = put(m, [(r, c) for r in range(11 - f, 11) for c in range(1, 6)], "D")
+    m = box(m, 0, 6, 3, 11, "F")
+    m = put(m, [(3, 5), (4, 4)], "O")
+    return put(m, [(r, 3) for r in range(5, 11 - f)], "D")
+
+def pour_progress(f, frames):
+    """The arrow with a small mug beside it, steaming."""
+    m = box(ARROW, 9, 8, 11, 11, "A")
+    return put(m, [(7 + f % 2, 9), (8 - f % 2, 10)], "D")
+
+def stapler_wait(f, frames):
+    """A stapler on the desk clacking down, a staple under it after each press."""
+    m = put(BLANK, [(r, c) for r in (10, 11) for c in range(0, 11)], "D")
+    m = put(m, [(11, c) for c in range(0, 11)], "O")
+    if f == 0:
+        m = blob(m, [(4 + (10 - c) // 4, c) for c in range(1, 11)] + [(5 + (10 - c) // 4, c) for c in range(1, 11)], "A")
+    else:
+        m = blob(m, [(r, c) for r in (7, 8) for c in range(1, 11)], "A")
+    m = put(m, [(9, 0), (8, 0), (9, 1)], "O")
+    return put(m, [(9, 7), (9, 8), (9, 9)], "L") if f == 2 else m
+
+def stapler_progress(f, frames):
+    """The arrow with a staple beside it."""
+    return put(ARROW, [(10, 9), (10, 10), (10, 11), (11, 9), (11, 11)] if f % 2 == 0 else [(10, 9), (10, 10), (10, 11)], "A")
+
+HEART = [(0, 0), (0, 2), (1, 0), (1, 1), (1, 2), (2, 1)]
+
+def hearts_wait(f, frames):
+    """Hearts float up from the bottom, one after another, each its own pink."""
+    m = BLANK
+    for i, (c, ch) in enumerate(((1, "A"), (5, "L"), (8, "A"))):
+        r = 9 - (f * 2 + i * 3) % 12
+        m = blob(m, [(r + dr, c + dc) for dr, dc in HEART if 0 <= r + dr < N], ch)
+    return m
+
+def hearts_progress(f, frames):
+    """The arrow with a small heart beside it, beating."""
+    return blob(ARROW, [(8 + dr, 9 + dc) for dr, dc in HEART] if f % 2 == 0 else [(9, 9), (9, 11), (10, 10)], "A")
+
 def still(m):
     return lambda f, n: m
 
@@ -1034,6 +1108,10 @@ KITS = {
     "fish": dict(wait=(fish_wait, 6, 140), progress=(fish_progress, 2, 200)),
     "canoe": dict(wait=(canoe_wait, 4, 220), progress=(canoe_progress, 2, 300)),
     "snowflake": dict(wait=(snowflake_wait, 4, 200), progress=(snowflake_progress, 2, 360)),
+    "donut": dict(wait=(donut_wait, 4, 220), progress=(donut_progress, 2, 320), shadow=True),
+    "pour": dict(wait=(pour_wait, 5, 180), progress=(pour_progress, 2, 300)),
+    "stapler": dict(wait=(stapler_wait, 3, 160), progress=(stapler_progress, 2, 300)),
+    "hearts": dict(arrow=recolour(ARROW, "F", "L"), wait=(hearts_wait, 6, 130), progress=(hearts_progress, 2, 300)),
     "scrap": dict(arrow=recolour(ARROW, "F", "0"), wait=(scrap_wait, 6, 170), progress=(scrap_progress, 2, 400), shadow=True),
 }
 

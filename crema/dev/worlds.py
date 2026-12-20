@@ -264,6 +264,27 @@ TEXTURES = {
         "latte": '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><path d="M8 10h6M11 7v6M9 8l4 4M13 8l-4 4M32 30h8M36 26v8M33 27l6 6M39 27l-6 6M24 42h4M26 40v4" fill="none" stroke="#1a5aa8" stroke-opacity=".08"/></svg>\n',
         "espresso": '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><path d="M8 10h6M11 7v6M9 8l4 4M13 8l-4 4M32 30h8M36 26v8M33 27l6 6M39 27l-6 6M24 42h4M26 40v4" fill="none" stroke="#e8f6ff" stroke-opacity=".1"/></svg>\n',
     },
+    # ---- tv rooms ----
+    # Donut town: a flat cartoon cloud drifting across a blue sky, now and then
+    "clouds": {
+        "latte": '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="64" viewBox="0 0 120 64"><path d="M20 30a8 8 0 0 1 14-6 10 10 0 0 1 18 2 7 7 0 0 1 2 14H22a6 6 0 0 1-2-10z" fill="#ffffff" fill-opacity=".55"/></svg>\n',
+        "espresso": '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="64" viewBox="0 0 120 64"><path d="M20 30a8 8 0 0 1 14-6 10 10 0 0 1 18 2 7 7 0 0 1 2 14H22a6 6 0 0 1-2-10z" fill="#ffffff" fill-opacity=".035"/></svg>\n',
+    },
+    # Orange couch: a warm brick wall, the mortar lines only
+    "brickwall": {
+        "latte": svg(24, 12, '<path d="M0 5h24v1H0zM0 11h24v1H0zM11 0h1v5h-1zM23 6h1v5h-1z" fill="#a84a10" fill-opacity=".07"/>'),
+        "espresso": svg(24, 12, '<path d="M0 5h24v1H0zM0 11h24v1H0zM11 0h1v5h-1zM23 6h1v5h-1z" fill="#000000" fill-opacity=".3"/>'),
+    },
+    # Paper company: drop-ceiling tiles, a grid with pinholes
+    "ceiling": {
+        "latte": svg(40, 40, '<path d="M39 0h1v40h-1zM0 39h39v1H0z" fill="#1e1c16" fill-opacity=".07"/><path d="M8 9h1v1H8zM22 15h1v1h-1zM14 27h1v1h-1zM30 31h1v1h-1z" fill="#1e1c16" fill-opacity=".1"/>'),
+        "espresso": svg(40, 40, '<path d="M39 0h1v40h-1zM0 39h39v1H0z" fill="#000000" fill-opacity=".35"/><path d="M8 9h1v1H8zM22 15h1v1h-1zM14 27h1v1h-1zM30 31h1v1h-1z" fill="#ffffff" fill-opacity=".05"/>'),
+    },
+    # Dream house: polka dots
+    "polka": {
+        "latte": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5" fill="#c8186e" fill-opacity=".06"/><circle cx="18" cy="18" r="2.5" fill="#c8186e" fill-opacity=".06"/></svg>\n',
+        "espresso": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5" fill="#ff6ab4" fill-opacity=".07"/><circle cx="18" cy="18" r="2.5" fill="#ff6ab4" fill-opacity=".07"/></svg>\n',
+    },
 }
 
 
