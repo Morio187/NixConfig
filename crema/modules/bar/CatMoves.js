@@ -709,8 +709,8 @@ const extra = {};
     { n: "binky", s: [{ d: 0, eyes: "happy" }].concat(R(2, [{ d: 120, stand: 1, by: -3, rot: -12, sx: 1.05, earL: 12, earR: -12, e: "out" }, { d: 120, by: -1, rot: 8, e: "in" }, { d: 120, stand: 0, by: 0, rot: 0, sx: 1 }]), [{ earL: 0, earR: 0, h: 300 }], blink) },
     { n: "play bow", s: [{ d: 200, eyes: "wide", earL: 10, earR: -10, stand: 1, by: -1.5, tailUp: 1 }, { d: 200, rot: -14, hy: 1.5, hx: -1 }]
         .concat(R(4, [{ d: 120, tail: 28 }, { d: 120, tail: -12 }]), [{ d: 200, rot: 0, hy: 0, hx: 0, tail: 0, eyes: "happy", h: 300 }]) },
-    { n: "rears up", s: [{ d: 200, eyes: "open", earL: 10, earR: -10, stand: 1, by: -1.5, tailUp: 1 }, { d: 280, rot: 26, hr: -18, e: "over" }, { d: 0, paw: 160, reach: 6, pawX: 1, pawO: 1 }]
-        .concat(R(2, [{ d: 200, paw: 185, eyes: "wide" }, { d: 200, paw: 150, eyes: "open" }]), [{ d: 0, pawO: 0 }, { d: 280, rot: 0, hr: 0 }, { d: 200, stand: 0, by: 0, tailUp: 0, earL: 0, earR: 0, eyes: "happy", h: 400 }]) },
+    { n: "rears up", s: [{ d: 200, eyes: "open", earL: 10, earR: -10, stand: 1, by: -1.5, tailUp: 1 }, { d: 280, rot: 26, hr: -18, e: "over" }, { d: 0, paw: 105, reach: 6, pawX: -2.5, pawY: 0.5, pawO: 1 }]
+        .concat(R(2, [{ d: 200, paw: 135, eyes: "wide" }, { d: 200, paw: 100, eyes: "open" }]), [{ d: 0, pawO: 0 }, { d: 280, rot: 0, hr: 0 }, { d: 200, stand: 0, by: 0, tailUp: 0, earL: 0, earR: 0, eyes: "happy", h: 400 }]) },
     { n: "washes a snack", s: [{ d: 200, eyes: "open", lookY: 1, hy: 0.5 }, put("p1", "fish", 3, 15, 0.6), { d: 200, p1o: 1 }]
         .concat(R(4, [{ d: 120, fa: -1.2, fb: 0, p1x: 2.4, p1r: -10 }, { d: 120, fa: 0, fb: -1.2, p1x: 3.6, p1r: 10 }]),
             [{ d: 200, p1x: 2.6, p1y: 13.8, p1r: 0, fa: 0, fb: 0, lookY: 0, hy: 0, eyes: "happy" }], chew("p1", 4, 0.6), [gone("p1", 2, 13.8, 200), { h: 300 }]) },

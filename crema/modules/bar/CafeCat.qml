@@ -217,6 +217,7 @@ Item {
     property bool busy: false
     property var steps: []
     property int at: 0
+    property int pre: -1 // the step a front-first (or chest-first) step was already played for
     property var recent: []
 
     function play(move: var): void {
@@ -225,6 +226,7 @@ Item {
         busy = true;
         steps = typeof move.s === "function" ? move.s(Math.max(60, room), spots) : move.s;
         at = 0;
+        pre = -1;
         next();
     }
     function next(): void {
@@ -233,7 +235,25 @@ Item {
             return;
         }
         const s = steps[at++];
-        dur = Math.min(s.d ?? Theme.anim.normal, root.longest);
+        // every move, the skins' and the themes' too: standing up goes front first and lying down chest first
+        // (a step played once before the one asked for, then that one)
+        if (pre !== at && s.rot === undefined && s.stand !== undefined && Math.abs(s.stand - stand) > 0.5) {
+            pre = at;
+            at--;
+            const up = s.stand > stand;
+            dur = Math.max(110, Math.min(220, (s.d ?? Theme.anim.normal) * 0.6));
+            linear = false;
+            curve = root.pose;
+            stand = up ? 0.55 : stand;
+            rot = up ? -5 : 5;
+            hy = hy + (up ? -0.5 : 0.4);
+            stepper.interval = dur;
+            stepper.restart();
+            return;
+        }
+        // and a body has weight: a big change of its shape or tilt takes half as long again (ears, eyes and paws keep their snap)
+        const heavy = !s.e && ((s.sx !== undefined && Math.abs(s.sx - sx) > 0.1) || (s.sy !== undefined && Math.abs(s.sy - sy) > 0.1) || (s.rot !== undefined && Math.abs(s.rot - rot) > 12));
+        dur = Math.min((s.d ?? Theme.anim.normal) * (heavy && (s.d ?? 200) >= 120 ? 1.5 : 1), root.longest);
         linear = s.e === "lin";
         curve = s.e === "in" ? Theme.anim.exit : s.e === "over" ? Theme.anim.overshoot : root.pose;
         for (const k in s)
@@ -248,6 +268,7 @@ Item {
             steps = [{ d: 200, eyes: "open", earL: 0, earR: 0, hx: 0, hr: 0, sy: 1 }].concat(paused);
             paused = null;
             at = 0;
+            pre = -1;
             next();
             return;
         }
@@ -255,6 +276,7 @@ Item {
         if (away && !roaming && !stay) {
             steps = [{ d: 200, eyes: "open", p1o: 0, p2o: 0 }].concat(M.go(bx, 0, "trot"));
             at = 0;
+            pre = -1;
             next();
             return;
         }
@@ -262,6 +284,7 @@ Item {
         if (stand > 0.5 && !stay) {
             steps = (face < 0 ? [{ d: 220, face: 1, stride: 0, gait: 0 }] : []).concat([{ d: 240, rot: 5, hy: 0.4, stride: 0, gait: 0, tail: 0 }, { d: 320, stand: 0, rot: 0, by: 0, hy: 0, tailUp: 0, sy: 0.97 }, { d: 260, sy: 1, h: 120 }]);
             at = 0;
+            pre = -1;
             next();
             return;
         }
