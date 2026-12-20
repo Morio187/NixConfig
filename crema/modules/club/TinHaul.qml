@@ -5,14 +5,15 @@ import qs.components
 import qs.modules.bar
 import "../bar/Skins.js" as S
 
-// Several tins opened at once (the Open menu's 5, 20 or all): every cat that came out on one card, the best tier
-// first, each framed in its tier's colour and marked new, shiny or +beans; a line sums it up. A long haul scrolls
+// Several tins opened (or trades made) at once: every cat that came out on one card, one tile per skin (a shiny apart)
+// with its count, the best tier first (S.haul), each framed in its tier's colour and marked new, shiny or +beans;
+// a line sums it up. A long haul scrolls
 // (GridView: only the tiles in view are made). A click shuts it.
 Item {
     id: root
 
     property var got: [] // Wardrobe.open() draws
-    readonly property var best: got.slice().sort((a, b) => S.tierOf[b.tier].rank - S.tierOf[a.tier].rank)
+    readonly property var best: S.haul(got)
 
     anchors.fill: parent
     visible: backdrop.opacity > 0
@@ -106,6 +107,17 @@ Item {
                         color: tile.t.c
                         opacity: 0.08 + 0.04 * tile.t.rank
                     }
+                    Txt { // copies of it in the haul
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: 6
+                        visible: tile.modelData.n > 1
+                        text: `×${tile.modelData.n}`
+                        color: Theme.c.inkSoft
+                        font.pixelSize: Theme.size.small
+                        font.weight: Font.Medium
+                        font.features: { "tnum": 1 }
+                    }
                     CafeCat {
                         x: (tile.width - 30 * scale) / 2
                         y: 14
@@ -131,7 +143,7 @@ Item {
                         y: 78
                         width: tile.width - 12
                         horizontalAlignment: Text.AlignHCenter
-                        text: (tile.modelData.shiny ? "Shiny · " : "") + (tile.modelData.isNew ? "New" : `+${tile.modelData.beans} beans`)
+                        text: (tile.modelData.shiny ? "Shiny · " : "") + [tile.modelData.isNew ? "New" : "", tile.modelData.beans ? `+${tile.modelData.beans} beans` : ""].filter(x => x).join(" · ")
                         color: tile.modelData.isNew ? tile.t.c : Theme.c.inkSoft
                         font.pixelSize: Theme.size.small
                         font.features: { "tnum": 1 }

@@ -7,13 +7,12 @@ import qs.modules.control
 import "../bar/Skins.js" as S
 
 // Every kind of tin: the café's from the desk, the streak's from days in a row, and the eight holidays',
-// which only come in their week (one a day, or bought). Opening one shows what came out; the Open menu opens 5, 20 or all.
+// which only come in their week (one a day, or bought). Open and Buy do one; their chevrons take any amount, and many opened at once show one summary (TinHaul).
 ColumnLayout {
     id: root
 
     spacing: Theme.gap
 
-    property int qty: 1 // tins each Buy buys, picked at the top
     readonly property var next: Svc.Club.streakSteps.find(m => m.day > Svc.Live.streak) ?? null
     function fmt(n: int): string {
         return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -43,26 +42,6 @@ ColumnLayout {
         font.pixelSize: Theme.size.small
         wrapMode: Text.Wrap
     }
-    Row { // how many each Buy buys
-        spacing: 6
-        Txt {
-            anchors.verticalCenter: parent.verticalCenter
-            rightPadding: 4
-            text: "Buy at a time"
-            color: Theme.c.inkSoft
-            font.pixelSize: Theme.size.small
-        }
-        Repeater {
-            model: [1, 5, 10, 25]
-            Chip {
-                required property int modelData
-                text: `×${modelData}`
-                on: root.qty === modelData
-                onClicked: root.qty = modelData
-            }
-        }
-    }
-
     Flow {
         Layout.fillWidth: true
         Layout.topMargin: 4
@@ -130,16 +109,19 @@ ColumnLayout {
                     anchors.leftMargin: 74
                     anchors.bottomMargin: 12
                     spacing: 6
-                    OpenButton {
-                        n: card.n
-                        onOpened: count => count === 1 ? reveal.show(Svc.Wardrobe.open(card.kind)) : haul.show(Svc.Wardrobe.openMany(card.kind, count))
+                    AmountButton {
+                        verb: "Open"
+                        max: card.n
+                        onChose: count => count === 1 ? reveal.show(Svc.Wardrobe.open(card.kind)) : haul.show(Svc.Wardrobe.openMany(card.kind, count))
                     }
-                    ClubButton { // the café's tin for beans; a holiday's only in its week
+                    AmountButton { // the café's tin for beans; a holiday's only in its week
                         visible: card.kind === "main" || Svc.Club.holidays.includes(card.kind)
-                        readonly property int price: (card.kind === "main" ? S.TIN : Svc.Club.holidayPrice) * root.qty
-                        text: `Buy${root.qty > 1 ? " " + root.qty : ""} · ${root.fmt(price)} beans`
-                        enabled: Svc.Wardrobe.beans >= price
-                        onClicked: card.kind === "main" ? Svc.Wardrobe.buy(root.qty) : Svc.Wardrobe.buyHoliday(card.kind, root.qty)
+                        readonly property int each: card.kind === "main" ? S.TIN : Svc.Club.holidayPrice
+                        verb: "Buy"
+                        text: `Buy · ${root.fmt(each)}`
+                        price: each
+                        max: Math.floor(Svc.Wardrobe.beans / each)
+                        onChose: count => card.kind === "main" ? Svc.Wardrobe.buy(count) : Svc.Wardrobe.buyHoliday(card.kind, count)
                     }
                 }
             }

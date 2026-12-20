@@ -1649,6 +1649,42 @@ function roll(pool, rand, since, wish, luck) {
             return s.id;
     return ps[ps.length - 1].id;
 }
+// n tins of a kind, drawn one after another (Wardrobe.openMany; open() is n = 1). st: { owned, shinies, dry, wish },
+// left as it was; o: { wx (the weather's pool kind, "" without a reading), wxP, luck, shinyP, dupe, xpOf }.
+// Returns { out: [draws], owned, shinies, dry }. The rand calls per tin are always pool (café tin with weather
+// only), roll, shiny, so n at once and n single opens are the same draws (dev/tests/tin-test.js).
+function drawMany(kind, n, st, o, rand) {
+    const owned = Object.assign({}, st.owned), shinies = Object.assign({}, st.shinies), out = [];
+    let dry = st.dry;
+    for (let i = 0; i < n; i++) {
+        const pity = dry >= DRY; // the dry-spell boost was on
+        const pool = kind === "main" && o.wx && rand() < o.wxP ? "wx-" + o.wx : kind;
+        const wishing = st.wish.filter(w => !owned[w]);
+        const id = roll(pool, rand, dry, wishing, o.luck), wished = wishing.includes(id);
+        const t = tierOf[byId[id].tier];
+        const shiny = rand() < o.shinyP;
+        const isNew = shiny ? !shinies[id] : !owned[id];
+        const got = isNew ? 0 : t.beans + o.dupe;
+        const xp = isNew ? o.xpOf[t.id] : Math.ceil(o.xpOf[t.id] / 2);
+        owned[id] = (owned[id] ?? 0) + 1;
+        if (shiny)
+            shinies[id] = (shinies[id] ?? 0) + 1;
+        dry = t.rank >= 4 ? 0 : dry + 1;
+        out.push({ id, tier: t.id, kind, pool, isNew, shiny, beans: got, xp, pity: pity && t.rank >= 4, wished });
+    }
+    return { out, owned, shinies, dry };
+}
+// a haul's summary: one row per skin (shiny apart), rarest first, then most copies: { id, tier, shiny, n, isNew, beans }
+function haul(draws) {
+    const by = {};
+    for (const r of draws) {
+        const k = r.id + (r.shiny ? "*" : ""), g = by[k] ?? (by[k] = { id: r.id, tier: r.tier, shiny: r.shiny, n: 0, isNew: false, beans: 0 });
+        g.n++;
+        g.isNew = g.isNew || r.isNew;
+        g.beans += r.beans;
+    }
+    return Object.values(by).sort((a, b) => tierOf[b.tier].rank - tierOf[a.tier].rank || b.shiny - a.shiny || b.n - a.n || (a.id < b.id ? -1 : 1));
+}
 
 // ---- trade-in: TRADE spare copies of one tier for a café-tin skin of the tier above ----
 const TRADE = 5;

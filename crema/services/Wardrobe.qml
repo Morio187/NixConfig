@@ -83,32 +83,23 @@ Singleton {
         n = Math.min(n, tinsOf(kind));
         if (n < 1)
             return [];
-        const owned = Object.assign({}, a.owned), shinies = Object.assign({}, a.shinies), gotOn = Object.assign({}, a.gotOn);
-        const day = Qt.formatDate(new Date(), "yyyy-MM-dd"), out = [];
-        let dry = since(kind), beans = 0;
-        for (let i = 0; i < n; i++) {
-            const pity = dry >= S.DRY; // the dry-spell boost was on
-            // the café tin draws one in S.WEATHERED from the pool of the weather outside, while there is a reading
-            const pool = kind === "main" && Svc.Weather.ok && Math.random() < S.WEATHERED + Svc.Club.boost.weather / 100 ? "wx-" + Svc.Weather.kind : kind;
-            const wishing = a.wish.filter(w => !owned[w]);
-            const id = S.roll(pool, Math.random, dry, wishing, Svc.Club.boost.luck / 100), wished = wishing.includes(id);
-            const t = S.tierOf[S.byId[id].tier];
-            const shiny = Math.random() < (1 + Svc.Club.boost.shiny / 100) / S.SHINY;
-            const isNew = shiny ? !shinies[id] : !owned[id];
-            const got = isNew ? 0 : t.beans + Svc.Club.boost.dupe;
-            const xp = isNew ? Svc.Club.xpOf[t.id] : Math.ceil(Svc.Club.xpOf[t.id] / 2);
-            owned[id] = (owned[id] ?? 0) + 1;
-            if (!gotOn[id])
-                gotOn[id] = day;
-            if (shiny)
-                shinies[id] = (shinies[id] ?? 0) + 1;
-            beans += got;
-            dry = t.rank >= 4 ? 0 : dry + 1;
-            out.push({ id, tier: t.id, kind, pool, isNew, shiny, beans: got, xp, pity: pity && t.rank >= 4, wished });
-        }
-        a.owned = owned;
+        // the café tin draws one in S.WEATHERED from the pool of the weather outside, while there is a reading
+        const r = S.drawMany(kind, n, { owned: a.owned, shinies: a.shinies, dry: since(kind), wish: a.wish }, {
+            wx: Svc.Weather.ok ? Svc.Weather.kind : "",
+            wxP: S.WEATHERED + Svc.Club.boost.weather / 100,
+            luck: Svc.Club.boost.luck / 100,
+            shinyP: (1 + Svc.Club.boost.shiny / 100) / S.SHINY,
+            dupe: Svc.Club.boost.dupe,
+            xpOf: Svc.Club.xpOf
+        }, Math.random);
+        const out = r.out, dry = r.dry, beans = out.reduce((s, x) => s + x.beans, 0);
+        const gotOn = Object.assign({}, a.gotOn), day = Qt.formatDate(new Date(), "yyyy-MM-dd");
+        for (const x of out)
+            if (!gotOn[x.id])
+                gotOn[x.id] = day;
+        a.owned = r.owned;
         a.gotOn = gotOn;
-        a.shinies = shinies;
+        a.shinies = r.shinies;
         const month = Qt.formatDate(new Date(), "yyyy-MM");
         a.months = Object.assign({}, a.months, { [month]: (a.months[month] ?? 0) + n });
         give(kind, -n);
