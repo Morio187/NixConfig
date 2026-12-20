@@ -1733,16 +1733,39 @@ function tradeCount(owned, shinies) {
 }
 // every trade-in possible, tier by tier from Common, so a reward that is a spare can trade on in its own tier:
 // { owned: after, got: [{ id, isNew }] }; same rules as one trade (tradeTake, tradeFor)
+// Done in one pass per tier, not one tradeTake per trade: tradeTake's picks go in rounds (every skin with at least
+// L spares, by id, for L from the most down to 1), so every spare goes but the last (total % TRADE) picks, the
+// tail of round 1, then round 2, read backwards. A pile of 98,000 trade-ins took minutes the old way.
 function tradeRun(owned, shinies, rand) {
     const o = Object.assign({}, owned), got = [];
-    for (const t of tiers.slice(0, -2))
-        for (let take = tradeTake(o, shinies, t.id); take.length; take = tradeTake(o, shinies, t.id)) {
-            const id = tradeFor(t.id, o, rand);
-            for (const x of take)
-                o[x] -= 1;
+    for (const t of tiers.slice(0, -2)) {
+        const sp = spares(o, shinies, t.id).sort((x, y) => x.id < y.id ? -1 : 1);
+        let left = sp.reduce((n, x) => n + x.n, 0) % TRADE;
+        const trades = (sp.reduce((n, x) => n + x.n, 0) - left) / TRADE;
+        for (const x of sp)
+            o[x.id] -= x.n;
+        for (let l = 1; left > 0; l++) {
+            const round = sp.filter(x => x.n >= l);
+            for (let i = round.length - 1; i >= 0 && left > 0; i--, left--)
+                o[round[i].id] += 1;
+        }
+        const up = tiers[tierOf[t.id].rank + 1], all = pools.main[up.id].skins, total = all.reduce((n, s) => n + s.w, 0);
+        let fresh = all.filter(s => !o[s.id]);
+        for (let k = 0; k < trades; k++) {
+            let id;
+            if (fresh.length) {
+                id = tradeFor(t.id, o, rand);
+                fresh = fresh.filter(s => s.id !== id);
+            } else { // everything owned: tradeFor's weighted pick over the whole tier, without its scan
+                let y = rand() * total, i = 0;
+                while (i < all.length - 1 && (y -= all[i].w) >= 0)
+                    i++;
+                id = all[i].id;
+            }
             got.push({ id, isNew: !o[id] });
             o[id] = (o[id] || 0) + 1;
         }
+    }
     return { owned: o, got };
 }
 // "Sell all duplicates": every spare copy (all but one plain copy; shinies and the ids in keep, the equipped

@@ -52,3 +52,20 @@ for(let k=0;k<50;k++){
   assert.equal(r.n,n); assert.equal(r.beans,beans);
 }
 console.log("trade ok, TRADE",S.TRADE);
+// the one-pass tradeRun gives what one tradeTake per trade gave, with the same random draws
+{ const slow=(owned,shinies,rand)=>{const o=Object.assign({},owned),got=[];
+    for(const t of S.tiers.slice(0,-2)) for(let take=S.tradeTake(o,shinies,t.id);take.length;take=S.tradeTake(o,shinies,t.id)){
+      const id=S.tradeFor(t.id,o,rand); for(const x of take) o[x]-=1; got.push({id,isNew:!o[id]}); o[id]=(o[id]||0)+1;}
+    return {owned:o,got};};
+  const seeded=seed=>{let q=seed;return ()=>(q=(q*9301+49297)%233280)/233280;};
+  for(let k=0;k<30;k++){
+    const own={},sh={}, pick=seeded(k+7);
+    for(const s of S.list.filter(s=>s.pool==="main"&&s.tier!=="insanity")) if(pick()<(k%3?0.05:0.9)){own[s.id]=1+Math.floor(pick()*(k%5?6:40)); if(pick()<0.1) sh[s.id]=1;}
+    assert.deepStrictEqual(S.tradeRun(own,sh,seeded(k)),slow(own,sh,seeded(k)),"same as one trade at a time, case "+k);
+  }
+  // a big pile: every main skin with 60 copies
+  const own={}; for(const s of S.list.filter(s=>s.pool==="main"&&s.tier!=="insanity")) own[s.id]=60;
+  const t0=Date.now(), run=S.tradeRun(own,{},Math.random), ms=Date.now()-t0;
+  console.log("big pile:",run.got.length,"trade-ins in",ms,"ms");
+  assert(ms<3000);
+}
