@@ -5,6 +5,7 @@ import qs.theme
 
 // A mug with a crema line level clipped inside the outline (battery, brew timer).
 // Drawn on a 24 grid with 2px round strokes like CoffeeIcon; the stock cup is too shallow to read a level in.
+// In a theme world the mug gives way to the world's own battery object (PropFill), filling the same way.
 Item {
     id: root
 
@@ -30,7 +31,16 @@ Item {
         visible: false
     }
 
+    PropFill {
+        anchors.centerIn: parent
+        slot: "battery"
+        size: root.size
+        level: root.level
+        alert: root.alert
+    }
+
     CremaFill {
+        visible: !Theme.world.props
         x: cupMask.x
         y: cupMask.y
         width: cupMask.width
@@ -51,6 +61,7 @@ Item {
     }
 
     Shape {
+        visible: !Theme.world.props
         width: 24
         height: 24
         scale: root.k

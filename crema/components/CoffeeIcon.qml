@@ -47,8 +47,14 @@ Item {
         }
     })
     readonly property var p: paths[name] ?? paths.bean
+    // A world swaps the coffee for its own things: the bean for its money, the cup for its emblem, the hot cup for its
+    // tool; the lidded cup (a muted mic), the to-go cup (headphones), the bell and the ticket for what they stand for.
+    property bool own: true // false keeps the coffee drawing in a world too (the café counter's own button)
+    readonly property string swap: !Theme.world.props || !own ? "" : ({ bean: Theme.world.props.money[2], cup: Theme.prop("emblem"), cupHot: Theme.prop("tool"),
+        cupLid: "mic_off", togo: "bluetooth_connected", bell: "notifications", ticket: "receipt_long" })[name] ?? ""
+    readonly property string glyph: swap || "cafe_" + name
     // a world with its own icon set draws its pixel version of the object
-    readonly property bool pixel: Glyphs.has(Theme.world.glyphs, "cafe_" + name)
+    readonly property bool pixel: Glyphs.has(Theme.world.glyphs, glyph)
 
     implicitWidth: size
     implicitHeight: size
@@ -59,7 +65,7 @@ Item {
         y: Math.round((root.size - height) / 2)
         sourceComponent: PixelGlyph {
             set: Theme.world.glyphs
-            name: "cafe_" + root.name
+            name: root.glyph
             cell: Glyphs.style(Theme.world.glyphs).smooth ? root.size / 9 : Math.max(2, Math.round(root.size / 10))
             color: root.color
         }

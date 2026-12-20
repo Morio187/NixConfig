@@ -130,9 +130,22 @@ Scope {
                         height: 22
                         // seen from above, with the day's latte art poured in
                         // the day's art (the season's, in February, October and December), and a fresh one poured each time the café opens again after a lock
+                        // a theme world's emblem in place of the cup; it pops where the latte art would pour
+                        PropFill {
+                            id: emblem
+                            slot: "emblem"
+                            size: 22
+                            visible: active && !Brew.running
+                            transform: Scale { id: emblemPop; origin.x: 11; origin.y: 11 }
+                            SequentialAnimation {
+                                id: emblemBounce
+                                Anim { target: emblemPop; properties: "xScale,yScale"; to: 1.25; duration: Theme.anim.fast }
+                                Anim { target: emblemPop; properties: "xScale,yScale"; to: 1; duration: Theme.anim.normal }
+                            }
+                        }
                         LatteCup {
                             id: latte
-                            visible: !Brew.running
+                            visible: !Brew.running && !emblem.active
                             size: 22
                             art: seasonal || ["heart", "tulip", "rosetta"][Math.round((new Date(Time.now).setHours(0, 0, 0, 0) - new Date(Time.now.getFullYear(), 0, 0)) / 86400000) % 3]
                             NumberAnimation on poured { id: pour; running: false; from: 0; to: 1; duration: Theme.anim.slow; easing.type: Easing.OutBack }
@@ -143,6 +156,7 @@ Scope {
                                     if (Live.stamps === 10) {
                                         latte.art = "swan";
                                         pour.restart();
+                                        emblemBounce.restart();
                                     }
                                 }
                             }
@@ -154,6 +168,7 @@ Scope {
                                     const others = [...new Set(["heart", "tulip", "rosetta", latte.seasonal, Live.swan ? "swan" : ""])].filter(a => a && a !== latte.art);
                                     latte.art = others[Math.floor(Math.random() * others.length)];
                                     pour.restart();
+                                    emblemBounce.restart();
                                 }
                             }
                         }
@@ -616,7 +631,18 @@ Scope {
                         implicitWidth: tagText.implicitWidth + 14
                         implicitHeight: 18
                         transform: Rotation { origin.x: 5.6; origin.y: 9; angle: cat.poke === "tag" ? cat.pokeR : 0 } // swung by the cat, from its hole
+                        // a theme world's tag: a plate in its own shape, edge and bevel instead of a paper price tag
+                        Rectangle {
+                            visible: !!Theme.world.props
+                            anchors.fill: parent
+                            radius: Theme.r(4)
+                            color: Theme.c.raised
+                            border.width: Theme.border
+                            border.color: Theme.c.brass
+                            Bevel { visible: Theme.world.bevel }
+                        }
                         Shape {
+                            visible: !Theme.world.props
                             anchors.fill: parent
                             preferredRendererType: Shape.CurveRenderer
                             ShapePath {

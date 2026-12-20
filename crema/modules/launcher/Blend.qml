@@ -14,6 +14,7 @@ Tap {
     property bool ghost: false
     property int unread: 0
     property string track: ""
+    readonly property bool world: !!Theme.world.props // a theme world shelves the app's own tile, not a coffee bag
     readonly property color kraft: Theme.c.accentSoft
     readonly property color fold: Qt.darker(kraft, 1.18)
     readonly property color seam: Qt.darker(kraft, 1.45)
@@ -33,7 +34,31 @@ Tap {
         y: root.containsMouse ? 0 : 3 // lifted off the shelf under the pointer
         Behavior on y { Anim { duration: Theme.anim.fast } }
 
+        // in a theme world: the app's tile in the world's own frame, or an empty dashed spot on the empty shelf
+        AppIcon {
+            visible: root.world && !root.ghost
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 14
+            width: 46
+            height: 46
+            name: root.entry?.icon ?? ""
+            source: root.entry ? Quickshell.iconPath(root.entry.icon, true) : ""
+            sourceSize: Qt.size(46, 46)
+        }
+        Rectangle {
+            visible: root.world && root.ghost
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 14
+            width: 46
+            height: 46
+            radius: Theme.r(6)
+            color: "transparent"
+            border.width: 1
+            border.color: Theme.c.inkFaint
+            opacity: 0.6
+        }
         Shape {
+            visible: !root.world
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
 
@@ -94,7 +119,7 @@ Tap {
 
         // the label, with the app's icon printed on it
         Rectangle {
-            visible: !root.ghost
+            visible: !root.ghost && !root.world
             x: 13
             y: 25
             width: 26

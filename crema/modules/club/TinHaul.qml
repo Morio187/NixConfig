@@ -88,7 +88,7 @@ Item {
                 Layout.rightMargin: 8
                 text: {
                     const fresh = root.sum.fresh, shiny = root.sum.shiny, beans = root.sum.beans, xp = root.sum.xp;
-                    return `${fresh} new` + (shiny ? ` · ${shiny} shiny` : "") + (beans ? ` · +${beans} beans` : "") + ` · +${xp} XP`;
+                    return `${fresh} new` + (shiny ? ` · ${shiny} shiny` : "") + (beans ? ` · +${beans} ${Theme.moneyMany}` : "") + ` · +${xp} XP`;
                 }
                 color: Theme.c.inkSoft
                 font.features: { "tnum": 1 }
@@ -158,7 +158,7 @@ Item {
                         y: 78
                         width: tile.width - 12
                         horizontalAlignment: Text.AlignHCenter
-                        text: (tile.modelData.shiny ? "Shiny · " : "") + [tile.modelData.isNew ? "New" : "", tile.modelData.beans ? `+${tile.modelData.beans} beans` : ""].filter(x => x).join(" · ")
+                        text: (tile.modelData.shiny ? "Shiny · " : "") + [tile.modelData.isNew ? "New" : "", tile.modelData.beans ? `+${tile.modelData.beans} ${Theme.moneyMany}` : ""].filter(x => x).join(" · ")
                         color: tile.modelData.isNew ? tile.t.c : Theme.c.inkSoft
                         font.pixelSize: Theme.size.small
                         font.features: { "tnum": 1 }

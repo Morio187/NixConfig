@@ -174,7 +174,7 @@ Item {
             ClubButton {
                 width: parent.width
                 primary: true
-                text: `${root.verb} ${root.fmt(root.amount)}` + (root.price ? ` · ${root.fmt(root.amount * root.price)} beans` : "")
+                text: `${root.verb} ${root.fmt(root.amount)}` + (root.price ? ` · ${root.fmt(root.amount * root.price)} ${Theme.moneyMany}` : "")
                 enabled: root.amount <= root.max
                 onClicked: root.go()
             }

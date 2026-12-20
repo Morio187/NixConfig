@@ -36,7 +36,7 @@ ColumnLayout {
     }
     Txt {
         Layout.fillWidth: true
-        text: `${S.TRADE} spares of a tier buy a skin of the tier above, one you don't have first · the most-doubled go first, one of every skin and all shinies stay · Mythic spares can't be traded · spares also sell for their tier's duplicate beans; the worn skin and shinies never sell`
+        text: `${S.TRADE} spares of a tier buy a skin of the tier above, one you don't have first · the most-doubled go first, one of every skin and all shinies stay · Mythic spares can't be traded · spares also sell for their tier's duplicate ${Theme.moneyMany}; the worn skin and shinies never sell`
         color: Theme.c.inkSoft
         font.pixelSize: Theme.size.small
         wrapMode: Text.Wrap
@@ -83,7 +83,7 @@ ColumnLayout {
             x: 14
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - x - sell.width - 26
-            text: root.sure ? `Sell ${root.sale.n} spare ${root.sale.n === 1 ? "copy" : "copies"} for ${root.sale.beans} beans? Press again.` : root.sale.n ? `${root.sale.n} spare ${root.sale.n === 1 ? "copy sells" : "copies sell"} for ${root.sale.beans} beans · trading in pays better` : root.sold || "No spare copies to sell"
+            text: root.sure ? `Sell ${root.sale.n} spare ${root.sale.n === 1 ? "copy" : "copies"} for ${root.sale.beans} ${Theme.moneyMany}? Press again.` : root.sale.n ? `${root.sale.n} spare ${root.sale.n === 1 ? "copy sells" : "copies sell"} for ${root.sale.beans} ${Theme.moneyMany} · trading in pays better` : root.sold || "No spare copies to sell"
             color: root.sale.n || root.sold ? Theme.c.ink : Theme.c.inkSoft
             font.features: { "tnum": 1 }
             elide: Text.ElideRight
@@ -102,7 +102,7 @@ ColumnLayout {
                     return;
                 }
                 const r = Svc.Wardrobe.sellAll();
-                root.sold = `Sold ${r.n} for ${r.beans} beans`;
+                root.sold = `Sold ${r.n} for ${r.beans} ${Theme.moneyMany}`;
             }
         }
     }

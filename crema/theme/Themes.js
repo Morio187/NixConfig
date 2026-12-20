@@ -144,7 +144,7 @@ for (const [id, name, price, about, h, c, ph, x] of brewed)
 // pip: the bar's workspace marker ("" a bean, "piece" a falling piece, or a WorldPip.qml kind).
 const house = { round: 1, border: 1, bevel: false, solid: false, display: "Besley", ui: "Literata", caps: false, track: 0,
     sizes: null, texture: "", glyphs: "", pixel: 0, tint: "", cursor: "", steps: 0, signature: "", pieces: [],
-    edge: "zig", shadow: "soft", press: "dip", enter: "", frame: "", trim: "", slant: false, weight: 0, pip: "" };
+    edge: "zig", shadow: "soft", press: "dip", enter: "", frame: "", trim: "", slant: false, weight: 0, pip: "", props: null };
 const worlds = {
     // the well: square blocks with a lit edge, a playfield grid, motion that drops a row at a time
     fallingblocks: { round: 0, border: 3, bevel: true, solid: true, display: "Departure Mono", ui: "Departure Mono", caps: true, track: 1,
@@ -417,8 +417,58 @@ const worlds = {
         pip: "toque",
         pieces: ["#c8743a", "#f2d47a", "#2a2a5a", "#e8e0d0", "#6a8a3a", "#a8261e"] }
 };
+// ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
+// emblem: the bar's cup and the cup icon; tool: the hot cup and other tools; battery: what fills with charge;
+// money: the beans' name, one and many, and their glyph; cpu, memory, temp, disk: the Back office gauges (the
+// world's standard glyph where a slot is left out). The save keeps counting beans; only the words and pictures change.
+const props = {
+    fallingblocks: { emblem: "prop_tpiece", tool: "prop_lpiece", battery: "prop_ipiece", money: ["line", "lines", "prop_line"] },
+    greenrain: { emblem: "prop_pill", tool: "prop_phone", battery: "battery_full", money: ["bit", "bits", "prop_bit"], cpu: "terminal" },
+    mushroomkingdom: { emblem: "prop_qblock", tool: "prop_shroom", battery: "prop_pipe", money: ["coin", "coins", "prop_coin"], temp: "prop_flower" },
+    blocks: { emblem: "prop_grass", tool: "prop_pickaxe", battery: "battery_full", money: ["emerald", "emeralds", "prop_emerald"], disk: "prop_chest" },
+    pocket: { emblem: "prop_ball", tool: "prop_badge", battery: "battery_full", money: ["coin", "coins", "prop_coin"] },
+    powerpellet: { emblem: "prop_cherry", tool: "prop_key", battery: "prop_pearl", money: ["pellet", "pellets", "prop_pellet"] },
+    blueblur: { emblem: "prop_ring", tool: "prop_shoe", battery: "prop_gem", money: ["ring", "rings", "prop_ring"] },
+    lightcycle: { emblem: "prop_disc", tool: "prop_cycle", battery: "battery_full", money: ["bit", "bits", "prop_bit"] },
+    neonrain: { emblem: "prop_origami", tool: "prop_umbrella", battery: "battery_full", money: ["credit", "credits", "prop_coin"] },
+    testchamber: { emblem: "prop_ccube", tool: "prop_portalgun", battery: "prop_cake", money: ["cube", "cubes", "prop_ccube"] },
+    fluxtime: { emblem: "prop_flux", tool: "prop_hoverboard", battery: "prop_canister", money: ["gigawatt", "gigawatts", "bolt"] },
+    trashplanet: { emblem: "prop_boot", tool: "prop_sprout", battery: "battery_full", money: ["cube", "cubes", "prop_trashcube"] },
+    hyperspace: { emblem: "prop_saber", tool: "prop_xwing", battery: "battery_full", money: ["credit", "credits", "prop_coin"], disk: "prop_station" },
+    darkside: { emblem: "prop_station", tool: "prop_tie", battery: "prop_saber", money: ["credit", "credits", "prop_coin"] },
+    frontier: { emblem: "prop_communicator", tool: "prop_phaser", battery: "battery_full", money: ["credit", "credits", "prop_coin"] },
+    towelday: { emblem: "prop_towel", tool: "prop_fish", battery: "battery_full", money: ["Altairian dollar", "Altairian dollars", "prop_coin"] },
+    policebox: { emblem: "prop_policebox", tool: "prop_sonic", battery: "prop_policebox", money: ["jelly baby", "jelly babies", "prop_jellybaby"] },
+    upsidedown: { emblem: "prop_lights", tool: "prop_walkie", battery: "prop_bulb", money: ["waffle", "waffles", "prop_waffle"] },
+    woe: { emblem: "prop_cello", tool: "prop_typewriter", battery: "prop_candle", money: ["coin", "coins", "prop_coin"] },
+    ghosttour: { emblem: "prop_candelabra", tool: "prop_crystal", battery: "prop_crystal", money: ["spirit", "spirits", "prop_wisp"], temp: "prop_candle" },
+    slimer: { emblem: "prop_trap", tool: "prop_pke", battery: "water_drop", money: ["drop of slime", "drops of slime", "water_drop"] },
+    cherrypie: { emblem: "prop_pie", tool: "prop_owl", battery: "cafe_cup", money: ["dime", "dimes", "prop_coin"], disk: "prop_log" },
+    greathall: { emblem: "prop_wand", tool: "prop_broom", battery: "prop_goblet", money: ["galleon", "galleons", "prop_coin"], temp: "prop_candle" },
+    potions: { emblem: "prop_cauldron", tool: "prop_snake", battery: "prop_flask", money: ["sickle", "sickles", "prop_coin"] },
+    breakfast: { emblem: "prop_door", tool: "prop_pipe2", battery: "battery_full", money: ["silver penny", "silver pennies", "prop_coin"], memory: "prop_ring" },
+    spice: { emblem: "prop_worm", tool: "prop_thumper", battery: "prop_flask", money: ["measure of spice", "measures of spice", "prop_spice"] },
+    wilds: { emblem: "prop_sword", tool: "prop_shield2", battery: "prop_heart", money: ["rupee", "rupees", "prop_rupee"] },
+    bathhouse: { emblem: "prop_token", tool: "prop_train", battery: "battery_full", money: ["gold nugget", "gold nuggets", "prop_nugget"] },
+    forestspirit: { emblem: "prop_umbrella", tool: "prop_busstop", battery: "prop_corn", money: ["acorn", "acorns", "prop_acorn"] },
+    islandlife: { emblem: "prop_bellbag", tool: "prop_shovel", battery: "battery_full", money: ["bell", "bells", "prop_bellbag"] },
+    valleyfarm: { emblem: "prop_parsnip", tool: "prop_can", battery: "prop_can", money: ["gold", "gold", "prop_coin"] },
+    islandpark: { emblem: "prop_amber", tool: "prop_footprint", battery: "prop_glass", money: ["amber", "amber", "prop_amber"] },
+    cursedrum: { emblem: "prop_compass", tool: "prop_cutlass", battery: "prop_rum", money: ["doubloon", "doubloons", "prop_coin"] },
+    reef: { emblem: "prop_anemone", tool: "prop_mask", battery: "prop_bag", money: ["shell", "shells", "prop_shell"] },
+    wayfinder: { emblem: "prop_spiral", tool: "prop_hook", battery: "prop_coconut", money: ["pearl", "pearls", "prop_pearl"] },
+    letitsnow: { emblem: "prop_snow", tool: "prop_carrot", battery: "prop_gem", money: ["snowflake", "snowflakes", "prop_snow"] },
+    donutyellow: { emblem: "prop_donut", tool: "prop_rod", battery: "prop_rod", money: ["dollar", "dollars", "prop_buck"] },
+    orangecouch: { emblem: "cafe_cup", tool: "prop_couch", battery: "cafe_cup", money: ["tip", "tips", "prop_coin"] },
+    papercompany: { emblem: "prop_jelly", tool: "prop_stapler", battery: "cafe_cup", money: ["Schrute buck", "Schrute bucks", "prop_buck"] },
+    dreamhouse: { emblem: "prop_heel", tool: "prop_car", battery: "prop_perfume", money: ["heart", "hearts", "favorite"] },
+    pride: { emblem: "prop_rock", tool: "prop_tree", battery: "light_mode", money: ["pawprint", "pawprints", "pets"] },
+    spaceranger: { emblem: "rocket_launch", tool: "prop_laser", battery: "battery_full", money: ["battery", "batteries", "battery_full"] },
+    balloonhouse: { emblem: "prop_balloonhouse", tool: "prop_cane", battery: "prop_balloon", money: ["badge", "badges", "prop_badge"] },
+    littlechef: { emblem: "prop_toque", tool: "prop_ladle", battery: "prop_pot", money: ["cheese", "cheeses", "prop_cheese"] }
+};
 function worldOf(id) {
-    return Object.assign({}, house, worlds[id] ?? {});
+    return Object.assign({}, house, worlds[id] ?? {}, props[id] ? { props: props[id] } : {});
 }
 // A staircase easing for BezierSpline: n flat steps, each rising almost at once.
 function steps(n) {

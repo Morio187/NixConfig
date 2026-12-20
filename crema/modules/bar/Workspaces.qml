@@ -56,6 +56,7 @@ Row {
             x: 4
             anchors.verticalCenter: parent.verticalCenter
             name: "cup"
+            own: false // the café counter stays a café in every world
             size: 18
             filled: counter.focused
             color: counter.focused ? (Theme.dark ? Theme.c.accent : Theme.c.ink) : Theme.c.inkSoft

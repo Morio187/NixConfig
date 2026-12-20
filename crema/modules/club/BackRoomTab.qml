@@ -55,7 +55,7 @@ ColumnLayout {
     PageRow {
         icon: "phishing"
         title: root.fish === "wait" ? "Line out…" : root.fish === "bite" ? "A bite!" : root.fish === "idle" ? "Fishing" : root.fish
-        sub: root.fish === "bite" ? "Reel in, quick" : root.wait ? `The next cast in ${root.wait} min` : "A cast an hour · 5 to 40 beans, now and then a tin"
+        sub: root.fish === "bite" ? "Reel in, quick" : root.wait ? `The next cast in ${root.wait} min` : `A cast an hour · 5 to 40 ${Theme.moneyMany}, now and then a tin`
         cursorShape: Qt.ArrowCursor
         ClubButton {
             text: root.fish === "bite" ? "Reel in" : "Cast"
@@ -65,7 +65,7 @@ ColumnLayout {
                 if (root.fish === "bite") {
                     away.stop();
                     const r = Svc.Club.reel();
-                    root.fish = r.tin ? "A café tin, on the line" : `${r.beans} beans`;
+                    root.fish = r.tin ? "A café tin, on the line" : `${r.beans} ${Theme.moneyMany}`;
                 } else if (Svc.Club.cast()) {
                     root.fish = "wait";
                     bite.interval = 3000 + Math.random() * 5000;
@@ -83,7 +83,7 @@ ColumnLayout {
             readonly property int n: Svc.Club.regulars[modelData.id] ?? 0
             icon: modelData.icon
             title: modelData.name[0].toUpperCase() + modelData.name.slice(1)
-            sub: `${n} visits · ` + (C.hearts(n) < 5 ? `a heart and ${50 * (C.hearts(n) + 1)} beans at ${10 * (C.hearts(n) + 1)}` : "a regular through and through")
+            sub: `${n} visits · ` + (C.hearts(n) < 5 ? `a heart and ${50 * (C.hearts(n) + 1)} ${Theme.moneyMany} at ${10 * (C.hearts(n) + 1)}` : "a regular through and through")
             cursorShape: Qt.ArrowCursor
             Txt {
                 text: "♥".repeat(C.hearts(n)) + "♡".repeat(5 - C.hearts(n))
@@ -133,7 +133,7 @@ ColumnLayout {
             readonly property bool room: out || Svc.Club.fits(modelData.id)
             icon: "chair"
             title: modelData.name
-            sub: (own ? (out ? "Beside the cat" : room ? "In the back" : "In the back · no room on the rim") : `${modelData.price} beans`) + (modelData.m ? ` · cat move “${modelData.m}”` : "")
+            sub: (own ? (out ? "Beside the cat" : room ? "In the back" : "In the back · no room on the rim") : `${modelData.price} ${Theme.moneyMany}`) + (modelData.m ? ` · cat move “${modelData.m}”` : "")
             cursorShape: Qt.ArrowCursor
             ClubButton {
                 text: !row.own ? "Buy" : row.out ? "Put away" : "Put out"
@@ -148,7 +148,7 @@ ColumnLayout {
     PageRow {
         icon: "star"
         title: Svc.Club.stars ? "★".repeat(Svc.Club.stars) : "No stars yet"
-        sub: Svc.Club.level >= C.PRESTIGE ? "Back to level 1 for a star and 1,000 beans · skins and beans stay" : `From level ${C.PRESTIGE} · you're on ${Svc.Club.level}`
+        sub: Svc.Club.level >= C.PRESTIGE ? `Back to level 1 for a star and 1,000 ${Theme.moneyMany} · skins and ${Theme.moneyMany} stay` : `From level ${C.PRESTIGE} · you're on ${Svc.Club.level}`
         cursorShape: Qt.ArrowCursor
         ClubButton {
             text: "Start over"

@@ -123,7 +123,7 @@ Item {
                     }
                     Txt {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: `${Svc.Wardrobe.beans.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")} beans`
+                        text: `${Svc.Wardrobe.beans.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")} ${Theme.moneyMany}`
                         font.features: { "tnum": 1 }
                     }
                 }

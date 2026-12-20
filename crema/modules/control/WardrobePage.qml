@@ -235,7 +235,7 @@ Item {
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
                         Txt {
-                            text: `${Wardrobe.beans} beans`
+                            text: `${Wardrobe.beans} ${Theme.moneyMany}`
                             font.weight: Font.Medium
                             font.features: { "tnum": 1 }
                         }

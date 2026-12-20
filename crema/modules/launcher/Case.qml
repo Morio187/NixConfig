@@ -200,7 +200,8 @@ Item {
                                     opacity: cell.lit ? 1 : 0
                                     Behavior on opacity { Anim { duration: Theme.anim.tap } }
                                 }
-                                Doily {
+                                Doily { // the house look's paper doily; a theme world's tiles stand in their own frames
+                                    visible: !Theme.world.props
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     y: 3
                                 }

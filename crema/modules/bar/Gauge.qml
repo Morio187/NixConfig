@@ -87,7 +87,17 @@ Row {
 
         readonly property real r: 9
 
+        // a theme world shows its own CPU object filling with the load instead of the espresso machine's dial
+        PropFill {
+            id: own
+            anchors.centerIn: parent
+            slot: "cpu"
+            size: 20
+            level: root.shown
+            alert: root.load >= 0.9
+        }
         Shape {
+            visible: !own.active
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
             // the face
@@ -115,6 +125,7 @@ Row {
         }
         // the needle, pointing up at rotation 0
         Rectangle {
+            visible: !own.active
             x: 10 - width / 2
             y: 10 - height + 1
             width: 1.6
@@ -127,6 +138,7 @@ Row {
             Behavior on rotation { Anim { duration: Theme.anim.normal } }
         }
         Rectangle {
+            visible: !own.active
             x: 8.5
             y: 8.5
             width: 3

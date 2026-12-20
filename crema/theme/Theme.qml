@@ -91,6 +91,20 @@ Singleton {
     readonly property var icons: cafe?.icons ?? ({}) // glyphs a theme swaps (MIcon)
     // the theme's world: shape, type, texture, icons, cursor and motion beyond colour (Themes.js, worlds)
     readonly property var world: Themes.worldOf(Prefs.cafeTheme)
+    // A world's own object for a slot (emblem, tool, battery, cpu, memory, temp, disk) as a glyph name in its icon
+    // set, or "" in the house look, which keeps its coffee drawings. The gauges fall back to the set's standard glyph.
+    function prop(slot: string): string {
+        if (!world.props)
+            return "";
+        return world.props[slot] ?? ({ cpu: "memory", memory: "memory_alt", temp: "local_fire_department", disk: "storage" })[slot] ?? "";
+    }
+    // The money's name: beans in the house look, the world's own coins, rings or gems otherwise. The save still
+    // counts beans; only the word changes.
+    readonly property string moneyOne: world.props?.money?.[0] ?? "bean"
+    readonly property string moneyMany: world.props?.money?.[1] ?? "beans"
+    function money(n: real): string {
+        return `${n} ${n === 1 ? moneyOne : moneyMany}`;
+    }
     // a house corner radius in this world's shape: square worlds give 0
     // a shadow's blur in this world: a hard world drops flat offset blocks
     function blur(n: real): real {

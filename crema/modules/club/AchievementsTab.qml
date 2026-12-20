@@ -71,7 +71,7 @@ ColumnLayout {
                             elide: Text.ElideRight
                         }
                         Txt {
-                            text: `${card.modelData.xp} XP · ${card.modelData.beans} beans`
+                            text: `${card.modelData.xp} XP · ${card.modelData.beans} ${Theme.moneyMany}`
                             color: Theme.c.inkSoft
                             font.pixelSize: Theme.size.small
                             font.features: { "tnum": 1 }

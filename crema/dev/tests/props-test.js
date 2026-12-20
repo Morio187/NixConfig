@@ -1,0 +1,71 @@
+// Theme worlds' own objects (Themes.js props) and every drawn shape of the shell outside the café counter: each
+// world has an emblem, a tool, a battery and money of its own, every glyph it names exists, and each drawn shape is
+// either swapped for a world object, drawn from the world's icon set or restyled by its palette and shape tokens.
+// node dev/tests/props-test.js [-v]   (-v prints the table per world)
+const fs = require("fs"), path = require("path"), a = require("assert");
+const root = path.join(__dirname, "../..");
+const strip = f => fs.readFileSync(path.join(root, f), "utf8").replace(/^\.(pragma|import).*$/gm, "");
+const T = new Function(strip("theme/Themes.js") + "; return { worlds, props, worldOf };")();
+const B = new Function(strip("theme/glyphs/blocks.js") + "; return g;")();
+
+// Theme.qml's fallbacks for the gauges a world leaves out
+const slot = (p, k) => p[k] ?? ({ cpu: "memory", memory: "memory_alt", temp: "local_fire_department", disk: "storage" })[k];
+const SLOTS = ["emblem", "tool", "battery", "cpu", "memory", "temp", "disk"];
+for (const id of Object.keys(T.worlds)) {
+    const p = T.props[id];
+    a.ok(p, `${id}: no props`);
+    for (const k of SLOTS)
+        a.ok(B[slot(p, k)], `${id}.${k}: no glyph ${slot(p, k)}`);
+    a.ok(Array.isArray(p.money) && p.money.length === 3 && p.money[0] && p.money[1], `${id}.money: [one, many, glyph]`);
+    a.ok(B[p.money[2]], `${id}.money: no glyph ${p.money[2]}`);
+    a.strictEqual(T.worldOf(id).props, p, `${id}: worldOf carries its props`);
+}
+a.strictEqual(T.worldOf("").props, null, "the house look keeps its coffee");
+
+// Every drawn shape outside the counter and how a world themes it. prop: swapped for a world object (the file must read
+// Theme.prop / world.props); glyph: drawn from the world's icon set; world: drawn in code per world from its tokens
+// (Theme.world.*); palette: restyled by the world's colours, corners,
+// edges and fonts. A shape that still draws coffee in a world would be "coffee" and fails.
+const shapes = {
+    "bar cup (launcher button)": ["prop", "modules/bar/Bar.qml"],
+    "coffee icons (bean, cup, hot cup, lid, to-go, bell, ticket)": ["prop", "components/CoffeeIcon.qml"],
+    "battery and brew mug": ["prop", "components/Mug.qml"],
+    "bar pressure gauge (CPU)": ["prop", "modules/bar/Gauge.qml"],
+    "Back office gauges (CPU, memory, temp, disk)": ["prop", "modules/control/Gauge.qml"],
+    "window pour": ["prop", "modules/pour/Pour.qml"],
+    "launcher house-blend bags": ["prop", "modules/launcher/Blend.qml"],
+    "launcher doilies": ["prop", "modules/launcher/Case.qml"],
+    "power menu cups": ["glyph", "modules/session/SessionIcon.qml"],
+    "latte / espresso switch": ["glyph", "modules/control/DayNightSwitch.qml"],
+    "keyboard layout tag": ["prop", "modules/bar/Bar.qml"],
+    "workspace markers": ["world", "modules/bar/WorldPip.qml"],
+    "app tiles": ["world", "components/AppFrame.qml"],
+    "panel entries and ticket exits": ["world", "modules/notifs/Exits.qml"],
+    "Material icons (Wi-Fi, volume, Bluetooth, OSD…)": ["glyph", "components/MIcon.qml"],
+    "order tickets": ["palette", "modules/notifs/Ticket.qml"],
+    "meters and OSD fills": ["palette", "components/CremaFill.qml"],
+    "network streams": ["palette", "modules/bar/PourRate.qml"],
+    "window drain": ["palette", "modules/pour/Drain.qml"],
+    "battery report glass": ["palette", "modules/control/ChargeGlass.qml"],
+    "tray caddy": ["palette", "modules/bar/Tray.qml"],
+    "bean jar": ["palette", "modules/club/JarIcon.qml"],
+    "specials board": ["palette", "modules/bar/MediaBoard.qml"],
+    "lock shutter": ["palette", "components/Shutter.qml"],
+};
+for (const [name, [how, file]] of Object.entries(shapes)) {
+    a.ok(["prop", "glyph", "world", "palette"].includes(how), `${name}: still coffee in a world`);
+    a.ok(fs.existsSync(path.join(root, file)), `${name}: ${file} missing`);
+    const src = fs.readFileSync(path.join(root, file), "utf8");
+    if (how === "prop")
+        a.ok(/Theme\.prop\(|world\.props|PropFill|Theme\.world\.props/.test(src), `${name}: ${file} does not read the world's props`);
+    if (how === "world")
+        a.ok(/Theme\.world\./.test(src), `${name}: ${file} does not read the world's tokens`);
+    if (how === "glyph")
+        a.ok(/PixelGlyph|Theme\.world\.glyphs|Glyphs\./.test(src), `${name}: ${file} does not draw from the world's icon set`);
+}
+if (process.argv.includes("-v"))
+    for (const id of Object.keys(T.worlds)) {
+        const p = T.props[id];
+        console.log(`${id}: ${SLOTS.map(k => `${k} ${slot(p, k)}`).join(", ")}, money ${p.money[1]} (${p.money[2]})`);
+    }
+console.log(`props ok: ${Object.keys(T.worlds).length} worlds, ${Object.keys(shapes).length} drawn shapes`);

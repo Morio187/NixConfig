@@ -61,7 +61,7 @@ ColumnLayout {
         Item { width: 8; height: 1 }
         ClubButton { // "Roast all": the first press says what goes, the second roasts
             anchors.verticalCenter: parent.verticalCenter
-            text: root.sure === "roast" ? `Roast ${root.roasts.n} for ${root.roasts.beans} beans?` : root.roasts.n ? `Roast all · ${root.roasts.n}` : "Nothing to roast"
+            text: root.sure === "roast" ? `Roast ${root.roasts.n} for ${root.roasts.beans} ${Theme.moneyMany}?` : root.roasts.n ? `Roast all · ${root.roasts.n}` : "Nothing to roast"
             primary: root.sure === "roast"
             enabled: root.roasts.n > 0
             onClicked: {
@@ -71,7 +71,7 @@ ColumnLayout {
                 }
                 const r = Svc.Wardrobe.roastAll();
                 root.sure = "";
-                root.tell(`Roasted ${r.n}× for ${r.beans} beans`);
+                root.tell(`Roasted ${r.n}× for ${r.beans} ${Theme.moneyMany}`);
             }
         }
         ClubButton { // "Clear wishlist": asks again first, a wish takes a while to pick
@@ -189,7 +189,7 @@ ColumnLayout {
                 }
                 ClubButton { // the roastery
                     visible: root.won && !root.riddle
-                    text: `Roast ${S.ROAST} → ${S.roastBeans(root.skin.id)} beans`
+                    text: `Roast ${S.ROAST} → ${S.roastBeans(root.skin.id)} ${Theme.moneyMany}`
                     enabled: !!S.roast(Svc.Wardrobe.owned, Svc.Wardrobe.shinies, root.skin.id)
                     onClicked: Svc.Wardrobe.roast(root.skin.id)
                 }

@@ -2,8 +2,10 @@ import QtQuick
 import QtQuick.Shapes
 import qs.theme
 import qs.components
+import "../../theme/glyphs/Glyphs.js" as Glyphs
 
 // Latte / espresso switch: a cup whose fill flips between milky latte and dark espresso, no label.
+// A theme world shows its own sun or moon (the day or night it would switch to) in its icon set instead.
 Tap {
     id: root
 
@@ -34,7 +36,18 @@ Tap {
             height: root.cup
             anchors.verticalCenter: parent.verticalCenter
 
+            PixelGlyph {
+                id: own
+                readonly property bool on: !!Theme.world.props && Glyphs.has(Theme.world.glyphs, "light_mode")
+                visible: on
+                anchors.centerIn: parent
+                set: Theme.world.glyphs
+                name: on ? (Theme.dark ? "dark_mode" : "light_mode") : "add"
+                cell: Glyphs.style(Theme.world.glyphs).smooth ? root.cup / 10 : Math.max(2, Math.round(root.cup / 11))
+                color: Theme.c.ink
+            }
             Shape {
+                visible: !own.on
                 width: 24
                 height: 24
                 scale: root.cup / 24

@@ -62,7 +62,7 @@ ColumnLayout {
             }
             Meter { Layout.fillWidth: true; frac: Svc.Club.levelFrac }
             Txt {
-                text: `${root.fmt(Svc.Club.xp)} XP · ${root.fmt(Svc.Club.toNext)} to level ${Svc.Club.level + 1} · every level pays beans, every fifth a tin`
+                text: `${root.fmt(Svc.Club.xp)} XP · ${root.fmt(Svc.Club.toNext)} to level ${Svc.Club.level + 1} · every level pays ${Theme.moneyMany}, every fifth a tin`
                 color: Theme.c.inkSoft
                 font.pixelSize: Theme.size.small
                 font.features: { "tnum": 1 }
@@ -217,7 +217,7 @@ ColumnLayout {
                 Txt {
                     Layout.fillWidth: true
                     display: true
-                    text: Svc.Club.jar ? `${root.fmt(Svc.Club.jar)} beans in the jar` : "The jar is empty"
+                    text: Svc.Club.jar ? `${root.fmt(Svc.Club.jar)} ${Theme.moneyMany} in the jar` : "The jar is empty"
                     font.pixelSize: Theme.size.title
                     font.weight: Font.Medium
                     font.features: { "tnum": 1 }
@@ -232,7 +232,7 @@ ColumnLayout {
             }
             Txt {
                 Layout.fillWidth: true
-                text: "Each day the beans that sat in it since yesterday grow 1%, up to 30. Take them out whenever you like."
+                text: `Each day the ${Theme.moneyMany} that sat in it since yesterday grow 1%, up to 30. Take them out whenever you like.`
                     + (Svc.Club.jarFresh ? ` The ${root.fmt(Svc.Club.jarFresh)} put in today start growing tomorrow.` : "")
                 color: Theme.c.inkSoft
                 font.pixelSize: Theme.size.small

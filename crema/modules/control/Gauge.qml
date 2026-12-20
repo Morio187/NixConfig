@@ -33,8 +33,18 @@ RowLayout {
         Layout.preferredHeight: 32
         Layout.alignment: Qt.AlignBottom
 
+        // a theme world draws its own object for the reading (its CPU, memory, heat or disk), filling the same way
+        PropFill {
+            id: own
+            anchors.centerIn: parent
+            slot: root.label.toLowerCase()
+            size: 30
+            level: root.shown
+            alert: root.hot
+        }
         // every object ends at y 21 on the grid; shifted down so it stands on this item's bottom edge
         Shape {
+            visible: !own.active
             y: 3
             width: 24
             height: 24

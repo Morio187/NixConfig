@@ -38,7 +38,7 @@ Rectangle {
                 elide: Text.ElideRight
             }
             Txt {
-                text: `${card.q.xp} XP · ${card.q.beans + Svc.Club.boost.quests} beans` // with the gifts' quest pay
+                text: `${card.q.xp} XP · ${card.q.beans + Svc.Club.boost.quests} ${Theme.moneyMany}` // with the gifts' quest pay
                 color: Theme.c.inkSoft
                 font.pixelSize: Theme.size.small
                 font.features: { "tnum": 1 }

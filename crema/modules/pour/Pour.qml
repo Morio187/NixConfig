@@ -6,10 +6,14 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.theme
 import qs.services
+import qs.components
+import "../../theme/glyphs/Glyphs.js" as Glyphs
 
 // The pour: every new window is brewed. A portafilter drops in above it, two streams fill the
 // window like a cup, then the coffee clears to show the window. 6 s in slow motion, a named
 // exception (DESIGN.md, Motion). Click-through overlay, so nothing ever waits on it.
+// A theme world fills the window in its own liquid, with its emblem over the window instead of the portafilter
+// and its money falling in instead of the two streams (coins, rings, snowflakes…).
 Scope {
     id: root
 
@@ -76,6 +80,9 @@ Scope {
             readonly property real cut: Math.pow(seg(440, 520), 2)
             readonly property real lift: Math.pow(seg(440, 560), 3)             // quick accelerate out
             readonly property real clear: seg(460, 600)
+            // a theme world pours its own: its money falling in, its emblem over the window
+            readonly property bool world: !!Theme.world.props && Glyphs.has(Theme.world.glyphs, Theme.prop("emblem"))
+            readonly property string money: world ? Theme.world.props.money[2] : "add"
 
             screen: Quickshell.screens.find(s => s.name === toplevel?.monitor?.name) ?? null
             visible: pouring && (toplevel?.workspace?.active ?? false)
@@ -214,8 +221,25 @@ Scope {
                     }
                 }
 
+                // A theme world's money falls in where the streams would pour, each piece turning as it drops.
+                Repeater {
+                    model: w.world ? 7 : 0
+                    PixelGlyph {
+                        required property int index
+                        readonly property real p: (w.t / 34 + index / 7) % 1 // this piece's fall, 0..1
+                        x: cup.width / 2 + (index - 3) * 9 - width / 2
+                        y: -height + p * (cup.surface + height)
+                        visible: w.fall > 0 && w.cut < 0.5 && y < cup.surface
+                        rotation: (index % 2 ? 1 : -1) * p * 160
+                        set: Theme.world.glyphs
+                        name: w.money
+                        cell: Glyphs.style(Theme.world.glyphs).smooth ? 2.4 : 2
+                        color: Qt.lighter(Theme.c.liquid, 1.25)
+                    }
+                }
                 // Two ribbons from the spouts, lit down one side.
                 Shape {
+                    visible: !w.world
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
@@ -260,7 +284,19 @@ Scope {
 
             // Portafilter, drawn in code on a 148x45 grid at 1.25x: milk metal shaded like a cylinder
             // and a wood grip, like everything on the wallpaper. Spout tips sit on the cup's top edge.
+            // a theme world's emblem hangs over the window while it fills, where the portafilter would be
+            PixelGlyph {
+                visible: w.world
+                x: cup.x + cup.width / 2 - width / 2
+                y: Math.max(2, cup.y - height - 6) - 24 * (1 - w.drop) - 24 * w.lift
+                opacity: w.drop * (1 - w.lift)
+                set: Theme.world.glyphs
+                name: w.world ? Theme.prop("emblem") : "add"
+                cell: Glyphs.style(Theme.world.glyphs).smooth ? 5 : 5
+                color: Theme.c.ink
+            }
             Item {
+                visible: !w.world
                 x: cup.x + cup.width / 2 - 60
                 y: Math.max(2, cup.y - 56) - 24 * (1 - w.drop) - 24 * w.lift
                 width: 185
