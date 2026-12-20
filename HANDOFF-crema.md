@@ -428,7 +428,7 @@ Super + G (global `guide`, bound in `dotfiles/caelestia/hypr-user.lua`) or `qs i
 
 - A property named `onSomething` is read as a signal handler: `onAccent` broke Theme, so it is `accentInk`.
 - FINAL properties such as `top` cannot be redeclared.
-- Never name a property `on` + a capital (`onBlock`): QML takes it for a signal handler and the property reads as its default (AppFrame's `onBlock` was black in every world until Queue 17 run 3; now `blockInk`).
+- Never name a property `on` + a capital (`onBlock`): beside a property of the plain name (`block`) QML takes it for a handler and it reads as its default (AppFrame's `onBlock` was black in every world until Queue 17 run 3; now `blockInk`). `onBar` (CafeCat) and `onCard` (Live) had no such sibling and worked; renamed anyway. `dev/tests/onprop-test.js` bans the pattern.
 - `PathSvg` has no `parent`.
 - Use `fillRule: ShapePath.WindingFill` when sub-paths overlap.
 - A `PauseAnimation` in a ListView `addDisplaced` transition keeps the displaced items still for the pause. It is used on purpose for the printer.

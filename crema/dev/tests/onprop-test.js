@@ -1,5 +1,6 @@
-// No QML property may be named on + a capital (onBlock, onFace): QML takes it for a signal handler and the property
-// reads as its default value, silently (AppFrame's ink was black in every world because of it).
+// No QML property may be named on + a capital (onBlock, onFace): beside a property of the plain name (block, face)
+// QML takes it for that property's handler and it reads as its default, silently (AppFrame's ink was black in every
+// world because of it). Without such a sibling it works, but one added later would break it, so none at all.
 const fs = require("fs"), path = require("path"), a = require("assert");
 const root = path.join(__dirname, "../..");
 const bad = [];

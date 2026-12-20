@@ -36,6 +36,7 @@ services/Vault.js: The encrypted save
 services/Vault.qml: The encrypted save
 services/Wall.qml: Files and wallpapers
 services/Wardrobe.qml: Wardrobe and skins
+services/Money.js: internal
 services/Weather.qml: Weather on the glass
 services/Webcam.qml: Phone as webcam
 services/Whisper.qml: Dictation

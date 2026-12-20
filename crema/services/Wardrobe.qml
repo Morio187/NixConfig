@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.services as Svc // bare State would be QtQuick's State type
+import "Money.js" as Money
 import "../modules/bar/Skins.js" as S
 
 // The cat's wardrobe: the skins won so far, the one it wears and the tins not yet opened, kept in
@@ -367,16 +368,13 @@ Singleton {
                 root.broken = true;
                 Qt.callLater(() => Svc.Notifs.fake("wardrobe.json would not read", "The cat's collection is not saved until the file is fixed. Nothing in it was lost.", "Café club", null));
             }
-            // beans and earned were ints until 2026-12-20 and wrapped past 2,147,483,647 (earned did, twice). A count is
-            // never below 0, and earned is never under the day log's sum (days is a plain number, it never wrapped), so
-            // each gets 2^32 back until it is neither; saved as the real number
-            if (!root.broken) {
-                const logged = Object.values(a.days ?? {}).reduce((t, n) => t + n, 0);
-                let fixed = false;
-                while (a.beans < 0) { a.beans += 4294967296; fixed = true; }
-                while (a.earned < 0 || a.earned + 1e6 < logged) { a.earned += 4294967296; fixed = true; }
-                if (fixed)
+            if (!root.broken) { // ints until 2026-12-20 wrapped past 2^31: Money.repair puts the lost 2^32 back
+                const r = Money.repair(a.beans, a.earned, a.days);
+                if (r.fixed) {
+                    a.beans = r.beans;
+                    a.earned = r.earned;
                     Qt.callLater(root.save);
+                }
             }
             root.loaded = true; // after broken: Club pays out only for a file that read
         }
