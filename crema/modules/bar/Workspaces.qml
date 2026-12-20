@@ -8,7 +8,7 @@ import qs.services as Svc // bare State would be QtQuick's State type
 
 // Workspaces as coffee beans on a roast scale: empty outline, occupied medium roast, focused dark roast.
 // A world with a pip shows its own marker instead: "piece" a four-cell falling piece (empty ones as ghosts),
-// anything else WorldPip.qml.
+// anything else PropPip.qml (the world's own prop).
 // Sugar cubes: the apps on a table sit beside its bean as small icons. Hover a bean to peek at that table live.
 // Each screen's bar shows the ten its monitor is on (1–10 on the laptop, 11–20 on the second; hyprland.lua).
 Row {
@@ -52,11 +52,22 @@ Row {
             z: -1
             Behavior on opacity { Anim { duration: Theme.anim.fast } }
         }
+        // the counter game's own button: its cup in the house, a world's own prop elsewhere (Themes.js props.counter);
+        // the game itself stays a café
+        PropFill {
+            x: 3
+            anchors.verticalCenter: parent.verticalCenter
+            slot: "counter"
+            size: 18
+            color: counter.focused ? (Theme.dark ? Theme.c.accent : Theme.c.ink) : Theme.c.inkSoft
+            empty: color
+        }
         CoffeeIcon {
+            visible: !Theme.world.props
             x: 4
             anchors.verticalCenter: parent.verticalCenter
             name: "cup"
-            own: false // the café counter stays a café in every world
+            own: false
             size: 18
             filled: counter.focused
             color: counter.focused ? (Theme.dark ? Theme.c.accent : Theme.c.ink) : Theme.c.inkSoft
@@ -165,18 +176,17 @@ Row {
                 Anim { id: land; target: fall; property: "y"; from: -8; to: 0; duration: Theme.anim.normal }
             }
 
-            WorldPip {
-                visible: Theme.world.pip !== "" && Theme.world.pip !== "piece"
+            PropPip {
+                visible: active && Theme.world.pip !== "piece"
                 x: 3
                 anchors.verticalCenter: parent.verticalCenter
-                kind: Theme.world.pip
                 focused: tap.focused
                 occupied: tap.occupied
                 index: tap.index
             }
 
             CoffeeIcon {
-                visible: Theme.world.pip === ""
+                visible: !Theme.world.props // the house's beans; every world draws its own prop
                 x: 4
                 anchors.verticalCenter: parent.verticalCenter
                 name: "bean"

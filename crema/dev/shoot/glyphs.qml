@@ -7,17 +7,18 @@ import Quickshell
 import qs.theme
 import qs.components
 import qs.services as Svc
+import qs.modules.bar
 
 ShellRoot {
     FloatingWindow {
         id: win
         implicitWidth: 420
-        implicitHeight: 92
+        implicitHeight: 128
         color: Theme.c.surface
 
         Rectangle {
             id: canvas
-            width: 420; height: 92
+            width: 420; height: 128
             color: Theme.c.surface
         Row {
             id: stage
@@ -30,6 +31,20 @@ ShellRoot {
             PropFill { slot: "cpu"; level: 0.15; size: 22 }
             PropFill { slot: "battery"; level: 0.66; size: 22 }
             PropFill { slot: "emblem"; level: 1; size: 22 }
+        }
+        Row { // the bar's own props: workspaces (focused, two with windows, two empty), counter, emblem, battery, tray
+            x: 10; y: 98
+            spacing: 10
+            PropPip { index: 0; focused: true }
+            PropPip { index: 1; occupied: true }
+            PropPip { index: 2; occupied: true }
+            PropPip { index: 3 }
+            PropPip { index: 4 }
+            Item { width: 6; height: 1 }
+            PropFill { slot: "counter"; size: 18 }
+            PropFill { slot: "emblem"; size: 22 }
+            PropFill { slot: "battery"; level: 0.6; size: 26 }
+            PropFill { slot: "tray"; size: 20 }
         }
         Row { // launcher-size app icons: the drawn tiles and shipped icons in the world's frame
             x: 10; y: 50

@@ -23,7 +23,17 @@ Row {
         height: Theme.barHeight - 8
         onClicked: root.open = !root.open
 
+        // a theme world's own holder (Themes.js props.tray: a chest, a cauldron, a trash cube…), the count on a tag
+        PropFill {
+            id: holder
+            anchors.centerIn: parent
+            slot: "tray"
+            size: 20
+            color: root.open ? Theme.c.accent : Theme.c.ink
+            empty: color
+        }
         Shape {
+            visible: !holder.active
             anchors.centerIn: parent
             width: 24
             height: 24
@@ -55,6 +65,7 @@ Row {
             }
         }
         Txt {
+            visible: !holder.active
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 4.5
@@ -62,6 +73,23 @@ Row {
             text: SystemTray.items.values.length
             font.pixelSize: 8
             font.weight: Font.DemiBold
+        }
+        Rectangle { // in a world the count sits on a tag at the holder's foot, not over the drawing
+            visible: holder.active
+            x: parent.width - width + 1
+            y: parent.height - height - 1
+            width: Math.max(12, count.implicitWidth + 5)
+            height: 12
+            radius: Theme.r(6)
+            color: Theme.c.accent
+            Txt {
+                id: count
+                anchors.centerIn: parent
+                text: SystemTray.items.values.length
+                color: Theme.c.accentInk
+                font.pixelSize: 8
+                font.weight: Font.DemiBold
+            }
         }
     }
 

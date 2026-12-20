@@ -12,6 +12,7 @@ Item {
     property real level: 0
     property bool alert: false // cherry liquid
     property int size: 26
+    property string slot: "battery" // the world prop it fills: the battery, or the emblem for the brew timer
     readonly property real k: size / 24
     readonly property real rim: 6.5 * k // y of the mug's mouth, for things that hop out of it
 
@@ -33,7 +34,7 @@ Item {
 
     PropFill {
         anchors.centerIn: parent
-        slot: "battery"
+        slot: root.slot
         size: root.size
         level: root.level
         alert: root.alert

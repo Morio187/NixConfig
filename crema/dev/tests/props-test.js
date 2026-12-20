@@ -21,6 +21,10 @@ for (const id of Object.keys(T.worlds)) {
     a.strictEqual(T.worldOf(id).props, p, `${id}: worldOf carries its props`);
 }
 a.strictEqual(T.worldOf("").props, null, "the house look keeps its coffee");
+// every icon the bar draws for a world is a drawing of one of its props: no Material stand-in, no café cup
+for (const [id, p] of Object.entries(T.props))
+    for (const [k, g] of [["emblem", p.emblem], ["tool", p.tool], ["battery", p.battery], ["counter", p.counter], ["tray", p.tray], ["money", p.money[2]], ...(p.pip ?? []).map(g => ["pip", g])])
+        a.ok(g && g.startsWith("prop_") && B[g], `${id}.${k}: ${g} is not one of the world's own prop drawings`);
 
 // Every drawn shape outside the counter and how a world themes it. prop: swapped for a world object (the file must read
 // Theme.prop / world.props); glyph: drawn from the world's icon set; world: drawn in code per world from its tokens
@@ -38,7 +42,7 @@ const shapes = {
     "power menu cups": ["glyph", "modules/session/SessionIcon.qml"],
     "latte / espresso switch": ["glyph", "modules/control/DayNightSwitch.qml"],
     "keyboard layout tag": ["prop", "modules/bar/Bar.qml"],
-    "workspace markers": ["world", "modules/bar/WorldPip.qml"],
+    "workspace markers": ["prop", "modules/bar/PropPip.qml"],
     "app tiles": ["world", "components/AppFrame.qml"],
     "panel entries and ticket exits": ["world", "modules/notifs/Exits.qml"],
     "Material icons (Wi-Fi, volume, Bluetooth, OSD…)": ["glyph", "components/MIcon.qml"],
@@ -47,7 +51,8 @@ const shapes = {
     "network streams": ["palette", "modules/bar/PourRate.qml"],
     "window drain": ["palette", "modules/pour/Drain.qml"],
     "battery report glass": ["palette", "modules/control/ChargeGlass.qml"],
-    "tray caddy": ["palette", "modules/bar/Tray.qml"],
+    "tray caddy": ["prop", "modules/bar/Tray.qml"],
+    "counter game button": ["prop", "modules/bar/Workspaces.qml"],
     "bean jar": ["palette", "modules/club/JarIcon.qml"],
     "specials board": ["palette", "modules/bar/MediaBoard.qml"],
     "lock shutter": ["palette", "components/Shutter.qml"],

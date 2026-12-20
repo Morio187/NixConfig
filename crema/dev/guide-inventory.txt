@@ -63,7 +63,7 @@ modules/bar/Tray.qml: Sugar caddy (tray)
 modules/bar/Visitor.qml: Visitors
 modules/bar/WeatherGlass.qml: Weather on the glass
 modules/bar/WindowWalk.qml: Window walk
-modules/bar/WorldPip.qml: Bean workspaces
+modules/bar/PropPip.qml: Bean workspaces
 modules/bar/Workspaces.qml: Bean workspaces
 modules/barista/AskPanel.qml: Ask the barista
 modules/barista/HousePanel.qml: The house blend

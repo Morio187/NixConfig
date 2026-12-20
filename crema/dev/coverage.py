@@ -73,6 +73,11 @@ def build():
           f"**Coverage: {ticked}/{total} cells ({pct:.1f} %)** over {len(R)} rows and {len(L)} looks.", "",
           "## Looks", "", " ".join(L), "",
           "## Rows", "", "| Feature | Shot kinds | Looks | Cells / reason |", "|---|---|---|---|", *lines, "",
+          "## World props", "", "The prop each world draws for each bar icon (Themes.js props; `dev/tests/props-test.js` fails on",
+          "anything that is not one of the world's own drawings).", "",
+          "| World | Emblem | Tool | Battery | Counter | Tray | Workspaces | Money |", "|---|---|---|---|---|---|---|---|",
+          *[f"| {w} | {p['emblem']} | {p['tool']} | {p['battery']} | {p.get('counter', '')} | {p.get('tray', '')} | {' '.join(p.get('pip', []))} | {p['money'][2]} |"
+            for w, p in node("props", "theme/Themes.js").items()], "",
           "## Files", "", "Every QML file and the row it draws in.", ""]
     md += [f"- {f}: {t}" for f, t in sorted(filemap.items())]
     return "\n".join(md) + "\n", pct, filemap, R, L

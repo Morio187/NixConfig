@@ -174,6 +174,7 @@ Scope {
                         }
                         Mug {
                             visible: Brew.running
+                            slot: "emblem" // in a world the timer drains its emblem, not a battery
                             size: 22
                             level: Brew.level
                         }
