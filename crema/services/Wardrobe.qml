@@ -195,6 +195,16 @@ Singleton {
         Qt.callLater(save);
         return true;
     }
+    // "Roast all" (S.roastAll): every roast the copies allow, written once: { n, beans }
+    function roastAll(): var {
+        const r = S.roastAll(a.owned, a.shinies);
+        if (r.n) {
+            a.owned = r.owned;
+            earn(r.beans);
+            Qt.callLater(save);
+        }
+        return r;
+    }
     function grant(id: string): void {
         if (has(id) || !S.byId[id])
             return;

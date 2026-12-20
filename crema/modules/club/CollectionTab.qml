@@ -53,10 +53,45 @@ ColumnLayout {
         backable: false
         Txt {
             anchors.verticalCenter: parent.verticalCenter
-            text: `${Svc.Wardrobe.count} / ${S.list.length} · ${Object.keys(Svc.Wardrobe.shinies).length} shiny`
-            color: Theme.c.inkSoft
+            text: root.said || `${Svc.Wardrobe.count} / ${S.list.length} · ${Object.keys(Svc.Wardrobe.shinies).length} shiny`
+            color: root.said ? Theme.c.ink : Theme.c.inkSoft
             font.features: { "tnum": 1 }
         }
+        Item { width: 8; height: 1 }
+        ClubButton { // "Roast all": the first press says what goes, the second roasts
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.sure === "roast" ? `Roast ${root.roasts.n} for ${root.roasts.beans} beans?` : root.roasts.n ? `Roast all · ${root.roasts.n}` : "Nothing to roast"
+            primary: root.sure === "roast"
+            enabled: root.roasts.n > 0
+            onClicked: {
+                if (root.sure !== "roast") {
+                    root.sure = "roast";
+                    return;
+                }
+                const r = Svc.Wardrobe.roastAll();
+                root.sure = "";
+                root.tell(`Roasted ${r.n}× for ${r.beans} beans`);
+            }
+        }
+    }
+    // the header's bulk buttons: which one waits for its second press, and the line that says what happened
+    readonly property var roasts: S.roastAll(Svc.Wardrobe.owned, Svc.Wardrobe.shinies)
+    property string sure: ""
+    property string said: ""
+    onRoastsChanged: if (sure === "roast") sure = ""
+    function tell(s: string): void {
+        said = s;
+        forget.restart();
+    }
+    Timer {
+        running: root.sure !== ""
+        interval: 4000
+        onTriggered: root.sure = ""
+    }
+    Timer {
+        id: forget
+        interval: 4000
+        onTriggered: root.said = ""
     }
 
     // ---- the counter ----

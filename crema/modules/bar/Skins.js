@@ -1698,6 +1698,20 @@ function roast(owned, shinies, id) {
         return null;
     return { owned: Object.assign({}, owned, { [id]: owned[id] - ROAST }), beans: roastBeans(id) };
 }
+// "Roast all": every roast single roasts allow, at once: each skin keeps a plain copy, shinies never roast. { owned, n, beans }
+function roastAll(owned, shinies) {
+    const o = Object.assign({}, owned);
+    let n = 0, beans = 0;
+    for (const id in o) {
+        const k = byId[id] ? Math.floor(Math.max(0, o[id] - (shinies[id] || 0) - 1) / ROAST) : 0;
+        if (k) {
+            o[id] -= k * ROAST;
+            n += k;
+            beans += k * roastBeans(id);
+        }
+    }
+    return { owned: o, n, beans };
+}
 // a tier's spare copies: all but one plain copy of each skin; shiny copies never count
 function spares(owned, shinies, tier) {
     return list.filter(s => s.tier === tier).map(s => ({ id: s.id, n: Math.max(0, (owned[s.id] || 0) - (shinies[s.id] || 0) - 1) })).filter(x => x.n > 0);
