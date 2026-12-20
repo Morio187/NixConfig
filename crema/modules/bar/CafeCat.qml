@@ -1028,7 +1028,7 @@ Item {
                 Layers {
                     anchors.fill: parent
                     visible: root.mouth > 0.01 || root.tongue > 0.01
-                    l: [{ f: root.dark, d: M.ell(5, 10.4, 0.85 * root.mouth, 1.05 * root.mouth) }, { f: Qt.rgba(0.9, 0.48, 0.48, Math.min(1, root.tongue * 4)), d: M.tongueD(root.tongue, root.lap) }]
+                    l: [{ f: root.dark, d: M.ell(5, 10.2 + 0.5 * root.mouth, 0.85 * root.mouth, 1.05 * root.mouth) }, { f: Qt.rgba(0.9, 0.48, 0.48, Math.min(1, root.tongue * 4)), d: M.tongueD(root.tongue, root.lap) }, { f: "#f4ead8", d: M.fangsD(root.mouth) }]
                 }
                 // eyes: lines, an iris when slit, pupils, a shine when wide
                 Layers {
