@@ -118,7 +118,7 @@ Item {
         width: 11 * mug.k
         height: mug.rim
         y: -2
-        running: root.charging
+        running: root.charging && !Live.unseen // the bar hides under a fullscreen window
     }
     // The charge in numbers, chalked beside the mug like the layout tag.
     Txt {

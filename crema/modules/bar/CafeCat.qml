@@ -22,7 +22,7 @@ Item {
     property string skinId: Wardrobe.equipped
     property bool alive: true
     property bool fx: true
-    readonly property bool awake: !Svc.State.locked && !Svc.State.dark // no one sees it then: its loops rest
+    property bool awake: !Svc.State.locked && !Svc.State.dark // no one sees it then: its loops rest
     property string silhouette: ""
     property bool shiny: skinId === Wardrobe.equipped && Wardrobe.equippedShiny
     property bool club: false // the bar's own cat: its pets count, and it does the club's moves (Club.qml)
@@ -37,7 +37,7 @@ Item {
     property real hue: 0
     Behavior on hue { NumberAnimation { duration: Theme.anim.slow } }
     Timer {
-        running: root.lk.fx.hue && root.fx && root.awake
+        running: root.lk.fx.hue && root.fx && root.awake && root.visible
         interval: 1400
         repeat: true
         onTriggered: root.hue += 0.07
@@ -527,7 +527,7 @@ Item {
     property real jx: 0
     property real flickO: 1
     Timer {
-        running: root.lk.fx.glitch && root.fx && root.awake
+        running: root.lk.fx.glitch && root.fx && root.awake && root.visible
         interval: 2600 + Math.random() * 3000
         repeat: true
         onTriggered: {
@@ -548,7 +548,7 @@ Item {
     }
     property real bob: 0
     SequentialAnimation on bob {
-        running: root.lk.fx.float && root.fx && root.awake && !Prefs.still
+        running: root.lk.fx.float && root.fx && root.awake && root.visible && !Prefs.still // a running animation redraws every frame, even unseen
         loops: Animation.Infinite
         onRunningChanged: if (!running) root.bob = 0
         NumberAnimation { to: -0.7; duration: 900; easing.type: Easing.InOutSine }

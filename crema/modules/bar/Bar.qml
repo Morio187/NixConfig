@@ -167,7 +167,7 @@ Scope {
                             y: -3
                             width: 14
                             height: 10
-                            running: !Brew.running && (Players.active?.isPlaying ?? false)
+                            running: !Brew.running && (Players.active?.isPlaying ?? false) && !Live.unseen
                         }
                     }
                 }
@@ -775,6 +775,7 @@ Scope {
             fx: bar.home
             watch: barHover.hovered ? at(barHover.point.position.x - x) : NaN
             alive: bar.home && !walk.out && !Svc.State.catPlace
+            awake: !Live.unseen // the bar hides under a fullscreen window
             opacity: (walk.out ? 0 : 1) * (1 - gone) // out on the windows: the walk's own cat is the one seen
             x: rightGlass.x + rightRow.x + clock.x - width - 2
             y: Theme.barTop - 11

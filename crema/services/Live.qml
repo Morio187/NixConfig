@@ -34,6 +34,8 @@ Singleton {
         onTriggered: root.sharing = root.capturing
     }
     property bool fullscreen: false  // the focused window covers the screen
+    property bool covered: false     // a true fullscreen window (not maximised) hides the bar
+    readonly property bool unseen: covered || Svc.State.locked || Svc.State.dark // endless loops rest then
 
     // Barista modes. Work: Do not disturb. Game: Do not disturb, performance power, idle lock paused,
     // no hot corner. Game switches itself on in fullscreen and off when that ends, unless set by hand.
@@ -296,18 +298,23 @@ Singleton {
                 root.orderUp(ev.data.slice(12));
             else if (ev.name === "screencast")
                 root.captures = Math.max(0, root.captures + (ev.data.startsWith("1") ? 1 : -1));
-            else if (ev.name === "fullscreen")
+            else if (ev.name === "fullscreen") {
                 root.fullscreen = ev.data === "1";
-            else if (ev.name === "workspacev2" || ev.name === "activewindowv2")
+                fs.running = true;
+            } else if (ev.name === "workspacev2" || ev.name === "activewindowv2")
                 fs.running = true;
         }
     }
     // the fullscreen event only fires on change; switching workspaces can leave or enter one too
     Process {
         id: fs
-        command: ["sh", "-c", "hyprctl -j activeworkspace | jq .hasfullscreen"]
+        command: ["sh", "-c", "hyprctl -j activeworkspace | jq .hasfullscreen; hyprctl -j activewindow | jq '.fullscreen // 0'"]
         stdout: StdioCollector {
-            onStreamFinished: root.fullscreen = text.trim() === "true"
+            onStreamFinished: {
+                const [has, mode] = text.trim().split("\n");
+                root.fullscreen = has === "true";
+                root.covered = Number(mode) >= 2; // 1 maximised, 2 fullscreen, 3 both
+            }
         }
     }
 }

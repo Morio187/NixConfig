@@ -146,6 +146,7 @@ Scope {
             transformOrigin: Item.TopLeft // home is where the bar's cat has its 0, 0
             club: true
             alive: root.out
+            fx: root.out // its window is unmapped between walks, but its loops would still run
             roaming: root.out
             onBusyChanged: if (!busy && root.out) root.out = false
         }
