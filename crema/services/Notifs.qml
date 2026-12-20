@@ -31,7 +31,7 @@ Singleton {
     }
     function add(order: Order): void {
         order.seen = spikeOpen;
-        order.printed = !Svc.Prefs.tickets; // printing switched off: the ticket just appears
+        order.printed = !Svc.Prefs.tickets || Svc.Prefs.still; // printing switched off (or Less motion): the ticket just appears
         if (order.urgency === NotificationUrgency.Critical && order.popup)
             Svc.Brightness.pulse(); // the kitchen light for a rush ticket
         list = [order, ...list];

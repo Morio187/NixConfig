@@ -41,7 +41,7 @@ Scope {
 
     // Tile stagger clock in ms: tile i starts at i * 15.
     property real t: 200
-    NumberAnimation { id: stagger; target: root; property: "t"; from: 0; to: 200; duration: 200 }
+    NumberAnimation { id: stagger; target: root; property: "t"; from: 0; to: 200; duration: Theme.pace * 200 }
 
     // Mouse position (window coords) of the last hover select; a cursor resting where the tray appears must not pick a tile.
     property real mx: -1
@@ -60,7 +60,7 @@ Scope {
     }
     SequentialAnimation {
         id: closeSeq
-        PauseAnimation { duration: 1400 } // the drain
+        PauseAnimation { duration: Theme.pace * 1400 } // the drain (none with Less motion)
         NumberAnimation { target: root; property: "roll"; to: 1; duration: Theme.anim.shutter; easing.type: Easing.InOutCubic }
         ScriptAction { script: Quickshell.execDetached(root.closing.cmd) }
         PauseAnimation { duration: 8000 }

@@ -24,8 +24,8 @@ Item {
     SequentialAnimation {
         id: rock
         loops: 3 // one per hit, in step with the paw (CatPlace.qml knocks)
-        NumberAnimation { target: root; property: "rotation"; to: 3; duration: 70; easing.type: Easing.OutQuad }
-        NumberAnimation { target: root; property: "rotation"; to: 0; duration: 120; easing.type: Easing.OutBack }
+        NumberAnimation { target: root; property: "rotation"; to: 3; duration: Theme.pace * 70; easing.type: Easing.OutQuad }
+        NumberAnimation { target: root; property: "rotation"; to: 0; duration: Theme.pace * 120; easing.type: Easing.OutBack }
         PauseAnimation { duration: 120 }
     }
     Behavior on marks { Anim { duration: Theme.anim.slow } }

@@ -3,6 +3,7 @@ import QtQuick.Shapes
 import Quickshell.Io
 import qs.theme
 import qs.components
+import qs.services
 
 // Network speed as two streams, read once a second while `running`: coffee pours down for what
 // comes in and steam rises for what goes out, each thicker the faster it flows.
@@ -78,7 +79,7 @@ Row {
         preferredRendererType: Shape.CurveRenderer
 
         NumberAnimation on run {
-            running: root.running
+            running: root.running && !Prefs.still
             from: 0
             to: 9
             duration: 700

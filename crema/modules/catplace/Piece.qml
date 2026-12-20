@@ -38,9 +38,9 @@ Item {
     SequentialAnimation {
         id: knock
         property real dir: 1
-        NumberAnimation { target: root; property: "spin"; to: 10 * knock.dir; duration: 70 }
-        NumberAnimation { target: root; property: "spin"; to: -6 * knock.dir; duration: 120 }
-        NumberAnimation { target: root; property: "spin"; to: 0; duration: 120 }
+        NumberAnimation { target: root; property: "spin"; to: 10 * knock.dir; duration: Theme.pace * 70 }
+        NumberAnimation { target: root; property: "spin"; to: -6 * knock.dir; duration: Theme.pace * 120 }
+        NumberAnimation { target: root; property: "spin"; to: 0; duration: Theme.pace * 120 }
     }
 
     // in front of the cat for ms, while it sits inside (the box)

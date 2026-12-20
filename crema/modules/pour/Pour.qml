@@ -23,7 +23,7 @@ Scope {
         target: Hyprland
         function onRawEvent(event: HyprlandEvent): void {
             // openwindow is "address,workspace,class,title"; swappy is a quick tool and opens at once.
-            if (event.name !== "openwindow" || event.data.split(",")[2] === "swappy" || !Prefs.pour)
+            if (event.name !== "openwindow" || event.data.split(",")[2] === "swappy" || !Prefs.pour || Prefs.still)
                 return;
             root.pours = [...root.pours, event.data.split(",")[0]];
             Hyprland.refreshToplevels(); // geometry lands in lastIpcObject ~2 ms later

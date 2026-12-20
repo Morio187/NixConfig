@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.services
 
 // Roasting's first crack: two beans take turns hopping out of a cup and dropping back in.
 // Lay it over the cup's mouth: its bottom edge is the rim, its height the room to hop.
@@ -32,7 +33,7 @@ Item {
 
             // one 1400ms period per bean; the second bean is half a period behind
             SequentialAnimation {
-                running: root.running
+                running: root.running && !Prefs.still
                 loops: Animation.Infinite
                 alwaysRunToEnd: true
 

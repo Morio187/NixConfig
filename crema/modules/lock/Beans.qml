@@ -71,12 +71,12 @@ Item {
     SequentialAnimation {
         id: shakeAnim
 
-        Anim { target: shaker; property: "x"; to: -12; duration: 45 }
-        Anim { target: shaker; property: "x"; to: 12; duration: 45 }
-        Anim { target: shaker; property: "x"; to: -8; duration: 45 }
-        Anim { target: shaker; property: "x"; to: 8; duration: 45 }
-        Anim { target: shaker; property: "x"; to: -4; duration: 45 }
-        Anim { target: shaker; property: "x"; to: 0; duration: 45 }
+        Anim { target: shaker; property: "x"; to: -12; duration: Theme.pace * 45 }
+        Anim { target: shaker; property: "x"; to: 12; duration: Theme.pace * 45 }
+        Anim { target: shaker; property: "x"; to: -8; duration: Theme.pace * 45 }
+        Anim { target: shaker; property: "x"; to: 8; duration: Theme.pace * 45 }
+        Anim { target: shaker; property: "x"; to: -4; duration: Theme.pace * 45 }
+        Anim { target: shaker; property: "x"; to: 0; duration: Theme.pace * 45 }
     }
 
     // While the password is being checked, the row swells once.

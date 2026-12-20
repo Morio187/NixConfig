@@ -102,10 +102,10 @@ Scope {
 
             // Rise and fade in on the theme curve, leave on the exit curve.
             Behavior on opacity {
-                Anim { duration: 140; easing.bezierCurve: root.active ? Theme.anim.curve : Theme.anim.exit }
+                Anim { duration: Theme.pace * 140; easing.bezierCurve: root.active ? Theme.anim.curve : Theme.anim.exit }
             }
             Behavior on rise {
-                Anim { duration: 140; easing.bezierCurve: root.active ? Theme.anim.curve : Theme.anim.exit }
+                Anim { duration: Theme.pace * 140; easing.bezierCurve: root.active ? Theme.anim.curve : Theme.anim.exit }
             }
 
             Glass {

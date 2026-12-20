@@ -101,6 +101,13 @@ ColumnLayout {
         onFlip: v => Prefs.set("sounds", v)
     }
     Toggle {
+        icon: "motion_photos_off"
+        title: "Less motion"
+        sub: "Panels and tickets snap into place; the bar's loops rest"
+        on: Prefs.still
+        onFlip: v => Prefs.set("still", v)
+    }
+    Toggle {
         icon: "point_scan"
         title: "Find the pointer"
         sub: "Tap Ctrl twice for a ring around it"

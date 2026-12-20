@@ -28,6 +28,7 @@ Singleton {
     readonly property bool nightLight: a.nightLight // warmer screen 21:00–07:00 (NightLight.qml)
     readonly property bool sounds: a.sounds // Sounds.qml: off mutes them all
     readonly property bool findMouse: a.findMouse // Ctrl twice rings the pointer (FindMouse.qml)
+    readonly property bool still: a.still // less motion: every Theme.anim duration is 0 and the bar's loops rest
     readonly property bool wallTint: a.wallTint // the wallpaper's wash follows dawn, day, dusk and night (WallTint.qml)
     readonly property bool screenTime: a.screenTime // count each app's focused time, on this laptop only (ScreenTime.qml)
 
@@ -110,6 +111,7 @@ Singleton {
             property bool nightLight: true
             property bool sounds: true
             property bool wallTint: false
+            property bool still: false
             property bool findMouse: true
             property bool screenTime: true
             property string cafeTheme: ""

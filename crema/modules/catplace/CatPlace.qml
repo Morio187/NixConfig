@@ -348,9 +348,9 @@ Scope {
                     SequentialAnimation {
                         id: shiver
                         loops: 3
-                        NumberAnimation { target: lump; property: "rotation"; to: 2; duration: 70 }
-                        NumberAnimation { target: lump; property: "rotation"; to: -2; duration: 70 }
-                        NumberAnimation { target: lump; property: "rotation"; to: 0; duration: 70 }
+                        NumberAnimation { target: lump; property: "rotation"; to: 2; duration: Theme.pace * 70 }
+                        NumberAnimation { target: lump; property: "rotation"; to: -2; duration: Theme.pace * 70 }
+                        NumberAnimation { target: lump; property: "rotation"; to: 0; duration: Theme.pace * 70 }
                     }
                 }
 

@@ -365,12 +365,12 @@ ColumnLayout {
 
             SequentialAnimation {
                 id: shake
-                Anim { target: nudge; property: "x"; to: -8; duration: 45 }
-                Anim { target: nudge; property: "x"; to: 8; duration: 45 }
-                Anim { target: nudge; property: "x"; to: -6; duration: 45 }
-                Anim { target: nudge; property: "x"; to: 6; duration: 45 }
-                Anim { target: nudge; property: "x"; to: -3; duration: 45 }
-                Anim { target: nudge; property: "x"; to: 0; duration: 45 }
+                Anim { target: nudge; property: "x"; to: -8; duration: Theme.pace * 45 }
+                Anim { target: nudge; property: "x"; to: 8; duration: Theme.pace * 45 }
+                Anim { target: nudge; property: "x"; to: -6; duration: Theme.pace * 45 }
+                Anim { target: nudge; property: "x"; to: 6; duration: Theme.pace * 45 }
+                Anim { target: nudge; property: "x"; to: -3; duration: Theme.pace * 45 }
+                Anim { target: nudge; property: "x"; to: 0; duration: Theme.pace * 45 }
             }
 
             MouseArea {

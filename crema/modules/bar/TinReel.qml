@@ -141,7 +141,7 @@ FocusScope {
         id: run
         target: strip
         property: "contentX"
-        duration: 5000
+        duration: Theme.pace * 5000
         easing.type: Easing.OutQuint // fast at first, then a long crawl past the last few cards
         onFinished: root.landed()
     }

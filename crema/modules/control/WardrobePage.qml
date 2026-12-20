@@ -674,7 +674,7 @@ Item {
             ParallelAnimation {
                 NumberAnimation { target: rays; property: "scale"; to: 1; duration: Theme.anim.slow; easing.type: Easing.OutCubic }
                 NumberAnimation { target: rays; property: "opacity"; to: 1; duration: Theme.anim.slow }
-                ScriptAction { script: raysSpin.start() }
+                ScriptAction { script: if (!Prefs.still) raysSpin.start() }
                 NumberAnimation { target: prize; property: "opacity"; to: 1; duration: Theme.anim.normal }
                 NumberAnimation { target: prize; property: "y"; to: 72; duration: Theme.anim.slow; easing.type: Easing.OutBack }
             }

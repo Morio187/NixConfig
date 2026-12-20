@@ -101,7 +101,7 @@ Scope {
         target: Svc.State
         function onClosingUp(): void {
             for (const t of Hyprland.toplevels.values) {
-                if (Svc.Prefs.drain && root.drain(t.address))
+                if (Svc.Prefs.drain && !Svc.Prefs.still && root.drain(t.address))
                     Hyprland.dispatch(`hl.dsp.window.tag({ tag = "+crema-drain", window = "address:0x${t.address}" })`);
             }
         }
@@ -112,13 +112,13 @@ Scope {
             if (event.name === "custom" && event.data.startsWith("crema-drain ")) {
                 const a = event.data.slice(12).replace(/^0x/, "");
                 root.early[a] = Date.now();
-                if (!Svc.Prefs.drain || !root.drain(a)) // switched off, or nothing to drain where it is: close it now
+                if (!Svc.Prefs.drain || Svc.Prefs.still || !root.drain(a)) // switched off, or nothing to drain where it is: close it now
                     root.close(a);
             }
             if (event.name === "closewindow") {
                 if (Date.now() - (root.early[event.data] ?? 0) < 3000)
                     delete root.seen[event.data];
-                else if (Svc.Prefs.drain)
+                else if (Svc.Prefs.drain && !Svc.Prefs.still)
                     root.drain(event.data);
                 delete root.early[event.data];
             }

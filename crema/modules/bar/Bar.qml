@@ -241,7 +241,7 @@ Scope {
                         radius: 4
                         color: live.now?.dot ?? "transparent"
                         SequentialAnimation on opacity {
-                            running: Live.rebuilding && !Live.sharing
+                            running: Live.rebuilding && !Live.sharing && !Prefs.still
                             loops: Animation.Infinite
                             onRunningChanged: if (!running) dot.opacity = 1
                             NumberAnimation { to: 0.35; duration: 700; easing.type: Easing.InOutSine } // named exception: a slow breath, like the mic dot

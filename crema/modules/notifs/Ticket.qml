@@ -746,10 +746,10 @@ Item {
     // Order up: the bell rocks on its base once the ticket is out.
     SequentialAnimation {
         id: ring
-        Anim { target: bell; property: "rotation"; to: -16; duration: 55 }
-        Anim { target: bell; property: "rotation"; to: 12; duration: 55 }
-        Anim { target: bell; property: "rotation"; to: -7; duration: 55 }
-        Anim { target: bell; property: "rotation"; to: 0; duration: 55 }
+        Anim { target: bell; property: "rotation"; to: -16; duration: Theme.pace * 55 }
+        Anim { target: bell; property: "rotation"; to: 12; duration: Theme.pace * 55 }
+        Anim { target: bell; property: "rotation"; to: -7; duration: Theme.pace * 55 }
+        Anim { target: bell; property: "rotation"; to: 0; duration: Theme.pace * 55 }
     }
     // Torn off: the printer drags the top edge along for a moment, then the ticket springs back.
     Connections {

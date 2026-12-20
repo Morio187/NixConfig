@@ -44,7 +44,7 @@ Scope {
 
     // Row stagger clock in ms: row i starts at min(i, 8) * 15. Rests at its end so rows made while typing appear at once.
     property real t: 260
-    NumberAnimation { id: stagger; target: root; property: "t"; from: 0; to: 260; duration: 260 }
+    NumberAnimation { id: stagger; target: root; property: "t"; from: 0; to: 260; duration: Theme.pace * 260 }
 
     // The house blends shelf shows on the apps menu before anything is typed.
     readonly property bool blendsShown: mode === "apps" && field.text === "" && !caseOpen
@@ -648,10 +648,10 @@ Scope {
 
                 SequentialAnimation {
                     id: shake
-                    NumberAnimation { target: nudge; property: "x"; to: 5; duration: 40 }
-                    NumberAnimation { target: nudge; property: "x"; to: -4; duration: 50 }
-                    NumberAnimation { target: nudge; property: "x"; to: 2; duration: 40 }
-                    NumberAnimation { target: nudge; property: "x"; to: 0; duration: 40 }
+                    NumberAnimation { target: nudge; property: "x"; to: 5; duration: Theme.pace * 40 }
+                    NumberAnimation { target: nudge; property: "x"; to: -4; duration: Theme.pace * 50 }
+                    NumberAnimation { target: nudge; property: "x"; to: 2; duration: Theme.pace * 40 }
+                    NumberAnimation { target: nudge; property: "x"; to: 0; duration: Theme.pace * 40 }
                 }
 
                 // the shelf board the bags stand on

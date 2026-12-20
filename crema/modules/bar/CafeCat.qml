@@ -87,7 +87,7 @@ Item {
     Behavior on curl { NumberAnimation { duration: 90; easing.type: Easing.OutSine } }
     property real sway: 0
     SequentialAnimation on sway {
-        running: root.tongue > 0.05
+        running: root.tongue > 0.05 && !Prefs.still
         loops: Animation.Infinite
         NumberAnimation { to: 1; duration: 260; easing.type: Easing.InOutSine }
         NumberAnimation { to: 0; duration: 260; easing.type: Easing.InOutSine }
@@ -548,7 +548,7 @@ Item {
     }
     property real bob: 0
     SequentialAnimation on bob {
-        running: root.lk.fx.float && root.fx && root.awake
+        running: root.lk.fx.float && root.fx && root.awake && !Prefs.still
         loops: Animation.Infinite
         onRunningChanged: if (!running) root.bob = 0
         NumberAnimation { to: -0.7; duration: 900; easing.type: Easing.InOutSine }
