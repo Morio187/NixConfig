@@ -37,12 +37,14 @@ Scope {
         return !order?.appName || unclipped.includes(order.appName) ? 0 : live.filter(o => o !== order && o.appName === order.appName).length;
     }
 
+    // Writes only on a real change: a ticket destroyed while `live` updates calls this, and a fresh
+    // array every time would re-run `live` from inside itself (the binding loop).
     function hold(order: var, on: bool): void {
-        if (orders.includes(order))
+        if (orders.includes(order) && order.held !== on)
             order.held = on;
-        held = held.filter(h => h && h !== order);
-        if (on)
-            held = [...held, order];
+        const next = held.filter(h => h && h !== order).concat(on ? [order] : []);
+        if (next.length !== held.length || next.some((h, i) => h !== held[i]))
+            held = next;
     }
 
     PanelWindow {
