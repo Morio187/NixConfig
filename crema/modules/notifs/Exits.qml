@@ -14,7 +14,8 @@ QtObject {
             lightspeed: lightspeed, choke: choke, beam: beam, floatoff: floatOff, wheeze: wheeze,
             flip: flipUnder, snap: snap, passthrough: passThrough, trap: trap, curtain: curtain,
             spell: spell, popbubble: popBubble, smokering: smokeRing, sink: sink, slash: slash,
-            steam: steam, leaffall: leafFall, bury: bury, harvest: harvest, tremor: tremor })[sig] ?? slideOut;
+            steam: steam, leaffall: leafFall, bury: bury, harvest: harvest, tremor: tremor,
+            plank: walkPlank, current: current, wave: wave, freeze: freeze })[sig] ?? slideOut;
     }
 
     // the house: slides right and fades
@@ -425,6 +426,55 @@ QtObject {
             PropertyAction { property: "fall"; value: 5 }
             PauseAnimation { duration: Theme.pace * 40 }
             PropertyAction { property: "opacity"; value: 0 }
+        }
+    }
+    // Cursed rum: it walks the plank: edges out to the right, tips over the end and drops
+    readonly property Transition walkPlank: Transition {
+        SequentialAnimation {
+            NumberAnimation { property: "slide"; to: 30; duration: Theme.pace * 110; easing.type: Easing.Linear }
+            ParallelAnimation {
+                NumberAnimation { property: "spin"; to: 12; duration: Theme.pace * 160; easing.type: Easing.InQuad }
+                NumberAnimation { property: "fall"; to: 60; duration: Theme.pace * 160; easing.type: Easing.InQuad }
+                NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 160; easing.type: Easing.InQuart }
+            }
+        }
+    }
+    // Reef swim: caught by the current and carried off, bobbing as it goes
+    readonly property Transition current: Transition {
+        ParallelAnimation {
+            NumberAnimation { property: "slide"; to: 120; duration: Theme.pace * 260; easing.type: Easing.InOutSine }
+            SequentialAnimation {
+                NumberAnimation { property: "fall"; to: -6; duration: Theme.pace * 90; easing.type: Easing.InOutSine }
+                NumberAnimation { property: "fall"; to: 5; duration: Theme.pace * 90; easing.type: Easing.InOutSine }
+                NumberAnimation { property: "fall"; to: -2; duration: Theme.pace * 80; easing.type: Easing.InOutSine }
+            }
+            NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 260; easing.type: Easing.InQuad }
+        }
+    }
+    // Wayfinder: lifted on a wave, tipped forward over its crest, and under
+    readonly property Transition wave: Transition {
+        SequentialAnimation {
+            ParallelAnimation {
+                NumberAnimation { property: "fall"; to: -12; duration: Theme.pace * 110; easing.type: Easing.OutSine }
+                NumberAnimation { property: "spin"; to: -3; duration: Theme.pace * 110; easing.type: Easing.OutSine }
+            }
+            ParallelAnimation {
+                NumberAnimation { property: "fall"; to: 40; duration: Theme.pace * 160; easing.type: Easing.InSine }
+                NumberAnimation { property: "spin"; to: 8; duration: Theme.pace * 160; easing.type: Easing.InSine }
+                NumberAnimation { property: "slide"; to: 24; duration: Theme.pace * 160; easing.type: Easing.InSine }
+                NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 160; easing.type: Easing.InQuad }
+            }
+        }
+    }
+    // Let it snow: it frosts over white, holds a beat, then drops like an icicle letting go
+    readonly property Transition freeze: Transition {
+        SequentialAnimation {
+            NumberAnimation { property: "clearing"; to: 0.75; duration: Theme.pace * 110 }
+            PauseAnimation { duration: Theme.pace * 40 }
+            ParallelAnimation {
+                NumberAnimation { property: "fall"; to: 50; duration: Theme.pace * 120; easing.type: Easing.InQuad }
+                NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 120; easing.type: Easing.InQuad }
+            }
         }
     }
 }

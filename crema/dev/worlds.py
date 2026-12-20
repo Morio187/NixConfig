@@ -238,6 +238,32 @@ TEXTURES = {
         "latte": '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><path d="M14 58Q22 34 40 10M19 46l-8-3M21 41l-9-5M24 35l-8-7M27 29l-7-8M31 23l-5-8M23 44l8-1M26 38l9-2M29 32l8-3M33 26l7-4M36 20l6-5" fill="none" stroke="#3f7a2a" stroke-opacity=".08" stroke-linecap="round"/></svg>\n',
         "espresso": '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><path d="M14 58Q22 34 40 10M19 46l-8-3M21 41l-9-5M24 35l-8-7M27 29l-7-8M31 23l-5-8M23 44l8-1M26 38l9-2M29 32l8-3M33 26l7-4M36 20l6-5" fill="none" stroke="#6ab04a" stroke-opacity=".08" stroke-linecap="round"/></svg>\n',
     },
+    # ---- sea & snow ----
+    # Cursed rum: tarred deck boards running fore and aft, a peg in each
+    "deck": {
+        "latte": svg(14, 48, '<path d="M13 0h1v48h-1zM0 30h13v1H0z" fill="#1e180e" fill-opacity=".08"/><path d="M6 14h1v1H6z" fill="#1e180e" fill-opacity=".2"/>'),
+        "espresso": svg(14, 48, '<path d="M13 0h1v48h-1zM0 30h13v1H0z" fill="#000000" fill-opacity=".4"/><path d="M6 14h1v1H6z" fill="#d8a84a" fill-opacity=".2"/>'),
+    },
+    # Cursed rum's trim: a laid rope, its strands twisting along the foot of every popup
+    "rope": {
+        "latte": svg(8, 6, '<rect y="1" width="8" height="4" fill="#a8884a"/><path d="M0 5L4 1h2L2 5zM4 5l4-4v2L6 5z" fill="#6a4a1a"/>'),
+        "espresso": svg(8, 6, '<rect y="1" width="8" height="4" fill="#8a6a3a"/><path d="M0 5L4 1h2L2 5zM4 5l4-4v2L6 5z" fill="#4a3418"/>'),
+    },
+    # Reef swim: sunlight through water, a loose net of bright lines
+    "caustics": {
+        "latte": '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="48" viewBox="0 0 64 48"><path d="M0 14q10-6 18 2t20-2 26 4M6 48q4-14 16-18t22 2 20-8M30 0q-2 8 6 16" fill="none" stroke="#0f7a7a" stroke-opacity=".07" stroke-width="1.5"/></svg>\n',
+        "espresso": '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="48" viewBox="0 0 64 48"><path d="M0 14q10-6 18 2t20-2 26 4M6 48q4-14 16-18t22 2 20-8M30 0q-2 8 6 16" fill="none" stroke="#3ad0d0" stroke-opacity=".07" stroke-width="1.5"/></svg>\n',
+    },
+    # Wayfinder: the long swell of the open sea
+    "swell": {
+        "latte": '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="24" viewBox="0 0 96 24"><path d="M0 12q24-8 48 0t48 0" fill="none" stroke="#0f5a8a" stroke-opacity=".07"/></svg>\n',
+        "espresso": '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="24" viewBox="0 0 96 24"><path d="M0 12q24-8 48 0t48 0" fill="none" stroke="#3aa0d8" stroke-opacity=".09"/></svg>\n',
+    },
+    # Let it snow: frost, small six-armed stars scattered
+    "frost": {
+        "latte": '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><path d="M8 10h6M11 7v6M9 8l4 4M13 8l-4 4M32 30h8M36 26v8M33 27l6 6M39 27l-6 6M24 42h4M26 40v4" fill="none" stroke="#1a5aa8" stroke-opacity=".08"/></svg>\n',
+        "espresso": '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><path d="M8 10h6M11 7v6M9 8l4 4M13 8l-4 4M32 30h8M36 26v8M33 27l6 6M39 27l-6 6M24 42h4M26 40v4" fill="none" stroke="#e8f6ff" stroke-opacity=".1"/></svg>\n',
+    },
 }
 
 

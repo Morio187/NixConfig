@@ -255,7 +255,7 @@ def build(out):
 # towel (Towel day), nest (Police box), bulbs (The other side), candle (Woe), ghost (Ghost tour), goo (Slime green),
 # pie (Damn fine coffee), wand (Great hall), cauldron (Dungeon potions), pipe (Second breakfast), hourglass (Spice
 # harvest), compass (Hero of the wilds), lantern (Spirit bathhouse), raindrop (Forest spirit), shovel (Island life),
-# can (Valley farm), egg (Island park). Drawn on a 12x12 cell grid and painted straight into pixels at whole
+# can (Valley farm), egg (Island park), spyglass (Cursed rum), fish (Reef swim), canoe (Wayfinder), snowflake (Let it snow). Drawn on a 12x12 cell grid and painted straight into pixels at whole
 # cells (2, 3, 4 or 6 px), so they stay hard-edged at every size. Cells: . clear, O outline, F fill, A accent,
 # L light, D dim, 0-6 the world's piece colours. KITS says which drawings a world uses and how it paints:
 # shadow, a hard one-cell drop shadow; lit, a lighter top pixel row on piece cells; rain by night draws every
@@ -329,6 +329,14 @@ PIXEL_THEMES = {
     "crema-can-espresso": dict(world="can", O="#f2ead6", F="#15120c", A="#c8d050", L="#7ab8e0", D="#7a5a36"),
     "crema-egg-latte": dict(world="egg", O="#1a1e10", F="#f8f9f0", A="#9a5200", L="#f0ead8", D="#8a8060"),
     "crema-egg-espresso": dict(world="egg", O="#eef0e2", F="#0c120b", A="#f0a030", L="#f0ead8", D="#5a5a3a"),
+    "crema-spyglass-latte": dict(world="spyglass", O="#1e180e", F="#f8f2e4", A="#a87a2a", L="#ffffff", D="#6a4a1a"),
+    "crema-spyglass-espresso": dict(world="spyglass", O="#f0e6d2", F="#12100c", A="#d8a84a", L="#ffffff", D="#8a6a3a"),
+    "crema-fish-latte": dict(world="fish", O="#0c1e26", F="#f6fbfc", A="#b0401a", L="#ffffff", D="#3a9aa8"),
+    "crema-fish-espresso": dict(world="fish", O="#eaf6fa", F="#06141e", A="#ff8a5a", L="#ffffff", D="#3ad0d0"),
+    "crema-canoe-latte": dict(world="canoe", O="#0e1a24", F="#fbf8f2", A="#0f5a8a", L="#ffb46a", D="#3aa0d8"),
+    "crema-canoe-espresso": dict(world="canoe", O="#eef4f8", F="#071420", A="#ffb46a", L="#ffe4c4", D="#3aa0d8"),
+    "crema-snowflake-latte": dict(world="snowflake", O="#0e1a30", F="#fafcff", A="#1a5aa8", L="#8ad0ff", D="#c4daf4"),
+    "crema-snowflake-espresso": dict(world="snowflake", O="#eef4ff", F="#0a1222", A="#8ad0ff", L="#ffffff", D="#16344e"),
 }
 # each world's piece colours (Themes.js pieces), for cells 0-6
 WORLD_PIECES = {
@@ -361,6 +369,10 @@ WORLD_PIECES = {
     "shovel": ["#6ac08a", "#f2c860", "#7ab8e8", "#f0a0a0", "#c8a070", "#f0f0e0"],
     "can": ["#6aa83a", "#e8c060", "#a8743a", "#d86a3a", "#7ab8e0", "#f0e8d0"],
     "egg": ["#e89020", "#3f7a2a", "#c83a1e", "#e8d050", "#6a5a3a", "#f0ead8"],
+    "spyglass": ["#d8a84a", "#8a3a1a", "#3a3a32", "#c8b890", "#6a4a2a", "#a8a8a0"],
+    "fish": ["#ff8a5a", "#f2c84a", "#3ad0d0", "#ff5a8a", "#8a6ad8", "#f4f4f0"],
+    "canoe": ["#0f6aa0", "#ffb46a", "#e8d8b8", "#3aa0d8", "#c8603a", "#f4f4ee"],
+    "snowflake": ["#8ad0ff", "#ffffff", "#d8b4ff", "#4a8ad8", "#c8e8ff", "#ff9ab0"],
 }
 
 def g(*rows):
@@ -931,6 +943,56 @@ def egg_progress(f, frames):
     m = blob(ARROW, [(r, c) for r in (8, 9, 10) for c in (9, 10)], "L")
     return put(m, [(9, 9)], "D") if f % 2 else m
 
+def spyglass_wait(f, frames):
+    """A spyglass drawn out a tube at a time, its lens catching the light, then closed up again."""
+    n = [1, 2, 3, 3, 2, 1][f]
+    tubes = [[(r, c) for r in range(3, 9) for c in range(0, 4)], [(r, c) for r in range(4, 8) for c in range(4, 8)],
+             [(r, c) for r in range(5, 7) for c in range(8, 12)]]
+    m = BLANK
+    for i in range(n):
+        m = blob(m, tubes[i], "A" if i % 2 == 0 else "D")
+    end = [3, 7, 11][n - 1]
+    return put(m, [(5, end), (6, end)] if f == 3 else [], "L")
+
+FISH = [(5, 4), (5, 5), (5, 6), (5, 7), (6, 3), (6, 4), (6, 5), (6, 6), (6, 7), (6, 8), (7, 4), (7, 5), (7, 6), (7, 7),
+        (5, 1), (6, 2), (7, 1), (4, 2), (8, 2)]
+
+def fish_wait(f, frames):
+    """A fish swims across, a bubble rising from it."""
+    m = shift(put(blob(BLANK, FISH, "0"), [(6, 7)], "O"), -6 + 3 * f)
+    b = 3 * f - 2
+    return put(m, [(3 - f % 2, b)] if 0 <= b < N else [], "D")
+
+def fish_progress(f, frames):
+    """The arrow with a small fish beside it, its tail flicking."""
+    return blob(ARROW, [(9, 10), (9, 11), (10, 10), (10, 11)] + ([(8, 9), (11, 9)] if f % 2 else [(9, 9), (10, 9)]), "0")
+
+def canoe_wait(f, frames):
+    """A canoe with a small sail rocking on the swell."""
+    lift = [0, 1, 0, -1][f % 4]
+    hull = [(7 + lift, c) for c in range(1, 11)] + [(8 + lift, c) for c in range(2, 10)]
+    m = blob(BLANK, hull, "A")
+    m = blob(m, [(r + lift, c) for r in range(2, 7) for c in range(6, 6 + (r - 1)) if c < 10], "L")
+    m = put(m, [(r + lift, 5) for r in range(1, 7)], "O")
+    return put(m, [(10 + (c + f) % 2, c) for c in range(N)], "D")
+
+def canoe_progress(f, frames):
+    """The arrow riding a little swell."""
+    return put(ARROW, [(11 - (c + f) % 2, c) for c in range(7, 12)], "D")
+
+def snowflake_wait(f, frames):
+    """A snowflake turning: its arms catch the light, upright and then crossed."""
+    plus = [(r, 5) for r in range(1, 11)] + [(r, 6) for r in range(1, 11)] + [(5, c) for c in range(1, 11)] + [(6, c) for c in range(1, 11)]
+    cross = [(i, i) for i in range(2, 10)] + [(i, 11 - i) for i in range(2, 10)]
+    ticks = [(2, 4), (2, 7), (9, 4), (9, 7), (4, 2), (7, 2), (4, 9), (7, 9)]
+    cells = [plus, plus + cross, cross + ticks, plus + cross][f % 4]
+    m = blob(BLANK, cells, "A")
+    return put(m, [(5, 5), (5, 6), (6, 5), (6, 6)], "L")
+
+def snowflake_progress(f, frames):
+    """The arrow with a small snowflake beside it, twinkling."""
+    return blob(ARROW, [(9, 10), (8, 10), (10, 10), (9, 9), (9, 11)] if f % 2 == 0 else [(9, 10), (8, 9), (8, 11), (10, 9), (10, 11)], "L")
+
 def still(m):
     return lambda f, n: m
 
@@ -968,6 +1030,10 @@ KITS = {
     "shovel": dict(wait=(shovel_wait, 4, 160), progress=(shovel_progress, 2, 300)),
     "can": dict(wait=(can_wait, 4, 180), progress=(can_progress, 2, 260), shadow=True),
     "egg": dict(wait=(egg_wait, 5, 200), progress=(egg_progress, 2, 360), shadow=True),
+    "spyglass": dict(wait=(spyglass_wait, 6, 150), progress=(still(put(ARROW, [(9, 9), (9, 10), (9, 11)], "A")), 1, 0), shadow=True),
+    "fish": dict(wait=(fish_wait, 6, 140), progress=(fish_progress, 2, 200)),
+    "canoe": dict(wait=(canoe_wait, 4, 220), progress=(canoe_progress, 2, 300)),
+    "snowflake": dict(wait=(snowflake_wait, 4, 200), progress=(snowflake_progress, 2, 360)),
     "scrap": dict(arrow=recolour(ARROW, "F", "0"), wait=(scrap_wait, 6, 170), progress=(scrap_progress, 2, 400), shadow=True),
 }
 

@@ -60,6 +60,11 @@ sets.droplet = look("blocks", "droplet");
 sets.pebble = look("blocks", "pebble");
 sets.patch = look("blocks", "patch");
 sets.facet = look("blocks", "facet");
+// sea & snow: Cursed rum's rope strands, Reef swim's coral, Wayfinder's waves, Let it snow's snowflakes
+sets.rope = look("blocks", "rope");
+sets.coral = look("blocks", "polyp");
+sets.wave = look("blocks", "wave");
+sets.flake = look("blocks", "flake");
 
 // render styles. smooth: drawn antialiased at any scale; stroke: outline width in cells.
 var styles = {
@@ -94,7 +99,11 @@ var styles = {
     droplet: { smooth: true }, // a raindrop per cell, its point up
     pebble: { smooth: true }, // a flat oval per cell: a pebble, a shell
     patch: { smooth: false }, // a square per cell with darker soil along its foot: tilled ground
-    facet: { smooth: true } // an eight-sided chip per cell: a cut stone, amber
+    facet: { smooth: true }, // an eight-sided chip per cell: a cut stone, amber
+    rope: { smooth: true }, // each cell a slanted strand, so a run twists like rope
+    polyp: { smooth: true }, // a round polyp per cell, joined to its neighbours by short stalks: coral
+    wave: { smooth: true, stroke: 0.3 }, // each run one wavy line: the sea
+    flake: { smooth: true, stroke: 0.14 } // a six-armed star per cell: snow
 };
 
 var cache = {};
@@ -249,6 +258,25 @@ function shape(set, name) {
             each(function (x, y) {
                 var a = x + 0.05, b = y + 0.05, s = 0.9, c = 0.27;
                 fill += quad([a + c, b, a + s - c, b, a + s, b + c, a + s, b + s - c, a + s - c, b + s, a + c, b + s, a, b + s - c, a, b + c]);
+            });
+        else if (kind === "rope")
+            each(function (x, y) { fill += quad([x - 0.08, y + 0.92, x + 0.42, y + 0.08, x + 1.08, y + 0.08, x + 0.58, y + 0.92]); });
+        else if (kind === "polyp")
+            each(function (x, y) {
+                fill += pill(x + 0.14, y + 0.14, 0.72, 0.72);
+                if (on(x + 1, y)) fill += rect(x + 0.5, y + 0.32, 1, 0.36);
+                if (on(x, y + 1)) fill += rect(x + 0.32, y + 0.5, 0.36, 1);
+            });
+        else if (kind === "wave")
+            runs.forEach(function (u) {
+                stroke += "M" + f(u[0]) + " " + f(u[1] + 0.5);
+                for (var k = 0; k < u[2]; k++) // a crest and a trough a cell
+                    stroke += "q0.25 -0.4 0.5 0t0.5 0";
+            });
+        else if (kind === "flake")
+            each(function (x, y) {
+                var cx = x + 0.5, cy = y + 0.5;
+                stroke += line(cx - 0.42, cy, cx + 0.42, cy) + line(cx - 0.21, cy - 0.36, cx + 0.21, cy + 0.36) + line(cx - 0.21, cy + 0.36, cx + 0.21, cy - 0.36);
             });
         else if (kind === "tile")
             each(function (x, y) { fill += rect(x + 0.08, y + 0.08, 0.84, 0.84); });

@@ -20,6 +20,8 @@ import qs.components
 // lantern: a paper lantern, lit on the focused table. acorn: an acorn, capped. bell: a bell, swung when focused.
 // crop: soil for an empty table, a sprout on a busy one, a grown plant with its fruit on the focused one.
 // egg: an egg, cracked on the focused table.
+// medallion: a coin with a square hole. fish: a little fish, facing the way you work. wave: a crest, higher the busier.
+// flake: a snowflake, bigger and brighter on the focused table.
 // The focused one moves once as it takes focus (the coin hops, the ring spins, the bar fills), never on its own after.
 Item {
     id: root
@@ -34,7 +36,7 @@ Item {
     implicitWidth: kind === "hp" || kind === "trail" || kind === "pill" ? 18 : 14
     implicitHeight: 14
 
-    onFocusedChanged: if (focused) (kind === "ring" || kind === "star" ? spin : kind === "bell" ? ring : hop).restart()
+    onFocusedChanged: if (focused) (kind === "ring" || kind === "star" || kind === "flake" ? spin : kind === "bell" ? ring : hop).restart()
     // which bulb colour a table gets, so a row of tables reads as a string of lights
     property int index: 0
     SequentialAnimation {
@@ -528,6 +530,66 @@ Item {
             Repeater {
                 model: root.kind === "egg" ? 4 : 0
                 Rectangle { width: 2; height: 1; y: index % 2 ? 1.5 : 0; color: Qt.darker(Theme.world.pieces[5] ?? Theme.c.foam, 2.2) }
+            }
+        }
+    }
+
+    // medallion: a coin with a square hole through it
+    Rectangle {
+        visible: root.kind === "medallion"
+        anchors.centerIn: parent
+        width: root.focused ? 13 : 11
+        height: width
+        radius: width / 2
+        color: root.focused || root.occupied ? root.gold : "transparent"
+        border.width: 1
+        border.color: root.focused || root.occupied ? Qt.darker(root.gold, 1.8) : root.empty
+        Rectangle { anchors.centerIn: parent; width: 3.5; height: 3.5; color: Theme.c.surface; border.width: 1; border.color: root.focused || root.occupied ? Qt.darker(root.gold, 1.8) : root.empty }
+    }
+
+    // fish: an oval body, a tail
+    Item {
+        visible: root.kind === "fish"
+        anchors.centerIn: parent
+        width: 14; height: 10
+        readonly property color skin: root.focused ? root.gold : root.occupied ? root.dirt : root.empty
+        Rectangle { x: 4; y: 1; width: 10; height: 8; radius: 4; color: root.focused || root.occupied ? parent.skin : "transparent"; border.width: root.focused || root.occupied ? 0 : 1; border.color: root.empty }
+        Rectangle { x: 0.5; y: 2.5; width: 5; height: 5; rotation: 45; color: root.focused || root.occupied ? Qt.darker(parent.skin, 1.2) : "transparent"; border.width: root.focused || root.occupied ? 0 : 1; border.color: root.empty }
+    }
+
+    // wave: a crest, taller on a busy table, breaking on the focused one
+    Shape {
+        id: crest
+        visible: root.kind === "wave"
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        readonly property real peak: root.focused ? 2 : root.occupied ? 6 : 10
+        ShapePath {
+            fillColor: root.focused || root.occupied ? Theme.c.liquid : "transparent"
+            strokeColor: root.focused || root.occupied ? Qt.darker(Theme.c.liquid, 1.4) : root.empty
+            strokeWidth: 1
+            startX: 0; startY: 14
+            PathQuad { x: 9; y: crest.peak; controlX: 2; controlY: crest.peak }
+            PathQuad { x: 7; y: crest.peak + 4; controlX: 12; controlY: crest.peak + 1 }
+            PathQuad { x: 14; y: 14; controlX: 10; controlY: 13 }
+            PathLine { x: 0; y: 14 }
+        }
+    }
+
+    // flake: three crossed bars, six arms
+    Item {
+        visible: root.kind === "flake"
+        anchors.centerIn: parent
+        width: root.focused ? 14 : root.occupied ? 11 : 8
+        height: width
+        Repeater {
+            model: root.kind === "flake" ? 3 : 0
+            Rectangle {
+                anchors.centerIn: parent
+                width: parent.width
+                height: 1.5
+                rotation: index * 60
+                color: root.focused ? Theme.c.accent : root.occupied ? Theme.c.ink : root.empty
             }
         }
     }

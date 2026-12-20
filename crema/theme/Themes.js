@@ -224,7 +224,7 @@ const worlds = {
     // ---- space ----
     // a star field: tall wide-set capitals, twinkling icons in portholes; panels jump out of hyperspace and a
     // ticket goes to lightspeed. A desert planet's sand by day
-    hyperspace: { round: 0.8, border: 1, solid: true, display: "Oswald", ui: "Barlow", caps: true, track: 4, weight: 600,
+    hyperspace: { round: 0.8, border: 1, solid: true, display: "Oswald", ui: "IBM Plex Sans", caps: true, track: 4, weight: 600,
         texture: "stars", glyphs: "twinkle", cursor: "stars", signature: "lightspeed", edge: "straight", enter: "warp",
         frame: "porthole", pip: "star",
         pieces: ["#ffd84a", "#4ab0ff", "#6ae07a", "#ff5a4a", "#f2f0e6", "#c8a0ff"] },
@@ -342,7 +342,31 @@ const worlds = {
     islandpark: { round: 0.6, border: 2, solid: true, display: "Oswald", ui: "IBM Plex Sans", caps: true, track: 2, weight: 700,
         texture: "fern", glyphs: "facet", cursor: "egg", signature: "tremor", edge: "straight", shadow: "hard", enter: "slide",
         frame: "amber", pip: "egg",
-        pieces: ["#e89020", "#3f7a2a", "#c83a1e", "#e8d050", "#6a5a3a", "#f0ead8"] }
+        pieces: ["#e89020", "#3f7a2a", "#c83a1e", "#e8d050", "#6a5a3a", "#f0ead8"] },
+    // ---- sea & snow ----
+    // a ship's hold: tarred deck boards, rope along every popup's foot, a chiselled serif, rope-strand icons on
+    // rum barrels, a holed coin for each table; a ticket walks the plank
+    cursedrum: { round: 0.4, border: 2, solid: true, display: "Junicode", ui: "Spectral", caps: true, track: 2, weight: 700,
+        texture: "deck", glyphs: "rope", cursor: "spyglass", signature: "plank", shadow: "hard", enter: "slide", frame: "barrel",
+        trim: "rope", pip: "medallion",
+        pieces: ["#d8a84a", "#8a3a1a", "#3a3a32", "#c8b890", "#6a4a2a", "#a8a8a0"] },
+    // a reef: light rippling on every panel, round soft letters, coral icons, apps as fish; panels sweep in on the
+    // tide and a ticket is carried off by the current
+    reef: { round: 1.6, border: 1, solid: true, display: "Fraunces 144pt SuperSoft", ui: "Nunito", weight: 700,
+        texture: "caustics", glyphs: "coral", cursor: "fish", signature: "current", edge: "straight", enter: "sweep",
+        frame: "fish", pip: "fish",
+        pieces: ["#ff8a5a", "#f2c84a", "#3ad0d0", "#ff5a8a", "#8a6ad8", "#f4f4f0"] },
+    // the open sea at dawn: a wide airy display like the horizon, a long swell, icons drawn as waves, apps under
+    // sail; panels unfurl like a sail and a ticket rides a wave and dives
+    wayfinder: { round: 0.8, border: 1, solid: true, display: "Lexend Zetta", ui: "Lexend", caps: true, weight: 600,
+        texture: "swell", glyphs: "wave", cursor: "canoe", signature: "wave", edge: "straight", enter: "unfurl",
+        frame: "sail", pip: "wave",
+        pieces: ["#0f6aa0", "#ffb46a", "#e8d8b8", "#3aa0d8", "#c8603a", "#f4f4ee"] },
+    // an ice palace: glass that stays glass, frost, a thin italic, snowflake icons in blocks of ice; a ticket
+    // frosts over and drops like an icicle
+    letitsnow: { display: "Fraunces 144pt", ui: "Lexend", slant: true, weight: 300,
+        texture: "frost", glyphs: "flake", cursor: "snowflake", signature: "freeze", edge: "straight", frame: "ice", pip: "flake",
+        pieces: ["#8ad0ff", "#ffffff", "#d8b4ff", "#4a8ad8", "#c8e8ff", "#ff9ab0"] }
 };
 function worldOf(id) {
     return Object.assign({}, house, worlds[id] ?? {});
@@ -581,7 +605,35 @@ const own = {
                  brass: "#8a8050", cherry: "#b02a1a", sage: "#3f7a2a" },
         espresso: { surface: "#0c120b", raised: "#141d12", sunken: "#060a05", ink: "#eef0e2", inkSoft: "#c8ceba", inkFaint: "#98a08a",
                  accent: "#f0a030", accentInk: "#1e1000", accentSoft: "#4a3008", liquid: "#6ab04a", foam: "#ffe0a8",
-                 brass: "#5a5a3a", cherry: "#ff5a3a", sage: "#6ab04a" } }
+                 brass: "#5a5a3a", cherry: "#ff5a3a", sage: "#6ab04a" } },
+    cursedrum: {
+        latte: { surface: "#efe6d2", raised: "#f8f2e4", sunken: "#e0d4ba", ink: "#1e180e", inkSoft: "#3e3426", inkFaint: "#534838",
+                 accent: "#7a4a0a", accentInk: "#fff8ea", accentSoft: "#ecd4a8", liquid: "#7a2a12", foam: "#ffffff",
+                 brass: "#7a6440", cherry: "#a02a1a", sage: "#3a6a4a" },
+        espresso: { surface: "#12100c", raised: "#1d1912", sunken: "#0a0806", ink: "#f0e6d2", inkSoft: "#d0c4ac", inkFaint: "#a49880",
+                 accent: "#d8a84a", accentInk: "#1e1404", accentSoft: "#4a3812", liquid: "#8a3a1a", foam: "#ffe2a8",
+                 brass: "#5a4a30", cherry: "#ff6a4a", sage: "#7ab08a" } },
+    reef: {
+        latte: { surface: "#eaf4f6", raised: "#f6fbfc", sunken: "#d6e8ec", ink: "#0c1e26", inkSoft: "#26404c", inkFaint: "#3a5460",
+                 accent: "#b0401a", accentInk: "#fff4ee", accentSoft: "#f6cab8", liquid: "#0f7a7a", foam: "#ffffff",
+                 brass: "#4a7a8a", cherry: "#b3261e", sage: "#1f7a5a" },
+        espresso: { surface: "#06141e", raised: "#0c1f2c", sunken: "#030b12", ink: "#eaf6fa", inkSoft: "#c0d8e0", inkFaint: "#8eaab6",
+                 accent: "#ff8a5a", accentInk: "#200800", accentSoft: "#4a2010", liquid: "#3ad0d0", foam: "#ffd8c8",
+                 brass: "#2a5a6a", cherry: "#ff6a6a", sage: "#6ad0a0" } },
+    wayfinder: {
+        latte: { surface: "#f4efe4", raised: "#fbf8f2", sunken: "#e6dfd0", ink: "#0e1a24", inkSoft: "#283a48", inkFaint: "#3c4e5c",
+                 accent: "#0f5a8a", accentInk: "#f0f8ff", accentSoft: "#c0dcee", liquid: "#b0601a", foam: "#ffffff",
+                 brass: "#8a7a60", cherry: "#b3261e", sage: "#1f7a6a" },
+        espresso: { surface: "#071420", raised: "#0e1f30", sunken: "#030a12", ink: "#eef4f8", inkSoft: "#c4d4e0", inkFaint: "#94a8b8",
+                 accent: "#ffb46a", accentInk: "#201004", accentSoft: "#4a2e14", liquid: "#3aa0d8", foam: "#ffe4c4",
+                 brass: "#2e4e6a", cherry: "#ff6a6a", sage: "#6ad0b0" } },
+    letitsnow: {
+        latte: { surface: "#f0f5fb", raised: "#fafcff", sunken: "#dfe8f4", ink: "#0e1a30", inkSoft: "#28385a", inkFaint: "#3c4c6e",
+                 accent: "#1a5aa8", accentInk: "#f2f8ff", accentSoft: "#c4daf4", liquid: "#6a3aa8", foam: "#ffffff",
+                 brass: "#8aa0c0", cherry: "#b3261e", sage: "#1f7a6a" },
+        espresso: { surface: "#0a1222", raised: "#121c32", sunken: "#060a16", ink: "#eef4ff", inkSoft: "#c6d2ec", inkFaint: "#96a4c4",
+                 accent: "#8ad0ff", accentInk: "#041a2a", accentSoft: "#16344e", liquid: "#d8b4ff", foam: "#e8f6ff",
+                 brass: "#3a5078", cherry: "#ff7a8a", sage: "#7ad8c0" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));

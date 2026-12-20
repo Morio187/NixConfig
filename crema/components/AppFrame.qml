@@ -23,6 +23,8 @@ import qs.theme
 //   lantern a paper lantern with ribs, a cap and a foot (Spirit bathhouse)
 //   leaf    a broad leaf with a midrib (Forest spirit)            tag     a name tag on a string (Island life)
 //   plank   a board of planks with two nails (Valley farm)        amber   a drop of amber (Island park)
+//   barrel  a barrel with iron hoops (Cursed rum)                 fish    a fish in the app's colour, its tail behind (Reef swim)
+//   sail    a sail over a hull (Wayfinder)                        ice     a block of ice, lit along one edge (Let it snow)
 Item {
     id: root
 
@@ -34,13 +36,15 @@ Item {
         : kind === "panel" || kind === "crate" || kind === "towel" ? Theme.c.ink : kind === "plate" && !Theme.dark ? Qt.darker(block, 1.7)
         : kind === "nest" ? Theme.c.accent : kind === "collar" ? "#f2f2f2" : kind === "dish" || kind === "suns" ? Theme.c.ink
         : kind === "banner" || kind === "shield" || kind === "door" || kind === "lantern" ? onBlock : kind === "flask" ? Theme.c.ink
-        : kind === "leaf" ? "#ffffff" : kind === "tag" || kind === "plank" ? Theme.c.ink : kind === "amber" ? "#3a2006" : block
+        : kind === "leaf" ? "#ffffff" : kind === "tag" || kind === "plank" ? Theme.c.ink : kind === "amber" ? "#3a2006"
+        : kind === "barrel" ? "#f0e6d2" : kind === "fish" ? onBlock : kind === "sail" || kind === "ice" ? Theme.c.ink : block
     readonly property real fit: kind === "ring" ? 0.72 : kind === "party" || kind === "sign" || kind === "panel" ? 0.8 : kind === "crate" ? 0.74 : kind === "circuit" ? 0.86
         : kind === "porthole" ? 0.66 : kind === "deck" || kind === "towel" ? 0.76 : kind === "key" || kind === "nest" ? 0.7
         : kind === "bulbs" || kind === "slime" ? 0.74 : kind === "collar" ? 0.56 : kind === "portrait" ? 0.68 : kind === "dish" ? 0.64
         : kind === "banner" || kind === "shield" ? 0.62 : kind === "flask" ? 0.56 : kind === "door" ? 0.6 : kind === "suns" ? 0.66
-        : kind === "lantern" ? 0.56 : kind === "leaf" ? 0.5 : kind === "tag" ? 0.62 : kind === "plank" ? 0.66 : kind === "amber" ? 0.58 : 1
-    readonly property real lower: kind === "collar" || kind === "flask" ? 0.14 : kind === "suns" ? 0.1 : kind === "banner" || kind === "shield" ? -0.06 : kind === "tag" ? 0.08 : kind === "amber" ? 0.06 : 0 // how far below the middle the glyph sits, of the tile's height
+        : kind === "lantern" ? 0.56 : kind === "leaf" ? 0.5 : kind === "tag" ? 0.62 : kind === "plank" ? 0.66 : kind === "amber" ? 0.58
+        : kind === "barrel" ? 0.56 : kind === "fish" ? 0.48 : kind === "sail" ? 0.5 : kind === "ice" ? 0.64 : 1
+    readonly property real lower: kind === "collar" || kind === "flask" ? 0.14 : kind === "suns" ? 0.1 : kind === "banner" || kind === "shield" ? -0.06 : kind === "tag" ? 0.08 : kind === "amber" ? 0.06 : kind === "sail" ? -0.08 : 0 // how far below the middle the glyph sits, of the tile's height
     readonly property int u: Math.max(1, Math.round(width / 12)) // one cell of the tile
 
     // block, rivet, screen, maze: a square body
@@ -595,5 +599,86 @@ Item {
         border.width: 1
         border.color: Qt.darker(Theme.world.pieces[0] ?? "#e89020", 1.6)
         Rectangle { x: root.u * 1.6; y: root.u * 1.4; width: root.u * 2.4; height: root.u * 1.2; radius: height / 2; rotation: -30; color: "#ffffff"; opacity: 0.5 }
+    }
+
+    // barrel: dark staves, two iron hoops, bellied at the middle
+    Rectangle {
+        visible: root.kind === "barrel"
+        anchors.fill: parent
+        anchors.leftMargin: root.u * 0.6
+        anchors.rightMargin: root.u * 0.6
+        radius: width * 0.3
+        color: Theme.dark ? "#5a3a1e" : "#7a4a22"
+        border.width: 1
+        border.color: "#2a1a0c"
+        Repeater {
+            model: root.kind === "barrel" ? 2 : 0
+            Rectangle { x: -1; y: index ? parent.height - root.u * 2.6 : root.u * 1.6; width: parent.width + 2; height: Math.max(1.5, root.u * 0.8); color: "#3a3a32" }
+        }
+        Repeater {
+            model: root.kind === "barrel" ? 2 : 0
+            Rectangle { x: parent.width * (index ? 0.68 : 0.32); y: 1; width: 1; height: parent.height - 2; color: "#2a1a0c"; opacity: 0.5 }
+        }
+    }
+
+    // fish: a round body in the app's colour, a forked tail behind it, an eye
+    Item {
+        visible: root.kind === "fish"
+        anchors.fill: parent
+        Shape {
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath { // the tail
+                fillColor: Qt.darker(root.block, 1.25)
+                strokeColor: "transparent"
+                startX: root.width * 0.02; startY: root.height * 0.2
+                PathLine { x: root.width * 0.3; y: root.height * 0.5 }
+                PathLine { x: root.width * 0.02; y: root.height * 0.8 }
+                PathLine { x: root.width * 0.1; y: root.height * 0.5 }
+                PathLine { x: root.width * 0.02; y: root.height * 0.2 }
+            }
+        }
+        Rectangle {
+            x: root.width * 0.2; y: root.height * 0.12
+            width: root.width * 0.78; height: root.height * 0.76
+            radius: height / 2
+            color: root.block
+            Rectangle { x: parent.width - root.u * 2.6; y: parent.height * 0.3; width: root.u; height: width; radius: width / 2; color: "#14141a" }
+        }
+    }
+
+    // sail: a triangle of sailcloth over a curved hull
+    Shape {
+        visible: root.kind === "sail"
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath { // the sail, its leech curved by the wind
+            fillColor: Theme.c.raised
+            strokeColor: Theme.c.brass
+            strokeWidth: 1
+            startX: root.width * 0.5; startY: root.height * 0.04
+            PathQuad { x: root.width * 0.92; y: root.height * 0.72; controlX: root.width * 0.9; controlY: root.height * 0.28 }
+            PathLine { x: root.width * 0.12; y: root.height * 0.72 }
+            PathLine { x: root.width * 0.5; y: root.height * 0.04 }
+        }
+        ShapePath { // the hull, in the app's colour
+            fillColor: root.block
+            strokeColor: "transparent"
+            startX: root.width * 0.02; startY: root.height * 0.76
+            PathLine { x: root.width * 0.98; y: root.height * 0.76 }
+            PathQuad { x: root.width * 0.02; y: root.height * 0.76; controlX: root.width * 0.5; controlY: root.height * 1.16 }
+        }
+    }
+
+    // ice: a translucent block, a bright edge top and left, a crack of light across
+    Rectangle {
+        visible: root.kind === "ice"
+        anchors.fill: parent
+        radius: Theme.r(2)
+        color: Qt.alpha(Theme.world.pieces[4] ?? "#c8e8ff", Theme.dark ? 0.32 : 0.7)
+        border.width: 1
+        border.color: Qt.alpha(Theme.world.pieces[0] ?? "#8ad0ff", 0.9)
+        Rectangle { x: 1; y: 1; width: parent.width - 2; height: Math.max(1, root.u * 0.6); color: "#ffffff"; opacity: 0.8 }
+        Rectangle { x: 1; y: 1; width: Math.max(1, root.u * 0.6); height: parent.height - 2; color: "#ffffff"; opacity: 0.6 }
     }
 }
