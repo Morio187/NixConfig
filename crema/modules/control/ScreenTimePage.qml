@@ -52,7 +52,7 @@ ColumnLayout {
     Row {
         Layout.fillWidth: true
         Layout.preferredHeight: 104
-        spacing: 8
+        spacing: Theme.gap
 
         Repeater {
             model: root.week
@@ -82,7 +82,7 @@ ColumnLayout {
                 Txt {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
-                    text: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"][modelData.d.getDay()]
+                    text: Qt.formatDate(modelData.d, "ddd")
                     color: isToday ? Theme.c.ink : Theme.c.inkFaint
                     font.pixelSize: Theme.size.small
                     font.weight: isToday ? Font.Medium : Font.Normal

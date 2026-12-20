@@ -13,6 +13,7 @@ import qs.components
 Item {
     id: root
 
+    Keys.onEscapePressed: replying = false // from the reply line or a stub Tab reached
     required property var modelData
     required property int index
     readonly property var order: modelData
@@ -544,7 +545,6 @@ Item {
                             selectionColor: Theme.c.accentSoft
                             clip: true
                             onAccepted: root.tear(0)
-                            Keys.onEscapePressed: root.replying = false
                         }
                         Txt {
                             x: replyField.x

@@ -31,6 +31,8 @@ LazyLoader {
         Rectangle { // filled, not just the window colour, so a grab shows what the screen does
             anchors.fill: parent
             color: Theme.c.surface
+            // Here, not on the search field, so Escape works from any Tab stop: it clears the search, then closes.
+            Keys.onEscapePressed: find.text ? find.text = "" : Svc.State.guide = false
 
             Rectangle {
                 id: side
@@ -89,7 +91,6 @@ LazyLoader {
                             selectedTextColor: Theme.c.ink
                             font.family: Theme.ui
                             font.pixelSize: Theme.size.label
-                            Keys.onEscapePressed: text ? text = "" : Svc.State.guide = false
                             onTextChanged: detail.contentY = 0
                             Txt {
                                 anchors.verticalCenter: parent.verticalCenter

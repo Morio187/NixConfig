@@ -97,7 +97,7 @@ Item {
             x: 8
             y: 8
             width: parent.width - 16
-            spacing: 8
+            spacing: Theme.gap
             Row { // − [n] +
                 spacing: 4
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -117,8 +117,8 @@ Item {
                     TextInput {
                         id: field
                         anchors.fill: parent
-                        anchors.leftMargin: 8
-                        anchors.rightMargin: 8
+                        anchors.leftMargin: Theme.gap
+                        anchors.rightMargin: Theme.gap
                         horizontalAlignment: TextInput.AlignHCenter
                         verticalAlignment: TextInput.AlignVCenter
                         clip: true

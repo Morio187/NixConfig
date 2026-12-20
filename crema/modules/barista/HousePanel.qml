@@ -61,7 +61,7 @@ PanelWindow {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 8
+                    spacing: Theme.gap
 
                     Column {
                         Layout.fillWidth: true
