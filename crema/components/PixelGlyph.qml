@@ -15,7 +15,7 @@ Item {
     property color color: Theme.c.ink
     property bool heavy: false // fattened for small sizes (Glyphs.heavy): fills outlined in their colour, lines ×1.9
 
-    readonly property var shape: Glyphs.shape(set, name)
+    readonly property var shape: Glyphs.shape(set, name, heavy)
 
     implicitWidth: (shape?.w ?? 0) * cell
     implicitHeight: (shape?.h ?? 0) * cell

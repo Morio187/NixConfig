@@ -43,6 +43,16 @@ Item {
         layer.smooth: Theme.world.pixel === 0
         layer.effect: Theme.world.tint ? tint : null
     }
+    // no shipped icon (or it would not load): a plain apps glyph, so no tile is ever an empty frame
+    MIcon {
+        visible: !root.tile && img.status !== Image.Ready && img.status !== Image.Loading
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: root.framed ? root.height * frame.lower : 0
+        z: 1
+        icon: "apps"
+        size: Math.round(root.width * (root.framed ? 0.5 : 0.7))
+        color: root.framed ? frame.ink : Theme.c.inkSoft
+    }
     Component {
         id: tint
         MultiEffect {
@@ -66,7 +76,10 @@ Item {
             set: Theme.world.glyphs
             name: "app_" + root.kind
             heavy: !!Glyphs.style(Theme.world.glyphs).fine && root.width <= 48 // a fine style is too faint on a launcher-size tile
-            cell: Glyphs.style(Theme.world.glyphs).smooth ? root.width * frame.fit / 12 : Math.max(1, Math.floor(root.width * frame.fit / 12))
+            // the drawing's 8 cells span the frame's opening but never under 62 % of the tile: a list row's 24 px tile
+            // drew it 8 px wide, an empty-looking frame
+            readonly property real span: root.width * Math.max(frame.fit * 0.67, 0.62)
+            cell: Glyphs.style(Theme.world.glyphs).smooth ? span / 8 : Math.max(1, Math.round(span / 8))
             color: frame.ink
         }
     }

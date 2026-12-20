@@ -49,12 +49,12 @@ ShellRoot {
             // a world gets two beats before its grab: the pref is saved and read back before the theme follows
             onTriggered: {
                 win.beat++;
-                if (win.beat % 3 !== 0)
-                    return;
-                if (win.i >= 0) {
-                    const f = Quickshell.env("GLYPH_OUT") + "/" + win.worlds[win.i] + ".png"; // win.i moves on before the grab lands
+                if (win.beat % 3 === 2 && win.i >= 0) { // grab a beat before the next switch: a grab lands on the next frame
+                    const f = Quickshell.env("GLYPH_OUT") + "/" + win.worlds[win.i] + ".png";
                     canvas.grabToImage(r => r.saveToFile(f));
                 }
+                if (win.beat % 3 !== 0)
+                    return;
                 win.i++;
                 if (win.i >= win.worlds.length) { console.log("GLYPHS DONE"); running = false; return; }
                 Svc.Prefs.set("cafeTheme", win.worlds[win.i] === "house" ? "" : win.worlds[win.i]);

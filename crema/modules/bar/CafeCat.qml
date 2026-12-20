@@ -26,7 +26,7 @@ Item {
     property string silhouette: ""
     property bool shiny: skinId === Wardrobe.equipped && Wardrobe.equippedShiny
     property bool club: false // the bar's own cat: its pets count, and it does the club's moves (Club.qml)
-    property bool onBar: true // off the bar (the cat's place) it skips the moves that need the bar (M.barOnly)
+    property bool atBar: true // off the bar (the cat's place) it skips the moves that need the bar (M.barOnly)
     property bool roaming: false // out on the window tops (WindowWalk.qml): stroked where it stands, and the trip waits for it
     property var paused: null // the rest of the trip, kept while it is stroked
     property bool stay: false // stops where a move ends instead of walking home (the cat's place moves its home there)
@@ -573,7 +573,7 @@ Item {
     // double-clicked: its signature move (a skin's big one from level 100, else its own first, else zoomies), once a minute
     readonly property var signature: [club && Club.catLevel >= 100 && lk.bigMove ? M.extra[lk.bigMove] : null, M.extra[lk.moves[0]]].find(m => m && fits(m)) ?? M.moves.find(m => m.n === "zoomies")
     function fits(m: var): bool {
-        return onBar || !M.barOnly.includes(m.n);
+        return atBar || !M.barOnly.includes(m.n);
     }
     property real lastSignature: 0
 

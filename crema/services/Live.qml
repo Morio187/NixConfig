@@ -77,7 +77,7 @@ Singleton {
 
     // Loyalty card: ten stamps fill it. A full card adds the swan to the latte art the bar pours.
     property int stamps: 0
-    readonly property int onCard: stamps % 10 || (stamps ? 10 : 0) // 1..10 on the card in hand
+    readonly property int cardStamps: stamps % 10 || (stamps ? 10 : 0) // 1..10 on the card in hand
     readonly property bool swan: stamps >= 10
     signal stamped
     function stamp(): void {
@@ -211,8 +211,8 @@ Singleton {
             return;
         }
         stamp();
-        if (onCard < 10)
-            Notifs.fake("Rebuild finished", `Stamp ${onCard} of 10 on the loyalty card.`, "crema");
+        if (cardStamps < 10)
+            Notifs.fake("Rebuild finished", `Stamp ${cardStamps} of 10 on the loyalty card.`, "crema");
         if (gen.before)
             menu.running = true;
     }

@@ -40,12 +40,12 @@ Singleton {
                 return;
             }
             if (pomodoro) {
-                Notifs.fake(resting ? "Back to work" : "Time for a break", resting ? "The break is over. Another 25 minutes are brewing." : `25 minutes done, take 5. Stamp ${Live.onCard} of 10 on the loyalty card.`, "Pomodoro");
+                Notifs.fake(resting ? "Back to work" : "Time for a break", resting ? "The break is over. Another 25 minutes are brewing." : `25 minutes done, take 5. Stamp ${Live.cardStamps} of 10 on the loyalty card.`, "Pomodoro");
                 resting = !resting;
                 start(resting ? 5 : 25);
                 return;
             }
-            Notifs.fake("Your brew is ready", `The ${minutes}-minute timer is done. Stamp ${Live.onCard} of 10 on the loyalty card.`, "Brew timer");
+            Notifs.fake("Your brew is ready", `The ${minutes}-minute timer is done. Stamp ${Live.cardStamps} of 10 on the loyalty card.`, "Brew timer");
             minutes = 0;
         }
     }

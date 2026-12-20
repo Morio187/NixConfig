@@ -168,8 +168,8 @@ function line(x0, y0, x1, y1) {
 }
 
 // { fill, stroke, shade, w, h, smooth, sw } in cells, or null when the set has no such glyph
-function shape(set, name) {
-    var key = set + "/" + name;
+function shape(set, name, heavy) {
+    var key = set + "/" + name + (heavy ? "/heavy" : "");
     if (key in cache)
         return cache[key];
     var r = rows(set, name), out = null;
@@ -313,6 +313,8 @@ function shape(set, name) {
             });
         else if (kind === "bean")
             each(function (x, y) { fill += pill(x + 0.08, y + 0.1, 0.38, 0.8) + pill(x + 0.54, y + 0.1, 0.38, 0.8); });
+        else if (kind === "staple" && heavy) // small, a staple's legs read as comb teeth: only its bars, a stapled stack's edges
+            runs.forEach(function (u) { fill += rect(u[0], u[1] + 0.2, u[2], 0.5); });
         else if (kind === "staple")
             runs.forEach(function (u) {
                 fill += rect(u[0], u[1] + 0.25, u[2], 0.25);

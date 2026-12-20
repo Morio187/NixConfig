@@ -358,7 +358,7 @@ Scope {
                     id: cat
                     visible: !stage.hiding
                     club: true
-                    onBar: false
+                    atBar: false
                     scale: stage.k
                     transformOrigin: Item.TopLeft
                     x: stage.rugX - 15 * stage.k

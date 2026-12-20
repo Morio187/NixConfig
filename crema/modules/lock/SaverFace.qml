@@ -40,7 +40,7 @@ Rectangle {
             CafeCat {
                 scale: parent.k
                 transformOrigin: Item.TopLeft
-                onBar: false
+                atBar: false
                 fx: false
             }
         }

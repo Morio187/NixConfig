@@ -120,7 +120,7 @@ Item {
         id: cat
         visible: root.out
         alive: false
-        onBar: false
+        atBar: false
         scale: root.k
         transformOrigin: Item.TopLeft
         room: 30

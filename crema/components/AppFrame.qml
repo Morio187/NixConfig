@@ -35,15 +35,28 @@ Item {
     property color block: "transparent"
     readonly property bool pieces: Theme.world.pieces.length > 0
     readonly property string kind: Theme.world.frame || (pieces ? "block" : "screen")
-    readonly property color onBlock: block.hslLightness > 0.55 ? "#15122b" : "#ffffff"
-    readonly property color ink: kind === "block" || kind === "rivet" ? onBlock : kind === "screen" ? Theme.c.accent : kind === "ring" ? "#ffffff"
+    // not "onBlock": QML reads an on + capital name as a signal handler, and the property came out black
+    readonly property color blockInk: contrast("#15122b", block) >= contrast("#ffffff", block) ? "#15122b" : "#ffffff" // whichever stands off more
+    // the glyph sits on the block in these frames, so its ink must stand off whatever piece colour the app drew
+    readonly property bool sitsOnFace: ["block", "rivet", "banner", "shield", "door", "lantern", "leaf", "fish", "balloon", "plate", "folder"].includes(kind)
+    readonly property color face: kind === "folder" ? (Theme.world.pieces[0] ?? "#e8c060") : block // what the glyph sits on
+    function lum(c: color): real {
+        const f = v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+    }
+    function contrast(a: color, b: color): real {
+        const x = lum(a), y = lum(b);
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    }
+    readonly property color ink: !sitsOnFace || contrast(drawn, face) >= 3 ? drawn : contrast("#15122b", face) >= contrast("#ffffff", face) ? "#15122b" : "#ffffff"
+    readonly property color drawn: kind === "block" || kind === "rivet" ? blockInk : kind === "screen" ? Theme.c.accent : kind === "ring" ? "#ffffff"
         : kind === "panel" || kind === "crate" || kind === "towel" ? Theme.c.ink : kind === "plate" && !Theme.dark ? Qt.darker(block, 1.7)
         : kind === "nest" ? Theme.c.accent : kind === "collar" ? "#f2f2f2" : kind === "dish" || kind === "suns" ? Theme.c.ink
-        : kind === "banner" || kind === "shield" || kind === "door" || kind === "lantern" ? onBlock : kind === "flask" ? Theme.c.ink
+        : kind === "banner" || kind === "shield" || kind === "door" || kind === "lantern" ? blockInk : kind === "flask" ? Theme.c.ink
         : kind === "leaf" ? "#ffffff" : kind === "tag" || kind === "plank" ? Theme.c.ink : kind === "amber" ? "#3a2006"
-        : kind === "barrel" ? "#f0e6d2" : kind === "fish" ? onBlock : kind === "sail" || kind === "ice" ? Theme.c.ink
+        : kind === "barrel" ? "#f0e6d2" : kind === "fish" ? blockInk : kind === "sail" || kind === "ice" ? Theme.c.ink
         : kind === "donut" ? "#3a1a0a" : kind === "mug" || kind === "folder" || kind === "mirror" ? Theme.c.ink
-        : kind === "sunset" ? "#2a1a0a" : kind === "visor" ? Theme.c.ink : kind === "balloon" ? onBlock : kind === "pan" ? "#fff4e8" : block
+        : kind === "sunset" ? "#2a1a0a" : kind === "visor" ? Theme.c.ink : kind === "balloon" ? blockInk : kind === "pan" ? "#fff4e8" : block
     readonly property real fit: kind === "ring" ? 0.72 : kind === "party" || kind === "sign" || kind === "panel" ? 0.8 : kind === "crate" ? 0.74 : kind === "circuit" ? 0.86
         : kind === "porthole" ? 0.66 : kind === "deck" || kind === "towel" ? 0.76 : kind === "key" || kind === "nest" ? 0.7
         : kind === "bulbs" || kind === "slime" ? 0.74 : kind === "collar" ? 0.56 : kind === "portrait" ? 0.68 : kind === "dish" ? 0.64
