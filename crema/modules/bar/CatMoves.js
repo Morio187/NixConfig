@@ -16,6 +16,7 @@ const rest = {
     fa: 0, fb: 0, feet: 0, feetO: 1,               // the front paws under the chin
     tailUp: 0, tail: 0, flick: 0,                  // raised tail and its swing; the curled tip's lift
     stand: 0, stride: 0, gallop: false,            // up on four legs, their swing in degrees; front and back pairs together
+    gait: 0, gaitLen: 7,                           // procedural legs (CafeCat): on for a walk, swung by the distance covered, gaitLen a step
     free: false,                                   // hanging off the rim, below it, where the clipper would cut it
     poke: "", pokeR: 0,                            // a thing on the bar it is touching (see spots in Bar.qml), and how far that tilts
     p1: "", p1x: 0, p1y: 0, p1r: 0, p1s: 1, p1o: 0, p1f: 1, // two props, see propLayers; f -1 flips one
@@ -174,24 +175,30 @@ const special = {
 // pace: [ms a step, px a step, the legs' swing, bob]. A step swings a 6.5 px leg from -swing to +swing, so its foot
 // travels 13·sin(swing) px: the step length matches it and the feet stay put. The run is a gallop: the body
 // stretches and gathers, which carries it further than the legs alone.
-const paces = { sneak: [160, 3.5, 16, 0.2], walk: [110, 5.5, 25, 0.5], trot: [90, 7, 33, 0.8], run: [70, 12, 45, 1.5] };
+// A real cat walks about 1.4 body lengths a second, trots 2.5 and gallops 5; with legs this short that means a
+// slower cadence and longer swings than before (each step's length still equals the foot's travel, so no sliding).
+const paces = { sneak: [220, 4, 18, 0.2], walk: [160, 7, 33, 0.5], trot: [120, 9.5, 47, 0.8], run: [90, 14, 45, 1.5] };
 const mouthX = f => f > 0 ? 3.5 : 26.5;
 // stands, turns the way it goes and walks from one bx to another; a carried prop p rides in its mouth
 function go(from, to, pace, p) {
     const [d, len, sw, bob] = paces[pace ?? "walk"], g = pace === "run";
     const n = Math.max(1, Math.round(Math.abs(to - from) / len));
     const f = to < from ? 1 : -1;
-    const s = [{ d: 120, face: f, stand: 1, tailUp: 1, hy: -1, by: -1.5, gallop: g }];
+    // a crouch before it gets up, then it gathers speed over the first two steps and slows over the last two;
+    // the head rides against the body's bob and the tail swings with the steps
+    const s = [{ d: 120, sy: 0.96, by: 0.3, hy: 0.3 }, { d: 140, face: f, stand: 1, tailUp: 1, hy: -1, by: -1.5, gallop: g, gait: g ? 0 : 1, gaitLen: len }];
+    const ramp = i => i === 1 || i === n ? 1.35 : i === 2 || i === n - 1 ? 1.15 : 1;
     for (let i = 1; i <= n; i++) {
-        const o = { d, e: "lin", bx: from + (to - from) * i / n, stride: i % 2 ? sw : -sw, by: -1.5 - (i % 2 ? bob : 0) };
-        if (g) // stretched out in the air, gathered on landing
+        const o = { d: Math.round(d * (n > 3 ? ramp(i) : 1)), e: "lin", bx: from + (to - from) * i / n, by: -1.5 - (i % 2 ? bob : 0),
+            hy: -1 + (i % 2 ? bob * 0.45 : -bob * 0.2), tail: (i % 2 ? 1 : -1) * (g ? 3 : 7) };
+        if (g) // stretched out in the air, gathered on landing (the gallop keeps its keyed swing)
             Object.assign(o, { stride: i % 2 ? sw : -sw * 0.6, sx: i % 2 ? 1.08 : 0.95 });
         s.push(o);
     }
-    s.push({ d: 120, stride: 0, by: -1.5, sx: 1 });
+    s.push({ d: 160, stride: 0, gait: 0, by: -1.5, sx: 1, hy: -1, tail: 0 });
     if (p)
         for (const o of s) {
-            o[p + "x"] = (o.bx ?? (o === s[0] ? from : to)) + mouthX(f);
+            o[p + "x"] = (o.bx ?? (o === s[0] || o === s[1] ? from : to)) + mouthX(f);
             o[p + "y"] = 12.5 + o.by;
         }
     if (g)

@@ -110,6 +110,22 @@ Item {
     property real stride: 0
     property real wing: 0 // a winged skin's wings, swung up and down
     property bool gallop: false
+    // which way the legs are swinging and how far they go this walk: the leg swinging forward lifts its paw
+    // procedural walk: the legs swing on a sine of the distance covered, so the paws stay planted at any speed
+    property real gait: 0
+    property real gaitLen: 7
+    Behavior on gait { Move {} }
+    readonly property real phase: -bx * face * Math.PI / gaitLen
+    readonly property real gaitSwing: Math.asin(Math.min(1, gaitLen / 13)) * 180 / Math.PI
+    property real strideWas: 0
+    property int strideDir: 0
+    property real strideAmp: 1
+    onStrideChanged: {
+        if (stride !== strideWas)
+            strideDir = stride > strideWas ? 1 : -1;
+        strideWas = stride;
+        strideAmp = Math.max(stand > 0.5 ? strideAmp : 1, Math.abs(stride));
+    }
     property bool free: false // off the rim, hanging below it: the clipper lets it be seen there
     property string poke: ""
     property real pokeR: 0
@@ -759,13 +775,16 @@ Item {
                     x: modelData.x
                     y: 12.5
                     width: 2.4
-                    height: 6.5 * root.stand
+                    // swinging forward (its rotation growing) the paw comes up off the glass, most at mid-swing; planted it is full length
+                    readonly property real lift: root.gait > 0.01 ? 0.3 * root.gait * Math.max(0, modelData.s * Math.cos(root.phase))
+                        : (root.gallop ? modelData.g : modelData.s) * root.strideDir > 0 ? 0.28 * (1 - Math.min(1, Math.pow(root.stride / root.strideAmp, 2))) : 0
+                    height: 6.5 * root.stand * (1 - lift)
                     radius: 1.2
                     color: modelData.c
                     antialiasing: true
                     visible: root.stand > 0.02
                     transformOrigin: Item.Top
-                    rotation: (root.gallop ? modelData.g : modelData.s) * root.stride
+                    rotation: root.gallop ? modelData.g * root.stride : modelData.s * (root.stride + root.gait * root.gaitSwing * Math.sin(root.phase))
                     Rectangle { // a sock
                         y: parent.height - height
                         width: parent.width
