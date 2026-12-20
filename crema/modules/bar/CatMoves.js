@@ -839,8 +839,11 @@ const extra = {};
     { n: "high five", s: [{ d: 200, eyes: "open", hy: -0.5 }, { d: 0, paw: 170, reach: 6, pawX: 1, pawO: 1 }, { d: 200, paw: 185, eyes: "happy", h: 400 }, put("p1", "sparkle", 0, 3, 0.3),
         { d: 120, p1o: 1, p1s: 0.8, p1r: 45 }, { d: 200, p1o: 0, p1s: 1.1, p1r: 90 }, { d: 200, paw: 120, reach: 8 }, { d: 0, pawO: 0, hy: 0, h: 300 }] },
     { n: "waves its tail", s: [{ d: 200, eyes: "happy", tailUp: 1 }].concat(R(4, [{ d: 200, tail: 30, flick: 6 }, { d: 200, tail: -20, flick: -4 }]), [{ d: 200, tail: 0, flick: 0, tailUp: 0, h: 300 }]) },
-    { n: "somersault", s: [{ d: 200, eyes: "wide", stand: 1, by: -1.5, sy: 0.9 }, { d: 120, by: -3, sy: 1.05, rot: -120, eyes: "shut", e: "lin" }, { d: 120, rot: -240, e: "lin" },
-        { d: 120, rot: -360, by: -1.5, e: "lin" }, { d: 0, rot: 0 }, { d: 120, sy: 0.9, by: 0, stand: 0 }, { d: 120, sy: 1, eyes: "happy", h: 400 }] },
+    { n: "somersault", s: [{ d: 200, eyes: "wide", stand: 1, by: -1.5, sy: 0.9 }, 
+        // curled (sx 0.62), every 60° lifted as if it turned about its middle, so its back never sinks under the rim
+        { d: 60, rot: -60, by: -8.1, sx: 0.62, sy: 1, eyes: "shut", e: "lin" }, { d: 60, rot: -120, by: -16.1, e: "lin" },
+        { d: 60, rot: -180, by: -16, e: "lin" }, { d: 60, rot: -240, by: -16.1, e: "lin" }, { d: 60, rot: -300, by: -8.1, e: "lin" },
+        { d: 60, rot: -360, by: -1.5, sx: 1, e: "lin" }, { d: 0, rot: 0 }, { d: 120, sy: 0.9, by: 0, stand: 0 }, { d: 120, sy: 1, eyes: "happy", h: 400 }] },
     { n: "balances a bean", s: [{ d: 200, eyes: "open", hy: -1, hr: -12, lookY: -1 }, put("p1", "bean", 1, 3, 0.5), { d: 200, p1o: 1, h: 200 }]
         .concat(R(3, [{ d: 200, hx: -0.6, p1x: 0.2, p1r: -20 }, { d: 200, hx: 0.6, p1x: 1.8, p1r: 20 }]), [{ d: 200, hx: 0, p1x: 1, p1r: 0, eyes: "happy", h: 400 }, gone("p1", 1, 2, 200), { d: 200, hy: 0, hr: 0, lookY: 0 }]) },
     { n: "juggles beans", s: [{ d: 200, eyes: "open", lookY: -1, stand: 1, by: -1.5 }, put("p1", "bean", 2, 12, 0.5), put("p2", "bean", 6, 12, 0.5)]
@@ -1207,6 +1210,24 @@ function check() {
                 if (k === "bx" && m.r && (s.bx < -m.r - 16 || s.bx > 4))
                     bad.push(m.n + ": bx " + s.bx);
             }
+    // a tilted body turns about the foot of its box (CafeCat: origin 15, 16), so a roll or a flop must lift it: no step
+    // tilted 45° or more may let the box's lowest corner pass the rim by more than 0.5
+    const dips = ["hangs off the front edge", "dunks into the coffee", "mouse dive"]; // over the edge or into something, on purpose
+    for (const m of all.concat(sized).filter(m => !dips.includes(m.n.split(" @")[0]))) {
+        let rot = 0, sx = 1, sy = 1, by = 0, stand = 0;
+        for (const s of m.s) {
+            rot = s.rot ?? rot; sx = s.sx ?? sx; sy = s.sy ?? sy; by = s.by ?? by; stand = s.stand ?? stand;
+            if (Math.abs(rot) < 45 || Math.abs(rot) % 360 === 0)
+                continue;
+            const t = rot * Math.PI / 180;
+            let low = -1e9;
+            for (const x of [-15 * sx, 15 * sx])
+                for (const y of [-16 * sy, 0])
+                    low = Math.max(low, x * Math.sin(t) + y * Math.cos(t));
+            if (low + by - 0.8 * stand > 0.5)
+                bad.push(m.n + ": rot " + rot + " sinks " + (low + by - 0.8 * stand).toFixed(1) + " under the rim");
+        }
+    }
     for (const l of level)
         if (!extra[l.n])
             bad.push("level " + l.lv + ": " + l.n);
