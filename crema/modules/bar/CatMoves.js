@@ -187,17 +187,17 @@ function go(from, to, pace, p) {
     // a crouch before it gets up, then it gathers speed over the first two steps and slows over the last two;
     // the head rides against the body's bob and the tail swings with the steps
     // getting up: a crouch, the front up first (the chest lifts, rump still down), then the rump
-    const s = [{ d: 120, sy: 0.96, by: 0.3, hy: 0.3 }, { d: 180, face: f, stand: 0.55, rot: -5, hy: -1, by: -0.6, tailUp: 1 },
+    const s = [{ d: 120, sy: 0.96, by: 0.3, hy: 0.3 }, { d: 180, face: f, stand: 0.55, rot: 5 * f, hy: -1, by: -0.6, tailUp: 1 },
         { d: 160, stand: 1, rot: 0, by: -1.5, gallop: g, gait: g ? 0 : 1, gaitLen: len }];
     const ramp = i => i === 1 || i === n ? 1.35 : i === 2 || i === n - 1 ? 1.15 : 1;
     for (let i = 1; i <= n; i++) {
         const o = { d: Math.round(d * (n > 3 ? ramp(i) : 1)), e: "lin", bx: from + (to - from) * i / n, by: -1.5 - (i % 2 ? bob : 0),
             hy: -1 + (i % 2 ? bob * 0.45 : -bob * 0.2), tail: (i % 2 ? 1 : -1) * (g ? 3 : 7) };
         if (g) // stretched out in the air, gathered on landing (the gallop keeps its keyed swing)
-            Object.assign(o, { stride: i % 2 ? sw : -sw * 0.6, sx: i % 2 ? 1.08 : 0.95 });
+            Object.assign(o, { stride: i % 2 ? sw : -sw * 0.6, sx: i % 2 ? 1.08 : 0.95, rot: (i % 2 ? 3 : -2) * f }); // nose up stretched out, down gathered
         s.push(o);
     }
-    s.push({ d: 160, stride: 0, gait: 0, by: -1.5, sx: 1, hy: -1, tail: 0 });
+    s.push({ d: 160, stride: 0, gait: 0, by: -1.5, sx: 1, rot: 0, hy: -1, tail: 0 });
     if (p)
         for (const o of s) {
             o[p + "x"] = (o.bx ?? (o === s[0] || o === s[1] || o === s[2] ? from : to)) + mouthX(f);
@@ -281,10 +281,13 @@ const big = [
             wig(x + 8), pounce(x - 6), flight("p1", [[x - 14, 2, -1, -1], [x - 20, 3, -1, -1]], 1), [gone("p1", x - 30, 1), { d: 200, eyes: "open", look: 0, h: 400 }, { d: 200, face: -1, h: 300 }, { d: 200, face: 1 }]);
     } },
     { n: "the big leap", s: r => {
-        const a = of(r, 0.25), b = of(r, 0.8);
+        const a = of(r, 0.25), b = of(r, 0.8), f = b < a ? 1 : -1; // f: its facing, a positive turn times f lifts the nose
         return [{ d: 0, eyes: "open" }].concat(go(0, a), [{ d: 200, sy: 0.85, by: -0.5, eyes: "slit", look: -1 }], wig(a),
-            [{ d: 200, bx: (a + b) / 2, by: -2, rot: 4, stride: 40, sx: 1.2, sy: 0.9, e: "lin" }, { d: 200, bx: b, by: -1, rot: -4, stride: -30, e: "lin" },
-                put("p2", "dust", b + 15, 14, 0.6), { d: 120, by: -1.5, rot: 0, stride: 0, sx: 1, sy: 1, p2o: 1, p2s: 1.2, p2y: 13, eyes: "happy" }, gone("p2", b + 15, 11, 280), { d: 200, tail: -10, h: 900 }]);
+            // it springs, rises nose up slowing, falls nose down speeding up, lands on its front paws and gives
+            [{ d: 90, sy: 1.06, sx: 0.96, by: -1, rot: 4 * f }, { d: 240, bx: (a + b) / 2, by: -4.6, rot: 7 * f, stride: 40, sx: 1.15, sy: 0.92, e: "out" },
+                { d: 240, bx: b, by: -1.2, rot: -6 * f, stride: -30, sx: 1.05, sy: 0.96, e: "in" },
+                put("p2", "dust", b + 15, 14, 0.6), { d: 110, by: -0.6, rot: -2 * f, stride: 0, sx: 1.1, sy: 0.86, p2o: 1, p2s: 1.2, p2y: 13, eyes: "squint" },
+                { d: 260, by: -1.5, rot: 0, sx: 1, sy: 1, eyes: "happy", e: "over" }, gone("p2", b + 15, 11, 280), { d: 200, tail: -10, h: 900 }]);
     } },
     { n: "whack-a-mole", s: r => {
         const s = [{ d: 280, by: 13, e: "in", eyes: "open" }];
