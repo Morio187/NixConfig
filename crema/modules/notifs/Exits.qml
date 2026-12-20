@@ -11,7 +11,8 @@ QtObject {
     function pick(sig: string): Transition {
         return ({ lineclear: lineClear, rain: rainOut, bump: bump, mine: mine, capture: capture, chomp: chomp, dash: dash,
             derez: derez, flicker: flicker, portal: portal, jump: jump, compact: compact,
-            lightspeed: lightspeed, choke: choke, beam: beam, floatoff: floatOff, wheeze: wheeze })[sig] ?? slideOut;
+            lightspeed: lightspeed, choke: choke, beam: beam, floatoff: floatOff, wheeze: wheeze,
+            flip: flipUnder, snap: snap, passthrough: passThrough, trap: trap, curtain: curtain })[sig] ?? slideOut;
     }
 
     // the house: slides right and fades
@@ -234,6 +235,56 @@ QtObject {
             NumberAnimation { property: "opacity"; to: 0.15; duration: Theme.pace * 60; easing.type: Easing.InOutSine }
             NumberAnimation { property: "opacity"; to: 0.45; duration: Theme.pace * 50; easing.type: Easing.InOutSine }
             NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 50; easing.type: Easing.InOutSine }
+        }
+    }
+    // The other side: it flips upside down, as if pulled through the floor, and goes under
+    readonly property Transition flipUnder: Transition {
+        ParallelAnimation {
+            NumberAnimation { property: "squash"; to: -1; duration: Theme.pace * 220; easing.type: Easing.InOutQuad }
+            NumberAnimation { property: "fall"; to: 24; duration: Theme.pace * 220; easing.type: Easing.InQuad }
+            NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 220; easing.type: Easing.InQuart }
+        }
+    }
+    // Woe: a pause, unimpressed; then a single curt snap to the side
+    readonly property Transition snap: Transition {
+        SequentialAnimation {
+            PauseAnimation { duration: Theme.pace * 140 }
+            ParallelAnimation {
+                NumberAnimation { property: "slide"; to: 40; duration: Theme.pace * 90; easing.type: Easing.InCubic }
+                NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 90; easing.type: Easing.InCubic }
+            }
+        }
+    }
+    // Ghost tour: it goes thin and drifts on sideways through the wall
+    readonly property Transition passThrough: Transition {
+        SequentialAnimation {
+            NumberAnimation { property: "opacity"; to: 0.4; duration: Theme.pace * 90; easing.type: Easing.OutSine }
+            ParallelAnimation {
+                NumberAnimation { property: "slide"; to: 60; duration: Theme.pace * 180; easing.type: Easing.InOutSine }
+                NumberAnimation { property: "fall"; to: -6; duration: Theme.pace * 180; easing.type: Easing.InOutSine }
+                NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 180; easing.type: Easing.InSine }
+            }
+        }
+    }
+    // Slime green: caught in a flash, then pulled down into a trap, narrowing as it goes in
+    readonly property Transition trap: Transition {
+        SequentialAnimation {
+            PropertyAction { property: "clearing"; value: 0.8 }
+            PauseAnimation { duration: Theme.pace * 50 }
+            PropertyAction { property: "clearing"; value: 0.3 }
+            ParallelAnimation {
+                NumberAnimation { property: "stretch"; to: 0.1; duration: Theme.pace * 180; easing.type: Easing.InQuad }
+                NumberAnimation { property: "squash"; to: 0.3; duration: Theme.pace * 180; easing.type: Easing.InQuad }
+                NumberAnimation { property: "fall"; to: 50; duration: Theme.pace * 180; easing.type: Easing.InQuad }
+            }
+            PropertyAction { property: "opacity"; value: 0 }
+        }
+    }
+    // Damn fine coffee: the curtains close on it, from both sides to the middle
+    readonly property Transition curtain: Transition {
+        SequentialAnimation {
+            NumberAnimation { property: "stretch"; to: 0; duration: Theme.pace * 240; easing.type: Easing.InOutQuad }
+            PropertyAction { property: "opacity"; value: 0 }
         }
     }
 }

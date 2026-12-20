@@ -146,6 +146,42 @@ TEXTURES = {
         "latte": svg(96, 96, '<path d="M8 8h80v80H8zM9 9v78h78V9zM22 22h52v52H22zM23 23v50h50V23zM34 34h28v28H34zM35 35v26h26V35z" fill="#1d3f9a" fill-opacity=".07" fill-rule="evenodd"/>'),
         "espresso": svg(96, 96, '<path d="M8 8h80v80H8zM9 9v78h78V9zM22 22h52v52H22zM23 23v50h50V23zM34 34h28v28H34zM35 35v26h26V35z" fill="#6a8ad8" fill-opacity=".09" fill-rule="evenodd"/>'),
     },
+    # ---- spooky ----
+    # The other side: motes adrift, never in rows
+    "spores": {
+        "latte": svg(40, 40, '<path d="M5 7h1v1H5zM29 3h1v1h-1zM17 21h2v1h-2zM34 27h1v1h-1zM9 33h1v1H9zM24 36h1v1h-1z" fill="#231a16" fill-opacity=".1"/>'),
+        "espresso": svg(40, 40, '<path d="M5 7h1v1H5zM29 3h1v1h-1zM17 21h2v1h-2zM34 27h1v1h-1zM9 33h1v1H9zM24 36h1v1h-1z" fill="#ffc8b0" fill-opacity=".14"/>'),
+    },
+    # The other side's trim: a wire strung with coloured bulbs
+    "lights": {
+        "latte": svg(30, 8, '<path d="M0 1h30v1H0z" fill="#231a16" fill-opacity=".5"/><path d="M4 2h2v4H4z" fill="#d0302a"/><path d="M14 2h2v4h-2z" fill="#c89400"/><path d="M24 2h2v4h-2z" fill="#1a8ab8"/>'),
+        "espresso": svg(30, 8, '<path d="M0 1h30v1H0z" fill="#5a2a28"/><path d="M4 2h2v4H4z" fill="#ff4a3a"/><path d="M14 2h2v4h-2z" fill="#ffd23a"/><path d="M24 2h2v4h-2z" fill="#3ad0ff"/>'),
+    },
+    # Woe: a fine pinstripe
+    "pinstripe": {
+        "latte": svg(10, 4, '<rect width="1" height="4" fill="#101012" fill-opacity=".05"/>'),
+        "espresso": svg(10, 4, '<rect width="1" height="4" fill="#ffffff" fill-opacity=".04"/>'),
+    },
+    # Ghost tour: faded damask, a diamond with a dot inside
+    "damask": {
+        "latte": svg(24, 24, '<path d="M12 3l6 9-6 9-6-9zM12 7l-3 5 3 5 3-5z" fill="#5e2f8e" fill-opacity=".045" fill-rule="evenodd"/><rect x="11" y="11" width="2" height="2" fill="#5e2f8e" fill-opacity=".06"/>'),
+        "espresso": svg(24, 24, '<path d="M12 3l6 9-6 9-6-9zM12 7l-3 5 3 5 3-5z" fill="#c8a6ff" fill-opacity=".05" fill-rule="evenodd"/><rect x="11" y="11" width="2" height="2" fill="#c8a6ff" fill-opacity=".07"/>'),
+    },
+    # Slime green: a few blobs of goo, faint
+    "goo": {
+        "latte": svg(48, 48, '<path d="M8 10h4v3H8zM31 22h5v4h-5zM16 37h3v3h-3z" fill="#2e7a0a" fill-opacity=".07"/>'),
+        "espresso": svg(48, 48, '<path d="M8 10h4v3H8zM31 22h5v4h-5zM16 37h3v3h-3z" fill="#7aff3a" fill-opacity=".06"/>'),
+    },
+    # Slime green's trim: goo pooled along the foot, drips standing up out of it
+    "ooze": {
+        "latte": svg(20, 8, '<path d="M0 5h20v3H0zM3 2h3v3H3zM12 0h2v5h-2z" fill="#2e7a0a"/><path d="M4 2h1v1H4zM12 0h1v1h-1z" fill="#c8eaa8"/>'),
+        "espresso": svg(20, 8, '<path d="M0 5h20v3H0zM3 2h3v3H3zM12 0h2v5h-2z" fill="#7aff3a"/><path d="M4 2h1v1H4zM12 0h1v1h-1z" fill="#d8ffb8"/>'),
+    },
+    # Damn fine coffee: the folds of a heavy curtain
+    "drapes": {
+        "latte": svg(24, 8, '<path d="M2 0h3v8H2zM14 0h4v8h-4z" fill="#a8141e" fill-opacity=".05"/><path d="M8 0h2v8H8zM20 0h1v8h-1z" fill="#ffffff" fill-opacity=".4"/>'),
+        "espresso": svg(24, 8, '<path d="M2 0h3v8H2zM14 0h4v8h-4z" fill="#000000" fill-opacity=".3"/><path d="M8 0h2v8H8zM20 0h1v8h-1z" fill="#ff6a5a" fill-opacity=".05"/>'),
+    },
 }
 
 

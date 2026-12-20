@@ -171,6 +171,7 @@ Row {
                 kind: Theme.world.pip
                 focused: tap.focused
                 occupied: tap.occupied
+                index: tap.index
             }
 
             CoffeeIcon {

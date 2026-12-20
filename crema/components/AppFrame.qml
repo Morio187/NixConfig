@@ -12,6 +12,9 @@ import qs.theme
 //   porthole a round window, bolted (Hyperspace)                  deck    a black panel with a row of buttons (Dark side)
 //   key     a console key, a bar of the app's colour on top (Final frontier)
 //   towel   a towel with a stripe and a fringe (Towel day)        nest    squares inside squares (Police box)
+//   bulbs   a dark tile under a wire of three lit bulbs (The other side)
+//   collar  a black tile with a white collar (Woe)                portrait a gilded frame round a dark canvas (Ghost tour)
+//   slime   a tile with goo dripping from its top (Slime green)   dish    a round dish with a rim (Damn fine coffee)
 Item {
     id: root
 
@@ -21,9 +24,11 @@ Item {
     readonly property color onBlock: block.hslLightness > 0.55 ? "#15122b" : "#ffffff"
     readonly property color ink: kind === "block" || kind === "rivet" ? onBlock : kind === "screen" ? Theme.c.accent : kind === "ring" ? "#ffffff"
         : kind === "panel" || kind === "crate" || kind === "towel" ? Theme.c.ink : kind === "plate" && !Theme.dark ? Qt.darker(block, 1.7)
-        : kind === "nest" ? Theme.c.accent : block
+        : kind === "nest" ? Theme.c.accent : kind === "collar" ? "#f2f2f2" : kind === "dish" ? Theme.c.ink : block
     readonly property real fit: kind === "ring" ? 0.72 : kind === "party" || kind === "sign" || kind === "panel" ? 0.8 : kind === "crate" ? 0.74 : kind === "circuit" ? 0.86
-        : kind === "porthole" ? 0.66 : kind === "deck" || kind === "towel" ? 0.76 : kind === "key" || kind === "nest" ? 0.7 : 1
+        : kind === "porthole" ? 0.66 : kind === "deck" || kind === "towel" ? 0.76 : kind === "key" || kind === "nest" ? 0.7
+        : kind === "bulbs" || kind === "slime" ? 0.74 : kind === "collar" ? 0.56 : kind === "portrait" ? 0.68 : kind === "dish" ? 0.64 : 1
+    readonly property real lower: kind === "collar" ? 0.14 : 0 // how far below the middle the glyph sits, of the tile's height
     readonly property int u: Math.max(1, Math.round(width / 12)) // one cell of the tile
 
     // block, rivet, screen, maze: a square body
@@ -283,6 +288,110 @@ Item {
             border.width: 1
             border.color: Theme.c.brass
             opacity: 1 - index * 0.2
+        }
+    }
+
+    // bulbs: a dark tile, a wire across its top with three bulbs, the middle one in the app's colour
+    Rectangle {
+        visible: root.kind === "bulbs"
+        anchors.fill: parent
+        radius: Theme.r(3)
+        color: Theme.dark ? "#1a0c0f" : "#2a1e1a"
+        Rectangle { y: root.u; width: parent.width; height: 1; color: Theme.dark ? "#5a2a28" : "#8a6a5a" }
+        Repeater {
+            model: root.kind === "bulbs" ? 3 : 0
+            Rectangle {
+                x: root.width * (0.2 + index * 0.3) - width / 2
+                y: root.u
+                width: root.u * 1.2
+                height: root.u * 1.6
+                radius: width / 2
+                color: index === 1 ? root.block : [Theme.world.pieces[0] ?? root.block, Theme.world.pieces[1] ?? root.block, Theme.world.pieces[2] ?? root.block][index]
+            }
+        }
+    }
+
+    // collar: a black square, a white collar folded down from its top edge
+    Rectangle {
+        visible: root.kind === "collar"
+        anchors.fill: parent
+        color: "#101012"
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a40" : "#101012"
+        Item { // below a black neckline, a round collar's two flaps
+            y: root.u * 1.5
+            width: parent.width
+            height: parent.height - y
+            clip: true
+            Repeater {
+                model: root.kind === "collar" ? 2 : 0
+                Rectangle { // each flap: a white disc, its top half hidden under the neckline
+                    width: root.width * 0.4
+                    height: width
+                    radius: width / 2
+                    x: index ? root.width / 2 + root.u * 0.2 : root.width / 2 - width - root.u * 0.2
+                    y: -height / 2
+                    color: "#f2f2f2"
+                }
+            }
+        }
+    }
+
+    // portrait: a gilded frame, a dark canvas inside it
+    Rectangle {
+        visible: root.kind === "portrait"
+        anchors.fill: parent
+        radius: Theme.r(1)
+        color: Theme.dark ? "#0c0812" : "#2a2036"
+        border.width: Math.max(2, root.u * 1.2)
+        border.color: Theme.world.pieces[2] ?? Theme.c.brass
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: parent.border.width
+            color: "transparent"
+            border.width: 1
+            border.color: Qt.darker(Theme.world.pieces[2] ?? Theme.c.brass, 1.6)
+        }
+    }
+
+    // slime: a tile in the app's colour with goo running down from its top
+    Rectangle {
+        visible: root.kind === "slime"
+        anchors.fill: parent
+        radius: width * 0.28
+        color: Theme.c.raised
+        border.width: Math.max(1, root.u / 2)
+        border.color: Theme.c.accent
+        clip: true
+        Rectangle { width: parent.width; height: root.u * 1.6; color: Theme.c.accent }
+        Repeater {
+            model: root.kind === "slime" ? 3 : 0
+            Rectangle {
+                x: root.width * [0.18, 0.5, 0.74][index]
+                y: 0
+                width: root.u * 1.3
+                height: root.u * [3, 4.2, 2.6][index]
+                radius: width / 2
+                color: Theme.c.accent
+            }
+        }
+    }
+
+    // dish: a round dish with a rim, the food in the middle
+    Rectangle {
+        visible: root.kind === "dish"
+        anchors.fill: parent
+        radius: width / 2
+        color: Theme.c.raised
+        border.width: Math.max(1, root.u * 0.8)
+        border.color: Theme.c.brass
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: root.u * 1.6
+            radius: width / 2
+            color: "transparent"
+            border.width: 1
+            border.color: Theme.c.sunken
         }
     }
 }

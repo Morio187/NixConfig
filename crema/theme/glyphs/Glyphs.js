@@ -39,6 +39,13 @@ sets.saber = look("blocks", "blade");
 sets.console = look("blocks", "bead");
 sets.guide = look("blocks", "stitch");
 sets.pane = look("blocks", "pane");
+// spooky: The other side's string of bulbs, Woe's lace, Ghost tour's soft puffs, Slime green's drips,
+// Damn fine coffee's lattice crust
+sets.bulbs = look("blocks", "bulb");
+sets.lace = look("blocks", "lace");
+sets.puff = look("blocks", "puff");
+sets.slime = look("blocks", "drip");
+sets.lattice = look("blocks", "lattice");
 
 // render styles. smooth: drawn antialiased at any scale; stroke: outline width in cells.
 var styles = {
@@ -59,7 +66,11 @@ var styles = {
     seam: { smooth: false }, // each row a strip with a seam above and below: wall panels
     chamfer: { smooth: true }, // each run a bar with its corners cut off: stamped metal
     blade: { smooth: true }, // each run a thin bar with round ends: a lit blade
-    pane: { smooth: true, stroke: 0.16 } // each cell a small framed window pane
+    pane: { smooth: true, stroke: 0.16 }, // each cell a small framed window pane
+    bulb: { smooth: true }, // a dot per cell, big and small by turns: a string of lights
+    lace: { smooth: true, stroke: 0.2 }, // a ring per cell: lace, a doily
+    puff: { smooth: true }, // overlapping round cells: smoke, a soft ghostly mass
+    lattice: { smooth: true } // strips woven across and down: a pie's lattice crust
 };
 
 var cache = {};
@@ -150,6 +161,20 @@ function shape(set, name) {
             each(function (x, y) {
                 stroke += "M" + f(x + 0.14) + " " + f(y + 0.14) + "H" + f(x + 0.86) + "V" + f(y + 0.86) + "H" + f(x + 0.14) + "Z";
                 fill += rect(x + 0.34, y + 0.34, 0.32, 0.32);
+            });
+        else if (kind === "bulb")
+            each(function (x, y) { var r = (x + y) % 2 ? 0.3 : 0.44; fill += pill(x + 0.5 - r, y + 0.5 - r, 2 * r, 2 * r); });
+        else if (kind === "lace")
+            each(function (x, y) {
+                stroke += "M" + f(x + 0.85) + " " + f(y + 0.5) + "A0.35 0.35 0 1 1 " + f(x + 0.15) + " " + f(y + 0.5) + "A0.35 0.35 0 1 1 " + f(x + 0.85) + " " + f(y + 0.5) + "Z";
+            });
+        else if (kind === "puff")
+            each(function (x, y) { fill += pill(x - 0.12, y - 0.12, 1.24, 1.24); });
+        else if (kind === "lattice")
+            each(function (x, y) {
+                fill += rect(x, y + 0.3, on(x + 1, y) ? 1 : 0.7, 0.4);
+                if (on(x, y + 1) || !on(x - 1, y) && !on(x + 1, y))
+                    fill += rect(x + 0.3, y, 0.4, 1);
             });
         else if (kind === "tile")
             each(function (x, y) { fill += rect(x + 0.08, y + 0.08, 0.84, 0.84); });

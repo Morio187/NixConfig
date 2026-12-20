@@ -10,6 +10,9 @@ import qs.components
 // sprout: a scrap cube that grows a sprout on the focused table. star: a four-point star, big and gold when focused.
 // blade: a hilt whose blade is lit full on the focused table, short on a busy one. pill: a console pill bar.
 // towel: a folded towel, striped when busy. nest: squares inside squares, one more for each step in.
+// bulb: a light bulb on the wire, lit in its own colour when busy, bright when focused. candle: a candle, a flame
+// on the focused table. ghost: a little sheet ghost, solid when focused, faint when busy. drop: a drop of goo.
+// cherry: a cherry on its stem, a pair on the focused table.
 // The focused one moves once as it takes focus (the coin hops, the ring spins, the bar fills), never on its own after.
 Item {
     id: root
@@ -25,6 +28,8 @@ Item {
     implicitHeight: 14
 
     onFocusedChanged: if (focused) (kind === "ring" || kind === "star" ? spin : hop).restart()
+    // which bulb colour a table gets, so a row of tables reads as a string of lights
+    property int index: 0
     SequentialAnimation {
         id: hop
         Anim { target: shift; property: "y"; from: 0; to: root.kind === "coin" ? -5 : 0; duration: Theme.anim.fast / 2 }
@@ -285,5 +290,64 @@ Item {
             border.width: 1
             border.color: root.focused ? Theme.c.accent : root.occupied ? Theme.c.ink : root.empty
         }
+    }
+
+    // bulb: a round bulb on a short cap
+    Item {
+        visible: root.kind === "bulb"
+        anchors.fill: parent
+        readonly property color lit: Theme.world.pieces[root.index % Math.max(1, Theme.world.pieces.length)] ?? Theme.c.accent
+        Rectangle { x: 5; y: 1; width: 4; height: 3; color: Theme.c.inkSoft; antialiasing: false }
+        Rectangle {
+            x: 3; y: 3
+            width: 8; height: 10
+            radius: 4
+            color: root.focused || root.occupied ? parent.lit : "transparent"
+            opacity: root.focused ? 1 : 0.6
+            border.width: root.focused || root.occupied ? 0 : 1
+            border.color: root.empty
+        }
+    }
+
+    // candle: a stub of candle, a flame on the focused table
+    Item {
+        visible: root.kind === "candle"
+        anchors.fill: parent
+        Rectangle { x: 5; y: 6; width: 4; height: 8; color: root.focused || root.occupied ? Theme.c.ink : "transparent"; border.width: 1; border.color: root.focused || root.occupied ? Theme.c.ink : root.empty; antialiasing: false }
+        Rectangle { visible: root.focused; x: 5.5; y: 0; width: 3; height: 5; radius: 1.5; color: "#ffc24a" }
+    }
+
+    // ghost: a round head, a straight hem with two notches
+    Item {
+        visible: root.kind === "ghost"
+        anchors.centerIn: parent
+        width: root.focused ? 12 : 10
+        height: root.focused ? 13 : 11
+        opacity: root.focused ? 1 : root.occupied ? 0.6 : 0.3
+        Rectangle { width: parent.width; height: parent.height - 2; radius: width / 2; color: root.focused || root.occupied ? Theme.c.accent : root.empty }
+        Rectangle { y: parent.height / 2; width: parent.width; height: parent.height / 2 - 2; color: root.focused || root.occupied ? Theme.c.accent : root.empty }
+        Repeater {
+            model: root.kind === "ghost" ? 3 : 0
+            Rectangle { x: index * (parent.width - 3) / 2; y: parent.height - 3; width: 3; height: 3; color: root.focused || root.occupied ? Theme.c.accent : root.empty }
+        }
+    }
+
+    // drop: a drop of goo, its point up
+    Item {
+        visible: root.kind === "drop"
+        anchors.centerIn: parent
+        width: root.focused ? 11 : 9
+        height: width + 2
+        Rectangle { y: parent.height - parent.width; width: parent.width; height: width; radius: width / 2; color: root.focused || root.occupied ? Theme.c.accent : "transparent"; border.width: root.focused || root.occupied ? 0 : 1; border.color: root.empty }
+        Rectangle { x: parent.width / 2 - 2; y: 0; width: 4; height: parent.height / 2; radius: 2; color: root.focused || root.occupied ? Theme.c.accent : root.empty }
+    }
+
+    // cherry: one cherry on a stem; a pair on the focused table
+    Item {
+        visible: root.kind === "cherry"
+        anchors.fill: parent
+        Rectangle { x: 2; y: 7; width: 7; height: 7; radius: 3.5; color: root.focused || root.occupied ? Theme.c.cherry : "transparent"; border.width: root.focused || root.occupied ? 0 : 1; border.color: root.empty }
+        Rectangle { visible: root.focused; x: 7; y: 6; width: 7; height: 7; radius: 3.5; color: Theme.c.cherry }
+        Rectangle { x: 6; y: 1; width: 1.5; height: 7; rotation: 20; color: root.focused || root.occupied ? Theme.c.sage : root.empty }
     }
 }

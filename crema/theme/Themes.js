@@ -138,7 +138,7 @@ for (const [id, name, price, about, h, c, ph, x] of brewed)
 // edge: how a ticket ends ("zig" torn teeth, "crenel" square teeth, "tractor" a straight cut with feed holes,
 // "straight" a plain cut).
 // shadow: "soft" (blurred, the house) or "hard" (a flat offset block). press: "dip" (shrinks) or "drop" (sinks 2 px).
-// enter: how panels arrive (Arrive.qml: pop, crt, slide, unfurl, warp, dash, drop, rez, portal, door, sweep). frame: what an app's tile sits
+// enter: how panels arrive (Arrive.qml: pop, crt, slide, unfurl, warp, dash, drop, rez, portal, door, sweep, flip). frame: what an app's tile sits
 // in (AppFrame.qml). trim: "double" (a second line inside every popup's edge) or a strip along its foot
 // (theme/textures/<trim>-latte.svg…). slant: headings in italic. weight: the headings' weight (0 = the face's own).
 // pip: the bar's workspace marker ("" a bean, "piece" a falling piece, or a WorldPip.qml kind).
@@ -251,7 +251,37 @@ const worlds = {
     policebox: { round: 0.3, border: 2, solid: true, display: "IBM Plex Sans Condensed", ui: "Spectral", caps: true, track: 2, weight: 600,
         texture: "recede", glyphs: "pane", cursor: "nest", signature: "wheeze", edge: "straight", shadow: "hard",
         trim: "double", frame: "nest", pip: "nest",
-        pieces: ["#ffe08a", "#3a64d8", "#f0f2fa", "#6a8ad8", "#ff6a6a", "#6ad08a"] }
+        pieces: ["#ffe08a", "#3a64d8", "#f0f2fa", "#6a8ad8", "#ff6a6a", "#6ad08a"] },
+    // ---- spooky ----
+    // the other side: an eighties paperback's red serif over typed case notes, motes adrift on every panel,
+    // a string of coloured lights under each popup and bulbs for icons; panels flip over, a ticket is pulled under
+    upsidedown: { round: 0.4, border: 1, solid: true, display: "Bodoni Moda", ui: "TT2020Base", caps: true, track: 3, weight: 700,
+        texture: "spores", glyphs: "bulbs", cursor: "bulbs", signature: "flip", enter: "flip", frame: "bulbs", trim: "lights",
+        pip: "bulb",
+        pieces: ["#ff4a3a", "#ffd23a", "#3ad0ff", "#5aff8a", "#ff8ad8", "#ffffff"] },
+    // black dress, white collar: square corners, pinstripes, a fine old face, lace icons, a candle for each table;
+    // nothing bounces, and a ticket is dismissed with a curt snap after a pause
+    woe: { round: 0, border: 1, solid: true, display: "Linden Hill", ui: "Junicode", caps: true, track: 3,
+        texture: "pinstripe", glyphs: "lace", cursor: "candle", signature: "snap", edge: "straight", frame: "collar",
+        trim: "double", pip: "candle",
+        pieces: ["#e8e8ec", "#101012", "#6a3a8a", "#8a1a24", "#9a9aa0"] },
+    // a haunted ballroom: glass stays glass, damask on the walls, italic display, gilded portrait frames and
+    // icons in soft puffs; a ticket drifts sideways through the wall and is gone
+    ghosttour: { display: "Cormorant", ui: "EB Garamond", slant: true, weight: 600,
+        texture: "damask", glyphs: "puff", cursor: "ghost", signature: "passthrough", frame: "portrait", trim: "double",
+        pip: "ghost",
+        pieces: ["#c8a6ff", "#7ae0c8", "#d8b04a", "#ff9ab8", "#9ac8ff", "#f0eaf6"] },
+    // slime: fat rounded panels, a brush-lettered display, goo pooled along every popup's foot, dripping icons;
+    // a ticket is caught in a flash and pulled down into a trap
+    slimer: { round: 1.6, border: 2, solid: true, display: "Knewave", ui: "Comfortaa",
+        texture: "goo", glyphs: "slime", cursor: "goo", signature: "trap", edge: "straight", enter: "drop", frame: "slime",
+        trim: "ooze", pip: "drop",
+        pieces: ["#7aff3a", "#ff7a1a", "#3ad0ff", "#ff3a5a", "#d8d8d8", "#ffd23a"] },
+    // a diner in a small town: heavy draped curtains, a soft heavy serif, lattice-crust icons on a dish, cherries
+    // for tables; panels open between the curtains and a ticket is closed behind them
+    cherrypie: { round: 0.6, border: 1, solid: true, display: "Fraunces", ui: "Goudy Bookletter 1911", weight: 800,
+        texture: "drapes", glyphs: "lattice", cursor: "pie", signature: "curtain", enter: "portal", frame: "dish", pip: "cherry",
+        pieces: ["#c8141e", "#2a1a12", "#f2e4c8", "#5a8a3a", "#e8a040", "#7a4a2a"] }
 };
 function worldOf(id) {
     return Object.assign({}, house, worlds[id] ?? {});
@@ -385,7 +415,42 @@ const own = {
                  brass: "#1d3f9a", cherry: "#b3261e", sage: "#2a7a3a" },
         espresso: { surface: "#0a1430", raised: "#12204a", sunken: "#060c1e", ink: "#f0f2fa", inkSoft: "#c6cce4", inkFaint: "#98a0c4",
                  accent: "#ffe08a", accentInk: "#1a1400", accentSoft: "#3a3418", liquid: "#3a64d8", foam: "#fff4c8",
-                 brass: "#2e4a9a", cherry: "#ff6a6a", sage: "#6ad08a" } }
+                 brass: "#2e4a9a", cherry: "#ff6a6a", sage: "#6ad08a" } },
+    upsidedown: {
+        latte: { surface: "#f2ece2", raised: "#faf6ee", sunken: "#e4dccd", ink: "#231a16", inkSoft: "#42332c", inkFaint: "#574740",
+                 accent: "#a82a14", accentInk: "#fff4ee", accentSoft: "#f2c4b4", liquid: "#b07a00", foam: "#ffffff",
+                 brass: "#8a6a5a", cherry: "#a82a14", sage: "#2a7a3a" },
+        espresso: { surface: "#0e0608", raised: "#1a0c0f", sunken: "#060203", ink: "#f4e8e4", inkSoft: "#d0bcb6", inkFaint: "#a08880",
+                 accent: "#ff4a2a", accentInk: "#200400", accentSoft: "#4a1208", liquid: "#ffd23a", foam: "#ffc8b0",
+                 brass: "#5a2a28", cherry: "#ff6a5a", sage: "#6ad08a" } },
+    woe: {
+        latte: { surface: "#f4f4f2", raised: "#ffffff", sunken: "#e2e2e0", ink: "#101012", inkSoft: "#2c2c30", inkFaint: "#444448",
+                 accent: "#101012", accentInk: "#ffffff", accentSoft: "#c8c8cc", liquid: "#4a2a6a", foam: "#ffffff",
+                 brass: "#2c2c30", cherry: "#8a1a24", sage: "#3a5a4a" },
+        espresso: { surface: "#0c0c0e", raised: "#18181b", sunken: "#050506", ink: "#f2f2f2", inkSoft: "#c4c4c8", inkFaint: "#95959b",
+                 accent: "#e8e8ec", accentInk: "#0c0c0e", accentSoft: "#2e2e33", liquid: "#6a3a8a", foam: "#ffffff",
+                 brass: "#3a3a40", cherry: "#c8505a", sage: "#7aa08a" } },
+    ghosttour: {
+        latte: { surface: "#efe8f2", raised: "#f8f4fa", sunken: "#e0d6e6", ink: "#1e1428", inkSoft: "#3c2e4a", inkFaint: "#52445e",
+                 accent: "#5e2f8e", accentInk: "#faf4ff", accentSoft: "#dcc8f0", liquid: "#1f7a6a", foam: "#ffffff",
+                 brass: "#9a7a3a", cherry: "#a8243a", sage: "#1f7a6a" },
+        espresso: { surface: "#150f1e", raised: "#20182c", sunken: "#0c0812", ink: "#f0eaf6", inkSoft: "#cbc0d8", inkFaint: "#9c90ac",
+                 accent: "#c8a6ff", accentInk: "#1a0c2a", accentSoft: "#3e2a5a", liquid: "#7ae0c8", foam: "#e8dcff",
+                 brass: "#8a7040", cherry: "#ff7a8a", sage: "#7ae0c8" } },
+    slimer: {
+        latte: { surface: "#eef3e6", raised: "#f8fbf2", sunken: "#dde6d0", ink: "#142010", inkSoft: "#2e3e28", inkFaint: "#42543c",
+                 accent: "#2e7a0a", accentInk: "#f4ffee", accentSoft: "#c8eaa8", liquid: "#c8501a", foam: "#ffffff",
+                 brass: "#6a7a5a", cherry: "#b3261e", sage: "#2e7a0a" },
+        espresso: { surface: "#0a120a", raised: "#132013", sunken: "#050a05", ink: "#eaf6e6", inkSoft: "#c0d4bc", inkFaint: "#90a68c",
+                 accent: "#7aff3a", accentInk: "#0e2004", accentSoft: "#234a10", liquid: "#ff7a1a", foam: "#d8ffb8",
+                 brass: "#3a5a2a", cherry: "#ff5a4a", sage: "#7aff3a" } },
+    cherrypie: {
+        latte: { surface: "#f6efe4", raised: "#fffaf2", sunken: "#e8decd", ink: "#241612", inkSoft: "#45312a", inkFaint: "#5a453c",
+                 accent: "#a8141e", accentInk: "#fff4f0", accentSoft: "#f2c0bc", liquid: "#6a3a1e", foam: "#ffffff",
+                 brass: "#8a3a2a", cherry: "#a8141e", sage: "#2f6a3a" },
+        espresso: { surface: "#1a0607", raised: "#26090b", sunken: "#0e0304", ink: "#f6e8e0", inkSoft: "#d8bfb4", inkFaint: "#a8908a",
+                 accent: "#ff6a5a", accentInk: "#200404", accentSoft: "#4a1210", liquid: "#6a3a1e", foam: "#ffe8d0",
+                 brass: "#7a2a20", cherry: "#ff6a5a", sage: "#8ac08a" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));

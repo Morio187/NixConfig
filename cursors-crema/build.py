@@ -252,7 +252,8 @@ def build(out):
 # blocks (Falling blocks), rain (Green rain), overworld (Mushroom kingdom), voxel (Blocks), handheld (Pocket),
 # maze (Power pellet), rings (Blue blur), cycle (Light cycle), neon (Neon rain), lab (Test chamber),
 # flux (Eighty-eight), scrap (Trash planet), stars (Hyperspace), saber (Dark side), comm (Final frontier),
-# towel (Towel day), nest (Police box). Drawn on a 12x12 cell grid and painted straight into pixels at whole
+# towel (Towel day), nest (Police box), bulbs (The other side), candle (Woe), ghost (Ghost tour), goo (Slime green),
+# pie (Damn fine coffee). Drawn on a 12x12 cell grid and painted straight into pixels at whole
 # cells (2, 3, 4 or 6 px), so they stay hard-edged at every size. Cells: . clear, O outline, F fill, A accent,
 # L light, D dim, 0-6 the world's piece colours. KITS says which drawings a world uses and how it paints:
 # shadow, a hard one-cell drop shadow; lit, a lighter top pixel row on piece cells; rain by night draws every
@@ -296,6 +297,16 @@ PIXEL_THEMES = {
     "crema-towel-espresso": dict(world="towel", O="#eef4ea", F="#0b1416", A="#9ae05a", L="#e0ffc0", D="#2c4a14"),
     "crema-nest-latte": dict(world="nest", O="#0e1a3a", F="#f8f9fd", A="#1d3f9a", L="#ffffff", D="#9aaee0"),
     "crema-nest-espresso": dict(world="nest", O="#f0f2fa", F="#0a1430", A="#ffe08a", L="#fff4c8", D="#3a5090"),
+    "crema-bulbs-latte": dict(world="bulbs", O="#231a16", F="#faf6ee", A="#a82a14", L="#ffffff", D="#8a7a70"),
+    "crema-bulbs-espresso": dict(world="bulbs", O="#f4e8e4", F="#0e0608", A="#ff4a2a", L="#ffffff", D="#4a3a38"),
+    "crema-candle-latte": dict(world="candle", O="#101012", F="#ffffff", A="#ff8a2a", L="#ffc24a", D="#c8c8cc"),
+    "crema-candle-espresso": dict(world="candle", O="#f2f2f2", F="#0c0c0e", A="#ff8a2a", L="#ffd27a", D="#2e2e33"),
+    "crema-ghost-latte": dict(world="ghost", O="#1e1428", F="#f8f4fa", A="#5e2f8e", L="#ffffff", D="#dcc8f0"),
+    "crema-ghost-espresso": dict(world="ghost", O="#f0eaf6", F="#150f1e", A="#c8a6ff", L="#e8dcff", D="#3e2a5a"),
+    "crema-goo-latte": dict(world="goo", O="#142010", F="#f8fbf2", A="#2e7a0a", L="#c8eaa8", D="#c8eaa8"),
+    "crema-goo-espresso": dict(world="goo", O="#eaf6e6", F="#0a120a", A="#7aff3a", L="#d8ffb8", D="#234a10"),
+    "crema-pie-latte": dict(world="pie", O="#241612", F="#fffaf2", A="#a8141e", L="#ffffff", D="#f2c0bc"),
+    "crema-pie-espresso": dict(world="pie", O="#f6e8e0", F="#26090b", A="#ff6a5a", L="#ffe8d0", D="#4a1210"),
 }
 # each world's piece colours (Themes.js pieces), for cells 0-6
 WORLD_PIECES = {
@@ -313,6 +324,11 @@ WORLD_PIECES = {
     "comm": ["#f2a93a", "#8ab0ff", "#c77a5a", "#cc99cc", "#ffcc66", "#7ad0a0"],
     "towel": ["#9ae05a", "#ff8a3a", "#4ac8e0", "#ffd23a", "#e05a8a", "#eef4ea"],
     "nest": ["#ffe08a", "#3a64d8", "#f0f2fa", "#6a8ad8", "#ff6a6a", "#6ad08a"],
+    "bulbs": ["#ff4a3a", "#ffd23a", "#3ad0ff", "#5aff8a", "#ff8ad8", "#ffffff"],
+    "candle": ["#e8e8ec", "#101012", "#6a3a8a", "#8a1a24", "#9a9aa0"],
+    "ghost": ["#c8a6ff", "#7ae0c8", "#d8b04a", "#ff9ab8", "#9ac8ff", "#f0eaf6", "#1e1428"],
+    "goo": ["#7aff3a", "#ff7a1a", "#3ad0ff", "#ff3a5a", "#d8d8d8", "#ffd23a"],
+    "pie": ["#c8141e", "#2a1a12", "#f2e4c8", "#5a8a3a", "#e8a040", "#7a4a2a"],
 }
 
 def g(*rows):
@@ -655,6 +671,89 @@ def nest_progress(f, frames):
     m = put(ARROW, [(r, c) for r in (8, 9, 10) for c in (9, 10, 11) if (r, c) != (9, 10)], "O")
     return put(m, [(9, 10)], "A" if f % 2 == 0 else "F")
 
+BULBS = [0, 5, 10]
+
+def bulbs_wait(f, frames):
+    """A wire of three bulbs lighting one at a time along it, then all at once, then all out."""
+    m = put(BLANK, [(2, c) for c in range(N)], "O")
+    for i, c in enumerate(BULBS):
+        lit = f == 3 or f == i
+        m = blob(m, [(r, cc) for r in (4, 5, 6, 7) for cc in (c, c + 1)], str(i) if lit else "D")
+        m = put(m, [(3, c), (3, c + 1)], "O")
+    return m
+
+def bulbs_progress(f, frames):
+    """The arrow with a bulb beside it, changing colour."""
+    return blob(ARROW, [(9, 10), (10, 10)], str(f % 4))
+
+FLAMES = [[(1, 5), (2, 5), (2, 6), (3, 5), (3, 6)], [(1, 6), (2, 5), (2, 6), (3, 5), (3, 6)], [(2, 5), (2, 6), (3, 5), (3, 6)]]
+
+def candle_wait(f, frames):
+    """A candle, its flame leaning one way and the other and shrinking for a moment."""
+    m = box(BLANK, 5, 4, 11, 7, "F")
+    m = put(m, [(4, 5)], "O")
+    m = blob(m, FLAMES[f % 3], "L")
+    return put(m, [(3, 5)], "A")
+
+def candle_progress(f, frames):
+    """The arrow with a small candle beside it, its flame flickering."""
+    m = box(ARROW, 9, 9, 11, 11, "F")
+    return blob(m, [(7, 10), (8, 10)] if f % 2 == 0 else [(8, 10)], "L")
+
+def ghost(top, hem):
+    """A sheet ghost from row `top`, eight rows tall; its hem notched on even or odd columns."""
+    cells = [(top, c) for c in range(4, 8)] + [(r, c) for r in range(top + 1, top + 7) for c in range(3, 9)]
+    cells += [(top + 7, c) for c in range(3, 9) if c % 2 == hem]
+    return put(blob(BLANK, cells, "L"), [(top + 2, 4), (top + 2, 7), (top + 3, 4), (top + 3, 7)], "6")
+
+def ghost_wait(f, frames):
+    """A sheet ghost bobbing on the air, its hem rippling."""
+    return ghost([1, 2, 2, 1][f], f % 2)
+
+def ghost_progress(f, frames):
+    """The arrow with a faint ghost beside it, fading in and out."""
+    return blob(ARROW, [(8, 10), (9, 9), (9, 10), (9, 11), (10, 9), (10, 11)], "L" if f % 2 == 0 else "D")
+
+def goo_wait(f, frames):
+    """Goo along a ledge: a drip runs down, swells, lets go and falls."""
+    m = blob(BLANK, [(0, c) for c in range(2, 10)] + [(1, c) for c in range(3, 9)], "A")
+    n = [1, 2, 3, 4, 3, 1, 1][f]
+    m = blob(m, [(r, 6) for r in range(2, 2 + n)] + ([(1 + n, 5), (1 + n, 7)] if f == 3 else []), "A")
+    if f >= 4:
+        y = [0, 0, 0, 0, 6, 8, 10][f]
+        m = blob(m, [(y, 6), (y + 1, 6), (y + 1, 5), (y + 1, 7)][: 4 if y < 10 else 2], "A")
+    return m
+
+def goo_progress(f, frames):
+    """The arrow with a drop of goo beside it, swelling and shrinking."""
+    return blob(ARROW, [(8, 10), (9, 10), (10, 9), (10, 10), (10, 11)] if f % 2 == 0 else [(9, 10), (10, 10)], "A")
+
+def pie_wait(f, frames):
+    """A cherry pie with a lattice top, eaten a quarter at a time, then a clean plate, then a fresh pie."""
+    m = BLANK
+    gone = [[], [(-1, 1)], [(-1, 1), (1, 1)], [(-1, 1), (1, 1), (1, -1)], [(-1, 1), (1, 1), (1, -1), (-1, -1)]][f]
+    for r in range(N):
+        for c in range(N):
+            d = ((r - 5.5) ** 2 + (c - 5.5) ** 2) ** 0.5
+            if d > 5.9:
+                continue
+            quad = (1 if r > 5.5 else -1, 1 if c > 5.5 else -1)
+            if d > 5.0:
+                ch = "O"
+            elif quad in gone:
+                ch = "F"
+            elif d > 4.0 or (r + c) % 3 == 0 or (r - c) % 3 == 0:
+                ch = "4"
+            else:
+                ch = "0"
+            m = put(m, [(r, c)], ch)
+    return m
+
+def pie_progress(f, frames):
+    """The arrow with a cherry beside it, on its stem, swinging."""
+    m = blob(ARROW, [(9, 9), (9, 10), (10, 9), (10, 10)], "0")
+    return put(m, [(8, 11 if f % 2 == 0 else 10), (7, 11)], "3")
+
 def still(m):
     return lambda f, n: m
 
@@ -677,6 +776,11 @@ KITS = {
     "comm": dict(wait=(comm_wait, 6, 100), progress=(comm_progress, 2, 320)),
     "towel": dict(wait=(towel_wait, 6, 120), progress=(towel_progress, 2, 300)),
     "nest": dict(wait=(nest_wait, 5, 130), progress=(nest_progress, 2, 320), shadow=True),
+    "bulbs": dict(wait=(bulbs_wait, 5, 200), progress=(bulbs_progress, 4, 260)),
+    "candle": dict(wait=(candle_wait, 3, 160), progress=(candle_progress, 2, 220)),
+    "ghost": dict(wait=(ghost_wait, 4, 200), progress=(ghost_progress, 2, 360)),
+    "goo": dict(arrow=recolour(ARROW, "F", "A"), wait=(goo_wait, 7, 120), progress=(goo_progress, 2, 300)),
+    "pie": dict(wait=(pie_wait, 5, 240), progress=(pie_progress, 2, 300), shadow=True),
     "scrap": dict(arrow=recolour(ARROW, "F", "0"), wait=(scrap_wait, 6, 170), progress=(scrap_progress, 2, 400), shadow=True),
 }
 

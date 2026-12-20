@@ -51,7 +51,7 @@ Item {
     Loader {
         active: root.tile
         x: Math.round((root.width - width) / 2)
-        y: Math.round((root.height - height) / 2)
+        y: Math.round((root.height - height) / 2 + root.height * frame.lower)
         sourceComponent: PixelGlyph {
             set: Theme.world.glyphs
             name: "app_" + root.kind
