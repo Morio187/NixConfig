@@ -15,8 +15,13 @@ Scope {
     readonly property int now: Time.hours * 60 + Time.minutes
     readonly property int rise: Prefs.sun ? Theme.sun[0] : Prefs.dayFrom * 60
     readonly property int fall: Prefs.sun ? Theme.sun[1] : Prefs.nightFrom * 60
-    readonly property string phase: Math.abs(now - rise) < 45 ? "dawn"
-        : Math.abs(now - fall) < 45 ? "dusk"
+    // minutes apart around the clock, so a 00:00 sunrise's dawn starts at 23:15; when dawn and dusk
+    // overlap across midnight (00:00 and 23:00) the nearer one wins
+    function apart(a: int, b: int): int { const d = Math.abs(a - b); return Math.min(d, 1440 - d); }
+    readonly property int toRise: apart(now, rise)
+    readonly property int toFall: apart(now, fall)
+    readonly property string phase: toRise < 45 && toRise <= toFall ? "dawn"
+        : toFall < 45 ? "dusk"
         : now > rise && now < fall ? "day" : "night"
     // rose-gold at dawn, nothing by day, amber at dusk, a deep roast at night
     readonly property color wash: phase === "dawn" ? Qt.rgba(0.91, 0.63, 0.48, 0.14)
