@@ -36,6 +36,15 @@
 
     # --- Apps not in nixpkgs ---
     claude-desktop.url = "github:poeck/claude-desktop-nix-flake";
+
+    # --- System extras ---
+    nix-index-database = { # weekly prebuilt file index: `, <command>` runs any program without installing it
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # CachyOS kernel; the release branch only moves once its binary cache has the build.
+    # No nixpkgs.follows: its own pin is what the cache was built from, following ours would compile the kernel locally.
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
   };
 
   # ==========================================================================
@@ -50,6 +59,7 @@
         ./configuration.nix
         nix-flatpak.nixosModules.nix-flatpak
         lanzaboote.nixosModules.lanzaboote
+        inputs.nix-index-database.nixosModules.nix-index
 
         # Unstable package set, usable as `pkgsUnstable.<name>` in modules
         {
