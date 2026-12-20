@@ -1,0 +1,165 @@
+# Coverage rows for crema/dev/shots/review/COVERAGE.md (dev/coverage.py builds it; dev/coverage-check.sh checks it).
+# A row is a House guide item (by its title) or an extra state/surface below. After "|": the shot kinds that are its
+# evidence (dev/shoot/full.sh names them <window>[.<page>]); a cell (row x look) is ticked when every kind has a shot
+# in latte and espresso for that look. "-" means no still shot can show it; the text after "#" is the written reason
+# and the evidence it has instead.
+#
+# start
+House guide | guide
+Launcher (menu board) | launcher
+Control centre | office
+Settings | settings.wifi
+Menu card (keyboard shortcuts) | cheat
+Hot corners | - # pointer dwell on a real screen corner; checked live by hand (Corner.qml), nothing themed to see
+Restart or quit the shell | - # a Hyprland keybind with no surface of its own
+# bar
+The counter (coffee game) | counter
+Bean workspaces | bar
+Bar cup and brew timer | bar
+Mug battery | bar
+Specials board (music) | media
+Split-flap clock and forecast | bar forecast
+Weather on the glass | bar.rain
+Live cup | bar.live
+Price tag (keyboard layout) | bar
+Screen ruler | ruler
+Magnifier | - # Hyprland's own cursor zoom, no crema surface
+Sugar caddy (tray) | bar
+Pressure gauge and pour rate | bar
+Status chips | bar.chips
+Saucer (minimise) | bar.chips
+# cat
+Moves | cat.moves
+Pet and boop | cat.pet
+Window walk | cat.walk
+Visitors | cat.visitor
+Wardrobe and skins | office.wardrobe
+Second cat and furniture | bar.furniture
+The cat's place | catplace
+# club
+Tins | club.tins
+Quests and today's order | club.quests
+Collection and wishlist | club.collection
+Sets and trade-in | club.sets club.trade
+Accessories | club.accessories
+Letters | club.letters
+Back room | club.backroom
+Achievements, themes and profile | club.achievements club.themes club.profile
+The cat's gifts | club.gifts
+The encrypted save | - # file format, no surface; dev/tests cover it
+# launcher
+Signs | launcher.windows launcher.clip launcher.shell
+Translator and photo search | launcher.translate launcher.photos
+Dictation | launcher.dictation
+Live captions | captions
+Sums and conversions | launcher.sum
+Settings by name | launcher.setting
+Smart clipboard | launcher.clip
+House blends | launcher.blend
+Pastry case | launcher.pastry
+Taste spoon | launcher.taste
+Files and wallpapers | launcher.pantry launcher.walls
+Nixpkgs and past tickets | launcher.nix launcher.orders
+# control
+Toggles and sliders | office
+Day and night | office
+Double shot and roast level | office office.vantage
+Counter gauges | office
+Order spike | office.orders
+Napkin | office
+Wi-Fi page | office.wifi
+Bluetooth and sound pages | office.bt office.sound
+Calendar page | office.calendar
+Coffee level | office.battery
+Sort Downloads | office.downloads
+Battery report | office.report
+Machine room | office.grounds
+Phone as webcam | office
+Back office | office.office
+Night light | office
+Wallpaper follows the day | settings.appearance
+Screen time | office.screentime
+Sounds | settings.sound
+# tickets
+Order tickets | notif
+Stubs and reply | notif
+Bulldog clip | notif.clip
+Do not disturb | office
+Clear | notif
+Notices from the café | notif
+# windows
+The pour and the drain | pour
+Café floor | tables
+Ticket rail | rail
+Brass pin and cup sizes | pins
+Demitasse | demitasse
+Deli label and click rings | clicks
+Rest the wallpaper on battery | - # wallpaper process pause, nothing to see
+Less motion | settings.appearance
+Keyboard in panels | office.focus
+Find the pointer | findmouse
+Hand signals | - # touchpad gesture, no surface
+# capture
+Polaroid | capture
+Scrolling screenshot | scrollframe
+Taste card | launcher.taste
+Reader | capture.reader
+Record | bar.live
+# barista
+Ask the barista | barista
+Explain this | barista
+Remix | barista
+Show the barista | barista
+Regulars' notes | house
+The house blend | house
+# lock
+Lock | lock
+Screensaver | saver
+Leave a note | lock
+Who knocked | lock.knock
+Morning menu and missed orders | opening
+Closing time | session
+Sleep | session
+# desk
+Dashboard | dash
+Barista modes | bar.live
+Big order | pad
+Tablet mode | - # needs the convertible's hinge switch; checked live
+Phone at the counter | office
+Loyalty card and badges | settings.users
+Charger splash and kitchen light | charger
+Settings, pane by pane | settings.wifi settings.bt settings.sound settings.display settings.appearance settings.keyboard settings.pointer settings.power settings.storage settings.privacy settings.notifs settings.apps settings.time settings.users settings.about
+# extra surfaces and states, beyond the guide's items
+* Cursors | cursor
+* App icons in worlds | launcher
+* OSD (volume, brightness, keys) | osd
+* Notification states: empty, many, critical | notif notif.many
+* Wi-Fi offline / no networks | office.wifi.off
+* Battery low | bar.lowbattery
+* Locked tin (club) | club.tins
+* Loading and empty states (club, launcher) | launcher.empty
+* Theme world signature motion | motion.signature
+# component files (not in dev/guide-inventory.txt) -> the row they draw in
+components/Anim.qml: * Theme world signature motion
+components/AppFrame.qml: * App icons in worlds
+components/AppIcon.qml: * App icons in worlds
+components/Arrive.qml: * Theme world signature motion
+components/BeanPop.qml: Mug battery
+components/Bevel.qml: Control centre
+components/CAnim.qml: * Theme world signature motion
+components/CoffeeIcon.qml: Bean workspaces
+components/CremaFill.qml: Mug battery
+components/FlapDigit.qml: Split-flap clock and forecast
+components/Glass.qml: Control centre
+components/LatteCup.qml: Bar cup and brew timer
+components/MIcon.qml: Control centre
+components/Mug.qml: Mug battery
+components/Parcel.qml: Tins
+components/PixelGlyph.qml: Control centre
+components/PropFill.qml: Mug battery
+components/Shutter.qml: Lock
+components/Slate.qml: Split-flap clock and forecast
+components/Tap.qml: Control centre
+components/Texture.qml: Control centre
+components/Trim.qml: Control centre
+components/Txt.qml: Control centre

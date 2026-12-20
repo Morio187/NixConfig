@@ -130,7 +130,7 @@ for (const [id, name, price, about, h, c, ph, x] of brewed)
 // round: corners, times the house radius (0 = square). border: panel edge in px; bevel: a lit top-left and a
 // shaded bottom-right edge instead of the brass hairline. solid: panels are opaque, not glass.
 // display/ui: font families (nixpkgs, open licence); caps: headings in capitals; track: their letter spacing.
-// sizes: the type scale, for faces drawn on a pixel grid. texture: a still tile on every panel
+// sizes: the type scale, for faces drawn on a pixel grid or with a small x-height (EB Garamond); keys left out keep the house size. texture: a still tile on every panel
 // (theme/textures/<id>-latte.svg, -espresso.svg). glyphs: icon set (theme/glyphs/<id>.js); pixel: app icons and
 // glyphs the set lacks are drawn on this many cells. tint: app icons in one colour ("phosphor").
 // cursor: cursor set, installed as crema-<cursor>-latte / -espresso. steps: motion moves in this many hard steps.
@@ -267,7 +267,7 @@ const worlds = {
         pieces: ["#e8e8ec", "#101012", "#6a3a8a", "#8a1a24", "#9a9aa0"] },
     // a haunted ballroom: glass stays glass, damask on the walls, italic display, gilded portrait frames and
     // icons in soft puffs; a ticket drifts sideways through the wall and is gone
-    ghosttour: { display: "Cormorant", ui: "EB Garamond", slant: true, weight: 600,
+    ghosttour: { display: "Cormorant", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, slant: true, weight: 600,
         texture: "damask", glyphs: "puff", cursor: "ghost", signature: "passthrough", frame: "portrait", trim: "double",
         pip: "ghost",
         pieces: ["#c8a6ff", "#7ae0c8", "#d8b04a", "#ff9ab8", "#9ac8ff", "#f0eaf6"] },
@@ -297,7 +297,7 @@ const worlds = {
         pieces: ["#5ae0a8", "#b8c4c8", "#c86aff", "#ffb03a", "#ff5a6a", "#3ac8ff"] },
     // a burrow under a hill: everything round and soft, moss on the panels, apps behind round doors with a
     // brass knob; a ticket goes up as a smoke ring
-    breakfast: { round: 2, border: 2, solid: true, display: "Fraunces 144pt Soft", ui: "EB Garamond", weight: 600,
+    breakfast: { round: 2, border: 2, solid: true, display: "Fraunces 144pt Soft", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, weight: 600,
         texture: "moss", glyphs: "round", cursor: "pipe", signature: "smokering", frame: "door", pip: "door",
         pieces: ["#3f7a2a", "#e0a040", "#8a5a30", "#c8a060", "#5a8a3a", "#b0442a"] },
     // a desert under two suns: a strange mono display, dunes on every panel, grainy sand icons under twin suns;
@@ -376,7 +376,7 @@ const worlds = {
         pieces: ["#ff7ab0", "#ffd83a", "#7ac8ff", "#7ad07a", "#ff8a3a", "#f4f2ea"] },
     // a coffee house with a big couch: warm brick, a clean geometric sans over a bookish serif, coffee-bean
     // icons on mugs, a mug for each table filled to its use; a ticket flops down onto the cushions
-    orangecouch: { round: 1, border: 1, solid: true, display: "Jost*", ui: "EB Garamond", weight: 600,
+    orangecouch: { round: 1, border: 1, solid: true, display: "Jost*", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, weight: 600,
         texture: "brickwall", glyphs: "bean", cursor: "pour", signature: "flop", frame: "mug", pip: "mug",
         pieces: ["#f28a3a", "#6a3a1e", "#7a2a5a", "#3a7a8a", "#e8c070", "#f6ece0"] },
     // an open-plan office: drop-ceiling tiles, letterhead capitals over typed memos, stapled icons in manila
@@ -412,7 +412,7 @@ const worlds = {
         pieces: ["#ff5a6a", "#ffb84a", "#5ac8ff", "#a86ae8", "#7ad06a", "#ffe04a", "#ff8ad0"] },
     // a kitchen in the city at night: white tiles, a copper-warm italic, piped icons in copper pans, a chef's hat
     // per table; panels slide in and a ticket is tossed from the pan
-    littlechef: { round: 0.8, border: 1, solid: true, display: "Cormorant Infant", ui: "EB Garamond", slant: true, weight: 700,
+    littlechef: { round: 0.8, border: 1, solid: true, display: "Cormorant Infant", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, slant: true, weight: 700,
         texture: "kitchen", glyphs: "piping", cursor: "whisk", signature: "toss", edge: "straight", enter: "slide", frame: "pan",
         pip: "toque",
         pieces: ["#c8743a", "#f2d47a", "#2a2a5a", "#e8e0d0", "#6a8a3a", "#a8261e"] }

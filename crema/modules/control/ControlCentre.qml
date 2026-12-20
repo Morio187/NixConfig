@@ -122,8 +122,12 @@ PanelWindow {
                             Layout.fillWidth: true
 
                             // the date opens the month's stamp card
+                            // a wide world face may not fit beside the five buttons: then the date shrinks, not the panel
                             Tap {
                                 Layout.leftMargin: -6
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 80
+                                Layout.maximumWidth: implicitWidth
                                 implicitWidth: date.implicitWidth + 12
                                 implicitHeight: date.implicitHeight + 4
                                 onClicked: Svc.State.page = "calendar"
@@ -132,17 +136,24 @@ PanelWindow {
                                     id: date
                                     x: 6
                                     y: 2
+                                    width: parent.width - 12
                                     spacing: 0
 
                                     Txt {
                                         display: true
                                         text: Time.format("dddd")
+                                        Layout.fillWidth: true
+                                        fontSizeMode: Text.HorizontalFit
+                                        minimumPixelSize: 10
                                         font.pixelSize: Theme.size.large
                                         font.weight: Font.Medium
                                     }
                                     Txt {
                                         display: true
                                         text: Time.format("d MMMM yyyy")
+                                        Layout.fillWidth: true
+                                        fontSizeMode: Text.HorizontalFit
+                                        minimumPixelSize: 9
                                         font.pixelSize: Theme.size.label
                                         color: Theme.c.inkSoft
                                     }

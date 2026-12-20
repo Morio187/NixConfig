@@ -78,28 +78,28 @@ Item {
         fold: true
     }
 
-    // the ring a cup left when it was set down on the napkin
+    // the ring a cup left when it was set down on the napkin: closed and doubled where the rim pressed, so it reads as
+    // a stain, not a loading arc. A café thing: theme worlds leave it off.
     Shape {
+        visible: !Theme.world.props && note.activeFocus // only while writing (the user's call: at rest it read as a spinner)
         x: parent.width - 58
         y: 8
         width: 44
         height: 44
-        opacity: 0.18
+        opacity: 0.16
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
             fillColor: "transparent"
             strokeColor: Theme.c.liquid
             strokeWidth: 2.5
-            capStyle: ShapePath.RoundCap
-            PathAngleArc { centerX: 22; centerY: 22; radiusX: 18; radiusY: 18; startAngle: 110; sweepAngle: 300 }
+            PathAngleArc { centerX: 22; centerY: 22; radiusX: 18; radiusY: 17.4; startAngle: 0; sweepAngle: 360 }
         }
         ShapePath {
             fillColor: "transparent"
             strokeColor: Theme.c.liquid
             strokeWidth: 1
-            capStyle: ShapePath.RoundCap
-            PathAngleArc { centerX: 22; centerY: 22; radiusX: 15.5; radiusY: 15.5; startAngle: 200; sweepAngle: 160 }
+            PathAngleArc { centerX: 21; centerY: 23; radiusX: 16.2; radiusY: 16.6; startAngle: 0; sweepAngle: 360 }
         }
     }
 

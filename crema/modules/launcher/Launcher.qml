@@ -629,7 +629,9 @@ Scope {
                 Txt {
                     anchors.fill: field
                     visible: !field.text
-                    text: "Search apps · Tab opens the pastry case"
+                    // the pastry case is the café's word; a world calls it what it is
+                    text: Theme.world.props ? "Search apps · Tab shows them all" : "Search apps · Tab opens the pastry case"
+                    elide: Text.ElideRight
                     color: Theme.c.inkFaint
                     font.pixelSize: Theme.size.title
                     verticalAlignment: Text.AlignVCenter

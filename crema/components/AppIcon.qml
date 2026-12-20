@@ -7,7 +7,7 @@ import "../theme/glyphs/Glyphs.js" as Glyphs
 // House: the icon as the app ships it. A world with an icon set draws its own tile for the common apps
 // (terminal, browser, files, editor, music, chat, settings); other icons are redrawn on world.pixel cells
 // and, with world.tint, in one ink. In a world with props every other app also sits in the world's frame, its own icon
-// flattened to the frame's ink, so no app keeps the shipped colours there. The GTK icon theme itself is never touched.
+// in its shipped colours inside the frame's opening, so it stays recognisable. The GTK icon theme itself is never touched.
 Item {
     id: root
 
@@ -22,12 +22,14 @@ Item {
     readonly property var pieces: Theme.world.pieces
     implicitWidth: img.implicitWidth
     implicitHeight: img.implicitHeight
-    readonly property color block: pieces.length ? pieces[Math.max(0, Glyphs.apps.findIndex(a => a[0] === kind)) % pieces.length] : "transparent"
+    // by the app's name, not its kind, so two chat apps on the same tile still differ in colour
+    readonly property color block: pieces.length ? pieces[[...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % pieces.length] : "transparent"
 
     Image {
         id: img
-        // inside a world's frame the icon shrinks to the frame's opening; bare, it fills the item
-        readonly property real inset: root.framed && !root.tile ? root.width * (1 - frame.fit * 0.82) / 2 : 0
+        // inside a world's frame the icon shrinks to the frame's opening, but never under 62 % of the tile, where a
+        // shipped icon stops reading at list size (a leaf or fish frame may then overlap its edge); bare, it fills the item
+        readonly property real inset: root.framed && !root.tile ? root.width * (1 - Math.max(frame.fit * 0.82, 0.62)) / 2 : 0
         anchors.fill: parent
         anchors.margins: inset
         anchors.topMargin: inset + root.height * frame.lower
@@ -36,16 +38,16 @@ Item {
         visible: !root.tile
         fillMode: Image.PreserveAspectFit
         asynchronous: true
-        layer.enabled: Theme.world.pixel > 0 || Theme.world.tint !== "" || root.framed
+        layer.enabled: Theme.world.pixel > 0 || Theme.world.tint !== ""
         layer.textureSize: Theme.world.pixel > 0 ? Qt.size(Theme.world.pixel, Theme.world.pixel) : Qt.size(0, 0)
         layer.smooth: Theme.world.pixel === 0
-        layer.effect: Theme.world.tint || root.framed ? tint : null
+        layer.effect: Theme.world.tint ? tint : null
     }
     Component {
         id: tint
         MultiEffect {
             colorization: 1
-            colorizationColor: root.framed && !Theme.world.tint ? frame.ink : Theme.c.accent
+            colorizationColor: Theme.c.accent
         }
     }
 

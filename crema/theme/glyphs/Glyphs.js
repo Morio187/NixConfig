@@ -107,12 +107,12 @@ var styles = {
     grain: { smooth: true, fine: true }, // each cell a few grains with gaps between: sand
     leaf: { smooth: true, fine: true }, // each run a leaf, pointed at both ends
     brush: { smooth: true, fine: true }, // each run a brush stroke: full at its start, tapering off to a point
-    droplet: { smooth: true }, // a raindrop per cell, its point up
+    droplet: { smooth: true, fine: true }, // a raindrop per cell, its point up
     pebble: { smooth: true }, // a flat oval per cell: a pebble, a shell
     patch: { smooth: false }, // a square per cell with darker soil along its foot: tilled ground
     facet: { smooth: true }, // an eight-sided chip per cell: a cut stone, amber
     rope: { smooth: true, fine: true }, // each cell a slanted strand, so a run twists like rope
-    polyp: { smooth: true }, // a round polyp per cell, joined to its neighbours by short stalks: coral
+    polyp: { smooth: true, fine: true }, // a round polyp per cell, joined to its neighbours by short stalks: coral
     wave: { smooth: true, fine: true, stroke: 0.3 }, // each run one wavy line: the sea
     flake: { smooth: true, fine: true, stroke: 0.14 }, // a six-armed star per cell: snow
     sprinkle: { smooth: true, fine: true }, // a short sprinkle per cell, tipped one way or the other
@@ -140,7 +140,7 @@ function grid(set) {
 // small icons (the bar, tiles' corners) fall back to the plain hard cells of the base drawings, in the world's colours.
 function legible(set, px) {
     var st = styles[(sets[set] && sets[set].render) || "cell"];
-    return st && st.fine && px <= 20 ? "blocks" : set;
+    return st && st.fine && px <= 22 ? "blocks" : set; // 22: the bar's props and status icons
 }
 function style(set) {
     return styles[(sets[set] && sets[set].render) || "cell"];
