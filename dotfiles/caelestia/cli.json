@@ -1,8 +1,9 @@
 {
     "theme": {
-        "postHook": "dconf write /org/gnome/desktop/interface/gtk-theme \"'adw-gtk3$([ \"$SCHEME_MODE\" = dark ] && echo -dark)'\"; caelestia-icons",
+        "postHook": "dconf write /org/gnome/desktop/interface/gtk-theme \"'adw-gtk3$([ \"$SCHEME_MODE\" = dark ] && echo -dark)'\"; caelestia-icons; google-chrome-stable --refresh-platform-policy --no-startup-window >/dev/null 2>&1",
         "iconTheme": "Caelestia",
-        "enableTerm": false
+        "enableTerm": false,
+        "enableChromium": false
     },
     "toggles": {
         "music": {
