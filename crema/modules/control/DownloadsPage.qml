@@ -19,7 +19,7 @@ ColumnLayout {
 
     property var kinds: ({}) // { Images: 3, ... }
     readonly property int total: Object.values(kinds).reduce((a, b) => a + b, 0)
-    property var batches: [] // the journal: [{ t, moves: [[from, to]] }], oldest first
+    property var batches: [] // the journal: [{ t, moves: [[from, to, inode]] }], oldest first
 
     spacing: Theme.gap
 

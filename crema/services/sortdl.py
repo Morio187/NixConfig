@@ -77,7 +77,7 @@ def sort(d, journal):
         os.makedirs(os.path.join(d, k), exist_ok=True)
         src, dst = os.path.join(d, n), free(os.path.join(d, k, n))
         os.rename(src, dst)
-        moves.append([src, dst])
+        moves.append([src, dst, os.lstat(dst).st_ino])
     if moves:
         save(journal, load(journal) + [{"t": int(time.time()), "moves": moves}])
     return {"moved": len(moves)}
@@ -88,13 +88,15 @@ def undo(journal, i):
     if not 0 <= i < len(batches):
         return {"back": 0, "missing": 0}
     back = missing = 0
-    for src, dst in reversed(batches[i]["moves"]):
-        if os.path.lexists(dst) and not os.path.lexists(src):
+    for src, dst, *ino in reversed(batches[i]["moves"]):
+        # the inode tells a file that was moved on and replaced by another of the same name (older journals lack it)
+        same = os.path.lexists(dst) and (not ino or os.lstat(dst).st_ino == ino[0])
+        if same and not os.path.lexists(src):
             os.rename(dst, src)
             back += 1
         else:
             missing += 1  # moved on, or something new took its old name
-    for folder in {os.path.dirname(dst) for _, dst in batches[i]["moves"]}:
+    for folder in {os.path.dirname(m[1]) for m in batches[i]["moves"]}:
         try:
             os.rmdir(folder)  # only if empty
         except OSError:

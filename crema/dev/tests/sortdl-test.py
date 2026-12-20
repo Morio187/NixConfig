@@ -44,4 +44,26 @@ with tempfile.TemporaryDirectory() as d:
             f.write("x")
         sort(dl, j)
     assert len(load(j)) == 10 and load(j)[-1]["moves"][0][0].endswith("f11.txt")
+# undo after the file moved on and another sort put a different file under its name: that one stays put
+with tempfile.TemporaryDirectory() as d:
+    j, dl = os.path.join(d, "j.json"), os.path.join(d, "Downloads")
+    os.makedirs(dl)
+    def w(n, t):
+        with open(os.path.join(dl, n), "w") as f:
+            f.write(t)
+    w("a.pdf", "first")
+    sort(dl, j)
+    os.rename(os.path.join(dl, "Documents", "a.pdf"), os.path.join(d, "a.pdf"))  # the user moved it out
+    w("a.pdf", "second")
+    sort(dl, j)
+    assert undo(j, 0) == {"back": 0, "missing": 1}
+    assert open(os.path.join(dl, "Documents", "a.pdf")).read() == "second"
+    assert undo(j, 0) == {"back": 1, "missing": 0} and open(os.path.join(dl, "a.pdf")).read() == "second"
+    # a journal from before the inode was kept still undoes
+    w("b.txt", "old")
+    sort(dl, j)
+    old = load(j); old[0]["moves"] = [m[:2] for m in old[0]["moves"]]
+    with open(j, "w") as f:
+        json.dump(old, f)
+    assert undo(j, 0) == {"back": 2, "missing": 0} and os.path.exists(os.path.join(dl, "b.txt"))  # a.pdf and b.txt
 print("sortdl ok")
