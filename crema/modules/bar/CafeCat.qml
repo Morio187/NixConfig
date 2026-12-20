@@ -484,9 +484,24 @@ Item {
 
     // the cursor's x over the bar, in the cat's x (NaN off the bar): an idle cat opens its eyes and follows it
     property real watch: NaN
+    // it notices a moment late (150–350 ms) and keeps looking a moment after the pointer has gone (0.4–0.9 s);
+    // once it is looking it follows at once
     onWatchChanged: {
         if (busy || petting || pat.containsMouse || !alive)
             return;
+        if (isNaN(watch) || eyes === "shut") {
+            notice.interval = isNaN(watch) ? 400 + Math.random() * 500 : 150 + Math.random() * 200;
+            if (!notice.running)
+                notice.restart();
+            return;
+        }
+        react();
+    }
+    Timer {
+        id: notice
+        onTriggered: if (!root.busy && !root.petting && !pat.containsMouse && root.alive) root.react()
+    }
+    function react() {
         dur = Theme.anim.normal;
         linear = false;
         curve = root.pose;
@@ -658,13 +673,16 @@ Item {
     // asleep at rest it breathes: a slow rise of the back, the head riding on it (owner's call: it costs a redraw while it runs)
     readonly property bool sleeping: alive && awake && visible && !busy && !petting && eyes === "shut" && !away && !Prefs.still
     property real breath: 0
+    readonly property bool watching: alive && awake && visible && !busy && !petting && !isNaN(watch) && !away && !Prefs.still
+    readonly property real breathAmp: watching ? 0.5 : 1
     SequentialAnimation on breath {
-        running: root.sleeping
+        // asleep it breathes slow and deep; awake and watching, quicker and shallower
+        running: root.sleeping || root.watching
         loops: Animation.Infinite
         onRunningChanged: if (!running) root.breath = 0
-        NumberAnimation { to: 1; duration: 1500; easing.type: Easing.InOutSine }
-        NumberAnimation { to: 0; duration: 1900; easing.type: Easing.InOutSine }
-        PauseAnimation { duration: 700 }
+        NumberAnimation { to: 1; duration: root.watching ? 900 : 1500; easing.type: Easing.InOutSine }
+        NumberAnimation { to: 0; duration: root.watching ? 1100 : 1900; easing.type: Easing.InOutSine }
+        PauseAnimation { duration: root.watching ? 300 : 700 }
     }
     // and it is never quite still: an ear twitches (sometimes twice), the tail's tip lifts, the head shifts on its paws
     Timer {
@@ -893,7 +911,7 @@ Item {
             // the body, from the haunch, with the skin's marks on it
             Item {
                 anchors.fill: parent
-                transform: Scale { origin.x: 27; origin.y: 16; xScale: root.sx; yScale: root.sy * (1 + 0.035 * root.breath) }
+                transform: Scale { origin.x: 27; origin.y: 16; xScale: root.sx; yScale: root.sy * (1 + 0.035 * root.breathAmp * root.breath) }
                 Shape {
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer
@@ -957,7 +975,7 @@ Item {
             Item {
                 id: head
                 x: 1 + root.hx
-                y: 3.5 + root.hy - 0.22 * root.breath
+                y: 3.5 + root.hy - 0.22 * root.breathAmp * root.breath
                 width: 13
                 height: 13
                 transform: Rotation { origin.x: 6.5; origin.y: 10; angle: root.hr }
