@@ -282,7 +282,7 @@ Scope {
             height: Theme.barHeight
             Behavior on width { Anim { duration: Theme.anim.fast } }
 
-            WeatherGlass { seed: 11 }
+            WeatherGlass { seed: 11; fromRight: true }
 
             Row {
                 id: rightRow

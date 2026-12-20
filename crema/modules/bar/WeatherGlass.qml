@@ -4,11 +4,14 @@ import qs.components
 import qs.services
 
 // Weather on the glass: raindrops sit on an island while it rains in Berlin, frost gathers in its corners while
-// it snows. Seeded, so the same drops stay put as the island grows; it never takes clicks.
+// it snows. Seeded and laid out in pixels from the island's fixed end, so the drops stay put as it grows or
+// shrinks (new ones show at the moving end); it never takes clicks.
 Item {
     id: root
 
     property int seed: 1
+    property bool fromRight: false // the island is pinned at its right end (the bar's right island)
+    readonly property int span: 640 // drops are scattered over this many px; those past the island's width hide
     readonly property bool wet: Weather.ok && ["drizzle", "rain", "storm"].includes(Weather.kind)
     readonly property bool frosty: Weather.ok && Weather.kind === "snow"
 
@@ -27,7 +30,7 @@ Item {
     }
 
     Repeater {
-        model: root.wet ? root.scatter(Math.round(root.width / (Weather.kind === "drizzle" ? 30 : 18))) : []
+        model: root.wet ? root.scatter(Math.round(root.span / (Weather.kind === "drizzle" ? 30 : 18))) : []
 
         // a bead of water: darker body, a pale glint up top-left
         Rectangle {
@@ -35,7 +38,9 @@ Item {
             width: 3 + modelData[2] * 3
             height: width * 1.25
             radius: width / 2
-            x: modelData[0] * (root.width - width)
+            readonly property real at: modelData[0] * (root.span - width) // px from the fixed end
+            visible: at + width <= root.width
+            x: root.fromRight ? root.width - at - width : at
             y: 4 + modelData[1] * (root.height - height - 8)
             color: Qt.alpha(Theme.c.ink, 0.12)
             border.width: 1
