@@ -25,12 +25,18 @@ Singleton {
     function dictate(): void {
         if (rec.running)
             rec.signal(2); // pw-record closes the file on SIGINT
+        else if (!Audio.source) // pw-record would wait for a source that isn't there, and nothing would be typed
+            Notifs.fake("Dictation needs a microphone", "No microphone is connected or switched on.", "crema");
+        else if (Audio.micMuted)
+            Notifs.fake("The microphone is muted", "Unmute it, then start dictation again.", "crema");
         else if (!writing)
             rec.exec(["sh", "-c", '[ -f "$1" ] || exit 3; exec pw-record --rate 16000 --channels 1 "$2"', "sh", model, runtime + "/crema-dictate.wav"]);
     }
     function captionsToggle(): void {
         if (captions.running)
             captions.running = false;
+        else if (!Audio.sink)
+            Notifs.fake("Live captions need a speaker output", "No speakers or headphones are connected, so there is nothing to write out.", "crema");
         else
             captions.exec(["sh", "-c", captionScript, "sh", model, runtime + "/crema-captions"]);
     }
@@ -41,12 +47,23 @@ Singleton {
             if (code === 3)
                 return root.missing("Dictation");
             root.writing = true;
-            typist.exec(["sh", "-c", 't=$(whisper-cli -m "$1" -f "$2" -nt -np -l auto 2>/dev/null | sed "s/\\[[^]]*\\]//g; s/([^)]*)//g" | tr -s " \\n" "  " | sed "s/^ *//; s/ *$//"); rm -f "$2"; [ -z "$t" ] || wtype -- "$t"', "sh", root.model, root.runtime + "/crema-dictate.wav"]);
+            typist.exec(["sh", "-c", root.silent + 't=$(whisper-cli -m "$1" -f "$2" -nt -np -l auto 2>/dev/null | sed "s/\\[[^]]*\\]//g; s/([^)]*)//g" | tr -s " \\n" "  " | sed "s/^ *//; s/ *$//"); rm -f "$2"; [ -n "$t" ] || exit 4; wtype -- "$t"', "sh", root.model, root.runtime + "/crema-dictate.wav"]);
         }
     }
+    // a muted or dead mic records digital silence, and whisper hears "you" in it: skip whisper then (exit 4)
+    readonly property string silent: `python3 -c 'import sys, wave, array
+try:
+    w = wave.open(sys.argv[1]); a = array.array("h", w.readframes(w.getnframes()))
+except Exception:
+    sys.exit(0)
+sys.exit(0 if w.getsampwidth() != 2 or max(map(abs, a), default=0) > 64 else 4)' "$2" || { rm -f "$2"; exit 4; }; `
     Process {
         id: typist
-        onExited: root.writing = false
+        onExited: code => {
+            root.writing = false;
+            if (code === 4)
+                Notifs.fake("Dictation heard nothing", "No words came through. Check the microphone in the control centre's sound page.", "crema");
+        }
     }
 
     // Two files take turns: one records while whisper writes out the other.
