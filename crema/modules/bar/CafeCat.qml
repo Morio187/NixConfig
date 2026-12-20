@@ -506,14 +506,43 @@ Item {
         running: root.alive && root.awake && !root.busy && !root.petting && !isNaN(root.watch) && root.eyes === "open"
         onTriggered: {
             interval = 2500 + Math.random() * 4000;
-            root.eyes = "shut";
+            const r = Math.random();
+            root.linear = false;
+            root.curve = root.pose;
+            if (r < 0.55) { // a blink
+                root.eyes = "shut";
+                unblink.interval = 110;
+            } else if (r < 0.7) { // the slow blink, a cat's smile: half shut, shut, and slowly open
+                root.dur = 260;
+                root.eyes = "half";
+                unblink.interval = 520;
+            } else if (r < 0.87) { // one ear swivels back to a sound behind it
+                root.dur = 90;
+                if (Math.random() < 0.5)
+                    root.earL = -24;
+                else
+                    root.earR = 24;
+                unblink.interval = 700 + Math.random() * 600;
+            } else { // the tail's tip flicks
+                root.dur = 180;
+                root.flick = 14;
+                unblink.interval = 260;
+            }
             unblink.restart();
         }
     }
     Timer {
         id: unblink
-        interval: 110
-        onTriggered: if (!root.busy && !root.petting && !isNaN(root.watch)) root.eyes = "open"
+        onTriggered: {
+            if (root.busy || root.petting || isNaN(root.watch))
+                return;
+            root.dur = root.eyes === "half" ? 420 : 200;
+            root.eyes = "open";
+            const l = Math.max(-1, Math.min(1, (root.watch - root.width / 2) / 120));
+            root.earL = l * 6;
+            root.earR = l * 6;
+            root.flick = 0;
+        }
     }
 
     // double-clicked: its signature move (a skin's big one from level 100, else its own first, else zoomies), once a minute
