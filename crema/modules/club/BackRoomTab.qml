@@ -13,6 +13,16 @@ ColumnLayout {
 
     property real now: Date.now()
     property string fish: "idle" // idle, wait (line out), bite (press now), then the line's result text
+    property string said: "" // the last Put out all / Put away all, for 4 s
+    function tell(s: string): void {
+        said = s;
+        forget.restart();
+    }
+    Timer {
+        id: forget
+        interval: 4000
+        onTriggered: root.said = ""
+    }
     readonly property int wait: Math.max(0, Math.ceil((Svc.Club.fishAt + 3600000 - now) / 60000)) // minutes to the next cast
 
     spacing: Theme.gap
@@ -86,6 +96,32 @@ ColumnLayout {
     OwnedFilter {
         id: which
         tab: "backroom"
+    }
+    PageRow {
+        id: batch
+        readonly property int more: C.placeAll(Svc.Club.shelf, Svc.Club.furniture).ids.length - Svc.Club.shelf.length
+        readonly property int back: Svc.Club.furniture.length - Svc.Club.shelf.length
+        icon: "shelves"
+        title: `${Svc.Club.shelf.length} of ${C.spots} out`
+        sub: root.said || (more ? `${more} more fit${more === 1 ? "s" : ""} on the rim` : !Svc.Club.furniture.length ? "Nothing bought yet" : !back ? "Everything you own is out" : "Nothing in the back fits on the rim")
+            + (!root.said && !Svc.Club.shelf.length ? " · nothing out to put away" : "")
+        cursorShape: Qt.ArrowCursor
+        ClubButton {
+            text: "Put out all"
+            enabled: batch.more > 0
+            onClicked: {
+                const skipped = Svc.Club.placeAll();
+                root.tell(skipped ? `${skipped} did not fit on the rim` : "All out");
+            }
+        }
+        ClubButton {
+            text: "Put away all"
+            enabled: Svc.Club.shelf.length > 0
+            onClicked: {
+                Svc.Club.putAwayAll();
+                root.tell("All in the back");
+            }
+        }
     }
     Repeater {
         model: C.furniture.filter(f => which.matches(Svc.Club.furniture.includes(f.id)))

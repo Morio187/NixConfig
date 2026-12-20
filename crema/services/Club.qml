@@ -364,6 +364,20 @@ Singleton {
             return;
         Qt.callLater(save);
     }
+    function placeAll(): int { // puts out every owned piece that fits, one write; returns how many did not fit
+        const r = C.placeAll(a.shelf, a.furniture);
+        if (r.ids.length > a.shelf.length) {
+            a.shelf = r.ids;
+            Qt.callLater(save);
+        }
+        return r.skipped;
+    }
+    function putAwayAll(): void {
+        if (!a.shelf.length)
+            return;
+        a.shelf = [];
+        Qt.callLater(save);
+    }
     function setSecond(id: string): void {
         a.second = a.second === id ? "" : id;
         Qt.callLater(save);
