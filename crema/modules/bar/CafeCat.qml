@@ -411,8 +411,8 @@ Item {
             linear = false;
             curve = Theme.anim.curve;
             eyes = "happy";
-            earL = -18;
-            earR = 18;
+            earL = -5; // relaxed ears, a little out; flat out sideways would read as annoyed
+            earR = 5;
             pawO = 0;
             p1o = 0;
             p2o = 0;
@@ -424,16 +424,22 @@ Item {
         dur = Theme.anim.fast;
         hx = Math.max(-1, Math.min(1.5, (x - 8) / 8));
         hr = Math.max(-8, Math.min(8, (x - 12) / 1.5));
+        hy = x < 13 ? -0.6 : 0; // stroked on the head it pushes up into the hand
     }
+    // stroked, it breathes slow and deep, content (a purr itself is too fast to see)
     Timer {
-        interval: 140
+        interval: 700
         repeat: true
+        triggeredOnStart: true
         running: root.petting
         property bool up
         onTriggered: {
             up = !up;
-            root.dur = Theme.anim.fast;
-            root.sy = up ? 1.025 : 0.995;
+            interval = up ? 700 : 950;
+            root.dur = interval;
+            root.linear = false;
+            root.curve = root.pose;
+            root.sy = up ? 1.035 : 1;
         }
     }
     Timer {
