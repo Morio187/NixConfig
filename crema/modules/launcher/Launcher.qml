@@ -449,8 +449,8 @@ Scope {
             run: () => {
                 wallNow = w.id;
                 // the id goes in as an argument, never into the script
-                Quickshell.execDetached(["sh", "-c", 'mkdir -p "${2%/*}" && printf %s "$1" > "$2"; pkill -CONT -f "^linux-wallpaperengine"; pkill -f "^linux-wallpaperengine"; sleep 0.3; '
-                    + 'exec linux-wallpaperengine --silent --fps 30 --fullscreen-pause-only-active --screen-root eDP-1 --bg "$1" --scaling fill', "sh", w.id, wallFile]);
+                Svc.Wall.favour(w.id); // this theme's wallpaper from now on
+                Svc.Wall.show(w.id);
             }
         }));
     }

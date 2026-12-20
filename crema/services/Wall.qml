@@ -35,6 +35,49 @@ Singleton {
         return true;
     }
 
+    // ---- a wallpaper per theme: ~/.config/crema/theme-walls.json maps a theme id ("house" for the default look) to
+    // Workshop ids, favourite first. Switching the theme shows the first one Steam has downloaded; a wallpaper picked in
+    // the launcher becomes the theme's favourite. Nothing is downloaded here (the owner subscribes in Steam). ----
+    readonly property string workshop: Quickshell.env("HOME") + "/.local/share/Steam/steamapps/workshop/content/431960"
+    readonly property string theme: Prefs.cafeTheme || "house"
+    property var walls: ({})
+    FileView {
+        id: wallsFile
+        path: Quickshell.env("HOME") + "/.config/crema/theme-walls.json"
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                root.walls = JSON.parse(text() || "{}");
+            } catch (e) {
+                root.walls = ({}); // a broken file changes nothing
+            }
+        }
+    }
+    // show a Workshop wallpaper now and remember it as the current one, as the launcher's # did
+    function show(id: string): void {
+        if (dev || !/^\d+$/.test(id))
+            return;
+        Quickshell.execDetached(["sh", "-c", 'f=~/.local/state/crema/wallpaper; mkdir -p "${f%/*}" && printf %s "$1" > "$f"; pkill -CONT -f "^linux-wallpaperengine"; pkill -f "^linux-wallpaperengine"; sleep 0.3; '
+            + 'exec linux-wallpaperengine --silent --fps 30 --fullscreen-pause-only-active --screen-root eDP-1 --bg "$1" --scaling fill', "sh", id]);
+    }
+    // the picked wallpaper goes to the front of this theme's list
+    function favour(id: string): void {
+        if (dev || !/^\d+$/.test(id))
+            return;
+        const w = Object.assign({}, walls);
+        w[theme] = [id].concat((w[theme] ?? []).filter(x => x !== id));
+        walls = w;
+        wallsFile.setText(JSON.stringify(w, null, 2) + "\n");
+    }
+    onThemeChanged: if (!dev && (walls[theme] ?? []).length) Qt.callLater(() => pick.running = true) // after the command follows the theme
+    Process { // the first of the theme's wallpapers that Steam has on disk
+        id: pick
+        command: ["sh", "-c", 'for id in "$@"; do [ -d "$0/$id" ] && { echo "$id"; exit; }; done', root.workshop].concat(root.walls[root.theme] ?? [])
+        stdout: StdioCollector { onStreamFinished: if (text.trim()) root.show(text.trim()) }
+    }
+
     // pidwait holds the running engine's pid and ends when it exits: no polling while it runs
     Process {
         id: watch
