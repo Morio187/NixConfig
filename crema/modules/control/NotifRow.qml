@@ -52,12 +52,12 @@ Item {
             y: 1.5
             width: parent.width
             height: parent.height
-            radius: 2
+            radius: Theme.r(2)
             color: Theme.c.shadow
         }
         Rectangle {
             anchors.fill: parent
-            radius: 2
+            radius: Theme.r(2)
             color: Theme.dark ? Theme.c.raised : Theme.c.foam
             border.width: 1
             border.color: root.critical ? Theme.c.cherry : Theme.c.brass
@@ -68,7 +68,7 @@ Item {
             y: 7
             width: 10
             height: 10
-            radius: 5
+            radius: Theme.r(5)
             color: Theme.c.sunken
             border.width: 1
             border.color: Theme.c.shadow

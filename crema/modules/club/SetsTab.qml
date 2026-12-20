@@ -145,7 +145,7 @@ ColumnLayout {
                             visible: card.modelData.tier !== ""
                             width: 7
                             height: 7
-                            radius: 3.5
+                            radius: Theme.r(3.5)
                             color: card.modelData.tier ? S.tierOf[card.modelData.tier].c : "transparent"
                         }
                         Txt {

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import qs.theme
+import "../theme/glyphs/Glyphs.js" as Glyphs
 
 // Authored coffee icons on a 24px grid, 2px rounded strokes to sit with Material Symbols Rounded.
 // filled: body is filled with `color` and the detail line is cut out in `cutColor`.
@@ -46,11 +47,26 @@ Item {
         }
     })
     readonly property var p: paths[name] ?? paths.bean
+    // a world with its own icon set draws its pixel version of the object
+    readonly property bool pixel: Glyphs.has(Theme.world.glyphs, "cafe_" + name)
 
     implicitWidth: size
     implicitHeight: size
 
+    Loader {
+        active: root.pixel
+        x: Math.round((root.size - width) / 2)
+        y: Math.round((root.size - height) / 2)
+        sourceComponent: PixelGlyph {
+            set: Theme.world.glyphs
+            name: "cafe_" + root.name
+            cell: Math.max(2, Math.round(root.size / 10))
+            color: root.color
+        }
+    }
+
     Shape {
+        visible: !root.pixel
         width: 24
         height: 24
         scale: root.size / 24

@@ -83,7 +83,7 @@ Item {
             anchors.fill: paper
             shadowEnabled: true
             shadowColor: Theme.c.shadow
-            shadowBlur: root.lifted ? 0.9 : 0.6
+            shadowBlur: Theme.blur(root.lifted ? 0.9 : 0.6)
             shadowVerticalOffset: root.lifted ? 8 : 4
             Behavior on shadowVerticalOffset { Anim { duration: Theme.anim.fast } }
         }

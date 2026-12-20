@@ -238,7 +238,7 @@ Scope {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 8
                         height: 8
-                        radius: 4
+                        radius: Theme.r(4)
                         color: live.now?.dot ?? "transparent"
                         SequentialAnimation on opacity {
                             running: Live.rebuilding && !Live.sharing && !Prefs.still

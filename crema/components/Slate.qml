@@ -5,7 +5,7 @@ import qs.theme
 Rectangle {
     readonly property color chalk: Theme.espresso.ink
 
-    radius: 4
+    radius: Theme.r(4)
     color: "#2e2c2b"
     border.color: "#4b4845"
     border.width: 2

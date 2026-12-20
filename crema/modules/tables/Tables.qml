@@ -135,7 +135,7 @@ Scope {
                                 Rectangle {
                                     id: wood
                                     anchors.fill: parent
-                                    radius: 12
+                                    radius: Theme.r(12)
                                     color: table.free ? "transparent" : Theme.c.raised
                                     border.width: table.free ? 1.5 : 1
                                     border.color: table.free ? Theme.c.inkFaint : Qt.darker(Theme.c.raised, 1.25)
@@ -146,7 +146,7 @@ Scope {
                                     anchors.fill: wood
                                     shadowEnabled: !table.free
                                     shadowColor: Theme.c.shadow
-                                    shadowBlur: 0.7
+                                    shadowBlur: Theme.blur(0.7)
                                     shadowVerticalOffset: 5
                                 }
                                 Shape { // grain, along the length of the board
@@ -174,7 +174,7 @@ Scope {
                                 Rectangle { // a lighter bevel just inside the edge
                                     anchors.fill: parent
                                     anchors.margins: 3
-                                    radius: 9
+                                    radius: Theme.r(9)
                                     visible: !table.free
                                     color: "transparent"
                                     border.width: 1
@@ -183,7 +183,7 @@ Scope {
                                 Rectangle { // your table, or the one a window is being carried to
                                     anchors.fill: parent
                                     anchors.margins: -5
-                                    radius: 16
+                                    radius: Theme.r(16)
                                     color: "transparent"
                                     border.width: 2
                                     border.color: Theme.c.accent
@@ -220,7 +220,7 @@ Scope {
                                         Rectangle {
                                             anchors.fill: parent
                                             anchors.margins: -1
-                                            radius: 4
+                                            radius: Theme.r(4)
                                             color: Theme.c.sunken
                                             border.width: 1
                                             border.color: plate.modelData.activated || area.containsMouse ? Theme.c.accent : Qt.darker(Theme.c.raised, 1.35)
@@ -273,7 +273,7 @@ Scope {
                                 y: -8
                                 width: 28
                                 height: 28
-                                radius: 14
+                                radius: Theme.r(14)
                                 readonly property color metal: Qt.rgba(Theme.c.brass.r, Theme.c.brass.g, Theme.c.brass.b, 1)
                                 color: table.free ? Theme.c.surface : metal
                                 border.width: 1
@@ -393,7 +393,7 @@ Scope {
                     layer.effect: MultiEffect {
                         shadowEnabled: true
                         shadowColor: Theme.c.shadow
-                        shadowBlur: 0.9
+                        shadowBlur: Theme.blur(0.9)
                         shadowVerticalOffset: 10
                     }
                 }

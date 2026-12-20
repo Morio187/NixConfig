@@ -78,7 +78,7 @@ Item {
             anchors.fill: paper
             shadowEnabled: true
             shadowColor: Theme.c.shadow
-            shadowBlur: 0.5
+            shadowBlur: Theme.blur(0.5)
             shadowVerticalOffset: 3
         }
 

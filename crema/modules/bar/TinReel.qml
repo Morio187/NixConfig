@@ -84,7 +84,7 @@ FocusScope {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: parent.width - 12
                 height: 4
-                radius: 2
+                radius: Theme.r(2)
                 color: card.t.c
             }
         }

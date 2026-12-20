@@ -104,10 +104,41 @@ Scope {
             displaced: Transition {
                 Anim { property: "y" }
             }
-            remove: Transition {
+            remove: Theme.world.signature === "lineclear" ? lineClear : Theme.world.signature === "rain" ? rainOut : slideOut
+            Transition {
+                id: slideOut
                 ParallelAnimation {
                     Anim { property: "opacity"; to: 0; duration: Theme.anim.fast; easing.bezierCurve: Theme.anim.exit }
                     Anim { property: "x"; to: 24; duration: Theme.anim.fast; easing.bezierCurve: Theme.anim.exit }
+                }
+            }
+            // Green rain: the ticket drops a line like falling code and flickers out, a screen losing signal
+            Transition {
+                id: rainOut
+                ParallelAnimation {
+                    Anim { property: "fall"; to: 18; duration: Theme.anim.fast * 2; easing.bezierCurve: Theme.anim.exit }
+                    SequentialAnimation {
+                        PropertyAction { property: "opacity"; value: 0.35 }
+                        PauseAnimation { duration: Theme.pace * 50 }
+                        PropertyAction { property: "opacity"; value: 0.85 }
+                        PauseAnimation { duration: Theme.pace * 50 }
+                        PropertyAction { property: "opacity"; value: 0.2 }
+                        PauseAnimation { duration: Theme.pace * 70 }
+                        PropertyAction { property: "opacity"; value: 0 }
+                    }
+                }
+            }
+            // Falling blocks: the ticket blinks lit twice like a completed row, squashes flat in steps, gone (LineClear)
+            Transition {
+                id: lineClear
+                SequentialAnimation {
+                    PropertyAction { property: "clearing"; value: 1 }
+                    PauseAnimation { duration: Theme.pace * 60 }
+                    PropertyAction { property: "clearing"; value: 0.25 }
+                    PauseAnimation { duration: Theme.pace * 50 }
+                    PropertyAction { property: "clearing"; value: 1 }
+                    PauseAnimation { duration: Theme.pace * 60 }
+                    Anim { property: "squash"; to: 0; duration: Theme.anim.fast }
                 }
             }
         }
@@ -147,7 +178,7 @@ Scope {
                 y: 5
                 width: 5
                 height: 5
-                radius: 2.5
+                radius: Theme.r(2.5)
                 color: printing.running ? Theme.c.accent : Theme.c.inkFaint
                 opacity: printing.running ? 1 : 0.5
             }
@@ -156,7 +187,7 @@ Scope {
                 y: 13
                 width: parent.width - 8
                 height: 4
-                radius: 2
+                radius: Theme.r(2)
                 color: Theme.dark ? "#000000" : Theme.c.ink
             }
             Shape {

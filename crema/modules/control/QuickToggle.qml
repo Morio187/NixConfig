@@ -44,7 +44,7 @@ Tap {
             Layout.preferredWidth: root.more ? 32 : 22
             Layout.preferredHeight: 32
             Layout.leftMargin: root.more ? -5 : 0
-            radius: width / 2
+            radius: Theme.r(width / 2)
             enabled: root.more
             opacity: 1
             onClicked: root.iconClicked()
@@ -53,7 +53,7 @@ Tap {
                 anchors.fill: parent
                 z: -2
                 visible: root.more
-                radius: width / 2
+                radius: Theme.r(width / 2)
                 color: root.on ? Qt.alpha(Theme.c.accentInk, 0.16) : Theme.c.sunken
 
                 Behavior on color { CAnim { duration: Theme.anim.fast } }

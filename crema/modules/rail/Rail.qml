@@ -138,12 +138,13 @@ Scope {
                                     anchors.fill: paper
                                     shadowEnabled: true
                                     shadowColor: Theme.c.shadow
-                                    shadowBlur: slot.current ? 0.8 : 0.5
+                                    shadowBlur: Theme.blur(slot.current ? 0.8 : 0.5)
                                     shadowVerticalOffset: slot.current ? 6 : 3
                                 }
 
-                                Image {
+                                AppIcon {
                                     id: appIcon
+                                    name: slot.entry?.icon ?? ""
                                     x: 12
                                     y: 16
                                     width: 24
@@ -193,7 +194,7 @@ Scope {
                                     Rectangle {
                                         anchors.fill: view
                                         anchors.margins: -1
-                                        radius: 3
+                                        radius: Theme.r(3)
                                         color: Theme.c.sunken
                                         border.width: 1
                                         border.color: slot.current ? Theme.c.accent : Qt.darker(Theme.c.raised, 1.35)
@@ -219,7 +220,7 @@ Scope {
                     y: 2
                     width: row.width + 48
                     height: 12
-                    radius: 6
+                    radius: Theme.r(6)
                     readonly property color metal: Qt.rgba(Theme.c.brass.r, Theme.c.brass.g, Theme.c.brass.b, 1)
                     gradient: Gradient {
                         GradientStop { position: 0; color: Qt.lighter(bar.metal, 1.35) }
@@ -237,7 +238,7 @@ Scope {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 6
                             height: 6
-                            radius: 3
+                            radius: Theme.r(3)
                             color: Qt.darker(bar.metal, 1.6)
                         }
                     }

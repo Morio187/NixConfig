@@ -156,7 +156,7 @@ Item {
                             y: root.labelH + (index + 1) * root.cellH - 5
                             width: shelf.width - 2 * root.inset
                             height: 3
-                            Rectangle { width: parent.width; height: 1.5; radius: 0.75; color: Qt.alpha(Theme.c.foam, 0.85) }
+                            Rectangle { width: parent.width; height: 1.5; radius: Theme.r(0.75); color: Qt.alpha(Theme.c.foam, 0.85) }
                             Rectangle { y: 1.5; width: parent.width; height: 1.5; color: Qt.alpha(Theme.c.shadow, 0.5) }
                         }
                     }
@@ -204,16 +204,15 @@ Item {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     y: 3
                                 }
-                                Image {
+                                AppIcon {
                                     id: icon
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     y: 11
                                     width: 24
                                     height: 24
+                                    name: cell.modelData.icon ?? ""
                                     source: Quickshell.iconPath(cell.modelData.icon, true)
                                     sourceSize: Qt.size(24, 24)
-                                    fillMode: Image.PreserveAspectFit
-                                    asynchronous: true
                                 }
                                 // no icon: a plain mark on the doily, ink on paper whatever the theme
                                 MIcon {
@@ -272,7 +271,7 @@ Item {
         y: 1.2 + flick.visibleArea.yPosition * flick.height
         width: 3
         height: flick.visibleArea.heightRatio * flick.height
-        radius: 1.5
+        radius: Theme.r(1.5)
         color: Theme.c.inkFaint
         opacity: flick.contentHeight > flick.height ? 0.5 : 0
         visible: opacity > 0

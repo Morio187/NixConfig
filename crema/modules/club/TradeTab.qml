@@ -125,7 +125,7 @@ ColumnLayout {
                 y: 14
                 width: 10
                 height: 10
-                radius: 5
+                radius: Theme.r(5)
                 color: row.r.t.c
             }
             ColumnLayout {

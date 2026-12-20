@@ -447,12 +447,12 @@ Variants {
                                 Rectangle {
                                     width: win.colW
                                     height: 4
-                                    radius: 2
+                                    radius: Theme.r(2)
                                     color: Theme.c.raised
                                     Rectangle {
                                         width: parent.width * Math.min(1, (modelData[1] ?? 0) / 100)
                                         height: parent.height
-                                        radius: 2
+                                        radius: Theme.r(2)
                                         color: (modelData[1] ?? 0) >= 90 ? Theme.c.cherry : Theme.c.accent
                                     }
                                 }

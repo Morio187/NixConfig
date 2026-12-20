@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
 import Quickshell
-import Quickshell.Widgets
 import Quickshell.Services.SystemTray
 import qs.theme
 import qs.components
@@ -110,10 +109,13 @@ Row {
                         menu: tap.modelData.menu
                     }
 
-                    IconImage {
+                    AppIcon {
                         anchors.centerIn: parent
-                        implicitSize: 18
+                        width: 18
+                        height: 18
+                        name: tap.iconName || tap.modelData.id
                         source: tap.missing ? "" : tap.modelData.icon
+                        sourceSize: Qt.size(36, 36)
                     }
                     MIcon {
                         anchors.centerIn: parent

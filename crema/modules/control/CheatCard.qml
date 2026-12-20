@@ -344,13 +344,13 @@ Scope {
         anchors.verticalCenter: parent?.verticalCenter
         width: Math.max(20, cap.implicitWidth + 10)
         height: 19
-        radius: 4
+        radius: Theme.r(4)
         color: Qt.darker(Theme.c.raised, 1.12)
 
         Rectangle {
             width: parent.width
             height: 17
-            radius: 4
+            radius: Theme.r(4)
             color: Theme.c.raised
             border.width: 1
             border.color: Qt.alpha(Theme.c.ink, 0.12)

@@ -2,9 +2,9 @@
 
 // Café themes, bought with beans in the café club: the whole shell in other colours, by day and by night.
 // A key a theme leaves out keeps the house colour; the glass is its surface, see-through. Apps keep coffee.
-function glassOf(p, dark) {
+function glassOf(p, dark, solid) {
     const s = p.surface;
-    return s ? Object.assign({ glass: "#" + (dark ? "b8" : "c8") + s.slice(1), glassStrong: "#" + (dark ? "e6" : "eb") + s.slice(1) }, p) : p;
+    return s ? Object.assign({ glass: "#" + (solid ? "f4" : dark ? "b8" : "c8") + s.slice(1), glassStrong: "#" + (solid ? "fb" : dark ? "e6" : "eb") + s.slice(1) }, p) : p;
 }
 const list = [
     { id: "matcha", name: "Matcha bar", price: 800, about: "Whisked green, bamboo and milk.",
@@ -126,6 +126,61 @@ const brewed = [
 ];
 for (const [id, name, price, about, h, c, ph, x] of brewed)
     list.push(Object.assign({ id, name, price, about, icons: iconSets[x.icons] ?? null, motion: x.motion ?? "", idle: x.idle ?? "", renown: x.renown ?? 0 }, brew(h, c, ph)));
-list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false), espresso: glassOf(t.espresso, true) }));
+// ---- worlds: what a theme changes beyond colour. A key a world leaves out keeps the house look. ----
+// round: corners, times the house radius (0 = square). border: panel edge in px; bevel: a lit top-left and a
+// shaded bottom-right edge instead of the brass hairline. solid: panels are opaque, not glass.
+// display/ui: font families (nixpkgs, open licence); caps: headings in capitals; track: their letter spacing.
+// sizes: the type scale, for faces drawn on a pixel grid. texture: a still tile on every panel
+// (theme/textures/<id>-latte.svg, -espresso.svg). glyphs: icon set (theme/glyphs/<id>.js); pixel: app icons and
+// glyphs the set lacks are drawn on this many cells. tint: app icons in one colour ("phosphor").
+// cursor: cursor set, installed as crema-<cursor>-latte / -espresso. steps: motion moves in this many hard steps.
+// signature: the theme's own moment ("lineclear", "rain"). pieces: extra colours a world draws with.
+// edge: how a ticket ends ("zig" torn teeth, "crenel" square teeth, "tractor" a straight cut with feed holes).
+// shadow: "soft" (blurred, the house) or "hard" (a flat offset block). press: "dip" (shrinks) or "drop" (sinks 2 px).
+const house = { round: 1, border: 1, bevel: false, solid: false, display: "Besley", ui: "Literata", caps: false, track: 0,
+    sizes: null, texture: "", glyphs: "", pixel: 0, tint: "", cursor: "", steps: 0, signature: "", pieces: [],
+    edge: "zig", shadow: "soft", press: "dip" };
+const worlds = {
+    // the well: square blocks with a lit edge, a playfield grid, motion that drops a row at a time
+    fallingblocks: { round: 0, border: 3, bevel: true, solid: true, display: "Departure Mono", ui: "Departure Mono", caps: true, track: 1,
+        sizes: { small: 11, body: 11, label: 11, title: 16, large: 22, huge: 44, clock: 110 },
+        texture: "well", glyphs: "blocks", pixel: 12, cursor: "blocks", steps: 4, signature: "lineclear", edge: "crenel", shadow: "hard", press: "drop",
+        pieces: ["#3cc6d8", "#f2c230", "#9b5de5", "#4cc26b", "#e5484d", "#3d6be0", "#f08a2c"] },
+    // a phosphor terminal by night, green-bar printout paper by day; the active thing in inverse video
+    greenrain: { round: 0, border: 1, solid: true, display: "VT323", ui: "VT323",
+        sizes: { small: 16, body: 18, label: 19, title: 24, large: 32, huge: 56, clock: 150 },
+        texture: "scan", glyphs: "rain", pixel: 20, tint: "phosphor", cursor: "rain", signature: "rain", edge: "tractor" }
+};
+function worldOf(id) {
+    return Object.assign({}, house, worlds[id] ?? {});
+}
+// A staircase easing for BezierSpline: n flat steps, each rising almost at once.
+function steps(n) {
+    const out = [];
+    for (let k = 1; k <= n; k++) {
+        const x0 = (k - 1) / n, x1 = k / n, y = k / n, e = 0.004;
+        out.push(x0 + e / 3, y, x0 + e * 2 / 3, y, x0 + e, y, x1 - 0.01, y, x1 - 0.005, y, x1, y);
+    }
+    return out;
+}
+// the two flagships carry their own palettes, not a hue brew
+const own = {
+    fallingblocks: {
+        latte: { surface: "#eceaf4", raised: "#dedbea", sunken: "#cfcbe0", ink: "#1d1838", inkSoft: "#3d3760", inkFaint: "#4f4873",
+                 accent: "#5a2fc2", accentInk: "#f4f0ff", accentSoft: "#c7b8f0", liquid: "#7a55e0", foam: "#f6f3ff",
+                 brass: "#2e1d1838", cherry: "#b3261e", sage: "#2f6b1f" },
+        espresso: { surface: "#15122b", raised: "#221d40", sunken: "#0d0b1c", ink: "#ecebff", inkSoft: "#c4c1e6", inkFaint: "#9590c0",
+                 accent: "#b48cff", accentInk: "#1a1233", accentSoft: "#3b2d6b", liquid: "#6b4fd0", foam: "#d9ccff",
+                 brass: "#2eecebff", cherry: "#ff7b72", sage: "#8fe07a" } },
+    greenrain: {
+        latte: { surface: "#f3f6ec", raised: "#e2eedb", sunken: "#d2e3ca", ink: "#18251c", inkSoft: "#33473a", inkFaint: "#45594b",
+                 accent: "#1d6b34", accentInk: "#f2f8ee", accentSoft: "#b9d9bf", liquid: "#3d8a52", foam: "#f6faf2",
+                 brass: "#661d6b34", cherry: "#a3261d", sage: "#1d6b34" },
+        espresso: { surface: "#040b06", raised: "#0a1a0f", sunken: "#020503", ink: "#a6ffb6", inkSoft: "#6fe08a", inkFaint: "#4cb065",
+                 accent: "#5cff84", accentInk: "#031006", accentSoft: "#0f3a1b", liquid: "#2fae55", foam: "#c8ffd3",
+                 brass: "#665cff84", cherry: "#ff8a7a", sage: "#5cff84" } }
+};
+list.forEach(t => Object.assign(t, own[t.id] ?? {}));
+list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));
 const byId = {};
 list.forEach(t => byId[t.id] = t);

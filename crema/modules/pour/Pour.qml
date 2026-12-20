@@ -271,7 +271,7 @@ Scope {
                     shadowEnabled: true
                     shadowColor: "#000000"
                     shadowOpacity: 0.5
-                    shadowBlur: 0.5
+                    shadowBlur: Theme.blur(0.5)
                     shadowVerticalOffset: 3
                 }
 

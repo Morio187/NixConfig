@@ -98,7 +98,7 @@ Item {
                 width: parent.width - x - 12
                 y: big.y + 16 * big.scale
                 height: 2
-                radius: 1
+                radius: Theme.r(1)
                 color: Theme.c.raised
             }
             CafeCat {
@@ -131,7 +131,7 @@ Item {
                 Rectangle { // the tier chip
                     width: chipTxt.implicitWidth + 14
                     height: 18
-                    radius: 9
+                    radius: Theme.r(9)
                     color: stage.t.c
                     Txt {
                         id: chipTxt
@@ -270,12 +270,12 @@ Item {
                     readonly property bool on: root.tier === modelData.id
                     width: chipRow.implicitWidth + 18
                     height: 26
-                    radius: 13
+                    radius: Theme.r(13)
                     onClicked: root.tier = modelData.id
                     Rectangle {
                         anchors.fill: parent
                         z: -2
-                        radius: 13
+                        radius: Theme.r(13)
                         color: chip.on ? Theme.c.raised : "transparent"
                         border.width: 1
                         border.color: chip.on ? Theme.c.inkFaint : Theme.c.raised
@@ -289,7 +289,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 7
                             height: 7
-                            radius: 3.5
+                            radius: Theme.r(3.5)
                             color: chip.modelData.c || "transparent"
                         }
                         Item { // as wide as the bold name, so picking a tier never shifts the ones after it
@@ -355,7 +355,7 @@ Item {
                     y: 7
                     width: 6
                     height: 6
-                    radius: 3
+                    radius: Theme.r(3)
                     color: S.tierOf[cell.skin.tier].c
                     opacity: cell.won ? 1 : 0.45
                 }
@@ -377,7 +377,7 @@ Item {
                 y: grid.visibleArea.yPosition * grid.height
                 width: 3
                 height: grid.visibleArea.heightRatio * grid.height
-                radius: 1.5
+                radius: Theme.r(1.5)
                 color: Theme.c.inkFaint
                 opacity: 0.6
             }
@@ -497,7 +497,7 @@ Item {
                     y: 14
                     width: parent.width
                     height: parent.height - 14
-                    radius: 7
+                    radius: Theme.r(7)
                     gradient: Gradient {
                         orientation: Gradient.Horizontal
                         GradientStop { position: 0; color: Qt.darker(tin.brass, 1.25) }
@@ -525,7 +525,7 @@ Item {
                     x: -4
                     width: parent.width + 8
                     height: 18
-                    radius: 5
+                    radius: Theme.r(5)
                     transformOrigin: Item.Left
                     color: Qt.darker(tin.brass, 1.15)
                     Rectangle {
@@ -533,7 +533,7 @@ Item {
                         y: -5
                         width: 18
                         height: 7
-                        radius: 3
+                        radius: Theme.r(3)
                         color: Qt.darker(tin.brass, 1.35)
                     }
                 }
@@ -570,7 +570,7 @@ Item {
                 y: 150
                 width: stampTxt.implicitWidth + 26
                 height: 32
-                radius: 4
+                radius: Theme.r(4)
                 rotation: -6
                 color: "transparent"
                 border.width: 2.5

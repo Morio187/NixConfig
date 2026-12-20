@@ -153,12 +153,12 @@ ColumnLayout {
                             readonly property int n: Svc.Club.gifts[modelData.id] ?? 0
                             width: 23
                             height: 36
-                            radius: 4
+                            radius: Theme.r(4)
                             onClicked: root.sel = modelData.id
 
                             Rectangle { // the one on the counter
                                 anchors.fill: parent
-                                radius: 4
+                                radius: Theme.r(4)
                                 color: "transparent"
                                 border.width: 1.5
                                 border.color: Theme.c.accent

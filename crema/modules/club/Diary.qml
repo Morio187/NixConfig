@@ -52,7 +52,7 @@ ColumnLayout {
                         anchors.bottom: parent.bottom
                         width: parent.width
                         height: Math.max(2, parent.height * modelData.n / root.peak)
-                        radius: 3
+                        radius: Theme.r(3)
                         color: last ? Theme.c.accent : modelData.n ? Theme.c.brass : Theme.c.raised
                         Behavior on height { Anim { duration: Theme.anim.fast } }
                     }

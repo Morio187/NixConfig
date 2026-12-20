@@ -1,7 +1,7 @@
 import QtQuick
 import qs.theme
 
-// Pressable area: tinted on hover, dips to 0.92 on press in 70ms. Put content inside.
+// Pressable area: tinted on hover, dips to 0.92 on press in 70ms (a "drop" world sinks it 2 px instead). Put content inside.
 // Tab reaches it (an accent ring 3 px out shows where) and Enter or Space clicks it.
 MouseArea {
     id: root
@@ -16,7 +16,9 @@ MouseArea {
     Keys.onSpacePressed: e => { if (!e.isAutoRepeat) clicked(null); }
     hoverEnabled: true
     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-    scale: pressed ? 0.92 : 1
+    readonly property bool drop: Theme.world.press === "drop"
+    scale: pressed && !drop ? 0.92 : 1
+    transform: Translate { y: root.pressed && root.drop ? 2 : 0 }
     opacity: enabled ? 1 : 0.4
 
     Behavior on scale { Anim { duration: Theme.anim.tap } }
@@ -34,7 +36,7 @@ MouseArea {
     Rectangle {
         anchors.fill: parent
         anchors.margins: -3
-        radius: root.radius + 3
+        radius: root.radius > 0 ? root.radius + 3 : 0
         color: "transparent"
         border.width: 2
         border.color: Theme.c.accent

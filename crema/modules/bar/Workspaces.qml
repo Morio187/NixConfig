@@ -7,6 +7,7 @@ import qs.components
 import qs.services as Svc // bare State would be QtQuick's State type
 
 // Workspaces as coffee beans on a roast scale: empty outline, occupied medium roast, focused dark roast.
+// A world with pieces (falling blocks) shows each as a four-cell piece instead: empty ones as ghosts.
 // Sugar cubes: the apps on a table sit beside its bean as small icons. Hover a bean to peek at that table live.
 // Each screen's bar shows the ten its monitor is on (1–10 on the laptop, 11–20 on the second; hyprland.lua).
 Row {
@@ -65,7 +66,7 @@ Row {
             y: 2
             width: Math.max(14, n.implicitWidth + 6)
             height: 14
-            radius: 7
+            radius: Theme.r(7)
             color: counter.waiting >= Svc.Counter.room ? Theme.c.cherry : Theme.c.accent
             Txt {
                 id: n
@@ -117,13 +118,13 @@ Row {
                 spacing: 2
                 Repeater {
                     model: tap.cubes
-                    Image {
+                    AppIcon {
                         required property string modelData
                         width: 12
                         height: 12
+                        name: modelData // the icon's path names the app
                         source: modelData
                         sourceSize: Qt.size(24, 24)
-                        asynchronous: true
                         opacity: tap.focused ? 1 : 0.75
                     }
                 }
@@ -141,7 +142,29 @@ Row {
                 Behavior on color { CAnim {} }
             }
 
+            // a falling-blocks world stacks pieces instead: the focused one drops in a row at a time
+            BlockPiece {
+                visible: Theme.world.pieces.length > 0
+                x: 4
+                y: Math.round((parent.height - height) / 2)
+                kind: tap.index
+                ghost: !tap.focused && !tap.occupied
+                opacity: tap.focused || tap.occupied ? 1 : 0.8
+                transform: Translate {
+                    id: fall
+                }
+                Connections {
+                    target: tap
+                    function onFocusedChanged(): void {
+                        if (tap.focused && Theme.world.pieces.length > 0)
+                            land.restart();
+                    }
+                }
+                Anim { id: land; target: fall; property: "y"; from: -8; to: 0; duration: Theme.anim.normal }
+            }
+
             CoffeeIcon {
+                visible: Theme.world.pieces.length === 0
                 x: 4
                 anchors.verticalCenter: parent.verticalCenter
                 name: "bean"

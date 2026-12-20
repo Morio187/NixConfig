@@ -100,7 +100,7 @@ Scope {
                     y: parent.height * 0.42 + (root.roll - 1) * parent.height
                     width: sign.implicitWidth + 48
                     height: 52
-                    radius: 4
+                    radius: Theme.r(4)
                     color: "#f5ede1"
                     border.width: 1
                     border.color: "#e2d5c2"

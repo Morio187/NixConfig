@@ -14,7 +14,7 @@ Tap {
     Rectangle {
         anchors.fill: parent
         z: -2
-        radius: height / 2
+        radius: Theme.r(height / 2)
         color: chip.on ? Theme.c.raised : "transparent"
         border.width: 1
         border.color: chip.on ? Theme.c.accent : Theme.c.raised
@@ -28,7 +28,7 @@ Tap {
             visible: chip.dot !== ""
             width: 7
             height: 7
-            radius: 3.5
+            radius: Theme.r(3.5)
             color: chip.dot || "transparent"
         }
         Item { // as wide as the bold name, so picking a chip never shifts the ones after it

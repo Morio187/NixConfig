@@ -254,7 +254,7 @@ PanelWindow {
                     Rectangle {
                         implicitWidth: pinned.paintedWidth + 10
                         implicitHeight: pinned.paintedHeight + 10
-                        radius: 4
+                        radius: Theme.r(4)
                         color: Theme.c.raised
                         border.width: Theme.border
                         border.color: Theme.c.inkFaint

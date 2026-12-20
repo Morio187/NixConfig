@@ -111,7 +111,7 @@ Scope {
                         y: modelData.y - 4
                         width: 8
                         height: 8
-                        radius: 4
+                        radius: Theme.r(4)
                         color: Theme.c.accent
                         border.width: 2
                         border.color: Theme.c.surface

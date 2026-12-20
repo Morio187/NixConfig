@@ -122,12 +122,12 @@ ColumnLayout {
                         readonly property bool picked: slot.worn.c === modelData
                         implicitWidth: 22
                         implicitHeight: 22
-                        radius: 11
+                        radius: Theme.r(11)
                         tint: false
                         onClicked: Svc.Wardrobe.wear(slot.modelData.id, slot.worn.id, modelData)
                         Rectangle {
                             anchors.fill: parent
-                            radius: 11
+                            radius: Theme.r(11)
                             color: "transparent"
                             border.width: dot.picked ? 1.5 : 0
                             border.color: Theme.c.ink
@@ -136,7 +136,7 @@ ColumnLayout {
                             anchors.centerIn: parent
                             width: 16
                             height: 16
-                            radius: 8
+                            radius: Theme.r(8)
                             color: dot.modelData
                         }
                     }

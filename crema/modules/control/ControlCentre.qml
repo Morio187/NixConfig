@@ -332,7 +332,7 @@ PanelWindow {
                                             required property int index
                                             width: 4
                                             height: 4
-                                            radius: 2
+                                            radius: Theme.r(2)
                                             color: index < Brightness.kbd ? Theme.c.accent : Theme.c.inkFaint
                                         }
                                     }
@@ -468,7 +468,7 @@ PanelWindow {
                                     x: 2
                                     width: 20
                                     height: 6
-                                    radius: 3
+                                    radius: Theme.r(3)
                                     color: history.rod
                                     border.width: 1
                                     border.color: Theme.c.shadow
@@ -493,7 +493,7 @@ PanelWindow {
                                 y: history.visibleArea.yPosition * history.height
                                 width: 3
                                 height: history.visibleArea.heightRatio * history.height
-                                radius: 1.5
+                                radius: Theme.r(1.5)
                                 color: Theme.c.inkFaint
                                 opacity: 0.6
                             }

@@ -28,12 +28,25 @@ Item {
     property bool replying: false
     property bool gone: false // torn or clicked: the hover no longer keeps it
     property int under: 0 // tickets from the same app clipped behind this one
+    // the signature exits (the view's remove transition): Falling blocks' row clear (LineClear), Green rain's drop
+    property real clearing: 0
+    property real squash: 1
+    property real fall: 0
+    transform: [
+        Scale {
+            origin.y: root.height / 2
+            yScale: root.squash
+        },
+        Translate { y: root.fall }
+    ]
     signal unclip
     readonly property bool halftone: !!order?.image
     // The pointer (or a drag) keeps the ticket on screen; the stack reads this.
     readonly property bool holding: !gone && (hover.hovered || drag.active || grace.running || replying)
     readonly property color mark: critical ? Theme.c.cherry : Theme.c.accent
-    readonly property int teeth: 6
+    readonly property string edge: Theme.world.edge // zig, crenel (square teeth) or tractor (straight)
+    readonly property int teeth: edge === "tractor" ? 0 : 6
+    readonly property int join: Theme.world.round > 0 ? ShapePath.RoundJoin : ShapePath.MiterJoin
     // 0 = still inside the printer, 1 = fully out.
     property real feed: 0
     property int wait: 0 // ms until the printer is in place
@@ -46,15 +59,19 @@ Item {
     function clean(s: string): string {
         return s.replace(/<br\s*\/?>/gi, " ").replace(/<(?!\/?(?:b|i|u)\s*>)[^>]*>/gi, "").trim();
     }
+    // One tooth from the current point to x1 along an end at `base`, its tip at `tip`: a zigzag or a square crenel.
+    function tooth(x1: real, tip: real, base: real, mid: real): string {
+        return edge === "crenel" ? ` V${tip} H${mid} V${base} H${x1}` : ` L${mid} ${tip} L${x1} ${base}`;
+    }
     // Receipt outline: zigzag at both ends (torn on the tear bar), inset 1px so the stroke is not clipped.
     function outline(w: real, h: real): string {
         const n = Math.round(w / 12), t = (w - 2) / n, a = 1 + teeth, b = h - 1, z = b - teeth;
         let p = `M1 ${a}`;
         for (let i = 1; i <= n; i++)
-            p += ` L${1 + (i - 0.5) * t} 1 L${1 + i * t} ${a}`;
+            p += tooth(1 + i * t, 1, a, 1 + (i - 0.5) * t);
         p += ` V${z}`;
         for (let i = 1; i <= n; i++)
-            p += ` L${w - 1 - (i - 0.5) * t} ${b} L${w - 1 - i * t} ${z}`;
+            p += tooth(w - 1 - i * t, b, z, w - 1 - (i - 0.5) * t);
         return p + " Z";
     }
     // Receipt top: zigzag, then the sides down to y = h. Open (for the stroke) or closed (for the fill).
@@ -62,7 +79,7 @@ Item {
         const n = Math.round(w / 12), t = (w - 2) / n, a = 1 + teeth;
         let p = `M1 ${h} V${a}`;
         for (let i = 1; i <= n; i++)
-            p += ` L${1 + (i - 0.5) * t} 1 L${1 + i * t} ${a}`;
+            p += tooth(1 + i * t, 1, a, 1 + (i - 0.5) * t);
         return p + ` V${h}` + (closed ? " Z" : "");
     }
     // Stub i of the strip from y0 down to the zigzag bottom, whose teeth run on across the stubs.
@@ -72,16 +89,18 @@ Item {
         const x0 = i === 0 ? 1 : i * w / k, x1 = i === k - 1 ? w - 1 : (i + 1) * w / k;
         const zig = x => {
             const u = (w - 1 - x) / t, f = u - Math.floor(u);
-            return z + (b - z) * (1 - Math.abs(2 * f - 1));
+            return edge === "crenel" ? (f < 0.5 ? b : z) : z + (b - z) * (1 - Math.abs(2 * f - 1));
         };
+        // a crenel holds its level to the next half tooth, then steps: read the level just left of x
+        const sq = edge === "crenel", lv = x => zig(sq ? x - 0.01 : x);
         const xs = [x1];
         for (let j = Math.ceil((w - 1 - x1) / (t / 2)); w - 1 - j * t / 2 > x0; j++)
             if (w - 1 - j * t / 2 < x1)
                 xs.push(w - 1 - j * t / 2);
         xs.push(x0);
-        let p = closed ? `M${x0} ${y0} H${x1} V${zig(x1)}` : i === k - 1 ? `M${x1} ${y0} V${zig(x1)}` : `M${x1} ${zig(x1)}`;
+        let p = closed ? `M${x0} ${y0} H${x1} V${lv(x1)}` : i === k - 1 ? `M${x1} ${y0} V${lv(x1)}` : `M${x1} ${lv(x1)}`;
         for (const x of xs.slice(1))
-            p += ` L${x} ${zig(x)}`;
+            p += sq ? ` H${x} V${lv(x)}` : ` L${x} ${zig(x)}`;
         return p + (closed ? " Z" : i === 0 ? ` V${y0}` : "");
     }
     function done(): void {
@@ -182,7 +201,7 @@ Item {
                                 fillColor: Theme.c.glassStrong
                                 strokeColor: Theme.c.brass
                                 strokeWidth: Theme.border
-                                joinStyle: ShapePath.RoundJoin
+                                joinStyle: root.join
                                 PathSvg { path: root.outline(ticket.width, ticket.height) }
                             }
                         }
@@ -201,7 +220,7 @@ Item {
                             fillColor: "transparent"
                             strokeColor: ticket.edge
                             strokeWidth: ticket.edgeW
-                            joinStyle: ShapePath.RoundJoin
+                            joinStyle: root.join
                             PathSvg { path: root.stubs.length > 0 ? root.tornTop(ticket.width, ticket.perf, false) : root.outline(ticket.width, ticket.height) }
                         }
                     }
@@ -224,7 +243,7 @@ Item {
                                 fillColor: "transparent"
                                 strokeColor: ticket.edge
                                 strokeWidth: ticket.edgeW
-                                joinStyle: ShapePath.RoundJoin
+                                joinStyle: root.join
                                 PathSvg { path: root.stub(index, ticket.width, ticket.perf, ticket.height, false) }
                             }
                         }
@@ -236,7 +255,9 @@ Item {
                     height: paper.height
                     shadowEnabled: true
                     shadowColor: Theme.c.shadow
-                    shadowBlur: 0.6
+                    // a hard world drops a flat block down and right instead of a soft blur
+                    shadowBlur: Theme.blur(0.6)
+                    shadowHorizontalOffset: Theme.world.shadow === "hard" ? 4 : 0
                     shadowVerticalOffset: 4
                 }
 
@@ -278,13 +299,13 @@ Item {
                             fillColor: "transparent"
                             strokeColor: Qt.darker(clip.brass, 1.35)
                             strokeWidth: 1.8
-                            joinStyle: ShapePath.RoundJoin
+                            joinStyle: root.join
                             PathSvg { path: "M8 6 L10 27 Q10.3 29.5 12.5 29.5 L27.5 29.5 Q29.7 29.5 30 27 L32 6" }
                         }
                         ShapePath { // the jaw, a little wider at its lip
                             strokeColor: Qt.darker(clip.brass, 1.6)
                             strokeWidth: 1
-                            joinStyle: ShapePath.RoundJoin
+                            joinStyle: root.join
                             fillGradient: LinearGradient {
                                 y1: 3
                                 y2: 18
@@ -302,11 +323,19 @@ Item {
                     }
                 }
 
+                Loader {
+                    active: root.edge === "tractor"
+                    sourceComponent: TractorFeed {
+                        width: ticket.width
+                        height: ticket.height
+                    }
+                }
+
                 Column {
                     id: col
-                    x: 14
+                    x: root.edge === "tractor" ? 26 : 14
                     y: root.under > 0 ? 32 : 20
-                    width: ticket.width - 28
+                    width: ticket.width - 2 * x
                     spacing: 6
                     Behavior on y { Anim { duration: Theme.anim.fast } }
 
@@ -366,14 +395,14 @@ Item {
                             width: visible ? (root.halftone ? 56 : 40) : 0
                             height: root.halftone ? 56 : 40
 
-                            Image {
+                            AppIcon {
                                 id: icon
                                 anchors.fill: parent
                                 visible: !root.halftone
+                                // a picture is printed as dots, never as a tile
+                                name: root.halftone ? "" : root.order?.appIcon || root.order?.appName || ""
                                 source: root.halftone ? root.order.image : root.iconSource
                                 sourceSize: root.halftone ? Qt.size(56, 56) : Qt.size(80, 80)
-                                fillMode: Image.PreserveAspectFit
-                                asynchronous: true
                                 onStatusChanged: if (status === Image.Ready && root.halftone)
                                     dots.loadImage(source)
                             }
@@ -653,7 +682,7 @@ Item {
                             fillColor: Theme.c.glassStrong
                             strokeColor: ticket.edge
                             strokeWidth: ticket.edgeW
-                            joinStyle: ShapePath.RoundJoin
+                            joinStyle: root.join
                             PathSvg { path: root.torn >= 0 ? root.stub(root.torn, ticket.width, ticket.perf, ticket.height, true) : "" }
                         }
                     }
@@ -706,6 +735,13 @@ Item {
                             drag.lastT = t;
                         }
                     }
+                }
+
+                LineClear {
+                    y: root.teeth
+                    width: ticket.width
+                    height: ticket.height - 2 * root.teeth
+                    flash: root.clearing
                 }
             }
         }

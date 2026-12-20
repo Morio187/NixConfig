@@ -87,7 +87,7 @@ Item {
             y: 40
             width: 200
             height: 200
-            radius: 100
+            radius: Theme.r(100)
             color: root.t.c
             opacity: 0.14 + 0.08 * root.t.rank
         }
@@ -113,7 +113,7 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 implicitWidth: stamp.implicitWidth + 22
                 implicitHeight: 26
-                radius: 4
+                radius: Theme.r(4)
                 rotation: -4
                 color: "transparent"
                 border.width: 2

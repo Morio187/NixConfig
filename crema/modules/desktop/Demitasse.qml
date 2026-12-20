@@ -111,7 +111,7 @@ Scope {
                             layer.effect: MultiEffect {
                                 shadowEnabled: true
                                 shadowColor: Qt.rgba(0.17, 0.1, 0.05, 0.45)
-                                shadowBlur: 0.6
+                                shadowBlur: Theme.blur(0.6)
                                 shadowVerticalOffset: 3
                             }
                         }

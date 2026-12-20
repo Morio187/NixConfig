@@ -127,7 +127,7 @@ ColumnLayout {
                             visible: badge.modelData.got
                             width: 32
                             height: 32
-                            radius: 16
+                            radius: Theme.r(16)
                             color: Theme.c.accent
                         }
                         Shape {
@@ -328,7 +328,7 @@ ColumnLayout {
                     anchors.centerIn: parent
                     width: 28
                     height: 28
-                    radius: 14
+                    radius: Theme.r(14)
                     color: Theme.c.accent
                 }
                 Shape {

@@ -76,7 +76,7 @@ PanelWindow {
             x: win.pad + win.boardW * modelData - 1
             width: 2
             height: Math.max(0, board.y + 4)
-            radius: 1
+            radius: Theme.r(1)
             color: Theme.c.inkSoft
         }
     }
@@ -86,7 +86,7 @@ PanelWindow {
         anchors.fill: board
         shadowEnabled: true
         shadowColor: Theme.c.shadow
-        shadowBlur: 0.5
+        shadowBlur: Theme.blur(0.5)
         shadowVerticalOffset: 3
     }
 

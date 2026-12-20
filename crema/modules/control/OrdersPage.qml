@@ -125,7 +125,7 @@ ColumnLayout {
                     visible: !row.kept
                     width: 48
                     height: 26
-                    radius: 13
+                    radius: Theme.r(13)
                     onClicked: {
                         if (asking) {
                             Quickshell.execDetached(["kill", "-TERM", ...row.modelData.pids]);

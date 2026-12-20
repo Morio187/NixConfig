@@ -149,7 +149,7 @@ ColumnLayout {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 8
                     height: 8
-                    radius: 4
+                    radius: Theme.r(4)
                     color: S.tierOf[root.skin.tier].c
                 }
                 Txt {
@@ -281,7 +281,7 @@ ColumnLayout {
         Rectangle { // the search field (the cat's name field, chip height)
             Layout.preferredWidth: 200
             implicitHeight: 26
-            radius: height / 2
+            radius: Theme.r(height / 2)
             color: Theme.c.sunken
             border.width: Theme.border
             border.color: find.activeFocus ? Theme.c.accent : Theme.c.brass
@@ -379,7 +379,7 @@ ColumnLayout {
                 y: 7
                 width: 6
                 height: 6
-                radius: 3
+                radius: Theme.r(3)
                 color: S.tierOf[cell.skin.tier].c
                 opacity: cell.won ? 1 : 0.45
             }

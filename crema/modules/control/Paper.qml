@@ -36,7 +36,7 @@ Item {
         anchors.fill: sheet
         shadowEnabled: true
         shadowColor: Theme.c.shadow
-        shadowBlur: 0.4
+        shadowBlur: Theme.blur(0.4)
         shadowVerticalOffset: 2
     }
 

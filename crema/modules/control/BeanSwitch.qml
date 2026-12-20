@@ -10,13 +10,13 @@ Tap {
 
     implicitWidth: 46
     implicitHeight: 26
-    radius: height / 2
+    radius: Theme.r(height / 2)
     tint: false
 
     Rectangle {
         anchors.fill: parent
         z: -1
-        radius: height / 2
+        radius: Theme.r(height / 2)
         color: root.on ? Theme.c.accent : Theme.c.sunken
         border.width: Theme.border
         border.color: root.on ? Theme.c.accent : Theme.c.brass

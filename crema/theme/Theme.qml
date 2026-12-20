@@ -31,10 +31,17 @@ Singleton {
             return;
         Quickshell.execDetached(["/run/current-system/sw/bin/caelestia", "scheme", "set", "-n", "coffee",
             "-f", dark ? "espresso" : "latte", "-m", dark ? "dark" : "light"]);
-        // The cursor follows too (./cursors-crema): Hyprland's own now, GTK's through dconf (gsettings is not on PATH).
-        const cursor = dark ? "crema-espresso" : "crema-latte";
-        Quickshell.execDetached(["hyprctl", "setcursor", cursor, Quickshell.env("XCURSOR_SIZE") ?? "24"]);
-        Quickshell.execDetached(["dconf", "write", "/org/gnome/desktop/interface/cursor-theme", `'${cursor}'`]);
+        applyCursor();
+    }
+    // The cursor follows too (./cursors-crema): Hyprland's own now, GTK's through dconf (gsettings is not on PATH).
+    // A café theme with its own world cursor (crema-blocks-latte, ...) wears it; every other theme gets the house one back.
+    readonly property string cursorSet: (world.cursor ? `crema-${world.cursor}-` : "crema-") + (dark ? "espresso" : "latte")
+    onCursorSetChanged: applyCursor()
+    function applyCursor(): void {
+        if (Quickshell.env("CREMA_DEV"))
+            return;
+        Quickshell.execDetached(["hyprctl", "setcursor", cursorSet, Quickshell.env("XCURSOR_SIZE") ?? "24"]);
+        Quickshell.execDetached(["dconf", "write", "/org/gnome/desktop/interface/cursor-theme", `'${cursorSet}'`]);
     }
 
     Component.onCompleted: applyScheme()
@@ -82,6 +89,16 @@ Singleton {
     // ---- colour: the house roast, or a café theme from the club, key by key ----
     readonly property var cafe: Themes.byId[Prefs.cafeTheme] ?? null
     readonly property var icons: cafe?.icons ?? ({}) // glyphs a theme swaps (MIcon)
+    // the theme's world: shape, type, texture, icons, cursor and motion beyond colour (Themes.js, worlds)
+    readonly property var world: Themes.worldOf(Prefs.cafeTheme)
+    // a house corner radius in this world's shape: square worlds give 0
+    // a shadow's blur in this world: a hard world drops flat offset blocks
+    function blur(n: real): real {
+        return world.shadow === "hard" ? 0 : n;
+    }
+    function r(n: real): real {
+        return n * world.round;
+    }
     function pick(mode: string, key: string, house: color): color {
         return cafe?.[mode][key] ?? house;
     }
@@ -126,24 +143,25 @@ Singleton {
     readonly property QtObject c: dark ? espresso : latte
 
     // ---- type ----
-    readonly property string display: "Besley"     // numerals, clock, headings
-    readonly property string ui: "Literata"        // labels and body
+    readonly property string display: world.display // numerals, clock, headings (house: Besley)
+    readonly property string ui: world.ui           // labels and body (house: Literata)
     readonly property string symbols: "Material Symbols Rounded"
 
     readonly property QtObject size: QtObject {
-        readonly property int small: 11
-        readonly property int body: 13
-        readonly property int label: 14
-        readonly property int title: 17
-        readonly property int large: 24
-        readonly property int huge: 44
-        readonly property int clock: 112
+        readonly property var w: root.world.sizes ?? ({})
+        readonly property int small: w.small ?? 11
+        readonly property int body: w.body ?? 13
+        readonly property int label: w.label ?? 14
+        readonly property int title: w.title ?? 17
+        readonly property int large: w.large ?? 24
+        readonly property int huge: w.huge ?? 44
+        readonly property int clock: w.clock ?? 112
     }
 
     // ---- shape ----
-    readonly property int radius: 6
-    readonly property int radiusSmall: 4
-    readonly property int border: 1
+    readonly property int radius: r(6)
+    readonly property int radiusSmall: r(4)
+    readonly property int border: world.border
     readonly property int gap: 8
     readonly property int pad: 12
     readonly property int barHeight: 38
@@ -158,7 +176,7 @@ Singleton {
         readonly property int fast: root.pace * (root.motion === "snappy" ? 90 : root.motion === "floaty" ? 160 : 120)
         readonly property int normal: root.pace * (root.motion === "snappy" ? 150 : root.motion === "floaty" ? 250 : 200) // panel open, matches Hyprland windows
         readonly property int slow: root.pace * (root.motion === "snappy" ? 210 : 280)   // the longest anything may take
-        readonly property list<real> curve: root.motion === "floaty" ? [0.37, 0, 0.63, 1, 1, 1] : root.motion === "bouncy" ? [0.34, 1.56, 0.64, 1, 1, 1] : [0.23, 1, 0.32, 1, 1, 1] // easeOutQuint
+        readonly property list<real> curve: root.world.steps ? Themes.steps(root.world.steps) : root.motion === "floaty" ? [0.37, 0, 0.63, 1, 1, 1] : root.motion === "bouncy" ? [0.34, 1.56, 0.64, 1, 1, 1] : [0.23, 1, 0.32, 1, 1, 1] // easeOutQuint
         readonly property list<real> exit: [0.5, 0, 0.75, 0, 1, 1]          // quick accelerate out
         readonly property list<real> overshoot: [0.34, 1.56, 0.64, 1, 1, 1] // small settle past target
         // Named exception (DESIGN.md, Motion): a ticket feeding out of the printer in slow motion, five line feeds.

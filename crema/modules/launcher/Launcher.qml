@@ -582,7 +582,7 @@ Scope {
                     font.family: Theme.ui
                     font.pixelSize: Theme.size.title
                     renderType: Text.QtRendering
-                    cursorDelegate: Rectangle { width: 2; radius: 1; color: Theme.c.accent }
+                    cursorDelegate: Rectangle { width: 2; radius: Theme.r(1); color: Theme.c.accent }
 
                     Keys.onPressed: event => {
                         if (root.caseOpen) {
@@ -659,7 +659,7 @@ Scope {
                     y: 66
                     width: parent.width
                     height: 3
-                    radius: 1.5
+                    radius: Theme.r(1.5)
                     color: Theme.c.sunken
                 }
 
@@ -768,17 +768,16 @@ Scope {
                                         color: "transparent"
                                         border.width: Theme.border
                                         border.color: row.lit ? Theme.c.accentInk : Theme.c.brass
-                                        radius: 2
+                                        radius: Theme.r(2)
                                     }
                                 }
-                                Image {
+                                AppIcon {
                                     id: icon
                                     anchors.fill: parent
                                     visible: !row.modelData.thumb && status === Image.Ready
+                                    name: row.modelData.thumb ? "" : row.modelData.icon ?? ""
                                     source: row.modelData.thumb ? "" : Quickshell.iconPath(row.modelData.icon, true)
                                     sourceSize: Qt.size(32, 32)
-                                    fillMode: Image.PreserveAspectFit
-                                    asynchronous: true
                                 }
                                 // a copied colour shows itself
                                 Rectangle {
@@ -853,7 +852,7 @@ Scope {
                     y: list.visibleArea.yPosition * list.height
                     width: 3
                     height: list.visibleArea.heightRatio * list.height
-                    radius: 1.5
+                    radius: Theme.r(1.5)
                     color: Theme.c.inkFaint
                     opacity: list.contentHeight > list.height ? 0.5 : 0
                     visible: opacity > 0

@@ -88,7 +88,7 @@ Scope {
                     anchors.fill: glass
                     shadowEnabled: true
                     shadowColor: Theme.c.shadow
-                    shadowBlur: 0.6
+                    shadowBlur: Theme.blur(0.6)
                     shadowVerticalOffset: 4
                 }
 

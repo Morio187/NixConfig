@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""crema cursors: two XCursor themes, crema-latte (cream, dark outline) and crema-espresso (dark,
-cream outline), drawn in code. Shapes a theme lacks fall back to Bibata-Original-Amber.
+"""crema cursors: crema-latte (cream, dark outline) and crema-espresso (dark, cream outline), drawn in
+code, plus pixel sets for two café themes: crema-blocks-* and crema-rain-*. Shapes a theme lacks fall
+back to Bibata-Original-Amber.
 
     python3 build.py <icons dir>      # needs rsvg-convert (librsvg) on PATH
 
@@ -246,5 +247,177 @@ def build(out):
                     os.remove(link)
                 os.symlink(names[0], link)
 
+
+# ---- pixel worlds: crema-blocks-* (Falling blocks) and crema-rain-* (Green rain) ----
+# Drawn on a 12x12 cell grid and painted straight into pixels at whole cells (2, 3, 4 or 6 px), so
+# they stay hard-edged at every size. Cells: . clear, O outline, F fill, A accent, L light, D dim,
+# 0-6 the seven piece colours. Blocks cast a hard one-cell shadow; rain by night draws every cell with
+# a dimmer bottom pixel row, a scanline; by day it is plain printout ink.
+
+PIXEL_SIZES = [24, 36, 48, 72]
+N = 12
+PIECES = ["#3cc6d8", "#f2c230", "#9b5de5", "#4cc26b", "#e5484d", "#3d6be0", "#f08a2c"]
+PIXEL_THEMES = {
+    "crema-blocks-latte": dict(world="blocks", O="#1d1838", F="#eceaf4", A="#5a2fc2", L="#ffffff", D="#c7b8f0"),
+    "crema-blocks-espresso": dict(world="blocks", O="#ecebff", F="#15122b", A="#b48cff", L="#ffffff", D="#3b2d6b"),
+    "crema-rain-latte": dict(world="rain", O="#18251c", F="#f3f6ec", A="#1d6b34", L="#18251c", D="#b9d9bf"),
+    "crema-rain-espresso": dict(world="rain", scan=True, O="#5cff84", F="#040b06", A="#5cff84", L="#c8ffd3", D="#1f7a3c"),
+}
+
+def g(*rows):
+    assert len(rows) == N and all(len(r) == N for r in rows), rows
+    return list(rows)
+
+ARROW = g("O...........", "OO..........", "OFO.........", "OFFO........", "OFFFO.......", "OFFFFO......",
+          "OFFFFFO.....", "OFFFFFFO....", "OFFFOOOO....", "OFOOFO......", "OO..OFO.....", ".....OO.....")
+# Falling blocks fills the bottom of its arrow like a well with two rows down
+ARROW_WELL = g("O...........", "OO..........", "OFO.........", "OFFO........", "OFFFO.......", "OFFFFO......",
+               "OAAAAAO.....", "OAAAAAAO....", "OFFFOOOO....", "OFOOFO......", "OO..OFO.....", ".....OO.....")
+HAND = g("....OO......", "...OFFO.....", "...OFFO.....", "...OFFOOO...", "...OFFOFFOO.", ".OOOFFOFFOFO",
+         "OFFOFFFFFFFO", "OFFFFFFFFFFO", ".OFFFFFFFFFO", "..OFFFFFFFO.", "...OFFFFFFO.", "...OOOOOOOO.")
+OPEN = g("....O.O.O...", "...OFOFOFO..", "...OFOFOFOO.", ".O.OFOFOFOFO", "OFOOFFFFFOFO", "OFFOFFFFFFFO",
+         ".OFFFFFFFFFO", "..OFFFFFFFFO", "..OFFFFFFFO.", "...OFFFFFFO.", "...OFFFFFFO.", "...OOOOOOOO.")
+FIST = g("............", "............", "............", "....O.O.O...", "...OFOFOFOO.", "..OOFOFOFOFO",
+         ".OFOFFFFFOFO", ".OFFFFFFFFFO", "..OFFFFFFFFO", "...OFFFFFFO.", "...OFFFFFFO.", "...OOOOOOOO.")
+BEAM = g("..OOO.OOO...", "..OFFOFFO...", "..OOOFOOO...", "....OFO.....", "....OFO.....", "....OFO.....",
+         "....OFO.....", "....OFO.....", "....OFO.....", "..OOOFOOO...", "..OFFOFFO...", "..OOO.OOO...")
+EW = g("............", "............", "............", "...O....O...", "..OO....OO..", ".OFOOOOOOFO.",
+       "OFFFFFFFFFFO", ".OFOOOOOOFO.", "..OO....OO..", "...O....O...", "............", "............")
+NWSE = g("OOOOO.......", "OFFFO.......", "OFFO........", "OFOFO.......", "OO.OFO......", "....OFO.....",
+         ".....OFO....", "......OFO.OO", ".......OFOFO", "........OFFO", ".......OFFFO", ".......OOOOO")
+ARM = g(".....OO.....", "....OFFO....", "...OFFFFO...", "...OOFFOO...", "....OFFO....", "....OFFO....",
+        "............", "............", "............", "............", "............", "............")
+
+def rot(m):  # a quarter turn clockwise
+    return ["".join(m[N - 1 - c][r] for c in range(N)) for r in range(N)]
+
+def mirror(m):
+    return [r[::-1] for r in m]
+
+def union(*ms):  # fill beats outline beats clear
+    rank = lambda ch: 0 if ch == "." else 1 if ch == "O" else 2
+    return ["".join(max((m[r][c] for m in ms), key=rank) for c in range(N)) for r in range(N)]
+
+def put(m, cells, ch):
+    m = [list(r) for r in m]
+    for r, c in cells:
+        if 0 <= r < N and 0 <= c < N:
+            m[r][c] = ch
+    return ["".join(r) for r in m]
+
+MOVE = union(ARM, rot(ARM), rot(rot(ARM)), rot(rot(rot(ARM))))
+
+def blocks_wait(f, frames):
+    """A square piece drops into the well's two-wide gap, the rows flash and clear, the well refills."""
+    well = ["O" + "F" * 10 + "O" for _ in range(11)] + ["O" * N]
+    stack = [(r, c) for r in (9, 10) for c in range(1, 11) if c not in (5, 6)]
+    if f < 5:
+        m = put(well, stack, "x")
+        m = ["".join(str((r * 3 + c) % 7) if ch == "x" else ch for c, ch in enumerate(row)) for r, row in enumerate(m)]
+        y = 1 + 2 * f
+        return put(m, [(y, 5), (y, 6), (y + 1, 5), (y + 1, 6)], "1")
+    if f == 5:
+        return put(well, [(r, c) for r in (9, 10) for c in range(1, 11)], "L")
+    return well
+
+def blocks_progress(f, frames):
+    """Busy but usable: the arrow with a small block beside it, cycling through the seven colours."""
+    return put(ARROW_WELL, [(9, 9), (9, 10), (10, 9), (10, 10)], str(f % 7))
+
+def rain_wait(f, frames):
+    """A dark screen with three columns of code falling at their own pace: bright head, dimming tail."""
+    m = ["O" * N] + ["O" + "F" * 10 + "O" for _ in range(10)] + ["O" * N]
+    for col, off, speed in ((2, 0, 1), (5, 4, 2), (9, 7, 1)):
+        head = (off + f * speed) % 10
+        m = put(m, [(1 + (head - 2) % 10, col)], "D")
+        m = put(m, [(1 + (head - 1) % 10, col)], "A")
+        m = put(m, [(1 + head, col)], "L")
+    return m
+
+def rain_progress(f, frames):
+    """The arrow with a terminal's block caret blinking beside it."""
+    return put(ARROW, [(r, c) for r in (8, 9, 10) for c in (9, 10)], "A" if f % 2 == 0 else "D")
+
+CARET = g("...OOOOOO...", "...OFFFFO...", "...OFFFFO...", "...OFFFFO...", "...OFFFFO...", "...OFFFFO...",
+          "...OFFFFO...", "...OFFFFO...", "...OFFFFO...", "...OFFFFO...", "...OFFFFO...", "...OOOOOO...")
+
+def rain_text(f, frames):
+    """Text: the terminal's block caret, solid then hollow, like a prompt waiting for a key."""
+    return CARET if f == 0 else put(CARET, [(r, c) for r in range(1, 11) for c in range(4, 8)], "D")
+
+def hexc(s):
+    return tuple(int(s[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
+
+def paint(m, c, k):
+    """Cells -> RGBA rows at k px a cell, plus one cell of room for the blocks' hard shadow."""
+    W = (N + 1) * k
+    px = [[(0, 0, 0, 0)] * W for _ in range(W)]
+    pal = {ch: hexc(c[ch]) for ch in "OFALD"}
+    pal.update({str(i): hexc(p) for i, p in enumerate(PIECES)})
+    if c["world"] == "blocks":
+        for r in range(N):
+            for col in range(N):
+                if m[r][col] != ".":
+                    for y in range(k):
+                        for x in range(k):
+                            px[(r + 1) * k + y][(col + 1) * k + x] = (0, 0, 0, 80)
+    for r in range(N):
+        for col in range(N):
+            ch = m[r][col]
+            if ch == ".":
+                continue
+            rgba = pal[ch]
+            for y in range(k):
+                v = rgba
+                if c.get("scan") and y == k - 1:  # the scanline, on the night screen only
+                    v = tuple(int(ch * 0.62) for ch in rgba[:3]) + (255,)
+                elif c["world"] == "blocks" and ch in "0123456" and y == 0 and k >= 3:  # a lit top edge on pieces
+                    v = tuple(min(255, ch + 70) for ch in rgba[:3]) + (255,)
+                for x in range(k):
+                    px[r * k + y][col * k + x] = v
+    return W, W, [bytearray(b for p in row for b in (p[0], p[1], p[2], p[3])) for row in px]
+
+# (draw(f, frames) or a grid per world, hotspot in cells, frames, delay ms, names); names as CURSORS above
+def pixel_cursors(world):
+    b = world == "blocks"
+    still = lambda m: (lambda f, n: m)
+    return [
+        (still(ARROW_WELL if b else ARROW), (0, 0), 1, 0, CURSORS[0][3]),
+        (still(HAND), (4.5, 0), 1, 0, CURSORS[1][3]),
+        (still(BEAM) if b else rain_text, (5.5, 6), 1 if b else 2, 0 if b else 530, CURSORS[2][3]),
+        (still(rot(BEAM)) if b else (lambda f, n: rot(rain_text(f, n))), (6, 5.5), 1 if b else 2, 0 if b else 530, CURSORS[3][3]),
+        (blocks_wait if b else rain_wait, (6, 6), 8 if b else 10, 110 if b else 90, CURSORS[4][3]),
+        (blocks_progress if b else rain_progress, (0, 0), 7 if b else 2, 200 if b else 530, CURSORS[5][3]),
+        (still(EW), (6, 6), 1, 0, CURSORS[6][3]),
+        (still(rot(EW)), (6, 6), 1, 0, CURSORS[7][3]),
+        (still(NWSE), (6, 6), 1, 0, CURSORS[8][3]),
+        (still(mirror(NWSE)), (6, 6), 1, 0, CURSORS[9][3]),
+        (still(MOVE), (6, 6), 1, 0, CURSORS[10][3]),
+        (still(OPEN), (6, 6), 1, 0, CURSORS[11][3]),
+        (still(FIST), (6, 6), 1, 0, CURSORS[12][3]),
+    ]
+
+def build_pixel(out):
+    for theme, c in PIXEL_THEMES.items():
+        d = os.path.join(out, theme, "cursors")
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(out, theme, "index.theme"), "w") as f:
+            f.write(f"[Icon Theme]\nName={theme}\nComment=crema: drawn in code, cell by cell\nInherits=Bibata-Original-Amber\n")
+        for draw, (hx, hy), frames, delay, names in pixel_cursors(c["world"]):
+            images = []
+            for size in PIXEL_SIZES:
+                k = size // N
+                for fr in range(frames):
+                    w, h, rows = paint(draw(fr, frames), c, k)
+                    images.append((size, w, h, round(hx * k), round(hy * k), delay, argb(rows)))
+            with open(os.path.join(d, names[0]), "wb") as f:
+                f.write(xcursor(images))
+            for alias in names[1:]:
+                link = os.path.join(d, alias)
+                if os.path.lexists(link):
+                    os.remove(link)
+                os.symlink(names[0], link)
+
 if __name__ == "__main__":
     build(sys.argv[1])
+    build_pixel(sys.argv[1])

@@ -148,7 +148,7 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignTop
             implicitHeight: Math.max(300, page.implicitHeight + 56)
-            radius: 3
+            radius: Theme.r(3)
             color: "#f6efe2"
             border.color: "#e2d3bc"
             border.width: 1

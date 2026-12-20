@@ -47,7 +47,7 @@ Scope {
                     y: -6
                     width: onAir.implicitWidth + 24
                     height: 28
-                    radius: 6
+                    radius: Theme.r(6)
                     color: Theme.c.cherry
 
                     Txt {

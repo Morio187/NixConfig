@@ -177,7 +177,7 @@ Item {
         anchors.bottom: parent.bottom
         width: parent.width
         height: 3
-        radius: 1.5
+        radius: Theme.r(1.5)
         color: Theme.c.brass
     }
 }

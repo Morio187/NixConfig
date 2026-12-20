@@ -99,19 +99,18 @@ Tap {
             y: 25
             width: 26
             height: 28
-            radius: 3
+            radius: Theme.r(3)
             color: Theme.c.foam
             border.width: 1
             border.color: Qt.alpha(root.seam, 0.4)
 
-            Image {
+            AppIcon {
                 anchors.centerIn: parent
                 width: 20
                 height: 20
+                name: root.entry?.icon ?? ""
                 source: root.entry ? Quickshell.iconPath(root.entry.icon, true) : ""
                 sourceSize: Qt.size(20, 20)
-                fillMode: Image.PreserveAspectFit
-                asynchronous: true
             }
         }
 
@@ -122,7 +121,7 @@ Tap {
             y: 13
             width: Math.max(17, count.implicitWidth + 8)
             height: 17
-            radius: 8.5
+            radius: Theme.r(8.5)
             rotation: -8
             color: Theme.c.accent
             border.width: 1

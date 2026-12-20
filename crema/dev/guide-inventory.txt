@@ -43,6 +43,7 @@ services/scrollshot.py: Scrolling screenshot
 services/sortdl.py: Sort Downloads
 modules/bar/Bar.qml: Bar cup and brew timer
 modules/bar/Battery.qml: Mug battery
+modules/bar/BlockPiece.qml: Bean workspaces
 modules/bar/CafeCat.qml: Moves
 modules/bar/CatMark.qml: internal
 modules/bar/CatMoves.js: Moves
@@ -226,8 +227,10 @@ modules/lock/Opening.qml: Lock
 modules/lock/Saver.qml: Screensaver
 modules/lock/SaverFace.qml: Screensaver
 modules/lock/SignWords.qml: Lock
+modules/notifs/LineClear.qml: Order tickets
 modules/notifs/Notifications.qml: Order tickets
 modules/notifs/Ticket.qml: Order tickets
+modules/notifs/TractorFeed.qml: Order tickets
 modules/osd/OnAir.qml: Record
 modules/osd/Osd.qml: Toggles and sliders
 modules/pour/Drain.qml: The pour and the drain

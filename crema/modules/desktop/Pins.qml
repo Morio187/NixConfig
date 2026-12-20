@@ -226,12 +226,12 @@ Scope {
                     y: 1.5
                     width: parent.width
                     height: parent.height
-                    radius: 2
+                    radius: Theme.r(2)
                     color: Qt.rgba(0.17, 0.1, 0.05, 0.28)
                 }
                 Rectangle {
                     anchors.fill: parent
-                    radius: 2
+                    radius: Theme.r(2)
                     color: "#f5ede1"
                     border.width: 1
                     border.color: "#e2d5c2"

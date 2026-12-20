@@ -40,7 +40,7 @@ Row {
                 anchors.margins: -3
                 z: -3
                 visible: root.activeFocus && parent.on
-                radius: height / 2
+                radius: Theme.r(height / 2)
                 color: "transparent"
                 border.width: 2
                 border.color: Theme.c.accent

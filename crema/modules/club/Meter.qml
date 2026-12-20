@@ -6,7 +6,7 @@ Rectangle {
     property real frac: 0
     property color fill: Theme.c.accent
     implicitHeight: 5
-    radius: height / 2
+    radius: Theme.r(height / 2)
     color: Theme.c.raised
     Rectangle {
         width: Math.max(parent.height, parent.width * Math.max(0, Math.min(1, parent.frac)))
