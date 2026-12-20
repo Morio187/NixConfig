@@ -475,8 +475,9 @@ function renownFor(earned, st) {
 // the apprentices' drinks). kinds: who may come in; ctx: the season's and the festival's drinks, as in seasonal,
 // the perks and the hour (shortcut: a night off is caught up at the hour it is now, not hour by hour).
 // Apprentices serve from the back, a drink at a time (an office too, one cup after another, and the critic), and leave
-// you the front, a group already on the tray, the famous guest and a catering order. The head barista (the perk)
-// serves the same way, every HEAD, a drink paid as one made by hand.
+// you the front, a group already on the tray and the famous guest. A catering order they make a cup at a time too,
+// so one left late still pays late. The head barista (the perk) serves the same way, every HEAD, a drink paid as one
+// made by hand.
 function advance(s, now, st, rand, kinds, ctx) {
     let beans = 0, served = 0, taught = 0;
     const every = apprenticeMs(st), head = perk(st, "head") ? HEAD : 0, gap = arrive(st, ctx), room = line(st), lvl = level(s.served || 0);
@@ -507,7 +508,7 @@ function advance(s, now, st, rand, kinds, ctx) {
             else
                 s.apprAt = t;
             let k = s.line.length - 1;
-            while (k > 0 && (s.line[k].vip === "star" || s.line[k].vip === "catering" || s.line[k].made?.length))
+            while (k > 0 && (s.line[k].vip === "star" || s.line[k].made?.length))
                 k--;
             if (k > 0) { // never the front one: that one waits for you
                 const c = s.line[k], rest = wants(c).slice(1);
@@ -515,7 +516,7 @@ function advance(s, now, st, rand, kinds, ctx) {
                     s.line[k] = Object.assign({}, c, { orders: rest });
                 else
                     s.line.splice(k, 1);
-                beans += byHead ? pay(st, wants(c)[0], 92, c.vip, ctx) : apprenticePay(st);
+                beans += byHead ? pay(st, wants(c)[0], 92, c.vip === "catering" && t > c.due ? "late" : c.vip, ctx) : apprenticePay(st);
                 served++;
                 taught += byHead ? 0 : 1;
             }

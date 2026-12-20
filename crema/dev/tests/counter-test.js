@@ -240,14 +240,22 @@ near(C.pay({ perks: ["milkmenu"] }, { drink: "latte", liquid: "oat" }, 70), 8); 
 near(C.pay({}, { drink: "americano", pastry: "cake" }, 70, "", null, { pastry: "cake" }), 5 + C.PASTRY);
 near(C.pay({}, { drink: "americano", pastry: "cake" }, 70, "", null, { pastry: "" }), 5);
 near(C.pay({ perks: ["baker"] }, { drink: "americano", pastry: "cake" }, 70), 5 + 2 * C.PASTRY);
-// catering: eight to twelve to go with a due, apprentices leave it; three times, half again late
+// catering: eight to twelve to go with a due, staff make it a cup at a time; three times, half again late
 { seed = 9; let ca = null; for (let k = 0; k < 4000 && !ca; k++) { const v = C.visit(rand, 3, false, { perks: ["catering"] }); if (v.vip === "catering") ca = v; }
   if (!ca || ca.orders.length < 8 || ca.orders.length > 12 || ca.orders.some(o => o.ware !== "paper")) throw new Error("catering " + JSON.stringify(ca));
   seed = 9; for (let k = 0; k < 4000; k++) if (C.visit(rand, 3, false, null).vip === "catering") throw new Error("catering without the perk"); }
 near(C.pay({}, "americano", 70, "catering"), 15); near(C.pay({}, "americano", 70, "late"), 7.5);
 { const cv = { line: [{ id: 0, kind: "bird", orders: [{ drink: "latte" }], made: [] }, { id: 1, kind: "bird", vip: "catering", due: 0, orders: [{ drink: "latte" }, { drink: "latte" }], made: [] }],
     arriveAt: 1e12, apprAt: 0, paidAt: 0, next: 2, served: 0 };
-  eq(C.advance(cv, C.APPR * 3, { gens: { apprentice: 1 } }, rand, ["bird"]).served, 0, "apprentices leave a catering order"); }
+  const ms = C.apprenticeMs({ gens: { apprentice: 1 } }), ar = C.advance(cv, ms * 2, { gens: { apprentice: 1 } }, rand, ["bird"]);
+  eq(ar.served, 2, "apprentices finish a catering order"); eq(ar.taught, 2); near(ar.beans, 2 * C.apprenticePay({})); eq(cv.line.length, 1);
+  const one = () => ({ line: [{ id: 0, kind: "bird", orders: [{ drink: "latte" }], made: [] }, { id: 1, kind: "bird", vip: "catering", due: 1 + C.HEAD, orders: [{ drink: "americano" }], made: [] }],
+    arriveAt: 1e12, apprAt: 0, headAt: 1, paidAt: 0, next: 2, served: 0 });
+  near(C.advance(one(), 1 + C.HEAD, { perks: ["head"] }, rand, ["bird"]).beans, 3 * 7, "the head barista on time: three times");
+  const lv = one(); lv.line[1].due = 0;
+  near(C.advance(lv, 1 + C.HEAD, { perks: ["head"] }, rand, ["bird"]).beans, 1.5 * 7, "late: half again"); eq(lv.line.length, 1);
+  const tray = one(); tray.line[1].made = [{ drink: "latte", score: 90 }];
+  eq(C.advance(tray, 1 + C.HEAD, { perks: ["head"] }, rand, ["bird"]).served, 0, "staff leave a catering order you started"); }
 // staff: quick hands, school, graduation, the head barista, the merch shelf
 near(C.apprenticeMs({ gens: { apprentice: 1 }, perks: ["quick"] }), C.apprenticeMs({ gens: { apprentice: 1 } }) / 1.2);
 near(C.apprenticePay({ perks: ["school"] }), C.apprenticePay({}) * 1.5);
