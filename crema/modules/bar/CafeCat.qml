@@ -107,6 +107,8 @@ Item {
     property real tail: 0
     property real flick: 0
     property real stand: 0
+    property real sit: 0 // sat up on its folded hind legs: the body tips up 14° round the rump, the front legs straight down
+    property real scratch: 0 // the near hind leg brought up behind its ear (0 the foot on the floor, 1 at the ear)
     property real stride: 0
     property real wing: 0 // a winged skin's wings, swung up and down
     property bool gallop: false
@@ -197,6 +199,8 @@ Item {
     Behavior on tail { Move { lag: 1.45 } }
     Behavior on flick { Move { lag: 1.45 } }
     Behavior on stand { Move {} }
+    Behavior on sit { Move {} }
+    Behavior on scratch { Move {} }
     Behavior on stride { Move {} }
     Behavior on wing { Move {} }
     Behavior on p1x { Move {} }
@@ -781,6 +785,7 @@ Item {
             height: 16
             opacity: root.lk.fx.alpha * root.flickO
             transform: [
+                Rotation { origin.x: 26; origin.y: 15.8; angle: root.sit * 14 }, // sitting: tipped up round the rump, before it is turned
                 Scale { origin.x: 15; origin.y: 16; xScale: root.face },
                 Rotation { origin.x: 15; origin.y: 16; angle: root.rot - root.bob * 3 * root.face } // a floater rocks as it bobs, nose up as it rises
             ]
@@ -887,13 +892,16 @@ Item {
                     // swinging forward (its rotation growing) the paw comes up off the glass, most at mid-swing; planted it is full length
                     readonly property real lift: root.gait > 0.01 ? 0.3 * root.gait * Math.max(0, modelData.s * Math.cos(root.phase))
                         : (root.gallop ? modelData.g : modelData.s) * root.strideDir > 0 ? 0.28 * (1 - Math.min(1, Math.pow(root.stride / root.strideAmp, 2))) : 0
-                    height: 5.8 * root.stand * (1 - lift)
+                    // sitting, a front leg reaches straight down from the tipped-up chest to the floor (y 16)
+                    readonly property bool front: modelData.x < 15
+                    readonly property real sitLen: 16 - (15.8 + (modelData.x + 1.2 - 26) * 0.2419 + (12.5 - 15.8) * 0.9703)
+                    height: Math.max(5.8 * root.stand * (1 - lift), front ? root.sit * sitLen : 0)
                     radius: 1.2
                     color: modelData.c
                     antialiasing: true
-                    visible: root.stand > 0.02
+                    visible: root.stand > 0.02 || (front && root.sit > 0.02)
                     transformOrigin: Item.Top
-                    rotation: root.gallop ? modelData.g * root.stride : modelData.s * (root.stride + root.gait * root.gaitSwing * Math.sin(root.phase))
+                    rotation: (root.gallop ? modelData.g * root.stride : modelData.s * (root.stride + root.gait * root.gaitSwing * Math.sin(root.phase))) - (front ? 14 * root.sit : 0)
                     Rectangle { // a sock, ending in a paw a little wider than the leg and set forward, as a cat stands on its toes
                         x: -0.45
                         y: parent.height - height
@@ -947,6 +955,36 @@ Item {
                 }
             }
 
+            // sitting: the folded hind leg, a thigh on the haunch with its foot forward on the floor; scratching, that leg
+            // comes up behind the ear
+            Shape {
+                id: hind
+                anchors.fill: parent
+                visible: root.sit > 0.02
+                opacity: Math.min(1, root.sit * 1.5)
+                preferredRendererType: Shape.CurveRenderer
+                readonly property real fx: 18.6 + (10.8 + root.hx - 18.6) * root.scratch
+                readonly property real fy: 15.4 + 2.2 * root.sit + (7.6 + root.hy - 15.4 - 2.2 * root.sit) * root.scratch
+                ShapePath {
+                    strokeWidth: 2.3
+                    strokeColor: root.scratch > 0.02 ? root.tint(root.lk.legs[0]) : "transparent"
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    PathSvg { path: `M22.3 12.8L${hind.fx} ${hind.fy}` }
+                }
+                ShapePath {
+                    strokeWidth: 0.5
+                    strokeColor: root.shade
+                    fillColor: root.fur
+                    PathSvg { path: M.ell(22.3, 12.6, 3.6, 2.9) }
+                }
+                ShapePath {
+                    strokeWidth: -1
+                    fillColor: root.lk.paw
+                    PathSvg { path: M.ell(hind.fx, hind.fy, 1.7, 0.85) }
+                }
+            }
+
             // the tail's tip, along the front; it lifts and thumps
             CatTail {
                 cat: root
@@ -966,7 +1004,7 @@ Item {
                 radius: 1.3
                 color: root.lk.paw
                 opacity: root.feetO * (1 - root.pawO)
-                visible: root.stand < 0.5
+                visible: root.stand < 0.5 && root.sit < 0.3
             }
             Rectangle {
                 x: 6.6 + root.feet
@@ -976,7 +1014,7 @@ Item {
                 radius: 1.3
                 color: root.lk.paw
                 opacity: root.feetO
-                visible: root.stand < 0.5
+                visible: root.stand < 0.5 && root.sit < 0.3
             }
 
             // the head, resting on its paws
@@ -986,7 +1024,7 @@ Item {
                 y: 3.5 + root.hy - 0.22 * root.breathAmp * root.breath
                 width: 13
                 height: 13
-                transform: Rotation { origin.x: 6.5; origin.y: 10; angle: root.hr }
+                transform: Rotation { origin.x: 6.5; origin.y: 10; angle: root.hr - 10 * root.sit } // sitting, it holds its head nearly level
 
                 readonly property var eye: M.eyeLayers(root.eyes, root.look, root.lookY)
 

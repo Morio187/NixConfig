@@ -15,6 +15,7 @@ const rest = {
     paw: 70, pawO: 0, pawX: 0, pawY: 0, reach: 8,  // the raised front paw, hung from the shoulder
     fa: 0, fb: 0, feet: 0, feetO: 1,               // the front paws under the chin
     tailUp: 0, tail: 0, flick: 0,                  // raised tail and its swing; the curled tip's lift
+    sit: 0, scratch: 0,                            // sat on its folded hind legs; that hind leg up behind the ear
     stand: 0, stride: 0, gallop: false,            // up on four legs, their swing in degrees; front and back pairs together
     gait: 0, gaitLen: 7,                           // procedural legs (CafeCat): on for a walk, swung by the distance covered, gaitLen a step
     free: false,                                   // hanging off the rim, below it, where the clipper would cut it
@@ -83,7 +84,8 @@ const moves = [
     { n: "licks a paw", s: [{ d: 0, paw: 112, pawX: 3.2, pawY: 5.2, reach: 5 }, { d: 200, pawO: 1, hy: -1.2, hr: 4, eyes: "shut" }].concat(R(4, [{ d: 120, mouth: 0.35, tongue: 1, hr: 7, hy: -0.6 }, { d: 140, mouth: 0, tongue: 0, hr: 3, hy: -1.2 }])) }, // the tongue comes down to the paw held under its chin, the head dipping with each lick
     { n: "washes its face", s: [{ d: 0, paw: 125, pawX: 2.5, pawY: 2, reach: 5.5 }, { d: 200, pawO: 1, hy: -1.5, eyes: "shut" }].concat(R(3, [{ d: 200, paw: 160, pawY: -1, hr: -8 }, { d: 200, paw: 120, pawY: 2, hr: 4 }])) },
     { n: "washes behind an ear", s: [{ d: 0, paw: 150, pawX: 3, pawY: 0, reach: 6 }, { d: 200, pawO: 1, hy: -1, hr: -10, eyes: "squint" }].concat(R(4, [{ d: 120, paw: 175, earL: -25 }, { d: 120, paw: 150, earL: 0 }])) },
-    { n: "scratches an ear", s: [{ d: 200, hr: -18, earL: -25, eyes: "squint" }].concat(R(8, [{ d: 70, hy: -0.5, rot: -1 }, { d: 70, hy: 0, rot: 0 }])) },
+    { n: "scratches an ear", s: [{ d: 160, eyes: "open", sy: 0.96 }, { d: 450, sit: 1, sy: 1, hy: -0.8 }, { d: 280, scratch: 1, hr: 14, earR: 25, eyes: "squint" }]
+        .concat(R(8, [{ d: 70, scratch: 0.8 }, { d: 70, scratch: 1 }]), [{ d: 260, scratch: 0, hr: 0, earR: 0, eyes: "open", h: 200 }, { d: 450, sit: 0, hy: 0 }]) },
     { n: "sneeze", s: [{ d: 280, hy: -1.5, hr: -10, eyes: "squint", mouth: 0.3, h: 250 }, put("p1", "spray", 0, 12, 0.6), { d: 70, hy: 0.5, hx: -1.5, hr: 6, mouth: 0.6, p1o: 1, p1x: -2, p1s: 1 }, gone("p1", -5, 12, 200), { d: 200, hx: 0, hy: 0, hr: 0, mouth: 0, eyes: "open", h: 500 }].concat(blink) },
     { n: "hiccups", s: R(3, [{ d: 70, by: -1.5, sy: 1.05, eyes: "wide" }, { d: 120, by: 0, sy: 1, eyes: "open", h: 900 }]) },
     { n: "shakes itself off", s: [{ eyes: "squint", d: 0 }].concat(R(6, [{ d: 70, rot: -3, sx: 1.03, earL: -20 }, { d: 70, rot: 3, sx: 0.97, earR: 20 }]), [{ d: 120, rot: 0, sx: 1, earL: 0, earR: 0, eyes: "open", h: 400 }]) },
@@ -97,7 +99,7 @@ const moves = [
     { n: "reaches a paw out", s: [{ d: 0, paw: 70, reach: 8 }, { d: 200, pawO: 1, paw: 80, eyes: "half" }, { d: 280, paw: 88, pawX: -1, h: 700 }, { d: 200, paw: 75, pawX: 0 }] },
     { n: "downward cat", s: [{ eyes: "open", d: 600, sy: 1.2, sx: 1.05, hy: 1, hx: -2, feet: -4, earL: -10, h: 1000 }] },
     { n: "sprawls", s: [{ d: 600, sx: 1.25, sy: 0.86, feet: -5, hx: -3, hy: 0.8, hr: -6, eyes: "happy", h: 3000 }] },
-    { n: "sits up", s: [{ eyes: "open", d: 160, sy: 0.96, hy: 0.5 }, { d: 450, sy: 1.18, sx: 0.86, hy: -3, hx: 2, feet: 2, h: 2500 }] },
+    { n: "sits up", s: [{ eyes: "open", d: 160, sy: 0.96, hy: 0.5 }, { d: 520, sit: 1, sy: 1, hy: -0.8, h: 2500 }, { d: 450, sit: 0, hy: 0 }] },
     { n: "sunbathes", when: c => c.day && c.weather === "clear", s: [put("p1", "sparkle", 20, 5, 0.6), { d: 280, p1o: 1, eyes: "happy", sx: 1.1, sy: 0.9, h: 300 }, { d: 280, p1s: 0.9, p1x: 22, h: 600 }, { d: 280, p1o: 0, h: 1800 }] },
     { n: "melts", s: [{ d: 280, sy: 0.8, sx: 1.15, hy: 1.5, hr: -8, h: 400 }, { d: 280, sy: 0.68, sx: 1.25, hy: 2.5, eyes: "happy", h: 2500 }] },
     // ---- play ----
@@ -922,6 +924,11 @@ function ell(cx, cy, rx, ry) {
     return `M${cx - rx} ${cy}A${rx} ${ry} 0 1 0 ${cx + rx} ${cy}A${rx} ${ry} 0 1 0 ${cx - rx} ${cy}Z`;
 }
 // the tongue, out by t (0..1), its tip curled up towards the nose by k (0..1) as it laps
+function tongueD(t, k) {
+    const L = 0.5 + 1.7 * t, y = 10.4 + L, c = k * t;
+    return `M5.9 10.4C6 ${y - 0.6} 5.6 ${y} ${4.9 - c} ${y - 0.8 * c}C${4.2 - 1.2 * c} ${y - 0.2 - 1.4 * c} 3.9 ${y - L / 2} 4 10.4Z`;
+}
+const none = "M0 0";
 // a wide-open mouth shows its two upper fangs
 function fangsD(m) {
     if (m < 0.9)
@@ -929,11 +936,6 @@ function fangsD(m) {
     const y = 10.2 + 0.5 * m - 1.05 * m + 0.15;
     return `M4.3 ${y}L4.55 ${y + 0.75}L4.8 ${y}ZM5.2 ${y}L5.45 ${y + 0.75}L5.7 ${y}Z`;
 }
-function tongueD(t, k) {
-    const L = 0.5 + 1.7 * t, y = 10.4 + L, c = k * t;
-    return `M5.9 10.4C6 ${y - 0.6} 5.6 ${y} ${4.9 - c} ${y - 0.8 * c}C${4.2 - 1.2 * c} ${y - 0.2 - 1.4 * c} 3.9 ${y - L / 2} 4 10.4Z`;
-}
-const none = "M0 0";
 
 // the eyes, in the head's own pixels: { line (stroked), iris, pupil, shine } as SVG paths
 function eyeLayers(state, look, lookY) {
