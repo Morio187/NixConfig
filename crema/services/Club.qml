@@ -393,6 +393,20 @@ Singleton {
         a.rewardsOn = on;
         Qt.callLater(save);
     }
+    // "Enable all" / "Disable all" on the Sets page: every earned reward on, or all off, written once; returns how many flipped
+    function setAllRewards(enable: bool): int {
+        const ids = S.sets.filter(st => done.includes(st.id) && !!a.rewardsOn[st.id] !== enable).map(st => st.id);
+        if (!ids.length)
+            return 0;
+        const on = enable ? Object.assign({}, a.rewardsOn) : {};
+        if (enable) {
+            ids.forEach(id => on[id] = true);
+            count("toggles", 1); // one press, one switch: bulk presses don't speed up the switch achievements
+        }
+        a.rewardsOn = on;
+        Qt.callLater(save);
+        return ids.length;
+    }
     // the rewards of the completed sets that are turned on, for the cat's draw
     readonly property var rewards: S.sets.filter(st => a.rewardsOn[st.id] && done.includes(st.id)).map(st => st.reward)
     function buyTheme(id: string): void {

@@ -64,6 +64,58 @@ ColumnLayout {
         }
     }
 
+    Rectangle { // "Enable all" / "Disable all": every earned reward at once, nothing spent so no second press
+        id: bulk
+        readonly property int earned: Svc.Club.done.length
+        readonly property int lit: Svc.Club.rewards.length
+        property string said: ""
+        Layout.fillWidth: true
+        implicitHeight: 56
+        radius: Theme.radius
+        color: Theme.c.raised
+        Timer {
+            id: forget
+            interval: 4000
+            onTriggered: bulk.said = ""
+        }
+        Txt {
+            x: 14
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - x - offAll.width - onAll.width - 34
+            text: bulk.said || (!bulk.earned ? "Complete a set to earn its reward" : bulk.lit === bulk.earned ? `All ${bulk.earned} earned rewards are on` : `${bulk.lit} of ${bulk.earned} earned rewards on`)
+            color: bulk.earned ? Theme.c.ink : Theme.c.inkSoft
+            font.features: { "tnum": 1 }
+            elide: Text.ElideRight
+        }
+        ClubButton {
+            id: offAll
+            anchors.right: onAll.left
+            anchors.rightMargin: 8
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Disable all"
+            enabled: bulk.lit > 0
+            onClicked: {
+                const n = Svc.Club.setAllRewards(false);
+                bulk.said = `Turned off ${n} ${n === 1 ? "reward" : "rewards"}`;
+                forget.restart();
+            }
+        }
+        ClubButton {
+            id: onAll
+            anchors.right: parent.right
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Enable all"
+            primary: true
+            enabled: bulk.lit < bulk.earned
+            onClicked: {
+                const n = Svc.Club.setAllRewards(true);
+                bulk.said = `Turned on ${n} ${n === 1 ? "reward" : "rewards"}`;
+                forget.restart();
+            }
+        }
+    }
+
     Flow {
         Layout.fillWidth: true
         Layout.topMargin: 4
