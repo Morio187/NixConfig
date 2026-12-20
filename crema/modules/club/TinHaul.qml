@@ -18,10 +18,22 @@ Item {
     anchors.fill: parent
     visible: backdrop.opacity > 0
     z: 100
+    Keys.onEscapePressed: out.restart()
 
+    // Keys: it sits on the window, outside the club's Escape, so it takes Escape itself; put away, it hands
+    // the keyboard back to whatever opened it (a hidden Tab stop keeps its focus in Qt).
+    property Item back: null
+    function inside(): bool {
+        let a = root.Window.activeFocusItem;
+        while (a && a !== root)
+            a = a.parent;
+        return !!a;
+    }
     function show(list: var): void {
         if (!list.length)
             return;
+        if (!inside())
+            back = root.Window.activeFocusItem;
         got = list;
         grid.positionViewAtBeginning();
         card.scale = 0.92;
@@ -63,7 +75,7 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.rightMargin: 8
                 display: true
-                text: `${root.got.length} ${root.got[0]?.trade ? "trades" : "tins"}`
+                text: `${root.got.length} ${root.got[0]?.trade ? "trade" : "tin"}${root.got.length === 1 ? "" : "s"}`
                 font.pixelSize: Theme.size.large
                 font.weight: Font.Medium
             }
@@ -171,5 +183,6 @@ Item {
         property: "opacity"
         to: 0
         duration: Theme.anim.fast
+        onStarted: if (root.inside()) root.back?.forceActiveFocus()
     }
 }

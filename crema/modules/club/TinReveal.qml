@@ -20,10 +20,22 @@ Item {
     anchors.fill: parent
     visible: backdrop.opacity > 0
     z: 100
+    Keys.onEscapePressed: reel.spinning ? reel.skip() : hide()
 
+    // Keys: it sits on the window, outside the club's Escape, so it takes Escape itself; put away, it hands
+    // the keyboard back to whatever opened it (a hidden Tab stop keeps its focus in Qt).
+    property Item back: null
+    function inside(): bool {
+        let a = root.Window.activeFocusItem;
+        while (a && a !== root)
+            a = a.parent;
+        return !!a;
+    }
     function show(r: var): void {
         if (!r)
             return;
+        if (!inside())
+            back = root.Window.activeFocusItem;
         got = r;
         rolled = false;
         card.scale = 0.86;
@@ -174,5 +186,6 @@ Item {
         property: "opacity"
         to: 0
         duration: Theme.anim.fast
+        onStarted: if (root.inside()) root.back?.forceActiveFocus()
     }
 }

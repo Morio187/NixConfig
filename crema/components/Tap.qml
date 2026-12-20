@@ -10,9 +10,10 @@ MouseArea {
     property bool tint: true
 
     activeFocusOnTab: enabled
-    Keys.onReturnPressed: clicked(null)
-    Keys.onEnterPressed: clicked(null)
-    Keys.onSpacePressed: clicked(null)
+    // a held key repeats; one press is one click, or holding Enter would pass every two-press confirm
+    Keys.onReturnPressed: e => { if (!e.isAutoRepeat) clicked(null); }
+    Keys.onEnterPressed: e => { if (!e.isAutoRepeat) clicked(null); }
+    Keys.onSpacePressed: e => { if (!e.isAutoRepeat) clicked(null); }
     hoverEnabled: true
     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
     scale: pressed ? 0.92 : 1

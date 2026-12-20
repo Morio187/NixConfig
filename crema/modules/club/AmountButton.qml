@@ -5,7 +5,8 @@ import qs.components
 // A tin card's Open or Buy as a split button: the left part does one, the chevron drops a picker for any amount
 // from 1 to max (a number field with − and +, quick picks 1, 10 and Max) and a button that does that many.
 // Keys in the field: Up/Down step, Enter does it, Esc shuts the picker. The picker sits over the whole window;
-// a click outside shuts it.
+// a click outside shuts it. Shut, it hands the keyboard back to the chevron: a hidden field keeps its focus in Qt,
+// and Enter would buy or open again with nothing on screen.
 Item {
     id: root
 
@@ -28,20 +29,28 @@ Item {
         field.text = String(amount);
     }
     function toggle(): void {
-        if (!menu) {
-            const p = root.mapToItem(pop.parent, 0, root.height + 4);
-            pop.x = Math.min(p.x, pop.parent.width - pop.width - 8);
-            pop.y = p.y;
-            set(amount);
-            field.forceActiveFocus();
-            field.selectAll();
-        }
-        menu = !menu;
+        if (menu)
+            return close();
+        const p = root.mapToItem(pop.parent, 0, root.height + 4);
+        pop.x = Math.min(p.x, pop.parent.width - pop.width - 8);
+        pop.y = p.y;
+        set(amount);
+        field.forceActiveFocus();
+        field.selectAll();
+        menu = true;
+    }
+    function close(): void {
+        menu = false;
+        let a = root.Window.activeFocusItem;
+        while (a && a !== pop)
+            a = a.parent;
+        if (a)
+            chevron.forceActiveFocus();
     }
     function go(): void {
-        if (amount > max)
+        if (!menu || amount > max)
             return;
-        menu = false;
+        close();
         root.chose(amount);
     }
     onMaxChanged: if (amount > max) set(max)
@@ -56,6 +65,7 @@ Item {
             onClicked: root.chose(1)
         }
         ClubButton {
+            id: chevron
             primary: true
             enabled: root.max >= 2
             implicitWidth: 30
@@ -73,8 +83,8 @@ Item {
         anchors.fill: parent
         z: 109
         visible: root.menu
-        onClicked: root.menu = false
-        onWheel: root.menu = false
+        onClicked: root.close()
+        onWheel: root.close()
     }
     Rectangle {
         id: pop
@@ -89,6 +99,7 @@ Item {
         visible: opacity > 0
         opacity: root.menu ? 1 : 0
         Behavior on opacity { Anim { duration: Theme.anim.fast } }
+        Keys.onEscapePressed: root.close() // here, not on the field: also from a Tab stop in the picker
 
         MouseArea { anchors.fill: parent } // a click on the picker keeps it
 
@@ -136,7 +147,6 @@ Item {
                         Keys.onDownPressed: root.set(root.amount - 1)
                         Keys.onReturnPressed: root.go()
                         Keys.onEnterPressed: root.go()
-                        Keys.onEscapePressed: root.menu = false
                     }
                 }
                 ClubButton {

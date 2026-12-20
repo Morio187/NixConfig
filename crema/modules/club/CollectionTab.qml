@@ -96,12 +96,13 @@ ColumnLayout {
     property string sure: ""
     property string said: ""
     onRoastsChanged: if (sure === "roast") sure = ""
+    onSureChanged: sure ? confirm.restart() : confirm.stop() // restart: roast and wish share it
     function tell(s: string): void {
         said = s;
         forget.restart();
     }
     Timer {
-        running: root.sure !== ""
+        id: confirm
         interval: 4000
         onTriggered: root.sure = ""
     }
