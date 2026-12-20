@@ -73,6 +73,22 @@ ColumnLayout {
                 root.tell(`Roasted ${r.n}× for ${r.beans} beans`);
             }
         }
+        ClubButton { // "Clear wishlist": asks again first, a wish takes a while to pick
+            readonly property int n: Svc.Wardrobe.wish.length
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.sure === "wish" ? `Clear ${n} ${n === 1 ? "wish" : "wishes"}?` : n ? "Clear wishlist" : "Wishlist empty"
+            primary: root.sure === "wish"
+            enabled: n > 0
+            onClicked: {
+                if (root.sure !== "wish") {
+                    root.sure = "wish";
+                    return;
+                }
+                root.sure = "";
+                root.tell(`Cleared ${n} ${n === 1 ? "wish" : "wishes"}`);
+                Svc.Wardrobe.clearWish();
+            }
+        }
     }
     // the header's bulk buttons: which one waits for its second press, and the line that says what happened
     readonly property var roasts: S.roastAll(Svc.Wardrobe.owned, Svc.Wardrobe.shinies)

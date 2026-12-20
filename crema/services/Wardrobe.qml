@@ -169,6 +169,10 @@ Singleton {
             a.wish = wish.concat([id]);
         Qt.callLater(save);
     }
+    function clearWish(): void {
+        a.wish = [];
+        Qt.callLater(save);
+    }
     // n café tins at once (1 when not given), paid in one go
     function buy(n: int): void {
         n = Math.max(1, n || 1);
