@@ -189,8 +189,18 @@ Row {
         color: "transparent"
         mask: Region {}
 
+        // it drops in 6 px and fades in over 120 ms each time it shows (Less motion: at once)
+        onVisibleChanged: if (visible) peekIn.restart()
+        ParallelAnimation {
+            id: peekIn
+            Anim { target: card; property: "opacity"; from: 0; to: 1; duration: Theme.anim.fast }
+            Anim { target: drop; property: "y"; from: -6; to: 0; duration: Theme.anim.fast }
+        }
+
         Glass {
+            id: card
             anchors.fill: parent
+            transform: Translate { id: drop }
             Txt {
                 visible: peek.name !== ""
                 x: 10
