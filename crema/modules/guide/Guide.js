@@ -131,13 +131,14 @@ var sections = [
         { t: "Sleep", k: "Super+Shift+L", d: "Suspends the laptop." }
     ] },
     { key: "desk", icon: "dashboard", title: "Desk and system", intro: "Everything else the café looks after.", items: [
-        { t: "Dashboard", k: "Super+I", d: "A paper sheet slides down from the top middle: weather, warnings, holidays, your next trip, the canteen menu and Claude usage. Resting the pointer on the top edge's middle opens it too." },
+        { t: "Dashboard", k: "Super+I", d: "A paper sheet slides down from the top middle: weather, warnings, holidays, the next S-Bahn to work or home (late or cancelled trains marked; the last known times stay when offline), the canteen menu and Claude usage. Resting the pointer on the top edge's middle opens it too." },
         { t: "Barista modes", k: "Super+Shift+W / Super+Shift+G", d: "Work mode turns on Do not disturb. Game mode adds performance power, keeps the screen awake and turns off the hot corners; it comes on by itself in fullscreen." },
         { t: "Big order", k: "Super+Alt+plus / Super+Alt+minus", d: "Draw everything bigger or smaller: 1×, 1.25× or 1.5×." },
         { t: "Tablet mode", k: "", d: "Fold the laptop and everything grows for fingers, with an on-screen keyboard button and edge swipes. The pen's button opens the order pad to draw on a napkin." },
         { t: "Phone at the counter", k: "", d: "With KDE Connect, your phone's icon and battery show in the bar. Click to send the clipboard, drop files on it to send them." },
         { t: "Loyalty card and badges", k: "", d: "Each finished brew or rebuild earns a stamp; ten add a swan to the bar cup. Flip the calendar's card for badges." },
-        { t: "Charger splash and kitchen light", k: "", d: "Plugging in fills the mug with a quiet chime. A critical ticket or finished brew blinks the keyboard light twice." }
+        { t: "Charger splash and kitchen light", k: "", d: "Plugging in fills the mug with a quiet chime. A critical ticket or finished brew blinks the keyboard light twice." },
+        { t: "Settings, pane by pane", k: "Super+O", d: "Essentials: Wi-Fi, Bluetooth, Sound, Display (brightness, keyboard light, how large everything is drawn), Appearance (latte or espresso, the back office's hours, motions and bar chips), Notifications and Battery & power. Input: Keyboard (layout, key repeat, the shortcut menu) and Mouse & touchpad, applied at once. System: About (the model, what the system is built from, how long it has been on shift), Storage (the Nix store, old generations, every disk), Date & time and Users, both read only since they live in configuration.nix (change the password with passwd in a terminal), and Default apps: click a kind of file to hand it to the next app that can open it. Privacy: who is using the camera or microphone right now, what can ask for the location, the screen and file portals and the clipboard's memory, checked every 4 seconds." }
     ] }
 ];
 
