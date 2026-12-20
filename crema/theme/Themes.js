@@ -390,7 +390,32 @@ const worlds = {
     dreamhouse: { round: 2, border: 2, solid: true, display: "Bodoni Moda", ui: "Nunito", slant: true, weight: 800,
         texture: "polka", glyphs: "heart", cursor: "hearts", signature: "kiss", edge: "straight", enter: "pop", frame: "mirror",
         pip: "bow",
-        pieces: ["#ff6ab4", "#ffffff", "#ffb4d8", "#c8186e", "#ffd0e8", "#e8c060"] }
+        pieces: ["#ff6ab4", "#ffffff", "#ffb4d8", "#c8186e", "#ffd0e8", "#e8c060"] },
+    // ---- animated features ----
+    // a savanna at sunset: tall grass on every panel, regal capitals, grass-tuft icons under a low sun, a paw
+    // print for each table; panels rise like the sun and a ticket sinks with it
+    pride: { round: 0.6, border: 1, solid: true, display: "Cinzel", ui: "Lexend", caps: true, track: 3, weight: 700,
+        texture: "grass", glyphs: "tuft", cursor: "sunrise", signature: "sunset", edge: "straight", enter: "rez", frame: "sunset",
+        pip: "paw",
+        pieces: ["#ff9a3a", "#e8402a", "#f8d050", "#3a2a1a", "#a8c06a", "#7a4a26"] },
+    // a toy box in space: glossy plastic, chunky wide capitals, studded icons under a bubble visor, planets for
+    // tables; panels pop out of the box and a ticket shakes and blasts off
+    spaceranger: { round: 1.2, border: 2, solid: true, display: "Orbitron", ui: "Nunito", caps: true, track: 2, weight: 900,
+        texture: "chevrons", glyphs: "stud", cursor: "rocket", signature: "launch", edge: "straight", shadow: "hard", enter: "pop",
+        frame: "visor", pip: "planet",
+        pieces: ["#7aea5a", "#a86aff", "#ffffff", "#e8402a", "#3a8aff", "#ffd23a"] },
+    // a house carried off by balloons: an open sky with clouds, fat friendly letters, round icons on balloons in
+    // every colour, a balloon per table; a ticket drifts up and away
+    balloonhouse: { round: 2, border: 1, solid: true, display: "Shrikhand", ui: "Lexend Deca",
+        texture: "clouds", glyphs: "bauble", cursor: "balloons", signature: "liftoff", edge: "straight", frame: "balloon",
+        pip: "balloon",
+        pieces: ["#ff5a6a", "#ffb84a", "#5ac8ff", "#a86ae8", "#7ad06a", "#ffe04a", "#ff8ad0"] },
+    // a kitchen in the city at night: white tiles, a copper-warm italic, piped icons in copper pans, a chef's hat
+    // per table; panels slide in and a ticket is tossed from the pan
+    littlechef: { round: 0.8, border: 1, solid: true, display: "Cormorant Infant", ui: "EB Garamond", slant: true, weight: 700,
+        texture: "kitchen", glyphs: "piping", cursor: "whisk", signature: "toss", edge: "straight", enter: "slide", frame: "pan",
+        pip: "toque",
+        pieces: ["#c8743a", "#f2d47a", "#2a2a5a", "#e8e0d0", "#6a8a3a", "#a8261e"] }
 };
 function worldOf(id) {
     return Object.assign({}, house, worlds[id] ?? {});
@@ -685,7 +710,35 @@ const own = {
                  brass: "#c06a9a", cherry: "#b3261e", sage: "#2a7a5a" },
         espresso: { surface: "#1e0c18", raised: "#2c1224", sunken: "#12060e", ink: "#fff0f8", inkSoft: "#e8c8dc", inkFaint: "#b896ac",
                  accent: "#ff6ab4", accentInk: "#2a0618", accentSoft: "#5a1a40", liquid: "#ffd0e8", foam: "#ffe0f0",
-                 brass: "#7a3a62", cherry: "#ff6a8a", sage: "#7ad0b0" } }
+                 brass: "#7a3a62", cherry: "#ff6a8a", sage: "#7ad0b0" } },
+    pride: {
+        latte: { surface: "#f6ead2", raised: "#fcf4e4", sunken: "#ead8b8", ink: "#24180a", inkSoft: "#45341e", inkFaint: "#5a4630",
+                 accent: "#a8460a", accentInk: "#fff6ea", accentSoft: "#f4cea8", liquid: "#b02a12", foam: "#ffffff",
+                 brass: "#9a7040", cherry: "#a8261e", sage: "#5a7a2a" },
+        espresso: { surface: "#1a100a", raised: "#261810", sunken: "#100a06", ink: "#f8ead6", inkSoft: "#dcc6a8", inkFaint: "#ac987e",
+                 accent: "#ff9a3a", accentInk: "#200c00", accentSoft: "#4a2a0e", liquid: "#e8402a", foam: "#ffd8a8",
+                 brass: "#7a4a26", cherry: "#ff6a4a", sage: "#a8c06a" } },
+    spaceranger: {
+        latte: { surface: "#f2eef8", raised: "#faf8fd", sunken: "#e2dcee", ink: "#1a1028", inkSoft: "#382c4a", inkFaint: "#4c405e",
+                 accent: "#5a2aa8", accentInk: "#f8f4ff", accentSoft: "#d8c8f4", liquid: "#2a8a1a", foam: "#ffffff",
+                 brass: "#8a80a8", cherry: "#b3261e", sage: "#2a8a1a" },
+        espresso: { surface: "#120c1c", raised: "#1c142a", sunken: "#0a0612", ink: "#f2eefa", inkSoft: "#cdc4e0", inkFaint: "#9d94b4",
+                 accent: "#7aea5a", accentInk: "#0c2004", accentSoft: "#1e4416", liquid: "#a86aff", foam: "#d8ffc8",
+                 brass: "#4a3a6a", cherry: "#ff5a5a", sage: "#7aea5a" } },
+    balloonhouse: {
+        latte: { surface: "#f2f6fb", raised: "#fafcfe", sunken: "#dfe8f3", ink: "#121a2c", inkSoft: "#2c3650", inkFaint: "#404a66",
+                 accent: "#2a5ab8", accentInk: "#f2f6ff", accentSoft: "#c4d4f2", liquid: "#c83a5a", foam: "#ffffff",
+                 brass: "#8a9ab8", cherry: "#b3261e", sage: "#2a7a4a" },
+        espresso: { surface: "#0e1424", raised: "#161e34", sunken: "#080c18", ink: "#f2f4fa", inkSoft: "#cad0e2", inkFaint: "#9aa2bc",
+                 accent: "#ffb84a", accentInk: "#201200", accentSoft: "#4a3410", liquid: "#ff6a8a", foam: "#ffe4b0",
+                 brass: "#3a4a78", cherry: "#ff6a6a", sage: "#7ad0a0" } },
+    littlechef: {
+        latte: { surface: "#f6f1ea", raised: "#fcfaf6", sunken: "#e9e1d6", ink: "#1e1612", inkSoft: "#3e322a", inkFaint: "#54463c",
+                 accent: "#a24a1a", accentInk: "#fff6ee", accentSoft: "#f2cdb4", liquid: "#2a2a5a", foam: "#ffffff",
+                 brass: "#b06a3a", cherry: "#a8261e", sage: "#3a6a3a" },
+        espresso: { surface: "#0e0c1c", raised: "#16142a", sunken: "#080612", ink: "#f4eee6", inkSoft: "#d2c8c0", inkFaint: "#a29a94",
+                 accent: "#e8945a", accentInk: "#200c02", accentSoft: "#4a2a16", liquid: "#f2d47a", foam: "#ffdcc0",
+                 brass: "#8a5a3a", cherry: "#ff6a5a", sage: "#8ac08a" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));

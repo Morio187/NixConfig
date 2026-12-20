@@ -256,7 +256,8 @@ def build(out):
 # pie (Damn fine coffee), wand (Great hall), cauldron (Dungeon potions), pipe (Second breakfast), hourglass (Spice
 # harvest), compass (Hero of the wilds), lantern (Spirit bathhouse), raindrop (Forest spirit), shovel (Island life),
 # can (Valley farm), egg (Island park), spyglass (Cursed rum), fish (Reef swim), canoe (Wayfinder), snowflake (Let it snow),
-# donut (Donut town), pour (Orange couch), stapler (Paper company), hearts (Dream house). Drawn on a 12x12 cell grid and painted straight into pixels at whole
+# donut (Donut town), pour (Orange couch), stapler (Paper company), hearts (Dream house), sunrise (Pride rock),
+# rocket (Space ranger), balloons (Balloon house), whisk (Little chef). Drawn on a 12x12 cell grid and painted straight into pixels at whole
 # cells (2, 3, 4 or 6 px), so they stay hard-edged at every size. Cells: . clear, O outline, F fill, A accent,
 # L light, D dim, 0-6 the world's piece colours. KITS says which drawings a world uses and how it paints:
 # shadow, a hard one-cell drop shadow; lit, a lighter top pixel row on piece cells; rain by night draws every
@@ -346,6 +347,14 @@ PIXEL_THEMES = {
     "crema-stapler-espresso": dict(world="stapler", O="#f0ece2", F="#1a1814", A="#e8c060", L="#ffffff", D="#5a5448"),
     "crema-hearts-latte": dict(world="hearts", O="#2a0e1e", F="#fff8fb", A="#c8186e", L="#ff9ac8", D="#f8c4de"),
     "crema-hearts-espresso": dict(world="hearts", O="#fff0f8", F="#1e0c18", A="#ff6ab4", L="#ffd0e8", D="#5a1a40"),
+    "crema-sunrise-latte": dict(world="sunrise", O="#24180a", F="#fcf4e4", A="#a8460a", L="#f8b030", D="#5a4630"),
+    "crema-sunrise-espresso": dict(world="sunrise", O="#f8ead6", F="#1a100a", A="#ff9a3a", L="#f8d050", D="#7a4a26"),
+    "crema-rocket-latte": dict(world="rocket", O="#1a1028", F="#faf8fd", A="#5a2aa8", L="#ffd23a", D="#e8402a"),
+    "crema-rocket-espresso": dict(world="rocket", O="#f2eefa", F="#120c1c", A="#7aea5a", L="#ffd23a", D="#e8402a"),
+    "crema-balloons-latte": dict(world="balloons", O="#121a28", F="#fafcfe", A="#2a5ab8", L="#ffffff", D="#8a9ab8"),
+    "crema-balloons-espresso": dict(world="balloons", O="#f2f4fa", F="#0e1424", A="#ffb84a", L="#ffffff", D="#8a9ab8"),
+    "crema-whisk-latte": dict(world="whisk", O="#1e1612", F="#fcfaf6", A="#a24a1a", L="#e8e0d0", D="#c8743a"),
+    "crema-whisk-espresso": dict(world="whisk", O="#f4eee6", F="#0e0c1c", A="#e8945a", L="#ffffff", D="#c8743a"),
 }
 # each world's piece colours (Themes.js pieces), for cells 0-6
 WORLD_PIECES = {
@@ -386,6 +395,10 @@ WORLD_PIECES = {
     "pour": ["#f28a3a", "#6a3a1e", "#7a2a5a", "#3a7a8a", "#e8c070", "#f6ece0"],
     "stapler": ["#e8c060", "#3a5a8a", "#d8d2c2", "#a8261e", "#5a8a3a", "#ffe080"],
     "hearts": ["#ff6ab4", "#ffffff", "#ffb4d8", "#c8186e", "#ffd0e8", "#e8c060"],
+    "sunrise": ["#ff9a3a", "#e8402a", "#f8d050", "#3a2a1a", "#a8c06a", "#7a4a26"],
+    "rocket": ["#7aea5a", "#a86aff", "#ffffff", "#e8402a", "#3a8aff", "#ffd23a"],
+    "balloons": ["#ff5a6a", "#ffb84a", "#5ac8ff", "#a86ae8", "#7ad06a", "#ffe04a", "#ff8ad0"],
+    "whisk": ["#c8743a", "#f2d47a", "#2a2a5a", "#e8e0d0", "#6a8a3a", "#a8261e"],
 }
 
 def g(*rows):
@@ -1067,6 +1080,63 @@ def hearts_progress(f, frames):
     """The arrow with a small heart beside it, beating."""
     return blob(ARROW, [(8 + dr, 9 + dc) for dr, dc in HEART] if f % 2 == 0 else [(9, 9), (9, 11), (10, 10)], "A")
 
+def sunrise_wait(f, frames):
+    """The sun coming up over the plain a step at a time, its rays out once it is up."""
+    m = put(BLANK, [(8, c) for c in range(N)], "O")
+    m = put(m, [(r, c) for r in (9, 10, 11) for c in range(N)], "D")
+    cy = 9 - 1.2 * f
+    m = put(m, [(r, c) for r in range(0, 8) for c in range(N) if ((r - cy) ** 2 + (c - 5.5) ** 2) ** 0.5 <= 3.6], "L")
+    return put(m, [(0, 5), (0, 6), (2, 1), (2, 10), (5, 0), (5, 11)], "A") if f == 4 else m
+
+def sunrise_progress(f, frames):
+    """The arrow with a small sun beside it, rising over a line."""
+    m = put(ARROW, [(11, c) for c in range(8, 12)], "O")
+    return put(m, [(10 - f % 2, 9), (10 - f % 2, 10), (9 - f % 2, 9), (9 - f % 2, 10)], "L")
+
+def rocket_wait(f, frames):
+    """A toy rocket on the pad, its engine firing, rattling as it waits to go."""
+    dc = [0, 1, 0, -1][f % 4]
+    body = [(r, c) for r in range(2, 8) for c in (4, 5, 6, 7)] + [(1, 5), (1, 6), (0, 5)]
+    m = blob(BLANK, body, "A")
+    m = put(m, [(3, 5), (3, 6)], "F")
+    m = blob(m, [(7, 3), (8, 3), (7, 8), (8, 8)], "D")
+    n = 2 + f % 2
+    m = put(m, [(8 + k, c) for k in range(n) for c in (5, 6)], "L")
+    m = put(m, [(8, 5), (8, 6)], "D")
+    return shift(m, dc)
+
+def rocket_progress(f, frames):
+    """The arrow with a little flame under it."""
+    return put(ARROW, [(11, 9), (11, 10)] + ([(10, 10)] if f % 2 else []), "L")
+
+def balloons_wait(f, frames):
+    """Three balloons on their strings, each bobbing at its own time."""
+    m = BLANK
+    for i, c in enumerate((1, 5, 9)):
+        y = [0, 1, 1, 0][(f + i) % 4]
+        m = put(m, [(r, (c + 1) if r < 9 else 5 + (c - 5) * (11 - r) // 4) for r in range(y + 4, 12)], "O")
+        m = blob(m, [(y + r, c + k) for r in range(0, 4) for k in (0, 1, 2) if not (r in (0, 3) and k != 1)], str(i))
+    return m
+
+def balloons_progress(f, frames):
+    """The arrow with a balloon beside it, bobbing."""
+    y = 7 + f % 2
+    m = put(ARROW, [(y + 3, 10), (y + 4, 10)], "O")
+    return blob(m, [(y, 10), (y + 1, 9), (y + 1, 10), (y + 1, 11), (y + 2, 10)], "0")
+
+def whisk_wait(f, frames):
+    """A whisk beating round in a copper bowl."""
+    m = put(BLANK, [(r, c) for r in range(8, 12) for c in range(N) if ((r - 7) ** 2 / 16 + (c - 5.5) ** 2 / 36) <= 1 and r >= 8], "D")
+    m = put(m, [(8, c) for c in range(0, 12)], "O")
+    lean = [-2, 0, 2, 0][f % 4]
+    handle = [(r, 5 + (lean * (6 - r)) // 6) for r in range(0, 5)]
+    loop = [(r, c + lean // 2) for r in range(5, 9) for c in (4, 7)] + [(9, 5 + lean // 2), (9, 6 + lean // 2)]
+    return blob(blob(m, handle, "A"), loop, "L")
+
+def whisk_progress(f, frames):
+    """The arrow with a little whisk beside it, tilting."""
+    return blob(ARROW, [(8, 10), (9, 10), (10, 9 + f % 2), (10, 11 - f % 2), (11, 10)], "L")
+
 def still(m):
     return lambda f, n: m
 
@@ -1112,6 +1182,10 @@ KITS = {
     "pour": dict(wait=(pour_wait, 5, 180), progress=(pour_progress, 2, 300)),
     "stapler": dict(wait=(stapler_wait, 3, 160), progress=(stapler_progress, 2, 300)),
     "hearts": dict(arrow=recolour(ARROW, "F", "L"), wait=(hearts_wait, 6, 130), progress=(hearts_progress, 2, 300)),
+    "sunrise": dict(wait=(sunrise_wait, 5, 220), progress=(sunrise_progress, 2, 360)),
+    "rocket": dict(wait=(rocket_wait, 4, 90), progress=(rocket_progress, 2, 160), shadow=True),
+    "balloons": dict(wait=(balloons_wait, 4, 220), progress=(balloons_progress, 2, 360)),
+    "whisk": dict(wait=(whisk_wait, 4, 110), progress=(whisk_progress, 2, 220)),
     "scrap": dict(arrow=recolour(ARROW, "F", "0"), wait=(scrap_wait, 6, 170), progress=(scrap_progress, 2, 400), shadow=True),
 }
 

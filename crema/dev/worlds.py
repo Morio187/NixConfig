@@ -285,6 +285,22 @@ TEXTURES = {
         "latte": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5" fill="#c8186e" fill-opacity=".06"/><circle cx="18" cy="18" r="2.5" fill="#c8186e" fill-opacity=".06"/></svg>\n',
         "espresso": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5" fill="#ff6ab4" fill-opacity=".07"/><circle cx="18" cy="18" r="2.5" fill="#ff6ab4" fill-opacity=".07"/></svg>\n',
     },
+    # ---- animated features ----
+    # Pride rock: tall grass along the ground, faint
+    "grass": {
+        "latte": '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path d="M6 40q1-10-3-16M9 40q0-8 4-13M26 40q-1-12 3-18M29 40q1-7-3-11" fill="none" stroke="#5a7a2a" stroke-opacity=".09"/></svg>\n',
+        "espresso": '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path d="M6 40q1-10-3-16M9 40q0-8 4-13M26 40q-1-12 3-18M29 40q1-7-3-11" fill="none" stroke="#ff9a3a" stroke-opacity=".07"/></svg>\n',
+    },
+    # Space ranger: a toy box's printed stripes, diagonal
+    "chevrons": {
+        "latte": svg(24, 24, '<path d="M0 24L24 0h4L4 24z" fill="#5a2aa8" fill-opacity=".04"/>'),
+        "espresso": svg(24, 24, '<path d="M0 24L24 0h4L4 24z" fill="#7aea5a" fill-opacity=".04"/>'),
+    },
+    # Little chef: white tiles in a running bond, grout lines only
+    "kitchen": {
+        "latte": svg(32, 16, '<path d="M0 7h32v1H0zM0 15h32v1H0zM15 0h1v7h-1zM31 8h1v7h-1z" fill="#1e1612" fill-opacity=".06"/>'),
+        "espresso": svg(32, 16, '<path d="M0 7h32v1H0zM0 15h32v1H0zM15 0h1v7h-1zM31 8h1v7h-1z" fill="#f2d47a" fill-opacity=".04"/>'),
+    },
 }
 
 

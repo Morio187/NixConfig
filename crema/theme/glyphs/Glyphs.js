@@ -70,6 +70,11 @@ sets.sprinkle = look("blocks", "sprinkle");
 sets.bean = look("blocks", "bean");
 sets.staple = look("blocks", "staple");
 sets.heart = look("blocks", "heart");
+// animated features: Pride rock's grass tufts, Space ranger's toy studs, Balloon house's balloons, Little chef's piping
+sets.tuft = look("blocks", "tuft");
+sets.stud = look("blocks", "stud");
+sets.bauble = look("blocks", "bauble");
+sets.piping = look("blocks", "piping");
 
 // render styles. smooth: drawn antialiased at any scale; stroke: outline width in cells.
 var styles = {
@@ -112,7 +117,11 @@ var styles = {
     sprinkle: { smooth: true }, // a short sprinkle per cell, tipped one way or the other
     bean: { smooth: true }, // a coffee bean per cell: two halves with the crease between
     staple: { smooth: false }, // each run a staple: a bar with a leg bent down at each end
-    heart: { smooth: true } // a small heart per cell
+    heart: { smooth: true }, // a small heart per cell
+    tuft: { smooth: true, stroke: 0.2 }, // three blades of grass per cell, fanned upward
+    stud: { smooth: true }, // a rounded plastic square per cell with a glint: a toy
+    bauble: { smooth: true }, // a balloon per cell, taller than wide, its knot below
+    piping: { smooth: true } // a piped rosette per cell: an eight-pointed star of cream
 };
 
 var cache = {};
@@ -305,6 +314,33 @@ function shape(set, name) {
             each(function (x, y) {
                 fill += "M" + f(x + 0.5) + " " + f(y + 0.92) + "L" + f(x + 0.06) + " " + f(y + 0.44) + "A0.22 0.22 0 0 1 " + f(x + 0.5) + " " + f(y + 0.24)
                     + "A0.22 0.22 0 0 1 " + f(x + 0.94) + " " + f(y + 0.44) + "Z";
+            });
+        else if (kind === "tuft")
+            each(function (x, y) {
+                stroke += line(x + 0.5, y + 0.95, x + 0.5, y + 0.05) + line(x + 0.5, y + 0.95, x + 0.12, y + 0.25) + line(x + 0.5, y + 0.95, x + 0.88, y + 0.25);
+            });
+        else if (kind === "stud")
+            each(function (x, y) {
+                var a = x + 0.05, b = y + 0.05, s = 0.9, r = 0.22;
+                fill += "M" + f(a + r) + " " + f(b) + "H" + f(a + s - r) + "A" + r + " " + r + " 0 0 1 " + f(a + s) + " " + f(b + r) + "V" + f(b + s - r)
+                    + "A" + r + " " + r + " 0 0 1 " + f(a + s - r) + " " + f(b + s) + "H" + f(a + r) + "A" + r + " " + r + " 0 0 1 " + f(a) + " " + f(b + s - r)
+                    + "V" + f(b + r) + "A" + r + " " + r + " 0 0 1 " + f(a + r) + " " + f(b) + "Z";
+                var g = 0.1, gx = x + 0.32, gy = y + 0.32; // the glint, wound the other way so it cuts through
+                fill += "M" + f(gx + g) + " " + f(gy) + "A" + g + " " + g + " 0 1 0 " + f(gx - g) + " " + f(gy) + "A" + g + " " + g + " 0 1 0 " + f(gx + g) + " " + f(gy) + "Z";
+            });
+        else if (kind === "bauble")
+            each(function (x, y) {
+                fill += "M" + f(x + 0.5) + " " + f(y + 0.02) + "A0.36 0.42 0 1 1 " + f(x + 0.5) + " " + f(y + 0.86) + "A0.36 0.42 0 1 1 " + f(x + 0.5) + " " + f(y + 0.02) + "Z";
+                fill += quad([x + 0.42, y + 0.98, x + 0.5, y + 0.84, x + 0.58, y + 0.98]);
+            });
+        else if (kind === "piping")
+            each(function (x, y) {
+                var pts = [];
+                for (var k = 0; k < 16; k++) {
+                    var a = k * Math.PI / 8, rr = k % 2 ? 0.3 : 0.48;
+                    pts.push(x + 0.5 + Math.cos(a) * rr, y + 0.5 + Math.sin(a) * rr);
+                }
+                fill += quad(pts);
             });
         else if (kind === "tile")
             each(function (x, y) { fill += rect(x + 0.08, y + 0.08, 0.84, 0.84); });

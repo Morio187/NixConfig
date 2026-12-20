@@ -24,6 +24,8 @@ import qs.components
 // flake: a snowflake, bigger and brighter on the focused table.
 // donut: an iced donut, iced only on busy tables. mug: a mug filled to how busy the table is. paper: a stack of sheets,
 // taller the busier. bow: a bow, tied on busy tables.
+// paw: a paw print, filled on busy tables. planet: a planet with its ring. balloon: a balloon on a string in its table's
+// own colour. toque: a chef's hat, tall on the focused table.
 // The focused one moves once as it takes focus (the coin hops, the ring spins, the bar fills), never on its own after.
 Item {
     id: root
@@ -654,5 +656,52 @@ Item {
         Rectangle { x: 0; y: 1; width: 6; height: 8; radius: 3; rotation: -20; color: root.focused || root.occupied ? parent.ribbon : "transparent"; border.width: root.focused || root.occupied ? 0 : 1; border.color: root.empty }
         Rectangle { x: 8; y: 1; width: 6; height: 8; radius: 3; rotation: 20; color: root.focused || root.occupied ? parent.ribbon : "transparent"; border.width: root.focused || root.occupied ? 0 : 1; border.color: root.empty }
         Rectangle { x: 5; y: 2.5; width: 4; height: 5; radius: 1.5; color: root.focused || root.occupied ? Qt.darker(parent.ribbon, 1.3) : root.empty }
+    }
+
+    // paw: a pad and four toes
+    Item {
+        visible: root.kind === "paw"
+        anchors.centerIn: parent
+        width: 14; height: 13
+        readonly property color pad: root.focused ? root.gold : root.occupied ? Theme.c.ink : "transparent"
+        Rectangle { x: 3.5; y: 6; width: 7; height: 6; radius: 3; color: parent.pad; border.width: root.focused || root.occupied ? 0 : 1; border.color: root.empty }
+        Repeater {
+            model: root.kind === "paw" ? 4 : 0
+            Rectangle { x: [0.5, 3.8, 7.2, 10.5][index]; y: [4, 1, 1, 4][index]; width: 3; height: 3.4; radius: 1.5; color: parent.pad; border.width: root.focused || root.occupied ? 0 : 1; border.color: root.empty }
+        }
+    }
+
+    // planet: a ball with a tilted ring round it
+    Item {
+        visible: root.kind === "planet"
+        anchors.centerIn: parent
+        width: 14; height: 14
+        Rectangle { anchors.centerIn: parent; width: root.focused ? 10 : 8; height: width; radius: width / 2; color: root.focused ? root.dirt : root.occupied ? root.gold : "transparent"; border.width: root.focused || root.occupied ? 0 : 1; border.color: root.empty }
+        Rectangle { anchors.centerIn: parent; width: 14; height: 1.5; rotation: -20; color: root.focused || root.occupied ? Theme.c.ink : root.empty }
+    }
+
+    // balloon: a balloon in its table's own colour, its string below
+    Item {
+        visible: root.kind === "balloon"
+        anchors.fill: parent
+        readonly property color skin: Theme.world.pieces[root.index % Math.max(1, Theme.world.pieces.length)] ?? Theme.c.accent
+        Rectangle { x: 6.5; y: 10; width: 1; height: 4; color: Theme.c.inkSoft }
+        Rectangle {
+            x: 2.5; y: root.focused ? 0 : 1
+            width: 9; height: 10
+            radius: 4.5
+            color: root.focused || root.occupied ? parent.skin : "transparent"
+            border.width: root.focused || root.occupied ? 0 : 1
+            border.color: root.empty
+        }
+    }
+
+    // toque: a chef's hat; tall on the focused table
+    Item {
+        visible: root.kind === "toque"
+        anchors.fill: parent
+        readonly property color cloth: root.focused || root.occupied ? (Theme.dark ? "#f4eee6" : "#ffffff") : "transparent"
+        Rectangle { x: 3; y: 10; width: 8; height: 3; color: parent.cloth; border.width: 1; border.color: root.focused || root.occupied ? Theme.c.ink : root.empty }
+        Rectangle { x: 2; y: root.focused ? 1 : 4; width: 10; height: 10 - y; radius: 4; color: parent.cloth; border.width: 1; border.color: root.focused || root.occupied ? Theme.c.ink : root.empty }
     }
 }

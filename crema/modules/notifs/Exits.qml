@@ -16,7 +16,8 @@ QtObject {
             spell: spell, popbubble: popBubble, smokering: smokeRing, sink: sink, slash: slash,
             steam: steam, leaffall: leafFall, bury: bury, harvest: harvest, tremor: tremor,
             plank: walkPlank, current: current, wave: wave, freeze: freeze,
-            boing: boing, flop: flop, file: fileAway, kiss: kiss })[sig] ?? slideOut;
+            boing: boing, flop: flop, file: fileAway, kiss: kiss,
+            sunset: sunset, launch: launch, liftoff: liftOff, toss: toss })[sig] ?? slideOut;
     }
 
     // the house: slides right and fades
@@ -521,6 +522,56 @@ QtObject {
             NumberAnimation { property: "slide"; to: 60; duration: Theme.pace * 260; easing.type: Easing.InSine }
             NumberAnimation { property: "spin"; to: 15; duration: Theme.pace * 260 }
             NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 260; easing.type: Easing.InQuart }
+        }
+    }
+    // Pride rock: it warms to the light and sinks below the horizon like the sun
+    readonly property Transition sunset: Transition {
+        ParallelAnimation {
+            NumberAnimation { property: "clearing"; to: 0.5; duration: Theme.pace * 270 }
+            NumberAnimation { property: "fall"; to: 36; duration: Theme.pace * 270; easing.type: Easing.InSine }
+            NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 270; easing.type: Easing.InCubic }
+        }
+    }
+    // Space ranger: it rattles on the pad, then blasts off straight up
+    readonly property Transition launch: Transition {
+        SequentialAnimation {
+            PropertyAction { property: "slide"; value: -2 }
+            PauseAnimation { duration: Theme.pace * 35 }
+            PropertyAction { property: "slide"; value: 2 }
+            PauseAnimation { duration: Theme.pace * 35 }
+            PropertyAction { property: "slide"; value: -1 }
+            PauseAnimation { duration: Theme.pace * 35 }
+            PropertyAction { property: "slide"; value: 0 }
+            ParallelAnimation {
+                NumberAnimation { property: "fall"; to: -120; duration: Theme.pace * 150; easing.type: Easing.InCubic }
+                NumberAnimation { property: "squash"; to: 1.2; duration: Theme.pace * 150; easing.type: Easing.InCubic }
+                NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 150; easing.type: Easing.InQuart }
+            }
+        }
+    }
+    // Balloon house: lifted away, slow at first, swaying as it rises
+    readonly property Transition liftOff: Transition {
+        ParallelAnimation {
+            NumberAnimation { property: "fall"; to: -60; duration: Theme.pace * 280; easing.type: Easing.InSine }
+            SequentialAnimation {
+                NumberAnimation { property: "spin"; to: 3; duration: Theme.pace * 140; easing.type: Easing.InOutSine }
+                NumberAnimation { property: "spin"; to: -3; duration: Theme.pace * 140; easing.type: Easing.InOutSine }
+            }
+            NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 280; easing.type: Easing.InQuad }
+        }
+    }
+    // Little chef: tossed up out of the pan, turning over, and away
+    readonly property Transition toss: Transition {
+        SequentialAnimation {
+            ParallelAnimation {
+                NumberAnimation { property: "fall"; to: -30; duration: Theme.pace * 120; easing.type: Easing.OutQuad }
+                NumberAnimation { property: "squash"; to: -0.2; duration: Theme.pace * 120; easing.type: Easing.InOutQuad }
+            }
+            ParallelAnimation {
+                NumberAnimation { property: "fall"; to: 30; duration: Theme.pace * 140; easing.type: Easing.InQuad }
+                NumberAnimation { property: "squash"; to: -1; duration: Theme.pace * 140; easing.type: Easing.InOutQuad }
+                NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 140; easing.type: Easing.InQuad }
+            }
         }
     }
 }

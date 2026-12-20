@@ -27,6 +27,8 @@ import qs.theme
 //   sail    a sail over a hull (Wayfinder)                        ice     a block of ice, lit along one edge (Let it snow)
 //   donut   an iced donut, sprinkles on the icing (Donut town)    mug     a big mug with its handle (Orange couch)
 //   folder  a manila folder with a tab (Paper company)            mirror  an oval vanity mirror ringed with bulbs (Dream house)
+//   sunset  a low sun over the grass line (Pride rock)            visor   a bubble helmet visor with a glint (Space ranger)
+//   balloon a balloon on its string (Balloon house)               pan     a copper pan with its handle (Little chef)
 Item {
     id: root
 
@@ -40,15 +42,17 @@ Item {
         : kind === "banner" || kind === "shield" || kind === "door" || kind === "lantern" ? onBlock : kind === "flask" ? Theme.c.ink
         : kind === "leaf" ? "#ffffff" : kind === "tag" || kind === "plank" ? Theme.c.ink : kind === "amber" ? "#3a2006"
         : kind === "barrel" ? "#f0e6d2" : kind === "fish" ? onBlock : kind === "sail" || kind === "ice" ? Theme.c.ink
-        : kind === "donut" ? "#3a1a0a" : kind === "mug" || kind === "folder" || kind === "mirror" ? Theme.c.ink : block
+        : kind === "donut" ? "#3a1a0a" : kind === "mug" || kind === "folder" || kind === "mirror" ? Theme.c.ink
+        : kind === "sunset" ? "#2a1a0a" : kind === "visor" ? Theme.c.ink : kind === "balloon" ? onBlock : kind === "pan" ? "#fff4e8" : block
     readonly property real fit: kind === "ring" ? 0.72 : kind === "party" || kind === "sign" || kind === "panel" ? 0.8 : kind === "crate" ? 0.74 : kind === "circuit" ? 0.86
         : kind === "porthole" ? 0.66 : kind === "deck" || kind === "towel" ? 0.76 : kind === "key" || kind === "nest" ? 0.7
         : kind === "bulbs" || kind === "slime" ? 0.74 : kind === "collar" ? 0.56 : kind === "portrait" ? 0.68 : kind === "dish" ? 0.64
         : kind === "banner" || kind === "shield" ? 0.62 : kind === "flask" ? 0.56 : kind === "door" ? 0.6 : kind === "suns" ? 0.66
         : kind === "lantern" ? 0.56 : kind === "leaf" ? 0.5 : kind === "tag" ? 0.62 : kind === "plank" ? 0.66 : kind === "amber" ? 0.58
         : kind === "barrel" ? 0.56 : kind === "fish" ? 0.48 : kind === "sail" ? 0.5 : kind === "ice" ? 0.64
-        : kind === "donut" ? 0.4 : kind === "mug" ? 0.52 : kind === "folder" ? 0.6 : kind === "mirror" ? 0.5 : 1
-    readonly property real lower: kind === "collar" || kind === "flask" ? 0.14 : kind === "suns" ? 0.1 : kind === "banner" || kind === "shield" ? -0.06 : kind === "tag" ? 0.08 : kind === "amber" ? 0.06 : kind === "sail" ? -0.08 : kind === "mug" || kind === "folder" ? 0.06 : 0 // how far below the middle the glyph sits, of the tile's height
+        : kind === "donut" ? 0.4 : kind === "mug" ? 0.52 : kind === "folder" ? 0.6 : kind === "mirror" ? 0.5
+        : kind === "sunset" ? 0.5 : kind === "visor" ? 0.56 : kind === "balloon" ? 0.5 : kind === "pan" ? 0.46 : 1
+    readonly property real lower: kind === "collar" || kind === "flask" ? 0.14 : kind === "suns" ? 0.1 : kind === "banner" || kind === "shield" ? -0.06 : kind === "tag" ? 0.08 : kind === "amber" ? 0.06 : kind === "sail" ? -0.08 : kind === "mug" || kind === "folder" ? 0.06 : kind === "balloon" ? -0.1 : kind === "sunset" ? -0.06 : 0 // how far below the middle the glyph sits, of the tile's height
     readonly property int u: Math.max(1, Math.round(width / 12)) // one cell of the tile
 
     // block, rivet, screen, maze: a square body
@@ -786,6 +790,58 @@ Item {
                 y: root.height / 2 + Math.sin(turn) * (root.height / 2 - root.u * 1.1) - height / 2
                 color: "#ffffff"
             }
+        }
+    }
+
+    // sunset: a sky going orange, a big sun low on it, the dark grass line across the foot
+    Rectangle {
+        visible: root.kind === "sunset"
+        anchors.fill: parent
+        radius: Theme.r(3)
+        clip: true
+        color: Theme.world.pieces[0] ?? "#ff9a3a"
+        Rectangle { x: parent.width * 0.16; y: parent.height * 0.22; width: parent.width * 0.68; height: width; radius: width / 2; color: Theme.world.pieces[2] ?? "#f8d050" }
+        Rectangle { y: parent.height * 0.78; width: parent.width; height: parent.height; color: Theme.world.pieces[3] ?? "#3a2a1a" }
+    }
+
+    // visor: a round helmet bubble, the app's colour as its rim, a glint across the glass
+    Rectangle {
+        visible: root.kind === "visor"
+        anchors.fill: parent
+        radius: width * 0.42
+        color: Qt.alpha(Theme.c.raised, 0.9)
+        border.width: Math.max(1.5, root.u)
+        border.color: root.block
+        Rectangle { x: root.u * 2; y: root.u * 1.5; width: root.u * 3; height: root.u; radius: height / 2; rotation: -25; color: "#ffffff"; opacity: 0.8 }
+    }
+
+    // balloon: a balloon in the app's colour, its knot and a string hanging from it
+    Item {
+        visible: root.kind === "balloon"
+        anchors.fill: parent
+        Rectangle { x: root.width / 2 - 0.5; y: root.height * 0.84; width: 1; height: root.height * 0.16; color: Theme.c.inkSoft }
+        Rectangle { x: root.width / 2 - root.u * 0.6; y: root.height * 0.8; width: root.u * 1.2; height: root.u; color: Qt.darker(root.block, 1.3) }
+        Rectangle {
+            x: root.width * 0.1; y: 0
+            width: root.width * 0.8; height: root.height * 0.82
+            radius: width / 2
+            color: root.block
+            Rectangle { x: root.u * 1.6; y: root.u * 1.4; width: root.u * 1.4; height: root.u * 2.2; radius: width / 2; rotation: 25; color: "#ffffff"; opacity: 0.5 }
+        }
+    }
+
+    // pan: a copper pan seen from above, its handle out to the right
+    Item {
+        visible: root.kind === "pan"
+        anchors.fill: parent
+        Rectangle { x: root.width * 0.66; y: root.height / 2 - height / 2; width: root.width * 0.34; height: root.u * 1.4; radius: height / 2; color: "#5a3a26" }
+        Rectangle {
+            x: 0; y: root.height * 0.12
+            width: root.width * 0.76; height: width
+            radius: width / 2
+            color: Theme.world.pieces[0] ?? "#c8743a"
+            border.width: Math.max(1, root.u * 0.7)
+            border.color: Qt.darker(Theme.world.pieces[0] ?? "#c8743a", 1.4)
         }
     }
 }
