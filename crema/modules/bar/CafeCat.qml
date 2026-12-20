@@ -487,9 +487,33 @@ Item {
     onWatchChanged: {
         if (busy || petting || pat.containsMouse || !alive)
             return;
-        dur = Theme.anim.fast;
+        dur = Theme.anim.normal;
+        linear = false;
+        curve = root.pose;
         eyes = isNaN(watch) ? "shut" : "open";
         look = isNaN(watch) ? 0 : Math.max(-1, Math.min(1, (watch - width / 2) / 120));
+        // the head turns a little after the eyes (its lag), and the ears point the same way
+        hr = isNaN(watch) ? 0 : look * -10;
+        hx = isNaN(watch) ? 0 : look * -0.5;
+        hy = isNaN(watch) ? 0 : -0.5;
+        earL = isNaN(watch) ? 0 : look * 6;
+        earR = isNaN(watch) ? 0 : look * 6;
+    }
+    // watching, it blinks now and then, as a cat does
+    Timer {
+        interval: 3000
+        repeat: true
+        running: root.alive && root.awake && !root.busy && !root.petting && !isNaN(root.watch) && root.eyes === "open"
+        onTriggered: {
+            interval = 2500 + Math.random() * 4000;
+            root.eyes = "shut";
+            unblink.restart();
+        }
+    }
+    Timer {
+        id: unblink
+        interval: 110
+        onTriggered: if (!root.busy && !root.petting && !isNaN(root.watch)) root.eyes = "open"
     }
 
     // double-clicked: its signature move (a skin's big one from level 100, else its own first, else zoomies), once a minute
