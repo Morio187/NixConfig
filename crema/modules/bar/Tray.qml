@@ -84,7 +84,8 @@ Row {
                     required property SystemTrayItem modelData
                     // themed icon names the theme lacks would render as a magenta checker
                     readonly property string iconName: modelData.icon.startsWith("image://icon/") ? modelData.icon.slice(13) : ""
-                    readonly property bool missing: /^[\w.-]+$/.test(iconName) && Quickshell.iconPath(iconName, true) === ""
+                    readonly property string themed: /^[\w.-]+$/.test(iconName) ? Quickshell.iconPath(iconName, true) : ""
+                    readonly property bool missing: /^[\w.-]+$/.test(iconName) && themed === ""
 
                     width: 28
                     height: Theme.barHeight - 8
@@ -114,7 +115,9 @@ Row {
                         width: 18
                         height: 18
                         name: tap.iconName || tap.modelData.id
-                        source: tap.missing ? "" : tap.modelData.icon
+                        // the resolved file, not image://icon: that provider runs Qt's icon theme on the image thread,
+                        // racing this lookup on the GUI thread, and crashed the shell whenever nm-applet's signal icon changed
+                        source: tap.missing ? "" : tap.themed || tap.modelData.icon
                         sourceSize: Qt.size(36, 36)
                     }
                     MIcon {
