@@ -30,6 +30,7 @@ Singleton {
     // The café club window (modules/club): tins, collection, sets, achievements, themes, profile.
     property bool club: false
     property string clubTab: "tins"
+    property var clubOwned: ({}) // OwnedFilter.qml's pick per club tab, for the session only
     // The house guide window (modules/guide): every feature, by section.
     property bool guide: false
     property string guideSection: "start"

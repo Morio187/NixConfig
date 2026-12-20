@@ -28,6 +28,7 @@ ColumnLayout {
             : wishes ? Svc.Wardrobe.wish.map(id => S.byId[id]) : S.list.filter(s => s.pool === pool);
         if (!wishes || q)
             l = l.filter(s => (!tier || s.tier === tier) && (!shinyOnly || Svc.Wardrobe.hasShiny(s.id)));
+        l = l.filter(s => which.matches(Svc.Wardrobe.has(s.id)));
         const cmp = sort === "rarity" ? (a, b) => S.tierOf[b.tier].rank - S.tierOf[a.tier].rank
             : sort === "new" ? (a, b) => (g[b.id] ?? "").localeCompare(g[a.id] ?? "")
             : sort === "name" ? (a, b) => a.name.localeCompare(b.name)
@@ -321,6 +322,11 @@ ColumnLayout {
                     font.pixelSize: Theme.size.small
                 }
             }
+        }
+        OwnedFilter {
+            id: which
+            tab: "collection"
+            labels: ["All", "Won", "Not won"]
         }
         Item { Layout.fillWidth: true }
         Repeater {

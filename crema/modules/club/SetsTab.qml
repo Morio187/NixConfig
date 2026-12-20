@@ -12,8 +12,7 @@ ColumnLayout {
     id: root
 
     property string pool: ""
-    property bool doneOnly: false
-    readonly property var shown: S.sets.filter(st => (!pool || st.pool === pool) && (!doneOnly || Svc.Club.done.includes(st.id)))
+    readonly property var shown: S.sets.filter(st => (!pool || st.pool === pool) && which.matches(Svc.Club.done.includes(st.id)))
 
     spacing: Theme.gap
 
@@ -55,13 +54,11 @@ ColumnLayout {
                 onClicked: root.pool = modelData.id
             }
         }
-        Chip {
-            text: "Complete"
-            dot: ""
-            count: ""
-            on: root.doneOnly
-            onClicked: root.doneOnly = !root.doneOnly
-        }
+    }
+    OwnedFilter {
+        id: which
+        tab: "sets"
+        labels: ["All", "Complete", "Not complete"]
     }
 
     Rectangle { // "Enable all" / "Disable all": every earned reward at once, nothing spent so no second press

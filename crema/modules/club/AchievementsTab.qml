@@ -10,9 +10,8 @@ import "../../services/Club.js" as C
 ColumnLayout {
     id: root
 
-    property string show: "todo" // todo, done, all
-    readonly property var list: C.ach.filter(x => show === "all" || (show === "done") === Svc.Club.told.includes(x.id))
-        .sort((a, b) => show === "todo" ? C.progress(b, Svc.Club.stats) / b.n - C.progress(a, Svc.Club.stats) / a.n : 0) // the closest first
+    readonly property var list: C.ach.filter(x => which.matches(Svc.Club.told.includes(x.id)))
+        .sort((a, b) => which.value === "not" ? C.progress(b, Svc.Club.stats) / b.n - C.progress(a, Svc.Club.stats) / a.n : 0) // the closest first
 
     spacing: Theme.gap
 
@@ -26,19 +25,11 @@ ColumnLayout {
             font.features: { "tnum": 1 }
         }
     }
-    Row {
-        spacing: 4
-        Repeater {
-            model: [["todo", "To do"], ["done", "Earned"], ["all", "All"]]
-            Chip {
-                required property var modelData
-                text: modelData[1]
-                dot: ""
-                count: ""
-                on: root.show === modelData[0]
-                onClicked: root.show = modelData[0]
-            }
-        }
+    OwnedFilter {
+        id: which
+        tab: "achievements"
+        labels: ["All", "Done", "Not done"]
+        start: "not" // the closest to done first
     }
 
     Flow {

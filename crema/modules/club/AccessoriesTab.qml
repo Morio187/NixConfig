@@ -89,6 +89,10 @@ ColumnLayout {
             }
         }
     }
+    OwnedFilter {
+        id: which
+        tab: "accessories"
+    }
 
     Repeater {
         model: S.slots.filter(s => s.id === root.slot)
@@ -144,7 +148,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 8
                 Repeater {
-                    model: S.accessories.filter(x => x.slot === slot.modelData.id)
+                    model: S.accessories.filter(x => x.slot === slot.modelData.id && which.matches(Svc.Wardrobe.accs.includes(x.id)))
                     Rectangle {
                         id: tile
                         required property var modelData

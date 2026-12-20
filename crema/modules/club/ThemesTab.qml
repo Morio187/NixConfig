@@ -27,9 +27,13 @@ ColumnLayout {
             font.features: { "tnum": 1 }
         }
     }
+    OwnedFilter {
+        id: which
+        tab: "themes"
+    }
 
     Repeater {
-        model: [root.house].concat(Themes.list)
+        model: [root.house].concat(Themes.list).filter(t => which.matches(t.id === "" || Svc.Club.themes.includes(t.id)))
         Rectangle {
             id: card
             required property var modelData

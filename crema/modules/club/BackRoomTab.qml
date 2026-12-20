@@ -83,8 +83,12 @@ ColumnLayout {
     }
 
     Heading { text: "BAR FURNITURE" }
+    OwnedFilter {
+        id: which
+        tab: "backroom"
+    }
     Repeater {
-        model: C.furniture
+        model: C.furniture.filter(f => which.matches(Svc.Club.furniture.includes(f.id)))
         PageRow {
             id: row
             required property var modelData
