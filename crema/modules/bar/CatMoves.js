@@ -178,7 +178,7 @@ const special = {
 // A real cat walks about 1.4 body lengths a second, trots 2.5 and gallops 5; with legs this short that means a
 // slower cadence and longer swings than before (each step's length still equals the foot's travel, so no sliding).
 const paces = { sneak: [220, 4, 18, 0.2], walk: [160, 7, 33, 0.5], trot: [120, 9.5, 47, 0.8], run: [90, 14, 45, 1.5] };
-const mouthX = f => f > 0 ? 3.5 : 26.5;
+const mouthX = f => f > 0 ? 5.5 : 24.5;
 // stands, turns the way it goes and walks from one bx to another; a carried prop p rides in its mouth
 function go(from, to, pace, p) {
     const [d, len, sw, bob] = paces[pace ?? "walk"], g = pace === "run";
@@ -921,7 +921,7 @@ function ell(cx, cy, rx, ry) {
 // the tongue, out by t (0..1), its tip curled up towards the nose by k (0..1) as it laps
 function tongueD(t, k) {
     const L = 0.5 + 1.7 * t, y = 10.4 + L, c = k * t;
-    return `M3.9 10.4C4 ${y - 0.6} 3.6 ${y} ${2.9 - c} ${y - 0.8 * c}C${2.2 - 1.2 * c} ${y - 0.2 - 1.4 * c} 1.9 ${y - L / 2} 2 10.4Z`;
+    return `M5.9 10.4C6 ${y - 0.6} 5.6 ${y} ${4.9 - c} ${y - 0.8 * c}C${4.2 - 1.2 * c} ${y - 0.2 - 1.4 * c} 3.9 ${y - L / 2} 4 10.4Z`;
 }
 const none = "M0 0";
 
@@ -935,7 +935,7 @@ function eyeLayers(state, look, lookY) {
     switch (state) {
     case "shut": out.line = shutL + shutR; break;
     case "happy": out.line = "M3.4 7.1Q4.3 6 5.2 7.1M7.2 7.1Q8.1 6 9 7.1"; break;
-    case "open": out.pupil = dots(0.9, 1); break;
+    case "open": out.pupil = dots(0.9, 1.05); out.shine = ell(L - 0.3 + dx, 6.2 + dy, 0.27, 0.27) + ell(Rx - 0.3 + dx, 6.2 + dy, 0.27, 0.27); break;
     case "wide":
         out.pupil = dots(1.15, 1.3);
         out.shine = ell(L - 0.35 + dx, 6.1 + dy, 0.35, 0.35) + ell(Rx - 0.35 + dx, 6.1 + dy, 0.35, 0.35);

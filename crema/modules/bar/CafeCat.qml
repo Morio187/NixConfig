@@ -952,7 +952,7 @@ Item {
                 // face, its shaded back and muzzle, the skin's face marks, then the nose
                 Layers {
                     anchors.fill: parent
-                    l: [{ f: root.fur, d: M.ell(6.5, 7.3, 4.9, 4.5) }, { f: root.shade, d: "M9.65 3.85A4.9 4.5 0 0 1 5.65 11.73A5.6 5.6 0 0 0 9.65 3.85Z" }, { f: root.inner, d: M.ell(3.6, 9.4, 2.2, 1.7) }]
+                    l: [{ f: root.fur, d: M.ell(6.5, 7.3, 4.9, 4.5) }, { f: root.shade, d: "M9.65 3.85A4.9 4.5 0 0 1 5.65 11.73A5.6 5.6 0 0 0 9.65 3.85Z" }, { f: root.inner, d: M.ell(4.1, 9.6, 1.35, 1.1) + M.ell(5.9, 9.6, 1.35, 1.1) }]
                 }
                 Repeater {
                     model: root.lk.marks.head
@@ -960,13 +960,19 @@ Item {
                 }
                 Layers {
                     anchors.fill: parent
-                    l: [{ f: root.lk.nose, d: M.ell(2.2, 8.7, 0.8, 0.6) }]
+                    l: [{ f: root.lk.nose, d: "M4.3 8.35Q5 8.1 5.7 8.35Q5.4 9.1 5 9.2Q4.6 9.1 4.3 8.35Z" }, { s: root.dark, w: 0.3, d: "M5 9.2V9.7M5 9.7Q4.5 10.3 3.9 10M5 9.7Q5.5 10.3 6.1 10" }]
+                }
+                // whiskers, fine and pale, fanned from the muzzle
+                Layers {
+                    anchors.fill: parent
+                    opacity: 0.75
+                    l: [{ s: root.silhouette || Qt.lighter(root.lk.inner, 1.25), w: 0.22, d: "M3.2 9.3Q1.6 8.6 0 8.6M3.1 9.8Q1.5 9.7 0 10.2M7 9.3Q8.8 8.5 10.6 8.4M7 9.8Q8.8 9.7 10.6 10.2" }]
                 }
                 // the mouth when it opens, and the tongue
                 Layers {
                     anchors.fill: parent
                     visible: root.mouth > 0.01 || root.tongue > 0.01
-                    l: [{ f: root.dark, d: M.ell(3, 10.5, 0.85 * root.mouth, 1.05 * root.mouth) }, { f: Qt.rgba(0.9, 0.48, 0.48, Math.min(1, root.tongue * 4)), d: M.tongueD(root.tongue, root.lap) }]
+                    l: [{ f: root.dark, d: M.ell(5, 10.4, 0.85 * root.mouth, 1.05 * root.mouth) }, { f: Qt.rgba(0.9, 0.48, 0.48, Math.min(1, root.tongue * 4)), d: M.tongueD(root.tongue, root.lap) }]
                 }
                 // eyes: lines, an iris when slit, pupils, a shine when wide
                 Layers {

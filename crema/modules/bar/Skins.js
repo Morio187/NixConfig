@@ -65,7 +65,7 @@ const W = "#f6efe4";
 const HAT = "M1 4.6H12L9.4 3.4L8.4 0Q7.8 -2 5.6 -2.3Q7 -1 6.6 0.6L4 3.4Z"; // the white of a white chest or muzzle
 const STRIPES = "M15.5 6.4Q16.2 8.2 15.4 9.6M19.4 6.6Q19.9 8.4 19 9.8";
 const CHEST = "M5.6 15.8C5.4 13 6.6 10.8 9.2 10.6C10.2 12.6 10.2 14.6 9.8 15.8Z";
-const MUZZLE = ell(4, 9.6, 3, 2.3);
+const MUZZLE = ell(5, 9.7, 2.9, 2.1);
 
 // ears: outer and inner of each, and an extra stroke (tufts); left in the head's pixels, the right mirrored or drawn
 const ears = {
@@ -89,9 +89,9 @@ for (const k in ears)
 const pat = {
     tabby: st => ({ stripes: false, tail: { ring: st }, body: [{ s: st, w: 1.1, d: "M12.6 6.7Q13.3 8.6 12.5 10.2M15.6 6.3Q16.3 8.3 15.5 10M18.7 6.4Q19.3 8.4 18.5 10.2M21.8 7.2Q22.3 9 21.5 10.6" }],
         head: [{ s: st, w: 0.6, d: "M5.2 3.4L5.7 4.8M6.5 3L6.5 4.6M7.8 3.4L7.3 4.8M1.8 7.6L3 7.8M11.2 7.6L10 7.8" }] }),
-    tuxedo: () => ({ stripes: false, paw: W, sock: W, body: [{ f: W, d: CHEST }], head: [{ f: W, d: MUZZLE }, { f: W, d: "M6.5 11.8L5.6 5.6Q6.5 4.6 7.4 5.6Z" }] }),
+    tuxedo: () => ({ stripes: false, paw: W, sock: W, body: [{ f: W, d: CHEST }], head: [{ f: W, d: MUZZLE }, { f: W, d: "M5 10L5.4 5.6Q6.2 4.7 7 5.6Z" }] }),
     socks: () => ({ paw: W, sock: W, tail: { tip: W } }),
-    point: p => ({ stripes: false, earC: p, legs: [p, p], paw: p, tail: { c: p }, head: [{ f: p, o: 0.85, d: ell(4.6, 9, 3.3, 2.8) }] }),
+    point: p => ({ stripes: false, earC: p, legs: [p, p], paw: p, tail: { c: p }, head: [{ f: p, o: 0.85, d: ell(5.2, 9, 3.3, 2.8) }] }),
     calico: (a, b) => ({ stripes: false, tail: { c: a, tip: b },
         body: [{ f: a, d: "M12 6.2C15 5.8 18.6 6 19.6 8.4C18.4 10.6 14 10.8 12.6 9.2Z" }, { f: b, d: "M21 8.4C23.6 8.2 26.4 9.6 27 12C25.4 13.6 22 13.2 21 11.2Z" }],
         head: [{ f: a, d: "M6.4 2.8C9 2.4 11.6 4 11.4 7.4C10 8 8.4 7 7.6 5.2Z" }, { f: b, d: ell(3, 4.8, 1.3, 1.1) }] }),
@@ -405,7 +405,7 @@ Object.assign(gear, {
     horns: c => ({ top: [{ f: c, d: "M3 3.6Q1.6 1.6 2.6 -1.2Q3.6 1 5 2.6ZM10 3.6Q11.4 1.6 10.4 -1.2Q9.4 1 8 2.6Z" }] }),
     batwings: c => ({ back: [{ f: c, d: "M16 7.2C15.4 4.8 16 2.4 18 1.2L18.6 3.2L20 2.2L20.6 4.2L22.4 3.8L21.4 6L18.6 7.6Z" }] }),
     cape: c => ({ body: [{ f: c, d: "M9.6 6.6Q12 5.6 14.6 6.4L16 12L10 11Z" }, { f: darker(c, 0.3), d: "M9.4 6.4L14.8 6.2L14.6 7.2L9.6 7.4Z" }] }),
-    fangs: () => ({ top: [{ f: W, d: "M3 10.6L3.4 11.8L3.8 10.6ZM5 10.6L5.4 11.8L5.8 10.6Z" }] }),
+    fangs: () => ({ top: [{ f: W, d: "M4 10.05L4.4 11.2L4.8 10.05ZM5.2 10.05L5.6 11.2L6 10.05Z" }] }),
     antlers: c => ({ top: [{ s: c, w: 0.6, d: "M3.2 3.4L2.2 0.6L0.8 -0.6M2.2 0.6L3 -1.4M9.8 3.4L10.8 0.6L12.2 -0.6M10.8 0.6L10 -1.4" }] }),
     elfhat: c => ({ top: [{ f: c, d: "M1.6 4.6Q4 -0.6 9 -1.6Q12.6 -2 12.8 0.4Q10.8 -0.4 9.6 0.8Q11.6 2.4 11.4 4.6Z" }, { f: darker(c, 0.25), d: "M1.4 4H11.6V5.2H1.4Z" }, { f: "#f2c14e", d: ell(12.8, 0.6, 0.7, 0.7) }] }),
     wreath: c => ({ top: [{ s: "#3a7a3a", w: 1, d: COLLAR }, { f: c, d: ell(4, 11.6, 0.4, 0.4) + ell(6.4, 12.1, 0.45, 0.45) + ell(8.8, 11.6, 0.4, 0.4) }] }),
