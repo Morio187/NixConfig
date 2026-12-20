@@ -380,6 +380,7 @@ ColumnLayout {
             }
 
             TextInput {
+                activeFocusOnTab: true
                 id: pass
                 anchors.left: parent.left
                 anchors.right: eye.left

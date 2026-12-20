@@ -29,6 +29,7 @@ Row {
         model: 3
         Chip {
             required property int index
+            activeFocusOnTab: false // the row is the stop; Left and Right pick
             text: root.labels[index]
             dot: ""
             count: ""

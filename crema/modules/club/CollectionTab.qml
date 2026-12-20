@@ -297,6 +297,7 @@ ColumnLayout {
                 color: Theme.c.inkSoft
             }
             TextInput {
+                activeFocusOnTab: true
                 id: find
                 anchors.fill: parent
                 anchors.leftMargin: 26

@@ -10,6 +10,7 @@ PageRow {
     onClicked: flip(!on)
 
     BeanSwitch {
+        activeFocusOnTab: false // the row is the stop
         on: tg.on
         onClicked: tg.flip(!tg.on)
     }

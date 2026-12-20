@@ -76,6 +76,7 @@ LazyLoader {
                             onClicked: find.forceActiveFocus()
                         }
                         TextInput {
+                            activeFocusOnTab: true
                             id: find
                             anchors.fill: parent
                             anchors.leftMargin: lens.x + lens.width + 6

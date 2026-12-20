@@ -128,6 +128,7 @@ ColumnLayout {
                     onClicked: name.forceActiveFocus()
                 }
                 TextInput {
+                    activeFocusOnTab: true
                     id: name
                     anchors.fill: parent
                     anchors.leftMargin: 10

@@ -338,6 +338,7 @@ Scope {
                                 }
 
                                 TextInput {
+                                    activeFocusOnTab: true
                                     id: field
                                     anchors.fill: parent
                                     anchors.leftMargin: 10

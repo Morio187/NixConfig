@@ -22,7 +22,8 @@ Prop {
     onClicked: m => {
         if (out)
             return root.restock();
-        root.plate(m.x - (width - artWidth) / 2 < artWidth / 2 ? "croissant" : "cake");
+        // Enter from the keyboard has no pointer: it plates the croissant.
+        root.plate(m && m.x - (width - artWidth) / 2 >= artWidth / 2 ? "cake" : "croissant");
     }
 
     // the shelf
