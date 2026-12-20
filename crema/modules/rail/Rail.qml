@@ -18,6 +18,8 @@ Scope {
     property bool touch: false // swiped in (Svc.State.railTouch): no Alt to let go, so a tapped ticket is focused
     property real p: 0 // 0 gone, 1 shown
     readonly property var windows: Hyprland.toplevels.values.filter(t => t.workspace && t.workspace === Hyprland.focusedWorkspace)
+    // the last window closed while the rail is up: take the empty rail away
+    onWindowsChanged: if (shown && !windows.length) show(false)
     readonly property int ticketW: Math.min(176, Math.floor((1600 - 12 * windows.length) / Math.max(1, windows.length)))
 
     function show(on: bool): void {
