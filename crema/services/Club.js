@@ -439,3 +439,35 @@ const furniture = [["yarn", "Yarn ball", 300, 3.6, 1.9, 1.9], ["box", "Cardboard
     ["mouse", "Toy mouse", 200, 4, 2.4, 0.8, "mouse dive"],
     ["bolt", "Lightning in a bottle", 2000, 2.2, 1.8, 3.1, "calls lightning"]
 ].map(([id, name, price, s, w, b, m]) => ({ id, name, price, s, w, b, m: m ?? "" }));
+// the back room's shelf: the bar pieces out beside the cat, at most `spots` and `shelf` px of rim wide
+const spots = 4, shelf = 120;
+const wide = f => 2 * f.w * f.s + 3;
+const shelfOf = ids => ids.map(id => furniture.find(f => f.id === id)).filter(f => f);
+// can `id` join the pieces already out?
+function fits(ids, id) {
+    const f = furniture.find(x => x.id === id);
+    return !!f && !ids.includes(id) && ids.length < spots
+        && shelfOf(ids).reduce((n, g) => n + wide(g), wide(f)) <= shelf;
+}
+// put out every owned piece that fits, in buying order
+function placeAll(ids, owned) {
+    const out = ids.slice();
+    let skipped = 0;
+    for (const id of owned)
+        if (!out.includes(id)) {
+            if (fits(out, id))
+                out.push(id);
+            else
+                skipped++;
+        }
+    return { ids: out, skipped };
+}
+// save version 2 keeps a shelf list where version 1 kept one `placed` piece
+function migrate(o) {
+    if (!(o.v >= 2)) {
+        o.shelf = o.placed ? [o.placed] : (o.shelf ?? []);
+        o.placed = "";
+        o.v = 2;
+    }
+    return o;
+}

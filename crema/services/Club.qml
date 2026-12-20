@@ -28,8 +28,8 @@ Singleton {
     readonly property string catName: a.catName
     readonly property var regulars: a.regulars // visits per visitor kind
     readonly property var furniture: a.furniture // bought bar props
-    readonly property string placed: a.placed // the one beside the cat
-    readonly property var prop: C.furniture.find(x => x.id === a.placed) ?? null
+    readonly property var shelf: a.shelf // the pieces out beside the cat, in the order they went out
+    readonly property var props: C.shelfOf(a.shelf)
     readonly property string second: a.second // the second cat's skin
     readonly property real fishAt: a.fishAt // the last cast, ms
     readonly property int happyHour: C.happyOf(day)
@@ -348,11 +348,20 @@ Singleton {
         if (!f || a.furniture.includes(id) || !Svc.Wardrobe.spend(f.price))
             return;
         a.furniture = a.furniture.concat([id]);
-        a.placed = id;
+        if (C.fits(a.shelf, id))
+            a.shelf = a.shelf.concat([id]);
         Qt.callLater(save);
     }
-    function place(id: string): void {
-        a.placed = a.placed === id ? "" : id;
+    function fits(id: string): bool {
+        return C.fits(a.shelf, id);
+    }
+    function place(id: string): void { // out, or back in when it is out
+        if (a.shelf.includes(id))
+            a.shelf = a.shelf.filter(x => x !== id);
+        else if (C.fits(a.shelf, id))
+            a.shelf = a.shelf.concat([id]);
+        else
+            return;
         Qt.callLater(save);
     }
     function setSecond(id: string): void {
@@ -626,6 +635,13 @@ Singleton {
                 root.broken = true;
                 Qt.callLater(() => Svc.Notifs.fake("club.json would not read", "Club progress is not saved until the file is fixed. Nothing in it was lost.", "Café club", null));
             }
+            if (!root.broken && a.v < 2) { // an older save kept one piece out: it becomes the shelf's first
+                const o = C.migrate({ v: a.v, placed: a.placed, shelf: a.shelf });
+                a.shelf = o.shelf;
+                a.placed = o.placed;
+                a.v = o.v;
+                Qt.callLater(root.save);
+            }
             root.loaded = true; // after broken, so ready never flickers on for a broken file
         }
         adapter: JsonAdapter {
@@ -663,7 +679,9 @@ Singleton {
             property string snowYear: "" // the year the first-snow tin came
             property var regulars: ({})
             property var furniture: []
-            property string placed: ""
+            property int v: 0 // save version: 2 has the shelf
+            property string placed: "" // version 1's one piece out, moved into shelf on load
+            property var shelf: []
             property string second: ""
             property real fishAt: 0
             property var gifts: ({}) // gift id: times taken

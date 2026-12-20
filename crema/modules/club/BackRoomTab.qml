@@ -93,15 +93,16 @@ ColumnLayout {
             id: row
             required property var modelData
             readonly property bool own: Svc.Club.furniture.includes(modelData.id)
-            readonly property bool out: Svc.Club.placed === modelData.id
+            readonly property bool out: Svc.Club.shelf.includes(modelData.id)
+            readonly property bool room: out || Svc.Club.fits(modelData.id)
             icon: "chair"
             title: modelData.name
-            sub: (own ? (out ? "Beside the cat" : "In the back") : `${modelData.price} beans · one out at a time`) + (modelData.m ? ` · cat move “${modelData.m}”` : "")
+            sub: (own ? (out ? "Beside the cat" : room ? "In the back" : "In the back · no room on the rim") : `${modelData.price} beans`) + (modelData.m ? ` · cat move “${modelData.m}”` : "")
             cursorShape: Qt.ArrowCursor
             ClubButton {
                 text: !row.own ? "Buy" : row.out ? "Put away" : "Put out"
                 primary: !row.own
-                enabled: row.own || Svc.Wardrobe.beans >= row.modelData.price
+                enabled: row.own ? row.room : Svc.Wardrobe.beans >= row.modelData.price
                 onClicked: row.own ? Svc.Club.place(row.modelData.id) : Svc.Club.buyFurniture(row.modelData.id)
             }
         }

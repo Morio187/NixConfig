@@ -287,7 +287,7 @@ Item {
             const own = root.lk.moves.concat(big).map(n => M.extra[n]).filter(fresh);
             // the club's: tricks learnt by level and the ones the bar furniture out and the café theme teach,
             // moods, and the rewards of the sets turned on
-            const learnt = root.club ? Club.learnt.concat([Club.prop?.m, Theme.cafe?.idle].filter(m => m)).map(named).filter(fresh) : [];
+            const learnt = root.club ? Club.learnt.concat(Club.props.map(f => f.m), [Theme.cafe?.idle]).filter(m => m).map(named).filter(fresh) : [];
             const moody = !root.club ? [] : M.mood[Club.mood < 40 ? "low" : Club.mood >= 65 ? "high" : ""]?.map(named).filter(fresh) ?? [];
             const gifts = root.club ? Club.rewards.map(r => r.m ? M.extra[r.m] : { n: "reward " + r.t + " " + r.p, s: M.reward(r) }).filter(fresh) : [];
             const now = M.moments.filter(m => fresh(m) && m.when(ctx)); // the weather, the moon, the battery: one draw in four

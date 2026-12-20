@@ -801,20 +801,37 @@ Scope {
             x: cat.from - width + 2
             y: cat.y
         }
-        // a bar prop bought in the back room, left of the cats
-        PropShape {
-            id: prop
-            readonly property var f: Svc.Club.prop ?? { s: 1, w: 0, b: 0 }
-            kind: Svc.Club.placed
-            visible: bar.home && Svc.Club.prop !== null
-            scale: f.s
-            x: (second.visible ? second.from : cat.from) - 3 - f.w * f.s
-            y: cat.foot - 1 - f.b * f.s
+        // the bar props out from the back room, in a row left of the cats, the first one out nearest
+        Item {
+            id: props
+            readonly property real edge: (second.visible ? second.from : cat.from) - 3
+            readonly property var at: { // each piece's centre
+                let x = edge;
+                return Svc.Club.props.map(f => {
+                    x -= f.w * f.s;
+                    const c = x;
+                    x -= f.w * f.s + 3;
+                    return c;
+                });
+            }
+            readonly property real rim: edge + 3 - Svc.Club.props.reduce((n, f) => n + 2 * f.w * f.s + 3, 0) // the row's left end
+            visible: bar.home
+            Repeater {
+                model: Svc.Club.props
+                PropShape {
+                    required property var modelData
+                    required property int index
+                    kind: modelData.id
+                    scale: modelData.s
+                    x: props.at[index] ?? 0
+                    y: cat.foot - 1 - modelData.b * modelData.s
+                }
+            }
         }
         // the cat's gift, left of the cat and its things, until it is taken or the day is out
         Gift {
             id: gift
-            x: (prop.visible ? prop.x - prop.f.w * prop.f.s : second.visible ? second.from : cat.from) - width - 3
+            x: props.rim - width - 3
             y: cat.foot - height - 1
             visible: bar.home && scale > 0.01
             onPicked: Svc.Club.takeGift()
@@ -824,7 +841,7 @@ Scope {
             id: visitor
             enabled: bar.home
             from: rightGlass.x + 6
-            to: (gift.visible ? gift.x : prop.visible ? prop.x - prop.f.w * prop.f.s : second.visible ? second.from : cat.from) - width - 4
+            to: (gift.visible ? gift.x : props.rim) - width - 4
             y: Theme.barTop - height
             onArrived: if (cat.greet()) tip(Svc.Club.tip(rare || kind === "owl"))
         }
