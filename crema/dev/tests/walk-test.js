@@ -4,7 +4,7 @@ const M = new Function(src + ";return {roam, route, roamHome, leap, visit, leave
 const assert = require("assert");
 const ok = (steps, name) => {
     for (const s of steps) {
-        for (const k in s) assert(k in M.rest || ["d", "h", "e", "over"].includes(k), name + ": bad key " + k);
+        for (const k in s) assert(k in M.rest || ["d", "h", "e", "over", "rotAbs"].includes(k), name + ": bad key " + k);
         assert((s.d ?? 200) <= 280, name + ": step too long " + s.d);
     }
 };

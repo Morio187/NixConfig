@@ -6,7 +6,7 @@
 // screen's top edge y 1. After the last step the cat settles back into `rest`.
 
 const rest = {
-    bx: 0, by: 0, rot: 0, face: 1,                 // the whole cat: shift, tilt, turned round (-1)
+    bx: 0, by: 0, rot: 0, face: 1,                 // the whole cat: shift, tilt (written for face 1; a step with rotAbs: true gives it as is), turned round (-1)
     sx: 1, sy: 1,                                  // the body, from the haunch
     hx: 0, hy: 0, hr: 0,                           // the head, from where it rests on its paws
     earL: 0, earR: 0,                              // degrees; flat is earL < 0, earR > 0
@@ -189,14 +189,14 @@ function go(from, to, pace, p) {
     // a crouch before it gets up, then it gathers speed over the first two steps and slows over the last two;
     // the head rides against the body's bob and the tail swings with the steps
     // getting up: a crouch, the front up first (the chest lifts, rump still down), then the rump
-    const s = [{ d: 120, sy: 0.96, by: 0.3, hy: 0.3 }, { d: 180, face: f, stand: 0.55, rot: 5 * f, hy: -1, by: -0.6, tailUp: 1 },
+    const s = [{ d: 120, sy: 0.96, by: 0.3, hy: 0.3 }, { d: 180, face: f, stand: 0.55, rot: 5 * f, rotAbs: true, hy: -1, by: -0.6, tailUp: 1 },
         { d: 160, stand: 1, rot: 0, by: -1.5, gallop: g, gait: g ? 0 : 1, gaitLen: len }];
     const ramp = i => i === 1 || i === n ? 1.35 : i === 2 || i === n - 1 ? 1.15 : 1;
     for (let i = 1; i <= n; i++) {
         const o = { d: Math.round(d * (n > 3 ? ramp(i) : 1)), e: "lin", bx: from + (to - from) * i / n, by: -1.5 - (i % 2 ? bob : 0),
             hy: -1 + (i % 2 ? bob * 0.45 : -bob * 0.2), tail: (i % 2 ? 1 : -1) * (g ? 3 : 7) };
         if (g) // stretched out in the air, gathered on landing (the gallop keeps its keyed swing)
-            Object.assign(o, { stride: i % 2 ? sw : -sw * 0.6, sx: i % 2 ? 1.08 : 0.95, rot: (i % 2 ? 3 : -2) * f }); // nose up stretched out, down gathered
+            Object.assign(o, { stride: i % 2 ? sw : -sw * 0.6, sx: i % 2 ? 1.08 : 0.95, rot: (i % 2 ? 3 : -2) * f, rotAbs: true }); // nose up stretched out, down gathered
         s.push(o);
     }
     s.push({ d: 160, stride: 0, gait: 0, by: -1.5, sx: 1, rot: 0, hy: -1, tail: 0 });
@@ -286,9 +286,9 @@ const big = [
         const a = of(r, 0.25), b = of(r, 0.8), f = b < a ? 1 : -1; // f: its facing, a positive turn times f lifts the nose
         return [{ d: 0, eyes: "open" }].concat(go(0, a), [{ d: 200, sy: 0.85, by: -0.5, eyes: "slit", look: -1 }], wig(a),
             // it springs, rises nose up slowing, falls nose down speeding up, lands on its front paws and gives
-            [{ d: 90, sy: 1.06, sx: 0.96, by: -1, rot: 4 * f }, { d: 240, bx: (a + b) / 2, by: -4.6, rot: 7 * f, stride: 40, sx: 1.15, sy: 0.92, e: "out" },
-                { d: 240, bx: b, by: -1.2, rot: -6 * f, stride: -30, sx: 1.05, sy: 0.96, e: "in" },
-                put("p2", "dust", b + 15, 14, 0.6), { d: 110, by: -0.6, rot: -2 * f, stride: 0, sx: 1.1, sy: 0.86, p2o: 1, p2s: 1.2, p2y: 13, eyes: "squint" },
+            [{ d: 90, sy: 1.06, sx: 0.96, by: -1, rot: 4 * f, rotAbs: true }, { d: 240, bx: (a + b) / 2, by: -4.6, rot: 7 * f, rotAbs: true, stride: 40, sx: 1.15, sy: 0.92, e: "out" },
+                { d: 240, bx: b, by: -1.2, rot: -6 * f, rotAbs: true, stride: -30, sx: 1.05, sy: 0.96, e: "in" },
+                put("p2", "dust", b + 15, 14, 0.6), { d: 110, by: -0.6, rot: -2 * f, rotAbs: true, stride: 0, sx: 1.1, sy: 0.86, p2o: 1, p2s: 1.2, p2y: 13, eyes: "squint" },
                 { d: 260, by: -1.5, rot: 0, sx: 1, sy: 1, eyes: "happy", e: "over" }, gone("p2", b + 15, 11, 280), { d: 200, tail: -10, h: 900 }]);
     } },
     { n: "whack-a-mole", s: r => {
@@ -1194,7 +1194,7 @@ function check() {
     for (const m of all.concat(sized))
         for (const s of m.s)
             for (const k in s) {
-                if (k === "d" || k === "h" || k === "e")
+                if (k === "d" || k === "h" || k === "e" || k === "rotAbs")
                     continue;
                 if (!(k in rest))
                     bad.push(m.n + ": " + k);

@@ -256,13 +256,16 @@ Item {
             return;
         }
         // and a body has weight: a big change of its shape or tilt takes half as long again (ears, eyes and paws keep their snap)
-        const heavy = !s.e && ((s.sx !== undefined && Math.abs(s.sx - sx) > 0.1) || (s.sy !== undefined && Math.abs(s.sy - sy) > 0.1) || (s.rot !== undefined && Math.abs(s.rot - rot) > 12));
+        // a move's tilt is written for face 1 (head on the left, a positive turn lifts it): facing right it turns the
+        // other way, or a cat that started a move facing right stood up rump first
+        const tilt = s.rot === undefined ? undefined : s.rotAbs ? s.rot : s.rot * (s.face ?? face); // rotAbs: worked out for its facing already
+        const heavy = !s.e && ((s.sx !== undefined && Math.abs(s.sx - sx) > 0.1) || (s.sy !== undefined && Math.abs(s.sy - sy) > 0.1) || (tilt !== undefined && Math.abs(tilt - rot) > 12));
         dur = Math.min((s.d ?? Theme.anim.normal) * (heavy && (s.d ?? 200) >= 120 ? 1.5 : 1), root.longest);
         linear = s.e === "lin";
         curve = s.e === "in" ? Theme.anim.exit : s.e === "over" ? Theme.anim.overshoot : root.pose;
         for (const k in s)
-            if (k !== "d" && k !== "h" && k !== "e")
-                root[k] = s[k];
+            if (k !== "d" && k !== "h" && k !== "e" && k !== "rotAbs")
+                root[k] = k === "rot" ? tilt : s[k];
         stepper.interval = dur + (s.h ?? 0) * (0.85 + Math.random() * 0.3); // no two holds alike
         stepper.restart();
     }
