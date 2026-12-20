@@ -90,7 +90,7 @@ RowLayout {
 
     ColumnLayout {
         Layout.alignment: Qt.AlignBottom
-        spacing: -2
+        spacing: Theme.world.props ? 1 : -2 // a world's display face may stand taller than the house serif
 
         Txt {
             display: true

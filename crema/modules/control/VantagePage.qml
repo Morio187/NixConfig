@@ -18,7 +18,9 @@ ColumnLayout {
     property var v: ({}) // file name → its number, as last read
     readonly property var fans: [{ n: 0, t: "Quiet" }, { n: 1, t: "Normal" }, { n: 4, t: "Strong" }]
     readonly property int fanAt: fans.findIndex(f => f.n === v.fan_mode)
-    readonly property string profile: PowerProfiles.profile === PowerProfile.Performance ? "Dark roast · performance"
+    readonly property string profile: Theme.world.props ? (PowerProfiles.profile === PowerProfile.Performance ? "Performance"
+            : PowerProfiles.profile === PowerProfile.Balanced ? "Balanced" : "Power saver")
+        : PowerProfiles.profile === PowerProfile.Performance ? "Dark roast · performance"
         : PowerProfiles.profile === PowerProfile.Balanced ? "Medium roast · balanced" : "Light roast · power saver"
 
     spacing: Theme.gap

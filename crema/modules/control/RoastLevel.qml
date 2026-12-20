@@ -11,8 +11,9 @@ Rectangle {
 
     readonly property int level: PowerProfiles.profile === PowerProfile.Performance ? 3
         : PowerProfiles.profile === PowerProfile.Balanced ? 2 : 1
-    readonly property var names: ["Light roast", "Medium roast", "Dark roast"]
-    readonly property var subs: ["Power saver", "Balanced", "Performance"]
+    // a theme world names the profiles plainly; its money glyph stands in for the beans (CoffeeIcon)
+    readonly property var names: Theme.world.props ? ["Power saver", "Balanced", "Performance"] : ["Light roast", "Medium roast", "Dark roast"]
+    readonly property var subs: Theme.world.props ? ["Quiet and cool", "Day to day", "Full speed"] : ["Power saver", "Balanced", "Performance"]
 
     implicitHeight: 40
     radius: Theme.radius

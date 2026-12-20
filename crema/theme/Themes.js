@@ -193,7 +193,7 @@ const worlds = {
     // ---- cyber ----
     // the grid: black glass ruled in thin light, icons drawn as one unbroken trail, panels rez up out of the floor
     // and a ticket derezzes to a line; the bar's tables are light trails, yours in front, the others' behind
-    lightcycle: { round: 0, border: 1, solid: true, display: "Orbitron", ui: "B612", caps: true, track: 3,
+    lightcycle: { round: 0, border: 1, solid: true, display: "Orbitron", ui: "B612", caps: true, track: 1,
         texture: "grid", glyphs: "circuit", cursor: "cycle", signature: "derez", edge: "straight", shadow: "hard", press: "drop",
         enter: "rez", frame: "circuit", trim: "trail", pip: "trail",
         pieces: ["#3ae4ff", "#ff8a1e", "#f4f4f4", "#2a6cff", "#ffd23a", "#ff4a8a", "#5ce08a"] },

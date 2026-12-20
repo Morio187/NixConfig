@@ -240,8 +240,8 @@ PanelWindow {
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: 1
                                 compact: true
-                                icon: "coffee"
-                                title: "Double shot"
+                                icon: Theme.world.props ? "bolt" : "coffee"
+                                title: Theme.world.props ? "Keep awake" : "Double shot" // a theme world drops the café words
                                 sub: Svc.State.caffeine ? "Awake" : "Off"
                                 on: Svc.State.caffeine
                                 onClicked: Svc.State.caffeine = !Svc.State.caffeine

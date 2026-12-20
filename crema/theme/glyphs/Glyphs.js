@@ -76,49 +76,50 @@ sets.stud = look("blocks", "stud");
 sets.bauble = look("blocks", "bauble");
 sets.piping = look("blocks", "piping");
 
-// render styles. smooth: drawn antialiased at any scale; stroke: outline width in cells.
+// render styles. smooth: drawn antialiased at any scale; stroke: outline width in cells; fine: too fine to read small
+// (legible() swaps in the base cells below 20 px).
 var styles = {
     cell: { smooth: false }, // a hard square per cell (Falling blocks)
-    scan: { smooth: false }, // half-height rows: a raster (Green rain)
+    scan: { smooth: false, fine: true }, // half-height rows: a raster (Green rain)
     tile: { smooth: false }, // squares with a grout gap: mosaic, panels
     voxel: { smooth: false }, // squares with a shaded side dropped behind: a cube in the world
-    dither: { smooth: false }, // solid edge, a checkered inside: halftone, sand
+    dither: { smooth: false, fine: true }, // solid edge, a checkered inside: halftone, sand
     dot: { smooth: true }, // a round dot per cell: LEDs, pellets, beads
     bead: { smooth: true }, // each row of cells one pill: soft, cartoon
-    stitch: { smooth: true }, // a cross per cell: cross-stitch on cloth
-    diamond: { smooth: true }, // a diamond per cell: frost, gems
-    trace: { smooth: true, stroke: 0.42 }, // one line through the cell centres: a light trail, a wire
-    outline: { smooth: true, stroke: 0.3 }, // the drawing's outline only: a neon tube
-    hatch: { smooth: true, stroke: 0.16 }, // outline and diagonal hatching: an engraving
+    stitch: { smooth: true, fine: true }, // a cross per cell: cross-stitch on cloth
+    diamond: { smooth: true, fine: true }, // a diamond per cell: frost, gems
+    trace: { smooth: true, fine: true, stroke: 0.42 }, // one line through the cell centres: a light trail, a wire
+    outline: { smooth: true, fine: true, stroke: 0.3 }, // the drawing's outline only: a neon tube
+    hatch: { smooth: true, fine: true, stroke: 0.16 }, // outline and diagonal hatching: an engraving
     drip: { smooth: true }, // pills that drip below their lowest cells: slime, wax, paint
-    lean: { smooth: true }, // each row a parallelogram leaning forward: speed
-    seam: { smooth: false }, // each row a strip with a seam above and below: wall panels
+    lean: { smooth: true, fine: true }, // each row a parallelogram leaning forward: speed
+    seam: { smooth: false, fine: true }, // each row a strip with a seam above and below: wall panels
     chamfer: { smooth: true }, // each run a bar with its corners cut off: stamped metal
     blade: { smooth: true }, // each run a thin bar with round ends: a lit blade
-    pane: { smooth: true, stroke: 0.16 }, // each cell a small framed window pane
+    pane: { smooth: true, fine: true, stroke: 0.16 }, // each cell a small framed window pane
     bulb: { smooth: true }, // a dot per cell, big and small by turns: a string of lights
-    lace: { smooth: true, stroke: 0.2 }, // a ring per cell: lace, a doily
+    lace: { smooth: true, fine: true, stroke: 0.2 }, // a ring per cell: lace, a doily
     puff: { smooth: true }, // overlapping round cells: smoke, a soft ghostly mass
     lattice: { smooth: true }, // strips woven across and down: a pie's lattice crust
-    nib: { smooth: true }, // each run a stroke of a broad nib, its ends cut on the slant: calligraphy
+    nib: { smooth: true, fine: true }, // each run a stroke of a broad nib, its ends cut on the slant: calligraphy
     bubble: { smooth: true }, // a round bubble per cell with a glint cut out of it
     round: { smooth: true }, // a soft rounded square per cell: cosy, carved wood
-    grain: { smooth: true }, // each cell a few grains with gaps between: sand
-    leaf: { smooth: true }, // each run a leaf, pointed at both ends
-    brush: { smooth: true }, // each run a brush stroke: full at its start, tapering off to a point
+    grain: { smooth: true, fine: true }, // each cell a few grains with gaps between: sand
+    leaf: { smooth: true, fine: true }, // each run a leaf, pointed at both ends
+    brush: { smooth: true, fine: true }, // each run a brush stroke: full at its start, tapering off to a point
     droplet: { smooth: true }, // a raindrop per cell, its point up
     pebble: { smooth: true }, // a flat oval per cell: a pebble, a shell
     patch: { smooth: false }, // a square per cell with darker soil along its foot: tilled ground
     facet: { smooth: true }, // an eight-sided chip per cell: a cut stone, amber
-    rope: { smooth: true }, // each cell a slanted strand, so a run twists like rope
+    rope: { smooth: true, fine: true }, // each cell a slanted strand, so a run twists like rope
     polyp: { smooth: true }, // a round polyp per cell, joined to its neighbours by short stalks: coral
-    wave: { smooth: true, stroke: 0.3 }, // each run one wavy line: the sea
-    flake: { smooth: true, stroke: 0.14 }, // a six-armed star per cell: snow
-    sprinkle: { smooth: true }, // a short sprinkle per cell, tipped one way or the other
+    wave: { smooth: true, fine: true, stroke: 0.3 }, // each run one wavy line: the sea
+    flake: { smooth: true, fine: true, stroke: 0.14 }, // a six-armed star per cell: snow
+    sprinkle: { smooth: true, fine: true }, // a short sprinkle per cell, tipped one way or the other
     bean: { smooth: true }, // a coffee bean per cell: two halves with the crease between
-    staple: { smooth: false }, // each run a staple: a bar with a leg bent down at each end
+    staple: { smooth: false, fine: true }, // each run a staple: a bar with a leg bent down at each end
     heart: { smooth: true }, // a small heart per cell
-    tuft: { smooth: true, stroke: 0.2 }, // three blades of grass per cell, fanned upward
+    tuft: { smooth: true, fine: true, stroke: 0.2 }, // three blades of grass per cell, fanned upward
     stud: { smooth: true }, // a rounded plastic square per cell with a glint: a toy
     bauble: { smooth: true }, // a balloon per cell, taller than wide, its knot below
     piping: { smooth: true } // a piped rosette per cell: an eight-pointed star of cream
@@ -134,6 +135,12 @@ function has(set, name) {
 }
 function grid(set) {
     return sets[set] ? sets[set].grid : 8;
+}
+// The set to draw a glyph from at px pixels: a style of fine lines, dots or stitches turns to mush below about 20 px, so
+// small icons (the bar, tiles' corners) fall back to the plain hard cells of the base drawings, in the world's colours.
+function legible(set, px) {
+    var st = styles[(sets[set] && sets[set].render) || "cell"];
+    return st && st.fine && px <= 20 ? "blocks" : set;
 }
 function style(set) {
     return styles[(sets[set] && sets[set].render) || "cell"];

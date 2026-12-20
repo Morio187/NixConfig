@@ -46,12 +46,12 @@ QtObject {
     readonly property Transition lineClear: Transition {
         SequentialAnimation {
             PropertyAction { property: "clearing"; value: 1 }
-            PauseAnimation { duration: Theme.pace * 60 }
-            PropertyAction { property: "clearing"; value: 0.25 }
             PauseAnimation { duration: Theme.pace * 50 }
+            PropertyAction { property: "clearing"; value: 0.25 }
+            PauseAnimation { duration: Theme.pace * 40 }
             PropertyAction { property: "clearing"; value: 1 }
-            PauseAnimation { duration: Theme.pace * 60 }
-            Anim { property: "squash"; to: 0; duration: Theme.anim.fast }
+            PauseAnimation { duration: Theme.pace * 50 }
+            Anim { property: "squash"; to: 0; duration: Theme.anim.fast } // 140 ms of blinks + fast: at most 280 ms
         }
     }
     // Overworld: bumped from below, the ticket hops up and then drops out of the level

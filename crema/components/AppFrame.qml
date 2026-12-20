@@ -308,7 +308,7 @@ Item {
             y: index * root.u
             width: root.width - 2 * x
             height: root.height - 2 * y
-            color: index === 2 ? Theme.c.raised : "transparent"
+            color: index === 0 ? Theme.c.raised : "transparent" // a solid back, so the glyph reads on any row, highlighted or not
             border.width: 1
             border.color: Theme.c.brass
             opacity: 1 - index * 0.2
