@@ -274,9 +274,9 @@ Singleton {
         if (hol)
             count("holidayTins", hol);
     }
-    function traded(r: var): void { // a trade-in (Wardrobe.trade): its XP, none of a tin's odd-hour counts
-        gain(r.xp);
-        count("trades", 1);
+    function traded(rs: var): void { // trade-ins (Wardrobe.trade, tradeAll): their XP, none of a tin's odd-hour counts
+        gain(rs.reduce((s, r) => s + r.xp, 0));
+        count("trades", rs.length);
     }
     function bought(holiday: bool, n: int): void {
         count(holiday ? "holidayBuys" : "buys", Math.max(1, n || 1));

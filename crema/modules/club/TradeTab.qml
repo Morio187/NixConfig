@@ -24,6 +24,8 @@ ColumnLayout {
         };
     })
 
+    readonly property int trades: S.tradeCount(Svc.Wardrobe.owned, Svc.Wardrobe.shinies) // before rewards trade on
+
     PageHeader {
         title: "Trade-in"
         backable: false
@@ -34,6 +36,33 @@ ColumnLayout {
         color: Theme.c.inkSoft
         font.pixelSize: Theme.size.small
         wrapMode: Text.Wrap
+    }
+
+    Rectangle { // "Trade in all": every trade-in the spares allow, in one go, shown as one haul
+        Layout.fillWidth: true
+        Layout.topMargin: 4
+        implicitHeight: 56
+        radius: Theme.radius
+        color: Theme.c.raised
+        Txt {
+            x: 14
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - x - all.width - 26
+            text: root.trades ? `Spares for ${root.trades} ${root.trades === 1 ? "trade-in" : "trade-ins"} across the tiers` : `No tier has ${S.TRADE} spares yet`
+            color: root.trades ? Theme.c.ink : Theme.c.inkSoft
+            font.features: { "tnum": 1 }
+            elide: Text.ElideRight
+        }
+        ClubButton {
+            id: all
+            anchors.right: parent.right
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Trade in all"
+            primary: true
+            enabled: root.trades > 0
+            onClicked: haul.show(Svc.Wardrobe.tradeAll())
+        }
     }
 
     Repeater {
@@ -106,6 +135,10 @@ ColumnLayout {
 
     TinReveal {
         id: reveal
+        parent: root.Window.contentItem
+    }
+    TinHaul {
+        id: haul
         parent: root.Window.contentItem
     }
 }

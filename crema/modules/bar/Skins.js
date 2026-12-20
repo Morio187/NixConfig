@@ -1677,6 +1677,24 @@ function tradeTake(owned, shinies, tier) {
     }
     return out.length === TRADE ? out : [];
 }
+// "Trade in all": how many trade-ins the spares allow now, before any reward joins the tier above
+function tradeCount(owned, shinies) {
+    return tiers.slice(0, -2).reduce((n, t) => n + Math.floor(spares(owned, shinies, t.id).reduce((a, x) => a + x.n, 0) / TRADE), 0);
+}
+// every trade-in possible, tier by tier from Common, so a reward that is a spare can trade on in its own tier:
+// { owned: after, got: [{ id, isNew }] }; same rules as one trade (tradeTake, tradeFor)
+function tradeRun(owned, shinies, rand) {
+    const o = Object.assign({}, owned), got = [];
+    for (const t of tiers.slice(0, -2))
+        for (let take = tradeTake(o, shinies, t.id); take.length; take = tradeTake(o, shinies, t.id)) {
+            const id = tradeFor(t.id, o, rand);
+            for (const x of take)
+                o[x] -= 1;
+            got.push({ id, isNew: !o[id] });
+            o[id] = (o[id] || 0) + 1;
+        }
+    return { owned: o, got };
+}
 // what comes back: a café-tin skin of the tier above, by its weight, one not owned yet if any is left
 function tradeFor(tier, owned, rand) {
     const up = tiers[tierOf[tier].rank + 1];

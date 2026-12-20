@@ -1,6 +1,6 @@
 const fs=require("fs"),assert=require("assert");
 const src=fs.readFileSync(__dirname + "/../../modules/bar/Skins.js","utf8");
-const S=new Function(src.replace(".pragma library","")+";return {list,byId,tiers,pools,TRADE,spares,tradeTake,tradeFor}")();
+const S=new Function(src.replace(".pragma library","")+";return {list,byId,tiers,pools,TRADE,spares,tradeTake,tradeFor,tradeCount,tradeRun}")();
 const com=S.pools.main.common.skins.map(s=>s.id);
 const [a,b,c]=com;
 // spares: one plain copy and every shiny stays
@@ -18,4 +18,24 @@ const owned={};for(let i=0;i<500;i++){const id=S.tradeFor("common",owned,rand);c
   const fresh=S.pools.main.uncommon.skins.filter(x=>!owned[x.id]).length;assert(fresh===0||!owned[id],"fresh first");owned[id]=1;}
 assert.equal(S.tradeFor("mythic",{},Math.random),null);
 assert.equal(S.byId[S.tradeFor("legendary",{},Math.random)].tier,"mythic");
+// trade in all: counts whole trades now; the run keeps one plain copy of each skin and every shiny, and
+// trades on in the tier above while a reward makes 5 spares there
+const u=S.pools.main.uncommon.skins.map(s=>s.id), m=S.pools.main.mythic.skins.map(s=>s.id);
+assert.equal(S.tradeCount({[a]:7,[b]:5,[c]:1,[u[0]]:5,[m[0]]:30},{[b]:2}),1);
+assert.equal(S.tradeCount({[a]:12,[u[0]]:6,[u[1]]:6},{}),4);
+assert.equal(S.tradeCount({[a]:5},{}),0);
+for(let k=0;k<50;k++){
+  const own={},sh={};
+  for(const s of S.list.filter(s=>s.pool==="main"&&s.tier!=="insanity").slice(0,400)) if(rand()<0.6){own[s.id]=1+Math.floor(rand()*6); if(rand()<0.1) sh[s.id]=1;}
+  const run=S.tradeRun(own,sh,rand);
+  for(const id in own){assert(run.owned[id]>=1,"last copy kept");assert(run.owned[id]-(sh[id]||0)>=Math.min(1,own[id]-(sh[id]||0)),"plain copy kept");assert(run.owned[id]>=(sh[id]||0),"shinies kept");}
+  for(const t of S.tiers.slice(0,-2)) assert.equal(S.tradeTake(run.owned,sh,t.id).length,0,"nothing left to trade");
+  const before=Object.values(own).reduce((x,y)=>x+y,0), after=Object.values(run.owned).reduce((x,y)=>x+y,0);
+  assert.equal(before-after, run.got.length*(S.TRADE-1)); // 5 go, 1 comes back, per trade
+  assert(run.got.length>=S.tradeCount(own,sh));
+}
+// a reward that is a spare trades on: every Uncommon owned twice, so the Common trade's reward makes a 5th spare
+{ const own={[a]:6}; u.slice(0,4).forEach(x=>own[x]=2); S.pools.main.uncommon.skins.forEach(s=>own[s.id]=own[s.id]||1);
+  const run=S.tradeRun(own,{},rand);
+  assert.equal(run.got.length,2); assert.equal(S.byId[run.got[1].id].tier,"rare"); }
 console.log("trade ok, TRADE",S.TRADE);

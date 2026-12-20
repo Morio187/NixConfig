@@ -62,7 +62,7 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.rightMargin: 8
                 display: true
-                text: `${root.got.length} tins`
+                text: `${root.got.length} ${root.got[0]?.trade ? "trades" : "tins"}`
                 font.pixelSize: Theme.size.large
                 font.weight: Font.Medium
             }

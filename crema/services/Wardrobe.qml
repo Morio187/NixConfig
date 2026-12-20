@@ -139,8 +139,26 @@ Singleton {
         earn(got);
         Qt.callLater(save);
         const r = { id, tier: t.id, kind: "main", isNew, shiny: false, beans: got, xp: isNew ? Svc.Club.xpOf[t.id] : Math.ceil(Svc.Club.xpOf[t.id] / 2), trade: true };
-        Svc.Club.traded(r);
+        Svc.Club.traded([r]);
         return r;
+    }
+    // "Trade in all": every trade-in S.tradeRun() can make, each as trade() would, written to the file once: [results]
+    function tradeAll(): var {
+        const run = S.tradeRun(a.owned, a.shinies, Math.random), gotOn = Object.assign({}, a.gotOn), day = Qt.formatDate(new Date(), "yyyy-MM-dd");
+        if (!run.got.length)
+            return [];
+        const out = run.got.map(g => {
+            const t = S.tierOf[S.byId[g.id].tier];
+            if (!gotOn[g.id])
+                gotOn[g.id] = day;
+            return { id: g.id, tier: t.id, kind: "main", isNew: g.isNew, shiny: false, beans: g.isNew ? 0 : t.beans, xp: g.isNew ? Svc.Club.xpOf[t.id] : Math.ceil(Svc.Club.xpOf[t.id] / 2), trade: true };
+        });
+        a.owned = run.owned;
+        a.gotOn = gotOn;
+        earn(out.reduce((s, r) => s + r.beans, 0));
+        Qt.callLater(save);
+        Svc.Club.traded(out);
+        return out;
     }
     // star or unstar a skin; up to S.WISH, only ones a tin can drop and not owned yet
     function wishFor(id: string): void {
