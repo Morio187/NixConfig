@@ -127,7 +127,8 @@ var styles = {
 
 // ---- painted props: a prop drawn in its own colours as crisp cells (the bar's workspace markers), from its plain
 // drawing and a short spec: c the body, o an outline on the cells at its edge, t [rows, colour] a band from the top
-// (a donut's frosting, a cherry's stalk), d colours sprinkled over the band (or the body), h one lit cell top left.
+// (a donut's frosting, a cherry's stalk), d colours sprinkled over the band (or the body), h one lit cell top left,
+// b [from row, [[x0, x1, colour]…]] columns in colours of their own (a string of fairy lights).
 // paintLayers(name) splits it into one-colour drawings (set "paint") that PixelGlyph stacks.
 var paints = {
     prop_donut: { c: "#d8a060", t: [4, "#f27fb2"], d: ["#3f8fe0", "#f2d13a", "#5cc25c", "#ffffff"] },
@@ -148,6 +149,8 @@ var paints = {
     prop_towel: { c: "#4a8fd2", t: [2, "#f2f2f2"] },
     prop_policebox: { c: "#1f4fa0", t: [2, "#121a26"], h: "#f2f2f2" },
     prop_waffle: { c: "#e2a24e", o: "#8c4c1c" },
+    prop_lights: { c: "#3c5c34", b: [3, [[0, 3, "#ff5a4a"], [4, 7, "#ffd23c"], [8, 11, "#5ce26a"]]] },
+    prop_bossmug: { c: "#f6f6f2", t: [2, "#2c2c30"], o: "#4c4c54" },
     prop_cello: { c: "#a2521e", o: "#4c1e0c" },
     prop_wisp: { c: "#a8f2e2", o: "#3c9c8c" },
     prop_slime: { c: "#82e23e", o: "#2c7c0c" },
@@ -195,6 +198,9 @@ function paintLayers(name) {
             var edge = !on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1);
             var band = sp.t && y < sp.t[0];
             var col = sp.o && edge ? sp.o : band ? sp.t[1] : sp.c;
+            if (sp.b && y >= sp.b[0]) // b [from row, [x0, x1, colour]…]: columns in their own colours, a string of bulbs
+                for (var bi = 0; bi < sp.b[1].length; bi++)
+                    if (x >= sp.b[1][bi][0] && x <= sp.b[1][bi][1]) col = sp.b[1][bi][2];
             if (!edge && sp.h && !lit) { col = sp.h; lit = true; }
             else if (!edge && sp.d && (band || !sp.t) && (x * 3 + y * 5) % 4 === 0) col = sp.d[dot++ % sp.d.length];
             put(edge ? "edge " + col : col, x, y); // the silhouette is its own layer: PropPip inks it where it would vanish

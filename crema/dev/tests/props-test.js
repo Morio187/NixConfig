@@ -84,12 +84,21 @@ console.log(`props ok: ${Object.keys(T.worlds).length} worlds, ${Object.keys(sha
     const L = c => { const v = c.map(x => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
     const cr = (a, b) => { const x = L(a), y = L(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
     const mix = (a, b, t) => a.map((x, i) => x * t + b[i] * (1 - t));
+    // PropPip.standOff: lighter (on a dark bar) or darker in its own hue until 4.5:1, else the ink
+    const hsl = ([r, g, b]) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+        if (!d) return [0, 0, l]; const s = d / (1 - Math.abs(2 * l - 1));
+        const h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h / 6, s, l]; };
+    const fromHsl = (h, s, l) => { const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h * 6) % 2 - 1)), m = l - c / 2, k = Math.floor(h * 6) % 6;
+        const t = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][k]; return t.map(v => v + m); };
+    const stand = (c, bar, ink) => { const [h, s, l0] = hsl(c), up = L(bar) < 0.18;
+        for (let i = 0, l = l0; i <= 14; i++, l += up ? 0.04 : -0.04) { const t = fromHsl(h, s, Math.max(0, Math.min(1, l))); if (cr(t, bar) >= 4.5) return t; }
+        return ink; };
     const low = [];
     for (const [id, p] of Object.entries(T.props))
         for (const mode of ["latte", "espresso"]) {
             const pal = P[id][mode], bar = rgb(pal.surface.length > 7 ? "#" + pal.surface.slice(3) : pal.surface), ink = rgb(pal.ink.length > 7 ? "#" + pal.ink.slice(3) : pal.ink);
             for (const g of p.pip) {
-                const edges = G.paintLayers(g).filter(l => l.edge).map(l => rgb(l.color)).map(c => cr(c, bar) < 4.5 ? ink : c);
+                const edges = G.paintLayers(g).filter(l => l.edge).map(l => rgb(l.color)).map(c => stand(c, bar, ink));
                 if (!edges.length) continue;
                 const act = Math.min(...edges.map(c => cr(c, bar))), off = Math.min(...edges.map(c => cr(mix(c, bar, 0.62), bar)));
                 if (act < 3 || off < 2) low.push(`${id} ${mode} ${g}: active ${act.toFixed(2)}, inactive ${off.toFixed(2)}`);

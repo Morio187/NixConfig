@@ -3,7 +3,10 @@
 # SHOT (default /tmp/crema-shots) and DEV (default /tmp/crema-dev) give a run its own folders, so two runs can share the
 # machine; each finds its own sway socket and stops only its own sway and shell, by PID.
 H=$(cd "$(dirname "$0")" && pwd); L=${SHOT:-/tmp/crema-shots}; DEV=${DEV:-/tmp/crema-dev}; mkdir -p $L/parts
-SW=${SW:-$(command -v sway || echo /nix/store/i09riphkzvf2q9hv2skaa1w43k83kck6-sway-1.12/bin/sway)}
+# sway from ~/.cache/crema-sway (a GC root: nix build --inputs-from ~/NixConfig nixpkgs#sway --out-link ~/.cache/crema-sway);
+# a bare store path was collected once and every shot after it came out empty
+SW=${SW:-$(command -v sway || echo $HOME/.cache/crema-sway/bin/sway)}
+[ -x "$SW" ] || { echo "ABORT: no sway at $SW"; exit 1; }
 ONLY=$1; SECS=$2; shift 2
 env -u LD_LIBRARY_PATH WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 setsid $SW -c $H/sway.conf >$L/sway.log 2>&1 &
 S=$!
