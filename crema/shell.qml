@@ -38,6 +38,7 @@ ShellRoot {
         Players;
         Brightness;
         NightLight;
+        Wall;
         Sounds;
         ScreenTime;
     }

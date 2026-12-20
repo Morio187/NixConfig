@@ -108,6 +108,13 @@ ColumnLayout {
         onFlip: v => Prefs.set("still", v)
     }
     Toggle {
+        icon: "battery_saver"
+        title: "Rest the wallpaper on battery"
+        sub: "It holds still until the charger is back"
+        on: Prefs.wallRest
+        onFlip: v => Prefs.set("wallRest", v)
+    }
+    Toggle {
         icon: "point_scan"
         title: "Find the pointer"
         sub: "Tap Ctrl twice for a ring around it"
