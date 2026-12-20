@@ -300,14 +300,25 @@ Singleton {
                 root.captures = Math.max(0, root.captures + (ev.data.startsWith("1") ? 1 : -1));
             else if (ev.name === "fullscreen") {
                 root.fullscreen = ev.data === "1";
-                fs.running = true;
+                fs.look();
             } else if (ev.name === "workspacev2" || ev.name === "activewindowv2")
-                fs.running = true;
+                fs.look();
         }
     }
     // the fullscreen event only fires on change; switching workspaces can leave or enter one too
     Process {
         id: fs
+        property bool again: false // an event came while it ran: what it read may be from before
+        function look(): void {
+            if (running)
+                again = true;
+            else
+                running = true;
+        }
+        onExited: if (again) {
+            again = false;
+            running = true;
+        }
         command: ["sh", "-c", "hyprctl -j activeworkspace | jq .hasfullscreen; hyprctl -j activewindow | jq '.fullscreen // 0'"]
         stdout: StdioCollector {
             onStreamFinished: {
