@@ -17,7 +17,9 @@ Singleton {
     readonly property WifiNetwork active: networks.find(n => n.connected) ?? null
     readonly property bool online: wired !== null || active !== null
     readonly property string name: wired ? "Wired" : active?.name ?? ""
-    readonly property real strength: active?.signalStrength ?? 0 // 0..1
+    // 0..1. var, not real: a reload keeps the old shell alive a moment, and a signal update landing then
+    // re-runs this binding in the dying generation, which yields undefined ("Unable to assign [undefined] to double").
+    readonly property var strength: active?.signalStrength ?? 0
 
     function toggleWifi(): void {
         Networking.wifiEnabled = !Networking.wifiEnabled;
