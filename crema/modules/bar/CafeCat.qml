@@ -721,7 +721,7 @@ Item {
 
         Item {
             x: 1000 + root.bx + root.jx
-            y: 20 + root.by + root.bob
+            y: 20 + root.by + root.bob - 0.8 * root.stand // standing, its paws are on the line it lay on (y 16)
             width: 30
             height: 16
             opacity: root.lk.fx.alpha * root.flickO
@@ -832,18 +832,19 @@ Item {
                     // swinging forward (its rotation growing) the paw comes up off the glass, most at mid-swing; planted it is full length
                     readonly property real lift: root.gait > 0.01 ? 0.3 * root.gait * Math.max(0, modelData.s * Math.cos(root.phase))
                         : (root.gallop ? modelData.g : modelData.s) * root.strideDir > 0 ? 0.28 * (1 - Math.min(1, Math.pow(root.stride / root.strideAmp, 2))) : 0
-                    height: 6.5 * root.stand * (1 - lift)
+                    height: 5.8 * root.stand * (1 - lift)
                     radius: 1.2
                     color: modelData.c
                     antialiasing: true
                     visible: root.stand > 0.02
                     transformOrigin: Item.Top
                     rotation: root.gallop ? modelData.g * root.stride : modelData.s * (root.stride + root.gait * root.gaitSwing * Math.sin(root.phase))
-                    Rectangle { // a sock
+                    Rectangle { // a sock, ending in a paw a little wider than the leg and set forward, as a cat stands on its toes
+                        x: -0.45
                         y: parent.height - height
-                        width: parent.width
-                        height: Math.min(2.2, parent.height)
-                        radius: 1.1
+                        width: parent.width + 0.6
+                        height: Math.min(1.9, parent.height)
+                        radius: 0.95
                         color: root.lk.sock
                         antialiasing: true
                     }
