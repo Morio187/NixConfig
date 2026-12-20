@@ -17,7 +17,7 @@ Singleton {
     readonly property var shinies: a.shinies // { id: how many drawn shiny }
     readonly property string equipped: S.byId[a.equipped] ? a.equipped : "house"
     readonly property bool equippedShiny: a.equippedShiny && (a.shinies[equipped] ?? 0) > 0
-    readonly property int tins: a.tins // café tins
+    readonly property int tins: a.tins - (lots?.kind === "main" ? lots.n : 0) // café tins, less a big Open's
     readonly property var kinds: a.kinds // { streak: n, halloween: n, ... }: the other tins
     readonly property int allTins: Object.values(a.kinds).reduce((n, k) => n + k, a.tins)
     readonly property var worn: a.worn // every skin it has worn
@@ -44,8 +44,8 @@ Singleton {
     function hasShiny(id: string): bool {
         return (a.shinies[id] ?? 0) > 0;
     }
-    function tinsOf(kind: string): int {
-        return kind === "main" ? a.tins : a.kinds[kind] ?? 0;
+    function tinsOf(kind: string): int { // less the tins a big Open is drawing now (openLots)
+        return (kind === "main" ? a.tins : a.kinds[kind] ?? 0) - (lots?.kind === kind ? lots.n : 0);
     }
     function since(kind: string): int {
         return kind === "main" ? a.sinceLegend : a.since[kind] ?? 0;
@@ -77,41 +77,87 @@ Singleton {
         return openMany(kind, 1)[0] ?? null;
     }
     // Open up to n tins of a kind, drawn one by one as open() would, but written to the file once: each write
-    // re-runs every binding that reads the wardrobe, which took 50 ms a tin.
+    // re-runs every binding that reads the wardrobe, which took 50 ms a tin. [draws]
     function openMany(kind: string, n: int): var {
         kind = kind || "main";
         n = Math.min(n, tinsOf(kind));
         if (n < 1)
             return [];
-        // the café tin draws one in S.WEATHERED from the pool of the weather outside, while there is a reading
-        const r = S.drawMany(kind, n, { owned: a.owned, shinies: a.shinies, dry: since(kind), wish: a.wish }, {
+        const r = S.drawMany(kind, n, { owned: a.owned, shinies: a.shinies, dry: since(kind), wish: a.wish }, drawOpts(), Math.random);
+        put(kind, n, r.dry, S.tally(null, r.out));
+        return r.out;
+    }
+    // the café tin draws one in S.WEATHERED from the pool of the weather outside, while there is a reading
+    function drawOpts(): var {
+        return {
             wx: Svc.Weather.ok ? Svc.Weather.kind : "",
             wxP: S.WEATHERED + Svc.Club.boost.weather / 100,
             luck: Svc.Club.boost.luck / 100,
             shinyP: (1 + Svc.Club.boost.shiny / 100) / S.SHINY,
             dupe: Svc.Club.boost.dupe,
             xpOf: Svc.Club.xpOf
-        }, Math.random);
-        const out = r.out, dry = r.dry, beans = out.reduce((s, x) => s + x.beans, 0);
-        const gotOn = Object.assign({}, a.gotOn), day = Qt.formatDate(new Date(), "yyyy-MM-dd");
-        for (const x of out)
-            if (!gotOn[x.id])
-                gotOn[x.id] = day;
-        a.owned = r.owned;
+        };
+    }
+    // n tins drawn (a tally, S.tally) go into the file: the skins on top of what is there now, beans, XP, the diary
+    function put(kind: string, n: int, dry: int, t: var): void {
+        const w = S.addTally(a.owned, a.shinies, t), gotOn = Object.assign({}, a.gotOn), day = Qt.formatDate(new Date(), "yyyy-MM-dd");
+        for (const k in t.by)
+            if (!gotOn[t.by[k].id])
+                gotOn[t.by[k].id] = day;
+        a.owned = w.owned;
         a.gotOn = gotOn;
-        a.shinies = r.shinies;
+        a.shinies = w.shinies;
         const month = Qt.formatDate(new Date(), "yyyy-MM");
         a.months = Object.assign({}, a.months, { [month]: (a.months[month] ?? 0) + n });
         give(kind, -n);
-        earn(beans);
+        earn(t.beans);
         a.opened += n;
         if (kind === "main")
             a.sinceLegend = dry;
         else
             a.since = Object.assign({}, a.since, { [kind]: dry });
         Qt.callLater(save);
-        Svc.Club.drew(out);
-        return out;
+        Svc.Club.drew(t);
+    }
+
+    // A big Open (over S.CHUNK tins) is drawn S.CHUNK at a time between frames, kept as a tally, and written once
+    // at the end like openMany: 235,000 tins in one go held the shell 2.4 s. `opening` shows how far it is.
+    property var lots: null // { kind, n, done, st, o, t } while it runs
+    property real opening: 0 // 0..1 while a big Open runs, else 0
+    signal openedLots(var t) // done: its tally, for the haul card
+    function openLots(kind: string, n: int): void {
+        kind = kind || "main";
+        n = Math.min(n, tinsOf(kind));
+        if (n < 1 || lots)
+            return;
+        lots = { kind, n, done: 0, st: { owned: a.owned, shinies: a.shinies, dry: since(kind), wish: a.wish }, o: drawOpts(), t: null };
+        opening = 0.001;
+        chunk.start();
+    }
+    Timer {
+        id: chunk
+        interval: 16 // a frame between chunks
+        repeat: true
+        onTriggered: {
+            const l = root.lots;
+            if (l.written) { // written last frame: now the haul card, so the two don't share a frame
+                stop();
+                root.lots = null;
+                root.opening = 0;
+                root.openedLots(l.t);
+                return;
+            }
+            const m = Math.min(S.CHUNK, l.n - l.done);
+            const r = S.drawMany(l.kind, m, l.st, l.o, Math.random);
+            l.st = { owned: r.owned, shinies: r.shinies, dry: r.dry, wish: l.st.wish };
+            l.t = S.tally(l.t, r.out);
+            l.done += m;
+            root.opening = l.done / l.n;
+            if (l.done === l.n) {
+                root.put(l.kind, l.n, l.st.dry, l.t);
+                root.lots = { kind: l.kind, n: 0, t: l.t, written: true }; // its tins are out of the file now: none held back
+            }
+        }
     }
     // Trade S.TRADE spare copies of a tier (the most-doubled first) for a café-tin skin one tier up, new ones
     // first: a draw like open()'s, with trade: true, or null when there are too few spares or no tier above.

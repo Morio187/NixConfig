@@ -12,8 +12,8 @@ import "../bar/Skins.js" as S
 Item {
     id: root
 
-    property var got: [] // Wardrobe.open() draws
-    readonly property var best: S.haul(got)
+    property var sum: S.tally(null, []) // what came out, summed up (S.tally): a list of draws is tallied once in show()
+    readonly property var best: S.rows(sum)
 
     anchors.fill: parent
     visible: backdrop.opacity > 0
@@ -30,11 +30,15 @@ Item {
         return !!a;
     }
     function show(list: var): void {
-        if (!list.length)
+        if (list.length)
+            showTally(S.tally(null, list));
+    }
+    function showTally(t: var): void {
+        if (!t.n)
             return;
         if (!inside())
             back = root.Window.activeFocusItem;
-        got = list;
+        sum = t;
         grid.positionViewAtBeginning();
         card.scale = 0.92;
         inn.restart();
@@ -75,7 +79,7 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.rightMargin: 8
                 display: true
-                text: `${root.got.length} ${root.got[0]?.trade ? "trade" : "tin"}${root.got.length === 1 ? "" : "s"}`
+                text: `${S.fmt(root.sum.n)} ${root.sum.trade ? "trade" : "tin"}${root.sum.n === 1 ? "" : "s"}`
                 font.pixelSize: Theme.size.large
                 font.weight: Font.Medium
             }
@@ -83,8 +87,7 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.rightMargin: 8
                 text: {
-                    const fresh = root.got.filter(r => r.isNew).length, shiny = root.got.filter(r => r.shiny).length;
-                    const beans = root.got.reduce((s, r) => s + r.beans, 0), xp = root.got.reduce((s, r) => s + r.xp, 0);
+                    const fresh = root.sum.fresh, shiny = root.sum.shiny, beans = root.sum.beans, xp = root.sum.xp;
                     return `${fresh} new` + (shiny ? ` · ${shiny} shiny` : "") + (beans ? ` · +${beans} beans` : "") + ` · +${xp} XP`;
                 }
                 color: Theme.c.inkSoft

@@ -109,10 +109,12 @@ ColumnLayout {
                     anchors.leftMargin: 74
                     anchors.bottomMargin: 12
                     spacing: 6
-                    AmountButton {
+                    AmountButton { // over S.CHUNK tins they are drawn a chunk a frame (Wardrobe.openLots), the label counting up
+                        readonly property bool busy: Svc.Wardrobe.lots?.kind === card.kind
                         verb: "Open"
-                        max: card.n
-                        onChose: count => count === 1 ? reveal.show(Svc.Wardrobe.open(card.kind)) : haul.show(Svc.Wardrobe.openMany(card.kind, count))
+                        text: busy ? `Opening · ${Math.floor(Svc.Wardrobe.opening * 100)} %` : verb
+                        max: Svc.Wardrobe.lots ? 0 : card.n
+                        onChose: count => count === 1 ? reveal.show(Svc.Wardrobe.open(card.kind)) : count > S.CHUNK ? Svc.Wardrobe.openLots(card.kind, count) : haul.show(Svc.Wardrobe.openMany(card.kind, count))
                     }
                     AmountButton { // the café's tin for beans; a holiday's only in its week
                         visible: card.kind === "main" || Svc.Club.holidays.includes(card.kind)
@@ -146,6 +148,10 @@ ColumnLayout {
     TinReveal {
         id: reveal
         parent: root.Window.contentItem
+    }
+    Connections {
+        target: Svc.Wardrobe
+        function onOpenedLots(t) { haul.showTally(t); }
     }
     TinHaul {
         id: haul

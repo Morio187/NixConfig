@@ -78,16 +78,8 @@ Singleton {
     readonly property var done: S.sets.filter(st => st.skins.every(id => Svc.Wardrobe.owned[id])).map(st => st.id)
     // the collection's counts, kept apart: rebuilt when a skin comes in, not with each bean the counter pays
     readonly property var owns: {
-        const o = Svc.Wardrobe.owned, s = { maxDup: Math.max(0, ...Object.values(o)) };
-        const mine = S.list.filter(k => o[k.id]);
-        for (const t of S.tiers)
-            s["t-" + t.id] = mine.filter(k => k.tier === t.id).length;
-        for (const id in S.pools) { // the tins and the weather pools
-            const n = mine.filter(k => k.pool === id).length;
-            s["p-" + id] = n;
-            s["pc-" + id] = n === S.tiers.reduce((x, t) => x + S.pools[id][t.id].skins.length, 0) ? 1 : 0;
-        }
-        return s;
+        const o = Svc.Wardrobe.owned;
+        return Object.assign({ maxDup: Math.max(0, ...Object.values(o)) }, S.ownCounts(o));
     }
     readonly property var stats: {
         const w = Svc.Wardrobe, s = Object.assign({}, a.stats, owns);
@@ -254,25 +246,24 @@ Singleton {
         catGain(2);
     }
     // the wardrobe drew some: [{ id, tier, kind, isNew, shiny, beans, xp, pity }]
-    function drew(rs: var): void {
-        if (!rs.length)
+    function drew(t: var): void { // tins opened, as a tally (S.tally)
+        if (!t.n)
             return;
-        gain(rs.reduce((t, r) => t + r.xp, 0));
-        const h = new Date().getHours(), big = ["legendary", "mythic", "insanity"];
-        if (rs.some(r => r.pity))
+        gain(t.xp);
+        const h = new Date().getHours();
+        if (t.pity)
             count("pity", 1, true);
-        if (rs.some(r => r.shiny && big.includes(r.tier)))
+        if (t.shinyBig)
             count("shinyLegend", 1, true);
-        // the first ten tins ever: Wardrobe.opened already counts these, so step back to each one's own number
-        if (rs.some((r, i) => Svc.Wardrobe.opened - rs.length + i + 1 <= 10 && ["epic"].concat(big).includes(r.tier)))
+        // the first ten tins ever: Wardrobe.opened already counts these, so step back to the first Epic+'s own number
+        if (t.firstBig && Svc.Wardrobe.opened - t.n + t.firstBig <= 10)
             count("lucky", 1, true);
         if (h >= 2 && h < 5)
             count("night", 1, true);
         if (h >= 5 && h < 7)
             count("early", 1, true);
-        const hol = rs.filter(r => S.holidays.some(x => x.id === r.kind)).length;
-        if (hol)
-            count("holidayTins", hol);
+        if (t.hol)
+            count("holidayTins", t.hol);
     }
     function traded(rs: var): void { // trade-ins (Wardrobe.trade, tradeAll): their XP, none of a tin's odd-hour counts
         gain(rs.reduce((s, r) => s + r.xp, 0));

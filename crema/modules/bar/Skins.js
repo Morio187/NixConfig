@@ -1642,12 +1642,37 @@ function roll(pool, rand, since, wish, luck) {
             tier = t;
             break;
         }
-    const ps = pools[pool][tier.id].skins;
-    let y = rand() * ps.reduce((a, s) => a + weight(s, wish), 0);
-    for (const s of ps)
-        if ((y -= weight(s, wish)) < 0)
-            return s.id;
-    return ps[ps.length - 1].id;
+    const c = sums(pool, tier.id, wish), y = rand() * c.cum[c.cum.length - 1];
+    let lo = 0, hi = c.cum.length - 1; // the first skin whose running total passes y
+    while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (y < c.cum[mid])
+            hi = mid;
+        else
+            lo = mid + 1;
+    }
+    return c.ps[lo].id;
+}
+// a pool tier's running weight totals for a wish list, kept between rolls: re-adding a tier's 750 weights per tin
+// made 10,000 tins take 1.4 s in the shell. Same sums in the same order as a plain reduce, so the same total.
+const sumsKept = {};
+let sumsN = 0;
+function sums(pool, tier, wish) {
+    const key = pool + "|" + tier + "|" + (wish ?? []).join(",");
+    let c = sumsKept[key];
+    if (!c) {
+        if (++sumsN > 500) { // wish lists come and go: start over now and then rather than grow for ever
+            for (const k in sumsKept)
+                delete sumsKept[k];
+            sumsN = 1;
+        }
+        const ps = pools[pool][tier].skins, cum = [];
+        let t = 0;
+        for (const s of ps)
+            cum.push(t += weight(s, wish));
+        c = sumsKept[key] = { ps, cum };
+    }
+    return c;
 }
 // n tins of a kind, drawn one after another (Wardrobe.openMany; open() is n = 1). st: { owned, shinies, dry, wish },
 // left as it was; o: { wx (the weather's pool kind, "" without a reading), wxP, luck, shinyP, dupe, xpOf }.
@@ -1674,16 +1699,71 @@ function drawMany(kind, n, st, o, rand) {
     }
     return { out, owned, shinies, dry };
 }
-// a haul's summary: one row per skin (shiny apart), rarest first, then most copies: { id, tier, shiny, n, isNew, beans }
-function haul(draws) {
-    const by = {};
+// the collection's counts for the achievements (Club.owns): skins owned per tier ("t-<tier>"), per tin and weather
+// pool ("p-<pool>"), and 1 for a pool owned in full ("pc-<pool>"). One pass: a filter per tier and per pool took
+// 27 ms in the shell with each tin opened. Secrets and the Unique skin are in no tin pool and count in neither.
+function ownCounts(owned) {
+    const s = {};
+    for (const t of tiers)
+        s["t-" + t.id] = 0;
+    for (const id in pools)
+        s["p-" + id] = 0;
+    for (const k of list)
+        if (owned[k.id]) {
+            if (("t-" + k.tier) in s)
+                s["t-" + k.tier]++;
+            if (("p-" + k.pool) in s)
+                s["p-" + k.pool]++;
+        }
+    for (const id in pools)
+        s["pc-" + id] = s["p-" + id] === tiers.reduce((x, t) => x + pools[id][t.id].skins.length, 0) ? 1 : 0;
+    return s;
+}
+// A run of draws (tins or trade-ins) summed up as it comes in, so a big Open keeps no list of every draw: the totals
+// the haul card and Club.drew read, and one group per skin (a shiny apart) as haul() lists them. Feed it a chunk at a
+// time; tally(null, draws) starts one. firstBig: the place in the run (from 1) of the first Epic or better.
+const BIG = ["legendary", "mythic", "insanity"];
+const CHUNK = 2000; // tins a big Open draws per frame (Wardrobe.openLots); more than this go in chunks
+function tally(acc, draws) {
+    acc = acc ?? { n: 0, trade: false, fresh: 0, shiny: 0, beans: 0, xp: 0, pity: false, shinyBig: false, firstBig: 0, hol: 0, by: {} };
     for (const r of draws) {
-        const k = r.id + (r.shiny ? "*" : ""), g = by[k] ?? (by[k] = { id: r.id, tier: r.tier, shiny: r.shiny, n: 0, isNew: false, beans: 0 });
+        const k = r.id + (r.shiny ? "*" : ""), g = acc.by[k] ?? (acc.by[k] = { id: r.id, tier: r.tier, shiny: r.shiny, n: 0, isNew: false, beans: 0 });
         g.n++;
         g.isNew = g.isNew || r.isNew;
         g.beans += r.beans;
+        if (!acc.n++)
+            acc.trade = !!r.trade;
+        acc.fresh += r.isNew ? 1 : 0;
+        acc.shiny += r.shiny ? 1 : 0;
+        acc.beans += r.beans;
+        acc.xp += r.xp;
+        acc.pity = acc.pity || !!r.pity;
+        acc.shinyBig = acc.shinyBig || r.shiny && BIG.includes(r.tier);
+        if (!acc.firstBig && (r.tier === "epic" || BIG.includes(r.tier)))
+            acc.firstBig = acc.n;
+        if (holidays.some(x => x.id === r.kind))
+            acc.hol++;
     }
-    return Object.values(by).sort((a, b) => tierOf[b.tier].rank - tierOf[a.tier].rank || b.shiny - a.shiny || b.n - a.n || (a.id < b.id ? -1 : 1));
+    return acc;
+}
+// a tally's groups, rarest first, then most copies: { id, tier, shiny, n, isNew, beans }
+function rows(acc) {
+    return Object.values(acc.by).sort((a, b) => tierOf[b.tier].rank - tierOf[a.tier].rank || b.shiny - a.shiny || b.n - a.n || (a.id < b.id ? -1 : 1));
+}
+// a haul's summary: one row per skin (shiny apart), as rows()
+function haul(draws) {
+    return rows(tally(null, draws));
+}
+// owned and shinies with a tally's skins added: what the draws themselves left, when nothing else came in between
+function addTally(owned, shinies, acc) {
+    const o = Object.assign({}, owned), sh = Object.assign({}, shinies);
+    for (const k in acc.by) {
+        const g = acc.by[k];
+        o[g.id] = (o[g.id] ?? 0) + g.n;
+        if (g.shiny)
+            sh[g.id] = (sh[g.id] ?? 0) + g.n;
+    }
+    return { owned: o, shinies: sh };
 }
 
 // ---- trade-in: TRADE spare copies of one tier for a café-tin skin of the tier above ----
