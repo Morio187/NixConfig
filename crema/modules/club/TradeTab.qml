@@ -24,6 +24,10 @@ ColumnLayout {
         };
     })
 
+    readonly property var sale: S.sellAll(Svc.Wardrobe.owned, Svc.Wardrobe.shinies, [Svc.Wardrobe.equipped].concat(Svc.Wardrobe.wish))
+    property bool sure: false // Sell all was pressed once; the second press sells
+    property string sold: ""
+    onSaleChanged: sure = false
     readonly property int trades: S.tradeCount(Svc.Wardrobe.owned, Svc.Wardrobe.shinies) // before rewards trade on
 
     PageHeader {
@@ -32,7 +36,7 @@ ColumnLayout {
     }
     Txt {
         Layout.fillWidth: true
-        text: `${S.TRADE} spares of a tier buy a skin of the tier above, one you don't have first · the most-doubled go first, one of every skin and all shinies stay · Mythic spares can't be traded`
+        text: `${S.TRADE} spares of a tier buy a skin of the tier above, one you don't have first · the most-doubled go first, one of every skin and all shinies stay · Mythic spares can't be traded · spares also sell for their tier's duplicate beans; the worn skin and shinies never sell`
         color: Theme.c.inkSoft
         font.pixelSize: Theme.size.small
         wrapMode: Text.Wrap
@@ -62,6 +66,44 @@ ColumnLayout {
             primary: true
             enabled: root.trades > 0
             onClicked: haul.show(Svc.Wardrobe.tradeAll())
+        }
+    }
+
+    Rectangle { // "Sell all duplicates": spares for beans; the first press says what goes, the second sells
+        Layout.fillWidth: true
+        implicitHeight: 56
+        radius: Theme.radius
+        color: Theme.c.raised
+        Timer {
+            running: root.sure
+            interval: 4000
+            onTriggered: root.sure = false
+        }
+        Txt {
+            x: 14
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - x - sell.width - 26
+            text: root.sure ? `Sell ${root.sale.n} spare ${root.sale.n === 1 ? "copy" : "copies"} for ${root.sale.beans} beans? Press again.` : root.sale.n ? `${root.sale.n} spare ${root.sale.n === 1 ? "copy sells" : "copies sell"} for ${root.sale.beans} beans · trading in pays better` : root.sold || "No spare copies to sell"
+            color: root.sale.n || root.sold ? Theme.c.ink : Theme.c.inkSoft
+            font.features: { "tnum": 1 }
+            elide: Text.ElideRight
+        }
+        ClubButton {
+            id: sell
+            anchors.right: parent.right
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.sure ? `Sell ${root.sale.n}` : "Sell all duplicates"
+            primary: root.sure
+            enabled: root.sale.n > 0
+            onClicked: {
+                if (!root.sure) {
+                    root.sure = true;
+                    return;
+                }
+                const r = Svc.Wardrobe.sellAll();
+                root.sold = `Sold ${r.n} for ${r.beans} beans`;
+            }
         }
     }
 

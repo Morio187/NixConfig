@@ -1695,6 +1695,25 @@ function tradeRun(owned, shinies, rand) {
         }
     return { owned: o, got };
 }
+// "Sell all duplicates": every spare copy (all but one plain copy; shinies and the ids in keep, the equipped
+// skin and the wishes, never) for beans: { owned: after, n: copies sold, beans }. The price is the tier's
+// duplicate beans (what drawing it again pays), so trading up stays the better deal: 5 Common spares trade for
+// an Uncommon, which takes about TIN / 0.26 = 96 beans of café tins to find (~19 a spare), while they sell
+// for 5; and a tin's draw sells for about 4 of its TIN beans on average, so buying tins to sell never pays. The
+// roastery's 1.5× stays the better price for the patient.
+function sellAll(owned, shinies, keep) {
+    const o = Object.assign({}, owned);
+    let n = 0, beans = 0;
+    for (const id in o) {
+        const k = keep.includes(id) || !byId[id] ? 0 : Math.max(0, o[id] - (shinies[id] || 0) - 1);
+        if (k) {
+            o[id] -= k;
+            n += k;
+            beans += k * tierOf[byId[id].tier].beans;
+        }
+    }
+    return { owned: o, n, beans };
+}
 // what comes back: a café-tin skin of the tier above, by its weight, one not owned yet if any is left
 function tradeFor(tier, owned, rand) {
     const up = tiers[tierOf[tier].rank + 1];

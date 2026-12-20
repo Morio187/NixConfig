@@ -160,6 +160,16 @@ Singleton {
         Svc.Club.traded(out);
         return out;
     }
+    // "Sell all duplicates" (S.sellAll): every spare copy for its tier's beans, written once: { n, beans }
+    function sellAll(): var {
+        const r = S.sellAll(a.owned, a.shinies, [equipped].concat(wish));
+        if (r.n) {
+            a.owned = r.owned;
+            earn(r.beans);
+            Qt.callLater(save);
+        }
+        return r;
+    }
     // star or unstar a skin; up to S.WISH, only ones a tin can drop and not owned yet
     function wishFor(id: string): void {
         if (wish.includes(id))

@@ -1,6 +1,6 @@
 const fs=require("fs"),assert=require("assert");
 const src=fs.readFileSync(__dirname + "/../../modules/bar/Skins.js","utf8");
-const S=new Function(src.replace(".pragma library","")+";return {list,byId,tiers,pools,TRADE,spares,tradeTake,tradeFor,tradeCount,tradeRun}")();
+const S=new Function(src.replace(".pragma library","")+";return {list,byId,tiers,pools,TRADE,spares,tradeTake,tradeFor,tradeCount,tradeRun,sellAll,tierOf}")();
 const com=S.pools.main.common.skins.map(s=>s.id);
 const [a,b,c]=com;
 // spares: one plain copy and every shiny stays
@@ -38,4 +38,17 @@ for(let k=0;k<50;k++){
 { const own={[a]:6}; u.slice(0,4).forEach(x=>own[x]=2); S.pools.main.uncommon.skins.forEach(s=>own[s.id]=own[s.id]||1);
   const run=S.tradeRun(own,{},rand);
   assert.equal(run.got.length,2); assert.equal(S.byId[run.got[1].id].tier,"rare"); }
+// sell all: never the last plain copy, a shiny, the kept ids or an unknown id; beans = the sum of tier prices
+{ const own={[a]:4,[b]:3,[c]:1,[u[0]]:2,[m[0]]:3,gone:9}, sh={[b]:2,[m[0]]:1};
+  const r=S.sellAll(own,sh,[u[0]]);
+  assert.deepEqual(r.owned,{[a]:1,[b]:3,[c]:1,[u[0]]:2,[m[0]]:2,gone:9});
+  assert.equal(r.n,4); assert.equal(r.beans,3*S.tierOf.common.beans+1*S.tierOf.mythic.beans);
+  assert.equal(own[a],4,"input untouched"); }
+for(let k=0;k<50;k++){
+  const own={},sh={};
+  for(const s of S.list.slice(0,3000)) if(rand()<0.3){own[s.id]=1+Math.floor(rand()*6); if(rand()<0.2) sh[s.id]=Math.min(own[s.id],1+Math.floor(rand()*2));}
+  const r=S.sellAll(own,sh,[]); let beans=0,n=0;
+  for(const id in own){const sold=own[id]-r.owned[id]; assert(r.owned[id]>=1,"last copy kept"); assert(r.owned[id]>=(sh[id]||0)+(own[id]>(sh[id]||0)?1:0),"shinies and a plain copy kept"); n+=sold; beans+=sold*S.tierOf[S.byId[id].tier].beans;}
+  assert.equal(r.n,n); assert.equal(r.beans,beans);
+}
 console.log("trade ok, TRADE",S.TRADE);
