@@ -1,12 +1,57 @@
 .pragma library
 .import "blocks.js" as Blocks
 
-// Pixel icon sets a theme world can swap in for the Material glyphs (Themes.js worlds[id].glyphs).
-// A glyph is rows of '#' and '.', space-separated; path() turns it into one SVG path in cells,
-// one rectangle per horizontal run, and box() gives its ink size so PixelGlyph can centre it.
+// Icon sets a theme world can swap in for the Material glyphs (Themes.js worlds[id].glyphs).
+// A glyph is rows of '#' and '.', space-separated (blocks.js holds the drawings). A set is those drawings
+// put through one render style, which decides what a lit cell becomes: a hard square, a scanline, an LED
+// dot, a cross-stitch, a line through the cell centres... shape() turns a glyph into SVG paths in cells
+// (fill, an outline stroke, a shade behind), and box size so PixelGlyph can centre it.
 var sets = { blocks: Blocks };
+// a set drawn from another's drawings in its own render style; own: glyphs this set draws for itself
+function look(base, render, own) {
+    var g = {}, k;
+    for (k in sets[base].g)
+        g[k] = sets[base].g[k];
+    for (k in own || {})
+        g[k] = own[k];
+    return { grid: sets[base].grid, g: g, render: render };
+}
 // Green rain: the same drawings on a phosphor screen, every row of cells a scanline half a cell tall
-sets.rain = { grid: sets.blocks.grid, g: sets.blocks.g, scan: true };
+sets.rain = look("blocks", "scan");
+// the arcade: Overworld's tiles with a grout gap, Block by block's cubes, Pocket monsters' halftone,
+// Power pellet's dots, Gotta go roast's lines leaning into the wind
+sets.overworld = look("blocks", "tile");
+sets.voxel = look("blocks", "voxel");
+sets.handheld = look("blocks", "dither");
+sets.maze = look("blocks", "dot");
+sets.rings = look("blocks", "lean");
+// cyber: Light cycle's one unbroken trail, Neon rain's bent tube, Test chamber's seamed panel strips,
+// Eighty-eight's stamped steel, Trash planet's engraving
+sets.circuit = look("blocks", "trace");
+sets.neon = look("blocks", "outline");
+sets.lab = look("blocks", "seam");
+sets.flux = look("blocks", "chamfer");
+sets.scrap = look("blocks", "hatch");
+
+// render styles. smooth: drawn antialiased at any scale; stroke: outline width in cells.
+var styles = {
+    cell: { smooth: false }, // a hard square per cell (Falling blocks)
+    scan: { smooth: false }, // half-height rows: a raster (Green rain)
+    tile: { smooth: false }, // squares with a grout gap: mosaic, panels
+    voxel: { smooth: false }, // squares with a shaded side dropped behind: a cube in the world
+    dither: { smooth: false }, // solid edge, a checkered inside: halftone, sand
+    dot: { smooth: true }, // a round dot per cell: LEDs, pellets, beads
+    bead: { smooth: true }, // each row of cells one pill: soft, cartoon
+    stitch: { smooth: true }, // a cross per cell: cross-stitch on cloth
+    diamond: { smooth: true }, // a diamond per cell: frost, gems
+    trace: { smooth: true, stroke: 0.42 }, // one line through the cell centres: a light trail, a wire
+    outline: { smooth: true, stroke: 0.3 }, // the drawing's outline only: a neon tube
+    hatch: { smooth: true, stroke: 0.16 }, // outline and diagonal hatching: an engraving
+    drip: { smooth: true }, // pills that drip below their lowest cells: slime, wax, paint
+    lean: { smooth: true }, // each row a parallelogram leaning forward: speed
+    seam: { smooth: false }, // each row a strip with a seam above and below: wall panels
+    chamfer: { smooth: true } // each run a bar with its corners cut off: stamped metal
+};
 
 var cache = {};
 function rows(set, name) {
@@ -19,26 +64,137 @@ function has(set, name) {
 function grid(set) {
     return sets[set] ? sets[set].grid : 8;
 }
-// { path, w, h } in cells, or null when the set has no such glyph
+function style(set) {
+    return styles[(sets[set] && sets[set].render) || "cell"];
+}
+function f(n) { // short numbers in paths
+    return Math.round(n * 1000) / 1000;
+}
+function rect(x, y, w, h) {
+    return "M" + f(x) + " " + f(y) + "H" + f(x + w) + "V" + f(y + h) + "H" + f(x) + "Z";
+}
+function pill(x, y, w, h) { // a rectangle with fully round ends
+    var r = Math.min(w, h) / 2;
+    return "M" + f(x + r) + " " + f(y) + "H" + f(x + w - r) + "A" + f(r) + " " + f(r) + " 0 0 1 " + f(x + w - r) + " " + f(y + h)
+        + "H" + f(x + r) + "A" + f(r) + " " + f(r) + " 0 0 1 " + f(x + r) + " " + f(y) + "Z";
+}
+function quad(a) { // polygon from [x0,y0,x1,y1,...]
+    var p = "M" + f(a[0]) + " " + f(a[1]);
+    for (var i = 2; i < a.length; i += 2)
+        p += "L" + f(a[i]) + " " + f(a[i + 1]);
+    return p + "Z";
+}
+function line(x0, y0, x1, y1) {
+    return "M" + f(x0) + " " + f(y0) + "L" + f(x1) + " " + f(y1);
+}
+
+// { fill, stroke, shade, w, h, smooth, sw } in cells, or null when the set has no such glyph
 function shape(set, name) {
     var key = set + "/" + name;
     if (key in cache)
         return cache[key];
     var r = rows(set, name), out = null;
     if (r) {
-        var p = "", w = 0;
-        for (var y = 0; y < r.length; y++) {
+        var kind = (sets[set].render) || "cell", st = styles[kind];
+        var w = 0, x, y;
+        for (y = 0; y < r.length; y++)
             w = Math.max(w, r[y].length);
-            for (var x = 0; x < r[y].length; x++) {
-                if (r[y][x] !== "#")
+        var on = function (x, y) { return y >= 0 && y < r.length && x >= 0 && x < r[y].length && r[y][x] === "#"; };
+        var fill = "", stroke = "", shade = "";
+        // horizontal runs of lit cells
+        var runs = [];
+        for (y = 0; y < r.length; y++)
+            for (x = 0; x < r[y].length; x++) {
+                if (!on(x, y))
                     continue;
                 var x0 = x;
-                while (x < r[y].length && r[y][x] === "#")
+                while (on(x, y))
                     x++;
-                p += "M" + x0 + " " + y + "H" + x + "V" + (y + (sets[set].scan ? 0.5 : 1)) + "H" + x0 + "Z";
+                runs.push([x0, y, x - x0]);
             }
-        }
-        out = { path: p, w: w, h: r.length };
+        var each = function (cb) {
+            for (var yy = 0; yy < r.length; yy++)
+                for (var xx = 0; xx < r[yy].length; xx++)
+                    if (on(xx, yy))
+                        cb(xx, yy);
+        };
+        if (kind === "cell" || kind === "scan" || kind === "voxel")
+            runs.forEach(function (u) {
+                fill += rect(u[0], u[1], u[2], kind === "scan" ? 0.5 : 1);
+                if (kind === "voxel")
+                    shade += rect(u[0] + 0.4, u[1] + 0.4, u[2], 1);
+            });
+        else if (kind === "lean") {
+            var sl = function (yy) { return (r.length - yy) * 0.22; }; // the top leans furthest right
+            runs.forEach(function (u) { fill += quad([u[0] + sl(u[1]), u[1], u[0] + u[2] + sl(u[1]), u[1], u[0] + u[2] + sl(u[1] + 1), u[1] + 1, u[0] + sl(u[1] + 1), u[1] + 1]); });
+            w += r.length * 0.22;
+        } else if (kind === "seam")
+            runs.forEach(function (u) { fill += rect(u[0], u[1] + 0.125, u[2], 0.75); });
+        else if (kind === "chamfer")
+            runs.forEach(function (u) {
+                var x0 = u[0] + 0.04, x1 = u[0] + u[2] - 0.04, y0 = u[1] + 0.04, y1 = u[1] + 0.96, c = 0.26;
+                fill += quad([x0 + c, y0, x1 - c, y0, x1, y0 + c, x1, y1 - c, x1 - c, y1, x0 + c, y1, x0, y1 - c, x0, y0 + c]);
+            });
+        else if (kind === "tile")
+            each(function (x, y) { fill += rect(x + 0.08, y + 0.08, 0.84, 0.84); });
+        else if (kind === "dither")
+            each(function (x, y) {
+                var edge = !on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1);
+                if (edge || (x + y) % 2 === 0)
+                    fill += rect(x, y, 1, 1);
+            });
+        else if (kind === "dot")
+            each(function (x, y) { fill += pill(x + 0.09, y + 0.09, 0.82, 0.82); });
+        else if (kind === "bead" || kind === "drip") {
+            runs.forEach(function (u) { fill += pill(u[0] + 0.06, u[1] + 0.04, u[2] - 0.12, 0.92); });
+            // rows join: a bridge wherever a cell has one below it, so the pills read as one soft mass
+            each(function (x, y) { if (on(x, y + 1)) fill += rect(x + 0.06, y + 0.5, 0.88, 1); });
+            if (kind === "drip") // a drip under every other bottom cell
+                each(function (x, y) { if (!on(x, y + 1) && (x * 5 + y) % 3 === 0) fill += pill(x + 0.28, y + 0.5, 0.44, 1.15); });
+        } else if (kind === "stitch")
+            each(function (x, y) {
+                fill += quad([x + 0.1, y + 0.26, x + 0.26, y + 0.1, x + 0.9, y + 0.74, x + 0.74, y + 0.9]);
+                fill += quad([x + 0.74, y + 0.1, x + 0.9, y + 0.26, x + 0.26, y + 0.9, x + 0.1, y + 0.74]);
+            });
+        else if (kind === "diamond")
+            each(function (x, y) { fill += quad([x + 0.5, y - 0.02, x + 1.02, y + 0.5, x + 0.5, y + 1.02, x - 0.02, y + 0.5]); });
+        else if (kind === "trace")
+            each(function (x, y) {
+                var cx = x + 0.5, cy = y + 0.5, lone = true;
+                if (on(x + 1, y)) { stroke += line(cx, cy, cx + 1, cy); lone = false; }
+                if (on(x, y + 1)) { stroke += line(cx, cy, cx, cy + 1); lone = false; }
+                if (on(x + 1, y + 1) && !on(x + 1, y) && !on(x, y + 1)) { stroke += line(cx, cy, cx + 1, cy + 1); lone = false; }
+                if (on(x - 1, y + 1) && !on(x - 1, y) && !on(x, y + 1)) { stroke += line(cx, cy, cx - 1, cy + 1); lone = false; }
+                if (lone && !on(x - 1, y) && !on(x, y - 1) && !on(x - 1, y - 1) && !on(x + 1, y - 1))
+                    stroke += line(cx - 0.01, cy, cx + 0.01, cy); // a lone cell: a dot
+            });
+        if (kind === "outline" || kind === "hatch")
+            // every edge between a lit and an unlit cell, joined into runs along each grid line
+            for (y = 0; y <= r.length; y++)
+                for (x = 0; x <= w; x++) {
+                    if (on(x, y) !== on(x, y - 1)) { // a horizontal edge at the top of cell (x, y)
+                        var x1 = x;
+                        while (x1 <= w && on(x1, y) !== on(x1, y - 1) && on(x1, y) === on(x, y))
+                            x1++;
+                        stroke += line(x, y, x1, y);
+                        x = x1 - 1;
+                    }
+                }
+        if (kind === "outline" || kind === "hatch")
+            for (x = 0; x <= w; x++)
+                for (y = 0; y <= r.length; y++) {
+                    if (on(x, y) !== on(x - 1, y)) {
+                        var y1 = y;
+                        while (y1 <= r.length && on(x, y1) !== on(x - 1, y1) && on(x, y1) === on(x, y))
+                            y1++;
+                        stroke += line(x, y, x, y1);
+                        y = y1 - 1;
+                    }
+                }
+        if (kind === "hatch") // a thin diagonal across every lit cell; neighbours line up into long strokes
+            each(function (x, y) { fill += quad([x, y + 0.88, x + 0.88, y, x + 1, y + 0.12, x + 0.12, y + 1]); });
+        out = { fill: fill, stroke: stroke, shade: shade, w: w, h: r.length, smooth: st.smooth, sw: st.stroke || 0 };
+        out.path = fill; // the plain silhouette, for writers that only take one path
     }
     cache[key] = out;
     return out;

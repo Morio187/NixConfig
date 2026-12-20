@@ -539,7 +539,10 @@ Scope {
             opacity: root.p
             scale: 0.97 + 0.03 * root.p
             transformOrigin: Item.TopLeft
-            transform: Translate { y: (root.p - 1) * 6 }
+            transform: [
+                Translate { y: (root.p - 1) * 6 },
+                Arrive { p: root.p; w: panel.width; h: panel.height }
+            ]
 
             MouseArea { anchors.fill: parent }
 

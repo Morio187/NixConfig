@@ -87,6 +87,7 @@ PanelWindow {
             x: parent.width - width - 10
             y: Theme.barTop + Theme.barHeight + 6 - (1 - win.t) * 10
             opacity: win.t
+            transform: Arrive { p: win.t; w: panel.width; h: panel.height }
 
             // Clicks on the panel body must not fall through to the catcher.
             MouseArea { anchors.fill: parent }

@@ -68,7 +68,10 @@ Scope {
             Item {
                 anchors.fill: parent
                 opacity: root.p
-                transform: Translate { y: (1 - root.p) * -8 }
+                transform: [
+                    Translate { y: (1 - root.p) * -8 },
+                    Arrive { p: root.p; w: row.width + 96; h: parent.height }
+                ]
 
                 Row {
                     id: row

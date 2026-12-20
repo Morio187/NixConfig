@@ -3,14 +3,15 @@ import QtQuick.Shapes
 import qs.theme
 import "../theme/glyphs/Glyphs.js" as Glyphs
 
-// One hand-drawn pixel icon from a world's glyph set (theme/glyphs), drawn as hard square cells.
-// cell is the size of one pixel in screen pixels; whole numbers keep every edge on the grid.
+// One hand-drawn icon from a world's glyph set (theme/glyphs), in the set's render style: hard square cells,
+// scanlines, dots, stitches, a traced line... cell is the size of one drawing cell in screen pixels; hard styles
+// want whole numbers so every edge stays on the grid, smooth ones take any size.
 Item {
     id: root
 
     required property string set
     required property string name
-    property int cell: 2
+    property real cell: 2
     property color color: Theme.c.ink
 
     readonly property var shape: Glyphs.shape(set, name)
@@ -24,12 +25,27 @@ Item {
         height: root.shape?.h ?? 0
         scale: root.cell
         transformOrigin: Item.TopLeft
-        antialiasing: false
+        antialiasing: root.shape?.smooth ?? false
+        preferredRendererType: root.shape?.smooth ? Shape.CurveRenderer : Shape.GeometryRenderer
 
+        // a voxel's shaded side, dropped behind the face
+        ShapePath {
+            strokeWidth: -1
+            fillColor: Qt.rgba(root.color.r, root.color.g, root.color.b, 0.4)
+            PathSvg { path: root.shape?.shade ?? "" }
+        }
         ShapePath {
             strokeWidth: -1
             fillColor: root.color
-            PathSvg { path: root.shape?.path ?? "" }
+            PathSvg { path: root.shape?.fill ?? "" }
+        }
+        ShapePath {
+            strokeWidth: root.shape?.sw || -1
+            strokeColor: root.shape?.sw ? root.color : "transparent"
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
+            PathSvg { path: root.shape?.stroke ?? "" }
         }
     }
 }

@@ -135,21 +135,92 @@ for (const [id, name, price, about, h, c, ph, x] of brewed)
 // glyphs the set lacks are drawn on this many cells. tint: app icons in one colour ("phosphor").
 // cursor: cursor set, installed as crema-<cursor>-latte / -espresso. steps: motion moves in this many hard steps.
 // signature: the theme's own moment ("lineclear", "rain"). pieces: extra colours a world draws with.
-// edge: how a ticket ends ("zig" torn teeth, "crenel" square teeth, "tractor" a straight cut with feed holes).
+// edge: how a ticket ends ("zig" torn teeth, "crenel" square teeth, "tractor" a straight cut with feed holes,
+// "straight" a plain cut).
 // shadow: "soft" (blurred, the house) or "hard" (a flat offset block). press: "dip" (shrinks) or "drop" (sinks 2 px).
+// enter: how panels arrive (Arrive.qml: pop, crt, slide, unfurl, warp, dash, drop, rez, portal). frame: what an app's tile sits
+// in (AppFrame.qml). trim: "double" (a second line inside every popup's edge) or a strip along its foot
+// (theme/textures/<trim>-latte.svg…). slant: headings in italic. weight: the headings' weight (0 = the face's own).
+// pip: the bar's workspace marker ("" a bean, "piece" a falling piece, or a WorldPip.qml kind).
 const house = { round: 1, border: 1, bevel: false, solid: false, display: "Besley", ui: "Literata", caps: false, track: 0,
     sizes: null, texture: "", glyphs: "", pixel: 0, tint: "", cursor: "", steps: 0, signature: "", pieces: [],
-    edge: "zig", shadow: "soft", press: "dip" };
+    edge: "zig", shadow: "soft", press: "dip", enter: "", frame: "", trim: "", slant: false, weight: 0, pip: "" };
 const worlds = {
     // the well: square blocks with a lit edge, a playfield grid, motion that drops a row at a time
     fallingblocks: { round: 0, border: 3, bevel: true, solid: true, display: "Departure Mono", ui: "Departure Mono", caps: true, track: 1,
         sizes: { small: 11, body: 11, label: 11, title: 16, large: 22, huge: 44, clock: 110 },
         texture: "well", glyphs: "blocks", pixel: 12, cursor: "blocks", steps: 4, signature: "lineclear", edge: "crenel", shadow: "hard", press: "drop",
+        pip: "piece",
         pieces: ["#3cc6d8", "#f2c230", "#9b5de5", "#4cc26b", "#e5484d", "#3d6be0", "#f08a2c"] },
     // a phosphor terminal by night, green-bar printout paper by day; the active thing in inverse video
     greenrain: { round: 0, border: 1, solid: true, display: "VT323", ui: "VT323",
         sizes: { small: 16, body: 18, label: 19, title: 24, large: 32, huge: 56, clock: 150 },
-        texture: "scan", glyphs: "rain", pixel: 20, tint: "phosphor", cursor: "rain", signature: "rain", edge: "tractor" }
+        texture: "scan", glyphs: "rain", pixel: 20, tint: "phosphor", cursor: "rain", signature: "rain", edge: "tractor" },
+    // ---- arcade ----
+    // a side-scrolling level: sky by day, the blue-brick underground by night; riveted blocks, a brick ground
+    // under every popup, panels that pop up like a bumped block and tickets that hop out of the level
+    mushroomkingdom: { round: 1.4, border: 2, solid: true, display: "Sniglet", ui: "Nunito", track: 0.5,
+        texture: "bricks", glyphs: "overworld", pixel: 16, cursor: "overworld", signature: "bump", edge: "crenel", shadow: "hard",
+        press: "drop", enter: "pop", frame: "rivet", trim: "ground",
+        pip: "coin",
+        pieces: ["#f5b324", "#c4321c", "#2f9a3a", "#4a8ef0", "#f4e2c0", "#e86a1e", "#8a5cd0"] },
+    // the inventory: grey bevelled panels, sunken slots, cubes for icons; a ticket is mined, not dismissed
+    blocks: { round: 0, border: 2, bevel: true, solid: true, display: "Ark Pixel 12px P latin", ui: "Ark Pixel 12px P latin",
+        sizes: { small: 12, body: 12, label: 12, title: 24, large: 24, huge: 48, clock: 120 },
+        texture: "dirt", glyphs: "voxel", pixel: 16, cursor: "voxel", steps: 3, signature: "mine", edge: "crenel", shadow: "hard",
+        press: "drop", enter: "drop", frame: "slot",
+        pip: "cube",
+        pieces: ["#5a9a34", "#8a5a3a", "#8a8a8a", "#3e66d8", "#a07a48", "#3fc8c0", "#c8281e"] },
+    // a handheld's white dialog boxes with a double rounded border, halftone icons, party slots with a bar
+    pocket: { round: 1.6, border: 2, solid: true, display: "Ark Pixel 16px M latin", ui: "Ark Pixel 12px M latin",
+        sizes: { small: 12, body: 12, label: 12, title: 16, large: 32, huge: 48, clock: 128 },
+        texture: "lcd", glyphs: "handheld", pixel: 24, cursor: "handheld", signature: "capture", edge: "straight",
+        enter: "unfurl", frame: "party", trim: "double",
+        pip: "hp",
+        pieces: ["#e8602c", "#3a86e0", "#4aa84a", "#f2c418", "#d8508a", "#6ad0d8", "#b8b098"] },
+    // the maze: double blue walls, a pellet grid, dots for icons; tickets are eaten a bite at a time
+    powerpellet: { round: 1.6, border: 1, solid: true, display: "Pixel Code", ui: "Pixel Code", caps: true, track: 2, weight: 900,
+        sizes: { small: 11, body: 12, label: 13, title: 16, large: 22, huge: 40, clock: 104 },
+        texture: "pellets", glyphs: "maze", pixel: 0, cursor: "maze", steps: 4, signature: "chomp", edge: "straight", shadow: "hard",
+        enter: "slide", frame: "maze", trim: "double",
+        pip: "pellet",
+        pieces: ["#ff3b3b", "#ff9ad8", "#3ae0f0", "#ffa83a", "#ffd400", "#2a3ae8"] },
+    // speed: cobalt and gold, italic heavy type, leaning trace icons in gold rings, a ticket gone in a streak
+    blueblur: { round: 1.2, border: 2, solid: true, display: "Kanit", ui: "Kanit", slant: true, weight: 800, caps: true,
+        texture: "checker", glyphs: "rings", cursor: "rings", signature: "dash", shadow: "hard", enter: "dash", frame: "ring",
+        pip: "ring",
+        pieces: ["#ffc62a", "#2a5cf0", "#e8302a", "#2fbf5a", "#ff8a2a", "#9a5cf0", "#22c8e0"] },
+    // ---- cyber ----
+    // the grid: black glass ruled in thin light, icons drawn as one unbroken trail, panels rez up out of the floor
+    // and a ticket derezzes to a line; the bar's tables are light trails, yours in front, the others' behind
+    lightcycle: { round: 0, border: 1, solid: true, display: "Orbitron", ui: "B612", caps: true, track: 3,
+        texture: "grid", glyphs: "circuit", cursor: "cycle", signature: "derez", edge: "straight", shadow: "hard", press: "drop",
+        enter: "rez", frame: "circuit", trim: "trail", pip: "trail",
+        pieces: ["#3ae4ff", "#ff8a1e", "#f4f4f4", "#2a6cff", "#ffd23a", "#ff4a8a", "#5ce08a"] },
+    // a wet street of signs: tall condensed lettering, icons bent from neon tube, a drizzle over every panel;
+    // panels strike up like a tube and a ticket flickers out like a dying one
+    neonrain: { round: 0.6, border: 1, solid: true, display: "Antonio", ui: "B612 Mono", caps: true, track: 2, weight: 700,
+        texture: "drizzle", glyphs: "neon", cursor: "neon", signature: "flicker", edge: "straight", enter: "crt", frame: "sign",
+        pip: "tube",
+        pieces: ["#ff4fa3", "#2ee6e6", "#ffb23a", "#9a6aff", "#ff5a3a", "#5aff9a"] },
+    // a clean test lab: white seamed wall panels, plain geometric type, pictograms in panel strips; panels open
+    // like a portal from a slit and a ticket steps through one on its left
+    testchamber: { round: 0.4, border: 1, solid: true, display: "Jost*", ui: "Jost*", caps: true, track: 1,
+        texture: "panels", glyphs: "lab", pixel: 16, cursor: "lab", signature: "portal", edge: "straight", enter: "portal",
+        frame: "panel", pip: "portal",
+        pieces: ["#ff9a2e", "#3aa0ff", "#e8ecef", "#5a626c", "#ffd23a", "#c8d0d8"] },
+    // an eighties dashboard: brushed steel plates with screws, a condensed gothic and a terminal face, stamped
+    // icons, lamps for tables, two burning tyre tracks under every popup; a ticket hits speed and is gone in a flash
+    fluxtime: { round: 0.2, border: 2, bevel: true, solid: true, display: "League Gothic", ui: "IBM 3270", caps: true, track: 1,
+        texture: "brushed", glyphs: "flux", pixel: 16, cursor: "flux", signature: "jump", edge: "straight", shadow: "hard",
+        press: "drop", enter: "slide", frame: "plate", trim: "tracks", pip: "lamp",
+        pieces: ["#ff8a1e", "#ff3b2a", "#4aff6a", "#ffb000", "#c8ccd2", "#3a8aff"] },
+    // a junk world: corrugated rust, stencil heavy headings over typed manifests, engraved icons on crates,
+    // hazard stripes; a ticket is compacted into a cube and dropped, and a table with windows grows a sprout
+    trashplanet: { round: 0.3, border: 2, solid: true, display: "The Neue", ui: "Courier Prime", caps: true, track: 1,
+        texture: "corrugated", glyphs: "scrap", cursor: "scrap", signature: "compact", edge: "straight", shadow: "hard",
+        press: "drop", enter: "drop", frame: "crate", trim: "hazard", pip: "sprout",
+        pieces: ["#c8642a", "#e0b030", "#8ad06a", "#7a6a50", "#a8a090", "#5a8aa8"] }
 };
 function worldOf(id) {
     return Object.assign({}, house, worlds[id] ?? {});
@@ -163,7 +234,7 @@ function steps(n) {
     }
     return out;
 }
-// the two flagships carry their own palettes, not a hue brew
+// worlds carry their own palettes, not a hue brew
 const own = {
     fallingblocks: {
         latte: { surface: "#eceaf4", raised: "#dedbea", sunken: "#cfcbe0", ink: "#1d1838", inkSoft: "#3d3760", inkFaint: "#4f4873",
@@ -178,7 +249,77 @@ const own = {
                  brass: "#661d6b34", cherry: "#a3261d", sage: "#1d6b34" },
         espresso: { surface: "#040b06", raised: "#0a1a0f", sunken: "#020503", ink: "#a6ffb6", inkSoft: "#6fe08a", inkFaint: "#4cb065",
                  accent: "#5cff84", accentInk: "#031006", accentSoft: "#0f3a1b", liquid: "#2fae55", foam: "#c8ffd3",
-                 brass: "#665cff84", cherry: "#ff8a7a", sage: "#5cff84" } }
+                 brass: "#665cff84", cherry: "#ff8a7a", sage: "#5cff84" } },
+    mushroomkingdom: {
+        latte: { surface: "#e4f0ff", raised: "#d0e3fb", sunken: "#bcd5f3", ink: "#2a1a12", inkSoft: "#4a3226", inkFaint: "#5a4034",
+                 accent: "#b52e1a", accentInk: "#fff4e8", accentSoft: "#f2b8a8", liquid: "#e05a2a", foam: "#fff8ec",
+                 brass: "#a83a20", cherry: "#b3261e", sage: "#24782c" },
+        espresso: { surface: "#0e1630", raised: "#18224a", sunken: "#080c1c", ink: "#f2eee0", inkSoft: "#c8c6d8", inkFaint: "#9a9ab8",
+                 accent: "#f5b324", accentInk: "#1e1404", accentSoft: "#4a3a10", liquid: "#d98c1a", foam: "#ffe6a0",
+                 brass: "#4a66c8", cherry: "#ff7a6a", sage: "#6ad06a" } },
+    blocks: {
+        latte: { surface: "#c6c6c6", raised: "#d6d6d6", sunken: "#ababab", ink: "#1c1c1c", inkSoft: "#333333", inkFaint: "#444444",
+                 accent: "#235412", accentInk: "#f2f2f2", accentSoft: "#9fc48c", liquid: "#4a8a2e", foam: "#eeeeee",
+                 brass: "#555555", cherry: "#9a1a12", sage: "#235412" },
+        espresso: { surface: "#1e1e1e", raised: "#2c2c2c", sunken: "#121212", ink: "#f0f0f0", inkSoft: "#c8c8c8", inkFaint: "#9a9a9a",
+                 accent: "#7fd65a", accentInk: "#10200a", accentSoft: "#2e4a22", liquid: "#4a8a2e", foam: "#cdeeb8",
+                 brass: "#5a5a5a", cherry: "#ff6a5a", sage: "#7fd65a" } },
+    pocket: {
+        latte: { surface: "#fbfaf4", raised: "#efede0", sunken: "#e2dfcc", ink: "#202030", inkSoft: "#404058", inkFaint: "#55556c",
+                 accent: "#bf2a24", accentInk: "#fff6f0", accentSoft: "#f6c8bc", liquid: "#f2c418", foam: "#fff8d8",
+                 brass: "#3a3a58", cherry: "#b3261e", sage: "#2f7a3a" },
+        espresso: { surface: "#141a34", raised: "#1f2750", sunken: "#0c1024", ink: "#f4f2e8", inkSoft: "#c9cbe0", inkFaint: "#9a9ec0",
+                 accent: "#ffd23a", accentInk: "#201a04", accentSoft: "#4a3e0c", liquid: "#e8b400", foam: "#fff0a8",
+                 brass: "#8890c8", cherry: "#ff7a6a", sage: "#7ad08a" } },
+    powerpellet: {
+        latte: { surface: "#f4f2ea", raised: "#e8e7f0", sunken: "#d8d8ea", ink: "#10102a", inkSoft: "#2e2e54", inkFaint: "#44446a",
+                 accent: "#1f2fc8", accentInk: "#fffbe6", accentSoft: "#c0c6f4", liquid: "#f2c200", foam: "#fffbe6",
+                 brass: "#1f2fc8", cherry: "#c8201e", sage: "#1e7a3a" },
+        espresso: { surface: "#05050f", raised: "#0e0e2a", sunken: "#000000", ink: "#f2f2ff", inkSoft: "#c8c8e8", inkFaint: "#9a9ac8",
+                 accent: "#ffd400", accentInk: "#1a1400", accentSoft: "#3a3200", liquid: "#2a3ae8", foam: "#ffe680",
+                 brass: "#3445f0", cherry: "#ff4a4a", sage: "#4aff8a" } },
+    blueblur: {
+        latte: { surface: "#eef3ff", raised: "#dbe6ff", sunken: "#c6d6fa", ink: "#0e1a3a", inkSoft: "#283a66", inkFaint: "#3a4c78",
+                 accent: "#1a4fd8", accentInk: "#f4f7ff", accentSoft: "#b8ccfa", liquid: "#f0b020", foam: "#fff6dc",
+                 brass: "#1a4fd8", cherry: "#d01e2a", sage: "#1f8a3a" },
+        espresso: { surface: "#0a1030", raised: "#132056", sunken: "#060a20", ink: "#eef2ff", inkSoft: "#c4cef0", inkFaint: "#93a0d0",
+                 accent: "#ffc62a", accentInk: "#1e1600", accentSoft: "#3e3410", liquid: "#2a5cf0", foam: "#ffe9a0",
+                 brass: "#2a5cf0", cherry: "#ff6a6a", sage: "#5ce08a" } },
+    lightcycle: {
+        latte: { surface: "#eef4f6", raised: "#e0eaee", sunken: "#cfdde3", ink: "#06141c", inkSoft: "#1e3440", inkFaint: "#33505e",
+                 accent: "#006a84", accentInk: "#f0fcff", accentSoft: "#b6e2ec", liquid: "#e06a10", foam: "#f4fbff",
+                 brass: "#0a7f9a", cherry: "#b3261e", sage: "#1f7a3a" },
+        espresso: { surface: "#03070b", raised: "#08121a", sunken: "#000000", ink: "#e4fbff", inkSoft: "#a8d4de", inkFaint: "#7aa6b2",
+                 accent: "#3ae4ff", accentInk: "#001820", accentSoft: "#0a3a44", liquid: "#ff8a1e", foam: "#bff6ff",
+                 brass: "#1fb8d4", cherry: "#ff6a5a", sage: "#5ce08a" } },
+    neonrain: {
+        latte: { surface: "#eeedf2", raised: "#e2e0ea", sunken: "#d4d1df", ink: "#17121f", inkSoft: "#352c44", inkFaint: "#4a4058",
+                 accent: "#b0145e", accentInk: "#fff2f8", accentSoft: "#f2c0d8", liquid: "#0f8a94", foam: "#fbf5ff",
+                 brass: "#5a4a78", cherry: "#b3261e", sage: "#1f7a5a" },
+        espresso: { surface: "#0a0916", raised: "#141228", sunken: "#050410", ink: "#f1ecff", inkSoft: "#c6bde0", inkFaint: "#968cb4",
+                 accent: "#ff4fa3", accentInk: "#22000f", accentSoft: "#4a1230", liquid: "#2ee6e6", foam: "#ffd0e8",
+                 brass: "#6a4aa8", cherry: "#ff6a6a", sage: "#4ae0b0" } },
+    testchamber: {
+        latte: { surface: "#f3f4f5", raised: "#ffffff", sunken: "#e1e4e7", ink: "#1b1f24", inkSoft: "#3a4048", inkFaint: "#4e5660",
+                 accent: "#1460c8", accentInk: "#f4f8ff", accentSoft: "#c4d8f4", liquid: "#e86a10", foam: "#ffffff",
+                 brass: "#8a929c", cherry: "#b3261e", sage: "#2a7a3a" },
+        espresso: { surface: "#16191d", raised: "#20242a", sunken: "#0e1013", ink: "#eef1f4", inkSoft: "#c2c8d0", inkFaint: "#929aa4",
+                 accent: "#ff9a2e", accentInk: "#221000", accentSoft: "#4a2e0c", liquid: "#3aa0ff", foam: "#ffe2c0",
+                 brass: "#5a626c", cherry: "#ff6a5a", sage: "#6ad08a" } },
+    fluxtime: {
+        latte: { surface: "#e3e5e8", raised: "#eef0f2", sunken: "#cfd3d8", ink: "#14171b", inkSoft: "#30353c", inkFaint: "#454b54",
+                 accent: "#a8420a", accentInk: "#fff4ec", accentSoft: "#f0c6a8", liquid: "#c8201e", foam: "#fff6ee",
+                 brass: "#6a717a", cherry: "#b3261e", sage: "#1f7a3a" },
+        espresso: { surface: "#1a1c20", raised: "#26292e", sunken: "#101114", ink: "#eceef1", inkSoft: "#c0c4ca", inkFaint: "#9096a0",
+                 accent: "#ff8a1e", accentInk: "#200e00", accentSoft: "#4a2a0c", liquid: "#ff3b2a", foam: "#ffd8a8",
+                 brass: "#7a828c", cherry: "#ff5a4a", sage: "#4aff6a" } },
+    trashplanet: {
+        latte: { surface: "#ebe2cc", raised: "#f3ecda", sunken: "#ddd2b8", ink: "#2a2116", inkSoft: "#4a3c2a", inkFaint: "#5c4c36",
+                 accent: "#94400f", accentInk: "#fff6ea", accentSoft: "#ecc8a8", liquid: "#d8a020", foam: "#fff8e8",
+                 brass: "#7a6a50", cherry: "#a8261c", sage: "#3c7428" },
+        espresso: { surface: "#1c1914", raised: "#28231b", sunken: "#12100c", ink: "#f0e8d8", inkSoft: "#cabfa8", inkFaint: "#9c917c",
+                 accent: "#e8954a", accentInk: "#1e0e02", accentSoft: "#4a2c12", liquid: "#e0b030", foam: "#ffe0b8",
+                 brass: "#6a5a40", cherry: "#ff6a4a", sage: "#8ad06a" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));

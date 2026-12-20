@@ -1,0 +1,192 @@
+import QtQuick
+import qs.theme
+
+// What a hand-drawn app tile sits in, per theme world (Theme.world.frame). block: the app's own colour
+// (from the world's pieces). ink: the colour its glyph is drawn in; fit: how much of the tile the glyph takes.
+//   block   a lit block in the piece colour (Falling blocks)      screen  a small terminal window (Green rain)
+//   rivet   a riveted block (Overworld)                           slot    a sunken inventory slot (Block by block)
+//   party   a rounded party slot with a health bar (Pocket)       maze    a double-walled cell (Power pellet)
+//   ring    a gold ring (Gotta go roast)                          circuit a black chip on a light trail (Light cycle)
+//   sign    a dark board ringed in a neon tube (Neon rain)        panel   a white wall panel, a portal at two corners (Test chamber)
+//   plate   a steel plate with four screws (Eighty-eight)         crate   a crate with two slats in the app's colour (Trash planet)
+Item {
+    id: root
+
+    property color block: "transparent"
+    readonly property bool pieces: Theme.world.pieces.length > 0
+    readonly property string kind: Theme.world.frame || (pieces ? "block" : "screen")
+    readonly property color onBlock: block.hslLightness > 0.55 ? "#15122b" : "#ffffff"
+    readonly property color ink: kind === "block" || kind === "rivet" ? onBlock : kind === "screen" ? Theme.c.accent : kind === "ring" ? "#ffffff"
+        : kind === "panel" || kind === "crate" ? Theme.c.ink : kind === "plate" && !Theme.dark ? Qt.darker(block, 1.7) : block
+    readonly property real fit: kind === "ring" ? 0.72 : kind === "party" || kind === "sign" || kind === "panel" ? 0.8 : kind === "crate" ? 0.74 : kind === "circuit" ? 0.86 : 1
+    readonly property int u: Math.max(1, Math.round(width / 12)) // one cell of the tile
+
+    // block, rivet, screen, maze: a square body
+    Rectangle {
+        visible: ["block", "rivet", "screen", "maze"].includes(root.kind)
+        anchors.fill: parent
+        radius: Theme.r(4)
+        color: root.kind === "block" || root.kind === "rivet" ? root.block : Theme.c.sunken
+        border.width: 1
+        border.color: root.kind === "block" || root.kind === "rivet" ? Qt.darker(root.block, 1.7) : root.kind === "maze" ? Theme.c.brass : Theme.c.accent
+        antialiasing: Theme.world.round > 0
+        Rectangle { // a lit top edge on a block
+            visible: root.kind === "block" || root.kind === "rivet"
+            x: 1 + parent.radius / 2
+            y: 1
+            width: parent.width - 3 - parent.radius
+            height: root.u
+            color: Qt.lighter(root.block, 1.45)
+        }
+        Rectangle { // the maze's inner wall
+            visible: root.kind === "maze"
+            anchors.fill: parent
+            anchors.margins: 1 + root.u
+            radius: Math.max(0, parent.radius - root.u)
+            color: "transparent"
+            border.width: 1
+            border.color: Theme.c.brass
+        }
+        Repeater { // four rivets
+            model: root.kind === "rivet" ? 4 : 0
+            Rectangle {
+                width: root.u
+                height: root.u
+                radius: root.u / 2
+                x: index % 2 ? root.width - 2 * root.u : root.u
+                y: index < 2 ? root.u * 1.6 : root.height - 2 * root.u
+                color: Qt.darker(root.block, 1.9)
+            }
+        }
+    }
+
+    // slot: grey, its top and left in shadow, its bottom and right lit
+    Rectangle {
+        visible: root.kind === "slot"
+        anchors.fill: parent
+        color: Theme.dark ? "#3a3a3a" : "#8b8b8b"
+        Rectangle { width: parent.width; height: root.u; color: Theme.dark ? "#141414" : "#373737" }
+        Rectangle { width: root.u; height: parent.height; color: Theme.dark ? "#141414" : "#373737" }
+        Rectangle { y: parent.height - height; width: parent.width; height: root.u; color: Theme.dark ? "#5c5c5c" : "#ffffff" }
+        Rectangle { x: parent.width - width; y: root.u; width: root.u; height: parent.height - root.u; color: Theme.dark ? "#5c5c5c" : "#ffffff" }
+    }
+
+    // party: a rounded card, the glyph above a short health bar
+    Rectangle {
+        visible: root.kind === "party"
+        anchors.fill: parent
+        radius: width * 0.26
+        color: Theme.c.raised
+        border.width: Math.max(1, root.u / 2)
+        border.color: Theme.c.brass
+        Rectangle {
+            x: parent.width * 0.2
+            y: parent.height - 2.4 * root.u
+            width: parent.width * 0.6
+            height: root.u
+            radius: height / 2
+            color: Theme.c.sunken
+            Rectangle {
+                width: parent.width * 0.7
+                height: parent.height
+                radius: height / 2
+                color: Theme.c.sage
+            }
+        }
+    }
+
+    // ring: a gold ring around a cobalt disc
+    Rectangle {
+        visible: root.kind === "ring"
+        anchors.fill: parent
+        radius: width / 2
+        color: Theme.dark ? Theme.c.liquid : Theme.c.accent
+        border.width: Math.max(2, root.u * 1.2)
+        border.color: Theme.world.pieces[0] ?? Theme.c.liquid
+        Rectangle { // the ring's lit inner edge
+            anchors.fill: parent
+            anchors.margins: parent.border.width
+            radius: width / 2
+            color: "transparent"
+            border.width: 1
+            border.color: Qt.lighter(parent.border.color, 1.5)
+            opacity: 0.6
+        }
+    }
+    // circuit: a black chip, a light ribbon along its foot in the app's colour
+    Rectangle {
+        visible: root.kind === "circuit"
+        anchors.fill: parent
+        color: Theme.c.sunken
+        border.width: 1
+        border.color: Theme.c.brass
+        Rectangle { x: root.u; y: parent.height - 2 * root.u; width: parent.width - 2 * root.u; height: root.u; color: root.block }
+    }
+
+    // sign: a dark board, a neon tube bent round its edge
+    Rectangle {
+        visible: root.kind === "sign"
+        anchors.fill: parent
+        radius: width * 0.2
+        color: "#0c0a18"
+        border.width: Math.max(1.5, root.u)
+        border.color: root.block
+        Rectangle { // the tube's lit core
+            anchors.fill: parent
+            anchors.margins: parent.border.width / 2 - 0.5
+            radius: parent.radius - anchors.margins
+            color: "transparent"
+            border.width: 1
+            border.color: Qt.lighter(root.block, 1.5)
+            opacity: 0.7
+        }
+    }
+
+    // panel: a wall panel with a seam, an orange portal mark top left and a blue one bottom right
+    Rectangle {
+        visible: root.kind === "panel"
+        anchors.fill: parent
+        radius: Theme.r(3)
+        color: Theme.c.raised
+        border.width: 1
+        border.color: Theme.c.brass
+        Rectangle { x: 1; y: parent.height * 0.5; width: parent.width - 2; height: 1; color: Theme.c.sunken }
+        Rectangle { x: root.u; y: root.u; width: root.u * 1.4; height: root.u * 2; radius: width / 2; color: Theme.world.pieces[0] ?? Theme.c.accent }
+        Rectangle { x: parent.width - root.u * 2.4; y: parent.height - root.u * 3; width: root.u * 1.4; height: root.u * 2; radius: width / 2; color: Theme.world.pieces[1] ?? Theme.c.liquid }
+    }
+
+    // plate: brushed steel, its upper half catching the light, a slotted screw in each corner
+    Rectangle {
+        visible: root.kind === "plate"
+        anchors.fill: parent
+        radius: Theme.r(2)
+        color: Theme.dark ? "#3a3e44" : "#c4c8ce"
+        border.width: 1
+        border.color: Theme.dark ? "#16181b" : "#6a717a"
+        Rectangle { x: 1; y: 1; width: parent.width - 2; height: parent.height * 0.42; color: Theme.dark ? "#464b52" : "#d8dbe0" }
+        Repeater {
+            model: root.kind === "plate" ? 4 : 0
+            Rectangle {
+                width: root.u * 1.2
+                height: width
+                radius: width / 2
+                x: index % 2 ? root.width - root.u * 2 : root.u * 0.8
+                y: index < 2 ? root.u * 0.8 : root.height - root.u * 2
+                color: Theme.dark ? "#6a7078" : "#9aa0a8"
+                Rectangle { anchors.centerIn: parent; width: parent.width; height: 1; rotation: 45; color: Theme.dark ? "#16181b" : "#4a5058" }
+            }
+        }
+    }
+
+    // crate: boards with a slat across the top and the foot in the app's colour
+    Rectangle {
+        visible: root.kind === "crate"
+        anchors.fill: parent
+        radius: Theme.r(2)
+        color: Theme.c.raised
+        border.width: Math.max(1, root.u / 1.5)
+        border.color: Qt.darker(root.block, 1.4)
+        Rectangle { x: 0; y: 0; width: parent.width; height: root.u * 1.5; color: root.block }
+        Rectangle { x: 0; y: parent.height - height; width: parent.width; height: root.u * 1.5; color: root.block }
+    }
+}

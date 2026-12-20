@@ -175,7 +175,10 @@ Scope {
             height: body.y + body.height + foot.height + 22 + root.pad
             opacity: root.p
             scale: 0.97 + 0.03 * root.p
-            transform: Translate { y: (1 - root.p) * 8 }
+            transform: [
+                Translate { y: (1 - root.p) * 8 },
+                Arrive { p: root.p; w: card.width; h: card.height }
+            ]
 
             MouseArea { anchors.fill: parent }
 

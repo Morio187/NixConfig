@@ -41,23 +41,12 @@ Item {
         }
     }
 
-    // with pieces, a lit block; without, a small terminal window: the screen colour edged in the accent
-    Rectangle {
+    // the tile's frame in this world: a lit block, a terminal window, a riveted block, a slot… (AppFrame)
+    AppFrame {
+        id: frame
         visible: root.tile
         anchors.fill: parent
-        radius: Theme.r(4)
-        color: root.pieces.length ? root.block : Theme.c.sunken
-        border.width: 1
-        border.color: root.pieces.length ? Qt.darker(root.block, 1.7) : Theme.c.accent
-        antialiasing: false
-        Rectangle {
-            visible: root.pieces.length > 0
-            x: 1
-            y: 1
-            width: parent.width - 3
-            height: Math.max(1, Math.round(parent.height / 12))
-            color: Qt.lighter(root.block, 1.45)
-        }
+        block: root.pieces.length ? root.block : Theme.c.accent
     }
     Loader {
         active: root.tile
@@ -66,8 +55,8 @@ Item {
         sourceComponent: PixelGlyph {
             set: Theme.world.glyphs
             name: "app_" + root.kind
-            cell: Math.max(1, Math.floor(root.width / 12))
-            color: root.pieces.length ? (root.block.hslLightness > 0.55 ? "#15122b" : "#ffffff") : Theme.c.accent
+            cell: Glyphs.style(Theme.world.glyphs).smooth ? root.width * frame.fit / 12 : Math.max(1, Math.floor(root.width * frame.fit / 12))
+            color: frame.ink
         }
     }
 }

@@ -7,7 +7,8 @@ import qs.components
 import qs.services as Svc // bare State would be QtQuick's State type
 
 // Workspaces as coffee beans on a roast scale: empty outline, occupied medium roast, focused dark roast.
-// A world with pieces (falling blocks) shows each as a four-cell piece instead: empty ones as ghosts.
+// A world with a pip shows its own marker instead: "piece" a four-cell falling piece (empty ones as ghosts),
+// anything else WorldPip.qml.
 // Sugar cubes: the apps on a table sit beside its bean as small icons. Hover a bean to peek at that table live.
 // Each screen's bar shows the ten its monitor is on (1–10 on the laptop, 11–20 on the second; hyprland.lua).
 Row {
@@ -144,7 +145,7 @@ Row {
 
             // a falling-blocks world stacks pieces instead: the focused one drops in a row at a time
             BlockPiece {
-                visible: Theme.world.pieces.length > 0
+                visible: Theme.world.pip === "piece"
                 x: 4
                 y: Math.round((parent.height - height) / 2)
                 kind: tap.index
@@ -156,15 +157,24 @@ Row {
                 Connections {
                     target: tap
                     function onFocusedChanged(): void {
-                        if (tap.focused && Theme.world.pieces.length > 0)
+                        if (tap.focused && Theme.world.pip === "piece")
                             land.restart();
                     }
                 }
                 Anim { id: land; target: fall; property: "y"; from: -8; to: 0; duration: Theme.anim.normal }
             }
 
+            WorldPip {
+                visible: Theme.world.pip !== "" && Theme.world.pip !== "piece"
+                x: 3
+                anchors.verticalCenter: parent.verticalCenter
+                kind: Theme.world.pip
+                focused: tap.focused
+                occupied: tap.occupied
+            }
+
             CoffeeIcon {
-                visible: Theme.world.pieces.length === 0
+                visible: Theme.world.pip === ""
                 x: 4
                 anchors.verticalCenter: parent.verticalCenter
                 name: "bean"

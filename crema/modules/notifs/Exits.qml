@@ -1,0 +1,177 @@
+import QtQuick
+import qs.theme
+import qs.components
+
+// How a ticket leaves in each theme world (Theme.world.signature): the order tickets' remove transition.
+// Each moves the Ticket's own exit properties (clearing, squash, stretch, ox, fall, slide, spin). Every
+// one ends inside the 280 ms ceiling; Less motion (Theme.pace 0) makes the pauses and moves instant.
+QtObject {
+    id: root
+
+    function pick(sig: string): Transition {
+        return ({ lineclear: lineClear, rain: rainOut, bump: bump, mine: mine, capture: capture, chomp: chomp, dash: dash,
+            derez: derez, flicker: flicker, portal: portal, jump: jump, compact: compact })[sig] ?? slideOut;
+    }
+
+    // the house: slides right and fades
+    readonly property Transition slideOut: Transition {
+        ParallelAnimation {
+            Anim { property: "opacity"; to: 0; duration: Theme.anim.fast; easing.bezierCurve: Theme.anim.exit }
+            Anim { property: "x"; to: 24; duration: Theme.anim.fast; easing.bezierCurve: Theme.anim.exit }
+        }
+    }
+    // Green rain: the ticket drops a line like falling code and flickers out, a screen losing signal
+    readonly property Transition rainOut: Transition {
+        ParallelAnimation {
+            Anim { property: "fall"; to: 18; duration: Theme.anim.fast * 2; easing.bezierCurve: Theme.anim.exit }
+            SequentialAnimation {
+                PropertyAction { property: "opacity"; value: 0.35 }
+                PauseAnimation { duration: Theme.pace * 50 }
+                PropertyAction { property: "opacity"; value: 0.85 }
+                PauseAnimation { duration: Theme.pace * 50 }
+                PropertyAction { property: "opacity"; value: 0.2 }
+                PauseAnimation { duration: Theme.pace * 70 }
+                PropertyAction { property: "opacity"; value: 0 }
+            }
+        }
+    }
+    // Falling blocks: the ticket blinks lit twice like a completed row, squashes flat in steps, gone (LineClear)
+    readonly property Transition lineClear: Transition {
+        SequentialAnimation {
+            PropertyAction { property: "clearing"; value: 1 }
+            PauseAnimation { duration: Theme.pace * 60 }
+            PropertyAction { property: "clearing"; value: 0.25 }
+            PauseAnimation { duration: Theme.pace * 50 }
+            PropertyAction { property: "clearing"; value: 1 }
+            PauseAnimation { duration: Theme.pace * 60 }
+            Anim { property: "squash"; to: 0; duration: Theme.anim.fast }
+        }
+    }
+    // Overworld: bumped from below, the ticket hops up and then drops out of the level
+    readonly property Transition bump: Transition {
+        SequentialAnimation {
+            NumberAnimation { property: "fall"; to: -12; duration: Theme.pace * 90; easing.type: Easing.OutQuad }
+            ParallelAnimation {
+                NumberAnimation { property: "fall"; to: 70; duration: Theme.pace * 170; easing.type: Easing.InQuad }
+                NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 170; easing.type: Easing.InQuad }
+            }
+        }
+    }
+    // Block by block: struck three times (a shake each), then it breaks into nothing in hard steps
+    readonly property Transition mine: Transition {
+        SequentialAnimation {
+            PropertyAction { property: "spin"; value: -2 }
+            PauseAnimation { duration: Theme.pace * 45 }
+            PropertyAction { property: "spin"; value: 2 }
+            PauseAnimation { duration: Theme.pace * 45 }
+            PropertyAction { property: "spin"; value: -1 }
+            PauseAnimation { duration: Theme.pace * 45 }
+            PropertyAction { property: "spin"; value: 0 }
+            PropertyAction { properties: "squash,stretch"; value: 0.66 }
+            PauseAnimation { duration: Theme.pace * 45 }
+            PropertyAction { properties: "squash,stretch"; value: 0.33 }
+            PauseAnimation { duration: Theme.pace * 45 }
+            PropertyAction { property: "opacity"; value: 0 }
+        }
+    }
+    // Pocket monsters: the ticket shrinks to a point at its right end, wobbling as it goes, and is caught
+    readonly property Transition capture: Transition {
+        SequentialAnimation {
+            PropertyAction { property: "ox"; value: 1 }
+            ParallelAnimation {
+                NumberAnimation { properties: "squash,stretch"; to: 0.05; duration: Theme.pace * 200; easing.type: Easing.InBack }
+                SequentialAnimation {
+                    NumberAnimation { property: "spin"; to: -6; duration: Theme.pace * 60 }
+                    NumberAnimation { property: "spin"; to: 6; duration: Theme.pace * 80 }
+                    NumberAnimation { property: "spin"; to: 0; duration: Theme.pace * 60 }
+                }
+            }
+            PropertyAction { property: "opacity"; value: 0 }
+        }
+    }
+    // Power pellet: eaten from the left a bite at a time, the right end last
+    readonly property Transition chomp: Transition {
+        SequentialAnimation {
+            PropertyAction { property: "ox"; value: 1 }
+            PropertyAction { property: "stretch"; value: 0.75 }
+            PauseAnimation { duration: Theme.pace * 55 }
+            PropertyAction { property: "stretch"; value: 0.5 }
+            PauseAnimation { duration: Theme.pace * 55 }
+            PropertyAction { property: "stretch"; value: 0.25 }
+            PauseAnimation { duration: Theme.pace * 55 }
+            PropertyAction { property: "opacity"; value: 0 }
+        }
+    }
+    // Gotta go roast: a wind-up back, then gone to the right in a streak
+    readonly property Transition dash: Transition {
+        SequentialAnimation {
+            NumberAnimation { property: "slide"; to: -14; duration: Theme.pace * 80; easing.type: Easing.OutQuad }
+            ParallelAnimation {
+                NumberAnimation { property: "slide"; to: 440; duration: Theme.pace * 150; easing.type: Easing.InQuad }
+                NumberAnimation { property: "stretch"; to: 1.3; duration: Theme.pace * 150; easing.type: Easing.InQuad }
+                NumberAnimation { property: "squash"; to: 0.7; duration: Theme.pace * 150; easing.type: Easing.InQuad }
+                NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 150; easing.type: Easing.InQuad }
+            }
+        }
+    }
+    // Light cycle: lit up, it collapses to an upright line of light and the line goes out
+    readonly property Transition derez: Transition {
+        SequentialAnimation {
+            PropertyAction { property: "clearing"; value: 1 }
+            PauseAnimation { duration: Theme.pace * 40 }
+            NumberAnimation { property: "stretch"; to: 0.02; duration: Theme.pace * 120; easing.type: Easing.InQuad }
+            NumberAnimation { property: "squash"; to: 0; duration: Theme.pace * 70; easing.type: Easing.InQuad }
+            PropertyAction { property: "opacity"; value: 0 }
+        }
+    }
+    // Neon rain: it flickers out like a tube giving up, never quite steady, then dark
+    readonly property Transition flicker: Transition {
+        SequentialAnimation {
+            PropertyAction { property: "opacity"; value: 0.15 }
+            PauseAnimation { duration: Theme.pace * 50 }
+            PropertyAction { property: "opacity"; value: 0.9 }
+            PauseAnimation { duration: Theme.pace * 40 }
+            PropertyAction { property: "opacity"; value: 0.05 }
+            PauseAnimation { duration: Theme.pace * 60 }
+            PropertyAction { property: "opacity"; value: 0.55 }
+            PauseAnimation { duration: Theme.pace * 40 }
+            PropertyAction { property: "opacity"; value: 0 }
+        }
+    }
+    // Test chamber: it steps left through a portal, swallowed from its left edge
+    readonly property Transition portal: Transition {
+        SequentialAnimation {
+            PropertyAction { property: "ox"; value: 0 }
+            ParallelAnimation {
+                NumberAnimation { property: "stretch"; to: 0; duration: Theme.pace * 200; easing.type: Easing.InQuad }
+                NumberAnimation { property: "slide"; to: -12; duration: Theme.pace * 200; easing.type: Easing.InQuad }
+                NumberAnimation { property: "squash"; to: 0.85; duration: Theme.pace * 200; easing.type: Easing.InQuad }
+            }
+            PropertyAction { property: "opacity"; value: 0 }
+        }
+    }
+    // Eighty-eight: it picks up speed to the right and, at the top of it, goes in a white flash
+    readonly property Transition jump: Transition {
+        SequentialAnimation {
+            NumberAnimation { property: "slide"; to: 90; duration: Theme.pace * 170; easing.type: Easing.InCubic }
+            PropertyAction { property: "clearing"; value: 1 }
+            PauseAnimation { duration: Theme.pace * 50 }
+            PropertyAction { property: "opacity"; value: 0 }
+        }
+    }
+    // Trash planet: crushed flat, then from the sides into a cube, which drops out of sight
+    readonly property Transition compact: Transition {
+        SequentialAnimation {
+            PropertyAction { property: "squash"; value: 0.6 }
+            PauseAnimation { duration: Theme.pace * 50 }
+            PropertyAction { property: "squash"; value: 0.35 }
+            PauseAnimation { duration: Theme.pace * 50 }
+            PropertyAction { property: "stretch"; value: 0.3 }
+            PauseAnimation { duration: Theme.pace * 50 }
+            ParallelAnimation {
+                NumberAnimation { property: "fall"; to: 40; duration: Theme.pace * 110; easing.type: Easing.InQuad }
+                NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 110; easing.type: Easing.InQuad }
+            }
+        }
+    }
+}

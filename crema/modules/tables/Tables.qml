@@ -98,12 +98,14 @@ Scope {
                 }
 
                 Grid {
+                    id: tableGrid
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: -12
                     columns: win.cols
                     columnSpacing: 48
                     rowSpacing: 40
                     scale: 0.97 + 0.03 * root.p
+                    transform: Arrive { p: root.p; w: tableGrid.width; h: tableGrid.height }
 
                     Repeater {
                         id: tableRep

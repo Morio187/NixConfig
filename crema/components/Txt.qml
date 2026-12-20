@@ -11,6 +11,8 @@ Text {
     font.features: display ? { "lnum": 1, "tnum": 1 } : {}
     font.capitalization: display && Theme.world.caps ? Font.AllUppercase : Font.MixedCase
     font.letterSpacing: display ? Theme.world.track : 0
+    font.italic: display && Theme.world.slant
+    font.weight: display && Theme.world.weight ? Theme.world.weight : Font.Normal
     renderType: Text.QtRendering
     elide: Text.ElideRight
 

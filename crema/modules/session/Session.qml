@@ -186,7 +186,10 @@ Scope {
             height: heading.height + 14 + root.tileH + 2 * root.trayPad - 4 + (slip.visible ? slip.height + 18 : 0)
             opacity: root.p
             scale: 0.97 + 0.03 * root.p
-            transform: Translate { y: (1 - root.p) * 6 }
+            transform: [
+                Translate { y: (1 - root.p) * 6 },
+                Arrive { p: root.p; w: tray.width; h: tray.height }
+            ]
 
             MouseArea { anchors.fill: parent }
 

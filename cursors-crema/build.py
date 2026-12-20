@@ -248,11 +248,14 @@ def build(out):
                 os.symlink(names[0], link)
 
 
-# ---- pixel worlds: crema-blocks-* (Falling blocks) and crema-rain-* (Green rain) ----
-# Drawn on a 12x12 cell grid and painted straight into pixels at whole cells (2, 3, 4 or 6 px), so
-# they stay hard-edged at every size. Cells: . clear, O outline, F fill, A accent, L light, D dim,
-# 0-6 the seven piece colours. Blocks cast a hard one-cell shadow; rain by night draws every cell with
-# a dimmer bottom pixel row, a scanline; by day it is plain printout ink.
+# ---- pixel worlds: crema-<world>-latte / -espresso, one set per café world with its own cursor ----
+# blocks (Falling blocks), rain (Green rain), overworld (Mushroom kingdom), voxel (Blocks), handheld (Pocket),
+# maze (Power pellet), rings (Blue blur), cycle (Light cycle), neon (Neon rain), lab (Test chamber),
+# flux (Eighty-eight), scrap (Trash planet). Drawn on a 12x12 cell grid and painted straight into pixels at whole
+# cells (2, 3, 4 or 6 px), so they stay hard-edged at every size. Cells: . clear, O outline, F fill, A accent,
+# L light, D dim, 0-6 the world's piece colours. KITS says which drawings a world uses and how it paints:
+# shadow, a hard one-cell drop shadow; lit, a lighter top pixel row on piece cells; rain by night draws every
+# cell with a dimmer bottom pixel row, a scanline; by day it is plain printout ink.
 
 PIXEL_SIZES = [24, 36, 48, 72]
 N = 12
@@ -262,6 +265,38 @@ PIXEL_THEMES = {
     "crema-blocks-espresso": dict(world="blocks", O="#ecebff", F="#15122b", A="#b48cff", L="#ffffff", D="#3b2d6b"),
     "crema-rain-latte": dict(world="rain", O="#18251c", F="#f3f6ec", A="#1d6b34", L="#18251c", D="#b9d9bf"),
     "crema-rain-espresso": dict(world="rain", scan=True, O="#5cff84", F="#040b06", A="#5cff84", L="#c8ffd3", D="#1f7a3c"),
+    "crema-overworld-latte": dict(world="overworld", O="#2a1a12", F="#ffffff", A="#b52e1a", L="#fff4c8", D="#f2b8a8"),
+    "crema-overworld-espresso": dict(world="overworld", O="#f2eee0", F="#0e1630", A="#f5b324", L="#ffe6a0", D="#4a3a10"),
+    "crema-voxel-latte": dict(world="voxel", O="#1c1c1c", F="#f2f2f2", A="#235412", L="#ffffff", D="#9fc48c"),
+    "crema-voxel-espresso": dict(world="voxel", O="#f0f0f0", F="#1e1e1e", A="#7fd65a", L="#ffffff", D="#2e4a22"),
+    "crema-handheld-latte": dict(world="handheld", O="#202030", F="#fbfaf4", A="#bf2a24", L="#ffffff", D="#f6c8bc"),
+    "crema-handheld-espresso": dict(world="handheld", O="#f4f2e8", F="#141a34", A="#ffd23a", L="#fff0a8", D="#4a3e0c"),
+    "crema-maze-latte": dict(world="maze", O="#10102a", F="#f4f2ea", A="#1f2fc8", L="#ffffff", D="#c0c6f4"),
+    "crema-maze-espresso": dict(world="maze", O="#f2f2ff", F="#05050f", A="#ffd400", L="#ffe680", D="#3a3200"),
+    "crema-rings-latte": dict(world="rings", O="#0e1a3a", F="#eef3ff", A="#1a4fd8", L="#ffffff", D="#b8ccfa"),
+    "crema-rings-espresso": dict(world="rings", O="#eef2ff", F="#0a1030", A="#ffc62a", L="#ffe9a0", D="#3e3410"),
+    "crema-cycle-latte": dict(world="cycle", O="#06141c", F="#ffffff", A="#006a84", L="#00a8cc", D="#b6e2ec"),
+    "crema-cycle-espresso": dict(world="cycle", O="#e4fbff", F="#03070b", A="#3ae4ff", L="#ffffff", D="#0a3a44"),
+    "crema-neon-latte": dict(world="neon", O="#17121f", F="#ffffff", A="#b0145e", L="#ff4fa3", D="#f2c0d8"),
+    "crema-neon-espresso": dict(world="neon", O="#f1ecff", F="#0a0916", A="#ff4fa3", L="#ffd0e8", D="#4a1230"),
+    "crema-lab-latte": dict(world="lab", O="#1b1f24", F="#ffffff", A="#1460c8", L="#ffffff", D="#c4d8f4"),
+    "crema-lab-espresso": dict(world="lab", O="#eef1f4", F="#16191d", A="#ff9a2e", L="#ffe2c0", D="#4a2e0c"),
+    "crema-flux-latte": dict(world="flux", O="#14171b", F="#eef0f2", A="#a8420a", L="#ffffff", D="#3a2a20"),
+    "crema-flux-espresso": dict(world="flux", O="#eceef1", F="#1a1c20", A="#ff8a1e", L="#ffd8a8", D="#2a1a10"),
+    "crema-scrap-latte": dict(world="scrap", O="#2a2116", F="#fff8e8", A="#94400f", L="#ffffff", D="#ecc8a8"),
+    "crema-scrap-espresso": dict(world="scrap", O="#f0e8d8", F="#1c1914", A="#e8954a", L="#ffe0b8", D="#4a2c12"),
+}
+# each world's piece colours (Themes.js pieces), for cells 0-6
+WORLD_PIECES = {
+    "overworld": ["#f5b324", "#c4321c", "#2f9a3a", "#4a8ef0", "#f4e2c0", "#e86a1e", "#8a5cd0"],
+    "voxel": ["#5a9a34", "#8a5a3a", "#8a8a8a", "#3e66d8", "#a07a48", "#3fc8c0", "#c8281e"],
+    "maze": ["#ff3b3b", "#ff9ad8", "#3ae0f0", "#ffa83a", "#ffd400", "#2a3ae8"],
+    "rings": ["#ffc62a", "#2a5cf0", "#e8302a", "#2fbf5a", "#ff8a2a", "#9a5cf0", "#22c8e0"],
+    "cycle": ["#3ae4ff", "#ff8a1e", "#f4f4f4", "#2a6cff", "#ffd23a", "#ff4a8a", "#5ce08a"],
+    "neon": ["#ff4fa3", "#2ee6e6", "#ffb23a", "#9a6aff", "#ff5a3a", "#5aff9a"],
+    "lab": ["#ff9a2e", "#3aa0ff", "#e8ecef", "#5a626c", "#ffd23a", "#c8d0d8"],
+    "flux": ["#ff8a1e", "#ff3b2a", "#4aff6a", "#ffb000", "#c8ccd2", "#3a8aff"],
+    "scrap": ["#c8642a", "#e0b030", "#8ad06a", "#7a6a50", "#a8a090", "#5a8aa8"],
 }
 
 def g(*rows):
@@ -345,6 +380,204 @@ def rain_text(f, frames):
     """Text: the terminal's block caret, solid then hollow, like a prompt waiting for a key."""
     return CARET if f == 0 else put(CARET, [(r, c) for r in range(1, 11) for c in range(4, 8)], "D")
 
+BLANK = ["." * N] * N
+
+def box(m, r0, c0, r1, c1, fill, edge="O"):
+    """An outlined rectangle, rows r0-r1 and columns c0-c1 inclusive, filled inside."""
+    rim = [(r, c) for r in range(r0, r1 + 1) for c in range(c0, c1 + 1) if r in (r0, r1) or c in (c0, c1)]
+    return put(put(m, rim, edge), [(r, c) for r in range(r0 + 1, r1) for c in range(c0 + 1, c1)], fill)
+
+def blob(m, cells, ch):
+    """Cells in one colour with an outline on every clear cell around them, so they read on any background."""
+    m = put(m, cells, ch)
+    rim = [(r + dr, c + dc) for r, c in cells for dr in (-1, 0, 1) for dc in (-1, 0, 1)]
+    return put(m, [(r, c) for r, c in rim if 0 <= r < N and 0 <= c < N and m[r][c] == "."], "O")
+
+def coin(m, y, c0, thin=False):
+    """A coin four rows tall from row y, edge-on when thin (half turned)."""
+    if thin:
+        return box(m, y, c0 + 1, y + 4, c0 + 3, "0")
+    return put(box(m, y, c0, y + 4, c0 + 3, "0"), [(y + 1, c0 + 1)], "L")
+
+def overworld_wait(f, frames):
+    """A riveted gold block is bumped from below; a coin hops out, turns once at the top and drops back in."""
+    top, y, thin = [(6, None, 0), (5, 1, 0), (6, 0, 0), (6, 0, 1), (6, 1, 0), (6, None, 0)][f]
+    m = BLANK if y is None else coin(BLANK, y, 4, thin)
+    m = box(m, top, 2, top + 5, 9, "0")
+    m = put(m, [(top + 1, c) for c in range(4, 8)], "L")
+    return put(m, [(top + 1, 3), (top + 1, 8), (top + 4, 3), (top + 4, 8)], "O")
+
+def overworld_progress(f, frames):
+    """The arrow with a coin beside it, turning."""
+    return coin(ARROW, 7, 8, f % 2 == 1)
+
+CRACKS = [[], [(5, 5), (6, 6)], [(4, 4), (7, 7), (5, 7)], [(3, 3), (8, 8), (4, 8), (7, 4)], [(8, 3), (3, 8), (9, 7), (2, 5)]]
+
+def voxel_wait(f, frames):
+    """A grass-topped cube cracks from the middle out, a stage a frame, then breaks into four pieces."""
+    if f == len(CRACKS):
+        m = box(box(BLANK, 0, 0, 2, 2, "0"), 0, 9, 2, 11, "0")
+        return box(box(m, 9, 0, 11, 2, "1"), 9, 9, 11, 11, "1")
+    m = put(box(BLANK, 1, 1, 10, 10, "1"), [(r, c) for r in (2, 3) for c in range(2, 10)], "0")
+    return put(m, [cell for stage in CRACKS[:f + 1] for cell in stage], "O")
+
+def voxel_progress(f, frames):
+    """The arrow with a small cube beside it, a crack showing and going."""
+    m = put(box(ARROW, 8, 8, 11, 11, "1"), [(9, 9), (9, 10)], "0")
+    return put(m, [(10, 10)], "O") if f % 2 else m
+
+# a menu's selection triangle, pointing at what it picks
+MENU = g("O...........", "OO..........", "OAO.........", "OAAO........", "OAAAO.......", "OAAAAO......",
+         "OAAAO.......", "OAAO........", "OAO.........", "OO..........", "O...........", "............")
+LINES = [[], [(3, 2, 4)], [(3, 2, 8)], [(3, 2, 8), (5, 2, 5)], [(3, 2, 8), (5, 2, 8)], [(3, 2, 8), (5, 2, 8), (7, 2, 5)]]
+
+def handheld_wait(f, frames):
+    """A dialog box types its lines out, then a down triangle blinks for the next page."""
+    m = put(box(BLANK, 1, 0, 10, 11, "F"), [(1, 0), (1, 11), (10, 0), (10, 11)], ".")
+    for r, c0, c1 in LINES[min(f, 5)]:
+        m = put(m, [(r, c) for c in range(c0, c1 + 1)], "O")
+    return put(m, [(7, 8), (7, 9), (7, 10), (8, 9)], "A") if f == 6 else m
+
+def handheld_progress(f, frames):
+    """The arrow with the next-page triangle blinking beside it."""
+    return blob(ARROW, [(8, 9), (8, 10), (8, 11), (9, 10)], "A") if f % 2 == 0 else ARROW
+
+PELLETS = [(5, 1), (5, 3), (5, 5), (5, 7)]
+POWER = [(4, 9), (5, 8), (5, 9), (5, 10), (6, 9)]
+
+def maze_wait(f, frames):
+    """A corridor between two walls: the dots go one by one from the left, the big one at the end blinks."""
+    m = box(BLANK, 1, 0, 9, 11, "F")
+    m = put(m, [(r, c) for r in (2, 8) for c in range(1, 11)], "5")
+    m = put(m, PELLETS[f:], "A")
+    return put(m, POWER, "A") if f % 2 == 0 else m
+
+def maze_progress(f, frames):
+    """The arrow with a big dot blinking beside it."""
+    return blob(ARROW, [(9, 10), (10, 9), (10, 10), (10, 11), (11, 10)], "A" if f % 2 == 0 else "D")
+
+def ring(w):
+    """A gold ring w cells across and ten tall, on the 12-cell grid: narrower as it turns edge-on."""
+    a, b, t = w / 2, 5.0, 1.7
+    def inside(r, c, a, b):
+        return a > 0 and b > 0 and ((c - 5.5) / a) ** 2 + ((r - 5.5) / b) ** 2 <= 1
+    cells = [(r, c) for r in range(N) for c in range(N) if inside(r, c, a, b) and not inside(r, c, a - t, b - t)]
+    m = blob(BLANK, cells, "0")
+    return put(m, [(r, c) for r, c in cells if r <= 3 and c <= 5], "L")
+
+RINGS = [ring(w) for w in (10, 6, 2, 6)]
+
+def rings_wait(f, frames):
+    """A gold ring spinning on its axis: full face, half, edge-on, half."""
+    return RINGS[f % 4]
+
+def rings_progress(f, frames):
+    """The arrow with a small ring beside it, face-on then edge-on."""
+    cells = [(8, 10), (9, 9), (9, 11), (10, 10)] if f % 2 == 0 else [(8, 10), (9, 10), (10, 10)]
+    return blob(ARROW, cells, "0")
+
+def recolour(m, a, b):
+    return [r.replace(a, b) for r in m]
+
+# the light cycle's loop: just inside the rim of the 12x12 square, walked clockwise from its top left corner
+LOOP = [(1, c) for c in range(1, 11)] + [(r, 10) for r in range(2, 11)] + [(10, c) for c in range(9, 0, -1)] + [(r, 1) for r in range(9, 1, -1)]
+
+def cycle_wait(f, frames):
+    """A light cycle runs the rim of a dark square: a white head, its trail fading out behind it."""
+    m = box(BLANK, 0, 0, 11, 11, "F")
+    h = f * 4
+    m = put(m, [LOOP[(h - i) % len(LOOP)] for i in range(5, 12)], "D")
+    m = put(m, [LOOP[(h - i) % len(LOOP)] for i in range(1, 5)], "A")
+    return put(m, [LOOP[h % len(LOOP)]], "L")
+
+SMALL_LOOP = [(8, 9), (8, 10), (8, 11), (9, 11), (10, 11), (10, 10), (10, 9), (9, 9)]
+
+def cycle_progress(f, frames):
+    """The trail-drawn arrow with a tiny loop beside it, a light running round it."""
+    m = put(recolour(ARROW, "O", "A"), SMALL_LOOP, "D")
+    return put(m, [SMALL_LOOP[f % 8]], "L")
+
+UMBRELLA = [(2, c) for c in range(4, 8)] + [(3, c) for c in range(3, 9)] + [(4, c) for c in range(2, 10)] + [(5, c) for c in range(2, 10, 2)]
+HANDLE = [(r, 6) for r in range(5, 10)] + [(10, 5), (9, 4)]
+
+def neon_wait(f, frames):
+    """A neon umbrella in the rain: drops run past it, a column at a time, and drip off its edge."""
+    m = blob(BLANK, UMBRELLA + HANDLE, "A")
+    for col, off in ((0, 0), (11, 3), (1, 5)):
+        r = (off + 2 * f) % 12
+        m = put(m, [(r, col), ((r + 1) % 12, col)], "1")
+    return put(m, [(6 + f % 3, 2), (6 + (f + 1) % 3, 9)], "1")
+
+def neon_progress(f, frames):
+    """A tube-pink arrow with a small sign beside it, flickering."""
+    return blob(recolour(ARROW, "F", "A"), [(r, c) for r in (9, 10) for c in (9, 10, 11)], "L" if f % 3 else "D")
+
+def portal(m, c0, ch):
+    """An upright oval ring three cells wide, rows 2-9."""
+    return put(m, [(2, c0 + 1), (9, c0 + 1)] + [(r, c) for r in range(3, 9) for c in (c0, c0 + 2)], ch)
+
+def lab_wait(f, frames):
+    """A cube leaves the orange portal on the left, slides across and goes into the blue one on the right."""
+    m = portal(portal(BLANK, 0, "0"), 9, "1")
+    m = put(m, [(r, c) for r in range(3, 9) for c in (1, 10)], "O")
+    x = [2, 3, 5, 7, 8, None][f]
+    return m if x is None else box(m, 5, x, 6, x + 1, "F", "O") if x in (2, 8) else box(m, 4, x - 1, 7, x + 2, "F")
+
+def lab_progress(f, frames):
+    """The arrow with an orange and a blue portal beside it, lit in turn."""
+    m = put(ARROW, [(r, 9) for r in (8, 9, 10)], "0" if f % 2 == 0 else "O")
+    return put(m, [(r, 11) for r in (8, 9, 10)], "1" if f % 2 else "O")
+
+DIGITS = {"6": ["###", "#..", "###", "#.#", "###"], "7": ["###", "..#", "..#", "..#", "..#"], "8": ["###", "#.#", "###", "#.#", "###"]}
+
+def flux_wait(f, frames):
+    """A dashboard counter rolls 86, 87, 88; at 88 the digits go white for a beat."""
+    m = box(BLANK, 2, 0, 9, 11, "F")
+    m = put(m, [(r, c) for r in range(3, 9) for c in range(1, 11)], "D")
+    text = ["86", "87", "88", "88"][f]
+    for i, ch in enumerate(text):
+        m = put(m, [(3 + r, 2 + 5 * i + c) for r in range(5) for c in range(3) if DIGITS[ch][r][c] == "#"], "L" if f == 3 else "1")
+    return m
+
+def flux_progress(f, frames):
+    """The arrow trailing two burning tyre tracks that flicker."""
+    a = "0" if f % 2 == 0 else "1"
+    return put(ARROW, [(10, c) for c in range(7, 12, 2 - f % 2)] + [(11, c) for c in range(8, 12, 2)], a)
+
+SPROUT = [(3, 5), (4, 5), (2, 4), (2, 3), (3, 6), (2, 7)]
+
+def scrap_wait(f, frames):
+    """A load of scrap is crushed flat, then from the sides into a cube, and a green sprout comes up from it."""
+    r0, c0, c1 = [(2, 1, 10), (5, 1, 10), (6, 3, 8), (7, 4, 8), (7, 4, 8), (7, 4, 8)][f]
+    m = box(BLANK, r0, c0, 11, c1, "0")
+    m = put(m, [(r, c) for r in range(r0 + 2, 11, 2) for c in range(c0 + 1, c1)], "3")
+    return blob(m, SPROUT[:2 * (f - 3)], "2") if f > 3 else m
+
+def scrap_progress(f, frames):
+    """A rust arrow with a sprout beside it, one leaf and then two."""
+    m = recolour(ARROW, "F", "0")
+    return blob(m, [(11, 10), (10, 10), (9, 9)] + ([(9, 11)] if f % 2 else []), "2")
+
+def still(m):
+    return lambda f, n: m
+
+# per world: arrow, hand (grid, hotspot), text, wait and progress as (draw, frames, delay ms), and how it paints
+KITS = {
+    "blocks": dict(arrow=ARROW_WELL, text=(still(BEAM), 1, 0), wait=(blocks_wait, 8, 110),
+                   progress=(blocks_progress, 7, 200), shadow=True, lit=True),
+    "rain": dict(text=(rain_text, 2, 530), wait=(rain_wait, 10, 90), progress=(rain_progress, 2, 530)),
+    "overworld": dict(wait=(overworld_wait, 6, 120), progress=(overworld_progress, 2, 260), shadow=True),
+    "voxel": dict(wait=(voxel_wait, 6, 120), progress=(voxel_progress, 2, 300), shadow=True, lit=True),
+    "handheld": dict(hand=(MENU, (5.5, 5.5)), wait=(handheld_wait, 8, 130), progress=(handheld_progress, 2, 400)),
+    "maze": dict(wait=(maze_wait, 6, 140), progress=(maze_progress, 2, 280), shadow=True),
+    "rings": dict(wait=(rings_wait, 4, 90), progress=(rings_progress, 2, 180), shadow=True),
+    "cycle": dict(arrow=recolour(ARROW, "O", "A"), wait=(cycle_wait, 9, 60), progress=(cycle_progress, 8, 80)),
+    "neon": dict(arrow=recolour(ARROW, "F", "A"), wait=(neon_wait, 6, 100), progress=(neon_progress, 3, 160)),
+    "lab": dict(wait=(lab_wait, 6, 140), progress=(lab_progress, 2, 300)),
+    "flux": dict(wait=(flux_wait, 4, 260), progress=(flux_progress, 2, 120), shadow=True),
+    "scrap": dict(arrow=recolour(ARROW, "F", "0"), wait=(scrap_wait, 6, 170), progress=(scrap_progress, 2, 400), shadow=True),
+}
+
 def hexc(s):
     return tuple(int(s[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
 
@@ -353,8 +586,9 @@ def paint(m, c, k):
     W = (N + 1) * k
     px = [[(0, 0, 0, 0)] * W for _ in range(W)]
     pal = {ch: hexc(c[ch]) for ch in "OFALD"}
-    pal.update({str(i): hexc(p) for i, p in enumerate(PIECES)})
-    if c["world"] == "blocks":
+    kit = KITS[c["world"]]
+    pal.update({str(i): hexc(p) for i, p in enumerate(WORLD_PIECES.get(c["world"], PIECES))})
+    if kit.get("shadow"):
         for r in range(N):
             for col in range(N):
                 if m[r][col] != ".":
@@ -371,23 +605,24 @@ def paint(m, c, k):
                 v = rgba
                 if c.get("scan") and y == k - 1:  # the scanline, on the night screen only
                     v = tuple(int(ch * 0.62) for ch in rgba[:3]) + (255,)
-                elif c["world"] == "blocks" and ch in "0123456" and y == 0 and k >= 3:  # a lit top edge on pieces
+                elif kit.get("lit") and ch in "0123456" and y == 0 and k >= 3:  # a lit top edge on pieces
                     v = tuple(min(255, ch + 70) for ch in rgba[:3]) + (255,)
                 for x in range(k):
                     px[r * k + y][col * k + x] = v
     return W, W, [bytearray(b for p in row for b in (p[0], p[1], p[2], p[3])) for row in px]
 
-# (draw(f, frames) or a grid per world, hotspot in cells, frames, delay ms, names); names as CURSORS above
+# (draw(f, frames), hotspot in cells, frames, delay ms, names); names as CURSORS above
 def pixel_cursors(world):
-    b = world == "blocks"
-    still = lambda m: (lambda f, n: m)
+    kit = KITS[world]
+    hand, hot = kit.get("hand", (HAND, (4.5, 0)))
+    text, tn, td = kit.get("text", (still(BEAM), 1, 0))
     return [
-        (still(ARROW_WELL if b else ARROW), (0, 0), 1, 0, CURSORS[0][3]),
-        (still(HAND), (4.5, 0), 1, 0, CURSORS[1][3]),
-        (still(BEAM) if b else rain_text, (5.5, 6), 1 if b else 2, 0 if b else 530, CURSORS[2][3]),
-        (still(rot(BEAM)) if b else (lambda f, n: rot(rain_text(f, n))), (6, 5.5), 1 if b else 2, 0 if b else 530, CURSORS[3][3]),
-        (blocks_wait if b else rain_wait, (6, 6), 8 if b else 10, 110 if b else 90, CURSORS[4][3]),
-        (blocks_progress if b else rain_progress, (0, 0), 7 if b else 2, 200 if b else 530, CURSORS[5][3]),
+        (still(kit.get("arrow", ARROW)), (0, 0), 1, 0, CURSORS[0][3]),
+        (still(hand), hot, 1, 0, CURSORS[1][3]),
+        (text, (5.5, 6), tn, td, CURSORS[2][3]),
+        (lambda f, n: rot(text(f, n)), (6, 5.5), tn, td, CURSORS[3][3]),
+        (kit["wait"][0], (6, 6), kit["wait"][1], kit["wait"][2], CURSORS[4][3]),
+        (kit["progress"][0], (0, 0), kit["progress"][1], kit["progress"][2], CURSORS[5][3]),
         (still(EW), (6, 6), 1, 0, CURSORS[6][3]),
         (still(rot(EW)), (6, 6), 1, 0, CURSORS[7][3]),
         (still(NWSE), (6, 6), 1, 0, CURSORS[8][3]),

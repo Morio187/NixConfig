@@ -60,7 +60,7 @@ Item {
         sourceComponent: PixelGlyph {
             set: Theme.world.glyphs
             name: "cafe_" + root.name
-            cell: Math.max(2, Math.round(root.size / 10))
+            cell: Glyphs.style(Theme.world.glyphs).smooth ? root.size / 9 : Math.max(2, Math.round(root.size / 10))
             color: root.color
         }
     }

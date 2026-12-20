@@ -15,6 +15,12 @@ Rectangle {
         anchors.fill: parent
         anchors.margins: parent.border.width + parent.radius / 3
     }
+    Trim {
+        anchors.fill: parent
+        strong: parent.strong
+        radius: parent.radius
+        edge: parent.border.width
+    }
     Bevel {
         visible: Theme.world.bevel
         anchors.fill: parent

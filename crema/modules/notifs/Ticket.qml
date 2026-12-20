@@ -28,24 +28,40 @@ Item {
     property bool replying: false
     property bool gone: false // torn or clicked: the hover no longer keeps it
     property int under: 0 // tickets from the same app clipped behind this one
-    // the signature exits (the view's remove transition): Falling blocks' row clear (LineClear), Green rain's drop
+    // the signature exits (the view's remove transition, Exits.qml): Falling blocks' row clear (LineClear),
+    // Green rain's drop, and the other worlds' moves, all on these: squash/stretch scale about (ox, middle),
+    // fall and slide move, spin turns about the centre
     property real clearing: 0
     property real squash: 1
+    property real stretch: 1
+    property real ox: 0.5
     property real fall: 0
+    property real slide: 0
+    property real spin: 0
     transform: [
         Scale {
+            origin.x: root.width * root.ox
             origin.y: root.height / 2
+            xScale: root.stretch
             yScale: root.squash
         },
-        Translate { y: root.fall }
+        Rotation {
+            origin.x: root.width / 2
+            origin.y: root.height / 2
+            angle: root.spin
+        },
+        Translate {
+            x: root.slide
+            y: root.fall
+        }
     ]
     signal unclip
     readonly property bool halftone: !!order?.image
     // The pointer (or a drag) keeps the ticket on screen; the stack reads this.
     readonly property bool holding: !gone && (hover.hovered || drag.active || grace.running || replying)
     readonly property color mark: critical ? Theme.c.cherry : Theme.c.accent
-    readonly property string edge: Theme.world.edge // zig, crenel (square teeth) or tractor (straight)
-    readonly property int teeth: edge === "tractor" ? 0 : 6
+    readonly property string edge: Theme.world.edge // zig, crenel (square teeth), tractor or straight (no teeth)
+    readonly property int teeth: edge === "tractor" || edge === "straight" ? 0 : 6
     readonly property int join: Theme.world.round > 0 ? ShapePath.RoundJoin : ShapePath.MiterJoin
     // 0 = still inside the printer, 1 = fully out.
     property real feed: 0
@@ -61,10 +77,12 @@ Item {
     }
     // One tooth from the current point to x1 along an end at `base`, its tip at `tip`: a zigzag or a square crenel.
     function tooth(x1: real, tip: real, base: real, mid: real): string {
-        return edge === "crenel" ? ` V${tip} H${mid} V${base} H${x1}` : ` L${mid} ${tip} L${x1} ${base}`;
+        return teeth === 0 ? ` H${x1}` : edge === "crenel" ? ` V${tip} H${mid} V${base} H${x1}` : ` L${mid} ${tip} L${x1} ${base}`;
     }
     // Receipt outline: zigzag at both ends (torn on the tear bar), inset 1px so the stroke is not clipped.
     function outline(w: real, h: real): string {
+        if (teeth === 0) // a plain cut: one segment a side, so the stroke has no seams
+            return `M1 1 H${w - 1} V${h - 1} H1 Z`;
         const n = Math.round(w / 12), t = (w - 2) / n, a = 1 + teeth, b = h - 1, z = b - teeth;
         let p = `M1 ${a}`;
         for (let i = 1; i <= n; i++)
@@ -99,8 +117,11 @@ Item {
                 xs.push(w - 1 - j * t / 2);
         xs.push(x0);
         let p = closed ? `M${x0} ${y0} H${x1} V${lv(x1)}` : i === k - 1 ? `M${x1} ${y0} V${lv(x1)}` : `M${x1} ${lv(x1)}`;
-        for (const x of xs.slice(1))
-            p += sq ? ` H${x} V${lv(x)}` : ` L${x} ${zig(x)}`;
+        if (teeth === 0) // a plain cut: the bottom in one segment
+            p += ` H${x0}`;
+        else
+            for (const x of xs.slice(1))
+                p += sq ? ` H${x} V${lv(x)}` : ` L${x} ${zig(x)}`;
         return p + (closed ? " Z" : i === 0 ? ` V${y0}` : "");
     }
     function done(): void {

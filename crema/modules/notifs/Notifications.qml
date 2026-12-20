@@ -104,42 +104,9 @@ Scope {
             displaced: Transition {
                 Anim { property: "y" }
             }
-            remove: Theme.world.signature === "lineclear" ? lineClear : Theme.world.signature === "rain" ? rainOut : slideOut
-            Transition {
-                id: slideOut
-                ParallelAnimation {
-                    Anim { property: "opacity"; to: 0; duration: Theme.anim.fast; easing.bezierCurve: Theme.anim.exit }
-                    Anim { property: "x"; to: 24; duration: Theme.anim.fast; easing.bezierCurve: Theme.anim.exit }
-                }
-            }
-            // Green rain: the ticket drops a line like falling code and flickers out, a screen losing signal
-            Transition {
-                id: rainOut
-                ParallelAnimation {
-                    Anim { property: "fall"; to: 18; duration: Theme.anim.fast * 2; easing.bezierCurve: Theme.anim.exit }
-                    SequentialAnimation {
-                        PropertyAction { property: "opacity"; value: 0.35 }
-                        PauseAnimation { duration: Theme.pace * 50 }
-                        PropertyAction { property: "opacity"; value: 0.85 }
-                        PauseAnimation { duration: Theme.pace * 50 }
-                        PropertyAction { property: "opacity"; value: 0.2 }
-                        PauseAnimation { duration: Theme.pace * 70 }
-                        PropertyAction { property: "opacity"; value: 0 }
-                    }
-                }
-            }
-            // Falling blocks: the ticket blinks lit twice like a completed row, squashes flat in steps, gone (LineClear)
-            Transition {
-                id: lineClear
-                SequentialAnimation {
-                    PropertyAction { property: "clearing"; value: 1 }
-                    PauseAnimation { duration: Theme.pace * 60 }
-                    PropertyAction { property: "clearing"; value: 0.25 }
-                    PauseAnimation { duration: Theme.pace * 50 }
-                    PropertyAction { property: "clearing"; value: 1 }
-                    PauseAnimation { duration: Theme.pace * 60 }
-                    Anim { property: "squash"; to: 0; duration: Theme.anim.fast }
-                }
+            remove: exits.pick(Theme.world.signature)
+            Exits {
+                id: exits
             }
         }
 
