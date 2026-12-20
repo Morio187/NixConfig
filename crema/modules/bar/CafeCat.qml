@@ -258,6 +258,13 @@ Item {
             next();
             return;
         }
+        // still on its feet: it lies down the way a cat does, front first (the chest drops, the rump still up), then the rump
+        if (stand > 0.5 && !stay) {
+            steps = (face < 0 ? [{ d: 220, face: 1, stride: 0, gait: 0 }] : []).concat([{ d: 240, rot: 5, hy: 0.4, stride: 0, gait: 0, tail: 0 }, { d: 320, stand: 0, rot: 0, by: 0, hy: 0, tailUp: 0, sy: 0.97 }, { d: 260, sy: 1, h: 120 }]);
+            at = 0;
+            next();
+            return;
+        }
         dur = Theme.anim.slow;
         linear = false;
         curve = root.pose;

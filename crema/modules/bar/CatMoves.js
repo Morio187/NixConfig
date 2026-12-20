@@ -186,7 +186,9 @@ function go(from, to, pace, p) {
     const f = to < from ? 1 : -1;
     // a crouch before it gets up, then it gathers speed over the first two steps and slows over the last two;
     // the head rides against the body's bob and the tail swings with the steps
-    const s = [{ d: 120, sy: 0.96, by: 0.3, hy: 0.3 }, { d: 140, face: f, stand: 1, tailUp: 1, hy: -1, by: -1.5, gallop: g, gait: g ? 0 : 1, gaitLen: len }];
+    // getting up: a crouch, the front up first (the chest lifts, rump still down), then the rump
+    const s = [{ d: 120, sy: 0.96, by: 0.3, hy: 0.3 }, { d: 180, face: f, stand: 0.55, rot: -5, hy: -1, by: -0.6, tailUp: 1 },
+        { d: 160, stand: 1, rot: 0, by: -1.5, gallop: g, gait: g ? 0 : 1, gaitLen: len }];
     const ramp = i => i === 1 || i === n ? 1.35 : i === 2 || i === n - 1 ? 1.15 : 1;
     for (let i = 1; i <= n; i++) {
         const o = { d: Math.round(d * (n > 3 ? ramp(i) : 1)), e: "lin", bx: from + (to - from) * i / n, by: -1.5 - (i % 2 ? bob : 0),
@@ -198,7 +200,7 @@ function go(from, to, pace, p) {
     s.push({ d: 160, stride: 0, gait: 0, by: -1.5, sx: 1, hy: -1, tail: 0 });
     if (p)
         for (const o of s) {
-            o[p + "x"] = (o.bx ?? (o === s[0] || o === s[1] ? from : to)) + mouthX(f);
+            o[p + "x"] = (o.bx ?? (o === s[0] || o === s[1] || o === s[2] ? from : to)) + mouthX(f);
             o[p + "y"] = 12.5 + o.by;
         }
     if (g)
