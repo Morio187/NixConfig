@@ -89,7 +89,7 @@ Scope {
                             required property int index
                             // Until the first focus event after a reload, Hyprland's focus history stands in.
                             readonly property bool current: Hyprland.activeToplevel ? modelData.activated : modelData.lastIpcObject?.focusHistoryID === 0
-                            readonly property var entry: DesktopEntries.heuristicLookup(modelData.lastIpcObject?.class ?? modelData.wayland?.appId ?? "")
+                            readonly property var entry: DesktopEntries.applications.values && DesktopEntries.heuristicLookup(modelData.lastIpcObject?.class ?? modelData.wayland?.appId ?? "")
 
                             width: root.ticketW
                             height: 236

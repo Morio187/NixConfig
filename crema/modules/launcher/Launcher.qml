@@ -48,7 +48,9 @@ Scope {
 
     // The house blends shelf shows on the apps menu before anything is typed.
     readonly property bool blendsShown: mode === "apps" && field.text === "" && !caseOpen
-    readonly property var blendApps: regulars.blends.map(id => DesktopEntries.byId(id)).filter(e => e)
+    // reads applications too: byId() does not notify, and a reload of the desktop files (a rebuild, an app update)
+    // destroys the old entries, which then showed as an unnamed tile with the fallback glyph
+    readonly property var blendApps: DesktopEntries.applications.values && regulars.blends.map(id => DesktopEntries.byId(id)).filter(e => e)
     property real blendsH: blendsShown ? 86 + Theme.gap : 0
     Behavior on blendsH { Anim { duration: Theme.anim.fast } }
 
