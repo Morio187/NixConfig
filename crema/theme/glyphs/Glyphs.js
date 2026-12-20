@@ -46,6 +46,13 @@ sets.lace = look("blocks", "lace");
 sets.puff = look("blocks", "puff");
 sets.slime = look("blocks", "drip");
 sets.lattice = look("blocks", "lattice");
+// fantasy: Great hall's broad-nib strokes, Dungeon potions' bubbles, Second breakfast's round tiles, Spice
+// harvest's sand, Hero of the wilds' leaves
+sets.nib = look("blocks", "nib");
+sets.bubble = look("blocks", "bubble");
+sets.round = look("blocks", "round");
+sets.grain = look("blocks", "grain");
+sets.leaf = look("blocks", "leaf");
 
 // render styles. smooth: drawn antialiased at any scale; stroke: outline width in cells.
 var styles = {
@@ -70,7 +77,12 @@ var styles = {
     bulb: { smooth: true }, // a dot per cell, big and small by turns: a string of lights
     lace: { smooth: true, stroke: 0.2 }, // a ring per cell: lace, a doily
     puff: { smooth: true }, // overlapping round cells: smoke, a soft ghostly mass
-    lattice: { smooth: true } // strips woven across and down: a pie's lattice crust
+    lattice: { smooth: true }, // strips woven across and down: a pie's lattice crust
+    nib: { smooth: true }, // each run a stroke of a broad nib, its ends cut on the slant: calligraphy
+    bubble: { smooth: true }, // a round bubble per cell with a glint cut out of it
+    round: { smooth: true }, // a soft rounded square per cell: cosy, carved wood
+    grain: { smooth: true }, // each cell a few grains with gaps between: sand
+    leaf: { smooth: true } // each run a leaf, pointed at both ends
 };
 
 var cache = {};
@@ -175,6 +187,31 @@ function shape(set, name) {
                 fill += rect(x, y + 0.3, on(x + 1, y) ? 1 : 0.7, 0.4);
                 if (on(x, y + 1) || !on(x - 1, y) && !on(x + 1, y))
                     fill += rect(x + 0.3, y, 0.4, 1);
+            });
+        else if (kind === "nib")
+            runs.forEach(function (u) { fill += quad([u[0], u[1] + 0.95, u[0] + 0.38, u[1] + 0.05, u[0] + u[2], u[1] + 0.05, u[0] + u[2] - 0.38, u[1] + 0.95]); });
+        else if (kind === "bubble")
+            each(function (x, y) {
+                fill += pill(x + 0.08, y + 0.08, 0.84, 0.84);
+                var gx = x + 0.36, gy = y + 0.36, g = 0.12; // the glint, wound the other way so it cuts a hole
+                fill += "M" + f(gx + g) + " " + f(gy) + "A" + g + " " + g + " 0 1 0 " + f(gx - g) + " " + f(gy) + "A" + g + " " + g + " 0 1 0 " + f(gx + g) + " " + f(gy) + "Z";
+            });
+        else if (kind === "round")
+            each(function (x, y) {
+                var a = x + 0.05, b = y + 0.05, s = 0.9, r = 0.3;
+                fill += "M" + f(a + r) + " " + f(b) + "H" + f(a + s - r) + "A" + r + " " + r + " 0 0 1 " + f(a + s) + " " + f(b + r) + "V" + f(b + s - r)
+                    + "A" + r + " " + r + " 0 0 1 " + f(a + s - r) + " " + f(b + s) + "H" + f(a + r) + "A" + r + " " + r + " 0 0 1 " + f(a) + " " + f(b + s - r)
+                    + "V" + f(b + r) + "A" + r + " " + r + " 0 0 1 " + f(a + r) + " " + f(b) + "Z";
+            });
+        else if (kind === "grain")
+            each(function (x, y) {
+                var miss = (x * 7 + y * 3) % 4; // one grain of the four missing, a different one cell to cell
+                [[0.06, 0.06], [0.54, 0.06], [0.06, 0.54], [0.54, 0.54]].forEach(function (q, i) { if (i !== miss) fill += rect(x + q[0], y + q[1], 0.4, 0.4); });
+            });
+        else if (kind === "leaf")
+            runs.forEach(function (u) {
+                var x0 = u[0] + 0.02, x1 = u[0] + u[2] - 0.02, m = (x0 + x1) / 2, y = u[1];
+                fill += "M" + f(x0) + " " + f(y + 0.5) + "Q" + f(m) + " " + f(y - 0.25) + " " + f(x1) + " " + f(y + 0.5) + "Q" + f(m) + " " + f(y + 1.25) + " " + f(x0) + " " + f(y + 0.5) + "Z";
             });
         else if (kind === "tile")
             each(function (x, y) { fill += rect(x + 0.08, y + 0.08, 0.84, 0.84); });

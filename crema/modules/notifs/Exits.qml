@@ -12,7 +12,8 @@ QtObject {
         return ({ lineclear: lineClear, rain: rainOut, bump: bump, mine: mine, capture: capture, chomp: chomp, dash: dash,
             derez: derez, flicker: flicker, portal: portal, jump: jump, compact: compact,
             lightspeed: lightspeed, choke: choke, beam: beam, floatoff: floatOff, wheeze: wheeze,
-            flip: flipUnder, snap: snap, passthrough: passThrough, trap: trap, curtain: curtain })[sig] ?? slideOut;
+            flip: flipUnder, snap: snap, passthrough: passThrough, trap: trap, curtain: curtain,
+            spell: spell, popbubble: popBubble, smokering: smokeRing, sink: sink, slash: slash })[sig] ?? slideOut;
     }
 
     // the house: slides right and fades
@@ -285,6 +286,68 @@ QtObject {
         SequentialAnimation {
             NumberAnimation { property: "stretch"; to: 0; duration: Theme.pace * 240; easing.type: Easing.InOutQuad }
             PropertyAction { property: "opacity"; value: 0 }
+        }
+    }
+    // Great hall: a gold flash, and it twists away to a point as the spell takes it
+    readonly property Transition spell: Transition {
+        SequentialAnimation {
+            PropertyAction { property: "clearing"; value: 0.7 }
+            ParallelAnimation {
+                NumberAnimation { properties: "squash,stretch"; to: 0.05; duration: Theme.pace * 220; easing.type: Easing.InBack }
+                NumberAnimation { property: "spin"; to: 25; duration: Theme.pace * 220; easing.type: Easing.InQuad }
+                NumberAnimation { property: "clearing"; to: 0; duration: Theme.pace * 220 }
+            }
+            PropertyAction { property: "opacity"; value: 0 }
+        }
+    }
+    // Dungeon potions: it rises like a bubble, wobbling, swells and pops
+    readonly property Transition popBubble: Transition {
+        SequentialAnimation {
+            ParallelAnimation {
+                NumberAnimation { property: "fall"; to: -18; duration: Theme.pace * 180; easing.type: Easing.OutSine }
+                SequentialAnimation {
+                    NumberAnimation { property: "stretch"; to: 1.04; duration: Theme.pace * 60 }
+                    NumberAnimation { property: "stretch"; to: 0.97; duration: Theme.pace * 60 }
+                    NumberAnimation { property: "stretch"; to: 1.08; duration: Theme.pace * 60 }
+                }
+            }
+            PropertyAction { property: "squash"; value: 1.12 }
+            PauseAnimation { duration: Theme.pace * 40 }
+            PropertyAction { property: "opacity"; value: 0 }
+        }
+    }
+    // Second breakfast: it rises and widens like a smoke ring, thinning to nothing
+    readonly property Transition smokeRing: Transition {
+        ParallelAnimation {
+            NumberAnimation { property: "fall"; to: -22; duration: Theme.pace * 270; easing.type: Easing.OutSine }
+            NumberAnimation { property: "stretch"; to: 1.18; duration: Theme.pace * 270; easing.type: Easing.OutSine }
+            NumberAnimation { property: "squash"; to: 0.7; duration: Theme.pace * 270; easing.type: Easing.OutSine }
+            NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 270; easing.type: Easing.InSine }
+        }
+    }
+    // Spice harvest: it settles, rocks a little, and sinks into the sand
+    readonly property Transition sink: Transition {
+        SequentialAnimation {
+            NumberAnimation { property: "spin"; to: -2; duration: Theme.pace * 50 }
+            NumberAnimation { property: "spin"; to: 2; duration: Theme.pace * 60 }
+            ParallelAnimation {
+                NumberAnimation { property: "spin"; to: 0; duration: Theme.pace * 160 }
+                NumberAnimation { property: "fall"; to: 40; duration: Theme.pace * 160; easing.type: Easing.InQuad }
+                NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 160; easing.type: Easing.InCubic }
+            }
+        }
+    }
+    // Hero of the wilds: a flash of the blade, and it falls away, tipping
+    readonly property Transition slash: Transition {
+        SequentialAnimation {
+            PropertyAction { property: "clearing"; value: 1 }
+            PauseAnimation { duration: Theme.pace * 40 }
+            PropertyAction { property: "clearing"; value: 0 }
+            ParallelAnimation {
+                NumberAnimation { property: "fall"; to: 46; duration: Theme.pace * 200; easing.type: Easing.InQuad }
+                NumberAnimation { property: "spin"; to: 9; duration: Theme.pace * 200; easing.type: Easing.InQuad }
+                NumberAnimation { property: "opacity"; to: 0; duration: Theme.pace * 200; easing.type: Easing.InQuad }
+            }
         }
     }
 }

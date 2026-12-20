@@ -281,7 +281,37 @@ const worlds = {
     // for tables; panels open between the curtains and a ticket is closed behind them
     cherrypie: { round: 0.6, border: 1, solid: true, display: "Fraunces", ui: "Goudy Bookletter 1911", weight: 800,
         texture: "drapes", glyphs: "lattice", cursor: "pie", signature: "curtain", enter: "portal", frame: "dish", pip: "cherry",
-        pieces: ["#c8141e", "#2a1a12", "#f2e4c8", "#5a8a3a", "#e8a040", "#7a4a2a"] }
+        pieces: ["#c8141e", "#2a1a12", "#f2e4c8", "#5a8a3a", "#e8a040", "#7a4a2a"] },
+    // ---- fantasy ----
+    // a candlelit hall of stone: unicase display, icons in broad-nib strokes, apps on hanging banners in four
+    // house colours; panels unfurl like a banner and a ticket vanishes in a spell
+    greathall: { round: 0.5, border: 1, solid: true, display: "Cormorant Unicase", ui: "Goudy Bookletter 1911", track: 1, weight: 700,
+        texture: "stone", glyphs: "nib", cursor: "wand", signature: "spell", enter: "unfurl", frame: "banner", trim: "double",
+        pip: "banner",
+        pieces: ["#a8262a", "#2a4a9a", "#2f7a3a", "#d8a830", "#e8b84a", "#6a5038"] },
+    // a dungeon store room: scaled walls, bubbling icons, apps in glass flasks filled with their colour; panels
+    // pop like a bubble and a ticket floats up wobbling and pops
+    potions: { round: 1.2, border: 1, solid: true, display: "Cormorant Garamond", ui: "Spectral", caps: true, track: 2, weight: 700,
+        texture: "scales", glyphs: "bubble", cursor: "cauldron", signature: "popbubble", edge: "straight", enter: "pop",
+        frame: "flask", pip: "flask",
+        pieces: ["#5ae0a8", "#b8c4c8", "#c86aff", "#ffb03a", "#ff5a6a", "#3ac8ff"] },
+    // a burrow under a hill: everything round and soft, moss on the panels, apps behind round doors with a
+    // brass knob; a ticket goes up as a smoke ring
+    breakfast: { round: 2, border: 2, solid: true, display: "Fraunces 144pt Soft", ui: "EB Garamond", weight: 600,
+        texture: "moss", glyphs: "round", cursor: "pipe", signature: "smokering", frame: "door", pip: "door",
+        pieces: ["#3f7a2a", "#e0a040", "#8a5a30", "#c8a060", "#5a8a3a", "#b0442a"] },
+    // a desert under two suns: a strange mono display, dunes on every panel, grainy sand icons under twin suns;
+    // panels slide in on the wind and a ticket sinks into the sand
+    spice: { round: 0.3, border: 1, solid: true, display: "Major Mono Display", ui: "Barlow Semi Condensed", caps: true, track: 2,
+        texture: "dunes", glyphs: "grain", cursor: "hourglass", signature: "sink", edge: "straight", enter: "slide",
+        frame: "suns", pip: "sun",
+        pieces: ["#f0a030", "#ffd27a", "#4aa8ff", "#c87a3a", "#e8d0a0", "#1450a8"] },
+    // an adventurer's map: contour lines, small caps, icons drawn in leaves, apps on shields, hearts for tables;
+    // panels drop in and a ticket is cut down with a flash
+    wilds: { round: 0.8, border: 2, solid: true, display: "Cormorant SC", ui: "Fraunces 9pt", track: 2, weight: 700,
+        texture: "map", glyphs: "leaf", cursor: "compass", signature: "slash", edge: "straight", shadow: "hard", enter: "drop",
+        frame: "shield", pip: "heart",
+        pieces: ["#2f8a3a", "#e8c040", "#e04a4a", "#4a8ad8", "#8a6a3a", "#f2ecd8"] }
 };
 function worldOf(id) {
     return Object.assign({}, house, worlds[id] ?? {});
@@ -450,7 +480,42 @@ const own = {
                  brass: "#8a3a2a", cherry: "#a8141e", sage: "#2f6a3a" },
         espresso: { surface: "#1a0607", raised: "#26090b", sunken: "#0e0304", ink: "#f6e8e0", inkSoft: "#d8bfb4", inkFaint: "#a8908a",
                  accent: "#ff6a5a", accentInk: "#200404", accentSoft: "#4a1210", liquid: "#6a3a1e", foam: "#ffe8d0",
-                 brass: "#7a2a20", cherry: "#ff6a5a", sage: "#8ac08a" } }
+                 brass: "#7a2a20", cherry: "#ff6a5a", sage: "#8ac08a" } },
+    greathall: {
+        latte: { surface: "#f2e9d6", raised: "#faf4e6", sunken: "#e4d8bf", ink: "#241a10", inkSoft: "#45362a", inkFaint: "#5a4a3c",
+                 accent: "#8a2a1c", accentInk: "#fff6ea", accentSoft: "#f0c8b8", liquid: "#8a6a10", foam: "#fffaf0",
+                 brass: "#8a6a3a", cherry: "#8a2a1c", sage: "#2a6a3a" },
+        espresso: { surface: "#16110d", raised: "#221a14", sunken: "#0c0907", ink: "#f4ead8", inkSoft: "#d4c6ae", inkFaint: "#a8987e",
+                 accent: "#e8b84a", accentInk: "#1e1404", accentSoft: "#4a3810", liquid: "#a8262a", foam: "#ffe6b0",
+                 brass: "#6a5038", cherry: "#ff6a5a", sage: "#6ac08a" } },
+    potions: {
+        latte: { surface: "#eef2f0", raised: "#f8faf9", sunken: "#dde5e1", ink: "#10201a", inkSoft: "#2a3e36", inkFaint: "#3e544a",
+                 accent: "#1a6a4a", accentInk: "#f0fff8", accentSoft: "#bfe6d4", liquid: "#5a6a70", foam: "#ffffff",
+                 brass: "#7a8a88", cherry: "#b3261e", sage: "#1a6a4a" },
+        espresso: { surface: "#0b1412", raised: "#13201d", sunken: "#060c0a", ink: "#e6f0ec", inkSoft: "#bfcfc8", inkFaint: "#8fa49c",
+                 accent: "#5ae0a8", accentInk: "#04180f", accentSoft: "#10402c", liquid: "#b8c4c8", foam: "#c8ffe6",
+                 brass: "#6a7a78", cherry: "#ff6a6a", sage: "#5ae0a8" } },
+    breakfast: {
+        latte: { surface: "#f2f0e2", raised: "#faf9f0", sunken: "#e4e0cc", ink: "#1e1e12", inkSoft: "#3c3c2a", inkFaint: "#50503c",
+                 accent: "#3f6a1a", accentInk: "#f8fff0", accentSoft: "#d0e4b4", liquid: "#9a6a10", foam: "#ffffff",
+                 brass: "#8a7450", cherry: "#a8361e", sage: "#3f6a1a" },
+        espresso: { surface: "#121610", raised: "#1c2218", sunken: "#0a0d08", ink: "#f0eee0", inkSoft: "#cfccb6", inkFaint: "#a29e88",
+                 accent: "#a8d060", accentInk: "#142004", accentSoft: "#2e4416", liquid: "#e0a040", foam: "#f0f8d0",
+                 brass: "#6a5a3a", cherry: "#ff7a5a", sage: "#a8d060" } },
+    spice: {
+        latte: { surface: "#f0e2c4", raised: "#f8eed6", sunken: "#e2d0aa", ink: "#2a1e0c", inkSoft: "#4a3a20", inkFaint: "#5e4c30",
+                 accent: "#1450a8", accentInk: "#f0f6ff", accentSoft: "#c4d8f4", liquid: "#a85a10", foam: "#fff8e8",
+                 brass: "#9a7a40", cherry: "#a8361e", sage: "#4a6a2a" },
+        espresso: { surface: "#17130c", raised: "#221c12", sunken: "#0d0a06", ink: "#f2e8d4", inkSoft: "#d0c4ac", inkFaint: "#a49880",
+                 accent: "#4aa8ff", accentInk: "#041428", accentSoft: "#10304a", liquid: "#e0a050", foam: "#c8e4ff",
+                 brass: "#6a5a3a", cherry: "#ff6a4a", sage: "#8ac08a" } },
+    wilds: {
+        latte: { surface: "#f1ecdc", raised: "#f9f6ea", sunken: "#e3dcc4", ink: "#1c2014", inkSoft: "#3a4030", inkFaint: "#4e5444",
+                 accent: "#2a6e30", accentInk: "#f2fff2", accentSoft: "#c4e4c0", liquid: "#a07a10", foam: "#ffffff",
+                 brass: "#9a8040", cherry: "#b02a2a", sage: "#2a6e30" },
+        espresso: { surface: "#0d1410", raised: "#16211a", sunken: "#070c09", ink: "#eef2e4", inkSoft: "#c8d0bc", inkFaint: "#9aa490",
+                 accent: "#6ad07a", accentInk: "#062010", accentSoft: "#1e4426", liquid: "#e8c040", foam: "#d8f8d0",
+                 brass: "#8a7a40", cherry: "#ff5a5a", sage: "#6ad07a" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));

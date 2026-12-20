@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import qs.theme
 import qs.components
 
@@ -13,6 +14,9 @@ import qs.components
 // bulb: a light bulb on the wire, lit in its own colour when busy, bright when focused. candle: a candle, a flame
 // on the focused table. ghost: a little sheet ghost, solid when focused, faint when busy. drop: a drop of goo.
 // cherry: a cherry on its stem, a pair on the focused table.
+// banner: a small swallowtail banner in its table's house colour, hung lower when empty. flask: a flask filled to how
+// busy the table is. door: a round door, painted when busy, its knob lit on the focused table. sun: one sun on a busy
+// table, two on the focused one. heart: full, half or empty.
 // The focused one moves once as it takes focus (the coin hops, the ring spins, the bar fills), never on its own after.
 Item {
     id: root
@@ -349,5 +353,102 @@ Item {
         Rectangle { x: 2; y: 7; width: 7; height: 7; radius: 3.5; color: root.focused || root.occupied ? Theme.c.cherry : "transparent"; border.width: root.focused || root.occupied ? 0 : 1; border.color: root.empty }
         Rectangle { visible: root.focused; x: 7; y: 6; width: 7; height: 7; radius: 3.5; color: Theme.c.cherry }
         Rectangle { x: 6; y: 1; width: 1.5; height: 7; rotation: 20; color: root.focused || root.occupied ? Theme.c.sage : root.empty }
+    }
+
+    // banner: a pennant with a notch cut from its foot
+    Item {
+        visible: root.kind === "banner"
+        anchors.fill: parent
+        readonly property color house: Theme.world.pieces[root.index % 4] ?? Theme.c.accent
+        Rectangle { x: 2; y: 1; width: 10; height: 1.5; color: Theme.c.inkSoft }
+        Shape {
+            id: pennant
+            readonly property real h: root.focused ? 13 : 10
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                fillColor: root.focused || root.occupied ? pennant.parent.house : "transparent"
+                strokeColor: root.focused || root.occupied ? "transparent" : root.empty
+                strokeWidth: 1
+                startX: 3.5; startY: 2.5
+                PathLine { x: 10.5; y: 2.5 }
+                PathLine { x: 10.5; y: pennant.h }
+                PathLine { x: 7; y: pennant.h - 3 }
+                PathLine { x: 3.5; y: pennant.h }
+                PathLine { x: 3.5; y: 2.5 }
+            }
+        }
+    }
+
+    // flask: a round body on a short neck, filled to how busy the table is
+    Item {
+        visible: root.kind === "flask"
+        anchors.fill: parent
+        Rectangle { x: 5.5; y: 1; width: 3; height: 4; color: "transparent"; border.width: 1; border.color: root.focused ? Theme.c.ink : root.empty }
+        Rectangle {
+            x: 2; y: 4
+            width: 10; height: 10
+            radius: 5
+            color: "transparent"
+            border.width: 1
+            border.color: root.focused ? Theme.c.ink : root.empty
+            clip: true
+            Rectangle {
+                y: parent.height - height
+                width: parent.width
+                height: parent.height * (root.focused ? 0.8 : root.occupied ? 0.45 : 0)
+                radius: 5
+                color: Theme.c.accent
+                Behavior on height { Anim { duration: Theme.anim.normal } }
+            }
+        }
+    }
+
+    // door: a round door with its knob
+    Rectangle {
+        visible: root.kind === "door"
+        anchors.centerIn: parent
+        width: 12; height: 12
+        radius: 6
+        color: root.focused || root.occupied ? (Theme.world.pieces[0] ?? Theme.c.accent) : "transparent"
+        border.width: 1
+        border.color: root.focused || root.occupied ? (Theme.world.pieces[2] ?? Theme.c.brass) : root.empty
+        Rectangle {
+            x: 7.5; y: 5
+            width: 2.5; height: 2.5
+            radius: 1.25
+            color: root.focused ? (Theme.world.pieces[1] ?? Theme.c.liquid) : root.occupied ? Qt.darker(Theme.world.pieces[1] ?? Theme.c.liquid, 1.6) : root.empty
+        }
+    }
+
+    // sun: one sun, and a second smaller one on the focused table
+    Item {
+        visible: root.kind === "sun"
+        anchors.fill: parent
+        Rectangle { x: 1; y: 3; width: 8; height: 8; radius: 4; color: root.focused || root.occupied ? root.gold : "transparent"; border.width: root.focused || root.occupied ? 0 : 1; border.color: root.empty }
+        Rectangle { visible: root.focused; x: 9; y: 6; width: 5; height: 5; radius: 2.5; color: root.dirt }
+    }
+
+    // heart: two lobes and a point; full, half or empty
+    Item {
+        visible: root.kind === "heart"
+        anchors.centerIn: parent
+        width: 12; height: 12
+        readonly property color red: Theme.world.pieces[2] ?? Theme.c.cherry
+        Item {
+            anchors.fill: parent
+            Rectangle { x: 0; y: 1; width: 7; height: 7; radius: 3.5; color: root.empty }
+            Rectangle { x: 5; y: 1; width: 7; height: 7; radius: 3.5; color: root.empty }
+            Rectangle { x: 6 - width / 2; y: 3; width: 7.4; height: 7.4; rotation: 45; color: root.empty }
+            opacity: 0.45
+        }
+        Item { // the fill, clipped to its share: the whole heart when focused, its left half when busy
+            width: root.focused ? 12 : root.occupied ? 6 : 0
+            height: 12
+            clip: true
+            Rectangle { x: 0; y: 1; width: 7; height: 7; radius: 3.5; color: parent.parent.red }
+            Rectangle { x: 5; y: 1; width: 7; height: 7; radius: 3.5; color: parent.parent.red }
+            Rectangle { x: 6 - width / 2; y: 3; width: 7.4; height: 7.4; rotation: 45; color: parent.parent.red }
+        }
     }
 }

@@ -182,6 +182,32 @@ TEXTURES = {
         "latte": svg(24, 8, '<path d="M2 0h3v8H2zM14 0h4v8h-4z" fill="#a8141e" fill-opacity=".05"/><path d="M8 0h2v8H8zM20 0h1v8h-1z" fill="#ffffff" fill-opacity=".4"/>'),
         "espresso": svg(24, 8, '<path d="M2 0h3v8H2zM14 0h4v8h-4z" fill="#000000" fill-opacity=".3"/><path d="M8 0h2v8H8zM20 0h1v8h-1z" fill="#ff6a5a" fill-opacity=".05"/>'),
     },
+    # ---- fantasy ----
+    # Great hall: dressed stone, courses of uneven blocks
+    "stone": {
+        "latte": svg(48, 24, '<path d="M0 11h48v1H0zM0 23h48v1H0zM19 0h1v11h-1zM40 0h1v11h-1zM8 12h1v11H8zM31 12h1v11h-1z" fill="#241a10" fill-opacity=".06"/>'),
+        "espresso": svg(48, 24, '<path d="M0 11h48v1H0zM0 23h48v1H0zM19 0h1v11h-1zM40 0h1v11h-1zM8 12h1v11H8zM31 12h1v11h-1z" fill="#000000" fill-opacity=".35"/>'),
+    },
+    # Dungeon potions: a serpent's scales, overlapping arcs
+    "scales": {
+        "latte": '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="8" viewBox="0 0 16 8"><path d="M0 8a8 8 0 0 1 16 0M-8 4a8 8 0 0 1 16 0M8 4a8 8 0 0 1 16 0" fill="none" stroke="#1a6a4a" stroke-opacity=".08"/></svg>\n',
+        "espresso": '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="8" viewBox="0 0 16 8"><path d="M0 8a8 8 0 0 1 16 0M-8 4a8 8 0 0 1 16 0M8 4a8 8 0 0 1 16 0" fill="none" stroke="#5ae0a8" stroke-opacity=".07"/></svg>\n',
+    },
+    # Second breakfast: moss, soft clumps of green
+    "moss": {
+        "latte": svg(32, 32, '<path d="M4 5h3v2H4zM5 4h1v1H5zM21 13h3v2h-3zM12 25h4v2h-4zM13 24h2v1h-2zM27 28h2v2h-2z" fill="#3f6a1a" fill-opacity=".09"/>'),
+        "espresso": svg(32, 32, '<path d="M4 5h3v2H4zM5 4h1v1H5zM21 13h3v2h-3zM12 25h4v2h-4zM13 24h2v1h-2zM27 28h2v2h-2z" fill="#a8d060" fill-opacity=".07"/>'),
+    },
+    # Spice harvest: wind-cut dunes, long shallow waves
+    "dunes": {
+        "latte": '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="20" viewBox="0 0 64 20"><path d="M0 8q16-6 32 0t32 0M0 18q16-5 32 0t32 0" fill="none" stroke="#2a1e0c" stroke-opacity=".06"/></svg>\n',
+        "espresso": '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="20" viewBox="0 0 64 20"><path d="M0 8q16-6 32 0t32 0M0 18q16-5 32 0t32 0" fill="none" stroke="#e0a050" stroke-opacity=".07"/></svg>\n',
+    },
+    # Hero of the wilds: a map's contour lines
+    "map": {
+        "latte": '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><path d="M10 40c0-16 14-26 30-26s30 10 30 26-14 26-30 26S10 56 10 40zM24 40c0-8 7-14 16-14s16 6 16 14-7 14-16 14-16-6-16-14z" fill="none" stroke="#1c2014" stroke-opacity=".05"/></svg>\n',
+        "espresso": '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><path d="M10 40c0-16 14-26 30-26s30 10 30 26-14 26-30 26S10 56 10 40zM24 40c0-8 7-14 16-14s16 6 16 14-7 14-16 14-16-6-16-14z" fill="none" stroke="#6ad07a" stroke-opacity=".06"/></svg>\n',
+    },
 }
 
 

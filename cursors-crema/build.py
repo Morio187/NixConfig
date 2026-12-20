@@ -253,7 +253,8 @@ def build(out):
 # maze (Power pellet), rings (Blue blur), cycle (Light cycle), neon (Neon rain), lab (Test chamber),
 # flux (Eighty-eight), scrap (Trash planet), stars (Hyperspace), saber (Dark side), comm (Final frontier),
 # towel (Towel day), nest (Police box), bulbs (The other side), candle (Woe), ghost (Ghost tour), goo (Slime green),
-# pie (Damn fine coffee). Drawn on a 12x12 cell grid and painted straight into pixels at whole
+# pie (Damn fine coffee), wand (Great hall), cauldron (Dungeon potions), pipe (Second breakfast), hourglass (Spice
+# harvest), compass (Hero of the wilds). Drawn on a 12x12 cell grid and painted straight into pixels at whole
 # cells (2, 3, 4 or 6 px), so they stay hard-edged at every size. Cells: . clear, O outline, F fill, A accent,
 # L light, D dim, 0-6 the world's piece colours. KITS says which drawings a world uses and how it paints:
 # shadow, a hard one-cell drop shadow; lit, a lighter top pixel row on piece cells; rain by night draws every
@@ -307,6 +308,16 @@ PIXEL_THEMES = {
     "crema-goo-espresso": dict(world="goo", O="#eaf6e6", F="#0a120a", A="#7aff3a", L="#d8ffb8", D="#234a10"),
     "crema-pie-latte": dict(world="pie", O="#241612", F="#fffaf2", A="#a8141e", L="#ffffff", D="#f2c0bc"),
     "crema-pie-espresso": dict(world="pie", O="#f6e8e0", F="#26090b", A="#ff6a5a", L="#ffe8d0", D="#4a1210"),
+    "crema-wand-latte": dict(world="wand", O="#241a10", F="#faf4e6", A="#8a2a1c", L="#ffc24a", D="#e4d8bf"),
+    "crema-wand-espresso": dict(world="wand", O="#f4ead8", F="#16110d", A="#e8b84a", L="#ffe6b0", D="#4a3810"),
+    "crema-cauldron-latte": dict(world="cauldron", O="#10201a", F="#f8faf9", A="#1a6a4a", L="#bfe6d4", D="#5a6a70"),
+    "crema-cauldron-espresso": dict(world="cauldron", O="#e6f0ec", F="#0b1412", A="#5ae0a8", L="#c8ffe6", D="#3a4644"),
+    "crema-pipe-latte": dict(world="pipe", O="#1e1e12", F="#faf9f0", A="#3f6a1a", L="#7a7a70", D="#8a7450"),
+    "crema-pipe-espresso": dict(world="pipe", O="#f0eee0", F="#121610", A="#a8d060", L="#d8d8d0", D="#6a5a3a"),
+    "crema-hourglass-latte": dict(world="hourglass", O="#2a1e0c", F="#f8eed6", A="#1450a8", L="#e0a050", D="#c8a060"),
+    "crema-hourglass-espresso": dict(world="hourglass", O="#f2e8d4", F="#17130c", A="#4aa8ff", L="#f0a030", D="#6a5a3a"),
+    "crema-compass-latte": dict(world="compass", O="#1c2014", F="#f9f6ea", A="#2a6e30", L="#e04a4a", D="#9a9070"),
+    "crema-compass-espresso": dict(world="compass", O="#eef2e4", F="#0d1410", A="#6ad07a", L="#ff5a5a", D="#6a7466"),
 }
 # each world's piece colours (Themes.js pieces), for cells 0-6
 WORLD_PIECES = {
@@ -329,6 +340,11 @@ WORLD_PIECES = {
     "ghost": ["#c8a6ff", "#7ae0c8", "#d8b04a", "#ff9ab8", "#9ac8ff", "#f0eaf6", "#1e1428"],
     "goo": ["#7aff3a", "#ff7a1a", "#3ad0ff", "#ff3a5a", "#d8d8d8", "#ffd23a"],
     "pie": ["#c8141e", "#2a1a12", "#f2e4c8", "#5a8a3a", "#e8a040", "#7a4a2a"],
+    "wand": ["#a8262a", "#2a4a9a", "#2f7a3a", "#d8a830", "#e8b84a", "#6a5038"],
+    "cauldron": ["#5ae0a8", "#b8c4c8", "#c86aff", "#ffb03a", "#ff5a6a", "#3ac8ff"],
+    "pipe": ["#3f7a2a", "#e0a040", "#8a5a30", "#c8a060", "#5a8a3a", "#b0442a"],
+    "hourglass": ["#f0a030", "#ffd27a", "#4aa8ff", "#c87a3a", "#e8d0a0", "#1450a8"],
+    "compass": ["#2f8a3a", "#e8c040", "#e04a4a", "#4a8ad8", "#8a6a3a", "#f2ecd8"],
 }
 
 def g(*rows):
@@ -754,6 +770,80 @@ def pie_progress(f, frames):
     m = blob(ARROW, [(9, 9), (9, 10), (10, 9), (10, 10)], "0")
     return put(m, [(8, 11 if f % 2 == 0 else 10), (7, 11)], "3")
 
+def wand_wait(f, frames):
+    """Three candles floating in the air, each bobbing at its own time."""
+    m = BLANK
+    for i, c in enumerate((0, 5, 10)):
+        y = 4 + [0, 1, 1, 0][(f + i) % 4]
+        m = box(m, y, c, y + 5, c + 1, "F")
+        m = blob(m, [(y - 2, c), (y - 1, c), (y - 1, c + 1)] if (f + i) % 2 else [(y - 2, c + 1), (y - 1, c), (y - 1, c + 1)], "L")
+    return m
+
+def wand_progress(f, frames):
+    """The arrow with a spark beside it, twinkling."""
+    return blob(ARROW, [(9, 10)] if f % 2 else [(8, 10), (9, 9), (9, 10), (9, 11), (10, 10)], "L")
+
+def cauldron_wait(f, frames):
+    """A cauldron on the boil: bubbles rise from it one after another and pop."""
+    m = box(BLANK, 7, 1, 11, 10, "D")
+    m = put(m, [(6, c) for c in range(0, 12)], "O")
+    m = put(m, [(7, c) for c in range(2, 10)], "A")
+    for i, c in enumerate((3, 6, 8)):
+        r = 5 - (f + 2 * i) % 6
+        if r >= 1:
+            m = blob(m, [(r, c)], "A" if r > 2 else "L")
+    return m
+
+def cauldron_progress(f, frames):
+    """The arrow with a bubble rising beside it."""
+    return blob(ARROW, [(10 - 2 * (f % 2), 10)], "A")
+
+def smoke_ring(m, r, c):
+    return put(m, [(r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)], "L")
+
+def pipe_wait(f, frames):
+    """A pipe on its side, puffing smoke rings that rise and drift."""
+    m = box(BLANK, 7, 0, 11, 3, "D")
+    m = put(m, [(9, c) for c in range(4, 11)] + [(10, 10), (10, 11)], "O")
+    for k in range(2):
+        r = 5 - ((f + 2 * k) % 4) * 1 - 2 * k
+        if r >= 1:
+            m = smoke_ring(m, r, 2 + k * 3 + (f % 2))
+    return m
+
+def pipe_progress(f, frames):
+    """The arrow with a small smoke ring rising beside it."""
+    return smoke_ring(ARROW, 9 - f % 2, 10)
+
+def hourglass_wait(f, frames):
+    """An hourglass running: the top empties down the stream into the bottom."""
+    top = [(r, c) for r in range(1, 6) for c in range(r, 12 - r)]
+    bottom = [(r, c) for r in range(6, 11) for c in range(11 - r, r + 1)]
+    m = blob(BLANK, top + bottom, "F")
+    m = put(m, [(0, c) for c in range(1, 11)] + [(11, c) for c in range(1, 11)], "O")
+    m = put(m, [(r, c) for r, c in top if r >= 1 + f], "L")
+    m = put(m, [(r, c) for r, c in bottom if r >= 10 - f], "L")
+    return put(m, [(r, 5) for r in range(5, 10 - f)], "L") if f < 4 else m
+
+def hourglass_progress(f, frames):
+    """The arrow with a small hourglass beside it, its sand top then bottom."""
+    m = box(ARROW, 7, 9, 11, 11, "F")
+    return put(m, [(8 if f % 2 == 0 else 10, 10)], "L")
+
+def compass_wait(f, frames):
+    """A compass, its needle swinging round, the red end leading."""
+    cells = [(r, c) for r in range(N) for c in range(N) if 4.6 <= ((r - 5.5) ** 2 + (c - 5.5) ** 2) ** 0.5 <= 5.9]
+    m = put(BLANK, [(r, c) for r in range(N) for c in range(N) if ((r - 5.5) ** 2 + (c - 5.5) ** 2) ** 0.5 < 4.6], "F")
+    m = put(m, cells, "O")
+    dr, dc = DIRS[[2, 6, 1, 4, 0, 5, 3, 7][f % 8]]
+    m = put(m, [(int(5.5 + dr * k), int(5.5 + dc * k)) for k in (1, 2, 3)], "L")
+    m = put(m, [(int(5.5 - dr * k), int(5.5 - dc * k)) for k in (1, 2)], "D")
+    return put(m, [(5, 5), (5, 6), (6, 5), (6, 6)], "O")
+
+def compass_progress(f, frames):
+    """The arrow with a small needle beside it, swinging."""
+    return put(ARROW, [(8, 10), (9, 10)] if f % 2 == 0 else [(9, 9), (9, 10)], "L")
+
 def still(m):
     return lambda f, n: m
 
@@ -781,6 +871,11 @@ KITS = {
     "ghost": dict(wait=(ghost_wait, 4, 200), progress=(ghost_progress, 2, 360)),
     "goo": dict(arrow=recolour(ARROW, "F", "A"), wait=(goo_wait, 7, 120), progress=(goo_progress, 2, 300)),
     "pie": dict(wait=(pie_wait, 5, 240), progress=(pie_progress, 2, 300), shadow=True),
+    "wand": dict(wait=(wand_wait, 4, 180), progress=(wand_progress, 2, 300)),
+    "cauldron": dict(wait=(cauldron_wait, 6, 130), progress=(cauldron_progress, 2, 300), shadow=True),
+    "pipe": dict(wait=(pipe_wait, 4, 200), progress=(pipe_progress, 2, 320)),
+    "hourglass": dict(wait=(hourglass_wait, 5, 220), progress=(hourglass_progress, 2, 400)),
+    "compass": dict(wait=(compass_wait, 8, 90), progress=(compass_progress, 2, 300), shadow=True),
     "scrap": dict(arrow=recolour(ARROW, "F", "0"), wait=(scrap_wait, 6, 170), progress=(scrap_progress, 2, 400), shadow=True),
 }
 

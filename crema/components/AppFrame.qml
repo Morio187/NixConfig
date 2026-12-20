@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import qs.theme
 
 // What a hand-drawn app tile sits in, per theme world (Theme.world.frame). block: the app's own colour
@@ -15,6 +16,10 @@ import qs.theme
 //   bulbs   a dark tile under a wire of three lit bulbs (The other side)
 //   collar  a black tile with a white collar (Woe)                portrait a gilded frame round a dark canvas (Ghost tour)
 //   slime   a tile with goo dripping from its top (Slime green)   dish    a round dish with a rim (Damn fine coffee)
+//   banner  a hanging banner with a swallowtail, in a house colour (Great hall)
+//   flask   a round glass flask, filled with the app's colour (Dungeon potions)
+//   door    a round door with a brass knob (Second breakfast)     suns    two suns over a dune (Spice harvest)
+//   shield  a heater shield in the app's colour (Hero of the wilds)
 Item {
     id: root
 
@@ -24,11 +29,13 @@ Item {
     readonly property color onBlock: block.hslLightness > 0.55 ? "#15122b" : "#ffffff"
     readonly property color ink: kind === "block" || kind === "rivet" ? onBlock : kind === "screen" ? Theme.c.accent : kind === "ring" ? "#ffffff"
         : kind === "panel" || kind === "crate" || kind === "towel" ? Theme.c.ink : kind === "plate" && !Theme.dark ? Qt.darker(block, 1.7)
-        : kind === "nest" ? Theme.c.accent : kind === "collar" ? "#f2f2f2" : kind === "dish" ? Theme.c.ink : block
+        : kind === "nest" ? Theme.c.accent : kind === "collar" ? "#f2f2f2" : kind === "dish" || kind === "suns" ? Theme.c.ink
+        : kind === "banner" || kind === "shield" || kind === "door" ? onBlock : kind === "flask" ? Theme.c.ink : block
     readonly property real fit: kind === "ring" ? 0.72 : kind === "party" || kind === "sign" || kind === "panel" ? 0.8 : kind === "crate" ? 0.74 : kind === "circuit" ? 0.86
         : kind === "porthole" ? 0.66 : kind === "deck" || kind === "towel" ? 0.76 : kind === "key" || kind === "nest" ? 0.7
-        : kind === "bulbs" || kind === "slime" ? 0.74 : kind === "collar" ? 0.56 : kind === "portrait" ? 0.68 : kind === "dish" ? 0.64 : 1
-    readonly property real lower: kind === "collar" ? 0.14 : 0 // how far below the middle the glyph sits, of the tile's height
+        : kind === "bulbs" || kind === "slime" ? 0.74 : kind === "collar" ? 0.56 : kind === "portrait" ? 0.68 : kind === "dish" ? 0.64
+        : kind === "banner" || kind === "shield" ? 0.62 : kind === "flask" ? 0.56 : kind === "door" ? 0.6 : kind === "suns" ? 0.66 : 1
+    readonly property real lower: kind === "collar" || kind === "flask" ? 0.14 : kind === "suns" ? 0.1 : kind === "banner" || kind === "shield" ? -0.06 : 0 // how far below the middle the glyph sits, of the tile's height
     readonly property int u: Math.max(1, Math.round(width / 12)) // one cell of the tile
 
     // block, rivet, screen, maze: a square body
@@ -392,6 +399,108 @@ Item {
             color: "transparent"
             border.width: 1
             border.color: Theme.c.sunken
+        }
+    }
+
+    // banner: hung from a rod, its foot cut into a swallowtail
+    Shape {
+        visible: root.kind === "banner"
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            fillColor: root.block
+            strokeColor: Qt.darker(root.block, 1.5)
+            strokeWidth: 1
+            startX: root.width * 0.14; startY: root.u
+            PathLine { x: root.width * 0.86; y: root.u }
+            PathLine { x: root.width * 0.86; y: root.height - 1 }
+            PathLine { x: root.width * 0.5; y: root.height - root.u * 3 }
+            PathLine { x: root.width * 0.14; y: root.height - 1 }
+            PathLine { x: root.width * 0.14; y: root.u }
+        }
+    }
+    Rectangle { // the rod
+        visible: root.kind === "banner"
+        x: root.width * 0.06
+        y: root.u * 0.4
+        width: root.width * 0.88
+        height: Math.max(1.5, root.u * 0.7)
+        radius: height / 2
+        color: Theme.world.pieces[3] ?? Theme.c.brass
+    }
+
+    // flask: a round body with a neck, filled with the app's colour below its glass
+    Item {
+        visible: root.kind === "flask"
+        anchors.fill: parent
+        Rectangle { // the neck
+            x: root.width * 0.38
+            y: 0
+            width: root.width * 0.24
+            height: root.height * 0.36
+            color: "transparent"
+            border.width: 1
+            border.color: Theme.c.liquid
+        }
+        Rectangle { // the body
+            x: root.width * 0.08
+            y: root.height * 0.24
+            width: root.width * 0.84
+            height: width
+            radius: width / 2
+            color: Qt.alpha(root.block, 0.55)
+            border.width: Math.max(1, root.u * 0.6)
+            border.color: Theme.c.liquid
+        }
+    }
+
+    // door: a round door painted in the app's colour, a brass knob in its middle
+    Rectangle {
+        visible: root.kind === "door"
+        anchors.fill: parent
+        radius: width / 2
+        color: root.block
+        border.width: Math.max(1.5, root.u * 0.8)
+        border.color: Theme.world.pieces[2] ?? Theme.c.brass
+        Rectangle {
+            x: parent.width - root.u * 2.6
+            y: parent.height / 2 - height / 2
+            width: root.u * 1.2
+            height: width
+            radius: width / 2
+            color: Theme.world.pieces[1] ?? Theme.c.liquid
+        }
+    }
+
+    // suns: a pale sky, two suns low in it, a dune across the foot
+    Rectangle {
+        visible: root.kind === "suns"
+        anchors.fill: parent
+        radius: Theme.r(2)
+        color: Theme.c.raised
+        border.width: 1
+        border.color: Theme.c.brass
+        clip: true
+        Rectangle { x: root.u * 1.2; y: root.u; width: root.u * 2.4; height: width; radius: width / 2; color: Theme.world.pieces[0] ?? Theme.c.liquid }
+        Rectangle { x: root.u * 4.2; y: root.u * 1.6; width: root.u * 1.4; height: width; radius: width / 2; color: Theme.world.pieces[1] ?? Theme.c.foam }
+        Rectangle { x: -root.width * 0.2; y: root.height - root.u * 2.2; width: root.width * 1.4; height: root.height; radius: width / 2; color: Theme.world.pieces[4] ?? Theme.c.sunken; opacity: 0.8 }
+    }
+
+    // shield: a heater shield, its face in the app's colour
+    Shape {
+        visible: root.kind === "shield"
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            fillColor: root.block
+            strokeColor: Theme.world.pieces[1] ?? Theme.c.brass
+            strokeWidth: Math.max(1.5, root.u * 0.7)
+            startX: root.width * 0.1; startY: root.u * 0.6
+            PathLine { x: root.width * 0.9; y: root.u * 0.6 }
+            PathLine { x: root.width * 0.9; y: root.height * 0.45 }
+            PathQuad { x: root.width * 0.5; y: root.height - 1; controlX: root.width * 0.88; controlY: root.height * 0.82 }
+            PathQuad { x: root.width * 0.1; y: root.height * 0.45; controlX: root.width * 0.12; controlY: root.height * 0.82 }
+            PathLine { x: root.width * 0.1; y: root.u * 0.6 }
         }
     }
 }
