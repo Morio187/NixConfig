@@ -28,6 +28,6 @@ ColumnLayout {
         onFlip: v => Svc.State.caffeine = v
     }
 
-    Heading { text: Theme.world.props ? "WHEN YOU STEP AWAY" : "AWAY FROM THE COUNTER" }
+    Heading { text: Theme.word("away", "AWAY FROM THE COUNTER") }
     LockRows {}
 }

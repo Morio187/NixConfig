@@ -536,8 +536,31 @@ const familySounds = ["notification", "lock", "unlock", "dismiss", "bell", "ques
 function soundOf(id) {
     return Object.keys(soundFamilies).find(f => soundFamilies[f].includes(id)) ?? "";
 }
+// the office's away heading in each world's idiom (Theme.word("away"), at most 20 characters)
+const away = {
+    fallingblocks: "BETWEEN ROUNDS", greenrain: "WHEN YOU JACK OUT", mushroomkingdom: "WHEN YOU PAUSE", blocks: "WHEN NIGHT FALLS",
+    pocket: "WHILE YOU REST", powerpellet: "BETWEEN COINS", blueblur: "WHEN YOU STOP", lightcycle: "OFF THE GRID",
+    neonrain: "WHEN THE NEON DIMS", testchamber: "BETWEEN TESTS", fluxtime: "BETWEEN JUMPS", trashplanet: "WHEN YOU POWER DOWN",
+    hyperspace: "WHILE DOCKED", darkside: "OFF DUTY", frontier: "WHEN YOU BEAM OUT", towelday: "WHILE OUT TO LUNCH",
+    policebox: "BETWEEN TRIPS", upsidedown: "WHEN LIGHTS GO OUT", woe: "IN YOUR ABSENCE", ghosttour: "WHEN YOU VANISH",
+    slimer: "OFF CALL", cherrypie: "OFF THE CASE", greathall: "LEAVING THE HALL", potions: "LEAVING THE CAULDRON",
+    breakfast: "OUT ON AN ADVENTURE", spice: "OFF THE SAND", wilds: "WHILE YOU CAMP", bathhouse: "AFTER THE BATH",
+    forestspirit: "WHEN THE WOODS SLEEP", islandlife: "WHILE GONE FISHING", valleyfarm: "OFF THE FIELDS", islandpark: "WHEN THE GATES SHUT",
+    cursedrum: "WHILE ANCHORED", reef: "WHEN YOU SURFACE", wayfinder: "WHEN YOU MAKE LAND", letitsnow: "WHEN SNOWED IN",
+    donutyellow: "AFTER THE SHIFT", orangecouch: "OFF THE COUCH", papercompany: "OUT OF THE OFFICE", dreamhouse: "WHEN YOU STEP OUT",
+    pride: "WHEN THE SUN SETS", spaceranger: "BETWEEN MISSIONS", balloonhouse: "WHILE YOU DRIFT", littlechef: "OUT OF THE KITCHEN"
+};
+// what every world says where it has no idiom of its own: plain words, never the café's
+const worldPlain = {
+    away: "WHEN YOU STEP AWAY",
+    soundsSub: "Lock, notifications, timer, charger, panels, workspaces, the cat",
+    stillSub: "Panels and notifications snap into place; the bar's loops rest"
+};
+function wordsOf(id) {
+    return words[id] ? Object.assign({}, worldPlain, away[id] ? { away: away[id] } : {}, words[id]) : null;
+}
 function worldOf(id) {
-    return Object.assign({}, house, worlds[id] ?? {}, props[id] ? { props: props[id] } : {}, { words: words[id] ?? null, sound: soundOf(id) });
+    return Object.assign({}, house, worlds[id] ?? {}, props[id] ? { props: props[id] } : {}, { words: wordsOf(id), sound: soundOf(id) });
 }
 // A staircase easing for BezierSpline: n flat steps, each rising almost at once.
 function steps(n) {

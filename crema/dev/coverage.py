@@ -100,7 +100,7 @@ def cafe_copy():
                 lines = open(os.path.join(d, f)).read().split("\n")
                 for n, l in enumerate(lines, 1):
                     # a world wording on the line or the one before it (a ternary split over two lines) counts
-                    worded = lambda x: "world.props" in x or "world ?" in x  # Theme.world.props, or a file's own `world` flag
+                    worded = lambda x: "world.props" in x or "world ?" in x or "Theme.word(" in x  # Theme.world.props, a file's own `world` flag, or a world word
                     if CAFE.search(l) and not worded(l) and not worded(lines[n - 2]):
                         hits.append(f"{rel}:{n}")
     return hits

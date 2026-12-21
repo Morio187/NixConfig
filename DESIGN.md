@@ -350,7 +350,7 @@ look, and the house look (`Prefs.cafeTheme` "") never changes. Theme switching i
   brew timer), its money (beans' name and glyph) and the Back office gauges. They are `prop_*` drawings in `Props.js`,
   original homage: no logos, traced art or faces. `PropFill.qml` fills one to a level. The café counter and its bar
   button stay a café; the save counts beans whatever a world calls them.
-- **Words** (`Themes.js` `words`, `Theme.word(key, plain)`): where the café names something its own way (the lock's
+- **Words** (`Themes.js` `words`, `Theme.word(key, plain)`): where the café names something its own way (the lock's The office's away heading (Settings → Power too) is each world's own (`away`, e.g. greathall LEAVING THE HALL, at most 20 characters); a key a world leaves out falls to `worldPlain` (WHEN YOU STEP AWAY; the Sounds and Less motion lines say notifications), never to the café's words, through `wordsOf(id)`.
   door sign, the day and night hours, the power menu's title and notes, Double shot's name and cup), each world says it
   in its own idiom ("Game / Paused", "Day well from", "Curfew from", "Over and out"), never a franchise catchphrase or
   a character's name; a key a world lacks falls back to plain words. `props-test.js` checks every world has all of them.
