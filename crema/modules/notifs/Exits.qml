@@ -27,18 +27,17 @@ QtObject {
             Anim { property: "x"; to: 24; duration: Theme.anim.fast; easing.bezierCurve: Theme.anim.exit }
         }
     }
-    // Green rain: the ticket drops a line like falling code and flickers out, a screen losing signal
+    // Green rain: the ticket drops a line like falling code and dims out in steps, a screen losing signal
     readonly property Transition rainOut: Transition {
         ParallelAnimation {
             Anim { property: "fall"; to: 18; duration: Theme.anim.fast * 2; easing.bezierCurve: Theme.anim.exit }
             SequentialAnimation {
-                PropertyAction { property: "opacity"; value: 0.35 }
-                PauseAnimation { duration: Theme.pace * 50 }
-                PropertyAction { property: "opacity"; value: 0.85 }
-                PauseAnimation { duration: Theme.pace * 50 }
-                PropertyAction { property: "opacity"; value: 0.2 }
-                PauseAnimation { duration: Theme.pace * 70 }
-                PropertyAction { property: "opacity"; value: 0 }
+                // the phosphor dies down in steps, never back up: a rise read as the exit starting over
+                PropertyAction { property: "opacity"; value: 0.6 }
+                PauseAnimation { duration: Theme.pace * 60 }
+                PropertyAction { property: "opacity"; value: 0.3 }
+                PauseAnimation { duration: Theme.pace * 60 }
+                Anim { property: "opacity"; to: 0; duration: Theme.pace * 100 }
             }
         }
     }
