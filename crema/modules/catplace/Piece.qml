@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.components
 import "../bar"
 
 // One of the cat's furniture on the floor of the cat's place (CatPlace.qml), drawn about its centre like on the bar.
@@ -17,6 +18,17 @@ Item {
     readonly property real low: f.b * f.s * k // how far it reaches below its centre
     readonly property bool held: grab.pressed || flung.running
     property real setOff // where its last fling left the hand
+    // 0 on the floor, 1 tidied into the toy basket at `box` (the parent's coordinates): it arcs over, shrinking, and is gone
+    property real stow: 0
+    property point box
+    Behavior on stow { Anim { duration: Theme.anim.slow } }
+    onStowChanged: if (stow > 0) { flung.stop(); knock.stop(); lift = 0; }
+    visible: stow < 1
+    opacity: 1 - stow * stow
+    transform: [
+        Scale { xScale: 1 - 0.6 * root.stow; yScale: 1 - 0.6 * root.stow },
+        Translate { x: (root.box.x - root.x) * root.stow; y: (root.box.y - root.y) * root.stow - Math.sin(Math.PI * root.stow) * 30 * root.k }
+    ]
 
     signal poked
     signal landed
@@ -79,6 +91,7 @@ Item {
         height: tall * 2
         cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
         preventStealing: true
+        enabled: root.stow === 0 // put away: the cat cannot play with it
 
         property point from // where it was grabbed, in the parent's coordinates
         property real dx // the grab's offset from the centre

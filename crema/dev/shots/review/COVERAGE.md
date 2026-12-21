@@ -254,6 +254,7 @@ Every QML file and the row it draws in.
 - modules/catplace/Piece.qml: The cat's place
 - modules/catplace/Post.qml: The cat's place
 - modules/catplace/Thread.qml: The cat's place
+- modules/catplace/ToyBox.qml: The cat's place
 - modules/club/AccessoriesTab.qml: Accessories
 - modules/club/AchievementsTab.qml: Achievements, themes and profile
 - modules/club/AmountButton.qml: Tins

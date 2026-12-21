@@ -217,6 +217,8 @@ Scope {
                         required property int index
                         f: modelData
                         k: stage.k
+                        stow: Svc.Club.toysAway ? 1 : 0
+                        box: Qt.point(toyBox.x + toyBox.width / 2, toyBox.y + 3 * stage.k)
                         ground: stage.ground
                         maxX: stage.width
                         // spread along the floor, leaving the rug's middle to the cat
@@ -243,6 +245,28 @@ Scope {
                             stage.reach(x, half, "run", dir => M.wig(0).concat(M.pounce(dir * 4), yarn ? tangle : []), stage.ms(M.wig(0)) + 200, () => piece.nudge(x < cat.x + 15 * stage.k ? -1 : 1));
                         }
                     }
+                }
+
+                // ---- the toy basket: every toy tidied into it, or tipped back out; the cat can only play with toys that are out ----
+                ToyBox {
+                    id: toyBox
+                    k: stage.k
+                    visible: pieces.count > 0
+                    full: Svc.Club.toysAway
+                    toys: C.furniture.filter(f => Svc.Club.furniture.includes(f.id))
+                    x: stage.width * 0.2
+                    y: stage.ground + stage.k - height
+                    onPicked: stage.tidy(!Svc.Club.toysAway)
+                }
+                // away: it walks over and looks in, ears down; out again: it bounces on the spot
+                function tidy(away: bool): void {
+                    Svc.Club.tidyToys(away);
+                    if (away)
+                        reach(toyBox.x + toyBox.width / 2, toyBox.width / 2, "walk", () => [{ d: 200, lookY: 1, hy: 1.5, eyes: "half", earL: -20, earR: 20, h: 900 },
+                            { d: 200, hy: 1, h: 500 }, { d: 200, lookY: 0, hy: 0, eyes: "open", earL: 0, earR: 0 }], 0, null);
+                    else
+                        reach(toyBox.x + toyBox.width / 2, toyBox.width / 2, "run", () => [{ d: 120, by: -3, eyes: "happy", earL: 10, earR: -10 }, { d: 200, by: 0 },
+                            { d: 120, by: -2 }, { d: 200, by: 0, h: 300 }, { d: 200, eyes: "open", earL: 0, earR: 0 }], 0, null);
                 }
 
                 // ---- the room's own things: the scratching post, a bird on the sill, the toy mouse, yarn's thread ----
@@ -326,6 +350,9 @@ Scope {
                                 .concat(M.R(3, [{ d: 0, pawO: 1, reach: 9 }, { d: 120, paw: 165 }, { d: 200, paw: 130 }]), [{ d: 0, pawO: 0 }, { d: 200, stand: 0, rot: 0, by: 0, hy: 0, lookY: 0, eyes: "open" }]), 0, null));
                         if (stage.treatKind === "lollipop" && !treat.visible) // Miro wants a lollipop, more often than anything else
                             can.push(() => stage.beg(), () => stage.beg());
+                        if (Svc.Club.toysAway && pieces.count) // its toys are put away: it paws at the basket's rim and gives up
+                            can.push(() => stage.reach(toyBox.x + toyBox.width / 2, toyBox.width / 2, "walk", () => [{ d: 200, stand: 1, rot: 12, by: -2, lookY: 1, eyes: "wide" }]
+                                .concat(M.R(2, [{ d: 0, pawO: 1, reach: 9 }, { d: 120, paw: 150 }, { d: 200, paw: 120 }]), [{ d: 0, pawO: 0 }, { d: 200, stand: 0, rot: 0, by: 0, eyes: "half", earL: -15, earR: 15, h: 700 }, { d: 200, lookY: 0, eyes: "open", earL: 0, earR: 0 }]), 0, null));
                         if (room.sunny) // a nap in the sun patch
                             can.push(() => stage.reach(room.sunX, 0, "walk", () => [{ d: 200, eyes: "half", h: 400 }, { d: 200, eyes: "shut", hy: 1, h: 8000 }, { d: 200, eyes: "open", hy: 0 }], 0, null));
                         can[Math.floor(Math.random() * can.length)]();
@@ -448,7 +475,9 @@ Scope {
                     y: stage.under + 24
                     spacing: Theme.gap
                     Repeater {
-                        model: [{ icon: stage.treatKind === "lollipop" ? "favorite" : "set_meal", t: "Treat", go: () => stage.giveTreat() }, { icon: "local_cafe", t: "Café club", go: () => stage.club = !stage.club }, { icon: "close", t: "Close", go: () => Svc.State.catPlace = false }]
+                        model: [{ icon: stage.treatKind === "lollipop" ? "favorite" : "set_meal", t: "Treat", go: () => stage.giveTreat() }]
+                            .concat(pieces.count ? [{ icon: Svc.Club.toysAway ? "toys" : "inventory_2", t: Svc.Club.toysAway ? "Toys out" : "Tidy toys", go: () => stage.tidy(!Svc.Club.toysAway) }] : [],
+                                [{ icon: "local_cafe", t: "Café club", go: () => stage.club = !stage.club }, { icon: "close", t: "Close", go: () => Svc.State.catPlace = false }])
                         Glass {
                             id: sign
                             required property var modelData
@@ -480,7 +509,7 @@ Scope {
                     y: stage.under + 24 + 44 + 10
                     width: room.paneX - 72 // on the plaster left of the window, its frame and a margin clear
                     wrapMode: Text.WordWrap
-                    text: pieces.count ? "Click a toy to play · fling it for a chase · hold right-click for the laser · Esc to leave" : "No toys yet: furniture bought in the club's Back room lands here · hold right-click for the laser · Esc to leave"
+                    text: pieces.count && Svc.Club.toysAway ? "The toys are in the basket: click it, or Toys out, to tip them out · hold right-click for the laser · Esc to leave" : pieces.count ? "Click a toy to play · fling it for a chase · hold right-click for the laser · Esc to leave" : "No toys yet: furniture bought in the club's Back room lands here · hold right-click for the laser · Esc to leave"
                     color: room.day ? "#5a4636" : "#d9c7ae"
                     font.pixelSize: Theme.size.body
                 }

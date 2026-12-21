@@ -29,6 +29,7 @@ Singleton {
     readonly property var regulars: a.regulars // visits per visitor kind
     readonly property var furniture: a.furniture // bought bar props
     readonly property var shelf: a.shelf // the pieces out beside the cat, in the order they went out
+    readonly property bool toysAway: a.toysAway // the cat's place: every toy tidied into its basket
     readonly property var props: C.shelfOf(a.shelf)
     readonly property string second: a.second // the second cat's skin
     readonly property real fishAt: a.fishAt // the last cast, ms
@@ -363,6 +364,12 @@ Singleton {
         }
         return r.skipped;
     }
+    function tidyToys(away: bool): void {
+        if (a.toysAway === away)
+            return;
+        a.toysAway = away;
+        Qt.callLater(save);
+    }
     function putAwayAll(): void {
         if (!a.shelf.length)
             return;
@@ -687,6 +694,7 @@ Singleton {
             property int v: 0 // save version: 2 has the shelf
             property string placed: "" // version 1's one piece out, moved into shelf on load
             property var shelf: []
+            property bool toysAway: false
             property string second: ""
             property real fishAt: 0
             property var gifts: ({}) // gift id: times taken
