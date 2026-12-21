@@ -5,7 +5,7 @@ QML file, a House guide item or a theme is missing, or if this file is stale. A 
 when every shot kind of the row exists in latte and espresso for that look; the shots are in the contact
 sheets listed in `evidence.tsv` (sheets/<kind>-<mode>.jpg, one tile per look).
 
-**Coverage: 4160/4160 cells (100.0 %)** over 122 rows and 52 looks.
+**Coverage: 4212/4212 cells (100.0 %)** over 124 rows and 52 looks.
 
 ## Looks
 
@@ -53,6 +53,7 @@ house matcha earlgrey strawberry lavender diner gold spice hyperspace upsidedown
 | Back room | club.backroom | 52/52 | all |
 | Achievements, themes and profile | club.achievements club.themes club.profile | 52/52 | all |
 | The cat's gifts | club.gifts | 52/52 | all |
+| Theme selector | selector | 52/52 | all |
 | The encrypted save | - | n/a | file format, no surface; dev/tests cover it |
 | Signs | launcher.windows launcher.pantry launcher.nix | 52/52 | all |
 | Translator and photo search | launcher.translate launcher.photos | 52/52 | all |
@@ -83,6 +84,7 @@ house matcha earlgrey strawberry lavender diner gold spice hyperspace upsidedown
 | Back office | office.office | 52/52 | all |
 | Night light | office | 52/52 | all |
 | Wallpaper follows the day | settings.appearance | 52/52 | all |
+| Wallpaper fits the theme | - | n/a | a wash over the wallpaper engine's own surface, off in dev copies; proved per look by dev/grade.py (dev/shots/review/run09/grade-2x.webp) |
 | Screen time | office.screentime | 52/52 | all |
 | Sounds | settings.sound | 52/52 | all |
 | Order tickets | notif | 52/52 | all |
@@ -380,6 +382,7 @@ Every QML file and the row it draws in.
 - modules/desktop/OrderPad.qml: Tablet mode
 - modules/desktop/Pins.qml: Brass pin and cup sizes
 - modules/desktop/Ruler.qml: Screen ruler
+- modules/desktop/WallGrade.qml: Wallpaper fits the theme
 - modules/desktop/WallTint.qml: Wallpaper follows the day
 - modules/guide/GuideEntry.qml: internal
 - modules/guide/HouseGuide.qml: House guide
@@ -409,6 +412,8 @@ Every QML file and the row it draws in.
 - modules/pour/Drain.qml: The pour and the drain
 - modules/pour/Pour.qml: The pour and the drain
 - modules/rail/Rail.qml: Ticket rail
+- modules/selector/SelectorCard.qml: Theme selector
+- modules/selector/ThemeSelector.qml: Theme selector
 - modules/session/Session.qml: Closing time
 - modules/session/SessionIcon.qml: internal
 - modules/settings/AboutPane.qml: Settings, pane by pane

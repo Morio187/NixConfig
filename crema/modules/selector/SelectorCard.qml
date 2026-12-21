@@ -14,6 +14,7 @@ Tap {
     property var look
     property bool current: false
     property bool worn: false
+    property var previews: ({}) // Workshop id -> preview file (ThemeSelector lists them)
     signal hovered
     signal chosen
 
@@ -42,7 +43,8 @@ Tap {
         border.color: root.current ? Theme.c.accent : Theme.c.brass
     }
 
-    // the wallpaper, or the look's own colours where none is downloaded
+    // the wallpaper's preview (a gif shows its first frame: an Image, never animated on the shelf), or where none is
+    // downloaded the look's own colours and its world's texture, never a blank card
     Rectangle {
         id: pane
         x: 8
@@ -52,10 +54,18 @@ Tap {
         radius: Theme.r(4)
         clip: true
         color: root.pal.surface ?? Theme.c.surface
+        Image {
+            anchors.fill: parent
+            visible: !wall.visible && !!root.world.texture
+            source: visible ? Qt.resolvedUrl(`../../theme/textures/${root.world.texture}-${Theme.dark ? "espresso" : "latte"}.svg`) : ""
+            fillMode: Image.Tile
+            opacity: 0.9
+        }
         Rectangle {
             anchors.bottom: parent.bottom
             width: parent.width
             height: parent.height * 0.35
+            visible: !wall.visible
             color: root.pal.accent ?? Theme.c.accent
             opacity: 0.85
         }
@@ -65,7 +75,7 @@ Tap {
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             sourceSize: Qt.size(368, 208)
-            source: root.walls.length ? "file://" + Svc.Wall.workshop + "/" + root.walls[0] + "/preview.jpg" : ""
+            source: root.walls.length && root.previews[root.walls[0]] ? "file://" + root.previews[root.walls[0]] : ""
             visible: status === Image.Ready
         }
     }

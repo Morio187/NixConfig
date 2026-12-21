@@ -105,6 +105,8 @@ balloonhouse	pad	espresso	sheets/pad-espresso.webp
 balloonhouse	pad	latte	sheets/pad-latte.webp
 balloonhouse	rail	espresso	sheets/rail-espresso.webp
 balloonhouse	rail	latte	sheets/rail-latte.webp
+balloonhouse	selector	espresso	sheets/selector-espresso.webp
+balloonhouse	selector	latte	sheets/selector-latte.webp
 balloonhouse	session	espresso	sheets/session-espresso.webp
 balloonhouse	session	latte	sheets/session-latte.webp
 balloonhouse	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -239,6 +241,8 @@ bathhouse	pad	espresso	sheets/pad-espresso.webp
 bathhouse	pad	latte	sheets/pad-latte.webp
 bathhouse	rail	espresso	sheets/rail-espresso.webp
 bathhouse	rail	latte	sheets/rail-latte.webp
+bathhouse	selector	espresso	sheets/selector-espresso.webp
+bathhouse	selector	latte	sheets/selector-latte.webp
 bathhouse	session	espresso	sheets/session-espresso.webp
 bathhouse	session	latte	sheets/session-latte.webp
 bathhouse	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -373,6 +377,8 @@ blocks	pad	espresso	sheets/pad-espresso.webp
 blocks	pad	latte	sheets/pad-latte.webp
 blocks	rail	espresso	sheets/rail-espresso.webp
 blocks	rail	latte	sheets/rail-latte.webp
+blocks	selector	espresso	sheets/selector-espresso.webp
+blocks	selector	latte	sheets/selector-latte.webp
 blocks	session	espresso	sheets/session-espresso.webp
 blocks	session	latte	sheets/session-latte.webp
 blocks	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -513,6 +519,8 @@ blueblur	pad	espresso	sheets/pad-espresso.webp
 blueblur	pad	latte	sheets/pad-latte.webp
 blueblur	rail	espresso	sheets/rail-espresso.webp
 blueblur	rail	latte	sheets/rail-latte.webp
+blueblur	selector	espresso	sheets/selector-espresso.webp
+blueblur	selector	latte	sheets/selector-latte.webp
 blueblur	session	espresso	sheets/session-espresso.webp
 blueblur	session	latte	sheets/session-latte.webp
 blueblur	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -647,6 +655,8 @@ breakfast	pad	espresso	sheets/pad-espresso.webp
 breakfast	pad	latte	sheets/pad-latte.webp
 breakfast	rail	espresso	sheets/rail-espresso.webp
 breakfast	rail	latte	sheets/rail-latte.webp
+breakfast	selector	espresso	sheets/selector-espresso.webp
+breakfast	selector	latte	sheets/selector-latte.webp
 breakfast	session	espresso	sheets/session-espresso.webp
 breakfast	session	latte	sheets/session-latte.webp
 breakfast	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -787,6 +797,8 @@ cherrypie	pad	espresso	sheets/pad-espresso.webp
 cherrypie	pad	latte	sheets/pad-latte.webp
 cherrypie	rail	espresso	sheets/rail-espresso.webp
 cherrypie	rail	latte	sheets/rail-latte.webp
+cherrypie	selector	espresso	sheets/selector-espresso.webp
+cherrypie	selector	latte	sheets/selector-latte.webp
 cherrypie	session	espresso	sheets/session-espresso.webp
 cherrypie	session	latte	sheets/session-latte.webp
 cherrypie	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -921,6 +933,8 @@ cursedrum	pad	espresso	sheets/pad-espresso.webp
 cursedrum	pad	latte	sheets/pad-latte.webp
 cursedrum	rail	espresso	sheets/rail-espresso.webp
 cursedrum	rail	latte	sheets/rail-latte.webp
+cursedrum	selector	espresso	sheets/selector-espresso.webp
+cursedrum	selector	latte	sheets/selector-latte.webp
 cursedrum	session	espresso	sheets/session-espresso.webp
 cursedrum	session	latte	sheets/session-latte.webp
 cursedrum	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -1055,6 +1069,8 @@ darkside	pad	espresso	sheets/pad-espresso.webp
 darkside	pad	latte	sheets/pad-latte.webp
 darkside	rail	espresso	sheets/rail-espresso.webp
 darkside	rail	latte	sheets/rail-latte.webp
+darkside	selector	espresso	sheets/selector-espresso.webp
+darkside	selector	latte	sheets/selector-latte.webp
 darkside	session	espresso	sheets/session-espresso.webp
 darkside	session	latte	sheets/session-latte.webp
 darkside	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -1189,6 +1205,8 @@ diner	pad	espresso	sheets/pad-espresso.webp
 diner	pad	latte	sheets/pad-latte.webp
 diner	rail	espresso	sheets/rail-espresso.webp
 diner	rail	latte	sheets/rail-latte.webp
+diner	selector	espresso	sheets/selector-espresso.webp
+diner	selector	latte	sheets/selector-latte.webp
 diner	session	espresso	sheets/session-espresso.webp
 diner	session	latte	sheets/session-latte.webp
 diner	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -1323,6 +1341,8 @@ donutyellow	pad	espresso	sheets/pad-espresso.webp
 donutyellow	pad	latte	sheets/pad-latte.webp
 donutyellow	rail	espresso	sheets/rail-espresso.webp
 donutyellow	rail	latte	sheets/rail-latte.webp
+donutyellow	selector	espresso	sheets/selector-espresso.webp
+donutyellow	selector	latte	sheets/selector-latte.webp
 donutyellow	session	espresso	sheets/session-espresso.webp
 donutyellow	session	latte	sheets/session-latte.webp
 donutyellow	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -1457,6 +1477,8 @@ dreamhouse	pad	espresso	sheets/pad-espresso.webp
 dreamhouse	pad	latte	sheets/pad-latte.webp
 dreamhouse	rail	espresso	sheets/rail-espresso.webp
 dreamhouse	rail	latte	sheets/rail-latte.webp
+dreamhouse	selector	espresso	sheets/selector-espresso.webp
+dreamhouse	selector	latte	sheets/selector-latte.webp
 dreamhouse	session	espresso	sheets/session-espresso.webp
 dreamhouse	session	latte	sheets/session-latte.webp
 dreamhouse	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -1591,6 +1613,8 @@ earlgrey	pad	espresso	sheets/pad-espresso.webp
 earlgrey	pad	latte	sheets/pad-latte.webp
 earlgrey	rail	espresso	sheets/rail-espresso.webp
 earlgrey	rail	latte	sheets/rail-latte.webp
+earlgrey	selector	espresso	sheets/selector-espresso.webp
+earlgrey	selector	latte	sheets/selector-latte.webp
 earlgrey	session	espresso	sheets/session-espresso.webp
 earlgrey	session	latte	sheets/session-latte.webp
 earlgrey	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -1731,6 +1755,8 @@ fallingblocks	pad	espresso	sheets/pad-espresso.webp
 fallingblocks	pad	latte	sheets/pad-latte.webp
 fallingblocks	rail	espresso	sheets/rail-espresso.webp
 fallingblocks	rail	latte	sheets/rail-latte.webp
+fallingblocks	selector	espresso	sheets/selector-espresso.webp
+fallingblocks	selector	latte	sheets/selector-latte.webp
 fallingblocks	session	espresso	sheets/session-espresso.webp
 fallingblocks	session	latte	sheets/session-latte.webp
 fallingblocks	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -1871,6 +1897,8 @@ fluxtime	pad	espresso	sheets/pad-espresso.webp
 fluxtime	pad	latte	sheets/pad-latte.webp
 fluxtime	rail	espresso	sheets/rail-espresso.webp
 fluxtime	rail	latte	sheets/rail-latte.webp
+fluxtime	selector	espresso	sheets/selector-espresso.webp
+fluxtime	selector	latte	sheets/selector-latte.webp
 fluxtime	session	espresso	sheets/session-espresso.webp
 fluxtime	session	latte	sheets/session-latte.webp
 fluxtime	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -2005,6 +2033,8 @@ forestspirit	pad	espresso	sheets/pad-espresso.webp
 forestspirit	pad	latte	sheets/pad-latte.webp
 forestspirit	rail	espresso	sheets/rail-espresso.webp
 forestspirit	rail	latte	sheets/rail-latte.webp
+forestspirit	selector	espresso	sheets/selector-espresso.webp
+forestspirit	selector	latte	sheets/selector-latte.webp
 forestspirit	session	espresso	sheets/session-espresso.webp
 forestspirit	session	latte	sheets/session-latte.webp
 forestspirit	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -2139,6 +2169,8 @@ frontier	pad	espresso	sheets/pad-espresso.webp
 frontier	pad	latte	sheets/pad-latte.webp
 frontier	rail	espresso	sheets/rail-espresso.webp
 frontier	rail	latte	sheets/rail-latte.webp
+frontier	selector	espresso	sheets/selector-espresso.webp
+frontier	selector	latte	sheets/selector-latte.webp
 frontier	session	espresso	sheets/session-espresso.webp
 frontier	session	latte	sheets/session-latte.webp
 frontier	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -2273,6 +2305,8 @@ ghosttour	pad	espresso	sheets/pad-espresso.webp
 ghosttour	pad	latte	sheets/pad-latte.webp
 ghosttour	rail	espresso	sheets/rail-espresso.webp
 ghosttour	rail	latte	sheets/rail-latte.webp
+ghosttour	selector	espresso	sheets/selector-espresso.webp
+ghosttour	selector	latte	sheets/selector-latte.webp
 ghosttour	session	espresso	sheets/session-espresso.webp
 ghosttour	session	latte	sheets/session-latte.webp
 ghosttour	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -2407,6 +2441,8 @@ gold	pad	espresso	sheets/pad-espresso.webp
 gold	pad	latte	sheets/pad-latte.webp
 gold	rail	espresso	sheets/rail-espresso.webp
 gold	rail	latte	sheets/rail-latte.webp
+gold	selector	espresso	sheets/selector-espresso.webp
+gold	selector	latte	sheets/selector-latte.webp
 gold	session	espresso	sheets/session-espresso.webp
 gold	session	latte	sheets/session-latte.webp
 gold	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -2541,6 +2577,8 @@ greathall	pad	espresso	sheets/pad-espresso.webp
 greathall	pad	latte	sheets/pad-latte.webp
 greathall	rail	espresso	sheets/rail-espresso.webp
 greathall	rail	latte	sheets/rail-latte.webp
+greathall	selector	espresso	sheets/selector-espresso.webp
+greathall	selector	latte	sheets/selector-latte.webp
 greathall	session	espresso	sheets/session-espresso.webp
 greathall	session	latte	sheets/session-latte.webp
 greathall	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -2675,6 +2713,8 @@ greenrain	pad	espresso	sheets/pad-espresso.webp
 greenrain	pad	latte	sheets/pad-latte.webp
 greenrain	rail	espresso	sheets/rail-espresso.webp
 greenrain	rail	latte	sheets/rail-latte.webp
+greenrain	selector	espresso	sheets/selector-espresso.webp
+greenrain	selector	latte	sheets/selector-latte.webp
 greenrain	session	espresso	sheets/session-espresso.webp
 greenrain	session	latte	sheets/session-latte.webp
 greenrain	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -2809,6 +2849,8 @@ house	pad	espresso	sheets/pad-espresso.webp
 house	pad	latte	sheets/pad-latte.webp
 house	rail	espresso	sheets/rail-espresso.webp
 house	rail	latte	sheets/rail-latte.webp
+house	selector	espresso	sheets/selector-espresso.webp
+house	selector	latte	sheets/selector-latte.webp
 house	session	espresso	sheets/session-espresso.webp
 house	session	latte	sheets/session-latte.webp
 house	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -2943,6 +2985,8 @@ hyperspace	pad	espresso	sheets/pad-espresso.webp
 hyperspace	pad	latte	sheets/pad-latte.webp
 hyperspace	rail	espresso	sheets/rail-espresso.webp
 hyperspace	rail	latte	sheets/rail-latte.webp
+hyperspace	selector	espresso	sheets/selector-espresso.webp
+hyperspace	selector	latte	sheets/selector-latte.webp
 hyperspace	session	espresso	sheets/session-espresso.webp
 hyperspace	session	latte	sheets/session-latte.webp
 hyperspace	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -3083,6 +3127,8 @@ islandlife	pad	espresso	sheets/pad-espresso.webp
 islandlife	pad	latte	sheets/pad-latte.webp
 islandlife	rail	espresso	sheets/rail-espresso.webp
 islandlife	rail	latte	sheets/rail-latte.webp
+islandlife	selector	espresso	sheets/selector-espresso.webp
+islandlife	selector	latte	sheets/selector-latte.webp
 islandlife	session	espresso	sheets/session-espresso.webp
 islandlife	session	latte	sheets/session-latte.webp
 islandlife	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -3223,6 +3269,8 @@ islandpark	pad	espresso	sheets/pad-espresso.webp
 islandpark	pad	latte	sheets/pad-latte.webp
 islandpark	rail	espresso	sheets/rail-espresso.webp
 islandpark	rail	latte	sheets/rail-latte.webp
+islandpark	selector	espresso	sheets/selector-espresso.webp
+islandpark	selector	latte	sheets/selector-latte.webp
 islandpark	session	espresso	sheets/session-espresso.webp
 islandpark	session	latte	sheets/session-latte.webp
 islandpark	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -3357,6 +3405,8 @@ lavender	pad	espresso	sheets/pad-espresso.webp
 lavender	pad	latte	sheets/pad-latte.webp
 lavender	rail	espresso	sheets/rail-espresso.webp
 lavender	rail	latte	sheets/rail-latte.webp
+lavender	selector	espresso	sheets/selector-espresso.webp
+lavender	selector	latte	sheets/selector-latte.webp
 lavender	session	espresso	sheets/session-espresso.webp
 lavender	session	latte	sheets/session-latte.webp
 lavender	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -3491,6 +3541,8 @@ letitsnow	pad	espresso	sheets/pad-espresso.webp
 letitsnow	pad	latte	sheets/pad-latte.webp
 letitsnow	rail	espresso	sheets/rail-espresso.webp
 letitsnow	rail	latte	sheets/rail-latte.webp
+letitsnow	selector	espresso	sheets/selector-espresso.webp
+letitsnow	selector	latte	sheets/selector-latte.webp
 letitsnow	session	espresso	sheets/session-espresso.webp
 letitsnow	session	latte	sheets/session-latte.webp
 letitsnow	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -3625,6 +3677,8 @@ lightcycle	pad	espresso	sheets/pad-espresso.webp
 lightcycle	pad	latte	sheets/pad-latte.webp
 lightcycle	rail	espresso	sheets/rail-espresso.webp
 lightcycle	rail	latte	sheets/rail-latte.webp
+lightcycle	selector	espresso	sheets/selector-espresso.webp
+lightcycle	selector	latte	sheets/selector-latte.webp
 lightcycle	session	espresso	sheets/session-espresso.webp
 lightcycle	session	latte	sheets/session-latte.webp
 lightcycle	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -3764,6 +3818,8 @@ littlechef	pad	espresso	sheets/pad-espresso.webp
 littlechef	pad	latte	sheets/pad-latte.webp
 littlechef	rail	espresso	sheets/rail-espresso.webp
 littlechef	rail	latte	sheets/rail-latte.webp
+littlechef	selector	espresso	sheets/selector-espresso.webp
+littlechef	selector	latte	sheets/selector-latte.webp
 littlechef	session	espresso	sheets/session-espresso.webp
 littlechef	session	latte	sheets/session-latte.webp
 littlechef	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -3898,6 +3954,8 @@ matcha	pad	espresso	sheets/pad-espresso.webp
 matcha	pad	latte	sheets/pad-latte.webp
 matcha	rail	espresso	sheets/rail-espresso.webp
 matcha	rail	latte	sheets/rail-latte.webp
+matcha	selector	espresso	sheets/selector-espresso.webp
+matcha	selector	latte	sheets/selector-latte.webp
 matcha	session	espresso	sheets/session-espresso.webp
 matcha	session	latte	sheets/session-latte.webp
 matcha	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -4032,6 +4090,8 @@ mushroomkingdom	pad	espresso	sheets/pad-espresso.webp
 mushroomkingdom	pad	latte	sheets/pad-latte.webp
 mushroomkingdom	rail	espresso	sheets/rail-espresso.webp
 mushroomkingdom	rail	latte	sheets/rail-latte.webp
+mushroomkingdom	selector	espresso	sheets/selector-espresso.webp
+mushroomkingdom	selector	latte	sheets/selector-latte.webp
 mushroomkingdom	session	espresso	sheets/session-espresso.webp
 mushroomkingdom	session	latte	sheets/session-latte.webp
 mushroomkingdom	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -4166,6 +4226,8 @@ neonrain	pad	espresso	sheets/pad-espresso.webp
 neonrain	pad	latte	sheets/pad-latte.webp
 neonrain	rail	espresso	sheets/rail-espresso.webp
 neonrain	rail	latte	sheets/rail-latte.webp
+neonrain	selector	espresso	sheets/selector-espresso.webp
+neonrain	selector	latte	sheets/selector-latte.webp
 neonrain	session	espresso	sheets/session-espresso.webp
 neonrain	session	latte	sheets/session-latte.webp
 neonrain	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -4300,6 +4362,8 @@ orangecouch	pad	espresso	sheets/pad-espresso.webp
 orangecouch	pad	latte	sheets/pad-latte.webp
 orangecouch	rail	espresso	sheets/rail-espresso.webp
 orangecouch	rail	latte	sheets/rail-latte.webp
+orangecouch	selector	espresso	sheets/selector-espresso.webp
+orangecouch	selector	latte	sheets/selector-latte.webp
 orangecouch	session	espresso	sheets/session-espresso.webp
 orangecouch	session	latte	sheets/session-latte.webp
 orangecouch	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -4434,6 +4498,8 @@ papercompany	pad	espresso	sheets/pad-espresso.webp
 papercompany	pad	latte	sheets/pad-latte.webp
 papercompany	rail	espresso	sheets/rail-espresso.webp
 papercompany	rail	latte	sheets/rail-latte.webp
+papercompany	selector	espresso	sheets/selector-espresso.webp
+papercompany	selector	latte	sheets/selector-latte.webp
 papercompany	session	espresso	sheets/session-espresso.webp
 papercompany	session	latte	sheets/session-latte.webp
 papercompany	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -4568,6 +4634,8 @@ pocket	pad	espresso	sheets/pad-espresso.webp
 pocket	pad	latte	sheets/pad-latte.webp
 pocket	rail	espresso	sheets/rail-espresso.webp
 pocket	rail	latte	sheets/rail-latte.webp
+pocket	selector	espresso	sheets/selector-espresso.webp
+pocket	selector	latte	sheets/selector-latte.webp
 pocket	session	espresso	sheets/session-espresso.webp
 pocket	session	latte	sheets/session-latte.webp
 pocket	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -4702,6 +4770,8 @@ policebox	pad	espresso	sheets/pad-espresso.webp
 policebox	pad	latte	sheets/pad-latte.webp
 policebox	rail	espresso	sheets/rail-espresso.webp
 policebox	rail	latte	sheets/rail-latte.webp
+policebox	selector	espresso	sheets/selector-espresso.webp
+policebox	selector	latte	sheets/selector-latte.webp
 policebox	session	espresso	sheets/session-espresso.webp
 policebox	session	latte	sheets/session-latte.webp
 policebox	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -4836,6 +4906,8 @@ potions	pad	espresso	sheets/pad-espresso.webp
 potions	pad	latte	sheets/pad-latte.webp
 potions	rail	espresso	sheets/rail-espresso.webp
 potions	rail	latte	sheets/rail-latte.webp
+potions	selector	espresso	sheets/selector-espresso.webp
+potions	selector	latte	sheets/selector-latte.webp
 potions	session	espresso	sheets/session-espresso.webp
 potions	session	latte	sheets/session-latte.webp
 potions	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -4975,6 +5047,8 @@ powerpellet	pad	espresso	sheets/pad-espresso.webp
 powerpellet	pad	latte	sheets/pad-latte.webp
 powerpellet	rail	espresso	sheets/rail-espresso.webp
 powerpellet	rail	latte	sheets/rail-latte.webp
+powerpellet	selector	espresso	sheets/selector-espresso.webp
+powerpellet	selector	latte	sheets/selector-latte.webp
 powerpellet	session	espresso	sheets/session-espresso.webp
 powerpellet	session	latte	sheets/session-latte.webp
 powerpellet	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -5115,6 +5189,8 @@ pride	pad	espresso	sheets/pad-espresso.webp
 pride	pad	latte	sheets/pad-latte.webp
 pride	rail	espresso	sheets/rail-espresso.webp
 pride	rail	latte	sheets/rail-latte.webp
+pride	selector	espresso	sheets/selector-espresso.webp
+pride	selector	latte	sheets/selector-latte.webp
 pride	session	espresso	sheets/session-espresso.webp
 pride	session	latte	sheets/session-latte.webp
 pride	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -5249,6 +5325,8 @@ reef	pad	espresso	sheets/pad-espresso.webp
 reef	pad	latte	sheets/pad-latte.webp
 reef	rail	espresso	sheets/rail-espresso.webp
 reef	rail	latte	sheets/rail-latte.webp
+reef	selector	espresso	sheets/selector-espresso.webp
+reef	selector	latte	sheets/selector-latte.webp
 reef	session	espresso	sheets/session-espresso.webp
 reef	session	latte	sheets/session-latte.webp
 reef	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -5389,6 +5467,8 @@ renowned	pad	espresso	sheets/pad-espresso.webp
 renowned	pad	latte	sheets/pad-latte.webp
 renowned	rail	espresso	sheets/rail-espresso.webp
 renowned	rail	latte	sheets/rail-latte.webp
+renowned	selector	espresso	sheets/selector-espresso.webp
+renowned	selector	latte	sheets/selector-latte.webp
 renowned	session	espresso	sheets/session-espresso.webp
 renowned	session	latte	sheets/session-latte.webp
 renowned	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -5529,6 +5609,8 @@ slimer	pad	espresso	sheets/pad-espresso.webp
 slimer	pad	latte	sheets/pad-latte.webp
 slimer	rail	espresso	sheets/rail-espresso.webp
 slimer	rail	latte	sheets/rail-latte.webp
+slimer	selector	espresso	sheets/selector-espresso.webp
+slimer	selector	latte	sheets/selector-latte.webp
 slimer	session	espresso	sheets/session-espresso.webp
 slimer	session	latte	sheets/session-latte.webp
 slimer	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -5669,6 +5751,8 @@ spaceranger	pad	espresso	sheets/pad-espresso.webp
 spaceranger	pad	latte	sheets/pad-latte.webp
 spaceranger	rail	espresso	sheets/rail-espresso.webp
 spaceranger	rail	latte	sheets/rail-latte.webp
+spaceranger	selector	espresso	sheets/selector-espresso.webp
+spaceranger	selector	latte	sheets/selector-latte.webp
 spaceranger	session	espresso	sheets/session-espresso.webp
 spaceranger	session	latte	sheets/session-latte.webp
 spaceranger	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -5803,6 +5887,8 @@ spice	pad	espresso	sheets/pad-espresso.webp
 spice	pad	latte	sheets/pad-latte.webp
 spice	rail	espresso	sheets/rail-espresso.webp
 spice	rail	latte	sheets/rail-latte.webp
+spice	selector	espresso	sheets/selector-espresso.webp
+spice	selector	latte	sheets/selector-latte.webp
 spice	session	espresso	sheets/session-espresso.webp
 spice	session	latte	sheets/session-latte.webp
 spice	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -5937,6 +6023,8 @@ strawberry	pad	espresso	sheets/pad-espresso.webp
 strawberry	pad	latte	sheets/pad-latte.webp
 strawberry	rail	espresso	sheets/rail-espresso.webp
 strawberry	rail	latte	sheets/rail-latte.webp
+strawberry	selector	espresso	sheets/selector-espresso.webp
+strawberry	selector	latte	sheets/selector-latte.webp
 strawberry	session	espresso	sheets/session-espresso.webp
 strawberry	session	latte	sheets/session-latte.webp
 strawberry	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -6071,6 +6159,8 @@ testchamber	pad	espresso	sheets/pad-espresso.webp
 testchamber	pad	latte	sheets/pad-latte.webp
 testchamber	rail	espresso	sheets/rail-espresso.webp
 testchamber	rail	latte	sheets/rail-latte.webp
+testchamber	selector	espresso	sheets/selector-espresso.webp
+testchamber	selector	latte	sheets/selector-latte.webp
 testchamber	session	espresso	sheets/session-espresso.webp
 testchamber	session	latte	sheets/session-latte.webp
 testchamber	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -6205,6 +6295,8 @@ towelday	pad	espresso	sheets/pad-espresso.webp
 towelday	pad	latte	sheets/pad-latte.webp
 towelday	rail	espresso	sheets/rail-espresso.webp
 towelday	rail	latte	sheets/rail-latte.webp
+towelday	selector	espresso	sheets/selector-espresso.webp
+towelday	selector	latte	sheets/selector-latte.webp
 towelday	session	espresso	sheets/session-espresso.webp
 towelday	session	latte	sheets/session-latte.webp
 towelday	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -6344,6 +6436,8 @@ trashplanet	pad	espresso	sheets/pad-espresso.webp
 trashplanet	pad	latte	sheets/pad-latte.webp
 trashplanet	rail	espresso	sheets/rail-espresso.webp
 trashplanet	rail	latte	sheets/rail-latte.webp
+trashplanet	selector	espresso	sheets/selector-espresso.webp
+trashplanet	selector	latte	sheets/selector-latte.webp
 trashplanet	session	espresso	sheets/session-espresso.webp
 trashplanet	session	latte	sheets/session-latte.webp
 trashplanet	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -6478,6 +6572,8 @@ upsidedown	pad	espresso	sheets/pad-espresso.webp
 upsidedown	pad	latte	sheets/pad-latte.webp
 upsidedown	rail	espresso	sheets/rail-espresso.webp
 upsidedown	rail	latte	sheets/rail-latte.webp
+upsidedown	selector	espresso	sheets/selector-espresso.webp
+upsidedown	selector	latte	sheets/selector-latte.webp
 upsidedown	session	espresso	sheets/session-espresso.webp
 upsidedown	session	latte	sheets/session-latte.webp
 upsidedown	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -6618,6 +6714,8 @@ valleyfarm	pad	espresso	sheets/pad-espresso.webp
 valleyfarm	pad	latte	sheets/pad-latte.webp
 valleyfarm	rail	espresso	sheets/rail-espresso.webp
 valleyfarm	rail	latte	sheets/rail-latte.webp
+valleyfarm	selector	espresso	sheets/selector-espresso.webp
+valleyfarm	selector	latte	sheets/selector-latte.webp
 valleyfarm	session	espresso	sheets/session-espresso.webp
 valleyfarm	session	latte	sheets/session-latte.webp
 valleyfarm	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -6752,6 +6850,8 @@ wayfinder	pad	espresso	sheets/pad-espresso.webp
 wayfinder	pad	latte	sheets/pad-latte.webp
 wayfinder	rail	espresso	sheets/rail-espresso.webp
 wayfinder	rail	latte	sheets/rail-latte.webp
+wayfinder	selector	espresso	sheets/selector-espresso.webp
+wayfinder	selector	latte	sheets/selector-latte.webp
 wayfinder	session	espresso	sheets/session-espresso.webp
 wayfinder	session	latte	sheets/session-latte.webp
 wayfinder	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -6886,6 +6986,8 @@ wilds	pad	espresso	sheets/pad-espresso.webp
 wilds	pad	latte	sheets/pad-latte.webp
 wilds	rail	espresso	sheets/rail-espresso.webp
 wilds	rail	latte	sheets/rail-latte.webp
+wilds	selector	espresso	sheets/selector-espresso.webp
+wilds	selector	latte	sheets/selector-latte.webp
 wilds	session	espresso	sheets/session-espresso.webp
 wilds	session	latte	sheets/session-latte.webp
 wilds	settings.about	espresso	sheets/settings.about-espresso.webp
@@ -7020,6 +7122,8 @@ woe	pad	espresso	sheets/pad-espresso.webp
 woe	pad	latte	sheets/pad-latte.webp
 woe	rail	espresso	sheets/rail-espresso.webp
 woe	rail	latte	sheets/rail-latte.webp
+woe	selector	espresso	sheets/selector-espresso.webp
+woe	selector	latte	sheets/selector-latte.webp
 woe	session	espresso	sheets/session-espresso.webp
 woe	session	latte	sheets/session-latte.webp
 woe	settings.about	espresso	sheets/settings.about-espresso.webp

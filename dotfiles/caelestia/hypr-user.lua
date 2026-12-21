@@ -137,3 +137,7 @@ local function ctrl_tap()
 end
 hl.bind("CTRL + CONTROL_L", ctrl_tap, { release = true, non_consuming = true, description = "Shell: Find the pointer (tap twice)" })
 hl.bind("CTRL + CONTROL_R", ctrl_tap, { release = true, non_consuming = true })
+
+-- Wallpaper Engine's UI (Proton) leaves untitled 10 px edge slivers (its window frame) on the workspace it was
+-- opened on; with Hyprland's border they drew a thin frame around the whole screen. Keep them invisible.
+hl.window_rule({ match = { class = "steam_app_431960", title = "^$" }, border_size = 0, no_shadow = true, no_blur = true, no_focus = true, opacity = "0 override" })

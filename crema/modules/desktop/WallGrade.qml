@@ -68,7 +68,8 @@ Scope {
             anchors { top: true; bottom: true; left: true; right: true }
             exclusionMode: ExclusionMode.Ignore
             mask: Region {}
-            color: Qt.rgba(Theme.c.accent.r, Theme.c.accent.g, Theme.c.accent.b, root.alpha)
+            readonly property var wash: root.mean ? Grade.steer(root.mean, [Theme.c.accent.r, Theme.c.accent.g, Theme.c.accent.b]) : [0, 0, 0]
+            color: Qt.rgba(wash[0], wash[1], wash[2], root.alpha)
             Behavior on color { CAnim { duration: Theme.anim.slow } }
         }
     }

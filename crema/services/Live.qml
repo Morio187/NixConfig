@@ -38,7 +38,9 @@ Singleton {
     readonly property bool unseen: covered || Svc.State.locked || Svc.State.dark // endless loops rest then
 
     // Barista modes. Work: Do not disturb. Game: Do not disturb, performance power, idle lock paused,
-    // no hot corner. Game switches itself on in fullscreen and off when that ends, unless set by hand.
+    // no hot corner. Game switches itself on in true fullscreen (`covered`: the bar is hidden) and off when that
+    // ends, unless set by hand. A maximised window does not count: Wallpaper Engine's maximised UI on a workspace
+    // turned Do not disturb on and off with every Super+number past it.
     property string mode: ""         // "", "work", "game"
     property bool autoGame: false
     property var before: null        // what the mode changed, to give it back
@@ -66,11 +68,11 @@ Singleton {
 
     Component.onDestruction: setMode("") // a reload gives back what the mode changed
 
-    onFullscreenChanged: {
-        if (fullscreen && mode === "") {
+    onCoveredChanged: {
+        if (covered && mode === "") {
             setMode("game");
             autoGame = true;
-        } else if (!fullscreen && autoGame) {
+        } else if (!covered && autoGame) {
             setMode("");
         }
     }

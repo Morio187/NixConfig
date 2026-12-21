@@ -45,29 +45,29 @@ def main(out):
         for mode in ("latte", "espresso"):
             a = acc[look][mode].lstrip("#")[-6:]
             rows.append((look, mode, f, m, [int(a[i:i + 2], 16) / 255 for i in (0, 2, 4)]))
-    calc = node('const G=new Function(require("fs").readFileSync("modules/desktop/Grade.js","utf8").replace(/^\\.pragma.*$/m,"")+";return {alphaFor,oklch,hueGap}")();'
+    calc = node('const G=new Function(require("fs").readFileSync("modules/desktop/Grade.js","utf8").replace(/^\\.pragma.*$/m,"")+";return {alphaFor,oklch,hueGap,steer}")();'
                 f'const rows={json.dumps([r[3:5] for r in rows if r[1]])};'
-                'console.log(JSON.stringify(rows.map(([m,t])=>{const a=G.alphaFor(m,t,0.75);const mix=[0,1,2].map(i=>m[i]*(1-a)+t[i]*a);'
-                'const w=G.oklch(m),x=G.oklch(mix),c=G.oklch(t);return [a,G.hueGap(w[2],c[2]),G.hueGap(x[2],c[2]),G.hueGap(x[2],w[2]),w[0],x[0]];})))')
+                'console.log(JSON.stringify(rows.map(([m,t])=>{const a=G.alphaFor(m,t,0.75),s=G.steer(m,t);const mix=[0,1,2].map(i=>m[i]*(1-a)+s[i]*a);'
+                'const w=G.oklch(m),x=G.oklch(mix),c=G.oklch(t);return [a,G.hueGap(w[2],c[2]),G.hueGap(x[2],c[2]),G.hueGap(x[2],w[2]),w[0],x[0],s];})))')
     it = iter(calc)
     table = []
     print(f"{'look':16} {'mode':9} {'wash':>5} {'gap before':>10} {'gap after':>9} {'moved':>6} {'L before':>8} {'L after':>7}")
     for r in rows:
         if not r[1]:
             print(f"{r[0]:16} no downloaded preview"); continue
-        a, g0, g1, mv, l0, l1 = next(it)
-        table.append((r, a))
+        a, g0, g1, mv, l0, l1, wash = next(it)
+        table.append((r, a, wash))
         print(f"{r[0]:16} {r[1]:9} {a*100:4.1f}% {g0:9.1f}° {g1:8.1f}° {mv:5.1f}° {l0:8.3f} {l1:7.3f}")
     if not out:
         return
     with tempfile.TemporaryDirectory() as tmp:
         tiles = []
-        for (look, mode, f, m, t), a in table:
+        for (look, mode, f, m, t), a, wash in table:
             if look not in PAIRS or mode != "latte":
                 continue
             b, g = os.path.join(tmp, look + "-b.png"), os.path.join(tmp, look + "-a.png")
             subprocess.run(["magick", f + "[0]", "-resize", "480x270^", "-gravity", "center", "-extent", "480x270", b], env=env, check=True)
-            hexc = "#" + "".join(f"{round(c * 255):02x}" for c in t)
+            hexc = "#" + "".join(f"{round(c * 255):02x}" for c in wash)  # the wash colour (Grade.steer), not always the accent
             subprocess.run(["magick", b, "-fill", hexc, "-colorize", f"{a * 100:.1f}%", g], env=env, check=True)
             tiles += ["-label", f"{look}: as shipped", b, "-label", f"{look}: graded {a * 100:.1f} %", g]
         subprocess.run(["magick", "montage", *tiles, "-tile", "4x", "-geometry", "+6+6", "-background", "#2a2622",

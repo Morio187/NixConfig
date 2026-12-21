@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.theme
 import qs.components
@@ -18,19 +19,46 @@ Scope {
     readonly property bool open: Svc.State.open === "selector"
     property real p: 0
     property string was: "" // the look worn when the shelf opened, put back on Esc
+    property var previews: ({}) // Workshop id -> its preview file (jpg, gif or png), listed once per opening
+    Process {
+        id: list_previews
+        command: ["sh", "-c", 'cd "$1" 2>/dev/null && ls -1 */preview.*', "sh", Svc.Wall.workshop]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const m = {};
+                for (const l of text.split("\n")) {
+                    const [id, f] = l.split("/");
+                    if (id && f && !(id in m))
+                        m[id] = Svc.Wall.workshop + "/" + l;
+                }
+                root.previews = m;
+            }
+        }
+    }
     readonly property var house: ({ id: "", name: "House roast", price: 0 })
     readonly property var looks: [house].concat(Themes.list).map(t => Object.assign({ owned: t.id === "" || Svc.Club.themes.includes(t.id) }, t))
         .sort((a, b) => (b.owned - a.owned))
 
-    function tryOn(i: int): void {
-        const t = looks[i];
-        if (t && t.owned)
-            Theme.preview = t.id;
+    property string note: "" // why Enter didn't wear the card, for a few seconds
+    Timer { id: noteTimer; interval: 3500; onTriggered: root.note = "" }
+    function say(s: string): void {
+        note = s;
+        noteTimer.restart();
     }
     function keep(i: int): void {
         const t = looks[i];
-        if (!t || !t.owned)
+        if (!t)
             return;
+        if (!t.owned) { // Enter buys it (the user), then wears it
+            const short = t.price - Svc.Wardrobe.beans;
+            if (t.renown)
+                return say(`${t.name} is earned in the club, not sold`);
+            if (short > 0)
+                return say(`${t.name}: ${Math.ceil(short)} ${Theme.moneyMany} short`);
+            Svc.Club.buyTheme(t.id); // pays and wears it
+            Svc.State.close();
+            return;
+        }
         Theme.preview = null;
         if (Svc.Prefs.cafeTheme !== t.id)
             Svc.Prefs.set("cafeTheme", t.id);
@@ -43,6 +71,7 @@ Scope {
     }
     onOpenChanged: {
         if (open) {
+            list_previews.running = true;
             was = Svc.Prefs.cafeTheme;
             const i = Math.max(0, looks.findIndex(t => t.id === was));
             list.currentIndex = i;
@@ -99,7 +128,7 @@ Scope {
                 anchors.right: parent.right
                 anchors.rightMargin: Theme.pad + 4
                 y: Theme.pad + 4
-                text: "← → try on · Enter keeps · Esc puts it back"
+                text: root.note || "← → choose · Enter wears it (buys it first if needed) · Esc closes"
                 color: Theme.c.inkSoft
                 font.pixelSize: Theme.size.small
             }
@@ -111,6 +140,8 @@ Scope {
                 width: parent.width - 2 * Theme.pad
                 height: parent.height - y - Theme.pad
                 orientation: ListView.Horizontal
+                interactive: false // keys only (the user): ← → move, Enter keeps, Esc puts it back
+                keyNavigationEnabled: true // it follows `interactive` unless set, and would turn the arrows off too
                 spacing: Theme.gap
                 clip: true
                 focus: root.open
@@ -119,7 +150,7 @@ Scope {
                 preferredHighlightEnd: width / 2 + 100
                 highlightRangeMode: ListView.ApplyRange
                 model: root.looks
-                onCurrentIndexChanged: if (root.open) root.tryOn(currentIndex)
+                // no try-on while browsing (the user): the look changes only on Enter
                 Keys.onReturnPressed: root.keep(currentIndex)
                 Keys.onEnterPressed: root.keep(currentIndex)
                 Keys.onEscapePressed: root.back()
@@ -128,11 +159,14 @@ Scope {
                     required property var modelData
                     required property int index
                     look: modelData
+                    previews: root.previews
                     height: list.height
                     current: ListView.isCurrentItem
                     worn: (root.was || "") === modelData.id
-                    onHovered: list.currentIndex = index
-                    onChosen: root.keep(index)
+                    hoverEnabled: false // the mouse does nothing here; the cards are not buttons
+                    acceptedButtons: Qt.NoButton
+                    onChosen: root.keep(index) // Enter on the focused card (Tap turns Return into a click); no mouse buttons reach it
+                    cursorShape: Qt.ArrowCursor
                 }
             }
         }
