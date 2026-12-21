@@ -144,7 +144,7 @@ for (const [id, name, price, about, h, c, ph, x] of brewed)
 // pip: "piece" keeps Falling blocks' falling pieces; every other world marks its workspaces with props.pip (PropPip.qml).
 const house = { round: 1, border: 1, bevel: false, solid: false, display: "Besley", ui: "Literata", caps: false, track: 0,
     sizes: null, texture: "", glyphs: "", tint: "", cursor: "", steps: 0, signature: "", pieces: [],
-    edge: "zig", shadow: "soft", press: "dip", enter: "", frame: "", trim: "", slant: false, weight: 0, pip: "", props: null };
+    edge: "zig", shadow: "soft", press: "dip", enter: "", frame: "", trim: "", slant: false, weight: 0, pip: "", props: null, words: null };
 const worlds = {
     // the well: square blocks with a lit edge, a playfield grid, motion that drops a row at a time
     fallingblocks: { round: 0, border: 3, bevel: true, solid: true, display: "Departure Mono", ui: "Departure Mono", caps: true, track: 1,
@@ -467,8 +467,62 @@ const props = {
     balloonhouse: { emblem: "prop_balloonhouse", tool: "prop_cane", battery: "prop_balloon", money: ["badge", "badges", "prop_badge"], pip: ["prop_balloon"], counter: "prop_cane", tray: "prop_balloonhouse", rail: "polaroid" },
     littlechef: { emblem: "prop_toque", tool: "prop_ladle", battery: "prop_pot", money: ["cheese", "cheeses", "prop_cheese"], pip: ["prop_cheese"], counter: "prop_ladle", tray: "prop_pot", rail: "tag" }
 };
+// ---- words: each world's own idiom where the café had its own (the lock's door sign, the day and night hours, the
+// power menu, Keep awake), never a franchise's catchphrase or a character's name. Theme.word(key, plain) reads them; a
+// world without a key gets the plain word. Per world: lock sign [lead, word], unlock [lead, word], light and dark
+// ("… from"), the power menu's title, Keep awake's name and Material icon, then the power menu's six notes (lock,
+// suspend, log out, reboot, Windows, shut down).
+function vocab(lock, lockWord, unlock, unlockWord, light, dark, power, awake, awakeIcon, notes) {
+    return { lockLead: lock, lockWord, unlockLead: unlock, unlockWord, lightFrom: light, darkFrom: dark, power, awake, awakeIcon, notes };
+}
+const words = {
+    fallingblocks: vocab("Game", "Paused", "Next", "round", "Day well from", "Night well from", "Game over?", "No gravity", "grid_view", ["hold piece", "soft drop", "leave the well", "new round", "other well", "top out"]),
+    greenrain: vocab("Signal", "Cut", "Welcome back,", "operator", "Daylight from", "Night shift from", "Exit", "Stay connected", "terminal", ["hang up", "go dark", "log off", "reload", "other line", "pull the plug"]),
+    mushroomkingdom: vocab("Course", "Paused", "Back on", "course", "Day course from", "Night course from", "Exit course", "Star power", "star", ["save block", "warp to sleep", "leave course", "restart", "warp pipe", "game over"]),
+    blocks: vocab("Night", "Falls", "Morning,", "miner", "Day from", "Night falls at", "Leave world", "No sleeping", "wb_sunny", ["chest shut", "sleep in bed", "save and quit", "respawn", "other world", "quit game"]),
+    pocket: vocab("Taking a", "Rest", "Back on the", "road", "Morning from", "Evening from", "Save and rest", "Keep exploring", "explore", ["save first", "rest at the inn", "leave town", "heal up", "other region", "save and quit"]),
+    powerpellet: vocab("Game", "Paused", "Player one", "ready", "Day maze from", "Night maze from", "Insert coin", "Power up", "bolt", ["pause", "attract mode", "cash out", "next level", "other cabinet", "game over"]),
+    blueblur: vocab("Too", "Slow", "Back up to", "speed", "Day zone from", "Night zone from", "Brake", "Keep running", "speed", ["checkpoint", "catch a breath", "leave zone", "restart act", "other zone", "full stop"]),
+    lightcycle: vocab("Grid", "Locked", "User", "recognised", "Grid lit from", "Grid dark from", "Derez", "Stay on the grid", "memory", ["lock grid", "idle cycle", "exit grid", "recompile", "other system", "derez"]),
+    neonrain: vocab("Shutters", "Down", "Back in the", "rain", "Smog day from", "Neon night from", "Power down", "Stay wired", "electric_bolt", ["shutters down", "dream a bit", "check out", "reboot", "off-world", "power down"]),
+    testchamber: vocab("Test", "Paused", "Testing", "resumes", "Chamber lit from", "After hours from", "End testing", "Keep testing", "science", ["seal chamber", "stasis", "leave facility", "reset test", "other wing", "shut down"]),
+    fluxtime: vocab("Time", "Frozen", "Right on", "time", "Daytime from", "Night-time from", "Set the clock", "Keep the flux on", "bolt", ["park it", "skip a night", "leave town", "jump again", "other timeline", "switch off"]),
+    trashplanet: vocab("Compacting", "Paused", "Back to", "work", "Dusty day from", "Dusk from", "Power down", "Keep compacting", "recycling", ["lid shut", "solar nap", "roll home", "restart", "other heap", "full stop"]),
+    hyperspace: vocab("Ship", "Docked", "Cleared for", "launch", "Daylight from", "Deep space from", "Drop out", "Stay in hyperspace", "rocket_launch", ["dock", "cryo nap", "leave ship", "jump again", "other galaxy", "power down"]),
+    darkside: vocab("Station", "Sealed", "Welcome back,", "commander", "Day cycle from", "Night cycle from", "Stand down", "Stay on watch", "shield", ["seal", "stand by", "leave the bridge", "restart", "other fleet", "shut down"]),
+    frontier: vocab("Bridge", "Secured", "Welcome aboard,", "captain", "Day watch from", "Night watch from", "All stop", "Stay on duty", "radar", ["secure", "stasis", "leave the bridge", "reinitialise", "other ship", "all stop"]),
+    towelday: vocab("Out to", "Lunch", "Hello again,", "hitchhiker", "Lunchtime from", "Teatime from", "Thumb out", "Keep the towel", "public", ["towel on", "nap", "thumb a ride", "start again", "other planet", "switch off"]),
+    policebox: vocab("Doors", "Shut", "Off we", "go", "Earth day from", "Earth night from", "Dematerialise", "Keep travelling", "schedule", ["doors shut", "drift", "step outside", "regenerate", "other time", "power down"]),
+    upsidedown: vocab("Lights", "Off", "Lights", "on", "Bike rides from", "Strings lit from", "Over and out", "Keep the lights on", "lightbulb", ["door locked", "sleepover", "ride home", "start over", "other side", "over and out"]),
+    woe: vocab("Do not", "Disturb", "Unfortunately,", "you're back", "Gloom lifts at", "Gloom falls at", "Retire", "No rest", "nights_stay", ["locked", "brief rest", "depart", "begin again", "elsewhere", "the end"]),
+    ghosttour: vocab("Haunting", "Paused", "Boo,", "you're back", "Daylight from", "Witching hour from", "Give up the ghost", "Keep haunting", "nightlight", ["seal the crypt", "rest in peace", "vanish", "rise again", "other realm", "fade away"]),
+    slimer: vocab("Containment", "On", "Back on", "call", "Day shift from", "Night shift from", "Clock out", "On call", "warning", ["contain", "firehouse nap", "clock out", "reset the pack", "other district", "power down"]),
+    cherrypie: vocab("Station", "Closed", "Morning,", "agent", "Mill shift from", "Night owls from", "Close the case", "Stay on the case", "forest", ["file locked", "dream on", "leave town", "new lead", "the lodge", "case closed"]),
+    greathall: vocab("Lights", "Out", "Good", "morning", "Day lessons from", "Curfew from", "Leave the hall", "Midnight oil", "auto_stories", ["door charmed shut", "to the dorm", "leave the hall", "fresh start", "other house", "snuff candles"]),
+    potions: vocab("Cauldron", "Cooling", "Back to", "the cauldron", "Day class from", "Night class from", "Douse the fire", "Keep simmering", "science", ["stopper it", "sleeping draught", "leave dungeon", "new batch", "other dungeon", "douse the fire"]),
+    breakfast: vocab("Round door", "Shut", "Good", "morning", "Elevenses from", "Supper from", "Off to bed", "One more meal", "restaurant", ["door shut", "snooze", "off on a trip", "start afresh", "next burrow", "pipe out"]),
+    spice: vocab("Shield", "Up", "Back on", "the sand", "Sunrise from", "Cold night from", "Leave the dune", "Stay awake", "landscape", ["seal the suit", "sleep in shade", "leave the sietch", "new harvest", "other world", "still"]),
+    wilds: vocab("Resting by", "the fire", "Rise", "and roam", "Dawn from", "Nightfall from", "Rest", "Keep exploring", "explore", ["shrine sealed", "sleep till dawn", "leave", "wake anew", "other land", "lay down sword"]),
+    bathhouse: vocab("Bath", "Closed", "Welcome,", "guest", "Lanterns out from", "Lanterns lit from", "Close the baths", "Night shift", "hot_tub", ["door shut", "nap on the mats", "leave", "fresh water", "other bank", "close"]),
+    forestspirit: vocab("Forest", "Asleep", "The forest", "wakes", "Sunshine from", "Moonlight from", "Go home", "Wait for the bus", "forest", ["gate shut", "nap on a leaf", "walk home", "sprout again", "other path", "rest"]),
+    islandlife: vocab("Gone", "Fishing", "Welcome", "home", "Morning from", "Evening from", "Head home", "Stay up late", "beach_access", ["door locked", "hammock nap", "catch the plane", "new day", "other island", "goodnight"]),
+    valleyfarm: vocab("Farm", "Closed", "Good", "morning", "Rooster from", "Lamps lit from", "Go to bed", "One more day", "agriculture", ["barn shut", "save and sleep", "leave the valley", "new season", "other farm", "pass out"]),
+    islandpark: vocab("Gates", "Locked", "Welcome to", "the park", "Park open from", "Fences live from", "Shut the gates", "Keep the power on", "fence", ["gates shut", "rest in the jeep", "leave the park", "reset paddocks", "other island", "power down"]),
+    cursedrum: vocab("Ship", "Anchored", "All hands", "on deck", "Day watch from", "Night watch from", "Abandon ship", "No shore leave", "sailing", ["batten down", "swing a hammock", "go ashore", "weigh anchor", "other port", "sink her"]),
+    reef: vocab("Resting", "at depth", "Up for", "air", "Sunlit water from", "Deep water from", "Surface", "Stay submerged", "scuba_diving", ["shell shut", "drift", "swim off", "new tide", "other reef", "surface"]),
+    wayfinder: vocab("Canoe", "Beached", "Back to", "the sea", "Sun up from", "Stars out from", "Beach the canoe", "Keep sailing", "sailing", ["beached", "drift at sea", "go ashore", "new voyage", "other island", "drop the sail"]),
+    letitsnow: vocab("Snowed", "In", "Thawed", "out", "Sunny slopes from", "Snowfall from", "Freeze", "Stay frosty", "ac_unit", ["snowed in", "hibernate", "leave the castle", "new snow", "other slope", "freeze"]),
+    donutyellow: vocab("Plant", "Closed", "Back at", "work", "Day shift from", "Night shift from", "Clock out", "No napping on shift", "factory", ["lunch break", "nap at the desk", "clock out", "new shift", "bowling night", "go home"]),
+    orangecouch: vocab("Couch", "Taken", "Your couch is", "free", "Morning shift from", "Evening shift from", "Leave", "One more episode", "weekend", ["saved seat", "couch nap", "head home", "start the day", "across the hall", "lamps off"]),
+    papercompany: vocab("Out of", "Office", "Back at", "your desk", "Office hours from", "After hours from", "Leave the office", "Overtime", "work", ["desk locked", "quick nap", "clock out", "new day", "other branch", "turn off"]),
+    dreamhouse: vocab("Doors", "Locked", "Welcome", "home", "Day look from", "Night look from", "Lamps off", "Stay fabulous", "favorite", ["doors locked", "beauty sleep", "head out", "fresh look", "other house", "lamps off"]),
+    pride: vocab("Pride", "Asleep", "The sun", "rises", "Sunrise from", "Sundown from", "Rest", "Keep watch", "wb_twilight", ["den shut", "nap in the shade", "leave the rock", "new dawn", "other land", "sleep"]),
+    spaceranger: vocab("Mission", "Paused", "Mission", "resumed", "Day mission from", "Night mission from", "Return to base", "Stay on mission", "rocket_launch", ["helmet on", "hypersleep", "back to the box", "relaunch", "other planet", "power down"]),
+    balloonhouse: vocab("Landed", "For now", "Up and", "away", "Clear skies from", "Stars out from", "Land", "Stay aloft", "air", ["door shut", "float a bit", "step off", "launch again", "other sky", "land"]),
+    littlechef: vocab("Kitchen", "Closed", "Kitchen", "open", "Lunch from", "Dinner from", "Close the kitchen", "Keep cooking", "soup_kitchen", ["cover the pot", "rest the dough", "leave the kitchen", "new dishes", "other kitchen", "ovens off"])
+};
 function worldOf(id) {
-    return Object.assign({}, house, worlds[id] ?? {}, props[id] ? { props: props[id] } : {});
+    return Object.assign({}, house, worlds[id] ?? {}, props[id] ? { props: props[id] } : {}, { words: words[id] ?? null });
 }
 // A staircase easing for BezierSpline: n flat steps, each rising almost at once.
 function steps(n) {

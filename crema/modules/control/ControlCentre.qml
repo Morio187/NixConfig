@@ -285,10 +285,10 @@ PanelWindow {
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: 1
                                 compact: true
-                                icon: Theme.world.props ? "bolt" : "coffee"
+                                icon: Theme.world.props ? Theme.word("awakeIcon", "bolt") : "coffee"
                                 id: awakeTile
                                 titleScale: win.gridFit
-                                title: Theme.world.props ? "Keep awake" : "Double shot" // a theme world drops the café words
+                                title: Theme.world.props ? Theme.word("awake", "Keep awake") : "Double shot" // a theme world drops the café words
                                 sub: Svc.State.caffeine ? "Awake" : "Off"
                                 on: Svc.State.caffeine
                                 onClicked: Svc.State.caffeine = !Svc.State.caffeine

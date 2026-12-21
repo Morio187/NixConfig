@@ -33,7 +33,7 @@ ColumnLayout {
     Still {
         visible: !Prefs.sun
         icon: "light_mode"
-        title: root.world ? "Light from" : "Latte from"
+        title: root.world ? Theme.word("lightFrom", "Light from") : "Latte from"
         Stepper {
             text: String(Prefs.dayFrom).padStart(2, "0") + ":00"
             canDown: Prefs.dayFrom > 0
@@ -45,7 +45,7 @@ ColumnLayout {
     Still {
         visible: !Prefs.sun
         icon: "dark_mode"
-        title: root.world ? "Dark from" : "Espresso from"
+        title: root.world ? Theme.word("darkFrom", "Dark from") : "Espresso from"
         Stepper {
             text: String(Prefs.nightFrom).padStart(2, "0") + ":00"
             canDown: Prefs.nightFrom > Prefs.dayFrom + 1

@@ -168,11 +168,11 @@ Item {
 
             front: Slate {
                 anchors.fill: parent
-                SignWords { lead: Theme.world.props ? "This screen is" : "Sorry, we're"; word: Theme.world.props ? "Locked" : "Closed"; chalk: parent.chalk } // a world: no shop words
+                SignWords { lead: Theme.word("lockLead", Theme.world.props ? "This screen is" : "Sorry, we're"); word: Theme.word("lockWord", Theme.world.props ? "Locked" : "Closed"); chalk: parent.chalk } // a world: its own words, no shop
             }
             back: Slate {
                 anchors.fill: parent
-                SignWords { lead: Theme.world.props ? "Welcome" : "Come in, we're"; word: Theme.world.props ? "back" : "Open"; chalk: parent.chalk }
+                SignWords { lead: Theme.word("unlockLead", Theme.world.props ? "Welcome" : "Come in, we're"); word: Theme.word("unlockWord", Theme.world.props ? "back" : "Open"); chalk: parent.chalk }
             }
             transform: Rotation {
                 origin.x: sign.width / 2

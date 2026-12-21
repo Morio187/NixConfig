@@ -107,6 +107,25 @@ console.log(`props ok: ${Object.keys(T.worlds).length} worlds, ${Object.keys(sha
     a.deepStrictEqual(low, [], "workspace pips that fade into the bar:\n" + low.join("\n"));
 }
 
+// every world speaks its own idiom where the café had words of its own (Themes.js words): all keys, six short
+// power-menu notes, and none of the café's phrases
+{
+    const W = new Function(strip("theme/Themes.js") + "; return words;")();
+    const keys = ["lockLead", "lockWord", "unlockLead", "unlockWord", "lightFrom", "darkFrom", "power", "awake", "awakeIcon", "notes"];
+    const cafe = /coffee|café|bean|brew|roast|espresso|latte|lid on|kept warm|fresh pot|settle up|lights out|next door|closing time/i;
+    for (const id of Object.keys(T.worlds)) {
+        const w = W[id];
+        a.ok(w, `${id}: no words`);
+        for (const k of keys) a.ok(w[k], `${id}.words.${k} missing`);
+        a.strictEqual(w.notes.length, 6, `${id}: six power-menu notes`);
+        for (const v of [...keys.slice(0, 8).map(k => w[k]), ...w.notes]) {
+            a.ok(!cafe.test(v), `${id}: café word in "${v}"`);
+            a.ok(v.length <= 20, `${id}: "${v}" too long for its place`);
+        }
+        a.ok(/^[a-z_]+$/.test(w.awakeIcon), `${id}.awakeIcon: a Material Symbols name`);
+    }
+}
+
 // every world hangs its own tag on the Alt+Tab rail (modules/rail/Tags.js), never the café's torn ticket
 {
     const kinds = ["cartridge", "panel", "card", "scroll", "polaroid", "plank", "tag", "arch"];

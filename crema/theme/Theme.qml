@@ -123,6 +123,10 @@ Singleton {
     }
     // The money's name: beans in the house look, the world's own coins, rings or gems otherwise. The save still
     // counts beans; only the word changes.
+    // a world's own word for something the café names its own way (Themes.js words); plain where it has none
+    function word(key: string, plain: var): var {
+        return world.props ? (world.words?.[key] ?? plain) : plain;
+    }
     readonly property string moneyOne: world.props?.money?.[0] ?? "bean"
     readonly property string moneyMany: world.props?.money?.[1] ?? "beans"
     function money(n: real): string {
