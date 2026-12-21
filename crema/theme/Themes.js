@@ -131,8 +131,8 @@ for (const [id, name, price, about, h, c, ph, x] of brewed)
 // shaded bottom-right edge instead of the brass hairline. solid: panels are opaque, not glass.
 // display/ui: font families (nixpkgs, open licence); caps: headings in capitals; track: their letter spacing.
 // sizes: the type scale, for faces drawn on a pixel grid or with a small x-height (EB Garamond); keys left out keep the house size. texture: a still tile on every panel
-// (theme/textures/<id>-latte.svg, -espresso.svg). glyphs: icon set (theme/glyphs/<id>.js); pixel: app icons and
-// glyphs the set lacks are drawn on this many cells. tint: app icons in one colour ("phosphor").
+// (theme/textures/<id>-latte.svg, -espresso.svg). glyphs: set when the world draws its own props (theme/glyphs/Props.js:
+// smooth drawings; every other icon stays the house Material Symbol). tint: app icons in one colour ("phosphor").
 // cursor: cursor set, installed as crema-<cursor>-latte / -espresso. steps: motion moves in this many hard steps.
 // signature: the theme's own moment ("lineclear", "rain"). pieces: extra colours a world draws with.
 // edge: how a ticket ends ("zig" torn teeth, "crenel" square teeth, "tractor" a straight cut with feed holes,
@@ -143,45 +143,45 @@ for (const [id, name, price, about, h, c, ph, x] of brewed)
 // (theme/textures/<trim>-latte.svg…). slant: headings in italic. weight: the headings' weight (0 = the face's own).
 // pip: "piece" keeps Falling blocks' falling pieces; every other world marks its workspaces with props.pip (PropPip.qml).
 const house = { round: 1, border: 1, bevel: false, solid: false, display: "Besley", ui: "Literata", caps: false, track: 0,
-    sizes: null, texture: "", glyphs: "", pixel: 0, tint: "", cursor: "", steps: 0, signature: "", pieces: [],
+    sizes: null, texture: "", glyphs: "", tint: "", cursor: "", steps: 0, signature: "", pieces: [],
     edge: "zig", shadow: "soft", press: "dip", enter: "", frame: "", trim: "", slant: false, weight: 0, pip: "", props: null };
 const worlds = {
     // the well: square blocks with a lit edge, a playfield grid, motion that drops a row at a time
     fallingblocks: { round: 0, border: 3, bevel: true, solid: true, display: "Departure Mono", ui: "Departure Mono", caps: true, track: 1,
         sizes: { small: 11, body: 11, label: 11, title: 16, large: 22, huge: 44, clock: 110 },
-        texture: "well", glyphs: "blocks", pixel: 12, cursor: "blocks", steps: 4, signature: "lineclear", edge: "crenel", shadow: "hard", press: "drop",
+        texture: "well", glyphs: "blocks", cursor: "blocks", steps: 4, signature: "lineclear", edge: "crenel", shadow: "hard", press: "drop",
         pip: "piece",
         pieces: ["#3cc6d8", "#f2c230", "#9b5de5", "#4cc26b", "#e5484d", "#3d6be0", "#f08a2c"] },
     // a phosphor terminal by night, green-bar printout paper by day; the active thing in inverse video
     greenrain: { round: 0, border: 1, solid: true, display: "VT323", ui: "VT323",
         sizes: { small: 16, body: 18, label: 19, title: 24, large: 32, huge: 56, clock: 150 },
-        texture: "scan", glyphs: "rain", pixel: 20, tint: "phosphor", cursor: "rain", signature: "rain", edge: "tractor" },
+        texture: "scan", glyphs: "rain", tint: "phosphor", cursor: "rain", signature: "rain", edge: "tractor" },
     // ---- arcade ----
     // a side-scrolling level: sky by day, the blue-brick underground by night; riveted blocks, a brick ground
     // under every popup, panels that pop up like a bumped block and tickets that hop out of the level
     mushroomkingdom: { round: 1.4, border: 2, solid: true, display: "Sniglet", ui: "Nunito", track: 0.5,
-        texture: "bricks", glyphs: "overworld", pixel: 16, cursor: "overworld", signature: "bump", edge: "crenel", shadow: "hard",
+        texture: "bricks", glyphs: "overworld", cursor: "overworld", signature: "bump", edge: "crenel", shadow: "hard",
         press: "drop", enter: "pop", frame: "rivet", trim: "ground",
         pip: "coin",
         pieces: ["#f5b324", "#c4321c", "#2f9a3a", "#4a8ef0", "#f4e2c0", "#e86a1e", "#8a5cd0"] },
     // the inventory: grey bevelled panels, sunken slots, cubes for icons; a ticket is mined, not dismissed
     blocks: { round: 0, border: 2, bevel: true, solid: true, display: "Ark Pixel 12px P latin", ui: "Ark Pixel 12px P latin",
         sizes: { small: 12, body: 12, label: 12, title: 24, large: 24, huge: 48, clock: 120 },
-        texture: "dirt", glyphs: "voxel", pixel: 16, cursor: "voxel", steps: 3, signature: "mine", edge: "crenel", shadow: "hard",
+        texture: "dirt", glyphs: "voxel", cursor: "voxel", steps: 3, signature: "mine", edge: "crenel", shadow: "hard",
         press: "drop", enter: "drop", frame: "slot",
         pip: "cube",
         pieces: ["#5a9a34", "#8a5a3a", "#8a8a8a", "#3e66d8", "#a07a48", "#3fc8c0", "#c8281e"] },
     // a handheld's white dialog boxes with a double rounded border, halftone icons, party slots with a bar
     pocket: { round: 1.6, border: 2, solid: true, display: "Ark Pixel 16px M latin", ui: "Ark Pixel 12px M latin",
         sizes: { small: 12, body: 12, label: 12, title: 16, large: 32, huge: 48, clock: 128 },
-        texture: "lcd", glyphs: "handheld", pixel: 24, cursor: "handheld", signature: "capture", edge: "straight",
+        texture: "lcd", glyphs: "handheld", cursor: "handheld", signature: "capture", edge: "straight",
         enter: "unfurl", frame: "party", trim: "double",
         pip: "hp",
         pieces: ["#e8602c", "#3a86e0", "#4aa84a", "#f2c418", "#d8508a", "#6ad0d8", "#b8b098"] },
     // the maze: double blue walls, a pellet grid, dots for icons; tickets are eaten a bite at a time
     powerpellet: { round: 1.6, border: 1, solid: true, display: "Pixel Code", ui: "Pixel Code", caps: true, track: 2, weight: 900,
         sizes: { small: 11, body: 12, label: 13, title: 16, large: 22, huge: 40, clock: 104 },
-        texture: "pellets", glyphs: "maze", pixel: 0, cursor: "maze", steps: 4, signature: "chomp", edge: "straight", shadow: "hard",
+        texture: "pellets", glyphs: "maze", cursor: "maze", steps: 4, signature: "chomp", edge: "straight", shadow: "hard",
         enter: "slide", frame: "maze", trim: "double",
         pip: "pellet",
         pieces: ["#ff3b3b", "#ff9ad8", "#3ae0f0", "#ffa83a", "#ffd400", "#2a3ae8"] },
@@ -206,13 +206,13 @@ const worlds = {
     // a clean test lab: white seamed wall panels, plain geometric type, pictograms in panel strips; panels open
     // like a portal from a slit and a ticket steps through one on its left
     testchamber: { round: 0.4, border: 1, solid: true, display: "Jost*", ui: "Jost*", caps: true, track: 1,
-        texture: "panels", glyphs: "lab", pixel: 16, cursor: "lab", signature: "portal", edge: "straight", enter: "portal",
+        texture: "panels", glyphs: "lab", cursor: "lab", signature: "portal", edge: "straight", enter: "portal",
         frame: "panel", pip: "portal",
         pieces: ["#ff9a2e", "#3aa0ff", "#e8ecef", "#5a626c", "#ffd23a", "#c8d0d8"] },
     // an eighties dashboard: brushed steel plates with screws, a condensed gothic and a terminal face, stamped
     // icons, lamps for tables, two burning tyre tracks under every popup; a ticket hits speed and is gone in a flash
     fluxtime: { round: 0.2, border: 2, bevel: true, solid: true, display: "League Gothic", ui: "IBM 3270", caps: true, track: 1,
-        texture: "brushed", glyphs: "flux", pixel: 16, cursor: "flux", signature: "jump", edge: "straight", shadow: "hard",
+        texture: "brushed", glyphs: "flux", cursor: "flux", signature: "jump", edge: "straight", shadow: "hard",
         press: "drop", enter: "slide", frame: "plate", trim: "tracks", pip: "lamp",
         pieces: ["#ff8a1e", "#ff3b2a", "#4aff6a", "#ffb000", "#c8ccd2", "#3a8aff"] },
     // a junk world: corrugated rust, stencil heavy headings over typed manifests, engraved icons on crates,
@@ -334,7 +334,7 @@ const worlds = {
     // a valley farm: wooden planks with a bevel, a handwritten sign, icons in tilled rows on a plank board;
     // a table's crop grows with its use, and a ticket is pulled up like a harvest and tossed in the basket
     valleyfarm: { round: 0.3, border: 2, bevel: true, solid: true, display: "Dancing Script", ui: "Fraunces 9pt Soft", weight: 700,
-        texture: "planks", glyphs: "patch", pixel: 16, cursor: "can", signature: "harvest", edge: "straight", shadow: "hard",
+        texture: "planks", glyphs: "patch", cursor: "can", signature: "harvest", edge: "straight", shadow: "hard",
         press: "drop", enter: "drop", frame: "plank", pip: "crop",
         pieces: ["#6aa83a", "#e8c060", "#a8743a", "#d86a3a", "#7ab8e0", "#f0e8d0"] },
     // an island park in the rain: park-sign capitals, ferns, faceted icons set in amber, eggs for tables;
@@ -382,7 +382,7 @@ const worlds = {
     // an open-plan office: drop-ceiling tiles, letterhead capitals over typed memos, stapled icons in manila
     // folders, a stack of paper per table; a ticket is filed away in a drawer
     papercompany: { round: 0.2, border: 1, solid: true, display: "Lexend Exa", ui: "Courier Prime", weight: 600,
-        texture: "ceiling", glyphs: "staple", pixel: 16, cursor: "stapler", signature: "file", edge: "straight", enter: "slide",
+        texture: "ceiling", glyphs: "staple", cursor: "stapler", signature: "file", edge: "straight", enter: "slide",
         frame: "folder", pip: "paper",
         pieces: ["#e8c060", "#3a5a8a", "#d8d2c2", "#a8261e", "#5a8a3a", "#ffe080"] },
     // everything pink: polka dots, a glamorous italic, heart icons in a vanity mirror ringed with bulbs, bows for
@@ -423,7 +423,7 @@ const worlds = {
 // world's standard glyph where a slot is left out). The save keeps counting beans; only the words and pictures change.
 const props = {
     fallingblocks: { emblem: "prop_tpiece", tool: "prop_lpiece", battery: "prop_ipiece", money: ["line", "lines", "prop_line"], pip: ["prop_tpiece", "prop_lpiece", "prop_ipiece"], counter: "prop_lpiece", tray: "prop_ipiece", rail: "cartridge" },
-    greenrain: { emblem: "prop_pill", tool: "prop_phone", battery: "prop_pod", money: ["bit", "bits", "prop_bit"], cpu: "terminal", pip: ["prop_pill"], counter: "prop_phone", tray: "prop_pod", rail: "panel" },
+    greenrain: { emblem: "prop_pill", tool: "prop_phone", battery: "prop_pod", money: ["bit", "bits", "prop_bit"], cpu: "app_terminal", pip: ["prop_pill"], counter: "prop_phone", tray: "prop_pod", rail: "panel" },
     mushroomkingdom: { emblem: "prop_qblock", tool: "prop_shroom", battery: "prop_pipe", money: ["coin", "coins", "prop_coin"], temp: "prop_flower", pip: ["prop_coin"], counter: "prop_shroom", tray: "prop_qblock", rail: "cartridge" },
     blocks: { emblem: "prop_grass", tool: "prop_pickaxe", battery: "prop_grass", money: ["emerald", "emeralds", "prop_emerald"], disk: "prop_chest", pip: ["prop_grass"], counter: "prop_pickaxe", tray: "prop_chest", rail: "cartridge" },
     pocket: { emblem: "prop_ball", tool: "prop_badge", battery: "prop_ball", money: ["coin", "coins", "prop_coin"], pip: ["prop_ball"], counter: "prop_badge", tray: "prop_bag", rail: "cartridge" },
@@ -435,7 +435,7 @@ const props = {
     fluxtime: { emblem: "prop_flux", tool: "prop_hoverboard", battery: "prop_canister", money: ["gigawatt", "gigawatts", "prop_canister"], pip: ["prop_flux"], counter: "prop_hoverboard", tray: "prop_canister", rail: "panel" },
     trashplanet: { emblem: "prop_boot", tool: "prop_sprout", battery: "prop_trashcube", money: ["cube", "cubes", "prop_trashcube"], pip: ["prop_sprout"], counter: "prop_boot", tray: "prop_trashcube", rail: "tag" },
     hyperspace: { emblem: "prop_saber", tool: "prop_xwing", battery: "prop_saber", money: ["credit", "credits", "prop_coin"], disk: "prop_station", pip: ["prop_xwing"], counter: "prop_saber", tray: "prop_station", rail: "panel" },
-    darkside: { emblem: "prop_station", tool: "prop_tie", battery: "prop_saber", money: ["credit", "credits", "prop_coin"], pip: ["prop_tie"], counter: "prop_saber", tray: "prop_station", rail: "panel" },
+    darkside: { emblem: "prop_station", tool: "prop_tie", battery: "prop_redsaber", money: ["credit", "credits", "prop_coin"], pip: ["prop_tie"], counter: "prop_redsaber", tray: "prop_station", rail: "panel" },
     frontier: { emblem: "prop_communicator", tool: "prop_phaser", battery: "prop_communicator", money: ["credit", "credits", "prop_coin"], pip: ["prop_communicator"], counter: "prop_phaser", tray: "prop_station", rail: "panel" },
     towelday: { emblem: "prop_towel", tool: "prop_fish", battery: "prop_towel", money: ["Altairian dollar", "Altairian dollars", "prop_coin"], pip: ["prop_towel"], counter: "prop_fish", tray: "prop_bag", rail: "panel" },
     policebox: { emblem: "prop_policebox", tool: "prop_sonic", battery: "prop_policebox", money: ["jelly baby", "jelly babies", "prop_jellybaby"], pip: ["prop_policebox"], counter: "prop_sonic", tray: "prop_jellybaby", rail: "card" },

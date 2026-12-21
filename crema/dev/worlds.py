@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""crema theme worlds: writes the still texture tiles (theme/textures/) and the icon sets (theme/glyphs/).
+"""crema theme worlds: writes the still texture tiles (theme/textures/).
 
     python3 dev/worlds.py        # from crema/
 

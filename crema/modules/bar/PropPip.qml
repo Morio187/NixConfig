@@ -4,8 +4,8 @@ import qs.components
 import "../../theme/glyphs/Glyphs.js" as Glyphs
 
 // A theme world's workspace marker: one of the world's own props (Themes.js props.pip, a list rotating by workspace:
-// donuts, rings, sabres, paw prints…) as crisp pixel art in its own colours (Glyphs.paints), so it reads as the thing
-// at bar size; a prop without colours is drawn in solid cells in ink. Empty it stays the same shape, dimmed (never
+// donuts, rings, sabres, paw prints…) drawn smooth in its own colours (Glyphs.paintLayers), so it reads as the thing
+// at bar size; a prop without colours is drawn solid in ink. Empty it stays the same shape, dimmed (never
 // stippled smaller); with windows it is full strength; focused it pops past its size and settles like the house bean.
 Item {
     id: root
@@ -43,17 +43,18 @@ Item {
                 anchors.centerIn: parent
                 set: "paint"
                 name: modelData.name
-                cell: 2
+                cell: 1.6
                 // the silhouette keeps 4.5:1 on the bar (2:1 still when dimmed): lighter or darker in its own hue
                 color: modelData.edge ? Theme.standOff(modelData.color, Theme.c.surface) : modelData.color
             }
         }
-        PixelGlyph { // no colours for this prop: solid cells in the ink
+        PixelGlyph { // no colours for this prop: solid in the ink
+            solid: true
             visible: root.layers.length === 0
             anchors.centerIn: parent
             set: "blocks"
             name: root.active ? root.glyph : "add"
-            cell: 2
+            cell: 1.6
             color: root.focused ? Theme.c.accent : Theme.c.ink
         }
     }

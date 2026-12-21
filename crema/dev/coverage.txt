@@ -145,6 +145,7 @@ Settings, pane by pane | settings.wifi settings.bt settings.sound settings.displ
 components/Anim.qml: * Theme world signature motion
 components/AppFrame.qml: * App icons in worlds
 components/AppIcon.qml: * App icons in worlds
+components/BrandIcon.qml: * App icons in worlds
 components/Arrive.qml: * Theme world signature motion
 components/BeanPop.qml: Mug battery
 components/Bevel.qml: Control centre

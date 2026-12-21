@@ -233,7 +233,7 @@ Scope {
                         rotation: (index % 2 ? 1 : -1) * p * 160
                         set: Theme.world.glyphs
                         name: w.money
-                        cell: Glyphs.style(Theme.world.glyphs).smooth ? 2.4 : 2
+                        cell: 2.2
                         color: Qt.lighter(Theme.c.liquid, 1.25)
                     }
                 }
@@ -292,7 +292,7 @@ Scope {
                 opacity: w.drop * (1 - w.lift)
                 set: Theme.world.glyphs
                 name: w.world ? Theme.prop("emblem") : "add"
-                cell: Glyphs.style(Theme.world.glyphs).smooth ? 5 : 5
+                cell: 4.4
                 color: Theme.c.ink
             }
             Item {

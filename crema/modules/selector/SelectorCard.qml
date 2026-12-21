@@ -94,7 +94,7 @@ Tap {
                 anchors.centerIn: parent
                 set: "paint"
                 name: modelData.name
-                cell: 3
+                cell: 2.4
                 color: modelData.color
             }
         }
@@ -103,7 +103,7 @@ Tap {
             anchors.centerIn: parent
             set: root.world.glyphs || "blocks"
             name: visible ? root.emblem : "add"
-            cell: 3
+            cell: 2.4
             color: Theme.c.ink
         }
         CoffeeIcon {

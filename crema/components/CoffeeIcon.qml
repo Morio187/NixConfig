@@ -53,8 +53,9 @@ Item {
     readonly property string swap: !Theme.world.props || !own ? "" : ({ bean: Theme.world.props.money[2], cup: Theme.prop("emblem"), cupHot: Theme.prop("tool"),
         cupLid: "mic_off", togo: "bluetooth_connected", bell: "notifications", ticket: "receipt_long" })[name] ?? ""
     readonly property string glyph: swap || "cafe_" + name
-    // a world with its own icon set draws its pixel version of the object
+    // a world draws its own prop (a smooth drawing), or the plain Material symbol for what the cup stood for
     readonly property bool pixel: Glyphs.has(Theme.world.glyphs, glyph)
+    readonly property bool symbol: swap !== "" && !pixel
 
     implicitWidth: size
     implicitHeight: size
@@ -65,15 +66,23 @@ Item {
         y: Math.round((root.size - height) / 2)
         sourceComponent: PixelGlyph {
             set: Theme.world.glyphs
-            heavy: Glyphs.heavy(set, root.size)
             name: root.glyph
-            cell: Glyphs.style(set).smooth ? root.size / 9 : Math.max(2, Math.round(root.size / 10))
+            cell: root.size / 10
             color: root.color
         }
     }
 
+    MIcon {
+        visible: root.symbol
+        anchors.centerIn: parent
+        icon: root.symbol ? root.swap : "add"
+        size: root.size
+        color: root.color
+        fill: root.filled ? 1 : 0
+    }
+
     Shape {
-        visible: !root.pixel
+        visible: !root.pixel && !root.symbol
         width: 24
         height: 24
         scale: root.size / 24

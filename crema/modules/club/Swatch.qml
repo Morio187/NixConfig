@@ -58,7 +58,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             set: root.world ? root.w.glyphs : "blocks"
             name: visible ? root.w.props.money[2] : "add"
-            cell: Glyphs.style(set).smooth ? 2 : 2
+            cell: 1.8
             color: root.p.accent
         }
     }
@@ -77,7 +77,7 @@ Rectangle {
         y: 44 + (28 - height) / 2
         set: root.world ? root.w.glyphs : "blocks"
         name: visible ? root.w.props.emblem : "add"
-        cell: Glyphs.style(set).smooth ? 2.6 : 3
+        cell: 2.6
         color: root.p.ink
     }
 }

@@ -6,10 +6,10 @@ const fs = require("fs"), path = require("path"), a = require("assert");
 const root = path.join(__dirname, "../..");
 const strip = f => fs.readFileSync(path.join(root, f), "utf8").replace(/^\.(pragma|import).*$/gm, "");
 const T = new Function(strip("theme/Themes.js") + "; return { worlds, props, worldOf };")();
-const B = new Function(strip("theme/glyphs/blocks.js") + "; return g;")();
+const B = new Function(strip("theme/glyphs/Props.js") + "; return drawings;")();
 
 // Theme.qml's fallbacks for the gauges a world leaves out
-const slot = (p, k) => p[k] ?? ({ cpu: "memory", memory: "memory_alt", temp: "local_fire_department", disk: "storage" })[k];
+const slot = (p, k) => p[k] ?? ({ cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" })[k];
 const SLOTS = ["emblem", "tool", "battery", "cpu", "memory", "temp", "disk"];
 for (const id of Object.keys(T.worlds)) {
     const p = T.props[id];
@@ -39,8 +39,8 @@ const shapes = {
     "window pour": ["prop", "modules/pour/Pour.qml"],
     "launcher house-blend bags": ["prop", "modules/launcher/Blend.qml"],
     "launcher doilies": ["prop", "modules/launcher/Case.qml"],
-    "power menu cups": ["glyph", "modules/session/SessionIcon.qml"],
-    "latte / espresso switch": ["glyph", "modules/control/DayNightSwitch.qml"],
+    "power menu cups": ["world", "modules/session/SessionIcon.qml"],
+    "latte / espresso switch": ["world", "modules/control/DayNightSwitch.qml"],
     "keyboard layout tag": ["prop", "modules/bar/Bar.qml"],
     "workspace markers": ["prop", "modules/bar/PropPip.qml"],
     "app tiles": ["world", "components/AppFrame.qml"],
@@ -78,7 +78,7 @@ console.log(`props ok: ${Object.keys(T.worlds).length} worlds, ${Object.keys(sha
 // Workspace pips must stand off the bar: the silhouette (the paint's edge layer, inked by PropPip where it would
 // fall under 4.5:1) at 3:1 active, and still 2:1 at the inactive 62 % opacity, in every world, latte and espresso.
 {
-    const G = new Function("Blocks", strip("theme/glyphs/Glyphs.js") + "; return { paintLayers };")({ g: B, grid: 8 });
+    const G = new Function("P", strip("theme/glyphs/Glyphs.js") + "; return { paintLayers };")({ drawings: B });
     const P = new Function(strip("theme/Themes.js") + "; return byId;")();
     const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
     const L = c => { const v = c.map(x => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
@@ -117,7 +117,7 @@ console.log(`props ok: ${Object.keys(T.worlds).length} worlds, ${Object.keys(sha
 // app identity: only tools are drawn as a world's own tile; brand apps (browsers, chat, music) keep their own icon in
 // the frame, so no two shelf tiles of different apps can come out as the same drawing
 {
-    const G = new Function("Blocks", strip("theme/glyphs/Glyphs.js") + "; return { drawnKinds, apps };")({ g: B, grid: 8 });
+    const G = new Function("P", strip("theme/glyphs/Glyphs.js") + "; return { drawnKinds, apps };")({ drawings: B });
     a.deepStrictEqual(G.drawnKinds.filter(k => ["browser", "chat", "music"].includes(k)), [], "brand apps must keep their own icon");
     const src = fs.readFileSync(path.join(root, "components/AppIcon.qml"), "utf8");
     a.ok(/Glyphs\.drawnKinds\.includes\(kind\)/.test(src), "AppIcon draws tiles only for Glyphs.drawnKinds");

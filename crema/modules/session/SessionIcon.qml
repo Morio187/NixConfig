@@ -2,14 +2,13 @@ import QtQuick
 import QtQuick.Shapes
 import qs.theme
 import qs.components
-import "../../theme/glyphs/Glyphs.js" as Glyphs
 
 // Power-menu cups on the same 24 grid and 2px round strokes as CoffeeIcon.
 //   lid:   takeaway cup with its lid on (lock)
 //   moon:  a moon over a resting cup (suspend)
 //   upside: cup turned over on the counter (shut down)
 //   door:  out of the shop's door to the one next door (reboot into Windows)
-// A theme world draws the plain lock, moon, power and door in its own icon set instead of cups.
+// A theme world shows the plain lock, moon, power and door (Material Symbols, smooth as everywhere) instead of cups.
 Item {
     id: root
 
@@ -27,17 +26,16 @@ Item {
     })
 
     readonly property string own: ({ lid: "lock", moon: "bedtime", upside: "power_settings_new", door: "door_back" })[name] ?? ""
-    readonly property bool world: !!Theme.world.props && Glyphs.has(Theme.world.glyphs, own)
+    readonly property bool world: !!Theme.world.props
 
     implicitWidth: size
     implicitHeight: size
 
-    PixelGlyph {
+    MIcon {
         visible: root.world
         anchors.centerIn: parent
-        set: Theme.world.glyphs
-        name: root.world ? root.own : "add"
-        cell: Glyphs.style(Theme.world.glyphs).smooth ? root.size / 9 : Math.max(2, Math.round(root.size / 10))
+        icon: root.own
+        size: root.size
         color: root.color
     }
     Shape {

@@ -4,7 +4,7 @@ import "../theme/glyphs/Glyphs.js" as Glyphs
 
 // Material Symbols Rounded glyph for generic icons (wifi, volume, power...).
 // Coffee objects use CoffeeIcon instead.
-// A theme world with its own icon set draws that set's pixel glyph in the same box instead;
+// A theme world draws its own prop (a smooth drawing, PixelGlyph) where the icon names one;
 // the Material glyph stays laid out but transparent, so every row keeps its spacing.
 Text {
     id: root
@@ -26,11 +26,6 @@ Text {
     font.variableAxes: ({ "FILL": fill, "wght": 400, "opsz": size, "GRAD": 0 })
     renderType: Text.QtRendering
 
-    // a world without a glyph for this icon still gets its hard pixel edge
-    layer.enabled: !pixel && Theme.world.pixel > 0 && width > 0
-    layer.textureSize: Qt.size(Math.ceil(width / 2), Math.ceil(height / 2))
-    layer.smooth: false
-
     Behavior on color { CAnim {} }
     Behavior on fill { Anim { duration: Theme.anim.fast } }
 
@@ -41,9 +36,8 @@ Text {
         sourceComponent: PixelGlyph {
             readonly property string at: Theme.world.glyphs
             set: at
-            heavy: Glyphs.heavy(at, root.size)
             name: Glyphs.has(at, root.drawn) ? root.drawn : root.glyph
-            cell: Glyphs.style(at).smooth ? root.size / 9 : Math.max(2, Math.round(root.size / 10))
+            cell: root.size / 10
             color: root.color
         }
     }

@@ -731,7 +731,7 @@ The crema-ideas-100 list is finished (91 skipped, see above).
 44 café themes became worlds of their own (commits 598b559, 6ae40e2, 4f6e788, 5af23ca, 81b63f6, 8e90476, 039a69b,
 fa5ea4c, ad8c592), then traded the coffee for their own things (1d11d11a) and got shop previews. DESIGN.md "Theme
 worlds" describes the system. Where things live: `theme/Themes.js` (worlds, own palettes, props), `theme/glyphs/`
-(icon sets, `prop_*` drawings), `dev/worlds.py` (textures), `components/AppFrame.qml`, `Arrive.qml`, `Trim.qml`,
+(`Props.js` smooth `prop_*` drawings, `Brands.js` brand logos; the pixel icon sets were retired in Queue 19), `dev/worlds.py` (textures), `components/AppFrame.qml`, `Arrive.qml`, `Trim.qml`,
 `PropFill.qml`, `modules/notifs/Exits.qml`, `modules/bar/PropPip.qml` (WorldPip retired in Queue 17), `cursors-crema/build.py`. Shots:
 `crema/dev/shots/themes/<id>/` (bar, club, launcher, notif, office in latte and espresso, cursor.png).
 Known gaps: the bean jar glass, specials board, lock shutter, battery-report glass, network streams and the window

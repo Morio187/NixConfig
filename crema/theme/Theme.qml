@@ -100,7 +100,7 @@ Singleton {
     function prop(slot: string): string {
         if (!world.props)
             return "";
-        return world.props[slot] ?? ({ cpu: "memory", memory: "memory_alt", temp: "local_fire_department", disk: "storage" })[slot] ?? "";
+        return world.props[slot] ?? ({ cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" })[slot] ?? "";
     }
     // contrast (WCAG) between two colours, and a colour moved in lightness, hue and saturation kept, until it stands
     // 4.5:1 off a background (the ink if it never does): a painted prop's silhouette on the bar

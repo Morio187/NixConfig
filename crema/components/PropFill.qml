@@ -18,12 +18,11 @@ Item {
     property color fill: alert ? Theme.c.cherry : Theme.c.accent
     property bool alert: false
     readonly property string set: Theme.world.glyphs
-    readonly property bool heavy: Glyphs.heavy(set, size) // a fine style drawn fattened at bar size, like MIcon
     readonly property bool active: glyph !== "" && Glyphs.has(set, glyph)
-    readonly property real cell: Glyphs.style(set).smooth ? size / 11 : Math.max(1, Math.round(size / 11))
+    readonly property real cell: size / 10
 
     // shown whole (the emblem, the counter's button, the tray's holder), a prop with its own colours is drawn as the
-    // workspaces' painted pixel art; a gauge part way full keeps the fill in the world's style
+    // workspaces' painted drawing; a gauge part way full keeps the fill in the world's style
     readonly property var paint: active && level >= 1 ? Glyphs.paintLayers(glyph) : []
 
     visible: active
@@ -34,7 +33,7 @@ Item {
         id: base
         anchors.centerIn: parent
         set: root.set
-        heavy: root.heavy
+        solid: true
         name: root.active ? root.glyph : "add"
         cell: root.cell
         color: root.empty
@@ -48,7 +47,7 @@ Item {
             anchors.centerIn: parent
             set: "paint"
             name: modelData.name
-            cell: Math.max(1, Math.round(root.size / 9))
+            cell: root.cell
             color: modelData.edge ? Theme.standOff(modelData.color, Theme.c.surface) : modelData.color
         }
     }
@@ -63,7 +62,7 @@ Item {
         PixelGlyph {
             y: -(base.height - parent.height)
             set: root.set
-            heavy: root.heavy
+            solid: true
             name: root.active ? root.glyph : "add"
             cell: root.cell
             color: root.level >= 1 ? root.color : root.fill

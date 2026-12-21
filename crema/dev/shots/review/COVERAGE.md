@@ -160,7 +160,7 @@ anything that is not one of the world's own drawings).
 | fluxtime | prop_flux | prop_hoverboard | prop_canister | prop_hoverboard | prop_canister | prop_flux | prop_canister |
 | trashplanet | prop_boot | prop_sprout | prop_trashcube | prop_boot | prop_trashcube | prop_sprout | prop_trashcube |
 | hyperspace | prop_saber | prop_xwing | prop_saber | prop_saber | prop_station | prop_xwing | prop_coin |
-| darkside | prop_station | prop_tie | prop_saber | prop_saber | prop_station | prop_tie | prop_coin |
+| darkside | prop_station | prop_tie | prop_redsaber | prop_redsaber | prop_station | prop_tie | prop_coin |
 | frontier | prop_communicator | prop_phaser | prop_communicator | prop_phaser | prop_station | prop_communicator | prop_coin |
 | towelday | prop_towel | prop_fish | prop_towel | prop_fish | prop_bag | prop_towel | prop_coin |
 | policebox | prop_policebox | prop_sonic | prop_policebox | prop_sonic | prop_jellybaby | prop_policebox | prop_jellybaby |
@@ -202,6 +202,7 @@ Every QML file and the row it draws in.
 - components/Arrive.qml: * Theme world signature motion
 - components/BeanPop.qml: Mug battery
 - components/Bevel.qml: Control centre
+- components/BrandIcon.qml: * App icons in worlds
 - components/CAnim.qml: * Theme world signature motion
 - components/CoffeeIcon.qml: Bean workspaces
 - components/CremaFill.qml: Mug battery

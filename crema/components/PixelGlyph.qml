@@ -3,9 +3,10 @@ import QtQuick.Shapes
 import qs.theme
 import "../theme/glyphs/Glyphs.js" as Glyphs
 
-// One hand-drawn icon from a world's glyph set (theme/glyphs), in the set's render style: hard square cells,
-// scanlines, dots, stitches, a traced line... cell is the size of one drawing cell in screen pixels; hard styles
-// want whole numbers so every edge stays on the grid, smooth ones take any size.
+// One of a theme world's own drawings (theme/glyphs/Props.js): a smooth 24 px drawing, outlined in 2 px round
+// strokes like the house CoffeeIcon, or solid (a gauge filling up: the silhouette filled, its lines drawn over it, so a
+// prop made mostly of lines, a fishing rod, a pickaxe, keeps its shape). With set "paint" it draws one colour layer of a
+// painted prop (Glyphs.paintLayers). cell is a tenth of the icon's size, so the drawing is 10 cells across.
 Item {
     id: root
 
@@ -13,42 +14,38 @@ Item {
     required property string name
     property real cell: 2
     property color color: Theme.c.ink
-    property bool heavy: false // fattened for small sizes (Glyphs.heavy): fills outlined in their colour, lines ×1.9
+    property bool solid: false
 
-    readonly property var shape: Glyphs.shape(set, name, heavy)
+    readonly property var shape: set === "paint" ? Glyphs.layer(name) : Glyphs.shape(set, name)
+    readonly property bool painted: set === "paint"
 
     implicitWidth: (shape?.w ?? 0) * cell
     implicitHeight: (shape?.h ?? 0) * cell
 
     Shape {
         visible: !!root.shape
-        width: root.shape?.w ?? 0
-        height: root.shape?.h ?? 0
-        scale: root.cell
+        width: 24
+        height: 24
+        scale: root.cell * Glyphs.box / 24
         transformOrigin: Item.TopLeft
-        antialiasing: root.shape?.smooth ?? false
-        preferredRendererType: root.shape?.smooth ? Shape.CurveRenderer : Shape.GeometryRenderer
+        preferredRendererType: Shape.CurveRenderer
 
-        // a voxel's shaded side, dropped behind the face
-        ShapePath {
-            strokeWidth: -1
-            fillColor: Qt.rgba(root.color.r, root.color.g, root.color.b, 0.4)
-            PathSvg { path: root.shape?.shade ?? "" }
-        }
-        ShapePath {
-            strokeWidth: root.heavy ? 0.36 : -1
-            strokeColor: root.heavy ? root.color : "transparent"
+        ShapePath { // the silhouette, or a paint layer
+            fillRule: ShapePath.OddEvenFill
+            strokeWidth: root.painted ? (root.shape?.stroke ? 1.5 : -1) : 2
+            strokeColor: root.painted ? (root.shape?.stroke ? root.color : "transparent") : root.color
+            fillColor: root.painted ? (root.shape?.stroke ? "transparent" : root.color) : root.solid ? root.color : "transparent"
+            capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
-            fillColor: root.color
-            PathSvg { path: root.shape?.fill ?? "" }
+            PathSvg { path: root.shape?.body ?? "" }
         }
-        ShapePath {
-            strokeWidth: root.shape?.sw ? root.shape.sw * (root.heavy ? 1.9 : 1) : -1
-            strokeColor: root.shape?.sw ? root.color : "transparent"
+        ShapePath { // the detail lines
+            strokeWidth: root.painted ? -1 : 2
+            strokeColor: root.painted ? "transparent" : root.color
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
-            PathSvg { path: root.shape?.stroke ?? "" }
+            PathSvg { path: root.painted ? "" : root.shape?.line ?? "" }
         }
     }
 }

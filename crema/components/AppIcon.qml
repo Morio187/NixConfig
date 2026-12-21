@@ -2,9 +2,12 @@ import QtQuick
 import QtQuick.Effects
 import qs.theme
 import "../theme/glyphs/Glyphs.js" as Glyphs
+import "../theme/glyphs/Brands.js" as Brands
 
 // An app's icon in this world's look (launcher, Alt+Tab rail, bar, tray, notifications).
-// House: the icon as the app ships it. A world with an icon set draws its own tile for the common apps
+// A brand app (Firefox, Discord, a JetBrains IDE…) shows its logo as an original drawing in its own colours
+// (Brands.js, BrandIcon), in every look, so it reads at a glance whatever the icon theme recolours. Other apps:
+// house: the icon as the app ships it. A world with an icon set draws its own tile for the common apps
 // (terminal, browser, files, editor, music, chat, settings); other icons keep their own face,
 // smooth, and with world.tint in one ink. In a world with props every other app also sits in the world's frame, its own icon
 // in its shipped colours inside the frame's opening, so it stays recognisable. The GTK icon theme itself is never touched.
@@ -21,7 +24,8 @@ Item {
     // chat or a music app is known by its own icon, and two chat apps on one drawn bubble could not be told apart
     readonly property bool tile: Glyphs.drawnKinds.includes(kind) && width >= 40 && Glyphs.has(Theme.world.glyphs, "app_" + kind)
     readonly property bool framed: tile || !!Theme.world.props // a world frames every app, drawn tile or not
-    readonly property int status: tile ? Image.Ready : img.status
+    readonly property var logo: tile ? null : Brands.of(name)
+    readonly property int status: tile || logo ? Image.Ready : img.status
     // a tile takes the world's piece colour for that app; without pieces the glyph is drawn in the accent on the screen colour
     readonly property var pieces: Theme.world.pieces
     implicitWidth: img.implicitWidth
@@ -39,16 +43,24 @@ Item {
         anchors.topMargin: inset + root.height * frame.lower
         anchors.bottomMargin: inset - root.height * frame.lower
         z: 1
-        visible: !root.tile
+        visible: !root.tile && !root.logo
         fillMode: Image.PreserveAspectFit
         asynchronous: true
         // never pixelated (the owner: icons stay smooth and high resolution in every world); a world shows in its frame
         layer.enabled: Theme.world.tint !== ""
         layer.effect: Theme.world.tint ? tint : null
     }
+    BrandIcon {
+        visible: !!root.logo
+        anchors.fill: img
+        z: 1
+        layers: root.logo ?? []
+        layer.enabled: Theme.world.tint !== ""
+        layer.effect: Theme.world.tint ? tint : null
+    }
     // no shipped icon (or it would not load): a plain apps glyph, so no tile is ever an empty frame
     MIcon {
-        visible: !root.tile && img.status !== Image.Ready && img.status !== Image.Loading
+        visible: !root.tile && !root.logo && img.status !== Image.Ready && img.status !== Image.Loading
         anchors.centerIn: parent
         anchors.verticalCenterOffset: root.framed ? root.height * frame.lower : 0
         z: 1
@@ -78,11 +90,10 @@ Item {
         sourceComponent: PixelGlyph {
             set: Theme.world.glyphs
             name: "app_" + root.kind
-            heavy: !!Glyphs.style(Theme.world.glyphs).fine && root.width <= 48 // a fine style is too faint on a launcher-size tile
             // the drawing's 8 cells span the frame's opening but never under 62 % of the tile: a list row's 24 px tile
             // drew it 8 px wide, an empty-looking frame
             readonly property real span: root.width * Math.max(frame.fit * 0.67, 0.62)
-            cell: Glyphs.style(Theme.world.glyphs).smooth ? span / 8 : Math.max(1, Math.round(span / 8))
+            cell: span / 8.5
             color: frame.ink
         }
     }
