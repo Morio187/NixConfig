@@ -17,14 +17,14 @@ def recipe(kind):
     """IPC steps that leave the kind on screen, and the window whose parts it keeps"""
     w, _, page = kind.partition(".")
     if w == "office":
-        return (["toggle", "control"] if not page else ["page", f"control|{page}"]) + ["wait", "3", "keep", f"office:{kind}", "close", "-", "wait", "1"], "control"
+        return (["toggle", "control"] if not page else ["page", f"control|{page}"]) + ["wait", "5" if not page else "3", "keep", f"office:{kind}", "close", "-", "wait", "1"], "control"
     if w == "club":
         return ["club", page, "wait", "3", "keep", f"club:{kind}", "close", "-", "wait", "1"], "club"
     if w == "settings":
         return ["settings", page, "wait", "3", "keep", f"settings:{kind}", "close", "-", "wait", "1"], "settings"
     if w == "launcher":
         if not page:
-            return ["toggle", "launcher", "wait", "3", "keep", "launcher:launcher", "close", "-", "wait", "1"], "launcher"
+            return ["toggle", "launcher", "wait", "5", "keep", "launcher:launcher", "close", "-", "wait", "1"], "launcher"  # first in a session: the shell may still be settling
         return ["sign", SIGNS.get(page) or TYPED[page], "wait", "3", "keep", f"launcher:{kind}", "close", "-", "wait", "1"], "launcher"
     if w == "notif":
         return ["notify", "Build finished|nixos-rebuild switched to generation 412", "wait", "5", "keep", "notif:notif"], "notifs"

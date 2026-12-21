@@ -28,6 +28,26 @@ def main(src, only):
             p = line.rstrip("\n").split("\t")
             if len(p) == 4 and not line.startswith("#"):
                 ev[tuple(p[:3])] = p[3]
+    # a plain launcher or control-centre shot that is really a later page (the other mode's leftover parts, fixed in
+    # shoot.sh 2026-12-21) is refused: it must differ from the windows menu / the Downloads page of the same look
+    twin = {"launcher": "launcher.windows", "office": "office.downloads"}
+    def same(a, b):
+        r = subprocess.run(["magick", "compare", "-metric", "RMSE", a, b, "null:"], env=env, capture_output=True, text=True)
+        try:
+            return float(r.stderr.split("(")[1].split(")")[0]) < 0.01
+        except (IndexError, ValueError):
+            return False
+    for (kind, mode), items in list(found.items()):
+        if kind in twin:
+            keep = []
+            for look, path in items:
+                other = os.path.join(src, look, f"{twin[kind]}-{mode}.png")
+                if os.path.exists(other) and same(path, other):
+                    print(f"refused {look} {kind}-{mode}: it shows {twin[kind]}")
+                    ev.pop((look, kind, mode), None)
+                else:
+                    keep.append((look, path))
+            found[(kind, mode)] = keep
     for (kind, mode), items in sorted(found.items()):
         rel = f"sheets/{kind}-{mode}.webp"
         with tempfile.TemporaryDirectory() as tmp:
