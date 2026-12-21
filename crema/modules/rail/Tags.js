@@ -44,3 +44,22 @@ function path(kind, w, h) {
     }
     }
 }
+
+// details drawn over a tag as lines (stroke only, a shade darker than its edge): a scroll's rolled ends and curls,
+// a plank's grain and knot; "" for the plain ones
+function decor(kind, w, h) {
+    switch (kind) {
+    case "scroll": {
+        const curl = (x, y) => `M${f(x + 3.5)} ${f(y)} A3.5 3.5 0 1 1 ${f(x - 3.5)} ${f(y)} A2 2 0 1 1 ${f(x)} ${f(y - 1)}`;
+        return `M10 10 H${f(w - 10)} M12 14 H${f(w - 12)} M10 ${f(h - 10)} H${f(w - 10)} M12 ${f(h - 14)} H${f(w - 12)} `
+            + curl(8, 8) + " " + curl(w - 8, 8) + " " + curl(8, h - 8) + " " + curl(w - 8, h - 8);
+    }
+    case "plank": // grain in the gap between the title and the window (y 74–92) and along the edges, never over text
+        return `M8 78 Q${f(w * 0.35)} 75 ${f(w * 0.6)} 79 T${f(w - 8)} 77 M12 88 Q${f(w * 0.45)} 91 ${f(w - 10)} 87 `
+            + `M${f(w * 0.78 + 5)} 83 A5 2.5 0 1 1 ${f(w * 0.78 - 5)} 83 A5 2.5 0 1 1 ${f(w * 0.78 + 5)} 83 `
+            + `M3 120 L9 118 M${f(w - 3)} 140 L${f(w - 9)} 142 M3 162 L8 163 M${f(w - 4)} 108 L${f(w - 9)} 107`;
+    default:
+        return "";
+    }
+}
+

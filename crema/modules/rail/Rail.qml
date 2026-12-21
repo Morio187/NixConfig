@@ -105,6 +105,8 @@ Scope {
 
                             Item {
                                 id: ticket
+                                // a polaroid: the photo up top, the name and the title written in its wide bottom margin
+                                readonly property bool polaroid: Theme.world.props?.rail === "polaroid"
                                 width: parent.width
                                 height: 190
                                 y: slot.current ? 22 : 4
@@ -123,11 +125,18 @@ Scope {
                                     preferredRendererType: Shape.CurveRenderer
                                     ShapePath {
                                         fillColor: Theme.c.glassStrong
-                                        strokeColor: Theme.c.brass
+                                        strokeColor: Theme.world.props?.rail === "plank" ? Qt.darker(Theme.c.brass, 1.5) : Theme.c.brass // driftwood's edge is darker
                                         strokeWidth: Theme.border
                                         joinStyle: ShapePath.RoundJoin
                                         // the world's own tag (a cartridge, a scroll, a case file…), the café's ticket at home
                                         PathSvg { path: Tags.path(Theme.world.props?.rail ?? "ticket", ticket.width, ticket.height) }
+                                    }
+                                    ShapePath { // a scroll's curls, a plank's grain and knot (Tags.decor)
+                                        fillColor: "transparent"
+                                        strokeColor: Qt.darker(Theme.c.brass, 1.35)
+                                        strokeWidth: 1
+                                        capStyle: ShapePath.RoundCap
+                                        PathSvg { path: Tags.decor(Theme.world.props?.rail ?? "", ticket.width, ticket.height) }
                                     }
                                 }
                                 MultiEffect {
@@ -143,7 +152,7 @@ Scope {
                                     id: appIcon
                                     name: slot.entry?.icon ?? ""
                                     x: 12
-                                    y: 16
+                                    y: ticket.polaroid ? 140 : 16
                                     width: 24
                                     height: 24
                                     sourceSize: Qt.size(48, 48)
@@ -167,11 +176,12 @@ Scope {
                                 }
                                 Txt {
                                     x: 12
-                                    y: 48
+                                    y: ticket.polaroid ? 166 : 48
                                     width: parent.width - 24
                                     text: slot.modelData.title
                                     wrapMode: Text.Wrap
-                                    maximumLineCount: 2
+                                    elide: Text.ElideRight
+                                    maximumLineCount: ticket.polaroid ? 1 : 2
                                     lineHeight: 1.1
                                     font.pixelSize: Theme.size.label
                                     font.weight: slot.current ? Font.DemiBold : Font.Normal
@@ -182,9 +192,9 @@ Scope {
                                 Item {
                                     id: shot
                                     x: 12
-                                    y: 96
+                                    y: ticket.polaroid ? 12 : 96
                                     width: parent.width - 24
-                                    height: 80
+                                    height: ticket.polaroid ? 118 : 80
                                     readonly property var size: slot.modelData.lastIpcObject?.size ?? [16, 10]
                                     readonly property real s: Math.min(width / Math.max(1, size[0]), height / Math.max(1, size[1]))
 
