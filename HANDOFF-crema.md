@@ -732,8 +732,18 @@ The crema-ideas-100 list is finished (91 skipped, see above).
 fa5ea4c, ad8c592), then traded the coffee for their own things (1d11d11a) and got shop previews. DESIGN.md "Theme
 worlds" describes the system. Where things live: `theme/Themes.js` (worlds, own palettes, props), `theme/glyphs/`
 (icon sets, `prop_*` drawings), `dev/worlds.py` (textures), `components/AppFrame.qml`, `Arrive.qml`, `Trim.qml`,
-`PropFill.qml`, `modules/notifs/Exits.qml`, `modules/bar/WorldPip.qml`, `cursors-crema/build.py`. Shots:
+`PropFill.qml`, `modules/notifs/Exits.qml`, `modules/bar/PropPip.qml` (WorldPip retired in Queue 17), `cursors-crema/build.py`. Shots:
 `crema/dev/shots/themes/<id>/` (bar, club, launcher, notif, office in latte and espresso, cursor.png).
-Known gaps: the tray caddy, bean jar glass, specials board, lock shutter, battery-report glass, network streams and
-the window drain are restyled by a world's palette only; the CalendarPage tap drop keeps the house motion; desktop
+Known gaps: the bean jar glass, specials board, lock shutter, battery-report glass, network streams and the window
+drain are restyled by a world's palette only (the tray caddy became a world prop in Queue 17 run 7); the CalendarPage tap drop keeps the house motion; desktop
 apps without a hand-drawn tile keep their GTK icon inside the world's frame.
+
+**Queue 17, the whole-shell review (2026-12-20/21, crema-worker):** rising-bar runs with before/after sheets in
+`crema/dev/shots/review/runNN/`. Tooling: `crema/dev/shoot/` (headless sway + dev copy; `full.sh` ~110 shots a look,
+`batch.sh`, `film.sh` + `filmstrip.py` for ~15 fps films, `glyphs.sh`/`frames.sh` offscreen checks, `SPILL=1` overflow
+probe, `beforeafter.py`, `sheet.py`); sway comes from the GC root `~/.cache/crema-sway`. `crema/dev/coverage.py` builds
+`dev/shots/review/COVERAGE.md` (122 rows × 52 looks, world prop table) from `evidence.tsv`; `coverage-check.sh` also
+runs `glyph-ink.sh` and the café-copy rule. Found and fixed beyond looks: AppFrame's `onBlock` (black ink everywhere),
+beans as 32-bit ints (earned had wrapped twice; `Money.repair`), desktop-entry bindings that went stale on reload,
+the club Collection's 60 px overflow, the cat's tilt facing and somersault. Theme wallpapers: `Wall.qml` +
+`~/.config/crema/theme-walls.json`; the pixel-art candidates are in `crema/dev/theme-walls-pixel.json` for the owner to pick.
