@@ -36,6 +36,8 @@ def recipe(kind):
         return ["cat", "-", "wait", "3", "keep", "catplace:catplace", "cat", "-", "wait", "2"], "catplace,bar"
     if w == "lock":
         return ["lock", "-", "wait", "4", "keep", "lock:lock"], "lock"
+    if w == "rail":  # needs FAKE_RAIL=1 (prep.py): four made-up windows, shown 6 s after start
+        return ["wait", "8", "keep", "rail:rail"], "rail"
     if w == "bar":
         return ["wait", "3", "keep", "bar:bar"], "bar"
     return ["toggle", w, "wait", "3", "keep", f"{w}:{w}", "close", "-", "wait", "1"], w

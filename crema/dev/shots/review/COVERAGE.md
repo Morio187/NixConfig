@@ -5,7 +5,7 @@ QML file, a House guide item or a theme is missing, or if this file is stale. A 
 when every shot kind of the row exists in latte and espresso for that look; the shots are in the contact
 sheets listed in `evidence.tsv` (sheets/<kind>-<mode>.jpg, one tile per look).
 
-**Coverage: 4108/4108 cells (100.0 %)** over 122 rows and 52 looks.
+**Coverage: 4158/4160 cells (100.0 %)** over 122 rows and 52 looks.
 
 ## Looks
 
@@ -93,7 +93,7 @@ house matcha earlgrey strawberry lavender diner gold spice hyperspace upsidedown
 | Notices from the café | notif | 52/52 | all |
 | The pour and the drain | - | n/a | plays on a real window opening or closing; filmed live in Queue 16 |
 | Café floor | tables | 52/52 | all |
-| Ticket rail | - | n/a | the Alt+Tab rail shows only with Hyprland windows to switch between; checked live (Queue 8 item 2c) |
+| Ticket rail | rail | 50/52 | missing: earlgrey frontier |
 | Brass pin and cup sizes | - | n/a | needs a pinned Hyprland window |
 | Demitasse | - | n/a | needs a picture-in-picture window |
 | Deli label and click rings | - | n/a | needs pointer clicks |
