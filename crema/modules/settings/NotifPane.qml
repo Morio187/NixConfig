@@ -23,7 +23,7 @@ ColumnLayout {
     }
     Toggle {
         icon: "receipt_long"
-        title: "Print new tickets"
+        title: Theme.world.props ? "Print new notifications" : "Print new tickets"
         on: Prefs.tickets
         onFlip: v => Prefs.set("tickets", v)
     }

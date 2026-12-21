@@ -79,7 +79,7 @@ ColumnLayout {
     }
 
     PageHeader {
-        title: "Grounds"
+        title: Theme.world.props ? "Storage" : "Grounds" // a theme world drops the café words
         onBack: root.back()
         backable: !root.embedded
     }
@@ -165,7 +165,7 @@ ColumnLayout {
 
             Txt {
                 width: parent.width
-                text: knock.running ? "Knocking out in the terminal…" : root.armed ? "Tap again to open a terminal for sudo" : "Knock out old grounds"
+                text: knock.running ? (Theme.world.props ? "Cleaning up in the terminal…" : "Knocking out in the terminal…") : root.armed ? "Tap again to open a terminal for sudo" : Theme.world.props ? "Clean up old generations" : "Knock out old grounds"
                 color: root.armed ? Theme.c.accentInk : Theme.c.ink
                 font.weight: Font.Medium
             }

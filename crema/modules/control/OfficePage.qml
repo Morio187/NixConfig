@@ -18,7 +18,7 @@ ColumnLayout {
 
     PageHeader {
         visible: !root.embedded
-        title: "Back office"
+        title: root.world ? "Preferences" : "Back office"
         onBack: root.back()
     }
 

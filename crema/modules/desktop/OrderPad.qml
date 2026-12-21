@@ -79,7 +79,7 @@ PanelWindow {
                     x: 22
                     y: 16
                     display: true
-                    text: "Order pad"
+                    text: Theme.world.props ? "Note pad" : "Order pad" // a theme world drops the café words
                     color: Theme.c.inkSoft
                     font.pixelSize: Theme.size.title
                 }

@@ -78,7 +78,7 @@ ColumnLayout {
     }
 
     PageHeader {
-        title: "Orders"
+        title: Theme.world.props ? "Programs" : "Orders" // a theme world drops the café words
         onBack: root.back()
     }
 
@@ -86,7 +86,7 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: root.orders.length === 0
         leftPadding: 6
-        text: "Reading the orders…"
+        text: Theme.world.props ? "Reading the programs…" : "Reading the orders…"
         color: Theme.c.inkSoft
     }
 

@@ -182,7 +182,7 @@ PanelWindow {
                                 implicitWidth: 34
                                 implicitHeight: 34
                                 onClicked: Svc.State.page = "office"
-                                onContainsMouseChanged: win.tip = containsMouse ? "Back office" : ""
+                                onContainsMouseChanged: win.tip = containsMouse ? (Theme.world.props ? "Preferences" : "Back office") : ""
                                 MIcon { anchors.centerIn: parent; icon: "tune"; size: 20; color: Theme.c.inkSoft }
                             }
                             Tap { // Settings: the whole machine, in its own window
