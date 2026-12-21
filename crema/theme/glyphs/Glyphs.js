@@ -515,6 +515,8 @@ var apps = [
     ["chat", /discord|vesktop|telegram|signal|element|slack|whatsapp|fractal|chat/i],
     ["settings", /settings|control-center|preferences|systemsettings/i]
 ];
+// the kinds AppIcon draws as the world's own tile; the rest keep the app's own icon inside the world's frame
+var drawnKinds = ["terminal", "files", "editor", "settings"];
 function appKind(name) {
     for (var i = 0; i < apps.length; i++)
         if (apps[i][1].test(name || ""))

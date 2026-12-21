@@ -17,7 +17,9 @@ Item {
     readonly property string kind: Glyphs.appKind(name)
     // a drawn tile only where it has room to read (40 px and up: the launcher's shelf); smaller, a world style turns the
     // drawing to noise (a checkered blob for a browser), so the app's own icon sits in the world's frame instead
-    readonly property bool tile: kind !== "" && width >= 40 && Glyphs.has(Theme.world.glyphs, "app_" + kind)
+    // only tools get a drawn tile (a terminal, files, an editor, settings: the function is their face); a browser, a
+    // chat or a music app is known by its own icon, and two chat apps on one drawn bubble could not be told apart
+    readonly property bool tile: Glyphs.drawnKinds.includes(kind) && width >= 40 && Glyphs.has(Theme.world.glyphs, "app_" + kind)
     readonly property bool framed: tile || !!Theme.world.props // a world frames every app, drawn tile or not
     readonly property int status: tile ? Image.Ready : img.status
     // a tile takes the world's piece colour for that app; without pieces the glyph is drawn in the accent on the screen colour

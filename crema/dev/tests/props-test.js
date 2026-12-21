@@ -113,3 +113,12 @@ console.log(`props ok: ${Object.keys(T.worlds).length} worlds, ${Object.keys(sha
     for (const [id, p] of Object.entries(T.props))
         a.ok(kinds.includes(p.rail), `${id}.rail: ${p.rail} is not a rail tag shape (${kinds.join(", ")})`);
 }
+
+// app identity: only tools are drawn as a world's own tile; brand apps (browsers, chat, music) keep their own icon in
+// the frame, so no two shelf tiles of different apps can come out as the same drawing
+{
+    const G = new Function("Blocks", strip("theme/glyphs/Glyphs.js") + "; return { drawnKinds, apps };")({ g: B, grid: 8 });
+    a.deepStrictEqual(G.drawnKinds.filter(k => ["browser", "chat", "music"].includes(k)), [], "brand apps must keep their own icon");
+    const src = fs.readFileSync(path.join(root, "components/AppIcon.qml"), "utf8");
+    a.ok(/Glyphs\.drawnKinds\.includes\(kind\)/.test(src), "AppIcon draws tiles only for Glyphs.drawnKinds");
+}
