@@ -175,6 +175,7 @@ Item {
         width: root.width + 80
         height: root.height + 40
         clip: root.feed < 1
+        visible: root.feed > 0 // the shadow showed as a sliver before the printer was in place
 
         Item {
             x: 40

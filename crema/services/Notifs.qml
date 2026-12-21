@@ -32,6 +32,7 @@ Singleton {
     function add(order: Order): void {
         order.seen = spikeOpen;
         order.printed = !Svc.Prefs.tickets || Svc.Prefs.still; // printing switched off (or Less motion): the ticket just appears
+        order.instant = order.printed;
         if (order.urgency === NotificationUrgency.Critical && order.popup)
             Svc.Brightness.pulse(); // the kitchen light for a rush ticket
         list = [order, ...list];
@@ -59,6 +60,7 @@ Singleton {
         property string replyHint: notif?.inlineReplyPlaceholder ?? ""
         // Came out of the printer once: shown again later (unclipped, or next under the clip), it just appears.
         property bool printed: false
+        property bool instant: false // never printed: its clock leaves out the print time
         property bool seen: false
         readonly property date time: new Date()
         property bool popup: false
@@ -84,7 +86,7 @@ Singleton {
         readonly property Timer timer: Timer {
             running: order.popup && !order.held && order.urgency !== NotificationUrgency.Critical
             // The clock includes the print, so a ticket stays readable for its whole timeout.
-            interval: (order.notif?.expireTimeout > 0 ? order.notif.expireTimeout : root.timeout) + (order.rested ? 0 : Theme.anim.printerSlide + Theme.anim.printTime)
+            interval: (order.notif?.expireTimeout > 0 ? order.notif.expireTimeout : root.timeout) + (order.rested || order.instant ? 0 : Theme.anim.printerSlide + Theme.anim.printTime)
             onTriggered: order.popup = false
         }
         readonly property Connections closed: Connections {

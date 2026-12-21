@@ -47,14 +47,19 @@ Scope {
             held = next;
     }
 
+    // The window's width as asked for: a freshly mapped window reads 0 until the compositor
+    // answers, and the first ticket's printer used to slide off the left edge from that.
+    readonly property int wide: 400
+
     PanelWindow {
         WlrLayershell.namespace: "crema-notifs"
         WlrLayershell.layer: Svc.State.overPlace ? WlrLayer.Overlay : WlrLayer.Top // over the cat's place while it shows
         WlrLayershell.keyboardFocus: root.replying ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         anchors { top: true; right: true; bottom: true }
-        implicitWidth: 400
+        implicitWidth: root.wide
         // unmapped with no ticket out: an empty full-height window still holds its buffers
-        visible: root.shown.length > 0 || tearOff.running || printing.running || slideIn.running || rip.running
+        // `had`, not shown.length: it drops after tearOff starts, so the last exit plays before the unmap
+        visible: root.had > 0 || tearOff.running || printing.running || slideIn.running || rip.running
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
         mask: Region { item: view }
@@ -63,10 +68,9 @@ Scope {
             id: view
             anchors {
                 top: parent.top
-                right: parent.right
                 topMargin: Theme.barTop + Theme.barHeight + Theme.gap + 16 // the slot, 16px into the printer
-                rightMargin: 16 // centred in the printer, whose right edge lines up with the island
             }
+            x: root.wide - width - 16 // centred in the printer, whose right edge lines up with the island
             width: 360
             height: contentHeight
             interactive: false
@@ -112,7 +116,7 @@ Scope {
 
         Timer {
             id: tearOff
-            interval: Theme.anim.fast + 50
+            interval: Theme.anim.slow + 50 // the longest world exit
         }
         Timer {
             id: printing
@@ -127,13 +131,13 @@ Scope {
         // Parked past the screen's right edge until a ticket prints.
         Item {
             id: printer
-            x: parent.width + 8
+            x: root.wide + 8
             y: view.y - 16
             width: view.width + 12
             height: 22
 
             Anim { id: slideIn; target: printer; property: "x"; to: view.x - 6; duration: Theme.anim.printerSlide }
-            Anim { id: rip; target: printer; property: "x"; to: printer.parent.width + 8; duration: Theme.anim.printerSlide; easing.bezierCurve: Theme.anim.exit }
+            Anim { id: rip; target: printer; property: "x"; to: root.wide + 8; duration: Theme.anim.printerSlide; easing.bezierCurve: Theme.anim.exit }
 
             Glass {
                 anchors.fill: parent
