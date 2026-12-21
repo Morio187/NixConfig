@@ -516,6 +516,7 @@ Singleton {
         if (!a.gift && a.giftsToday < G.DAILY && Math.random() < 1 / 40) { // about one in 40 minutes at the desk
             a.gift = G.pick(a.gifts, Math.random);
             a.giftsToday += 1;
+            Sounds.play("meow"); // the cat brought something
             Qt.callLater(save);
         }
         if ((a.stats.deskMin ?? 0) % 5 === 0)

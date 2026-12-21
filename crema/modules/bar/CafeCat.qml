@@ -442,6 +442,7 @@ Item {
         property bool up
         onTriggered: {
             up = !up;
+            Svc.Sounds.play("purr"); // its gap keeps one purr going while the stroking lasts
             interval = up ? 700 : 950;
             root.dur = interval;
             root.linear = false;

@@ -521,8 +521,23 @@ const words = {
     balloonhouse: vocab("Landed", "For now", "Up and", "away", "Clear skies from", "Stars out from", "Land", "Stay aloft", "air", ["door shut", "float a bit", "step off", "launch again", "other sky", "land"]),
     littlechef: vocab("Kitchen", "Closed", "Kitchen", "open", "Lunch from", "Dinner from", "Close the kitchen", "Keep cooking", "soup_kitchen", ["cover the pot", "rest the dough", "leave the kitchen", "new dishes", "other kitchen", "ovens off"])
 };
+// each world's sound family (assets/sounds/<family>/, made by dev/make-sounds.py); none plays the house's own
+const soundFamilies = {
+    blip: ["fallingblocks", "mushroomkingdom", "blocks", "pocket", "powerpellet", "blueblur"],
+    synth: ["greenrain", "lightcycle", "neonrain", "testchamber", "fluxtime", "trashplanet", "hyperspace", "darkside", "frontier", "towelday", "policebox", "spaceranger"],
+    spooky: ["upsidedown", "woe", "ghosttour", "slimer", "cherrypie"],
+    chime: ["greathall", "potions", "letitsnow"],
+    wood: ["wilds", "bathhouse", "forestspirit", "islandlife", "valleyfarm", "islandpark", "breakfast", "spice", "cursedrum"],
+    bubble: ["reef", "wayfinder"],
+    toy: ["donutyellow", "orangecouch", "papercompany", "dreamhouse", "pride", "balloonhouse", "littlechef"]
+};
+// the sounds a family has its own take on; the rest stay the house's everywhere
+const familySounds = ["notification", "lock", "unlock", "dismiss", "bell", "quest", "click", "whoosh"];
+function soundOf(id) {
+    return Object.keys(soundFamilies).find(f => soundFamilies[f].includes(id)) ?? "";
+}
 function worldOf(id) {
-    return Object.assign({}, house, worlds[id] ?? {}, props[id] ? { props: props[id] } : {}, { words: words[id] ?? null });
+    return Object.assign({}, house, worlds[id] ?? {}, props[id] ? { props: props[id] } : {}, { words: words[id] ?? null, sound: soundOf(id) });
 }
 // A staircase easing for BezierSpline: n flat steps, each rising almost at once.
 function steps(n) {

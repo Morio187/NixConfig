@@ -55,6 +55,7 @@ Scope {
     property var closing: null // { cmd, sign }
     property real roll: 0
     function closeUp(cmd: var, sign: string): void {
+        Svc.Sounds.play("goodbye"); // in the drain's 1.4 s, before the command runs
         Svc.State.close();
         Svc.State.closingUp();
         closing = { cmd: Quickshell.env("CREMA_DEV") ? ["true"] : cmd, sign: sign };

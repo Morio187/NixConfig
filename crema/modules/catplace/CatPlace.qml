@@ -242,7 +242,10 @@ Scope {
                             if (yarn) // it leaves its thread behind, and the cat gets in a tangle with it
                                 thread.lay(setOff, x);
                             const tangle = M.R(3, [{ d: 200, rot: -25, face: -1, eyes: "squint" }, { d: 200, rot: 20, face: 1 }]).concat([{ d: 200, rot: 0, eyes: "happy", h: 300 }]);
-                            stage.reach(x, half, "run", dir => M.wig(0).concat(M.pounce(dir * 4), yarn ? tangle : []), stage.ms(M.wig(0)) + 200, () => piece.nudge(x < cat.x + 15 * stage.k ? -1 : 1));
+                            stage.reach(x, half, "run", dir => M.wig(0).concat(M.pounce(dir * 4), yarn ? tangle : []), stage.ms(M.wig(0)) + 200, () => {
+                                Svc.Sounds.play("chirp"); // caught it
+                                piece.nudge(x < cat.x + 15 * stage.k ? -1 : 1);
+                            });
                         }
                     }
                 }
@@ -289,6 +292,7 @@ Scope {
                     begging = true;
                 }
                 function knock(): void {
+                    Svc.Sounds.play("meow");
                     cat.play({ n: "bangs on the post", s: knocks });
                     hitter.fn = () => post.knock();
                     hitter.interval = 190;
@@ -326,7 +330,10 @@ Scope {
                     scale: 1.2 * stage.k
                     homeX: room.holeX
                     homeY: room.floorY - stage.k
-                    onArrived: stage.reach(x, 2 * stage.k, "run", dir => M.wig(0).concat(M.pounce(dir * 3)), stage.ms(M.wig(0)) + 150, () => mouse.leave())
+                    onArrived: stage.reach(x, 2 * stage.k, "run", dir => M.wig(0).concat(M.pounce(dir * 3)), stage.ms(M.wig(0)) + 150, () => {
+                        Svc.Sounds.play("chirp");
+                        mouse.leave();
+                    })
                 }
                 Thread {
                     id: thread
@@ -352,7 +359,7 @@ Scope {
                             can.push(() => stage.beg(), () => stage.beg());
                         if (Svc.Club.toysAway && pieces.count) // its toys are put away: it paws at the basket's rim and gives up
                             can.push(() => stage.reach(toyBox.x + toyBox.width / 2, toyBox.width / 2, "walk", () => [{ d: 200, stand: 1, rot: 12, by: -2, lookY: 1, eyes: "wide" }]
-                                .concat(M.R(2, [{ d: 0, pawO: 1, reach: 9 }, { d: 120, paw: 150 }, { d: 200, paw: 120 }]), [{ d: 0, pawO: 0 }, { d: 200, stand: 0, rot: 0, by: 0, eyes: "half", earL: -15, earR: 15, h: 700 }, { d: 200, lookY: 0, eyes: "open", earL: 0, earR: 0 }]), 0, null));
+                                .concat(M.R(2, [{ d: 0, pawO: 1, reach: 9 }, { d: 120, paw: 150 }, { d: 200, paw: 120 }]), [{ d: 0, pawO: 0 }, { d: 200, stand: 0, rot: 0, by: 0, eyes: "half", earL: -15, earR: 15, h: 700 }, { d: 200, lookY: 0, eyes: "open", earL: 0, earR: 0 }]), 600, () => Svc.Sounds.play("meow")));
                         if (room.sunny) // a nap in the sun patch
                             can.push(() => stage.reach(room.sunX, 0, "walk", () => [{ d: 200, eyes: "half", h: 400 }, { d: 200, eyes: "shut", hy: 1, h: 8000 }, { d: 200, eyes: "open", hy: 0 }], 0, null));
                         can[Math.floor(Math.random() * can.length)]();

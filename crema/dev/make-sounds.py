@@ -36,8 +36,11 @@ def mix(*parts):
     return [sum(p[i] for p in parts if i < len(p)) for i in range(n)]
 
 
-def write(name, samples, peak=0.7):
+def write(name, samples, peak=0.7, rms=None):
+    """peak: the loudest sample; rms: the average loudness instead (held tones sound louder at one peak), at most 0.9 peak."""
     top = max(abs(s) for s in samples) or 1
+    if rms:
+        peak = min(0.9, rms / math.sqrt(sum((s / top) ** 2 for s in samples) / len(samples)))
     fade = int(0.01 * RATE)  # no click at the end
     data = bytearray()
     for i, s in enumerate(samples):
@@ -87,4 +90,161 @@ write("low", mix(tone(784, 0.35, glass, decay=7), tone(587.3, 0.45, glass, decay
 write("usb-in", mix(tone(523.3, 0.08, wood, decay=40), tone(784, 0.1, wood, decay=35, start=0.06)), peak=0.45)
 write("usb-out", mix(tone(784, 0.08, wood, decay=40), tone(523.3, 0.1, wood, decay=35, start=0.06)), peak=0.45)
 
-print("wrote", ", ".join(sorted(os.listdir(OUT))), "to", os.path.normpath(OUT))
+
+# ---- Queue 20.3: the cat, the desk, the session, and each world's own set ----
+import random
+
+rng = random.Random(20)  # fixed seed: the same files every run
+
+
+def noise(dur, smooth=0.9, start=0.0):
+    """Soft noise: white through a one-pole low-pass (smooth near 1 is darker)."""
+    out = [0.0] * int((start + dur) * RATE + 1)
+    y = 0.0
+    for i in range(int(dur * RATE)):
+        y = smooth * y + (1 - smooth) * rng.uniform(-1, 1)
+        out[int(start * RATE) + i] = y
+    return out
+
+
+def shape(samples, env):
+    """Multiplies by env(t, dur)."""
+    d = len(samples) / RATE
+    return [x * env(i / RATE, d) for i, x in enumerate(samples)]
+
+
+def glide(f0, f1, dur, partials=((1, 1),), attack=0.01, release=0.05, start=0.0, vib=0.0, vibf=0.0):
+    """A held, voiced tone whose pitch moves f0 -> f1 (eased), with an optional vibrato depth/rate."""
+    n = int(dur * RATE)
+    out = [0.0] * int((start + dur) * RATE + 1)
+    ph = [0.0] * len(partials)
+    for i in range(n):
+        t = i / RATE
+        u = t / dur
+        f = f0 + (f1 - f0) * (u * u * (3 - 2 * u)) + vib * math.sin(2 * math.pi * vibf * t)
+        env = min(1.0, t / attack) * min(1.0, (dur - t) / release)
+        s_ = 0.0
+        for k, (ratio, gain) in enumerate(partials):
+            ph[k] += 2 * math.pi * f * ratio / RATE
+            s_ += gain * math.sin(ph[k])
+        out[int(start * RATE) + i] += s_ * env
+    return out
+
+
+# purr: a 26 Hz rumble of soft noise and low partials, breathing in and out; it fades at its tail, so a cat
+# stroked on keeps it going (Sounds.gaps re-plays it just before the end) and one let go fades on its own
+def purr():
+    dur = 2.6
+    rumble = mix(noise(dur, 0.985), [0.6 * x for x in tone(52, dur, ((1, 1), (2, 0.6), (3, 0.3)), decay=0.0, attack=0.15)])
+    def env(t, d):
+        pulse = 0.55 + 0.45 * max(0.0, math.sin(2 * math.pi * 26 * t)) ** 2
+        breath = 0.65 + 0.35 * math.sin(2 * math.pi * t / 1.3 - math.pi / 2) ** 2
+        fade = min(1.0, t / 0.25) * min(1.0, (d - t) / 0.9)
+        return pulse * breath * fade
+    return shape(rumble, env)
+
+
+voice = ((1, 1), (2, 0.55), (3, 0.35), (4, 0.2), (5, 0.1))  # a small throat's harmonics
+write("purr", purr(), peak=0.32)
+# meow: a short rise and fall through the cat's range, a little vibrato at the top
+write("meow", mix(glide(520, 820, 0.18, voice, attack=0.03, release=0.01), glide(820, 560, 0.3, voice, attack=0.005, release=0.12, start=0.18, vib=12, vibf=7)), rms=0.11)
+# chirp: the trill a cat makes on a catch, two quick rising flicks
+write("chirp", mix(glide(1100, 1700, 0.07, voice[:3], attack=0.005, release=0.02), glide(1250, 1900, 0.08, voice[:3], attack=0.005, release=0.03, start=0.085)), rms=0.09)
+# whoosh: a breath of dark air swelling and gone, the quietest thing in the set
+write("whoosh", shape(noise(0.28, 0.93), lambda t, d: math.sin(math.pi * t / d) ** 2), peak=0.16)
+# click: a soft dry tick for a panel opening or closing, lower than the volume tick
+write("click", tone(1250, 0.03, wood, decay=160, attack=0.001), peak=0.24)
+# login: a warm rise up the chord to the octave, under two seconds
+write("login", mix(*(tone(f, 1.1, glass, decay=4, start=i * 0.13) for i, f in enumerate((523.3, 659.3, 784, 1046.5)))), peak=0.5)
+# goodbye: the same chord falling, softer, ending low
+write("goodbye", mix(*(tone(f, 1.0, glass, decay=4.5, start=i * 0.15) for i, f in enumerate((1046.5, 784, 659.3, 523.3)))), peak=0.45)
+
+# Each world family plays its own notification, lock, unlock, dismiss, bell, quest, click and whoosh
+# (assets/sounds/<family>/); a world without a family, and the house, play the café's own.
+square = ((1, 1), (3, 0.33), (5, 0.2), (7, 0.14), (9, 0.11))  # an 8-bit pulse, rounded off at the top
+saw = ((1, 1), (2, 0.5), (3, 0.33), (4, 0.25), (1.006, 0.6))  # a synth pad, slightly detuned
+organ = ((1, 1), (2, 0.5), (4, 0.25), (1.5, 0.2))
+marimba = ((1, 1), (3.9, 0.25), (9.2, 0.06))
+chimes = ((1, 1), (2.76, 0.5), (5.4, 0.3), (8.9, 0.12))
+
+
+def blip(notes, step=0.07, length=0.06, partials=square):
+    return mix(*(glide(f, f, length, partials, attack=0.002, release=0.01, start=i * step) for i, f in enumerate(notes)))
+
+
+def struck(notes, partials, decay, step, length=0.5):
+    return mix(*(tone(f, length, partials, decay=decay, start=i * step) for i, f in enumerate(notes)))
+
+
+def tremolo(samples, rate=6, depth=0.4):
+    return shape(samples, lambda t, d: 1 - depth * (0.5 + 0.5 * math.sin(2 * math.pi * rate * t)))
+
+
+families = {
+    "blip": {  # the pixel games: square-wave arpeggios, no tails
+        "notification": blip((988, 1319)), "unlock": blip((523, 659, 784, 1047), 0.05),
+        "lock": blip((1047, 784, 659, 523), 0.05), "dismiss": blip((660, 440), 0.05, 0.045),
+        "bell": blip((1568, 2093, 1568, 2093), 0.06), "quest": blip((784, 988, 1175, 1568), 0.06),
+        "click": blip((1500,), 0.02, 0.018), "whoosh": blip((220, 262, 330, 392, 523), 0.025, 0.025),
+    },
+    "synth": {  # the screens and starships: soft detuned pads that bend
+        "notification": glide(660, 880, 0.3, saw, attack=0.02, release=0.15), "unlock": glide(330, 660, 0.4, saw, attack=0.03, release=0.18),
+        "lock": glide(660, 330, 0.35, saw, attack=0.02, release=0.15), "dismiss": glide(520, 300, 0.14, saw, attack=0.005, release=0.08),
+        "bell": mix(glide(880, 880, 0.7, saw, attack=0.01, release=0.5), glide(1320, 1320, 0.6, saw, attack=0.01, release=0.45, start=0.05)),
+        "quest": mix(glide(660, 990, 0.18, saw, attack=0.01, release=0.08), glide(990, 1320, 0.22, saw, attack=0.01, release=0.12, start=0.12)),
+        "click": glide(1800, 1200, 0.03, saw[:2], attack=0.001, release=0.015),
+        "whoosh": shape(mix(noise(0.3, 0.95), [0.4 * x for x in glide(180, 90, 0.3, ((1, 1),), attack=0.05, release=0.15)]), lambda t, d: math.sin(math.pi * t / d) ** 2),
+    },
+    "spooky": {  # the haunted and the strange: low organ minor thirds, wavering
+        "notification": tremolo(struck((392, 466.2), organ, 5, 0.12, 0.6)), "unlock": tremolo(struck((261.6, 311.1, 392), organ, 5, 0.12, 0.6)),
+        "lock": tremolo(struck((392, 311.1, 261.6), organ, 6, 0.1, 0.5)), "dismiss": glide(300, 200, 0.18, organ, attack=0.01, release=0.1),
+        "bell": tremolo(tone(523.3, 1.2, chimes, decay=3), 5, 0.5), "quest": tremolo(struck((392, 466.2, 587.3), organ, 6, 0.1, 0.5)),
+        "click": tone(700, 0.04, organ, decay=120, attack=0.001),
+        "whoosh": shape(noise(0.35, 0.97), lambda t, d: math.sin(math.pi * t / d) ** 2 * (0.7 + 0.3 * math.sin(2 * math.pi * 9 * t))),
+    },
+    "chime": {  # magic and ice: bright glassy chimes with long, shimmering tails
+        "notification": struck((1760, 2637), chimes, 7, 0.07, 0.6), "unlock": struck((1319, 1760, 2093), chimes, 6, 0.08, 0.6),
+        "lock": struck((2093, 1760, 1319), chimes, 8, 0.07, 0.4), "dismiss": tone(1760, 0.15, chimes, decay=25, glide=-0.2),
+        "bell": struck((2093, 2637, 3136, 4186), chimes, 3.5, 0.1, 1.2), "quest": struck((1568, 2093, 2637), chimes, 9, 0.07, 0.4),
+        "click": tone(3000, 0.03, chimes, decay=150, attack=0.001),
+        "whoosh": mix(shape(noise(0.3, 0.9), lambda t, d: math.sin(math.pi * t / d) ** 2), [0.15 * x for x in struck((2637, 3136, 3520), chimes, 12, 0.05, 0.25)]),
+    },
+    "wood": {  # forests and farms: a marimba, round and dry
+        "notification": struck((784, 1047), marimba, 14, 0.09, 0.35), "unlock": struck((523, 659, 784), marimba, 12, 0.08, 0.35),
+        "lock": struck((784, 659, 523), marimba, 14, 0.08, 0.3), "dismiss": tone(523, 0.12, marimba, decay=30, glide=-0.15),
+        "bell": struck((1047, 1319, 1568, 2093), marimba, 8, 0.09, 0.6), "quest": struck((659, 784, 1047), marimba, 18, 0.07, 0.25),
+        "click": tone(900, 0.035, marimba, decay=140, attack=0.001),
+        "whoosh": shape(noise(0.3, 0.96), lambda t, d: math.sin(math.pi * t / d) ** 2 * (0.8 + 0.2 * math.sin(2 * math.pi * 3 * t))),
+    },
+    "bubble": {  # the sea: bloops rising like air through water
+        "notification": mix(glide(500, 1100, 0.1, ((1, 1),), attack=0.005, release=0.05), glide(700, 1500, 0.1, ((1, 1),), attack=0.005, release=0.05, start=0.1)),
+        "unlock": mix(*(glide(f, f * 2, 0.09, ((1, 1),), attack=0.005, release=0.04, start=i * 0.07) for i, f in enumerate((400, 500, 650)))),
+        "lock": mix(*(glide(f * 2, f, 0.09, ((1, 1),), attack=0.005, release=0.04, start=i * 0.07) for i, f in enumerate((650, 500, 400)))),
+        "dismiss": glide(900, 400, 0.1, ((1, 1),), attack=0.005, release=0.05),
+        "bell": mix(*(glide(f, f * 1.6, 0.12, ((1, 1), (2, 0.2)), attack=0.005, release=0.06, start=i * 0.09) for i, f in enumerate((800, 1000, 1200, 1600)))),
+        "quest": mix(glide(600, 1300, 0.1, ((1, 1),), attack=0.005, release=0.05), glide(900, 1900, 0.12, ((1, 1),), attack=0.005, release=0.06, start=0.09)),
+        "click": glide(900, 1500, 0.025, ((1, 1),), attack=0.002, release=0.012),
+        "whoosh": shape(noise(0.32, 0.975), lambda t, d: math.sin(math.pi * t / d) ** 2),
+    },
+    "toy": {  # cartoons and sitcom couches: pops and springy boings
+        "notification": mix(glide(900, 600, 0.06, ((1, 1),), attack=0.002, release=0.03), glide(700, 1400, 0.18, ((1, 1), (2, 0.2)), attack=0.005, release=0.08, start=0.06, vib=40, vibf=14)),
+        "unlock": glide(400, 1000, 0.3, ((1, 1), (2, 0.2)), attack=0.01, release=0.1, vib=30, vibf=12),
+        "lock": glide(1000, 400, 0.3, ((1, 1), (2, 0.2)), attack=0.01, release=0.1, vib=30, vibf=12),
+        "dismiss": glide(800, 300, 0.08, ((1, 1),), attack=0.002, release=0.04),
+        "bell": glide(1200, 1200, 0.6, ((1, 1), (2.5, 0.3)), attack=0.002, release=0.5, vib=60, vibf=9),
+        "quest": mix(glide(600, 900, 0.1, ((1, 1),), attack=0.005, release=0.04), glide(900, 1350, 0.15, ((1, 1),), attack=0.005, release=0.07, start=0.1, vib=25, vibf=12)),
+        "click": glide(1400, 700, 0.03, ((1, 1),), attack=0.001, release=0.015),
+        "whoosh": glide(200, 900, 0.25, ((1, 1),), attack=0.05, release=0.12),
+    },
+}
+# the house set's average loudness (RMS), kept per sound in every family
+levels = {"notification": 0.095, "unlock": 0.145, "lock": 0.108, "dismiss": 0.082, "bell": 0.082, "quest": 0.108, "click": 0.051, "whoosh": 0.03}
+base = OUT
+for fam, sounds in families.items():
+    OUT = os.path.join(base, fam)
+    os.makedirs(OUT, exist_ok=True)
+    for name, samples in sounds.items():
+        write(name, samples, rms=levels[name])
+OUT = base
+
+print("wrote", ", ".join(sorted(f for f in os.listdir(OUT) if f.endswith(".wav"))), "to", os.path.normpath(OUT))
