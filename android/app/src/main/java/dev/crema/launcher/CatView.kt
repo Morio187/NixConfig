@@ -97,12 +97,20 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
     val props = remember { androidx.compose.runtime.mutableStateMapOf<String, JSONArray>() }
     val owner = LocalLifecycleOwner.current
 
+    // the last look and rest pose are kept, so after a restart the cat lies there at once; it moves once the sandbox is up
+    val kept = remember { ctx.getSharedPreferences("crema-cat", android.content.Context.MODE_PRIVATE) }
     LaunchedEffect(Unit) {
+        kept.getString("rest", null)?.let { rig.init(it) }
         val j = CatJs.open(ctx) ?: return@LaunchedEffect
-        rig.init(j.call("catRest"))
+        val rest = j.call("catRest")
+        if (kept.getString("rest", null) == null) rig.init(rest)
+        kept.edit().putString("rest", rest).apply()
         js = j
     }
-    LaunchedEffect(js, skinId) { js?.let { look = JSONObject(it.call("catLook", skinId, false)) } }
+    LaunchedEffect(skinId) { kept.getString("look:$skinId", null)?.let { if (look == null) look = JSONObject(it) } }
+    LaunchedEffect(js, skinId) {
+        js?.let { val l = it.call("catLook", skinId, false); look = JSONObject(l); kept.edit().putString("look:$skinId", l).apply() }
+    }
     LaunchedEffect(js, rig.p1, rig.p2) {
         val j = js ?: return@LaunchedEffect
         for (k in listOf(rig.p1, rig.p2)) if (k.isNotEmpty() && k !in props) props[k] = JSONArray(j.call("catProp", k))

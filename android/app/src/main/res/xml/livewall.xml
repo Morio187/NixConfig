@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- crema's moving wallpaper (LiveWall.kt): each look's own -->
+<wallpaper xmlns:android="http://schemas.android.com/apk/res/android" android:description="@string/livewall" />

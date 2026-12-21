@@ -1,0 +1,4 @@
+crema LiveWall on the API 36 emulator (host GPU), fallingblocks' loop on home (2026-12-22T00:12+01:00)
+playing, screen on: 13.6 % over 30 samples
+           TOTAL PSS:   203039            TOTAL RSS:   394448      TOTAL SWAP (KB):        0
+paused, screen off: 0.6 % over 30 samples

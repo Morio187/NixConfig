@@ -24,13 +24,23 @@ class CatJs private constructor(private val sandbox: JavaScriptSandbox, private 
     }
 
     companion object {
-        // null where the WebView has no sandbox: the cat then stays a still drawing of its rest pose
-        suspend fun open(ctx: Context): CatJs? {
-            if (!JavaScriptSandbox.isSupported()) return null
-            val sandbox = JavaScriptSandbox.createConnectedInstanceAsync(ctx.applicationContext).await()
-            val iso = sandbox.createIsolate()
-            iso.evaluateJavaScriptAsync(ctx.assets.open("cat.js").bufferedReader().use { it.readText() } + "\n'ready'").await()
-            return CatJs(sandbox, iso)
+        // one per process: the sandbox service binds once, and every cat on screen shares it
+        private val opening = Mutex()
+        @Volatile private var shared: CatJs? = null
+        @Volatile private var failed = false
+
+        // null where the WebView has no sandbox or it would not start: the cat then stays a still drawing
+        suspend fun open(ctx: Context): CatJs? = opening.withLock {
+            shared ?: if (failed || !JavaScriptSandbox.isSupported()) null else try {
+                val sandbox = JavaScriptSandbox.createConnectedInstanceAsync(ctx.applicationContext).await()
+                val iso = sandbox.createIsolate()
+                iso.evaluateJavaScriptAsync(ctx.assets.open("cat.js").bufferedReader().use { it.readText() } + "\n'ready'").await()
+                CatJs(sandbox, iso).also { shared = it }
+            } catch (e: Exception) {
+                android.util.Log.e("crema-cat", "sandbox", e)
+                failed = true
+                null
+            }
         }
     }
 }

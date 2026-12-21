@@ -1,0 +1,73 @@
+package dev.crema.launcher
+
+import android.content.Intent
+import android.content.pm.LauncherActivityInfo
+import android.content.pm.LauncherApps
+import android.content.pm.ShortcutInfo
+import android.net.Uri
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.graphics.drawable.toBitmap
+
+// Long-press on an app: its own shortcuts (static, dynamic and pinned, as the Pixel Launcher lists them; only the
+// default home app may read them), then pin or unpin on home, app info and uninstall.
+private fun shortcutsOf(apps: LauncherApps, app: LauncherActivityInfo): List<ShortcutInfo> {
+    if (!apps.hasShortcutHostPermission()) return emptyList()
+    val q = LauncherApps.ShortcutQuery()
+        .setPackage(app.componentName.packageName)
+        .setActivity(app.componentName)
+        .setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST or LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED)
+    return try {
+        apps.getShortcuts(q, app.user).orEmpty().sortedWith(compareBy({ !it.isDeclaredInManifest }, { it.rank })).take(4)
+    } catch (_: SecurityException) { emptyList() }
+}
+
+@Composable
+fun AppMenu(open: Boolean, app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, pinned: Boolean, onPin: () -> Unit, close: () -> Unit) {
+    val ctx = LocalContext.current
+    val shortcuts = remember(open, app) { if (open) shortcutsOf(apps, app) else emptyList() }
+    val text = @Composable { s: String -> Text(s, color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }
+    DropdownMenu(open, close, modifier = Modifier.background(p.raised, RoundedCornerShape((10 * look.world.round).dp))) {
+        for (s in shortcuts) {
+            DropdownMenuItem(
+                text = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        val icon = remember(s) { apps.getShortcutIconDrawable(s, 0)?.toBitmap(72, 72)?.asImageBitmap() }
+                        if (icon != null) Image(icon, null, Modifier.size(22.dp)) else Spacer(Modifier.width(22.dp))
+                        Spacer(Modifier.width(12.dp))
+                        text((s.shortLabel ?: s.longLabel ?: "").toString())
+                    }
+                },
+                onClick = { close(); apps.startShortcut(s, null, null) },
+            )
+        }
+        if (shortcuts.isNotEmpty()) HorizontalDivider(color = p.inkFaint.copy(alpha = 0.3f), modifier = Modifier.padding(vertical = 4.dp))
+        DropdownMenuItem(text = { text(if (pinned) "Remove from home" else "Add to home") }, onClick = { close(); onPin() })
+        DropdownMenuItem(text = { text("App info") }, onClick = { close(); apps.startAppDetailsActivity(app.componentName, app.user, null, null) })
+        if (app.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM == 0)
+            DropdownMenuItem(text = { text("Uninstall") }, onClick = {
+                close()
+                ctx.startActivity(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.componentName.packageName, null))
+                    .putExtra(Intent.EXTRA_USER, app.user).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            })
+    }
+}
+

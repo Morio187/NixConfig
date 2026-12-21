@@ -60,4 +60,6 @@ fs.rmSync(soundsOut, { recursive: true, force: true });
 fs.cpSync(soundsIn, soundsOut, { recursive: true });
 const out = path.join(__dirname, "../app/src/main/assets/looks.json");
 fs.writeFileSync(out, JSON.stringify({ source: "crema/theme/Themes.js + Theme.qml", fonts, looks }, null, 1));
+const wallCount = require("./walls.js")(looks); // the user's own wallpapers: a local, gitignored asset
+console.log(`walls: ${wallCount} looks`);
 console.log(`looks.json: ${looks.length} looks, ${looks.filter(l => l.world.words).length} with their own words, ${Object.keys(fonts).length} fonts`);

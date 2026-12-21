@@ -19,11 +19,11 @@ The status column is the plan. Each row gets its proof (an emulator shot or a te
 | Drag and drop of apps between pages, dock and folders | ✓ | Long-press drag with Compose pointer input |
 | Widgets: add, place, resize | ✓ | AppWidgetHost + AppWidgetManager.bindAppWidgetIdIfAllowed (the user confirms once per provider) |
 | Widget picker with previews | ✓ | Provider list with previewImage/previewLayout |
-| At a Glance card (date, weather, next event) | ~ | crema's own glance: date, weather from Open-Meteo (the same source as the laptop's bar) and the next calendar event via CalendarContract (calendar permission). Google's card also shows Pixel-only items (flight status, doorbell, earthquake alerts); those come from Android System Intelligence, which only the system launcher can show |
+| At a Glance card (date, weather, next event) | ✓ / ~ | crema's own glance: date, weather from Open-Meteo (the same source as the laptop's bar) and the next calendar event via CalendarContract (calendar permission). Google's card also shows Pixel-only items (flight status, doorbell, earthquake alerts); those come from Android System Intelligence, which only the system launcher can show |
 | Google search bar on home | ~ | crema's search bar opens crema's search; a tap on the G mark opens the Google app if installed (no Play-services API needed) |
-| Wallpaper; live wallpapers | ✓ | The system wallpaper shows through (windowShowWallpaper); the theme picker can set one of crema's wallpapers through WallpaperManager |
+| Wallpaper; live wallpapers | ✓ | Each look sets its own wallpaper (the laptop's, graded as the laptop grades it) behind home and lock; crema's own live wallpaper (LiveWall) plays the look's loop or drifts its still, paused when unseen, on battery saver and under 20 % (emulator: 13.6 % CPU playing, 0.6 % paused) |
 | Material You colours from the wallpaper | ✓ | dynamicColorScheme (Android 12+) for the house look; the 44 worlds use their own palettes, as on the laptop |
-| Themed (monochrome) icons | ✓ | Adaptive icons' monochrome layer, tinted with the theme; drawn brand icons for apps crema knows, as on the laptop (Brands.js data) |
+| Themed (monochrome) icons | ✓ | Every look dresses its apps: the adaptive icon's monochrome glyph in the look's ink on a plate in the look's shape, or the app's own icon on that plate where it has none (brand drawings from Brands.js: later) |
 | Icon shape | ~ | crema can mask icons in its own shapes; the system-wide shape setting is Pixel Launcher's own |
 | Notification dots / counts | ✓ | NotificationListenerService (the user grants notification access once) |
 | App shortcuts on long-press (static, dynamic, pinned) | ✓ | LauncherApps.getShortcuts; this needs crema to be the default home app, which it is once chosen |

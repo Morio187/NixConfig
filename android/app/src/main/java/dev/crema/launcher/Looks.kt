@@ -31,6 +31,7 @@ class World(
     val ui: FontFamily,
     val words: Map<String, Any>?,
     val sound: String,
+    val props: Boolean, // a theme world (its own things, icons and words), not the house or a café palette
 ) {
     fun word(key: String, plain: String): String = words?.get(key) as? String ?: plain
 }
@@ -80,6 +81,7 @@ object Looks {
                     ui = family(w.getString("ui")),
                     words = words,
                     sound = w.optString("sound"),
+                    props = !w.isNull("props"),
                 ),
             )
         }
