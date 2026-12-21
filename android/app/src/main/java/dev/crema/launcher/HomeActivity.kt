@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -114,7 +115,13 @@ fun Home(apps: LauncherApps) {
                 LazyVerticalGrid(GridCells.Fixed(5), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     items(pinned, key = key) { a -> Tile(a, apps, look, p, label = true) { savePins(pins - key(a)) } }
                 }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(8.dp))
+            // the café cat lies on the dock's rim, as on the laptop's bar island
+            // at the right end, as on the bar: its walks go left along the dock, as far as the screen has room
+            val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+            Cat(width = 132.dp, skinId = prefs(ctx).getString("skin", "house")!!, shadow = p["shadow"], still = false,
+                room = ((wide - 40 - 132 - 12) / (132f / 30f)).toInt(),
+                modifier = Modifier.align(Alignment.End).padding(end = 12.dp).offset(y = 10.dp))
             // the dock: the phone's everyday five, on the look's glass
             Row(
                 Modifier.fillMaxWidth().background(p.glass, RoundedCornerShape(radius)).border((look.world.border).dp, p.inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(10.dp),

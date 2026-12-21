@@ -4,3 +4,5 @@ local.properties
 *.keystore
 *.jks
 app/src/main/assets/fonts/
+app/src/main/assets/cat.js
+app/src/main/assets/sounds/

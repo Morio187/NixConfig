@@ -28,6 +28,7 @@ android {
     }
     kotlin { jvmToolchain(17) }
     buildFeatures { compose = true }
+    androidResources { noCompress += "wav" } // SoundPool opens them as file descriptors
 }
 
 dependencies {
@@ -39,4 +40,8 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.core:core-ktx:1.16.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.1")
+    implementation("androidx.javascriptengine:javascriptengine:1.0.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-guava:1.10.2")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20250517")
 }
