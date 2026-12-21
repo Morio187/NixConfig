@@ -15,6 +15,8 @@ Tap {
     property bool current: false
     property bool worn: false
     property var previews: ({}) // Workshop id -> preview file (ThemeSelector lists them)
+    readonly property string preview: walls.length && previews[walls[0]] ? previews[walls[0]] : ""
+    readonly property bool shown: wall.visible || gif.visible
     signal hovered
     signal chosen
 
@@ -43,8 +45,8 @@ Tap {
         border.color: root.current ? Theme.c.accent : Theme.c.brass
     }
 
-    // the wallpaper's preview (a gif shows its first frame: an Image, never animated on the shelf), or where none is
-    // downloaded the look's own colours and its world's texture, never a blank card
+    // the wallpaper's preview, or where none is downloaded the look's own colours and its world's texture, never a
+    // blank card. A gif stands still a third of the way in: many fade in from a black first frame (renowned's did)
     Rectangle {
         id: pane
         x: 8
@@ -56,7 +58,7 @@ Tap {
         color: root.pal.surface ?? Theme.c.surface
         Image {
             anchors.fill: parent
-            visible: !wall.visible && !!root.world.texture
+            visible: !root.shown && !!root.world.texture
             source: visible ? Qt.resolvedUrl(`../../theme/textures/${root.world.texture}-${Theme.dark ? "espresso" : "latte"}.svg`) : ""
             fillMode: Image.Tile
             opacity: 0.9
@@ -65,7 +67,7 @@ Tap {
             anchors.bottom: parent.bottom
             width: parent.width
             height: parent.height * 0.35
-            visible: !wall.visible
+            visible: !root.shown
             color: root.pal.accent ?? Theme.c.accent
             opacity: 0.85
         }
@@ -75,8 +77,18 @@ Tap {
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             sourceSize: Qt.size(368, 208)
-            source: root.walls.length && root.previews[root.walls[0]] ? "file://" + root.previews[root.walls[0]] : ""
+            source: root.preview && !root.preview.endsWith(".gif") ? "file://" + root.preview : ""
             visible: status === Image.Ready
+        }
+        AnimatedImage {
+            id: gif
+            anchors.fill: parent
+            fillMode: Image.PreserveAspectCrop
+            source: root.preview.endsWith(".gif") ? "file://" + root.preview : ""
+            playing: false // never animated on the shelf
+            visible: status === AnimatedImage.Ready
+            // set once loaded: a binding is read while frameCount is still 0, and the load resets it
+            onStatusChanged: if (status === AnimatedImage.Ready && frameCount > 2) currentFrame = Math.floor(frameCount / 3)
         }
     }
 
