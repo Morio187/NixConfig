@@ -394,7 +394,7 @@ Scope {
                     visible: Svc.State.caffeine
                     onClicked: Svc.State.caffeine = false
                     MIcon {
-                        icon: "coffee"
+                        icon: Theme.world.props ? "bolt" : "coffee" // a theme world drops the café's cup
                         fill: 1
                         color: Theme.c.accent
                     }

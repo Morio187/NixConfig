@@ -85,7 +85,7 @@ def build():
 
 # café metaphors in visible copy; a world shows its own words (Theme.world.props ? world : café). The named café
 # features keep theirs: the counter game, the club, the barista, the guide and the café-cat's letters.
-CAFE = re.compile(r'(text|title|sub|label|placeholderText|return)\b.*"[^"]*\b(spike|coffee|Coffee|pastry|Stale beans|on the menu|getting cold)\b')
+CAFE = re.compile(r'(text|title|sub|label|placeholderText|return|note|name)\b.*"[^"]*\b(spike|coffee|Coffee|pastry|Stale beans|on the menu|getting cold|Double shot|lid on|kept warm|fresh pot|settle up|lights out|Closed for the night|next door)\b')
 CAFE_OK = ("modules/counter/", "modules/club/", "modules/barista/", "modules/guide/")
 
 
@@ -100,7 +100,8 @@ def cafe_copy():
                 lines = open(os.path.join(d, f)).read().split("\n")
                 for n, l in enumerate(lines, 1):
                     # a world wording on the line or the one before it (a ternary split over two lines) counts
-                    if CAFE.search(l) and "world.props" not in l and "world.props" not in lines[n - 2]:
+                    worded = lambda x: "world.props" in x or "world ?" in x  # Theme.world.props, or a file's own `world` flag
+                    if CAFE.search(l) and not worded(l) and not worded(lines[n - 2]):
                         hits.append(f"{rel}:{n}")
     return hits
 

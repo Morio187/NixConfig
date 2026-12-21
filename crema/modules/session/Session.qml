@@ -16,16 +16,18 @@ Scope {
     readonly property int tileGap: 6
     readonly property int trayPad: 20
 
-    // Order matters: focus starts on the first (Lock) so a stray Enter is harmless.
+    // Order matters: focus starts on the first (Lock) so a stray Enter is harmless. A theme world gets plain notes and
+    // signs instead of the café's ("lid on", "fresh pot", "Closed for the night").
+    readonly property bool world: !!Theme.world.props
     readonly property var actions: [
-        { label: "Lock", note: "lid on", cup: "lid", run: () => Svc.State.lock() },
-        { label: "Suspend", note: "kept warm", cup: "moon", run: () => { Svc.State.lock(); suspendTimer.start(); } },
+        { label: "Lock", note: world ? "locks the screen" : "lid on", cup: "lid", run: () => Svc.State.lock() },
+        { label: "Suspend", note: world ? "sleeps, resumes fast" : "kept warm", cup: "moon", run: () => { Svc.State.lock(); suspendTimer.start(); } },
         // Lua dispatch form; the legacy "exit" string is a syntax error under the Lua config.
-        { label: "Log out", note: "settle up", symbol: "logout", run: () => { Svc.State.close(); Hyprland.dispatch("hl.dsp.exit()"); } },
-        { label: "Reboot", note: "fresh pot", symbol: "restart_alt", run: () => root.closeUp(["systemctl", "reboot"], "Back in a moment") },
+        { label: "Log out", note: world ? "ends the session" : "settle up", symbol: "logout", run: () => { Svc.State.close(); Hyprland.dispatch("hl.dsp.exit()"); } },
+        { label: "Reboot", note: world ? "starts again" : "fresh pot", symbol: "restart_alt", run: () => root.closeUp(["systemctl", "reboot"], "Back in a moment") },
         // The firmware boots Windows once (BootNext, set by reboot-windows in configuration.nix); the next start is back to NixOS.
-        { label: "Windows", note: "next door", cup: "door", run: () => root.closeUp(["sudo", "-n", "/run/current-system/sw/bin/reboot-windows"], "Gone next door") },
-        { label: "Shut down", note: "lights out", cup: "upside", run: () => root.closeUp(["systemctl", "poweroff"], "Closed for the night") }
+        { label: "Windows", note: world ? "starts Windows" : "next door", cup: "door", run: () => root.closeUp(["sudo", "-n", "/run/current-system/sw/bin/reboot-windows"], world ? "Starting Windows" : "Gone next door") },
+        { label: "Shut down", note: world ? "powers off" : "lights out", cup: "upside", run: () => root.closeUp(["systemctl", "poweroff"], world ? "Shutting down" : "Closed for the night") }
     ]
 
     property int sel: 0
@@ -198,7 +200,7 @@ Scope {
                 x: root.trayPad + 4
                 y: root.trayPad - 4
                 display: true
-                text: "Closing time"
+                text: root.world ? "Power" : "Closing time"
                 font.pixelSize: Theme.size.large
             }
 
@@ -326,7 +328,7 @@ Scope {
                     spacing: 24
 
                     Txt {
-                        text: `Open ${Svc.Shift.span(Svc.Shift.openMinutes)} today`
+                        text: root.world ? `On for ${Svc.Shift.span(Svc.Shift.openMinutes)} today` : `Open ${Svc.Shift.span(Svc.Shift.openMinutes)} today`
                         font.pixelSize: Theme.size.label
                         font.weight: Font.DemiBold
                     }

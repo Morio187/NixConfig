@@ -21,8 +21,8 @@ ColumnLayout {
     Heading { text: "POWER" }
     RoastLevel { Layout.fillWidth: true }
     Toggle {
-        icon: "coffee"
-        title: "Double shot"
+        icon: Theme.world.props ? "bolt" : "coffee" // a theme world drops the café words
+        title: Theme.world.props ? "Keep awake" : "Double shot"
         sub: Svc.State.caffeine ? "Stays awake" : "Locks and sleeps as set below"
         on: Svc.State.caffeine
         onFlip: v => Svc.State.caffeine = v

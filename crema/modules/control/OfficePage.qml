@@ -12,6 +12,7 @@ ColumnLayout {
     signal back
     signal screenTime
     property bool embedded: false // in Settings' Appearance pane: no header, and no lock rows
+    readonly property bool world: !!Theme.world.props // a theme world gets plain words, not the café's
 
     spacing: Theme.gap
 
@@ -21,7 +22,7 @@ ColumnLayout {
         onBack: root.back()
     }
 
-    Heading { text: "OPENING HOURS" }
+    Heading { text: root.world ? "DAY AND NIGHT" : "OPENING HOURS" }
     Toggle {
         icon: "wb_twilight"
         title: "Follow the sun"
@@ -32,7 +33,7 @@ ColumnLayout {
     Still {
         visible: !Prefs.sun
         icon: "light_mode"
-        title: "Latte from"
+        title: root.world ? "Light from" : "Latte from"
         Stepper {
             text: String(Prefs.dayFrom).padStart(2, "0") + ":00"
             canDown: Prefs.dayFrom > 0
@@ -44,7 +45,7 @@ ColumnLayout {
     Still {
         visible: !Prefs.sun
         icon: "dark_mode"
-        title: "Espresso from"
+        title: root.world ? "Dark from" : "Espresso from"
         Stepper {
             text: String(Prefs.nightFrom).padStart(2, "0") + ":00"
             canDown: Prefs.nightFrom > Prefs.dayFrom + 1
@@ -89,22 +90,22 @@ ColumnLayout {
     }
     LockRows { visible: !root.embedded } // Settings shows these under Battery & power
 
-    Heading { text: "ON THE COUNTER" }
+    Heading { text: root.world ? "MOTION AND SOUND" : "ON THE COUNTER" }
     Toggle {
         icon: "water_drop"
-        title: "Pour new windows"
+        title: root.world ? "Animate new windows" : "Pour new windows"
         on: Prefs.pour
         onFlip: v => Prefs.set("pour", v)
     }
     Toggle {
         icon: "vertical_align_bottom"
-        title: "Drain closed windows"
+        title: root.world ? "Animate closing windows" : "Drain closed windows"
         on: Prefs.drain
         onFlip: v => Prefs.set("drain", v)
     }
     Toggle {
         icon: "receipt_long"
-        title: "Print new tickets"
+        title: root.world ? "Print new notifications" : "Print new tickets"
         on: Prefs.tickets
         onFlip: v => Prefs.set("tickets", v)
     }
@@ -150,8 +151,8 @@ ColumnLayout {
         model: [
             { chip: "stale", icon: "eco", title: Theme.world.props ? "Out of date" : "Stale beans" },
             { chip: "music", icon: "music_note", title: "Now playing" },
-            { chip: "pressure", icon: "speed", title: "Pressure gauge" },
-            { chip: "net", icon: "swap_vert", title: "Pour rate" },
+            { chip: "pressure", icon: "speed", title: root.world ? "CPU gauge" : "Pressure gauge" },
+            { chip: "net", icon: "swap_vert", title: root.world ? "Network rate" : "Pour rate" },
             { chip: "keyboard", icon: "keyboard", title: "Keyboard tag" }
         ]
         Toggle {

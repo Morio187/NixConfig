@@ -394,7 +394,7 @@ Scope {
             { name: Svc.Bt.on ? "Turn Bluetooth off" : "Turn Bluetooth on", keys: "bluetooth bt on off", glyph: Svc.Bt.on ? "bluetooth_disabled" : "bluetooth", run: () => Svc.Bt.toggle() },
             { name: "Bluetooth devices", keys: "bluetooth bt devices pair headphones settings", glyph: "bluetooth", run: () => Svc.State.show("control", "bt") },
             { name: N.dnd ? "Turn Do not disturb off" : "Turn Do not disturb on", keys: "dnd do not disturb quiet notifications silence on off", glyph: N.dnd ? "notifications_active" : "notifications_off", run: () => N.dnd = !N.dnd },
-            { name: Svc.State.caffeine ? "Turn Double shot off" : "Keep awake (Double shot)", keys: "caffeine awake idle double shot lock sleep on off", glyph: "coffee", run: () => Svc.State.caffeine = !Svc.State.caffeine },
+            { name: Theme.world.props ? (Svc.State.caffeine ? "Turn Keep awake off" : "Keep awake") : Svc.State.caffeine ? "Turn Double shot off" : "Keep awake (Double shot)", keys: "caffeine awake idle double shot lock sleep on off", glyph: Theme.world.props ? "bolt" : "coffee", run: () => Svc.State.caffeine = !Svc.State.caffeine },
             { name: Svc.Audio.muted ? "Unmute sound" : "Mute sound", keys: "mute unmute sound audio volume speaker", glyph: Svc.Audio.muted ? "volume_up" : "volume_off", run: () => Svc.Audio.toggleMute() },
             { name: Svc.Audio.micMuted ? "Unmute microphone" : "Mute microphone", keys: "mute unmute microphone mic", glyph: Svc.Audio.micMuted ? "mic" : "mic_off", run: () => Svc.Audio.toggleMic() },
             { name: "Sound settings", keys: "sound audio output input volume apps settings", glyph: "tune", run: () => Svc.State.show("control", "sound") },

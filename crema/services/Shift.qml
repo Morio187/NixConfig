@@ -32,7 +32,15 @@ Singleton {
     // shortcut: an unlocked screen left alone counts too; read the idle time if that skews it.
     readonly property bool receiptToday: receipt.day === Qt.formatDate(Time.now, "yyyy-MM-dd")
     readonly property int openMinutes: receiptToday ? receipt.minutes : 0
-    readonly property var topApps: receiptToday ? Object.entries(receipt.apps).sort((a, b) => b[1] - a[1]).slice(0, 3) : [] // [[name, minutes]]
+    readonly property var topApps: receiptToday ? Object.entries(receipt.apps).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, m]) => [n.startsWith("steam_app_") ? appName(n) : n, m]) : [] // [[name, minutes]]
+    // an app's name from its window class; a Steam game's class is steam_app_<id> and its desktop entry's icon
+    // steam_icon_<id>, which the heuristic lookup cannot pair (the screen time read "steam_app_431960")
+    function appName(id: string): string {
+        const steam = /^steam_app_(\d+)$/.exec(id);
+        if (steam)
+            return DesktopEntries.applications.values.find(e => e.icon === "steam_icon_" + steam[1])?.name ?? id;
+        return DesktopEntries.heuristicLookup(id)?.name ?? id;
+    }
     FileView {
         id: receiptFile
         path: Vault.kept("receipt.json")
@@ -63,7 +71,7 @@ Singleton {
             const t = Hyprland.activeToplevel;
             const id = t?.wayland?.appId ?? t?.lastIpcObject?.class ?? "";
             if (id) {
-                const name = DesktopEntries.heuristicLookup(id)?.name ?? id;
+                const name = root.appName(id);
                 apps[name] = (apps[name] ?? 0) + 1;
             }
             receipt.apps = apps;
