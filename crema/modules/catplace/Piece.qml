@@ -13,6 +13,8 @@ Item {
     property real ground: 0 // the floor line it stands on
     property real maxX: 1000
     property real lift: 0 // up off the floor, while held or flung
+    property real depth: 0 // px in front of the floor line, so a spread of toys has some depth
+    property real tilt: 0 // its resting lean, degrees
     property real spin: 0
     readonly property real half: Math.max(20, f.w * f.s * k)
     readonly property real low: f.b * f.s * k // how far it reaches below its centre
@@ -33,12 +35,12 @@ Item {
     signal poked
     signal landed
 
-    y: ground - low - lift
+    y: ground + depth - low - lift
 
     PropShape {
         kind: root.f.id
         scale: root.f.s * root.k
-        rotation: root.spin
+        rotation: root.spin + root.tilt
         transformOrigin: Item.TopLeft
     }
 
@@ -122,7 +124,7 @@ Item {
             lastX = p.x;
             lastT = t;
             root.x = Math.max(root.half, Math.min(root.maxX - root.half, p.x - dx));
-            root.lift = Math.max(0, root.ground - root.low - (p.y - dy));
+            root.lift = Math.max(0, root.ground + root.depth - root.low - (p.y - dy));
         }
         onReleased: {
             if (moved < 6) {

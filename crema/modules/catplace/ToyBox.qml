@@ -5,7 +5,7 @@ import qs.components
 import "../bar"
 
 // The toy basket in the cat's place: click it to tidy every toy into it, click again to tip them back out.
-// Full, the tops of up to three toys peek over its rim.
+// Full (every toy away, or the ones past the floor's ten), the tops of up to three peek over its rim.
 Item {
     id: root
 
@@ -19,7 +19,7 @@ Item {
 
     // a little hop when something goes in or comes out
     property real hop: 0
-    onFullChanged: bump.restart()
+    onToysChanged: bump.restart()
     SequentialAnimation {
         id: bump
         NumberAnimation { target: root; property: "hop"; to: -2 * root.k; duration: Theme.pace * 90; easing.type: Easing.OutQuad }

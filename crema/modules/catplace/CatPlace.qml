@@ -208,9 +208,15 @@ Scope {
                     y: stage.ground - 15.5 * stage.k
                 }
 
+                // Where the toys lie when they are out, as if tipped from the basket: x as a share of the width, depth
+                // 0..1 in front of the floor line, a resting lean. Clear of the basket (0.2-0.31), the cat's spot on the
+                // rug (0.44-0.56), the second cat (0.66-0.79) and the post; three on the rug. More than ten stay in the basket.
+                readonly property var spots: [[0.03, 0.12, -8], [0.12, 0.72, 12], [0.37, 0.08, 6], [0.4, 0.62, -10], [0.645, 0.55, 8],
+                    [0.77, 0.72, -5], [0.84, 0.08, 14], [0.865, 0.6, -12], [0.33, 0.97, 6], [0.7, 1, -6]]
+                readonly property var owned: C.furniture.filter(f => Svc.Club.furniture.includes(f.id))
                 Repeater {
                     id: pieces
-                    model: C.furniture.filter(f => Svc.Club.furniture.includes(f.id))
+                    model: stage.owned.slice(0, stage.spots.length)
                     Piece {
                         id: piece
                         required property var modelData
@@ -219,10 +225,12 @@ Scope {
                         k: stage.k
                         stow: Svc.Club.toysAway ? 1 : 0
                         box: Qt.point(toyBox.x + toyBox.width / 2, toyBox.y + 3 * stage.k)
+                        depth: stage.spots[index][1] * (stage.height - stage.ground) * 0.7
+                        tilt: stage.spots[index][2]
+                        z: depth / 1000 // the nearer ones over the farther
                         ground: stage.ground
                         maxX: stage.width
-                        // spread along the floor, leaving the rug's middle to the cat
-                        x: (index % 2 ? 0.62 + 0.3 * (index / pieces.count) : 0.08 + 0.3 * (index / pieces.count)) * stage.width
+                        x: stage.spots[index][0] * stage.width
                         onPoked: {
                             root.played("toyPlays");
                             if (f.id === "box") { // it hops in and peeks out over the rim
@@ -255,20 +263,21 @@ Scope {
                     id: toyBox
                     k: stage.k
                     visible: pieces.count > 0
-                    full: Svc.Club.toysAway
-                    toys: C.furniture.filter(f => Svc.Club.furniture.includes(f.id))
+                    // the ones past the floor's ten stay in it, a pile peeking over the rim
+                    toys: Svc.Club.toysAway ? stage.owned : stage.owned.slice(stage.spots.length)
+                    full: toys.length > 0
                     x: stage.width * 0.2
                     y: stage.ground + stage.k - height
                     onPicked: stage.tidy(!Svc.Club.toysAway)
                 }
-                // away: it walks over and looks in, ears down; out again: it bounces on the spot
+                // away: it walks over and looks in, ears down; out again: it runs back to the rug, clear of the toys, and bounces (13 units on: reach aims its mouth, and it comes from the basket)
                 function tidy(away: bool): void {
                     Svc.Club.tidyToys(away);
                     if (away)
                         reach(toyBox.x + toyBox.width / 2, toyBox.width / 2, "walk", () => [{ d: 200, lookY: 1, hy: 1.5, eyes: "half", earL: -20, earR: 20, h: 900 },
                             { d: 200, hy: 1, h: 500 }, { d: 200, lookY: 0, hy: 0, eyes: "open", earL: 0, earR: 0 }], 0, null);
                     else
-                        reach(toyBox.x + toyBox.width / 2, toyBox.width / 2, "run", () => [{ d: 120, by: -3, eyes: "happy", earL: 10, earR: -10 }, { d: 200, by: 0 },
+                        reach(rugX + 13 * k, 0, "run", () => [{ d: 120, by: -3, eyes: "happy", earL: 10, earR: -10 }, { d: 200, by: 0 },
                             { d: 120, by: -2 }, { d: 200, by: 0, h: 300 }, { d: 200, eyes: "open", earL: 0, earR: 0 }], 0, null);
                 }
 
