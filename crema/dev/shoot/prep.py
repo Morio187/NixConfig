@@ -15,5 +15,6 @@ for name, f in files.items():
     f, _, nth = f.partition("#")  # "#2": the file's second window gets the probe (Session's first is the closing veil)
     p = DEV + "/" + f; s = open(p).read()
     m = list(re.finditer(r"^(\s*)(PanelWindow|FloatingWindow) \{\n", s, re.M))[int(nth or 1) - 1]
-    s = s[:m.end()] + m.group(1) + "    " + T.replace("NAME", name) + "\n" + s[m.end():]
+    extra = ("\n" + m.group(1) + "    " + open(__file__.rsplit("/", 1)[0] + "/overflow.qml").read().strip().replace("NAME", name)) if os.environ.get("SPILL") else ""
+    s = s[:m.end()] + m.group(1) + "    " + T.replace("NAME", name) + extra + "\n" + s[m.end():]  # SPILL=1: log what runs past the window
     open(p, "w").write(s)

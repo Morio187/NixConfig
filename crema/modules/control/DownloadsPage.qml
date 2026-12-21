@@ -83,6 +83,8 @@ ColumnLayout {
         }
         Txt {
             text: "in ~/Downloads · folders and unknown types stay where they are"
+            width: parent.width - parent.leftPadding
+            wrapMode: Text.WordWrap // a wide world face runs it past the panel otherwise
             color: Theme.c.inkSoft
             font.pixelSize: Theme.size.small
         }
