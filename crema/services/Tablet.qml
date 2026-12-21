@@ -40,7 +40,11 @@ Singleton {
     // monitor-sensor (iio-sensor-proxy) prints the orientation once, then each change
     Process {
         running: true
-        command: ["stdbuf", "-oL", "monitor-sensor", "--accel"] // line-buffered, or nothing arrives through the pipe
+        // line-buffered, or nothing arrives through the pipe. The reader dies with crema: when crema goes away
+        // (even killed), its stdin closes and `read` returns. Orphans used to pile up (1,500+), each holding a
+        // D-Bus connection, until dbus-broker refused new apps and the session froze.
+        stdinEnabled: true
+        command: ["sh", "-c", "stdbuf -oL monitor-sensor --accel & read -r _; kill $!"]
         stdout: SplitParser {
             onRead: line => {
                 const m = line.match(/(normal|left-up|bottom-up|right-up)/);
