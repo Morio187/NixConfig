@@ -102,7 +102,7 @@ Hand signals | - # touchpad gesture, no surface
 # capture
 Polaroid | - # takes a real screenshot, which the rules forbid outside the dev copy's own windows
 Scrolling screenshot | - # same: a capture of the screen
-Taste card | launcher.taste
+Taste card | - # Space on a file result in the launcher; a preview of the file itself (see Taste spoon)
 Reader | - # same: OCR of a screen capture
 Record | - # a screen recording
 # barista

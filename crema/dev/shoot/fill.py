@@ -52,6 +52,9 @@ def main(out):
                 if not all((l, k, m) in ev for m in ("latte", "espresso")):
                     want.setdefault(l, set()).add(k)
     print(sum(len(v) for v in want.values()), "cells in", len(want), "looks", flush=True)
+    only = set(os.environ.get("LOOKS", "").split())  # LOOKS="a b": just these looks
+    if only:
+        want = {l: k for l, k in want.items() if l in only}
     shot = os.environ.get("SHOT", "/tmp/crema-shots")
     for look, kinds in sorted(want.items()):
         steps, parts = [], set()
