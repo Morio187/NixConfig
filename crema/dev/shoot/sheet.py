@@ -35,12 +35,12 @@ def main(src, only):
             for i, (look, path) in enumerate(items):
                 t = os.path.join(tmp, f"{i:03d}.png")
                 # trim the empty screen round the window, then a tile at most 420 px wide
-                subprocess.run(["magick", path, "-trim", "+repage", "-resize", "420x700>", t], env=env, check=True)
+                subprocess.run(["magick", path, "-trim", "+repage", "-resize", "320x540>", t], env=env, check=True)
                 tiles += ["-label", look, t]
             bg = "#3a3532" if mode == "espresso" else "#c9c2b8"
             subprocess.run(["magick", "montage", *tiles, "-tile", "6x", "-geometry", "+8+8", "-background", bg,
                             "-fill", "#e8e0d4" if mode == "espresso" else "#2a2420", "-pointsize", "14",
-                            "-quality", "70", os.path.join(REVIEW, rel)], env=env, check=True)
+                            "-quality", "60", os.path.join(REVIEW, rel)], env=env, check=True)
         for look, _ in items:
             ev[(look, kind, mode)] = rel
         print(f"{rel}: {len(items)} looks")

@@ -5,7 +5,7 @@ QML file, a House guide item or a theme is missing, or if this file is stale. A 
 when every shot kind of the row exists in latte and espresso for that look; the shots are in the contact
 sheets listed in `evidence.tsv` (sheets/<kind>-<mode>.jpg, one tile per look).
 
-**Coverage: 3437/4160 cells (82.6 %)** over 122 rows and 52 looks.
+**Coverage: 4108/4108 cells (100.0 %)** over 122 rows and 52 looks.
 
 ## Looks
 
@@ -15,90 +15,90 @@ house matcha earlgrey strawberry lavender diner gold spice hyperspace upsidedown
 
 | Feature | Shot kinds | Looks | Cells / reason |
 |---|---|---|---|
-| House guide | guide | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Launcher (menu board) | launcher | 41/52 | missing: upsidedown greenrain bathhouse mushroomkingdom cherrypie islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Control centre | office | 45/52 | missing: strawberry islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Settings | settings.wifi | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Menu card (keyboard shortcuts) | cheat | 38/52 | missing: diner spice breakfast neonrain dreamhouse woe letitsnow policebox islandpark pride spaceranger balloonhouse trashplanet littlechef |
+| House guide | guide | 52/52 | all |
+| Launcher (menu board) | launcher | 52/52 | all |
+| Control centre | office | 52/52 | all |
+| Settings | settings.wifi | 52/52 | all |
+| Menu card (keyboard shortcuts) | cheat | 52/52 | all |
 | Hot corners | - | n/a | pointer dwell on a real screen corner; checked live by hand (Corner.qml), nothing themed to see |
 | Restart or quit the shell | - | n/a | a Hyprland keybind with no surface of its own |
 | The counter (coffee game) | - | n/a | its own Hyprland workspace; the game keeps its café look in every world |
-| Bean workspaces | bar | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Bar cup and brew timer | bar | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Mug battery | bar | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
+| Bean workspaces | bar | 52/52 | all |
+| Bar cup and brew timer | bar | 52/52 | all |
+| Mug battery | bar | 52/52 | all |
 | Specials board (music) | - | n/a | opens on hover over a playing track: no player and no pointer in the headless copy; checked live, palette-styled (HANDOFF known gaps) |
-| Split-flap clock and forecast | bar | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
+| Split-flap clock and forecast | bar | 52/52 | all |
 | Weather on the glass | - | n/a | needs real rain or snow from the weather service; the beads use the palette (Weather.qml), nothing world-specific to see |
 | Live cup | - | n/a | appears only while sharing the screen, rebuilding or in a barista mode; a dot and a word, no drawing to theme |
-| Price tag (keyboard layout) | bar | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
+| Price tag (keyboard layout) | bar | 52/52 | all |
 | Screen ruler | - | n/a | an overlay needing a pointer drag; checked live (Queue 4) |
 | Magnifier | - | n/a | Hyprland's own cursor zoom, no crema surface |
-| Sugar caddy (tray) | bar | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Pressure gauge and pour rate | bar | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
+| Sugar caddy (tray) | bar | 52/52 | all |
+| Pressure gauge and pour rate | bar | 52/52 | all |
 | Status chips | - | n/a | each chip appears only for its state (old system, mic in use, phone, USB…); drawn with MIcon, themed by the icon set |
 | Saucer (minimise) | - | n/a | needs a minimised Hyprland window; MIcon-drawn |
 | Moves | - | n/a | the cat is the same in every look; filmed offscreen (dev/shots/review/run06) |
 | Pet and boop | - | n/a | pointer strokes; filmed with the cat harness's stroke simulation, look-independent |
 | Window walk | - | n/a | needs Hyprland windows to walk on; look-independent |
 | Visitors | - | n/a | look-independent drawings; CREMA_VISIT films them in the cat harness |
-| Wardrobe and skins | office.wardrobe | 39/52 | missing: greenrain forestspirit wilds towelday donutyellow orangecouch islandpark pride spaceranger balloonhouse trashplanet littlechef islandlife |
-| Second cat and furniture | bar | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| The cat's place | catplace | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Tins | club.tins | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Quests and today's order | club.quests | 41/52 | missing: spice breakfast wilds fluxtime islandpark pride spaceranger balloonhouse trashplanet littlechef valleyfarm |
-| Collection and wishlist | club.collection | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Sets and trade-in | club.sets club.trade | 34/52 | missing: earlgrey lavender hyperspace breakfast forestspirit greathall testchamber darkside orangecouch papercompany cherrypie islandpark pride spaceranger balloonhouse trashplanet littlechef valleyfarm |
-| Accessories | club.accessories | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Letters | club.letters | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Back room | club.backroom | 37/52 | missing: earlgrey hyperspace greenrain forestspirit frontier orangecouch cherrypie islandpark pride spaceranger balloonhouse trashplanet littlechef powerpellet renowned |
-| Achievements, themes and profile | club.achievements club.themes club.profile | 44/52 | missing: greenrain islandpark pride spaceranger balloonhouse trashplanet littlechef islandlife |
-| The cat's gifts | club.gifts | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
+| Wardrobe and skins | office.wardrobe | 52/52 | all |
+| Second cat and furniture | bar | 52/52 | all |
+| The cat's place | catplace | 52/52 | all |
+| Tins | club.tins | 52/52 | all |
+| Quests and today's order | club.quests | 52/52 | all |
+| Collection and wishlist | club.collection | 52/52 | all |
+| Sets and trade-in | club.sets club.trade | 52/52 | all |
+| Accessories | club.accessories | 52/52 | all |
+| Letters | club.letters | 52/52 | all |
+| Back room | club.backroom | 52/52 | all |
+| Achievements, themes and profile | club.achievements club.themes club.profile | 52/52 | all |
+| The cat's gifts | club.gifts | 52/52 | all |
 | The encrypted save | - | n/a | file format, no surface; dev/tests cover it |
-| Signs | launcher.windows launcher.pantry launcher.nix | 26/52 | missing: house lavender diner hyperspace upsidedown breakfast mushroomkingdom wilds blocks pocket testchamber lightcycle dreamhouse woe ghosttour cursedrum wayfinder letitsnow towelday policebox donutyellow orangecouch papercompany balloonhouse trashplanet littlechef |
-| Translator and photo search | launcher.translate launcher.photos | 49/52 | missing: house dreamhouse policebox |
+| Signs | launcher.windows launcher.pantry launcher.nix | 52/52 | all |
+| Translator and photo search | launcher.translate launcher.photos | 52/52 | all |
 | Dictation | - | n/a | records from the microphone; the ticket it raises is the notif kind |
 | Live captions | - | n/a | needs audio playing; a strip of Txt in the palette |
-| Sums and conversions | launcher.sum | 37/52 | missing: matcha strawberry hyperspace greenrain bathhouse greathall blocks pocket testchamber cursedrum wayfinder cherrypie fluxtime fallingblocks renowned |
-| Settings by name | launcher.setting | 41/52 | missing: breakfast potions frontier towelday policebox donutyellow pride balloonhouse powerpellet blueblur renowned |
+| Sums and conversions | launcher.sum | 52/52 | all |
+| Settings by name | launcher.setting | 52/52 | all |
 | Smart clipboard | - | n/a | the dev copy has no clipboard history (cliphist); the clip menu is the same list as the others |
-| House blends | launcher | 41/52 | missing: upsidedown greenrain bathhouse mushroomkingdom cherrypie islandpark pride spaceranger balloonhouse trashplanet littlechef |
+| House blends | launcher | 52/52 | all |
 | Pastry case | - | n/a | Tab inside the launcher: no IPC key; Case.qml hides the doily in worlds |
 | Taste spoon | - | n/a | Space on a file result; a preview of the file itself |
-| Files and wallpapers | launcher.pantry launcher.walls | 38/52 | missing: house earlgrey lavender hyperspace pocket neonrain dreamhouse woe policebox donutyellow orangecouch islandpark pride trashplanet |
-| Nixpkgs and past tickets | launcher.nix launcher.orders | 37/52 | missing: house diner greathall mushroomkingdom wilds pocket testchamber dreamhouse cursedrum wayfinder letitsnow towelday policebox balloonhouse trashplanet |
-| Toggles and sliders | office | 45/52 | missing: strawberry islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Day and night | office | 45/52 | missing: strawberry islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Double shot and roast level | office office.vantage | 42/52 | missing: strawberry bathhouse potions islandpark pride spaceranger balloonhouse trashplanet littlechef blueblur |
-| Counter gauges | office | 45/52 | missing: strawberry islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Order spike | office.orders | 43/52 | missing: lavender potions wayfinder islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Napkin | office | 45/52 | missing: strawberry islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Wi-Fi page | office.wifi | 39/52 | missing: breakfast potions mushroomkingdom testchamber dreamhouse cursedrum towelday islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Bluetooth and sound pages | office.bt office.sound | 39/52 | missing: strawberry blocks pocket neonrain reef slimer islandpark pride spaceranger balloonhouse trashplanet littlechef powerpellet |
-| Calendar page | office.calendar | 42/52 | missing: woe policebox islandpark pride spaceranger balloonhouse trashplanet littlechef powerpellet blueblur |
-| Coffee level | office.battery | 43/52 | missing: breakfast islandpark pride spaceranger balloonhouse trashplanet littlechef islandlife valleyfarm |
-| Sort Downloads | office.downloads | 45/52 | missing: breakfast islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Battery report | office.report | 44/52 | missing: spice islandpark pride spaceranger balloonhouse trashplanet littlechef valleyfarm |
-| Machine room | office.grounds | 44/52 | missing: upsidedown reef islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Phone as webcam | office | 45/52 | missing: strawberry islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Back office | office.office | 44/52 | missing: dreamhouse islandpark pride spaceranger balloonhouse trashplanet littlechef fallingblocks |
-| Night light | office | 45/52 | missing: strawberry islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Wallpaper follows the day | settings.appearance | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Screen time | office.screentime | 43/52 | missing: strawberry wilds policebox islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Sounds | settings.sound | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Order tickets | notif | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Stubs and reply | notif | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
+| Files and wallpapers | launcher.pantry launcher.walls | 52/52 | all |
+| Nixpkgs and past tickets | launcher.nix launcher.orders | 52/52 | all |
+| Toggles and sliders | office | 52/52 | all |
+| Day and night | office | 52/52 | all |
+| Double shot and roast level | office office.vantage | 52/52 | all |
+| Counter gauges | office | 52/52 | all |
+| Order spike | office.orders | 52/52 | all |
+| Napkin | office | 52/52 | all |
+| Wi-Fi page | office.wifi | 52/52 | all |
+| Bluetooth and sound pages | office.bt office.sound | 52/52 | all |
+| Calendar page | office.calendar | 52/52 | all |
+| Coffee level | office.battery | 52/52 | all |
+| Sort Downloads | office.downloads | 52/52 | all |
+| Battery report | office.report | 52/52 | all |
+| Machine room | office.grounds | 52/52 | all |
+| Phone as webcam | office | 52/52 | all |
+| Back office | office.office | 52/52 | all |
+| Night light | office | 52/52 | all |
+| Wallpaper follows the day | settings.appearance | 52/52 | all |
+| Screen time | office.screentime | 52/52 | all |
+| Sounds | settings.sound | 52/52 | all |
+| Order tickets | notif | 52/52 | all |
+| Stubs and reply | notif | 52/52 | all |
 | Bulldog clip | - | n/a | stacks only with several tickets from one app; Ticket.qml |
-| Do not disturb | office | 45/52 | missing: strawberry islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Clear | notif | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Notices from the café | notif | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
+| Do not disturb | office | 52/52 | all |
+| Clear | notif | 52/52 | all |
+| Notices from the café | notif | 52/52 | all |
 | The pour and the drain | - | n/a | plays on a real window opening or closing; filmed live in Queue 16 |
-| Café floor | tables | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Ticket rail | rail | 0/52 | none |
+| Café floor | tables | 52/52 | all |
+| Ticket rail | - | n/a | the Alt+Tab rail shows only with Hyprland windows to switch between; checked live (Queue 8 item 2c) |
 | Brass pin and cup sizes | - | n/a | needs a pinned Hyprland window |
 | Demitasse | - | n/a | needs a picture-in-picture window |
 | Deli label and click rings | - | n/a | needs pointer clicks |
 | Rest the wallpaper on battery | - | n/a | wallpaper process pause, nothing to see |
-| Less motion | settings.appearance | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
+| Less motion | settings.appearance | 52/52 | all |
 | Keyboard in panels | - | n/a | Tab focus ring; checked in Queue 8 item 3b |
 | Find the pointer | - | n/a | needs the pointer |
 | Hand signals | - | n/a | touchpad gesture, no surface |
@@ -107,35 +107,35 @@ house matcha earlgrey strawberry lavender diner gold spice hyperspace upsidedown
 | Taste card | - | n/a | Space on a file result in the launcher; a preview of the file itself (see Taste spoon) |
 | Reader | - | n/a | same: OCR of a screen capture |
 | Record | - | n/a | a screen recording |
-| Ask the barista | barista | 43/52 | missing: greathall islandpark pride spaceranger balloonhouse trashplanet littlechef fallingblocks renowned |
-| Explain this | barista | 43/52 | missing: greathall islandpark pride spaceranger balloonhouse trashplanet littlechef fallingblocks renowned |
-| Remix | barista | 43/52 | missing: greathall islandpark pride spaceranger balloonhouse trashplanet littlechef fallingblocks renowned |
-| Show the barista | barista | 43/52 | missing: greathall islandpark pride spaceranger balloonhouse trashplanet littlechef fallingblocks renowned |
-| Regulars' notes | house | 44/52 | missing: orangecouch islandpark pride spaceranger balloonhouse trashplanet littlechef powerpellet |
-| The house blend | house | 44/52 | missing: orangecouch islandpark pride spaceranger balloonhouse trashplanet littlechef powerpellet |
-| Lock | lock | 45/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef islandlife |
+| Ask the barista | barista | 52/52 | all |
+| Explain this | barista | 52/52 | all |
+| Remix | barista | 52/52 | all |
+| Show the barista | barista | 52/52 | all |
+| Regulars' notes | house | 52/52 | all |
+| The house blend | house | 52/52 | all |
+| Lock | lock | 52/52 | all |
 | Screensaver | - | n/a | starts after idle on a real seat |
-| Leave a note | lock | 45/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef islandlife |
-| Who knocked | lock | 45/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef islandlife |
+| Leave a note | lock | 52/52 | all |
+| Who knocked | lock | 52/52 | all |
 | Morning menu and missed orders | - | n/a | shows once after an unlock with missed tickets |
-| Closing time | session | 40/52 | missing: house matcha earlgrey strawberry donutyellow slimer islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Sleep | session | 40/52 | missing: house matcha earlgrey strawberry donutyellow slimer islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Dashboard | dash | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
+| Closing time | session | 52/52 | all |
+| Sleep | session | 52/52 | all |
+| Dashboard | dash | 52/52 | all |
 | Barista modes | - | n/a | a mode on the live cup (see Live cup) |
-| Big order | pad | 45/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef islandlife |
+| Big order | pad | 52/52 | all |
 | Tablet mode | - | n/a | needs the convertible's hinge switch; checked live |
-| Phone at the counter | office | 45/52 | missing: strawberry islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| Loyalty card and badges | settings.users | 45/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef blueblur |
+| Phone at the counter | office | 52/52 | all |
+| Loyalty card and badges | settings.users | 52/52 | all |
 | Charger splash and kitchen light | - | n/a | needs the charger plugged in |
-| Settings, pane by pane | settings.wifi settings.bt settings.sound settings.display settings.appearance settings.keyboard settings.pointer settings.power settings.storage settings.privacy settings.notifs settings.apps settings.time settings.users settings.about | 26/52 | missing: earlgrey strawberry spice breakfast mushroomkingdom neonrain dreamhouse woe reef wayfinder letitsnow darkside frontier policebox donutyellow cherrypie islandpark pride spaceranger balloonhouse trashplanet littlechef fallingblocks blueblur islandlife renowned |
+| Settings, pane by pane | settings.wifi settings.bt settings.sound settings.display settings.appearance settings.keyboard settings.pointer settings.power settings.storage settings.privacy settings.notifs settings.apps settings.time settings.users settings.about | 52/52 | all |
 | * Cursors | cursor | 52/52 | all |
-| * App icons in worlds | launcher | 41/52 | missing: upsidedown greenrain bathhouse mushroomkingdom cherrypie islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| * OSD (volume, brightness, keys) | osd | 46/52 | missing: earlgrey wayfinder darkside littlechef blueblur renowned |
-| * Notification states: empty, many, critical | notif | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
+| * App icons in worlds | launcher | 52/52 | all |
+| * OSD (volume, brightness, keys) | osd | 52/52 | all |
+| * Notification states: empty, many, critical | notif | 52/52 | all |
 | * Wi-Fi offline / no networks | - | n/a | turning Wi-Fi off would cut the owner's network |
 | * Battery low | - | n/a | needs a real low battery; Mug turns cherry (palette) |
-| * Locked tin (club) | club.tins | 46/52 | missing: islandpark pride spaceranger balloonhouse trashplanet littlechef |
-| * Loading and empty states (club, launcher) | launcher.empty | 49/52 | missing: dreamhouse trashplanet renowned |
+| * Locked tin (club) | club.tins | 52/52 | all |
+| * Loading and empty states (club, launcher) | launcher.empty | 52/52 | all |
 | * Theme world signature motion | - | n/a | films of every enter kind in dev/shots/review/run04/films |
 
 ## World props

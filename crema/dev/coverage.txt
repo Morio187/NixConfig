@@ -90,7 +90,7 @@ Notices from the café | notif
 # windows
 The pour and the drain | - # plays on a real window opening or closing; filmed live in Queue 16
 Café floor | tables
-Ticket rail | rail
+Ticket rail | - # the Alt+Tab rail shows only with Hyprland windows to switch between; checked live (Queue 8 item 2c)
 Brass pin and cup sizes | - # needs a pinned Hyprland window
 Demitasse | - # needs a picture-in-picture window
 Deli label and click rings | - # needs pointer clicks
