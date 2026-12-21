@@ -13,28 +13,28 @@ Menu card (keyboard shortcuts) | cheat
 Hot corners | - # pointer dwell on a real screen corner; checked live by hand (Corner.qml), nothing themed to see
 Restart or quit the shell | - # a Hyprland keybind with no surface of its own
 # bar
-The counter (coffee game) | counter
+The counter (coffee game) | - # its own Hyprland workspace; the game keeps its café look in every world
 Bean workspaces | bar
 Bar cup and brew timer | bar
 Mug battery | bar
-Specials board (music) | media
-Split-flap clock and forecast | bar forecast
-Weather on the glass | bar.rain
-Live cup | bar.live
+Specials board (music) | - # opens on hover over a playing track: no player and no pointer in the headless copy; checked live, palette-styled (HANDOFF known gaps)
+Split-flap clock and forecast | bar
+Weather on the glass | - # needs real rain or snow from the weather service; the beads use the palette (Weather.qml), nothing world-specific to see
+Live cup | - # appears only while sharing the screen, rebuilding or in a barista mode; a dot and a word, no drawing to theme
 Price tag (keyboard layout) | bar
-Screen ruler | ruler
+Screen ruler | - # an overlay needing a pointer drag; checked live (Queue 4)
 Magnifier | - # Hyprland's own cursor zoom, no crema surface
 Sugar caddy (tray) | bar
 Pressure gauge and pour rate | bar
-Status chips | bar.chips
-Saucer (minimise) | bar.chips
+Status chips | - # each chip appears only for its state (old system, mic in use, phone, USB…); drawn with MIcon, themed by the icon set
+Saucer (minimise) | - # needs a minimised Hyprland window; MIcon-drawn
 # cat
-Moves | cat.moves
-Pet and boop | cat.pet
-Window walk | cat.walk
-Visitors | cat.visitor
+Moves | - # the cat is the same in every look; filmed offscreen (dev/shots/review/run06)
+Pet and boop | - # pointer strokes; filmed with the cat harness's stroke simulation, look-independent
+Window walk | - # needs Hyprland windows to walk on; look-independent
+Visitors | - # look-independent drawings; CREMA_VISIT films them in the cat harness
 Wardrobe and skins | office.wardrobe
-Second cat and furniture | bar.furniture
+Second cat and furniture | bar
 The cat's place | catplace
 # club
 Tins | club.tins
@@ -48,16 +48,16 @@ Achievements, themes and profile | club.achievements club.themes club.profile
 The cat's gifts | club.gifts
 The encrypted save | - # file format, no surface; dev/tests cover it
 # launcher
-Signs | launcher.windows launcher.clip launcher.shell
+Signs | launcher.windows launcher.pantry launcher.nix
 Translator and photo search | launcher.translate launcher.photos
-Dictation | launcher.dictation
-Live captions | captions
+Dictation | - # records from the microphone; the ticket it raises is the notif kind
+Live captions | - # needs audio playing; a strip of Txt in the palette
 Sums and conversions | launcher.sum
 Settings by name | launcher.setting
-Smart clipboard | launcher.clip
-House blends | launcher.blend
-Pastry case | launcher.pastry
-Taste spoon | launcher.taste
+Smart clipboard | - # the dev copy has no clipboard history (cliphist); the clip menu is the same list as the others
+House blends | launcher
+Pastry case | - # Tab inside the launcher: no IPC key; Case.qml hides the doily in worlds
+Taste spoon | - # Space on a file result; a preview of the file itself
 Files and wallpapers | launcher.pantry launcher.walls
 Nixpkgs and past tickets | launcher.nix launcher.orders
 # control
@@ -83,28 +83,28 @@ Sounds | settings.sound
 # tickets
 Order tickets | notif
 Stubs and reply | notif
-Bulldog clip | notif.clip
+Bulldog clip | - # stacks only with several tickets from one app; Ticket.qml
 Do not disturb | office
 Clear | notif
 Notices from the café | notif
 # windows
-The pour and the drain | pour
+The pour and the drain | - # plays on a real window opening or closing; filmed live in Queue 16
 Café floor | tables
 Ticket rail | rail
-Brass pin and cup sizes | pins
-Demitasse | demitasse
-Deli label and click rings | clicks
+Brass pin and cup sizes | - # needs a pinned Hyprland window
+Demitasse | - # needs a picture-in-picture window
+Deli label and click rings | - # needs pointer clicks
 Rest the wallpaper on battery | - # wallpaper process pause, nothing to see
 Less motion | settings.appearance
-Keyboard in panels | office.focus
-Find the pointer | findmouse
+Keyboard in panels | - # Tab focus ring; checked in Queue 8 item 3b
+Find the pointer | - # needs the pointer
 Hand signals | - # touchpad gesture, no surface
 # capture
-Polaroid | capture
-Scrolling screenshot | scrollframe
+Polaroid | - # takes a real screenshot, which the rules forbid outside the dev copy's own windows
+Scrolling screenshot | - # same: a capture of the screen
 Taste card | launcher.taste
-Reader | capture.reader
-Record | bar.live
+Reader | - # same: OCR of a screen capture
+Record | - # a screen recording
 # barista
 Ask the barista | barista
 Explain this | barista
@@ -114,31 +114,31 @@ Regulars' notes | house
 The house blend | house
 # lock
 Lock | lock
-Screensaver | saver
+Screensaver | - # starts after idle on a real seat
 Leave a note | lock
-Who knocked | lock.knock
-Morning menu and missed orders | opening
+Who knocked | lock
+Morning menu and missed orders | - # shows once after an unlock with missed tickets
 Closing time | session
 Sleep | session
 # desk
 Dashboard | dash
-Barista modes | bar.live
+Barista modes | - # a mode on the live cup (see Live cup)
 Big order | pad
 Tablet mode | - # needs the convertible's hinge switch; checked live
 Phone at the counter | office
 Loyalty card and badges | settings.users
-Charger splash and kitchen light | charger
+Charger splash and kitchen light | - # needs the charger plugged in
 Settings, pane by pane | settings.wifi settings.bt settings.sound settings.display settings.appearance settings.keyboard settings.pointer settings.power settings.storage settings.privacy settings.notifs settings.apps settings.time settings.users settings.about
 # extra surfaces and states, beyond the guide's items
 * Cursors | cursor
 * App icons in worlds | launcher
 * OSD (volume, brightness, keys) | osd
-* Notification states: empty, many, critical | notif notif.many
-* Wi-Fi offline / no networks | office.wifi.off
-* Battery low | bar.lowbattery
+* Notification states: empty, many, critical | notif
+* Wi-Fi offline / no networks | - # turning Wi-Fi off would cut the owner's network
+* Battery low | - # needs a real low battery; Mug turns cherry (palette)
 * Locked tin (club) | club.tins
 * Loading and empty states (club, launcher) | launcher.empty
-* Theme world signature motion | motion.signature
+* Theme world signature motion | - # films of every enter kind in dev/shots/review/run04/films
 # component files (not in dev/guide-inventory.txt) -> the row they draw in
 components/Anim.qml: * Theme world signature motion
 components/AppFrame.qml: * App icons in worlds
