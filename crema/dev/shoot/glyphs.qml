@@ -59,6 +59,7 @@ ShellRoot {
         readonly property var worlds: (Quickshell.env("GLYPH_WORLDS") ?? "").split(" ").filter(s => s)
         property int i: -1
         property int beat: 0
+        Component.onCompleted: if (Quickshell.env("GLYPH_LIGHT") && Theme.dark) Theme.toggle() // latte instead of espresso
         Timer {
             interval: 900; running: true; repeat: true
             // a world gets two beats before its grab: the pref is saved and read back before the theme follows

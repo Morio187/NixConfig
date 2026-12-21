@@ -334,6 +334,9 @@ Scope {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: body.y + body.height + 22
                 text: "Give a bind a description in keybinds.lua and it joins the menu."
+                width: Math.min(implicitWidth, parent.width - 48) // a wide world face wraps it inside the card
+                wrapMode: Text.WordWrap
+                horizontalAlignment: Text.AlignHCenter
                 color: Theme.c.inkFaint
                 font.pixelSize: Theme.size.small
             }

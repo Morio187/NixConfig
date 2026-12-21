@@ -55,11 +55,15 @@ ColumnLayout {
         Txt {
             anchors.verticalCenter: parent.verticalCenter
             text: root.said || `${Svc.Wardrobe.count} / ${S.list.length} · ${Object.keys(Svc.Wardrobe.shinies).length} shiny`
+            // the buttons beside it never shrink: in a wide world face the count gives way (it elides) so they stay inside
+            width: Math.min(implicitWidth, Math.max(40, root.width - 240 - roastAll.width - clearWishes.width))
+            elide: Text.ElideRight
             color: root.said ? Theme.c.ink : Theme.c.inkSoft
             font.features: { "tnum": 1 }
         }
         Item { width: 8; height: 1 }
         ClubButton { // "Roast all": the first press says what goes, the second roasts
+            id: roastAll
             anchors.verticalCenter: parent.verticalCenter
             text: root.sure === "roast" ? `Roast ${root.roasts.n} for ${root.roasts.beans} ${Theme.moneyMany}?` : root.roasts.n ? `Roast all · ${root.roasts.n}` : "Nothing to roast"
             primary: root.sure === "roast"
@@ -75,6 +79,7 @@ ColumnLayout {
             }
         }
         ClubButton { // "Clear wishlist": asks again first, a wish takes a while to pick
+            id: clearWishes
             readonly property int n: Svc.Wardrobe.wish.length
             anchors.verticalCenter: parent.verticalCenter
             text: root.sure === "wish" ? `Clear ${n} ${n === 1 ? "wish" : "wishes"}?` : n ? "Clear wishlist" : "Wishlist empty"
@@ -278,8 +283,10 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: 4
-        Rectangle { // the search field (the cat's name field, chip height)
-            Layout.preferredWidth: 200
+        Rectangle { // the search field (the cat's name field, chip height); it gives way before the chips push the page wide
+            Layout.fillWidth: true
+            Layout.minimumWidth: 90
+            Layout.maximumWidth: 200
             implicitHeight: 26
             radius: Theme.r(height / 2)
             color: Theme.c.sunken

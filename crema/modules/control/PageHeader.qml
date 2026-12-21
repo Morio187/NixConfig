@@ -30,6 +30,8 @@ RowLayout {
     }
     Txt {
         Layout.fillWidth: true
+        Layout.minimumWidth: 0 // the title gives way, not the page: with it as wide as its text the row ran past the window
+        elide: Text.ElideRight
         display: true
         text: root.title
         font.pixelSize: Theme.size.large
