@@ -257,3 +257,7 @@ modules/settings/StoragePane.qml: Settings, pane by pane
 modules/settings/TimePane.qml: Settings, pane by pane
 modules/settings/UsersPane.qml: Settings, pane by pane
 modules/tables/Tables.qml: Café floor
+modules/selector/ThemeSelector.qml: Theme selector
+modules/selector/SelectorCard.qml: Theme selector
+modules/desktop/WallGrade.qml: Wallpaper fits the theme
+modules/desktop/Grade.js: Wallpaper fits the theme

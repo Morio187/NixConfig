@@ -46,6 +46,7 @@ Letters | club.letters
 Back room | club.backroom
 Achievements, themes and profile | club.achievements club.themes club.profile
 The cat's gifts | club.gifts
+Theme selector | selector
 The encrypted save | - # file format, no surface; dev/tests cover it
 # launcher
 Signs | launcher.windows launcher.pantry launcher.nix
@@ -78,6 +79,7 @@ Phone as webcam | office
 Back office | office.office
 Night light | office
 Wallpaper follows the day | settings.appearance
+Wallpaper fits the theme | - # a wash over the wallpaper engine's own surface, off in dev copies; proved per look by dev/grade.py (dev/shots/review/run09/grade-2x.webp)
 Screen time | office.screentime
 Sounds | settings.sound
 # tickets

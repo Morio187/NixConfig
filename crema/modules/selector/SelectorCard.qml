@@ -1,0 +1,145 @@
+import QtQuick
+import qs.theme
+import qs.components
+import qs.services as Svc // bare State would be QtQuick's State type
+import "../../theme/Themes.js" as Themes
+import "../../theme/glyphs/Glyphs.js" as Glyphs
+
+// One look on the theme selector's shelf: its wallpaper (Steam's preview of the first one downloaded for it, else its
+// own colours), its emblem in its own drawing, its name and four of its colours. The card under the pointer or the
+// arrow keys is lifted and ringed; the look worn when the shelf opened has a dot; one not bought yet shows its price.
+Tap {
+    id: root
+
+    property var look
+    property bool current: false
+    property bool worn: false
+    signal hovered
+    signal chosen
+
+    readonly property var world: Themes.worldOf(look.id)
+    readonly property var pal: (Theme.dark ? look.espresso : look.latte) ?? Theme.c
+    readonly property var walls: Svc.Wall.walls[look.id || "house"] ?? []
+    readonly property string emblem: world.props?.emblem ?? ""
+    readonly property var layers: emblem ? Glyphs.paintLayers(emblem) : []
+
+    width: 200
+    radius: Theme.radius
+    opacity: look.owned ? 1 : 0.7
+    onContainsMouseChanged: if (containsMouse) hovered()
+    onClicked: chosen()
+    Accessible.role: Accessible.Button
+    Accessible.name: look.name + (look.owned ? "" : `, ${look.price} ${Theme.moneyMany}, not bought yet`)
+
+    transform: Translate { y: root.current ? -6 : 0; Behavior on y { Anim { duration: Theme.anim.fast } } }
+
+    Rectangle {
+        anchors.fill: parent
+        z: -1
+        radius: root.radius
+        color: Theme.c.raised
+        border.width: root.current ? 2 : Theme.border
+        border.color: root.current ? Theme.c.accent : Theme.c.brass
+    }
+
+    // the wallpaper, or the look's own colours where none is downloaded
+    Rectangle {
+        id: pane
+        x: 8
+        y: 8
+        width: parent.width - 16
+        height: Math.round((parent.height - 70) * 0.9)
+        radius: Theme.r(4)
+        clip: true
+        color: root.pal.surface ?? Theme.c.surface
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: parent.height * 0.35
+            color: root.pal.accent ?? Theme.c.accent
+            opacity: 0.85
+        }
+        Image {
+            id: wall
+            anchors.fill: parent
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            sourceSize: Qt.size(368, 208)
+            source: root.walls.length ? "file://" + Svc.Wall.workshop + "/" + root.walls[0] + "/preview.jpg" : ""
+            visible: status === Image.Ready
+        }
+    }
+
+    // the emblem: a world's prop in its own colours (or its icon set), the house's cup
+    Item {
+        anchors.horizontalCenter: pane.horizontalCenter
+        anchors.verticalCenter: pane.bottom
+        width: 40
+        height: 40
+        Rectangle { anchors.fill: parent; radius: Theme.r(20); color: Theme.c.raised; border.width: 1; border.color: Theme.c.brass }
+        Repeater {
+            model: root.layers
+            PixelGlyph {
+                required property var modelData
+                anchors.centerIn: parent
+                set: "paint"
+                name: modelData.name
+                cell: 3
+                color: modelData.color
+            }
+        }
+        PixelGlyph {
+            visible: root.emblem !== "" && root.layers.length === 0 && Glyphs.has(root.world.glyphs, root.emblem)
+            anchors.centerIn: parent
+            set: root.world.glyphs || "blocks"
+            name: visible ? root.emblem : "add"
+            cell: 3
+            color: Theme.c.ink
+        }
+        CoffeeIcon {
+            visible: !root.world.props
+            anchors.centerIn: parent
+            name: "cup"
+            own: false
+            size: 24
+            color: Theme.c.ink
+        }
+    }
+
+    Txt {
+        x: 10
+        y: pane.y + pane.height + 24
+        width: parent.width - 20
+        horizontalAlignment: Text.AlignHCenter
+        text: root.look.name
+        elide: Text.ElideRight
+        font.weight: root.current ? Font.DemiBold : Font.Normal
+    }
+    Row { // four of its colours, or its price when it isn't bought yet
+        visible: root.look.owned
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: pane.y + pane.height + 46
+        spacing: 4
+        Repeater {
+            model: ["surface", "raised", "accent", "ink"]
+            Rectangle {
+                required property string modelData
+                width: 12
+                height: 12
+                radius: Theme.r(6)
+                color: root.pal[modelData] ?? "transparent"
+                border.width: 1
+                border.color: Theme.c.brass
+            }
+        }
+        Rectangle { visible: root.worn; width: 6; height: 6; radius: 3; color: Theme.c.accent; anchors.verticalCenter: parent.verticalCenter }
+    }
+    Txt {
+        visible: !root.look.owned
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: pane.y + pane.height + 44
+        text: `${root.look.price} ${Theme.moneyMany} · in the club`
+        color: Theme.c.inkSoft
+        font.pixelSize: Theme.size.small
+    }
+}

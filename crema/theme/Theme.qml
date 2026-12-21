@@ -36,7 +36,7 @@ Singleton {
     // The cursor follows too (./cursors-crema): Hyprland's own now, GTK's through dconf (gsettings is not on PATH).
     // A café theme with its own world cursor (crema-blocks-latte, ...) wears it; every other theme gets the house one back.
     readonly property string cursorSet: (world.cursor ? `crema-${world.cursor}-` : "crema-") + (dark ? "espresso" : "latte")
-    onCursorSetChanged: applyCursor()
+    onCursorSetChanged: if (preview === null) applyCursor() // not on every card the selector passes over
     function applyCursor(): void {
         if (Quickshell.env("CREMA_DEV"))
             return;
@@ -87,10 +87,14 @@ Singleton {
     ]
 
     // ---- colour: the house roast, or a café theme from the club, key by key ----
-    readonly property var cafe: Themes.byId[Prefs.cafeTheme] ?? null
+    // a look tried on in the theme selector (null: none, "": the house): the shell wears it while the pointer or the
+    // arrow keys rest on its card; the saved theme (Prefs.cafeTheme), the wallpaper and the cursor wait for a pick
+    property var preview: null
+    readonly property string active: preview !== null ? preview : Prefs.cafeTheme
+    readonly property var cafe: Themes.byId[active] ?? null
     readonly property var icons: cafe?.icons ?? ({}) // glyphs a theme swaps (MIcon)
     // the theme's world: shape, type, texture, icons, cursor and motion beyond colour (Themes.js, worlds)
-    readonly property var world: Themes.worldOf(Prefs.cafeTheme)
+    readonly property var world: Themes.worldOf(active)
     // A world's own object for a slot (emblem, tool, battery, cpu, memory, temp, disk) as a glyph name in its icon
     // set, or "" in the house look, which keeps its coffee drawings. The gauges fall back to the set's standard glyph.
     function prop(slot: string): string {

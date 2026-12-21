@@ -42,10 +42,17 @@ hl.window_rule({ match = { class = "crema-shot" }, float = true, size = "(monito
 hl.bind("SUPER + code:49", hl.dsp.workspace.toggle_special("shot"), { description = "Workspaces: Shot terminal" })
 
 -- tablet mode: folding the 2-in-1 tells crema, which rotates the screen with the sensor and offers the keyboard
-hl.bind("switch:on:Lenovo Yoga Tablet Mode Control switch", hl.dsp.global("caelestia:tabletOn"))
-hl.bind("switch:off:Lenovo Yoga Tablet Mode Control switch", hl.dsp.global("caelestia:tabletOff"))
-hl.bind("switch:on:AMD SFH tablet mode switch", hl.dsp.global("caelestia:tabletOn"))
-hl.bind("switch:off:AMD SFH tablet mode switch", hl.dsp.global("caelestia:tabletOff"))
+-- each switch also logs to the journal (`journalctl -t tablet-switch`): a stuck one keeps the keyboard off after unfolding
+local function tablet(dev, on)
+    return function()
+        hl.exec_cmd(string.format("logger -t tablet-switch '%s %s'", dev, on and "on" or "off"))
+        hl.dispatch(hl.dsp.global(on and "caelestia:tabletOn" or "caelestia:tabletOff"))
+    end
+end
+hl.bind("switch:on:Lenovo Yoga Tablet Mode Control switch", tablet("lenovo", true))
+hl.bind("switch:off:Lenovo Yoga Tablet Mode Control switch", tablet("lenovo", false))
+hl.bind("switch:on:AMD SFH tablet mode switch", tablet("amd-sfh", true))
+hl.bind("switch:off:AMD SFH tablet mode switch", tablet("amd-sfh", false))
 
 -- crema cheat card: every described bind on a café menu card, on SUPER + the key right of 0 (ß on the German layout)
 hl.bind("SUPER + code:20", hl.dsp.global("caelestia:cheat"), { description = "Shell: Keyboard shortcuts" })
@@ -59,6 +66,7 @@ hl.bind("SUPER + G", hl.dsp.global("caelestia:guide"), { description = "Shell: H
 hl.bind("SUPER + C", hl.dsp.global("caelestia:cat"), { description = "Shell: The cat's place" })
 -- crema café club: tins, quests, collection (B for beans)
 hl.bind("SUPER + B", hl.dsp.global("caelestia:club"), { description = "Shell: Café club" })
+hl.bind("SUPER + Y", hl.dsp.global("caelestia:themes"), { description = "Shell: Theme selector (try a café theme on)" })
 
 -- crema reader: drag over an area and its QR code or its text (OCR, English and German) is copied
 hl.bind("SUPER + SHIFT + T", hl.dsp.global("caelestia:read"), { description = "Capture: Copy text or a QR code" })

@@ -31,6 +31,8 @@ Singleton {
     readonly property bool still: a.still // less motion: every Theme.anim duration is 0 and the bar's loops rest
     readonly property bool wallRest: a.wallRest // stop the wallpaper engine while on battery (Wall.qml)
     readonly property bool wallTint: a.wallTint // the wallpaper's wash follows dawn, day, dusk and night (WallTint.qml)
+    readonly property bool wallGrade: a.wallGrade // the wallpaper leans toward the café theme's colours (WallGrade.qml)
+    readonly property real wallGradeStrength: a.wallGradeStrength // 0.5 subtle … 1.5 strong, times the measured need
     readonly property bool screenTime: a.screenTime // count each app's focused time, on this laptop only (ScreenTime.qml)
 
     function set(key: string, value: var): void {
@@ -112,6 +114,8 @@ Singleton {
             property bool nightLight: true
             property bool sounds: true
             property bool wallTint: false
+            property bool wallGrade: true
+            property real wallGradeStrength: 0.75
             property bool wallRest: false
             property bool still: false
             property bool findMouse: true

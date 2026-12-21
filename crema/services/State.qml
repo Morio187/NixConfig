@@ -45,6 +45,7 @@ Singleton {
 
     signal lockRequested
     signal closingUp // Reboot or Shut down: every window drains at once (Drain.qml)
+    signal themeStep(n: int) // the theme selector moves its pick by n, as ← → do (scripts, testing)
     signal rail(on: bool) // Alt+Tab rail: true on each step, false when Alt is let go
     signal railTouch // the rail swiped in from the left edge in tablet mode: it stays a while and its tickets take taps
 

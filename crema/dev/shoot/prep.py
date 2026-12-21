@@ -9,7 +9,7 @@ files = {"bar": "modules/bar/Bar.qml", "launcher": "modules/launcher/Launcher.qm
          "cheat": "modules/control/CheatCard.qml", "dash": "modules/desktop/Dashboard.qml", "tables": "modules/tables/Tables.qml",
          "barista": "modules/barista/AskPanel.qml", "house": "modules/barista/HousePanel.qml", "pad": "modules/desktop/OrderPad.qml",
          "catplace": "modules/catplace/CatPlace.qml", "counter": "modules/counter/CounterPlace.qml", "lock": "modules/lock/Lock.qml",
-         "osd": "modules/osd/Osd.qml"}
+         "osd": "modules/osd/Osd.qml", "selector": "modules/selector/ThemeSelector.qml"}
 T = open(__file__.rsplit("/", 1)[0] + "/" + os.environ.get("PROBE", "probe.qml")).read().strip()  # PROBE=filmprobe.qml: frames every 33 ms
 for name, f in files.items():
     f, _, nth = f.partition("#")  # "#2": the file's second window gets the probe (Session's first is the closing veil)

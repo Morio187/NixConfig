@@ -67,6 +67,21 @@ ColumnLayout {
         on: Prefs.wallTint
         onFlip: v => Prefs.set("wallTint", v)
     }
+    Toggle {
+        icon: "palette"
+        title: "Wallpaper fits the theme"
+        sub: "A light grade toward the theme's colours, more for a wallpaper far from them"
+        on: Prefs.wallGrade
+        onFlip: v => Prefs.set("wallGrade", v)
+    }
+    LevelSlider {
+        visible: Prefs.wallGrade
+        Layout.fillWidth: true
+        Layout.rightMargin: 8
+        icon: "tune"
+        value: (Prefs.wallGradeStrength - 0.5) / 1.0
+        onMoved: v => Prefs.set("wallGradeStrength", Math.round((0.5 + v) * 20) / 20)
+    }
 
     Heading {
         visible: !root.embedded

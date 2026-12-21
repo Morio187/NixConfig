@@ -72,6 +72,7 @@ Scope {
     Key { name: "cat"; description: "The cat's place (play with the cat)"; onPressed: Svc.State.catPlace = !Svc.State.catPlace }
     Key { name: "guide"; description: "House guide (every feature)"; onPressed: Svc.State.guide ? Svc.State.guide = false : Svc.State.showGuide("") }
     Key { name: "club"; description: "Café club"; onPressed: Svc.State.club ? Svc.State.club = false : Svc.State.showClub("") }
+    Key { name: "themes"; description: "Theme selector"; onPressed: Svc.State.toggle("selector") }
     Key { name: "settings"; description: "Settings"; onPressed: Svc.State.settings ? Svc.State.settings = false : Svc.State.showSettings("") }
 
     // The launcher opened on one of its menus
@@ -114,6 +115,10 @@ Scope {
         // the launcher opened on a menu sign ("> " windows, "; " clips, "/ " files …), as typing it would
         function sign(s: string): void {
             root.sign(s);
+        }
+        // the theme selector's pick moves by n (± 1), trying that look on, as the arrow keys do
+        function themeStep(n: int): void {
+            Svc.State.themeStep(n);
         }
         function page(name: string, pg: string): void {
             Svc.State.show(name, pg);

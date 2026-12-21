@@ -25,7 +25,8 @@ def main(src, window, out):
             for i, x, y, p in sorted(grabs[t]):
                 args += [p, "-geometry", f"+{x}+{y}", "-composite"]
             f = os.path.join(tmp, f"{t}.png")
-            subprocess.run(["magick", "-size", f"{size[0]}x{size[1]}", "xc:#3a3532", *args, f], env=env, check=True)
+            if subprocess.run(["magick", "-size", f"{size[0]}x{size[1]}", "xc:#3a3532", *args, f], env=env, capture_output=True).returncode:
+                continue  # a frame caught half-written: skip it
             h = hashlib.md5(subprocess.run(["magick", f, "-depth", "8", "rgb:-"], env=env, capture_output=True).stdout).hexdigest()
             if h == last:
                 continue
