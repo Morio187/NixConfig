@@ -7,6 +7,7 @@ import Quickshell.Wayland
 import qs.theme
 import qs.components
 import qs.services as Svc // bare State would be QtQuick's State type
+import "Tags.js" as Tags
 
 // Alt+Tab: the windows on this workspace hang as order tickets on the kitchen rail, in the order
 // Alt+Tab walks them. The focused one is pulled down off the rail. Hyprland still does the cycling;
@@ -114,7 +115,7 @@ Scope {
                                     Behavior on angle { Anim { duration: Theme.anim.fast } }
                                 }
 
-                                // Straight top (it hangs under the rail), torn zigzag foot.
+                                // It hangs under the rail: the café's ticket with a torn foot, or the world's tag (Tags.js).
                                 Shape {
                                     id: paper
                                     anchors.fill: parent
@@ -125,15 +126,8 @@ Scope {
                                         strokeColor: Theme.c.brass
                                         strokeWidth: Theme.border
                                         joinStyle: ShapePath.RoundJoin
-                                        PathSvg {
-                                            path: {
-                                                const w = ticket.width, h = ticket.height, n = Math.round(w / 12), t = (w - 2) / n;
-                                                let p = `M1 0 H${w - 1} V${h - 5}`;
-                                                for (let i = 1; i <= n; i++)
-                                                    p += ` L${w - 1 - (i - 0.5) * t} ${h - 1} L${w - 1 - i * t} ${h - 5}`;
-                                                return p + " Z";
-                                            }
-                                        }
+                                        // the world's own tag (a cartridge, a scroll, a case file…), the café's ticket at home
+                                        PathSvg { path: Tags.path(Theme.world.props?.rail ?? "ticket", ticket.width, ticket.height) }
                                     }
                                 }
                                 MultiEffect {

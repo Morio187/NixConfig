@@ -106,3 +106,10 @@ console.log(`props ok: ${Object.keys(T.worlds).length} worlds, ${Object.keys(sha
         }
     a.deepStrictEqual(low, [], "workspace pips that fade into the bar:\n" + low.join("\n"));
 }
+
+// every world hangs its own tag on the Alt+Tab rail (modules/rail/Tags.js), never the café's torn ticket
+{
+    const kinds = ["cartridge", "panel", "card", "scroll", "polaroid", "plank", "tag", "arch"];
+    for (const [id, p] of Object.entries(T.props))
+        a.ok(kinds.includes(p.rail), `${id}.rail: ${p.rail} is not a rail tag shape (${kinds.join(", ")})`);
+}

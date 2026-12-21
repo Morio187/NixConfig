@@ -37,7 +37,7 @@ def recipe(kind):
     if w == "lock":
         return ["lock", "-", "wait", "4", "keep", "lock:lock"], "lock"
     if w == "rail":  # needs FAKE_RAIL=1 (prep.py): four made-up windows, shown 6 s after start
-        return ["wait", "8", "keep", "rail:rail"], "rail"
+        return ["wait", "10", "keep", "rail:rail"], "rail"
     if w == "bar":
         return ["wait", "3", "keep", "bar:bar"], "bar"
     return ["toggle", w, "wait", "3", "keep", f"{w}:{w}", "close", "-", "wait", "1"], w
@@ -64,6 +64,11 @@ def main(out):
             s, p = recipe(k)
             steps += s
             parts.update(p.split(","))
+        for k in kinds:  # a grab that misses must leave a gap, not last run's picture
+            for m in ("latte", "espresso"):
+                f = os.path.join(out, look, f"{k}-{m}.png")
+                if os.path.exists(f):
+                    os.remove(f)
         subprocess.run(["rm", "-rf", shot + "/parts", shot + "/kept"])
         subprocess.run(["python3", H + "/prep.py"], check=True)
         lid = "" if look == "house" else look

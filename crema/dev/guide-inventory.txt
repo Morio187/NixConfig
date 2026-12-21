@@ -239,6 +239,7 @@ modules/osd/Osd.qml: Toggles and sliders
 modules/pour/Drain.qml: The pour and the drain
 modules/pour/Pour.qml: The pour and the drain
 modules/rail/Rail.qml: Ticket rail
+modules/rail/Tags.js: Ticket rail
 modules/session/Session.qml: Closing time
 modules/session/SessionIcon.qml: internal
 modules/settings/AboutPane.qml: Settings, pane by pane
