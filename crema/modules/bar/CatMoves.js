@@ -1185,7 +1185,10 @@ function visit(segs, off, edge) {
 const barOnly = ["bats at the clock", "rubs the clock", "knocks a bean off", "pushes the coffee off", "slips off the edge", "peekaboo",
     "rolls the yarn off the end", "noses a bean to the edge", "knocks the cup off the far end", "nearly slips off the end",
     "hangs off the front edge", "hind legs slip off the rim", "sleepwalks to the edge", "zoomies into the clock",
-    "pounces on the clock from afar", "whack-a-mole", "cucumber!", "fades through the bar"];
+    "pounces on the clock from afar", "whack-a-mole", "cucumber!", "fades through the bar",
+    // these reach for the bar's own things (the cup, the speaker, the gauges) by where they stand on it
+    "taps along to the music", "meows at the speaker", "naps on the warm gauge", "dunks into the coffee", "dips a paw in the coffee",
+    "taps the gauge glass", "listens at the speaker", "catches a note"];
 
 function check() {
     const bad = [];
@@ -1241,6 +1244,11 @@ function check() {
                     bad.push("reward " + t + ": " + k + " " + s[k]);
     if (moves.length !== 64)
         bad.push(moves.length + " moves, not 64");
+    // a move that needs the bar's spots and isn't barOnly lands at NaN off the bar (the cat's place, the phone);
+    // moments guard themselves in their own `when`
+    for (const m of moves.concat(big, Object.values(extra)))
+        if (m && typeof m.s === "function" && !barOnly.includes(m.n) && m.s(60, {}).some(st => Object.values(st).some(v => typeof v === "number" && !isFinite(v))))
+            bad.push("needs the bar, not in barOnly: " + m.n);
     for (const n of barOnly)
         if (!extra[n] && !moves.some(m => m.n === n) && !big.some(m => m.n === n))
             bad.push("barOnly: " + n);
