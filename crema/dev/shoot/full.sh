@@ -19,7 +19,7 @@ steps+=(close - wait 1)
 for p in $PANES; do steps+=(settings $p wait 2 keep settings:settings.$p); done
 steps+=(close - wait 1)
 for w in session cheat dash tables barista house pad; do steps+=(toggle $w wait 2 keep $w:$w close - wait 1); done
-steps+=(guide start wait 2 keep guide:guide close - wait 1 cat - wait 3 keep catplace:catplace cat - wait 2 keep bar:bar lock - wait 3 keep lock:lock)
+steps+=(guide start wait 2 keep guide:guide close - wait 1 cat - wait 3 keep catplace:catplace cat - wait 2 keep bar:bar lock - wait 8 keep lock:lock)
 for look in "$@"; do
   id=$look; [ "$look" = house ] && id=""
   rm -rf ${SHOT:-/tmp/crema-shots}/parts ${SHOT:-/tmp/crema-shots}/kept; python3 $H/prep.py

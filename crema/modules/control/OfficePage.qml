@@ -86,7 +86,7 @@ ColumnLayout {
 
     Heading {
         visible: !root.embedded
-        text: "AWAY FROM THE COUNTER"
+        text: root.world ? "WHEN YOU STEP AWAY" : "AWAY FROM THE COUNTER"
     }
     LockRows { visible: !root.embedded } // Settings shows these under Battery & power
 
@@ -112,14 +112,14 @@ ColumnLayout {
     Toggle {
         icon: Prefs.sounds ? "volume_up" : "volume_off"
         title: "Sounds"
-        sub: "Lock, tickets, timer, charger, shots, ticks, USB, bell"
+        sub: root.world ? "Lock, notifications, timer, charger, panels, workspaces, the cat" : "Lock, tickets, timer, charger, panels, workspaces, the cat"
         on: Prefs.sounds
         onFlip: v => Prefs.set("sounds", v)
     }
     Toggle {
         icon: "motion_photos_off"
         title: "Less motion"
-        sub: "Panels and tickets snap into place; the bar's loops rest"
+        sub: root.world ? "Panels and notifications snap into place; the bar's loops rest" : "Panels and tickets snap into place; the bar's loops rest"
         on: Prefs.still
         onFlip: v => Prefs.set("still", v)
     }

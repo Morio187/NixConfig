@@ -35,7 +35,7 @@ def recipe(kind):
     if w == "catplace":
         return ["cat", "-", "wait", "3", "keep", "catplace:catplace", "cat", "-", "wait", "2"], "catplace,bar"
     if w == "lock":
-        return ["lock", "-", "wait", "4", "keep", "lock:lock"], "lock"
+        return ["lock", "-", "wait", "8", "keep", "lock:lock"], "lock"  # the probe writes ~6 s after the lock (its fade, then a 1.5 s beat)
     if w == "rail":  # needs FAKE_RAIL=1 (prep.py): four made-up windows, shown 6 s after start
         return ["wait", "10", "keep", "rail:rail"], "rail"
     if w == "bar":

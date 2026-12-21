@@ -33,7 +33,7 @@ ColumnLayout {
         enabled: Notifs.list.length > 0
         onClicked: Notifs.clear()
         Txt {
-            text: Notifs.list.length === 0 ? "None" : Notifs.list.length === 1 ? "1 ticket" : Notifs.list.length + " tickets"
+            text: Notifs.list.length === 0 ? "None" : Notifs.list.length + (Theme.world.props ? " notification" : " ticket") + (Notifs.list.length === 1 ? "" : "s")
             color: Theme.c.inkSoft
         }
     }
