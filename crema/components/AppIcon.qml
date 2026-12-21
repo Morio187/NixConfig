@@ -5,8 +5,8 @@ import "../theme/glyphs/Glyphs.js" as Glyphs
 
 // An app's icon in this world's look (launcher, Alt+Tab rail, bar, tray, notifications).
 // House: the icon as the app ships it. A world with an icon set draws its own tile for the common apps
-// (terminal, browser, files, editor, music, chat, settings); other icons are redrawn on world.pixel cells
-// and, with world.tint, in one ink. In a world with props every other app also sits in the world's frame, its own icon
+// (terminal, browser, files, editor, music, chat, settings); other icons keep their own face,
+// smooth, and with world.tint in one ink. In a world with props every other app also sits in the world's frame, its own icon
 // in its shipped colours inside the frame's opening, so it stays recognisable. The GTK icon theme itself is never touched.
 Item {
     id: root
@@ -42,9 +42,8 @@ Item {
         visible: !root.tile
         fillMode: Image.PreserveAspectFit
         asynchronous: true
-        layer.enabled: Theme.world.pixel > 0 || Theme.world.tint !== ""
-        layer.textureSize: Theme.world.pixel > 0 ? Qt.size(Theme.world.pixel, Theme.world.pixel) : Qt.size(0, 0)
-        layer.smooth: Theme.world.pixel === 0
+        // never pixelated (the owner: icons stay smooth and high resolution in every world); a world shows in its frame
+        layer.enabled: Theme.world.tint !== ""
         layer.effect: Theme.world.tint ? tint : null
     }
     // no shipped icon (or it would not load): a plain apps glyph, so no tile is ever an empty frame
