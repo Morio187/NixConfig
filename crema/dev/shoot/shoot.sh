@@ -15,7 +15,7 @@ if [ -z "$WL" ] || [ "$WL" = "$WAYLAND_DISPLAY" ]; then echo ABORT; kill $S 2>/d
 env -u HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY=$WL CREMA_DEV=1 CREMA_ONLY=$ONLY SHOT_PARTS=$L/parts setsid qs -p $DEV > $L/dev.log 2>&1 &
 P=$!
 sleep 4
-while [ $# -gt 0 ]; do if [ "$1" = wait ]; then sleep $2; elif [ "$1" = keep ]; then mkdir -p $L/kept; n=${2%%:*}; k=${2#*:}; for f in $L/parts/$n-*; do [ -e "$f" ] && cp -p "$f" "$L/kept/$k-${f#$L/parts/$n-}"; done; [ "$n" != "$k" ] && rm -f $L/parts/$n-*; elif [ "$2" = - ]; then qs ipc --pid $P call crema $1; else IFS="|" read -ra A <<< "$2"; qs ipc --pid $P call crema $1 "${A[@]}"; fi; shift 2; sleep 1; done
+while [ $# -gt 0 ]; do if [ "$1" = wait ]; then sleep $2; elif [ "$1" = keep ]; then mkdir -p $L/kept; n=${2%%:*}; k=${2#*:}; for f in $L/parts/$n-*; do [ -e "$f" ] && cp -p "$f" "$L/kept/$k-${f#$L/parts/$n-}"; done; [ "$n" != "$k" ] && rm -f $L/parts/$n-*; elif [ "$2" = - ]; then timeout 20 qs ipc --pid $P call crema $1; else IFS="|" read -ra A <<< "$2"; timeout 20 qs ipc --pid $P call crema $1 "${A[@]}"; fi; shift 2; sleep 1; done
 sleep $SECS
 grep -E "PROBE|ERROR|TypeError|Failed|WARN.*qml" $L/dev.log | sed 's/.*\(PROBE\)/\1/' | cut -c1-600
 kill $P $S 2>/dev/null; sleep 2
