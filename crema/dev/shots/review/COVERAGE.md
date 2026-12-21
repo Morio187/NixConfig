@@ -148,11 +148,11 @@ anything that is not one of the world's own drawings).
 | fallingblocks | prop_tpiece | prop_lpiece | prop_ipiece | prop_lpiece | prop_ipiece | prop_tpiece prop_lpiece prop_ipiece | prop_line |
 | greenrain | prop_pill | prop_phone | prop_pod | prop_phone | prop_pod | prop_pill | prop_bit |
 | mushroomkingdom | prop_qblock | prop_shroom | prop_pipe | prop_shroom | prop_qblock | prop_coin | prop_coin |
-| blocks | prop_grass | prop_pickaxe | prop_grass | prop_pickaxe | prop_chest | prop_emerald | prop_emerald |
+| blocks | prop_grass | prop_pickaxe | prop_grass | prop_pickaxe | prop_chest | prop_grass | prop_emerald |
 | pocket | prop_ball | prop_badge | prop_ball | prop_badge | prop_bag | prop_ball | prop_coin |
 | powerpellet | prop_cherry | prop_key | prop_pearl | prop_key | prop_pellet | prop_cherry | prop_pellet |
 | blueblur | prop_ring | prop_shoe | prop_gem | prop_shoe | prop_emerald | prop_ring | prop_ring |
-| lightcycle | prop_disc | prop_cycle | prop_disc | prop_cycle | prop_bit | prop_disc | prop_bit |
+| lightcycle | prop_disc | prop_cycle | prop_disc | prop_cycle | prop_disc | prop_disc | prop_bit |
 | neonrain | prop_origami | prop_umbrella | prop_can | prop_umbrella | prop_can | prop_origami | prop_coin |
 | testchamber | prop_ccube | prop_portalgun | prop_cake | prop_portalgun | prop_cake | prop_ccube | prop_ccube |
 | fluxtime | prop_flux | prop_hoverboard | prop_canister | prop_hoverboard | prop_canister | prop_flux | prop_canister |
@@ -162,7 +162,7 @@ anything that is not one of the world's own drawings).
 | frontier | prop_communicator | prop_phaser | prop_communicator | prop_phaser | prop_station | prop_communicator | prop_coin |
 | towelday | prop_towel | prop_fish | prop_towel | prop_fish | prop_bag | prop_towel | prop_coin |
 | policebox | prop_policebox | prop_sonic | prop_policebox | prop_sonic | prop_jellybaby | prop_policebox | prop_jellybaby |
-| upsidedown | prop_lights | prop_walkie | prop_bulb | prop_walkie | prop_lights | prop_waffle | prop_waffle |
+| upsidedown | prop_lights | prop_walkie | prop_bulb | prop_walkie | prop_lights | prop_lights | prop_waffle |
 | woe | prop_cello | prop_typewriter | prop_candle | prop_typewriter | prop_candelabra | prop_cello | prop_coin |
 | ghosttour | prop_candelabra | prop_crystal | prop_crystal | prop_crystal | prop_candelabra | prop_wisp | prop_wisp |
 | slimer | prop_trap | prop_pke | prop_slime | prop_pke | prop_trap | prop_slime | prop_slime |
@@ -183,7 +183,7 @@ anything that is not one of the world's own drawings).
 | letitsnow | prop_snow | prop_carrot | prop_gem | prop_carrot | prop_snow | prop_snow | prop_snow |
 | donutyellow | prop_donut | prop_rod | prop_rod | prop_rod | prop_donut | prop_donut | prop_buck |
 | orangecouch | prop_bigmug | prop_couch | prop_bigmug | prop_couch | prop_bigmug | prop_bigmug | prop_coin |
-| papercompany | prop_jelly | prop_stapler | prop_stapler | prop_jelly | prop_typewriter | prop_stapler | prop_buck |
+| papercompany | prop_jelly | prop_stapler | prop_stapler | prop_jelly | prop_typewriter | prop_bossmug | prop_buck |
 | dreamhouse | prop_heel | prop_car | prop_perfume | prop_car | prop_perfume | prop_heel | prop_heart |
 | pride | prop_rock | prop_tree | prop_rock | prop_tree | prop_rock | prop_paw | prop_paw |
 | spaceranger | prop_rocket | prop_laser | prop_battery | prop_laser | prop_battery | prop_rocket | prop_battery |

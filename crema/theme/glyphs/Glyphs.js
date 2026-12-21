@@ -77,6 +77,7 @@ sets.bauble = look("blocks", "bauble");
 sets.piping = look("blocks", "piping");
 
 // render styles. smooth: drawn antialiased at any scale; stroke: outline width in cells; fine: too fine to read small
+// (under 45 % of the solid cells' ink at 20 px; dev/coverage-check.sh measures it)
 // (heavy() has them drawn fattened at bar size).
 var styles = {
     cell: { smooth: false }, // a hard square per cell (Falling blocks)
@@ -84,7 +85,7 @@ var styles = {
     tile: { smooth: false }, // squares with a grout gap: mosaic, panels
     voxel: { smooth: false }, // squares with a shaded side dropped behind: a cube in the world
     dither: { smooth: false, fine: true }, // solid edge, a checkered inside: halftone, sand
-    dot: { smooth: true }, // a round dot per cell: LEDs, pellets, beads
+    dot: { smooth: true, fine: true }, // a round dot per cell: LEDs, pellets, beads
     bead: { smooth: true }, // each row of cells one pill: soft, cartoon
     stitch: { smooth: true, fine: true }, // a cross per cell: cross-stitch on cloth
     diamond: { smooth: true, fine: true }, // a diamond per cell: frost, gems
@@ -95,20 +96,20 @@ var styles = {
     lean: { smooth: true, fine: true }, // each row a parallelogram leaning forward: speed
     seam: { smooth: false, fine: true }, // each row a strip with a seam above and below: wall panels
     chamfer: { smooth: true }, // each run a bar with its corners cut off: stamped metal
-    blade: { smooth: true }, // each run a thin bar with round ends: a lit blade
+    blade: { smooth: true, fine: true }, // each run a thin bar with round ends: a lit blade
     pane: { smooth: true, fine: true, stroke: 0.16 }, // each cell a small framed window pane
-    bulb: { smooth: true }, // a dot per cell, big and small by turns: a string of lights
+    bulb: { smooth: true, fine: true }, // a dot per cell, big and small by turns: a string of lights
     lace: { smooth: true, fine: true, stroke: 0.2 }, // a ring per cell: lace, a doily
     puff: { smooth: true }, // overlapping round cells: smoke, a soft ghostly mass
-    lattice: { smooth: true }, // strips woven across and down: a pie's lattice crust
+    lattice: { smooth: true, fine: true }, // strips woven across and down: a pie's lattice crust
     nib: { smooth: true, fine: true }, // each run a stroke of a broad nib, its ends cut on the slant: calligraphy
-    bubble: { smooth: true }, // a round bubble per cell with a glint cut out of it
+    bubble: { smooth: true, fine: true }, // a round bubble per cell with a glint cut out of it
     round: { smooth: true }, // a soft rounded square per cell: cosy, carved wood
     grain: { smooth: true, fine: true }, // each cell a few grains with gaps between: sand
     leaf: { smooth: true, fine: true }, // each run a leaf, pointed at both ends
     brush: { smooth: true, fine: true }, // each run a brush stroke: full at its start, tapering off to a point
     droplet: { smooth: true, fine: true }, // a raindrop per cell, its point up
-    pebble: { smooth: true }, // a flat oval per cell: a pebble, a shell
+    pebble: { smooth: true, fine: true }, // a flat oval per cell: a pebble, a shell
     patch: { smooth: false }, // a square per cell with darker soil along its foot: tilled ground
     facet: { smooth: true }, // an eight-sided chip per cell: a cut stone, amber
     rope: { smooth: true, fine: true }, // each cell a slanted strand, so a run twists like rope
@@ -118,11 +119,11 @@ var styles = {
     sprinkle: { smooth: true, fine: true }, // a short sprinkle per cell, tipped one way or the other
     bean: { smooth: true }, // a coffee bean per cell: two halves with the crease between
     staple: { smooth: false, fine: true }, // each run a staple: a bar with a leg bent down at each end
-    heart: { smooth: true }, // a small heart per cell
+    heart: { smooth: true, fine: true }, // a small heart per cell
     tuft: { smooth: true, fine: true, stroke: 0.2 }, // three blades of grass per cell, fanned upward
     stud: { smooth: true }, // a rounded plastic square per cell with a glint: a toy
-    bauble: { smooth: true }, // a balloon per cell, taller than wide, its knot below
-    piping: { smooth: true } // a piped rosette per cell: an eight-pointed star of cream
+    bauble: { smooth: true, fine: true }, // a balloon per cell, taller than wide, its knot below
+    piping: { smooth: true, fine: true } // a piped rosette per cell: an eight-pointed star of cream
 };
 
 // ---- painted props: a prop drawn in its own colours as crisp cells (the bar's workspace markers), from its plain
