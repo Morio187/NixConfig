@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """crema cursors: crema-latte (cream, dark outline) and crema-espresso (dark, cream outline), drawn in
-code, plus pixel sets for two café themes: crema-blocks-* and crema-rain-*. Shapes a theme lacks fall
-back to Bibata-Original-Amber.
+code, plus a smooth set in each café world's own colours (crema-<world>-latte / -espresso). Shapes a theme
+lacks fall back to Bibata-Original-Amber.
 
     python3 build.py <icons dir>      # needs rsvg-convert (librsvg) on PATH
 
@@ -248,25 +248,12 @@ def build(out):
                 os.symlink(names[0], link)
 
 
-# ---- pixel worlds: crema-<world>-latte / -espresso, one set per café world with its own cursor ----
-# blocks (Falling blocks), rain (Green rain), overworld (Mushroom kingdom), voxel (Blocks), handheld (Pocket),
-# maze (Power pellet), rings (Blue blur), cycle (Light cycle), neon (Neon rain), lab (Test chamber),
-# flux (Eighty-eight), scrap (Trash planet), stars (Hyperspace), saber (Dark side), comm (Final frontier),
-# towel (Towel day), nest (Police box), bulbs (The other side), candle (Woe), ghost (Ghost tour), goo (Slime green),
-# pie (Damn fine coffee), wand (Great hall), cauldron (Dungeon potions), pipe (Second breakfast), hourglass (Spice
-# harvest), compass (Hero of the wilds), lantern (Spirit bathhouse), raindrop (Forest spirit), shovel (Island life),
-# can (Valley farm), egg (Island park), spyglass (Cursed rum), fish (Reef swim), canoe (Wayfinder), snowflake (Let it snow),
-# donut (Donut town), pour (Orange couch), stapler (Paper company), hearts (Dream house), sunrise (Pride rock),
-# rocket (Space ranger), balloons (Balloon house), whisk (Little chef). Drawn on a 12x12 cell grid and painted straight into pixels at whole
-# cells (2, 3, 4 or 6 px), so they stay hard-edged at every size. Cells: . clear, O outline, F fill, A accent,
-# L light, D dim, 0-6 the world's piece colours. KITS says which drawings a world uses and how it paints:
-# shadow, a hard one-cell drop shadow; lit, a lighter top pixel row on piece cells; rain by night draws every
-# cell with a dimmer bottom pixel row, a scanline; by day it is plain printout ink.
+# ---- worlds: crema-<world>-latte / -espresso, one set per café world with its own cursor ----
+# Smooth like the house set (the owner: no pixel art anywhere), but none of the café's objects: a plain arrow with
+# an accent heart, a pointing hand, an I-beam, a spinner of the world's piece colours, double arrows and an open hand,
+# all in the world's own palette. O outline, F fill, A accent, L light, D dim.
 
-PIXEL_SIZES = [24, 36, 48, 72]
-N = 12
-PIECES = ["#3cc6d8", "#f2c230", "#9b5de5", "#4cc26b", "#e5484d", "#3d6be0", "#f08a2c"]
-PIXEL_THEMES = {
+WORLD_THEMES = {
     "crema-blocks-latte": dict(world="blocks", O="#1d1838", F="#eceaf4", A="#5a2fc2", L="#ffffff", D="#c7b8f0"),
     "crema-blocks-espresso": dict(world="blocks", O="#ecebff", F="#15122b", A="#b48cff", L="#ffffff", D="#3b2d6b"),
     "crema-rain-latte": dict(world="rain", O="#18251c", F="#f3f6ec", A="#1d6b34", L="#18251c", D="#b9d9bf"),
@@ -401,861 +388,111 @@ WORLD_PIECES = {
     "whisk": ["#c8743a", "#f2d47a", "#2a2a5a", "#e8e0d0", "#6a8a3a", "#a8261e"],
 }
 
-def g(*rows):
-    assert len(rows) == N and all(len(r) == N for r in rows), rows
-    return list(rows)
-
-ARROW = g("O...........", "OO..........", "OFO.........", "OFFO........", "OFFFO.......", "OFFFFO......",
-          "OFFFFFO.....", "OFFFFFFO....", "OFFFOOOO....", "OFOOFO......", "OO..OFO.....", ".....OO.....")
-# Falling blocks fills the bottom of its arrow like a well with two rows down
-ARROW_WELL = g("O...........", "OO..........", "OFO.........", "OFFO........", "OFFFO.......", "OFFFFO......",
-               "OAAAAAO.....", "OAAAAAAO....", "OFFFOOOO....", "OFOOFO......", "OO..OFO.....", ".....OO.....")
-HAND = g("....OO......", "...OFFO.....", "...OFFO.....", "...OFFOOO...", "...OFFOFFOO.", ".OOOFFOFFOFO",
-         "OFFOFFFFFFFO", "OFFFFFFFFFFO", ".OFFFFFFFFFO", "..OFFFFFFFO.", "...OFFFFFFO.", "...OOOOOOOO.")
-OPEN = g("....O.O.O...", "...OFOFOFO..", "...OFOFOFOO.", ".O.OFOFOFOFO", "OFOOFFFFFOFO", "OFFOFFFFFFFO",
-         ".OFFFFFFFFFO", "..OFFFFFFFFO", "..OFFFFFFFO.", "...OFFFFFFO.", "...OFFFFFFO.", "...OOOOOOOO.")
-FIST = g("............", "............", "............", "....O.O.O...", "...OFOFOFOO.", "..OOFOFOFOFO",
-         ".OFOFFFFFOFO", ".OFFFFFFFFFO", "..OFFFFFFFFO", "...OFFFFFFO.", "...OFFFFFFO.", "...OOOOOOOO.")
-BEAM = g("..OOO.OOO...", "..OFFOFFO...", "..OOOFOOO...", "....OFO.....", "....OFO.....", "....OFO.....",
-         "....OFO.....", "....OFO.....", "....OFO.....", "..OOOFOOO...", "..OFFOFFO...", "..OOO.OOO...")
-EW = g("............", "............", "............", "...O....O...", "..OO....OO..", ".OFOOOOOOFO.",
-       "OFFFFFFFFFFO", ".OFOOOOOOFO.", "..OO....OO..", "...O....O...", "............", "............")
-NWSE = g("OOOOO.......", "OFFFO.......", "OFFO........", "OFOFO.......", "OO.OFO......", "....OFO.....",
-         ".....OFO....", "......OFO.OO", ".......OFOFO", "........OFFO", ".......OFFFO", ".......OOOOO")
-ARM = g(".....OO.....", "....OFFO....", "...OFFFFO...", "...OOFFOO...", "....OFFO....", "....OFFO....",
-        "............", "............", "............", "............", "............", "............")
-
-def rot(m):  # a quarter turn clockwise
-    return ["".join(m[N - 1 - c][r] for c in range(N)) for r in range(N)]
-
-def mirror(m):
-    return [r[::-1] for r in m]
-
-def union(*ms):  # fill beats outline beats clear
-    rank = lambda ch: 0 if ch == "." else 1 if ch == "O" else 2
-    return ["".join(max((m[r][c] for m in ms), key=rank) for c in range(N)) for r in range(N)]
-
-def put(m, cells, ch):
-    m = [list(r) for r in m]
-    for r, c in cells:
-        if 0 <= r < N and 0 <= c < N:
-            m[r][c] = ch
-    return ["".join(r) for r in m]
-
-MOVE = union(ARM, rot(ARM), rot(rot(ARM)), rot(rot(rot(ARM))))
-
-def blocks_wait(f, frames):
-    """A square piece drops into the well's two-wide gap, the rows flash and clear, the well refills."""
-    well = ["O" + "F" * 10 + "O" for _ in range(11)] + ["O" * N]
-    stack = [(r, c) for r in (9, 10) for c in range(1, 11) if c not in (5, 6)]
-    if f < 5:
-        m = put(well, stack, "x")
-        m = ["".join(str((r * 3 + c) % 7) if ch == "x" else ch for c, ch in enumerate(row)) for r, row in enumerate(m)]
-        y = 1 + 2 * f
-        return put(m, [(y, 5), (y, 6), (y + 1, 5), (y + 1, 6)], "1")
-    if f == 5:
-        return put(well, [(r, c) for r in (9, 10) for c in range(1, 11)], "L")
-    return well
-
-def blocks_progress(f, frames):
-    """Busy but usable: the arrow with a small block beside it, cycling through the seven colours."""
-    return put(ARROW_WELL, [(9, 9), (9, 10), (10, 9), (10, 10)], str(f % 7))
-
-def rain_wait(f, frames):
-    """A dark screen with three columns of code falling at their own pace: bright head, dimming tail."""
-    m = ["O" * N] + ["O" + "F" * 10 + "O" for _ in range(10)] + ["O" * N]
-    for col, off, speed in ((2, 0, 1), (5, 4, 2), (9, 7, 1)):
-        head = (off + f * speed) % 10
-        m = put(m, [(1 + (head - 2) % 10, col)], "D")
-        m = put(m, [(1 + (head - 1) % 10, col)], "A")
-        m = put(m, [(1 + head, col)], "L")
-    return m
-
-def rain_progress(f, frames):
-    """The arrow with a terminal's block caret blinking beside it."""
-    return put(ARROW, [(r, c) for r in (8, 9, 10) for c in (9, 10)], "A" if f % 2 == 0 else "D")
-
-CARET = g("...OOOOOO...", "...OFFFFO...", "...OFFFFO...", "...OFFFFO...", "...OFFFFO...", "...OFFFFO...",
-          "...OFFFFO...", "...OFFFFO...", "...OFFFFO...", "...OFFFFO...", "...OFFFFO...", "...OOOOOO...")
-
-def rain_text(f, frames):
-    """Text: the terminal's block caret, solid then hollow, like a prompt waiting for a key."""
-    return CARET if f == 0 else put(CARET, [(r, c) for r in range(1, 11) for c in range(4, 8)], "D")
-
-BLANK = ["." * N] * N
-
-def box(m, r0, c0, r1, c1, fill, edge="O"):
-    """An outlined rectangle, rows r0-r1 and columns c0-c1 inclusive, filled inside."""
-    rim = [(r, c) for r in range(r0, r1 + 1) for c in range(c0, c1 + 1) if r in (r0, r1) or c in (c0, c1)]
-    return put(put(m, rim, edge), [(r, c) for r in range(r0 + 1, r1) for c in range(c0 + 1, c1)], fill)
-
-def blob(m, cells, ch):
-    """Cells in one colour with an outline on every clear cell around them, so they read on any background."""
-    m = put(m, cells, ch)
-    rim = [(r + dr, c + dc) for r, c in cells for dr in (-1, 0, 1) for dc in (-1, 0, 1)]
-    return put(m, [(r, c) for r, c in rim if 0 <= r < N and 0 <= c < N and m[r][c] == "."], "O")
-
-def coin(m, y, c0, thin=False):
-    """A coin four rows tall from row y, edge-on when thin (half turned)."""
-    if thin:
-        return box(m, y, c0 + 1, y + 4, c0 + 3, "0")
-    return put(box(m, y, c0, y + 4, c0 + 3, "0"), [(y + 1, c0 + 1)], "L")
-
-def overworld_wait(f, frames):
-    """A riveted gold block is bumped from below; a coin hops out, turns once at the top and drops back in."""
-    top, y, thin = [(6, None, 0), (5, 1, 0), (6, 0, 0), (6, 0, 1), (6, 1, 0), (6, None, 0)][f]
-    m = BLANK if y is None else coin(BLANK, y, 4, thin)
-    m = box(m, top, 2, top + 5, 9, "0")
-    m = put(m, [(top + 1, c) for c in range(4, 8)], "L")
-    return put(m, [(top + 1, 3), (top + 1, 8), (top + 4, 3), (top + 4, 8)], "O")
-
-def overworld_progress(f, frames):
-    """The arrow with a coin beside it, turning."""
-    return coin(ARROW, 7, 8, f % 2 == 1)
-
-CRACKS = [[], [(5, 5), (6, 6)], [(4, 4), (7, 7), (5, 7)], [(3, 3), (8, 8), (4, 8), (7, 4)], [(8, 3), (3, 8), (9, 7), (2, 5)]]
-
-def voxel_wait(f, frames):
-    """A grass-topped cube cracks from the middle out, a stage a frame, then breaks into four pieces."""
-    if f == len(CRACKS):
-        m = box(box(BLANK, 0, 0, 2, 2, "0"), 0, 9, 2, 11, "0")
-        return box(box(m, 9, 0, 11, 2, "1"), 9, 9, 11, 11, "1")
-    m = put(box(BLANK, 1, 1, 10, 10, "1"), [(r, c) for r in (2, 3) for c in range(2, 10)], "0")
-    return put(m, [cell for stage in CRACKS[:f + 1] for cell in stage], "O")
-
-def voxel_progress(f, frames):
-    """The arrow with a small cube beside it, a crack showing and going."""
-    m = put(box(ARROW, 8, 8, 11, 11, "1"), [(9, 9), (9, 10)], "0")
-    return put(m, [(10, 10)], "O") if f % 2 else m
-
-# a menu's selection triangle, pointing at what it picks
-MENU = g("O...........", "OO..........", "OAO.........", "OAAO........", "OAAAO.......", "OAAAAO......",
-         "OAAAO.......", "OAAO........", "OAO.........", "OO..........", "O...........", "............")
-LINES = [[], [(3, 2, 4)], [(3, 2, 8)], [(3, 2, 8), (5, 2, 5)], [(3, 2, 8), (5, 2, 8)], [(3, 2, 8), (5, 2, 8), (7, 2, 5)]]
-
-def handheld_wait(f, frames):
-    """A dialog box types its lines out, then a down triangle blinks for the next page."""
-    m = put(box(BLANK, 1, 0, 10, 11, "F"), [(1, 0), (1, 11), (10, 0), (10, 11)], ".")
-    for r, c0, c1 in LINES[min(f, 5)]:
-        m = put(m, [(r, c) for c in range(c0, c1 + 1)], "O")
-    return put(m, [(7, 8), (7, 9), (7, 10), (8, 9)], "A") if f == 6 else m
-
-def handheld_progress(f, frames):
-    """The arrow with the next-page triangle blinking beside it."""
-    return blob(ARROW, [(8, 9), (8, 10), (8, 11), (9, 10)], "A") if f % 2 == 0 else ARROW
-
-PELLETS = [(5, 1), (5, 3), (5, 5), (5, 7)]
-POWER = [(4, 9), (5, 8), (5, 9), (5, 10), (6, 9)]
-
-def maze_wait(f, frames):
-    """A corridor between two walls: the dots go one by one from the left, the big one at the end blinks."""
-    m = box(BLANK, 1, 0, 9, 11, "F")
-    m = put(m, [(r, c) for r in (2, 8) for c in range(1, 11)], "5")
-    m = put(m, PELLETS[f:], "A")
-    return put(m, POWER, "A") if f % 2 == 0 else m
-
-def maze_progress(f, frames):
-    """The arrow with a big dot blinking beside it."""
-    return blob(ARROW, [(9, 10), (10, 9), (10, 10), (10, 11), (11, 10)], "A" if f % 2 == 0 else "D")
-
-def ring(w):
-    """A gold ring w cells across and ten tall, on the 12-cell grid: narrower as it turns edge-on."""
-    a, b, t = w / 2, 5.0, 1.7
-    def inside(r, c, a, b):
-        return a > 0 and b > 0 and ((c - 5.5) / a) ** 2 + ((r - 5.5) / b) ** 2 <= 1
-    cells = [(r, c) for r in range(N) for c in range(N) if inside(r, c, a, b) and not inside(r, c, a - t, b - t)]
-    m = blob(BLANK, cells, "0")
-    return put(m, [(r, c) for r, c in cells if r <= 3 and c <= 5], "L")
-
-RINGS = [ring(w) for w in (10, 6, 2, 6)]
-
-def rings_wait(f, frames):
-    """A gold ring spinning on its axis: full face, half, edge-on, half."""
-    return RINGS[f % 4]
-
-def rings_progress(f, frames):
-    """The arrow with a small ring beside it, face-on then edge-on."""
-    cells = [(8, 10), (9, 9), (9, 11), (10, 10)] if f % 2 == 0 else [(8, 10), (9, 10), (10, 10)]
-    return blob(ARROW, cells, "0")
-
-def recolour(m, a, b):
-    return [r.replace(a, b) for r in m]
-
-# the light cycle's loop: just inside the rim of the 12x12 square, walked clockwise from its top left corner
-LOOP = [(1, c) for c in range(1, 11)] + [(r, 10) for r in range(2, 11)] + [(10, c) for c in range(9, 0, -1)] + [(r, 1) for r in range(9, 1, -1)]
-
-def cycle_wait(f, frames):
-    """A light cycle runs the rim of a dark square: a white head, its trail fading out behind it."""
-    m = box(BLANK, 0, 0, 11, 11, "F")
-    h = f * 4
-    m = put(m, [LOOP[(h - i) % len(LOOP)] for i in range(5, 12)], "D")
-    m = put(m, [LOOP[(h - i) % len(LOOP)] for i in range(1, 5)], "A")
-    return put(m, [LOOP[h % len(LOOP)]], "L")
-
-SMALL_LOOP = [(8, 9), (8, 10), (8, 11), (9, 11), (10, 11), (10, 10), (10, 9), (9, 9)]
-
-def cycle_progress(f, frames):
-    """The trail-drawn arrow with a tiny loop beside it, a light running round it."""
-    m = put(recolour(ARROW, "O", "A"), SMALL_LOOP, "D")
-    return put(m, [SMALL_LOOP[f % 8]], "L")
-
-UMBRELLA = [(2, c) for c in range(4, 8)] + [(3, c) for c in range(3, 9)] + [(4, c) for c in range(2, 10)] + [(5, c) for c in range(2, 10, 2)]
-HANDLE = [(r, 6) for r in range(5, 10)] + [(10, 5), (9, 4)]
-
-def neon_wait(f, frames):
-    """A neon umbrella in the rain: drops run past it, a column at a time, and drip off its edge."""
-    m = blob(BLANK, UMBRELLA + HANDLE, "A")
-    for col, off in ((0, 0), (11, 3), (1, 5)):
-        r = (off + 2 * f) % 12
-        m = put(m, [(r, col), ((r + 1) % 12, col)], "1")
-    return put(m, [(6 + f % 3, 2), (6 + (f + 1) % 3, 9)], "1")
-
-def neon_progress(f, frames):
-    """A tube-pink arrow with a small sign beside it, flickering."""
-    return blob(recolour(ARROW, "F", "A"), [(r, c) for r in (9, 10) for c in (9, 10, 11)], "L" if f % 3 else "D")
-
-def portal(m, c0, ch):
-    """An upright oval ring three cells wide, rows 2-9."""
-    return put(m, [(2, c0 + 1), (9, c0 + 1)] + [(r, c) for r in range(3, 9) for c in (c0, c0 + 2)], ch)
-
-def lab_wait(f, frames):
-    """A cube leaves the orange portal on the left, slides across and goes into the blue one on the right."""
-    m = portal(portal(BLANK, 0, "0"), 9, "1")
-    m = put(m, [(r, c) for r in range(3, 9) for c in (1, 10)], "O")
-    x = [2, 3, 5, 7, 8, None][f]
-    return m if x is None else box(m, 5, x, 6, x + 1, "F", "O") if x in (2, 8) else box(m, 4, x - 1, 7, x + 2, "F")
-
-def lab_progress(f, frames):
-    """The arrow with an orange and a blue portal beside it, lit in turn."""
-    m = put(ARROW, [(r, 9) for r in (8, 9, 10)], "0" if f % 2 == 0 else "O")
-    return put(m, [(r, 11) for r in (8, 9, 10)], "1" if f % 2 else "O")
-
-DIGITS = {"6": ["###", "#..", "###", "#.#", "###"], "7": ["###", "..#", "..#", "..#", "..#"], "8": ["###", "#.#", "###", "#.#", "###"]}
-
-def flux_wait(f, frames):
-    """A dashboard counter rolls 86, 87, 88; at 88 the digits go white for a beat."""
-    m = box(BLANK, 2, 0, 9, 11, "F")
-    m = put(m, [(r, c) for r in range(3, 9) for c in range(1, 11)], "D")
-    text = ["86", "87", "88", "88"][f]
-    for i, ch in enumerate(text):
-        m = put(m, [(3 + r, 2 + 5 * i + c) for r in range(5) for c in range(3) if DIGITS[ch][r][c] == "#"], "L" if f == 3 else "1")
-    return m
-
-def flux_progress(f, frames):
-    """The arrow trailing two burning tyre tracks that flicker."""
-    a = "0" if f % 2 == 0 else "1"
-    return put(ARROW, [(10, c) for c in range(7, 12, 2 - f % 2)] + [(11, c) for c in range(8, 12, 2)], a)
-
-SPROUT = [(3, 5), (4, 5), (2, 4), (2, 3), (3, 6), (2, 7)]
-
-def scrap_wait(f, frames):
-    """A load of scrap is crushed flat, then from the sides into a cube, and a green sprout comes up from it."""
-    r0, c0, c1 = [(2, 1, 10), (5, 1, 10), (6, 3, 8), (7, 4, 8), (7, 4, 8), (7, 4, 8)][f]
-    m = box(BLANK, r0, c0, 11, c1, "0")
-    m = put(m, [(r, c) for r in range(r0 + 2, 11, 2) for c in range(c0 + 1, c1)], "3")
-    return blob(m, SPROUT[:2 * (f - 3)], "2") if f > 3 else m
-
-def scrap_progress(f, frames):
-    """A rust arrow with a sprout beside it, one leaf and then two."""
-    m = recolour(ARROW, "F", "0")
-    return blob(m, [(11, 10), (10, 10), (9, 9)] + ([(9, 11)] if f % 2 else []), "2")
-
-DIRS = [(0, 1), (1, 0), (0, -1), (-1, 0), (1, 1), (-1, 1), (1, -1), (-1, -1)]
-
-def stars_wait(f, frames):
-    """A viewscreen at the jump: stars race out from the middle, each a dot that stretches into a streak."""
-    m = box(BLANK, 0, 0, 11, 11, "F")
-    for i, (dr, dc) in enumerate(DIRS):
-        d = (f + i * 2) % 6
-        if d == 0:
-            continue
-        cells = [(int(5.5 + dr * k), int(5.5 + dc * k)) for k in range(max(1, d - 2), d + 1)]
-        cells = [(r, c) for r, c in cells if 1 <= r <= 10 and 1 <= c <= 10]
-        m = put(m, cells[:-1], "A")
-        m = put(m, cells[-1:], "L")
-    return m
-
-def stars_progress(f, frames):
-    """The arrow with a star beside it, twinkling small and big."""
-    cells = [(9, 10)] if f % 2 else [(8, 10), (9, 9), (9, 10), (9, 11), (10, 10)]
-    return blob(ARROW, cells, "0")
-
-def saber_wait(f, frames):
-    """A blade ignites out of its hilt to full length, holds, and goes back in."""
-    n = [0, 3, 5, 7, 7, 5, 3, 0][f]
-    m = box(BLANK, 8, 4, 11, 7, "1")
-    m = put(m, [(9, 5), (9, 6)], "O")
-    blade = [(r, c) for r in range(7 - n + 1, 8) for c in (5, 6)]
-    return blob(put(m, [(r, 5) for r, c in blade if c == 5], "L"), [(r, 6) for r, c in blade if c == 6], "A") if n else m
-
-def saber_progress(f, frames):
-    """The arrow with a small blade beside it, lit and out."""
-    m = put(ARROW, [(11, 10)], "1")
-    return blob(m, [(r, 10) for r in (8, 9, 10)], "A") if f % 2 == 0 else m
-
-def comm_wait(f, frames):
-    """A column of sparkle, twinkling on and off where something is being beamed in."""
-    m = BLANK
-    for c in (3, 5, 7, 9):
-        for r in range(1, 11):
-            k = (r * 7 + c * 3 + f * 5) % 6
-            if k == 0:
-                m = blob(m, [(r, c)], "L")
-            elif k == 3:
-                m = blob(m, [(r, c)], "A")
-    return m
-
-def comm_progress(f, frames):
-    """The arrow with a console pill bar beside it, its two halves lit in turn."""
-    m = put(ARROW, [(10, 8), (10, 9)], "0" if f % 2 == 0 else "D")
-    return put(m, [(10, 10), (10, 11)], "1" if f % 2 else "D")
-
-def towel_wait(f, frames):
-    """A striped towel waving, a ripple running down it, its fringe swinging."""
-    m = BLANK
-    for r in range(2, 10):
-        off = [0, 1, 1, 0, -1, -1][(f + r) % 6]
-        m = put(m, [(r, c + off) for c in range(3, 9)], "1" if r == 7 else "0")
-    m = put(m, [(10, c + [0, 1, 1, 0, -1, -1][(f + 10) % 6]) for c in range(3, 9, 2)], "O")
-    return put(m, [(1, c) for c in range(2, 10)], "O")  # the rail it hangs from
-
-def towel_progress(f, frames):
-    """The arrow with a small towel beside it, its fringe swinging."""
-    m = put(ARROW, [(r, c) for r in (8, 9) for c in range(8, 12)], "0")
-    m = put(m, [(9, c) for c in range(8, 12)], "1")
-    return put(m, [(10, c) for c in range(8 + f % 2, 12, 2)], "O")
-
-def nest_wait(f, frames):
-    """Squares inside squares, each moving one step in, like falling into something bigger on the inside."""
-    m = box(BLANK, 0, 0, 11, 11, "F")
-    for j in range(2):
-        d = 1 + (f + 2 * j) % 5
-        if d > 5:
-            continue
-        rim = [(r, c) for r in range(d, 12 - d) for c in range(d, 12 - d) if r in (d, 11 - d) or c in (d, 11 - d)]
-        m = put(m, rim, "A" if d < 3 else "D")
-    return m
-
-def nest_progress(f, frames):
-    """The arrow with a small nest of squares beside it, its middle lit and out."""
-    m = put(ARROW, [(r, c) for r in (8, 9, 10) for c in (9, 10, 11) if (r, c) != (9, 10)], "O")
-    return put(m, [(9, 10)], "A" if f % 2 == 0 else "F")
-
-BULBS = [0, 5, 10]
-
-def bulbs_wait(f, frames):
-    """A wire of three bulbs lighting one at a time along it, then all at once, then all out."""
-    m = put(BLANK, [(2, c) for c in range(N)], "O")
-    for i, c in enumerate(BULBS):
-        lit = f == 3 or f == i
-        m = blob(m, [(r, cc) for r in (4, 5, 6, 7) for cc in (c, c + 1)], str(i) if lit else "D")
-        m = put(m, [(3, c), (3, c + 1)], "O")
-    return m
-
-def bulbs_progress(f, frames):
-    """The arrow with a bulb beside it, changing colour."""
-    return blob(ARROW, [(9, 10), (10, 10)], str(f % 4))
-
-FLAMES = [[(1, 5), (2, 5), (2, 6), (3, 5), (3, 6)], [(1, 6), (2, 5), (2, 6), (3, 5), (3, 6)], [(2, 5), (2, 6), (3, 5), (3, 6)]]
-
-def candle_wait(f, frames):
-    """A candle, its flame leaning one way and the other and shrinking for a moment."""
-    m = box(BLANK, 5, 4, 11, 7, "F")
-    m = put(m, [(4, 5)], "O")
-    m = blob(m, FLAMES[f % 3], "L")
-    return put(m, [(3, 5)], "A")
-
-def candle_progress(f, frames):
-    """The arrow with a small candle beside it, its flame flickering."""
-    m = box(ARROW, 9, 9, 11, 11, "F")
-    return blob(m, [(7, 10), (8, 10)] if f % 2 == 0 else [(8, 10)], "L")
-
-def ghost(top, hem):
-    """A sheet ghost from row `top`, eight rows tall; its hem notched on even or odd columns."""
-    cells = [(top, c) for c in range(4, 8)] + [(r, c) for r in range(top + 1, top + 7) for c in range(3, 9)]
-    cells += [(top + 7, c) for c in range(3, 9) if c % 2 == hem]
-    return put(blob(BLANK, cells, "L"), [(top + 2, 4), (top + 2, 7), (top + 3, 4), (top + 3, 7)], "6")
-
-def ghost_wait(f, frames):
-    """A sheet ghost bobbing on the air, its hem rippling."""
-    return ghost([1, 2, 2, 1][f], f % 2)
-
-def ghost_progress(f, frames):
-    """The arrow with a faint ghost beside it, fading in and out."""
-    return blob(ARROW, [(8, 10), (9, 9), (9, 10), (9, 11), (10, 9), (10, 11)], "L" if f % 2 == 0 else "D")
-
-def goo_wait(f, frames):
-    """Goo along a ledge: a drip runs down, swells, lets go and falls."""
-    m = blob(BLANK, [(0, c) for c in range(2, 10)] + [(1, c) for c in range(3, 9)], "A")
-    n = [1, 2, 3, 4, 3, 1, 1][f]
-    m = blob(m, [(r, 6) for r in range(2, 2 + n)] + ([(1 + n, 5), (1 + n, 7)] if f == 3 else []), "A")
-    if f >= 4:
-        y = [0, 0, 0, 0, 6, 8, 10][f]
-        m = blob(m, [(y, 6), (y + 1, 6), (y + 1, 5), (y + 1, 7)][: 4 if y < 10 else 2], "A")
-    return m
-
-def goo_progress(f, frames):
-    """The arrow with a drop of goo beside it, swelling and shrinking."""
-    return blob(ARROW, [(8, 10), (9, 10), (10, 9), (10, 10), (10, 11)] if f % 2 == 0 else [(9, 10), (10, 10)], "A")
-
-def pie_wait(f, frames):
-    """A cherry pie with a lattice top, eaten a quarter at a time, then a clean plate, then a fresh pie."""
-    m = BLANK
-    gone = [[], [(-1, 1)], [(-1, 1), (1, 1)], [(-1, 1), (1, 1), (1, -1)], [(-1, 1), (1, 1), (1, -1), (-1, -1)]][f]
-    for r in range(N):
-        for c in range(N):
-            d = ((r - 5.5) ** 2 + (c - 5.5) ** 2) ** 0.5
-            if d > 5.9:
-                continue
-            quad = (1 if r > 5.5 else -1, 1 if c > 5.5 else -1)
-            if d > 5.0:
-                ch = "O"
-            elif quad in gone:
-                ch = "F"
-            elif d > 4.0 or (r + c) % 3 == 0 or (r - c) % 3 == 0:
-                ch = "4"
-            else:
-                ch = "0"
-            m = put(m, [(r, c)], ch)
-    return m
-
-def pie_progress(f, frames):
-    """The arrow with a cherry beside it, on its stem, swinging."""
-    m = blob(ARROW, [(9, 9), (9, 10), (10, 9), (10, 10)], "0")
-    return put(m, [(8, 11 if f % 2 == 0 else 10), (7, 11)], "3")
-
-def wand_wait(f, frames):
-    """Three candles floating in the air, each bobbing at its own time."""
-    m = BLANK
-    for i, c in enumerate((0, 5, 10)):
-        y = 4 + [0, 1, 1, 0][(f + i) % 4]
-        m = box(m, y, c, y + 5, c + 1, "F")
-        m = blob(m, [(y - 2, c), (y - 1, c), (y - 1, c + 1)] if (f + i) % 2 else [(y - 2, c + 1), (y - 1, c), (y - 1, c + 1)], "L")
-    return m
-
-def wand_progress(f, frames):
-    """The arrow with a spark beside it, twinkling."""
-    return blob(ARROW, [(9, 10)] if f % 2 else [(8, 10), (9, 9), (9, 10), (9, 11), (10, 10)], "L")
-
-def cauldron_wait(f, frames):
-    """A cauldron on the boil: bubbles rise from it one after another and pop."""
-    m = box(BLANK, 7, 1, 11, 10, "D")
-    m = put(m, [(6, c) for c in range(0, 12)], "O")
-    m = put(m, [(7, c) for c in range(2, 10)], "A")
-    for i, c in enumerate((3, 6, 8)):
-        r = 5 - (f + 2 * i) % 6
-        if r >= 1:
-            m = blob(m, [(r, c)], "A" if r > 2 else "L")
-    return m
-
-def cauldron_progress(f, frames):
-    """The arrow with a bubble rising beside it."""
-    return blob(ARROW, [(10 - 2 * (f % 2), 10)], "A")
-
-def smoke_ring(m, r, c):
-    return put(m, [(r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)], "L")
-
-def pipe_wait(f, frames):
-    """A pipe on its side, puffing smoke rings that rise and drift."""
-    m = box(BLANK, 7, 0, 11, 3, "D")
-    m = put(m, [(9, c) for c in range(4, 11)] + [(10, 10), (10, 11)], "O")
-    for k in range(2):
-        r = 5 - ((f + 2 * k) % 4) * 1 - 2 * k
-        if r >= 1:
-            m = smoke_ring(m, r, 2 + k * 3 + (f % 2))
-    return m
-
-def pipe_progress(f, frames):
-    """The arrow with a small smoke ring rising beside it."""
-    return smoke_ring(ARROW, 9 - f % 2, 10)
-
-def hourglass_wait(f, frames):
-    """An hourglass running: the top empties down the stream into the bottom."""
-    top = [(r, c) for r in range(1, 6) for c in range(r, 12 - r)]
-    bottom = [(r, c) for r in range(6, 11) for c in range(11 - r, r + 1)]
-    m = blob(BLANK, top + bottom, "F")
-    m = put(m, [(0, c) for c in range(1, 11)] + [(11, c) for c in range(1, 11)], "O")
-    m = put(m, [(r, c) for r, c in top if r >= 1 + f], "L")
-    m = put(m, [(r, c) for r, c in bottom if r >= 10 - f], "L")
-    return put(m, [(r, 5) for r in range(5, 10 - f)], "L") if f < 4 else m
-
-def hourglass_progress(f, frames):
-    """The arrow with a small hourglass beside it, its sand top then bottom."""
-    m = box(ARROW, 7, 9, 11, 11, "F")
-    return put(m, [(8 if f % 2 == 0 else 10, 10)], "L")
-
-def compass_wait(f, frames):
-    """A compass, its needle swinging round, the red end leading."""
-    cells = [(r, c) for r in range(N) for c in range(N) if 4.6 <= ((r - 5.5) ** 2 + (c - 5.5) ** 2) ** 0.5 <= 5.9]
-    m = put(BLANK, [(r, c) for r in range(N) for c in range(N) if ((r - 5.5) ** 2 + (c - 5.5) ** 2) ** 0.5 < 4.6], "F")
-    m = put(m, cells, "O")
-    dr, dc = DIRS[[2, 6, 1, 4, 0, 5, 3, 7][f % 8]]
-    m = put(m, [(int(5.5 + dr * k), int(5.5 + dc * k)) for k in (1, 2, 3)], "L")
-    m = put(m, [(int(5.5 - dr * k), int(5.5 - dc * k)) for k in (1, 2)], "D")
-    return put(m, [(5, 5), (5, 6), (6, 5), (6, 6)], "O")
-
-def compass_progress(f, frames):
-    """The arrow with a small needle beside it, swinging."""
-    return put(ARROW, [(8, 10), (9, 10)] if f % 2 == 0 else [(9, 9), (9, 10)], "L")
-
-def shift(m, dc):
-    """The whole drawing moved dc columns, what falls off the edge lost."""
-    return ["".join(row[c - dc] if 0 <= c - dc < N else "." for c in range(N)) for row in m]
-
-def lantern_wait(f, frames):
-    """A paper lantern on its string, swinging a little, its light inside it."""
-    m = put(BLANK, [(0, 5), (1, 5)], "O")
-    body = [(r, c) for r in range(3, 10) for c in range(3, 9) if not ((r in (3, 9)) and c in (3, 8))]
-    m = blob(m, body, "0")
-    m = put(m, [(5, c) for c in range(3, 9)] + [(7, c) for c in range(3, 9)], "A")
-    m = put(m, [(2, c) for c in range(4, 8)] + [(10, c) for c in range(4, 8)], "O")
-    m = put(m, [(6, 5), (6, 6)], "1")
-    return shift(m, [-1, 0, 1, 0][f % 4])
-
-def lantern_progress(f, frames):
-    """The arrow with a small lantern beside it, its light going up and down."""
-    m = blob(ARROW, [(r, c) for r in (8, 9, 10) for c in (9, 10)], "0")
-    return put(m, [(9, 9), (9, 10)], "1" if f % 2 == 0 else "0")
-
-LEAF = [(9 - i, 1 + i) for i in range(9)] + [(10 - i, 1 + i) for i in range(9)] + [(8 - i, 1 + i) for i in range(1, 8)]
-
-def raindrop_wait(f, frames):
-    """A raindrop slides down a big leaf, gathers at its tip, and drops off."""
-    m = blob(BLANK, LEAF, "0")
-    m = put(m, [(9 - i, 1 + i) for i in range(1, 9)], "A")
-    path = [(1, 8), (3, 6), (5, 4), (7, 2), (9, 0), (11, 0)]
-    r, c = path[f]
-    return put(m, [(r - 1, c), (r, c)], "1")
-
-def raindrop_progress(f, frames):
-    """The arrow with a drop falling beside it."""
-    return blob(ARROW, [(8 + 2 * (f % 2), 10)], "L")
-
-def shovel_wait(f, frames):
-    """A spade biting into the sand and flicking it up, over and over."""
-    m = put(BLANK, [(r, c) for r in (10, 11) for c in range(N)], "L")
-    d = [0, 1, 2, 1][f]
-    m = blob(m, [(r - 1 + d, 9 - r // 2) for r in range(1, 6)], "D")
-    m = blob(m, [(r + d, c) for r in (6, 7, 8) for c in (5, 6, 7)], "O")
-    return put(m, [(4, 2), (3, 3)] if f == 3 else [], "L")
-
-def shovel_progress(f, frames):
-    """The arrow with a little sand flicked up beside it."""
-    return put(ARROW, [(10, 9), (10, 10), (10, 11)] + ([(8, 10)] if f % 2 else [(9, 11)]), "L")
-
-def can_wait(f, frames):
-    """A watering can tipped over a seedling, drops falling from its spout."""
-    m = box(BLANK, 3, 1, 7, 6, "0")
-    m = put(m, [(2, 2), (2, 3), (2, 4), (2, 5)], "O")
-    m = put(m, [(5, 7), (4, 8), (3, 9), (3, 10)], "O")
-    m = put(m, [(r, 10) for r in range(4 + f % 2, 9, 2)] + [(r, 11) for r in range(5 - f % 2, 9, 2)], "L")
-    return put(m, [(11, c) for c in range(8, 12)] + [(10, 10), (9, 10)] + ([(9, 9), (9, 11)] if f >= 2 else []), "4")
-
-def can_progress(f, frames):
-    """The arrow with drops falling beside it."""
-    return put(ARROW, [(8 + f % 2, 10), (10 + f % 2, 11)], "L")
-
-EGG = [(r, c) for r in range(1, 11) for c in range(N) if ((c - 5.5) / 3.6) ** 2 + ((r - 6.2) / 5.2) ** 2 <= 1]
-
-def egg_wait(f, frames):
-    """An egg that rocks, and a crack spreads across it."""
-    m = blob(BLANK, EGG, "L")
-    cracks = [[], [(5, 5), (6, 6)], [(5, 5), (6, 6), (5, 7), (6, 4)], [(5, 5), (6, 6), (5, 7), (6, 4), (6, 8), (5, 3)]][min(f, 3)]
-    m = put(m, cracks, "D")
-    return shift(m, [0, -1, 0, 1, 0][f % 5])
-
-def egg_progress(f, frames):
-    """The arrow with a small egg beside it, a crack showing and going."""
-    m = blob(ARROW, [(r, c) for r in (8, 9, 10) for c in (9, 10)], "L")
-    return put(m, [(9, 9)], "D") if f % 2 else m
-
-def spyglass_wait(f, frames):
-    """A spyglass drawn out a tube at a time, its lens catching the light, then closed up again."""
-    n = [1, 2, 3, 3, 2, 1][f]
-    tubes = [[(r, c) for r in range(3, 9) for c in range(0, 4)], [(r, c) for r in range(4, 8) for c in range(4, 8)],
-             [(r, c) for r in range(5, 7) for c in range(8, 12)]]
-    m = BLANK
-    for i in range(n):
-        m = blob(m, tubes[i], "A" if i % 2 == 0 else "D")
-    end = [3, 7, 11][n - 1]
-    return put(m, [(5, end), (6, end)] if f == 3 else [], "L")
-
-FISH = [(5, 4), (5, 5), (5, 6), (5, 7), (6, 3), (6, 4), (6, 5), (6, 6), (6, 7), (6, 8), (7, 4), (7, 5), (7, 6), (7, 7),
-        (5, 1), (6, 2), (7, 1), (4, 2), (8, 2)]
-
-def fish_wait(f, frames):
-    """A fish swims across, a bubble rising from it."""
-    m = shift(put(blob(BLANK, FISH, "0"), [(6, 7)], "O"), -6 + 3 * f)
-    b = 3 * f - 2
-    return put(m, [(3 - f % 2, b)] if 0 <= b < N else [], "D")
-
-def fish_progress(f, frames):
-    """The arrow with a small fish beside it, its tail flicking."""
-    return blob(ARROW, [(9, 10), (9, 11), (10, 10), (10, 11)] + ([(8, 9), (11, 9)] if f % 2 else [(9, 9), (10, 9)]), "0")
-
-def canoe_wait(f, frames):
-    """A canoe with a small sail rocking on the swell."""
-    lift = [0, 1, 0, -1][f % 4]
-    hull = [(7 + lift, c) for c in range(1, 11)] + [(8 + lift, c) for c in range(2, 10)]
-    m = blob(BLANK, hull, "A")
-    m = blob(m, [(r + lift, c) for r in range(2, 7) for c in range(6, 6 + (r - 1)) if c < 10], "L")
-    m = put(m, [(r + lift, 5) for r in range(1, 7)], "O")
-    return put(m, [(10 + (c + f) % 2, c) for c in range(N)], "D")
-
-def canoe_progress(f, frames):
-    """The arrow riding a little swell."""
-    return put(ARROW, [(11 - (c + f) % 2, c) for c in range(7, 12)], "D")
-
-def snowflake_wait(f, frames):
-    """A snowflake turning: its arms catch the light, upright and then crossed."""
-    plus = [(r, 5) for r in range(1, 11)] + [(r, 6) for r in range(1, 11)] + [(5, c) for c in range(1, 11)] + [(6, c) for c in range(1, 11)]
-    cross = [(i, i) for i in range(2, 10)] + [(i, 11 - i) for i in range(2, 10)]
-    ticks = [(2, 4), (2, 7), (9, 4), (9, 7), (4, 2), (7, 2), (4, 9), (7, 9)]
-    cells = [plus, plus + cross, cross + ticks, plus + cross][f % 4]
-    m = blob(BLANK, cells, "A")
-    return put(m, [(5, 5), (5, 6), (6, 5), (6, 6)], "L")
-
-def snowflake_progress(f, frames):
-    """The arrow with a small snowflake beside it, twinkling."""
-    return blob(ARROW, [(9, 10), (8, 10), (10, 10), (9, 9), (9, 11)] if f % 2 == 0 else [(9, 10), (8, 9), (8, 11), (10, 9), (10, 11)], "L")
-
-def donut_wait(f, frames):
-    """An iced donut with sprinkles, a bite out of it, then two, then half of it, then a fresh one."""
-    bites = [[], [(5.5, 11.5)], [(5.5, 11.5), (10, 9)], [(5.5, 11.5), (10, 9), (2, 9), (5.5, 8)]][f % 4]
-    m = BLANK
-    for r in range(N):
-        for c in range(N):
-            d = ((r - 5.5) ** 2 + (c - 5.5) ** 2) ** 0.5
-            if d > 5.9 or d < 1.5 or any((r - br) ** 2 + (c - bc) ** 2 < 6.5 for br, bc in bites):
-                continue
-            ch = "O" if d > 5.2 or d < 2.2 else "D" if d > 4.5 or r > 7 else ("1", "2", "3")[(r * 5 + c * 3) % 3] if (r * 7 + c) % 5 == 0 else "0"
-            m = put(m, [(r, c)], ch)
-    return m
-
-def donut_progress(f, frames):
-    """The arrow with a small donut beside it."""
-    m = put(ARROW, [(8, 9), (8, 10), (8, 11), (9, 9), (9, 11), (10, 9), (10, 10), (10, 11)], "0" if f % 2 == 0 else "D")
-    return put(m, [(9, 10)], ".")
-
-def pour_wait(f, frames):
-    """A coffee pot tipped over a mug, the coffee running in and rising."""
-    m = box(BLANK, 6, 0, 11, 6, "F", "A")
-    m = put(m, [(7, 7), (8, 8), (9, 8), (10, 7)], "A")
-    m = put(m, [(r, c) for r in range(11 - f, 11) for c in range(1, 6)], "D")
-    m = box(m, 0, 6, 3, 11, "F")
-    m = put(m, [(3, 5), (4, 4)], "O")
-    return put(m, [(r, 3) for r in range(5, 11 - f)], "D")
-
-def pour_progress(f, frames):
-    """The arrow with a small mug beside it, steaming."""
-    m = box(ARROW, 9, 8, 11, 11, "A")
-    return put(m, [(7 + f % 2, 9), (8 - f % 2, 10)], "D")
-
-def stapler_wait(f, frames):
-    """A stapler on the desk clacking down, a staple under it after each press."""
-    m = put(BLANK, [(r, c) for r in (10, 11) for c in range(0, 11)], "D")
-    m = put(m, [(11, c) for c in range(0, 11)], "O")
-    if f == 0:
-        m = blob(m, [(4 + (10 - c) // 4, c) for c in range(1, 11)] + [(5 + (10 - c) // 4, c) for c in range(1, 11)], "A")
-    else:
-        m = blob(m, [(r, c) for r in (7, 8) for c in range(1, 11)], "A")
-    m = put(m, [(9, 0), (8, 0), (9, 1)], "O")
-    return put(m, [(9, 7), (9, 8), (9, 9)], "L") if f == 2 else m
-
-def stapler_progress(f, frames):
-    """The arrow with a staple beside it."""
-    return put(ARROW, [(10, 9), (10, 10), (10, 11), (11, 9), (11, 11)] if f % 2 == 0 else [(10, 9), (10, 10), (10, 11)], "A")
-
-HEART = [(0, 0), (0, 2), (1, 0), (1, 1), (1, 2), (2, 1)]
-
-def hearts_wait(f, frames):
-    """Hearts float up from the bottom, one after another, each its own pink."""
-    m = BLANK
-    for i, (c, ch) in enumerate(((1, "A"), (5, "L"), (8, "A"))):
-        r = 9 - (f * 2 + i * 3) % 12
-        m = blob(m, [(r + dr, c + dc) for dr, dc in HEART if 0 <= r + dr < N], ch)
-    return m
-
-def hearts_progress(f, frames):
-    """The arrow with a small heart beside it, beating."""
-    return blob(ARROW, [(8 + dr, 9 + dc) for dr, dc in HEART] if f % 2 == 0 else [(9, 9), (9, 11), (10, 10)], "A")
-
-def sunrise_wait(f, frames):
-    """The sun coming up over the plain a step at a time, its rays out once it is up."""
-    m = put(BLANK, [(8, c) for c in range(N)], "O")
-    m = put(m, [(r, c) for r in (9, 10, 11) for c in range(N)], "D")
-    cy = 9 - 1.2 * f
-    m = put(m, [(r, c) for r in range(0, 8) for c in range(N) if ((r - cy) ** 2 + (c - 5.5) ** 2) ** 0.5 <= 3.6], "L")
-    return put(m, [(0, 5), (0, 6), (2, 1), (2, 10), (5, 0), (5, 11)], "A") if f == 4 else m
-
-def sunrise_progress(f, frames):
-    """The arrow with a small sun beside it, rising over a line."""
-    m = put(ARROW, [(11, c) for c in range(8, 12)], "O")
-    return put(m, [(10 - f % 2, 9), (10 - f % 2, 10), (9 - f % 2, 9), (9 - f % 2, 10)], "L")
-
-def rocket_wait(f, frames):
-    """A toy rocket on the pad, its engine firing, rattling as it waits to go."""
-    dc = [0, 1, 0, -1][f % 4]
-    body = [(r, c) for r in range(2, 8) for c in (4, 5, 6, 7)] + [(1, 5), (1, 6), (0, 5)]
-    m = blob(BLANK, body, "A")
-    m = put(m, [(3, 5), (3, 6)], "F")
-    m = blob(m, [(7, 3), (8, 3), (7, 8), (8, 8)], "D")
-    n = 2 + f % 2
-    m = put(m, [(8 + k, c) for k in range(n) for c in (5, 6)], "L")
-    m = put(m, [(8, 5), (8, 6)], "D")
-    return shift(m, dc)
-
-def rocket_progress(f, frames):
-    """The arrow with a little flame under it."""
-    return put(ARROW, [(11, 9), (11, 10)] + ([(10, 10)] if f % 2 else []), "L")
-
-def balloons_wait(f, frames):
-    """Three balloons on their strings, each bobbing at its own time."""
-    m = BLANK
-    for i, c in enumerate((1, 5, 9)):
-        y = [0, 1, 1, 0][(f + i) % 4]
-        m = put(m, [(r, (c + 1) if r < 9 else 5 + (c - 5) * (11 - r) // 4) for r in range(y + 4, 12)], "O")
-        m = blob(m, [(y + r, c + k) for r in range(0, 4) for k in (0, 1, 2) if not (r in (0, 3) and k != 1)], str(i))
-    return m
-
-def balloons_progress(f, frames):
-    """The arrow with a balloon beside it, bobbing."""
-    y = 7 + f % 2
-    m = put(ARROW, [(y + 3, 10), (y + 4, 10)], "O")
-    return blob(m, [(y, 10), (y + 1, 9), (y + 1, 10), (y + 1, 11), (y + 2, 10)], "0")
-
-def whisk_wait(f, frames):
-    """A whisk beating round in a copper bowl."""
-    m = put(BLANK, [(r, c) for r in range(8, 12) for c in range(N) if ((r - 7) ** 2 / 16 + (c - 5.5) ** 2 / 36) <= 1 and r >= 8], "D")
-    m = put(m, [(8, c) for c in range(0, 12)], "O")
-    lean = [-2, 0, 2, 0][f % 4]
-    handle = [(r, 5 + (lean * (6 - r)) // 6) for r in range(0, 5)]
-    loop = [(r, c + lean // 2) for r in range(5, 9) for c in (4, 7)] + [(9, 5 + lean // 2), (9, 6 + lean // 2)]
-    return blob(blob(m, handle, "A"), loop, "L")
-
-def whisk_progress(f, frames):
-    """The arrow with a little whisk beside it, tilting."""
-    return blob(ARROW, [(8, 10), (9, 10), (10, 9 + f % 2), (10, 11 - f % 2), (11, 10)], "L")
-
-def still(m):
-    return lambda f, n: m
-
-# per world: arrow, hand (grid, hotspot), text, wait and progress as (draw, frames, delay ms), and how it paints
-KITS = {
-    "blocks": dict(arrow=ARROW_WELL, text=(still(BEAM), 1, 0), wait=(blocks_wait, 8, 110),
-                   progress=(blocks_progress, 7, 200), shadow=True, lit=True),
-    "rain": dict(text=(rain_text, 2, 530), wait=(rain_wait, 10, 90), progress=(rain_progress, 2, 530)),
-    "overworld": dict(wait=(overworld_wait, 6, 120), progress=(overworld_progress, 2, 260), shadow=True),
-    "voxel": dict(wait=(voxel_wait, 6, 120), progress=(voxel_progress, 2, 300), shadow=True, lit=True),
-    "handheld": dict(hand=(MENU, (5.5, 5.5)), wait=(handheld_wait, 8, 130), progress=(handheld_progress, 2, 400)),
-    "maze": dict(wait=(maze_wait, 6, 140), progress=(maze_progress, 2, 280), shadow=True),
-    "rings": dict(wait=(rings_wait, 4, 90), progress=(rings_progress, 2, 180), shadow=True),
-    "cycle": dict(arrow=recolour(ARROW, "O", "A"), wait=(cycle_wait, 9, 60), progress=(cycle_progress, 8, 80)),
-    "neon": dict(arrow=recolour(ARROW, "F", "A"), wait=(neon_wait, 6, 100), progress=(neon_progress, 3, 160)),
-    "lab": dict(wait=(lab_wait, 6, 140), progress=(lab_progress, 2, 300)),
-    "flux": dict(wait=(flux_wait, 4, 260), progress=(flux_progress, 2, 120), shadow=True),
-    "stars": dict(wait=(stars_wait, 6, 80), progress=(stars_progress, 2, 300)),
-    "saber": dict(arrow=recolour(ARROW, "O", "A"), wait=(saber_wait, 8, 90), progress=(saber_progress, 2, 300), shadow=True),
-    "comm": dict(wait=(comm_wait, 6, 100), progress=(comm_progress, 2, 320)),
-    "towel": dict(wait=(towel_wait, 6, 120), progress=(towel_progress, 2, 300)),
-    "nest": dict(wait=(nest_wait, 5, 130), progress=(nest_progress, 2, 320), shadow=True),
-    "bulbs": dict(wait=(bulbs_wait, 5, 200), progress=(bulbs_progress, 4, 260)),
-    "candle": dict(wait=(candle_wait, 3, 160), progress=(candle_progress, 2, 220)),
-    "ghost": dict(wait=(ghost_wait, 4, 200), progress=(ghost_progress, 2, 360)),
-    "goo": dict(arrow=recolour(ARROW, "F", "A"), wait=(goo_wait, 7, 120), progress=(goo_progress, 2, 300)),
-    "pie": dict(wait=(pie_wait, 5, 240), progress=(pie_progress, 2, 300), shadow=True),
-    "wand": dict(wait=(wand_wait, 4, 180), progress=(wand_progress, 2, 300)),
-    "cauldron": dict(wait=(cauldron_wait, 6, 130), progress=(cauldron_progress, 2, 300), shadow=True),
-    "pipe": dict(wait=(pipe_wait, 4, 200), progress=(pipe_progress, 2, 320)),
-    "hourglass": dict(wait=(hourglass_wait, 5, 220), progress=(hourglass_progress, 2, 400)),
-    "compass": dict(wait=(compass_wait, 8, 90), progress=(compass_progress, 2, 300), shadow=True),
-    "lantern": dict(wait=(lantern_wait, 4, 200), progress=(lantern_progress, 2, 360)),
-    "raindrop": dict(wait=(raindrop_wait, 6, 150), progress=(raindrop_progress, 2, 300)),
-    "shovel": dict(wait=(shovel_wait, 4, 160), progress=(shovel_progress, 2, 300)),
-    "can": dict(wait=(can_wait, 4, 180), progress=(can_progress, 2, 260), shadow=True),
-    "egg": dict(wait=(egg_wait, 5, 200), progress=(egg_progress, 2, 360), shadow=True),
-    "spyglass": dict(wait=(spyglass_wait, 6, 150), progress=(still(put(ARROW, [(9, 9), (9, 10), (9, 11)], "A")), 1, 0), shadow=True),
-    "fish": dict(wait=(fish_wait, 6, 140), progress=(fish_progress, 2, 200)),
-    "canoe": dict(wait=(canoe_wait, 4, 220), progress=(canoe_progress, 2, 300)),
-    "snowflake": dict(wait=(snowflake_wait, 4, 200), progress=(snowflake_progress, 2, 360)),
-    "donut": dict(wait=(donut_wait, 4, 220), progress=(donut_progress, 2, 320), shadow=True),
-    "pour": dict(wait=(pour_wait, 5, 180), progress=(pour_progress, 2, 300)),
-    "stapler": dict(wait=(stapler_wait, 3, 160), progress=(stapler_progress, 2, 300)),
-    "hearts": dict(arrow=recolour(ARROW, "F", "L"), wait=(hearts_wait, 6, 130), progress=(hearts_progress, 2, 300)),
-    "sunrise": dict(wait=(sunrise_wait, 5, 220), progress=(sunrise_progress, 2, 360)),
-    "rocket": dict(wait=(rocket_wait, 4, 90), progress=(rocket_progress, 2, 160), shadow=True),
-    "balloons": dict(wait=(balloons_wait, 4, 220), progress=(balloons_progress, 2, 360)),
-    "whisk": dict(wait=(whisk_wait, 4, 110), progress=(whisk_progress, 2, 220)),
-    "scrap": dict(arrow=recolour(ARROW, "F", "0"), wait=(scrap_wait, 6, 170), progress=(scrap_progress, 2, 400), shadow=True),
-}
-
-def hexc(s):
-    return tuple(int(s[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
-
-def paint(m, c, k):
-    """Cells -> RGBA rows at k px a cell, plus one cell of room for the blocks' hard shadow."""
-    W = (N + 1) * k
-    px = [[(0, 0, 0, 0)] * W for _ in range(W)]
-    pal = {ch: hexc(c[ch]) for ch in "OFALD"}
-    kit = KITS[c["world"]]
-    pal.update({str(i): hexc(p) for i, p in enumerate(WORLD_PIECES.get(c["world"], PIECES))})
-    if kit.get("shadow"):
-        for r in range(N):
-            for col in range(N):
-                if m[r][col] != ".":
-                    for y in range(k):
-                        for x in range(k):
-                            px[(r + 1) * k + y][(col + 1) * k + x] = (0, 0, 0, 80)
-    for r in range(N):
-        for col in range(N):
-            ch = m[r][col]
-            if ch == ".":
-                continue
-            rgba = pal[ch]
-            for y in range(k):
-                v = rgba
-                if c.get("scan") and y == k - 1:  # the scanline, on the night screen only
-                    v = tuple(int(ch * 0.62) for ch in rgba[:3]) + (255,)
-                elif kit.get("lit") and ch in "0123456" and y == 0 and k >= 3:  # a lit top edge on pieces
-                    v = tuple(min(255, ch + 70) for ch in rgba[:3]) + (255,)
-                for x in range(k):
-                    px[r * k + y][col * k + x] = v
-    return W, W, [bytearray(b for p in row for b in (p[0], p[1], p[2], p[3])) for row in px]
-
-# (draw(f, frames), hotspot in cells, frames, delay ms, names); names as CURSORS above
-def pixel_cursors(world):
-    kit = KITS[world]
-    hand, hot = kit.get("hand", (HAND, (4.5, 0)))
-    text, tn, td = kit.get("text", (still(BEAM), 1, 0))
+def w_arrow(c):
+    return silhouette([
+        ("fill", '<path d="M6 3 V24.5 L11.2 19.7 L14.6 27.4 L18.3 25.8 L14.9 18.2 L21.8 18 Z"/>'),
+        ("over", f'<path d="M8.2 8.2 V17.6 L10.8 15.3 L15.6 15.2 Z" fill="{c["A"]}"/>'),
+    ], c)
+
+def w_hand(c):
+    return silhouette([
+        ("fill", '<rect x="10.5" y="3" width="4.4" height="15" rx="2.2"/>'),
+        ("fill", '<rect x="9" y="13" width="14" height="14" rx="4.5"/>'),
+        ("fill", '<rect x="14.6" y="11" width="3.8" height="8" rx="1.9"/>'),
+        ("fill", '<rect x="18" y="12" width="3.6" height="7" rx="1.8"/>'),
+        ("fill", '<rect x="21" y="13.6" width="3.2" height="6" rx="1.6"/>'),
+        ("fill", '<rect x="5" y="15.5" width="8" height="4.4" rx="2.2" transform="rotate(-20 11 18)"/>'),
+        ("over", f'<g stroke="{c["O"]}" stroke-width="0.9" stroke-linecap="round" fill="none">'
+                 '<path d="M14.8 13 V17"/><path d="M18.2 13.5 V17.5"/><path d="M21.3 15 V18"/></g>'),
+        ("over", f'<circle cx="12.7" cy="6" r="1.3" fill="{c["A"]}"/>'),
+    ], c)
+
+def w_ibeam(c, turn=0):
+    g = silhouette([
+        ("fill", '<rect x="14.6" y="5" width="2.8" height="22" rx="1"/>'),
+        ("fill", '<rect x="11" y="4" width="10" height="2.8" rx="1.4"/>'),
+        ("fill", '<rect x="11" y="25.2" width="10" height="2.8" rx="1.4"/>'),
+        ("over", f'<rect x="14.6" y="13.5" width="2.8" height="5" fill="{c["A"]}"/>'),
+    ], c)
+    return f'<g transform="rotate({turn} 16 16)">{g}</g>'
+
+def w_spinner(c, f, frames, pieces):
+    """Eight round beads in the world's colours, the lit one going round."""
+    out = ""
+    for i in range(8):
+        a = 2 * math.pi * i / 8 - math.pi / 2
+        x, y = 16 + 10 * math.cos(a), 16 + 10 * math.sin(a)
+        lead = (i - f * 8 // frames) % 8
+        r = 3.6 - 0.25 * lead
+        col = pieces[i % len(pieces)]
+        out += (f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r + OW:.2f}" fill="{c["O"]}"/>'
+                f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}" fill="{col}" opacity="{1 - 0.08 * lead:.2f}"/>')
+    return out
+
+def w_progress(c, f, frames, pieces):
+    return (f'<g transform="translate(6 3) scale(0.8) translate(-6 -3)">{w_arrow(c)}</g>'
+            f'<g transform="translate(16 15) scale(0.5)">{w_spinner(c, f, frames, pieces)}</g>')
+
+def w_double(c, turn=0, scale=1.0):
+    g = silhouette([
+        ("fill", '<path d="M3 16 L10 9.5 V22.5 Z"/>'),
+        ("fill", '<path d="M29 16 L22 9.5 V22.5 Z"/>'),
+        ("fill", '<rect x="8" y="14.2" width="16" height="3.6" rx="1.8"/>'),
+        ("over", f'<circle cx="16" cy="16" r="1.6" fill="{c["A"]}"/>'),
+    ], c)
+    return f'<g transform="rotate({turn} 16 16) translate(16 16) scale({scale}) translate(-16 -16)">{g}</g>'
+
+def w_move(c):
+    tips = "".join(f'<path d="M16 2 L21 8 H11 Z" transform="rotate({a} 16 16)"/>' for a in (0, 90, 180, 270))
+    return silhouette([
+        ("fill", tips),
+        ("fill", '<rect x="14.2" y="6" width="3.6" height="20" rx="1.8"/>'),
+        ("fill", '<rect x="6" y="14.2" width="20" height="3.6" rx="1.8"/>'),
+        ("over", f'<circle cx="16" cy="16" r="2.4" fill="{c["A"]}"/>'),
+    ], c)
+
+def w_open(c, held=False):
+    """Grab: an open hand, palm on; held, the fingers fold down."""
+    fingers = [(9.6, 6, 15), (13.4, 4.5, 16), (17.2, 5, 15.5), (21, 7.5, 13)] if not held else [(9.6, 12, 9), (13.4, 11, 10), (17.2, 11.5, 9.5), (21, 12.5, 8)]
+    parts = [("fill", f'<rect x="{x}" y="{y}" width="3.6" height="{h}" rx="1.8"/>') for x, y, h in fingers]
+    parts += [("fill", '<rect x="8.5" y="15" width="17" height="12.5" rx="5"/>'),
+              ("fill", '<rect x="4.5" y="15.5" width="7.5" height="4" rx="2" transform="rotate(35 8 17.5)"/>'),
+              ("over", f'<circle cx="17" cy="21.5" r="1.6" fill="{c["A"]}"/>')]
+    return silhouette(parts, c)
+
+def world_cursors(world):
+    pieces = WORLD_PIECES.get(world, PIECES)
     return [
-        (still(kit.get("arrow", ARROW)), (0, 0), 1, 0, CURSORS[0][3]),
-        (still(hand), hot, 1, 0, CURSORS[1][3]),
-        (text, (5.5, 6), tn, td, CURSORS[2][3]),
-        (lambda f, n: rot(text(f, n)), (6, 5.5), tn, td, CURSORS[3][3]),
-        (kit["wait"][0], (6, 6), kit["wait"][1], kit["wait"][2], CURSORS[4][3]),
-        (kit["progress"][0], (0, 0), kit["progress"][1], kit["progress"][2], CURSORS[5][3]),
-        (still(EW), (6, 6), 1, 0, CURSORS[6][3]),
-        (still(rot(EW)), (6, 6), 1, 0, CURSORS[7][3]),
-        (still(NWSE), (6, 6), 1, 0, CURSORS[8][3]),
-        (still(mirror(NWSE)), (6, 6), 1, 0, CURSORS[9][3]),
-        (still(MOVE), (6, 6), 1, 0, CURSORS[10][3]),
-        (still(OPEN), (6, 6), 1, 0, CURSORS[11][3]),
-        (still(FIST), (6, 6), 1, 0, CURSORS[12][3]),
+        (w_arrow, (6, 3), 1, CURSORS[0][3]),
+        (w_hand, (12.7, 3), 1, CURSORS[1][3]),
+        (w_ibeam, (16, 16), 1, CURSORS[2][3]),
+        (lambda c: w_ibeam(c, 90), (16, 16), 1, CURSORS[3][3]),
+        (lambda c, f, n: w_spinner(c, f, n, pieces), (16, 16), WAIT_FRAMES, CURSORS[4][3]),
+        (lambda c, f, n: w_progress(c, f, n, pieces), (6, 3), WAIT_FRAMES, CURSORS[5][3]),
+        (w_double, (16, 16), 1, CURSORS[6][3]),
+        (lambda c: w_double(c, 90), (16, 16), 1, CURSORS[7][3]),
+        (lambda c: w_double(c, 45, 0.85), (16, 16), 1, CURSORS[8][3]),
+        (lambda c: w_double(c, -45, 0.85), (16, 16), 1, CURSORS[9][3]),
+        (w_move, (16, 16), 1, CURSORS[10][3]),
+        (w_open, (16, 16), 1, CURSORS[11][3]),
+        (lambda c: w_open(c, True), (16, 16), 1, CURSORS[12][3]),
     ]
 
-def build_pixel(out):
-    for theme, c in PIXEL_THEMES.items():
+PIECES = ["#3cc6d8", "#f2c230", "#9b5de5", "#4cc26b", "#e5484d", "#3d6be0", "#f08a2c"]
+
+def build_worlds(out):
+    for theme, c in WORLD_THEMES.items():
         d = os.path.join(out, theme, "cursors")
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(out, theme, "index.theme"), "w") as f:
-            f.write(f"[Icon Theme]\nName={theme}\nComment=crema: drawn in code, cell by cell\nInherits=Bibata-Original-Amber\n")
-        for draw, (hx, hy), frames, delay, names in pixel_cursors(c["world"]):
+            f.write(f"[Icon Theme]\nName={theme}\nComment=crema: drawn in code\nInherits=Bibata-Original-Amber\n")
+        for draw, (hx, hy), frames, names in world_cursors(c["world"]):
             images = []
-            for size in PIXEL_SIZES:
-                k = size // N
+            for size in SIZES:
                 for fr in range(frames):
-                    w, h, rows = paint(draw(fr, frames), c, k)
-                    images.append((size, w, h, round(hx * k), round(hy * k), delay, argb(rows)))
+                    w, h, rows = render(svg(draw(c, fr, frames) if frames > 1 else draw(c)), size)
+                    images.append((size, w, h, round(hx * size / 32), round(hy * size / 32),
+                                   WAIT_DELAY if frames > 1 else 0, argb(rows)))
             with open(os.path.join(d, names[0]), "wb") as f:
                 f.write(xcursor(images))
             for alias in names[1:]:
@@ -1266,4 +503,4 @@ def build_pixel(out):
 
 if __name__ == "__main__":
     build(sys.argv[1])
-    build_pixel(sys.argv[1])
+    build_worlds(sys.argv[1])

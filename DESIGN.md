@@ -352,7 +352,9 @@ look, and the house look (`Prefs.cafeTheme` "") never changes. Theme switching i
   button stay a café; the save counts beans whatever a world calls them.
 - **Motion**: entries ≤ 280 ms on Theme tokens, exits ≤ 280 ms, a world's signature moves once per event and never loops;
   Less motion (`Theme.pace` 0) makes them instant.
-- **Cursors** (`cursors-crema/build.py`): `crema-<cursor>-latte|espresso`, every standard shape, painted cell by cell;
+- **Cursors** (`cursors-crema/build.py`): `crema-<cursor>-latte|espresso`, every standard shape, smooth (no pixel art) and
+  free of the café's objects: an arrow with an accent heart, a hand, an I-beam, a spinner of the world's piece colours,
+  double arrows and an open hand, in the world's palette;
   `Theme.applyCursor` sets them with `hyprctl setcursor` and restores the house cursor.
 - **Checks**: `dev/tests/props-test.js` lists every world's objects and every drawn shape outside the counter with how a
   world themes it (prop, glyph, world, palette); `glyph-test.js` that every named prop is drawn on the grid and every logo is colour layers; shots of every world, day and night, in
