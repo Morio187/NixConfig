@@ -3,7 +3,7 @@
 (house, the café themes, renowned and the 44 worlds), ticked from the evidence manifest
 dev/shots/review/evidence.tsv (look, kind, mode, file). --check fails when a QML file, a House guide item or
 a theme id is missing from the checklist, or when COVERAGE.md is out of date."""
-import json, os, re, subprocess, sys
+import json, math, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REVIEW = os.path.join(ROOT, "dev/shots/review")
@@ -64,7 +64,7 @@ def build():
         miss = [l for l in L if l not in have]
         cell = "all" if not miss else ("none" if not have else "missing: " + " ".join(miss))
         lines.append(f"| {name} | {' '.join(kinds)} | {len(have)}/{len(L)} | {cell} |")
-    pct = 100 * ticked / total if total else 0
+    pct = math.floor(1000 * ticked / total) / 10 if total else 0  # floored: a gap never reads as 100 %
     md = ["# Crema coverage", "",
           "Built by `dev/coverage.py` from `dev/coverage.txt` and `evidence.tsv`; `dev/coverage-check.sh` fails if a",
           "QML file, a House guide item or a theme is missing, or if this file is stale. A cell (row x look) is ticked",

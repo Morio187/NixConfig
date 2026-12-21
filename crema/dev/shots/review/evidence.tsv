@@ -1589,6 +1589,7 @@ earlgrey	osd	espresso	sheets/osd-espresso.webp
 earlgrey	osd	latte	sheets/osd-latte.webp
 earlgrey	pad	espresso	sheets/pad-espresso.webp
 earlgrey	pad	latte	sheets/pad-latte.webp
+earlgrey	rail	espresso	sheets/rail-espresso.webp
 earlgrey	rail	latte	sheets/rail-latte.webp
 earlgrey	session	espresso	sheets/session-espresso.webp
 earlgrey	session	latte	sheets/session-latte.webp
@@ -2137,6 +2138,7 @@ frontier	osd	latte	sheets/osd-latte.webp
 frontier	pad	espresso	sheets/pad-espresso.webp
 frontier	pad	latte	sheets/pad-latte.webp
 frontier	rail	espresso	sheets/rail-espresso.webp
+frontier	rail	latte	sheets/rail-latte.webp
 frontier	session	espresso	sheets/session-espresso.webp
 frontier	session	latte	sheets/session-latte.webp
 frontier	settings.about	espresso	sheets/settings.about-espresso.webp

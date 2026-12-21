@@ -688,14 +688,21 @@ Item {
     property real breath: 0
     readonly property bool watching: alive && awake && visible && !busy && !petting && !isNaN(watch) && !away && !Prefs.still
     readonly property real breathAmp: watching ? 0.5 : 1
-    SequentialAnimation on breath {
-        // asleep it breathes slow and deep; awake and watching, quicker and shallower
+    // asleep it breathes slow and deep; awake and watching, quicker and shallower. Stepped 15 times a second, not
+    // animated: the breath moves the cat by about half a pixel, so 15 steps look the same as 60 and the bar is
+    // redrawn a quarter as often (the breath ran all the time the cat slept: 8.6 % of a core at idle before)
+    property real breathAt: 0
+    Timer {
+        interval: 66
+        repeat: true
         running: root.sleeping || root.watching
-        loops: Animation.Infinite
-        onRunningChanged: if (!running) root.breath = 0
-        NumberAnimation { to: 1; duration: root.watching ? 900 : 1500; easing.type: Easing.InOutSine }
-        NumberAnimation { to: 0; duration: root.watching ? 1100 : 1900; easing.type: Easing.InOutSine }
-        PauseAnimation { duration: root.watching ? 300 : 700 }
+        onRunningChanged: if (!running) { root.breath = 0; root.breathAt = 0; }
+        onTriggered: {
+            const up = root.watching ? 900 : 1500, down = root.watching ? 1100 : 1900, rest = root.watching ? 300 : 700;
+            const t = (root.breathAt + interval) % (up + down + rest);
+            root.breathAt = t;
+            root.breath = t < up ? (1 - Math.cos(Math.PI * t / up)) / 2 : t < up + down ? (1 + Math.cos(Math.PI * (t - up) / down)) / 2 : 0;
+        }
     }
     // and it is never quite still: an ear twitches (sometimes twice), the tail's tip lifts, the head shifts on its paws
     Timer {
