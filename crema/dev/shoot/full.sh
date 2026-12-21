@@ -8,11 +8,12 @@ PAGES="wifi bt sound calendar orders grounds battery office wardrobe vantage scr
 TABS="tins quests collection sets trade accessories letters gifts backroom achievements themes profile"
 PANES="wifi bt sound display appearance keyboard pointer power storage privacy notifs apps time users about"
 ONLY=bar,notifs,launcher,control,club,settings,guide,session,cheat,dash,tables,barista,house,pad,catplace,lock,rail
-steps=(notify 'Build finished|nixos-rebuild switched to generation 412' wait 2 keep notif:notif
+steps=(notify 'Build finished|nixos-rebuild switched to generation 412' wait 5 keep notif:notif
        toggle launcher wait 3 keep launcher:launcher toggle launcher
        toggle control wait 3 keep office:office)
 for p in $PAGES; do steps+=(page "control|$p" wait 2 keep office:office.$p); done
 steps+=(close - wait 1)
+for m in ">:windows" ";:clip" "!:shell" "?:web" "/:pantry" "+:nix" "#:walls" "@:orders" "=:translate" "*:photos"; do steps+=(sign "${m%%:*}" wait 3 keep launcher:launcher.${m#*:} close - wait 1); done
 for t in $TABS; do steps+=(club $t wait 2 keep club:club.$t); done
 steps+=(close - wait 1)
 for p in $PANES; do steps+=(settings $p wait 2 keep settings:settings.$p); done

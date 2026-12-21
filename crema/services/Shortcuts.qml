@@ -111,6 +111,10 @@ Scope {
         function toggle(name: string): void {
             Svc.State.toggle(name);
         }
+        // the launcher opened on a menu sign ("> " windows, "; " clips, "/ " files …), as typing it would
+        function sign(s: string): void {
+            root.sign(s);
+        }
         function page(name: string, pg: string): void {
             Svc.State.show(name, pg);
         }

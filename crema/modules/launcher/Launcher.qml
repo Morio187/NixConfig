@@ -894,6 +894,7 @@ Scope {
                     width: parent.width - 2 * Theme.pad
                     anchors.horizontalCenter: parent.horizontalCenter
                     horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap // a long hint wraps in a wide face instead of eliding mid-sentence
                     text: {
                         const t = root.term.trim();
                         if (root.mode === "windows")
@@ -915,7 +916,8 @@ Scope {
                                 : !t ? "Describe a picture in ~/Pictures: “a cat on a sofa”."
                                 : photos.busy ? "Looking through the pictures…" : "No picture matches “" + t + "”.";
                         if (root.mode === "orders")
-                            return t ? "No ticket on the spike matches “" + t + "”." : "The spike is empty: no tickets yet.";
+                            return Theme.world.props ? (t ? "No notification matches “" + t + "”." : "No notifications yet.")
+                                : t ? "No ticket on the spike matches “" + t + "”." : "The spike is empty: no tickets yet.";
                         if (root.mode === "walls")
                             return wallProc.running ? "Looking through the postcards…" : root.wallList.length ? "No wallpaper is called “" + t + "”."
                                 : "No Wallpaper Engine items found. Subscribe to some in Steam first.";

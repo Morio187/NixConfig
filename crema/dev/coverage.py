@@ -85,7 +85,7 @@ def build():
 
 # café metaphors in visible copy; a world shows its own words (Theme.world.props ? world : café). The named café
 # features keep theirs: the counter game, the club, the barista, the guide and the café-cat's letters.
-CAFE = re.compile(r'(text|title|sub|label|placeholderText)\s*:.*"[^"]*\b(spike|coffee|Coffee|pastry|Stale beans|on the menu|getting cold)\b')
+CAFE = re.compile(r'(text|title|sub|label|placeholderText|return)\b.*"[^"]*\b(spike|coffee|Coffee|pastry|Stale beans|on the menu|getting cold)\b')
 CAFE_OK = ("modules/counter/", "modules/club/", "modules/barista/", "modules/guide/")
 
 
@@ -97,8 +97,10 @@ def cafe_copy():
                 rel = os.path.relpath(os.path.join(d, f), ROOT)
                 if not f.endswith(".qml") or rel.startswith(CAFE_OK):
                     continue
-                for n, l in enumerate(open(os.path.join(d, f)), 1):
-                    if CAFE.search(l) and "world.props" not in l:
+                lines = open(os.path.join(d, f)).read().split("\n")
+                for n, l in enumerate(lines, 1):
+                    # a world wording on the line or the one before it (a ternary split over two lines) counts
+                    if CAFE.search(l) and "world.props" not in l and "world.props" not in lines[n - 2]:
                         hits.append(f"{rel}:{n}")
     return hits
 
