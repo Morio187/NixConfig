@@ -10,8 +10,13 @@ const names = Object.keys(d).filter(n => !only.length || only.includes(n));
 function svg(p, mode, ink, ground) {
     const lw = 2;
     let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96"><rect width="24" height="24" fill="${ground}"/>`;
-    if (p.layers) { // a brand: flat colour layers, no outline (mono: every layer in the one ink, as a silhouette)
-        for (const [ld, lc] of p.layers) s += `<path d="${ld}" fill="${mode === "paint" ? lc : ink}" fill-rule="evenodd"/>`;
+    if (p.layers) { // a brand: flat colour layers; mono is a one-ink world's tint (AppIcon's MultiEffect colorization),
+        // which keeps each layer's lightness, so the inner marks stay
+        const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+        const tone = h => { const l = rgb(h).reduce((t, v, i) => t + v * [0.299, 0.587, 0.114][i], 0); // keep the layer's lightness
+            const k = rgb(ink), m = (Math.max(...k) + Math.min(...k)) / 2; // the ink's hue and chroma, moved to that lightness
+            return "#" + k.map(v => Math.round(255 * Math.max(0, Math.min(1, v - m + l))).toString(16).padStart(2, "0")).join(""); };
+        for (const [ld, lc] of p.layers) s += `<path d="${ld}" fill="${mode === "paint" ? lc : tone(lc)}" fill-rule="evenodd"/>`;
     } else if (mode === "paint") {
         s += `<path d="${p.body}" fill="${p.c}" fill-rule="evenodd"/>`;
         for (const [fd, fc] of p.fills || []) s += `<path d="${fd}" fill="${fc}" fill-rule="evenodd"/>`;
