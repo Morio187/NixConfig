@@ -26,7 +26,8 @@ ColumnLayout {
     Toggle {
         icon: "wb_twilight"
         title: "Follow the sun"
-        sub: `Latte at ${Theme.clockOf(Theme.sun[0])}, espresso at ${Theme.clockOf(Theme.sun[1])}`
+        // a world says it in its own light and dark words: "Day well from 08:14, night well from 15:53"
+        sub: root.world ? `${Theme.word("lightFrom", "Light from")} ${Theme.clockOf(Theme.sun[0])}, ${Theme.word("darkFrom", "Dark from").replace(/^./, c => c.toLowerCase())} ${Theme.clockOf(Theme.sun[1])}` : `Latte at ${Theme.clockOf(Theme.sun[0])}, espresso at ${Theme.clockOf(Theme.sun[1])}`
         on: Prefs.sun
         onFlip: v => Prefs.set("sun", v)
     }

@@ -17,7 +17,7 @@ def recipe(kind):
     """IPC steps that leave the kind on screen, and the window whose parts it keeps"""
     w, _, page = kind.partition(".")
     if w == "office":
-        return (["toggle", "control"] if not page else ["page", f"control|{page}"]) + ["wait", "5" if not page else "3", "keep", f"office:{kind}", "close", "-", "wait", "1"], "control"
+        return (["toggle", "control"] if not page else ["page", f"control|{page}"]) + ["wait", "5" if not page else ("5" if page == "office" else "3"), "keep", f"office:{kind}", "close", "-", "wait", "1"], "control"
     if w == "club":
         return ["club", page, "wait", "3", "keep", f"club:{kind}", "close", "-", "wait", "1"], "club"
     if w == "settings":

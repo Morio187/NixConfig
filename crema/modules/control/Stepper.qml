@@ -27,6 +27,10 @@ Row {
         horizontalAlignment: Text.AlignHCenter
         display: true
         text: st.text
+        // a wide world face (the pixel ones, caps) shrinks to fit rather than cut "15 MIN" short
+        fontSizeMode: Text.HorizontalFit
+        minimumPixelSize: 8
+        elide: Text.ElideNone
         font.weight: Font.Medium
         font.features: { "tnum": 1 }
     }

@@ -148,7 +148,7 @@ Scope {
                 highlightMoveDuration: Theme.anim.fast
                 preferredHighlightBegin: width / 2 - 100
                 preferredHighlightEnd: width / 2 + 100
-                highlightRangeMode: ListView.ApplyRange
+                highlightRangeMode: ListView.StrictlyEnforceRange // the worn card sits centred over the marker even at the shelf's ends (ApplyRange left the first card at the left border)
                 model: root.looks
                 // no try-on while browsing (the user): the look changes only on Enter
                 Keys.onReturnPressed: root.keep(currentIndex)
