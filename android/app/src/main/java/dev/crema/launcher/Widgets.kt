@@ -119,7 +119,7 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
                         }
                     } == null
                     if (!held) return@awaitEachGesture
-                    haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                    Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold")
                     onEdit(true)
                     var carrying = false
                     while (true) {
@@ -163,7 +163,7 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
                             val moved = at[0] + ch.position - start
                             val nw = if (dx != 0) (from.first + kotlin.math.round(dx * moved.x / cellW.toPx()).toInt()).coerceIn(c[2], columns) else live.first
                             val nh = if (dy != 0) (from.second + kotlin.math.round(dy * moved.y / cellH.toPx()).toInt()).coerceIn(c[3], 6) else live.second
-                            if ((nw to nh) != live) { live = nw to nh; haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove) }
+                            if ((nw to nh) != live) { live = nw to nh; Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick, "cell") }
                         }
                     }, contentAlignment = Alignment.Center) {
                     androidx.compose.foundation.layout.Box(Modifier.size(14.dp).background(p.accent, RoundedCornerShape(7.dp)).border(2.dp, p.accentInk, RoundedCornerShape(7.dp)))

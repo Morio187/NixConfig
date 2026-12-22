@@ -52,6 +52,12 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 |---|---|---|---|
 | Carry a dock app along the dock; a drawer app to an empty place; a dock app to Remove; a drawer app onto a full dock | it moves along; the empty place (outlined while carrying) takes it; Remove takes it off the dock; on a full dock the place's app goes to the last app page, never off home; the search keyboard goes when an app is lifted out of the drawer (`dockEditsAsThePixels`; the very first run straight after an emulator boot can miss a hold while the phone is still busy starting; the suite runs it warm and it passes) | pass | — |
 
+## Haptics
+
+| Interaction | Expected | Emulator | Pixel |
+|---|---|---|---|
+| A switch on and off, a scroller letter, a tab fling, a hold, the Remove zone reached, a drop | each answers with its own feel: ToggleOn/Off, SegmentFrequentTick, SegmentTick, LongPress, GestureThresholdActivate, Confirm (Reject for a drop on nothing); widget resize steps and edge page flips tick too (`hapticsMarkEachGesture`, through Haptics.heard; the phone's touch-feedback setting still rules) | pass | — |
+
 ## Drawer
 
 | Interaction | Expected | Emulator | Pixel |

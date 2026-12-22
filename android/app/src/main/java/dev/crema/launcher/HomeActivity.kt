@@ -79,6 +79,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -276,9 +277,11 @@ fun Home(apps: LauncherApps) {
     }
     // what a drop means (DragDrop.kt): onto an app a folder, onto a folder into it, onto a dock slot a swap, onto a grid
     // place a move there, onto Remove off home; from the drawer anywhere else onto the end of home
+    drag.onEnterRemove = { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureThresholdActivate, "remove") }
     drag.onDrop = drop@{ from, k, t ->
         android.util.Log.d("crema-drop", "$from -> ${t?.substringBefore(':')}") // where drops land, for the suite; never the app
-        haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+        // a drop that lands somewhere feels sure; one on nothing (and not from the drawer, whose apps then join the last page) is refused
+        Haptics.play(haptics, if (t != null || from == "drawer") androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm else androidx.compose.ui.hapticfeedback.HapticFeedbackType.Reject, if (t != null || from == "drawer") "drop" else "drop-nowhere")
         // a widget: onto Remove off home, onto an app page (anywhere on it) to that page
         if (k.startsWith("widget:")) {
             val id = k.removePrefix("widget:").toInt()
@@ -345,7 +348,7 @@ fun Home(apps: LauncherApps) {
             .pointerInput(Unit) { homeSwipes(drawer, carrying = { drag.dragging }, covered = { covered() }, onShade = { expandShade(ctx) }) }
             .pointerInput(Unit) { detectTapGestures(onTap = { editingWidget = null }, onLongPress = {
                 // under a widget the hold is the widget's own (its frame), not home's menu
-                if (covered() || drag.targets.any { (n, r) -> n.startsWith("widget:") && r.contains(it) }) return@detectTapGestures; haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                if (covered() || drag.targets.any { (n, r) -> n.startsWith("widget:") && r.contains(it) }) return@detectTapGestures; Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold")
                 menuAt = androidx.compose.ui.unit.IntOffset(it.x.toInt(), it.y.toInt()); homeMenu = true }) },
     ) {
         // home recedes as the drawer comes up: it fades and shrinks a little, as the Pixel Launcher's workspace does
@@ -370,7 +373,7 @@ fun Home(apps: LauncherApps) {
                         held = 0
                         val to = pager.currentPage + dir
                         if (to == pager.pageCount && appPages.last().isNotEmpty()) { savePages(appPages + listOf(emptyList())); delay(50) }
-                        if (to in 0 until pageCount) pager.animateScrollToPage(to)
+                        if (to in 0 until pageCount) { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick, "page"); pager.animateScrollToPage(to) }
                     }
                     delay(100)
                 }
@@ -632,7 +635,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
             .pointerInput(app, drag) {
                 tileGesture(
                     onTap = { apps.startMainActivity(app.componentName, app.user, null, null) },
-                    onHold = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); menu = true },
+                    onHold = { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold"); menu = true },
                     onLift = { at -> if (drag != null) { menu = false; onLifted(); drag.start(dragKey, source, at) } },
                     onCarry = { at -> drag?.move(at) },
                     onDrop = { drag?.finish() },
@@ -673,6 +676,8 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     val tabs = androidx.compose.foundation.pager.rememberPagerState { if (work != null) 2 else 1 }
     val tabScope = androidx.compose.runtime.rememberCoroutineScope()
     val paused by workPaused(work)
+    val tabFeel = androidx.compose.ui.platform.LocalHapticFeedback.current
+    LaunchedEffect(tabs) { androidx.compose.runtime.snapshotFlow { tabs.currentPage }.drop(1).collect { Haptics.play(tabFeel, androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick, "tab") } }
     fun tabList(t: Int) = if (work == null) all else all.filter { (it.user == me) == (t == 0) }
     // the laptop launcher's ranking idea: a name that starts with it, then a word that does, then anywhere
     val shown = remember(q, all, tabs.currentPage, work) {
@@ -782,9 +787,10 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
         item(key = "wall") {
             // on by default: picking a look also sets its wallpaper behind home and the lock screen
             var follows by remember { mutableStateOf(Walls.on(ctx)) }
+            val feel = androidx.compose.ui.platform.LocalHapticFeedback.current
             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Wallpaper follows the look", color = p.ink, fontFamily = current.world.ui, fontSize = 16.sp, modifier = Modifier.weight(1f))
-                androidx.compose.material3.Switch(follows, { follows = it; ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("wallFollows", it).putString("wallSet", "").apply() })
+                androidx.compose.material3.Switch(follows, { follows = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("wallFollows", it).putString("wallSet", "").apply() })
             }
         }
         items(looks, key = { it.id }) { l ->

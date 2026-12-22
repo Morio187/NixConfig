@@ -56,6 +56,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                  onRotate: () -> Unit, onPair: () -> Unit) {
     val ctx = LocalContext.current
     val p = look.palette(dark)
+    val feel = androidx.compose.ui.platform.LocalHapticFeedback.current
     val shape = RoundedCornerShape((12 * look.world.round).dp)
     val r = (20 * look.world.round).dp
     var hiddenList by remember { mutableStateOf(false) }
@@ -88,13 +89,13 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             item { Spacer(Modifier.height(16.dp)); title("Hidden apps"); Text("Hidden apps stay installed and keep working; they only leave the drawer and its search.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 16.dp)) }
             itemsIndexed(apps, key = { _, a -> key(a) }) { i, a ->
                 val k = key(a)
-                row(a.label.toString(), tag = "hide-$k", i = i, n = apps.size, onClick = { onHidden(if (k in hidden) hidden - k else hidden + k) }, lead = {
+                row(a.label.toString(), tag = "hide-$k", i = i, n = apps.size, onClick = { Haptics.toggle(feel, k !in hidden); onHidden(if (k in hidden) hidden - k else hidden + k) }, lead = {
                     // the app's glyph on the look's plate, as in the drawer
                     Box(Modifier.size(36.dp).background(p.sunken, RoundedCornerShape((10 * look.world.round).dp)), contentAlignment = Alignment.Center) {
                         glyph(a)?.let { Image(it, contentDescription = null, modifier = Modifier.size(22.dp), colorFilter = ColorFilter.tint(p.ink)) }
                     }
                 }) {
-                    Switch(k in hidden, { onHidden(if (it) hidden + k else hidden - k) }, colors = switchColors)
+                    Switch(k in hidden, { Haptics.toggle(feel, it); onHidden(if (it) hidden + k else hidden - k) }, colors = switchColors)
                 }
             }
             return@LazyColumn
@@ -113,7 +114,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         item {
             var rotate by remember { mutableStateOf(HomePrefs.rotates(ctx)) }
             row("Allow home screen rotation", "Home turns with the phone", i = 1, n = 2) {
-                Switch(rotate, { rotate = it; ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("rotate", it).commit(); onRotate() },
+                Switch(rotate, { rotate = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("rotate", it).commit(); onRotate() },
                     colors = switchColors, modifier = Modifier.testTag("rotate"))
             }
         }
@@ -122,7 +123,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             item {
                 var system by remember { mutableStateOf(SystemColors.on(ctx)) }
                 row("Phone colours follow the look", "The shade, Settings and other apps") {
-                    Switch(system, { system = it; SystemColors.switch(ctx, it, look) }, colors = switchColors, modifier = Modifier.testTag("system-colours"))
+                    Switch(system, { system = it; Haptics.toggle(feel, it); SystemColors.switch(ctx, it, look) }, colors = switchColors, modifier = Modifier.testTag("system-colours"))
                 }
             }
         }

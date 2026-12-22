@@ -72,7 +72,7 @@ fun FastScroller(grid: LazyGridState, labels: List<String>, look: Look, p: Palet
                     if (secs[i].first != letter) {
                         letter = secs[i].first
                         onHeld(secs[i].second until (secs.getOrNull(i + 1)?.second ?: labels.size))
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        Haptics.play(haptics, HapticFeedbackType.SegmentFrequentTick, "letter")
                         scope.launch { grid.scrollToItem(secs[i].second) }
                     }
                 }

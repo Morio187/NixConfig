@@ -27,8 +27,15 @@ class DragState {
     val targets = HashMap<String, Rect>()
     val dragging get() = key != null
 
-    fun start(k: String, source: String, at: Offset) { key = k; from = source; finger = at }
-    fun move(to: Offset) { finger = to }
+    var onEnterRemove: () -> Unit = {} // the Remove zone reached under the finger (a feel, in HomeActivity)
+    private var overRemove = false
+    fun start(k: String, source: String, at: Offset) { key = k; from = source; finger = at; overRemove = false }
+    fun move(to: Offset) {
+        finger = to
+        val over = targets["remove"]?.contains(to) == true
+        if (over && !overRemove) onEnterRemove()
+        overRemove = over
+    }
     fun end(): Pair<String, String?>? { // (what, the target under the finger) — then idle again
         val k = key ?: return null
         // the smallest target under the finger wins: a cell before the page area around it

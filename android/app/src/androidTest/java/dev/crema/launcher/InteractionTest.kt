@@ -407,6 +407,40 @@ class InteractionTest {
         }
     }
 
+    // every gesture answers with its feel (Haptics.kt): a switch, a letter on the scroller, a tab, a hold, the Remove
+    // zone reached, a drop. Heard through Haptics.heard: named feels only
+    @Test fun hapticsMarkEachGesture() {
+        val heard = mutableListOf<String>()
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        val dockBefore = prefs.getString("dock", null); val pagesBefore = prefs.getString("pages", null)
+        Haptics.heard = heard
+        try {
+            homeMenu("Home settings")
+            node("rotate").performClick(); rule.waitForIdle()
+            node("rotate").performClick(); rule.waitForIdle()
+            UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
+            rule.waitForIdle()
+            openDrawer()
+            node("scroller").performTouchInput { down(Offset(centerX, height * 0.5f)); up() }
+            rule.waitForIdle()
+            if (Work.user(ctx) != null) {
+                node("drawer-tabs").performTouchInput { swipeLeft(startX = right * 0.8f, endX = left + width * 0.2f, durationMillis = 150) }
+                rule.waitForIdle()
+                node("drawer-tabs").performTouchInput { swipeRight(startX = left + width * 0.2f, endX = right * 0.8f, durationMillis = 150) }
+                rule.waitForIdle()
+            }
+            UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
+            rule.waitForIdle()
+            carry(node("dock-0"), "remove")
+            val want = listOf("toggle-on", "toggle-off", "letter", "hold", "remove", "drop") + if (Work.user(ctx) != null) listOf("tab") else emptyList()
+            val got = synchronized(heard) { heard.toSet() }
+            assertTrue("missing ${want - got}", got.containsAll(want))
+        } finally {
+            Haptics.heard = null
+            prefs.edit().putString("dock", dockBefore).putString("pages", pagesBefore).putBoolean("rotate", false).commit()
+        }
+    }
+
     // hold the right edge and slide: a letter bubble follows the finger and the list jumps letter by letter
     // (interact.sh installs ~80 fake apps first, so the drawer runs several screens long like a real phone's)
     @Test fun fastScrollerJumpsByLetter() {
