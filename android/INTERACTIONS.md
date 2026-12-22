@@ -29,6 +29,14 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Swipe up anywhere | drawer follows the finger and opens (`drawerOpensScrollsAndClosesFromTheTop`) | pass | — |
 | Imported 7-page layout, folder open, back, home | no crash, no safe mode (`rehearse.sh`) | pass | — |
 
+## Widgets
+
+| Interaction | Expected | Emulator | Pixel |
+|---|---|---|---|
+| Hold a widget, drag the right handle 1.2 cells, then the bottom one | the frame and four handles show; the widget is a cell wider, then a row taller, snapped (`widgetHoldFramesItAndHandlesResizeByCells`; proof q18/widget-resize.webp) | pass | — |
+| Back while a widget is framed | the frame goes (`backLeavesTheWidgetFrame`) | pass | — |
+| Hold a widget and carry it onto Remove | it leaves home and its id is freed (`widgetCarriedToRemoveLeavesHome`) | pass | — |
+
 ## Drawer
 
 | Interaction | Expected | Emulator | Pixel |
@@ -40,5 +48,5 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 ## Still to automate
 
 Folders (open, scroll, rename with the keyboard, take out), drag and drop (to a page, to the dock, to a folder, to
-Remove, edge flip, new page), the app menu and its shortcuts, search with the keyboard, widgets placed and bound,
+Remove, edge flip, new page), a widget carried to another page, the app menu and its shortcuts, search with the keyboard,
 pairing, the cat, rotation. Settings, QR pairing, the cat's place and club/wardrobe/tins: n/a until built.

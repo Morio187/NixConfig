@@ -3,6 +3,7 @@ package dev.crema.launcher
 import android.content.Context
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
@@ -31,7 +32,7 @@ class InteractionTest {
         scenario = ActivityScenario.launch(HomeActivity::class.java)
         rule.waitForIdle()
     }
-    @After fun stop() { scenario.close() }
+    @After fun stop() { scenario.close(); Widgets.save(ctx, emptyList()) }
 
     private fun node(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true)
     private fun offset(tag: String) = node(tag).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
@@ -142,6 +143,73 @@ class InteractionTest {
         node("system-colours").performClick()
         rule.waitForIdle()
         assertEquals(mine, android.provider.Settings.Secure.getString(cr, SystemColors.KEY))
+    }
+
+    // a real widget on home's second page: a provider that needs no setup and resizes both ways (bind granted by interact.sh)
+    private fun placeWidget(): Int {
+        Widgets.init(ctx)
+        val mgr = android.appwidget.AppWidgetManager.getInstance(ctx)
+        val info = mgr.getInstalledProvidersForProfile(null).first { it.configure == null &&
+            it.resizeMode == (android.appwidget.AppWidgetProviderInfo.RESIZE_HORIZONTAL or android.appwidget.AppWidgetProviderInfo.RESIZE_VERTICAL) }
+        val id = Widgets.host.allocateAppWidgetId()
+        assertTrue("bound", mgr.bindAppWidgetIdIfAllowed(id, info.provider))
+        Widgets.save(ctx, listOf(Widgets.Spec(id, 0, 2, 2)))
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("pages", "").commit()
+        scenario.close(); scenario = ActivityScenario.launch(HomeActivity::class.java); rule.waitForIdle()
+        node("pager").performTouchInput { swipeLeft(startX = right * 0.8f, endX = left + width * 0.15f) }
+        rule.waitForIdle()
+        node("widget-$id").assertIsDisplayed()
+        return id
+    }
+    private fun spec(id: Int) = Widgets.specs(ctx).firstOrNull { it.id == id }
+    // proof frames for the review sheets: files/shots/<name>.png in the app's own storage (tools pull them)
+    private fun shot(name: String) {
+        val dir = java.io.File(ctx.filesDir, "shots").apply { mkdirs() }
+        InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+            ?.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, java.io.File(dir, "$name.png").outputStream())
+    }
+
+    @Test fun widgetHoldFramesItAndHandlesResizeByCells() {
+        val id = placeWidget()
+        node("widget-$id").performTouchInput { longClick(center) }
+        rule.waitForIdle()
+        node("handle-right").assertIsDisplayed()
+        shot("widget-framed")
+        // one and a half cells to the right: a whole cell more, snapped
+        val cell = node("pager").fetchSemanticsNode().size.width / 4f
+        node("handle-right").performTouchInput { down(center); moveBy(androidx.compose.ui.geometry.Offset(cell * 0.6f, 0f)); moveBy(androidx.compose.ui.geometry.Offset(cell * 0.6f, 0f)); up() }
+        rule.waitForIdle()
+        assertEquals(3, spec(id)!!.w)
+        // and a cell and a bit down: a row taller (shrinking stops at the provider's own minimum, often two rows)
+        val row = with(rule.density) { 98.dp.toPx() }
+        node("handle-bottom").performTouchInput { down(center); moveBy(androidx.compose.ui.geometry.Offset(0f, row * 0.6f)); moveBy(androidx.compose.ui.geometry.Offset(0f, row * 0.6f)); up() }
+        rule.waitForIdle()
+        assertEquals(3, spec(id)!!.h)
+        shot("widget-resized")
+    }
+
+    @Test fun backLeavesTheWidgetFrame() {
+        val id = placeWidget()
+        node("widget-$id").performTouchInput { longClick(center) }
+        rule.waitForIdle()
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
+        rule.waitForIdle()
+        node("handle-right").assertDoesNotExist()
+    }
+
+    @Test fun widgetCarriedToRemoveLeavesHome() {
+        val id = placeWidget()
+        // hold, then start carrying: the Remove zone shows across the top; then on into it and let go
+        node("widget-$id").performTouchInput { down(center); advanceEventTime(900); moveBy(androidx.compose.ui.geometry.Offset(0f, -60f)) }
+        rule.waitForIdle()
+        val zone = node("remove").fetchSemanticsNode().boundsInRoot.center
+        val at = node("widget-$id").fetchSemanticsNode().positionInRoot
+        node("widget-$id").performTouchInput {
+            repeat(10) { moveTo(androidx.compose.ui.geometry.Offset(center.x + (zone.x - at.x - center.x) * (it + 1) / 10f, center.y - 60f + (zone.y - at.y - center.y + 60f) * (it + 1) / 10f)) }
+            up()
+        }
+        rule.waitForIdle()
+        assertTrue("removed", spec(id) == null)
     }
 
     // run on its own by tools/interact.sh: the system's recolour arrives seconds later and would land in the next test

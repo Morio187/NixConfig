@@ -246,10 +246,12 @@ fun Home(apps: LauncherApps) {
     var widgetPicker by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     // saved: a new look's wallpaper recolours the system, which recreates home; what was open stays open
     var openFolder by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) } // its entry
-    var widgets by remember { mutableStateOf(Widgets.ids(ctx)) }
+    var widgets by remember { mutableStateOf(Widgets.specs(ctx)) }
+    var editingWidget by remember { mutableStateOf<Int?>(null) } // the widget framed for resizing
+    var shownPage by remember { mutableStateOf(0) } // the page on screen: a new widget goes there
     val radius = (14 * look.world.round).dp
     BackHandler(true) {} // back on bare home does nothing, as on the Pixel Launcher: never finish home (a new one would start)
-    BackHandler(drawer.open || picker || widgetPicker || openFolder != null) { drawer.to(0f); picker = false; widgetPicker = false; openFolder = null }
+    BackHandler(drawer.open || picker || widgetPicker || openFolder != null || editingWidget != null) { drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; editingWidget = null }
     val app = { k: String -> all.firstOrNull { key(it) == k } }
     val folders = pins.mapNotNull { Folder.of(it) }
     // an app on home goes into a folder (or a new one with the app next to it), or comes back out onto home
@@ -261,8 +263,17 @@ fun Home(apps: LauncherApps) {
     }
     // what a drop means (DragDrop.kt): onto an app a folder, onto a folder into it, onto a dock slot a swap, onto a grid
     // place a move there, onto Remove off home; from the drawer anywhere else onto the end of home
-    drag.onDrop = { from, k, t ->
+    drag.onDrop = drop@{ from, k, t ->
         haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+        // a widget: onto Remove off home, onto an app page (anywhere on it) to that page
+        if (k.startsWith("widget:")) {
+            val id = k.removePrefix("widget:").toInt()
+            val spec = widgets.firstOrNull { it.id == id }
+            if (t == "remove") Widgets.remove(ctx, id)
+            else if (spec != null && t != null && t.startsWith("cell:")) Widgets.update(ctx, spec.copy(page = t.removePrefix("cell:").substringBefore(":").toInt()))
+            widgets = Widgets.specs(ctx)
+            return@drop
+        }
         val isApp = Folder.of(k) == null
         // the carried entry leaves wherever it was: page 1, an app page or the dock (from the drawer it was nowhere)
         val p1 = pins.filter { it != k }.toMutableList()
@@ -309,14 +320,16 @@ fun Home(apps: LauncherApps) {
         else firstPage++
     }
     // a sheet over home (looks, widgets, a folder, pairing) owns the finger: its list scrolls, home's swipes wait
-    val covered = { picker || widgetPicker || openFolder != null || pairing }
+    val covered = { picker || widgetPicker || openFolder != null || pairing || editingWidget != null } // a framed widget's handles drag up and down
     Box(
         Modifier.fillMaxSize().testTag("home")
             .onSizeChanged { drawer.height = it.height.toFloat() }
             // up: the drawer follows the finger; down: the notification shade. Watched before the children (the pager,
             // the icons) and claimed once clearly vertical, so a swipe works from anywhere on home, over icons too
             .pointerInput(Unit) { homeSwipes(drawer, carrying = { drag.dragging }, covered = { covered() }, onShade = { expandShade(ctx) }) }
-            .pointerInput(Unit) { detectTapGestures(onLongPress = { if (covered()) return@detectTapGestures; haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+            .pointerInput(Unit) { detectTapGestures(onTap = { editingWidget = null }, onLongPress = {
+                // under a widget the hold is the widget's own (its frame), not home's menu
+                if (covered() || drag.targets.any { (n, r) -> n.startsWith("widget:") && r.contains(it) }) return@detectTapGestures; haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                 menuAt = androidx.compose.ui.unit.IntOffset(it.x.toInt(), it.y.toInt()); homeMenu = true }) },
     ) {
         // home recedes as the drawer comes up: it fades and shrinks a little, as the Pixel Launcher's workspace does
@@ -328,6 +341,7 @@ fun Home(apps: LauncherApps) {
             val pageCount by androidx.compose.runtime.rememberUpdatedState(1 + appPages.size) // the state keeps its first lambda
             val pager = androidx.compose.foundation.pager.rememberPagerState { pageCount }
             LaunchedEffect(firstPage) { if (firstPage > 0) pager.animateScrollToPage(0) }
+            LaunchedEffect(pager) { androidx.compose.runtime.snapshotFlow { pager.currentPage }.collect { shownPage = it; editingWidget = null } }
             // carrying an app to the screen's edge and holding it there turns the page; past the last, a new page opens
             val edge = with(androidx.compose.ui.platform.LocalDensity.current) { 36.dp.toPx() }
             val screenW = with(androidx.compose.ui.platform.LocalDensity.current) { androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp.toPx() }
@@ -375,7 +389,25 @@ fun Home(apps: LauncherApps) {
                             itemsIndexed(entries) { i, e -> cell(e, "grid:$i", "home") }
                         }
                 } else Column(Modifier.fillMaxSize().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (page == 1) widgets.forEach { id -> WidgetView(id, p, radius) { Widgets.remove(ctx, id); widgets = Widgets.ids(ctx) } }
+                    // this page's widgets, each its own number of grid cells, wrapping as the Pixel Launcher's do
+                    val mine = widgets.filter { it.page == page - 1 }
+                    if (mine.isNotEmpty()) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val cellW = maxWidth / columns
+                        androidx.compose.foundation.layout.FlowRow {
+                            mine.forEach { spec ->
+                                androidx.compose.runtime.key(spec.id) {
+                                    val t = "widget:${spec.id}"
+                                    androidx.compose.runtime.DisposableEffect(t) { onDispose { drag.targets.remove(t) } }
+                                    Column(Modifier.onGloballyPositioned { drag.targets[t] = it.boundsInWindow() }) {
+                                        WidgetView(spec, columns, cellW, 98.dp, look, p, radius, editingWidget == spec.id, drag,
+                                            onEdit = { on -> editingWidget = if (on) spec.id else null },
+                                            onResize = { Widgets.update(ctx, it); widgets = Widgets.specs(ctx) },
+                                            onRemove = { Widgets.remove(ctx, spec.id); widgets = Widgets.specs(ctx); editingWidget = null })
+                                    }
+                                }
+                            }
+                        }
+                    }
                     val list = appPages.getOrElse(page - 1) { emptyList() }.filter { it == "~" || Folder.of(it) != null || app(it) != null }
                     // a Pixel-like grid: 5 across, rows spread over the page; an empty page still takes a drop
                     Box(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { drag.targets["cell:${page - 1}:${list.size}"] = it.boundsInWindow() }) {
@@ -422,13 +454,20 @@ fun Home(apps: LauncherApps) {
         // while an app is carried: the Remove zone across the top, and the app itself under the finger
         if (drag.dragging) {
             if (drag.from != "drawer")
-                Box(Modifier.fillMaxWidth().safeDrawingPadding().padding(16.dp).height(56.dp)
+                Box(Modifier.testTag("remove").fillMaxWidth().safeDrawingPadding().padding(16.dp).height(56.dp)
                     .onGloballyPositioned { drag.targets["remove"] = it.boundsInWindow() }
                     .background(if (drag.targets["remove"]?.contains(drag.finger) == true) p["cherry"].copy(alpha = 0.85f) else p.glass, RoundedCornerShape(radius)),
                     contentAlignment = Alignment.Center) {
                     Text(look.world.word("remove", "Remove"), color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
                 }
             val carried = drag.key?.let { app(it) ?: Folder.of(it)?.keys?.firstOrNull()?.let(app) }
+            if (drag.key?.startsWith("widget:") == true) {
+                // a carried widget: a card of the look's glass under the finger
+                val half = with(androidx.compose.ui.platform.LocalDensity.current) { 60.dp.toPx() }
+                Box(Modifier.offset { androidx.compose.ui.unit.IntOffset((drag.finger.x - half).toInt(), (drag.finger.y - half).toInt()) }
+                    .graphicsLayer { shadowElevation = 12f }.size(120.dp, 90.dp)
+                    .background(p.raised, RoundedCornerShape((14 * look.world.round).dp)).border(2.dp, p.accent, RoundedCornerShape((14 * look.world.round).dp)))
+            }
             if (carried != null) {
                 val g = glyph(carried)
                 val half = with(androidx.compose.ui.platform.LocalDensity.current) { 30.dp.toPx() }
@@ -461,7 +500,7 @@ fun Home(apps: LauncherApps) {
         if (pairing) Pairing(look, p, radius) { ok -> pairing = false; if (ok) syncAsked.intValue++ }
         AnimatedVisibility(widgetPicker, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
             WidgetPicker(look, p) { id ->
-                if (id != null) { Widgets.save(ctx, Widgets.ids(ctx) + id); widgets = Widgets.ids(ctx) }
+                if (id != null) { Widgets.add(ctx, id, (shownPage - 1).coerceAtLeast(0)); widgets = Widgets.specs(ctx) }
                 widgetPicker = false
             }
         }
