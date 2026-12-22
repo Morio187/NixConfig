@@ -64,9 +64,14 @@ object Looks {
         val root = JSONObject(ctx.assets.open("looks.json").bufferedReader().use { it.readText() })
         val fontFiles = root.getJSONObject("fonts")
         val families = java.util.concurrent.ConcurrentHashMap<String, FontFamily>()
+        var warned = false
+        // a font file missing from the APK (assets/fonts is generated, not committed) must never stop home: Serif, logged once
         fun family(name: String): FontFamily = families.getOrPut(name) {
             if (!fontFiles.has(name)) FontFamily.Serif
-            else FontFamily(Typeface.createFromAsset(ctx.assets, fontFiles.getString(name)))
+            else try { FontFamily(Typeface.createFromAsset(ctx.assets, fontFiles.getString(name))) } catch (e: RuntimeException) {
+                if (!warned) { warned = true; android.util.Log.e("crema", "font missing from the APK, Serif instead: ${fontFiles.getString(name)}", e) }
+                FontFamily.Serif
+            }
         }
         fun palette(o: JSONObject) = Palette(o.keys().asSequence().associateWith { color(o.getString(it)) })
         Markers.load(root.getJSONObject("markers"))

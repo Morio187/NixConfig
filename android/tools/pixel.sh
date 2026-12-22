@@ -38,6 +38,12 @@ shot() { # out.png
 # after an update, Android 17 gives the home role back to crema only after a while (seen: over 30 s); pressing HOME in
 # that gap opens the system's home chooser, which is the user's to answer. Install, then wait until HOME is crema again
 update() { # apk
+    # every asset looks.json names must be in the APK (assets/fonts is generated: a build without it would not open)
+    env -u LD_LIBRARY_PATH python3 -I -c '
+import json, sys, zipfile
+z = zipfile.ZipFile(sys.argv[1]); n = set(z.namelist())
+miss = [f for f in json.loads(z.read("assets/looks.json"))["fonts"].values() if "assets/" + f not in n]
+sys.exit("not installing, missing from the APK: " + " ".join(miss)) if miss else None' "$1" || return 1
     $A install -r "$1" | tail -1
     for i in $(seq 1 90); do $A shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1 | grep -q crema && return 0; sleep 1; done
     echo "HOME is not crema after 90 s: leave the phone alone"; return 1
