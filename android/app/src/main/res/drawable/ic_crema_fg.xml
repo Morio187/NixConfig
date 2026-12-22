@@ -1,10 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- crema's mark: the laptop's hot cup (crema/components/CoffeeIcon.qml, cupHot), its 24-unit drawing scaled into the
-     adaptive icon's 66-unit safe zone -->
+<!-- crema's app mark: a porcelain cup of the house roast, a heart in its crema, on its saucer. Tones from the house
+     look (looks.json): latte surface, accent #784620, ink #3a271a; foreground, background and monochrome share one geometry -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <group android:translateX="28.2" android:translateY="26.7" android:scaleX="2.25" android:scaleY="2.25">
-        <path android:fillColor="#784620" android:pathData="M5 10h11v4A5 5 0 0 1 11 19h-1a5 5 0 0 1-5-5Z" />
-        <path android:strokeColor="#3a271a" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M16 11.5h1.2a2.2 2.2 0 0 1 0 4.4H16M3.5 21.5h15M8.5 2.8c-.9 1.1.9 2.1 0 3.4M12.5 2.8c-.9 1.1.9 2.1 0 3.4" />
+    <group android:pivotX="54" android:pivotY="56" android:scaleX="0.76" android:scaleY="0.76" android:translateY="-1.5">
+        <path android:pathData="M22,77.5 A32,8.5 0 1,0 86,77.5 A32,8.5 0 1,0 22,77.5 Z" android:fillColor="#2E1A0E" />
+        <path android:pathData="M22,75.5 A32,8.5 0 1,0 86,75.5 A32,8.5 0 1,0 22,75.5 Z" android:fillColor="#FBF7F1" />
+        <path android:pathData="M36,74.6 A18,4.2 0 1,0 72,74.6 A18,4.2 0 1,0 36,74.6 Z" android:fillColor="#E7DCCD" />
+        <path android:pathData="M71.5,53.5 C79.5,51.5 84,56 81.5,61.5 C79.5,65.5 74.5,66.5 69.5,65 L70.8,61.6 C74,62.6 77,62 78,59.8 C79.3,57 76.8,55.4 72.4,56.6 Z" android:fillColor="#EDE4D8" />
+        <path android:pathData="M31,50 C31,64.5 39,75 52,75 C65,75 73,64.5 73,50 Z" android:fillColor="#FBF7F1" />
+        <path android:pathData="M62,50 L73,50 C73,64.5 65,75 52,75 C59,73 64,64 62,50 Z" android:fillColor="#E7DCCD" />
+        <path android:pathData="M31,50 A21,6.5 0 1,0 73,50 A21,6.5 0 1,0 31,50 Z" android:fillColor="#F3ECE2" />
+        <path android:pathData="M33.6,50.6 A18.4,5.1 0 1,0 70.4,50.6 A18.4,5.1 0 1,0 33.6,50.6 Z" android:fillColor="#5A3218" />
+        <path android:pathData="M35.2,51 A16.8,4.4 0 1,0 68.8,51 A16.8,4.4 0 1,0 35.2,51 Z" android:fillColor="#B9783F" />
+        <path android:pathData="M52,54.2 C46.6,51.6 44.9,49.4 47.3,48.3 C49.2,47.5 51.1,48.4 52,49.8 C52.9,48.4 54.8,47.5 56.7,48.3 C59.1,49.4 57.4,51.6 52,54.2 Z" android:fillColor="#F7EBD9" />
+        <path android:pathData="M46,42.5 C43.5,39.5 48.5,37 46,33.5" android:strokeColor="#FFFFFF" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeAlpha="0.9" />
+        <path android:pathData="M57,42.5 C54.5,39.5 59.5,37 57,33.5" android:strokeColor="#FFFFFF" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeAlpha="0.9" />
     </group>
 </vector>
