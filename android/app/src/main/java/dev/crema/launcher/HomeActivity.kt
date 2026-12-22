@@ -93,7 +93,9 @@ class HomeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val apps = getSystemService(LauncherApps::class.java)
+        // the app's, not this Activity's: its change callback lives as long as the system holds it, and with this
+        // context it held every home the system recreated (a look's colours and wallpaper each do)
+        val apps = applicationContext.getSystemService(LauncherApps::class.java)
         Widgets.init(this) // before anything can return early: onStart starts its host in every mode
         // home must never crash-loop: two crashes within a minute and the next start opens a safe home instead
         val guard = getSharedPreferences("crema-guard", Context.MODE_PRIVATE)
@@ -712,7 +714,7 @@ object Icons {
     // tints at draw time, so looks share it. The folder's number goes up whenever glyphOf draws differently
     private var dir: java.io.File? = null
     private var pm: android.content.pm.PackageManager? = null
-    fun init(ctx: android.content.Context) { if (dir == null) { pm = ctx.packageManager; dir = java.io.File(ctx.filesDir, "glyphs1").apply { mkdirs() } } }
+    fun init(ctx: android.content.Context) { if (dir == null) { pm = ctx.applicationContext.packageManager; dir = java.io.File(ctx.filesDir, "glyphs1").apply { mkdirs() } } } // the app's: an Activity's PackageManager keeps that Activity
     private fun stem(a: LauncherActivityInfo) = "${a.componentName.packageName}_${a.componentName.className.hashCode().toUInt()}_${a.user.hashCode()}_"
     private fun file(a: LauncherActivityInfo): java.io.File? {
         val d = dir ?: return null

@@ -49,9 +49,10 @@ class Look(val id: String, val name: String, val about: String, val latte: Palet
 }
 
 object Looks {
-    @Volatile private var cache: List<Look>? = null
+    @Volatile internal var cache: List<Look>? = null // internal: a test starts it over
 
-    fun all(ctx: Context): List<Look> = cache ?: synchronized(this) { cache ?: load(ctx).also { cache = it } }
+    // the app's context: the looks live for the process, and their fonts load lazily with what load() captured
+    fun all(ctx: Context): List<Look> = cache ?: synchronized(this) { cache ?: load(ctx.applicationContext).also { cache = it } }
     fun byId(ctx: Context, id: String): Look = all(ctx).firstOrNull { it.id == id } ?: all(ctx).first()
 
     // #rrggbb or #aarrggbb, as Qt writes them

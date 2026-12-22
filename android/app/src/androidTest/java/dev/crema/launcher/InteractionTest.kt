@@ -929,6 +929,29 @@ class InteractionTest {
         assertEquals("one copy on this page: ${pages()}", 1, pages()[1].count { it == k[1] })
     }
 
+    // a home the system recreates (each look's new colours and wallpaper do) is let go: old ones were kept alive by
+    // Icons' PackageManager, LauncherApps' callback and the looks' lazy fonts, each taken from the Activity (heap dumps, 2026-12-22)
+    @Test fun aRecreatedHomeIsLetGo() {
+        val homes = java.util.Collections.synchronizedList(mutableListOf<java.lang.ref.WeakReference<android.app.Activity>>())
+        val app = ctx.applicationContext as android.app.Application
+        val cb = object : android.app.Application.ActivityLifecycleCallbacks {
+            override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) { if (a is HomeActivity) homes.add(java.lang.ref.WeakReference(a)) }
+            override fun onActivityStarted(a: android.app.Activity) {}; override fun onActivityResumed(a: android.app.Activity) {}
+            override fun onActivityPaused(a: android.app.Activity) {}; override fun onActivityStopped(a: android.app.Activity) {}
+            override fun onActivitySaveInstanceState(a: android.app.Activity, b: android.os.Bundle) {}; override fun onActivityDestroyed(a: android.app.Activity) {}
+        }
+        app.registerActivityLifecycleCallbacks(cb)
+        try {
+            Looks.cache = null // made again by a home this test watches (the looks live for the process)
+            relaunch()
+            repeat(3) { scenario.recreate(); rule.waitForIdle() }
+            fun kept() = homes.mapNotNull { it.get() }.count { it.isDestroyed }
+            val until = System.currentTimeMillis() + 20000
+            while (kept() > 0 && System.currentTimeMillis() < until) { Runtime.getRuntime().gc(); System.runFinalization(); Thread.sleep(500) }
+            assertEquals("destroyed homes still held", 0, kept())
+        } finally { app.unregisterActivityLifecycleCallbacks(cb) }
+    }
+
     @Test fun anAppLetGoOnAShortcutMovesThere() = keepingLayout {
         val (fakes, k) = fakeKeys()
         val dev = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())

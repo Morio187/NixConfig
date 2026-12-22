@@ -765,6 +765,17 @@ the club Collection's 60 px overflow, the cat's tilt facing and somersault. Them
 **Home's layout keeps what the user made, done 2026-12-22 (Queue 18, the peer's audit, group A):** each fix has a test that failed on the old code first (INTERACTIONS "Home's layout").
 - One `replace(entry, by, where)` edits an entry where it lives (page 1, or an app page). The app pages' menus, New folder and Add to folder, rename, Take out, the folder's own Remove from home (it was `{}`), and the folder or shortcut Remove from home all use it, so nothing lands on page 1 by mistake. An open folder follows its entry.
 - A drop takes the app only from where it came: page 1, the first copy on the app pages, the dock or its folder. From the drawer it takes nothing. A carry names the place it was taken from (`grid:i`, `cell:p:i`, counted as shown), so with the same app twice it takes the copy under the finger (`aCarryTakesTheCopyUnderTheFinger`, failed before). Found on the way: `Icons.prune` deleted an away app's glyph file but kept it in memory, so on its return it was never written again and every cold start after redrew it. Prune now drops it from memory too (`glyphsAreKeptOnDisk` sends an app away and back first; it failed before with 112 of 113).
+
+**Old homes are let go, done 2026-12-22 (Queue 18, look-switch memory):** with "Phone colours follow the look" and the look's wallpaper on, each switch makes the system recreate home, and the old homes stayed alive.
+- The Pixel's 12:46 release: about 545 MB during 19 quick switches, about 240 MB settled, Activities 3 at rest.
+- Heap dumps on the emulator (a small HPROF path finder, shortest strong path from the GC roots) found three holders, each a long-lived thing handed the Activity:
+  - `Icons.pm`, the Activity's PackageManager;
+  - `LauncherApps` taken from the Activity, whose app-change callback the system holds over Binder;
+  - `Looks.cache`, whose `World` fonts load lazily with the context `load()` captured.
+- All three now take the application context.
+- `aRecreatedHomeIsLetGo` recreates home 3 times and expects no destroyed home alive. It failed with 3 on the old code, and with 1 with only the looks' fix left out.
+- Emulator, 20 switches with both settings on: PSS peak 200 → 126 MB, settled 176 → 108 MB (+13 MB over start), Activities 3 → 1.
+- Not yet measured on the Pixel (needs an install): the settled numbers, and its Graphics row, which crept 89 → 110 MB while idle after the run (the emulator shows no Graphics with either GPU mode).
 - A shortcut as the target is a move, never a folder; the join ring stays off for shortcuts.
 - The dock keeps an entry whose app is away (disabled, or its profile paused). An app that comes back and is already in a folder is not added again.
 - A page that holds only a widget stays, and the widgets' pages follow when pages before them go.

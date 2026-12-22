@@ -1,0 +1,112 @@
+# crema for Android: every feature still to build or check
+
+From the user, Dec 22: "think of any features missing from that list, that are in the pixel launcher or in crema, add them to the list, no matter how minor, ALL features that can be made in any way".
+
+Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PARITY.md, without testing. So first check each line: already in the code → test it and mark it in PARITY.md; stock behaviour → compare it with the user's Pixel (Android 17) before building. Every line ends up as a PARITY.md row. None is dropped silently: one that can't be built gets the reason.
+(P) = needs a permission or special access the user grants. Ask at first use, and home must work without it.
+
+## 0. In the code, but PARITY.md says "not built": test and correct the rows
+- [ ] Widget resize, move, remove, reconfigure (Widgets.kt)
+- [ ] Hidden apps, grid of 4 or 5 columns, home settings (Settings.kt)
+- [ ] Fast scroller (Scroller.kt)
+- [ ] Search for contacts (P), settings and the web (Search.kt)
+- [ ] Sounds beyond the purr (Sounds.kt)
+
+## 1. Pixel Launcher: home
+- [ ] Widgets: drag from the picker to an exact cell, search in the picker, suggested widgets, stacking, themed corners and colours
+- [ ] Widgets next to apps on the same page; apps and widgets move aside while one is carried over them
+- [ ] Pinned widget requests from other apps
+- [ ] Search bar on home (page 1 stays as it is: only as an option or from page 2 on)
+- [ ] Suggested apps in the dock and at the top of the drawer, from use on the phone (P: usage access); "don't suggest this app"
+- [ ] Undo after removing an app or widget
+- [ ] Remove and uninstall targets while carrying; carry several apps at once
+- [ ] Reorder, add and delete whole pages; lock the layout; add new apps to home automatically (option)
+- [ ] Folders: reorder inside, several pages, suggested name, dots on the folder, drag out
+- [ ] Back up, restore and reset the layout; keep it across a reinstall
+- [ ] Grid sizes incl. smaller ones, icon size, icon shape, labels on/off, long labels
+- [ ] Clock icon with moving hands, calendar icon with today's date
+- [ ] Icon while an app installs, updates or is archived (progress, dimmed, tap to restore)
+- [ ] Badges for work, cloned and instant apps
+- [ ] Long-press menu: wallpaper and style, widgets, all apps list, home settings
+- [ ] Material You palette from the wallpaper, as an option for the house look
+- [ ] Wallpaper: own photo, crop, scroll with pages, zoom while the drawer opens, dimming, separate lock wallpaper
+- [ ] Landscape, split screen, large text, display size, right-to-left, reduced motion, high contrast
+- [ ] TalkBack: labels, custom actions to move apps and widgets; keyboard and switch access
+- [ ] App language and German texts
+
+## 2. Pixel Launcher: At a Glance (what public data allows)
+- [ ] Tap targets: date → calendar, weather → forecast, event → the event
+- [ ] Next alarm, timer, battery of phone and Bluetooth devices, charging time
+- [ ] Rain soon, weather warnings, sunrise and sunset, air quality
+- [ ] Now playing, commute, birthdays (P), upcoming event countdown, flashlight left on
+- [ ] Settings: choose what it shows
+
+## 3. Pixel Launcher: gestures and motion
+- [ ] App opens out of its icon and shrinks back where Android allows it (ActivityOptions; not the system's swipe-home part)
+- [ ] Swipe down for notifications or search (choice); two fingers for quick settings
+- [ ] Double tap to sleep (P: accessibility service; locks without breaking fingerprint unlock)
+- [ ] Swipe up twice or hold in the drawer: keyboard straight away (option)
+- [ ] Icon press, folder open, page edge, drop, unlock and drawer motion, each with its haptic
+- [ ] Left-most page: a feed substitute of crema's own (Google's Discover feed isn't open to other launchers; confirm)
+
+## 4. Pixel Launcher: drawer and search
+- [ ] Suggested row, recent searches, best match opens with Enter
+- [ ] App shortcuts in results, typo tolerance, search by category, Play Store search for an app not installed
+- [ ] Search: contacts with call and message buttons (P), calendar events (P), files and photos (P), web suggestions (sends typed text to a search engine: ask the user first, off until then)
+- [ ] Voice search and Google Lens buttons, opening the installed apps
+- [ ] Private space tab, lock and unlock (Android's launcher role allows it; confirm)
+- [ ] Work tab: pause, resume, work-only search results
+- [ ] Sort by name, use or install date; new-app marker; drawer folders
+- [ ] Bulk uninstall, app size, install date, force "app info"
+
+## 5. crema: bar, glance and system
+- [ ] Mug battery, pressure gauge (memory, processor, storage), charger splash, battery and charging report
+- [ ] Specials board: media title, cover, progress and controls (P: notification access)
+- [ ] Split-flap clock, forecast board, weather on the glass (rain, snow, fog, storm)
+- [ ] Brew timer, bar cup, live cup
+- [ ] Commute (BVG), Mensa menu, calendar page, coffee level
+- [ ] Screen time (P: usage access), night light by the hour, wallpaper follows the day, battery-saving rest
+- [ ] crema's volume and brightness sheet inside home (P for brightness), quick toggles that Android lets apps change, panels for the rest
+- [ ] Order tickets: notifications inside home, stubs, reply, clear, do not disturb (P)
+- [ ] Quick-settings tile and widgets from crema: cat, clock, weather, music, glance
+
+## 6. crema: launcher signs
+- [ ] Sums, unit and currency conversions, time zones, dates
+- [ ] Settings by name, web, files, wallpapers, windows' equivalent: recent apps by use (P)
+- [ ] Translator, dictation, photo search, clipboard (only what Android lets a launcher read), emoji
+- [ ] House blends (several apps or actions at once), pastry case, taste spoon, past tickets
+- [ ] Ask the barista, only through a service the user has chosen
+
+## 7. crema: cat and its place
+- [ ] The cat on the dock walking the whole width, jumping between icons, reacting to touches, music, notifications, charging, weather, time and season
+- [ ] Moves that need the bar, adapted to the phone; second cat, visitors, window walk
+- [ ] Furniture, toys to fling, gifts, leaves and drops; put toys away
+- [ ] Everything it does counts for the club
+- [ ] Moon, holidays and birthday events; the cat as a live wallpaper
+
+## 8. crema: club, wardrobe and counter
+- [ ] Buy and open tins with the reveal, haul and skip; trade, trade in, sell, roast
+- [ ] Wishlist, sets, accessories, shiny skins, furniture and theme shop
+- [ ] Quests, today's order, daily and weekly streaks, letters, gifts, diary, postcards, back room, loyalty card, badges
+- [ ] Achievement toasts, profile, statistics, morning menu
+- [ ] The counter coffee game with its customers, perks and earnings
+- [ ] Napkin (notes), order spike (to-dos), order pad, barista modes (focus, big order)
+
+## 9. crema: look and sound
+- [ ] Every look's own drawer, folders, menus, sheets, page markers, cursor and haptics
+- [ ] Look selector with search, favourites, random look, look by time of day
+- [ ] The pour and the drain when the look changes, steam, drips, seasonal decor
+- [ ] All laptop sound groups with their own volume and switches; silent mode respected
+- [ ] "Less motion" switch
+- [ ] Screensaver (DreamService) with the café, and a lock-screen wallpaper to match
+- [ ] House guide on the phone, covering every phone feature
+
+## 10. Phone and laptop together
+- [ ] Sync beans, tins, stats, quests, wardrobe, furniture, napkin and orders (desktop session does the sync core)
+- [ ] Ring the phone or laptop, battery of the other device, send text, links and files, shared clipboard on request
+- [ ] Media control of the laptop, notes left at the lock screen
+- [ ] Clear sync status, last sync, unpair, new device, offline changes kept
+
+## 11. Not possible for an outside launcher (keep these rows, with the reason)
+- Recents screen, swipe-home animation into icons, back gesture and gesture bar, restyling Android's shade or lock screen (needs root), Google's own At a Glance data
+- From the shell without a phone counterpart: tiling, ticket rail, hot corners, screen ruler, magnifier, click rings, keyboard layout tag, system tray, Nixpkgs search, sorting the laptop's downloads. Look for a sensible phone version before writing one off.

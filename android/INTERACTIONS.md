@@ -51,6 +51,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 |---|---|---|---|
 | On an app page: New folder, rename, Remove from home inside a folder, Take out of folder, Remove from home | each acts on that page, in that place; page 1 is never touched (`anAppPagesMenusActOnThatPage`; failed before: New folder put a folder on page 1) | pass | — |
 | An app from the drawer onto page 1 while it is also on page 2; then moved along page 1 | page 2 keeps its copy both times (`carryingOneCopyLeavesTheOthers`; failed before: page 2's copy became a gap) | pass | — |
+| Home recreated 3 times (each look's colours and wallpaper do), then GC | no destroyed home stays alive (`aRecreatedHomeIsLetGo`; failed before: 3 held, by Icons' PackageManager, LauncherApps' callback and the looks' lazy fonts) | pass | — |
 | An app away (disabled) and back while home is up | its glyph file is written again (`glyphsAreKeptOnDisk`; failed before: 112 of 113 files, memory still held it) | pass | — |
 | The same app on two app pages; the second copy moved along its page | the copy under the finger moves; the other page keeps its own (`aCarryTakesTheCopyUnderTheFinger`; failed before: the first copy became a gap, the moved page held two) | pass | — |
 | An app let go on a pinned shortcut's middle | it moves to that place; no folder is made of a shortcut (`anAppLetGoOnAShortcutMovesThere`; failed before: a folder held the shortcut) | pass | — |
