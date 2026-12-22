@@ -627,13 +627,26 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             }.sortedBy { it.first }.map { it.second }
         }
     }
+    val ctx = LocalContext.current
+    // contacts are read only once the user allows it (the system's own dialog, from the row that asks)
+    var canContacts by remember { mutableStateOf(Search.canReadContacts(ctx)) }
+    val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { canContacts = it }
+    val people by androidx.compose.runtime.produceState(emptyList<Pair<String, android.net.Uri>>(), q, canContacts) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Search.contacts(ctx, q) }
+    }
     Column(Modifier.fillMaxSize().background(p.surface).safeDrawingPadding().padding(16.dp)) {
         BasicTextField(
             q, { q = it },
             singleLine = true,
+            // the keyboard's search key opens the top app, else searches the web, as the Pixel's drawer does
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+            keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = {
+                val top = shown.firstOrNull()
+                if (q.isNotBlank() && top != null) apps.startMainActivity(top.componentName, top.user, null, null) else if (q.isNotBlank()) Search.web(ctx, q.trim())
+            }),
             textStyle = TextStyle(color = p.ink, fontFamily = look.world.ui, fontSize = 18.sp),
             cursorBrush = SolidColor(p.accent),
-            modifier = Modifier.fillMaxWidth().background(p.sunken, RoundedCornerShape(radius)).padding(14.dp),
+            modifier = Modifier.fillMaxWidth().testTag("drawer-search").background(p.sunken, RoundedCornerShape(radius)).padding(14.dp),
             decorationBox = { inner -> if (q.isEmpty()) Text(look.world.word("search", "Search apps"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 18.sp); inner() },
         )
         Spacer(Modifier.height(16.dp))
@@ -644,6 +657,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
                 Tile(a, apps, look, p, label = true, pinned = pinned(a), drag = drag, dragKey = a.componentName.flattenToString() + "#" + a.user.hashCode(),
                     source = "drawer", onLifted = { motion.to(0f) }) { onPin(a) }
             }
+            searchResults(ctx, q, people, look, p, radius) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
         }
     }
 }

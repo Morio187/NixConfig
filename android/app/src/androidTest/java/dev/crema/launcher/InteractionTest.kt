@@ -254,6 +254,31 @@ class InteractionTest {
         scenario.onActivity { assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, it.requestedOrientation) }
     }
 
+    private fun openDrawer() {
+        node("home").performTouchInput { swipeUp(startY = bottom * 0.85f, endY = top + height * 0.3f, durationMillis = 200) }
+        rule.waitForIdle()
+    }
+
+    @Test fun drawerSearchFindsSettingsPagesAndTheWeb() {
+        openDrawer()
+        node("drawer-search").performTextInput("wifi")
+        rule.waitForIdle()
+        node("setting-Wi-Fi").assertExists()
+        node("web").assertExists()
+        // contacts stay unread until the user allows it: the row that asks is there instead (interact.sh revokes it)
+        node("ask-contacts").assertExists()
+        shot("search")
+    }
+
+    @Test fun searchKeyOpensTheTopApp() {
+        openDrawer()
+        node("drawer-search").performTextInput("settin")
+        node("drawer-search").performImeAction()
+        val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        d.wait(androidx.test.uiautomator.Until.hasObject(androidx.test.uiautomator.By.pkg("com.android.settings").depth(0)), 8000)
+        assertEquals("com.android.settings", d.currentPackageName)
+    }
+
     // run on its own by tools/interact.sh: the system's recolour arrives seconds later and would land in the next test
     @Test fun pickerWorksAfterAWallpaperRecolour() {
         ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("wallFollows", true).commit()

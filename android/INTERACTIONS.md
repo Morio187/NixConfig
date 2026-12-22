@@ -53,9 +53,11 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Fling the grid up / down | grid scrolls (`drawerOpensScrollsAndClosesFromTheTop`) | pass | — |
 | Drag down from the top of the grid | drawer closes (same test) | pass | — |
 | Back | drawer closes (`backClosesDrawer`) | pass | — |
+| Type "wifi" | the Wi-Fi Settings page, "Search the web", and a row asking for contacts; nothing is read before the user allows it (`drawerSearchFindsSettingsPagesAndTheWeb`) | pass | — |
+| Type, then the keyboard's search key | the top app opens (`searchKeyOpensTheTopApp`) | pass | — |
 
 ## Still to automate
 
 Folders (open, scroll, rename with the keyboard, take out), drag and drop (to a page, to the dock, to a folder, to
-Remove, edge flip, new page), a widget carried to another page, the app menu and its shortcuts, search with the keyboard,
-pairing, the cat, rotation. Settings, QR pairing, the cat's place and club/wardrobe/tins: n/a until built.
+Remove, edge flip, new page), a widget carried to another page, the app menu and its shortcuts, a contact result
+(needs the permission dialog), pairing, the cat, rotation. Settings, QR pairing, the cat's place and club/wardrobe/tins: n/a until built.

@@ -8,6 +8,7 @@ $A install -r app/build/outputs/apk/debug/app-debug.apk | grep -q Success
 $A install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk | grep -q Success
 # the stock launcher is home while the suite runs: a closed test's activity is not relaunched as home under the next
 $A shell appwidget grantbind --package $P --user 0 # binding a widget without the dialog, for the widget rows
+$A shell pm revoke $P android.permission.READ_CONTACTS 2>/dev/null || true # search asks for contacts first
 $A shell pm grant $P android.permission.WRITE_SECURE_SETTINGS # the user's one-time grant (README), on the emulator
 $A shell cmd package set-home-activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity >/dev/null
 R=$P.test/androidx.test.runner.AndroidJUnitRunner; T=$P.InteractionTest
