@@ -27,7 +27,7 @@ object Glyph {
             if (top < 0.08f) return null // one colour throughout: nothing to read
             val lo = 0.05f; val hi = max(top * 0.6f, lo + 0.02f)
             for (i in 0 until n) ink[i] = (((d[i] - lo) / (hi - lo)).coerceIn(0f, 1f) * (px[i] ushr 24)).toInt()
-            kind = "tonal"
+            kind = if (busy(d, top)) { posterize(ink); "art" } else "tonal"
         }
         // crop to the mark, centred in a square
         var x0 = w; var y0 = h; var x1 = -1; var y1 = -1; var sum = 0L
@@ -42,6 +42,23 @@ object Glyph {
             if (sx in 0 until w && sy in 0 until h) out[y * side + x] = ink[sy * w + sx]
         }
         return Ink(out, side, kind)
+    }
+
+    // a painting rather than a mark: a mark's colours sit at its fill or far from it (only its edges between); a
+    // painting's spread across. Busy when over 45 % of what is not fill lies in the middle half
+    private fun busy(d: FloatArray, top: Float): Boolean {
+        val on = d.count { it > top * 0.1f }
+        return on > 0 && d.count { it > top * 0.25f && it < top * 0.75f } > on * 0.45f
+    }
+    // a painting as two tones, cut at Otsu's level: the shapes of the art without its noise
+    private fun posterize(ink: IntArray) {
+        val h = IntArray(256); for (a in ink) h[a]++
+        val total = ink.size; val sumAll = (0..255).sumOf { it.toLong() * h[it] }
+        var wB = 0; var sumB = 0L; var best = -1.0; var cut = 128
+        for (t in 0..255) { wB += h[t]; if (wB == 0) continue; val wF = total - wB; if (wF == 0) break
+            sumB += t.toLong() * h[t]; val mB = sumB.toDouble() / wB; val mF = (sumAll - sumB).toDouble() / wF
+            val v = wB.toDouble() * wF * (mB - mF) * (mB - mF); if (v > best) { best = v; cut = t } }
+        for (i in ink.indices) ink[i] = if (ink[i] > cut) 255 else 0
     }
 
     // the icon's fill: the most common colour among its solid pixels (4 bits a channel), averaged

@@ -15,7 +15,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Widget picker: drag up, drag down | list scrolls both ways (`widgetPickerScrolls`) | pass | — |
 | Looks picker: back | picker closes (`backClosesLooksPicker`) | pass | pass |
 | Looks picker: home gesture | picker closes (`homeGestureClosesLooksPicker`) | pass | — |
-| Pick a look whose wallpaper recolours the system, then open the picker again | the system recreates home; the picker still opens (`pickerWorksAfterAWallpaperRecolour`, its own run) | pass | — |
+| Pick a look whose wallpaper recolours the system, then open the picker again | the system recreates home; the picker still opens (`pickerWorksAfterAWallpaperRecolour`, its own run, one retry: the harness can hang on the recreate) | pass | — |
 | Pick every look once | the look applies and is saved, no crash (`everyLookPicks`) | pass | — |
 
 ## Home

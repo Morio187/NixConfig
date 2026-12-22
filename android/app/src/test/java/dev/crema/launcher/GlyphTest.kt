@@ -33,4 +33,14 @@ class GlyphTest {
     @Test fun aSpeckIsNotAMark() {
         assertNull(Glyph.of(icon(0, 0xFFFFFFFF.toInt()) { x, y -> x == 5 && y == 5 }, w, w, mono = true))
     }
+
+    @Test fun aPaintingComesOutTwoToned() {
+        // a fill with a painted, mottled scene across it: art, not a mark
+        val rnd = java.util.Random(7)
+        val px = IntArray(w * w) { i -> val x = i % w; val y = i / w
+            if (x in 8..55 && y in 8..55) { val v = 40 + rnd.nextInt(110); (0xFF shl 24) or (v shl 16) or (v shl 8) or v } else 0xFF102030.toInt() }
+        val ink = Glyph.of(px, w, w, mono = false)!!
+        assertEquals("art", ink.kind)
+        assertTrue(ink.alpha.all { it == 0 || it == 255 })
+    }
 }

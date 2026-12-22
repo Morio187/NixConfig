@@ -357,7 +357,8 @@ fun Home(apps: LauncherApps) {
                     }
                 }
             }
-            androidx.compose.foundation.pager.HorizontalPager(pager, modifier = Modifier.weight(1f).testTag("pager"), beyondViewportPageCount = 1) { page ->
+            // every page stays composed: a page made mid-swipe cost a 12-18 ms frame on the Pixel (framestats, animation phase)
+            androidx.compose.foundation.pager.HorizontalPager(pager, modifier = Modifier.weight(1f).testTag("pager"), beyondViewportPageCount = pageCount) { page ->
                 if (page == 0) Column(Modifier.fillMaxSize()) {
                     Glance(look, p, radius)
                     val entries = pins.filter { Folder.of(it) != null || app(it) != null }
