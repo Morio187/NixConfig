@@ -49,6 +49,10 @@ object HomePrefs {
     fun rotates(ctx: Context) = prefs(ctx).getBoolean("rotate", false)
     // home stands upright unless rotation is allowed, as on the Pixel Launcher (off by default)
     fun orientation(ctx: Context) = if (rotates(ctx)) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    // read at each lift, not kept: nothing on home is lifted while on; a hold still shows the menu
+    fun locked(ctx: Context) = prefs(ctx).getBoolean("locked", false)
+    // a new install joins the last app page only when asked (off by default)
+    fun addsNew(ctx: Context) = prefs(ctx).getBoolean("addNew", true) // on, as the Pixel's and as crema always did
 }
 
 // how app tiles are drawn everywhere (Tile, TileLabel): size, plate shape, names on or off, one line or two. Snapshot
@@ -81,20 +85,26 @@ object IconPrefs {
 // falls off a page that no longer has room. Empty pages go; there is always one
 object Grid {
     const val ROWS = 6
+    // a page added in Home settings holds only this mark until it has an app: never drawn, and an empty page that holds it stays
+    const val ADDED = "+"
     fun reflow(pages: List<List<String>>, columns: Int): List<List<String>> =
-        pages.flatten().dropLastWhile { it == "~" }.chunked(columns * ROWS).ifEmpty { listOf(emptyList()) }
+        pages.flatten().filter { it != ADDED }.dropLastWhile { it == "~" }.chunked(columns * ROWS).ifEmpty { listOf(emptyList()) }
+    // a page as kept: trailing gaps go, and the mark goes once something else is there
+    fun trim(page: List<String>): List<String> = if (page == listOf(ADDED)) page else page.filter { it != ADDED }.dropLastWhile { it == "~" }
 }
 
 @Composable
 fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key: (LauncherActivityInfo) -> String,
                  columns: Int, onColumns: (Int) -> Unit, hidden: Set<String>, onHidden: (Set<String>) -> Unit,
-                 onRotate: () -> Unit, onPair: () -> Unit) {
+                 onRotate: () -> Unit, onPair: () -> Unit, pages: List<List<String>>, onPages: (List<List<String>>) -> Unit) {
     val ctx = LocalContext.current
     val p = look.palette(dark)
     val feel = androidx.compose.ui.platform.LocalHapticFeedback.current
     val shape = RoundedCornerShape((12 * look.world.round).dp)
     val r = (20 * look.world.round).dp
     var hiddenList by remember { mutableStateOf(false) }
+    var pagesList by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf<Int?>(null) } // the app page waiting on its delete's confirm
     val title = @Composable { s: String -> Text(s, color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)) }
     // a group's name over its container, as Android's settings head theirs
     val header = @Composable { s: String -> Text(s, color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 8.dp)) }
@@ -141,19 +151,71 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             }
             return@LazyColumn
         }
+        if (pagesList) {
+            // app pages 2 and on, as a list: moved a step at a time or deleted; page 1 is not here, it never moves
+            // a page's widgets go with it, and go when it does
+            fun arrange(order: List<Int>) {
+                Widgets.init(ctx)
+                Widgets.specs(ctx).forEach { w -> val n = order.indexOf(w.page)
+                    if (n < 0 && w.page in pages.indices) Widgets.remove(ctx, w.id) else if (n >= 0 && n != w.page) Widgets.update(ctx, w.copy(page = n)) }
+                onPages(order.map { pages[it] })
+            }
+            fun swap(a: Int, b: Int) = arrange(pages.indices.toMutableList().apply { java.util.Collections.swap(this, a, b) })
+            fun holds(i: Int) = pages[i].any { it != "~" && it != Grid.ADDED } || Widgets.specs(ctx).any { it.page == i }
+            item { row("‹  Home settings", onClick = { pagesList = false }) }
+            item { Spacer(Modifier.height(16.dp)); title("App pages"); Text("Page 1 always comes first. A deleted page's apps leave home and stay in the drawer.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 16.dp)) }
+            itemsIndexed(pages) { i, l ->
+                val n = l.count { it != "~" && it != Grid.ADDED }
+                row("Page ${i + 2}", if (n == 0) "Empty" else "$n on it", tag = "page-$i", i = i, n = pages.size + 1) {
+                    chips(listOfNotNull(("up" to "↑").takeIf { i > 0 }, ("down" to "↓").takeIf { i < pages.lastIndex }, "delete" to "Delete"), "", "page-$i") { c ->
+                        Haptics.play(feel, androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick, "page")
+                        when (c) { "up" -> swap(i, i - 1); "down" -> swap(i, i + 1); else -> if (holds(i)) deleting = i else arrange(pages.indices - i) }
+                    }
+                }
+            }
+            item { row("Add page", "An empty page at the end", tag = "page-add", i = pages.size, n = pages.size + 1, onClick = { onPages(pages + listOf(listOf(Grid.ADDED))) }) }
+            item {
+                deleting?.let { d -> androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { deleting = null },
+                    containerColor = p.raised, titleContentColor = p.ink, textContentColor = p.inkSoft,
+                    shape = RoundedCornerShape((20 * look.world.round).dp),
+                    title = { Text("Delete page ${d + 2}?", fontFamily = look.world.display, fontSize = 22.sp) },
+                    text = { Text("Its apps, folders and widgets leave home. The apps stay installed, in the drawer.", fontFamily = look.world.ui, fontSize = 15.sp) },
+                    dismissButton = { androidx.compose.material3.TextButton({ deleting = null }) { Text("Cancel", color = p.inkSoft, fontFamily = look.world.ui) } },
+                    confirmButton = { androidx.compose.material3.TextButton({ deleting = null; if (d in pages.indices) arrange(pages.indices - d) }, modifier = Modifier.testTag("page-delete-confirm")) {
+                        Text("Delete", color = p.accent, fontFamily = look.world.ui) } },
+                ) }
+            }
+            return@LazyColumn
+        }
         item { title("Home settings") }
         item { header("Layout") }
         item {
             // the app pages' grid, 2 to 5 across (the user's Pixel Launcher had 4; it offers smaller ones too)
-            row("App grid", "Apps across each app page", i = 0, n = 2) { chips(listOf(2, 3, 4, 5).map { it to "$it" }, columns, "columns") { onColumns(it) } }
+            row("App grid", "Apps across each app page", i = 0, n = 5) { chips(listOf(2, 3, 4, 5).map { it to "$it" }, columns, "columns") { onColumns(it) } }
         }
         item {
             var rotate by remember { mutableStateOf(HomePrefs.rotates(ctx)) }
-            row("Allow home screen rotation", "Home turns with the phone", i = 1, n = 2) {
+            row("Allow home screen rotation", "Home turns with the phone", i = 1, n = 5) {
                 Switch(rotate, { rotate = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("rotate", it).commit(); onRotate() },
                     colors = switchColors, modifier = Modifier.testTag("rotate"))
             }
         }
+        item {
+            var locked by remember { mutableStateOf(HomePrefs.locked(ctx)) }
+            row("Lock home screen layout", "Apps and widgets can't be dragged; a hold still shows the menu", i = 2, n = 5) {
+                Switch(locked, { locked = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("locked", it).commit() },
+                    colors = switchColors, modifier = Modifier.testTag("lock-layout"))
+            }
+        }
+        item {
+            var addNew by remember { mutableStateOf(HomePrefs.addsNew(ctx)) }
+            row("Add new apps to home", "A new install goes on the last app page", i = 3, n = 5) {
+                Switch(addNew, { addNew = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("addNew", it).commit() },
+                    colors = switchColors, modifier = Modifier.testTag("add-new-apps"))
+            }
+        }
+        item { row("App pages", "Order, add or delete them", tag = "app-pages", i = 4, n = 5, nav = true, onClick = { pagesList = true }) }
         item { header("Icons") }
         item {
             val ip = IconPrefs.of(ctx)

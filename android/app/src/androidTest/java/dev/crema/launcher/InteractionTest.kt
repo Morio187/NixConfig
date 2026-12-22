@@ -564,9 +564,14 @@ class InteractionTest {
             openDrawer()
             node("drawer-search").performClick()
             rule.waitUntil(5000) { ime() }
+            // and wait out its slide in: on a cold phone a gesture during it was dropped (the drawer stayed open, so the
+            // keyboard rightly stayed: the flake of "a swipe down" and "the Home gesture", 2026-12-22)
+            fun inset(): Int = InstrumentationRegistry.getInstrumentation().uiAutomation.windows.firstOrNull { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+                ?.let { w -> android.graphics.Rect().also { w.getBoundsInScreen(it) }.height() } ?: 0 // the keyboard window, whichever activity is up
+            var last = -1; rule.waitUntil(5000) { val now = inset(); (now > 0 && now == last).also { last = now; Thread.sleep(150) } }
         }
         fun gone(way: String) = try { rule.waitUntil(3000) { !ime() } } catch (e: Throwable) {
-            throw AssertionError("the keyboard stayed after: $way; " + sh("dumpsys input_method").lines().filter { "mCurFocusedWindow" in it || "mServedView" in it || "mInputShown" in it }.joinToString(" | ") { it.trim() }, e) }
+            throw AssertionError("the keyboard stayed after: $way; drawer open=${drawerOpen()}; list at ${runCatching { node("drawer-grid").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange].value() }.getOrNull()}; " + shot("keyboard-stayed").let { "" } + sh("dumpsys input_method").lines().filter { "mCurFocusedWindow" in it || "mServedView" in it || "mInputShown" in it }.joinToString(" | ") { it.trim() }, e) }
         fun opened() = try { rule.waitUntil(8000) { sh("dumpsys window").lines().any { "mCurrentFocus" in it && "dev.crema.fake.a6/" in it } }; Thread.sleep(1000) }
             catch (e: Throwable) { throw AssertionError("Beacon Mail did not open", e) } // its window up and crema stopped behind it: back at once (86 ms) home only paused
         fun backHome() { sh("am start -n dev.crema.launcher/.HomeActivity"); rule.waitForIdle(); Thread.sleep(800) }

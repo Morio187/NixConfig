@@ -1,5 +1,6 @@
 package dev.crema.launcher
 
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.ui.platform.testTag
 import android.app.Activity
 import android.appwidget.AppWidgetHost
@@ -12,6 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -70,7 +74,42 @@ object Widgets {
     }
     fun specs(ctx: Context): List<Spec> = prefs(ctx).getString("widgets", "")!!.split(",").mapNotNull { Spec.of(it) }
     fun save(ctx: Context, specs: List<Spec>) = prefs(ctx).edit().putString("widgets", specs.joinToString(",") { it.entry() }).apply()
-    fun add(ctx: Context, id: Int, page: Int) = save(ctx, specs(ctx) + Spec(id, page))
+    // a new widget: dropped somewhere (a drop target, see place), else last on the page
+    fun add(ctx: Context, id: Int, page: Int, at: String? = null) { if (at == null || !place(ctx, Spec(id, page), at)) save(ctx, specs(ctx) + Spec(id, page)) }
+    // a widget onto a drop target: an app page's grid ("cell:<page>:<i>") puts it last among that page's widgets, another
+    // widget ("widget:<id>") just before that one. A page's widgets flow along its top in this order, so the order is
+    // the place. False for anywhere else (page 1, the dock, nothing): page 1 stays as it is
+    fun place(ctx: Context, spec: Spec, target: String?): Boolean {
+        val rest = specs(ctx).filter { it.id != spec.id }
+        val (page, before) = when {
+            target == null -> return false
+            target.startsWith("cell:") -> (target.split(":").getOrNull(1)?.toIntOrNull() ?: return false) to null
+            target.startsWith("widget:") -> rest.firstOrNull { it.id == target.removePrefix("widget:").toIntOrNull() }?.let { it.page to it.id } ?: return false
+            else -> return false
+        }
+        val i = if (before != null) rest.indexOfFirst { it.id == before } else rest.indexOfLast { it.page == page }.let { if (it < 0) rest.size else it + 1 }
+        save(ctx, rest.take(i) + spec.copy(page = page) + rest.drop(i))
+        return true
+    }
+    // a widget another app pinned (ConfirmWidgetPin): home reads its widgets again
+    val added = androidx.compose.runtime.mutableIntStateOf(0)
+
+    // the look as Android 12's dynamic colour resources, for widgets drawn in the system's colours (Google's, and most
+    // new ones): five tonal ramps, white (0) to black (1000), each in its base colour's hue
+    fun colours(p: Palette): android.util.SparseIntArray {
+        val out = android.util.SparseIntArray()
+        val hsl = FloatArray(3)
+        for ((ramp, base, neutral) in listOf(Triple("accent1", p.accent, false), Triple("accent2", p.accentSoft, false),
+                Triple("accent3", p["sage"], false), Triple("neutral1", p.surface, true), Triple("neutral2", p.ink, true))) {
+            androidx.core.graphics.ColorUtils.colorToHSL(base.toArgb(), hsl)
+            if (neutral) hsl[1] = hsl[1].coerceAtMost(0.16f) // neutrals stay near grey, as Material's do
+            for (t in intArrayOf(0, 10, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000)) {
+                val id = runCatching { android.R.color::class.java.getField("system_${ramp}_$t").getInt(null) }.getOrNull() ?: continue // ids aren't in order: by name
+                out.put(id, androidx.core.graphics.ColorUtils.HSLToColor(floatArrayOf(hsl[0], hsl[1], 1f - t / 1000f)))
+            }
+        }
+        return out
+    }
     fun remove(ctx: Context, id: Int) { host.deleteAppWidgetId(id); save(ctx, specs(ctx).filter { it.id != id }) }
     fun update(ctx: Context, spec: Spec) = save(ctx, specs(ctx).map { if (it.id == spec.id) spec else it })
 
@@ -113,12 +152,13 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
     var live by remember(spec) { mutableStateOf(w to h) }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val origin = remember { arrayOf(androidx.compose.ui.geometry.Offset.Zero) }
+    val toWindow = remember { ToWindow() } // home shrinks while carrying: the finger through the layer, not beside it
     val view = remember { arrayOfNulls<android.view.View>(1) }
     val (lw, lh) = live
     val shape = RoundedCornerShape(radius)
     androidx.compose.foundation.layout.Box(
         Modifier.testTag("widget-${spec.id}").size(cellW * lw, cellH * lh).padding(4.dp)
-            .onGloballyPositioned { origin[0] = it.positionInWindow() }
+            .onGloballyPositioned { origin[0] = it.positionInWindow(); toWindow.at = it }
             // seen before the widget's own view: a hold is home's, anything shorter is the widget's
             .pointerInput(spec.id, drag) {
                 awaitEachGesture {
@@ -139,10 +179,10 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
                         val ch = awaitPointerEvent(pass).changes.firstOrNull { it.id == down.id } ?: break
                         ch.consume() // the widget's view gets a cancel: the hold is home's now
                         if (!ch.pressed) break
-                        if (!carrying && (ch.position - down.position).getDistance() > viewConfiguration.touchSlop) {
-                            carrying = true; onEdit(false); drag.start("widget:${spec.id}", "page", origin[0] + ch.position)
+                        if (!carrying && !HomePrefs.locked(ctx) && (ch.position - down.position).getDistance() > viewConfiguration.touchSlop) {
+                            carrying = true; onEdit(false); drag.start("widget:${spec.id}", "page", toWindow(ch.position))
                         }
-                        if (carrying) drag.move(origin[0] + ch.position)
+                        if (carrying) drag.move(toWindow(ch.position))
                     }
                     if (carrying) drag.finish()
                 }
@@ -150,10 +190,15 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
             .graphicsLayer { alpha = if (drag.key == "widget:${spec.id}") 0.35f else 1f },
     ) {
         androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(p.glass, shape).padding(6.dp)) {
+            val colours = remember(p) { Widgets.colours(p) }
             AndroidView(
                 factory = { Widgets.host.createView(it.applicationContext, spec.id, info).also { v -> view[0] = v } },
-                update = { v -> v.updateAppWidgetSize(android.os.Bundle(), listOf(android.util.SizeF((cellW * lw).value - 20f, (cellH * lh).value - 20f))) },
-                modifier = Modifier.fillMaxSize(),
+                update = { v ->
+                    v.updateAppWidgetSize(android.os.Bundle(), listOf(android.util.SizeF((cellW * lw).value - 20f, (cellH * lh).value - 20f)))
+                    v.setColorResources(colours) // the same colours again are a no-op in AppWidgetHostView
+                },
+                // the look's corners, inside the glass's: a widget's own background follows the look, not the system's radius
+                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape((radius - 6.dp).coerceAtLeast(0.dp))),
             )
         }
         if (editing) {
@@ -199,43 +244,85 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
     }
 }
 
-// the picker: every installed widget by its app, with its preview; a pick allocates, binds, configures and places it
+// the picker: every installed widget by its app, with its preview, found by a search. A tap allocates, binds,
+// configures and places it on the page on screen; a hold lifts it, the picker steps away, and it drops where the finger
+// lets go on home (Widgets.place), as on the Pixel. Let go anywhere else and the picker comes back
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-fun WidgetPicker(look: Look, p: Palette, close: (Int?) -> Unit) {
+fun WidgetPicker(look: Look, p: Palette, drag: DragState, close: (Int?, String?) -> Unit) {
     val ctx = LocalContext.current
     val mgr = remember { AppWidgetManager.getInstance(ctx) }
-    val providers = remember { mgr.getInstalledProvidersForProfile(null).sortedBy { it.loadLabel(ctx.packageManager) } }
+    val pm = ctx.packageManager
+    // labels read once: the search filters on every key
+    val providers = remember { mgr.getInstalledProvidersForProfile(null).map { Triple(it, it.loadLabel(pm), pm.getApplicationLabel(pm.getApplicationInfo(it.provider.packageName, 0)).toString()) }.sortedBy { it.second } }
+    var query by remember { mutableStateOf("") }
+    val shown = providers.filter { (_, label, app) -> query.isBlank() || label.contains(query.trim(), true) || app.contains(query.trim(), true) }
     var pending by remember { mutableStateOf(-1) }
+    var pendingAt by remember { mutableStateOf<String?>(null) } // where a dropped one goes, through bind and configure
     val configure = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
-        if (r.resultCode == Activity.RESULT_OK) close(pending) else { Widgets.host.deleteAppWidgetId(pending); close(null) }
+        if (r.resultCode == Activity.RESULT_OK) close(pending, pendingAt) else { Widgets.host.deleteAppWidgetId(pending); close(null, null) }
     }
     fun placed(id: Int, info: AppWidgetProviderInfo) {
-        if (info.configure != null)
+        if (info.configure != null) {
             // a setup screen the app didn't export can't be opened: the widget is let go, not crema
-            if (!tryOpen(ctx, "Widget isn't available") { configure.launch(Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE).setComponent(info.configure).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)) }) { Widgets.host.deleteAppWidgetId(id); close(null) }
-        else close(id)
+            if (!tryOpen(ctx, "Widget isn't available") { configure.launch(Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE).setComponent(info.configure).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)) }) { Widgets.host.deleteAppWidgetId(id); close(null, null) }
+        } else close(id, pendingAt)
     }
     val bind = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         val info = mgr.getAppWidgetInfo(pending)
-        if (r.resultCode == Activity.RESULT_OK && info != null) placed(pending, info) else { Widgets.host.deleteAppWidgetId(pending); close(null) }
+        if (r.resultCode == Activity.RESULT_OK && info != null) placed(pending, info) else { Widgets.host.deleteAppWidgetId(pending); close(null, null) }
     }
-    LazyColumn(Modifier.fillMaxSize().testTag("widgets").background(Veil.of(p)).safeDrawingPadding().padding(16.dp)) {
+    fun pick(info: AppWidgetProviderInfo, at: String?) {
+        val id = Widgets.host.allocateAppWidgetId()
+        pending = id; pendingAt = at
+        if (mgr.bindAppWidgetIdIfAllowed(id, info.provider)) placed(id, info)
+        else bind.launch(Intent(AppWidgetManager.ACTION_APPWIDGET_BIND).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, info.provider))
+    }
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    val carrying = drag.dragging && drag.from == "picker" // home shows through while one is carried
+    val shape = RoundedCornerShape((12 * look.world.round).dp)
+    LazyColumn(Modifier.fillMaxSize().testTag("widgets").graphicsLayer { alpha = if (carrying) 0f else 1f }.background(Veil.of(p)).safeDrawingPadding().padding(16.dp)) {
         item { Text("Widgets", color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(bottom = 12.dp)) }
-        items(providers, key = { it.provider.flattenToString() }) { info ->
+        item {
+            androidx.compose.foundation.text.BasicTextField(query, { query = it }, singleLine = true,
+                textStyle = androidx.compose.ui.text.TextStyle(color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(p.accent),
+                modifier = Modifier.fillMaxWidth().testTag("widget-search").background(p.sunken, shape).padding(horizontal = 16.dp, vertical = 12.dp),
+                decorationBox = { field -> if (query.isEmpty()) Text(look.world.word("widgetSearch", "Search widgets"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 16.sp); field() })
+            Spacer(Modifier.height(8.dp))
+        }
+        if (shown.isEmpty()) item { Text("No widgets match", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(vertical = 16.dp)) }
+        items(shown, key = { it.first.provider.flattenToString() }) { (info, label, app) ->
             val preview = remember(info) { (info.loadPreviewImage(ctx, 0) ?: info.loadIcon(ctx, 0))?.toBitmap(240, 160)?.asImageBitmap() }
-            Row(Modifier.fillMaxWidth().clickable {
-                val id = Widgets.host.allocateAppWidgetId()
-                pending = id
-                if (mgr.bindAppWidgetIdIfAllowed(id, info.provider)) placed(id, info)
-                else bind.launch(Intent(AppWidgetManager.ACTION_APPWIDGET_BIND).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, info.provider))
-            }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            val origin = remember { arrayOf(androidx.compose.ui.geometry.Offset.Zero) }
+            Row(Modifier.fillMaxWidth().testTag("widget-pick-${info.provider.className}")
+                // a hold is the lift's, never a tap; outside the lift's detector, which must see the hold first (inside,
+                // the long click took it and the lift was cancelled)
+                .combinedClickable(onLongClick = {}) { pick(info, null) }
+                .onGloballyPositioned { origin[0] = it.positionInWindow() }
+                .pointerInput(info) {
+                    // lifted at the hold, carried from the first move: a hold let go in place drops nothing
+                    var lifted = false
+                    detectDragGesturesAfterLongPress(
+                        onDragStart = { lifted = false; Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold") },
+                        onDrag = { ch, _ ->
+                            ch.consume()
+                            if (!lifted) { lifted = true; keyboard?.hide(); focus.clearFocus(); drag.start("widget:new", "picker", origin[0] + ch.position) } // the keyboard would cover home
+                            drag.move(origin[0] + ch.position)
+                        },
+                        onDragEnd = { if (lifted) drag.end()?.second?.takeIf { it.startsWith("cell:") || it.startsWith("widget:") }?.let { pick(info, it) } },
+                        onDragCancel = { if (lifted) drag.cancel() },
+                    )
+                }
+                .padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (preview != null) Image(preview, null, Modifier.size(96.dp, 64.dp).background(p.sunken, RoundedCornerShape(8.dp)))
                 Spacer(Modifier.width(14.dp))
                 Column {
-                    Text(info.loadLabel(ctx.packageManager), color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
-                    Text(ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(info.provider.packageName, 0)).toString(),
-                        color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
+                    Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
+                    Text(app, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
                 }
             }
         }

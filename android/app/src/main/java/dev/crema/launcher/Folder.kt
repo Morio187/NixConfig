@@ -85,15 +85,16 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
                 androidx.compose.material3.DropdownMenuItem(text = { Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { menu = false; act() })
         }
     }
-    Column(Modifier.testTag("folder-tile").onGloballyPositioned { origin[0] = it.positionInWindow() }
+    val toWindow = remember { ToWindow() }
+    Column(Modifier.testTag("folder-tile").onGloballyPositioned { toWindow.at = it }
         .pointerInput(dragKey, drag) {
             tileGesture(
-                onTap = open,
+                onTap = { if (!drag.dragging) open() }, // a second finger while carrying: never opens the folder
                 onHold = { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold"); menu = true },
-                onLift = { at -> menu = false; drag.start(dragKey, source, at, at - origin[1]) },
+                onLift = { at -> if (!HomePrefs.locked(ctx)) { menu = false; drag.start(dragKey, source, at, at - origin[1]) } },
                 onCarry = { at -> drag.move(at) },
                 onDrop = { drag.finish() },
-                origin = { origin[0] },
+                origin = toWindow,
                 moving = { moving.value() },
             )
         }

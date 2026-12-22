@@ -128,5 +128,6 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/crema_widget_glance" />
         </receiver>
+        <activity android:name=".ConfirmWidgetPin" android:exported="true" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar"><intent-filter><action android:name="android.content.pm.action.CONFIRM_PIN_APPWIDGET" /></intent-filter></activity>
     </application>
 </manifest>

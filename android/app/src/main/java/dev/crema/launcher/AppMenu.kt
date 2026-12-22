@@ -40,6 +40,11 @@ fun tryOpen(ctx: android.content.Context, note: String = "App isn't available", 
         android.widget.Toast.makeText(ctx, note, android.widget.Toast.LENGTH_SHORT).show(); false
     }
 
+// the system's uninstall dialog for an app (from its menu, or let go on Uninstall while carried)
+fun uninstall(ctx: android.content.Context, app: LauncherActivityInfo) =
+    ctx.startActivity(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.componentName.packageName, null))
+        .putExtra(Intent.EXTRA_USER, app.user).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+
 // Long-press on an app: its own shortcuts (static, dynamic and pinned, as the Pixel Launcher lists them; only the
 // default home app may read them), then pin or unpin on home, app info and uninstall.
 private fun shortcutsOf(apps: LauncherApps, app: LauncherActivityInfo): List<ShortcutInfo> {
@@ -96,9 +101,7 @@ fun AppMenu(open: Boolean, app: LauncherActivityInfo, apps: LauncherApps, look: 
         DropdownMenuItem(text = { text("App info") }, onClick = { close(); tryOpen(ctx) { apps.startAppDetailsActivity(app.componentName, app.user, null, null) } })
         if (app.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM == 0)
             DropdownMenuItem(text = { text("Uninstall") }, onClick = {
-                close()
-                ctx.startActivity(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.componentName.packageName, null))
-                    .putExtra(Intent.EXTRA_USER, app.user).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                close(); uninstall(ctx, app)
             })
         // install date, and size when usage access allows it (DrawerSort.facts): read off the main thread, shown under the actions
         val facts = androidx.compose.runtime.produceState<String?>(null, app) {

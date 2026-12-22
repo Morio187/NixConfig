@@ -1,0 +1,179 @@
+package dev.crema.launcher
+
+import android.content.Context
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.Timeout
+
+// Home settings' app pages (moved, added, deleted; page 1 never), the layout lock, and new apps to home (off by default)
+class PagesTest {
+    @get:Rule val rule = createEmptyComposeRule()
+    @get:Rule val timeout: Timeout = Timeout.seconds(180)
+    private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+    private lateinit var scenario: ActivityScenario<HomeActivity>
+    private val before = listOf("pins", "pages", "dock").associateWith { prefs.getString(it, null) }
+
+    @Before fun start() {
+        ctx.getSharedPreferences("crema-guard", Context.MODE_PRIVATE).edit().clear().commit()
+        ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).edit().clear().commit() // unpaired: no vault pull changes the look
+        prefs.edit().putString("look", "").putBoolean("wallFollows", false).putBoolean("systemColors", false).putInt("columns", 4).remove("hidden")
+            .putBoolean("rotate", false).remove("locked").remove("addNew").commit()
+        scenario = ActivityScenario.launch(HomeActivity::class.java)
+        rule.waitForIdle()
+    }
+    @After fun stop() {
+        scenario.close(); Widgets.save(ctx, emptyList())
+        prefs.edit().remove("locked").remove("addNew").apply { before.forEach { (k, v) -> putString(k, v) } }.commit()
+        appPagesState.value = null
+    }
+
+    private fun relaunch() {
+        scenario.close(); scenario = ActivityScenario.launch(HomeActivity::class.java)
+        rule.waitUntil(10000) { rule.onAllNodes(hasTestTag("home"), true).fetchSemanticsNodes().size == 1 }
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).wait(androidx.test.uiautomator.Until.gone(androidx.test.uiautomator.By.pkg("dev.crema.launcher.test")), 5000)
+        rule.waitForIdle()
+    }
+    private fun node(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true)
+    private fun click(tag: String) { node(tag).performClick(); rule.waitForIdle() }
+    private fun homeMenu(item: String) {
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("home").fetchSemanticsNodes().size == 1 }
+        repeat(3) {
+            node("home").performTouchInput { longClick(Offset(width / 2f, height * 0.42f)) }
+            val shown = runCatching { rule.waitUntil(3000) { rule.onAllNodesWithText(item).fetchSemanticsNodes().isNotEmpty() } }.isSuccess
+            if (shown && runCatching { rule.onNodeWithText(item).performClick() }.isSuccess) return rule.waitForIdle()
+        }
+        throw AssertionError("home menu did not open three times")
+    }
+    private fun settingsRow(tag: String) { homeMenu("Home settings"); node("settings").performScrollToNode(hasTestTag(tag)); click(tag) }
+    private fun fakeKeys(): Pair<List<android.content.pm.LauncherActivityInfo>, List<String>> {
+        val la = ctx.getSystemService(android.content.pm.LauncherApps::class.java)
+        val fakes = la.getActivityList(null, android.os.Process.myUserHandle()).filter { it.componentName.packageName.startsWith("dev.crema.fake") }
+            .sortedBy { it.label.toString().lowercase() }
+        org.junit.Assume.assumeTrue("needs tools/fakeapps.sh", fakes.size >= 7)
+        return fakes to fakes.map { it.componentName.flattenToString() + "#" + it.user.hashCode() }
+    }
+    private fun layout(pins: List<String>, pages: List<List<String>>) {
+        prefs.edit().putString("pins", pins.joinToString("\n")).putString("pages", org.json.JSONArray(pages.map { org.json.JSONArray(it) }).toString()).commit()
+        appPagesState.value = null
+        relaunch()
+    }
+    private fun pins() = prefs.getString("pins", "")!!.split("\n").filter { it.isNotEmpty() }
+    // parsed as JSON on every read: a write that left it invalid fails here
+    private fun pages() = org.json.JSONArray(prefs.getString("pages", "[]")).let { a ->
+        (0 until a.length()).map { i -> a.getJSONArray(i).let { l -> (0 until l.length()).map { l.getString(it) } } } }
+
+    @Test fun aPageMovesAndPageOneStays() {
+        val (_, k) = fakeKeys()
+        layout(listOf(k[0]), listOf(listOf(k[1]), listOf(k[2])))
+        settingsRow("app-pages")
+        click("page-1-up")
+        assertEquals(listOf(listOf(k[2]), listOf(k[1])), pages())
+        click("page-0-down")
+        assertEquals(listOf(listOf(k[1]), listOf(k[2])), pages())
+        assertEquals("page 1 untouched", listOf(k[0]), pins())
+    }
+
+    @Test fun aDeletedPageAsksFirstAndItsAppsLeaveHome() {
+        val (_, k) = fakeKeys()
+        layout(listOf(k[0]), listOf(listOf(k[1], "~", k[3]), listOf(k[2])))
+        settingsRow("app-pages")
+        click("page-0-delete")
+        rule.onNodeWithText("Cancel").performClick(); rule.waitForIdle()
+        assertEquals("cancel keeps it", 2, pages().size)
+        click("page-0-delete")
+        click("page-delete-confirm")
+        assertEquals(listOf(listOf(k[2])), pages())
+        assertEquals(listOf(k[0]), pins())
+    }
+
+    // an added page is kept empty (home tidies empty pages away on every start), and a layout backup reads it back
+    @Test fun anAddedPageStaysThroughARelaunchAndABackup() {
+        val (_, k) = fakeKeys()
+        layout(emptyList(), listOf(listOf(k[1])))
+        settingsRow("app-pages")
+        click("page-add")
+        assertEquals(listOf(listOf(k[1]), listOf(Grid.ADDED)), pages())
+        relaunch()
+        assertEquals("kept by a fresh home", listOf(listOf(k[1]), listOf(Grid.ADDED)), pages())
+        assertEquals("a backup reads it back", pages(), LayoutFile.parse(LayoutBackup.write(ctx)).values["pages"])
+        settingsRow("app-pages")
+        click("page-1-delete") // empty: no question
+        assertEquals(listOf(listOf(k[1])), pages())
+    }
+
+    @Test fun aWidgetGoesWithItsPage() {
+        val (_, k) = fakeKeys()
+        Widgets.init(ctx)
+        val mgr = android.appwidget.AppWidgetManager.getInstance(ctx)
+        val info = mgr.getInstalledProvidersForProfile(null).first { it.configure == null }
+        val id = Widgets.host.allocateAppWidgetId()
+        try {
+            org.junit.Assume.assumeTrue("bound", mgr.bindAppWidgetIdIfAllowed(id, info.provider))
+            Widgets.save(ctx, listOf(Widgets.Spec(id, 0, 2, 2)))
+            layout(emptyList(), listOf(listOf(k[1]), listOf(k[2])))
+            settingsRow("app-pages")
+            click("page-0-down")
+            assertEquals(listOf(listOf(k[2]), listOf(k[1])), pages())
+            assertEquals("the widget follows its page", 1, Widgets.specs(ctx).first { it.id == id }.page)
+            click("page-1-delete"); click("page-delete-confirm")
+            assertTrue("the widget went with it", Widgets.specs(ctx).none { it.id == id })
+        } finally { Widgets.remove(ctx, id) }
+    }
+
+    // locked: a hold still opens the app's menu, a move lifts nothing (no Remove zone) and the layout stays; unlocked the
+    // same move lifts it, so the test sees a lift when there is one
+    @Test fun aLockedHomeLiftsNothingButTheMenuOpens() {
+        val (fakes, k) = fakeKeys()
+        layout(listOf(k[0], k[1]), emptyList())
+        settingsRow("lock-layout")
+        assertTrue(prefs.getBoolean("locked", false))
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); rule.waitForIdle()
+        fun tryLift(): Boolean {
+            val tile = rule.onNode(hasText(fakes[0].label.toString()) and hasAnyAncestor(hasTestTag("grid:0")), true)
+            tile.performTouchInput { down(center) }
+            rule.waitUntil(5000) { rule.onAllNodes(hasText("App info"), true).fetchSemanticsNodes().isNotEmpty() } // the menu opens
+            tile.performTouchInput { moveBy(Offset(0f, -40f)); moveBy(Offset(0f, -200f)) }
+            rule.waitForIdle()
+            val lifted = rule.onAllNodesWithTag("remove", true).fetchSemanticsNodes().isNotEmpty()
+            tile.performTouchInput { up() }
+            rule.waitForIdle()
+            return lifted
+        }
+        assertFalse("locked: nothing lifted", tryLift())
+        assertEquals("locked: page 1 as it was", listOf(k[0], k[1]), pins())
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); rule.waitForIdle() // the menu
+        prefs.edit().putBoolean("locked", false).commit()
+        assertTrue("unlocked: the same move lifts it", tryLift())
+    }
+
+    @Test fun aNewAppJoinsHomeOnlyWhenAsked() {
+        val (fakes, k) = fakeKeys()
+        val pkg = fakes[6].componentName.packageName
+        fun away(gone: Boolean) {
+            UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).executeShellCommand("pm ${if (gone) "disable-user --user 0" else "enable"} $pkg")
+            Thread.sleep(2000); rule.waitForIdle()
+        }
+        layout(emptyList(), listOf(listOf(k[1])))
+        try {
+            away(true); away(false)
+            assertEquals("on by default: at the end of the last page", listOf(listOf(k[1], k[6])), pages())
+            layout(emptyList(), listOf(listOf(k[1])))
+            settingsRow("add-new-apps")
+            assertTrue(!prefs.getBoolean("addNew", true))
+            away(true); away(false)
+            assertEquals("off: home as it was", listOf(listOf(k[1])), pages())
+        } finally { away(false) }
+    }
+}

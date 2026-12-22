@@ -1,0 +1,106 @@
+package dev.crema.launcher
+
+import android.appwidget.AppWidgetManager
+import android.content.Context
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.Timeout
+
+// The widget picker: its search finds the test APK's own widget (TestListWidget, "Test list") and nothing for
+// nonsense; a hold on it carried onto home's first app page drops it there; and a drop onto another widget places
+// the new one just before it.
+class WidgetPickerTest {
+    @get:Rule val rule = createEmptyComposeRule()
+    @get:Rule val timeout: Timeout = Timeout.seconds(180)
+    private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val mgr = AppWidgetManager.getInstance(ctx)
+    private val testWidget = TestListWidget::class.java.name
+    private var scenario: ActivityScenario<HomeActivity>? = null
+
+    @Before fun start() {
+        // bind without the system's dialog, as interact.sh grants it
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("appwidget grantbind --package ${ctx.packageName} --user current").close()
+        ctx.getSharedPreferences("crema-guard", Context.MODE_PRIVATE).edit().clear().commit()
+        ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).edit().clear().commit()
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", "").putBoolean("wallFollows", false).putBoolean("systemColors", false)
+            .putInt("columns", 4).remove("hidden").putBoolean("rotate", false).putString("pages", "[[]]").commit() // one empty app page: somewhere to drop
+        Widgets.init(ctx)
+        Widgets.specs(ctx).forEach { Widgets.host.deleteAppWidgetId(it.id) }
+        Widgets.save(ctx, emptyList())
+    }
+    @After fun stop() {
+        scenario?.close()
+        Widgets.specs(ctx).forEach { Widgets.host.deleteAppWidgetId(it.id) }
+        Widgets.save(ctx, emptyList())
+    }
+
+    private fun node(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true)
+    private fun launch() {
+        scenario?.close(); scenario = ActivityScenario.launch(HomeActivity::class.java)
+        rule.waitUntil(10000) { rule.onAllNodes(hasTestTag("home"), true).fetchSemanticsNodes().size == 1 }
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).wait(Until.gone(By.pkg("dev.crema.launcher.test")), 5000)
+        rule.waitForIdle()
+    }
+    private fun openPicker() {
+        repeat(3) {
+            node("home").performTouchInput { longClick(Offset(width / 2f, height * 0.42f)) }
+            if (runCatching { rule.waitUntil(3000) { rule.onAllNodesWithText("Widgets").fetchSemanticsNodes().isNotEmpty() } }.isSuccess &&
+                runCatching { rule.onNodeWithText("Widgets").performClick() }.isSuccess) { rule.waitUntil(3000) { rule.onAllNodesWithTag("widget-search", true).fetchSemanticsNodes().isNotEmpty() }; return }
+        }
+        throw AssertionError("home menu did not open")
+    }
+
+    @Test fun searchThenDragOntoAnAppPage() {
+        launch()
+        node("pager").performTouchInput { swipeLeft(startX = right * 0.8f, endX = left + width * 0.15f) } // home's first app page
+        rule.waitForIdle()
+        openPicker()
+
+        node("widget-search").performTextInput("zzzz no such widget")
+        rule.waitForIdle()
+        rule.onNodeWithText("No widgets match").assertExists()
+        assertEquals(0, rule.onAllNodesWithTag("widget-pick-$testWidget", true).fetchSemanticsNodes().size)
+
+        node("widget-search").performTextClearance()
+        node("widget-search").performTextInput("test LIST") // a search ignores case
+        rule.waitForIdle()
+        node("widget-pick-$testWidget").assertExists()
+
+        // hold, then carry to the middle of home (the empty app page's grid) and let go
+        val row = node("widget-pick-$testWidget").fetchSemanticsNode().boundsInRoot
+        val to = node("home").fetchSemanticsNode().boundsInRoot.center - row.topLeft
+        node("widget-pick-$testWidget").performTouchInput { down(center) }
+        rule.mainClock.advanceTimeBy(1000); rule.waitForIdle() // the hold's timer runs on the clock, not on the events' times
+        node("widget-pick-$testWidget").performTouchInput { for (i in 1..12) moveTo(center + (to - center) * (i / 12f)); up() }
+        rule.waitUntil(5000) { Widgets.specs(ctx).isNotEmpty() }
+        val spec = Widgets.specs(ctx).single()
+        assertEquals("dropped on the first app page", 0, spec.page)
+        assertEquals(testWidget, mgr.getAppWidgetInfo(spec.id)?.provider?.className)
+        rule.waitUntil(3000) { rule.onAllNodesWithTag("widgets", true).fetchSemanticsNodes().isEmpty() } // the picker closed
+    }
+
+    // the drop's place among a page's widgets (ids here are only numbers: nothing is bound)
+    @Test fun aDropOntoAWidgetGoesBeforeIt() {
+        Widgets.save(ctx, listOf(Widgets.Spec(901, 0), Widgets.Spec(902, 0), Widgets.Spec(903, 1)))
+        assertTrue(Widgets.place(ctx, Widgets.Spec(904), "widget:902"))
+        assertEquals(listOf(901, 904, 902, 903), Widgets.specs(ctx).map { it.id })
+        assertTrue(Widgets.place(ctx, Widgets.Spec(904), "cell:1:0")) // onto page 2's grid: last among its widgets
+        assertEquals(listOf(901, 902, 903, 904), Widgets.specs(ctx).map { it.id })
+        assertEquals(1, Widgets.specs(ctx).last().page)
+        assertTrue(!Widgets.place(ctx, Widgets.Spec(904), "grid:0")) // page 1 stays as it is
+        assertTrue(!Widgets.place(ctx, Widgets.Spec(904), null))
+        Widgets.save(ctx, emptyList())
+    }
+}
