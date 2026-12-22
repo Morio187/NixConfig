@@ -11,6 +11,7 @@ import androidx.test.uiautomator.UiDevice
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import androidx.compose.ui.geometry.Offset
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -281,6 +282,27 @@ class InteractionTest {
         val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         d.wait(androidx.test.uiautomator.Until.hasObject(androidx.test.uiautomator.By.pkg("com.android.settings").depth(0)), 8000)
         assertEquals("com.android.settings", d.currentPackageName)
+    }
+
+    // hold the right edge and slide: a letter bubble follows the finger and the list jumps letter by letter
+    @Test fun fastScrollerJumpsByLetter() {
+        val apps = ctx.getSystemService(android.content.pm.LauncherApps::class.java)
+        val list = apps.profiles.flatMap { apps.getActivityList(null, it) }.sortedBy { it.label.toString().lowercase() }
+        fun shownInGrid(a: android.content.pm.LauncherActivityInfo) =
+            rule.onAllNodes(hasText(a.label.toString()) and hasAnyAncestor(hasTestTag("drawer-grid")), true).fetchSemanticsNodes().isNotEmpty()
+        openDrawer()
+        node("scroller").performTouchInput { down(Offset(centerX, top + 4f)); moveTo(Offset(centerX, centerY)) }
+        rule.waitForIdle()
+        node("scroller-letter").assertExists()
+        shot("scroller")
+        node("scroller").performTouchInput { moveTo(Offset(centerX, bottom - 4f)) }
+        rule.waitForIdle()
+        assertTrue("last app shown", shownInGrid(list.last()))
+        node("scroller").performTouchInput { moveTo(Offset(centerX, top + 4f)); up() }
+        rule.waitForIdle()
+        assertTrue("first app shown", shownInGrid(list.first()))
+        node("scroller-letter").assertDoesNotExist()
+        node("drawer").assertExists() // the edge's drag stays the scroller's: the drawer doesn't close
     }
 
     // run on its own by tools/interact.sh: the system's recolour arrives seconds later and would land in the next test

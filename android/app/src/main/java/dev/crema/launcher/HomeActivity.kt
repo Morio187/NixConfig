@@ -650,14 +650,19 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             decorationBox = { inner -> if (q.isEmpty()) Text(look.world.word("search", "Search apps"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 18.sp); inner() },
         )
         Spacer(Modifier.height(16.dp))
-        LazyVerticalGrid(GridCells.Fixed(5), verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.weight(1f).testTag("drawer-grid").nestedScroll(motion.nested)) {
+        val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+        Box(Modifier.weight(1f)) {
+        LazyVerticalGrid(GridCells.Fixed(5), state = grid, verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.fillMaxSize().testTag("drawer-grid").nestedScroll(motion.nested)) {
             items(shown, key = { it.componentName.flattenToString() + "#" + it.user.hashCode() }) { a ->
                 // carried out of the drawer, the drawer gets out of the way and the app goes onto home
                 Tile(a, apps, look, p, label = true, pinned = pinned(a), drag = drag, dragKey = a.componentName.flattenToString() + "#" + a.user.hashCode(),
                     source = "drawer", onLifted = { motion.to(0f) }) { onPin(a) }
             }
             searchResults(ctx, q, people, look, p, radius) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
+        }
+        // the A-Z scroller on the right edge (Scroller.kt), for the whole list only: a search's hits are ranked, not A-Z
+        if (q.isBlank()) FastScroller(grid, remember(shown) { shown.map { it.label.toString() } }, look, p, Modifier.align(Alignment.CenterEnd).offset(x = 16.dp))
         }
     }
 }

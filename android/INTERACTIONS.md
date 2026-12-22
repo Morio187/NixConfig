@@ -55,6 +55,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Back | drawer closes (`backClosesDrawer`) | pass | — |
 | Type "wifi" | the Wi-Fi Settings page, "Search the web", and a row asking for contacts; nothing is read before the user allows it (`drawerSearchFindsSettingsPagesAndTheWeb`) | pass | — |
 | Type, then the keyboard's search key | the top app opens (`searchKeyOpensTheTopApp`) | pass | — |
+| Hold the right edge, slide to the bottom and back | a letter bubble follows the finger; the list jumps to the last app, then the first; the drawer stays open (`fastScrollerJumpsByLetter`; the emulator's 20 apps fit on one screen, so the jump itself is proved on the Pixel) | pass | — |
 
 ## Still to automate
 
