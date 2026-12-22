@@ -121,6 +121,9 @@ fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherA
     Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (away) 0f else 1f }.background(Color.Black.copy(alpha = 0.35f)).combinedClickableNoRipple(close), contentAlignment = Alignment.Center) {
         Column(Modifier.fillMaxWidth(0.86f).then(panel).background(p.raised, shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), shape).padding(18.dp)) {
             val focus = androidx.compose.ui.platform.LocalFocusManager.current
+            val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+            // an app lifted out hides the folder, but it stays composed: its keyboard goes with it
+            androidx.compose.runtime.LaunchedEffect(away) { if (away) { keyboard?.hide(); focus.clearFocus() } }
             // Done puts the keyboard away and leaves the name as typed
             BasicTextField(name, { name = it; if (it.isNotBlank()) rename(it.trim()) }, singleLine = true,
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),

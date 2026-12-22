@@ -374,11 +374,6 @@ class InteractionTest {
     @Test fun theWallpaperBlursBehindThePickersAndTheDrawer() {
         val wm = ctx.getSystemService(android.view.WindowManager::class.java)
         org.junit.Assume.assumeTrue("this device does not blur", wm.isCrossWindowBlurEnabled)
-        fun blurs(): Boolean {
-            val pfd = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("dumpsys SurfaceFlinger")
-            val out = android.os.ParcelFileDescriptor.AutoCloseInputStream(pfd).bufferedReader().use { it.readText() }
-            return Regex("backgroundBlurRadius=[1-9]|blurRegions\\.size\\(\\)=[1-9]").containsMatchIn(out)
-        }
         fun settled(want: Boolean) = rule.waitUntil(3000) { blurs() == want }
         settled(false)
         homeMenu("Widgets"); settled(true)
@@ -387,6 +382,12 @@ class InteractionTest {
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); settled(false)
         openDrawer(); settled(true)
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); settled(false)
+    }
+
+    private fun blurs(): Boolean { // the system really blurs the wallpaper behind home
+        val pfd = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("dumpsys SurfaceFlinger")
+        val out = android.os.ParcelFileDescriptor.AutoCloseInputStream(pfd).bufferedReader().use { it.readText() }
+        return Regex("backgroundBlurRadius=[1-9]|blurRegions\\.size\\(\\)=[1-9]").containsMatchIn(out)
     }
 
     @Test fun catsPlaceOpensPlaysAndCloses() {
@@ -461,6 +462,39 @@ class InteractionTest {
     private fun openDrawer() {
         node("home").performTouchInput { swipeUp(startY = bottom * 0.85f, endY = top + height * 0.3f, durationMillis = 200) }
         rule.waitForIdle()
+    }
+
+    // the keyboard leaves with the drawer by every way out (the user: it stayed up after the drawer closed)
+    @Test fun theKeyboardLeavesWithTheDrawer() {
+        val dev = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        fun sh(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(c)).bufferedReader().use { it.readText() }
+        fun ime() = sh("dumpsys input_method").contains("mInputShown=true")
+        fun typing() {
+            openDrawer()
+            node("drawer-search").performClick()
+            rule.waitUntil(5000) { ime() }
+        }
+        fun gone(way: String) = try { rule.waitUntil(3000) { !ime() } } catch (e: Throwable) {
+            throw AssertionError("the keyboard stayed after: $way; " + sh("dumpsys input_method").lines().filter { "mCurFocusedWindow" in it || "mServedView" in it || "mInputShown" in it }.joinToString(" | ") { it.trim() }, e) }
+        fun opened() = try { rule.waitUntil(8000) { sh("dumpsys window").lines().any { "mCurrentFocus" in it && "dev.crema.fake.a6/" in it } }; Thread.sleep(1000) }
+            catch (e: Throwable) { throw AssertionError("Beacon Mail did not open", e) } // its window up and crema stopped behind it: back at once (86 ms) home only paused
+        fun backHome() { sh("am start -n dev.crema.launcher/.HomeActivity"); rule.waitForIdle(); Thread.sleep(800) }
+        try {
+            sh("cmd package set-home-activity dev.crema.launcher/.HomeActivity") // Home and its gesture come back to crema
+            relaunch()
+            typing(); dev.swipe(640, 900, 640, 2500, 25); gone("a swipe down")
+            typing(); dev.pressHome(); gone("Home"); backHome()
+            typing(); dev.swipe(640, dev.displayHeight - 5, 640, dev.displayHeight / 2, 20); gone("the Home gesture"); backHome()
+            typing(); dev.pressBack(); gone("Back") // the first Back takes the keyboard, as everywhere; the second the drawer
+            dev.pressBack(); rule.waitForIdle(); Thread.sleep(500)
+            typing(); node("drawer-search").performTextInput("Beacon"); rule.waitForIdle()
+            rule.onNode(hasText("Beacon Mail") and hasAnyAncestor(hasTestTag("drawer-grid")), true).performClick(); opened(); backHome(); gone("an app opened from a result")
+            typing(); node("drawer-search").performTextInput("Beacon"); node("drawer-search").performImeAction(); opened(); backHome(); gone("the search key")
+            typing() // and the drawer still opens and takes the keyboard as before
+            dev.pressBack(); dev.pressBack(); rule.waitForIdle()
+        } finally {
+            sh("cmd package set-home-activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity")
+        }
     }
 
     @Test fun drawerSearchFindsSettingsPagesAndTheWeb() {
@@ -684,6 +718,42 @@ class InteractionTest {
         rule.waitUntil(5000) { rule.onAllNodes(hasText("App info"), true).fetchSemanticsNodes().isNotEmpty() }
         n.performTouchInput { up() }
         rule.waitForIdle()
+    }
+
+    // the folder's name field: its keyboard goes when the folder does, by a tap outside or an app lifted out of it;
+    // with an app lifted out the folder is hidden, and so is the wallpaper's blur, as from the drawer
+    @Test fun aFolderTakesItsKeyboardAndBlurWhenItGoes() {
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        val pinsBefore = prefs.getString("pins", null); val pagesBefore = prefs.getString("pages", null)
+        val la = ctx.getSystemService(android.content.pm.LauncherApps::class.java)
+        val mine = la.getActivityList(null, android.os.Process.myUserHandle())
+        fun k(pkg: String) = mine.first { it.componentName.packageName == pkg }.let { it.componentName.flattenToString() + "#" + it.user.hashCode() }
+        fun ime() = android.os.ParcelFileDescriptor.AutoCloseInputStream(InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("dumpsys input_method")).bufferedReader().use { it.readText() }.contains("mInputShown=true")
+        fun typing() {
+            rule.onNode(hasTestTag("folder-tile") and hasAnyAncestor(hasTestTag("grid:0")), true).performClick()
+            rule.waitForIdle()
+            node("folder-name").performClick()
+            rule.waitUntil(5000) { ime() }
+        }
+        fun gone(way: String) = try { rule.waitUntil(3000) { !ime() } } catch (e: Throwable) { throw AssertionError("the keyboard stayed after: $way", e) }
+        try {
+            prefs.edit().putString("pins", listOf(Folder("", listOf(k("com.google.android.apps.maps"), k("com.google.android.gm"), k("com.google.android.calendar"))).entry(), k("com.google.android.youtube")).joinToString("\n")).remove("pages").commit()
+            relaunch()
+            typing(); node("home").performTouchInput { click(Offset(width / 2f, 40f)) }; rule.waitForIdle(); gone("a tap outside")
+            typing()
+            val cal = rule.onNode(hasText("Calendar") and hasAnyAncestor(hasTestTag("folder")), true)
+            cal.performTouchInput { down(center) }
+            rule.waitUntil(5000) { rule.onAllNodes(hasText("App info"), true).fetchSemanticsNodes().isNotEmpty() }
+            cal.performTouchInput { moveBy(Offset(0f, -40f)) }
+            rule.waitForIdle()
+            try {
+                gone("an app lifted out")
+                if (ctx.getSystemService(android.view.WindowManager::class.java).isCrossWindowBlurEnabled)
+                    try { rule.waitUntil(3000) { !blurs() } } catch (e: Throwable) { throw AssertionError("the wallpaper stayed blurred behind a lifted app", e) }
+            } finally { cal.performTouchInput { up() }; rule.waitForIdle() }
+        } finally {
+            prefs.edit().putString("pins", pinsBefore).putString("pages", pagesBefore).commit()
+        }
     }
 
     // folders as the Pixel's: open, rename with the keyboard, take an app out from its menu, back closes; an app dropped

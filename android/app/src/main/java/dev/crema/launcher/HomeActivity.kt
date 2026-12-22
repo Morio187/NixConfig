@@ -294,7 +294,7 @@ fun Home(apps: LauncherApps) {
         wm.addCrossWindowBlurEnabledListener(activity.mainExecutor, on)
         onDispose { wm.removeCrossWindowBlurEnabledListener(on) }
     }
-    val blurred by remember { androidx.compose.runtime.derivedStateOf { drawer.progress > 0f || picker || widgetPicker || openFolder != null } }
+    val blurred by remember { androidx.compose.runtime.derivedStateOf { drawer.progress > 0f || picker || widgetPicker || (openFolder != null && !folderAway) } }
     // blur behind, not the window background's blur: that one only shows on a translucent window (DecorView), and home
     // stays opaque (a translucent home changes the transitions and keeps what is under it alive)
     LaunchedEffect(blurred) {
@@ -827,6 +827,10 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     val ctx = LocalContext.current
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    // the keyboard leaves with the drawer, by every way out, as the close starts
+    LaunchedEffect(motion.closing) { if (motion.closing) { keyboard?.hide(); focus.clearFocus() } }
+    // an app opened from it (a result, a tile) or home left any way: back on home the drawer is shut, its search empty
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { keyboard?.hide(); focus.clearFocus(); q = ""; motion.shut() }
     // contacts are read only once the user allows it (the system's own dialog, from the row that asks)
     var canContacts by remember { mutableStateOf(Search.canReadContacts(ctx)) }
     val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { canContacts = it }

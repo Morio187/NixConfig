@@ -28,5 +28,10 @@ if [ -n "$1" ]; then run -e class $T#$1; exit; fi
 run -e notClass "$(for t in $ALONE; do printf '%s#%s,' $T $t; done | sed 's/,$//')" || exit 1
 for t in $ALONE; do run -e class $T#$t || run -e class $T#$t || exit 1; done
 tools/rehearse.sh
-# and the build that ships (R8 shrinks it): the same walk on the release APK, when one is built
-R=app/build/outputs/apk/release/app-release.apk; [ ! -f "$R" ] || tools/rehearse.sh "$R"
+# and the build that ships (R8 shrinks it): the same walk on the release APK
+# it must be there and newer than every source it is built from: an old one would pass for the build that ships
+R=app/build/outputs/apk/release/app-release.apk
+[ -f "$R" ] || { echo "no release APK: run gradle assembleRelease first"; exit 1; }
+N=$(find app/src/main app/build.gradle.kts build.gradle.kts settings.gradle.kts -type f -newer "$R" | head -3)
+[ -z "$N" ] || { echo "release APK older than its sources ($N): run gradle assembleRelease first"; exit 1; }
+tools/rehearse.sh "$R"

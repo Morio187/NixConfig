@@ -2,6 +2,12 @@
 // espresso palettes, world tokens, words and sound family, into app/src/main/assets/looks.json.
 // The laptop's files stay the only source: rerun this (node android/tools/export.js) after changing them.
 const fs = require("fs"), path = require("path");
+// an unchanged file keeps its time: interact.sh tells a stale release APK by its sources' times
+const write = fs.writeFileSync;
+fs.writeFileSync = (f, data, ...rest) => {
+    try { if (Buffer.from(data).equals(fs.readFileSync(f))) return; } catch (e) { /* new file */ }
+    write(f, data, ...rest);
+};
 const crema = path.join(__dirname, "../../crema");
 const strip = f => fs.readFileSync(path.join(crema, f), "utf8").replace(/^\.(pragma|import).*$/gm, "");
 const T = new Function(strip("theme/Themes.js") + "; return { list, worldOf };")();
