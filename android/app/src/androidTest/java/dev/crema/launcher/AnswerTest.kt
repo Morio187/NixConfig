@@ -46,4 +46,27 @@ class AnswerTest {
         node("answer").assertDoesNotExist()
         node("web").assertExists()
     }
+
+    // a row whose page the phone doesn't have would do nothing on a tap
+    @Test fun everySettingsRowHasItsPage() {
+        val none = Search.pages.filter { ctx.packageManager.resolveActivity(android.content.Intent(it.third), 0) == null }.map { it.first }
+        assertTrue("no page for $none", none.isEmpty())
+        node("home").performTouchInput { swipeUp(startY = bottom * 0.85f, endY = top + height * 0.3f, durationMillis = 200) }
+        rule.waitForIdle()
+        node("drawer-search").performTextInput("bluetooth"); rule.waitForIdle()
+        node("setting-Bluetooth").performClick()
+        val ui = androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        assertTrue("Settings opened", ui.wait(androidx.test.uiautomator.Until.hasObject(androidx.test.uiautomator.By.pkg("com.android.settings")), 8000))
+        ui.pressHome()
+    }
+
+    @Test fun theQuickSettingsTileOpensTheLooks() {
+        val ui = androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()); val tile = "dev.crema.launcher/dev.crema.launcher.CremaTile"
+        ui.executeShellCommand("cmd statusbar add-tile $tile")
+        try {
+            ui.executeShellCommand("cmd statusbar expand-settings"); Thread.sleep(2500) // the tile is bound while the shade is open
+            ui.executeShellCommand("cmd statusbar click-tile $tile")
+            rule.waitUntil(8000) { rule.onAllNodesWithTag("looks", true).fetchSemanticsNodes().isNotEmpty() }
+        } finally { ui.executeShellCommand("cmd statusbar collapse"); ui.executeShellCommand("cmd statusbar remove-tile $tile") }
+    }
 }

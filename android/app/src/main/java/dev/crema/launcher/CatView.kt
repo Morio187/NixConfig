@@ -113,8 +113,12 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
         }
     }
     LaunchedEffect(skinId) { if (look == null) look = kept.getString("look:$skinId", null)?.let { JSONObject(it) } ?: CatDefault.look(ctx) }
-    LaunchedEffect(js, skinId) {
-        js?.let { val l = it.call("catLook", skinId, false); look = JSONObject(l); kept.edit().putString("look:$skinId", l).apply() }
+    LaunchedEffect(js, skinId, Sync.saved.intValue) {
+        js?.let {
+            val l = it.call("catWorn", skinId, Sync.doc(ctx) ?: "")
+            if (l != look?.toString()) look = JSONObject(l) // the same look again would restart its idle moves
+            kept.edit().putString("look:$skinId", l).apply()
+        }
     }
     LaunchedEffect(js, rig.p1, rig.p2) {
         val j = js ?: return@LaunchedEffect
@@ -350,18 +354,18 @@ private val skinLooks = object : LinkedHashMap<String, JSONObject>(64, 0.75f, tr
     override fun removeEldestEntry(e: MutableMap.MutableEntry<String, JSONObject>?) = size > 160
 }
 @Composable
-fun SkinPreview(skinId: String, shiny: Boolean, shadow: Color, modifier: Modifier = Modifier) {
+fun SkinPreview(skinId: String, shiny: Boolean, shadow: Color, modifier: Modifier = Modifier, wearing: String = "") { // wearing: wardrobe.json:wearing
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val kept = remember { ctx.getSharedPreferences("crema-cat", android.content.Context.MODE_PRIVATE) }
     val rig = remember { CatRig(scope).also { r -> kept.getString("rest", null)?.let { r.init(it) } } }
-    val key = "$skinId:$shiny"
+    val key = "$skinId:$shiny:$wearing"
     var look by remember(key) { mutableStateOf(synchronized(skinLooks) { skinLooks[key] }) }
     LaunchedEffect(key) {
         if (look != null) return@LaunchedEffect
         val j = CatJs.open(ctx) ?: return@LaunchedEffect
         if (kept.getString("rest", null) == null) rig.init(j.call("catRest"))
-        val l = JSONObject(j.call("catLook", skinId, shiny))
+        val l = JSONObject(j.call("catLook", skinId, shiny, wearing))
         synchronized(skinLooks) { skinLooks[key] = l }
         look = l
     }

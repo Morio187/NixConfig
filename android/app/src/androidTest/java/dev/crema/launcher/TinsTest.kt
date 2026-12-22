@@ -31,7 +31,7 @@ class TinsTest {
     @Before fun start() {
         ctx.getSharedPreferences("crema-guard", Context.MODE_PRIVATE).edit().clear().commit()
         ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).edit().clear().commit() // unpaired: nothing is sent
-        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", "").putBoolean("wallFollows", false).putBoolean("systemColors", false).putInt("columns", 4).remove("hidden").putBoolean("rotate", false).commit()
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", InstrumentationRegistry.getArguments().getString("look", "")).putBoolean("wallFollows", false).putBoolean("systemColors", false).putInt("columns", 4).remove("hidden").putBoolean("rotate", false).commit()
         val fields = JSONObject(); val counters = JSONObject()
         fun field(id: String, v: Any) = fields.put(id, JSONObject().put("v", v).put("t", 1).put("d", "laptop"))
         fun counter(id: String, n: Any) = counters.put(id, JSONObject().put("laptop", JSONObject().put("n", n).put("s", 1)))
@@ -68,7 +68,7 @@ class TinsTest {
             if (runCatching { rule.waitUntil(3000) { rule.onAllNodesWithText("Café club").fetchSemanticsNodes().isNotEmpty() } }.isSuccess) break
         }
         rule.onNodeWithText("Café club").performClick()
-        until("club-tab-3"); node("club-tab-3").performClick(); until("open-main", 25000) // a cold sandbox
+        until("club-tab-3"); node("club-tab-3").performScrollTo().performClick(); until("open-main", 25000) // a cold sandbox
     }
 
     @Test fun aTinIsBoughtAndOpenedOnce() {
@@ -104,10 +104,135 @@ class TinsTest {
         rule.waitUntil(5000) { sum("tins") == 2L }
         tick(1000) // the club's own delays run on the test's clock, which a plain sleep leaves standing
         rule.onNodeWithContentDescription("One more").performClick(); rule.waitForIdle()
+        shot("tins-two")
         node("open-main").performClick()
         until("tin-haul")
         assertEquals(23L, sum("opened"))
         Thread.sleep(800); shot("tins-haul")
         node("tin-done").performClick(); gone("tin-haul")
+    }
+
+    private fun ask(fn: String) = JSONObject(runBlocking { CatJs.open(ctx)!!.call(fn, doc.readText(), "phone", java.time.LocalDate.now().toString()) })
+    private fun missing() = JSONObject(runBlocking { CatJs.open(ctx)!!.call("clubView", doc.readText(), "phone", java.time.LocalDate.now().toString()) }).getJSONArray("missing").let { a -> List(a.length()) { a.getJSONObject(it) } }.filter { !it.getBoolean("secret") }
+    private fun owned(): Map<String, Long> = JSONObject(doc.readText()).getJSONObject("counters").getJSONObject("wardrobe.json:owned").let { c ->
+        val m = HashMap<String, Long>()
+        for (d in c.keys()) c.getJSONObject(d).getJSONObject("n").let { n -> for (k in n.keys()) m[k] = (m[k] ?: 0) + n.getLong(k) }
+        m.filterValues { it > 0 }
+    }
+    private fun wished() = JSONObject(doc.readText()).getJSONObject("fields").getJSONObject("wardrobe.json:wish").getJSONArray("v").let { a -> List(a.length()) { a.getString(it) } }
+    private fun give(id: String, n: Int) = JSONObject(doc.readText()).let { o ->
+        o.getJSONObject("counters").getJSONObject("wardrobe.json:owned").getJSONObject("laptop").put("n", JSONObject().put("house", 1).put(id, n)); doc.writeText(o.toString())
+    }
+
+    @Test fun sparesAreTradedRoastedAndSold() {
+        val id = missing().first { it.getString("tier") == "common" }.getString("id")
+        give(id, 31) // thirty to spare
+        openClub()
+        node("club-tins").performScrollToNode(hasTestTag("trade-common")); rule.waitForIdle(); shot("trade-tab")
+        node("trade-go-common").performClick()
+        until("tin-card", 15000); shot("trade-card")
+        val after = owned()
+        assertEquals("five spares gone", 26L, after[id]); assertEquals("and one new skin of the tier above", 3, after.size)
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); gone("tin-card"); tick(1000)
+
+        // a hold opens the card, a roast there takes ten
+        node("club-tab-1").performScrollTo().performClick(); until("skin-$id"); tick(600)
+        node("club-collection").performScrollToNode(hasTestTag("skin-$id")); node("skin-$id").performTouchInput { longClick() }
+        until("roast"); shot("skin-card")
+        val beans = sum("beans"); node("roast").performClick()
+        rule.waitUntil(5000) { owned()[id] == 16L }
+        until("said"); assert(sum("beans") > beans)
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); gone("skin-card"); node("club").assertExists(); tick(1000)
+
+        // selling asks first: one press sells nothing, nor do two quick ones
+        node("club-tab-3").performScrollTo().performClick(); until("club-tins")
+        node("club-tins").performScrollToNode(hasTestTag("sell-all")); val sale = ask("tradeView").getJSONObject("sale"); val had = sum("beans")
+        node("sell-all").performTouchInput { doubleClick() }; tick(500)
+        assertEquals("not sold yet", 16L, owned()[id]); shot("sell-ask")
+        node("sell-all").performClick(); rule.waitUntil(5000) { owned()[id] == 1L }
+        assertEquals("paid what it said", had + sale.getLong("beans"), sum("beans"))
+        until("said"); shot("sold")
+    }
+
+    @Test fun aSkinIsWishedForAndTheListCleared() {
+        val id = missing().first().getString("id")
+        openClub()
+        node("club-tab-1").performScrollTo().performClick(); until("tier-find", 15000)
+        node("tier-find").performScrollTo().performClick(); until("skin-$id")
+        rule.waitForIdle(); shot("to-find")
+        node("skin-$id").performClick(); until("wish"); shot("wish-card")
+        node("wish").performClick(); rule.waitUntil(5000) { wished() == listOf(id) }
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); gone("skin-card"); until("wish-none"); tick(600)
+        shot("wished")
+        node("wish-none").performClick(); tick(500); assertEquals("asked first", listOf(id), wished())
+        node("wish-none").performClick(); rule.waitUntil(5000) { wished().isEmpty() }
+    }
+
+    private fun field(id: String): Any = JSONObject(doc.readText()).getJSONObject("fields").getJSONObject("wardrobe.json:$id").get("v")
+    private fun change(edit: JSONObject.() -> Unit) = doc.writeText(JSONObject(doc.readText()).apply(edit).toString())
+
+    @Test fun anAccessoryIsBoughtDyedAndTakenOff() {
+        change { getJSONObject("counters").getJSONObject("wardrobe.json:beans").getJSONObject("laptop").put("n", 1000) }
+        openClub()
+        node("club-tab-4").performScrollTo().performClick(); until("acc-beanie", 15000); tick(600); shot("gear")
+        node("acc-go-beanie").performClick(); tick(500); assertEquals("asked first", 1000L, sum("beans"))
+        node("acc-go-beanie").performClick(); rule.waitUntil(5000) { sum("beans") == 700L }
+        until("dye-2"); tick(600)
+        assertEquals("beanie", (field("wearing") as JSONObject).getJSONObject("head").getString("id"))
+        node("dye-2").performClick(); rule.waitUntil(5000) { (field("wearing") as JSONObject).getJSONObject("head").getString("c") == "#d8a030" }
+        tick(600); shot("gear-worn")
+        node("club-tab-0").performScrollTo().performClick(); tick(600); shot("gear-profile")
+        node("club-tab-4").performScrollTo().performClick(); until("acc-go-beanie"); tick(600)
+        node("slot-mine").performScrollTo().performClick(); until("acc-go-beanie"); tick(300); shot("gear-mine")
+        node("acc-go-beanie").performClick(); rule.waitUntil(5000) { (field("wearing") as JSONObject).length() == 0 }
+        assertEquals("still owned, paid once", 700L to 1, sum("beans") to (field("accs") as JSONArray).length())
+    }
+
+    @Test fun aWonShinyIsWornAndPutAway() {
+        change { getJSONObject("counters").getJSONObject("wardrobe.json:shinies").getJSONObject("laptop").put("n", JSONObject().put("house", 1)) }
+        openClub()
+        node("club-tab-1").performScrollTo().performClick(); until("skin-house", 15000); tick(600)
+        node("skin-house").performTouchInput { longClick() }; until("shiny"); shot("shiny-off")
+        node("shiny").performClick(); rule.waitUntil(5000) { field("equippedShiny") == true }
+        rule.waitUntil(5000) { rule.onAllNodesWithText("Wear it plain").fetchSemanticsNodes().isNotEmpty() }; tick(600); shot("shiny-on")
+        node("shiny").performClick(); rule.waitUntil(5000) { field("equippedShiny") == false }
+    }
+
+    @Test fun theWeeksQuestsAreShown() {
+        val today = java.time.LocalDate.now()
+        val monday = today.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
+        change {
+            val f = getJSONObject("fields")
+            for ((k, v) in mapOf("questWeek" to "$monday", "questBase" to JSONObject(), "questPaid" to JSONArray(), "orderId" to "hour", "orderDay" to "$today", "orderBase" to 570, "orderPaid" to false))
+                f.put("club.json:$k", JSONObject().put("v", v).put("t", 1).put("d", "laptop"))
+        }
+        openClub()
+        node("club-tab-5").performScrollTo().performClick(); until("quest-hour", 15000)
+        rule.onNodeWithText("30 / 60", useUnmergedTree = true).assertExists(); rule.waitForIdle(); shot("quests")
+    }
+
+    @Test fun theTinDiaryIsShown() {
+        val now = java.time.YearMonth.now()
+        change { getJSONObject("counters").put("wardrobe.json:months", JSONObject().put("laptop", JSONObject().put("s", 1).put("n", JSONObject().put("$now", 38).put("${now.minusMonths(1)}", 1204).put("${now.minusMonths(4)}", 310)))) }
+        openClub()
+        node("club-tab-3").performScrollTo().performClick(); until("club-tins", 15000)
+        node("club-tins").performScrollToNode(androidx.compose.ui.test.hasTestTag("tin-diary")); tick(400); shot("diary")
+        rule.onNodeWithContentDescription("${now.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH)}: 38", useUnmergedTree = true).assertExists()
+    }
+    @Test fun theSetsAreShown() {
+        openClub()
+        node("club-tab-6").performScrollTo().performClick(); until("club-sets", 15000); tick(600); shot("sets")
+        node("sets-done").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("No set is complete yet.", useUnmergedTree = true).assertExists()
+    }
+
+    @Test fun thePostIsShown() {
+        change {
+            val letters = JSONArray().put(JSONObject().put("i", 0).put("day", "2026-12-01").put("read", true)).put(JSONObject().put("i", 1).put("day", "2026-12-14").put("read", false))
+            getJSONObject("fields").put("club.json:letters", JSONObject().put("t", 1).put("d", "laptop").put("v", letters)).put("club.json:gifts", JSONObject().put("t", 1).put("d", "laptop").put("v", JSONObject().put("g0", 3).put("g1", 1)))
+        }
+        openClub()
+        node("club-tab-7").performScrollTo().performClick(); until("letter-1", 15000); tick(400); shot("letters")
+        node("post-gifts").performClick(); until("gift-luck"); tick(400); shot("gifts")
     }
 }

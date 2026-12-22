@@ -37,7 +37,7 @@ import javax.crypto.spec.SecretKeySpec
 // secret, from the laptop's QR code, gives the AES key, the vault id and the write token; the server only ever sees
 // sealed blobs. The doc is merged with the laptop's own merge.js (run in the cat's JS sandbox), last writer wins per
 // field. The phone writes only what it changes itself: the look (prefs.json:cafeTheme), the cat's skin
-// (wardrobe.json:equipped) and what buying or opening a tin changes (Tins.kt); it wears what the laptop sets for them, plus the cat's name.
+// (wardrobe.json:equipped) and what the club's orders change (Tins.kt); it wears what the laptop sets for them, plus the cat's name.
 object Sync {
     const val BASE = "https://crema-sync.crema7k3q.workers.dev" // the one place the server is named (the pairing code may give another)
     val WEARS = listOf("prefs.json:cafeTheme", "wardrobe.json:equipped", "club.json:catName")
@@ -65,6 +65,7 @@ object Sync {
         }
     }
     fun paired(ctx: Context) = prefs(ctx).contains("secret")
+    val saved = androidx.compose.runtime.mutableIntStateOf(0) // goes up with every save of the doc: what the cat wears may have changed
     fun doc(ctx: Context): String? = docFile(ctx).takeIf { it.exists() }?.readText() // the merged state, as last pulled
 
     // the laptop's pairing code: {"u": base URL, "s": base64 of the 32-byte secret}. The phone's own doc starts empty, so
@@ -116,7 +117,7 @@ object Sync {
     private class Kept(val ctx: Context) : Copy {
         override var doc: String
             get() = doc(ctx) ?: EMPTY
-            set(v) { val t = File(ctx.filesDir, "sync-doc.tmp"); t.writeText(v); check(t.renameTo(docFile(ctx))) { "sync doc not saved" } }
+            set(v) { val t = File(ctx.filesDir, "sync-doc.tmp"); t.writeText(v); check(t.renameTo(docFile(ctx))) { "sync doc not saved" }; saved.intValue++ }
         override var version: Long
             get() = prefs(ctx).getLong("version", 0)
             set(v) { prefs(ctx).edit().putLong("version", v).commit() }

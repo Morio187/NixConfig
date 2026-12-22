@@ -96,7 +96,7 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
         owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             val j = CatJs.awaitOpen(ctx) ?: return@repeatOnLifecycle
             if (kept.getString("rest", null) == null) rig.init(j.call("catRest"))
-            val l = j.call("catLook", skinId, false)
+            val l = j.call("catWorn", skinId, Sync.doc(ctx) ?: "")
             look0 = JSONObject(l)
             treatKind = j.call("treatOf", skinId).trim('"')
             kept.edit().putString("look:$skinId", l).putString("treat:$skinId", treatKind).apply()

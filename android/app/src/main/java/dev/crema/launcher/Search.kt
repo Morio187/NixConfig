@@ -44,7 +44,7 @@ import androidx.compose.ui.unit.sp
 // stays on the phone except a web search the user starts.
 object Search {
     // the Settings pages people look for, with the words they look for them by
-    private val pages = listOf(
+    internal val pages = listOf(
         Triple("Wi-Fi", "wifi wlan internet network", Settings.ACTION_WIFI_SETTINGS),
         Triple("Bluetooth", "bluetooth headphones pair", Settings.ACTION_BLUETOOTH_SETTINGS),
         Triple("Mobile network", "mobile data sim roaming", Settings.ACTION_NETWORK_OPERATOR_SETTINGS),

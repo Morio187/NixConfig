@@ -8,9 +8,14 @@ function stepsOf(m, room) {
 }
 var fits = m => !M.barOnly.includes(m.n);
 
-function catLook(id, shiny) {
-    var lk = S.dress(S.look(id, !!shiny), {});
+function catLook(id, shiny, on) { // on: what it wears, as wardrobe.json:wearing has it
+    var lk = S.dress(S.look(id, !!shiny), on ? JSON.parse(on) : {});
     return JSON.stringify(lk);
+}
+// the café's own cat, as the laptop shows it: its accessories on, and shiny when it wears the skin shiny
+function catWorn(id, docText) {
+    var w = docText ? fileOf(JSON.parse(docText), "wardrobe.json") : {};
+    return JSON.stringify(S.dress(S.look(id, w.equipped === id && !!w.equippedShiny && (w.shinies || {})[id] > 0), w.wearing));
 }
 function catSkins() {
     return JSON.stringify(S.list.map(s => ({ id: s.id, name: s.name, tier: s.tier })));
@@ -67,6 +72,11 @@ function fileOf(d, f) {
     return o;
 }
 // what the club sheet shows; null until the laptop's club has synced. The rules are Club.js and Skins.js, as on the laptop
+// one quest or order as the laptop counts it (Club.qml quests, order); only the laptop pays them, so nothing is paid twice
+function deed(a, q, base, paid) {
+    return { id: q.id, name: q.name, desc: q.desc, n: q.n, xp: q.xp, beans: q.beans + (G.boosts(a.gifts || {}).quests || 0), paid: paid,
+        at: paid ? q.n : Math.min(q.n, Math.max(0, (a.stats[q.key] || 0) - (base || 0))) };
+}
 function clubView(doc) {
     var d = JSON.parse(doc), a = fileOf(d, "club.json"), wj = fileOf(d, "wardrobe.json");
     if (typeof a.xp !== "number" || !a.stats || !wj.owned) return "null";
@@ -83,9 +93,16 @@ function clubView(doc) {
         catName: a.catName || "", catLevel: cL, catFrac: (a.catXp - C.catNeed(cL)) / (C.catNeed(cL + 1) - C.catNeed(cL)), mood: C.moodOf(a.mood || 0),
         beans: Math.floor(wj.beans || 0), tins: wj.tins || 0, opened: w.opened, count: w.count, all: S.list.length,
         equipped: S.byId[wj.equipped] ? wj.equipped : "house",
+        quests: a.questWeek ? C.questsOf(a.questWeek).map(function (q) { return deed(a, q, (a.questBase || {})[q.key], (a.questPaid || []).indexOf(q.id) >= 0); }) : [], questWeek: a.questWeek || "",
+        order: C.orders.filter(function (o) { return o.id === a.orderId; }).map(function (o) { return deed(a, o, a.orderBase, !!a.orderPaid); })[0] || null, orderDay: a.orderDay || "",
+        wornShiny: !!wj.equippedShiny && (wj.shinies || {})[wj.equipped] > 0, wearing: wj.wearing || {},
         tiers: S.tiers.concat([S.tierOf.unique]).map(function (t) { return { id: t.id, name: t.name, c: t.c }; }),
         skins: S.list.filter(function (s) { return wj.owned[s.id]; }).map(function (s) {
-            return { id: s.id, name: s.name, tier: s.tier, n: wj.owned[s.id], shiny: (wj.shinies || {})[s.id] || 0 };
+            return { id: s.id, name: s.name, tier: s.tier, n: wj.owned[s.id], shiny: (wj.shinies || {})[s.id] || 0, pool: S.poolName(s.pool), odds: S.odds(s.id),
+                secret: !!S.secretOf[s.id], roast: S.roast(wj.owned, wj.shinies || {}, s.id) ? S.roastBeans(s.id) : 0, pays: S.roastBeans(s.id) };
+        }),
+        missing: S.list.filter(function (s) { return !wj.owned[s.id]; }).map(function (s) {
+            return { id: s.id, tier: s.tier, pool: S.poolName(s.pool), odds: S.odds(s.id, wj.wish || []), secret: !S.pools[s.pool] };
         }),
         ach: C.ach.map(function (x) { return { id: x.id, name: x.name, desc: x.desc, n: x.n, at: C.progress(x, st), done: told.indexOf(x.id) >= 0 }; })
     });
@@ -118,11 +135,19 @@ function giveTins(c, kind, n, device) {
     if (kind === "main") Merge.bump(c.d, "wardrobe.json:tins", device, n);
     else { var by = {}; by[kind] = n; Merge.bumpMap(c.d, "wardrobe.json:kinds", device, by); }
 }
+function diaryOf(c, day) { // tins opened in each of the last twelve months, this one last
+    var y = +day.slice(0, 4), m = +day.slice(5, 7), out = [];
+    for (var i = 11; i >= 0; i--) {
+        var k = y * 12 + m - 1 - i, mm = k % 12 + 1;
+        out.push({ m: mm, n: (c.w.months || {})[Math.floor(k / 12) + "-" + (mm < 10 ? "0" : "") + mm] || 0 });
+    }
+    return out;
+}
 // the tins that can be opened or bought now (TinsTab.qml's cards)
 function tinView(doc, device, day) {
     var c = tinClub(doc, device, day);
     if (!c) return "null";
-    return JSON.stringify({ turn: c.turn, beans: Math.max(0, Math.floor(c.w.beans)), most: S.CHUNK, tins: S.tins.filter(function (t) {
+    return JSON.stringify({ turn: c.turn, beans: Math.max(0, Math.floor(c.w.beans)), most: S.CHUNK, diary: diaryOf(c, day), tins: S.tins.filter(function (t) {
         return t.id === "main" || t.id === "streak" || c.on.indexOf(t.id) >= 0 || tinsOf(c, t.id) > 0;
     }).map(function (t) {
         var all = S.list.filter(function (s) { return s.pool === t.id; });
@@ -160,8 +185,18 @@ function tinOpen(doc, kind, n, turn, device, now, day, hour, wx) {
     Merge.bump(d, id("opened"), device, n);
     if (main) Merge.setField(d, id("sinceLegend"), r.dry, device, now);
     else { var since = Object.assign({}, w.since); since[kind] = r.dry; Merge.setField(d, id("since"), since, device, now); }
+    // what the achievements count; the laptop pays those itself once it sees them
+    if (t.hol) st.holidayTins = t.hol;
+    var once = { pity: t.pity, shinyLegend: t.shinyBig, lucky: t.firstBig && (w.opened || 0) + t.firstBig <= 10, night: hour >= 2 && hour < 5, early: hour >= 5 && hour < 7 };
+    Object.keys(once).forEach(function (k) { if (once[k] && !(c.stats[k] >= 1)) st[k] = 1; });
+    var up = payOut(c, t.xp, t.beans, st, device, now, day, hour);
+    return shown(c, kind, r.out, t, up, tinsOf(c, kind) - n + (main && up ? up.tins : 0));
+}
+// XP and beans go to the club and the wallet, with the stats `st` the order counts; returns the level reached, or null
+function payOut(c, xp0, beans, st, device, now, day, hour) {
+    var d = c.d, w = c.w, id = function (k) { return "wardrobe.json:" + k; };
     // XP, twice in the happy hour, and what the levels it reaches pay
-    var more = (hour === C.happyOf(day) ? 2 * t.xp : t.xp) * (1 + c.boost.xp / 100) + xpCarry, xp = Math.floor(more), beans = t.beans, up = null;
+    var more = (hour === C.happyOf(day) ? 2 * xp0 : xp0) * (1 + c.boost.xp / 100) + xpCarry, xp = Math.floor(more), up = null;
     xpCarry = more - xp;
     Merge.bump(d, "club.json:xp", device, xp);
     for (var L = C.levelOf(c.a.xp, C.need) + 1, to = C.levelOf(c.a.xp + xp, C.need); L <= to; L++) {
@@ -178,32 +213,190 @@ function tinOpen(doc, kind, n, turn, device, now, day, hour, wx) {
         days[day] = (days[day] || 0) + beans;
         Merge.setField(d, id("days"), days, device, now);
     }
-    // what the achievements count; the laptop pays those itself once it sees them
     if (xp) st.xpGained = xp;
-    if (t.hol) st.holidayTins = t.hol;
-    var once = { pity: t.pity, shinyLegend: t.shinyBig, lucky: t.firstBig && (w.opened || 0) + t.firstBig <= 10, night: hour >= 2 && hour < 5, early: hour >= 5 && hour < 7 };
-    Object.keys(once).forEach(function (k) { if (once[k] && !(c.stats[k] >= 1)) st[k] = 1; });
     Merge.bumpMap(d, "club.json:stats", device, st);
-
-    var out = { doc: JSON.stringify(d), kind: kind, up: up, left: tinsOf(c, kind) - n + (main && up ? up.tins : 0) };
+    return up;
+}
+// what the screen shows of an order: one skin on its reel, or the haul
+function shown(c, kind, draws, t, up, left) {
+    var out = { doc: JSON.stringify(c.d), kind: kind, up: up, left: left };
     var dressed = function (x, shiny) { return S.dress(S.look(x, shiny), {}); };
     var tier = function (x) { return S.tierOf[S.byId[x].tier]; };
-    if (n === 1) {
+    if (draws.length === 1) {
         // the strip that rolls (TinReel.qml): the skin drawn stands at `win`, the rest are there to roll past
-        var g = r.out[0], win = 44, reel = [];
+        var g = draws[0], win = 44, reel = [];
         for (var i = 0; i < 48; i++) {
-            var x = i === win ? g.id : S.roll(kind, Math.random, 0);
+            var x = i === win ? g.id : S.roll(g.trade ? "main" : kind, Math.random, 0);
             reel.push({ c: tier(x).c, look: dressed(x, i === win && g.shiny) });
         }
         out.one = { id: g.id, name: S.byId[g.id].name, tier: tier(g.id).name, c: tier(g.id).c, rank: tier(g.id).rank, shiny: g.shiny, isNew: g.isNew, beans: g.beans, xp: g.xp,
-            why: (g.pity ? " · after a dry spell" : "") + (g.wished ? " · a wish come true" : "") + (g.pool.indexOf("wx-") === 0 ? " · " + S.weathers.find(function (y) { return y.id === g.pool; }).at : ""),
+            why: (g.pity ? " · after a dry spell" : "") + (g.wished ? " · a wish come true" : "") + ((g.pool || "").indexOf("wx-") === 0 ? " · " + S.weathers.find(function (y) { return y.id === g.pool; }).at : ""),
             odds: S.odds(g.id), win: win, reel: reel };
     } else {
-        out.haul = { n: t.n, fresh: t.fresh, shiny: t.shiny, beans: t.beans, xp: t.xp, rows: S.rows(t).map(function (y) {
+        out.haul = { n: t.n, trade: t.trade, fresh: t.fresh, shiny: t.shiny, beans: t.beans, xp: t.xp, rows: S.rows(t).map(function (y) {
             return { id: y.id, name: S.byId[y.id].name, c: tier(y.id).c, rank: tier(y.id).rank, shiny: y.shiny, n: y.n, isNew: y.isNew, beans: y.beans };
         }) };
     }
     return JSON.stringify(out);
+}
+
+// ---- trade-ins, sales, roasts and wishes (Wardrobe.qml trade, tradeAll, sellAll, roast, roastAll, wishFor; TradeTab.qml) ----
+// shortcut: the same spares spent on both devices while apart are paid for twice, until counts are settled by one side
+function own(c, owned, device, now, day) { // the copies that came or went, as counts
+    var by = {}, gotOn = Object.assign({}, c.w.gotOn), fresh = false;
+    Object.keys(Object.assign({}, c.owned, owned)).forEach(function (k) {
+        var n = (owned[k] || 0) - (c.owned[k] || 0);
+        if (n) by[k] = n;
+        if (n > 0 && !gotOn[k]) { gotOn[k] = day; fresh = true; }
+    });
+    Merge.bumpMap(c.d, "wardrobe.json:owned", device, by);
+    if (fresh) Merge.setField(c.d, "wardrobe.json:gotOn", gotOn, device, now);
+}
+function keeps(c) { return [S.byId[c.w.equipped] ? c.w.equipped : "house"].concat(c.w.wish || []); }
+function wishes(c) { return (c.w.wish || []).filter(function (x) { return S.byId[x] && !c.owned[x]; }); }
+function tradeView(doc, device, day) {
+    var c = tinClub(doc, device, day);
+    if (!c) return "null";
+    var sale = S.sellAll(c.owned, c.shinies, keeps(c)), all = S.roastAll(c.owned, c.shinies);
+    return JSON.stringify({ turn: c.turn, need: S.TRADE, trades: S.tradeCount(c.owned, c.shinies), sale: { n: sale.n, beans: sale.beans }, roast: { n: all.n, beans: all.beans, of: S.ROAST },
+        wish: wishes(c), wishes: S.WISH,
+        tiers: S.tiers.slice(0, -2).map(function (t) {
+            var up = S.tiers[t.rank + 1], pool = S.pools.main[up.id].skins;
+            return { id: t.id, name: t.name, c: t.c, up: up.name, upC: up.c, spare: S.spares(c.owned, c.shinies, t.id).reduce(function (a, x) { return a + x.n; }, 0),
+                left: pool.filter(function (x) { return !c.owned[typeof x === "string" ? x : x.id]; }).length, total: pool.length };
+        }) });
+}
+// kind: a tier's id for one trade-in, or "all"
+function tinTrade(doc, kind, n, turn, device, now, day, hour) {
+    var c = tinClub(doc, device, day), owned, got;
+    if (!c || c.turn !== turn) return "null";
+    if (kind === "all") {
+        var run = S.tradeRun(c.owned, c.shinies, Math.random);
+        owned = run.owned; got = run.got;
+    } else {
+        if (!S.tiers.slice(0, -2).some(function (t) { return t.id === kind; })) return "null";
+        var take = S.tradeTake(c.owned, c.shinies, kind), x = take.length ? S.tradeFor(kind, c.owned, Math.random) : null;
+        if (!x) return "null";
+        owned = Object.assign({}, c.owned);
+        take.forEach(function (k) { owned[k]--; });
+        got = [{ id: x, isNew: !owned[x] }];
+        owned[x] = (owned[x] || 0) + 1;
+    }
+    if (!got.length) return "null";
+    var draws = got.map(function (g) {
+        var t = S.tierOf[S.byId[g.id].tier], xp = C.xpOf[t.id];
+        return { id: g.id, tier: t.id, kind: "main", isNew: g.isNew, shiny: false, beans: g.isNew ? 0 : t.beans, xp: g.isNew ? xp : Math.ceil(xp / 2), trade: true };
+    });
+    own(c, owned, device, now, day);
+    var t = S.tally(null, draws);
+    return shown(c, kind, draws, t, payOut(c, t.xp, t.beans, { trades: draws.length }, device, now, day, hour), 0);
+}
+function sold(c, r, n, device, now, day, hour) { // n: the copies the button named; a sync in between may have changed them
+    if (!r || !r.beans || r.n !== n) return "null";
+    own(c, r.owned, device, now, day);
+    payOut(c, 0, r.beans, {}, device, now, day, hour);
+    return JSON.stringify({ doc: JSON.stringify(c.d), n: r.n, beans: r.beans });
+}
+function tinSell(doc, kind, n, turn, device, now, day, hour) {
+    var c = tinClub(doc, device, day);
+    return !c || c.turn !== turn ? "null" : sold(c, S.sellAll(c.owned, c.shinies, keeps(c)), n, device, now, day, hour);
+}
+// kind: a skin's id, or "all"
+function tinRoast(doc, kind, n, turn, device, now, day, hour) {
+    var c = tinClub(doc, device, day);
+    if (!c || c.turn !== turn || (kind !== "all" && !S.byId[kind])) return "null";
+    return sold(c, kind === "all" ? S.roastAll(c.owned, c.shinies) : Object.assign({ n: 1 }, S.roast(c.owned, c.shinies, kind)), n, device, now, day, hour);
+}
+// kind: the skin to wish for or let go, or "none" for an empty list
+function tinWish(doc, kind, n, turn, device, now, day) {
+    var c = tinClub(doc, device, day), s = S.byId[kind];
+    if (!c) return "null";
+    var w = wishes(c), at = w.indexOf(kind);
+    if (kind === "none") w = [];
+    else if (at >= 0) w.splice(at, 1);
+    else if (w.length < S.WISH && s && !c.owned[kind] && S.pools[s.pool]) w.push(kind);
+    else return "null";
+    Merge.setField(c.d, "wardrobe.json:wish", w, device, now);
+    return JSON.stringify({ doc: JSON.stringify(c.d) });
+}
+
+// ---- the accessories (AccessoriesTab.qml, Wardrobe.qml's buyAcc and wear) ----
+function accView(doc, device, day) {
+    var c = tinClub(doc, device, day);
+    if (!c) return "null";
+    var mine = c.w.accs || [], on = c.w.wearing || {};
+    return JSON.stringify({ beans: Math.max(0, Math.floor(c.w.beans)), have: S.accessories.filter(function (a) { return mine.indexOf(a.id) >= 0; }).length, total: S.accessories.length,
+        colours: S.gearColours, wearing: on, slots: S.slots.map(function (t) {
+            var w = on[t.id] && S.accById[on[t.id].id] ? on[t.id] : null;
+            return { id: t.id, name: t.name, worn: w ? w.id : "", c: (w && w.c) || S.gearColours[0], coloured: !!w && !!S.accById[w.id].coloured,
+                items: S.accessories.filter(function (a) { return a.slot === t.id; }).map(function (a) {
+                    return { id: a.id, name: a.name, price: a.price, move: a.move || "", mine: mine.indexOf(a.id) >= 0 };
+                }) };
+        }) });
+}
+function accOn(c, slot, id, colour, device, now) {
+    var on = Object.assign({}, c.w.wearing);
+    if (id) on[slot] = { id: id, c: colour }; else delete on[slot];
+    Merge.setField(c.d, "wardrobe.json:wearing", on, device, now);
+    return JSON.stringify({ doc: JSON.stringify(c.d) });
+}
+// shortcut: bought on both devices while they are apart, it is paid for twice; worth a check once that happens
+function accBuy(doc, kind, n, turn, device, now, day) {
+    var c = tinClub(doc, device, day), a = S.accById[kind];
+    if (!c || !a || (c.w.accs || []).indexOf(kind) >= 0 || !(c.w.beans >= a.price)) return "null";
+    Merge.bump(c.d, "wardrobe.json:beans", device, -a.price);
+    Merge.setField(c.d, "wardrobe.json:accs", (c.w.accs || []).concat([kind]), device, now);
+    return accOn(c, a.slot, kind, S.gearColours[0], device, now);
+}
+// kind: "slot|id|colour"; no id takes that slot's off
+function accWear(doc, kind, n, turn, device, now, day) {
+    var c = tinClub(doc, device, day), k = kind.split("|"), a = S.accById[k[1]];
+    if (!c || !S.slots.some(function (t) { return t.id === k[0]; })) return "null";
+    if (k[1] && (!a || a.slot !== k[0] || (c.w.accs || []).indexOf(k[1]) < 0 || S.gearColours.indexOf(k[2]) < 0)) return "null";
+    return accOn(c, k[0], k[1], k[2], device, now);
+}
+// the worn skin, shiny or plain
+function wearShiny(doc, kind, n, turn, device, now, day) {
+    var c = tinClub(doc, device, day);
+    if (!c || c.w.equipped !== kind || !(c.shinies[kind] > 0)) return "null";
+    Merge.setField(c.d, "wardrobe.json:equippedShiny", !c.w.equippedShiny, device, now);
+    return JSON.stringify({ doc: JSON.stringify(c.d) });
+}
+
+// ---- the sets, and the trick a finished one teaches the cat (SetsTab.qml; Club.qml toggleReward) ----
+function trickOf(r) {
+    if (r.m) return "The cat learns \"" + r.m + "\"";
+    var a = "A " + r.p;
+    return { rise: "A puff of " + r.p + " rises from the cat", rain: r.p && r.p[0].toUpperCase() + r.p.slice(1) + " rains down around it", toss: "It tosses a " + r.p + " in the air",
+        orbit: a + " circles the cat", pop: a + " pops out of nowhere" }[r.t] || r.p || "";
+}
+function setsView(doc, device, day) {
+    var c = tinClub(doc, device, day);
+    if (!c) return "null";
+    return JSON.stringify({ sets: S.sets.map(function (st) {
+        return { id: st.id, name: st.name, c: st.tier ? S.tierOf[st.tier].c : "", n: st.skins.length, have: st.skins.filter(function (id) { return c.owned[id] > 0; }).length,
+            reward: trickOf(st.reward), on: !!(c.a.rewardsOn || {})[st.id] };
+    }) });
+}
+function setTrick(doc, kind, n, turn, device, now, day) {
+    var c = tinClub(doc, device, day), st = S.sets.filter(function (x) { return x.id === kind; })[0];
+    if (!c || !st || !st.skins.every(function (id) { return c.owned[id] > 0; })) return "null";
+    var on = Object.assign({}, c.a.rewardsOn);
+    if (on[kind]) delete on[kind];
+    else { on[kind] = true; Merge.bumpMap(c.d, "club.json:stats", device, { toggles: 1 }); }
+    Merge.setField(c.d, "club.json:rewardsOn", on, device, now);
+    return JSON.stringify({ doc: JSON.stringify(c.d) });
+}
+
+// ---- the courier's letters and the cat's gifts, to read only: letters are one list where the last writer wins, so a phone that marked one read could drop a new one ----
+function postView(doc) {
+    var a = fileOf(JSON.parse(doc), "club.json"), gifts = a.gifts || {}, boost = G.boosts(gifts);
+    return JSON.stringify({ of: C.letters.length, letters: (a.letters || []).filter(function (l) { return C.letters[l.i]; }).map(function (l) {
+        return { i: l.i, day: l.day, read: !!l.read, from: C.writers[C.letters[l.i].from].name, body: C.letters[l.i].body };
+    }).reverse(), kinds: G.list.length, gifts: G.order.map(function (id) {
+        var e = G.effects[id], all = G.list.filter(function (g) { return g.effect === id; });
+        return { id: id, name: e.name, sub: e.sub, unit: e.unit, now: boost[id], cap: e.cap, total: all.length, mine: all.filter(function (g) { return gifts[g.id]; }).map(function (g) { return { name: g.name, c: g.c, n: gifts[g.id] }; }) };
+    }) });
 }
 
 // ---- the cat's place (CatPlace.qml): what the room cat does once it reaches a thing ----

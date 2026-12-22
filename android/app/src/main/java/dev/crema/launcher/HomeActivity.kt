@@ -128,7 +128,8 @@ class HomeActivity : ComponentActivity() {
     }
     private fun picked(intent: android.content.Intent?) {
         intent?.getStringExtra("look")?.let { getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", it).apply(); lookAsked.value = it }
-        intent?.removeExtra("look") // taken once
+        if (intent?.getBooleanExtra("looks", false) == true) looksAsked.value = true // the quick-settings tile
+        intent?.removeExtra("look"); intent?.removeExtra("looks") // taken once
         // debug builds only (the sync test): a pairing code by adb, as pasting it would do
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
             intent?.getStringExtra("pair64")?.let { // base64, so the JSON survives adb's shell quoting
@@ -166,6 +167,7 @@ class HomeActivity : ComponentActivity() {
 
 private fun prefs(ctx: Context) = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
 private val lookAsked = mutableStateOf<String?>(null)
+private val looksAsked = mutableStateOf(false)
 private val syncAsked = androidx.compose.runtime.mutableIntStateOf(0) // a new pairing: pull now
 private val homePressed = androidx.compose.runtime.mutableIntStateOf(0) // the home button or gesture, while home is up
 private var homeAgain = false // Home came while home already showed (not a return from an app): only then to page 1
@@ -455,11 +457,15 @@ fun Home(apps: LauncherApps) {
     // the home button or gesture on home closes what is open, as the Pixel Launcher does, else goes to the first page
     var firstPage by remember { mutableStateOf(0) }
     val pressedBefore = remember { homePressed.intValue } // a recreate is no new press
+    suspend fun closeAll() {
+        drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; homeMenu = false
+        settings = false; pairing = false; clubOpen = false; placeOpen = false; editingWidget = null; wallSheet = false
+    }
+    LaunchedEffect(looksAsked.value) { if (looksAsked.value) { closeAll(); picker = true; looksAsked.value = false } }
     LaunchedEffect(homePressed.intValue) {
         if (homePressed.intValue == pressedBefore) return@LaunchedEffect
         if (drawer.open || picker || widgetPicker || openFolder != null || homeMenu || settings || pairing || clubOpen || placeOpen || editingWidget != null || wallSheet) {
-            drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; homeMenu = false
-            settings = false; pairing = false; clubOpen = false; placeOpen = false; editingWidget = null; wallSheet = false
+            closeAll()
         }
         else if (homeAgain) firstPage++
     }
@@ -706,7 +712,7 @@ fun Home(apps: LauncherApps) {
                 skinId = id; prefs(ctx).edit().putString("skin", id).apply()
                 Sync.push(ctx, "wardrobe.json:equipped", org.json.JSONObject.quote(id)); Sync.push(ctx, "wardrobe.json:equippedShiny", "false")
                 scope.launch {
-                    club = ClubView.of(ctx)?.let { v -> if (v.equipped == id) v else ClubView(v.o.put("equipped", id)) } // offline: shown worn all the same
+                    club = ClubView.of(ctx)?.let { v -> if (v.equipped == id) v else ClubView(v.o.put("equipped", id).put("wornShiny", false)) } // offline: shown worn all the same
                 }
             } }
         }

@@ -79,6 +79,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -105,27 +106,34 @@ import kotlin.math.min
 class TinCounter(private val ctx: Context, private val scope: CoroutineScope) {
     var stock by mutableStateOf<JSONObject?>(null); private set // tinView's; null too while the laptop's club can't be written to
     var asked by mutableStateOf(false); private set // whether stock is an answer yet
-    var drawn by mutableStateOf<JSONObject?>(null) // what tinOpen gave, while it is shown
+    var trade by mutableStateOf<JSONObject?>(null); private set // tradeView's: the spares, the sale, the roasts and the wishes
+    var gear by mutableStateOf<JSONObject?>(null); private set // accView's: the accessories, owned and worn
+    var sets by mutableStateOf<JSONObject?>(null); private set
+    var post by mutableStateOf<JSONObject?>(null); private set
+    var drawn by mutableStateOf<JSONObject?>(null) // what tinOpen or tinTrade gave, while it is shown
+    var said by mutableStateOf<Pair<String, String>?>(null); private set // the last sale or roast, by its order's name
     var failed by mutableStateOf(false); private set
     var busy = false; private set // an order under way, or only just done: the second tap of a double tap is not another
 
     private fun now() = LocalDateTime.now()
-    suspend fun read() {
-        val doc = Sync.doc(ctx) ?: return
-        val js = CatJs.awaitOpen(ctx) ?: return
-        val s = try {
-            js.call("tinView", doc, ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).getString("device", "phone")!!, now().toLocalDate().toString())
+    private suspend fun ask(vararg views: String): List<JSONObject?>? {
+        val doc = Sync.doc(ctx) ?: return null
+        val js = CatJs.awaitOpen(ctx) ?: return null
+        val device = ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).getString("device", "phone")!!; val day = now().toLocalDate().toString()
+        return try {
+            views.map { v -> (if (v == "postView") js.call(v, doc) else js.call(v, doc, device, day)).let { if (it == "null") null else JSONObject(it) } }
         } catch (e: Exception) {
             currentCoroutineContext().ensureActive() // the club closed; else the sandbox went, and the tab asks again when it is back
-            android.util.Log.w("crema-tins", "tinView", e); return
+            android.util.Log.w("crema-tins", views.joinToString(), e); null
         }
-        stock = if (s == "null") null else JSONObject(s)
-        asked = true
     }
+    private suspend fun readStock() { ask("tinView")?.let { stock = it[0]; asked = true } }
+    private suspend fun readRest() { ask("tradeView", "accView", "setsView", "postView")?.let { trade = it[0]; gear = it[1]; sets = it[2]; post = it[3] } }
+    suspend fun read() { readStock(); readRest() }
     fun order(fn: String, kind: String, n: Int, done: suspend () -> Unit) {
         val turn = stock?.getLong("turn") ?: return
         if (busy) return
-        busy = true
+        busy = true; said = null
         scope.launch {
             var got: JSONObject? = null
             try {
@@ -141,11 +149,14 @@ class TinCounter(private val ctx: Context, private val scope: CoroutineScope) {
                     null
                 }
                 failed = got == null
-                if (fn == "tinOpen") drawn = got // null closes the last one, so the note under it is seen
-                read()
+                if (got != null && (fn == "tinSell" || fn == "tinRoast")) said = fn to
+                    "${if (fn == "tinSell") "Sold ${grouped(got.getLong("n"))}" else "Roasted ${grouped(got.getLong("n"))}×"} for ${some(got.getLong("beans"), "bean")}"
+                if (fn == "tinOpen" || fn == "tinTrade") drawn = got // null closes the last one, so the note under it is seen
+                readStock()
                 delay(400)
             } finally { busy = false }
-            if (got != null) done() // the other tabs, last: reading the whole club is slow, and Open right after Buy must not wait for it
+            readRest() // the other tabs, last: reading the whole club is slow, and Open right after Buy must not wait for it
+            if (got != null) done()
         }
     }
 }
@@ -173,6 +184,33 @@ fun TinsTab(look: Look, p: Palette, c: TinCounter, view: ClubView, r: Dp, done: 
                 modifier = Modifier.padding(horizontal = 6.dp).semantics { liveRegion = LiveRegionMode.Polite })
         }
         items(tins, key = { it.getString("id") }) { t -> TinCard(look, p, c, t, beans, s.getInt("most"), r, done) }
+        c.trade?.let { t ->
+            item(key = "trade") { TradeAll(look, p, c, t, r, done) }
+            val tiers = t.getJSONArray("tiers")
+            items(tiers.length(), key = { "trade-" + tiers.getJSONObject(it).getString("id") }) { TradeTier(look, p, c, tiers.getJSONObject(it), t.getInt("need"), r, done) }
+        }
+        item(key = "diary") { TinDiary(look, p, s.getJSONArray("diary"), r) }
+    }
+}
+
+// Tins opened in each of the last twelve months, as the laptop's Diary.qml.
+@Composable
+private fun TinDiary(look: Look, p: Palette, months: org.json.JSONArray, r: Dp) {
+    val rows = List(months.length()) { months.getJSONObject(it).run { java.time.Month.of(getInt("m")) to getInt("n") } }
+    val most = rows.maxOf { it.second }.coerceAtLeast(1)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(16.dp).testTag("tin-diary"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Tin diary", color = p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 16.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
+            rows.forEachIndexed { i, (month, n) ->
+                val name = month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH)
+                Column(Modifier.weight(1f).clearAndSetSemantics { contentDescription = "$name: $n" }, horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (n > 0) Text(grouped(n.toLong()), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 10.sp, maxLines = 1, softWrap = false)
+                    Box(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(if (n > 0) (4 + 52f * n / most).dp else 2.dp).clip(RoundedCornerShape(2.dp))
+                        .background(if (n == 0) p.sunken else if (i == rows.lastIndex) p.accent else p.accent.copy(alpha = 0.5f)))
+                    Text(name.take(1), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 10.sp, maxLines = 1)
+                }
+            }
+        }
     }
 }
 
@@ -232,10 +270,10 @@ private fun Step(sign: String, says: String, look: Look, p: Palette, on: Boolean
     }
 
 @Composable
-private fun Press(text: String, look: Look, p: Palette, modifier: Modifier = Modifier, fill: Boolean = true, on: Boolean = true, tap: () -> Unit) =
+internal fun Press(text: String, look: Look, p: Palette, modifier: Modifier = Modifier, fill: Boolean = true, on: Boolean = true, lines: Int = 1, tap: () -> Unit) =
     Box(modifier.alpha(if (on) 1f else 0.4f).heightIn(min = 48.dp).clip(CircleShape).then(if (fill) Modifier.background(p.accent) else Modifier.border(1.dp, p.inkFaint, CircleShape))
         .clickable(enabled = on, role = Role.Button, onClick = tap).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-        Text(text, color = if (fill) p.accentInk else p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, color = if (fill) p.accentInk else p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 14.sp, maxLines = lines, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 
 // Qt.lighter(c, f), and with f below 1 Qt.darker(c, 1 / f): the HSV value times f
@@ -277,7 +315,7 @@ fun TinShow(look: Look, p: Palette, c: TinCounter, r: Dp, equip: (String) -> Uni
 
 // the whole screen behind the card: a tap there skips or closes
 @Composable
-private fun Behind(says: String, tag: String, tap: () -> Unit) =
+internal fun Behind(says: String, tag: String, tap: () -> Unit) =
     Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = says, onClick = tap).testTag(tag))
 
 private fun levelLine(got: JSONObject): String? = got.optJSONObject("up")?.let { u ->
@@ -334,7 +372,7 @@ private fun BoxScope.Reveal(look: Look, p: Palette, c: TinCounter, got: JSONObje
 
 // the raised card in its tier's colour, growing in; `rise` runs 0 to 1 with it
 @Composable
-private fun BoxScope.ShowCard(p: Palette, tier: Color, r: Dp, width: Dp, tag: String, still: Boolean, from: Float, ease: Easing, body: @Composable (rise: () -> Float) -> Unit) {
+internal fun BoxScope.ShowCard(p: Palette, tier: Color, r: Dp, width: Dp, tag: String, still: Boolean, from: Float, ease: Easing, body: @Composable (rise: () -> Float) -> Unit) {
     val grow = remember { Animatable(if (still) 1f else 0f) }
     LaunchedEffect(Unit) { grow.animateTo(1f, tween(280, easing = ease)) }
     Box(Modifier.align(Alignment.Center).safeDrawingPadding().padding(24.dp).widthIn(max = width).fillMaxWidth()
@@ -392,7 +430,7 @@ private fun Haul(look: Look, p: Palette, got: JSONObject, r: Dp, shut: () -> Uni
         val tall = maxHeight * 0.55f
         ShowCard(p, best, r, 560.dp, "tin-haul", still, 0.92f, outBack(1.2f)) {
             Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("${grouped(h.getLong("n"))} tins", color = p.ink, fontFamily = look.world.display, fontSize = 24.sp)
+                Text(some(h.getLong("n"), if (h.optBoolean("trade")) "trade" else "tin"), color = p.ink, fontFamily = look.world.display, fontSize = 24.sp)
                 Text("${grouped(h.getLong("fresh"))} new" + (if (h.getInt("shiny") > 0) " · ${grouped(h.getLong("shiny"))} shiny" else "") +
                     (if (h.getInt("beans") > 0) " · +${grouped(h.getLong("beans"))} beans" else "") + " · +${grouped(h.getLong("xp"))} XP",
                     color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))

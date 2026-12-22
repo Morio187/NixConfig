@@ -367,12 +367,12 @@ class InteractionTest {
             Thread.sleep(800); shot("club-profile") // the cat's look comes from the sandbox
             rule.onNodeWithText("1,234").assertExists() // the beans: the counter's total
             rule.onNodeWithText("Pip").assertExists()
-            node("club-tab-1").performClick(); rule.waitForIdle()
+            node("club-tab-1").performScrollTo().performClick(); rule.waitForIdle()
             rule.waitUntil(5000) { rule.onAllNodesWithTag("skin-${ids[2]}", true).fetchSemanticsNodes().isNotEmpty() }
             shot("club")
             node("skin-${ids[2]}").performClick()
             rule.waitUntil(3000) { crema.getString("skin", "") == ids[2] } // worn on the phone (and, paired, pushed to the laptop)
-            node("club-tab-2").performClick(); rule.waitForIdle()
+            node("club-tab-2").performScrollTo().performClick(); rule.waitForIdle()
             node("club-achievements").assertExists()
             UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); rule.waitForIdle()
             node("club").assertDoesNotExist()

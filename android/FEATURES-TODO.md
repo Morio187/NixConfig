@@ -91,9 +91,14 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 
 ## 8. crema: club, wardrobe and counter
 - [x] Buy and open tins with the reveal, haul and skip (TinsTest passes on the emulator)
-- [ ] Trade, trade in, sell, roast
-- [ ] Wishlist, sets, accessories, shiny skins, furniture and theme shop
-- [ ] Quests, today's order, daily and weekly streaks, letters, gifts, diary, postcards, back room, loyalty card, badges
+- [x] Trade, trade in, sell, roast (TinsTest passes on the emulator)
+- [x] Wishlist (TinsTest passes on the emulator)
+- [x] Accessories shop, shiny switch (TinsTest passes on the emulator)
+- [x] Sets and the tin diary (TinsTest passes on the emulator)
+- [ ] Furniture and theme shop; the phone's cat doing the sets' tricks
+- [x] Letters and the cat's gifts, shown (TinsTest passes on the emulator)
+- [x] Quests and today's order, shown (TinsTest passes on the emulator)
+- [ ] Daily and weekly streaks, postcards, back room, loyalty card, badges
 - [ ] Achievement toasts, profile, statistics, morning menu
 - [ ] The counter coffee game with its customers, perks and earnings
 - [ ] Napkin (notes), order spike (to-dos), order pad, barista modes (focus, big order)

@@ -140,7 +140,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 The build that ships (release, shrunk by R8) runs the crash rehearsal (`tools/rehearse.sh <apk>`: pages, folder, drawer, looks, the cat's place), not this suite: the suite's APK needs a debuggable build, and keep rules for it would change what ships.
 
 Scrolling a long folder, drag and drop (to another page, edge flip, new page), a widget carried to another page, a contact result
-(needs the permission dialog), a real QR scan (the headless emulator's camera shows black; the decode is `QrTest`), the cat, rotation. The cat's place and club/wardrobe/tins: n/a until built.
+(needs the permission dialog), a real QR scan (the headless emulator's camera shows black; the decode is `QrTest`), the cat, rotation. The cat's place and the café club have their own rows below.
 | Home key with Home settings, the club or the cat's place open; back from an app opened on page 3; a look switch (recreate) | each sheet closes; home stays on page 3; a recreate is no press (`HomeKeyTest`; group B 12) | pass | — |
 | Opening a disabled app, a disabled pinned shortcut, a widget whose setup isn't exported | a short note, no crash, no SafeHome (`HomeKeyTest`; group B 13) | pass | — |
 | A docked app goes away (disabled) and comes back; a pin confirmed while home is down | it keeps its dock slot (full dock: to the pages); the pin survives the next sync (`HomeKeyTest`, `WorkTest`; group B 16, 17) | pass | — |
@@ -155,6 +155,15 @@ Scrolling a long folder, drag and drop (to another page, edge flip, new page), a
 | Home starts with an empty or broken app-pages value (a fresh process) | home comes up with its pages made again from the apps, no crash (`anEmptyPagesValueIsNoCrash`; failed before: JSONException "End of input at character 0" in Home(), seen when WidgetScrollTest ran after a test left "" behind) | pass | — |
 | Drawer search: a sum, a conversion or a time; Enter | the answer is on top and Enter copies it (`AnswerTest`, `SumsTest`) | pass | — |
 | Café club → tins: order, open, the haul | the tins are paid for and arrive; the reveal plays and the haul is listed (`TinsTest`) | pass | — |
+| Café club → tins → Trade-in: trade five spares, trade in all, sell the duplicates (second press) | the spares go once and the new skin is shown; a first press or a double tap sells nothing (`sparesAreTradedRoastedAndSold`) | pass | — |
+| Collection: hold a skin → its card → Roast; Roast all (second press) | ten spares become beans, the card says how many (`sparesAreTradedRoastedAndSold`; Roast all by the rules' own check, `tools/tins-test.mjs`) | pass | — |
+| Collection → To find: a missing skin → Wish; Clear wishlist (second press) | the wish is saved and cleared, three at most (`aSkinIsWishedForAndTheListCleared`) | pass | — |
+| Café club → Gear: Buy (second press), a colour, Take off, Wear | the beans go once, the home cat and the laptop's wear it (`anAccessoryIsBoughtDyedAndTakenOff`) | pass | — |
+| Collection: hold the worn skin → Wear it shiny / plain, once its shiny is won | the switch is saved for both devices (`aWonShinyIsWornAndPutAway`) | pass | — |
+| Café club → Quests | today's order and the week's three with their progress; the laptop counts and pays them (`theWeeksQuestsAreShown`) | pass | — |
+| Café club → Sets | nearest to finished first, or the complete ones; a complete set's trick goes on and off for the laptop's cat (`theSetsAreShown`) | pass | — |
+| Café club → Tins → tin diary | the last twelve months as bars, read out as month and number (`theTinDiaryIsShown`) | pass | — |
+| Café club → Post | the courier's letters, newest first, and the cat's gifts with what they add up to; reading only (`thePostIsShown`) | pass | — |
 | crema's widgets, light and dark, in seven looks | each draws in the look's colours and corners (`CremaWidgetsTest`; read by eye) | pass | — |
 | The café screensaver, portrait and landscape (started with `cmd dreams start-dreaming`) | the sleeping cat, the time and the date, no crash (seen in the house look only) | pass | — |
 | Carry an app, a widget, a folder's app onto Remove; Undo on the bar; or wait | it leaves home and "Item removed · Undo" shows for about 5 s; Undo brings pins, pages, dock and widgets back exactly (a widget with its same id); without Undo the removal stands and a widget's id is let go (`UndoTest`) | pass | — |

@@ -1,0 +1,153 @@
+package dev.crema.launcher
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import org.json.JSONObject
+
+// Spares: traded up, sold and roasted, and the skins wished for, as the laptop's TradeTab and CollectionTab. The rules
+// are the laptop's (tools/cat-bridge.js tradeView, tinTrade, tinSell, tinRoast, tinWish), the orders TinCounter's
+
+internal fun some(n: Long, one: String, many: String = one + "s") = "${grouped(n)} ${if (n == 1L) one else many}"
+
+// a button that asks once more: the second press counts for 4 s, and not as the second tap of a double tap
+@Composable
+internal fun Twice(text: String, ask: String, sure: Any?, look: Look, p: Palette, modifier: Modifier = Modifier, on: Boolean = true, tap: () -> Unit) {
+    var since by remember(sure) { mutableLongStateOf(0L) }
+    LaunchedEffect(since) { if (since > 0) { delay(4000); since = 0 } }
+    Press(if (since > 0) ask else text, look, p, modifier.semantics { liveRegion = LiveRegionMode.Polite }, fill = since > 0, on = on, lines = 2) {
+        val now = android.os.SystemClock.uptimeMillis()
+        if (since == 0L) since = now else if (now - since > 400) { since = 0; tap() }
+    }
+}
+
+@Composable
+internal fun TradeAll(look: Look, p: Palette, c: TinCounter, t: JSONObject, r: Dp, done: suspend () -> Unit) {
+    val feel = LocalHapticFeedback.current
+    val trades = t.getLong("trades"); val sale = t.getJSONObject("sale"); val n = sale.getLong("n")
+    Column(Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Trade-in", color = p.ink, fontFamily = look.world.display, fontSize = 22.sp, modifier = Modifier.padding(horizontal = 6.dp))
+        Text("${t.getInt("need")} spares of a tier buy a skin of the tier above, one you don't have first. The most-doubled go first; one of every skin and all shinies stay.",
+            color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 6.dp))
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(if (trades > 0) "Spares for ${some(trades, "trade-in")} across the tiers" else "No tier has ${t.getInt("need")} spares yet", color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp)
+            Press("Trade in all", look, p, Modifier.fillMaxWidth().testTag("trade-all"), on = trades > 0) {
+                if (!c.busy) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinTrade", "all", 1, done) }
+            }
+            Twice("Sell all duplicates", "Sell ${some(n, "spare copy", "spare copies")} for ${some(sale.getLong("beans"), "bean")}? Press again.", n, look, p, Modifier.fillMaxWidth().testTag("sell-all"), on = n > 0) {
+                if (!c.busy) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinSell", "all", n.toInt(), done) }
+            }
+            Said(look, p, c, "tinSell")
+        }
+    }
+}
+
+// what the last sale or roast came to
+@Composable
+internal fun Said(look: Look, p: Palette, c: TinCounter, fn: String) {
+    val (what, text) = c.said ?: return
+    if (what == fn) Text(text, color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("said"))
+}
+
+@Composable
+internal fun TradeTier(look: Look, p: Palette, c: TinCounter, x: JSONObject, need: Int, r: Dp, done: suspend () -> Unit) {
+    val feel = LocalHapticFeedback.current
+    val id = x.getString("id"); val spare = x.getLong("spare"); val left = x.getInt("left")
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(16.dp).testTag("trade-$id"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(10.dp).clip(CircleShape).background(hex(x.getString("c"))))
+            Text("  ${x.getString("name")} → ", color = p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 15.sp)
+            Box(Modifier.size(10.dp).clip(CircleShape).background(hex(x.getString("upC"))))
+            Text("  ${x.getString("up")}", color = p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 15.sp, modifier = Modifier.weight(1f))
+            Text("${minOf(spare, need.toLong())}/$need", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+        }
+        Bar(p, spare.toFloat() / need, hex(x.getString("c")))
+        Text("${grouped(spare)} spare · " + (if (left > 0) "$left of ${x.getInt("total")} still to find" else "every one found"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
+        Press("Trade $need", look, p, Modifier.fillMaxWidth().testTag("trade-go-$id"), fill = false, on = spare >= need) {
+            if (!c.busy) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinTrade", id, 1, done) }
+        }
+    }
+}
+
+// a skin not found yet: its shape, all in one colour
+internal fun Modifier.shape(tint: Color) = drawWithContent {
+    drawIntoCanvas { it.saveLayer(Rect(Offset.Zero, size), Paint().apply { colorFilter = ColorFilter.tint(tint, BlendMode.SrcIn) }) }
+    drawContent()
+    drawIntoCanvas { it.restore() }
+}
+
+// the card a held skin opens: what it is, and what can be done with it. Over the whole club, as what a tin gave
+@Composable
+internal fun SkinCard(look: Look, p: Palette, c: TinCounter, v: ClubView, id: String, r: Dp, done: suspend () -> Unit, shut: () -> Unit) {
+    val feel = LocalHapticFeedback.current
+    BackHandler { shut() }
+    val own = v.skins.firstOrNull { it.getString("id") == id }
+    val s = own ?: v.missing.firstOrNull { it.getString("id") == id } ?: return
+    val tier = v.tiers.first { it.getString("id") == s.getString("tier") }; val secret = s.getBoolean("secret")
+    val t = c.trade
+    fun order(fn: String) { if (!c.busy) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order(fn, id, 1, done) } }
+    Box(Modifier.fillMaxSize().background(p.surface.copy(alpha = 0.94f)), contentAlignment = Alignment.Center) {
+        Behind("Close", "skin-behind", shut)
+        ShowCard(p, hex(tier.getString("c")), r, 380.dp, "skin-card", !android.animation.ValueAnimator.areAnimatorsEnabled(), 0.92f, androidx.compose.animation.core.FastOutSlowInEasing) {
+            Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SkinPreview(id, id == v.equipped && v.wornShiny, if (own == null) Color.Transparent else p["shadow"], Modifier.width(210.dp).aspectRatio(30f / 16f).then(if (own == null) Modifier.shape(p.inkFaint) else Modifier))
+                Text(own?.getString("name") ?: if (secret) "A secret" else "Not yet", color = p.ink, fontFamily = look.world.display, fontSize = 24.sp, textAlign = TextAlign.Center)
+                Text("${tier.getString("name")} · " + (if (secret) "no tin drops it" else "${s.getString("pool")} · ${s.getString("odds")}"),
+                    color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center)
+                if (own != null) Text("Drawn ${grouped(own.getLong("n"))}×" + (if (own.getInt("shiny") > 0) " · shiny ${own.getInt("shiny")}" else ""), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+                if (own != null && own.getInt("shiny") > 0 && id == v.equipped) Press(if (v.wornShiny) "Wear it plain" else "Wear it shiny", look, p, Modifier.fillMaxWidth().testTag("shiny"), fill = !v.wornShiny) { order("wearShiny") }
+                if (t != null && !secret) {
+                    if (own != null) Press("Roast ${t.getJSONObject("roast").getInt("of")} → ${some(own.getLong("pays"), "bean")}", look, p, Modifier.fillMaxWidth().testTag("roast"), on = own.getLong("roast") > 0) { order("tinRoast") }
+                    else {
+                        val wish = t.getJSONArray("wish"); val mine = (0 until wish.length()).any { wish.getString(it) == id }; val full = wish.length() >= t.getInt("wishes")
+                        Press(if (mine) "Unwish" else if (full) "Wishlist full · ${t.getInt("wishes")}" else "Wish · 2× odds", look, p, Modifier.fillMaxWidth().testTag("wish"), fill = !mine, on = mine || !full) { order("tinWish") }
+                    }
+                }
+                if (c.failed) Text("That didn't go through, and nothing was spent.", color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center)
+                if (own != null) Said(look, p, c, "tinRoast")
+                Press("Close", look, p, Modifier.fillMaxWidth().testTag("skin-close"), fill = false, tap = shut)
+            }
+        }
+    }
+}
