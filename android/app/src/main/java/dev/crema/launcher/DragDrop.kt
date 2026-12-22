@@ -29,7 +29,9 @@ class DragState {
 
     var onEnterRemove: () -> Unit = {} // the Remove zone reached under the finger (a feel, in HomeActivity)
     private var overRemove = false
-    fun start(k: String, source: String, at: Offset) { key = k; from = source; finger = at; overRemove = false }
+    var grab = Offset.Zero // where on the plate it was taken: the lifted icon keeps that place under the finger
+        private set
+    fun start(k: String, source: String, at: Offset, grabbed: Offset = Offset.Zero) { key = k; from = source; finger = at; grab = grabbed; overRemove = false }
     fun move(to: Offset) {
         finger = to
         val over = targets["remove"]?.contains(to) == true

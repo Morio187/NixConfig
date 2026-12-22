@@ -394,11 +394,14 @@ fun Home(apps: LauncherApps) {
                 // each cell is a drop target: onto it (a folder) and its place (a move)
                 androidx.compose.runtime.DisposableEffect(e, target) { onDispose { drag.targets.remove("home:$target|$e"); drag.targets.remove(target) } }
                 // the middle of an entry makes or fills a folder, its edges move the carried app to this place (as the Pixel's)
+                // a carried app over this entry's middle: the ring says it would join (or make) a folder here
+                val joins by remember(e, target) { androidx.compose.runtime.derivedStateOf {
+                    drag.dragging && drag.key != e && Folder.of(drag.key!!) == null && drag.targets["home:$target|$e"]?.contains(drag.finger) == true } }
                 Box(Modifier.testTag(target).onGloballyPositioned { val r = it.boundsInWindow(); drag.targets["home:$target|$e"] = r.deflate(r.width * 0.2f); drag.targets[target] = r }) {
-                    if (f != null) FolderTile(f, f.keys.mapNotNull(app), look, p, drag, dragKey = e, source = source,
+                    if (f != null) FolderTile(f, f.keys.mapNotNull(app), look, p, drag, dragKey = e, source = source, target = joins,
                         onRemove = { savePins(pins.filter { it != e }); savePages(appPages.map { l -> l.map { if (it == e) "~" else it } }) }) { openFolder = e }
                     else app(e)?.let { a ->
-                        Tile(a, apps, look, p, label = true, pinned = true, drag = drag, dragKey = e, source = source,
+                        Tile(a, apps, look, p, label = true, pinned = true, drag = drag, dragKey = e, source = source, target = joins,
                             extra = folders.map { "Add to folder “${it.name}”" to { intoFolder(a, it) } } + ("New folder" to { intoFolder(a, null) })) { togglePin(a) }
                     }
                 }
@@ -504,7 +507,8 @@ fun Home(apps: LauncherApps) {
                     contentAlignment = Alignment.Center) {
                     Text(look.world.word("remove", "Remove"), color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
                 }
-            val carried = drag.key?.let { app(it) ?: Folder.of(it)?.keys?.firstOrNull()?.let(app) }
+            val carriedFolder = drag.key?.let { Folder.of(it) }
+            val carried = drag.key?.let { k -> app(k)?.let { listOf(it) } ?: carriedFolder?.keys?.mapNotNull(app)?.take(4) }
             if (drag.key?.startsWith("widget:") == true) {
                 // a carried widget: a card of the look's glass under the finger
                 val half = with(androidx.compose.ui.platform.LocalDensity.current) { 60.dp.toPx() }
@@ -513,12 +517,19 @@ fun Home(apps: LauncherApps) {
                     .background(p.raised, RoundedCornerShape((14 * look.world.round).dp)).border(2.dp, p.accent, RoundedCornerShape((14 * look.world.round).dp)))
             }
             if (carried != null) {
-                val g = glyph(carried)
-                val half = with(androidx.compose.ui.platform.LocalDensity.current) { 30.dp.toPx() }
-                Box(Modifier.offset { androidx.compose.ui.unit.IntOffset((drag.finger.x - half).toInt(), (drag.finger.y - half * 1.6f).toInt()) }
-                    .graphicsLayer { scaleX = 1.15f; scaleY = 1.15f; shadowElevation = 12f }
-                    .size(60.dp).background(p.raised, RoundedCornerShape((14 * look.world.round).dp)).testTag("carried"), contentAlignment = Alignment.Center) {
-                    if (g != null) Image(g, null, Modifier.size(36.dp), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink))
+                // lifted where it was taken: a touch larger, a soft shadow, a little see-through, no name; the place under it
+                // keeps its own icon and name
+                Box(Modifier.offset { androidx.compose.ui.unit.IntOffset((drag.finger.x - drag.grab.x).toInt(), (drag.finger.y - drag.grab.y).toInt()) }
+                    .graphicsLayer { scaleX = 1.1f; scaleY = 1.1f; alpha = 0.9f; shadowElevation = 10f; shape = RoundedCornerShape((14 * look.world.round).dp) }
+                    .size(52.dp).background(if (carriedFolder != null) androidx.compose.ui.graphics.lerp(p.raised, p.ink, 0.08f) else p.raised, RoundedCornerShape((14 * look.world.round).dp))
+                    .padding(if (carriedFolder != null) 4.dp else 0.dp).testTag("carried"), contentAlignment = Alignment.Center) {
+                    // an app's glyph, or a folder's 2×2 as on its tile
+                    carried.forEachIndexed { i, a -> androidx.compose.runtime.key(key(a)) {
+                        val g = glyph(a)
+                        if (g != null) Image(g, null, if (carriedFolder == null) Modifier.size(30.dp)
+                            else Modifier.size(20.dp).align(listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd)[i]),
+                            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink))
+                    } }
                 }
             }
         } else drag.targets.remove("remove")
@@ -644,14 +655,14 @@ private fun dockOf(all: List<LauncherActivityInfo>): List<LauncherActivityInfo> 
 @Composable
 fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, label: Boolean, pinned: Boolean,
          extra: List<Pair<String, () -> Unit>> = emptyList(), drag: DragState? = null, dragKey: String = "", source: String = "",
-         onLifted: () -> Unit = {}, onPin: () -> Unit) {
+         onLifted: () -> Unit = {}, target: Boolean = false, onPin: () -> Unit) {
     // every look dresses its apps, the house too (the laptop's house has café-styled icons): the app's glyph (glyphOf)
     // in the look's ink, on a plate in the look's shape
     val g = glyph(app) // null for the first frame or two, while it is made: the plate shows empty
     var menu by remember { mutableStateOf(false) }
     AppMenu(menu, app, apps, look, p, pinned, onPin, extra) { menu = false }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
-    val origin = remember { arrayOf(androidx.compose.ui.geometry.Offset.Zero) } // where the tile sits: written every layout, read only by its gesture
+    val origin = remember { arrayOf(androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Offset.Zero) } // where the tile and its plate sit: written every layout, read only by its gesture
     Column(
         Modifier.onGloballyPositioned { origin[0] = it.positionInWindow() }
             // tap opens; hold shows the menu with a haptic; hold and move carries it (DragDrop.kt), as the Pixel Launcher does
@@ -659,7 +670,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
                 tileGesture(
                     onTap = { apps.startMainActivity(app.componentName, app.user, null, null) },
                     onHold = { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold"); menu = true },
-                    onLift = { at -> if (drag != null) { menu = false; onLifted(); drag.start(dragKey, source, at) } },
+                    onLift = { at -> if (drag != null) { menu = false; onLifted(); drag.start(dragKey, source, at, at - origin[1]) } },
                     onCarry = { at -> drag?.move(at) },
                     onDrop = { drag?.finish() },
                     origin = { origin[0] },
@@ -668,7 +679,8 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
             .graphicsLayer { alpha = if (drag?.key == dragKey && drag.dragging && dragKey.isNotEmpty()) 0.25f else 1f },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(52.dp).background(p.raised, RoundedCornerShape((14 * look.world.round).dp))
+        Box(Modifier.size(52.dp).onGloballyPositioned { origin[1] = it.positionInWindow() }.dropRing(target, p.accent, (14 * look.world.round).dp)
+            .background(p.raised, RoundedCornerShape((14 * look.world.round).dp))
             .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), RoundedCornerShape((14 * look.world.round).dp)), contentAlignment = Alignment.Center) {
             if (g != null) Image(g, contentDescription = app.label.toString(), modifier = Modifier.size(30.dp),
                 colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink))

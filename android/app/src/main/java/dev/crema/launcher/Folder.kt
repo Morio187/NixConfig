@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -48,11 +49,16 @@ data class Folder(val name: String, val keys: List<String>) {
     fun entry() = (listOf("folder", name) + keys).joinToString("\t")
     // an unnamed folder (name "") is called after its apps: their most common Android category, else "Tools"; it
     // follows them as apps come and go, until the user names it
-    fun title(ctx: android.content.Context, apps: List<LauncherActivityInfo>): String = name.ifEmpty {
-        apps.mapNotNull { android.content.pm.ApplicationInfo.getCategoryTitle(ctx, it.applicationInfo.category)?.toString() }
-            .groupingBy { it }.eachCount().maxByOrNull { it.value }?.key ?: "Tools"
+    // unnamed, as the Pixel names one: the short word for a category most of its apps share, else "Folder" (never a list)
+    fun title(apps: List<LauncherActivityInfo>): String = name.ifEmpty {
+        apps.mapNotNull { shortCategory[it.applicationInfo.category] }.groupingBy { it }.eachCount()
+            .entries.firstOrNull { it.value * 2 > apps.size }?.key ?: "Folder"
     }
     companion object {
+        private val shortCategory = mapOf(
+            android.content.pm.ApplicationInfo.CATEGORY_GAME to "Games", android.content.pm.ApplicationInfo.CATEGORY_AUDIO to "Music", android.content.pm.ApplicationInfo.CATEGORY_VIDEO to "Entertainment", android.content.pm.ApplicationInfo.CATEGORY_IMAGE to "Photos",
+            android.content.pm.ApplicationInfo.CATEGORY_SOCIAL to "Social", android.content.pm.ApplicationInfo.CATEGORY_NEWS to "News", android.content.pm.ApplicationInfo.CATEGORY_MAPS to "Travel", android.content.pm.ApplicationInfo.CATEGORY_PRODUCTIVITY to "Productivity",
+            android.content.pm.ApplicationInfo.CATEGORY_ACCESSIBILITY to "Accessibility")
         // anything malformed is no folder; empty or blank app keys inside one are dropped (FolderTest)
         fun of(entry: String): Folder? = entry.split("\t").takeIf { it.size >= 2 && it[0] == "folder" }
             ?.let { Folder(it[1].trim(), it.drop(2).filter { k -> k.isNotBlank() && k != "~" }) }
@@ -62,12 +68,12 @@ data class Folder(val name: String, val keys: List<String>) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palette, drag: DragState, dragKey: String, source: String,
-               onRemove: () -> Unit, open: () -> Unit) {
+               target: Boolean, onRemove: () -> Unit, open: () -> Unit) {
     val shape = RoundedCornerShape((14 * look.world.round).dp)
     // as an app's tile (Tile, the Pixel's): a tap opens, a hold shows its menu, a hold then a move carries it
     var menu by remember { mutableStateOf(false) }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
-    val origin = remember { arrayOf(androidx.compose.ui.geometry.Offset.Zero) }
+    val origin = remember { arrayOf(androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Offset.Zero) } // the tile's, its plate's
     Box {
         androidx.compose.material3.DropdownMenu(menu, { menu = false }, containerColor = p.raised, shape = RoundedCornerShape((10 * look.world.round).dp),
             border = androidx.compose.foundation.BorderStroke(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f))) {
@@ -80,7 +86,7 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
             tileGesture(
                 onTap = open,
                 onHold = { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold"); menu = true },
-                onLift = { at -> menu = false; drag.start(dragKey, source, at) },
+                onLift = { at -> menu = false; drag.start(dragKey, source, at, at - origin[1]) },
                 onCarry = { at -> drag.move(at) },
                 onDrop = { drag.finish() },
                 origin = { origin[0] },
@@ -88,17 +94,19 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
         }
         .graphicsLayer { alpha = if (drag.key == dragKey && drag.dragging) 0.25f else 1f },
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(52.dp).background(p.sunken, shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), shape).padding(5.dp)) {
+        // an app's plate, a touch lighter, with its first four glyphs 2×2 (the Pixel's)
+        Box(Modifier.size(52.dp).onGloballyPositioned { origin[1] = it.positionInWindow() }.dropRing(target, p.accent, (14 * look.world.round).dp)
+            .background(androidx.compose.ui.graphics.lerp(p.raised, p.ink, 0.08f), shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), shape).padding(4.dp)) {
             apps.take(4).forEachIndexed { i, a ->
                 // each mini icon under its own key: glyph() remembers, and a folder's apps change (the crash was this)
                 androidx.compose.runtime.key(a.componentName.flattenToString() + "#" + a.user.hashCode()) {
                     val g = glyph(a) // the same themed glyph as the app's own tile
-                    if (g != null) Image(g, null, Modifier.size(13.dp).align(listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd)[i]),
+                    if (g != null) Image(g, null, Modifier.size(20.dp).align(listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd)[i]),
                         colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink))
                 }
             }
         }
-        Text(f.title(androidx.compose.ui.platform.LocalContext.current, apps), color = p.ink, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        Text(f.title(apps), color = p.ink, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.width(72.dp).padding(top = 4.dp), textAlign = TextAlign.Center)
     }
 }
@@ -107,7 +115,7 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
 fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherApps, look: Look, p: Palette,
                 drag: DragState, away: Boolean, rename: (String) -> Unit, takeOut: (LauncherActivityInfo) -> Unit, onLifted: () -> Unit, close: () -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    var name by remember(f) { mutableStateOf(f.title(ctx, apps)) }
+    var name by remember(f) { mutableStateOf(f.title(apps)) }
     val shape = RoundedCornerShape((18 * look.world.round).dp)
     // an app lifted out: the folder goes from behind the finger but stays composed, its tile's gesture still carrying the app
     Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (away) 0f else 1f }.background(p.surface.copy(alpha = 0.55f)).combinedClickableNoRipple(close), contentAlignment = Alignment.Center) {
@@ -132,3 +140,10 @@ fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherA
 // a tap on the dimmed home around an open folder closes it
 @OptIn(ExperimentalFoundationApi::class)
 private fun Modifier.combinedClickableNoRipple(onClick: () -> Unit) = this.combinedClickable(onClick = onClick, indication = null, interactionSource = null)
+
+// the ring round a plate that a carried app would join (its middle under the finger)
+fun Modifier.dropRing(on: Boolean, color: androidx.compose.ui.graphics.Color, corner: androidx.compose.ui.unit.Dp) = if (!on) this else drawBehind {
+    val out = 4.dp.toPx()
+    drawRoundRect(color, androidx.compose.ui.geometry.Offset(-out, -out), androidx.compose.ui.geometry.Size(size.width + 2 * out, size.height + 2 * out),
+        androidx.compose.ui.geometry.CornerRadius(corner.toPx() + out), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+}
