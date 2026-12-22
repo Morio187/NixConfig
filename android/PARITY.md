@@ -19,7 +19,7 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Home grid of apps | seen (Pixel) | page 1 keeps crema's own row (glance, cat, row); pages 2 and on are app grids, 4 × 6 like the user's Pixel Launcher, gaps kept |
 | Pages and their indicator | seen (Pixel) | the indicator is the laptop bar's workspace selector: the counter's marker for page 1, the look's own workspace markers after (beans, pieces, a world's props), from the laptop's paths; its coaster follows the swipe |
 | Dock | seen (emu) | the user's own: drop an app on a slot to swap it in; imported from the Pixel Launcher |
-| Folders | seen (emu) | by drag or the long-press menu, opened over home, renamed by tapping the name, named after their apps' category until renamed |
+| Folders | seen (emu) | by drag or the long-press menu, opened over home, renamed by tapping the name, named after their apps' category until renamed; a folder carries as an app does (a hold alone: Open, Remove from home); an app carried out of an open folder closes it, and one app left stands alone in its place |
 | Drag and drop (move apps, across pages, into folders and the dock) | seen (emu) | hold to lift (with the menu and a haptic), carry, the edge turns the page and opens a new one past the last; drop on an app makes a folder, on a folder adds, on a gap fills it, on Remove takes it off; a lifted app leaves a gap |
 | Widgets: add | seen (emu) | picker with previews, Android's bind and configure steps |
 | Widgets: move and resize | not built | a widget sits at its minimum size, in the order added |

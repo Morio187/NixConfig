@@ -29,6 +29,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Swipe up anywhere | drawer follows the finger and opens (`drawerOpensScrollsAndClosesFromTheTop`) | pass | — |
 | Imported 7-page layout, folder open, back, home | no crash, no safe mode (`rehearse.sh`) | pass | — |
 | A folder on page 1: tap, rename with the keyboard, hold an app → Take out, Back; an app let go on a place's edge; an app let go on another app's middle | it opens; Done keeps the name and hides the keyboard; the app goes onto home and the folder keeps two; Back closes it; the edge moves the app (no folder); the middle makes a folder of the two (`foldersOpenRenameTakeOutAndMerge`) | pass | — |
+| Hold a folder; carry it onto an app's middle; open it and carry an app out onto another app | the folder's menu (Open, Remove from home); the folder takes that place (folders don't nest); the folder fades behind the finger, the two apps make a folder, and the one app left stands alone where the folder was (`foldersCarryAndAppsLeaveThem`) | pass | — |
 
 ## Widgets
 
@@ -75,6 +76,5 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 
 ## Still to automate
 
-Scrolling a long folder, carrying a folder (a hold opens it for now) or an app out of an open folder, drag and drop
-(to another page, edge flip, new page), a widget carried to another page, the app menu and its shortcuts, a contact result
+Scrolling a long folder, drag and drop (to another page, edge flip, new page), a widget carried to another page, the app menu and its shortcuts, a contact result
 (needs the permission dialog), pairing, the cat, rotation. Settings, QR pairing, the cat's place and club/wardrobe/tins: n/a until built.

@@ -363,11 +363,11 @@ class InteractionTest {
     }
 
     // hold an app, then move: it is carried; let go over a place and it lands there (DragDrop.kt)
-    private fun carry(from: SemanticsNodeInteraction, to: String, shotName: String? = null) {
+    private fun carry(from: SemanticsNodeInteraction, to: String, shotName: String? = null, menu: String = "App info") {
         // a real hold: one performTouchInput sends its events together, so the hold is held until the app's menu says
         // it took (a just-booted phone's busy main thread can make that late)
         from.performTouchInput { down(center) }
-        rule.waitUntil(5000) { rule.onAllNodes(hasText("App info"), true).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(5000) { rule.onAllNodes(hasText(menu), true).fetchSemanticsNodes().isNotEmpty() }
         from.performTouchInput { moveBy(Offset(0f, -40f)) }
         rule.waitForIdle()
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle() // the drawer and any keyboard gone
@@ -503,6 +503,44 @@ class InteractionTest {
 
     // folders as the Pixel's: open, rename with the keyboard, take an app out from its menu, back closes; an app dropped
     // on the middle of another makes a folder of the two, on the edge of a place it moves there
+    // a folder carries as an app does (a hold alone shows its menu); an app carried out of an open folder closes it, and
+    // the one app left stands alone in the folder's place, as on the Pixel
+    @Test fun foldersCarryAndAppsLeaveThem() {
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        val pinsBefore = prefs.getString("pins", null); val pagesBefore = prefs.getString("pages", null)
+        val mine = ctx.getSystemService(android.content.pm.LauncherApps::class.java).getActivityList(null, android.os.Process.myUserHandle())
+        fun k(pkg: String) = mine.first { it.componentName.packageName == pkg }.let { it.componentName.flattenToString() + "#" + it.user.hashCode() }
+        val maps = k("com.google.android.apps.maps"); val gmail = k("com.google.android.gm"); val cal = k("com.google.android.calendar"); val yt = k("com.google.android.youtube")
+        fun pins() = prefs.getString("pins", "")!!.split("\n").filter { it.isNotEmpty() }
+        fun tile(place: String) = rule.onNode(hasTestTag("folder-tile") and hasAnyAncestor(hasTestTag(place)), true)
+        try {
+            prefs.edit().putString("pins", listOf(Folder("", listOf(maps, gmail)).entry(), yt, cal).joinToString("\n")).remove("pages").commit()
+            relaunch()
+            // a hold alone: the folder's menu
+            tile("grid:0").performTouchInput { down(center) }
+            rule.waitUntil(5000) { rule.onAllNodes(hasText("Remove from home"), true).fetchSemanticsNodes().isNotEmpty() }
+            tile("grid:0").performTouchInput { up() }
+            rule.onNode(hasText("Open"), true).assertExists()
+            UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
+            rule.waitForIdle()
+            // carried onto Calendar's middle: the folder takes its place (folders don't nest)
+            carry(tile("grid:0"), "grid:2", menu = "Remove from home")
+            assertEquals(listOf(yt, cal), pins().take(2))
+            assertEquals(listOf(maps, gmail), Folder.of(pins()[2])!!.keys)
+            // Gmail out of the open folder onto YouTube: a new folder of the two; Maps alone takes the old folder's place
+            tile("grid:2").performClick()
+            rule.waitForIdle()
+            carry(rule.onNode(hasText("Gmail") and hasAnyAncestor(hasTestTag("folder")), true), "grid:0", shotName = "folder-carry")
+            node("folder").assertDoesNotExist()
+            assertEquals(3, pins().size)
+            assertEquals(listOf(yt, gmail), Folder.of(pins()[0])!!.keys)
+            assertEquals(cal, pins()[1]); assertEquals(maps, pins()[2])
+            shot("folder-left")
+        } finally {
+            prefs.edit().putString("pins", pinsBefore).putString("pages", pagesBefore).commit()
+        }
+    }
+
     @Test fun foldersOpenRenameTakeOutAndMerge() {
         val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
         val pinsBefore = prefs.getString("pins", null); val pagesBefore = prefs.getString("pages", null)

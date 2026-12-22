@@ -107,8 +107,8 @@ fun Glance(look: Look, p: Palette, radius: Dp) {
         Text(caps(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(now)), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp)
         sky?.let { Text(caps(it), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp) }
         event?.let { Text(it, color = p.accent, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 1) }
-        // the hint until access was asked for once; after that a tap still asks, but nothing nags
-        if (missing.isNotEmpty() && !prefs.getBoolean("glanceAsked", false))
+        // the hint until access was asked for once or the glance already shows weather or an event; a tap still asks
+        if (missing.isNotEmpty() && sky == null && event == null && !prefs.getBoolean("glanceAsked", false))
             Text(look.world.word("glanceAsk", "Tap for weather here and your next event"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
     }
 }

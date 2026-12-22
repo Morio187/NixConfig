@@ -28,6 +28,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
@@ -57,9 +61,33 @@ data class Folder(val name: String, val keys: List<String>) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palette, open: () -> Unit) {
+fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palette, drag: DragState, dragKey: String, source: String,
+               onRemove: () -> Unit, open: () -> Unit) {
     val shape = RoundedCornerShape((14 * look.world.round).dp)
-    Column(Modifier.testTag("folder-tile").combinedClickable(onClick = open, onLongClick = open), horizontalAlignment = Alignment.CenterHorizontally) {
+    // as an app's tile (Tile, the Pixel's): a tap opens, a hold shows its menu, a hold then a move carries it
+    var menu by remember { mutableStateOf(false) }
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val origin = remember { arrayOf(androidx.compose.ui.geometry.Offset.Zero) }
+    Box {
+        androidx.compose.material3.DropdownMenu(menu, { menu = false }, containerColor = p.raised, shape = RoundedCornerShape((10 * look.world.round).dp),
+            border = androidx.compose.foundation.BorderStroke(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f))) {
+            for ((label, act) in listOf("Open" to open, "Remove from home" to onRemove))
+                androidx.compose.material3.DropdownMenuItem(text = { Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { menu = false; act() })
+        }
+    }
+    Column(Modifier.testTag("folder-tile").onGloballyPositioned { origin[0] = it.positionInWindow() }
+        .pointerInput(dragKey, drag) {
+            tileGesture(
+                onTap = open,
+                onHold = { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold"); menu = true },
+                onLift = { at -> menu = false; drag.start(dragKey, source, at) },
+                onCarry = { at -> drag.move(at) },
+                onDrop = { drag.finish() },
+                origin = { origin[0] },
+            )
+        }
+        .graphicsLayer { alpha = if (drag.key == dragKey && drag.dragging) 0.25f else 1f },
+        horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(52.dp).background(p.sunken, shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), shape).padding(5.dp)) {
             apps.take(4).forEachIndexed { i, a ->
                 // each mini icon under its own key: glyph() remembers, and a folder's apps change (the crash was this)
@@ -77,11 +105,12 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
 
 @Composable
 fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherApps, look: Look, p: Palette,
-                rename: (String) -> Unit, takeOut: (LauncherActivityInfo) -> Unit, close: () -> Unit) {
+                drag: DragState, away: Boolean, rename: (String) -> Unit, takeOut: (LauncherActivityInfo) -> Unit, onLifted: () -> Unit, close: () -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var name by remember(f) { mutableStateOf(f.title(ctx, apps)) }
     val shape = RoundedCornerShape((18 * look.world.round).dp)
-    Box(Modifier.fillMaxSize().background(p.surface.copy(alpha = 0.55f)).combinedClickableNoRipple(close), contentAlignment = Alignment.Center) {
+    // an app lifted out: the folder goes from behind the finger but stays composed, its tile's gesture still carrying the app
+    Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (away) 0f else 1f }.background(p.surface.copy(alpha = 0.55f)).combinedClickableNoRipple(close), contentAlignment = Alignment.Center) {
         Column(Modifier.fillMaxWidth(0.86f).background(p.raised, shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), shape).padding(18.dp)) {
             val focus = androidx.compose.ui.platform.LocalFocusManager.current
             // Done puts the keyboard away and leaves the name as typed
@@ -92,7 +121,8 @@ fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherA
                 cursorBrush = SolidColor(p.accent), modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp).testTag("folder-name"))
             LazyVerticalGrid(GridCells.Fixed(4), verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.testTag("folder")) {
                 items(apps, key = { it.componentName.flattenToString() + "#" + it.user.hashCode() }) { a ->
-                    Tile(a, launcher, look, p, label = true, pinned = true, extra = listOf("Take out of folder" to { takeOut(a) })) {}
+                    Tile(a, launcher, look, p, label = true, pinned = true, extra = listOf("Take out of folder" to { takeOut(a) }),
+                        drag = drag, dragKey = a.componentName.flattenToString() + "#" + a.user.hashCode(), source = "folder:" + f.entry(), onLifted = onLifted) {}
                 }
             }
         }

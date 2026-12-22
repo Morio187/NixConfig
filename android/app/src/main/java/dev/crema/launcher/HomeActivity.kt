@@ -260,6 +260,8 @@ fun Home(apps: LauncherApps) {
     var widgetPicker by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     // saved: a new look's wallpaper recolours the system, which recreates home; what was open stays open
     var openFolder by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) } // its entry
+    var folderAway by remember { mutableStateOf(false) } // an app was carried out: the folder hides, and closes on the drop
+    LaunchedEffect(drag.dragging) { if (!drag.dragging && folderAway) { openFolder = null; folderAway = false } }
     var widgets by remember { mutableStateOf(Widgets.specs(ctx)) }
     var editingWidget by remember { mutableStateOf<Int?>(null) } // the widget framed for resizing
     var shownPage by remember { mutableStateOf(0) } // the page on screen: a new widget goes there
@@ -278,23 +280,31 @@ fun Home(apps: LauncherApps) {
     // what a drop means (DragDrop.kt): onto an app a folder, onto a folder into it, onto a dock slot a swap, onto a grid
     // place a move there, onto Remove off home; from the drawer anywhere else onto the end of home
     drag.onEnterRemove = { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureThresholdActivate, "remove") }
-    drag.onDrop = drop@{ from, k, t ->
-        android.util.Log.d("crema-drop", "$from -> ${t?.substringBefore(':')}") // where drops land, for the suite; never the app
+    drag.onDrop = drop@{ from, k, t0 ->
+        android.util.Log.d("crema-drop", "${from.substringBefore(':')} -> ${t0?.substringBefore(':')}") // where drops land, for the suite; never the app
         // a drop that lands somewhere feels sure; one on nothing (and not from the drawer, whose apps then join the last page) is refused
-        Haptics.play(haptics, if (t != null || from == "drawer") androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm else androidx.compose.ui.hapticfeedback.HapticFeedbackType.Reject, if (t != null || from == "drawer") "drop" else "drop-nowhere")
+        Haptics.play(haptics, if (t0 != null || from == "drawer") androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm else androidx.compose.ui.hapticfeedback.HapticFeedbackType.Reject, if (t0 != null || from == "drawer") "drop" else "drop-nowhere")
         // a widget: onto Remove off home, onto an app page (anywhere on it) to that page
         if (k.startsWith("widget:")) {
             val id = k.removePrefix("widget:").toInt()
             val spec = widgets.firstOrNull { it.id == id }
-            if (t == "remove") Widgets.remove(ctx, id)
-            else if (spec != null && t != null && t.startsWith("cell:")) Widgets.update(ctx, spec.copy(page = t.removePrefix("cell:").substringBefore(":").toInt()))
+            if (t0 == "remove") Widgets.remove(ctx, id)
+            else if (spec != null && t0 != null && t0.startsWith("cell:")) Widgets.update(ctx, spec.copy(page = t0.removePrefix("cell:").substringBefore(":").toInt()))
             widgets = Widgets.specs(ctx)
             return@drop
         }
         val isApp = Folder.of(k) == null
+        // a folder let go on an entry's middle takes that entry's place (folders don't nest)
+        val t = if (!isApp && t0 != null && t0.startsWith("home:")) t0.removePrefix("home:").substringBefore("|") else t0
+        // an app out of an open folder: back onto that folder is no move; else the folder keeps the rest, one app left
+        // stands alone in its place (as on the Pixel)
+        val src = from.removePrefix("folder:").takeIf { from.startsWith("folder:") }
+        if (src != null && t?.startsWith("home:") == true && t.substringAfter("|") == src) return@drop
+        val rest = src?.let { Folder.of(it) }?.let { f -> (f.keys - k).let { l -> if (l.size > 1) Folder(f.name, l).entry() else l.firstOrNull() } }
+        val leave = { e: String -> if (e == src) rest else e } // null: the folder held only this app
         // the carried entry leaves wherever it was: page 1, an app page or the dock (from the drawer it was nowhere)
-        val p1 = pins.filter { it != k }.toMutableList()
-        val pg = appPages.map { l -> l.map { if (it == k) "~" else it }.toMutableList() }.toMutableList() // leaves a gap, as on the Pixel
+        val p1 = (if (src != null) pins.mapNotNull(leave) else pins.filter { it != k }).toMutableList()
+        val pg = appPages.map { l -> l.map { if (src != null) leave(it) ?: "~" else if (it == k) "~" else it }.toMutableList() }.toMutableList() // leaves a gap, as on the Pixel
         val d = dockApps.map(key).filter { from != "dock" || it != k }.toMutableList() // the dock as shown: slot i is dockApps[i]
         var moved = true
         when {
@@ -310,7 +320,7 @@ fun Home(apps: LauncherApps) {
                 // this came from (page 1, else the last app page), so nothing leaves home by being pushed
                 val i = t.removePrefix("dock:").toInt().coerceIn(0, d.size)
                 val out = if (from == "dock" || d.size < 5) null else d.getOrNull(i)
-                if (out != null) { d.remove(out); if (from == "home") p1.add(out) else pg.last().add(out) }
+                if (out != null) { d.remove(out); if (from == "home" || src != null) p1.add(out) else pg.last().add(out) }
                 d.add(i.coerceAtMost(d.size), k)
             }
             t != null && t.startsWith("grid:") -> p1.add(t.removePrefix("grid:").toInt().coerceIn(0, p1.size), k) // a place on page 1
@@ -385,7 +395,8 @@ fun Home(apps: LauncherApps) {
                 androidx.compose.runtime.DisposableEffect(e, target) { onDispose { drag.targets.remove("home:$target|$e"); drag.targets.remove(target) } }
                 // the middle of an entry makes or fills a folder, its edges move the carried app to this place (as the Pixel's)
                 Box(Modifier.testTag(target).onGloballyPositioned { val r = it.boundsInWindow(); drag.targets["home:$target|$e"] = r.deflate(r.width * 0.2f); drag.targets[target] = r }) {
-                    if (f != null) FolderTile(f, f.keys.mapNotNull(app), look, p) { openFolder = e }
+                    if (f != null) FolderTile(f, f.keys.mapNotNull(app), look, p, drag, dragKey = e, source = source,
+                        onRemove = { savePins(pins.filter { it != e }); savePages(appPages.map { l -> l.map { if (it == e) "~" else it } }) }) { openFolder = e }
                     else app(e)?.let { a ->
                         Tile(a, apps, look, p, label = true, pinned = true, drag = drag, dragKey = e, source = source,
                             extra = folders.map { "Add to folder “${it.name}”" to { intoFolder(a, it) } } + ("New folder" to { intoFolder(a, null) })) { togglePin(a) }
@@ -455,7 +466,7 @@ fun Home(apps: LauncherApps) {
             }
             // the bar's workspace selector as the page indicator (Pages.kt)
             PageSelector(look, p, dark, pager, occupied = { i -> appPages.getOrElse(i - 1) { emptyList() }.isNotEmpty() },
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp))
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 14.dp)) // clear of the curated glass, whatever pops
             Spacer(Modifier.height(8.dp))
             // the café cat lies on the dock's rim, as on the laptop's bar island
             // at the right end, as on the bar: its walks go left along the dock, as far as the screen has room
@@ -524,7 +535,8 @@ fun Home(apps: LauncherApps) {
         }
         }
         openFolder?.let { e -> Folder.of(e)?.let { f ->
-            FolderSheet(f, f.keys.mapNotNull(app), apps, look, p,
+            FolderSheet(f, f.keys.mapNotNull(app), apps, look, p, drag, folderAway,
+                onLifted = { folderAway = true },
                 rename = { n -> val nf = Folder(n, f.keys); savePins(pins.map { if (it == e) nf.entry() else it }); openFolder = nf.entry() },
                 takeOut = { a -> outOfFolder(a, f) }) { openFolder = null }
         } }
