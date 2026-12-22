@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Driving crema on the user's own Pixel, around what they keep open (source inside `nix develop path:android`).
+# Every tap and swipe is refused if any point along it comes within 60 px of a picture-in-picture window; `alive`
+# says whether that window is still pinned (stop at once if not); `shot` saves crema's screen with the status bar
+# cropped and the PiP window blacked out, so nothing of the user's own ends up in an image.
+A="adb -s ${PIXEL:-adb-5A290DLCH00569-8nTCBA._adb-tls-connect._tcp}"
+M="env -u LD_LIBRARY_PATH magick"
+STATUS=150 # px of status bar at the top, cropped from every shot
+
+pip() { # x1 y1 x2 y2 of the pinned window, or nothing
+    $A shell dumpsys activity activities | grep -A1 "mode=pinned" | grep -oE "mBounds=Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+\)" | head -1 | grep -oE "[0-9]+" | tr '\n' ' '
+}
+alive() { $A shell dumpsys activity activities | grep -q "mode=pinned"; }
+near() { # x y: is it within 60 px of the PiP window?
+    read -r x1 y1 x2 y2 <<< "$(pip)" || true
+    [ -n "$y2" ] && [ "$1" -ge $((x1 - 60)) ] && [ "$1" -le $((x2 + 60)) ] && [ "$2" -ge $((y1 - 60)) ] && [ "$2" -le $((y2 + 60)) ]
+}
+tap() { # x y [hold ms]
+    if near "$1" "$2"; then echo "refused: ($1,$2) is by the PiP window"; return 1; fi
+    if [ -n "$3" ]; then $A shell input swipe "$1" "$2" "$1" "$2" "$3"; else $A shell input tap "$1" "$2"; fi
+}
+swipe() { # x1 y1 x2 y2 ms: refused if any of 9 points along it is by the PiP window
+    for i in 0 1 2 3 4 5 6 7 8; do
+        if near $(( $1 + ($3 - $1) * i / 8 )) $(( $2 + ($4 - $2) * i / 8 )); then echo "refused: swipe crosses the PiP window"; return 1; fi
+    done
+    $A shell input swipe "$1" "$2" "$3" "$4" "${5:-200}"
+}
+shot() { # out.png
+    local raw; raw=$(mktemp --suffix=.png)
+    $A exec-out screencap -p > "$raw"
+    read -r x1 y1 x2 y2 <<< "$(pip)" || true
+    if [ -n "$y2" ]; then $M "$raw" -fill black -draw "rectangle $x1,$y1 $x2,$y2" "$raw"; fi
+    $M "$raw" -crop +0+$STATUS +repage "$1"
+    rm -f "$raw"
+}

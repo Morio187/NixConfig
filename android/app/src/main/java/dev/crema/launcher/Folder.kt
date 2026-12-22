@@ -59,8 +59,8 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
     Column(Modifier.combinedClickable(onClick = open, onLongClick = open), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(52.dp).background(p.sunken, shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), shape).padding(5.dp)) {
             apps.take(4).forEachIndexed { i, a ->
-                val (icon, legacy) = remember(a) { glyphOf(a) } // the same themed glyph as the app's own tile
-                Image(icon, null, Modifier.size(if (legacy) 14.dp else 19.dp).align(listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd)[i]),
+                val g = glyph(a) ?: return@forEachIndexed // the same themed glyph as the app's own tile
+                Image(g.first, null, Modifier.size(if (g.second) 14.dp else 19.dp).align(listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd)[i]),
                     colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink))
             }
         }

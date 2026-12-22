@@ -1,0 +1,116 @@
+package dev.crema.launcher
+
+import android.content.Context
+import androidx.compose.animation.core.animate
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.unit.Velocity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+
+// The drawer as the Pixel Launcher moves it: it follows the finger up from home, and down again from the top of its
+// list; let go, it settles open or shut by the fling's speed, or by how far it came when the finger was slow, on a
+// critically damped spring. One progress value, 0 shut to 1 open, drives the drawer and the home fading behind it.
+class DrawerMotion(private val scope: CoroutineScope) {
+    var progress by mutableFloatStateOf(0f)
+        private set
+    var height = 1f // px the drawer travels: the screen's height
+    private var settling: Job? = null
+    val open get() = progress > 0f
+
+    fun dragBy(dyPx: Float) { // finger moved by dy (down is positive)
+        settling?.cancel()
+        progress = (progress - dyPx / height).coerceIn(0f, 1f)
+    }
+
+    // velocity: px/s, down positive. Fast flings decide; slow releases go to the nearer end
+    fun settle(velocity: Float) = to(when {
+        velocity < -FLING -> 1f
+        velocity > FLING -> 0f
+        else -> if (progress > OPEN_AT) 1f else 0f
+    }, velocity)
+
+    fun to(target: Float, velocity: Float = 0f) {
+        settling?.cancel()
+        settling = scope.launch {
+            // stiffness 800: about the Pixel Launcher's settle, a flick is open in a frame or two
+            animate(progress, target, initialVelocity = -velocity / height, animationSpec = spring(dampingRatio = 1f, stiffness = 800f)) { v, _ -> progress = v }
+        }
+    }
+
+    // the drawer's list: a pull down at its top closes the drawer, and while it is not fully open, scrolling up opens it
+    val nested = object : NestedScrollConnection {
+        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+            if (source == NestedScrollSource.UserInput && available.y < 0 && progress < 1f) { dragBy(available.y); return Offset(0f, available.y) }
+            return Offset.Zero
+        }
+        override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+            if (source == NestedScrollSource.UserInput && available.y > 0) { dragBy(available.y); return Offset(0f, available.y) }
+            return Offset.Zero
+        }
+        override suspend fun onPreFling(available: Velocity): Velocity {
+            if (progress < 1f) { settle(available.y); return available }
+            return Velocity.Zero
+        }
+    }
+
+    companion object {
+        const val FLING = 1000f // px/s, about where the Pixel Launcher takes a flick as a decision
+        const val OPEN_AT = 0.35f // a slow drag a third of the way up means open
+    }
+}
+
+// swipe down on home: the notification shade, as the Pixel Launcher opens it (StatusBarManager's own call, allowed to
+// apps holding EXPAND_STATUS_BAR; quietly nothing where a phone refuses it)
+fun expandShade(ctx: Context) {
+    try {
+        val sb = ctx.getSystemService("statusbar")
+        sb.javaClass.getMethod("expandNotificationsPanel").invoke(sb)
+    } catch (e: Exception) {
+        android.util.Log.w("crema", "shade", e)
+    }
+}
+
+// whether a release after a home drag was a swipe down to the shade rather than a slip of the finger
+fun isPullDown(totalDy: Float, velocity: Float) = totalDy > 60f && (velocity > 300f || totalDy > 160f)
+
+// home's vertical swipes, seen in the Initial pass so children never take them first. Only while the drawer is shut:
+// once open, its own list (DrawerMotion.nested) moves it
+suspend fun androidx.compose.ui.input.pointer.PointerInputScope.homeSwipes(drawer: DrawerMotion, onShade: () -> Unit) {
+    val pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = pass)
+        if (drawer.open) return@awaitEachGesture
+        val vt = androidx.compose.ui.input.pointer.util.VelocityTracker().apply { addPosition(down.uptimeMillis, down.position) }
+        var total = Offset.Zero
+        var dragging = false
+        var moving = 0f // the velocity through the moves: the lift itself often lands on the last move's spot later, reading 0
+        while (true) {
+            val c = awaitPointerEvent(pass).changes.firstOrNull { it.id == down.id } ?: break
+            vt.addPosition(c.uptimeMillis, c.position)
+            if (!c.pressed) {
+                if (dragging) {
+                    val vy = vt.calculateVelocity().y.takeIf { it != 0f } ?: moving
+                    if (drawer.progress == 0f && isPullDown(total.y, vy)) onShade() else drawer.settle(vy)
+                }
+                break
+            }
+            val d = c.position - c.previousPosition
+            total += d
+            vt.calculateVelocity().y.let { if (it != 0f) moving = it }
+            if (!dragging && kotlin.math.abs(total.y) > viewConfiguration.touchSlop && kotlin.math.abs(total.y) > kotlin.math.abs(total.x) * 1.2f) dragging = true
+            if (dragging) {
+                c.consume()
+                if (total.y < 0 || drawer.open) drawer.dragBy(d.y)
+            }
+        }
+    }
+}

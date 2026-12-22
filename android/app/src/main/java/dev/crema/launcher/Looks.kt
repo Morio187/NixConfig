@@ -27,12 +27,15 @@ class World(
     val border: Float,
     val caps: Boolean,
     val track: Float,
-    val display: FontFamily,
-    val ui: FontFamily,
+    displayOf: () -> FontFamily,
+    uiOf: () -> FontFamily,
     val words: Map<String, Any>?,
     val sound: String,
     val props: Boolean, // a theme world (its own things, icons and words), not the house or a café palette
 ) {
+    // a look's faces load when it is first drawn, not all 56 at start (they cost a frame each on the main thread)
+    val display: FontFamily by lazy(displayOf)
+    val ui: FontFamily by lazy(uiOf)
     fun word(key: String, plain: String): String = words?.get(key) as? String ?: plain
 }
 
@@ -55,7 +58,7 @@ object Looks {
     private fun load(ctx: Context): List<Look> {
         val root = JSONObject(ctx.assets.open("looks.json").bufferedReader().use { it.readText() })
         val fontFiles = root.getJSONObject("fonts")
-        val families = HashMap<String, FontFamily>()
+        val families = java.util.concurrent.ConcurrentHashMap<String, FontFamily>()
         fun family(name: String): FontFamily = families.getOrPut(name) {
             if (!fontFiles.has(name)) FontFamily.Serif
             else FontFamily(Typeface.createFromAsset(ctx.assets, fontFiles.getString(name)))
@@ -77,8 +80,8 @@ object Looks {
                     border = w.optDouble("border", 1.0).toFloat(),
                     caps = w.optBoolean("caps"),
                     track = w.optDouble("track", 0.0).toFloat(),
-                    display = family(w.getString("display")),
-                    ui = family(w.getString("ui")),
+                    displayOf = w.getString("display").let { n -> { family(n) } },
+                    uiOf = w.getString("ui").let { n -> { family(n) } },
                     words = words,
                     sound = w.optString("sound"),
                     props = !w.isNull("props"),

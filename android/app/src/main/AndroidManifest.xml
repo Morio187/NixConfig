@@ -8,13 +8,16 @@
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <!-- each look's wallpaper -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <!-- swipe down on home opens the notification shade, as the Pixel Launcher does -->
+    <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
     <!-- only the debug proof hook posts one (HomeActivity, the notify extra) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:label="crema"
         android:theme="@style/Crema"
-        android:supportsRtl="true">
+        android:supportsRtl="true"
+        android:enableOnBackInvokedCallback="true">
         <activity
             android:name=".HomeActivity"
             android:exported="true"
