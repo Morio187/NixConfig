@@ -6,7 +6,10 @@ import android.provider.ContactsContract
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -67,20 +70,28 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Pair<Strin
                                 radius: androidx.compose.ui.unit.Dp, askContacts: () -> Unit) {
     if (q.isBlank()) return
     val shape = RoundedCornerShape(radius)
-    fun header(s: String) = item(span = { GridItemSpan(maxLineSpan) }) {
-        Text(s, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, top = 8.dp))
-    }
-    fun row(tag: String, label: String, sub: String?, act: () -> Unit) = item(span = { GridItemSpan(maxLineSpan) }) {
-        Column(Modifier.fillMaxWidth().testTag(tag).background(p.raised, shape).clickable(onClick = act).padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (sub != null) Text(sub, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+    // a group is one rounded container, its rows split by hairlines, as in Home settings; one grid item, so the
+    // drawer's row spacing stays outside it
+    class Hit(val tag: String, val label: String, val sub: String?, val act: () -> Unit)
+    fun group(name: String?, hits: List<Hit>) = item(span = { GridItemSpan(maxLineSpan) }) {
+        Column {
+            if (name != null) Text(name, color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, bottom = 8.dp))
+            Column(Modifier.fillMaxWidth().clip(shape).background(p.raised)) {
+                hits.forEachIndexed { i, h ->
+                    Column(Modifier.fillMaxWidth().testTag(h.tag).clickable(onClick = h.act).padding(horizontal = 16.dp, vertical = 12.dp)) {
+                        Text(h.label, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (h.sub != null) Text(h.sub, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+                    }
+                    if (i < hits.lastIndex) Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(1.dp).background(p.inkFaint.copy(alpha = 0.25f)))
+                }
+            }
         }
     }
-    if (people.isNotEmpty()) { header("Contacts"); people.forEach { (name, uri) ->
-        row("contact-$name", name, null) { ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } }
-    else if (!Search.canReadContacts(ctx)) row("ask-contacts", "Search your contacts too", "crema reads them on the phone only", askContacts)
+    if (people.isNotEmpty()) group("Contacts", people.map { (name, uri) ->
+        Hit("contact-$name", name, null) { ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } })
+    else if (!Search.canReadContacts(ctx)) group(null, listOf(Hit("ask-contacts", "Search your contacts too", "crema reads them on the phone only", askContacts)))
     val pages = Search.settings(q)
-    if (pages.isNotEmpty()) { header("Settings"); pages.forEach { (label, action) ->
-        row("setting-$label", label, null) { runCatching { ctx.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } } }
-    row("web", "Search the web for “${q.trim()}”", null) { Search.web(ctx, q.trim()) }
+    if (pages.isNotEmpty()) group("Settings", pages.map { (label, action) ->
+        Hit("setting-$label", label, null) { runCatching { ctx.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } })
+    group("Web", listOf(Hit("web", "Search the web for “${q.trim()}”", null) { Search.web(ctx, q.trim()) }))
 }
