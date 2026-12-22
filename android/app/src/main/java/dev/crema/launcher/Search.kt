@@ -4,7 +4,24 @@ import android.content.Context
 import android.content.Intent
 import android.provider.ContactsContract
 import android.provider.Settings
+import android.content.pm.LauncherApps
+import android.os.Process
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,27 +88,58 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Pair<Strin
     if (q.isBlank()) return
     val shape = RoundedCornerShape(radius)
     // a group is one rounded container, its rows split by hairlines, as in Home settings; one grid item, so the
-    // drawer's row spacing stays outside it
-    class Hit(val tag: String, val label: String, val sub: String?, val act: () -> Unit)
+    // drawer's row spacing stays outside it. Every row leads with a mark on the look's plate, as the hidden-apps rows do
+    class Hit(val tag: String, val label: String, val sub: String?, val lead: @Composable () -> Unit, val act: () -> Unit)
     fun group(name: String?, hits: List<Hit>) = item(span = { GridItemSpan(maxLineSpan) }) {
         Column {
             if (name != null) Text(name, color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, bottom = 8.dp))
             Column(Modifier.fillMaxWidth().clip(shape).background(p.raised)) {
                 hits.forEachIndexed { i, h ->
-                    Column(Modifier.fillMaxWidth().testTag(h.tag).clickable(onClick = h.act).padding(horizontal = 16.dp, vertical = 12.dp)) {
-                        Text(h.label, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (h.sub != null) Text(h.sub, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+                    Row(Modifier.fillMaxWidth().testTag(h.tag).clickable(onClick = h.act).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(36.dp).background(p.sunken, RoundedCornerShape((10 * look.world.round).dp)), contentAlignment = Alignment.Center) { h.lead() }
+                        Spacer(Modifier.width(16.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(h.label, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (h.sub != null) Text(h.sub, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+                        }
                     }
-                    if (i < hits.lastIndex) Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(1.dp).background(p.inkFaint.copy(alpha = 0.25f)))
+                    if (i < hits.lastIndex) Box(Modifier.padding(start = 68.dp).fillMaxWidth().height(1.dp).background(p.inkFaint.copy(alpha = 0.25f)))
                 }
             }
         }
     }
-    if (people.isNotEmpty()) group("Contacts", people.map { (name, uri) ->
-        Hit("contact-$name", name, null) { ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } })
-    else if (!Search.canReadContacts(ctx)) group(null, listOf(Hit("ask-contacts", "Search your contacts too", "crema reads them on the phone only", askContacts)))
+    val ink = p.ink
+    // apps come first (the grid above), then Settings, contacts and the web, as on the Pixel
     val pages = Search.settings(q)
     if (pages.isNotEmpty()) group("Settings", pages.map { (label, action) ->
-        Hit("setting-$label", label, null) { runCatching { ctx.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } })
-    group("Web", listOf(Hit("web", "Search the web for “${q.trim()}”", null) { Search.web(ctx, q.trim()) }))
+        Hit("setting-$label", label, null, { SettingsMark(ink) }) { runCatching { ctx.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } })
+    if (people.isNotEmpty()) group("Contacts", people.map { (name, uri) ->
+        Hit("contact-$name", name, null, { Text(name.trim().take(1).uppercase(), color = ink, fontFamily = look.world.display, fontSize = 18.sp) }) {
+            ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } })
+    else if (!Search.canReadContacts(ctx)) group(null, listOf(Hit("ask-contacts", "Search your contacts too", "crema reads them on the phone only", { Person(ink) }, askContacts)))
+    group("Web", listOf(Hit("web", "Search the web for “${q.trim()}”", null, { Globe(ink) }) { Search.web(ctx, q.trim()) }))
+}
+
+// the Settings app's own glyph (glyphOf), in the look's ink; a person or globe drawn in the same ink for the rest
+@Composable
+private fun SettingsMark(ink: Color) {
+    val ctx = LocalContext.current
+    val app = remember { ctx.getSystemService(LauncherApps::class.java).getActivityList("com.android.settings", Process.myUserHandle()).firstOrNull() }
+    val g = app?.let { glyph(it) }
+    if (g != null) Image(g, null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(ink)) else Globe(ink)
+}
+
+@Composable
+private fun Person(ink: Color) = Canvas(Modifier.size(22.dp)) {
+    val w = size.width
+    drawCircle(ink, w * 0.2f, Offset(w / 2, w * 0.3f))
+    drawArc(ink, 180f, 180f, true, Offset(w * 0.14f, w * 0.6f), Size(w * 0.72f, w * 0.72f))
+}
+
+@Composable
+private fun Globe(ink: Color) = Canvas(Modifier.size(22.dp)) {
+    val w = size.width; val st = Stroke(1.6.dp.toPx())
+    drawCircle(ink, w * 0.45f, center, style = st)
+    drawOval(ink, Offset(w * 0.3f, w * 0.05f), Size(w * 0.4f, w * 0.9f), style = st)
+    drawLine(ink, Offset(w * 0.05f, w / 2), Offset(w * 0.95f, w / 2), st.width)
 }

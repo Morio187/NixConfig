@@ -53,9 +53,10 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Fling the grid up / down | grid scrolls (`drawerOpensScrollsAndClosesFromTheTop`) | pass | — |
 | Drag down from the top of the grid | drawer closes (same test) | pass | — |
 | Back | drawer closes (`backClosesDrawer`) | pass | — |
-| Type "wifi" | the Wi-Fi Settings page, "Search the web", and a row asking for contacts; nothing is read before the user allows it (`drawerSearchFindsSettingsPagesAndTheWeb`) | pass | — |
+| Type "wifi" | the Wi-Fi Settings page, "Search the web", and a row asking for contacts, in that order, each with its mark; nothing is read before the user allows it (`drawerSearchFindsSettingsPagesAndTheWeb`) | pass | — |
 | Type, then the keyboard's search key | the top app opens (`searchKeyOpensTheTopApp`) | pass | — |
-| Hold the right edge, slide to the bottom and back | a letter bubble follows the finger; the list jumps to the last app, then the first; the drawer stays open (`fastScrollerJumpsByLetter`; the emulator's 20 apps fit on one screen, so the jump itself is proved on the Pixel) | pass | — |
+| Hold the right edge on M, slide to S, let go | the list jumps to M with a letter bubble beside the finger and the M apps tinted, then to S (the first S app on screen, the first app gone); the bubble leaves, the drawer stays open (`fastScrollerJumpsByLetter`, with ~80 fake apps from tools/fakeapps.sh so the drawer is several screens long; no scroller when the list fits) | pass | — |
+| Open the drawer after a restart | every glyph comes from disk, none made again (`glyphsAreKeptOnDisk`; a cold start on the emulator made 0) | pass | — |
 
 ## Still to automate
 

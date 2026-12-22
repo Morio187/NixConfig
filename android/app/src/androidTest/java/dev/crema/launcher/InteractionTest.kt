@@ -142,7 +142,9 @@ class InteractionTest {
         assertEquals("kept", now.getString("x"))
         homeMenu("Home settings")
         node("system-colours").performClick()
-        rule.waitForIdle()
+        // the setting is the check, not the screen: the system recreates home now, and Compose's idle wait can hang on that
+        val until = System.currentTimeMillis() + 5000
+        while (android.provider.Settings.Secure.getString(cr, SystemColors.KEY) != mine && System.currentTimeMillis() < until) Thread.sleep(100)
         assertEquals(mine, android.provider.Settings.Secure.getString(cr, SystemColors.KEY))
     }
 
@@ -272,6 +274,9 @@ class InteractionTest {
         node("web").assertExists()
         // contacts stay unread until the user allows it: the row that asks is there instead (interact.sh revokes it)
         node("ask-contacts").assertExists()
+        // Settings, then contacts, then the web, as on the Pixel (apps, when any match, sit above in the grid)
+        val top = { t: String -> node(t).fetchSemanticsNode().boundsInRoot.top }
+        assertTrue("settings above contacts above web", top("setting-Wi-Fi") < top("ask-contacts") && top("ask-contacts") < top("web"))
         shot("search")
     }
 
@@ -284,25 +289,41 @@ class InteractionTest {
         assertEquals("com.android.settings", d.currentPackageName)
     }
 
+    // every app's glyph is kept on disk once made, so a reboot or a killed process opens the drawer full
+    @Test fun glyphsAreKeptOnDisk() {
+        val apps = ctx.getSystemService(android.content.pm.LauncherApps::class.java)
+        val n = apps.profiles.sumOf { apps.getActivityList(null, it).size }
+        val dir = java.io.File(ctx.filesDir, "glyphs1")
+        val until = System.currentTimeMillis() + 15000
+        while ((dir.list { _, f -> f.endsWith(".png") }?.size ?: 0) < n && System.currentTimeMillis() < until) Thread.sleep(200)
+        assertEquals(n, dir.list { _, f -> f.endsWith(".png") }?.size ?: 0)
+    }
+
     // hold the right edge and slide: a letter bubble follows the finger and the list jumps letter by letter
+    // (interact.sh installs ~80 fake apps first, so the drawer runs several screens long like a real phone's)
     @Test fun fastScrollerJumpsByLetter() {
         val apps = ctx.getSystemService(android.content.pm.LauncherApps::class.java)
-        val list = apps.profiles.flatMap { apps.getActivityList(null, it) }.sortedBy { it.label.toString().lowercase() }
-        fun shownInGrid(a: android.content.pm.LauncherActivityInfo) =
-            rule.onAllNodes(hasText(a.label.toString()) and hasAnyAncestor(hasTestTag("drawer-grid")), true).fetchSemanticsNodes().isNotEmpty()
+        val labels = apps.profiles.flatMap { apps.getActivityList(null, it) }.map { it.label.toString() }.sortedBy { it.lowercase() }
+        val secs = sections(labels)
+        fun yOf(letter: String) = (secs.indexOfFirst { it.first == letter } + 0.5f) / secs.size
+        fun shownInGrid(label: String) =
+            rule.onAllNodes(hasText(label) and hasAnyAncestor(hasTestTag("drawer-grid")), true).fetchSemanticsNodes().isNotEmpty()
         openDrawer()
-        node("scroller").performTouchInput { down(Offset(centerX, top + 4f)); moveTo(Offset(centerX, centerY)) }
+        shot("scroller-idle")
+        node("scroller").performTouchInput { down(Offset(centerX, height * yOf("M"))) }
         rule.waitForIdle()
         node("scroller-letter").assertExists()
-        shot("scroller")
-        node("scroller").performTouchInput { moveTo(Offset(centerX, bottom - 4f)) }
+        assertTrue("jumped to M", shownInGrid(labels.first { it.startsWith("M") }))
+        shot("scroller-held")
+        node("scroller").performTouchInput { moveTo(Offset(centerX, height * yOf("S"))) }
         rule.waitForIdle()
-        assertTrue("last app shown", shownInGrid(list.last()))
-        node("scroller").performTouchInput { moveTo(Offset(centerX, top + 4f)); up() }
+        val firstS = labels.first { it.startsWith("S") }
+        assertTrue("jumped to S", shownInGrid(firstS) && !shownInGrid(labels.first()))
+        node("scroller").performTouchInput { up() }
         rule.waitForIdle()
-        assertTrue("first app shown", shownInGrid(list.first()))
         node("scroller-letter").assertDoesNotExist()
         node("drawer").assertExists() // the edge's drag stays the scroller's: the drawer doesn't close
+        shot("scroller-after")
     }
 
     // run on its own by tools/interact.sh: the system's recolour arrives seconds later and would land in the next test

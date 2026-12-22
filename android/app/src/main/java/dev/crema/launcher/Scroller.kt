@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,10 +50,13 @@ fun sections(labels: List<String>): List<Pair<String, Int>> {
 }
 
 @Composable
-fun FastScroller(grid: LazyGridState, labels: List<String>, look: Look, p: Palette, modifier: Modifier = Modifier) {
+fun FastScroller(grid: LazyGridState, labels: List<String>, look: Look, p: Palette, modifier: Modifier = Modifier, onHeld: (IntRange?) -> Unit = {}) {
     val secs = remember(labels) { sections(labels) }
     if (secs.size < 2) return
     var letter by remember { mutableStateOf<String?>(null) }
+    // a list that fits on one screen has nothing to scroll: no scroller at all
+    val scrolls by remember(grid) { derivedStateOf { grid.canScrollForward || grid.canScrollBackward } }
+    if (!scrolls && letter == null) return
     var y by remember { mutableStateOf(0f) }
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
@@ -67,6 +71,7 @@ fun FastScroller(grid: LazyGridState, labels: List<String>, look: Look, p: Palet
                     val i = (y / size.height * secs.size).toInt().coerceIn(0, secs.lastIndex)
                     if (secs[i].first != letter) {
                         letter = secs[i].first
+                        onHeld(secs[i].second until (secs.getOrNull(i + 1)?.second ?: labels.size))
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         scope.launch { grid.scrollToItem(secs[i].second) }
                     }
@@ -79,6 +84,7 @@ fun FastScroller(grid: LazyGridState, labels: List<String>, look: Look, p: Palet
                     c.consume(); at(c.position.y)
                 }
                 letter = null
+                onHeld(null)
             }
         }
         .drawBehind {

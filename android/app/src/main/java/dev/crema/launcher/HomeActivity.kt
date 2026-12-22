@@ -42,6 +42,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -62,6 +63,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -74,6 +76,7 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -206,6 +209,10 @@ fun Home(apps: LauncherApps) {
         apps.registerCallback(cb, android.os.Handler(android.os.Looper.getMainLooper()))
         onDispose { apps.unregisterCallback(cb) }
     }
+    // every app's glyph made ahead, one at a time off the main thread: a fast-scroller jump or a fling lands on
+    // finished plates, not empty ones (a phone's ~100 apps took seconds to fill in when made only on sight)
+    remember { Icons.init(ctx) } // before the first tile asks
+    LaunchedEffect(all) { for (a in all) Icons.of(a) }
     var pins by remember { mutableStateOf(prefs(ctx).getString("pins", "")!!.split("\n").filter { it.isNotEmpty() }) }
     fun savePins(v: List<String>) { pins = v; prefs(ctx).edit().putString("pins", v.joinToString("\n")).apply() }
     val key = { a: LauncherActivityInfo -> a.componentName.flattenToString() + "#" + a.user.hashCode() }
@@ -529,9 +536,35 @@ object Icons {
     }
     private fun key(a: LauncherActivityInfo) = a.componentName.flattenToString() + "#" + a.user.hashCode()
     fun peek(a: LauncherActivityInfo) = synchronized(cache) { cache[key(a)] }
-    suspend fun of(a: LauncherActivityInfo) = peek(a) ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-        glyphOf(a).also { synchronized(cache) { cache[key(a)] = it } }
+    // made glyphs kept on disk, so a reboot, an update of crema or a killed process opens the drawer full: one file
+    // per app and install (a package update writes a new one and drops the old). The glyph is an alpha mask the look
+    // tints at draw time, so looks share it. The folder's number goes up whenever glyphOf draws differently
+    private var dir: java.io.File? = null
+    private var pm: android.content.pm.PackageManager? = null
+    fun init(ctx: android.content.Context) { if (dir == null) { pm = ctx.packageManager; dir = java.io.File(ctx.filesDir, "glyphs1").apply { mkdirs() } } }
+    private fun stem(a: LauncherActivityInfo) = "${a.componentName.packageName}_${a.componentName.className.hashCode().toUInt()}_${a.user.hashCode()}_"
+    private fun file(a: LauncherActivityInfo): java.io.File? {
+        val d = dir ?: return null
+        val t = runCatching { pm!!.getPackageInfo(a.componentName.packageName, 0).lastUpdateTime }.getOrDefault(0L)
+        return java.io.File(d, stem(a) + t + ".png")
     }
+    private fun load(a: LauncherActivityInfo) = file(a)?.takeIf { it.exists() }?.let { android.graphics.BitmapFactory.decodeFile(it.path)?.asImageBitmap() }
+    private fun store(a: LauncherActivityInfo, g: androidx.compose.ui.graphics.ImageBitmap) = runCatching {
+        val f = file(a) ?: return@runCatching
+        f.parentFile?.listFiles { x -> x.name.startsWith(stem(a)) }?.forEach { it.delete() } // the old install's
+        val tmp = java.io.File(f.path + ".tmp")
+        tmp.outputStream().use { g.asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        tmp.renameTo(f)
+    }
+    // one making per app: a tile on sight and the warm-up ahead of it wait on the same work, never do it twice
+    private val making = HashMap<String, kotlinx.coroutines.Deferred<androidx.compose.ui.graphics.ImageBitmap>>()
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
+    suspend fun of(a: LauncherActivityInfo): androidx.compose.ui.graphics.ImageBitmap = peek(a) ?: synchronized(cache) {
+        val k = key(a)
+        cache[k]?.let { kotlinx.coroutines.CompletableDeferred(it) } ?: making.getOrPut(k) {
+            scope.async { (load(a) ?: glyphOf(a).also { store(a, it) }).also { synchronized(cache) { cache[k] = it; making.remove(k) } } }
+        }
+    }.await()
 }
 @Composable
 fun glyph(a: LauncherActivityInfo): androidx.compose.ui.graphics.ImageBitmap? =
@@ -651,18 +684,22 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
         )
         Spacer(Modifier.height(16.dp))
         val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+        // the held letter's apps, tinted while the finger is on the scroller (read in draw only: no recomposition)
+        var held by remember { mutableStateOf<IntRange?>(null) }
         Box(Modifier.weight(1f)) {
         LazyVerticalGrid(GridCells.Fixed(5), state = grid, verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.fillMaxSize().testTag("drawer-grid").nestedScroll(motion.nested)) {
-            items(shown, key = { it.componentName.flattenToString() + "#" + it.user.hashCode() }) { a ->
+            itemsIndexed(shown, key = { _, it -> it.componentName.flattenToString() + "#" + it.user.hashCode() }) { i, a ->
+                Box(Modifier.drawBehind { if (held?.contains(i) == true) drawRoundRect(p.accent.copy(alpha = 0.18f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(16.dp.toPx())) }) {
                 // carried out of the drawer, the drawer gets out of the way and the app goes onto home
                 Tile(a, apps, look, p, label = true, pinned = pinned(a), drag = drag, dragKey = a.componentName.flattenToString() + "#" + a.user.hashCode(),
                     source = "drawer", onLifted = { motion.to(0f) }) { onPin(a) }
+                }
             }
             searchResults(ctx, q, people, look, p, radius) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
         }
         // the A-Z scroller on the right edge (Scroller.kt), for the whole list only: a search's hits are ranked, not A-Z
-        if (q.isBlank()) FastScroller(grid, remember(shown) { shown.map { it.label.toString() } }, look, p, Modifier.align(Alignment.CenterEnd).offset(x = 16.dp))
+        if (q.isBlank()) FastScroller(grid, remember(shown) { shown.map { it.label.toString() } }, look, p, Modifier.align(Alignment.CenterEnd).offset(x = 16.dp)) { held = it }
         }
     }
 }
