@@ -100,6 +100,11 @@ fun AppMenu(open: Boolean, app: LauncherActivityInfo, apps: LauncherApps, look: 
                 ctx.startActivity(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.componentName.packageName, null))
                     .putExtra(Intent.EXTRA_USER, app.user).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             })
+        // install date, and size when usage access allows it (DrawerSort.facts): read off the main thread, shown under the actions
+        val facts = androidx.compose.runtime.produceState<String?>(null, app) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { DrawerSort.facts(ctx, app) } }.value
+        if (facts != null) Text(facts, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp).testTag("app-facts"))
     }
     }
 }

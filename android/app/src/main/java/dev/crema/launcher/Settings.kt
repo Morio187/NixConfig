@@ -189,6 +189,20 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                 }
             }
         }
+        item { header("App drawer") }
+        item {
+            val sort = DrawerSort.of(ctx)
+            // back from the system's usage access screen: refused, and the drawer goes back to names
+            androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                sort.recheck(ctx); if (sort.order == "used" && !sort.granted) DrawerSort.set(ctx, "name")
+            }
+            row("Sort apps", if (sort.order == "used") "Most recently used first" else if (sort.order == "installed") "Newest install first" else "By name") {
+                chips(listOf("name" to "A–Z", "used" to "Used", "installed" to "New"), sort.order, "drawer-sort") {
+                    DrawerSort.set(ctx, it)
+                    if (it == "used" && !sort.granted) DrawerSort.askUsage(ctx) // asked only now, by the system's own screen
+                }
+            }
+        }
         item { header("Apps") }
         item {
             // dots need notification access, which is the system's to give: this row says where it stands and goes there

@@ -172,7 +172,7 @@ internal val appPagesState = mutableStateOf<List<List<String>>?>(null) // pages 
 fun Home(apps: LauncherApps) {
     val ctx = LocalContext.current
     var lookId by remember { mutableStateOf(prefs(ctx).getString("look", "") ?: "") }
-    val look = remember(lookId) { Looks.byId(ctx, lookId) }
+    val look = You.of(remember(lookId) { Looks.byId(ctx, lookId) })
     val dark = isSystemInDarkTheme()
     val p = look.palette(dark)
     // each glass panel (the glance, page 1's row, the dock) takes the look's dark or light palette from the wallpaper
@@ -866,9 +866,10 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     val paused by workPaused(work)
     val tabFeel = androidx.compose.ui.platform.LocalHapticFeedback.current
     LaunchedEffect(tabs) { androidx.compose.runtime.snapshotFlow { tabs.currentPage }.drop(1).collect { Haptics.play(tabFeel, androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick, "tab") } }
-    fun tabList(t: Int) = if (work == null) all else all.filter { (it.user == me) == (t == 0) }
+    val ordered = orderedApps(all) // Home settings' sort (DrawerSort.kt)
+    fun tabList(t: Int) = if (work == null) ordered else ordered.filter { (it.user == me) == (t == 0) }
     // the laptop launcher's ranking idea: a name that starts with it, then a word that does, then anywhere
-    val shown = remember(q, all, tabs.currentPage, work) {
+    val shown = remember(q, all, ordered, tabs.currentPage, work) {
         if (q.isBlank()) tabList(tabs.currentPage) else {
             val s = q.trim().lowercase()
             all.mapNotNull { a ->
@@ -884,6 +885,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     // the keyboard leaves with the drawer, by every way out, as the close starts
     LaunchedEffect(motion.closing) { if (motion.closing) { keyboard?.hide(); focus.clearFocus() } }
     // an app opened from it (a result, a tile) or home left any way: back on home the drawer is shut, its search empty
+    LaunchedEffect(motion.open) { if (motion.open) DrawerSort.opened(ctx) } // new-app dots: since the last opening
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { keyboard?.hide(); focus.clearFocus(); q = ""; motion.shut() }
     // contacts are read only once the user allows it (the system's own dialog, from the row that asks)
     var canContacts by remember { mutableStateOf(Search.canReadContacts(ctx)) }
@@ -941,6 +943,8 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             return
         }
         val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+        // a new order starts at its top: the grid would otherwise keep following the old first app down the list
+        LaunchedEffect(DrawerSort.effective) { grid.scrollToItem(0) }
         // the held letter's apps, tinted while the finger is on the scroller (read in draw only: no recomposition)
         var held by remember { mutableStateOf<IntRange?>(null) }
         Box(modifier) {
@@ -952,13 +956,14 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
                 // carried out of the drawer, the drawer gets out of the way and the app goes onto home
                 Tile(a, apps, look, p, label = true, pinned = pinned(a), drag = drag, dragKey = a.componentName.flattenToString() + "#" + a.user.hashCode(),
                     source = "drawer", onLifted = { keyboard?.hide(); focus.clearFocus(); motion.to(0f) }) { onPin(a) } // the search's keyboard goes too
+                NewDot(a, p)
                 }
             }
             searchResults(ctx, q, people, look, p, radius, club?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, place?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
         }
         }
         // the A-Z scroller on the right edge (Scroller.kt), for the whole list only: a search's hits are ranked, not A-Z
-        if (q.isBlank()) FastScroller(grid, remember(list) { list.map { it.label.toString() } }, look, p, Modifier.align(Alignment.CenterEnd).offset(x = 16.dp)) { held = it }
+        if (q.isBlank() && DrawerSort.effective == "name") FastScroller(grid, remember(list) { list.map { it.label.toString() } }, look, p, Modifier.align(Alignment.CenterEnd).offset(x = 16.dp)) { held = it }
         // the work tab's pause, floating at the foot of the list as the Pixel's does
         if (work != null && q.isBlank() && t == 1)
             Row(Modifier.align(Alignment.BottomEnd).padding(bottom = 8.dp, end = 8.dp).testTag("work-pause").clip(RoundedCornerShape(radius)).background(p.accent)
@@ -984,6 +989,7 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
     val p = current.palette(dark)
     LazyColumn(Modifier.fillMaxSize().testTag("looks").background(Veil.of(p)).safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item(key = "wall") { WallFollowsRow(current, p) } // follows the look, or keeps the user's own photo (WallPick.kt)
+        item(key = "you") { YouRow(current, p) } // the house's colours from the wallpaper (You.kt)
         items(looks, key = { it.id }) { l ->
             val lp = l.palette(dark)
             Row(
