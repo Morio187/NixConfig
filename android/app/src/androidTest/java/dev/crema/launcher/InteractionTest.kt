@@ -226,7 +226,9 @@ class InteractionTest {
 
     @Test fun aHiddenAppLeavesTheDrawerAndComesBack() {
         val apps = ctx.getSystemService(android.content.pm.LauncherApps::class.java)
-        val a = apps.getActivityList(null, android.os.Process.myUserHandle()).sortedBy { it.label.toString().lowercase() }.first()
+        val list = apps.getActivityList(null, android.os.Process.myUserHandle()).sortedBy { it.label.toString().lowercase() }
+        val a = list.first { it.componentName.packageName != ctx.packageName }
+        val self = list.first { it.componentName.packageName == ctx.packageName }.let { it.componentName.flattenToString() + "#" + it.user.hashCode() }
         val k = a.componentName.flattenToString() + "#" + a.user.hashCode()
         val inDrawer = hasText(a.label.toString()) and hasAnyAncestor(hasTestTag("drawer-grid"))
         homeMenu("Home settings")
@@ -234,6 +236,8 @@ class InteractionTest {
         node("settings").performScrollToNode(hasTestTag("hide-$k"))
         node("hide-$k").performClick()
         rule.waitForIdle()
+        assertTrue(runCatching { node("settings").performScrollToNode(hasTestTag("hide-$self")) }.isFailure) // crema can't hide itself
+        node("settings").performScrollToNode(hasTestTag("hide-$k"))
         shot("hidden-apps")
         if (canScroll("settings")) scrolls("settings") // the hidden-apps list scrolls as a list should
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
