@@ -60,8 +60,26 @@ fs.writeFileSync(path.join(__dirname, "../app/src/test/resources/geometry.json")
 const soundsIn = path.join(crema, "assets/sounds"), soundsOut = path.join(__dirname, "../app/src/main/assets/sounds");
 fs.rmSync(soundsOut, { recursive: true, force: true });
 fs.cpSync(soundsIn, soundsOut, { recursive: true });
+// the bar's workspace markers, for the phone's page indicator (crema/modules/bar/Workspaces.qml, PropPip.qml,
+// BlockPiece.qml, components/CoffeeIcon.qml): taken from those files and Glyphs.paintLayers, not drawn again
+const coffee = fs.readFileSync(path.join(crema, "components/CoffeeIcon.qml"), "utf8");
+const pathOf = n => { const m = new RegExp(n + ": \\{\\s*body: \"([^\"]+)\",\\s*line: \"([^\"]+)\"").exec(coffee); return { body: m[1], line: m[2] }; };
+const blocks = fs.readFileSync(path.join(crema, "modules/bar/BlockPiece.qml"), "utf8");
+const cells = JSON.parse(/readonly property var cells: (\[[\s\S]*?\])\[kind % 7\]/.exec(blocks)[1].replace(/\s+/g, ""));
+const G = new Function("var P = (function () {" + strip("theme/glyphs/Props.js") + "; return { drawings: drawings }; })();" + strip("theme/glyphs/Glyphs.js") + "; return { paintLayers, layer, has };")();
+const T2 = new Function(strip("theme/Themes.js") + "; return { props, worldOf };")();
+const painted = name => G.paintLayers(name).map(l => { const g = G.layer(l.name); return { d: g.body, color: l.color, stroke: !!g.stroke, edge: !!l.edge }; });
+for (const l of looks) {
+    const w = T2.worldOf(l.id), pr = T2.props[l.id];
+    l.world.pip = w.pip === "piece" ? "piece" : pr?.pip?.length ? "prop" : "bean";
+    l.world.pieces = w.pieces ?? [];
+    l.world.pips = l.world.pip === "prop" ? pr.pip.map(painted) : [];
+    // page 1 is the counter's place on the bar, left of the workspaces: its cup, or the world's own counter prop
+    l.world.counter = pr ? painted(pr.counter ?? pr.emblem) : [];
+}
+const markers = { bean: pathOf("bean"), cup: pathOf("cup"), cells };
 const out = path.join(__dirname, "../app/src/main/assets/looks.json");
-fs.writeFileSync(out, JSON.stringify({ source: "crema/theme/Themes.js + Theme.qml", fonts, looks }, null, 1));
+fs.writeFileSync(out, JSON.stringify({ source: "crema/theme/Themes.js + Theme.qml", fonts, markers, looks }, null, 1));
 const wallCount = require("./walls.js")(looks); // the user's own wallpapers: a local, gitignored asset
 console.log(`walls: ${wallCount} looks`);
 console.log(`looks.json: ${looks.length} looks, ${looks.filter(l => l.world.words).length} with their own words, ${Object.keys(fonts).length} fonts`);

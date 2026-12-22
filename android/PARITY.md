@@ -16,11 +16,11 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 
 | Feature | Proof | Notes |
 |---|---|---|
-| Home grid of apps | seen (emu) | 5 across on the look's glass |
-| Pages with page dots | seen (emu) | swipe anywhere between glance and dock |
-| Dock | partial | fixed: the first of phone, messages, browser, camera, photos found; cannot be changed |
-| Folders | partial | made from an app's long-press menu (no drag), opened over home, renamed by tapping the name |
-| Drag and drop (move apps, across pages, into folders and the dock) | not built | |
+| Home grid of apps | seen (Pixel) | page 1 keeps crema's own row (glance, cat, row); pages 2 and on are app grids, 4 × 6 like the user's Pixel Launcher, gaps kept |
+| Pages and their indicator | seen (Pixel) | the indicator is the laptop bar's workspace selector: the counter's marker for page 1, the look's own workspace markers after (beans, pieces, a world's props), from the laptop's paths; its coaster follows the swipe |
+| Dock | seen (emu) | the user's own: drop an app on a slot to swap it in; imported from the Pixel Launcher |
+| Folders | seen (emu) | by drag or the long-press menu, opened over home, renamed by tapping the name, named after their apps' category until renamed |
+| Drag and drop (move apps, across pages, into folders and the dock) | seen (emu) | hold to lift (with the menu and a haptic), carry, the edge turns the page and opens a new one past the last; drop on an app makes a folder, on a folder adds, on a gap fills it, on Remove takes it off; a lifted app leaves a gap |
 | Widgets: add | seen (emu) | picker with previews, Android's bind and configure steps |
 | Widgets: move and resize | not built | a widget sits at its minimum size, in the order added |
 | At a Glance card | partial | time, date, weather (Open-Meteo), next event; Pixel-only items are system-only |
@@ -49,6 +49,8 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Long-press on home: the menu | seen (emu) | at the finger, with a long-press haptic |
 | Back closes the drawer, folder, sheet or menu | seen (emu) | predictive back declared |
 | Pinch on home | not built | the Pixel Launcher has none on home either; it opens nothing |
+
+| Import the Pixel Launcher's layout | seen (Pixel) | tools/roster.py reads its own dumpsys data model (read-only) into crema's dock and pages 2 and on, cell for cell; folders by name |
 
 ## App drawer and search
 

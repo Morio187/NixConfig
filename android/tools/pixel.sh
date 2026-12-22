@@ -33,3 +33,11 @@ shot() { # out.png
     $M "$raw" -crop +0+$STATUS +repage "$1"
     rm -f "$raw"
 }
+
+# after an update, Android 17 gives the home role back to crema only after a while (seen: over 30 s); pressing HOME in
+# that gap opens the system's home chooser, which is the user's to answer. Install, then wait until HOME is crema again
+update() { # apk
+    $A install -r "$1" | tail -1
+    for i in $(seq 1 90); do $A shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1 | grep -q crema && return 0; sleep 1; done
+    echo "HOME is not crema after 90 s: leave the phone alone"; return 1
+}

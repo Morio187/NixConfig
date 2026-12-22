@@ -32,6 +32,10 @@ class World(
     val words: Map<String, Any>?,
     val sound: String,
     val props: Boolean, // a theme world (its own things, icons and words), not the house or a café palette
+    val pip: String, // the page markers, as the bar's workspaces: "bean", "piece" or "prop" (Pages.kt)
+    val pieces: List<androidx.compose.ui.graphics.Color>,
+    val pips: List<List<Layer>>,
+    val counter: List<Layer>, // page 1's marker: the world's counter prop
 ) {
     // a look's faces load when it is first drawn, not all 56 at start (they cost a frame each on the main thread)
     val display: FontFamily by lazy(displayOf)
@@ -64,6 +68,7 @@ object Looks {
             else FontFamily(Typeface.createFromAsset(ctx.assets, fontFiles.getString(name)))
         }
         fun palette(o: JSONObject) = Palette(o.keys().asSequence().associateWith { color(o.getString(it)) })
+        Markers.load(root.getJSONObject("markers"))
         val looks = root.getJSONArray("looks")
         return (0 until looks.length()).map { i ->
             val l = looks.getJSONObject(i)
@@ -85,6 +90,10 @@ object Looks {
                     words = words,
                     sound = w.optString("sound"),
                     props = !w.isNull("props"),
+                    pip = w.optString("pip", "bean"),
+                    pieces = w.optJSONArray("pieces")?.let { a -> (0 until a.length()).map { color(a.getString(it)) } } ?: emptyList(),
+                    pips = w.optJSONArray("pips")?.let { a -> (0 until a.length()).map { layers(a.getJSONArray(it)) } } ?: emptyList(),
+                    counter = layers(w.optJSONArray("counter")),
                 ),
             )
         }

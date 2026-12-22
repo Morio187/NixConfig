@@ -40,6 +40,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -51,6 +52,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.graphicsLayer
@@ -100,6 +106,26 @@ class HomeActivity : ComponentActivity() {
             intent?.getStringExtra("pair64")?.let { // base64, so the JSON survives adb's shell quoting
                 Sync.pair(this, String(java.util.Base64.getDecoder().decode(it))); intent.removeExtra("pair64"); syncAsked.intValue++
             }
+        // debug builds only: the Pixel Launcher's layout, made by tools/roster.py and put in crema's own files, becomes
+        // crema's dock and pages 2 and on; page 1 stays crema's own
+        if (intent?.getBooleanExtra("import", false) == true && applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            intent.removeExtra("import")
+            val f = java.io.File(filesDir, "import.json")
+            if (f.exists()) {
+                val o = org.json.JSONObject(f.readText())
+                val launcher = getSystemService(LauncherApps::class.java)
+                val known = launcher.profiles.flatMap { launcher.getActivityList(null, it) }.map { it.componentName.flattenToString() + "#" + it.user.hashCode() }.toSet()
+                getSharedPreferences("crema", Context.MODE_PRIVATE).edit()
+                    .putString("dock", (0 until o.getJSONArray("dock").length()).joinToString("\n") { o.getJSONArray("dock").getString(it) })
+                    .putString("pages", o.getJSONArray("pages").toString())
+                    .putInt("columns", o.optInt("columns", 4))
+                    .putStringSet("known", known).apply()
+                f.delete() // it names the user's apps: gone once used
+                appPagesState.value = null
+                recreate()
+                return
+            }
+        }
         // debug builds only (the proof shots): crema posts a notification to itself, so its own tile shows a dot
         if (intent?.getBooleanExtra("notify", false) == true && applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
             val nm = getSystemService(android.app.NotificationManager::class.java)
@@ -114,6 +140,7 @@ private fun prefs(ctx: Context) = ctx.getSharedPreferences("crema", Context.MODE
 private val lookAsked = mutableStateOf<String?>(null)
 private val syncAsked = androidx.compose.runtime.mutableIntStateOf(0) // a new pairing: pull now
 private val homePressed = androidx.compose.runtime.mutableIntStateOf(0) // the home button or gesture, while home is up
+private val appPagesState = mutableStateOf<List<List<String>>?>(null) // pages 2 and on (Home)
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -168,7 +195,33 @@ fun Home(apps: LauncherApps) {
     fun savePins(v: List<String>) { pins = v; prefs(ctx).edit().putString("pins", v.joinToString("\n")).apply() }
     val key = { a: LauncherActivityInfo -> a.componentName.flattenToString() + "#" + a.user.hashCode() }
     val togglePin = { a: LauncherActivityInfo -> savePins(if (key(a) in pins) pins - key(a) else pins + key(a)) }
-    val dockApps = remember(all) { dockOf(all) }
+    // the dock: the user's own five, kept; first filled with the phone's everyday ones
+    var dock by remember { mutableStateOf(prefs(ctx).getString("dock", null)?.split("\n")?.filter { it.isNotEmpty() } ?: dockOf(all).map(key)) }
+    fun saveDock(v: List<String>) { dock = v; prefs(ctx).edit().putString("dock", v.joinToString("\n")).apply() }
+    val dockApps = dock.mapNotNull { k -> all.firstOrNull { key(it) == k } }
+    val drag = remember { DragState() }
+    val columns = prefs(ctx).getInt("columns", 4) // the app pages' grid: 4 across like the user's Pixel Launcher, 6 down
+    // pages 2 and on: app grids, 30 a page, kept. The first time, every app not already on page 1 or the dock; after
+    // that, an app installed later joins the last page (as the Pixel Launcher adds new apps), one the user moved off stays off
+    fun savePages(v: List<List<String>>) {
+        // a page with only gaps left goes (unless an app is being carried onto a new one); trailing gaps are trimmed
+        val kept = v.map { l -> l.dropLastWhile { it == "~" } }.filterIndexed { i, l -> l.isNotEmpty() || i == v.lastIndex && drag.dragging }.ifEmpty { listOf(emptyList()) }
+        prefs(ctx).edit().putString("pages", org.json.JSONArray(kept.map { org.json.JSONArray(it) }).toString()).apply()
+        appPagesState.value = kept
+    }
+    val appPages = appPagesState.value ?: run {
+        val saved = prefs(ctx).getString("pages", null)?.let { j -> org.json.JSONArray(j).let { a -> (0 until a.length()).map { i -> a.getJSONArray(i).let { l -> (0 until l.length()).map { l.getString(it) } } } } }
+        (saved ?: all.map(key).filter { it !in pins && it !in dock }.chunked(columns * 6)).also { appPagesState.value = it }
+    }
+    LaunchedEffect(all) {
+        val known = prefs(ctx).getStringSet("known", null)
+        val keys = all.map(key).toSet()
+        if (known != null) {
+            val fresh = keys - known
+            if (fresh.isNotEmpty()) savePages(appPages.dropLast(1) + listOf(appPages.last() + fresh.filter { k -> appPages.none { k in it } && k !in pins && k !in dock }))
+        }
+        prefs(ctx).edit().putStringSet("known", keys).apply()
+    }
     val scope0 = androidx.compose.runtime.rememberCoroutineScope()
     val drawer = remember { DrawerMotion(scope0) }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -189,6 +242,41 @@ fun Home(apps: LauncherApps) {
         savePins(if (f != null) rest.map { if (it == f.entry()) Folder(f.name, f.keys + k).entry() else it }
             else rest.toMutableList().apply { val at = pins.indexOf(k).coerceIn(0, size); add(at, Folder("", listOf(k)).entry()) }) // unnamed: Folder.title names it after its apps
     }
+    // what a drop means (DragDrop.kt): onto an app a folder, onto a folder into it, onto a dock slot a swap, onto a grid
+    // place a move there, onto Remove off home; from the drawer anywhere else onto the end of home
+    drag.onDrop = { from, k, t ->
+        haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+        val isApp = Folder.of(k) == null
+        // the carried entry leaves wherever it was: page 1, an app page or the dock (from the drawer it was nowhere)
+        val p1 = pins.filter { it != k }.toMutableList()
+        val pg = appPages.map { l -> l.map { if (it == k) "~" else it }.toMutableList() }.toMutableList() // leaves a gap, as on the Pixel
+        val d = (if (from == "dock") dock.filter { it != k } else dock).toMutableList()
+        var moved = true
+        when {
+            t == "remove" -> {}
+            t != null && t.startsWith("home:") && isApp -> { // onto an entry: into its folder, or a new folder of the two
+                val target = t.removePrefix("home:")
+                val merged = Folder.of(target)?.let { Folder(it.name, (it.keys - k) + k).entry() } ?: Folder("", listOf(target, k)).entry()
+                p1.replaceAll { if (it == target) merged else it }
+                pg.forEach { l -> l.replaceAll { if (it == target) merged else it } }
+            }
+            t != null && t.startsWith("dock:") && isApp -> { // into the dock; what was there goes where this came from
+                val i = t.removePrefix("dock:").toInt().coerceIn(0, d.size)
+                val out = if (from == "dock") null else dock.getOrNull(i)
+                if (out != null) { d.remove(out); if (from == "home") p1.add(out) else if (from == "page") pg.lastOrNull()?.add(out) }
+                d.add(i.coerceAtMost(d.size), k)
+            }
+            t != null && t.startsWith("grid:") -> p1.add(t.removePrefix("grid:").toInt().coerceIn(0, p1.size), k) // a place on page 1
+            t != null && t.startsWith("cell:") -> { // a place on an app page
+                val (page, i) = t.removePrefix("cell:").split(":").map { it.toInt() }
+                while (pg.size <= page) pg.add(mutableListOf())
+                if (pg[page].getOrNull(i) == "~") pg[page][i] = k else pg[page].add(i.coerceIn(0, pg[page].size), k) // a gap is filled
+            }
+            t == null && from == "drawer" -> pg.last().add(k) // dropped from the drawer on nothing in particular: the last page
+            else -> moved = false
+        }
+        if (moved) { savePins(p1); savePages(pg); saveDock(d.take(5)) }
+    }
     fun outOfFolder(a: LauncherActivityInfo, f: Folder) {
         val k = key(a)
         val left = f.keys - k
@@ -208,7 +296,7 @@ fun Home(apps: LauncherApps) {
             .onSizeChanged { drawer.height = it.height.toFloat() }
             // up: the drawer follows the finger; down: the notification shade. Watched before the children (the pager,
             // the icons) and claimed once clearly vertical, so a swipe works from anywhere on home, over icons too
-            .pointerInput(Unit) { homeSwipes(drawer, onShade = { expandShade(ctx) }) }
+            .pointerInput(Unit) { homeSwipes(drawer, carrying = { drag.dragging }, onShade = { expandShade(ctx) }) }
             .pointerInput(Unit) { detectTapGestures(onLongPress = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                 menuAt = androidx.compose.ui.unit.IntOffset(it.x.toInt(), it.y.toInt()); homeMenu = true }) },
     ) {
@@ -217,46 +305,74 @@ fun Home(apps: LauncherApps) {
             .safeDrawingPadding().padding(horizontal = 20.dp)) {
             // the glance and the home grid sit on the look's glass, as the dock does: the ink is then always on its own
             // surface, never on whatever the wallpaper is behind it (the laptop's bar is a glass island for the same reason)
-            Glance(look, p, radius)
-            // home's entries (apps and folders) 20 to a page; with widgets placed, they get the first page of their own
-            val entries = pins.filter { Folder.of(it) != null || app(it) != null }
-            val pages: List<List<String>?> = (if (widgets.isNotEmpty()) listOf(null) else emptyList<List<String>?>()) + entries.chunked(20).ifEmpty { listOf(emptyList()) }
-            val pageCount by androidx.compose.runtime.rememberUpdatedState(pages.size) // the state keeps its first lambda: read the count through state
+            // page 1 as it always was (the glance, its row of apps), then the app pages; widgets sit atop page 2
+            val pageCount by androidx.compose.runtime.rememberUpdatedState(1 + appPages.size) // the state keeps its first lambda
             val pager = androidx.compose.foundation.pager.rememberPagerState { pageCount }
             LaunchedEffect(firstPage) { if (firstPage > 0) pager.animateScrollToPage(0) }
-            // the pager takes all the room between the glance and the dock, so a swipe anywhere there turns the page
-            androidx.compose.foundation.pager.HorizontalPager(pager, modifier = Modifier.weight(1f)) { page ->
-              Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-                val list = pages[page]
-                if (list == null)
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        widgets.forEach { id -> WidgetView(id, p, radius) { Widgets.remove(ctx, id); widgets = Widgets.ids(ctx) } }
+            // carrying an app to the screen's edge and holding it there turns the page; past the last, a new page opens
+            val edge = with(androidx.compose.ui.platform.LocalDensity.current) { 36.dp.toPx() }
+            val screenW = with(androidx.compose.ui.platform.LocalDensity.current) { androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp.toPx() }
+            LaunchedEffect(drag.dragging) {
+                var held = 0
+                while (drag.dragging) {
+                    val dir = if (drag.finger.x < edge) -1 else if (drag.finger.x > screenW - edge) 1 else 0
+                    held = if (dir == 0) 0 else held + 1
+                    if (held >= 6) {
+                        held = 0
+                        val to = pager.currentPage + dir
+                        if (to == pager.pageCount && appPages.last().isNotEmpty()) { savePages(appPages + listOf(emptyList())); delay(50) }
+                        if (to in 0 until pageCount) pager.animateScrollToPage(to)
                     }
-                else if (list.isEmpty())
-                    Text("Long-press an app in the drawer to add it here", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp,
-                        modifier = Modifier.background(p.glass, RoundedCornerShape(radius)).padding(12.dp))
-                else
-                    LazyVerticalGrid(GridCells.Fixed(5), verticalArrangement = Arrangement.spacedBy(14.dp),
-                        modifier = Modifier.background(p.glass, RoundedCornerShape(radius)).border((look.world.border).dp, p.inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(vertical = 12.dp)) {
-                        items(list, key = { it }) { e ->
-                            val f = Folder.of(e)
-                            if (f != null) FolderTile(f, f.keys.mapNotNull(app), look, p) { openFolder = e }
-                            else app(e)?.let { a ->
-                                Tile(a, apps, look, p, label = true, pinned = true,
-                                    extra = folders.map { "Add to folder “${it.name}”" to { intoFolder(a, it) } } + ("New folder" to { intoFolder(a, null) })) { togglePin(a) }
+                    delay(100)
+                }
+                savePages(appPages) // an empty page left behind goes
+            }
+            val cell = @Composable { e: String, target: String, source: String ->
+                val f = Folder.of(e)
+                // each cell is a drop target: onto it (a folder) and its place (a move)
+                androidx.compose.runtime.DisposableEffect(e, target) { onDispose { drag.targets.remove("home:$e"); drag.targets.remove(target) } }
+                Box(Modifier.onGloballyPositioned { val r = it.boundsInWindow(); drag.targets["home:$e"] = r; drag.targets[target] = r }) {
+                    if (f != null) FolderTile(f, f.keys.mapNotNull(app), look, p) { openFolder = e }
+                    else app(e)?.let { a ->
+                        Tile(a, apps, look, p, label = true, pinned = true, drag = drag, dragKey = e, source = source,
+                            extra = folders.map { "Add to folder “${it.name}”" to { intoFolder(a, it) } } + ("New folder" to { intoFolder(a, null) })) { togglePin(a) }
+                    }
+                }
+            }
+            androidx.compose.foundation.pager.HorizontalPager(pager, modifier = Modifier.weight(1f), beyondViewportPageCount = 1) { page ->
+                if (page == 0) Column(Modifier.fillMaxSize()) {
+                    Glance(look, p, radius)
+                    val entries = pins.filter { Folder.of(it) != null || app(it) != null }
+                    // everything below the glance takes a drop at the end of the row, empty or not
+                    Spacer(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { drag.targets["grid:${entries.size}"] = it.boundsInWindow() })
+                    if (entries.isEmpty())
+                        Text("Long-press an app in the drawer to add it here", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp,
+                            modifier = Modifier.background(p.glass, RoundedCornerShape(radius)).padding(12.dp))
+                    else
+                        LazyVerticalGrid(GridCells.Fixed(5), verticalArrangement = Arrangement.spacedBy(14.dp),
+                            modifier = Modifier.background(p.glass, RoundedCornerShape(radius)).border((look.world.border).dp, p.inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(vertical = 12.dp)) {
+                            items(entries, key = { it }) { e -> cell(e, "grid:${entries.indexOf(e)}", "home") }
+                        }
+                } else Column(Modifier.fillMaxSize().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (page == 1) widgets.forEach { id -> WidgetView(id, p, radius) { Widgets.remove(ctx, id); widgets = Widgets.ids(ctx) } }
+                    val list = appPages.getOrElse(page - 1) { emptyList() }.filter { it == "~" || Folder.of(it) != null || app(it) != null }
+                    // a Pixel-like grid: 5 across, rows spread over the page; an empty page still takes a drop
+                    Box(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { drag.targets["cell:${page - 1}:${list.size}"] = it.boundsInWindow() }) {
+                        LazyVerticalGrid(GridCells.Fixed(columns), verticalArrangement = Arrangement.spacedBy(22.dp), userScrollEnabled = false) {
+                            itemsIndexed(list) { i, e ->
+                                if (e == "~") { // a gap: empty, but it takes a drop
+                                    val t = "cell:${page - 1}:$i"
+                                    androidx.compose.runtime.DisposableEffect(t) { onDispose { drag.targets.remove(t) } }
+                                    Spacer(Modifier.height(76.dp).fillMaxWidth().onGloballyPositioned { drag.targets[t] = it.boundsInWindow() })
+                                } else cell(e, "cell:${page - 1}:$i", "page")
                             }
                         }
                     }
-              }
-            }
-            // the page dots, when there is more than one page
-            if (pages.size > 1)
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center) {
-                    repeat(pages.size) { i ->
-                        Box(Modifier.padding(horizontal = 4.dp).size(if (i == pager.currentPage) 8.dp else 6.dp)
-                            .background(if (i == pager.currentPage) p.accent else p.inkFaint, RoundedCornerShape(4.dp)))
-                    }
                 }
+            }
+            // the bar's workspace selector as the page indicator (Pages.kt)
+            PageSelector(look, p, dark, pager, occupied = { i -> appPages.getOrElse(i - 1) { emptyList() }.isNotEmpty() },
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp))
             Spacer(Modifier.height(8.dp))
             // the café cat lies on the dock's rim, as on the laptop's bar island
             // at the right end, as on the bar: its walks go left along the dock, as far as the screen has room
@@ -269,14 +385,39 @@ fun Home(apps: LauncherApps) {
                 Modifier.fillMaxWidth().background(p.glass, RoundedCornerShape(radius)).border((look.world.border).dp, p.inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(10.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
-                dockApps.forEach { a -> Tile(a, apps, look, p, label = false, pinned = key(a) in pins) { togglePin(a) } }
+                dockApps.forEachIndexed { i, a ->
+                    Box(Modifier.onGloballyPositioned { drag.targets["dock:$i"] = it.boundsInWindow() }) {
+                        Tile(a, apps, look, p, label = false, pinned = key(a) in pins, drag = drag, dragKey = key(a), source = "dock") { togglePin(a) }
+                    }
+                }
             }
             Spacer(Modifier.height(8.dp))
         }
-        if (drawer.open)
-            Box(Modifier.fillMaxSize().graphicsLayer { translationY = (1f - drawer.progress) * size.height; alpha = (drawer.progress * 2.5f).coerceAtMost(1f) }) {
-                Drawer(all, apps, look, p, radius, drawer, pinned = { key(it) in pins }, onPin = togglePin) { drawer.to(0f) }
+        // always composed, only moved: building the app list on every open cost 90 ms frames on the Pixel. Shut, its layer
+        // sits a screen below, where it gets no touches; opening it changes only what is drawn
+        Box(Modifier.fillMaxSize().graphicsLayer { translationY = (1f - drawer.progress) * size.height; alpha = (drawer.progress * 2.5f).coerceAtMost(1f) }) {
+                Drawer(all, apps, look, p, radius, drawer, drag, pinned = { key(it) in pins }, onPin = togglePin) { drawer.to(0f) }
             }
+        // while an app is carried: the Remove zone across the top, and the app itself under the finger
+        if (drag.dragging) {
+            if (drag.from != "drawer")
+                Box(Modifier.fillMaxWidth().safeDrawingPadding().padding(16.dp).height(56.dp)
+                    .onGloballyPositioned { drag.targets["remove"] = it.boundsInWindow() }
+                    .background(if (drag.targets["remove"]?.contains(drag.finger) == true) p["cherry"].copy(alpha = 0.85f) else p.glass, RoundedCornerShape(radius)),
+                    contentAlignment = Alignment.Center) {
+                    Text(look.world.word("remove", "Remove"), color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
+                }
+            val carried = drag.key?.let { app(it) ?: Folder.of(it)?.keys?.firstOrNull()?.let(app) }
+            if (carried != null) {
+                val g = glyph(carried)
+                val half = with(androidx.compose.ui.platform.LocalDensity.current) { 30.dp.toPx() }
+                Box(Modifier.offset { androidx.compose.ui.unit.IntOffset((drag.finger.x - half).toInt(), (drag.finger.y - half * 1.6f).toInt()) }
+                    .graphicsLayer { scaleX = 1.15f; scaleY = 1.15f; shadowElevation = 12f }
+                    .size(60.dp).background(p.raised, RoundedCornerShape((14 * look.world.round).dp)), contentAlignment = Alignment.Center) {
+                    if (g != null) Image(g.first, null, Modifier.size(if (g.second) 38.dp else 52.dp), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink))
+                }
+            }
+        } else drag.targets.remove("remove")
         // home's long-press: the looks, widgets, and notification dots' access
         // anchored where the finger was, in the look's own colours and corners, as the app menu is
         Box(Modifier.offset { menuAt }.size(1.dp)) {
@@ -363,14 +504,29 @@ private fun dockOf(all: List<LauncherActivityInfo>): List<LauncherActivityInfo> 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, label: Boolean, pinned: Boolean,
-         extra: List<Pair<String, () -> Unit>> = emptyList(), onPin: () -> Unit) {
+         extra: List<Pair<String, () -> Unit>> = emptyList(), drag: DragState? = null, dragKey: String = "", source: String = "",
+         onLifted: () -> Unit = {}, onPin: () -> Unit) {
     // every look dresses its apps, the house too (the laptop's house has café-styled icons): the app's glyph (glyphOf)
     // in the look's ink, on a plate in the look's shape
     val g = glyph(app) // null for the first frame or two, while it is made: the plate shows empty
     var menu by remember { mutableStateOf(false) }
     AppMenu(menu, app, apps, look, p, pinned, onPin, extra) { menu = false }
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    var origin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     Column(
-        Modifier.combinedClickable(onClick = { apps.startMainActivity(app.componentName, app.user, null, null) }, onLongClick = { menu = true }),
+        Modifier.onGloballyPositioned { origin = it.positionInWindow() }
+            // tap opens; hold shows the menu with a haptic; hold and move carries it (DragDrop.kt), as the Pixel Launcher does
+            .pointerInput(app, drag) {
+                tileGesture(
+                    onTap = { apps.startMainActivity(app.componentName, app.user, null, null) },
+                    onHold = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); menu = true },
+                    onLift = { at -> if (drag != null) { menu = false; onLifted(); drag.start(dragKey, source, at) } },
+                    onCarry = { at -> drag?.move(at) },
+                    onDrop = { drag?.finish() },
+                    origin = { origin },
+                )
+            }
+            .graphicsLayer { alpha = if (drag?.key == dragKey && drag.dragging && dragKey.isNotEmpty()) 0.25f else 1f },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.size(52.dp).background(p.raised, RoundedCornerShape((14 * look.world.round).dp))
@@ -382,13 +538,15 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
                 Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(10.dp).background(p.accent, RoundedCornerShape(5.dp)))
         }
         if (label)
+            // a soft shadow under the name: on the app pages it sits straight on the wallpaper, as the Pixel Launcher's do
             Text(app.label.toString(), color = p.ink, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(if (p.ink.luminance() > 0.5f) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.7f), blurRadius = 8f)),
                 modifier = Modifier.width(72.dp).padding(top = 4.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
 @Composable
-fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: Palette, radius: androidx.compose.ui.unit.Dp, motion: DrawerMotion,
+fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: Palette, radius: androidx.compose.ui.unit.Dp, motion: DrawerMotion, drag: DragState,
            pinned: (LauncherActivityInfo) -> Boolean, onPin: (LauncherActivityInfo) -> Unit, close: () -> Unit) {
     var q by remember { mutableStateOf("") }
     // the laptop launcher's ranking idea: a name that starts with it, then a word that does, then anywhere
@@ -414,7 +572,11 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
         Spacer(Modifier.height(16.dp))
         LazyVerticalGrid(GridCells.Fixed(5), verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.weight(1f).nestedScroll(motion.nested)) {
-            items(shown, key = { it.componentName.flattenToString() + "#" + it.user.hashCode() }) { a -> Tile(a, apps, look, p, label = true, pinned = pinned(a)) { onPin(a) } }
+            items(shown, key = { it.componentName.flattenToString() + "#" + it.user.hashCode() }) { a ->
+                // carried out of the drawer, the drawer gets out of the way and the app goes onto home
+                Tile(a, apps, look, p, label = true, pinned = pinned(a), drag = drag, dragKey = a.componentName.flattenToString() + "#" + a.user.hashCode(),
+                    source = "drawer", onLifted = { motion.to(0f) }) { onPin(a) }
+            }
         }
     }
 }

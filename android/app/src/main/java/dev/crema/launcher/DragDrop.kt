@@ -1,0 +1,77 @@
+package dev.crema.launcher
+
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.PointerInputScope
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.abs
+
+// Drag and drop on home, as the Pixel Launcher does it: hold an app, its menu shows; move the finger and the menu goes
+// and the app comes with it. It drops onto another app (a folder), a folder (into it), a dock slot (they swap), a place
+// on the grid (it moves there) or the Remove zone at the top. Every drop target reports where it sits (`at`), in the
+// window's coordinates, and the drop goes to whatever is under the finger.
+class DragState {
+    var key by mutableStateOf<String?>(null) // what is being carried: a home entry or an app key from the drawer
+        private set
+    var from by mutableStateOf("") // "home", "dock" or "drawer"
+        private set
+    var finger by mutableStateOf(Offset.Zero)
+        private set
+    val targets = mutableStateMapOf<String, Rect>() // "home:<entry>", "dock:<i>", "grid:<i>", "remove": bounds
+    val dragging get() = key != null
+
+    fun start(k: String, source: String, at: Offset) { key = k; from = source; finger = at }
+    fun move(to: Offset) { finger = to }
+    fun end(): Pair<String, String?>? { // (what, the target under the finger) — then idle again
+        val k = key ?: return null
+        // the smallest target under the finger wins: a cell before the page area around it
+        val t = targets.entries.filter { (name, r) -> r.contains(finger) && name != "home:$k" }.minByOrNull { it.value.width * it.value.height }?.key
+        key = null
+        return k to t
+    }
+    fun cancel() { key = null }
+    var onDrop: (from: String, key: String, target: String?) -> Unit = { _, _, _ -> } // home decides what a drop means
+    fun finish() { val src = from; end()?.let { (k, t) -> onDrop(src, k, t) } }
+}
+
+// one tile's gesture: a tap opens, a hold shows the menu (with a haptic), and a hold then a move carries it. `origin`
+// turns a local position into the window's
+suspend fun PointerInputScope.tileGesture(
+    onTap: () -> Unit, onHold: () -> Unit, onLift: (Offset) -> Unit, onCarry: (Offset) -> Unit, onDrop: () -> Unit, origin: () -> Offset,
+) = awaitEachGesture {
+    val down = awaitFirstDown(requireUnconsumed = false)
+    down.consume() // a touch that starts on an app is the app's: home's own long-press must not fire under it
+    // a hold: no lift and no move past the touch slop before the long-press time
+    val upEarly = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+        while (true) {
+            val c = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull true
+            if (!c.pressed) return@withTimeoutOrNull true
+            if ((c.position - down.position).getDistance() > viewConfiguration.touchSlop) return@withTimeoutOrNull false
+        }
+        false // never reached: the loop only returns
+    }
+    when (upEarly) {
+        true -> { onTap(); return@awaitEachGesture }
+        false -> return@awaitEachGesture // moved before the hold: a swipe or scroll, not ours
+        null -> onHold()
+    }
+    var carrying = false
+    while (true) {
+        val c = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+        if (!c.pressed) break
+        if (!carrying && (c.position - down.position).getDistance() > viewConfiguration.touchSlop) { carrying = true; onLift(origin() + c.position) }
+        if (carrying) { c.consume(); onCarry(origin() + c.position) }
+    }
+    if (carrying) onDrop()
+}
+
+// a drop on the grid: the index of the grid place nearest the finger among the places that reported themselves
+fun nearestPlace(targets: Map<String, Rect>, finger: Offset): Int? =
+    targets.filterKeys { it.startsWith("grid:") }.minByOrNull { (_, r) -> abs(r.center.x - finger.x) + abs(r.center.y - finger.y) }
+        ?.key?.removePrefix("grid:")?.toIntOrNull()

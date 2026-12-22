@@ -24,7 +24,9 @@ class DrawerMotion(private val scope: CoroutineScope) {
         private set
     var height = 1f // px the drawer travels: the screen's height
     private var settling: Job? = null
-    val open get() = progress > 0f
+    // derived: a reader recomposes only when the drawer goes from shut to open or back, not on every frame of a drag
+    private val openState = androidx.compose.runtime.derivedStateOf { progress > 0f }
+    val open get() = openState.value
 
     fun dragBy(dyPx: Float) { // finger moved by dy (down is positive)
         settling?.cancel()
@@ -84,7 +86,7 @@ fun isPullDown(totalDy: Float, velocity: Float) = totalDy > 60f && (velocity > 3
 
 // home's vertical swipes, seen in the Initial pass so children never take them first. Only while the drawer is shut:
 // once open, its own list (DrawerMotion.nested) moves it
-suspend fun androidx.compose.ui.input.pointer.PointerInputScope.homeSwipes(drawer: DrawerMotion, onShade: () -> Unit) {
+suspend fun androidx.compose.ui.input.pointer.PointerInputScope.homeSwipes(drawer: DrawerMotion, carrying: () -> Boolean, onShade: () -> Unit) {
     val pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = pass)
@@ -95,6 +97,8 @@ suspend fun androidx.compose.ui.input.pointer.PointerInputScope.homeSwipes(drawe
         var moving = 0f // the velocity through the moves: the lift itself often lands on the last move's spot later, reading 0
         while (true) {
             val c = awaitPointerEvent(pass).changes.firstOrNull { it.id == down.id } ?: break
+            if (carrying()) { if (dragging) drawer.settle(0f); break } // an app is being carried: the finger is the drag's now
+            if (!dragging && c.uptimeMillis - down.uptimeMillis > viewConfiguration.longPressTimeoutMillis) break // a hold, not a swipe
             vt.addPosition(c.uptimeMillis, c.position)
             if (!c.pressed) {
                 if (dragging) {

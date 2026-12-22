@@ -59,9 +59,12 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
     Column(Modifier.combinedClickable(onClick = open, onLongClick = open), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(52.dp).background(p.sunken, shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), shape).padding(5.dp)) {
             apps.take(4).forEachIndexed { i, a ->
-                val g = glyph(a) ?: return@forEachIndexed // the same themed glyph as the app's own tile
-                Image(g.first, null, Modifier.size(if (g.second) 14.dp else 19.dp).align(listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd)[i]),
-                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink))
+                // each mini icon under its own key: glyph() remembers, and a folder's apps change (the crash was this)
+                androidx.compose.runtime.key(a.componentName.flattenToString() + "#" + a.user.hashCode()) {
+                    val g = glyph(a) // the same themed glyph as the app's own tile
+                    if (g != null) Image(g.first, null, Modifier.size(if (g.second) 14.dp else 19.dp).align(listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd)[i]),
+                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink))
+                }
             }
         }
         Text(f.title(androidx.compose.ui.platform.LocalContext.current, apps), color = p.ink, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
