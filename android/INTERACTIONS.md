@@ -32,6 +32,12 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Hold a folder; carry it onto an app's middle; open it and carry an app out onto another app | the folder's menu (Open, Remove from home); the folder takes that place (folders don't nest); the folder fades behind the finger, the two apps make a folder, and the one app left stands alone where the folder was (`foldersCarryAndAppsLeaveThem`) | pass | — |
 | An app asks to pin a shortcut; hold a shortcut in an app's menu; tap the pinned one; hold it, Remove from home | crema (as home) shows the look's Add to home screen sheet with the shortcut and Cancel / Add to home; the shortcut lands on the last page with its app's badge, as does one held in the menu; a tap opens it; removed, the system unpins it (`pinnedShortcutsConfirmAndFromTheMenu`, proof q18/shortcuts.webp; the sheet has no drag to place: the system drag reaches home behind the sheet without events) | pass | — |
 
+## Pairing
+
+| Interaction | Expected | Emulator | Pixel |
+|---|---|---|---|
+| Home settings → Pair with the laptop, no camera allowed; Back; allow it, open again; paste a wrong code, a code naming an HTTP server, a good code | the sheet asks for the camera and keeps the paste field; Back closes it; allowed, the viewfinder shows (or, with no camera to open, a note says so); the wrong code and the HTTP one are refused with a line; the good one pairs and the sheet closes (`pairingScansOrTakesAPastedCode`, a dead `.invalid` server: nothing leaves the emulator) | pass | — |
+
 ## Widgets
 
 | Interaction | Expected | Emulator | Pixel |
@@ -84,4 +90,4 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 ## Still to automate
 
 Scrolling a long folder, drag and drop (to another page, edge flip, new page), a widget carried to another page, a contact result
-(needs the permission dialog), pairing, the cat, rotation. Settings, QR pairing, the cat's place and club/wardrobe/tins: n/a until built.
+(needs the permission dialog), a real QR scan (the headless emulator's camera shows black; the decode is `QrTest`), the cat, rotation. The cat's place and club/wardrobe/tins: n/a until built.

@@ -10,6 +10,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import androidx.compose.ui.geometry.Offset
 import org.junit.Assert.assertTrue
@@ -237,6 +238,40 @@ class InteractionTest {
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
         rule.waitForIdle()
         node("settings").assertDoesNotExist()
+    }
+
+    @Test fun pairingScansOrTakesAPastedCode() {
+        val sync = ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE)
+        fun open() {
+            homeMenu("Home settings")
+            node("settings").performScrollToNode(hasText("Pair with the laptop"))
+            rule.onNodeWithText("Pair with the laptop").performClick(); rule.waitForIdle()
+        }
+        try {
+            open()
+            node("pair-ask").assertExists() // no camera yet (interact.sh revokes it): a tap asks, the paste field still works
+            UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); rule.waitForIdle()
+            node("pair-ask").assertDoesNotExist()
+            InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("pm grant ${ctx.packageName} android.permission.CAMERA").close()
+            open()
+            // the camera's viewfinder, or (the headless emulator has none to open) the sheet says so and keeps the paste field
+            rule.waitUntil(5000) { listOf("pair-camera", "pair-no-camera").any { rule.onAllNodesWithTag(it, true).fetchSemanticsNodes().isNotEmpty() } }
+            node("pair-ask").assertDoesNotExist()
+            Thread.sleep(1500); rule.waitForIdle() // CameraX settles: a viewfinder, or the no-camera note
+            shot("pairing")
+            node("pair-paste").performTextInput("not a code")
+            rule.onNodeWithText("Pair").performClick()
+            rule.onNodeWithText("That isn't a crema pairing code.").assertExists()
+            node("pair-paste").performTextClearance()
+            node("pair-paste").performTextInput("""{"u":"http://crema-sync.invalid","s":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="}""")
+            rule.onNodeWithText("Pair").performClick()
+            assertFalse(Sync.paired(ctx)) // a code naming a plain-HTTP server is refused
+            node("pair-paste").performTextClearance() // a dead server: nothing leaves the emulator
+            node("pair-paste").performTextInput("""{"u":"https://crema-sync.invalid","s":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="}""")
+            rule.onNodeWithText("Pair").performClick()
+            rule.waitUntil(3000) { Sync.paired(ctx) }
+            node("pair-camera").assertDoesNotExist(); node("pair-no-camera").assertDoesNotExist()
+        } finally { sync.edit().clear().commit() }
     }
 
     @Test fun aHiddenAppLeavesTheDrawerAndComesBack() {

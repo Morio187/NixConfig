@@ -295,10 +295,10 @@ fun Home(apps: LauncherApps) {
     // a cancelled swipe springs it back
     val back = remember { androidx.compose.animation.core.Animatable(0f) }
     var backEdge by remember { mutableStateOf(0) }
-    androidx.activity.compose.PredictiveBackHandler(drawer.open || picker || widgetPicker || openFolder != null || editingWidget != null || settings) { events ->
+    androidx.activity.compose.PredictiveBackHandler(drawer.open || picker || widgetPicker || openFolder != null || editingWidget != null || settings || pairing) { events ->
         try {
             events.collect { e -> backEdge = e.swipeEdge; back.snapTo(e.progress) }
-            drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; editingWidget = null; settings = false
+            drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; editingWidget = null; settings = false; pairing = false
             delay(220); back.snapTo(0f) // held through the sheets' fade out, so they leave shrunk
         } catch (c: kotlin.coroutines.cancellation.CancellationException) {
             back.animateTo(0f, tween(160)); throw c

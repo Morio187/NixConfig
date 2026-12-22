@@ -44,6 +44,10 @@ dependencies {
     implementation("androidx.javascriptengine:javascriptengine:1.0.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0") // the sync's HTTPS and WebSocket
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-guava:1.10.2")
+    implementation("androidx.camera:camera-camera2:1.4.2") // pairing's QR scan: CameraX and ZXing, no Play services
+    implementation("androidx.camera:camera-lifecycle:1.4.2")
+    implementation("androidx.camera:camera-view:1.4.2")
+    implementation("com.google.zxing:core:3.5.3")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")
     testImplementation("com.google.android.material:material:1.12.0") // its colour utilities: tools/MonetTable, the system scheme per look

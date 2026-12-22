@@ -67,6 +67,7 @@ object Sync {
         val o = try { JSONObject(code.trim()) } catch (_: Exception) { return false }
         val s = try { java.util.Base64.getDecoder().decode(o.optString("s")) } catch (_: IllegalArgumentException) { return false }
         if (s.size != 32) return false
+        if (o.optString("u", BASE).let { it.isNotEmpty() && !it.startsWith("https://") }) return false // a scanned code names the server: never plain HTTP
         val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, keystoreKey()) }
         val wrapped = c.iv + c.doFinal(s)
         prefs(ctx).edit().putString("secret", java.util.Base64.getEncoder().encodeToString(wrapped)).putString("base", o.optString("u", BASE).ifEmpty { BASE })

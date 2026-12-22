@@ -88,7 +88,7 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Launcher signs (sums, conversions, settings by name) | not built | |
 | Sounds | partial | only the purr is wired |
 | Sync with the laptop (E2E) | seen (emu) | the look and skin both ways, the cat's name from the laptop; 555 ms laptop → phone on the live server |
-| Pairing | partial | paste the QR's text; no in-app QR scan yet |
+| Pairing | seen (emu) | Home settings → Pair: the sheet's own camera reads the laptop's QR (CameraX + ZXing, no Play services); pasting the text still works; a code naming a non-HTTPS server is refused; Back closes it. A real scan is still to be seen on the Pixel |
 
 ## Performance (the Pixel, 22 Dec 01:20)
 
