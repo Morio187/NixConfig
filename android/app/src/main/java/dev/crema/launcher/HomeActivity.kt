@@ -86,7 +86,20 @@ class HomeActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val apps = getSystemService(LauncherApps::class.java)
-        Widgets.init(this)
+        Widgets.init(this) // before anything can return early: onStart starts its host in every mode
+        // home must never crash-loop: two crashes within a minute and the next start opens a safe home instead
+        val guard = getSharedPreferences("crema-guard", Context.MODE_PRIVATE)
+        val before = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            val now = System.currentTimeMillis()
+            val recent = guard.getLong("crashAt", 0)
+            guard.edit().putLong("crashAt", now).putBoolean("safe", now - recent < 60_000).putString("why", e.toString().take(300)).commit()
+            before?.uncaughtException(t, e)
+        }
+        if (guard.getBoolean("safe", false)) {
+            setContent { SafeHome(apps, guard.getString("why", "") ?: "") { guard.edit().clear().commit(); recreate() } }
+            return
+        }
         if (savedInstanceState == null) picked(intent) // a re-created activity would replay the look it was first started with
         setContent { Home(apps) }
     }
@@ -351,7 +364,8 @@ fun Home(apps: LauncherApps) {
                     else
                         LazyVerticalGrid(GridCells.Fixed(5), verticalArrangement = Arrangement.spacedBy(14.dp),
                             modifier = Modifier.background(p.glass, RoundedCornerShape(radius)).border((look.world.border).dp, p.inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(vertical = 12.dp)) {
-                            items(entries, key = { it }) { e -> cell(e, "grid:${entries.indexOf(e)}", "home") }
+                            // by index: the same app may sit on home twice (the Pixel Launcher allows it), and duplicate keys crash a grid
+                            itemsIndexed(entries) { i, e -> cell(e, "grid:$i", "home") }
                         }
                 } else Column(Modifier.fillMaxSize().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (page == 1) widgets.forEach { id -> WidgetView(id, p, radius) { Widgets.remove(ctx, id); widgets = Widgets.ids(ctx) } }
@@ -512,9 +526,9 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
     var menu by remember { mutableStateOf(false) }
     AppMenu(menu, app, apps, look, p, pinned, onPin, extra) { menu = false }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
-    var origin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+    val origin = remember { arrayOf(androidx.compose.ui.geometry.Offset.Zero) } // where the tile sits: written every layout, read only by its gesture
     Column(
-        Modifier.onGloballyPositioned { origin = it.positionInWindow() }
+        Modifier.onGloballyPositioned { origin[0] = it.positionInWindow() }
             // tap opens; hold shows the menu with a haptic; hold and move carries it (DragDrop.kt), as the Pixel Launcher does
             .pointerInput(app, drag) {
                 tileGesture(
@@ -523,7 +537,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
                     onLift = { at -> if (drag != null) { menu = false; onLifted(); drag.start(dragKey, source, at) } },
                     onCarry = { at -> drag?.move(at) },
                     onDrop = { drag?.finish() },
-                    origin = { origin },
+                    origin = { origin[0] },
                 )
             }
             .graphicsLayer { alpha = if (drag?.key == dragKey && drag.dragging && dragKey.isNotEmpty()) 0.25f else 1f },

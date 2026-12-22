@@ -48,7 +48,9 @@ data class Folder(val name: String, val keys: List<String>) {
             .groupingBy { it }.eachCount().maxByOrNull { it.value }?.key ?: "Tools"
     }
     companion object {
-        fun of(entry: String): Folder? = entry.split("\t").takeIf { it.size >= 2 && it[0] == "folder" }?.let { Folder(it[1], it.drop(2)) }
+        // anything malformed is no folder; empty or blank app keys inside one are dropped (FolderTest)
+        fun of(entry: String): Folder? = entry.split("\t").takeIf { it.size >= 2 && it[0] == "folder" }
+            ?.let { Folder(it[1].trim(), it.drop(2).filter { k -> k.isNotBlank() && k != "~" }) }
     }
 }
 

@@ -3,7 +3,6 @@ package dev.crema.launcher
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
@@ -23,7 +22,9 @@ class DragState {
         private set
     var finger by mutableStateOf(Offset.Zero)
         private set
-    val targets = mutableStateMapOf<String, Rect>() // "home:<entry>", "dock:<i>", "grid:<i>", "remove": bounds
+    // "home:<entry>", "dock:<i>", "grid:<i>", "cell:<p>:<i>", "remove": bounds. A plain map, not state: every tile writes
+    // its place on every layout, which is every frame of a page swipe, and only a drop reads them
+    val targets = HashMap<String, Rect>()
     val dragging get() = key != null
 
     fun start(k: String, source: String, at: Offset) { key = k; from = source; finger = at }

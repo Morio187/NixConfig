@@ -20,6 +20,7 @@ tap() { # x y [hold ms]
     if [ -n "$3" ]; then $A shell input swipe "$1" "$2" "$1" "$2" "$3"; else $A shell input tap "$1" "$2"; fi
 }
 swipe() { # x1 y1 x2 y2 ms: refused if any of 9 points along it is by the PiP window
+    local i
     for i in 0 1 2 3 4 5 6 7 8; do
         if near $(( $1 + ($3 - $1) * i / 8 )) $(( $2 + ($4 - $2) * i / 8 )); then echo "refused: swipe crosses the PiP window"; return 1; fi
     done
