@@ -44,6 +44,12 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 |---|---|---|---|
 | With the laptop's club synced: home's long-press → Café club; Collection, tap a skin; Achievements; Back; then the drawer's search "club" | the club opens on the profile with the synced level, beans (a counter's total), tins and the cat's name; the collection shows the owned skins drawn as cats, by tier; a tap wears the skin (and, paired, sends it to the laptop); Back closes the club; the search row opens it too. Page 1 is unchanged; unsynced, neither entry shows (`clubShowsTheLaptopsAndWearsASkin`, a made-up doc) | pass | — |
 
+## Blur
+
+| Interaction | Expected | Emulator | Pixel |
+|---|---|---|---|
+| Open the widgets, the looks, the drawer; Back from each; an app opened from the drawer, then Home | the wallpaper blurs behind each (SurfaceFlinger: a blur radius on home's layer) and is sharp again after, behind the app and back on home; with blur off (battery saver) the veil stays nearly opaque (`theWallpaperBlursBehindThePickersAndTheDrawer`, reading `dumpsys SurfaceFlinger`; failed before: no blur at all, home's window being opaque) | pass | no blur, 12:5x, release build before this fix |
+
 ## The cat's place
 
 | Interaction | Expected | Emulator | Pixel |

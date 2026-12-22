@@ -287,9 +287,23 @@ fun Home(apps: LauncherApps) {
     var openFolder by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) } // its entry
     var folderAway by remember { mutableStateOf(false) } // an app was carried out: the folder hides, and closes on the drop
     // the wallpaper blurs behind the drawer, the looks, the widgets and an open folder, where the system can blur
-    Veil.blur = activity.windowManager.isCrossWindowBlurEnabled
+    androidx.compose.runtime.DisposableEffect(Unit) { // the veil is see-through only while the blur really shows
+        val wm = activity.windowManager
+        val on = java.util.function.Consumer<Boolean> { Veil.blur = it }
+        Veil.blur = wm.isCrossWindowBlurEnabled
+        wm.addCrossWindowBlurEnabledListener(activity.mainExecutor, on)
+        onDispose { wm.removeCrossWindowBlurEnabledListener(on) }
+    }
     val blurred by remember { androidx.compose.runtime.derivedStateOf { drawer.progress > 0f || picker || widgetPicker || openFolder != null } }
-    LaunchedEffect(blurred) { activity.window.setBackgroundBlurRadius(if (blurred) (32 * ctx.resources.displayMetrics.density).toInt() else 0) }
+    // blur behind, not the window background's blur: that one only shows on a translucent window (DecorView), and home
+    // stays opaque (a translucent home changes the transitions and keeps what is under it alive)
+    LaunchedEffect(blurred) {
+        val wf = android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND
+        activity.window.attributes = activity.window.attributes.apply {
+            flags = if (blurred) flags or wf else flags and wf.inv()
+            blurBehindRadius = if (blurred) (32 * ctx.resources.displayMetrics.density).toInt() else 0
+        }
+    }
     LaunchedEffect(drag.dragging) { if (!drag.dragging && folderAway) { openFolder = null; folderAway = false } }
     var widgets by remember { mutableStateOf(Widgets.specs(ctx)) }
     var editingWidget by remember { mutableStateOf<Int?>(null) } // the widget framed for resizing

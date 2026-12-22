@@ -1,6 +1,8 @@
 package dev.crema.launcher
 
 import android.app.WallpaperManager
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.content.Context
 import android.graphics.BitmapFactory
 import androidx.compose.ui.geometry.Rect
@@ -48,6 +50,6 @@ class WallTone(private val w: Int, private val h: Int, private val lum: FloatArr
 // the drawer's and the pickers' ground: the look's surface, see-through to its own (blurred) wallpaper where the system
 // blurs behind windows, nearly opaque where it cannot
 object Veil {
-    var blur = false
+    var blur by androidx.compose.runtime.mutableStateOf(false) // whether the system blurs now (battery saver turns it off)
     fun of(p: Palette) = p.surface.copy(alpha = if (blur) 0.85f else 0.94f)
 }

@@ -369,6 +369,26 @@ class InteractionTest {
         closePlace()
     }
 
+    // the wallpaper blurs behind the widgets, the looks and the drawer, and stops after: on the Pixel it never did, home's
+    // window being opaque (the window background's blur shows only on a translucent window)
+    @Test fun theWallpaperBlursBehindThePickersAndTheDrawer() {
+        val wm = ctx.getSystemService(android.view.WindowManager::class.java)
+        org.junit.Assume.assumeTrue("this device does not blur", wm.isCrossWindowBlurEnabled)
+        fun blurs(): Boolean {
+            val pfd = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("dumpsys SurfaceFlinger")
+            val out = android.os.ParcelFileDescriptor.AutoCloseInputStream(pfd).bufferedReader().use { it.readText() }
+            return Regex("backgroundBlurRadius=[1-9]|blurRegions\\.size\\(\\)=[1-9]").containsMatchIn(out)
+        }
+        fun settled(want: Boolean) = rule.waitUntil(3000) { blurs() == want }
+        settled(false)
+        homeMenu("Widgets"); settled(true)
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); settled(false)
+        homeMenu("Looks"); settled(true)
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); settled(false)
+        openDrawer(); settled(true)
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); settled(false)
+    }
+
     @Test fun catsPlaceOpensPlaysAndCloses() {
         homeMenu("The cat's place")
         node("cat-place").assertExists()

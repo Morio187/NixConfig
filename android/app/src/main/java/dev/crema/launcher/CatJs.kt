@@ -68,7 +68,7 @@ class CatJs private constructor(private val sandbox: JavaScriptSandbox, private 
         // bumped each time the sandbox goes: the cats on screen open a new one
         val lost = androidx.compose.runtime.mutableIntStateOf(0)
         @Volatile internal var off = false // tests: as if the WebView had no sandbox
-        @Volatile internal var hang = false // tests: every call stuck, as on the Pixel at 12:53
+        @Volatile internal var hang = false // tests: every call stuck (the likely cause of the Pixel's still cat at 12:53, not proven)
 
         // tests: the sandbox gone under live callers, as when the system reclaims its process
         internal fun kill() { shared?.iso?.close() }
@@ -76,14 +76,14 @@ class CatJs private constructor(private val sandbox: JavaScriptSandbox, private 
         private fun drop(js: CatJs, pauseFirst: Boolean) {
             if (shared !== js) return
             shared = null
-            if (pauseFirst) { retryAt = System.currentTimeMillis() + backoff; backoff = (backoff * 2).coerceAtMost(60_000L) }
+            if (pauseFirst) { retryAt = android.os.SystemClock.elapsedRealtime() + backoff; backoff = (backoff * 2).coerceAtMost(60_000L) }
             js.close() // one sandbox per process: the next binds once this one is gone
             lost.intValue++
         }
 
         // null where the WebView has no sandbox, or it would not start (then not again before retryAt)
         suspend fun open(ctx: Context): CatJs? = opening.withLock {
-            shared ?: if (off || !JavaScriptSandbox.isSupported() || System.currentTimeMillis() < retryAt) null else try {
+            shared ?: if (off || !JavaScriptSandbox.isSupported() || android.os.SystemClock.elapsedRealtime() < retryAt) null else try {
                 val t0 = android.os.SystemClock.uptimeMillis()
                 val code = ctx.assets.open("cat.js").bufferedReader().use { it.readText() } + "\n'ready'"
                 val d = pending ?: kotlinx.coroutines.CompletableDeferred<CatJs>().also { nd ->
@@ -103,7 +103,7 @@ class CatJs private constructor(private val sandbox: JavaScriptSandbox, private 
                 js.also { shared = it }
             } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
                 android.util.Log.e("crema-cat", "sandbox", e)
-                retryAt = System.currentTimeMillis() + backoff
+                retryAt = android.os.SystemClock.elapsedRealtime() + backoff
                 backoff = (backoff * 2).coerceAtMost(60_000L)
                 null
             }
@@ -114,7 +114,7 @@ class CatJs private constructor(private val sandbox: JavaScriptSandbox, private 
             while (true) {
                 open(ctx)?.let { return it }
                 if (off || !JavaScriptSandbox.isSupported()) return null
-                kotlinx.coroutines.delay((retryAt - System.currentTimeMillis()).coerceAtLeast(500L))
+                kotlinx.coroutines.delay((retryAt - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(500L))
             }
         }
     }
