@@ -248,7 +248,8 @@ class TinsTest {
         see("birthday-set").performClick(); see("birthday-save"); shot("birthday")
         node("birthday-save").performClick(); rule.waitUntil(8000) { club("birthday") == java.time.MonthDay.now().toString().drop(2) }
         see("receipt"); shot("receipt"); rule.onNodeWithText("1,234", useUnmergedTree = true).assertExists()
-        see("cat-name"); node("cat-name").performTextReplacement("Mochi"); node("cat-name-save").performClick()
+        see("cat-name"); node("cat-name").performTextReplacement("Mochi"); gone("told") // the birthday's achievement waits while the keyboard is up
+        node("cat-name-save").performClick()
         rule.waitUntil(8000) { club("catName") == "Mochi" }
     }
 

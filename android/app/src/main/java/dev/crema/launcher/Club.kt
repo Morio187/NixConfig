@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -102,7 +103,9 @@ fun ClubSheet(look: Look, p: Palette, view: ClubView, equip: (String) -> Unit) {
         had?.let { h -> news = news + due.filter { it.getString("id") !in h } }
         had = ids + had.orEmpty()
     }
-    val telling = if (tins.drawn == null && held == null) news else emptyList() // not over an open tin or a skin's card
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    val typing = androidx.compose.foundation.layout.WindowInsets.isImeVisible
+    val telling = if (tins.drawn == null && held == null && !typing) news else emptyList() // not over an open tin, a skin's card or the field being typed in
     LaunchedEffect(telling) { if (telling.isNotEmpty()) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); kotlinx.coroutines.delay(5000); news = emptyList() } }
     Box(Modifier.fillMaxSize().testTag("club").background(p.surface)) {
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp)) {

@@ -366,7 +366,7 @@ class InteractionTest {
             node("club").assertExists()
             Thread.sleep(800); shot("club-profile") // the cat's look comes from the sandbox
             rule.onNodeWithText("1,234").assertExists() // the beans: the counter's total
-            rule.onNodeWithText("Pip").assertExists()
+            rule.onAllNodesWithText("Pip").onFirst().assertExists() // the head, and the field that renames it
             node("club-tab-1").performScrollTo().performClick(); rule.waitForIdle()
             rule.waitUntil(5000) { rule.onAllNodesWithTag("skin-${ids[2]}", true).fetchSemanticsNodes().isNotEmpty() }
             shot("club")
