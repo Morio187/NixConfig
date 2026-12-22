@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.URL
@@ -56,13 +57,19 @@ object Sky {
     fun of(code: Int) = kindOf(code).let { if (it == "partly cloudy") "partly" else it }
 }
 
+// a dead connection gives up (the plain URL read waited for good, and the clock with it)
+internal fun fetch(url: String, timeoutMs: Int = 10_000): String = (URL(url).openConnection() as java.net.HttpURLConnection).run {
+    connectTimeout = timeoutMs; readTimeout = timeoutMs
+    try { inputStream.bufferedReader().use { it.readText() } } finally { disconnect() }
+}
+
 private suspend fun weather(ctx: Context): String? = withContext(Dispatchers.IO) {
     var lat = 52.52
     var lon = 13.41 // the laptop's city (crema/services/Weather.qml)
     if (granted(ctx, Manifest.permission.ACCESS_COARSE_LOCATION))
         ctx.getSystemService(LocationManager::class.java).getLastKnownLocation(LocationManager.NETWORK_PROVIDER)?.let { lat = it.latitude; lon = it.longitude }
     try {
-        val c = JSONObject(URL("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code,is_day".format(Locale.ROOT, lat, lon)).readText())
+        val c = JSONObject(fetch("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code,is_day".format(Locale.ROOT, lat, lon)))
             .getJSONObject("current")
         Sky.kind = Sky.of(c.getInt("weather_code")); Sky.day = c.optInt("is_day", 1) == 1
         "${Math.round(c.getDouble("temperature_2m"))}° · ${kindOf(c.getInt("weather_code"))}"
@@ -97,7 +104,7 @@ fun Glance(look: Look, p: Palette, radius: Dp) {
             var minutes = 0
             while (true) {
                 now = Date()
-                if (minutes % 30 == 0) { sky = weather(ctx); event = nextEvent(ctx) }
+                if (minutes % 30 == 0) launch { sky = weather(ctx); event = nextEvent(ctx) } // its own: the clock never waits on the network
                 minutes++
                 delay(60_000 - System.currentTimeMillis() % 60_000)
             }

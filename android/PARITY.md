@@ -32,7 +32,7 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Notification dots | seen (emu) | after the user grants notification access (home menu) |
 | App shortcuts (long-press) | seen (emu) | static, dynamic and pinned, plus add/remove, app info, uninstall |
 | Pin shortcuts and widgets from other apps | shortcuts seen (emu) | an app's pin request opens the look's Add to home screen sheet; a shortcut held in an app's menu pins too; pins land on the last page with the app's badge. No drag-to-place from the sheet (the Pixel has one); widget pin requests not handled |
-| Swipe down for the notification shade | not built | |
+| Swipe down for the notification shade | seen (emu) | the same as "Swipe down on home" below |
 | Double-tap to sleep | not built | needs an optional accessibility service |
 | Home settings page | not built | |
 | Haptics (long-press, drop, page edge) | partial | long-press on home; drop and page edge with drag and drop |
@@ -62,7 +62,7 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Search contacts, settings, shortcuts | not built | |
 | Search the web | not built | |
 | Suggested apps row | not built | |
-| Work profile tab, pause work apps | partial | work apps listed with their badge, mixed in; no tab, no pause |
+| Work profile tab, pause work apps | seen (emu) | Personal and Work tabs in the drawer (a fling switches), work apps with the briefcase, Pause work apps (`workTabShowsWorkAppsAndPauses`) |
 | Private space | not built | |
 | Hidden apps | not built | |
 | Uninstall, app info from long-press | seen (emu) | |

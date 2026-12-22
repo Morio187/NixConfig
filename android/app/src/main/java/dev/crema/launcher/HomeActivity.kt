@@ -161,7 +161,7 @@ private fun prefs(ctx: Context) = ctx.getSharedPreferences("crema", Context.MODE
 private val lookAsked = mutableStateOf<String?>(null)
 private val syncAsked = androidx.compose.runtime.mutableIntStateOf(0) // a new pairing: pull now
 private val homePressed = androidx.compose.runtime.mutableIntStateOf(0) // the home button or gesture, while home is up
-private val appPagesState = mutableStateOf<List<List<String>>?>(null) // pages 2 and on (Home)
+internal val appPagesState = mutableStateOf<List<List<String>>?>(null) // pages 2 and on (Home); internal: a test sets pages, then clears it
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -248,7 +248,7 @@ fun Home(apps: LauncherApps) {
     // the dock: the user's own five, kept; first filled with the phone's everyday ones
     var dock by remember { mutableStateOf(prefs(ctx).getString("dock", null)?.split("\n")?.filter { it.isNotEmpty() } ?: dockOf(all).map(key)) }
     fun saveDock(v: List<String>) { dock = v; prefs(ctx).edit().putString("dock", v.joinToString("\n")).apply() }
-    val dockApps = dock.mapNotNull { k -> all.firstOrNull { key(it) == k } }
+    val dockApps = dock.mapNotNull { k -> all.firstOrNull { key(it) == k } }.take(5)
     val drag = remember { DragState() }
     var columns by remember { mutableStateOf(prefs(ctx).getInt("columns", 4)) } // the app pages' grid: 4 across like the user's Pixel Launcher (Home settings: 4 or 5)
     var hidden by remember { mutableStateOf(HomePrefs.hidden(ctx)) } // apps kept out of the drawer (Home settings)
@@ -257,11 +257,27 @@ fun Home(apps: LauncherApps) {
     LaunchedEffect(Unit) { activity.requestedOrientation = HomePrefs.orientation(ctx) }
     // pages 2 and on: app grids, 30 a page, kept. The first time, every app not already on page 1 or the dock; after
     // that, an app installed later joins the last page (as the Pixel Launcher adds new apps), one the user moved off stays off
+    var widgets by remember { mutableStateOf(Widgets.specs(ctx)) }
     fun savePages(v: List<List<String>>) {
-        // a page with only gaps left goes (unless an app is being carried onto a new one); trailing gaps are trimmed
-        val kept = v.map { l -> l.dropLastWhile { it == "~" } }.filterIndexed { i, l -> l.isNotEmpty() || i == v.lastIndex && drag.dragging }.ifEmpty { listOf(emptyList()) }
+        // a page with only gaps left goes (unless it holds a widget, or an app is being carried onto a new one); trailing
+        // gaps are trimmed, and a widget's page follows its page to where it lands
+        val trimmed = v.map { l -> l.dropLastWhile { it == "~" } }
+        val held = widgets.map { it.page }.toSet()
+        val keep = trimmed.indices.filter { i -> trimmed[i].isNotEmpty() || i in held || i == v.lastIndex && drag.dragging }
+        val kept = keep.map { trimmed[it] }.ifEmpty { listOf(emptyList()) }
+        if (widgets.any { keep.indexOf(it.page).let { n -> n >= 0 && n != it.page } }) {
+            widgets.forEach { w -> keep.indexOf(w.page).takeIf { it >= 0 && it != w.page }?.let { Widgets.update(ctx, w.copy(page = it)) } }
+            widgets = Widgets.specs(ctx)
+        }
         prefs(ctx).edit().putString("pages", org.json.JSONArray(kept.map { org.json.JSONArray(it) }).toString()).apply()
         appPagesState.value = kept
+    }
+    // apps added at the end (a new install, a pinned shortcut, a drop on nothing): the last page while it has room, then
+    // a new one, as the Pixel Launcher
+    fun atEnd(v: List<List<String>>, add: List<String>): List<List<String>> {
+        val out = v.map { it.toMutableList() }.toMutableList().ifEmpty { mutableListOf(mutableListOf()) }
+        for (k in add) { if (out.last().size >= columns * 6) out.add(mutableListOf()); out.last().add(k) }
+        return out
     }
     val appPages = appPagesState.value ?: run {
         val saved = prefs(ctx).getString("pages", null)?.let { j -> org.json.JSONArray(j).let { a -> (0 until a.length()).map { i -> a.getJSONArray(i).let { l -> (0 until l.length()).map { l.getString(it) } } } } }
@@ -272,7 +288,9 @@ fun Home(apps: LauncherApps) {
         val keys = all.map(key).toSet()
         if (known != null) {
             val fresh = keys - known
-            if (fresh.isNotEmpty()) savePages(appPages.dropLast(1) + listOf(appPages.last() + fresh.filter { k -> appPages.none { k in it } && k !in pins && k !in dock }))
+            // placed anywhere, a folder's apps too (an app that comes back, say re-enabled, is not added twice)
+            val placed = (pins + appPages.flatten() + dock).flatMap { Folder.of(it)?.keys ?: listOf(it) }.toSet()
+            if (fresh.isNotEmpty()) savePages(atEnd(appPages, fresh.filter { it !in placed }))
         }
         prefs(ctx).edit().putStringSet("known", keys).apply()
     }
@@ -305,7 +323,6 @@ fun Home(apps: LauncherApps) {
         }
     }
     LaunchedEffect(drag.dragging) { if (!drag.dragging && folderAway) { openFolder = null; folderAway = false } }
-    var widgets by remember { mutableStateOf(Widgets.specs(ctx)) }
     var editingWidget by remember { mutableStateOf<Int?>(null) } // the widget framed for resizing
     var shownPage by remember { mutableStateOf(0) } // the page on screen: a new widget goes there
     val radius = (14 * look.world.round).dp
@@ -331,19 +348,25 @@ fun Home(apps: LauncherApps) {
             shortcuts = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Shortcuts.pinned(ctx) }
             val now = appPagesState.value ?: appPages // the pages as they are now, not as when this began
             val new = Shortcuts.drain(ctx).filter { e -> pins.none { it == e } && now.none { e in it } }
-            if (new.isNotEmpty()) savePages(now.dropLast(1) + listOf(now.last() + new)) // the last page, as a new app
+            if (new.isNotEmpty()) savePages(atEnd(now, new)) // at the end, as a new app
         }
     }
     // the system keeps a pin only while home holds it
     LaunchedEffect(pins, appPages) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Shortcuts.sync(ctx, pins + appPages.flatten()) } }
     val appOf = { s: android.content.pm.ShortcutInfo -> all.firstOrNull { it.componentName.packageName == s.`package` && it.user == s.userHandle } }
-    val folders = pins.mapNotNull { Folder.of(it) }
+    val folders = (pins + appPages.flatten()).mapNotNull { Folder.of(it) }
+    // an entry changed where it is, page 1 or an app page (never moved to page 1): gone (a gap on a page), or what takes
+    // its place; the pages read fresh, so two edits in one action both land
+    fun replace(e: String, by: List<String>, where: String? = null) { // where: the cell's source, "home" or "page"; else wherever it is
+        if (where == "home" || where == null && e in pins) savePins(pins.flatMap { if (it == e) by else listOf(it) })
+        else savePages((appPagesState.value ?: appPages).map { l -> l.flatMap { if (it == e) by.ifEmpty { listOf("~") } else listOf(it) } })
+        if (openFolder == e) openFolder = by.firstOrNull { Folder.of(it) != null }
+    }
     // an app on home goes into a folder (or a new one with the app next to it), or comes back out onto home
-    fun intoFolder(a: LauncherActivityInfo, f: Folder?) {
+    fun intoFolder(e: String, where: String, a: LauncherActivityInfo, f: Folder?) {
         val k = key(a)
-        val rest = pins.filter { it != k }
-        savePins(if (f != null) rest.map { if (it == f.entry()) Folder(f.name, f.keys + k).entry() else it }
-            else rest.toMutableList().apply { val at = pins.indexOf(k).coerceIn(0, size); add(at, Folder("", listOf(k)).entry()) }) // unnamed: Folder.title names it after its apps
+        if (f == null) return replace(e, listOf(Folder("", listOf(k)).entry()), where) // unnamed: Folder.title names it after its apps
+        replace(e, emptyList(), where); replace(f.entry(), listOf(Folder(f.name, f.keys + k).entry()))
     }
     // what a drop means (DragDrop.kt): onto an app a folder, onto a folder into it, onto a dock slot a swap, onto a grid
     // place a move there, onto Remove off home; from the drawer anywhere else onto the end of home
@@ -362,18 +385,22 @@ fun Home(apps: LauncherApps) {
             return@drop
         }
         val isApp = Folder.of(k) == null && Shortcuts.of(k) == null // a shortcut, as a folder, takes a place: no folder, no dock
-        // a folder let go on an entry's middle takes that entry's place (folders don't nest)
-        val t = if (!isApp && t0 != null && t0.startsWith("home:")) t0.removePrefix("home:").substringBefore("|") else t0
+        // a folder or shortcut let go on an entry's middle, or anything on a shortcut's, takes that entry's place (folders
+        // don't nest, and a shortcut is no folder)
+        val t = if (t0 != null && t0.startsWith("home:") && (!isApp || Shortcuts.of(t0.substringAfter("|")) != null)) t0.removePrefix("home:").substringBefore("|") else t0
         // an app out of an open folder: back onto that folder is no move; else the folder keeps the rest, one app left
         // stands alone in its place (as on the Pixel)
         val src = from.removePrefix("folder:").takeIf { from.startsWith("folder:") }
         if (src != null && t?.startsWith("home:") == true && t.substringAfter("|") == src) return@drop
         val rest = src?.let { Folder.of(it) }?.let { f -> (f.keys - k).let { l -> if (l.size > 1) Folder(f.name, l).entry() else l.firstOrNull() } }
         val leave = { e: String -> if (e == src) rest else e } // null: the folder held only this app
-        // the carried entry leaves wherever it was: page 1, an app page or the dock (from the drawer it was nowhere)
-        val p1 = (if (src != null) pins.mapNotNull(leave) else pins.filter { it != k }).toMutableList()
-        val pg = appPages.map { l -> l.map { if (src != null) leave(it) ?: "~" else if (it == k) "~" else it }.toMutableList() }.toMutableList() // leaves a gap, as on the Pixel
+        // the carried entry leaves only the place it came from: page 1, an app page, the dock or its folder; its other copies
+        // stay, and from the drawer it was nowhere
+        val p1 = (if (src != null) pins.mapNotNull(leave) else pins.toMutableList().apply { if (from == "home") remove(k) }).toMutableList()
+        val pg = appPages.map { l -> l.map { if (src != null) leave(it) ?: "~" else it }.toMutableList() }.toMutableList()
+        if (src == null && from == "page") pg.firstOrNull { k in it }?.let { l -> l[l.indexOf(k)] = "~" } // leaves a gap, as on the Pixel
         val d = dockApps.map(key).filter { from != "dock" || it != k }.toMutableList() // the dock as shown: slot i is dockApps[i]
+        val end = mutableListOf<String>() // what goes at the end of the app pages
         var moved = true
         when {
             t == "remove" -> {}
@@ -388,7 +415,7 @@ fun Home(apps: LauncherApps) {
                 // this came from (page 1, else the last app page), so nothing leaves home by being pushed
                 val i = t.removePrefix("dock:").toInt().coerceIn(0, d.size)
                 val out = if (from == "dock" || d.size < 5) null else d.getOrNull(i)
-                if (out != null) { d.remove(out); if (from == "home" || src != null) p1.add(out) else pg.last().add(out) }
+                if (out != null) { d.remove(out); if (from == "home" || src != null) p1.add(out) else end.add(out) }
                 d.add(i.coerceAtMost(d.size), k)
             }
             t != null && t.startsWith("grid:") -> p1.add(t.removePrefix("grid:").toInt().coerceIn(0, p1.size), k) // a place on page 1
@@ -397,16 +424,17 @@ fun Home(apps: LauncherApps) {
                 while (pg.size <= page) pg.add(mutableListOf())
                 if (pg[page].getOrNull(i) == "~") pg[page][i] = k else pg[page].add(i.coerceIn(0, pg[page].size), k) // a gap is filled
             }
-            t == null && from == "drawer" -> pg.last().add(k) // dropped from the drawer on nothing in particular: the last page
+            t == null && from == "drawer" -> end.add(k) // dropped from the drawer on nothing in particular: at the end
             else -> moved = false
         }
-        if (moved) { savePins(p1); savePages(pg); saveDock(d.take(5)) }
+        // the dock as stored keeps an app that is away now (disabled, or its profile paused) where nothing took its place
+        if (moved) { savePins(p1); savePages(atEnd(pg, end)); saveDock(d.take(5) + dock.filter { e -> app(e) == null && e !in d }) }
     }
-    fun outOfFolder(a: LauncherActivityInfo, f: Folder) {
+    // out of a folder: onto home next to it (takeOut) or off home (keep = false); one app left stands alone, as on the Pixel
+    fun outOfFolder(a: LauncherActivityInfo, f: Folder, keep: Boolean = true) {
         val k = key(a)
-        val left = f.keys - k
-        savePins(pins.flatMap { if (it == f.entry()) (if (left.isEmpty()) emptyList() else listOf(Folder(f.name, left).entry())) + k else listOf(it) })
-        openFolder = if (left.isEmpty()) null else Folder(f.name, left).entry()
+        val left = (f.keys - k).let { l -> if (l.size > 1) listOf(Folder(f.name, l).entry()) else l }
+        replace(f.entry(), left + listOfNotNull(k.takeIf { keep }))
     }
 
     // the home button or gesture on home closes what is open, as the Pixel Launcher does, else goes to the first page
@@ -468,16 +496,16 @@ fun Home(apps: LauncherApps) {
                 // the middle of an entry makes or fills a folder, its edges move the carried app to this place (as the Pixel's)
                 // a carried app over this entry's middle: the ring says it would join (or make) a folder here
                 val joins by remember(e, target) { androidx.compose.runtime.derivedStateOf {
-                    drag.dragging && drag.key != e && Folder.of(drag.key!!) == null && drag.targets["home:$target|$e"]?.contains(drag.finger) == true } }
+                    drag.dragging && drag.key != e && Folder.of(drag.key!!) == null && Shortcuts.of(drag.key!!) == null && Shortcuts.of(e) == null && drag.targets["home:$target|$e"]?.contains(drag.finger) == true } }
                 Box(Modifier.testTag(target).onGloballyPositioned { val r = it.boundsInWindow(); drag.targets["home:$target|$e"] = r.deflate(r.width * 0.2f); drag.targets[target] = r }) {
                     if (f != null) FolderTile(f, f.keys.mapNotNull(app), look, cp, drag, dragKey = e, source = source, target = joins, onWall = source == "page",
-                        onRemove = { savePins(pins.filter { it != e }); savePages(appPages.map { l -> l.map { if (it == e) "~" else it } }) }) { openFolder = e }
+                        onRemove = { replace(e, emptyList(), source) }) { openFolder = e }
                     else app(e)?.let { a ->
                         Tile(a, apps, look, cp, label = true, pinned = true, drag = drag, dragKey = e, source = source, target = joins, onWall = source == "page",
-                            extra = folders.map { "Add to folder “${it.name}”" to { intoFolder(a, it) } } + ("New folder" to { intoFolder(a, null) })) { togglePin(a) }
+                            extra = folders.map { "Add to folder “${it.name}”" to { intoFolder(e, source, a, it) } } + ("New folder" to { intoFolder(e, source, a, null) })) { replace(e, emptyList(), source) }
                     } ?: shortcuts[e]?.let { s -> appOf(s)?.let { a ->
                         Tile(a, apps, look, cp, label = true, pinned = true, drag = drag, dragKey = e, source = source, target = joins, onWall = source == "page", shortcut = s) {
-                            savePins(pins.filter { it != e }); savePages(appPages.map { l -> l.map { if (it == e) "~" else it } }) }
+                            replace(e, emptyList(), source) }
                     } }
                 }
             }
@@ -626,8 +654,8 @@ fun Home(apps: LauncherApps) {
         openFolder?.let { e -> Folder.of(e)?.let { f ->
             FolderSheet(f, f.keys.mapNotNull(app), apps, look, pal(4), drag, folderAway, panel = preview,
                 onLifted = { folderAway = true },
-                rename = { n -> val nf = Folder(n, f.keys); savePins(pins.map { if (it == e) nf.entry() else it }); openFolder = nf.entry() },
-                takeOut = { a -> outOfFolder(a, f) }) { openFolder = null }
+                rename = { n -> replace(e, listOf(Folder(n, f.keys).entry())) },
+                takeOut = { a -> outOfFolder(a, f) }, remove = { a -> outOfFolder(a, f, keep = false) }) { openFolder = null }
         } }
         // the cat's place zooms out of the cat's corner, as the laptop's does out of the bar cat's
         AnimatedVisibility(placeOpen, enter = androidx.compose.animation.scaleIn(tween(280), 0.08f, androidx.compose.ui.graphics.TransformOrigin(0.85f, 0.86f)) + fadeIn(tween(280)),
@@ -761,19 +789,25 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
     var menu by remember { mutableStateOf(false) }
     AppMenu(menu, app, apps, look, p, pinned, onPin, extra) { menu = false }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val now = androidx.compose.runtime.rememberUpdatedState(app); val cut = androidx.compose.runtime.rememberUpdatedState(shortcut)
+    val lifted = androidx.compose.runtime.rememberUpdatedState(onLifted)
     val origin = remember { arrayOf(androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Offset.Zero) } // where the tile and its plate sit: written every layout, read only by its gesture
     Column(
         Modifier.onGloballyPositioned { origin[0] = it.positionInWindow() }
             // tap opens; hold shows the menu with a haptic; hold and move carries it (DragDrop.kt), as the Pixel Launcher does
-            .pointerInput(app, drag) {
-                tileGesture(
-                    onTap = { if (shortcut != null) runCatching { apps.startShortcut(shortcut, null, null) } else apps.startMainActivity(app.componentName, app.user, null, null) },
-                    onHold = { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold"); menu = true },
-                    onLift = { at -> if (drag != null) { menu = false; onLifted(); drag.start(dragKey, source, at, at - origin[1]) } },
-                    onCarry = { at -> drag?.move(at) },
-                    onDrop = { drag?.finish() },
-                    origin = { origin[0] },
-                )
+            // keyed on what it carries, not the app object: a reload of the app list (any install or change) makes new
+            // objects, and a gesture started over mid-carry left the carry stuck; one that ends without its drop lets go
+            .pointerInput(dragKey.ifEmpty { app.componentName.flattenToString() }, drag) {
+                try {
+                    tileGesture(
+                        onTap = { val a = now.value; val s = cut.value; if (s != null) runCatching { apps.startShortcut(s, null, null) } else apps.startMainActivity(a.componentName, a.user, null, null) },
+                        onHold = { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold"); menu = true },
+                        onLift = { at -> if (drag != null) { menu = false; lifted.value(); drag.start(dragKey, source, at, at - origin[1]) } },
+                        onCarry = { at -> drag?.move(at) },
+                        onDrop = { drag?.finish() },
+                        origin = { origin[0] },
+                    )
+                } finally { if (drag?.key == dragKey && dragKey.isNotEmpty()) drag.cancel() }
             }
             .graphicsLayer { alpha = if (drag?.key == dragKey && drag.dragging && dragKey.isNotEmpty()) 0.25f else 1f },
         horizontalAlignment = Alignment.CenterHorizontally,

@@ -45,6 +45,20 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 |---|---|---|---|
 | With the laptop's club synced: home's long-press → Café club; Collection, tap a skin; Achievements; Back; then the drawer's search "club" | the club opens on the profile with the synced level, beans (a counter's total), tins and the cat's name; the collection shows the owned skins drawn as cats, by tier; a tap wears the skin (and, paired, sends it to the laptop); Back closes the club; the search row opens it too. Page 1 is unchanged; unsynced, neither entry shows (`clubShowsTheLaptopsAndWearsASkin`, a made-up doc) | pass | — |
 
+## Home's layout (the audit, 2026-12-22: every row failed on the old code first)
+
+| Interaction | Expected | Emulator | Pixel |
+|---|---|---|---|
+| On an app page: New folder, rename, Remove from home inside a folder, Take out of folder, Remove from home | each acts on that page, in that place; page 1 is never touched (`anAppPagesMenusActOnThatPage`; failed before: New folder put a folder on page 1) | pass | — |
+| An app from the drawer onto page 1 while it is also on page 2; then moved along page 1 | page 2 keeps its copy both times (`carryingOneCopyLeavesTheOthers`; failed before: page 2's copy became a gap) | pass | — |
+| An app let go on a pinned shortcut's middle | it moves to that place; no folder is made of a shortcut (`anAppLetGoOnAShortcutMovesThere`; failed before: a folder held the shortcut) | pass | — |
+| A dock app away (disabled), then a drop along the dock; an app in a folder away and back | the away app keeps its dock entry; the one in the folder is not added again (`anAppAwayKeepsItsPlace`; failed before: the dock lost it) | pass | — |
+| A page that holds only a widget, then the page before it emptied | the widget's page stays; the empty page goes and the widget's page follows (`aPageWithOnlyAWidgetStays`; failed before, with every other fix in: the widget's page went) | pass | — |
+| A new app with the last page full (4 × 6) | it starts a new page (`aFullLastPageStartsANewOne`; failed before: a 25th app on the page) | pass | — |
+| Another app changes while one is carried | the carry goes on and ends with the finger (`aCarryOutlivesAnAppChange`; failed before: stuck, Remove still up) | pass | — |
+| An app's menu → Uninstall (a fake app), Cancel | the system's uninstall dialog shows; Cancel keeps the app (`uninstallShowsTheSystemsDialog`; failed before: no dialog, REQUEST_DELETE_PACKAGES missing) | pass | — |
+| The weather's server takes the connection and never answers | the fetch gives up after its timeout and the clock keeps ticking (JVM `GlanceTest.aSilentServerTimesOut`; failed before: waited for good) | pass | — |
+
 ## Blur
 
 | Interaction | Expected | Emulator | Pixel |

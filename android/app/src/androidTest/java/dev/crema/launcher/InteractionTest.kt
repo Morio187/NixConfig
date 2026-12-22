@@ -145,6 +145,10 @@ class InteractionTest {
         val mine = """{"android.theme.customization.system_palette":"112233","x":"kept"}"""
         android.provider.Settings.Secure.putString(cr, SystemColors.KEY, mine)
         ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().remove("systemBefore").putBoolean("systemColors", true).commit()
+        // pick's idle wait can spin through the recreate the new colours cause (1 run in 10 alone, 2026-12-22): crema's
+        // main thread then sits in Espresso's loopMainThreadUntilIdle, no crema code on it, no ANR, no frames; the
+        // harness, not the app, so interact.sh retries this row once. The wait can't go: under the rule crema's
+        // effects (the colours' write) only run when the test syncs
         pick("matcha")
         val now = org.json.JSONObject(android.provider.Settings.Secure.getString(cr, SystemColors.KEY))
         val matcha = Looks.all(ctx).first { it.id == "matcha" }
@@ -522,6 +526,7 @@ class InteractionTest {
 
     // every app's glyph is kept on disk once made, so a reboot or a killed process opens the drawer full
     @Test fun glyphsAreKeptOnDisk() {
+        relaunch() // home makes them: an app disabled and back by another row has its glyph made again only while home is up
         val apps = ctx.getSystemService(android.content.pm.LauncherApps::class.java)
         val n = apps.profiles.sumOf { apps.getActivityList(null, it).size }
         val dir = java.io.File(ctx.filesDir, "glyphs1")
@@ -758,6 +763,185 @@ class InteractionTest {
 
     // folders as the Pixel's: open, rename with the keyboard, take an app out from its menu, back closes; an app dropped
     // on the middle of another makes a folder of the two, on the edge of a place it moves there
+    // home's layout, as the user keeps it (the audit, 2026-12-22): a menu on an app page acts on that page, never on
+    // page 1; carrying one copy of an app leaves its other copies; an app let go on a shortcut moves, no folder
+    private fun fakeKeys(): Pair<List<android.content.pm.LauncherActivityInfo>, List<String>> {
+        val la = ctx.getSystemService(android.content.pm.LauncherApps::class.java)
+        val fakes = la.getActivityList(null, android.os.Process.myUserHandle()).filter { it.componentName.packageName.startsWith("dev.crema.fake") }
+            .sortedBy { it.label.toString().lowercase() }
+        org.junit.Assume.assumeTrue("needs tools/fakeapps.sh", fakes.size >= 6)
+        return fakes to fakes.map { it.componentName.flattenToString() + "#" + it.user.hashCode() }
+    }
+    private fun layout(pins: List<String>, pages: List<List<String>>) {
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("pins", pins.joinToString("\n"))
+            .putString("pages", org.json.JSONArray(pages.map { org.json.JSONArray(it) }).toString()).commit()
+        appPagesState.value = null // the app pages are kept for the process: read them again
+        relaunch()
+    }
+    private fun pins() = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("pins", "")!!.split("\n").filter { it.isNotEmpty() }
+    private fun pages() = org.json.JSONArray(ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("pages", "[]")).let { a ->
+        (0 until a.length()).map { i -> a.getJSONArray(i).let { l -> (0 until l.length()).map { l.getString(it) } } } }
+    private fun toPage(n: Int) { repeat(n) { node("pager").performTouchInput { swipeLeft(startX = right * 0.8f, endX = left + width * 0.15f) }; rule.waitForIdle() } }
+    private fun menu(n: SemanticsNodeInteraction, item: String) { hold(n); rule.onNode(hasText(item), true).performClick(); rule.waitForIdle() }
+    private fun <T> keepingLayout(body: () -> T): T {
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        val pinsBefore = prefs.getString("pins", null); val pagesBefore = prefs.getString("pages", null); val dockBefore = prefs.getString("dock", null)
+        try { return body() } finally { prefs.edit().putString("pins", pinsBefore).putString("pages", pagesBefore).putString("dock", dockBefore).commit() }
+    }
+
+    @Test fun anAppPagesMenusActOnThatPage() = keepingLayout {
+        val (fakes, k) = fakeKeys()
+        fun inFolder(i: Int) = rule.onNode(hasText(fakes[i].label.toString()) and hasAnyAncestor(hasTestTag("folder")), true)
+        fun openAt(cell: String) { rule.onNode(hasTestTag("folder-tile") and hasAnyAncestor(hasTestTag(cell)), true).performClick(); rule.waitForIdle() }
+        layout(listOf(k[0]), listOf(listOf(k[1], Folder("", listOf(k[2], k[3])).entry())))
+        toPage(1)
+        menu(rule.onNode(hasText(fakes[1].label.toString()) and hasAnyAncestor(hasTestTag("cell:0:0")), true), "New folder")
+        assertEquals("New folder: page 1 untouched", listOf(k[0]), pins())
+        assertEquals("New folder: in its place", Folder("", listOf(k[1])).entry(), pages()[0][0])
+        openAt("cell:0:1")
+        node("folder-name").performTextReplacement("Mail"); node("folder-name").performImeAction(); rule.waitForIdle()
+        assertEquals("renamed where it is", "Mail", Folder.of(pages()[0][1])?.name)
+        menu(inFolder(2), "Remove from home")
+        assertEquals("removed from the folder; the one left stands alone", k[3], pages()[0][1])
+        if (rule.onAllNodesWithTag("folder").fetchSemanticsNodes().isNotEmpty()) { UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); rule.waitForIdle() }
+        openAt("cell:0:0")
+        menu(inFolder(1), "Take out of folder")
+        assertEquals("taken out where the folder was", k[1], pages()[0][0])
+        menu(rule.onNode(hasText(fakes[3].label.toString()) and hasAnyAncestor(hasTestTag("cell:0:1")), true), "Remove from home")
+        assertEquals("Remove from home: off this page", listOf(k[1]), pages()[0])
+        assertEquals("Remove from home: page 1 untouched", listOf(k[0]), pins())
+    }
+
+    @Test fun carryingOneCopyLeavesTheOthers() = keepingLayout {
+        val (fakes, k) = fakeKeys()
+        layout(listOf(k[0]), listOf(listOf(k[1], k[2])))
+        openDrawer()
+        node("drawer-grid").performScrollToNode(hasText(fakes[1].label.toString())); rule.waitForIdle()
+        carryToEdge(rule.onAllNodes(hasText(fakes[1].label.toString()) and hasAnyAncestor(hasTestTag("drawer-grid")), true).onFirst(), "grid:0") // its place, not a folder
+        assertEquals("from the drawer onto page 1", listOf(k[1], k[0]), pins())
+        assertEquals("its copy on page 2 stays", listOf(k[1], k[2]), pages()[0])
+        carryToEdge(rule.onNode(hasText(fakes[1].label.toString()) and hasAnyAncestor(hasTestTag("grid:0")), true), "grid:1")
+        assertEquals("moved along page 1", listOf(k[0], k[1]), pins())
+        assertEquals("page 2 still as it was", listOf(k[1], k[2]), pages()[0])
+    }
+
+    // Uninstall in an app's menu asks the system, which shows its dialog (without REQUEST_DELETE_PACKAGES it closes
+    // it at once); Cancel keeps the app. Only a fake app from tools/fakeapps.sh
+    @Test fun uninstallShowsTheSystemsDialog() {
+        val (fakes, _) = fakeKeys()
+        val dev = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        openDrawer()
+        node("drawer-grid").performScrollToNode(hasText(fakes[4].label.toString())); rule.waitForIdle()
+        menu(rule.onAllNodes(hasText(fakes[4].label.toString()) and hasAnyAncestor(hasTestTag("drawer-grid")), true).onFirst(), "Uninstall")
+        val asked = dev.wait(androidx.test.uiautomator.Until.hasObject(androidx.test.uiautomator.By.pkg(java.util.regex.Pattern.compile(".*packageinstaller.*"))), 5000)
+        val cancel = dev.findObject(androidx.test.uiautomator.By.text(java.util.regex.Pattern.compile("(?i)cancel")))
+        cancel?.click(); dev.waitForIdle()
+        assertTrue("the system's uninstall dialog showed", asked == true)
+        assertTrue("Cancel keeps the app", ctx.packageManager.getLaunchIntentForPackage(fakes[4].componentName.packageName) != null)
+    }
+
+    private fun away(pkg: String, gone: Boolean) {
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).executeShellCommand("pm ${if (gone) "disable-user --user 0" else "enable"} $pkg")
+        Thread.sleep(2000); rule.waitForIdle() // home hears of it and reloads its apps
+    }
+
+    // an app that is away (disabled, a paused profile) keeps its dock place through a drop; one in a folder that comes
+    // back is not added again at the end
+    @Test fun anAppAwayKeepsItsPlace() = keepingLayout {
+        val (fakes, k) = fakeKeys()
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        fun dock() = prefs.getString("dock", "")!!.split("\n").filter { it.isNotEmpty() }
+        try {
+            prefs.edit().putString("dock", listOf(k[0], k[5], k[1]).joinToString("\n")).commit()
+            layout(emptyList(), listOf(listOf(Folder("", listOf(k[2], k[3])).entry())))
+            away(fakes[5].componentName.packageName, true)
+            carry(node("dock-0"), "dock-1")
+            assertTrue("the away app keeps its dock place: ${dock()}", k[5] in dock())
+            away(fakes[2].componentName.packageName, true); away(fakes[2].componentName.packageName, false)
+            assertEquals("back, and not added twice: ${pages()}", 1, pages().flatten().flatMap { Folder.of(it)?.keys ?: listOf(it) }.count { it == k[2] })
+        } finally { away(fakes[5].componentName.packageName, false); away(fakes[2].componentName.packageName, false) }
+    }
+
+    // a page that holds only a widget stays; a page before it that goes takes the widget's page along
+    @Test fun aPageWithOnlyAWidgetStays() = keepingLayout {
+        val (fakes, k) = fakeKeys()
+        Widgets.init(ctx)
+        val mgr = android.appwidget.AppWidgetManager.getInstance(ctx)
+        val info = mgr.getInstalledProvidersForProfile(null).first { it.configure == null }
+        val id = Widgets.host.allocateAppWidgetId()
+        try {
+            assertTrue("bound", mgr.bindAppWidgetIdIfAllowed(id, info.provider))
+            Widgets.save(ctx, listOf(Widgets.Spec(id, 1, 2, 2)))
+            layout(emptyList(), listOf(listOf(k[1]), listOf(k[2])))
+            toPage(2)
+            menu(rule.onNode(hasText(fakes[2].label.toString()) and hasAnyAncestor(hasTestTag("cell:1:0")), true), "Remove from home")
+            assertEquals("the widget's page stays", 2, pages().size)
+            node("widget-$id").assertIsDisplayed() // still on its page
+            node("pager").performTouchInput { swipeRight(startX = left + width * 0.15f, endX = right * 0.8f) }; rule.waitForIdle()
+            menu(rule.onNode(hasText(fakes[1].label.toString()) and hasAnyAncestor(hasTestTag("cell:0:0")), true), "Remove from home")
+            assertEquals("an empty page before it goes", 1, pages().size)
+            assertEquals("the widget's page follows", 0, Widgets.specs(ctx).first { it.id == id }.page)
+        } finally { Widgets.remove(ctx, id) }
+    }
+
+    // a full last page (4 across, 6 down) takes no more: a new app starts a page
+    @Test fun aFullLastPageStartsANewOne() = keepingLayout {
+        val (fakes, k) = fakeKeys()
+        org.junit.Assume.assumeTrue(fakes.size > 30)
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putInt("columns", 4).commit()
+        layout(emptyList(), listOf(k.take(24)))
+        try {
+            away(fakes[30].componentName.packageName, true); away(fakes[30].componentName.packageName, false) // back: a new app to home
+            assertEquals("the full page keeps 24: ${pages().map { it.size }}", 24, pages()[0].size)
+            assertEquals("the new app on a new page", listOf(k[30]), pages().last())
+        } finally { away(fakes[30].componentName.packageName, false) }
+    }
+
+    // an app installed, removed or changed while one is carried: the carry goes on and its drop lands (the app list
+    // reloads with new objects, and the tile's gesture, keyed on its app, started over and left the carry stuck)
+    @Test fun aCarryOutlivesAnAppChange() = keepingLayout {
+        val (fakes, k) = fakeKeys()
+        layout(listOf(k[0], k[1]), emptyList())
+        val tile = rule.onNode(hasText(fakes[0].label.toString()) and hasAnyAncestor(hasTestTag("grid:0")), true)
+        try {
+            tile.performTouchInput { down(center) }
+            rule.waitUntil(5000) { rule.onAllNodes(hasText("App info"), true).fetchSemanticsNodes().isNotEmpty() }
+            tile.performTouchInput { moveBy(Offset(0f, -60f)) }
+            rule.waitForIdle()
+            node("remove").assertExists() // carrying
+            away(fakes[6].componentName.packageName, true) // another app changes under the carry
+            runCatching { tile.performTouchInput { moveBy(Offset(0f, -20f)); up() } }
+            rule.waitForIdle()
+            assertTrue("the carry ended with the finger", rule.onAllNodesWithTag("remove").fetchSemanticsNodes().isEmpty())
+        } finally { away(fakes[6].componentName.packageName, false) }
+    }
+
+    @Test fun anAppLetGoOnAShortcutMovesThere() = keepingLayout {
+        val (fakes, k) = fakeKeys()
+        val dev = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        val sm = ctx.getSystemService(android.content.pm.ShortcutManager::class.java)
+        val dot = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888)
+        val sc = android.content.pm.ShortcutInfo.Builder(ctx, "test-onto").setShortLabel("Onto").setIcon(android.graphics.drawable.Icon.createWithBitmap(dot))
+            .setIntent(android.content.Intent(ctx, HomeActivity::class.java).setAction(android.content.Intent.ACTION_VIEW)).build()
+        try {
+            dev.executeShellCommand("cmd package set-home-activity dev.crema.launcher/.HomeActivity") // only the default home may pin
+            relaunch()
+            assertTrue(sm.requestPinShortcut(sc, null))
+            rule.waitUntil(5000) { rule.onAllNodesWithTag("confirm-pin", true).fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithText("Add to home").performClick()
+            rule.waitUntil(5000) { pages().flatten().any { "test-onto" in it } }
+            val e = pages().flatten().first { "test-onto" in it }
+            layout(listOf(k[0]), listOf(listOf(e, k[1])))
+            toPage(1)
+            carry(rule.onNode(hasText(fakes[1].label.toString()) and hasAnyAncestor(hasTestTag("cell:0:1")), true), "cell:0:0") // onto its middle
+            assertTrue("no folder made of a shortcut: ${pages()}", pages().flatten().none { Folder.of(it) != null })
+            assertEquals("the app moved to the shortcut's place", listOf(k[1], e), pages()[0])
+        } finally {
+            sm.disableShortcuts(listOf("test-onto"))
+            dev.executeShellCommand("cmd package set-home-activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity")
+        }
+    }
+
     // pinned shortcuts, as on the Pixel: one an app asks to pin (the confirm sheet, Add to home), one held in an app's
     // menu; both land on the last page with their app's badge; Remove gives the pin back to the system
     @Test fun pinnedShortcutsConfirmAndFromTheMenu() {

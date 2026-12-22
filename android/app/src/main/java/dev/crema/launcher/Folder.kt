@@ -113,7 +113,7 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
 
 @Composable
 fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherApps, look: Look, p: Palette,
-                drag: DragState, away: Boolean, panel: Modifier, rename: (String) -> Unit, takeOut: (LauncherActivityInfo) -> Unit, onLifted: () -> Unit, close: () -> Unit) {
+                drag: DragState, away: Boolean, panel: Modifier, rename: (String) -> Unit, takeOut: (LauncherActivityInfo) -> Unit, remove: (LauncherActivityInfo) -> Unit, onLifted: () -> Unit, close: () -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var name by remember(f) { mutableStateOf(f.title(apps)) }
     val shape = RoundedCornerShape((18 * look.world.round).dp)
@@ -133,7 +133,7 @@ fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherA
             LazyVerticalGrid(GridCells.Fixed(4), verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.testTag("folder")) {
                 items(apps, key = { it.componentName.flattenToString() + "#" + it.user.hashCode() }) { a ->
                     Tile(a, launcher, look, p, label = true, pinned = true, extra = listOf("Take out of folder" to { takeOut(a) }),
-                        drag = drag, dragKey = a.componentName.flattenToString() + "#" + a.user.hashCode(), source = "folder:" + f.entry(), onLifted = onLifted) {}
+                        drag = drag, dragKey = a.componentName.flattenToString() + "#" + a.user.hashCode(), source = "folder:" + f.entry(), onLifted = onLifted) { remove(a) }
                 }
             }
         }
