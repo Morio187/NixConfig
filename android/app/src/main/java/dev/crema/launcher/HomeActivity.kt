@@ -357,8 +357,8 @@ fun Home(apps: LauncherApps) {
     val folders = (pins + appPages.flatten()).mapNotNull { Folder.of(it) }
     // an entry changed where it is, page 1 or an app page (never moved to page 1): gone (a gap on a page), or what takes
     // its place; the pages read fresh, so two edits in one action both land
-    fun replace(e: String, by: List<String>, where: String? = null) { // where: the cell's source, "home" or "page"; else wherever it is
-        if (where == "home" || where == null && e in pins) savePins(pins.flatMap { if (it == e) by else listOf(it) })
+    fun replace(e: String, by: List<String>, where: String? = null) { // where: the cell's place, "grid:…" (page 1) or "cell:…"; else wherever it is
+        if (where?.startsWith("grid:") == true || where == null && e in pins) savePins(pins.flatMap { if (it == e) by else listOf(it) })
         else savePages((appPagesState.value ?: appPages).map { l -> l.flatMap { if (it == e) by.ifEmpty { listOf("~") } else listOf(it) } })
         if (openFolder == e) openFolder = by.firstOrNull { Folder.of(it) != null }
     }
@@ -396,9 +396,12 @@ fun Home(apps: LauncherApps) {
         val leave = { e: String -> if (e == src) rest else e } // null: the folder held only this app
         // the carried entry leaves only the place it came from: page 1, an app page, the dock or its folder; its other copies
         // stay, and from the drawer it was nowhere
-        val p1 = (if (src != null) pins.mapNotNull(leave) else pins.toMutableList().apply { if (from == "home") remove(k) }).toMutableList()
+        // from page 1 or an app page, `from` is the place it was taken from ("grid:i", "cell:p:i", counted as shown): that copy goes
+        val shown = { e: String -> Folder.of(e) != null || app(e) != null || e in shortcuts }
+        fun rawAt(l: List<String>, n: Int, gaps: Boolean) = l.indices.filter { gaps && l[it] == "~" || shown(l[it]) }.getOrNull(n)?.takeIf { l[it] == k } ?: l.indexOf(k).takeIf { it >= 0 }
+        val p1 = (if (src != null) pins.mapNotNull(leave) else pins.toMutableList().apply { if (from.startsWith("grid:")) rawAt(this, from.removePrefix("grid:").toInt(), false)?.let { removeAt(it) } }).toMutableList()
         val pg = appPages.map { l -> l.map { if (src != null) leave(it) ?: "~" else it }.toMutableList() }.toMutableList()
-        if (src == null && from == "page") pg.firstOrNull { k in it }?.let { l -> l[l.indexOf(k)] = "~" } // leaves a gap, as on the Pixel
+        if (src == null && from.startsWith("cell:")) from.removePrefix("cell:").split(":").map { it.toInt() }.let { (p, n) -> pg.getOrNull(p)?.let { l -> rawAt(l, n, true)?.let { l[it] = "~" } } } // leaves a gap, as on the Pixel
         val d = dockApps.map(key).filter { from != "dock" || it != k }.toMutableList() // the dock as shown: slot i is dockApps[i]
         val end = mutableListOf<String>() // what goes at the end of the app pages
         var moved = true
@@ -415,7 +418,7 @@ fun Home(apps: LauncherApps) {
                 // this came from (page 1, else the last app page), so nothing leaves home by being pushed
                 val i = t.removePrefix("dock:").toInt().coerceIn(0, d.size)
                 val out = if (from == "dock" || d.size < 5) null else d.getOrNull(i)
-                if (out != null) { d.remove(out); if (from == "home" || src != null) p1.add(out) else end.add(out) }
+                if (out != null) { d.remove(out); if (from.startsWith("grid:") || src != null) p1.add(out) else end.add(out) }
                 d.add(i.coerceAtMost(d.size), k)
             }
             t != null && t.startsWith("grid:") -> p1.add(t.removePrefix("grid:").toInt().coerceIn(0, p1.size), k) // a place on page 1
@@ -498,13 +501,13 @@ fun Home(apps: LauncherApps) {
                 val joins by remember(e, target) { androidx.compose.runtime.derivedStateOf {
                     drag.dragging && drag.key != e && Folder.of(drag.key!!) == null && Shortcuts.of(drag.key!!) == null && Shortcuts.of(e) == null && drag.targets["home:$target|$e"]?.contains(drag.finger) == true } }
                 Box(Modifier.testTag(target).onGloballyPositioned { val r = it.boundsInWindow(); drag.targets["home:$target|$e"] = r.deflate(r.width * 0.2f); drag.targets[target] = r }) {
-                    if (f != null) FolderTile(f, f.keys.mapNotNull(app), look, cp, drag, dragKey = e, source = source, target = joins, onWall = source == "page",
+                    if (f != null) FolderTile(f, f.keys.mapNotNull(app), look, cp, drag, dragKey = e, source = source, target = joins, onWall = source.startsWith("cell:"),
                         onRemove = { replace(e, emptyList(), source) }) { openFolder = e }
                     else app(e)?.let { a ->
-                        Tile(a, apps, look, cp, label = true, pinned = true, drag = drag, dragKey = e, source = source, target = joins, onWall = source == "page",
+                        Tile(a, apps, look, cp, label = true, pinned = true, drag = drag, dragKey = e, source = source, target = joins, onWall = source.startsWith("cell:"),
                             extra = folders.map { "Add to folder “${it.name}”" to { intoFolder(e, source, a, it) } } + ("New folder" to { intoFolder(e, source, a, null) })) { replace(e, emptyList(), source) }
                     } ?: shortcuts[e]?.let { s -> appOf(s)?.let { a ->
-                        Tile(a, apps, look, cp, label = true, pinned = true, drag = drag, dragKey = e, source = source, target = joins, onWall = source == "page", shortcut = s) {
+                        Tile(a, apps, look, cp, label = true, pinned = true, drag = drag, dragKey = e, source = source, target = joins, onWall = source.startsWith("cell:"), shortcut = s) {
                             replace(e, emptyList(), source) }
                     } }
                 }
@@ -527,14 +530,14 @@ fun Home(apps: LauncherApps) {
                             Row(Modifier.panel(1, still).background(pal(1).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius))
                                 .padding(vertical = 12.dp, horizontal = 6.dp).testTag("curated")) {
                                 // keyed by place and entry: an entry that shifts gets a fresh node that reports its place again
-                                entries.forEachIndexed { i, e -> androidx.compose.runtime.key(i, e) { Box(Modifier.width(w), contentAlignment = Alignment.TopCenter) { cell(e, "grid:$i", "home", pal(1)) } } }
+                                entries.forEachIndexed { i, e -> androidx.compose.runtime.key(i, e) { Box(Modifier.width(w), contentAlignment = Alignment.TopCenter) { cell(e, "grid:$i", "grid:$i", pal(1)) } } }
                             }
                         }
                     else
                         LazyVerticalGrid(GridCells.Fixed(5), verticalArrangement = Arrangement.spacedBy(14.dp),
                             modifier = Modifier.panel(1, still).background(pal(1).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(vertical = 12.dp)) {
                             // by index: the same app may sit on home twice (the Pixel Launcher allows it), and duplicate keys crash a grid
-                            itemsIndexed(entries, key = { i, e -> "$i\t$e" }) { i, e -> cell(e, "grid:$i", "home", pal(1)) } // place + entry: unique, and fresh when shifted
+                            itemsIndexed(entries, key = { i, e -> "$i\t$e" }) { i, e -> cell(e, "grid:$i", "grid:$i", pal(1)) } // place + entry: unique, and fresh when shifted
                         }
                 } else Column(Modifier.fillMaxSize().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     // this page's widgets, each its own number of grid cells, wrapping as the Pixel Launcher's do
@@ -565,7 +568,7 @@ fun Home(apps: LauncherApps) {
                                     val t = "cell:${page - 1}:$i"
                                     androidx.compose.runtime.DisposableEffect(t) { onDispose { drag.targets.remove(t) } }
                                     Spacer(Modifier.height(76.dp).fillMaxWidth().onGloballyPositioned { drag.targets[t] = it.boundsInWindow() })
-                                } else cell(e, "cell:${page - 1}:$i", "page", pal(3))
+                                } else cell(e, "cell:${page - 1}:$i", "cell:${page - 1}:$i", pal(3))
                             }
                         }
                     }
@@ -720,6 +723,10 @@ object Icons {
     fun prune(all: List<LauncherActivityInfo>) {
         val keep = all.map { stem(it) }.toHashSet()
         dir?.listFiles()?.forEach { f -> if (f.name.substring(0, f.name.lastIndexOf('_') + 1) !in keep) f.delete() }
+        // and from memory: one that comes back (re-enabled, its profile unpaused) is made and kept on disk again, not
+        // served from memory with no file, for every cold start after to make over
+        val here = all.map { key(it) }.toHashSet()
+        synchronized(cache) { cache.keys.retainAll(here) }
     }
     private fun load(a: LauncherActivityInfo) = file(a)?.takeIf { it.exists() }?.let { android.graphics.BitmapFactory.decodeFile(it.path)?.asImageBitmap() }
     private fun store(a: LauncherActivityInfo, g: androidx.compose.ui.graphics.ImageBitmap) = runCatching {

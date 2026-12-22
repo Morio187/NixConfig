@@ -526,7 +526,10 @@ class InteractionTest {
 
     // every app's glyph is kept on disk once made, so a reboot or a killed process opens the drawer full
     @Test fun glyphsAreKeptOnDisk() {
-        relaunch() // home makes them: an app disabled and back by another row has its glyph made again only while home is up
+        relaunch() // home makes them
+        // an app away and back while home is up gets its file again (memory still held it, and its file was pruned)
+        val (fakes, _) = fakeKeys()
+        away(fakes[7].componentName.packageName, true); away(fakes[7].componentName.packageName, false)
         val apps = ctx.getSystemService(android.content.pm.LauncherApps::class.java)
         val n = apps.profiles.sumOf { apps.getActivityList(null, it).size }
         val dir = java.io.File(ctx.filesDir, "glyphs1")
@@ -914,6 +917,16 @@ class InteractionTest {
             rule.waitForIdle()
             assertTrue("the carry ended with the finger", rule.onAllNodesWithTag("remove").fetchSemanticsNodes().isEmpty())
         } finally { away(fakes[6].componentName.packageName, false) }
+    }
+
+    // the same app on two app pages: a carry takes the copy under the finger, not the first one
+    @Test fun aCarryTakesTheCopyUnderTheFinger() = keepingLayout {
+        val (fakes, k) = fakeKeys()
+        layout(emptyList(), listOf(listOf(k[1], k[2]), listOf(k[1], k[3])))
+        toPage(2)
+        carryToEdge(rule.onNode(hasText(fakes[1].label.toString()) and hasAnyAncestor(hasTestTag("cell:1:0")), true), "cell:1:1")
+        assertEquals("the other page's copy stays: ${pages()}", listOf(k[1], k[2]), pages()[0])
+        assertEquals("one copy on this page: ${pages()}", 1, pages()[1].count { it == k[1] })
     }
 
     @Test fun anAppLetGoOnAShortcutMovesThere() = keepingLayout {

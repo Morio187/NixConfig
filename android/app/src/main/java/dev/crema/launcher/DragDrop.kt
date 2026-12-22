@@ -18,7 +18,7 @@ import kotlin.math.abs
 class DragState {
     var key by mutableStateOf<String?>(null) // what is being carried: a home entry or an app key from the drawer
         private set
-    var from by mutableStateOf("") // "home", "dock" or "drawer"
+    var from by mutableStateOf("") // the place it was taken from: "grid:i" (page 1), "cell:p:i", "dock", "drawer" or "folder:…"
         private set
     var finger by mutableStateOf(Offset.Zero)
         private set
