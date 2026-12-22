@@ -35,10 +35,12 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] App language and German texts
 
 ## 2. Pixel Launcher: At a Glance (what public data allows)
-- [ ] Tap targets: date → calendar, weather → forecast, event → the event
-- [ ] Next alarm, timer, battery of phone and Bluetooth devices, charging time
-- [ ] Rain soon, weather warnings, sunrise and sunset, air quality
-- [ ] Now playing, commute, birthdays (P), upcoming event countdown, flashlight left on
+- [x] Tap targets: date → calendar, weather → forecast, event → the event
+- [x] Next alarm
+- [ ] Phone battery and charging time, rain soon, sunrise and sunset, event countdown (built; the tap test passes on the emulator, the lines themselves not yet seen)
+- [ ] Timer, battery of Bluetooth devices
+- [ ] Weather warnings, air quality
+- [ ] Now playing, commute, birthdays (P), flashlight left on
 - [ ] Settings: choose what it shows
 
 ## 3. Pixel Launcher: gestures and motion
@@ -68,10 +70,13 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] Screen time (P: usage access), night light by the hour, wallpaper follows the day, battery-saving rest
 - [ ] crema's volume and brightness sheet inside home (P for brightness), quick toggles that Android lets apps change, panels for the rest
 - [ ] Order tickets: notifications inside home, stubs, reply, clear, do not disturb (P)
-- [ ] Quick-settings tile and widgets from crema: cat, clock, weather, music, glance
+- [x] Widgets from crema: cat, clock, weather, glance
+- [ ] A music widget
+- [ ] Quick-settings tile (built, not tested)
 
 ## 6. crema: launcher signs
-- [ ] Sums, unit and currency conversions, time zones, dates
+- [ ] Sums, unit conversions, time zones, dates (built, AnswerTest passes on the emulator; full suite pending)
+- [ ] Currency conversions (rates need the network: ask the user first)
 - [ ] Settings by name, web, files, wallpapers, windows' equivalent: recent apps by use (P)
 - [ ] Translator, dictation, photo search, clipboard (only what Android lets a launcher read), emoji
 - [ ] House blends (several apps or actions at once), pastry case, taste spoon, past tickets
@@ -85,7 +90,8 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] Moon, holidays and birthday events; the cat as a live wallpaper
 
 ## 8. crema: club, wardrobe and counter
-- [ ] Buy and open tins with the reveal, haul and skip; trade, trade in, sell, roast
+- [x] Buy and open tins with the reveal, haul and skip (TinsTest passes on the emulator)
+- [ ] Trade, trade in, sell, roast
 - [ ] Wishlist, sets, accessories, shiny skins, furniture and theme shop
 - [ ] Quests, today's order, daily and weekly streaks, letters, gifts, diary, postcards, back room, loyalty card, badges
 - [ ] Achievement toasts, profile, statistics, morning menu
@@ -98,7 +104,8 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] The pour and the drain when the look changes, steam, drips, seasonal decor
 - [ ] All laptop sound groups with their own volume and switches; silent mode respected
 - [ ] "Less motion" switch
-- [ ] Screensaver (DreamService) with the café, and a lock-screen wallpaper to match
+- [ ] Screensaver (DreamService) with the café (seen on the emulator in the house look; the widest and script fonts not yet)
+- [ ] A lock-screen wallpaper to match the screensaver
 - [ ] House guide on the phone, covering every phone feature
 
 ## 10. Phone and laptop together

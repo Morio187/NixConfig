@@ -39,8 +39,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// The drawer's search beyond apps, as the Pixel Launcher's: the phone's contacts (once the user lets crema read them),
-// the Settings pages a word names, and the web. Everything stays on the phone except a web search the user starts.
+// The drawer's search beyond apps, as the Pixel Launcher's: the answer to a sum or a measure (Sums.kt), the
+// phone's contacts (once the user lets crema read them), the Settings pages a word names, and the web. Everything
+// stays on the phone except a web search the user starts.
 object Search {
     // the Settings pages people look for, with the words they look for them by
     private val pages = listOf(
@@ -79,7 +80,13 @@ object Search {
         }.orEmpty()
     }
 
-    fun web(ctx: Context, q: String) = ctx.startActivity(Intent(Intent.ACTION_WEB_SEARCH).putExtra(android.app.SearchManager.QUERY, q).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    // no browser, or one that is switched off: say so instead of crashing home
+    fun web(ctx: Context, q: String) {
+        tryOpen(ctx, "No app can search the web") { ctx.startActivity(Intent(Intent.ACTION_WEB_SEARCH).putExtra(android.app.SearchManager.QUERY, q).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
+
+    // Android shows what was copied by itself
+    fun copy(ctx: Context, text: String) = ctx.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("crema", text))
 }
 
 // the sections under the apps in the drawer while a query is typed, full width, in the look's surfaces
@@ -99,7 +106,7 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Pair<Strin
                         Box(Modifier.size(36.dp).background(p.sunken, RoundedCornerShape((10 * look.world.round).dp)), contentAlignment = Alignment.Center) { h.lead() }
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(h.label, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(h.label, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = if (h.tag == "answer") 3 else 1, overflow = TextOverflow.Ellipsis)
                             if (h.sub != null) Text(h.sub, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
                         }
                     }
@@ -109,6 +116,8 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Pair<Strin
         }
     }
     val ink = p.ink
+    // what was typed, worked out: the top row, as on the laptop (a sum or a question matches no app)
+    Sums.answer(q)?.let { a -> group("Answer", listOf(Hit("answer", a.text, "${a.sub} · Tap to copy", { Equals(ink) }) { Search.copy(ctx, a.text) })) }
     // apps come first (the grid above), then Settings, contacts and the web, as on the Pixel
     // crema's own: the café club, once the laptop's has synced
     val t = q.trim().lowercase()
@@ -135,6 +144,12 @@ private fun SettingsMark(ink: Color) {
     val app = remember { ctx.getSystemService(LauncherApps::class.java).getActivityList("com.android.settings", Process.myUserHandle()).firstOrNull() }
     val g = app?.let { glyph(it) }
     if (g != null) Image(g, null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(ink)) else Globe(ink)
+}
+
+@Composable
+private fun Equals(ink: Color) = Canvas(Modifier.size(22.dp)) {
+    val w = size.width
+    for (y in listOf(0.36f, 0.64f)) drawLine(ink, Offset(w * 0.18f, w * y), Offset(w * 0.82f, w * y), 2.dp.toPx())
 }
 
 @Composable

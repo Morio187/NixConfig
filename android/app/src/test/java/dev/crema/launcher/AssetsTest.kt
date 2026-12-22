@@ -17,4 +17,12 @@ class AssetsTest {
     @Test fun theCatsCodeAndTheBakedHouseCatAreInTheAssets() {
         for (f in listOf("cat.js", "cat-default.json")) assertTrue("missing from assets (run tools/export.js): $f", File("src/main/assets", f).isFile)
     }
+
+    // a colour a look lacks is drawn magenta: 51 looks once had no shadow, and the cat lay on a pink one
+    @Test fun everyLookHasEveryColour() {
+        val looks = File("src/main/assets/looks.json").readText().split("\"latte\":").drop(1)
+        assertTrue("looks.json has no looks", looks.isNotEmpty())
+        for (l in looks) for (c in listOf("shadow", "cherry", "brass", "sage", "surface", "ink", "accent"))
+            assertTrue("$c missing from a palette: ${l.take(60)}", Regex("\"$c\":").findAll(l).count() >= 2)
+    }
 }

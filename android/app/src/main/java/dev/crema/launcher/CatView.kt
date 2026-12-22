@@ -84,8 +84,9 @@ private fun DrawScope.stroke(d: String, c: Color?, w: Float, alpha: Float = 1f, 
 }
 private fun DrawScope.marks(a: JSONArray?) { if (a != null) for (i in 0 until a.length()) layer(a.getJSONObject(i)) }
 
+// inPlace: only the moves that stay where it lies (the screensaver has no dock to walk along)
 @Composable
-fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, modifier: Modifier = Modifier) {
+fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, modifier: Modifier = Modifier, inPlace: Boolean = false) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val rig = remember { CatRig(scope) }
@@ -131,7 +132,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
                 if (rig.busy || petting) continue
                 val c = Calendar.getInstance()
                 val pick = JSONObject(j.call("catPick", """{"month":${c.get(Calendar.MONTH)},"hour":${c.get(Calendar.HOUR_OF_DAY)}}""",
-                    JSONArray(recent).toString(), lk.optJSONArray("moves")?.toString() ?: "[]", room))
+                    JSONArray(recent).toString(), lk.optJSONArray("moves")?.toString() ?: "[]", room, inPlace))
                 recent.add(pick.getString("n")); if (recent.size > 15) recent.removeAt(0)
                 rig.play(pick.getJSONArray("s")) { JSONArray(j.call("catGo", rig["bx"].toDouble(), 0, "trot")) }
             }

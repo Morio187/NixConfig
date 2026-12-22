@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the date in the look's display face, then the weather and the next event, as the home glance -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/crema_w_panel" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center_vertical" android:background="@drawable/crema_widget_round"
+    android:paddingHorizontal="20dp" android:paddingVertical="12dp">
+    <ImageView android:id="@+id/crema_w_line1" style="@style/CremaLine" />
+    <ImageView android:id="@+id/crema_w_line2" style="@style/CremaLine" android:layout_marginTop="4dp" />
+    <ImageView android:id="@+id/crema_w_line3" style="@style/CremaLine" android:layout_marginTop="2dp" />
+</LinearLayout>

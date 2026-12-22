@@ -28,15 +28,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,32 +66,42 @@ class ClubView(val o: JSONObject) {
     }
 }
 
-private fun grouped(n: Long) = "%,d".format(n)
-private fun hex(s: String) = Color(android.graphics.Color.parseColor(s))
+internal fun grouped(n: Long) = "%,d".format(n)
+internal fun hex(s: String) = Color(android.graphics.Color.parseColor(s))
 
 @Composable
 fun ClubSheet(look: Look, p: Palette, view: ClubView, equip: (String) -> Unit) {
     val feel = LocalHapticFeedback.current
     val r = (16 * look.world.round).dp
     var tab by remember { mutableStateOf(0) }
-    Column(Modifier.fillMaxSize().testTag("club").background(p.surface).safeDrawingPadding().padding(horizontal = 16.dp)) {
+    val ctx = LocalContext.current; val scope = rememberCoroutineScope()
+    val tins = remember { TinCounter(ctx, scope) }
+    // read again when the club opens: home's copy is from before the tins opened here. What home says is worn stays
+    var v by remember { mutableStateOf(view) }
+    suspend fun reread() { ClubView.of(ctx)?.let { v = if (it.equipped == view.equipped) it else ClubView(it.o.put("equipped", view.equipped)) } }
+    LaunchedEffect(view) { v = ClubView(v.o.put("equipped", view.equipped)); reread() }
+    Box(Modifier.fillMaxSize().testTag("club").background(p.surface)) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp)) {
         Text("Café club", color = p.ink, fontFamily = look.world.display, fontSize = 28.sp, modifier = Modifier.padding(start = 6.dp, top = 16.dp, bottom = 12.dp))
         // the tabs, as the drawer's: one pill, the picked one filled
         Row(Modifier.fillMaxWidth().clip(CircleShape).background(p.sunken).padding(4.dp)) {
-            listOf("Profile", "Collection", "Achievements").forEachIndexed { i, t ->
-                Box(Modifier.weight(1f).clip(CircleShape).background(if (i == tab) p.accent else Color.Transparent)
+            listOf("Profile", "Collection", "Achievements", "Tins").forEachIndexed { i, t ->
+                Box(Modifier.weight(t.length + 4f).clip(CircleShape).background(if (i == tab) p.accent else Color.Transparent)
                     .clickable { if (tab != i) { Haptics.play(feel, HapticFeedbackType.SegmentTick, "tab"); tab = i } }
                     .padding(vertical = 9.dp).testTag("club-tab-$i"), contentAlignment = Alignment.Center) {
-                    Text(t, color = if (i == tab) p.accentInk else p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp)
+                    Text(t, color = if (i == tab) p.accentInk else p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, maxLines = 1, softWrap = false)
                 }
             }
         }
         Spacer(Modifier.height(12.dp))
         when (tab) {
-            0 -> Profile(look, p, view, r)
-            1 -> Collection(look, p, view, r) { id -> Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); equip(id) }
-            else -> Achievements(look, p, view, r)
+            0 -> Profile(look, p, v, r)
+            1 -> Collection(look, p, v, r) { id -> Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); equip(id) }
+            2 -> Achievements(look, p, v, r)
+            else -> TinsTab(look, p, tins, v, r) { reread() }
         }
+    }
+    TinShow(look, p, tins, r, equip) { reread() }
     }
 }
 
@@ -134,7 +147,7 @@ private fun Profile(look: Look, p: Palette, v: ClubView, r: androidx.compose.ui.
             }
         }
         item {
-            Text("${grouped(o.getLong("count"))} of ${grouped(o.getLong("all"))} skins collected. Tins are bought and opened on the laptop for now.",
+            Text("${grouped(o.getLong("count"))} of ${grouped(o.getLong("all"))} skins collected",
                 color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp))
         }
     }

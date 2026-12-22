@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the time large, the date under it: one of the five faces each is shown (CremaWidgets.systemFace) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/crema_w_panel" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/crema_widget_round"
+    android:paddingHorizontal="20dp" android:paddingTop="12dp" android:paddingBottom="18dp">
+    <TextClock android:id="@+id/crema_w_time0" style="@style/CremaTime" android:fontFamily="sans-serif-light" />
+    <TextClock android:id="@+id/crema_w_time1" style="@style/CremaTime" android:fontFamily="serif" />
+    <TextClock android:id="@+id/crema_w_time2" style="@style/CremaTime" android:fontFamily="sans-serif-condensed" />
+    <TextClock android:id="@+id/crema_w_time3" style="@style/CremaTime" android:fontFamily="monospace" />
+    <TextClock android:id="@+id/crema_w_time4" style="@style/CremaTime" android:fontFamily="cursive" />
+    <TextClock android:id="@+id/crema_w_date0" style="@style/CremaDate" android:fontFamily="sans-serif" />
+    <TextClock android:id="@+id/crema_w_date1" style="@style/CremaDate" android:fontFamily="serif" />
+    <TextClock android:id="@+id/crema_w_date2" style="@style/CremaDate" android:fontFamily="sans-serif-condensed" />
+    <TextClock android:id="@+id/crema_w_date3" style="@style/CremaDate" android:fontFamily="monospace" />
+    <TextClock android:id="@+id/crema_w_date4" style="@style/CremaDate" android:fontFamily="cursive" />
+</LinearLayout>

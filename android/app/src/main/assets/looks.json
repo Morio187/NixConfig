@@ -274,12 +274,15 @@
     "ink": "#26321a",
     "inkSoft": "#46563a",
     "inkFaint": "#4e5e3e",
-    "accent": "#4e6a2a",
     "accentInk": "#f2f6e8",
     "accentSoft": "#bccb98",
     "liquid": "#6f8f3a",
     "foam": "#f2f6e4",
-    "sage": "#3c5a1c"
+    "brass": "#9cb08a55",
+    "cherry": "#a1221a",
+    "sage": "#3c5a1c",
+    "shadow": "#38000000",
+    "accent": "#4e6a2a"
    },
    "espresso": {
     "glass": "#b8151a10",
@@ -290,11 +293,15 @@
     "ink": "#e2ead0",
     "inkSoft": "#c2cfa8",
     "inkFaint": "#8e9c74",
-    "accent": "#b4cc7c",
     "accentInk": "#18200e",
     "accentSoft": "#3e4e22",
     "liquid": "#53702a",
-    "foam": "#d8e6b0"
+    "foam": "#d8e6b0",
+    "brass": "#73c9a26b",
+    "cherry": "#e8796b",
+    "sage": "#a8bf7e",
+    "shadow": "#66000000",
+    "accent": "#b4cc7c"
    },
    "world": {
     "round": 1,
@@ -332,11 +339,15 @@
     "ink": "#1e2732",
     "inkSoft": "#3e4a58",
     "inkFaint": "#4a5664",
-    "accent": "#3a5a7e",
     "accentInk": "#eef2f6",
     "accentSoft": "#b2c2d6",
     "liquid": "#5c7a9a",
-    "foam": "#f2f4f7"
+    "foam": "#f2f4f7",
+    "brass": "#9cb08a55",
+    "cherry": "#a1221a",
+    "sage": "#445b20",
+    "shadow": "#38000000",
+    "accent": "#3a5a7e"
    },
    "espresso": {
     "glass": "#b811151b",
@@ -347,11 +358,15 @@
     "ink": "#dde4ec",
     "inkSoft": "#b6c2d0",
     "inkFaint": "#83909e",
-    "accent": "#9bbbe0",
     "accentInk": "#0f1a28",
     "accentSoft": "#2c3e56",
     "liquid": "#3e5a7a",
-    "foam": "#c8d8ea"
+    "foam": "#c8d8ea",
+    "brass": "#73c9a26b",
+    "cherry": "#e8796b",
+    "sage": "#a8bf7e",
+    "shadow": "#66000000",
+    "accent": "#9bbbe0"
    },
    "world": {
     "round": 1,
@@ -389,11 +404,15 @@
     "ink": "#3a1c22",
     "inkSoft": "#5e3a42",
     "inkFaint": "#6a464e",
-    "accent": "#a83a52",
     "accentInk": "#fbeff1",
     "accentSoft": "#e6b0bc",
     "liquid": "#d27a8c",
-    "foam": "#fbf1f1"
+    "foam": "#fbf1f1",
+    "brass": "#9cb08a55",
+    "cherry": "#a1221a",
+    "sage": "#445b20",
+    "shadow": "#38000000",
+    "accent": "#a83a52"
    },
    "espresso": {
     "glass": "#b81c1013",
@@ -404,11 +423,15 @@
     "ink": "#f0dde0",
     "inkSoft": "#d6b6bc",
     "inkFaint": "#a07e86",
-    "accent": "#f09aae",
     "accentInk": "#2a0e16",
     "accentSoft": "#5a2434",
     "liquid": "#8a3c50",
-    "foam": "#f4ccd4"
+    "foam": "#f4ccd4",
+    "brass": "#73c9a26b",
+    "cherry": "#e8796b",
+    "sage": "#a8bf7e",
+    "shadow": "#66000000",
+    "accent": "#f09aae"
    },
    "world": {
     "round": 1,
@@ -446,11 +469,15 @@
     "ink": "#2a2238",
     "inkSoft": "#4a4060",
     "inkFaint": "#564c6c",
-    "accent": "#5e4590",
     "accentInk": "#f3f0f8",
     "accentSoft": "#c4b4e0",
     "liquid": "#8a70b8",
-    "foam": "#f5f2f9"
+    "foam": "#f5f2f9",
+    "brass": "#9cb08a55",
+    "cherry": "#a1221a",
+    "sage": "#445b20",
+    "shadow": "#38000000",
+    "accent": "#5e4590"
    },
    "espresso": {
     "glass": "#b815121c",
@@ -461,11 +488,15 @@
     "ink": "#e6e0f0",
     "inkSoft": "#c4bad8",
     "inkFaint": "#8e84a6",
-    "accent": "#c0a8f0",
     "accentInk": "#1a1230",
     "accentSoft": "#3c2e5e",
     "liquid": "#5a4486",
-    "foam": "#dcd0f4"
+    "foam": "#dcd0f4",
+    "brass": "#73c9a26b",
+    "cherry": "#e8796b",
+    "sage": "#a8bf7e",
+    "shadow": "#66000000",
+    "accent": "#c0a8f0"
    },
    "world": {
     "round": 1,
@@ -503,12 +534,15 @@
     "ink": "#141e2c",
     "inkSoft": "#34445a",
     "inkFaint": "#425066",
-    "accent": "#b8282e",
     "accentInk": "#f8eeee",
     "accentSoft": "#e4b0b2",
     "liquid": "#2a4a6e",
     "foam": "#f0f4f8",
-    "cherry": "#b8282e"
+    "brass": "#9cb08a55",
+    "cherry": "#b8282e",
+    "sage": "#445b20",
+    "shadow": "#38000000",
+    "accent": "#b8282e"
    },
    "espresso": {
     "glass": "#b80c1220",
@@ -519,12 +553,15 @@
     "ink": "#e0e8f4",
     "inkSoft": "#b4c2d8",
     "inkFaint": "#7c8ca6",
-    "accent": "#ff5a64",
     "accentInk": "#2a0608",
     "accentSoft": "#5a1c24",
     "liquid": "#22406a",
     "foam": "#c8dcf4",
-    "cherry": "#ff7a80"
+    "brass": "#73c9a26b",
+    "cherry": "#ff7a80",
+    "sage": "#a8bf7e",
+    "shadow": "#66000000",
+    "accent": "#ff5a64"
    },
    "world": {
     "round": 1,
@@ -562,12 +599,15 @@
     "ink": "#1a160c",
     "inkSoft": "#3c3420",
     "inkFaint": "#5a4e32",
-    "accent": "#7a5c08",
     "accentInk": "#fbf6e6",
     "accentSoft": "#dcc68a",
     "liquid": "#b08a2a",
     "foam": "#faf4e2",
-    "brass": "#c8b07a30"
+    "brass": "#c8b07a30",
+    "cherry": "#a1221a",
+    "sage": "#445b20",
+    "shadow": "#38000000",
+    "accent": "#7a5c08"
    },
    "espresso": {
     "glass": "#b80e0d0a",
@@ -578,12 +618,15 @@
     "ink": "#efe6cc",
     "inkSoft": "#d0c296",
     "inkFaint": "#9a8c64",
-    "accent": "#e6c25a",
     "accentInk": "#1c1404",
     "accentSoft": "#4e3e12",
     "liquid": "#8a6a1a",
     "foam": "#f0dc9a",
-    "brass": "#80e6c25a"
+    "brass": "#80e6c25a",
+    "cherry": "#e8796b",
+    "sage": "#a8bf7e",
+    "shadow": "#66000000",
+    "accent": "#e6c25a"
    },
    "world": {
     "round": 1,
@@ -621,14 +664,15 @@
     "ink": "#2a1e0c",
     "inkSoft": "#4a3a20",
     "inkFaint": "#5e4c30",
-    "accent": "#1450a8",
     "accentInk": "#f0f6ff",
     "accentSoft": "#c4d8f4",
     "liquid": "#a85a10",
     "foam": "#fff8e8",
     "brass": "#9a7a40",
     "cherry": "#a8361e",
-    "sage": "#4a6a2a"
+    "sage": "#4a6a2a",
+    "shadow": "#38000000",
+    "accent": "#1450a8"
    },
    "espresso": {
     "glass": "#f417130c",
@@ -639,14 +683,15 @@
     "ink": "#f2e8d4",
     "inkSoft": "#d0c4ac",
     "inkFaint": "#a49880",
-    "accent": "#4aa8ff",
     "accentInk": "#041428",
     "accentSoft": "#10304a",
     "liquid": "#e0a050",
     "foam": "#c8e4ff",
     "brass": "#6a5a3a",
     "cherry": "#ff6a4a",
-    "sage": "#8ac08a"
+    "sage": "#8ac08a",
+    "shadow": "#66000000",
+    "accent": "#4aa8ff"
    },
    "world": {
     "round": 0.3,
@@ -779,14 +824,15 @@
     "ink": "#24190c",
     "inkSoft": "#463620",
     "inkFaint": "#5a4830",
-    "accent": "#8a5200",
     "accentInk": "#fff8e8",
     "accentSoft": "#f0d8a8",
     "liquid": "#1a6ad0",
     "foam": "#fffbf0",
     "brass": "#a08a60",
     "cherry": "#a8261c",
-    "sage": "#3a7a2a"
+    "sage": "#3a7a2a",
+    "shadow": "#38000000",
+    "accent": "#8a5200"
    },
    "espresso": {
     "glass": "#f405060d",
@@ -797,14 +843,15 @@
     "ink": "#f2f0e6",
     "inkSoft": "#c8c6d8",
     "inkFaint": "#9896b0",
-    "accent": "#ffd84a",
     "accentInk": "#1a1400",
     "accentSoft": "#3e3410",
     "liquid": "#4ab0ff",
     "foam": "#fff0b0",
     "brass": "#5a6080",
     "cherry": "#ff5a4a",
-    "sage": "#6ae07a"
+    "sage": "#6ae07a",
+    "shadow": "#66000000",
+    "accent": "#ffd84a"
    },
    "world": {
     "round": 0.8,
@@ -956,14 +1003,15 @@
     "ink": "#231a16",
     "inkSoft": "#42332c",
     "inkFaint": "#574740",
-    "accent": "#a82a14",
     "accentInk": "#fff4ee",
     "accentSoft": "#f2c4b4",
     "liquid": "#b07a00",
     "foam": "#ffffff",
     "brass": "#8a6a5a",
     "cherry": "#a82a14",
-    "sage": "#2a7a3a"
+    "sage": "#2a7a3a",
+    "shadow": "#38000000",
+    "accent": "#a82a14"
    },
    "espresso": {
     "glass": "#f40e0608",
@@ -974,14 +1022,15 @@
     "ink": "#f4e8e4",
     "inkSoft": "#d0bcb6",
     "inkFaint": "#a08880",
-    "accent": "#ff4a2a",
     "accentInk": "#200400",
     "accentSoft": "#4a1208",
     "liquid": "#ffd23a",
     "foam": "#ffc8b0",
     "brass": "#5a2a28",
     "cherry": "#ff6a5a",
-    "sage": "#6ad08a"
+    "sage": "#6ad08a",
+    "shadow": "#66000000",
+    "accent": "#ff4a2a"
    },
    "world": {
     "round": 0.4,
@@ -1120,14 +1169,15 @@
     "ink": "#18251c",
     "inkSoft": "#33473a",
     "inkFaint": "#45594b",
-    "accent": "#1d6b34",
     "accentInk": "#f2f8ee",
     "accentSoft": "#b9d9bf",
     "liquid": "#3d8a52",
     "foam": "#f6faf2",
     "brass": "#661d6b34",
     "cherry": "#a3261d",
-    "sage": "#1d6b34"
+    "sage": "#1d6b34",
+    "shadow": "#38000000",
+    "accent": "#1d6b34"
    },
    "espresso": {
     "glass": "#f4040b06",
@@ -1138,14 +1188,15 @@
     "ink": "#a6ffb6",
     "inkSoft": "#6fe08a",
     "inkFaint": "#4cb065",
-    "accent": "#5cff84",
     "accentInk": "#031006",
     "accentSoft": "#0f3a1b",
     "liquid": "#2fae55",
     "foam": "#c8ffd3",
     "brass": "#665cff84",
     "cherry": "#ff8a7a",
-    "sage": "#5cff84"
+    "sage": "#5cff84",
+    "shadow": "#66000000",
+    "accent": "#5cff84"
    },
    "world": {
     "round": 0,
@@ -1272,14 +1323,15 @@
     "ink": "#1e1e12",
     "inkSoft": "#3c3c2a",
     "inkFaint": "#50503c",
-    "accent": "#3f6a1a",
     "accentInk": "#f8fff0",
     "accentSoft": "#d0e4b4",
     "liquid": "#9a6a10",
     "foam": "#ffffff",
     "brass": "#8a7450",
     "cherry": "#a8361e",
-    "sage": "#3f6a1a"
+    "sage": "#3f6a1a",
+    "shadow": "#38000000",
+    "accent": "#3f6a1a"
    },
    "espresso": {
     "glass": "#f4121610",
@@ -1290,14 +1342,15 @@
     "ink": "#f0eee0",
     "inkSoft": "#cfccb6",
     "inkFaint": "#a29e88",
-    "accent": "#a8d060",
     "accentInk": "#142004",
     "accentSoft": "#2e4416",
     "liquid": "#e0a040",
     "foam": "#f0f8d0",
     "brass": "#6a5a3a",
     "cherry": "#ff7a5a",
-    "sage": "#a8d060"
+    "sage": "#a8d060",
+    "shadow": "#66000000",
+    "accent": "#a8d060"
    },
    "world": {
     "round": 2,
@@ -1431,14 +1484,15 @@
     "ink": "#22150e",
     "inkSoft": "#43302a",
     "inkFaint": "#58443c",
-    "accent": "#b0261a",
     "accentInk": "#fff4ee",
     "accentSoft": "#f2c2b8",
     "liquid": "#2a7a72",
     "foam": "#ffffff",
     "brass": "#8a4a30",
     "cherry": "#b0261a",
-    "sage": "#2f6a4a"
+    "sage": "#2f6a4a",
+    "shadow": "#38000000",
+    "accent": "#b0261a"
    },
    "espresso": {
     "glass": "#f4160c0a",
@@ -1449,14 +1503,15 @@
     "ink": "#f6ebe0",
     "inkSoft": "#d6c6b8",
     "inkFaint": "#a8968a",
-    "accent": "#ff6a4a",
     "accentInk": "#200602",
     "accentSoft": "#4a1a10",
     "liquid": "#8ac8c0",
     "foam": "#ffd8c8",
     "brass": "#7a3a28",
     "cherry": "#ff6a5a",
-    "sage": "#7ac09a"
+    "sage": "#7ac09a",
+    "shadow": "#66000000",
+    "accent": "#ff6a4a"
    },
    "world": {
     "round": 0.4,
@@ -1583,14 +1638,15 @@
     "ink": "#142018",
     "inkSoft": "#2e4034",
     "inkFaint": "#425446",
-    "accent": "#2f6a2a",
     "accentInk": "#f2fff0",
     "accentSoft": "#c4e2bc",
     "liquid": "#2a5a8a",
     "foam": "#ffffff",
     "brass": "#6a7a66",
     "cherry": "#b3261e",
-    "sage": "#2f6a2a"
+    "sage": "#2f6a2a",
+    "shadow": "#38000000",
+    "accent": "#2f6a2a"
    },
    "espresso": {
     "glass": "#f40c140f",
@@ -1601,14 +1657,15 @@
     "ink": "#e8f2ea",
     "inkSoft": "#c0d2c4",
     "inkFaint": "#90a696",
-    "accent": "#8ad08a",
     "accentInk": "#0a200c",
     "accentSoft": "#20441f",
     "liquid": "#8ab8e0",
     "foam": "#d8f8d8",
     "brass": "#4a5a48",
     "cherry": "#ff7a6a",
-    "sage": "#8ad08a"
+    "sage": "#8ad08a",
+    "shadow": "#66000000",
+    "accent": "#8ad08a"
    },
    "world": {
     "round": 1.8,
@@ -1741,14 +1798,15 @@
     "ink": "#241a10",
     "inkSoft": "#45362a",
     "inkFaint": "#5a4a3c",
-    "accent": "#8a2a1c",
     "accentInk": "#fff6ea",
     "accentSoft": "#f0c8b8",
     "liquid": "#8a6a10",
     "foam": "#fffaf0",
     "brass": "#8a6a3a",
     "cherry": "#8a2a1c",
-    "sage": "#2a6a3a"
+    "sage": "#2a6a3a",
+    "shadow": "#38000000",
+    "accent": "#8a2a1c"
    },
    "espresso": {
     "glass": "#f416110d",
@@ -1759,14 +1817,15 @@
     "ink": "#f4ead8",
     "inkSoft": "#d4c6ae",
     "inkFaint": "#a8987e",
-    "accent": "#e8b84a",
     "accentInk": "#1e1404",
     "accentSoft": "#4a3810",
     "liquid": "#a8262a",
     "foam": "#ffe6b0",
     "brass": "#6a5038",
     "cherry": "#ff6a5a",
-    "sage": "#6ac08a"
+    "sage": "#6ac08a",
+    "shadow": "#66000000",
+    "accent": "#e8b84a"
    },
    "world": {
     "round": 0.5,
@@ -1894,14 +1953,15 @@
     "ink": "#10201a",
     "inkSoft": "#2a3e36",
     "inkFaint": "#3e544a",
-    "accent": "#1a6a4a",
     "accentInk": "#f0fff8",
     "accentSoft": "#bfe6d4",
     "liquid": "#5a6a70",
     "foam": "#ffffff",
     "brass": "#7a8a88",
     "cherry": "#b3261e",
-    "sage": "#1a6a4a"
+    "sage": "#1a6a4a",
+    "shadow": "#38000000",
+    "accent": "#1a6a4a"
    },
    "espresso": {
     "glass": "#f40b1412",
@@ -1912,14 +1972,15 @@
     "ink": "#e6f0ec",
     "inkSoft": "#bfcfc8",
     "inkFaint": "#8fa49c",
-    "accent": "#5ae0a8",
     "accentInk": "#04180f",
     "accentSoft": "#10402c",
     "liquid": "#b8c4c8",
     "foam": "#c8ffe6",
     "brass": "#6a7a78",
     "cherry": "#ff6a6a",
-    "sage": "#5ae0a8"
+    "sage": "#5ae0a8",
+    "shadow": "#66000000",
+    "accent": "#5ae0a8"
    },
    "world": {
     "round": 1.2,
@@ -2046,14 +2107,15 @@
     "ink": "#2a1a12",
     "inkSoft": "#4a3226",
     "inkFaint": "#5a4034",
-    "accent": "#b52e1a",
     "accentInk": "#fff4e8",
     "accentSoft": "#f2b8a8",
     "liquid": "#e05a2a",
     "foam": "#fff8ec",
     "brass": "#a83a20",
     "cherry": "#b3261e",
-    "sage": "#24782c"
+    "sage": "#24782c",
+    "shadow": "#38000000",
+    "accent": "#b52e1a"
    },
    "espresso": {
     "glass": "#f40e1630",
@@ -2064,14 +2126,15 @@
     "ink": "#f2eee0",
     "inkSoft": "#c8c6d8",
     "inkFaint": "#9a9ab8",
-    "accent": "#f5b324",
     "accentInk": "#1e1404",
     "accentSoft": "#4a3a10",
     "liquid": "#d98c1a",
     "foam": "#ffe6a0",
     "brass": "#4a66c8",
     "cherry": "#ff7a6a",
-    "sage": "#6ad06a"
+    "sage": "#6ad06a",
+    "shadow": "#66000000",
+    "accent": "#f5b324"
    },
    "world": {
     "round": 1.4,
@@ -2218,14 +2281,15 @@
     "ink": "#1c2014",
     "inkSoft": "#3a4030",
     "inkFaint": "#4e5444",
-    "accent": "#2a6e30",
     "accentInk": "#f2fff2",
     "accentSoft": "#c4e4c0",
     "liquid": "#a07a10",
     "foam": "#ffffff",
     "brass": "#9a8040",
     "cherry": "#b02a2a",
-    "sage": "#2a6e30"
+    "sage": "#2a6e30",
+    "shadow": "#38000000",
+    "accent": "#2a6e30"
    },
    "espresso": {
     "glass": "#f40d1410",
@@ -2236,14 +2300,15 @@
     "ink": "#eef2e4",
     "inkSoft": "#c8d0bc",
     "inkFaint": "#9aa490",
-    "accent": "#6ad07a",
     "accentInk": "#062010",
     "accentSoft": "#1e4426",
     "liquid": "#e8c040",
     "foam": "#d8f8d0",
     "brass": "#8a7a40",
     "cherry": "#ff5a5a",
-    "sage": "#6ad07a"
+    "sage": "#6ad07a",
+    "shadow": "#66000000",
+    "accent": "#6ad07a"
    },
    "world": {
     "round": 0.8,
@@ -2376,14 +2441,15 @@
     "ink": "#1c1c1c",
     "inkSoft": "#333333",
     "inkFaint": "#444444",
-    "accent": "#235412",
     "accentInk": "#f2f2f2",
     "accentSoft": "#9fc48c",
     "liquid": "#4a8a2e",
     "foam": "#eeeeee",
     "brass": "#555555",
     "cherry": "#9a1a12",
-    "sage": "#235412"
+    "sage": "#235412",
+    "shadow": "#38000000",
+    "accent": "#235412"
    },
    "espresso": {
     "glass": "#f41e1e1e",
@@ -2394,14 +2460,15 @@
     "ink": "#f0f0f0",
     "inkSoft": "#c8c8c8",
     "inkFaint": "#9a9a9a",
-    "accent": "#7fd65a",
     "accentInk": "#10200a",
     "accentSoft": "#2e4a22",
     "liquid": "#4a8a2e",
     "foam": "#cdeeb8",
     "brass": "#5a5a5a",
     "cherry": "#ff6a5a",
-    "sage": "#7fd65a"
+    "sage": "#7fd65a",
+    "shadow": "#66000000",
+    "accent": "#7fd65a"
    },
    "world": {
     "round": 0,
@@ -2530,14 +2597,15 @@
     "ink": "#202030",
     "inkSoft": "#404058",
     "inkFaint": "#55556c",
-    "accent": "#bf2a24",
     "accentInk": "#fff6f0",
     "accentSoft": "#f6c8bc",
     "liquid": "#f2c418",
     "foam": "#fff8d8",
     "brass": "#3a3a58",
     "cherry": "#b3261e",
-    "sage": "#2f7a3a"
+    "sage": "#2f7a3a",
+    "shadow": "#38000000",
+    "accent": "#bf2a24"
    },
    "espresso": {
     "glass": "#f4141a34",
@@ -2548,14 +2616,15 @@
     "ink": "#f4f2e8",
     "inkSoft": "#c9cbe0",
     "inkFaint": "#9a9ec0",
-    "accent": "#ffd23a",
     "accentInk": "#201a04",
     "accentSoft": "#4a3e0c",
     "liquid": "#e8b400",
     "foam": "#fff0a8",
     "brass": "#8890c8",
     "cherry": "#ff7a6a",
-    "sage": "#7ad08a"
+    "sage": "#7ad08a",
+    "shadow": "#66000000",
+    "accent": "#ffd23a"
    },
    "world": {
     "round": 1.6,
@@ -2695,14 +2764,15 @@
     "ink": "#1b1f24",
     "inkSoft": "#3a4048",
     "inkFaint": "#4e5660",
-    "accent": "#1460c8",
     "accentInk": "#f4f8ff",
     "accentSoft": "#c4d8f4",
     "liquid": "#e86a10",
     "foam": "#ffffff",
     "brass": "#8a929c",
     "cherry": "#b3261e",
-    "sage": "#2a7a3a"
+    "sage": "#2a7a3a",
+    "shadow": "#38000000",
+    "accent": "#1460c8"
    },
    "espresso": {
     "glass": "#f416191d",
@@ -2713,14 +2783,15 @@
     "ink": "#eef1f4",
     "inkSoft": "#c2c8d0",
     "inkFaint": "#929aa4",
-    "accent": "#ff9a2e",
     "accentInk": "#221000",
     "accentSoft": "#4a2e0c",
     "liquid": "#3aa0ff",
     "foam": "#ffe2c0",
     "brass": "#5a626c",
     "cherry": "#ff6a5a",
-    "sage": "#6ad08a"
+    "sage": "#6ad08a",
+    "shadow": "#66000000",
+    "accent": "#ff9a2e"
    },
    "world": {
     "round": 0.4,
@@ -2853,14 +2924,15 @@
     "ink": "#06141c",
     "inkSoft": "#1e3440",
     "inkFaint": "#33505e",
-    "accent": "#006a84",
     "accentInk": "#f0fcff",
     "accentSoft": "#b6e2ec",
     "liquid": "#e06a10",
     "foam": "#f4fbff",
     "brass": "#0a7f9a",
     "cherry": "#b3261e",
-    "sage": "#1f7a3a"
+    "sage": "#1f7a3a",
+    "shadow": "#38000000",
+    "accent": "#006a84"
    },
    "espresso": {
     "glass": "#f403070b",
@@ -2871,14 +2943,15 @@
     "ink": "#e4fbff",
     "inkSoft": "#a8d4de",
     "inkFaint": "#7aa6b2",
-    "accent": "#3ae4ff",
     "accentInk": "#001820",
     "accentSoft": "#0a3a44",
     "liquid": "#ff8a1e",
     "foam": "#bff6ff",
     "brass": "#1fb8d4",
     "cherry": "#ff6a5a",
-    "sage": "#5ce08a"
+    "sage": "#5ce08a",
+    "shadow": "#66000000",
+    "accent": "#3ae4ff"
    },
    "world": {
     "round": 0,
@@ -3006,14 +3079,15 @@
     "ink": "#17121f",
     "inkSoft": "#352c44",
     "inkFaint": "#4a4058",
-    "accent": "#b0145e",
     "accentInk": "#fff2f8",
     "accentSoft": "#f2c0d8",
     "liquid": "#0f8a94",
     "foam": "#fbf5ff",
     "brass": "#5a4a78",
     "cherry": "#b3261e",
-    "sage": "#1f7a5a"
+    "sage": "#1f7a5a",
+    "shadow": "#38000000",
+    "accent": "#b0145e"
    },
    "espresso": {
     "glass": "#f40a0916",
@@ -3024,14 +3098,15 @@
     "ink": "#f1ecff",
     "inkSoft": "#c6bde0",
     "inkFaint": "#968cb4",
-    "accent": "#ff4fa3",
     "accentInk": "#22000f",
     "accentSoft": "#4a1230",
     "liquid": "#2ee6e6",
     "foam": "#ffd0e8",
     "brass": "#6a4aa8",
     "cherry": "#ff6a6a",
-    "sage": "#4ae0b0"
+    "sage": "#4ae0b0",
+    "shadow": "#66000000",
+    "accent": "#ff4fa3"
    },
    "world": {
     "round": 0.6,
@@ -3158,14 +3233,15 @@
     "ink": "#2a0e1e",
     "inkSoft": "#4a2a3c",
     "inkFaint": "#603e52",
-    "accent": "#c8186e",
     "accentInk": "#fff4fa",
     "accentSoft": "#f8c4de",
     "liquid": "#e8609c",
     "foam": "#ffffff",
     "brass": "#c06a9a",
     "cherry": "#b3261e",
-    "sage": "#2a7a5a"
+    "sage": "#2a7a5a",
+    "shadow": "#38000000",
+    "accent": "#c8186e"
    },
    "espresso": {
     "glass": "#f41e0c18",
@@ -3176,14 +3252,15 @@
     "ink": "#fff0f8",
     "inkSoft": "#e8c8dc",
     "inkFaint": "#b896ac",
-    "accent": "#ff6ab4",
     "accentInk": "#2a0618",
     "accentSoft": "#5a1a40",
     "liquid": "#ffd0e8",
     "foam": "#ffe0f0",
     "brass": "#7a3a62",
     "cherry": "#ff6a8a",
-    "sage": "#7ad0b0"
+    "sage": "#7ad0b0",
+    "shadow": "#66000000",
+    "accent": "#ff6ab4"
    },
    "world": {
     "round": 2,
@@ -3310,14 +3387,15 @@
     "ink": "#101012",
     "inkSoft": "#2c2c30",
     "inkFaint": "#444448",
-    "accent": "#101012",
     "accentInk": "#ffffff",
     "accentSoft": "#c8c8cc",
     "liquid": "#4a2a6a",
     "foam": "#ffffff",
     "brass": "#2c2c30",
     "cherry": "#8a1a24",
-    "sage": "#3a5a4a"
+    "sage": "#3a5a4a",
+    "shadow": "#38000000",
+    "accent": "#101012"
    },
    "espresso": {
     "glass": "#f40c0c0e",
@@ -3328,14 +3406,15 @@
     "ink": "#f2f2f2",
     "inkSoft": "#c4c4c8",
     "inkFaint": "#95959b",
-    "accent": "#e8e8ec",
     "accentInk": "#0c0c0e",
     "accentSoft": "#2e2e33",
     "liquid": "#6a3a8a",
     "foam": "#ffffff",
     "brass": "#3a3a40",
     "cherry": "#c8505a",
-    "sage": "#7aa08a"
+    "sage": "#7aa08a",
+    "shadow": "#66000000",
+    "accent": "#e8e8ec"
    },
    "world": {
     "round": 0,
@@ -3461,14 +3540,15 @@
     "ink": "#1e1428",
     "inkSoft": "#3c2e4a",
     "inkFaint": "#52445e",
-    "accent": "#5e2f8e",
     "accentInk": "#faf4ff",
     "accentSoft": "#dcc8f0",
     "liquid": "#1f7a6a",
     "foam": "#ffffff",
     "brass": "#9a7a3a",
     "cherry": "#a8243a",
-    "sage": "#1f7a6a"
+    "sage": "#1f7a6a",
+    "shadow": "#38000000",
+    "accent": "#5e2f8e"
    },
    "espresso": {
     "glass": "#b8150f1e",
@@ -3479,14 +3559,15 @@
     "ink": "#f0eaf6",
     "inkSoft": "#cbc0d8",
     "inkFaint": "#9c90ac",
-    "accent": "#c8a6ff",
     "accentInk": "#1a0c2a",
     "accentSoft": "#3e2a5a",
     "liquid": "#7ae0c8",
     "foam": "#e8dcff",
     "brass": "#8a7040",
     "cherry": "#ff7a8a",
-    "sage": "#7ae0c8"
+    "sage": "#7ae0c8",
+    "shadow": "#66000000",
+    "accent": "#c8a6ff"
    },
    "world": {
     "round": 1,
@@ -3620,14 +3701,15 @@
     "ink": "#1e180e",
     "inkSoft": "#3e3426",
     "inkFaint": "#534838",
-    "accent": "#7a4a0a",
     "accentInk": "#fff8ea",
     "accentSoft": "#ecd4a8",
     "liquid": "#7a2a12",
     "foam": "#ffffff",
     "brass": "#7a6440",
     "cherry": "#a02a1a",
-    "sage": "#3a6a4a"
+    "sage": "#3a6a4a",
+    "shadow": "#38000000",
+    "accent": "#7a4a0a"
    },
    "espresso": {
     "glass": "#f412100c",
@@ -3638,14 +3720,15 @@
     "ink": "#f0e6d2",
     "inkSoft": "#d0c4ac",
     "inkFaint": "#a49880",
-    "accent": "#d8a84a",
     "accentInk": "#1e1404",
     "accentSoft": "#4a3812",
     "liquid": "#8a3a1a",
     "foam": "#ffe2a8",
     "brass": "#5a4a30",
     "cherry": "#ff6a4a",
-    "sage": "#7ab08a"
+    "sage": "#7ab08a",
+    "shadow": "#66000000",
+    "accent": "#d8a84a"
    },
    "world": {
     "round": 0.4,
@@ -3778,14 +3861,15 @@
     "ink": "#0c1e26",
     "inkSoft": "#26404c",
     "inkFaint": "#3a5460",
-    "accent": "#b0401a",
     "accentInk": "#fff4ee",
     "accentSoft": "#f6cab8",
     "liquid": "#0f7a7a",
     "foam": "#ffffff",
     "brass": "#4a7a8a",
     "cherry": "#b3261e",
-    "sage": "#1f7a5a"
+    "sage": "#1f7a5a",
+    "shadow": "#38000000",
+    "accent": "#b0401a"
    },
    "espresso": {
     "glass": "#f406141e",
@@ -3796,14 +3880,15 @@
     "ink": "#eaf6fa",
     "inkSoft": "#c0d8e0",
     "inkFaint": "#8eaab6",
-    "accent": "#ff8a5a",
     "accentInk": "#200800",
     "accentSoft": "#4a2010",
     "liquid": "#3ad0d0",
     "foam": "#ffd8c8",
     "brass": "#2a5a6a",
     "cherry": "#ff6a6a",
-    "sage": "#6ad0a0"
+    "sage": "#6ad0a0",
+    "shadow": "#66000000",
+    "accent": "#ff8a5a"
    },
    "world": {
     "round": 1.6,
@@ -3936,14 +4021,15 @@
     "ink": "#0e1a24",
     "inkSoft": "#283a48",
     "inkFaint": "#3c4e5c",
-    "accent": "#0f5a8a",
     "accentInk": "#f0f8ff",
     "accentSoft": "#c0dcee",
     "liquid": "#b0601a",
     "foam": "#ffffff",
     "brass": "#8a7a60",
     "cherry": "#b3261e",
-    "sage": "#1f7a6a"
+    "sage": "#1f7a6a",
+    "shadow": "#38000000",
+    "accent": "#0f5a8a"
    },
    "espresso": {
     "glass": "#f4071420",
@@ -3954,14 +4040,15 @@
     "ink": "#eef4f8",
     "inkSoft": "#c4d4e0",
     "inkFaint": "#94a8b8",
-    "accent": "#ffb46a",
     "accentInk": "#201004",
     "accentSoft": "#4a2e14",
     "liquid": "#3aa0d8",
     "foam": "#ffe4c4",
     "brass": "#2e4e6a",
     "cherry": "#ff6a6a",
-    "sage": "#6ad0b0"
+    "sage": "#6ad0b0",
+    "shadow": "#66000000",
+    "accent": "#ffb46a"
    },
    "world": {
     "round": 0.8,
@@ -4082,14 +4169,15 @@
     "ink": "#0e1a30",
     "inkSoft": "#28385a",
     "inkFaint": "#3c4c6e",
-    "accent": "#1a5aa8",
     "accentInk": "#f2f8ff",
     "accentSoft": "#c4daf4",
     "liquid": "#6a3aa8",
     "foam": "#ffffff",
     "brass": "#8aa0c0",
     "cherry": "#b3261e",
-    "sage": "#1f7a6a"
+    "sage": "#1f7a6a",
+    "shadow": "#38000000",
+    "accent": "#1a5aa8"
    },
    "espresso": {
     "glass": "#b80a1222",
@@ -4100,14 +4188,15 @@
     "ink": "#eef4ff",
     "inkSoft": "#c6d2ec",
     "inkFaint": "#96a4c4",
-    "accent": "#8ad0ff",
     "accentInk": "#041a2a",
     "accentSoft": "#16344e",
     "liquid": "#d8b4ff",
     "foam": "#e8f6ff",
     "brass": "#3a5078",
     "cherry": "#ff7a8a",
-    "sage": "#7ad8c0"
+    "sage": "#7ad8c0",
+    "shadow": "#66000000",
+    "accent": "#8ad0ff"
    },
    "world": {
     "round": 1,
@@ -4234,14 +4323,15 @@
     "ink": "#111113",
     "inkSoft": "#2e2e33",
     "inkFaint": "#444449",
-    "accent": "#b0141a",
     "accentInk": "#fff2f2",
     "accentSoft": "#f2c0c0",
     "liquid": "#b0141a",
     "foam": "#ffffff",
     "brass": "#6a6a72",
     "cherry": "#b0141a",
-    "sage": "#2a7a3a"
+    "sage": "#2a7a3a",
+    "shadow": "#38000000",
+    "accent": "#b0141a"
    },
    "espresso": {
     "glass": "#f40a0a0b",
@@ -4252,14 +4342,15 @@
     "ink": "#eeeeee",
     "inkSoft": "#c0c0c4",
     "inkFaint": "#909096",
-    "accent": "#ff3030",
     "accentInk": "#1a0000",
     "accentSoft": "#4a0c0c",
     "liquid": "#ff3030",
     "foam": "#ffb0a0",
     "brass": "#4a4a50",
     "cherry": "#ff6a5a",
-    "sage": "#5ad07a"
+    "sage": "#5ad07a",
+    "shadow": "#66000000",
+    "accent": "#ff3030"
    },
    "world": {
     "round": 0.2,
@@ -4386,14 +4477,15 @@
     "ink": "#161820",
     "inkSoft": "#343846",
     "inkFaint": "#4a4e5e",
-    "accent": "#9a5200",
     "accentInk": "#fff8ec",
     "accentSoft": "#f2d6a8",
     "liquid": "#2a5ab8",
     "foam": "#ffffff",
     "brass": "#a8603a",
     "cherry": "#b3261e",
-    "sage": "#2a7a4a"
+    "sage": "#2a7a4a",
+    "shadow": "#38000000",
+    "accent": "#9a5200"
    },
    "espresso": {
     "glass": "#f407080e",
@@ -4404,14 +4496,15 @@
     "ink": "#f4eee0",
     "inkSoft": "#cfc8b8",
     "inkFaint": "#a09a8a",
-    "accent": "#f2a93a",
     "accentInk": "#1c1000",
     "accentSoft": "#4a3410",
     "liquid": "#8ab0ff",
     "foam": "#ffe0a8",
     "brass": "#c77a5a",
     "cherry": "#e0503a",
-    "sage": "#7ad0a0"
+    "sage": "#7ad0a0",
+    "shadow": "#66000000",
+    "accent": "#f2a93a"
    },
    "world": {
     "round": 2,
@@ -4538,14 +4631,15 @@
     "ink": "#1a2018",
     "inkSoft": "#364034",
     "inkFaint": "#4a5648",
-    "accent": "#2f6e12",
     "accentInk": "#f6ffee",
     "accentSoft": "#cde8b8",
     "liquid": "#c8501a",
     "foam": "#ffffff",
     "brass": "#8a8a6a",
     "cherry": "#b3261e",
-    "sage": "#2f6e12"
+    "sage": "#2f6e12",
+    "shadow": "#38000000",
+    "accent": "#2f6e12"
    },
    "espresso": {
     "glass": "#f40b1416",
@@ -4556,14 +4650,15 @@
     "ink": "#eef4ea",
     "inkSoft": "#c4d2c4",
     "inkFaint": "#93a396",
-    "accent": "#9ae05a",
     "accentInk": "#0e1a04",
     "accentSoft": "#2c4a14",
     "liquid": "#ff8a3a",
     "foam": "#e0ffc0",
     "brass": "#4a6a5a",
     "cherry": "#ff6a5a",
-    "sage": "#9ae05a"
+    "sage": "#9ae05a",
+    "shadow": "#66000000",
+    "accent": "#9ae05a"
    },
    "world": {
     "round": 1.4,
@@ -4702,14 +4797,15 @@
     "ink": "#0e1a3a",
     "inkSoft": "#283a66",
     "inkFaint": "#3a4c78",
-    "accent": "#1d3f9a",
     "accentInk": "#f4f7ff",
     "accentSoft": "#c4d0f0",
     "liquid": "#1d3f9a",
     "foam": "#ffffff",
     "brass": "#1d3f9a",
     "cherry": "#b3261e",
-    "sage": "#2a7a3a"
+    "sage": "#2a7a3a",
+    "shadow": "#38000000",
+    "accent": "#1d3f9a"
    },
    "espresso": {
     "glass": "#f40a1430",
@@ -4720,14 +4816,15 @@
     "ink": "#f0f2fa",
     "inkSoft": "#c6cce4",
     "inkFaint": "#98a0c4",
-    "accent": "#ffe08a",
     "accentInk": "#1a1400",
     "accentSoft": "#3a3418",
     "liquid": "#3a64d8",
     "foam": "#fff4c8",
     "brass": "#2e4a9a",
     "cherry": "#ff6a6a",
-    "sage": "#6ad08a"
+    "sage": "#6ad08a",
+    "shadow": "#66000000",
+    "accent": "#ffe08a"
    },
    "world": {
     "round": 0.3,
@@ -4872,14 +4969,15 @@
     "ink": "#121a28",
     "inkSoft": "#2c3648",
     "inkFaint": "#404a5e",
-    "accent": "#b0306a",
     "accentInk": "#fff2f8",
     "accentSoft": "#f6c4da",
     "liquid": "#c89a00",
     "foam": "#ffffff",
     "brass": "#4a6a9a",
     "cherry": "#b3261e",
-    "sage": "#2a7a3a"
+    "sage": "#2a7a3a",
+    "shadow": "#38000000",
+    "accent": "#b0306a"
    },
    "espresso": {
     "glass": "#f4101626",
@@ -4890,14 +4988,15 @@
     "ink": "#f4f2ea",
     "inkSoft": "#cfcfd8",
     "inkFaint": "#a0a2b4",
-    "accent": "#ffd83a",
     "accentInk": "#1e1600",
     "accentSoft": "#4a3e0c",
     "liquid": "#ff7ab0",
     "foam": "#fff0a0",
     "brass": "#3a4a7a",
     "cherry": "#ff6a6a",
-    "sage": "#7ad07a"
+    "sage": "#7ad07a",
+    "shadow": "#66000000",
+    "accent": "#ffd83a"
    },
    "world": {
     "round": 1.4,
@@ -5030,14 +5129,15 @@
     "ink": "#22160e",
     "inkSoft": "#43342a",
     "inkFaint": "#58483c",
-    "accent": "#a84a10",
     "accentInk": "#fff6ee",
     "accentSoft": "#f4cdb0",
     "liquid": "#6a3a1e",
     "foam": "#ffffff",
     "brass": "#8a5a3a",
     "cherry": "#a8261e",
-    "sage": "#3a6a3a"
+    "sage": "#3a6a3a",
+    "shadow": "#38000000",
+    "accent": "#a84a10"
    },
    "espresso": {
     "glass": "#f41a120c",
@@ -5048,14 +5148,15 @@
     "ink": "#f6ece0",
     "inkSoft": "#d8c8b8",
     "inkFaint": "#a89888",
-    "accent": "#f28a3a",
     "accentInk": "#200c00",
     "accentSoft": "#4a2810",
     "liquid": "#6a3a1e",
     "foam": "#ffd8b8",
     "brass": "#7a5030",
     "cherry": "#ff6a5a",
-    "sage": "#8ac07a"
+    "sage": "#8ac07a",
+    "shadow": "#66000000",
+    "accent": "#f28a3a"
    },
    "world": {
     "round": 1,
@@ -5176,14 +5277,15 @@
     "ink": "#1e1c16",
     "inkSoft": "#3c3830",
     "inkFaint": "#504c42",
-    "accent": "#3a5a8a",
     "accentInk": "#f4f8ff",
     "accentSoft": "#c8d6ea",
     "liquid": "#8a6a1a",
     "foam": "#ffffff",
     "brass": "#8a8270",
     "cherry": "#a8261e",
-    "sage": "#3a6a3a"
+    "sage": "#3a6a3a",
+    "shadow": "#38000000",
+    "accent": "#3a5a8a"
    },
    "espresso": {
     "glass": "#f41a1814",
@@ -5194,14 +5296,15 @@
     "ink": "#f0ece2",
     "inkSoft": "#cfc9bc",
     "inkFaint": "#a19b8e",
-    "accent": "#e8c060",
     "accentInk": "#1e1604",
     "accentSoft": "#4a3e1a",
     "liquid": "#8ab0d0",
     "foam": "#fff0c8",
     "brass": "#5a5448",
     "cherry": "#ff6a5a",
-    "sage": "#8ac08a"
+    "sage": "#8ac08a",
+    "shadow": "#66000000",
+    "accent": "#e8c060"
    },
    "world": {
     "round": 0.2,
@@ -5328,14 +5431,15 @@
     "ink": "#241612",
     "inkSoft": "#45312a",
     "inkFaint": "#5a453c",
-    "accent": "#a8141e",
     "accentInk": "#fff4f0",
     "accentSoft": "#f2c0bc",
     "liquid": "#6a3a1e",
     "foam": "#ffffff",
     "brass": "#8a3a2a",
     "cherry": "#a8141e",
-    "sage": "#2f6a3a"
+    "sage": "#2f6a3a",
+    "shadow": "#38000000",
+    "accent": "#a8141e"
    },
    "espresso": {
     "glass": "#f41a0607",
@@ -5346,14 +5450,15 @@
     "ink": "#f6e8e0",
     "inkSoft": "#d8bfb4",
     "inkFaint": "#a8908a",
-    "accent": "#ff6a5a",
     "accentInk": "#200404",
     "accentSoft": "#4a1210",
     "liquid": "#6a3a1e",
     "foam": "#ffe8d0",
     "brass": "#7a2a20",
     "cherry": "#ff6a5a",
-    "sage": "#8ac08a"
+    "sage": "#8ac08a",
+    "shadow": "#66000000",
+    "accent": "#ff6a5a"
    },
    "world": {
     "round": 0.6,
@@ -5493,14 +5598,15 @@
     "ink": "#14171b",
     "inkSoft": "#30353c",
     "inkFaint": "#454b54",
-    "accent": "#a8420a",
     "accentInk": "#fff4ec",
     "accentSoft": "#f0c6a8",
     "liquid": "#c8201e",
     "foam": "#fff6ee",
     "brass": "#6a717a",
     "cherry": "#b3261e",
-    "sage": "#1f7a3a"
+    "sage": "#1f7a3a",
+    "shadow": "#38000000",
+    "accent": "#a8420a"
    },
    "espresso": {
     "glass": "#f41a1c20",
@@ -5511,14 +5617,15 @@
     "ink": "#eceef1",
     "inkSoft": "#c0c4ca",
     "inkFaint": "#9096a0",
-    "accent": "#ff8a1e",
     "accentInk": "#200e00",
     "accentSoft": "#4a2a0c",
     "liquid": "#ff3b2a",
     "foam": "#ffd8a8",
     "brass": "#7a828c",
     "cherry": "#ff5a4a",
-    "sage": "#4aff6a"
+    "sage": "#4aff6a",
+    "shadow": "#66000000",
+    "accent": "#ff8a1e"
    },
    "world": {
     "round": 0.2,
@@ -5657,14 +5764,15 @@
     "ink": "#142010",
     "inkSoft": "#2e3e28",
     "inkFaint": "#42543c",
-    "accent": "#2e7a0a",
     "accentInk": "#f4ffee",
     "accentSoft": "#c8eaa8",
     "liquid": "#c8501a",
     "foam": "#ffffff",
     "brass": "#6a7a5a",
     "cherry": "#b3261e",
-    "sage": "#2e7a0a"
+    "sage": "#2e7a0a",
+    "shadow": "#38000000",
+    "accent": "#2e7a0a"
    },
    "espresso": {
     "glass": "#f40a120a",
@@ -5675,14 +5783,15 @@
     "ink": "#eaf6e6",
     "inkSoft": "#c0d4bc",
     "inkFaint": "#90a68c",
-    "accent": "#7aff3a",
     "accentInk": "#0e2004",
     "accentSoft": "#234a10",
     "liquid": "#ff7a1a",
     "foam": "#d8ffb8",
     "brass": "#3a5a2a",
     "cherry": "#ff5a4a",
-    "sage": "#7aff3a"
+    "sage": "#7aff3a",
+    "shadow": "#66000000",
+    "accent": "#7aff3a"
    },
    "world": {
     "round": 1.6,
@@ -5809,14 +5918,15 @@
     "ink": "#1a1e10",
     "inkSoft": "#363c2a",
     "inkFaint": "#4a503c",
-    "accent": "#9a5200",
     "accentInk": "#fff8ea",
     "accentSoft": "#f2d6a8",
     "liquid": "#3f7a2a",
     "foam": "#ffffff",
     "brass": "#8a8050",
     "cherry": "#b02a1a",
-    "sage": "#3f7a2a"
+    "sage": "#3f7a2a",
+    "shadow": "#38000000",
+    "accent": "#9a5200"
    },
    "espresso": {
     "glass": "#f40c120b",
@@ -5827,14 +5937,15 @@
     "ink": "#eef0e2",
     "inkSoft": "#c8ceba",
     "inkFaint": "#98a08a",
-    "accent": "#f0a030",
     "accentInk": "#1e1000",
     "accentSoft": "#4a3008",
     "liquid": "#6ab04a",
     "foam": "#ffe0a8",
     "brass": "#5a5a3a",
     "cherry": "#ff5a3a",
-    "sage": "#6ab04a"
+    "sage": "#6ab04a",
+    "shadow": "#66000000",
+    "accent": "#f0a030"
    },
    "world": {
     "round": 0.6,
@@ -5955,14 +6066,15 @@
     "ink": "#24180a",
     "inkSoft": "#45341e",
     "inkFaint": "#5a4630",
-    "accent": "#a8460a",
     "accentInk": "#fff6ea",
     "accentSoft": "#f4cea8",
     "liquid": "#b02a12",
     "foam": "#ffffff",
     "brass": "#9a7040",
     "cherry": "#a8261e",
-    "sage": "#5a7a2a"
+    "sage": "#5a7a2a",
+    "shadow": "#38000000",
+    "accent": "#a8460a"
    },
    "espresso": {
     "glass": "#f41a100a",
@@ -5973,14 +6085,15 @@
     "ink": "#f8ead6",
     "inkSoft": "#dcc6a8",
     "inkFaint": "#ac987e",
-    "accent": "#ff9a3a",
     "accentInk": "#200c00",
     "accentSoft": "#4a2a0e",
     "liquid": "#e8402a",
     "foam": "#ffd8a8",
     "brass": "#7a4a26",
     "cherry": "#ff6a4a",
-    "sage": "#a8c06a"
+    "sage": "#a8c06a",
+    "shadow": "#66000000",
+    "accent": "#ff9a3a"
    },
    "world": {
     "round": 0.6,
@@ -6101,14 +6214,15 @@
     "ink": "#1a1028",
     "inkSoft": "#382c4a",
     "inkFaint": "#4c405e",
-    "accent": "#5a2aa8",
     "accentInk": "#f8f4ff",
     "accentSoft": "#d8c8f4",
     "liquid": "#2a8a1a",
     "foam": "#ffffff",
     "brass": "#8a80a8",
     "cherry": "#b3261e",
-    "sage": "#2a8a1a"
+    "sage": "#2a8a1a",
+    "shadow": "#38000000",
+    "accent": "#5a2aa8"
    },
    "espresso": {
     "glass": "#f4120c1c",
@@ -6119,14 +6233,15 @@
     "ink": "#f2eefa",
     "inkSoft": "#cdc4e0",
     "inkFaint": "#9d94b4",
-    "accent": "#7aea5a",
     "accentInk": "#0c2004",
     "accentSoft": "#1e4416",
     "liquid": "#a86aff",
     "foam": "#d8ffc8",
     "brass": "#4a3a6a",
     "cherry": "#ff5a5a",
-    "sage": "#7aea5a"
+    "sage": "#7aea5a",
+    "shadow": "#66000000",
+    "accent": "#7aea5a"
    },
    "world": {
     "round": 1.2,
@@ -6259,14 +6374,15 @@
     "ink": "#121a2c",
     "inkSoft": "#2c3650",
     "inkFaint": "#404a66",
-    "accent": "#2a5ab8",
     "accentInk": "#f2f6ff",
     "accentSoft": "#c4d4f2",
     "liquid": "#c83a5a",
     "foam": "#ffffff",
     "brass": "#8a9ab8",
     "cherry": "#b3261e",
-    "sage": "#2a7a4a"
+    "sage": "#2a7a4a",
+    "shadow": "#38000000",
+    "accent": "#2a5ab8"
    },
    "espresso": {
     "glass": "#f40e1424",
@@ -6277,14 +6393,15 @@
     "ink": "#f2f4fa",
     "inkSoft": "#cad0e2",
     "inkFaint": "#9aa2bc",
-    "accent": "#ffb84a",
     "accentInk": "#201200",
     "accentSoft": "#4a3410",
     "liquid": "#ff6a8a",
     "foam": "#ffe4b0",
     "brass": "#3a4a78",
     "cherry": "#ff6a6a",
-    "sage": "#7ad0a0"
+    "sage": "#7ad0a0",
+    "shadow": "#66000000",
+    "accent": "#ffb84a"
    },
    "world": {
     "round": 2,
@@ -6412,14 +6529,15 @@
     "ink": "#2a2116",
     "inkSoft": "#4a3c2a",
     "inkFaint": "#5c4c36",
-    "accent": "#94400f",
     "accentInk": "#fff6ea",
     "accentSoft": "#ecc8a8",
     "liquid": "#d8a020",
     "foam": "#fff8e8",
     "brass": "#7a6a50",
     "cherry": "#a8261c",
-    "sage": "#3c7428"
+    "sage": "#3c7428",
+    "shadow": "#38000000",
+    "accent": "#94400f"
    },
    "espresso": {
     "glass": "#f41c1914",
@@ -6430,14 +6548,15 @@
     "ink": "#f0e8d8",
     "inkSoft": "#cabfa8",
     "inkFaint": "#9c917c",
-    "accent": "#e8954a",
     "accentInk": "#1e0e02",
     "accentSoft": "#4a2c12",
     "liquid": "#e0b030",
     "foam": "#ffe0b8",
     "brass": "#6a5a40",
     "cherry": "#ff6a4a",
-    "sage": "#8ad06a"
+    "sage": "#8ad06a",
+    "shadow": "#66000000",
+    "accent": "#e8954a"
    },
    "world": {
     "round": 0.3,
@@ -6570,14 +6689,15 @@
     "ink": "#1e1612",
     "inkSoft": "#3e322a",
     "inkFaint": "#54463c",
-    "accent": "#a24a1a",
     "accentInk": "#fff6ee",
     "accentSoft": "#f2cdb4",
     "liquid": "#2a2a5a",
     "foam": "#ffffff",
     "brass": "#b06a3a",
     "cherry": "#a8261e",
-    "sage": "#3a6a3a"
+    "sage": "#3a6a3a",
+    "shadow": "#38000000",
+    "accent": "#a24a1a"
    },
    "espresso": {
     "glass": "#f40e0c1c",
@@ -6588,14 +6708,15 @@
     "ink": "#f4eee6",
     "inkSoft": "#d2c8c0",
     "inkFaint": "#a29a94",
-    "accent": "#e8945a",
     "accentInk": "#200c02",
     "accentSoft": "#4a2a16",
     "liquid": "#f2d47a",
     "foam": "#ffdcc0",
     "brass": "#8a5a3a",
     "cherry": "#ff6a5a",
-    "sage": "#8ac08a"
+    "sage": "#8ac08a",
+    "shadow": "#66000000",
+    "accent": "#e8945a"
    },
    "world": {
     "round": 0.8,
@@ -6722,14 +6843,15 @@
     "ink": "#1d1838",
     "inkSoft": "#3d3760",
     "inkFaint": "#4f4873",
-    "accent": "#5a2fc2",
     "accentInk": "#f4f0ff",
     "accentSoft": "#c7b8f0",
     "liquid": "#7a55e0",
     "foam": "#f6f3ff",
     "brass": "#2e1d1838",
     "cherry": "#b3261e",
-    "sage": "#2f6b1f"
+    "sage": "#2f6b1f",
+    "shadow": "#38000000",
+    "accent": "#5a2fc2"
    },
    "espresso": {
     "glass": "#f415122b",
@@ -6740,14 +6862,15 @@
     "ink": "#ecebff",
     "inkSoft": "#c4c1e6",
     "inkFaint": "#9590c0",
-    "accent": "#b48cff",
     "accentInk": "#1a1233",
     "accentSoft": "#3b2d6b",
     "liquid": "#6b4fd0",
     "foam": "#d9ccff",
     "brass": "#2eecebff",
     "cherry": "#ff7b72",
-    "sage": "#8fe07a"
+    "sage": "#8fe07a",
+    "shadow": "#66000000",
+    "accent": "#b48cff"
    },
    "world": {
     "round": 0,
@@ -6850,14 +6973,15 @@
     "ink": "#10102a",
     "inkSoft": "#2e2e54",
     "inkFaint": "#44446a",
-    "accent": "#1f2fc8",
     "accentInk": "#fffbe6",
     "accentSoft": "#c0c6f4",
     "liquid": "#f2c200",
     "foam": "#fffbe6",
     "brass": "#1f2fc8",
     "cherry": "#c8201e",
-    "sage": "#1e7a3a"
+    "sage": "#1e7a3a",
+    "shadow": "#38000000",
+    "accent": "#1f2fc8"
    },
    "espresso": {
     "glass": "#f405050f",
@@ -6868,14 +6992,15 @@
     "ink": "#f2f2ff",
     "inkSoft": "#c8c8e8",
     "inkFaint": "#9a9ac8",
-    "accent": "#ffd400",
     "accentInk": "#1a1400",
     "accentSoft": "#3a3200",
     "liquid": "#2a3ae8",
     "foam": "#ffe680",
     "brass": "#3445f0",
     "cherry": "#ff4a4a",
-    "sage": "#4aff8a"
+    "sage": "#4aff8a",
+    "shadow": "#66000000",
+    "accent": "#ffd400"
    },
    "world": {
     "round": 1.6,
@@ -7008,14 +7133,15 @@
     "ink": "#0e1a3a",
     "inkSoft": "#283a66",
     "inkFaint": "#3a4c78",
-    "accent": "#1a4fd8",
     "accentInk": "#f4f7ff",
     "accentSoft": "#b8ccfa",
     "liquid": "#f0b020",
     "foam": "#fff6dc",
     "brass": "#1a4fd8",
     "cherry": "#d01e2a",
-    "sage": "#1f8a3a"
+    "sage": "#1f8a3a",
+    "shadow": "#38000000",
+    "accent": "#1a4fd8"
    },
    "espresso": {
     "glass": "#f40a1030",
@@ -7026,14 +7152,15 @@
     "ink": "#eef2ff",
     "inkSoft": "#c4cef0",
     "inkFaint": "#93a0d0",
-    "accent": "#ffc62a",
     "accentInk": "#1e1600",
     "accentSoft": "#3e3410",
     "liquid": "#2a5cf0",
     "foam": "#ffe9a0",
     "brass": "#2a5cf0",
     "cherry": "#ff6a6a",
-    "sage": "#5ce08a"
+    "sage": "#5ce08a",
+    "shadow": "#66000000",
+    "accent": "#ffc62a"
    },
    "world": {
     "round": 1.2,
@@ -7167,14 +7294,15 @@
     "ink": "#182418",
     "inkSoft": "#34443a",
     "inkFaint": "#48584c",
-    "accent": "#1f7a4a",
     "accentInk": "#f0fff6",
     "accentSoft": "#c0e8d0",
     "liquid": "#a07a10",
     "foam": "#ffffff",
     "brass": "#8a9a70",
     "cherry": "#b3261e",
-    "sage": "#1f7a4a"
+    "sage": "#1f7a4a",
+    "shadow": "#38000000",
+    "accent": "#1f7a4a"
    },
    "espresso": {
     "glass": "#f40e1618",
@@ -7185,14 +7313,15 @@
     "ink": "#eef6f0",
     "inkSoft": "#c6d6cc",
     "inkFaint": "#96aa9e",
-    "accent": "#7ad8a8",
     "accentInk": "#082014",
     "accentSoft": "#1a4430",
     "liquid": "#f2c860",
     "foam": "#d8fff0",
     "brass": "#4a6a60",
     "cherry": "#ff7a6a",
-    "sage": "#7ad8a8"
+    "sage": "#7ad8a8",
+    "shadow": "#66000000",
+    "accent": "#7ad8a8"
    },
    "world": {
     "round": 2,
@@ -7325,14 +7454,15 @@
     "ink": "#241a0e",
     "inkSoft": "#45382a",
     "inkFaint": "#5a4c3c",
-    "accent": "#5a6a10",
     "accentInk": "#fafff0",
     "accentSoft": "#dfe6b0",
     "liquid": "#a0561a",
     "foam": "#ffffff",
     "brass": "#8a6a40",
     "cherry": "#a8361e",
-    "sage": "#3f6a1a"
+    "sage": "#3f6a1a",
+    "shadow": "#38000000",
+    "accent": "#5a6a10"
    },
    "espresso": {
     "glass": "#f415120c",
@@ -7343,14 +7473,15 @@
     "ink": "#f2ead6",
     "inkSoft": "#d2c8ae",
     "inkFaint": "#a69c84",
-    "accent": "#c8d050",
     "accentInk": "#1a1e04",
     "accentSoft": "#3e4214",
     "liquid": "#d88a3a",
     "foam": "#f0f8c8",
     "brass": "#7a5a36",
     "cherry": "#ff6a4a",
-    "sage": "#8ac85a"
+    "sage": "#8ac85a",
+    "shadow": "#66000000",
+    "accent": "#c8d050"
    },
    "world": {
     "round": 0.3,
@@ -7477,11 +7608,15 @@
     "ink": "#2f210c",
     "inkSoft": "#52422d",
     "inkFaint": "#645642",
-    "accent": "#76540b",
     "accentInk": "#faf6ef",
     "accentSoft": "#dcc49d",
     "liquid": "#a47718",
-    "foam": "#fdf6ec"
+    "foam": "#fdf6ec",
+    "brass": "#9cb08a55",
+    "cherry": "#a1221a",
+    "sage": "#445b20",
+    "shadow": "#38000000",
+    "accent": "#76540b"
    },
    "espresso": {
     "glass": "#b8150e06",
@@ -7492,11 +7627,15 @@
     "ink": "#ede3d6",
     "inkSoft": "#d0c2af",
     "inkFaint": "#978a78",
-    "accent": "#e6b14e",
     "accentInk": "#1d1406",
     "accentSoft": "#513804",
     "liquid": "#745100",
-    "foam": "#ead4b1"
+    "foam": "#ead4b1",
+    "brass": "#73c9a26b",
+    "cherry": "#e8796b",
+    "sage": "#a8bf7e",
+    "shadow": "#66000000",
+    "accent": "#e6b14e"
    },
    "world": {
     "round": 1,

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_looks">Looks</string>
+    <string name="widget_cat">Café cat</string>
+    <string name="widget_cat_about">The café cat, in its skin and your look</string>
+    <string name="widget_clock">Clock</string>
+    <string name="widget_clock_about">The time and the date, in your look</string>
+    <string name="widget_weather">Weather</string>
+    <string name="widget_weather_about">The sky now, from the glance</string>
+    <string name="widget_glance">Glance</string>
+    <string name="widget_glance_about">The date, the weather and your next event</string>
+
+    <!-- the clock's faces: TextClock ticks by itself (no loop), but a widget can't load the look's own font, so each
+         look shows the system face nearest its own (CremaWidgets.systemFace); one of each pair is shown -->
+    <style name="CremaTime">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:visibility">gone</item>
+        <item name="android:gravity">start|bottom</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:format12Hour">h:mm</item>
+        <item name="android:format24Hour">HH:mm</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">28sp</item>
+        <item name="android:autoSizeMaxTextSize">96sp</item>
+    </style>
+    <style name="CremaDate">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">22dp</item>
+        <item name="android:visibility">gone</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:maxLines">1</item>
+        <!-- a long date gets smaller in a narrow widget; it lost its month before -->
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">9sp</item>
+        <item name="android:autoSizeMaxTextSize">15sp</item>
+        <item name="android:format12Hour">EEEE, d MMMM</item>
+        <item name="android:format24Hour">EEEE, d MMMM</item>
+    </style>
+    <style name="CremaLine">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:adjustViewBounds">true</item>
+        <item name="android:scaleType">fitStart</item>
+        <item name="android:importantForAccessibility">yes</item>
+    </style>
+</resources>

@@ -65,6 +65,9 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Another app changes while one is carried | the carry goes on and ends with the finger (`aCarryOutlivesAnAppChange`; failed before: stuck, Remove still up) | pass | — |
 | An app's menu → Uninstall (a fake app), Cancel | the system's uninstall dialog shows; Cancel keeps the app (`uninstallShowsTheSystemsDialog`; failed before: no dialog, REQUEST_DELETE_PACKAGES missing) | pass | — |
 | The weather's server takes the connection and never answers | the fetch gives up after its timeout and the clock keeps ticking (JVM `GlanceTest.aSilentServerTimesOut`; failed before: waited for good) | pass | — |
+| Tap the glance's date, or its alarm line | the calendar on today; the clock app's own page for the alarm (`theGlanceOpensWhatItShows`) | pass | — |
+| Tap the glance's weather, or its event | the Pixel's weather app (a web search without one); the event in the calendar | — | — |
+| Hold on a line of the glance | home's menu, as anywhere on the wallpaper (`theGlanceOpensWhatItShows`) | pass | — |
 
 ## Blur
 
@@ -150,3 +153,7 @@ Scrolling a long folder, drag and drop (to another page, edge flip, new page), a
 | Home settings → Sort apps: A–Z, New (newest install first), Used without usage access | the drawer reorders and starts at its top; Used without access stays A–Z; apps installed since the last opening wear a dot that the next opening clears; an app's menu says when it was installed, and its size only with access (`DrawerSortTest`, `OrdersTest`; failed first: after a re-sort the list kept following the old first app) | pass | — |
 | Looks → "House colours from the wallpaper" | the house look takes the wallpaper's hue; every text pair stays at 4.5:1 in latte and espresso; off by default (`YouTest`) | pass (JVM) | — |
 | Home starts with an empty or broken app-pages value (a fresh process) | home comes up with its pages made again from the apps, no crash (`anEmptyPagesValueIsNoCrash`; failed before: JSONException "End of input at character 0" in Home(), seen when WidgetScrollTest ran after a test left "" behind) | pass | — |
+| Drawer search: a sum, a conversion or a time; Enter | the answer is on top and Enter copies it (`AnswerTest`, `SumsTest`) | pass | — |
+| Café club → tins: order, open, the haul | the tins are paid for and arrive; the reveal plays and the haul is listed (`TinsTest`) | pass | — |
+| crema's widgets, light and dark, in seven looks | each draws in the look's colours and corners (`CremaWidgetsTest`; read by eye) | pass | — |
+| The café screensaver, portrait and landscape (started with `cmd dreams start-dreaming`) | the sleeping cat, the time and the date, no crash (seen in the house look only) | pass | — |

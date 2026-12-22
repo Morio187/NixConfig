@@ -36,8 +36,8 @@ import javax.crypto.spec.SecretKeySpec
 // The phone's end of crema's sync (crema/sync: the laptop's laptop.mjs, the server's worker.js). One 32-byte pairing
 // secret, from the laptop's QR code, gives the AES key, the vault id and the write token; the server only ever sees
 // sealed blobs. The doc is merged with the laptop's own merge.js (run in the cat's JS sandbox), last writer wins per
-// field. The phone writes only what it changes itself: the look (prefs.json:cafeTheme) and the cat's skin
-// (wardrobe.json:equipped); it wears what the laptop sets for them, plus the cat's name.
+// field. The phone writes only what it changes itself: the look (prefs.json:cafeTheme), the cat's skin
+// (wardrobe.json:equipped) and what buying or opening a tin changes (Tins.kt); it wears what the laptop sets for them, plus the cat's name.
 object Sync {
     const val BASE = "https://crema-sync.crema7k3q.workers.dev" // the one place the server is named (the pairing code may give another)
     val WEARS = listOf("prefs.json:cafeTheme", "wardrobe.json:equipped", "club.json:catName")
@@ -188,6 +188,20 @@ object Sync {
                 net.withLock { send(app, k, null) }
             } catch (e: Exception) { android.util.Log.w("crema-sync", "push", e) }
         }
+    }
+
+    // a change made from the whole doc (tins bought or opened): saved before the caller hears of it, then sent
+    suspend fun change(ctx: Context, make: suspend (doc: String, device: String) -> JSONObject?): JSONObject? = withContext(Dispatchers.IO) {
+        val app = ctx.applicationContext; val c = Kept(app)
+        val got = copy.withLock {
+            val o = make(c.doc, prefs(app).getString("device", "phone")!!) ?: return@withContext null
+            c.dirty = true; c.doc = o.getString("doc"); o
+        }
+        scope.launch {
+            try { val k = secret(app)?.let { keys(it) } ?: return@launch; net.withLock { send(app, k, null) } }
+            catch (e: Exception) { android.util.Log.w("crema-sync", "push", e) }
+        }
+        got
     }
 
     // while home is visible: the server says when the version changes, and the phone pulls then

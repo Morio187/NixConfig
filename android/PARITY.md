@@ -23,7 +23,7 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Drag and drop (move apps, across pages, into folders and the dock) | seen (emu) | hold to lift (with the menu and a haptic), carry, the edge turns the page and opens a new one past the last; drop on an app makes a folder, on a folder adds, on a gap fills it, on Remove takes it off; a lifted app leaves a gap |
 | Widgets: add | seen (emu) | picker with previews, Android's bind and configure steps |
 | Widgets: move and resize | not built | a widget sits at its minimum size, in the order added |
-| At a Glance card | partial | time, date, weather (Open-Meteo), next event; Pixel-only items are system-only |
+| At a Glance card | partial | time, date, weather (Open-Meteo), the next alarm within a day, next event, each opening its app on a tap; Pixel-only items are system-only |
 | Search bar on home | not built | search lives in the drawer only |
 | Wallpaper per look | seen (emu) | the laptop's wallpaper, graded as the laptop grades it, home and lock |
 | Moving (live) wallpaper | seen (emu) | LiveWall: the look's loop or a drifting still; pauses when unseen, on battery saver and under 20 % |
@@ -59,8 +59,12 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Swipe up for all apps, A–Z | seen (emu) | |
 | Fast scroller | not built | |
 | Search apps | seen (emu) | prefix, word, then substring |
-| Search contacts, settings, shortcuts | not built | |
-| Search the web | not built | |
+| Search contacts, settings, shortcuts | built, no test yet | contacts need their permission |
+| Search answers | seen (emu) | sums, units, dates and times; Enter copies. No currency rates |
+| Search the web | built, no test yet | Enter with no app found; says so when no app can search |
+| Screensaver | seen (emu, house look) | the café at night: sleeping cat, time, date, drifting |
+| crema's widgets | seen (emu) | cat, clock, weather, glance; no music widget |
+| Quick-settings tile | built, no test yet | |
 | Suggested apps row | not built | |
 | Work profile tab, pause work apps | seen (emu) | Personal and Work tabs in the drawer (a fling switches), work apps with the briefcase, Pause work apps (`workTabShowsWorkAppsAndPauses`) |
 | Private space | not built | |

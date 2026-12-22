@@ -1,15 +1,22 @@
 package dev.crema.launcher
 
 import android.Manifest
+import android.app.ActivityOptions
+import android.app.AlarmManager
+import android.content.ContentUris
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.LocationManager
+import android.os.BatteryManager
 import android.provider.CalendarContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,9 +27,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,6 +47,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URL
 import java.text.SimpleDateFormat
@@ -41,7 +56,8 @@ import java.util.Locale
 
 // The glance, as the laptop's bar shows it: the time, the date, the weather (Open-Meteo, the laptop's source and its
 // kind words) and the next event today. Weather is for the phone's rough location once allowed, else the laptop's
-// city; the next event needs calendar access. One tap on the glance asks for both.
+// city; the next event needs calendar access. The first tap on the glance asks for both; from then on the date, the
+// weather, the next alarm and the event each open their app, as the Pixel's At a Glance does.
 private fun granted(ctx: Context, p: String) = ctx.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
 
 // crema/services/Weather.qml kindOf, in words
@@ -63,28 +79,86 @@ internal fun fetch(url: String, timeoutMs: Int = 10_000): String = (URL(url).ope
     try { inputStream.bufferedReader().use { it.readText() } } finally { disconnect() }
 }
 
-private suspend fun weather(ctx: Context): String? = withContext(Dispatchers.IO) {
+// the weather line, and what may be close: the rain's start and the sun's times, in epoch seconds
+internal class Weather(val line: String, val rainAt: Long?, val sun: List<Pair<String, Long>>)
+
+// when rain starts, from Open-Meteo's 15-minute sums (each covers the 15 minutes before its time); null when it rains already or stays dry
+internal fun rainStart(times: List<Long>, mm: List<Double>, now: Long): Long? {
+    val wet = times.zip(mm).filter { it.first > now }.firstOrNull { it.second >= 0.1 } ?: return null
+    return (wet.first - 900).takeIf { it > now }
+}
+
+// one short addition to the weather line, and only when it is near: rain within 2 hours, else sunrise or sunset within one
+internal fun soon(rainAt: Long?, sun: List<Pair<String, Long>>, now: Long): String? {
+    if (rainAt != null && rainAt - now in 1..7200) return "rain in ${mins(rainAt - now)}"
+    return sun.firstOrNull { it.second - now in 1..3600 }?.let { "${it.first} ${hhmm(it.second * 1000)}" }
+}
+
+internal fun mins(sec: Long) = ((sec + 59) / 60).let { if (it < 60) "$it min" else "${it / 60} h" + if (it % 60 > 0) " ${it % 60} min" else "" }
+
+internal suspend fun weather(ctx: Context): Weather? = withContext(Dispatchers.IO) {
     var lat = 52.52
     var lon = 13.41 // the laptop's city (crema/services/Weather.qml)
     if (granted(ctx, Manifest.permission.ACCESS_COARSE_LOCATION))
         ctx.getSystemService(LocationManager::class.java).getLastKnownLocation(LocationManager.NETWORK_PROVIDER)?.let { lat = it.latitude; lon = it.longitude }
     try {
-        val c = JSONObject(fetch("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code,is_day".format(Locale.ROOT, lat, lon)))
-            .getJSONObject("current")
+        val o = JSONObject(fetch(("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code,is_day" +
+            "&minutely_15=precipitation&forecast_minutely_15=12&daily=sunrise,sunset&forecast_days=2&timezone=auto&timeformat=unixtime").format(Locale.ROOT, lat, lon)))
+        val c = o.getJSONObject("current")
         Sky.kind = Sky.of(c.getInt("weather_code")); Sky.day = c.optInt("is_day", 1) == 1
-        "${Math.round(c.getDouble("temperature_2m"))}° · ${kindOf(c.getInt("weather_code"))}"
+        val rain = o.getJSONObject("minutely_15"); val days = o.getJSONObject("daily")
+        fun longs(a: JSONArray) = List(a.length()) { a.optLong(it) }
+        val mm = rain.getJSONArray("precipitation")
+        Weather("${Math.round(c.getDouble("temperature_2m"))}° · ${kindOf(c.getInt("weather_code"))}",
+            rainStart(longs(rain.getJSONArray("time")), List(mm.length()) { mm.optDouble(it, 0.0) }, System.currentTimeMillis() / 1000),
+            listOf("sunrise", "sunset").flatMap { k -> longs(days.getJSONArray(k)).map { k to it } })
     } catch (_: Exception) { null } // offline: the line just stays away
 }
 
-private suspend fun nextEvent(ctx: Context): String? = withContext(Dispatchers.IO) {
+internal suspend fun nextEvent(ctx: Context): Pair<String, Intent>? = withContext(Dispatchers.IO) {
     if (!granted(ctx, Manifest.permission.READ_CALENDAR)) return@withContext null
     val now = System.currentTimeMillis()
     val end = now + 24 * 3600_000L
     val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().appendPath(now.toString()).appendPath(end.toString()).build()
-    ctx.contentResolver.query(uri, arrayOf(CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN),
+    ctx.contentResolver.query(uri, arrayOf(CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN, CalendarContract.Instances.END, CalendarContract.Instances.EVENT_ID),
         "${CalendarContract.Instances.ALL_DAY} = 0 AND ${CalendarContract.Instances.BEGIN} >= ?", arrayOf(now.toString()),
         "${CalendarContract.Instances.BEGIN} ASC")?.use { c ->
-        if (c.moveToFirst()) "${SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(c.getLong(1)))} ${c.getString(0)}" else null
+        if (c.moveToFirst()) "${hhmm(c.getLong(1))} ${c.getString(0)}" to
+            Intent(Intent.ACTION_VIEW, ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, c.getLong(3)))
+                .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, c.getLong(1)).putExtra(CalendarContract.EXTRA_EVENT_END_TIME, c.getLong(2)) else null
+    }
+}
+
+// " · in 12 min" in the last hour; the glance's own, a widget redraws too rarely for it
+private fun countdown(open: Intent) = (open.getLongExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, 0) - System.currentTimeMillis())
+    .let { if (it in 1 until 3600_000L) " · in ${mins(it / 1000)}" else "" }
+
+private fun hhmm(t: Long) = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(t))
+
+// the phone's next alarm, when it rings within a day
+private fun nextAlarm(ctx: Context) = ctx.getSystemService(AlarmManager::class.java).nextAlarmClock?.takeIf { it.triggerTime - System.currentTimeMillis() in 0..24 * 3600_000L }
+
+// only while it charges: the level, and the time to full once Android can tell
+private fun charging(ctx: Context): String? = ctx.getSystemService(BatteryManager::class.java).run {
+    if (!isCharging) return null
+    val left = computeChargeTimeRemaining()
+    "Charging ${getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)}%" + if (left > 0) " · full in ${mins(left / 1000)}" else ""
+}
+
+private fun Context.open(i: Intent) { runCatching { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } // no app for it: nothing happens
+
+private fun openWeather(ctx: Context) = ctx.packageManager.getLaunchIntentForPackage("com.google.android.apps.weather")?.let { ctx.open(it) }
+    ?: runCatching { Search.web(ctx, "weather") }
+
+// a tap that leaves the press itself alone: `clickable` takes it, and a hold on the glance no longer opened home's menu
+@Composable
+private fun Modifier.tap(tag: String, onTap: () -> Unit): Modifier {
+    val act by rememberUpdatedState(onTap)
+    return testTag(tag).semantics { role = Role.Button; onClick { act(); true } }.pointerInput(Unit) {
+        awaitEachGesture {
+            awaitFirstDown()
+            withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) { waitForUpOrCancellation() }?.let { it.consume(); act() }
+        }
     }
 }
 
@@ -92,19 +166,24 @@ private suspend fun nextEvent(ctx: Context): String? = withContext(Dispatchers.I
 fun Glance(look: Look, p: Palette, radius: Dp) {
     val ctx = LocalContext.current
     var now by remember { mutableStateOf(Date()) }
-    var sky by remember { mutableStateOf<String?>(null) }
-    var event by remember { mutableStateOf<String?>(null) }
+    var sky by remember { mutableStateOf<Weather?>(null) }
+    var charge by remember { mutableStateOf<String?>(null) }
+    var event by remember { mutableStateOf<Pair<String, Intent>?>(null) }
+    var alarm by remember { mutableStateOf<AlarmManager.AlarmClockInfo?>(null) }
     var asked by remember { mutableIntStateOf(0) }
     val prefs = remember { ctx.getSharedPreferences("crema", Context.MODE_PRIVATE) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { prefs.edit().putBoolean("glanceAsked", true).apply(); asked++ }
     val owner = LocalLifecycleOwner.current
-    // the clock ticks once a minute, the weather and the calendar every 30, and only while home is on screen
+    // the clock, the alarm, the battery and the calendar go by the minute, the weather every 30, and only while home is on screen
     LaunchedEffect(owner, asked) {
         owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             var minutes = 0
             while (true) {
                 now = Date()
-                if (minutes % 30 == 0) launch { sky = weather(ctx); event = nextEvent(ctx) } // its own: the clock never waits on the network
+                alarm = nextAlarm(ctx)
+                charge = charging(ctx)
+                launch { event = nextEvent(ctx)?.let { (text, open) -> text + countdown(open) to open } }
+                if (minutes % 30 == 0) launch { sky = weather(ctx) } // its own: the clock never waits on the network
                 minutes++
                 delay(60_000 - System.currentTimeMillis() % 60_000)
             }
@@ -112,18 +191,26 @@ fun Glance(look: Look, p: Palette, radius: Dp) {
     }
     val caps = { s: String -> if (look.world.caps) s.uppercase() else s }
     val missing = listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.ACCESS_COARSE_LOCATION).filter { !granted(ctx, it) }
+    // never asked yet: any tap asks first
+    val first = missing.isNotEmpty() && !prefs.getBoolean("glanceAsked", false)
+    val askOr = { go: () -> Unit -> if (first) ask.launch(missing.toTypedArray()) else go() }
     Column(
         Modifier.padding(top = 24.dp).background(p.glass, RoundedCornerShape(radius))
             .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius))
-            .clickable(enabled = missing.isNotEmpty()) { ask.launch(missing.toTypedArray()) }
+            .tap("glance") { if (missing.isNotEmpty()) ask.launch(missing.toTypedArray()) }
             .padding(horizontal = 18.dp, vertical = 10.dp),
     ) {
         Text(SimpleDateFormat("HH:mm", Locale.getDefault()).format(now), color = p.ink, fontFamily = look.world.display, fontSize = 64.sp, letterSpacing = look.world.track.sp)
-        Text(caps(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(now)), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp)
-        sky?.let { Text(caps(it), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp) }
-        event?.let { Text(it, color = p.accent, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 1) }
+        Text(caps(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(now)), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-date") {
+            askOr { ctx.open(Intent(Intent.ACTION_VIEW, ContentUris.withAppendedId(CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build(), System.currentTimeMillis()))) } })
+        sky?.let { w -> Text(caps(listOfNotNull(w.line, soon(w.rainAt, w.sun, now.time / 1000)).joinToString(" · ")), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-weather") { askOr { openWeather(ctx) } }) }
+        alarm?.let { a -> Text(caps("Alarm ${hhmm(a.triggerTime)}"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-alarm") {
+            // the clock app's own page for it; the sender has to allow the start since Android 14
+            runCatching { a.showIntent?.send(ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle()) } }) }
+        charge?.let { Text(caps(it), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-charge") { ctx.open(Intent(Intent.ACTION_POWER_USAGE_SUMMARY)) }) }
+        event?.let { (text, open) -> Text(text, color = p.accent, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 1, modifier = Modifier.tap("glance-event") { ctx.open(open) }) }
         // the hint until access was asked for once or the glance already shows weather or an event; a tap still asks
-        if (missing.isNotEmpty() && sky == null && event == null && !prefs.getBoolean("glanceAsked", false))
+        if (first && sky == null && event == null)
             Text(look.world.word("glanceAsk", "Tap for weather here and your next event"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
     }
 }

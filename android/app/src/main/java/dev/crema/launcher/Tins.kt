@@ -1,0 +1,419 @@
+package dev.crema.launcher
+
+import android.animation.ValueAnimator
+import android.content.Context
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.LocalDateTime
+import kotlin.math.ceil
+import kotlin.math.min
+
+// The club's tins, as the laptop's TinsTab, TinReel, TinReveal and TinHaul (modules/club): bought with beans, opened one
+// at a time with the strip that rolls, or several at once with the haul. The laptop's rules decide (tools/cat-bridge.js
+// tinView, tinBuy, tinOpen), and what came of an order is saved (Sync.change) before anything is shown.
+class TinCounter(private val ctx: Context, private val scope: CoroutineScope) {
+    var stock by mutableStateOf<JSONObject?>(null); private set // tinView's; null too while the laptop's club can't be written to
+    var asked by mutableStateOf(false); private set // whether stock is an answer yet
+    var drawn by mutableStateOf<JSONObject?>(null) // what tinOpen gave, while it is shown
+    var failed by mutableStateOf(false); private set
+    var busy = false; private set // an order under way, or only just done: the second tap of a double tap is not another
+
+    private fun now() = LocalDateTime.now()
+    suspend fun read() {
+        val doc = Sync.doc(ctx) ?: return
+        val js = CatJs.awaitOpen(ctx) ?: return
+        val s = try {
+            js.call("tinView", doc, ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).getString("device", "phone")!!, now().toLocalDate().toString())
+        } catch (e: Exception) {
+            currentCoroutineContext().ensureActive() // the club closed; else the sandbox went, and the tab asks again when it is back
+            android.util.Log.w("crema-tins", "tinView", e); return
+        }
+        stock = if (s == "null") null else JSONObject(s)
+        asked = true
+    }
+    fun order(fn: String, kind: String, n: Int, done: suspend () -> Unit) {
+        val turn = stock?.getLong("turn") ?: return
+        if (busy) return
+        busy = true
+        scope.launch {
+            var got: JSONObject? = null
+            try {
+                val t = now()
+                got = try {
+                    CatJs.open(ctx)?.let { js -> Sync.change(ctx) { doc, device ->
+                        val s = js.call(fn, doc, kind, n, turn, device, System.currentTimeMillis(), t.toLocalDate().toString(), t.hour, Sky.kind ?: "")
+                        if (s == "null") null else JSONObject(s)
+                    } }
+                } catch (e: Exception) {
+                    ensureActive() // the club closed; else it was the sandbox that went
+                    android.util.Log.w("crema-tins", fn, e)
+                    null
+                }
+                failed = got == null
+                if (fn == "tinOpen") drawn = got // null closes the last one, so the note under it is seen
+                read()
+                delay(400)
+            } finally { busy = false }
+            if (got != null) done() // the other tabs, last: reading the whole club is slow, and Open right after Buy must not wait for it
+        }
+    }
+}
+
+// ---- the tab ----
+@Composable
+fun TinsTab(look: Look, p: Palette, c: TinCounter, view: ClubView, r: Dp, done: suspend () -> Unit) {
+    LaunchedEffect(view, CatJs.lost.intValue) { c.read() }
+    val s = c.stock
+    if (s == null) {
+        if (c.asked) Text("The tins come here once the laptop has synced again.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(6.dp))
+        return
+    }
+    val beans = s.getLong("beans")
+    val tins = remember(s) { s.getJSONArray("tins").let { a -> List(a.length()) { a.getJSONObject(it) } } }
+    LazyColumn(Modifier.fillMaxSize().testTag("club-tins"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.Bottom) {
+                Text(grouped(beans), color = p.ink, fontFamily = look.world.display, fontSize = 28.sp, modifier = Modifier.testTag("tins-beans"))
+                Text(" beans", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(bottom = 4.dp))
+            }
+        }
+        if (c.failed) item {
+            Text("That didn't go through, and nothing was spent. Try again in a moment.", color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp,
+                modifier = Modifier.padding(horizontal = 6.dp).semantics { liveRegion = LiveRegionMode.Polite })
+        }
+        items(tins, key = { it.getString("id") }) { t -> TinCard(look, p, c, t, beans, s.getInt("most"), r, done) }
+    }
+}
+
+@Composable
+private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans: Long, most: Int, r: Dp, done: suspend () -> Unit) {
+    val feel = LocalHapticFeedback.current
+    val id = t.getString("id"); val have = t.getInt("n"); val price = t.getInt("price")
+    val afford = if (price > 0) (beans / price).toInt() else 0
+    var several by remember { mutableStateOf(false) }
+    var picked by remember { mutableIntStateOf(1) }
+    val top = maxOf(have, afford, 1)
+    val n = if (several) picked.coerceIn(1, top) else 1
+    fun order(fn: String) { if (!c.busy) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order(fn, id, n, done) } }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(16.dp).testTag("tin-$id"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TinPicture(hex(t.getString("c")), Modifier.size(52.dp, 54.dp))
+            Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                Text(t.getString("name"), color = p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(t.getString("sub"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
+                Text("${grouped(t.getLong("mine"))} of ${grouped(t.getLong("total"))} skins", color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp)
+            }
+            Text("×${grouped(have.toLong())}", color = if (have > 0) p.ink else p.inkFaint, fontFamily = look.world.display, fontSize = 22.sp, maxLines = 1, modifier = Modifier.testTag("have-$id"))
+        }
+        if (several) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Step("−", "One fewer", look, p, n > 1) { picked = n - 1 }
+                Text(grouped(n.toLong()), color = p.ink, fontFamily = look.world.display, fontSize = 20.sp, textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.widthIn(min = 52.dp).testTag("amount-$id"))
+                Step("+", "One more", look, p, n < top) { picked = n + 1 }
+                Spacer(Modifier.width(12.dp))
+                Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val quick = listOf("10" to 10, "Open all" to min(have, most), "Buy most" to afford)
+                    quick.filterIndexed { i, q -> if (i == 0) top >= 10 else q.second > 1 }.forEach { (label, m) ->
+                        Box(Modifier.heightIn(min = 48.dp).clip(CircleShape).clickable(role = Role.Button) { picked = m }, contentAlignment = Alignment.Center) {
+                            Text(label, color = if (n == m) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 1,
+                                modifier = Modifier.clip(CircleShape).background(if (n == m) p.accent else p.sunken).padding(horizontal = 14.dp, vertical = 8.dp))
+                        }
+                    }
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            val many = if (n > 1) " ${grouped(n.toLong())}" else ""
+            Press("Open$many", look, p, Modifier.weight(1f).testTag("open-$id"), on = n <= min(have, most)) { order("tinOpen") }
+            if (price > 0) Press("Buy$many · ${grouped(price.toLong() * n)}", look, p, Modifier.weight(1.3f).testTag("buy-$id"), fill = false, on = n <= afford) { order("tinBuy") }
+            if (top > 1) Box(Modifier.size(48.dp).clip(CircleShape).background(if (several) p.sunken else Color.Transparent).border(1.dp, p.inkFaint, CircleShape)
+                .clickable(role = Role.Button) { several = !several }.semantics { contentDescription = if (several) "One at a time" else "Several at once" }.testTag("more-$id"), contentAlignment = Alignment.Center) {
+                Text("×n", color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Step(sign: String, says: String, look: Look, p: Palette, on: Boolean, tap: () -> Unit) =
+    Box(Modifier.alpha(if (on) 1f else 0.4f).size(48.dp).clip(CircleShape).background(p.sunken).clickable(enabled = on, role = Role.Button, onClick = tap).semantics { contentDescription = says }, contentAlignment = Alignment.Center) {
+        Text(sign, color = p.ink, fontFamily = look.world.ui, fontSize = 20.sp)
+    }
+
+@Composable
+private fun Press(text: String, look: Look, p: Palette, modifier: Modifier = Modifier, fill: Boolean = true, on: Boolean = true, tap: () -> Unit) =
+    Box(modifier.alpha(if (on) 1f else 0.4f).heightIn(min = 48.dp).clip(CircleShape).then(if (fill) Modifier.background(p.accent) else Modifier.border(1.dp, p.inkFaint, CircleShape))
+        .clickable(enabled = on, role = Role.Button, onClick = tap).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+        Text(text, color = if (fill) p.accentInk else p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+
+// Qt.lighter(c, f), and with f below 1 Qt.darker(c, 1 / f): the HSV value times f
+private fun shaded(c: Color, f: Float): Color {
+    val hsv = FloatArray(3)
+    android.graphics.Color.RGBToHSV((c.red * 255).toInt(), (c.green * 255).toInt(), (c.blue * 255).toInt(), hsv)
+    hsv[2] = min(1f, hsv[2] * f)
+    return Color(android.graphics.Color.HSVToColor(hsv))
+}
+
+// a tin as TinIcon.qml draws it, 52 × 54 with its lid's rim: the can, its label band and the lid. The one place a tin is drawn
+@Composable
+fun TinPicture(tint: Color, modifier: Modifier = Modifier) = Canvas(modifier) {
+    scale(size.width / 52f, size.height / 54f, pivot = Offset.Zero) {
+        drawRoundRect(tint, Offset(3f, 8f), Size(46f, 46f), CornerRadius(6f))
+        drawRect(shaded(tint, 1.35f), Offset(3f, 8f + 46f * 0.34f), Size(46f, 46f * 0.3f), alpha = 0.9f)
+        drawRoundRect(shaded(tint, 1 / 1.2f), Offset(0f, 0f), Size(52f, 12f), CornerRadius(4f))
+    }
+}
+
+// ---- what a tin gave, over the club ----
+private val outQuint = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+private fun outBack(over: Float) = Easing { t -> val x = t - 1; x * x * ((over + 1) * x + over) + 1 }
+
+@Composable
+fun TinShow(look: Look, p: Palette, c: TinCounter, r: Dp, equip: (String) -> Unit, done: suspend () -> Unit) {
+    AnimatedContent(c.drawn, Modifier.fillMaxSize(), transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) }, label = "tin") { got ->
+        // a tap on one that is fading out is not for the next
+        fun shut() { if (c.drawn === got) c.drawn = null }
+        if (got != null) Box(Modifier.fillMaxSize().background(p.surface.copy(alpha = 0.94f)), contentAlignment = Alignment.Center) {
+            BackHandler { shut() }
+            if (got.has("haul")) Haul(look, p, got, r) { shut() }
+            else Reveal(look, p, c, got, r, wear = { equip(got.getJSONObject("one").getString("id")); shut() }, shut = { shut() }) {
+                if (c.drawn === got) c.order("tinOpen", got.getString("kind"), 1, done)
+            }
+        }
+    }
+}
+
+// the whole screen behind the card: a tap there skips or closes
+@Composable
+private fun Behind(says: String, tag: String, tap: () -> Unit) =
+    Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = says, onClick = tap).testTag(tag))
+
+private fun levelLine(got: JSONObject): String? = got.optJSONObject("up")?.let { u ->
+    val tins = u.getInt("tins")
+    "Level ${u.getInt("level")} · ${grouped(u.getLong("beans"))} beans" + (if (tins == 1) " and a café tin" else if (tins > 1) " and $tins café tins" else "") + " on the house"
+}
+
+@Composable
+private fun BoxScope.Reveal(look: Look, p: Palette, c: TinCounter, got: JSONObject, r: Dp, wear: () -> Unit, shut: () -> Unit, again: () -> Unit) {
+    val feel = LocalHapticFeedback.current
+    val one = remember(got) { got.getJSONObject("one") }
+    val still = remember { !ValueAnimator.areAnimatorsEnabled() } // the phone's "remove animations": the card at once
+    val roll = remember { Animatable(0f) }
+    var skip by remember { mutableStateOf(false) }
+    var shown by remember { mutableStateOf(still) }
+    LaunchedEffect(skip) {
+        if (shown) return@LaunchedEffect
+        if (skip) roll.snapTo(1f) else roll.animateTo(1f, tween(5000, easing = outQuint))
+        Haptics.play(feel, HapticFeedbackType.Confirm, "tin-lands")
+        delay(400)
+        shown = true
+    }
+    if (!shown) {
+        Reel(p, one, r) { roll.value }
+        Behind("Skip", "tin-reel") { if (!c.busy) skip = true }
+        return
+    }
+    Behind("Close", "tin-behind", shut)
+    val tier = remember(one) { hex(one.getString("c")) }
+    val rank = one.getInt("rank")
+    ShowCard(p, tier, r, 360.dp, "tin-card", still, 0.86f, outBack(if (rank >= 3) 2.4f else 1.2f)) { rise ->
+        val beans = one.getInt("beans"); val shiny = one.getBoolean("shiny"); val left = got.getInt("left")
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(200.dp).clip(CircleShape).background(tier.copy(alpha = 0.14f + 0.08f * rank)))
+                SkinPreview(one.getString("id"), shiny, p["shadow"], Modifier.width(150.dp).aspectRatio(30f / 16f).graphicsLayer { translationY = (1 - rise()) * -40.dp.toPx() })
+            }
+            // the tier, stamped on
+            Text((if (shiny) "SHINY " else "") + one.getString("tier").uppercase(), color = tier, fontFamily = look.world.ui, fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = 1.2.sp,
+                modifier = Modifier.graphicsLayer { rotationZ = -4f }.border(2.dp, tier, RoundedCornerShape(r / 4)).padding(horizontal = 10.dp, vertical = 4.dp).testTag("tin-tier"))
+            Text(one.getString("name"), color = p.ink, fontFamily = look.world.display, fontSize = 24.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 14.dp))
+            Text((if (one.getBoolean("isNew")) "New for the collection" else "Again · +${grouped(beans.toLong())} beans") + " · +${grouped(one.getLong("xp"))} XP" + one.getString("why"),
+                color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
+            Text(one.getString("odds"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+            levelLine(got)?.let { Text(it, color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp)) }
+            Row(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Press("Wear it", look, p, Modifier.weight(1f).testTag("tin-wear"), fill = false, tap = wear)
+                if (left > 0) Press("Open another · ${grouped(left.toLong())}", look, p, Modifier.weight(1.6f).testTag("tin-again"), tap = again)
+                else Press("Done", look, p, Modifier.weight(1.6f).testTag("tin-done"), tap = shut)
+            }
+        }
+    }
+}
+
+// the raised card in its tier's colour, growing in; `rise` runs 0 to 1 with it
+@Composable
+private fun BoxScope.ShowCard(p: Palette, tier: Color, r: Dp, width: Dp, tag: String, still: Boolean, from: Float, ease: Easing, body: @Composable (rise: () -> Float) -> Unit) {
+    val grow = remember { Animatable(if (still) 1f else 0f) }
+    LaunchedEffect(Unit) { grow.animateTo(1f, tween(280, easing = ease)) }
+    Box(Modifier.align(Alignment.Center).safeDrawingPadding().padding(24.dp).widthIn(max = width).fillMaxWidth()
+        .graphicsLayer { val s = from + (1 - from) * grow.value; scaleX = s; scaleY = s }
+        .clip(RoundedCornerShape(r * 2)).background(p.raised).border(2.dp, tier, RoundedCornerShape(r * 2))
+        .pointerInput(Unit) { detectTapGestures {} } // a tap on the card is not one behind it
+        .semantics { liveRegion = LiveRegionMode.Polite }.testTag(tag)) { body { grow.value } }
+}
+
+// the strip that rolls and stops at the skin drawn. Only the cards in view are there, and all share one rig at rest
+@Composable
+private fun Reel(p: Palette, one: JSONObject, r: Dp, at: () -> Float) {
+    val ctx = LocalContext.current; val scope = rememberCoroutineScope()
+    val rig = remember { CatRig(scope).also { it.init(ctx.getSharedPreferences("crema-cat", Context.MODE_PRIVATE).getString("rest", null) ?: CatDefault.rest(ctx)) } }
+    val cards = remember(one) { one.getJSONArray("reel").let { a: JSONArray -> List(a.length()) { a.getJSONObject(it) } } }
+    val off = remember(one) { (Math.random() - 0.5).toFloat() * 0.7f } // where on the card it stops
+    val brass = p.c["brass"] ?: p.accent
+    BoxWithConstraints(Modifier.widthIn(max = 560.dp).fillMaxWidth().height(116.dp)) {
+        val d = LocalDensity.current
+        val step = with(d) { 82.dp.toPx() }; val card = with(d) { 76.dp.toPx() }; val wide = with(d) { maxWidth.toPx() }
+        val end = one.getInt("win") * step + card / 2 - wide / 2 + off * card
+        val first by remember(end) { derivedStateOf { (at() * end / step).toInt().coerceAtLeast(0) } }
+        Box(Modifier.align(Alignment.Center).fillMaxWidth().height(96.dp).clipToBounds()) {
+            for (i in first..min(first + ceil(wide / step).toInt(), cards.size - 1)) key(i) {
+                val tier = remember { hex(cards[i].getString("c")) }
+                val lk = remember { cards[i].getJSONObject("look") }
+                Box(Modifier.graphicsLayer { translationX = i * step - at() * end }.size(76.dp, 96.dp).clip(RoundedCornerShape(r))
+                    .background(tier.copy(alpha = 0.12f).compositeOver(p.raised)).border(1.dp, p.inkFaint, RoundedCornerShape(r)), contentAlignment = Alignment.BottomCenter) {
+                    Canvas(Modifier.offset(y = (-22).dp).size(63.dp, 33.6.dp)) {
+                        val k = size.width / 30f
+                        scale(k, k, pivot = Offset.Zero) { try { drawCat(rig, lk, p["shadow"], 0f) } catch (e: Exception) { android.util.Log.e("crema-tins", "reel", e) } }
+                    }
+                    Box(Modifier.offset(y = (-6).dp).size(64.dp, 4.dp).clip(CircleShape).background(tier))
+                }
+            }
+        }
+        Box(Modifier.align(Alignment.CenterStart).width(48.dp).fillMaxHeight().background(Brush.horizontalGradient(listOf(p.surface, p.surface.copy(alpha = 0f)))))
+        Box(Modifier.align(Alignment.CenterEnd).width(48.dp).fillMaxHeight().background(Brush.horizontalGradient(listOf(p.surface.copy(alpha = 0f), p.surface))))
+        Canvas(Modifier.fillMaxSize()) { // the marker, a notch at each end
+            val x = size.width / 2; val q = 10.dp.toPx(); val y = 5.dp.toPx()
+            drawRect(brass, Offset(x - 1.dp.toPx(), y), Size(2.dp.toPx(), size.height - 2 * y))
+            for (cy in listOf(y, size.height - y)) rotate(45f, pivot = Offset(x, cy)) { drawRect(brass, Offset(x - q / 2, cy - q / 2), Size(q, q)) }
+        }
+    }
+}
+
+@Composable
+private fun Haul(look: Look, p: Palette, got: JSONObject, r: Dp, shut: () -> Unit) {
+    val h = remember(got) { got.getJSONObject("haul") }
+    val rows = remember(h) { h.getJSONArray("rows").let { a -> List(a.length()) { a.getJSONObject(it) } } }
+    val best = remember(rows) { hex(rows.maxBy { it.getInt("rank") }.getString("c")) }
+    val still = remember { !ValueAnimator.areAnimatorsEnabled() }
+    Behind("Close", "tin-behind", shut)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val tall = maxHeight * 0.55f
+        ShowCard(p, best, r, 560.dp, "tin-haul", still, 0.92f, outBack(1.2f)) {
+            Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("${grouped(h.getLong("n"))} tins", color = p.ink, fontFamily = look.world.display, fontSize = 24.sp)
+                Text("${grouped(h.getLong("fresh"))} new" + (if (h.getInt("shiny") > 0) " · ${grouped(h.getLong("shiny"))} shiny" else "") +
+                    (if (h.getInt("beans") > 0) " · +${grouped(h.getLong("beans"))} beans" else "") + " · +${grouped(h.getLong("xp"))} XP",
+                    color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+                levelLine(got)?.let { Text(it, color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp)) }
+                LazyVerticalGrid(GridCells.Adaptive(92.dp), Modifier.padding(vertical = 14.dp).fillMaxWidth().heightIn(max = tall).testTag("haul-grid"),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(rows, key = { it.getString("id") + it.getBoolean("shiny") }) { x ->
+                        val tier = hex(x.getString("c")); val shape = RoundedCornerShape(r); val fresh = x.getBoolean("isNew"); val shiny = x.getBoolean("shiny"); val beans = x.getLong("beans")
+                        Box(Modifier.height(108.dp).clip(shape).background(tier.copy(alpha = 0.08f + 0.04f * x.getInt("rank"))).border(2.dp, tier, shape)) {
+                            Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
+                                SkinPreview(x.getString("id"), shiny, p["shadow"], Modifier.width(60.dp).aspectRatio(30f / 16f))
+                                Text(x.getString("name"), color = p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                                Text(listOfNotNull("Shiny".takeIf { shiny }, "New".takeIf { fresh }, "+${grouped(beans)}".takeIf { beans > 0 }).joinToString(" · "),
+                                    color = if (fresh) tier else p.inkSoft, fontFamily = look.world.ui, fontSize = 11.sp, maxLines = 1)
+                            }
+                            if (x.getInt("n") > 1) Text("×${grouped(x.getLong("n"))}", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 11.sp, modifier = Modifier.align(Alignment.TopEnd).padding(horizontal = 8.dp, vertical = 5.dp))
+                        }
+                    }
+                }
+                Press("Done", look, p, Modifier.fillMaxWidth().testTag("tin-done"), tap = shut)
+            }
+        }
+    }
+}

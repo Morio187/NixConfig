@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the café cat lying on the look's surface -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/crema_w_panel" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/crema_widget_round" android:padding="12dp">
+    <ImageView android:id="@+id/crema_w_cat" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitCenter" android:contentDescription="@string/widget_cat" />
+</FrameLayout>

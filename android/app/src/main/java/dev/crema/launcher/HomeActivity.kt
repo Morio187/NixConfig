@@ -931,7 +931,8 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
             keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = {
                 val top = shown.firstOrNull()
-                if (q.isNotBlank() && top != null) tryOpen(ctx) { apps.startMainActivity(top.componentName, top.user, null, null) } else if (q.isNotBlank()) Search.web(ctx, q.trim())
+                val sum = Sums.answer(q)
+                if (sum != null) Search.copy(ctx, sum.text) else if (q.isNotBlank() && top != null) tryOpen(ctx) { apps.startMainActivity(top.componentName, top.user, null, null) } else if (q.isNotBlank()) Search.web(ctx, q.trim())
             }),
             textStyle = TextStyle(color = p.ink, fontFamily = look.world.ui, fontSize = 18.sp),
             cursorBrush = SolidColor(p.accent),

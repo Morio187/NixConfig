@@ -1245,6 +1245,37 @@ class InteractionTest {
         shot("scroller-after")
     }
 
+    // the glance's lines open their app, and a hold on one is still home's menu (needs the emulator's Calendar and Clock)
+    @Test fun theGlanceOpensWhatItShows() {
+        val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        fun sh(c: String) = d.executeShellCommand(c)
+        fun away(pkg: String) {
+            // its activity, not its window: without an account, Google's sign-in covers the emulator's Calendar at once
+            rule.waitUntil(8000) { sh("dumpsys activity activities").contains(Regex("ActivityRecord\\{[^}]* $pkg/")) }
+            sh("am force-stop $pkg"); relaunch()
+        }
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("glanceAsked", true).commit()
+        // no old activity may pass; before the alarm is set, as a force-stop deletes it
+        sh("am force-stop com.google.android.deskclock"); sh("am force-stop com.google.android.calendar")
+        // 23 hours ahead: within the glance's day, and it never rings during the suite
+        val at = java.time.LocalTime.now().minusHours(1)
+        sh("am start -a android.intent.action.SET_ALARM --ei android.intent.extra.alarm.HOUR ${at.hour} --ei android.intent.extra.alarm.MINUTES ${at.minute} --es android.intent.extra.alarm.MESSAGE cremaglance --ez android.intent.extra.alarm.SKIP_UI true")
+        try {
+            val am = ctx.getSystemService(android.app.AlarmManager::class.java)
+            rule.waitUntil(8000) { am.nextAlarmClock != null }
+            relaunch()
+            node("glance-alarm").assertTextContains("%02d:%02d".format(at.hour, at.minute), substring = true)
+            shot("glance-alarm")
+            node("glance-date").performTouchInput { longClick() }
+            rule.waitUntil(3000) { rule.onAllNodesWithText("Looks").fetchSemanticsNodes().isNotEmpty() }
+            d.pressBack(); rule.waitForIdle()
+            node("glance-alarm").performClick(); away("com.google.android.deskclock")
+            node("glance-date").performClick(); away("com.google.android.calendar")
+        } finally {
+            sh("am start -a android.intent.action.DISMISS_ALARM --es android.intent.extra.alarm.SEARCH_MODE android.label --es android.intent.extra.alarm.MESSAGE cremaglance")
+        }
+    }
+
     // run on its own by tools/interact.sh: the system's recolour arrives seconds later and would land in the next test
     @Test fun pickerWorksAfterAWallpaperRecolour() {
         ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("wallFollows", true).commit()

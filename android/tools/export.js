@@ -24,8 +24,9 @@ house.espresso.accent = blend[2];
 
 const tokens = w => ({ round: w.round, border: w.border, bevel: !!w.bevel, display: w.display, ui: w.ui, caps: !!w.caps,
     track: w.track ?? 0, signature: w.signature ?? "", props: w.props ?? null, words: w.words ?? null, sound: w.sound ?? "" });
+// a look without a colour of its own takes the house's, as Theme.qml's pick does
 const looks = [{ id: "", name: "House roast", latte: house.latte, espresso: house.espresso, world: tokens(T.worldOf("")) }]
-    .concat(T.list.map(t => ({ id: t.id, name: t.name, about: t.about ?? "", price: t.price ?? 0, latte: t.latte, espresso: t.espresso, world: tokens(T.worldOf(t.id)) })));
+    .concat(T.list.map(t => ({ id: t.id, name: t.name, about: t.about ?? "", price: t.price ?? 0, latte: { ...house.latte, ...t.latte }, espresso: { ...house.espresso, ...t.espresso }, world: tokens(T.worldOf(t.id)) })));
 // the looks' fonts (all open-licensed, from nixpkgs on this machine): one regular file per family into assets/fonts,
 // which is generated and gitignored, so no font file is committed
 const { execFileSync } = require("child_process");
@@ -41,16 +42,7 @@ for (const fam of new Set(looks.flatMap(l => [l.world.display, l.world.ui]))) {
     fs.writeFileSync(path.join(fontDir, name), fs.readFileSync(file)); // a new file: a copy would keep the store's read-only mode
     fonts[fam] = "fonts/" + name;
 }
-// The cat's moves and skins run on the phone as they are: CatMoves.js and Skins.js, each wrapped in its own scope
-// that hands back its top-level names (M and S, as CafeCat.qml sees them), plus the bridge the app calls.
-function wrap(file, name) {
-    const src = fs.readFileSync(path.join(crema, file), "utf8").replace(/^\.pragma.*$/m, "");
-    const names = [...src.matchAll(/^(?:const|let|var|function)\s+([A-Za-z_$][\w$]*)/gm)].map(m => m[1]);
-    return `var ${name} = (function () {\n${src}\nreturn { ${names.join(", ")} };\n})();\n`;
-}
-// the café club's rules (services/Club.js, as C) and the sync's merge (crema/sync/merge.js, the laptop's own), as Merge
-const bundle = wrap("modules/bar/CatMoves.js", "M") + wrap("modules/bar/Skins.js", "S") + wrap("services/Club.js", "C") + wrap("sync/merge.js", "Merge")
-    + fs.readFileSync(path.join(__dirname, "cat-bridge.js"), "utf8");
+const bundle = require("./bundle.js");
 fs.writeFileSync(path.join(__dirname, "../app/src/main/assets/cat.js"), bundle);
 // the house cat as the bridge draws it, for a first start with no sandbox and nothing kept yet: still a cat, asleep
 const bridge = new Function(bundle + "; return { catLook, catRest };")();

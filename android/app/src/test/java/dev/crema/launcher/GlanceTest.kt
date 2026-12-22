@@ -1,5 +1,6 @@
 package dev.crema.launcher
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -16,5 +17,22 @@ class GlanceTest {
             assertNull(got)
             assertTrue("gave up after ${took} ms", took < 5000)
         }
+    }
+
+    @Test fun rainIsNamedOnlyBeforeItStarts() {
+        val t = listOf(900L, 1800L, 2700L, 3600L)
+        assertEquals(1800L, rainStart(t, listOf(0.0, 0.0, 0.4, 0.0), 1000)) // the sum at 2700 fell from 1800 on
+        assertNull("raining now", rainStart(t, listOf(0.0, 0.3, 0.4, 0.0), 1000))
+        assertNull("the past doesn't count", rainStart(t, listOf(0.5, 0.0, 0.0, 0.0), 1000))
+        assertNull(rainStart(t, listOf(0.0, 0.05, 0.0, 0.0), 1000))
+    }
+
+    @Test fun theWeatherLineAddsOnlyWhatIsNear() {
+        val sun = listOf("sunrise" to 100L, "sunset" to 9000L)
+        assertEquals("rain in 14 min", soon(1800, sun, 1000))
+        assertNull("rain begun, sunset far", soon(1800, sun, 1800))
+        assertNull(soon(null, sun, 5399))
+        assertTrue(soon(null, sun, 5400)!!.startsWith("sunset "))
+        assertEquals("1 h 5 min", mins(3900)); assertEquals("1 h", mins(3600)); assertEquals("1 min", mins(1))
     }
 }

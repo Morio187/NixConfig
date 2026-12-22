@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- updatePeriodMillis 0 for the cat and the clock: they change only with the look (CremaWidgets.refresh), and TextClock ticks itself -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:initialLayout="@layout/crema_widget_clock"
+    android:description="@string/widget_clock_about"
+    android:minWidth="180dp" android:minHeight="110dp"
+    android:minResizeWidth="110dp" android:minResizeHeight="80dp"
+    android:targetCellWidth="3" android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"
+    android:updatePeriodMillis="0" />
