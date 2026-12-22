@@ -23,6 +23,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -880,7 +881,12 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     val people by androidx.compose.runtime.produceState(emptyList<Pair<String, android.net.Uri>>(), q, canContacts) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Search.contacts(ctx, q) }
     }
-    Column(Modifier.fillMaxSize().background(Veil.of(p)).safeDrawingPadding().padding(16.dp)) {
+    // a pull down outside the list (search field, tabs, paused panel) closes it too, as on the Pixel; the list's own
+    // drags are consumed by the list and never reach here
+    val pull = androidx.compose.foundation.gestures.rememberDraggableState { motion.dragBy(it) }
+    Column(Modifier.fillMaxSize().background(Veil.of(p)).safeDrawingPadding()
+        .draggable(pull, androidx.compose.foundation.gestures.Orientation.Vertical, onDragStopped = { motion.settle(it) })
+        .padding(16.dp)) {
         BasicTextField(
             q, { q = it },
             singleLine = true,

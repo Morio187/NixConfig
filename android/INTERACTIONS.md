@@ -27,6 +27,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Swipe left / right | the next page and back (pager offset checked; `pagesSwipeBothWays`) | pass | pass |
 | Long-press empty space | home menu at the finger | pass (every sheet test) | pass |
 | Swipe up anywhere | drawer follows the finger and opens (`drawerOpensScrollsAndClosesFromTheTop`) | pass | — |
+| Drawer open; swipe down on its search field | the drawer follows the finger down and closes, as on the Pixel; the tabs and the paused panel take the same pull (`drawerClosesFromItsSearchField`; failed before: the drawer stayed open, only its list took the pull) | pass | — |
 | Imported 7-page layout, folder open, back, home | no crash, no safe mode (`rehearse.sh`) | pass | — |
 | A folder on page 1: tap, rename with the keyboard, hold an app → Take out, Back; an app let go on a place's edge; an app let go on another app's middle | it opens; Done keeps the name and hides the keyboard; the app goes onto home and the folder keeps two; Back closes it; the edge moves the app (no folder); the middle makes a folder of the two (`foldersOpenRenameTakeOutAndMerge`) | pass | — |
 | A folder's name being typed, then a tap outside; again, then an app lifted out of it | the keyboard goes both times; while the app is carried the folder and the wallpaper's blur are gone, as from the drawer (`aFolderTakesItsKeyboardAndBlurWhenItGoes`; failed before: the keyboard stayed with the app lifted out, then, with that fixed, the wallpaper stayed blurred) | pass | — |

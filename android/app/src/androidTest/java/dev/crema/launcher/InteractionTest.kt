@@ -113,6 +113,15 @@ class InteractionTest {
         assertTrue("drawer closed from the top", !drawerOpen())
     }
 
+    // group B 10: a pull down on the drawer's header (the search field, above its list) closes it, as on the Pixel
+    @Test fun drawerClosesFromItsSearchField() {
+        openDrawer()
+        assertTrue("drawer opened", drawerOpen())
+        node("drawer-search").performTouchInput { swipeDown(startY = centerY, endY = centerY + 900f, durationMillis = 200) }
+        rule.waitForIdle()
+        assertTrue("drawer closed from the search field", !drawerOpen())
+    }
+
     @Test fun backClosesDrawer() {
         node("home").performTouchInput { swipeUp(startY = bottom * 0.85f, endY = top + height * 0.3f, durationMillis = 200) }
         rule.waitForIdle()
