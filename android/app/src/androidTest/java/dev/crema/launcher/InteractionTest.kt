@@ -510,6 +510,37 @@ class InteractionTest {
         rule.waitForIdle()
     }
 
+    // the keyboard comes up once the drawer rests fully open (the user, 2026-12-22): never mid-swipe, never after a half
+    // swipe that falls back, once an opening, and it still leaves with the drawer by the pull, Back and Home
+    @Test fun theKeyboardComesWhenTheDrawerIsOpen() {
+        val dev = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        fun sh(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(c)).bufferedReader().use { it.readText() }
+        fun ime() = sh("dumpsys input_method").contains("mInputShown=true")
+        sh("settings put secure show_ime_with_hard_keyboard 1") // the emulator has a hardware keyboard: without this no soft one shows, and nothing is proven
+        assertEquals("1", sh("settings get secure show_ime_with_hard_keyboard").trim())
+        fun up(e: String) = try { rule.waitUntil(5000) { ime() } } catch (t: Throwable) { throw AssertionError("no keyboard: $e", t) }
+        fun stays(e: String) { Thread.sleep(1500); assertTrue("a keyboard $e", !ime()) }
+        fun gone(e: String) = try { rule.waitUntil(4000) { !ime() } } catch (t: Throwable) { throw AssertionError("the keyboard stayed: $e", t) }
+        // mid-swipe: none; let go fully up: it comes
+        node("home").performTouchInput { down(Offset(width / 2f, height * 0.85f)); moveTo(Offset(width / 2f, height * 0.6f)); moveTo(Offset(width / 2f, height * 0.45f)) }
+        stays("mid-swipe")
+        node("home").performTouchInput { moveTo(Offset(width / 2f, height * 0.1f)); up() }
+        up("with the drawer at rest, open")
+        // put away: it stays away for this opening
+        scenario.onActivity { androidx.core.view.WindowCompat.getInsetsController(it.window, it.window.decorView).hide(androidx.core.view.WindowInsetsCompat.Type.ime()) }
+        gone("put away"); stays("again in the same opening")
+        // the pull on the search field closes the drawer
+        node("drawer-search").performTouchInput { swipeDown(startY = centerY, endY = centerY + 900f, durationMillis = 200) }
+        rule.waitForIdle(); assertTrue("closed by the pull", !drawerOpen())
+        // a half swipe that falls back: none
+        node("home").performTouchInput { down(Offset(width / 2f, height * 0.85f)); repeat(12) { moveBy(Offset(0f, -12f)); advanceEventTime(50) }; up() } // slow and short: no fling, under a third
+        rule.waitForIdle(); stays("after a half swipe that fell back"); assertTrue("the half swipe fell back", !drawerOpen())
+        // a new opening brings it again; Back closes the drawer and takes it along
+        openDrawer(); up("on the next opening")
+        dev.pressBack(); rule.waitForIdle() // one Back, as before: not one for the keyboard and one more for the drawer
+        gone("after Back"); assertTrue("closed by one Back", !drawerOpen())
+    }
+
     // the keyboard leaves with the drawer by every way out (the user: it stayed up after the drawer closed)
     @Test fun theKeyboardLeavesWithTheDrawer() {
         val dev = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
@@ -531,7 +562,7 @@ class InteractionTest {
             typing(); dev.swipe(640, 900, 640, 2500, 25); gone("a swipe down")
             typing(); dev.pressHome(); gone("Home"); backHome()
             typing(); dev.swipe(640, dev.displayHeight - 5, 640, dev.displayHeight / 2, 20); gone("the Home gesture"); backHome()
-            typing(); dev.pressBack(); gone("Back") // the first Back takes the keyboard, as everywhere; the second the drawer
+            typing(); dev.pressBack(); gone("Back") // one Back takes the keyboard and the drawer (theKeyboardComesWhenTheDrawerIsOpen); the second is on bare home
             dev.pressBack(); rule.waitForIdle(); Thread.sleep(500)
             typing(); node("drawer-search").performTextInput("Beacon"); rule.waitForIdle()
             rule.onNode(hasText("Beacon Mail") and hasAnyAncestor(hasTestTag("drawer-grid")), true).performClick(); opened(); backHome(); gone("an app opened from a result")

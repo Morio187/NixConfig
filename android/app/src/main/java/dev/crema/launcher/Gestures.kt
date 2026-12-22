@@ -31,14 +31,19 @@ class DrawerMotion(private val scope: CoroutineScope) {
     // heads open again; the drawer's keyboard leaves on it, so it goes with the drawer and never after it
     var closing by androidx.compose.runtime.mutableStateOf(false)
         private set
+    // at rest fully open: the settle ended there, no finger on it. The drawer's keyboard comes up on it (once an opening),
+    // never mid-swipe and never on a half swipe that falls back
+    var restedOpen by androidx.compose.runtime.mutableStateOf(false)
+        private set
 
     fun dragBy(dyPx: Float) { // finger moved by dy (down is positive)
         settling?.cancel()
+        restedOpen = false
         if (dyPx != 0f) closing = dyPx > 0
         progress = (progress - dyPx / height).coerceIn(0f, 1f)
     }
 
-    fun shut() { settling?.cancel(); closing = true; progress = 0f } // at once: home left for an app, as the Pixel's rest state
+    fun shut() { settling?.cancel(); restedOpen = false; closing = true; progress = 0f } // at once: home left for an app, as the Pixel's rest state
 
     // velocity: px/s, down positive. Fast flings decide; slow releases go to the nearer end
     fun settle(velocity: Float) = to(when {
@@ -49,10 +54,12 @@ class DrawerMotion(private val scope: CoroutineScope) {
 
     fun to(target: Float, velocity: Float = 0f) {
         settling?.cancel()
+        restedOpen = false
         closing = target == 0f
         settling = scope.launch {
             // stiffness 800: about the Pixel Launcher's settle, a flick is open in a frame or two
             animate(progress, target, initialVelocity = -velocity / height, animationSpec = spring(dampingRatio = 1f, stiffness = 800f)) { v, _ -> progress = v }
+            restedOpen = target == 1f // after the last frame: the keyboard's own motion never overlaps the drawer's
         }
     }
 

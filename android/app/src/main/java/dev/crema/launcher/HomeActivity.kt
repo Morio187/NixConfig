@@ -24,6 +24,9 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -884,6 +887,28 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     // the keyboard leaves with the drawer, by every way out, as the close starts
     LaunchedEffect(motion.closing) { if (motion.closing) { keyboard?.hide(); focus.clearFocus() } }
+    // the keyboard comes up once the drawer rests fully open, once an opening: put away (or the list scrolled first),
+    // it stays away until the next opening (the user, 2026-12-22)
+    val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    var offered by remember { mutableStateOf(false) }
+    LaunchedEffect(motion.open) { if (!motion.open) offered = false }
+    LaunchedEffect(motion.restedOpen) {
+        if (motion.restedOpen && !offered) { offered = true; runCatching { searchFocus.requestFocus() }; keyboard?.show() }
+    }
+    // one Back closes the drawer with its keyboard, as before the keyboard came by itself: the system's keyboard would
+    // take that Back for itself, so while the search has focus (from the moment it asks for the keyboard, which a Back
+    // can beat) or the keyboard shows, home's callback goes ahead of it
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    val imeUp = androidx.compose.foundation.layout.WindowInsets.isImeVisible
+    var searching by remember { mutableStateOf(false) }
+    val window = LocalContext.current as? android.app.Activity
+    androidx.compose.runtime.DisposableEffect(motion.open, imeUp || searching, window) {
+        val d = window?.onBackInvokedDispatcher
+        if (!motion.open || !(imeUp || searching) || d == null) return@DisposableEffect onDispose { }
+        val back = android.window.OnBackInvokedCallback { motion.to(0f) }
+        d.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_OVERLAY, back)
+        onDispose { d.unregisterOnBackInvokedCallback(back) }
+    }
     // an app opened from it (a result, a tile) or home left any way: back on home the drawer is shut, its search empty
     LaunchedEffect(motion.open) { if (motion.open) DrawerSort.opened(ctx) } // new-app dots: since the last opening
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { keyboard?.hide(); focus.clearFocus(); q = ""; motion.shut() }
@@ -910,7 +935,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             }),
             textStyle = TextStyle(color = p.ink, fontFamily = look.world.ui, fontSize = 18.sp),
             cursorBrush = SolidColor(p.accent),
-            modifier = Modifier.fillMaxWidth().testTag("drawer-search").background(p.sunken, RoundedCornerShape(radius)).padding(14.dp),
+            modifier = Modifier.fillMaxWidth().testTag("drawer-search").focusRequester(searchFocus).onFocusChanged { searching = it.isFocused }.background(p.sunken, RoundedCornerShape(radius)).padding(14.dp),
             decorationBox = { inner -> if (q.isEmpty()) Text(look.world.word("search", "Search apps"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 18.sp); inner() },
         )
         Spacer(Modifier.height(16.dp))
@@ -945,6 +970,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
         val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
         // a new order starts at its top: the grid would otherwise keep following the old first app down the list
         LaunchedEffect(DrawerSort.effective) { grid.scrollToItem(0) }
+        LaunchedEffect(grid.isScrollInProgress) { if (grid.isScrollInProgress) offered = true } // scrolled first: no keyboard
         // the held letter's apps, tinted while the finger is on the scroller (read in draw only: no recomposition)
         var held by remember { mutableStateOf<IntRange?>(null) }
         Box(modifier) {
