@@ -177,6 +177,14 @@ class InteractionTest {
     }
     private fun spec(id: Int) = Widgets.specs(ctx).firstOrNull { it.id == id }
     // proof frames for the review sheets: files/shots/<name>.png in the app's own storage (tools pull them)
+    // a frame as it is now, not waited to idle: for a held clock, part way through a motion
+    // the held clock moved in small steps, with real time between them for the cat's sandbox calls to answer
+    private fun tick(ms: Int) = repeat(ms / 50) { rule.mainClock.advanceTimeBy(50); Thread.sleep(45) }
+    private fun still(name: String) {
+        Thread.sleep(150) // the frame the held clock made, on screen
+        InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+            ?.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, java.io.File(java.io.File(ctx.filesDir, "shots").apply { mkdirs() }, "$name.png").outputStream())
+    }
     private fun shot(name: String) {
         val dir = java.io.File(ctx.filesDir, "shots").apply { mkdirs() }
         rule.waitForIdle()
@@ -321,14 +329,27 @@ class InteractionTest {
         homeMenu("The cat's place")
         node("cat-place").assertExists()
         Thread.sleep(1500); rule.waitForIdle(); shot("place") // the room, the cat on its rug
+        // the clock held, so the frames show what a person sees part way: the treat in the air, then the cat at it
+        rule.mainClock.autoAdvance = false
         node("place-treat").performClick()
-        Thread.sleep(2500); rule.waitForIdle(); shot("place-treat") // the treat drops; the cat runs over and eats it
+        rule.mainClock.advanceTimeBy(140); still("place-toss")
+        tick(1100); still("place-treat") // head down at it, chewing
+        tick(1500)
         // held: the laser dot under the finger (the room's own gesture: a still hold, then the finger moves)
-        node("cat-place").performTouchInput { down(androidx.compose.ui.geometry.Offset(width * 0.2f, height * 0.85f)) }
-        rule.mainClock.advanceTimeBy(1000)
-        node("cat-place").performTouchInput { moveTo(androidx.compose.ui.geometry.Offset(width * 0.25f, height * 0.86f)) }
-        Thread.sleep(600); rule.waitForIdle(); shot("place-laser")
+        node("cat-place").performTouchInput { down(androidx.compose.ui.geometry.Offset(width * 0.7f, height * 0.83f)) }
+        tick(1000)
+        node("cat-place").performTouchInput { moveTo(androidx.compose.ui.geometry.Offset(width * 0.68f, height * 0.84f)) }
+        tick(2500); still("place-laser") // the cat ran to the dot
         node("cat-place").performTouchInput { up() }
+        tick(4000); still("place-after") // the dot gone, it went back for the treat
+        // the furniture, where CatPlace puts it (k = width / 86, 16 dp in from the edges, the floor at 78 %): the post it scratches, the basket it looks in, the lamp
+        node("cat-place").performTouchInput { val k = width / 86f; click(androidx.compose.ui.geometry.Offset(width - 16.dp.toPx() - 7 * k, height * 0.78f - 21 * k)) }
+        tick(3000); still("place-scratch")
+        node("cat-place").performTouchInput { val k = width / 86f; click(androidx.compose.ui.geometry.Offset(16.dp.toPx() + 13 * k, height * 0.78f - 6 * k)) }
+        tick(3500)
+        node("cat-place").performTouchInput { val k = width / 86f; click(androidx.compose.ui.geometry.Offset(16.dp.toPx() + 8 * k, height * 0.55f - 30 * k)) }
+        tick(500)
+        rule.mainClock.autoAdvance = true
         node("place-close").performClick()
         rule.waitUntil(3000) { rule.onAllNodesWithTag("cat-place", true).fetchSemanticsNodes().isEmpty() } // it zooms back into the cat
         openDrawer()

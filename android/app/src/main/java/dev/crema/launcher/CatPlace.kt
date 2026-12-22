@@ -114,10 +114,18 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
         val dens = LocalDensity.current
         val w = with(dens) { maxWidth.toPx() }
         val h = with(dens) { maxHeight.toPx() }
-        val k = w / 70f
-        val floorY = h * 0.74f
-        val ground = floorY + (h - floorY) * 0.45f
-        var catX by remember { mutableFloatStateOf(w / 2 - 15 * k) } // the cat's box's left edge; where a move ends is home
+        // portrait: the window a third of the height, the floor the stage, the cat about 35 % of the width on it
+        val k = w / 86f
+        val floorY = h * 0.55f
+        val ground = h * 0.78f // low on the floor, so the boards in front aren't dead space
+        val m = with(dens) { 16.dp.toPx() } // the furniture stays this far inside the screen
+        var lamp by remember { mutableStateOf(true) } // the standing lamp (Lamp.qml); off after dark, the room goes dim
+        var marks by remember { mutableFloatStateOf(0f) } // the post's claw marks, fading 0.1 every 15 s
+        LaunchedEffect(marks > 0f) { while (marks > 0f) { delay(15_000); marks = (marks - 0.1f).coerceAtLeast(0f) } }
+        val lampRect = Rect(m, floorY + 6 - 62 * k, m + 16 * k, floorY + 6)
+        val basketRect = Rect(m, ground + k - 15 * k, m + 26 * k, ground + k)
+        val postRect = Rect(w - m - 14 * k, ground + k - 44 * k, w - m, ground + k)
+        var catX by remember { mutableFloatStateOf((basketRect.right + postRect.left) / 2 - 15 * k) } // the cat's box's left edge; where a move ends is home
         var petting by remember { mutableStateOf(false) }
         var laser by remember { mutableStateOf<Offset?>(null) }
         val treatY = remember { Animatable(0f) }
@@ -132,9 +140,13 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
             val left = x < catX + 15 * k
             val dir = if (left) -1 else 1
             var bx = if (left) (x + half * 0.6f - catX) / k - j.call("catMouth", 1).toFloat() else (x - half * 0.6f - catX) / k - j.call("catMouth", -1).toFloat()
-            bx = bx.coerceIn(-catX / k, (w - 30 * k - catX) / k)
+            bx = bx.coerceIn((basketRect.right + k - catX) / k, (postRect.left - 31 * k - catX) / k) // between the basket and the post, never in them
             rig.stay = true
-            if (abs(bx - rig["bx"]) >= 1) { rig.play(JSONArray(j.call("catGo", rig["bx"].toDouble(), bx.toDouble(), pace))) { null }; idle(); rehome() }
+            if (rig.eyes == "shut" || rig.eyes == "half") rig.set("eyes", "open", 0) // it wakes before it goes
+            val gap = abs(bx - rig["bx"])
+            // a short way is a shuffle where it lies (a walk would turn it from the thing first); a longer one a walk
+            if (gap > 4) { rig.play(JSONArray(j.call("catGo", rig["bx"].toDouble(), bx.toDouble(), pace))) { null }; idle(); rehome() }
+            else if (gap >= 0.5f) { rig.play(JSONArray("""[{"d":160,"bx":$bx}]""")) { null }; idle(); rehome() }
             val steps = JSONArray("""[{"d":120,"face":${-dir}}]""").also { s -> JSONArray(after(dir)).let { a -> for (i in 0 until a.length()) s.put(a.get(i)) } }
             rig.play(steps) { null }
             if (hitAt >= 0) scope.launch { delay(hitAt + 120); hit() }
@@ -153,33 +165,48 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
                     if (rig.busy || petting || laser != null || treatX != null) continue
                     val c = Calendar.getInstance()
                     val pick = JSONObject(j.call("catPick", """{"month":${c.get(Calendar.MONTH)},"hour":${c.get(Calendar.HOUR_OF_DAY)}}""",
-                        JSONArray(recent).toString(), lk.optJSONArray("moves")?.toString() ?: "[]", (catX / k - 2).toInt().coerceAtLeast(0)))
+                        JSONArray(recent).toString(), lk.optJSONArray("moves")?.toString() ?: "[]", 0, true))
                     recent.add(pick.getString("n")); if (recent.size > 15) recent.removeAt(0)
                     rig.stay = false
                     rig.play(pick.getJSONArray("s")) { JSONArray(j.call("catGo", rig["bx"].toDouble(), 0, "trot")) }
                 }
             }
         }
+        // a pounce that lands the mouth on the dot (facing dir), not past it, and never into the basket or post
+        fun pounceBy(dir: Int): Double {
+            val at = laser ?: return 0.0
+            val mouth = catX + rig["bx"] * k + (if (dir < 0) 5.5f else 24.5f) * k
+            val lo = (basketRect.right + k - catX) / k; val hi = (postRect.left - 31 * k - catX) / k
+            return (rig["bx"] + ((at.x - mouth) / k).coerceIn(-4f, 4f)).coerceIn(lo, hi).toDouble()
+        }
         // the laser: while it shows, the cat runs where it is and pounces when it gets there
         LaunchedEffect(laser != null) {
+            if (laser == null) { if (rig.eyes == "wide") rig.set("eyes", "open", 0); return@LaunchedEffect } // the dot gone: awake, not startled
             var chased = -1000f
+            if (laser != null && !petting) rig.set("eyes", "wide", 0) // the dot: eyes go round at once
             while (laser != null) {
                 val at = laser!!
-                val mouth = catX + rig["bx"] * k + (if (rig["face"] > 0) 3.5f else 26.5f) * k
+                val mouth = catX + rig["bx"] * k + (if (rig["face"] > 0) 5.5f else 24.5f) * k // M.mouthX
                 val near = abs(at.x - mouth) < 4 * k
-                if (!near && abs(at.x - chased) > 25) { chased = at.x; go { reach(at.x, 0f, "run", { d -> js!!.call("placePounce", d, false) }) } }
-                else if (near && !rig.busy) go { reach(at.x, 0f, "run", { d -> js!!.call("placePounce", d, true) }) }
+                if (!petting && rig.eyes != "wide") rig.set("eyes", "wide", 0) // each move's settle would shut them
+                // the dot moved on, or a reach cut by a newer one left it short: it goes (again)
+                if (!near && (abs(at.x - chased) > 25 || !rig.busy)) { chased = at.x; go { reach(at.x, 0f, "run", { d -> js!!.call("placePounce", pounceBy(d), false) }) } }
+                else if (near && !rig.busy) go { reach(at.x, 0f, "run", { d -> js!!.call("placePounce", pounceBy(d), true) }) }
                 delay(300)
             }
         }
+        suspend fun eat(x: Float) = reach(x, 3 * k, "run", { js!!.call("placeTreat") }, 320) { treatX = null }
         fun giveTreat() {
             if (treatX != null || js == null) return
-            val x = w * (0.15f + Math.random().toFloat() * 0.7f)
+            val x = basketRect.right + 8 * k + Math.random().toFloat() * (postRect.left - basketRect.right - 16 * k) // where its mouth can reach
             treatX = x
-            go {
-                treatY.snapTo(-h * 0.3f); treatY.animateTo(0f, tween(280, easing = EaseOutBounce))
-                reach(x, 3 * k, "run", { js!!.call("placeTreat") }, 320) { treatX = null }
-            }
+            go { treatY.snapTo(-h * 0.3f); treatY.animateTo(0f, tween(280, easing = EaseOutBounce)); eat(x) }
+        }
+        // a treat left lying (the laser or a pet came first): once it is free again, it goes back for it
+        LaunchedEffect(treatX, laser, petting, rig.busy) {
+            val x = treatX ?: return@LaunchedEffect
+            delay(400) // lets a reach that just went idle finish first
+            if (laser == null && !petting && !rig.busy && reaching?.isActive != true) go { eat(x) }
         }
         val catRect = { Rect(catX + rig["bx"] * k, ground - 15.5f * k, catX + rig["bx"] * k + 30 * k, ground + 0.5f * k) }
 
@@ -198,6 +225,13 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
                 }
                 val j = js
                 when {
+                    up != null && j != null && lampRect.inflate(2 * k).contains(down.position) -> lamp = !lamp
+                    up != null && j != null && postRect.inflate(2 * k).contains(down.position) -> go { // it sharpens its claws; the marks fade over minutes
+                        reach(postRect.center.x, postRect.width / 2, "trot", { j.call("placeScratch") }, 500) { marks = 1f }
+                    }
+                    up != null && j != null && basketRect.inflate(2 * k).contains(down.position) -> go { // it trots over and looks in, ears down
+                        reach(basketRect.center.x, 13 * k, "trot", { """[{"d":200,"hy":1.5,"lookY":1,"earL":-15,"earR":15,"eyes":"half","h":900},{"d":200,"hy":0,"lookY":0,"earL":0,"earR":0,"eyes":"open"}]""" })
+                    }
                     up != null -> if (onCat && j != null && !rig.busy) go { // a boop, where it lies
                         rig.stay = true
                         rig.play(JSONObject(j.call("catSpecial", "boop", (catX / k).toInt())).getJSONArray("s")) { null }
@@ -230,13 +264,13 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
                 }
             }
         }) {
-            room(w, h, floorY, kind, day, month, hour)
+            room(w, h, floorY, ground, kind, day, month, hour)
             if (flash > 0f) drawRect(Color.White, alpha = flash * 0.6f, size = Size(w, floorY))
+            lampAt(lampRect, k, lamp, !day)
+            basketAt(basketRect, k)
+            postAt(postRect, k, marks)
+            if (!day && !lamp) drawRect(Color(0xFF0C0806), alpha = 0.4f, size = Size(w, h)) // the lamp off after dark: the room goes dim
             // the treat on the floor, about a fish long
-            treatX?.let { x -> props[treatKind]?.let { l ->
-                val s = (if (treatKind == "lollipop") 2f else 3f) * k
-                translate(x, ground - 1.5f * k + treatY.value) { rotate(if (treatKind == "lollipop") -100f else 0f, Offset.Zero) { scale(s, s, Offset.Zero) { drawProp(l, 0f, 0f, 0f, 1f, 1f, 1f) } } }
-            } }
             look0?.let { lk ->
                 translate(catX, ground - 15.5f * k) { scale(k, k, Offset.Zero) {
                     try { drawCat(rig, lk, p["shadow"], 0f) } catch (e: Exception) { android.util.Log.e("crema-cat", "place", e) }
@@ -244,6 +278,11 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
                     drawProp(props[rig.p2], rig["p2x"], rig["p2y"], rig["p2r"], rig["p2s"], rig["p2f"], rig["p2o"])
                 } }
             }
+            // in front of the cat (the free floor is little wider than it): it lands on the boards before it
+            treatX?.let { x -> props[treatKind]?.let { l ->
+                val s = (if (treatKind == "lollipop") 2f else 3f) * k
+                translate(x, ground + 0.5f * k + treatY.value) { rotate(if (treatKind == "lollipop") -100f else 0f, Offset.Zero) { scale(s, s, Offset.Zero) { drawProp(l, 0f, 0f, 0f, 1f, 1f, 1f) } } }
+            } }
             laser?.let { at ->
                 drawCircle(Color(0x66FF3B30), 10.dp.toPx(), at)
                 drawCircle(Color(0xFFFF3B30), 7.dp.toPx(), at)
@@ -277,7 +316,7 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
 // or moon, stars, clouds, two hills, snow, fog, rain on the glass) in its frame and glazing bars, the sill, the plank
 // floor and skirting with the mouse hole, a sun patch that moves with the hour, and the season's rug. Fixed colours,
 // as the laptop's: the room keeps its own wood and plaster in every look.
-private fun DrawScope.room(w: Float, h: Float, floorY: Float, kind: String, day: Boolean, month: Int, hour: Float) {
+private fun DrawScope.room(w: Float, h: Float, floorY: Float, ground: Float, kind: String, day: Boolean, month: Int, hour: Float) {
     fun c(hex: Long) = Color(hex)
     val grey = kind in listOf("cloudy", "fog", "drizzle", "rain", "snow", "storm")
     val wet = kind in listOf("drizzle", "rain", "storm")
@@ -285,10 +324,10 @@ private fun DrawScope.room(w: Float, h: Float, floorY: Float, kind: String, day:
     val wood = if (day) c(0xFF9A6433) else c(0xFF5C3A20)
     val woodDark = if (day) c(0xFF7A4A24) else c(0xFF3E2715)
     drawRect(wall, size = Size(w, floorY))
-    val wains = h * 0.11f
+    val wains = h * 0.08f
     drawRect(woodDark, Offset(0f, floorY - wains), Size(w, wains), alpha = 0.55f)
     // the window: most of the wall's width, from under the signs to above the wainscot
-    val px = w * 0.14f; val py = h * 0.17f; val pw = w * 0.72f; val ph = floorY - wains - py - 30f
+    val px = w * 0.2f; val py = h * 0.13f; val pw = w * 0.6f; val ph = h * 0.3f // a third of the height, under the signs
     clipRect(px, py, px + pw, py + ph) {
         drawRect(Brush.verticalGradient(listOf(
             if (day) (if (grey) c(0xFF9AA7AD) else c(0xFF7FB3D8)) else (if (grey) c(0xFF232A33) else c(0xFF141C33)),
@@ -329,19 +368,51 @@ private fun DrawScope.room(w: Float, h: Float, floorY: Float, kind: String, day:
     drawRect(wood, Offset(0f, floorY), Size(w, h - floorY))
     for (i in 0 until 6) drawRect(woodDark, Offset(0f, floorY + (h - floorY) * (i / 6f).pow(1.4f)), Size(w, 2 * density), alpha = 0.6f)
     drawRect(woodDark, Offset(0f, floorY - 6 * density), Size(w, 8 * density))
-    val hw = h * 0.03f; val hh = h * 0.035f; val hx = w * 0.07f
+    val hw = h * 0.03f; val hh = h * 0.035f; val hx = w * 0.3f
     drawPath(Path().apply { moveTo(hx - hw / 2, floorY + 2); lineTo(hx - hw / 2, floorY + 2 - hh + hw / 2)
         arcTo(Rect(hx - hw / 2, floorY + 2 - hh, hx + hw / 2, floorY + 2 - hh + hw), 180f, 180f, false); lineTo(hx + hw / 2, floorY + 2); close() }, c(0xFF1E140E))
     // the sun through the window, sliding right to left with the day
     if (day && kind in listOf("clear", "partly")) {
         val sx = px + pw * (0.85f - 0.7f * ((hour - 7) / 12).coerceIn(0f, 1f)); val sw = pw * 0.32f
-        val top = floorY + 4; val low = floorY + (h - floorY) * 0.75f
+        val top = floorY + 4; val low = floorY + (h - floorY) * 0.5f
         drawPath(Path().apply { moveTo(sx - sw / 2, top); lineTo(sx + sw / 2, top); lineTo(sx + sw * 0.7f, low); lineTo(sx - sw * 0.7f, low); close() }, c(0xFFFFF3C8), alpha = 0.3f)
     }
     // the rug: winter berry, spring sage, summer sea, autumn pumpkin
     val rug = when { month == 11 || month < 2 -> c(0xFF9E2F36) to c(0xFFF1E6D4); month < 5 -> c(0xFF7D9A6A) to c(0xFFEFE2B8)
         month < 8 -> c(0xFF4F86A8) to c(0xFFF3DCB4); else -> c(0xFFC0652B) to c(0xFFE8C890) }
-    val rx = w * 0.12f; val ry = floorY + (h - floorY) * 0.22f; val rw = w * 0.76f; val rh = (h - floorY) * 0.5f
+    val rh = (h - floorY) * 0.28f; val rx = w * 0.25f; val ry = ground - rh * 0.55f; val rw = w * 0.5f // under the cat, clear of the basket and post
     drawRoundRect(rug.first, Offset(rx, ry), Size(rw, rh), CornerRadius(rh / 2), alpha = 0.8f)
     drawRoundRect(rug.second, Offset(rx + 3 * density, ry + 3 * density), Size(rw - 6 * density, rh - 6 * density), CornerRadius(rh / 2), style = Stroke(6 * density), alpha = 0.8f)
+}
+
+// Lamp.qml: a standing lamp, 16 x 62 cat units; lit after dark, a warm pool of light round its shade
+private fun DrawScope.lampAt(r: Rect, k: Float, on: Boolean, dark: Boolean) {
+    val cx = r.center.x
+    if (on && dark) drawCircle(Color(0xFFFFD58A), 23 * k, Offset(cx, r.top + 15 * k), alpha = 0.16f)
+    drawRect(Color(0xFF3A2A1E), Offset(cx - 0.6f * k, r.top + 10 * k), Size(1.2f * k, r.height - 12 * k))
+    drawRoundRect(Color(0xFF3A2A1E), Offset(cx - 5 * k, r.bottom - 2 * k), Size(10 * k, 2 * k), CornerRadius(k))
+    drawPath(Path().apply { moveTo(r.left + 4 * k, r.top); lineTo(r.left + 12 * k, r.top); lineTo(r.left + 16 * k, r.top + 12 * k); lineTo(r.left, r.top + 12 * k); close() },
+        if (on) Color(0xFFF4D8A0) else Color(0xFFC9B291))
+}
+// ToyBox.qml: the woven basket, 26 x 15 units, a tapered body, its weave and a rolled rim
+private fun DrawScope.basketAt(r: Rect, k: Float) = translate(r.left, r.top) {
+    val line = Color(0xFF6E4A28)
+    val body = Path().apply { moveTo(1 * k, 3 * k); lineTo(25 * k, 3 * k); lineTo(22.5f * k, 15 * k); lineTo(3.5f * k, 15 * k); close() }
+    drawPath(body, Color(0xFFB98A52)); drawPath(body, line, style = Stroke(0.6f * k))
+    val weave = Color(0xFF8A6236)
+    for (y in listOf(6.5f, 9.5f, 12.5f)) { val t = (y - 3) / 12; drawLine(weave, Offset((1 + 2.5f * t) * k, y * k), Offset((25 - 2.5f * t) * k, y * k), 0.5f * k) }
+    for (x in 5..21 step 4) drawLine(weave, Offset(x * k, 4 * k), Offset((13 + (x - 13) * 0.88f) * k, 14.5f * k), 0.5f * k)
+    drawRoundRect(Color(0xFFD1A468), Offset(0.5f * k, 1.4f * k), Size(25 * k, 3 * k), CornerRadius(1.5f * k))
+    drawRoundRect(line, Offset(0.5f * k, 1.4f * k), Size(25 * k, 3 * k), CornerRadius(1.5f * k), style = Stroke(0.6f * k))
+}
+// Post.qml: the scratching post, 14 x 44 units, rope-wound, with claw marks that fade
+private fun DrawScope.postAt(r: Rect, k: Float, marks: Float) {
+    val wood = Color(0xFFB98D66)
+    drawRoundRect(wood, Offset(r.left, r.top), Size(r.width, 3 * k), CornerRadius(k))
+    val rx = r.center.x - 3 * k; val ry = r.top + 3 * k; val rh = r.height - 6 * k
+    drawRect(Color(0xFFD9B886), Offset(rx, ry), Size(6 * k, rh))
+    var y = 0f; while (y < rh) { drawRect(Color(0xFFA9875A), Offset(rx, ry + y), Size(6 * k, 0.5f * k)); y += 2 * k }
+    if (marks > 0f) for (i in 0 until 3) rotate(8f, Offset(rx + (1.4f + i * 1.4f) * k, ry + rh * 0.35f + 4 * k)) {
+        drawRect(Color(0xFF6B4A2C), Offset(rx + (1.4f + i * 1.4f) * k, ry + rh * 0.35f), Size(0.4f * k, 8 * k), alpha = marks * 0.8f) }
+    drawRoundRect(wood, Offset(r.left, r.bottom - 3 * k), Size(r.width, 3 * k), CornerRadius(k))
 }

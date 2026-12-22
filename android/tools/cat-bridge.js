@@ -16,16 +16,18 @@ function catSkins() {
     return JSON.stringify(S.list.map(s => ({ id: s.id, name: s.name, tier: s.tier })));
 }
 // ctx: { month, hour, weather, cold, hot, day, moon, flat, music }; recent: the last 15 move names; lookMoves: the skin's own
-function catPick(ctxJson, recentJson, lookMovesJson, room) {
+function catPick(ctxJson, recentJson, lookMovesJson, room, inPlace) { // inPlace: only moves that stay where it lies (the cat's place has no 60 units to roam)
     var ctx = JSON.parse(ctxJson), recent = JSON.parse(recentJson), own = JSON.parse(lookMovesJson);
     ctx.at = {};
     ctx.moon = M.fullMoon(new Date());
-    var fresh = m => m && !recent.includes(m.n) && fits(m);
+    var stays = m => typeof m.s !== "function" && m.s.every(s => s.bx === undefined || Math.abs(s.bx) <= 4);
+    var fresh = m => m && !recent.includes(m.n) && fits(m) && (!inPlace || stays(m));
     var mine = own.map(n => M.extra[n]).filter(fresh);
     var now = M.moments.filter(m => fresh(m) && m.when(ctx));
     var x = Math.random();
     var pool = now.length && Math.random() < 0.25 ? now : x < 0.3 && mine.length ? mine
         : (Math.random() < 0.6 ? M.big : M.moves).filter(m => fresh(m) && (!m.when || m.when(ctx)));
+    if (!pool.length) pool = M.moves.filter(m => fresh(m) && (!m.when || m.when(ctx))); // the big ones all roam
     var m = pool[Math.floor(Math.random() * pool.length)];
     return JSON.stringify({ n: m.n, s: stepsOf(m, room) });
 }
@@ -103,4 +105,8 @@ function placeTreat() {
     var chew = M.R(3, [{ d: 120, mouth: 0.5 }, { d: 120, mouth: 0 }]);
     return JSON.stringify([{ d: 200, hy: 1.5, lookY: 1, eyes: "half" }].concat(chew, [{ d: 200, hy: 0, lookY: 0, eyes: "happy", h: 400 }], M.heart("p1")));
 }
-function placePounce(dir, wig) { return JSON.stringify((wig ? M.wig(0) : []).concat(M.pounce(dir * 3))); }
+function placePounce(by, wig) { return JSON.stringify((wig ? M.wig(0) : []).concat(M.pounce(by))); } // lands by units on: the mouth on the dot
+function placeScratch() {
+    return JSON.stringify([{ d: 200, stand: 1, rot: 18, by: -3, hy: -2, lookY: -1, eyes: "squint" }]
+        .concat(M.R(5, [{ d: 0, pawO: 1, reach: 10 }, { d: 120, paw: 160 }, { d: 120, paw: 120 }]), [{ d: 0, pawO: 0 }, { d: 200, stand: 0, rot: 0, by: 0, hy: 0, lookY: 0, eyes: "happy", h: 400 }]));
+}

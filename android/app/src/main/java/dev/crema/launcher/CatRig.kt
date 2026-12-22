@@ -113,9 +113,9 @@ class CatRig(private val scope: CoroutineScope) {
 
     private suspend fun settle(walkHome: suspend () -> JSONArray?) {
         if (!stay && abs(this["bx"]) > 3) walkHome()?.let { run(it) }
-        if (this["stand"] > 0.5)
+        if (this["stand"] > 0.5 && !stay) // as CafeCat: a stay move ends where it is, standing if it stood
             run(JSONArray("""[{"d":240,"rot":-5,"hy":0.4,"stride":0,"gait":0,"tail":0},{"d":320,"stand":0,"rot":0,"by":0,"hy":0,"tailUp":0,"sy":0.97},{"d":260,"sy":1,"h":120}]"""))
-        for (k in rest.keys()) if (k != "p1" && k != "p2" && !(stay && k == "bx")) set(k, rest.get(k), 280)
+        for (k in rest.keys()) if (k != "p1" && k != "p2" && !(stay && (k == "bx" || k == "face"))) set(k, rest.get(k), 280)
         delay(300)
         p1 = ""
         p2 = ""

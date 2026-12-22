@@ -299,7 +299,7 @@ Item {
         linear = false;
         curve = root.pose;
         for (const k in M.rest)
-            if (k !== "p1" && k !== "p2" && !(stay && k === "bx"))
+            if (k !== "p1" && k !== "p2" && !(stay && (k === "bx" || k === "face")))
                 root[k] = M.rest[k];
         settler.restart();
     }

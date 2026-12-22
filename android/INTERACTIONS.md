@@ -48,7 +48,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 
 | Interaction | Expected | Emulator | Pixel |
 |---|---|---|---|
-| Home's long-press → The cat's place; Treat; hold the floor and move; Close; the drawer's search "cat"; Back | the room opens with the cat on its rug and the window's sky; the treat drops and the cat runs to it and eats it; a red dot follows the finger and the cat chases it; Close and Back zoom it shut; the search row opens it with the keyboard put away (`catsPlaceOpensPlaysAndCloses`, shots place, place-treat, place-laser) | pass | — |
+| Home's long-press → The cat's place; Treat; hold the floor and move; tap the post, the basket, the lamp; Close; the drawer's search "cat"; Back | the room opens with the cat on its rug and the window's sky; the treat drops and the cat runs to it and eats it; a red dot follows the finger and the cat runs to it, faces it wide-eyed and pounces onto it; a treat the laser interrupted is eaten after; it scratches the post (marks), looks in the basket, the lamp toggles; Close and Back zoom it shut; the search row opens it with the keyboard put away (`catsPlaceOpensPlaysAndCloses`, shots place, place-toss, place-treat, place-laser, place-after, place-scratch on a held clock) | pass | — |
 
 ## Widgets
 
