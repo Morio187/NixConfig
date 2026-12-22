@@ -5,6 +5,28 @@
 // Fields: the newer write wins; equal times go to the larger device id, so every device agrees.
 // Counters: each device writes only its own share (which may go down, e.g. beans spent), raising s each
 // time; the copy with the larger s wins. The value is the sum of all shares (see total()).
+// Map counters (v2): the share is { n: { key: number }, s }, one counter for a whole map of counts (owned skins,
+// stats); the value of a key is the sum of the shares' n[key] (see sums()). Same merge rule, so one entry per map.
+// Joined fields (v2): both copies are kept, whichever is newer (see join()):
+//   FIRST  a map of dates: per key the earlier one
+//   MOST   a map of high marks (club.json:stats.max): per key the larger one
+//   ALL    a list that only grows (things bought, skins worn): every entry of both, sorted
+var FIRST = /:(gotOn|found)$/, MOST = /\.max$/, ALL = /:(worn|accs|furniture|themes|told)$/;
+
+function newer(x, y) { return y.t > x.t || (y.t === x.t && y.d > x.d); }
+
+function joined(id) { return FIRST.test(id) || MOST.test(id) || ALL.test(id); }
+
+function join(id, x, y) {
+  var w = newer(x, y) ? y : x, v = {}, k;
+  if (ALL.test(id)) {
+    x.v.concat(y.v).forEach(function (e) { v[e] = 1; });
+    return { v: Object.keys(v).sort(), t: w.t, d: w.d };
+  }
+  for (k in x.v) v[k] = x.v[k];
+  for (k in y.v) if (!(k in v) || (MOST.test(id) ? y.v[k] > v[k] : y.v[k] < v[k])) v[k] = y.v[k];
+  return { v: v, t: w.t, d: w.d };
+}
 
 function merge(a, b) {
   var out = { fields: {}, counters: {} };
@@ -13,7 +35,9 @@ function merge(a, b) {
   for (k in fa) out.fields[k] = fa[k];
   for (k in fb) {
     var x = out.fields[k], y = fb[k];
-    if (!x || y.t > x.t || (y.t === x.t && y.d > x.d)) out.fields[k] = y;
+    if (!x) out.fields[k] = y;
+    else if (joined(k)) out.fields[k] = join(k, x, y);
+    else if (newer(x, y)) out.fields[k] = y;
   }
   var ca = (a && a.counters) || {}, cb = (b && b.counters) || {};
   var keys = {};
@@ -22,7 +46,8 @@ function merge(a, b) {
   for (k in keys) {
     var m = {}, da = ca[k] || {}, db = cb[k] || {}, dev;
     for (dev in da) m[dev] = da[dev];
-    for (dev in db) if (!(dev in m) || db[dev].s > m[dev].s) m[dev] = db[dev];
+    // equal s but different n (the same migration made twice from different copies): the same pick on both sides
+    for (dev in db) if (!(dev in m) || db[dev].s > m[dev].s || (db[dev].s === m[dev].s && JSON.stringify(db[dev].n) > JSON.stringify(m[dev].n))) m[dev] = db[dev];
     out.counters[k] = m;
   }
   return out;
@@ -52,4 +77,29 @@ function total(doc, key) {
   return s;
 }
 
-if (typeof module !== "undefined") module.exports = { merge: merge, setField: setField, bump: bump, setTotal: setTotal, total: total };
+// map counters: add `by` ({ key: number }) to this device's share, one write
+function bumpMap(doc, id, device, by) {
+  var c = doc.counters[id] || (doc.counters[id] = {}), e = c[device] || { n: {}, s: 0 }, n = {}, k, any = false;
+  for (k in e.n) n[k] = e.n[k];
+  for (k in by) { n[k] = (n[k] || 0) + by[k]; any = true; }
+  if (any) c[device] = { n: n, s: e.s + 1 };
+  return doc;
+}
+
+// every key's sum over the devices, as stored (may be 0 or below when keys were sold on two devices at once)
+function sums(doc, id) {
+  var c = doc.counters[id] || {}, out = {}, dev, k;
+  for (dev in c) for (k in c[dev].n) out[k] = (out[k] || 0) + c[dev].n[k];
+  return out;
+}
+
+// what a file should hold: the sums above 0 (a zero or negative count means the thing is gone), and the map's
+// high marks (the field <id>.max), which don't add up
+function totals(doc, id) {
+  var all = sums(doc, id), max = doc.fields[id + ".max"], out = {}, k;
+  for (k in all) if (all[k] > 0) out[k] = all[k];
+  if (max) for (k in max.v) out[k] = max.v[k];
+  return out;
+}
+
+if (typeof module !== "undefined") module.exports = { merge: merge, setField: setField, bump: bump, setTotal: setTotal, total: total, joined: joined, join: join, bumpMap: bumpMap, sums: sums, totals: totals };

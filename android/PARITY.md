@@ -87,7 +87,7 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Club, wardrobe, tins, quests | partial (emu) | home's long-press menu (Café club) and the drawer's search open the Café club: profile (level, title, XP, beans, tins, the cat's level and mood), the collection by tier (a tap wears the skin here and on the laptop, through sync) and the achievements with progress, all computed by the laptop's Club.js and Skins.js (statsOf is shared). Buying and opening tins, trade, sell, roast, wish, accessories, sets, quests, letters, gifts, themes and the back room: still the laptop's |
 | Launcher signs (sums, conversions, settings by name) | not built | |
 | Sounds | partial | only the purr is wired |
-| Sync with the laptop (E2E) | seen (emu) | the look and skin both ways, the cat's name from the laptop; 555 ms laptop → phone on the live server |
+| Sync with the laptop (E2E) | seen (emu) | the look and skin both ways, the cat's name from the laptop; 555 ms laptop → phone on the live server; a look picked offline outlives a killed app and goes out on the next start; counters add up across devices (sync v2) |
 | Pairing | seen (emu) | Home settings → Pair: the sheet's own camera reads the laptop's QR (CameraX + ZXing, no Play services); pasting the text still works; a code naming a non-HTTPS server is refused; Back closes it. A real scan is still to be seen on the Pixel |
 
 ## Performance (the Pixel, 22 Dec 01:20)

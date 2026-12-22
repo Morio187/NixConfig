@@ -3,7 +3,12 @@ package dev.crema.launcher
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -72,7 +77,7 @@ object Sync {
         val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, keystoreKey()) }
         val wrapped = c.iv + c.doFinal(s)
         prefs(ctx).edit().putString("secret", java.util.Base64.getEncoder().encodeToString(wrapped)).putString("base", o.optString("u", BASE).ifEmpty { BASE })
-            .putLong("version", 0).putString("device", "phone-" + java.util.UUID.randomUUID().toString().take(8)).apply()
+            .putLong("version", 0).putBoolean("dirty", false).putString("device", "phone-" + java.util.UUID.randomUUID().toString().take(8)).apply()
         docFile(ctx).delete()
         return true
     }
@@ -105,39 +110,83 @@ object Sync {
     private fun url(ctx: Context, k: Keys, end: String) = "${prefs(ctx).getString("base", BASE)}/v1/${k.vault}/$end"
     private fun call(r: Request.Builder, k: Keys): Response = http.newCall(r.header("Authorization", "Bearer ${k.token}").build()).execute()
 
+    // ---- the phone's copy: the doc, the server version it was last in step with, and whether it holds a change the server
+    // doesn't. A change is saved here before it is sent, so a lost connection or a closed app only delays it ----
+    interface Copy { var doc: String; var version: Long; var dirty: Boolean }
+    private class Kept(val ctx: Context) : Copy {
+        override var doc: String
+            get() = doc(ctx) ?: EMPTY
+            set(v) { val t = File(ctx.filesDir, "sync-doc.tmp"); t.writeText(v); check(t.renameTo(docFile(ctx))) { "sync doc not saved" } }
+        override var version: Long
+            get() = prefs(ctx).getLong("version", 0)
+            set(v) { prefs(ctx).edit().putLong("version", v).commit() }
+        override var dirty: Boolean
+            get() = prefs(ctx).getBoolean("dirty", false)
+            set(v) { prefs(ctx).edit().putBoolean("dirty", v).commit() }
+    }
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO) // outlives a home screen: a look switch re-creates it
+    private val net = Mutex() // one exchange with the server at a time
+    private val copy = Mutex() // held only while the doc is read and written, so a pick never waits for the network
+
+    // the doc with one field set, or null when it already says so (no version bump, no ping round to every device)
+    fun set(doc: String, id: String, valueJson: String, device: String, now: Long): String? {
+        val o = JSONObject(doc); val v = JSONObject("{\"v\":$valueJson}").get("v")
+        if (o.getJSONObject("fields").optJSONObject(id)?.opt("v")?.toString() == v.toString()) return null
+        o.getJSONObject("fields").put(id, JSONObject().put("v", v).put("t", now).put("d", device))
+        return o.toString()
+    }
+
+    // send what the server doesn't have. A 409 means the laptop wrote first: merge and try again. Anything else leaves
+    // the copy dirty, and the next pull sends it
+    suspend fun send(c: Copy, put: suspend (doc: String, version: Long) -> Pair<Int, String>, merge: suspend (mine: String, blob: String) -> String?) {
+        repeat(4) {
+            val (doc, version) = copy.withLock { if (!c.dirty) return; c.doc to c.version }
+            val (code, body) = put(doc, version)
+            if (code != 200 && code != 409) return
+            val o = JSONObject(body)
+            copy.withLock {
+                if (code == 200) { if (c.doc == doc) c.dirty = false } // changed meanwhile: once more
+                else if (!o.isNull("blob")) c.doc = merge(c.doc, o.getString("blob")) ?: return
+                c.version = o.getLong("version")
+            }
+        }
+    }
+    private suspend fun send(ctx: Context, k: Keys, js: CatJs?) = send(Kept(ctx), { doc, version ->
+        val body = seal(k.key, doc).toRequestBody("text/plain".toMediaType()) // the body is the sealed blob itself (worker.js)
+        call(Request.Builder().url(url(ctx, k, "state")).put(body).header("If-Match", version.toString()), k).use { it.code to it.body!!.string() }
+    }, { mine, blob -> (js ?: CatJs.open(ctx))?.call("syncMerge", mine, open(k.key, blob)) })
+
     // the laptop's state, merged into the phone's; returns what the phone should wear (WEARS ids → values), or null
     suspend fun pull(ctx: Context, js: CatJs): JSONObject? = withContext(Dispatchers.IO) {
         val k = secret(ctx)?.let { keys(it) } ?: return@withContext null
-        val o = call(Request.Builder().url(url(ctx, k, "state")), k).use { if (!it.isSuccessful) return@withContext null; JSONObject(it.body!!.string()) }
-        val local = docFile(ctx).takeIf { it.exists() }?.readText() ?: EMPTY
-        val merged = if (o.isNull("blob")) local else js.call("syncMerge", local, open(k.key, o.getString("blob")))
-        docFile(ctx).writeText(merged)
-        prefs(ctx).edit().putLong("version", o.optLong("version")).apply()
-        JSONObject(js.call("syncValues", merged, org.json.JSONArray(WEARS).toString()))
+        net.withLock {
+            val o = call(Request.Builder().url(url(ctx, k, "state")), k).use { if (!it.isSuccessful) return@withContext null; JSONObject(it.body!!.string()) }
+            val c = Kept(ctx)
+            copy.withLock {
+                if (!o.isNull("blob")) c.doc = js.call("syncMerge", c.doc, open(k.key, o.getString("blob")))
+                c.version = o.optLong("version")
+            }
+            try { send(ctx, k, js) } catch (e: java.io.IOException) { android.util.Log.w("crema-sync", "push", e) } // what came in still counts
+        }
+        // read last: a look picked while the server answered stays on
+        val f = copy.withLock { JSONObject(Kept(ctx).doc) }.getJSONObject("fields")
+        JSONObject().also { w -> WEARS.forEach { id -> f.optJSONObject(id)?.let { w.put(id, it.get("v")) } } }
     }
 
-    // the phone changed one of its own: set it, seal, and write; a 409 means the laptop wrote first, so merge and retry
-    suspend fun push(ctx: Context, js: CatJs, id: String, valueJson: String) = withContext(Dispatchers.IO) {
-        val k = secret(ctx)?.let { keys(it) } ?: return@withContext
-        val device = prefs(ctx).getString("device", "phone")!!
-        val local = docFile(ctx).takeIf { it.exists() }?.readText() ?: EMPTY
-        // nothing to write when the doc already says so: no version bump, no ping round to every device
-        val now = JSONObject(js.call("syncValues", local, org.json.JSONArray(listOf(id)).toString())).opt(id)
-        if (now != null && now.toString() == JSONObject("{\"v\":$valueJson}").get("v").toString()) return@withContext
-        var doc = js.call("syncSet", local, id, valueJson, device, System.currentTimeMillis())
-        repeat(4) {
-            val body = seal(k.key, doc).toRequestBody("text/plain".toMediaType()) // the body is the sealed blob itself (worker.js)
-            call(Request.Builder().url(url(ctx, k, "state")).put(body).header("If-Match", prefs(ctx).getLong("version", 0).toString()), k).use { r ->
-                val o = JSONObject(r.body!!.string())
-                when (r.code) {
-                    200 -> { docFile(ctx).writeText(doc); prefs(ctx).edit().putLong("version", o.getLong("version")).apply(); return@withContext }
-                    409 -> {
-                        if (!o.isNull("blob")) doc = js.call("syncMerge", doc, open(k.key, o.getString("blob")))
-                        prefs(ctx).edit().putLong("version", o.getLong("version")).apply()
-                    }
-                    else -> return@withContext
+    // the phone changed one of its own
+    fun push(ctx: Context, id: String, valueJson: String) {
+        val app = ctx.applicationContext
+        scope.launch {
+            try {
+                val k = secret(app)?.let { keys(it) } ?: return@launch
+                val c = Kept(app)
+                copy.withLock {
+                    val doc = set(c.doc, id, valueJson, prefs(app).getString("device", "phone")!!, System.currentTimeMillis()) ?: return@launch
+                    c.dirty = true // first: a save cut short then sends an unchanged doc, never keeps a change to itself
+                    c.doc = doc
                 }
-            }
+                net.withLock { send(app, k, null) }
+            } catch (e: Exception) { android.util.Log.w("crema-sync", "push", e) }
         }
     }
 

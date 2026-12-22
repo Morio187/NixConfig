@@ -218,7 +218,7 @@ fun Home(apps: LauncherApps) {
     }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     // the phone's own change goes to the laptop: the look picked here
-    fun pushLook(id: String) { if (Sync.paired(ctx)) scope.launch { CatJs.open(ctx)?.let { js -> try { Sync.push(ctx, js, "prefs.json:cafeTheme", org.json.JSONObject.quote(id)) } catch (e: Exception) { android.util.Log.w("crema-sync", "push", e) } } } }
+    fun pushLook(id: String) { Sync.push(ctx, "prefs.json:cafeTheme", org.json.JSONObject.quote(id)) }
     // a look asked for by intent is a pick too; taken once, or a re-created home would pick it again
     LaunchedEffect(lookAsked.value) { lookAsked.value?.let { lookId = it; pushLook(it); lookAsked.value = null } }
     // the look's wallpaper (tools/walls.js) behind home and lock, again when day turns to night
@@ -672,10 +672,8 @@ fun Home(apps: LauncherApps) {
             club?.let { c -> ClubSheet(look, p, c) { id ->
                 // worn here and on the laptop: the wardrobe's own fields, through sync (a plain copy: the shiny is picked there)
                 skinId = id; prefs(ctx).edit().putString("skin", id).apply()
+                Sync.push(ctx, "wardrobe.json:equipped", org.json.JSONObject.quote(id)); Sync.push(ctx, "wardrobe.json:equippedShiny", "false")
                 scope.launch {
-                    CatJs.open(ctx)?.let { js -> try {
-                        Sync.push(ctx, js, "wardrobe.json:equipped", org.json.JSONObject.quote(id)); Sync.push(ctx, js, "wardrobe.json:equippedShiny", "false")
-                    } catch (e: Exception) { android.util.Log.w("crema-sync", "push", e) } }
                     club = ClubView.of(ctx)?.let { v -> if (v.equipped == id) v else ClubView(v.o.put("equipped", id)) } // offline: shown worn all the same
                 }
             } }

@@ -52,25 +52,18 @@ function catCheck() {
 function syncMerge(a, b) {
     return JSON.stringify(Merge.merge(JSON.parse(a), JSON.parse(b)));
 }
-function syncSet(doc, key, valueJson, device, now) {
-    return JSON.stringify(Merge.setField(JSON.parse(doc), key, JSON.parse(valueJson), device, now));
-}
-// the values the phone wears: { id: value } for the fields asked for (counters: their totals)
-function syncValues(doc, idsJson) {
-    var d = JSON.parse(doc), out = {};
-    JSON.parse(idsJson).forEach(function (id) {
-        if (d.counters[id]) out[id] = Merge.total(d, id);
-        else if (d.fields[id]) out[id] = d.fields[id].v;
-    });
-    return JSON.stringify(out);
-}
 
 // ---- the café club, read from the synced doc (club.json and wardrobe.json as the laptop keeps them) ----
-// a file's keys as the laptop's file has them: fields, and counters as their totals (merge.js)
+// a file's keys as the laptop's file has them: fields, counters as their totals, and map counters with their high
+// marks (the field <id>.max) folded in (merge.js)
 function fileOf(d, f) {
     var o = {};
-    Object.keys(d.fields).forEach(function (id) { if (id.indexOf(f + ":") === 0) o[id.slice(f.length + 1)] = d.fields[id].v; });
-    Object.keys(d.counters).forEach(function (id) { if (id.indexOf(f + ":") === 0) o[id.slice(f.length + 1)] = Merge.total(d, id); });
+    Object.keys(d.fields).forEach(function (id) { if (id.indexOf(f + ":") === 0 && !/\.max$/.test(id)) o[id.slice(f.length + 1)] = d.fields[id].v; });
+    Object.keys(d.counters).forEach(function (id) {
+        if (id.indexOf(f + ":") !== 0) return;
+        var map = Object.values(d.counters[id]).some(function (e) { return typeof e.n === "object"; });
+        o[id.slice(f.length + 1)] = map ? Merge.totals(d, id) : Merge.total(d, id);
+    });
     return o;
 }
 // what the club sheet shows; null until the laptop's club has synced. The rules are Club.js and Skins.js, as on the laptop
