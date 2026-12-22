@@ -40,6 +40,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- an app asks to pin a shortcut on home: crema, as the default home, confirms it (Shortcuts.kt) -->
+        <activity
+            android:name=".ConfirmPin"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT" />
+            </intent-filter>
+        </activity>
         <!-- notification dots: which apps have a notification up (the user grants access once) -->
         <service
             android:name=".Dots"

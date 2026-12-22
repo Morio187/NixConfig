@@ -30,6 +30,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Imported 7-page layout, folder open, back, home | no crash, no safe mode (`rehearse.sh`) | pass | — |
 | A folder on page 1: tap, rename with the keyboard, hold an app → Take out, Back; an app let go on a place's edge; an app let go on another app's middle | it opens; Done keeps the name and hides the keyboard; the app goes onto home and the folder keeps two; Back closes it; the edge moves the app (no folder); the middle makes a folder of the two (`foldersOpenRenameTakeOutAndMerge`) | pass | — |
 | Hold a folder; carry it onto an app's middle; open it and carry an app out onto another app | the folder's menu (Open, Remove from home); the folder takes that place (folders don't nest); the folder fades behind the finger, the two apps make a folder, and the one app left stands alone where the folder was (`foldersCarryAndAppsLeaveThem`) | pass | — |
+| An app asks to pin a shortcut; hold a shortcut in an app's menu; tap the pinned one; hold it, Remove from home | crema (as home) shows the look's Add to home screen sheet with the shortcut and Cancel / Add to home; the shortcut lands on the last page with its app's badge, as does one held in the menu; a tap opens it; removed, the system unpins it (`pinnedShortcutsConfirmAndFromTheMenu`, proof q18/shortcuts.webp; the sheet has no drag to place: the system drag reaches home behind the sheet without events) | pass | — |
 
 ## Widgets
 
@@ -82,5 +83,5 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 
 ## Still to automate
 
-Scrolling a long folder, drag and drop (to another page, edge flip, new page), a widget carried to another page, the app menu and its shortcuts, a contact result
+Scrolling a long folder, drag and drop (to another page, edge flip, new page), a widget carried to another page, a contact result
 (needs the permission dialog), pairing, the cat, rotation. Settings, QR pairing, the cat's place and club/wardrobe/tins: n/a until built.

@@ -9,6 +9,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -41,6 +45,7 @@ private fun shortcutsOf(apps: LauncherApps, app: LauncherActivityInfo): List<Sho
     } catch (_: SecurityException) { emptyList() }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun AppMenu(open: Boolean, app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, pinned: Boolean, onPin: () -> Unit,
             extra: List<Pair<String, () -> Unit>> = emptyList(), close: () -> Unit) {
@@ -65,17 +70,17 @@ fun AppMenu(open: Boolean, app: LauncherActivityInfo, apps: LauncherApps, look: 
         .background(p.raised, RoundedCornerShape((10 * look.world.round).dp))
         .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), RoundedCornerShape((10 * look.world.round).dp)).padding(vertical = 6.dp)) {
         for (s in shortcuts) {
-            DropdownMenuItem(
-                text = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        val icon = remember(s) { apps.getShortcutIconDrawable(s, 0)?.toBitmap(72, 72)?.asImageBitmap() }
-                        if (icon != null) Image(icon, null, Modifier.size(22.dp)) else Spacer(Modifier.width(22.dp))
-                        Spacer(Modifier.width(12.dp))
-                        text((s.shortLabel ?: s.longLabel ?: "").toString())
-                    }
-                },
-                onClick = { close(); apps.startShortcut(s, null, null) },
-            )
+            // a tap opens it; a hold pins it on home (Shortcuts.kt), with the feel of a drop
+            val feel = androidx.compose.ui.platform.LocalHapticFeedback.current
+            Row(Modifier.fillMaxWidth().height(48.dp).combinedClickable(
+                    onClick = { close(); apps.startShortcut(s, null, null) },
+                    onLongClick = { Haptics.play(feel, androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm, "pin"); close(); Shortcuts.add(ctx, s) })
+                .padding(horizontal = 12.dp).testTag("shortcut-" + s.id), verticalAlignment = Alignment.CenterVertically) {
+                val icon = remember(s) { apps.getShortcutIconDrawable(s, 0)?.toBitmap(72, 72)?.asImageBitmap() }
+                if (icon != null) Image(icon, null, Modifier.size(22.dp)) else Spacer(Modifier.width(22.dp))
+                Spacer(Modifier.width(12.dp))
+                text((s.shortLabel ?: s.longLabel ?: "").toString())
+            }
         }
         if (shortcuts.isNotEmpty()) HorizontalDivider(color = p.inkFaint.copy(alpha = 0.3f), modifier = Modifier.padding(vertical = 4.dp))
         DropdownMenuItem(text = { text(if (pinned) "Remove from home" else "Add to home") }, onClick = { close(); onPin() })

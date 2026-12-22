@@ -9,6 +9,6 @@ $A shell dumpsys gfxinfo $P reset >/dev/null
 for i in 1 2 3 4 5 6 7 8 9 10; do swipe 640 2300 640 900 220; sleep 1.2; $A shell input keyevent KEYCODE_BACK; sleep 1.2; done
 echo "drawer: $(stats)"
 $A shell dumpsys gfxinfo $P reset >/dev/null
-for i in 1 2 3 4 5; do swipe 900 1500 150 1500 250; sleep 1; done; for i in 1 2 3 4 5; do swipe 300 1500 1100 1500 250; sleep 1; done
+for i in 1 2 3 4 5; do swipe 900 1500 150 1500 250; sleep 1; done; for i in 1 2 3 4 5; do swipe 150 1500 900 1500 250; sleep 1; done
 echo "pages: $(stats)"
 $A shell input keyevent KEYCODE_HOME

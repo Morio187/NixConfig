@@ -31,7 +31,7 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Themed icons | seen (emu) | one style per look: monochrome glyph, else foreground or alpha, in the look's ink |
 | Notification dots | seen (emu) | after the user grants notification access (home menu) |
 | App shortcuts (long-press) | seen (emu) | static, dynamic and pinned, plus add/remove, app info, uninstall |
-| Pin shortcuts and widgets from other apps | not built | ACTION_CONFIRM_PIN_SHORTCUT / APPWIDGET not handled |
+| Pin shortcuts and widgets from other apps | shortcuts seen (emu) | an app's pin request opens the look's Add to home screen sheet; a shortcut held in an app's menu pins too; pins land on the last page with the app's badge. No drag-to-place from the sheet (the Pixel has one); widget pin requests not handled |
 | Swipe down for the notification shade | not built | |
 | Double-tap to sleep | not built | needs an optional accessibility service |
 | Home settings page | not built | |

@@ -11,7 +11,7 @@ w0=$(win); $A shell input keyevent KEYCODE_BACK; sleep 1.5; [ "$(win)" = "$w0" ]
 # the grid band's hash (the clock and the cat move; the band does not): the next page stays composed, so no node goes away
 look() { $A exec-out screencap -p | $M - -crop 1280x900+0+800 rgb:- | md5sum; }
 h0=$(look); swipe 900 1500 150 1500 250; sleep 1.5; h1=$(look); [ "$h1" != "$h0" ] && r "swipe left to the next page" pass || r "swipe left to the next page" FAIL
-swipe 300 1500 1100 1500 250; sleep 1.5; [ "$(look)" != "$h1" ] && r "swipe right back" pass || r "swipe right back" FAIL
+swipe 150 1500 900 1500 250; sleep 1.5; [ "$(look)" != "$h1" ] && r "swipe right back" pass || r "swipe right back" FAIL
 tap 640 1000 700; sleep 1; if has "Looks"; then r "long-press empty home opens menu" pass; tap $(center Looks); sleep 1.2
   has "Wallpaper follows the look" && r "looks picker opens" pass || r "looks picker opens" FAIL
   swipe 640 2300 640 900 250; sleep 1.5; has "Wallpaper follows the look" && r "looks picker scrolls up" FAIL || r "looks picker scrolls up" pass

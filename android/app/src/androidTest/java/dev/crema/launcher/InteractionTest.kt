@@ -503,6 +503,62 @@ class InteractionTest {
 
     // folders as the Pixel's: open, rename with the keyboard, take an app out from its menu, back closes; an app dropped
     // on the middle of another makes a folder of the two, on the edge of a place it moves there
+    // pinned shortcuts, as on the Pixel: one an app asks to pin (the confirm sheet, Add to home), one held in an app's
+    // menu; both land on the last page with their app's badge; Remove gives the pin back to the system
+    @Test fun pinnedShortcutsConfirmAndFromTheMenu() {
+        val dev = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        val pagesBefore = prefs.getString("pages", null); val pinsBefore = prefs.getString("pins", null)
+        val sm = ctx.getSystemService(android.content.pm.ShortcutManager::class.java)
+        val dot = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888).also {
+            android.graphics.Canvas(it).drawCircle(48f, 48f, 36f, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.WHITE }) }
+        fun sc(id: String, label: String) = android.content.pm.ShortcutInfo.Builder(ctx, id).setShortLabel(label)
+            .setIcon(android.graphics.drawable.Icon.createWithBitmap(dot))
+            .setIntent(android.content.Intent(ctx, HomeActivity::class.java).setAction(android.content.Intent.ACTION_VIEW)).build()
+        fun pages() = prefs.getString("pages", "")!!
+        try {
+            dev.executeShellCommand("cmd package set-home-activity dev.crema.launcher/.HomeActivity") // only the default home may pin
+            sm.setDynamicShortcuts(listOf(sc("test-menu", "From menu")))
+            relaunch()
+            // asked by an app: the confirm sheet, then Add to home
+            assertTrue(sm.requestPinShortcut(sc("test-ask", "Asked"), null))
+            rule.waitUntil(5000) { rule.onAllNodesWithTag("confirm-pin", true).fetchSemanticsNodes().isNotEmpty() }
+            shot("shortcut-confirm")
+            rule.onNodeWithText("Add to home").performClick()
+            rule.waitUntil(5000) { pages().contains("test-ask") }
+            // held in crema's own menu (the drawer's crema tile)
+            openDrawer()
+            val tile = rule.onNode(hasText("crema") and hasAnyAncestor(hasTestTag("drawer-grid")), true)
+            tile.performTouchInput { down(center) }
+            rule.waitUntil(5000) { rule.onAllNodes(hasText("App info"), true).fetchSemanticsNodes().isNotEmpty() }
+            tile.performTouchInput { up() }
+            node("shortcut-test-menu").performTouchInput { down(center) }
+            rule.mainClock.advanceTimeBy(1000) // the hold, on compose's clock (a real sleep would not move it)
+            runCatching { node("shortcut-test-menu").performTouchInput { up() } } // the pin closed the menu under the finger
+            dev.pressBack(); rule.waitForIdle()
+            rule.waitUntil(5000) { pages().contains("test-menu") }
+            // both on the last page, each with its app's badge
+            node("pager").performTouchInput { repeat(14) { swipeLeft(startX = right * 0.8f, endX = left + width * 0.15f) } } // to the last page
+            rule.waitForIdle()
+            rule.onNodeWithText("Asked", useUnmergedTree = true).assertExists()
+            rule.onNodeWithText("From menu", useUnmergedTree = true).assertExists()
+            assertTrue(rule.onAllNodesWithTag("shortcut-badge", true).fetchSemanticsNodes().size >= 2)
+            shot("shortcuts")
+            // Remove from home: off the page, and the system's pin goes with it
+            val asked = rule.onNode(hasText("Asked") and hasAnyAncestor(hasTestTag("pager")), true) // crema's own menu lists it too
+            asked.performTouchInput { down(center) }
+            rule.waitUntil(5000) { rule.onAllNodes(hasText("Remove from home"), true).fetchSemanticsNodes().isNotEmpty() }
+            asked.performTouchInput { up() }
+            rule.onNode(hasText("Remove from home"), true).performClick()
+            rule.waitUntil(5000) { !pages().contains("test-ask") }
+            rule.waitUntil(5000) { sm.pinnedShortcuts.none { it.id == "test-ask" } }
+        } finally {
+            sm.removeAllDynamicShortcuts()
+            prefs.edit().putString("pages", pagesBefore).putString("pins", pinsBefore).commit()
+            dev.executeShellCommand("cmd package set-home-activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity")
+        }
+    }
+
     // a folder carries as an app does (a hold alone shows its menu); an app carried out of an open folder closes it, and
     // the one app left stands alone in the folder's place, as on the Pixel
     @Test fun foldersCarryAndAppsLeaveThem() {

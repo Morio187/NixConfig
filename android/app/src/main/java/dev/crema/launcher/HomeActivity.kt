@@ -176,11 +176,17 @@ fun Home(apps: LauncherApps) {
     val screen = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
     val tone by androidx.compose.runtime.produceState<WallTone?>(null, lookId, dark, screen) {
         value = WallTone.load(ctx, lookId, dark, screen.width.toFloat(), screen.height.toFloat()) }
-    val panelAt = remember { arrayOfNulls<androidx.compose.ui.geometry.Rect>(3) }
-    val panelDark = remember { androidx.compose.runtime.mutableStateListOf<Boolean?>(null, null, null) }
+    // 0 the glance, 1 page 1's row, 2 the dock, 3 the app pages (their plates, menus and widgets), 4 an open folder
+    val panelAt = remember { arrayOfNulls<androidx.compose.ui.geometry.Rect>(5) }
+    val panelDark = remember { androidx.compose.runtime.mutableStateListOf<Boolean?>(null, null, null, null, null) }
     fun judge(i: Int) { val d = panelAt[i]?.let { tone?.dark(it) }; if (panelDark[i] != d) panelDark[i] = d }
-    LaunchedEffect(tone) { for (i in 0..2) judge(i) }
-    fun Modifier.panel(i: Int, still: () -> Boolean) = onGloballyPositioned { if (still()) { panelAt[i] = it.boundsInWindow(); judge(i) } }
+    LaunchedEffect(tone, screen) {
+        // the folder opens in the middle of the screen
+        panelAt[4] = androidx.compose.ui.geometry.Rect(screen.width * 0.07f, screen.height * 0.3f, screen.width * 0.93f, screen.height * 0.7f)
+        for (i in 0..4) judge(i)
+    }
+    // a page off screen reports an empty rect: only one in view counts
+    fun Modifier.panel(i: Int, still: () -> Boolean) = onGloballyPositioned { val r = it.boundsInWindow(); if (still() && r.width > 10f) { panelAt[i] = r; judge(i) } }
     fun pal(i: Int) = panelDark[i]?.let { look.palette(it) } ?: p
     var skinId by remember { mutableStateOf(prefs(ctx).getString("skin", "house")!!) }
     var pairing by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
@@ -232,6 +238,8 @@ fun Home(apps: LauncherApps) {
     fun savePins(v: List<String>) { pins = v; prefs(ctx).edit().putString("pins", v.joinToString("\n")).apply() }
     val key = { a: LauncherActivityInfo -> a.componentName.flattenToString() + "#" + a.user.hashCode() }
     val togglePin = { a: LauncherActivityInfo -> savePins(if (key(a) in pins) pins - key(a) else pins + key(a)) }
+    // pinned shortcuts (Shortcuts.kt): the system's, refreshed on each return and each new pin
+    var shortcuts by remember { mutableStateOf<Map<String, android.content.pm.ShortcutInfo>>(emptyMap()) }
     // the dock: the user's own five, kept; first filled with the phone's everyday ones
     var dock by remember { mutableStateOf(prefs(ctx).getString("dock", null)?.split("\n")?.filter { it.isNotEmpty() } ?: dockOf(all).map(key)) }
     fun saveDock(v: List<String>) { dock = v; prefs(ctx).edit().putString("dock", v.joinToString("\n")).apply() }
@@ -298,6 +306,18 @@ fun Home(apps: LauncherApps) {
     }
     val preview = Modifier.backPreview({ back.value }, { backEdge })
     val app = { k: String -> all.firstOrNull { key(it) == k } }
+    val owner0 = LocalLifecycleOwner.current
+    LaunchedEffect(owner0, Shortcuts.queued.intValue) {
+        owner0.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            shortcuts = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Shortcuts.pinned(ctx) }
+            val now = appPagesState.value ?: appPages // the pages as they are now, not as when this began
+            val new = Shortcuts.drain(ctx).filter { e -> pins.none { it == e } && now.none { e in it } }
+            if (new.isNotEmpty()) savePages(now.dropLast(1) + listOf(now.last() + new)) // the last page, as a new app
+        }
+    }
+    // the system keeps a pin only while home holds it
+    LaunchedEffect(pins, appPages) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Shortcuts.sync(ctx, pins + appPages.flatten()) } }
+    val appOf = { s: android.content.pm.ShortcutInfo -> all.firstOrNull { it.componentName.packageName == s.`package` && it.user == s.userHandle } }
     val folders = pins.mapNotNull { Folder.of(it) }
     // an app on home goes into a folder (or a new one with the app next to it), or comes back out onto home
     fun intoFolder(a: LauncherActivityInfo, f: Folder?) {
@@ -322,7 +342,7 @@ fun Home(apps: LauncherApps) {
             widgets = Widgets.specs(ctx)
             return@drop
         }
-        val isApp = Folder.of(k) == null
+        val isApp = Folder.of(k) == null && Shortcuts.of(k) == null // a shortcut, as a folder, takes a place: no folder, no dock
         // a folder let go on an entry's middle takes that entry's place (folders don't nest)
         val t = if (!isApp && t0 != null && t0.startsWith("home:")) t0.removePrefix("home:").substringBefore("|") else t0
         // an app out of an open folder: back onto that folder is no move; else the folder keeps the rest, one app left
@@ -436,7 +456,10 @@ fun Home(apps: LauncherApps) {
                     else app(e)?.let { a ->
                         Tile(a, apps, look, cp, label = true, pinned = true, drag = drag, dragKey = e, source = source, target = joins, onWall = source == "page",
                             extra = folders.map { "Add to folder “${it.name}”" to { intoFolder(a, it) } } + ("New folder" to { intoFolder(a, null) })) { togglePin(a) }
-                    }
+                    } ?: shortcuts[e]?.let { s -> appOf(s)?.let { a ->
+                        Tile(a, apps, look, cp, label = true, pinned = true, drag = drag, dragKey = e, source = source, target = joins, onWall = source == "page", shortcut = s) {
+                            savePins(pins.filter { it != e }); savePages(appPages.map { l -> l.map { if (it == e) "~" else it } }) }
+                    } }
                 }
             }
             // every page stays composed: a page made mid-swipe cost a 12-18 ms frame on the Pixel (framestats, animation phase)
@@ -444,7 +467,7 @@ fun Home(apps: LauncherApps) {
                 if (page == 0) Column(Modifier.fillMaxSize()) {
                     val still = { !pager.isScrollInProgress && drawer.progress == 0f }
                     Box(Modifier.panel(0, still)) { Glance(look, pal(0), radius) }
-                    val entries = pins.filter { Folder.of(it) != null || app(it) != null }
+                    val entries = pins.filter { Folder.of(it) != null || app(it) != null || it in shortcuts }
                     // everything below the glance takes a drop at the end of the row, empty or not
                     Spacer(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { drag.targets["grid:${entries.size}"] = it.boundsInWindow() })
                     if (entries.isEmpty())
@@ -477,7 +500,7 @@ fun Home(apps: LauncherApps) {
                                     val t = "widget:${spec.id}"
                                     androidx.compose.runtime.DisposableEffect(t) { onDispose { drag.targets.remove(t) } }
                                     Column(Modifier.onGloballyPositioned { drag.targets[t] = it.boundsInWindow() }) {
-                                        WidgetView(spec, columns, cellW, 98.dp, look, p, radius, editingWidget == spec.id, drag,
+                                        WidgetView(spec, columns, cellW, 98.dp, look, pal(3), radius, editingWidget == spec.id, drag,
                                             onEdit = { on -> editingWidget = if (on) spec.id else null },
                                             onResize = { Widgets.update(ctx, it); widgets = Widgets.specs(ctx) },
                                             onRemove = { Widgets.remove(ctx, spec.id); widgets = Widgets.specs(ctx); editingWidget = null })
@@ -486,16 +509,16 @@ fun Home(apps: LauncherApps) {
                             }
                         }
                     }
-                    val list = appPages.getOrElse(page - 1) { emptyList() }.filter { it == "~" || Folder.of(it) != null || app(it) != null }
+                    val list = appPages.getOrElse(page - 1) { emptyList() }.filter { it == "~" || Folder.of(it) != null || app(it) != null || it in shortcuts }
                     // a Pixel-like grid: 5 across, rows spread over the page; an empty page still takes a drop
-                    Box(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { drag.targets["cell:${page - 1}:${list.size}"] = it.boundsInWindow() }) {
+                    Box(Modifier.weight(1f).fillMaxWidth().panel(3) { !pager.isScrollInProgress && drawer.progress == 0f }.onGloballyPositioned { drag.targets["cell:${page - 1}:${list.size}"] = it.boundsInWindow() }) {
                         LazyVerticalGrid(GridCells.Fixed(columns), verticalArrangement = Arrangement.spacedBy(22.dp), userScrollEnabled = false) {
                             itemsIndexed(list) { i, e ->
                                 if (e == "~") { // a gap: empty, but it takes a drop
                                     val t = "cell:${page - 1}:$i"
                                     androidx.compose.runtime.DisposableEffect(t) { onDispose { drag.targets.remove(t) } }
                                     Spacer(Modifier.height(76.dp).fillMaxWidth().onGloballyPositioned { drag.targets[t] = it.boundsInWindow() })
-                                } else cell(e, "cell:${page - 1}:$i", "page", p)
+                                } else cell(e, "cell:${page - 1}:$i", "page", pal(3))
                             }
                         }
                     }
@@ -542,7 +565,7 @@ fun Home(apps: LauncherApps) {
                     Text(look.world.word("remove", "Remove"), color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
                 }
             val carriedFolder = drag.key?.let { Folder.of(it) }
-            val carried = drag.key?.let { k -> app(k)?.let { listOf(it) } ?: carriedFolder?.keys?.mapNotNull(app)?.take(4) }
+            val carried = drag.key?.let { k -> (app(k) ?: shortcuts[k]?.let(appOf))?.let { listOf(it) } ?: carriedFolder?.keys?.mapNotNull(app)?.take(4) }
             if (drag.key?.startsWith("widget:") == true) {
                 // a carried widget: a card of the look's glass under the finger
                 val half = with(androidx.compose.ui.platform.LocalDensity.current) { 60.dp.toPx() }
@@ -580,7 +603,7 @@ fun Home(apps: LauncherApps) {
         }
         }
         openFolder?.let { e -> Folder.of(e)?.let { f ->
-            FolderSheet(f, f.keys.mapNotNull(app), apps, look, p, drag, folderAway, panel = preview,
+            FolderSheet(f, f.keys.mapNotNull(app), apps, look, pal(4), drag, folderAway, panel = preview,
                 onLifted = { folderAway = true },
                 rename = { n -> val nf = Folder(n, f.keys); savePins(pins.map { if (it == e) nf.entry() else it }); openFolder = nf.entry() },
                 takeOut = { a -> outOfFolder(a, f) }) { openFolder = null }
@@ -657,14 +680,14 @@ fun glyph(a: LauncherActivityInfo): androidx.compose.ui.graphics.ImageBitmap? =
 // one look, one icon style: the app's mark in the look's ink (Glyph.kt), on the look's plate. The monochrome layer when
 // the app ships one; else the whole icon read by colour, so the mark keeps its inner lines; its initial only when the
 // icon is one flat colour. Cropped to the mark, so every glyph sits the same size on its plate
-fun glyphOf(app: LauncherActivityInfo): androidx.compose.ui.graphics.ImageBitmap {
-    val icon = app.getIcon(0)
+fun glyphOf(app: LauncherActivityInfo): androidx.compose.ui.graphics.ImageBitmap = glyphOfIcon(app.getIcon(0), app.label.toString())
+fun glyphOfIcon(icon: android.graphics.drawable.Drawable, label: String): androidx.compose.ui.graphics.ImageBitmap {
     val mono = (icon as? android.graphics.drawable.AdaptiveIconDrawable)?.monochrome
     val b = (mono ?: icon).toBitmap(192, 192)
     val px = IntArray(192 * 192).also { b.getPixels(it, 0, 192, 0, 0, 192, 192) }
     val ink = Glyph.of(px, 192, 192, mono = mono != null)
     android.util.Log.d("crema-icon", ink?.kind ?: "initial") // which way, for the icon count; never the app
-    if (ink == null) return initial(app.label.toString())
+    if (ink == null) return initial(label)
     val out = android.graphics.Bitmap.createBitmap(ink.side, ink.side, android.graphics.Bitmap.Config.ARGB_8888)
     out.setPixels(IntArray(ink.alpha.size) { (ink.alpha[it] shl 24) or 0xFFFFFF }, 0, ink.side, 0, 0, ink.side, ink.side)
     return android.graphics.Bitmap.createScaledBitmap(out, 144, 144, true).asImageBitmap()
@@ -689,10 +712,14 @@ private fun dockOf(all: List<LauncherActivityInfo>): List<LauncherActivityInfo> 
 @Composable
 fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, label: Boolean, pinned: Boolean,
          extra: List<Pair<String, () -> Unit>> = emptyList(), drag: DragState? = null, dragKey: String = "", source: String = "",
-         onLifted: () -> Unit = {}, target: Boolean = false, onWall: Boolean = false, onPin: () -> Unit) {
+         onLifted: () -> Unit = {}, target: Boolean = false, onWall: Boolean = false, shortcut: android.content.pm.ShortcutInfo? = null, onPin: () -> Unit) {
     // every look dresses its apps, the house too (the laptop's house has café-styled icons): the app's glyph (glyphOf)
     // in the look's ink, on a plate in the look's shape
-    val g = glyph(app) // null for the first frame or two, while it is made: the plate shows empty
+    // a pinned shortcut wears its own icon, with its app's mark as a badge
+    val ctx = LocalContext.current
+    val g = if (shortcut == null) glyph(app) // null for the first frame or two, while it is made: the plate shows empty
+        else androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, shortcut.id) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Shortcuts.glyph(ctx, shortcut) } }.value
     var menu by remember { mutableStateOf(false) }
     AppMenu(menu, app, apps, look, p, pinned, onPin, extra) { menu = false }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -702,7 +729,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
             // tap opens; hold shows the menu with a haptic; hold and move carries it (DragDrop.kt), as the Pixel Launcher does
             .pointerInput(app, drag) {
                 tileGesture(
-                    onTap = { apps.startMainActivity(app.componentName, app.user, null, null) },
+                    onTap = { if (shortcut != null) runCatching { apps.startShortcut(shortcut, null, null) } else apps.startMainActivity(app.componentName, app.user, null, null) },
                     onHold = { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold"); menu = true },
                     onLift = { at -> if (drag != null) { menu = false; onLifted(); drag.start(dragKey, source, at, at - origin[1]) } },
                     onCarry = { at -> drag?.move(at) },
@@ -721,11 +748,15 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
             // the notification dot, in the look's accent
             if (app.componentName.packageName in Dots.apps.value)
                 Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(10.dp).background(p.accent, RoundedCornerShape(5.dp)))
+            if (shortcut != null) glyph(app)?.let { b ->
+                Box(Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).size(20.dp).background(p.raised, RoundedCornerShape(10.dp))
+                    .border(1.dp, p.inkFaint.copy(alpha = 0.5f), RoundedCornerShape(10.dp)).testTag("shortcut-badge"), contentAlignment = Alignment.Center) {
+                    Image(b, null, Modifier.size(12.dp), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink)) } }
             // a work app wears the briefcase, as on the Pixel
-            if (app.user != android.os.Process.myUserHandle())
+            else if (app.user != android.os.Process.myUserHandle())
                 Box(Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).size(18.dp).background(p.accent, RoundedCornerShape(9.dp)).testTag("work-badge"), contentAlignment = Alignment.Center) { Briefcase(p.accentInk) }
         }
-        if (label) TileLabel(app.label.toString(), look, p, onWall)
+        if (label) TileLabel((shortcut?.shortLabel ?: app.label).toString(), look, p, onWall)
     }
 }
 
@@ -882,16 +913,30 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
 
 
 // a tile's name: on an app page it sits straight on the wallpaper, so white over a dark shadow whatever the look (the
-// Pixel's); on glass, the look's ink. A wide world font steps down to 9sp before it cuts the name short
+// Pixel's); on glass, the look's ink. One size for every name in a look (labelSize), cut short past that
 @Composable
 fun TileLabel(text: String, look: Look, p: Palette, onWall: Boolean) =
     androidx.compose.foundation.text.BasicText(text, Modifier.width(72.dp).padding(top = 4.dp),
-        style = androidx.compose.ui.text.TextStyle(color = if (onWall) Color.White else p.ink, fontFamily = look.world.ui, fontSize = 12.sp,
+        style = androidx.compose.ui.text.TextStyle(color = if (onWall) Color.White else p.ink, fontFamily = look.world.ui, fontSize = labelSize(look),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             shadow = if (onWall) androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.8f), androidx.compose.ui.geometry.Offset(0f, 1.5f), blurRadius = 6f)
                 else androidx.compose.ui.graphics.Shadow(if (p.ink.luminance() > 0.5f) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.7f), blurRadius = 8f)),
-        maxLines = 1, overflow = TextOverflow.Ellipsis,
-        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp, stepSize = 0.5.sp))
+        maxLines = 1, overflow = TextOverflow.Ellipsis)
+
+// the size a look's names take, the same in every cell (the Pixel keeps one per grid): the largest from 12sp down to
+// 10sp at which a long everyday name fits the 72dp a name has, measured once per world font
+private val labelSizes = HashMap<androidx.compose.ui.text.font.FontFamily?, androidx.compose.ui.unit.TextUnit>()
+@Composable
+fun labelSize(look: Look): androidx.compose.ui.unit.TextUnit {
+    labelSizes[look.world.ui]?.let { return it }
+    val measure = androidx.compose.ui.text.rememberTextMeasurer()
+    val room = with(androidx.compose.ui.platform.LocalDensity.current) { 72.dp.toPx() }
+    val size = generateSequence(12f) { it - 0.5f }.takeWhile { it >= 10f }.firstOrNull { sp ->
+        measure.measure("Productivity", androidx.compose.ui.text.TextStyle(fontFamily = look.world.ui, fontSize = sp.sp), maxLines = 1).size.width <= room
+    }?.sp ?: 10.sp
+    labelSizes[look.world.ui] = size
+    return size
+}
 
 // predictive back's preview: up to 10% smaller, nudged toward the edge the swipe came from, its corners rounding
 fun Modifier.backPreview(progress: () -> Float, edge: () -> Int) = graphicsLayer {
