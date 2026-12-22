@@ -43,7 +43,8 @@ class World(
     fun word(key: String, plain: String): String = words?.get(key) as? String ?: plain
 }
 
-class Look(val id: String, val name: String, val about: String, val latte: Palette, val espresso: Palette, val world: World) {
+class Look(val id: String, val name: String, val about: String, val latte: Palette, val espresso: Palette, val world: World,
+           val seed: String = "", val style: String = "") { // seed and style: the phone's own colours (SystemColors)
     fun palette(dark: Boolean) = if (dark) espresso else latte
 }
 
@@ -80,6 +81,8 @@ object Looks {
                 about = l.optString("about"),
                 latte = palette(l.getJSONObject("latte")),
                 espresso = palette(l.getJSONObject("espresso")),
+                seed = l.optJSONObject("system")?.optString("seed").orEmpty(),
+                style = l.optJSONObject("system")?.optString("style").orEmpty(),
                 world = World(
                     round = w.optDouble("round", 1.0).toFloat(),
                     border = w.optDouble("border", 1.0).toFloat(),

@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 $A install -r app/build/outputs/apk/debug/app-debug.apk | grep -q Success
 $A install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk | grep -q Success
 # the stock launcher is home while the suite runs: a closed test's activity is not relaunched as home under the next
+$A shell pm grant $P android.permission.WRITE_SECURE_SETTINGS # the user's one-time grant (README), on the emulator
 $A shell cmd package set-home-activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity >/dev/null
 R=$P.test/androidx.test.runner.AndroidJUnitRunner; T=$P.InteractionTest; W=pickerWorksAfterAWallpaperRecolour
 run() { out=$($A shell am instrument -w "$@" $R); echo "$out" | grep -E "^(OK|FAILURES|Tests run)|^[0-9]+\) |Error|Exception" | head -40

@@ -254,6 +254,10 @@
     "pieces": [],
     "pips": [],
     "counter": []
+   },
+   "system": {
+    "seed": "9A6F34",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -308,6 +312,10 @@
     "pieces": [],
     "pips": [],
     "counter": []
+   },
+   "system": {
+    "seed": "3E4E22",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -361,6 +369,10 @@
     "pieces": [],
     "pips": [],
     "counter": []
+   },
+   "system": {
+    "seed": "2D7BBD",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -414,6 +426,10 @@
     "pieces": [],
     "pips": [],
     "counter": []
+   },
+   "system": {
+    "seed": "916E71",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -467,6 +483,10 @@
     "pieces": [],
     "pips": [],
     "counter": []
+   },
+   "system": {
+    "seed": "15121C",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -522,6 +542,10 @@
     "pieces": [],
     "pips": [],
     "counter": []
+   },
+   "system": {
+    "seed": "B8282E",
+    "style": "RAINBOW"
    }
   },
   {
@@ -577,6 +601,10 @@
     "pieces": [],
     "pips": [],
     "counter": []
+   },
+   "system": {
+    "seed": "4E3E12",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -731,6 +759,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "A86463",
+    "style": "EXPRESSIVE"
    }
   },
   {
@@ -904,6 +936,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "897457",
+    "style": "VIBRANT"
    }
   },
   {
@@ -1064,6 +1100,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "D0BCB6",
+    "style": "VIBRANT"
    }
   },
   {
@@ -1212,6 +1252,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "031006",
+    "style": "VIBRANT"
    }
   },
   {
@@ -1367,6 +1411,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "3F6A1A",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -1515,6 +1563,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "D24827",
+    "style": "VIBRANT"
    }
   },
   {
@@ -1669,6 +1721,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "4A5A48",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -1818,6 +1874,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "A56A00",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -1966,6 +2026,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "468369",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -2134,6 +2198,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "897457",
+    "style": "RAINBOW"
    }
   },
   {
@@ -2288,6 +2356,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "2A6E30",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -2438,6 +2510,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "6D7B64",
+    "style": "RAINBOW"
    }
   },
   {
@@ -2599,6 +2675,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "A16C00",
+    "style": "RAINBOW"
    }
   },
   {
@@ -2753,6 +2833,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "6D778A",
+    "style": "VIBRANT"
    }
   },
   {
@@ -2902,6 +2986,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "E0EAEE",
+    "style": "VIBRANT"
    }
   },
   {
@@ -3050,6 +3138,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "4A1230",
+    "style": "RAINBOW"
    }
   },
   {
@@ -3198,6 +3290,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "CE3F85",
+    "style": "VIBRANT"
    }
   },
   {
@@ -3345,6 +3441,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "3A3A40",
+    "style": "CONTENT"
    }
   },
   {
@@ -3500,6 +3600,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "9C90AC",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -3654,6 +3758,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "887456",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -3808,6 +3916,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "43836D",
+    "style": "EXPRESSIVE"
    }
   },
   {
@@ -3950,6 +4062,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "627C77",
+    "style": "EXPRESSIVE"
    }
   },
   {
@@ -4098,6 +4214,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "041A2A",
+    "style": "VIBRANT"
    }
   },
   {
@@ -4246,6 +4366,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "926F69",
+    "style": "RAINBOW"
    }
   },
   {
@@ -4394,6 +4518,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "F2A93A",
+    "style": "RAINBOW"
    }
   },
   {
@@ -4554,6 +4682,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "278900",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -4720,6 +4852,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "007BC8",
+    "style": "VIBRANT"
    }
   },
   {
@@ -4874,6 +5010,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "627C7B",
+    "style": "EXPRESSIVE"
    }
   },
   {
@@ -5016,6 +5156,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "4A2810",
+    "style": "VIBRANT"
    }
   },
   {
@@ -5164,6 +5308,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "867556",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -5325,6 +5473,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "D24827",
+    "style": "VIBRANT"
    }
   },
   {
@@ -5485,6 +5637,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "A26A3E",
+    "style": "RAINBOW"
    }
   },
   {
@@ -5633,6 +5789,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "0E2004",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -5775,6 +5935,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "1E1000",
+    "style": "RAINBOW"
    }
   },
   {
@@ -5917,6 +6081,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "FF9A3A",
+    "style": "VIBRANT"
    }
   },
   {
@@ -6071,6 +6239,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "6570C4",
+    "style": "EXPRESSIVE"
    }
   },
   {
@@ -6220,6 +6392,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "4178C1",
+    "style": "VIBRANT"
    }
   },
   {
@@ -6374,6 +6550,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "8E715A",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -6522,6 +6702,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "B06A3A",
+    "style": "RAINBOW"
    }
   },
   {
@@ -6646,6 +6830,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "15122B",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -6800,6 +6988,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "0074E9",
+    "style": "VIBRANT"
    }
   },
   {
@@ -6955,6 +7147,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "6376A5",
+    "style": "VIBRANT"
    }
   },
   {
@@ -7109,6 +7305,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "657C70",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -7257,6 +7457,10 @@
       "edge": true
      }
     ]
+   },
+   "system": {
+    "seed": "767B3C",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -7310,6 +7514,10 @@
     "pieces": [],
     "pips": [],
     "counter": []
+   },
+   "system": {
+    "seed": "D0C2AF",
+    "style": "TONAL_SPOT"
    }
   }
  ]

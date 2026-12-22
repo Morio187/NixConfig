@@ -27,7 +27,7 @@ class InteractionTest {
     @Before fun start() {
         ctx.getSharedPreferences("crema-guard", Context.MODE_PRIVATE).edit().clear().commit()
         ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).edit().clear().commit() // unpaired: no vault pull changes the look
-        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", "").putBoolean("wallFollows", false).commit()
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", "").putBoolean("wallFollows", false).putBoolean("systemColors", false).commit()
         scenario = ActivityScenario.launch(HomeActivity::class.java)
         rule.waitForIdle()
     }
@@ -126,6 +126,24 @@ class InteractionTest {
     }
 
     // a look with its own wallpaper recolours the system, which recreates home: the picker opens again after it
+    // granted on the emulator by tools/interact.sh, as the user grants it from the laptop
+    @Test fun phoneColoursFollowTheLookAndGoBack() {
+        val cr = ctx.contentResolver
+        val mine = """{"android.theme.customization.system_palette":"112233","x":"kept"}"""
+        android.provider.Settings.Secure.putString(cr, SystemColors.KEY, mine)
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().remove("systemBefore").putBoolean("systemColors", true).commit()
+        pick("matcha")
+        val now = org.json.JSONObject(android.provider.Settings.Secure.getString(cr, SystemColors.KEY))
+        val matcha = Looks.all(ctx).first { it.id == "matcha" }
+        assertEquals(matcha.seed, now.getString("android.theme.customization.system_palette"))
+        assertEquals(matcha.style, now.getString("android.theme.customization.theme_style"))
+        assertEquals("kept", now.getString("x"))
+        homeMenu("Looks")
+        node("system-colours").performClick()
+        rule.waitForIdle()
+        assertEquals(mine, android.provider.Settings.Secure.getString(cr, SystemColors.KEY))
+    }
+
     // run on its own by tools/interact.sh: the system's recolour arrives seconds later and would land in the next test
     @Test fun pickerWorksAfterAWallpaperRecolour() {
         ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("wallFollows", true).commit()

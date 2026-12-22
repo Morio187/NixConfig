@@ -78,6 +78,10 @@ for (const l of looks) {
     l.world.counter = pr ? painted(pr.counter ?? pr.emblem) : [];
 }
 const markers = { bean: pathOf("bean"), cup: pathOf("cup"), cells };
+// each look's system colours (seed and Android theme style), from MonetTable's search: tools/monet.json
+const monetFile = path.join(__dirname, "monet.json");
+if (fs.existsSync(monetFile)) { const monet = JSON.parse(fs.readFileSync(monetFile, "utf8"));
+    for (const l of looks) if (monet[l.id]) l.system = { seed: monet[l.id].seed, style: monet[l.id].style }; }
 const out = path.join(__dirname, "../app/src/main/assets/looks.json");
 fs.writeFileSync(out, JSON.stringify({ source: "crema/theme/Themes.js + Theme.qml", fonts, markers, looks }, null, 1));
 const wallCount = require("./walls.js")(looks); // the user's own wallpapers: a local, gitignored asset

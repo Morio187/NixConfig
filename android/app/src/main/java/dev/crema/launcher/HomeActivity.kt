@@ -191,6 +191,7 @@ fun Home(apps: LauncherApps) {
     LaunchedEffect(lookAsked.value) { lookAsked.value?.let { lookId = it; pushLook(it); lookAsked.value = null } }
     // the look's wallpaper (tools/walls.js) behind home and lock, again when day turns to night
     LaunchedEffect(lookId, dark) { Walls.follow(ctx, look.id, dark) }
+    LaunchedEffect(lookId) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { SystemColors.follow(ctx, look) } }
     // every launchable app in every profile (a work profile's carry its badge), kept current as apps come and go
     fun load() = apps.profiles.flatMap { apps.getActivityList(null, it) }.sortedBy { it.label.toString().lowercase() }
     var all by remember { mutableStateOf(load()) }
@@ -614,6 +615,14 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Wallpaper follows the look", color = p.ink, fontFamily = current.world.ui, fontSize = 16.sp, modifier = Modifier.weight(1f))
                 androidx.compose.material3.Switch(follows, { follows = it; ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("wallFollows", it).putString("wallSet", "").apply() })
+            }
+            // only once the laptop has granted it (README): the shade, Settings and other apps in the look's colours
+            if (SystemColors.can(ctx)) {
+                var system by remember { mutableStateOf(SystemColors.on(ctx)) }
+                Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Phone colours follow the look", color = p.ink, fontFamily = current.world.ui, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    androidx.compose.material3.Switch(system, { system = it; SystemColors.switch(ctx, it, current) }, modifier = Modifier.testTag("system-colours"))
+                }
             }
             // the moving one is the system's to switch on: Android asks the user to confirm a live wallpaper
             Text("Moving wallpaper…", color = p.accent, fontFamily = current.world.ui, fontSize = 16.sp,

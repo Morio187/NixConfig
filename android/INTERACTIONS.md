@@ -16,6 +16,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Looks picker: back | picker closes (`backClosesLooksPicker`) | pass | pass |
 | Looks picker: home gesture | picker closes (`homeGestureClosesLooksPicker`) | pass | — |
 | Pick a look whose wallpaper recolours the system, then open the picker again | the system recreates home; the picker still opens (`pickerWorksAfterAWallpaperRecolour`, its own run, one retry: the harness can hang on the recreate) | pass | — |
+| Pick a look with phone colours on (granted), then switch them off | Android's theme setting gets the look's seed and style, other keys kept; off puts the user's value back (`phoneColoursFollowTheLookAndGoBack`) | pass | — (needs the user's grant) |
 | Pick every look once | the look applies and is saved, no crash (`everyLookPicks`) | pass | — |
 
 ## Home
