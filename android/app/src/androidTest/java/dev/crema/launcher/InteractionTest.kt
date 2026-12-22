@@ -136,14 +136,16 @@ class InteractionTest {
             val t = n.boundsInRoot
             return t.center.x.toInt() to t.center.y.toInt()
         }
+        // the keyboard that comes with the opening covers the list's lower half: put away, as before a flick through the list
+        fun noKeyboard() { scenario.onActivity { androidx.core.view.WindowCompat.getInsetsController(it.window, it.window.decorView).hide(androidx.core.view.WindowInsetsCompat.Type.ime()) }; rule.waitForIdle(); Thread.sleep(400) }
         // the control: at rest, a tap on the tile opens its app (so the taps below land on tiles)
-        openDrawer()
+        openDrawer(); noKeyboard()
         val (x, y) = spot()
         dev.click(x, y)
         assertTrue("the control tap opened nothing", runCatching { rule.waitUntil(5000) { "dev.crema.launcher" !in focus() } }.isSuccess)
         sh("am start -n dev.crema.launcher/.HomeActivity"); rule.waitUntil(5000) { "dev.crema.launcher" in focus() }; rule.waitForIdle()
         // three flicks, each stopped by a touch on the moving list (one could land in a gap: three cannot all)
-        openDrawer()
+        openDrawer(); noKeyboard()
         assertTrue("drawer opened", drawerOpen())
         val g = node("drawer-grid").fetchSemanticsNode().boundsInRoot
         repeat(3) { n ->
@@ -161,6 +163,16 @@ class InteractionTest {
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
         rule.waitForIdle()
         assertTrue("drawer closed", !drawerOpen())
+    }
+
+    @Test fun anEmptyPagesValueIsNoCrash() {
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        val before = prefs.getString("pages", null)
+        try {
+            prefs.edit().putString("pages", "").commit(); appPagesState.value = null // as a fresh process reads it
+            relaunch()
+            node("pager").assertExists() // failed before: JSONException "End of input at character 0" in Home()
+        } finally { prefs.edit().putString("pages", before).commit(); appPagesState.value = null }
     }
 
     @Test fun backOnBareHomeKeepsHome() {
@@ -198,6 +210,7 @@ class InteractionTest {
         assertEquals(matcha.style, now.getString("android.theme.customization.theme_style"))
         assertEquals("kept", now.getString("x"))
         homeMenu("Home settings")
+        node("settings").performScrollToNode(hasTestTag("system-colours")) // below the fold since the Backup and App drawer groups
         node("system-colours").performClick()
         // the setting is the check, not the screen: the system recreates home now, and Compose's idle wait can hang on that
         val until = System.currentTimeMillis() + 5000
@@ -479,6 +492,7 @@ class InteractionTest {
         val k = a.componentName.flattenToString() + "#" + a.user.hashCode()
         val inDrawer = hasText(a.label.toString()) and hasAnyAncestor(hasTestTag("drawer-grid"))
         homeMenu("Home settings")
+        node("settings").performScrollToNode(hasTestTag("hidden-apps")) // below the fold since the App drawer group
         node("hidden-apps").performClick()
         node("settings").performScrollToNode(hasTestTag("hide-$k"))
         node("hide-$k").performClick()

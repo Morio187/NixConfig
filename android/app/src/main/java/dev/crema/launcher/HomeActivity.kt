@@ -287,7 +287,7 @@ fun Home(apps: LauncherApps) {
         return out
     }
     val appPages = appPagesState.value ?: run {
-        val saved = prefs(ctx).getString("pages", null)?.let { j -> org.json.JSONArray(j).let { a -> (0 until a.length()).map { i -> a.getJSONArray(i).let { l -> (0 until l.length()).map { l.getString(it) } } } } }
+        val saved = prefs(ctx).getString("pages", null)?.let { j -> runCatching { org.json.JSONArray(j) }.getOrNull()?.let { a -> (0 until a.length()).map { i -> a.getJSONArray(i).let { l -> (0 until l.length()).map { l.getString(it) } } } } }
         (saved ?: all.map(key).filter { it !in pins && it !in dock }.chunked(columns * 6)).also { appPagesState.value = it }
     }
     LaunchedEffect(all) {
@@ -969,7 +969,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
         }
         val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
         // a new order starts at its top: the grid would otherwise keep following the old first app down the list
-        LaunchedEffect(DrawerSort.effective) { grid.scrollToItem(0) }
+        LaunchedEffect(DrawerSort.effective) { grid.requestScrollToItem(0) } // at the next measure: scrollToItem here can land during one and throw
         LaunchedEffect(grid.isScrollInProgress) { if (grid.isScrollInProgress) offered = true } // scrolled first: no keyboard
         // the held letter's apps, tinted while the finger is on the scroller (read in draw only: no recomposition)
         var held by remember { mutableStateOf<IntRange?>(null) }
