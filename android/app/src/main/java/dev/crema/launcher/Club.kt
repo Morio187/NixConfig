@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -92,7 +93,7 @@ fun ClubSheet(look: Look, p: Palette, view: ClubView, equip: (String) -> Unit) {
         Text("Café club", color = p.ink, fontFamily = look.world.display, fontSize = 28.sp, modifier = Modifier.padding(start = 6.dp, top = 16.dp, bottom = 12.dp))
         // the tabs, as the drawer's: one pill, the picked one filled
         Row(Modifier.fillMaxWidth().clip(CircleShape).background(p.sunken).horizontalScroll(rememberScrollState()).padding(4.dp)) {
-            listOf("Profile", "Collection", "Achievements", "Tins", "Gear", "Quests", "Sets", "Post").forEachIndexed { i, t ->
+            listOf("Profile", "Collection", "Achievements", "Tins", "Gear", "Quests", "Sets", "Post", "Back room").forEachIndexed { i, t ->
                 val sight = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
                 LaunchedEffect(tab) { if (i == tab) sight.bringIntoView() } // a half-hidden tab slides in once picked
                 Box(Modifier.bringIntoViewRequester(sight).clip(CircleShape).background(if (i == tab) p.accent else Color.Transparent)
@@ -104,14 +105,15 @@ fun ClubSheet(look: Look, p: Palette, view: ClubView, equip: (String) -> Unit) {
         }
         Spacer(Modifier.height(12.dp))
         when (tab) {
-            0 -> Profile(look, p, v, r)
+            0 -> Profile(look, p, v, tins, r) { reread() }
             1 -> Collection(look, p, v, tins, r, { reread() }, { held = it }) { id -> Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); equip(id) }
             2 -> Achievements(look, p, v, r)
             3 -> TinsTab(look, p, tins, v, r) { reread() }
             4 -> GearTab(look, p, v, tins, r) { reread() }
             5 -> Quests(look, p, v, r)
             6 -> SetsTab(look, p, v, tins, r) { reread() }
-            else -> PostTab(look, p, v, tins, r)
+            7 -> PostTab(look, p, v, tins, r)
+            else -> RoomTab(look, p, v, tins, r) { reread() }
         }
     }
     TinShow(look, p, tins, r, equip) { reread() }
@@ -126,10 +128,11 @@ internal fun Bar(p: Palette, frac: Float, color: Color = p.accent) =
     }
 
 @Composable
-private fun Profile(look: Look, p: Palette, v: ClubView, r: androidx.compose.ui.unit.Dp) {
+private fun Profile(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, done: suspend () -> Unit) {
     val o = v.o
     val card = Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(16.dp)
-    LazyColumn(Modifier.fillMaxSize().testTag("club-profile"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LaunchedEffect(v, CatJs.lost.intValue) { c.readStock() } // an order needs its turn
+    LazyColumn(Modifier.fillMaxSize().imePadding().testTag("club-profile"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Column(card) {
                 Row(verticalAlignment = Alignment.Bottom) {
@@ -164,6 +167,10 @@ private fun Profile(look: Look, p: Palette, v: ClubView, r: androidx.compose.ui.
             Text("${grouped(o.getLong("count"))} of ${grouped(o.getLong("all"))} skins collected",
                 color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp))
         }
+        item { CatName(look, p, v, c, card, done) }
+        item { BeanJar(look, p, v, c, card, done) }
+        item { Days(look, p, v, c, card, done) }
+        item { Receipt(look, p, v, card) }
     }
 }
 
@@ -197,7 +204,7 @@ private fun Collection(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp
                     val roast = c.trade?.getJSONObject("roast"); val n = roast?.getLong("n") ?: 0
                     if (find && wish.isNotEmpty()) Twice("Clear wishlist", "Clear ${some(wish.size.toLong(), "wish", "wishes")}? Press again.", wish, look, p, Modifier.fillMaxWidth().testTag("wish-none")) { c.order("tinWish", "none", 1, done) }
                     if (only == null && n > 0) Twice("Roast all · ${grouped(n)}", "Roast ${grouped(n)}× for ${some(roast!!.getLong("beans"), "bean")}? Press again.", n, look, p, Modifier.fillMaxWidth().testTag("roast-all")) {
-                        if (!c.busy) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinRoast", "all", n.toInt(), done) }
+                        if (c.free("all")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinRoast", "all", n.toInt(), done) }
                     }
                     if (only == null) Said(look, p, c, "tinRoast")
                     if (c.failed) Text("That didn't go through, and nothing was spent. Try again in a moment.", color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp)

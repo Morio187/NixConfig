@@ -73,10 +73,10 @@ internal fun TradeAll(look: Look, p: Palette, c: TinCounter, t: JSONObject, r: D
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(if (trades > 0) "Spares for ${some(trades, "trade-in")} across the tiers" else "No tier has ${t.getInt("need")} spares yet", color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp)
             Press("Trade in all", look, p, Modifier.fillMaxWidth().testTag("trade-all"), on = trades > 0) {
-                if (!c.busy) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinTrade", "all", 1, done) }
+                if (c.free("all")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinTrade", "all", 1, done) }
             }
             Twice("Sell all duplicates", "Sell ${some(n, "spare copy", "spare copies")} for ${some(sale.getLong("beans"), "bean")}? Press again.", n, look, p, Modifier.fillMaxWidth().testTag("sell-all"), on = n > 0) {
-                if (!c.busy) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinSell", "all", n.toInt(), done) }
+                if (c.free("all")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinSell", "all", n.toInt(), done) }
             }
             Said(look, p, c, "tinSell")
         }
@@ -105,7 +105,7 @@ internal fun TradeTier(look: Look, p: Palette, c: TinCounter, x: JSONObject, nee
         Bar(p, spare.toFloat() / need, hex(x.getString("c")))
         Text("${grouped(spare)} spare · " + (if (left > 0) "$left of ${x.getInt("total")} still to find" else "every one found"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
         Press("Trade $need", look, p, Modifier.fillMaxWidth().testTag("trade-go-$id"), fill = false, on = spare >= need) {
-            if (!c.busy) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinTrade", id, 1, done) }
+            if (c.free(id)) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinTrade", id, 1, done) }
         }
     }
 }
@@ -126,7 +126,7 @@ internal fun SkinCard(look: Look, p: Palette, c: TinCounter, v: ClubView, id: St
     val s = own ?: v.missing.firstOrNull { it.getString("id") == id } ?: return
     val tier = v.tiers.first { it.getString("id") == s.getString("tier") }; val secret = s.getBoolean("secret")
     val t = c.trade
-    fun order(fn: String) { if (!c.busy) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order(fn, id, 1, done) } }
+    fun order(fn: String) { if (c.free(id)) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order(fn, id, 1, done) } }
     Box(Modifier.fillMaxSize().background(p.surface.copy(alpha = 0.94f)), contentAlignment = Alignment.Center) {
         Behind("Close", "skin-behind", shut)
         ShowCard(p, hex(tier.getString("c")), r, 380.dp, "skin-card", !android.animation.ValueAnimator.areAnimatorsEnabled(), 0.92f, androidx.compose.animation.core.FastOutSlowInEasing) {

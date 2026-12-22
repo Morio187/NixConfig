@@ -2,6 +2,7 @@ package dev.crema.launcher
 
 import android.content.Context
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
@@ -104,6 +105,7 @@ class TinsTest {
         rule.waitUntil(5000) { sum("tins") == 2L }
         tick(1000) // the club's own delays run on the test's clock, which a plain sleep leaves standing
         rule.onNodeWithContentDescription("One more").performClick(); rule.waitForIdle()
+        rule.waitUntil(5000) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("amount-main") and androidx.compose.ui.test.hasText("2"), true).fetchSemanticsNodes().isNotEmpty() }
         shot("tins-two")
         node("open-main").performClick()
         until("tin-haul")
@@ -224,6 +226,56 @@ class TinsTest {
         node("club-tab-6").performScrollTo().performClick(); until("club-sets", 15000); tick(600); shot("sets")
         node("sets-done").performClick(); rule.waitForIdle()
         rule.onNodeWithText("No set is complete yet.", useUnmergedTree = true).assertExists()
+    }
+
+    @Test fun theProfileKeepsBeansNamesAndDays() {
+        fun club(id: String) = JSONObject(doc.readText()).getJSONObject("fields").optJSONObject("club.json:$id")?.get("v")?.toString()
+        change {
+            fun put(id: String, v: Any) = getJSONObject("fields").put("club.json:$id", JSONObject().put("t", 1).put("d", "laptop").put("v", v))
+            put("jar", 500); put("jarFresh", 0); put("streakSeen", 12)
+            put("receipt", JSONObject().put("from", "2026-12-14").put("to", "2026-12-21").put("opened", 1234).put("interest", 21))
+        }
+        openClub()
+        node("club-tab-0").performScrollTo().performClick(); until("club-profile")
+        val see = { tag: String -> node("club-profile").performScrollToNode(androidx.compose.ui.test.hasTestTag(tag)); node(tag).performScrollTo() }
+        see("jar-take"); shot("jar")
+        rule.onNodeWithText("+5 tomorrow", useUnmergedTree = true).assertExists()
+        node("jar-all").performClick(); rule.waitUntil(8000) { club("jar") == "560" }; assertEquals(0L, sum("beans"))
+        rule.waitUntil(15000) { rule.onAllNodesWithText("560 beans in the jar", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        node("jar-take").performTouchInput { doubleClick() }; rule.waitUntil(8000) { club("jar") == "0" }; tick(1000)
+        assertEquals("taken out once", 560L, sum("beans")); assertEquals("and not earned again", 300L, sum("earned"))
+        see("birthday-set").performClick(); see("birthday-save"); shot("birthday")
+        node("birthday-save").performClick(); rule.waitUntil(8000) { club("birthday") == java.time.MonthDay.now().toString().drop(2) }
+        see("receipt"); shot("receipt"); rule.onNodeWithText("1,234", useUnmergedTree = true).assertExists()
+        see("cat-name"); node("cat-name").performTextReplacement("Mochi"); node("cat-name-save").performClick()
+        rule.waitUntil(8000) { club("catName") == "Mochi" }
+    }
+
+    @Test fun theBackRoomFishesAndFurnishes() {
+        fun club(id: String) = JSONObject(doc.readText()).getJSONObject("fields").optJSONObject("club.json:$id")?.get("v")?.toString()
+        change {
+            fun put(id: String, v: Any) = getJSONObject("fields").put("club.json:$id", JSONObject().put("t", 1).put("d", "laptop").put("v", v))
+            put("regulars", JSONObject().put("bird", 23)); put("furniture", JSONArray(listOf("yarn", "lantern"))); put("shelf", JSONArray())
+            getJSONObject("counters").getJSONObject("wardrobe.json:beans").put("laptop", JSONObject().put("n", 400).put("s", 1))
+        }
+        openClub()
+        node("club-tab-8").performScrollTo().performClick(); until("fish", 15000); tick(400); shot("room")
+        val see = { tag: String -> node("club-room").performScrollToNode(androidx.compose.ui.test.hasTestTag(tag)); node(tag).performScrollTo() }
+        val had = sum("beans"); val tins = sum("tins")
+        node("fish").performClick()
+        rule.waitUntil(15000) { rule.onAllNodesWithText("Reel in", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        node("fish").performClick(); rule.waitUntil(8000) { sum("beans") > had || sum("tins") > tins }
+        rule.waitUntil(15000) { rule.onAllNodesWithText("The next cast in 60 min", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }; shot("fished")
+        see("room-all").performClick(); rule.waitUntil(8000) { club("shelf") == "[\"yarn\",\"lantern\"]" }; tick(1500)
+        see("piece-go-yarn").performClick(); rule.waitUntil(8000) { club("shelf") == "[\"lantern\"]" }; tick(1500)
+        rule.onNodeWithText("Reeling in…", useUnmergedTree = true).assertDoesNotExist() // the catch stays on the card after other orders
+        node("club-room").performScrollToNode(androidx.compose.ui.test.hasTestTag("fish")); shot("pieces")
+        see("room-buy").performClick(); see("piece-go-box"); shot("room-buy"); val before = sum("beans")
+        node("piece-go-box").performClick(); tick(600); node("piece-go-box").performClick()
+        rule.waitUntil(8000) { club("furniture")!!.contains("box") }; assertEquals(before - 300, sum("beans"))
+        see("regular-bird"); shot("regulars")
+        rule.onNodeWithText("a heart and 150 beans at 30", substring = true, useUnmergedTree = true).assertExists()
+        see("room-star").assertIsNotEnabled(); shot("star")
     }
 
     @Test fun thePostIsShown() {

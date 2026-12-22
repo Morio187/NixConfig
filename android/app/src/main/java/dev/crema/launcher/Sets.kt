@@ -70,8 +70,8 @@ internal fun SetsTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
                     }
                     Text(i.getString("reward"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
                     if (left(i) > 0) Bar(p, i.getInt("have").toFloat() / i.getInt("n"))
-                    else Press(if (i.getBoolean("on")) "Stop the trick" else "Let the cat do it", look, p, Modifier.fillMaxWidth().testTag("set-go-$id"), fill = !i.getBoolean("on"), on = !c.busy) {
-                        Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); c.order("setTrick", id, 1, done)
+                    else Press(if (i.getBoolean("on")) "Stop the trick" else "Let the cat do it", look, p, Modifier.fillMaxWidth().testTag("set-go-$id"), fill = !i.getBoolean("on")) {
+                        if (c.free(id)) { Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); c.order("setTrick", id, 1, done) }
                     }
                 }
             }
@@ -105,6 +105,7 @@ internal fun PostTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp) 
                 if (letters.isEmpty()) item { Text("No post yet. Say hello to the bird with the envelope when it comes along the laptop's bar.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(6.dp)) }
                 items(letters, key = { "letter-${it.getInt("i")}" }) { l ->
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(16.dp).testTag("letter-${l.getInt("i")}"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Postcard(l.getJSONObject("card"), look, p)
                         line(runCatching { java.time.LocalDate.parse(l.getString("day")).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.ENGLISH)) }.getOrDefault("") + if (l.getBoolean("read")) "" else " · not opened on the laptop yet")
                         line("Dear barista,", false); line(l.getString("body"), false); line("— ${l.getString("from")}", false)
                     }

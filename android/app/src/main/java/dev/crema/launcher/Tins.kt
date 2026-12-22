@@ -2,6 +2,7 @@ package dev.crema.launcher
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
@@ -90,10 +91,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDateTime
@@ -110,10 +113,14 @@ class TinCounter(private val ctx: Context, private val scope: CoroutineScope) {
     var gear by mutableStateOf<JSONObject?>(null); private set // accView's: the accessories, owned and worn
     var sets by mutableStateOf<JSONObject?>(null); private set
     var post by mutableStateOf<JSONObject?>(null); private set
+    var room by mutableStateOf<JSONObject?>(null); private set // roomView's: the line, the regulars, the furniture and the stars
     var drawn by mutableStateOf<JSONObject?>(null) // what tinOpen or tinTrade gave, while it is shown
     var said by mutableStateOf<Pair<String, String>?>(null); private set // the last sale or roast, by its order's name
     var failed by mutableStateOf(false); private set
-    var busy = false; private set // an order under way, or only just done: the second tap of a double tap is not another
+    private var busy = false // an order under way
+    private var last = ""; private var lastAt = 0L // the last one's button, and when it was done
+    // whether an order for this may start: the second tap of a double tap is not another, a quick tap on something else is
+    fun free(button: String? = null) = !busy && (SystemClock.uptimeMillis() - lastAt > 400 || button != null && button != last)
 
     private fun now() = LocalDateTime.now()
     private suspend fun ask(vararg views: String): List<JSONObject?>? {
@@ -127,14 +134,16 @@ class TinCounter(private val ctx: Context, private val scope: CoroutineScope) {
             android.util.Log.w("crema-tins", views.joinToString(), e); null
         }
     }
-    private suspend fun readStock() { ask("tinView")?.let { stock = it[0]; asked = true } }
-    private suspend fun readRest() { ask("tradeView", "accView", "setsView", "postView")?.let { trade = it[0]; gear = it[1]; sets = it[2]; post = it[3] } }
-    suspend fun read() { readStock(); readRest() }
-    fun order(fn: String, kind: String, n: Int, done: suspend () -> Unit) {
+    internal suspend fun readStock() { ask("tinView")?.let { stock = it[0]; asked = true } }
+    private suspend fun readRest() { ask("tradeView", "accView", "setsView", "postView", "roomView")?.let { trade = it[0]; gear = it[1]; sets = it[2]; post = it[3]; room = it[4] } }
+    suspend fun read() = withContext(Dispatchers.Main.immediate) { readStock(); readRest() }
+    fun order(fn: String, kind: String, n: Int, done: suspend () -> Unit) = order(fn, kind, n, kind, done)
+    // button: named where one thing has two of them side by side (Buy and Open). Buy that turns into Wear is one button
+    fun order(fn: String, kind: String, n: Int, button: String, done: suspend () -> Unit) {
         val turn = stock?.getLong("turn") ?: return
-        if (busy) return
+        if (!free(button)) return
         busy = true; said = null
-        scope.launch {
+        scope.launch(Dispatchers.Main.immediate) { // a test's own dispatcher comes back on a worker, and a redraw asked for there can get lost
             var got: JSONObject? = null
             try {
                 val t = now()
@@ -151,10 +160,10 @@ class TinCounter(private val ctx: Context, private val scope: CoroutineScope) {
                 failed = got == null
                 if (got != null && (fn == "tinSell" || fn == "tinRoast")) said = fn to
                     "${if (fn == "tinSell") "Sold ${grouped(got.getLong("n"))}" else "Roasted ${grouped(got.getLong("n"))}×"} for ${some(got.getLong("beans"), "bean")}"
+                if (got != null && fn == "fishReel") said = fn to if (got.getBoolean("tin")) "A café tin, on the line" else some(got.getLong("beans"), "bean")
                 if (fn == "tinOpen" || fn == "tinTrade") drawn = got // null closes the last one, so the note under it is seen
                 readStock()
-                delay(400)
-            } finally { busy = false }
+            } finally { busy = false; last = button; lastAt = SystemClock.uptimeMillis() }
             readRest() // the other tabs, last: reading the whole club is slow, and Open right after Buy must not wait for it
             if (got != null) done()
         }
@@ -223,7 +232,7 @@ private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans:
     var picked by remember { mutableIntStateOf(1) }
     val top = maxOf(have, afford, 1)
     val n = if (several) picked.coerceIn(1, top) else 1
-    fun order(fn: String) { if (!c.busy) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order(fn, id, n, done) } }
+    fun order(fn: String) { if (c.free("$fn $id")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order(fn, id, n, "$fn $id", done) } }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(16.dp).testTag("tin-$id"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TinPicture(hex(t.getString("c")), Modifier.size(52.dp, 54.dp))
@@ -264,7 +273,7 @@ private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans:
 }
 
 @Composable
-private fun Step(sign: String, says: String, look: Look, p: Palette, on: Boolean, tap: () -> Unit) =
+internal fun Step(sign: String, says: String, look: Look, p: Palette, on: Boolean, tap: () -> Unit) =
     Box(Modifier.alpha(if (on) 1f else 0.4f).size(48.dp).clip(CircleShape).background(p.sunken).clickable(enabled = on, role = Role.Button, onClick = tap).semantics { contentDescription = says }, contentAlignment = Alignment.Center) {
         Text(sign, color = p.ink, fontFamily = look.world.ui, fontSize = 20.sp)
     }
@@ -307,7 +316,7 @@ fun TinShow(look: Look, p: Palette, c: TinCounter, r: Dp, equip: (String) -> Uni
             BackHandler { shut() }
             if (got.has("haul")) Haul(look, p, got, r) { shut() }
             else Reveal(look, p, c, got, r, wear = { equip(got.getJSONObject("one").getString("id")); shut() }, shut = { shut() }) {
-                if (c.drawn === got) c.order("tinOpen", got.getString("kind"), 1, done)
+                if (c.drawn === got) c.order("tinOpen", got.getString("kind"), 1, "tinOpen ${got.getString("kind")}", done)
             }
         }
     }
@@ -340,7 +349,7 @@ private fun BoxScope.Reveal(look: Look, p: Palette, c: TinCounter, got: JSONObje
     }
     if (!shown) {
         Reel(p, one, r) { roll.value }
-        Behind("Skip", "tin-reel") { if (!c.busy) skip = true }
+        Behind("Skip", "tin-reel") { if (c.free()) skip = true }
         return
     }
     Behind("Close", "tin-behind", shut)

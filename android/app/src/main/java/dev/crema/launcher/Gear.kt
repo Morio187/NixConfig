@@ -64,7 +64,7 @@ internal fun GearTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
     val slots = g.getJSONArray("slots").objects()
     val slot = slots.firstOrNull { it.getString("id") == only }
     val shown = slots.filter { slot == null || it === slot }.flatMap { s -> s.getJSONArray("items").objects().filter { slot != null || it.getBoolean("mine") }.map { s to it } }
-    fun order(fn: String, kind: String) { if (!c.busy) { Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); c.order(fn, kind, 1, done) } }
+    fun order(fn: String, kind: String) { if (c.free(kind)) { Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); c.order(fn, kind, 1, done) } }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             (slots.map { it.getString("id") to it.getString("name") } + ("mine" to "Mine · ${g.getInt("have")}")).forEach { (id, name) ->

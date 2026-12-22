@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const bundle = createRequire(import.meta.url)("./bundle.js");
-const B = new Function(`${bundle}\nreturn { catLook, catWorn, accView, setsView, setTrick, postView, accBuy, accWear, wearShiny, S, C, G, Merge, HOLIDAY_TIN, fileOf, clubView, syncMerge, tinView, tinBuy, tinOpen, tradeView, tinTrade, tinSell, tinRoast, tinWish };`)();
+const B = new Function(`${bundle}\nreturn { roomView, fishCast, fishReel, roomBuy, roomShelf, roomStar, jarPut, jarTake, nameCat, setBirthday, catLook, catWorn, accView, setsView, setTrick, postView, accBuy, accWear, wearShiny, S, C, G, Merge, HOLIDAY_TIN, fileOf, clubView, syncMerge, tinView, tinBuy, tinOpen, tradeView, tinTrade, tinSell, tinRoast, tinWish };`)();
 const { S, C, G, Merge } = B;
 const me = "phone-1", DAY = "2026-06-10", NOW = 1000; // no holiday on
 const field = v => ({ v, t: 1, d: "laptop" }), share = n => ({ laptop: { n, s: 1 } });
@@ -246,6 +246,7 @@ const [c1, c2, c3] = ofTier("common");
   const v = JSON.parse(B.postView(JSON.stringify({ fields: { "club.json:letters": { v: [{ i: 0, day: "2026-12-01", read: true }, { i: 1, day: "2026-12-02", read: false }], t: 1, d: "laptop" }, "club.json:gifts": { v: { g0: 3 }, t: 1, d: "laptop" } }, counters: {} })));
   assert.deepEqual(v.letters.map(l => l.i), [1, 0]); assert.ok(v.letters.every(l => l.from && l.body));
   const luck = v.gifts.find(g => g.id === "luck"); assert.deepEqual(luck.mine.map(g => g.n), [3]); assert.ok(luck.now > 0);
+  for (const l of v.letters) assert.ok(l.card.town && l.card.sky && l.card.land && l.card.who, "a postcard's town, light and land");
   assert.equal(JSON.parse(B.postView('{"fields":{},"counters":{}}')).letters.length, 0);
 }
 { // sets: only a finished one's trick switches, and it counts one switch
@@ -256,5 +257,51 @@ const [c1, c2, c3] = ofTier("common");
   assert.ok(see(on)[0].on); assert.equal(B.Merge.totals(JSON.parse(on), "club.json:stats").toggles, 1);
   assert.ok(!see(JSON.parse(go(on)).doc)[0].on);
   assert.ok(see(on).every(x => x.reward && !/undefined/.test(x.reward)));
+}
+{ // the profile's own: the bean jar, the cat's name, the birthday
+    const order = (fn, d, kind = "", n = 1) => { const r = B[fn](d, kind, n, 0, me, NOW, DAY, 12, ""); return r === "null" ? null : JSON.parse(r).doc; };
+    const doc = club({ beans: 700 }), full = order("jarPut", doc, "", 500), c = file(full, "club.json");
+    assert.deepEqual([file(full).beans, c.jar, c.jarFresh], [200, 500, 500]);
+    assert.equal(order("jarPut", full, "", 201), null);
+    for (const n of [0, -5, 1.5, NaN]) assert.equal(order("jarPut", doc, "", n), null, `${n} beans`);
+    const back = order("jarTake", full);
+    assert.deepEqual([file(back).beans, file(back).earned, file(back, "club.json").jar, file(back, "club.json").jarFresh], [700, 900, 0, 0]);
+    assert.equal(order("jarTake", back), null); assert.equal(order("jarTake", doc), null);
+    assert.equal(file(order("nameCat", doc, "  Mochi the very long one "), "club.json").catName, "Mochi the very l");
+    assert.equal(file(order("setBirthday", doc, "02-29"), "club.json").birthday, "02-29");
+    assert.equal(file(order("setBirthday", doc, "soon"), "club.json").birthday, "");
+    const whole = JSON.parse(full);
+    for (const k of ["themes", "told", "found", "regulars", "furniture", "letters"]) whole.fields[`club.json:${k}`] = field([]);
+    const seen = JSON.parse(B.clubView(JSON.stringify(whole)));
+    assert.deepEqual([seen.jar, seen.jarNext, seen.streak, seen.streakAt[0], seen.receipt], [500, 0, 0, 7, null], "fresh beans earn nothing yet");
+}
+{ // the back room: a cast an hour, the furniture on its shelf, a star from level 30
+    const order = (fn, d, kind = "", now = 1e10) => { const r = B[fn](d, kind, 1, 0, me, now, DAY, 12, ""); return r === "null" ? null : JSON.parse(r); };
+    const see = d => JSON.parse(B.roomView(d, me, DAY)), cafe = d => file(d, "club.json");
+    const doc = club({ beans: 100000 }), cast = order("fishCast", doc).doc;
+    assert.equal(cafe(cast).fishAt, 1e10); assert.equal(order("fishCast", cast, "", 1e10 + 3599999), null); assert.ok(order("fishCast", cast, "", 1e10 + 3600000));
+    assert.equal(order("fishReel", doc), null, "no line out"); assert.equal(order("fishReel", cast, "", 1e10 + 60000), null, "long gone");
+    let tins = 0;
+    for (let i = 0; i < 400; i++) {
+        const got = order("fishReel", cast, "", 1e10 + 5000), w = file(got.doc);
+        assert.ok(got.tin ? got.beans === 0 : got.beans >= 5 && got.beans <= 40);
+        assert.deepEqual([w.beans, w.earned, w.tins, cafe(got.doc).stats.fish], [100000 + got.beans, 900 + got.beans, 3 + (got.tin ? 1 : 0), 1]);
+        tins += got.tin;
+    }
+    assert.ok(tins > 2 && tins < 60, `${tins} tins of 400`);
+    let d = doc;
+    for (const f of B.C.furniture.slice(0, 7)) d = order("roomBuy", d, f.id).doc;
+    const ids = B.C.furniture.slice(0, 7).map(f => f.id), spent = B.C.furniture.slice(0, 7).reduce((n, f) => n + f.price, 0);
+    assert.deepEqual(cafe(d).furniture, ids); assert.equal(file(d).beans, 100000 - spent); assert.equal(order("roomBuy", d, ids[0]), null, "owned");
+    assert.equal(order("roomBuy", club({ beans: 1 }), ids[0]), null); assert.equal(order("roomBuy", doc, "sofa?"), null);
+    assert.ok(cafe(d).shelf.length > 0 && cafe(d).shelf.length <= B.C.spots); assert.equal(see(d).more, 0);
+    const none = order("roomShelf", d, "none").doc; assert.deepEqual(cafe(none).shelf, []); assert.equal(see(none).out, 0);
+    assert.deepEqual(cafe(order("roomShelf", none, "all").doc).shelf, B.C.placeAll([], ids).ids);
+    const one = order("roomShelf", none, ids[0]).doc; assert.deepEqual(cafe(one).shelf, [ids[0]]); assert.deepEqual(cafe(order("roomShelf", one, ids[0]).doc).shelf, []);
+    assert.equal(order("roomShelf", none, B.C.furniture[9].id), null, "not bought");
+    assert.ok(see(d).furniture.every(f => f.art.length > 0), "every piece has its drawing");
+    assert.equal(order("roomStar", doc), null);
+    const up = order("roomStar", club({ xp: B.C.need(30) + 7 })).doc;
+    assert.deepEqual([cafe(up).stars, cafe(up).xp, file(up).beans], [1, 0, 1100]);
 }
 console.log("tins: all checks pass");

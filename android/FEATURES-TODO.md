@@ -98,8 +98,11 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] Furniture and theme shop; the phone's cat doing the sets' tricks
 - [x] Letters and the cat's gifts, shown (TinsTest passes on the emulator)
 - [x] Quests and today's order, shown (TinsTest passes on the emulator)
-- [ ] Daily and weekly streaks, postcards, back room, loyalty card, badges
-- [ ] Achievement toasts, profile, statistics, morning menu
+- [x] Bean jar, streak, birthday, the cat's name and last week's receipt in the profile
+- [x] Back room: fishing, regulars, bar furniture, prestige
+- [x] Postcards on the letters
+- [ ] Loyalty card, badges (the laptop doesn't sync them yet: `loyalty`, `badges.json`)
+- [ ] Achievement toasts, morning menu
 - [ ] The counter coffee game with its customers, perks and earnings
 - [ ] Napkin (notes), order spike (to-dos), order pad, barista modes (focus, big order)
 

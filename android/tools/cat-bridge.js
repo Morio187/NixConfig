@@ -93,6 +93,8 @@ function clubView(doc) {
         catName: a.catName || "", catLevel: cL, catFrac: (a.catXp - C.catNeed(cL)) / (C.catNeed(cL + 1) - C.catNeed(cL)), mood: C.moodOf(a.mood || 0),
         beans: Math.floor(wj.beans || 0), tins: wj.tins || 0, opened: w.opened, count: w.count, all: S.list.length,
         equipped: S.byId[wj.equipped] ? wj.equipped : "house",
+        jar: Math.floor(a.jar || 0), jarNext: C.jarPay((a.jar || 0) - (a.jarFresh || 0)), birthday: a.birthday || "", receipt: a.receipt || null,
+        streak: a.streakSeen || 0, streakAt: C.streak.map(function (t) { return t.day; }),
         quests: a.questWeek ? C.questsOf(a.questWeek).map(function (q) { return deed(a, q, (a.questBase || {})[q.key], (a.questPaid || []).indexOf(q.id) >= 0); }) : [], questWeek: a.questWeek || "",
         order: C.orders.filter(function (o) { return o.id === a.orderId; }).map(function (o) { return deed(a, o, a.orderBase, !!a.orderPaid); })[0] || null, orderDay: a.orderDay || "",
         wornShiny: !!wj.equippedShiny && (wj.shinies || {})[wj.equipped] > 0, wearing: wj.wearing || {},
@@ -340,6 +342,38 @@ function accOn(c, slot, id, colour, device, now) {
     Merge.setField(c.d, "wardrobe.json:wearing", on, device, now);
     return JSON.stringify({ doc: JSON.stringify(c.d) });
 }
+// The jar: the laptop alone pays its daily 1%.
+// shortcut: jar is a plain field, so when both devices change it while apart the later one stands; a counter once that happens
+function jarPut(doc, kind, n, turn, device, now, day) {
+    var c = tinClub(doc, device, day);
+    if (!c || !(n > 0) || n !== Math.floor(n) || !(c.w.beans >= n)) return "null";
+    Merge.bump(c.d, "wardrobe.json:beans", device, -n);
+    Merge.setField(c.d, "club.json:jar", (c.a.jar || 0) + n, device, now);
+    Merge.setField(c.d, "club.json:jarFresh", (c.a.jarFresh || 0) + n, device, now);
+    return JSON.stringify({ doc: JSON.stringify(c.d) });
+}
+// all of it back; beans that were the user's already are not earned again
+function jarTake(doc, kind, n, turn, device, now, day) {
+    var c = tinClub(doc, device, day);
+    if (!c || !(c.a.jar > 0)) return "null";
+    Merge.bump(c.d, "wardrobe.json:beans", device, c.a.jar);
+    Merge.setField(c.d, "club.json:jar", 0, device, now);
+    Merge.setField(c.d, "club.json:jarFresh", 0, device, now);
+    return JSON.stringify({ doc: JSON.stringify(c.d) });
+}
+function nameCat(doc, kind, n, turn, device, now, day) {
+    var c = tinClub(doc, device, day);
+    if (!c) return "null";
+    Merge.setField(c.d, "club.json:catName", kind.trim().slice(0, 16), device, now);
+    return JSON.stringify({ doc: JSON.stringify(c.d) });
+}
+// kind: "MM-DD", anything else takes it away
+function setBirthday(doc, kind, n, turn, device, now, day) {
+    var c = tinClub(doc, device, day);
+    if (!c) return "null";
+    Merge.setField(c.d, "club.json:birthday", /^\d\d-\d\d$/.test(kind) ? kind : "", device, now);
+    return JSON.stringify({ doc: JSON.stringify(c.d) });
+}
 // shortcut: bought on both devices while they are apart, it is paid for twice; worth a check once that happens
 function accBuy(doc, kind, n, turn, device, now, day) {
     var c = tinClub(doc, device, day), a = S.accById[kind];
@@ -392,11 +426,71 @@ function setTrick(doc, kind, n, turn, device, now, day) {
 function postView(doc) {
     var a = fileOf(JSON.parse(doc), "club.json"), gifts = a.gifts || {}, boost = G.boosts(gifts);
     return JSON.stringify({ of: C.letters.length, letters: (a.letters || []).filter(function (l) { return C.letters[l.i]; }).map(function (l) {
-        return { i: l.i, day: l.day, read: !!l.read, from: C.writers[C.letters[l.i].from].name, body: C.letters[l.i].body };
+        var who = C.letters[l.i].from, w = C.writers[who];
+        return { i: l.i, day: l.day, read: !!l.read, from: w.name, body: C.letters[l.i].body, card: { who: who, town: w.town, sky: w.sky, land: w.land } };
     }).reverse(), kinds: G.list.length, gifts: G.order.map(function (id) {
         var e = G.effects[id], all = G.list.filter(function (g) { return g.effect === id; });
         return { id: id, name: e.name, sub: e.sub, unit: e.unit, now: boost[id], cap: e.cap, total: all.length, mine: all.filter(function (g) { return gifts[g.id]; }).map(function (g) { return { name: g.name, c: g.c, n: gifts[g.id] }; }) };
     }) });
+}
+
+// ---- the back room (BackRoomTab.qml): fishing, the regulars, the bar's furniture and the star ----
+function roomView(doc, device, day) {
+    var c = tinClub(doc, device, day);
+    if (!c) return "null";
+    var a = c.a, own = a.furniture || [], out = a.shelf || [], met = a.regulars || {};
+    return JSON.stringify({ fishAt: a.fishAt || 0, beans: Math.floor(c.w.beans || 0), stars: a.stars || 0, from: C.PRESTIGE,
+        out: out.length, spots: C.spots, more: C.placeAll(out, own).ids.length - out.length,
+        regulars: C.visitors.map(function (x) { return { id: x.id, name: x.name, n: met[x.id] || 0, hearts: C.hearts(met[x.id] || 0) }; }),
+        furniture: C.furniture.map(function (f) {
+            return { id: f.id, name: f.name, price: f.price, move: f.m, w: f.w, b: f.b, art: M.propLayers(f.id), own: own.indexOf(f.id) >= 0, out: out.indexOf(f.id) >= 0, room: C.fits(out, f.id) };
+        }) });
+}
+function fishCast(doc, kind, n, turn, device, now, day) {
+    var c = tinClub(doc, device, day);
+    if (!c || now - (c.a.fishAt || 0) < 3600000) return "null";
+    Merge.setField(c.d, "club.json:fishAt", now, device, now);
+    return JSON.stringify({ doc: JSON.stringify(c.d) });
+}
+// only within a minute of a cast: the bite comes after 3 to 8 s and lasts 1.5 (Room.kt)
+function fishReel(doc, kind, n, turn, device, now, day, hour) {
+    var c = tinClub(doc, device, day);
+    if (!c || !(now - (c.a.fishAt || 0) < 60000)) return "null";
+    var tin = Math.random() < 0.05, beans = tin ? 0 : 5 + Math.floor(Math.random() * 36);
+    if (tin) giveTins(c, "main", 1, device);
+    payOut(c, 0, beans, { fish: 1 }, device, now, day, hour);
+    return JSON.stringify({ doc: JSON.stringify(c.d), tin: tin, beans: beans });
+}
+// shortcut: bought on both devices while they are apart, it is paid for twice, as the accessories
+function roomBuy(doc, kind, n, turn, device, now, day) {
+    var c = tinClub(doc, device, day), f = C.furniture.filter(function (x) { return x.id === kind; })[0];
+    if (!c || !f || (c.a.furniture || []).indexOf(kind) >= 0 || !(c.w.beans >= f.price)) return "null";
+    Merge.bump(c.d, "wardrobe.json:beans", device, -f.price);
+    Merge.setField(c.d, "club.json:furniture", (c.a.furniture || []).concat([kind]), device, now);
+    if (C.fits(c.a.shelf || [], kind)) Merge.setField(c.d, "club.json:shelf", (c.a.shelf || []).concat([kind]), device, now);
+    return JSON.stringify({ doc: JSON.stringify(c.d) });
+}
+// kind: "all" puts out what fits, "none" puts all away, a piece's id takes it out or back
+function roomShelf(doc, kind, n, turn, device, now, day) {
+    var c = tinClub(doc, device, day);
+    if (!c) return "null";
+    var own = c.a.furniture || [], out = c.a.shelf || [], to;
+    if (kind === "all") to = C.placeAll(out, own).ids;
+    else if (kind === "none") to = [];
+    else if (out.indexOf(kind) >= 0) to = out.filter(function (x) { return x !== kind; });
+    else if (own.indexOf(kind) >= 0 && C.fits(out, kind)) to = out.concat([kind]);
+    else return "null";
+    Merge.setField(c.d, "club.json:shelf", to, device, now);
+    return JSON.stringify({ doc: JSON.stringify(c.d) });
+}
+// shortcut: started over on both devices while they are apart, the XP goes under zero once; worth a check once that happens
+function roomStar(doc, kind, n, turn, device, now, day, hour) {
+    var c = tinClub(doc, device, day);
+    if (!c || C.levelOf(c.a.xp, C.need) < C.PRESTIGE) return "null";
+    Merge.setField(c.d, "club.json:stars", (c.a.stars || 0) + 1, device, now);
+    Merge.bump(c.d, "club.json:xp", device, -c.a.xp);
+    payOut(c, 0, 1000, {}, device, now, day, hour);
+    return JSON.stringify({ doc: JSON.stringify(c.d) });
 }
 
 // ---- the cat's place (CatPlace.qml): what the room cat does once it reaches a thing ----

@@ -1,0 +1,142 @@
+package dev.crema.launcher
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.time.LocalDate
+import java.time.MonthDay
+import java.time.format.TextStyle as Names
+import java.util.Locale
+
+// The rest of the club's profile, as ProfileTab.qml has it: the cat's name, the bean jar, the streak and birthday, last week's receipt.
+
+@Composable
+internal fun Head(t: String, look: Look, p: Palette, m: Modifier = Modifier) = Text(t, color = p.ink, fontFamily = look.world.display, fontSize = 18.sp, modifier = m.padding(bottom = 4.dp))
+
+@Composable
+internal fun Note(t: String, look: Look, p: Palette) = Text(t, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(bottom = 4.dp))
+
+@Composable
+internal fun CatName(look: Look, p: Palette, v: ClubView, c: TinCounter, card: Modifier, done: suspend () -> Unit) {
+    val now = v.o.getString("catName")
+    var name by remember(now) { mutableStateOf(now) }
+    val focus = LocalFocusManager.current; val feel = LocalHapticFeedback.current
+    fun save() { focus.clearFocus(); if (name.trim() != now && c.free(name)) { Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); c.order("nameCat", name, 1, done) } }
+    Column(card) {
+        Head("The cat's name", look, p)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            BasicTextField(name, { name = it.take(16) }, singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { save() }),
+                textStyle = TextStyle(color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp), cursorBrush = SolidColor(p.accent),
+                modifier = Modifier.weight(1f).clip(CircleShape).background(p.sunken).heightIn(min = 48.dp).wrapContentHeight().padding(horizontal = 16.dp).testTag("cat-name").semantics { contentDescription = "The cat's name" })
+            Press("Save", look, p, Modifier.testTag("cat-name-save"), on = name.trim() != now && c.stock != null) { save() }
+        }
+    }
+}
+
+@Composable
+internal fun BeanJar(look: Look, p: Palette, v: ClubView, c: TinCounter, card: Modifier, done: suspend () -> Unit) {
+    val feel = LocalHapticFeedback.current
+    val jar = v.o.getLong("jar"); val beans = v.o.getLong("beans"); val next = v.o.getLong("jarNext")
+    fun order(fn: String, n: Long) { if (c.free(fn)) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order(fn, "", n.toInt(), fn, done) } }
+    Column(card) {
+        Head(if (jar > 0) "${some(jar, "bean")} in the jar" else "The jar is empty", look, p)
+        if (next > 0) Text("+$next tomorrow", color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp)
+        Note("Each day the beans that sat in it since yesterday grow 1%, up to 30. Take them out whenever you like.", look, p)
+        Spacer(Modifier.height(6.dp))
+        val on = c.stock != null
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Press("Put in 100", look, p, Modifier.weight(1f).testTag("jar-100"), fill = false, on = on && beans >= 100, lines = 2) { order("jarPut", 100) }
+            Press("Put in all", look, p, Modifier.weight(1f).testTag("jar-all"), fill = false, on = on && beans > 0, lines = 2) { order("jarPut", beans) }
+            Press("Take out", look, p, Modifier.weight(1f).testTag("jar-take"), on = on && jar > 0, lines = 2) { order("jarTake", 1) }
+        }
+        if (c.failed) Text("That didn't go through, and nothing was changed. Try again in a moment.", color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
+@Composable
+internal fun Days(look: Look, p: Palette, v: ClubView, c: TinCounter, card: Modifier, done: suspend () -> Unit) {
+    val feel = LocalHapticFeedback.current
+    val streak = v.o.getLong("streak"); val steps = v.o.getJSONArray("streakAt").let { a -> List(a.length()) { a.getInt(it) } }
+    val saved = runCatching { MonthDay.parse("--" + v.o.getString("birthday")) }.getOrNull()
+    var at by remember(saved) { mutableStateOf(saved) }
+    fun order(day: String) { if (c.free(day)) { Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); c.order("setBirthday", day, 1, done) } }
+    Column(card) {
+        Head("${some(streak, "day")} in a row", look, p)
+        Note(if (streak >= steps.last()) "Every milestone reached" else "Streak tins on days ${steps.dropLast(1).joinToString()} and ${steps.last()}", look, p)
+        Spacer(Modifier.height(12.dp))
+        Head("Your birthday", look, p)
+        Note(if (saved != null) "Its tin comes in the week around it" else "For the birthday tin, a week of it each year", look, p)
+        val d = at
+        if (d == null) Press("Set the day", look, p, Modifier.fillMaxWidth().testTag("birthday-set"), fill = false) { at = MonthDay.from(LocalDate.now()) }
+        else {
+            Turn(d.month.getDisplayName(Names.FULL, Locale.ENGLISH), "month", look, p) { at = d.with(d.month.plus(it.toLong())) }
+            Turn("${d.dayOfMonth}", "day", look, p) { at = d.withDayOfMonth((d.dayOfMonth - 1 + it).mod(d.month.maxLength()) + 1) }
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Press(if (saved == null) "Cancel" else "Remove", look, p, Modifier.weight(1f).testTag("birthday-none"), fill = false) { if (saved == null) at = null else order("") }
+                Press("Save", look, p, Modifier.weight(1f).testTag("birthday-save"), on = d != saved && c.stock != null) { order(d.toString().drop(2)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Turn(value: String, what: String, look: Look, p: Palette, by: (Int) -> Unit) =
+    Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Step("‹", "Previous $what", look, p, true) { by(-1) }
+        Text(value, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, textAlign = TextAlign.Center, modifier = Modifier.weight(1f).testTag("birthday-$what"))
+        Step("›", "Next $what", look, p, true) { by(1) }
+    }
+
+private val LINES = listOf("Tins opened" to "opened", "New skins" to "count", "Shiny skins" to "shinies", "Pets" to "pets", "Visitors greeted" to "visitors", "Beans earned" to "earned",
+    "Bean jar interest" to "interest", "Hours at the counter" to "deskHours", "Levels" to "level", "Cat levels" to "catLevel", "Achievements" to "ach", "Sets completed" to "sets")
+
+@Composable
+internal fun Receipt(look: Look, p: Palette, v: ClubView, card: Modifier) = Column(card.testTag("receipt")) {
+    val o = v.o.optJSONObject("receipt")
+    Head("Last week", look, p)
+    if (o == null) Note("The first receipt prints next Monday.", look, p)
+    else {
+        for ((label, key) in LINES) Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).semantics(mergeDescendants = true) {}) {
+            Text(label, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.weight(1f))
+            Text(grouped(o.optLong(key)), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp)
+        }
+        Spacer(Modifier.height(6.dp))
+        Note("${day(o.optString("from"))} to ${day(o.optString("to"))} · thank you for your custom", look, p)
+    }
+}
+
+private fun day(iso: String) = runCatching { LocalDate.parse(iso).let { "${it.month.getDisplayName(Names.SHORT, Locale.ENGLISH)} ${it.dayOfMonth}" } }.getOrDefault(iso)

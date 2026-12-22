@@ -156,6 +156,7 @@ Scrolling a long folder, drag and drop (to another page, edge flip, new page), a
 | Drawer search: a sum, a conversion or a time; Enter | the answer is on top and Enter copies it (`AnswerTest`, `SumsTest`) | pass | — |
 | Café club → tins: order, open, the haul | the tins are paid for and arrive; the reveal plays and the haul is listed (`TinsTest`) | pass | — |
 | Café club → tins → Trade-in: trade five spares, trade in all, sell the duplicates (second press) | the spares go once and the new skin is shown; a first press or a double tap sells nothing (`sparesAreTradedRoastedAndSold`) | pass | — |
+| Café club → back room: cast, reel in, buy, put out and away, start over | one cast an hour, the bite must be caught in 1.5 s; furniture is paid once and stands beside the laptop's cat; starting over needs a second press and level 30 (`TinsTest`) | pass | — |
 | Collection: hold a skin → its card → Roast; Roast all (second press) | ten spares become beans, the card says how many (`sparesAreTradedRoastedAndSold`; Roast all by the rules' own check, `tools/tins-test.mjs`) | pass | — |
 | Collection → To find: a missing skin → Wish; Clear wishlist (second press) | the wish is saved and cleared, three at most (`aSkinIsWishedForAndTheListCleared`) | pass | — |
 | Café club → Gear: Buy (second press), a colour, Take off, Wear | the beans go once, the home cat and the laptop's wear it (`anAccessoryIsBoughtDyedAndTakenOff`) | pass | — |
@@ -164,6 +165,7 @@ Scrolling a long folder, drag and drop (to another page, edge flip, new page), a
 | Café club → Sets | nearest to finished first, or the complete ones; a complete set's trick goes on and off for the laptop's cat (`theSetsAreShown`) | pass | — |
 | Café club → Tins → tin diary | the last twelve months as bars, read out as month and number (`theTinDiaryIsShown`) | pass | — |
 | Café club → Post | the courier's letters, newest first, and the cat's gifts with what they add up to; reading only (`thePostIsShown`) | pass | — |
+| Café club → Profile → bean jar, name, days | beans go in and come back out once, the cat's name and the birthday are saved for the laptop too, the streak and last week's receipt are shown (`theProfileKeepsBeansNamesAndDays`) | pass | — |
 | crema's widgets, light and dark, in seven looks | each draws in the look's colours and corners (`CremaWidgetsTest`; read by eye) | pass | — |
 | The café screensaver, portrait and landscape (started with `cmd dreams start-dreaming`) | the sleeping cat, the time and the date, no crash (seen in the house look only) | pass | — |
 | Carry an app, a widget, a folder's app onto Remove; Undo on the bar; or wait | it leaves home and "Item removed · Undo" shows for about 5 s; Undo brings pins, pages, dock and widgets back exactly (a widget with its same id); without Undo the removal stands and a widget's id is let go (`UndoTest`) | pass | — |
