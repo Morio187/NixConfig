@@ -3,6 +3,7 @@ package dev.crema.launcher
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
@@ -35,7 +36,11 @@ class WidgetPickerTest {
         ctx.getSharedPreferences("crema-guard", Context.MODE_PRIVATE).edit().clear().commit()
         ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).edit().clear().commit()
         ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", "").putBoolean("wallFollows", false).putBoolean("systemColors", false)
-            .putInt("columns", 4).remove("hidden").putBoolean("rotate", false).putString("pages", "[[]]").commit() // one empty app page: somewhere to drop
+            .putInt("columns", 4).remove("hidden").putBoolean("rotate", false).putString("pages", "[[]]") // one empty app page: somewhere to drop
+            // and it stays empty: apps an earlier test left looking new (disabled and back, a work profile paused) would join it
+            // and take the long press (the full suite, 2026-12-22)
+            .putBoolean("addNew", false).putStringSet("known", ctx.getSystemService(android.content.pm.LauncherApps::class.java).let { la ->
+                la.profiles.flatMap { la.getActivityList(null, it) } }.map { it.componentName.flattenToString() + "#" + it.user.hashCode() }.toSet()).commit()
         Widgets.init(ctx)
         Widgets.specs(ctx).forEach { Widgets.host.deleteAppWidgetId(it.id) }
         Widgets.save(ctx, emptyList())
@@ -59,7 +64,9 @@ class WidgetPickerTest {
             if (runCatching { rule.waitUntil(3000) { rule.onAllNodesWithText("Widgets").fetchSemanticsNodes().isNotEmpty() } }.isSuccess &&
                 runCatching { rule.onNodeWithText("Widgets").performClick() }.isSuccess) { rule.waitUntil(3000) { rule.onAllNodesWithTag("widget-search", true).fetchSemanticsNodes().isNotEmpty() }; return }
         }
-        throw AssertionError("home menu did not open")
+        val dir = java.io.File(ctx.filesDir, "shots").apply { mkdirs() }
+        InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()?.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, java.io.File(dir, "picker-no-menu.png").outputStream())
+        throw AssertionError("home menu did not open; page holds ${ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("pages", null)}; menu items: ${rule.onAllNodes(hasClickAction(), true).fetchSemanticsNodes().mapNotNull { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString() }.take(8)}")
     }
 
     @Test fun searchThenDragOntoAnAppPage() {
