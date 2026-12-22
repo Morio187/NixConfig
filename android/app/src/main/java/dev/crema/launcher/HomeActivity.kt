@@ -401,6 +401,15 @@ fun Home(apps: LauncherApps) {
                     if (entries.isEmpty())
                         Text("Long-press an app in the drawer to add it here", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp,
                             modifier = Modifier.background(p.glass, RoundedCornerShape(radius)).padding(12.dp))
+                    else if (entries.size < 5)
+                        // a short row: the glass fits its apps and sits centred, each at the grid's cell width (in line with the dock)
+                        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            val w = maxWidth / 5
+                            Row(Modifier.background(p.glass, RoundedCornerShape(radius)).border((look.world.border).dp, p.inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius))
+                                .padding(vertical = 12.dp, horizontal = 6.dp).testTag("curated")) {
+                                entries.forEachIndexed { i, e -> Box(Modifier.width(w), contentAlignment = Alignment.TopCenter) { cell(e, "grid:$i", "home") } }
+                            }
+                        }
                     else
                         LazyVerticalGrid(GridCells.Fixed(5), verticalArrangement = Arrangement.spacedBy(14.dp),
                             modifier = Modifier.background(p.glass, RoundedCornerShape(radius)).border((look.world.border).dp, p.inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(vertical = 12.dp)) {

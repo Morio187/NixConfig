@@ -50,6 +50,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 
 | Interaction | Expected | Emulator | Pixel |
 |---|---|---|---|
+| Page 1 with two curated apps, then five; a full dock of stock apps | a short row's glass fits its apps and sits centred; a full row fills the width; the dock holds five (`pageOneShortAndFullRows`) | pass | — |
 | Carry a dock app along the dock; a drawer app to an empty place; a dock app to Remove; a drawer app onto a full dock | it moves along; the empty place (outlined while carrying) takes it; Remove takes it off the dock; on a full dock the place's app goes to the last app page, never off home; the search keyboard goes when an app is lifted out of the drawer (`dockEditsAsThePixels`; the very first run straight after an emulator boot can miss a hold while the phone is still busy starting; the suite runs it warm and it passes) | pass | — |
 
 ## Haptics

@@ -441,6 +441,34 @@ class InteractionTest {
         }
     }
 
+    // page 1 with stock apps, the record shots: a full dock; a short curated row fits its glass and sits centred; a
+    // full one fills the width
+    @Test fun pageOneShortAndFullRows() {
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        val pinsBefore = prefs.getString("pins", null); val dockBefore = prefs.getString("dock", null)
+        val la = ctx.getSystemService(android.content.pm.LauncherApps::class.java)
+        val mine = la.getActivityList(null, android.os.Process.myUserHandle())
+        fun k(pkg: String) = mine.firstOrNull { it.componentName.packageName == pkg }?.let { it.componentName.flattenToString() + "#" + it.user.hashCode() }
+        val dock = listOf("com.google.android.dialer", "com.google.android.apps.messaging", "com.android.chrome", "com.google.android.GoogleCamera", "com.android.camera2", "com.google.android.apps.photos").mapNotNull(::k)
+        val row = listOf("com.google.android.apps.maps", "com.google.android.gm", "com.google.android.calendar", "com.google.android.youtube", "com.google.android.deskclock").mapNotNull(::k)
+        fun relaunch(pins: List<String>) {
+            prefs.edit().putString("pins", pins.joinToString("\n")).putString("dock", dock.joinToString("\n")).commit()
+            scenario.close(); scenario = ActivityScenario.launch(HomeActivity::class.java); rule.waitForIdle()
+        }
+        try {
+            relaunch(row.takeLast(2))
+            val glass = node("curated").fetchSemanticsNode().boundsInRoot
+            val screen = node("home").fetchSemanticsNode().boundsInRoot
+            assertTrue("short row fits its apps", glass.width < screen.width * 0.6f)
+            assertEquals("short row centred", screen.center.x, glass.center.x, 4f)
+            shot("home-short")
+            relaunch(row)
+            shot("home-full")
+        } finally {
+            prefs.edit().putString("pins", pinsBefore).putString("dock", dockBefore).commit()
+        }
+    }
+
     // hold the right edge and slide: a letter bubble follows the finger and the list jumps letter by letter
     // (interact.sh installs ~80 fake apps first, so the drawer runs several screens long like a real phone's)
     @Test fun fastScrollerJumpsByLetter() {
