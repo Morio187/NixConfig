@@ -32,6 +32,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 
+// open an app, a shortcut, a setup screen or the web, as the Pixel does: one that can't open now (disabled, removed,
+// nothing to handle it, not exported) shows a short note instead of crashing home; false when it failed
+fun tryOpen(ctx: android.content.Context, note: String = "App isn't available", open: () -> Unit): Boolean =
+    try { open(); true } catch (e: Exception) {
+        android.util.Log.w("crema-open", note, e)
+        android.widget.Toast.makeText(ctx, note, android.widget.Toast.LENGTH_SHORT).show(); false
+    }
+
 // Long-press on an app: its own shortcuts (static, dynamic and pinned, as the Pixel Launcher lists them; only the
 // default home app may read them), then pin or unpin on home, app info and uninstall.
 private fun shortcutsOf(apps: LauncherApps, app: LauncherActivityInfo): List<ShortcutInfo> {
@@ -73,7 +81,7 @@ fun AppMenu(open: Boolean, app: LauncherActivityInfo, apps: LauncherApps, look: 
             // a tap opens it; a hold pins it on home (Shortcuts.kt), with the feel of a drop
             val feel = androidx.compose.ui.platform.LocalHapticFeedback.current
             Row(Modifier.fillMaxWidth().height(48.dp).combinedClickable(
-                    onClick = { close(); apps.startShortcut(s, null, null) },
+                    onClick = { close(); tryOpen(ctx, "Shortcut isn't available") { apps.startShortcut(s, null, null) } },
                     onLongClick = { Haptics.play(feel, androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm, "pin"); close(); Shortcuts.add(ctx, s) })
                 .padding(horizontal = 12.dp).testTag("shortcut-" + s.id), verticalAlignment = Alignment.CenterVertically) {
                 val icon = remember(s) { apps.getShortcutIconDrawable(s, 0)?.toBitmap(72, 72)?.asImageBitmap() }
@@ -85,7 +93,7 @@ fun AppMenu(open: Boolean, app: LauncherActivityInfo, apps: LauncherApps, look: 
         if (shortcuts.isNotEmpty()) HorizontalDivider(color = p.inkFaint.copy(alpha = 0.3f), modifier = Modifier.padding(vertical = 4.dp))
         DropdownMenuItem(text = { text(if (pinned) "Remove from home" else "Add to home") }, onClick = { close(); onPin() })
         for ((label, act) in extra) DropdownMenuItem(text = { text(label) }, onClick = { close(); act() })
-        DropdownMenuItem(text = { text("App info") }, onClick = { close(); apps.startAppDetailsActivity(app.componentName, app.user, null, null) })
+        DropdownMenuItem(text = { text("App info") }, onClick = { close(); tryOpen(ctx) { apps.startAppDetailsActivity(app.componentName, app.user, null, null) } })
         if (app.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM == 0)
             DropdownMenuItem(text = { text("Uninstall") }, onClick = {
                 close()

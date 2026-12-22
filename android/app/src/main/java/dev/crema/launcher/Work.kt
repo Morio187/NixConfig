@@ -33,6 +33,16 @@ object Work {
     fun paused(ctx: Context, u: UserHandle) = ctx.getSystemService(UserManager::class.java).isQuietModeEnabled(u)
     fun pause(ctx: Context, u: UserHandle, on: Boolean) =
         runCatching { ctx.getSystemService(UserManager::class.java).requestQuietModeEnabled(on, u) }.getOrDefault(false)
+
+    // the dock as stored after a change: the five shown as they now are, with each app that is away (its profile paused,
+    // or disabled) back in the slot it held, so it is there again when it returns. Where the shown ones fill the dock,
+    // an away one has no slot left: it is returned to go on the app pages, never dropped
+    fun keepAway(shown: List<String>, stored: List<String>, away: (String) -> Boolean): Pair<List<String>, List<String>> {
+        val dock = shown.take(5).toMutableList()
+        val off = mutableListOf<String>()
+        stored.forEachIndexed { i, e -> if (away(e) && e !in dock) { if (dock.size < 5) dock.add(i.coerceAtMost(dock.size), e) else off.add(e) } }
+        return dock to off
+    }
 }
 
 // whether work apps are paused, kept current by the system's profile broadcasts

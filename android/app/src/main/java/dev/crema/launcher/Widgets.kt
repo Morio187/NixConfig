@@ -194,7 +194,7 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
                 .clickable(onClick = act).padding(horizontal = 14.dp, vertical = 8.dp))
         chip("Remove", onRemove)
         if (info.configure != null && info.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE != 0)
-            chip("Widget settings") { Widgets.host.startAppWidgetConfigureActivityForResult(ctx as Activity, spec.id, 0, 0, null) }
+            chip("Widget settings") { tryOpen(ctx, "Widget settings aren't available") { Widgets.host.startAppWidgetConfigureActivityForResult(ctx as Activity, spec.id, 0, 0, null) } }
         chip("Done") { onEdit(false) }
     }
 }
@@ -211,7 +211,8 @@ fun WidgetPicker(look: Look, p: Palette, close: (Int?) -> Unit) {
     }
     fun placed(id: Int, info: AppWidgetProviderInfo) {
         if (info.configure != null)
-            configure.launch(Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE).setComponent(info.configure).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id))
+            // a setup screen the app didn't export can't be opened: the widget is let go, not crema
+            if (!tryOpen(ctx, "Widget isn't available") { configure.launch(Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE).setComponent(info.configure).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)) }) { Widgets.host.deleteAppWidgetId(id); close(null) }
         else close(id)
     }
     val bind = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->

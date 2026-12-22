@@ -1,0 +1,60 @@
+package dev.crema.launcher
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+// a layout file is untrusted: only known keys, of the right shape, within bounds, reach home
+class LayoutFileTest {
+    private val app = "com.example/.Main#0"
+    private fun file(body: String) = """{"app":"crema","version":1$body}"""
+    private fun rejects(text: String) = try { LayoutFile.parse(text); false } catch (_: IllegalArgumentException) { true }
+
+    @Test fun aGoodFileComesBackWhole() {
+        val p = LayoutFile.parse(file(""","pins":["$app"],"dock":["$app"],"pages":[["$app","~","folder\tTools\t$app"]],
+            "widgets":["12@0:2:1"],"columns":5,"hidden":["$app"],"look":"greathall""""))
+        assertEquals(listOf(app), p.values["pins"])
+        assertEquals(listOf(listOf(app, "~", "folder\tTools\t$app")), p.values["pages"])
+        assertEquals(listOf("12@0:2:1"), p.values["widgets"])
+        assertEquals(5, p.values["columns"])
+        assertEquals(setOf(app), p.values["hidden"])
+        assertEquals("greathall", p.values["look"])
+        assertTrue(p.skipped.isEmpty())
+    }
+
+    @Test fun unknownKeysAreIgnored() {
+        val p = LayoutFile.parse(file(""","secret":"x","base":"https://evil","pins":[]"""))
+        assertEquals(setOf("pins"), p.values.keys)
+        assertTrue(p.skipped.isEmpty())
+    }
+
+    @Test fun wrongTypesAreLeftOutAndSaid() {
+        val p = LayoutFile.parse(file(""","pins":"$app","dock":[1,2],"pages":[["$app"],"x"],"columns":"5","hidden":{},"look":3,"widgets":["12"]"""))
+        assertTrue(p.values.isEmpty())
+        assertEquals(listOf("pins", "dock", "pages", "widgets", "columns", "hidden", "look"), p.skipped)
+        assertTrue(LayoutFile.said(p).startsWith("Nothing to restore"))
+    }
+
+    @Test fun boundsAreKept() {
+        val many = (1..65).joinToString(",") { "\"a$it\"" }
+        val p = LayoutFile.parse(file(""","pins":[$many],"columns":9,"look":"../x","pages":[],"dock":["a\nb"],"hidden":["${"x".repeat(3000)}"]"""))
+        assertTrue(p.values.isEmpty())
+        assertEquals(6, p.skipped.size)
+    }
+
+    @Test fun onlyCremaLayoutsOfThisVersion() {
+        assertTrue(rejects("not json"))
+        assertTrue(rejects("[]"))
+        assertTrue(rejects("""{"version":1,"pins":[]}"""))
+        assertTrue(rejects("""{"app":"crema","version":2}"""))
+        assertTrue(rejects("""{"app":"crema","version":"1"}"""))
+        assertTrue(rejects(file(""","pad":"${"x".repeat(LayoutFile.MAX_CHARS)}"""")))
+        assertFalse(rejects(file("")))
+    }
+
+    @Test fun saysWhatCameBack() {
+        val p = LayoutFile.parse(file(""","pins":[],"dock":[],"columns":"4""""))
+        assertEquals("Restored page 1, dock; left out, not valid: grid", LayoutFile.said(p))
+    }
+}

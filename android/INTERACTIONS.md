@@ -137,3 +137,10 @@ The build that ships (release, shrunk by R8) runs the crash rehearsal (`tools/re
 
 Scrolling a long folder, drag and drop (to another page, edge flip, new page), a widget carried to another page, a contact result
 (needs the permission dialog), a real QR scan (the headless emulator's camera shows black; the decode is `QrTest`), the cat, rotation. The cat's place and club/wardrobe/tins: n/a until built.
+| Home key with Home settings, the club or the cat's place open; back from an app opened on page 3; a look switch (recreate) | each sheet closes; home stays on page 3; a recreate is no press (`HomeKeyTest`; group B 12) | pass | — |
+| Opening a disabled app, a disabled pinned shortcut, a widget whose setup isn't exported | a short note, no crash, no SafeHome (`HomeKeyTest`; group B 13) | pass | — |
+| A docked app goes away (disabled) and comes back; a pin confirmed while home is down | it keeps its dock slot (full dock: to the pages); the pin survives the next sync (`HomeKeyTest`, `WorkTest`; group B 16, 17) | pass | — |
+| Clock and calendar tiles; an install session's progress | the clock's hands show the time and tick only while home shows; the calendar shows today; the ring fills and clears (`LiveIconsTest`, `LiveFaceTest`) | pass | — |
+| Home settings → Icons: size, shape, names off and on; grid 2–5 across | tiles, folders and the dock follow; the defaults draw as before; apps flow on through the pages (`BadgesTest`, `GridTest`) | pass | — |
+| Home's long-press → Wallpaper: own photo set, then a look picked; pages swiped | the photo stays (the look picker says so); the wallpaper's offset follows the page (`WallpaperTest`) | pass | — |
+| Home settings → Backup: back up, change pins, dock and pages, restore; a bad file | the layout comes back; a wrong or oversized file is refused, unknown keys ignored, what came back is named (`LayoutBackupTest`, `LayoutFileTest`) | pass | — |

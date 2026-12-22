@@ -70,7 +70,9 @@ data class Folder(val name: String, val keys: List<String>) {
 @Composable
 fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palette, drag: DragState, dragKey: String, source: String,
                target: Boolean, onWall: Boolean, onRemove: () -> Unit, open: () -> Unit) {
-    val shape = RoundedCornerShape((14 * look.world.round).dp)
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val ip = IconPrefs.of(ctx); val side = 52.dp * ip.scale // Home settings' size and shape, as an app's tile
+    val shape = RoundedCornerShape(ip.corner(look, side))
     // as an app's tile (Tile, the Pixel's): a tap opens, a hold shows its menu, a hold then a move carries it
     var menu by remember { mutableStateOf(false) }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -98,7 +100,7 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
         .graphicsLayer { alpha = if (drag.key == dragKey && drag.dragging) 0.25f else 1f },
         horizontalAlignment = Alignment.CenterHorizontally) {
         // an app's plate, a touch lighter, with its first four glyphs 2×2 (the Pixel's)
-        Box(Modifier.size(52.dp).onGloballyPositioned { origin[1] = it.positionInWindow() }.dropRing(target, p.accent, (14 * look.world.round).dp)
+        Box(Modifier.size(side).onGloballyPositioned { origin[1] = it.positionInWindow() }.dropRing(target, p.accent, ip.corner(look, side))
             .background(androidx.compose.ui.graphics.lerp(p.raised, p.ink, 0.08f), shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), shape).padding(4.dp)) {
             apps.take(4).forEachIndexed { i, a ->
                 // each mini icon under its own key: glyph() remembers, and a folder's apps change (the crash was this)
@@ -112,7 +114,7 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
             if (apps.any { Dots.has(it) })
                 Box(Modifier.align(Alignment.TopEnd).size(10.dp).background(p.accent, RoundedCornerShape(5.dp)).testTag("dot"))
         }
-        TileLabel(f.title(apps), look, p, onWall)
+        if (ip.labels) TileLabel(f.title(apps), look, p, onWall)
     }
 }
 

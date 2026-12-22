@@ -43,4 +43,19 @@ class GlyphTest {
         assertEquals("art", ink.kind)
         assertTrue(ink.alpha.all { it == 0 || it == 255 })
     }
+
+    // the blank Bershka tile on the Pixel (not confirmed on its icon): a themed layer that is one solid block came out
+    // as a filled square; the full icon's own mark is read instead
+    @Test fun aSolidThemedLayerFallsBackToTheIconsMark() {
+        val mono = IntArray(w * w) { 0xFFFFFFFF.toInt() }
+        val full = icon(0xFF000000.toInt(), 0xFFFFFFFF.toInt()) { x, y -> x in 24..39 && y in 20..43 }
+        val ink = Glyph.pick(mono, full, w, w)!!
+        assertEquals("tonal", ink.kind)
+        assertEquals(24, ink.side)
+    }
+
+    @Test fun aThemedLayerWithAMarkIsKept() {
+        val mono = icon(0, 0xFFFFFFFF.toInt()) { x, y -> x in 20..43 && y in 20..43 && (x < 26 || y < 26) }
+        assertEquals("mono", Glyph.pick(mono, IntArray(w * w) { 0xFF000000.toInt() }, w, w)!!.kind)
+    }
 }

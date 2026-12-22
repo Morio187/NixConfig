@@ -12,6 +12,13 @@ import kotlin.math.sqrt
 object Glyph {
     class Ink(val alpha: IntArray, val side: Int, val kind: String)
 
+    // the themed (monochrome) layer when it holds a mark, else the full icon read by colour: a themed layer that is one
+    // solid block would come out as a filled square on the plate
+    fun pick(mono: IntArray?, full: IntArray, w: Int, h: Int): Ink? {
+        val m = mono?.let { of(it, w, h, mono = true) }
+        return if (m != null && m.alpha.count { it > 200 } < m.alpha.size * 0.9f) m else of(full, w, h, mono = false)
+    }
+
     fun of(px: IntArray, w: Int, h: Int, mono: Boolean): Ink? {
         val n = w * h
         val opaque = px.count { it ushr 24 > 128 }

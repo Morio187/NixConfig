@@ -574,7 +574,7 @@ class InteractionTest {
         away(fakes[7].componentName.packageName, true); away(fakes[7].componentName.packageName, false)
         val apps = ctx.getSystemService(android.content.pm.LauncherApps::class.java)
         val n = apps.profiles.sumOf { apps.getActivityList(null, it).size }
-        val dir = java.io.File(ctx.filesDir, "glyphs1")
+        val dir = java.io.File(ctx.filesDir, "glyphs2")
         val until = System.currentTimeMillis() + 15000
         while ((dir.list { _, f -> f.endsWith(".png") }?.size ?: 0) < n && System.currentTimeMillis() < until) Thread.sleep(200)
         assertEquals(n, dir.list { _, f -> f.endsWith(".png") }?.size ?: 0)

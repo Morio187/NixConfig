@@ -35,7 +35,8 @@ import androidx.compose.ui.unit.sp
 // Pinned shortcuts, as on the Pixel: an app's own shortcut (from its long-press menu, held) or one an app asks to pin
 // (CONFIRM_PIN_SHORTCUT, ConfirmPin below) sits on home as "shortcut\t<package>\t<id>\t<user serial>". The system keeps
 // the pin only while home holds it: sync() gives back the ones home let go of. New pins wait in prefs ("pinQueue") until
-// home takes them onto its last page.
+// home takes them onto its last page, and stay there until sync() sees them on home: a sync that ran before the drain
+// (home not running when the pin was confirmed) would otherwise give the new pin back.
 object Shortcuts {
     class Ref(val pkg: String, val id: String, val serial: Long)
     fun of(e: String): Ref? = e.split("\t").takeIf { it.size == 4 && it[0] == "shortcut" }?.let { p -> p[3].toLongOrNull()?.let { Ref(p[1], p[2], it) } }
@@ -51,6 +52,8 @@ object Shortcuts {
         return la.profiles.flatMap { u -> try { la.getShortcuts(q, u).orEmpty() } catch (_: Exception) { emptyList() } }.associateBy { entry(ctx, it) }
     }
 
+    private fun queue(ctx: Context) = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("pinQueue", "")!!.split("\n").filter { it.isNotEmpty() }
+
     // pin it with the system and queue it for home
     fun add(ctx: Context, s: ShortcutInfo, alreadyPinned: Boolean = false) {
         if (!alreadyPinned) {
@@ -58,23 +61,26 @@ object Shortcuts {
             val have = pinned(ctx).values.filter { it.`package` == s.`package` && it.userHandle == s.userHandle }.map { it.id }
             la.pinShortcuts(s.`package`, (have + s.id).distinct(), s.userHandle)
         }
-        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
-        val q = prefs.getString("pinQueue", "")!!.split("\n").filter { it.isNotEmpty() } + entry(ctx, s)
-        prefs.edit().putString("pinQueue", q.distinct().joinToString("\n")).apply()
+        synchronized(this) { // sync() edits the queue from another thread
+            val q = queue(ctx) + entry(ctx, s)
+            ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("pinQueue", q.distinct().joinToString("\n")).apply()
+        }
         queued.intValue++
     }
-    fun drain(ctx: Context): List<String> {
-        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
-        val q = prefs.getString("pinQueue", "")!!.split("\n").filter { it.isNotEmpty() }
-        if (q.isNotEmpty()) prefs.edit().remove("pinQueue").apply()
-        return q
-    }
+    // the pins waiting for home; kept until sync() sees them there (home skips one it already has)
+    fun drain(ctx: Context): List<String> = queue(ctx)
 
     // give back what home no longer holds: each package's pins become exactly the ones on home
     fun sync(ctx: Context, onHome: Collection<String>) {
+        // a queued pin counts as held until home has it; one home has now leaves the queue
+        val waiting = synchronized(this) {
+            val q = queue(ctx)
+            if (q.any { it in onHome }) ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("pinQueue", q.filter { it !in onHome }.joinToString("\n")).apply()
+            q
+        }
         val la = ctx.getSystemService(LauncherApps::class.java)
         if (!la.hasShortcutHostPermission()) return
-        val kept = onHome.mapNotNull { of(it) }
+        val kept = (onHome + waiting).mapNotNull { of(it) }
         pinned(ctx).values.groupBy { it.`package` to it.userHandle }.forEach { (pu, list) ->
             val serial = ctx.getSystemService(UserManager::class.java).getSerialNumberForUser(pu.second)
             val ids = kept.filter { it.pkg == pu.first && it.serial == serial }.map { it.id }

@@ -3,6 +3,7 @@ package dev.crema.launcher
 import android.content.Context
 import android.content.pm.LauncherActivityInfo
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -50,6 +51,40 @@ object HomePrefs {
     fun orientation(ctx: Context) = if (rotates(ctx)) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
 }
 
+// how app tiles are drawn everywhere (Tile, TileLabel): size, plate shape, names on or off, one line or two. Snapshot
+// state, so a change in settings redraws the tiles; the defaults draw them exactly as before
+object IconPrefs {
+    var scale by androidx.compose.runtime.mutableFloatStateOf(1f); private set
+    var shape by mutableStateOf("look"); private set // "look" (the look's own corners), "circle", "rounded", "square"
+    var labels by mutableStateOf(true); private set
+    var lines by androidx.compose.runtime.mutableIntStateOf(1); private set // a long name: one line ending in "…" (the Pixel's), or two
+    private var loaded = false
+    fun of(ctx: Context): IconPrefs {
+        if (!loaded) { loaded = true; val p = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+            scale = p.getFloat("iconScale", 1f); shape = p.getString("iconShape", "look")!!; labels = p.getBoolean("labels", true); lines = p.getInt("labelLines", 1) }
+        return this
+    }
+    fun set(ctx: Context, scale: Float? = null, shape: String? = null, labels: Boolean? = null, lines: Int? = null) {
+        of(ctx) // first: what is not changed keeps its saved value
+        scale?.let { this.scale = it }; shape?.let { this.shape = it }; labels?.let { this.labels = it }; lines?.let { this.lines = it }
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putFloat("iconScale", this.scale).putString("iconShape", this.shape)
+            .putBoolean("labels", this.labels).putInt("labelLines", this.lines).apply()
+    }
+    // the plate's corner for a plate of the given side; the look's own grows with the plate
+    fun corner(look: Look, side: androidx.compose.ui.unit.Dp, shape: String = this.shape) = when (shape) {
+        "circle" -> side / 2; "rounded" -> side * 0.3f; "square" -> side * 0.12f
+        else -> (14 * look.world.round * scale).dp
+    }
+}
+
+// an app page holds columns × 6; a new grid size flows every app (and gap) on through the pages in order, so none
+// falls off a page that no longer has room. Empty pages go; there is always one
+object Grid {
+    const val ROWS = 6
+    fun reflow(pages: List<List<String>>, columns: Int): List<List<String>> =
+        pages.flatten().dropLastWhile { it == "~" }.chunked(columns * ROWS).ifEmpty { listOf(emptyList()) }
+}
+
 @Composable
 fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key: (LauncherActivityInfo) -> String,
                  columns: Int, onColumns: (Int) -> Unit, hidden: Set<String>, onHidden: (Set<String>) -> Unit,
@@ -81,6 +116,12 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             if (i < n - 1) Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(1.dp).background(p.inkFaint.copy(alpha = 0.25f)))
         }
     }
+    // a row's choices as chips, the picked one in the accent
+    @Composable fun <T> chips(options: List<Pair<T, String>>, picked: T, tag: String, onPick: (T) -> Unit) =
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for ((v, text) in options) Text(text, color = if (v == picked) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 16.sp,
+                modifier = Modifier.testTag("$tag-$v").background(if (v == picked) p.accent else p.sunken, shape).clickable { onPick(v) }.padding(horizontal = 14.dp, vertical = 8.dp))
+        }
     val switchColors = SwitchDefaults.colors(checkedThumbColor = p.accentInk, checkedTrackColor = p.accent, uncheckedThumbColor = p.inkSoft, uncheckedTrackColor = p.sunken, uncheckedBorderColor = p.inkFaint)
     LazyColumn(Modifier.fillMaxSize().testTag("settings").background(p.surface).safeDrawingPadding().padding(16.dp)) {
         if (hiddenList) {
@@ -103,13 +144,8 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         item { title("Home settings") }
         item { header("Layout") }
         item {
-            // the app pages' grid, 4 or 5 across (the user's Pixel Launcher had 4)
-            row("App grid", "Apps across each app page", i = 0, n = 2) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    for (n in listOf(4, 5)) Text("$n", color = if (n == columns) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 16.sp,
-                        modifier = Modifier.testTag("columns-$n").background(if (n == columns) p.accent else p.sunken, shape).clickable { onColumns(n) }.padding(horizontal = 16.dp, vertical = 8.dp))
-                }
-            }
+            // the app pages' grid, 2 to 5 across (the user's Pixel Launcher had 4; it offers smaller ones too)
+            row("App grid", "Apps across each app page", i = 0, n = 2) { chips(listOf(2, 3, 4, 5).map { it to "$it" }, columns, "columns") { onColumns(it) } }
         }
         item {
             var rotate by remember { mutableStateOf(HomePrefs.rotates(ctx)) }
@@ -118,6 +154,32 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                     colors = switchColors, modifier = Modifier.testTag("rotate"))
             }
         }
+        item { header("Icons") }
+        item {
+            val ip = IconPrefs.of(ctx)
+            Column {
+                row("Icon size", i = 0, n = 4) { chips(listOf(0.85f to "S", 1f to "M", 1.15f to "L"), ip.scale, "icon-size") { IconPrefs.set(ctx, scale = it) } }
+                // the look's own shape unless the user picks one
+                // each choice a small plate of that shape, so the row says what it does without words
+                row("Icon shape", i = 1, n = 4) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        for (sh in listOf("look", "circle", "rounded", "square")) {
+                            val on = sh == ip.shape
+                            val c = if (sh == "look") (14 * look.world.round * 20 / 52f).dp else IconPrefs.corner(look, 20.dp, sh)
+                            Box(Modifier.testTag("icon-shape-$sh").background(if (on) p.accent else p.sunken, shape).clickable { IconPrefs.set(ctx, shape = sh) }.padding(8.dp)) {
+                                Box(Modifier.size(20.dp).border(1.5.dp, if (on) p.accentInk else p.ink, RoundedCornerShape(c)))
+                            }
+                        }
+                    }
+                }
+                row("App names", "Names under the apps", i = 2, n = 4) {
+                    Switch(ip.labels, { Haptics.toggle(feel, it); IconPrefs.set(ctx, labels = it) }, colors = switchColors, modifier = Modifier.testTag("labels"))
+                }
+                row("Long names", if (ip.lines == 1) "One line, ending in …" else "Up to two lines", i = 3, n = 4) { chips(listOf(1 to "1", 2 to "2"), ip.lines, "label-lines") { IconPrefs.set(ctx, lines = it) } }
+            }
+        }
+        item { header("Backup") }
+        item { LayoutBackupRows(look, p) { label, sub, tag, i, onClick -> row(label, sub, tag = tag, i = i, n = 3, nav = true, onClick = onClick) } }
         if (SystemColors.can(ctx)) {
             item { header("Look") }
             item {

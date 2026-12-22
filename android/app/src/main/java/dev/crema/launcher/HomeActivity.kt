@@ -119,7 +119,7 @@ class HomeActivity : ComponentActivity() {
     // home started with a look ("am start … --es look greathall": scripts, the proof shots) wears it, as a pick would
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
-        if (intent.hasCategory(android.content.Intent.CATEGORY_HOME)) homePressed.intValue++
+        if (intent.hasCategory(android.content.Intent.CATEGORY_HOME)) { homeAgain = hasWindowFocus() && (intent.flags and android.content.Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT) == 0; homePressed.intValue++ }
         picked(intent)
     }
     private fun picked(intent: android.content.Intent?) {
@@ -164,6 +164,7 @@ private fun prefs(ctx: Context) = ctx.getSharedPreferences("crema", Context.MODE
 private val lookAsked = mutableStateOf<String?>(null)
 private val syncAsked = androidx.compose.runtime.mutableIntStateOf(0) // a new pairing: pull now
 private val homePressed = androidx.compose.runtime.mutableIntStateOf(0) // the home button or gesture, while home is up
+private var homeAgain = false // Home came while home already showed (not a return from an app): only then to page 1
 internal val appPagesState = mutableStateOf<List<List<String>>?>(null) // pages 2 and on (Home); internal: a test sets pages, then clears it
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -303,6 +304,7 @@ fun Home(apps: LauncherApps) {
     var picker by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var homeMenu by remember { mutableStateOf(false) }
     var menuAt by remember { mutableStateOf(androidx.compose.ui.unit.IntOffset.Zero) } // where home was long-pressed
+    var wallSheet by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) } // the wallpaper sheet (WallPick.kt)
     var widgetPicker by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     // saved: a new look's wallpaper recolours the system, which recreates home; what was open stays open
     var openFolder by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) } // its entry
@@ -315,7 +317,7 @@ fun Home(apps: LauncherApps) {
         wm.addCrossWindowBlurEnabledListener(activity.mainExecutor, on)
         onDispose { wm.removeCrossWindowBlurEnabledListener(on) }
     }
-    val blurred by remember { androidx.compose.runtime.derivedStateOf { drawer.progress > 0f || picker || widgetPicker || (openFolder != null && !folderAway) } }
+    val blurred by remember { androidx.compose.runtime.derivedStateOf { drawer.progress > 0f || picker || wallSheet || widgetPicker || (openFolder != null && !folderAway) } }
     // blur behind, not the window background's blur: that one only shows on a translucent window (DecorView), and home
     // stays opaque (a translucent home changes the transitions and keeps what is under it alive)
     LaunchedEffect(blurred) {
@@ -434,7 +436,8 @@ fun Home(apps: LauncherApps) {
             else -> moved = false
         }
         // the dock as stored keeps an app that is away now (disabled, or its profile paused) where nothing took its place
-        if (moved) { savePins(p1); savePages(atEnd(pg, end)); saveDock(d.take(5) + dock.filter { e -> app(e) == null && e !in d }) }
+        val (docked, off) = Work.keepAway(d, dock) { e -> app(e) == null } // an away app keeps its own dock slot, or goes to the pages
+        if (moved) { savePins(p1); savePages(atEnd(pg, end + off)); saveDock(docked) }
     }
     // out of a folder: onto home next to it (takeOut) or off home (keep = false); one app left stands alone, as on the Pixel
     fun outOfFolder(a: LauncherActivityInfo, f: Folder, keep: Boolean = true) {
@@ -445,15 +448,19 @@ fun Home(apps: LauncherApps) {
 
     // the home button or gesture on home closes what is open, as the Pixel Launcher does, else goes to the first page
     var firstPage by remember { mutableStateOf(0) }
+    val pressedBefore = remember { homePressed.intValue } // a recreate is no new press
     LaunchedEffect(homePressed.intValue) {
-        if (homePressed.intValue == 0) return@LaunchedEffect
-        if (drawer.open || picker || widgetPicker || openFolder != null || homeMenu) { drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; homeMenu = false }
-        else firstPage++
+        if (homePressed.intValue == pressedBefore) return@LaunchedEffect
+        if (drawer.open || picker || widgetPicker || openFolder != null || homeMenu || settings || pairing || clubOpen || placeOpen || editingWidget != null || wallSheet) {
+            drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; homeMenu = false
+            settings = false; pairing = false; clubOpen = false; placeOpen = false; editingWidget = null; wallSheet = false
+        }
+        else if (homeAgain) firstPage++
     }
     // a sheet over home (looks, widgets, a folder, pairing) owns the finger: its list scrolls, home's swipes wait
-    val covered = { picker || widgetPicker || openFolder != null || pairing || clubOpen || placeOpen || editingWidget != null || settings } // a framed widget's handles drag up and down
+    val covered = { picker || wallSheet || widgetPicker || openFolder != null || pairing || clubOpen || placeOpen || editingWidget != null || settings } // a framed widget's handles drag up and down
     Box(
-        Modifier.fillMaxSize().testTag("home")
+        Modifier.fillMaxSize().testTag("home").wallDim(ctx)
             .onSizeChanged { drawer.height = it.height.toFloat() }
             // up: the drawer follows the finger; down: the notification shade. Watched before the children (the pager,
             // the icons) and claimed once clearly vertical, so a swipe works from anywhere on home, over icons too
@@ -467,7 +474,7 @@ fun Home(apps: LauncherApps) {
         // under an open folder home blurs (the Pixel's); under the looks or widgets it steps away, so their veil is
         // over the wallpaper alone
         val folderBlur by androidx.compose.animation.core.animateDpAsState(if (openFolder != null && !folderAway) 24.dp else 0.dp, tween(200))
-        Column(Modifier.fillMaxSize().graphicsLayer { alpha = if (picker || widgetPicker) 0f else 1f - drawer.progress; val s = 1f - 0.06f * drawer.progress; scaleX = s; scaleY = s }
+        Column(Modifier.fillMaxSize().graphicsLayer { alpha = if (picker || wallSheet || widgetPicker) 0f else 1f - drawer.progress; val s = 1f - 0.06f * drawer.progress; scaleX = s; scaleY = s }
             .then(if (folderBlur > 0.dp) Modifier.blur(folderBlur) else Modifier)
             .safeDrawingPadding().padding(horizontal = 20.dp)) {
             // the glance and the home grid sit on the look's glass, as the dock does: the ink is then always on its own
@@ -476,6 +483,7 @@ fun Home(apps: LauncherApps) {
             val pageCount by androidx.compose.runtime.rememberUpdatedState(1 + appPages.size) // the state keeps its first lambda
             val pager = androidx.compose.foundation.pager.rememberPagerState { pageCount }
             LaunchedEffect(firstPage) { if (firstPage > 0) pager.animateScrollToPage(0) }
+            WallMotion.Follow(pager) // the wallpaper slides with the pages (Walls.kt)
             LaunchedEffect(pager) { androidx.compose.runtime.snapshotFlow { pager.currentPage }.collect { shownPage = it; editingWidget = null } }
             // carrying an app to the screen's edge and holding it there turns the page; past the last, a new page opens
             val edge = with(androidx.compose.ui.platform.LocalDensity.current) { 36.dp.toPx() }
@@ -599,7 +607,7 @@ fun Home(apps: LauncherApps) {
                     val a = dockApps.getOrNull(i)
                     Box(Modifier.testTag("dock-$i").onGloballyPositioned { drag.targets["dock:$i"] = it.boundsInWindow() }) {
                         if (a != null) Tile(a, apps, look, pal(2), label = false, pinned = key(a) in pins, drag = drag, dragKey = key(a), source = "dock") { togglePin(a) }
-                        else Box(Modifier.size(52.dp).border(1.5.dp, if (drag.dragging) pal(2).inkFaint.copy(alpha = 0.6f) else Color.Transparent, RoundedCornerShape((14 * look.world.round).dp)))
+                        else IconPrefs.of(ctx).let { ip -> Box(Modifier.size(52.dp * ip.scale).border(1.5.dp, if (drag.dragging) pal(2).inkFaint.copy(alpha = 0.6f) else Color.Transparent, RoundedCornerShape(ip.corner(look, 52.dp * ip.scale)))) }
                     }
                 }
             }
@@ -652,6 +660,7 @@ fun Home(apps: LauncherApps) {
             shape = RoundedCornerShape((10 * look.world.round).dp), border = androidx.compose.foundation.BorderStroke(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f))) {
             for ((label, act) in listOfNotNull<Pair<String, () -> Unit>>(
                 "Looks" to { picker = true },
+                "Wallpaper" to { wallSheet = true },
                 "Widgets" to { widgetPicker = true },
                 if (club != null) "Café club" to { clubOpen = true } else null, // once the laptop's club has synced
                 "The cat's place" to { placeOpen = true },
@@ -688,7 +697,7 @@ fun Home(apps: LauncherApps) {
             }
         }
         AnimatedVisibility(settings, preview, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
-            HomeSettings(look, dark, all, key, columns, onColumns = { columns = it; prefs(ctx).edit().putInt("columns", it).apply() },
+            HomeSettings(look, dark, all, key, columns, onColumns = { columns = it; prefs(ctx).edit().putInt("columns", it).apply(); savePages(Grid.reflow(appPages, it)) },
                 hidden = hidden, onHidden = { hidden = it; prefs(ctx).edit().putStringSet("hidden", it).apply() },
                 onRotate = { activity.requestedOrientation = HomePrefs.orientation(ctx) }, onPair = { settings = false; pairing = true })
         }
@@ -700,6 +709,7 @@ fun Home(apps: LauncherApps) {
                 picker = false
             }
         }
+        AnimatedVisibility(wallSheet, preview, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) { WallSheet(look, dark) { wallSheet = false } }
     }
 }
 
@@ -715,7 +725,7 @@ object Icons {
     // tints at draw time, so looks share it. The folder's number goes up whenever glyphOf draws differently
     private var dir: java.io.File? = null
     private var pm: android.content.pm.PackageManager? = null
-    fun init(ctx: android.content.Context) { if (dir == null) { pm = ctx.applicationContext.packageManager; dir = java.io.File(ctx.filesDir, "glyphs1").apply { mkdirs() } } } // the app's: an Activity's PackageManager keeps that Activity
+    fun init(ctx: android.content.Context) { if (dir == null) { pm = ctx.applicationContext.packageManager; java.io.File(ctx.filesDir, "glyphs1").deleteRecursively(); dir = java.io.File(ctx.filesDir, "glyphs2").apply { mkdirs() } } } // the app's: an Activity's PackageManager keeps that Activity
     private fun stem(a: LauncherActivityInfo) = "${a.componentName.packageName}_${a.componentName.className.hashCode().toUInt()}_${a.user.hashCode()}_"
     private fun file(a: LauncherActivityInfo): java.io.File? {
         val d = dir ?: return null
@@ -758,10 +768,8 @@ fun glyph(a: LauncherActivityInfo): androidx.compose.ui.graphics.ImageBitmap? =
 // icon is one flat colour. Cropped to the mark, so every glyph sits the same size on its plate
 fun glyphOf(app: LauncherActivityInfo): androidx.compose.ui.graphics.ImageBitmap = glyphOfIcon(app.getIcon(0), app.label.toString())
 fun glyphOfIcon(icon: android.graphics.drawable.Drawable, label: String): androidx.compose.ui.graphics.ImageBitmap {
-    val mono = (icon as? android.graphics.drawable.AdaptiveIconDrawable)?.monochrome
-    val b = (mono ?: icon).toBitmap(192, 192)
-    val px = IntArray(192 * 192).also { b.getPixels(it, 0, 192, 0, 0, 192, 192) }
-    val ink = Glyph.of(px, 192, 192, mono = mono != null)
+    fun px(d: android.graphics.drawable.Drawable) = IntArray(192 * 192).also { d.toBitmap(192, 192).getPixels(it, 0, 192, 0, 0, 192, 192) }
+    val ink = Glyph.pick((icon as? android.graphics.drawable.AdaptiveIconDrawable)?.monochrome?.let { px(it) }, px(icon), 192, 192)
     android.util.Log.d("crema-icon", ink?.kind ?: "initial") // which way, for the icon count; never the app
     if (ink == null) return initial(label)
     val out = android.graphics.Bitmap.createBitmap(ink.side, ink.side, android.graphics.Bitmap.Config.ARGB_8888)
@@ -793,6 +801,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
     // in the look's ink, on a plate in the look's shape
     // a pinned shortcut wears its own icon, with its app's mark as a badge
     val ctx = LocalContext.current
+    val ip = IconPrefs.of(ctx); val side = 52.dp * ip.scale; val corner = ip.corner(look, side) // Home settings' size and shape
     val g = if (shortcut == null) glyph(app) // null for the first frame or two, while it is made: the plate shows empty
         else androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, shortcut.id) {
             value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Shortcuts.glyph(ctx, shortcut) } }.value
@@ -811,7 +820,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
             .pointerInput(dragKey.ifEmpty { app.componentName.flattenToString() }, drag) {
                 try {
                     tileGesture(
-                        onTap = { val a = now.value; val s = cut.value; if (s != null) runCatching { apps.startShortcut(s, null, null) } else apps.startMainActivity(a.componentName, a.user, null, null) },
+                        onTap = { val a = now.value; val s = cut.value; tryOpen(ctx, if (s != null) "Shortcut isn't available" else "App isn't available") { if (s != null) apps.startShortcut(s, null, null) else apps.startMainActivity(a.componentName, a.user, null, null) } },
                         onHold = { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold"); menu = true },
                         onLift = { at -> if (drag != null) { menu = false; lifted.value(); drag.start(dragKey, source, at, at - origin[1]) } },
                         onCarry = { at -> drag?.move(at) },
@@ -824,11 +833,12 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
             .graphicsLayer { alpha = if (drag?.key == dragKey && drag.dragging && dragKey.isNotEmpty()) 0.25f else 1f },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(52.dp).onGloballyPositioned { origin[1] = it.positionInWindow() }.dropRing(target, p.accent, (14 * look.world.round).dp)
-            .background(p.raised, RoundedCornerShape((14 * look.world.round).dp))
-            .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), RoundedCornerShape((14 * look.world.round).dp)), contentAlignment = Alignment.Center) {
-            if (g != null) Image(g, contentDescription = app.label.toString(), modifier = Modifier.size(30.dp),
+        Box(Modifier.size(side).onGloballyPositioned { origin[1] = it.positionInWindow() }.dropRing(target, p.accent, corner)
+            .background(p.raised, RoundedCornerShape(corner))
+            .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), RoundedCornerShape(corner)), contentAlignment = Alignment.Center) {
+            if (g != null && (shortcut != null || LiveIcons.kind(ctx, app) == null)) Image(g, contentDescription = app.label.toString(), modifier = Modifier.size(30.dp * ip.scale),
                 colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink))
+            if (shortcut == null) LiveOverlay(app, look, p) // clock hands, calendar date, install ring, archived cloud (LiveIcons.kt)
             // the notification dot, in the look's accent
             if (Dots.has(app))
                 Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(10.dp).background(p.accent, RoundedCornerShape(5.dp)).testTag("dot"))
@@ -836,11 +846,9 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
                 Box(Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).size(20.dp).background(p.raised, RoundedCornerShape(10.dp))
                     .border(1.dp, p.inkFaint.copy(alpha = 0.5f), RoundedCornerShape(10.dp)).testTag("shortcut-badge"), contentAlignment = Alignment.Center) {
                     Image(b, null, Modifier.size(12.dp), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink)) } }
-            // a work app wears the briefcase, as on the Pixel
-            else if (app.user != android.os.Process.myUserHandle())
-                Box(Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).size(18.dp).background(p.accent, RoundedCornerShape(9.dp)).testTag("work-badge"), contentAlignment = Alignment.Center) { Briefcase(p.accentInk) }
+            else ProfileBadge(app.user, p) // the briefcase, or a clone's or private space's own badge (Badges.kt)
         }
-        if (label) TileLabel((shortcut?.shortLabel ?: app.label).toString(), look, p, onWall)
+        if (label && ip.labels) TileLabel((shortcut?.shortLabel ?: app.label).toString(), look, p, onWall)
     }
 }
 
@@ -896,7 +904,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
             keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = {
                 val top = shown.firstOrNull()
-                if (q.isNotBlank() && top != null) apps.startMainActivity(top.componentName, top.user, null, null) else if (q.isNotBlank()) Search.web(ctx, q.trim())
+                if (q.isNotBlank() && top != null) tryOpen(ctx) { apps.startMainActivity(top.componentName, top.user, null, null) } else if (q.isNotBlank()) Search.web(ctx, q.trim())
             }),
             textStyle = TextStyle(color = p.ink, fontFamily = look.world.ui, fontSize = 18.sp),
             cursorBrush = SolidColor(p.accent),
@@ -975,15 +983,7 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
     val looks = remember { Looks.all(ctx) }
     val p = current.palette(dark)
     LazyColumn(Modifier.fillMaxSize().testTag("looks").background(Veil.of(p)).safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item(key = "wall") {
-            // on by default: picking a look also sets its wallpaper behind home and the lock screen
-            var follows by remember { mutableStateOf(Walls.on(ctx)) }
-            val feel = androidx.compose.ui.platform.LocalHapticFeedback.current
-            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Wallpaper follows the look", color = p.ink, fontFamily = current.world.ui, fontSize = 16.sp, modifier = Modifier.weight(1f))
-                androidx.compose.material3.Switch(follows, { follows = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("wallFollows", it).putString("wallSet", "").apply() })
-            }
-        }
+        item(key = "wall") { WallFollowsRow(current, p) } // follows the look, or keeps the user's own photo (WallPick.kt)
         items(looks, key = { it.id }) { l ->
             val lp = l.palette(dark)
             Row(
@@ -1016,7 +1016,7 @@ fun TileLabel(text: String, look: Look, p: Palette, onWall: Boolean) =
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             shadow = if (onWall) androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.8f), androidx.compose.ui.geometry.Offset(0f, 1.5f), blurRadius = 6f)
                 else androidx.compose.ui.graphics.Shadow(if (p.ink.luminance() > 0.5f) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.7f), blurRadius = 8f)),
-        maxLines = 1, overflow = TextOverflow.Ellipsis)
+        maxLines = IconPrefs.lines, overflow = TextOverflow.Ellipsis)
 
 // the size a look's names take, the same in every cell (the Pixel keeps one per grid): the largest from 12sp down to
 // 10sp at which a long everyday name fits the 72dp a name has, measured once per world font

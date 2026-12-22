@@ -2,6 +2,18 @@ package dev.crema.launcher
 
 import android.app.WallpaperManager
 import android.content.Context
+import android.graphics.Bitmap
+import android.view.View
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -9,13 +21,22 @@ import kotlinx.coroutines.withContext
 // wallpaper and grade), set behind home and the lock screen when the look or the day/night mode changes, unless the
 // user turned "Wallpaper follows the look" off. Set only when it changes: a wallpaper set redraws the whole system.
 object Walls {
-    fun on(ctx: Context) = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getBoolean("wallFollows", true)
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+    fun on(ctx: Context) = prefs(ctx).getBoolean("wallFollows", true)
+    // the user's own photo is behind home or the lock screen: no look replaces it until they turn following back on
+    fun own(ctx: Context) = prefs(ctx).getBoolean("wallOwn", false)
+    // turning following on is the user choosing to give their photo up to the look's wallpaper
+    fun follows(ctx: Context, on: Boolean) {
+        val e = prefs(ctx).edit().putBoolean("wallFollows", on).putString("wallSet", "")
+        if (on) e.putBoolean("wallOwn", false)
+        e.apply()
+    }
 
     suspend fun follow(ctx: Context, lookId: String, dark: Boolean) = withContext(Dispatchers.IO) {
-        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        val prefs = prefs(ctx)
         val name = "${lookId.ifEmpty { "house" }}-${if (dark) "espresso" else "latte"}.webp"
         val file = java.io.File(ctx.getExternalFilesDir("walls"), name) // pushed from the laptop, not shipped: third-party art
-        if (!on(ctx) || prefs.getString("wallSet", "") == name) return@withContext
+        if (!on(ctx) || own(ctx) || prefs.getString("wallSet", "") == name) return@withContext
         try {
             file.inputStream().use {
                 val wm = WallpaperManager.getInstance(ctx)
@@ -26,4 +47,52 @@ object Walls {
             prefs.edit().putString("wallSet", name).apply()
         } catch (_: java.io.IOException) {} // none on the phone for this look yet: the current one stays
     }
+
+    // the user's photo, already cropped, behind home, the lock screen or both (`which`: FLAG_SYSTEM and/or FLAG_LOCK).
+    // Following stops in the same step, so the next look picked leaves it be. Only a lock or only a home photo leaves
+    // the other screen as it was: the system splits a shared wallpaper before replacing one half
+    suspend fun setOwn(ctx: Context, photo: Bitmap, which: Int) = withContext(Dispatchers.IO) {
+        val p = prefs(ctx)
+        val follows = on(ctx); val own = own(ctx)
+        // written first: the new wallpaper recolours the system and recreates home, whose look effect must find it off
+        p.edit().putBoolean("wallFollows", false).putBoolean("wallOwn", true).commit()
+        try { WallpaperManager.getInstance(ctx).setBitmap(photo, null, true, which) }
+        catch (e: java.io.IOException) { p.edit().putBoolean("wallFollows", follows).putBoolean("wallOwn", own).commit(); throw e }
+    }
 }
+
+// Home's pages move the wallpaper, as the Pixel Launcher's do (its zoom with the drawer is a hidden call only the
+// system's own launcher may make, so crema leaves it out). Fed from snapshotFlow, never composition:
+// each call is a one-way call to the window manager, cheap enough per frame (Launcher3 does the same)
+object WallMotion {
+    @Volatile var x = 0.5f; private set // the last offset sent, for the tests
+
+    // page: the pager's position, fractions mid-swipe. Page 1 is the wallpaper's left edge, the last its right
+    fun scroll(view: View, page: Float, pages: Int) {
+        val token = view.windowToken ?: return
+        val wm = WallpaperManager.getInstance(view.context)
+        val at = if (pages > 1) (page / (pages - 1)).coerceIn(0f, 1f) else 0.5f
+        x = if (view.layoutDirection == View.LAYOUT_DIRECTION_RTL) 1f - at else at
+        wm.setWallpaperOffsetSteps(if (pages > 1) 1f / (pages - 1) else 1f, 1f)
+        wm.setWallpaperOffsets(token, x, 0.5f)
+    }
+
+    // home calls this once, beside its pager: it follows from snapshotFlow, so a swipe recomposes nothing
+    @Composable
+    fun Follow(pager: androidx.compose.foundation.pager.PagerState) {
+        val view = LocalView.current
+        LaunchedEffect(pager) { snapshotFlow { pager.currentPage + pager.currentPageOffsetFraction to pager.pageCount }.collect { (at, n) -> scroll(view, at, n) } }
+    }
+}
+
+// How dark home lays a veil over the wallpaper, 0 to 0.5. A veil, not WallpaperManager's dim amount: that one needs
+// SET_WALLPAPER_DIM_AMOUNT, a system permission a home app can't hold. Read in the draw phase only
+object WallDim {
+    private var loaded = false
+    var amount by mutableFloatStateOf(0f); private set
+    fun load(ctx: Context) { if (!loaded) { loaded = true; amount = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getFloat("wallDim", 0f) } }
+    fun set(ctx: Context, v: Float) { amount = v.coerceIn(0f, 0.5f); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putFloat("wallDim", amount).apply() }
+}
+
+// behind everything on home: a slider drag redraws this one rect, it recomposes nothing
+fun Modifier.wallDim(ctx: Context): Modifier { WallDim.load(ctx); return drawBehind { if (WallDim.amount > 0f) drawRect(Color.Black, alpha = WallDim.amount) } }
