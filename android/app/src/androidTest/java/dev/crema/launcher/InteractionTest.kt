@@ -325,6 +325,50 @@ class InteractionTest {
         } finally { doc.delete(); crema.edit().putString("skin", "house").commit() }
     }
 
+    private fun placeCat(awake: Boolean = true, ms: Long = 8000) = rule.waitUntil(ms) {
+        rule.onAllNodesWithContentDescription(if (awake) "The cat on its rug" else "The cat asleep on its rug").fetchSemanticsNodes().isNotEmpty()
+    }
+    private fun closePlace() {
+        node("place-close").performClick()
+        rule.waitUntil(3000) { rule.onAllNodesWithTag("cat-place", true).fetchSemanticsNodes().isEmpty() }
+    }
+
+    // the Pixel's empty room: with no answering sandbox the place drew nothing, where home kept its cat's last look;
+    // and a first start with nothing kept draws the baked house cat
+    @Test fun catsPlaceKeepsItsCatWithoutTheSandbox() {
+        homeMenu("The cat's place"); placeCat(); closePlace() // the sandbox's answers, kept
+        CatJs.kill(); CatJs.off = true
+        try {
+            homeMenu("The cat's place"); placeCat(awake = false); closePlace()
+            ctx.getSharedPreferences("crema-cat", android.content.Context.MODE_PRIVATE).edit().clear().commit()
+            homeMenu("The cat's place"); placeCat(awake = false); closePlace()
+        } finally { CatJs.off = false }
+    }
+
+    // the system reclaims the sandbox's process at will; home crashed with it ("sandbox dead"). Now the cat on screen
+    // wakes again by itself, on a new sandbox
+    @Test fun homeOutlivesTheCatsSandbox() {
+        homeMenu("The cat's place"); placeCat()
+        CatJs.kill()
+        node("place-treat").performClick() // its call finds the sandbox gone
+        placeCat(awake = true, ms = 10_000) // a new sandbox, without leaving the room
+        node("place-treat").performClick(); Thread.sleep(2500); rule.waitForIdle()
+        node("cat-place").assertExists()
+        closePlace()
+    }
+
+    // a call that never answers (the likely cause of the Pixel's still cat): after the limit the cat sleeps, then wakes
+    @Test fun aStuckSandboxCallLetsTheCatWakeAgain() {
+        homeMenu("The cat's place"); placeCat()
+        CatJs.hang = true
+        try {
+            node("place-treat").performClick()
+            placeCat(awake = false, ms = 12_000)
+        } finally { CatJs.hang = false }
+        placeCat(awake = true, ms = 10_000)
+        closePlace()
+    }
+
     @Test fun catsPlaceOpensPlaysAndCloses() {
         homeMenu("The cat's place")
         node("cat-place").assertExists()

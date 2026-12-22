@@ -49,6 +49,9 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Interaction | Expected | Emulator | Pixel |
 |---|---|---|---|
 | Home's long-press → The cat's place; Treat; hold the floor and move; tap the post, the basket, the lamp; Close; the drawer's search "cat"; Back | the room opens with the cat on its rug and the window's sky; the treat drops and the cat runs to it and eats it; a red dot follows the finger and the cat runs to it, faces it wide-eyed and pounces onto it; a treat the laser interrupted is eaten after; it scratches the post (marks), looks in the basket, the lamp toggles; Close and Back zoom it shut; the search row opens it with the keyboard put away (`catsPlaceOpensPlaysAndCloses`, shots place, place-toss, place-treat, place-laser, place-after, place-scratch on a held clock) | pass | — |
+| The cat's place with no answering JS sandbox: after an earlier visit, and on a first start with nothing kept | the cat lies asleep on its rug, from its kept look or the baked house cat (`assets/cat-default.json`); its treat sign keeps its icon (`catsPlaceKeepsItsCatWithoutTheSandbox`; failed before: the room was empty, then crashed) | pass | no cat in the release build, 12:53 (likely a call that never answered; unproven) |
+| The sandbox's process gone under a live cat (the system reclaims it) | home carries on; the cat on screen wakes again by itself on a new sandbox, without leaving the room (`homeOutlivesTheCatsSandbox`; failed before: "isolate closed" crashed home; a killed sandbox process crashed it on the emulator) | pass | — |
+| A sandbox call that never answers; the sandbox's process frozen (SIGSTOP, by hand on the emulator) | after 8 s the call is dropped and logged (`crema-cat`: the function and the wait), the cat sleeps, a new sandbox comes up (backing off 1 s to 60 s while it can't) and the cat wakes (`aStuckSandboxCallLetsTheCatWakeAgain`; failed before: the cat never woke; a frozen sandbox froze home into "crema isn't responding", now home stays live) | pass | — |
 
 ## Widgets
 
@@ -100,6 +103,8 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Every look (52), latte and espresso: page 1, a folder open, an app page, the drawer, Home settings, widgets, the looks | each in its own palette, fonts and wallpaper; each glass panel dark or light by the scene under it; the drawer and pickers see-through to the look's wallpaper; an open folder darkens and blurs home; names on the wallpaper white over a shadow; wide fonts step down before cutting a name (`tools/look-sheets.sh [espresso]`, proof q18/looks-01..04.webp and looks-espresso-01..04.webp; palettes all pass 7 / 4.5 / 3 : 1 for ink / inkSoft / inkFaint) | pass | — |
 
 ## Still to automate
+
+The build that ships (release, shrunk by R8) runs the crash rehearsal (`tools/rehearse.sh <apk>`: pages, folder, drawer, looks, the cat's place), not this suite: the suite's APK needs a debuggable build, and keep rules for it would change what ships.
 
 Scrolling a long folder, drag and drop (to another page, edge flip, new page), a widget carried to another page, a contact result
 (needs the permission dialog), a real QR scan (the headless emulator's camera shows black; the decode is `QrTest`), the cat, rotation. The cat's place and club/wardrobe/tins: n/a until built.

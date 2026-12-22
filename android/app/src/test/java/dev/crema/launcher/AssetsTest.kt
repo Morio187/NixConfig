@@ -13,4 +13,8 @@ class AssetsTest {
         val missing = named.filterNot { File(assets, it).isFile }
         assertTrue("missing from assets (run tools/export.js): $missing", missing.isEmpty())
     }
+
+    @Test fun theCatsCodeAndTheBakedHouseCatAreInTheAssets() {
+        for (f in listOf("cat.js", "cat-default.json")) assertTrue("missing from assets (run tools/export.js): $f", File("src/main/assets", f).isFile)
+    }
 }

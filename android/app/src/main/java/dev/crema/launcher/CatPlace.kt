@@ -50,6 +50,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -80,17 +82,32 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
     var look0 by remember { mutableStateOf<JSONObject?>(null) }
     var treatKind by remember { mutableStateOf("fish") }
     val props = remember { mutableStateMapOf<String, JSONArray>() }
+    val kept = remember { ctx.getSharedPreferences("crema-cat", android.content.Context.MODE_PRIVATE) }
     LaunchedEffect(skinId) {
-        val j = CatJs.open(ctx) ?: return@LaunchedEffect
-        val kept = ctx.getSharedPreferences("crema-cat", android.content.Context.MODE_PRIVATE)
-        rig.init(kept.getString("rest", null) ?: j.call("catRest"))
-        look0 = JSONObject(j.call("catLook", skinId, false))
-        treatKind = j.call("treatOf", skinId).trim('"')
-        js = j
+        // what the last sandbox said, as the home cat keeps it (or the baked house cat): the cat and its treat show at
+        // once, and still show where the sandbox won't answer (then it lies still)
+        rig.init(kept.getString("rest", null) ?: CatDefault.rest(ctx))
+        look0 = kept.getString("look:$skinId", null)?.let { JSONObject(it) } ?: CatDefault.look(ctx)
+        kept.getString("treat:$skinId", null)?.let { t -> treatKind = t; kept.getString("prop:$t", null)?.let { props[t] = JSONArray(it) } }
+    }
+    // the sandbox, and a new one each time it goes (CatJs.lost), tried only while the place shows
+    LaunchedEffect(skinId, CatJs.lost.intValue) {
+        js = null
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            val j = CatJs.awaitOpen(ctx) ?: return@repeatOnLifecycle
+            if (kept.getString("rest", null) == null) rig.init(j.call("catRest"))
+            val l = j.call("catLook", skinId, false)
+            look0 = JSONObject(l)
+            treatKind = j.call("treatOf", skinId).trim('"')
+            kept.edit().putString("look:$skinId", l).putString("treat:$skinId", treatKind).apply()
+            js = j
+        }
     }
     LaunchedEffect(js, rig.p1, rig.p2, treatKind) {
         val j = js ?: return@LaunchedEffect
-        for (k in listOf(rig.p1, rig.p2, treatKind)) if (k.isNotEmpty() && k !in props) props[k] = JSONArray(j.call("catProp", k))
+        for (k in listOf(rig.p1, rig.p2, treatKind)) if (k.isNotEmpty() && k !in props) props[k] = JSONArray(j.call("catProp", k).also {
+            if (k == treatKind) kept.edit().putString("prop:$k", it).apply()
+        })
     }
     val kind = Sky.kind ?: "clear"
     val day = Sky.day
@@ -210,7 +227,10 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
         }
         val catRect = { Rect(catX + rig["bx"] * k, ground - 15.5f * k, catX + rig["bx"] * k + 30 * k, ground + 0.5f * k) }
 
-        Canvas(Modifier.fillMaxSize().pointerInput(js, w, h) {
+        Canvas(Modifier.fillMaxSize()
+            // and the tests' proof it is drawn, and whether it is awake (its sandbox answering)
+            .then(if (look0 != null) Modifier.semantics { contentDescription = if (js != null) "The cat on its rug" else "The cat asleep on its rug" } else Modifier)
+            .pointerInput(js, w, h) {
             awaitEachGesture {
                 val down = awaitFirstDown()
                 val onCat = catRect().inflate(4 * k).contains(down.position)

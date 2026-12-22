@@ -28,3 +28,5 @@ if [ -n "$1" ]; then run -e class $T#$1; exit; fi
 run -e notClass "$(for t in $ALONE; do printf '%s#%s,' $T $t; done | sed 's/,$//')" || exit 1
 for t in $ALONE; do run -e class $T#$t || run -e class $T#$t || exit 1; done
 tools/rehearse.sh
+# and the build that ships (R8 shrinks it): the same walk on the release APK, when one is built
+R=app/build/outputs/apk/release/app-release.apk; [ ! -f "$R" ] || tools/rehearse.sh "$R"

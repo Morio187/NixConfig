@@ -99,15 +99,19 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
 
     // the last look and rest pose are kept, so after a restart the cat lies there at once; it moves once the sandbox is up
     val kept = remember { ctx.getSharedPreferences("crema-cat", android.content.Context.MODE_PRIVATE) }
-    LaunchedEffect(Unit) {
-        kept.getString("rest", null)?.let { rig.init(it) }
-        val j = CatJs.open(ctx) ?: return@LaunchedEffect
-        val rest = j.call("catRest")
-        if (kept.getString("rest", null) == null) rig.init(rest)
-        kept.edit().putString("rest", rest).apply()
-        js = j
+    LaunchedEffect(Unit) { rig.init(kept.getString("rest", null) ?: CatDefault.rest(ctx)) }
+    // the sandbox, and a new one each time it goes (CatJs.lost), tried only while home shows
+    LaunchedEffect(CatJs.lost.intValue) {
+        js = null
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            val j = CatJs.awaitOpen(ctx) ?: return@repeatOnLifecycle
+            val rest = j.call("catRest")
+            if (kept.getString("rest", null) == null) rig.init(rest)
+            kept.edit().putString("rest", rest).apply()
+            js = j
+        }
     }
-    LaunchedEffect(skinId) { kept.getString("look:$skinId", null)?.let { if (look == null) look = JSONObject(it) } }
+    LaunchedEffect(skinId) { if (look == null) look = kept.getString("look:$skinId", null)?.let { JSONObject(it) } ?: CatDefault.look(ctx) }
     LaunchedEffect(js, skinId) {
         js?.let { val l = it.call("catLook", skinId, false); look = JSONObject(l); kept.edit().putString("look:$skinId", l).apply() }
     }

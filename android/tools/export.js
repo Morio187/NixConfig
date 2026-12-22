@@ -46,6 +46,10 @@ function wrap(file, name) {
 const bundle = wrap("modules/bar/CatMoves.js", "M") + wrap("modules/bar/Skins.js", "S") + wrap("services/Club.js", "C") + wrap("sync/merge.js", "Merge")
     + fs.readFileSync(path.join(__dirname, "cat-bridge.js"), "utf8");
 fs.writeFileSync(path.join(__dirname, "../app/src/main/assets/cat.js"), bundle);
+// the house cat as the bridge draws it, for a first start with no sandbox and nothing kept yet: still a cat, asleep
+const bridge = new Function(bundle + "; return { catLook, catRest };")();
+fs.writeFileSync(path.join(__dirname, "../app/src/main/assets/cat-default.json"),
+    JSON.stringify({ look: JSON.parse(bridge.catLook("house", false)), rest: JSON.parse(bridge.catRest()) }));
 // fixtures for the Kotlin copy of the per-frame geometry (CatGeometry.kt), checked by its unit test
 const Mx = new Function(bundle + "; return M;")();
 const fx = { ell: [], eyes: [], tongue: [], fangs: [] };
