@@ -352,6 +352,61 @@ class InteractionTest {
         }
     }
 
+    // hold an app, then move: it is carried; let go over a place and it lands there (DragDrop.kt)
+    private fun carry(from: SemanticsNodeInteraction, to: String, shotName: String? = null) {
+        // a real hold: one performTouchInput sends its events together, so the hold is held until the app's menu says
+        // it took (a just-booted phone's busy main thread can make that late)
+        from.performTouchInput { down(center) }
+        rule.waitUntil(5000) { rule.onAllNodes(hasText("App info"), true).fetchSemanticsNodes().isNotEmpty() }
+        from.performTouchInput { moveBy(Offset(0f, -40f)) }
+        rule.waitForIdle()
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle() // the drawer and any keyboard gone
+        val dst = node(to).fetchSemanticsNode().boundsInRoot.center // after the lift: the drawer has stepped aside by now
+        val at = from.fetchSemanticsNode().positionInRoot
+        from.performTouchInput { repeat(8) { moveTo(Offset(center.x + (dst.x - at.x - center.x) * (it + 1) / 8f, center.y - 40f + (dst.y - at.y - center.y + 40f) * (it + 1) / 8f)) } }
+        rule.waitForIdle()
+        if (shotName != null) shot(shotName)
+        from.performTouchInput { up() }
+        rule.waitForIdle()
+    }
+
+    // the dock as the Pixel's: five places; an app moves along it, comes in from the drawer to an empty place, goes
+    // out to Remove, and one dropped on a full dock sends that place's app to the last app page, never off home
+    @Test fun dockEditsAsThePixels() {
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        val dockBefore = prefs.getString("dock", null); val pagesBefore = prefs.getString("pages", null)
+        val la = ctx.getSystemService(android.content.pm.LauncherApps::class.java)
+        val fakes = la.getActivityList(null, android.os.Process.myUserHandle()).filter { it.componentName.packageName.startsWith("dev.crema.fake") }
+            .sortedBy { it.label.toString().lowercase() }
+        org.junit.Assume.assumeTrue("needs tools/fakeapps.sh", fakes.size >= 6)
+        val k = fakes.map { it.componentName.flattenToString() + "#" + it.user.hashCode() }
+        fun dock() = prefs.getString("dock", "")!!.split("\n").filter { it.isNotEmpty() }
+        fun relaunch(d: List<String>) { prefs.edit().putString("dock", d.joinToString("\n")).commit(); scenario.close(); scenario = ActivityScenario.launch(HomeActivity::class.java); rule.waitForIdle() }
+        fun inDrawer(i: Int) = rule.onAllNodes(hasText(fakes[i].label.toString()) and hasAnyAncestor(hasTestTag("drawer-grid")), true).onFirst()
+        try {
+            relaunch(k.take(3))
+            carry(node("dock-0"), "dock-2") // along the dock
+            assertEquals(listOf(k[1], k[2], k[0]), dock())
+            openDrawer()
+            node("drawer-grid").performScrollToNode(hasText(fakes[3].label.toString())) // on screen, no keyboard to slide in under a hold
+            rule.waitForIdle()
+            carry(inDrawer(3), "dock-3", shotName = "dock-carry") // in from the drawer, to an empty place
+            assertEquals(listOf(k[1], k[2], k[0], k[3]), dock())
+            carry(node("dock-0"), "remove", shotName = "dock-remove") // out to Remove
+            assertEquals(listOf(k[2], k[0], k[3]), dock())
+            relaunch(k.take(5))
+            openDrawer()
+            node("drawer-grid").performScrollToNode(hasText(fakes[5].label.toString())) // on screen, no keyboard to slide in under a hold
+            rule.waitForIdle()
+            carry(inDrawer(5), "dock-1") // onto a full dock: the app there goes to the last app page
+            assertEquals(listOf(k[0], k[5], k[2], k[3], k[4]), dock())
+            assertTrue("pushed app kept on home", prefs.getString("pages", "")!!.replace("\\/", "/").contains(k[1])) // JSON escapes '/'
+            shot("dock")
+        } finally {
+            prefs.edit().putString("dock", dockBefore).putString("pages", pagesBefore).commit()
+        }
+    }
+
     // hold the right edge and slide: a letter bubble follows the finger and the list jumps letter by letter
     // (interact.sh installs ~80 fake apps first, so the drawer runs several screens long like a real phone's)
     @Test fun fastScrollerJumpsByLetter() {

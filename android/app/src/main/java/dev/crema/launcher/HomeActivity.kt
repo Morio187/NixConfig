@@ -277,6 +277,7 @@ fun Home(apps: LauncherApps) {
     // what a drop means (DragDrop.kt): onto an app a folder, onto a folder into it, onto a dock slot a swap, onto a grid
     // place a move there, onto Remove off home; from the drawer anywhere else onto the end of home
     drag.onDrop = drop@{ from, k, t ->
+        android.util.Log.d("crema-drop", "$from -> ${t?.substringBefore(':')}") // where drops land, for the suite; never the app
         haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
         // a widget: onto Remove off home, onto an app page (anywhere on it) to that page
         if (k.startsWith("widget:")) {
@@ -291,7 +292,7 @@ fun Home(apps: LauncherApps) {
         // the carried entry leaves wherever it was: page 1, an app page or the dock (from the drawer it was nowhere)
         val p1 = pins.filter { it != k }.toMutableList()
         val pg = appPages.map { l -> l.map { if (it == k) "~" else it }.toMutableList() }.toMutableList() // leaves a gap, as on the Pixel
-        val d = (if (from == "dock") dock.filter { it != k } else dock).toMutableList()
+        val d = dockApps.map(key).filter { from != "dock" || it != k }.toMutableList() // the dock as shown: slot i is dockApps[i]
         var moved = true
         when {
             t == "remove" -> {}
@@ -302,9 +303,11 @@ fun Home(apps: LauncherApps) {
                 pg.forEach { l -> l.replaceAll { if (it == target) merged else it } }
             }
             t != null && t.startsWith("dock:") && isApp -> { // into the dock; what was there goes where this came from
+                // a dock with room takes it in, the rest shifting along; a full one gives the slot's app back to where
+                // this came from (page 1, else the last app page), so nothing leaves home by being pushed
                 val i = t.removePrefix("dock:").toInt().coerceIn(0, d.size)
-                val out = if (from == "dock") null else dock.getOrNull(i)
-                if (out != null) { d.remove(out); if (from == "home") p1.add(out) else if (from == "page") pg.lastOrNull()?.add(out) }
+                val out = if (from == "dock" || d.size < 5) null else d.getOrNull(i)
+                if (out != null) { d.remove(out); if (from == "home") p1.add(out) else pg.last().add(out) }
                 d.add(i.coerceAtMost(d.size), k)
             }
             t != null && t.startsWith("grid:") -> p1.add(t.removePrefix("grid:").toInt().coerceIn(0, p1.size), k) // a place on page 1
@@ -451,9 +454,12 @@ fun Home(apps: LauncherApps) {
                 Modifier.fillMaxWidth().background(p.glass, RoundedCornerShape(radius)).border((look.world.border).dp, p.inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(10.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
-                dockApps.forEachIndexed { i, a ->
-                    Box(Modifier.onGloballyPositioned { drag.targets["dock:$i"] = it.boundsInWindow() }) {
-                        Tile(a, apps, look, p, label = false, pinned = key(a) in pins, drag = drag, dragKey = key(a), source = "dock") { togglePin(a) }
+                // five places, always: an empty one is still somewhere to drop, and shows itself while an app is carried
+                for (i in 0 until 5) {
+                    val a = dockApps.getOrNull(i)
+                    Box(Modifier.testTag("dock-$i").onGloballyPositioned { drag.targets["dock:$i"] = it.boundsInWindow() }) {
+                        if (a != null) Tile(a, apps, look, p, label = false, pinned = key(a) in pins, drag = drag, dragKey = key(a), source = "dock") { togglePin(a) }
+                        else Box(Modifier.size(52.dp).border(1.5.dp, if (drag.dragging) p.inkFaint.copy(alpha = 0.6f) else Color.Transparent, RoundedCornerShape((14 * look.world.round).dp)))
                     }
                 }
             }
@@ -680,6 +686,8 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
         }
     }
     val ctx = LocalContext.current
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
     // contacts are read only once the user allows it (the system's own dialog, from the row that asks)
     var canContacts by remember { mutableStateOf(Search.canReadContacts(ctx)) }
     val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { canContacts = it }
@@ -740,7 +748,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
                 Box(Modifier.drawBehind { if (held?.contains(i) == true) drawRoundRect(p.accent.copy(alpha = 0.18f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(16.dp.toPx())) }) {
                 // carried out of the drawer, the drawer gets out of the way and the app goes onto home
                 Tile(a, apps, look, p, label = true, pinned = pinned(a), drag = drag, dragKey = a.componentName.flattenToString() + "#" + a.user.hashCode(),
-                    source = "drawer", onLifted = { motion.to(0f) }) { onPin(a) }
+                    source = "drawer", onLifted = { keyboard?.hide(); focus.clearFocus(); motion.to(0f) }) { onPin(a) } // the search's keyboard goes too
                 }
             }
             searchResults(ctx, q, people, look, p, radius) { ask.launch(android.Manifest.permission.READ_CONTACTS) }

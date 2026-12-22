@@ -46,6 +46,12 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Allow home screen rotation on, then off | home may turn with the phone, then stands upright again (`rotationSwitchFreesHome`) | pass | — |
 | Phone colours switch (granted) | moved here from the looks picker; see the colours row above | pass | — |
 
+## Dock
+
+| Interaction | Expected | Emulator | Pixel |
+|---|---|---|---|
+| Carry a dock app along the dock; a drawer app to an empty place; a dock app to Remove; a drawer app onto a full dock | it moves along; the empty place (outlined while carrying) takes it; Remove takes it off the dock; on a full dock the place's app goes to the last app page, never off home; the search keyboard goes when an app is lifted out of the drawer (`dockEditsAsThePixels`; the very first run straight after an emulator boot can miss a hold while the phone is still busy starting; the suite runs it warm and it passes) | pass | — |
+
 ## Drawer
 
 | Interaction | Expected | Emulator | Pixel |
@@ -61,6 +67,6 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 
 ## Still to automate
 
-Folders (open, scroll, rename with the keyboard, take out), drag and drop (to a page, to the dock, to a folder, to
-Remove, edge flip, new page), a widget carried to another page, the app menu and its shortcuts, a contact result
+Folders (open, scroll, rename with the keyboard, take out), drag and drop (to a page, to a folder, edge flip, new
+page), a widget carried to another page, the app menu and its shortcuts, a contact result
 (needs the permission dialog), pairing, the cat, rotation. Settings, QR pairing, the cat's place and club/wardrobe/tins: n/a until built.
