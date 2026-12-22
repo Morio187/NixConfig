@@ -86,11 +86,11 @@ fun isPullDown(totalDy: Float, velocity: Float) = totalDy > 60f && (velocity > 3
 
 // home's vertical swipes, seen in the Initial pass so children never take them first. Only while the drawer is shut:
 // once open, its own list (DrawerMotion.nested) moves it
-suspend fun androidx.compose.ui.input.pointer.PointerInputScope.homeSwipes(drawer: DrawerMotion, carrying: () -> Boolean, onShade: () -> Unit) {
+suspend fun androidx.compose.ui.input.pointer.PointerInputScope.homeSwipes(drawer: DrawerMotion, carrying: () -> Boolean, covered: () -> Boolean, onShade: () -> Unit) {
     val pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = pass)
-        if (drawer.open) return@awaitEachGesture
+        if (drawer.open || covered()) return@awaitEachGesture
         val vt = androidx.compose.ui.input.pointer.util.VelocityTracker().apply { addPosition(down.uptimeMillis, down.position) }
         var total = Offset.Zero
         var dragging = false

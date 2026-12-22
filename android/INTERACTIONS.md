@@ -1,0 +1,43 @@
+# Interactions
+
+Every interaction on crema's phone surfaces and what it must do. The `Emulator` column is automated in
+`app/src/androidTest/java/dev/crema/launcher/InteractionTest.kt` (test name in the row); `tools/interact.sh` runs it,
+then `tools/rehearse.sh`. The `Pixel` column is `tools/pixel-pass.sh`, the shorter real-phone pass through
+`tools/pixel.sh`'s guarded input. No phone install ships with a failing row. No user data goes in this file.
+
+pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, emulator API 36 and the Pixel 10 Pro.
+
+## Sheets over home (the user's scroll bug: these rows come first)
+
+| Interaction | Expected | Emulator | Pixel |
+|---|---|---|---|
+| Looks picker: drag up, drag down | list scrolls both ways (scroll offset checked); home and drawer don't move (`looksPickerScrollsWithoutOpeningTheDrawer`) | pass | pass |
+| Widget picker: drag up, drag down | list scrolls both ways (`widgetPickerScrolls`) | pass | — |
+| Looks picker: back | picker closes (`backClosesLooksPicker`) | pass | pass |
+| Looks picker: home gesture | picker closes (`homeGestureClosesLooksPicker`) | pass | — |
+| Pick a look whose wallpaper recolours the system, then open the picker again | the system recreates home; the picker still opens (`pickerWorksAfterAWallpaperRecolour`, its own run) | pass | — |
+| Pick every look once | the look applies and is saved, no crash (`everyLookPicks`) | pass | — |
+
+## Home
+
+| Interaction | Expected | Emulator | Pixel |
+|---|---|---|---|
+| Back on bare home (key or edge swipe) | nothing: home stays, never finished and restarted (`backOnBareHomeKeepsHome`) | pass | pass |
+| Swipe left / right | the next page and back (pager offset checked; `pagesSwipeBothWays`) | pass | pass |
+| Long-press empty space | home menu at the finger | pass (every sheet test) | pass |
+| Swipe up anywhere | drawer follows the finger and opens (`drawerOpensScrollsAndClosesFromTheTop`) | pass | — |
+| Imported 7-page layout, folder open, back, home | no crash, no safe mode (`rehearse.sh`) | pass | — |
+
+## Drawer
+
+| Interaction | Expected | Emulator | Pixel |
+|---|---|---|---|
+| Fling the grid up / down | grid scrolls (`drawerOpensScrollsAndClosesFromTheTop`) | pass | — |
+| Drag down from the top of the grid | drawer closes (same test) | pass | — |
+| Back | drawer closes (`backClosesDrawer`) | pass | — |
+
+## Still to automate
+
+Folders (open, scroll, rename with the keyboard, take out), drag and drop (to a page, to the dock, to a folder, to
+Remove, edge flip, new page), the app menu and its shortcuts, search with the keyboard, widgets placed and bound,
+pairing, the cat, rotation. Settings, QR pairing, the cat's place and club/wardrobe/tins: n/a until built.

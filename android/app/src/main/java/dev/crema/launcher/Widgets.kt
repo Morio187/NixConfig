@@ -1,5 +1,6 @@
 package dev.crema.launcher
 
+import androidx.compose.ui.platform.testTag
 import android.app.Activity
 import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetManager
@@ -86,7 +87,7 @@ fun WidgetPicker(look: Look, p: Palette, close: (Int?) -> Unit) {
         val info = mgr.getAppWidgetInfo(pending)
         if (r.resultCode == Activity.RESULT_OK && info != null) placed(pending, info) else { Widgets.host.deleteAppWidgetId(pending); close(null) }
     }
-    LazyColumn(Modifier.fillMaxSize().background(p.surface).safeDrawingPadding().padding(16.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("widgets").background(p.surface).safeDrawingPadding().padding(16.dp)) {
         item { Text("Widgets", color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(bottom = 12.dp)) }
         items(providers, key = { it.provider.flattenToString() }) { info ->
             val preview = remember(info) { (info.loadPreviewImage(ctx, 0) ?: info.loadIcon(ctx, 0))?.toBitmap(240, 160)?.asImageBitmap() }

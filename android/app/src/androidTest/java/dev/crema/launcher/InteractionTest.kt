@@ -1,0 +1,150 @@
+package dev.crema.launcher
+
+import android.content.Context
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.Timeout
+
+// Every interaction on crema's surfaces, driven as a finger would, each asserting what it should do.
+// The rows are listed in android/INTERACTIONS.md; run with tools/interact.sh before every phone install.
+class InteractionTest {
+    @get:Rule val rule = createEmptyComposeRule()
+    @get:Rule val timeout: Timeout = Timeout.seconds(180)
+    private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
+    private lateinit var scenario: ActivityScenario<HomeActivity>
+
+    @Before fun start() {
+        ctx.getSharedPreferences("crema-guard", Context.MODE_PRIVATE).edit().clear().commit()
+        ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).edit().clear().commit() // unpaired: no vault pull changes the look
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", "").putBoolean("wallFollows", false).commit()
+        scenario = ActivityScenario.launch(HomeActivity::class.java)
+        rule.waitForIdle()
+    }
+    @After fun stop() { scenario.close() }
+
+    private fun node(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true)
+    private fun offset(tag: String) = node(tag).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+    private fun canScroll(tag: String) = node(tag).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].maxValue() > 0f
+    private fun drawerOpen() = rule.onAllNodesWithTag("drawer-grid", true).fetchSemanticsNodes().isNotEmpty() &&
+        runCatching { node("drawer-grid").assertIsDisplayed() }.isSuccess
+
+    // long-press an empty spot of home and pick an item from its menu
+    private fun homeMenu(item: String) {
+        // a new look can set a new wallpaper, and the system recreates home for its colours: wait for that to settle
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("home").fetchSemanticsNodes().size == 1 }
+        // the recolour lands up to a few seconds after a pick and closes a menu that is open then: try again, as a person would
+        repeat(3) {
+            node("home").performTouchInput { longClick(androidx.compose.ui.geometry.Offset(width / 2f, height * 0.42f)) }
+            val shown = runCatching { rule.waitUntil(3000) { rule.onAllNodesWithText(item).fetchSemanticsNodes().isNotEmpty() } }.isSuccess
+            if (shown && runCatching { rule.onNodeWithText(item).performClick() }.isSuccess) return rule.waitForIdle()
+        }
+        throw AssertionError("home menu did not open three times")
+    }
+    private fun scrolls(tag: String) {
+        val before = offset(tag)
+        node(tag).performTouchInput { swipeUp(startY = bottom * 0.8f, endY = top + height * 0.2f, durationMillis = 250) }
+        rule.waitForIdle()
+        assertNotEquals("$tag scrolled up", before, offset(tag))
+        val mid = offset(tag)
+        node(tag).performTouchInput { swipeDown(startY = top + height * 0.3f, endY = bottom * 0.8f, durationMillis = 250) }
+        rule.waitForIdle()
+        assertTrue("$tag scrolled back down", offset(tag) < mid)
+    }
+
+    @Test fun looksPickerScrollsWithoutOpeningTheDrawer() {
+        homeMenu("Looks")
+        scrolls("looks")
+        assertTrue("drawer stayed shut", !drawerOpen())
+    }
+
+    @Test fun widgetPickerScrolls() {
+        homeMenu("Widgets")
+        node("widgets").assertIsDisplayed()
+        if (canScroll("widgets")) scrolls("widgets")
+    }
+
+    @Test fun backClosesLooksPicker() {
+        homeMenu("Looks")
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
+        rule.waitForIdle()
+        node("looks").assertDoesNotExist()
+    }
+
+    @Test fun homeGestureClosesLooksPicker() {
+        homeMenu("Looks")
+        // what the system sends home on the home gesture when crema is home (the suite runs with the stock one as home)
+        ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME)
+            .setClass(ctx, HomeActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        rule.waitForIdle()
+        node("looks").assertDoesNotExist()
+    }
+
+    @Test fun drawerOpensScrollsAndClosesFromTheTop() {
+        node("home").performTouchInput { swipeUp(startY = bottom * 0.85f, endY = top + height * 0.3f, durationMillis = 200) }
+        rule.waitForIdle()
+        assertTrue("drawer opened", drawerOpen())
+        if (canScroll("drawer-grid")) scrolls("drawer-grid")
+        node("drawer-grid").performTouchInput { swipeDown(startY = top + 20f, endY = bottom * 0.9f, durationMillis = 200) }
+        rule.waitForIdle()
+        assertTrue("drawer closed from the top", !drawerOpen())
+    }
+
+    @Test fun backClosesDrawer() {
+        node("home").performTouchInput { swipeUp(startY = bottom * 0.85f, endY = top + height * 0.3f, durationMillis = 200) }
+        rule.waitForIdle()
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
+        rule.waitForIdle()
+        assertTrue("drawer closed", !drawerOpen())
+    }
+
+    @Test fun backOnBareHomeKeepsHome() {
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
+        rule.waitForIdle()
+        org.junit.Assert.assertEquals(androidx.lifecycle.Lifecycle.State.RESUMED, scenario.state)
+    }
+
+    @Test fun pagesSwipeBothWays() {
+        fun at() = node("pager").fetchSemanticsNode().config[SemanticsProperties.HorizontalScrollAxisRange].value()
+        val first = at()
+        node("pager").performTouchInput { swipeLeft(startX = right * 0.8f, endX = left + width * 0.15f) }
+        rule.waitForIdle()
+        assertTrue("moved to page 2", at() > first)
+        node("pager").performTouchInput { swipeRight(startX = left + width * 0.2f, endX = right * 0.85f) }
+        rule.waitForIdle()
+        assertEquals("back on page 1", first, at())
+    }
+
+    // a look with its own wallpaper recolours the system, which recreates home: the picker opens again after it
+    // run on its own by tools/interact.sh: the system's recolour arrives seconds later and would land in the next test
+    @Test fun pickerWorksAfterAWallpaperRecolour() {
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("wallFollows", true).commit()
+        for (id in listOf("lavender", "matcha", "")) pick(id)
+    }
+
+    // every look picked once through the picker: it applies and nothing crashes (wallpapers off: 52 recolours are slow)
+    @Test fun everyLookPicks() {
+        for (l in Looks.all(ctx)) pick(l.id)
+    }
+
+    private fun pick(id: String) {
+        val l = Looks.all(ctx).first { it.id == id }
+        homeMenu("Looks")
+        val name = if (l.world.caps) l.name.uppercase() else l.name
+        node("looks").performScrollToNode(hasText(name))
+        rule.onNodeWithText(name).performClick()
+        rule.waitForIdle()
+        node("looks").assertDoesNotExist()
+        org.junit.Assert.assertEquals("picked $name", l.id, ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("look", null))
+    }
+}

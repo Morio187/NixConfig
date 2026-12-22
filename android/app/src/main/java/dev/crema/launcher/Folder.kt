@@ -1,5 +1,6 @@
 package dev.crema.launcher
 
+import androidx.compose.ui.platform.testTag
 import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -64,7 +65,7 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
                 // each mini icon under its own key: glyph() remembers, and a folder's apps change (the crash was this)
                 androidx.compose.runtime.key(a.componentName.flattenToString() + "#" + a.user.hashCode()) {
                     val g = glyph(a) // the same themed glyph as the app's own tile
-                    if (g != null) Image(g.first, null, Modifier.size(if (g.second) 14.dp else 19.dp).align(listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd)[i]),
+                    if (g != null) Image(g, null, Modifier.size(13.dp).align(listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd)[i]),
                         colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink))
                 }
             }
@@ -85,7 +86,7 @@ fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherA
             BasicTextField(name, { name = it; if (it.isNotBlank()) rename(it.trim()) }, singleLine = true,
                 textStyle = TextStyle(color = p.ink, fontFamily = look.world.display, fontSize = 22.sp, textAlign = TextAlign.Center),
                 cursorBrush = SolidColor(p.accent), modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp))
-            LazyVerticalGrid(GridCells.Fixed(4), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            LazyVerticalGrid(GridCells.Fixed(4), verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.testTag("folder")) {
                 items(apps, key = { it.componentName.flattenToString() + "#" + it.user.hashCode() }) { a ->
                     Tile(a, launcher, look, p, label = true, pinned = true, extra = listOf("Take out of folder" to { takeOut(a) })) {}
                 }
