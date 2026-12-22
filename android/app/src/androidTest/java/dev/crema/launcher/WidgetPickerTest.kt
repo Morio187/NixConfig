@@ -41,12 +41,15 @@ class WidgetPickerTest {
             // and take the long press (the full suite, 2026-12-22)
             .putBoolean("addNew", false).putStringSet("known", ctx.getSystemService(android.content.pm.LauncherApps::class.java).let { la ->
                 la.profiles.flatMap { la.getActivityList(null, it) } }.map { it.componentName.flattenToString() + "#" + it.user.hashCode() }.toSet()).commit()
+        appPagesState.value = null // the app pages are kept for the process: an earlier test's would fill the empty page
         Widgets.init(ctx)
         Widgets.specs(ctx).forEach { Widgets.host.deleteAppWidgetId(it.id) }
         Widgets.save(ctx, emptyList())
     }
     @After fun stop() {
         scenario?.close()
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().remove("addNew").commit()
+        appPagesState.value = null
         Widgets.specs(ctx).forEach { Widgets.host.deleteAppWidgetId(it.id) }
         Widgets.save(ctx, emptyList())
     }
