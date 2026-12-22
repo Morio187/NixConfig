@@ -313,8 +313,10 @@ class InteractionTest {
         shell("cmd package set-home-activity ${ctx.packageName}/.HomeActivity")
         try {
             openDrawer()
-            node("tab-work").performClick()
+            // a fling left is the tabs' (before any hold): on to Work
+            node("drawer-tabs").performTouchInput { swipeLeft(startX = right * 0.8f, endX = left + width * 0.2f, durationMillis = 150) }
             rule.waitForIdle()
+            node("work-pause").assertExists()
             val personalOnly = hasText("Acorn Notes") and hasAnyAncestor(hasTestTag("drawer-grid"))
             shot("work-tab")
             val placed = { rule.onAllNodes(personalOnly, true).fetchSemanticsNodes().count { it.layoutInfo.isPlaced } }
@@ -329,9 +331,21 @@ class InteractionTest {
             node("work-resume").performClick()
             waitFor { !Work.paused(ctx, u) }
             assertTrue("unpaused", !Work.paused(ctx, u))
-            node("tab-personal").performClick()
+            // a fling right goes back to Personal
+            node("drawer-tabs").performTouchInput { swipeRight(startX = left + width * 0.2f, endX = right * 0.8f, durationMillis = 150) }
             rule.waitForIdle()
             assertTrue("personal again", placed() > 0)
+            // a hold, then a sideways drag, still carries the tile (the pager keeps still): it rides under the finger
+            // and the drawer steps aside; let go on home, and it lands on the last app page (the layout is put back after)
+            val pages = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("pages", null)
+            val tile = rule.onAllNodes(personalOnly, true).onFirst()
+            tile.performTouchInput { down(center); advanceEventTime(900); moveBy(Offset(-80f, 0f)); moveBy(Offset(-40f, 0f)) }
+            rule.waitForIdle()
+            node("carried").assertExists()
+            tile.performTouchInput { up() }
+            rule.waitForIdle()
+            node("carried").assertDoesNotExist()
+            ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("pages", pages).commit()
         } finally {
             if (Work.paused(ctx, u!!)) Work.pause(ctx, u, false)
             shell("cmd package set-home-activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity")

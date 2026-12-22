@@ -57,7 +57,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Type, then the keyboard's search key | the top app opens (`searchKeyOpensTheTopApp`) | pass | — |
 | Hold the right edge on M, slide to S, let go | the list jumps to M with a letter bubble beside the finger and the M apps tinted, then to S (the first S app on screen, the first app gone); the bubble leaves, the drawer stays open (`fastScrollerJumpsByLetter`, with ~80 fake apps from tools/fakeapps.sh so the drawer is several screens long; no scroller when the list fits) | pass | — |
 | Open the drawer after a restart | every glyph comes from disk, none made again (`glyphsAreKeptOnDisk`; a cold start on the emulator made 0) | pass | — |
-| Work tab, pause, unpause, Personal (with a work profile) | Work lists only the work apps, each with a briefcase; "Pause work apps" pauses the profile (the system's quiet mode) and the tab says so; "Unpause" wakes it; Personal lists the personal apps again (`workTabShowsWorkAppsAndPauses`; interact.sh makes the profile; crema is home for this row only, as pausing is a home app's to ask) | pass | — |
+| Fling left / right between Personal and Work; pause, unpause; hold a tile, drag it sideways | a fling switches tabs (the pill rides the swipe); Work lists only the work apps, each with a briefcase; "Pause work apps" pauses the profile (the system's quiet mode) and the tab says so; "Unpause" wakes it; a hold, then a sideways drag, carries the tile instead of switching tabs (`workTabShowsWorkAppsAndPauses`; interact.sh makes the profile; crema is home for this row only, as pausing is a home app's to ask) | pass | — |
 
 ## Still to automate
 

@@ -486,7 +486,7 @@ fun Home(apps: LauncherApps) {
                 val half = with(androidx.compose.ui.platform.LocalDensity.current) { 30.dp.toPx() }
                 Box(Modifier.offset { androidx.compose.ui.unit.IntOffset((drag.finger.x - half).toInt(), (drag.finger.y - half * 1.6f).toInt()) }
                     .graphicsLayer { scaleX = 1.15f; scaleY = 1.15f; shadowElevation = 12f }
-                    .size(60.dp).background(p.raised, RoundedCornerShape((14 * look.world.round).dp)), contentAlignment = Alignment.Center) {
+                    .size(60.dp).background(p.raised, RoundedCornerShape((14 * look.world.round).dp)).testTag("carried"), contentAlignment = Alignment.Center) {
                     if (g != null) Image(g, null, Modifier.size(36.dp), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink))
                 }
             }
@@ -663,11 +663,14 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     val me = remember { android.os.Process.myUserHandle() }
     val appCtx = LocalContext.current
     val work = remember(all) { Work.user(appCtx) } // from the profiles: a paused profile lists no apps, but keeps its tab
-    var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
+    // the tabs swipe as the Pixel's do: a fling before the hold is the pager's; a hold starts a carry instead
+    val tabs = androidx.compose.foundation.pager.rememberPagerState { if (work != null) 2 else 1 }
+    val tabScope = androidx.compose.runtime.rememberCoroutineScope()
     val paused by workPaused(work)
+    fun tabList(t: Int) = if (work == null) all else all.filter { (it.user == me) == (t == 0) }
     // the laptop launcher's ranking idea: a name that starts with it, then a word that does, then anywhere
-    val shown = remember(q, all, tab, work) {
-        if (q.isBlank()) { if (work == null) all else all.filter { (it.user == me) == (tab == 0) } } else {
+    val shown = remember(q, all, tabs.currentPage, work) {
+        if (q.isBlank()) tabList(tabs.currentPage) else {
             val s = q.trim().lowercase()
             all.mapNotNull { a ->
                 val n = a.label.toString().lowercase()
@@ -700,32 +703,40 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
         )
         Spacer(Modifier.height(16.dp))
         if (work != null && q.isBlank()) {
-            Row(Modifier.fillMaxWidth().padding(bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for ((i, name) in listOf("Personal", "Work").withIndex())
-                    Text(name, color = if (tab == i) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 15.sp,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                        modifier = Modifier.weight(1f).testTag("tab-${name.lowercase()}").clip(RoundedCornerShape(radius)).background(if (tab == i) p.accent else p.sunken)
-                            .clickable { tab = i }.padding(vertical = 10.dp))
+            // the accent pill rides the pager's offset (read in layout only), the names over it
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().padding(bottom = 16.dp).clip(RoundedCornerShape(radius)).background(p.sunken)) {
+                val half = maxWidth / 2
+                Box(Modifier.width(half).height(42.dp).offset { androidx.compose.ui.unit.IntOffset(((tabs.currentPage + tabs.currentPageOffsetFraction).coerceIn(0f, 1f) * half.toPx()).toInt(), 0) }
+                    .clip(RoundedCornerShape(radius)).background(p.accent))
+                Row(Modifier.fillMaxWidth()) {
+                    for ((i, name) in listOf("Personal", "Work").withIndex())
+                        Box(Modifier.weight(1f).height(42.dp).testTag("tab-${name.lowercase()}").clip(RoundedCornerShape(radius))
+                            .clickable { tabScope.launch { tabs.animateScrollToPage(i) } }, contentAlignment = Alignment.Center) {
+                            Text(name, color = if (tabs.currentPage == i) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 15.sp)
+                        }
+                }
             }
         }
-        if (work != null && q.isBlank() && tab == 1 && paused) {
+        // one tab's body: its own grid, scroller and tint; the work tab's paused panel or pause pill
+        @Composable fun body(list: List<LauncherActivityInfo>, t: Int, modifier: Modifier) {
+        if (work != null && q.isBlank() && t == 1 && paused) {
             // paused: the apps rest; one button wakes them, as on the Pixel
-            Column(Modifier.weight(1f).fillMaxWidth().testTag("work-paused"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Column(modifier.fillMaxSize().testTag("work-paused"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 Briefcase(p.inkSoft, 40.dp)
                 Text("Work apps are paused", color = p.ink, fontFamily = look.world.display, fontSize = 22.sp, modifier = Modifier.padding(top = 16.dp))
                 Text("You won't get notifications from them", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp, bottom = 20.dp))
                 Text("Unpause", color = p.accentInk, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.testTag("work-resume").clip(RoundedCornerShape(radius))
                     .background(p.accent).clickable { Work.pause(ctx, work, false) }.padding(horizontal = 24.dp, vertical = 12.dp))
             }
-            return@Column
+            return
         }
         val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
         // the held letter's apps, tinted while the finger is on the scroller (read in draw only: no recomposition)
         var held by remember { mutableStateOf<IntRange?>(null) }
-        Box(Modifier.weight(1f)) {
+        Box(modifier) {
         LazyVerticalGrid(GridCells.Fixed(5), state = grid, verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.fillMaxSize().testTag("drawer-grid").nestedScroll(motion.nested)) {
-            itemsIndexed(shown, key = { _, it -> it.componentName.flattenToString() + "#" + it.user.hashCode() }) { i, a ->
+            itemsIndexed(list, key = { _, it -> it.componentName.flattenToString() + "#" + it.user.hashCode() }) { i, a ->
                 Box(Modifier.drawBehind { if (held?.contains(i) == true) drawRoundRect(p.accent.copy(alpha = 0.18f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(16.dp.toPx())) }) {
                 // carried out of the drawer, the drawer gets out of the way and the app goes onto home
                 Tile(a, apps, look, p, label = true, pinned = pinned(a), drag = drag, dragKey = a.componentName.flattenToString() + "#" + a.user.hashCode(),
@@ -735,15 +746,21 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             searchResults(ctx, q, people, look, p, radius) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
         }
         // the A-Z scroller on the right edge (Scroller.kt), for the whole list only: a search's hits are ranked, not A-Z
-        if (q.isBlank()) FastScroller(grid, remember(shown) { shown.map { it.label.toString() } }, look, p, Modifier.align(Alignment.CenterEnd).offset(x = 16.dp)) { held = it }
+        if (q.isBlank()) FastScroller(grid, remember(list) { list.map { it.label.toString() } }, look, p, Modifier.align(Alignment.CenterEnd).offset(x = 16.dp)) { held = it }
         // the work tab's pause, floating at the foot of the list as the Pixel's does
-        if (work != null && q.isBlank() && tab == 1)
+        if (work != null && q.isBlank() && t == 1)
             Row(Modifier.align(Alignment.BottomEnd).padding(bottom = 8.dp, end = 8.dp).testTag("work-pause").clip(RoundedCornerShape(radius)).background(p.accent)
                 .clickable { Work.pause(ctx, work, true) }.padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Briefcase(p.accentInk, 14.dp)
                 Text("Pause work apps", color = p.accentInk, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.padding(start = 10.dp))
             }
         }
+        }
+        if (work != null && q.isBlank())
+            androidx.compose.foundation.pager.HorizontalPager(tabs, Modifier.weight(1f).testTag("drawer-tabs"), userScrollEnabled = !drag.dragging, key = { it }) { t ->
+                body(tabList(t), t, Modifier.fillMaxSize())
+            }
+        else body(shown, 0, Modifier.weight(1f))
     }
 }
 
