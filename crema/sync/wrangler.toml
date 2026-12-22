@@ -1,0 +1,12 @@
+name = "crema-sync"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[durable_objects.bindings]]
+name = "VAULT"
+class_name = "Vault"
+
+# The free plan only allows SQLite-backed Durable Objects.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Vault"]

@@ -96,6 +96,8 @@ Singleton {
         path: Vault.kept("prefs.json")
         printErrors: false
         blockLoading: true // the hours count from the first frame, or the palette flips once at start
+        watchChanges: true // crema sync (crema/sync/laptop.mjs) writes the phone's changes in here
+        onFileChanged: reload()
         onLoaded: root.applyHypr() // not on completed: that runs before the file is read, with the defaults
         adapter: JsonAdapter {
             id: a

@@ -41,7 +41,8 @@ private fun shortcutsOf(apps: LauncherApps, app: LauncherActivityInfo): List<Sho
 }
 
 @Composable
-fun AppMenu(open: Boolean, app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, pinned: Boolean, onPin: () -> Unit, close: () -> Unit) {
+fun AppMenu(open: Boolean, app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, pinned: Boolean, onPin: () -> Unit,
+            extra: List<Pair<String, () -> Unit>> = emptyList(), close: () -> Unit) {
     val ctx = LocalContext.current
     val shortcuts = remember(open, app) { if (open) shortcutsOf(apps, app) else emptyList() }
     val text = @Composable { s: String -> Text(s, color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }
@@ -61,6 +62,7 @@ fun AppMenu(open: Boolean, app: LauncherActivityInfo, apps: LauncherApps, look: 
         }
         if (shortcuts.isNotEmpty()) HorizontalDivider(color = p.inkFaint.copy(alpha = 0.3f), modifier = Modifier.padding(vertical = 4.dp))
         DropdownMenuItem(text = { text(if (pinned) "Remove from home" else "Add to home") }, onClick = { close(); onPin() })
+        for ((label, act) in extra) DropdownMenuItem(text = { text(label) }, onClick = { close(); act() })
         DropdownMenuItem(text = { text("App info") }, onClick = { close(); apps.startAppDetailsActivity(app.componentName, app.user, null, null) })
         if (app.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM == 0)
             DropdownMenuItem(text = { text("Uninstall") }, onClick = {

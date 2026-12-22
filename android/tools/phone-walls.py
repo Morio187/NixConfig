@@ -21,7 +21,7 @@ W, H = 1080, 2424
 # the laptop renders. A pair (x, span) shows `span` of the width instead, full phone width, over a
 # blurred fill: for subjects too wide for a portrait crop. Unlisted looks are cut from the centre.
 FOCUS = {"balloonhouse": 0.12, "bathhouse": 0.82, "blueblur": 0.40, "breakfast": 0.80,
-         "fluxtime": 0.72, "forestspirit": 0.72, "lavender": 0.32, "lightcycle": 0.63, "littlechef": 0.85,
+         "fluxtime": 0.72, "house": 0.74, "forestspirit": 0.72, "lavender": 0.32, "lightcycle": 0.63, "littlechef": 0.85,
          "mushroomkingdom": 0.72, "neonrain": (0.26, 0.52), "papercompany": (0.53, 0.5), "orangecouch": (0.5, 1.0), "policebox": 0.42, "pride": 0.2,
          "reef": 0.8, "trashplanet": (0.47, 0.62), "wayfinder": 0.85}
 WIDE = (H * 16 // 9) // 2 * 2  # landscape render width at phone height

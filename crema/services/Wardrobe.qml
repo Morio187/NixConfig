@@ -360,6 +360,8 @@ Singleton {
         path: Vault.kept("wardrobe.json")
         printErrors: false
         blockLoading: true // the cat is drawn in its skin from the first frame
+        watchChanges: true // crema sync (crema/sync/laptop.mjs) writes the phone's changes in here
+        onFileChanged: reload()
         onLoadFailed: root.loaded = true
         onLoaded: {
             try {

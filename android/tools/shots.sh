@@ -8,7 +8,9 @@ OUT=$(realpath -m "$1"); mkdir -p "$OUT"; T=$(mktemp -d)
 A="adb -s emulator-5580"
 PKG=dev.crema.launcher
 cd "$(dirname "$0")/.."
-$A install -r app/build/outputs/apk/debug/app-debug.apk >/dev/null
+# a build that failed leaves the old APK behind: shoot only a fresh one, and say when the install fails
+[ app/build/outputs/apk/debug/app-debug.apk -nt app/src/main/AndroidManifest.xml ] || { echo "APK older than the manifest: build first"; exit 1; }
+$A install -r app/build/outputs/apk/debug/app-debug.apk | grep -q Success || { echo "install failed"; exit 1; }
 # each look's still wallpaper (tools/walls.js), into the app's own files folder
 $A shell mkdir -p /sdcard/Android/data/$PKG/files/walls
 $A push -q ~/.cache/crema/phone-walls/stills/. /sdcard/Android/data/$PKG/files/walls/ >/dev/null
@@ -17,23 +19,29 @@ $A push -q ~/.cache/crema/phone-walls/*.mp4 ~/.cache/crema/phone-walls/*.jpg /sd
 $A shell cmd package set-home-activity $PKG/.HomeActivity >/dev/null
 M="env -u LD_LIBRARY_PATH magick"
 shot() { $A exec-out screencap -p > "$T/$1.png"; }
-# once: the pinned apps (prefs written while the app is stopped), then crema's moving wallpaper on the home screen
+# once: home's entries (prefs written while the app is stopped), as a person would keep them: a folder of three, a short
+# row of apps, and crema itself (its tile takes the test dot); the widget placed below makes the second page
 $A shell am force-stop $PKG
+COMPS=$($A shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER | grep / | tr -d '\r' | sed 's/^ *//' |
+    awk -F/ '{ c = $2; if (substr(c, 1, 1) == ".") c = $1 c; print $1 "/" c "#0" }' | sort -u)
+FOLDER="folder	Folder	$(echo "$COMPS" | grep -m1 calendar)	$(echo "$COMPS" | grep -m1 deskclock)	$(echo "$COMPS" | grep -m1 maps)"
+PINS=$(printf '%s\n%s\n%s\n%s' "$FOLDER" "$(echo "$COMPS" | grep -m1 youtube.app)" "$(echo "$COMPS" | grep -m1 'android.gm/')" "$(echo "$COMPS" | grep $PKG)")
 $A shell "run-as $PKG sh -c 'mkdir -p shared_prefs; cat > shared_prefs/crema.xml'" <<EOF
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map><string name="look"></string><string name="pins">com.google.android.calendar/com.android.calendar.AllInOneActivity#0
-com.google.android.deskclock/com.android.deskclock.DeskClock#0
-com.google.android.apps.maps/com.google.android.maps.MapsActivity#0
-com.google.android.youtube/com.google.android.youtube.app.honeycomb.Shell\$HomeActivity#0
-com.google.android.gm/com.google.android.gm.ConversationListActivityGmail#0</string></map>
+<map><string name="look"></string><string name="pins">$PINS</string></map>
 EOF
 tap() { # the centre of the first element with this text, from a uiautomator dump
     $A shell uiautomator dump /sdcard/ui.xml >/dev/null
+    local x1 y1 x2 y2
     read -r x1 y1 x2 y2 < <($A shell cat /sdcard/ui.xml | grep -oE "text=\"$1\"[^>]*bounds=\"[^\"]+\"" | head -1 | grep -oE "[0-9]+" | tail -4 | tr '\n' ' ') || true  # no newline at the end: read still fills them
+    if [ -z "$y2" ]; then echo "tap: no \"$1\" on screen"; return 0; fi
     $A shell input tap $(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 ))
 }
-$A shell am start -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --ecn android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT $PKG/.LiveWall >/dev/null; sleep 5
-tap "Set wallpaper"; sleep 3; tap "Home screen"; sleep 3
+if ! $A shell dumpsys wallpaper | grep -q "mWallpaperComponent=ComponentInfo{$PKG/"; then # already on: the chooser offers nothing to tap
+    $A shell am start -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --ecn android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT $PKG/.LiveWall >/dev/null; sleep 5
+    tap "Set wallpaper"; sleep 4; tap "Home screen"; sleep 4
+    $A shell dumpsys wallpaper | grep -q "mWallpaperComponent=ComponentInfo{$PKG/" || { tap "Home screen"; sleep 4; } # the dialog can come late
+fi
 $A shell dumpsys wallpaper | grep -q "mWallpaperComponent=ComponentInfo{$PKG/" && echo "live wallpaper on" || echo "live wallpaper NOT on"
 look() { # look id, night yes/no: home is asked to wear it, as a pick in the looks would
     $A shell cmd uimode night "$2" >/dev/null
@@ -48,6 +56,18 @@ for spec in ":no:house latte" ":yes:house espresso" "greathall:yes:greathall" "f
     n=$((n+1))
 done
 $M "$T"/home{0..4}-l.png -background '#222' +append "$OUT/home.webp"
+# the Pixel Launcher's parity pieces: widgets (Android's own bind step granted ahead), pages and their dots, a folder,
+# a notification dot (crema's own test notification), the folder menu
+$A shell appwidget grantbind --package $PKG --user 0
+$A shell cmd notification allow_listener $PKG/$PKG.Dots
+$A shell pm grant $PKG android.permission.POST_NOTIFICATIONS
+look "" no
+$A shell am start -n $PKG/.HomeActivity --ez notify true >/dev/null; sleep 2
+$A shell input swipe 640 1250 640 1250 1100; sleep 2; tap "Widgets"; sleep 3; shot "widgets-pick"; tap "Analog"; sleep 3; tap "Numeral"; sleep 3  # the Clock widget asks for its face first
+shot "page0"; $A shell input swipe 1100 1300 150 1300 200; sleep 2; shot "page1"
+tap "Folder"; sleep 2; shot "folder"; $A shell input keyevent KEYCODE_BACK; sleep 1
+$A shell input swipe 640 2300 640 2300 900; sleep 2; shot "appmenu"; $A shell input keyevent KEYCODE_BACK; sleep 1
+$M "$T"/widgets-pick.png "$T"/page0.png "$T"/page1.png "$T"/folder.png "$T"/appmenu.png -resize 25% -background '#222' +append "$OUT/parity.webp"
 # the moving wallpaper: fallingblocks' loop over two seconds, and what it costs while it plays
 look fallingblocks no
 for i in 1 2 3 4 5 6 7 8; do shot "move$i"; sleep 0.25; done

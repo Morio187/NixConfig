@@ -640,6 +640,8 @@ Singleton {
         path: Vault.kept("club.json")
         printErrors: false
         blockLoading: true
+        watchChanges: true // crema sync (crema/sync/laptop.mjs) writes the phone's changes in here
+        onFileChanged: reload()
         onLoadFailed: root.loaded = true // no file yet: the defaults are the progress
         onLoaded: {
             try {

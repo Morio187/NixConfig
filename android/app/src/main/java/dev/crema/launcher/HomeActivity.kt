@@ -21,6 +21,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,9 +76,12 @@ class HomeActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val apps = getSystemService(LauncherApps::class.java)
+        Widgets.init(this)
         if (savedInstanceState == null) picked(intent) // a re-created activity would replay the look it was first started with
         setContent { Home(apps) }
     }
+    override fun onStart() { super.onStart(); Widgets.host.startListening() }
+    override fun onStop() { super.onStop(); Widgets.host.stopListening() }
     // home started with a look ("am start … --es look greathall": scripts, the proof shots) wears it, as a pick would
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
@@ -86,6 +90,13 @@ class HomeActivity : ComponentActivity() {
     private fun picked(intent: android.content.Intent?) {
         intent?.getStringExtra("look")?.let { getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", it).apply(); lookAsked.value = it }
         intent?.removeExtra("look") // taken once
+        // debug builds only (the proof shots): crema posts a notification to itself, so its own tile shows a dot
+        if (intent?.getBooleanExtra("notify", false) == true && applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            val nm = getSystemService(android.app.NotificationManager::class.java)
+            nm.createNotificationChannel(android.app.NotificationChannel("test", "Test", android.app.NotificationManager.IMPORTANCE_LOW))
+            nm.notify(1, android.app.Notification.Builder(this, "test").setSmallIcon(android.R.drawable.star_on).setContentTitle("A test for the dot").build())
+            intent.removeExtra("notify")
+        }
     }
 }
 
@@ -124,27 +135,75 @@ fun Home(apps: LauncherApps) {
     val dockApps = remember(all) { dockOf(all) }
     var drawer by remember { mutableStateOf(false) }
     var picker by remember { mutableStateOf(false) }
+    var homeMenu by remember { mutableStateOf(false) }
+    var menuAt by remember { mutableStateOf(androidx.compose.ui.unit.IntOffset.Zero) } // where home was long-pressed
+    var widgetPicker by remember { mutableStateOf(false) }
+    var openFolder by remember { mutableStateOf<String?>(null) } // its entry
+    var widgets by remember { mutableStateOf(Widgets.ids(ctx)) }
     val radius = (14 * look.world.round).dp
-    BackHandler(drawer || picker) { drawer = false; picker = false }
+    BackHandler(drawer || picker || widgetPicker || openFolder != null) { drawer = false; picker = false; widgetPicker = false; openFolder = null }
+    val app = { k: String -> all.firstOrNull { key(it) == k } }
+    val folders = pins.mapNotNull { Folder.of(it) }
+    // an app on home goes into a folder (or a new one with the app next to it), or comes back out onto home
+    fun intoFolder(a: LauncherActivityInfo, f: Folder?) {
+        val k = key(a)
+        val rest = pins.filter { it != k }
+        savePins(if (f != null) rest.map { if (it == f.entry()) Folder(f.name, f.keys + k).entry() else it }
+            else rest.toMutableList().apply { val at = pins.indexOf(k).coerceIn(0, size); add(at, Folder(folderName(ctx, a), listOf(k)).entry()) })
+    }
+    fun outOfFolder(a: LauncherActivityInfo, f: Folder) {
+        val k = key(a)
+        val left = f.keys - k
+        savePins(pins.flatMap { if (it == f.entry()) (if (left.isEmpty()) emptyList() else listOf(Folder(f.name, left).entry())) + k else listOf(it) })
+        openFolder = if (left.isEmpty()) null else Folder(f.name, left).entry()
+    }
 
     Box(
         Modifier.fillMaxSize()
             .pointerInput(Unit) { detectVerticalDragGestures { _, dy -> if (dy < -20) drawer = true } }
-            .combinedClickable(onClick = {}, onLongClick = { picker = true }, indication = null, interactionSource = null),
+            .pointerInput(Unit) { detectTapGestures(onLongPress = { menuAt = androidx.compose.ui.unit.IntOffset(it.x.toInt(), it.y.toInt()); homeMenu = true }) },
     ) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp)) {
             // the glance and the home grid sit on the look's glass, as the dock does: the ink is then always on its own
             // surface, never on whatever the wallpaper is behind it (the laptop's bar is a glass island for the same reason)
             Glance(look, p, radius)
-            Spacer(Modifier.weight(1f))
-            val pinned = pins.mapNotNull { k -> all.firstOrNull { key(it) == k } }
-            if (pinned.isEmpty())
-                Text("Long-press an app in the drawer to add it here", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp,
-                    modifier = Modifier.background(p.glass, RoundedCornerShape(radius)).padding(12.dp))
-            else
-                LazyVerticalGrid(GridCells.Fixed(5), verticalArrangement = Arrangement.spacedBy(14.dp),
-                    modifier = Modifier.background(p.glass, RoundedCornerShape(radius)).border((look.world.border).dp, p.inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(vertical = 12.dp)) {
-                    items(pinned, key = key) { a -> Tile(a, apps, look, p, label = true, pinned = true) { togglePin(a) } }
+            // home's entries (apps and folders) 20 to a page; with widgets placed, they get the first page of their own
+            val entries = pins.filter { Folder.of(it) != null || app(it) != null }
+            val pages: List<List<String>?> = (if (widgets.isNotEmpty()) listOf(null) else emptyList<List<String>?>()) + entries.chunked(20).ifEmpty { listOf(emptyList()) }
+            val pageCount by androidx.compose.runtime.rememberUpdatedState(pages.size) // the state keeps its first lambda: read the count through state
+            val pager = androidx.compose.foundation.pager.rememberPagerState { pageCount }
+            // the pager takes all the room between the glance and the dock, so a swipe anywhere there turns the page
+            androidx.compose.foundation.pager.HorizontalPager(pager, modifier = Modifier.weight(1f)) { page ->
+              Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                val list = pages[page]
+                if (list == null)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        widgets.forEach { id -> WidgetView(id, p, radius) { Widgets.remove(ctx, id); widgets = Widgets.ids(ctx) } }
+                    }
+                else if (list.isEmpty())
+                    Text("Long-press an app in the drawer to add it here", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp,
+                        modifier = Modifier.background(p.glass, RoundedCornerShape(radius)).padding(12.dp))
+                else
+                    LazyVerticalGrid(GridCells.Fixed(5), verticalArrangement = Arrangement.spacedBy(14.dp),
+                        modifier = Modifier.background(p.glass, RoundedCornerShape(radius)).border((look.world.border).dp, p.inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(vertical = 12.dp)) {
+                        items(list, key = { it }) { e ->
+                            val f = Folder.of(e)
+                            if (f != null) FolderTile(f, f.keys.mapNotNull(app), look, p) { openFolder = e }
+                            else app(e)?.let { a ->
+                                Tile(a, apps, look, p, label = true, pinned = true,
+                                    extra = folders.map { "Add to folder “${it.name}”" to { intoFolder(a, it) } } + ("New folder" to { intoFolder(a, null) })) { togglePin(a) }
+                            }
+                        }
+                    }
+              }
+            }
+            // the page dots, when there is more than one page
+            if (pages.size > 1)
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center) {
+                    repeat(pages.size) { i ->
+                        Box(Modifier.padding(horizontal = 4.dp).size(if (i == pager.currentPage) 8.dp else 6.dp)
+                            .background(if (i == pager.currentPage) p.accent else p.inkFaint, RoundedCornerShape(4.dp)))
+                    }
                 }
             Spacer(Modifier.height(8.dp))
             // the café cat lies on the dock's rim, as on the laptop's bar island
@@ -165,6 +224,30 @@ fun Home(apps: LauncherApps) {
         AnimatedVisibility(drawer, enter = fadeIn(tween(200)) + slideInVertically(tween(280)) { it / 6 }, exit = fadeOut(tween(160)) + slideOutVertically(tween(200)) { it / 6 }) {
             Drawer(all, apps, look, p, radius, pinned = { key(it) in pins }, onPin = togglePin) { drawer = false }
         }
+        // home's long-press: the looks, widgets, and notification dots' access
+        // anchored where the finger was, in the look's own colours and corners, as the app menu is
+        Box(Modifier.offset { menuAt }.size(1.dp)) {
+        androidx.compose.material3.DropdownMenu(homeMenu, { homeMenu = false }, containerColor = p.raised,
+            shape = RoundedCornerShape((10 * look.world.round).dp), border = androidx.compose.foundation.BorderStroke(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f))) {
+            for ((label, act) in listOf<Pair<String, () -> Unit>>(
+                "Looks" to { picker = true },
+                "Widgets" to { widgetPicker = true },
+                "Notification dots" to { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, android.content.ComponentName(ctx, Dots::class.java).flattenToString())) },
+            )) androidx.compose.material3.DropdownMenuItem(text = { Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { homeMenu = false; act() })
+        }
+        }
+        openFolder?.let { e -> Folder.of(e)?.let { f ->
+            FolderSheet(f, f.keys.mapNotNull(app), apps, look, p,
+                rename = { n -> val nf = Folder(n, f.keys); savePins(pins.map { if (it == e) nf.entry() else it }); openFolder = nf.entry() },
+                takeOut = { a -> outOfFolder(a, f) }) { openFolder = null }
+        } }
+        AnimatedVisibility(widgetPicker, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
+            WidgetPicker(look, p) { id ->
+                if (id != null) { Widgets.save(ctx, Widgets.ids(ctx) + id); widgets = Widgets.ids(ctx) }
+                widgetPicker = false
+            }
+        }
         AnimatedVisibility(picker, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
             LookPicker(look, dark, radius) { id ->
                 lookId = id
@@ -175,6 +258,18 @@ fun Home(apps: LauncherApps) {
     }
 }
 
+// one look, one icon style: the monochrome layer, else the adaptive icon's foreground, else the legacy icon's own alpha,
+// each drawn as a silhouette in the look's ink (Tile, FolderTile). legacy: it fills its own canvas, where an adaptive
+// layer has a 108-unit bleed round it, so it is drawn smaller
+fun glyphOf(app: LauncherActivityInfo): Pair<androidx.compose.ui.graphics.ImageBitmap, Boolean> {
+    val adaptive = app.getIcon(0) as? android.graphics.drawable.AdaptiveIconDrawable
+    return (adaptive?.monochrome ?: adaptive?.foreground ?: app.getIcon(0)).toBitmap(144, 144).asImageBitmap() to (adaptive == null)
+}
+
+// a new folder's name: its first app's Android category ("Productivity", "Social" …), else just "Folder"
+private fun folderName(ctx: Context, a: LauncherActivityInfo): String =
+    android.content.pm.ApplicationInfo.getCategoryTitle(ctx, a.applicationInfo.category)?.toString() ?: "Folder"
+
 // the five a phone's dock usually holds, by what is installed
 private fun dockOf(all: List<LauncherActivityInfo>): List<LauncherActivityInfo> {
     val want = listOf("dialer", "messag", "chrome", "camera", "photos", "gmail", "settings")
@@ -183,23 +278,24 @@ private fun dockOf(all: List<LauncherActivityInfo>): List<LauncherActivityInfo> 
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, label: Boolean, pinned: Boolean, onPin: () -> Unit) {
-    // every look dresses its apps, the house too (the laptop's house has café-styled icons): the app's monochrome
-    // glyph (Android 13+) in the look's ink on a plate in the look's shape, or where it has none, its own icon a size down
-    val plate = true
-    val mono = remember(app, plate) { if (plate) (app.getIcon(0) as? android.graphics.drawable.AdaptiveIconDrawable)?.monochrome else null }
-    val icon = remember(app, mono) { (mono ?: app.getBadgedIcon(0)).toBitmap(144, 144).asImageBitmap() }
+fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, label: Boolean, pinned: Boolean,
+         extra: List<Pair<String, () -> Unit>> = emptyList(), onPin: () -> Unit) {
+    // every look dresses its apps, the house too (the laptop's house has café-styled icons): the app's glyph (glyphOf)
+    // in the look's ink, on a plate in the look's shape
+    val (icon, legacy) = remember(app) { glyphOf(app) }
     var menu by remember { mutableStateOf(false) }
-    AppMenu(menu, app, apps, look, p, pinned, onPin) { menu = false }
+    AppMenu(menu, app, apps, look, p, pinned, onPin, extra) { menu = false }
     Column(
         Modifier.combinedClickable(onClick = { apps.startMainActivity(app.componentName, app.user, null, null) }, onLongClick = { menu = true }),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (!plate) Image(icon, contentDescription = app.label.toString(), modifier = Modifier.size(52.dp))
-        else Box(Modifier.size(52.dp).background(p.raised, RoundedCornerShape((14 * look.world.round).dp))
+        Box(Modifier.size(52.dp).background(p.raised, RoundedCornerShape((14 * look.world.round).dp))
             .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), RoundedCornerShape((14 * look.world.round).dp)), contentAlignment = Alignment.Center) {
-            Image(icon, contentDescription = app.label.toString(), modifier = Modifier.size(if (mono != null) 46.dp else 36.dp),
-                colorFilter = if (mono != null) androidx.compose.ui.graphics.ColorFilter.tint(p.ink) else null)
+            Image(icon, contentDescription = app.label.toString(), modifier = Modifier.size(if (legacy) 34.dp else 46.dp),
+                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink))
+            // the notification dot, in the look's accent
+            if (app.componentName.packageName in Dots.apps.value)
+                Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(10.dp).background(p.accent, RoundedCornerShape(5.dp)))
         }
         if (label)
             Text(app.label.toString(), color = p.ink, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
