@@ -13,7 +13,7 @@ the phone never shows a dialog for. You grant it once from a computer, and it la
 adb shell pm grant dev.crema.launcher android.permission.WRITE_SECURE_SETTINGS
 ```
 
-Then the looks picker (long-press home → Looks) shows **Phone colours follow the look**, on by default. crema saves
+Then Home settings (long-press home → Home settings) shows **Phone colours follow the look**, on by default. crema saves
 your own colours the first time it writes them, and puts them back when you switch this off or pick another home
 app (crema notices that through its notification-dots access, so it needs that access on). Uninstalling crema can't run any code, so switch this off before you uninstall, or pick new colours in Wallpaper &
 style afterwards. To take the permission back: `adb shell pm revoke dev.crema.launcher android.permission.WRITE_SECURE_SETTINGS`.

@@ -28,7 +28,7 @@ class InteractionTest {
     @Before fun start() {
         ctx.getSharedPreferences("crema-guard", Context.MODE_PRIVATE).edit().clear().commit()
         ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).edit().clear().commit() // unpaired: no vault pull changes the look
-        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", "").putBoolean("wallFollows", false).putBoolean("systemColors", false).commit()
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", "").putBoolean("wallFollows", false).putBoolean("systemColors", false).putInt("columns", 4).remove("hidden").putBoolean("rotate", false).commit()
         scenario = ActivityScenario.launch(HomeActivity::class.java)
         rule.waitForIdle()
     }
@@ -139,7 +139,7 @@ class InteractionTest {
         assertEquals(matcha.seed, now.getString("android.theme.customization.system_palette"))
         assertEquals(matcha.style, now.getString("android.theme.customization.theme_style"))
         assertEquals("kept", now.getString("x"))
-        homeMenu("Looks")
+        homeMenu("Home settings")
         node("system-colours").performClick()
         rule.waitForIdle()
         assertEquals(mine, android.provider.Settings.Secure.getString(cr, SystemColors.KEY))
@@ -210,6 +210,48 @@ class InteractionTest {
         }
         rule.waitForIdle()
         assertTrue("removed", spec(id) == null)
+    }
+
+    @Test fun settingsSetsTheGridAndBackCloses() {
+        homeMenu("Home settings")
+        shot("settings")
+        node("columns-5").performClick()
+        rule.waitForIdle()
+        assertEquals(5, ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getInt("columns", 4))
+        node("columns-4").performClick()
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
+        rule.waitForIdle()
+        node("settings").assertDoesNotExist()
+    }
+
+    @Test fun aHiddenAppLeavesTheDrawerAndComesBack() {
+        val apps = ctx.getSystemService(android.content.pm.LauncherApps::class.java)
+        val a = apps.getActivityList(null, android.os.Process.myUserHandle()).sortedBy { it.label.toString().lowercase() }.first()
+        val k = a.componentName.flattenToString() + "#" + a.user.hashCode()
+        val inDrawer = hasText(a.label.toString()) and hasAnyAncestor(hasTestTag("drawer-grid"))
+        homeMenu("Home settings")
+        node("hidden-apps").performClick()
+        node("settings").performScrollToNode(hasTestTag("hide-$k"))
+        node("hide-$k").performClick()
+        rule.waitForIdle()
+        shot("hidden-apps")
+        if (canScroll("settings")) scrolls("settings") // the hidden-apps list scrolls as a list should
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
+        node("home").performTouchInput { swipeUp(startY = bottom * 0.85f, endY = top + height * 0.3f, durationMillis = 200) }
+        rule.waitForIdle()
+        assertEquals(0, rule.onAllNodes(inDrawer, true).fetchSemanticsNodes().size)
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().remove("hidden").commit()
+    }
+
+    @Test fun rotationSwitchFreesHome() {
+        homeMenu("Home settings")
+        node("rotate").performClick()
+        rule.waitForIdle()
+        scenario.onActivity { assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER, it.requestedOrientation) }
+        node("rotate").performClick()
+        rule.waitForIdle()
+        scenario.onActivity { assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, it.requestedOrientation) }
     }
 
     // run on its own by tools/interact.sh: the system's recolour arrives seconds later and would land in the next test

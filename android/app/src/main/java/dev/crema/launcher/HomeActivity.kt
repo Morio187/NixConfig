@@ -215,7 +215,11 @@ fun Home(apps: LauncherApps) {
     fun saveDock(v: List<String>) { dock = v; prefs(ctx).edit().putString("dock", v.joinToString("\n")).apply() }
     val dockApps = dock.mapNotNull { k -> all.firstOrNull { key(it) == k } }
     val drag = remember { DragState() }
-    val columns = prefs(ctx).getInt("columns", 4) // the app pages' grid: 4 across like the user's Pixel Launcher, 6 down
+    var columns by remember { mutableStateOf(prefs(ctx).getInt("columns", 4)) } // the app pages' grid: 4 across like the user's Pixel Launcher (Home settings: 4 or 5)
+    var hidden by remember { mutableStateOf(HomePrefs.hidden(ctx)) } // apps kept out of the drawer (Home settings)
+    var settings by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val activity = ctx as android.app.Activity
+    LaunchedEffect(Unit) { activity.requestedOrientation = HomePrefs.orientation(ctx) }
     // pages 2 and on: app grids, 30 a page, kept. The first time, every app not already on page 1 or the dock; after
     // that, an app installed later joins the last page (as the Pixel Launcher adds new apps), one the user moved off stays off
     fun savePages(v: List<List<String>>) {
@@ -251,7 +255,7 @@ fun Home(apps: LauncherApps) {
     var shownPage by remember { mutableStateOf(0) } // the page on screen: a new widget goes there
     val radius = (14 * look.world.round).dp
     BackHandler(true) {} // back on bare home does nothing, as on the Pixel Launcher: never finish home (a new one would start)
-    BackHandler(drawer.open || picker || widgetPicker || openFolder != null || editingWidget != null) { drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; editingWidget = null }
+    BackHandler(drawer.open || picker || widgetPicker || openFolder != null || editingWidget != null || settings) { drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; editingWidget = null; settings = false }
     val app = { k: String -> all.firstOrNull { key(it) == k } }
     val folders = pins.mapNotNull { Folder.of(it) }
     // an app on home goes into a folder (or a new one with the app next to it), or comes back out onto home
@@ -320,7 +324,7 @@ fun Home(apps: LauncherApps) {
         else firstPage++
     }
     // a sheet over home (looks, widgets, a folder, pairing) owns the finger: its list scrolls, home's swipes wait
-    val covered = { picker || widgetPicker || openFolder != null || pairing || editingWidget != null } // a framed widget's handles drag up and down
+    val covered = { picker || widgetPicker || openFolder != null || pairing || editingWidget != null || settings } // a framed widget's handles drag up and down
     Box(
         Modifier.fillMaxSize().testTag("home")
             .onSizeChanged { drawer.height = it.height.toFloat() }
@@ -449,7 +453,7 @@ fun Home(apps: LauncherApps) {
         // always composed, only moved: building the app list on every open cost 90 ms frames on the Pixel. Shut, its layer
         // sits a screen below, where it gets no touches; opening it changes only what is drawn
         Box(Modifier.fillMaxSize().testTag("drawer").graphicsLayer { translationY = (1f - drawer.progress) * size.height; alpha = (drawer.progress * 2.5f).coerceAtMost(1f) }) {
-                Drawer(all, apps, look, p, radius, drawer, drag, pinned = { key(it) in pins }, onPin = togglePin) { drawer.to(0f) }
+                Drawer(all.filter { key(it) !in hidden }, apps, look, p, radius, drawer, drag, pinned = { key(it) in pins }, onPin = togglePin) { drawer.to(0f) }
             }
         // while an app is carried: the Remove zone across the top, and the app itself under the finger
         if (drag.dragging) {
@@ -486,9 +490,7 @@ fun Home(apps: LauncherApps) {
             for ((label, act) in listOf<Pair<String, () -> Unit>>(
                 "Looks" to { picker = true },
                 "Widgets" to { widgetPicker = true },
-                (if (Sync.paired(ctx)) "Paired with the laptop" else "Pair with the laptop") to { pairing = true },
-                "Notification dots" to { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
-                    .putExtra(android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, android.content.ComponentName(ctx, Dots::class.java).flattenToString())) },
+                "Home settings" to { settings = true }, // pairing, dots, rotation and the rest live there, as on the Pixel
             )) androidx.compose.material3.DropdownMenuItem(text = { Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { homeMenu = false; act() })
         }
         }
@@ -503,6 +505,11 @@ fun Home(apps: LauncherApps) {
                 if (id != null) { Widgets.add(ctx, id, (shownPage - 1).coerceAtLeast(0)); widgets = Widgets.specs(ctx) }
                 widgetPicker = false
             }
+        }
+        AnimatedVisibility(settings, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
+            HomeSettings(look, dark, all, key, columns, onColumns = { columns = it; prefs(ctx).edit().putInt("columns", it).apply() },
+                hidden = hidden, onHidden = { hidden = it; prefs(ctx).edit().putStringSet("hidden", it).apply() },
+                onRotate = { activity.requestedOrientation = HomePrefs.orientation(ctx) }, onPair = { settings = false; pairing = true })
         }
         AnimatedVisibility(picker, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
             LookPicker(look, dark, radius) { id ->
@@ -655,20 +662,6 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
                 Text("Wallpaper follows the look", color = p.ink, fontFamily = current.world.ui, fontSize = 16.sp, modifier = Modifier.weight(1f))
                 androidx.compose.material3.Switch(follows, { follows = it; ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("wallFollows", it).putString("wallSet", "").apply() })
             }
-            // only once the laptop has granted it (README): the shade, Settings and other apps in the look's colours
-            if (SystemColors.can(ctx)) {
-                var system by remember { mutableStateOf(SystemColors.on(ctx)) }
-                Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Phone colours follow the look", color = p.ink, fontFamily = current.world.ui, fontSize = 16.sp, modifier = Modifier.weight(1f))
-                    androidx.compose.material3.Switch(system, { system = it; SystemColors.switch(ctx, it, current) }, modifier = Modifier.testTag("system-colours"))
-                }
-            }
-            // the moving one is the system's to switch on: Android asks the user to confirm a live wallpaper
-            Text("Moving wallpaper…", color = p.accent, fontFamily = current.world.ui, fontSize = 16.sp,
-                modifier = Modifier.fillMaxWidth().combinedClickable(onClick = {
-                    ctx.startActivity(android.content.Intent(android.app.WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
-                        .putExtra(android.app.WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, android.content.ComponentName(ctx, LiveWall::class.java)))
-                }).padding(horizontal = 6.dp, vertical = 8.dp))
         }
         items(looks, key = { it.id }) { l ->
             val lp = l.palette(dark)

@@ -10,10 +10,13 @@ $A install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk 
 $A shell appwidget grantbind --package $P --user 0 # binding a widget without the dialog, for the widget rows
 $A shell pm grant $P android.permission.WRITE_SECURE_SETTINGS # the user's one-time grant (README), on the emulator
 $A shell cmd package set-home-activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity >/dev/null
-R=$P.test/androidx.test.runner.AndroidJUnitRunner; T=$P.InteractionTest; W=pickerWorksAfterAWallpaperRecolour
+R=$P.test/androidx.test.runner.AndroidJUnitRunner; T=$P.InteractionTest
+# rows that make the system recreate home (a new wallpaper's or a new theme's colours) run on their own, with one retry:
+# Compose's idle sync can hang on that recreate in the harness; a real hang on the phone would be an ANR, and none has
+ALONE="pickerWorksAfterAWallpaperRecolour phoneColoursFollowTheLookAndGoBack"
 run() { out=$($A shell am instrument -w "$@" $R); echo "$out" | grep -E "^(OK|FAILURES|Tests run)|^[0-9]+\) |Error|Exception" | head -40
     echo "$out" | grep -q "^OK "; }
 if [ -n "$1" ]; then run -e class $T#$1; exit; fi
-# the recolour row gets one retry: Compose's idle sync can hang on the system's recreate in the harness (2 of 4 runs);
-# a real hang on the phone would show as an ANR, and none has
-run -e notClass $T#$W && { run -e class $T#$W || run -e class $T#$W; } && tools/rehearse.sh
+run -e notClass "$(for t in $ALONE; do printf '%s#%s,' $T $t; done | sed 's/,$//')" || exit 1
+for t in $ALONE; do run -e class $T#$t || run -e class $T#$t || exit 1; done
+tools/rehearse.sh

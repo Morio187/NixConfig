@@ -15,8 +15,8 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Widget picker: drag up, drag down | list scrolls both ways (`widgetPickerScrolls`) | pass | — |
 | Looks picker: back | picker closes (`backClosesLooksPicker`) | pass | pass |
 | Looks picker: home gesture | picker closes (`homeGestureClosesLooksPicker`) | pass | — |
-| Pick a look whose wallpaper recolours the system, then open the picker again | the system recreates home; the picker still opens (`pickerWorksAfterAWallpaperRecolour`, its own run, one retry: the harness can hang on the recreate) | pass | — |
-| Pick a look with phone colours on (granted), then switch them off | Android's theme setting gets the look's seed and style, other keys kept; off puts the user's value back (`phoneColoursFollowTheLookAndGoBack`) | pass | — (needs the user's grant) |
+| Pick a look whose wallpaper recolours the system, then open the picker again | the system recreates home; the picker still opens (`pickerWorksAfterAWallpaperRecolour`, run alone with one retry: the harness can hang on the recreate) | pass | — |
+| Pick a look with phone colours on (granted), then switch them off | Android's theme setting gets the look's seed and style, other keys kept; off puts the user's value back (`phoneColoursFollowTheLookAndGoBack`, run alone with one retry) | pass | — (needs the user's grant) |
 | Pick every look once | the look applies and is saved, no crash (`everyLookPicks`) | pass | — |
 
 ## Home
@@ -36,6 +36,15 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Hold a widget, drag the right handle 1.2 cells, then the bottom one | the frame and four handles show; the widget is a cell wider, then a row taller, snapped (`widgetHoldFramesItAndHandlesResizeByCells`; proof q18/widget-resize.webp) | pass | — |
 | Back while a widget is framed | the frame goes (`backLeavesTheWidgetFrame`) | pass | — |
 | Hold a widget and carry it onto Remove | it leaves home and its id is freed (`widgetCarriedToRemoveLeavesHome`) | pass | — |
+
+## Home settings
+
+| Interaction | Expected | Emulator | Pixel |
+|---|---|---|---|
+| Long-press home → Home settings, pick a 5-across grid, back | the grid setting saves; back closes the sheet (`settingsSetsTheGridAndBackCloses`; proof q18/settings.webp) | pass | — |
+| Hidden apps: hide one, scroll the list, open the drawer | the app is gone from the drawer; the list scrolls (`aHiddenAppLeavesTheDrawerAndComesBack`) | pass | — |
+| Allow home screen rotation on, then off | home may turn with the phone, then stands upright again (`rotationSwitchFreesHome`) | pass | — |
+| Phone colours switch (granted) | moved here from the looks picker; see the colours row above | pass | — |
 
 ## Drawer
 
