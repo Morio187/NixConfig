@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -212,7 +214,7 @@ fun Home(apps: LauncherApps) {
     // every app's glyph made ahead, one at a time off the main thread: a fast-scroller jump or a fling lands on
     // finished plates, not empty ones (a phone's ~100 apps took seconds to fill in when made only on sight)
     remember { Icons.init(ctx) } // before the first tile asks
-    LaunchedEffect(all) { for (a in all) Icons.of(a) }
+    LaunchedEffect(all) { for (a in all) Icons.of(a); kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Icons.prune(all) } }
     var pins by remember { mutableStateOf(prefs(ctx).getString("pins", "")!!.split("\n").filter { it.isNotEmpty() }) }
     fun savePins(v: List<String>) { pins = v; prefs(ctx).edit().putString("pins", v.joinToString("\n")).apply() }
     val key = { a: LauncherActivityInfo -> a.componentName.flattenToString() + "#" + a.user.hashCode() }
@@ -548,6 +550,11 @@ object Icons {
         val t = runCatching { pm!!.getPackageInfo(a.componentName.packageName, 0).lastUpdateTime }.getOrDefault(0L)
         return java.io.File(d, stem(a) + t + ".png")
     }
+    // an app gone (uninstalled, or out of a profile) takes its glyph file with it
+    fun prune(all: List<LauncherActivityInfo>) {
+        val keep = all.map { stem(it) }.toHashSet()
+        dir?.listFiles()?.forEach { f -> if (f.name.substring(0, f.name.lastIndexOf('_') + 1) !in keep) f.delete() }
+    }
     private fun load(a: LauncherActivityInfo) = file(a)?.takeIf { it.exists() }?.let { android.graphics.BitmapFactory.decodeFile(it.path)?.asImageBitmap() }
     private fun store(a: LauncherActivityInfo, g: androidx.compose.ui.graphics.ImageBitmap) = runCatching {
         val f = file(a) ?: return@runCatching
@@ -636,6 +643,9 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
             // the notification dot, in the look's accent
             if (app.componentName.packageName in Dots.apps.value)
                 Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(10.dp).background(p.accent, RoundedCornerShape(5.dp)))
+            // a work app wears the briefcase, as on the Pixel
+            if (app.user != android.os.Process.myUserHandle())
+                Box(Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).size(18.dp).background(p.accent, RoundedCornerShape(9.dp)).testTag("work-badge"), contentAlignment = Alignment.Center) { Briefcase(p.accentInk) }
         }
         if (label)
             // a soft shadow under the name: on the app pages it sits straight on the wallpaper, as the Pixel Launcher's do
@@ -649,9 +659,15 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
 fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: Palette, radius: androidx.compose.ui.unit.Dp, motion: DrawerMotion, drag: DragState,
            pinned: (LauncherActivityInfo) -> Boolean, onPin: (LauncherActivityInfo) -> Unit, close: () -> Unit) {
     var q by remember { mutableStateOf("") }
+    // with a work profile, Personal and Work tabs as on the Pixel; a search looks through both
+    val me = remember { android.os.Process.myUserHandle() }
+    val appCtx = LocalContext.current
+    val work = remember(all) { Work.user(appCtx) } // from the profiles: a paused profile lists no apps, but keeps its tab
+    var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
+    val paused by workPaused(work)
     // the laptop launcher's ranking idea: a name that starts with it, then a word that does, then anywhere
-    val shown = remember(q, all) {
-        if (q.isBlank()) all else {
+    val shown = remember(q, all, tab, work) {
+        if (q.isBlank()) { if (work == null) all else all.filter { (it.user == me) == (tab == 0) } } else {
             val s = q.trim().lowercase()
             all.mapNotNull { a ->
                 val n = a.label.toString().lowercase()
@@ -683,6 +699,26 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             decorationBox = { inner -> if (q.isEmpty()) Text(look.world.word("search", "Search apps"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 18.sp); inner() },
         )
         Spacer(Modifier.height(16.dp))
+        if (work != null && q.isBlank()) {
+            Row(Modifier.fillMaxWidth().padding(bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for ((i, name) in listOf("Personal", "Work").withIndex())
+                    Text(name, color = if (tab == i) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 15.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.weight(1f).testTag("tab-${name.lowercase()}").clip(RoundedCornerShape(radius)).background(if (tab == i) p.accent else p.sunken)
+                            .clickable { tab = i }.padding(vertical = 10.dp))
+            }
+        }
+        if (work != null && q.isBlank() && tab == 1 && paused) {
+            // paused: the apps rest; one button wakes them, as on the Pixel
+            Column(Modifier.weight(1f).fillMaxWidth().testTag("work-paused"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Briefcase(p.inkSoft, 40.dp)
+                Text("Work apps are paused", color = p.ink, fontFamily = look.world.display, fontSize = 22.sp, modifier = Modifier.padding(top = 16.dp))
+                Text("You won't get notifications from them", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp, bottom = 20.dp))
+                Text("Unpause", color = p.accentInk, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.testTag("work-resume").clip(RoundedCornerShape(radius))
+                    .background(p.accent).clickable { Work.pause(ctx, work, false) }.padding(horizontal = 24.dp, vertical = 12.dp))
+            }
+            return@Column
+        }
         val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
         // the held letter's apps, tinted while the finger is on the scroller (read in draw only: no recomposition)
         var held by remember { mutableStateOf<IntRange?>(null) }
@@ -700,6 +736,13 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
         }
         // the A-Z scroller on the right edge (Scroller.kt), for the whole list only: a search's hits are ranked, not A-Z
         if (q.isBlank()) FastScroller(grid, remember(shown) { shown.map { it.label.toString() } }, look, p, Modifier.align(Alignment.CenterEnd).offset(x = 16.dp)) { held = it }
+        // the work tab's pause, floating at the foot of the list as the Pixel's does
+        if (work != null && q.isBlank() && tab == 1)
+            Row(Modifier.align(Alignment.BottomEnd).padding(bottom = 8.dp, end = 8.dp).testTag("work-pause").clip(RoundedCornerShape(radius)).background(p.accent)
+                .clickable { Work.pause(ctx, work, true) }.padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Briefcase(p.accentInk, 14.dp)
+                Text("Pause work apps", color = p.accentInk, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.padding(start = 10.dp))
+            }
         }
     }
 }

@@ -168,6 +168,8 @@ class InteractionTest {
     // proof frames for the review sheets: files/shots/<name>.png in the app's own storage (tools pull them)
     private fun shot(name: String) {
         val dir = java.io.File(ctx.filesDir, "shots").apply { mkdirs() }
+        rule.waitForIdle()
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle() // the new frame on screen, not only composed
         InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
             ?.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, java.io.File(dir, "$name.png").outputStream())
     }
@@ -299,11 +301,48 @@ class InteractionTest {
         assertEquals(n, dir.list { _, f -> f.endsWith(".png") }?.size ?: 0)
     }
 
+    // with a work profile (interact.sh makes one with Calendar), the drawer has Personal and Work tabs; Work lists
+    // only the work apps, each with a briefcase, and pauses and unpauses them. Pausing is a home app's to ask: crema is
+    // home for this row only (run on its own by tools/interact.sh)
+    @Test fun workTabShowsWorkAppsAndPauses() {
+        val u = Work.user(ctx)
+        org.junit.Assume.assumeTrue("no work profile", u != null)
+        val sh = InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun shell(c: String) = sh.executeShellCommand(c).close()
+        fun waitFor(ok: () -> Boolean) { val until = System.currentTimeMillis() + 10000; while (!ok() && System.currentTimeMillis() < until) Thread.sleep(200) }
+        shell("cmd package set-home-activity ${ctx.packageName}/.HomeActivity")
+        try {
+            openDrawer()
+            node("tab-work").performClick()
+            rule.waitForIdle()
+            val personalOnly = hasText("Acorn Notes") and hasAnyAncestor(hasTestTag("drawer-grid"))
+            shot("work-tab")
+            val placed = { rule.onAllNodes(personalOnly, true).fetchSemanticsNodes().count { it.layoutInfo.isPlaced } }
+            assertEquals(0, placed())
+            assertTrue("work apps wear the briefcase", rule.onAllNodes(hasTestTag("work-badge"), true).fetchSemanticsNodes().isNotEmpty())
+            node("work-pause").performClick()
+            waitFor { Work.paused(ctx, u!!) }
+            assertTrue("paused", Work.paused(ctx, u!!))
+            rule.waitForIdle()
+            node("work-paused").assertExists()
+            shot("work-paused")
+            node("work-resume").performClick()
+            waitFor { !Work.paused(ctx, u) }
+            assertTrue("unpaused", !Work.paused(ctx, u))
+            node("tab-personal").performClick()
+            rule.waitForIdle()
+            assertTrue("personal again", placed() > 0)
+        } finally {
+            if (Work.paused(ctx, u!!)) Work.pause(ctx, u, false)
+            shell("cmd package set-home-activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity")
+        }
+    }
+
     // hold the right edge and slide: a letter bubble follows the finger and the list jumps letter by letter
     // (interact.sh installs ~80 fake apps first, so the drawer runs several screens long like a real phone's)
     @Test fun fastScrollerJumpsByLetter() {
         val apps = ctx.getSystemService(android.content.pm.LauncherApps::class.java)
-        val labels = apps.profiles.flatMap { apps.getActivityList(null, it) }.map { it.label.toString() }.sortedBy { it.lowercase() }
+        val labels = apps.getActivityList(null, android.os.Process.myUserHandle()).map { it.label.toString() }.sortedBy { it.lowercase() } // the Personal tab
         val secs = sections(labels)
         fun yOf(letter: String) = (secs.indexOfFirst { it.first == letter } + 0.5f) / secs.size
         fun shownInGrid(label: String) =

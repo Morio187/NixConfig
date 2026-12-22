@@ -35,6 +35,6 @@ EOF
         "$BT/apksigner" sign --ks ~/.android/debug.keystore --ks-pass pass:android --out "$apk" "$d/a.apk"
         rm -r "$d"
     fi
-    $A install "$apk" >/dev/null 2>&1
+    $A install --user 0 "$apk" >/dev/null 2>&1
 done
 echo "fake apps: $($A shell pm list packages dev.crema.fake | wc -l)"

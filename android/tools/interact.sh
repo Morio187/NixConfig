@@ -11,11 +11,16 @@ $A shell appwidget grantbind --package $P --user 0 # binding a widget without th
 $A shell pm revoke $P android.permission.READ_CONTACTS 2>/dev/null || true # search asks for contacts first
 $A shell pm grant $P android.permission.WRITE_SECURE_SETTINGS # the user's one-time grant (README), on the emulator
 $A shell cmd package set-home-activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity >/dev/null
+# a work profile with one app in it, for the drawer's Work tab (the emulator boots without it every run)
+U=$($A shell pm list users | sed -n 's/.*UserInfo{\([0-9]*\):Work.*/\1/p')
+[ -n "$U" ] || U=$($A shell pm create-user --profileOf 0 --managed Work | tr -d '\r' | grep -o '[0-9]*$')
+$A shell am start-user -w "$U" >/dev/null; $A shell pm install-existing --user "$U" com.google.android.calendar >/dev/null
+for p in $($A shell pm list packages --user "$U" dev.crema.fake | sed 's/package://' | tr -d '\r'); do $A shell pm uninstall --user "$U" "$p" >/dev/null; done # personal only
 tools/fakeapps.sh # a drawer several screens long, as on a real phone (the fast scroller's rows)
 R=$P.test/androidx.test.runner.AndroidJUnitRunner; T=$P.InteractionTest
 # rows that make the system recreate home (a new wallpaper's or a new theme's colours) run on their own, with one retry:
 # Compose's idle sync can hang on that recreate in the harness; a real hang on the phone would be an ANR, and none has
-ALONE="pickerWorksAfterAWallpaperRecolour phoneColoursFollowTheLookAndGoBack"
+ALONE="pickerWorksAfterAWallpaperRecolour phoneColoursFollowTheLookAndGoBack workTabShowsWorkAppsAndPauses"
 run() { out=$($A shell am instrument -w "$@" $R); echo "$out" | grep -E "^(OK|FAILURES|Tests run)|^[0-9]+\) |Error|Exception" | head -40
     echo "$out" | grep -q "^OK " && return; echo "$out" | grep -E "^\s+at (dev\.crema|androidx\.compose\.ui\.test)" | head -12; return 1; }
 if [ -n "$1" ]; then run -e class $T#$1; exit; fi
