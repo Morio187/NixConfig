@@ -74,6 +74,12 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Open the drawer after a restart | every glyph comes from disk, none made again (`glyphsAreKeptOnDisk`; a cold start on the emulator made 0) | pass | — |
 | Fling left / right between Personal and Work; pause, unpause; hold a tile, drag it sideways | a fling switches tabs (the pill rides the swipe); Work lists only the work apps, each with a briefcase; "Pause work apps" pauses the profile (the system's quiet mode) and the tab says so; "Unpause" wakes it; a hold, then a sideways drag, carries the tile instead of switching tabs (`workTabShowsWorkAppsAndPauses`; interact.sh makes the profile; crema is home for this row only, as pausing is a home app's to ask) | pass | — |
 
+## Looks
+
+| Interaction | Expected | Emulator | Pixel |
+|---|---|---|---|
+| Every look (52): page 1, a folder open, an app page, the drawer, Home settings, widgets, the looks | each in its own palette, fonts and wallpaper; names on the wallpaper white over a shadow; wide fonts step down before cutting a name (`tools/look-sheets.sh`, proof q18/looks-01..04.webp; palettes all pass 7 / 4.5 / 3 : 1 for ink / inkSoft / inkFaint) | pass | — |
+
 ## Still to automate
 
 Scrolling a long folder, drag and drop (to another page, edge flip, new page), a widget carried to another page, the app menu and its shortcuts, a contact result

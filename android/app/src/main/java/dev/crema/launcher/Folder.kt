@@ -68,7 +68,7 @@ data class Folder(val name: String, val keys: List<String>) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palette, drag: DragState, dragKey: String, source: String,
-               target: Boolean, onRemove: () -> Unit, open: () -> Unit) {
+               target: Boolean, onWall: Boolean, onRemove: () -> Unit, open: () -> Unit) {
     val shape = RoundedCornerShape((14 * look.world.round).dp)
     // as an app's tile (Tile, the Pixel's): a tap opens, a hold shows its menu, a hold then a move carries it
     var menu by remember { mutableStateOf(false) }
@@ -106,8 +106,7 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
                 }
             }
         }
-        Text(f.title(apps), color = p.ink, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.width(72.dp).padding(top = 4.dp), textAlign = TextAlign.Center)
+        TileLabel(f.title(apps), look, p, onWall)
     }
 }
 

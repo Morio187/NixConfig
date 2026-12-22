@@ -398,10 +398,10 @@ fun Home(apps: LauncherApps) {
                 val joins by remember(e, target) { androidx.compose.runtime.derivedStateOf {
                     drag.dragging && drag.key != e && Folder.of(drag.key!!) == null && drag.targets["home:$target|$e"]?.contains(drag.finger) == true } }
                 Box(Modifier.testTag(target).onGloballyPositioned { val r = it.boundsInWindow(); drag.targets["home:$target|$e"] = r.deflate(r.width * 0.2f); drag.targets[target] = r }) {
-                    if (f != null) FolderTile(f, f.keys.mapNotNull(app), look, p, drag, dragKey = e, source = source, target = joins,
+                    if (f != null) FolderTile(f, f.keys.mapNotNull(app), look, p, drag, dragKey = e, source = source, target = joins, onWall = source == "page",
                         onRemove = { savePins(pins.filter { it != e }); savePages(appPages.map { l -> l.map { if (it == e) "~" else it } }) }) { openFolder = e }
                     else app(e)?.let { a ->
-                        Tile(a, apps, look, p, label = true, pinned = true, drag = drag, dragKey = e, source = source, target = joins,
+                        Tile(a, apps, look, p, label = true, pinned = true, drag = drag, dragKey = e, source = source, target = joins, onWall = source == "page",
                             extra = folders.map { "Add to folder “${it.name}”" to { intoFolder(a, it) } } + ("New folder" to { intoFolder(a, null) })) { togglePin(a) }
                     }
                 }
@@ -655,7 +655,7 @@ private fun dockOf(all: List<LauncherActivityInfo>): List<LauncherActivityInfo> 
 @Composable
 fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, label: Boolean, pinned: Boolean,
          extra: List<Pair<String, () -> Unit>> = emptyList(), drag: DragState? = null, dragKey: String = "", source: String = "",
-         onLifted: () -> Unit = {}, target: Boolean = false, onPin: () -> Unit) {
+         onLifted: () -> Unit = {}, target: Boolean = false, onWall: Boolean = false, onPin: () -> Unit) {
     // every look dresses its apps, the house too (the laptop's house has café-styled icons): the app's glyph (glyphOf)
     // in the look's ink, on a plate in the look's shape
     val g = glyph(app) // null for the first frame or two, while it is made: the plate shows empty
@@ -691,11 +691,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
             if (app.user != android.os.Process.myUserHandle())
                 Box(Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).size(18.dp).background(p.accent, RoundedCornerShape(9.dp)).testTag("work-badge"), contentAlignment = Alignment.Center) { Briefcase(p.accentInk) }
         }
-        if (label)
-            // a soft shadow under the name: on the app pages it sits straight on the wallpaper, as the Pixel Launcher's do
-            Text(app.label.toString(), color = p.ink, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(if (p.ink.luminance() > 0.5f) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.7f), blurRadius = 8f)),
-                modifier = Modifier.width(72.dp).padding(top = 4.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        if (label) TileLabel(app.label.toString(), look, p, onWall)
     }
 }
 
@@ -850,3 +846,15 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
     }
 }
 
+
+// a tile's name: on an app page it sits straight on the wallpaper, so white over a dark shadow whatever the look (the
+// Pixel's); on glass, the look's ink. A wide world font steps down to 9sp before it cuts the name short
+@Composable
+fun TileLabel(text: String, look: Look, p: Palette, onWall: Boolean) =
+    androidx.compose.foundation.text.BasicText(text, Modifier.width(72.dp).padding(top = 4.dp),
+        style = androidx.compose.ui.text.TextStyle(color = if (onWall) Color.White else p.ink, fontFamily = look.world.ui, fontSize = 12.sp,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            shadow = if (onWall) androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.8f), androidx.compose.ui.geometry.Offset(0f, 1.5f), blurRadius = 6f)
+                else androidx.compose.ui.graphics.Shadow(if (p.ink.luminance() > 0.5f) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.7f), blurRadius = 8f)),
+        maxLines = 1, overflow = TextOverflow.Ellipsis,
+        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp, stepSize = 0.5.sp))
