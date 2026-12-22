@@ -78,7 +78,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 
 | Interaction | Expected | Emulator | Pixel |
 |---|---|---|---|
-| Every look (52): page 1, a folder open, an app page, the drawer, Home settings, widgets, the looks | each in its own palette, fonts and wallpaper; names on the wallpaper white over a shadow; wide fonts step down before cutting a name (`tools/look-sheets.sh`, proof q18/looks-01..04.webp; palettes all pass 7 / 4.5 / 3 : 1 for ink / inkSoft / inkFaint) | pass | — |
+| Every look (52), latte and espresso: page 1, a folder open, an app page, the drawer, Home settings, widgets, the looks | each in its own palette, fonts and wallpaper; each glass panel dark or light by the scene under it; the drawer and pickers see-through to the look's wallpaper; an open folder darkens and blurs home; names on the wallpaper white over a shadow; wide fonts step down before cutting a name (`tools/look-sheets.sh [espresso]`, proof q18/looks-01..04.webp and looks-espresso-01..04.webp; palettes all pass 7 / 4.5 / 3 : 1 for ink / inkSoft / inkFaint) | pass | — |
 
 ## Still to automate
 

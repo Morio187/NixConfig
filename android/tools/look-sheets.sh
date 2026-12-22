@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # usage (inside `nix develop path:android`, the emulator on port 5580, after tools/interact.sh installed both APKs):
-# android/tools/look-sheets.sh <outdir> — every look's seven surfaces (LookSheets.kt), one contact sheet per 13 looks:
+# android/tools/look-sheets.sh <outdir> [espresso] — every look's seven surfaces (LookSheets.kt), one contact sheet per 13 looks:
 # a row per look (its name on the left), columns page 1, folder, app page, drawer, Home settings, widgets, looks.
 set -e
 OUT=$(realpath -m "$1"); mkdir -p "$OUT"; T=$(mktemp -d)
@@ -23,9 +23,10 @@ if ! $A shell dumpsys wallpaper | grep -q "mWallpaperComponent=ComponentInfo{$PK
     $A shell dumpsys wallpaper | grep -q "mWallpaperComponent=ComponentInfo{$PKG/" || { tap "Home screen"; sleep 4; }
 fi
 $A shell dumpsys wallpaper | grep -q "mWallpaperComponent=ComponentInfo{$PKG/" && echo "live wallpaper on" || { echo "live wallpaper NOT on"; exit 1; }
-$A shell cmd uimode night no >/dev/null
+MODE=${2:-latte}; [ "$MODE" = espresso ] && NIGHT=yes || NIGHT=no; PRE=$([ "$MODE" = espresso ] && echo looks-espresso || echo looks)
+$A shell cmd uimode night $NIGHT >/dev/null; sleep 3
 for b in 0 13 26 39; do
-    $A shell am instrument -w -e sheets "$b-$((b + 12))" -e class $PKG.LookSheets#everyLooksSurfaces $PKG.test/androidx.test.runner.AndroidJUnitRunner | grep -E "^OK|FAIL|Error" | head -3
+    $A shell am instrument -w -e sheets "$b-$((b + 12))" -e class $PKG.LookSheets#everyLooksSurfaces $PKG.test/androidx.test.runner.AndroidJUnitRunner | grep -E -A2 "^OK|FAIL|Error in" | grep -vE "^\s+at " | head -6
 done
 $A exec-out run-as $PKG tar c -C files sheets | tar x -C "$T"
 for b in 0 13 26 39; do
@@ -36,7 +37,8 @@ for b in 0 13 26 39; do
         $M "$d"/0-name.jpg "$d"/[1-7]-*.jpg -background '#1b1714' -splice 6x0 +append "$d/row.jpg"
         rows+=("$d/row.jpg")
     done
-    [ ${#rows[@]} -gt 0 ] && $M "${rows[@]}" -background '#1b1714' -splice 0x6 -append -resize 60% -quality 70 "$OUT/looks-$(printf %02d $((b / 13 + 1))).webp"
+    [ ${#rows[@]} -gt 0 ] && $M "${rows[@]}" -background '#1b1714' -splice 0x6 -append -resize 60% -quality 70 "$OUT/$PRE-$(printf %02d $((b / 13 + 1))).webp"
 done
-mkdir -p "$OUT/rows"; for d in "$T"/sheets/*; do cp "$d/row.jpg" "$OUT/rows/$(basename "$d").jpg"; done
-ls -la "$OUT"/looks-*.webp; rm -rf "$T"
+mkdir -p "$OUT/rows-$MODE"; for d in "$T"/sheets/*; do cp "$d/row.jpg" "$OUT/rows-$MODE/$(basename "$d").jpg"; done
+$A shell cmd uimode night no >/dev/null
+ls -la "$OUT"/$PRE-*.webp; rm -rf "$T"

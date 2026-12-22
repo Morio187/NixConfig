@@ -205,7 +205,9 @@ class LiveWall : WallpaperService() {
             val texture = SurfaceTexture(oesTex)
             st = texture
             texture.setOnFrameAvailableListener({ t ->
-                t.updateTexImage()
+                // a frame queued just before release() lands on a dead texture: skip it, never take home down with it
+                if (t !== st) return@setOnFrameAvailableListener
+                try { t.updateTexImage() } catch (_: RuntimeException) { return@setOnFrameAvailableListener }
                 GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
                 val p = player ?: return@setOnFrameAvailableListener
                 quadWith(oes, GLES11Ext.GL_TEXTURE_EXTERNAL_OES, oesTex, cover(max(1, p.videoWidth), max(1, p.videoHeight), 0f, 0.5f))

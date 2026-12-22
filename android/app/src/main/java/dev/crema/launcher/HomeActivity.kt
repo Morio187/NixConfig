@@ -57,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.positionInWindow
@@ -170,6 +171,17 @@ fun Home(apps: LauncherApps) {
     val look = remember(lookId) { Looks.byId(ctx, lookId) }
     val dark = isSystemInDarkTheme()
     val p = look.palette(dark)
+    // each glass panel (the glance, page 1's row, the dock) takes the look's dark or light palette from the wallpaper
+    // under it (WallTone): judged where it rests, never mid-swipe, so only a settled panel can change
+    val screen = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
+    val tone by androidx.compose.runtime.produceState<WallTone?>(null, lookId, dark, screen) {
+        value = WallTone.load(ctx, lookId, dark, screen.width.toFloat(), screen.height.toFloat()) }
+    val panelAt = remember { arrayOfNulls<androidx.compose.ui.geometry.Rect>(3) }
+    val panelDark = remember { androidx.compose.runtime.mutableStateListOf<Boolean?>(null, null, null) }
+    fun judge(i: Int) { val d = panelAt[i]?.let { tone?.dark(it) }; if (panelDark[i] != d) panelDark[i] = d }
+    LaunchedEffect(tone) { for (i in 0..2) judge(i) }
+    fun Modifier.panel(i: Int, still: () -> Boolean) = onGloballyPositioned { if (still()) { panelAt[i] = it.boundsInWindow(); judge(i) } }
+    fun pal(i: Int) = panelDark[i]?.let { look.palette(it) } ?: p
     var skinId by remember { mutableStateOf(prefs(ctx).getString("skin", "house")!!) }
     var pairing by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     // the sync: on every return to home, and while it shows whenever the server says the laptop wrote, the phone pulls
@@ -261,13 +273,30 @@ fun Home(apps: LauncherApps) {
     // saved: a new look's wallpaper recolours the system, which recreates home; what was open stays open
     var openFolder by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) } // its entry
     var folderAway by remember { mutableStateOf(false) } // an app was carried out: the folder hides, and closes on the drop
+    // the wallpaper blurs behind the drawer, the looks, the widgets and an open folder, where the system can blur
+    Veil.blur = activity.windowManager.isCrossWindowBlurEnabled
+    val blurred by remember { androidx.compose.runtime.derivedStateOf { drawer.progress > 0f || picker || widgetPicker || openFolder != null } }
+    LaunchedEffect(blurred) { activity.window.setBackgroundBlurRadius(if (blurred) (32 * ctx.resources.displayMetrics.density).toInt() else 0) }
     LaunchedEffect(drag.dragging) { if (!drag.dragging && folderAway) { openFolder = null; folderAway = false } }
     var widgets by remember { mutableStateOf(Widgets.specs(ctx)) }
     var editingWidget by remember { mutableStateOf<Int?>(null) } // the widget framed for resizing
     var shownPage by remember { mutableStateOf(0) } // the page on screen: a new widget goes there
     val radius = (14 * look.world.round).dp
     BackHandler(true) {} // back on bare home does nothing, as on the Pixel Launcher: never finish home (a new one would start)
-    BackHandler(drawer.open || picker || widgetPicker || openFolder != null || editingWidget != null || settings) { drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; editingWidget = null; settings = false }
+    // predictive back (the Pixel's): what is open shrinks toward the swipe's edge as the finger goes, and closes on let go;
+    // a cancelled swipe springs it back
+    val back = remember { androidx.compose.animation.core.Animatable(0f) }
+    var backEdge by remember { mutableStateOf(0) }
+    androidx.activity.compose.PredictiveBackHandler(drawer.open || picker || widgetPicker || openFolder != null || editingWidget != null || settings) { events ->
+        try {
+            events.collect { e -> backEdge = e.swipeEdge; back.snapTo(e.progress) }
+            drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; editingWidget = null; settings = false
+            delay(220); back.snapTo(0f) // held through the sheets' fade out, so they leave shrunk
+        } catch (c: kotlin.coroutines.cancellation.CancellationException) {
+            back.animateTo(0f, tween(160)); throw c
+        }
+    }
+    val preview = Modifier.backPreview({ back.value }, { backEdge })
     val app = { k: String -> all.firstOrNull { key(it) == k } }
     val folders = pins.mapNotNull { Folder.of(it) }
     // an app on home goes into a folder (or a new one with the app next to it), or comes back out onto home
@@ -362,7 +391,11 @@ fun Home(apps: LauncherApps) {
                 menuAt = androidx.compose.ui.unit.IntOffset(it.x.toInt(), it.y.toInt()); homeMenu = true }) },
     ) {
         // home recedes as the drawer comes up: it fades and shrinks a little, as the Pixel Launcher's workspace does
-        Column(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - drawer.progress; val s = 1f - 0.06f * drawer.progress; scaleX = s; scaleY = s }
+        // under an open folder home blurs (the Pixel's); under the looks or widgets it steps away, so their veil is
+        // over the wallpaper alone
+        val folderBlur by androidx.compose.animation.core.animateDpAsState(if (openFolder != null && !folderAway) 24.dp else 0.dp, tween(200))
+        Column(Modifier.fillMaxSize().graphicsLayer { alpha = if (picker || widgetPicker) 0f else 1f - drawer.progress; val s = 1f - 0.06f * drawer.progress; scaleX = s; scaleY = s }
+            .then(if (folderBlur > 0.dp) Modifier.blur(folderBlur) else Modifier)
             .safeDrawingPadding().padding(horizontal = 20.dp)) {
             // the glance and the home grid sit on the look's glass, as the dock does: the ink is then always on its own
             // surface, never on whatever the wallpaper is behind it (the laptop's bar is a glass island for the same reason)
@@ -389,7 +422,7 @@ fun Home(apps: LauncherApps) {
                 }
                 savePages(appPages) // an empty page left behind goes
             }
-            val cell = @Composable { e: String, target: String, source: String ->
+            val cell = @Composable { e: String, target: String, source: String, cp: Palette ->
                 val f = Folder.of(e)
                 // each cell is a drop target: onto it (a folder) and its place (a move)
                 androidx.compose.runtime.DisposableEffect(e, target) { onDispose { drag.targets.remove("home:$target|$e"); drag.targets.remove(target) } }
@@ -398,10 +431,10 @@ fun Home(apps: LauncherApps) {
                 val joins by remember(e, target) { androidx.compose.runtime.derivedStateOf {
                     drag.dragging && drag.key != e && Folder.of(drag.key!!) == null && drag.targets["home:$target|$e"]?.contains(drag.finger) == true } }
                 Box(Modifier.testTag(target).onGloballyPositioned { val r = it.boundsInWindow(); drag.targets["home:$target|$e"] = r.deflate(r.width * 0.2f); drag.targets[target] = r }) {
-                    if (f != null) FolderTile(f, f.keys.mapNotNull(app), look, p, drag, dragKey = e, source = source, target = joins, onWall = source == "page",
+                    if (f != null) FolderTile(f, f.keys.mapNotNull(app), look, cp, drag, dragKey = e, source = source, target = joins, onWall = source == "page",
                         onRemove = { savePins(pins.filter { it != e }); savePages(appPages.map { l -> l.map { if (it == e) "~" else it } }) }) { openFolder = e }
                     else app(e)?.let { a ->
-                        Tile(a, apps, look, p, label = true, pinned = true, drag = drag, dragKey = e, source = source, target = joins, onWall = source == "page",
+                        Tile(a, apps, look, cp, label = true, pinned = true, drag = drag, dragKey = e, source = source, target = joins, onWall = source == "page",
                             extra = folders.map { "Add to folder “${it.name}”" to { intoFolder(a, it) } } + ("New folder" to { intoFolder(a, null) })) { togglePin(a) }
                     }
                 }
@@ -409,7 +442,8 @@ fun Home(apps: LauncherApps) {
             // every page stays composed: a page made mid-swipe cost a 12-18 ms frame on the Pixel (framestats, animation phase)
             androidx.compose.foundation.pager.HorizontalPager(pager, modifier = Modifier.weight(1f).testTag("pager"), beyondViewportPageCount = pageCount) { page ->
                 if (page == 0) Column(Modifier.fillMaxSize()) {
-                    Glance(look, p, radius)
+                    val still = { !pager.isScrollInProgress && drawer.progress == 0f }
+                    Box(Modifier.panel(0, still)) { Glance(look, pal(0), radius) }
                     val entries = pins.filter { Folder.of(it) != null || app(it) != null }
                     // everything below the glance takes a drop at the end of the row, empty or not
                     Spacer(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { drag.targets["grid:${entries.size}"] = it.boundsInWindow() })
@@ -420,17 +454,17 @@ fun Home(apps: LauncherApps) {
                         // a short row: the glass fits its apps and sits centred, each at the grid's cell width (in line with the dock)
                         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                             val w = maxWidth / 5
-                            Row(Modifier.background(p.glass, RoundedCornerShape(radius)).border((look.world.border).dp, p.inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius))
+                            Row(Modifier.panel(1, still).background(pal(1).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius))
                                 .padding(vertical = 12.dp, horizontal = 6.dp).testTag("curated")) {
                                 // keyed by place and entry: an entry that shifts gets a fresh node that reports its place again
-                                entries.forEachIndexed { i, e -> androidx.compose.runtime.key(i, e) { Box(Modifier.width(w), contentAlignment = Alignment.TopCenter) { cell(e, "grid:$i", "home") } } }
+                                entries.forEachIndexed { i, e -> androidx.compose.runtime.key(i, e) { Box(Modifier.width(w), contentAlignment = Alignment.TopCenter) { cell(e, "grid:$i", "home", pal(1)) } } }
                             }
                         }
                     else
                         LazyVerticalGrid(GridCells.Fixed(5), verticalArrangement = Arrangement.spacedBy(14.dp),
-                            modifier = Modifier.background(p.glass, RoundedCornerShape(radius)).border((look.world.border).dp, p.inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(vertical = 12.dp)) {
+                            modifier = Modifier.panel(1, still).background(pal(1).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(vertical = 12.dp)) {
                             // by index: the same app may sit on home twice (the Pixel Launcher allows it), and duplicate keys crash a grid
-                            itemsIndexed(entries, key = { i, e -> "$i\t$e" }) { i, e -> cell(e, "grid:$i", "home") } // place + entry: unique, and fresh when shifted
+                            itemsIndexed(entries, key = { i, e -> "$i\t$e" }) { i, e -> cell(e, "grid:$i", "home", pal(1)) } // place + entry: unique, and fresh when shifted
                         }
                 } else Column(Modifier.fillMaxSize().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     // this page's widgets, each its own number of grid cells, wrapping as the Pixel Launcher's do
@@ -461,7 +495,7 @@ fun Home(apps: LauncherApps) {
                                     val t = "cell:${page - 1}:$i"
                                     androidx.compose.runtime.DisposableEffect(t) { onDispose { drag.targets.remove(t) } }
                                     Spacer(Modifier.height(76.dp).fillMaxWidth().onGloballyPositioned { drag.targets[t] = it.boundsInWindow() })
-                                } else cell(e, "cell:${page - 1}:$i", "page")
+                                } else cell(e, "cell:${page - 1}:$i", "page", p)
                             }
                         }
                     }
@@ -479,15 +513,15 @@ fun Home(apps: LauncherApps) {
                 modifier = Modifier.align(Alignment.End).padding(end = 12.dp).offset(y = 10.dp))
             // the dock: the phone's everyday five, on the look's glass
             Row(
-                Modifier.fillMaxWidth().background(p.glass, RoundedCornerShape(radius)).border((look.world.border).dp, p.inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(10.dp),
+                Modifier.fillMaxWidth().panel(2) { drawer.progress == 0f }.background(pal(2).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(2).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(10.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 // five places, always: an empty one is still somewhere to drop, and shows itself while an app is carried
                 for (i in 0 until 5) {
                     val a = dockApps.getOrNull(i)
                     Box(Modifier.testTag("dock-$i").onGloballyPositioned { drag.targets["dock:$i"] = it.boundsInWindow() }) {
-                        if (a != null) Tile(a, apps, look, p, label = false, pinned = key(a) in pins, drag = drag, dragKey = key(a), source = "dock") { togglePin(a) }
-                        else Box(Modifier.size(52.dp).border(1.5.dp, if (drag.dragging) p.inkFaint.copy(alpha = 0.6f) else Color.Transparent, RoundedCornerShape((14 * look.world.round).dp)))
+                        if (a != null) Tile(a, apps, look, pal(2), label = false, pinned = key(a) in pins, drag = drag, dragKey = key(a), source = "dock") { togglePin(a) }
+                        else Box(Modifier.size(52.dp).border(1.5.dp, if (drag.dragging) pal(2).inkFaint.copy(alpha = 0.6f) else Color.Transparent, RoundedCornerShape((14 * look.world.round).dp)))
                     }
                 }
             }
@@ -495,7 +529,7 @@ fun Home(apps: LauncherApps) {
         }
         // always composed, only moved: building the app list on every open cost 90 ms frames on the Pixel. Shut, its layer
         // sits a screen below, where it gets no touches; opening it changes only what is drawn
-        Box(Modifier.fillMaxSize().testTag("drawer").graphicsLayer { translationY = (1f - drawer.progress) * size.height; alpha = (drawer.progress * 2.5f).coerceAtMost(1f) }) {
+        Box(Modifier.fillMaxSize().testTag("drawer").then(preview).graphicsLayer { translationY = (1f - drawer.progress) * size.height; alpha = (drawer.progress * 2.5f).coerceAtMost(1f) }) {
                 Drawer(all.filter { key(it) !in hidden }, apps, look, p, radius, drawer, drag, pinned = { key(it) in pins }, onPin = togglePin) { drawer.to(0f) }
             }
         // while an app is carried: the Remove zone across the top, and the app itself under the finger
@@ -546,24 +580,24 @@ fun Home(apps: LauncherApps) {
         }
         }
         openFolder?.let { e -> Folder.of(e)?.let { f ->
-            FolderSheet(f, f.keys.mapNotNull(app), apps, look, p, drag, folderAway,
+            FolderSheet(f, f.keys.mapNotNull(app), apps, look, p, drag, folderAway, panel = preview,
                 onLifted = { folderAway = true },
                 rename = { n -> val nf = Folder(n, f.keys); savePins(pins.map { if (it == e) nf.entry() else it }); openFolder = nf.entry() },
                 takeOut = { a -> outOfFolder(a, f) }) { openFolder = null }
         } }
         if (pairing) Pairing(look, p, radius) { ok -> pairing = false; if (ok) syncAsked.intValue++ }
-        AnimatedVisibility(widgetPicker, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
+        AnimatedVisibility(widgetPicker, preview, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
             WidgetPicker(look, p) { id ->
                 if (id != null) { Widgets.add(ctx, id, (shownPage - 1).coerceAtLeast(0)); widgets = Widgets.specs(ctx) }
                 widgetPicker = false
             }
         }
-        AnimatedVisibility(settings, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
+        AnimatedVisibility(settings, preview, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
             HomeSettings(look, dark, all, key, columns, onColumns = { columns = it; prefs(ctx).edit().putInt("columns", it).apply() },
                 hidden = hidden, onHidden = { hidden = it; prefs(ctx).edit().putStringSet("hidden", it).apply() },
                 onRotate = { activity.requestedOrientation = HomePrefs.orientation(ctx) }, onPair = { settings = false; pairing = true })
         }
-        AnimatedVisibility(picker, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
+        AnimatedVisibility(picker, preview, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
             LookPicker(look, dark, radius) { id ->
                 lookId = id
                 prefs(ctx).edit().putString("look", id).apply()
@@ -730,7 +764,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     val people by androidx.compose.runtime.produceState(emptyList<Pair<String, android.net.Uri>>(), q, canContacts) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Search.contacts(ctx, q) }
     }
-    Column(Modifier.fillMaxSize().background(p.surface).safeDrawingPadding().padding(16.dp)) {
+    Column(Modifier.fillMaxSize().background(Veil.of(p)).safeDrawingPadding().padding(16.dp)) {
         BasicTextField(
             q, { q = it },
             singleLine = true,
@@ -814,7 +848,7 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
     val ctx = LocalContext.current
     val looks = remember { Looks.all(ctx) }
     val p = current.palette(dark)
-    LazyColumn(Modifier.fillMaxSize().testTag("looks").background(p.surface).safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("looks").background(Veil.of(p)).safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item(key = "wall") {
             // on by default: picking a look also sets its wallpaper behind home and the lock screen
             var follows by remember { mutableStateOf(Walls.on(ctx)) }
@@ -858,3 +892,13 @@ fun TileLabel(text: String, look: Look, p: Palette, onWall: Boolean) =
                 else androidx.compose.ui.graphics.Shadow(if (p.ink.luminance() > 0.5f) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.7f), blurRadius = 8f)),
         maxLines = 1, overflow = TextOverflow.Ellipsis,
         autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp, stepSize = 0.5.sp))
+
+// predictive back's preview: up to 10% smaller, nudged toward the edge the swipe came from, its corners rounding
+fun Modifier.backPreview(progress: () -> Float, edge: () -> Int) = graphicsLayer {
+    val v = progress()
+    if (v == 0f) return@graphicsLayer
+    val s = 1f - 0.1f * v
+    scaleX = s; scaleY = s
+    translationX = (if (edge() == androidx.activity.BackEventCompat.EDGE_LEFT) 1f else -1f) * 12.dp.toPx() * v
+    shape = RoundedCornerShape((28 * v).dp); clip = true
+}

@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -112,13 +113,13 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
 
 @Composable
 fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherApps, look: Look, p: Palette,
-                drag: DragState, away: Boolean, rename: (String) -> Unit, takeOut: (LauncherActivityInfo) -> Unit, onLifted: () -> Unit, close: () -> Unit) {
+                drag: DragState, away: Boolean, panel: Modifier, rename: (String) -> Unit, takeOut: (LauncherActivityInfo) -> Unit, onLifted: () -> Unit, close: () -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var name by remember(f) { mutableStateOf(f.title(apps)) }
     val shape = RoundedCornerShape((18 * look.world.round).dp)
     // an app lifted out: the folder goes from behind the finger but stays composed, its tile's gesture still carrying the app
-    Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (away) 0f else 1f }.background(p.surface.copy(alpha = 0.55f)).combinedClickableNoRipple(close), contentAlignment = Alignment.Center) {
-        Column(Modifier.fillMaxWidth(0.86f).background(p.raised, shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), shape).padding(18.dp)) {
+    Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (away) 0f else 1f }.background(Color.Black.copy(alpha = 0.35f)).combinedClickableNoRipple(close), contentAlignment = Alignment.Center) {
+        Column(Modifier.fillMaxWidth(0.86f).then(panel).background(p.raised, shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), shape).padding(18.dp)) {
             val focus = androidx.compose.ui.platform.LocalFocusManager.current
             // Done puts the keyboard away and leaves the name as typed
             BasicTextField(name, { name = it; if (it.isNotBlank()) rename(it.trim()) }, singleLine = true,

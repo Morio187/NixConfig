@@ -47,7 +47,7 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | The home gesture or button while the drawer, a folder or a sheet is open: it closes | seen (Pixel) | on home with nothing open: back to the first page |
 | Swipe down on home: the notification shade | seen (emu) | StatusBarManager with EXPAND_STATUS_BAR; on the Pixel it opens, not shot (the user's notifications) |
 | Long-press on home: the menu | seen (emu) | at the finger, with a long-press haptic |
-| Back closes the drawer, folder, sheet or menu | seen (emu) | predictive back declared |
+| Back closes the drawer, folder, sheet or menu | seen (emu) | predictive back: what is open shrinks toward the swipe edge (to 90 %, corners rounding) as the finger goes, closes on let go, springs back on cancel |
 | Pinch on home | not built | the Pixel Launcher has none on home either; it opens nothing |
 
 | Import the Pixel Launcher's layout | seen (Pixel) | tools/roster.py reads its own dumpsys data model (read-only) into crema's dock and pages 2 and on, cell for cell; folders by name |
