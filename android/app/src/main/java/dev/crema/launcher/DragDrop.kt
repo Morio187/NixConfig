@@ -51,12 +51,17 @@ class DragState {
     fun finish() { val src = from; end()?.let { (k, t) -> onDrop(src, k, t) } }
 }
 
+// whether the list or pages a tile sits in are moving: a touch that stops them only stops them, as on the Pixel
+val LocalMoving = androidx.compose.runtime.staticCompositionLocalOf<() -> Boolean> { { false } }
+
 // one tile's gesture: a tap opens, a hold shows the menu (with a haptic), and a hold then a move carries it. `origin`
 // turns a local position into the window's
 suspend fun PointerInputScope.tileGesture(
     onTap: () -> Unit, onHold: () -> Unit, onLift: (Offset) -> Unit, onCarry: (Offset) -> Unit, onDrop: () -> Unit, origin: () -> Offset,
+    moving: () -> Boolean = { false },
 ) = awaitEachGesture {
     val down = awaitFirstDown(requireUnconsumed = false)
+    val stopping = moving() // read at the touch, before the list's own handler (the parent's, after ours) stops it
     down.consume() // a touch that starts on an app is the app's: home's own long-press must not fire under it
     // a hold: no lift and no move past the touch slop before the long-press time
     val upEarly = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
@@ -68,7 +73,7 @@ suspend fun PointerInputScope.tileGesture(
         false // never reached: the loop only returns
     }
     when (upEarly) {
-        true -> { onTap(); return@awaitEachGesture }
+        true -> { if (!stopping) onTap(); return@awaitEachGesture }
         false -> return@awaitEachGesture // moved before the hold: a swipe or scroll, not ours
         null -> onHold()
     }

@@ -81,6 +81,17 @@ object Widgets {
             span(info.minResizeWidth.takeIf { it > 0 } ?: info.minWidth, cellW, columns),
             span(info.minResizeHeight.takeIf { it > 0 } ?: info.minHeight, cellH, 6))
     }
+
+    // the widget's view under the finger at the last down, and that down in the window: home's swipes (Gestures.kt)
+    // clear it at each down and leave a vertical drag to a widget whose content can scroll that way, as the Pixel's do
+    // weak: a view kept here would keep its home alive after a recreate (aRecreatedHomeIsLetGo)
+    var under: Pair<java.lang.ref.WeakReference<android.view.View>, androidx.compose.ui.geometry.Offset>? = null
+    // whether the view under window point x, y, or one inside it, can scroll its content in dir (as canScrollVertically)
+    fun scrolls(v: android.view.View, x: Float, y: Float, dir: Int): Boolean {
+        val at = IntArray(2).also { v.getLocationInWindow(it) }
+        if (!v.isShown || x < at[0] || y < at[1] || x >= at[0] + v.width || y >= at[1] + v.height) return false
+        return v.canScrollVertically(dir) || (v is android.view.ViewGroup && (0 until v.childCount).any { scrolls(v.getChildAt(it), x, y, dir) })
+    }
 }
 
 // one placed widget, `w` x `h` grid cells, on the look's glass. A tap is the widget's own; a hold frames it with four
@@ -102,6 +113,7 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
     var live by remember(spec) { mutableStateOf(w to h) }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val origin = remember { arrayOf(androidx.compose.ui.geometry.Offset.Zero) }
+    val view = remember { arrayOfNulls<android.view.View>(1) }
     val (lw, lh) = live
     val shape = RoundedCornerShape(radius)
     androidx.compose.foundation.layout.Box(
@@ -112,6 +124,7 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
                 awaitEachGesture {
                     val pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial
                     val down = awaitFirstDown(requireUnconsumed = false, pass = pass)
+                    view[0]?.let { Widgets.under = java.lang.ref.WeakReference(it) to origin[0] + down.position } // after home's swipes saw this down: they ask on their slop
                     val held = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                         while (true) {
                             val ch = awaitPointerEvent(pass).changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull
@@ -138,7 +151,7 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
     ) {
         androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(p.glass, shape).padding(6.dp)) {
             AndroidView(
-                factory = { Widgets.host.createView(it.applicationContext, spec.id, info) },
+                factory = { Widgets.host.createView(it.applicationContext, spec.id, info).also { v -> view[0] = v } },
                 update = { v -> v.updateAppWidgetSize(android.os.Bundle(), listOf(android.util.SizeF((cellW * lw).value - 20f, (cellH * lh).value - 20f))) },
                 modifier = Modifier.fillMaxSize(),
             )

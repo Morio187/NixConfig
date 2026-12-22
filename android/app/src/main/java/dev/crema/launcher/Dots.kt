@@ -8,10 +8,23 @@ import androidx.compose.runtime.mutableStateOf
 // menu → Notification dots); until then no app has a dot.
 class Dots : NotificationListenerService() {
     companion object {
-        val apps = mutableStateOf(emptySet<String>()) // package names with a notification up that is not ongoing (music, navigation)
+        val apps = mutableStateOf(emptySet<String>()) // key(package, user) of each app with a notification that shows a dot
+        fun key(pkg: String, user: android.os.UserHandle) = pkg + "#" + user.hashCode() // per profile: work Gmail is not personal Gmail
+        fun has(a: android.content.pm.LauncherActivityInfo) = key(a.componentName.packageName, a.user) in apps.value
+        // Launcher3's rule: the channel allows a badge (the user's switch in the app's settings), not a group summary, not
+        // ongoing (music, navigation), and something to read
+        fun shows(canShowBadge: Boolean, summary: Boolean, ongoing: Boolean, empty: Boolean) = canShowBadge && !summary && !ongoing && !empty
     }
     private fun refresh() {
-        apps.value = try { activeNotifications.orEmpty().filter { !it.isOngoing }.map { it.packageName }.toSet() } catch (_: SecurityException) { emptySet() }
+        val r = Ranking()
+        apps.value = try {
+            val ranks = currentRanking
+            activeNotifications.orEmpty().filter { n ->
+                val x = n.notification.extras
+                shows(!ranks.getRanking(n.key, r) || r.canShowBadge(), n.notification.flags and android.app.Notification.FLAG_GROUP_SUMMARY != 0, n.isOngoing,
+                    x.getCharSequence(android.app.Notification.EXTRA_TITLE).isNullOrBlank() && x.getCharSequence(android.app.Notification.EXTRA_TEXT).isNullOrBlank())
+            }.map { key(it.packageName, it.user) }.toSet()
+        } catch (_: SecurityException) { emptySet() }
     }
     override fun onListenerConnected() { refresh(); SystemColors.checkHome(this) }
     private var homeSeen = 0L

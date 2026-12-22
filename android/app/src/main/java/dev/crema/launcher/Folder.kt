@@ -75,6 +75,7 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
     var menu by remember { mutableStateOf(false) }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val origin = remember { arrayOf(androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Offset.Zero) } // the tile's, its plate's
+    val moving = androidx.compose.runtime.rememberUpdatedState(LocalMoving.current)
     Box {
         androidx.compose.material3.DropdownMenu(menu, { menu = false }, containerColor = p.raised, shape = RoundedCornerShape((10 * look.world.round).dp),
             border = androidx.compose.foundation.BorderStroke(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f))) {
@@ -91,6 +92,7 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
                 onCarry = { at -> drag.move(at) },
                 onDrop = { drag.finish() },
                 origin = { origin[0] },
+                moving = { moving.value() },
             )
         }
         .graphicsLayer { alpha = if (drag.key == dragKey && drag.dragging) 0.25f else 1f },
@@ -106,6 +108,9 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
                         colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink))
                 }
             }
+            // any app inside with a dot: the folder wears one, as on the Pixel
+            if (apps.any { Dots.has(it) })
+                Box(Modifier.align(Alignment.TopEnd).size(10.dp).background(p.accent, RoundedCornerShape(5.dp)).testTag("dot"))
         }
         TileLabel(f.title(apps), look, p, onWall)
     }
@@ -130,11 +135,14 @@ fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherA
                 keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { focus.clearFocus() }),
                 textStyle = TextStyle(color = p.ink, fontFamily = look.world.display, fontSize = 22.sp, textAlign = TextAlign.Center),
                 cursorBrush = SolidColor(p.accent), modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp).testTag("folder-name"))
-            LazyVerticalGrid(GridCells.Fixed(4), verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.testTag("folder")) {
+            val list = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+            androidx.compose.runtime.CompositionLocalProvider(LocalMoving provides { list.isScrollInProgress }) {
+            LazyVerticalGrid(GridCells.Fixed(4), state = list, verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.testTag("folder")) {
                 items(apps, key = { it.componentName.flattenToString() + "#" + it.user.hashCode() }) { a ->
                     Tile(a, launcher, look, p, label = true, pinned = true, extra = listOf("Take out of folder" to { takeOut(a) }),
                         drag = drag, dragKey = a.componentName.flattenToString() + "#" + a.user.hashCode(), source = "folder:" + f.entry(), onLifted = onLifted) { remove(a) }
                 }
+            }
             }
         }
     }

@@ -98,6 +98,7 @@ suspend fun androidx.compose.ui.input.pointer.PointerInputScope.homeSwipes(drawe
     val pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = pass)
+        Widgets.under = null // a widget under this down sets it again, after this (its own Initial pass runs below home's)
         if (drawer.open || covered()) return@awaitEachGesture
         val vt = androidx.compose.ui.input.pointer.util.VelocityTracker().apply { addPosition(down.uptimeMillis, down.position) }
         var total = Offset.Zero
@@ -118,7 +119,11 @@ suspend fun androidx.compose.ui.input.pointer.PointerInputScope.homeSwipes(drawe
             val d = c.position - c.previousPosition
             total += d
             vt.calculateVelocity().y.let { if (it != 0f) moving = it }
-            if (!dragging && kotlin.math.abs(total.y) > viewConfiguration.touchSlop && kotlin.math.abs(total.y) > kotlin.math.abs(total.x) * 1.2f) dragging = true
+            if (!dragging && kotlin.math.abs(total.y) > viewConfiguration.touchSlop && kotlin.math.abs(total.y) > kotlin.math.abs(total.x) * 1.2f) {
+                // a list widget that can scroll this way scrolls, as the Pixel's do: consumed here, its view would get a cancel
+                if (Widgets.under?.let { (v, at) -> v.get()?.let { Widgets.scrolls(it, at.x, at.y, if (total.y < 0) 1 else -1) } } == true) break
+                dragging = true
+            }
             if (dragging) {
                 c.consume()
                 if (total.y < 0 || drawer.open) drawer.dragBy(d.y)

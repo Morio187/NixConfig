@@ -122,6 +122,39 @@ class InteractionTest {
         assertTrue("drawer closed from the search field", !drawerOpen())
     }
 
+    // group B 11: a touch that stops a fling only stops it, as on the Pixel; it opens nothing
+    @Test fun aTouchThatStopsAFlingOpensNothing() {
+        val dev = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        fun sh(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(c)).bufferedReader().use { it.readText() }
+        fun focus() = sh("dumpsys window").lines().firstOrNull { "mCurrentFocus" in it }.orEmpty()
+        fun spot(): Pair<Int, Int> { // a tile in the middle of the list, in screen pixels
+            val g = node("drawer-grid").fetchSemanticsNode().boundsInRoot
+            val cd = androidx.compose.ui.semantics.SemanticsProperties.ContentDescription
+            val n = rule.onAllNodes(hasAnyAncestor(hasTestTag("drawer-grid")) and SemanticsMatcher.keyIsDefined(cd), true).fetchSemanticsNodes()
+                .filter { m -> m.config[cd].none { it.contains("crema", true) } } // crema's own tile only reopens home
+                .minBy { kotlin.math.abs(it.boundsInRoot.center.y - g.center.y) + kotlin.math.abs(it.boundsInRoot.center.x - g.center.x) }
+            val t = n.boundsInRoot
+            return t.center.x.toInt() to t.center.y.toInt()
+        }
+        // the control: at rest, a tap on the tile opens its app (so the taps below land on tiles)
+        openDrawer()
+        val (x, y) = spot()
+        dev.click(x, y)
+        assertTrue("the control tap opened nothing", runCatching { rule.waitUntil(5000) { "dev.crema.launcher" !in focus() } }.isSuccess)
+        sh("am start -n dev.crema.launcher/.HomeActivity"); rule.waitUntil(5000) { "dev.crema.launcher" in focus() }; rule.waitForIdle()
+        // three flicks, each stopped by a touch on the moving list (one could land in a gap: three cannot all)
+        openDrawer()
+        assertTrue("drawer opened", drawerOpen())
+        val g = node("drawer-grid").fetchSemanticsNode().boundsInRoot
+        repeat(3) { n ->
+            if (n == 2) dev.swipe(x, (g.top + 40).toInt(), x, (g.bottom - 40).toInt(), 4) // back down the list for the last
+            else dev.swipe(x, (g.bottom - 40).toInt(), x, (g.top + 40).toInt(), 4) // a quick flick: the list keeps going
+            dev.click(x, y) // on a tile, while it still moves
+            Thread.sleep(1500)
+            assertTrue("flick ${n + 1}: an app opened under the touch that stopped it: ${focus()}", "dev.crema.launcher" in focus() && drawerOpen())
+        }
+    }
+
     @Test fun backClosesDrawer() {
         node("home").performTouchInput { swipeUp(startY = bottom * 0.85f, endY = top + height * 0.3f, durationMillis = 200) }
         rule.waitForIdle()
@@ -777,6 +810,20 @@ class InteractionTest {
     // on the middle of another makes a folder of the two, on the edge of a place it moves there
     // home's layout, as the user keeps it (the audit, 2026-12-22): a menu on an app page acts on that page, never on
     // page 1; carrying one copy of an app leaves its other copies; an app let go on a shortcut moves, no folder
+    // group B 15: a dot belongs to the app in that profile only, and a folder wears one when an app inside has one
+    @Test fun dotsFollowTheProfileAndShowOnFolders() = keepingLayout {
+        val (fakes, keys) = fakeKeys()
+        layout(listOf(keys[0], Folder("", listOf(keys[1], keys[2])).entry()), emptyList())
+        val me = android.os.Process.myUserHandle()
+        fun dots(set: Set<String>): Int { Dots.apps.value = set; rule.waitForIdle(); return rule.onAllNodes(hasTestTag("dot") and !hasAnyAncestor(hasTestTag("drawer")), true).fetchSemanticsNodes().size } // home's (the shut drawer is composed too)
+        try {
+            assertEquals("the same app in another profile", 0, dots(setOf(Dots.key(fakes[0].componentName.packageName, android.os.UserHandle.getUserHandleForUid(100_000 * (me.hashCode() + 10) + 10_000)))))
+            assertEquals("the app's own", 1, dots(setOf(Dots.key(fakes[0].componentName.packageName, me))))
+            assertEquals("an app inside the folder", 1, dots(setOf(Dots.key(fakes[2].componentName.packageName, me))))
+            assertEquals("the dot is the folder's", 1, rule.onAllNodes(hasTestTag("dot") and hasAnyAncestor(hasTestTag("folder-tile")), true).fetchSemanticsNodes().size)
+        } finally { Dots.apps.value = emptySet() }
+    }
+
     private fun fakeKeys(): Pair<List<android.content.pm.LauncherActivityInfo>, List<String>> {
         val la = ctx.getSystemService(android.content.pm.LauncherApps::class.java)
         val fakes = la.getActivityList(null, android.os.Process.myUserHandle()).filter { it.componentName.packageName.startsWith("dev.crema.fake") }

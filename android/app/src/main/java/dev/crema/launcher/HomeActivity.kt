@@ -516,6 +516,7 @@ fun Home(apps: LauncherApps) {
                 }
             }
             // every page stays composed: a page made mid-swipe cost a 12-18 ms frame on the Pixel (framestats, animation phase)
+            androidx.compose.runtime.CompositionLocalProvider(LocalMoving provides { pager.isScrollInProgress }) {
             androidx.compose.foundation.pager.HorizontalPager(pager, modifier = Modifier.weight(1f).testTag("pager"), beyondViewportPageCount = pageCount) { page ->
                 if (page == 0) Column(Modifier.fillMaxSize()) {
                     val still = { !pager.isScrollInProgress && drawer.progress == 0f }
@@ -576,6 +577,7 @@ fun Home(apps: LauncherApps) {
                         }
                     }
                 }
+            }
             }
             // the bar's workspace selector as the page indicator (Pages.kt)
             PageSelector(look, p, dark, pager, occupied = { i -> appPages.getOrElse(i - 1) { emptyList() }.isNotEmpty() },
@@ -799,6 +801,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val now = androidx.compose.runtime.rememberUpdatedState(app); val cut = androidx.compose.runtime.rememberUpdatedState(shortcut)
     val lifted = androidx.compose.runtime.rememberUpdatedState(onLifted)
+    val moving = androidx.compose.runtime.rememberUpdatedState(LocalMoving.current)
     val origin = remember { arrayOf(androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Offset.Zero) } // where the tile and its plate sit: written every layout, read only by its gesture
     Column(
         Modifier.onGloballyPositioned { origin[0] = it.positionInWindow() }
@@ -814,6 +817,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
                         onCarry = { at -> drag?.move(at) },
                         onDrop = { drag?.finish() },
                         origin = { origin[0] },
+                        moving = { moving.value() },
                     )
                 } finally { if (drag?.key == dragKey && dragKey.isNotEmpty()) drag.cancel() }
             }
@@ -826,8 +830,8 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
             if (g != null) Image(g, contentDescription = app.label.toString(), modifier = Modifier.size(30.dp),
                 colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink))
             // the notification dot, in the look's accent
-            if (app.componentName.packageName in Dots.apps.value)
-                Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(10.dp).background(p.accent, RoundedCornerShape(5.dp)))
+            if (Dots.has(app))
+                Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(10.dp).background(p.accent, RoundedCornerShape(5.dp)).testTag("dot"))
             if (shortcut != null) glyph(app)?.let { b ->
                 Box(Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).size(20.dp).background(p.raised, RoundedCornerShape(10.dp))
                     .border(1.dp, p.inkFaint.copy(alpha = 0.5f), RoundedCornerShape(10.dp)).testTag("shortcut-badge"), contentAlignment = Alignment.Center) {
@@ -932,6 +936,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
         // the held letter's apps, tinted while the finger is on the scroller (read in draw only: no recomposition)
         var held by remember { mutableStateOf<IntRange?>(null) }
         Box(modifier) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalMoving provides { grid.isScrollInProgress || tabs.isScrollInProgress }) {
         LazyVerticalGrid(GridCells.Fixed(5), state = grid, verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.fillMaxSize().testTag("drawer-grid").nestedScroll(motion.nested)) {
             itemsIndexed(list, key = { _, it -> it.componentName.flattenToString() + "#" + it.user.hashCode() }) { i, a ->
@@ -942,6 +947,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
                 }
             }
             searchResults(ctx, q, people, look, p, radius, club?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, place?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
+        }
         }
         // the A-Z scroller on the right edge (Scroller.kt), for the whole list only: a search's hits are ranked, not A-Z
         if (q.isBlank()) FastScroller(grid, remember(list) { list.map { it.label.toString() } }, look, p, Modifier.align(Alignment.CenterEnd).offset(x = 16.dp)) { held = it }
