@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- crema's mark: the laptop's hot cup (crema/components/CoffeeIcon.qml, cupHot), its 24-unit drawing scaled into the
+     adaptive icon's 66-unit safe zone -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="28.2" android:translateY="26.7" android:scaleX="2.25" android:scaleY="2.25">
+        <path android:fillColor="#784620" android:pathData="M5 10h11v4A5 5 0 0 1 11 19h-1a5 5 0 0 1-5-5Z" />
+        <path android:strokeColor="#3a271a" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M16 11.5h1.2a2.2 2.2 0 0 1 0 4.4H16M3.5 21.5h15M8.5 2.8c-.9 1.1.9 2.1 0 3.4M12.5 2.8c-.9 1.1.9 2.1 0 3.4" />
+    </group>
+</vector>

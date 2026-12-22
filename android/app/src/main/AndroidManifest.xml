@@ -17,6 +17,7 @@
 
     <application
         android:label="crema"
+        android:icon="@mipmap/ic_launcher"
         android:theme="@style/Crema"
         android:supportsRtl="true"
         android:enableOnBackInvokedCallback="true">
@@ -50,6 +51,7 @@
         <service
             android:name=".LiveWall"
             android:label="crema"
+            android:icon="@mipmap/ic_launcher"
             android:exported="true"
             android:permission="android.permission.BIND_WALLPAPER">
             <intent-filter>
