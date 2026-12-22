@@ -29,6 +29,7 @@ class CatRig(private val scope: CoroutineScope) {
     var free by mutableStateOf(false)
     var busy by mutableStateOf(false)
         private set
+    var stay = false // the cat's place: where a move ends is home now (CafeCat.stay), no walk back
     private var rest = JSONObject()
     private var job: Job? = null
 
@@ -111,10 +112,10 @@ class CatRig(private val scope: CoroutineScope) {
     }
 
     private suspend fun settle(walkHome: suspend () -> JSONArray?) {
-        if (abs(this["bx"]) > 3) walkHome()?.let { run(it) }
+        if (!stay && abs(this["bx"]) > 3) walkHome()?.let { run(it) }
         if (this["stand"] > 0.5)
             run(JSONArray("""[{"d":240,"rot":-5,"hy":0.4,"stride":0,"gait":0,"tail":0},{"d":320,"stand":0,"rot":0,"by":0,"hy":0,"tailUp":0,"sy":0.97},{"d":260,"sy":1,"h":120}]"""))
-        for (k in rest.keys()) if (k != "p1" && k != "p2") set(k, rest.get(k), 280)
+        for (k in rest.keys()) if (k != "p1" && k != "p2" && !(stay && k == "bx")) set(k, rest.get(k), 280)
         delay(300)
         p1 = ""
         p2 = ""

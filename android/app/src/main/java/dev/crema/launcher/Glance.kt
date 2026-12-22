@@ -49,14 +49,22 @@ private fun kindOf(code: Int) = when {
     code <= 67 || code in 80..82 -> "rain"; code <= 86 -> "snow"; else -> "storm"
 }
 
+// the sky now, for the cat's place's window (CatRoom.qml reads Weather.kind and Weather.day): the laptop's kind ids
+object Sky {
+    var kind by androidx.compose.runtime.mutableStateOf<String?>(null) // null until fetched: a clear day, as the laptop's fallback
+    var day by androidx.compose.runtime.mutableStateOf(true)
+    fun of(code: Int) = kindOf(code).let { if (it == "partly cloudy") "partly" else it }
+}
+
 private suspend fun weather(ctx: Context): String? = withContext(Dispatchers.IO) {
     var lat = 52.52
     var lon = 13.41 // the laptop's city (crema/services/Weather.qml)
     if (granted(ctx, Manifest.permission.ACCESS_COARSE_LOCATION))
         ctx.getSystemService(LocationManager::class.java).getLastKnownLocation(LocationManager.NETWORK_PROVIDER)?.let { lat = it.latitude; lon = it.longitude }
     try {
-        val c = JSONObject(URL("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code".format(Locale.ROOT, lat, lon)).readText())
+        val c = JSONObject(URL("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code,is_day".format(Locale.ROOT, lat, lon)).readText())
             .getJSONObject("current")
+        Sky.kind = Sky.of(c.getInt("weather_code")); Sky.day = c.optInt("is_day", 1) == 1
         "${Math.round(c.getDouble("temperature_2m"))}° · ${kindOf(c.getInt("weather_code"))}"
     } catch (_: Exception) { null } // offline: the line just stays away
 }

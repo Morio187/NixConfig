@@ -274,6 +274,71 @@ class InteractionTest {
         } finally { sync.edit().clear().commit() }
     }
 
+    @Test fun clubShowsTheLaptopsAndWearsASkin() {
+        // a synced doc as the laptop's club and wardrobe would leave it (made up: no one's real state)
+        val doc = java.io.File(ctx.filesDir, "sync-doc.json")
+        val skins = org.json.JSONArray(kotlinx.coroutines.runBlocking { CatJs.open(ctx)!!.call("catSkins") })
+        val ids = (0 until 6).map { skins.getJSONObject(it * 40).getString("id") }
+        fun field(v: Any) = org.json.JSONObject().put("v", v).put("t", 1).put("d", "laptop")
+        fun counter(n: Long) = org.json.JSONObject().put("laptop", org.json.JSONObject().put("n", n).put("s", 1))
+        val fields = org.json.JSONObject()
+        mapOf("stats" to org.json.JSONObject().put("deskMin", 600), "themes" to org.json.JSONArray(), "told" to org.json.JSONArray(), "letters" to org.json.JSONArray(),
+            "furniture" to org.json.JSONArray(), "regulars" to org.json.JSONObject(), "gifts" to org.json.JSONObject(), "stars" to 0, "catName" to "Pip", "mood" to 70,
+            "second" to "", "birthday" to "").forEach { (k, v) -> fields.put("club.json:$k", field(v)) }
+        val owned = org.json.JSONObject().also { o -> ids.forEachIndexed { i, id -> o.put(id, i + 1) } }
+        mapOf("owned" to owned, "shinies" to org.json.JSONObject(), "opened" to 21, "earned" to 300, "worn" to org.json.JSONArray().put(ids[0]), "accs" to org.json.JSONArray(),
+            "tins" to 2, "equipped" to ids[0], "equippedShiny" to false).forEach { (k, v) -> fields.put("wardrobe.json:$k", field(v)) }
+        val counters = org.json.JSONObject().put("club.json:xp", counter(5000)).put("club.json:catXp", counter(900)).put("wardrobe.json:beans", counter(1234))
+        doc.writeText(org.json.JSONObject().put("fields", fields).put("counters", counters).toString())
+        val crema = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        try {
+            relaunch()
+            // page 1 stays as it is: the way in is home's long-press menu, and the drawer's search
+            Thread.sleep(1500) // the doc read on start
+            homeMenu("Café club")
+            node("club").assertExists()
+            Thread.sleep(800); shot("club-profile") // the cat's look comes from the sandbox
+            rule.onNodeWithText("1,234").assertExists() // the beans: the counter's total
+            rule.onNodeWithText("Pip").assertExists()
+            node("club-tab-1").performClick(); rule.waitForIdle()
+            rule.waitUntil(5000) { rule.onAllNodesWithTag("skin-${ids[2]}", true).fetchSemanticsNodes().isNotEmpty() }
+            shot("club")
+            node("skin-${ids[2]}").performClick()
+            rule.waitUntil(3000) { crema.getString("skin", "") == ids[2] } // worn on the phone (and, paired, pushed to the laptop)
+            node("club-tab-2").performClick(); rule.waitForIdle()
+            node("club-achievements").assertExists()
+            UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); rule.waitForIdle()
+            node("club").assertDoesNotExist()
+            openDrawer()
+            node("drawer-search").performTextInput("club"); rule.waitForIdle()
+            node("search-club").performClick(); rule.waitForIdle()
+            node("club").assertExists()
+            UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); rule.waitForIdle()
+        } finally { doc.delete(); crema.edit().putString("skin", "house").commit() }
+    }
+
+    @Test fun catsPlaceOpensPlaysAndCloses() {
+        homeMenu("The cat's place")
+        node("cat-place").assertExists()
+        Thread.sleep(1500); rule.waitForIdle(); shot("place") // the room, the cat on its rug
+        node("place-treat").performClick()
+        Thread.sleep(2500); rule.waitForIdle(); shot("place-treat") // the treat drops; the cat runs over and eats it
+        // held: the laser dot under the finger (the room's own gesture: a still hold, then the finger moves)
+        node("cat-place").performTouchInput { down(androidx.compose.ui.geometry.Offset(width * 0.2f, height * 0.85f)) }
+        rule.mainClock.advanceTimeBy(1000)
+        node("cat-place").performTouchInput { moveTo(androidx.compose.ui.geometry.Offset(width * 0.25f, height * 0.86f)) }
+        Thread.sleep(600); rule.waitForIdle(); shot("place-laser")
+        node("cat-place").performTouchInput { up() }
+        node("place-close").performClick()
+        rule.waitUntil(3000) { rule.onAllNodesWithTag("cat-place", true).fetchSemanticsNodes().isEmpty() } // it zooms back into the cat
+        openDrawer()
+        node("drawer-search").performTextInput("cat"); rule.waitForIdle()
+        node("search-place").performClick(); rule.waitForIdle()
+        node("cat-place").assertExists()
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
+        rule.waitUntil(3000) { rule.onAllNodesWithTag("cat-place", true).fetchSemanticsNodes().isEmpty() }
+    }
+
     @Test fun aHiddenAppLeavesTheDrawerAndComesBack() {
         val apps = ctx.getSystemService(android.content.pm.LauncherApps::class.java)
         val list = apps.getActivityList(null, android.os.Process.myUserHandle()).sortedBy { it.label.toString().lowercase() }

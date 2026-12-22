@@ -190,6 +190,10 @@ fun Home(apps: LauncherApps) {
     fun pal(i: Int) = panelDark[i]?.let { look.palette(it) } ?: p
     var skinId by remember { mutableStateOf(prefs(ctx).getString("skin", "house")!!) }
     var pairing by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var clubOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var placeOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) } // the cat's place (CatPlace.kt)
+    var club by remember { mutableStateOf<ClubView?>(null) } // the laptop's club, from the synced doc; null until it has synced
+    LaunchedEffect(Unit) { club = ClubView.of(ctx) }
     // the sync: on every return to home, and while it shows whenever the server says the laptop wrote, the phone pulls
     // and wears the laptop's look and cat skin
     val owner = LocalLifecycleOwner.current
@@ -201,6 +205,7 @@ fun Home(apps: LauncherApps) {
                 val v = try { Sync.pull(ctx, js) } catch (e: Exception) { android.util.Log.w("crema-sync", "pull", e); null } ?: return
                 v.optString("prefs.json:cafeTheme", null)?.let { if (it != lookId) { lookId = it; prefs(ctx).edit().putString("look", it).apply() } }
                 v.optString("wardrobe.json:equipped", null)?.let { if (it != skinId) { skinId = it; prefs(ctx).edit().putString("skin", it).apply() } }
+                club = ClubView.of(ctx)
             }
             wear()
             val changes = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
@@ -295,10 +300,10 @@ fun Home(apps: LauncherApps) {
     // a cancelled swipe springs it back
     val back = remember { androidx.compose.animation.core.Animatable(0f) }
     var backEdge by remember { mutableStateOf(0) }
-    androidx.activity.compose.PredictiveBackHandler(drawer.open || picker || widgetPicker || openFolder != null || editingWidget != null || settings || pairing) { events ->
+    androidx.activity.compose.PredictiveBackHandler(drawer.open || picker || widgetPicker || openFolder != null || editingWidget != null || settings || pairing || clubOpen || placeOpen) { events ->
         try {
             events.collect { e -> backEdge = e.swipeEdge; back.snapTo(e.progress) }
-            drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; editingWidget = null; settings = false; pairing = false
+            drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; editingWidget = null; settings = false; pairing = false; if (clubOpen) clubOpen = false else placeOpen = false // the club over the place goes first, as Esc there
             delay(220); back.snapTo(0f) // held through the sheets' fade out, so they leave shrunk
         } catch (c: kotlin.coroutines.cancellation.CancellationException) {
             back.animateTo(0f, tween(160)); throw c
@@ -398,7 +403,7 @@ fun Home(apps: LauncherApps) {
         else firstPage++
     }
     // a sheet over home (looks, widgets, a folder, pairing) owns the finger: its list scrolls, home's swipes wait
-    val covered = { picker || widgetPicker || openFolder != null || pairing || editingWidget != null || settings } // a framed widget's handles drag up and down
+    val covered = { picker || widgetPicker || openFolder != null || pairing || clubOpen || placeOpen || editingWidget != null || settings } // a framed widget's handles drag up and down
     Box(
         Modifier.fillMaxSize().testTag("home")
             .onSizeChanged { drawer.height = it.height.toFloat() }
@@ -531,7 +536,7 @@ fun Home(apps: LauncherApps) {
             // the café cat lies on the dock's rim, as on the laptop's bar island
             // at the right end, as on the bar: its walks go left along the dock, as far as the screen has room
             val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
-            Cat(width = 132.dp, skinId = skinId, shadow = p["shadow"], still = false,
+            Cat(width = 132.dp, skinId = skinId, shadow = p["shadow"], still = placeOpen, // in its place meanwhile
                 room = ((wide - 40 - 132 - 12) / (132f / 30f)).toInt(),
                 modifier = Modifier.align(Alignment.End).padding(end = 12.dp).offset(y = 10.dp))
             // the dock: the phone's everyday five, on the look's glass
@@ -553,7 +558,7 @@ fun Home(apps: LauncherApps) {
         // always composed, only moved: building the app list on every open cost 90 ms frames on the Pixel. Shut, its layer
         // sits a screen below, where it gets no touches; opening it changes only what is drawn
         Box(Modifier.fillMaxSize().testTag("drawer").then(preview).graphicsLayer { translationY = (1f - drawer.progress) * size.height; alpha = (drawer.progress * 2.5f).coerceAtMost(1f) }) {
-                Drawer(all.filter { key(it) !in hidden }, apps, look, p, radius, drawer, drag, pinned = { key(it) in pins }, onPin = togglePin) { drawer.to(0f) }
+                Drawer(all.filter { key(it) !in hidden }, apps, look, p, radius, drawer, drag, pinned = { key(it) in pins }, onPin = togglePin, club = if (club != null) ({ drawer.to(0f); clubOpen = true }) else null, place = { drawer.to(0f); placeOpen = true }) { drawer.to(0f) }
             }
         // while an app is carried: the Remove zone across the top, and the app itself under the finger
         if (drag.dragging) {
@@ -595,9 +600,11 @@ fun Home(apps: LauncherApps) {
         Box(Modifier.offset { menuAt }.size(1.dp)) {
         androidx.compose.material3.DropdownMenu(homeMenu, { homeMenu = false }, containerColor = p.raised,
             shape = RoundedCornerShape((10 * look.world.round).dp), border = androidx.compose.foundation.BorderStroke(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f))) {
-            for ((label, act) in listOf<Pair<String, () -> Unit>>(
+            for ((label, act) in listOfNotNull<Pair<String, () -> Unit>>(
                 "Looks" to { picker = true },
                 "Widgets" to { widgetPicker = true },
+                if (club != null) "Café club" to { clubOpen = true } else null, // once the laptop's club has synced
+                "The cat's place" to { placeOpen = true },
                 "Home settings" to { settings = true }, // pairing, dots, rotation and the rest live there, as on the Pixel
             )) androidx.compose.material3.DropdownMenuItem(text = { Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { homeMenu = false; act() })
         }
@@ -608,6 +615,23 @@ fun Home(apps: LauncherApps) {
                 rename = { n -> val nf = Folder(n, f.keys); savePins(pins.map { if (it == e) nf.entry() else it }); openFolder = nf.entry() },
                 takeOut = { a -> outOfFolder(a, f) }) { openFolder = null }
         } }
+        // the cat's place zooms out of the cat's corner, as the laptop's does out of the bar cat's
+        AnimatedVisibility(placeOpen, enter = androidx.compose.animation.scaleIn(tween(280), 0.08f, androidx.compose.ui.graphics.TransformOrigin(0.85f, 0.86f)) + fadeIn(tween(280)),
+            exit = androidx.compose.animation.scaleOut(tween(200), 0.08f, androidx.compose.ui.graphics.TransformOrigin(0.85f, 0.86f)) + fadeOut(tween(200))) {
+            CatPlace(look, p, skinId, club = if (club != null) ({ clubOpen = true }) else null) { placeOpen = false }
+        }
+        AnimatedVisibility(clubOpen && club != null, preview, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
+            club?.let { c -> ClubSheet(look, p, c) { id ->
+                // worn here and on the laptop: the wardrobe's own fields, through sync (a plain copy: the shiny is picked there)
+                skinId = id; prefs(ctx).edit().putString("skin", id).apply()
+                scope.launch {
+                    CatJs.open(ctx)?.let { js -> try {
+                        Sync.push(ctx, js, "wardrobe.json:equipped", org.json.JSONObject.quote(id)); Sync.push(ctx, js, "wardrobe.json:equippedShiny", "false")
+                    } catch (e: Exception) { android.util.Log.w("crema-sync", "push", e) } }
+                    club = ClubView.of(ctx)?.let { v -> if (v.equipped == id) v else ClubView(v.o.put("equipped", id)) } // offline: shown worn all the same
+                }
+            } }
+        }
         if (pairing) Pairing(look, p, radius) { ok -> pairing = false; if (ok) syncAsked.intValue++ }
         AnimatedVisibility(widgetPicker, preview, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
             WidgetPicker(look, p) { id ->
@@ -762,7 +786,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
 
 @Composable
 fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: Palette, radius: androidx.compose.ui.unit.Dp, motion: DrawerMotion, drag: DragState,
-           pinned: (LauncherActivityInfo) -> Boolean, onPin: (LauncherActivityInfo) -> Unit, close: () -> Unit) {
+           pinned: (LauncherActivityInfo) -> Boolean, onPin: (LauncherActivityInfo) -> Unit, club: (() -> Unit)? = null, place: (() -> Unit)? = null, close: () -> Unit) {
     var q by remember { mutableStateOf("") }
     // with a work profile, Personal and Work tabs as on the Pixel; a search looks through both
     val me = remember { android.os.Process.myUserHandle() }
@@ -852,7 +876,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
                     source = "drawer", onLifted = { keyboard?.hide(); focus.clearFocus(); motion.to(0f) }) { onPin(a) } // the search's keyboard goes too
                 }
             }
-            searchResults(ctx, q, people, look, p, radius) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
+            searchResults(ctx, q, people, look, p, radius, club?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, place?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
         }
         // the A-Z scroller on the right edge (Scroller.kt), for the whole list only: a search's hits are ranked, not A-Z
         if (q.isBlank()) FastScroller(grid, remember(list) { list.map { it.label.toString() } }, look, p, Modifier.align(Alignment.CenterEnd).offset(x = 16.dp)) { held = it }

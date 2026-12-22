@@ -60,6 +60,7 @@ object Sync {
         }
     }
     fun paired(ctx: Context) = prefs(ctx).contains("secret")
+    fun doc(ctx: Context): String? = docFile(ctx).takeIf { it.exists() }?.readText() // the merged state, as last pulled
 
     // the laptop's pairing code: {"u": base URL, "s": base64 of the 32-byte secret}. The phone's own doc starts empty, so
     // the first pull takes everything from the laptop before the phone writes anything

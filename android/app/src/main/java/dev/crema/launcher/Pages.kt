@@ -78,7 +78,7 @@ private fun DrawScope.paint(ls: List<Layer>, surface: Color) = scale(size.width 
     }
 }
 // CoffeeIcon: the outline in 2-unit strokes, or filled with its detail cut in the accent's ink
-private fun DrawScope.coffee(bl: Pair<String, String>, filled: Boolean, color: Color, cut: Color) = scale(size.width / 24f, pivot = Offset.Zero) {
+internal fun DrawScope.coffee(bl: Pair<String, String>, filled: Boolean, color: Color, cut: Color) = scale(size.width / 24f, pivot = Offset.Zero) {
     if (filled) drawPath(path(bl.first), color)
     drawPath(path(bl.first), color, style = Stroke(2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     drawPath(path(bl.second), if (filled) cut else color, style = Stroke(if (filled) 1.6f else 2f, cap = StrokeCap.Round, join = StrokeJoin.Round))

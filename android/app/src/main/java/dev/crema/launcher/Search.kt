@@ -84,7 +84,7 @@ object Search {
 
 // the sections under the apps in the drawer while a query is typed, full width, in the look's surfaces
 fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Pair<String, android.net.Uri>>, look: Look, p: Palette,
-                                radius: androidx.compose.ui.unit.Dp, askContacts: () -> Unit) {
+                                radius: androidx.compose.ui.unit.Dp, club: (() -> Unit)?, place: (() -> Unit)?, askContacts: () -> Unit) {
     if (q.isBlank()) return
     val shape = RoundedCornerShape(radius)
     // a group is one rounded container, its rows split by hairlines, as in Home settings; one grid item, so the
@@ -110,6 +110,14 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Pair<Strin
     }
     val ink = p.ink
     // apps come first (the grid above), then Settings, contacts and the web, as on the Pixel
+    // crema's own: the café club, once the laptop's has synced
+    val t = q.trim().lowercase()
+    if (club != null && t.length >= 2 && listOf("café club", "cafe club", "club").any { it.startsWith(t) || t.startsWith(it) })
+        group("crema", listOf(Hit("search-club", "Café club", "Level, collection and achievements", {
+            androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, club)))
+    if (place != null && t.length >= 2 && listOf("the cat's place", "cat's place", "cat place", "cat").any { it.startsWith(t) || t.startsWith(it) })
+        group("crema", listOf(Hit("search-place", "The cat's place", "Treats, the laser dot and a pet", {
+            androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, place)))
     val pages = Search.settings(q)
     if (pages.isNotEmpty()) group("Settings", pages.map { (label, action) ->
         Hit("setting-$label", label, null, { SettingsMark(ink) }) { runCatching { ctx.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } })

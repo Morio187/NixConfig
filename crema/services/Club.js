@@ -187,6 +187,21 @@ for (const [v, a, b, c] of [["bird", "Little tweeter", "Birdman", "Free bird"], 
 
 const achById = {};
 ach.forEach(a => achById[a.id] = a);
+// everything the achievements count, from club.json (a) and the wardrobe (w: opened, count, earned, worn, shinies,
+// accs). Club.qml and the phone (android/tools/cat-bridge.js) both build it here. owns: S.ownCounts plus maxDup;
+// sets: the sets complete; best: the counter game's best (laptop only, 0 on the phone); slots, accessories: Skins.js's
+function statsOf(a, w, owns, sets, best, slots, accessories) {
+    const s = Object.assign({}, a.stats, owns);
+    return Object.assign(s, {
+        opened: w.opened, count: w.count, earned: w.earned, worn: w.worn.length,
+        shinies: Object.keys(w.shinies).length, accs: w.accs.length,
+        catLevel: levelOf(a.catXp, catNeed), level: levelOf(a.xp, need), best, sets, themes: a.themes.length,
+        deskHours: Math.floor((a.stats.deskMin ?? 0) / 60), birthday: a.birthday ? 1 : 0, ach: a.told.length,
+        letters: a.letters.length, furniture: a.furniture.length, stars: a.stars, kinds: Object.keys(a.regulars).length,
+        second: a.second ? 1 : 0, named: a.catName ? 1 : 0, giftKinds: Object.keys(a.gifts).length
+    }, ...visitors.map(v => ({ ["v-" + v.id]: a.regulars[v.id] ?? 0 })),
+        ...slots.map(sl => ({ ["ac-" + sl.id]: accessories.every(x => x.slot !== sl.id || w.accs.includes(x.id)) ? 1 : 0 })));
+}
 const progress = (a, s) => Math.min(a.n, s[a.key] ?? 0);
 const earned = (a, s) => (s[a.key] ?? 0) >= a.n;
 

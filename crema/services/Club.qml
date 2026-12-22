@@ -82,17 +82,10 @@ Singleton {
         const o = Svc.Wardrobe.owned;
         return Object.assign({ maxDup: Math.max(0, ...Object.values(o)) }, S.ownCounts(o));
     }
-    readonly property var stats: {
-        const w = Svc.Wardrobe, s = Object.assign({}, a.stats, owns);
-        return Object.assign(s, {
-            opened: w.opened, count: w.count, earned: w.earned, worn: w.worn.length,
-            shinies: Object.keys(w.shinies).length, accs: w.accs.length,
-            catLevel, level, best: Svc.Live.best, sets: done.length, themes: a.themes.length,
-            deskHours: Math.floor((a.stats.deskMin ?? 0) / 60), birthday: a.birthday ? 1 : 0, ach: a.told.length,
-            letters: a.letters.length, furniture: a.furniture.length, stars: a.stars, kinds: Object.keys(a.regulars).length,
-            second: a.second ? 1 : 0, named: a.catName ? 1 : 0, giftKinds
-        }, ...C.visitors.map(v => ({ ["v-" + v.id]: a.regulars[v.id] ?? 0 })),
-            ...S.slots.map(sl => ({ ["ac-" + sl.id]: S.accessories.every(x => x.slot !== sl.id || w.accs.includes(x.id)) ? 1 : 0 })));
+    readonly property var stats: { // the rules' own (Club.js statsOf, shared with the phone)
+        const w = Svc.Wardrobe;
+        return C.statsOf(a, { opened: w.opened, count: w.count, earned: w.earned, worn: w.worn, shinies: w.shinies, accs: w.accs },
+            owns, done.length, Svc.Live.best, S.slots, S.accessories);
     }
     // nothing pays out before club.json and wardrobe.json are read: against the defaults it would pay again.
     // Nor while either would not parse: the defaults would pay again into the file that still saves.

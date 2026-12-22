@@ -82,9 +82,9 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Feature | Proof | Notes |
 |---|---|---|
 | The café cat on the dock (laptop's own moves and skins) | seen (emu) | idle moves, boop, stroke and purr, breath |
-| The cat's place | not built | |
+| The cat's place | partial (emu) | home's long-press menu or the drawer's search ("cat"): the room for a portrait screen (wall, window on the real sky by day or night and weather, storm flashes, floor, mouse hole, sun patch by the hour, the season's rug), the cat on its rug (idle moves without the bar-only ones, boop, pet), a held finger for the laser dot it chases and pounces on, the Treat sign (the skin's own treat), Café club and Close; it zooms out of the cat's corner. Not yet: furniture and toys to fling, the toy basket, lamp, post, visitors, the second cat, gifts, leaves and drops; and nothing it does is counted (club.json's stats are one synced field: counting needs counters first) |
 | 52 looks with their worlds | seen (emu) | palettes, faces, shapes, words in the glance |
-| Club, wardrobe, tins, quests | not built | |
+| Club, wardrobe, tins, quests | partial (emu) | home's long-press menu (Café club) and the drawer's search open the Café club: profile (level, title, XP, beans, tins, the cat's level and mood), the collection by tier (a tap wears the skin here and on the laptop, through sync) and the achievements with progress, all computed by the laptop's Club.js and Skins.js (statsOf is shared). Buying and opening tins, trade, sell, roast, wish, accessories, sets, quests, letters, gifts, themes and the back room: still the laptop's |
 | Launcher signs (sums, conversions, settings by name) | not built | |
 | Sounds | partial | only the purr is wired |
 | Sync with the laptop (E2E) | seen (emu) | the look and skin both ways, the cat's name from the laptop; 555 ms laptop → phone on the live server |

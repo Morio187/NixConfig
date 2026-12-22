@@ -38,6 +38,18 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 |---|---|---|---|
 | Home settings → Pair with the laptop, no camera allowed; Back; allow it, open again; paste a wrong code, a code naming an HTTP server, a good code | the sheet asks for the camera and keeps the paste field; Back closes it; allowed, the viewfinder shows (or, with no camera to open, a note says so); the wrong code and the HTTP one are refused with a line; the good one pairs and the sheet closes (`pairingScansOrTakesAPastedCode`, a dead `.invalid` server: nothing leaves the emulator) | pass | — |
 
+## Café club
+
+| Interaction | Expected | Emulator | Pixel |
+|---|---|---|---|
+| With the laptop's club synced: home's long-press → Café club; Collection, tap a skin; Achievements; Back; then the drawer's search "club" | the club opens on the profile with the synced level, beans (a counter's total), tins and the cat's name; the collection shows the owned skins drawn as cats, by tier; a tap wears the skin (and, paired, sends it to the laptop); Back closes the club; the search row opens it too. Page 1 is unchanged; unsynced, neither entry shows (`clubShowsTheLaptopsAndWearsASkin`, a made-up doc) | pass | — |
+
+## The cat's place
+
+| Interaction | Expected | Emulator | Pixel |
+|---|---|---|---|
+| Home's long-press → The cat's place; Treat; hold the floor and move; Close; the drawer's search "cat"; Back | the room opens with the cat on its rug and the window's sky; the treat drops and the cat runs to it and eats it; a red dot follows the finger and the cat chases it; Close and Back zoom it shut; the search row opens it with the keyboard put away (`catsPlaceOpensPlaysAndCloses`, shots place, place-treat, place-laser) | pass | — |
+
 ## Widgets
 
 | Interaction | Expected | Emulator | Pixel |

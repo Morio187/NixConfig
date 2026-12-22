@@ -42,8 +42,8 @@ function wrap(file, name) {
     const names = [...src.matchAll(/^(?:const|let|var|function)\s+([A-Za-z_$][\w$]*)/gm)].map(m => m[1]);
     return `var ${name} = (function () {\n${src}\nreturn { ${names.join(", ")} };\n})();\n`;
 }
-// and the sync's merge (crema/sync/merge.js, the laptop's own), as Merge
-const bundle = wrap("modules/bar/CatMoves.js", "M") + wrap("modules/bar/Skins.js", "S") + wrap("sync/merge.js", "Merge")
+// the café club's rules (services/Club.js, as C) and the sync's merge (crema/sync/merge.js, the laptop's own), as Merge
+const bundle = wrap("modules/bar/CatMoves.js", "M") + wrap("modules/bar/Skins.js", "S") + wrap("services/Club.js", "C") + wrap("sync/merge.js", "Merge")
     + fs.readFileSync(path.join(__dirname, "cat-bridge.js"), "utf8");
 fs.writeFileSync(path.join(__dirname, "../app/src/main/assets/cat.js"), bundle);
 // fixtures for the Kotlin copy of the per-frame geometry (CatGeometry.kt), checked by its unit test

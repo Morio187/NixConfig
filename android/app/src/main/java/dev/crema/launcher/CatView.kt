@@ -189,7 +189,7 @@ private fun kotlinx.coroutines.CoroutineScope.launchPlay(rig: CatRig, j: CatJs, 
     rig.play(m.getJSONArray("s")) { JSONArray(j.call("catGo", rig["bx"].toDouble(), 0, "trot")) }
 }
 
-private fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, breath: Float) {
+internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, breath: Float) {
     val fur = color(lk.optString("fur"))!!
     val shade = color(lk.optString("shade"))!!
     val inner = color(lk.optString("inner"))
@@ -253,7 +253,7 @@ private fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, bre
 }
 
 // a prop, centred on its x, y: flipped by f, then turned and scaled round its origin, as the laptop's Prop
-private fun DrawScope.drawProp(l: JSONArray?, x: Float, y: Float, r: Float, s: Float, f: Float, o: Float) {
+internal fun DrawScope.drawProp(l: JSONArray?, x: Float, y: Float, r: Float, s: Float, f: Float, o: Float) {
     if (l == null || o <= 0f) return
     translate(x, y) { rotate(r, pivot = Offset.Zero) { scale(s * f, s, pivot = Offset.Zero) { for (i in 0 until l.length()) layer(l.getJSONObject(i), o) } } }
 }
@@ -337,5 +337,32 @@ private fun DrawScope.drawHead(r: CatRig, lk: JSONObject, ear: JSONObject, marks
             fill(e.shine, Color.White)
             marks(marks.optJSONArray("top"))
         }
+    }
+}
+
+// a skin at rest, still, for the club's collection: the home cat's rest pose and the skin's look from Skins.js
+private val skinLooks = object : LinkedHashMap<String, JSONObject>(64, 0.75f, true) {
+    override fun removeEldestEntry(e: MutableMap.MutableEntry<String, JSONObject>?) = size > 160
+}
+@Composable
+fun SkinPreview(skinId: String, shiny: Boolean, shadow: Color, modifier: Modifier = Modifier) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val kept = remember { ctx.getSharedPreferences("crema-cat", android.content.Context.MODE_PRIVATE) }
+    val rig = remember { CatRig(scope).also { r -> kept.getString("rest", null)?.let { r.init(it) } } }
+    val key = "$skinId:$shiny"
+    var look by remember(key) { mutableStateOf(synchronized(skinLooks) { skinLooks[key] }) }
+    LaunchedEffect(key) {
+        if (look != null) return@LaunchedEffect
+        val j = CatJs.open(ctx) ?: return@LaunchedEffect
+        if (kept.getString("rest", null) == null) rig.init(j.call("catRest"))
+        val l = JSONObject(j.call("catLook", skinId, shiny))
+        synchronized(skinLooks) { skinLooks[key] = l }
+        look = l
+    }
+    Canvas(modifier) {
+        val lk = look ?: return@Canvas
+        val k = size.width / 30f
+        scale(k, k, pivot = Offset.Zero) { try { drawCat(rig, lk, shadow, 0f) } catch (e: Exception) { android.util.Log.e("crema-cat", "preview", e) } }
     }
 }

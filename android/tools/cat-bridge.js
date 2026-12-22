@@ -62,3 +62,45 @@ function syncValues(doc, idsJson) {
     });
     return JSON.stringify(out);
 }
+
+// ---- the café club, read from the synced doc (club.json and wardrobe.json as the laptop keeps them) ----
+// a file's keys as the laptop's file has them: fields, and counters as their totals (merge.js)
+function fileOf(d, f) {
+    var o = {};
+    Object.keys(d.fields).forEach(function (id) { if (id.indexOf(f + ":") === 0) o[id.slice(f.length + 1)] = d.fields[id].v; });
+    Object.keys(d.counters).forEach(function (id) { if (id.indexOf(f + ":") === 0) o[id.slice(f.length + 1)] = Merge.total(d, id); });
+    return o;
+}
+// what the club sheet shows; null until the laptop's club has synced. The rules are Club.js and Skins.js, as on the laptop
+function clubView(doc) {
+    var d = JSON.parse(doc), a = fileOf(d, "club.json"), wj = fileOf(d, "wardrobe.json");
+    if (typeof a.xp !== "number" || !a.stats || !wj.owned) return "null";
+    var w = { opened: wj.opened || 0, count: Object.keys(wj.owned).filter(function (id) { return S.byId[id]; }).length, earned: wj.earned || 0,
+        worn: wj.worn || [], shinies: wj.shinies || {}, accs: wj.accs || [] };
+    var owns = Object.assign({ maxDup: Math.max.apply(null, [0].concat(Object.values(wj.owned))) }, S.ownCounts(wj.owned));
+    var sets = S.sets.filter(function (st) { return st.skins.every(function (id) { return wj.owned[id]; }); }).length;
+    var st = C.statsOf(a, w, owns, sets, 0, S.slots, S.accessories); // the counter game's best is the laptop's alone
+    var L = C.levelOf(a.xp, C.need), cL = C.levelOf(a.catXp, C.catNeed);
+    var told = a.told || [];
+    return JSON.stringify({
+        level: L, frac: (a.xp - C.need(L)) / (C.need(L + 1) - C.need(L)), toNext: C.need(L + 1) - a.xp,
+        title: C.titleAt(L) + ((st.cRenown || 0) >= 100 ? " · Café legend" : "") + (a.stars ? " " + "★".repeat(a.stars) : ""),
+        catName: a.catName || "", catLevel: cL, catFrac: (a.catXp - C.catNeed(cL)) / (C.catNeed(cL + 1) - C.catNeed(cL)), mood: C.moodOf(a.mood || 0),
+        beans: Math.floor(wj.beans || 0), tins: wj.tins || 0, opened: w.opened, count: w.count, all: S.list.length,
+        equipped: S.byId[wj.equipped] ? wj.equipped : "house",
+        tiers: S.tiers.concat([S.tierOf.unique]).map(function (t) { return { id: t.id, name: t.name, c: t.c }; }),
+        skins: S.list.filter(function (s) { return wj.owned[s.id]; }).map(function (s) {
+            return { id: s.id, name: s.name, tier: s.tier, n: wj.owned[s.id], shiny: (wj.shinies || {})[s.id] || 0 };
+        }),
+        ach: C.ach.map(function (x) { return { id: x.id, name: x.name, desc: x.desc, n: x.n, at: C.progress(x, st), done: told.indexOf(x.id) >= 0 }; })
+    });
+}
+
+// ---- the cat's place (CatPlace.qml): what the room cat does once it reaches a thing ----
+function catMouth(dir) { return String(M.mouthX(dir)); } // the sandbox hands back strings only
+function treatOf(id) { var s = S.byId[id]; return (s && s.treat) || "fish"; }
+function placeTreat() {
+    var chew = M.R(3, [{ d: 120, mouth: 0.5 }, { d: 120, mouth: 0 }]);
+    return JSON.stringify([{ d: 200, hy: 1.5, lookY: 1, eyes: "half" }].concat(chew, [{ d: 200, hy: 0, lookY: 0, eyes: "happy", h: 400 }], M.heart("p1")));
+}
+function placePounce(dir, wig) { return JSON.stringify((wig ? M.wig(0) : []).concat(M.pounce(dir * 3))); }
