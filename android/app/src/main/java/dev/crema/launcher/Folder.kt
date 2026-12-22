@@ -59,7 +59,7 @@ data class Folder(val name: String, val keys: List<String>) {
 @Composable
 fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palette, open: () -> Unit) {
     val shape = RoundedCornerShape((14 * look.world.round).dp)
-    Column(Modifier.combinedClickable(onClick = open, onLongClick = open), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.testTag("folder-tile").combinedClickable(onClick = open, onLongClick = open), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(52.dp).background(p.sunken, shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), shape).padding(5.dp)) {
             apps.take(4).forEachIndexed { i, a ->
                 // each mini icon under its own key: glyph() remembers, and a folder's apps change (the crash was this)
@@ -83,9 +83,13 @@ fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherA
     val shape = RoundedCornerShape((18 * look.world.round).dp)
     Box(Modifier.fillMaxSize().background(p.surface.copy(alpha = 0.55f)).combinedClickableNoRipple(close), contentAlignment = Alignment.Center) {
         Column(Modifier.fillMaxWidth(0.86f).background(p.raised, shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), shape).padding(18.dp)) {
+            val focus = androidx.compose.ui.platform.LocalFocusManager.current
+            // Done puts the keyboard away and leaves the name as typed
             BasicTextField(name, { name = it; if (it.isNotBlank()) rename(it.trim()) }, singleLine = true,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { focus.clearFocus() }),
                 textStyle = TextStyle(color = p.ink, fontFamily = look.world.display, fontSize = 22.sp, textAlign = TextAlign.Center),
-                cursorBrush = SolidColor(p.accent), modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp))
+                cursorBrush = SolidColor(p.accent), modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp).testTag("folder-name"))
             LazyVerticalGrid(GridCells.Fixed(4), verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.testTag("folder")) {
                 items(apps, key = { it.componentName.flattenToString() + "#" + it.user.hashCode() }) { a ->
                     Tile(a, launcher, look, p, label = true, pinned = true, extra = listOf("Take out of folder" to { takeOut(a) })) {}

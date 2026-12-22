@@ -22,7 +22,7 @@ class DragState {
         private set
     var finger by mutableStateOf(Offset.Zero)
         private set
-    // "home:<entry>", "dock:<i>", "grid:<i>", "cell:<p>:<i>", "remove": bounds. A plain map, not state: every tile writes
+    // "home:<place>|<entry>", "dock:<i>", "grid:<i>", "cell:<p>:<i>", "remove": bounds. A plain map, not state: every tile writes
     // its place on every layout, which is every frame of a page swipe, and only a drop reads them
     val targets = HashMap<String, Rect>()
     val dragging get() = key != null
@@ -39,7 +39,8 @@ class DragState {
     fun end(): Pair<String, String?>? { // (what, the target under the finger) — then idle again
         val k = key ?: return null
         // the smallest target under the finger wins: a cell before the page area around it
-        val t = targets.entries.filter { (name, r) -> r.contains(finger) && name != "home:$k" }.minByOrNull { it.value.width * it.value.height }?.key
+        val under = targets.entries.filter { (name, r) -> r.contains(finger) && !(name.startsWith("home:") && name.endsWith("|$k")) }
+        val t = under.minByOrNull { it.value.width * it.value.height }?.key
         key = null
         return k to t
     }

@@ -35,6 +35,16 @@ class InteractionTest {
     }
     @After fun stop() { scenario.close(); Widgets.save(ctx, emptyList()) }
 
+    // a fresh home: until the old one's window is gone, every lookup would find two and a tap could go to the dying one
+    private fun relaunch() {
+        scenario.close(); scenario = ActivityScenario.launch(HomeActivity::class.java)
+        rule.waitUntil(10000) { rule.onAllNodes(hasTestTag("home"), true).fetchSemanticsNodes().size == 1 }
+        // ActivityScenario starts it through a see-through activity of the test package (its own uid): until that is
+        // gone, a tap over it is refused or lost
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).wait(androidx.test.uiautomator.Until.gone(androidx.test.uiautomator.By.pkg("dev.crema.launcher.test")), 5000)
+        rule.waitForIdle()
+    }
+
     private fun node(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true)
     private fun offset(tag: String) = node(tag).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
     private fun canScroll(tag: String) = node(tag).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].maxValue() > 0f
@@ -158,7 +168,7 @@ class InteractionTest {
         assertTrue("bound", mgr.bindAppWidgetIdIfAllowed(id, info.provider))
         Widgets.save(ctx, listOf(Widgets.Spec(id, 0, 2, 2)))
         ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("pages", "").commit()
-        scenario.close(); scenario = ActivityScenario.launch(HomeActivity::class.java); rule.waitForIdle()
+        relaunch()
         node("pager").performTouchInput { swipeLeft(startX = right * 0.8f, endX = left + width * 0.15f) }
         rule.waitForIdle()
         node("widget-$id").assertIsDisplayed()
@@ -381,7 +391,7 @@ class InteractionTest {
         org.junit.Assume.assumeTrue("needs tools/fakeapps.sh", fakes.size >= 6)
         val k = fakes.map { it.componentName.flattenToString() + "#" + it.user.hashCode() }
         fun dock() = prefs.getString("dock", "")!!.split("\n").filter { it.isNotEmpty() }
-        fun relaunch(d: List<String>) { prefs.edit().putString("dock", d.joinToString("\n")).commit(); scenario.close(); scenario = ActivityScenario.launch(HomeActivity::class.java); rule.waitForIdle() }
+        fun relaunch(d: List<String>) { prefs.edit().putString("dock", d.joinToString("\n")).commit(); relaunch() }
         fun inDrawer(i: Int) = rule.onAllNodes(hasText(fakes[i].label.toString()) and hasAnyAncestor(hasTestTag("drawer-grid")), true).onFirst()
         try {
             relaunch(k.take(3))
@@ -453,7 +463,7 @@ class InteractionTest {
         val row = listOf("com.google.android.apps.maps", "com.google.android.gm", "com.google.android.calendar", "com.google.android.youtube", "com.google.android.deskclock").mapNotNull(::k)
         fun relaunch(pins: List<String>) {
             prefs.edit().putString("pins", pins.joinToString("\n")).putString("dock", dock.joinToString("\n")).commit()
-            scenario.close(); scenario = ActivityScenario.launch(HomeActivity::class.java); rule.waitForIdle()
+            relaunch()
         }
         try {
             relaunch(row.takeLast(2))
@@ -466,6 +476,75 @@ class InteractionTest {
             shot("home-full")
         } finally {
             prefs.edit().putString("pins", pinsBefore).putString("dock", dockBefore).commit()
+        }
+    }
+
+    // a carry let go on the left edge of a place, not its middle: a move, not a folder
+    private fun carryToEdge(from: SemanticsNodeInteraction, to: String) {
+        from.performTouchInput { down(center) }
+        rule.waitUntil(5000) { rule.onAllNodes(hasText("App info"), true).fetchSemanticsNodes().isNotEmpty() }
+        from.performTouchInput { moveBy(Offset(0f, -40f)) }
+        rule.waitForIdle()
+        val r = node(to).fetchSemanticsNode().boundsInRoot
+        val dst = Offset(r.left + r.width * 0.08f, r.center.y)
+        val at = from.fetchSemanticsNode().positionInRoot
+        from.performTouchInput { repeat(8) { moveTo(Offset(center.x + (dst.x - at.x - center.x) * (it + 1) / 8f, center.y - 40f + (dst.y - at.y - center.y + 40f) * (it + 1) / 8f)) }; up() }
+        rule.waitForIdle()
+    }
+
+    // a real hold on a tile until its menu shows, then let go: the menu stays (performTouchInput's longClick sends its
+    // events together, so no time would pass for the hold)
+    private fun hold(n: SemanticsNodeInteraction) {
+        n.performTouchInput { down(center) }
+        rule.waitUntil(5000) { rule.onAllNodes(hasText("App info"), true).fetchSemanticsNodes().isNotEmpty() }
+        n.performTouchInput { up() }
+        rule.waitForIdle()
+    }
+
+    // folders as the Pixel's: open, rename with the keyboard, take an app out from its menu, back closes; an app dropped
+    // on the middle of another makes a folder of the two, on the edge of a place it moves there
+    @Test fun foldersOpenRenameTakeOutAndMerge() {
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        val pinsBefore = prefs.getString("pins", null); val pagesBefore = prefs.getString("pages", null)
+        val la = ctx.getSystemService(android.content.pm.LauncherApps::class.java)
+        val mine = la.getActivityList(null, android.os.Process.myUserHandle())
+        fun k(pkg: String) = mine.first { it.componentName.packageName == pkg }.let { it.componentName.flattenToString() + "#" + it.user.hashCode() }
+        val maps = k("com.google.android.apps.maps"); val gmail = k("com.google.android.gm"); val cal = k("com.google.android.calendar"); val yt = k("com.google.android.youtube")
+        fun pins() = prefs.getString("pins", "")!!.split("\n").filter { it.isNotEmpty() }
+        try {
+            // the app pages rebuilt from scratch: a folder left on one by an earlier run would be a second "folder-tile"
+            prefs.edit().putString("pins", listOf(Folder("", listOf(maps, gmail, cal)).entry(), yt).joinToString("\n")).remove("pages").commit()
+            relaunch()
+            rule.onNode(hasTestTag("folder-tile") and hasAnyAncestor(hasTestTag("grid:0")), true).performClick()
+            rule.waitForIdle()
+            node("folder").assertExists()
+            node("folder-name").performTextReplacement("Daily")
+            node("folder-name").performImeAction() // Done: the keyboard goes
+            rule.waitForIdle()
+            assertEquals("Daily", Folder.of(pins()[0])!!.name)
+            shot("folder-open")
+            hold(rule.onNode(hasText("Calendar") and hasAnyAncestor(hasTestTag("folder")), true))
+            rule.onNode(hasText("Take out of folder"), true).performClick()
+            rule.waitForIdle()
+            assertEquals(listOf(maps, gmail), Folder.of(pins()[0])!!.keys)
+            assertTrue("taken out onto home", cal in pins())
+            UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
+            rule.waitForIdle()
+            node("folder").assertDoesNotExist()
+            node("home").assertExists()
+            // pins now: the folder, Calendar, YouTube. Calendar on the folder's edge: a move, the folder keeps its two
+            carryToEdge(node("grid:${pins().indexOf(cal)}"), "grid:0")
+            assertEquals(cal, pins()[0])
+            assertEquals(3, pins().size)
+            assertEquals(listOf(maps, gmail), Folder.of(pins()[1])!!.keys)
+            // Calendar onto YouTube's middle: a new folder of the two
+            carry(node("grid:0"), "grid:${pins().indexOf(yt)}")
+            val merged = pins().mapNotNull { Folder.of(it) }.firstOrNull { cal in it.keys && yt in it.keys }
+            assertTrue("a folder of the two", merged != null)
+            assertEquals(2, pins().size)
+            shot("folders")
+        } finally {
+            prefs.edit().putString("pins", pinsBefore).putString("pages", pagesBefore).commit()
         }
     }
 

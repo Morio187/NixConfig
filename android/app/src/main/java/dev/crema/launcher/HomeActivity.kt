@@ -300,7 +300,7 @@ fun Home(apps: LauncherApps) {
         when {
             t == "remove" -> {}
             t != null && t.startsWith("home:") && isApp -> { // onto an entry: into its folder, or a new folder of the two
-                val target = t.removePrefix("home:")
+                val target = t.substringAfter("|")
                 val merged = Folder.of(target)?.let { Folder(it.name, (it.keys - k) + k).entry() } ?: Folder("", listOf(target, k)).entry()
                 p1.replaceAll { if (it == target) merged else it }
                 pg.forEach { l -> l.replaceAll { if (it == target) merged else it } }
@@ -382,8 +382,9 @@ fun Home(apps: LauncherApps) {
             val cell = @Composable { e: String, target: String, source: String ->
                 val f = Folder.of(e)
                 // each cell is a drop target: onto it (a folder) and its place (a move)
-                androidx.compose.runtime.DisposableEffect(e, target) { onDispose { drag.targets.remove("home:$e"); drag.targets.remove(target) } }
-                Box(Modifier.onGloballyPositioned { val r = it.boundsInWindow(); drag.targets["home:$e"] = r; drag.targets[target] = r }) {
+                androidx.compose.runtime.DisposableEffect(e, target) { onDispose { drag.targets.remove("home:$target|$e"); drag.targets.remove(target) } }
+                // the middle of an entry makes or fills a folder, its edges move the carried app to this place (as the Pixel's)
+                Box(Modifier.testTag(target).onGloballyPositioned { val r = it.boundsInWindow(); drag.targets["home:$target|$e"] = r.deflate(r.width * 0.2f); drag.targets[target] = r }) {
                     if (f != null) FolderTile(f, f.keys.mapNotNull(app), look, p) { openFolder = e }
                     else app(e)?.let { a ->
                         Tile(a, apps, look, p, label = true, pinned = true, drag = drag, dragKey = e, source = source,
@@ -407,14 +408,15 @@ fun Home(apps: LauncherApps) {
                             val w = maxWidth / 5
                             Row(Modifier.background(p.glass, RoundedCornerShape(radius)).border((look.world.border).dp, p.inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius))
                                 .padding(vertical = 12.dp, horizontal = 6.dp).testTag("curated")) {
-                                entries.forEachIndexed { i, e -> Box(Modifier.width(w), contentAlignment = Alignment.TopCenter) { cell(e, "grid:$i", "home") } }
+                                // keyed by place and entry: an entry that shifts gets a fresh node that reports its place again
+                                entries.forEachIndexed { i, e -> androidx.compose.runtime.key(i, e) { Box(Modifier.width(w), contentAlignment = Alignment.TopCenter) { cell(e, "grid:$i", "home") } } }
                             }
                         }
                     else
                         LazyVerticalGrid(GridCells.Fixed(5), verticalArrangement = Arrangement.spacedBy(14.dp),
                             modifier = Modifier.background(p.glass, RoundedCornerShape(radius)).border((look.world.border).dp, p.inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(vertical = 12.dp)) {
                             // by index: the same app may sit on home twice (the Pixel Launcher allows it), and duplicate keys crash a grid
-                            itemsIndexed(entries) { i, e -> cell(e, "grid:$i", "home") }
+                            itemsIndexed(entries, key = { i, e -> "$i\t$e" }) { i, e -> cell(e, "grid:$i", "home") } // place + entry: unique, and fresh when shifted
                         }
                 } else Column(Modifier.fillMaxSize().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     // this page's widgets, each its own number of grid cells, wrapping as the Pixel Launcher's do
