@@ -10,6 +10,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -98,5 +99,12 @@ class WallpaperTest {
         rule.waitForIdle()
         assertEquals("back on page 1", 0f, WallMotion.x, 0.001f)
         dumped("mLastWallpaperX")?.let { assertEquals(0f, it, 0.01f) }
+    }
+
+    // a photo that can't be read ends in "Couldn't open that photo", not a crash (the review, 2026-12-22)
+    @Test fun anUnreadablePhotoIsNoCrash() {
+        val junk = java.io.File(ctx.cacheDir, "not-a-photo.jpg").apply { writeBytes(ByteArray(4096) { (it * 31).toByte() }) }
+        try { assertNull(kotlinx.coroutines.runBlocking { decode(ctx, android.net.Uri.fromFile(junk), androidx.compose.ui.unit.IntSize(1080, 2400)) }) }
+        finally { junk.delete() }
     }
 }

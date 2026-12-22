@@ -70,9 +70,13 @@ internal object LayoutFile {
     // the user's words for what a restore brought back
     private val names = mapOf("pins" to "page 1", "pages" to "app pages", "dock" to "dock", "widgets" to "widgets",
         "columns" to "grid", "hidden" to "hidden apps", "look" to "look")
-    fun said(p: Parsed): String =
-        (if (p.values.isEmpty()) "Nothing to restore in that file" else "Restored " + p.values.keys.joinToString(", ") { names[it]!! }) +
-            (if (p.skipped.isEmpty()) "" else "; left out, not valid: " + p.skipped.joinToString(", ") { names[it]!! })
+    // lost: the file's widgets that couldn't come back (their ids belong to another phone or an earlier install)
+    fun said(p: Parsed, lost: Int = 0): String {
+        val back = p.values.keys.filter { it != "widgets" || lost < (p.values["widgets"] as? List<*>)?.size ?: 0 }
+        return (if (p.values.isEmpty()) "Nothing to restore in that file" else if (back.isEmpty()) "Nothing could be restored" else "Restored " + back.joinToString(", ") { names[it]!! }) +
+            (if (p.skipped.isEmpty()) "" else "; left out, not valid: " + p.skipped.joinToString(", ") { names[it]!! }) +
+            (if (lost == 0) "" else "; $lost widget${if (lost == 1) "" else "s"} couldn't come back")
+    }
 }
 
 // Back up, restore and reset home's layout (Home settings). The file goes where the user picks, through the system's
@@ -106,8 +110,10 @@ object LayoutBackup {
     }
 
     // the layout as the file had it; apps not installed keep their places as away entries, as home already keeps them.
-    // Widgets come back only where their id is still crema's (ids don't survive another phone or a reinstall)
-    internal fun apply(ctx: Context, parsed: LayoutFile.Parsed) {
+    // Widgets come back only where their id is still crema's (ids don't survive another phone or a reinstall); when
+    // none can, the widgets on home now stay. Returns how many of the file's widgets couldn't come back
+    internal fun apply(ctx: Context, parsed: LayoutFile.Parsed): Int {
+        var lost = 0
         val v = parsed.values
         val e = ctx.getSharedPreferences(NAME, Context.MODE_PRIVATE).edit()
         (v["pins"] as? List<*>)?.let { e.putString("pins", it.joinToString("\n")) }
@@ -119,13 +125,18 @@ object LayoutBackup {
         (v["widgets"] as? List<*>)?.let { w ->
             Widgets.init(ctx)
             val ours = Widgets.host.appWidgetIds.toSet()
-            val kept = w.mapNotNull { Widgets.Spec.of(it as String) }.filter { it.id in ours }
-            // the widgets on home now that the file doesn't place: let go, not left bound to nothing
-            Widgets.specs(ctx).filter { s -> kept.none { it.id == s.id } }.forEach { Widgets.host.deleteAppWidgetId(it.id) }
-            e.putString("widgets", kept.joinToString(",") { it.entry() })
+            val listed = w.mapNotNull { Widgets.Spec.of(it as String) }
+            val kept = listed.filter { it.id in ours }
+            lost = listed.size - kept.size
+            if (kept.isNotEmpty() || listed.isEmpty()) {
+                // the widgets on home now that the file doesn't place: let go, not left bound to nothing
+                Widgets.specs(ctx).filter { s -> kept.none { it.id == s.id } }.forEach { Widgets.host.deleteAppWidgetId(it.id) }
+                e.putString("widgets", kept.joinToString(",") { it.entry() })
+            }
         }
         e.commit() // before home relaunches and reads them
         appPagesState.value = null // home's pages live outside the activity: read again from prefs
+        return lost
     }
 
     // a fresh install's layout: page 1 bare, the dock and app pages made again from the apps, no widgets, a 4-wide grid,
@@ -160,9 +171,8 @@ fun LayoutBackupRows(look: Look, p: Palette, row: @Composable (label: String, su
             val parsed = try { withContext(Dispatchers.IO) { LayoutFile.parse(LayoutBackup.read(ctx, uri)) } }
                 catch (e: IllegalArgumentException) { LayoutBackup.said.value = 1 to (e.message ?: "That file isn't a crema layout"); return@launch }
                 catch (e: Exception) { android.util.Log.w("crema", "layout restore", e); LayoutBackup.said.value = 1 to "Couldn't read that file"; return@launch }
-            LayoutBackup.said.value = 1 to LayoutFile.said(parsed)
-            if (parsed.values.isEmpty()) return@launch
-            LayoutBackup.apply(ctx, parsed)
+            if (parsed.values.isEmpty()) { LayoutBackup.said.value = 1 to LayoutFile.said(parsed); return@launch }
+            LayoutBackup.said.value = 1 to LayoutFile.said(parsed, LayoutBackup.apply(ctx, parsed))
             (ctx as Activity).recreate() // every layout state is read again; the settings sheet stays open
         }
     }

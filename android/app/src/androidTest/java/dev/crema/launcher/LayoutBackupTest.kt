@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 // a backup round trip through a real file: back up, change the layout, restore, and page 1, the pages and the dock
@@ -38,6 +39,30 @@ class LayoutBackupTest {
                 is Set<*> -> e.putStringSet(k, v.map { it.toString() }.toSet())
             }
             e.commit()
+        }
+    }
+
+    // a file whose widgets are another phone's (or an earlier install's): the widgets on home now stay, and the message
+    // doesn't claim widgets came back (the review, 2026-12-22: all were deleted and "Restored widgets" was said)
+    @Test fun foreignWidgetsLeaveTheOnesOnHome() {
+        val keep = prefs.getString("widgets", null)
+        Widgets.init(ctx)
+        val mgr = android.appwidget.AppWidgetManager.getInstance(ctx)
+        val info = mgr.getInstalledProvidersForProfile(null).first { it.provider.className == TestListWidget::class.java.name }
+        val id = Widgets.host.allocateAppWidgetId()
+        try {
+            org.junit.Assume.assumeTrue("crema may bind widgets (interact.sh)", mgr.bindAppWidgetIdIfAllowed(id, info.provider))
+            Widgets.save(ctx, listOf(Widgets.Spec(id, 0, 2, 2)))
+            val foreign = Widgets.Spec(id + 100_000, 0, 2, 2).entry() // no such id here
+            val parsed = LayoutFile.parse("""{"app":"crema","version":1,"widgets":["$foreign"]}""")
+            val lost = LayoutBackup.apply(ctx, parsed)
+            assertEquals("the widget on home stays", listOf(id), Widgets.specs(ctx).map { it.id })
+            assertTrue("still bound", id in Widgets.host.appWidgetIds.toList())
+            val said = LayoutFile.said(parsed, lost)
+            assertTrue("no widgets claimed: $said", !said.startsWith("Restored") && "1 widget couldn't come back" in said)
+        } finally {
+            Widgets.host.deleteAppWidgetId(id)
+            prefs.edit().putString("widgets", keep).commit()
         }
     }
 }

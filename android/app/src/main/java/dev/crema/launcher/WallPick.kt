@@ -74,8 +74,9 @@ fun WallSheet(look: Look, dark: Boolean, close: () -> Unit) {
     val screen = LocalWindowInfo.current.containerSize
     var photo by remember { mutableStateOf<Bitmap?>(null) }
     var onlyLock by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf<String?>(null) } // a photo that couldn't be opened says so, not nothing
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) scope.launch { photo = decode(ctx, uri, screen) }
+        if (uri != null) scope.launch { photo = decode(ctx, uri, screen); note = if (photo == null) "Couldn't open that photo" else null }
     }
     fun choose(lock: Boolean) { onlyLock = lock; pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
     // back steps out of the crop first, then the sheet
@@ -94,8 +95,8 @@ fun WallSheet(look: Look, dark: Boolean, close: () -> Unit) {
         }
     LazyColumn(Modifier.fillMaxSize().testTag("wallpaper").background(Veil.of(p)).safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { Text("Wallpaper", color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(start = 6.dp, bottom = 8.dp)) }
-        item { row("Choose a photo", "For home, the lock screen or both", "wall-photo", onClick = { choose(false) }) }
-        item { row("Lock screen photo", "Only the lock screen: home keeps its wallpaper", "wall-lock", onClick = { choose(true) }) }
+        item { row("Choose a photo", note.takeIf { !onlyLock } ?: "For home, the lock screen or both", "wall-photo", onClick = { choose(false) }) }
+        item { row("Lock screen photo", note.takeIf { onlyLock } ?: "Only the lock screen: home keeps its wallpaper", "wall-lock", onClick = { choose(true) }) }
         item {
             row("Darken behind home", "${(WallDim.amount * 100).roundToInt()} %: icons and words stand out on a bright photo", "wall-dim") {
                 Slider(WallDim.amount, { WallDim.set(ctx, it) }, valueRange = 0f..0.5f, modifier = Modifier.testTag("wall-dim-slider"),
@@ -127,7 +128,7 @@ fun WallFollowsRow(look: Look, p: Palette) {
 
 // at most twice the size that covers the screen: room to zoom in, never a 200 MB decode of a 50 MP photo. ImageDecoder
 // turns it as the camera held it (EXIF)
-private suspend fun decode(ctx: Context, uri: Uri, screen: IntSize): Bitmap? = withContext(Dispatchers.IO) {
+internal suspend fun decode(ctx: Context, uri: Uri, screen: IntSize): Bitmap? = withContext(Dispatchers.IO) {
     try {
         ImageDecoder.decodeBitmap(ImageDecoder.createSource(ctx.contentResolver, uri)) { d, info, _ ->
             val w = info.size.width; val h = info.size.height
@@ -135,7 +136,8 @@ private suspend fun decode(ctx: Context, uri: Uri, screen: IntSize): Bitmap? = w
             d.setTargetSize(max(1, (w * s).roundToInt()), max(1, (h * s).roundToInt()))
             d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE // cropped and compressed after: a hardware bitmap can't be read back
         }
-    } catch (_: java.io.IOException) { null } // unreadable or gone: the sheet stays as it was
+    } catch (e: Exception) { android.util.Log.w("crema", "photo", e); null } // unreadable, gone or refused: the sheet says so
+    catch (e: OutOfMemoryError) { android.util.Log.w("crema", "photo", e); null } // the size is capped above; a broken header can still claim more
 }
 
 // where the photo sits: zoom over its cover size (1 fills the screen) and its shift from the middle, in px. Read only in
