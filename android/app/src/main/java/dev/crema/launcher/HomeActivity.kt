@@ -65,6 +65,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -90,6 +91,11 @@ class HomeActivity : ComponentActivity() {
     private fun picked(intent: android.content.Intent?) {
         intent?.getStringExtra("look")?.let { getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", it).apply(); lookAsked.value = it }
         intent?.removeExtra("look") // taken once
+        // debug builds only (the sync test): a pairing code by adb, as pasting it would do
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
+            intent?.getStringExtra("pair64")?.let { // base64, so the JSON survives adb's shell quoting
+                Sync.pair(this, String(java.util.Base64.getDecoder().decode(it))); intent.removeExtra("pair64"); syncAsked.intValue++
+            }
         // debug builds only (the proof shots): crema posts a notification to itself, so its own tile shows a dot
         if (intent?.getBooleanExtra("notify", false) == true && applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
             val nm = getSystemService(android.app.NotificationManager::class.java)
@@ -102,16 +108,41 @@ class HomeActivity : ComponentActivity() {
 
 private fun prefs(ctx: Context) = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
 private val lookAsked = mutableStateOf<String?>(null)
+private val syncAsked = androidx.compose.runtime.mutableIntStateOf(0) // a new pairing: pull now
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Home(apps: LauncherApps) {
     val ctx = LocalContext.current
     var lookId by remember { mutableStateOf(prefs(ctx).getString("look", "") ?: "") }
-    LaunchedEffect(lookAsked.value) { lookAsked.value?.let { lookId = it } }
     val look = remember(lookId) { Looks.byId(ctx, lookId) }
     val dark = isSystemInDarkTheme()
     val p = look.palette(dark)
+    var skinId by remember { mutableStateOf(prefs(ctx).getString("skin", "house")!!) }
+    var pairing by remember { mutableStateOf(false) }
+    // the sync: on every return to home, and while it shows whenever the server says the laptop wrote, the phone pulls
+    // and wears the laptop's look and cat skin
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(owner, syncAsked.intValue) {
+        owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            if (!Sync.paired(ctx)) return@repeatOnLifecycle
+            val js = CatJs.open(ctx) ?: return@repeatOnLifecycle
+            suspend fun wear() {
+                val v = try { Sync.pull(ctx, js) } catch (e: Exception) { android.util.Log.w("crema-sync", "pull", e); null } ?: return
+                v.optString("prefs.json:cafeTheme", null)?.let { if (it != lookId) { lookId = it; prefs(ctx).edit().putString("look", it).apply() } }
+                v.optString("wardrobe.json:equipped", null)?.let { if (it != skinId) { skinId = it; prefs(ctx).edit().putString("skin", it).apply() } }
+            }
+            wear()
+            val changes = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
+            val ws = Sync.listen(ctx) { changes.trySend(Unit) }
+            try { for (c in changes) wear() } finally { ws?.close(1000, null) }
+        }
+    }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    // the phone's own change goes to the laptop: the look picked here
+    fun pushLook(id: String) { if (Sync.paired(ctx)) scope.launch { CatJs.open(ctx)?.let { js -> try { Sync.push(ctx, js, "prefs.json:cafeTheme", org.json.JSONObject.quote(id)) } catch (e: Exception) { android.util.Log.w("crema-sync", "push", e) } } } }
+    // a look asked for by intent is a pick too; taken once, or a re-created home would pick it again
+    LaunchedEffect(lookAsked.value) { lookAsked.value?.let { lookId = it; pushLook(it); lookAsked.value = null } }
     // the look's wallpaper (tools/walls.js) behind home and lock, again when day turns to night
     LaunchedEffect(lookId, dark) { Walls.follow(ctx, look.id, dark) }
     // every launchable app in every profile (a work profile's carry its badge), kept current as apps come and go
@@ -149,7 +180,7 @@ fun Home(apps: LauncherApps) {
         val k = key(a)
         val rest = pins.filter { it != k }
         savePins(if (f != null) rest.map { if (it == f.entry()) Folder(f.name, f.keys + k).entry() else it }
-            else rest.toMutableList().apply { val at = pins.indexOf(k).coerceIn(0, size); add(at, Folder(folderName(ctx, a), listOf(k)).entry()) })
+            else rest.toMutableList().apply { val at = pins.indexOf(k).coerceIn(0, size); add(at, Folder("", listOf(k)).entry()) }) // unnamed: Folder.title names it after its apps
     }
     fun outOfFolder(a: LauncherActivityInfo, f: Folder) {
         val k = key(a)
@@ -209,7 +240,7 @@ fun Home(apps: LauncherApps) {
             // the café cat lies on the dock's rim, as on the laptop's bar island
             // at the right end, as on the bar: its walks go left along the dock, as far as the screen has room
             val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
-            Cat(width = 132.dp, skinId = prefs(ctx).getString("skin", "house")!!, shadow = p["shadow"], still = false,
+            Cat(width = 132.dp, skinId = skinId, shadow = p["shadow"], still = false,
                 room = ((wide - 40 - 132 - 12) / (132f / 30f)).toInt(),
                 modifier = Modifier.align(Alignment.End).padding(end = 12.dp).offset(y = 10.dp))
             // the dock: the phone's everyday five, on the look's glass
@@ -232,6 +263,7 @@ fun Home(apps: LauncherApps) {
             for ((label, act) in listOf<Pair<String, () -> Unit>>(
                 "Looks" to { picker = true },
                 "Widgets" to { widgetPicker = true },
+                (if (Sync.paired(ctx)) "Paired with the laptop" else "Pair with the laptop") to { pairing = true },
                 "Notification dots" to { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
                     .putExtra(android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, android.content.ComponentName(ctx, Dots::class.java).flattenToString())) },
             )) androidx.compose.material3.DropdownMenuItem(text = { Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { homeMenu = false; act() })
@@ -242,6 +274,7 @@ fun Home(apps: LauncherApps) {
                 rename = { n -> val nf = Folder(n, f.keys); savePins(pins.map { if (it == e) nf.entry() else it }); openFolder = nf.entry() },
                 takeOut = { a -> outOfFolder(a, f) }) { openFolder = null }
         } }
+        if (pairing) Pairing(look, p, radius) { ok -> pairing = false; if (ok) syncAsked.intValue++ }
         AnimatedVisibility(widgetPicker, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
             WidgetPicker(look, p) { id ->
                 if (id != null) { Widgets.save(ctx, Widgets.ids(ctx) + id); widgets = Widgets.ids(ctx) }
@@ -252,6 +285,7 @@ fun Home(apps: LauncherApps) {
             LookPicker(look, dark, radius) { id ->
                 lookId = id
                 prefs(ctx).edit().putString("look", id).apply()
+                pushLook(id)
                 picker = false
             }
         }
@@ -265,10 +299,6 @@ fun glyphOf(app: LauncherActivityInfo): Pair<androidx.compose.ui.graphics.ImageB
     val adaptive = app.getIcon(0) as? android.graphics.drawable.AdaptiveIconDrawable
     return (adaptive?.monochrome ?: adaptive?.foreground ?: app.getIcon(0)).toBitmap(144, 144).asImageBitmap() to (adaptive == null)
 }
-
-// a new folder's name: its first app's Android category ("Productivity", "Social" …), else just "Folder"
-private fun folderName(ctx: Context, a: LauncherActivityInfo): String =
-    android.content.pm.ApplicationInfo.getCategoryTitle(ctx, a.applicationInfo.category)?.toString() ?: "Folder"
 
 // the five a phone's dock usually holds, by what is installed
 private fun dockOf(all: List<LauncherActivityInfo>): List<LauncherActivityInfo> {

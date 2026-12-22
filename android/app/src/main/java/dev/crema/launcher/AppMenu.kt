@@ -7,6 +7,7 @@ import android.content.pm.ShortcutInfo
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
@@ -46,7 +47,23 @@ fun AppMenu(open: Boolean, app: LauncherActivityInfo, apps: LauncherApps, look: 
     val ctx = LocalContext.current
     val shortcuts = remember(open, app) { if (open) shortcutsOf(apps, app) else emptyList() }
     val text = @Composable { s: String -> Text(s, color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }
-    DropdownMenu(open, close, modifier = Modifier.background(p.raised, RoundedCornerShape((10 * look.world.round).dp))) {
+    if (!open) return
+    // above the pressed icon with a small gap, kept inside the screen; below it only where there is no room above
+    val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.roundToPx() }
+    androidx.compose.ui.window.Popup(
+        popupPositionProvider = object : androidx.compose.ui.window.PopupPositionProvider {
+            override fun calculatePosition(anchor: androidx.compose.ui.unit.IntRect, window: androidx.compose.ui.unit.IntSize,
+                                           dir: androidx.compose.ui.unit.LayoutDirection, size: androidx.compose.ui.unit.IntSize) =
+                androidx.compose.ui.unit.IntOffset(
+                    (anchor.center.x - size.width / 2).coerceIn(gap, (window.width - size.width - gap).coerceAtLeast(gap)),
+                    (anchor.top - size.height - gap).let { if (it >= gap) it else anchor.bottom + gap })
+        },
+        onDismissRequest = close,
+        properties = androidx.compose.ui.window.PopupProperties(focusable = true),
+    ) {
+    androidx.compose.foundation.layout.Column(Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max)
+        .background(p.raised, RoundedCornerShape((10 * look.world.round).dp))
+        .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), RoundedCornerShape((10 * look.world.round).dp)).padding(vertical = 6.dp)) {
         for (s in shortcuts) {
             DropdownMenuItem(
                 text = {
@@ -70,6 +87,7 @@ fun AppMenu(open: Boolean, app: LauncherActivityInfo, apps: LauncherApps, look: 
                 ctx.startActivity(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.componentName.packageName, null))
                     .putExtra(Intent.EXTRA_USER, app.user).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             })
+    }
     }
 }
 

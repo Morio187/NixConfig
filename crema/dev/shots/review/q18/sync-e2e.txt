@@ -1,0 +1,6 @@
+crema sync, phone <-> live server (https://crema-sync.crema7k3q.workers.dev), a fresh throwaway vault; laptop played by android/tools/sync-e2e.mjs (2026-12-22T01:10+01:00)
+1. paired, wears the laptop's look: greathall after 3s
+{"set":"reef","version":2,"at":1797898244062}
+2. laptop set reef: the phone wears reef after 555 ms (WebSocket)
+3. the phone picked fallingblocks: the vault says {"version":3,"cafeTheme":{"v":"fallingblocks","t":1797898244840,"d":"phone-009658d5"}}
+4. ten seconds later, no echo writes: {"version":3,"cafeTheme":{"v":"fallingblocks","t":1797898244840,"d":"phone-009658d5"}}

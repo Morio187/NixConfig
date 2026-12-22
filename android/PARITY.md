@@ -72,7 +72,7 @@ The status column is the plan. Each row gets its proof (an emulator shot or a te
 | 52 looks: the house, 7 café themes and 44 worlds, with their palettes, type, shapes, words, icons, sounds | theme/Themes.js, theme/glyphs |
 | The café club: tins, collection, quests, achievements, progress | services/Club.js, Wardrobe |
 | Launcher signs: sums and conversions, settings by name | modules/launcher |
-| End-to-end encrypted sync with the laptop (club, wardrobe, prefs, notes) | new: a small crema service plus a Cloudflare Worker |
+| End-to-end encrypted sync with the laptop | ✓ the look and the cat's skin both ways, the cat's name from the laptop: Sync.kt against crema/sync (Cloudflare Durable Object, AES-256-GCM, merge.js run in the sandbox); a laptop change shows on the phone in about 0.5 s (crema/dev/shots/review/q18/sync-e2e.txt) |
 
 ## Plain-words summary for the user
 

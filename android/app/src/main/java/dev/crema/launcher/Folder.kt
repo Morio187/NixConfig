@@ -41,6 +41,12 @@ import androidx.core.graphics.drawable.toBitmap
 // up to four of its apps small; a tap opens it over home, where its name can be changed and its apps opened.
 data class Folder(val name: String, val keys: List<String>) {
     fun entry() = (listOf("folder", name) + keys).joinToString("\t")
+    // an unnamed folder (name "") is called after its apps: their most common Android category, else "Tools"; it
+    // follows them as apps come and go, until the user names it
+    fun title(ctx: android.content.Context, apps: List<LauncherActivityInfo>): String = name.ifEmpty {
+        apps.mapNotNull { android.content.pm.ApplicationInfo.getCategoryTitle(ctx, it.applicationInfo.category)?.toString() }
+            .groupingBy { it }.eachCount().maxByOrNull { it.value }?.key ?: "Tools"
+    }
     companion object {
         fun of(entry: String): Folder? = entry.split("\t").takeIf { it.size >= 2 && it[0] == "folder" }?.let { Folder(it[1], it.drop(2)) }
     }
@@ -58,7 +64,7 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
                     colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink))
             }
         }
-        Text(f.name, color = p.ink, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        Text(f.title(androidx.compose.ui.platform.LocalContext.current, apps), color = p.ink, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.width(72.dp).padding(top = 4.dp), textAlign = TextAlign.Center)
     }
 }
@@ -66,7 +72,8 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
 @Composable
 fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherApps, look: Look, p: Palette,
                 rename: (String) -> Unit, takeOut: (LauncherActivityInfo) -> Unit, close: () -> Unit) {
-    var name by remember(f) { mutableStateOf(f.name) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var name by remember(f) { mutableStateOf(f.title(ctx, apps)) }
     val shape = RoundedCornerShape((18 * look.world.round).dp)
     Box(Modifier.fillMaxSize().background(p.surface.copy(alpha = 0.55f)).combinedClickableNoRipple(close), contentAlignment = Alignment.Center) {
         Column(Modifier.fillMaxWidth(0.86f).background(p.raised, shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), shape).padding(18.dp)) {

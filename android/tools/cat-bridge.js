@@ -45,3 +45,20 @@ function catProp(kind) {
 function catCheck() {
     return JSON.stringify(M.check());
 }
+
+// ---- the sync (crema/sync/merge.js as Merge): docs travel as JSON strings ----
+function syncMerge(a, b) {
+    return JSON.stringify(Merge.merge(JSON.parse(a), JSON.parse(b)));
+}
+function syncSet(doc, key, valueJson, device, now) {
+    return JSON.stringify(Merge.setField(JSON.parse(doc), key, JSON.parse(valueJson), device, now));
+}
+// the values the phone wears: { id: value } for the fields asked for (counters: their totals)
+function syncValues(doc, idsJson) {
+    var d = JSON.parse(doc), out = {};
+    JSON.parse(idsJson).forEach(function (id) {
+        if (d.counters[id]) out[id] = Merge.total(d, id);
+        else if (d.fields[id]) out[id] = d.fields[id].v;
+    });
+    return JSON.stringify(out);
+}

@@ -1,0 +1,17 @@
+{
+ "secret": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+ "key": "c5e1bbfbcd47f4ea2f45bbae9a9bff8f36630fd329986776f182535a2c594e73",
+ "vault": "3cf9567e634c762d84c0868ef1b98018f65e0d4b3a8426ec781e2419d8193fc7",
+ "token": "f47114e0ab07307a0d75033b682ded9ed02408e19857c76f510b408370f1e363",
+ "doc": {
+  "fields": {
+   "prefs.json:cafeTheme": {
+    "v": "greathall",
+    "t": 5,
+    "d": "laptop"
+   }
+  },
+  "counters": {}
+ },
+ "blob": "YzGLPWFVnInCfwJNxj7AvsTFUA9m4LJ5VrQ9j27KSdx2IuxlrXpALBDdR9ELsLoFnTNvN/e37n1a7l0ccpQEIAEfGUL6NMPzSwJJem5YXZWFLnx+ylR2HjwejX7z2iM0s2yEXqAtNW/TpHRJ35tfn6iuV0UE2TxDHte6XfW7"
+}
