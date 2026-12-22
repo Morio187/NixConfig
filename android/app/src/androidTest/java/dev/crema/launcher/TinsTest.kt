@@ -148,6 +148,7 @@ class TinsTest {
 
         // selling asks first: one press sells nothing, nor do two quick ones
         node("club-tab-3").performScrollTo().performClick(); until("club-tins")
+        tick(6000); gone("told") // the trade's achievement lies over the list's end for five seconds
         node("club-tins").performScrollToNode(hasTestTag("sell-all")); val sale = ask("tradeView").getJSONObject("sale"); val had = sum("beans")
         node("sell-all").performTouchInput { doubleClick() }; tick(500)
         assertEquals("not sold yet", 16L, owned()[id]); shot("sell-ask")
@@ -265,6 +266,7 @@ class TinsTest {
         node("fish").performClick()
         rule.waitUntil(15000) { rule.onAllNodesWithText("Reel in", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         node("fish").performClick(); rule.waitUntil(8000) { sum("beans") > had || sum("tins") > tins }
+        until("told", 8000); rule.onNodeWithText("Achievement · First bite", useUnmergedTree = true).assertExists(); shot("told") // the first fish ever
         rule.waitUntil(15000) { rule.onAllNodesWithText("The next cast in 60 min", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }; shot("fished")
         see("room-all").performClick(); rule.waitUntil(8000) { club("shelf") == "[\"yarn\",\"lantern\"]" }; tick(1500)
         see("piece-go-yarn").performClick(); rule.waitUntil(8000) { club("shelf") == "[\"lantern\"]" }; tick(1500)

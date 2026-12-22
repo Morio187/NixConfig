@@ -1,5 +1,6 @@
 package dev.crema.launcher
 
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -45,6 +46,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -86,8 +89,21 @@ fun ClubSheet(look: Look, p: Palette, view: ClubView, equip: (String) -> Unit) {
     var held by remember { mutableStateOf<String?>(null) } // the skin whose card is open
     // read again when the club opens: home's copy is from before the tins opened here. What home says is worn stays
     var v by remember { mutableStateOf(view) }
+    var fresh by remember { mutableStateOf(false) } // v is the club's own, no longer home's copy
     suspend fun reread() { ClubView.of(ctx)?.let { v = if (it.equipped == view.equipped) it else ClubView(it.o.put("equipped", view.equipped).put("wornShiny", false)) } }
-    LaunchedEffect(view) { if (v.equipped != view.equipped) v = ClubView(v.o.put("equipped", view.equipped).put("wornShiny", false)); reread() }
+    LaunchedEffect(view) { if (v.equipped != view.equipped) v = ClubView(v.o.put("equipped", view.equipped).put("wornShiny", false)); reread(); fresh = true }
+    // what a count reached while the club is open is said here once; the laptop pays it and ticks it off at its next sync
+    val due = remember(v) { v.ach.filter { reached(it) } }
+    var had by remember { mutableStateOf<Set<String>?>(null) }
+    var news by remember { mutableStateOf(emptyList<JSONObject>()) }
+    LaunchedEffect(due, fresh) {
+        if (!fresh) return@LaunchedEffect
+        val ids = due.map { it.getString("id") }.toSet()
+        had?.let { h -> news = news + due.filter { it.getString("id") !in h } }
+        had = ids + had.orEmpty()
+    }
+    val telling = if (tins.drawn == null && held == null) news else emptyList() // not over an open tin or a skin's card
+    LaunchedEffect(telling) { if (telling.isNotEmpty()) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); kotlinx.coroutines.delay(5000); news = emptyList() } }
     Box(Modifier.fillMaxSize().testTag("club").background(p.surface)) {
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp)) {
         Text("Café club", color = p.ink, fontFamily = look.world.display, fontSize = 28.sp, modifier = Modifier.padding(start = 6.dp, top = 16.dp, bottom = 12.dp))
@@ -118,8 +134,27 @@ fun ClubSheet(look: Look, p: Palette, view: ClubView, equip: (String) -> Unit) {
     }
     TinShow(look, p, tins, r, equip) { reread() }
     held?.let { SkinCard(look, p, tins, v, it, r, { reread() }) { held = null } }
+    Told(look, p, telling, r) { news = emptyList(); tab = 2 }
     }
 }
+
+private fun reached(a: JSONObject) = !a.getBoolean("done") && a.getDouble("at") >= a.getDouble("n")
+
+// the achievements just reached, as the laptop's own message words them; a tap opens their tab. At the bottom: at the top it took the tabs' taps
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.Told(look: Look, p: Palette, a: List<JSONObject>, r: Dp, open: () -> Unit) =
+    androidx.compose.animation.AnimatedContent(a, Modifier.align(Alignment.BottomCenter), label = "told", transitionSpec = {
+        (androidx.compose.animation.slideInVertically { it } + androidx.compose.animation.fadeIn()) togetherWith (androidx.compose.animation.slideOutVertically { it } + androidx.compose.animation.fadeOut())
+    }) { l ->
+        if (l.isEmpty()) { Spacer(Modifier.fillMaxWidth()); return@AnimatedContent }
+        Column(Modifier.safeDrawingPadding().padding(16.dp, 8.dp).fillMaxWidth().clip(RoundedCornerShape(r)).background(p.accent).clickable(onClick = open)
+            .semantics(mergeDescendants = true) { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }.padding(16.dp, 14.dp).testTag("told")) {
+            Text(if (l.size == 1) "Achievement · ${l[0].getString("name")}" else "${l.size} achievements", color = p.accentInk, fontFamily = look.world.ui, fontSize = 16.sp)
+            Text((if (l.size == 1) l[0].getString("desc") else l.take(3).joinToString { it.getString("name") } + if (l.size > 3) " and more" else "") +
+                ". ${some(l.sumOf { it.getLong("beans") }, "bean")} and ${grouped(l.sumOf { it.getLong("xp") })} XP once the laptop has synced.",
+                color = p.accentInk, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+        }
+    }
 
 @Composable
 internal fun Bar(p: Palette, frac: Float, color: Color = p.accent) =
@@ -270,7 +305,7 @@ private fun Achievements(look: Look, p: Palette, v: ClubView, r: androidx.compos
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(a.getString("name"), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(if (ok) "✓" else "${grouped(a.getLong("at"))} / ${grouped(a.getLong("n"))}", color = if (ok) p.accent else p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
+                    Text(if (ok) "✓" else if (reached(a)) "Reached" else "${grouped(a.getLong("at"))} / ${grouped(a.getLong("n"))}", color = if (ok) p.accent else p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
                 }
                 Text(a.getString("desc"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp, bottom = if (ok) 0.dp else 8.dp))
                 if (!ok) Bar(p, (a.getDouble("at") / a.getDouble("n").coerceAtLeast(1.0)).toFloat())

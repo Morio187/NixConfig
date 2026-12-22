@@ -106,7 +106,7 @@ function clubView(doc) {
         missing: S.list.filter(function (s) { return !wj.owned[s.id]; }).map(function (s) {
             return { id: s.id, tier: s.tier, pool: S.poolName(s.pool), odds: S.odds(s.id, wj.wish || []), secret: !S.pools[s.pool] };
         }),
-        ach: C.ach.map(function (x) { return { id: x.id, name: x.name, desc: x.desc, n: x.n, at: C.progress(x, st), done: told.indexOf(x.id) >= 0 }; })
+        ach: C.ach.map(function (x) { return { id: x.id, name: x.name, desc: x.desc, n: x.n, xp: x.xp, beans: x.beans, at: C.progress(x, st), done: told.indexOf(x.id) >= 0 }; })
     });
 }
 

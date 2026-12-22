@@ -102,7 +102,8 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Back room: fishing, regulars, bar furniture, prestige
 - [x] Postcards on the letters
 - [ ] Loyalty card, badges (the laptop doesn't sync them yet: `loyalty`, `badges.json`)
-- [ ] Achievement toasts, morning menu
+- [x] Achievement messages: said once in the club when a count is reached there; the laptop pays them at its next sync
+- [ ] Morning menu
 - [ ] The counter coffee game with its customers, perks and earnings
 - [ ] Napkin (notes), order spike (to-dos), order pad, barista modes (focus, big order)
 
