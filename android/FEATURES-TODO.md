@@ -111,7 +111,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] Napkin (notes), order spike (to-dos), order pad, barista modes (focus, big order)
 
 ## 9. crema: look and sound
-- [ ] Every look's own drawer, folders, menus, sheets, page markers, cursor and haptics
+- [x] Every look's own drawer, folders, menus, sheets, page markers, cursor and haptics
 - [x] Look selector with search, favourites, random look
 - [ ] Look by time of day
 - [ ] The pour and the drain when the look changes, steam, drips, seasonal decor

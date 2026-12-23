@@ -224,7 +224,7 @@ fun Home(apps: LauncherApps) {
             val js = CatJs.open(ctx) ?: return@repeatOnLifecycle
             suspend fun wear() {
                 val v = try { Sync.pull(ctx, js) } catch (e: Exception) { android.util.Log.w("crema-sync", "pull", e); null } ?: return
-                v.optString("prefs.json:cafeTheme", null)?.let { if (it != lookId) { lookId = it; prefs(ctx).edit().putString("look", it).apply() } }
+                v.optString("prefs.json:cafeTheme", null)?.let { if (it != lookId && DayLook.news(ctx, it)) { lookId = it; prefs(ctx).edit().putString("look", it).apply() }; DayLook.seen(ctx, it) }
                 v.optString("wardrobe.json:equipped", null)?.let { if (it != skinId) { skinId = it; prefs(ctx).edit().putString("skin", it).apply() } }
                 club = ClubView.of(ctx)
             }
@@ -236,7 +236,8 @@ fun Home(apps: LauncherApps) {
     }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     // the phone's own change goes to the laptop: the look picked here
-    fun pushLook(id: String) { Sync.push(ctx, "prefs.json:cafeTheme", org.json.JSONObject.quote(id)) }
+    fun pushLook(id: String) { DayLook.seen(ctx, id); Sync.push(ctx, "prefs.json:cafeTheme", org.json.JSONObject.quote(id)) }
+    LaunchedEffect(dark, lookId) { DayLook.turn(ctx, dark, lookId)?.let { lookId = it } }
     // a look asked for by intent is a pick too; taken once, or a re-created home would pick it again
     LaunchedEffect(lookAsked.value) { lookAsked.value?.let { lookId = it; pushLook(it); lookAsked.value = null } }
     // the look's wallpaper (tools/walls.js) behind home and lock, again when day turns to night

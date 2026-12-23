@@ -274,7 +274,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         item { header("Backup") }
         item { LayoutBackupRows(look, p) { label, sub, tag, i, onClick -> row(label, sub, tag = tag, i = i, n = 3, nav = true, onClick = onClick) } }
         item { header("Look") }
-        val lookRows = if (SystemColors.can(ctx)) 2 else 1
+        val lookRows = if (SystemColors.can(ctx)) 3 else 2
         item {
             val calm = Calm.on(ctx)
             row("Less motion", "Panels snap into place; the cat's idle moves rest", i = 0, n = lookRows) {
@@ -283,10 +283,16 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                     (ctx as? android.app.Activity)?.recreate() }, colors = switchColors, modifier = Modifier.testTag("less-motion"))
             }
         }
-        if (lookRows == 2) {
+        item {
+            var byDay by remember { mutableStateOf(DayLook.on(ctx)) }
+            row("Another look at night", "Pick one while the phone is dark, one while it is light", i = 1, n = lookRows) {
+                Switch(byDay, { byDay = it; Haptics.toggle(feel, it); DayLook.switch(ctx, it, dark) }, colors = switchColors, modifier = Modifier.testTag("look-by-day"))
+            }
+        }
+        if (lookRows == 3) {
             item {
                 var system by remember { mutableStateOf(SystemColors.on(ctx)) }
-                row("Phone colours follow the look", "The shade, Settings and other apps", i = 1, n = 2) {
+                row("Phone colours follow the look", "The shade, Settings and other apps", i = 2, n = 3) {
                     Switch(system, { system = it; Haptics.toggle(feel, it); SystemColors.switch(ctx, it, look) }, colors = switchColors, modifier = Modifier.testTag("system-colours"))
                 }
             }
