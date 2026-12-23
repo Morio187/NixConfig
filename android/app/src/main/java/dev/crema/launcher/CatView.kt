@@ -128,7 +128,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
     LaunchedEffect(js, look, still) {
         val j = js ?: return@LaunchedEffect
         val lk = look ?: return@LaunchedEffect
-        if (still) return@LaunchedEffect
+        if (still || Calm.on(ctx)) return@LaunchedEffect
         owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             val recent = ArrayList<String>()
             while (true) {
@@ -144,7 +144,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
     }
     // asleep it breathes: slow and deep, stepped 15 times a second, while home shows
     LaunchedEffect(still) {
-        if (still) return@LaunchedEffect
+        if (still || Calm.on(ctx)) return@LaunchedEffect
         owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             var t = 0L
             while (true) {

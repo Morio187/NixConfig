@@ -36,7 +36,7 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Double-tap to sleep | not built | needs an optional accessibility service |
 | Home settings page | not built | |
 | Haptics (long-press, drop, page edge) | partial | long-press on home; drop and page edge with drag and drop |
-| Motion (open, close, folder, page) | partial | fades and slides; app-open animation from the icon not used |
+| Motion (open, close, folder, page) | partial | fades and slides; apps open out of their icon; Home settings' "Less motion" stills it, as the laptop's |
 
 ## Gestures (as the Pixel Launcher's)
 

@@ -1,6 +1,5 @@
 package dev.crema.launcher
 
-import android.animation.ValueAnimator
 import android.content.Context
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
@@ -336,7 +335,7 @@ private fun levelLine(got: JSONObject): String? = got.optJSONObject("up")?.let {
 private fun BoxScope.Reveal(look: Look, p: Palette, c: TinCounter, got: JSONObject, r: Dp, wear: () -> Unit, shut: () -> Unit, again: () -> Unit) {
     val feel = LocalHapticFeedback.current
     val one = remember(got) { got.getJSONObject("one") }
-    val still = remember { !ValueAnimator.areAnimatorsEnabled() } // the phone's "remove animations": the card at once
+    val still = LocalContext.current.let { remember { Calm.still(it) } } // the phone's "remove animations": the card at once
     val roll = remember { Animatable(0f) }
     var skip by remember { mutableStateOf(false) }
     var shown by remember { mutableStateOf(still) }
@@ -433,7 +432,7 @@ private fun Haul(look: Look, p: Palette, got: JSONObject, r: Dp, shut: () -> Uni
     val h = remember(got) { got.getJSONObject("haul") }
     val rows = remember(h) { h.getJSONArray("rows").let { a -> List(a.length()) { a.getJSONObject(it) } } }
     val best = remember(rows) { hex(rows.maxBy { it.getInt("rank") }.getString("c")) }
-    val still = remember { !ValueAnimator.areAnimatorsEnabled() }
+    val still = LocalContext.current.let { remember { Calm.still(it) } }
     Behind("Close", "tin-behind", shut)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val tall = maxHeight * 0.55f

@@ -113,7 +113,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] Look by time of day
 - [ ] The pour and the drain when the look changes, steam, drips, seasonal decor
 - [ ] All laptop sound groups with their own volume and switches; silent mode respected
-- [ ] "Less motion" switch
+- [x] "Less motion" switch (Calm.kt, CalmTest)
 - [ ] Screensaver (DreamService) with the café (seen on the emulator in the house look; the widest and script fonts not yet)
 - [ ] A lock-screen wallpaper to match the screensaver
 - [ ] House guide on the phone, covering every phone feature

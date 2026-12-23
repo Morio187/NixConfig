@@ -129,7 +129,7 @@ internal fun SkinCard(look: Look, p: Palette, c: TinCounter, v: ClubView, id: St
     fun order(fn: String) { if (c.free(id)) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order(fn, id, 1, done) } }
     Box(Modifier.fillMaxSize().background(p.surface.copy(alpha = 0.94f)), contentAlignment = Alignment.Center) {
         Behind("Close", "skin-behind", shut)
-        ShowCard(p, hex(tier.getString("c")), r, 380.dp, "skin-card", !android.animation.ValueAnimator.areAnimatorsEnabled(), 0.92f, androidx.compose.animation.core.FastOutSlowInEasing) {
+        ShowCard(p, hex(tier.getString("c")), r, 380.dp, "skin-card", Calm.still(androidx.compose.ui.platform.LocalContext.current), 0.92f, androidx.compose.animation.core.FastOutSlowInEasing) {
             Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SkinPreview(id, id == v.equipped && v.wornShiny, if (own == null) Color.Transparent else p["shadow"], Modifier.width(210.dp).aspectRatio(30f / 16f).then(if (own == null) Modifier.shape(p.inkFaint) else Modifier))
                 Text(own?.getString("name") ?: if (secret) "A secret" else "Not yet", color = p.ink, fontFamily = look.world.display, fontSize = 24.sp, textAlign = TextAlign.Center)

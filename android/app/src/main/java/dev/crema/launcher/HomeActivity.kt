@@ -53,7 +53,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.heightIn
@@ -126,7 +125,7 @@ class HomeActivity : ComponentActivity() {
             return
         }
         if (savedInstanceState == null) picked(intent) // a re-created activity would replay the look it was first started with
-        setContent { Home(apps) }
+        setContent(Calm.recomposer(this)) { Home(apps) }
     }
     override fun onStart() { super.onStart(); Widgets.host.startListening() }
     override fun onStop() { super.onStop(); Widgets.host.stopListening() }
@@ -1118,13 +1117,17 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
 @Composable
 fun TileLabel(text: String, look: Look, p: Palette, onWall: Boolean) {
     val px = androidx.compose.ui.platform.LocalDensity.current.density // a shadow is in pixels
-    // on the wallpaper it is drawn twice: one shadow under a thin pixel font vanished on a white picture
-    androidx.compose.foundation.text.BasicText(text, Modifier.width(72.dp).drawWithContent { drawContent(); if (onWall) drawContent() }.padding(top = 4.dp),
-        style = androidx.compose.ui.text.TextStyle(color = if (onWall) Color.White else p.ink, fontFamily = look.world.ui, fontSize = labelSize(look),
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            shadow = if (onWall) androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.8f), androidx.compose.ui.geometry.Offset(0f, 0.5f * px), blurRadius = 3f * px)
-                else androidx.compose.ui.graphics.Shadow(if (p.ink.luminance() > 0.5f) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.7f), blurRadius = 8f)),
-        maxLines = IconPrefs.lines, overflow = TextOverflow.Ellipsis)
+    val style = androidx.compose.ui.text.TextStyle(color = if (onWall) Color.White else p.ink, fontFamily = look.world.ui, fontSize = labelSize(look),
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        shadow = if (onWall) androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.8f), androidx.compose.ui.geometry.Offset(0f, 0.5f * px), blurRadius = 3f * px)
+            else androidx.compose.ui.graphics.Shadow(if (p.ink.luminance() > 0.5f) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.7f), blurRadius = 8f))
+    Box(Modifier.width(72.dp).padding(top = 4.dp), contentAlignment = Alignment.TopCenter) {
+        // a shadow alone still lost white names on a white picture: a thin dark edge lies under them
+        if (onWall) androidx.compose.foundation.text.BasicText(text, Modifier.fillMaxWidth().clearAndSetSemantics {},
+            style = style.copy(color = Color.Black.copy(alpha = 0.6f), drawStyle = androidx.compose.ui.graphics.drawscope.Stroke(1.5f * px, join = androidx.compose.ui.graphics.StrokeJoin.Round)),
+            maxLines = IconPrefs.lines, overflow = TextOverflow.Ellipsis)
+        androidx.compose.foundation.text.BasicText(text, Modifier.fillMaxWidth(), style = style, maxLines = IconPrefs.lines, overflow = TextOverflow.Ellipsis)
+    }
 }
 
 // the size a look's names take, the same in every cell (the Pixel keeps one per grid): the largest from 12sp down to
