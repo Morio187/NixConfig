@@ -24,7 +24,7 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Widgets: add | seen (emu) | picker with previews, Android's bind and configure steps |
 | Widgets: move and resize | done (emu) | hold for the frame and its four handles, carry to another cell, to another page (the edge turns it) or onto Remove; Widget settings in the frame for a widget that can be set up again (`widgetHoldFramesItAndHandlesResizeByCells`, `widgetCarriedToRemoveLeavesHome`, `aWidgetCarriedToThePageEdgeMovesToTheNextPage`, `widgetSettingsChipOpensItsSetup`, `aWidgetWithoutSetupHasNoSettingsChip`) |
 | At a Glance card | partial | time, date, weather (Open-Meteo), the next alarm within a day, next event, each opening its app on a tap; Pixel-only items are system-only |
-| Search bar on home | not built | search lives in the drawer only |
+| Search bar on home | built | Home settings → Layout → Search bar on home, off by default (home as it was): the look's pill under the dock, a tap opens the drawer's search (`theHomeSearchBarIsAnOptionAndOpensTheSearch`) |
 | Wallpaper per look | seen (emu) | the laptop's wallpaper, graded as the laptop grades it, home and lock |
 | Own wallpaper photo | built | long-press → Wallpaper: the system's photo picker (no permission), crop by drag and pinch, home, lock or both, a lock-only photo, Darken behind home; it scrolls with the pages (`ownPhotoSurvivesALookPick`, `WallCropTest`, `theDimSliderDarkensHomeAndIsKept`, `pagesScrollTheWallpaper`). Zoom while the drawer opens is system-only (setWallpaperZoomOut is hidden) |
 | Moving (live) wallpaper | seen (emu) | LiveWall: the look's loop or a drifting still; pauses when unseen, on battery saver and under 20 % |
@@ -70,7 +70,7 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Screensaver | seen (emu, house look) | the café at night: sleeping cat, time, date, drifting |
 | crema's widgets | seen (emu) | cat, clock, weather, glance; no music widget |
 | Quick-settings tile | done (emu) | opens the look picker (`AnswerTest`) |
-| Suggested apps row | seen (emu) | the latest used, above the drawer list, with usage access (`theSuggestedRowShowsTheLatestUsed`) |
+| Suggested apps row | seen (emu) | the latest used, above the drawer list, with usage access (`theSuggestedRowShowsTheLatestUsed`); also in the dock's free places, ringed, with Don't suggest this app (`theDocksFreePlacesSuggestAndOneCanBeLeftOut`) |
 | Work profile tab, pause work apps | seen (emu) | Personal and Work tabs in the drawer (a fling switches), work apps with the briefcase, Pause work apps (`workTabShowsWorkAppsAndPauses`) |
 | Hidden apps | seen (emu) | Home settings → Hidden apps; they leave the drawer and its search (`aHiddenAppLeavesTheDrawerAndComesBack`) |
 | Private space | not wanted (the user, 2026-12-23) | |

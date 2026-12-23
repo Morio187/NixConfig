@@ -16,8 +16,8 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] Widgets: drag from the picker to an exact cell, search in the picker, suggested widgets, stacking, themed corners and colours
 - [ ] Widgets next to apps on the same page; apps and widgets move aside while one is carried over them
 - [x] Pinned widget requests from other apps (ConfirmWidgetPin in WidgetPins.kt: the look's sheet, Add to home, onto the first app page: `aWidgetAnAppPinsJoinsHome`)
-- [ ] Search bar on home (page 1 stays as it is: only as an option or from page 2 on)
-- [ ] Suggested apps in the dock and at the top of the drawer, from use on the phone (P: usage access); "don't suggest this app"
+- [x] Search bar on home (page 1 stays as it is: only as an option or from page 2 on) (Home settings → Layout → Search bar on home, off by default: a pill under the dock opening the drawer's search; HomeSearch.kt, `theHomeSearchBarIsAnOptionAndOpensTheSearch`)
+- [x] Suggested apps in the dock and at the top of the drawer, from use on the phone (P: usage access); "don't suggest this app" (drawer: `theSuggestedRowShowsTheLatestUsed`, `aSuggestedAppCanBeLeftOut`; the dock's free places, ringed: `theDocksFreePlacesSuggestAndOneCanBeLeftOut`; one switch for both, Home settings → App drawer → Suggested apps)
 - [x] Undo after removing an app or widget (`undoBringsBackARemovedApp`, `undoBringsBackARemovedWidget`)
 - [x] Remove and uninstall targets while carrying; carry several apps at once (`uninstallTargetWhileCarrying`, MultiCarryTest)
 - [x] Reorder, add and delete whole pages; lock the layout; add new apps to home automatically (option) (`aPageMovesAndPageOneStays`, `aDeletedPageAsksFirstAndItsAppsLeaveHome`, `aLockedHomeLiftsNothingButTheMenuOpens`, `aNewAppJoinsHomeOnlyWhenAsked`)

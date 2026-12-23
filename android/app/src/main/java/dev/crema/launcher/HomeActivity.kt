@@ -774,15 +774,24 @@ fun Home(apps: LauncherApps) {
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 // five places, always: an empty one is still somewhere to drop, and shows itself while an app is carried
+                // free places hold suggested apps, as the Pixel's dock does (the drawer's "Suggested apps", with usage access):
+                // ringed, opened by a tap, carried in from a hold like a drawer app; never while carrying
+                // shortcut: read anew at each drawer opening (suggestedApps keys on DrawerSort.since), not each return home; key it on resume if they go stale
+                val ideas = if (dockApps.size < 5) suggestedApps(all.filter { key(it) !in dock && key(it) !in hidden }, 5 - dockApps.size) else emptyList()
                 for (i in 0 until 5) {
                     val a = dockApps.getOrNull(i)
+                    val idea = if (a == null && !drag.dragging) ideas.getOrNull(i - dockApps.size) else null
                     // the dock keeps its apps together from the left: an empty slot lights the one the app will take
                     Box(Modifier.testTag("dock-$i").landing("dock:$i", { hot?.let { h -> if (h.startsWith("dock:")) "dock:" + minOf(h.removePrefix("dock:").toInt(), dockApps.count { key(it) != drag.key }) else h } }, look, pal(2), dot = false).onGloballyPositioned { drag.targets["dock:$i"] = it.boundsInWindow() }) {
                         if (a != null) Tile(a, apps, look, pal(2), label = false, pinned = key(a) in pins, drag = drag, dragKey = key(a), source = "dock") { togglePin(a) }
+                        else if (idea != null) IconPrefs.of(ctx).let { ip -> Box(Modifier.testTag("dock-idea-$i").dropRing(true, pal(2).inkFaint.copy(alpha = 0.6f), ip.corner(look, 52.dp * ip.scale))) {
+                            Tile(idea, apps, look, pal(2), label = false, pinned = key(idea) in pins, drag = drag, dragKey = key(idea), source = "drawer",
+                                extra = listOf("Don't suggest this app" to { HomePrefs.unsuggest(ctx, idea.componentName.packageName) })) { togglePin(idea) } } }
                         else IconPrefs.of(ctx).let { ip -> Box(Modifier.size(52.dp * ip.scale).border(1.5.dp, if (drag.dragging) pal(2).inkFaint.copy(alpha = 0.6f) else Color.Transparent, RoundedCornerShape(ip.corner(look, 52.dp * ip.scale)))) }
                     }
                 }
             }
+            if (HomePrefs.searchBar(ctx)) HomeSearchBar(look, pal(2), radius) { drawer.forSearch = true; drawer.to(1f) } // Home settings' option: home stays as it was without it
             Spacer(Modifier.height(8.dp))
         }
         Morning(look, p, radius, Modifier.align(Alignment.Center).graphicsLayer { alpha = 1f - drawer.progress }.safeDrawingPadding().padding(horizontal = 20.dp)) // the free middle of page 1: over the dock it cut the cat in half

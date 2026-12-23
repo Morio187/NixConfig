@@ -43,6 +43,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | A folder's name being typed, then a tap outside; again, then an app lifted and carried past the folder's edge | the keyboard goes both times (at the lift); once the app is past the edge the folder and the wallpaper's blur are gone, as from the drawer (`aFolderTakesItsKeyboardAndBlurWhenItGoes`; failed before: the keyboard stayed with the app lifted out, then, with that fixed, the wallpaper stayed blurred) | pass | — |
 | Hold a folder; carry it onto an app's middle; open it and carry an app out onto another app | the folder's menu (Open, Remove from home); the folder takes that place (folders don't nest); the folder fades behind the finger, the two apps make a folder, and the one app left stands alone where the folder was (`foldersCarryAndAppsLeaveThem`) | pass | — |
 | An app asks to pin a shortcut; hold a shortcut in an app's menu; tap the pinned one; hold it, Remove from home | crema (as home) shows the look's Add to home screen sheet with the shortcut and Cancel / Add to home; the shortcut lands on the last page with its app's badge, as does one held in the menu; a tap opens it; removed, the system unpins it (`pinnedShortcutsConfirmAndFromTheMenu`, proof q18/shortcuts.webp; the sheet has no drag to place: the system drag reaches home behind the sheet without events) | pass | — |
+| Home settings → Layout → Search bar on home; tap the bar; turn it off | off at first, home as it was; on, the look's pill sits under the dock on every page and a tap opens the drawer with its search focused; off, it goes (`theHomeSearchBarIsAnOptionAndOpensTheSearch`) | — | — |
 
 ## Pairing
 
@@ -127,6 +128,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 |---|---|---|---|
 | Page 1 with two curated apps, then five; a full dock of stock apps | a short row's glass fits its apps and sits centred; a full row fills the width; the dock holds five (`pageOneShortAndFullRows`) | pass | — |
 | Carry a dock app along the dock; a drawer app to an empty place; a dock app to Remove; a drawer app onto a full dock | it moves along; the empty place (outlined while carrying) takes it; Remove takes it off the dock; on a full dock the place's app goes to the last app page, never off home; the search keyboard goes when an app is lifted out of the drawer (`dockEditsAsThePixels`; the very first run straight after an emulator boot can miss a hold while the phone is still busy starting; the suite runs it warm and it passes) | pass | — |
+| A dock with free places, Settings just used (usage access); hold the ringed suggestion → Don't suggest this app; Suggested apps off | the latest used apps fill the free places, ringed, a tap opens one, a hold carries it in like a drawer app; left out, it goes from the dock at once; off, the places stay empty (`theDocksFreePlacesSuggestAndOneCanBeLeftOut`) | — | — |
 
 ## Haptics
 

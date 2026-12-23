@@ -104,4 +104,25 @@ class OpenMotionTest {
         shadeCame()
         assertFalse("two fingers don't open the drawer", drawerOpen())
     }
+
+    // Home settings → Search bar on home: off at first (home as it was), on it sits under the dock and a tap opens the
+    // drawer with its search focused; off again, it goes
+    @Test fun theHomeSearchBarIsAnOptionAndOpensTheSearch() {
+        try {
+            node("home-search").assertDoesNotExist()
+            node("home").performTouchInput { longClick(Offset(width / 2f, height * 0.42f)) }
+            rule.waitUntil(3000) { rule.onAllNodesWithText("Home settings").fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithText("Home settings").performClick()
+            node("settings").performScrollToNode(hasTestTag("search-bar"))
+            node("search-bar").performClick()
+            assertTrue(HomePrefs.searchBar(ctx))
+            dev.pressBack(); rule.waitForIdle()
+            node("home-search").assertIsDisplayed().performClick()
+            rule.waitUntil(3000) { drawerOpen() }
+            rule.waitUntil(3000) { runCatching { node("drawer-search").assertIsFocused() }.isSuccess }
+            dev.pressBack(); rule.waitUntil(3000) { !drawerOpen() }
+            HomePrefs.searchBar(ctx, false); rule.waitForIdle()
+            node("home-search").assertDoesNotExist()
+        } finally { HomePrefs.searchBar(ctx, false) }
+    }
 }

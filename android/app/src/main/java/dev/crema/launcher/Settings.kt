@@ -74,6 +74,10 @@ object HomePrefs {
     private var sleepState: androidx.compose.runtime.MutableState<Boolean>? = null
     fun sleeps(ctx: Context) = (sleepState ?: mutableStateOf(prefs(ctx).getBoolean("doubleTapSleep", false)).also { sleepState = it }).value
     fun sleep(ctx: Context, on: Boolean) { sleeps(ctx); sleepState!!.value = on; prefs(ctx).edit().putBoolean("doubleTapSleep", on).apply() }
+    // the Pixel's search bar under the dock (HomeSearch.kt), off by default: home stays as it was. Snapshot state, as sleeps
+    private var barState: androidx.compose.runtime.MutableState<Boolean>? = null
+    fun searchBar(ctx: Context) = (barState ?: mutableStateOf(prefs(ctx).getBoolean("searchBar", false)).also { barState = it }).value
+    fun searchBar(ctx: Context, on: Boolean) { searchBar(ctx); barState!!.value = on; prefs(ctx).edit().putBoolean("searchBar", on).apply() }
 }
 
 // how app tiles are drawn everywhere (Tile, TileLabel): size, plate shape, names on or off, one line or two. Snapshot
@@ -374,21 +378,25 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         item { header("Layout") }
         item {
             // the app pages' grid, 2 to 5 across (the user's Pixel Launcher had 4; it offers smaller ones too)
-            row("App grid", "Apps across each app page", i = 0, n = 5) { chips(listOf(2, 3, 4, 5).map { it to "$it" }, columns, "columns") { onColumns(it) } }
+            row("App grid", "Apps across each app page", i = 0, n = 6) { chips(listOf(2, 3, 4, 5).map { it to "$it" }, columns, "columns") { onColumns(it) } }
         }
         item {
             var rotate by remember { mutableStateOf(HomePrefs.rotates(ctx)) }
-            row("Allow home screen rotation", "Home turns with the phone", i = 1, n = 5, checked = rotate, switchTag = "rotate", onCheck = { rotate = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("rotate", it).commit(); onRotate() })
+            row("Allow home screen rotation", "Home turns with the phone", i = 1, n = 6, checked = rotate, switchTag = "rotate", onCheck = { rotate = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("rotate", it).commit(); onRotate() })
         }
         item {
             var locked by remember { mutableStateOf(HomePrefs.locked(ctx)) }
-            row("Lock home screen layout", "Apps and widgets can't be dragged; a hold still shows the menu", i = 2, n = 5, checked = locked, switchTag = "lock-layout", onCheck = { locked = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("locked", it).commit() })
+            row("Lock home screen layout", "Apps and widgets can't be dragged; a hold still shows the menu", i = 2, n = 6, checked = locked, switchTag = "lock-layout", onCheck = { locked = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("locked", it).commit() })
         }
         item {
             var addNew by remember { mutableStateOf(HomePrefs.addsNew(ctx)) }
-            row("Add new apps to home", "A new install goes on the last app page", i = 3, n = 5, checked = addNew, switchTag = "add-new-apps", onCheck = { addNew = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("addNew", it).commit() })
+            row("Add new apps to home", "A new install goes on the last app page", i = 3, n = 6, checked = addNew, switchTag = "add-new-apps", onCheck = { addNew = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("addNew", it).commit() })
         }
-        item { row("App pages", "Order, add or delete them", tag = "app-pages", i = 4, n = 5, nav = true, onClick = { pagesList = true }) }
+        item { row("App pages", "Order, add or delete them", tag = "app-pages", i = 4, n = 6, nav = true, onClick = { pagesList = true }) }
+        item {
+            val bar = HomePrefs.searchBar(ctx)
+            row("Search bar on home", "Under the dock: a tap opens the search", i = 5, n = 6, checked = bar, switchTag = "search-bar", onCheck = { Haptics.toggle(feel, it); HomePrefs.searchBar(ctx, it) })
+        }
         item { header("Gestures") }
         item {
             var down by remember { mutableStateOf(HomePrefs.swipeDown(ctx)) }
@@ -495,7 +503,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             val sort = DrawerSort.of(ctx)
             var on by remember { mutableStateOf(HomePrefs.suggests(ctx)) }
             val left = HomePrefs.unsuggestedTurn.intValue.let { HomePrefs.unsuggested(ctx).size } // apps left out from their menu in the row
-            row("Suggested apps", if (!on) "Off" else if (sort.granted) "Your latest apps above the list" else "Needs usage access", i = 2, n = if (left > 0) 4 else 3, checked = on, switchTag = "drawer-suggest", onCheck = { on = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("drawerSuggest", it).commit()
+            row("Suggested apps", if (!on) "Off" else if (sort.granted) "Your latest apps above the list and in the dock's free places" else "Needs usage access", i = 2, n = if (left > 0) 4 else 3, checked = on, switchTag = "drawer-suggest", onCheck = { on = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("drawerSuggest", it).commit()
                     if (it && !sort.granted) DrawerSort.askUsage(ctx) }) // asked only now, by the system's own screen
         }
         item {
