@@ -84,7 +84,8 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Wallpaper follows the day: a wash on home, as the laptop's, off unless turned on
 - [x] Battery-saving rest: the moving wallpaper holds its still on battery saver and under 20 % (LiveWall)
 - [x] crema's volume and brightness sheet inside home (P for brightness), quick toggles that Android lets apps change, panels for the rest (control centre: media, ring and alarm volume; the torch and vibrate switch here; Internet and NFC open Android's panels; Bluetooth, location, battery saver and Do not disturb their pages. Brightness not built: it needs WRITE_SETTINGS, a new permission. `CentreTest.theControlCentreShowsTheBarAndTheCoffeeLevel`)
-- [ ] Order tickets: notifications inside home, stubs, reply, clear, do not disturb (P)
+- [x] Order tickets: notifications inside home, stubs, reply, clear (in the control centre under the specials board: slips on the brass spike by app, newest first; a tap opens one, × or a swipe clears it, Clear all; its actions are stubs under a perforation, Reply first, a tapped stub tears off; a reply is written on the slip and sent through the app's RemoteInput; music stays on the specials board. Its own listener, crema order tickets, asked for from the centre: Dots.kt keeps no instance to clear or reply through. `TicketsTest`, `OrderTicketsTest.ticketsOpenTearStubsReplyAndClear`, `OrderTicketsTest.withoutAccessTheSpikeAsks`)
+- [ ] Do not disturb from crema (P: needs ACCESS_NOTIFICATION_POLICY, a new permission; the toggle opens Android's page)
 - [x] Widgets from crema: cat, clock, weather, glance
 - [x] A music widget (Specials board widget: cover, track, artist, progress at the last change, back, play and next, in the look; `CremaWidgetsTest` draws it in every look)
 - [x] Quick-settings tile (built; declared and bound: CremaWidgetsTest.theTileIsBound; its tap: `AnswerTest.theQuickSettingsTileOpensTheLooks`, already there)

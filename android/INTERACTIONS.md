@@ -27,6 +27,8 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Control centre → 5 min; back; tap the live cup; Stop | the cup drains and the time runs; under the glance the live cup shows the brew; its tap opens the centre; Stop ends it (`aBrewDrainsTheCupAndShowsInTheLiveCup`) | — | — |
 | Control centre: drag a volume slider; tap Torch, Vibrate; tap Internet, NFC, Bluetooth | the stream's volume follows; the torch and the ringer switch; Android's panel or page opens over home | — | — |
 | Control centre → specials board, music playing: back, play, next; drag the progress | the player follows; the drag scrubs | — | — |
+| Control centre → Notifications: tap a stub, Reply, type, Send; × on a slip; swipe a slip; tap a slip | the stub's action runs and it tears off; the reply reaches the app; × and the swipe clear it from the phone; the tap opens it and an auto-cancel one goes (`ticketsOpenTearStubsReplyAndClear`) | — | — |
+| Control centre without the tickets' access → Allow notification access | Android's access page for crema order tickets (`withoutAccessTheSpikeAsks`: the ask shows) | — | — |
 
 ## Home
 

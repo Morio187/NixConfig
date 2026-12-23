@@ -87,7 +87,7 @@ import java.util.Calendar
 
 // The laptop's control centre on a sheet over home (home's long-press → Control centre): the split-flap clock with the
 // next hours chalked on a slate, the mug battery (a tap: the coffee level and the battery's report), the counter's
-// gauges, the bar cup's brew timer, the specials board, volume and the toggles Android lets an app touch; the rest
+// gauges, the bar cup's brew timer, the specials board, the notifications as order tickets (Tickets.kt), volume and the toggles Android lets an app touch; the rest
 // open Android's own panel or page. In its own window, so back and a tap beside it put it away.
 
 private val mugPath by lazy { PathParser().parsePathString("M5 6.5h11v9a3.5 3.5 0 0 1-3.5 3.5h-4A3.5 3.5 0 0 1 5 15.5ZM16 8.5h1.4a2.6 2.6 0 0 1 0 5.2H16M3.5 21.5h15").toPath() }
@@ -249,6 +249,7 @@ fun ControlCentre(look: Look, p: Palette, close: () -> Unit) {
             }
             title("Specials board")
             MediaBoard(look, p)
+            OrderSpike(look, p, close)
             title("Volume")
             Volume(look, p)
             title("Toggles")
