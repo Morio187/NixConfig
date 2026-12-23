@@ -77,7 +77,9 @@ const inRows = (rs, f) => rs.map(([y, x0, n, r]) => Array.from({ length: n }, (_
 const STRIPES = stripe(8.6, 6.4, 0.65, 0.4) + stripe(12.2, 5.8, 0.6, 0.6); // a plain coat's two faint stripes
 const CHEST = "M0 3.4Q2.4 4 3.4 6.4Q3.9 8.8 3.2 10.5L0 10.5Z";
 const chest = f => coat({ f, d: CHEST });
-const THROAT = "M5.4 11.3Q7.6 12 9.8 10.8Q10.4 12.4 9.8 13.8Q8 14.6 6.4 13.8Q5.6 12.8 5.4 11.3Z"; // in the head's space, from under the chin down the neck
+// white from x down a lower leg to the paw, its top edge slanting with the leg; o below 1 for the soft rim just above it
+const whiteSock = (x, o, hind) => ({ f: W, o, hind, d: `M${x} -4.6C${r2(x + 1.2)} -1.6 ${r2(x - 0.6)} 1.6 ${r2(x + 0.8)} 4.6L10 4.6L10 -4.6Z` });
+const THROAT = "M5.4 11.3Q7.6 12 9.8 10.8Q10.4 12.4 9.8 13.8Q8 14.3 6.4 13.6Q5.6 12.8 5.4 11.3Z"; // in the head's space, from under the chin down the neck
 const MUZZLE = ell(5, 9.7, 2.9, 2.1);
 // a hood up: its outside round the skull, the ears in two pockets, falling at the nape onto the cloak; the rim (its opening) back up round the face
 const HOOD = "M1.3 6.6C1 5 1.4 3.6 2 2.6C1.7 1.4 1.9 0.1 2.4 0C3.2 -0.1 5 1.4 6.2 2C6.9 1.8 7.3 1.8 7.8 1.7C8.8 0.9 10.2 0 10.7 0.2C11.2 0.4 11.2 2 11 3"
@@ -105,8 +107,9 @@ for (const k in ears)
 // head: on the face, under the nose and eyes; top: over the eyes (glasses, hats)
 const pat = {
     tabby: st => ({ stripes: false, tail: { ring: st },
-        body: [coat({ f: st, d: spine(0.6, 20, 1.4) + [[2.8, 6, 0.5, -0.4], [5.6, 7, 0.55, -0.2], [8.4, 7.4, 0.55, 0], [11.2, 7.2, 0.55, 0.3], [14, 6.6, 0.5, 0.5], [16.8, 5.6, 0.45, 0.7]].map(a => stripe(...a)).join("") })],
-        leg: [{ s: st, w: 0.6, up: true, d: bands([2.6, 5.2, 7.8]) }, { s: st, w: 0.45, d: bands([1.8, 4.4, 7]) }],
+        body: [coat({ f: st, d: spine(0.6, 20, 1.4) }), coat({ f: st, d: [[2.8, 6, 0.5, -0.4], [5.6, 7, 0.55, -0.2], [8.4, 7.4, 0.55, 0], [11.2, 7.2, 0.55, 0.3], [14, 6.6, 0.5, 0.5], [16.8, 5.6, 0.45, 0.7]].map(a => stripe(...a)).join("") })],
+        leg: [{ s: st, w: 0.6, up: true, hind: true, d: bands([2.6, 5.2, 7.8]) }, { s: st, w: 0.45, hind: true, d: bands([1.8, 4.4, 7]) },
+            { s: st, w: 0.35, up: true, hind: false, d: bands([6]) }, { s: st, w: 0.3, hind: false, d: bands([3, 6.4]) }],
         head: [{ s: st, w: 0.6, d: "M5.2 3.4L5.7 4.8M6.5 3L6.5 4.6M7.8 3.4L7.3 4.8M1.8 7.6L3 7.8M11.2 7.6L10 7.8" }] }),
     tuxedo: () => ({ stripes: false, paw: W, sock: W, body: [coat({ f: W, d: "M0 2.6Q2.2 3.4 3.4 5.6Q4.6 7.8 8 8.4Q12 8.8 15 9.4L15.4 10.5L0 10.5Z" })],
         head: [{ f: W, d: THROAT }, { f: W, d: MUZZLE }, { f: W, d: "M5 10L5.4 5.6Q6.2 4.7 7 5.6Z" }] }),
@@ -135,7 +138,8 @@ const pat = {
     tiger: s => ({ stripes: false, tail: { ring: s },
         body: [coat({ f: s, d: [[1.4, 8.6, 0.55, -0.6], [3.6, 9.4, 0.65, -0.4], [5.9, 8, 0.55, -0.2], [8.2, 9.6, 0.7, 0], [10.5, 7.8, 0.55, 0.3], [12.8, 9.4, 0.7, 0.5], [15.1, 8, 0.6, 0.7], [17.4, 9, 0.6, 0.9],
             [7, 3.6, 0.35, 0.2], [11.6, 3.8, 0.35, 0.4], [16.2, 3.4, 0.35, 0.6]].map(a => stripe(...a)).join("") })],
-        leg: [{ s: s, w: 0.7, up: true, d: bands([2.2, 4.4, 6.6, 8.6]) }, { s: s, w: 0.55, d: bands([1.6, 3.8, 6, 8]) }],
+        leg: [{ s: s, w: 0.7, up: true, hind: true, d: bands([2.2, 4.4, 6.6, 8.6]) }, { s: s, w: 0.55, hind: true, d: bands([1.6, 3.8, 6, 8]) },
+            { s: s, w: 0.45, up: true, hind: false, d: bands([5.6]) }, { s: s, w: 0.4, hind: false, d: bands([2.6, 6]) }],
         head: [{ f: W, d: MUZZLE }, { s: s, w: 0.6, d: "M5.4 3.4L6 5M7.6 3.2L7.2 5M10.4 5.8L9.2 6.4M10.6 8L9.4 8.2" }] })
 };
 const gear = {
@@ -143,9 +147,9 @@ const gear = {
     // garments are drawn on the new body (uv: see CatMoves layOut) and round the neck (top, in the head's space):
     // a scarf wound round the neck under the jaw, knotted on the near side, its two fringed ends hanging from the knot
     scarf: c => ({ top: [{ f: c, d: "M2.2 10.4Q6.5 12.8 10.8 10.4Q11.3 11.2 11.1 12.1Q6.5 14.4 1.9 12.1Q1.7 11.2 2.2 10.4Z" + ell(9.8, 12.3, 1, 0.85)
-            + "M9.2 12.8L8.7 14.6L9.9 14.7L10.1 13ZM10.4 12.8L11.3 14.3L12.3 13.9L11 12.6Z" },
-            { s: darker(c, 0.3), w: 0.35, d: "M3.6 11.3L3.4 12.6M6.1 11.8V13.3M8.4 11.6L8.6 12.9M8.9 13.9H9.9M11 13.6L11.9 13.2" },
-            { s: darker(c, 0.3), w: 0.22, d: "M8.8 14.7V15.2M9.3 14.75V15.25M9.8 14.75V15.25M11.4 14.4L11.6 14.8M11.8 14.2L12 14.6M12.2 14L12.4 14.4" }] }),
+            + "M9.2 12.8L8.9 13.8L10 13.9L10.1 13ZM10.4 12.8L11.2 13.7L12.1 13.4L11 12.6Z" },
+            { s: darker(c, 0.3), w: 0.35, d: "M3.6 11.3L3.4 12.6M6.1 11.8V13.3M8.4 11.6L8.6 12.9M9 13.4H10M11 13.3L11.8 13" },
+            { s: darker(c, 0.3), w: 0.22, d: "M9 13.8V14.3M9.5 13.85V14.35M9.95 13.85V14.3M11.3 13.75L11.5 14.1M11.7 13.6L11.9 13.95M12.1 13.45L12.3 13.8" }] }),
     glasses: () => ({ top: [{ s: "#3a271a", w: 0.45, d: ell(4.3, 6.6, 1.55, 1.45) + ell(8.1, 6.6, 1.55, 1.45) + "M5.85 6.5Q6.2 6.2 6.55 6.5" }, { f: "#30ffffff", d: ell(4.3, 6.6, 1.4, 1.3) + ell(8.1, 6.6, 1.4, 1.3) }] }),
     bowtie: c => ({ top: [{ f: c, d: "M3.8 10.8L6.2 11.9L3.8 13ZM8.6 10.8L6.2 11.9L8.6 13Z" }, { f: darker(c, 0.3), d: ell(6.2, 11.9, 0.6, 0.6) }] }),
     flowers: c => ({ top: [{ s: "#6a9a4a", w: 0.6, d: "M2.2 4.8Q6.5 1.6 10.8 4.8" }, { f: c, d: ell(2.8, 4.2, 0.85, 0.85) + ell(6.5, 2.9, 0.85, 0.85) + ell(10.2, 4.2, 0.85, 0.85) },
@@ -413,8 +417,8 @@ ears.fennec.Ri = mx(ears.fennec.Li);
 Object.assign(pat, {
     van: c => ({ stripes: false, earC: c, tail: { c }, head: [{ f: c, d: "M1.5 7.2C1.5 5.6 2.2 4.6 3 4.1C4.1 3.1 5.3 2.8 6.6 2.8C8 2.8 9.3 3.2 10.1 4.2C11 5.2 11.6 6.6 11.5 8C10.8 7.4 10 6 9 5.2C8.2 4.7 7.4 4.8 6.9 5.1L6.5 3.9L6.1 5.1C5.4 4.8 4.4 4.8 3.6 5.2C2.6 5.8 2 6.4 1.5 7.2Z" }],
         body: [coat({ f: c, d: "M11.6 0.1Q14.4 -0.2 16.6 0.4Q17.2 2 16.2 3.2Q14 3.8 12.4 2.8Q11.2 1.6 11.6 0.1Z" })] }),
-    bicolor: () => ({ stripes: false, paw: W, sock: W, legs: [W, W], body: [coat({ f: W, d: "M0 3Q2.4 4.6 4 6.4Q7 7.4 11 7.2Q16 7 20 8L20 10.5L0 10.5Z" })],
-        leg: [{ f: W, up: true, hind: true, d: "M6.6 -4.4C5.4 -2 5.6 2 6.8 4.4L11 4.4L11 -4.4Z" }, { f: W, up: true, hind: false, d: "M3.4 -4.4C2.4 -2 2.6 2 3.6 4.4L11 4.4L11 -4.4Z" }, { f: W, d: "M-1 -4.4L9 -4.4L9 4.4L-1 4.4Z" }],
+    bicolor: () => ({ stripes: false, paw: W, sock: W, body: [coat({ f: W, d: "M0 3Q2.4 4.6 4 6.4Q7 7.4 11 7.2Q16 7 20 8L20 10.5L0 10.5Z" })],
+        leg: [whiteSock(0.6, 0.45, false), whiteSock(1.6, 1, false), whiteSock(3.4, 0.45, true), whiteSock(4.4, 1, true)],
         head: [{ f: W, d: THROAT }, { f: W, d: MUZZLE }] }),
     mask: c => ({ stripes: false, tail: { ring: c }, head: [{ f: c, d: "M1.4 5.6Q6.5 4.4 11.6 5.6V7.8Q6.5 6.6 1.4 7.8Z" }] }),
     ticked: t => ({ stripes: false, tail: { tip: t }, body: [coat({ s: t, w: 0.35, o: 0.7, d: inRows([[1.6, 1, 9, 0], [3.8, 1.8, 9, 0], [6, 0.8, 8, 0], [8.2, 1.6, 7, 0]], (x, y) => `M${x} ${y}L${r2(x + 0.3)} ${r2(y + 0.9)}`) })],
@@ -425,7 +429,7 @@ Object.assign(gear, {
     cap: c => ({ top: [{ f: c, d: "M1.6 5C1.6 1.6 11.4 1.4 11.6 4.6L11.8 5.4Z" }, { f: darker(c, 0.25), d: "M-1.2 5.2Q0.4 4.4 2 4.6L2.2 5.6Q0.4 5.6 -1.2 5.2Z" }] }),
     tophat: c => ({ top: [{ f: "#1e1a18", d: "M3.6 3.8L3.8 -2.2H9.2L9.4 3.8Z" }, { f: "#1e1a18", d: "M2 3.8H11V4.8H2Z" }, { f: c, d: "M3.7 2.4H9.3V3.4H3.7Z" }] }),
     monocle: () => ({ top: [{ s: "#d8a830", w: 0.4, d: ell(8.1, 6.6, 1.6, 1.5) }, { f: "#30ffffff", d: ell(8.1, 6.6, 1.45, 1.35) }, { s: "#d8a830", w: 0.25, d: "M9.6 7.2Q10.6 9.6 9.2 11.4" }] }),
-    tie: c => ({ top: [{ f: c, d: "M5.8 10.8H7.2L7 11.6L7.6 13.6L6.5 14.6L5.4 13.6L6 11.6Z" }, { s: darker(c, 0.3), w: 0.25, d: "M6 12.4L7.2 12M5.8 13.4L7.4 12.8" }] }),
+    tie: c => ({ top: [{ f: c, d: "M5.8 10.8H7.2L7 11.6L7.6 13.6L6.5 14.4L5.4 13.6L6 11.6Z" }, { s: darker(c, 0.3), w: 0.25, d: "M6 12.4L7.2 12M5.8 13.4L7.4 12.8" }] }),
     straw: c => ({ top: [{ f: "#e8c878", d: ell(6.5, 3.8, 6.4, 1.2) }, { f: "#e8c878", d: "M3.6 3.6C3.6 0.6 9.4 0.6 9.4 3.6Z" }, { f: c, d: "M3.6 2.6H9.4V3.4H3.6Z" }] }),
     cowboy: c => ({ top: [{ f: c, d: "M0 3.4Q6.5 6 13 3.4Q12.6 4.8 6.5 5.4Q0.4 4.8 0 3.4Z" }, { f: c, d: "M3.4 4.2C3 0 4.6 -1.2 6.5 0.2C8.4 -1.2 10 0 9.6 4.2Z" }, { f: darker(c, 0.3), d: "M3.4 3.2H9.6V4H3.4Z" }] }),
     earmuffs: c => ({ top: [{ s: "#5a4a3a", w: 0.6, d: "M2 4.6C2 -0.2 11 -0.2 11 4.6" }, { f: c, d: ell(2, 5, 1.5, 1.5) + ell(11, 5, 1.5, 1.5) }] }),
@@ -451,7 +455,6 @@ Object.assign(gear, {
     // behind the head, a clasp at the throat
     cape: c => ({ body: [{ f: c, uv: true, d: "M0.4 -0.3Q7 -0.7 12.6 0.1Q13.6 3.6 14.1 7.3Q12.2 8 10.4 7.2Q8.4 8.2 6.4 7.3Q4.2 8.1 2.2 7.1Q1 3.4 0.4 -0.3Z" },
             { s: darker(c, 0.3), w: 0.35, uv: true, d: "M5.4 0.6Q6 4 6.4 7.2M9.8 0.5Q10.5 4 10.4 7.1" }],
-        behind: [{ f: darker(c, 0.3), d: "M1.4 9.6Q0.3 6.2 1.9 4.8L3.8 10.2ZM11.6 9.6Q12.7 6.2 11.1 4.8L9.2 10.2Z" }],
         top: [{ s: darker(c, 0.3), w: 0.5, d: "M2.4 11.4Q6.5 13.6 10.6 11.4" }, { f: "#e8c050", d: ell(6.5, 12.6, 0.6, 0.6) }] }),
     fangs: () => ({ top: [{ f: W, d: "M4 10.05L4.4 11.2L4.8 10.05ZM5.2 10.05L5.6 11.2L6 10.05Z" }] }),
     antlers: c => ({ top: [{ s: c, w: 0.6, d: "M3.2 3.4L2.2 0.6L0.8 -0.6M2.2 0.6L3 -1.4M9.8 3.4L10.8 0.6L12.2 -0.6M10.8 0.6L10 -1.4" }] }),
@@ -476,7 +479,7 @@ Object.assign(gear, {
         { f: "#f2c14e", d: ell(17, 12, 0.4, 0.3) + ell(13, 10.6, 0.35, 0.3) + ell(23.6, 11.4, 0.4, 0.3) }] }),
     lantern: c => ({ top: [{ s: "#d8a830", w: 0.3, d: "M11 3.6V5" }, { f: c, d: ell(11, 6.2, 1, 1.2) }, { f: "#d8a830", d: "M10.4 4.9H11.6V5.3H10.4ZM10.4 7.1H11.6V7.5H10.4Z" }] }),
     mandarin: c => ({ top: [{ f: c, d: "M2 4.8C2 1.4 11 1.4 11 4.8Z" }, { f: darker(c, 0.4), d: "M0.4 2.4H3.6V3H0.4ZM9.4 2.4H12.6V3H9.4Z" }] }),
-    knot: c => ({ top: [{ s: c, w: 0.6, d: COLLAR }, { f: c, d: "M6.4 11.6L7.4 12.6L6.4 13.6L5.4 12.6Z" }, { s: c, w: 0.3, d: "M6 13.6L5.6 15M6.8 13.6L7.2 15" }] }),
+    knot: c => ({ top: [{ s: c, w: 0.6, d: COLLAR }, { f: c, d: "M6.4 11.6L7.4 12.6L6.4 13.6L5.4 12.6Z" }, { s: c, w: 0.3, d: "M6 13.6L5.7 14.3M6.8 13.6L7.1 14.3" }] }),
     blossom: c => ({ top: [{ f: c, d: ell(9.6, 2.4, 0.6, 0.6) + ell(10.4, 3, 0.6, 0.6) + ell(10.1, 3.9, 0.6, 0.6) + ell(9.1, 3.9, 0.6, 0.6) + ell(8.8, 3, 0.6, 0.6) }, { f: "#f2c14e", d: ell(9.6, 3.2, 0.35, 0.35) }] }),
     daisychain: () => ({ top: [{ s: "#6a9a4a", w: 0.4, d: COLLAR }, { f: W, d: ell(3.6, 11.4, 0.6, 0.6) + ell(6.4, 12.1, 0.6, 0.6) + ell(9.2, 11.4, 0.6, 0.6) }, { f: "#f2c14e", d: ell(3.6, 11.4, 0.25, 0.25) + ell(6.4, 12.1, 0.25, 0.25) + ell(9.2, 11.4, 0.25, 0.25) }] }),
     leafcrown: c => ({ top: [{ s: "#5a8a3a", w: 0.5, d: "M1.8 4.6Q6.5 2 11.2 4.6" }, { f: c, d: ell(2.6, 3.8, 0.8, 0.45) + ell(4.4, 3, 0.8, 0.45) + ell(6.5, 2.6, 0.8, 0.45) + ell(8.6, 3, 0.8, 0.45) + ell(10.4, 3.8, 0.8, 0.45) }] }),
@@ -1531,17 +1534,17 @@ Object.assign(gear, {
     snorkel: () => ({ top: [{ f: "#50a8d8e8", s: "#3a8ad8", w: 0.4, d: "M2.4 5.2H10.2V8H2.4Z" }, { s: "#f2c14e", w: 0.5, d: "M10.6 6.6Q12 6 12 2.6" }] }),
     blush: c => ({ top: [{ f: c, o: 0.5, d: ell(2.8, 8.4, 0.9, 0.5) + ell(9.6, 8.4, 0.9, 0.5) }] }),
     // neck
-    ascot: c => ({ top: [{ f: c, d: ell(6.4, 11.9, 1.3, 0.9) + "M5.4 12.4L6.4 14.6L7.4 12.4Z" }, { f: "#e8b830", d: ell(6.4, 12.4, 0.3, 0.3) }] }),
+    ascot: c => ({ top: [{ f: c, d: ell(6.4, 11.9, 1.3, 0.9) + "M5.4 12.4L6.4 14.4L7.4 12.4Z" }, { f: "#e8b830", d: ell(6.4, 12.4, 0.3, 0.3) }] }),
     lei: c => ({ top: [{ f: c, d: ell(2.6, 11, 0.75, 0.7) + ell(4.4, 11.7, 0.75, 0.7) + ell(6.4, 12, 0.75, 0.7) + ell(8.4, 11.7, 0.75, 0.7) + ell(10.2, 11, 0.75, 0.7) },
         { f: "#f2c14e", d: ell(2.6, 11, 0.25, 0.25) + ell(4.4, 11.7, 0.25, 0.25) + ell(6.4, 12, 0.25, 0.25) + ell(8.4, 11.7, 0.25, 0.25) + ell(10.2, 11, 0.25, 0.25) }] }),
     pearls: () => ({ top: [{ f: "#f6f2ea", s: "#c8c0b0", w: 0.15, d: [[2.6, 11], [3.6, 11.5], [4.7, 11.8], [5.8, 12], [7, 12], [8.1, 11.8], [9.2, 11.5], [10.2, 11]].map(([x, y]) => ell(x, y, 0.45, 0.45)).join("") }] }),
-    dogtag: () => ({ top: [{ s: "#b8b8c0", w: 0.25, d: COLLAR }, { f: "#c8ccd4", s: "#8a8e96", w: 0.2, d: "M5.6 12V14.2Q6.4 14.8 7.2 14.2V12Z" }, { s: "#8a8e96", w: 0.15, d: "M6 12.8H6.8M6 13.4H6.8" }] }),
+    dogtag: () => ({ top: [{ s: "#b8b8c0", w: 0.25, d: COLLAR }, { f: "#c8ccd4", s: "#8a8e96", w: 0.2, d: "M5.6 12V14Q6.4 14.6 7.2 14V12Z" }, { s: "#8a8e96", w: 0.15, d: "M6 12.8H6.8M6 13.4H6.8" }] }),
     ruff: () => ({ top: [{ f: W, s: "#d8d0c4", w: 0.2, d: "M1.4 10.6Q6.4 13.4 11.4 10.6L12 12Q6.4 15.4 0.8 12Z" }, { s: "#d8d0c4", w: 0.2, d: "M2.6 11.4L2.4 12.8M4.4 12L4.4 13.6M6.4 12.3V13.9M8.4 12V13.6M10.2 11.4L10.4 12.8" }] }),
     stethoscope: () => ({ top: [{ s: "#3a3a40", w: 0.4, d: "M3 10.4Q2.6 13.6 5 14Q7 14 7 12.8M9.8 10.4Q10.4 12.6 9 13.6" }, { f: "#b8b8c0", s: "#6a6a70", w: 0.15, d: ell(7, 12.4, 0.6, 0.6) }] }),
-    camera: () => ({ top: [{ s: "#2a2420", w: 0.35, d: COLLAR }, { f: "#2a2420", d: "M4.4 12H8.6V14.6H4.4Z" }, { f: "#6a8ab0", s: "#b8b8c0", w: 0.2, d: ell(6.5, 13.3, 0.8, 0.8) }, { f: "#e8e8ec", d: "M7.6 12.3H8.3V12.8H7.6Z" }] }),
+    camera: () => ({ top: [{ s: "#2a2420", w: 0.35, d: COLLAR }, { f: "#2a2420", d: "M4.4 12H8.6V14.4H4.4Z" }, { f: "#6a8ab0", s: "#b8b8c0", w: 0.2, d: ell(6.5, 13.3, 0.8, 0.8) }, { f: "#e8e8ec", d: "M7.6 12.3H8.3V12.8H7.6Z" }] }),
     whistle: () => ({ top: [{ s: "#d84040", w: 0.3, d: COLLAR }, { f: "#c8ccd4", s: "#8a8e96", w: 0.15, d: "M5.4 12.2H7.6V13.6H5.6Q5 13 5.4 12.2Z" }] }),
     locket: c => ({ top: [{ s: "#e8b830", w: 0.25, d: COLLAR }, { f: c, s: "#e8b830", w: 0.2, d: hp(6.4, 12.2, 0.55) }] }),
-    hourglass: () => ({ top: [{ s: "#e8b830", w: 0.25, d: COLLAR }, { f: "#f0e4b8", d: "M5.8 12.6H7L6.4 13.6L7 14.6H5.8L6.4 13.6Z" }, { f: "#e8b830", d: "M5.5 12.2H7.3V12.6H5.5ZM5.5 14.6H7.3V15H5.5Z" }] }),
+    hourglass: () => ({ top: [{ s: "#e8b830", w: 0.25, d: COLLAR }, { f: "#f0e4b8", d: "M5.8 12.4H7L6.4 13.3L7 14.1H5.8L6.4 13.3Z" }, { f: "#e8b830", d: "M5.5 12H7.3V12.4H5.5ZM5.5 14.1H7.3V14.5H5.5Z" }] }),
     spikes: () => ({ top: [{ s: "#1e1a18", w: 0.9, d: COLLAR }, { f: "#c8ccd4", d: tri(3.4, 11.4) + tri(5, 11.9) + tri(6.4, 12) + tri(7.8, 11.9) + tri(9.4, 11.4) }] }),
     boa: c => ({ top: [{ f: c, d: ell(2.2, 10.8, 1, 0.9) + ell(3.6, 11.6, 1, 0.9) + ell(5.2, 12.1, 1, 0.9) + ell(6.8, 12.2, 1, 0.9) + ell(8.4, 11.9, 1, 0.9) + ell(9.9, 11.3, 1, 0.9) + ell(11, 10.6, 0.9, 0.8) }, { f: lighter(c, 0.3), d: ell(3.2, 11.2, 0.4, 0.3) + ell(6.4, 11.8, 0.4, 0.3) + ell(9.4, 11.1, 0.4, 0.3) }] }),
     // back

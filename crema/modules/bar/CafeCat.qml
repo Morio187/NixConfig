@@ -111,6 +111,8 @@ Item {
     property real bow: 0 // the spine: 1 the chest down and the rump up, -1 the chest up and the rump down
     property real arch: 0 // humped up, or hollow below 0
     property real crouch: 0 // sunk between its shoulders on bent legs
+    property real ring: 0 // lying curled into a ring, nose to tail
+    property real side: 0 // flopped on its side, belly and legs to you
     property real sit: 0 // sat up on its folded hind legs, the front legs straight down
     property real scratch: 0 // the near hind leg brought up behind its ear (0 the foot on the floor, 1 at the ear)
     property real stride: 0
@@ -205,6 +207,8 @@ Item {
     Behavior on bow { Move {} }
     Behavior on arch { Move {} }
     Behavior on crouch { Move {} }
+    Behavior on ring { Move {} }
+    Behavior on side { Move {} }
     Behavior on sit { Move {} }
     Behavior on scratch { Move {} }
     Behavior on stride { Move {} }
@@ -670,7 +674,7 @@ Item {
     readonly property real yaw: Math.max(-12, Math.min(30, 10 + 10 * Math.max(stand, sit) - 14 * look))
     readonly property string tailKind: lk.tail.n > 1 ? "fan" : lk.tail.k
     // the body's lines for this pose (CatMoves.js): the trunk and the tail change with the pose, the legs with the walk too
-    readonly property var trunk: M.trunk(stand, sit, bow, arch, crouch, sx, sy)
+    readonly property var trunk: M.trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side)
     readonly property var legs: [0, 1, 2, 3].map(i => M.legJ(trunk, i, { phase, gait, gaitLen, stride, gallop, dir: strideDir, amp: strideAmp }, feet, i ? fb : fa))
     readonly property real low: (1 - Math.max(tailUp, trunk.sh)) * (1 - sit) // 1: the tail lies round the front
     readonly property color pawC: Qt.color(lk.sock).a > 0 ? lk.sock : lk.paw
@@ -813,7 +817,9 @@ Item {
     // a tilt on its feet turns on the paws that stay down: the hind ones as it rears, the front ones as its rump goes up;
     // a roll or a flip (past 50°) turns about its middle, as does a cat lying down
     readonly property real tilt: rot - bob * 3 * face
-    readonly property real lift: roaming ? 0 : Math.max(0, -(by + 1.5 * stand)) // how far it is off the bar, in a jump
+    readonly property real lift: (roaming ? 0 : Math.max(0, -(by + 1.5 * stand))) + hop // how far it is off the bar, in a jump
+    // trotting, it is off the floor for a moment between each diagonal pair's beats (CatMoves footfall: down 0.4 of the beat)
+    readonly property real hop: gaitLen < 8 || gait < 0.01 ? 0 : 0.9 * gait * Math.pow(Math.max(0, Math.cos(4 * Math.PI * ((((phase / (2 * Math.PI) - 0.45) % 0.5) + 0.5) % 0.5))), 8)
     readonly property real pivot: {
         const w = stand * Math.max(0, Math.min(1, (50 - Math.abs(rot)) / 20));
         return 15 + face * (rot * face > 0 ? 8.4 : -4.6) * w;
@@ -829,7 +835,7 @@ Item {
 
         Item {
             x: 1000 + root.bx + root.jx
-            y: 20 + root.by + root.bob - 0.8 * root.stand // standing, its paws are on the line it lay on (y 16)
+            y: 20 + root.by + root.bob - root.hop - 0.8 * root.stand // standing, its paws are on the line it lay on (y 16)
             width: 30
             height: 16
             opacity: root.lk.fx.alpha * root.flickO
@@ -943,6 +949,11 @@ Item {
                         strokeWidth: -1
                         fillColor: root.shade
                         PathSvg { path: M.bandD(root.trunk, 0.1, 0.95, 0.7, 1) }
+                    }
+                    ShapePath { // flopped on its side, the pale belly turned to you
+                        strokeWidth: -1
+                        fillColor: Qt.rgba(root.inner.r, root.inner.g, root.inner.b, 0.8 * root.side)
+                        PathSvg { path: root.side > 0.01 ? M.bandD(root.trunk, 0.12, 0.9, 0.5, 1) : "M0 0" }
                     }
                     ShapePath { // and the light runs along the back
                         strokeWidth: -1

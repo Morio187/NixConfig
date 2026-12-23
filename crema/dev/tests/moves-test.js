@@ -23,7 +23,7 @@ assert(X.fullMoon(new Date(Date.UTC(2026, 11, 24, 1))) && X.fullMoon(new Date(Da
 assert(!X.fullMoon(new Date(Date.UTC(2026, 11, 10))));
 X.moments.forEach(m => (typeof m.s === "function" ? m.s(300, { batt: -60 }) : m.s).forEach(s => assert((s.d ?? 0) <= 280, m.n)));
 // the body: every pose draws finite paths, standing paws are on the floor, a planted one stays put, and gear on the back keeps its shape
-const G = new Function("\"use strict\";" + fs.readFileSync(__dirname + "/../../modules/bar/CatMoves.js", "utf8").replace(".pragma library", "") + ";return {along,trunk,trunkD,legJ,legD,tailP,tailD,markD,layOut,pieces,raisedJ}")();
+const G = new Function("\"use strict\";" + fs.readFileSync(__dirname + "/../../modules/bar/CatMoves.js", "utf8").replace(".pragma library", "") + ";return {along,trunk,trunkD,legJ,legD,tailP,tailD,markD,layOut,pieces,raisedJ,headAt,headK}")();
 const marks = new Set();
 S.list.forEach(s => S.look(s.id).marks.body.forEach(o => marks.add(o.d)));
 Object.values(S.gear).forEach(g => (g("#c04040").body ?? []).forEach(o => marks.add(o.d))); // what it wears on its back
@@ -77,4 +77,15 @@ console.log("body: ok,", marks.size, "marks,", gear, "stiff gear");
         assert(Math.hypot(p[0] - t[0], p[1] - t[1]) < 0.01, "uv on the back line");
     }
     console.log("garments: ok,", uv.length, "uv marks");
+}
+{ // nothing goes under the floor at rest: the coat and garments on the body, and what hangs from the neck (head space, worn at headK)
+    const c = G.trunk(0, 0, 0, 0, 0, 1, 1), lim = (c.floor - G.headAt(c)[1]) / G.headK;
+    const low = d => { let m = -1e9; for (const s of G.pieces(d)) { const p = s.p; m = Math.max(m, p[0][1]);
+        for (let i = 1; i + 2 < p.length; i += 3) for (let k = 1; k <= 8; k++) { const t = k / 8, u = 1 - t; m = Math.max(m, u * u * u * p[i - 1][1] + 3 * u * u * t * p[i][1] + 3 * u * t * t * p[i + 1][1] + t * t * t * p[i + 2][1]); } } return m; };
+    const heads = new Map(), bodies = new Map(), add = o => { ["head", "top", "behind"].forEach(k => (o[k] ?? []).forEach(m => heads.set(m.d, m))); (o.body ?? []).forEach(m => bodies.set(m.d + m.uv, m)); };
+    Object.values(S.gear).forEach(g => add(g("#c04040")));
+    S.list.forEach(s => add(S.look(s.id).marks));
+    heads.forEach(m => assert(low(m.d) + (m.s ? (m.w || 0) / 2 : 0) <= lim + 1e-9, "under the floor: " + m.d));
+    bodies.forEach(m => assert(low(G.markD(m.d, c, 0, m.uv)) <= c.floor + 1e-9, "under the floor: " + m.d));
+    console.log("floor: ok,", heads.size, "head and", bodies.size, "body marks");
 }

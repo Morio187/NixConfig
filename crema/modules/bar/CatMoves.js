@@ -16,6 +16,7 @@ const rest = {
     pads: 0,                                       // that paw turned open, its pads to you (a high five)
     fa: 0, fb: 0, feet: 0, feetO: 1,               // the front paws under the chin
     tailUp: 0, tail: 0, flick: 0,                  // raised tail and its swing; the curled tip's lift
+    ring: 0, side: 0,                              // lying curled into a ring, nose to tail; flopped on its side, belly and legs to you
     bow: 0, arch: 0, crouch: 0,                    // the spine: chest down and rump up (-1 the other way), humped up (-1 hollow), sunk on bent legs
     sit: 0, scratch: 0,                            // sat on its folded hind legs; that hind leg up behind the ear
     stand: 0, stride: 0, gallop: false,            // up on four legs, their swing in degrees; front and back pairs together
@@ -104,8 +105,9 @@ const moves = [
         { d: 450, bow: 0, sx: 0.96, arch: 0.7, feet: 0, hx: 0, hy: 0.5, h: 250 }, { d: 350, arch: 0, sx: 1, hy: -1, eyes: "open", h: 400 }] },
     { n: "arches its back", s: [{ eyes: "open", d: 550, stand: 1, by: -1.5, arch: 1, sx: 0.94, hy: 0.6, tailUp: 1, earL: -10, earR: 10, flick: 15, h: 1200 }] },
     { n: "loaf", s: [{ d: 450, feetO: 0, sx: 0.94, sy: 1.06, hy: -0.5, eyes: "half", h: 3500 }] },
-    { n: "flops on its side", s: [{ d: 160, sy: 1.04, hy: -0.5 }, { d: 420, e: "in", rot: -6, sy: 0.88, sx: 1.06, hr: -28, hy: 1, earL: -20, h: 2500 }] },
-    { n: "circles, settles", s: [{ eyes: "open", d: 0 }].concat(R(2, [{ d: 200, face: -1 }, { d: 200, face: 1 }]), [{ d: 280, sy: 0.94, eyes: "half", h: 300 }, { d: 200, sy: 1 }]) },
+    { n: "flops on its side", s: [{ d: 160, sy: 1.04, hy: -0.5 }, { d: 420, e: "in", side: 1, sy: 1, hr: -12, hx: -1.2, hy: 1.6, earL: -20, eyes: "half", h: 2500 }, { d: 380, side: 0, hr: 0, hx: 0, hy: 0, earL: 0 }] },
+    { n: "circles, settles", s: [{ eyes: "open", d: 0 }].concat(R(2, [{ d: 200, face: -1 }, { d: 200, face: 1 }]), [{ d: 280, sy: 0.94, eyes: "half", h: 300 }, { d: 200, sy: 1 }, // and curls up, nose to tail
+        { d: 600, e: "in", ring: 1, feetO: 0, hx: 2.2, hy: 1.8, hr: 16, earL: -10, earR: 10, eyes: "shut", h: 3500 }, { d: 500, ring: 0, feetO: 1, hx: 0, hy: 0, hr: 0, earL: 0, earR: 0 }]) },
     { n: "reaches a paw out", s: [{ d: 0, paw: 70, reach: 8 }, { d: 200, pawO: 1, paw: 80, eyes: "half" }, { d: 280, paw: 88, pawX: -1, h: 700 }, { d: 200, paw: 75, pawX: 0 }] },
     { n: "downward cat", s: [{ eyes: "open", d: 600, stand: 1, by: -1.5, bow: 1, sx: 1.04, hy: 0.4, hx: -1, feet: -4, tailUp: 1, earL: -10, h: 1000 }] },
     { n: "sprawls", s: [{ d: 600, sx: 1.25, sy: 0.86, feet: -5, hx: -3, hy: 0.8, hr: -6, eyes: "happy", h: 3000 }] },
@@ -989,13 +991,19 @@ function eyeLayers(state, look, lookY) {
 // them. bow leans the blend: 1 the chest is down and the rump up (a stretch), -1 the other way (getting up).
 const lieT = [[7.6, 10.6], [11.6, 8.3], [15, 7.9], [18.8, 7.2], [22.8, 7], [26.4, 10.4]], lieB = [[7, 13], [8.4, 15.5], [13.4, 15.9], [18, 15.9], [22.6, 15.9], [26.8, 14.2]];
 const upT = [[8.4, 7.2], [11.6, 5.4], [15, 6.1], [18.6, 6.1], [22.2, 5.4], [25.4, 7.4]], upB = [[7.9, 9.4], [10.4, 12], [14.2, 11.9], [18, 10.9], [21.2, 10.3], [24.5, 10.2]];
+// and two more ways of lying, blended into the lying one: curled into a round mound, and flat on its side
+const curlT = [[9.8, 12.6], [11.8, 8.6], [15.2, 6.4], [19, 6.2], [22.6, 7.8], [25, 11.6]], curlB = [[9.4, 14.8], [10.8, 15.9], [14.4, 15.95], [18.4, 15.95], [22, 15.95], [25.2, 14.8]];
+const sideT = [[7, 12.4], [11, 10.8], [15, 10.3], [19, 10.1], [23, 10.3], [27, 12.2]], sideB = [[6.6, 14.6], [8.4, 15.9], [13.4, 15.95], [18, 15.95], [22.6, 15.95], [27.4, 15]];
 const sitT = [[8.6, 8.9], [12.2, 7.7], [15.7, 8.4], [18.9, 10.1], [21.8, 12.4], [23.2, 14.5]], sitB = [[8.1, 10.6], [8.7, 13], [10.8, 14.6], [13.8, 15.6], [17.6, 15.95], [22.6, 15.95]];
 const mixP = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 const unit = x => Math.max(0, Math.min(1, x));
 const n2 = x => Math.round(x * 100) / 100;
 
 // c: the trunk's columns and what the limbs need of them. sx, sy stretch it from the rump and the floor, as ever
-function trunk(stand, sit, bow, arch, crouch, sx, sy) {
+function trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side) {
+    ring = ring || 0;
+    side = side || 0;
+    const lie = (l, c, s) => [l[0] + (c[0] - l[0]) * ring + (s[0] - l[0]) * side, l[1] + (c[1] - l[1]) * ring + (s[1] - l[1]) * side];
     const sf = unit(stand - bow), sh = unit(stand + bow), floor = 16 + 2.3 * stand; // floor: see CafeCat, by and stand
     const at = (l, u, s, w, lift) => {
         const p = mixP(l, u, w), x = p[0] + (s[0] - l[0]) * sit, y = p[1] + (s[1] - l[1]) * sit - lift;
@@ -1005,11 +1013,11 @@ function trunk(stand, sit, bow, arch, crouch, sx, sy) {
     const hump = [0, 0.35, 0.9, 1, 0.55, 0.1], t = [], b = [];
     for (let i = 0; i < 6; i++) {
         const w = sf + (sh - sf) * i / 5;
-        t.push(at(lieT[i], upT[i], sitT[i], w, 4 * arch * hump[i]));
-        b.push(at(lieB[i], upB[i], sitB[i], w, 2.6 * arch * hump[i] * w));
+        t.push(at(lie(lieT[i], curlT[i], sideT[i]), upT[i], sitT[i], w, 4 * arch * hump[i]));
+        b.push(at(lie(lieB[i], curlB[i], sideB[i]), upB[i], sitB[i], w, 2.6 * arch * hump[i] * w));
     }
-    return { t, b, sf, sh, sit, floor,
-        shoulder: at([10.6, 11.4], [11.2, 8.6], [10.8, 10.4], sf, 0), hip: at([22.3, 11.4], [22.6, 8.4], [19.2, 12.6], sh, arch) };
+    return { t, b, sf, sh, sit, floor, ring, side,
+        shoulder: at(lie([10.6, 11.4], [12, 12], [10.4, 12.6]), [11.2, 8.6], [10.8, 10.4], sf, 0), hip: at(lie([22.3, 11.4], [21.6, 11.6], [22.6, 12.6]), [22.6, 8.4], [19.2, 12.6], sh, arch) };
 }
 
 // a smooth line through points (Catmull-Rom), closed or open
@@ -1074,10 +1082,10 @@ const beats = { walk: [0.75, 0.5, 0.25, 0], trot: [0, 0.5, 0.5, 0] };
 function footfall(i, w) {
     let x = 0, y = 0;
     if (w.gait > 0.01) {
-        const slow = w.gaitLen < 8, on = slow ? 0.62 : 0.5, reach = 2 * w.gaitLen * on;
+        const slow = w.gaitLen < 8, on = slow ? 0.62 : 0.4, reach = 2 * w.gaitLen * on; // a trot's diagonal pairs are down for less than half the beat: all four are off the floor in between
         const t = (((w.phase / (2 * Math.PI) + (slow ? beats.walk : beats.trot)[i]) % 1) + 1) % 1, s = (t - on) / (1 - on);
         x = (t < on ? t / on - 0.5 : 0.5 - s * s * (3 - 2 * s)) * reach * w.gait; // planted, a foot goes back as fast as the cat goes on
-        y = t < on ? 0 : 1.7 * Math.sin(Math.PI * s) * w.gait;
+        y = t < on ? 0 : (slow ? 1.7 : 2.8) * Math.sin(Math.PI * s) * w.gait;
     }
     if (w.stride) {
         const k = w.gallop ? (i % 2 ? -1 : 1) : i === 1 || i === 2 ? 1 : -1;
@@ -1097,6 +1105,11 @@ function legJ(c, i, w, feet, lift) {
     const up = [A, hind ? knee(A, C, 3.6, 3.5, 1) : knee(A, C, 3, 3.3, -1), C, P];
     const low = hind ? [A, at([18.2, 13], [14.2, 12.9]), at([21.6, 14.9], [18, 15.1]), at([16.6, 15.25], [13.3, 15.25])]
         : [A, at([11.8, 14.3], [11.5, 12.4]), at([8 + feet * 0.7, 14.9], [10, 14]), at([5.4 + feet, 15.25], [9.6, 15.25])];
+    if (c.side) { // flopped: front legs out forward, hind ones back, along the floor
+        const out = hind ? [A, [25.6, 13.6], [27.8, 14.6], [29.4, 15.25]] : [A, [8.8, 14.2], [5.8, 14.9], [3.6, 15.25]];
+        for (let k = 1; k < 4; k++)
+            low[k] = mixP(low[k], [out[k][0] - (far ? 1.2 : 0), c.floor - 16 + out[k][1] - (far ? 0.6 : 0)], c.side * (1 - c.sit));
+    }
     if (!hind && c.sit < 0.5) {
         low[3][1] += lift;
         low[2][1] += lift * 0.6;
@@ -1165,15 +1178,15 @@ function scratchJ(j, ear, k) {
 // the tail, five bones from its root in the rump: which way each points (degrees, 0 back, 90 down, 180 forward) laid
 // round the front, sitting, hung and up, and how long a bone is. Blended by angle, it swings from one to the next
 // A bobtail (a lynx's) is a third as long: it hangs back off the rump, lying on the floor behind it, or stands up short
-const tailA = { lie: [40, 78, 140, 176, 184], sit: [55, 12, 2, -8, -40], hang: [22, 52, 72, 58, 20], cat: [-12, -50, -84, -98, -106], bobLie: [14, 30, 42, 50, 54], bob: [-28, -42, -54, -60, -64], curl: [-20, -75, -150, -225, -300] };
+const tailA = { lie: [40, 78, 140, 176, 184], sit: [55, 12, 2, -8, -40], hang: [22, 52, 72, 58, 20], cat: [-12, -50, -84, -98, -106], bobLie: [14, 30, 42, 50, 54], bob: [-28, -42, -54, -60, -64], curl: [-20, -75, -150, -225, -300], ring: [80, 130, 172, 180, 186] }; // ring: down off the rump, then forward along the floor to the nose
 const bone = { cat: 2.2, bob: 0.95, curl: 1.7 };
 function tailP(c, kind, up, swing, flick) {
     const p = [[c.t[5][0] - 1.2, c.t[5][1] + 0.8]], mix = (a, b, k) => a + (b - a) * k;
     for (let i = 0; i < 5; i++) {
-        const low = kind === "bob" ? tailA.bobLie[i] : mix(mix(tailA.lie[i], tailA.sit[i], c.sit), tailA.hang[i], c.sh);
+        const low = kind === "bob" ? tailA.bobLie[i] : mix(mix(mix(tailA.lie[i], tailA.ring[i], c.ring || 0), tailA.sit[i], c.sit), tailA.hang[i], c.sh);
         const a = (kind === "curl" ? tailA.curl[i] : mix(low, tailA[kind][i], up)) + swing * (0.4 + 0.3 * i) // a swing runs down it, so it bends rather than turning stiff on its root
             + (i > 2 ? flick * (1 - up) * (c.sit > 0.5 ? -1 : 1) * (i - 2) : 0); // the tip lifts from where it lies
-        const s = bone[kind];
+        const s = bone[kind] * (kind === "cat" ? 1 + 0.65 * (c.ring || 0) : 1); // curled, it reaches round the front to its nose
         const x = s * Math.cos(a * Math.PI / 180), y = Math.min(c.floor - 0.8, p[i][1] + s * Math.sin(a * Math.PI / 180)), dy = y - p[i][1]; // on the floor it runs along it
         p.push([p[i][0] + (x < 0 ? -1 : 1) * Math.sqrt(Math.max(0, s * s - dy * dy)), y]);
     }
@@ -1302,6 +1315,7 @@ function markD(d, c, w, uv) { // w: the width it is stroked, 0 for none; uv: see
             p = s.p.map(q => [o[0] + (q[0] * x - q[1] * y) / k, o[1] + (q[0] * y + q[1] * x) / k]);
         } else
             p = s.p.map(at);
+        p = p.map(q => [q[0], Math.min(q[1], c.floor)]); // nothing worn or grown goes under the floor
         out += `M${n2(p[0][0])} ${n2(p[0][1])}`;
         for (let i = 1; i < p.length; i += 3)
             out += `C${n2(p[i][0])} ${n2(p[i][1])} ${n2(p[i + 1][0])} ${n2(p[i + 1][1])} ${n2(p[i + 2][0])} ${n2(p[i + 2][1])}`;
