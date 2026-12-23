@@ -163,6 +163,10 @@ components/PropFill.qml: Mug battery
 components/Shutter.qml: Lock
 components/Slate.qml: Split-flap clock and forecast
 components/Tap.qml: Control centre
+components/TierBurst.qml: Tins
+components/TierSeal.qml: Tins
+components/TinIcon.qml: Tins
+components/TinPop.qml: Tins
 components/Texture.qml: Control centre
 components/Trim.qml: Control centre
 components/Txt.qml: Control centre

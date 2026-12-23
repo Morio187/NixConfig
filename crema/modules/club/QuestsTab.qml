@@ -4,7 +4,6 @@ import qs.theme
 import qs.components
 import qs.services as Svc // bare State would be QtQuick's State type
 import qs.modules.control
-import "../bar/Skins.js" as S
 
 // Today's order (one desktop deed a day) over this week's barista quests: three, picked each Monday, each
 // counted from then. Each pays once; all three quests add a café tin.
@@ -60,7 +59,6 @@ ColumnLayout {
         spacing: 14
         TinIcon {
             Layout.leftMargin: 6
-            tint: S.tins[0].c
             opacity: root.paid === 3 ? 1 : 0.6
         }
         ColumnLayout {

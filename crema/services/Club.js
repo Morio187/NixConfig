@@ -68,8 +68,21 @@ function add(id, name, desc, key, n, size) {
     ach.push({ id, name, desc, key, n, xp: 25 * k, beans: 10 * k });
 }
 const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+// the count in a "# tins" text; one reads as one: "once", "1 tin", "1 shiny skin", "1 accessory"
+function counted(desc, n) {
+    if (n !== 1)
+        return desc.replace("#", fmt(n));
+    if (desc.includes("# times"))
+        return desc.replace("# times", "once");
+    const w = desc.split(" "), i = w.indexOf("#");
+    w[i] = "1";
+    const j = w.findIndex((x, k) => k > i && /s$/.test(x) && x !== "famous"); // the noun: the first plural after the count
+    if (j > 0)
+        w[j] = w[j].replace(/ies$/, "y").replace(/s$/, "");
+    return w.join(" ");
+}
 function ladder(key, steps, name, desc) {
-    steps.forEach((n, i) => add(key + "-" + n, name[i], desc.replace("#", fmt(n)), key, n, Math.min(4, Math.floor(i * 5 / steps.length))));
+    steps.forEach((n, i) => add(key + "-" + n, name[i], counted(desc, n), key, n, Math.min(4, Math.floor(i * 5 / steps.length))));
 }
 ladder("opened", [1, 10, 50, 100, 250, 500, 1000, 2500],
     ["First sip", "Tin opener", "Habit forming", "Hundred tins", "Tin stacker", "Tin tower", "Tin mountain", "Tin moon"], "Open # tins");

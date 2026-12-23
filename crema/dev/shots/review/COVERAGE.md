@@ -218,6 +218,10 @@ Every QML file and the row it draws in.
 - components/Slate.qml: Split-flap clock and forecast
 - components/Tap.qml: Control centre
 - components/Texture.qml: Control centre
+- components/TierBurst.qml: Tins
+- components/TierSeal.qml: Tins
+- components/TinIcon.qml: Tins
+- components/TinPop.qml: Tins
 - components/Trim.qml: Control centre
 - components/Txt.qml: Control centre
 - modules/bar/Bar.qml: Bar cup and brew timer
@@ -278,7 +282,6 @@ Every QML file and the row it draws in.
 - modules/club/Swatch.qml: internal
 - modules/club/ThemesTab.qml: Achievements, themes and profile
 - modules/club/TinHaul.qml: Tins
-- modules/club/TinIcon.qml: internal
 - modules/club/TinReveal.qml: Tins
 - modules/club/TinsTab.qml: Tins
 - modules/club/TradeTab.qml: Sets and trade-in

@@ -103,7 +103,6 @@ modules/club/SetsTab.qml: Sets and trade-in
 modules/club/Swatch.qml: internal
 modules/club/ThemesTab.qml: Achievements, themes and profile
 modules/club/TinHaul.qml: Tins
-modules/club/TinIcon.qml: internal
 modules/club/TinReveal.qml: Tins
 modules/club/TinsTab.qml: Tins
 modules/club/TradeTab.qml: Sets and trade-in

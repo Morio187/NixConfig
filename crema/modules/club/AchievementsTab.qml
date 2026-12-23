@@ -1,9 +1,11 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Layouts
 import qs.theme
 import qs.components
 import qs.services as Svc // bare State would be QtQuick's State type
 import qs.modules.control
+import "../../components/TinArt.js" as A
 import "../../services/Club.js" as C
 
 // Every achievement, each a counter and a target: how far along, and the XP and beans it pays once.
@@ -49,16 +51,16 @@ ColumnLayout {
                 radius: Theme.radius
                 color: card.got ? Theme.c.accentSoft : Theme.c.raised
 
-                MIcon {
-                    x: 12
-                    y: 12
-                    icon: card.got ? "emoji_events" : "lock_open"
-                    fill: card.got ? 1 : 0
-                    size: 20
-                    color: card.got ? Theme.c.accent : Theme.c.inkFaint
+                Image { // its medal, one of five grades by what it pays; the blank until it is earned
+                    x: 8
+                    y: 10
+                    width: 36
+                    height: 48
+                    source: A.url(A.medal(A.gradeOf(card.modelData.xp), card.got))
+                    sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
                 }
                 ColumnLayout {
-                    x: 42
+                    x: 52
                     y: 10
                     width: parent.width - x - 12
                     spacing: 2

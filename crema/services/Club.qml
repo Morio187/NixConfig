@@ -7,6 +7,7 @@ import Quickshell.Hyprland
 import qs.services as Svc // bare State would be QtQuick's State type
 import "Club.js" as C
 import "Gifts.js" as G
+import "../components/TinArt.js" as A
 import "../modules/bar/Skins.js" as S
 import "../modules/bar/CatMoves.js" as M
 import "../theme/Themes.js" as Themes
@@ -453,8 +454,8 @@ Singleton {
     function readReceipt(): void {
         count("receipts", 1);
     }
-    function clubLink(tab: string): var {
-        return { actions: [{ identifier: "club", text: "Open the café club", invoke: () => Svc.State.showClub(tab) }] };
+    function clubLink(tab: string, icon: var): var { // icon: a drawn one for the ticket (TinArt.js), or none
+        return { appIcon: icon ?? "", actions: [{ identifier: "club", text: "Open the café club", invoke: () => Svc.State.showClub(tab) }] };
     }
 
     // a secret skin turns up the first time its stat reaches its mark (Skins.js secrets)
@@ -485,13 +486,14 @@ Singleton {
         interval: 1500
         onTriggered: {
             const f = root.toldSoon, xp = f.reduce((n, x) => n + x.xp, 0), beans = f.reduce((n, x) => n + x.beans, 0);
+            const medal = A.url(A.medal(A.gradeOf(Math.max(0, ...f.map(x => x.xp))), true)); // the best one's medal
             root.toldSoon = [];
             if (f.length)
                 Svc.Sounds.play("quest");
             if (f.length === 1)
-                Svc.Notifs.fake(`Achievement · ${f[0].name}`, `${f[0].desc}. ${beans} beans, ${xp} XP.`, "Café club", root.clubLink("achievements"));
+                Svc.Notifs.fake(`Achievement · ${f[0].name}`, `${f[0].desc}. ${beans} beans, ${xp} XP.`, "Café club", root.clubLink("achievements", medal));
             else if (f.length)
-                Svc.Notifs.fake(`${f.length} achievements`, f.slice(0, 3).map(x => x.name).join(", ") + (f.length > 3 ? " and more" : "") + `. ${beans} beans, ${xp} XP.`, "Café club", root.clubLink("achievements"));
+                Svc.Notifs.fake(`${f.length} achievements`, f.slice(0, 3).map(x => x.name).join(", ") + (f.length > 3 ? " and more" : "") + `. ${beans} beans, ${xp} XP.`, "Café club", root.clubLink("achievements", medal));
         }
     }
 
@@ -547,7 +549,7 @@ Singleton {
             if (n >= m.day && a.streakPaid < m.day) {
                 a.streakPaid = m.day;
                 Svc.Wardrobe.give("streak", m.tins);
-                Svc.Notifs.fake(`${m.day} days in a row`, `${m.tins === 1 ? "A streak tin" : m.tins + " streak tins"} for keeping the café open.`, "Café club", clubLink("tins"));
+                Svc.Notifs.fake(`${m.day} days in a row`, `${m.tins === 1 ? "A streak tin" : m.tins + " streak tins"} for keeping the café open.`, "Café club", clubLink("tins", A.url(A.tin("streak"))));
             }
     }
     // a holiday's tin, one a day while its week is on
@@ -557,7 +559,7 @@ Singleton {
                 a.holidayDay = Object.assign({}, a.holidayDay, { [id]: day });
                 Svc.Wardrobe.give(id, 1);
                 const h = S.holidays.find(x => x.id === id);
-                Svc.Notifs.fake(`A ${h.name} tin came in`, `One a day while it lasts. Its 100 skins only come in these.`, "Café club", clubLink("tins"));
+                Svc.Notifs.fake(`A ${h.name} tin came in`, `One a day while it lasts. Its 100 skins only come in these.`, "Café club", clubLink("tins", A.url(A.tin(id))));
             }
     }
     // a new day: the jar pays on what sat in it since yesterday (one day's worth, however long the shell was off),
