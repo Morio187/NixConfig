@@ -13,13 +13,14 @@ class LayoutFileTest {
 
     @Test fun aGoodFileComesBackWhole() {
         val p = LayoutFile.parse(file(""","pins":["$app"],"dock":["$app"],"pages":[["$app","~","folder\tTools\t$app"]],
-            "widgets":["12@0:2:1"],"columns":5,"hidden":["$app"],"look":"greathall""""))
+            "widgets":["12@0:2:1"],"columns":5,"hidden":["$app"],"look":"greathall","starLooks":["greathall","house"]"""))
         assertEquals(listOf(app), p.values["pins"])
         assertEquals(listOf(listOf(app, "~", "folder\tTools\t$app")), p.values["pages"])
         assertEquals(listOf("12@0:2:1"), p.values["widgets"])
         assertEquals(5, p.values["columns"])
         assertEquals(setOf(app), p.values["hidden"])
         assertEquals("greathall", p.values["look"])
+        assertEquals(setOf("greathall", "house"), p.values["starLooks"])
         assertTrue(p.skipped.isEmpty())
     }
 
@@ -30,17 +31,17 @@ class LayoutFileTest {
     }
 
     @Test fun wrongTypesAreLeftOutAndSaid() {
-        val p = LayoutFile.parse(file(""","pins":"$app","dock":[1,2],"pages":[["$app"],"x"],"columns":"5","hidden":{},"look":3,"widgets":["12"]"""))
+        val p = LayoutFile.parse(file(""","pins":"$app","dock":[1,2],"pages":[["$app"],"x"],"columns":"5","hidden":{},"look":3,"widgets":["12"],"starLooks":"house""""))
         assertTrue(p.values.isEmpty())
-        assertEquals(listOf("pins", "dock", "pages", "widgets", "columns", "hidden", "look"), p.skipped)
+        assertEquals(listOf("pins", "dock", "pages", "widgets", "columns", "hidden", "look", "starLooks"), p.skipped)
         assertTrue(LayoutFile.said(p).startsWith("Nothing to restore"))
     }
 
     @Test fun boundsAreKept() {
         val many = (1..65).joinToString(",") { "\"a$it\"" }
-        val p = LayoutFile.parse(file(""","pins":[$many],"columns":9,"look":"../x","pages":[],"dock":["a\nb"],"hidden":["${"x".repeat(3000)}"]"""))
+        val p = LayoutFile.parse(file(""","pins":[$many],"columns":9,"look":"../x","pages":[],"dock":["a\nb"],"hidden":["${"x".repeat(3000)}"],"starLooks":["../x"]"""))
         assertTrue(p.values.isEmpty())
-        assertEquals(6, p.skipped.size)
+        assertEquals(7, p.skipped.size)
     }
 
     @Test fun onlyCremaLayoutsOfThisVersion() {

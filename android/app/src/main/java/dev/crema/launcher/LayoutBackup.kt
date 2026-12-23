@@ -57,6 +57,7 @@ internal object LayoutFile {
             "columns" to { (it as? Int)?.takeIf { c -> c in 2..5 } },
             "hidden" to { list(it, 1000)?.toSet() },
             "look" to { (it as? String)?.takeIf { l -> lookId.matches(l) } },
+            "starLooks" to { list(it, 200) { s -> (s as? String)?.takeIf { l -> l.isNotEmpty() && lookId.matches(l) } }?.toSet() }, // the looks picker's stars
         )
         val values = LinkedHashMap<String, Any>()
         val skipped = ArrayList<String>()
@@ -69,7 +70,7 @@ internal object LayoutFile {
 
     // the user's words for what a restore brought back
     private val names = mapOf("pins" to "page 1", "pages" to "app pages", "dock" to "dock", "widgets" to "widgets",
-        "columns" to "grid", "hidden" to "hidden apps", "look" to "look")
+        "columns" to "grid", "hidden" to "hidden apps", "look" to "look", "starLooks" to "favourite looks")
     // lost: the file's widgets that couldn't come back (their ids belong to another phone or an earlier install)
     fun said(p: Parsed, lost: Int = 0): String {
         val back = p.values.keys.filter { it != "widgets" || lost < (p.values["widgets"] as? List<*>)?.size ?: 0 }
@@ -99,6 +100,7 @@ object LayoutBackup {
         if (p.contains("columns")) o.put("columns", p.getInt("columns", 4))
         p.getStringSet("hidden", null)?.let { o.put("hidden", JSONArray(it.sorted())) }
         p.getString("look", null)?.let { o.put("look", it) }
+        p.getStringSet("starLooks", null)?.let { o.put("starLooks", JSONArray(it.sorted())) }
         return o.toString(2)
     }
 
@@ -122,6 +124,7 @@ object LayoutBackup {
         (v["columns"] as? Int)?.let { e.putInt("columns", it) }
         @Suppress("UNCHECKED_CAST") (v["hidden"] as? Set<String>)?.let { e.putStringSet("hidden", it) }
         (v["look"] as? String)?.let { e.putString("look", it) }
+        @Suppress("UNCHECKED_CAST") (v["starLooks"] as? Set<String>)?.let { e.putStringSet("starLooks", it) }
         (v["widgets"] as? List<*>)?.let { w ->
             Widgets.init(ctx)
             val ours = Widgets.host.appWidgetIds.toSet()
