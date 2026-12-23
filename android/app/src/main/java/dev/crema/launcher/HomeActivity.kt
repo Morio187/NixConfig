@@ -12,6 +12,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -435,6 +438,8 @@ fun Home(apps: LauncherApps) {
     }
     // what a drop means (DragDrop.kt): onto an app a folder, onto a folder into it, onto a dock slot a swap, onto a grid
     // place a move there, onto Remove off home; from the drawer anywhere else onto the end of home
+    // where the carried entry would land now (DragDrop.target): the highlight and the folder ring show it, the drop goes there
+    val hot by remember(drag) { androidx.compose.runtime.derivedStateOf { drag.target() } }
     drag.onEnterRemove = { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureThresholdActivate, "remove") }
     drag.onDrop = drop@{ from, k, t0 ->
         android.util.Log.d("crema-drop", "${from.substringBefore(':')} -> ${t0?.substringBefore(':')}") // where drops land, for the suite; never the app
@@ -488,10 +493,10 @@ fun Home(apps: LauncherApps) {
                 d.add(i.coerceAtMost(d.size), k)
             }
             t != null && t.startsWith("grid:") -> p1.add(t.removePrefix("grid:").toInt().coerceIn(0, p1.size), k) // a place on page 1
-            t != null && t.startsWith("cell:") -> { // a place on an app page
+            t != null && t.startsWith("cell:") -> { // a place on an app page: exactly there, as shown (Grid.drop)
                 val (page, i) = t.removePrefix("cell:").split(":").map { it.toInt() }
-                while (pg.size <= page) pg.add(mutableListOf())
-                if (pg[page].getOrNull(i) == "~") pg[page][i] = k else pg[page].add(i.coerceIn(0, pg[page].size), k) // a gap is filled
+                val next = Grid.drop(pg, page, i, k, columns * Grid.ROWS, shown)
+                pg.clear(); next.forEach { pg.add(it.toMutableList()) }
             }
             t == null && from == "drawer" -> end.add(k) // dropped from the drawer on nothing in particular: at the end
             else -> moved = false
@@ -583,7 +588,7 @@ fun Home(apps: LauncherApps) {
             LaunchedEffect(firstPage) { if (firstPage > 0) pager.animateScrollToPage(0) }
             WallMotion.Follow(pager) // the wallpaper slides with the pages (Walls.kt)
             LaunchedEffect(pager) { androidx.compose.runtime.snapshotFlow { pager.currentPage }.drop(1).collect { Sounds.play(ctx, "whoosh") } }
-            LaunchedEffect(pager) { androidx.compose.runtime.snapshotFlow { pager.currentPage }.collect { shownPage = it; editingWidget = null } }
+            LaunchedEffect(pager) { androidx.compose.runtime.snapshotFlow { pager.currentPage }.collect { shownPage = it; drag.page = it; editingWidget = null } }
             // carrying an app to the screen's edge and holding it there turns the page; past the last, a new page opens
             val edge = with(androidx.compose.ui.platform.LocalDensity.current) { 36.dp.toPx() }
             val screenW = with(androidx.compose.ui.platform.LocalDensity.current) { androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp.toPx() }
@@ -609,8 +614,18 @@ fun Home(apps: LauncherApps) {
                 // the middle of an entry makes or fills a folder, its edges move the carried app to this place (as the Pixel's)
                 // a carried app over this entry's middle: the ring says it would join (or make) a folder here
                 val joins by remember(e, target) { androidx.compose.runtime.derivedStateOf {
-                    drag.dragging && drag.key != e && Folder.of(drag.key!!) == null && Shortcuts.of(drag.key!!) == null && Shortcuts.of(e) == null && drag.targets["home:$target|$e"]?.contains(drag.finger) == true } }
-                Box(Modifier.testTag(target).onGloballyPositioned { val r = it.boundsInWindow(); drag.targets["home:$target|$e"] = r.deflate(r.width * 0.2f); drag.targets[target] = r }) {
+                    drag.dragging && drag.key != e && Folder.of(drag.key!!) == null && Shortcuts.of(drag.key!!) == null && Shortcuts.of(e) == null && hot == "home:$target|$e" } }
+                // let go here: the plate glides from under the finger into its place (Less motion: there at once, home's motion scale)
+                val glide = remember(e, target) { androidx.compose.animation.core.Animatable(Offset.Zero, Offset.VectorConverter) }
+                val glideScope = rememberCoroutineScope()
+                val plateSide = with(androidx.compose.ui.platform.LocalDensity.current) { (52.dp * IconPrefs.scale).toPx() }
+                Box(Modifier.graphicsLayer { translationX = glide.value.x; translationY = glide.value.y }.testTag(target).onGloballyPositioned {
+                    val r = it.boundsInWindow(); drag.targets["home:$target|$e"] = r.deflate(r.width * 0.2f); drag.targets[target] = r
+                    drag.landing?.let { (k, at, t) -> if (k == e && !drag.dragging && android.os.SystemClock.uptimeMillis() - t < 600) {
+                        drag.landing = null
+                        glideScope.launch { glide.snapTo(at - Offset(r.left + (r.width - plateSide) / 2, r.top)); glide.animateTo(Offset.Zero, tween(150)) }
+                    } }
+                }) {
                     if (f != null) FolderTile(f, f.keys.mapNotNull(app), look, cp, drag, dragKey = e, source = source, target = joins, onWall = source.startsWith("cell:"),
                         onRemove = { Undo.removing(ctx) { replace(e, emptyList(), source) } }) { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.ContextClick, "folder"); openFolder = e }
                     else app(e)?.let { a ->
@@ -642,7 +657,7 @@ fun Home(apps: LauncherApps) {
                             Row(Modifier.panel(1, still).background(pal(1).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius))
                                 .padding(vertical = 12.dp, horizontal = 6.dp).testTag("curated")) {
                                 // keyed by place and entry: an entry that shifts gets a fresh node that reports its place again
-                                entries.forEachIndexed { i, e -> androidx.compose.runtime.key(i, e) { Box(Modifier.width(w), contentAlignment = Alignment.TopCenter) { cell(e, "grid:$i", "grid:$i", pal(1)) } } }
+                                entries.forEachIndexed { i, e -> androidx.compose.runtime.key(i, e) { Box(Modifier.width(w).landing("grid:$i", { hot }, look, pal(1), dot = false), contentAlignment = Alignment.TopCenter) { cell(e, "grid:$i", "grid:$i", pal(1)) } } }
                             }
                         }
                     else
@@ -650,7 +665,7 @@ fun Home(apps: LauncherApps) {
                         LazyVerticalGrid(GridCells.Fixed(5), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 12.dp),
                             modifier = Modifier.panel(1, still).background(pal(1).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius))) {
                             // by index: the same app may sit on home twice (the Pixel Launcher allows it), and duplicate keys crash a grid
-                            itemsIndexed(entries, key = { i, e -> "$i\t$e" }) { i, e -> cell(e, "grid:$i", "grid:$i", pal(1)) } // place + entry: unique, and fresh when shifted
+                            itemsIndexed(entries, key = { i, e -> "$i\t$e" }) { i, e -> Box(Modifier.landing("grid:$i", { hot }, look, pal(1), dot = false)) { cell(e, "grid:$i", "grid:$i", pal(1)) } } // place + entry: unique, and fresh when shifted
                         }
                 } else Column(Modifier.fillMaxSize().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     // this page's widgets, each its own number of grid cells, wrapping as the Pixel Launcher's do
@@ -675,16 +690,24 @@ fun Home(apps: LauncherApps) {
                     val list = appPages.getOrElse(page - 1) { emptyList() }.filter { it == "~" || Folder.of(it) != null || app(it) != null || it in shortcuts }
                     // a Pixel-like grid: 5 across, rows spread over the page; an empty page still takes a drop
                     var boxH by remember { mutableStateOf(0) } // the page's room: a short page's grid wraps its rows, so not the grid's own height
-                    Box(Modifier.weight(1f).fillMaxWidth().panel(3) { !pager.isScrollInProgress && drawer.progress == 0f }.onSizeChanged { boxH = it.height }.onGloballyPositioned { drag.targets["cell:${page - 1}:${list.size}"] = it.boundsInWindow() }) {
+                    Box(Modifier.weight(1f).fillMaxWidth().panel(3) { !pager.isScrollInProgress && drawer.progress == 0f }.onSizeChanged { boxH = it.height }.onGloballyPositioned { drag.targets["page:${page - 1}"] = it.boundsInWindow() }) {
                         // room under the last row: a grid clips at its edge, where a last name's descenders and shadow end
                         // a full page on a large display size or font: the rows draw closer (22 dp down to 6), then the cells shrink (to
                         // 85 %, names still readable) so the last row stays on it; from the cells' own height and the box's (widgets
                         // above take some). 22 dp and full size whenever there is room
                         val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-                        val rows = (list.size + columns - 1) / columns
                         val dens = androidx.compose.ui.platform.LocalDensity.current
-                        val full = remember(rows) { IntArray(1) } // a cell's height before fitting (the tallest), from its measure
-                        val fit by remember(rows, dens) { androidx.compose.runtime.derivedStateOf {
+                        // a cell's height before fitting (the tallest), from its measure
+                        val full = remember(IconPrefs.scale, IconPrefs.lines, IconPrefs.labels, columns, dens) { IntArray(1) } // anew when what sizes a cell changes
+                        // while something is carried the page's free places are places too (gaps, each a dot), up to the rows that
+                        // fit as they stand (22 dp apart, full size), never fewer than it has: nothing moves, nothing shrinks for them
+                        val places = if (!drag.dragging || boxH == 0) list else with(dens) {
+                            val cellH = full[0].takeIf { it > 0 }?.toFloat() ?: 76.dp.toPx()
+                            val fits = ((boxH - 6.dp.toPx() + 22.dp.toPx()) / (cellH + 22.dp.toPx())).toInt().coerceAtMost(Grid.ROWS)
+                            list + List(maxOf(list.size, maxOf((list.size + columns - 1) / columns, fits) * columns) - list.size) { "~" }
+                        }
+                        val rows = (places.size + columns - 1) / columns
+                        val fit by remember(rows, dens, full) { androidx.compose.runtime.derivedStateOf {
                             val pad = grid.layoutInfo.afterContentPadding // read: a new measure brings a new full height
                             if (rows < 2 || full[0] == 0 || boxH == 0) 22.dp to 1f
                             else with(dens) {
@@ -701,12 +724,12 @@ fun Home(apps: LauncherApps) {
                             }
                         }
                         LazyVerticalGrid(GridCells.Fixed(columns), state = grid, verticalArrangement = Arrangement.spacedBy(fit.first), userScrollEnabled = false, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 6.dp)) {
-                            itemsIndexed(list) { i, e ->
+                            itemsIndexed(places) { i, e ->
+                                val t = "cell:${page - 1}:$i"
                                 if (e == "~") { // a gap: empty, but it takes a drop
-                                    val t = "cell:${page - 1}:$i"
                                     androidx.compose.runtime.DisposableEffect(t) { onDispose { drag.targets.remove(t) } }
-                                    Spacer(fitted.height(76.dp).fillMaxWidth().testTag(t).onGloballyPositioned { drag.targets[t] = it.boundsInWindow() })
-                                } else Box(fitted) { cell(e, "cell:${page - 1}:$i", "cell:${page - 1}:$i", pal(3)) }
+                                    Spacer(fitted.landing(t, { hot }, look, pal(3), dot = drag.dragging).height(76.dp).fillMaxWidth().testTag(t).onGloballyPositioned { drag.targets[t] = it.boundsInWindow() })
+                                } else Box(fitted.landing(t, { hot }, look, pal(3), dot = false)) { cell(e, t, t, pal(3)) }
                             }
                         }
                     }
@@ -731,7 +754,7 @@ fun Home(apps: LauncherApps) {
                 // five places, always: an empty one is still somewhere to drop, and shows itself while an app is carried
                 for (i in 0 until 5) {
                     val a = dockApps.getOrNull(i)
-                    Box(Modifier.testTag("dock-$i").onGloballyPositioned { drag.targets["dock:$i"] = it.boundsInWindow() }) {
+                    Box(Modifier.testTag("dock-$i").landing("dock:$i", { hot }, look, pal(2), dot = false).onGloballyPositioned { drag.targets["dock:$i"] = it.boundsInWindow() }) {
                         if (a != null) Tile(a, apps, look, pal(2), label = false, pinned = key(a) in pins, drag = drag, dragKey = key(a), source = "dock") { togglePin(a) }
                         else IconPrefs.of(ctx).let { ip -> Box(Modifier.size(52.dp * ip.scale).border(1.5.dp, if (drag.dragging) pal(2).inkFaint.copy(alpha = 0.6f) else Color.Transparent, RoundedCornerShape(ip.corner(look, 52.dp * ip.scale)))) }
                     }
@@ -1295,4 +1318,30 @@ fun Modifier.backPreview(progress: () -> Float, edge: () -> Int) = graphicsLayer
     scaleX = s; scaleY = s
     translationX = (if (edge() == androidx.activity.BackEventCompat.EDGE_LEFT) 1f else -1f) * 12.dp.toPx() * v
     shape = RoundedCornerShape((28 * v).dp); clip = true
+}
+
+// the place lit as where the carried entry would land (DotGridTest)
+val Landing = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("Landing")
+
+// a place a carried entry may land in (DragDrop.target): a free place on an app page shows a faint dot at its plate's
+// middle while something is carried, and the place it would land in wears a soft outline of the plate in the accent,
+// eased in and out. Drawn only: home doesn't recompose as the finger moves
+@Composable
+fun Modifier.landing(name: String, hot: () -> String?, look: Look, p: Palette, dot: Boolean): Modifier {
+    val mine by remember(name) { androidx.compose.runtime.derivedStateOf { hot() == name } }
+    val on = androidx.compose.animation.core.animateFloatAsState(if (mine) 1f else 0f, tween(150), label = "landing")
+    val side = 52.dp * IconPrefs.scale; val corner = IconPrefs.corner(look, side)
+    return semantics { if (mine) this[Landing] = true }.drawBehind {
+        // on the wallpaper, as the names are: a light core on a dark rim reads on any picture, light or dark
+        val s = side.toPx(); val at = Offset((size.width - s) / 2, 0f)
+        if (dot) { val c = Offset(size.width / 2, s / 2)
+            drawCircle(Color.Black.copy(alpha = 0.22f), 3.5.dp.toPx(), c); drawCircle(Color.White.copy(alpha = 0.5f), 2.dp.toPx(), c) }
+        val a = on.value
+        if (a > 0f) {
+            val r = androidx.compose.ui.geometry.CornerRadius(corner.toPx()); val box = androidx.compose.ui.geometry.Size(s, s)
+            drawRoundRect(p.accent.copy(alpha = 0.2f * a), at, box, r)
+            drawRoundRect(Color.White.copy(alpha = 0.45f * a), at, box, r, style = androidx.compose.ui.graphics.drawscope.Stroke(4.dp.toPx()))
+            drawRoundRect(p.accent.copy(alpha = 0.9f * a), at, box, r, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+        }
+    }
 }

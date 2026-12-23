@@ -1,0 +1,149 @@
+package dev.crema.launcher
+
+import android.content.Context
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.Timeout
+
+// Moving an app on home (DragDrop.target): free places show as dots, the place it would land in is lit, and a release
+// anywhere on home lands on the lit place, the nearest one when nothing is under the finger
+class DotGridTest {
+    @get:Rule val rule = createEmptyComposeRule()
+    @get:Rule val timeout: Timeout = Timeout.seconds(180)
+    private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+    private lateinit var scenario: ActivityScenario<HomeActivity>
+    private val before = listOf("pins", "pages", "dock").associateWith { prefs.getString(it, null) }
+
+    @Before fun start() {
+        ctx.getSharedPreferences("crema-guard", Context.MODE_PRIVATE).edit().clear().commit()
+        ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).edit().clear().commit()
+        prefs.edit().putString("look", "").putBoolean("wallFollows", false).putBoolean("systemColors", false).putInt("columns", 4).remove("hidden")
+            .putBoolean("rotate", false).remove("locked").remove("addNew").commit()
+        Widgets.save(ctx, emptyList())
+        scenario = ActivityScenario.launch(HomeActivity::class.java)
+        rule.waitForIdle()
+    }
+    @After fun stop() {
+        scenario.close()
+        prefs.edit().apply { before.forEach { (k, v) -> putString(k, v) } }.commit()
+        appPagesState.value = null
+    }
+
+    private fun relaunch() {
+        scenario.close(); scenario = ActivityScenario.launch(HomeActivity::class.java)
+        rule.waitUntil(10000) { rule.onAllNodes(hasTestTag("home"), true).fetchSemanticsNodes().size == 1 }
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).wait(androidx.test.uiautomator.Until.gone(androidx.test.uiautomator.By.pkg("dev.crema.launcher.test")), 5000)
+        rule.waitForIdle()
+    }
+    private fun node(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true)
+    private fun keys(): List<String> {
+        val la = ctx.getSystemService(android.content.pm.LauncherApps::class.java)
+        val fakes = la.getActivityList(null, android.os.Process.myUserHandle()).filter { it.componentName.packageName.startsWith("dev.crema.fake") }
+            .sortedBy { it.label.toString().lowercase() }
+        org.junit.Assume.assumeTrue("needs tools/fakeapps.sh", fakes.size >= 8)
+        return fakes.map { it.componentName.flattenToString() + "#" + it.user.hashCode() }
+    }
+    private fun layout(pins: List<String>, pages: List<List<String>>, dock: List<String> = emptyList()) {
+        prefs.edit().putString("pins", pins.joinToString("\n")).putString("pages", org.json.JSONArray(pages.map { org.json.JSONArray(it) }).toString())
+            .putString("dock", dock.joinToString("\n")).commit()
+        appPagesState.value = null
+        relaunch()
+    }
+    private fun pages() = org.json.JSONArray(prefs.getString("pages", "[]")).let { a ->
+        (0 until a.length()).map { i -> a.getJSONArray(i).let { l -> (0 until l.length()).map { l.getString(it) } } } }
+    private fun pins() = prefs.getString("pins", "")!!.split("\n").filter { it.isNotEmpty() }
+    private fun toPage2() { node("pager").performTouchInput { swipeLeft() }; rule.waitForIdle() }
+    private fun bounds(tag: String) = node(tag).fetchSemanticsNode().boundsInRoot
+    private fun lit() = rule.onAllNodes(SemanticsMatcher.expectValue(Landing, true), true).fetchSemanticsNodes().map { it.boundsInRoot }
+
+    // held, lifted, carried to `to` (root coordinates) in steps; `atEnd` runs while it is still held there
+    private fun carry(tag: String, to: () -> Offset, atEnd: () -> Unit = {}) {
+        val from = node(tag)
+        from.performTouchInput { down(center) }
+        rule.waitUntil(5000) { rule.onAllNodes(hasText("App info"), true).fetchSemanticsNodes().isNotEmpty() }
+        from.performTouchInput { moveBy(Offset(0f, -40f)) }
+        rule.waitForIdle()
+        val at = from.fetchSemanticsNode().positionInRoot
+        val dst = to()
+        from.performTouchInput { repeat(8) { moveTo(Offset(center.x + (dst.x - at.x - center.x) * (it + 1) / 8f, center.y - 40f + (dst.y - at.y - center.y + 40f) * (it + 1) / 8f)) } }
+        rule.waitForIdle()
+        atEnd()
+        from.performTouchInput { up() }
+        rule.waitForIdle()
+    }
+
+    // between two free places, nearer the right one: that one is lit, and the app lands exactly there
+    @Test fun aReleaseBetweenTwoPlacesLandsOnTheLitOne() {
+        val k = keys()
+        layout(emptyList(), listOf(k.take(4)))
+        toPage2()
+        // row 2's first two places are free: the finger in the gap between them, a little nearer the second
+        lateinit var a: Rect; lateinit var b: Rect
+        carry("cell:0:0", {
+            a = bounds("cell:0:4"); b = bounds("cell:0:5")
+            Offset(a.right + (b.left - a.right) * 0.7f, a.center.y)
+        }) {
+            assertEquals("one place lit, the nearer one", listOf(b.center), lit().map { it.center })
+        }
+        assertEquals(listOf(listOf("~") + k.subList(1, 4) + listOf("~", k[0])), pages())
+    }
+
+    // a free dot further down: the app stays exactly at that place, also after a relaunch
+    @Test fun aReleaseAtAFreeDotStaysThere() {
+        val k = keys()
+        layout(emptyList(), listOf(k.take(2)))
+        toPage2()
+        carry("cell:0:0", { bounds("cell:0:9").center })
+        val want = listOf(listOf("~", k[1]) + List(7) { "~" } + k[0])
+        assertEquals(want, pages())
+        relaunch(); toPage2()
+        assertEquals(want, pages())
+        assertTrue("shown at its place", node("cell:0:9").fetchSemanticsNode().boundsInRoot.width > 0f)
+    }
+
+    // over the page selector (no place under the finger): it still lands, on the place nearest the finger
+    @Test fun aReleaseOverThePageSelectorStillLands() {
+        val k = keys()
+        layout(emptyList(), listOf(k.take(3)))
+        toPage2()
+        carry("cell:0:0", { val p = bounds("pager"); Offset(p.center.x, p.bottom + with(rule.density) { 20.dp.toPx() }) })
+        assertTrue("moved from its place", pages().firstOrNull()?.firstOrNull() != k[0])
+        assertTrue("still on home", k[0] in pages().flatten() + pins() + prefs.getString("dock", "")!!.split("\n"))
+    }
+
+    // over the glance on page 1: it lands in page 1's row
+    @Test fun aReleaseOverTheGlanceStillLands() {
+        val k = keys()
+        layout(k.take(3), listOf(listOf(k[5])))
+        carry("grid:0", { val p = bounds("pager"); Offset(p.center.x, p.top + with(rule.density) { 60.dp.toPx() }) })
+        assertTrue("moved: it landed, not dropped on nothing", pins() != k.take(3))
+        assertTrue("still on page 1, once", pins().count { it == k[0] } == 1 && pins().size == 3)
+    }
+
+    // nothing moves when a carry starts: the other apps keep their places while it is held
+    @Test fun appsStayPutWhenACarryStarts() {
+        val k = keys()
+        layout(emptyList(), listOf(listOf(k[0], "~", k[1], k[2])))
+        toPage2()
+        // home shrinks while something is carried: each place as a share of the pager's width and height
+        fun at(tag: String) = bounds("pager").let { p -> bounds(tag).let { r -> listOf((r.left - p.left) / p.width, (r.top - p.top) / p.height) } }
+        val was = listOf("cell:0:2", "cell:0:3").map(::at)
+        carry("cell:0:0", { bounds("cell:0:0").center }) {
+            listOf("cell:0:2", "cell:0:3").map(::at).zip(was).forEach { (now, then) -> now.zip(then).forEach { (a, b) -> assertEquals(b, a, 0.01f) } }
+        }
+        assertEquals(listOf(listOf(k[0], "~", k[1], k[2])), pages())
+    }
+}

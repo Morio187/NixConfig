@@ -49,11 +49,35 @@ class DragState {
         if (over != null && over != overRemove) onEnterRemove()
         overRemove = over
     }
-    fun end(): Pair<String, String?>? { // (what, the target under the finger) — then idle again
+    // the page in view (0 is page 1, n is app page n - 1), set by home: the pages beside it stay composed, their places don't count
+    var page = 0
+    private fun inView(name: String): Boolean {
+        val place = name.removePrefix("home:").substringBefore("|")
+        return when {
+            place.startsWith("grid:") -> page == 0
+            place.startsWith("cell:") || place.startsWith("page:") -> place.split(":")[1].toIntOrNull() == page - 1
+            else -> true
+        }
+    }
+    // where a carried entry would land, the one answer for the highlight and the drop: what is under the finger (the
+    // smallest: Remove, Uninstall, a dock slot, an entry's middle for a folder, a place), else the nearest place on the
+    // page in view or in the dock, so a release anywhere on home lands. A widget keeps its own rule: under the finger only
+    fun target(): String? {
         val k = key ?: return null
-        // the smallest target under the finger wins: a cell before the page area around it
-        val under = targets.entries.filter { (name, r) -> r.contains(finger) && !(name.startsWith("home:") && carries(name.substringAfter("|"))) }
-        val t = under.minByOrNull { it.value.width * it.value.height }?.key
+        val widget = k.startsWith("widget:")
+        val under = targets.entries.filter { (name, r) -> r.contains(finger) && inView(name) && (widget || !name.startsWith("page:")) &&
+            !(name.startsWith("home:") && carries(name.substringAfter("|"))) }
+        under.minByOrNull { it.value.width * it.value.height }?.let { return it.key }
+        if (widget) return null
+        return targets.entries.filter { (name, r) -> (name.startsWith("grid:") || name.startsWith("cell:") || name.startsWith("dock:")) && inView(name) && !r.isEmpty }
+            .minByOrNull { (_, r) -> (r.center - finger).getDistanceSquared() }?.key
+    }
+    // the plate's last place under the finger (window), for the app that glides from there into its place: (key, at, when)
+    var landing: Triple<String, Offset, Long>? = null
+    fun end(): Pair<String, String?>? { // (what, where it lands) — then idle again
+        val k = key ?: return null
+        val t = target()
+        landing = Triple(k, finger - grab, android.os.SystemClock.uptimeMillis())
         key = null
         return k to t
     }

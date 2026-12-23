@@ -76,14 +76,14 @@ object Widgets {
     fun save(ctx: Context, specs: List<Spec>) = prefs(ctx).edit().putString("widgets", specs.joinToString(",") { it.entry() }).apply()
     // a new widget: dropped somewhere (a drop target, see place), else last on the page
     fun add(ctx: Context, id: Int, page: Int, at: String? = null) { if (at == null || !place(ctx, Spec(id, page), at)) save(ctx, specs(ctx) + Spec(id, page)) }
-    // a widget onto a drop target: an app page's grid ("cell:<page>:<i>") puts it last among that page's widgets, another
+    // a widget onto a drop target: an app page's grid ("cell:<page>:<i>", or the page itself, "page:<page>") puts it last among that page's widgets, another
     // widget ("widget:<id>") just before that one. A page's widgets flow along its top in this order, so the order is
     // the place. False for anywhere else (page 1, the dock, nothing): page 1 stays as it is
     fun place(ctx: Context, spec: Spec, target: String?): Boolean {
         val rest = specs(ctx).filter { it.id != spec.id }
         val (page, before) = when {
             target == null -> return false
-            target.startsWith("cell:") -> (target.split(":").getOrNull(1)?.toIntOrNull() ?: return false) to null
+            target.startsWith("cell:") || target.startsWith("page:") -> (target.split(":").getOrNull(1)?.toIntOrNull() ?: return false) to null
             target.startsWith("widget:") -> rest.firstOrNull { it.id == target.removePrefix("widget:").toIntOrNull() }?.let { it.page to it.id } ?: return false
             else -> return false
         }
@@ -313,7 +313,7 @@ fun WidgetPicker(look: Look, p: Palette, drag: DragState, close: (Int?, String?)
                             if (!lifted) { lifted = true; keyboard?.hide(); focus.clearFocus(); drag.start("widget:new", "picker", origin[0] + ch.position) } // the keyboard would cover home
                             drag.move(origin[0] + ch.position)
                         },
-                        onDragEnd = { if (lifted) drag.end()?.second?.takeIf { it.startsWith("cell:") || it.startsWith("widget:") }?.let { pick(info, it) } },
+                        onDragEnd = { if (lifted) drag.end()?.second?.takeIf { it.startsWith("cell:") || it.startsWith("page:") || it.startsWith("widget:") }?.let { pick(info, it) } },
                         onDragCancel = { if (lifted) drag.cancel() },
                     )
                 }
