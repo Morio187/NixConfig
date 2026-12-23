@@ -208,6 +208,7 @@ Every QML file and the row it draws in.
 - components/CremaFill.qml: Mug battery
 - components/FlapDigit.qml: Split-flap clock and forecast
 - components/Glass.qml: Control centre
+- components/HouseGlyph.qml: Control centre
 - components/LatteCup.qml: Bar cup and brew timer
 - components/MIcon.qml: Control centre
 - components/Mug.qml: Mug battery
