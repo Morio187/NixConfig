@@ -6,10 +6,10 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 (P) = needs a permission or special access the user grants. Ask at first use, and home must work without it.
 
 ## 0. In the code, but PARITY.md says "not built": test and correct the rows
-- [ ] Widget resize, move, remove, reconfigure (Widgets.kt)
-- [ ] Hidden apps, grid of 4 or 5 columns, home settings (Settings.kt)
-- [ ] Fast scroller (Scroller.kt)
-- [ ] Search for contacts (P), settings and the web (Search.kt)
+- [ ] Widget resize, move, remove, reconfigure (Widgets.kt) (resize and remove tested: `widgetHoldFramesItAndHandlesResizeByCells`, `widgetCarriedToRemoveLeavesHome`, `undoBringsBackARemovedWidget`; still without a test: a widget carried to another page, the Widget settings chip)
+- [x] Hidden apps, grid of 4 or 5 columns, home settings (Settings.kt) (`aHiddenAppLeavesTheDrawerAndComesBack`, `settingsSetsTheGridAndBackCloses`; the grid offers 2 to 5)
+- [x] Fast scroller (Scroller.kt) (`fastScrollerJumpsByLetter`; in the drawer while sorted A–Z with no search text)
+- [x] Search for contacts (P), settings and the web (Search.kt) (`aContactHasCallAndMessage`, `drawerSearchFindsSettingsPagesAndTheWeb`, `searchKeyOpensTheTopApp`)
 - [x] Sounds beyond the purr (Sounds.kt)
 
 ## 1. Pixel Launcher: home
@@ -18,17 +18,17 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] Pinned widget requests from other apps
 - [ ] Search bar on home (page 1 stays as it is: only as an option or from page 2 on)
 - [ ] Suggested apps in the dock and at the top of the drawer, from use on the phone (P: usage access); "don't suggest this app"
-- [ ] Undo after removing an app or widget
-- [ ] Remove and uninstall targets while carrying; carry several apps at once
-- [ ] Reorder, add and delete whole pages; lock the layout; add new apps to home automatically (option)
-- [ ] Folders: reorder inside, several pages, suggested name, dots on the folder, drag out
+- [x] Undo after removing an app or widget (`undoBringsBackARemovedApp`, `undoBringsBackARemovedWidget`)
+- [x] Remove and uninstall targets while carrying; carry several apps at once (`uninstallTargetWhileCarrying`, MultiCarryTest)
+- [x] Reorder, add and delete whole pages; lock the layout; add new apps to home automatically (option) (`aPageMovesAndPageOneStays`, `aDeletedPageAsksFirstAndItsAppsLeaveHome`, `aLockedHomeLiftsNothingButTheMenuOpens`, `aNewAppJoinsHomeOnlyWhenAsked`)
+- [ ] Folders: reorder inside, several pages, suggested name, dots on the folder, drag out (reorder inside: `anAppMovesInsideItsFolder`; dots: `dotsFollowTheProfileAndShowOnFolders`; drag out: `foldersCarryAndAppsLeaveThem`; several pages and the suggested name: not yet)
 - [ ] Back up, restore and reset the layout; keep it across a reinstall
 - [ ] Grid sizes incl. smaller ones, icon size, icon shape, labels on/off, long labels
-- [ ] Clock icon with moving hands, calendar icon with today's date
+- [x] Clock icon with moving hands, calendar icon with today's date (`theClockWearsLiveHandsAndTicksOnlyWhileHomeIsUp`, `theCalendarShowsToday`)
 - [ ] Icon while an app installs, updates or is archived (progress, dimmed, tap to restore)
 - [ ] Badges for work, cloned and instant apps
 - [ ] Long-press menu: wallpaper and style, widgets, all apps list, home settings
-- [ ] Material You palette from the wallpaper, as an option for the house look
+- [x] Material You palette from the wallpaper, as an option for the house look (You.kt, `YouTest`; the phone's colours following the look: `phoneColoursFollowTheLookAndGoBack`)
 - [ ] Wallpaper: own photo, crop, scroll with pages, zoom while the drawer opens, dimming, separate lock wallpaper
 - [ ] Landscape, split screen, large text, display size, right-to-left, reduced motion, high contrast
 - [ ] TalkBack: labels, custom actions to move apps and widgets; keyboard and switch access
@@ -44,11 +44,11 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Settings: choose what it shows
 
 ## 3. Pixel Launcher: gestures and motion
-- [ ] App opens out of its icon and shrinks back where Android allows it (ActivityOptions; not the system's swipe-home part)
-- [ ] Swipe down for notifications or search (choice); two fingers for quick settings
-- [ ] Double tap to sleep (P: accessibility service; locks without breaking fingerprint unlock)
+- [x] App opens out of its icon and shrinks back where Android allows it (ActivityOptions; not the system's swipe-home part) (`openFromCarriesTheIconsBounds`; shrinking back is the system's)
+- [x] Swipe down for notifications or search (choice); two fingers for quick settings (`swipeDownOpensTheShadeByDefault`, `searchChoiceOpensTheDrawerWithItsSearchFocused`, `twoFingersDownOpenQuickSettingsNotSearch`)
+- [x] Double tap to sleep (P: accessibility service; locks without breaking fingerprint unlock) (SleepTest)
 - [x] Swipe up twice or hold in the drawer: keyboard straight away (option) (the keyboard comes as the drawer rests open since 33daf311; Home settings → App drawer → "Keyboard with the drawer" turns it off, a tap then brings it; the swipe down to search always brings it)
-- [ ] Icon press, folder open, page edge, drop, unlock and drawer motion, each with its haptic
+- [x] Icon press, folder open, page edge, drop, unlock and drawer motion, each with its haptic (HapticsTest: `holdingAnIconSoundsOnce`, `aDropSoundsOnce`, `thePageEdgeTicksOnce`, `openingAFolderSoundsOnce`, `theDrawerTicksOnceAtItsOpenPoint`; unlock's is the system's)
 - [ ] Left-most page: a feed substitute of crema's own (Google's Discover feed isn't open to other launchers; confirm)
 
 ## 4. Pixel Launcher: drawer and search
@@ -63,7 +63,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Search: calendar events (P) (up to 3 whose title matches, yesterday to three months on, with day and time; a tap opens the calendar app)
 - [ ] Search: files and photos (P), web suggestions (sends typed text to a search engine: ask the user first, off until then)
 - [x] Voice search and Google Lens buttons, opening the installed apps (in the empty search field; each only where an app answers)
-- [ ] Private space tab, lock and unlock (Android's launcher role allows it; waits on the user: a new permission, ACCESS_HIDDEN_PROFILES)
+- [x] ~~Private space tab, lock and unlock~~ not wanted (the user, 2026-12-23)
 - [x] Work tab: pause and resume (`workTabShowsWorkAppsAndPauses`); work-only search results: to check on the Pixel (search covers both profiles, work apps with the briefcase)
 - [x] Sort by name, use or install date; new-app marker (DrawerSort)
 - [ ] Drawer folders
@@ -83,7 +83,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] Order tickets: notifications inside home, stubs, reply, clear, do not disturb (P)
 - [x] Widgets from crema: cat, clock, weather, glance
 - [ ] A music widget
-- [ ] Quick-settings tile (built, not tested)
+- [ ] Quick-settings tile (built; declared and bound: CremaWidgetsTest.theTileIsBound; its tap not tested)
 
 ## 6. crema: launcher signs
 - [ ] Sums, unit conversions, time zones, dates (built, AnswerTest passes on the emulator; full suite pending)

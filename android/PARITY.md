@@ -27,15 +27,15 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Search bar on home | not built | search lives in the drawer only |
 | Wallpaper per look | seen (emu) | the laptop's wallpaper, graded as the laptop grades it, home and lock |
 | Moving (live) wallpaper | seen (emu) | LiveWall: the look's loop or a drifting still; pauses when unseen, on battery saver and under 20 % |
-| Material You colours from the wallpaper | not built | the looks use their own palettes; the house could follow the wallpaper |
+| Material You colours from the wallpaper | built | Home settings: the house's colours from the wallpaper (You.kt, `YouTest`); the phone's own colours can follow the look (`phoneColoursFollowTheLookAndGoBack`) |
 | Themed icons | seen (emu) | one style per look: monochrome glyph, else foreground or alpha, in the look's ink |
 | Notification dots | seen (emu) | after the user grants notification access (home menu) |
 | App shortcuts (long-press) | seen (emu) | static, dynamic and pinned, plus add/remove, app info, uninstall |
 | Pin shortcuts and widgets from other apps | shortcuts seen (emu) | an app's pin request opens the look's Add to home screen sheet; a shortcut held in an app's menu pins too; pins land on the last page with the app's badge. No drag-to-place from the sheet (the Pixel has one); widget pin requests not handled |
 | Swipe down for the notification shade | seen (emu) | the same as "Swipe down on home" below |
-| Double-tap to sleep | not built | needs an optional accessibility service |
-| Home settings page | not built | |
-| Haptics (long-press, drop, page edge) | partial | long-press on home; drop and page edge with drag and drop |
+| Double-tap to sleep | seen (emu) | Home settings switch; locks through crema's optional accessibility service, which reads nothing on screen (SleepTest) |
+| Home settings page | seen (emu) | grid, icons, names, pages, lock, rotation, gestures, looks, glance, sounds, drawer, apps (`settingsSetsTheGridAndBackCloses`, `everySettingsRowHasItsPage`); a switch row switches from anywhere on it (`aSwitchRowSwitchesFromItsWords`) |
+| Haptics (long-press, drop, page edge) | seen (emu) | hold, drop, page edge, folder open, the drawer's open point (HapticsTest); unlock's is the system's |
 | Motion (open, close, folder, page) | partial | fades and slides; apps open out of their icon; Home settings' "Less motion" stills it, as the laptop's |
 
 ## Gestures (as the Pixel Launcher's)
@@ -57,18 +57,18 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Feature | Proof | Notes |
 |---|---|---|
 | Swipe up for all apps, A–Z | seen (emu) | |
-| Fast scroller | not built | |
+| Fast scroller | seen (emu) | the letters at the drawer's edge while it is sorted A–Z with no search (`fastScrollerJumpsByLetter`) |
 | Search apps | seen (emu) | prefix, word, then substring |
-| Search contacts, settings, shortcuts | built, no test yet | contacts need their permission |
+| Search contacts, settings, shortcuts | seen (emu) | contacts need their permission (`aContactHasCallAndMessage`, `drawerSearchFindsSettingsPagesAndTheWeb`, `aShortcutShowsInTheSearch`) |
 | Search answers | seen (emu) | sums, units, dates and times; Enter copies. No currency rates |
-| Search the web | built, no test yet | Enter with no app found; says so when no app can search |
+| Search the web | seen (emu) | Enter with no app found; says so when no app can search (`drawerSearchFindsSettingsPagesAndTheWeb`, `searchKeyOpensTheTopApp`) |
 | Screensaver | seen (emu, house look) | the café at night: sleeping cat, time, date, drifting |
 | crema's widgets | seen (emu) | cat, clock, weather, glance; no music widget |
 | Quick-settings tile | done (emu) | opens the look picker (`AnswerTest`) |
-| Suggested apps row | not built | |
+| Suggested apps row | seen (emu) | the latest used, above the drawer list, with usage access (`theSuggestedRowShowsTheLatestUsed`) |
 | Work profile tab, pause work apps | seen (emu) | Personal and Work tabs in the drawer (a fling switches), work apps with the briefcase, Pause work apps (`workTabShowsWorkAppsAndPauses`) |
 | Private space | not built | |
-| Hidden apps | not built | |
+| Hidden apps | seen (emu) | Home settings → Hidden apps; they leave the drawer and its search (`aHiddenAppLeavesTheDrawerAndComesBack`) |
 | Uninstall, app info from long-press | seen (emu) | |
 | Uninstall several apps, with install date and size | built | Home settings → Apps → Uninstall apps; one system dialog at a time; an uninstalled app also leaves home (`uninstallAppsAsksOneAtATime`) |
 | Night light | built | the laptop warms its screen itself, 21:00–07:00 (gammastep); the phone uses Android's own Night Light and its schedule: Home settings → Screen → Night light opens that page, crema sets nothing (`nightLightOpensAndroidsPage`) |
