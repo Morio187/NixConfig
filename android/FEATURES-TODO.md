@@ -15,7 +15,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 ## 1. Pixel Launcher: home
 - [ ] Widgets: drag from the picker to an exact cell, search in the picker, suggested widgets, stacking, themed corners and colours
 - [ ] Widgets next to apps on the same page; apps and widgets move aside while one is carried over them
-- [ ] Pinned widget requests from other apps
+- [x] Pinned widget requests from other apps (ConfirmWidgetPin in WidgetPins.kt: the look's sheet, Add to home, onto the first app page: `aWidgetAnAppPinsJoinsHome`)
 - [ ] Search bar on home (page 1 stays as it is: only as an option or from page 2 on)
 - [ ] Suggested apps in the dock and at the top of the drawer, from use on the phone (P: usage access); "don't suggest this app"
 - [x] Undo after removing an app or widget (`undoBringsBackARemovedApp`, `undoBringsBackARemovedWidget`)
@@ -29,7 +29,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Badges for work, cloned and instant apps (Badges.kt: work the briefcase, a clone the system's badge: `theOwnersAppsWearNoBadge`, `workTabShowsWorkAppsAndPauses`; a clone isn't tested, the emulator has no clone profile; instant apps: none, LauncherApps never lists them)
 - [x] Long-press menu: wallpaper and style, widgets, all apps list, home settings (Looks, Wallpaper, Widgets, All apps, Home settings: `looksPickerScrollsWithoutOpeningTheDrawer`, `dayWashTurnsTheGlassAtNight`, `widgetPickerScrolls`, `theHomeMenuOpensAllApps`, `settingsSetsTheGridAndBackCloses`)
 - [x] Material You palette from the wallpaper, as an option for the house look (You.kt, `YouTest`; the phone's colours following the look: `phoneColoursFollowTheLookAndGoBack`)
-- [ ] Wallpaper: own photo, crop, scroll with pages, zoom while the drawer opens, dimming, separate lock wallpaper
+- [x] Wallpaper: own photo, crop, scroll with pages, dimming, separate lock wallpaper (WallPick.kt: the system's photo picker, no permission; `ownPhotoSurvivesALookPick`, `WallCropTest`, `pagesScrollTheWallpaper`, `theDimSliderDarkensHomeAndIsKept`, `anUnreadablePhotoIsNoCrash`; Lock screen photo is its own row). Zoom while the drawer opens: system-only, WallpaperManager.setWallpaperZoomOut is hidden from apps
 - [ ] Landscape, split screen, large text, display size, right-to-left, reduced motion, high contrast
 - [ ] TalkBack: labels, custom actions to move apps and widgets; keyboard and switch access
 - [ ] App language and German texts

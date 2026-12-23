@@ -26,12 +26,13 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | At a Glance card | partial | time, date, weather (Open-Meteo), the next alarm within a day, next event, each opening its app on a tap; Pixel-only items are system-only |
 | Search bar on home | not built | search lives in the drawer only |
 | Wallpaper per look | seen (emu) | the laptop's wallpaper, graded as the laptop grades it, home and lock |
+| Own wallpaper photo | built | long-press → Wallpaper: the system's photo picker (no permission), crop by drag and pinch, home, lock or both, a lock-only photo, Darken behind home; it scrolls with the pages (`ownPhotoSurvivesALookPick`, `WallCropTest`, `theDimSliderDarkensHomeAndIsKept`, `pagesScrollTheWallpaper`). Zoom while the drawer opens is system-only (setWallpaperZoomOut is hidden) |
 | Moving (live) wallpaper | seen (emu) | LiveWall: the look's loop or a drifting still; pauses when unseen, on battery saver and under 20 % |
 | Material You colours from the wallpaper | built | Home settings: the house's colours from the wallpaper (You.kt, `YouTest`); the phone's own colours can follow the look (`phoneColoursFollowTheLookAndGoBack`) |
 | Themed icons | seen (emu) | one style per look: monochrome glyph, else foreground or alpha, in the look's ink |
 | Notification dots | seen (emu) | after the user grants notification access (home menu) |
 | App shortcuts (long-press) | seen (emu) | static, dynamic and pinned, plus add/remove, app info, uninstall |
-| Pin shortcuts and widgets from other apps | shortcuts seen (emu) | an app's pin request opens the look's Add to home screen sheet; a shortcut held in an app's menu pins too; pins land on the last page with the app's badge. No drag-to-place from the sheet (the Pixel has one); widget pin requests not handled |
+| Pin shortcuts and widgets from other apps | shortcuts seen (emu) | an app's pin request opens the look's Add to home screen sheet; a shortcut held in an app's menu pins too; pins land on the last page with the app's badge. No drag-to-place from the sheet (the Pixel has one); a widget an app asks to pin gets the same sheet and joins the first app page (`aWidgetAnAppPinsJoinsHome`) |
 | Swipe down for the notification shade | seen (emu) | the same as "Swipe down on home" below |
 | Double-tap to sleep | seen (emu) | Home settings switch; locks through crema's optional accessibility service, which reads nothing on screen (SleepTest) |
 | Home settings page | seen (emu) | grid, icons, names, pages, lock, rotation, gestures, looks, glance, sounds, drawer, apps (`settingsSetsTheGridAndBackCloses`, `everySettingsRowHasItsPage`); a switch row switches from anywhere on it (`aSwitchRowSwitchesFromItsWords`) |
