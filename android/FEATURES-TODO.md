@@ -70,7 +70,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] ~~Private space tab, lock and unlock~~ not wanted (the user, 2026-12-23)
 - [x] Work tab: pause and resume (`workTabShowsWorkAppsAndPauses`); work-only search results: to check on the Pixel (search covers both profiles, work apps with the briefcase)
 - [x] Sort by name, use or install date; new-app marker (DrawerSort)
-- [ ] Drawer folders
+- [ ] Drawer folders (not built, 2026-12-24: the Pixel Launcher's drawer has none either; it would change the drawer grid's own list, which another session is changing now)
 - [x] Bulk uninstall, app size, install date, app info (Home settings → Apps → Uninstall apps: one system dialog at a time, sizes with usage access; App info from an app's menu). An uninstalled app leaves page 1, folders, the dock and the app pages
 
 ## 5. crema: bar, glance and system
