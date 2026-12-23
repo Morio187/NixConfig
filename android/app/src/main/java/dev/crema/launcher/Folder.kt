@@ -56,11 +56,12 @@ data class Folder(val name: String, val keys: List<String>) {
     // an unnamed folder (name "") is called after its apps: their most common Android category, else "Tools"; it
     // follows them as apps come and go, until the user names it
     // unnamed, as the Pixel names one: the short word for a category most of its apps share, else "Folder" (never a list)
-    fun title(apps: List<LauncherActivityInfo>): String = name.ifEmpty {
-        apps.mapNotNull { shortCategory[it.applicationInfo.category] }.groupingBy { it }.eachCount()
-            .entries.firstOrNull { it.value * 2 > apps.size }?.key ?: "Folder"
-    }
+    fun title(apps: List<LauncherActivityInfo>): String = name.ifEmpty { suggested(apps.map { it.applicationInfo.category }) }
     companion object {
+        // the suggested name from its apps' Android categories (ApplicationInfo.category): one most of them share, else "Folder"
+        fun suggested(categories: List<Int>): String = categories.mapNotNull { shortCategory[it] }.groupingBy { it }.eachCount()
+            .entries.firstOrNull { it.value * 2 > categories.size }?.key ?: "Folder"
+        const val PAGE = 16 // apps a page of an open folder holds, 4 × 4 as the Pixel's; more turn into pages
         private val shortCategory = mapOf(
             android.content.pm.ApplicationInfo.CATEGORY_GAME to "Games", android.content.pm.ApplicationInfo.CATEGORY_AUDIO to "Music", android.content.pm.ApplicationInfo.CATEGORY_VIDEO to "Entertainment", android.content.pm.ApplicationInfo.CATEGORY_IMAGE to "Photos",
             android.content.pm.ApplicationInfo.CATEGORY_SOCIAL to "Social", android.content.pm.ApplicationInfo.CATEGORY_NEWS to "News", android.content.pm.ApplicationInfo.CATEGORY_MAPS to "Travel", android.content.pm.ApplicationInfo.CATEGORY_PRODUCTIVITY to "Productivity",
@@ -161,10 +162,14 @@ fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherA
                 keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { focus.clearFocus() }),
                 textStyle = TextStyle(color = p.ink, fontFamily = look.world.display, fontSize = 22.sp, textAlign = TextAlign.Center),
                 cursorBrush = SolidColor(p.accent), modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp).testTag("folder-name"))
-            val list = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-            androidx.compose.runtime.CompositionLocalProvider(LocalMoving provides { list.isScrollInProgress }) {
-            LazyVerticalGrid(GridCells.Fixed(4), state = list, verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 6.dp), modifier = Modifier.testTag("folder")) { // room for the last names' tails
-                items(apps, key = { it.componentName.flattenToString() + "#" + it.user.hashCode() }) { a ->
+            // more than a page's apps: pages side by side with dots under them, as the Pixel's folder
+            // shortcut: an app carried inside doesn't turn the folder's pages (swipe to its page first); add an edge flip if missed
+            val chunks = apps.chunked(Folder.PAGE).ifEmpty { listOf(emptyList()) }
+            val pages = androidx.compose.foundation.pager.rememberPagerState { chunks.size }
+            androidx.compose.runtime.CompositionLocalProvider(LocalMoving provides { pages.isScrollInProgress }) {
+            androidx.compose.foundation.pager.HorizontalPager(pages, Modifier.testTag("folder"), verticalAlignment = Alignment.Top) { pg ->
+            LazyVerticalGrid(GridCells.Fixed(4), userScrollEnabled = false, verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 6.dp), modifier = Modifier.testTag("folder-page-$pg")) { // room for the last names' tails
+                items(chunks[pg], key = { it.componentName.flattenToString() + "#" + it.user.hashCode() }) { a ->
                     val k = a.componentName.flattenToString() + "#" + a.user.hashCode()
                     androidx.compose.runtime.DisposableEffect(k) { onDispose { drag.targets.remove("fold:$k") } }
                     Box(Modifier.onGloballyPositioned { if (!away) drag.targets["fold:$k"] = it.boundsInWindow() }) {
@@ -173,6 +178,10 @@ fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherA
                     }
                 }
             }
+            }
+            }
+            if (chunks.size > 1) androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(top = 10.dp).testTag("folder-dots"), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                repeat(chunks.size) { i -> Box(Modifier.size(7.dp).background(if (i == pages.currentPage) p.ink else p.inkFaint.copy(alpha = 0.5f), RoundedCornerShape(4.dp))) }
             }
         }
     }

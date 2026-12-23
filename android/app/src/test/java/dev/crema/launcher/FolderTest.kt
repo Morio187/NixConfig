@@ -35,4 +35,14 @@ class FolderTest {
         val kept = listOf("d/a#0", f3.replace("x/a#0", "e/a#0"))
         assertEquals(kept, Folder.purge(kept, gone))
     }
+
+    // an unnamed folder's suggested name: a category more than half its apps share, else "Folder"
+    @Test fun suggestedName() {
+        val game = android.content.pm.ApplicationInfo.CATEGORY_GAME; val social = android.content.pm.ApplicationInfo.CATEGORY_SOCIAL
+        assertEquals("Games", Folder.suggested(listOf(game, game, social)))
+        assertEquals("Folder", Folder.suggested(listOf(game, social)))
+        assertEquals("Folder", Folder.suggested(listOf(-1, -1, -1))) // undefined
+        assertEquals("Folder", Folder.suggested(emptyList()))
+        assertEquals("Mine", Folder("Mine", emptyList()).title(emptyList())) // named by the user: kept
+    }
 }
