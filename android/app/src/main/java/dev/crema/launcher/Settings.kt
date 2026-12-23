@@ -196,7 +196,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                 Row(Modifier.fillMaxWidth().height(140.dp).padding(top = 16.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
                     for ((i, d) in days.withIndex()) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clearAndSetSemantics {
                         contentDescription = "${d.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())}, ${ScreenTime.span(totals[i])}" }) {
-                        Box(Modifier.width(22.dp).height((96 * totals[i] / most).toInt().coerceAtLeast(2).dp)
+                        Box(Modifier.width(22.dp).height((90 * totals[i] / most).toInt().coerceAtLeast(2).dp)
                             .background(if (d == today) p.accent else p.inkFaint.copy(alpha = 0.5f), RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomStart = 8.dp, bottomEnd = 8.dp)))
                         Text(d.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, java.util.Locale.getDefault()), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
                     }

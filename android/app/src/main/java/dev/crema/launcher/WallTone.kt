@@ -25,9 +25,18 @@ class WallTone(private val w: Int, private val h: Int, private val lum: FloatArr
         for (y in y0 until y1) for (x in x0 until x1) sum += lum[y * w + x]
         return sum / ((x1 - x0) * (y1 - y0))
     }
-    fun dark(r: Rect) = under(r) < 0.5f
+    // as home shows it: darkened by its veil (WallDim, black at `dim`), then home's day wash (DayWash) over that, each
+    // laid over the scene's lightness by its alpha, so a light still under the night's roast can still read as dark ground
+    fun dark(r: Rect, wash: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Transparent, dim: Float = 0f) = washed(under(r), wash, dim) < 0.5f
 
     companion object {
+        fun washed(l0: Float, wash: androidx.compose.ui.graphics.Color, dim: Float = 0f): Float {
+            val l = l0 * (1 - dim)
+            if (wash.alpha <= 0f) return l
+            fun lin(v: Float) = if (v <= 0.04045f) v / 12.92f else Math.pow(((v + 0.055f) / 1.055f).toDouble(), 2.4).toFloat()
+            val w = Math.cbrt((0.2126f * lin(wash.red) + 0.7152f * lin(wash.green) + 0.0722f * lin(wash.blue)).toDouble()).toFloat()
+            return l * (1 - wash.alpha) + w * wash.alpha
+        }
         suspend fun load(ctx: Context, lookId: String, dark: Boolean, screenW: Float, screenH: Float): WallTone? = withContext(Dispatchers.IO) {
             val wm = WallpaperManager.getInstance(ctx)
             val ours = wm.wallpaperInfo?.packageName == ctx.packageName || Walls.on(ctx)

@@ -183,6 +183,11 @@ private val homePressed = androidx.compose.runtime.mutableIntStateOf(0) // the h
 private var homeAgain = false // Home came while home already showed (not a return from an app): only then to page 1
 internal val appPagesState = mutableStateOf<List<List<String>>?>(null) // pages 2 and on (Home); internal: a test sets pages, then clears it
 
+// which glass the dock wears (WallTone): true dark, false light, null the look's own for the phone's mode; read by the tests
+val GlassDark = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean?>("GlassDark")
+// whether the status bar's icons are dark (on light ground); read by the tests
+val BarIconsDark = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("BarIconsDark")
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Home(apps: LauncherApps) {
@@ -200,11 +205,24 @@ fun Home(apps: LauncherApps) {
     // 0 the glance, 1 page 1's row, 2 the dock, 3 the app pages (their plates, menus and widgets), 4 an open folder
     val panelAt = remember { arrayOfNulls<androidx.compose.ui.geometry.Rect>(5) }
     val panelDark = remember { androidx.compose.runtime.mutableStateListOf<Boolean?>(null, null, null, null, null) }
-    fun judge(i: Int) { val d = panelAt[i]?.let { tone?.dark(it) }; if (panelDark[i] != d) panelDark[i] = d }
-    LaunchedEffect(tone, screen) {
+    // the day's wash over the wallpaper (DayWash), when on: its phase looked at on each return to home and each minute
+    // while home shows, never while another app is in front
+    DayWash.load(ctx)
+    var washPhase by remember { mutableStateOf(DayWash.phase(DayWash.now())) }
+    val washOwner = LocalLifecycleOwner.current
+    LaunchedEffect(DayWash.on, washOwner) {
+        if (DayWash.on) washOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) { washPhase = DayWash.phase(DayWash.now()); kotlinx.coroutines.delay(60_000L - System.currentTimeMillis() % 60_000L) }
+        }
+    }
+    val wash = if (DayWash.on) DayWash.wash(washPhase) else Color.Transparent
+    // judged on the ground as home shows it: the still, darkened by "Darken behind home" (WallDim), the wash over that
+    fun judge(i: Int) { val d = panelAt[i]?.let { tone?.dark(it, wash, WallDim.amount) }; if (panelDark[i] != d) panelDark[i] = d }
+    LaunchedEffect(tone, screen, wash) {
         // the folder opens in the middle of the screen
         panelAt[4] = androidx.compose.ui.geometry.Rect(screen.width * 0.07f, screen.height * 0.3f, screen.width * 0.93f, screen.height * 0.7f)
-        for (i in 0..4) judge(i)
+        // and again as the dim's slider moves: followed here, so a drag recomposes nothing
+        androidx.compose.runtime.snapshotFlow { WallDim.amount }.collect { for (i in 0..4) judge(i) }
     }
     // a page off screen reports an empty rect: only one in view counts
     fun Modifier.panel(i: Int, still: () -> Boolean) = onGloballyPositioned { val r = it.boundsInWindow(); if (still() && r.width > 10f) { panelAt[i] = r; judge(i) } }
@@ -487,8 +505,30 @@ fun Home(apps: LauncherApps) {
     }
     // a sheet over home (looks, widgets, a folder, pairing) owns the finger: its list scrolls, home's swipes wait
     val covered = { picker || wallSheet || widgetPicker || openFolder != null || pairing || clubOpen || placeOpen || editingWidget != null || settings } // a framed widget's handles drag up and down
+    // the status bar's icons, dark on light ground: on bare home from the wallpaper under the bar as home shows it (the look's
+    // still, or the system's hint for someone else's wallpaper, with the dim and the wash); under the drawer or a sheet, from
+    // the phone's mode as before (enableEdgeToEdge). The bar's strip is taken as the top 4 % of the screen: insets read here
+    // would recompose home on every keyboard frame
+    val hintLight by androidx.compose.runtime.produceState<Boolean?>(null, lookId, dark) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching {
+            android.app.WallpaperManager.getInstance(ctx).getWallpaperColors(android.app.WallpaperManager.FLAG_SYSTEM)?.let { it.colorHints and android.app.WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0 }
+        }.getOrNull() } }
+    var barIconsDark by remember { mutableStateOf(!dark) }
+    val barView = androidx.compose.ui.platform.LocalView.current
+    LaunchedEffect(tone, wash, dark, hintLight, screen) {
+        androidx.compose.runtime.snapshotFlow { Triple(drawer.progress > 0.5f, covered(), WallDim.amount) }.collect { (up, cov, dim) ->
+            val top = androidx.compose.ui.geometry.Rect(0f, 0f, screen.width.toFloat(), screen.height * 0.04f)
+            barIconsDark = when {
+                up || cov -> !dark
+                tone != null -> !tone!!.dark(top, wash, dim)
+                hintLight != null -> WallTone.washed(if (hintLight == true) 0.75f else 0.2f, wash, dim) >= 0.5f
+                else -> !dark
+            }
+            (barView.context as? android.app.Activity)?.window?.let { androidx.core.view.WindowCompat.getInsetsController(it, barView).isAppearanceLightStatusBars = barIconsDark }
+        }
+    }
     Box(
-        Modifier.fillMaxSize().testTag("home").wallDim(ctx)
+        Modifier.fillMaxSize().testTag("home").semantics { this[BarIconsDark] = barIconsDark }.wallDim(ctx).drawBehind { if (wash.alpha > 0f) drawRect(wash) }
             .onSizeChanged { drawer.height = it.height.toFloat() }
             // up: the drawer follows the finger; down: the notification shade. Watched before the children (the pager,
             // the icons) and claimed once clearly vertical, so a swipe works from anywhere on home, over icons too
@@ -573,8 +613,9 @@ fun Home(apps: LauncherApps) {
                     // everything below the glance takes a drop at the end of the row, empty or not
                     Spacer(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { drag.targets["grid:${entries.size}"] = it.boundsInWindow() })
                     if (entries.isEmpty())
-                        Text("Long-press an app in the drawer to add it here", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp,
-                            modifier = Modifier.background(p.glass, RoundedCornerShape(radius)).padding(12.dp))
+                        // page 1's row while it is empty: judged on the wallpaper under it as the row is
+                        Text("Long-press an app in the drawer to add it here", color = pal(1).inkSoft, fontFamily = look.world.ui, fontSize = 13.sp,
+                            modifier = Modifier.testTag("pin-hint").semantics { this[GlassDark] = panelDark[1] }.panel(1, still).background(pal(1).glass, RoundedCornerShape(radius)).padding(12.dp))
                     else if (entries.size < 5)
                         // a short row: the glass fits its apps and sits centred, each at the grid's cell width (in line with the dock)
                         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -639,7 +680,7 @@ fun Home(apps: LauncherApps) {
                 modifier = Modifier.align(Alignment.End).padding(end = 12.dp).offset(y = 10.dp))
             // the dock: the phone's everyday five, on the look's glass
             Row(
-                Modifier.fillMaxWidth().panel(2) { drawer.progress == 0f }.background(pal(2).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(2).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(10.dp),
+                Modifier.fillMaxWidth().testTag("dock").semantics { this[GlassDark] = panelDark[2] }.panel(2) { drawer.progress == 0f }.background(pal(2).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(2).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(10.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 // five places, always: an empty one is still somewhere to drop, and shows itself while an app is carried

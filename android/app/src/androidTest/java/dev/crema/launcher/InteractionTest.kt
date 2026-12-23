@@ -266,6 +266,87 @@ class InteractionTest {
             ?.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, java.io.File(dir, "$name.png").outputStream())
     }
 
+    // Wallpaper → "Wallpaper follows the day" on: by day the dock's glass follows the still under it (a middling grey
+    // reads light); at night the roast over the same still turns it to dark glass, so no dark words land on dark ground.
+    // Then someone else's wallpaper (no still to read): the look's own glass for the phone's mode, under the night wash.
+    // Pictures at dusk and night, in the house look and in greathall. The stills are the test's own, put back after
+    @Test fun dayWashTurnsTheGlassAtNight() {
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        val night = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val dir = ctx.getExternalFilesDir("walls")!!.apply { mkdirs() }
+        val files = listOf("house", "greathall").flatMap { l -> listOf("latte", "espresso").map { java.io.File(dir, "$l-$it.webp") } }
+        val kept = files.associateWith { f -> if (f.exists()) f.readBytes() else null }
+        fun glass() = node("dock").fetchSemanticsNode().config.getOrElseNullable(GlassDark) { null }
+        // the empty row's hint wears the row's judged glass; the status bar's icons follow the ground under them
+        fun hint() = node("pin-hint").fetchSemanticsNode().config.getOrElseNullable(GlassDark) { null }
+        fun icons() = node("home").fetchSemanticsNode().config[BarIconsDark]
+        fun at(h: Int, m: Int) { DayWash.at = java.time.LocalDateTime.of(2026, 12, 23, h, m); relaunch() }
+        val was = listOf("wallFollows", "wallOwn").associateWith { if (prefs.contains(it)) prefs.getBoolean(it, false) else null }
+        val wasStrings = listOf("wallSet", "look").associateWith { prefs.getString(it, null) }
+        try {
+            // a middling grey still (lightness about 0.63) for both looks and modes; marked as already set, so no
+            // wallpaper is set (that would recolour the system and recreate home)
+            for (f in files) f.outputStream().use { android.graphics.Bitmap.createBitmap(64, 128, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(0xff8a8a8a.toInt()) }.compress(android.graphics.Bitmap.CompressFormat.WEBP_LOSSLESS, 100, it) }
+            prefs.edit().putBoolean("wallFollows", true).remove("wallOwn").putString("wallSet", "house-${if (night) "espresso" else "latte"}.webp").commit()
+            // the same grey behind home, so the pictures show the ground the glass was judged on
+            android.app.WallpaperManager.getInstance(ctx).setBitmap(android.graphics.Bitmap.createBitmap(108, 240, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(0xff8a8a8a.toInt()) }, null, true, android.app.WallpaperManager.FLAG_SYSTEM)
+            Thread.sleep(3000) // the system's recolour for the new wallpaper, before home is started fresh
+            at(12, 0)
+            rule.waitUntil(8000) { glass() != null }
+            assertEquals("by day a middling still reads light", false, glass())
+            assertEquals("the hint too", false, hint())
+            assertEquals("dark icons on the light ground", !night, icons())
+            homeMenu("Wallpaper")
+            node("wallpaper").performScrollToNode(hasTestTag("wall-tint"))
+            node("wall-tint").performClick(); rule.waitForIdle()
+            assertTrue("turned on", DayWash.on && prefs.getBoolean("wallTint", false))
+            at(12, 0)
+            rule.waitUntil(8000) { glass() != null }
+            assertEquals("no wash by day: still light", false, glass())
+            at(21, 0)
+            rule.waitUntil(8000) { glass() == true }
+            assertEquals("the hint turns with the dock", true, hint())
+            assertEquals("light icons over the roast", false, icons())
+            shot("day-wash-house-night")
+            at(16, 20)
+            rule.waitUntil(8000) { glass() == false } // the dusk's amber is thin: still light
+            assertEquals(false, hint()); assertEquals(!night, icons())
+            shot("day-wash-house-dusk")
+            prefs.edit().putString("look", "greathall").putString("wallSet", "greathall-${if (night) "espresso" else "latte"}.webp").commit()
+            at(21, 0)
+            rule.waitUntil(8000) { glass() == true }
+            assertEquals(true, hint()); assertEquals(false, icons())
+            shot("day-wash-greathall-night")
+            at(16, 20)
+            rule.waitUntil(8000) { glass() == false }
+            shot("day-wash-greathall-dusk")
+            // someone else's wallpaper, a dark photo (a night sky over a darker hill, a few lit windows): nothing to read,
+            // so the look's own glass for the phone's mode, the wash over it
+            val photo = android.graphics.Bitmap.createBitmap(108, 240, android.graphics.Bitmap.Config.ARGB_8888)
+            android.graphics.Canvas(photo).apply {
+                drawPaint(android.graphics.Paint().apply { shader = android.graphics.LinearGradient(0f, 0f, 0f, 240f, 0xff1b2340.toInt(), 0xff0b0d16.toInt(), android.graphics.Shader.TileMode.CLAMP) })
+                drawOval(-40f, 150f, 150f, 300f, android.graphics.Paint().apply { color = 0xff06070a.toInt() })
+                val lit = android.graphics.Paint().apply { color = 0xffe8c060.toInt() }
+                for ((x, y) in listOf(30f to 190f, 52f to 200f, 70f to 185f)) drawRect(x, y, x + 3f, y + 3f, lit)
+            }
+            android.app.WallpaperManager.getInstance(ctx).setBitmap(photo, null, true, android.app.WallpaperManager.FLAG_SYSTEM)
+            prefs.edit().putString("look", "").putBoolean("wallFollows", false).commit()
+            Thread.sleep(3000) // the system's recolour for the new wallpaper
+            at(21, 0)
+            rule.waitUntil(8000) { rule.onAllNodesWithTag("dock", true).fetchSemanticsNodes().isNotEmpty() }
+            assertEquals("unknown wallpaper: the look's own glass", null, glass())
+            assertEquals("light icons over the dark photo, from the system's hint", false, icons())
+            shot("day-wash-other-night")
+        } finally {
+            DayWash.at = null; DayWash.set(ctx, false)
+            for ((f, b) in kept) if (b == null) f.delete() else f.writeBytes(b)
+            prefs.edit().apply {
+                for ((k, v) in was) if (v == null) remove(k) else putBoolean(k, v)
+                for ((k, v) in wasStrings) if (v == null) remove(k) else putString(k, v)
+            }.commit()
+        }
+    }
+
     @Test fun widgetHoldFramesItAndHandlesResizeByCells() {
         val id = placeWidget()
         node("widget-$id").performTouchInput { longClick(center) }

@@ -103,6 +103,16 @@ fun WallSheet(look: Look, dark: Boolean, close: () -> Unit) {
                     colors = SliderDefaults.colors(thumbColor = p.accent, activeTrackColor = p.accent, inactiveTrackColor = p.sunken))
             }
         }
+        item {
+            Row(Modifier.fillMaxWidth().testTag("wall-tint").clip(RoundedCornerShape(r)).background(p.raised).clickable { DayWash.set(ctx, !DayWash.on) }
+                .padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Wallpaper follows the day", color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
+                    Text("A rose wash at dawn, amber at dusk, a deep roast at night, as on the laptop; the wallpaper itself stays", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+                }
+                androidx.compose.material3.Switch(DayWash.on, { DayWash.set(ctx, it) }, colors = switchColors(p), modifier = Modifier.padding(start = 12.dp))
+            }
+        }
         if (Walls.own(ctx)) item {
             Text("Your photo stays when you pick a look. To let looks change the wallpaper again, turn on “Wallpaper follows the look” in Looks.",
                 color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp))
