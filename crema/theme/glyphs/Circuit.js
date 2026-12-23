@@ -14,8 +14,8 @@ var drawings = {
     // ---- the grid's props (Themes.js props.lightcycle) ----
     // emblem: an identity disc, its rim and its core joined by one spoke
     prop_disc: { d: "M3 12V8L8 3H16L21 8V16L16 21H8L3 16V12H8V10.5L10.5 8H13.5L16 10.5V13.5L13.5 16H10.5L8 13.5V12" },
-    // tool: a light cycle: two big wheels and one low line from the back wheel over the rider to the front one
-    prop_cycle: { d: "M6 12H4L2 14V17L4 19H6L8 17V14L6 12L9 9H12L14 11H18L20 13L22 15V17L20 19H18L16 17V15L18 13H20" },
+    // tool: a light cycle: two wheels, a low wedge of a body between them, rising only at the front to the handlebar
+    prop_cycle: { d: "M7 17H17V15L19 13H21L23 15V17L21 19H19L17 17V10H19H17V12L16 11L14 13H9L7 15V17L5 19H3L1 17V15L3 13H5L7 15" },
     // the counter (the coffee game): a joystick, its ball on the stick
     prop_joystick: { d: "M4 21V17L6 15H12V9H13L15 7V5L13 3H11L9 5V7L11 9H12V15H18L20 17V21H4" },
     // battery: a power cell standing on end
