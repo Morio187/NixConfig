@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.os.BatteryManager
+import android.provider.AlarmClock
 import android.provider.CalendarContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -156,6 +157,9 @@ private fun charging(ctx: Context): String? = ctx.getSystemService(BatteryManage
 
 private fun Context.open(i: Intent) { runCatching { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } // no app for it: nothing happens
 
+// the clock app itself: Android's "show alarms" page would need a permission of its own
+private fun openClock(ctx: Context) = ctx.packageManager.run { resolveActivity(Intent(AlarmClock.ACTION_SHOW_ALARMS), 0)?.let { getLaunchIntentForPackage(it.activityInfo.packageName) } }?.let { ctx.open(it) }
+
 private fun openWeather(ctx: Context) = ctx.packageManager.getLaunchIntentForPackage("com.google.android.apps.weather")?.let { ctx.open(it) }
     ?: runCatching { Search.web(ctx, "weather") }
 
@@ -219,7 +223,7 @@ fun Glance(look: Look, p: Palette, radius: Dp) {
             .tap("glance") { if (missing.isNotEmpty()) ask.launch(missing.toTypedArray()) }
             .padding(horizontal = 18.dp, vertical = 10.dp),
     ) {
-        Text(SimpleDateFormat("HH:mm", Locale.getDefault()).format(now), color = p.ink, fontFamily = look.world.display, fontSize = 64.sp, letterSpacing = look.world.track.sp)
+        Text(SimpleDateFormat("HH:mm", Locale.getDefault()).format(now), color = p.ink, fontFamily = look.world.display, fontSize = 64.sp, letterSpacing = look.world.track.sp, modifier = Modifier.tap("glance-clock") { askOr { openClock(ctx) } })
         Text(caps(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(now)), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-date") {
             askOr { ctx.open(Intent(Intent.ACTION_VIEW, ContentUris.withAppendedId(CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build(), System.currentTimeMillis()))) } })
         sky?.takeIf { skyOn }?.let { w -> Text(caps(listOfNotNull(w.line, soon(w.rainAt, w.sun, now.time / 1000)).joinToString(" · ")), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-weather") { askOr { openWeather(ctx) } }) }

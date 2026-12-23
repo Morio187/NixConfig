@@ -37,4 +37,14 @@ class GlanceLinesTest {
             home.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         }
     }
+
+    @Test fun theClockOpensTheClockApp() {
+        listOf("ACCESS_COARSE_LOCATION", "READ_CALENDAR").forEach { sh("pm grant dev.crema.launcher android.permission.$it") }
+        ActivityScenario.launch(HomeActivity::class.java).use {
+            rule.waitUntil(8000) { count("glance-clock") == 1 }
+            rule.onNodeWithTag("glance-clock", true).performClick()
+            rule.waitUntil(8000) { UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).currentPackageName == "com.google.android.deskclock" }
+        }
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressHome()
+    }
 }
