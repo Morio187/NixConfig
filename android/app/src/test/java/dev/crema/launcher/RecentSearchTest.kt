@@ -34,3 +34,16 @@ class RankedTest {
         assertEquals(emptyList<String>(), Search.ranked(names, { it }, "l", 4)) // one letter: no shortcuts yet
     }
 }
+
+class CategoryTest {
+    @Test fun aCategoryWordFromThreeLetters() {
+        assertEquals(android.content.pm.ApplicationInfo.CATEGORY_GAME, Search.category("gam"))
+        assertEquals(android.content.pm.ApplicationInfo.CATEGORY_AUDIO, Search.category("music"))
+        assertEquals(android.content.pm.ApplicationInfo.CATEGORY_IMAGE, Search.category("photo"))
+        assertEquals(android.content.pm.ApplicationInfo.CATEGORY_VIDEO, Search.category("video"))
+        assertEquals(android.content.pm.ApplicationInfo.CATEGORY_VIDEO, Search.category("videos"))
+        assertEquals(android.content.pm.ApplicationInfo.CATEGORY_GAME, Search.category("games"))
+        assertEquals(null, Search.category("ga")) // too short
+        assertEquals(null, Search.category("chrome"))
+    }
+}

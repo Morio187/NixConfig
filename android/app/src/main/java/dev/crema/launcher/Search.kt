@@ -109,6 +109,16 @@ object Search {
             else -> -1
         }
     }
+    // the app category a search names (Android's own, as the app declares it), from its first 3 letters: "gam" finds the
+    // games; each word in its longest form, so the singular and the plural both start it
+    internal fun category(s: String): Int? = if (s.length < 3) null else categories.entries.firstOrNull { (w, _) -> w.startsWith(s) }?.value
+    private val categories = mapOf("games" to android.content.pm.ApplicationInfo.CATEGORY_GAME, "music" to android.content.pm.ApplicationInfo.CATEGORY_AUDIO,
+        "audio" to android.content.pm.ApplicationInfo.CATEGORY_AUDIO, "videos" to android.content.pm.ApplicationInfo.CATEGORY_VIDEO,
+        "photos" to android.content.pm.ApplicationInfo.CATEGORY_IMAGE, "images" to android.content.pm.ApplicationInfo.CATEGORY_IMAGE,
+        "social" to android.content.pm.ApplicationInfo.CATEGORY_SOCIAL, "news" to android.content.pm.ApplicationInfo.CATEGORY_NEWS,
+        "maps" to android.content.pm.ApplicationInfo.CATEGORY_MAPS, "navigation" to android.content.pm.ApplicationInfo.CATEGORY_MAPS,
+        "productivity" to android.content.pm.ApplicationInfo.CATEGORY_PRODUCTIVITY,
+        "accessibility" to android.content.pm.ApplicationInfo.CATEGORY_ACCESSIBILITY)
     // edits between two words, a swap of neighbours counting as one (optimal string alignment)
     private fun typos(a: String, b: String): Int {
         val d = Array(a.length + 1) { i -> IntArray(b.length + 1) { j -> if (i == 0) j else if (j == 0) i else 0 } }

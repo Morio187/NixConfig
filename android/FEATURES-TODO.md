@@ -58,7 +58,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Typo tolerance (from 4 letters, a word one wrong, missing, extra or swapped letter off; ranked after every exact hit)
 - [x] App store search for an app not installed (a row under the web search, the phone's store opening on its search)
 - [x] App shortcuts in results (up to 4, by name, under the apps, each with its app's name; crema must be the home app)
-- [ ] Search by category
+- [x] Search by category (a category's word, from 3 letters: games, music, video, photos, social, news, maps, productivity, accessibility; Android's category as each app declares it, after every name hit)
 - [x] Search: contacts with call and message buttons (P) (Call opens the dialer with the number typed: crema asks for no phone permission)
 - [x] Search: calendar events (P) (up to 3 whose title matches, yesterday to three months on, with day and time; a tap opens the calendar app)
 - [ ] Search: files and photos (P), web suggestions (sends typed text to a search engine: ask the user first, off until then)

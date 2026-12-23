@@ -924,8 +924,10 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     val shown = remember(q, all, ordered, tabs.currentPage, work) {
         if (q.isBlank()) tabList(tabs.currentPage) else {
             val s = q.trim().lowercase()
+            val kind = Search.category(s)
             all.mapNotNull { a ->
-                val rank = Search.rank(a.label.toString().lowercase(), s)
+                val rank = Search.rank(a.label.toString().lowercase(), s).takeIf { it >= 0 }
+                    ?: if (kind != null && a.applicationInfo.category == kind) 4 else -1 // a category's word: its apps after every name hit
                 if (rank < 0) null else rank to a
             }.sortedBy { it.first }.map { it.second }
         }
@@ -992,7 +994,8 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             // the keyboard's search key opens the top app, else searches the web, as the Pixel's drawer does
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
             keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = {
-                val top = shown.firstOrNull()
+                // a name hit only: with category hits alone ("music") the key still searches the web, as before
+                val top = shown.firstOrNull()?.takeIf { Search.rank(it.label.toString().lowercase(), q.trim().lowercase()) >= 0 }
                 val sum = Sums.answer(q)
                 if (sum != null) Search.copy(ctx, sum.text) else if (q.isNotBlank() && top != null) tryOpen(ctx) { apps.startMainActivity(top.componentName, top.user, null, null) } else if (q.isNotBlank()) Search.web(ctx, q.trim())
             }),

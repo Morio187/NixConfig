@@ -647,6 +647,29 @@ class InteractionTest {
         assertEquals(0, rule.onAllNodesWithTag("search-voice", true).fetchSemanticsNodes().size + rule.onAllNodesWithTag("search-lens", true).fetchSemanticsNodes().size)
     }
 
+    // a category's word lists its apps (Android's category, as each app declares it: tools/fakeapps.sh's Tiber Arcade is a
+    // game); the search key still searches the web then, not the first game: only a name hit opens with it
+    @Test fun aCategoryWordFindsItsApps() {
+        openDrawer()
+        node("drawer-search").performTextInput("games")
+        rule.waitForIdle()
+        rule.onAllNodes(hasText("Tiber Arcade") and hasAnyAncestor(hasTestTag("drawer-grid")), true).onFirst().assertExists()
+        shot("search-games-house")
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", "greathall").commit()
+        relaunch(); openDrawer()
+        node("drawer-search").performTextInput("games")
+        rule.waitForIdle()
+        rule.onAllNodes(hasText("Tiber Arcade") and hasAnyAncestor(hasTestTag("drawer-grid")), true).onFirst().assertExists()
+        shot("search-games-greathall")
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun sh(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(ui.executeShellCommand(c)).bufferedReader().use { it.readText() }
+        sh("logcat -c")
+        node("drawer-search").performImeAction()
+        rule.waitUntil(8000) { sh("logcat -d -s ActivityTaskManager").lines().any { "START" in it && "android.intent.action.WEB_SEARCH" in it } }
+        assertTrue("the game was opened", sh("logcat -d -s ActivityTaskManager").lines().none { "START" in it && "dev.crema.fake" in it })
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
+    }
+
     @Test fun searchKeyOpensTheTopApp() {
         openDrawer()
         node("drawer-search").performTextInput("settin")
