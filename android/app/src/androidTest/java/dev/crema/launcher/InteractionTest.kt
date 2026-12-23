@@ -639,6 +639,45 @@ class InteractionTest {
         assertEquals("com.android.settings", d.currentPackageName)
     }
 
+    // a contact found by the search has Call (the dialer, the number typed) and Message buttons. Run alone and last
+    // (interact.sh): it grants crema contacts, which only a revoke after the run takes back (a revoke kills the process)
+    @Test fun aContactHasCallAndMessage() {
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        ui.executeShellCommand("pm grant ${ctx.packageName} android.permission.READ_CONTACTS").close()
+        ui.adoptShellPermissionIdentity(android.Manifest.permission.WRITE_CONTACTS, android.Manifest.permission.READ_CONTACTS)
+        val cr = ctx.contentResolver
+        val raw = cr.insert(android.provider.ContactsContract.RawContacts.CONTENT_URI, android.content.ContentValues())!!
+        val id = android.content.ContentUris.parseId(raw)
+        fun data(mime: String, vararg kv: Pair<String, String>) = cr.insert(android.provider.ContactsContract.Data.CONTENT_URI, android.content.ContentValues().apply {
+            put(android.provider.ContactsContract.Data.RAW_CONTACT_ID, id); put(android.provider.ContactsContract.Data.MIMETYPE, mime); kv.forEach { (k, v) -> put(k, v) } })
+        try {
+            data(android.provider.ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE, android.provider.ContactsContract.CommonDataKinds.StructuredName.DISPLAY_NAME to "Zelda Brewer")
+            data(android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE, android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER to "+49301234567")
+            ui.dropShellPermissionIdentity()
+            fun find(look: String) {
+                ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", look).commit()
+                relaunch() // it reads the permission and the look as it starts
+                openDrawer()
+                node("drawer-search").performTextInput("zelda")
+                rule.waitUntil(8000) { rule.onAllNodesWithTag("call-Zelda Brewer", true).fetchSemanticsNodes().isNotEmpty() }
+                // drawn marks, no text: TalkBack says these
+                rule.onNode(hasContentDescription("Call Zelda Brewer"), true).assertExists()
+                rule.onNode(hasContentDescription("Message Zelda Brewer"), true).assertExists()
+                shot("contact-buttons-${look.ifEmpty { "house" }}") // the handset must read as a phone at 20 dp, not a C
+            }
+            find("greathall"); find("")
+            node("call-Zelda Brewer").performClick()
+            val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+            rule.waitUntil(8000) { d.currentPackageName != ctx.packageName } // the dialer, the number in it; nothing is called
+            assertTrue("a dialer opened: ${d.currentPackageName}", d.currentPackageName.contains("dialer"))
+            d.pressHome()
+        } finally {
+            ui.adoptShellPermissionIdentity(android.Manifest.permission.WRITE_CONTACTS)
+            cr.delete(raw, null, null)
+            ui.dropShellPermissionIdentity()
+        }
+    }
+
     // a search that led out of home comes back as a chip under the search; a tap types it again; Clear forgets them all
     @Test fun recentSearchesComeBackAndClear() {
         openDrawer()

@@ -35,6 +35,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -117,14 +119,20 @@ object Search {
     }
 
     fun canReadContacts(ctx: Context) = ctx.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) == android.content.pm.PackageManager.PERMISSION_GRANTED
-    // up to five people whose name matches, with what opens their card
-    fun contacts(ctx: Context, q: String): List<Pair<String, android.net.Uri>> {
+    // up to five people whose name matches, with what opens their card and their first number (for Call and Message)
+    fun contacts(ctx: Context, q: String): List<Triple<String, android.net.Uri, String?>> {
         if (q.isBlank() || !canReadContacts(ctx)) return emptyList()
         val uri = android.net.Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_FILTER_URI, android.net.Uri.encode(q.trim()))
         return ctx.contentResolver.query(uri, arrayOf(ContactsContract.Contacts._ID, ContactsContract.Contacts.LOOKUP_KEY, ContactsContract.Contacts.DISPLAY_NAME_PRIMARY), null, null, null)?.use { c ->
-            buildList { while (c.moveToNext() && size < 5) add(c.getString(2) to ContactsContract.Contacts.getLookupUri(c.getLong(0), c.getString(1))) }
+            buildList { while (c.moveToNext() && size < 5) add(Triple(c.getString(2), ContactsContract.Contacts.getLookupUri(c.getLong(0), c.getString(1)), number(ctx, c.getLong(0)))) }
         }.orEmpty()
     }
+    private fun number(ctx: Context, id: Long): String? = ctx.contentResolver.query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+        arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER), "${ContactsContract.CommonDataKinds.Phone.CONTACT_ID} = ?", arrayOf(id.toString()),
+        "${ContactsContract.CommonDataKinds.Phone.IS_SUPER_PRIMARY} DESC")?.use { if (it.moveToFirst()) it.getString(0) else null }
+    // the dialer with the number typed (the user presses call there: crema asks for no phone permission), or a new message
+    fun call(ctx: Context, number: String) = tryOpen(ctx, "No app can call") { ctx.startActivity(Intent(Intent.ACTION_DIAL, android.net.Uri.fromParts("tel", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    fun message(ctx: Context, number: String) = tryOpen(ctx, "No app can send messages") { ctx.startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.fromParts("smsto", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 
     // no browser, or one that is switched off: say so instead of crashing home
     // the phone's app store, its search for an app that isn't installed (as the Pixel's drawer offers); null with no store
@@ -140,14 +148,16 @@ object Search {
 }
 
 // the sections under the apps in the drawer while a query is typed, full width, in the look's surfaces
-fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Pair<String, android.net.Uri>>, look: Look, p: Palette,
+fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<String, android.net.Uri, String?>>, look: Look, p: Palette,
                                 radius: androidx.compose.ui.unit.Dp, club: (() -> Unit)?, place: (() -> Unit)?, store: String?,
                                 shortcuts: List<android.content.pm.ShortcutInfo>, appName: (android.content.pm.ShortcutInfo) -> String?, askContacts: () -> Unit) {
     if (q.isBlank()) return
     val shape = RoundedCornerShape(radius)
     // a group is one rounded container, its rows split by hairlines, as in Home settings; one grid item, so the
     // drawer's row spacing stays outside it. Every row leads with a mark on the look's plate, as the hidden-apps rows do
-    class Hit(val tag: String, val label: String, val sub: String?, val lead: @Composable () -> Unit, val act: () -> Unit)
+    // tail: small buttons at the row's end (a contact's Call and Message), each with what TalkBack says for it
+    class Tail(val tag: String, val say: String, val mark: @Composable () -> Unit, val act: () -> Unit)
+    class Hit(val tag: String, val label: String, val sub: String?, val lead: @Composable () -> Unit, val tail: List<Tail> = emptyList(), val act: () -> Unit)
     fun group(name: String?, hits: List<Hit>) = item(span = { GridItemSpan(maxLineSpan) }) {
         Column {
             if (name != null) Text(name, color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, bottom = 8.dp))
@@ -160,6 +170,9 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Pair<Strin
                             Text(h.label, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = if (h.tag == "answer") 3 else 1, overflow = TextOverflow.Ellipsis)
                             if (h.sub != null) Text(h.sub, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
                         }
+                        for (t in h.tail) Box(Modifier.size(44.dp).testTag(t.tag).clip(RoundedCornerShape((10 * look.world.round).dp))
+                            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = t.act)
+                            .semantics { contentDescription = t.say }, contentAlignment = Alignment.Center) { t.mark() }
                     }
                     if (i < hits.lastIndex) Box(Modifier.padding(start = 68.dp).fillMaxWidth().height(1.dp).background(p.inkFaint.copy(alpha = 0.25f)))
                 }
@@ -174,10 +187,10 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Pair<Strin
     val t = q.trim().lowercase()
     if (club != null && t.length >= 2 && listOf("café club", "cafe club", "club").any { it.startsWith(t) || t.startsWith(it) })
         group("crema", listOf(Hit("search-club", "Café club", "Level, collection and achievements", {
-            androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, club)))
+            androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, act = club)))
     if (place != null && t.length >= 2 && listOf("the cat's place", "cat's place", "cat place", "cat").any { it.startsWith(t) || t.startsWith(it) })
         group("crema", listOf(Hit("search-place", "The cat's place", "Treats, the laser dot and a pet", {
-            androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, place)))
+            androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, act = place)))
     // the apps' shortcuts whose name matches, under the apps, as on the Pixel
     val hits = Search.ranked(shortcuts, { (it.shortLabel ?: it.longLabel ?: "").toString() }, q, 4)
     if (hits.isNotEmpty()) group("Shortcuts", hits.map { sc ->
@@ -186,10 +199,11 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Pair<Strin
     val pages = Search.settings(q)
     if (pages.isNotEmpty()) group("Settings", pages.map { (label, action) ->
         Hit("setting-$label", label, null, { SettingsMark(ink) }) { runCatching { ctx.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); Search.opened = true } } })
-    if (people.isNotEmpty()) group("Contacts", people.map { (name, uri) ->
-        Hit("contact-$name", name, null, { Text(name.trim().take(1).uppercase(), color = ink, fontFamily = look.world.display, fontSize = 18.sp) }) {
+    if (people.isNotEmpty()) group("Contacts", people.map { (name, uri, number) ->
+        Hit("contact-$name", name, null, { Text(name.trim().take(1).uppercase(), color = ink, fontFamily = look.world.display, fontSize = 18.sp) },
+            if (number == null) emptyList() else listOf(Tail("call-$name", "Call $name", { Handset(ink) }) { Search.call(ctx, number) }, Tail("message-$name", "Message $name", { Bubble(ink) }) { Search.message(ctx, number) })) {
             ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); Search.opened = true } })
-    else if (!Search.canReadContacts(ctx)) group(null, listOf(Hit("ask-contacts", "Search your contacts too", "crema reads them on the phone only", { Person(ink) }, askContacts)))
+    else if (!Search.canReadContacts(ctx)) group(null, listOf(Hit("ask-contacts", "Search your contacts too", "crema reads them on the phone only", { Person(ink) }, act = askContacts)))
     group("Web", listOfNotNull(Hit("web", "Search the web for “${q.trim()}”", null, { Globe(ink) }) { Search.web(ctx, q.trim()) },
         store?.let { pkg -> Hit("store", "Search apps for “${q.trim()}”", "In the app store", { SettingsMark(ink, pkg) }) { Search.storeSearch(ctx, q.trim(), pkg) } }))
 }
@@ -209,6 +223,23 @@ private fun ShortcutMark(sc: android.content.pm.ShortcutInfo, ink: Color) {
     val ctx = LocalContext.current
     val g = remember(sc.`package`, sc.id) { runCatching { Shortcuts.glyph(ctx, sc) }.getOrNull() }
     if (g != null) Image(g, null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(ink)) else Globe(ink)
+}
+
+// a handset and a speech bubble, in the look's ink, for a contact's Call and Message
+@Composable
+private fun Handset(ink: Color) = Canvas(Modifier.size(20.dp)) {
+    val w = size.width
+    // the grip, an open arc on the left, with the earpiece and the mouthpiece reaching right from its ends
+    drawArc(ink, 100f, 160f, false, Offset(w * 0.1f, w * 0.1f), Size(w * 0.8f, w * 0.8f), style = Stroke(w * 0.14f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+    val r = androidx.compose.ui.geometry.CornerRadius(w * 0.08f)
+    drawRoundRect(ink, Offset(w * 0.38f, w * 0.03f), Size(w * 0.34f, w * 0.2f), r)
+    drawRoundRect(ink, Offset(w * 0.38f, w * 0.77f), Size(w * 0.34f, w * 0.2f), r)
+}
+@Composable
+private fun Bubble(ink: Color) = Canvas(Modifier.size(20.dp)) {
+    val w = size.width; val st = Stroke(1.6.dp.toPx())
+    drawRoundRect(ink, Offset(w * 0.08f, w * 0.12f), Size(w * 0.84f, w * 0.6f), androidx.compose.ui.geometry.CornerRadius(w * 0.18f), style = st)
+    drawLine(ink, Offset(w * 0.3f, w * 0.72f), Offset(w * 0.22f, w * 0.92f), st.width)
 }
 
 @Composable

@@ -972,7 +972,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     // contacts are read only once the user allows it (the system's own dialog, from the row that asks)
     var canContacts by remember { mutableStateOf(Search.canReadContacts(ctx)) }
     val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { canContacts = it }
-    val people by androidx.compose.runtime.produceState(emptyList<Pair<String, android.net.Uri>>(), q, canContacts) {
+    val people by androidx.compose.runtime.produceState(emptyList<Triple<String, android.net.Uri, String?>>(), q, canContacts) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Search.contacts(ctx, q) }
     }
     // a pull down outside the list (search field, tabs, paused panel) closes it too, as on the Pixel; the list's own
