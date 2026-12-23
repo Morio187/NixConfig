@@ -124,11 +124,11 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 ## 9. crema: look and sound
 - [x] Every look's own drawer, folders, menus, sheets, page markers, cursor and haptics
 - [x] Look selector with search, favourites, random look
-- [ ] Look by time of day
+- [x] Look by time of day: one for the light theme, one for the dark (DayLook.kt, DayLookTest; Home settings → Another look at night)
 - [ ] The pour and the drain when the look changes, steam, drips, seasonal decor
 - [x] Sounds: the cat, the club, panels and pages, one volume and a switch each; silent mode and Do not disturb respected (Sounds.kt, SoundsTest). The laptop's USB, lock and shot sounds are the phone's own
 - [x] "Less motion" switch (Calm.kt, CalmTest)
-- [ ] Screensaver (DreamService) with the café (seen on the emulator in the house look; the widest and script fonts not yet)
+- [x] Screensaver (DreamService) with the café (seen on the emulator upright and sideways in the house look, the widest fonts, a script and wide capitals)
 - [ ] A lock-screen wallpaper to match the screensaver
 - [ ] House guide on the phone, covering every phone feature
 
