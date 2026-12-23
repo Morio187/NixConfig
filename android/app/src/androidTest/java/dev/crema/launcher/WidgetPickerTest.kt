@@ -72,6 +72,8 @@ class WidgetPickerTest {
         throw AssertionError("home menu did not open; page holds ${ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("pages", null)}; menu items: ${rule.onAllNodes(hasClickAction(), true).fetchSemanticsNodes().mapNotNull { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString() }.take(8)}")
     }
 
+    private fun keyboard() = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("dumpsys input_method")
+        .let { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).bufferedReader().readText() }.contains("mInputShown=true")
     @Test fun searchThenDragOntoAnAppPage() {
         launch()
         node("pager").performTouchInput { swipeLeft(startX = right * 0.8f, endX = left + width * 0.15f) } // home's first app page
@@ -88,12 +90,16 @@ class WidgetPickerTest {
         rule.waitForIdle()
         node("widget-pick-$testWidget").assertExists()
 
-        // hold, then carry to the middle of home (the empty app page's grid) and let go
-        val row = node("widget-pick-$testWidget").fetchSemanticsNode().boundsInRoot
-        val to = node("home").fetchSemanticsNode().boundsInRoot.center - row.topLeft
+        // hold, lift (the picker puts the keyboard away), then carry to the middle of home (the empty app page's grid) and
+        // let go: home as it is once the keyboard is gone, as a hand's carry sees it (one let go in the same instant
+        // dropped onto the page as laid out under the keyboard, which ends above the middle at a large display size)
         node("widget-pick-$testWidget").performTouchInput { down(center) }
         rule.mainClock.advanceTimeBy(1000); rule.waitForIdle() // the hold's timer runs on the clock, not on the events' times
-        node("widget-pick-$testWidget").performTouchInput { for (i in 1..12) moveTo(center + (to - center) * (i / 12f)); up() }
+        node("widget-pick-$testWidget").performTouchInput { moveBy(Offset(0f, 40f)) }
+        rule.waitUntil(5000) { !keyboard() }; rule.mainClock.advanceTimeBy(500); rule.waitForIdle()
+        val row = node("widget-pick-$testWidget").fetchSemanticsNode().boundsInRoot
+        val to = node("home").fetchSemanticsNode().boundsInRoot.center - row.topLeft
+        node("widget-pick-$testWidget").performTouchInput { val from = currentPosition()!!; for (i in 1..12) moveTo(from + (to - from) * (i / 12f)); up() }
         rule.waitUntil(5000) { Widgets.specs(ctx).isNotEmpty() }
         val spec = Widgets.specs(ctx).single()
         assertEquals("dropped on the first app page", 0, spec.page)

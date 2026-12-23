@@ -236,8 +236,12 @@ class InteractionTest {
     private fun placeWidget(): Int {
         Widgets.init(ctx)
         val mgr = android.appwidget.AppWidgetManager.getInstance(ctx)
+        // one that may be 2 × 2 at this display size (a column is a quarter of the screen, a row 98 dp): at a large
+        // display size a wide provider's least width is more columns, and the resize rightly stops there
+        val dm = ctx.resources.displayMetrics; val col = dm.widthPixels / dm.density / 4 * 0.9f
         val info = mgr.getInstalledProvidersForProfile(null).first { it.configure == null &&
-            it.resizeMode == (android.appwidget.AppWidgetProviderInfo.RESIZE_HORIZONTAL or android.appwidget.AppWidgetProviderInfo.RESIZE_VERTICAL) }
+            it.resizeMode == (android.appwidget.AppWidgetProviderInfo.RESIZE_HORIZONTAL or android.appwidget.AppWidgetProviderInfo.RESIZE_VERTICAL) &&
+            (it.minResizeWidth.takeIf { w -> w > 0 } ?: it.minWidth) / dm.density <= 2 * col && (it.minResizeHeight.takeIf { h -> h > 0 } ?: it.minHeight) / dm.density <= 2 * 98f }
         val id = Widgets.host.allocateAppWidgetId()
         assertTrue("bound", mgr.bindAppWidgetIdIfAllowed(id, info.provider))
         Widgets.save(ctx, listOf(Widgets.Spec(id, 0, 2, 2)))
