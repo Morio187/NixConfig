@@ -80,3 +80,10 @@ assert.strictEqual(on("2026-12-06"), "");
 console.log("main golden", S.odds("golden"), "streak diamond", S.odds("streak-diamond"), "xmas mythic", S.odds("christmas-winter-spirit"));
 console.log("ok");
 module.exports = S;
+// every tinned skin has a number weight and real odds. The shell's V4 left a short row's `w` from the row before in
+// `for (const [name, spec, tags, w] of rows)` (a weather pool's spirits got ["wxpun"], odds "1 in NaN"); node does
+// not, so the destructuring loop itself is kept out of fill()
+for (const s of S.list) assert.strictEqual(typeof s.w, "number", s.id + " weight");
+for (const s of S.list.filter(s => S.pools[s.pool])) assert(/^1 in [\d,]+$/.test(S.odds(s.id)), s.id + " odds " + S.odds(s.id));
+assert(!/for \(const \[[^\]]*\] of cands\)/.test(fs.readFileSync(__dirname + "/../../modules/bar/Skins.js", "utf8")), "fill() reads its rows by index");
+console.log("skin weights and odds ok");

@@ -104,7 +104,7 @@ Item {
         id: card
         anchors.centerIn: parent
         width: 360
-        height: 420
+        height: Math.max(420, words.y + words.height + 24) // a long name on two lines makes it taller, never wider
         radius: Theme.radius * 2
         color: Theme.c.raised
         visible: root.rolled
@@ -165,6 +165,10 @@ Item {
             }
             Txt {
                 Layout.alignment: Qt.AlignHCenter
+                Layout.maximumWidth: words.width // a long name wraps (a wide look's caps reach the frame otherwise)
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                maximumLineCount: 3 // the card is narrow: the longest name in the widest caps takes three
                 display: true
                 text: root.skin.name
                 font.pixelSize: Theme.size.large

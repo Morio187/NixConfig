@@ -521,6 +521,8 @@ Item {
             Txt {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap // a long name on two lines, not cut short
+                maximumLineCount: 2
                 display: true
                 text: S.byId[show.got?.id]?.name ?? ""
                 font.pixelSize: Theme.size.large
