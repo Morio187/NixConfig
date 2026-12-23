@@ -450,10 +450,11 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         }
         item { header("At a glance") }
         listOf(Triple("weather", "Weather", "Here and now, rain soon, sunrise and sunset"), Triple("alarm", "Next alarm", "From the clock app"),
-            Triple("charge", "Charging", "The level and when it is full, while it charges"), Triple("event", "Next event", "From the phone's calendar")).forEachIndexed { i, (id, label, sub) ->
+            Triple("charge", "Charging", "The level and when it is full, while it charges"), Triple("event", "Next event", "From the phone's calendar"),
+            Triple("timer", "Running timer", "From the clock app, needs notification access"), Triple("torch", "Flashlight left on", "A tap on the line turns it off")).forEachIndexed { i, (id, label, sub) ->
             item {
                 val on = GlanceLines.on(ctx, id)
-                row(label, sub, i = i, n = 4, checked = on, switchTag = "glance-on-$id", onCheck = { Haptics.toggle(feel, it); GlanceLines.switch(ctx, id, it) })
+                row(label, sub, i = i, n = 6, checked = on, switchTag = "glance-on-$id", onCheck = { Haptics.toggle(feel, it); GlanceLines.switch(ctx, id, it) })
             }
         }
         item { header("Sounds") }

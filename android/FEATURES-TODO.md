@@ -38,9 +38,11 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Tap targets: date → calendar, weather → forecast, event → the event
 - [x] Next alarm
 - [ ] Phone battery and charging time, rain soon, sunrise and sunset, event countdown (built; the tap test passes on the emulator, the lines themselves not yet seen)
-- [ ] Timer, battery of Bluetooth devices
+- [x] Running timer (`GlanceLinesTest.aRunningTimerShowsWhenItRings`)
+- [ ] Battery of Bluetooth devices
 - [ ] Weather warnings, air quality
-- [ ] Now playing, commute, birthdays (P), flashlight left on
+- [x] Flashlight left on (`GlanceLinesTest.aFlashlightLeftOnShowsAndATapTurnsItOff`)
+- [ ] Now playing, commute, birthdays (P)
 - [x] Settings: choose what it shows
 
 ## 3. Pixel Launcher: gestures and motion

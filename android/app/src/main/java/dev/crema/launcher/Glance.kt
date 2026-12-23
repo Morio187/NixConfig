@@ -7,6 +7,7 @@ import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.hardware.camera2.CameraManager
 import android.location.LocationManager
 import android.os.BatteryManager
 import android.provider.AlarmClock
@@ -29,6 +30,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -158,7 +160,24 @@ private fun charging(ctx: Context): String? = ctx.getSystemService(BatteryManage
 private fun Context.open(i: Intent) { runCatching { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } // no app for it: nothing happens
 
 // the clock app itself: Android's "show alarms" page would need a permission of its own
-private fun openClock(ctx: Context) = ctx.packageManager.run { resolveActivity(Intent(AlarmClock.ACTION_SHOW_ALARMS), 0)?.let { getLaunchIntentForPackage(it.activityInfo.packageName) } }?.let { ctx.open(it) }
+internal fun clockApp(ctx: Context) = ctx.packageManager.resolveActivity(Intent(AlarmClock.ACTION_SHOW_ALARMS), 0)?.activityInfo?.packageName
+private fun openClock(ctx: Context) = clockApp(ctx)?.let { ctx.packageManager.getLaunchIntentForPackage(it) }?.let { ctx.open(it) }
+
+// the camera whose light is on, or null; Android tells it at once and at every change, without a permission
+@Composable
+private fun torch(): String? {
+    val cams = LocalContext.current.getSystemService(CameraManager::class.java)
+    var lit by remember { mutableStateOf<String?>(null) }
+    DisposableEffect(cams) {
+        val heard = object : CameraManager.TorchCallback() {
+            override fun onTorchModeChanged(id: String, on: Boolean) { if (on) lit = id else if (lit == id) lit = null }
+            override fun onTorchModeUnavailable(id: String) { if (lit == id) lit = null }
+        }
+        cams.registerTorchCallback(heard, null)
+        onDispose { cams.unregisterTorchCallback(heard) }
+    }
+    return lit
+}
 
 private fun openWeather(ctx: Context) = ctx.packageManager.getLaunchIntentForPackage("com.google.android.apps.weather")?.let { ctx.open(it) }
     ?: runCatching { Search.web(ctx, "weather") }
@@ -231,6 +250,9 @@ fun Glance(look: Look, p: Palette, radius: Dp) {
             // the clock app's own page for it; the sender has to allow the start since Android 14
             runCatching { a.showIntent?.send(ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle()) } }) }
         charge?.takeIf { chargeOn }?.let { Text(caps(it), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-charge") { ctx.open(Intent(Intent.ACTION_POWER_USAGE_SUMMARY)) }) }
+        Dots.timer.value?.takeIf { GlanceLines.on(ctx, "timer") }?.let { Text(caps("Timer until ${hhmm(it)}"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-timer") { openClock(ctx) }) }
+        torch()?.takeIf { GlanceLines.on(ctx, "torch") }?.let { id -> Text(caps("Flashlight on · tap to turn off"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-torch") {
+            runCatching { ctx.getSystemService(CameraManager::class.java).setTorchMode(id, false) } }) } // refused while a camera app holds it
         event?.takeIf { eventOn }?.let { (text, open) -> Text(text, color = p.accent, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 1, modifier = Modifier.tap("glance-event") { ctx.open(open) }) }
         // the hint until access was asked for once or the glance already shows weather or an event; a tap still asks
         if (first && (sky == null || !skyOn) && (event == null || !eventOn))

@@ -80,6 +80,8 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Tap the glance's weather, or its event | the Pixel's weather app (a web search without one); the event in the calendar | — | — |
 | Hold on a line of the glance | home's menu, as anywhere on the wallpaper (`theGlanceOpensWhatItShows`) | pass | — |
 | Switch a line of the glance off in Home settings, "At a glance" | the line leaves home at once and comes back with the switch; a line that is off is not looked up and asks for no access (`GlanceLinesTest.aLineSwitchedOffLeavesTheGlance`) | passes (2026-12-23) | — |
+| Leave the flashlight on, then tap its line in the glance | "Flashlight on" stands there while it is lit; the tap turns it off and the line goes (`GlanceLinesTest.aFlashlightLeftOnShowsAndATapTurnsItOff`) | pass | — |
+| Start a timer in the clock app (crema has notification access) | "Timer until" and the time it rings; no line while it is paused; a tap opens the clock app (`GlanceLinesTest.aRunningTimerShowsWhenItRings`: the line and its time) | pass | — |
 
 ## Blur
 
