@@ -39,6 +39,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -83,7 +87,7 @@ data class Folder(val name: String, val keys: List<String>) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palette, drag: DragState, dragKey: String, source: String,
-               target: Boolean, onWall: Boolean, onRemove: () -> Unit, open: () -> Unit) {
+               target: Boolean, onWall: Boolean, moves: List<Pair<String, () -> Unit>> = emptyList(), onRemove: () -> Unit, open: () -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val ip = IconPrefs.of(ctx); val side = 52.dp * ip.scale // Home settings' size and shape, as an app's tile
     val shape = RoundedCornerShape(ip.corner(look, side))
@@ -101,6 +105,9 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
     }
     val toWindow = remember { ToWindow() }
     Column(Modifier.testTag("folder-tile").onGloballyPositioned { toWindow.at = it }
+        // TalkBack: a double tap opens it, a hold its menu, and its actions move it as a carry would (Moves.kt)
+        .semantics { onClick { open(); true }; onLongClick { menu = true; true }
+            if (moves.isNotEmpty()) customActions = moves.map { (l, act) -> androidx.compose.ui.semantics.CustomAccessibilityAction(l) { act(); true } } }
         .pointerInput(dragKey, drag) {
             tileGesture(
                 onTap = { if (!drag.dragging) open() }, // a second finger while carrying: never opens the folder

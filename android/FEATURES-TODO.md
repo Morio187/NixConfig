@@ -31,7 +31,8 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Material You palette from the wallpaper, as an option for the house look (You.kt, `YouTest`; the phone's colours following the look: `phoneColoursFollowTheLookAndGoBack`)
 - [x] Wallpaper: own photo, crop, scroll with pages, dimming, separate lock wallpaper (WallPick.kt: the system's photo picker, no permission; `ownPhotoSurvivesALookPick`, `WallCropTest`, `pagesScrollTheWallpaper`, `theDimSliderDarkensHomeAndIsKept`, `anUnreadablePhotoIsNoCrash`; Lock screen photo is its own row). Zoom while the drawer opens: system-only, WallpaperManager.setWallpaperZoomOut is hidden from apps
 - [ ] Landscape, split screen, large text, display size, right-to-left, reduced motion, high contrast
-- [ ] TalkBack: labels, custom actions to move apps and widgets; keyboard and switch access
+- [x] TalkBack: labels, custom actions to move apps and widgets (Moves.kt: a tile opens on a double tap and has its menu on a hold; Move to page N, a new page, page 1, Add to the dock; a widget Wider/Narrower/Taller/Shorter, Move to page N, Remove: `MovesTest`, `TalkBackMovesTest`). Switch access uses the same actions
+- [ ] Keyboard access: home's tiles take no keyboard focus yet (arrow keys and Enter on a tablet keyboard)
 - [ ] App language and German texts
 
 ## 2. Pixel Launcher: At a Glance (what public data allows)
@@ -51,7 +52,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Double tap to sleep (P: accessibility service; locks without breaking fingerprint unlock) (SleepTest)
 - [x] Swipe up twice or hold in the drawer: keyboard straight away (option) (the keyboard comes as the drawer rests open since 33daf311; Home settings → App drawer → "Keyboard with the drawer" turns it off, a tap then brings it; the swipe down to search always brings it)
 - [x] Icon press, folder open, page edge, drop, unlock and drawer motion, each with its haptic (HapticsTest: `holdingAnIconSoundsOnce`, `aDropSoundsOnce`, `thePageEdgeTicksOnce`, `openingAFolderSoundsOnce`, `theDrawerTicksOnceAtItsOpenPoint`; unlock's is the system's)
-- [x] Left-most page: a feed substitute of crema's own (Google's Discover feed isn't open to other launchers: confirmed, its overlay service only binds launchers Google signs or allows; Lawnchair's way round needs a separately installed bridge) (Today.kt: a pull right past page 1 or long-press → Today; the calendar's next week, open to-dos, the napkin, today's screen time, recent apps; `TodayTest`, `TodayPageTest`)
+- [x] Left-most page: a feed substitute of crema's own (Google's Discover feed isn't open to other launchers: the Google app's feed overlay only answers launchers it trusts, as far as known without a test on the Pixel; Lawnchair's way round is a separately installed bridge app) (Today.kt: a pull right past page 1 or long-press → Today; the calendar's next week, open to-dos, the napkin, today's screen time, recent apps; `TodayTest`, `TodayPageTest`)
 
 ## 4. Pixel Launcher: drawer and search
 - [x] Suggested row (the 5 latest used apps above the drawer list, from usage access; Home settings → App drawer → "Suggested apps" turns it off)

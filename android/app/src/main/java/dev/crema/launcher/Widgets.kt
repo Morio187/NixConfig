@@ -2,6 +2,8 @@ package dev.crema.launcher
 
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import android.app.Activity
 import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetManager
@@ -139,6 +141,7 @@ object Widgets {
 @Composable
 fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit.Dp, cellH: androidx.compose.ui.unit.Dp,
                look: Look, p: Palette, radius: androidx.compose.ui.unit.Dp, editing: Boolean, drag: DragState,
+               moves: List<Pair<String, () -> Unit>> = emptyList(),
                onEdit: (Boolean) -> Unit, onResize: (Widgets.Spec) -> Unit, onRemove: () -> Unit) {
     val ctx = LocalContext.current
     val info = remember(spec.id) { AppWidgetManager.getInstance(ctx).getAppWidgetInfo(spec.id) } ?: return
@@ -158,6 +161,15 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
     val shape = RoundedCornerShape(radius)
     androidx.compose.foundation.layout.Box(
         Modifier.testTag("widget-${spec.id}").size(cellW * lw, cellH * lh).padding(4.dp)
+            // TalkBack: what the frame's handles and a carry do, as actions: a cell wider or narrower, taller or shorter
+            // within what the widget allows, another page (Moves.kt), Remove
+            .semantics { customActions = buildList {
+                fun size(label: String, nw: Int, nh: Int, ok: Boolean) { if (ok) add(androidx.compose.ui.semantics.CustomAccessibilityAction(label) { onResize(spec.copy(w = nw, h = nh)); true }) }
+                size("Wider", w + 1, h, canW && w < columns); size("Narrower", w - 1, h, canW && w > c[2])
+                size("Taller", w, h + 1, canH && h < 6); size("Shorter", w, h - 1, canH && h > c[3])
+                moves.forEach { (l, act) -> add(androidx.compose.ui.semantics.CustomAccessibilityAction(l) { act(); true }) }
+                add(androidx.compose.ui.semantics.CustomAccessibilityAction("Remove") { onRemove(); true })
+            } }
             .onGloballyPositioned { origin[0] = it.positionInWindow(); toWindow.at = it }
             // seen before the widget's own view: a hold is home's, anything shorter is the widget's
             .pointerInput(spec.id, drag) {

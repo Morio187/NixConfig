@@ -65,6 +65,9 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -647,6 +650,12 @@ fun Home(apps: LauncherApps) {
                 val glide = remember(e, target) { androidx.compose.animation.core.Animatable(Offset.Zero, Offset.VectorConverter) }
                 val glideScope = rememberCoroutineScope()
                 val plateSide = with(androidx.compose.ui.platform.LocalDensity.current) { (52.dp * IconPrefs.scale).toPx() }
+                // TalkBack's moves: each a drop onto a place a carry could reach (Moves.kt)
+                val moves = remember(e, source, appPages, pins.size, dockApps.size) {
+                    val dockRoom = dockApps.size.takeIf { it < 5 && f == null && Shortcuts.of(e) == null }
+                    Moves.of(source, appPages.size, { n -> appPages[n].count { it == "~" || Folder.of(it) != null || app(it) != null || it in shortcuts } }, dockRoom, pins.size)
+                        .map { (l, t) -> l to { drag.onDrop(source, e, t) } }
+                }
                 Box(Modifier.graphicsLayer { translationX = glide.value.x; translationY = glide.value.y }.testTag(target).onGloballyPositioned {
                     val r = it.boundsInWindow(); drag.targets["home:$target|$e"] = r.deflate(r.width * 0.2f); drag.targets[target] = r
                     drag.landing?.let { (k, at, t) -> if (k == e && !drag.dragging && android.os.SystemClock.uptimeMillis() - t < 600) {
@@ -654,13 +663,13 @@ fun Home(apps: LauncherApps) {
                         glideScope.launch { glide.snapTo(at - Offset(r.left + (r.width - plateSide) / 2, r.top)); glide.animateTo(Offset.Zero, tween(150)) }
                     } }
                 }) {
-                    if (f != null) FolderTile(f, f.keys.mapNotNull(app), look, cp, drag, dragKey = e, source = source, target = joins, onWall = source.startsWith("cell:"),
+                    if (f != null) FolderTile(f, f.keys.mapNotNull(app), look, cp, drag, dragKey = e, source = source, target = joins, onWall = source.startsWith("cell:"), moves = moves,
                         onRemove = { Undo.removing(ctx) { replace(e, emptyList(), source) } }) { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.ContextClick, "folder"); openFolder = e }
                     else app(e)?.let { a ->
-                        Tile(a, apps, look, cp, label = true, pinned = true, drag = drag, dragKey = e, source = source, target = joins, onWall = source.startsWith("cell:"),
+                        Tile(a, apps, look, cp, label = true, pinned = true, drag = drag, dragKey = e, source = source, target = joins, onWall = source.startsWith("cell:"), moves = moves,
                             extra = folders.map { "Add to folder “${it.name}”" to { intoFolder(e, source, a, it) } } + ("New folder" to { intoFolder(e, source, a, null) })) { Undo.removing(ctx) { replace(e, emptyList(), source) } }
                     } ?: shortcuts[e]?.let { s -> appOf(s)?.let { a ->
-                        Tile(a, apps, look, cp, label = true, pinned = true, drag = drag, dragKey = e, source = source, target = joins, onWall = source.startsWith("cell:"), shortcut = s) {
+                        Tile(a, apps, look, cp, label = true, pinned = true, drag = drag, dragKey = e, source = source, target = joins, onWall = source.startsWith("cell:"), shortcut = s, moves = moves) {
                             Undo.removing(ctx) { replace(e, emptyList(), source) } }
                     } }
                 }
@@ -707,6 +716,7 @@ fun Home(apps: LauncherApps) {
                                     androidx.compose.runtime.DisposableEffect(t) { onDispose { drag.targets.remove(t) } }
                                     Column(Modifier.onGloballyPositioned { drag.targets[t] = it.boundsInWindow() }) {
                                         WidgetView(spec, columns, cellW, 98.dp, look, pal(3), radius, editingWidget == spec.id, drag,
+                                            moves = Moves.ofWidget(spec.page, appPages.size).map { (l, t) -> l to { Widgets.place(ctx, spec, t); widgets = Widgets.specs(ctx) } },
                                             onEdit = { on -> editingWidget = if (on) spec.id else null },
                                             onResize = { Widgets.update(ctx, it); widgets = Widgets.specs(ctx) },
                                             onRemove = { Undo.removing(ctx, spec.id) { Widgets.save(ctx, Widgets.specs(ctx).filter { it.id != spec.id }) }; widgets = Widgets.specs(ctx); editingWidget = null })
@@ -1004,7 +1014,8 @@ private fun dockOf(all: List<LauncherActivityInfo>): List<LauncherActivityInfo> 
 @Composable
 fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, label: Boolean, pinned: Boolean,
          extra: List<Pair<String, () -> Unit>> = emptyList(), drag: DragState? = null, dragKey: String = "", source: String = "",
-         onLifted: () -> Unit = {}, target: Boolean = false, onWall: Boolean = false, shortcut: android.content.pm.ShortcutInfo? = null, onPin: () -> Unit) {
+         onLifted: () -> Unit = {}, target: Boolean = false, onWall: Boolean = false, shortcut: android.content.pm.ShortcutInfo? = null,
+         moves: List<Pair<String, () -> Unit>> = emptyList(), onPin: () -> Unit) {
     // every look dresses its apps, the house too (the laptop's house has café-styled icons): the app's glyph (glyphOf)
     // in the look's ink, on a plate in the look's shape
     // a pinned shortcut wears its own icon, with its app's mark as a badge
@@ -1023,8 +1034,13 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
     val origin = remember { arrayOf(androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Offset.Zero) } // where the tile and its plate sit: written every layout, read only by its gesture
     val plate = remember { arrayOf(androidx.compose.ui.geometry.Rect.Zero) } // the plate in the view's pixels: the app opens out of it (openFrom)
     val view = androidx.compose.ui.platform.LocalView.current
+    val open = { val a = now.value; val s = cut.value
+        tryOpen(ctx, if (s != null) "Shortcut isn't available" else "App isn't available") { val (b, o) = openFrom(view, plate[0]); if (s != null) apps.startShortcut(s, b, o) else apps.startMainActivity(a.componentName, a.user, b, o) } }
     Column(
         Modifier.onGloballyPositioned { toWindow.at = it }
+            // TalkBack: a double tap opens, a hold shows the menu, and its actions move the app where a carry could (Moves.kt)
+            .semantics { onClick { open(); true }; onLongClick { menu = true; true }
+                if (moves.isNotEmpty()) customActions = moves.map { (l, act) -> androidx.compose.ui.semantics.CustomAccessibilityAction(l) { act(); true } } }
             // tap opens; hold shows the menu with a haptic; hold and move carries it (DragDrop.kt), as the Pixel Launcher does
             // keyed on what it carries, not the app object: a reload of the app list (any install or change) makes new
             // objects, and a gesture started over mid-carry left the carry stuck; one that ends without its drop lets go
@@ -1032,8 +1048,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
                 try {
                     tileGesture(
                         // while another app is carried, a tap takes this one along (the Pixel's stack), never opens it
-                        onTap = { val a = now.value; val s = cut.value
-                            if (drag != null && drag.dragging) { if (drag.add(dragKey, source)) Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick, "stack") } else tryOpen(ctx, if (s != null) "Shortcut isn't available" else "App isn't available") { val (b, o) = openFrom(view, plate[0]); if (s != null) apps.startShortcut(s, b, o) else apps.startMainActivity(a.componentName, a.user, b, o) } },
+                        onTap = { if (drag != null && drag.dragging) { if (drag.add(dragKey, source)) Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick, "stack") } else open() },
                         onHold = { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold"); menu = true },
                         onLift = { at -> if (drag != null && !HomePrefs.locked(ctx)) { menu = false; lifted.value(); drag.start(dragKey, source, at, at - origin[1]) } },
                         onCarry = { at -> drag?.move(at) },

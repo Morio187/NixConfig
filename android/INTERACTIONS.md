@@ -45,6 +45,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | An app asks to pin a shortcut; hold a shortcut in an app's menu; tap the pinned one; hold it, Remove from home | crema (as home) shows the look's Add to home screen sheet with the shortcut and Cancel / Add to home; the shortcut lands on the last page with its app's badge, as does one held in the menu; a tap opens it; removed, the system unpins it (`pinnedShortcutsConfirmAndFromTheMenu`, proof q18/shortcuts.webp; the sheet has no drag to place: the system drag reaches home behind the sheet without events) | pass | — |
 | Home settings → Layout → Search bar on home; tap the bar; turn it off | off at first, home as it was; on, the look's pill sits under the dock on every page and a tap opens the drawer with its search focused; off, it goes (`theHomeSearchBarIsAnOptionAndOpensTheSearch`) | — | — |
 | On page 1, pull right past it; Close; long-press → Today; Back | the left-most page (Today) slides in from the start: greeting, date, the calendar's next week (or a row asking for it), open to-dos, the napkin, today's screen time and recent apps; Close and Back shut it; Home shuts it and goes to page 1; a swipe left still turns to the app pages (`TodayPageTest`) | — | — |
+| TalkBack on: an app on page 2 → Actions → Move to page 3, Add to the dock; a folder; double tap a tile | each move lands as a carry there would (its old place a gap); a double tap opens the app or folder, a double tap and hold its menu (`anAppMovesToAnotherPageAndTheDock`) | — | — |
 
 ## Pairing
 
@@ -111,6 +112,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Hold a widget and carry it onto Remove | it leaves home and its id is freed (`widgetCarriedToRemoveLeavesHome`) | pass | — |
 | Hold a widget, carry it to the right edge and hold, let go on the next page | the page turns once; the widget is on the next app page (`aWidgetCarriedToThePageEdgeMovesToTheNextPage`) | — | — |
 | Hold a widget that can be set up again → Widget settings; back | its own setup opens; back comes home with the widget kept; a widget without setup has no chip (`widgetSettingsChipOpensItsSetup`, `aWidgetWithoutSetupHasNoSettingsChip`) | — | — |
+| TalkBack on: a widget → Actions → Wider, Narrower, Taller, Shorter, Move to page N, Remove | a cell at a time within the widget's own limits, as the frame's handles; to the end of that page's widgets; Remove with Undo (`aWidgetMovesAndGrows`) | — | — |
 
 ## Home settings
 
