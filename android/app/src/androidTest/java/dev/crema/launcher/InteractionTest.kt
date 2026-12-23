@@ -282,8 +282,9 @@ class InteractionTest {
         fun icons() = node("home").fetchSemanticsNode().config[BarIconsDark]
         fun at(h: Int, m: Int) { DayWash.at = java.time.LocalDateTime.of(2026, 12, 23, h, m); relaunch() }
         val was = listOf("wallFollows", "wallOwn").associateWith { if (prefs.contains(it)) prefs.getBoolean(it, false) else null }
-        val wasStrings = listOf("wallSet", "look").associateWith { prefs.getString(it, null) }
+        val wasStrings = listOf("wallSet", "look", "pins").associateWith { prefs.getString(it, null) }
         try {
+            prefs.edit().remove("pins").commit() // page 1's row empty, so its hint shows (put back after)
             // a middling grey still (lightness about 0.63) for both looks and modes; marked as already set, so no
             // wallpaper is set (that would recolour the system and recreate home)
             for (f in files) f.outputStream().use { android.graphics.Bitmap.createBitmap(64, 128, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(0xff8a8a8a.toInt()) }.compress(android.graphics.Bitmap.CompressFormat.WEBP_LOSSLESS, 100, it) }
