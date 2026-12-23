@@ -42,6 +42,9 @@ class HouseSearchTest {
             rule.waitForIdle()
             rule.onNodeWithTag("drawer-search", useUnmergedTree = true).performTextInput("espresso"); rule.waitForIdle()
             rule.onNodeWithTag("web", useUnmergedTree = true).assertExists()
+            // proof for the review: files/shots/house-web-<look>.png (taken before the check, so an older app gives one too)
+            InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()?.compress(android.graphics.Bitmap.CompressFormat.PNG, 100,
+                java.io.File(java.io.File(ctx.filesDir, "shots").apply { mkdirs() }, "house-web-${look.ifEmpty { "house" }}.png").outputStream())
             val glyph = rule.onNodeWithTag("house-travel_explore", useUnmergedTree = true)
             if (Looks.byId(ctx, look).world.house) glyph.assertExists() else glyph.assertDoesNotExist()
         }
