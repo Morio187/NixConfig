@@ -107,8 +107,9 @@ object Grid {
     fun trim(page: List<String>): List<String> = if (page == listOf(ADDED)) page else page.filter { it != ADDED }.dropLastWhile { it == "~" }
     // an entry let go at place `at` of an app page, counted as the page shows it (gaps count, an app that is away doesn't):
     // a gap there is filled, else it goes in before what is there, and a place past the end fills up with gaps to it. A
-    // page past `cap` places gives up its first gap after the drop, else its last entry goes to the front of the next
-    // page, and on: nothing is pushed out of sight
+    // page past `cap` places gives up its first gap after the drop, else its nearest before it (the place a moved app
+    // left: the apps between close up toward it and the app keeps the place it was let go at, as the Pixel's), else its
+    // last entry goes to the front of the next page, and on: nothing is pushed out of sight
     fun drop(pages: List<List<String>>, page: Int, at: Int, k: String, cap: Int, shown: (String) -> Boolean): List<List<String>> {
         val out = pages.map { it.toMutableList() }.toMutableList()
         while (out.size <= page) out.add(mutableListOf())
@@ -122,6 +123,8 @@ object Grid {
             val cur = out[p]
             val gap = (from until cur.size).firstOrNull { cur[it] == "~" }
             if (gap != null) { cur.removeAt(gap); break }
+            val before = if (p == page) (raw - 1 downTo 0).firstOrNull { cur[it] == "~" } else null
+            if (before != null) { cur.removeAt(before); cur.add(raw, cur.removeAt(raw - 1)); break }
             val e = cur.removeAt(cur.indexOfLast(shown))
             if (p + 1 == out.size) out.add(mutableListOf())
             out[p + 1].add(0, e); p++; from = 1

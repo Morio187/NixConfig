@@ -203,4 +203,20 @@ class DotGridTest {
         rule.waitForIdle()
         assertEquals("x", (c - touch).x, (ghost - finger).x, 1.5f); assertEquals("y", (c - touch).y, (ghost - finger).y, 1.5f)
     }
+
+    // on a full page, an app carried toward the end: the apps between close up toward the place it left, it lands on the
+    // lit place, and every app stays on the page (the last one went to a new page, the old place stayed a gap)
+    @Test fun aMoveOnAFullPageKeepsEveryAppOnIt() {
+        val k = keys(); org.junit.Assume.assumeTrue("needs 24 fake apps", k.size >= 24)
+        val page = k.take(24)
+        for ((from, to) in listOf(18 to 23, 0 to 23, 23 to 18)) {
+            layout(emptyList(), listOf(page))
+            toPage2()
+            // at the place's edge, clear of its middle (that would make a folder)
+            carry("cell:0:$from", { bounds("cell:0:$to").let { Offset(it.left + it.width * 0.08f, it.center.y) } }) {
+                assertEquals("$from to $to: the lit place", bounds("cell:0:$to").center.x, lit().single().center.x, 1f)
+            }
+            assertEquals("$from to $to", listOf(page.toMutableList().apply { add(to, removeAt(from)) }), pages())
+        }
+    }
 }

@@ -30,4 +30,14 @@ class GridTest {
     @Test fun aFullPageGivesItsLastToTheNext() =
         assertEquals(listOf(listOf("a", "k", "b", "c"), listOf("d", "e", "f", "g"), listOf("h")),
             Grid.drop(listOf(listOf("a", "b", "c", "d"), listOf("e", "f", "g", "h")), 0, 1, "k", 4, all))
+
+    // a move on a full page, as home's drop does it: the place it left is a gap, then it is let go at `to`. The apps between
+    // the two places close up toward the gap; it lands on the place it was let go at; nothing leaves the page
+    private val full = List(30) { "a$it" }
+    private fun move(from: Int, to: Int) = Grid.drop(listOf(full.toMutableList().apply { this[from] = "~" }), 0, to, full[from], 30, all)
+    private fun moved(from: Int, to: Int) = listOf(full.toMutableList().apply { add(to, removeAt(from)) })
+    @Test fun aMoveTowardTheEndOfAFullPageStaysOnIt() = assertEquals(moved(24, 29), move(24, 29))
+    @Test fun aMoveFromTheStartToTheEndOfAFullPageStaysOnIt() = assertEquals(moved(0, 29), move(0, 29))
+    @Test fun aMoveTowardTheStartOfAFullPageStaysOnIt() = assertEquals(moved(29, 24), move(29, 24))
+    @Test fun aMoveOneOnStaysOnIt() = assertEquals(moved(5, 6), move(5, 6))
 }
