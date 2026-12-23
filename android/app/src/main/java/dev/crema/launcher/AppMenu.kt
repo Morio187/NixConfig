@@ -37,7 +37,7 @@ import androidx.core.graphics.drawable.toBitmap
 // open an app, a shortcut, a setup screen or the web, as the Pixel does: one that can't open now (disabled, removed,
 // nothing to handle it, not exported) shows a short note instead of crashing home; false when it failed
 fun tryOpen(ctx: android.content.Context, note: String = "App isn't available", open: () -> Unit): Boolean =
-    try { open(); true } catch (e: Exception) {
+    try { open(); Search.opened = true; true } catch (e: Exception) {
         android.util.Log.w("crema-open", note, e)
         android.widget.Toast.makeText(ctx, note, android.widget.Toast.LENGTH_SHORT).show(); false
     }

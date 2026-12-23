@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -958,8 +959,10 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
         onDispose { d.unregisterOnBackInvokedCallback(back) }
     }
     // an app opened from it (a result, a tile) or home left any way: back on home the drawer is shut, its search empty
-    LaunchedEffect(motion.open) { if (motion.open) DrawerSort.opened(ctx) } // new-app dots: since the last opening
-    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { keyboard?.hide(); focus.clearFocus(); q = ""; motion.shut() }
+    var recents by remember { mutableStateOf(Search.recents(ctx)) }
+    LaunchedEffect(motion.open) { if (motion.open) { DrawerSort.opened(ctx); recents = Search.recents(ctx); Search.opened = false } } // new-app dots: since the last opening
+    // home left with a search typed after it opened something (an app, a contact, a page, the web): it joins the recent searches
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { Search.keep(ctx, q); Search.opened = false; keyboard?.hide(); focus.clearFocus(); q = ""; motion.shut() }
     // contacts are read only once the user allows it (the system's own dialog, from the row that asks)
     var canContacts by remember { mutableStateOf(Search.canReadContacts(ctx)) }
     val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { canContacts = it }
@@ -990,6 +993,16 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             decorationBox = { inner -> if (q.isEmpty()) Text(look.world.word("search", "Search apps"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 18.sp); inner() },
         )
         Spacer(Modifier.height(16.dp))
+        // the recent searches, a tap types one again; Clear forgets them all
+        if (q.isBlank() && recents.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 16.dp).testTag("drawer-recents"),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (r in recents) Text(r, color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, maxLines = 1, modifier = Modifier.clip(RoundedCornerShape(radius))
+                    .background(p.sunken).clickable { q = r; runCatching { searchFocus.requestFocus() } }.padding(horizontal = 14.dp, vertical = 8.dp))
+                Text("Clear", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.testTag("recents-clear").clip(RoundedCornerShape(radius))
+                    .clickable { Search.forget(ctx); recents = emptyList() }.padding(horizontal = 14.dp, vertical = 8.dp))
+            }
+        }
         if (work != null && q.isBlank()) {
             // the accent pill rides the pager's offset (read in layout only), the names over it
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().padding(bottom = 16.dp).clip(RoundedCornerShape(radius)).background(p.sunken)) {

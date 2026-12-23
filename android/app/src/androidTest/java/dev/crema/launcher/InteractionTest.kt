@@ -30,7 +30,7 @@ class InteractionTest {
     @Before fun start() {
         ctx.getSharedPreferences("crema-guard", Context.MODE_PRIVATE).edit().clear().commit()
         ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).edit().clear().commit() // unpaired: no vault pull changes the look
-        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", "").putBoolean("wallFollows", false).putBoolean("systemColors", false).putInt("columns", 4).remove("hidden").remove("addNew").remove("drawerKeyboard").putBoolean("rotate", false).commit()
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", "").putBoolean("wallFollows", false).putBoolean("systemColors", false).putInt("columns", 4).remove("hidden").remove("addNew").remove("drawerKeyboard").remove("recentSearches").putBoolean("rotate", false).commit()
         scenario = ActivityScenario.launch(HomeActivity::class.java)
         rule.waitForIdle()
     }
@@ -635,6 +635,36 @@ class InteractionTest {
         val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         d.wait(androidx.test.uiautomator.Until.hasObject(androidx.test.uiautomator.By.pkg("com.android.settings").depth(0)), 8000)
         assertEquals("com.android.settings", d.currentPackageName)
+    }
+
+    // a search that led out of home comes back as a chip under the search; a tap types it again; Clear forgets them all
+    @Test fun recentSearchesComeBackAndClear() {
+        openDrawer()
+        assertEquals(0, rule.onAllNodesWithTag("drawer-recents", true).fetchSemanticsNodes().size)
+        // typed, then home stopped with nothing opened (as when the screen goes off): not kept, it can be private
+        node("drawer-search").performTextInput("half typed")
+        rule.waitForIdle()
+        scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+        scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+        rule.waitForIdle()
+        assertTrue("kept: ${Search.recents(ctx)}", Search.recents(ctx).isEmpty())
+        openDrawer()
+        node("drawer-search").performTextInput("settin")
+        node("drawer-search").performImeAction()
+        val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        d.wait(androidx.test.uiautomator.Until.hasObject(androidx.test.uiautomator.By.pkg("com.android.settings").depth(0)), 8000)
+        d.pressBack()
+        rule.waitUntil(8000) { rule.onAllNodesWithTag("home", true).fetchSemanticsNodes().isNotEmpty() }
+        openDrawer()
+        rule.waitUntil(5000) { rule.onAllNodes(hasText("settin") and hasAnyAncestor(hasTestTag("drawer-recents")), true).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(hasText("settin") and hasAnyAncestor(hasTestTag("drawer-recents")), true).performClick()
+        rule.waitForIdle()
+        node("drawer-search").assert(hasText("settin"))
+        node("drawer-search").performTextClearance()
+        node("recents-clear").performClick()
+        rule.waitForIdle()
+        assertEquals(0, rule.onAllNodesWithTag("drawer-recents", true).fetchSemanticsNodes().size)
+        assertTrue(Search.recents(ctx).isEmpty())
     }
 
     // every app's glyph is kept on disk once made, so a reboot or a killed process opens the drawer full

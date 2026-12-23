@@ -70,6 +70,16 @@ object Search {
         return pages.filter { (label, words, _) -> label.lowercase().startsWith(s) || words.split(' ').any { it.startsWith(s) } }.map { it.first to it.third }.take(4)
     }
 
+    // the searches that led out of home (an app, a contact, the web), newest first, five, kept on the phone only
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+    fun recents(ctx: Context) = prefs(ctx).getString("recentSearches", "")!!.split('\n').filter { it.isNotBlank() }
+    // set by every opening (tryOpen, a result row); home's stop keeps the typed search only after one: text left in the
+    // field when the screen went off or Recents came up stays unsaved (it can be private)
+    var opened = false
+    fun keep(ctx: Context, q: String) { if (opened && q.isNotBlank()) prefs(ctx).edit().putString("recentSearches", recent(recents(ctx), q).joinToString("\n")).apply() }
+    fun forget(ctx: Context) = prefs(ctx).edit().remove("recentSearches").apply()
+    internal fun recent(list: List<String>, q: String): List<String> { val t = q.trim(); return (listOf(t) + list.filter { !it.equals(t, true) }).take(5) }
+
     fun canReadContacts(ctx: Context) = ctx.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) == android.content.pm.PackageManager.PERMISSION_GRANTED
     // up to five people whose name matches, with what opens their card
     fun contacts(ctx: Context, q: String): List<Pair<String, android.net.Uri>> {
@@ -129,10 +139,10 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Pair<Strin
             androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, place)))
     val pages = Search.settings(q)
     if (pages.isNotEmpty()) group("Settings", pages.map { (label, action) ->
-        Hit("setting-$label", label, null, { SettingsMark(ink) }) { runCatching { ctx.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } })
+        Hit("setting-$label", label, null, { SettingsMark(ink) }) { runCatching { ctx.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); Search.opened = true } } })
     if (people.isNotEmpty()) group("Contacts", people.map { (name, uri) ->
         Hit("contact-$name", name, null, { Text(name.trim().take(1).uppercase(), color = ink, fontFamily = look.world.display, fontSize = 18.sp) }) {
-            ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } })
+            ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); Search.opened = true } })
     else if (!Search.canReadContacts(ctx)) group(null, listOf(Hit("ask-contacts", "Search your contacts too", "crema reads them on the phone only", { Person(ink) }, askContacts)))
     group("Web", listOf(Hit("web", "Search the web for “${q.trim()}”", null, { Globe(ink) }) { Search.web(ctx, q.trim()) }))
 }
