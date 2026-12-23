@@ -438,7 +438,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         item { header("Backup") }
         item { LayoutBackupRows(look, p) { label, sub, tag, i, onClick -> row(label, sub, tag = tag, i = i, n = 3, nav = true, onClick = onClick) } }
         item { header("Look") }
-        val lookRows = if (SystemColors.can(ctx)) 3 else 2
+        val lookRows = if (SystemColors.can(ctx)) 4 else 3
         item {
             val calm = Calm.on(ctx)
             // home starts again: how fast it moves is set when it is built
@@ -447,13 +447,18 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                     (ctx as? android.app.Activity)?.recreate() })
         }
         item {
-            var byDay by remember { mutableStateOf(DayLook.on(ctx)) }
-            row("Another look at night", "Pick one while the phone is dark, one while it is light", i = 1, n = lookRows, checked = byDay, switchTag = "look-by-day", onCheck = { byDay = it; Haptics.toggle(feel, it); DayLook.switch(ctx, it, dark) })
+            // home recolours at once: every palette goes through Contrast.of
+            row("High contrast", "Full ink, solid glass, names on a plate", i = 1, n = lookRows, checked = Contrast.on(ctx), switchTag = "high-contrast",
+                onCheck = { Haptics.toggle(feel, it); Contrast.set(ctx, it) })
         }
-        if (lookRows == 3) {
+        item {
+            var byDay by remember { mutableStateOf(DayLook.on(ctx)) }
+            row("Another look at night", "Pick one while the phone is dark, one while it is light", i = 2, n = lookRows, checked = byDay, switchTag = "look-by-day", onCheck = { byDay = it; Haptics.toggle(feel, it); DayLook.switch(ctx, it, dark) })
+        }
+        if (lookRows == 4) {
             item {
                 var system by remember { mutableStateOf(SystemColors.on(ctx)) }
-                row("Phone colours follow the look", "The shade, Settings and other apps", i = 2, n = 3, checked = system, switchTag = "system-colours", onCheck = { system = it; Haptics.toggle(feel, it); SystemColors.switch(ctx, it, look) })
+                row("Phone colours follow the look", "The shade, Settings and other apps", i = 3, n = 4, checked = system, switchTag = "system-colours", onCheck = { system = it; Haptics.toggle(feel, it); SystemColors.switch(ctx, it, look) })
             }
         }
         item { header("At a glance") }

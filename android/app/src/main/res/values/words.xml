@@ -57,6 +57,7 @@
     <string name="w_set_names_sub">Names under the apps</string>
     <string name="w_set_long_names">Long names</string>
     <string name="w_set_less_motion">Less motion</string>
+    <string name="w_set_contrast">High contrast</string>
     <string name="w_set_night_look">Another look at night</string>
     <string name="w_set_phone_colours">Phone colours follow the look</string>
     <string name="w_set_volume">Volume</string>

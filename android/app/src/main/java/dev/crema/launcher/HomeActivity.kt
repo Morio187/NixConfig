@@ -28,6 +28,7 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.layout.statusBars
@@ -207,7 +208,7 @@ val BarIconsDark = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("
 fun Home(apps: LauncherApps) {
     val ctx = LocalContext.current
     var lookId by remember { mutableStateOf(prefs(ctx).getString("look", "") ?: "") }
-    val look = You.of(remember(lookId) { Looks.byId(ctx, lookId) })
+    val look = Contrast.of(You.of(remember(lookId) { Looks.byId(ctx, lookId) })) // High contrast (Contrast.kt) over Material You
     androidx.compose.runtime.SideEffect { Sounds.family = look.world.sound }
     val dark = isSystemInDarkTheme()
     val p = look.palette(dark)
@@ -607,6 +608,9 @@ fun Home(apps: LauncherApps) {
             // surface, never on whatever the wallpaper is behind it (the laptop's bar is a glass island for the same reason)
             // page 1 as it always was (the glance, its row of apps), then the app pages; widgets sit atop page 2
             val pageCount by androidx.compose.runtime.rememberUpdatedState(1 + appPages.size) // the state keeps its first lambda
+            // Tab's parts of home (Keys.kt): the pages, the dock, and the search bar when Home settings show it
+            val keyBar = HomePrefs.searchBar(ctx)
+            val keyParts = remember(keyBar) { List(if (keyBar) 3 else 2) { androidx.compose.ui.focus.FocusRequester() } }
             val pager = androidx.compose.foundation.pager.rememberPagerState { pageCount }
             LaunchedEffect(firstPage) { if (firstPage > 0) pager.animateScrollToPage(0) }
             WallMotion.Follow(pager) // the wallpaper slides with the pages (Walls.kt)
@@ -676,7 +680,7 @@ fun Home(apps: LauncherApps) {
             }
             // every page stays composed: a page made mid-swipe cost a 12-18 ms frame on the Pixel (framestats, animation phase)
             androidx.compose.runtime.CompositionLocalProvider(LocalMoving provides { pager.isScrollInProgress }) {
-            androidx.compose.foundation.pager.HorizontalPager(pager, modifier = Modifier.weight(1f).testTag("pager").nestedScroll(todayPull), beyondViewportPageCount = pageCount) { page ->
+            androidx.compose.foundation.pager.HorizontalPager(pager, modifier = Modifier.weight(1f).testTag("pager").nestedScroll(todayPull).keyPart(keyParts, 0), beyondViewportPageCount = pageCount) { page ->
                 if (page == 0) Column(Modifier.fillMaxSize()) {
                     val still = { !pager.isScrollInProgress && drawer.progress == 0f }
                     Box(Modifier.panel(0, still)) { Glance(look, pal(0), radius) }
@@ -786,7 +790,7 @@ fun Home(apps: LauncherApps) {
                 modifier = Modifier.align(Alignment.End).padding(end = 12.dp).offset(y = 10.dp))
             // the dock: the phone's everyday five, on the look's glass
             Row(
-                Modifier.fillMaxWidth().testTag("dock").semantics { this[GlassDark] = panelDark[2] }.panel(2) { drawer.progress == 0f }.background(pal(2).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(2).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(10.dp),
+                Modifier.fillMaxWidth().testTag("dock").keyPart(keyParts, 1).semantics { this[GlassDark] = panelDark[2] }.panel(2) { drawer.progress == 0f }.background(pal(2).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(2).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(10.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 // five places, always: an empty one is still somewhere to drop, and shows itself while an app is carried
@@ -807,13 +811,14 @@ fun Home(apps: LauncherApps) {
                     }
                 }
             }
-            if (HomePrefs.searchBar(ctx)) HomeSearchBar(look, pal(2), radius) { drawer.forSearch = true; drawer.to(1f) } // Home settings' option: home stays as it was without it
+            if (keyParts.size == 3) Box(Modifier.keyPart(keyParts, 2)) { HomeSearchBar(look, pal(2), radius) { drawer.forSearch = true; drawer.to(1f) } } // Home settings' option: home stays as it was without it
             Spacer(Modifier.height(8.dp))
         }
         Morning(look, p, radius, Modifier.align(Alignment.Center).graphicsLayer { alpha = 1f - drawer.progress }.safeDrawingPadding().padding(horizontal = 20.dp)) // the free middle of page 1: over the dock it cut the cat in half
         // always composed, only moved: building the app list on every open cost 90 ms frames on the Pixel. Shut, its layer
         // sits a screen below, where it gets no touches; opening it changes only what is drawn
-        Box(Modifier.fillMaxSize().testTag("drawer").then(preview).graphicsLayer { translationY = (1f - drawer.progress) * size.height; alpha = (drawer.progress * 2.5f).coerceAtMost(1f) }) {
+        // shut, the arrows never wander into it
+        Box(Modifier.fillMaxSize().testTag("drawer").focusProperties { onEnter = { if (drawer.progress == 0f) cancelFocusChange() } }.focusGroup().then(preview).graphicsLayer { translationY = (1f - drawer.progress) * size.height; alpha = (drawer.progress * 2.5f).coerceAtMost(1f) }) {
                 Drawer(all.filter { key(it) !in hidden }, apps, look, p, radius, drawer, drag, pinned = { key(it) in pins }, onPin = togglePin, club = if (club != null) ({ drawer.to(0f); clubOpen = true }) else null, place = { drawer.to(0f); placeOpen = true }) { drawer.to(0f) }
             }
         // while an app is carried: the Remove zone across the top, and the app itself under the finger
@@ -1041,6 +1046,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
             // TalkBack: a double tap opens, a hold shows the menu, and its actions move the app where a carry could (Moves.kt)
             .semantics { onClick { open(); true }; onLongClick { menu = true; true }
                 if (moves.isNotEmpty()) customActions = moves.map { (l, act) -> androidx.compose.ui.semantics.CustomAccessibilityAction(l) { act(); true } } }
+            .keyStop(p, corner, { open() }) { menu = true } // a keyboard's Enter and Menu (Keys.kt)
             // tap opens; hold shows the menu with a haptic; hold and move carries it (DragDrop.kt), as the Pixel Launcher does
             // keyed on what it carries, not the app object: a reload of the app list (any install or change) makes new
             // objects, and a gesture started over mid-carry left the carry stuck; one that ends without its drop lets go
@@ -1076,7 +1082,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
                     Image(b, null, Modifier.size(12.dp), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink)) } }
             else ProfileBadge(app.user, p) // the briefcase, or a clone's or private space's own badge (Badges.kt)
         }
-        if (label && ip.labels) TileLabel((shortcut?.shortLabel ?: app.label).toString(), look, p, onWall)
+        if (label && ip.labels) ContrastLabel((shortcut?.shortLabel ?: app.label).toString(), look, p, onWall)
     }
 }
 

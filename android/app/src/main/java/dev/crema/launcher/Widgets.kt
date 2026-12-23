@@ -162,6 +162,7 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
     val view = remember { arrayOfNulls<android.view.View>(1) }
     val (lw, lh) = live
     val shape = RoundedCornerShape(radius)
+    val keyFocus = androidx.compose.ui.platform.LocalFocusManager.current
     androidx.compose.foundation.layout.Box(
         Modifier.testTag("widget-${spec.id}").size(cellW * lw, cellH * lh).padding(4.dp)
             // TalkBack: what the frame's handles and a carry do, as actions: a cell wider or narrower, taller or shorter
@@ -174,6 +175,8 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
                 add(androidx.compose.ui.semantics.CustomAccessibilityAction("Remove") { onRemove(); true })
             } }
             .onGloballyPositioned { origin[0] = it.positionInWindow(); toWindow.at = it }
+            // a keyboard: Enter goes into the widget's own views, Menu frames it as a hold does (Keys.kt)
+            .keyStop(p, radius, { keyFocus.moveFocus(androidx.compose.ui.focus.FocusDirection.Enter) }) { onEdit(true) }
             // seen before the widget's own view: a hold is home's, anything shorter is the widget's
             .pointerInput(spec.id, drag) {
                 awaitEachGesture {

@@ -67,6 +67,7 @@ object Words {
         "Names under the apps" to R.string.w_set_names_sub,
         "Long names" to R.string.w_set_long_names,
         "Less motion" to R.string.w_set_less_motion,
+        "High contrast" to R.string.w_set_contrast,
         "Another look at night" to R.string.w_set_night_look,
         "Phone colours follow the look" to R.string.w_set_phone_colours,
         "Volume" to R.string.w_set_volume,

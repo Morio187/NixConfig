@@ -49,6 +49,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | A folder of 20 apps on page 1: open it, swipe left in it | 16 apps on its first page, 4 × 4, dots under them; the swipe shows the other 4 (`aBigFolderOpensInPages`) | — | — |
 | crema in a right-to-left language: swipe right, left, then left past page 1; carry an app to the left edge | the next page comes from the left; back on page 1 a further pull opens Today from the right; the left edge turns to the next page (`rightToLeftTurnsThePagesTheOtherWay`; failed before by reading: the edge turned the wrong way) | — | — |
 | Rotation allowed, the phone sideways | the dock shows, the pages turn, the drawer opens (`sidewaysHomeStillWorks`) | — | — |
+| A hardware keyboard on home (search bar on): arrows, Tab, Right in the dock, Menu, Back, Shift+F10, Back, Tab, Enter | the arrows bring a ring (accent, an ink edge inside) onto a tile and move it; Tab goes from the pages to the dock, then the search bar, then the pages; Menu and Shift+F10 show the app's menu as a hold does; Enter on the search bar opens the drawer's search (`keysMoveARingOpenAndShowTheMenu`, keys through the instrumentation) | — | Enter on a tile opens the app: by hand |
 
 ## Pairing
 
@@ -129,6 +130,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Home settings → Reset layout: Cancel, then Reset | Cancel keeps the layout; Reset asks first, then page 1 is bare and the pages are made again from the apps (`resetLayoutAsksFirst`) | — | — |
 | Home settings → Long names: 2, then 1 | a name too long for its tile takes two lines, then one ending in "…" again (`aLongNameTakesTwoLinesWhenAsked`) | — | — |
 | Settings → Apps → crema → Language → Deutsch; long-press home; Home settings | the menu and Home settings' headers and main rows in German (Hintergrund, Startbildschirm-Einstellungen, App-Raster); texts not yet in words.xml stay English (`homeSpeaksGerman`) | — | — |
+| Home settings → Look → High contrast on, off; the phone's high-contrast text on with crema's switch untouched | on: the ink full on every ground, the glass opaque, names on the wallpaper on a plate, at once; off: the look as it was; the switch is kept; untouched it follows the phone's (`theSwitchTurnsItOnAndOff`, `followsThePhoneUntilTouched`) | — | the look itself: by eye |
 
 ## Dock
 

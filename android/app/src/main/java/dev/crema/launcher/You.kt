@@ -83,12 +83,12 @@ object You {
         return Palette(c)
     }
 
-    // fg's lightness moved away from bg until 4.5:1; black or white, where it ends, always reaches it
-    fun readable(fg: Int, bg: Int): Int {
+    // fg's lightness moved away from bg until 4.5:1 (or the target); black or white, where it ends, always reaches 4.5
+    fun readable(fg: Int, bg: Int, target: Double = 4.5): Int {
         val (h, s, l0) = hsl(fg)
         val down = luminance(bg) > 0.179 // the lightness where black and white read equally on it
         var l = l0; var c = fg
-        while (contrast(c, bg) < 4.5 && l in 0f..1f) { l += if (down) -0.01f else 0.01f; c = argb(h, s, l.coerceIn(0f, 1f), fg ushr 24) }
+        while (contrast(c, bg) < target && l in 0f..1f) { l += if (down) -0.01f else 0.01f; c = argb(h, s, l.coerceIn(0f, 1f), fg ushr 24) }
         return c
     }
 

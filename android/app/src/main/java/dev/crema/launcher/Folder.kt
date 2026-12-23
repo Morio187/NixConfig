@@ -109,6 +109,7 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
         // TalkBack: a double tap opens it, a hold its menu, and its actions move it as a carry would (Moves.kt)
         .semantics { onClick { open(); true }; onLongClick { menu = true; true }
             if (moves.isNotEmpty()) customActions = moves.map { (l, act) -> androidx.compose.ui.semantics.CustomAccessibilityAction(l) { act(); true } } }
+        .keyStop(p, ip.corner(look, side), open) { menu = true } // a keyboard's Enter and Menu (Keys.kt)
         .pointerInput(dragKey, drag) {
             tileGesture(
                 onTap = { if (!drag.dragging) open() }, // a second finger while carrying: never opens the folder
@@ -137,7 +138,7 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
             if (apps.any { Dots.has(it) })
                 Box(Modifier.align(Alignment.TopEnd).size(10.dp).background(p.accent, RoundedCornerShape(5.dp)).testTag("dot"))
         }
-        if (ip.labels) TileLabel(f.title(apps), look, p, onWall)
+        if (ip.labels) ContrastLabel(f.title(apps), look, p, onWall)
     }
 }
 

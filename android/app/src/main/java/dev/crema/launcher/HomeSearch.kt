@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
@@ -29,7 +30,8 @@ import androidx.compose.ui.unit.sp
 fun HomeSearchBar(look: Look, p: Palette, radius: Dp, open: () -> Unit) {
     val shape = RoundedCornerShape(radius * 2) // a pill, in the look's own roundness
     Row(Modifier.fillMaxWidth().padding(top = 8.dp).testTag("home-search").background(p.glass, shape)
-        .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.3f), shape).clickable(role = Role.Button, onClick = open)
+        .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.3f), shape)
+        .keyStop(p, radius * 2, open, open).focusProperties { canFocus = false }.clickable(role = Role.Button, onClick = open) // one keyboard stop, ringed (Keys.kt)
         .padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         val ink = p.inkSoft
         Canvas(Modifier.size(18.dp)) {
