@@ -36,8 +36,10 @@ class DotGridTest {
         scenario = ActivityScenario.launch(HomeActivity::class.java)
         rule.waitForIdle()
     }
+    private val scaleBefore = prefs.getFloat("iconScale", 1f)
     @After fun stop() {
         scenario.close()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { IconPrefs.set(ctx, scale = scaleBefore) }
         prefs.edit().apply { before.forEach { (k, v) -> putString(k, v) } }.commit()
         appPagesState.value = null
     }
@@ -145,5 +147,59 @@ class DotGridTest {
             listOf("cell:0:2", "cell:0:3").map(::at).zip(was).forEach { (now, then) -> now.zip(then).forEach { (a, b) -> assertEquals(b, a, 0.01f) } }
         }
         assertEquals(listOf(listOf(k[0], "~", k[1], k[2])), pages())
+    }
+
+    private fun label(k: String) = ctx.getSystemService(android.content.pm.LauncherApps::class.java).getActivityList(null, android.os.Process.myUserHandle())
+        .first { it.componentName.flattenToString() + "#" + it.user.hashCode() == k }.label.toString()
+    // an app's plate centre (its glyph sits in the plate's middle), the one shown inside `within`
+    private fun plate(k: String, within: Rect) = rule.onAllNodes(hasContentDescription(label(k)), true).fetchSemanticsNodes()
+        .map { it.boundsInRoot.center }.single { within.contains(it) }
+
+    // the lit outline is drawn round the plate the app lands as: same centre, within a pixel, on an app page, page 1's
+    // row and the dock, at two icon sizes
+    @Test fun theLitOutlineIsWhereThePlateLands() {
+        val k = keys()
+        for (scale in listOf(1f, 1.3f)) {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { IconPrefs.set(ctx, scale = scale) }
+            fun check(where: String, ref: String, from: String, to: () -> Offset) {
+                var was = Offset.Zero
+                carry(from, to) {
+                    val refCarry = bounds(ref); val r = lit().single()
+                    val side = with(rule.density) { 52.dp.toPx() } * scale * refCarry.width / node(ref).fetchSemanticsNode().size.width
+                    // home is shrunk while carrying: as a share of the region, then in its own pixels once it is back
+                    was = Offset((r.center.x - refCarry.left) / refCarry.width, (r.top + side / 2 - refCarry.top) / refCarry.height)
+                }
+                rule.waitForIdle()
+                val rest = bounds(ref); val p = plate(k[0], rest)
+                val at = Offset(rest.left + was.x * rest.width, rest.top + was.y * rest.height)
+                assertEquals("$where at $scale: x", at.x, p.x, 1f); assertEquals("$where at $scale: y", at.y, p.y, 1f)
+            }
+            layout(emptyList(), listOf(k.take(3)))
+            toPage2()
+            check("an app page", "pager", "cell:0:0") { bounds("cell:0:6").center }
+            layout(k.take(6), listOf(listOf(k[7])))
+            check("page 1's row", "pager", "grid:0") { bounds("grid:3").let { Offset(it.left + it.width * 0.1f, it.center.y) } }
+            layout(k.take(6), emptyList(), listOf(k[6]))
+            check("the dock", "dock", "grid:0") { bounds("dock-2").center }
+        }
+    }
+
+    // however far the first move goes, the plate keeps the point it was touched at under the finger
+    @Test fun theCarriedPlateKeepsTheTouchedPointUnderTheFinger() {
+        val k = keys()
+        layout(emptyList(), listOf(k.take(3)))
+        toPage2()
+        val c = plate(k[0], bounds("pager")); val touch = c + Offset(-15f, -12f)
+        val from = node("cell:0:0")
+        val o = from.fetchSemanticsNode().positionInRoot
+        from.performTouchInput { down(touch - o) }
+        rule.waitUntil(5000) { rule.onAllNodes(hasText("App info"), true).fetchSemanticsNodes().isNotEmpty() }
+        val finger = touch + Offset(300f, 400f)
+        from.performTouchInput { moveTo(finger - o) } // one long first move, as a quick flick's first event
+        rule.waitForIdle()
+        val ghost = node("carried").fetchSemanticsNode().boundsInRoot.center
+        from.performTouchInput { up() }
+        rule.waitForIdle()
+        assertEquals("x", (c - touch).x, (ghost - finger).x, 1.5f); assertEquals("y", (c - touch).y, (ghost - finger).y, 1.5f)
     }
 }

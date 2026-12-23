@@ -78,14 +78,12 @@ class MultiCarryTest {
         rule.waitForIdle()
     }
 
-    // let go below the row: the first takes the next place, the one taken along the place after it, in the order tapped
+    // let go on a free dot: the first takes it, the one taken along the place after it, in the order tapped
     @Test fun aStackFillsPlacesInOrder() {
         val k = keys()
         layout(listOf(k[0]), listOf(listOf(k[1], k[2], k[3])))
-        carryStack("cell:0:1", listOf("cell:0:2"), to = {
-            val r = node("pager").fetchSemanticsNode().boundsInRoot
-            Offset(r.center.x, r.bottom - r.height * 0.2f) - node("home").fetchSemanticsNode().positionInRoot })
-        assertEquals(listOf(k[1], "~", "~", k[2], k[3]), pages()[0])
+        carryStack("cell:0:1", listOf("cell:0:2"), to = { at("cell:0:6") })
+        assertEquals(listOf(k[1], "~", "~", "~", "~", "~", k[2], k[3]), pages()[0])
         assertEquals("page 1 untouched", listOf(k[0]), pins())
     }
 

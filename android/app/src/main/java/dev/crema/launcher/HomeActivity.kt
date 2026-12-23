@@ -665,7 +665,7 @@ fun Home(apps: LauncherApps) {
                         LazyVerticalGrid(GridCells.Fixed(5), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 12.dp),
                             modifier = Modifier.panel(1, still).background(pal(1).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius))) {
                             // by index: the same app may sit on home twice (the Pixel Launcher allows it), and duplicate keys crash a grid
-                            itemsIndexed(entries, key = { i, e -> "$i\t$e" }) { i, e -> Box(Modifier.landing("grid:$i", { hot }, look, pal(1), dot = false)) { cell(e, "grid:$i", "grid:$i", pal(1)) } } // place + entry: unique, and fresh when shifted
+                            itemsIndexed(entries, key = { i, e -> "$i\t$e" }) { i, e -> Box { Box(Modifier.landing("grid:$i", { hot }, look, pal(1), dot = false)) { cell(e, "grid:$i", "grid:$i", pal(1)) } } } // place + entry: unique, and fresh when shifted
                         }
                 } else Column(Modifier.fillMaxSize().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     // this page's widgets, each its own number of grid cells, wrapping as the Pixel Launcher's do
@@ -729,7 +729,7 @@ fun Home(apps: LauncherApps) {
                                 if (e == "~") { // a gap: empty, but it takes a drop
                                     androidx.compose.runtime.DisposableEffect(t) { onDispose { drag.targets.remove(t) } }
                                     Spacer(fitted.landing(t, { hot }, look, pal(3), dot = drag.dragging).height(76.dp).fillMaxWidth().testTag(t).onGloballyPositioned { drag.targets[t] = it.boundsInWindow() })
-                                } else Box(fitted.landing(t, { hot }, look, pal(3), dot = false)) { cell(e, t, t, pal(3)) }
+                                } else Box(fitted.landing(t, { hot }, look, pal(3), dot = false), contentAlignment = Alignment.TopCenter) { cell(e, t, t, pal(3)) } // centred in its column, as its dot
                             }
                         }
                     }
@@ -754,7 +754,8 @@ fun Home(apps: LauncherApps) {
                 // five places, always: an empty one is still somewhere to drop, and shows itself while an app is carried
                 for (i in 0 until 5) {
                     val a = dockApps.getOrNull(i)
-                    Box(Modifier.testTag("dock-$i").landing("dock:$i", { hot }, look, pal(2), dot = false).onGloballyPositioned { drag.targets["dock:$i"] = it.boundsInWindow() }) {
+                    // the dock keeps its apps together from the left: an empty slot lights the one the app will take
+                    Box(Modifier.testTag("dock-$i").landing("dock:$i", { hot?.let { h -> if (h.startsWith("dock:")) "dock:" + minOf(h.removePrefix("dock:").toInt(), dockApps.count { key(it) != drag.key }) else h } }, look, pal(2), dot = false).onGloballyPositioned { drag.targets["dock:$i"] = it.boundsInWindow() }) {
                         if (a != null) Tile(a, apps, look, pal(2), label = false, pinned = key(a) in pins, drag = drag, dragKey = key(a), source = "dock") { togglePin(a) }
                         else IconPrefs.of(ctx).let { ip -> Box(Modifier.size(52.dp * ip.scale).border(1.5.dp, if (drag.dragging) pal(2).inkFaint.copy(alpha = 0.6f) else Color.Transparent, RoundedCornerShape(ip.corner(look, 52.dp * ip.scale)))) }
                     }

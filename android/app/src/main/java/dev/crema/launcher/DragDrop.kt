@@ -144,7 +144,7 @@ suspend fun PointerInputScope.tileGesture(
     while (true) {
         val c = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
         if (!c.pressed) break
-        if (!carrying && (c.position - down.position).getDistance() > viewConfiguration.touchSlop) { carrying = true; onLift(origin(c.position)) }
+        if (!carrying && (c.position - down.position).getDistance() > viewConfiguration.touchSlop) { carrying = true; onLift(origin(down.position)) } // lifted at the touched point: the plate keeps it under the finger, however far the first move went
         if (carrying) { c.consume(); onCarry(origin(c.position)) }
     }
     if (carrying) onDrop()
