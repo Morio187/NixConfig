@@ -1,25 +1,40 @@
 .pragma library
 .import "Props.js" as P
+.import "Nib.js" as Nib
+.import "Circuit.js" as Circuit
 
 // A theme world's own drawings (theme/glyphs/Props.js): its props (a donut, a pickaxe, a police box…) and the
 // launcher's tool tiles, each an original smooth drawing on a 24 px grid in the house café icons' style (2 px round
 // strokes, like CoffeeIcon). Every other icon stays a Material Symbol, as in the house look: the owner wants icons
 // smooth and high resolution in every world, a world showing in colour, frame and motif, never in a pixel grid.
-// A world draws its props when it names an icon set (Themes.js worlds[id].glyphs); the set no longer changes the look.
+// A world draws its props when it names an icon set (Themes.js worlds[id].glyphs). Most sets draw Props.js; a look
+// with a set of its own (Great hall's "nib", Light cycle's "circuit") draws only from its own file, in its own style
+// (WorldGlyph), and names its Material Symbols style there too.
 
 // the drawing box is 10 cells: PixelGlyph's cell is a tenth of the icon's size
 var box = 10;
-function has(set, name) {
-    return !!set && !!P.drawings[name];
+// a set's own file, or null for the sets that draw Props.js (looked up when asked, so a script that loads only
+// Props.js and this file still runs)
+function own(set) {
+    return set === "nib" ? Nib : set === "circuit" ? Circuit : null;
 }
-// a look's own icon rules (font, weight, banner pieces), from its own set; no set has rules yet, so every look gets none
 function ruleOf(set) {
-    return null;
+    var o = own(set);
+    return o ? o.rule : null;
 }
-// { body, line, w, h }: the drawing in its 24 px grid, and its box in cells
+function of(set, name) {
+    if (!set)
+        return null;
+    var o = own(set);
+    return (o ? o.drawings : P.drawings)[name] || null;
+}
+function has(set, name) {
+    return !!of(set, name);
+}
+// { body, line, w, h }: the drawing in its 24 px grid, and its box in cells; a set of its own gives { style, d, w, h }
 function shape(set, name) {
-    var d = has(set, name) && P.drawings[name];
-    return d ? { body: d.body, line: d.line || "", w: box, h: box } : null;
+    var d = of(set, name);
+    return !d ? null : own(set) ? { style: set, d: d, w: box, h: box } : { body: d.body, line: d.line || "", w: box, h: box };
 }
 
 // ---- painted props: a prop in its own colours (the bar's workspace markers, a whole emblem). paintLayers(name) splits
@@ -27,7 +42,9 @@ function shape(set, name) {
 // lines and the outline in o. edge marks the outline, which PropPip moves in lightness where it would vanish on the bar.
 var paint = {};
 var painted = {};
-function paintLayers(name) {
+function paintLayers(name, set) {
+    if (own(set))
+        return []; // a set of its own is drawn in its ink (and gilt), never in painted colours
     if (name in painted)
         return painted[name];
     var d = P.drawings[name];

@@ -7,6 +7,10 @@ const root = path.join(__dirname, "../..");
 const strip = f => fs.readFileSync(path.join(root, f), "utf8").replace(/^\.(pragma|import).*$/gm, "");
 const T = new Function(strip("theme/Themes.js") + "; return { worlds, props, worldOf };")();
 const B = new Function(strip("theme/glyphs/Props.js") + "; return drawings;")();
+// a look with a set of its own (Glyphs.own) draws its props from that file, every other world from Props.js
+const ownSet = f => new Function(strip("theme/glyphs/" + f) + "; return { rule, drawings };")();
+const Nib = ownSet("Nib.js"), Circuit = ownSet("Circuit.js");
+const drawn = id => ({ nib: Nib, circuit: Circuit })[T.worldOf(id).glyphs]?.drawings ?? B;
 
 // Theme.qml's fallbacks for the gauges a world leaves out
 const slot = (p, k) => p[k] ?? ({ cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" })[k];
@@ -15,16 +19,16 @@ for (const id of Object.keys(T.worlds)) {
     const p = T.props[id];
     a.ok(p, `${id}: no props`);
     for (const k of SLOTS)
-        a.ok(B[slot(p, k)], `${id}.${k}: no glyph ${slot(p, k)}`);
+        a.ok(drawn(id)[slot(p, k)], `${id}.${k}: no glyph ${slot(p, k)}`);
     a.ok(Array.isArray(p.money) && p.money.length === 3 && p.money[0] && p.money[1], `${id}.money: [one, many, glyph]`);
-    a.ok(B[p.money[2]], `${id}.money: no glyph ${p.money[2]}`);
+    a.ok(drawn(id)[p.money[2]], `${id}.money: no glyph ${p.money[2]}`);
     a.strictEqual(T.worldOf(id).props, p, `${id}: worldOf carries its props`);
 }
 a.strictEqual(T.worldOf("").props, null, "the house look keeps its coffee");
 // every icon the bar draws for a world is a drawing of one of its props: no Material stand-in, no café cup
 for (const [id, p] of Object.entries(T.props))
     for (const [k, g] of [["emblem", p.emblem], ["tool", p.tool], ["battery", p.battery], ["counter", p.counter], ["tray", p.tray], ["money", p.money[2]], ...(p.pip ?? []).map(g => ["pip", g])])
-        a.ok(g && g.startsWith("prop_") && B[g], `${id}.${k}: ${g} is not one of the world's own prop drawings`);
+        a.ok(g && g.startsWith("prop_") && drawn(id)[g], `${id}.${k}: ${g} is not one of the world's own prop drawings`);
 
 // Every drawn shape outside the counter and how a world themes it. prop: swapped for a world object (the file must read
 // Theme.prop / world.props); glyph: drawn from the world's icon set; world: drawn in code per world from its tokens
@@ -78,7 +82,7 @@ console.log(`props ok: ${Object.keys(T.worlds).length} worlds, ${Object.keys(sha
 // Workspace pips must stand off the bar: the silhouette (the paint's edge layer, inked by PropPip where it would
 // fall under 4.5:1) at 3:1 active, and still 2:1 at the inactive 62 % opacity, in every world, latte and espresso.
 {
-    const G = new Function("P", strip("theme/glyphs/Glyphs.js") + "; return { paintLayers };")({ drawings: B });
+    const G = new Function("P", "Nib", "Circuit", strip("theme/glyphs/Glyphs.js") + "; return { paintLayers };")({ drawings: B }, Nib, Circuit);
     const P = new Function(strip("theme/Themes.js") + "; return byId;")();
     const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
     const L = c => { const v = c.map(x => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
@@ -98,7 +102,7 @@ console.log(`props ok: ${Object.keys(T.worlds).length} worlds, ${Object.keys(sha
         for (const mode of ["latte", "espresso"]) {
             const pal = P[id][mode], bar = rgb(pal.surface.length > 7 ? "#" + pal.surface.slice(3) : pal.surface), ink = rgb(pal.ink.length > 7 ? "#" + pal.ink.slice(3) : pal.ink);
             for (const g of p.pip) {
-                const edges = G.paintLayers(g).filter(l => l.edge).map(l => rgb(l.color)).map(c => stand(c, bar, ink));
+                const edges = G.paintLayers(g, T.worldOf(id).glyphs).filter(l => l.edge).map(l => rgb(l.color)).map(c => stand(c, bar, ink));
                 if (!edges.length) continue;
                 const act = Math.min(...edges.map(c => cr(c, bar))), off = Math.min(...edges.map(c => cr(mix(c, bar, 0.62), bar)));
                 if (act < 3 || off < 2) low.push(`${id} ${mode} ${g}: active ${act.toFixed(2)}, inactive ${off.toFixed(2)}`);
@@ -136,7 +140,7 @@ console.log(`props ok: ${Object.keys(T.worlds).length} worlds, ${Object.keys(sha
 // app identity: only tools are drawn as a world's own tile; brand apps (browsers, chat, music) keep their own icon in
 // the frame, so no two shelf tiles of different apps can come out as the same drawing
 {
-    const G = new Function("P", strip("theme/glyphs/Glyphs.js") + "; return { drawnKinds, apps };")({ drawings: B });
+    const G = new Function("P", "Nib", "Circuit", strip("theme/glyphs/Glyphs.js") + "; return { drawnKinds, apps };")({ drawings: B }, Nib, Circuit);
     a.deepStrictEqual(G.drawnKinds.filter(k => ["browser", "chat", "music"].includes(k)), [], "brand apps must keep their own icon");
     const src = fs.readFileSync(path.join(root, "components/AppIcon.qml"), "utf8");
     a.ok(/Glyphs\.drawnKinds\.includes\(kind\)/.test(src), "AppIcon draws tiles only for Glyphs.drawnKinds");

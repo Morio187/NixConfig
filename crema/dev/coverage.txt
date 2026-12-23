@@ -156,6 +156,7 @@ components/FlapDigit.qml: Split-flap clock and forecast
 components/Glass.qml: Control centre
 components/LatteCup.qml: Bar cup and brew timer
 components/HouseGlyph.qml: Control centre
+components/WorldGlyph.qml: Control centre
 components/MIcon.qml: Control centre
 components/Mug.qml: Mug battery
 components/Parcel.qml: Tins
