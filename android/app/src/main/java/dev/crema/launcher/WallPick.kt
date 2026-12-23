@@ -122,7 +122,7 @@ fun WallFollowsRow(look: Look, p: Palette) {
             Text("Wallpaper follows the look", color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
             if (own) Text("Off: your photo stays. On: the look's wallpaper replaces it", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.testTag("wall-own"))
         }
-        Switch(follows, { follows = it; Haptics.toggle(feel, it); Walls.follows(ctx, it) })
+        Switch(follows, { follows = it; Haptics.toggle(feel, it); Walls.follows(ctx, it) }, colors = switchColors(p))
     }
 }
 

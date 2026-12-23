@@ -109,7 +109,8 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 
 ## 9. crema: look and sound
 - [ ] Every look's own drawer, folders, menus, sheets, page markers, cursor and haptics
-- [ ] Look selector with search, favourites, random look, look by time of day
+- [x] Look selector with search, favourites, random look
+- [ ] Look by time of day
 - [ ] The pour and the drain when the look changes, steam, drips, seasonal decor
 - [ ] All laptop sound groups with their own volume and switches; silent mode respected
 - [ ] "Less motion" switch

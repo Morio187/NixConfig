@@ -138,7 +138,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             for ((v, text) in options) Text(text, color = if (v == picked) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 16.sp,
                 modifier = Modifier.testTag("$tag-$v").background(if (v == picked) p.accent else p.sunken, shape).clickable { onPick(v) }.padding(horizontal = 14.dp, vertical = 8.dp))
         }
-    val switchColors = SwitchDefaults.colors(checkedThumbColor = p.accentInk, checkedTrackColor = p.accent, uncheckedThumbColor = p.inkSoft, uncheckedTrackColor = p.sunken, uncheckedBorderColor = p.inkFaint)
+    val switchColors = switchColors(p)
     LazyColumn(Modifier.fillMaxSize().testTag("settings").background(p.surface).safeDrawingPadding().padding(16.dp)) {
         if (hiddenList) {
             val apps = all.filter { it.componentName.packageName != ctx.packageName } // crema can't hide itself
@@ -304,3 +304,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         item { row(if (Sync.paired(ctx)) "Paired with the laptop" else "Pair with the laptop", "The look, the cat and the café, kept in step", nav = true, onClick = onPair) }
     }
 }
+
+// every switch in crema wears the look, never Material's purple
+@Composable
+internal fun switchColors(p: Palette) = SwitchDefaults.colors(checkedThumbColor = p.accentInk, checkedTrackColor = p.accent, uncheckedThumbColor = p.inkSoft, uncheckedTrackColor = p.sunken, uncheckedBorderColor = p.inkFaint)

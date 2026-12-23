@@ -56,6 +56,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -1053,12 +1058,31 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
 @Composable
 fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp, pick: (String) -> Unit) {
     val ctx = LocalContext.current
-    val looks = remember { Looks.all(ctx) }
+    var stars by remember { mutableStateOf(prefs(ctx).getStringSet("starLooks", emptySet())!!.toSet()) }
+    val looks = remember { Looks.all(ctx).sortedBy { it.id !in stars } } // starred first, as of opening: a tap on a star moves no row
+    var query by remember { mutableStateOf("") }
+    val found = looks.filter { l -> query.isBlank() || listOf(l.name, l.about).any { it.contains(query.trim(), ignoreCase = true) } }
     val p = current.palette(dark)
     LazyColumn(Modifier.fillMaxSize().testTag("looks").background(Veil.of(p)).safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item(key = "find") {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BasicTextField(query, { query = it }, Modifier.weight(1f).testTag("look-search").semantics { contentDescription = "Search looks" }, singleLine = true,
+                    textStyle = androidx.compose.ui.text.TextStyle(color = p.ink, fontFamily = current.world.ui, fontSize = 15.sp), cursorBrush = androidx.compose.ui.graphics.SolidColor(p.accent),
+                    decorationBox = { field ->
+                        Box(Modifier.heightIn(min = 48.dp).background(p.surface, RoundedCornerShape((24 * current.world.round).dp)).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
+                            if (query.isEmpty()) Text("Search looks", color = p.inkSoft, fontFamily = current.world.ui, fontSize = 15.sp)
+                            field()
+                        }
+                    })
+                Spacer(Modifier.width(8.dp))
+                val others = found.filter { it.id != current.id }
+                Press("Surprise me", current, p, Modifier.testTag("look-random"), on = others.isNotEmpty()) { pick(others.random().id) }
+            }
+        }
+        if (found.isEmpty()) item(key = "none") { Text("No looks match", Modifier.padding(12.dp), color = p.inkSoft, fontFamily = current.world.ui, fontSize = 14.sp) }
         item(key = "wall") { WallFollowsRow(current, p) } // follows the look, or keeps the user's own photo (WallPick.kt)
         item(key = "you") { YouRow(current, p) } // the house's colours from the wallpaper (You.kt)
-        items(looks, key = { it.id }) { l ->
+        items(found, key = { it.id }) { l ->
             val lp = l.palette(dark)
             Row(
                 Modifier.fillMaxWidth().background(lp.surface, RoundedCornerShape((12 * l.world.round).dp))
@@ -1070,10 +1094,18 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
                 Spacer(Modifier.width(6.dp))
                 Box(Modifier.size(28.dp).background(lp.raised, RoundedCornerShape((14 * l.world.round).dp)))
                 Spacer(Modifier.width(14.dp))
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text(if (l.world.caps) l.name.uppercase() else l.name, color = lp.ink, fontFamily = l.world.display, fontSize = 18.sp)
                     if (l.about.isNotEmpty())
                         Text(l.about, color = lp.inkSoft, fontFamily = l.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                val starred = l.id in stars
+                Box(Modifier.size(48.dp).testTag("star-${l.id}").semantics { contentDescription = "Favourite ${l.name}" }
+                    .toggleable(starred, role = androidx.compose.ui.semantics.Role.Checkbox) {
+                        stars = if (starred) stars - l.id else stars + l.id
+                        prefs(ctx).edit().putStringSet("starLooks", stars).apply()
+                    }, contentAlignment = Alignment.Center) {
+                    Text(if (starred) "★" else "☆", Modifier.clearAndSetSemantics {}, color = if (starred) lp.accent else lp.inkSoft, fontSize = 20.sp)
                 }
             }
         }

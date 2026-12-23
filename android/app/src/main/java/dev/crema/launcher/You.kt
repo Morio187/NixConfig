@@ -125,6 +125,6 @@ fun YouRow(look: Look, p: Palette) {
             Text("House colours from the wallpaper", color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
             Text("House roast takes the wallpaper's hue", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
         }
-        Switch(on, { on = it; Haptics.toggle(feel, it); You.set(ctx, it) }, modifier = Modifier.testTag("house-you"))
+        Switch(on, { on = it; Haptics.toggle(feel, it); You.set(ctx, it) }, colors = switchColors(p), modifier = Modifier.testTag("house-you"))
     }
 }

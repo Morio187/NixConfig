@@ -15,6 +15,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Widget picker: drag up, drag down | list scrolls both ways (`widgetPickerScrolls`) | pass | — |
 | Looks picker: back | picker closes (`backClosesLooksPicker`) | pass | pass |
 | Looks picker: home gesture | picker closes (`homeGestureClosesLooksPicker`) | pass | — |
+| Looks picker: type in the search; tap a star; tap "Surprise me" | only matching looks stay, "No looks match" when there is none; a starred look comes first the next time; another look is put on and the picker closes (`LookPickerTest`) | — | — |
 | Pick a look whose wallpaper recolours the system, then open the picker again | the system recreates home; the picker still opens (`pickerWorksAfterAWallpaperRecolour`, run alone with one retry: the harness can hang on the recreate) | pass | — |
 | Pick a look with phone colours on (granted), then switch them off | Android's theme setting gets the look's seed and style, other keys kept; off puts the user's value back (`phoneColoursFollowTheLookAndGoBack`, run alone with one retry) | pass | — (needs the user's grant) |
 | Pick every look once | the look applies and is saved, no crash (`everyLookPicks`) | pass | — |
