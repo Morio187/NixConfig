@@ -128,7 +128,7 @@ Scope {
                 anchors.verticalCenter: parent.verticalCenter
                 x: 14
                 size: 24
-                name: root.kind === "mic" ? (root.muted ? "cupLid" : "cupHot") : "cup"
+                name: root.kind === "mic" ? (root.muted ? "cupLid" : "micOn") : "cup"
                 visible: (root.kind === "volume" && !root.muted) || root.kind === "mic"
             }
             Slate {

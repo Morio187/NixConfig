@@ -1,17 +1,48 @@
 import QtQuick
+import QtQuick.Shapes
 import qs.theme
 import qs.components
 
 // The bean jar: a glass jar with a brass lid, filled with roasted beans up to `frac`. The beans are a fixed
-// roast brown, like the cat, so they look like beans in every theme.
+// roast brown, like the cat, so they look like beans in every theme. The house draws it in its icon rule: an ink
+// outline of lid, neck and shoulders, the beans the one solid part, their tops a row of bumps; a world keeps the glass.
 Item {
     id: root
     property real frac: 0
+    property real shown: frac
+    Behavior on shown { Anim {} }
+    readonly property bool house: !Theme.world.props
     width: 52
     height: 66
 
+    Shape {
+        id: jar
+        visible: root.house
+        x: (root.width - 66) / 2
+        width: 24
+        height: 24
+        scale: 66 / 24
+        transformOrigin: Item.TopLeft
+        preferredRendererType: Shape.CurveRenderer
+        readonly property real beanTop: 20.5 - Math.min(1, root.shown) * 8.5
+        ShapePath { // the beans, up to frac: bumps along the top
+            strokeWidth: -1
+            fillColor: root.shown > 0 ? "#6b4226" : "transparent"
+            PathSvg { path: "M4.5 " + jar.beanTop + "a1.875 1.3 0 0 1 3.75 0a1.875 1.3 0 0 1 3.75 0a1.875 1.3 0 0 1 3.75 0a1.875 1.3 0 0 1 3.75 0V19.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1Z" }
+        }
+        ShapePath { // lid, neck, shoulders and body, 2.5 px at this size
+            strokeWidth: 2.5 / (66 / 24)
+            strokeColor: Theme.c.ink
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
+            PathSvg { path: "M6 2.5h12a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1ZM7 6.5V8C4.8 9 3.5 10.8 3.5 13v6.5a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V13c0-2.2-1.3-4-3.5-5V6.5" }
+        }
+    }
+
     Rectangle { // the glass
         id: glass
+        visible: !root.house
         y: 9
         width: parent.width
         height: parent.height - 9
@@ -45,6 +76,7 @@ Item {
         }
     }
     Rectangle { // the lid
+        visible: !root.house
         x: 6
         width: parent.width - 12
         height: 11

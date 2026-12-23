@@ -321,7 +321,9 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
                 }
             }
             val treatLayers = props[treatKind]
-            sign("Treat", "place-treat", { c -> treatLayers?.let { l -> val s = size.width / 5.6f; translate(size.width * 0.48f, size.height * 0.5f) { scale(s, s, Offset.Zero) { drawProp(l, 0f, 0f, 0f, 1f, 1f, 1f) } } } }) { giveTreat() }
+            // the house and its café looks show the laptop's Treat button, the house's fish (a lollipop keeps its own)
+            val fish = look.world.house && treatKind != "lollipop"
+            sign("Treat", "place-treat", { c -> if (fish) house(ctx, "set_meal", c) else treatLayers?.let { l -> val s = size.width / 5.6f; translate(size.width * 0.48f, size.height * 0.5f) { scale(s, s, Offset.Zero) { drawProp(l, 0f, 0f, 0f, 1f, 1f, 1f) } } } }) { giveTreat() }
             if (club != null) sign("Café club", "place-club", { c -> coffee(Markers.cup, false, c, c) }, club)
             sign("Close", "place-close", { c ->
                 val m = size.width * 0.25f

@@ -36,6 +36,7 @@ class World(
     val pieces: List<androidx.compose.ui.graphics.Color>,
     val pips: List<List<Layer>>,
     val counter: List<Layer>, // page 1's marker: the world's counter prop
+    val house: Boolean = false, // draws the house's own icons (HouseGlyphs.kt): the house and its café recolours
 ) {
     // a look's faces load when it is first drawn, not all 56 at start (they cost a frame each on the main thread)
     val display: FontFamily by lazy(displayOf)
@@ -105,6 +106,7 @@ object Looks {
                     pieces = w.optJSONArray("pieces")?.let { a -> (0 until a.length()).map { color(a.getString(it)) } } ?: emptyList(),
                     pips = w.optJSONArray("pips")?.let { a -> (0 until a.length()).map { layers(a.getJSONArray(it)) } } ?: emptyList(),
                     counter = layers(w.optJSONArray("counter")),
+                    house = w.optBoolean("house"),
                 ),
             )
         }
