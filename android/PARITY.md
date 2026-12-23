@@ -22,7 +22,7 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Folders | seen (emu) | by drag or the long-press menu, opened over home, renamed by tapping the name, named after their apps' category until renamed; a folder carries as an app does (a hold alone: Open, Remove from home); an app carried inside an open folder takes a new place among its apps; carried past its edge, the folder closes, and one app left stands alone in its place |
 | Drag and drop (move apps, across pages, into folders and the dock) | seen (emu) | hold to lift (with the menu and a haptic), carry, the edge turns the page and opens a new one past the last; drop on an app makes a folder, on a folder adds, on a gap fills it, on Remove takes it off; a lifted app leaves a gap |
 | Widgets: add | seen (emu) | picker with previews, Android's bind and configure steps |
-| Widgets: move and resize | done (emu) | hold for the frame and its four handles, carry to another cell or onto Remove (`widgetHoldFramesItAndHandlesResizeByCells`, `widgetCarriedToRemoveLeavesHome`) |
+| Widgets: move and resize | done (emu) | hold for the frame and its four handles, carry to another cell, to another page (the edge turns it) or onto Remove; Widget settings in the frame for a widget that can be set up again (`widgetHoldFramesItAndHandlesResizeByCells`, `widgetCarriedToRemoveLeavesHome`, `aWidgetCarriedToThePageEdgeMovesToTheNextPage`, `widgetSettingsChipOpensItsSetup`, `aWidgetWithoutSetupHasNoSettingsChip`) |
 | At a Glance card | partial | time, date, weather (Open-Meteo), the next alarm within a day, next event, each opening its app on a tap; Pixel-only items are system-only |
 | Search bar on home | not built | search lives in the drawer only |
 | Wallpaper per look | seen (emu) | the laptop's wallpaper, graded as the laptop grades it, home and lock |
@@ -35,6 +35,10 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Swipe down for the notification shade | seen (emu) | the same as "Swipe down on home" below |
 | Double-tap to sleep | seen (emu) | Home settings switch; locks through crema's optional accessibility service, which reads nothing on screen (SleepTest) |
 | Home settings page | seen (emu) | grid, icons, names, pages, lock, rotation, gestures, looks, glance, sounds, drawer, apps (`settingsSetsTheGridAndBackCloses`, `everySettingsRowHasItsPage`); a switch row switches from anywhere on it (`aSwitchRowSwitchesFromItsWords`) |
+| Back up, restore, reset the layout; kept across a reinstall | built | Home settings → Backup: a JSON file through the system's file picker (no storage permission), a restore checks every key and names what came back, a reset asks first; Android's Auto Backup keeps the "crema" prefs only (res/xml/crema_backup_rules.xml) (`aBackupRestoresTheLayout`, `foreignWidgetsLeaveTheOnesOnHome`, `resetLayoutAsksFirst`, `LayoutFileTest`) |
+| Grid, icon size and shape, names on/off, long names | built | Home settings: 2 to 5 across (rows fit the screen, up to 6), icon size, four shapes, names off, a long name on one line with "…" or two (`settingsSetsTheGridAndBackCloses`, `iconSizeGrowsTheDockAndComesBack`, `namesGoAndComeBack`, `aLongNameTakesTwoLinesWhenAsked`, `GridTest`) |
+| Icon while an app installs, updates or is archived | built | the plate dims with a progress ring from the install session (LauncherApps' session callback); an archived app dims with a cloud badge, and a tap opens it, which has Android bring it back (`anInstallShowsItsRing`; archived: no test, the emulator's shell can't archive an app it installed) |
+| Badges for work, cloned and other profiles | built | work apps wear crema's briefcase in the look's accent, a cloned app's (or any other profile's) the system's own badge (`theOwnersAppsWearNoBadge`, `workTabShowsWorkAppsAndPauses`); instant apps get none: launchers never list them |
 | Haptics (long-press, drop, page edge) | seen (emu) | hold, drop, page edge, folder open, the drawer's open point (HapticsTest); unlock's is the system's |
 | Motion (open, close, folder, page) | partial | fades and slides; apps open out of their icon; Home settings' "Less motion" stills it, as the laptop's |
 
@@ -46,7 +50,7 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | At the top of the drawer, drag down: it closes, following the finger | seen (Pixel) | the list's nested scroll hands the drag to the drawer |
 | The home gesture or button while the drawer, a folder or a sheet is open: it closes | seen (Pixel) | on home with nothing open: back to the first page |
 | Swipe down on home: the notification shade | seen (emu) | StatusBarManager with EXPAND_STATUS_BAR; on the Pixel it opens, not shot (the user's notifications) |
-| Long-press on home: the menu | seen (emu) | at the finger, with a long-press haptic |
+| Long-press on home: the menu | seen (emu) | at the finger, with a long-press haptic: Looks, Wallpaper, Widgets, All apps, Home settings and crema's own (`looksPickerScrollsWithoutOpeningTheDrawer`, `dayWashTurnsTheGlassAtNight`, `widgetPickerScrolls`, `theHomeMenuOpensAllApps`, `settingsSetsTheGridAndBackCloses`) |
 | Back closes the drawer, folder, sheet or menu | seen (emu) | predictive back: what is open shrinks toward the swipe edge (to 90 %, corners rounding) as the finger goes, closes on let go, springs back on cancel |
 | Pinch on home | not built | the Pixel Launcher has none on home either; it opens nothing |
 

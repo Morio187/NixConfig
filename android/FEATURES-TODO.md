@@ -6,7 +6,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 (P) = needs a permission or special access the user grants. Ask at first use, and home must work without it.
 
 ## 0. In the code, but PARITY.md says "not built": test and correct the rows
-- [ ] Widget resize, move, remove, reconfigure (Widgets.kt) (resize and remove tested: `widgetHoldFramesItAndHandlesResizeByCells`, `widgetCarriedToRemoveLeavesHome`, `undoBringsBackARemovedWidget`; still without a test: a widget carried to another page, the Widget settings chip)
+- [x] Widget resize, move, remove, reconfigure (Widgets.kt) (`widgetHoldFramesItAndHandlesResizeByCells`, `widgetCarriedToRemoveLeavesHome`, `undoBringsBackARemovedWidget`, `aWidgetCarriedToThePageEdgeMovesToTheNextPage`, `widgetSettingsChipOpensItsSetup`, `aWidgetWithoutSetupHasNoSettingsChip`)
 - [x] Hidden apps, grid of 4 or 5 columns, home settings (Settings.kt) (`aHiddenAppLeavesTheDrawerAndComesBack`, `settingsSetsTheGridAndBackCloses`; the grid offers 2 to 5)
 - [x] Fast scroller (Scroller.kt) (`fastScrollerJumpsByLetter`; in the drawer while sorted A–Z with no search text)
 - [x] Search for contacts (P), settings and the web (Search.kt) (`aContactHasCallAndMessage`, `drawerSearchFindsSettingsPagesAndTheWeb`, `searchKeyOpensTheTopApp`)
@@ -22,12 +22,12 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Remove and uninstall targets while carrying; carry several apps at once (`uninstallTargetWhileCarrying`, MultiCarryTest)
 - [x] Reorder, add and delete whole pages; lock the layout; add new apps to home automatically (option) (`aPageMovesAndPageOneStays`, `aDeletedPageAsksFirstAndItsAppsLeaveHome`, `aLockedHomeLiftsNothingButTheMenuOpens`, `aNewAppJoinsHomeOnlyWhenAsked`)
 - [ ] Folders: reorder inside, several pages, suggested name, dots on the folder, drag out (reorder inside: `anAppMovesInsideItsFolder`; dots: `dotsFollowTheProfileAndShowOnFolders`; drag out: `foldersCarryAndAppsLeaveThem`; several pages and the suggested name: not yet)
-- [ ] Back up, restore and reset the layout; keep it across a reinstall
-- [ ] Grid sizes incl. smaller ones, icon size, icon shape, labels on/off, long labels
+- [x] Back up, restore and reset the layout; keep it across a reinstall (LayoutBackup.kt, crema_backup_rules.xml: `aBackupRestoresTheLayout`, `foreignWidgetsLeaveTheOnesOnHome`, `resetLayoutAsksFirst`, `LayoutFileTest`)
+- [x] Grid sizes incl. smaller ones, icon size, icon shape, labels on/off, long labels (2 to 5 across, rows fit the screen up to 6: `settingsSetsTheGridAndBackCloses`, `GridTest`; `iconSizeGrowsTheDockAndComesBack`, `namesGoAndComeBack`, `aLongNameTakesTwoLinesWhenAsked`; shape: no test of its own)
 - [x] Clock icon with moving hands, calendar icon with today's date (`theClockWearsLiveHandsAndTicksOnlyWhileHomeIsUp`, `theCalendarShowsToday`)
-- [ ] Icon while an app installs, updates or is archived (progress, dimmed, tap to restore)
-- [ ] Badges for work, cloned and instant apps
-- [ ] Long-press menu: wallpaper and style, widgets, all apps list, home settings
+- [x] Icon while an app installs, updates or is archived (progress, dimmed, tap to restore) (LiveIcons.kt: `anInstallShowsItsRing`; archived: built, no test: the emulator's shell can't archive an app, and a tap restoring it is Android's own work on startMainActivity)
+- [x] Badges for work, cloned and instant apps (Badges.kt: work the briefcase, a clone the system's badge: `theOwnersAppsWearNoBadge`, `workTabShowsWorkAppsAndPauses`; a clone isn't tested, the emulator has no clone profile; instant apps: none, LauncherApps never lists them)
+- [x] Long-press menu: wallpaper and style, widgets, all apps list, home settings (Looks, Wallpaper, Widgets, All apps, Home settings: `looksPickerScrollsWithoutOpeningTheDrawer`, `dayWashTurnsTheGlassAtNight`, `widgetPickerScrolls`, `theHomeMenuOpensAllApps`, `settingsSetsTheGridAndBackCloses`)
 - [x] Material You palette from the wallpaper, as an option for the house look (You.kt, `YouTest`; the phone's colours following the look: `phoneColoursFollowTheLookAndGoBack`)
 - [ ] Wallpaper: own photo, crop, scroll with pages, zoom while the drawer opens, dimming, separate lock wallpaper
 - [ ] Landscape, split screen, large text, display size, right-to-left, reduced motion, high contrast

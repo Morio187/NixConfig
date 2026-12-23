@@ -345,6 +345,25 @@ class PagesTest {
         }
     }
 
+    // Home settings → Reset layout asks first: Cancel keeps the layout; Reset leaves page 1 bare and the pages made again
+    @Test fun resetLayoutAsksFirst() {
+        val (_, k) = fakeKeys()
+        val unsuggested = prefs.getStringSet("unsuggested", null)
+        try {
+            layout(listOf(k[0]), listOf(listOf(k[1], k[2])))
+            settingsRow("layout-reset")
+            rule.onNodeWithText("Cancel").performClick(); rule.waitForIdle()
+            assertEquals("Cancel keeps it", listOf(k[0]), pins())
+            click("layout-reset")
+            click("layout-reset-confirm")
+            rule.waitUntil(10000) { pins().isEmpty() && rule.onAllNodesWithText("Reset", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+            assertTrue("the pages are made again from the apps", pages() != listOf(listOf(k[1], k[2])))
+        } finally {
+            LayoutBackup.said.value = null
+            prefs.edit().putStringSet("unsuggested", unsuggested).commit()
+        }
+    }
+
     // home's long-press menu opens all apps, as a swipe up does
     @Test fun theHomeMenuOpensAllApps() {
         homeMenu("All apps")

@@ -107,6 +107,8 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Hold a widget, drag the right handle 1.2 cells, then the bottom one | the frame and four handles show; the widget is a cell wider, then a row taller, snapped (`widgetHoldFramesItAndHandlesResizeByCells`; proof q18/widget-resize.webp) | pass | — |
 | Back while a widget is framed | the frame goes (`backLeavesTheWidgetFrame`) | pass | — |
 | Hold a widget and carry it onto Remove | it leaves home and its id is freed (`widgetCarriedToRemoveLeavesHome`) | pass | — |
+| Hold a widget, carry it to the right edge and hold, let go on the next page | the page turns once; the widget is on the next app page (`aWidgetCarriedToThePageEdgeMovesToTheNextPage`) | — | — |
+| Hold a widget that can be set up again → Widget settings; back | its own setup opens; back comes home with the widget kept; a widget without setup has no chip (`widgetSettingsChipOpensItsSetup`, `aWidgetWithoutSetupHasNoSettingsChip`) | — | — |
 
 ## Home settings
 
@@ -116,6 +118,8 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Hidden apps: hide one, scroll the list, open the drawer | the app is gone from the drawer; the list scrolls (`aHiddenAppLeavesTheDrawerAndComesBack`) | pass | — |
 | Allow home screen rotation on, then off | home may turn with the phone, then stands upright again (`rotationSwitchFreesHome`) | pass | — |
 | Phone colours switch (granted) | moved here from the looks picker; see the colours row above | pass | — |
+| Home settings → Reset layout: Cancel, then Reset | Cancel keeps the layout; Reset asks first, then page 1 is bare and the pages are made again from the apps (`resetLayoutAsksFirst`) | — | — |
+| Home settings → Long names: 2, then 1 | a name too long for its tile takes two lines, then one ending in "…" again (`aLongNameTakesTwoLinesWhenAsked`) | — | — |
 
 ## Dock
 
