@@ -57,7 +57,7 @@ internal object LayoutFile {
             "columns" to { (it as? Int)?.takeIf { c -> c in 2..5 } },
             "hidden" to { list(it, 1000)?.toSet() },
             "look" to { (it as? String)?.takeIf { l -> lookId.matches(l) } },
-            "starLooks" to { list(it, 200) { s -> (s as? String)?.takeIf { l -> l.isNotEmpty() && lookId.matches(l) } }?.toSet() }, // the looks picker's stars
+            "starLooks" to { list(it, 200) { s -> (s as? String)?.takeIf { l -> lookId.matches(l) } }?.toSet() }, // the looks picker's stars
         )
         val values = LinkedHashMap<String, Any>()
         val skipped = ArrayList<String>()
