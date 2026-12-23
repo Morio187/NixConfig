@@ -3,6 +3,7 @@ package dev.crema.launcher
 import android.content.Context
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.*
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
@@ -73,6 +74,43 @@ class PagesTest {
     // parsed as JSON on every read: a write that left it invalid fails here
     private fun pages() = org.json.JSONArray(prefs.getString("pages", "[]")).let { a ->
         (0 until a.length()).map { i -> a.getJSONArray(i).let { l -> (0 until l.length()).map { l.getString(it) } } } }
+
+    // a full page (columns × 6 rows) on a large display size or font: the rows draw closer and every name stays on the page
+    @Test fun aFullPageKeepsItsLastRowAtALargeDisplaySize() {
+        val (_, k) = fakeKeys()
+        org.junit.Assume.assumeTrue("needs 24 fake apps", k.size >= 24)
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun sh(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(ui.executeShellCommand(c)).bufferedReader().use { it.readText() }
+        val was = Regex("Override density: (\\d+)").find(sh("wm density"))?.groupValues?.get(1)
+        val font = sh("settings get system font_scale").trim()
+        Widgets.save(ctx, emptyList()) // a page of apps only: a widget above takes rows of its own
+        try {
+            // a short page (4 rows) has room: its rows keep the 22 dp gap, as before
+            layout(emptyList(), listOf(k.take(16)))
+            node("pager").performTouchInput { swipeLeft() }
+            rule.waitUntil(5000) { rule.onAllNodes(hasTestTag("cell:0:15"), true).fetchSemanticsNodes().isNotEmpty() }
+            rule.waitForIdle()
+            val first = node("cell:0:0").fetchSemanticsNode().boundsInRoot
+            val below = node("cell:0:4").fetchSemanticsNode().boundsInRoot
+            assertEquals("a short page's row gap", with(rule.density) { 22.dp.toPx() }, below.top - first.bottom, 1f)
+            for ((density, scale) in listOf("600" to "1.0", "480" to "1.3")) {
+                sh("wm density $density"); sh("settings put system font_scale $scale")
+                layout(emptyList(), listOf(k.take(24)))
+                node("pager").performTouchInput { swipeLeft() }
+                val shown = runCatching { rule.waitUntil(5000) { rule.onAllNodes(hasTestTag("cell:0:23"), true).fetchSemanticsNodes().isNotEmpty() } }.isSuccess
+                assertTrue("at $density dpi, font ×$scale: the last row is on the page at all", shown)
+                rule.waitForIdle()
+                val page = node("pager").fetchSemanticsNode().boundsInRoot // the page box ends where the pager does
+                val last = node("cell:0:23").fetchSemanticsNode().boundsInRoot
+                val tails = with(rule.density) { 6.dp.toPx() } // under the name's box: its descenders and shadow
+                assertTrue("at $density dpi, font ×$scale: the last row ($last) ends inside its page ($page)", last.bottom + tails <= page.bottom + 0.5f)
+                node("cell:0:23").assertIsDisplayed()
+            }
+        } finally {
+            sh(if (was != null) "wm density $was" else "wm density reset")
+            sh("settings put system font_scale ${font.takeIf { it.toFloatOrNull() != null } ?: "1.0"}")
+        }
+    }
 
     @Test fun aPageMovesAndPageOneStays() {
         val (_, k) = fakeKeys()

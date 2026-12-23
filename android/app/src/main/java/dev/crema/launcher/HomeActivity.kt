@@ -78,7 +78,9 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
+import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -672,15 +674,39 @@ fun Home(apps: LauncherApps) {
                     }
                     val list = appPages.getOrElse(page - 1) { emptyList() }.filter { it == "~" || Folder.of(it) != null || app(it) != null || it in shortcuts }
                     // a Pixel-like grid: 5 across, rows spread over the page; an empty page still takes a drop
-                    Box(Modifier.weight(1f).fillMaxWidth().panel(3) { !pager.isScrollInProgress && drawer.progress == 0f }.onGloballyPositioned { drag.targets["cell:${page - 1}:${list.size}"] = it.boundsInWindow() }) {
+                    var boxH by remember { mutableStateOf(0) } // the page's room: a short page's grid wraps its rows, so not the grid's own height
+                    Box(Modifier.weight(1f).fillMaxWidth().panel(3) { !pager.isScrollInProgress && drawer.progress == 0f }.onSizeChanged { boxH = it.height }.onGloballyPositioned { drag.targets["cell:${page - 1}:${list.size}"] = it.boundsInWindow() }) {
                         // room under the last row: a grid clips at its edge, where a last name's descenders and shadow end
-                        LazyVerticalGrid(GridCells.Fixed(columns), verticalArrangement = Arrangement.spacedBy(22.dp), userScrollEnabled = false, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 6.dp)) {
+                        // a full page on a large display size or font: the rows draw closer (22 dp down to 6), then the cells shrink (to
+                        // 85 %, names still readable) so the last row stays on it; from the cells' own height and the box's (widgets
+                        // above take some). 22 dp and full size whenever there is room
+                        val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+                        val rows = (list.size + columns - 1) / columns
+                        val dens = androidx.compose.ui.platform.LocalDensity.current
+                        val full = remember(rows) { IntArray(1) } // a cell's height before fitting (the tallest), from its measure
+                        val fit by remember(rows, dens) { androidx.compose.runtime.derivedStateOf {
+                            val pad = grid.layoutInfo.afterContentPadding // read: a new measure brings a new full height
+                            if (rows < 2 || full[0] == 0 || boxH == 0) 22.dp to 1f
+                            else with(dens) {
+                                val room = boxH - pad
+                                val g = ((room - rows * full[0]) / (rows - 1)).toDp().coerceIn(6.dp, 22.dp)
+                                g to ((room - (rows - 1) * g.toPx()) / (rows * full[0])).coerceIn(0.85f, 1f)
+                            }
+                        } }
+                        val fitted = Modifier.layout { m, c ->
+                            val pl = m.measure(c); full[0] = maxOf(full[0], pl.height); val f = fit.second
+                            layout(pl.width, (pl.height * f).roundToInt()) {
+                                if (f == 1f) pl.place(0, 0)
+                                else pl.placeWithLayer(0, 0) { scaleX = f; scaleY = f; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f) }
+                            }
+                        }
+                        LazyVerticalGrid(GridCells.Fixed(columns), state = grid, verticalArrangement = Arrangement.spacedBy(fit.first), userScrollEnabled = false, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 6.dp)) {
                             itemsIndexed(list) { i, e ->
                                 if (e == "~") { // a gap: empty, but it takes a drop
                                     val t = "cell:${page - 1}:$i"
                                     androidx.compose.runtime.DisposableEffect(t) { onDispose { drag.targets.remove(t) } }
-                                    Spacer(Modifier.height(76.dp).fillMaxWidth().testTag(t).onGloballyPositioned { drag.targets[t] = it.boundsInWindow() })
-                                } else cell(e, "cell:${page - 1}:$i", "cell:${page - 1}:$i", pal(3))
+                                    Spacer(fitted.height(76.dp).fillMaxWidth().testTag(t).onGloballyPositioned { drag.targets[t] = it.boundsInWindow() })
+                                } else Box(fitted) { cell(e, "cell:${page - 1}:$i", "cell:${page - 1}:$i", pal(3)) }
                             }
                         }
                     }
