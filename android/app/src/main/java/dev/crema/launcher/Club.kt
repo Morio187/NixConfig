@@ -305,13 +305,16 @@ private fun Achievements(look: Look, p: Palette, v: ClubView, r: androidx.compos
         item { Text("$done of ${v.ach.size} earned", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)) }
         items(list, key = { it.getString("id") }) { a ->
             val ok = a.getBoolean("done")
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(14.dp)) {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+              Drawn("medal-${TinArt.grade(a.getLong("xp"))}" + if (ok) "" else "-blank", Modifier.padding(end = 12.dp).size(36.dp, 48.dp))
+              Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(a.getString("name"), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(if (ok) "✓" else if (reached(a)) "Reached" else "${grouped(a.getLong("at"))} / ${grouped(a.getLong("n"))}", color = if (ok) p.accent else p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
                 }
                 Text(a.getString("desc"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp, bottom = if (ok) 0.dp else 8.dp))
                 if (!ok) Bar(p, (a.getDouble("at") / a.getDouble("n").coerceAtLeast(1.0)).toFloat())
+              }
             }
         }
     }

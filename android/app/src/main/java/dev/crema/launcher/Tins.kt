@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
@@ -62,7 +63,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -234,7 +234,7 @@ private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans:
     fun order(fn: String) { if (c.free("$fn $id")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order(fn, id, n, "$fn $id", done) } }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(16.dp).testTag("tin-$id"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TinPicture(hex(t.getString("c")), Modifier.size(52.dp, 54.dp))
+            TinPicture(id, Modifier.size(52.dp, 61.dp))
             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                 Text(t.getString("name"), color = p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(t.getString("sub"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
@@ -284,38 +284,21 @@ internal fun Press(text: String, look: Look, p: Palette, modifier: Modifier = Mo
         Text(text, color = if (fill) p.accentInk else p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 14.sp, maxLines = lines, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 
-// Qt.lighter(c, f), and with f below 1 Qt.darker(c, 1 / f): the HSV value times f
-private fun shaded(c: Color, f: Float): Color {
-    val hsv = FloatArray(3)
-    android.graphics.Color.RGBToHSV((c.red * 255).toInt(), (c.green * 255).toInt(), (c.blue * 255).toInt(), hsv)
-    hsv[2] = min(1f, hsv[2] * f)
-    return Color(android.graphics.Color.HSVToColor(hsv))
-}
-
-// a tin as TinIcon.qml draws it, 52 × 54 with its lid's rim: the can, its label band and the lid. The one place a tin is drawn
-@Composable
-fun TinPicture(tint: Color, modifier: Modifier = Modifier) = Canvas(modifier) {
-    scale(size.width / 52f, size.height / 54f, pivot = Offset.Zero) {
-        drawRoundRect(tint, Offset(3f, 8f), Size(46f, 46f), CornerRadius(6f))
-        drawRect(shaded(tint, 1.35f), Offset(3f, 8f + 46f * 0.34f), Size(46f, 46f * 0.3f), alpha = 0.9f)
-        drawRoundRect(shaded(tint, 1 / 1.2f), Offset(0f, 0f), Size(52f, 12f), CornerRadius(4f))
-    }
-}
-
 // ---- what a tin gave, over the club ----
 private val outQuint = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 private fun outBack(over: Float) = Easing { t -> val x = t - 1; x * x * ((over + 1) * x + over) + 1 }
 
 @Composable
 fun TinShow(look: Look, p: Palette, c: TinCounter, r: Dp, equip: (String) -> Unit, done: suspend () -> Unit) {
+    var more by remember { mutableStateOf(false) } // another of the same tin: it is already on the counter
     AnimatedContent(c.drawn, Modifier.fillMaxSize(), transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) }, label = "tin") { got ->
         // a tap on one that is fading out is not for the next
-        fun shut() { if (c.drawn === got) c.drawn = null }
+        fun shut() { if (c.drawn === got) { more = false; c.drawn = null } }
         if (got != null) Box(Modifier.fillMaxSize().background(p.surface.copy(alpha = 0.94f)), contentAlignment = Alignment.Center) {
             BackHandler { shut() }
             if (got.has("haul")) Haul(look, p, got, r) { shut() }
-            else Reveal(look, p, c, got, r, wear = { equip(got.getJSONObject("one").getString("id")); shut() }, shut = { shut() }) {
-                if (c.drawn === got) c.order("tinOpen", got.getString("kind"), 1, "tinOpen ${got.getString("kind")}", done)
+            else Reveal(look, p, c, got, r, more, wear = { equip(got.getJSONObject("one").getString("id")); shut() }, shut = { shut() }) {
+                if (c.drawn === got) { more = true; c.order("tinOpen", got.getString("kind"), 1, "tinOpen ${got.getString("kind")}", done) }
             }
         }
     }
@@ -332,39 +315,52 @@ private fun levelLine(got: JSONObject): String? = got.optJSONObject("up")?.let {
 }
 
 @Composable
-private fun BoxScope.Reveal(look: Look, p: Palette, c: TinCounter, got: JSONObject, r: Dp, wear: () -> Unit, shut: () -> Unit, again: () -> Unit) {
+private fun BoxScope.Reveal(look: Look, p: Palette, c: TinCounter, got: JSONObject, r: Dp, more: Boolean, wear: () -> Unit, shut: () -> Unit, again: () -> Unit) {
     val feel = LocalHapticFeedback.current
     val one = remember(got) { got.getJSONObject("one") }
     val still = LocalContext.current.let { remember { Calm.still(it) } } // the phone's "remove animations": the card at once
     val roll = remember { Animatable(0f) }
+    val rank = one.getInt("rank"); val trade = got.optBoolean("trade"); val pop = popAt(rank) // a trade has no tin
+    val clock = remember { Animatable(if (trade) pop + POP_LEFT else if (more) pop - 330 else 0f) }
     var skip by remember { mutableStateOf(false) }
     var shown by remember { mutableStateOf(still) }
     LaunchedEffect(skip) {
         if (shown) return@LaunchedEffect
-        if (skip) roll.snapTo(1f) else roll.animateTo(1f, tween(5000, easing = outQuint))
+        if (skip) { clock.snapTo(pop + POP_LEFT); roll.snapTo(1f) }
+        else {
+            if (!trade) {
+                clock.animateTo(pop, tween((pop - clock.value).toInt(), easing = LinearEasing))
+                launch { clock.animateTo(pop + POP_LEFT, tween(POP_LEFT.toInt(), easing = LinearEasing)) }
+            }
+            roll.animateTo(1f, tween(5000, easing = outQuint))
+        }
         Haptics.play(feel, HapticFeedbackType.Confirm, "tin-lands")
         delay(400)
         shown = true
     }
     if (!shown) {
-        Reel(p, one, r) { roll.value }
+        // the reel rises out of the tin's mouth
+        Box(Modifier.offset(y = if (trade) 0.dp else (-122).dp).graphicsLayer {
+            val up = ((clock.value - pop - 90) / 300).coerceIn(0f, 1f); val e = 1 - (1 - up) * (1 - up)
+            alpha = min(1f, up * 3); scaleX = 0.55f + 0.45f * e; scaleY = scaleX; translationY = 90.dp.toPx() * (1 - up) * (1 - up)
+        }) { Reel(p, one, r) { roll.value } }
+        if (!trade) TinPop(got.getString("kind"), rank, Modifier.offset(y = 26.dp).size(132.dp, 154.dp)) { clock.value }
         Behind("Skip", "tin-reel") { if (c.free()) skip = true }
         return
     }
     Behind("Close", "tin-behind", shut)
     val tier = remember(one) { hex(one.getString("c")) }
-    val rank = one.getInt("rank")
     ShowCard(p, tier, r, 360.dp, "tin-card", still, 0.86f, outBack(if (rank >= 3) 2.4f else 1.2f)) { rise ->
         val beans = one.getInt("beans"); val shiny = one.getBoolean("shiny"); val left = got.getInt("left")
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(200.dp).clip(CircleShape).background(tier.copy(alpha = 0.14f + 0.08f * rank)))
+                TierBurst(one.getString("t"), tier, rank, p.raised, still, Modifier.matchParentSize())
                 SkinPreview(one.getString("id"), shiny, p["shadow"], Modifier.width(150.dp).aspectRatio(30f / 16f).graphicsLayer { translationY = (1 - rise()) * -40.dp.toPx() })
+                // the tier's seal, struck on
+                Drawn("seal-" + one.getString("t"), Modifier.align(Alignment.BottomCenter).size(64.dp).graphicsLayer { val e = rise(); scaleX = 1 + (1 - e) * 0.8f; scaleY = scaleX; alpha = e.coerceIn(0f, 1f) })
             }
-            // the tier, stamped on
-            Text((if (shiny) "SHINY " else "") + one.getString("tier").uppercase(), color = tier, fontFamily = look.world.ui, fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = 1.2.sp,
-                modifier = Modifier.graphicsLayer { rotationZ = -4f }.border(2.dp, tier, RoundedCornerShape(r / 4)).padding(horizontal = 10.dp, vertical = 4.dp).testTag("tin-tier"))
-            Text(one.getString("name"), color = p.ink, fontFamily = look.world.display, fontSize = 24.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 14.dp))
+            Text((if (shiny) "Shiny " else "") + one.getString("tier"), color = tier, fontFamily = look.world.ui, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp).testTag("tin-tier"))
+            Text(one.getString("name"), color = p.ink, fontFamily = look.world.display, fontSize = 24.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
             Text((if (one.getBoolean("isNew")) "New for the collection" else "Again · +${grouped(beans.toLong())} beans") + " · +${grouped(one.getLong("xp"))} XP" + one.getString("why"),
                 color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
             Text(one.getString("odds"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
@@ -403,17 +399,19 @@ private fun Reel(p: Palette, one: JSONObject, r: Dp, at: () -> Float) {
         val step = with(d) { 82.dp.toPx() }; val card = with(d) { 76.dp.toPx() }; val wide = with(d) { maxWidth.toPx() }
         val end = one.getInt("win") * step + card / 2 - wide / 2 + off * card
         val first by remember(end) { derivedStateOf { (at() * end / step).toInt().coerceAtLeast(0) } }
+        val done by remember { derivedStateOf { at() >= 1f } }
         Box(Modifier.align(Alignment.Center).fillMaxWidth().height(96.dp).clipToBounds()) {
             for (i in first..min(first + ceil(wide / step).toInt(), cards.size - 1)) key(i) {
                 val tier = remember { hex(cards[i].getString("c")) }
                 val lk = remember { cards[i].getJSONObject("look") }
-                Box(Modifier.graphicsLayer { translationX = i * step - at() * end }.size(76.dp, 96.dp).clip(RoundedCornerShape(r))
-                    .background(tier.copy(alpha = 0.12f).compositeOver(p.raised)).border(1.dp, p.inkFaint, RoundedCornerShape(r)), contentAlignment = Alignment.BottomCenter) {
+                Box(Modifier.graphicsLayer { translationX = i * step - at() * end; alpha = if (done && i != one.getInt("win")) 0.4f else 1f }.size(76.dp, 96.dp).clip(RoundedCornerShape(r))
+                    .background(tier.copy(alpha = 0.12f).compositeOver(p.raised)).border(if (done && i == one.getInt("win")) 2.dp else 1.dp, if (done && i == one.getInt("win")) tier else p.inkFaint, RoundedCornerShape(r)), contentAlignment = Alignment.BottomCenter) {
                     Canvas(Modifier.offset(y = (-22).dp).size(63.dp, 33.6.dp)) {
                         val k = size.width / 30f
                         scale(k, k, pivot = Offset.Zero) { try { drawCat(rig, lk, p["shadow"], 0f) } catch (e: Exception) { android.util.Log.e("crema-tins", "reel", e) } }
                     }
                     Box(Modifier.offset(y = (-6).dp).size(64.dp, 4.dp).clip(CircleShape).background(tier))
+                    Drawn("seal-" + cards[i].getString("t"), Modifier.align(Alignment.TopStart).padding(5.dp).size(20.dp))
                 }
             }
         }
@@ -454,6 +452,7 @@ private fun Haul(look: Look, p: Palette, got: JSONObject, r: Dp, shut: () -> Uni
                                 Text(listOfNotNull("Shiny".takeIf { shiny }, "New".takeIf { fresh }, "+${grouped(beans)}".takeIf { beans > 0 }).joinToString(" · "),
                                     color = if (fresh) tier else p.inkSoft, fontFamily = look.world.ui, fontSize = 11.sp, maxLines = 1)
                             }
+                            Drawn("seal-" + x.getString("t"), Modifier.padding(5.dp).size(20.dp))
                             if (x.getInt("n") > 1) Text("×${grouped(x.getLong("n"))}", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 11.sp, modifier = Modifier.align(Alignment.TopEnd).padding(horizontal = 8.dp, vertical = 5.dp))
                         }
                     }

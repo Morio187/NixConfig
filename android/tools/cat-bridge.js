@@ -229,14 +229,14 @@ function shown(c, kind, draws, t, up, left) {
         var g = draws[0], win = 44, reel = [];
         for (var i = 0; i < 48; i++) {
             var x = i === win ? g.id : S.roll(g.trade ? "main" : kind, Math.random, 0);
-            reel.push({ c: tier(x).c, look: dressed(x, i === win && g.shiny) });
+            reel.push({ c: tier(x).c, t: tier(x).id, look: dressed(x, i === win && g.shiny) });
         }
-        out.one = { id: g.id, name: S.byId[g.id].name, tier: tier(g.id).name, c: tier(g.id).c, rank: tier(g.id).rank, shiny: g.shiny, isNew: g.isNew, beans: g.beans, xp: g.xp,
+        out.one = { id: g.id, name: S.byId[g.id].name, tier: tier(g.id).name, t: tier(g.id).id, c: tier(g.id).c, rank: tier(g.id).rank, shiny: g.shiny, isNew: g.isNew, beans: g.beans, xp: g.xp,
             why: (g.pity ? " · after a dry spell" : "") + (g.wished ? " · a wish come true" : "") + ((g.pool || "").indexOf("wx-") === 0 ? " · " + S.weathers.find(function (y) { return y.id === g.pool; }).at : ""),
             odds: S.odds(g.id), win: win, reel: reel };
     } else {
         out.haul = { n: t.n, trade: t.trade, fresh: t.fresh, shiny: t.shiny, beans: t.beans, xp: t.xp, rows: S.rows(t).map(function (y) {
-            return { id: y.id, name: S.byId[y.id].name, c: tier(y.id).c, rank: tier(y.id).rank, shiny: y.shiny, n: y.n, isNew: y.isNew, beans: y.beans };
+            return { id: y.id, name: S.byId[y.id].name, c: tier(y.id).c, t: tier(y.id).id, rank: tier(y.id).rank, shiny: y.shiny, n: y.n, isNew: y.isNew, beans: y.beans };
         }) };
     }
     return JSON.stringify(out);

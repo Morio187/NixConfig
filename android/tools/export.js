@@ -62,6 +62,29 @@ fs.writeFileSync(path.join(__dirname, "../app/src/test/resources/geometry.json")
 const soundsIn = path.join(crema, "assets/sounds"), soundsOut = path.join(__dirname, "../app/src/main/assets/sounds");
 fs.rmSync(soundsOut, { recursive: true, force: true });
 fs.cpSync(soundsIn, soundsOut, { recursive: true });
+// the tins, seals, sparks and medals (crema/components/TinArt.js), drawn once at the phone's sizes; only when a drawing changed
+const tinsOut = path.join(__dirname, "../app/src/main/assets/tins"), tinsFrom = [__filename, path.join(crema, "components/TinArt.js"), path.join(crema, "modules/bar/Skins.js")];
+const tinsJson = path.join(tinsOut, "tins.json");
+if (!fs.existsSync(tinsJson) || tinsFrom.some(f => fs.statSync(f).mtimeMs > fs.statSync(tinsJson).mtimeMs)) {
+    const { execFileSync } = require("child_process");
+    const A = new Function(strip("components/TinArt.js") + "; return { tin, seal, medal, spark, rimOf, drop, tins };")();
+    const S = new Function(strip("modules/bar/Skins.js") + "; return { tiers, tierOf };")();
+    fs.rmSync(tinsOut, { recursive: true, force: true });
+    fs.mkdirSync(tinsOut, { recursive: true });
+    const env = Object.assign({}, process.env, { LD_LIBRARY_PATH: "" });
+    const draw = (name, svg, w) => {
+        const png = execFileSync("rsvg-convert", ["-w", String(w)], { input: svg, env, maxBuffer: 1 << 26 });
+        execFileSync("magick", ["png:-", "-quality", "92", path.join(tinsOut, name + ".webp")], { input: png, env });
+    };
+    const kinds = Array.isArray(A.tins) ? A.tins.map(t => t.id || t) : Object.keys(A.tins);
+    for (const k of kinds) for (const part of ["", "back", "body", "lid"]) draw("tin-" + k + (part && "-" + part), A.tin(k, part), part ? 400 : 200);
+    for (const t of S.tiers.concat([S.tierOf.unique])) {
+        draw("seal-" + t.id, A.seal(t.id, t.c), 200);
+        draw("spark-" + t.id, A.spark(t.id, t.c), 80);
+    }
+    for (let g = 0; g < 5; g++) { draw("medal-" + g, A.medal(g, true), 160); draw("medal-" + g + "-blank", A.medal(g, false), 160); }
+    fs.writeFileSync(tinsJson, JSON.stringify(Object.fromEntries(kinds.map(k => [k, { rim: A.rimOf(k), drop: A.drop(k) }]))));
+}
 // the bar's workspace markers, for the phone's page indicator (crema/modules/bar/Workspaces.qml, PropPip.qml,
 // BlockPiece.qml, components/CoffeeIcon.qml): taken from those files and Glyphs.paintLayers, not drawn again
 const coffee = fs.readFileSync(path.join(crema, "components/CoffeeIcon.qml"), "utf8");

@@ -86,7 +86,7 @@ class TinsTest {
         node("open-main").performClick()
         for (i in 1..200) { if (there("tin-reel")) break; tick(50) }
         node("tin-reel").assertExists()
-        tick(600); shot("tins-reel")
+        tick(600); shot("tins-pop"); tick(500); shot("tins-burst"); tick(1200); shot("tins-reel")
         assertEquals("opened before it is shown", 22L, sum("opened"))
         tick(1200); node("tin-reel").performClick()
         tick(1000); shot("tins-card"); node("tin-card").assertExists() // the strip alone takes 5 s
@@ -222,6 +222,21 @@ class TinsTest {
         node("club-tins").performScrollToNode(androidx.compose.ui.test.hasTestTag("tin-diary")); tick(400); shot("diary")
         rule.onNodeWithContentDescription("${now.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH)}: 38", useUnmergedTree = true).assertExists()
     }
+    @Test fun theMedalsAreShown() {
+        openClub()
+        node("club-tab-2").performClick(); rule.waitForIdle()
+        until("club-achievements"); tick(600); shot("tins-medals")
+    }
+
+    /** The laptop's own engine once gave 16 skins no weight, and their odds read "1 in NaN". */
+    @Test fun everySkinHasOddsAndEveryTierAPicture() {
+        val v = JSONObject(runBlocking { CatJs.open(ctx)!!.call("clubView", doc.readText(), "phone", java.time.LocalDate.now().toString()) })
+        val rows = listOf("skins", "missing").flatMap { k -> v.getJSONArray(k).let { a -> List(a.length()) { a.getJSONObject(it) } } }
+        assertEquals("skins without odds", emptyList<String>(), rows.filter { r -> r.optString("odds").let { it.isEmpty() || "NaN" in it || "undefined" in it } }.map { it.getString("id") })
+        assertEquals("tiers without a seal", emptyList<String>(), rows.map { it.getString("tier") }.distinct().filter { TinArt.image(ctx, "seal-$it") == null })
+        assert(rows.size > 100) { "only ${rows.size} skins" }
+    }
+
     @Test fun theSetsAreShown() {
         openClub()
         node("club-tab-6").performScrollTo().performClick(); until("club-sets", 15000); tick(600); shot("sets")
