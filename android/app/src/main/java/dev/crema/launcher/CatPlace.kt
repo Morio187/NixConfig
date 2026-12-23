@@ -208,7 +208,7 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
                 if (!petting && rig.eyes != "wide") rig.set("eyes", "wide", 0) // each move's settle would shut them
                 // the dot moved on, or a reach cut by a newer one left it short: it goes (again)
                 if (!near && (abs(at.x - chased) > 25 || !rig.busy)) { chased = at.x; go { reach(at.x, 0f, "run", { d -> js!!.call("placePounce", pounceBy(d), false) }) } }
-                else if (near && !rig.busy) go { reach(at.x, 0f, "run", { d -> js!!.call("placePounce", pounceBy(d), true) }) }
+                else if (near && !rig.busy) go { reach(at.x, 0f, "run", { d -> js!!.call("placePounce", pounceBy(d), true) }, 200) { Sounds.play(ctx, "chirp") } }
                 delay(300)
             }
         }

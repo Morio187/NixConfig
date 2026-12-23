@@ -106,7 +106,7 @@ fun ClubSheet(look: Look, p: Palette, view: ClubView, equip: (String) -> Unit) {
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     val typing = androidx.compose.foundation.layout.WindowInsets.isImeVisible
     val telling = if (tins.drawn == null && held == null && !typing) news else emptyList() // not over an open tin, a skin's card or the field being typed in
-    LaunchedEffect(telling) { if (telling.isNotEmpty()) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); kotlinx.coroutines.delay(5000); news = emptyList() } }
+    LaunchedEffect(telling) { if (telling.isNotEmpty()) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); Sounds.play(ctx, "quest"); kotlinx.coroutines.delay(5000); news = emptyList() } }
     Box(Modifier.fillMaxSize().testTag("club").background(p.surface)) {
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp)) {
         Text("Café club", color = p.ink, fontFamily = look.world.display, fontSize = 28.sp, modifier = Modifier.padding(start = 6.dp, top = 16.dp, bottom = 12.dp))

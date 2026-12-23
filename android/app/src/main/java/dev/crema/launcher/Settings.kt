@@ -36,6 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -286,6 +288,24 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                 var system by remember { mutableStateOf(SystemColors.on(ctx)) }
                 row("Phone colours follow the look", "The shade, Settings and other apps", i = 1, n = 2) {
                     Switch(system, { system = it; Haptics.toggle(feel, it); SystemColors.switch(ctx, it, look) }, colors = switchColors, modifier = Modifier.testTag("system-colours"))
+                }
+            }
+        }
+        item { header("Sounds") }
+        item {
+            var v by remember { mutableStateOf(Sounds.volume(ctx)) }
+            row("Volume", "Quiet while the phone is on silent or Do not disturb", i = 0, n = 4) {
+                androidx.compose.material3.Slider(v, { v = it }, Modifier.width(140.dp).testTag("sound-volume").semantics { this.contentDescription = "Volume of crema's sounds" },
+                    onValueChangeFinished = { Sounds.volume(ctx, v); Sounds.play(ctx, "chirp", sample = true) },
+                    colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = p.accent, activeTrackColor = p.accent, inactiveTrackColor = p.sunken))
+            }
+        }
+        listOf(Triple("cat", "The cat", "Purrs when stroked, chirps at a catch"), Triple("club", "The club", "A chime for an achievement"),
+            Triple("taps", "Panels and pages", "A click as one opens, a whoosh between pages")).forEachIndexed { i, (id, label, sub) ->
+            item {
+                var on by remember { mutableStateOf(Sounds.on(ctx, id)) }
+                row(label, sub, i = i + 1, n = 4) {
+                    Switch(on, { on = it; Haptics.toggle(feel, it); Sounds.switch(ctx, id, it) }, colors = switchColors, modifier = Modifier.testTag("sound-$id"))
                 }
             }
         }

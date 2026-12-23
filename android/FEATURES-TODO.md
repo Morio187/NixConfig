@@ -10,7 +10,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] Hidden apps, grid of 4 or 5 columns, home settings (Settings.kt)
 - [ ] Fast scroller (Scroller.kt)
 - [ ] Search for contacts (P), settings and the web (Search.kt)
-- [ ] Sounds beyond the purr (Sounds.kt)
+- [x] Sounds beyond the purr (Sounds.kt)
 
 ## 1. Pixel Launcher: home
 - [ ] Widgets: drag from the picker to an exact cell, search in the picker, suggested widgets, stacking, themed corners and colours
@@ -114,7 +114,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Look selector with search, favourites, random look
 - [ ] Look by time of day
 - [ ] The pour and the drain when the look changes, steam, drips, seasonal decor
-- [ ] All laptop sound groups with their own volume and switches; silent mode respected
+- [x] Sounds: the cat, the club, panels and pages, one volume and a switch each; silent mode and Do not disturb respected (Sounds.kt, SoundsTest). The laptop's USB, lock and shot sounds are the phone's own
 - [x] "Less motion" switch (Calm.kt, CalmTest)
 - [ ] Screensaver (DreamService) with the café (seen on the emulator in the house look; the widest and script fonts not yet)
 - [ ] A lock-screen wallpaper to match the screensaver

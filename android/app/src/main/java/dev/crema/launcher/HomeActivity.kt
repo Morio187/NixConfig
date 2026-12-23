@@ -188,6 +188,7 @@ fun Home(apps: LauncherApps) {
     val ctx = LocalContext.current
     var lookId by remember { mutableStateOf(prefs(ctx).getString("look", "") ?: "") }
     val look = You.of(remember(lookId) { Looks.byId(ctx, lookId) })
+    androidx.compose.runtime.SideEffect { Sounds.family = look.world.sound }
     val dark = isSystemInDarkTheme()
     val p = look.palette(dark)
     // each glass panel (the glance, page 1's row, the dock) takes the look's dark or light palette from the wallpaper
@@ -346,6 +347,9 @@ fun Home(apps: LauncherApps) {
     }
     LaunchedEffect(drag.dragging) { if (!drag.dragging && folderAway) { openFolder = null; folderAway = false } }
     var editingWidget by remember { mutableStateOf<Int?>(null) } // the widget framed for resizing
+    // a panel opening or closing clicks, as on the laptop
+    LaunchedEffect(Unit) { androidx.compose.runtime.snapshotFlow { drawer.open || picker || widgetPicker || openFolder != null || settings || clubOpen || placeOpen }
+        .drop(1).collect { Sounds.play(ctx, "click") } }
     var shownPage by remember { mutableStateOf(0) } // the page on screen: a new widget goes there
     val radius = (14 * look.world.round).dp
     BackHandler(true) {} // back on bare home does nothing, as on the Pixel Launcher: never finish home (a new one would start)
@@ -517,6 +521,7 @@ fun Home(apps: LauncherApps) {
             val pager = androidx.compose.foundation.pager.rememberPagerState { pageCount }
             LaunchedEffect(firstPage) { if (firstPage > 0) pager.animateScrollToPage(0) }
             WallMotion.Follow(pager) // the wallpaper slides with the pages (Walls.kt)
+            LaunchedEffect(pager) { androidx.compose.runtime.snapshotFlow { pager.currentPage }.drop(1).collect { Sounds.play(ctx, "whoosh") } }
             LaunchedEffect(pager) { androidx.compose.runtime.snapshotFlow { pager.currentPage }.collect { shownPage = it; editingWidget = null } }
             // carrying an app to the screen's edge and holding it there turns the page; past the last, a new page opens
             val edge = with(androidx.compose.ui.platform.LocalDensity.current) { 36.dp.toPx() }
