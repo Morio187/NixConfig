@@ -240,6 +240,8 @@ Item {
         settler.stop();
         busy = true;
         steps = typeof move.s === "function" ? move.s(Math.max(60, room), spots) : move.s;
+        if (ring > 0.5 && !move.lies)
+            steps = [M.wake].concat(steps);
         at = 0;
         pre = -1;
         next();
@@ -314,6 +316,9 @@ Item {
         for (const k in M.rest)
             if (k !== "p1" && k !== "p2" && !pawPose.includes(k) && !(stay && (k === "bx" || k === "face")))
                 root[k] = M.rest[k];
+        if (alive)
+            for (const k in asleep)
+                root[k] = asleep[k];
         settler.restart();
     }
     Timer {
@@ -388,6 +393,8 @@ Item {
         const bad = M.check();
         if (bad.length)
             console.warn("Cat moves:", bad.join("; "));
+        for (const k in asleep)
+            root[k] = asleep[k];
     }
 
     Connections {
@@ -718,6 +725,8 @@ Item {
         PropertyAction { target: root; property: "flickO"; value: 1 }
     }
     // asleep at rest it breathes: a slow rise of the back, the head riding on it (owner's call: it costs a redraw while it runs)
+    readonly property var asleep: M.asleepFor(lk.marks) // curled up, its head as low as what it wears allows
+    readonly property var lying: ring > 0.5 ? asleep : M.rest // the pose its twitches go back to
     readonly property bool sleeping: alive && awake && visible && !busy && !petting && eyes === "shut" && !away && !Prefs.still
     property real breath: 0
     readonly property bool watching: alive && awake && visible && !busy && !petting && !isNaN(watch) && !away && !Prefs.still
@@ -750,8 +759,8 @@ Item {
             root.linear = false;
             root.curve = root.pose;
             if (r < 0.5) {
-                root.earL = left ? -22 : 0;
-                root.earR = left ? 0 : 22;
+                root.earL = left ? -22 : root.lying.earL;
+                root.earR = left ? root.lying.earR : 22;
                 twitchBack.twice = Math.random() < 0.35;
                 twitchBack.interval = 150;
             } else if (r < 0.8) {
@@ -761,8 +770,8 @@ Item {
                 twitchBack.interval = 420;
             } else {
                 root.dur = 700;
-                root.hr = (left ? -1 : 1) * (2 + Math.random() * 2);
-                root.hx = (left ? -0.3 : 0.3);
+                root.hr = root.lying.hr + (left ? -1 : 1) * (2 + Math.random() * 2);
+                root.hx = root.lying.hx + (left ? -0.3 : 0.3);
                 twitchBack.twice = false;
                 twitchBack.interval = 2600;
             }
@@ -777,11 +786,11 @@ Item {
                 return;
             const was = [root.earL, root.earR];
             root.dur = twice ? 90 : 300;
-            root.earL = 0;
-            root.earR = 0;
+            root.earL = root.lying.earL;
+            root.earR = root.lying.earR;
             root.flick = 0;
-            root.hr = 0;
-            root.hx = 0;
+            root.hr = root.lying.hr;
+            root.hx = root.lying.hx;
             if (twice) { // flick, flick
                 twice = false;
                 again.was = was;

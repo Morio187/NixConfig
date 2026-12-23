@@ -28,6 +28,11 @@ const rest = {
     wing: 0                                        // wings, for the skins that have them (Skins.js); up is negative
 };
 
+// the live cat asleep at rest: curled into a ring, nose to tail, over `rest` (CafeCat.settle; still pictures keep `rest`)
+const asleep = { ring: 1, feetO: 0, hx: 2.2, hy: 1.8, hr: 16, earL: -10, earR: 10 };
+// and it uncurls before a move, but for the ones it does lying where it is (`lies`)
+const wake = { d: 280, ring: 0, feetO: 1, hx: 0, hy: 0, hr: 0, earL: 0, earR: 0 };
+
 function R(n, steps) {
     let r = [];
     for (let i = 0; i < n; i++)
@@ -75,13 +80,13 @@ function flight(p, pts, s) {
 
 const moves = [
     // ---- asleep ----
-    { n: "snore bubble", s: [put("p1", "bubble", 1.4, 12.6, 0.2), { d: 280, p1o: 1, p1s: 0.6, sy: 1.04, h: 200 }, { d: 280, p1s: 0.4, sy: 1, h: 200 },
+    { lies: true, n: "snore bubble", s: [put("p1", "bubble", 1.4, 12.6, 0.2), { d: 280, p1o: 1, p1s: 0.6, sy: 1.04, h: 200 }, { d: 280, p1s: 0.4, sy: 1, h: 200 },
         { d: 280, p1s: 0.9, sy: 1.04, h: 200 }, { d: 280, p1s: 0.6, sy: 1, h: 200 }, { d: 280, p1s: 1.3, sy: 1.04, h: 300 },
         { d: 70, p1s: 1.8, p1o: 0, sy: 1 }, { eyes: "winkL", d: 0, h: 700 }, { eyes: "shut", d: 0, h: 200 }] },
-    { n: "Zzz", s: [put("p1", "z", 1, 9, 0.6), { d: 280, p1o: 1, p1x: -1, p1y: 7.5 }, { d: 280, p1x: -3, p1y: 6, p1s: 0.8 },
+    { lies: true, n: "Zzz", s: [put("p1", "z", 1, 9, 0.6), { d: 280, p1o: 1, p1x: -1, p1y: 7.5 }, { d: 280, p1x: -3, p1y: 6, p1s: 0.8 },
         put("p2", "z", 1, 9, 0.8), gone("p1", -5, 4), { d: 280, p2o: 1, p2x: -1, p2y: 7 }, { d: 280, p2x: -4, p2y: 5, p2s: 1 }, gone("p2", -7, 3)] },
-    { n: "deep sigh", s: [{ d: 650, sy: 1.08, sx: 0.98, h: 250 }, { d: 550, sy: 0.95, sx: 1.01 }, { d: 280, sy: 1, h: 400 }] },
-    { n: "shivers", when: c => c.cold, s: [{ d: 120, earL: -20, earR: 20, sx: 0.95 }].concat(R(8, [{ d: 70, rot: 1 }, { d: 70, rot: -1 }]), [{ d: 120, rot: 0, h: 800 }]) },
+    { lies: true, n: "deep sigh", s: [{ d: 650, sy: 1.08, sx: 0.98, h: 250 }, { d: 550, sy: 0.95, sx: 1.01 }, { d: 280, sy: 1, h: 400 }] },
+    { lies: true, n: "shivers", when: c => c.cold, s: [{ d: 120, earL: -20, earR: 20, sx: 0.95 }].concat(R(8, [{ d: 70, rot: 1 }, { d: 70, rot: -1 }]), [{ d: 120, rot: 0, h: 800 }]) },
     { n: "paw over its eyes", s: [{ d: 0, paw: 100, pawX: 4.5, pawY: -1, reach: 5.5 }, { d: 200, pawO: 1, h: 2800 }] },
     // ---- awake and watching ----
     { n: "slow blink", s: [{ eyes: "half", d: 0, h: 900 }, { eyes: "shut", d: 0, h: 700 }, { eyes: "half", d: 0, h: 800 }, { eyes: "shut", d: 0, h: 500 }, { eyes: "half", d: 0, h: 300 }].concat(heart("p1")) },
@@ -107,7 +112,7 @@ const moves = [
     { n: "loaf", s: [{ d: 450, feetO: 0, sx: 0.94, sy: 1.06, hy: -0.5, eyes: "half", h: 3500 }] },
     { n: "flops on its side", s: [{ d: 160, sy: 1.04, hy: -0.5 }, { d: 420, e: "in", side: 1, sy: 1, hr: -12, hx: -1.2, hy: 1.6, earL: -20, eyes: "half", h: 2500 }, { d: 380, side: 0, hr: 0, hx: 0, hy: 0, earL: 0 }] },
     { n: "circles, settles", s: [{ eyes: "open", d: 0 }].concat(R(2, [{ d: 200, face: -1 }, { d: 200, face: 1 }]), [{ d: 280, sy: 0.94, eyes: "half", h: 300 }, { d: 200, sy: 1 }, // and curls up, nose to tail
-        { d: 600, e: "in", ring: 1, feetO: 0, hx: 2.2, hy: 1.8, hr: 16, earL: -10, earR: 10, eyes: "shut", h: 3500 }, { d: 500, ring: 0, feetO: 1, hx: 0, hy: 0, hr: 0, earL: 0, earR: 0 }]) },
+        { d: 600, e: "in", ring: 1, feetO: 0, earL: -10, earR: 10, eyes: "shut", h: 300 }]) }, // then lays its head down and sleeps on (CafeCat.settle)
     { n: "reaches a paw out", s: [{ d: 0, paw: 70, reach: 8 }, { d: 200, pawO: 1, paw: 80, eyes: "half" }, { d: 280, paw: 88, pawX: -1, h: 700 }, { d: 200, paw: 75, pawX: 0 }] },
     { n: "downward cat", s: [{ eyes: "open", d: 600, stand: 1, by: -1.5, bow: 1, sx: 1.04, hy: 0.4, hx: -1, feet: -4, tailUp: 1, earL: -10, h: 1000 }] },
     { n: "sprawls", s: [{ d: 600, sx: 1.25, sy: 0.86, feet: -5, hx: -3, hy: 0.8, hr: -6, eyes: "happy", h: 3000 }] },
@@ -1327,6 +1332,17 @@ function markD(d, c, w, uv) { // w: the width it is stroked, 0 for none; uv: see
 
 // ---- the head: 13 x 13 of its own pixels, where the skins' faces, hats and collars are drawn, worn at headK ----
 const headK = 0.8;
+// the live cat asleep (`asleep`) for a look: the head lies only as low as what hangs from it (a scarf's ends, a bell) still clears the floor
+function asleepFor(marks) {
+    const c = trunk(0, 0, 0, 0, 0, 1, 1, 1, 0), h = headAt(c);
+    let low = -1e9;
+    for (const k of ["head", "top", "behind"])
+        for (const m of (marks && marks[k]) || [])
+            for (const q of pieces(m.d))
+                for (const p of q.p) // a curve stays inside its control points
+                    low = Math.max(low, turn(p, [6.5, 10], asleep.hr)[1] + (m.s ? (m.w || 0) / 2 : 0));
+    return Object.assign({}, asleep, { hy: Math.min(asleep.hy, c.floor - h[1] - low * headK) });
+}
 function headAt(c) {
     return [1.3 - 0.4 * c.sf + 1.6 * c.sit, 4.4 + (c.floor - 16) * (1 - c.sf) - 1.3 * c.sf - 4.6 * c.sit];
 }
