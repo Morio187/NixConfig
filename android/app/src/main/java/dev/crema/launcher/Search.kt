@@ -177,13 +177,15 @@ object Search {
     // the search field's Voice and Lens buttons, each opening the installed app that does it (as the Pixel's drawer);
     // no button where nothing answers. Lens: the Google app's own link, as other launchers open it
     private const val GOOGLE = "com.google.android.googlequicksearchbox"
-    // the Google app's voice search where it has one, as the Pixel's mic; else any (the Pixel 2026-12-23: Google and Alexa both answer, a chooser)
+    // the Google app's voice entry where it has one, as the Pixel's mic; else any voice search (the Pixel 2026-12-23: Google
+    // and Alexa both answer that, a chooser, and Google's own web search screen closes itself at once)
     private fun voiceIntent(ctx: Context): Intent {
         val any = Intent(android.speech.RecognizerIntent.ACTION_WEB_SEARCH).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        val google = Intent(any).setPackage(GOOGLE)
+        val google = Intent("android.intent.action.VOICE_ASSIST").setPackage(GOOGLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return if (ctx.packageManager.resolveActivity(google, 0) != null) google else any
     }
-    private val lensIntent get() = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("googleapp://lens")).setPackage(GOOGLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    // without lens_data the link opens and closes itself at once (the Pixel 2026-12-23)
+    private val lensIntent get() = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("googleapp://lens?lens_data=KAw")).setPackage(GOOGLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     fun canVoice(ctx: Context) = ctx.packageManager.resolveActivity(voiceIntent(ctx), 0) != null
     fun canLens(ctx: Context) = ctx.packageManager.resolveActivity(lensIntent, 0) != null // on the Pixel: the Google app's LensDeeplink
     fun voice(ctx: Context) = tryOpen(ctx, "Voice search isn't available") { ctx.startActivity(voiceIntent(ctx)) }
