@@ -48,11 +48,17 @@ object HomePrefs {
     fun hide(ctx: Context, key: String, on: Boolean) = prefs(ctx).edit().putStringSet("hidden", if (on) hidden(ctx) + key else hidden(ctx) - key).apply()
     fun rotates(ctx: Context) = prefs(ctx).getBoolean("rotate", false)
     // home stands upright unless rotation is allowed, as on the Pixel Launcher (off by default)
+    // a swipe down on home: "shade" (the notifications, as the Pixel's default) or "search" (the drawer, its search ready)
+    fun swipeDown(ctx: Context) = prefs(ctx).getString("swipeDown", "shade")!!
     fun orientation(ctx: Context) = if (rotates(ctx)) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
     // read at each lift, not kept: nothing on home is lifted while on; a hold still shows the menu
     fun locked(ctx: Context) = prefs(ctx).getBoolean("locked", false)
-    // a new install joins the last app page only when asked (off by default)
+    // a new install joins the last app page unless turned off
     fun addsNew(ctx: Context) = prefs(ctx).getBoolean("addNew", true) // on, as the Pixel's and as crema always did
+    // double tap on home to sleep (Sleep.kt), off by default. Snapshot state: home's tap detector is keyed on it
+    private var sleepState: androidx.compose.runtime.MutableState<Boolean>? = null
+    fun sleeps(ctx: Context) = (sleepState ?: mutableStateOf(prefs(ctx).getBoolean("doubleTapSleep", false)).also { sleepState = it }).value
+    fun sleep(ctx: Context, on: Boolean) { sleeps(ctx); sleepState!!.value = on; prefs(ctx).edit().putBoolean("doubleTapSleep", on).apply() }
 }
 
 // how app tiles are drawn everywhere (Tile, TileLabel): size, plate shape, names on or off, one line or two. Snapshot
@@ -216,6 +222,25 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             }
         }
         item { row("App pages", "Order, add or delete them", tag = "app-pages", i = 4, n = 5, nav = true, onClick = { pagesList = true }) }
+        item { header("Gestures") }
+        item {
+            var down by remember { mutableStateOf(HomePrefs.swipeDown(ctx)) }
+            row("Swipe down opens", "Two fingers: quick settings", i = 0, n = 2) {
+                chips(listOf("shade" to "Notifications", "search" to "Search"), down, "swipe-down") {
+                    down = it; ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("swipeDown", it).apply() }
+            }
+        }
+        item {
+            // locking needs crema's accessibility service, which only the system's settings turn on: the row says why and goes there
+            var live by remember { mutableStateOf(SleepService.on(ctx)) }
+            androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { live = SleepService.on(ctx) }
+            val sleep = HomePrefs.sleeps(ctx)
+            row("Double tap to sleep", if (sleep && !live) "Needs crema's accessibility service: Android lets a home screen lock the phone only that way, and fingerprint unlock keeps working. It reads nothing on screen"
+                else "Double tap an empty spot to lock the screen", tag = "sleep-row", i = 1, n = 2, onClick = if (sleep && !live) { { SleepService.ask(ctx) } } else null) {
+                Switch(sleep, { Haptics.toggle(feel, it); HomePrefs.sleep(ctx, it); if (it && !live) SleepService.ask(ctx) },
+                    colors = switchColors, modifier = Modifier.testTag("sleep"))
+            }
+        }
         item { header("Icons") }
         item {
             val ip = IconPrefs.of(ctx)

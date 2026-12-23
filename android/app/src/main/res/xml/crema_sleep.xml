@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- double tap to sleep: no event types and no window content, only the lock action (Sleep.kt) -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/sleep_description"
+    android:summary="@string/sleep_summary"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRetrieveWindowContent="false"
+    android:isAccessibilityTool="false" />

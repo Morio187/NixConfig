@@ -27,6 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -82,11 +84,13 @@ fun AppMenu(open: Boolean, app: LauncherActivityInfo, apps: LauncherApps, look: 
     androidx.compose.foundation.layout.Column(Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max)
         .background(p.raised, RoundedCornerShape((10 * look.world.round).dp))
         .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), RoundedCornerShape((10 * look.world.round).dp)).padding(vertical = 6.dp)) {
+        val view = androidx.compose.ui.platform.LocalView.current // the popup's own: the rows' bounds are in its pixels
         for (s in shortcuts) {
-            // a tap opens it; a hold pins it on home (Shortcuts.kt), with the feel of a drop
+            // a tap opens it out of its row (openFrom); a hold pins it on home (Shortcuts.kt), with the feel of a drop
             val feel = androidx.compose.ui.platform.LocalHapticFeedback.current
-            Row(Modifier.fillMaxWidth().height(48.dp).combinedClickable(
-                    onClick = { close(); tryOpen(ctx, "Shortcut isn't available") { apps.startShortcut(s, null, null) } },
+            val at = remember { arrayOf(androidx.compose.ui.geometry.Rect.Zero) }
+            Row(Modifier.fillMaxWidth().height(48.dp).onGloballyPositioned { at[0] = it.boundsInRoot() }.combinedClickable(
+                    onClick = { close(); tryOpen(ctx, "Shortcut isn't available") { val (b, o) = openFrom(view, at[0]); apps.startShortcut(s, b, o) } },
                     onLongClick = { Haptics.play(feel, androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm, "pin"); close(); Shortcuts.add(ctx, s) })
                 .padding(horizontal = 12.dp).testTag("shortcut-" + s.id), verticalAlignment = Alignment.CenterVertically) {
                 val icon = remember(s) { apps.getShortcutIconDrawable(s, 0)?.toBitmap(72, 72)?.asImageBitmap() }

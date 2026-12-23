@@ -36,11 +36,15 @@ class DrawerMotion(private val scope: CoroutineScope) {
     var restedOpen by androidx.compose.runtime.mutableStateOf(false)
         private set
 
+    var onOpenPoint: () -> Unit = {} // the finger carried it past where a slow release opens it (a feel, in HomeActivity)
+
     fun dragBy(dyPx: Float) { // finger moved by dy (down is positive)
         settling?.cancel()
         restedOpen = false
         if (dyPx != 0f) closing = dyPx > 0
+        val was = progress
         progress = (progress - dyPx / height).coerceIn(0f, 1f)
+        if (opens(was, progress)) onOpenPoint()
     }
 
     fun shut() { settling?.cancel(); restedOpen = false; closing = true; progress = 0f } // at once: home left for an app, as the Pixel's rest state
@@ -82,18 +86,40 @@ class DrawerMotion(private val scope: CoroutineScope) {
     companion object {
         const val FLING = 1000f // px/s, about where the Pixel Launcher takes a flick as a decision
         const val OPEN_AT = 0.35f // a slow drag a third of the way up means open
+        // on the way up only: the Pixel ticks once as the drawer commits, not again as it is pulled back
+        fun opens(from: Float, to: Float) = from <= OPEN_AT && to > OPEN_AT
     }
 }
 
 // swipe down on home: the notification shade, as the Pixel Launcher opens it (StatusBarManager's own call, allowed to
-// apps holding EXPAND_STATUS_BAR; quietly nothing where a phone refuses it)
-fun expandShade(ctx: Context) {
+// apps holding EXPAND_STATUS_BAR; quietly nothing where a phone refuses it). "expandSettingsPanel": quick settings
+fun expandShade(ctx: Context, panel: String = "expandNotificationsPanel") {
     try {
         val sb = ctx.getSystemService("statusbar")
-        sb.javaClass.getMethod("expandNotificationsPanel").invoke(sb)
+        sb.javaClass.getMethod(panel).invoke(sb)
     } catch (e: Exception) {
         android.util.Log.w("crema", "shade", e)
     }
+}
+
+// a swipe down on home: two fingers, quick settings; one, the shade or the drawer with its search (it raises the
+// keyboard once at rest, DrawerMotion.restedOpen), as Home settings' "Swipe down opens" has it
+fun pullDown(ctx: Context, drawer: DrawerMotion, fingers: Int) = when {
+    fingers > 1 -> expandShade(ctx, "expandSettingsPanel")
+    HomePrefs.swipeDown(ctx) == "search" -> drawer.to(1f)
+    else -> expandShade(ctx)
+}
+
+// an app opens out of its tapped icon: the system's scale-up from the icon's bounds, the open motion Android 16 still
+// lets a launcher that isn't the system's ask for (short: about 200 ms). The way back is not ours: going home, back or
+// the swipe, the system runs its own close (the launcher's remote transitions need signature permissions), so none is faked.
+// `inView`: the icon in the view's own pixels (boundsInRoot); returns the icon on screen (the app's sourceBounds) and the options
+fun openFrom(view: android.view.View, inView: androidx.compose.ui.geometry.Rect): Pair<android.graphics.Rect, android.os.Bundle> {
+    val r = android.graphics.Rect(kotlin.math.round(inView.left).toInt(), kotlin.math.round(inView.top).toInt(), kotlin.math.round(inView.right).toInt(), kotlin.math.round(inView.bottom).toInt())
+    val opts = android.app.ActivityOptions.makeScaleUpAnimation(view, r.left, r.top, r.width(), r.height()).toBundle()
+    val at = IntArray(2).also { view.getLocationOnScreen(it) }
+    r.offset(at[0], at[1])
+    return r to opts
 }
 
 // whether a release after a home drag was a swipe down to the shade rather than a slip of the finger
@@ -101,7 +127,7 @@ fun isPullDown(totalDy: Float, velocity: Float) = totalDy > 60f && (velocity > 3
 
 // home's vertical swipes, seen in the Initial pass so children never take them first. Only while the drawer is shut:
 // once open, its own list (DrawerMotion.nested) moves it
-suspend fun androidx.compose.ui.input.pointer.PointerInputScope.homeSwipes(drawer: DrawerMotion, carrying: () -> Boolean, covered: () -> Boolean, onShade: () -> Unit) {
+suspend fun androidx.compose.ui.input.pointer.PointerInputScope.homeSwipes(drawer: DrawerMotion, carrying: () -> Boolean, covered: () -> Boolean, onShade: (fingers: Int) -> Unit) {
     val pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = pass)
@@ -111,15 +137,18 @@ suspend fun androidx.compose.ui.input.pointer.PointerInputScope.homeSwipes(drawe
         var total = Offset.Zero
         var dragging = false
         var moving = 0f // the velocity through the moves: the lift itself often lands on the last move's spot later, reading 0
+        var fingers = 1 // the most down at once: two on a swipe down mean quick settings
         while (true) {
-            val c = awaitPointerEvent(pass).changes.firstOrNull { it.id == down.id } ?: break
+            val e = awaitPointerEvent(pass)
+            fingers = maxOf(fingers, e.changes.count { it.pressed })
+            val c = e.changes.firstOrNull { it.id == down.id } ?: break
             if (carrying()) { if (dragging) drawer.settle(0f); break } // an app is being carried: the finger is the drag's now
             if (!dragging && c.uptimeMillis - down.uptimeMillis > viewConfiguration.longPressTimeoutMillis) break // a hold, not a swipe
             vt.addPosition(c.uptimeMillis, c.position)
             if (!c.pressed) {
                 if (dragging) {
                     val vy = vt.calculateVelocity().y.takeIf { it != 0f } ?: moving
-                    if (drawer.progress == 0f && isPullDown(total.y, vy)) onShade() else drawer.settle(vy)
+                    if (drawer.progress == 0f && isPullDown(total.y, vy)) onShade(fingers) else drawer.settle(vy)
                 }
                 break
             }

@@ -108,9 +108,22 @@ class InteractionTest {
         rule.waitForIdle()
         assertTrue("drawer opened", drawerOpen())
         if (canScroll("drawer-grid")) scrolls("drawer-grid")
+        // scrolls() only brings the list back part way (its fling's length varies): a pull down mid-list scrolls it, as on the Pixel
+        node("drawer-grid").performScrollToIndex(0); rule.waitForIdle()
         node("drawer-grid").performTouchInput { swipeDown(startY = top + 20f, endY = bottom * 0.9f, durationMillis = 200) }
         rule.waitForIdle()
         assertTrue("drawer closed from the top", !drawerOpen())
+    }
+
+    // a search typed, the drawer shut on home (no app opened): it opens again with its search empty, as on the Pixel
+    @Test fun drawerSearchIsEmptyAfterAClose() {
+        openDrawer()
+        node("drawer-search").performTextInput("clock"); rule.waitForIdle()
+        node("drawer-search").performTouchInput { swipeDown(startY = centerY, endY = centerY + 900f, durationMillis = 200) }
+        rule.waitForIdle()
+        assertTrue("drawer closed", !drawerOpen())
+        openDrawer()
+        assertEquals("search emptied", "", node("drawer-search").fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
     }
 
     // group B 10: a pull down on the drawer's header (the search field, above its list) closes it, as on the Pixel

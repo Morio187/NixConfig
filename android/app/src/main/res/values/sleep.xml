@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sleep_label">crema double tap to sleep</string>
+    <string name="sleep_summary">Double tap an empty spot of home to lock the screen</string>
+    <string name="sleep_description">crema uses this only to lock the screen when you double tap an empty spot of home. Android lets a home screen lock the phone this way and keep fingerprint unlock working. It reads nothing on the screen and sees no events.</string>
+</resources>

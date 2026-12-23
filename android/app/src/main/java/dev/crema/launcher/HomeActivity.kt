@@ -64,6 +64,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -308,6 +309,7 @@ fun Home(apps: LauncherApps) {
     val scope0 = androidx.compose.runtime.rememberCoroutineScope()
     val drawer = remember { DrawerMotion(scope0) }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    drawer.onOpenPoint = { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureThresholdActivate, "drawer") }
     var picker by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var homeMenu by remember { mutableStateOf(false) }
     var menuAt by remember { mutableStateOf(androidx.compose.ui.unit.IntOffset.Zero) } // where home was long-pressed
@@ -476,8 +478,10 @@ fun Home(apps: LauncherApps) {
             .onSizeChanged { drawer.height = it.height.toFloat() }
             // up: the drawer follows the finger; down: the notification shade. Watched before the children (the pager,
             // the icons) and claimed once clearly vertical, so a swipe works from anywhere on home, over icons too
-            .pointerInput(Unit) { homeSwipes(drawer, carrying = { drag.dragging }, covered = { covered() }, onShade = { expandShade(ctx) }) }
-            .pointerInput(Unit) { detectTapGestures(onTap = { editingWidget = null }, onLongPress = {
+            .pointerInput(Unit) { homeSwipes(drawer, carrying = { drag.dragging }, covered = { covered() }, onShade = { pullDown(ctx, drawer, it) }) }
+            // double tap to sleep (Home settings, Sleep.kt): only while on, as a double-tap detector holds back every single tap
+            .pointerInput(HomePrefs.sleeps(ctx)) { detectTapGestures(onTap = { editingWidget = null }, onDoubleTap = if (HomePrefs.sleeps(ctx)) { at ->
+                if (!covered() && !drawer.open && drag.targets.none { (n, r) -> n.startsWith("widget:") && r.contains(at) }) SleepService.lock() } else null, onLongPress = {
                 // under a widget the hold is the widget's own (its frame), not home's menu
                 if (covered() || drag.targets.any { (n, r) -> n.startsWith("widget:") && r.contains(it) }) return@detectTapGestures; Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold")
                 menuAt = androidx.compose.ui.unit.IntOffset(it.x.toInt(), it.y.toInt()); homeMenu = true }) },
@@ -534,7 +538,7 @@ fun Home(apps: LauncherApps) {
                     drag.dragging && drag.key != e && Folder.of(drag.key!!) == null && Shortcuts.of(drag.key!!) == null && Shortcuts.of(e) == null && drag.targets["home:$target|$e"]?.contains(drag.finger) == true } }
                 Box(Modifier.testTag(target).onGloballyPositioned { val r = it.boundsInWindow(); drag.targets["home:$target|$e"] = r.deflate(r.width * 0.2f); drag.targets[target] = r }) {
                     if (f != null) FolderTile(f, f.keys.mapNotNull(app), look, cp, drag, dragKey = e, source = source, target = joins, onWall = source.startsWith("cell:"),
-                        onRemove = { Undo.removing(ctx) { replace(e, emptyList(), source) } }) { openFolder = e }
+                        onRemove = { Undo.removing(ctx) { replace(e, emptyList(), source) } }) { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.ContextClick, "folder"); openFolder = e }
                     else app(e)?.let { a ->
                         Tile(a, apps, look, cp, label = true, pinned = true, drag = drag, dragKey = e, source = source, target = joins, onWall = source.startsWith("cell:"),
                             extra = folders.map { "Add to folder “${it.name}”" to { intoFolder(e, source, a, it) } } + ("New folder" to { intoFolder(e, source, a, null) })) { Undo.removing(ctx) { replace(e, emptyList(), source) } }
@@ -840,6 +844,8 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
     val moving = androidx.compose.runtime.rememberUpdatedState(LocalMoving.current)
     val toWindow = remember { ToWindow() }
     val origin = remember { arrayOf(androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Offset.Zero) } // where the tile and its plate sit: written every layout, read only by its gesture
+    val plate = remember { arrayOf(androidx.compose.ui.geometry.Rect.Zero) } // the plate in the view's pixels: the app opens out of it (openFrom)
+    val view = androidx.compose.ui.platform.LocalView.current
     Column(
         Modifier.onGloballyPositioned { toWindow.at = it }
             // tap opens; hold shows the menu with a haptic; hold and move carries it (DragDrop.kt), as the Pixel Launcher does
@@ -850,7 +856,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
                     tileGesture(
                         // while another app is carried, a tap takes this one along (the Pixel's stack), never opens it
                         onTap = { val a = now.value; val s = cut.value
-                            if (drag != null && drag.dragging) { if (drag.add(dragKey, source)) Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick, "stack") } else tryOpen(ctx, if (s != null) "Shortcut isn't available" else "App isn't available") { if (s != null) apps.startShortcut(s, null, null) else apps.startMainActivity(a.componentName, a.user, null, null) } },
+                            if (drag != null && drag.dragging) { if (drag.add(dragKey, source)) Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick, "stack") } else tryOpen(ctx, if (s != null) "Shortcut isn't available" else "App isn't available") { val (b, o) = openFrom(view, plate[0]); if (s != null) apps.startShortcut(s, b, o) else apps.startMainActivity(a.componentName, a.user, b, o) } },
                         onHold = { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold"); menu = true },
                         onLift = { at -> if (drag != null && !HomePrefs.locked(ctx)) { menu = false; lifted.value(); drag.start(dragKey, source, at, at - origin[1]) } },
                         onCarry = { at -> drag?.move(at) },
@@ -863,7 +869,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
             .graphicsLayer { alpha = if (dragKey.isNotEmpty() && drag?.carries(dragKey) == true) 0.25f else 1f },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(side).onGloballyPositioned { origin[1] = it.positionInWindow() }.dropRing(target, p.accent, corner)
+        Box(Modifier.size(side).onGloballyPositioned { origin[1] = it.positionInWindow(); plate[0] = it.boundsInRoot() }.dropRing(target, p.accent, corner)
             .background(p.raised, RoundedCornerShape(corner))
             .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), RoundedCornerShape(corner)), contentAlignment = Alignment.Center) {
             if (g != null && (shortcut != null || LiveIcons.kind(ctx, app) == null)) Image(g, contentDescription = app.label.toString(), modifier = Modifier.size(30.dp * ip.scale),
@@ -918,7 +924,8 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     // it stays away until the next opening (the user, 2026-12-22)
     val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     var offered by remember { mutableStateOf(false) }
-    LaunchedEffect(motion.open) { if (!motion.open) offered = false }
+    // shut by any way (a swipe, back, home): its search starts empty next time, as on the Pixel; ON_STOP below covers an app opened
+    LaunchedEffect(motion.open) { if (!motion.open) { offered = false; q = "" } }
     LaunchedEffect(motion.restedOpen) {
         if (motion.restedOpen && !offered) { offered = true; runCatching { searchFocus.requestFocus() }; keyboard?.show() }
     }

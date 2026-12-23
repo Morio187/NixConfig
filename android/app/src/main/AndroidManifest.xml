@@ -129,5 +129,16 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/crema_widget_glance" />
         </receiver>
         <activity android:name=".ConfirmWidgetPin" android:exported="true" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar"><intent-filter><action android:name="android.content.pm.action.CONFIRM_PIN_APPWIDGET" /></intent-filter></activity>
+        <!-- double tap to sleep: only the system can bind it; it reads nothing, it only locks (Sleep.kt) -->
+        <service
+            android:name=".SleepService"
+            android:label="@string/sleep_label"
+            android:exported="false"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/crema_sleep" />
+        </service>
     </application>
 </manifest>
