@@ -24,24 +24,29 @@ Item {
     // chat or a music app is known by its own icon, and two chat apps on one drawn bubble could not be told apart
     readonly property bool tile: Glyphs.drawnKinds.includes(kind) && width >= 40 && Glyphs.has(Theme.world.glyphs, "app_" + kind)
     readonly property bool framed: tile || !!Theme.world.props // a world frames every app, drawn tile or not
-    readonly property var logo: tile ? null : Brands.of(name)
+    // the house's fresh brand drawings (no mascot faces, the two Nix apps) also in a look with a set of its own
+    readonly property var logo: tile ? null : Brands.of(name, !Theme.world.props || !!rule)
     readonly property int status: tile || logo ? Image.Ready : img.status
     // a tile takes the world's piece colour for that app; without pieces the glyph is drawn in the accent on the screen colour
     readonly property var pieces: Theme.world.pieces
     implicitWidth: img.implicitWidth
     implicitHeight: img.implicitHeight
-    // by the app's name, not its kind, so two chat apps on the same tile still differ in colour
-    readonly property color block: pieces.length ? pieces[[...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % pieces.length] : "transparent"
+    // by the app's name, not its kind, so two chat apps on the same tile still differ in colour; a look with a set of its
+    // own says which piece each kind of app takes (rule.piece: Great hall's house banners, Light cycle's one neon)
+    readonly property var rule: Glyphs.ruleOf(Theme.world.glyphs)
+    readonly property color block: !pieces.length ? "transparent" : rule?.piece ? pieces[rule.piece[kind] ?? rule.piece[""]]
+        : pieces[[...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % pieces.length]
+    readonly property bool full: !!rule?.fullApp // the app's icon at full size over its frame
 
     Image {
         id: img
         // inside a world's frame the icon shrinks to the frame's opening, but never under 74 % of the tile, where a
         // shipped icon stops reading at list size (a leaf or fish frame may then overlap its edge); bare, it fills the item
-        readonly property real inset: root.framed && !root.tile ? root.width * (1 - Math.max(frame.fit * 0.82, 0.74)) / 2 : 0
+        readonly property real inset: root.framed && !root.tile && !root.full ? root.width * (1 - Math.max(frame.fit * 0.82, 0.74)) / 2 : 0
         anchors.fill: parent
         anchors.margins: inset
-        anchors.topMargin: inset + root.height * frame.lower
-        anchors.bottomMargin: inset - root.height * frame.lower
+        anchors.topMargin: inset + (root.full ? 0 : root.height * frame.lower)
+        anchors.bottomMargin: inset - (root.full ? 0 : root.height * frame.lower)
         z: 1
         visible: !root.tile && !root.logo
         fillMode: Image.PreserveAspectFit

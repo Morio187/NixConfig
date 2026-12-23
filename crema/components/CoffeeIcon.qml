@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import qs.theme
 import "../theme/glyphs/Glyphs.js" as Glyphs
+import "../theme/glyphs/House.js" as House
 
 // Authored coffee icons on a 24px grid, 2px rounded strokes to sit with Material Symbols Rounded.
 // filled: body is filled with `color` and the detail line is cut out in `cutColor`.
@@ -46,12 +47,33 @@ Item {
             line: "M9 8h6M9 12h6M9 16h3"
         }
     })
-    readonly property var p: paths[name] ?? paths.bean
+    // the house's simpler drawings at small sizes (House.rule.smallAt): a fatter bean with a heavier crease, the cup
+    // without its saucer, one wisp of steam
+    readonly property var small: ({
+        bean: {
+            body: "M12 3C7.6 3 4.5 7 4.5 12s3.1 9 7.5 9 7.5-4 7.5-9-3.1-9-7.5-9Z",
+            line: "M13 3.6C10.8 6.4 10.6 9 12 12s1.2 5.6-1 8.4"
+        },
+        cup: {
+            body: "M4 7h13v6a6.5 6.5 0 0 1-6.5 6.5A6.5 6.5 0 0 1 4 13Z",
+            line: "M17 9h1.2a2.9 2.9 0 0 1 0 5.8H16.6"
+        },
+        cupHot: {
+            body: "M4 10h13v4a5.5 5.5 0 0 1-5.5 5.5h-2A5.5 5.5 0 0 1 4 14Z",
+            line: "M17 11.5h1.2a2.7 2.7 0 0 1 0 5.4H16.6M10.5 2c-1.5 1.1-1.5 2.2 0 3.3s1.5 2.2 0 3.2"
+        }
+    })
+    readonly property bool house: !Theme.world.props
+    readonly property bool tiny: house && size <= House.rule.smallAt && !!small[name]
+    readonly property var p: tiny ? small[name] : paths[name === "micOn" ? "cupHot" : name] ?? paths.bean
     // A world swaps the coffee for its own things: the bean for its money, the cup for its emblem, the hot cup for its
     // tool; the lidded cup (a muted mic), the to-go cup (headphones), the bell and the ticket for what they stand for.
+    // The house keeps its coffee, but a cup never stood for a microphone or headphones: those are the plain things,
+    // and a world whose own set draws them (Great hall, Light cycle) takes the house's choice too.
     property bool own: true // false keeps the coffee drawing in a world too (the café counter's own button)
-    readonly property string swap: !Theme.world.props || !own ? "" : ({ bean: Theme.world.props.money[2], cup: Theme.prop("emblem"), cupHot: Theme.prop("tool"),
-        cupLid: "mic_off", togo: "bluetooth_connected", bell: "notifications", ticket: "receipt_long" })[name] ?? ""
+    readonly property string swap: !own ? "" : house ? ({ cupLid: "mic_off", micOn: "mic", togo: "headphones" })[name] ?? ""
+        : ({ bean: Theme.world.props.money[2], cup: Theme.prop("emblem"), cupHot: Theme.prop("tool"), micOn: Glyphs.has(Theme.world.glyphs, "mic") ? "mic" : Theme.prop("tool"),
+        cupLid: "mic_off", togo: Glyphs.has(Theme.world.glyphs, "headphones") ? "headphones" : "bluetooth_connected", bell: "notifications", ticket: "receipt_long" })[name] ?? ""
     readonly property string glyph: swap || "cafe_" + name
     // a world draws its own prop (a smooth drawing), or the plain Material symbol for what the cup stood for
     readonly property bool pixel: Glyphs.has(Theme.world.glyphs, glyph)
@@ -91,7 +113,7 @@ Item {
 
         ShapePath {
             strokeColor: root.color
-            strokeWidth: 2
+            strokeWidth: root.house ? House.stroke(root.size) : 2
             fillColor: root.filled ? root.color : "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
@@ -99,7 +121,7 @@ Item {
         }
         ShapePath {
             strokeColor: root.filled ? root.cutColor : root.color
-            strokeWidth: root.filled ? 1.6 : 2
+            strokeWidth: root.filled ? 1.6 : root.house ? House.stroke(root.size) : 2
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin

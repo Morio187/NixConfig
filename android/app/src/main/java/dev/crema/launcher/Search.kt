@@ -258,7 +258,7 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<Str
     else if (!Search.canReadContacts(ctx)) group(null, listOf(Hit("ask-contacts", "Search your contacts too", "crema reads them on the phone only", { Person(ink) }, act = askContacts)))
     if (events.isNotEmpty()) group("Calendar", events.mapIndexed { i, (title, at, open) ->
         Hit("event-$i", title, at, { CalendarMark(ink) }) { tryOpen(ctx, "No calendar app") { ctx.startActivity(open) } } })
-    group("Web", listOfNotNull(Hit("web", "Search the web for “${q.trim()}”", null, { Globe(ink) }) { Search.web(ctx, q.trim()) },
+    group("Web", listOfNotNull(Hit("web", "Search the web for “${q.trim()}”", null, { if (look.world.house) HouseGlyph("travel_explore", ink, 22.dp) else Globe(ink) }) { Search.web(ctx, q.trim()) },
         store?.let { pkg -> Hit("store", "Search apps for “${q.trim()}”", "In the app store", { SettingsMark(ink, pkg) }) { Search.storeSearch(ctx, q.trim(), pkg) } }))
 }
 

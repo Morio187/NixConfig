@@ -101,8 +101,12 @@ for (const l of looks) {
     l.world.pips = l.world.pip === "prop" ? pr.pip.map(painted) : [];
     // page 1 is the counter's place on the bar, left of the workspaces: its cup, or the world's own counter prop
     l.world.counter = pr ? painted(pr.counter ?? pr.emblem) : [];
+    l.world.house = !w.props; // the house's own icons (house-glyphs.json): the house and the café looks that only recolour it, as MIcon.qml
 }
 const markers = { bean: pathOf("bean"), cup: pathOf("cup"), cells };
+// the house look's own icons (crema/theme/glyphs/House.js): its rule, Material swaps and drawings, for HouseGlyphs.kt
+const H = new Function(strip("theme/glyphs/House.js") + "; return { rule, swap, drawings };")();
+fs.writeFileSync(path.join(__dirname, "../app/src/main/assets/house-glyphs.json"), JSON.stringify(H));
 // each look's system colours (seed and Android theme style), from MonetTable's search: tools/monet.json
 const monetFile = path.join(__dirname, "monet.json");
 if (fs.existsSync(monetFile)) { const monet = JSON.parse(fs.readFileSync(monetFile, "utf8"));

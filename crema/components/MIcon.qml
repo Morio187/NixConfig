@@ -1,6 +1,7 @@
 import QtQuick
 import qs.theme
 import "../theme/glyphs/Glyphs.js" as Glyphs
+import "../theme/glyphs/House.js" as House
 
 // Material Symbols Rounded glyph for generic icons (wifi, volume, power...).
 // Coffee objects use CoffeeIcon instead.
@@ -13,17 +14,22 @@ Text {
     property real fill: 0
     property int size: 20
 
-    readonly property string glyph: Theme.icons[icon] ?? icon // a café theme may swap the glyph
-    // the world's set may draw the swapped glyph, or else the plain one
-    readonly property string drawn: Glyphs.has(Theme.world.glyphs, glyph) ? glyph : Glyphs.has(Theme.world.glyphs, icon) ? icon : ""
+    readonly property bool house: !Theme.world.props // the house look and the café themes that only recolour it
+    readonly property string glyph: Theme.icons[icon] ?? (house ? House.swap[icon] : undefined) ?? icon // a café theme may swap the glyph
+    // the house draws its own where a Material Symbol doesn't name its thing at 16 px (House.js)
+    readonly property bool own: house && !!House.of(glyph)
+    // the world's set may draw the plain name itself (a look's own set redraws what its swap got wrong), or the swapped one
+    readonly property string drawn: Glyphs.has(Theme.world.glyphs, icon) ? icon : Glyphs.has(Theme.world.glyphs, glyph) ? glyph : ""
+    readonly property var rule: Glyphs.ruleOf(Theme.world.glyphs) // a look's own set also picks its Material Symbols style
     readonly property bool pixel: drawn !== ""
 
-    text: pixel ? "<font color=\"#00000000\">" + glyph + "</font>" : glyph
-    textFormat: pixel ? Text.StyledText : Text.PlainText
+    // hidden under a drawing, a Material glyph still sizes the row (a house drawing's name may be no Material glyph)
+    text: pixel || own ? "<font color=\"#00000000\">" + (own ? "circle" : glyph) + "</font>" : glyph
+    textFormat: pixel || own ? Text.StyledText : Text.PlainText
     color: Theme.c.ink
-    font.family: Theme.symbols
+    font.family: rule?.font ?? Theme.symbols
     font.pixelSize: size
-    font.variableAxes: ({ "FILL": fill, "wght": 400, "opsz": size, "GRAD": 0 })
+    font.variableAxes: ({ "FILL": fill, "wght": rule?.weight ?? 400, "opsz": size, "GRAD": 0 })
     renderType: Text.QtRendering
 
     Behavior on color { CAnim {} }
@@ -38,6 +44,16 @@ Text {
             set: at
             name: Glyphs.has(at, root.drawn) ? root.drawn : root.glyph
             cell: root.size / 10
+            color: root.color
+        }
+    }
+    Loader {
+        active: root.own
+        x: Math.round((root.width - width) / 2)
+        y: Math.round((root.height - height) / 2)
+        sourceComponent: HouseGlyph {
+            name: root.glyph
+            size: root.size
             color: root.color
         }
     }

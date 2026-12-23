@@ -59,17 +59,44 @@ var alias = { "brave-browser": "com.brave.Browser", "com.anthropic.claude": "cla
     "jetbrains-clion": "clion", "jetbrains-idea": "intellij-idea", "jetbrains-pycharm": "pycharm", "jetbrains-rider": "rider",
     "orca-slicer": "OrcaSlicer", "xournalpp": "com.github.xournalpp.xournalpp", "rnote": "com.github.flxzt.rnote",
     "missioncenter": "io.missioncenter.MissionCenter", "easyeffects": "com.github.wwmm.easyeffects", "planify": "io.github.alainm23.planify" };
+// The house look's own drawings where the review found the logo drawing unreadable at 16 px or too close to a
+// character (Firefox a blob, now a plain globe in its orange, no fox; GIMP a face, GitHub Desktop a cat blob), and crema's two Nix apps, whose icon files are
+// missing. Drawn fresh in the app's colours, not traced: the other looks keep the drawings above.
+var house = {
+    "firefox": [["M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12Z", "#ff7139"],
+        ["M19 12a7 7 0 1 1-14 0a7 7 0 1 1 14 0ZM17.4 12a5.4 5.4 0 1 1-10.8 0a5.4 5.4 0 1 1 10.8 0Z", "#ffffff"],
+        ["M15 12a3 7 0 1 1-6 0a3 7 0 1 1 6 0ZM13.4 12a1.4 5.4 0 1 1-2.8 0a1.4 5.4 0 1 1 2.8 0Z", "#ffffff"],
+        ["M5.5 11.2h13v1.6h-13Z", "#ffffff"]],
+    "gimp": [["M6.5 2 H17.5 A4.5 4.5 0 0 1 22 6.5 V17.5 A4.5 4.5 0 0 1 17.5 22 H6.5 A4.5 4.5 0 0 1 2 17.5 V6.5 A4.5 4.5 0 0 1 6.5 2 Z", "#5c5543"],
+        ["M4.08 18.08L12.08 10.08L13.92 11.92L5.92 19.92Z", "#e8dcc6"],
+        ["M11.94 9.94L13.94 7.94L16.06 10.06L14.06 12.06Z", "#a7a9ac"],
+        ["M13.94 7.94L16.06 10.06C18.5 8.5 19.8 6.2 20 4C17.8 4.2 15.5 5.5 13.94 7.94Z", "#f08a24"],
+        ["M15 18.2a2.6 1.9 0 1 0 5.2 0a2.6 1.9 0 1 0-5.2 0Z", "#f08a24"]],
+    "github-desktop": [["M6.5 2 H17.5 A4.5 4.5 0 0 1 22 6.5 V17.5 A4.5 4.5 0 0 1 17.5 22 H6.5 A4.5 4.5 0 0 1 2 17.5 V6.5 A4.5 4.5 0 0 1 6.5 2 Z", "#6e40c9"],
+        ["M7.1 6.5H8.9V17.5H7.1ZM15.1 9.5H16.9C16.9 13.6 12.6 13.4 8.9 15.6V13.5C12.2 11.8 15.1 12.2 15.1 9.5Z", "#ffffff"],
+        ["M10.3 6.5a2.3 2.3 0 1 1-4.6 0a2.3 2.3 0 1 1 4.6 0ZM10.3 17.5a2.3 2.3 0 1 1-4.6 0a2.3 2.3 0 1 1 4.6 0ZM18.3 8.5a2.3 2.3 0 1 1-4.6 0a2.3 2.3 0 1 1 4.6 0Z", "#ffffff"]],
+    "nix-settings": [["M6.5 2 H17.5 A4.5 4.5 0 0 1 22 6.5 V17.5 A4.5 4.5 0 0 1 17.5 22 H6.5 A4.5 4.5 0 0 1 2 17.5 V6.5 A4.5 4.5 0 0 1 6.5 2 Z", "#5277c3"], ["M17.47 10.8L19.32 10.9L19.32 13.1L17.47 13.2L16.72 15.02L17.95 16.4L16.4 17.95L15.02 16.72L13.2 17.47L13.1 19.32L10.9 19.32L10.8 17.47L8.98 16.72L7.6 17.95L6.05 16.4L7.28 15.02L6.53 13.2L4.68 13.1L4.68 10.9L6.53 10.8L7.28 8.98L6.05 7.6L7.6 6.05L8.98 7.28L10.8 6.53L10.9 4.68L13.1 4.68L13.2 6.53L15.02 7.28L16.4 6.05L17.95 7.6L16.72 8.98ZM9.4 12a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0Z", "#ffffff"]],
+    "nix-shelf": [["M6.5 2 H17.5 A4.5 4.5 0 0 1 22 6.5 V17.5 A4.5 4.5 0 0 1 17.5 22 H6.5 A4.5 4.5 0 0 1 2 17.5 V6.5 A4.5 4.5 0 0 1 6.5 2 Z", "#2f5d9a"],
+        ["M5 5H6.8V19H5ZM17.2 5H19V19H17.2ZM5 11.1H19V12.9H5ZM5 17.2H19V19H5Z", "#a9d1f0"],
+        ["M7.6 6.4H10.6V11.1H7.6ZM11.6 8.6H13.6V11.1H11.6ZM11 13.8H16V17.2H11ZM8 15.2H10V17.2H8Z", "#ffffff"]]
+};
 var lower = null;
-function of(name) {
-    if (!name)
-        return null;
+// the drawing's id for an icon name, app id or window class (the lower-case name when no drawing knows it)
+function idOf(name) {
     if (logos[name])
-        return logos[name];
+        return name;
     if (!lower) {
         lower = {};
         for (var k in logos)
-            lower[k.toLowerCase()] = logos[k];
+            lower[k.toLowerCase()] = k;
     }
     var n = String(name).toLowerCase().replace(/\.desktop$/, "");
-    return lower[n] || (alias[n] && logos[alias[n]]) || null;
+    return lower[n] || (alias[n] && logos[alias[n]] ? alias[n] : n);
+}
+// inHouse: the house look, which has its own drawings for a few (house above)
+function of(name, inHouse) {
+    if (!name)
+        return null;
+    var id = idOf(name);
+    return (inHouse && house[id]) || logos[id] || null;
 }
