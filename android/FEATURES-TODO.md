@@ -76,7 +76,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] Brew timer, bar cup, live cup
 - [ ] Commute (BVG), Mensa menu, calendar page, coffee level
 - [x] Screen time (P: usage access) (Home settings → Apps → Screen time: today's total, the week as cups, today's apps; from Android's usage events, nothing kept)
-- [ ] Night light by the hour (waits on the user: it would write the system's own Night Light schedule)
+- [x] Night light: Home settings → Screen → Night light opens Android's own page and schedule; crema sets nothing (the user's choice; the laptop runs its own 21:00–07:00)
 - [x] Wallpaper follows the day: a wash on home, as the laptop's, off unless turned on
 - [x] Battery-saving rest: the moving wallpaper holds its still on battery saver and under 20 % (LiveWall)
 - [ ] crema's volume and brightness sheet inside home (P for brightness), quick toggles that Android lets apps change, panels for the rest

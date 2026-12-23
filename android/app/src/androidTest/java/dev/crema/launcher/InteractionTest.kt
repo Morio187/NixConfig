@@ -435,6 +435,26 @@ class InteractionTest {
         }
     }
 
+    // Home settings → Night light: Android's own page opens (crema sets nothing), and Back comes home to Home settings
+    @Test fun nightLightOpensAndroidsPage() {
+        val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        homeMenu("Home settings")
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        if (android.content.Intent(android.provider.Settings.ACTION_NIGHT_DISPLAY_SETTINGS).resolveActivity(ctx.packageManager) == null) {
+            // a phone (or emulator) without the page: no row that would lead nowhere
+            node("settings").performScrollToNode(hasTestTag("uninstall-apps"))
+            assertTrue("no night light row", rule.onAllNodesWithTag("night-light", true).fetchSemanticsNodes().isEmpty())
+            return
+        }
+        node("settings").performScrollToNode(hasTestTag("night-light"))
+        node("night-light").performClick()
+        assertTrue("Android's settings in front", d.wait(androidx.test.uiautomator.Until.hasObject(androidx.test.uiautomator.By.pkg("com.android.settings").depth(0)), 8000))
+        assertTrue("its Night Light page", d.hasObject(androidx.test.uiautomator.By.textContains("Night Light")))
+        d.pressBack()
+        rule.waitUntil(8000) { rule.onAllNodesWithTag("night-light", true).fetchSemanticsNodes().isNotEmpty() }
+        node("night-light").assertIsDisplayed()
+    }
+
     @Test fun widgetHoldFramesItAndHandlesResizeByCells() {
         val id = placeWidget()
         node("widget-$id").performTouchInput { longClick(center) }

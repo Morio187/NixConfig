@@ -71,6 +71,7 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Hidden apps | not built | |
 | Uninstall, app info from long-press | seen (emu) | |
 | Uninstall several apps, with install date and size | built | Home settings → Apps → Uninstall apps; one system dialog at a time; an uninstalled app also leaves home (`uninstallAppsAsksOneAtATime`) |
+| Night light | built | the laptop warms its screen itself, 21:00–07:00 (gammastep); the phone uses Android's own Night Light and its schedule: Home settings → Screen → Night light opens that page, crema sets nothing (`nightLightOpensAndroidsPage`) |
 
 ## System integration
 

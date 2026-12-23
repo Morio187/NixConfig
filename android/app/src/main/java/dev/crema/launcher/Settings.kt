@@ -195,6 +195,8 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                 modifier = Modifier.testTag("$tag-$v").background(if (v == picked) p.accent else p.sunken, shape).clickable { onPick(v) }.padding(horizontal = 14.dp, vertical = 8.dp))
         }
     val switchColors = switchColors(p)
+    // Android's Night Light page, asked for once: null on a phone whose settings have none
+    val nightPage = remember { android.content.Intent(android.provider.Settings.ACTION_NIGHT_DISPLAY_SETTINGS).takeIf { it.resolveActivity(ctx.packageManager) != null } }
     // which page shows, read here once: read in the list's items, a flip would reach them before the list gets its state and
     // measure the main list against a short page, losing the user's place
     val showHidden = hiddenList; val showPages = pagesList; val showScreenTime = screenTimePage; val showUninstall = uninstallPage
@@ -490,6 +492,13 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                 onClick = { if (granted) screenTimePage = true else DrawerSort.askUsage(ctx) })
         }
         item { row("Uninstall apps", "Several at once, with their install dates and sizes", tag = "uninstall-apps", i = 3, n = 4, nav = true, onClick = { uninstallPage = true }) }
+        // night light is Android's own: crema opens its page (its warmth and schedule) and sets nothing itself. The laptop
+        // runs its own 21:00–07:00 warm screen; hidden on a phone whose settings have no such page
+        if (nightPage != null) {
+            item { header("Screen") }
+            item { row("Night light", "Android's warm screen and its schedule", tag = "night-light", nav = true,
+                onClick = { tryOpen(ctx, "Night light isn't available") { ctx.startActivity(nightPage) } }) }
+        }
         item { header("Laptop") }
         item { row(if (Sync.paired(ctx)) "Paired with the laptop" else "Pair with the laptop", "The look, the cat and the café, kept in step", nav = true, onClick = onPair) }
     }
