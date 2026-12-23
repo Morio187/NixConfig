@@ -223,4 +223,41 @@ class HomeKeyTest {
             scenario = ActivityScenario.launch(HomeActivity::class.java) // for stop()
         }
     }
+
+    // an app's shortcut shows in the drawer's search under the apps, with its app's name; a tap opens it
+    @Test fun aShortcutShowsInTheSearch() {
+        val la = ctx.getSystemService(LauncherApps::class.java)
+        val sm = ctx.getSystemService(android.content.pm.ShortcutManager::class.java)
+        val me = android.os.Process.myUserHandle()
+        try {
+            sh("cmd package set-home-activity dev.crema.launcher/.HomeActivity")
+            val until = System.currentTimeMillis() + 5000
+            while (!la.hasShortcutHostPermission() && System.currentTimeMillis() < until) Thread.sleep(100)
+            assertTrue("crema became home", la.hasShortcutHostPermission())
+            val mine = la.getActivityList(ctx.packageName, me).first()
+            sm.addDynamicShortcuts(listOf(android.content.pm.ShortcutInfo.Builder(ctx, "brewlog").setShortLabel("Brew log").setActivity(mine.componentName)
+                .setIntent(Intent(Intent.ACTION_MAIN).setClass(ctx, HomeActivity::class.java)).build()))
+            fun search() {
+                node("home").performTouchInput { swipeUp(startY = bottom * 0.85f, endY = top + height * 0.3f, durationMillis = 200) }
+                rule.waitForIdle()
+                node("drawer-search").performTextInput("brew lo")
+            }
+            // crema hidden from the drawer: its shortcut stays out of the search too
+            prefs.edit().putStringSet("hidden", setOf(mine.componentName.flattenToString() + "#" + mine.user.hashCode())).commit()
+            relaunch(); search()
+            rule.onAllNodesWithTag("drawer-search", true).onFirst().assertExists(); Thread.sleep(1500); rule.waitForIdle() // the shortcuts are read on IO: give them time
+            assertEquals(0, rule.onAllNodesWithTag("sc-${ctx.packageName}-brewlog", true).fetchSemanticsNodes().size)
+            prefs.edit().remove("hidden").commit()
+            relaunch(); search()
+            rule.waitUntil(5000) { rule.onAllNodesWithTag("sc-${ctx.packageName}-brewlog", true).fetchSemanticsNodes().isNotEmpty() }
+            rule.onNode(hasText(mine.label.toString()) and hasAnyAncestor(hasTestTag("sc-${ctx.packageName}-brewlog")), true).assertExists() // its app's name under it
+            node("sc-${ctx.packageName}-brewlog").performClick()
+            Thread.sleep(1000); rule.waitForIdle()
+            assertTrue("no crash noted", !ctx.getSharedPreferences("crema-guard", Context.MODE_PRIVATE).contains("crashAt"))
+        } finally {
+            prefs.edit().remove("hidden").commit()
+            sm.removeAllDynamicShortcuts()
+            sh("cmd package set-home-activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity")
+        }
+    }
 }

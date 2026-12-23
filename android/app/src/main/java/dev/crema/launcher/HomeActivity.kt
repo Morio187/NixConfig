@@ -964,6 +964,11 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     // home left with a search typed after it opened something (an app, a contact, a page, the web): it joins the recent searches
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { Search.keep(ctx, q); Search.opened = false; keyboard?.hide(); focus.clearFocus(); q = ""; motion.shut() }
     val store = remember { Search.store(ctx) } // the app store's package, looked up once a drawer, not each key
+    val read by androidx.compose.runtime.produceState(emptyList<android.content.pm.ShortcutInfo>(), motion.open) {
+        if (motion.open) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Search.shortcuts(ctx) } // anew each opening, off the main thread
+    }
+    // only the drawer's own apps' (a hidden app's stay out; package and user both, so a hidden work copy keeps the personal one's)
+    val shortcuts = remember(read, all) { read.filter { sc -> all.any { it.componentName.packageName == sc.`package` && it.user == sc.userHandle } } }
     // contacts are read only once the user allows it (the system's own dialog, from the row that asks)
     var canContacts by remember { mutableStateOf(Search.canReadContacts(ctx)) }
     val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { canContacts = it }
@@ -1063,7 +1068,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
                 NewDot(a, p)
                 }
             }
-            searchResults(ctx, q, people, look, p, radius, club?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, place?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, store) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
+            searchResults(ctx, q, people, look, p, radius, club?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, place?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, store, shortcuts, { sc -> all.firstOrNull { it.componentName.packageName == sc.`package` && it.user == sc.userHandle }?.label?.toString() }) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
         }
         }
         // the A-Z scroller on the right edge (Scroller.kt), for the whole list only: a search's hits are ranked, not A-Z

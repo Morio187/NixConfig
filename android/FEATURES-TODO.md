@@ -57,7 +57,8 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Recent searches (the last five that opened something, as chips under the drawer search; a tap types one again, Clear forgets them; kept on the phone only)
 - [x] Typo tolerance (from 4 letters, a word one wrong, missing, extra or swapped letter off; ranked after every exact hit)
 - [x] App store search for an app not installed (a row under the web search, the phone's store opening on its search)
-- [ ] App shortcuts in results, search by category
+- [x] App shortcuts in results (up to 4, by name, under the apps, each with its app's name; crema must be the home app)
+- [ ] Search by category
 - [ ] Search: contacts with call and message buttons (P), calendar events (P), files and photos (P), web suggestions (sends typed text to a search engine: ask the user first, off until then)
 - [ ] Voice search and Google Lens buttons, opening the installed apps
 - [ ] Private space tab, lock and unlock (Android's launcher role allows it; confirm)

@@ -24,3 +24,13 @@ class SearchRankTest {
         assertEquals(-1, Search.rank("chrome", "xyzzy"))
     }
 }
+
+class RankedTest {
+    @Test fun bestFirstTiesInOrderCapped() {
+        val names = listOf("New tab", "Brew log", "Log in", "Brew timer")
+        assertEquals(listOf("Brew log", "Brew timer"), Search.ranked(names, { it }, "brew", 4))
+        assertEquals(listOf("Log in", "Brew log"), Search.ranked(names, { it }, "log", 4))
+        assertEquals(listOf("Log in"), Search.ranked(names, { it }, "log", 1))
+        assertEquals(emptyList<String>(), Search.ranked(names, { it }, "l", 4)) // one letter: no shortcuts yet
+    }
+}

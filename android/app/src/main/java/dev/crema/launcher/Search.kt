@@ -80,6 +80,20 @@ object Search {
     fun forget(ctx: Context) = prefs(ctx).edit().remove("recentSearches").apply()
     internal fun recent(list: List<String>, q: String): List<String> { val t = q.trim(); return (listOf(t) + list.filter { !it.equals(t, true) }).take(5) }
 
+    // the apps' own shortcuts (static and dynamic, every profile), read once a drawer opening; only the default home may
+    fun shortcuts(ctx: Context): List<android.content.pm.ShortcutInfo> {
+        val la = ctx.getSystemService(LauncherApps::class.java)
+        if (!la.hasShortcutHostPermission()) return emptyList()
+        val q = LauncherApps.ShortcutQuery().setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST)
+        return la.profiles.flatMap { u -> runCatching { la.getShortcuts(q, u).orEmpty() }.getOrDefault(emptyList()) }.filter { it.isEnabled }
+    }
+    // the best n of items for a search, by rank(), ties kept in their order
+    internal fun <T> ranked(items: List<T>, label: (T) -> String, q: String, n: Int): List<T> {
+        val s = q.trim().lowercase()
+        if (s.length < 2) return emptyList()
+        return items.mapNotNull { i -> rank(label(i).lowercase(), s).takeIf { it >= 0 }?.let { it to i } }.sortedBy { it.first }.map { it.second }.take(n)
+    }
+
     // where an app's name ranks for a search, both lower case: 0 starts with it, 1 a word does, 2 anywhere, 3 a word
     // starts one typo off (a wrong, missing, extra or swapped letter; from 4 letters on: shorter, too much is one off), -1 not at all
     internal fun rank(n: String, s: String): Int {
@@ -127,7 +141,8 @@ object Search {
 
 // the sections under the apps in the drawer while a query is typed, full width, in the look's surfaces
 fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Pair<String, android.net.Uri>>, look: Look, p: Palette,
-                                radius: androidx.compose.ui.unit.Dp, club: (() -> Unit)?, place: (() -> Unit)?, store: String?, askContacts: () -> Unit) {
+                                radius: androidx.compose.ui.unit.Dp, club: (() -> Unit)?, place: (() -> Unit)?, store: String?,
+                                shortcuts: List<android.content.pm.ShortcutInfo>, appName: (android.content.pm.ShortcutInfo) -> String?, askContacts: () -> Unit) {
     if (q.isBlank()) return
     val shape = RoundedCornerShape(radius)
     // a group is one rounded container, its rows split by hairlines, as in Home settings; one grid item, so the
@@ -163,6 +178,11 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Pair<Strin
     if (place != null && t.length >= 2 && listOf("the cat's place", "cat's place", "cat place", "cat").any { it.startsWith(t) || t.startsWith(it) })
         group("crema", listOf(Hit("search-place", "The cat's place", "Treats, the laser dot and a pet", {
             androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, place)))
+    // the apps' shortcuts whose name matches, under the apps, as on the Pixel
+    val hits = Search.ranked(shortcuts, { (it.shortLabel ?: it.longLabel ?: "").toString() }, q, 4)
+    if (hits.isNotEmpty()) group("Shortcuts", hits.map { sc ->
+        Hit("sc-${sc.`package`}-${sc.id}", (sc.shortLabel ?: sc.longLabel ?: "").toString(), appName(sc), { ShortcutMark(sc, ink) }) {
+            tryOpen(ctx, "Shortcut isn't available") { ctx.getSystemService(LauncherApps::class.java).startShortcut(sc, null, null) } } })
     val pages = Search.settings(q)
     if (pages.isNotEmpty()) group("Settings", pages.map { (label, action) ->
         Hit("setting-$label", label, null, { SettingsMark(ink) }) { runCatching { ctx.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); Search.opened = true } } })
@@ -180,6 +200,14 @@ private fun SettingsMark(ink: Color, pkg: String = "com.android.settings") {
     val ctx = LocalContext.current
     val app = remember(pkg) { ctx.getSystemService(LauncherApps::class.java).getActivityList(pkg, Process.myUserHandle()).firstOrNull() }
     val g = app?.let { glyph(it) }
+    if (g != null) Image(g, null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(ink)) else Globe(ink)
+}
+
+// a shortcut's own icon as the look's ink (Shortcuts.glyph), else the globe
+@Composable
+private fun ShortcutMark(sc: android.content.pm.ShortcutInfo, ink: Color) {
+    val ctx = LocalContext.current
+    val g = remember(sc.`package`, sc.id) { runCatching { Shortcuts.glyph(ctx, sc) }.getOrNull() }
     if (g != null) Image(g, null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(ink)) else Globe(ink)
 }
 
