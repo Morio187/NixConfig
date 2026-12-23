@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -116,6 +117,19 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
     val r = (20 * look.world.round).dp
     var hiddenList by remember { mutableStateOf(false) }
     var pagesList by remember { mutableStateOf(false) }
+    var screenTimePage by remember { mutableStateOf(false) }
+    // Back from a page goes to Home settings, not out of them (home's own handler closes settings)
+    androidx.activity.compose.BackHandler(hiddenList || pagesList || screenTimePage) { hiddenList = false; pagesList = false; screenTimePage = false }
+    // each page opens at its top; the main list keeps its place for the way back
+    val mainList = androidx.compose.foundation.lazy.rememberLazyListState()
+    val pageList = remember(hiddenList, pagesList, screenTimePage) { androidx.compose.foundation.lazy.LazyListState() }
+    // the week's screen time, read off the main thread as settings open, as the page does, and back from the system's
+    // usage access screen; null until read
+    var resumed by remember { mutableStateOf(0) }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { resumed++ }
+    val week by androidx.compose.runtime.produceState<Map<java.time.LocalDate, Map<String, Long>>?>(null, screenTimePage, resumed) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { ScreenTime.week(ctx) }.getOrDefault(emptyMap()) }
+    }
     var deleting by remember { mutableStateOf<Int?>(null) } // the app page waiting on its delete's confirm
     val title = @Composable { s: String -> Text(s, color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)) }
     // a group's name over its container, as Android's settings head theirs
@@ -145,8 +159,11 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                 modifier = Modifier.testTag("$tag-$v").background(if (v == picked) p.accent else p.sunken, shape).clickable { onPick(v) }.padding(horizontal = 14.dp, vertical = 8.dp))
         }
     val switchColors = switchColors(p)
-    LazyColumn(Modifier.fillMaxSize().testTag("settings").background(p.surface).safeDrawingPadding().padding(16.dp)) {
-        if (hiddenList) {
+    // which page shows, read here once: read in the list's items, a flip would reach them before the list gets its state and
+    // measure the main list against a short page, losing the user's place
+    val showHidden = hiddenList; val showPages = pagesList; val showScreenTime = screenTimePage
+    LazyColumn(state = if (showHidden || showPages || showScreenTime) pageList else mainList, modifier = Modifier.fillMaxSize().testTag("settings").background(p.surface).safeDrawingPadding().padding(16.dp)) {
+        if (showHidden) {
             val apps = all.filter { it.componentName.packageName != ctx.packageName } // crema can't hide itself
             item { row("‹  Home settings", onClick = { hiddenList = false }) }
             item { Spacer(Modifier.height(16.dp)); title("Hidden apps"); Text("Hidden apps stay installed and keep working; they only leave the drawer and its search.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 16.dp)) }
@@ -163,7 +180,38 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             }
             return@LazyColumn
         }
-        if (pagesList) {
+        if (showScreenTime) {
+            // the laptop's page: today's total, the last seven days as cups, then today's apps that had it longest
+            val today = java.time.LocalDate.now()
+            val days = (6 downTo 0).map { today.minusDays(it.toLong()) }
+            val w = week
+            val totals = days.map { d -> w?.get(d)?.values?.sum() ?: 0L }
+            val most = maxOf(3_600_000L, totals.max())
+            item { row("‹  Home settings", onClick = { screenTimePage = false }) }
+            item { Spacer(Modifier.height(16.dp)); title("Screen time")
+                Text("From Android's own usage record; crema keeps nothing and sends nothing.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 16.dp)) }
+            if (w == null) return@LazyColumn // still reading: nothing that would say "none"
+            item { Text(ScreenTime.span(totals.last()), color = p.ink, fontFamily = look.world.display, fontSize = 40.sp, modifier = Modifier.padding(start = 6.dp).testTag("screen-time-today")) }
+            item {
+                Row(Modifier.fillMaxWidth().height(140.dp).padding(top = 16.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
+                    for ((i, d) in days.withIndex()) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clearAndSetSemantics {
+                        contentDescription = "${d.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())}, ${ScreenTime.span(totals[i])}" }) {
+                        Box(Modifier.width(22.dp).height((96 * totals[i] / most).toInt().coerceAtLeast(2).dp)
+                            .background(if (d == today) p.accent else p.inkFaint.copy(alpha = 0.5f), RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomStart = 8.dp, bottomEnd = 8.dp)))
+                        Text(d.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, java.util.Locale.getDefault()), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                    }
+                }
+            }
+            val apps = (w[today] ?: emptyMap()).entries.sortedByDescending { it.value }.take(8)
+            item { header("Today") }
+            itemsIndexed(apps) { i, (pkg, ms) ->
+                val name = remember(pkg) { runCatching { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg) }
+                row(name, ScreenTime.span(ms), tag = "screen-time-$pkg", i = i, n = apps.size)
+            }
+            if (apps.isEmpty()) item { row("Nothing yet today", i = 0, n = 1) }
+            return@LazyColumn
+        }
+        if (showPages) {
             // app pages 2 and on, as a list: moved a step at a time or deleted; page 1 is not here, it never moves
             // a page's widgets go with it, and go when it does
             fun arrange(order: List<Int>) {
@@ -349,12 +397,18 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         item {
             // dots need notification access, which is the system's to give: this row says where it stands and goes there
             val on = androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName)
-            row("Notification dots", if (on) "On: apps with a notification wear a dot" else "Off: needs notification access", tag = "dots", i = 0, n = 2, nav = true, onClick = {
+            row("Notification dots", if (on) "On: apps with a notification wear a dot" else "Off: needs notification access", tag = "dots", i = 0, n = 3, nav = true, onClick = {
                 ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
                     .putExtra(android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, android.content.ComponentName(ctx, Dots::class.java).flattenToString()))
             })
         }
-        item { row("Hidden apps", if (hidden.isEmpty()) "None" else "${hidden.size} hidden", tag = "hidden-apps", i = 1, n = 2, nav = true, onClick = { hiddenList = true }) }
+        item { row("Hidden apps", if (hidden.isEmpty()) "None" else "${hidden.size} hidden", tag = "hidden-apps", i = 1, n = 3, nav = true, onClick = { hiddenList = true }) }
+        item {
+            // usage access is the system's to give: asked for from here, by its own screen
+            val granted = DrawerSort.canUsage(ctx)
+            row("Screen time", if (!granted) "Needs usage access" else week?.let { "${ScreenTime.span(it[java.time.LocalDate.now()]?.values?.sum() ?: 0L)} today" }, tag = "screen-time", i = 2, n = 3, nav = true,
+                onClick = { if (granted) screenTimePage = true else DrawerSort.askUsage(ctx) })
+        }
         item { header("Laptop") }
         item { row(if (Sync.paired(ctx)) "Paired with the laptop" else "Pair with the laptop", "The look, the cat and the café, kept in step", nav = true, onClick = onPair) }
     }

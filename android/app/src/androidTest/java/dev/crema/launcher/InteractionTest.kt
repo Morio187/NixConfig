@@ -670,6 +670,53 @@ class InteractionTest {
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
     }
 
+    // Home settings → Screen time, with usage access (granted by the shell here, by the system's screen for real): an app
+    // used a moment ago is on today's list; the page opens at its top, its cups say their day and time, Back goes to
+    // Home settings where the user was (Hidden apps too). Then a sample week (the emulator has little history) for the pictures
+    @Test fun screenTimeListsTodaysApps() {
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun sh(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(ui.executeShellCommand(c)).bufferedReader().use { it.readText() }
+        val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        fun open() {
+            homeMenu("Home settings")
+            node("settings").performScrollToNode(hasTestTag("screen-time"))
+            rule.waitUntil(8000) { rule.onAllNodes(hasText("today", substring = true) and hasAnyAncestor(hasTestTag("screen-time")), true).fetchSemanticsNodes().isNotEmpty() }
+            node("screen-time").performClick()
+            rule.waitUntil(8000) { rule.onAllNodesWithTag("screen-time-today", true).fetchSemanticsNodes().isNotEmpty() }
+            node("screen-time-today").assertIsDisplayed() // at its top, not scrolled down with the main list
+        }
+        sh("appops set ${ctx.packageName} GET_USAGE_STATS allow")
+        try {
+            sh("am start -W -n com.android.settings/.Settings"); Thread.sleep(3000)
+            d.pressBack()
+            rule.waitUntil(8000) { rule.onAllNodesWithTag("home", true).fetchSemanticsNodes().isNotEmpty() }
+            open()
+            rule.waitUntil(8000) { rule.onAllNodesWithTag("screen-time-com.android.settings", true).fetchSemanticsNodes().isNotEmpty() }
+            val today = java.time.LocalDate.now().dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
+            rule.onNode(hasContentDescription("$today, ", substring = true), true).assertExists()
+            d.pressBack(); rule.waitForIdle()
+            node("screen-time").assertIsDisplayed() // Home settings, where the user was
+            assertEquals(0, rule.onAllNodesWithTag("screen-time-today", true).fetchSemanticsNodes().size)
+            node("hidden-apps").performClick(); rule.waitForIdle()
+            d.pressBack(); rule.waitForIdle()
+            node("hidden-apps").assertIsDisplayed()
+            d.pressBack(); rule.waitForIdle() // and out of settings
+            // a sample week for the pictures
+            val now = java.time.LocalDate.now()
+            ScreenTime.sample = (0..6).associate { i -> now.minusDays(i.toLong()) to mapOf("com.android.settings" to (20 + 15 * i) * 60_000L,
+                "com.android.chrome" to (60 + 25 * ((i * 3) % 5)) * 60_000L, "dev.crema.fake.a6" to (10 + 7 * i) * 60_000L) }
+            for (look in listOf("", "greathall")) {
+                ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", look).commit()
+                relaunch(); open()
+                rule.onAllNodes(hasTestTag("screen-time-dev.crema.fake.a6"), true).onFirst().assertExists()
+                shot("screen-time-${look.ifEmpty { "house" }}")
+            }
+        } finally {
+            ScreenTime.sample = null
+            sh("appops set ${ctx.packageName} GET_USAGE_STATS default")
+        }
+    }
+
     @Test fun searchKeyOpensTheTopApp() {
         openDrawer()
         node("drawer-search").performTextInput("settin")

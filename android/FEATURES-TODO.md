@@ -74,7 +74,8 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] Split-flap clock, forecast board, weather on the glass (rain, snow, fog, storm)
 - [ ] Brew timer, bar cup, live cup
 - [ ] Commute (BVG), Mensa menu, calendar page, coffee level
-- [ ] Screen time (P: usage access), night light by the hour, wallpaper follows the day, battery-saving rest
+- [x] Screen time (P: usage access) (Home settings → Apps → Screen time: today's total, the week as cups, today's apps; from Android's usage events, nothing kept)
+- [ ] Night light by the hour, wallpaper follows the day, battery-saving rest
 - [ ] crema's volume and brightness sheet inside home (P for brightness), quick toggles that Android lets apps change, panels for the rest
 - [ ] Order tickets: notifications inside home, stubs, reply, clear, do not disturb (P)
 - [x] Widgets from crema: cat, clock, weather, glance
