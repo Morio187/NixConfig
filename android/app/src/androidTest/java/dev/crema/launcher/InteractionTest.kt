@@ -212,13 +212,14 @@ class InteractionTest {
         val mine = """{"android.theme.customization.system_palette":"112233","x":"kept"}"""
         android.provider.Settings.Secure.putString(cr, SystemColors.KEY, mine)
         ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().remove("systemBefore").putBoolean("systemColors", true).commit()
-        // pick's idle wait can spin through the recreate the new colours cause (1 run in 10 alone, 2026-12-22): crema's
-        // main thread then sits in Espresso's loopMainThreadUntilIdle, no crema code on it, no ANR, no frames; the
-        // harness, not the app, so interact.sh retries this row once. The wait can't go: under the rule crema's
-        // effects (the colours' write) only run when the test syncs
-        pick("matcha")
-        val now = org.json.JSONObject(android.provider.Settings.Secure.getString(cr, SystemColors.KEY))
+        // pick's idle wait could spin through the recreate the new colours cause (1 run in 6 alone, 2026-12-23: f359e29b 4
+        // of 30, b53678de 6 of 30): crema's main thread then sat in Espresso's loopMainThreadUntilIdle, no crema code on it,
+        // no ANR, no frames; the harness, not the app. So this pick waits on what it changes instead (waitUntil runs
+        // frames without that idle loop, so the colours' write still runs), then for the recreated home to be resumed,
+        // with no node lookup until then: a lookup syncs the same way. interact.sh still retries this row once
         val matcha = Looks.all(ctx).first { it.id == "matcha" }
+        pickThroughRecreate(matcha)
+        val now = org.json.JSONObject(android.provider.Settings.Secure.getString(cr, SystemColors.KEY))
         assertEquals(matcha.seed, now.getString("android.theme.customization.system_palette"))
         assertEquals(matcha.style, now.getString("android.theme.customization.theme_style"))
         assertEquals("kept", now.getString("x"))
@@ -1448,6 +1449,31 @@ class InteractionTest {
     // every look picked once through the picker: it applies and nothing crashes (wallpapers off: 52 recolours are slow)
     @Test fun everyLookPicks() {
         for (l in Looks.all(ctx)) pick(l.id)
+    }
+
+    // pick(), without its idle wait across the recreate a recolour causes (phoneColoursFollowTheLookAndGoBack)
+    private fun pickThroughRecreate(l: Look) {
+        val cr = ctx.contentResolver
+        val instr = InstrumentationRegistry.getInstrumentation()
+        fun resumedHome(): android.app.Activity? { var a: android.app.Activity? = null
+            instr.runOnMainSync { a = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).firstOrNull { it is HomeActivity } }
+            return a }
+        val before = resumedHome()
+        homeMenu("Looks")
+        val name = if (l.world.caps) l.name.uppercase() else l.name
+        node("looks").performScrollToNode(hasText(name))
+        rule.onNodeWithText(name).performClick()
+        rule.waitUntil(10_000) { ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("look", null) == l.id &&
+            android.provider.Settings.Secure.getString(cr, SystemColors.KEY)?.contains("\"${l.seed}\"") == true }
+        // the system recreates home for the new colours (the old one was read before the tap): the new one must come up resumed
+        val until = System.currentTimeMillis() + 10_000
+        var now = resumedHome()
+        while ((now == null || now === before) && System.currentTimeMillis() < until) { Thread.sleep(100); now = resumedHome() }
+        org.junit.Assert.assertTrue("home was not recreated for the new colours within 10 s (resumed: $now, before: $before)", now != null && now !== before)
+        rule.waitUntil(10_000) { rule.onAllNodes(hasTestTag("home"), true).fetchSemanticsNodes().size == 1 }
+        node("looks").assertDoesNotExist()
+        org.junit.Assert.assertEquals("picked $name", l.id, ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("look", null))
     }
 
     private fun pick(id: String) {
