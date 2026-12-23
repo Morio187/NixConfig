@@ -503,6 +503,29 @@ class InteractionTest {
         assertTrue("removed", spec(id) == null)
     }
 
+    // a placed widget let go over the dock, off any page or widget, stays where it was (only a new one from the picker
+    // falls back to the page in view)
+    @Test fun aPlacedWidgetLetGoOffThePageStaysPut() {
+        val a = placeWidget()
+        val mgr = android.appwidget.AppWidgetManager.getInstance(ctx)
+        val b = Widgets.host.allocateAppWidgetId()
+        assertTrue("bound", mgr.bindAppWidgetIdIfAllowed(b, mgr.getAppWidgetInfo(a).provider))
+        Widgets.save(ctx, listOf(Widgets.Spec(a, 0, 2, 2), Widgets.Spec(b, 0, 2, 2)))
+        relaunch()
+        node("pager").performTouchInput { swipeLeft(startX = right * 0.8f, endX = left + width * 0.15f) }
+        rule.waitForIdle()
+        node("widget-$a").performTouchInput { down(center); advanceEventTime(900); moveBy(androidx.compose.ui.geometry.Offset(0f, 60f)) }
+        rule.waitForIdle()
+        val dock = node("dock").fetchSemanticsNode().boundsInRoot.center
+        val at = node("widget-$a").fetchSemanticsNode().positionInRoot
+        node("widget-$a").performTouchInput {
+            repeat(10) { moveTo(androidx.compose.ui.geometry.Offset(center.x + (dock.x - at.x - center.x) * (it + 1) / 10f, center.y + 60f + (dock.y - at.y - center.y - 60f) * (it + 1) / 10f)) }
+            up()
+        }
+        rule.waitForIdle()
+        assertEquals("stays first on its page", listOf(a to 0, b to 0), Widgets.specs(ctx).map { it.id to it.page })
+    }
+
     @Test fun settingsSetsTheGridAndBackCloses() {
         homeMenu("Home settings")
         shot("settings")
@@ -1243,8 +1266,8 @@ class InteractionTest {
         rule.waitForIdle()
     }
 
-    // the folder's name field: its keyboard goes when the folder does, by a tap outside or an app lifted out of it;
-    // with an app lifted out the folder is hidden, and so is the wallpaper's blur, as from the drawer
+    // the folder's name field: its keyboard goes when the folder does, by a tap outside or an app lifted in it;
+    // with an app carried past its edge the folder is hidden, and so is the wallpaper's blur, as from the drawer
     @Test fun aFolderTakesItsKeyboardAndBlurWhenItGoes() {
         val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
         val pinsBefore = prefs.getString("pins", null); val pagesBefore = prefs.getString("pages", null)
@@ -1267,10 +1290,11 @@ class InteractionTest {
             val cal = rule.onNode(hasText("Calendar") and hasAnyAncestor(hasTestTag("folder")), true)
             cal.performTouchInput { down(center) }
             rule.waitUntil(5000) { rule.onAllNodes(hasText("App info"), true).fetchSemanticsNodes().isNotEmpty() }
-            cal.performTouchInput { moveBy(Offset(0f, -40f)) }
+            val calTop = cal.fetchSemanticsNode().positionInRoot.y
+            cal.performTouchInput { moveBy(Offset(0f, -40f)); moveTo(Offset(center.x, 40f - calTop)) } // past the folder's top edge
             rule.waitForIdle()
             try {
-                gone("an app lifted out")
+                gone("an app carried out")
                 if (ctx.getSystemService(android.view.WindowManager::class.java).isCrossWindowBlurEnabled)
                     try { rule.waitUntil(3000) { !blurs() } } catch (e: Throwable) { throw AssertionError("the wallpaper stayed blurred behind a lifted app", e) }
             } finally { cal.performTouchInput { up() }; rule.waitForIdle() }
@@ -1596,6 +1620,41 @@ class InteractionTest {
             assertEquals(listOf(yt, gmail), Folder.of(pins()[0])!!.keys)
             assertEquals(cal, pins()[1]); assertEquals(maps, pins()[2])
             shot("folder-left")
+        } finally {
+            prefs.edit().putString("pins", pinsBefore).putString("pages", pagesBefore).commit()
+        }
+    }
+
+    // an app carried inside its open folder takes the place of the one it is let go on, the rest shifting along, and the
+    // folder stays open (as on the Pixel)
+    @Test fun anAppMovesInsideItsFolder() {
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        val pinsBefore = prefs.getString("pins", null); val pagesBefore = prefs.getString("pages", null)
+        val mine = ctx.getSystemService(android.content.pm.LauncherApps::class.java).getActivityList(null, android.os.Process.myUserHandle())
+        fun k(pkg: String) = mine.first { it.componentName.packageName == pkg }.let { it.componentName.flattenToString() + "#" + it.user.hashCode() }
+        val maps = k("com.google.android.apps.maps"); val gmail = k("com.google.android.gm"); val cal = k("com.google.android.calendar"); val yt = k("com.google.android.youtube")
+        fun pins() = prefs.getString("pins", "")!!.split("\n").filter { it.isNotEmpty() }
+        fun inFolder(label: String) = rule.onNode(hasText(label) and hasAnyAncestor(hasTestTag("folder")), true)
+        try {
+            prefs.edit().putString("pins", Folder("", listOf(maps, gmail, cal, yt)).entry()).remove("pages").commit()
+            relaunch()
+            rule.onNode(hasTestTag("folder-tile") and hasAnyAncestor(hasTestTag("grid:0")), true).performClick()
+            rule.waitForIdle()
+            val from = inFolder("Gmail")
+            from.performTouchInput { down(center) }
+            rule.waitUntil(5000) { rule.onAllNodes(hasText("Take out of folder"), true).fetchSemanticsNodes().isNotEmpty() }
+            from.performTouchInput { moveBy(Offset(0f, -40f)) }
+            rule.waitForIdle()
+            val dst = inFolder("YouTube").fetchSemanticsNode().boundsInRoot.center
+            val at = from.fetchSemanticsNode().boundsInRoot.center
+            from.performTouchInput { repeat(8) { moveTo(Offset(center.x + (dst.x - at.x) * (it + 1) / 8f, center.y - 40f + 40f * (it + 1) / 8f)) } }
+            rule.waitForIdle()
+            node("folder").assertExists() // still open while the app is over it
+            from.performTouchInput { up() }
+            rule.waitForIdle()
+            assertEquals(listOf(maps, cal, yt, gmail), Folder.of(pins().single())!!.keys)
+            node("folder").assertExists()
+            shot("folder-reordered")
         } finally {
             prefs.edit().putString("pins", pinsBefore).putString("pages", pagesBefore).commit()
         }

@@ -66,11 +66,14 @@ class DragState {
     fun target(): String? {
         val k = key ?: return null
         val widget = k.startsWith("widget:")
+        // out of an open folder, the finger still over it: the place of the app under it there (FolderSheet), else the nearest
+        if (from.startsWith("folder:") && targets["fold"]?.contains(finger) == true)
+            return targets.entries.filter { it.key.startsWith("fold:") }.minByOrNull { (it.value.center - finger).getDistanceSquared() }?.key
         val under = targets.entries.filter { (name, r) -> r.contains(finger) && inView(name) &&
             (if (widget) name == "remove" || name == "uninstall" || name.startsWith("page:") || name.startsWith("cell:") || name.startsWith("widget:") else !name.startsWith("page:")) &&
             !(name.startsWith("home:") && carries(name.substringAfter("|"))) }
         under.minByOrNull { it.value.width * it.value.height }?.let { return it.key }
-        if (widget) return if (page > 0) "page:${page - 1}" else null
+        if (widget) return if (page > 0 && from == "picker") "page:${page - 1}" else null // a placed one let go off a page stays where it was
         return targets.entries.filter { (name, r) -> (name.startsWith("grid:") || name.startsWith("cell:") || name.startsWith("dock:")) && inView(name) && !r.isEmpty }
             .minByOrNull { (_, r) -> (r.center - finger).getDistanceSquared() }?.key
     }

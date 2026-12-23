@@ -393,6 +393,8 @@ fun Home(apps: LauncherApps) {
         }
     }
     LaunchedEffect(drag.dragging) { if (!drag.dragging && folderAway) { openFolder = null; folderAway = false } }
+    // an app carried out of an open folder past its edge: the folder hides (and closes on the drop); inside it, it stays
+    LaunchedEffect(drag) { androidx.compose.runtime.snapshotFlow { drag.dragging && drag.from.startsWith("folder:") && drag.targets["fold"]?.contains(drag.finger) != true }.collect { if (it) folderAway = true } }
     var editingWidget by remember { mutableStateOf<Int?>(null) } // the widget framed for resizing
     // a panel opening or closing clicks, as on the laptop
     LaunchedEffect(Unit) { androidx.compose.runtime.snapshotFlow { drawer.open || picker || widgetPicker || openFolder != null || settings || clubOpen || placeOpen }
@@ -468,6 +470,13 @@ fun Home(apps: LauncherApps) {
         // stands alone in its place (as on the Pixel)
         val src = from.removePrefix("folder:").takeIf { from.startsWith("folder:") }
         if (src != null && t?.startsWith("home:") == true && t.substringAfter("|") == src) return@drop
+        // let go over the open folder: the app takes the place of the one under it there, the rest shifting along
+        if (src != null && t?.startsWith("fold:") == true) {
+            val f = Folder.of(src) ?: return@drop
+            val l = (f.keys - k).toMutableList().apply { add(f.keys.indexOf(t.removePrefix("fold:")).coerceIn(0, size), k) }
+            if (l != f.keys) replace(src, listOf(Folder(f.name, l).entry()))
+            return@drop
+        }
         val rest = src?.let { Folder.of(it) }?.let { f -> (f.keys - k).let { l -> if (l.size > 1) Folder(f.name, l).entry() else l.firstOrNull() } }
         val leave = { e: String -> if (e == src) rest else e } // null: the folder held only this app
         // the carried entry leaves only the place it came from: page 1, an app page, the dock or its folder; its other copies
@@ -839,7 +848,6 @@ fun Home(apps: LauncherApps) {
         }
         openFolder?.let { e -> Folder.of(e)?.let { f ->
             FolderSheet(f, f.keys.mapNotNull(app), apps, look, pal(4), drag, folderAway, panel = preview,
-                onLifted = { folderAway = true },
                 rename = { n -> replace(e, listOf(Folder(n, f.keys).entry())) },
                 takeOut = { a -> outOfFolder(a, f) }, remove = { a -> Undo.removing(ctx) { outOfFolder(a, f, keep = false) } }) { openFolder = null }
         } }
