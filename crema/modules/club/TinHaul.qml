@@ -6,7 +6,7 @@ import qs.modules.bar
 import "../bar/Skins.js" as S
 
 // Several tins opened (or trades made) at once: every cat that came out on one card, one tile per skin (a shiny apart)
-// with its count, the best tier first (S.haul), each framed in its tier's colour and marked new, shiny or +beans;
+// with its count, the best tier first (S.haul), each framed in its tier's colour under its seal and marked new, shiny or +beans;
 // a line sums it up. A long haul scrolls
 // (GridView: only the tiles in view are made). A click shuts it.
 Item {
@@ -14,6 +14,7 @@ Item {
 
     property var sum: S.tally(null, []) // what came out, summed up (S.tally): a list of draws is tallied once in show()
     readonly property var best: S.rows(sum)
+    property real dealt: 1000 // ms since the card came up: the tiles are dealt out by it
 
     anchors.fill: parent
     visible: backdrop.opacity > 0
@@ -41,6 +42,7 @@ Item {
         sum = t;
         grid.positionViewAtBeginning();
         card.scale = 0.92;
+        dealt = 0;
         inn.restart();
     }
 
@@ -103,13 +105,19 @@ Item {
                 cellWidth: 112
                 cellHeight: 112
                 clip: true
+                layer.enabled: true // drawn into its own texture, cut at its edges: the clip alone let cats run on over the words
                 interactive: contentHeight > height
                 boundsBehavior: Flickable.StopAtBounds
                 model: root.best
                 delegate: Rectangle {
                     id: tile
                     required property var modelData
+                    required property int index
                     readonly property var t: S.tierOf[modelData.tier]
+                    readonly property real p: Math.max(0, Math.min(1, (root.dealt - 60 - Math.min(index, 19) * 24) / (t.rank >= 4 ? 300 : 180)))
+                    readonly property real b: t.rank >= 4 ? 2.6 : 1 // a rare one lands harder
+                    opacity: Math.min(1, p * 3)
+                    scale: 1 + (b + 1) * 0.35 * Math.pow(p - 1, 3) + b * 0.35 * (p - 1) * (p - 1)
                     width: 104
                     height: 104
                     radius: Theme.radius
@@ -132,6 +140,12 @@ Item {
                         font.pixelSize: Theme.size.small
                         font.weight: Font.Medium
                         font.features: { "tnum": 1 }
+                    }
+                    TierSeal { // in the corner, clear of the cat's ears
+                        x: 4
+                        y: 4
+                        width: 20
+                        t: tile.t
                     }
                     CafeCat {
                         x: (tile.width - 30 * scale) / 2
@@ -159,7 +173,7 @@ Item {
                         width: tile.width - 12
                         horizontalAlignment: Text.AlignHCenter
                         text: (tile.modelData.shiny ? "Shiny · " : "") + [tile.modelData.isNew ? "New" : "", tile.modelData.beans ? `+${tile.modelData.beans} ${Theme.moneyMany}` : ""].filter(x => x).join(" · ")
-                        color: tile.modelData.isNew ? tile.t.c : Theme.c.inkSoft
+                        color: tile.modelData.isNew ? Theme.c.ink : Theme.c.inkSoft
                         font.pixelSize: Theme.size.small
                         font.features: { "tnum": 1 }
                     }
@@ -179,6 +193,7 @@ Item {
         id: inn
         NumberAnimation { target: backdrop; property: "opacity"; to: 0.94; duration: Theme.anim.normal }
         NumberAnimation { target: card; property: "scale"; to: 1; duration: Theme.anim.slow; easing.type: Easing.OutBack }
+        NumberAnimation { target: root; property: "dealt"; to: 1000; duration: Theme.pace * 1000 }
     }
     NumberAnimation {
         id: out

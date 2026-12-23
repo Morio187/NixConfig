@@ -6,6 +6,7 @@ import Quickshell.Io
 import qs.services as Svc // bare State would be QtQuick's State type
 import "Money.js" as Money
 import "../modules/bar/Skins.js" as S
+import "../components/TinArt.js" as A
 
 // The cat's wardrobe: the skins won so far, the one it wears and the tins not yet opened, kept in
 // wardrobe.json in the shell's state folder. Every 45 minutes at the desk (less with the cat's gifts) (unlocked) a café tin comes in on
@@ -350,6 +351,7 @@ Singleton {
             root.give("main", 1);
             Qt.callLater(root.save);
             Svc.Notifs.fake("A tin came in", `${root.every} minutes at the counter. Something for the cat is inside.`, "Wardrobe", {
+                appIcon: A.url(A.tin("main")),
                 actions: [{ identifier: "open", text: "Open the wardrobe", invoke: () => Svc.State.show("control", "wardrobe") }]
             });
         }

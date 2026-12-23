@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Shapes
 import qs.theme
 import qs.components
 import qs.services
@@ -28,10 +27,11 @@ Item {
     function ownedIn(t: string): int {
         return mains.filter(s => (!t || s.tier === t) && Wardrobe.has(s.id)).length;
     }
-    // one of the skin's own tricks, or any small move
-    function trick(cat: Item, id: string): void {
-        const own = S.look(id).moves.map(n => M.extra[n]).filter(m => m);
-        const pool = own.length ? own : M.moves.filter(m => !m.when);
+    // one of the skin's own tricks, or any small move; `stay`: none that sinks or walks it off (the prize must stay in view)
+    function trick(cat: Item, id: string, stay: var): void {
+        const keep = m => !stay || !(typeof m.s === "function" ? m.s(60, []) : m.s).some(st => (st.by ?? 0) > 0.5 || (st.bx ?? 0) !== 0);
+        const own = S.look(id).moves.map(n => M.extra[n]).filter(m => m && keep(m));
+        const pool = own.length ? own : M.moves.filter(m => !m.when && keep(m));
         cat.play(pool[Math.floor(Math.random() * pool.length)]);
     }
     function open(): void {
@@ -396,29 +396,25 @@ Item {
         z: 10
 
         function run(): void {
-            seq.stop();
+            const again = visible && result.opacity > 0;
+            out.stop();
+            centre.opacity = 1;
             reveal.stop();
-            raysSpin.stop();
-            tin.y = -120;
-            tin.rotation = 0;
-            tin.opacity = 1;
-            lid.y = 0;
-            lid.rotation = 0;
-            lid.opacity = 1;
-            reel.opacity = 0;
-            rays.scale = 0;
-            rays.opacity = 0;
+            reel.shown = true;
+            burst.visible = false;
             prize.opacity = 0;
             prize.y = 40;
-            stamp.opacity = 0;
-            stamp.scale = 1.3;
+            seal.opacity = 0;
             result.opacity = 0;
-            seq.start();
+            dim.restart();
+            pop.start(again);
+        }
+        function skip(): void {
+            pop.end(); // the lid off starts the reel
+            reel.skip();
         }
         function close(): void {
-            seq.stop();
             reveal.stop();
-            reel.skip();
             out.start();
         }
 
@@ -432,7 +428,7 @@ Item {
         MouseArea { // a click away puts it back
             anchors.fill: parent
             enabled: show.visible
-            onClicked: reel.spinning ? reel.skip() : !seq.running && !reveal.running && show.close()
+            onClicked: reel.shown && !reveal.running ? show.skip() : !reveal.running && show.close()
         }
 
         Item {
@@ -441,114 +437,39 @@ Item {
             height: 260
             y: Math.max(40, parent.height / 2 - 190)
 
-            // the tier's light: rays turning slowly behind it
-            Shape {
-                id: rays
-                x: (parent.width - width) / 2
-                y: 100 - height / 2 // round the skin's middle
-                width: 320
-                height: 320
-                preferredRendererType: Shape.CurveRenderer
-                opacity: 0
-                ShapePath {
-                    strokeColor: "transparent"
-                    fillGradient: RadialGradient {
-                        centerX: 160
-                        centerY: 160
-                        centerRadius: 160
-                        focalX: 160
-                        focalY: 160
-                        GradientStop { position: 0; color: "#8c" + show.t.c.slice(1) }
-                        GradientStop { position: 1; color: "#00" + show.t.c.slice(1) }
-                    }
-                    PathSvg {
-                        path: {
-                            let d = "";
-                            for (let i = 0; i < 12; i++) {
-                                const a = i * Math.PI / 6, w = 0.11;
-                                d += `M160 160L${160 + 160 * Math.cos(a - w)} ${160 + 160 * Math.sin(a - w)}L${160 + 160 * Math.cos(a + w)} ${160 + 160 * Math.sin(a + w)}Z`;
-                            }
-                            return d;
-                        }
-                    }
-                }
-                RotationAnimation on rotation {
-                    id: raysSpin
-                    running: false
-                    from: 0
-                    to: 360
-                    duration: 24000
-                    loops: Animation.Infinite
-                }
+            TierBurst { // the tier's light and what flies off with it, round the skin's middle
+                id: burst
+                x: parent.width / 2
+                y: 100
+                scale: 0.75 // the page is narrow: the light ends about where the text starts
+                tier: show.t
             }
 
-            // the tin: a brass caddy with a paper label and a lid
-            Item {
-                id: tin
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 74
-                height: 84
-                y: -120
-                transformOrigin: Item.Bottom
-                readonly property color brass: Qt.rgba(Theme.c.brass.r, Theme.c.brass.g, Theme.c.brass.b, 1)
-
-                Rectangle {
-                    id: body
-                    y: 14
-                    width: parent.width
-                    height: parent.height - 14
-                    radius: Theme.r(7)
-                    gradient: Gradient {
-                        orientation: Gradient.Horizontal
-                        GradientStop { position: 0; color: Qt.darker(tin.brass, 1.25) }
-                        GradientStop { position: 0.35; color: Qt.lighter(tin.brass, 1.35) }
-                        GradientStop { position: 1; color: Qt.darker(tin.brass, 1.4) }
-                    }
-                    Rectangle { // the label
-                        anchors.centerIn: parent
-                        width: parent.width
-                        height: 34
-                        color: "#f5ede1"
-                        Txt {
-                            anchors.centerIn: parent
-                            display: true
-                            text: "crema"
-                            color: "#3b2a1e"
-                            font.pixelSize: 15
-                            font.weight: Font.DemiBold
-                            font.italic: true
-                        }
-                    }
-                }
-                Rectangle {
-                    id: lid
-                    x: -4
-                    width: parent.width + 8
-                    height: 18
-                    radius: Theme.r(5)
-                    transformOrigin: Item.Left
-                    color: Qt.darker(tin.brass, 1.15)
-                    Rectangle {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: -5
-                        width: 18
-                        height: 7
-                        radius: Theme.r(3)
-                        color: Qt.darker(tin.brass, 1.35)
-                    }
-                }
-            }
-
-            // the reel, once the lid is off
+            // the reel comes up out of the tin's mouth once the lid is off
             TinReel {
                 id: reel
+                property bool shown: false
+                readonly property real up: Math.max(0, Math.min(1, (pop.v - 90) / 300))
                 x: Theme.pad
-                y: 52
+                y: 22 + 80 * (1 - up) * (1 - up)
                 width: parent.width - 2 * Theme.pad
-                opacity: 0
+                scale: 0.55 + 0.45 * (1 - (1 - up) * (1 - up))
+                opacity: shown ? up : 0
                 visible: opacity > 0
                 got: show.got
                 onLanded: reveal.start()
+            }
+            TinPop {
+                id: pop
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 150
+                width: 108
+                visible: reel.shown
+                kind: show.got?.kind ?? "main"
+                rank: show.t.rank
+                light: reveal.running ? show.t.c : "#ffdf9a" // the reel has stopped: the tin glows in the find's colour
+                Behavior on light { ColorAnimation { duration: Theme.anim.normal } }
+                onPopped: reel.spin()
             }
 
             // what came out
@@ -563,40 +484,40 @@ Item {
                 skinId: show.got?.id ?? "house"
             }
 
-            // the tier's stamp
-            Rectangle {
-                id: stamp
+            TierSeal { // struck on under the skin, clear of where its tricks take it (the portal's rim is at y 117)
+                id: seal
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 150
-                width: stampTxt.implicitWidth + 26
-                height: 32
-                radius: Theme.r(4)
-                rotation: -6
-                color: "transparent"
-                border.width: 2.5
-                border.color: show.t.c
+                y: 146
+                width: 64
+                t: show.t
                 opacity: 0
-                Txt {
-                    id: stampTxt
-                    anchors.centerIn: parent
-                    display: true
-                    text: show.t.name.toUpperCase()
-                    color: show.t.c
-                    font.pixelSize: 17
-                    font.weight: Font.Bold
-                    font.letterSpacing: 3
-                }
             }
         }
 
+        Rectangle { // the light stops above the words: they sit on the page itself
+            y: result.y - 12 // starts under the seal
+            width: parent.width
+            height: result.height + 12
+            opacity: backdrop.opacity * result.opacity
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.alpha(backdrop.color, 0) }
+                GradientStop { position: 12 / (result.height + 12); color: backdrop.color }
+            }
+        }
         Column {
             id: result
             anchors.horizontalCenter: parent.horizontalCenter
-            y: centre.y + 200
+            y: centre.y + 222
             width: parent.width - 2 * Theme.pad
             spacing: 6
             opacity: 0
 
+            Txt {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: show.t.name
+                font.weight: Font.Bold
+            }
             Txt {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
@@ -648,52 +569,40 @@ Item {
             }
         }
 
-        // the tin, every step inside 280 ms: it drops in and its lid pops, then the reel runs (TinReel, 5 s)
-        SequentialAnimation {
-            id: seq
-            NumberAnimation { target: backdrop; property: "opacity"; to: 0.97; duration: Theme.anim.normal; easing.type: Easing.OutCubic }
-            NumberAnimation { target: tin; property: "y"; to: 60; duration: Theme.anim.slow; easing.type: Easing.OutBack; easing.overshoot: 1.6 }
-            PauseAnimation { duration: Theme.anim.fast }
-            ParallelAnimation { // the lid pops
-                NumberAnimation { target: lid; property: "y"; to: -46; duration: Theme.anim.slow; easing.type: Easing.OutCubic }
-                NumberAnimation { target: lid; property: "rotation"; to: -28; duration: Theme.anim.slow; easing.type: Easing.OutCubic }
-                NumberAnimation { target: lid; property: "opacity"; to: 0; duration: Theme.anim.slow; easing.type: Easing.InQuad }
-            }
-            ParallelAnimation { // the tin sinks away as the reel comes up
-                NumberAnimation { target: tin; property: "opacity"; to: 0; duration: Theme.anim.normal }
-                NumberAnimation { target: tin; property: "y"; to: 90; duration: Theme.anim.normal; easing.type: Easing.InCubic }
-                NumberAnimation { target: reel; property: "opacity"; to: 1; duration: Theme.anim.normal }
-                ScriptAction { script: reel.spin() }
-            }
-        }
-        // the reel has stopped: a beat on the winner, then it climbs out in its tier's light
+        NumberAnimation { id: dim; target: backdrop; property: "opacity"; to: 0.97; duration: Theme.anim.normal; easing.type: Easing.OutCubic }
+        // the reel has stopped: a beat on the winner, then it climbs out in its tier's light and the seal comes down
         SequentialAnimation {
             id: reveal
             PauseAnimation { duration: 400 }
-            NumberAnimation { target: reel; property: "opacity"; to: 0; duration: Theme.anim.fast }
+            ScriptAction {
+                script: {
+                    reel.shown = false;
+                    burst.visible = true;
+                    burst.start();
+                }
+            }
             ParallelAnimation {
-                NumberAnimation { target: rays; property: "scale"; to: 1; duration: Theme.anim.slow; easing.type: Easing.OutCubic }
-                NumberAnimation { target: rays; property: "opacity"; to: 1; duration: Theme.anim.slow }
-                ScriptAction { script: if (!Prefs.still) raysSpin.start() }
                 NumberAnimation { target: prize; property: "opacity"; to: 1; duration: Theme.anim.normal }
-                NumberAnimation { target: prize; property: "y"; to: 72; duration: Theme.anim.slow; easing.type: Easing.OutBack }
+                NumberAnimation { target: prize; property: "y"; to: 62; duration: Theme.anim.slow; easing.type: Easing.OutBack }
             }
-            ScriptAction { script: root.trick(prize, show.got.id) }
-            ParallelAnimation { // the stamp thumps down
-                NumberAnimation { target: stamp; property: "opacity"; to: 1; duration: Theme.anim.fast }
-                NumberAnimation { target: stamp; property: "scale"; to: 1; duration: Theme.anim.normal; easing.type: Easing.OutBack; easing.overshoot: 2.2 }
+            ScriptAction { script: root.trick(prize, show.got.id, true) }
+            ParallelAnimation {
+                NumberAnimation { target: seal; property: "opacity"; to: 1; duration: Theme.anim.tap }
+                NumberAnimation { target: seal; property: "scale"; from: 2.2; to: 0.88; duration: Theme.pace * 150; easing.type: Easing.InCubic }
+                NumberAnimation { target: seal; property: "rotation"; from: 24; to: -5; duration: Theme.pace * 150; easing.type: Easing.InCubic }
             }
-            NumberAnimation { target: result; property: "opacity"; to: 1; duration: Theme.anim.normal }
+            ParallelAnimation {
+                NumberAnimation { target: seal; property: "scale"; to: 1; duration: Theme.anim.slow; easing.type: Easing.OutBack; easing.overshoot: 3 }
+                NumberAnimation { target: seal; property: "rotation"; to: 0; duration: Theme.anim.slow; easing.type: Easing.OutBack; easing.overshoot: 3 }
+                NumberAnimation { target: result; property: "opacity"; to: 1; duration: Theme.anim.normal }
+            }
         }
         ParallelAnimation {
             id: out
             NumberAnimation { target: backdrop; property: "opacity"; to: 0; duration: Theme.anim.normal; easing.type: Easing.InCubic }
             NumberAnimation { target: centre; property: "opacity"; to: 0; duration: Theme.anim.fast }
             NumberAnimation { target: result; property: "opacity"; to: 0; duration: Theme.anim.fast }
-            onFinished: {
-                raysSpin.stop();
-                centre.opacity = 1;
-            }
+            onFinished: centre.opacity = 1
         }
     }
 }

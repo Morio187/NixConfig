@@ -94,7 +94,7 @@ ColumnLayout {
                 TinIcon {
                     x: 14
                     y: 16
-                    tint: card.modelData.c
+                    kind: card.kind
                 }
                 ColumnLayout {
                     x: 74
@@ -186,9 +186,8 @@ ColumnLayout {
                 TinIcon {
                     x: 12
                     y: 9
-                    scale: 0.7
-                    transformOrigin: Item.TopLeft
-                    tint: chip.modelData.c
+                    width: 32
+                    kind: chip.modelData.id
                 }
                 Column {
                     x: 56

@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.components
 import "Skins.js" as S
 
 // A tin opened as a reel: a strip of skin cards from the tin's pool runs past a brass marker and slows to a
@@ -15,8 +16,11 @@ FocusScope {
     readonly property int step: cardW + 6
     readonly property int winAt: 44 // the winner's card; the rest are fillers rolled from the same pool
 
+    property bool done: false // stopped on the winner: the others step back
+
     signal landed
 
+    onLanded: done = true
     implicitHeight: 96
     clip: true
 
@@ -28,6 +32,7 @@ FocusScope {
             ids.push(i === winAt ? got.id : S.roll(got.kind, Math.random, 0));
         strip.model = ids;
         strip.contentX = 0;
+        done = false;
         // stop somewhere inside the winner's card, never dead centre every time
         run.to = winAt * step + cardW / 2 - width / 2 + (Math.random() - 0.5) * cardW * 0.7;
         forceActiveFocus();
@@ -55,6 +60,7 @@ FocusScope {
         spacing: root.step - root.cardW
         interactive: false
         cacheBuffer: 2 * root.step
+        layer.enabled: true // drawn into its own texture, cut at its edges: the clip alone let cats run on past the ends
 
         delegate: Rectangle {
             id: card
@@ -65,8 +71,17 @@ FocusScope {
             height: strip.height
             radius: Theme.radius
             color: Qt.tint(Theme.c.raised, "#1f" + t.c.slice(1)) // 12% of the tier
-            border.width: 1
-            border.color: Theme.c.inkFaint
+            border.width: root.done && index === root.winAt ? 2 : 1
+            border.color: root.done && index === root.winAt ? t.c : Theme.c.inkFaint
+            opacity: root.done && index !== root.winAt ? 0.4 : 1
+            Behavior on opacity { NumberAnimation { duration: Theme.anim.fast } }
+
+            TierSeal {
+                x: 5
+                y: 5
+                width: 20
+                t: card.t
+            }
 
             CafeCat {
                 x: (card.width - 30 * scale) / 2

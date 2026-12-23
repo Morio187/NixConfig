@@ -6,8 +6,9 @@ import qs.services as Svc // bare State would be QtQuick's State type
 import qs.modules.bar
 import "../bar/Skins.js" as S
 
-// What came out of a tin, over the whole window: first the reel runs onto it (TinReel, a click or Escape
-// skips), then the skin, its tier's stamp, new or again (and the beans for a duplicate), shiny or not.
+// What came out of a tin, over the whole window: the tin falls in and its lid goes (TinPop), the reel runs out of it
+// onto the find (TinReel; a click or Escape skips straight there), then the skin in its tier's light, its seal, new or
+// again (and the beans for a duplicate), shiny or not.
 // A click anywhere puts it away; "Open another" opens the same kind again.
 Item {
     id: root
@@ -15,12 +16,13 @@ Item {
     property var got: null // the wardrobe's draw: { id, tier, kind, pool, isNew, shiny, beans, xp, pity }
     property bool rolled: false // the reel has stopped and the card is up
     readonly property var t: got ? S.tierOf[got.tier] : S.tiers[0]
+    readonly property bool playing: !rolled && !settle.running // the tin or the reel is still going
     readonly property var skin: got ? S.byId[got.id] : S.byId.house
 
     anchors.fill: parent
     visible: backdrop.opacity > 0
     z: 100
-    Keys.onEscapePressed: reel.spinning ? reel.skip() : hide()
+    Keys.onEscapePressed: playing ? skip() : hide()
 
     // Keys: it sits on the window, outside the club's Escape, so it takes Escape itself; put away, it hands
     // the keyboard back to whatever opened it (a hidden Tab stop keeps its focus in Qt).
@@ -36,12 +38,26 @@ Item {
             return;
         if (!inside())
             back = root.Window.activeFocusItem;
+        const again = visible && rolled && !r.trade;
         got = r;
+        settle.stop();
+        inn.stop();
         rolled = false;
+        out.stop();
         card.scale = 0.86;
         cat.y = 20;
         dim.restart();
-        reel.spin();
+        reel.forceActiveFocus(); // Escape skips from the first frame on
+        if (r.trade) { // nothing to open: straight to the reel
+            pop.end();
+            if (!reel.spinning)
+                reel.spin();
+        } else
+            pop.start(again);
+    }
+    function skip(): void {
+        pop.end(); // the lid off starts the reel
+        reel.skip();
     }
     function hide(): void {
         out.restart();
@@ -55,17 +71,33 @@ Item {
     }
     MouseArea {
         anchors.fill: parent
-        onClicked: reel.spinning ? reel.skip() : root.hide()
+        onClicked: root.playing ? root.skip() : root.hide()
     }
 
     TinReel {
         id: reel
-        anchors.centerIn: parent
+        readonly property real up: Math.max(0, Math.min(1, (pop.v - 90) / 300)) // it comes up out of the mouth
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: parent.height / 2 - 122 + 90 * (1 - up) * (1 - up)
+        scale: 0.55 + 0.45 * (1 - (1 - up) * (1 - up))
         width: Math.min(parent.width - 48, 560)
         visible: !root.rolled
-        opacity: backdrop.opacity
+        opacity: backdrop.opacity * up
         got: root.got
         onLanded: settle.restart()
+    }
+    TinPop {
+        id: pop
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: parent.height / 2 + 26
+        width: 132
+        visible: !root.rolled && !root.got?.trade
+        opacity: backdrop.opacity
+        kind: root.got?.kind ?? "main"
+        rank: root.t.rank
+        light: settle.running ? root.t.c : "#ffdf9a" // the reel has stopped: the tin glows in the find's colour
+        Behavior on light { ColorAnimation { duration: Theme.anim.normal } }
+        onPopped: reel.spin()
     }
 
     Rectangle {
@@ -82,14 +114,11 @@ Item {
 
         MouseArea { anchors.fill: parent } // a click on the card keeps it
 
-        Rectangle { // the tier's glow behind the cat
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 40
-            width: 200
-            height: 200
-            radius: Theme.r(100)
-            color: root.t.c
-            opacity: 0.14 + 0.08 * root.t.rank
+        TierBurst {
+            id: burst
+            x: card.width / 2
+            y: 118
+            tier: root.t
         }
         CafeCat {
             id: cat
@@ -103,30 +132,36 @@ Item {
             shiny: root.got?.shiny ?? false
         }
 
-        ColumnLayout {
+        Rectangle { // the light stops above the words: they sit on the card itself
+            x: card.border.width
+            y: 190
+            width: card.width - 2 * x
+            height: card.height - y - x
+            radius: card.radius - x
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.alpha(Theme.c.raised, 0) }
+                GradientStop { position: 0.22; color: Theme.c.raised }
+            }
+        }
+        TierSeal { // struck onto the card under the cat
+            id: seal
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 236
+            y: 160
+            width: 64
+            t: root.t
+        }
+
+        ColumnLayout {
+            id: words
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 246
             width: parent.width - 48
             spacing: 4
 
-            Rectangle { // the stamp
+            Txt {
                 Layout.alignment: Qt.AlignHCenter
-                implicitWidth: stamp.implicitWidth + 22
-                implicitHeight: 26
-                radius: Theme.r(4)
-                rotation: -4
-                color: "transparent"
-                border.width: 2
-                border.color: root.t.c
-                Txt {
-                    id: stamp
-                    anchors.centerIn: parent
-                    text: (root.got?.shiny ? "SHINY " : "") + root.t.name.toUpperCase()
-                    color: root.t.c
-                    font.pixelSize: Theme.size.small
-                    font.weight: Font.Bold
-                    font.letterSpacing: 1.2
-                }
+                text: (root.got?.shiny ? "Shiny " : "") + root.t.name
+                font.weight: Font.Bold
             }
             Txt {
                 Layout.alignment: Qt.AlignHCenter
@@ -177,8 +212,26 @@ Item {
     }
     ParallelAnimation {
         id: inn
+        ScriptAction { script: { seal.opacity = 0; words.opacity = 0; burst.start(); } }
         NumberAnimation { target: card; property: "scale"; to: 1; duration: Theme.anim.slow; easing.type: Easing.OutBack; easing.overshoot: root.t.rank >= 3 ? 2.4 : 1.2 }
         NumberAnimation { target: cat; property: "y"; to: 60; duration: Theme.anim.slow; easing.type: Easing.OutBack }
+        SequentialAnimation { // the seal comes down hard, and a rare one knocks the card
+            PauseAnimation { duration: Theme.anim.normal }
+            ParallelAnimation {
+                NumberAnimation { target: seal; property: "opacity"; to: 1; duration: Theme.anim.tap }
+                NumberAnimation { target: seal; property: "scale"; from: 2.2; to: 0.88; duration: Theme.pace * 150; easing.type: Easing.InCubic }
+                NumberAnimation { target: seal; property: "rotation"; from: 24; to: -5; duration: Theme.pace * 150; easing.type: Easing.InCubic }
+            }
+            ParallelAnimation {
+                NumberAnimation { target: seal; property: "scale"; to: 1; duration: Theme.anim.slow; easing.type: Easing.OutBack; easing.overshoot: 3 }
+                NumberAnimation { target: seal; property: "rotation"; to: 0; duration: Theme.anim.slow; easing.type: Easing.OutBack; easing.overshoot: 3 }
+                NumberAnimation { target: words; property: "opacity"; to: 1; duration: Theme.anim.normal } // after the seal, so it never lands on them
+                SequentialAnimation {
+                    NumberAnimation { target: card; property: "anchors.verticalCenterOffset"; to: 2 + 1.6 * root.t.rank; duration: Theme.pace * 40; easing.type: Easing.OutQuad }
+                    NumberAnimation { target: card; property: "anchors.verticalCenterOffset"; to: 0; duration: Theme.anim.slow; easing.type: Easing.OutBack; easing.overshoot: 3 }
+                }
+            }
+        }
     }
     NumberAnimation {
         id: out

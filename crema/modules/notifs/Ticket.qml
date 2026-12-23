@@ -68,7 +68,7 @@ Item {
     property int wait: 0 // ms until the printer is in place
     readonly property string iconSource: {
         const icon = order?.appIcon ?? "";
-        return !icon || icon.startsWith("/") || icon.includes(":/") ? icon : Quickshell.iconPath(icon, true);
+        return !icon || icon.startsWith("/") || icon.includes(":/") || icon.startsWith("data:") ? icon : Quickshell.iconPath(icon, true);
     }
 
     // Keep b/i/u (StyledText), drop every other tag, and turn line breaks into spaces.
@@ -422,7 +422,7 @@ Item {
                                 anchors.fill: parent
                                 visible: !root.halftone
                                 // a picture is printed as dots, never as a tile
-                                name: root.halftone ? "" : root.order?.appIcon || root.order?.appName || ""
+                                name: root.halftone ? "" : (root.order?.appIcon.startsWith("data:") ? "" : root.order?.appIcon) || root.order?.appName || "" // a drawn icon (data:) is no app name to match a tile on
                                 source: root.halftone ? root.order.image : root.iconSource
                                 sourceSize: root.halftone ? Qt.size(56, 56) : Qt.size(80, 80)
                                 onStatusChanged: if (status === Image.Ready && root.halftone)

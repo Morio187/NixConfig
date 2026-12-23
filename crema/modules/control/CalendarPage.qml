@@ -1,9 +1,11 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Layouts
 import QtQuick.Shapes
 import qs.theme
 import qs.components
 import qs.services
+import "../../components/TinArt.js" as A
 
 // Calendar page, kept like a café stamp card: each day gone by carries a bean stamp, today is the
 // fresh stamp, and the days to come are dashed rings still waiting for theirs. Weeks start on Monday.
@@ -116,39 +118,23 @@ ColumnLayout {
                     required property int index
                     spacing: 12
 
-                    // earned: a stamped seal like today's; still to earn: a dashed ring with the badge faint inside
+                    // earned: its enamel pin; still to earn: the dashed outline of the pin with its icon inside
                     Item {
-                        implicitWidth: 40
-                        implicitHeight: 40
+                        implicitWidth: 44
+                        implicitHeight: 44
                         rotation: badge.modelData.got ? [-8, 5, -3][badge.index % 3] : 0
 
-                        Rectangle {
-                            anchors.centerIn: parent
-                            visible: badge.modelData.got
-                            width: 32
-                            height: 32
-                            radius: Theme.r(16)
-                            color: Theme.c.accent
-                        }
-                        Shape {
+                        Image {
                             anchors.fill: parent
-                            preferredRendererType: Shape.CurveRenderer
-                            ShapePath {
-                                fillColor: "transparent"
-                                strokeColor: badge.modelData.got ? Theme.c.accent : Theme.c.brass
-                                strokeWidth: 1.3
-                                capStyle: ShapePath.RoundCap
-                                strokeStyle: badge.modelData.got ? ShapePath.SolidLine : ShapePath.DashLine
-                                dashPattern: [2.5, 2.5]
-                                PathAngleArc { centerX: 20; centerY: 20; radiusX: 19; radiusY: 19; startAngle: -40; sweepAngle: badge.modelData.got ? 290 : 360 }
-                            }
+                            source: A.url(A.pin(badge.modelData.id, badge.modelData.got))
+                            sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
                         }
                         MIcon {
                             anchors.centerIn: parent
+                            visible: !badge.modelData.got
                             icon: badge.modelData.icon
                             size: 18
-                            fill: badge.modelData.got ? 1 : 0
-                            color: badge.modelData.got ? Theme.c.accentInk : Qt.alpha(Theme.c.inkSoft, 0.6)
+                            color: Theme.c.inkSoft
                         }
                     }
                     ColumnLayout {

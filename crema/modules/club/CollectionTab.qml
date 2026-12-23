@@ -359,6 +359,7 @@ ColumnLayout {
         cellWidth: Math.floor(width / 8)
         cellHeight: 56
         clip: true
+        layer.enabled: true // drawn into its own texture, cut at its edges: the clip alone let cats' ears run on over the filters
         boundsBehavior: Flickable.StopAtBounds
         model: root.ids
         cacheBuffer: 120

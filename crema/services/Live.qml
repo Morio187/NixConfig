@@ -6,6 +6,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Services.UPower
 import qs.services as Svc // bare State would be QtQuick's State type
+import "../components/TinArt.js" as A
 
 // What is happening right now that the bar should own up to: a rebuild, a screen share, a barista mode.
 // Also the loyalty card: one stamp per finished brew or rebuild, kept across restarts.
@@ -117,7 +118,7 @@ Singleton {
         b.told = [...b.told, ...fresh.map(x => x.id)];
         Qt.callLater(badgeFile.writeAdapter);
         for (const x of fresh)
-            Notifs.fake("Badge earned", `${x.title}: ${x.sub.split(" · ")[0]}.`, "crema");
+            Notifs.fake("Badge earned", `${x.title}: ${x.sub.split(" · ")[0]}.`, "crema", { appIcon: A.url(A.pin(x.id, true)) });
     }
     // a day counts once the café is open (started or unlocked) on it; a day missed starts the streak again
     function visit(): void {

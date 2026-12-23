@@ -5,6 +5,12 @@ assert.strictEqual(C.ach.length, 321);
 const V=new Function(require("fs").readFileSync(__dirname + "/../../services/Club.js","utf8").replace(".pragma library","")+";return visitors")();
 for (const v of V) assert(C.ach.some(a => a.key === "v-" + v.id), "no achievement for " + v.id);
 assert.strictEqual(new Set(C.ach.map(a=>a.id)).size, C.ach.length, "dupe ach ids");
+// a count of one reads as one: "once", "1 tin", never "1 times" or "1 tins"
+for (const a of C.ach) assert(!/\b1 (times|(?!famous)\w+s)\b/.test(a.desc), "plural for one: " + a.desc);
+assert.strictEqual(C.achById["pets-1"].desc, "Pet the cat once");
+assert.strictEqual(C.achById["accs-1"].desc, "Buy 1 accessory");
+assert.strictEqual(C.achById["cPhotos-1"].desc, "Serve 1 famous guest");
+assert.strictEqual(C.ach.find(a => a.desc.startsWith("Draw 1 shiny")).desc, "Draw 1 shiny skin");
 assert.strictEqual(new Set(C.ach.map(a=>a.name)).size, C.ach.length, "dupe ach names " + C.ach.map(a=>a.name).filter((x,i,a)=>a.indexOf(x)!==i));
 assert.strictEqual(C.levelOf(0,C.need),1); assert.strictEqual(C.levelOf(200,C.need),2); assert.strictEqual(C.levelOf(199,C.need),1);
 assert.strictEqual(C.levelOf(C.catNeed(30),C.catNeed),30);
