@@ -228,6 +228,7 @@ Every QML file and the row it draws in.
 - modules/bar/Battery.qml: Mug battery
 - modules/bar/BlockPiece.qml: Bean workspaces
 - modules/bar/CafeCat.qml: Moves
+- modules/bar/CatLeg.qml: Pet and boop
 - modules/bar/CatMark.qml: internal
 - modules/bar/CatTail.qml: Pet and boop
 - modules/bar/ForecastBoard.qml: Split-flap clock and forecast

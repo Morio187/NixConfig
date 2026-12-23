@@ -1,20 +1,26 @@
 import QtQuick
 import QtQuick.Shapes
+import "CatMoves.js" as M
 
 // One mark of a cat skin (Skins.js), drawn in its parent's coordinates: { f: fill, s: stroke, w: stroke width, d: SVG path, o: opacity }
+// trunk: laid on the body in this pose; limb: on that leg (CatLeg), in shade on a far one
 Shape {
     required property var modelData
+    property var trunk: null
+    property var limb: null
+    readonly property real dk: limb && limb.far ? 1.18 : 1
+    property real yaw: 0 // on the head: turned with the face (M.yawD)
 
     anchors.fill: parent
     preferredRendererType: Shape.CurveRenderer
     opacity: modelData.o ?? 1
 
     ShapePath {
-        fillColor: modelData.f ?? "transparent"
-        strokeColor: modelData.s ?? "transparent"
+        fillColor: modelData.f ? Qt.darker(modelData.f, dk) : "transparent"
+        strokeColor: modelData.s ? Qt.darker(modelData.s, dk) : "transparent"
         strokeWidth: modelData.w || -1
         capStyle: ShapePath.RoundCap
         joinStyle: ShapePath.RoundJoin
-        PathSvg { path: modelData.d }
+        PathSvg { path: limb ? M.legMarkD(limb.cat.trunk, limb.i, limb.j, modelData.d, !!modelData.up) : trunk ? M.markD(modelData.d, trunk, modelData.s ? modelData.w : 0, modelData.uv) : yaw ? M.yawD(modelData.d, yaw) : modelData.d }
     }
 }

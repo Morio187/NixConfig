@@ -99,6 +99,7 @@ Item {
     property real pawX: 0
     property real pawY: 0
     property real reach: 8
+    property real pads: 0
     property real fa: 0
     property real fb: 0
     property real feet: 0
@@ -107,18 +108,19 @@ Item {
     property real tail: 0
     property real flick: 0
     property real stand: 0
-    property real sit: 0 // sat up on its folded hind legs: the body tips up 14° round the rump, the front legs straight down
+    property real bow: 0 // the spine: 1 the chest down and the rump up, -1 the chest up and the rump down
+    property real arch: 0 // humped up, or hollow below 0
+    property real crouch: 0 // sunk between its shoulders on bent legs
+    property real sit: 0 // sat up on its folded hind legs, the front legs straight down
     property real scratch: 0 // the near hind leg brought up behind its ear (0 the foot on the floor, 1 at the ear)
     property real stride: 0
     property real wing: 0 // a winged skin's wings, swung up and down
     property bool gallop: false
-    // which way the legs are swinging and how far they go this walk: the leg swinging forward lifts its paw
-    // procedural walk: the legs swing on a sine of the distance covered, so the paws stay planted at any speed
+    // procedural walk: the feet step by the distance covered, so the paws stay planted at any speed
     property real gait: 0
     property real gaitLen: 7
     Behavior on gait { Move {} }
     readonly property real phase: -bx * face * Math.PI / gaitLen
-    readonly property real gaitSwing: Math.asin(Math.min(1, gaitLen / 13)) * 180 / Math.PI
     property real strideWas: 0
     property int strideDir: 0
     property real strideAmp: 1
@@ -191,6 +193,7 @@ Item {
     Behavior on pawX { Move {} }
     Behavior on pawY { Move {} }
     Behavior on reach { Move {} }
+    Behavior on pads { Move {} }
     Behavior on fa { Move {} }
     Behavior on fb { Move {} }
     Behavior on feet { Move {} }
@@ -199,6 +202,9 @@ Item {
     Behavior on tail { Move { lag: 1.45 } }
     Behavior on flick { Move { lag: 1.45 } }
     Behavior on stand { Move {} }
+    Behavior on bow { Move {} }
+    Behavior on arch { Move {} }
+    Behavior on crouch { Move {} }
     Behavior on sit { Move {} }
     Behavior on scratch { Move {} }
     Behavior on stride { Move {} }
@@ -221,6 +227,7 @@ Item {
     property bool busy: false
     property var steps: []
     property int at: 0
+    readonly property var pawPose: ["paw", "pawX", "pawY", "reach", "pads"] // the raised paw goes back once it has faded, or it swings out as it goes
     property int pre: -1 // the step a front-first (or chest-first) step was already played for
     property var recent: []
 
@@ -241,15 +248,15 @@ Item {
         const s = steps[at++];
         // every move, the skins' and the themes' too: standing up goes front first and lying down chest first
         // (a step played once before the one asked for, then that one)
-        if (pre !== at && s.rot === undefined && s.stand !== undefined && Math.abs(s.stand - stand) > 0.5) {
+        if (pre !== at && s.bow === undefined && s.rot === undefined && s.stand !== undefined && Math.abs(s.stand - stand) > 0.5) {
             pre = at;
             at--;
             const up = s.stand > stand;
             dur = Math.max(110, Math.min(220, (s.d ?? Theme.anim.normal) * 0.6));
             linear = false;
             curve = root.pose;
-            stand = up ? 0.55 : stand;
-            rot = (up ? 5 : -5) * (s.face ?? face); // chest up first, or chest down first (face 1: head on the left, a positive turn lifts it)
+            stand = up ? 0.5 : stand;
+            bow = up ? -0.45 : 0.6; // the spine bends: one end goes before the other
             hy = hy + (up ? -0.5 : 0.4);
             stepper.interval = dur;
             stepper.restart();
@@ -263,6 +270,8 @@ Item {
         dur = Math.min((s.d ?? Theme.anim.normal) * (heavy && (s.d ?? 200) >= 120 ? 1.5 : 1), root.longest);
         linear = s.e === "lin";
         curve = s.e === "in" ? Theme.anim.exit : s.e === "over" ? Theme.anim.overshoot : root.pose;
+        if (pre === at)
+            bow = 0;
         for (const k in s)
             if (k !== "d" && k !== "h" && k !== "e" && k !== "rotAbs")
                 root[k] = k === "rot" ? tilt : s[k];
@@ -289,7 +298,7 @@ Item {
         }
         // still on its feet: it lies down the way a cat does, front first (the chest drops, the rump still up), then the rump
         if (stand > 0.5 && !stay) {
-            steps = (face < 0 ? [{ d: 220, face: 1, stride: 0, gait: 0 }] : []).concat([{ d: 240, rot: -5, hy: 0.4, stride: 0, gait: 0, tail: 0 }, { d: 320, stand: 0, rot: 0, by: 0, hy: 0, tailUp: 0, sy: 0.97 }, { d: 260, sy: 1, h: 120 }]);
+            steps = (face < 0 ? [{ d: 220, face: 1, stride: 0, gait: 0 }] : []).concat([{ d: 280, bow: 0.7, arch: 0, crouch: 0, hy: 0.4, stride: 0, gait: 0, tail: 0 }, { d: 340, stand: 0, bow: 0, rot: 0, by: 0, hy: 0, tailUp: 0, sy: 0.97 }, { d: 260, sy: 1, h: 120 }]);
             at = 0;
             pre = -1;
             next();
@@ -299,7 +308,7 @@ Item {
         linear = false;
         curve = root.pose;
         for (const k in M.rest)
-            if (k !== "p1" && k !== "p2" && !(stay && (k === "bx" || k === "face")))
+            if (k !== "p1" && k !== "p2" && !pawPose.includes(k) && !(stay && (k === "bx" || k === "face")))
                 root[k] = M.rest[k];
         settler.restart();
     }
@@ -313,6 +322,8 @@ Item {
         onTriggered: {
             root.p1 = "";
             root.p2 = "";
+            for (const k of root.pawPose)
+                root[k] = M.rest[k];
             root.busy = false;
         }
     }
@@ -655,9 +666,27 @@ Item {
         visible: kind !== "" && opacity > 0
     }
 
+    // how far its face is turned from you toward where it goes (M.yawD): further on its feet, back toward you as it looks round
+    readonly property real yaw: Math.max(-12, Math.min(30, 10 + 10 * Math.max(stand, sit) - 14 * look))
     readonly property string tailKind: lk.tail.n > 1 ? "fan" : lk.tail.k
-    readonly property string upTail: "M26.5 13C30 12.5 31 8 29.2 4.5"
-    readonly property string upTip: "M29.95 6.68C29.81 5.94 29.56 5.2 29.2 4.5" // the last fifth of upTail
+    // the body's lines for this pose (CatMoves.js): the trunk and the tail change with the pose, the legs with the walk too
+    readonly property var trunk: M.trunk(stand, sit, bow, arch, crouch, sx, sy)
+    readonly property var legs: [0, 1, 2, 3].map(i => M.legJ(trunk, i, { phase, gait, gaitLen, stride, gallop, dir: strideDir, amp: strideAmp }, feet, i ? fb : fa))
+    readonly property real low: (1 - Math.max(tailUp, trunk.sh)) * (1 - sit) // 1: the tail lies round the front
+    readonly property color pawC: Qt.color(lk.sock).a > 0 ? lk.sock : lk.paw
+    // the head hangs on the neck: where a point of its own 13 x 13 is on the body
+    readonly property var headAt: {
+        const p = M.headAt(trunk);
+        return [p[0] + hx, p[1] + hy - 0.22 * breathAmp * breath];
+    }
+    function onHead(x: real, y: real): var {
+        const p = M.turn([x, y], [6.5, 10], hr);
+        return [headAt[0] + p[0] * M.headK, headAt[1] + p[1] * M.headK];
+    }
+    // a skin with dark eyes gets its iris round a dark pupil; a bright-eyed one keeps its colour as the iris
+    readonly property bool darkEyed: Qt.color(lk.eye).hslLightness < 0.3
+    readonly property color irisC: darkEyed ? lk.iris : lk.eye
+    readonly property color pupilC: darkEyed || silhouette ? lk.eye : dark
     // a lynx's ear tufts, one per ear
     readonly property var tufts: lk.ear.x === "M0 0" ? [] : lk.ear.x.split("M").filter(s => s.trim()).map(s => "M" + s)
 
@@ -781,6 +810,15 @@ Item {
         NumberAnimation { to: 0.2; duration: 800; easing.type: Easing.InOutSine }
     }
 
+    // a tilt on its feet turns on the paws that stay down: the hind ones as it rears, the front ones as its rump goes up;
+    // a roll or a flip (past 50°) turns about its middle, as does a cat lying down
+    readonly property real tilt: rot - bob * 3 * face
+    readonly property real lift: roaming ? 0 : Math.max(0, -(by + 1.5 * stand)) // how far it is off the bar, in a jump
+    readonly property real pivot: {
+        const w = stand * Math.max(0, Math.min(1, (50 - Math.abs(rot)) / 20));
+        return 15 + face * (rot * face > 0 ? 8.4 : -4.6) * w;
+    }
+    readonly property real pivotY: trunk.floor - 5 * Math.max(0, Math.min(1, (Math.abs(rot) - 30) / 20)) // a flip turns about the body's middle
     // clips only while it ducks behind the rim (peekaboo), so walks and leaps stay free; wide for the walks
     Item {
         x: -1000
@@ -796,9 +834,8 @@ Item {
             height: 16
             opacity: root.lk.fx.alpha * root.flickO
             transform: [
-                Rotation { origin.x: 26; origin.y: 15.8; angle: root.sit * 14 }, // sitting: tipped up round the rump, before it is turned
                 Scale { origin.x: 15; origin.y: 16; xScale: root.face },
-                Rotation { origin.x: 15; origin.y: 16; angle: root.rot - root.bob * 3 * root.face } // a floater rocks as it bobs, nose up as it rises
+                Rotation { origin.x: root.pivot; origin.y: root.pivotY; angle: root.tilt } // a floater rocks as it bobs, nose up as it rises
             ]
 
             // a skin's glow: a soft halo behind it
@@ -825,58 +862,35 @@ Item {
                 }
             }
 
-            // a soft shadow where it lies on the glass
-            Rectangle {
-                x: 5
-                y: 14
-                width: 23
-                height: 3
-                radius: 1.5
-                color: Theme.c.shadow
-                opacity: root.free ? 0 : 0.5
+            // a soft shadow under it, as long as it is, flat on the floor however it tilts; in a jump on the bar it
+            // stays on the floor, smaller and fainter the higher the cat goes (out on the windows by is where it stands)
+            Shape {
+                id: floorShadow
+                anchors.fill: parent
+                readonly property real k: Math.max(0.4, 1 - root.lift / 18)
+                transform: [
+                    Scale { origin.x: 16 - 1.5 * root.sit; origin.y: root.trunk.floor; xScale: floorShadow.k; yScale: floorShadow.k },
+                    Translate { y: root.lift },
+                    Rotation { origin.x: 15 + root.face * (root.pivot - 15); origin.y: root.pivotY; angle: -root.tilt * root.face }
+                ]
+                opacity: root.free ? 0 : 0.5 * k
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeWidth: -1
+                    fillColor: Theme.c.shadow
+                    PathSvg { path: M.ell(16 - 1.5 * root.sit, root.trunk.floor, 12 - 4 * root.sit, 0.7) }
+                }
             }
 
-            // the tail, curled round the front; up and swinging when it is about something.
-            // A bobtail is short, a curly tail curls over the back, a stub is a pompom, a fan is nine tails up at once.
-            CatTail {
-                cat: root
-                visible: root.tailKind === "cat" && root.tailUp < 0.35
-                d: "M26.5 11.5C29.5 15 25 15.6 19 15.6"
-            }
-            CatTail {
-                cat: root
-                visible: root.tailKind === "cat" && root.tailUp >= 0.35
-                transform: Rotation { origin.x: 26.5; origin.y: 13; angle: root.tail + (1 - root.tailUp) * 75 }
-                d: root.upTail
-                tipD: root.upTip
-            }
-            CatTail {
-                cat: root
-                visible: root.tailKind === "bob" && root.tailUp < 0.35
-                d: "M26.5 11.5C28.4 12.6 28.2 14 26.6 14.6"
-                tipD: "M27.86 13.24C27.85 13.8 27.4 14.3 26.6 14.6"
-            }
-            CatTail {
-                cat: root
-                visible: root.tailKind === "bob" && root.tailUp >= 0.35
-                transform: Rotation { origin.x: 26.5; origin.y: 13; angle: root.tail + (1 - root.tailUp) * 75 }
-                d: "M26.5 13C28 12.6 28.8 11.6 28.8 10.2"
-                tipD: "M28.21 11.98C28.6 11.5 28.8 10.9 28.8 10.2"
-            }
-            CatTail {
-                cat: root
-                visible: root.tailKind === "curl"
-                transform: Rotation { origin.x: 26.8; origin.y: 11.4; angle: root.tail * 0.4 }
-                d: "M26.8 11.4C30.4 10.6 30.2 6.4 26.8 7.2C25.4 7.6 25.8 9.4 27.2 9.2"
-            }
+            // the tail: round the front, hanging or up. A bobtail is short, a curly tail curls over the back, a stub is
+            // a pompom, a fan is nine tails up at once.
             Repeater {
-                model: root.tailKind === "fan" ? root.lk.tail.n : 0
+                model: root.tailKind === "stub" || root.tailKind === "none" ? 0 : root.tailKind === "fan" ? root.lk.tail.n : 1
                 CatTail {
-                    cat: root
                     required property int index
-                    transform: Rotation { origin.x: 26.5; origin.y: 13; angle: (index - (root.lk.tail.n - 1) / 2) * 14 + root.tail }
-                    d: root.upTail
-                    tipD: root.upTip
+                    readonly property bool fan: root.tailKind === "fan"
+                    cat: root
+                    line: M.tailP(root.trunk, fan ? "cat" : root.tailKind, fan ? 1 : root.tailUp, root.tail + (fan ? (index - (root.lk.tail.n - 1) / 2) * 11 : 0), root.flick)
                 }
             }
             Shape {
@@ -887,155 +901,86 @@ Item {
                     strokeWidth: -1
                     strokeColor: "transparent"
                     fillColor: root.tint(root.lk.tail.c)
-                    PathSvg { path: M.ell(27.6, 12.2, 0.6 + root.lk.tail.w * 0.45, 0.6 + root.lk.tail.w * 0.45) }
+                    PathSvg { path: M.ell(root.trunk.t[5][0] + 0.6, root.trunk.t[5][1] + 1.2, 0.6 + root.lk.tail.w * 0.45, 0.6 + root.lk.tail.w * 0.45) }
                 }
             }
 
-            // legs, when it stands: the far pair in shade behind, the near pair swinging the other way
-            Repeater {
-                // s: the trot's diagonal pairs; g: the gallop's, front against back
-                model: [{ x: 9, c: root.tint(root.lk.legs[0]), s: -1, g: 1 }, { x: 22.5, c: root.tint(root.lk.legs[0]), s: 1, g: -1 }, { x: 7, c: root.tint(root.lk.legs[1]), s: 1, g: 1 }, { x: 20.5, c: root.tint(root.lk.legs[1]), s: -1, g: -1 }]
-                Rectangle {
-                    required property var modelData
-                    x: modelData.x
-                    y: 12.5
-                    width: 2.4
-                    // swinging forward (its rotation growing) the paw comes up off the glass, most at mid-swing; planted it is full length
-                    readonly property real lift: root.gait > 0.01 ? 0.3 * root.gait * Math.max(0, modelData.s * Math.cos(root.phase))
-                        : (root.gallop ? modelData.g : modelData.s) * root.strideDir > 0 ? 0.28 * (1 - Math.min(1, Math.pow(root.stride / root.strideAmp, 2))) : 0
-                    // sitting, a front leg reaches straight down from the tipped-up chest to the floor (y 16)
-                    readonly property bool front: modelData.x < 15
-                    readonly property real sitLen: 16 - (15.8 + (modelData.x + 1.2 - 26) * 0.2419 + (12.5 - 15.8) * 0.9703)
-                    height: Math.max(5.8 * root.stand * (1 - lift), front ? root.sit * sitLen : 0)
-                    radius: 1.2
-                    color: modelData.c
-                    antialiasing: true
-                    visible: root.stand > 0.02 || (front && root.sit > 0.02)
-                    transformOrigin: Item.Top
-                    rotation: (root.gallop ? modelData.g * root.stride : modelData.s * (root.stride + root.gait * root.gaitSwing * Math.sin(root.phase))) - (front ? 14 * root.sit : 0)
-                    Rectangle { // a sock, ending in a paw a little wider than the leg and set forward, as a cat stands on its toes
-                        x: -0.45
-                        y: parent.height - height
-                        width: parent.width + 0.6
-                        height: Math.min(1.9, parent.height)
-                        radius: 0.95
-                        color: root.lk.sock
-                        antialiasing: true
-                    }
-                }
-            }
+            // the far legs, in shade
+            CatLeg { cat: root; i: 1 }
+            CatLeg { cat: root; i: 1; lower: true }
+            CatLeg { cat: root; i: 0 }
+            CatLeg { cat: root; i: 0; lower: true; opacity: Math.max(root.feetO, root.trunk.sf, root.sit) }
 
-            // what grows from its back (wings), swung by the rig's wing
+            // what grows from its back (wings), swung by the rig's wing, going with the withers
             Item {
+                id: withers
                 anchors.fill: parent
-                transform: Rotation { origin.x: 17; origin.y: 7.5; angle: root.wing }
+                readonly property var at: M.along(root.trunk.t, 0.45)
+                transform: [
+                    Rotation { origin.x: 17; origin.y: 7.5; angle: root.wing - 30 * root.sit * (1 - root.stand) },
+                    Translate { x: withers.at[0] - 17; y: withers.at[1] - 6.6 }
+                ]
                 Repeater {
                     model: root.lk.marks.back
                     CatMark {}
                 }
             }
 
-            // the body, from the haunch, with the skin's marks on it
+            // the trunk with the neck, the skin's marks laid on it, and the near legs
             Item {
                 anchors.fill: parent
-                transform: Scale { origin.x: 27; origin.y: 16; xScale: root.sx; yScale: root.sy * (1 + 0.035 * root.breathAmp * root.breath) }
+                transform: Scale { origin.x: 27; origin.y: root.trunk.floor; yScale: 1 + 0.035 * root.breathAmp * root.breath }
                 Shape {
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
                         strokeWidth: -1
                         fillColor: root.fur
-                        PathSvg { path: "M5.5 15.8C5 11 8.5 6.4 15.5 6C22.5 5.6 27.6 9 27.6 13.3C27.6 15 26.6 15.8 25 15.8Z" }
+                        fillRule: ShapePath.WindingFill
+                        PathSvg { path: M.trunkD(root.trunk, root.onHead(10.2, 5.6), root.onHead(6.2, 10.6)) }
                     }
-                    // the cel shade on its back and haunch
-                    ShapePath {
+                    ShapePath { // the belly turns under
                         strokeWidth: -1
                         fillColor: root.shade
-                        PathSvg { path: "M18.5 15.8C22 14.6 24.6 12 26.1 8.9C27.2 10.2 27.6 11.8 27.6 13.3C27.6 15 26.6 15.8 25 15.8Z" }
+                        PathSvg { path: M.bandD(root.trunk, 0.1, 0.95, 0.7, 1) }
                     }
-                    // and the light along the top of its back
-                    ShapePath {
+                    ShapePath { // and the light runs along the back
                         strokeWidth: -1
                         fillColor: root.light
-                        PathSvg { path: "M10.9 7C12.2 6.5 13.8 6.1 15.5 6C18.7 5.8 21.4 6.4 23.5 7.5C21.2 7.3 18.4 7.1 15.5 7.2C13.6 7.3 12 7.4 10.9 7Z" }
+                        PathSvg { path: M.bandD(root.trunk, 0.14, 0.92, 0, 0.17) }
                     }
                 }
                 Repeater {
-                    model: root.lk.marks.body
-                    CatMark {}
+                    model: root.lk.marks.body.filter(m => (m.under || M.underHaunch(m.d)) && !m.over) // over: worn over the near shoulder (an apron's bib); under: the coat's own, under the near legs
+                    CatMark { trunk: root.trunk }
+                }
+                CatLeg { cat: root; i: 3 }
+                CatLeg { cat: root; i: 2; opacity: 1 - root.pawO }
+                Repeater {
+                    model: root.lk.marks.body.filter(m => !(m.under || M.underHaunch(m.d)) || m.over)
+                    CatMark { trunk: root.trunk }
                 }
             }
+            CatLeg { cat: root; i: 3; lower: true }
 
-            // sitting: the folded hind leg, a thigh on the haunch with its foot forward on the floor; scratching, that leg
-            // comes up behind the ear
-            Shape {
-                id: hind
-                anchors.fill: parent
-                visible: root.sit > 0.02
-                opacity: Math.min(1, root.sit * 1.5)
-                preferredRendererType: Shape.CurveRenderer
-                readonly property real fx: 18.6 + (10.8 + root.hx - 18.6) * root.scratch
-                readonly property real fy: 15.4 + 2.2 * root.sit + (7.6 + root.hy - 15.4 - 2.2 * root.sit) * root.scratch
-                ShapePath {
-                    strokeWidth: 2.3
-                    strokeColor: root.scratch > 0.02 ? root.tint(root.lk.legs[0]) : "transparent"
-                    fillColor: "transparent"
-                    capStyle: ShapePath.RoundCap
-                    PathSvg { path: `M22.3 12.8L${hind.fx} ${hind.fy}` }
-                }
-                ShapePath {
-                    strokeWidth: 0.5
-                    strokeColor: root.shade
-                    fillColor: root.fur
-                    PathSvg { path: M.ell(22.3, 12.6, 3.6, 2.9) }
-                }
-                ShapePath {
-                    strokeWidth: -1
-                    fillColor: root.lk.paw
-                    PathSvg { path: M.ell(hind.fx, hind.fy, 1.7, 0.85) }
-                }
-            }
-
-            // the tail's tip, along the front; it lifts and thumps
+            // the tail where it lies round the front
             CatTail {
                 cat: root
-                visible: root.tailKind === "cat"
-                opacity: 1 - root.tailUp
-                transform: Rotation { origin.x: 19; origin.y: 15.6; angle: root.flick }
-                d: "M19 15.6H11.5"
-                tipD: "M14 15.6H11.5"
+                visible: root.tailKind === "cat" && root.low > 0.01
+                opacity: root.low
+                front: true
+                line: M.tailP(root.trunk, "cat", root.tailUp, root.tail, root.flick)
             }
+            CatLeg { cat: root; i: 2; lower: true; opacity: (1 - root.pawO) * Math.max(root.feetO, root.trunk.sf, root.sit) }
 
-            // front paws, under the chin
-            Rectangle {
-                x: 4 + root.feet
-                y: 13.4 + root.fa
-                width: 3.2
-                height: 2.6
-                radius: 1.3
-                color: root.lk.paw
-                opacity: root.feetO * (1 - root.pawO)
-                visible: root.stand < 0.5 && root.sit < 0.3
-            }
-            Rectangle {
-                x: 6.6 + root.feet
-                y: 13.4 + root.fb
-                width: 3.2
-                height: 2.6
-                radius: 1.3
-                color: root.lk.paw
-                opacity: root.feetO
-                visible: root.stand < 0.5 && root.sit < 0.3
-            }
-
-            // the head, resting on its paws
+            // the head
             Item {
                 id: head
-                x: 1 + root.hx
-                y: 3.5 + root.hy - 0.22 * root.breathAmp * root.breath
+                x: root.headAt[0]
+                y: root.headAt[1]
                 width: 13
                 height: 13
-                transform: Rotation { origin.x: 6.5; origin.y: 10; angle: root.hr - 10 * root.sit } // sitting, it holds its head nearly level
+                transform: [Rotation { origin.x: 6.5; origin.y: 10; angle: root.hr }, Scale { xScale: M.headK; yScale: M.headK }]
 
                 readonly property var eye: M.eyeLayers(root.eyes, root.look, root.lookY)
 
@@ -1047,80 +992,61 @@ Item {
                 Layers {
                     anchors.fill: parent
                     transform: Rotation { origin.x: 4.2; origin.y: 4.4; angle: root.earL }
-                    l: [{ f: root.tint(root.lk.ear.c), d: root.lk.ear.L }, { f: root.lk.ear.inC, d: root.lk.ear.Li }, root.tufts[0] ? { s: root.dark, w: 0.6, d: root.tufts[0] } : {}]
+                    l: [{ f: root.tint(root.lk.ear.c), d: M.earD(root.lk.ear.L) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Li) }, root.tufts[0] ? { s: root.dark, w: 0.6, d: root.tufts[0] } : {}]
                 }
                 Layers {
                     anchors.fill: parent
                     transform: Rotation { origin.x: 9; origin.y: 4.2; angle: root.earR }
-                    l: [{ f: root.tint(root.lk.ear.c), d: root.lk.ear.R }, { f: root.lk.ear.inC, d: root.lk.ear.Ri }, root.tufts[1] ? { s: root.dark, w: 0.6, d: root.tufts[1] } : {}]
+                    l: [{ f: root.tint(root.lk.ear.c), d: M.earD(root.lk.ear.R) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Ri) }, root.tufts[1] ? { s: root.dark, w: 0.6, d: root.tufts[1] } : {}]
                 }
-                // face, its shaded back and muzzle, the skin's face marks, then the nose
+                // skull, the shade under its cheek, the light on its brow; the face on it turned three-quarters (yaw)
                 Layers {
                     anchors.fill: parent
-                    l: [{ f: root.fur, d: M.ell(6.5, 7.3, 4.9, 4.5) }, { f: root.shade, d: "M9.65 3.85A4.9 4.5 0 0 1 5.65 11.73A5.6 5.6 0 0 0 9.65 3.85Z" }, { f: root.inner, d: M.ell(4.1, 9.6, 1.35, 1.1) + M.ell(5.9, 9.6, 1.35, 1.1) }]
+                    l: [{ f: root.fur, d: M.skull }, { f: root.shade, d: M.yawD(M.cheek, root.yaw) }, { f: root.light, d: M.yawD(M.brow, root.yaw) }]
+                }
+                // muzzle: chin and whisker pads
+                Layers {
+                    anchors.fill: parent
+                    l: [{ f: root.inner, d: M.yawD(M.muzzle, root.yaw) }]
                 }
                 Repeater {
                     model: root.lk.marks.head
-                    CatMark {}
+                    CatMark { yaw: root.yaw }
                 }
                 Layers {
                     anchors.fill: parent
-                    l: [{ f: root.lk.nose, d: "M4.3 8.35Q5 8.1 5.7 8.35Q5.4 9.1 5 9.2Q4.6 9.1 4.3 8.35Z" }, { s: root.dark, w: 0.3, d: "M5 9.2V9.7M5 9.7Q4.5 10.3 3.9 10M5 9.7Q5.5 10.3 6.1 10" }]
+                    l: [{ f: root.lk.nose, d: M.yawD("M4.2 8.3Q5 8 5.8 8.3Q5.5 9 5 9.2Q4.5 9 4.2 8.3Z", root.yaw) }, { s: root.dark, w: 0.28, d: M.yawD("M5 9.2V9.7M5 9.7Q4.5 10.4 3.7 10.1M5 9.7Q5.5 10.4 6.4 10.1", root.yaw) }]
                 }
                 // whiskers, fine and pale, fanned from the muzzle
                 Layers {
                     anchors.fill: parent
                     opacity: 0.75
-                    l: [{ s: root.silhouette || Qt.lighter(root.lk.inner, 1.25), w: 0.22, d: "M3.2 9.3Q1.6 8.6 0 8.6M3.1 9.8Q1.5 9.7 0 10.2M7 9.3Q8.8 8.5 10.6 8.4M7 9.8Q8.8 9.7 10.6 10.2" }]
+                    l: [{ s: root.silhouette || Qt.lighter(root.lk.inner, 1.25), w: 0.2, d: M.yawD("M3 9.3Q1.2 8.4 -0.9 8.5M2.9 9.8Q1 9.7 -0.8 10.4M7.3 9.3Q9.3 8.3 11.6 8.3M7.3 9.8Q9.3 9.6 11.5 10.2", root.yaw) }]
                 }
                 // the mouth when it opens, and the tongue
                 Layers {
                     anchors.fill: parent
                     visible: root.mouth > 0.01 || root.tongue > 0.01
-                    l: [{ f: root.dark, d: M.ell(5, 10.2 + 0.5 * root.mouth, 0.85 * root.mouth, 1.05 * root.mouth) }, { f: Qt.rgba(0.9, 0.48, 0.48, Math.min(1, root.tongue * 4)), d: M.tongueD(root.tongue, root.lap) }, { f: "#f4ead8", d: M.fangsD(root.mouth) }]
+                    l: [{ f: root.dark, d: M.yawD(M.ell(5, 10.2 + 0.5 * root.mouth, 0.85 * root.mouth, 1.05 * root.mouth), root.yaw) }, { f: Qt.rgba(0.9, 0.48, 0.48, Math.min(1, root.tongue * 4)), d: M.yawD(M.tongueD(root.tongue, root.lap), root.yaw) }, { f: "#f4ead8", d: M.yawD(M.fangsD(root.mouth), root.yaw) }]
                 }
-                // eyes: lines, an iris when slit, pupils, a shine when wide
+                // eyes: lines, the iris in its dark rim, pupils, a shine
                 Layers {
                     anchors.fill: parent
-                    l: [{ s: root.lk.eye, w: 1, d: head.eye.line }, { f: root.lk.iris, d: head.eye.iris }, { f: root.eyes === "slit" ? root.dark : root.lk.eye, d: head.eye.pupil }]
+                    l: [{ f: root.irisC, s: root.dark, w: 0.32, d: M.yawD(head.eye.iris, root.yaw) }, { s: root.lk.eye, w: 0.75, d: M.yawD(head.eye.line, root.yaw) }, { f: root.pupilC, d: M.yawD(head.eye.pupil, root.yaw) }]
                 }
                 Layers {
                     anchors.fill: parent
-                    l: [{ f: root.silhouette || "#ffffff", d: head.eye.shine }]
+                    l: [{ f: root.silhouette || "#ffffff", d: M.yawD(head.eye.shine, root.yaw) }]
                 }
                 // hats, glasses, collars
                 Repeater {
                     model: root.lk.marks.top
-                    CatMark {}
+                    CatMark { yaw: root.yaw }
                 }
             }
 
-            // the raised paw: it hangs from the shoulder and swipes, licks, washes
-            Rectangle {
-                x: 4 + root.pawX
-                y: 11 + root.pawY
-                width: 3.2
-                height: root.reach
-                radius: 1.6
-                color: root.tint(root.lk.legs[0])
-                border.width: 0.45
-                border.color: root.shade
-                antialiasing: true
-                opacity: root.pawO
-                visible: opacity > 0
-                rotation: root.paw
-                transformOrigin: Item.Top
-                Rectangle { // the toe
-                    y: parent.height - height
-                    width: parent.width
-                    height: Math.min(2.6, parent.height)
-                    radius: 1.6
-                    color: root.lk.paw
-                    border.width: 0.45
-                    border.color: root.shade
-                    antialiasing: true
-                }
-            }
+            // scratching, the near hind foot comes up behind the ear; and the raised front paw, which swipes, licks, washes
+            CatLeg { cat: root; i: 2; raised: true; opacity: root.pawO }
         }
     }
 

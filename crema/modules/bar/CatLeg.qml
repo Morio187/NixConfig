@@ -1,0 +1,77 @@
+import QtQuick
+import QtQuick.Shapes
+import "CatMoves.js" as M
+
+// One leg of a café cat (CafeCat.qml), by the joints its pose gives (CatMoves.js legJ): the upper leg on the flank, or
+// (lower) from the elbow or knee down to the paw. i: 0 far front, 1 far hind, 2 near front, 3 near hind.
+// raised: the front paw it lifts to swipe, lick and wash.
+Shape {
+    id: leg
+
+    required property var cat
+    required property int i
+    property bool lower: false
+    property bool raised: false
+
+    readonly property bool far: i < 2
+    readonly property var j: raised ? M.raisedJ(cat.trunk, cat.paw, cat.pawX, cat.pawY, cat.reach) : i === 3 && cat.scratch > 0 ? M.scratchJ(cat.legs[3], cat.onHead(11, 6.5), cat.scratch) : cat.legs[i]
+    readonly property var d: M.legD(cat.trunk, i, j)
+    readonly property color coat: far ? cat.shade : cat.fur
+    readonly property color sleeve: cat.tint(cat.lk.legs[far ? 0 : 1])
+
+    anchors.fill: parent
+    preferredRendererType: Shape.CurveRenderer
+    visible: opacity > 0
+
+    ShapePath {
+        strokeWidth: -1
+        fillColor: leg.cat.shade
+        fillRule: ShapePath.WindingFill
+        PathSvg { path: leg.lower && !leg.far || leg.raised ? leg.d.edges : "M0 0" }
+    }
+    ShapePath {
+        strokeWidth: -1
+        fillColor: leg.cat.shade
+        fillRule: ShapePath.WindingFill
+        PathSvg { path: leg.far || leg.lower ? "M0 0" : leg.d.rim }
+    }
+    ShapePath {
+        strokeWidth: -1
+        fillColor: leg.coat
+        fillRule: ShapePath.WindingFill
+        PathSvg { path: leg.lower ? "M0 0" : leg.d.upper }
+    }
+    ShapePath { // from the fur of the flank into the leg's own colour
+        strokeWidth: -1
+        fillRule: ShapePath.WindingFill
+        fillGradient: LinearGradient {
+            x1: leg.j[1][0]; y1: leg.j[1][1]
+            x2: leg.j[2][0]; y2: leg.j[2][1]
+            GradientStop { position: 0; color: leg.coat }
+            GradientStop { position: 0.75; color: leg.sleeve }
+        }
+        PathSvg { path: leg.lower || leg.raised ? leg.d.lower : "M0 0" }
+    }
+    ShapePath {
+        strokeWidth: 0.3
+        strokeColor: leg.lower || leg.raised ? leg.cat.shade : "transparent"
+        fillColor: leg.far ? Qt.darker(leg.cat.pawC, 1.12) : leg.cat.pawC
+        PathSvg { path: leg.lower || leg.raised ? leg.d.paw : "M0 0" }
+    }
+    ShapePath { // the raised paw turned open: a palm pad and four toe beans, toward you
+        strokeWidth: -1
+        fillColor: Qt.tint(leg.cat.pawC, "#a0d98a8a")
+        PathSvg { path: leg.raised && leg.cat.pads > 0.05 ? M.padsD(leg.j[2], leg.j[3], leg.cat.pads) : "M0 0" }
+    }
+    ShapePath {
+        strokeWidth: 0.22
+        strokeColor: leg.lower && !leg.far ? leg.cat.shade : "transparent"
+        fillColor: "transparent"
+        PathSvg { path: leg.lower && !leg.far ? M.toesD(leg.j[3], leg.j[4]) : "M0 0" }
+    }
+    // the coat's marks on this part of it (Skins.js leg): up on the upper leg, the rest below; hind: only on the hind legs, or (false) the front
+    Repeater {
+        model: leg.cat.lk.marks.leg.filter(m => (m.up ? !leg.lower : leg.lower || leg.raised) && (m.hind === undefined || m.hind === (leg.i % 2 === 1)))
+        CatMark { limb: leg }
+    }
+}

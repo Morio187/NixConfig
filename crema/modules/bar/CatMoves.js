@@ -13,8 +13,10 @@ const rest = {
     eyes: "shut", look: 0, lookY: 0,               // see eyeLayers; look -1 left .. 1 right
     mouth: 0, tongue: 0,
     paw: 70, pawO: 0, pawX: 0, pawY: 0, reach: 8,  // the raised front paw, hung from the shoulder
+    pads: 0,                                       // that paw turned open, its pads to you (a high five)
     fa: 0, fb: 0, feet: 0, feetO: 1,               // the front paws under the chin
     tailUp: 0, tail: 0, flick: 0,                  // raised tail and its swing; the curled tip's lift
+    bow: 0, arch: 0, crouch: 0,                    // the spine: chest down and rump up (-1 the other way), humped up (-1 hollow), sunk on bent legs
     sit: 0, scratch: 0,                            // sat on its folded hind legs; that hind leg up behind the ear
     stand: 0, stride: 0, gallop: false,            // up on four legs, their swing in degrees; front and back pairs together
     gait: 0, gaitLen: 7,                           // procedural legs (CafeCat): on for a walk, swung by the distance covered, gaitLen a step
@@ -52,6 +54,12 @@ function heart(p) {
 const blink = [{ eyes: "shut", d: 0, h: 110 }, { eyes: "open", d: 0 }];
 const wiggle = R(4, [{ d: 70, sx: 1.05, bx: 0.6 }, { d: 70, sx: 1, bx: 0 }]);
 const walk = x => [{ d: 280, bx: x, sy: 0.96, e: "lin" }, { d: 70, sy: 1 }];
+// a pounce on its feet: it gathers low with the rump up, springs off the hind legs stretched out nose first, lands front
+// paws first on the catch and stays pinned over it, low, the hind legs coming in after. Ends on its feet, crouched
+const pounce = x => [{ d: 160, stand: 1, crouch: 1, bow: 0.35, by: -1.5, hy: 1.2, hx: -1, sx: 0.96, tailUp: 0.2 },
+    { d: 200, bx: x, by: -3.4, crouch: 0, bow: -0.2, sx: 1.15, sy: 0.95, hy: -0.4, hx: -1.5, stride: 40, gallop: true, rot: 6, tailUp: 0.55, e: "out" },
+    { d: 120, by: -1.5, rot: -4, bow: 0.5, crouch: 0.7, stride: 0, sx: 1, sy: 1, hy: 1.4, hx: -1.2, e: "in" },
+    { d: 160, rot: 0, bow: 0.2, crouch: 0.6, hy: 1.6, tailUp: 0.35 }, { d: 0, gallop: false }];
 
 // flutter a flying prop along points, flapping (its scale) as it goes
 function flight(p, pts, s) {
@@ -82,7 +90,8 @@ const moves = [
     // ---- grooming ----
     { n: "big yawn", s: [{ d: 450, hy: -1, hr: -5, earL: -12, earR: 12, mouth: 0.45, sy: 1.03, eyes: "squint" }, { d: 420, hy: -2.2, hr: -14, earL: -25, earR: 25, mouth: 1.6, tongue: 1, sy: 1.05, h: 650 }, { d: 200, mouth: 0, tongue: 0, hr: 0, hy: 0, sy: 1, earL: 0, earR: 0 }, { d: 70, tongue: 1, mouth: 0.3 }, { d: 120, tongue: 0, mouth: 0 }] },
     { n: "licks a paw", s: [{ d: 0, paw: 112, pawX: 3.2, pawY: 5.2, reach: 5 }, { d: 200, pawO: 1, hy: -1.2, hr: 4, eyes: "shut" }].concat(R(4, [{ d: 120, mouth: 0.35, tongue: 1, hr: 7, hy: -0.6 }, { d: 140, mouth: 0, tongue: 0, hr: 3, hy: -1.2 }])) }, // the tongue comes down to the paw held under its chin, the head dipping with each lick
-    { n: "washes its face", s: [{ d: 0, paw: 125, pawX: 2.5, pawY: 2, reach: 5.5 }, { d: 200, pawO: 1, hy: -1.5, eyes: "shut" }].concat(R(3, [{ d: 200, paw: 160, pawY: -1, hr: -8 }, { d: 200, paw: 120, pawY: 2, hr: 4 }])) },
+    { n: "washes its face", s: [{ d: 450, sit: 1, eyes: "half", hy: -0.8 }, { d: 0, paw: 120, pawX: 5, pawY: 0.4, reach: 5 }, { d: 200, pawO: 1, eyes: "shut", hy: 0, hr: 5 }]
+        .concat(R(3, [{ d: 140, mouth: 0.3, tongue: 1, hr: 8 }, { d: 140, mouth: 0, tongue: 0, hr: 4 }]), R(3, [{ d: 220, paw: 165, pawX: 3.5, pawY: -2, hr: -8 }, { d: 240, paw: 125, pawX: 4, pawY: 0, hr: 4 }]), [{ d: 200, pawO: 0, hr: 0, eyes: "open", h: 200 }, { d: 450, sit: 0, hy: 0 }]) }, // it wets the paw, then draws it down over the eye,
     { n: "washes behind an ear", s: [{ d: 0, paw: 150, pawX: 3, pawY: 0, reach: 6 }, { d: 200, pawO: 1, hy: -1, hr: -10, eyes: "squint" }].concat(R(4, [{ d: 120, paw: 175, earL: -25 }, { d: 120, paw: 150, earL: 0 }])) },
     { n: "scratches an ear", s: [{ d: 160, eyes: "open", sy: 0.96 }, { d: 450, sit: 1, sy: 1, hy: -0.8 }, { d: 280, scratch: 1, hr: 14, earR: 25, eyes: "squint" }]
         .concat(R(8, [{ d: 70, scratch: 0.8 }, { d: 70, scratch: 1 }]), [{ d: 260, scratch: 0, hr: 0, earR: 0, eyes: "open", h: 200 }, { d: 450, sit: 0, hy: 0 }]) },
@@ -91,13 +100,14 @@ const moves = [
     { n: "shakes itself off", s: [{ eyes: "squint", d: 0 }].concat(R(6, [{ d: 70, rot: -3, sx: 1.03, earL: -20 }, { d: 70, rot: 3, sx: 0.97, earR: 20 }]), [{ d: 120, rot: 0, sx: 1, earL: 0, earR: 0, eyes: "open", h: 400 }]) },
 
     // ---- stretches and poses ----
-    { n: "stretch", s: [{ eyes: "squint", d: 120, sx: 0.97, sy: 1.03 }, { eyes: "open", d: 750, sx: 1.18, sy: 0.8, hy: -2, hx: -3, feet: -7, h: 500 }, { d: 280, sx: 1.21, feet: -7.6, eyes: "squint", h: 250 }, { d: 600, sx: 1, sy: 1, hy: 0, hx: 0, feet: 0, eyes: "open", h: 400 }] },
-    { n: "arches its back", s: [{ eyes: "open", d: 550, sy: 1.25, sx: 0.92, hy: 0.6, earL: -10, earR: 10, flick: 15, h: 1200 }] },
+    { n: "stretch", s: [{ d: 240, eyes: "open", stand: 1, by: -1.5, hy: -1, tailUp: 0.5 }, { d: 600, bow: 1, sx: 1.1, feet: -6, hx: -2, hy: -0.5, tailUp: 1, h: 500 }, { d: 280, sx: 1.13, feet: -6.6, eyes: "squint", h: 250 },
+        { d: 450, bow: 0, sx: 0.96, arch: 0.7, feet: 0, hx: 0, hy: 0.5, h: 250 }, { d: 350, arch: 0, sx: 1, hy: -1, eyes: "open", h: 400 }] },
+    { n: "arches its back", s: [{ eyes: "open", d: 550, stand: 1, by: -1.5, arch: 1, sx: 0.94, hy: 0.6, tailUp: 1, earL: -10, earR: 10, flick: 15, h: 1200 }] },
     { n: "loaf", s: [{ d: 450, feetO: 0, sx: 0.94, sy: 1.06, hy: -0.5, eyes: "half", h: 3500 }] },
     { n: "flops on its side", s: [{ d: 160, sy: 1.04, hy: -0.5 }, { d: 420, e: "in", rot: -6, sy: 0.88, sx: 1.06, hr: -28, hy: 1, earL: -20, h: 2500 }] },
     { n: "circles, settles", s: [{ eyes: "open", d: 0 }].concat(R(2, [{ d: 200, face: -1 }, { d: 200, face: 1 }]), [{ d: 280, sy: 0.94, eyes: "half", h: 300 }, { d: 200, sy: 1 }]) },
     { n: "reaches a paw out", s: [{ d: 0, paw: 70, reach: 8 }, { d: 200, pawO: 1, paw: 80, eyes: "half" }, { d: 280, paw: 88, pawX: -1, h: 700 }, { d: 200, paw: 75, pawX: 0 }] },
-    { n: "downward cat", s: [{ eyes: "open", d: 600, sy: 1.2, sx: 1.05, hy: 1, hx: -2, feet: -4, earL: -10, h: 1000 }] },
+    { n: "downward cat", s: [{ eyes: "open", d: 600, stand: 1, by: -1.5, bow: 1, sx: 1.04, hy: 0.4, hx: -1, feet: -4, tailUp: 1, earL: -10, h: 1000 }] },
     { n: "sprawls", s: [{ d: 600, sx: 1.25, sy: 0.86, feet: -5, hx: -3, hy: 0.8, hr: -6, eyes: "happy", h: 3000 }] },
     { n: "sits up", s: [{ eyes: "open", d: 160, sy: 0.96, hy: 0.5 }, { d: 520, sit: 1, sy: 1, hy: -0.8, h: 2500 }, { d: 450, sit: 0, hy: 0 }] },
     { n: "sunbathes", when: c => c.day && c.weather === "clear", s: [put("p1", "sparkle", 20, 5, 0.6), { d: 280, p1o: 1, eyes: "happy", sx: 1.1, sy: 0.9, h: 300 }, { d: 280, p1s: 0.9, p1x: 22, h: 600 }, { d: 280, p1o: 0, h: 1800 }] },
@@ -110,7 +120,9 @@ const moves = [
     { n: "pushes the coffee off", s: [put("p1", "cup", -5, 9.6), { d: 200, p1o: 1, eyes: "open", h: 700 }, { d: 0, eyes: "half", look: -1, h: 600 }, { d: 0, paw: 70, reach: 8 }, { d: 200, pawO: 1, paw: 78, h: 400 },
         { d: 280, paw: 82, p1x: -6, h: 300 }, { d: 280, paw: 86, p1x: -7.5, p1r: -15, h: 200 }, { d: 280, p1x: -10, p1y: 30, p1r: -120, p1o: 0, e: "in", paw: 70 }, { d: 120, pawO: 0, eyes: "happy", look: 0, h: 1000 }] },
     { n: "chases its tail", s: [{ eyes: "wide", d: 0 }].concat(R(3, [{ d: 120, face: -1, bx: -1 }, { d: 120, face: 1, bx: 0 }]), [{ eyes: "dizzy", d: 0, h: 1000 }]) },
-    { n: "pounces on a fly", s: [put("p1", "fly", -9, 7, 0.8), { d: 200, p1o: 1, eyes: "slit", look: -1, earL: 8, earR: -8 }].concat(wiggle, [{ d: 200, bx: -9, by: -2, sx: 1.15, sy: 0.9, p1x: -14, p1y: 3 }, { d: 120, by: 0, sx: 1, sy: 1 }, gone("p1", -25, 1), { eyes: "open", d: 0, h: 800 }], walk(-4), walk(0)) },
+    { n: "pounces on a fly", s: [put("p1", "fly", -9, 7, 0.8), { d: 200, p1o: 1, eyes: "slit", look: -1, earL: 8, earR: -8 }, { d: 240, stand: 1, by: -1.5, crouch: 1, hy: 1.4, hx: -1, tailUp: 0.15 }]
+        .concat(R(3, [{ d: 80, bow: 0.3, bx: 0.5 }, { d: 80, bow: 0.12, bx: 0 }]), pounce(-9).map((s, i) => i === 1 ? Object.assign({}, s, { p1x: -14, p1y: 3 }) : s), [gone("p1", -25, 1), { eyes: "open", d: 200, crouch: 0, bow: 0, hy: -1, hx: 0, h: 800 },
+            { d: 200, face: -1 }, { d: 0, gait: 1, gaitLen: 7 }, { d: 200, bx: -4.5, e: "lin", tail: 7 }, { d: 200, bx: 0, e: "lin", tail: -7 }, { d: 160, gait: 0, tail: 0 }]) }, // and walks back
     { n: "chases the red dot", s: [put("p1", "laser", -6, 10.4), { d: 120, p1o: 1, eyes: "slit", look: -1 }, { d: 200, p1x: -16, h: 200 }, { d: 200, bx: -8, h: 150 }, { d: 120, p1x: -4 }, { d: 200, bx: -2, h: 200 },
         { d: 120, p1x: -20 }, { d: 280, bx: -12, by: -1.5 }, { d: 120, by: 0, p1x: 18, p1y: 8 }, { d: 200, face: -1, eyes: "wide", h: 500 }, { d: 70, p1o: 0 }, { d: 200, face: 1, eyes: "open" }].concat(walk(-6), walk(0)) },
     { n: "plays with yarn", s: [put("p1", "yarn", -30, 9.2), { d: 280, p1o: 1, p1x: -15, p1r: 360, e: "lin" }, { d: 280, p1x: -5, p1r: 600, eyes: "wide", look: -1 }, { d: 0, paw: 70, reach: 8 }, { d: 120, pawO: 1, paw: 88 },
@@ -139,7 +151,7 @@ const moves = [
         .concat(R(4, [{ d: 70, hx: -0.5, p2y: 4.4 }, { d: 70, hx: 0, p2y: 5 }]), [{ eyes: "happy", d: 0, earL: 8, earR: -8, h: 1500 }, { d: 280, p1o: 0, p2o: 0 }]) },
 
     // ---- moods ----
-    { n: "hisses at a shadow", s: [{ eyes: "squint", d: 120, earL: -40, earR: 40, sx: 1.1, sy: 1.12, mouth: 1, hy: -1, tailUp: 1, tail: -5, h: 700 }, { d: 200, sx: 1, sy: 1, mouth: 0, earL: 0, earR: 0, tailUp: 0, eyes: "open", h: 400 }] },
+    { n: "hisses at a shadow", s: [{ eyes: "squint", d: 120, earL: -40, earR: 40, stand: 1, by: -1.5, arch: 1, mouth: 1, hy: -0.5, tailUp: 1, tail: -5, h: 700 }, { d: 200, arch: 0, mouth: 0, earL: 0, earR: 0, tailUp: 0, eyes: "open", h: 400 }] },
     { n: "surprised", s: [put("p1", "bang", 0, 8, 0.7), { d: 70, eyes: "wide", earL: 12, earR: -12, by: -1, p1o: 1, p1y: 6.5 }, { d: 120, by: 0, h: 900 }, { d: 200, p1o: 0, h: 300 }] },
     { n: "dizzy", s: [{ eyes: "dizzy", d: 0 }, put("p1", "sparkle", 0, 5, 0.5)].concat(R(2, [{ d: 200, rot: 4, p1o: 1, p1x: 10, p1y: 3 }, { d: 200, rot: -4, p1x: 2, p1y: 6 }]), [gone("p1", -2, 4), { d: 200, rot: 0, h: 600 }]) },
     { n: "purrs", s: [{ eyes: "happy", d: 0 }].concat(R(14, [{ d: 70, sy: 1.02 }, { d: 70, sy: 0.99 }])) },
@@ -148,12 +160,12 @@ const moves = [
     { n: "santa hat", when: c => c.month === 11, s: [put("p1", "hat", 7.5, 2, 1), { d: 280, p1o: 1, p1y: 5, eyes: "happy", h: 4000 }, { d: 280, p1y: 1, p1o: 0 }] },
     { n: "pumpkin peekaboo", when: c => c.month === 9, s: [put("p1", "pumpkin", 7, 12.5, 1.15), { d: 280, p1o: 1, h: 800 }, { d: 120, hy: -2.5, eyes: "wide", mouth: 0.6, earL: 10, earR: -10, h: 700 }, { d: 200, hy: 0, mouth: 0, h: 600 }, { d: 280, p1o: 0 }] },
     { n: "peekaboo", s: [{ d: 280, by: 9, e: "in", h: 900 }, { d: 120, by: 6, eyes: "open", h: 700 }, { d: 120, by: 9, h: 500 }, { d: 200, by: 0, eyes: "wide", earL: 10, earR: -10, h: 600 }] },
-    { n: "if it fits, it sits", s: [put("p1", "box", 17, 12.5), { d: 280, p1o: 1, eyes: "open", h: 300 }, { d: 280, sy: 0.82, sx: 0.9, by: 1.5, eyes: "happy", h: 3000 }, { d: 280, sy: 1, sx: 1, by: 0, p1o: 0 }] },
+    { n: "if it fits, it sits", s: [put("p1", "box", 15, 12.5), { d: 280, p1o: 1, eyes: "open", h: 300 }, { d: 450, sit: 1, by: 1.2, hy: -0.4, tailUp: 0.9, tail: -8, eyes: "happy", h: 3000 }, { d: 280, sit: 0, by: 0, hy: 0, tailUp: 0, tail: 0, p1o: 0 }] },
     { n: "slips off the edge", s: [{ d: 280, rot: -14, bx: -4, by: 2, eyes: "wide", e: "in" }].concat(R(4, [{ d: 70, fa: -1.4, fb: 0 }, { d: 70, fa: 0, fb: -1.4 }]), [{ d: 280, rot: 0, bx: 0, by: 0, fa: 0, fb: 0, eyes: "open", h: 600 }, { d: 0, paw: 125, pawX: 2.5, pawY: 2, reach: 5.5 }, { d: 200, pawO: 1, hy: -1.5, eyes: "half" }],
         R(2, [{ d: 120, mouth: 0.3, tongue: 1 }, { d: 120, mouth: 0, tongue: 0 }])) },
     { n: "bobs to the music", when: c => c.music, s: [{ eyes: "happy", d: 0 }, put("p1", "note", 0, 8, 0.6), put("p2", "note", 0, 8, 0.7, 10)].concat(R(2, [{ d: 200, hr: -6, hy: -0.5, p1o: 1, p1x: -3, p1y: 5 }, { d: 200, hr: 6, hy: 0, p1x: -5, p1y: 3, p1o: 0 }]),
         R(2, [{ d: 200, hr: -6, hy: -0.5, p2o: 1, p2x: -3, p2y: 5 }, { d: 200, hr: 6, hy: 0, p2x: -6, p2y: 3, p2o: 0 }]), R(2, [{ d: 200, hr: -6, hy: -0.5 }, { d: 200, hr: 6, hy: 0 }])) },
-    { n: "morning stretch", when: c => c.hour >= 6 && c.hour < 11, s: [{ eyes: "half", d: 280, sx: 1.18, sy: 0.8, hy: -2, hx: -3, feet: -7, mouth: 1, earL: -15, earR: 15, h: 900 }, { d: 200, mouth: 0, earL: 0, earR: 0 }, { d: 280, sx: 1, sy: 1, hy: 0, hx: 0, feet: 0, h: 300 }] },
+    { n: "morning stretch", when: c => c.hour >= 6 && c.hour < 11, s: [{ eyes: "half", d: 280, stand: 1, by: -1.5, bow: 1, sx: 1.1, hy: -0.8, hx: -2, feet: -6, tailUp: 1, mouth: 1, earL: -15, earR: 15, h: 900 }, { d: 200, mouth: 0, earL: 0, earR: 0 }, { d: 280, bow: 0, sx: 1, hy: -1, hx: 0, feet: 0, h: 300 }] },
     { n: "siesta", when: c => c.hour >= 13 && c.hour < 17, s: [put("p1", "z", 1, 9, 0.5), { d: 280, p1o: 1, p1x: -1, p1y: 7.5, sy: 1.04 }, { d: 280, p1x: -3, p1y: 6, p1s: 0.7, sy: 1 }, put("p2", "z", 1, 9, 0.7), gone("p1", -5, 4),
         { d: 280, p2o: 1, p2x: -1, p2y: 7, sy: 1.04 }, { d: 280, p2x: -4, p2y: 5, p2s: 0.9, sy: 1 }, put("p1", "z", 1, 9, 0.9), gone("p2", -7, 3), { d: 280, p1o: 1, p1x: -1, p1y: 7, sy: 1.04 }, { d: 280, p1x: -5, p1y: 4.5, p1s: 1.1, sy: 1 }, gone("p1", -8, 2.5)] },
     { n: "dreams of fish", s: [put("p1", "fish", -18, 5, 0.9), { d: 280, p1o: 0.7, p1x: -12, p1y: 6, e: "lin" }, { d: 120, mouth: 0.3, p1x: -10 }, { d: 120, mouth: 0 }, { d: 120, mouth: 0.3, p1x: -8 }, { d: 120, mouth: 0 },
@@ -179,7 +191,7 @@ const special = {
 // stretches and gathers, which carries it further than the legs alone.
 // A real cat walks about 1.4 body lengths a second, trots 2.5 and gallops 5; with legs this short that means a
 // slower cadence and longer swings than before (each step's length still equals the foot's travel, so no sliding).
-const paces = { sneak: [220, 4, 18, 0.2], walk: [160, 7, 33, 0.5], trot: [120, 9.5, 47, 0.8], run: [90, 14, 45, 1.5] };
+const paces = { sneak: [220, 4, 18, 0.2], walk: [160, 7, 33, 0.25], trot: [120, 9.5, 47, 0.5], run: [90, 14, 45, 1.5] };
 const mouthX = f => f > 0 ? 5.5 : 24.5;
 // stands, turns the way it goes and walks from one bx to another; a carried prop p rides in its mouth
 function go(from, to, pace, p) {
@@ -189,8 +201,8 @@ function go(from, to, pace, p) {
     // a crouch before it gets up, then it gathers speed over the first two steps and slows over the last two;
     // the head rides against the body's bob and the tail swings with the steps
     // getting up: a crouch, the front up first (the chest lifts, rump still down), then the rump
-    const s = [{ d: 120, sy: 0.96, by: 0.3, hy: 0.3 }, { d: 180, face: f, stand: 0.55, rot: 5 * f, rotAbs: true, hy: -1, by: -0.6, tailUp: 1 },
-        { d: 160, stand: 1, rot: 0, by: -1.5, gallop: g, gait: g ? 0 : 1, gaitLen: len }];
+    const s = [{ d: 120, sy: 0.96, by: 0.3, hy: 0.3, crouch: 0, arch: 0 }, { d: 200, face: f, stand: 0.5, bow: -0.45, sy: 1, hy: -1, by: -0.75, tailUp: 1 },
+        { d: 200, stand: 1, bow: 0, rot: 0, by: -1.5, gallop: g, gait: g ? 0 : 1, gaitLen: len }];
     const ramp = i => i === 1 || i === n ? 1.35 : i === 2 || i === n - 1 ? 1.15 : 1;
     for (let i = 1; i <= n; i++) {
         const o = { d: Math.round(d * (n > 3 ? ramp(i) : 1)), e: "lin", bx: from + (to - from) * i / n, by: -1.5 - (i % 2 ? bob : 0),
@@ -203,7 +215,7 @@ function go(from, to, pace, p) {
     if (p)
         for (const o of s) {
             o[p + "x"] = (o.bx ?? (o === s[0] || o === s[1] || o === s[2] ? from : to)) + mouthX(f);
-            o[p + "y"] = 12.5 + o.by;
+            o[p + "y"] = 10.2 + o.by;
         }
     if (g)
         s.push({ d: 0, gallop: false }); // legs at rest by now, so the switch back to the trot pairs is unseen
@@ -219,18 +231,17 @@ function lead(steps, p, dx, y) {
         return o;
     });
 }
-const lie = { d: 200, stand: 0, stride: 0, by: 0, hy: 0, tailUp: 0 };
+const lie = { d: 200, stand: 0, crouch: 0, stride: 0, by: 0, hy: 0, tailUp: 0 };
 const circle = [{ d: 200, face: -1 }, { d: 200, face: 1 }, { d: 200, face: -1 }, { d: 200, face: 1 }];
 const wig = x => R(4, [{ d: 70, sx: 1.05, bx: x + 0.6 }, { d: 70, sx: 1, bx: x }]);
-const pounce = x => [{ d: 200, bx: x, by: -2, sx: 1.15, sy: 0.9, stand: 1, stride: 40 }, { d: 120, by: 0, sx: 1, sy: 1, stride: 0, stand: 0, hy: 0 }];
 const lick = [{ d: 0, paw: 125, pawX: 2.5, pawY: 2, reach: 5.5 }, { d: 200, pawO: 1, hy: -1.5, eyes: "half" }].concat(R(3, [{ d: 120, mouth: 0.3, tongue: 1 }, { d: 120, mouth: 0, tongue: 0 }]));
 const sneeze = (p, x) => [{ d: 280, hy: -1.5, hr: -10, eyes: "squint", mouth: 0.3, h: 250 }, put(p, "spray", x, 12, 0.6),
     Object.assign({ d: 70, hy: 0.5, hx: -1.5, hr: 6, mouth: 0.6 }, { [p + "o"]: 1, [p + "x"]: x - 2, [p + "s"]: 1 }), gone(p, x - 5, 12, 200),
     { d: 200, hx: 0, hy: -1, hr: 0, mouth: 0, eyes: "open", h: 500 }].concat(blink);
 // a spot a fraction f of the way to the far end
 const of = (r, f) => -Math.round(r * f);
-// crouched low, for stalking
-const low = steps => steps.map(s => s.by !== undefined ? Object.assign(s, { by: s.by + 1, sy: 0.9 }) : s);
+// crouched low for stalking, the head and the tail held level with the back
+const low = steps => steps.map(s => s.by !== undefined ? Object.assign(s, { crouch: 1, hx: -1, hy: (s.hy ?? 0) + 2, tailUp: 0.15 }) : s);
 // lying on the rim, a paw hung down over the island's face, onto the icons there; and drawn back up
 const hang = [lie, { d: 200, hy: 1.5, lookY: 1, eyes: "open", earL: 10, earR: -10, h: 300 }, { d: 0, paw: 0, pawX: 0, pawY: 1, reach: 3 }, { d: 200, pawO: 1, reach: 14 }];
 const unhang = [{ d: 200, reach: 3, paw: 0 }, { d: 0, pawO: 0, reach: 8, pawY: 0 }];
@@ -250,8 +261,8 @@ const big = [
     } },
     { n: "stretch walk", s: r => {
         const a = of(r, 0.35), b = of(r, 0.7);
-        return [{ d: 0, eyes: "half" }].concat(go(0, a), [{ d: 280, rot: -6, sx: 1.15, hy: 1, hx: -2, mouth: 1, earL: -15, earR: 15, h: 700 }, { d: 200, rot: 0, sx: 1, hy: -1, hx: 0, mouth: 0, earL: 0, earR: 0 }],
-            go(a, b), [{ d: 280, rot: 5, sx: 1.1, tail: -15, eyes: "happy", h: 700 }, { d: 200, rot: 0, sx: 1, tail: 0 }], go(b, 0));
+        return [{ d: 0, eyes: "half" }].concat(go(0, a), [{ d: 280, bow: 0.9, sx: 1.1, feet: -6, hy: -0.5, hx: -2, mouth: 1, earL: -15, earR: 15, h: 700 }, { d: 200, bow: 0, sx: 1, feet: 0, hy: -1, hx: 0, mouth: 0, earL: 0, earR: 0 }],
+            go(a, b), [{ d: 280, arch: -0.5, sx: 1.1, tail: -15, eyes: "happy", h: 700 }, { d: 200, arch: 0, sx: 1, tail: 0 }], go(b, 0));
     } },
     { n: "zoomies down the island", s: r => [{ d: 120, eyes: "wide", earL: -20, earR: 20 }].concat(go(0, -r, "run"), [{ d: 70, sx: 0.9, h: 70 }], go(-r, 0, "run"), go(0, of(r, 0.5), "run"), go(of(r, 0.5), 0, "run"),
         [{ d: 120, eyes: "open", earL: 0, earR: 0 }], R(3, [{ d: 120, mouth: 0.3, tongue: 1, sy: 1.04 }, { d: 120, mouth: 0.2, sy: 1 }])) },
@@ -284,9 +295,9 @@ const big = [
     } },
     { n: "the big leap", s: r => {
         const a = of(r, 0.25), b = of(r, 0.8), f = b < a ? 1 : -1; // f: its facing, a positive turn times f lifts the nose
-        return [{ d: 0, eyes: "open" }].concat(go(0, a), [{ d: 200, sy: 0.85, by: -0.5, eyes: "slit", look: -1 }], wig(a),
+        return [{ d: 0, eyes: "open" }].concat(go(0, a), [{ d: 200, crouch: 1, eyes: "slit", look: -1 }], wig(a),
             // it springs, rises nose up slowing, falls nose down speeding up, lands on its front paws and gives
-            [{ d: 90, sy: 1.06, sx: 0.96, by: -1, rot: 4 * f, rotAbs: true }, { d: 240, bx: (a + b) / 2, by: -4.6, rot: 7 * f, rotAbs: true, stride: 40, sx: 1.15, sy: 0.92, e: "out" },
+            [{ d: 90, gallop: true, crouch: 0, sx: 0.96, by: -1, rot: 4 * f, rotAbs: true }, { d: 240, bx: (a + b) / 2, by: -4.6, rot: 7 * f, rotAbs: true, stride: 40, sx: 1.15, sy: 0.92, e: "out" },
                 { d: 240, bx: b, by: -1.2, rot: -6 * f, rotAbs: true, stride: -30, sx: 1.05, sy: 0.96, e: "in" },
                 put("p2", "dust", b + 15, 14, 0.6), { d: 110, by: -0.6, rot: -2 * f, rotAbs: true, stride: 0, sx: 1.1, sy: 0.86, p2o: 1, p2s: 1.2, p2y: 13, eyes: "squint" },
                 { d: 260, by: -1.5, rot: 0, sx: 1, sy: 1, eyes: "happy", e: "over" }, gone("p2", b + 15, 11, 280), { d: 200, tail: -10, h: 900 }]);
@@ -326,11 +337,11 @@ const big = [
         const a = of(r, 0.3), b = of(r, 0.9), sl = [];
         for (let i = 1; i <= 5; i++) {
             const x = Math.round(a + (b - a) * (1 - Math.pow(1 - i / 5, 2)));
-            sl.push({ d: 280, e: "lin", bx: x, p1x: x + 17 });
+            sl.push({ d: 280, e: "lin", bx: x, p1x: x + 15 });
         }
-        return [put("p1", "box", a + 17, 12.5), { d: 280, p1o: 1, eyes: "wide", look: -1, h: 300 }].concat(go(0, a + 14, "run"),
-            [{ d: 200, bx: a + 7, by: -2, stride: 40 }, { d: 200, bx: a, by: 1.5, stand: 0, stride: 0, sy: 0.82, sx: 0.9, hy: 0, tailUp: 0, eyes: "happy" }], sl,
-            [{ d: 200, h: 1500 }, { d: 200, stand: 1, by: -1.5, sy: 1, sx: 1, hy: -1, eyes: "open" }, { d: 280, p1o: 0 }]);
+        return [put("p1", "box", a + 15, 12.5), { d: 280, p1o: 1, eyes: "wide", look: -1, h: 300 }].concat(go(0, a + 14, "run"),
+            [{ d: 200, bx: a + 7, by: -2, stride: 40 }, { d: 200, bx: a, by: 1.2, stand: 0, sit: 1, stride: 0, hy: -0.4, tailUp: 0.9, tail: -8, eyes: "happy" }], sl,
+            [{ d: 200, h: 1500 }, { d: 200, stand: 1, sit: 0, by: -1.5, hy: -1, tail: 0, eyes: "open" }, { d: 280, p1o: 0 }]);
     } },
     { n: "brings a feather home", s: r => {
         const x = of(r, 0.85);
@@ -643,8 +654,8 @@ const big = [
     } },
     { n: "naps in a box at the far end", s: r => {
         const x = -r + 6;
-        return [put("p1", "box", x + 17, 12.5), { d: 280, p1o: 1, eyes: "open", look: -1, h: 300 }].concat(go(0, x + 20),
-            [{ d: 200, bx: x + 8, by: -2, stride: 40 }, { d: 200, bx: x, by: 1.5, stand: 0, stride: 0, sy: 0.82, sx: 0.9, hy: 0, tailUp: 0, eyes: "half", h: 400 }, { d: 0, eyes: "shut" },
+        return [put("p1", "box", x + 15, 12.5), { d: 280, p1o: 1, eyes: "open", look: -1, h: 300 }].concat(go(0, x + 20),
+            [{ d: 200, bx: x + 8, by: -2, stride: 40 }, { d: 200, bx: x, by: 1.5, stand: 0, stride: 0, sy: 0.82, sx: 0.9, hy: -0.8, tailUp: 0, eyes: "half", h: 400 }, { d: 0, eyes: "shut" },
                 put("p2", "z", x + 2, 8, 0.6), { d: 280, p2o: 1, p2x: x, p2y: 6 }, { d: 280, p2x: x - 2, p2y: 4.5, p2s: 0.8, h: 200 }, gone("p2", x - 4, 3), { d: 280, sy: 0.86, h: 1500 }, { d: 280, sy: 0.82, h: 1500 },
                 { d: 120, eyes: "open", h: 300 }, { d: 200, sy: 1, sx: 1, stand: 1, by: -1.5 }, { d: 280, p1o: 0 }]);
     } },
@@ -714,8 +725,8 @@ const extra = {};
     { n: "binky", s: [{ d: 0, eyes: "happy" }].concat(R(2, [{ d: 120, stand: 1, by: -3, rot: -12, sx: 1.05, earL: 12, earR: -12, e: "out" }, { d: 120, by: -1, rot: 8, e: "in" }, { d: 120, stand: 0, by: 0, rot: 0, sx: 1 }]), [{ earL: 0, earR: 0, h: 300 }], blink) },
     { n: "play bow", s: [{ d: 200, eyes: "wide", earL: 10, earR: -10, stand: 1, by: -1.5, tailUp: 1 }, { d: 200, rot: -14, hy: 1.5, hx: -1 }]
         .concat(R(4, [{ d: 120, tail: 28 }, { d: 120, tail: -12 }]), [{ d: 200, rot: 0, hy: 0, hx: 0, tail: 0, eyes: "happy", h: 300 }]) },
-    { n: "rears up", s: [{ d: 200, eyes: "open", earL: 10, earR: -10, stand: 1, by: -1.5, tailUp: 1 }, { d: 280, rot: 26, hr: -18, e: "over" }, { d: 0, paw: 105, reach: 6, pawX: -2.5, pawY: 0.5, pawO: 1 }]
-        .concat(R(2, [{ d: 200, paw: 135, eyes: "wide" }, { d: 200, paw: 100, eyes: "open" }]), [{ d: 0, pawO: 0 }, { d: 280, rot: 0, hr: 0 }, { d: 200, stand: 0, by: 0, tailUp: 0, earL: 0, earR: 0, eyes: "happy", h: 400 }]) },
+    { n: "rears up", s: [{ d: 200, eyes: "open", earL: 10, earR: -10, stand: 1, by: -1.5, tailUp: 1 }, { d: 280, rot: 26, hr: -18, e: "over" }, { d: 0, paw: 85, reach: 6, pawX: -2, pawY: 3, pawO: 1 }]
+        .concat(R(2, [{ d: 200, paw: 100 }, { d: 200, paw: 80 }]), [{ d: 0, pawO: 0 }, { d: 280, rot: 0, hr: 0 }, { d: 200, stand: 0, by: 0, tailUp: 0, earL: 0, earR: 0, eyes: "happy", h: 400 }]) },
     { n: "washes a snack", s: [{ d: 200, eyes: "open", lookY: 1, hy: 0.5 }, put("p1", "fish", 3, 15, 0.6), { d: 200, p1o: 1 }]
         .concat(R(4, [{ d: 120, fa: -1.2, fb: 0, p1x: 2.4, p1r: -10 }, { d: 120, fa: 0, fb: -1.2, p1x: 3.6, p1r: 10 }]),
             [{ d: 200, p1x: 2.6, p1y: 13.8, p1r: 0, fa: 0, fb: 0, lookY: 0, hy: 0, eyes: "happy" }], chew("p1", 4, 0.6), [gone("p1", 2, 13.8, 200), { h: 300 }]) },
@@ -747,7 +758,7 @@ const extra = {};
         return [{ d: 0, eyes: "open" }].concat(low(go(0, x, "sneak")), [
             { d: 200, earL: 12, earR: -12, hy: 1, lookY: 1, eyes: "wide", h: 600 }, // it hears one under the snow
             { d: 200, sy: 0.85, h: 200 },
-            { d: 200, by: -3, bx: x - 5, rot: 25, sx: 1.1, sy: 1, stride: 30, e: "out" },
+            { d: 200, by: -3, bx: x - 5, rot: 25, sx: 1.1, sy: 1, crouch: 0, hx: 0, stride: 30, e: "out" },
             { d: 200, by: 2, bx: x - 9, rot: -55, stride: 0, e: "in" },
             { d: 120, by: 6, h: 500 }, // nose first, in up to its haunches
             { d: 200, by: -1.5, rot: 0, hy: -1, lookY: 0, earL: 0, earR: 0, eyes: "happy" },
@@ -836,8 +847,10 @@ const extra = {};
 // ---- the café club (Club.qml): moves the cat learns by level, moods, and the sets' small rewards ----
 [
     // levels
-    { n: "high five", s: [{ d: 200, eyes: "open", hy: -0.5 }, { d: 0, paw: 170, reach: 6, pawX: 1, pawO: 1 }, { d: 200, paw: 185, eyes: "happy", h: 400 }, put("p1", "sparkle", 0, 3, 0.3),
-        { d: 120, p1o: 1, p1s: 0.8, p1r: 45 }, { d: 200, p1o: 0, p1s: 1.1, p1r: 90 }, { d: 200, paw: 120, reach: 8 }, { d: 0, pawO: 0, hy: 0, h: 300 }] },
+    // it sits up, then one front leg goes up and open in front of its face, the pad turned to you (pads), and holds
+    { n: "high five", s: [{ d: 450, sit: 1, eyes: "open", hy: -0.8 }, { d: 0, paw: 120, reach: 6, pawX: 1, pawY: 2 }, { d: 160, pawO: 1, paw: 135 },
+        { d: 200, paw: 148, reach: 6.6, pawX: -2.9, pawY: -0.6, pads: 1, hx: 2, hy: -1.8, hr: 6, eyes: "happy", e: "over", h: 450 }, put("p1", "sparkle", -2.4, 3.6, 0.3),
+        { d: 120, p1o: 1, p1s: 0.8, p1r: 45 }, { d: 200, p1o: 0, p1s: 1.1, p1r: 90 }, { d: 200, paw: 120, reach: 6, pawX: 1, pawY: 2, pads: 0, hx: 0, hr: 0, hy: -0.8 }, { d: 0, pawO: 0, h: 200 }, { d: 450, sit: 0, hy: 0 }] },
     { n: "waves its tail", s: [{ d: 200, eyes: "happy", tailUp: 1 }].concat(R(4, [{ d: 200, tail: 30, flick: 6 }, { d: 200, tail: -20, flick: -4 }]), [{ d: 200, tail: 0, flick: 0, tailUp: 0, h: 300 }]) },
     { n: "somersault", s: [{ d: 200, eyes: "wide", stand: 1, by: -1.5, sy: 0.9 }, 
         // curled (sx 0.62), every 60° lifted as if it turned about its middle, so its back never sinks under the rim
@@ -947,25 +960,418 @@ function eyeLayers(state, look, lookY) {
     const dots = (rx, ry) => ell(L + dx, y + dy, rx, ry) + ell(Rx + dx, y + dy, rx, ry);
     const shutL = "M3.4 6.6Q4.3 7.5 5.2 6.6", shutR = "M7.2 6.6Q8.1 7.5 9 6.6";
     const out = { line: none, iris: none, pupil: none, shine: none };
+    // an eye: an almond, its outer corner higher; m mirrors it
+    const lid = (x, m, k) => `M${x - 1.25 * m} ${y + 0.15 * k}Q${x - 1.1 * m} ${y - 1.15 * k} ${x} ${y - 1.12 * k}Q${x + 0.95 * m} ${y - 1.05 * k} ${x + 1.2 * m} ${y + 0.3 * k}Q${x + 0.7 * m} ${y + 1.05 * k} ${x - 0.15 * m} ${y + 0.98 * k}Q${x - 0.95 * m} ${y + 0.85 * k} ${x - 1.25 * m} ${y + 0.15 * k}Z`;
+    const both = k => lid(L, 1, k) + lid(Rx, -1, k);
+    const shines = (o, r) => ell(L - o + dx, y - 0.45 + dy, r, r) + ell(Rx - o + dx, y - 0.45 + dy, r, r);
     switch (state) {
     case "shut": out.line = shutL + shutR; break;
     case "happy": out.line = "M3.4 7.1Q4.3 6 5.2 7.1M7.2 7.1Q8.1 6 9 7.1"; break;
-    case "open": out.pupil = dots(0.9, 1.05); out.shine = ell(L - 0.3 + dx, 6.2 + dy, 0.27, 0.27) + ell(Rx - 0.3 + dx, 6.2 + dy, 0.27, 0.27); break;
-    case "wide":
-        out.pupil = dots(1.15, 1.3);
-        out.shine = ell(L - 0.35 + dx, 6.1 + dy, 0.35, 0.35) + ell(Rx - 0.35 + dx, 6.1 + dy, 0.35, 0.35);
+    case "open": out.iris = both(1); out.pupil = dots(0.5, 0.85); out.shine = shines(0.3, 0.27); break;
+    case "wide": out.iris = both(1.2); out.pupil = dots(0.8, 1); out.shine = shines(0.35, 0.35); break;
+    case "half":
+        out.line = "M3 6.6Q4.2 6 5.4 6.5M7 6.5Q8.2 6 9.4 6.6";
+        out.iris = "M3 6.6Q4.2 6 5.4 6.5Q4.9 7.6 4.2 7.5Q3.3 7.4 3 6.6ZM9.4 6.6Q8.2 6 7 6.5Q7.5 7.6 8.2 7.5Q9.1 7.4 9.4 6.6Z";
+        out.pupil = ell(L + dx, 6.85, 0.4, 0.5) + ell(Rx + dx, 6.85, 0.4, 0.5);
         break;
-    case "half": out.line = "M3.3 6.2H5.3M7.1 6.2H9.1"; out.pupil = ell(L + dx, 6.8, 0.8, 0.55) + ell(Rx + dx, 6.8, 0.8, 0.55); break;
     case "squint": out.line = "M3.4 5.9L5 6.6L3.4 7.3M9 5.9L7.4 6.6L9 7.3"; break;
     case "dizzy": out.line = "M3.6 5.9L5 7.3M5 5.9L3.6 7.3M7.4 5.9L8.8 7.3M8.8 5.9L7.4 7.3"; break;
-    case "winkL": out.line = shutL; out.pupil = ell(Rx + dx, y + dy, 0.9, 1); break;
-    case "winkR": out.line = shutR; out.pupil = ell(L + dx, y + dy, 0.9, 1); break;
-    case "slit":
-        out.iris = ell(L, y, 1, 1.05) + ell(Rx, y, 1, 1.05);
-        out.pupil = ell(L + dx * 0.5, y, 0.28, 0.85) + ell(Rx + dx * 0.5, y, 0.28, 0.85);
-        break;
+    case "winkL": out.line = shutL; out.iris = lid(Rx, -1, 1); out.pupil = ell(Rx + dx, y + dy, 0.5, 0.85); break;
+    case "winkR": out.line = shutR; out.iris = lid(L, 1, 1); out.pupil = ell(L + dx, y + dy, 0.5, 0.85); break;
+    case "slit": out.iris = both(1); out.pupil = ell(L + dx * 0.5, y, 0.22, 0.85) + ell(Rx + dx * 0.5, y, 0.22, 0.85); break;
     }
     return out;
+}
+
+// ---- the body: the rig's numbers in, SVG paths out ----
+// Everything hangs on six columns through the trunk, from the chest (0) to the rump (5), each a point on the back and
+// one on the belly. Three poses are drawn (lying, standing, sitting) with the floor at y 16; the rest is blends of
+// them. bow leans the blend: 1 the chest is down and the rump up (a stretch), -1 the other way (getting up).
+const lieT = [[7.6, 10.6], [11.6, 8.3], [15, 7.9], [18.8, 7.2], [22.8, 7], [26.4, 10.4]], lieB = [[7, 13], [8.4, 15.5], [13.4, 15.9], [18, 15.9], [22.6, 15.9], [26.8, 14.2]];
+const upT = [[8.4, 7.2], [11.6, 5.4], [15, 6.1], [18.6, 6.1], [22.2, 5.4], [25.4, 7.4]], upB = [[7.9, 9.4], [10.4, 12], [14.2, 11.9], [18, 10.9], [21.2, 10.3], [24.5, 10.2]];
+const sitT = [[8.6, 8.9], [12.2, 7.7], [15.7, 8.4], [18.9, 10.1], [21.8, 12.4], [23.2, 14.5]], sitB = [[8.1, 10.6], [8.7, 13], [10.8, 14.6], [13.8, 15.6], [17.6, 15.95], [22.6, 15.95]];
+const mixP = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+const unit = x => Math.max(0, Math.min(1, x));
+const n2 = x => Math.round(x * 100) / 100;
+
+// c: the trunk's columns and what the limbs need of them. sx, sy stretch it from the rump and the floor, as ever
+function trunk(stand, sit, bow, arch, crouch, sx, sy) {
+    const sf = unit(stand - bow), sh = unit(stand + bow), floor = 16 + 2.3 * stand; // floor: see CafeCat, by and stand
+    const at = (l, u, s, w, lift) => {
+        const p = mixP(l, u, w), x = p[0] + (s[0] - l[0]) * sit, y = p[1] + (s[1] - l[1]) * sit - lift;
+        const ax = 27 - 6 * sit;
+        return [ax + (x - ax) * sx, floor + (y - 16 + 2.4 * crouch * w) * sy];
+    };
+    const hump = [0, 0.35, 0.9, 1, 0.55, 0.1], t = [], b = [];
+    for (let i = 0; i < 6; i++) {
+        const w = sf + (sh - sf) * i / 5;
+        t.push(at(lieT[i], upT[i], sitT[i], w, 4 * arch * hump[i]));
+        b.push(at(lieB[i], upB[i], sitB[i], w, 2.6 * arch * hump[i] * w));
+    }
+    return { t, b, sf, sh, sit, floor,
+        shoulder: at([10.6, 11.4], [11.2, 8.6], [10.8, 10.4], sf, 0), hip: at([22.3, 11.4], [22.6, 8.4], [19.2, 12.6], sh, arch) };
+}
+
+// a smooth line through points (Catmull-Rom), closed or open
+function through(p, closed) {
+    const n = p.length, g = i => closed ? p[(i + n) % n] : p[Math.max(0, Math.min(n - 1, i))];
+    let d = `M${n2(p[0][0])} ${n2(p[0][1])}`;
+    for (let i = 0; i < (closed ? n : n - 1); i++) {
+        const a = g(i - 1), b = g(i), c = g(i + 1), e = g(i + 2);
+        d += `C${n2(b[0] + (c[0] - a[0]) / 6)} ${n2(b[1] + (c[1] - a[1]) / 6)} ${n2(c[0] - (e[0] - b[0]) / 6)} ${n2(c[1] - (e[1] - b[1]) / 6)} ${n2(c[0])} ${n2(c[1])}`;
+    }
+    return closed ? d + "Z" : d;
+}
+// a point u (0..1) along such a line
+function along(p, u) {
+    const n = p.length - 1, i = Math.max(0, Math.min(n - 1, Math.floor(u * n))), k = u * n - i;
+    const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], e = p[Math.min(n, i + 2)];
+    const f = j => 0.5 * (2 * b[j] + (c[j] - a[j]) * k + (2 * a[j] - 5 * b[j] + 4 * c[j] - e[j]) * k * k + (3 * b[j] - a[j] - 3 * c[j] + e[j]) * k * k * k);
+    return k < 0 || k > 1 ? mixP(b, c, k) : [f(0), f(1)]; // off either end: straight on
+}
+// a limb: a line of joints with a thickness at each, round at both ends (fill it by winding: a folded one crosses itself)
+function limb(p, r, edges) {
+    const n = p.length, l = [], q = [];
+    const dir = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], k = Math.hypot(x, y) || 1; return [x / k, y / k]; };
+    for (let i = 0; i < n; i++) {
+        const v = dir(p[Math.max(0, i - 1)], p[Math.min(n - 1, i + 1)]);
+        l.push([p[i][0] + v[1] * r[i], p[i][1] - v[0] * r[i]]);
+        q.unshift([p[i][0] - v[1] * r[i], p[i][1] + v[0] * r[i]]);
+    }
+    if (edges) { // only a sliver along its two sides, thin where it grows out of what is above and where the paw begins
+        const out = l.map((a, i) => { const s = 0.38 * Math.sin(Math.PI * i / (n - 1)) / r[i]; return [a, q[n - 1 - i]].map((e, k) => mixP(p[i], e, 1 + s)); });
+        return through(l.concat(out.map(o => o[0]).reverse()), true) + through(q.concat(out.map(o => o[1])), true);
+    }
+    const cap = (k, e) => `A${n2(r[k])} ${n2(r[k])} 0 0 1 ${n2(e[0])} ${n2(e[1])}`;
+    return through(l) + cap(n - 1, q[0]) + through(q).replace(/^M[^C]*/, "") + cap(0, l[0]) + "Z";
+}
+
+// the trunk's outline runs on up the neck to the back of the skull (nape) and its jaw (throat)
+function trunkD(c, nape, throat) {
+    return through([nape, mixP(nape, c.t[1], 0.55)].concat(c.t.slice(1), [[Math.max(c.t[5][0], c.b[5][0]) + 0.1, (c.t[5][1] + c.b[5][1]) / 2]], c.b.slice(1).reverse(), [throat]), true);
+}
+// a band of the trunk between two depths (0 the back, 1 the belly) from u0 to u1, thin at both ends
+function bandD(c, u0, u1, v0, v1) {
+    const a = [], b = [];
+    for (let i = 0; i <= 6; i++) {
+        const u = u0 + (u1 - u0) * i / 6, s = Math.sin(Math.PI * i / 6), t = along(c.t, u), e = along(c.b, u);
+        const lo = v0 < 0.5 ? v0 : v1 - (v1 - v0) * s, hi = v0 < 0.5 ? v0 + (v1 - v0) * s : v1;
+        a.push(mixP(t, e, lo));
+        b.unshift(mixP(t, e, hi));
+    }
+    return through(a.concat(b), true);
+}
+
+// where a joint sits between two others with bones of length a and b; bend picks the side
+function knee(p, q, a, b, bend) {
+    const x = q[0] - p[0], y = q[1] - p[1], d = Math.max(0.01, Math.min(Math.hypot(x, y), a + b - 0.01));
+    const k = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - k * k)) * bend, m = Math.hypot(x, y) || 1;
+    return [p[0] + (x * k - y * h) / m, p[1] + (y * k + x * h) / m];
+}
+// a cat's four-beat walk and its two-beat trot: when each leg's step starts (far front, far hind, near front, near hind)
+const beats = { walk: [0.75, 0.5, 0.25, 0], trot: [0, 0.5, 0.5, 0] };
+// where a foot is from its place under the body: x (forward is -) and how high. w: { phase, gait, gaitLen, stride, gallop, dir, amp }
+function footfall(i, w) {
+    let x = 0, y = 0;
+    if (w.gait > 0.01) {
+        const slow = w.gaitLen < 8, on = slow ? 0.62 : 0.5, reach = 2 * w.gaitLen * on;
+        const t = (((w.phase / (2 * Math.PI) + (slow ? beats.walk : beats.trot)[i]) % 1) + 1) % 1, s = (t - on) / (1 - on);
+        x = (t < on ? t / on - 0.5 : 0.5 - s * s * (3 - 2 * s)) * reach * w.gait; // planted, a foot goes back as fast as the cat goes on
+        y = t < on ? 0 : 1.7 * Math.sin(Math.PI * s) * w.gait;
+    }
+    if (w.stride) {
+        const k = w.gallop ? (i % 2 ? -1 : 1) : i === 1 || i === 2 ? 1 : -1;
+        x -= 6 * Math.sin(k * w.stride * Math.PI / 180);
+        if (k * w.dir > 0)
+            y += 1.7 * (1 - Math.min(1, Math.pow(w.stride / w.amp, 2)));
+    }
+    return [x, y];
+}
+// a leg's joints: shoulder or hip, elbow or knee, wrist or hock, paw, and the paw's tilt
+function legJ(c, i, w, feet, lift) {
+    const hind = i % 2 === 1, far = i < 2, st = hind ? c.sh : c.sf, F = c.floor - 0.75, f = footfall(i, w);
+    const at = (l, s) => { const p = mixP(l, s, c.sit); return [p[0] - (far ? 1 : 0), c.floor - 16 + p[1]]; };
+    const A = hind ? [c.hip[0] - (far ? 0.7 : 0), c.hip[1]] : [c.shoulder[0] - (far ? 0.9 : 0), c.shoulder[1]];
+    const P = [(hind ? 23.4 : 10.4) - (far ? 1.7 : 0) + f[0], F - f[1]];
+    const C = hind ? [P[0] + 1.25 - f[0] * 0.16, P[1] - 2.35 + f[1] * 0.2] : [P[0] + 0.35 - f[0] * 0.1 - f[1] * 0.45, P[1] - 1.5];
+    const up = [A, hind ? knee(A, C, 3.6, 3.5, 1) : knee(A, C, 3, 3.3, -1), C, P];
+    const low = hind ? [A, at([18.2, 13], [14.2, 12.9]), at([21.6, 14.9], [18, 15.1]), at([16.6, 15.25], [13.3, 15.25])]
+        : [A, at([11.8, 14.3], [11.5, 12.4]), at([8 + feet * 0.7, 14.9], [10, 14]), at([5.4 + feet, 15.25], [9.6, 15.25])];
+    if (!hind && c.sit < 0.5) {
+        low[3][1] += lift;
+        low[2][1] += lift * 0.6;
+    }
+    const j = up.map((p, k) => k ? mixP(low[k], p, st) : p);
+    j.push(st * (f[1] * -12 + (f[1] ? 0 : Math.max(0, f[0]) * -2)));
+    return j;
+}
+// the upper leg (thigh, or shoulder and upper arm), the lower leg and the paw, thinning on the way down
+// a leg's two lines of joints with its thickness at each: up, from the hip or shoulder to the knee or elbow; low, from there to the paw
+function legLines(c, i, j) {
+    const hind = i % 2 === 1, st = hind ? c.sh : c.sf, far = i < 2 ? 0.9 : 1, k = (l, u, s) => (l + (u - l) * st + (s - l) * c.sit) * far;
+    const r = hind ? [k(3.7, 2.7, 3.3), k(1.9, 1.55, 2.1), 0.8 * far, 0.72 * far] : [k(2.2, 2, 2.2), k(1.2, 1.15, 1.3), 0.82 * far, 0.8 * far];
+    return { r, up: [j[0], mixP(j[0], j[1], 0.55), j[1]], upR: [r[0], (r[0] + r[1]) * (hind ? 0.57 : 0.52), r[1]],
+        low: [j[1], mixP(j[1], j[2], 0.35), mixP(j[1], j[2], 0.7), j[2], j[3]], lowR: [r[1] * 0.95, r[1] * 0.8 + r[2] * 0.2, r[1] * 0.35 + r[2] * 0.65, r[2], r[3]] };
+}
+function legD(c, i, j) {
+    const L = legLines(c, i, j), top = d => limb(L.up.map(p => [p[0] + d, p[1] + Math.abs(d) * 0.2]), L.upR);
+    return { upper: top(0), rim: top(i % 2 === 1 ? -0.4 : 0.4), // the rim: a line of shade that tells it from the flank
+        lower: limb(L.low, L.lowR), edges: limb(L.low, L.lowR, true), paw: pawD(j[3], j[4], i < 2 ? 0.9 : 1) };
+}
+// a skin's mark on a leg (Skins.js leg): x 0..10 along its upper part (up) or its lower one, y -5..5 from edge to edge
+function legMarkD(c, i, j, d, up) {
+    const L = legLines(c, i, j), p = up ? L.up : L.low, r = up ? L.upR : L.lowR, n = r.length - 1;
+    return mapD(d, q => {
+        const s = q[0] / 10, a = along(p, s - 0.02), b = along(p, s + 0.02), o = along(p, s), x = b[0] - a[0], y = b[1] - a[1], k = Math.hypot(x, y) || 1;
+        const f = Math.max(0, Math.min(n, s * n)), g = Math.min(n - 1, Math.floor(f)), w = (r[g] + (r[g + 1] - r[g]) * (f - g)) * q[1] / 5;
+        return [o[0] - y / k * w, o[1] + x / k * w];
+    });
+}
+// a paw: a round heel, a domed top and toes set forward, flat on the floor; a: its tilt
+function pawD(p, a, k) {
+    const s = Math.sin(a * Math.PI / 180), c = Math.cos(a * Math.PI / 180);
+    const q = (x, y) => n2(p[0] + (x * c - y * s) * k) + " " + n2(p[1] + 0.75 + ((y - 0.75) * c + x * s) * k);
+    return `M${q(1, 0.1)}C${q(0.95, -0.85)} ${q(-0.2, -1)} ${q(-0.9, -0.62)}C${q(-1.55, -0.3)} ${q(-1.85, 0.25)} ${q(-1.65, 0.52)}C${q(-1.5, 0.78)} ${q(-1.1, 0.75)} ${q(-0.8, 0.75)}L${q(0.5, 0.75)}C${q(0.85, 0.75)} ${q(1, 0.5)} ${q(1, 0.1)}Z`;
+}
+// an open paw seen from below: a palm pad and four toe beans round the line from the wrist w to the paw p, k: how open
+function padsD(w, p, k) {
+    const x = p[0] - w[0], y = p[1] - w[1], l = Math.hypot(x, y) || 1, ux = x / l, uy = y / l, at = (a, b) => [p[0] + ux * a - uy * b, p[1] + uy * a + ux * b];
+    const c = at(0.15, 0);
+    let d = ell(c[0], c[1], 0.62 * k, 0.62 * k);
+    for (const [a, b] of [[0.95, -0.75], [1.25, -0.27], [1.25, 0.27], [0.95, 0.75]]) {
+        const q = at(a, b);
+        d += ell(q[0], q[1], 0.27 * k, 0.27 * k);
+    }
+    return d;
+}
+// the lines between its toes
+function toesD(p, a) {
+    const q = (x, y) => { const r = turn([p[0] + x, p[1] + y], [p[0], p[1] + 0.75], a); return n2(r[0]) + " " + n2(r[1]); };
+    return `M${q(-1.05, 0)}Q${q(-1.2, 0.3)} ${q(-1.1, 0.6)}M${q(-0.45, -0.05)}Q${q(-0.6, 0.3)} ${q(-0.5, 0.6)}`;
+}
+// the raised front leg: its tip where the moves have always put it, turned by paw on a point by the chest
+function raisedJ(c, paw, pawX, pawY, reach) {
+    const a = paw * Math.PI / 180, A = c.shoulder, tip = [5.6 + pawX - reach * Math.sin(a), 11 + pawY + reach * Math.cos(a)];
+    const E = knee(A, tip, 3.2, 3.6, -1), x = tip[0] - E[0], y = tip[1] - E[1], k = Math.hypot(x, y) || 1;
+    const P = [tip[0] - x / k * 0.9, tip[1] - y / k * 0.9];
+    return [A, E, [P[0] - x / k * 1.3, P[1] - y / k * 1.3], P, Math.atan2(-y, -x) * 180 / Math.PI];
+}
+// the near hind leg on its way to the ear (k 1: there)
+function scratchJ(j, ear, k) {
+    const P = mixP(j[3], ear, k), K = mixP(j[1], [j[0][0] - 3.4, j[0][1] - 1.6], k), x = P[0] - K[0], y = P[1] - K[1];
+    return [j[0], K, mixP(j[2], [K[0] + x * 0.66 + 0.3, K[1] + y * 0.66 - 0.3], k), P, k * 60];
+}
+
+// the tail, five bones from its root in the rump: which way each points (degrees, 0 back, 90 down, 180 forward) laid
+// round the front, sitting, hung and up, and how long a bone is. Blended by angle, it swings from one to the next
+// A bobtail (a lynx's) is a third as long: it hangs back off the rump, lying on the floor behind it, or stands up short
+const tailA = { lie: [40, 78, 140, 176, 184], sit: [55, 12, 2, -8, -40], hang: [22, 52, 72, 58, 20], cat: [-12, -50, -84, -98, -106], bobLie: [14, 30, 42, 50, 54], bob: [-28, -42, -54, -60, -64], curl: [-20, -75, -150, -225, -300] };
+const bone = { cat: 2.2, bob: 0.95, curl: 1.7 };
+function tailP(c, kind, up, swing, flick) {
+    const p = [[c.t[5][0] - 1.2, c.t[5][1] + 0.8]], mix = (a, b, k) => a + (b - a) * k;
+    for (let i = 0; i < 5; i++) {
+        const low = kind === "bob" ? tailA.bobLie[i] : mix(mix(tailA.lie[i], tailA.sit[i], c.sit), tailA.hang[i], c.sh);
+        const a = (kind === "curl" ? tailA.curl[i] : mix(low, tailA[kind][i], up)) + swing * (0.4 + 0.3 * i) // a swing runs down it, so it bends rather than turning stiff on its root
+            + (i > 2 ? flick * (1 - up) * (c.sit > 0.5 ? -1 : 1) * (i - 2) : 0); // the tip lifts from where it lies
+        const s = bone[kind];
+        const x = s * Math.cos(a * Math.PI / 180), y = Math.min(c.floor - 0.8, p[i][1] + s * Math.sin(a * Math.PI / 180)), dy = y - p[i][1]; // on the floor it runs along it
+        p.push([p[i][0] + (x < 0 ? -1 : 1) * Math.sqrt(Math.max(0, s * s - dy * dy)), y]);
+    }
+    return p;
+}
+function turn(p, o, deg) {
+    const s = Math.sin(deg * Math.PI / 180), c = Math.cos(deg * Math.PI / 180), x = p[0] - o[0], y = p[1] - o[1];
+    return [o[0] + x * c - y * s, o[1] + x * s + y * c];
+}
+// a tail w thick: the whole of it, the part in front of a cat lying on it, its rings and its tip, thinning all the way
+function tailD(p, w) {
+    const n = 18, m = [], r = [], cut = (a, b) => limb(m.slice(a, b), r.slice(a, b));
+    for (let i = 0; i <= n; i++) {
+        const u = i / n;
+        m.push(along(p, u));
+        r.push(w * (0.4 - 0.12 * u + 0.04 * Math.sin(Math.PI * u)));
+    }
+    let rings = "";
+    for (let i = 6; i < n - 1; i += 3) {
+        const a = m[i], b = m[i + 1], x = b[0] - a[0], y = b[1] - a[1], k = r[i] / (Math.hypot(x, y) || 1);
+        rings += `M${n2(a[0] + y * k)} ${n2(a[1] - x * k)}L${n2(b[0] + y * k)} ${n2(b[1] - x * k)}L${n2(b[0] - y * k)} ${n2(b[1] + x * k)}L${n2(a[0] - y * k)} ${n2(a[1] + x * k)}Z`;
+    }
+    return { d: cut(0, n + 1), front: cut(6, n + 1), rings, tip: cut(n - 4, n + 1) };
+}
+
+// ---- a skin's marks, drawn on the old low body (Skins.js), laid onto this one ----
+// each point is kept as how far along the old back it was (u) and how deep (v; above the back, how high), so it
+// follows any pose; small marks (spots, buckles) are moved and turned whole, not squashed, but a stripe from the back follows it
+const hill = [];
+for (let i = 0; i <= 40; i++) { // the old back: M5.5 15.8C5 11 8.5 6.4 15.5 6C22.5 5.6 27.6 9 27.6 13.3
+    const f = (a, b, c, d, t) => a * (1 - t) ** 3 + 3 * b * t * (1 - t) ** 2 + 3 * c * t * t * (1 - t) + d * t ** 3, t = i % 20 / 20;
+    hill.push(i < 20 ? [f(5.5, 5, 8.5, 15.5, t), f(15.8, 11, 6.4, 6, t)] : i < 40 ? [f(15.5, 22.5, 27.6, 27.6, t), f(6, 5.6, 9, 13.3, t)] : [27.6, 13.3]);
+}
+function onHill(x, y) {
+    let i = 3;
+    while (i < 39 && hill[i + 1][0] < x)
+        i++;
+    const a = hill[i], b = hill[i + 1], top = Math.min(14, a[1] + (b[1] - a[1]) * Math.max(-1, Math.min(1, (x - a[0]) / (b[0] - a[0]))));
+    return { u: (x - 5.5) / 22.1, v: y < top ? 0 : (y - top) / (15.8 - top), h: Math.max(0, top - y) };
+}
+// an SVG arc as cubics: [[c1, c2, end], ..]
+function arcs(x0, y0, rx, ry, rot, big, sweep, x, y) {
+    const f = rot * Math.PI / 180, cf = Math.cos(f), sf = Math.sin(f), dx = (x0 - x) / 2, dy = (y0 - y) / 2;
+    const a = cf * dx + sf * dy, b = cf * dy - sf * dx, g = Math.max(1, Math.sqrt(a * a / (rx * rx) + b * b / (ry * ry)));
+    rx *= g; ry *= g;
+    const q = rx * rx * b * b + ry * ry * a * a, m = Math.sqrt(Math.max(0, (rx * rx * ry * ry - q) / (q || 1))) * (big === sweep ? -1 : 1);
+    const u = m * rx * b / ry, v = -m * ry * a / rx, cx = cf * u - sf * v + (x0 + x) / 2, cy = sf * u + cf * v + (y0 + y) / 2;
+    const t0 = Math.atan2((b - v) / ry, (a - u) / rx);
+    let dt = Math.atan2((-b - v) / ry, (-a - u) / rx) - t0;
+    if (sweep && dt < 0) dt += 2 * Math.PI;
+    if (!sweep && dt > 0) dt -= 2 * Math.PI;
+    const n = Math.max(1, Math.ceil(Math.abs(dt) / 1.6)), s = dt / n, k = 4 / 3 * Math.tan(s / 4), out = [];
+    const at = (p, r) => [cx + cf * rx * p - sf * ry * r, cy + sf * rx * p + cf * ry * r];
+    for (let i = 0; i < n; i++) {
+        const c0 = Math.cos(t0 + i * s), s0 = Math.sin(t0 + i * s), c1 = Math.cos(t0 + (i + 1) * s), s1 = Math.sin(t0 + (i + 1) * s);
+        out.push([at(c0 - k * s0, s0 + k * c0), at(c1 + k * s1, s1 - k * c1), at(c1, s1)]);
+    }
+    return out;
+}
+// a path (absolute commands) as pieces of cubics: [{ p: [start, c1, c2, end, c1, ..], z: closed }]
+function pieces(d) {
+    const out = [], t = d.match(/[A-Z]|-?\d*\.?\d+(?:e-?\d+)?/g);
+    let i = 0, cmd = "", p = null, x = 0, y = 0, qx = 0, qy = 0;
+    const num = () => +t[i++], curve = (a, b, e) => { p.p.push(a, b, e); x = e[0]; y = e[1]; };
+    // long straight edges get points in between, or they would cut across a curved back
+    const line = (a, b) => { const n = Math.ceil(Math.hypot(a - x, b - y) / 3) || 1, sx = x, sy = y; for (let k = 0; k < n; k++) { const f = j => [sx + (a - sx) * j / n, sy + (b - sy) * j / n]; curve(f(k + 1 / 3), f(k + 2 / 3), f(k + 1)); } };
+    const quad = (a, b, e, f) => { const s = [x, y]; qx = a; qy = b; curve(mixP(s, [a, b], 2 / 3), mixP([e, f], [a, b], 2 / 3), [e, f]); };
+    while (i < t.length) {
+        if (/[A-Z]/.test(t[i]))
+            cmd = t[i++];
+        if (cmd === "Z") {
+            line(p.p[0][0], p.p[0][1]);
+            p.z = true;
+            continue;
+        }
+        if (cmd === "M") { x = num(); y = num(); out.push(p = { p: [[x, y]], z: false }); cmd = "L"; continue; }
+        const was = [x, y];
+        if (cmd === "L") line(num(), num());
+        else if (cmd === "H") line(num(), y);
+        else if (cmd === "V") line(x, num());
+        else if (cmd === "C") curve([num(), num()], [num(), num()], [num(), num()]);
+        else if (cmd === "Q") quad(num(), num(), num(), num());
+        else if (cmd === "T") quad(2 * x - qx, 2 * y - qy, num(), num());
+        else if (cmd === "A") for (const c of arcs(was[0], was[1], num(), num(), num(), num(), num(), num(), num())) curve(c[0], c[1], c[2]);
+        else throw new Error("path command " + cmd);
+    }
+    return out;
+}
+const laid = {};
+// uv: a mark drawn on the new body itself (Skins.js garments): x is 20 × how far along it (0 the chest at the neck,
+// 20 the rump), y 10 × how deep (0 the back line, 10 the belly), below 0 how high above the back
+function layOut(d, uv) {
+    const key = (uv ? "uv" : "") + d;
+    if (laid[key])
+        return laid[key];
+    if (uv)
+        return laid[key] = pieces(d).map(s => ({ z: s.z, c: null, p: s.p.map(p => ({ u: p[0] / 20, v: Math.max(0, Math.min(1.05, p[1] / 10)), h: Math.max(0, -p[1]) })) }));
+    const all = pieces(d), px = [], py = [];
+    all.forEach(s => s.p.forEach(p => { px.push(p[0]); py.push(p[1]); }));
+    // what stands off the back (wings, packs, a shell) is stiff: all of it turns as one, about the same spot; spines grow from the back and follow it
+    const up = Math.min(...py), stiff = (up < 3.3 || up < 5.5 && py[0] < 6.1) && Math.max(...py) < 10.5 && Math.min(...px) + Math.max(...px) > 23.8;
+    return laid[key] = all.map(s => {
+        if (stiff)
+            return { z: s.z, c: onHill(18, 6), p: s.p.map(p => [p[0] - 18, p[1] - 6]) };
+        const xs = s.p.map(p => p[0]), ys = s.p.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+        const tiny = x1 - x0 < 3.4 && y1 - y0 < 3.4, stripe = tiny && !s.z && y0 >= 5.5 && onHill(xs[0], ys[0]).v < 0.1, small = tiny && !stripe, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+        return { z: s.z, c: small ? onHill(mx, my) : null, p: small ? s.p.map(p => [p[0] - mx, p[1] - my]) : s.p.map(p => { const q = onHill(p[0], p[1]); return stripe ? { u: q.u, v: q.v * 1.4, h: q.h } : q; }) }; // the body is slimmer than the old one, so a stripe runs further down it
+    });
+}
+// a mark hangs over the haunch, unless it is the belly's own
+const underHaunch = d => { const y = pieces(d).reduce((a, s) => a.concat(s.p.map(p => p[1])), []); return Math.min(...y) > 9 && Math.max(...y) > 15; };
+function markD(d, c, w, uv) { // w: the width it is stroked, 0 for none; uv: see layOut
+    const at = q => {
+        const t = along(c.t, q.u), e = along(c.b, q.u);
+        if (q.h <= 0.25) // a stripe from the back starts inside it, or its round end stands up as a bump
+            return mixP(t, e, Math.max(q.v, 0.45 * (w || 0) / (Math.hypot(e[0] - t[0], e[1] - t[1]) || 1)));
+        const p = t;
+        const a = along(c.t, q.u + 0.02), x = a[0] - t[0], y = a[1] - t[1], k = Math.hypot(x, y) || 1, nx = y / k, ny = -x / k - 1, m = Math.hypot(nx, ny) || 1; // off the back, half way to straight up
+        return [p[0] + nx / m * q.h, p[1] + ny / m * q.h];
+    };
+    let out = "";
+    for (const s of layOut(d, uv)) {
+        let p;
+        if (s.c) {
+            const o = at(s.c), a = along(c.t, s.c.u - 0.05), b = along(c.t, s.c.u + 0.05), x = b[0] - a[0], y = b[1] - a[1], k = (Math.hypot(x, y) || 1) / 0.9;
+            p = s.p.map(q => [o[0] + (q[0] * x - q[1] * y) / k, o[1] + (q[0] * y + q[1] * x) / k]);
+        } else
+            p = s.p.map(at);
+        out += `M${n2(p[0][0])} ${n2(p[0][1])}`;
+        for (let i = 1; i < p.length; i += 3)
+            out += `C${n2(p[i][0])} ${n2(p[i][1])} ${n2(p[i + 1][0])} ${n2(p[i + 1][1])} ${n2(p[i + 2][0])} ${n2(p[i + 2][1])}`;
+        if (s.z)
+            out += "Z";
+    }
+    return out;
+}
+
+// ---- the head: 13 x 13 of its own pixels, where the skins' faces, hats and collars are drawn, worn at headK ----
+const headK = 0.8;
+function headAt(c) {
+    return [1.3 - 0.4 * c.sf + 1.6 * c.sit, 4.4 + (c.floor - 16) * (1 - c.sf) - 1.3 * c.sf - 4.6 * c.sit];
+}
+const skull = "M3 4.1C4.1 3.1 5.3 2.8 6.6 2.8C8 2.8 9.3 3.2 10.1 4.2C11 5.2 11.6 6.6 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1Z";
+// the shade behind and under its cheek, the light on its brow, and the muzzle: whisker pads over the chin
+const cheek = "M10.6 4.8C11.2 5.7 11.6 6.8 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C7.5 11.5 9.2 10.6 9.9 9.1C10.6 7.7 10.8 6.3 10.6 4.8Z";
+const brow = "M3.6 3.9C4.6 3.2 5.6 3 6.6 3C7.6 3 8.6 3.2 9.4 3.8C8.4 3.7 7.5 3.8 6.5 3.9C5.5 3.9 4.5 3.8 3.6 3.9Z";
+const muzzle = "M5 8.9C5.9 8.3 7.3 8.6 7.4 9.7C7.45 10.5 6.9 10.9 6.3 11C6.1 11.5 5.6 11.75 5 11.75C4.3 11.75 3.8 11.5 3.7 11C3 10.9 2.5 10.4 2.6 9.7C2.7 8.6 4.1 8.3 5 8.9Z";
+// the face turned three-quarters toward where it goes: its features lie on a ball (the skull) that turns yaw degrees,
+// the muzzle standing forward of it, so the far eye narrows and slides toward the far cheek and the near cheek widens.
+// The skull's outline, the ears and what stands above the head (hats) stay as they are; whiskers ride the ball's edge
+const parsed = {}, turned = {};
+let turnedN = 0;
+function yawD(d, yaw) {
+    const k = Math.round(yaw);
+    if (!k || !d || d === none)
+        return d;
+    const key = k + d;
+    if (turned[key])
+        return turned[key];
+    if (++turnedN > 3000) { // a cache, not a leak: a rainbow or a long session draws many
+        for (const n in turned)
+            delete turned[n];
+        turnedN = 0;
+    }
+    const a = k * Math.PI / 180, cx = 6.5, cy = 7.2, R = 5.4;
+    const f = p => {
+        const ry = Math.max(-1, Math.min(1, (p[1] - cy) / R)), r = R * Math.sqrt(1 - ry * ry), dx = p[0] - cx;
+        const u = r > 0.01 ? Math.max(-1, Math.min(1, dx / r)) : 0, t = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, Math.asin(u) - a));
+        const nose = 1.1 * Math.exp(-dx * dx / 5 - (p[1] - 9.8) * (p[1] - 9.8) / 2.6);
+        return [cx + r * Math.sin(t) + (dx - r * u) - nose * Math.sin(a), p[1]];
+    };
+    return turned[key] = mapD(d, f);
+}
+// a path with every point moved by f
+function mapD(d, f) {
+    let out = "";
+    for (const s of parsed[d] ?? (parsed[d] = pieces(d))) {
+        const q = s.p.map(f);
+        out += `M${n2(q[0][0])} ${n2(q[0][1])}`;
+        for (let i = 1; i < q.length; i += 3)
+            out += `C${n2(q[i][0])} ${n2(q[i][1])} ${n2(q[i + 1][0])} ${n2(q[i + 1][1])} ${n2(q[i + 2][0])} ${n2(q[i + 2][1])}`;
+        if (s.z)
+            out += "Z";
+    }
+    return out;
+}
+// a pointed ear with a bowed outer edge and a rounded tip, from the skins' three-cornered one; other ears as they are
+function earD(d) {
+    const m = /^M(\S+) (\S+)L(\S+) (\S+)L(\S+) (\S+)Z$/.exec(d);
+    if (!m)
+        return d;
+    const [ax, ay, tx, ty, bx, by] = m.slice(1).map(Number), out = (px, py, k) => { // a bow outward from the ear's middle
+        const mx = (px + tx) / 2, my = (py + ty) / 2, cx = (ax + bx + tx) / 3, cy = (ay + by + ty) / 3, l = Math.hypot(mx - cx, my - cy) || 1;
+        return [n2(mx + (mx - cx) / l * k), n2(my + (my - cy) / l * k)];
+    };
+    const size = Math.hypot(ax - bx, ay - by) / 4, p = out(ax, ay, 0.75 * size), q = out(bx, by, 0.6 * size);
+    const near = (x, y) => [n2(tx + (x - tx) * 0.12), n2(ty + (y - ty) * 0.12)], u = near(ax, ay), v = near(bx, by);
+    return `M${ax} ${ay}Q${p[0]} ${p[1]} ${u[0]} ${u[1]}Q${tx} ${ty} ${v[0]} ${v[1]}Q${q[0]} ${q[1]} ${bx} ${by}Z`;
 }
 
 // the props, centred on their own origin: up to three layers of { f: fill, s: stroke, w: width, d: path }
@@ -1002,7 +1408,11 @@ const props = {
     feather: [{ f: "#e9e3d6", d: "M-2.2 1.6Q-1.6 -1.6 2.2 -1.8Q0.8 1.2 -2.2 1.6Z" }, { s: "#a89f8c", w: 0.3, d: "M-2.6 2L1.2 -1" }],
     wand: [{ s: "#8a6a4a", w: 0.35, d: "M0 0V6" }, { f: "#d64541", d: "M0 6Q-1.6 7.4 -0.4 9.4Q0 8 0 6Q0 8 0.4 9.4Q1.6 7.4 0 6Z" }],
     rug: [{ f: "#a84a3a", s: "#7a3024", w: 0.4, d: "M-15 2.6Q-15 -10 0 -10.5Q15 -10 15 2.6Z" }, { s: "#e8c58a", w: 0.6, d: "M-12.5 -4Q0 -8 12.5 -4M-14.2 -0.5Q0 -4 14.2 -0.5" }, { s: "#e8c58a", w: 0.4, d: "M-13 2.6V4M-10 2.6V4M-7 2.6V4M-4 2.6V4M-1 2.6V4M2 2.6V4M5 2.6V4M8 2.6V4M11 2.6V4M14 2.6V4" }],
-    box: [{ f: "#b98a55", d: "M-9 -3H9V3H-9Z" }, { s: "#9c7244", w: 0.8, d: "M-9 -3L-11 -4.6M9 -3L11 -4.6" }, { s: "#9c7244", w: 0.3, d: "M-6 -0.6H6" }],
+    // a cardboard box seen from the side and a little above, its bottom on the floor (y 3.5): the near end flap folded out
+    // and down, the far one standing open, the front flap folded down over the front, its far end in shade; a strip of tape
+    box: [{ f: "#c4955f", s: "#8a6238", w: 0.3, d: "M-8.5 -1.2H8.5V3.5H-8.5ZM8.5 -1.2L10.1 -2.3V2.5L8.5 3.5Z" + "M-8.5 -1.2L-11.9 0.3L-11.6 1.3L-8.5 -0.1ZM8.5 -1.2L10.4 -4.8L11.2 -4.4L10.1 -2.3Z" },
+        { f: "#e0bb86", s: "#8a6238", w: 0.25, d: "M-8.5 -1.2H8.5L8.9 0.7H-8.9ZM-1 0.7H1V2.4H-1Z" },
+        { f: "#808a6238", d: "M8.5 -1.2L10.1 -2.3V2.5L8.5 3.5ZM-8.5 -1.2L-11.9 0.3L-11.6 1.3L-8.5 -0.1Z" }],
     shades: [{ f: "#16110d", d: "M-2.6 -0.8H2.6V-0.2L2.2 0.9H0.6L0.2 -0.2H-0.2L-0.6 0.9H-2.2L-2.6 -0.2Z" }, { s: "#88ffffff", w: 0.3, d: "M-2 -0.4L-1.5 0.4M1.6 -0.4L2.1 0.4" }],
     hat: [{ f: "#c0392b", d: "M-2.6 1.2Q-0.8 -3 2.8 -2.2Q0.6 -1.2 2.6 1.2Z" }, { f: "#f4f1ea", d: "M-3 0.8H3V2H-3Z" + ell(3, -2.2, 0.8, 0.8) }],
     pumpkin: [{ f: "#e07b28", d: ell(0, 0, 3, 2.4) }, { s: "#b85d18", w: 0.4, d: "M-1 -2.2Q-1.8 0 -1 2.2M1 -2.2Q1.8 0 1 2.2" }, { s: "#5d7a3a", w: 0.8, d: "M0 -2.2L0.4 -3.2" }],
