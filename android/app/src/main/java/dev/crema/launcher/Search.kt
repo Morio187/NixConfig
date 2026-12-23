@@ -21,6 +21,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -228,13 +229,11 @@ private fun ShortcutMark(sc: android.content.pm.ShortcutInfo, ink: Color) {
 // a handset and a speech bubble, in the look's ink, for a contact's Call and Message
 @Composable
 private fun Handset(ink: Color) = Canvas(Modifier.size(20.dp)) {
-    val w = size.width
-    // the grip, an open arc on the left, with the earpiece and the mouthpiece reaching right from its ends
-    drawArc(ink, 100f, 160f, false, Offset(w * 0.1f, w * 0.1f), Size(w * 0.8f, w * 0.8f), style = Stroke(w * 0.14f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
-    val r = androidx.compose.ui.geometry.CornerRadius(w * 0.08f)
-    drawRoundRect(ink, Offset(w * 0.38f, w * 0.03f), Size(w * 0.34f, w * 0.2f), r)
-    drawRoundRect(ink, Offset(w * 0.38f, w * 0.77f), Size(w * 0.34f, w * 0.2f), r)
+    // the receiver, Material's "call" outline (Apache 2.0) on its 24-unit grid; a drawn arc of our own read as a C (shots 2026-12-23)
+    scale(size.width / 24f, androidx.compose.ui.geometry.Offset.Zero) { drawPath(handset, ink) }
 }
+private val handset by lazy { androidx.compose.ui.graphics.vector.PathParser().parsePathString(
+    "M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c0.27,-0.27 0.67,-0.36 1.02,-0.24 1.12,0.37 2.33,0.57 3.57,0.57 0.55,0 1,0.45 1,1V20c0,0.55 -0.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-0.55 0.45,-1 1,-1h3.5c0.55,0 1,0.45 1,1 0,1.25 0.2,2.45 0.57,3.57 0.11,0.35 0.03,0.74 -0.25,1.02l-2.2,2.2z").toPath() }
 @Composable
 private fun Bubble(ink: Color) = Canvas(Modifier.size(20.dp)) {
     val w = size.width; val st = Stroke(1.6.dp.toPx())
