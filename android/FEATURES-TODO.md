@@ -86,7 +86,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] Quick-settings tile (built; declared and bound: CremaWidgetsTest.theTileIsBound; its tap not tested)
 
 ## 6. crema: launcher signs
-- [ ] Sums, unit conversions, time zones, dates (built, AnswerTest passes on the emulator; full suite pending)
+- [x] Sums, unit conversions, time zones, dates (AnswerTest)
 - [ ] Currency conversions (rates need the network: ask the user first)
 - [ ] Settings by name, web, files, wallpapers, windows' equivalent: recent apps by use (P)
 - [ ] Translator, dictation, photo search, clipboard (only what Android lets a launcher read), emoji
@@ -116,7 +116,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Achievement messages: said once in the club when a count is reached there; the laptop pays them at its next sync
 - [x] Morning menu: a card in the middle of home at the day's first look at it (from five in the morning)
 - [ ] The counter coffee game with its customers, perks and earnings
-- [x] Napkin: one note, from home's long-press menu; on this phone only (Napkin.kt, NapkinTest; full suite pending)
+- [x] Napkin: one note, from home's long-press menu; on this phone only (Napkin.kt, NapkinTest)
 - [ ] Order spike (to-dos), order pad, barista modes (focus, big order)
 
 ## 9. crema: look and sound
