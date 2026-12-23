@@ -46,36 +46,35 @@ Item {
                 PathSvg { path: root.nib ? root.d?.gilt ?? "" : "" }
             }
         }
-        Repeater { // the ink, and what is not reached faint (one layer, so the overlapping copies don't add up)
-            model: root.nib ? [root.d?.faint ?? "", root.d?.d ?? ""] : []
-            Item {
-                id: ink
-                required property string modelData
+        Shape { // what is not reached, faint: one even stroke as wide as the nib (seven faint copies would add up)
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeWidth: root.thin + root.reach * 0.6
+                strokeColor: Qt.rgba(root.color.r, root.color.g, root.color.b, root.color.a * (root.rule.faint ?? 0.35))
+                fillColor: "transparent"
+                capStyle: ShapePath.FlatCap
+                joinStyle: ShapePath.MiterJoin
+                PathSvg { path: root.nib ? root.d?.faint ?? "" : "" }
+            }
+        }
+        Repeater { // the ink: the thin line at points along the nib's edge
+            model: root.nib && root.d?.d ? 7 : 0
+            Shape {
                 required property int index
-                anchors.fill: parent
-                opacity: index === 0 ? root.rule.faint ?? 0.35 : 1
-                layer.enabled: index === 0 && modelData !== ""
-                layer.textureSize: Qt.size(Math.ceil(root.size * 2), Math.ceil(root.size * 2)) // at the real size, not the 24 px grid
-                layer.smooth: true
-                Repeater { // the thin line at points along the nib's edge
-                    model: ink.modelData ? 7 : 0
-                    Shape {
-                        required property int index
-                        readonly property real t: (index / 6 - 0.5) * root.reach
-                        width: 24
-                        height: 24
-                        x: t * Math.cos(root.angle)
-                        y: -t * Math.sin(root.angle)
-                        preferredRendererType: Shape.CurveRenderer
-                        ShapePath {
-                            strokeWidth: root.thin
-                            strokeColor: root.color
-                            fillColor: "transparent"
-                            capStyle: ShapePath.FlatCap
-                            joinStyle: ShapePath.MiterJoin
-                            PathSvg { path: ink.modelData }
-                        }
-                    }
+                readonly property real t: (index / 6 - 0.5) * root.reach
+                width: 24
+                height: 24
+                x: t * Math.cos(root.angle)
+                y: -t * Math.sin(root.angle)
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeWidth: root.thin
+                    strokeColor: root.color
+                    fillColor: "transparent"
+                    capStyle: ShapePath.FlatCap
+                    joinStyle: ShapePath.MiterJoin
+                    PathSvg { path: root.d?.d ?? "" }
                 }
             }
         }
