@@ -67,6 +67,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Another app changes while one is carried | the carry goes on and ends with the finger (`aCarryOutlivesAnAppChange`; failed before: stuck, Remove still up) | pass | — |
 | An app's menu → Uninstall (a fake app), Cancel | the system's uninstall dialog shows; Cancel keeps the app (`uninstallShowsTheSystemsDialog`; failed before: no dialog, REQUEST_DELETE_PACKAGES missing) | pass | — |
 | The weather's server takes the connection and never answers | the fetch gives up after its timeout and the clock keeps ticking (JVM `GlanceTest.aSilentServerTimesOut`; failed before: waited for good) | pass | — |
+| The day's first look at home (the day starts at five) | the morning menu in the middle for eight seconds (greeting, time, date, weather, battery), not again that day (`MorningTest`) | pass | — |
 | Tap the glance's date, or its alarm line | the calendar on today; the clock app's own page for the alarm (`theGlanceOpensWhatItShows`) | pass | — |
 | Tap the glance's weather, or its event | the Pixel's weather app (a web search without one); the event in the calendar | — | — |
 | Hold on a line of the glance | home's menu, as anywhere on the wallpaper (`theGlanceOpensWhatItShows`) | pass | — |

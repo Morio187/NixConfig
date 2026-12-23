@@ -103,7 +103,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Postcards on the letters
 - [ ] Loyalty card, badges (the laptop doesn't sync them yet: `loyalty`, `badges.json`)
 - [x] Achievement messages: said once in the club when a count is reached there; the laptop pays them at its next sync
-- [ ] Morning menu
+- [x] Morning menu: a card in the middle of home at the day's first look at it (from five in the morning)
 - [ ] The counter coffee game with its customers, perks and earnings
 - [ ] Napkin (notes), order spike (to-dos), order pad, barista modes (focus, big order)
 

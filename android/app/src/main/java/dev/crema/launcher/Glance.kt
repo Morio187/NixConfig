@@ -12,12 +12,18 @@ import android.os.BatteryManager
 import android.provider.CalendarContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -33,7 +39,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -47,6 +55,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URL
@@ -212,5 +221,45 @@ fun Glance(look: Look, p: Palette, radius: Dp) {
         // the hint until access was asked for once or the glance already shows weather or an event; a tap still asks
         if (first && sky == null && event == null)
             Text(look.world.word("glanceAsk", "Tap for weather here and your next event"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+    }
+}
+
+// crema/modules/lock/Lock.qml greet(): the day's first look at home prints the morning menu: when the doors opened, the
+// date, the weather and the battery
+internal fun greeting(hour: Int) = if (hour < 12) "Good morning" else if (hour < 18) "Good afternoon" else "Good evening"
+internal fun menu(time: String, date: String, sky: String?, percent: Int, charging: Boolean) =
+    listOfNotNull("Doors open at $time on $date.", sky?.let { "${it.replace(" · ", ", ")}." }, if (percent > 0) "Battery $percent%${if (charging) ", charging" else ""}." else null).joinToString(" ")
+
+// its day starts at five: a phone still in hand past midnight hasn't had its morning
+internal fun menuDay(t: Long): String = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date(t - 5 * 3600_000L))
+
+// a card for eight seconds, once a day. It takes no taps: they go to what lies under it
+@Composable
+fun Morning(look: Look, p: Palette, radius: Dp, modifier: Modifier) {
+    val ctx = LocalContext.current
+    val owner = LocalLifecycleOwner.current
+    var card by remember { mutableStateOf("" to "") } // stays while it fades out
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(owner) {
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            val now = Date()
+            val day = menuDay(now.time)
+            if (prefs.getString("greeted", "") == day) return@repeatOnLifecycle
+            val sky = withTimeoutOrNull(3000) { weather(ctx) }?.line
+            val b = ctx.getSystemService(BatteryManager::class.java)
+            card = greeting(SimpleDateFormat("H", Locale.ROOT).format(now).toInt()) to
+                menu(hhmm(now.time), SimpleDateFormat("EEEE d MMMM", Locale.getDefault()).format(now), sky, b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY), b.isCharging)
+            prefs.edit().putString("greeted", day).apply()
+            try { shown = true; delay(8000) } finally { shown = false }
+        }
+    }
+    AnimatedVisibility(shown, modifier, enter = fadeIn(tween(160)) + slideInVertically(tween(200)) { it / 2 }, exit = fadeOut(tween(160))) {
+        Column(Modifier.fillMaxWidth().testTag("morning").semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
+            .background(p.raised, RoundedCornerShape(radius)).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), RoundedCornerShape(radius))
+            .padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Text(card.first, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
+            Text(card.second, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+        }
     }
 }

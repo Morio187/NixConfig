@@ -35,4 +35,12 @@ class GlanceTest {
         assertTrue(soon(null, sun, 5400)!!.startsWith("sunset "))
         assertEquals("1 h 5 min", mins(3900)); assertEquals("1 h", mins(3600)); assertEquals("1 min", mins(1))
     }
+
+    @Test fun theMorningMenuSaysOnlyWhatIsKnown() {
+        assertEquals(listOf("Good morning", "Good afternoon", "Good afternoon", "Good evening"), listOf(11, 12, 17, 18).map { greeting(it) })
+        assertEquals("Doors open at 07:12 on Wednesday 23 December. 1°, fog. Battery 84%, charging.", menu("07:12", "Wednesday 23 December", "1° · fog", 84, true))
+        assertEquals("Doors open at 07:12 on Wednesday 23 December.", menu("07:12", "Wednesday 23 December", null, 0, false))
+        fun at(h: Int, m: Int) = java.util.GregorianCalendar(2026, 11, 23, h, m).timeInMillis
+        assertEquals(listOf("2026-12-22", "2026-12-23", "2026-12-23"), listOf(at(4, 59), at(5, 0), at(23, 59)).map { menuDay(it) })
+    }
 }

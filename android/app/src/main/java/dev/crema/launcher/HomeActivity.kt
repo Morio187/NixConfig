@@ -639,6 +639,7 @@ fun Home(apps: LauncherApps) {
             }
             Spacer(Modifier.height(8.dp))
         }
+        Morning(look, p, radius, Modifier.align(Alignment.Center).graphicsLayer { alpha = 1f - drawer.progress }.safeDrawingPadding().padding(horizontal = 20.dp)) // the free middle of page 1: over the dock it cut the cat in half
         // always composed, only moved: building the app list on every open cost 90 ms frames on the Pixel. Shut, its layer
         // sits a screen below, where it gets no touches; opening it changes only what is drawn
         Box(Modifier.fillMaxSize().testTag("drawer").then(preview).graphicsLayer { translationY = (1f - drawer.progress) * size.height; alpha = (drawer.progress * 2.5f).coerceAtMost(1f) }) {
