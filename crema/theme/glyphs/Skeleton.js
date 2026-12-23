@@ -1,0 +1,250 @@
+.pragma library
+
+// The meanings the looks with a hand of their own (house, Great hall's nib, Light cycle's circuit) still took from
+// Material Symbols, drawn once as skeletons; each look's pen draws them in its hand (pen(set, name, size)). A look's
+// own drawing of a name (House.js, Nib.js, Circuit.js) comes first; then the skeleton in its pen; then Material.
+// A skeleton is the idea only: where the lines run, on the 24 px grid, straight runs at 0, 45 or 90 degrees where it can.
+// It names no width, ends, corners or fill: that is the pen's.
+//   [x, y, x, y, …, {a: […]}, …]  an open line through the points; an arc in it continues the line
+//   {z: [x, y, …]}                 a closed outline (its corners are the pen's: rounded, sharp or chamfered)
+//   {a: [cx, cy, r, from, to]}     an arc, degrees clockwise from three o'clock, to > from
+//   {o: [cx, cy, r]}               a circle            {dot: [x, y]}   a dot
+// Keys: d the lines; faint what is not reached (a level, a thing switched off); fill the one solid accent;
+// s a simpler skeleton at small sizes. Off is one rule everywhere: the thing faint, the stroke through it solid.
+
+function R(x, y, w, h) { return { z: [x, y, x + w, y, x + w, y + h, x, y + h] }; }
+var SLASH = [4, 4, 20, 20];
+// the wifi fan over its point (house draws its own)
+function fan(r) { return { a: [12, 19.5, r, 225, 315] }; }
+var FAN = [fan(4.5), fan(8.75), fan(13)];
+var BT = [7, 7, 16.5, 16.5, 12, 21, 12, 3, 16.5, 7.5, 7, 17];
+var SPEAKER = { z: [3, 9, 7, 9, 12, 4.5, 12, 19.5, 7, 15, 3, 15] };
+function wave(r) { return { a: [12, 12, r, -45, 45] }; }
+var BELL = [[6, 17, 6, 11, { a: [12, 11, 6, 180, 360] }, 18, 17], [4, 17, 20, 17], [10, 20.5, 14, 20.5], [12, 3, 12, 5]];
+var MIC = [[9, 11, 9, 6, { a: [12, 6, 3, 180, 360] }, 15, 11, { a: [12, 11, 3, 0, 180] }], [{ a: [12, 11, 6.5, 0, 180] }], [12, 17.5, 12, 21], [8.5, 21, 15.5, 21]];
+
+var skeletons = {
+    // ---- the bar ----
+    wifi: { d: FAN, fill: [{ dot: [12, 19.5] }] },
+    wifi_2_bar: { d: FAN.slice(0, 2), faint: FAN.slice(2), fill: [{ dot: [12, 19.5] }] },
+    wifi_1_bar: { d: FAN.slice(0, 1), faint: FAN.slice(1), fill: [{ dot: [12, 19.5] }] },
+    wifi_off: { d: [SLASH], faint: FAN, fill: [{ dot: [12, 19.5] }] },
+    // on a network that has no internet: the fan, and a cross where the signal should go on
+    signal_wifi_off: { d: FAN.slice(1).concat([[16.5, 15.5, 20.5, 19.5], [20.5, 15.5, 16.5, 19.5]]), fill: [{ dot: [12, 19.5] }] },
+    // looking for networks: the fan's outer arcs over a lens
+    wifi_find: { d: [fan(8.75), fan(13), { o: [12, 17, 2.5] }, [13.8, 18.8, 16.5, 21.5]] },
+    // wired: three boxes on one wire
+    lan: { d: [R(9.5, 3, 5, 4.5), R(3.5, 16.5, 5, 4.5), R(15.5, 16.5, 5, 4.5), [12, 7.5, 12, 12], [6, 16.5, 6, 12, 18, 12, 18, 16.5]] },
+    bluetooth: { d: [BT] },
+    bluetooth_connected: { d: [BT], fill: [{ dot: [3.5, 12] }, { dot: [20.5, 12] }] },
+    bluetooth_disabled: { d: [SLASH], faint: [BT] },
+    bluetooth_searching: { d: [[4, 7, 13.5, 16.5, 9, 21, 9, 3, 13.5, 7.5, 4, 17], { a: [13, 12, 4.5, -40, 40] }, { a: [13, 12, 8, -40, 40] }] },
+    volume_up: { d: [SPEAKER, wave(4), wave(8)] },
+    volume_down: { d: [SPEAKER, wave(4)], faint: [wave(8)] },
+    volume_mute: { d: [SPEAKER], faint: [wave(4), wave(8)] },
+    volume_off: { d: [SPEAKER, [15.5, 9.5, 20.5, 14.5], [20.5, 9.5, 15.5, 14.5]] },
+    notifications: { d: BELL },
+    notifications_active: { d: BELL.concat([{ a: [12, 11, 9.5, 195, 230] }, { a: [12, 11, 9.5, 310, 345] }]) },
+    notifications_off: { d: [SLASH], faint: BELL },
+    keyboard: { d: [R(2.5, 6, 19, 12), [8, 14.5, 16, 14.5]], fill: [{ dot: [7, 10] }, { dot: [12, 10] }, { dot: [17, 10] }] },
+    // a receipt (the bar's unseen tickets): its torn foot in 45 degree teeth, two lines
+    receipt_long: { d: [{ z: [5, 3, 19, 3, 19, 21, 17, 19, 15, 21, 13, 19, 11, 21, 9, 19, 7, 21, 5, 19] }, [8.5, 8, 15.5, 8], [8.5, 12, 15.5, 12]] },
+    smartphone: { d: [R(6.5, 2.5, 11, 19), [10.5, 18.5, 13.5, 18.5]] },
+    draw: { d: [{ z: [16, 3.5, 20.5, 8, 9, 19.5, 4.5, 19.5, 4.5, 15] }, [14, 5.5, 18.5, 10]] },
+    apps: { d: [R(4, 4, 6, 6), R(14, 4, 6, 6), R(4, 14, 6, 6), R(14, 14, 6, 6)] },
+    // power: the zigzag of a high-voltage sign, its arrowhead at the foot (45 degree runs, so every pen draws it)
+    bolt: { d: [[16, 2.5, 8, 10.5, 16, 10.5, 8, 18.5], [8, 13.5, 8, 18.5, 13, 18.5]] },
+    music_note: { d: [{ o: [8.5, 17.5, 3] }, [11.5, 17.5, 11.5, 3.5, 17, 9]] },
+    play_arrow: { d: [{ z: [8, 4, 16, 12, 8, 20] }] },
+    pause: { d: [[8, 5, 8, 19], [16, 5, 16, 19]] },
+    skip_next: { d: [{ z: [6, 5, 13, 12, 6, 19] }, [18, 5, 18, 19]] },
+    skip_previous: { d: [{ z: [18, 5, 11, 12, 18, 19] }, [6, 5, 6, 19]] },
+    eject: { d: [{ z: [12, 4, 20, 12, 4, 12] }, [4, 17.5, 20, 17.5]] },
+    battery_full: { d: [R(7, 4.5, 10, 17), [10, 2.5, 14, 2.5]], fill: [R(9.5, 7, 5, 12)] },
+    battery_saver: { d: [R(7, 4.5, 10, 17), [10, 2.5, 14, 2.5], [12, 10, 12, 16], [9, 13, 15, 13]] },
+    mic: { d: MIC },
+    mic_off: { d: [SLASH], faint: MIC },
+    power_settings_new: { d: [{ a: [12, 13, 8, -60, 240] }, [12, 3, 12, 12]] },
+    // ---- panels: the plain marks ----
+    check: { d: [[5, 12.5, 9.5, 17, 19, 7.5]] },
+    close: { d: [[6, 6, 18, 18], [18, 6, 6, 18]] },
+    add: { d: [[12, 5, 12, 19], [5, 12, 19, 12]] },
+    remove: { d: [[5, 12, 19, 12]] },
+    chevron_left: { d: [[15, 5, 8, 12, 15, 19]] },
+    chevron_right: { d: [[9, 5, 16, 12, 9, 19]] },
+    expand_less: { d: [[5, 15.5, 12, 8.5, 19, 15.5]] },
+    expand_more: { d: [[5, 8.5, 12, 15.5, 19, 8.5]] },
+    // leave: the door and the arrow out of it
+    logout: { d: [[11, 3.5, 4, 3.5, 4, 20.5, 11, 20.5], [9, 12, 20.5, 12], [16, 7.5, 20.5, 12, 16, 16.5]] },
+    // restart: the ring with its arrowhead
+    restart_alt: { d: [{ a: [12, 13, 7.5, -90, 200] }, [14.5, 3, 12, 5.5, 14.5, 8]] },
+    schedule: { d: [{ o: [12, 12, 9] }, [12, 7, 12, 12, 15.5, 15.5]] },
+    home: { d: [{ z: [3.5, 11.5, 12, 3, 20.5, 11.5, 18, 11.5, 18, 20.5, 6, 20.5, 6, 11.5] }, [10, 20.5, 10, 15, 14, 15, 14, 20.5]] },
+    info: { d: [{ o: [12, 12, 9] }, [12, 11, 12, 16.5]], fill: [{ dot: [12, 7.75] }] },
+    // a warning: the road sign's diamond (45 degree sides, so the circuit pen keeps it whole) and its mark
+    warning: { d: [{ z: [12, 2.5, 21.5, 12, 12, 21.5, 2.5, 12] }, [12, 7.5, 12, 13]], fill: [{ dot: [12, 16.25] }] },
+    download: { d: [[12, 3.5, 12, 15], [7, 10, 12, 15, 17, 10], [4.5, 20, 19.5, 20]] },
+    folder: { d: [{ z: [3, 5, 9.5, 5, 11.5, 7, 21, 7, 21, 19, 3, 19] }, [3, 10, 21, 10]] },
+    calendar_month: { d: [R(3.5, 5, 17, 15.5), [3.5, 9.5, 20.5, 9.5], [8, 3, 8, 6.5], [16, 3, 16, 6.5]], fill: [{ dot: [8, 13.5] }, { dot: [12, 13.5] }, { dot: [16, 13.5] }, { dot: [8, 17] }, { dot: [12, 17] }] }
+};
+
+function has(name) {
+    return !!skeletons[name];
+}
+function at(name, size, smallAt) {
+    var k = skeletons[name];
+    return !k ? null : size <= smallAt && k.s ? k.s : k;
+}
+
+// ---- tracing: a skeleton's primitives as points and arcs ----
+var T8 = Math.tan(Math.PI / 8);
+function n2(v) { return +v.toFixed(2); }
+function on(cx, cy, r, deg) { var a = deg * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+// the octagon a circle becomes on a 45/90 grid (its flats r from the centre): the point at an angle
+function oct(cx, cy, r, deg) {
+    var a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), ac = Math.abs(c), as = Math.abs(s);
+    var k = Math.min(ac > 1e-9 ? r / ac : 1e9, as > 1e-9 ? r / as : 1e9, r * (1 + T8) / (ac + as));
+    return [cx + k * c, cy + k * s];
+}
+// an arc on the octagon: its ends and the corners between them
+function octArc(cx, cy, r, a0, a1) {
+    var p = [oct(cx, cy, r, a0)];
+    for (var v = 22.5 + 45 * Math.ceil((a0 - 22.5) / 45 + 1e-6); v < a1 - 1e-6; v += 45)
+        p.push(oct(cx, cy, r, v));
+    p.push(oct(cx, cy, r, a1));
+    return p;
+}
+// a primitive as a list of steps: [x, y] points, or {arc} for the pens that draw true arcs
+function steps(pr) {
+    if (Array.isArray(pr)) {
+        var out = [];
+        for (var i = 0; i < pr.length; i++)
+            if (typeof pr[i] === "number") { out.push([pr[i], pr[i + 1]]); i++; }
+            else out.push({ arc: pr[i].a });
+        return { s: out, closed: false };
+    }
+    if (pr.z) return { s: steps(pr.z).s, closed: true };
+    if (pr.a) return { s: [{ arc: pr.a }], closed: false };
+    if (pr.o) return { s: [{ arc: [pr.o[0], pr.o[1], pr.o[2], 0, 360] }], closed: true };
+    return null;
+}
+
+// ---- the pens ----
+// house: round ends and joins, outline corners rounded, true arcs, a dot a solid disc
+// nib: sharp corners, true arcs (the broad nib makes the thick and thin), a dot one short cut of the nib
+// circuit: every arc on the octagon, every run off the 45/90 grid routed like a trace (straight, 45, straight),
+//          right-angle corners chamfered, a dot a small square; the trail is snapped to pixels when drawn (Circuit.js)
+function corner(pen, prev, p, next) {
+    var ax = prev[0] - p[0], ay = prev[1] - p[1], bx = next[0] - p[0], by = next[1] - p[1];
+    var la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+    if (pen === "nib" || la < 1e-6 || lb < 1e-6) return "L" + n2(p[0]) + " " + n2(p[1]);
+    var right = Math.abs(ax * bx + ay * by) / (la * lb) < 0.02;
+    // a corner of 2 (1 on a small box: a chamfered 5 px box reads as a ring)
+    var r = pen === "circuit" && Math.min(la, lb) < 8 ? Math.min(1, la / 4, lb / 4) : Math.min(2, la / 3, lb / 3);
+    if (pen === "circuit" && !right) return "L" + n2(p[0]) + " " + n2(p[1]);
+    var p1 = [p[0] + ax / la * r, p[1] + ay / la * r], p2 = [p[0] + bx / lb * r, p[1] + by / lb * r];
+    return "L" + n2(p1[0]) + " " + n2(p1[1]) + (pen === "house" ? "Q" + n2(p[0]) + " " + n2(p[1]) + " " : "L") + n2(p2[0]) + " " + n2(p2[1]);
+}
+// a run off the grid, as a trace: straight halves at both ends, the 45 run between
+function route(a, b) {
+    var dx = b[0] - a[0], dy = b[1] - a[1], ax = Math.abs(dx), ay = Math.abs(dy);
+    if (ax < 1e-6 || ay < 1e-6 || Math.abs(ax - ay) < 1e-6) return [b];
+    var d = Math.min(ax, ay), sx = Math.sign(dx), sy = Math.sign(dy);
+    var h = ax > ay ? [(ax - d) / 2 * sx, 0] : [0, (ay - d) / 2 * sy];
+    var p1 = [a[0] + h[0], a[1] + h[1]], p2 = [p1[0] + d * sx, p1[1] + d * sy];
+    return [p1, p2, b];
+}
+function trace(pen, pr) {
+    var t = steps(pr);
+    if (!t) return "";
+    // circuit: arcs to octagon points first, then off-grid runs routed
+    var pts = [], i;
+    if (pen === "circuit") {
+        for (i = 0; i < t.s.length; i++) {
+            var st = t.s[i];
+            if (st.arc) pts = pts.concat(octArc.apply(null, st.arc));
+            else pts.push(st);
+        }
+        var full = [];
+        for (i = 0; i < pts.length; i++)
+            full = full.concat(i === 0 ? [pts[0]] : route(full[full.length - 1], pts[i]));
+        if (t.closed && full.length > 2) {
+            var back = route(full[full.length - 1], full[0]);
+            full = full.concat(back.slice(0, back.length - 1));
+        }
+        return poly(pen, full, t.closed);
+    }
+    // house and nib: true arcs; outlines made only of points get the pen's corners
+    if (t.s.every(function (x) { return !x.arc; }))
+        return poly(pen, t.s, t.closed);
+    var d = "", cur = null;
+    for (i = 0; i < t.s.length; i++) {
+        var s = t.s[i];
+        if (s.arc) {
+            var c = s.arc, sweep = c[4] - c[3];
+            var a = on(c[0], c[1], c[2], c[3]);
+            d += (cur ? "L" : "M") + n2(a[0]) + " " + n2(a[1]);
+            if (sweep >= 360) {
+                var m = on(c[0], c[1], c[2], c[3] + 180);
+                d += "A" + c[2] + " " + c[2] + " 0 0 1 " + n2(m[0]) + " " + n2(m[1]) + "A" + c[2] + " " + c[2] + " 0 0 1 " + n2(a[0]) + " " + n2(a[1]);
+                cur = a;
+            } else {
+                cur = on(c[0], c[1], c[2], c[4]);
+                d += "A" + c[2] + " " + c[2] + " 0 " + (sweep > 180 ? 1 : 0) + " 1 " + n2(cur[0]) + " " + n2(cur[1]);
+            }
+        } else {
+            d += (cur ? "L" : "M") + n2(s[0]) + " " + n2(s[1]);
+            cur = s;
+        }
+    }
+    return d + (t.closed ? "Z" : "");
+}
+function poly(pen, p, closed) {
+    var n = p.length, d = "M" + n2(p[0][0]) + " " + n2(p[0][1]);
+    if (closed && pen !== "nib" && n > 2) { // start mid-edge so every corner gets its turn
+        var m = [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2];
+        d = "M" + n2(m[0]) + " " + n2(m[1]);
+        for (var k = 1; k <= n; k++)
+            d += corner(pen, p[k - 1], p[k % n], p[(k + 1) % n]);
+        return d + "Z";
+    }
+    for (var i = 1; i < n; i++)
+        d += "L" + n2(p[i][0]) + " " + n2(p[i][1]);
+    return d + (closed ? "Z" : "");
+}
+// a dot in the pen: { key: where it goes, d: its path }
+function dot(pen, x, y) {
+    if (pen === "house") return { fill: "M" + (x + 1.5) + " " + y + "a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0Z" };
+    if (pen === "nib") return { line: "M" + n2(x - 0.45) + " " + n2(y - 0.75) + "L" + n2(x + 0.45) + " " + n2(y + 0.75) };
+    return { line: "M" + (x - 0.5) + " " + (y - 0.5) + "L" + (x + 0.5) + " " + (y - 0.5) + "L" + (x + 0.5) + " " + (y + 0.5) + "L" + (x - 0.5) + " " + (y + 0.5) + "Z" };
+}
+// one list of primitives in a pen: { line, fill } paths
+function draw(pen, list, solid) {
+    var line = "", fill = "";
+    (list || []).forEach(function (pr) {
+        if (pr.dot) {
+            var t = dot(pen, pr.dot[0], pr.dot[1]);
+            line += t.line || "";
+            fill += t.fill || "";
+        } else if (solid && pen !== "circuit") { // a solid accent: filled (house), gilt under its outline (nib)
+            fill += trace(pen, pr);
+            if (pen === "nib") line += trace(pen, pr);
+        } else
+            line += trace(pen, pr);
+    });
+    return { line: line, fill: fill };
+}
+
+// a skeleton in a look's pen, in that look's keys: house { d, faint, fill }, nib { d, gilt, faint }, circuit { d, faint }
+var cache = {};
+function pen(set, name, size, smallAt) {
+    var k = at(name, size, smallAt || 0);
+    if (!k) return null;
+    var key = set + "/" + name + "/" + (k === skeletons[name] ? "" : "s");
+    if (cache[key]) return cache[key];
+    var d = draw(set, k.d), f = draw(set, k.faint), s = draw(set, k.fill, true);
+    var out = { d: d.line + s.line, faint: f.line + f.fill };
+    if (set === "house") out.fill = d.fill + s.fill;
+    else if (set === "nib") out.gilt = d.fill + s.fill;
+    return cache[key] = out;
+}

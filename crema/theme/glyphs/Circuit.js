@@ -5,10 +5,26 @@
 // 2 px chamfers where a drawing would round a corner. The light is the line itself: no fill, shading or glow; the
 // colour is the role's one neon (the caller's colour). level: a block inside the trail, lit only where the drawing is a gauge
 // filling up (PropFill), so its level reads.
-// The rule set, one place: the trail's width on the 24 px grid and its least width in real pixels; the Material
-// Symbols the look's other glyphs use; the world piece colour (Themes.js pieces) every app's frame takes; how much of
-// the tile the app's icon takes (the plate's opening).
-var rule = { stroke: 1.5, minPx: 1.5, font: "Material Symbols Sharp", weight: 300, piece: { "": 0 }, app: 0.86 };
+// The rule set, one place: the trail's width on the 24 px grid and its least width in real pixels (drawn in whole
+// pixels, snap below); a drawing's small variant (s) at smallAt px and under; faint, the alpha of what is not reached;
+// the Material Symbols the look's other glyphs use; the world piece colour (Themes.js pieces) every app's frame takes;
+// how much of the tile the app's icon takes (the plate's opening).
+var rule = { stroke: 1.5, minPx: 1, smallAt: 18, faint: 0.35, font: "Material Symbols Sharp", weight: 300, piece: { "": 0 }, app: 0.86 };
+
+// the trail's width at a real size, in whole pixels
+function width(size) {
+    return Math.max(rule.minPx, Math.round(rule.stroke * size / 24));
+}
+// a path (absolute M L H V Z only) at a real size with every point on the pixel grid, on pixel centres for an odd
+// width: a run is one sharp line at 16 and 24 px, never a grey one between two pixels
+function snap(d, size) {
+    var k = size / 24, half = width(size) % 2 ? 0.5 : 0;
+    var p = function (v) { return Math.round(v * k - half) + half; };
+    return (d || "").replace(/([MLHVZ])([^MLHVZ]*)/g, function (m, c, a) {
+        var v = a.trim() ? a.trim().split(/[\s,]+/).map(Number) : [];
+        return c + v.map(p).join(" ");
+    });
+}
 
 var drawings = {
     // ---- the grid's props (Themes.js props.lightcycle) ----
@@ -30,10 +46,10 @@ var drawings = {
     prop_heat: { d: "M16 7H14V5L12 3L10 5V15L8 17V19L10 21H14L16 19V17L14 15V11H16", level: "M11.4 6.5H12.6V16.5H13.4V19.2H10.6V16.5H11.4Z" },
     // CPU: a chip with two pins a side
     prop_core: { d: "M9 7H9.5V4H10.5V7H13.5V4H14.5V7H15L17 9V9.5H20V10.5H17V13.5H20V14.5H17V15L15 17H14.5V20H13.5V17H10.5V20H9.5V17H9L7 15V14.5H4V13.5H7V10.5H4V9.5H7V9L9 7" },
-    // memory: a RAM stick, its edge of contacts split by the notch
-    prop_ram: { d: "M5 7H19L21 9V17H19V19H16V17H13V19H11V17H8V19H5V17H3V9L5 7" },
-    // disk: a drive, its seam and its light
-    prop_drive: { d: "M3 13H21V9L19 7H5L3 9V17L5 19H19L21 17V16H17" },
+    // memory: a RAM stick, two chips on it wired down to its edge of contacts, the notch a gap in the contacts
+    prop_ram: { d: "M3 9L5 7H19L21 9V17H19V19V17H16V14H18V10H14V14H16V17H14V19V17H10V19V17H8V14H10V10H6V14H8V17H5V19V17H3V9" },
+    // disk: a drive, a closed box, its seam and the light under it
+    prop_drive: { d: "M3 9L5 7H19L21 9V17L19 19H5L3 17V9V13H21H17V16H19V13" },
 
     // ---- Material names the grid draws itself (the "cyber" swaps were chips, or duplicates) ----
     // a favourite: an eight-pointed star

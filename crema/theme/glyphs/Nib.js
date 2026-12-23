@@ -3,21 +3,25 @@
 // Great hall's own icons (Themes.js glyphs "nib"), drawn by WorldGlyph: each path is inked with a broad nib held at
 // `angle`, so a stroke across the nib is `thick` and one along it `thin`, its ends cut square to the nib. Corners are
 // sharp (mitred). One warm candle light from the top left: the lit part is the one gilt fill, under the ink.
-// The rule set, one place: angle in degrees; thick and thin on the 24 px grid; at smallAt px and under, smallThick and
-// smallThin; gilt for espresso and latte; the Material Symbols the look's other glyphs use; and the house colour
-// (Themes.js pieces) each kind of app's banner takes (Glyphs.appKind; "" for the rest), and how much of the tile the app's
-// icon takes (1: full size, over its banner).
-var rule = { angle: 30, thick: 2.6, thin: 0.8, smallAt: 18, smallThick: 3.3, smallThin: 1.1, gilt: ["#e8b850", "#9a6a0c"], font: "Material Symbols Sharp", weight: 500, piece: { terminal: 1, files: 1, editor: 1, settings: 1, browser: 0, chat: 0, music: 3, "": 2 }, app: 1 };
+// The rule set, one place: angle in degrees; thick and thin on the 24 px grid; at smallAt px and under, smallThick,
+// smallThin and a drawing's small variant (s); faint, the alpha of what is not reached (above
+// the house's: the nib's thin side fades sooner); gilt for espresso and latte; the
+// Material Symbols the look's other glyphs use; the house colour (Themes.js pieces) each kind of app's banner takes
+// (Glyphs.appKind; "" for the rest); and how much of the tile the app's icon takes, on its banner as on a plate.
+var rule = { angle: 30, thick: 2.6, thin: 0.8, smallAt: 18, smallThick: 3.3, smallThin: 1.1, faint: 0.5, gilt: ["#e8b850", "#9a6a0c"], font: "Material Symbols Sharp", weight: 500, piece: { terminal: 1, files: 1, editor: 1, settings: 1, browser: 0, chat: 0, music: 3, "": 2 }, app: 0.5 };
 
 // d: the inked strokes; gilt: the lit part, filled
 var drawings = {
     // ---- the hall's props (Themes.js props.greathall) ----
     // emblem: a wand, its grip ringed, a spark at its tip
-    prop_wand: { d: "M20 20L8 8M17.6 15.2l-2.4 2.4M15.8 13.4l-2.4 2.4", gilt: "M5.6 1.8L6.5 4.7L9.4 5.6L6.5 6.5L5.6 9.4L4.7 6.5L1.8 5.6L4.7 4.7Z" },
+    prop_wand: { d: "M20 20L8 8M17.6 15.2l-2.4 2.4M15.8 13.4l-2.4 2.4", gilt: "M5.6 1.8L6.5 4.7L9.4 5.6L6.5 6.5L5.6 9.4L4.7 6.5L1.8 5.6L4.7 4.7Z",
+        s: { d: "M20.5 20.5L8.5 8.5M17.5 14.5l-3 3", gilt: "M5.5 1L6.8 4.2L10 5.5L6.8 6.8L5.5 10L4.2 6.8L1 5.5L4.2 4.2Z" } },
     // tool: a broom, the handle bound to a fan of straw
-    prop_broom: { d: "M2.5 2.5L12 12M10.2 13.8L13.8 10.2M10.2 13.8L13.5 21.5L21.5 13.5L13.8 10.2", gilt: "M10.2 13.8L13.5 21.5L21.5 13.5L13.8 10.2Z" },
+    prop_broom: { d: "M2.5 2.5L12 12M10.2 13.8L13.8 10.2M10.2 13.8L13.5 21.5L21.5 13.5L13.8 10.2", gilt: "M10.2 13.8L13.5 21.5L21.5 13.5L13.8 10.2Z",
+        s: { d: "M2.5 2.5L11 11M11 11L10 21.5L21.5 10Z", gilt: "M11 11L10 21.5L21.5 10Z" } }, // small: the handle into one fan of straw
     // the counter (the coffee game): the game's winged ball, gilt
-    prop_wingball: { d: "M16 13a4 4 0 1 1-8 0a4 4 0 1 1 8 0ZM8.2 12C5.4 11.6 3.4 9.4 2.5 6c2.3 1.6 4.6 2.6 7 2.9M8.6 9.6C7 8.6 5.9 7 5.4 5M15.8 12c2.8-.4 4.8-2.6 5.7-6c-2.3 1.6-4.6 2.6-7 2.9M15.4 9.6c1.6-1 2.7-2.6 3.2-4.6", gilt: "M16 13a4 4 0 1 1-8 0a4 4 0 1 1 8 0Z" },
+    prop_wingball: { d: "M16 13a4 4 0 1 1-8 0a4 4 0 1 1 8 0ZM8.2 12C5.4 11.6 3.4 9.4 2.5 6c2.3 1.6 4.6 2.6 7 2.9M8.6 9.6C7 8.6 5.9 7 5.4 5M15.8 12c2.8-.4 4.8-2.6 5.7-6c-2.3 1.6-4.6 2.6-7 2.9M15.4 9.6c1.6-1 2.7-2.6 3.2-4.6", gilt: "M16 13a4 4 0 1 1-8 0a4 4 0 1 1 8 0Z",
+        s: { d: "M15.5 15a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0ZM8.5 13.5L2 6.5L10 10M15.5 13.5L22 6.5L14 10", gilt: "M15.5 15a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0Z" } }, // small: the ball and two plain wings
     // battery: a goblet on its stem and foot, the wine lit at the left
     prop_goblet: { d: "M5 3.5h14c0 5.2-3 8.8-7 9.5c-4-.7-7-4.3-7-9.5ZM12 13v5.5M7 21c1-2 3-2.8 5-2.8s4 .8 5 2.8Z", gilt: "M6.8 5.5h5c-.1 2.8-1.2 4.9-3 5.6C7.8 10 7 8 6.8 5.5Z" },
     // the workspaces: a house banner on its rod, a gilt crest
@@ -31,7 +35,8 @@ var drawings = {
     // CPU: a seeing glass on its stand, a glint at the top left
     prop_orb: { d: "M19 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0ZM8 15.5L6 21h12l-2-5.5", gilt: "M8.2 9.6a3.8 3.8 0 0 1 3.4-3.8c-.4 1.6-1.6 3-3.4 3.8Z" },
     // memory: a scroll, rolled at both ends, written on
-    prop_scroll: { d: "M4 4.5h16v3H4ZM6 7.5v9.5M18 7.5v9.5M4 17h16v3H4ZM9 10.5h6M9 13.5h4", gilt: "M4 4.5h16v3H4Z" },
+    prop_scroll: { d: "M4 4.5h16v3H4ZM6 7.5v9.5M18 7.5v9.5M4 17h16v3H4ZM9 10.5h6M9 13.5h4", gilt: "M4 4.5h16v3H4Z",
+        s: { d: "M3.5 3.5h17v4h-17ZM6 7.5v9M18 7.5v9M3.5 16.5h17v4h-17ZM9.5 12h5", gilt: "M3.5 3.5h17v4h-17Z" } },
     // disk: a chest, its domed lid, two straps and a gilt lock
     prop_chest: { d: "M3.5 11h17v9.5h-17ZM3.5 11V9c0-2.5 2-4.5 4.5-4.5h8c2.5 0 4.5 2 4.5 4.5v2M7.5 4.8v15.7M16.5 4.8v15.7", gilt: "M10.5 9.5h3v4h-3Z" },
 
@@ -39,7 +44,8 @@ var drawings = {
     // a favourite: a five-pointed star, gilt
     star: { d: "M12 3.6L14.29 9.64L20.75 9.96L15.71 14.01L17.41 20.24L12 16.7L6.59 20.24L8.29 14.01L3.25 9.96L9.71 9.64Z", gilt: "M12 3.6L14.29 9.64L20.75 9.96L15.71 14.01L17.41 20.24L12 16.7L6.59 20.24L8.29 14.01L3.25 9.96L9.71 9.64Z" },
     // settings: a six-toothed gear with its hub
-    settings: { d: "M9.23 5.79L9.72 3.09L14.28 3.09L14.77 5.79L15.99 6.49L18.58 5.57L20.86 9.51L18.76 11.3L18.76 12.7L20.86 14.49L18.58 18.43L15.99 17.51L14.77 18.21L14.28 20.91L9.72 20.91L9.23 18.21L8.01 17.51L5.42 18.43L3.14 14.49L5.24 12.7L5.24 11.3L3.14 9.51L5.42 5.57L8.01 6.49ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0Z" },
+    settings: { d: "M9.23 5.79L9.72 3.09L14.28 3.09L14.77 5.79L15.99 6.49L18.58 5.57L20.86 9.51L18.76 11.3L18.76 12.7L20.86 14.49L18.58 18.43L15.99 17.51L14.77 18.21L14.28 20.91L9.72 20.91L9.23 18.21L8.01 17.51L5.42 18.43L3.14 14.49L5.24 12.7L5.24 11.3L3.14 9.51L5.42 5.57L8.01 6.49ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0Z",
+        s: { d: "M9.23 5.79L9.72 3.09L14.28 3.09L14.77 5.79L15.99 6.49L18.58 5.57L20.86 9.51L18.76 11.3L18.76 12.7L20.86 14.49L18.58 18.43L15.99 17.51L14.77 18.21L14.28 20.91L9.72 20.91L9.23 18.21L8.01 17.51L5.42 18.43L3.14 14.49L5.24 12.7L5.24 11.3L3.14 9.51L5.42 5.57L8.01 6.49ZM14 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0Z" } },
     // search: a reading glass, the lens lit at the top left
     search: { d: "M16.5 10a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0ZM14.8 14.8L21 21", gilt: "M6 9.6a4 4 0 0 1 3.6-4c-.4 1.8-1.7 3.2-3.6 4Z" },
     // lock: a padlock, the keyhole gilt

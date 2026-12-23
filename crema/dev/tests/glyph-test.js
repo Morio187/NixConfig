@@ -6,10 +6,11 @@ const root = path.join(__dirname, "../.."), dir = path.join(root, "theme/glyphs"
 const strip = f => fs.readFileSync(f, "utf8").replace(/^\.(pragma|import).*$/gm, "");
 const P = new Function(strip(path.join(dir, "Props.js")) + "; return drawings;")();
 const B = new Function(strip(path.join(dir, "Brands.js")) + "; return { logos, house, of };")();
-const H = new Function(strip(path.join(dir, "House.js")) + "; return { rule, swap, drawings, of, at, stroke };")();
+const H = new Function(strip(path.join(dir, "House.js")) + "; return { rule, swap, pen, drawings, of, at, stroke };")();
 const own = f => new Function(strip(path.join(dir, f)) + "; return { rule, drawings };")();
 const Nib = own("Nib.js"), Circuit = own("Circuit.js");
-const G = new Function("P", "Nib", "Circuit", strip(path.join(dir, "Glyphs.js")) + "; return { has, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf };")({ drawings: P }, Nib, Circuit);
+const Sk = new Function(strip(path.join(dir, "Skeleton.js")) + "; return { skeletons, has, pen };")();
+const G = new Function("P", "Nib", "Circuit", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf };")({ drawings: P }, Nib, Circuit, Sk);
 const T = new Function(strip(path.join(root, "theme/Themes.js")) + "; return { worlds, props, worldOf };")();
 const sets = { nib: Nib, circuit: Circuit }; // the looks with a set of their own
 
@@ -38,6 +39,12 @@ for (const n of named) a.ok(P[n], `${n} is named by a world but not drawn`);
 
 // the looks with a set of their own: every drawing on the grid; one rule; each slot its own drawing; nothing falls
 // back to Props.js; no painted colours. A circuit drawing is one trail of 0, 45 and 90 degree runs.
+// every run of a path (absolute M L Z) at 0, 45 or 90 degrees
+const onGrid = p => p.split("M").filter(Boolean).every(sub => {
+    const q = sub.replace(/Z/g, "").trim().split(/L/).map(t => t.trim().split(/\s+/).map(Number));
+    if (/Z/.test(sub)) q.push(q[0]);
+    return q.every((v, i) => i === 0 || (dx => (dy => dx < 0.02 || dy < 0.02 || Math.abs(dx - dy) < 0.02)(Math.abs(v[1] - q[i - 1][1])))(Math.abs(v[0] - q[i - 1][0])));
+});
 const SLOTS = ["emblem", "tool", "battery", "counter", "tray", "cpu", "memory", "temp", "disk"];
 for (const [set, S] of Object.entries(sets)) {
     a.ok(S.rule && G.ruleOf(set) === S.rule, `${set}: rule`);
@@ -61,7 +68,17 @@ for (const [set, S] of Object.entries(sets)) {
             [x, y] = [nx, ny];
         }
     }
-    a.ok(!G.has(set, "prop_donut") && !G.has(set, "app_terminal") && !G.has(set, "wifi"), `${set}: draws only its own`);
+    a.ok(!G.has(set, "prop_donut") && !G.has(set, "app_terminal"), `${set}: draws only its own`);
+    // a Material name the set doesn't draw itself: the shared skeleton in its pen, a small variant where it has one
+    for (const [n, k] of Object.entries(Sk.skeletons)) {
+        const d = G.at(set, n, 24);
+        a.ok(d && (S.drawings[n] || pathOk(d.d)), `${set} ${n}: skeleton in the pen`);
+        if (S.drawings[n]) a.strictEqual(G.of(set, n), S.drawings[n], `${set} ${n}: its own drawing comes first`);
+        if (set === "circuit" && !S.drawings[n])
+            for (const p of [d.d, d.faint].filter(Boolean)) a.ok(/^[\d.\sMLZ-]+$/.test(p) && onGrid(p), `circuit ${n}: straight runs on the 45/90 grid`);
+        if (set === "nib" && !S.drawings[n]) a.ok(!/Q/.test(d.d), `nib ${n}: sharp corners`);
+    }
+    for (const [n, d] of Object.entries(S.drawings)) if (d.s) a.ok(pathOk(d.s.d) && G.at(set, n, 16) === d.s && G.at(set, n, 24) === d, `${set} ${n}: small variant`);
     for (const [id, p] of Object.entries(T.props)) {
         if (T.worldOf(id).glyphs !== set) continue;
         const slots = [...SLOTS.map(k => [k, p[k]]), ["money", p.money[2]], ...p.pip.map(g => ["pip", g])];
@@ -72,7 +89,18 @@ for (const [set, S] of Object.entries(sets)) {
 }
 for (const k of G.drawnKinds) a.ok(G.has("any", "app_" + k), `app_${k} tile missing`);
 a.ok(!G.has("", "prop_donut"), "the house look draws no props");
-a.strictEqual(G.shape("any", "wifi"), null, "Material names stay Material Symbols");
+a.strictEqual(G.shape("any", "wifi"), null, "Material names stay Material Symbols in the looks without a hand of their own");
+// the skeletons: every primitive traced in every pen; the house pen rounds, the circuit pen snaps to whole pixels
+for (const n of Object.keys(Sk.skeletons))
+    for (const p of ["house", "nib", "circuit"]) {
+        const d = Sk.pen(p, n, 24, 18);
+        a.ok(d && !/NaN|undefined/.test(JSON.stringify(d)) && (d.d || d.fill || d.gilt), `skeleton ${n} in ${p}`);
+        for (const k of ["d", "faint", "fill", "gilt"]) a.ok(!d[k] || pathOk(d[k]), `skeleton ${n} in ${p}: ${k} on the grid`);
+    }
+const C = new Function(strip(path.join(dir, "Circuit.js")) + "; return { snap, width };")();
+a.strictEqual(C.width(16), 1); a.strictEqual(C.width(24), 2);
+a.strictEqual(C.snap("M3 3H21V21", 16), "M2.5 2.5H14.5V14.5", "odd width on pixel centres");
+a.strictEqual(C.snap("M3 3L9 9", 24), "M3 3L9 9", "even width on pixel edges");
 
 for (const [id, l] of Object.entries(B.logos)) {
     a.ok(Array.isArray(l) && l.length, `${id}: layers`);
@@ -92,6 +120,7 @@ a.strictEqual(H.at("travel_explore", 16), H.drawings.travel_explore.s, "small va
 a.strictEqual(H.at("travel_explore", 24), H.drawings.travel_explore, "full drawing at 24 px");
 a.strictEqual(H.stroke(24), H.rule.stroke);
 a.strictEqual(H.stroke(16), H.rule.small * 24 / 16, "1.5 real px at 16");
+for (const n of H.pen) a.ok(Sk.has(n) && !H.drawings[n], `house pen ${n}: a skeleton the house doesn't draw itself`);
 a.ok(H.of("takeout_dining") === null && H.of(H.swap.takeout_dining), "a swap names a drawing or a Material glyph");
 // the house's brand drawings: colour layers, found by any of the app's names, only in the house
 for (const [id, l] of Object.entries(B.house))

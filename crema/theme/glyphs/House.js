@@ -9,9 +9,16 @@ var rule = { stroke: 2, small: 1.5, smallAt: 18, faint: 0.35 };
 
 // Material names the house draws differently: a clearer Material Symbol, or a house drawing below
 var swap = {
-    scale: "calculate", // the launcher's unit conversion: the weighing scale read as an hourglass
+    scale: "units", // the launcher's unit conversion: the weighing scale read as an hourglass, the calculator as a calculator
     takeout_dining: "togo" // catering: the to-go cup, no longer the headphones
 };
+
+// the shared skeletons (Skeleton.js) the house draws in its pen: the bar's and its popups' marks, and the power menu's
+// (Material's were a second hand beside the house's own, and the power and muted mic too light); the rest of the
+// panels keep their Material Symbols, as approved
+var pen = ["lan", "bluetooth", "bluetooth_connected", "bluetooth_disabled", "bluetooth_searching", "volume_up", "volume_down",
+    "volume_mute", "volume_off", "notifications", "notifications_active", "notifications_off", "keyboard", "eject", "music_note",
+    "play_arrow", "pause", "skip_next", "skip_previous", "apps", "mic", "mic_off", "power_settings_new"];
 
 // d: the outline (strokes); fill: the one solid accent; faint: strokes at rule.faint (a level not reached);
 // s: a simpler drawing for small sizes, with the same keys
@@ -25,29 +32,32 @@ var drawings = {
     smartphone: { d: "M8.5 2.5h7a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2ZM10.5 18.5h3", fill: "M10 4.5h4v1.2h-4Z" },
     // the order pad: a pad and the pencil on it
     draw: { d: "M14 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5M6 13h4M6 17h5M18.5 3.5l2 2L13 13l-3 1 1-3Z" },
-    battery_saver: { d: "M9 4.5h6a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2ZM10 2.5h4M12 9.5v7M8.5 13h7" },
+    battery_saver: { d: "M9 4.5h6a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2ZM10 2.5h4M12 9.5v7M8.5 13h7",
+        s: { d: "M9 4.5h6a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2ZM10 2.5h4M12 10.5v5M9.5 13h5" } },
     // balanced power: a beam balance
     balance: { d: "M12 4.5V20M8 20h8M4.5 7.5h15M4.5 7.5L2.5 14M4.5 7.5l2 6.5M19.5 7.5l-2 6.5M19.5 7.5l2 6.5M2.5 14a2 2 0 0 0 4 0ZM17.5 14a2 2 0 0 0 4 0Z" },
-    // night light: a screen with a moon on it
-    nightlight: { d: "M5 3.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM9 20.5h6M12 16.5v4", fill: "M12.4 6.2A3.6 3.6 0 1 0 15.8 11.6A3.4 3.4 0 0 1 12.4 6.2Z" },
+    // night light: the moon and a star (the screen round it named nothing at 16 px)
+    nightlight: { d: "M10.5 4A8 8 0 1 0 20 13.5A6.5 6.5 0 0 1 10.5 4Z", fill: "M17.5 2.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z" },
     // web search: a magnifier with a globe in the lens
     travel_explore: { d: "M17 10.5a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0ZM15.2 15.2l5.3 5.3M4 10.5h13M10.5 4c-3.2 3.6-3.2 9.4 0 13M10.5 4c3.2 3.6 3.2 9.4 0 13",
         s: { d: "M17 10.5a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0ZM15.2 15.2l5.3 5.3M10.5 4c-3 3.6-3 9.4 0 13M10.5 4c3 3.6 3 9.4 0 13" } },
     // a window: its title bar solid
     web_asset: { d: "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z", fill: "M5 4h14a2 2 0 0 1 2 2v3H3V6a2 2 0 0 1 2-2Z" },
-    // Hyprland's windows: a screen tiled into three, the focused tile solid
-    select_window: { d: "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM12 4v16M12 12h9", fill: "M5 4h7v16H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" },
-    // the bar: a screen on its stand with the bar solid along its top
-    view_day: { d: "M5 3.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM9 20.5h6M12 16.5v4", fill: "M5 3.5h14a2 2 0 0 1 2 2v2.5H3V5.5a2 2 0 0 1 2-2Z" },
-    // less motion: a ball and its short trail, struck through
-    motion_photos_off: { d: "M19 12a4.5 4.5 0 1 1-9 0a4.5 4.5 0 1 1 9 0ZM3 10h4M3.5 14h3.5M4 4l16 16",
-        s: { d: "M19.5 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0ZM3 12h4M4 4l16 16" } },
+    // Hyprland's windows: two windows, one over the other, the front one's title bar solid
+    select_window: { d: "M8 7.5V6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-1.5M5 9h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z", fill: "M5 9h9a2 2 0 0 1 2 2v1.5H3V11a2 2 0 0 1 2-2Z" },
+    // the bar itself: a long pill with its workspace dots and the clock
+    view_day: { d: "M6 8h12a3.5 3.5 0 0 1 0 7H6a3.5 3.5 0 0 1 0-7ZM14 11.5h3", fill: "M8.2 11.5a1.2 1.2 0 1 1-2.4 0a1.2 1.2 0 1 1 2.4 0ZM11.7 11.5a1.2 1.2 0 1 1-2.4 0a1.2 1.2 0 1 1 2.4 0Z" },
+    // less motion: a ball and its short trail, faint, struck through (off, as everywhere)
+    motion_photos_off: { d: "M4 4l16 16", faint: "M19 12a4.5 4.5 0 1 1-9 0a4.5 4.5 0 1 1 9 0ZM3 10h4M3.5 14h3.5" },
     // follow the sun: the sun on the horizon
     wb_twilight: { d: "M2.5 18h19M6.5 18a5.5 5.5 0 0 1 11 0M12 5v3M5 8.5l2 2M19 8.5l-2 2M8 21h8" },
     // an award: a medal on its ribbon
-    workspace_premium: { d: "M17.5 9a5.5 5.5 0 1 1-11 0a5.5 5.5 0 1 1 11 0ZM8.6 13.3L7 21l5-2.5 5 2.5-1.6-7.7", fill: "M14.3 9a2.3 2.3 0 1 1-4.6 0a2.3 2.3 0 1 1 4.6 0Z" },
+    workspace_premium: { d: "M17.5 9a5.5 5.5 0 1 1-11 0a5.5 5.5 0 1 1 11 0ZM8.6 13.3L7 21l5-2.5 5 2.5-1.6-7.7", fill: "M14.3 9a2.3 2.3 0 1 1-4.6 0a2.3 2.3 0 1 1 4.6 0Z",
+        s: { d: "M17.5 9a5.5 5.5 0 1 1-11 0a5.5 5.5 0 1 1 11 0ZM8.6 13.3L7 21l5-2.5 5 2.5-1.6-7.7" } },
     // display scale: the screen's corners round a smaller screen
     aspect_ratio: { d: "M3 8.5V6a2 2 0 0 1 2-2h3.5M15.5 4H19a2 2 0 0 1 2 2v2.5M21 15.5V18a2 2 0 0 1-2 2h-3.5M8.5 20H5a2 2 0 0 1-2-2v-2.5", fill: "M9 9h6a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Z" },
+    // unit conversion: a ruler under a two-way arrow
+    units: { d: "M3.5 13.5h17v6h-17ZM8 13.5v3M12 13.5v3M16 13.5v3M4 7h16M7 4l-3 3 3 3M17 4l3 3-3 3" },
     // clear all notifications: three staggered lines
     clear_all: { d: "M4 7h12M6 12h12M8 17h12" },
     // a drive: the box, its seam and the light
@@ -64,11 +74,13 @@ var drawings = {
     // a name badge: the card on its clip, a head and lines
     badge: { d: "M5 6.5h14a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2ZM10 6.5V3.5h4v3M5.8 17.5a2.8 2.8 0 0 1 5.4 0M14 12h4M14 15.5h3", fill: "M10.3 12a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0Z" },
     // fishing: a hook with its eye and barb
-    phishing: { d: "M17 4.5a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0ZM15.5 6v9.5a4.75 4.75 0 0 1-9.5 0v-4l3 3" },
+    phishing: { d: "M17.5 4.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0ZM15.5 6.5v8.5a5.5 5.5 0 0 1-11 0v-4l3.5 3.5" },
     // the Tins tab: a gift box, its ribbon and bow
-    redeem: { d: "M5 11h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM4 7.5h16a1 1 0 0 1 1 1V11H3V8.5a1 1 0 0 1 1-1ZM12 7.5V21M12 7.5C10.5 4 7 3.5 7 5.5S10 7.5 12 7.5ZM12 7.5c1.5-3.5 5-4 5-2S14 7.5 12 7.5Z" },
+    redeem: { d: "M5 11h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM4 7.5h16a1 1 0 0 1 1 1V11H3V8.5a1 1 0 0 1 1-1ZM12 7.5V21M12 7.5C10.5 4 7 3.5 7 5.5S10 7.5 12 7.5ZM12 7.5c1.5-3.5 5-4 5-2S14 7.5 12 7.5Z",
+        s: { d: "M5 11h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM3.5 7.5h17V11h-17ZM12 7.5V21M12 7.5L9 4.5M12 7.5l3-3" } },
     // shelves with a jar and a box on them
-    shelves: { d: "M4 3v18M20 3v18M4 10h16M4 17h16M7 10V7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3M13 17v-3.5h4V17" },
+    shelves: { d: "M4 3v18M20 3v18M4 10h16M4 17h16M7 10V7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3M13 17v-3.5h4V17",
+        s: { d: "M4 3v18M20 3v18M4 10h16M4 17h16M8 10V6.5h3.5V10" } },
     // the to-go cup, lid and sleeve (catering)
     togo: { d: "M6.6 8.5h10.8l-1.3 11.6a1.6 1.6 0 0 1-1.6 1.4H9.5a1.6 1.6 0 0 1-1.6-1.4ZM5.2 8.5h13.6M6.8 8.5l.9-3.2h8.6l.9 3.2", fill: "M7.7 12.5h8.6l-.45 4H8.15Z" },
     // an espresso machine: housing, group head, the portafilter's handle sticking out, a cup under it

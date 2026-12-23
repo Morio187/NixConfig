@@ -45,8 +45,8 @@ Item {
         readonly property real inset: !root.framed || root.tile ? 0 : root.width * (1 - (root.share || Math.max(frame.fit * 0.82, 0.74))) / 2
         anchors.fill: parent
         anchors.margins: inset
-        anchors.topMargin: inset + (root.share ? 0 : root.height * frame.lower)
-        anchors.bottomMargin: inset - (root.share ? 0 : root.height * frame.lower)
+        anchors.topMargin: inset + root.height * frame.lower // on the frame's optical centre (a banner's body above its tail)
+        anchors.bottomMargin: inset - root.height * frame.lower
         z: 1
         visible: !root.tile && !root.logo
         fillMode: Image.PreserveAspectFit
