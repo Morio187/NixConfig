@@ -26,7 +26,7 @@ class DrawerSortTest {
     @Before fun start() {
         ctx.getSharedPreferences("crema-guard", Context.MODE_PRIVATE).edit().clear().commit()
         ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).edit().clear().commit() // unpaired: no vault pull changes the look
-        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", "").putBoolean("wallFollows", false).putBoolean("systemColors", false).putInt("columns", 4).remove("hidden").putBoolean("rotate", false).commit()
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", "").putBoolean("wallFollows", false).putBoolean("systemColors", false).putInt("columns", 4).remove("hidden").putBoolean("rotate", false).remove("drawerSuggest").commit()
         DrawerSort.set(ctx, "name")
         scenario = ActivityScenario.launch(HomeActivity::class.java)
         rule.waitForIdle()
@@ -79,5 +79,33 @@ class DrawerSortTest {
         node("app-facts").assert(hasText("Installed", substring = true))
         // without usage access the size is left out, and nothing breaks (the user turns access on in Android's settings)
         if (!DrawerSort.canUsage(ctx)) node("app-facts").assert(!hasText(" · ", substring = true)) // date only: no size after it
+    }
+
+    // usage access granted by the shell (the system's screen grants it for real), Settings just used: it leads the row
+    @Test fun theSuggestedRowShowsTheLatestUsed() {
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun sh(c: String) = ui.executeShellCommand(c).close()
+        sh("appops set ${ctx.packageName} GET_USAGE_STATS allow")
+        try {
+            val settings = mine.firstOrNull { it.componentName.packageName == "com.android.settings" }
+            org.junit.Assume.assumeTrue("no Settings app in the drawer", settings != null)
+            sh("am start -W -n ${settings!!.componentName.flattenToShortString()}")
+            Thread.sleep(1500)
+            val dev = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+            dev.pressHome()
+            rule.waitForIdle()
+            openDrawer()
+            rule.waitUntil(5000) { rule.onAllNodes(hasText(settings.label.toString()) and hasAnyAncestor(hasTestTag("drawer-suggested")), true).fetchSemanticsNodes().isNotEmpty() }
+            dev.pressBack()
+            rule.waitUntil(5000) { !drawerShown() }
+            ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("drawerSuggest", false).commit()
+            openDrawer()
+            rule.waitUntil(5000) { drawerShown() }
+            rule.waitForIdle()
+            assertEquals(0, rule.onAllNodesWithTag("drawer-suggested", true).fetchSemanticsNodes().size)
+        } finally {
+            sh("appops set ${ctx.packageName} GET_USAGE_STATS default")
+            ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().remove("drawerSuggest").commit()
+        }
     }
 }

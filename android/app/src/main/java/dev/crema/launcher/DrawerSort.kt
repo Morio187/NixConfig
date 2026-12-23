@@ -92,6 +92,25 @@ object Orders {
             else -> apps.sortedWith(byName)
         }
     }
+
+    // the drawer's suggested row: the apps used last, newest first; never used, none
+    fun <T> suggested(apps: List<T>, used: (T) -> Long, n: Int): List<T> =
+        apps.filter { used(it) > 0 }.sortedByDescending(used).take(n)
+}
+
+// the suggested row's apps, as the Pixel's drawer shows them at its top: read anew at each opening (DrawerSort.since
+// moves then), off the main thread, from usage access; none without it, or with Home settings' "Suggested apps" off
+@Composable
+fun suggestedApps(all: List<LauncherActivityInfo>, n: Int): List<LauncherActivityInfo> {
+    val ctx = LocalContext.current
+    val sort = DrawerSort.of(ctx)
+    val list by produceState(emptyList<LauncherActivityInfo>(), all, sort.granted, DrawerSort.since) {
+        value = if (!sort.granted || !HomePrefs.suggests(ctx)) emptyList() else withContext(Dispatchers.IO) {
+            val used = runCatching { DrawerSort.lastUsed(ctx) }.getOrDefault(emptyMap())
+            Orders.suggested(all.filter { it.componentName.packageName != ctx.packageName }, { used[it.componentName.packageName] ?: 0L }, n)
+        }
+    }
+    return list
 }
 
 // the drawer's list in the chosen order; the install times (and usage, for that order) read off the main thread

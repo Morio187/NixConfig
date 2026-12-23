@@ -1019,7 +1019,20 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
         LaunchedEffect(grid.isScrollInProgress) { if (grid.isScrollInProgress) offered = true } // scrolled first: no keyboard
         // the held letter's apps, tinted while the finger is on the scroller (read in draw only: no recomposition)
         var held by remember { mutableStateOf<IntRange?>(null) }
-        Box(modifier) {
+        Column(modifier) {
+        // the Pixel's suggested row: the latest apps, above the list (Personal only, not while searching)
+        val suggested = if (t == 0 && q.isBlank()) suggestedApps(list, 5) else emptyList()
+        if (suggested.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth().testTag("drawer-suggested")) {
+                for (a in suggested) Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
+                    Tile(a, apps, look, p, label = true, pinned = pinned(a), drag = drag, dragKey = a.componentName.flattenToString() + "#" + a.user.hashCode(),
+                        source = "drawer", onLifted = { keyboard?.hide(); focus.clearFocus(); motion.to(0f) }) { onPin(a) }
+                }
+                repeat(5 - suggested.size) { Spacer(Modifier.weight(1f)) }
+            }
+            Box(Modifier.fillMaxWidth().padding(vertical = 12.dp).height(1.dp).background(p.inkFaint.copy(alpha = 0.3f)))
+        }
+        Box(Modifier.weight(1f)) {
         androidx.compose.runtime.CompositionLocalProvider(LocalMoving provides { grid.isScrollInProgress || tabs.isScrollInProgress }) {
         LazyVerticalGrid(GridCells.Fixed(5), state = grid, verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.fillMaxSize().testTag("drawer-grid").nestedScroll(motion.nested)) {
@@ -1043,6 +1056,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
                 Briefcase(p.accentInk, 14.dp)
                 Text("Pause work apps", color = p.accentInk, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.padding(start = 10.dp))
             }
+        }
         }
         }
         if (work != null && q.isBlank())
