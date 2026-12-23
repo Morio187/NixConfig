@@ -33,7 +33,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] Landscape, split screen, large text, display size, right-to-left, reduced motion, high contrast
 - [x] TalkBack: labels, custom actions to move apps and widgets (Moves.kt: a tile opens on a double tap and has its menu on a hold; Move to page N, a new page, page 1, Add to the dock; a widget Wider/Narrower/Taller/Shorter, Move to page N, Remove: `MovesTest`, `TalkBackMovesTest`). Switch access uses the same actions
 - [ ] Keyboard access: home's tiles take no keyboard focus yet (arrow keys and Enter on a tablet keyboard)
-- [ ] App language and German texts
+- [ ] App language and German texts (first slice: Settings → Apps → crema → Language offers English and Deutsch (res/xml/locales_config.xml); German for home's menu, the app, folder and widget menus, Home settings' headers and main rows, Today and the search bar, and every name the system shows (widgets, tile, live wallpaper, the sleep service): Words.kt, words.xml, `WordsTest`, `homeSpeaksGerman`. Still to do: about 500 more texts written in English in the Kotlin, most in Settings' subtitles, Search, Sums' answers and the club (Club, Room, Profile, Tins, Trade: another session's files), each into words.xml in turn; Today's "Tomorrow" and weekday names; Moves' TalkBack labels)
 
 ## 2. Pixel Launcher: At a Glance (what public data allows)
 - [x] Tap targets: date → calendar, weather → forecast, event → the event

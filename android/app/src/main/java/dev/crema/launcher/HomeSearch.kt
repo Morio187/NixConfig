@@ -38,6 +38,6 @@ fun HomeSearchBar(look: Look, p: Palette, radius: Dp, open: () -> Unit) {
             drawLine(ink, Offset(size.width * 0.66f, size.height * 0.66f), Offset(size.width * 0.94f, size.height * 0.94f), w)
         }
         Spacer(Modifier.width(12.dp))
-        Text(look.world.word("search", "Search"), color = ink, fontFamily = look.world.ui, fontSize = 16.sp)
+        Text(look.world.word("search", Words.of("Search")), color = ink, fontFamily = look.world.ui, fontSize = 16.sp)
     }
 }

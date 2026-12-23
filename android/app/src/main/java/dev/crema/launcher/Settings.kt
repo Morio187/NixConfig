@@ -204,9 +204,9 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             }
         }
     }
-    val title = @Composable { s: String -> Text(s, color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)) }
+    val title = @Composable { s: String -> Text(Words.of(s), color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)) }
     // a group's name over its container, as Android's settings head theirs
-    val header = @Composable { s: String -> Text(s, color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 8.dp)) }
+    val header = @Composable { s: String -> Text(Words.of(s), color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 8.dp)) }
     // row i of a group of n: the group is one rounded container, its rows split by hairlines; nav rows end in a chevron
     @Composable fun row(label: String, sub: String? = null, tag: String = "", i: Int = 0, n: Int = 1, nav: Boolean = false,
                         onClick: (() -> Unit)? = null, lead: (@Composable () -> Unit)? = null,
@@ -225,8 +225,8 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (lead != null) { lead(); Spacer(Modifier.width(16.dp)) }
                 Column(Modifier.weight(1f)) {
-                    Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (sub != null) Text(sub, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+                    Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (sub != null) Text(Words.of(sub), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
                 }
                 if (checked != null) Switch(checked, if (onClick == null) null else onCheck, colors = switchColors(p), modifier = if (tag.isEmpty()) Modifier else Modifier.testTag(switchTag))
                 end()

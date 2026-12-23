@@ -246,7 +246,7 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
         }
     }
     if (editing) Row(Modifier.padding(start = 4.dp, bottom = 6.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
-        @Composable fun chip(label: String, act: () -> Unit) = Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
+        @Composable fun chip(label: String, act: () -> Unit) = Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
             modifier = Modifier.background(p.raised, RoundedCornerShape(radius)).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), RoundedCornerShape(radius))
                 .clickable(onClick = act).padding(horizontal = 14.dp, vertical = 8.dp))
         chip("Remove", onRemove)

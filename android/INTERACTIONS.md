@@ -125,6 +125,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Phone colours switch (granted) | moved here from the looks picker; see the colours row above | pass | — |
 | Home settings → Reset layout: Cancel, then Reset | Cancel keeps the layout; Reset asks first, then page 1 is bare and the pages are made again from the apps (`resetLayoutAsksFirst`) | — | — |
 | Home settings → Long names: 2, then 1 | a name too long for its tile takes two lines, then one ending in "…" again (`aLongNameTakesTwoLinesWhenAsked`) | — | — |
+| Settings → Apps → crema → Language → Deutsch; long-press home; Home settings | the menu and Home settings' headers and main rows in German (Hintergrund, Startbildschirm-Einstellungen, App-Raster); texts not yet in words.xml stay English (`homeSpeaksGerman`) | — | — |
 
 ## Dock
 

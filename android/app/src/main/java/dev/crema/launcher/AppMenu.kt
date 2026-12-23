@@ -66,7 +66,7 @@ fun AppMenu(open: Boolean, app: LauncherActivityInfo, apps: LauncherApps, look: 
             extra: List<Pair<String, () -> Unit>> = emptyList(), close: () -> Unit) {
     val ctx = LocalContext.current
     val shortcuts = remember(open, app) { if (open) shortcutsOf(apps, app) else emptyList() }
-    val text = @Composable { s: String -> Text(s, color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }
+    val text = @Composable { s: String -> Text(Words.of(s), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }
     if (!open) return
     // above the pressed icon with a small gap, kept inside the screen; below it only where there is no room above
     val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.roundToPx() }

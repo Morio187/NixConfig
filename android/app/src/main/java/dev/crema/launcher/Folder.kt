@@ -101,7 +101,7 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
         androidx.compose.material3.DropdownMenu(menu, { menu = false }, containerColor = p.raised, shape = RoundedCornerShape((10 * look.world.round).dp),
             border = androidx.compose.foundation.BorderStroke(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f))) {
             for ((label, act) in listOf("Open" to open, "Remove from home" to onRemove))
-                androidx.compose.material3.DropdownMenuItem(text = { Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { menu = false; act() })
+                androidx.compose.material3.DropdownMenuItem(text = { Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { menu = false; act() })
         }
     }
     val toWindow = remember { ToWindow() }

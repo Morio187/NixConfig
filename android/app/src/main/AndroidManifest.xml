@@ -28,6 +28,7 @@
         android:icon="@mipmap/ic_launcher"
         android:theme="@style/Crema"
         android:supportsRtl="true"
+        android:localeConfig="@xml/locales_config"
         android:enableOnBackInvokedCallback="true">
         <activity
             android:name=".HomeActivity"

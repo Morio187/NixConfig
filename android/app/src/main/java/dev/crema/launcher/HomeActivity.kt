@@ -876,7 +876,7 @@ fun Home(apps: LauncherApps) {
                 "Order pad" to { pad = true },
                 "To-dos" to { spike = true },
                 "Home settings" to { settings = true }, // pairing, dots, rotation and the rest live there, as on the Pixel
-            )) androidx.compose.material3.DropdownMenuItem(text = { Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { homeMenu = false; act() })
+            )) androidx.compose.material3.DropdownMenuItem(text = { Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { homeMenu = false; act() })
         }
         }
         openFolder?.let { e -> Folder.of(e)?.let { f ->

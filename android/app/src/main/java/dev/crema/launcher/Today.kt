@@ -119,16 +119,16 @@ fun TodaySheet(look: Look, p: Palette, radius: Dp, all: List<LauncherActivityInf
     @Composable fun card(title: String, tag: String, onClick: (() -> Unit)? = null, body: @Composable () -> Unit) =
         Column(Modifier.fillMaxWidth().testTag(tag).background(p.raised, shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.3f), shape)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier).padding(16.dp)) {
-            Text(title, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(bottom = 6.dp))
+            Text(Words.of(title), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(bottom = 6.dp))
             body()
         }
     @Composable fun line(text: String, soft: Boolean = false, modifier: Modifier = Modifier) =
-        Text(text, color = if (soft) p.inkSoft else p.ink, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = modifier.padding(vertical = 3.dp))
+        Text(Words.of(text), color = if (soft) p.inkSoft else p.ink, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = modifier.padding(vertical = 3.dp))
     LazyColumn(Modifier.fillMaxSize().testTag("today").background(Veil.of(p)).safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             val now = java.time.LocalDateTime.now()
             Column(Modifier.padding(start = 6.dp, bottom = 6.dp)) {
-                Text(greeting(now.hour), color = p.ink, fontFamily = look.world.display, fontSize = 28.sp)
+                Text(Words.of(greeting(now.hour)), color = p.ink, fontFamily = look.world.display, fontSize = 28.sp)
                 Text(java.text.SimpleDateFormat("EEEE d MMMM", Locale.getDefault()).format(java.util.Date()), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 15.sp)
             }
         }
@@ -167,7 +167,7 @@ fun TodaySheet(look: Look, p: Palette, radius: Dp, all: List<LauncherActivityInf
             }
         }
         item {
-            Text("Close", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 15.sp,
+            Text(Words.of("Close"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 15.sp,
                 modifier = Modifier.testTag("today-close").clip(shape).clickable(role = Role.Button, onClick = close).padding(horizontal = 16.dp, vertical = 12.dp))
         }
     }
