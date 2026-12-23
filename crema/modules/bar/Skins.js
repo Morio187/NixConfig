@@ -730,7 +730,9 @@ const OLD = list.length; // skins before the 5×: the first Mythics set keeps to
 // add candidates in order until n skins of the tier are in; a name already in the pool is skipped
 function fill(tier, n, cands) {
     let k = 0;
-    for (const [name, spec, tags, w] of cands) {
+    for (const c of cands) {
+        // by index, not `const [name, spec, tags, w] of`: the shell's JS engine left w from the row before when a row was shorter
+        const name = c[0], spec = c[1], tags = c[2], w = c[3];
         if (k === n)
             break;
         if (byId[(POOL === "main" ? "" : POOL + "-") + slug(name)])
