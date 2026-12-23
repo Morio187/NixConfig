@@ -69,6 +69,7 @@ object HomePrefs {
     val unsuggestedTurn = androidx.compose.runtime.mutableIntStateOf(0)
     fun unsuggested(ctx: Context): Set<String> = prefs(ctx).getStringSet("unsuggested", emptySet())!!.toSet()
     fun unsuggest(ctx: Context, pkg: String) { prefs(ctx).edit().putStringSet("unsuggested", unsuggested(ctx) + pkg).commit(); unsuggestedTurn.intValue++ }
+    fun suggestAllAgain(ctx: Context) { prefs(ctx).edit().remove("unsuggested").commit(); unsuggestedTurn.intValue++ }
     // double tap on home to sleep (Sleep.kt), off by default. Snapshot state: home's tap detector is keyed on it
     private var sleepState: androidx.compose.runtime.MutableState<Boolean>? = null
     fun sleeps(ctx: Context) = (sleepState ?: mutableStateOf(prefs(ctx).getBoolean("doubleTapSleep", false)).also { sleepState = it }).value
@@ -492,8 +493,14 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         item {
             val sort = DrawerSort.of(ctx)
             var on by remember { mutableStateOf(HomePrefs.suggests(ctx)) }
-            row("Suggested apps", if (!on) "Off" else if (sort.granted) "Your latest apps above the list" else "Needs usage access", i = 2, n = 3, checked = on, switchTag = "drawer-suggest", onCheck = { on = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("drawerSuggest", it).commit()
+            val left = HomePrefs.unsuggestedTurn.intValue.let { HomePrefs.unsuggested(ctx).size } // apps left out from their menu in the row
+            row("Suggested apps", if (!on) "Off" else if (sort.granted) "Your latest apps above the list" else "Needs usage access", i = 2, n = if (left > 0) 4 else 3, checked = on, switchTag = "drawer-suggest", onCheck = { on = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("drawerSuggest", it).commit()
                     if (it && !sort.granted) DrawerSort.askUsage(ctx) }) // asked only now, by the system's own screen
+        }
+        item {
+            // the way back from "Don't suggest this app": shown only while some are left out
+            val left = HomePrefs.unsuggestedTurn.intValue.let { HomePrefs.unsuggested(ctx).size }
+            if (left > 0) row("Suggest all apps again", "$left left out of the suggested row", tag = "suggest-again", i = 3, n = 4, onClick = { HomePrefs.suggestAllAgain(ctx) })
         }
         item { header("Apps") }
         item {

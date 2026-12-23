@@ -131,6 +131,16 @@ class DrawerSortTest {
             rule.onNodeWithText("Don't suggest this app").performClick()
             rule.waitUntil(5000) { rule.onAllNodes(inRow, true).fetchSemanticsNodes().isEmpty() }
             assertTrue("kept", "com.android.settings" in HomePrefs.unsuggested(ctx))
+            // the way back: Home settings shows a row while something is left out, and its tap suggests all again
+            UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
+            rule.waitUntil(5000) { !drawerShown() }
+            node("home").performTouchInput { longClick(androidx.compose.ui.geometry.Offset(width / 2f, height * 0.42f)) }
+            rule.waitUntil(5000) { rule.onAllNodesWithText("Home settings").fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithText("Home settings").performClick(); rule.waitForIdle()
+            node("settings").performScrollToNode(hasTestTag("suggest-again"))
+            node("suggest-again").performClick(); rule.waitForIdle()
+            assertTrue("suggested again", HomePrefs.unsuggested(ctx).isEmpty())
+            node("settings").assert(!hasAnyDescendant(hasTestTag("suggest-again")))
         } finally {
             sh("appops set ${ctx.packageName} GET_USAGE_STATS default")
             prefs.edit().remove("unsuggested").commit(); HomePrefs.unsuggestedTurn.intValue++

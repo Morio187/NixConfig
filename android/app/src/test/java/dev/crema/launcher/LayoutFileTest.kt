@@ -13,12 +13,13 @@ class LayoutFileTest {
 
     @Test fun aGoodFileComesBackWhole() {
         val p = LayoutFile.parse(file(""","pins":["$app"],"dock":["$app"],"pages":[["$app","~","folder\tTools\t$app"]],
-            "widgets":["12@0:2:1"],"columns":5,"hidden":["$app"],"look":"greathall","starLooks":["greathall",""]"""))
+            "widgets":["12@0:2:1"],"columns":5,"hidden":["$app"],"unsuggested":["com.example"],"look":"greathall","starLooks":["greathall",""]"""))
         assertEquals(listOf(app), p.values["pins"])
         assertEquals(listOf(listOf(app, "~", "folder\tTools\t$app")), p.values["pages"])
         assertEquals(listOf("12@0:2:1"), p.values["widgets"])
         assertEquals(5, p.values["columns"])
         assertEquals(setOf(app), p.values["hidden"])
+        assertEquals(setOf("com.example"), p.values["unsuggested"])
         assertEquals("greathall", p.values["look"])
         assertEquals(setOf("greathall", ""), p.values["starLooks"]) // "": the house look's id
         assertTrue(p.skipped.isEmpty())
