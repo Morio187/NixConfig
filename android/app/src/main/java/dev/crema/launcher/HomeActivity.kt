@@ -24,6 +24,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.layout.safeDrawing
@@ -970,7 +971,9 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             }),
             textStyle = TextStyle(color = p.ink, fontFamily = look.world.ui, fontSize = 18.sp),
             cursorBrush = SolidColor(p.accent),
-            modifier = Modifier.fillMaxWidth().testTag("drawer-search").focusRequester(searchFocus).onFocusChanged { searching = it.isFocused }.background(p.sunken, RoundedCornerShape(radius)).padding(14.dp),
+            modifier = Modifier.fillMaxWidth().testTag("drawer-search")
+                // closing, it takes no focus: out of touch mode (a key pressed) clearFocus() hands focus to the first field, this one, and its keyboard stayed over home
+                .focusProperties { canFocus = !motion.closing }.focusRequester(searchFocus).onFocusChanged { searching = it.isFocused }.background(p.sunken, RoundedCornerShape(radius)).padding(14.dp),
             decorationBox = { inner -> if (q.isEmpty()) Text(look.world.word("search", "Search apps"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 18.sp); inner() },
         )
         Spacer(Modifier.height(16.dp))

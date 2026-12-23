@@ -593,6 +593,8 @@ class InteractionTest {
             relaunch()
             typing(); dev.swipe(640, 900, 640, 2500, 25); gone("a swipe down")
             typing(); dev.pressHome(); gone("Home"); backHome()
+            // a key from a hardware keyboard (or a keyboard's cursor keys) takes the window out of touch mode; Home still takes the keyboard
+            typing(); sh("input keyevent KEYCODE_MOVE_END"); rule.waitForIdle(); dev.pressHome(); gone("Home after a key in the search"); backHome()
             typing(); dev.swipe(640, dev.displayHeight - 5, 640, dev.displayHeight / 2, 20); gone("the Home gesture"); backHome()
             typing(); dev.pressBack(); gone("Back") // one Back takes the keyboard and the drawer (theKeyboardComesWhenTheDrawerIsOpen); the second is on bare home
             dev.pressBack(); rule.waitForIdle(); Thread.sleep(500)
