@@ -123,7 +123,7 @@ object LayoutBackup {
         (v["pages"] as? List<*>)?.let { pages -> e.putString("pages", JSONArray(pages.map { JSONArray(it as List<*>) }).toString()) }
         (v["columns"] as? Int)?.let { e.putInt("columns", it) }
         @Suppress("UNCHECKED_CAST") (v["hidden"] as? Set<String>)?.let { e.putStringSet("hidden", it) }
-        (v["look"] as? String)?.let { e.putString("look", it) }
+        (v["look"] as? String)?.takeIf { !Looks.locked(Sync.looks(ctx), it) }?.let { e.putString("look", it) }
         @Suppress("UNCHECKED_CAST") (v["starLooks"] as? Set<String>)?.let { e.putStringSet("starLooks", it) }
         (v["widgets"] as? List<*>)?.let { w ->
             Widgets.init(ctx)

@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -241,6 +242,7 @@ fun Home(apps: LauncherApps) {
     var pairing by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var clubOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var placeOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) } // the cat's place (CatPlace.kt)
+    var napkin by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var club by remember { mutableStateOf<ClubView?>(null) } // the laptop's club, from the synced doc; null until it has synced
     LaunchedEffect(Unit) { club = ClubView.of(ctx) }
     // the sync: on every return to home, and while it shows whenever the server says the laptop wrote, the phone pulls
@@ -531,12 +533,12 @@ fun Home(apps: LauncherApps) {
     val pressedBefore = remember { homePressed.intValue } // a recreate is no new press
     suspend fun closeAll() {
         drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; homeMenu = false
-        settings = false; pairing = false; clubOpen = false; placeOpen = false; editingWidget = null; wallSheet = false
+        settings = false; pairing = false; clubOpen = false; placeOpen = false; napkin = false; editingWidget = null; wallSheet = false
     }
     LaunchedEffect(looksAsked.value) { if (looksAsked.value) { closeAll(); picker = true; looksAsked.value = false } }
     LaunchedEffect(homePressed.intValue) {
         if (homePressed.intValue == pressedBefore) return@LaunchedEffect
-        if (drawer.open || picker || widgetPicker || openFolder != null || homeMenu || settings || pairing || clubOpen || placeOpen || editingWidget != null || wallSheet) {
+        if (drawer.open || picker || widgetPicker || openFolder != null || homeMenu || settings || pairing || clubOpen || placeOpen || napkin || editingWidget != null || wallSheet) {
             closeAll()
         }
         else if (homeAgain) firstPage++
@@ -842,6 +844,7 @@ fun Home(apps: LauncherApps) {
                 "All apps" to { drawer.to(1f) }, // the drawer, as the swipe up opens it
                 if (club != null) "Café club" to { clubOpen = true } else null, // once the laptop's club has synced
                 "The cat's place" to { placeOpen = true },
+                "Napkin" to { napkin = true },
                 "Home settings" to { settings = true }, // pairing, dots, rotation and the rest live there, as on the Pixel
             )) androidx.compose.material3.DropdownMenuItem(text = { Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { homeMenu = false; act() })
         }
@@ -851,6 +854,7 @@ fun Home(apps: LauncherApps) {
                 rename = { n -> replace(e, listOf(Folder(n, f.keys).entry())) },
                 takeOut = { a -> outOfFolder(a, f) }, remove = { a -> Undo.removing(ctx) { outOfFolder(a, f, keep = false) } }) { openFolder = null }
         } }
+        if (napkin) Napkin(look, p) { napkin = false }
         // the cat's place zooms out of the cat's corner, as the laptop's does out of the bar cat's
         AnimatedVisibility(placeOpen, enter = androidx.compose.animation.scaleIn(tween(280), 0.08f, androidx.compose.ui.graphics.TransformOrigin(0.85f, 0.86f)) + fadeIn(tween(280)),
             exit = androidx.compose.animation.scaleOut(tween(200), 0.08f, androidx.compose.ui.graphics.TransformOrigin(0.85f, 0.86f)) + fadeOut(tween(200))) {
@@ -879,7 +883,7 @@ fun Home(apps: LauncherApps) {
                 onRotate = { activity.requestedOrientation = HomePrefs.orientation(ctx) }, onPair = { settings = false; pairing = true }, pages = appPages, onPages = { widgets = Widgets.specs(ctx); savePages(it) })
         }
         AnimatedVisibility(picker, preview, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
-            LookPicker(look, dark, radius) { id ->
+            LookPicker(look, dark, radius, remember(club) { Sync.looks(ctx) }) { id ->
                 lookId = id
                 prefs(ctx).edit().putString("look", id).apply()
                 pushLook(id)
@@ -1242,10 +1246,13 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
 
 // Every look as a row: its two swatches, its name in its own face, the café line under it
 @Composable
-fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp, pick: (String) -> Unit) {
+fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp, owned: Set<String>?, pick: (String) -> Unit) {
     val ctx = LocalContext.current
     var stars by remember { mutableStateOf(prefs(ctx).getStringSet("starLooks", emptySet())!!.toSet()) }
-    val looks = remember { Looks.all(ctx).sortedBy { it.id !in stars } } // starred first, as of opening: a tap on a star moves no row
+    // the look being worn stays open, whatever the laptop says
+    fun locked(l: Look) = l.id != current.id && Looks.locked(owned, l.id)
+    // the open ones first, then the starred, as of opening: a tap on a star moves no row
+    val looks = remember(owned) { Looks.all(ctx).sortedWith(compareBy({ locked(it) }, { it.id !in stars })) }
     var query by remember { mutableStateOf("") }
     val found = looks.filter { l -> query.isBlank() || listOf(l.name, l.about).any { it.contains(query.trim(), ignoreCase = true) } }
     val p = current.palette(dark)
@@ -1261,7 +1268,7 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
                         }
                     })
                 Spacer(Modifier.width(8.dp))
-                val others = found.filter { it.id != current.id }
+                val others = found.filter { it.id != current.id && !locked(it) }
                 Press("Surprise me", current, p, Modifier.testTag("look-random"), on = others.isNotEmpty()) { pick(others.random().id) }
             }
         }
@@ -1270,20 +1277,22 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
         item(key = "you") { YouRow(current, p) } // the house's colours from the wallpaper (You.kt)
         items(found, key = { it.id }) { l ->
             val lp = l.palette(dark)
+            val shut = locked(l)
             Row(
                 Modifier.fillMaxWidth().background(lp.surface, RoundedCornerShape((12 * l.world.round).dp))
                     .border(if (l.id == current.id) 2.dp else (l.world.border).dp, if (l.id == current.id) lp.accent else lp.inkFaint.copy(alpha = 0.4f), RoundedCornerShape((12 * l.world.round).dp))
-                    .combinedClickable(onClick = { pick(l.id) }).padding(14.dp),
+                    .combinedClickable(enabled = !shut, onClick = { pick(l.id) }).testTag("look-${l.id}").padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(28.dp).background(lp.accent, RoundedCornerShape((14 * l.world.round).dp)))
+                Box(Modifier.size(28.dp).alpha(if (shut) 0.4f else 1f).background(lp.accent, RoundedCornerShape((14 * l.world.round).dp)))
                 Spacer(Modifier.width(6.dp))
-                Box(Modifier.size(28.dp).background(lp.raised, RoundedCornerShape((14 * l.world.round).dp)))
+                Box(Modifier.size(28.dp).alpha(if (shut) 0.4f else 1f).background(lp.raised, RoundedCornerShape((14 * l.world.round).dp)))
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(if (l.world.caps) l.name.uppercase() else l.name, color = lp.ink, fontFamily = l.world.display, fontSize = 18.sp)
-                    if (l.about.isNotEmpty())
-                        Text(l.about, color = lp.inkSoft, fontFamily = l.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(if (l.world.caps) l.name.uppercase() else l.name, color = if (shut) lp.inkSoft else lp.ink, fontFamily = l.world.display, fontSize = 18.sp)
+                    val line = if (shut) "Unlock it on the laptop" else l.about
+                    if (line.isNotEmpty())
+                        Text(line, color = lp.inkSoft, fontFamily = l.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 val starred = l.id in stars
                 Box(Modifier.size(48.dp).testTag("star-${l.id}").semantics { contentDescription = "Favourite ${l.name}" }

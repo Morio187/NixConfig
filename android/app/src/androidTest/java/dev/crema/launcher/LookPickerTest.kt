@@ -71,4 +71,28 @@ class LookPickerTest {
         }
         assertNotEquals(worn, prefs.getString("look", null))
     }
+
+    @Test fun onlyLooksUnlockedOnTheLaptopCanBeWorn() {
+        val doc = File(ctx.filesDir, "sync-doc.json"); val was = if (doc.exists()) doc.readText() else null
+        val (worn, mine, shut) = listOf("", "matcha", "diner")
+        fun put(id: String) = prefs.edit().putString("look", id).commit()
+        try {
+            doc.writeText("""{"fields":{"club.json:themes":{"v":["$mine"],"t":1,"d":"laptop"}},"counters":{}}""")
+            put(worn)
+            open {
+                rule.onNodeWithTag("looks").performScrollToNode(hasTestTag("look-$shut"))
+                rule.onNodeWithTag("look-$shut").assertIsNotEnabled().performClick()
+                rule.waitForIdle()
+                UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).takeScreenshot(File(ctx.filesDir, "shots/looks-shut.png").apply { parentFile!!.mkdirs() })
+                assertEquals(worn, prefs.getString("look", null))
+                rule.onNodeWithTag("looks").performScrollToNode(hasTestTag("look-random"))
+                rule.onNodeWithTag("look-random").performClick() // the only other one that is open
+                rule.waitUntil(8000) { prefs.getString("look", null) == mine }
+            }
+            // the house look is always open; with no club synced, all are
+            assertTrue(Looks.locked(Sync.looks(ctx), shut)); assertTrue(!Looks.locked(Sync.looks(ctx), ""))
+            doc.delete()
+            assertTrue(!Looks.locked(Sync.looks(ctx), shut))
+        } finally { if (was == null) doc.delete() else doc.writeText(was) }
+    }
 }

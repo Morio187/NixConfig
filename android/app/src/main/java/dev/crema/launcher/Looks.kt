@@ -54,6 +54,8 @@ object Looks {
     // the app's context: the looks live for the process, and their fonts load lazily with what load() captured
     fun all(ctx: Context): List<Look> = cache ?: synchronized(this) { cache ?: load(ctx.applicationContext).also { cache = it } }
     fun byId(ctx: Context, id: String): Look = all(ctx).firstOrNull { it.id == id } ?: all(ctx).first()
+    // the house look is always open; `owned` is Sync.looks
+    fun locked(owned: Set<String>?, id: String) = owned != null && id.isNotEmpty() && id !in owned
 
     // #rrggbb or #aarrggbb, as Qt writes them
     private fun color(hex: String): Color {

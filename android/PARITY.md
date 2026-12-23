@@ -67,8 +67,8 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Quick-settings tile | done (emu) | opens the look picker (`AnswerTest`) |
 | Suggested apps row | seen (emu) | the latest used, above the drawer list, with usage access (`theSuggestedRowShowsTheLatestUsed`) |
 | Work profile tab, pause work apps | seen (emu) | Personal and Work tabs in the drawer (a fling switches), work apps with the briefcase, Pause work apps (`workTabShowsWorkAppsAndPauses`) |
-| Private space | not built | |
 | Hidden apps | seen (emu) | Home settings → Hidden apps; they leave the drawer and its search (`aHiddenAppLeavesTheDrawerAndComesBack`) |
+| Private space | not wanted (the user, 2026-12-23) | |
 | Uninstall, app info from long-press | seen (emu) | |
 | Uninstall several apps, with install date and size | built | Home settings → Apps → Uninstall apps; one system dialog at a time; an uninstalled app also leaves home (`uninstallAppsAsksOneAtATime`) |
 | Night light | built | the laptop warms its screen itself, 21:00–07:00 (gammastep); the phone uses Android's own Night Light and its schedule: Home settings → Screen → Night light opens that page, crema sets nothing (`nightLightOpensAndroidsPage`) |

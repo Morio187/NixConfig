@@ -78,6 +78,11 @@ object Sync {
         f.renameTo(File(ctx.filesDir, "sync-doc.damaged"))
         return null
     } }
+    // the looks unlocked on the laptop; null while no club has synced, and then every look is open
+    fun looks(ctx: Context): Set<String>? {
+        val a = JSONObject(doc(ctx) ?: return null).optJSONObject("fields")?.optJSONObject("club.json:themes")?.optJSONArray("v") ?: return null
+        return List(a.length()) { a.getString(it) }.toSet()
+    }
     // one reader or writer of the doc file at a time: the screens read it outside `copy`, and a read may set it aside
     private val file = Any()
 
