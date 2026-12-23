@@ -92,7 +92,7 @@ class DrawerSortTest {
             sh("am start -W -n ${settings!!.componentName.flattenToShortString()}")
             Thread.sleep(1500)
             val dev = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
-            dev.pressHome()
+            dev.executeShellCommand("am start -W -n ${ctx.packageName}/.HomeActivity") // not the Home key: the emulator's home app is another launcher
             rule.waitForIdle()
             openDrawer()
             rule.waitUntil(5000) { rule.onAllNodes(hasText(settings.label.toString()) and hasAnyAncestor(hasTestTag("drawer-suggested")), true).fetchSemanticsNodes().isNotEmpty() }
