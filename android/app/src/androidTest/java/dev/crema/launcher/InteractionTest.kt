@@ -694,6 +694,56 @@ class InteractionTest {
         }
     }
 
+    // a calendar event found by the search, with its day and time; a tap opens it in the calendar app. Run alone and
+    // last (interact.sh): it grants crema the calendar, taken back after the run
+    @Test fun anEventShowsInTheSearch() {
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        ui.executeShellCommand("pm grant ${ctx.packageName} android.permission.READ_CALENDAR").close()
+        // a local calendar of its own, made as its sync adapter (the only way without an account)
+        val asAdapter = android.provider.CalendarContract.Calendars.CONTENT_URI.buildUpon().appendQueryParameter(android.provider.CalendarContract.CALLER_IS_SYNCADAPTER, "true")
+            .appendQueryParameter(android.provider.CalendarContract.Calendars.ACCOUNT_NAME, "crema-test").appendQueryParameter(android.provider.CalendarContract.Calendars.ACCOUNT_TYPE, android.provider.CalendarContract.ACCOUNT_TYPE_LOCAL).build()
+        ui.adoptShellPermissionIdentity(android.Manifest.permission.WRITE_CALENDAR, android.Manifest.permission.READ_CALENDAR)
+        val cr = ctx.contentResolver
+        val cal = cr.insert(asAdapter, android.content.ContentValues().apply {
+            put(android.provider.CalendarContract.Calendars.ACCOUNT_NAME, "crema-test"); put(android.provider.CalendarContract.Calendars.ACCOUNT_TYPE, android.provider.CalendarContract.ACCOUNT_TYPE_LOCAL); put(android.provider.CalendarContract.Calendars.NAME, "crema-test")
+            put(android.provider.CalendarContract.Calendars.CALENDAR_DISPLAY_NAME, "crema test"); put(android.provider.CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL, android.provider.CalendarContract.Calendars.CAL_ACCESS_OWNER); put(android.provider.CalendarContract.Calendars.OWNER_ACCOUNT, "crema-test"); put(android.provider.CalendarContract.Calendars.VISIBLE, 1); put(android.provider.CalendarContract.Calendars.SYNC_EVENTS, 1)
+        })!!
+        try {
+            val start = System.currentTimeMillis() + 2 * 86_400_000L
+            // the same title yesterday, over: it must not take a row (a daily one would fill them all with the past)
+            cr.insert(android.provider.CalendarContract.Events.CONTENT_URI, android.content.ContentValues().apply {
+                put(android.provider.CalendarContract.Events.CALENDAR_ID, android.content.ContentUris.parseId(cal)); put(android.provider.CalendarContract.Events.TITLE, "Cupping with Zelda")
+                put(android.provider.CalendarContract.Events.DTSTART, start - 3 * 86_400_000L); put(android.provider.CalendarContract.Events.DTEND, start - 3 * 86_400_000L + 3_600_000L)
+                put(android.provider.CalendarContract.Events.EVENT_TIMEZONE, java.util.TimeZone.getDefault().id)
+            })
+            cr.insert(android.provider.CalendarContract.Events.CONTENT_URI, android.content.ContentValues().apply {
+                put(android.provider.CalendarContract.Events.CALENDAR_ID, android.content.ContentUris.parseId(cal)); put(android.provider.CalendarContract.Events.TITLE, "Cupping with Zelda"); put(android.provider.CalendarContract.Events.DTSTART, start); put(android.provider.CalendarContract.Events.DTEND, start + 3_600_000L)
+                put(android.provider.CalendarContract.Events.EVENT_TIMEZONE, java.util.TimeZone.getDefault().id)
+            })
+            ui.dropShellPermissionIdentity()
+            relaunch()
+            openDrawer()
+            node("drawer-search").performTextInput("cupping")
+            rule.waitUntil(8000) { rule.onAllNodesWithTag("event-0", true).fetchSemanticsNodes().isNotEmpty() }
+            rule.onNode(hasText("Cupping with Zelda") and hasAnyAncestor(hasTestTag("event-0")), true).assertExists()
+            val day = java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.getDefault()).format(java.util.Date(start))
+            rule.onNode(hasText(day, substring = true) and hasAnyAncestor(hasTestTag("event-0")), true).assertExists()
+            assertEquals("yesterday's is over", 0, rule.onAllNodesWithTag("event-1", true).fetchSemanticsNodes().size)
+            shot("search-event")
+            fun sh(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(ui.executeShellCommand(c)).bufferedReader().use { it.readText() }
+            sh("logcat -c")
+            node("event-0").performClick()
+            // the calendar app is started on the event (the emulator's Google Calendar shows it, then closes: the test's local
+            // calendar is not one it syncs), so the system's start is what is checked, not what stays in front
+            rule.waitUntil(8000) { sh("logcat -d -s ActivityTaskManager").lines().any { "START" in it && "act=android.intent.action.VIEW" in it && "dat=content://com.android.calendar/" in it } }
+            UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
+        } finally {
+            ui.adoptShellPermissionIdentity(android.Manifest.permission.WRITE_CALENDAR)
+            cr.delete(asAdapter.buildUpon().appendPath(android.content.ContentUris.parseId(cal).toString()).build(), null, null)
+            ui.dropShellPermissionIdentity()
+        }
+    }
+
     // a search that led out of home comes back as a chip under the search; a tap types it again; Clear forgets them all
     @Test fun recentSearchesComeBackAndClear() {
         openDrawer()

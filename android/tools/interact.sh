@@ -10,6 +10,7 @@ $A install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk 
 $A shell appwidget grantbind --package $P --user 0 # binding a widget without the dialog, for the widget rows
 $A shell pm revoke $P android.permission.READ_CONTACTS 2>/dev/null || true # search asks for contacts first
 $A shell pm revoke $P android.permission.CAMERA 2>/dev/null || true # pairing asks for the camera first
+$A shell pm revoke $P android.permission.READ_CALENDAR 2>/dev/null || true # the glance and the search ask for the calendar first
 $A shell pm grant $P android.permission.WRITE_SECURE_SETTINGS # the user's one-time grant (README), on the emulator
 $A shell cmd package set-home-activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity >/dev/null
 # a work profile with one app in it, for the drawer's Work tab (the emulator boots without it every run)
@@ -21,13 +22,14 @@ tools/fakeapps.sh # a drawer several screens long, as on a real phone (the fast 
 R=$P.test/androidx.test.runner.AndroidJUnitRunner; T=$P.InteractionTest
 # rows that make the system recreate home (a new wallpaper's or a new theme's colours) run on their own, with one retry:
 # Compose's idle sync can hang on that recreate in the harness; a real hang on the phone would be an ANR, and none has
-ALONE="pickerWorksAfterAWallpaperRecolour phoneColoursFollowTheLookAndGoBack workTabShowsWorkAppsAndPauses aContactHasCallAndMessage" # the last grants contacts: revoked after
+ALONE="pickerWorksAfterAWallpaperRecolour phoneColoursFollowTheLookAndGoBack workTabShowsWorkAppsAndPauses aContactHasCallAndMessage anEventShowsInTheSearch" # the last two grant contacts and the calendar: revoked after
 run() { out=$($A shell am instrument -w "$@" $R); echo "$out" | grep -E "^(OK|FAILURES|Tests run)|^[0-9]+\) |Error|Exception" | head -40
     echo "$out" | grep -q "^OK " && return; echo "$out" | grep -E "^\s+at (dev\.crema|androidx\.compose\.ui\.test)" | head -12; return 1; }
 if [ -n "$1" ]; then run -e class $T#$1; exit; fi
 run -e notClass "$(for t in $ALONE; do printf '%s#%s,' $T $t; done | sed 's/,$//')" || exit 1
 for t in $ALONE; do run -e class $T#$t || run -e class $T#$t || exit 1; done
 $A shell pm revoke $P android.permission.READ_CONTACTS 2>/dev/null || true # back to asking, for the next run and the phone
+$A shell pm revoke $P android.permission.READ_CALENDAR 2>/dev/null || true
 tools/rehearse.sh
 # and the build that ships (R8 shrinks it): the same walk on the release APK
 # it must be there and newer than every source it is built from: an old one would pass for the build that ships

@@ -131,6 +131,30 @@ object Search {
     private fun number(ctx: Context, id: Long): String? = ctx.contentResolver.query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
         arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER), "${ContactsContract.CommonDataKinds.Phone.CONTACT_ID} = ?", arrayOf(id.toString()),
         "${ContactsContract.CommonDataKinds.Phone.IS_SUPER_PRIMARY} DESC")?.use { if (it.moveToFirst()) it.getString(0) else null }
+    // up to three calendar events whose title holds the search, not over yet and up to three months on, soonest first: the
+    // title, when, and what opens it in the calendar app; none until the user lets crema read the calendar (the glance asks)
+    fun events(ctx: Context, q: String): List<Triple<String, String, Intent>> {
+        val t = q.trim()
+        if (t.length < 2 || ctx.checkSelfPermission(android.Manifest.permission.READ_CALENDAR) != android.content.pm.PackageManager.PERMISSION_GRANTED) return emptyList()
+        val now = System.currentTimeMillis()
+        // not yet over: a timed one by its end; an all-day one ends at midnight UTC after its last day, so against today's date there
+        val today = java.time.LocalDate.now().atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+        val uri = android.provider.CalendarContract.Instances.CONTENT_URI.buildUpon().appendPath((now - 86_400_000L).toString()).appendPath((now + 90 * 86_400_000L).toString()).build()
+        return ctx.contentResolver.query(uri, arrayOf(android.provider.CalendarContract.Instances.TITLE, android.provider.CalendarContract.Instances.BEGIN, android.provider.CalendarContract.Instances.END, android.provider.CalendarContract.Instances.EVENT_ID, android.provider.CalendarContract.Instances.ALL_DAY), "${android.provider.CalendarContract.Instances.TITLE} LIKE ? ESCAPE '\\' AND ((${android.provider.CalendarContract.Instances.ALL_DAY} = 0 AND ${android.provider.CalendarContract.Instances.END} >= ?) OR (${android.provider.CalendarContract.Instances.ALL_DAY} = 1 AND ${android.provider.CalendarContract.Instances.END} > ?))",
+            arrayOf("%" + t.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%", now.toString(), today.toString()), "${android.provider.CalendarContract.Instances.BEGIN} ASC")?.use { c ->
+            buildList {
+                while (c.moveToNext() && size < 3) {
+                    val day = c.getInt(4) == 1
+                    // an all-day event's times are midnight UTC: its date read there, not in the phone's zone
+                    val f = java.text.SimpleDateFormat(if (day) "EEE d MMM" else "EEE d MMM, HH:mm", java.util.Locale.getDefault()).apply { if (day) timeZone = java.util.TimeZone.getTimeZone("UTC") }
+                    add(Triple(c.getString(0) ?: "", f.format(java.util.Date(c.getLong(1))),
+                        Intent(Intent.ACTION_VIEW, android.content.ContentUris.withAppendedId(android.provider.CalendarContract.Events.CONTENT_URI, c.getLong(3)))
+                            .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, c.getLong(1)).putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, c.getLong(2))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)))
+                }
+            }
+        }.orEmpty()
+    }
     // the dialer with the number typed (the user presses call there: crema asks for no phone permission), or a new message
     fun call(ctx: Context, number: String) = tryOpen(ctx, "No app can call") { ctx.startActivity(Intent(Intent.ACTION_DIAL, android.net.Uri.fromParts("tel", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     fun message(ctx: Context, number: String) = tryOpen(ctx, "No app can send messages") { ctx.startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.fromParts("smsto", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -166,7 +190,7 @@ object Search {
 // the sections under the apps in the drawer while a query is typed, full width, in the look's surfaces
 fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<String, android.net.Uri, String?>>, look: Look, p: Palette,
                                 radius: androidx.compose.ui.unit.Dp, club: (() -> Unit)?, place: (() -> Unit)?, store: String?,
-                                shortcuts: List<android.content.pm.ShortcutInfo>, appName: (android.content.pm.ShortcutInfo) -> String?, askContacts: () -> Unit) {
+                                shortcuts: List<android.content.pm.ShortcutInfo>, appName: (android.content.pm.ShortcutInfo) -> String?, events: List<Triple<String, String, Intent>>, askContacts: () -> Unit) {
     if (q.isBlank()) return
     val shape = RoundedCornerShape(radius)
     // a group is one rounded container, its rows split by hairlines, as in Home settings; one grid item, so the
@@ -220,6 +244,8 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<Str
             if (number == null) emptyList() else listOf(Tail("call-$name", "Call $name", { Handset(ink) }) { Search.call(ctx, number) }, Tail("message-$name", "Message $name", { Bubble(ink) }) { Search.message(ctx, number) })) {
             ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); Search.opened = true } })
     else if (!Search.canReadContacts(ctx)) group(null, listOf(Hit("ask-contacts", "Search your contacts too", "crema reads them on the phone only", { Person(ink) }, act = askContacts)))
+    if (events.isNotEmpty()) group("Calendar", events.mapIndexed { i, (title, at, open) ->
+        Hit("event-$i", title, at, { CalendarMark(ink) }) { tryOpen(ctx, "No calendar app") { ctx.startActivity(open) } } })
     group("Web", listOfNotNull(Hit("web", "Search the web for “${q.trim()}”", null, { Globe(ink) }) { Search.web(ctx, q.trim()) },
         store?.let { pkg -> Hit("store", "Search apps for “${q.trim()}”", "In the app store", { SettingsMark(ink, pkg) }) { Search.storeSearch(ctx, q.trim(), pkg) } }))
 }
@@ -270,6 +296,15 @@ fun LensMark(ink: Color) = Canvas(Modifier.size(20.dp)) {
     drawRoundRect(ink, Offset(w * 0.08f, w * 0.08f), Size(w * 0.84f, w * 0.84f), androidx.compose.ui.geometry.CornerRadius(w * 0.26f), style = st)
     drawCircle(ink, w * 0.17f, center, style = st)
     drawCircle(ink, w * 0.06f, Offset(w * 0.72f, w * 0.72f))
+}
+
+// a calendar page, in the look's ink, for the search's events
+@Composable
+private fun CalendarMark(ink: Color) = Canvas(Modifier.size(22.dp)) {
+    val w = size.width; val st = Stroke(1.6.dp.toPx())
+    drawRoundRect(ink, Offset(w * 0.12f, w * 0.18f), Size(w * 0.76f, w * 0.7f), androidx.compose.ui.geometry.CornerRadius(w * 0.1f), style = st)
+    drawLine(ink, Offset(w * 0.12f, w * 0.38f), Offset(w * 0.88f, w * 0.38f), st.width)
+    for (x in listOf(0.32f, 0.68f)) drawLine(ink, Offset(w * x, w * 0.08f), Offset(w * x, w * 0.26f), st.width)
 }
 
 @Composable

@@ -60,7 +60,8 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] App shortcuts in results (up to 4, by name, under the apps, each with its app's name; crema must be the home app)
 - [ ] Search by category
 - [x] Search: contacts with call and message buttons (P) (Call opens the dialer with the number typed: crema asks for no phone permission)
-- [ ] Search: calendar events (P), files and photos (P), web suggestions (sends typed text to a search engine: ask the user first, off until then)
+- [x] Search: calendar events (P) (up to 3 whose title matches, yesterday to three months on, with day and time; a tap opens the calendar app)
+- [ ] Search: files and photos (P), web suggestions (sends typed text to a search engine: ask the user first, off until then)
 - [x] Voice search and Google Lens buttons, opening the installed apps (in the empty search field; each only where an app answers)
 - [ ] Private space tab, lock and unlock (Android's launcher role allows it; confirm)
 - [ ] Work tab: pause, resume, work-only search results
