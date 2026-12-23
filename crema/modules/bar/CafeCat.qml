@@ -726,6 +726,7 @@ Item {
     }
     // asleep at rest it breathes: a slow rise of the back, the head riding on it (owner's call: it costs a redraw while it runs)
     readonly property var asleep: M.asleepFor(lk.marks) // curled up, its head as low as what it wears allows
+    onAsleepChanged: if (alive && ring > 0.5 && !busy && !petting) for (const k in asleep) root[k] = asleep[k]; // gear put on in its sleep lifts the head at once
     readonly property var lying: ring > 0.5 ? asleep : M.rest // the pose its twitches go back to
     readonly property bool sleeping: alive && awake && visible && !busy && !petting && eyes === "shut" && !away && !Prefs.still
     property real breath: 0
