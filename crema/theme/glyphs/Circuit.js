@@ -14,18 +14,18 @@ var drawings = {
     // ---- the grid's props (Themes.js props.lightcycle) ----
     // emblem: an identity disc, its rim and its core joined by one spoke
     prop_disc: { d: "M3 12V8L8 3H16L21 8V16L16 21H8L3 16V12H8V10.5L10.5 8H13.5L16 10.5V13.5L13.5 16H10.5L8 13.5V12" },
-    // tool: a light cycle: two wheels, the frame between them, the rider's hump over it
-    prop_cycle: { d: "M5 13L8 10H13L15 8H17L20 11V13L21 14V17L19 19H17L15 17V15L17 13H20L17 13L15 15V16H9V17L7 19H5L3 17V15L5 13H7L9 15V16" },
+    // tool: a light cycle: two big wheels and one low line from the back wheel over the rider to the front one
+    prop_cycle: { d: "M6 12H4L2 14V17L4 19H6L8 17V14L6 12L9 9H12L14 11H18L20 13L22 15V17L20 19H18L16 17V15L18 13H20" },
     // the counter (the coffee game): a joystick, its ball on the stick
     prop_joystick: { d: "M4 21V17L6 15H12V9H13L15 7V5L13 3H11L9 5V7L11 9H12V15H18L20 17V21H4" },
     // battery: a power cell standing on end
     prop_cell: { d: "M10 3H14V5H16L18 7V19L16 21H8L6 19V7L8 5H10V3", level: "M8.75 8H15.25V18.5H8.75Z" },
     // the workspaces: a trail marker
     prop_chevron: { d: "M7 4L15 12L7 20" },
-    // the tray: a gate on two legs
-    prop_recognizer: { d: "M4 20V8L7 5H17L20 8V20H16V11H8V20H4" },
-    // money: a bit, a cut crystal
-    prop_bit: { d: "M3 12L12 3L21 12L12 21L3 12H21" },
+    // the tray: a bay, its shutter rolled half down
+    prop_recognizer: { d: "M3 20V9L6 6H18L21 9V20H18V10H6V13H18V16H6V19H18V20H21" },
+    // money: a bit, a cut gem: its table, girdle and facets
+    prop_bit: { d: "M3 9L7 5H17L21 9L12 18L3 9H21H17L13 5H11L7 9L12 14L17 9" },
     // temperature: a thermometer with two marks
     prop_heat: { d: "M16 7H14V5L12 3L10 5V15L8 17V19L10 21H14L16 19V17L14 15V11H16", level: "M11.4 6.5H12.6V16.5H13.4V19.2H10.6V16.5H11.4Z" },
     // CPU: a chip with two pins a side
