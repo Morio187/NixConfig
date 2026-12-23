@@ -41,7 +41,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] Timer, battery of Bluetooth devices
 - [ ] Weather warnings, air quality
 - [ ] Now playing, commute, birthdays (P), flashlight left on
-- [ ] Settings: choose what it shows
+- [x] Settings: choose what it shows
 
 ## 3. Pixel Launcher: gestures and motion
 - [ ] App opens out of its icon and shrinks back where Android allows it (ActivityOptions; not the system's swipe-home part)

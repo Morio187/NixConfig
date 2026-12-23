@@ -72,6 +72,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Tap the glance's date, or its alarm line | the calendar on today; the clock app's own page for the alarm (`theGlanceOpensWhatItShows`) | pass | — |
 | Tap the glance's weather, or its event | the Pixel's weather app (a web search without one); the event in the calendar | — | — |
 | Hold on a line of the glance | home's menu, as anywhere on the wallpaper (`theGlanceOpensWhatItShows`) | pass | — |
+| Switch a line of the glance off in Home settings, "At a glance" | the line leaves home at once and comes back with the switch; a line that is off is not looked up and asks for no access (`GlanceLinesTest.aLineSwitchedOffLeavesTheGlance`) | passes (2026-12-23) | — |
 
 ## Blur
 

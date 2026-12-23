@@ -171,6 +171,14 @@ private fun Modifier.tap(tag: String, onTap: () -> Unit): Modifier {
     }
 }
 
+// Home settings, "At a glance": which lines stand under the date. One that is off isn't looked up and asks for nothing
+object GlanceLines {
+    private val turned = mutableIntStateOf(0) // home reads the switch behind the open settings
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+    fun on(ctx: Context, id: String): Boolean { turned.intValue; return prefs(ctx).getBoolean("glance-$id", true) }
+    fun switch(ctx: Context, id: String, on: Boolean) { prefs(ctx).edit().putBoolean("glance-$id", on).apply(); turned.intValue++ }
+}
+
 @Composable
 fun Glance(look: Look, p: Palette, radius: Dp) {
     val ctx = LocalContext.current
@@ -180,26 +188,28 @@ fun Glance(look: Look, p: Palette, radius: Dp) {
     var event by remember { mutableStateOf<Pair<String, Intent>?>(null) }
     var alarm by remember { mutableStateOf<AlarmManager.AlarmClockInfo?>(null) }
     var asked by remember { mutableIntStateOf(0) }
+    val skyOn = GlanceLines.on(ctx, "weather"); val alarmOn = GlanceLines.on(ctx, "alarm")
+    val chargeOn = GlanceLines.on(ctx, "charge"); val eventOn = GlanceLines.on(ctx, "event")
     val prefs = remember { ctx.getSharedPreferences("crema", Context.MODE_PRIVATE) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { prefs.edit().putBoolean("glanceAsked", true).apply(); asked++ }
     val owner = LocalLifecycleOwner.current
     // the clock, the alarm, the battery and the calendar go by the minute, the weather every 30, and only while home is on screen
-    LaunchedEffect(owner, asked) {
+    LaunchedEffect(owner, asked, skyOn, eventOn) {
         owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             var minutes = 0
             while (true) {
                 now = Date()
                 alarm = nextAlarm(ctx)
                 charge = charging(ctx)
-                launch { event = nextEvent(ctx)?.let { (text, open) -> text + countdown(open) to open } }
-                if (minutes % 30 == 0) launch { sky = weather(ctx) } // its own: the clock never waits on the network
+                if (eventOn) launch { event = nextEvent(ctx)?.let { (text, open) -> text + countdown(open) to open } }
+                if (skyOn && minutes % 30 == 0) launch { sky = weather(ctx) } // its own: the clock never waits on the network
                 minutes++
                 delay(60_000 - System.currentTimeMillis() % 60_000)
             }
         }
     }
     val caps = { s: String -> if (look.world.caps) s.uppercase() else s }
-    val missing = listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.ACCESS_COARSE_LOCATION).filter { !granted(ctx, it) }
+    val missing = listOfNotNull(Manifest.permission.READ_CALENDAR.takeIf { eventOn }, Manifest.permission.ACCESS_COARSE_LOCATION.takeIf { skyOn }).filter { !granted(ctx, it) }
     // never asked yet: any tap asks first
     val first = missing.isNotEmpty() && !prefs.getBoolean("glanceAsked", false)
     val askOr = { go: () -> Unit -> if (first) ask.launch(missing.toTypedArray()) else go() }
@@ -212,15 +222,15 @@ fun Glance(look: Look, p: Palette, radius: Dp) {
         Text(SimpleDateFormat("HH:mm", Locale.getDefault()).format(now), color = p.ink, fontFamily = look.world.display, fontSize = 64.sp, letterSpacing = look.world.track.sp)
         Text(caps(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(now)), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-date") {
             askOr { ctx.open(Intent(Intent.ACTION_VIEW, ContentUris.withAppendedId(CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build(), System.currentTimeMillis()))) } })
-        sky?.let { w -> Text(caps(listOfNotNull(w.line, soon(w.rainAt, w.sun, now.time / 1000)).joinToString(" · ")), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-weather") { askOr { openWeather(ctx) } }) }
-        alarm?.let { a -> Text(caps("Alarm ${hhmm(a.triggerTime)}"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-alarm") {
+        sky?.takeIf { skyOn }?.let { w -> Text(caps(listOfNotNull(w.line, soon(w.rainAt, w.sun, now.time / 1000)).joinToString(" · ")), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-weather") { askOr { openWeather(ctx) } }) }
+        alarm?.takeIf { alarmOn }?.let { a -> Text(caps("Alarm ${hhmm(a.triggerTime)}"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-alarm") {
             // the clock app's own page for it; the sender has to allow the start since Android 14
             runCatching { a.showIntent?.send(ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle()) } }) }
-        charge?.let { Text(caps(it), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-charge") { ctx.open(Intent(Intent.ACTION_POWER_USAGE_SUMMARY)) }) }
-        event?.let { (text, open) -> Text(text, color = p.accent, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 1, modifier = Modifier.tap("glance-event") { ctx.open(open) }) }
+        charge?.takeIf { chargeOn }?.let { Text(caps(it), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-charge") { ctx.open(Intent(Intent.ACTION_POWER_USAGE_SUMMARY)) }) }
+        event?.takeIf { eventOn }?.let { (text, open) -> Text(text, color = p.accent, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 1, modifier = Modifier.tap("glance-event") { ctx.open(open) }) }
         // the hint until access was asked for once or the glance already shows weather or an event; a tap still asks
-        if (first && sky == null && event == null)
-            Text(look.world.word("glanceAsk", "Tap for weather here and your next event"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+        if (first && (sky == null || !skyOn) && (event == null || !eventOn))
+            Text(if (!eventOn) "Tap for weather here" else if (!skyOn) "Tap for your next event" else look.world.word("glanceAsk", "Tap for weather here and your next event"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
     }
 }
 

@@ -427,6 +427,16 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                 }
             }
         }
+        item { header("At a glance") }
+        listOf(Triple("weather", "Weather", "Here and now, rain soon, sunrise and sunset"), Triple("alarm", "Next alarm", "From the clock app"),
+            Triple("charge", "Charging", "The level and when it is full, while it charges"), Triple("event", "Next event", "From the phone's calendar")).forEachIndexed { i, (id, label, sub) ->
+            item {
+                val on = GlanceLines.on(ctx, id)
+                row(label, sub, i = i, n = 4) {
+                    Switch(on, { Haptics.toggle(feel, it); GlanceLines.switch(ctx, id, it) }, colors = switchColors, modifier = Modifier.testTag("glance-on-$id"))
+                }
+            }
+        }
         item { header("Sounds") }
         item {
             var v by remember { mutableStateOf(Sounds.volume(ctx)) }
