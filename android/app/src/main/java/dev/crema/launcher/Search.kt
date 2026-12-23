@@ -113,6 +113,10 @@ object Search {
     }
 
     // no browser, or one that is switched off: say so instead of crashing home
+    // the phone's app store, its search for an app that isn't installed (as the Pixel's drawer offers); null with no store
+    private fun storeSearch(q: String) = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://search?q=" + android.net.Uri.encode(q) + "&c=apps")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    fun store(ctx: Context): String? = ctx.packageManager.resolveActivity(storeSearch("x"), 0)?.activityInfo?.packageName?.takeIf { it != "android" } // "android": the chooser, more than one store
+    fun storeSearch(ctx: Context, q: String, pkg: String) = tryOpen(ctx, "No app store") { ctx.startActivity(storeSearch(q).setPackage(pkg)) }
     fun web(ctx: Context, q: String) {
         tryOpen(ctx, "No app can search the web") { ctx.startActivity(Intent(Intent.ACTION_WEB_SEARCH).putExtra(android.app.SearchManager.QUERY, q).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
@@ -123,7 +127,7 @@ object Search {
 
 // the sections under the apps in the drawer while a query is typed, full width, in the look's surfaces
 fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Pair<String, android.net.Uri>>, look: Look, p: Palette,
-                                radius: androidx.compose.ui.unit.Dp, club: (() -> Unit)?, place: (() -> Unit)?, askContacts: () -> Unit) {
+                                radius: androidx.compose.ui.unit.Dp, club: (() -> Unit)?, place: (() -> Unit)?, store: String?, askContacts: () -> Unit) {
     if (q.isBlank()) return
     val shape = RoundedCornerShape(radius)
     // a group is one rounded container, its rows split by hairlines, as in Home settings; one grid item, so the
@@ -166,14 +170,15 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Pair<Strin
         Hit("contact-$name", name, null, { Text(name.trim().take(1).uppercase(), color = ink, fontFamily = look.world.display, fontSize = 18.sp) }) {
             ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); Search.opened = true } })
     else if (!Search.canReadContacts(ctx)) group(null, listOf(Hit("ask-contacts", "Search your contacts too", "crema reads them on the phone only", { Person(ink) }, askContacts)))
-    group("Web", listOf(Hit("web", "Search the web for “${q.trim()}”", null, { Globe(ink) }) { Search.web(ctx, q.trim()) }))
+    group("Web", listOfNotNull(Hit("web", "Search the web for “${q.trim()}”", null, { Globe(ink) }) { Search.web(ctx, q.trim()) },
+        store?.let { pkg -> Hit("store", "Search apps for “${q.trim()}”", "In the app store", { SettingsMark(ink, pkg) }) { Search.storeSearch(ctx, q.trim(), pkg) } }))
 }
 
-// the Settings app's own glyph (glyphOf), in the look's ink; a person or globe drawn in the same ink for the rest
+// the Settings app's own glyph (glyphOf), or another app's (the store), in the look's ink; a person or globe drawn in the same ink for the rest
 @Composable
-private fun SettingsMark(ink: Color) {
+private fun SettingsMark(ink: Color, pkg: String = "com.android.settings") {
     val ctx = LocalContext.current
-    val app = remember { ctx.getSystemService(LauncherApps::class.java).getActivityList("com.android.settings", Process.myUserHandle()).firstOrNull() }
+    val app = remember(pkg) { ctx.getSystemService(LauncherApps::class.java).getActivityList(pkg, Process.myUserHandle()).firstOrNull() }
     val g = app?.let { glyph(it) }
     if (g != null) Image(g, null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(ink)) else Globe(ink)
 }

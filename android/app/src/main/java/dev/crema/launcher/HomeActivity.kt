@@ -963,6 +963,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     LaunchedEffect(motion.open) { if (motion.open) { DrawerSort.opened(ctx); recents = Search.recents(ctx); Search.opened = false } } // new-app dots: since the last opening
     // home left with a search typed after it opened something (an app, a contact, a page, the web): it joins the recent searches
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { Search.keep(ctx, q); Search.opened = false; keyboard?.hide(); focus.clearFocus(); q = ""; motion.shut() }
+    val store = remember { Search.store(ctx) } // the app store's package, looked up once a drawer, not each key
     // contacts are read only once the user allows it (the system's own dialog, from the row that asks)
     var canContacts by remember { mutableStateOf(Search.canReadContacts(ctx)) }
     val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { canContacts = it }
@@ -1062,7 +1063,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
                 NewDot(a, p)
                 }
             }
-            searchResults(ctx, q, people, look, p, radius, club?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, place?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
+            searchResults(ctx, q, people, look, p, radius, club?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, place?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, store) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
         }
         }
         // the A-Z scroller on the right edge (Scroller.kt), for the whole list only: a search's hits are ranked, not A-Z

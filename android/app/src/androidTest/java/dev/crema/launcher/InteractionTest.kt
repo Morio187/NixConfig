@@ -625,6 +625,8 @@ class InteractionTest {
         // Settings, then contacts, then the web, as on the Pixel (apps, when any match, sit above in the grid)
         val top = { t: String -> node(t).fetchSemanticsNode().boundsInRoot.top }
         assertTrue("settings above contacts above web", top("setting-Wi-Fi") < top("ask-contacts") && top("ask-contacts") < top("web"))
+        // the app store's search under the web's, where the phone has a store
+        if (Search.store(ctx) != null) assertTrue("store under web", top("web") < top("store")) else assertEquals(0, rule.onAllNodesWithTag("store", true).fetchSemanticsNodes().size)
         shot("search")
     }
 
