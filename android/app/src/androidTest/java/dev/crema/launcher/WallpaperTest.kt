@@ -79,7 +79,9 @@ class WallpaperTest {
         val name = if (l.world.caps) l.name.uppercase() else l.name
         node("looks").performScrollToNode(hasText(name))
         rule.onNodeWithText(name).performClick()
-        rule.waitForIdle()
+        // waited for on the pref, not on Compose's idle: the pick can make the system recreate home, and waitForIdle then
+        // waits on frames of a home that is gone (the hang phoneColours had)
+        rule.waitUntil(10_000) { ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("look", null) == l.id }
         assertEquals("picked", l.id, ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("look", null))
         Thread.sleep(2000) // a follow runs on IO: give one time to land, if it wrongly would
         assertEquals("home keeps the photo", home, wm.getWallpaperId(WallpaperManager.FLAG_SYSTEM))
