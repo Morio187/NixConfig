@@ -27,7 +27,9 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -495,7 +497,7 @@ fun Home(apps: LauncherApps) {
         // Uninstall take at the top (CarryTargets: the safe inset, 16 + 56 + 16 dp), so they never cover a row; the
         // drop cells' bounds follow the layer, so a drop lands where it shows. Let go, it springs back
         var homeH by remember { mutableStateOf(0) }
-        val lane = androidx.compose.foundation.layout.WindowInsets.safeDrawing.getTop(androidx.compose.ui.platform.LocalDensity.current) + with(androidx.compose.ui.platform.LocalDensity.current) { 88.dp.toPx() }
+        val lane = androidx.compose.foundation.layout.WindowInsets.statusBars.union(androidx.compose.foundation.layout.WindowInsets.displayCutout).getTop(androidx.compose.ui.platform.LocalDensity.current) + with(androidx.compose.ui.platform.LocalDensity.current) { 88.dp.toPx() }
         val carry by androidx.compose.animation.core.animateFloatAsState(if (drag.dragging && homeH > 0) 1f - lane / homeH else 1f,
             androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 800f), label = "carry")
         Column(Modifier.fillMaxSize().onSizeChanged { homeH = it.height }.graphicsLayer { alpha = if (picker || wallSheet || (widgetPicker && !drag.dragging)) 0f else 1f - drawer.progress
