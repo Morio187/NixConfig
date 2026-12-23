@@ -231,7 +231,6 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             for ((v, text) in options) Text(text, color = if (v == picked) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 16.sp,
                 modifier = Modifier.testTag("$tag-$v").background(if (v == picked) p.accent else p.sunken, shape).clickable { onPick(v) }.padding(horizontal = 14.dp, vertical = 8.dp))
         }
-    val switchColors = switchColors(p)
     // Android's Night Light page, asked for once: null on a phone whose settings have none
     val nightPage = remember { android.content.Intent(android.provider.Settings.ACTION_NIGHT_DISPLAY_SETTINGS).takeIf { it.resolveActivity(ctx.packageManager) != null } }
     // which page shows, read here once: read in the list's items, a flip would reach them before the list gets its state and
@@ -428,11 +427,10 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         val lookRows = if (SystemColors.can(ctx)) 3 else 2
         item {
             val calm = Calm.on(ctx)
-            row("Less motion", "Panels snap into place; the cat's idle moves rest", i = 0, n = lookRows) {
-                // home starts again: how fast it moves is set when it is built
-                Switch(calm, { Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("still", it).commit()
-                    (ctx as? android.app.Activity)?.recreate() }, colors = switchColors, modifier = Modifier.testTag("less-motion"))
-            }
+            // home starts again: how fast it moves is set when it is built
+            row("Less motion", "Panels snap into place; the cat's idle moves rest", i = 0, n = lookRows, checked = calm, switchTag = "less-motion",
+                onCheck = { Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("still", it).commit()
+                    (ctx as? android.app.Activity)?.recreate() })
         }
         item {
             var byDay by remember { mutableStateOf(DayLook.on(ctx)) }
