@@ -375,6 +375,7 @@ fun Home(apps: LauncherApps) {
     var menuAt by remember { mutableStateOf(androidx.compose.ui.unit.IntOffset.Zero) } // where home was long-pressed
     var wallSheet by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) } // the wallpaper sheet (WallPick.kt)
     var widgetPicker by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var today by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) } // the left-most page (Today.kt)
     // saved: a new look's wallpaper recolours the system, which recreates home; what was open stays open
     var openFolder by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) } // its entry
     var folderAway by remember { mutableStateOf(false) } // an app was carried out: the folder hides, and closes on the drop
@@ -386,7 +387,7 @@ fun Home(apps: LauncherApps) {
         wm.addCrossWindowBlurEnabledListener(activity.mainExecutor, on)
         onDispose { wm.removeCrossWindowBlurEnabledListener(on) }
     }
-    val blurred by remember { androidx.compose.runtime.derivedStateOf { drawer.progress > 0f || picker || wallSheet || (widgetPicker && !drag.dragging) || (openFolder != null && !folderAway) } }
+    val blurred by remember { androidx.compose.runtime.derivedStateOf { drawer.progress > 0f || picker || wallSheet || today || (widgetPicker && !drag.dragging) || (openFolder != null && !folderAway) } }
     // blur behind, not the window background's blur: that one only shows on a translucent window (DecorView), and home
     // stays opaque (a translucent home changes the transitions and keeps what is under it alive)
     LaunchedEffect(blurred) {
@@ -410,10 +411,10 @@ fun Home(apps: LauncherApps) {
     // a cancelled swipe springs it back
     val back = remember { androidx.compose.animation.core.Animatable(0f) }
     var backEdge by remember { mutableStateOf(0) }
-    androidx.activity.compose.PredictiveBackHandler(drawer.open || picker || widgetPicker || openFolder != null || editingWidget != null || settings || pairing || clubOpen || placeOpen) { events ->
+    androidx.activity.compose.PredictiveBackHandler(drawer.open || today || picker || widgetPicker || openFolder != null || editingWidget != null || settings || pairing || clubOpen || placeOpen) { events ->
         try {
             events.collect { e -> backEdge = e.swipeEdge; back.snapTo(e.progress) }
-            drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; editingWidget = null; settings = false; pairing = false; if (clubOpen) clubOpen = false else placeOpen = false // the club over the place goes first, as Esc there
+            drawer.to(0f); today = false; picker = false; widgetPicker = false; openFolder = null; editingWidget = null; settings = false; pairing = false; if (clubOpen) clubOpen = false else placeOpen = false // the club over the place goes first, as Esc there
             delay(220); back.snapTo(0f) // held through the sheets' fade out, so they leave shrunk
         } catch (c: kotlin.coroutines.cancellation.CancellationException) {
             back.animateTo(0f, tween(160)); throw c
@@ -537,6 +538,7 @@ fun Home(apps: LauncherApps) {
         drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; homeMenu = false
         settings = false; pairing = false; clubOpen = false; placeOpen = false; napkin = false; spike = false; pad = false; editingWidget = null; wallSheet = false
     }
+    LaunchedEffect(homePressed.intValue) { if (homePressed.intValue != pressedBefore) today = false } // and on to page 1, as from the Pixel's feed
     LaunchedEffect(looksAsked.value) { if (looksAsked.value) { closeAll(); picker = true; looksAsked.value = false } }
     LaunchedEffect(homePressed.intValue) {
         if (homePressed.intValue == pressedBefore) return@LaunchedEffect
@@ -546,7 +548,7 @@ fun Home(apps: LauncherApps) {
         else if (homeAgain) firstPage++
     }
     // a sheet over home (looks, widgets, a folder, pairing) owns the finger: its list scrolls, home's swipes wait
-    val covered = { picker || wallSheet || widgetPicker || openFolder != null || pairing || clubOpen || placeOpen || editingWidget != null || settings } // a framed widget's handles drag up and down
+    val covered = { today || picker || wallSheet || widgetPicker || openFolder != null || pairing || clubOpen || placeOpen || editingWidget != null || settings } // a framed widget's handles drag up and down
     // the status bar's icons, dark on light ground: on bare home from the wallpaper under the bar as home shows it (the look's
     // still, or the system's hint for someone else's wallpaper, with the dim and the wash); under the drawer or a sheet, from
     // the phone's mode as before (enableEdgeToEdge). The bar's strip is taken as the top 4 % of the screen: insets read here
@@ -605,6 +607,10 @@ fun Home(apps: LauncherApps) {
             val pager = androidx.compose.foundation.pager.rememberPagerState { pageCount }
             LaunchedEffect(firstPage) { if (firstPage > 0) pager.animateScrollToPage(0) }
             WallMotion.Follow(pager) // the wallpaper slides with the pages (Walls.kt)
+            // pulled on past page 1, toward the start: the left-most page (Today.kt), as the Pixel's feed comes
+            val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+            val reach = with(androidx.compose.ui.platform.LocalDensity.current) { 72.dp.toPx() }
+            val todayPull = remember(rtl, reach) { Today.Pull(reach, { if (rtl) -1f else 1f }) { if (!drag.dragging) today = true } }
             LaunchedEffect(pager) { androidx.compose.runtime.snapshotFlow { pager.currentPage }.drop(1).collect { Sounds.play(ctx, "whoosh") } }
             LaunchedEffect(pager) { androidx.compose.runtime.snapshotFlow { pager.currentPage }.collect { shownPage = it; drag.page = it; editingWidget = null } }
             // an app page that comes to rest while the pager still counts as scrolling reports its last place before it is
@@ -661,7 +667,7 @@ fun Home(apps: LauncherApps) {
             }
             // every page stays composed: a page made mid-swipe cost a 12-18 ms frame on the Pixel (framestats, animation phase)
             androidx.compose.runtime.CompositionLocalProvider(LocalMoving provides { pager.isScrollInProgress }) {
-            androidx.compose.foundation.pager.HorizontalPager(pager, modifier = Modifier.weight(1f).testTag("pager"), beyondViewportPageCount = pageCount) { page ->
+            androidx.compose.foundation.pager.HorizontalPager(pager, modifier = Modifier.weight(1f).testTag("pager").nestedScroll(todayPull), beyondViewportPageCount = pageCount) { page ->
                 if (page == 0) Column(Modifier.fillMaxSize()) {
                     val still = { !pager.isScrollInProgress && drawer.progress == 0f }
                     Box(Modifier.panel(0, still)) { Glance(look, pal(0), radius) }
@@ -853,6 +859,7 @@ fun Home(apps: LauncherApps) {
                 "Wallpaper" to { wallSheet = true },
                 "Widgets" to { widgetPicker = true },
                 "All apps" to { drawer.to(1f) }, // the drawer, as the swipe up opens it
+                "Today" to { today = true }, // the left-most page, as a pull past page 1 opens it
                 if (club != null) "Café club" to { clubOpen = true } else null, // once the laptop's club has synced
                 "The cat's place" to { placeOpen = true },
                 "Napkin" to { napkin = true },
@@ -904,6 +911,11 @@ fun Home(apps: LauncherApps) {
                 pushLook(id)
                 picker = false
             }
+        }
+        AnimatedVisibility(today, preview, enter = androidx.compose.animation.slideInHorizontally(tween(240)) { -it } + fadeIn(tween(240)),
+            exit = androidx.compose.animation.slideOutHorizontally(tween(200)) { -it } + fadeOut(tween(200))) {
+            TodaySheet(look, p, radius, all.filter { key(it) !in hidden }, apps, pinned = { key(it) in pins }, onPin = togglePin,
+                todos = { today = false; spike = true }, napkin = { today = false; napkin = true }) { today = false }
         }
         AnimatedVisibility(wallSheet, preview, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) { WallSheet(look, dark) { wallSheet = false } }
     }

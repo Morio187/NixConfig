@@ -53,6 +53,7 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Swipe down on home: the notification shade | seen (emu) | StatusBarManager with EXPAND_STATUS_BAR; on the Pixel it opens, not shot (the user's notifications) |
 | Long-press on home: the menu | seen (emu) | at the finger, with a long-press haptic: Looks, Wallpaper, Widgets, All apps, Home settings and crema's own (`looksPickerScrollsWithoutOpeningTheDrawer`, `dayWashTurnsTheGlassAtNight`, `widgetPickerScrolls`, `theHomeMenuOpensAllApps`, `settingsSetsTheGridAndBackCloses`) |
 | Back closes the drawer, folder, sheet or menu | seen (emu) | predictive back: what is open shrinks toward the swipe edge (to 90 %, corners rounding) as the finger goes, closes on let go, springs back on cancel |
+| Pull right past page 1: the left-most page | built | crema's own Today page in place of Google's Discover feed (which Google keeps to launchers it signs): greeting, the calendar's next week, open to-dos, the napkin, today's screen time, recent apps; also in home's long-press menu (`TodayTest`, `TodayPageTest`) |
 | Pinch on home | not built | the Pixel Launcher has none on home either; it opens nothing |
 
 | Import the Pixel Launcher's layout | seen (Pixel) | tools/roster.py reads its own dumpsys data model (read-only) into crema's dock and pages 2 and on, cell for cell; folders by name |

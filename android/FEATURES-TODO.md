@@ -51,7 +51,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Double tap to sleep (P: accessibility service; locks without breaking fingerprint unlock) (SleepTest)
 - [x] Swipe up twice or hold in the drawer: keyboard straight away (option) (the keyboard comes as the drawer rests open since 33daf311; Home settings → App drawer → "Keyboard with the drawer" turns it off, a tap then brings it; the swipe down to search always brings it)
 - [x] Icon press, folder open, page edge, drop, unlock and drawer motion, each with its haptic (HapticsTest: `holdingAnIconSoundsOnce`, `aDropSoundsOnce`, `thePageEdgeTicksOnce`, `openingAFolderSoundsOnce`, `theDrawerTicksOnceAtItsOpenPoint`; unlock's is the system's)
-- [ ] Left-most page: a feed substitute of crema's own (Google's Discover feed isn't open to other launchers; confirm)
+- [x] Left-most page: a feed substitute of crema's own (Google's Discover feed isn't open to other launchers: confirmed, its overlay service only binds launchers Google signs or allows; Lawnchair's way round needs a separately installed bridge) (Today.kt: a pull right past page 1 or long-press → Today; the calendar's next week, open to-dos, the napkin, today's screen time, recent apps; `TodayTest`, `TodayPageTest`)
 
 ## 4. Pixel Launcher: drawer and search
 - [x] Suggested row (the 5 latest used apps above the drawer list, from usage access; Home settings → App drawer → "Suggested apps" turns it off)
