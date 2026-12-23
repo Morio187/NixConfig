@@ -60,6 +60,19 @@ data class Folder(val name: String, val keys: List<String>) {
             android.content.pm.ApplicationInfo.CATEGORY_GAME to "Games", android.content.pm.ApplicationInfo.CATEGORY_AUDIO to "Music", android.content.pm.ApplicationInfo.CATEGORY_VIDEO to "Entertainment", android.content.pm.ApplicationInfo.CATEGORY_IMAGE to "Photos",
             android.content.pm.ApplicationInfo.CATEGORY_SOCIAL to "Social", android.content.pm.ApplicationInfo.CATEGORY_NEWS to "News", android.content.pm.ApplicationInfo.CATEGORY_MAPS to "Travel", android.content.pm.ApplicationInfo.CATEGORY_PRODUCTIVITY to "Productivity",
             android.content.pm.ApplicationInfo.CATEGORY_ACCESSIBILITY to "Accessibility")
+        // a list of home's entries without the apps that are gone: a folder loses them, one app left stands alone in its
+        // place, none left and the folder goes; `gap` stands where something went ("~" on an app page, nothing elsewhere)
+        fun purge(l: List<String>, gone: (String) -> Boolean, gap: String? = null): List<String> = l.flatMap { e ->
+            val f = of(e)
+            val left = f?.keys?.filterNot(gone)
+            when {
+                f != null && left!!.size == f.keys.size -> listOf(e)
+                f != null && left!!.size > 1 -> listOf(Folder(f.name, left).entry())
+                f != null && left!!.size == 1 -> left
+                f != null || gone(e) -> listOfNotNull(gap)
+                else -> listOf(e)
+            }
+        }
         // anything malformed is no folder; empty or blank app keys inside one are dropped (FolderTest)
         fun of(entry: String): Folder? = entry.split("\t").takeIf { it.size >= 2 && it[0] == "folder" }
             ?.let { Folder(it[1].trim(), it.drop(2).filter { k -> k.isNotBlank() && k != "~" }) }

@@ -63,10 +63,11 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Search: calendar events (P) (up to 3 whose title matches, yesterday to three months on, with day and time; a tap opens the calendar app)
 - [ ] Search: files and photos (P), web suggestions (sends typed text to a search engine: ask the user first, off until then)
 - [x] Voice search and Google Lens buttons, opening the installed apps (in the empty search field; each only where an app answers)
-- [ ] Private space tab, lock and unlock (Android's launcher role allows it; confirm)
-- [ ] Work tab: pause, resume, work-only search results
-- [ ] Sort by name, use or install date; new-app marker; drawer folders
-- [ ] Bulk uninstall, app size, install date, force "app info"
+- [ ] Private space tab, lock and unlock (Android's launcher role allows it; waits on the user: a new permission, ACCESS_HIDDEN_PROFILES)
+- [x] Work tab: pause and resume (`workTabShowsWorkAppsAndPauses`); work-only search results: to check on the Pixel (search covers both profiles, work apps with the briefcase)
+- [x] Sort by name, use or install date; new-app marker (DrawerSort)
+- [ ] Drawer folders
+- [x] Bulk uninstall, app size, install date, app info (Home settings → Apps → Uninstall apps: one system dialog at a time, sizes with usage access; App info from an app's menu). An uninstalled app leaves page 1, folders, the dock and the app pages
 
 ## 5. crema: bar, glance and system
 - [ ] Mug battery, pressure gauge (memory, processor, storage), charger splash, battery and charging report

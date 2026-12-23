@@ -264,9 +264,16 @@ fun Home(apps: LauncherApps) {
     // every launchable app in every profile (a work profile's carry its badge), kept current as apps come and go
     fun load() = apps.profiles.flatMap { apps.getActivityList(null, it) }.sortedBy { it.label.toString().lowercase() }
     var all by remember { mutableStateOf(load()) }
+    // apps uninstalled while home runs, as "package/" and "#user" (an app's key is "package/activity#user"): they leave
+    // home below. Only a real removal: an app disabled or in a paused profile is away, and keeps its places
+    val gone = remember { androidx.compose.runtime.mutableStateListOf<Pair<String, String>>() }
     androidx.compose.runtime.DisposableEffect(apps) {
         val cb = object : LauncherApps.Callback() {
-            override fun onPackageRemoved(pkg: String, user: android.os.UserHandle) { all = load() }
+            override fun onPackageRemoved(pkg: String, user: android.os.UserHandle) {
+                // an archived app (Android 15 removes a rarely used one but keeps its icon) is still listed: it keeps its places
+                if (apps.getActivityList(pkg, user).isEmpty()) gone += "$pkg/" to "#${user.hashCode()}"
+                all = load()
+            }
             override fun onPackageAdded(pkg: String, user: android.os.UserHandle) { all = load() }
             override fun onPackageChanged(pkg: String, user: android.os.UserHandle) { all = load() }
             override fun onPackagesAvailable(pkgs: Array<out String>, user: android.os.UserHandle, replacing: Boolean) { all = load() }
@@ -334,6 +341,16 @@ fun Home(apps: LauncherApps) {
             if (fresh.isNotEmpty() && HomePrefs.addsNew(ctx)) savePages(atEnd(appPages, fresh.filter { it !in placed }))
         }
         prefs(ctx).edit().putStringSet("known", keys).apply()
+    }
+    // an uninstalled app leaves page 1, the app pages (a gap where it was), the dock and every folder, as on the Pixel
+    LaunchedEffect(gone.size) {
+        if (gone.isEmpty()) return@LaunchedEffect
+        val out = gone.toList(); gone.clear()
+        val isGone = { e: String -> out.any { (pkg, user) -> e.startsWith(pkg) && e.endsWith(user) } }
+        Folder.purge(pins, isGone).takeIf { it != pins }?.let { savePins(it) }
+        val pages = appPagesState.value ?: appPages
+        pages.map { Folder.purge(it, isGone, "~") }.takeIf { it != pages }?.let { savePages(it) }
+        Folder.purge(dock, isGone).takeIf { it != dock }?.let { saveDock(it) }
     }
     val scope0 = androidx.compose.runtime.rememberCoroutineScope()
     val drawer = remember { DrawerMotion(scope0) }

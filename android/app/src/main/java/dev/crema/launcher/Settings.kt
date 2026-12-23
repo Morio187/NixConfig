@@ -5,6 +5,7 @@ import android.content.pm.LauncherActivityInfo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -118,11 +119,12 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
     var hiddenList by remember { mutableStateOf(false) }
     var pagesList by remember { mutableStateOf(false) }
     var screenTimePage by remember { mutableStateOf(false) }
+    var uninstallPage by remember { mutableStateOf(false) }
     // Back from a page goes to Home settings, not out of them (home's own handler closes settings)
-    androidx.activity.compose.BackHandler(hiddenList || pagesList || screenTimePage) { hiddenList = false; pagesList = false; screenTimePage = false }
+    androidx.activity.compose.BackHandler(hiddenList || pagesList || screenTimePage || uninstallPage) { hiddenList = false; pagesList = false; screenTimePage = false; uninstallPage = false }
     // each page opens at its top; the main list keeps its place for the way back
     val mainList = androidx.compose.foundation.lazy.rememberLazyListState()
-    val pageList = remember(hiddenList, pagesList, screenTimePage) { androidx.compose.foundation.lazy.LazyListState() }
+    val pageList = remember(hiddenList, pagesList, screenTimePage, uninstallPage) { androidx.compose.foundation.lazy.LazyListState() }
     // the week's screen time, read off the main thread as settings open, as the page does, and back from the system's
     // usage access screen; null until read
     var resumed by remember { mutableStateOf(0) }
@@ -131,6 +133,40 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { ScreenTime.week(ctx) }.getOrDefault(emptyMap()) }
     }
     var deleting by remember { mutableStateOf<Int?>(null) } // the app page waiting on its delete's confirm
+    // Uninstall apps: the ticked packages, then one system dialog at a time; what is still installed afterwards decides
+    // what stays ticked (a cancelled one does), never the dialog's answer
+    val ticked = remember { androidx.compose.runtime.mutableStateListOf<String>() }
+    val queue = remember { androidx.compose.runtime.mutableStateListOf<String>() }
+    var asking by remember { mutableStateOf<String?>(null) }
+    fun installed(pkg: String) = runCatching { ctx.packageManager.getPackageInfo(pkg, 0); true }.getOrDefault(false)
+    val deleter = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {
+        asking?.let { if (!installed(it)) ticked.remove(it) }; asking = null
+    }
+    androidx.compose.runtime.LaunchedEffect(queue.size, asking) {
+        if (asking != null || queue.isEmpty()) return@LaunchedEffect
+        val pkg = queue.removeAt(0); asking = pkg
+        runCatching { deleter.launch(android.content.Intent(android.content.Intent.ACTION_DELETE, android.net.Uri.fromParts("package", pkg, null)).putExtra(android.content.Intent.EXTRA_RETURN_RESULT, true)) }
+            .onFailure { android.util.Log.w("crema-uninstall", "the system's dialog didn't open for $pkg", it); asking = null }
+    }
+    // leaving the page forgets what was ticked: a page that deletes things never opens with apps already chosen
+    androidx.compose.runtime.LaunchedEffect(uninstallPage) { if (!uninstallPage) { ticked.clear(); queue.clear() } }
+    var bySize by remember { mutableStateOf(false) }
+    // each app's install date, read off the main thread as the page opens; null until read, and no rows till then, so the
+    // list never reorders under a finger
+    val dates by androidx.compose.runtime.produceState<Map<String, Long>?>(null, uninstallPage, all) {
+        if (!uninstallPage) { value = null; return@produceState }
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { all.map { it.componentName.packageName }.distinct().associateWith { DrawerSort.installTime(ctx, it) } }
+    }
+    // app sizes need usage access: read only once it is given, never asked for on opening the page
+    val sizes by androidx.compose.runtime.produceState<Map<String, Long>?>(null, uninstallPage, resumed) {
+        if (!uninstallPage || !DrawerSort.canUsage(ctx)) { value = null; return@produceState }
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val stats = ctx.getSystemService(android.app.usage.StorageStatsManager::class.java)
+            all.map { it.componentName.packageName }.distinct().associateWith { pkg ->
+                runCatching { stats.queryStatsForPackage(android.os.storage.StorageManager.UUID_DEFAULT, pkg, android.os.Process.myUserHandle()).let { it.appBytes + it.dataBytes } }.getOrDefault(-1L)
+            }
+        }
+    }
     val title = @Composable { s: String -> Text(s, color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)) }
     // a group's name over its container, as Android's settings head theirs
     val header = @Composable { s: String -> Text(s, color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 8.dp)) }
@@ -161,8 +197,8 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
     val switchColors = switchColors(p)
     // which page shows, read here once: read in the list's items, a flip would reach them before the list gets its state and
     // measure the main list against a short page, losing the user's place
-    val showHidden = hiddenList; val showPages = pagesList; val showScreenTime = screenTimePage
-    LazyColumn(state = if (showHidden || showPages || showScreenTime) pageList else mainList, modifier = Modifier.fillMaxSize().testTag("settings").background(p.surface).safeDrawingPadding().padding(16.dp)) {
+    val showHidden = hiddenList; val showPages = pagesList; val showScreenTime = screenTimePage; val showUninstall = uninstallPage
+    LazyColumn(state = if (showHidden || showPages || showScreenTime || showUninstall) pageList else mainList, modifier = Modifier.fillMaxSize().testTag("settings").background(p.surface).safeDrawingPadding().padding(16.dp)) {
         if (showHidden) {
             val apps = all.filter { it.componentName.packageName != ctx.packageName } // crema can't hide itself
             item { row("‹  Home settings", onClick = { hiddenList = false }) }
@@ -178,6 +214,50 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                     Switch(k in hidden, { Haptics.toggle(feel, it); onHidden(if (it) hidden + k else hidden - k) }, colors = switchColors)
                 }
             }
+            return@LazyColumn
+        }
+        if (showUninstall) {
+            // the user's own apps, one row a package: not crema, not the system's (an updated one would only lose its
+            // update). Work apps go from their own menu: the system's dialog is surest there
+            val me = android.os.Process.myUserHandle()
+            val sys = android.content.pm.ApplicationInfo.FLAG_SYSTEM or android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP
+            val own = all.filter { it.user == me && it.componentName.packageName != ctx.packageName && it.applicationInfo.flags and sys == 0 }
+                .distinctBy { it.componentName.packageName }
+            val sz = sizes
+            val dt = dates
+            val list = if (dt == null) emptyList() else if (bySize && sz != null) own.sortedByDescending { sz[it.componentName.packageName] ?: 0L } else own.sortedByDescending { dt[it.componentName.packageName] ?: 0L }
+            val n = list.count { it.componentName.packageName in ticked }
+            item { row("‹  Home settings", onClick = { uninstallPage = false }) }
+            item { Spacer(Modifier.height(16.dp)); title("Uninstall apps")
+                Text("Tick the apps to go; Android asks about each one in turn. Work apps: hold one and choose Uninstall.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 12.dp)) }
+            item {
+                Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (sz != null) chips(listOf(false to "Newest", true to "Largest"), bySize, "uninstall-sort") { bySize = it }
+                    Spacer(Modifier.weight(1f))
+                    Box(Modifier.testTag("uninstall-go").heightIn(min = 48.dp).background(if (n > 0) p.accent else p.sunken, shape)
+                        .clickable(enabled = n > 0 && asking == null, role = androidx.compose.ui.semantics.Role.Button) { queue.clear(); queue.addAll(list.map { it.componentName.packageName }.filter { it in ticked }) }
+                        .padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
+                        Text(if (n == 0) "Uninstall" else "Uninstall $n", color = if (n > 0) p.accentInk else p.inkFaint, fontFamily = look.world.ui, fontSize = 16.sp)
+                    }
+                }
+            }
+            if (sz == null) item { row("App sizes", "Needs usage access: tap to allow, then each app shows its size", tag = "uninstall-sizes", nav = true, onClick = { DrawerSort.askUsage(ctx) }) ; Spacer(Modifier.height(12.dp)) }
+            itemsIndexed(list, key = { _, a -> a.componentName.packageName }) { i, a ->
+                val pkg = a.componentName.packageName
+                val date = dt?.get(pkg)?.takeIf { it > 0 }?.let { java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy").format(java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault())) }
+                val size = sz?.get(pkg)?.takeIf { it >= 0 }?.let { android.text.format.Formatter.formatShortFileSize(ctx, it) }
+                row(a.label.toString(), listOfNotNull(date?.let { "Installed $it" }, size).joinToString(" · ").ifEmpty { null }, tag = "uninstall-$pkg", i = i, n = list.size,
+                    onClick = { Haptics.toggle(feel, pkg !in ticked); if (pkg in ticked) ticked.remove(pkg) else ticked.add(pkg) }, lead = {
+                    Box(Modifier.size(36.dp).background(p.sunken, RoundedCornerShape((10 * look.world.round).dp)), contentAlignment = Alignment.Center) {
+                        glyph(a)?.let { Image(it, contentDescription = null, modifier = Modifier.size(22.dp), colorFilter = ColorFilter.tint(p.ink)) }
+                    }
+                }) {
+                    androidx.compose.material3.Checkbox(pkg in ticked, { Haptics.toggle(feel, it); if (it) ticked.add(pkg) else ticked.remove(pkg) },
+                        colors = androidx.compose.material3.CheckboxDefaults.colors(checkedColor = p.accent, uncheckedColor = p.inkSoft, checkmarkColor = p.accentInk))
+                }
+            }
+            if (dt == null) item { Text("Reading your apps…", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp)) }
+            else if (list.isEmpty()) item { row("No apps of your own to uninstall", tag = "uninstall-none", i = 0, n = 1) }
             return@LazyColumn
         }
         if (showScreenTime) {
@@ -397,18 +477,19 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         item {
             // dots need notification access, which is the system's to give: this row says where it stands and goes there
             val on = androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName)
-            row("Notification dots", if (on) "On: apps with a notification wear a dot" else "Off: needs notification access", tag = "dots", i = 0, n = 3, nav = true, onClick = {
+            row("Notification dots", if (on) "On: apps with a notification wear a dot" else "Off: needs notification access", tag = "dots", i = 0, n = 4, nav = true, onClick = {
                 ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
                     .putExtra(android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, android.content.ComponentName(ctx, Dots::class.java).flattenToString()))
             })
         }
-        item { row("Hidden apps", if (hidden.isEmpty()) "None" else "${hidden.size} hidden", tag = "hidden-apps", i = 1, n = 3, nav = true, onClick = { hiddenList = true }) }
+        item { row("Hidden apps", if (hidden.isEmpty()) "None" else "${hidden.size} hidden", tag = "hidden-apps", i = 1, n = 4, nav = true, onClick = { hiddenList = true }) }
         item {
             // usage access is the system's to give: asked for from here, by its own screen
             val granted = DrawerSort.canUsage(ctx)
-            row("Screen time", if (!granted) "Needs usage access" else week?.let { "${ScreenTime.span(it[java.time.LocalDate.now()]?.values?.sum() ?: 0L)} today" }, tag = "screen-time", i = 2, n = 3, nav = true,
+            row("Screen time", if (!granted) "Needs usage access" else week?.let { "${ScreenTime.span(it[java.time.LocalDate.now()]?.values?.sum() ?: 0L)} today" }, tag = "screen-time", i = 2, n = 4, nav = true,
                 onClick = { if (granted) screenTimePage = true else DrawerSort.askUsage(ctx) })
         }
+        item { row("Uninstall apps", "Several at once, with their install dates and sizes", tag = "uninstall-apps", i = 3, n = 4, nav = true, onClick = { uninstallPage = true }) }
         item { header("Laptop") }
         item { row(if (Sync.paired(ctx)) "Paired with the laptop" else "Pair with the laptop", "The look, the cat and the café, kept in step", nav = true, onClick = onPair) }
     }

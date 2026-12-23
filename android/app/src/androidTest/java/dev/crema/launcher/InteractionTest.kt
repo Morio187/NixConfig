@@ -347,6 +347,94 @@ class InteractionTest {
         }
     }
 
+    // Home settings → Uninstall apps: "Uninstall" is off with nothing ticked; two apps ticked, Android asks about one at a
+    // time: the one confirmed goes (and leaves page 1, its folder, the dock and the app pages), the one cancelled stays
+    // and stays ticked. Then the page in the house look and in greathall, without and with usage access (sizes).
+    // The uninstalled fake app is installed again from a copy, as the suite counts 79
+    @Test fun uninstallAppsAsksOneAtATime() {
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun sh(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(ui.executeShellCommand(c)).bufferedReader().use { it.readText() }
+        val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        val a = "dev.crema.fake.a1"; val b = "dev.crema.fake.a2" // Acorn Notes, Amber Tide
+        val user = "#${android.os.Process.myUserHandle().hashCode()}"
+        val ka = "$a/android.app.Activity$user"; val kc = "dev.crema.fake.a3/android.app.Activity$user"
+        fun installed(pkg: String) = runCatching { ctx.packageManager.getPackageInfo(pkg, 0); true }.getOrDefault(false)
+        val copy = "/data/local/tmp/crema-a1.apk"
+        sh("cp ${sh("pm path $a").trim().removePrefix("package:")} $copy")
+        val was = listOf("pins", "dock", "pages").associateWith { prefs.getString(it, null) }
+        fun open() {
+            homeMenu("Home settings")
+            node("settings").performScrollToNode(hasTestTag("uninstall-apps"))
+            node("uninstall-apps").performClick()
+            rule.waitUntil(8000) { rule.onAllNodesWithTag("uninstall-go", true).fetchSemanticsNodes().isNotEmpty() }
+            // the rows come once the install dates are read, already in their order
+            rule.waitUntil(8000) { rule.onAllNodesWithText("Installed", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        }
+        fun on(pkg: String) = runCatching {
+            node("settings").performScrollToNode(hasTestTag("uninstall-$pkg"))
+            rule.onNode(isToggleable() and hasAnyAncestor(hasTestTag("uninstall-$pkg")), true).assertIsOn()
+        }.onFailure { android.util.Log.w("crema-test", "$pkg not ticked", it) }.isSuccess
+        // to the row, then all of it into view (a row left at the list's edge can't take a tap at its middle), and a tap
+        fun tick(pkg: String) {
+            node("settings").performScrollToNode(hasTestTag("uninstall-$pkg")); node("uninstall-$pkg").performScrollTo().performClick()
+            rule.waitForIdle()
+            assertTrue("$pkg ticked", on(pkg))
+        }
+        try {
+            sh("appops set ${ctx.packageName} GET_USAGE_STATS default")
+            // on page 1 alone and in a folder with another, in the dock and on an app page
+            prefs.edit().putString("pins", listOf(ka, Folder("Two", listOf(ka, kc)).entry()).joinToString("\n")).putString("dock", ka)
+                .putString("pages", org.json.JSONArray(listOf(org.json.JSONArray(listOf(ka, kc)))).toString()).commit()
+            appPagesState.value = null
+            relaunch(); open()
+            node("uninstall-go").assertIsNotEnabled()
+            node("uninstall-sizes").assertExists() // sizes offered, not asked for
+            tick(a); tick(b)
+            node("settings").performScrollToNode(hasTestTag("uninstall-go"))
+            rule.onNode(hasTestTag("uninstall-go") and hasText("Uninstall 2")).assertIsEnabled().performClick()
+            // the system's dialogs, one after the other, each naming its app: confirm Acorn Notes, cancel Amber Tide. Waited
+            // for through the compose rule: home composes only as its clock is advanced, and the next dialog starts from there
+            val button = { t: String -> androidx.test.uiautomator.By.text(java.util.regex.Pattern.compile("(?i)$t")) }
+            repeat(2) {
+                rule.waitUntil(15000) { d.hasObject(button("ok|cancel")) }
+                val acorn = d.hasObject(androidx.test.uiautomator.By.textContains("Acorn Notes"))
+                d.findObject(button(if (acorn) "ok" else "cancel")).click()
+                rule.waitUntil(15000) { !d.hasObject(androidx.test.uiautomator.By.textContains(if (acorn) "Acorn Notes" else "Amber Tide")) }
+            }
+            rule.waitUntil(15000) { !installed(a) && rule.onAllNodesWithTag("uninstall-$a", true).fetchSemanticsNodes().isEmpty() }
+            assertTrue("the cancelled one stays", installed(b))
+            assertTrue("the cancelled one stays ticked", on(b))
+            node("settings").performScrollToNode(hasTestTag("uninstall-go"))
+            rule.onNode(hasTestTag("uninstall-go") and hasText("Uninstall 1")).assertExists()
+            // gone from home: the folder's other app stands alone in its place, a gap on the app page
+            rule.waitUntil(8000) { prefs.getString("pins", "") == kc }
+            assertFalse("dock", prefs.getString("dock", "")!!.contains(ka))
+            assertFalse("pages", prefs.getString("pages", "")!!.contains(ka))
+            d.pressBack(); d.pressBack()
+            // the pictures
+            for (look in listOf("", "greathall")) for (sizes in listOf(false, true)) {
+                prefs.edit().putString("look", look).commit()
+                sh("appops set ${ctx.packageName} GET_USAGE_STATS ${if (sizes) "allow" else "default"}")
+                relaunch(); open()
+                if (look.isEmpty() && !sizes) { // the page closed since: nothing comes back ticked
+                    node("settings").performScrollToNode(hasTestTag("uninstall-$b"))
+                    rule.onNode(isToggleable() and hasAnyAncestor(hasTestTag("uninstall-$b")), true).assertIsOff()
+                    node("settings").performScrollToNode(hasTestTag("uninstall-go"))
+                }
+                if (sizes) rule.waitUntil(15000) { rule.onAllNodesWithText("Largest", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+                shot("uninstall-${look.ifEmpty { "house" }}-${if (sizes) "sizes" else "dates"}")
+                d.pressBack(); d.pressBack()
+            }
+        } finally {
+            if (!installed(a)) sh("pm install -r --user 0 $copy")
+            sh("rm -f $copy")
+            sh("appops set ${ctx.packageName} GET_USAGE_STATS default")
+            prefs.edit().apply { for ((k, v) in was) if (v == null) remove(k) else putString(k, v) }.putString("look", "").commit()
+            appPagesState.value = null
+        }
+    }
+
     @Test fun widgetHoldFramesItAndHandlesResizeByCells() {
         val id = placeWidget()
         node("widget-$id").performTouchInput { longClick(center) }

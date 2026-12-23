@@ -70,6 +70,7 @@ On the Pixel so far (22 Dec, 01:20): installed and set as home by the user, no c
 | Private space | not built | |
 | Hidden apps | not built | |
 | Uninstall, app info from long-press | seen (emu) | |
+| Uninstall several apps, with install date and size | built | Home settings → Apps → Uninstall apps; one system dialog at a time; an uninstalled app also leaves home (`uninstallAppsAsksOneAtATime`) |
 
 ## System integration
 
