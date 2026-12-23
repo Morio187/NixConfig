@@ -55,7 +55,8 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Suggested row (the 5 latest used apps above the drawer list, from usage access; Home settings → App drawer → "Suggested apps" turns it off)
 - [x] Best match opens with Enter (the keyboard's search key opens the top app, else searches the web)
 - [x] Recent searches (the last five that opened something, as chips under the drawer search; a tap types one again, Clear forgets them; kept on the phone only)
-- [ ] App shortcuts in results, typo tolerance, search by category, Play Store search for an app not installed
+- [x] Typo tolerance (from 4 letters, a word one wrong, missing, extra or swapped letter off; ranked after every exact hit)
+- [ ] App shortcuts in results, search by category, Play Store search for an app not installed
 - [ ] Search: contacts with call and message buttons (P), calendar events (P), files and photos (P), web suggestions (sends typed text to a search engine: ask the user first, off until then)
 - [ ] Voice search and Google Lens buttons, opening the installed apps
 - [ ] Private space tab, lock and unlock (Android's launcher role allows it; confirm)

@@ -80,6 +80,28 @@ object Search {
     fun forget(ctx: Context) = prefs(ctx).edit().remove("recentSearches").apply()
     internal fun recent(list: List<String>, q: String): List<String> { val t = q.trim(); return (listOf(t) + list.filter { !it.equals(t, true) }).take(5) }
 
+    // where an app's name ranks for a search, both lower case: 0 starts with it, 1 a word does, 2 anywhere, 3 a word
+    // starts one typo off (a wrong, missing, extra or swapped letter; from 4 letters on: shorter, too much is one off), -1 not at all
+    internal fun rank(n: String, s: String): Int {
+        val words = n.split(' ', '-', '.')
+        return when {
+            n.startsWith(s) -> 0
+            words.any { it.startsWith(s) } -> 1
+            s in n -> 2
+            s.length >= 4 && words.any { w -> (s.length - 1..s.length + 1).any { k -> k <= w.length && typos(w.take(k), s) <= 1 } } -> 3
+            else -> -1
+        }
+    }
+    // edits between two words, a swap of neighbours counting as one (optimal string alignment)
+    private fun typos(a: String, b: String): Int {
+        val d = Array(a.length + 1) { i -> IntArray(b.length + 1) { j -> if (i == 0) j else if (j == 0) i else 0 } }
+        for (i in 1..a.length) for (j in 1..b.length) {
+            d[i][j] = minOf(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+            if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) d[i][j] = minOf(d[i][j], d[i - 2][j - 2] + 1)
+        }
+        return d[a.length][b.length]
+    }
+
     fun canReadContacts(ctx: Context) = ctx.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) == android.content.pm.PackageManager.PERMISSION_GRANTED
     // up to five people whose name matches, with what opens their card
     fun contacts(ctx: Context, q: String): List<Pair<String, android.net.Uri>> {

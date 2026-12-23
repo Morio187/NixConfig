@@ -919,13 +919,12 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     LaunchedEffect(tabs) { androidx.compose.runtime.snapshotFlow { tabs.currentPage }.drop(1).collect { Haptics.play(tabFeel, androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick, "tab") } }
     val ordered = orderedApps(all) // Home settings' sort (DrawerSort.kt)
     fun tabList(t: Int) = if (work == null) ordered else ordered.filter { (it.user == me) == (t == 0) }
-    // the laptop launcher's ranking idea: a name that starts with it, then a word that does, then anywhere
+    // the laptop launcher's ranking idea (Search.rank): a name that starts with it, then a word that does, then anywhere, then one typo off
     val shown = remember(q, all, ordered, tabs.currentPage, work) {
         if (q.isBlank()) tabList(tabs.currentPage) else {
             val s = q.trim().lowercase()
             all.mapNotNull { a ->
-                val n = a.label.toString().lowercase()
-                val rank = when { n.startsWith(s) -> 0; n.split(' ', '-', '.').any { it.startsWith(s) } -> 1; s in n -> 2; else -> -1 }
+                val rank = Search.rank(a.label.toString().lowercase(), s)
                 if (rank < 0) null else rank to a
             }.sortedBy { it.first }.map { it.second }
         }
