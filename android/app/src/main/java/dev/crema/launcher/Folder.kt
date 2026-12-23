@@ -153,7 +153,7 @@ fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherA
                 cursorBrush = SolidColor(p.accent), modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp).testTag("folder-name"))
             val list = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
             androidx.compose.runtime.CompositionLocalProvider(LocalMoving provides { list.isScrollInProgress }) {
-            LazyVerticalGrid(GridCells.Fixed(4), state = list, verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.testTag("folder")) {
+            LazyVerticalGrid(GridCells.Fixed(4), state = list, verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 6.dp), modifier = Modifier.testTag("folder")) { // room for the last names' tails
                 items(apps, key = { it.componentName.flattenToString() + "#" + it.user.hashCode() }) { a ->
                     Tile(a, launcher, look, p, label = true, pinned = true, extra = listOf("Take out of folder" to { takeOut(a) }),
                         drag = drag, dragKey = a.componentName.flattenToString() + "#" + a.user.hashCode(), source = "folder:" + f.entry(), onLifted = onLifted) { remove(a) }

@@ -644,8 +644,9 @@ fun Home(apps: LauncherApps) {
                             }
                         }
                     else
-                        LazyVerticalGrid(GridCells.Fixed(5), verticalArrangement = Arrangement.spacedBy(14.dp),
-                            modifier = Modifier.panel(1, still).background(pal(1).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(vertical = 12.dp)) {
+                        // the glass's 12 dp inside the grid, not around it: a last name's descenders and shadow draw in it, unclipped
+                        LazyVerticalGrid(GridCells.Fixed(5), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 12.dp),
+                            modifier = Modifier.panel(1, still).background(pal(1).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius))) {
                             // by index: the same app may sit on home twice (the Pixel Launcher allows it), and duplicate keys crash a grid
                             itemsIndexed(entries, key = { i, e -> "$i\t$e" }) { i, e -> cell(e, "grid:$i", "grid:$i", pal(1)) } // place + entry: unique, and fresh when shifted
                         }
@@ -672,7 +673,8 @@ fun Home(apps: LauncherApps) {
                     val list = appPages.getOrElse(page - 1) { emptyList() }.filter { it == "~" || Folder.of(it) != null || app(it) != null || it in shortcuts }
                     // a Pixel-like grid: 5 across, rows spread over the page; an empty page still takes a drop
                     Box(Modifier.weight(1f).fillMaxWidth().panel(3) { !pager.isScrollInProgress && drawer.progress == 0f }.onGloballyPositioned { drag.targets["cell:${page - 1}:${list.size}"] = it.boundsInWindow() }) {
-                        LazyVerticalGrid(GridCells.Fixed(columns), verticalArrangement = Arrangement.spacedBy(22.dp), userScrollEnabled = false) {
+                        // room under the last row: a grid clips at its edge, where a last name's descenders and shadow end
+                        LazyVerticalGrid(GridCells.Fixed(columns), verticalArrangement = Arrangement.spacedBy(22.dp), userScrollEnabled = false, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 6.dp)) {
                             itemsIndexed(list) { i, e ->
                                 if (e == "~") { // a gap: empty, but it takes a drop
                                     val t = "cell:${page - 1}:$i"
@@ -1134,7 +1136,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
         }
         Box(Modifier.weight(1f)) {
         androidx.compose.runtime.CompositionLocalProvider(LocalMoving provides { grid.isScrollInProgress || tabs.isScrollInProgress }) {
-        LazyVerticalGrid(GridCells.Fixed(5), state = grid, verticalArrangement = Arrangement.spacedBy(16.dp),
+        LazyVerticalGrid(GridCells.Fixed(5), state = grid, verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 6.dp), // room for the last names' tails
             modifier = Modifier.fillMaxSize().testTag("drawer-grid").nestedScroll(motion.nested)) {
             itemsIndexed(list, key = { _, it -> it.componentName.flattenToString() + "#" + it.user.hashCode() }) { i, a ->
                 Box(Modifier.drawBehind { if (held?.contains(i) == true) drawRoundRect(p.accent.copy(alpha = 0.18f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(16.dp.toPx())) }) {
