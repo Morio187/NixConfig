@@ -119,7 +119,9 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Morning menu: a card in the middle of home at the day's first look at it (from five in the morning)
 - [ ] The counter coffee game with its customers, perks and earnings
 - [x] Napkin: one note, from home's long-press menu; on this phone only (Napkin.kt, NapkinTest)
-- [ ] Order spike (to-dos), order pad, barista modes (focus, big order)
+- [x] To-dos (the phone's own list; the laptop has none)
+- [ ] Order pad (draw on a napkin with a finger or pen)
+- [ ] Barista modes (focus): needs Do not disturb access, ask the user first. Big order is Android's own display size
 
 ## 9. crema: look and sound
 - [x] Every look's own drawer, folders, menus, sheets, page markers, cursor and haptics
