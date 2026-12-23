@@ -1190,7 +1190,8 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             Row(Modifier.fillMaxWidth().testTag("drawer-suggested")) {
                 for (a in suggested) Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
                     Tile(a, apps, look, p, label = true, pinned = pinned(a), drag = drag, dragKey = a.componentName.flattenToString() + "#" + a.user.hashCode(),
-                        source = "drawer", onLifted = { keyboard?.hide(); focus.clearFocus(); motion.to(0f) }) { onPin(a) }
+                        source = "drawer", onLifted = { keyboard?.hide(); focus.clearFocus(); motion.to(0f) },
+                        extra = listOf("Don't suggest this app" to { HomePrefs.unsuggest(ctx, a.componentName.packageName) })) { onPin(a) }
                 }
                 repeat(5 - suggested.size) { Spacer(Modifier.weight(1f)) }
             }

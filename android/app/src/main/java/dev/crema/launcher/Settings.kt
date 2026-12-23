@@ -64,6 +64,11 @@ object HomePrefs {
     fun drawerKeyboard(ctx: Context) = prefs(ctx).getBoolean("drawerKeyboard", true)
     // the drawer's suggested row (needs usage access; without it, none), on as the Pixel's
     fun suggests(ctx: Context) = prefs(ctx).getBoolean("drawerSuggest", true)
+    // apps the user asked never to be suggested (an app's menu in the row: "Don't suggest this app"), by package; the row
+    // reads `unsuggestedTurn` so it drops one at once
+    val unsuggestedTurn = androidx.compose.runtime.mutableIntStateOf(0)
+    fun unsuggested(ctx: Context): Set<String> = prefs(ctx).getStringSet("unsuggested", emptySet())!!.toSet()
+    fun unsuggest(ctx: Context, pkg: String) { prefs(ctx).edit().putStringSet("unsuggested", unsuggested(ctx) + pkg).commit(); unsuggestedTurn.intValue++ }
     // double tap on home to sleep (Sleep.kt), off by default. Snapshot state: home's tap detector is keyed on it
     private var sleepState: androidx.compose.runtime.MutableState<Boolean>? = null
     fun sleeps(ctx: Context) = (sleepState ?: mutableStateOf(prefs(ctx).getBoolean("doubleTapSleep", false)).also { sleepState = it }).value

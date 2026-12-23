@@ -104,10 +104,11 @@ object Orders {
 fun suggestedApps(all: List<LauncherActivityInfo>, n: Int): List<LauncherActivityInfo> {
     val ctx = LocalContext.current
     val sort = DrawerSort.of(ctx)
-    val list by produceState(emptyList<LauncherActivityInfo>(), all, sort.granted, DrawerSort.since) {
+    val list by produceState(emptyList<LauncherActivityInfo>(), all, sort.granted, DrawerSort.since, HomePrefs.unsuggestedTurn.intValue) {
         value = if (!sort.granted || !HomePrefs.suggests(ctx)) emptyList() else withContext(Dispatchers.IO) {
             val used = runCatching { DrawerSort.lastUsed(ctx) }.getOrDefault(emptyMap())
-            Orders.suggested(all.filter { it.componentName.packageName != ctx.packageName }, { used[it.componentName.packageName] ?: 0L }, n)
+            val never = HomePrefs.unsuggested(ctx) + ctx.packageName
+            Orders.suggested(all.filter { it.componentName.packageName !in never }, { used[it.componentName.packageName] ?: 0L }, n)
         }
     }
     return list

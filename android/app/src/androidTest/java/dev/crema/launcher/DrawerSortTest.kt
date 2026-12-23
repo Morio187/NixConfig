@@ -10,6 +10,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Rule
@@ -106,6 +107,33 @@ class DrawerSortTest {
         } finally {
             sh("appops set ${ctx.packageName} GET_USAGE_STATS default")
             ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().remove("drawerSuggest").commit()
+        }
+    }
+
+    // an app in the suggested row: its menu's "Don't suggest this app" takes it out of the row at once, and it stays out
+    @Test fun aSuggestedAppCanBeLeftOut() {
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun sh(c: String) = ui.executeShellCommand(c).close()
+        sh("appops set ${ctx.packageName} GET_USAGE_STATS allow")
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        try {
+            val settings = mine.firstOrNull { it.componentName.packageName == "com.android.settings" }
+            org.junit.Assume.assumeTrue("no Settings app in the drawer", settings != null)
+            sh("am start -W -n ${settings!!.componentName.flattenToShortString()}")
+            Thread.sleep(1500)
+            UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).executeShellCommand("am start -W -n ${ctx.packageName}/.HomeActivity")
+            rule.waitForIdle()
+            openDrawer()
+            val inRow = hasText(settings.label.toString()) and hasAnyAncestor(hasTestTag("drawer-suggested"))
+            rule.waitUntil(5000) { rule.onAllNodes(inRow, true).fetchSemanticsNodes().isNotEmpty() }
+            rule.onAllNodes(inRow, true)[0].performTouchInput { longClick() }
+            rule.waitUntil(5000) { rule.onAllNodesWithText("Don't suggest this app").fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithText("Don't suggest this app").performClick()
+            rule.waitUntil(5000) { rule.onAllNodes(inRow, true).fetchSemanticsNodes().isEmpty() }
+            assertTrue("kept", "com.android.settings" in HomePrefs.unsuggested(ctx))
+        } finally {
+            sh("appops set ${ctx.packageName} GET_USAGE_STATS default")
+            prefs.edit().remove("unsuggested").commit(); HomePrefs.unsuggestedTurn.intValue++
         }
     }
 }
