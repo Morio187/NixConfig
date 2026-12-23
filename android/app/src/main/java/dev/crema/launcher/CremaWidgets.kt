@@ -99,6 +99,32 @@ class GlanceWidget : CremaWidget() {
     }
 }
 
+// the specials board as a widget: what plays now (Media, through the dots' notification access), redrawn by home's
+// process as the track or its state changes; the buttons reach the session even with home closed (Media.act).
+// shortcut: the progress is where it was at the last change, not a moving line (a widget redrawn every second costs battery)
+class MusicWidget : CremaWidget() {
+    override fun views(ctx: Context, look: Look) = CremaWidgets.panel(ctx, look, R.layout.crema_widget_music, CremaWidgets.home(ctx)).apply {
+        val m = Media.now
+        CremaWidgets.line(ctx, this, R.id.crema_w_line1, look, m?.title ?: "Nothing playing", display = true, sp = 18f, colour = { it.ink }, caps = false)
+        CremaWidgets.line(ctx, this, R.id.crema_w_line2, look, m?.artist?.ifEmpty { null }, sp = 13f, colour = { it.inkSoft }, caps = false)
+        val art = m?.art?.let { Bitmap.createScaledBitmap(it, 160, 160 * it.height / it.width.coerceAtLeast(1), true) }
+        if (art != null) setImageViewBitmap(R.id.crema_w_cover, art) else setViewVisibility(R.id.crema_w_cover, android.view.View.GONE)
+        if (m != null && m.duration > 0) setProgressBar(R.id.crema_w_progress, 1000, (m.now() * 1000 / m.duration).toInt(), false)
+        else setViewVisibility(R.id.crema_w_progress, android.view.View.GONE)
+        setColorStateList(R.id.crema_w_progress, "setProgressTintList", ColorStateList.valueOf(look.latte.accent.toArgb()), ColorStateList.valueOf(look.espresso.accent.toArgb()))
+        setImageViewResource(R.id.crema_w_play, if (m?.playing == true) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play)
+        setContentDescription(R.id.crema_w_play, if (m?.playing == true) "Pause" else "Play")
+        for ((id, act) in listOf(R.id.crema_w_prev to "prev", R.id.crema_w_play to "play", R.id.crema_w_next to "next")) {
+            setColorInt(id, "setColorFilter", look.latte.ink.toArgb(), look.espresso.ink.toArgb())
+            setOnClickPendingIntent(id, PendingIntent.getBroadcast(ctx, 10, Intent(ctx, MusicWidget::class.java).setAction("dev.crema.launcher.media.$act"), PendingIntent.FLAG_IMMUTABLE))
+        }
+    }
+    override fun onReceive(ctx: Context, intent: Intent) {
+        val act = intent.action.orEmpty()
+        if (act.startsWith("dev.crema.launcher.media.")) Media.act(ctx, act.substringAfterLast('.')) else super.onReceive(ctx, intent)
+    }
+}
+
 // which of the clock's five system faces stands nearest a look's font (the layout's order): sans light, serif,
 // condensed, mono, script. By name: the font files are generated assets, so nothing here can measure them
 internal fun systemFace(font: String): Int = when {
@@ -119,7 +145,7 @@ internal fun nextMidnight(now: Long): Long = Calendar.getInstance().apply {
 
 object CremaWidgets {
     internal val work = java.util.concurrent.Executors.newSingleThreadExecutor { Thread(it, "crema-widgets").apply { isDaemon = true } }
-    internal val all = listOf(CatWidget(), ClockWidget(), WeatherWidget(), GlanceWidget())
+    internal val all = listOf(CatWidget(), ClockWidget(), WeatherWidget(), GlanceWidget(), MusicWidget())
     internal fun cache(ctx: Context) = ctx.getSharedPreferences("crema-widgets", Context.MODE_PRIVATE)
 
     // home calls this when the look or the cat's skin changes: every widget redrawn from what it has, no network,
@@ -162,6 +188,9 @@ object CremaWidgets {
         if (sky != null) e.putString("sky", sky).putBoolean("day", Sky.day).putLong("at", System.currentTimeMillis())
         e.apply()
     }
+
+    // the music widget, as what plays changes (Media.read)
+    fun music(ctx: Context) { val app = ctx.applicationContext; work.execute { runCatching { push(app, all.first { it is MusicWidget }, fresh = false) }.onFailure { android.util.Log.e("crema-widgets", "music", it) } } }
 
     internal fun home(ctx: Context): PendingIntent =
         PendingIntent.getActivity(ctx, 0, Intent(ctx, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)

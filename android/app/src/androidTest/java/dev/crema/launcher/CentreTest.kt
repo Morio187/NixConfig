@@ -1,0 +1,88 @@
+package dev.crema.launcher
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
+import org.junit.After
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import java.io.File
+
+// the bar on the phone (Centre.kt): the control centre from home's menu, its coffee level, the brew timer and the live
+// cup it puts under the glance, the charger splash, and the weather on the glass
+class CentreTest {
+    @get:Rule val rule = createEmptyComposeRule()
+    private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+    private val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+    private fun has(tag: String) = rule.onAllNodes(hasTestTag(tag), true).fetchSemanticsNodes().isNotEmpty()
+
+    @After fun tidy() { Brew.stop(ctx); Sky.kind = null; d.executeShellCommand("dumpsys battery reset") }
+
+    private fun open() {
+        rule.waitUntil(8000) { rule.onAllNodes(hasTestTag("home")).fetchSemanticsNodes().size == 1 }
+        rule.onNodeWithTag("home").performTouchInput { longClick(Offset(width / 2f, height * 0.42f)) }
+        rule.waitUntil(5000) { rule.onAllNodes(hasText("Control centre")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Control centre").performClick()
+        rule.waitUntil(5000) { has("centre") }
+    }
+
+    @Test fun theControlCentreShowsTheBarAndTheCoffeeLevel() {
+        ActivityScenario.launch(HomeActivity::class.java).use {
+            open()
+            for (t in listOf("flap-clock", "mug", "gauges", "bar-cup", "volume-media", "toggle-vibrate", "toggle-internet")) assertTrue(t, has(t))
+            assertTrue("the specials board or its ask", has("media") || has("media-none") || has("media-allow"))
+            d.takeScreenshot(File(ctx.filesDir, "shots/centre.png").apply { parentFile!!.mkdirs() })
+            rule.onNodeWithTag("mug").performClick()
+            rule.waitUntil(3000) { has("report-level") }
+            assertTrue(has("charge-glass")); assertTrue(has("report-Health"))
+            d.pressBack(); rule.waitUntil(3000) { has("flap-clock") } // back leaves the report, not the centre
+            d.pressBack(); rule.waitUntil(3000) { !has("centre") }
+        }
+    }
+
+    @Test fun aBrewDrainsTheCupAndShowsInTheLiveCup() {
+        ActivityScenario.launch(HomeActivity::class.java).use {
+            open()
+            rule.onNodeWithTag("brew-5", true).performScrollTo().performClick()
+            d.pressBack() // the notifications question, if Android asks it, else the centre
+            rule.waitUntil(3000) { has("brew-left") || !has("centre") }
+            if (has("centre")) d.pressBack()
+            rule.waitUntil(5000) { has("live-cup") }
+            assertTrue(Brew.running())
+            rule.onNodeWithTag("live-cup").performClick()
+            rule.waitUntil(3000) { has("brew-stop") }
+            rule.onNodeWithTag("brew-stop", true).performScrollTo().performClick()
+            rule.waitUntil(3000) { has("brew-5") }
+            assertTrue(!Brew.running())
+        }
+    }
+
+    @Test fun pluggingInSplashes() {
+        ActivityScenario.launch(HomeActivity::class.java).use {
+            rule.waitUntil(8000) { has("home") }
+            d.executeShellCommand("dumpsys battery unplug"); Thread.sleep(500)
+            d.executeShellCommand("dumpsys battery set ac 1")
+            rule.waitUntil(5000) { has("charger-splash") }
+            rule.waitUntil(5000) { !has("charger-splash") } // it goes by itself
+        }
+    }
+
+    @Test fun rainAndSnowSitOnTheGlance() {
+        ActivityScenario.launch(HomeActivity::class.java).use {
+            rule.waitUntil(8000) { has("home") }
+            for (k in listOf("rain", "snow", "fog", "storm")) { Sky.kind = k; rule.waitUntil(3000) { has("weather-glass") } }
+            Sky.kind = "clear"; rule.waitUntil(3000) { !has("weather-glass") }
+        }
+    }
+}

@@ -1,0 +1,510 @@
+package dev.crema.launcher
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.media.AudioManager
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.Calendar
+
+// The laptop's control centre on a sheet over home (home's long-press → Control centre): the split-flap clock with the
+// next hours chalked on a slate, the mug battery (a tap: the coffee level and the battery's report), the counter's
+// gauges, the bar cup's brew timer, the specials board, volume and the toggles Android lets an app touch; the rest
+// open Android's own panel or page. In its own window, so back and a tap beside it put it away.
+
+private val mugPath by lazy { PathParser().parsePathString("M5 6.5h11v9a3.5 3.5 0 0 1-3.5 3.5h-4A3.5 3.5 0 0 1 5 15.5ZM16 8.5h1.4a2.6 2.6 0 0 1 0 5.2H16M3.5 21.5h15").toPath() }
+
+// the mug (crema/components/Mug.qml): a crema line at the level inside its outline, cherry when it runs low
+@Composable
+fun Mug(level: Float, p: Palette, size: Dp, alert: Boolean = false, modifier: Modifier = Modifier) = Canvas(modifier.size(size)) {
+    val k = this.size.width / 24f
+    scale(k, k, pivot = Offset.Zero) {
+        val inside = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(6f, 7.5f, 15f, 18f, CornerRadius.Zero, CornerRadius.Zero, CornerRadius(2.5f), CornerRadius(2.5f))) }
+        val top = 18f - 10.5f * level.coerceIn(0f, 1f)
+        clipPath(inside) {
+            drawRect(if (alert) p["cherry"] else p["liquid"], Offset(6f, top), Size(9f, 18f - top))
+            if (level > 0.02f) drawRect(if (alert) p["cherry"] else p["foam"], Offset(6f, top), Size(9f, 1f))
+        }
+        drawPath(mugPath, p.ink, style = Stroke(2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+// one card of the split-flap board (FlapDigit.qml): on a change the old card's top folds down over the hinge and the
+// new bottom slaps into place. The slate's colours: a real board does not change with the look
+private val slate = Color(0xFF2E2C2B)
+
+@Composable
+private fun FlapDigit(c: Char, look: Look, h: Dp) {
+    var cur by remember { mutableStateOf(c) }
+    var prev by remember { mutableStateOf(c) }
+    val flip = remember { Animatable(1f) }
+    LaunchedEffect(c) { if (c != cur) { prev = cur; cur = c; flip.snapTo(0f); flip.animateTo(1f, tween(420)) } }
+    val chalk = look.espresso.ink
+    val w = h * 0.68f
+    @Composable fun half(ch: Char, top: Boolean, m: Modifier = Modifier) =
+        Box(m.width(w).height(h / 2).clipToBounds().background(slate, if (top) RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp) else RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp))) {
+            Box(Modifier.fillMaxWidth().wrapContentHeight(Alignment.Top, unbounded = true).height(h).offset(y = if (top) 0.dp else -h / 2), contentAlignment = Alignment.Center) {
+                Text(ch.toString(), color = chalk, fontFamily = look.world.display, fontSize = (h.value * 0.62f).sp, fontWeight = FontWeight.Medium)
+            }
+        }
+    val t = flip.value
+    Box(Modifier.semantics { contentDescription = cur.toString() }) {
+        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            half(cur, true)
+            half(if (t < 0.5f) prev else cur, false)
+        }
+        // the flap: the old top folding to its edge, then the new bottom falling from it
+        if (t < 1f) {
+            if (t < 0.5f) half(prev, true, Modifier.graphicsLayer { transformOrigin = TransformOrigin(0.5f, 1f); rotationX = -180f * t; cameraDistance = 12 * density })
+            else half(cur, false, Modifier.offset(y = h / 2 + 1.dp).graphicsLayer { transformOrigin = TransformOrigin(0.5f, 0f); rotationX = 180f * (1f - t); cameraDistance = 12 * density })
+        }
+    }
+}
+
+@Composable
+fun FlapClock(look: Look, h: Dp = 52.dp) {
+    val now by produceState(System.currentTimeMillis()) { while (true) { value = System.currentTimeMillis(); delay(1000 - value % 1000) } }
+    val s = android.text.format.DateFormat.format(if (android.text.format.DateFormat.is24HourFormat(LocalContext.current)) "HH:mm" else "hh:mm", now).toString()
+    Row(Modifier.testTag("flap-clock"), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+        s.forEachIndexed { i, c -> if (c == ':') Text(":", color = look.espresso.ink, fontSize = (h.value * 0.5f).sp, modifier = Modifier.background(slate, RoundedCornerShape(4.dp)).padding(horizontal = 2.dp))
+            else androidx.compose.runtime.key(i) { FlapDigit(c, look, h) } }
+    }
+}
+
+// the week and the day of the year, under the digits (the laptop's clock hover)
+internal fun weekLine(c: Calendar) = "Week ${c.get(Calendar.WEEK_OF_YEAR)} · day ${c.get(Calendar.DAY_OF_YEAR)}"
+
+// the forecast as a chalk slate: the next six hours (ForecastBoard.qml)
+@Composable
+private fun ForecastSlate(look: Look, hours: List<Hour>) {
+    val chalk = look.espresso.ink
+    Row(Modifier.fillMaxWidth().testTag("forecast").background(slate, RoundedCornerShape((8 * look.world.round).dp)).padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+        for (h in hours) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "${h.hour}:00, ${h.temp}°, ${h.kind}" }) {
+            Text(h.hour, color = chalk.copy(alpha = 0.7f), fontFamily = look.world.ui, fontSize = 12.sp)
+            SkyGlyph(h.kind, h.day, chalk, Modifier.size(22.dp).padding(vertical = 1.dp))
+            Text("${h.temp}°", color = chalk, fontFamily = look.world.display, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        }
+    }
+}
+
+// the widgets' sky glyph (CremaWidgets.sky), drawn once a kind and tinted
+@Composable
+private fun SkyGlyph(kind: String, day: Boolean, tint: Color, m: Modifier) {
+    val ctx = LocalContext.current
+    val b = remember(kind, day) { CremaWidgets.sky(ctx, if (kind == "partly") "partly cloudy" else kind, day).asImageBitmap() }
+    Image(b, null, m, colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(tint))
+}
+
+// a gauge of the counter's kit: a level standing in a jar, its value and its name
+@Composable
+private fun Gauge(look: Look, p: Palette, name: String, level: Float, value: String, hot: Boolean, m: Modifier) =
+    Column(m.semantics(mergeDescendants = true) { contentDescription = "$name $value" }, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(36.dp, 44.dp).clip(RoundedCornerShape(bottomStart = 10.dp, bottomEnd = 10.dp, topStart = 3.dp, topEnd = 3.dp)).background(p.sunken), contentAlignment = Alignment.BottomCenter) {
+            Box(Modifier.fillMaxWidth().fillMaxHeight(level.coerceIn(0.02f, 1f)).background(if (hot) p["cherry"] else p["liquid"]))
+        }
+        Text(value, color = if (hot) p["cherry"] else p.ink, fontFamily = look.world.display, fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp))
+        Text(name, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
+    }
+
+private fun clock(sec: Long) = "%d:%02d".format(sec / 60, sec % 60)
+
+@Composable
+fun ControlCentre(look: Look, p: Palette, close: () -> Unit) {
+    val ctx = LocalContext.current
+    val r = (14 * look.world.round).dp
+    var report by remember { mutableStateOf(false) }
+    // read every two seconds while the sheet shows, as the laptop's gauges
+    val tick by produceState(0) { while (true) { delay(2000); value++ } }
+    val power = remember(tick) { Power.read(ctx) }
+    val gauges = remember(tick) { Triple(Gauges.memory(ctx), Gauges.heat(ctx), Gauges.storage(ctx)) }
+    val hours by produceState<List<Hour>?>(null) { value = withContext(Dispatchers.IO) { Forecast.next(ctx) } }
+    val brew = Brew.of(ctx)
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(brew.end) { while (brew.running()) { now = System.currentTimeMillis(); delay(1000) } ; now = System.currentTimeMillis() }
+    val asked = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {}
+    fun brewFor(min: Int, pomo: Boolean = false) {
+        if (ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+            runCatching { asked.launch(android.Manifest.permission.POST_NOTIFICATIONS) } // for the ticket at the end; the cup drains either way
+        Brew.start(ctx, min, pomo)
+    }
+    fun open(i: Intent) = runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { android.util.Log.w("crema-centre", "no page for ${i.action}", it) }
+    val title = @Composable { s: String -> Text(s, color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp)) }
+    Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(Modifier.fillMaxWidth().padding(12.dp).heightIn(max = 760.dp).background(p.surface, RoundedCornerShape(r)).verticalScroll(rememberScrollState()).padding(18.dp).testTag("centre")) {
+            if (report) { BatteryReport(look, p, power) { report = false }; return@Column }
+            // the clock and the mug, as the bar's two ends
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    FlapClock(look)
+                    Text(weekLine(Calendar.getInstance()), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                }
+                if (power != null) Column(Modifier.testTag("mug").clip(RoundedCornerShape(r)).clickable { report = true }.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Mug(power.level, p, 44.dp, alert = power.level < 0.15f && !power.charging)
+                    Text("${Math.round(power.level * 100)}%", color = if (power.level < 0.15f && !power.charging) p["cherry"] else p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            hours?.takeIf { it.isNotEmpty() }?.let { Spacer(Modifier.height(12.dp)); ForecastSlate(look, it) }
+            // the counter's gauges on their brass shelf
+            title("Gauges")
+            Row(Modifier.fillMaxWidth().testTag("gauges"), horizontalArrangement = Arrangement.SpaceEvenly) {
+                val (mem, heat, disk) = gauges
+                Gauge(look, p, "Memory", mem, "${Math.round(mem * 100)}%", mem > 0.9f, Modifier.weight(1f))
+                if (heat != null) Gauge(look, p, "Heat", heat, "${Math.round(heat * 100)}%", heat >= 0.85f, Modifier.weight(1f))
+                Gauge(look, p, "Storage", disk, "${Math.round(disk * 100)}%", disk > 0.9f, Modifier.weight(1f))
+            }
+            Box(Modifier.fillMaxWidth().height(3.dp).background(p["brass"], RoundedCornerShape(2.dp)))
+            // the bar cup: a brew drains it; a tap on a time starts one
+            title("Brew timer")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Mug(if (brew.running(now)) brew.level(now) else 1f, p, 40.dp, modifier = Modifier.testTag("bar-cup"))
+                Spacer(Modifier.width(12.dp))
+                if (brew.running(now)) {
+                    Column(Modifier.weight(1f)) {
+                        Text(clock(brew.left(now)), color = p.ink, fontFamily = look.world.display, fontSize = 24.sp, modifier = Modifier.testTag("brew-left"))
+                        Text(if (!brew.pomodoro) "${brew.minutes}-minute brew" else if (brew.resting) "Pomodoro · break" else "Pomodoro · work", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+                    }
+                    Chip(look, p, "Stop", "brew-stop") { Brew.stop(ctx) }
+                } else Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (m in listOf(5, 25, 50)) Chip(look, p, "$m min", "brew-$m") { brewFor(m) }
+                    Chip(look, p, "Pomodoro", "brew-pomodoro") { brewFor(25, pomo = true) }
+                }
+            }
+            title("Specials board")
+            MediaBoard(look, p)
+            title("Volume")
+            Volume(look, p)
+            title("Toggles")
+            Toggles(look, p, ::open)
+        }
+    }
+}
+
+@Composable
+private fun Chip(look: Look, p: Palette, text: String, tag: String, on: Boolean = false, onClick: () -> Unit) =
+    Text(text, color = if (on) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
+        modifier = Modifier.testTag(tag).heightIn(min = 40.dp).clip(RoundedCornerShape((10 * look.world.round).dp)).background(if (on) p.accent else p.sunken)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 12.dp))
+
+// the specials board (MediaBoard.qml): the cover, the track, its progress (drag along it to scrub) and the buttons
+@Composable
+private fun MediaBoard(look: Look, p: Palette) {
+    val ctx = LocalContext.current
+    val m = Media.now
+    if (!Media.allowed(ctx)) {
+        Text("Allow notification access to see what is playing", color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
+            modifier = Modifier.testTag("media-allow").fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(p.raised).clickable {
+                runCatching { ctx.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra(android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, android.content.ComponentName(ctx, Dots::class.java).flattenToString())) }
+            }.padding(14.dp))
+        return
+    }
+    if (m == null) { Text("Nothing playing", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.testTag("media-none")); return }
+    val t by produceState(android.os.SystemClock.elapsedRealtime(), m) { while (true) { value = android.os.SystemClock.elapsedRealtime(); delay(500) } }
+    val controls = m.controller.transportControls
+    Column(Modifier.fillMaxWidth().testTag("media").background(slate, RoundedCornerShape((8 * look.world.round).dp)).padding(12.dp)) {
+        val chalk = look.espresso.ink
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            m.art?.let { Image(remember(it) { it.asImageBitmap() }, null, Modifier.size(56.dp).clip(RoundedCornerShape(6.dp)), contentScale = ContentScale.Crop); Spacer(Modifier.width(12.dp)) }
+            Column(Modifier.weight(1f)) {
+                Text(m.title, color = chalk, fontFamily = look.world.display, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (m.artist.isNotEmpty()) Text(m.artist, color = chalk.copy(alpha = 0.7f), fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        if (m.duration > 0) {
+            var scrub by remember { mutableStateOf<Float?>(null) }
+            Slider(scrub ?: (m.now(t).toFloat() / m.duration), { scrub = it }, onValueChangeFinished = { scrub?.let { controls.seekTo((it * m.duration).toLong()) }; scrub = null },
+                modifier = Modifier.testTag("media-progress"), colors = SliderDefaults.colors(thumbColor = chalk, activeTrackColor = chalk, inactiveTrackColor = chalk.copy(alpha = 0.25f)))
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            for ((label, tag, act) in listOf(Triple("⏮", "media-prev") { controls.skipToPrevious() },
+                Triple(if (m.playing) "⏸" else "▶", "media-play") { if (m.playing) controls.pause() else controls.play() },
+                Triple("⏭", "media-next") { controls.skipToNext() }))
+                Text(label, color = chalk, fontSize = 24.sp, modifier = Modifier.testTag(tag).semantics { contentDescription = when (tag) { "media-prev" -> "Previous"; "media-next" -> "Next"; else -> if (m.playing) "Pause" else "Play" } }
+                    .clip(RoundedCornerShape(20.dp)).clickable { runCatching { act() } }.padding(horizontal = 16.dp, vertical = 6.dp))
+        }
+    }
+}
+
+// the volume sliders (AudioManager: no permission); a step the phone refuses (ring in Do not disturb) stays where it was
+@Composable
+private fun Volume(look: Look, p: Palette) {
+    val ctx = LocalContext.current
+    val audio = remember { ctx.getSystemService(AudioManager::class.java) }
+    var turn by remember { mutableIntStateOf(0) }
+    for ((name, stream) in listOf("Media" to AudioManager.STREAM_MUSIC, "Ring" to AudioManager.STREAM_RING, "Alarm" to AudioManager.STREAM_ALARM)) {
+        val max = audio.getStreamMaxVolume(stream).coerceAtLeast(1)
+        val v = remember(turn) { audio.getStreamVolume(stream) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(name, color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.width(64.dp))
+            Slider(v.toFloat(), { n -> runCatching { audio.setStreamVolume(stream, Math.round(n), 0) }; turn++ }, valueRange = 0f..max.toFloat(), steps = (max - 1).coerceAtLeast(0),
+                modifier = Modifier.weight(1f).testTag("volume-${name.lowercase()}"), colors = SliderDefaults.colors(thumbColor = p.accent, activeTrackColor = p.accent, inactiveTrackColor = p.sunken))
+        }
+    }
+}
+
+// the toggles an app may switch itself (the torch, vibrate), and Android's own panel or page for the rest
+@Composable
+private fun Toggles(look: Look, p: Palette, open: (Intent) -> Unit) {
+    val ctx = LocalContext.current
+    val cams = remember { ctx.getSystemService(android.hardware.camera2.CameraManager::class.java) }
+    val torchId = remember { runCatching { cams.cameraIdList.firstOrNull { cams.getCameraCharacteristics(it).get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true } }.getOrNull() }
+    var torch by remember { mutableStateOf(false) }
+    DisposableEffect(torchId) {
+        val cb = object : android.hardware.camera2.CameraManager.TorchCallback() { override fun onTorchModeChanged(id: String, on: Boolean) { if (id == torchId) torch = on } }
+        runCatching { cams.registerTorchCallback(cb, android.os.Handler(android.os.Looper.getMainLooper())) }
+        onDispose { runCatching { cams.unregisterTorchCallback(cb) } }
+    }
+    val audio = remember { ctx.getSystemService(AudioManager::class.java) }
+    var vibrate by remember { mutableStateOf(audio.ringerMode == AudioManager.RINGER_MODE_VIBRATE) }
+    val feel = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val items = listOfNotNull(
+        torchId?.let { Triple("Torch", torch) { runCatching { cams.setTorchMode(it, !torch) }; Haptics.toggle(feel, !torch) } },
+        Triple("Vibrate", vibrate) {
+            // normal ↔ vibrate only: silent belongs to Do not disturb, which needs its own access
+            runCatching { audio.ringerMode = if (vibrate) AudioManager.RINGER_MODE_NORMAL else AudioManager.RINGER_MODE_VIBRATE }
+            vibrate = audio.ringerMode == AudioManager.RINGER_MODE_VIBRATE; Haptics.toggle(feel, vibrate)
+        },
+        Triple("Internet", null) { open(Intent(android.provider.Settings.Panel.ACTION_INTERNET_CONNECTIVITY)) },
+        Triple("Bluetooth", null) { open(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)) },
+        Triple("NFC", null) { open(Intent(android.provider.Settings.Panel.ACTION_NFC)) },
+        Triple("Location", null) { open(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)) },
+        Triple("Battery saver", null) { open(Intent(android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS)) },
+        Triple("Do not disturb", null) { open(Intent(android.provider.Settings.ACTION_ZEN_MODE_PRIORITY_SETTINGS)) },
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (row in items.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for ((name, on, act) in row) Text(name + if (on == null) "  ›" else "", color = if (on == true) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
+                modifier = Modifier.weight(1f).testTag("toggle-${name.lowercase().replace(' ', '-')}").heightIn(min = 48.dp).clip(RoundedCornerShape((12 * look.world.round).dp))
+                    .background(if (on == true) p.accent else p.raised).clickable(onClick = act).wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 14.dp)
+                    .semantics { if (on != null) stateDescription = if (on) "On" else "Off" })
+            if (row.size == 1) Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+// the coffee level and the battery's report (BatteryReportPage.qml): the day's charge as coffee in a glass, time on the
+// charger along its foot, then what the battery says of itself
+@Composable
+private fun BatteryReport(look: Look, p: Palette, power: PowerNow?, back: () -> Unit) {
+    val ctx = LocalContext.current
+    androidx.activity.compose.BackHandler { back() }
+    Text("‹  Control centre", color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.testTag("report-back").clickable(onClick = back).padding(vertical = 8.dp))
+    Text("Coffee level", color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(top = 8.dp))
+    if (power == null) { Text("The battery doesn't say", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp); return }
+    val full = remember { Power.toFull(ctx) }
+    Text("${Math.round(power.level * 100)}%", color = p.ink, fontFamily = look.world.display, fontSize = 40.sp, modifier = Modifier.testTag("report-level"))
+    Text(when { power.level >= 1f && power.plugged -> "Full"; power.charging -> full?.let { "${mins(it / 1000)} to full" } ?: "Charging"; else -> "On battery" },
+        color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+    val now = System.currentTimeMillis() / 1000
+    val pts = remember { Power.history(ctx).filter { it.first > now - 86400 } + Triple(now, Math.round(power.level * 100), power.charging) }
+    val liquid = p["liquid"]; val accent = p.accent; val sunken = p.sunken
+    Canvas(Modifier.fillMaxWidth().height(128.dp).padding(vertical = 12.dp).testTag("charge-glass")) {
+        drawRoundRect(sunken, cornerRadius = CornerRadius(12.dp.toPx()))
+        if (pts.size < 2) return@Canvas
+        fun x(t: Long) = ((t - (now - 86400)).toFloat() / 86400 * size.width).coerceIn(0f, size.width)
+        fun y(v: Int) = size.height - v / 100f * (size.height - 6.dp.toPx())
+        val line = Path().apply { pts.forEachIndexed { i, q -> if (i == 0) moveTo(x(q.first), y(q.second)) else lineTo(x(q.first), y(q.second)) } }
+        val fill = Path().apply { addPath(line); lineTo(x(pts.last().first), size.height); lineTo(x(pts.first().first), size.height); close() }
+        drawPath(fill, liquid.copy(alpha = 0.55f)); drawPath(line, liquid, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        pts.zipWithNext().filter { it.first.third }.forEach { (a, b) -> drawRect(accent, Offset(x(a.first), size.height - 4.dp.toPx()), Size((x(b.first) - x(a.first)).coerceAtLeast(2f), 4.dp.toPx())) }
+    }
+    Text("The last 24 hours, while crema ran; the charger along the foot", color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp)
+    val rows = listOfNotNull(
+        "Health" to Power.healthWord(power.health),
+        if (power.cycles >= 0) "Charge cycles" to "${power.cycles}" else null,
+        "Temperature" to "%.1f °C".format(power.tempC),
+        "Voltage" to "%.2f V".format(power.volts),
+        Power.current(ctx)?.let { "Current" to (if (it > 0) "+$it mA" else "$it mA") },
+    )
+    Spacer(Modifier.height(12.dp))
+    for ((k, v) in rows) Row(Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("report-$k")) {
+        Text(k, color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.weight(1f))
+        Text(v, color = p.ink, fontFamily = look.world.display, fontSize = 15.sp)
+    }
+}
+
+// Weather on the glass (WeatherGlass.qml), over the glance: beads of water while it rains, rime in the corners while it
+// snows, a haze for fog, and a storm's beads with now and then a flash. It never takes a touch
+@Composable
+fun WeatherGlass(look: Look, p: Palette, modifier: Modifier) {
+    val ctx = LocalContext.current
+    val kind = Sky.kind ?: return
+    if (kind !in listOf("drizzle", "rain", "storm", "snow", "fog")) return
+    val flash = remember { Animatable(0f) }
+    if (kind == "storm" && !Calm.still(ctx)) LaunchedEffect(Unit) {
+        val rnd = java.util.Random()
+        while (true) { delay(6000L + rnd.nextInt(8000)); flash.snapTo(0.35f); flash.animateTo(0f, tween(500)) }
+    }
+    val drops = remember(kind) { scatter(if (kind == "drizzle") 22 else 36) }
+    val rime = remember { scatter(48) }
+    Canvas(modifier.testTag("weather-glass").semantics { contentDescription = "weather: $kind" }) {
+        val ink = p.ink
+        when (kind) {
+            "snow" -> for ((a, b, c) in rime) {
+                val reach = Math.pow(a.toDouble(), 2.2).toFloat() * minOf(size.width / 2, 60.dp.toPx())
+                val right = c > 0.5f; val low = b > 0.5f
+                val rr = (if (c > 0.85f) 2f else 1.5f).dp.toPx() / 2
+                val x = if (right) size.width - 3.dp.toPx() - reach else 3.dp.toPx() + reach
+                val y = (if (low) size.height - 3.dp.toPx() else 3.dp.toPx()) + (if (low) -1 else 1) * Math.pow(((b * 2) % 1).toDouble(), 1.6).toFloat() * 10.dp.toPx() * (1 - reach / 60.dp.toPx())
+                drawCircle(Color.White.copy(alpha = (0.95f - reach / 150.dp.toPx()).coerceIn(0f, 1f)), rr, Offset(x, y))
+            }
+            "fog" -> drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.05f), Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.12f))))
+            else -> for ((a, b, c) in drops) {
+                val w = (3 + c * 3).dp.toPx(); val h = w * 1.25f
+                val x = a * (size.width - w); val y = 4.dp.toPx() + b * (size.height - h - 8.dp.toPx())
+                drawOval(ink.copy(alpha = 0.12f), Offset(x, y), Size(w, h))
+                drawOval(ink.copy(alpha = 0.16f), Offset(x, y), Size(w, h), style = Stroke(1.dp.toPx()))
+                drawCircle(Color.White.copy(alpha = 0.7f), (w / 6).coerceAtLeast(0.5f), Offset(x + w / 3, y + w / 3))
+            }
+        }
+        if (flash.value > 0f) drawRect(Color.White.copy(alpha = flash.value))
+    }
+}
+
+// [x, y, size] in 0…1, the same every time (WeatherGlass.qml's scatter), so the beads stay put
+internal fun scatter(n: Int, seed: Int = 1): List<Triple<Float, Float, Float>> {
+    var s = seed * 7919L
+    fun rnd(): Float { s = s * 16807 % 2147483647; return s / 2147483647f }
+    return List(n) { Triple(rnd(), rnd(), rnd()) }
+}
+
+// The live cup, under the glance: the one thing going on now. A brew outranks the music; a tap opens the control centre
+@Composable
+fun LiveCup(look: Look, p: Palette, open: () -> Unit) {
+    val ctx = LocalContext.current
+    val brew = Brew.of(ctx)
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(brew.end) { while (brew.running()) { now = System.currentTimeMillis(); delay(1000) }; now = System.currentTimeMillis() }
+    val m = Media.now
+    val text = when { brew.running(now) -> "Brewing · ${clock(brew.left(now))}"; m != null && m.playing -> "♪ ${m.title}"; else -> return }
+    Row(Modifier.padding(top = 8.dp).testTag("live-cup").clip(RoundedCornerShape(50)).background(p.glass).clickable(onClick = open).padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Mug(if (brew.running(now)) brew.level(now) else 0.7f, p, 20.dp)
+        Spacer(Modifier.width(8.dp))
+        Text(text, color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 240.dp))
+    }
+}
+
+// The charger splash, over home: plugging in pours the mug full from empty with three drops jumping out, and a soft
+// chime (the taps sound group). It also notes the charge for the coffee level and keeps the specials board's music
+// followed, while home lives. It never takes a touch
+@Composable
+fun ChargerSplash(look: Look, p: Palette) {
+    val ctx = LocalContext.current
+    var splash by remember { mutableIntStateOf(0) }
+    var level by remember { mutableStateOf(0f) }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(owner) { owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { Media.start(ctx) } } // access may have come since
+    DisposableEffect(Unit) {
+        val r = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) {
+                runCatching {
+                    if (i.action == Intent.ACTION_POWER_CONNECTED) { level = Power.read(c)?.level ?: 1f; splash++; Sounds.play(c, "plug") }
+                    else Power.of(i)?.let { Power.note(c, it) }
+                }.onFailure { android.util.Log.w("crema-power", "battery", it) }
+            }
+        }
+        runCatching { ctx.registerReceiver(r, IntentFilter().apply { addAction(Intent.ACTION_POWER_CONNECTED); addAction(Intent.ACTION_BATTERY_CHANGED) }, Context.RECEIVER_NOT_EXPORTED) }
+        onDispose { runCatching { ctx.unregisterReceiver(r) } }
+    }
+    if (splash == 0) return
+    val fill = remember(splash) { Animatable(0f) }
+    val shown = remember(splash) { Animatable(1f) }
+    LaunchedEffect(splash) {
+        launch { fill.animateTo(1f, tween(600, easing = LinearOutSlowInEasing)) }
+        delay(1600); shown.animateTo(0f, tween(400, easing = FastOutLinearInEasing))
+    }
+    if (shown.value <= 0f) return
+    Box(Modifier.fillMaxSize().alpha(shown.value), contentAlignment = Alignment.Center) {
+        Column(Modifier.testTag("charger-splash").background(p.glass, RoundedCornerShape((20 * look.world.round).dp)).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box {
+                Mug(level * fill.value, p, 96.dp)
+                // three drops jump out of the mouth as the pour lands
+                val f = fill.value
+                for (i in 0..2) if (f in 0.2f..0.99f) {
+                    val q = (f - 0.2f) / 0.8f; val up = (if (i == 1) 9f else 6f) * (1 - (2 * q - 1) * (2 * q - 1))
+                    Box(Modifier.offset(x = (42 + (i - 1) * 16 * q).dp, y = (26 - up * 4).dp).size(10.dp).alpha(1 - q).background(p["liquid"], RoundedCornerShape(50)))
+                }
+            }
+            Text("Charging · ${Math.round(level * 100)}%", color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
+        }
+    }
+}

@@ -74,20 +74,20 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Bulk uninstall, app size, install date, app info (Home settings → Apps → Uninstall apps: one system dialog at a time, sizes with usage access; App info from an app's menu). An uninstalled app leaves page 1, folders, the dock and the app pages
 
 ## 5. crema: bar, glance and system
-- [ ] Mug battery, pressure gauge (memory, processor, storage), charger splash, battery and charging report
-- [ ] Specials board: media title, cover, progress and controls (P: notification access)
-- [ ] Split-flap clock, forecast board, weather on the glass (rain, snow, fog, storm)
-- [ ] Brew timer, bar cup, live cup
+- [x] Mug battery, pressure gauge (memory, processor, storage), charger splash, battery and charging report (home's long-press → Control centre: the mug from the sticky battery broadcast, a tap opens Coffee level: the last 24 h as coffee in a glass, noted while crema runs, health, cycles, heat, voltage, current, time to full; gauges for memory, heat and storage: the processor's load is closed to apps since Android 8, so Android's thermal headroom stands for it; plugging in pours the mug on home. `CentreTest.theControlCentreShowsTheBarAndTheCoffeeLevel`, `CentreTest.pluggingInSplashes`, `BarTest`)
+- [x] Specials board: media title, cover, progress and controls (P: notification access) (in the control centre, through the dots' access; drag the progress to scrub; asks for the access when it is missing. `CentreTest.theControlCentreShowsTheBarAndTheCoffeeLevel`; with music playing: by hand)
+- [x] Split-flap clock, forecast board, weather on the glass (rain, snow, fog, storm) (the clock and the next six hours' slate head the control centre, the week and day under it; beads, rime, haze and a storm's flashes over the glance from the glance's own weather; the board's hours from the same Open-Meteo, asked as the centre opens. `CentreTest.rainAndSnowSitOnTheGlance`, `BarTest.theForecastBoardShowsTheNextSixHours`)
+- [x] Brew timer, bar cup, live cup (the bar cup in the control centre: 5, 25, 50 minutes or Pomodoro, draining as it runs, a ticket at the end by an inexact alarm: an exact one needs a new permission; the live cup under the glance shows the brew, else the music playing, and opens the centre. The laptop's live cup modes (sharing, rebuilding) have no phone twin. `CentreTest.aBrewDrainsTheCupAndShowsInTheLiveCup`, `BarTest.aBrewEndsAsTheLaptopsDoes`)
 - [ ] Commute (BVG), Mensa menu, calendar page, coffee level
 - [x] Screen time (P: usage access) (Home settings → Apps → Screen time: today's total, the week as cups, today's apps; from Android's usage events, nothing kept)
 - [x] Night light: Home settings → Screen → Night light opens Android's own page and schedule; crema sets nothing (the user's choice; the laptop runs its own 21:00–07:00)
 - [x] Wallpaper follows the day: a wash on home, as the laptop's, off unless turned on
 - [x] Battery-saving rest: the moving wallpaper holds its still on battery saver and under 20 % (LiveWall)
-- [ ] crema's volume and brightness sheet inside home (P for brightness), quick toggles that Android lets apps change, panels for the rest
+- [x] crema's volume and brightness sheet inside home (P for brightness), quick toggles that Android lets apps change, panels for the rest (control centre: media, ring and alarm volume; the torch and vibrate switch here; Internet and NFC open Android's panels; Bluetooth, location, battery saver and Do not disturb their pages. Brightness not built: it needs WRITE_SETTINGS, a new permission. `CentreTest.theControlCentreShowsTheBarAndTheCoffeeLevel`)
 - [ ] Order tickets: notifications inside home, stubs, reply, clear, do not disturb (P)
 - [x] Widgets from crema: cat, clock, weather, glance
-- [ ] A music widget
-- [ ] Quick-settings tile (built; declared and bound: CremaWidgetsTest.theTileIsBound; its tap not tested)
+- [x] A music widget (Specials board widget: cover, track, artist, progress at the last change, back, play and next, in the look; `CremaWidgetsTest` draws it in every look)
+- [x] Quick-settings tile (built; declared and bound: CremaWidgetsTest.theTileIsBound; its tap: `AnswerTest.theQuickSettingsTileOpensTheLooks`, already there)
 
 ## 6. crema: launcher signs
 - [x] Sums, unit conversions, time zones, dates (AnswerTest)

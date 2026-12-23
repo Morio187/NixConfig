@@ -129,6 +129,14 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/crema_widget_glance" />
         </receiver>
+        <receiver android:name=".MusicWidget" android:label="@string/widget_music" android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/crema_widget_music" />
+        </receiver>
+        <!-- the brew timer's end: an alarm crema set itself (Bar.kt) -->
+        <receiver android:name=".BrewDone" android:exported="false" />
         <activity android:name=".ConfirmWidgetPin" android:exported="true" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar"><intent-filter><action android:name="android.content.pm.action.CONFIRM_PIN_APPWIDGET" /></intent-filter></activity>
         <!-- double tap to sleep: only the system can bind it; it reads nothing, it only locks (Sleep.kt) -->
         <service

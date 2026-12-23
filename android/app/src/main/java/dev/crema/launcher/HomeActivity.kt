@@ -249,6 +249,7 @@ fun Home(apps: LauncherApps) {
     var napkin by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var spike by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var pad by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var centre by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) } // the control centre (Centre.kt)
     var club by remember { mutableStateOf<ClubView?>(null) } // the laptop's club, from the synced doc; null until it has synced
     LaunchedEffect(Unit) { club = ClubView.of(ctx) }
     // the sync: on every return to home, and while it shows whenever the server says the laptop wrote, the phone pulls
@@ -540,13 +541,13 @@ fun Home(apps: LauncherApps) {
     val pressedBefore = remember { homePressed.intValue } // a recreate is no new press
     suspend fun closeAll() {
         drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; homeMenu = false
-        settings = false; pairing = false; clubOpen = false; placeOpen = false; napkin = false; spike = false; pad = false; editingWidget = null; wallSheet = false
+        settings = false; pairing = false; clubOpen = false; placeOpen = false; napkin = false; spike = false; pad = false; centre = false; editingWidget = null; wallSheet = false
     }
     LaunchedEffect(homePressed.intValue) { if (homePressed.intValue != pressedBefore) today = false } // and on to page 1, as from the Pixel's feed
     LaunchedEffect(looksAsked.value) { if (looksAsked.value) { closeAll(); picker = true; looksAsked.value = false } }
     LaunchedEffect(homePressed.intValue) {
         if (homePressed.intValue == pressedBefore) return@LaunchedEffect
-        if (drawer.open || picker || widgetPicker || openFolder != null || homeMenu || settings || pairing || clubOpen || placeOpen || napkin || spike || pad || editingWidget != null || wallSheet) {
+        if (drawer.open || picker || widgetPicker || openFolder != null || homeMenu || settings || pairing || clubOpen || placeOpen || napkin || spike || pad || centre || editingWidget != null || wallSheet) {
             closeAll()
         }
         else if (homeAgain) firstPage++
@@ -683,7 +684,8 @@ fun Home(apps: LauncherApps) {
             androidx.compose.foundation.pager.HorizontalPager(pager, modifier = Modifier.weight(1f).testTag("pager").nestedScroll(todayPull).keyPart(keyParts, 0), beyondViewportPageCount = pageCount) { page ->
                 if (page == 0) Column(Modifier.fillMaxSize()) {
                     val still = { !pager.isScrollInProgress && drawer.progress == 0f }
-                    Box(Modifier.panel(0, still)) { Glance(look, pal(0), radius) }
+                    Box(Modifier.panel(0, still)) { Glance(look, pal(0), radius); WeatherGlass(look, pal(0), Modifier.matchParentSize()) }
+                    LiveCup(look, pal(0)) { centre = true }
                     val entries = pins.filter { Folder.of(it) != null || app(it) != null || it in shortcuts }
                     // everything below the glance takes a drop at the end of the row, empty or not
                     Spacer(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { drag.targets["grid:${entries.size}"] = it.boundsInWindow() })
@@ -880,6 +882,7 @@ fun Home(apps: LauncherApps) {
                 "Napkin" to { napkin = true },
                 "Order pad" to { pad = true },
                 "To-dos" to { spike = true },
+                "Control centre" to { centre = true },
                 "Home settings" to { settings = true }, // pairing, dots, rotation and the rest live there, as on the Pixel
             )) androidx.compose.material3.DropdownMenuItem(text = { Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { homeMenu = false; act() })
         }
@@ -892,6 +895,8 @@ fun Home(apps: LauncherApps) {
         if (napkin) Napkin(look, p) { napkin = false }
         if (spike) Spike(look, p) { spike = false }
         if (pad) Pad(look, p) { pad = false }
+        if (centre) ControlCentre(look, p) { centre = false }
+        ChargerSplash(look, p)
         // the cat's place zooms out of the cat's corner, as the laptop's does out of the bar cat's
         AnimatedVisibility(placeOpen, enter = androidx.compose.animation.scaleIn(tween(280), 0.08f, androidx.compose.ui.graphics.TransformOrigin(0.85f, 0.86f)) + fadeIn(tween(280)),
             exit = androidx.compose.animation.scaleOut(tween(200), 0.08f, androidx.compose.ui.graphics.TransformOrigin(0.85f, 0.86f)) + fadeOut(tween(200))) {

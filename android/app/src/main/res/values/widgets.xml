@@ -9,6 +9,8 @@
     <string name="widget_weather_about">The sky now, from the glance</string>
     <string name="widget_glance">Glance</string>
     <string name="widget_glance_about">The date, the weather and your next event</string>
+    <string name="widget_music">Specials board</string>
+    <string name="widget_music_about">What is playing, with back, play and next</string>
 
     <!-- the clock's faces: TextClock ticks by itself (no loop), but a widget can't load the look's own font, so each
          look shows the system face nearest its own (CremaWidgets.systemFace); one of each pair is shown -->

@@ -23,6 +23,10 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Pick a look whose wallpaper recolours the system, then open the picker again | the system recreates home; the picker still opens (`pickerWorksAfterAWallpaperRecolour`, run alone with one retry: the harness can hang on the recreate) | pass | — |
 | Pick a look with phone colours on (granted), then switch them off | Android's theme setting gets the look's seed and style, other keys kept; off puts the user's value back (`phoneColoursFollowTheLookAndGoBack`, run alone with one retry) | pass | — (needs the user's grant) |
 | Pick every look once | the look applies and is saved, no crash (`everyLookPicks`) | pass | — |
+| Home long-press → Control centre: tap the mug, back, back | the clock, the gauges, the bar cup, volume and the toggles; the mug opens Coffee level; the first back returns to the centre, the second puts it away (`theControlCentreShowsTheBarAndTheCoffeeLevel`) | — | — |
+| Control centre → 5 min; back; tap the live cup; Stop | the cup drains and the time runs; under the glance the live cup shows the brew; its tap opens the centre; Stop ends it (`aBrewDrainsTheCupAndShowsInTheLiveCup`) | — | — |
+| Control centre: drag a volume slider; tap Torch, Vibrate; tap Internet, NFC, Bluetooth | the stream's volume follows; the torch and the ringer switch; Android's panel or page opens over home | — | — |
+| Control centre → specials board, music playing: back, play, next; drag the progress | the player follows; the drag scrubs | — | — |
 
 ## Home
 
@@ -50,6 +54,8 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | crema in a right-to-left language: swipe right, left, then left past page 1; carry an app to the left edge | the next page comes from the left; back on page 1 a further pull opens Today from the right; the left edge turns to the next page (`rightToLeftTurnsThePagesTheOtherWay`; failed before by reading: the edge turned the wrong way) | — | — |
 | Rotation allowed, the phone sideways | the dock shows, the pages turn, the drawer opens (`sidewaysHomeStillWorks`) | — | — |
 | A hardware keyboard on home (search bar on): arrows, Tab, Right in the dock, Menu, Back, Shift+F10, Back, Tab, Enter | the arrows bring a ring (accent, an ink edge inside) onto a tile and move it; Tab goes from the pages to the dock, then the search bar, then the pages; Menu and Shift+F10 show the app's menu as a hold does; Enter on the search bar opens the drawer's search (`keysMoveARingOpenAndShowTheMenu`, keys through the instrumentation) | — | Enter on a tile opens the app: by hand |
+| Plug the charger in on home | the mug pours full with three drops and the charge, then goes by itself; nothing under it stops taking touches (`pluggingInSplashes`) | — | — |
+| Rain, snow, fog, storm in the glance's weather | beads, rime in the corners, a haze, beads and a flash now and then on the glance; none when clear (`rainAndSnowSitOnTheGlance`) | — | — |
 
 ## Pairing
 
