@@ -24,10 +24,10 @@ for (const x of S.accessories) {
 const lk=S.look("house");
 a.strictEqual(S.dress(lk,{}),lk);
 const d=S.dress(lk,{head:{id:"crown"},neck:{id:"scarf",c:"#2e4a7a"},face:{id:"nope"},back:{id:"dragonwings"},paw:{id:"wand"}});
-a.strictEqual(d.marks.top.length,lk.marks.top.length+2+3);
-a.strictEqual(d.marks.body.length,lk.marks.body.length+2);
+a.strictEqual(d.marks.top.length,lk.marks.top.length+2+3+3); // the scarf is wound round the neck, in the head's space
+a.strictEqual(d.marks.body.length,lk.marks.body.length);
 a.strictEqual(d.marks.back.length,lk.marks.back.length+2);
-a.strictEqual(d.marks.body.at(-2).f,"#2e4a7a");
+a.ok(d.marks.top.some(m=>m.f==="#2e4a7a"));
 a.deepStrictEqual(d.moves.slice(-3),["breathes fire","crowns itself","casts a spell"]); // back, neck, face, head, paw
 a.strictEqual(lk.marks.top.length,S.look("house").marks.top.length); // not mutated
 a.strictEqual(lk.moves.length,S.look("house").moves.length);
