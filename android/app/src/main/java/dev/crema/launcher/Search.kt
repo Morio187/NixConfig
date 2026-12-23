@@ -140,6 +140,21 @@ object Search {
     private fun storeSearch(q: String) = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://search?q=" + android.net.Uri.encode(q) + "&c=apps")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     fun store(ctx: Context): String? = ctx.packageManager.resolveActivity(storeSearch("x"), 0)?.activityInfo?.packageName?.takeIf { it != "android" } // "android": the chooser, more than one store
     fun storeSearch(ctx: Context, q: String, pkg: String) = tryOpen(ctx, "No app store") { ctx.startActivity(storeSearch(q).setPackage(pkg)) }
+    // the search field's Voice and Lens buttons, each opening the installed app that does it (as the Pixel's drawer);
+    // no button where nothing answers. Lens: the Google app's own link, as other launchers open it
+    private const val GOOGLE = "com.google.android.googlequicksearchbox"
+    // the Google app's voice search where it has one, as the Pixel's mic; else any (the Pixel 2026-12-23: Google and Alexa both answer, a chooser)
+    private fun voiceIntent(ctx: Context): Intent {
+        val any = Intent(android.speech.RecognizerIntent.ACTION_WEB_SEARCH).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val google = Intent(any).setPackage(GOOGLE)
+        return if (ctx.packageManager.resolveActivity(google, 0) != null) google else any
+    }
+    private val lensIntent get() = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("googleapp://lens")).setPackage(GOOGLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    fun canVoice(ctx: Context) = ctx.packageManager.resolveActivity(voiceIntent(ctx), 0) != null
+    fun canLens(ctx: Context) = ctx.packageManager.resolveActivity(lensIntent, 0) != null // on the Pixel: the Google app's LensDeeplink
+    fun voice(ctx: Context) = tryOpen(ctx, "Voice search isn't available") { ctx.startActivity(voiceIntent(ctx)) }
+    fun lens(ctx: Context) = tryOpen(ctx, "Lens isn't available") { ctx.startActivity(lensIntent) }
+
     fun web(ctx: Context, q: String) {
         tryOpen(ctx, "No app can search the web") { ctx.startActivity(Intent(Intent.ACTION_WEB_SEARCH).putExtra(android.app.SearchManager.QUERY, q).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
@@ -239,6 +254,22 @@ private fun Bubble(ink: Color) = Canvas(Modifier.size(20.dp)) {
     val w = size.width; val st = Stroke(1.6.dp.toPx())
     drawRoundRect(ink, Offset(w * 0.08f, w * 0.12f), Size(w * 0.84f, w * 0.6f), androidx.compose.ui.geometry.CornerRadius(w * 0.18f), style = st)
     drawLine(ink, Offset(w * 0.3f, w * 0.72f), Offset(w * 0.22f, w * 0.92f), st.width)
+}
+
+// a microphone and a lens, in the look's ink, for the search field's Voice and Lens buttons
+@Composable
+fun MicMark(ink: Color) = Canvas(Modifier.size(20.dp)) {
+    val w = size.width; val st = Stroke(1.6.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+    drawRoundRect(ink, Offset(w * 0.36f, w * 0.05f), Size(w * 0.28f, w * 0.5f), androidx.compose.ui.geometry.CornerRadius(w * 0.14f))
+    drawArc(ink, 0f, 180f, false, Offset(w * 0.22f, w * 0.22f), Size(w * 0.56f, w * 0.5f), style = st)
+    drawLine(ink, Offset(w / 2, w * 0.72f), Offset(w / 2, w * 0.92f), st.width, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+}
+@Composable
+fun LensMark(ink: Color) = Canvas(Modifier.size(20.dp)) {
+    val w = size.width; val st = Stroke(1.6.dp.toPx())
+    drawRoundRect(ink, Offset(w * 0.08f, w * 0.08f), Size(w * 0.84f, w * 0.84f), androidx.compose.ui.geometry.CornerRadius(w * 0.26f), style = st)
+    drawCircle(ink, w * 0.17f, center, style = st)
+    drawCircle(ink, w * 0.06f, Offset(w * 0.72f, w * 0.72f))
 }
 
 @Composable

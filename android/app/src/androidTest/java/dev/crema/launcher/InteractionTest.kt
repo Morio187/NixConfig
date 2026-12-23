@@ -630,6 +630,22 @@ class InteractionTest {
         shot("search")
     }
 
+    // Voice and Lens in the empty search field, each only where an installed app answers; typing puts them away.
+    // Not tapped: the Google app's own screens (a microphone prompt) are not crema's to drive
+    @Test fun voiceAndLensSitInTheEmptySearch() {
+        openDrawer()
+        for ((tag, say, can) in listOf(Triple("search-voice", "Voice search", Search.canVoice(ctx)), Triple("search-lens", "Search with Lens", Search.canLens(ctx))))
+            if (can) node(tag).assert(hasContentDescription(say)) else assertEquals(0, rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().size)
+        for (tag in listOf("search-voice", "search-lens")) if (rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty())
+            node(tag).assertHeightIsEqualTo(44.dp).assertWidthIsEqualTo(44.dp) // the touch size of Call and Message
+        val tall = node("drawer-search").fetchSemanticsNode().size.height
+        shot("search-voice-lens")
+        node("drawer-search").performTextInput("ma")
+        rule.waitForIdle()
+        assertEquals("the field keeps its height as they go", tall, node("drawer-search").fetchSemanticsNode().size.height)
+        assertEquals(0, rule.onAllNodesWithTag("search-voice", true).fetchSemanticsNodes().size + rule.onAllNodesWithTag("search-lens", true).fetchSemanticsNodes().size)
+    }
+
     @Test fun searchKeyOpensTheTopApp() {
         openDrawer()
         node("drawer-search").performTextInput("settin")

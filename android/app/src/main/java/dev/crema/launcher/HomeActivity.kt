@@ -963,6 +963,8 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     LaunchedEffect(motion.open) { if (motion.open) { DrawerSort.opened(ctx); recents = Search.recents(ctx); Search.opened = false } } // new-app dots: since the last opening
     // home left with a search typed after it opened something (an app, a contact, a page, the web): it joins the recent searches
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { Search.keep(ctx, q); Search.opened = false; keyboard?.hide(); focus.clearFocus(); q = ""; motion.shut() }
+    val voice = remember { Search.canVoice(ctx) }
+    val lens = remember { Search.canLens(ctx) }
     val store = remember { Search.store(ctx) } // the app store's package, looked up once a drawer, not each key
     val read by androidx.compose.runtime.produceState(emptyList<android.content.pm.ShortcutInfo>(), motion.open) {
         if (motion.open) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Search.shortcuts(ctx) } // anew each opening, off the main thread
@@ -995,8 +997,18 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             cursorBrush = SolidColor(p.accent),
             modifier = Modifier.fillMaxWidth().testTag("drawer-search")
                 // closing, it takes no focus: out of touch mode (a key pressed) clearFocus() hands focus to the first field, this one, and its keyboard stayed over home
-                .focusProperties { canFocus = !motion.closing }.focusRequester(searchFocus).onFocusChanged { searching = it.isFocused }.background(p.sunken, RoundedCornerShape(radius)).padding(14.dp),
-            decorationBox = { inner -> if (q.isEmpty()) Text(look.world.word("search", "Search apps"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 18.sp); inner() },
+                .focusProperties { canFocus = !motion.closing }.focusRequester(searchFocus).onFocusChanged { searching = it.isFocused }.background(p.sunken, RoundedCornerShape(radius)).padding(horizontal = 14.dp, vertical = 4.dp),
+            decorationBox = { inner ->
+                // 44 dp tall, buttons or not: with 4 dp above and below the field keeps its old height (14 dp each side of an 18 sp line)
+                Row(Modifier.heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { if (q.isEmpty()) Text(look.world.word("search", "Search apps"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 18.sp); inner() }
+                    // Voice and Lens, as on the Pixel, while nothing is typed; each only where an installed app does it
+                    if (q.isEmpty()) for ((tag, say, can) in listOf(Triple("search-voice", "Voice search", voice), Triple("search-lens", "Search with Lens", lens))) if (can)
+                        Box(Modifier.size(44.dp).testTag(tag).clip(androidx.compose.foundation.shape.CircleShape)
+                            .clickable(role = androidx.compose.ui.semantics.Role.Button) { if (tag == "search-voice") Search.voice(ctx) else Search.lens(ctx) }
+                            .semantics { contentDescription = say }, contentAlignment = Alignment.Center) { if (tag == "search-voice") MicMark(p.inkSoft) else LensMark(p.inkSoft) }
+                }
+            },
         )
         Spacer(Modifier.height(16.dp))
         // the recent searches, a tap types one again; Clear forgets them all
