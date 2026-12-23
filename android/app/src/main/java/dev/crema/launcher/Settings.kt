@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -198,16 +199,26 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
     val header = @Composable { s: String -> Text(s, color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 8.dp)) }
     // row i of a group of n: the group is one rounded container, its rows split by hairlines; nav rows end in a chevron
     @Composable fun row(label: String, sub: String? = null, tag: String = "", i: Int = 0, n: Int = 1, nav: Boolean = false,
-                        onClick: (() -> Unit)? = null, lead: (@Composable () -> Unit)? = null, end: @Composable () -> Unit = {}) {
+                        onClick: (() -> Unit)? = null, lead: (@Composable () -> Unit)? = null,
+                        checked: Boolean? = null, switchTag: String = "", onCheck: (Boolean) -> Unit = {}, end: @Composable () -> Unit = {}) {
         val seg = RoundedCornerShape(topStart = if (i == 0) r else 0.dp, topEnd = if (i == 0) r else 0.dp,
             bottomStart = if (i == n - 1) r else 0.dp, bottomEnd = if (i == n - 1) r else 0.dp)
-        Column(Modifier.fillMaxWidth().testTag(tag).clip(seg).background(p.raised).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)) {
+        // a switch row switches from anywhere on it, as Android's settings do, and reads as one switch; a row that also opens
+        // something (onClick) keeps its tap for that and its switch for itself
+        val whole = when {
+            checked != null && onClick == null -> Modifier.toggleable(checked, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onCheck)
+            onClick != null -> Modifier.clickable(onClick = onClick)
+            else -> Modifier
+        }
+        // one control, one name: a switch row without its own tag answers to its switch's
+        Column(Modifier.fillMaxWidth().testTag(if (tag.isEmpty() && checked != null) switchTag else tag).clip(seg).background(p.raised).then(whole)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (lead != null) { lead(); Spacer(Modifier.width(16.dp)) }
                 Column(Modifier.weight(1f)) {
                     Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (sub != null) Text(sub, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
                 }
+                if (checked != null) Switch(checked, if (onClick == null) null else onCheck, colors = switchColors(p), modifier = if (tag.isEmpty()) Modifier else Modifier.testTag(switchTag))
                 end()
                 if (nav) Text("›", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 24.sp, modifier = Modifier.padding(start = 12.dp))
             }
@@ -238,9 +249,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                     Box(Modifier.size(36.dp).background(p.sunken, RoundedCornerShape((10 * look.world.round).dp)), contentAlignment = Alignment.Center) {
                         glyph(a)?.let { Image(it, contentDescription = null, modifier = Modifier.size(22.dp), colorFilter = ColorFilter.tint(p.ink)) }
                     }
-                }) {
-                    Switch(k in hidden, { Haptics.toggle(feel, it); onHidden(if (it) hidden + k else hidden - k) }, colors = switchColors)
-                }
+                }, checked = k in hidden, onCheck = { Haptics.toggle(feel, it); onHidden(if (it) hidden + k else hidden - k) })
             }
             return@LazyColumn
         }
@@ -364,24 +373,15 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         }
         item {
             var rotate by remember { mutableStateOf(HomePrefs.rotates(ctx)) }
-            row("Allow home screen rotation", "Home turns with the phone", i = 1, n = 5) {
-                Switch(rotate, { rotate = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("rotate", it).commit(); onRotate() },
-                    colors = switchColors, modifier = Modifier.testTag("rotate"))
-            }
+            row("Allow home screen rotation", "Home turns with the phone", i = 1, n = 5, checked = rotate, switchTag = "rotate", onCheck = { rotate = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("rotate", it).commit(); onRotate() })
         }
         item {
             var locked by remember { mutableStateOf(HomePrefs.locked(ctx)) }
-            row("Lock home screen layout", "Apps and widgets can't be dragged; a hold still shows the menu", i = 2, n = 5) {
-                Switch(locked, { locked = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("locked", it).commit() },
-                    colors = switchColors, modifier = Modifier.testTag("lock-layout"))
-            }
+            row("Lock home screen layout", "Apps and widgets can't be dragged; a hold still shows the menu", i = 2, n = 5, checked = locked, switchTag = "lock-layout", onCheck = { locked = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("locked", it).commit() })
         }
         item {
             var addNew by remember { mutableStateOf(HomePrefs.addsNew(ctx)) }
-            row("Add new apps to home", "A new install goes on the last app page", i = 3, n = 5) {
-                Switch(addNew, { addNew = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("addNew", it).commit() },
-                    colors = switchColors, modifier = Modifier.testTag("add-new-apps"))
-            }
+            row("Add new apps to home", "A new install goes on the last app page", i = 3, n = 5, checked = addNew, switchTag = "add-new-apps", onCheck = { addNew = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("addNew", it).commit() })
         }
         item { row("App pages", "Order, add or delete them", tag = "app-pages", i = 4, n = 5, nav = true, onClick = { pagesList = true }) }
         item { header("Gestures") }
@@ -398,10 +398,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { live = SleepService.on(ctx) }
             val sleep = HomePrefs.sleeps(ctx)
             row("Double tap to sleep", if (sleep && !live) "Needs crema's accessibility service: Android lets a home screen lock the phone only that way, and fingerprint unlock keeps working. It reads nothing on screen"
-                else "Double tap an empty spot to lock the screen", tag = "sleep-row", i = 1, n = 2, onClick = if (sleep && !live) { { SleepService.ask(ctx) } } else null) {
-                Switch(sleep, { Haptics.toggle(feel, it); HomePrefs.sleep(ctx, it); if (it && !live) SleepService.ask(ctx) },
-                    colors = switchColors, modifier = Modifier.testTag("sleep"))
-            }
+                else "Double tap an empty spot to lock the screen", tag = "sleep-row", i = 1, n = 2, onClick = if (sleep && !live) { { SleepService.ask(ctx) } } else null, checked = sleep, switchTag = "sleep", onCheck = { Haptics.toggle(feel, it); HomePrefs.sleep(ctx, it); if (it && !live) SleepService.ask(ctx) })
         }
         item { header("Icons") }
         item {
@@ -421,9 +418,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                         }
                     }
                 }
-                row("App names", "Names under the apps", i = 2, n = 4) {
-                    Switch(ip.labels, { Haptics.toggle(feel, it); IconPrefs.set(ctx, labels = it) }, colors = switchColors, modifier = Modifier.testTag("labels"))
-                }
+                row("App names", "Names under the apps", i = 2, n = 4, checked = ip.labels, switchTag = "labels", onCheck = { Haptics.toggle(feel, it); IconPrefs.set(ctx, labels = it) })
                 row("Long names", if (ip.lines == 1) "One line, ending in …" else "Up to two lines", i = 3, n = 4) { chips(listOf(1 to "1", 2 to "2"), ip.lines, "label-lines") { IconPrefs.set(ctx, lines = it) } }
             }
         }
@@ -441,16 +436,12 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         }
         item {
             var byDay by remember { mutableStateOf(DayLook.on(ctx)) }
-            row("Another look at night", "Pick one while the phone is dark, one while it is light", i = 1, n = lookRows) {
-                Switch(byDay, { byDay = it; Haptics.toggle(feel, it); DayLook.switch(ctx, it, dark) }, colors = switchColors, modifier = Modifier.testTag("look-by-day"))
-            }
+            row("Another look at night", "Pick one while the phone is dark, one while it is light", i = 1, n = lookRows, checked = byDay, switchTag = "look-by-day", onCheck = { byDay = it; Haptics.toggle(feel, it); DayLook.switch(ctx, it, dark) })
         }
         if (lookRows == 3) {
             item {
                 var system by remember { mutableStateOf(SystemColors.on(ctx)) }
-                row("Phone colours follow the look", "The shade, Settings and other apps", i = 2, n = 3) {
-                    Switch(system, { system = it; Haptics.toggle(feel, it); SystemColors.switch(ctx, it, look) }, colors = switchColors, modifier = Modifier.testTag("system-colours"))
-                }
+                row("Phone colours follow the look", "The shade, Settings and other apps", i = 2, n = 3, checked = system, switchTag = "system-colours", onCheck = { system = it; Haptics.toggle(feel, it); SystemColors.switch(ctx, it, look) })
             }
         }
         item { header("At a glance") }
@@ -458,9 +449,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             Triple("charge", "Charging", "The level and when it is full, while it charges"), Triple("event", "Next event", "From the phone's calendar")).forEachIndexed { i, (id, label, sub) ->
             item {
                 val on = GlanceLines.on(ctx, id)
-                row(label, sub, i = i, n = 4) {
-                    Switch(on, { Haptics.toggle(feel, it); GlanceLines.switch(ctx, id, it) }, colors = switchColors, modifier = Modifier.testTag("glance-on-$id"))
-                }
+                row(label, sub, i = i, n = 4, checked = on, switchTag = "glance-on-$id", onCheck = { Haptics.toggle(feel, it); GlanceLines.switch(ctx, id, it) })
             }
         }
         item { header("Sounds") }
@@ -476,9 +465,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             Triple("taps", "Panels and pages", "A click as one opens, a whoosh between pages")).forEachIndexed { i, (id, label, sub) ->
             item {
                 var on by remember { mutableStateOf(Sounds.on(ctx, id)) }
-                row(label, sub, i = i + 1, n = 4) {
-                    Switch(on, { on = it; Haptics.toggle(feel, it); Sounds.switch(ctx, id, it) }, colors = switchColors, modifier = Modifier.testTag("sound-$id"))
-                }
+                row(label, sub, i = i + 1, n = 4, checked = on, switchTag = "sound-$id", onCheck = { on = it; Haptics.toggle(feel, it); Sounds.switch(ctx, id, it) })
             }
         }
         item { header("App drawer") }
@@ -497,19 +484,13 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         }
         item {
             var kb by remember { mutableStateOf(HomePrefs.drawerKeyboard(ctx)) }
-            row("Keyboard with the drawer", if (kb) "Comes up as the drawer opens" else "Comes up on a tap on the search", i = 1, n = 3) {
-                Switch(kb, { kb = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("drawerKeyboard", it).commit() },
-                    colors = switchColors, modifier = Modifier.testTag("drawer-keyboard"))
-            }
+            row("Keyboard with the drawer", if (kb) "Comes up as the drawer opens" else "Comes up on a tap on the search", i = 1, n = 3, checked = kb, switchTag = "drawer-keyboard", onCheck = { kb = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("drawerKeyboard", it).commit() })
         }
         item {
             val sort = DrawerSort.of(ctx)
             var on by remember { mutableStateOf(HomePrefs.suggests(ctx)) }
-            row("Suggested apps", if (!on) "Off" else if (sort.granted) "Your latest apps above the list" else "Needs usage access", i = 2, n = 3) {
-                Switch(on, { on = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("drawerSuggest", it).commit()
-                    if (it && !sort.granted) DrawerSort.askUsage(ctx) }, // asked only now, by the system's own screen
-                    colors = switchColors, modifier = Modifier.testTag("drawer-suggest"))
-            }
+            row("Suggested apps", if (!on) "Off" else if (sort.granted) "Your latest apps above the list" else "Needs usage access", i = 2, n = 3, checked = on, switchTag = "drawer-suggest", onCheck = { on = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("drawerSuggest", it).commit()
+                    if (it && !sort.granted) DrawerSort.askUsage(ctx) }) // asked only now, by the system's own screen
         }
         item { header("Apps") }
         item {

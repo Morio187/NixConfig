@@ -269,4 +269,24 @@ class PagesTest {
             prefs.edit().apply { was.forEach { (n, v) -> if (v == null) remove(n) else putBoolean(n, v) }; if (wallSet == null) remove("wallSet") else putString("wallSet", wallSet) }.commit()
         }
     }
+
+    // a switch row switches from a tap anywhere on it, not only on its switch (as Android's settings): its words here,
+    // on a home row and a glance row (seen on the Pixel: "Weather" took only the switch)
+    @Test fun aSwitchRowSwitchesFromItsWords() {
+        val addNew = HomePrefs.addsNew(ctx); val weather = GlanceLines.on(ctx, "weather")
+        try {
+            homeMenu("Home settings")
+            for ((words, tag, now) in listOf(Triple("A new install goes on the last app page", "add-new-apps", { HomePrefs.addsNew(ctx) }),
+                    Triple("Here and now, rain soon, sunrise and sunset", "glance-on-weather", { GlanceLines.on(ctx, "weather") }))) {
+                node("settings").performScrollToNode(hasTestTag(tag))
+                val was = now()
+                rule.onNodeWithText(words, useUnmergedTree = true).performClick(); rule.waitForIdle()
+                assertEquals("$tag: a tap on its words switches it", !was, now())
+                rule.onNodeWithText(words, useUnmergedTree = true).performClick(); rule.waitForIdle()
+                assertEquals("$tag: and back", was, now())
+            }
+        } finally {
+            prefs.edit().putBoolean("addNew", addNew).commit(); GlanceLines.switch(ctx, "weather", weather)
+        }
+    }
 }
