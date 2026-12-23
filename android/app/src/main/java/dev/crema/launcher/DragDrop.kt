@@ -42,7 +42,7 @@ class DragState {
     private var overRemove: String? = null
     var grab = Offset.Zero // where on the plate it was taken: the lifted icon keeps that place under the finger
         private set
-    fun start(k: String, source: String, at: Offset, grabbed: Offset = Offset.Zero) { key = k; from = source; finger = at; grab = grabbed; overRemove = null }
+    fun start(k: String, source: String, at: Offset, grabbed: Offset = Offset.Zero) { key = k; from = source; finger = at; grab = grabbed; overRemove = null; TouchCancel.now = false }
     fun move(to: Offset) {
         finger = to
         val over = listOf("remove", "uninstall").firstOrNull { targets[it]?.contains(to) == true }
@@ -78,6 +78,7 @@ class DragState {
     var landing: Triple<String, Offset, Long>? = null
     fun end(): Pair<String, String?>? { // (what, where it lands) — then idle again
         val k = key ?: return null
+        if (TouchCancel.now) { cancel(); return null } // Android took the touch away: everything stays where it was
         val t = target()
         landing = Triple(k, finger - grab, android.os.SystemClock.uptimeMillis())
         key = null
@@ -95,6 +96,10 @@ class DragState {
         for ((e, place) in more) { to = stackNext(to, prev) ?: return; onDrop(place, e, to); prev = e }
     }
 }
+
+// Android took the touch away (ACTION_CANCEL, read by HomeActivity off the raw event before Compose has it): Compose hands
+// a cancel on to a gesture as a let go, so a carry would drop where the finger last was
+object TouchCancel { @Volatile var now = false }
 
 // where the next app of a stack goes, once `prev` went to `t` (as home's drop reads it); null: it stays where it was
 fun stackNext(t: String?, prev: String): String? = when {

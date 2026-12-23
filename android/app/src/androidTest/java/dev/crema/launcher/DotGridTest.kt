@@ -219,4 +219,33 @@ class DotGridTest {
             assertEquals("$from to $to", listOf(page.toMutableList().apply { add(to, removeAt(from)) }), pages())
         }
     }
+
+    // Android takes the touch away mid-carry (a cancel, as the system's gestures send): nothing moves, nothing stays lifted.
+    // Real events through the window (Compose's own test cancel skips the activity), over a free place and over the dock
+    @Test fun aCancelledCarryPutsEverythingBack() {
+        val k = keys()
+        fun sh(c: String) = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(c)
+            .let { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).readBytes() }
+        fun cancelled(from: String, to: () -> Offset) {
+            val a = bounds(from).center
+            sh("input motionevent DOWN ${a.x.toInt()} ${a.y.toInt()}")
+            rule.mainClock.advanceTimeBy(1000); rule.waitForIdle() // the hold's timer runs on the test's clock
+            for (i in 1..4) { sh("input motionevent MOVE ${a.x.toInt()} ${(a.y + 30 * i).toInt()}"); Thread.sleep(100) }
+            rule.waitForIdle()
+            val b = to()
+            for (i in 1..6) { val p = Offset(a.x + (b.x - a.x) * i / 6f, a.y + 120 + (b.y - a.y - 120) * i / 6f); sh("input motionevent MOVE ${p.x.toInt()} ${p.y.toInt()}"); Thread.sleep(80) }
+            Thread.sleep(500); rule.waitForIdle()
+            assertTrue("$from: carried", rule.onAllNodesWithTag("carried", true).fetchSemanticsNodes().isNotEmpty())
+            sh("input motionevent CANCEL ${b.x.toInt()} ${b.y.toInt()}"); Thread.sleep(500); rule.waitForIdle()
+            assertTrue("$from: nothing lifted", rule.onAllNodesWithTag("carried", true).fetchSemanticsNodes().isEmpty())
+        }
+        layout(listOf(k[5], k[6]), listOf(k.take(3)), listOf(k[7]))
+        val was = Triple(pins(), pages(), prefs.getString("dock", ""))
+        toPage2()
+        cancelled("cell:0:0") { bounds("cell:0:9").center }
+        assertEquals("an app page: as it was", was, Triple(pins(), pages(), prefs.getString("dock", "")))
+        relaunch()
+        cancelled("grid:0") { bounds("dock-3").center }
+        assertEquals("page 1 over the dock: as it was", was, Triple(pins(), pages(), prefs.getString("dock", "")))
+    }
 }

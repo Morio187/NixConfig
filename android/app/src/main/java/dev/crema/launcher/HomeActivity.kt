@@ -110,6 +110,11 @@ import java.util.Locale
 // The home screen: a glance (clock and date in the look's own face), pinned apps, the dock, and the drawer
 // on a swipe up. Long-press the empty home for the looks. Everything is coloured by the chosen look.
 class HomeActivity : ComponentActivity() {
+    // every touch, before Compose: whether Android is taking it away (DragDrop.kt TouchCancel)
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        TouchCancel.now = ev.actionMasked == android.view.MotionEvent.ACTION_CANCEL
+        return super.dispatchTouchEvent(ev)
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
