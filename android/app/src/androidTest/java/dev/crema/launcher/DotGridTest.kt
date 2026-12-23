@@ -92,11 +92,12 @@ class DotGridTest {
         val k = keys()
         layout(emptyList(), listOf(k.take(4)))
         toPage2()
-        // row 2's first two places are free: the finger in the gap between them, a little nearer the second
+        // row 2's first two places are free: the finger between their plates, a little nearer the second (the places
+        // themselves meet: their shared edge would leave the side to rounding)
         lateinit var a: Rect; lateinit var b: Rect
         carry("cell:0:0", {
             a = bounds("cell:0:4"); b = bounds("cell:0:5")
-            Offset(a.right + (b.left - a.right) * 0.7f, a.center.y)
+            Offset(a.center.x + (b.center.x - a.center.x) * 0.6f, a.center.y)
         }) {
             assertEquals("one place lit, the nearer one", listOf(b.center), lit().map { it.center })
         }

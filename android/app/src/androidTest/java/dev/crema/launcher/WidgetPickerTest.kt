@@ -3,6 +3,7 @@ package dev.crema.launcher
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -105,6 +106,37 @@ class WidgetPickerTest {
         assertEquals("dropped on the first app page", 0, spec.page)
         assertEquals(testWidget, mgr.getAppWidgetInfo(spec.id)?.provider?.className)
         rule.waitUntil(3000) { rule.onAllNodesWithTag("widgets", true).fetchSemanticsNodes().isEmpty() } // the picker closed
+    }
+
+    // a widget from the picker let go with no page or widget under the finger lands on the app page in view: over the
+    // page selector, over the dock, and in the same instant as the lift, home still laid out under the search's keyboard
+    @Test fun aWidgetLetGoOffThePageLandsOnThePageInView() {
+        fun drop(where: String, instant: Boolean, to: () -> Offset) {
+            Widgets.specs(ctx).forEach { Widgets.host.deleteAppWidgetId(it.id) }; Widgets.save(ctx, emptyList())
+            launch()
+            node("pager").performTouchInput { swipeLeft(startX = right * 0.8f, endX = left + width * 0.15f) }
+            rule.waitForIdle()
+            openPicker()
+            node("widget-search").performTextInput("test LIST"); rule.waitForIdle() // its row to the top, under the keyboard
+            val pick = node("widget-pick-$testWidget")
+            pick.performTouchInput { down(center) }
+            rule.mainClock.advanceTimeBy(1000); rule.waitForIdle()
+            if (instant) { val d = to() - pick.fetchSemanticsNode().boundsInRoot.topLeft
+                pick.performTouchInput { for (i in 1..12) moveTo(center + (d - center) * (i / 12f)); up() } }
+            else {
+                pick.performTouchInput { moveBy(Offset(0f, 40f)) }
+                rule.waitUntil(5000) { !keyboard() }; rule.mainClock.advanceTimeBy(500); rule.waitForIdle()
+                val d = to() - pick.fetchSemanticsNode().boundsInRoot.topLeft
+                pick.performTouchInput { val from = currentPosition()!!; for (i in 1..12) moveTo(from + (d - from) * (i / 12f)) }
+                rule.waitForIdle()
+                pick.performTouchInput { up() }
+            }
+            try { rule.waitUntil(5000) { Widgets.specs(ctx).isNotEmpty() } } catch (e: Throwable) { throw AssertionError("$where: dropped nowhere", e) }
+            assertEquals("$where: on the app page in view", 0, Widgets.specs(ctx).single().page)
+        }
+        drop("over the selector", false) { node("pager").fetchSemanticsNode().boundsInRoot.let { Offset(it.center.x, it.bottom + with(rule.density) { 20.dp.toPx() }) } }
+        drop("over the dock", false) { node("dock").fetchSemanticsNode().boundsInRoot.center }
+        drop("right after the lift", true) { node("home").fetchSemanticsNode().boundsInRoot.center }
     }
 
     // the drop's place among a page's widgets (ids here are only numbers: nothing is bound)

@@ -61,14 +61,16 @@ class DragState {
     }
     // where a carried entry would land, the one answer for the highlight and the drop: what is under the finger (the
     // smallest: Remove, Uninstall, a dock slot, an entry's middle for a folder, a place), else the nearest place on the
-    // page in view or in the dock, so a release anywhere on home lands. A widget keeps its own rule: under the finger only
+    // page in view or in the dock, so a release anywhere on home lands. A widget: Remove, a page or another widget under
+    // the finger, else the app page in view (page 1 holds no widgets: there it is none)
     fun target(): String? {
         val k = key ?: return null
         val widget = k.startsWith("widget:")
-        val under = targets.entries.filter { (name, r) -> r.contains(finger) && inView(name) && (widget || !name.startsWith("page:")) &&
+        val under = targets.entries.filter { (name, r) -> r.contains(finger) && inView(name) &&
+            (if (widget) name == "remove" || name == "uninstall" || name.startsWith("page:") || name.startsWith("cell:") || name.startsWith("widget:") else !name.startsWith("page:")) &&
             !(name.startsWith("home:") && carries(name.substringAfter("|"))) }
         under.minByOrNull { it.value.width * it.value.height }?.let { return it.key }
-        if (widget) return null
+        if (widget) return if (page > 0) "page:${page - 1}" else null
         return targets.entries.filter { (name, r) -> (name.startsWith("grid:") || name.startsWith("cell:") || name.startsWith("dock:")) && inView(name) && !r.isEmpty }
             .minByOrNull { (_, r) -> (r.center - finger).getDistanceSquared() }?.key
     }
