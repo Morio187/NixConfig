@@ -47,6 +47,8 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | On page 1, pull right past it; Close; long-press → Today; Back | the left-most page (Today) slides in from the start: greeting, date, the calendar's next week (or a row asking for it), open to-dos, the napkin, today's screen time and recent apps; Close and Back shut it; Home shuts it and goes to page 1; a swipe left still turns to the app pages (`TodayPageTest`) | — | — |
 | TalkBack on: an app on page 2 → Actions → Move to page 3, Add to the dock; a folder; double tap a tile | each move lands as a carry there would (its old place a gap); a double tap opens the app or folder, a double tap and hold its menu (`anAppMovesToAnotherPageAndTheDock`) | — | — |
 | A folder of 20 apps on page 1: open it, swipe left in it | 16 apps on its first page, 4 × 4, dots under them; the swipe shows the other 4 (`aBigFolderOpensInPages`) | — | — |
+| crema in a right-to-left language: swipe right, left, then left past page 1; carry an app to the left edge | the next page comes from the left; back on page 1 a further pull opens Today from the right; the left edge turns to the next page (`rightToLeftTurnsThePagesTheOtherWay`; failed before by reading: the edge turned the wrong way) | — | — |
+| Rotation allowed, the phone sideways | the dock shows, the pages turn, the drawer opens (`sidewaysHomeStillWorks`) | — | — |
 
 ## Pairing
 

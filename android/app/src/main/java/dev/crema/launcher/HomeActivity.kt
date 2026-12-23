@@ -626,7 +626,7 @@ fun Home(apps: LauncherApps) {
             LaunchedEffect(drag.dragging) {
                 var held = 0
                 while (drag.dragging) {
-                    val dir = if (drag.finger.x < edge) -1 else if (drag.finger.x > screenW - edge) 1 else 0
+                    val dir = (if (drag.finger.x < edge) -1 else if (drag.finger.x > screenW - edge) 1 else 0) * (if (rtl) -1 else 1) // right to left, the next page is to the left
                     held = if (dir == 0) 0 else held + 1
                     if (held >= 6) {
                         held = 0
