@@ -142,6 +142,10 @@ class HomeKeyTest {
         val me = android.os.Process.myUserHandle()
         try {
             sh("cmd package set-home-activity dev.crema.launcher/.HomeActivity")
+            // the home role moves a moment later: shortcuts are only a home app's (failed 1 run in 5: SecurityException on the pin)
+            val until = System.currentTimeMillis() + 5000
+            while (!la.hasShortcutHostPermission() && System.currentTimeMillis() < until) Thread.sleep(100)
+            assertTrue("crema became home", la.hasShortcutHostPermission())
             val mine = la.getActivityList(ctx.packageName, me).first() // crema in the drawer: its menu lists the shortcut
             sm.addDynamicShortcuts(listOf(android.content.pm.ShortcutInfo.Builder(ctx, "audit13").setShortLabel("Audit 13").setActivity(mine.componentName)
                 .setIntent(Intent(Intent.ACTION_MAIN).setClass(ctx, HomeActivity::class.java)).build()))
@@ -163,7 +167,9 @@ class HomeKeyTest {
             assertEquals(androidx.lifecycle.Lifecycle.State.RESUMED, scenario.state)
             assertTrue("no crash noted", !ctx.getSharedPreferences("crema-guard", Context.MODE_PRIVATE).contains("crashAt"))
         } finally {
-            la.pinShortcuts(ctx.packageName, emptyList(), me); sm.removeAllDynamicShortcuts()
+            // a cleanup that throws would hide the test's own failure
+            runCatching { la.pinShortcuts(ctx.packageName, emptyList(), me) }
+            sm.removeAllDynamicShortcuts()
             sh("cmd package set-home-activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity")
         }
     }
