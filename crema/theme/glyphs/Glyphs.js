@@ -12,6 +12,10 @@ var box = 10;
 function has(set, name) {
     return !!set && !!P.drawings[name];
 }
+// a look's own icon rules (font, weight, banner pieces), from its own set; no set has rules yet, so every look gets none
+function ruleOf(set) {
+    return null;
+}
 // { body, line, w, h }: the drawing in its 24 px grid, and its box in cells
 function shape(set, name) {
     var d = has(set, name) && P.drawings[name];
