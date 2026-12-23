@@ -36,7 +36,7 @@ class OpenMotionTest {
         scenario = ActivityScenario.launch(HomeActivity::class.java)
         rule.waitForIdle()
     }
-    @After fun stop() { ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().remove("swipeDown").remove("addNew").putString("pages", pagesBefore).commit(); appPagesState.value = null; scenario.close() }
+    @After fun stop() { ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().remove("swipeDown").remove("addNew").remove("drawerKeyboard").putString("pages", pagesBefore).commit(); appPagesState.value = null; scenario.close() }
     private val pagesBefore = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("pages", null)
 
     private fun node(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true)
@@ -86,6 +86,11 @@ class OpenMotionTest {
             dev.takeScreenshot(java.io.File(ctx.filesDir, "shots").apply { mkdirs() }.resolve("search-swipe.png")); throw it }
         rule.waitUntil(3000) { runCatching { node("drawer-search").assertIsFocused() }.isSuccess }
         assertTrue("no shade came over home", homeFocused())
+        // with Home settings' "Keyboard with the drawer" off, the swipe down to search still asks for the search
+        dev.pressBack(); rule.waitUntil(3000) { !drawerOpen() }
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("drawerKeyboard", false).commit()
+        swipeDown()
+        rule.waitUntil(3000) { runCatching { node("drawer-search").assertIsFocused() }.isSuccess }
     }
 
     // two fingers down: quick settings, even with Search picked for one

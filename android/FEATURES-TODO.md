@@ -47,7 +47,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] App opens out of its icon and shrinks back where Android allows it (ActivityOptions; not the system's swipe-home part)
 - [ ] Swipe down for notifications or search (choice); two fingers for quick settings
 - [ ] Double tap to sleep (P: accessibility service; locks without breaking fingerprint unlock)
-- [ ] Swipe up twice or hold in the drawer: keyboard straight away (option)
+- [x] Swipe up twice or hold in the drawer: keyboard straight away (option) (the keyboard comes as the drawer rests open since 33daf311; Home settings → App drawer → "Keyboard with the drawer" turns it off, a tap then brings it; the swipe down to search always brings it)
 - [ ] Icon press, folder open, page edge, drop, unlock and drawer motion, each with its haptic
 - [ ] Left-most page: a feed substitute of crema's own (Google's Discover feed isn't open to other launchers; confirm)
 

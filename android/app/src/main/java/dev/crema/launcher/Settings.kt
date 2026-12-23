@@ -55,6 +55,8 @@ object HomePrefs {
     fun locked(ctx: Context) = prefs(ctx).getBoolean("locked", false)
     // a new install joins the last app page unless turned off
     fun addsNew(ctx: Context) = prefs(ctx).getBoolean("addNew", true) // on, as the Pixel's and as crema always did
+    // the drawer's keyboard comes as it rests open (on, as since 33daf311); off, a tap on the search brings it
+    fun drawerKeyboard(ctx: Context) = prefs(ctx).getBoolean("drawerKeyboard", true)
     // double tap on home to sleep (Sleep.kt), off by default. Snapshot state: home's tap detector is keyed on it
     private var sleepState: androidx.compose.runtime.MutableState<Boolean>? = null
     fun sleeps(ctx: Context) = (sleepState ?: mutableStateOf(prefs(ctx).getBoolean("doubleTapSleep", false)).also { sleepState = it }).value
@@ -283,11 +285,18 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
                 sort.recheck(ctx); if (sort.order == "used" && !sort.granted) DrawerSort.set(ctx, "name")
             }
-            row("Sort apps", if (sort.order == "used") "Most recently used first" else if (sort.order == "installed") "Newest install first" else "By name") {
+            row("Sort apps", if (sort.order == "used") "Most recently used first" else if (sort.order == "installed") "Newest install first" else "By name", i = 0, n = 2) {
                 chips(listOf("name" to "A–Z", "used" to "Used", "installed" to "New"), sort.order, "drawer-sort") {
                     DrawerSort.set(ctx, it)
                     if (it == "used" && !sort.granted) DrawerSort.askUsage(ctx) // asked only now, by the system's own screen
                 }
+            }
+        }
+        item {
+            var kb by remember { mutableStateOf(HomePrefs.drawerKeyboard(ctx)) }
+            row("Keyboard with the drawer", if (kb) "Comes up as the drawer opens" else "Comes up on a tap on the search", i = 1, n = 2) {
+                Switch(kb, { kb = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("drawerKeyboard", it).commit() },
+                    colors = switchColors, modifier = Modifier.testTag("drawer-keyboard"))
             }
         }
         item { header("Apps") }

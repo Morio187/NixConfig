@@ -30,7 +30,7 @@ class InteractionTest {
     @Before fun start() {
         ctx.getSharedPreferences("crema-guard", Context.MODE_PRIVATE).edit().clear().commit()
         ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).edit().clear().commit() // unpaired: no vault pull changes the look
-        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", "").putBoolean("wallFollows", false).putBoolean("systemColors", false).putInt("columns", 4).remove("hidden").remove("addNew").putBoolean("rotate", false).commit()
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", "").putBoolean("wallFollows", false).putBoolean("systemColors", false).putInt("columns", 4).remove("hidden").remove("addNew").remove("drawerKeyboard").putBoolean("rotate", false).commit()
         scenario = ActivityScenario.launch(HomeActivity::class.java)
         rule.waitForIdle()
     }
@@ -566,6 +566,12 @@ class InteractionTest {
         openDrawer(); up("on the next opening")
         dev.pressBack(); rule.waitForIdle() // one Back, as before: not one for the keyboard and one more for the drawer
         gone("after Back"); assertTrue("closed by one Back", !drawerOpen())
+        // Home settings → Keyboard with the drawer off: an opening brings none, a tap on the search does
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("drawerKeyboard", false).commit()
+        openDrawer(); stays("with the option off")
+        node("drawer-search").performClick(); up("on a tap on the search with the option off")
+        dev.pressBack(); rule.waitForIdle(); gone("after Back, option off")
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().remove("drawerKeyboard").commit()
     }
 
     // the keyboard leaves with the drawer by every way out (the user: it stayed up after the drawer closed)

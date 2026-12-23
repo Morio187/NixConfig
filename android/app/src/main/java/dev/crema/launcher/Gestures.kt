@@ -36,6 +36,7 @@ class DrawerMotion(private val scope: CoroutineScope) {
     var restedOpen by androidx.compose.runtime.mutableStateOf(false)
         private set
 
+    var forSearch = false // opened by "Swipe down opens: Search": its keyboard comes whatever Home settings say
     var onOpenPoint: () -> Unit = {} // the finger carried it past where a slow release opens it (a feel, in HomeActivity)
 
     fun dragBy(dyPx: Float) { // finger moved by dy (down is positive)
@@ -106,7 +107,7 @@ fun expandShade(ctx: Context, panel: String = "expandNotificationsPanel") {
 // keyboard once at rest, DrawerMotion.restedOpen), as Home settings' "Swipe down opens" has it
 fun pullDown(ctx: Context, drawer: DrawerMotion, fingers: Int) = when {
     fingers > 1 -> expandShade(ctx, "expandSettingsPanel")
-    HomePrefs.swipeDown(ctx) == "search" -> drawer.to(1f)
+    HomePrefs.swipeDown(ctx) == "search" -> { drawer.forSearch = true; drawer.to(1f) }
     else -> expandShade(ctx)
 }
 

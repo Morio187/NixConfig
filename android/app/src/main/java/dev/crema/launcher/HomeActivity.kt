@@ -935,9 +935,9 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     var offered by remember { mutableStateOf(false) }
     // shut by any way (a swipe, back, home): its search starts empty next time, as on the Pixel; ON_STOP below covers an app opened
-    LaunchedEffect(motion.open) { if (!motion.open) { offered = false; q = "" } }
+    LaunchedEffect(motion.open) { if (!motion.open) { offered = false; q = ""; motion.forSearch = false } }
     LaunchedEffect(motion.restedOpen) {
-        if (motion.restedOpen && !offered) { offered = true; runCatching { searchFocus.requestFocus() }; keyboard?.show() }
+        if (motion.restedOpen && !offered) { offered = true; if (HomePrefs.drawerKeyboard(ctx) || motion.forSearch) { runCatching { searchFocus.requestFocus() }; keyboard?.show() } }
     }
     // one Back closes the drawer with its keyboard, as before the keyboard came by itself: the system's keyboard would
     // take that Back for itself, so while the search has focus (from the moment it asks for the keyboard, which a Back
