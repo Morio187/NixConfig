@@ -52,6 +52,23 @@ class SyncTest {
         Sync.send(c, { d, v -> sent += d; if (sent.size == 1) c.doc = "newer"; 200 to """{"version":${v + 1}}""" }, { m, _ -> m })
         assertEquals(listOf(picked, "newer"), sent); assertEquals(false, c.dirty)
     }
+    // a doc found damaged on its read (Sync.doc): nothing to send, version 0. A send already under way puts the empty doc
+    // at version 0, the server that holds data answers 409, and its doc comes back: nothing empty is accepted over it
+    @Test fun aDamagedDocTakesTheServersBack() = runBlocking {
+        val empty = """{"fields":{},"counters":{}}"""
+        val c = object : Sync.Copy {
+            var healed = false
+            override var dirty = true
+            override var version = 7L
+            override var doc: String = "<cut short>"
+                get() { if (!healed) { healed = true; dirty = false; version = 0; field = empty }; return field }
+        }
+        val accepted = mutableListOf<String>()
+        Sync.send(c, { d, v -> if (v == 7L) { accepted += d; 200 to """{"version":8}""" } else 409 to """{"version":7,"blob":"theirs"}""" },
+            { m, b -> if (m == empty) b else "$m+$b" })
+        assertEquals(emptyList<String>(), accepted)
+        assertEquals("theirs", c.doc); assertEquals(7L, c.version); assertEquals(false, c.dirty)
+    }
     @Test fun noSandboxLeavesTheConflictForLater() = runBlocking {
         val c = Mem(picked)
         Sync.send(c, { _, _ -> 409 to """{"version":7,"blob":"theirs"}""" }, { _, _ -> null })

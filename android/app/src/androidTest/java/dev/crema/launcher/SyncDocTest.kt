@@ -1,0 +1,62 @@
+package dev.crema.launcher
+
+import android.content.Context
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import java.io.File
+
+// The phone's copy of the synced state after a write cut short (the phone died, the battery went): a damaged doc is no
+// doc, it is kept aside, and nothing is sent that would put it over the server's good one
+class SyncDocTest {
+    private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val prefs = ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE)
+    private val doc = File(ctx.filesDir, "sync-doc.json")
+    private val damaged = File(ctx.filesDir, "sync-doc.damaged")
+    private var was: String? = null
+    private var wasDirty = false
+    private var wasVersion = 0L
+
+    @Before fun keep() {
+        was = doc.takeIf { it.exists() }?.readText()
+        wasDirty = prefs.getBoolean("dirty", false); wasVersion = prefs.getLong("version", 0)
+        damaged.delete()
+    }
+    @After fun restore() {
+        if (was != null) doc.writeText(was!!) else doc.delete()
+        damaged.delete()
+        prefs.edit().putBoolean("dirty", wasDirty).putLong("version", wasVersion).commit()
+    }
+
+    private fun cutShort(text: String) {
+        doc.writeText(text)
+        prefs.edit().putBoolean("dirty", true).putLong("version", 7).commit()
+        assertNull("a damaged doc is no doc", Sync.doc(ctx))
+        assertFalse("nothing to send: an empty doc would replace the server's", prefs.getBoolean("dirty", true))
+        assertEquals("the next pull takes everything from the server", 0L, prefs.getLong("version", -1))
+        assertEquals("kept aside, not deleted", text, damaged.readText())
+        assertFalse(doc.exists())
+        // and the phone goes on: its next change saves and reads back
+        val next = """{"fields":{},"counters":{}}"""
+        Sync.Kept(ctx).doc = next
+        assertEquals(next, Sync.doc(ctx))
+        assertFalse(File(ctx.filesDir, "sync-doc.tmp").exists())
+    }
+    @Test fun anEmptyDocIsNoDoc() = cutShort("")
+    @Test fun aHalfWrittenDocIsNoDoc() = cutShort("""{"fields":{"prefs.json:cafeTheme":{"v":"re""")
+
+    @Test fun aGoodDocReadsBack() {
+        val good = """{"fields":{},"counters":{}}"""
+        doc.writeText(good)
+        prefs.edit().putBoolean("dirty", true).putLong("version", 5).commit()
+        assertEquals(good, Sync.doc(ctx))
+        assertTrue(prefs.getBoolean("dirty", false))
+        assertEquals(5L, prefs.getLong("version", 0))
+        assertFalse(damaged.exists())
+    }
+}

@@ -66,7 +66,20 @@ object Sync {
     }
     fun paired(ctx: Context) = prefs(ctx).contains("secret")
     val saved = androidx.compose.runtime.mutableIntStateOf(0) // goes up with every save of the doc: what the cat wears may have changed
-    fun doc(ctx: Context): String? = docFile(ctx).takeIf { it.exists() }?.readText() // the merged state, as last pulled
+    // the merged state, as last pulled. A doc cut short (the phone died mid-write) is no doc: kept aside, and nothing left to
+    // send, so it never goes over the server's good one; the next pull (from version 0) brings everything back (SyncDocTest)
+    fun doc(ctx: Context): String? { synchronized(file) {
+        val f = docFile(ctx).takeIf { it.exists() } ?: return null
+        val t = f.readText()
+        if (runCatching { JSONObject(t) }.isSuccess) return t
+        android.util.Log.w("crema-sync", "the sync doc was damaged (${t.length} chars): set aside, the next pull brings it back")
+        // nothing to send first: cut short between the two, a restart then finds no doc with nothing to send, never the reverse
+        prefs(ctx).edit().putBoolean("dirty", false).putLong("version", 0).commit()
+        f.renameTo(File(ctx.filesDir, "sync-doc.damaged"))
+        return null
+    } }
+    // one reader or writer of the doc file at a time: the screens read it outside `copy`, and a read may set it aside
+    private val file = Any()
 
     // the laptop's pairing code: {"u": base URL, "s": base64 of the 32-byte secret}. The phone's own doc starts empty, so
     // the first pull takes everything from the laptop before the phone writes anything
@@ -114,10 +127,15 @@ object Sync {
     // ---- the phone's copy: the doc, the server version it was last in step with, and whether it holds a change the server
     // doesn't. A change is saved here before it is sent, so a lost connection or a closed app only delays it ----
     interface Copy { var doc: String; var version: Long; var dirty: Boolean }
-    private class Kept(val ctx: Context) : Copy {
+    internal class Kept(val ctx: Context) : Copy { // internal: SyncDocTest saves through it
         override var doc: String
             get() = doc(ctx) ?: EMPTY
-            set(v) { val t = File(ctx.filesDir, "sync-doc.tmp"); t.writeText(v); check(t.renameTo(docFile(ctx))) { "sync doc not saved" }; saved.intValue++ }
+            set(v) { // on the disk before the rename: else a sudden power-off can leave the renamed file empty
+                synchronized(file) {
+                    val t = File(ctx.filesDir, "sync-doc.tmp"); java.io.FileOutputStream(t).use { it.write(v.toByteArray()); it.fd.sync() }
+                    check(t.renameTo(docFile(ctx))) { "sync doc not saved" }
+                }
+                saved.intValue++ }
         override var version: Long
             get() = prefs(ctx).getLong("version", 0)
             set(v) { prefs(ctx).edit().putLong("version", v).commit() }
