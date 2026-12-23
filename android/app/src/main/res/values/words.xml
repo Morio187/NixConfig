@@ -86,4 +86,6 @@
     <string name="w_good_morning">Good morning</string>
     <string name="w_good_afternoon">Good afternoon</string>
     <string name="w_good_evening">Good evening</string>
+    <string name="w_widgets_suggested">Suggested</string>
+    <string name="w_widgets_all">All widgets</string>
 </resources>

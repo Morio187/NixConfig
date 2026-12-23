@@ -171,4 +171,12 @@ class WidgetPickerTest {
             dev.executeShellCommand("cmd package set-home-activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity")
         }
     }
+
+    // the picker's suggested widgets lead it while nothing is searched: crema's own are among them; a search hides them
+    @Test fun suggestedWidgetsLeadThePicker() {
+        launch(); openPicker()
+        rule.waitUntil(3000) { rule.onAllNodesWithTag("widget-suggest-${ClockWidget::class.java.name}", true).fetchSemanticsNodes().isNotEmpty() }
+        node("widget-search").performTextInput("clock"); rule.waitForIdle()
+        assertEquals(0, rule.onAllNodesWithTag("widget-suggest-${ClockWidget::class.java.name}", true).fetchSemanticsNodes().size)
+    }
 }

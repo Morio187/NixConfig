@@ -32,6 +32,8 @@ object Words {
         "Widget settings" to R.string.w_widget_settings,
         "Done" to R.string.w_widget_done,
         "Search" to R.string.w_search,
+        "Suggested" to R.string.w_widgets_suggested,
+        "All widgets" to R.string.w_widgets_all,
         "‹  Home settings" to R.string.w_set_back,
         "Layout" to R.string.w_set_layout,
         "Gestures" to R.string.w_set_gestures,

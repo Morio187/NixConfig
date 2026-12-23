@@ -93,6 +93,9 @@ object Widgets {
         save(ctx, rest.take(i) + spec.copy(page = page) + rest.drop(i))
         return true
     }
+    // the picker's suggested widgets: the indexes of providers from the given packages, at most two an app and six in all
+    fun suggested(packages: List<String>, from: Set<String>): List<Int> =
+        packages.indices.filter { packages[it] in from }.groupBy { packages[it] }.values.flatMap { it.take(2) }.sorted().take(6)
     // a widget another app pinned (ConfirmWidgetPin): home reads its widgets again
     val added = androidx.compose.runtime.mutableIntStateOf(0)
 
@@ -296,6 +299,41 @@ fun WidgetPicker(look: Look, p: Palette, drag: DragState, close: (Int?, String?)
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val carrying = drag.dragging && drag.from == "picker" // home shows through while one is carried
     val shape = RoundedCornerShape((12 * look.world.round).dp)
+    // suggested first, as the Pixel's picker: crema's own and those of the apps in the dock (the phone's everyday ones),
+    // only while nothing is searched
+    val everyday = remember { ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("dock", "")!!.lines().map { it.substringBefore("/") }.toSet() + ctx.packageName }
+    val suggested = if (query.isBlank()) Widgets.suggested(providers.map { it.first.provider.packageName }, everyday).map { providers[it] } else emptyList()
+    @Composable fun row(info: AppWidgetProviderInfo, label: String, app: String, tag: String) {
+        val preview = remember(info) { (info.loadPreviewImage(ctx, 0) ?: info.loadIcon(ctx, 0))?.toBitmap(240, 160)?.asImageBitmap() }
+        val origin = remember { arrayOf(androidx.compose.ui.geometry.Offset.Zero) }
+        Row(Modifier.fillMaxWidth().testTag("$tag-${info.provider.className}")
+            // a hold is the lift's, never a tap; outside the lift's detector, which must see the hold first (inside,
+            // the long click took it and the lift was cancelled)
+            .combinedClickable(onLongClick = {}) { pick(info, null) }
+            .onGloballyPositioned { origin[0] = it.positionInWindow() }
+            .pointerInput(info) {
+                // lifted at the hold, carried from the first move: a hold let go in place drops nothing
+                var lifted = false
+                detectDragGesturesAfterLongPress(
+                    onDragStart = { lifted = false; Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold") },
+                    onDrag = { ch, _ ->
+                        ch.consume()
+                        if (!lifted) { lifted = true; keyboard?.hide(); focus.clearFocus(); drag.start("widget:new", "picker", origin[0] + ch.position) } // the keyboard would cover home
+                        drag.move(origin[0] + ch.position)
+                    },
+                    onDragEnd = { if (lifted) drag.end()?.second?.takeIf { it.startsWith("cell:") || it.startsWith("page:") || it.startsWith("widget:") }?.let { pick(info, it) } },
+                    onDragCancel = { if (lifted) drag.cancel() },
+                )
+            }
+            .padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (preview != null) Image(preview, null, Modifier.size(96.dp, 64.dp).background(p.sunken, RoundedCornerShape(8.dp)))
+            Spacer(Modifier.width(14.dp))
+            Column {
+                Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
+                Text(app, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
+            }
+        }
+    }
     LazyColumn(Modifier.fillMaxSize().testTag("widgets").graphicsLayer { alpha = if (carrying) 0f else 1f }.background(Veil.of(p)).safeDrawingPadding().padding(16.dp)) {
         item { Text("Widgets", color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(bottom = 12.dp)) }
         item {
@@ -307,36 +345,11 @@ fun WidgetPicker(look: Look, p: Palette, drag: DragState, close: (Int?, String?)
             Spacer(Modifier.height(8.dp))
         }
         if (shown.isEmpty()) item { Text("No widgets match", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(vertical = 16.dp)) }
-        items(shown, key = { it.first.provider.flattenToString() }) { (info, label, app) ->
-            val preview = remember(info) { (info.loadPreviewImage(ctx, 0) ?: info.loadIcon(ctx, 0))?.toBitmap(240, 160)?.asImageBitmap() }
-            val origin = remember { arrayOf(androidx.compose.ui.geometry.Offset.Zero) }
-            Row(Modifier.fillMaxWidth().testTag("widget-pick-${info.provider.className}")
-                // a hold is the lift's, never a tap; outside the lift's detector, which must see the hold first (inside,
-                // the long click took it and the lift was cancelled)
-                .combinedClickable(onLongClick = {}) { pick(info, null) }
-                .onGloballyPositioned { origin[0] = it.positionInWindow() }
-                .pointerInput(info) {
-                    // lifted at the hold, carried from the first move: a hold let go in place drops nothing
-                    var lifted = false
-                    detectDragGesturesAfterLongPress(
-                        onDragStart = { lifted = false; Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold") },
-                        onDrag = { ch, _ ->
-                            ch.consume()
-                            if (!lifted) { lifted = true; keyboard?.hide(); focus.clearFocus(); drag.start("widget:new", "picker", origin[0] + ch.position) } // the keyboard would cover home
-                            drag.move(origin[0] + ch.position)
-                        },
-                        onDragEnd = { if (lifted) drag.end()?.second?.takeIf { it.startsWith("cell:") || it.startsWith("page:") || it.startsWith("widget:") }?.let { pick(info, it) } },
-                        onDragCancel = { if (lifted) drag.cancel() },
-                    )
-                }
-                .padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (preview != null) Image(preview, null, Modifier.size(96.dp, 64.dp).background(p.sunken, RoundedCornerShape(8.dp)))
-                Spacer(Modifier.width(14.dp))
-                Column {
-                    Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
-                    Text(app, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
-                }
-            }
+        if (suggested.isNotEmpty()) {
+            item { Text(Words.of("Suggested"), color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)) }
+            items(suggested, key = { "s:" + it.first.provider.flattenToString() }) { (info, label, app) -> row(info, label, app, "widget-suggest") }
+            item { Text(Words.of("All widgets"), color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)) }
         }
+        items(shown, key = { it.first.provider.flattenToString() }) { (info, label, app) -> row(info, label, app, "widget-pick") }
     }
 }

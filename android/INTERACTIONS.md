@@ -116,6 +116,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Hold a widget, carry it to the right edge and hold, let go on the next page | the page turns once; the widget is on the next app page (`aWidgetCarriedToThePageEdgeMovesToTheNextPage`) | — | — |
 | Hold a widget that can be set up again → Widget settings; back | its own setup opens; back comes home with the widget kept; a widget without setup has no chip (`widgetSettingsChipOpensItsSetup`, `aWidgetWithoutSetupHasNoSettingsChip`) | — | — |
 | TalkBack on: a widget → Actions → Wider, Narrower, Taller, Shorter, Move to page N, Remove | a cell at a time within the widget's own limits, as the frame's handles; to the end of that page's widgets; Remove with Undo (`aWidgetMovesAndGrows`) | — | — |
+| Long-press → Widgets, nothing searched; then type "clock" | Suggested leads the list (crema's own and the dock apps' widgets, two an app, six in all), then All widgets; a search shows only matches (`suggestedWidgetsLeadThePicker`, `WidgetSuggestTest`) | — | — |
 
 ## Home settings
 

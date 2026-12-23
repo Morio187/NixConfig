@@ -13,7 +13,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Sounds beyond the purr (Sounds.kt)
 
 ## 1. Pixel Launcher: home
-- [ ] Widgets: drag from the picker to an exact cell, search in the picker, suggested widgets, stacking, themed corners and colours
+- [ ] Widgets: drag from the picker to an exact cell, search in the picker, suggested widgets, stacking, themed corners and colours (built: search, `searchThenDragOntoAnAppPage`; suggested, `suggestedWidgetsLeadThePicker`, `WidgetSuggestTest`; the look's corners and the look as Android's dynamic colours, Widgets.colours, seen by eye only; a drag from the picker lands on a page or before a widget. Not built: an exact cell and stacks: widgets flow along a page's top, apart from its app grid; both need widgets placed in the grid's cells, the next line's job)
 - [ ] Widgets next to apps on the same page; apps and widgets move aside while one is carried over them
 - [x] Pinned widget requests from other apps (ConfirmWidgetPin in WidgetPins.kt: the look's sheet, Add to home, onto the first app page: `aWidgetAnAppPinsJoinsHome`)
 - [x] Search bar on home (page 1 stays as it is: only as an option or from page 2 on) (Home settings → Layout → Search bar on home, off by default: a pill under the dock opening the drawer's search; HomeSearch.kt, `theHomeSearchBarIsAnOptionAndOpensTheSearch`)
