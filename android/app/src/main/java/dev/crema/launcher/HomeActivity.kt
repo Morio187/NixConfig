@@ -780,6 +780,8 @@ fun Home(apps: LauncherApps) {
             }
         // while an app is carried: the Remove zone across the top, and the app itself under the finger
         if (drag.dragging) {
+            // on the glass judged for the page in view (page 1: its row's), as the plates it is carried over, never the phone mode's
+            @Suppress("NAME_SHADOWING") val p = pal(if (shownPage == 0) 1 else 3)
             CarryTargets(look, p, radius, drag, remove = drag.from != "drawer",
                 uninstall = drag.key?.let(app)?.let { it.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM == 0 } == true)
             val carriedFolder = drag.key?.let { Folder.of(it) }
@@ -801,7 +803,7 @@ fun Home(apps: LauncherApps) {
                 Box(Modifier.offset { androidx.compose.ui.unit.IntOffset((drag.finger.x - drag.grab.x).toInt(), (drag.finger.y - drag.grab.y).toInt()) }
                     .graphicsLayer { scaleX = 1.1f; scaleY = 1.1f; alpha = 0.9f; shadowElevation = 10f; shape = RoundedCornerShape((14 * look.world.round).dp) }
                     .size(52.dp).background(if (carriedFolder != null) androidx.compose.ui.graphics.lerp(p.raised, p.ink, 0.08f) else p.raised, RoundedCornerShape((14 * look.world.round).dp))
-                    .padding(if (carriedFolder != null) 4.dp else 0.dp).testTag("carried"), contentAlignment = Alignment.Center) {
+                    .padding(if (carriedFolder != null) 4.dp else 0.dp).testTag("carried").semantics { this[GlassDark] = panelDark[if (shownPage == 0) 1 else 3] ?: dark }, contentAlignment = Alignment.Center) {
                     // an app's glyph, or a folder's 2×2 as on its tile
                     carried.forEachIndexed { i, a -> androidx.compose.runtime.key(key(a)) {
                         val g = glyph(a)
@@ -828,6 +830,7 @@ fun Home(apps: LauncherApps) {
                 "Looks" to { picker = true },
                 "Wallpaper" to { wallSheet = true },
                 "Widgets" to { widgetPicker = true },
+                "All apps" to { drawer.to(1f) }, // the drawer, as the swipe up opens it
                 if (club != null) "Café club" to { clubOpen = true } else null, // once the laptop's club has synced
                 "The cat's place" to { placeOpen = true },
                 "Home settings" to { settings = true }, // pairing, dots, rotation and the rest live there, as on the Pixel

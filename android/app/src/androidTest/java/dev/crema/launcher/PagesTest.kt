@@ -248,24 +248,33 @@ class PagesTest {
     // dark, then light after a carry; here page 3, reached by a second swipe, stayed unjudged). The still is the test's own
     @Test fun anAppPageJudgesItsGlassOnceItRests() {
         val (_, k) = fakeKeys()
-        val night = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
-        val f = java.io.File(ctx.getExternalFilesDir("walls")!!.apply { mkdirs() }, "house-${if (night) "espresso" else "latte"}.webp")
-        val kept = if (f.exists()) f.readBytes() else null
+        val ui = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun sh(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(ui.executeShellCommand(c)).bufferedReader().use { it.readText() }
+        val nightWas = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val dir = ctx.getExternalFilesDir("walls")!!.apply { mkdirs() }
+        val files = listOf("espresso", "latte").map { java.io.File(dir, "house-$it.webp") }
+        val kept = files.associateWith { if (it.exists()) it.readBytes() else null }
         val was = listOf("wallFollows", "wallOwn").associateWith { if (prefs.contains(it)) prefs.getBoolean(it, false) else null }
         val wallSet = prefs.getString("wallSet", null)
         try {
-            f.outputStream().use { android.graphics.Bitmap.createBitmap(64, 128, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(0xff202020.toInt()) }.compress(android.graphics.Bitmap.CompressFormat.WEBP_LOSSLESS, 100, it) }
-            // marked as already set: no wallpaper is set (that would recolour the system and recreate home)
-            prefs.edit().putBoolean("wallFollows", true).remove("wallOwn").putString("wallSet", f.name).commit()
-            layout(emptyList(), listOf(k.take(3), k.subList(3, 6)))
-            fun glass(p: Int) = node("app-page-$p").fetchSemanticsNode().config.getOrElseNullable(GlassDark) { null }
-            for (p in 0..1) {
-                node("pager").performTouchInput { swipeLeft(startX = right * 0.8f, endX = left + width * 0.15f) }
-                rule.waitForIdle()
-                assertEquals("page ${p + 2} judged dark", true, glass(p))
+            // a dark wall in light mode, and the Pixel's case, a light wall in dark mode: the glass follows the wall, never the mode
+            for (night in listOf(false, true)) {
+                sh("cmd uimode night ${if (night) "yes" else "no"}")
+                val f = files[if (night) 0 else 1]
+                f.outputStream().use { android.graphics.Bitmap.createBitmap(64, 128, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(if (night) 0xfff0f0f0.toInt() else 0xff202020.toInt()) }.compress(android.graphics.Bitmap.CompressFormat.WEBP_LOSSLESS, 100, it) }
+                // marked as already set: no wallpaper is set (that would recolour the system and recreate home)
+                prefs.edit().putBoolean("wallFollows", true).remove("wallOwn").putString("wallSet", f.name).commit()
+                layout(emptyList(), listOf(k.take(3), k.subList(3, 6)))
+                fun glass(p: Int) = node("app-page-$p").fetchSemanticsNode().config.getOrElseNullable(GlassDark) { null }
+                for (p in 0..1) {
+                    node("pager").performTouchInput { swipeLeft(startX = right * 0.8f, endX = left + width * 0.15f) }
+                    rule.waitForIdle()
+                    assertEquals("${if (night) "dark" else "light"} mode: page ${p + 2} judged ${if (night) "light" else "dark"}", !night, glass(p))
+                }
             }
         } finally {
-            if (kept != null) f.writeBytes(kept) else f.delete()
+            sh("cmd uimode night ${if (nightWas) "yes" else "no"}")
+            kept.forEach { (f, b) -> if (b != null) f.writeBytes(b) else f.delete() }
             prefs.edit().apply { was.forEach { (n, v) -> if (v == null) remove(n) else putBoolean(n, v) }; if (wallSet == null) remove("wallSet") else putString("wallSet", wallSet) }.commit()
         }
     }
@@ -288,5 +297,57 @@ class PagesTest {
         } finally {
             prefs.edit().putBoolean("addNew", addNew).commit(); GlanceLines.switch(ctx, "weather", weather)
         }
+    }
+
+    // a carried app and the Remove bar wear the glass judged for the page in view, as the plates under them: a dark still
+    // here, so dark glass whatever the phone's mode, over page 1's row and over an app page
+    @Test fun aCarriedAppWearsThePagesGlass() {
+        val (_, k) = fakeKeys()
+        val ui = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun sh(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(ui.executeShellCommand(c)).bufferedReader().use { it.readText() }
+        val nightWas = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val dir = ctx.getExternalFilesDir("walls")!!.apply { mkdirs() }
+        val files = listOf("espresso", "latte").map { java.io.File(dir, "house-$it.webp") }
+        val kept = files.associateWith { if (it.exists()) it.readBytes() else null }
+        val was = listOf("wallFollows", "wallOwn").associateWith { if (prefs.contains(it)) prefs.getBoolean(it, false) else null }
+        val wallSet = prefs.getString("wallSet", null)
+        try {
+            // a dark wall in light mode, a light wall in dark mode: the plate follows the wall of the page in view
+            for (night in listOf(false, true)) {
+                sh("cmd uimode night ${if (night) "yes" else "no"}")
+                val f = files[if (night) 0 else 1]
+                f.outputStream().use { android.graphics.Bitmap.createBitmap(64, 128, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(if (night) 0xfff0f0f0.toInt() else 0xff202020.toInt()) }.compress(android.graphics.Bitmap.CompressFormat.WEBP_LOSSLESS, 100, it) }
+                prefs.edit().putBoolean("wallFollows", true).remove("wallOwn").putString("wallSet", f.name).commit()
+                layout(k.subList(3, 6), listOf(k.take(3)))
+                fun carried(from: String) {
+                    rule.waitUntil(5000) { rule.onAllNodesWithTag(from, true).fetchSemanticsNodes().isNotEmpty() }
+                    node(from).performTouchInput { down(center) }
+                    rule.waitUntil(5000) { rule.onAllNodes(hasText("App info"), true).fetchSemanticsNodes().isNotEmpty() }
+                    node(from).performTouchInput { moveBy(Offset(0f, 60f)); moveBy(Offset(0f, 60f)) }
+                    rule.waitForIdle()
+                    // proof for the review: files/shots/carry-<mode>-<place>.png (the plate and the Remove bar on top)
+                    androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()?.compress(android.graphics.Bitmap.CompressFormat.PNG, 100,
+                        java.io.File(java.io.File(ctx.filesDir, "shots").apply { mkdirs() }, "carry-${if (night) "dark" else "light"}-${from.replace(":", "")}.png").outputStream())
+                    // -e shotsOnly true: pictures of an older app, which has no such mark to check
+                    if (androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("shotsOnly") == null) assertEquals("${if (night) "dark" else "light"} mode, $from: ${if (night) "light" else "dark"} glass", !night, node("carried").fetchSemanticsNode().config.getOrElseNullable(GlassDark) { null })
+                    node(from).performTouchInput { up() }
+                    rule.waitForIdle()
+                }
+                carried("grid:0")
+                node("pager").performTouchInput { swipeLeft(startX = right * 0.8f, endX = left + width * 0.15f) }
+                rule.waitForIdle()
+                carried("cell:0:0")
+            }
+        } finally {
+            sh("cmd uimode night ${if (nightWas) "yes" else "no"}")
+            kept.forEach { (f, b) -> if (b != null) f.writeBytes(b) else f.delete() }
+            prefs.edit().apply { was.forEach { (n, v) -> if (v == null) remove(n) else putBoolean(n, v) }; if (wallSet == null) remove("wallSet") else putString("wallSet", wallSet) }.commit()
+        }
+    }
+
+    // home's long-press menu opens all apps, as a swipe up does
+    @Test fun theHomeMenuOpensAllApps() {
+        homeMenu("All apps")
+        rule.waitUntil(5000) { runCatching { node("drawer-grid").assertIsDisplayed() }.isSuccess }
     }
 }
