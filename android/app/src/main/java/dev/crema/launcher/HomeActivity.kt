@@ -589,6 +589,10 @@ fun Home(apps: LauncherApps) {
             WallMotion.Follow(pager) // the wallpaper slides with the pages (Walls.kt)
             LaunchedEffect(pager) { androidx.compose.runtime.snapshotFlow { pager.currentPage }.drop(1).collect { Sounds.play(ctx, "whoosh") } }
             LaunchedEffect(pager) { androidx.compose.runtime.snapshotFlow { pager.currentPage }.collect { shownPage = it; drag.page = it; editingWidget = null } }
+            // an app page that comes to rest while the pager still counts as scrolling reports its last place before it is
+            // still, and nothing moves after: judged here once it rests, from that place, else it kept the phone mode's glass
+            LaunchedEffect(pager) { androidx.compose.runtime.snapshotFlow { Triple(pager.isScrollInProgress, drawer.progress == 0f, pager.currentPage) }.collect { (scrolling, shut, cur) ->
+                if (!scrolling && shut && cur > 0) drag.targets["page:${cur - 1}"]?.takeIf { it.width > 10f }?.let { panelAt[3] = it; judge(3) } } }
             // carrying an app to the screen's edge and holding it there turns the page; past the last, a new page opens
             val edge = with(androidx.compose.ui.platform.LocalDensity.current) { 36.dp.toPx() }
             val screenW = with(androidx.compose.ui.platform.LocalDensity.current) { androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp.toPx() }
@@ -690,7 +694,7 @@ fun Home(apps: LauncherApps) {
                     val list = appPages.getOrElse(page - 1) { emptyList() }.filter { it == "~" || Folder.of(it) != null || app(it) != null || it in shortcuts }
                     // a Pixel-like grid: 5 across, rows spread over the page; an empty page still takes a drop
                     var boxH by remember { mutableStateOf(0) } // the page's room: a short page's grid wraps its rows, so not the grid's own height
-                    Box(Modifier.weight(1f).fillMaxWidth().panel(3) { !pager.isScrollInProgress && drawer.progress == 0f }.onSizeChanged { boxH = it.height }.onGloballyPositioned { drag.targets["page:${page - 1}"] = it.boundsInWindow() }) {
+                    Box(Modifier.weight(1f).fillMaxWidth().testTag("app-page-${page - 1}").semantics { this[GlassDark] = panelDark[3] }.panel(3) { !pager.isScrollInProgress && drawer.progress == 0f }.onSizeChanged { boxH = it.height }.onGloballyPositioned { drag.targets["page:${page - 1}"] = it.boundsInWindow() }) {
                         // room under the last row: a grid clips at its edge, where a last name's descenders and shadow end
                         // a full page on a large display size or font: the rows draw closer (22 dp down to 6), then the cells shrink (to
                         // 85 %, names still readable) so the last row stays on it; from the cells' own height and the box's (widgets

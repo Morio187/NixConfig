@@ -242,4 +242,31 @@ class PagesTest {
             assertEquals("off: home as it was", listOf(listOf(k[1])), pages())
         } finally { away(false) }
     }
+
+    // an app page's glass is judged on the still under it once the page rests, whichever way it came there: here a dark
+    // still, so the page wears the dark glass, never the phone mode's while it was never judged (seen on the Pixel: page 2
+    // dark, then light after a carry; here page 3, reached by a second swipe, stayed unjudged). The still is the test's own
+    @Test fun anAppPageJudgesItsGlassOnceItRests() {
+        val (_, k) = fakeKeys()
+        val night = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val f = java.io.File(ctx.getExternalFilesDir("walls")!!.apply { mkdirs() }, "house-${if (night) "espresso" else "latte"}.webp")
+        val kept = if (f.exists()) f.readBytes() else null
+        val was = listOf("wallFollows", "wallOwn").associateWith { if (prefs.contains(it)) prefs.getBoolean(it, false) else null }
+        val wallSet = prefs.getString("wallSet", null)
+        try {
+            f.outputStream().use { android.graphics.Bitmap.createBitmap(64, 128, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(0xff202020.toInt()) }.compress(android.graphics.Bitmap.CompressFormat.WEBP_LOSSLESS, 100, it) }
+            // marked as already set: no wallpaper is set (that would recolour the system and recreate home)
+            prefs.edit().putBoolean("wallFollows", true).remove("wallOwn").putString("wallSet", f.name).commit()
+            layout(emptyList(), listOf(k.take(3), k.subList(3, 6)))
+            fun glass(p: Int) = node("app-page-$p").fetchSemanticsNode().config.getOrElseNullable(GlassDark) { null }
+            for (p in 0..1) {
+                node("pager").performTouchInput { swipeLeft(startX = right * 0.8f, endX = left + width * 0.15f) }
+                rule.waitForIdle()
+                assertEquals("page ${p + 2} judged dark", true, glass(p))
+            }
+        } finally {
+            if (kept != null) f.writeBytes(kept) else f.delete()
+            prefs.edit().apply { was.forEach { (n, v) -> if (v == null) remove(n) else putBoolean(n, v) }; if (wallSet == null) remove("wallSet") else putString("wallSet", wallSet) }.commit()
+        }
+    }
 }
