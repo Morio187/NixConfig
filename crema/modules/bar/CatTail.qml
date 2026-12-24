@@ -15,13 +15,20 @@ Shape {
     property real dim: 0
     readonly property bool outline: cat.lk.tail.n > 1 && cat.plan.tail.vary > 0
     readonly property real fluff: cat.plan.tail.fluff
-    readonly property var d: M.tailD(line, cat.lk.tail.w, fluff, outline, cat.plan.tail.tuft)
+    readonly property var d: M.tailD(line, cat.lk.tail.w, fluff, outline, cat.plan.tail)
     readonly property color tipC: cat.lk.tail.tip || "transparent"
     readonly property color coat: dim ? Qt.tint(cat.tint(cat.lk.tail.c), Qt.rgba(cat.shade.r, cat.shade.g, cat.shade.b, dim)) : cat.tint(cat.lk.tail.c)
 
     anchors.fill: parent
     preferredRendererType: Shape.CurveRenderer
 
+    ShapePath { // an axolotl's fin, paler and see-through, round the tail
+        strokeColor: tl.d.fin ? Qt.rgba(tl.cat.shade.r, tl.cat.shade.g, tl.cat.shade.b, 0.6) : "transparent"
+        strokeWidth: tl.d.fin && !tl.front ? 0.2 : -1
+        fillColor: tl.d.fin && !tl.front ? Qt.rgba(tl.coat.r, tl.coat.g, tl.coat.b, 0.55) : "transparent"
+        fillRule: ShapePath.WindingFill
+        PathSvg { path: tl.d.fin && !tl.front ? tl.d.fin : "M0 0" }
+    }
     ShapePath { // a fan's tails each outlined, to tell them apart
         strokeColor: tl.front ? tl.cat.shade : tl.outline ? Qt.rgba(tl.cat.shade.r, tl.cat.shade.g, tl.cat.shade.b, 0.5) : "transparent" // told apart from the belly behind it
         strokeWidth: tl.front ? 0.3 : tl.outline ? 0.18 : -1

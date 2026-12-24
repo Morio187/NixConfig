@@ -1015,9 +1015,10 @@ const n2 = x => Math.round(x * 100) / 100;
 // on its toes), plant (a bear's: heel and sole flat on the floor) or hare (a rabbit's long hind foot); head.eyeK: eye size,
 // head.eye: cat (a slit pupil) or round, head.drop: the head carried lower, on a shorter neck (a rabbit's, a hedgehog's); gait: walk (the cat's), amble (a bear's: each side's pair close together, low
 // steps, a roll) or hop (front pair then hind pair together, the body bounding); coat.spines: a hedgehog's spine coat;
-// tail.tuft: a lion's tassel at the end (tailD), tail.carry hook: a big cat's, low with the end turned up
+// tail.tuft: a lion's tassel at the end, taper: an otter's thick pointed tail, fin: an axolotl's membrane (tailD);
+// tail.carry hook: a big cat's, low with the end turned up
 const CAT = { size: 1, body: { depth: 1, hump: 0, back: 0 }, legs: { len: 1, thick: 1, paw: 1, foot: "paw" }, head: { k: 0.8, muzzle: 0, slant: 0, nose: "cat", whiskers: 1, eyeK: 1, eye: "cat", drop: 0 },
-    ear: { scale: 1 }, tail: { len: 1, fluff: 0, carry: "cat", spread: 11, vary: 0, lag: 0, tuft: 0 }, gait: "walk", coat: { spines: 0 } };
+    ear: { scale: 1 }, tail: { len: 1, fluff: 0, carry: "cat", spread: 11, vary: 0, lag: 0, tuft: 0, taper: 0, fin: 0 }, gait: "walk", coat: { spines: 0 } };
 const plans = {};
 // a look's plan (only what differs from the cat) filled in from CAT; the same few plans are asked for every frame
 const filled = new Set();
@@ -1335,16 +1336,20 @@ function turn(p, o, deg) {
 // a tail w thick: the whole of it, the part in front of a cat lying on it, its rings and its tip, thinning all the way
 // fluff (a plan's tail.fluff): a brush, narrow at the root, full past its middle, to a point, with locks of fur along
 // both edges and off the end, the tip's own in the tip's colour; soft (a fan's): no locks, a smooth full brush
-// tuft (a plan's tail.tuft): a lion's tassel, a round swelling of the last fifth
-function tailD(p, w, fluff, soft, tuft) {
-    const n = 18, m = [], r = [], cut = (a, b) => limb(m.slice(a, b), r.slice(a, b)), f = fluff || 0;
+// T (a plan's tail, optional): tuft, a lion's tassel, a round swelling of the last fifth; taper, an otter's, thick at
+// the root and drawn to a point; fin, an axolotl's, a membrane along it above and below (fin: its outline)
+function tailD(p, w, fluff, soft, T) {
+    const n = 18, m = [], r = [], cut = (a, b) => limb(m.slice(a, b), r.slice(a, b)), f = fluff || 0, tuft = T ? T.tuft : 0, taper = T ? T.taper : 0, fin = T ? T.fin : 0;
     for (let i = 0; i <= n; i++) {
         const u = i / n, cat = w * (0.4 - 0.12 * u + 0.04 * Math.sin(Math.PI * u));
         m.push(along(p, u));
         r.push(soft ? w * (0.3 + 0.3 * Math.sin(Math.PI * Math.pow(u, 0.8))) * (1 - 0.35 * Math.pow(u, 4)) : f ? cat + (w * (0.26 + 0.36 * Math.sin(Math.PI * Math.pow(u, 1.25))) * (1 - 0.62 * Math.pow(u, 3)) - cat) * f : cat);
         if (tuft)
             r[i] = Math.max(r[i], w * 0.62 * tuft * Math.sqrt(Math.max(0, 1 - Math.pow((u - 0.88) / 0.15, 2))));
+        if (taper)
+            r[i] += (w * (0.55 * Math.pow(1 - u, 1.1) + 0.05) - r[i]) * taper;
     }
+    const fins = fin ? { fin: limb(m, r.map((x, i) => x + w * 0.55 * fin * Math.sin(Math.PI * Math.pow(i / n, 0.7)))) } : {};
     let rings = "";
     for (let i = 6; i < n - 1; i += 3) {
         const a = m[i], b = m[i + 1], x = b[0] - a[0], y = b[1] - a[1], k = r[i] / (Math.hypot(x, y) || 1);
@@ -1352,7 +1357,7 @@ function tailD(p, w, fluff, soft, tuft) {
     }
     const tipAt = soft ? n - 3 : f ? n - 4 - Math.round(2 * f) : n - 4;
     if (!f)
-        return { d: cut(0, n + 1), front: cut(6, n + 1), rings, tip: cut(tipAt, n + 1) };
+        return Object.assign({ d: cut(0, n + 1), front: cut(6, n + 1), rings, tip: cut(tipAt, n + 1) }, fins);
     // a lock: a leaf of fur from the edge at i, laid back toward the tip and out; a few along the top, fewer under,
     // and the brush's end drawn out to a point between two more, in the tip's colour
     const pt = q => `${n2(q[0])} ${n2(q[1])}`;
@@ -1373,7 +1378,7 @@ function tailD(p, w, fluff, soft, tuft) {
     // and its shaded side, under the light from above: a crescent along the lower edge
     const under = m.map((q, i) => side(i, 0.55 * down));
     const edge = cut(0, n + 1); // the brush's own outline, without its locks (a fan's tails are outlined, the locks break the line)
-    return { d: edge + locks, front: cut(6, n + 1), rings, tip: cut(tipAt, n + 1) + tipLocks, shade: limb(under, r.map(x => x * 0.45)), tipLine: [m[tipAt - 2], m[n]], edge, locks };
+    return Object.assign({ d: edge + locks, front: cut(6, n + 1), rings, tip: cut(tipAt, n + 1) + tipLocks, shade: limb(under, r.map(x => x * 0.45)), tipLine: [m[tipAt - 2], m[n]], edge, locks }, fins);
 }
 
 // a hedgehog's coat (a plan's coat.spines, k): a dome of spines over the back from the nape to the rump, down past
@@ -1592,6 +1597,8 @@ const noses = { cat: { nose: "M4.2 8.3Q5 8 5.8 8.3Q5.5 9 5 9.2Q4.5 9 4.2 8.3Z", 
     bear: { nose: "M3.5 8Q5 7.3 6.5 8Q6.7 8.9 5.7 9.55Q5 9.85 4.3 9.55Q3.3 8.9 3.5 8Z", mouth: "M5 9.8V10.4M5 10.4Q4.2 11 3.3 10.6M5 10.4Q5.8 11 6.7 10.6" },
     spoon: { nose: "M3.2 7.1Q5 6.2 6.8 7.1Q7.3 8.7 6.3 10Q5 10.8 3.7 10Q2.7 8.7 3.2 7.1Z", mouth: "M5 10.6V11M5 11Q4.4 11.5 3.7 11.2M5 11Q5.6 11.5 6.3 11.2" },
     bunny: { nose: "M4.3 8.4Q5 8.1 5.7 8.4Q5.5 8.9 5 9.15Q4.5 8.9 4.3 8.4Z", mouth: "M5 9.15V9.7M5 9.7Q4.6 10.25 4 10M5 9.7Q5.4 10.25 6 10" },
+    // an axolotl's: no nose to speak of, a wide smile
+    smile: { nose: "M4.3 8.6Q4.5 8.4 4.7 8.6Q4.5 8.8 4.3 8.6ZM5.5 8.6Q5.7 8.4 5.9 8.6Q5.7 8.8 5.5 8.6Z", mouth: "M1.6 9.4Q5 11.6 8.6 9.6" },
     button: { nose: "M3.9 8.5Q3.9 7.75 4.85 7.75Q5.8 7.75 5.8 8.5Q5.8 9.3 4.85 9.3Q3.9 9.3 3.9 8.5Z", mouth: "M4.85 9.3V9.6M4.85 9.6Q4.4 9.95 3.9 9.8" } };
 // a fox's eyes (a plan's head.slant, k): narrower, their outer corners turned up
 const slanted = {};

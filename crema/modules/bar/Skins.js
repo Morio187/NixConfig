@@ -341,6 +341,13 @@ const plans = {
     // a jaguar: stocky, short powerful legs, a massive head, a shorter tail
     jaguar: { size: 1.04, body: { depth: 1.08, hump: 0.2 }, legs: { len: 0.94, thick: 1.34, paw: 1.25 }, head: { k: 0.8, muzzle: 0.3, whiskers: 0.6, eyeK: 0.85, eye: "round" },
         ear: { scale: 0.62 }, tail: { len: 0.92, carry: "hook" } },
+    // an otter: long and low, short legs, a flat head with small eyes and ears and big whisker pads, the back arched,
+    // a thick tail drawn to a point
+    otter: { size: 0.9, body: { depth: 0.8, back: 1.6 }, legs: { len: 0.56, thick: 1.02, paw: 0.95 }, head: { k: 0.72, muzzle: 0.32, nose: "bear", whiskers: 1, eyeK: 0.72, eye: "round", drop: 0.8 },
+        ear: { scale: 0.85 }, tail: { len: 1.2, carry: "low", taper: 1 } },
+    // an axolotl: low on short splayed legs, a broad flat head with a wide smile and tiny eyes, a long finned tail
+    axolotl: { size: 0.82, body: { depth: 0.76 }, legs: { len: 0.46, thick: 0.78, paw: 0.72 }, head: { k: 0.88, muzzle: 0.05, nose: "smile", whiskers: 0, eyeK: 0.5, eye: "round", drop: 1.2 },
+        tail: { len: 1.3, carry: "low", taper: 0.8, fin: 1 } },
     // a kitsune: a fox, its nine brushes fanned up behind it, each its own way
     kitsune: { size: 0.78, body: { depth: 0.86 }, legs: { len: 1.12, thick: 0.74, paw: 0.8 }, head: { muzzle: 0.8, slant: 1, nose: "dog", whiskers: 0.4 }, ear: { scale: 1.15 },
         tail: { len: 1.2, fluff: 0.9, spread: 16, vary: 1, lag: 0.7 } },
@@ -405,7 +412,7 @@ const sp = {
         head: [{ f: lighter(f, 0.6), d: MUZZLE }], moves: ["binky"] }),
     mouse: f => ({ fur: f, ear: "big", earIn: "#e8a8a8", stripes: false, tail: { k: "cat", w: 1.1, c: "#e0a0a0" }, paw: "#e8b0b0", moves: ["nibbles cheese"] }),
     hamster: (f, w) => ({ fur: f, inner: w, ear: "small", earIn: "#e8a8a8", stripes: false, tail: { k: "stub", c: f, w: 1.2 }, body: [chest(w)], head: [{ f: w, d: MUZZLE }], moves: ["stuffs its cheeks"] }),
-    otter: (f, l) => ({ fur: f, inner: l, ear: "small", stripes: false, tail: { w: 3.4 }, head: [{ f: l, d: MUZZLE + ell(6.5, 9.4, 3.6, 2) }], moves: ["juggles a pebble"] }),
+    otter: (f, l) => ({ fur: f, inner: l, ear: "small", eye: "#1e1410", iris: "#3a2a20", nose: "#2a1e18", stripes: false, tail: { w: 3.8 }, plan: "otter", body: [chest(l)], head: [{ f: l, d: MUZZLE + ell(6.5, 9.4, 3.6, 2) }, { f: l, d: THROAT }], moves: ["juggles a pebble"] }),
     bear: (f, m) => ({ fur: f, inner: m, ear: "round", earIn: m, eye: "#2a1a12", stripes: false, tail: { k: "stub", c: f, w: 1 }, plan: "bear", head: [{ f: m, d: MUZZLE }], moves: ["scratches its back"] }),
     // black ears, eye patches (drooping teardrops), legs and a band over the shoulders that runs down into the front legs
     panda: (f, b) => ({ fur: f, shade: mix(f, b, 0.15), inner: f, ear: "round", earC: b, earIn: b, stripes: false, legs: [b, b], paw: b, eye: "#1a1414", iris: "#3a3030", tail: { k: "stub", c: f, w: 1 }, plan: "bear",
@@ -413,9 +420,9 @@ const sp = {
         head: [{ f: b, d: "M2.9 5.5Q4.5 4.8 5.6 6.3Q6 8.3 4.5 8.9Q2.7 8.9 2.6 7.2Q2.5 6.1 2.9 5.5ZM10.1 5.5Q8.5 4.8 7.4 6.3Q7 8.3 8.5 8.9Q10.3 8.9 10.4 7.2Q10.5 6.1 10.1 5.5Z" }], moves: ["munches bamboo"] }),
     ferret: (f, m, l) => ({ fur: f, inner: l, ear: "small", stripes: false, legs: [m, m], paw: m, tail: { w: 1.8, c: m },
         head: [{ f: l, d: MUZZLE }, { f: m, o: 0.8, d: "M2 7.4C2.6 5.8 5 5.8 6.5 6.8C8 5.8 10.4 5.8 11 7.4C10 8.4 8 8 6.5 7.6C5 8 3 8.4 2 7.4Z" }], moves: ["war dance"] }),
-    axolotl: (f, g, s) => ({ fur: f, inner: lighter(f, 0.4), ear: "gills", earC: g, stripes: false, tail: { w: 3.6, c: lighter(f, 0.2) }, paw: lighter(f, 0.3),
-        body: s ? [{ f: s, d: ell(13, 8, 0.6, 0.5) + ell(17, 7.2, 0.7, 0.6) + ell(16, 10.6, 0.6, 0.5) + ell(21, 9, 0.7, 0.6) + ell(23, 12, 0.6, 0.5) }] : [],
-        head: [{ s: darker(f, 0.5), w: 0.4, d: "M2.4 10Q3.8 11.2 5.6 10.4" }], moves: ["blows bubbles"] }),
+    // its eyes small and black, the gill fronds bold; the smile is the plan's
+    axolotl: (f, g, s) => ({ fur: f, inner: lighter(f, 0.4), ear: "gills", earC: g, eye: "#1a1214", iris: "#1a1214", nose: darker(f, 0.45), stripes: false, tail: { w: 3.2, c: lighter(f, 0.12) }, paw: lighter(f, 0.3), plan: "axolotl",
+        body: s ? [{ f: s, d: ell(13, 8, 0.6, 0.5) + ell(17, 7.2, 0.7, 0.6) + ell(16, 10.6, 0.6, 0.5) + ell(21, 9, 0.7, 0.6) + ell(23, 12, 0.6, 0.5) }] : [], moves: ["blows bubbles"] }),
     capybara: f => ({ fur: f, inner: darker(f, 0.15), nose: "#2a1a10", ear: "small", stripes: false, tail: { k: "none" }, head: [{ f: darker(f, 0.12), d: ell(3.6, 9.2, 2.8, 2.2) }], moves: ["hot spring"] })
 };
 [["Red fox", sp.fox("#d0702a", W, "#2a2018")], ["Arctic fox", sp.fox("#f2f0ec", "#ffffff", "#d8d4cc")], ["Silver fox", sp.fox("#3a3838", "#e8e4e0", "#1a1818")],
