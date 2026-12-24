@@ -127,6 +127,7 @@
     <string name="w_report_foot">The last 24 hours, while crema ran; the charger along the foot</string>
     <string name="w_report_health">Health</string>
     <string name="w_report_cycles">Charge cycles</string>
+    <string name="w_report_charging">Charging</string>
     <string name="w_report_temp">Temperature</string>
     <string name="w_report_volts">Voltage</string>
     <string name="w_report_current">Current</string>

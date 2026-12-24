@@ -377,7 +377,7 @@ private fun BatteryReport(look: Look, p: Palette, power: PowerNow?, back: () -> 
     if (power == null) { Text(Words.of("The battery doesn't say"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp); return }
     val full = remember { Power.toFull(ctx) }
     Text("${Math.round(power.level * 100)}%", color = p.ink, fontFamily = look.world.display, fontSize = 40.sp, modifier = Modifier.testTag("report-level"))
-    Text(when { power.level >= 1f && power.plugged -> Words.of("Full"); power.charging -> full?.let { Words.of("%1\$s to full").format(mins(it / 1000)) } ?: "Charging"; else -> Words.of("On battery") },
+    Text(when { power.level >= 1f && power.plugged -> Words.of("Full"); power.charging -> full?.let { Words.of("%1\$s to full").format(mins(it / 1000)) } ?: Words.of("Charging"); else -> Words.of("On battery") },
         color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
     val now = System.currentTimeMillis() / 1000
     val pts = remember { Power.history(ctx).filter { it.first > now - 86400 } + Triple(now, Math.round(power.level * 100), power.charging) }

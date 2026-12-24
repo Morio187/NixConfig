@@ -135,6 +135,7 @@ object Words {
         "The last 24 hours, while crema ran; the charger along the foot" to R.string.w_report_foot,
         "Health" to R.string.w_report_health,
         "Charge cycles" to R.string.w_report_cycles,
+        "Charging" to R.string.w_report_charging,
         "Temperature" to R.string.w_report_temp,
         "Voltage" to R.string.w_report_volts,
         "Current" to R.string.w_report_current,

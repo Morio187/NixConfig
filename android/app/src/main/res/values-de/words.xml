@@ -126,6 +126,7 @@
     <string name="w_report_foot">Die letzten 24 Stunden, solange crema lief; am Fuß die Zeit am Ladegerät</string>
     <string name="w_report_health">Zustand</string>
     <string name="w_report_cycles">Ladezyklen</string>
+    <string name="w_report_charging">Lädt</string>
     <string name="w_report_temp">Temperatur</string>
     <string name="w_report_volts">Spannung</string>
     <string name="w_report_current">Strom</string>
