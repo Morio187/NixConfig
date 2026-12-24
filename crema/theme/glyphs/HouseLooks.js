@@ -2,7 +2,7 @@
 .import "House.js" as House
 
 // The house family: looks that keep the house's own hand (Themes.js glyphs "sprinkle": Donut town, "lattice": Damn
-// fine coffee). Their marks are the house's, unchanged (House.js, and the shared skeletons it draws in its pen:
+// fine coffee, "round": Second breakfast, "piping": Little chef). Their marks are the house's, unchanged (House.js, and the shared skeletons it draws in its pen:
 // Glyphs.houseMark); their props are their own, drawn here in the house pen and by its rule (House.rule: a 24 px grid,
 // strokes centred in 3..21, outer corners 2 px and inner 1 px, round caps and joins, an outline with at most one solid
 // accent, the stroke 1.5 real px and the `s` variant at 18 px and under). HouseGlyph draws them.
@@ -81,6 +81,39 @@ var lattice = {
         fill: "M11.6 9.3a1.6 1.6 0 1 1-3.2 0a1.6 1.6 0 1 1 3.2 0ZM15.2 9.3a1.6 1.6 0 1 1-3.2 0a1.6 1.6 0 1 1 3.2 0Z" }
 };
 
+// Second breakfast: a round door in a hill
+var round = {
+    // a round-topped door: its frame, the sill and the brass knob; empty only the frame, active swung open
+    prop_door: { d: "M5 19.5V12a7 7 0 0 1 14 0v7.5M3 19.5h18", fill: "M17 13.5a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0Z" },
+    prop_door_empty: { d: "M5 19.5V12a7 7 0 0 1 14 0v7.5" },
+    prop_door_active: { d: "M8.5 19.5V12a6.25 6.25 0 0 1 12.5 0v7.5M3 19.5h18M8.5 19.5L3.5 18V8.5L8.5 10", fill: "M6.7 14a1.2 1.2 0 1 1-2.4 0a1.2 1.2 0 1 1 2.4 0Z" },
+    // a long pipe: the bowl, its open top, the stem and a curl of smoke
+    prop_pipe2: { d: "M13.5 8.5v5.5a3.5 3.5 0 0 0 7 0V8.5M13.5 8.5a3.5 1.5 0 1 0 7 0a3.5 1.5 0 1 0-7 0ZM13.6 15.5C9 15 6 13 3 11.5M15.5 5.5c-1-.8.8-1.5-.2-2.5M18.5 5.5c-1-.8.8-1.5-.2-2.5",
+        level: "M13.5 8.5v5.5a3.5 3.5 0 0 0 7 0V8.5a3.5 1.5 0 0 1-7 0Z",
+        s: { d: "M13.5 8.5v5.5a3.5 3.5 0 0 0 7 0V8.5M13.5 8.5a3.5 1.5 0 1 0 7 0a3.5 1.5 0 1 0-7 0ZM13.6 15.5C9 15 6 13 3 11.5", level: "M13.5 8.5v5.5a3.5 3.5 0 0 0 7 0V8.5a3.5 1.5 0 0 1-7 0Z" } },
+    // a stack of silver pennies: the top one and the edges of the rest
+    prop_coin: { d: "M20 7a8 3 0 1 1-16 0a8 3 0 1 1 16 0ZM4 7v10a8 3 0 0 0 16 0V7M4 10.5a8 3 0 0 0 16 0M4 14a8 3 0 0 0 16 0" },
+    // a ring: the band and the stone set on it
+    prop_ring: { d: "M18.5 14.5a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0ZM9.5 3.5h5l1.75 2L12 8.5L7.75 5.5Z", fill: "M9.5 3.5h5l1.75 2L12 8.5L7.75 5.5Z",
+        level: "M18.5 14.5a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0Z" }
+};
+
+// Little chef: a restaurant kitchen
+var piping = {
+    // a chef's hat: the puff, its pleats and the band
+    prop_toque: { d: "M7 15C4 14.5 2.8 11.5 4.2 9.3C5.2 7.7 7.2 7.3 8.4 7.9C9 5.3 10.4 4 12 4s3 1.3 3.6 3.9c1.2-.6 3.2-.2 4.2 1.4c1.4 2.2.2 5.2-2.8 5.7M7 15v4.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V15ZM10 11v4M14 11v4" },
+    // a ladle: the bowl and the long handle, hung by its hook
+    prop_ladle: { d: "M3.5 13.5h10a5 5 0 0 1-10 0ZM12.5 13.5L18.5 4.5a1.6 1.6 0 0 1 2.8 1.6", fill: "M3.5 13.5h10a5 5 0 0 1-10 0Z" },
+    // a stock pot: the body, its handles, the lid and its knob
+    prop_pot: { d: "M5 10.5h14v7.5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM3 13h2M19 13h2M4 10.5h16M6.5 10.5a5.5 3 0 0 1 11 0", fill: "M13.5 6a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0Z",
+        level: "M5 10.5h14v7.5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z" },
+    // a wedge of cheese: its top and front faces, the holes; empty without its holes, active with a flag stuck in it
+    prop_cheese: { d: "M3 11l12.5-5.5L21 11v7.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 11h18M8.9 15.5a.9.9 0 1 1-1.8 0a.9.9 0 1 1 1.8 0ZM16.4 16.5a.9.9 0 1 1-1.8 0a.9.9 0 1 1 1.8 0Z" },
+    prop_cheese_empty: { d: "M3 11l12.5-5.5L21 11v7.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 11h18" },
+    prop_cheese_active: { d: "M3 11l12.5-5.5L21 11v7.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 11h18M8.9 15.5a.9.9 0 1 1-1.8 0a.9.9 0 1 1 1.8 0ZM16.4 16.5a.9.9 0 1 1-1.8 0a.9.9 0 1 1 1.8 0ZM9 8.5V3", fill: "M9 3l5 2-5 2Z" }
+};
+
 for (var g in gauges)
-    sprinkle[g] = lattice[g] = gauges[g];
-var sets = { sprinkle: { rule: rule, drawings: sprinkle }, lattice: { rule: rule, drawings: lattice } };
+    sprinkle[g] = lattice[g] = round[g] = piping[g] = gauges[g];
+var sets = { sprinkle: { rule: rule, drawings: sprinkle }, lattice: { rule: rule, drawings: lattice },
+    round: { rule: rule, drawings: round }, piping: { rule: rule, drawings: piping } };
