@@ -291,8 +291,32 @@ function speciesTag(n) {
         : /lynx|tiger|leopard|lion|cheetah|jaguar/.test(n) ? "bigcat" : /mouse|hamster|ferret|squirrel|hedgehog/.test(n) ? "small"
         : /bear|panda|koala/.test(n) ? "bear" : "water";
 }
+// body plans (CatMoves.js CAT, planOf): what kind of animal a skin is drawn as, only where it is not the house cat.
+// A spec names one (plan) and may change a few of its numbers (planOver)
+const plans = {
+    // a fox: longer, slimmer legs with small feet, a narrow chest, a long muzzle with a dog's nose, bigger ears, a long
+    // full brush held out behind
+    fox: { body: { depth: 0.86 }, legs: { len: 1.14, thick: 0.74, paw: 0.8 }, head: { muzzle: 0.8, slant: 1, nose: "dog", whiskers: 0.45 }, ear: { scale: 1.12 },
+        tail: { len: 1.25, fluff: 0.8, carry: "low" } },
+    // a fennec: small, with a short muzzle and huge ears
+    fennec: { size: 0.82, body: { depth: 0.9 }, legs: { len: 1.08, thick: 0.72, paw: 0.78 }, head: { k: 0.86, muzzle: 0.4, slant: 0.6, nose: "dog", whiskers: 0.5 }, ear: { scale: 1.18 },
+        tail: { len: 1.25, fluff: 0.7, carry: "low" } },
+    // a kitsune: a fox, its nine brushes fanned up behind it, each its own way
+    kitsune: { body: { depth: 0.86 }, legs: { len: 1.12, thick: 0.74, paw: 0.8 }, head: { muzzle: 0.8, slant: 1, nose: "dog", whiskers: 0.4 }, ear: { scale: 1.15 },
+        tail: { len: 1.2, fluff: 0.9, spread: 14, vary: 1, lag: 0.7 } }
+};
+// a look's plan: its named plan with its own changes over it
+function planFor(s) {
+    const b = plans[s.plan] ?? {}, o = s.planOver;
+    if (!o)
+        return b;
+    const p = Object.assign({}, b);
+    for (const k in o)
+        p[k] = typeof o[k] === "object" ? Object.assign({}, b[k], o[k]) : o[k];
+    return p;
+}
 const sp = {
-    fox: (f, w, l) => ({ fur: f, inner: w, ear: "fox", earIn: w, stripes: false, legs: [l, l], paw: l, tail: { w: 4.2, tip: w }, body: [chest(w)], head: [{ f: w, d: MUZZLE }], moves: ["mouse dive"] }),
+    fox: (f, w, l) => ({ fur: f, inner: w, ear: "fox", earIn: w, stripes: false, legs: [l, l], paw: l, tail: { w: 4.2, tip: w }, body: [chest(w)], head: [{ f: w, d: MUZZLE }], moves: ["mouse dive"], plan: "fox" }),
     redpanda: (f, l) => ({ fur: f, inner: W, ear: "round", earC: W, earIn: f, stripes: false, legs: [l, l], paw: l, tail: { w: 4, ring: lighter(f, 0.35) },
         head: [{ f: W, d: MUZZLE + ell(4.2, 4.6, 0.9, 0.55) + ell(8.6, 4.6, 0.9, 0.55) }, { s: darker(f, 0.25), w: 0.7, d: "M3.8 7.6L3.4 10.4M8.6 7.6L9 10" }], moves: ["rears up"] }),
     raccoon: (f, m) => ({ fur: f, inner: W, ear: "round", earC: f, earIn: W, stripes: false, legs: [m, m], paw: m, tail: { w: 3.6, ring: m },
@@ -375,8 +399,15 @@ const mythic = [
         back: [{ f: "#3a7048", d: WING }, { s: "#24442c", w: 0.4, d: "M16.6 7L19.6 1.6M17.4 7.4L21.2 3.2M18.4 7.6L22.4 4.9" }],
         body: [{ f: "#2e5e3a", d: "M12 6.4L13 4.8L14 6.2L15 4.6L16 6L17 4.6L18 6.2L19 5L20 6.6Z" }],
         top: [{ f: "#e8dcc0", d: "M3.4 3.6L2.4 0.2L4.6 2.8ZM9.2 2.8L11 -0.4L10.8 3.2Z" }], moves: ["breathes fire", "takes flight"] }],
-    ["Kitsune", { fur: "#f6efe4", inner: "#ffffff", ear: "fox", earIn: "#e85a6a", stripes: false, tail: { w: 3, tip: "#e8603a", n: 9 },
-        head: [{ s: "#d63a3a", w: 0.6, d: "M2.8 5.6L1.6 4.8M9.8 5.4L11.2 4.6" }, { f: "#d63a3a", d: ell(6.5, 4, 0.5, 0.7) }], fx: { spark: "foxfire" }, moves: ["foxfire", "nine-tail fan"] }],
+    // a white fox spirit: nine brushes tipped in flame, red sweeps from the eyes and a flame on the brow, a red cord and bell
+    ["Kitsune", { fur: "#f6efe4", inner: "#ffffff", ear: "fox", earIn: "#d8473a", stripes: false, plan: "kitsune", tail: { w: 4.2, tip: "#e8603a", n: 9 },
+        head: [{ f: "#ffffff", d: MUZZLE },
+            { f: "#d63a3a", d: "M3.1 6.2Q2 5.9 1.3 4.5Q2.6 5.2 3.8 5.3Q3.7 5.9 3.1 6.2ZM9.6 6.1Q10.7 5.8 11.4 4.4Q10.1 5.1 8.9 5.2Q9 5.8 9.6 6.1Z" },
+            { f: "#d63a3a", d: "M6.5 5.2Q5.6 4.4 6 3.3Q6.2 2.6 6.6 2.2Q6.6 3 7.1 3.5Q7.5 4.3 6.5 5.2Z" },
+            { f: "#e8603a", d: "M3.2 8.6Q2.2 8.7 1.6 8.2Q2.3 8.1 3.1 7.9ZM3.4 9.4Q2.4 9.7 1.8 9.4Q2.5 9.1 3.3 8.8Z" }],
+        top: [{ s: "#c8352a", w: 0.9, d: "M2.4 10.8Q6.4 12.6 10.4 10.8" }, { s: "#f6efe4", w: 0.3, d: "M3.4 11.3L3.9 11.1M5 11.75L5.5 11.65M7.2 11.8L7.7 11.75M9 11.4L9.5 11.2" },
+            { f: "#e8b830", s: "#a07818", w: 0.25, d: ell(6.4, 12.4, 0.85, 0.85) }, { s: "#a07818", w: 0.25, d: "M5.7 12.5H7.1" }],
+        fx: { spark: "foxfire" }, moves: ["foxfire", "nine-tail fan"] }],
     ["Ghost", { fur: "#eef0f4", shade: "#c8ccd8", inner: "#ffffff", eye: "#3a3a5a", stripes: false, fx: { alpha: 0.6, float: true }, moves: ["boo", "fades through the bar", "floats off"] }],
     ["Robot", { fur: "#a8b0b8", shade: "#78808a", inner: "#d0d8e0", eye: "#40e0f0", nose: "#40e0f0", stripes: false,
         body: [{ s: "#78808a", w: 0.4, d: "M12 7V15M20 7.4V15" }, { f: "#5a626c", d: ell(13, 8.4, 0.35, 0.35) + ell(19, 8.6, 0.35, 0.35) + ell(13, 13.6, 0.35, 0.35) + ell(19, 13.6, 0.35, 0.35) }],
@@ -513,7 +544,7 @@ Object.assign(sp, {
     skunk: (f, s) => ({ fur: f, ear: "round", earIn: "#e8a8a8", stripes: false, tail: { w: 4.2, c: f, tip: s }, body: [{ f: s, d: "M10 6.8Q18 5 27 8.8L26.6 9.8Q18 6.6 10.4 8Z" }], head: [{ f: s, d: "M6.5 2.4L7.2 5.8L6.5 7.4L5.8 5.8Z" }], moves: ["vanishes in smoke"] }),
     badger: (f, w) => ({ fur: f, ear: "small", earIn: w, stripes: false, eye: W, legs: ["#2a2420", "#2a2420"], paw: "#2a2420", tail: { k: "stub", c: f, w: 1.4 },
         head: [{ f: w, d: ell(6.5, 7.4, 5.4, 4.8) }, { f: "#2a2420", d: "M2.6 5.2Q4 4.6 5.4 5.6L4.8 9.4Q3.6 9.6 2.6 8.4ZM7.6 5.6Q9 4.6 10.4 5.2L10.4 8.4Q9.4 9.6 8.2 9.4Z" }], moves: ["scratches its back"] }),
-    fennec: (f, w) => ({ fur: f, inner: w, ear: "fennec", earIn: "#f0c0b0", stripes: false, tail: { w: 3.8, tip: "#2a2018" }, body: [chest(w)], head: [{ f: w, d: MUZZLE }], moves: ["mouse dive"] }),
+    fennec: (f, w) => ({ fur: f, inner: w, ear: "fennec", earIn: "#f0c0b0", stripes: false, tail: { w: 3.8, tip: "#2a2018" }, body: [chest(w)], head: [{ f: w, d: MUZZLE }], moves: ["mouse dive"], plan: "fennec" }),
     cheetah: (f, s) => merge({ fur: f, inner: W, head: [{ s: s, w: 0.5, d: "M3.6 7.6Q3 9.2 3.4 11M8.8 7.6Q9.6 9.2 9.2 11" }], moves: ["charges"] }, pat.spots(s)),
     jaguar: (f, s) => merge({ fur: f, inner: W, ear: "round", earIn: lighter(f, 0.4), moves: ["roar"] }, pat.rosettes(s)),
     corgi: (f, w) => ({ fur: f, inner: w, ear: "fox", earIn: w, stripes: false, tail: { k: "stub", c: f, w: 1.6 }, legs: [f, f], paw: w, body: [chest(w)], head: [{ f: w, d: MUZZLE + "M6.5 3L7.2 6L6.5 8L5.8 6Z" }], moves: ["play bow"] }),
@@ -1346,7 +1377,8 @@ function look(id, shiny) {
         sock: s.sock ?? "transparent",
         legs: s.legs ?? [shade, fur],
         ear: { L: e.L, Li: e.Li, R: e.R ?? mx(e.L), Ri: e.Ri ?? mx(e.Li), x: e.x ?? "M0 0", c: s.earC ?? fur, inC: s.earIn ?? inner },
-        tail: { k: t.k ?? "cat", w: t.w ?? 2.6, c: t.c ?? shade, tip: t.tip ?? "", ring: t.ring ?? "", n: t.n ?? 1 },
+        tail: { k: t.k ?? "cat", w: t.w ?? 2.6, c: t.c ?? (t.n > 1 ? fur : shade), tip: t.tip ?? "", ring: t.ring ?? "", n: t.n ?? 1 }, // a fan of tails is the coat's own colour
+        plan: planFor(s),
         marks: {
             back: s.back ?? [],
             body: (s.stripes === false ? [] : [coat({ f: shade, d: STRIPES })]).concat(s.body ?? []),

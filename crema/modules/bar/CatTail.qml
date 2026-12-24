@@ -4,23 +4,42 @@ import "CatMoves.js" as M
 
 // A café cat's tail (CafeCat.qml): its fur, the rings of a ringed tail and the tip of a tipped one,
 // in the colours of the skin the cat wears. front: only the part that lies in front of the cat.
+// A brush (the body plan's tail.fluff) has its shaded side and a tip that shades in from the fur; dim: how far
+// back it lies in a fan of them
 Shape {
     id: tl
 
     required property var cat
     required property var line
     property bool front: false
-    readonly property var d: M.tailD(line, cat.lk.tail.w)
+    property real dim: 0
+    readonly property bool outline: cat.lk.tail.n > 1 && cat.plan.tail.vary > 0
+    readonly property real fluff: cat.plan.tail.fluff
+    readonly property var d: M.tailD(line, cat.lk.tail.w, fluff)
+    readonly property color tipC: cat.lk.tail.tip || "transparent"
+    readonly property color coat: dim ? Qt.tint(cat.tint(cat.lk.tail.c), Qt.rgba(cat.shade.r, cat.shade.g, cat.shade.b, dim)) : cat.tint(cat.lk.tail.c)
 
     anchors.fill: parent
     preferredRendererType: Shape.CurveRenderer
 
-    ShapePath {
-        strokeColor: tl.front ? tl.cat.shade : "transparent" // told apart from the belly behind it
-        strokeWidth: tl.front ? 0.3 : -1
-        fillColor: tl.cat.tint(tl.cat.lk.tail.c)
+    ShapePath { // a fan's tails each outlined, to tell them apart
+        strokeColor: tl.front ? tl.cat.shade : tl.outline ? Qt.rgba(tl.cat.shade.r, tl.cat.shade.g, tl.cat.shade.b, 0.5) : "transparent" // told apart from the belly behind it
+        strokeWidth: tl.front ? 0.3 : tl.outline ? 0.18 : -1
+        fillColor: tl.coat
         fillRule: ShapePath.WindingFill
-        PathSvg { path: tl.front ? tl.d.front : tl.d.d }
+        PathSvg { path: tl.front ? tl.d.front : tl.fluff ? tl.d.edge : tl.d.d }
+    }
+    ShapePath { // a brush's locks, over its outline
+        strokeWidth: -1
+        fillColor: tl.fluff && !tl.front ? tl.coat : "transparent"
+        fillRule: ShapePath.WindingFill
+        PathSvg { path: tl.fluff && !tl.front ? tl.d.locks : "M0 0" }
+    }
+    ShapePath {
+        strokeWidth: -1
+        fillColor: tl.fluff && !tl.front ? Qt.rgba(tl.cat.shade.r, tl.cat.shade.g, tl.cat.shade.b, tl.cat.lk.tail.n > 1 ? 0.55 : 0.4) : "transparent"
+        fillRule: ShapePath.WindingFill
+        PathSvg { path: tl.fluff && !tl.front ? tl.d.shade : "M0 0" }
     }
     ShapePath {
         strokeWidth: -1
@@ -30,8 +49,19 @@ Shape {
     }
     ShapePath {
         strokeWidth: -1
-        fillColor: tl.cat.lk.tail.tip || "transparent"
+        fillColor: tl.cat.lk.tail.tip && (!tl.fluff || tl.front) ? tl.cat.lk.tail.tip : "transparent"
         fillRule: ShapePath.WindingFill
-        PathSvg { path: tl.cat.lk.tail.tip ? tl.d.tip : "M0 0" }
+        PathSvg { path: tl.cat.lk.tail.tip && (!tl.fluff || tl.front) ? tl.d.tip : "M0 0" }
+    }
+    ShapePath { // a brush's tip comes in from the fur
+        strokeWidth: -1
+        fillRule: ShapePath.WindingFill
+        fillGradient: LinearGradient {
+            x1: tl.d.tipLine ? tl.d.tipLine[0][0] : 0; y1: tl.d.tipLine ? tl.d.tipLine[0][1] : 0
+            x2: tl.d.tipLine ? tl.d.tipLine[1][0] : 1; y2: tl.d.tipLine ? tl.d.tipLine[1][1] : 0
+            GradientStop { position: 0; color: Qt.tint(tl.coat, Qt.rgba(tl.tipC.r, tl.tipC.g, tl.tipC.b, 0.4)) }
+            GradientStop { position: 0.45; color: tl.tipC }
+        }
+        PathSvg { path: tl.cat.lk.tail.tip && tl.fluff && !tl.front ? tl.d.tip : "M0 0" }
     }
 }

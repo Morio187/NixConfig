@@ -680,8 +680,14 @@ Item {
     // how far its face is turned from you toward where it goes (M.yawD): further on its feet, back toward you as it looks round
     readonly property real yaw: Math.max(-12, Math.min(30, 10 + 10 * Math.max(stand, sit) - 14 * look))
     readonly property string tailKind: lk.tail.n > 1 ? "fan" : lk.tail.k
+    // what kind of animal it is drawn as (CatMoves.js planOf; Skins.js plans): the house cat unless the look says
+    readonly property var plan: M.planOf(lk.plan)
+    // the face through its plan: the muzzle drawn out (M.snoutD), then turned three-quarters (yaw)
+    function faceD(d: string): string {
+        return M.yawD(M.snoutD(d, plan.head.muzzle), yaw);
+    }
     // the body's lines for this pose (CatMoves.js): the trunk and the tail change with the pose, the legs with the walk too
-    readonly property var trunk: M.trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side)
+    readonly property var trunk: M.trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, plan)
     readonly property var legs: [0, 1, 2, 3].map(i => M.legJ(trunk, i, { phase, gait, gaitLen, stride, gallop, dir: strideDir, amp: strideAmp }, feet, i ? fb : fa))
     readonly property real low: (1 - Math.max(tailUp, trunk.sh)) * (1 - sit) // 1: the tail lies round the front
     readonly property color pawC: Qt.color(lk.sock).a > 0 ? lk.sock : lk.paw
@@ -692,7 +698,7 @@ Item {
     }
     function onHead(x: real, y: real): var {
         const p = M.turn([x, y], [6.5, 10], hr);
-        return [headAt[0] + p[0] * M.headK, headAt[1] + p[1] * M.headK];
+        return [headAt[0] + p[0] * plan.head.k, headAt[1] + p[1] * plan.head.k];
     }
     // a skin with dark eyes gets its iris round a dark pupil; a bright-eyed one keeps its colour as the iris
     readonly property bool darkEyed: Qt.color(lk.eye).hslLightness < 0.3
@@ -850,6 +856,7 @@ Item {
             height: 16
             opacity: root.lk.fx.alpha * root.flickO
             transform: [
+                Scale { origin.x: 16; origin.y: root.trunk.floor; xScale: root.plan.size; yScale: root.plan.size }, // a small animal or a big one, on the same feet
                 Scale { origin.x: 15; origin.y: 16; xScale: root.face },
                 Rotation { origin.x: root.pivot; origin.y: root.pivotY; angle: root.tilt } // a floater rocks as it bobs, nose up as it rises
             ]
@@ -906,7 +913,9 @@ Item {
                     required property int index
                     readonly property bool fan: root.tailKind === "fan"
                     cat: root
-                    line: M.tailP(root.trunk, fan ? "cat" : root.tailKind, fan ? 1 : root.tailUp, root.tail + (fan ? (index - (root.lk.tail.n - 1) / 2) * 11 : 0), root.flick)
+                    // a fan's tails a little darker the further back they lie, so each stands off the next
+                    dim: fan && root.plan.tail.vary ? 0.3 * Math.abs(Math.sin(index * 2.1)) : 0
+                    line: fan ? M.fanP(root.trunk, index, root.lk.tail.n, root.tailUp, root.tail, root.flick, root.phase, root.gait) : M.tailP(root.trunk, root.tailKind, root.tailUp, root.tail, root.flick)
                 }
             }
             Shape {
@@ -1001,9 +1010,9 @@ Item {
                 y: root.headAt[1]
                 width: 13
                 height: 13
-                transform: [Rotation { origin.x: 6.5; origin.y: 10; angle: root.hr }, Scale { xScale: M.headK; yScale: M.headK }]
+                transform: [Rotation { origin.x: 6.5; origin.y: 10; angle: root.hr }, Scale { xScale: root.plan.head.k; yScale: root.plan.head.k }]
 
-                readonly property var eye: M.eyeLayers(root.eyes, root.look, root.lookY)
+                readonly property var eye: M.slantEyes(M.eyeLayers(root.eyes, root.look, root.lookY), root.plan.head.slant)
 
                 // a mane or what hangs behind the head
                 Repeater {
@@ -1012,52 +1021,52 @@ Item {
                 }
                 Layers {
                     anchors.fill: parent
-                    transform: Rotation { origin.x: 4.2; origin.y: 4.4; angle: root.earL }
+                    transform: [Scale { origin.x: 4.2; origin.y: 4.4; xScale: root.plan.ear.scale; yScale: root.plan.ear.scale }, Rotation { origin.x: 4.2; origin.y: 4.4; angle: root.earL }]
                     l: [{ f: root.tint(root.lk.ear.c), d: M.earD(root.lk.ear.L) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Li) }, root.tufts[0] ? { s: root.dark, w: 0.6, d: root.tufts[0] } : {}]
                 }
                 Layers {
                     anchors.fill: parent
-                    transform: Rotation { origin.x: 9; origin.y: 4.2; angle: root.earR }
+                    transform: [Scale { origin.x: 9; origin.y: 4.2; xScale: root.plan.ear.scale; yScale: root.plan.ear.scale }, Rotation { origin.x: 9; origin.y: 4.2; angle: root.earR }]
                     l: [{ f: root.tint(root.lk.ear.c), d: M.earD(root.lk.ear.R) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Ri) }, root.tufts[1] ? { s: root.dark, w: 0.6, d: root.tufts[1] } : {}]
                 }
                 // skull, the shade under its cheek, the light on its brow; the face on it turned three-quarters (yaw)
                 Layers {
                     anchors.fill: parent
-                    l: [{ f: root.fur, d: M.skull }, { f: root.shade, d: M.yawD(M.cheek, root.yaw) }, { f: root.light, d: M.yawD(M.brow, root.yaw) }]
+                    l: [{ f: root.fur, d: M.snoutD(M.skull, root.plan.head.muzzle) }, { f: root.shade, d: root.faceD(M.cheek) }, { f: root.light, d: root.faceD(M.brow) }]
                 }
                 // muzzle: chin and whisker pads
                 Layers {
                     anchors.fill: parent
-                    l: [{ f: root.inner, d: M.yawD(M.muzzle, root.yaw) }]
+                    l: [{ f: root.inner, d: root.faceD(M.muzzle) }]
                 }
                 Repeater {
                     model: root.lk.marks.head
-                    CatMark { yaw: root.yaw }
+                    CatMark { yaw: root.yaw; snout: root.plan.head.muzzle }
                 }
                 Layers {
                     anchors.fill: parent
-                    l: [{ f: root.lk.nose, d: M.yawD("M4.2 8.3Q5 8 5.8 8.3Q5.5 9 5 9.2Q4.5 9 4.2 8.3Z", root.yaw) }, { s: root.dark, w: 0.28, d: M.yawD("M5 9.2V9.7M5 9.7Q4.5 10.4 3.7 10.1M5 9.7Q5.5 10.4 6.4 10.1", root.yaw) }]
+                    l: [{ f: root.lk.nose, d: root.faceD(M.noses[root.plan.head.nose].nose) }, { s: root.dark, w: 0.28, d: root.faceD(M.noses[root.plan.head.nose].mouth) }]
                 }
                 // whiskers, fine and pale, fanned from the muzzle
                 Layers {
                     anchors.fill: parent
-                    opacity: 0.75
-                    l: [{ s: root.silhouette || Qt.lighter(root.lk.inner, 1.25), w: 0.2, d: M.yawD("M3 9.3Q1.2 8.4 -0.9 8.5M2.9 9.8Q1 9.7 -0.8 10.4M7.3 9.3Q9.3 8.3 11.6 8.3M7.3 9.8Q9.3 9.6 11.5 10.2", root.yaw) }]
+                    opacity: 0.75 * root.plan.head.whiskers
+                    l: [{ s: root.silhouette || Qt.lighter(root.lk.inner, 1.25), w: 0.2, d: root.faceD("M3 9.3Q1.2 8.4 -0.9 8.5M2.9 9.8Q1 9.7 -0.8 10.4M7.3 9.3Q9.3 8.3 11.6 8.3M7.3 9.8Q9.3 9.6 11.5 10.2") }]
                 }
                 // the mouth when it opens, and the tongue
                 Layers {
                     anchors.fill: parent
                     visible: root.mouth > 0.01 || root.tongue > 0.01
-                    l: [{ f: root.dark, d: M.yawD(M.ell(5, 10.2 + 0.5 * root.mouth, 0.85 * root.mouth, 1.05 * root.mouth), root.yaw) }, { f: Qt.rgba(0.9, 0.48, 0.48, Math.min(1, root.tongue * 4)), d: M.yawD(M.tongueD(root.tongue, root.lap), root.yaw) }, { f: "#f4ead8", d: M.yawD(M.fangsD(root.mouth), root.yaw) }]
+                    l: [{ f: root.dark, d: root.faceD(M.ell(5, 10.2 + 0.5 * root.mouth, 0.85 * root.mouth, 1.05 * root.mouth)) }, { f: Qt.rgba(0.9, 0.48, 0.48, Math.min(1, root.tongue * 4)), d: root.faceD(M.tongueD(root.tongue, root.lap)) }, { f: "#f4ead8", d: root.faceD(M.fangsD(root.mouth)) }]
                 }
                 // eyes: lines, the iris in its dark rim, pupils, a shine
                 Layers {
                     anchors.fill: parent
-                    l: [{ f: root.irisC, s: root.dark, w: 0.32, d: M.yawD(head.eye.iris, root.yaw) }, { s: root.lk.eye, w: 0.75, d: M.yawD(head.eye.line, root.yaw) }, { f: root.pupilC, d: M.yawD(head.eye.pupil, root.yaw) }]
+                    l: [{ f: root.irisC, s: root.dark, w: 0.32, d: root.faceD(head.eye.iris) }, { s: root.lk.eye, w: 0.75, d: root.faceD(head.eye.line) }, { f: root.pupilC, d: root.faceD(head.eye.pupil) }]
                 }
                 Layers {
                     anchors.fill: parent
-                    l: [{ f: root.silhouette || "#ffffff", d: M.yawD(head.eye.shine, root.yaw) }]
+                    l: [{ f: root.silhouette || "#ffffff", d: root.faceD(head.eye.shine) }]
                 }
                 // hats, glasses, collars
                 Repeater {

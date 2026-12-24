@@ -44,6 +44,7 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
 
 // The café cat, drawn as CafeCat.qml draws it (30 × 16 cat units) and moved by the laptop's own moves through CatJs.
 // It moves only while home is on screen; asleep it breathes, every 12–30 s it does something.
@@ -326,7 +327,7 @@ private class CatFrame(val r: CatRig, val lk: JSONObject, val c: CatGeometry.Tru
     // where a point of the head's own 13 x 13 is on the body
     fun onHead(x: Double, y: Double): DoubleArray {
         val p = CatGeometry.turn(doubleArrayOf(x, y), doubleArrayOf(6.5, 10.0), r["hr"].toDouble())
-        return doubleArrayOf(head[0] + p[0] * CatGeometry.headK, head[1] + p[1] * CatGeometry.headK)
+        return doubleArrayOf(head[0] + p[0] * c.plan.headK, head[1] + p[1] * c.plan.headK)
     }
 }
 
@@ -334,7 +335,9 @@ private class CatFrame(val r: CatRig, val lk: JSONObject, val c: CatGeometry.Tru
 // the skin's marks laid onto the body, the head on its neck with the face turned three-quarters (yaw)
 internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, breath: Float) {
     val stand = r["stand"].toDouble(); val sit = r["sit"].toDouble()
-    val c = CatGeometry.trunk(stand, sit, r["bow"].toDouble(), r["arch"].toDouble(), r["crouch"].toDouble(), r["sx"].toDouble(), r["sy"].toDouble(), r["ring"].toDouble(), r["side"].toDouble())
+    // what kind of animal it is drawn as (CatGeometry.Plan, from the look's plan): the house cat unless the look says
+    val plan = CatGeometry.Plan.of(lk.optJSONObject("plan"))
+    val c = CatGeometry.trunk(stand, sit, r["bow"].toDouble(), r["arch"].toDouble(), r["crouch"].toDouble(), r["sx"].toDouble(), r["sy"].toDouble(), r["ring"].toDouble(), r["side"].toDouble(), plan)
     val face = r["face"]; val rot = r["rot"]
     val gaitLen = max(1f, r["gaitLen"]).toDouble(); val gait = r["gait"].toDouble()
     val phase = -r["bx"].toDouble() * face * PI / gaitLen // the feet step by the distance covered, so the paws stay planted
@@ -358,6 +361,8 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
         // QML's [face scale, tilt rotation]: the last is outermost
         rotate(rot, pivot = Offset(pivot, pivotY)) {
             scale(face, 1f, pivot = Offset(15f, 16f)) {
+             // a small animal or a big one, on the same feet
+             scale(plan.size.toFloat(), plan.size.toFloat(), pivot = Offset(16f, c.floor.toFloat())) {
                 // a soft shadow under it, flat on the floor however it tilts, smaller and fainter the higher it jumps
                 if (!r.free) {
                     val k = max(0.4, 1 - lift / 18).toFloat()
@@ -369,7 +374,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                     }
                 }
                 val tail = lk.optJSONObject("tail") ?: JSONObject()
-                drawTails(fr, tail)
+                drawTails(fr, tail, phase, gait)
                 // the far legs, in shade
                 drawLeg(fr, 1)
                 drawLeg(fr, 1, lower = true)
@@ -401,6 +406,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 drawHead(fr, yaw)
                 // scratching, the near hind foot comes up behind the ear; and the raised front paw, which swipes, licks, washes
                 drawLeg(fr, 2, raised = true, o = r["pawO"])
+             }
             }
         }
     }
@@ -414,22 +420,37 @@ internal fun DrawScope.drawProp(l: JSONArray?, x: Float, y: Float, r: Float, s: 
 
 private fun tailKind(t: JSONObject) = if (t.optInt("n", 1) > 1) "fan" else t.optString("k", "cat")
 
-// CatTail.qml: its fur, the rings of a ringed tail, the tip of a tipped one; front: only the part in front of a cat lying on it
-private fun DrawScope.drawTail(fr: CatFrame, line: List<DoubleArray>, t: JSONObject, a: Float, front: Boolean = false) {
-    val d = CatGeometry.tailD(line, t.optDouble("w", 2.6))
-    fill(if (front) d.front else d.d, color(t.optString("c")) ?: fr.shade, a)
+// CatTail.qml: its fur, the rings of a ringed tail, the tip of a tipped one; front: only the part in front of a cat lying on it.
+// A brush (the plan's tail.fluff) has its locks over its outline, its shaded side and a tip that shades in from the fur;
+// dim: how far back it lies in a fan of them, whose tails are each outlined
+private fun DrawScope.drawTail(fr: CatFrame, line: List<DoubleArray>, t: JSONObject, a: Float, front: Boolean = false, dim: Float = 0f) {
+    val fluff = fr.c.plan.fluff
+    val d = CatGeometry.tailD(line, t.optDouble("w", 2.6), fluff)
+    val base = color(t.optString("c")) ?: fr.shade
+    val coat = if (dim != 0f) tint(base, fr.shade.copy(alpha = dim)) else base
+    val brush = fluff != 0.0 && !front
+    fill(if (front) d.front else if (brush) d.edge else d.d, coat, a)
     if (front) stroke(d.front, fr.shade, 0.3f, a) // told apart from the belly behind it
+    else if (t.optInt("n", 1) > 1 && fr.c.plan.vary > 0) stroke(d.edge, fr.shade, 0.18f, a * 0.5f)
+    if (brush) {
+        fill(d.locks, coat, a)
+        fill(d.shade, fr.shade, a * (if (t.optInt("n", 1) > 1) 0.55f else 0.4f))
+    }
     fill(d.rings, color(t.optString("ring")), a)
-    fill(d.tip, color(t.optString("tip")), a)
+    val tip = color(t.optString("tip")); val p = d.tipLine
+    if (tip != null && brush && p != null) { // comes in from the fur
+        drawPath(path(d.tip), Brush.linearGradient(0f to tint(coat, tip.copy(alpha = 0.4f)), 0.45f to tip, start = Offset(p[0][0].toFloat(), p[0][1].toFloat()), end = Offset(p[1][0].toFloat(), p[1][1].toFloat())), alpha = a)
+    } else if (!brush) fill(d.tip, tip, a)
 }
 
-// the tail behind it: one, a fan of them (all up), or a stub's pompom
-private fun DrawScope.drawTails(fr: CatFrame, t: JSONObject) {
+// the tail behind it: one, a fan of them, or a stub's pompom
+private fun DrawScope.drawTails(fr: CatFrame, t: JSONObject, phase: Double, gait: Double) {
     val r = fr.r; val c = fr.c
     when (val kind = tailKind(t)) {
         "none" -> {}
         "stub" -> { val w = t.optDouble("w", 2.6); fill(CatGeometry.ell(c.t[5][0] + 0.6, c.t[5][1] + 1.2, 0.6 + w * 0.45, 0.6 + w * 0.45), color(t.optString("c")) ?: fr.shade, fr.ga) }
-        "fan" -> { val n = t.optInt("n", 1); for (i in 0 until n) drawTail(fr, CatGeometry.tailP(c, "cat", 1.0, r["tail"] + (i - (n - 1) / 2.0) * 11, r["flick"].toDouble()), t, fr.ga) }
+        "fan" -> { val n = t.optInt("n", 1); for (i in 0 until n) drawTail(fr, CatGeometry.fanP(c, i, n, r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble(), phase, gait), t, fr.ga,
+            dim = if (c.plan.vary > 0) (0.3 * abs(sin(i * 2.1))).toFloat() else 0f) } // a fan's tails a little darker the further back they lie
         else -> drawTail(fr, CatGeometry.tailP(c, kind, r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble()), t, fr.ga)
     }
 }
@@ -484,8 +505,11 @@ private val tuftsOf = HashMap<String, List<String>>()
 private fun DrawScope.drawHead(fr: CatFrame, yaw: Double) {
     val r = fr.r; val lk = fr.lk; val a = fr.ga
     val ear = lk.optJSONObject("ear") ?: JSONObject()
+    val plan = fr.c.plan
     fun y(d: String) = CatGeometry.yawD(d, yaw)
-    val k = CatGeometry.headK.toFloat()
+    fun fc(d: String) = CatGeometry.yawD(CatGeometry.snoutD(d, plan.muzzle), yaw) // the face through its plan: the muzzle drawn out, then turned
+    val k = plan.headK.toFloat()
+    val es = plan.ear.toFloat()
     translate(fr.head[0].toFloat(), fr.head[1].toFloat()) {
         scale(k, k, pivot = Offset.Zero) {
             rotate(r["hr"], pivot = Offset(6.5f, 10f)) {
@@ -493,33 +517,34 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double) {
                 val earC = color(ear.optString("c")) ?: fr.fur
                 val earIn = color(ear.optString("inC"))
                 val tufts = ear.optString("x", "M0 0").let { x -> tuftsOf.getOrPut(x) { if (x == "M0 0") emptyList() else x.split("M").filter { it.isNotBlank() }.map { "M$it" } } }
-                rotate(r["earL"], pivot = Offset(4.2f, 4.4f)) { fill(CatGeometry.earD(ear.optString("L")), earC, a); fill(CatGeometry.earD(ear.optString("Li")), earIn, a); tufts.getOrNull(0)?.let { stroke(it, fr.dark, 0.6f, a) } }
-                rotate(r["earR"], pivot = Offset(9f, 4.2f)) { fill(CatGeometry.earD(ear.optString("R")), earC, a); fill(CatGeometry.earD(ear.optString("Ri")), earIn, a); tufts.getOrNull(1)?.let { stroke(it, fr.dark, 0.6f, a) } }
+                rotate(r["earL"], pivot = Offset(4.2f, 4.4f)) { scale(es, es, pivot = Offset(4.2f, 4.4f)) { fill(CatGeometry.earD(ear.optString("L")), earC, a); fill(CatGeometry.earD(ear.optString("Li")), earIn, a); tufts.getOrNull(0)?.let { stroke(it, fr.dark, 0.6f, a) } } }
+                rotate(r["earR"], pivot = Offset(9f, 4.2f)) { scale(es, es, pivot = Offset(9f, 4.2f)) { fill(CatGeometry.earD(ear.optString("R")), earC, a); fill(CatGeometry.earD(ear.optString("Ri")), earIn, a); tufts.getOrNull(1)?.let { stroke(it, fr.dark, 0.6f, a) } } }
                 // skull, the shade under its cheek, the light on its brow, the muzzle; the face on it turned (yaw)
-                fill(CatGeometry.skull, fr.fur, a)
-                fill(y(CatGeometry.cheek), fr.shade, a)
-                fill(y(CatGeometry.brow), fr.light, a)
-                fill(y(CatGeometry.muzzle), fr.inner, a)
-                marks(fr.marks.optJSONArray("head"), a) { y(it) }
-                fill(y("M4.2 8.3Q5 8 5.8 8.3Q5.5 9 5 9.2Q4.5 9 4.2 8.3Z"), color(lk.optString("nose")), a)
-                stroke(y("M5 9.2V9.7M5 9.7Q4.5 10.4 3.7 10.1M5 9.7Q5.5 10.4 6.4 10.1"), fr.dark, 0.28f, a)
-                stroke(y("M3 9.3Q1.2 8.4 -0.9 8.5M2.9 9.8Q1 9.7 -0.8 10.4M7.3 9.3Q9.3 8.3 11.6 8.3M7.3 9.8Q9.3 9.6 11.5 10.2"), lighter(fr.inner, 1.25f), 0.2f, a * 0.75f)
+                fill(CatGeometry.snoutD(CatGeometry.skull, plan.muzzle), fr.fur, a)
+                fill(fc(CatGeometry.cheek), fr.shade, a)
+                fill(fc(CatGeometry.brow), fr.light, a)
+                fill(fc(CatGeometry.muzzle), fr.inner, a)
+                marks(fr.marks.optJSONArray("head"), a) { fc(it) }
+                val nose = CatGeometry.noses[plan.nose] ?: CatGeometry.noses.getValue("cat")
+                fill(fc(nose.nose), color(lk.optString("nose")), a)
+                stroke(fc(nose.mouth), fr.dark, 0.28f, a)
+                stroke(fc("M3 9.3Q1.2 8.4 -0.9 8.5M2.9 9.8Q1 9.7 -0.8 10.4M7.3 9.3Q9.3 8.3 11.6 8.3M7.3 9.8Q9.3 9.6 11.5 10.2"), lighter(fr.inner, 1.25f), 0.2f, a * 0.75f * plan.whiskers.toFloat())
                 val mouth = r["mouth"].toDouble(); val tongue = r["tongue"]
                 if (mouth > 0.01 || tongue > 0.01f) {
-                    if (mouth > 0.01) fill(y(CatGeometry.ell(5.0, 10.2 + 0.5 * mouth, 0.85 * mouth, 1.05 * mouth)), fr.dark, a) // shut, a zero ellipse has no arc
-                    fill(y(CatGeometry.tongueD(tongue.toDouble(), 0.0)), Color(0.9f, 0.48f, 0.48f, min(1f, tongue * 4)), a)
-                    fill(y(CatGeometry.fangsD(mouth)), Color(0xfff4ead8), a)
+                    if (mouth > 0.01) fill(fc(CatGeometry.ell(5.0, 10.2 + 0.5 * mouth, 0.85 * mouth, 1.05 * mouth)), fr.dark, a) // shut, a zero ellipse has no arc
+                    fill(fc(CatGeometry.tongueD(tongue.toDouble(), 0.0)), Color(0.9f, 0.48f, 0.48f, min(1f, tongue * 4)), a)
+                    fill(fc(CatGeometry.fangsD(mouth)), Color(0xfff4ead8), a)
                 }
                 // eyes: the iris in its dark rim, the lines, pupils, a shine; a dark-eyed skin's iris is round a dark pupil
-                val e = CatGeometry.eyeLayers(r.eyes, r["look"].toDouble(), r["lookY"].toDouble())
+                val e = CatGeometry.slantEyes(CatGeometry.eyeLayers(r.eyes, r["look"].toDouble(), r["lookY"].toDouble()), plan.slant)
                 val eye = color(lk.optString("eye")) ?: fr.dark
                 val darkEyed = lightness(eye) < 0.3f
-                val iris = y(e.iris)
+                val iris = fc(e.iris)
                 fill(iris, if (darkEyed) color(lk.optString("iris")) else eye, a)
                 stroke(iris, fr.dark, 0.32f, a)
-                stroke(y(e.line), eye, 0.75f, a)
-                fill(y(e.pupil), if (darkEyed) eye else fr.dark, a)
-                fill(y(e.shine), Color.White, a)
+                stroke(fc(e.line), eye, 0.75f, a)
+                fill(fc(e.pupil), if (darkEyed) eye else fr.dark, a)
+                fill(fc(e.shine), Color.White, a)
                 marks(fr.marks.optJSONArray("top"), a) { y(it) } // hats, glasses, collars
             }
         }

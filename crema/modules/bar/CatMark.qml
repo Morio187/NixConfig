@@ -10,6 +10,7 @@ Shape {
     property var limb: null
     readonly property real dk: limb && limb.far ? 1.18 : 1
     property real yaw: 0 // on the head: turned with the face (M.yawD)
+    property real snout: 0 // and drawn out with its muzzle (M.snoutD, the body plan's head.muzzle)
 
     anchors.fill: parent
     preferredRendererType: Shape.CurveRenderer
@@ -21,6 +22,6 @@ Shape {
         strokeWidth: modelData.w || -1
         capStyle: ShapePath.RoundCap
         joinStyle: ShapePath.RoundJoin
-        PathSvg { path: limb ? M.legMarkD(limb.cat.trunk, limb.i, limb.j, modelData.d, !!modelData.up) : trunk ? M.markD(modelData.d, trunk, modelData.s ? modelData.w : 0, modelData.uv) : yaw ? M.yawD(modelData.d, yaw) : modelData.d }
+        PathSvg { path: limb ? M.legMarkD(limb.cat.trunk, limb.i, limb.j, modelData.d, !!modelData.up) : trunk ? M.markD(modelData.d, trunk, modelData.s ? modelData.w : 0, modelData.uv) : yaw || snout ? M.yawD(M.snoutD(modelData.d, snout), yaw) : modelData.d }
     }
 }

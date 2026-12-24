@@ -105,6 +105,22 @@ for (const d of [Mx.cheek, Mx.brow, Mx.muzzle, "M4.2 8.3Q5 8 5.8 8.3Q5.5 9 5 9.2
     eye.iris, eye.pupil, eye.shine, Mx.tongueD(0.6, 0), Mx.ell(5, 10.6, 0.7, 0.9)].concat(heads.filter((d, i) => i % Math.max(1, Math.floor(heads.length / 8)) === 0).slice(0, 8)))
     for (const yaw of [-12, -0.4, 7.6, 20, 30]) fx.yaw.push({ args: [d, yaw], out: Mx.yawD(d, yaw) });
 for (const d of new Set(looks2.flatMap(l => [l.ear.L, l.ear.Li, l.ear.R, l.ear.Ri]))) fx.ears.push({ args: [d], out: Mx.earD(d) });
+// the body plans (Skins.js plans, CatMoves.js planOf): a fox, a fennec and a kitsune over a few poses, walking; their
+// legs, brushes and fans, and their faces (muzzle, a fox's eyes), for CatGeometry.Plan and what reads it
+fx.plans = [];
+for (const id of ["red-fox", "fennec-fox", "kitsune"]) {
+    const lk = Sx.look(id), plan = lk.plan, P = Mx.planOf(plan), w = gaits[2], out = { id, plan, w: lk.tail.w, gait: w, poses: [] };
+    for (const name of ["rest", "stand", "sit", "mix"]) {
+        const a = poses[name], c = Mx.trunk(...a, plan), legs = [0, 1, 2, 3].map(i => Mx.legJ(c, i, w, -4 * (1 - i % 2), 0));
+        const lines = lk.tail.n > 1 ? [0, 4, 8].map(k => ({ k, p: Mx.fanP(c, k, lk.tail.n, a[0], 6, 3, w.phase, w.gait) })) : [{ k: -1, p: Mx.tailP(c, "cat", a[0], 6, 3) }];
+        out.poses.push({ name, args: a, t: c.t, b: c.b, shoulder: c.shoulder, hip: c.hip, headAt: Mx.headAt(c), trunkD: Mx.trunkD(c, [3.2, 5.1], [5.8, 13.4]),
+            legs: legs.map((j, i) => ({ j, d: Mx.legD(c, i, j) })), tails: lines.map(l => Object.assign(l, { d: Mx.tailD(l.p, lk.tail.w, P.tail.fluff) })) });
+    }
+    const e = Mx.slantEyes(Mx.eyeLayers("open", 0.3, 0), P.head.slant);
+    out.face = { skull: Mx.snoutD(Mx.skull, P.head.muzzle), muzzle: Mx.yawD(Mx.snoutD(Mx.muzzle, P.head.muzzle), 20), nose: Mx.yawD(Mx.snoutD(Mx.noses[P.head.nose].nose, P.head.muzzle), 20),
+        mouth: Mx.snoutD(Mx.noses[P.head.nose].mouth, P.head.muzzle), iris: Mx.yawD(Mx.snoutD(e.iris, P.head.muzzle), 20), pupil: e.pupil, marks: lk.marks.head.map(m => ({ d: m.d, out: Mx.snoutD(m.d, P.head.muzzle) })) };
+    fx.plans.push(out);
+}
 fs.mkdirSync(path.join(__dirname, "../app/src/test/resources"), { recursive: true });
 fs.writeFileSync(path.join(__dirname, "../app/src/test/resources/geometry.json"), JSON.stringify(fx));
 // the shell's sounds (crema/assets/sounds, synthesised by crema/dev/make-sounds.py), copied as generated assets

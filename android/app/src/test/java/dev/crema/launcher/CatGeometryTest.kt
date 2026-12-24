@@ -115,6 +115,36 @@ class CatGeometryTest {
         for (i in 0 until a.length()) { val o = a.getJSONObject(i); val g = args(o)
             same(o.getString("out"), CatGeometry.yawD(g.getString(0), g.getDouble(1)), "yaw $g", body) }
     }
+    // a fox, a fennec and a kitsune (CatGeometry.Plan from the look's plan): the body, legs, brush or fan and the face
+    @Test fun plans() = fx.getJSONArray("plans").let { a ->
+        for (n in 0 until a.length()) { val o = a.getJSONObject(n); val id = o.getString("id"); val plan = CatGeometry.Plan.of(o.getJSONObject("plan")); val w = gait(o.getJSONObject("gait"))
+            val ps = o.getJSONArray("poses")
+            for (q in 0 until ps.length()) { val po = ps.getJSONObject(q); val g = args(po); val what = "$id ${po.getString("name")}"
+                val c = CatGeometry.trunk(g.getDouble(0), g.getDouble(1), g.getDouble(2), g.getDouble(3), g.getDouble(4), g.getDouble(5), g.getDouble(6), g.getDouble(7), g.getDouble(8), plan)
+                pts(po.getJSONArray("t"), c.t, "$what t"); pts(po.getJSONArray("b"), c.b, "$what b")
+                pts(JSONArray().put(po.getJSONArray("shoulder")).put(po.getJSONArray("hip")).put(po.getJSONArray("headAt")), listOf(c.shoulder, c.hip, CatGeometry.headAt(c)), "$what shoulder, hip, head")
+                same(po.getString("trunkD"), CatGeometry.trunkD(c, doubleArrayOf(3.2, 5.1), doubleArrayOf(5.8, 13.4)), "$what trunkD", body)
+                val legs = po.getJSONArray("legs")
+                for (i in 0 until 4) { val l = legs.getJSONObject(i); val j = CatGeometry.legJ(c, i, w, -4.0 * (1 - i % 2), 0.0)
+                    joints(l.getJSONArray("j"), j, "$what leg $i"); leg(l.getJSONObject("d"), CatGeometry.legD(c, i, j), "$what leg $i") }
+                val tails = po.getJSONArray("tails")
+                for (k in 0 until tails.length()) { val t = tails.getJSONObject(k); val ix = t.getInt("k")
+                    val p = if (ix < 0) CatGeometry.tailP(c, "cat", g.getDouble(0), 6.0, 3.0) else CatGeometry.fanP(c, ix, 9, g.getDouble(0), 6.0, 3.0, w.phase, w.gait)
+                    pts(t.getJSONArray("p"), p, "$what tail $ix")
+                    val js = t.getJSONObject("d"); val kt = CatGeometry.tailD(p, o.getDouble("w"), plan.fluff)
+                    for ((key, v) in listOf("d" to kt.d, "front" to kt.front, "tip" to kt.tip, "shade" to kt.shade, "edge" to kt.edge, "locks" to kt.locks)) same(js.getString(key), v, "$what tail $ix $key", body)
+                    pts(js.getJSONArray("tipLine"), kt.tipLine!!, "$what tail $ix tipLine") } }
+            val f = o.getJSONObject("face"); val m = plan.muzzle
+            val e = CatGeometry.slantEyes(CatGeometry.eyeLayers("open", 0.3, 0.0), plan.slant); val nose = CatGeometry.noses.getValue(plan.nose)
+            same(f.getString("skull"), CatGeometry.snoutD(CatGeometry.skull, m), "$id skull", body)
+            same(f.getString("muzzle"), CatGeometry.yawD(CatGeometry.snoutD(CatGeometry.muzzle, m), 20.0), "$id muzzle", body)
+            same(f.getString("nose"), CatGeometry.yawD(CatGeometry.snoutD(nose.nose, m), 20.0), "$id nose", body)
+            same(f.getString("mouth"), CatGeometry.snoutD(nose.mouth, m), "$id mouth", body)
+            same(f.getString("iris"), CatGeometry.yawD(CatGeometry.snoutD(e.iris, m), 20.0), "$id iris", body)
+            same(f.getString("pupil"), e.pupil, "$id pupil", body)
+            val marks = f.getJSONArray("marks")
+            for (k in 0 until marks.length()) { val mk = marks.getJSONObject(k); same(mk.getString("out"), CatGeometry.snoutD(mk.getString("d"), m), "$id mark $k", body) } }
+    }
     @Test fun ears() = fx.getJSONArray("ears").let { a ->
         for (i in 0 until a.length()) { val o = a.getJSONObject(i)
             same(o.getString("out"), CatGeometry.earD(args(o).getString(0)), "ear ${args(o)}") }
