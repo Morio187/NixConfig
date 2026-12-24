@@ -63,4 +63,23 @@ class BadgesTest {
         set { IconPrefs.set(ctx, labels = true) }
         expect(1, "names on")
     }
+
+    // a long name: one line ending in "…" by default; two when Home settings → Long names says 2, and one again
+    @Test fun aLongNameTakesTwoLinesWhenAsked() {
+        val a = ctx.getSystemService(android.content.pm.LauncherApps::class.java).getActivityList(null, android.os.Process.myUserHandle())
+            .filter { it.componentName.packageName != ctx.packageName }.maxBy { it.label.length }
+        val name = a.label.toString()
+        org.junit.Assume.assumeTrue("a name longer than a tile is wide", name.length >= 16)
+        node("home").performTouchInput { swipeUp(startY = bottom * 0.85f, endY = top + height * 0.3f, durationMillis = 200) }
+        rule.waitForIdle()
+        node("drawer-search").performTextInput(name); rule.waitForIdle()
+        fun label() = rule.onAllNodes(hasText(name) and hasAnyAncestor(hasTestTag("drawer-grid")), useUnmergedTree = true).fetchSemanticsNodes()
+        rule.waitUntil(5000) { label().isNotEmpty() }
+        fun h() = label().first().size.height
+        val one = h()
+        set { IconPrefs.set(ctx, lines = 2) }
+        rule.waitUntil(5000) { h() > one * 1.5f }
+        set { IconPrefs.set(ctx, lines = 1) }
+        rule.waitUntil(5000) { h() == one }
+    }
 }

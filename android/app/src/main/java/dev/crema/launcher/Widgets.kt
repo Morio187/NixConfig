@@ -2,6 +2,8 @@ package dev.crema.launcher
 
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import android.app.Activity
 import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetManager
@@ -91,6 +93,9 @@ object Widgets {
         save(ctx, rest.take(i) + spec.copy(page = page) + rest.drop(i))
         return true
     }
+    // the picker's suggested widgets: the indexes of providers from the given packages, at most two an app and six in all
+    fun suggested(packages: List<String>, from: Set<String>): List<Int> =
+        packages.indices.filter { packages[it] in from }.groupBy { packages[it] }.values.flatMap { it.take(2) }.sorted().take(6)
     // a widget another app pinned (ConfirmWidgetPin): home reads its widgets again
     val added = androidx.compose.runtime.mutableIntStateOf(0)
 
@@ -139,6 +144,7 @@ object Widgets {
 @Composable
 fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit.Dp, cellH: androidx.compose.ui.unit.Dp,
                look: Look, p: Palette, radius: androidx.compose.ui.unit.Dp, editing: Boolean, drag: DragState,
+               moves: List<Pair<String, () -> Unit>> = emptyList(),
                onEdit: (Boolean) -> Unit, onResize: (Widgets.Spec) -> Unit, onRemove: () -> Unit) {
     val ctx = LocalContext.current
     val info = remember(spec.id) { AppWidgetManager.getInstance(ctx).getAppWidgetInfo(spec.id) } ?: return
@@ -156,9 +162,21 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
     val view = remember { arrayOfNulls<android.view.View>(1) }
     val (lw, lh) = live
     val shape = RoundedCornerShape(radius)
+    val keyFocus = androidx.compose.ui.platform.LocalFocusManager.current
     androidx.compose.foundation.layout.Box(
         Modifier.testTag("widget-${spec.id}").size(cellW * lw, cellH * lh).padding(4.dp)
+            // TalkBack: what the frame's handles and a carry do, as actions: a cell wider or narrower, taller or shorter
+            // within what the widget allows, another page (Moves.kt), Remove
+            .semantics { customActions = buildList {
+                fun size(label: String, nw: Int, nh: Int, ok: Boolean) { if (ok) add(androidx.compose.ui.semantics.CustomAccessibilityAction(Words.of(ctx, label)) { onResize(spec.copy(w = nw, h = nh)); true }) }
+                size("Wider", w + 1, h, canW && w < columns); size("Narrower", w - 1, h, canW && w > c[2])
+                size("Taller", w, h + 1, canH && h < 6); size("Shorter", w, h - 1, canH && h > c[3])
+                moves.forEach { (l, act) -> add(androidx.compose.ui.semantics.CustomAccessibilityAction(l) { act(); true }) }
+                add(androidx.compose.ui.semantics.CustomAccessibilityAction(Words.of(ctx, "Remove")) { onRemove(); true })
+            } }
             .onGloballyPositioned { origin[0] = it.positionInWindow(); toWindow.at = it }
+            // a keyboard: Enter goes into the widget's own views, Menu frames it as a hold does (Keys.kt)
+            .keyStop(p, radius, { keyFocus.moveFocus(androidx.compose.ui.focus.FocusDirection.Enter) }) { onEdit(true) }
             // seen before the widget's own view: a hold is home's, anything shorter is the widget's
             .pointerInput(spec.id, drag) {
                 awaitEachGesture {
@@ -234,7 +252,7 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
         }
     }
     if (editing) Row(Modifier.padding(start = 4.dp, bottom = 6.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
-        @Composable fun chip(label: String, act: () -> Unit) = Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
+        @Composable fun chip(label: String, act: () -> Unit) = Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
             modifier = Modifier.background(p.raised, RoundedCornerShape(radius)).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), RoundedCornerShape(radius))
                 .clickable(onClick = act).padding(horizontal = 14.dp, vertical = 8.dp))
         chip("Remove", onRemove)
@@ -284,6 +302,41 @@ fun WidgetPicker(look: Look, p: Palette, drag: DragState, close: (Int?, String?)
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val carrying = drag.dragging && drag.from == "picker" // home shows through while one is carried
     val shape = RoundedCornerShape((12 * look.world.round).dp)
+    // suggested first, as the Pixel's picker: crema's own and those of the apps in the dock (the phone's everyday ones),
+    // only while nothing is searched
+    val everyday = remember { ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("dock", "")!!.lines().map { it.substringBefore("/") }.toSet() + ctx.packageName }
+    val suggested = if (query.isBlank()) Widgets.suggested(providers.map { it.first.provider.packageName }, everyday).map { providers[it] } else emptyList()
+    @Composable fun row(info: AppWidgetProviderInfo, label: String, app: String, tag: String) {
+        val preview = remember(info) { (info.loadPreviewImage(ctx, 0) ?: info.loadIcon(ctx, 0))?.toBitmap(240, 160)?.asImageBitmap() }
+        val origin = remember { arrayOf(androidx.compose.ui.geometry.Offset.Zero) }
+        Row(Modifier.fillMaxWidth().testTag("$tag-${info.provider.className}")
+            // a hold is the lift's, never a tap; outside the lift's detector, which must see the hold first (inside,
+            // the long click took it and the lift was cancelled)
+            .combinedClickable(onLongClick = {}) { pick(info, null) }
+            .onGloballyPositioned { origin[0] = it.positionInWindow() }
+            .pointerInput(info) {
+                // lifted at the hold, carried from the first move: a hold let go in place drops nothing
+                var lifted = false
+                detectDragGesturesAfterLongPress(
+                    onDragStart = { lifted = false; Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold") },
+                    onDrag = { ch, _ ->
+                        ch.consume()
+                        if (!lifted) { lifted = true; keyboard?.hide(); focus.clearFocus(); drag.start("widget:new", "picker", origin[0] + ch.position) } // the keyboard would cover home
+                        drag.move(origin[0] + ch.position)
+                    },
+                    onDragEnd = { if (lifted) drag.end()?.second?.takeIf { it.startsWith("cell:") || it.startsWith("page:") || it.startsWith("widget:") }?.let { pick(info, it) } },
+                    onDragCancel = { if (lifted) drag.cancel() },
+                )
+            }
+            .padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (preview != null) Image(preview, null, Modifier.size(96.dp, 64.dp).background(p.sunken, RoundedCornerShape(8.dp)))
+            Spacer(Modifier.width(14.dp))
+            Column {
+                Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
+                Text(app, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
+            }
+        }
+    }
     LazyColumn(Modifier.fillMaxSize().testTag("widgets").graphicsLayer { alpha = if (carrying) 0f else 1f }.background(Veil.of(p)).safeDrawingPadding().padding(16.dp)) {
         item { Text("Widgets", color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(bottom = 12.dp)) }
         item {
@@ -295,36 +348,11 @@ fun WidgetPicker(look: Look, p: Palette, drag: DragState, close: (Int?, String?)
             Spacer(Modifier.height(8.dp))
         }
         if (shown.isEmpty()) item { Text("No widgets match", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(vertical = 16.dp)) }
-        items(shown, key = { it.first.provider.flattenToString() }) { (info, label, app) ->
-            val preview = remember(info) { (info.loadPreviewImage(ctx, 0) ?: info.loadIcon(ctx, 0))?.toBitmap(240, 160)?.asImageBitmap() }
-            val origin = remember { arrayOf(androidx.compose.ui.geometry.Offset.Zero) }
-            Row(Modifier.fillMaxWidth().testTag("widget-pick-${info.provider.className}")
-                // a hold is the lift's, never a tap; outside the lift's detector, which must see the hold first (inside,
-                // the long click took it and the lift was cancelled)
-                .combinedClickable(onLongClick = {}) { pick(info, null) }
-                .onGloballyPositioned { origin[0] = it.positionInWindow() }
-                .pointerInput(info) {
-                    // lifted at the hold, carried from the first move: a hold let go in place drops nothing
-                    var lifted = false
-                    detectDragGesturesAfterLongPress(
-                        onDragStart = { lifted = false; Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold") },
-                        onDrag = { ch, _ ->
-                            ch.consume()
-                            if (!lifted) { lifted = true; keyboard?.hide(); focus.clearFocus(); drag.start("widget:new", "picker", origin[0] + ch.position) } // the keyboard would cover home
-                            drag.move(origin[0] + ch.position)
-                        },
-                        onDragEnd = { if (lifted) drag.end()?.second?.takeIf { it.startsWith("cell:") || it.startsWith("page:") || it.startsWith("widget:") }?.let { pick(info, it) } },
-                        onDragCancel = { if (lifted) drag.cancel() },
-                    )
-                }
-                .padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (preview != null) Image(preview, null, Modifier.size(96.dp, 64.dp).background(p.sunken, RoundedCornerShape(8.dp)))
-                Spacer(Modifier.width(14.dp))
-                Column {
-                    Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
-                    Text(app, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
-                }
-            }
+        if (suggested.isNotEmpty()) {
+            item { Text(Words.of("Suggested"), color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)) }
+            items(suggested, key = { "s:" + it.first.provider.flattenToString() }) { (info, label, app) -> row(info, label, app, "widget-suggest") }
+            item { Text(Words.of("All widgets"), color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)) }
         }
+        items(shown, key = { it.first.provider.flattenToString() }) { (info, label, app) -> row(info, label, app, "widget-pick") }
     }
 }

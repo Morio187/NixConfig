@@ -58,6 +58,8 @@ internal object LayoutFile {
             "columns" to { (it as? Int)?.takeIf { c -> c in 2..5 } },
             "hidden" to { list(it, 1000)?.toSet() },
             "unsuggested" to { list(it, 1000)?.toSet() }, // packages left out of the drawer's suggested row
+            "dockIdeas" to { it as? Boolean }, // suggested apps in the dock's free places
+            "weatherGlass" to { it as? Boolean }, // the control centre's weather glass
             "look" to { (it as? String)?.takeIf { l -> lookId.matches(l) } },
             "starLooks" to { list(it, 200) { s -> (s as? String)?.takeIf { l -> lookId.matches(l) } }?.toSet() }, // the looks picker's stars
         )
@@ -72,7 +74,8 @@ internal object LayoutFile {
 
     // the user's words for what a restore brought back
     private val names = mapOf("pins" to "page 1", "pages" to "app pages", "dock" to "dock", "widgets" to "widgets",
-        "columns" to "grid", "hidden" to "hidden apps", "unsuggested" to "apps left out of suggestions", "blends" to "drawer shelf", "look" to "look", "starLooks" to "favourite looks")
+        "columns" to "grid", "hidden" to "hidden apps", "unsuggested" to "apps left out of suggestions", "blends" to "drawer shelf",
+        "dockIdeas" to "suggested apps in the dock", "weatherGlass" to "weather glass", "look" to "look", "starLooks" to "favourite looks")
     // lost: the file's widgets that couldn't come back (their ids belong to another phone or an earlier install)
     fun said(p: Parsed, lost: Int = 0): String {
         val back = p.values.keys.filter { it != "widgets" || lost < (p.values["widgets"] as? List<*>)?.size ?: 0 }
@@ -87,7 +90,7 @@ internal object LayoutFile {
 // (res/xml/crema_backup_rules.xml).
 object LayoutBackup {
     private const val NAME = "crema"
-    private val layoutKeys = listOf("pins", "pages", "dock", "widgets", "columns", "hidden", "unsuggested", "blends")
+    private val layoutKeys = listOf("pins", "pages", "dock", "widgets", "columns", "hidden", "unsuggested", "blends", "dockIdeas", "weatherGlass")
     // the last result, by row: kept outside the sheet, since a restore relaunches home under it
     internal val said = mutableStateOf<Pair<Int, String>?>(null)
 
@@ -103,6 +106,7 @@ object LayoutBackup {
         if (p.contains("columns")) o.put("columns", p.getInt("columns", 4))
         p.getStringSet("hidden", null)?.let { o.put("hidden", JSONArray(it.sorted())) }
         p.getStringSet("unsuggested", null)?.let { o.put("unsuggested", JSONArray(it.sorted())) }
+        for (k in listOf("dockIdeas", "weatherGlass")) if (p.contains(k)) o.put(k, p.getBoolean(k, false))
         p.getString("look", null)?.let { o.put("look", it) }
         p.getStringSet("starLooks", null)?.let { o.put("starLooks", JSONArray(it.sorted())) }
         return o.toString(2)
@@ -129,6 +133,7 @@ object LayoutBackup {
         (v["columns"] as? Int)?.let { e.putInt("columns", it) }
         @Suppress("UNCHECKED_CAST") (v["hidden"] as? Set<String>)?.let { e.putStringSet("hidden", it) }
         @Suppress("UNCHECKED_CAST") (v["unsuggested"] as? Set<String>)?.let { e.putStringSet("unsuggested", it) }
+        for (k in listOf("dockIdeas", "weatherGlass")) (v[k] as? Boolean)?.let { e.putBoolean(k, it) }
         (v["look"] as? String)?.takeIf { !Looks.locked(Sync.looks(ctx), it) }?.let { e.putString("look", it) }
         @Suppress("UNCHECKED_CAST") (v["starLooks"] as? Set<String>)?.let { e.putStringSet("starLooks", it) }
         (v["widgets"] as? List<*>)?.let { w ->

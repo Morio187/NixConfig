@@ -78,6 +78,7 @@ internal val guide: List<Pair<String, List<Pair<String, String>>>> = listOf(
         "Contacts, calendar and settings" to "Search finds people to call or message, events and Android's settings pages.",
         "Sums, units and time zones" to "Type a sum, a conversion or a time somewhere else. The search key copies the answer.",
         "Emoji" to "Type \"emoji\" and a name, such as \"emoji cat\". Tap one to copy it.",
+        "Notifications" to "Type @ and a word to search the ones still waiting. A tap opens one. Needs notification access.",
         "Voice and Lens" to "The two buttons in the empty search field.",
         "Work apps" to "They have their own tab, where you can pause them.",
         "Hide an app" to "Home settings → Hidden apps takes it out of the app list.",

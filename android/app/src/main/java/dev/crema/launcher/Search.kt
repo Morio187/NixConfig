@@ -258,6 +258,14 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<Str
     if (wall != null && t.length >= 3 && listOf("wallpapers", "background").any { it.startsWith(t) })
         group("crema", listOf(Hit("search-wall", "Wallpaper", "crema's wallpapers and your own photos", {
             androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, act = wall)))
+    // the slips on the spike, as the laptop's "@" searches them; a tap opens one, or copies the words of one that opens nothing
+    if (Tickets.allowed(ctx)) Tickets.found(Tickets.slips.value, q, { "${it.app} ${it.title} ${it.text}" }, { it.time }).take(if (t.startsWith("@")) 20 else 4).let { slips ->
+        if (slips.isNotEmpty()) group("Notifications", slips.mapIndexed { i, s ->
+            val ago = android.text.format.DateUtils.getRelativeTimeSpanString(s.time, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS)
+            Hit("search-ticket-$i", s.title.ifBlank { s.text }, listOf(s.app, ago, s.text.replace('\n', ' ').take(80)).filter { it.isNotBlank() }.joinToString(" · "),
+                { Bubble(ink) }) { if (s.open != null) Tickets.open(ctx, s) else Search.copy(ctx, "${s.title}\n${s.text}".trim()) }
+        })
+    }
     val emoji = Search.emoji(q)
     if (emoji.isNotEmpty()) group("Emoji", emoji.map { (c, name) ->
         Hit("emoji-$name", name.replaceFirstChar { it.uppercase() }, "Tap to copy", { Text(c, fontSize = 20.sp) }) { Search.copy(ctx, c) } })

@@ -233,13 +233,13 @@ class InteractionTest {
     }
 
     // a real widget on home's second page: a provider that needs no setup and resizes both ways (bind granted by interact.sh)
-    private fun placeWidget(): Int {
+    private fun placeWidget(given: android.appwidget.AppWidgetProviderInfo? = null): Int {
         Widgets.init(ctx)
         val mgr = android.appwidget.AppWidgetManager.getInstance(ctx)
         // one that may be 2 × 2 at this display size (a column is a quarter of the screen, a row 98 dp): at a large
         // display size a wide provider's least width is more columns, and the resize rightly stops there
         val dm = ctx.resources.displayMetrics; val col = dm.widthPixels / dm.density / 4 * 0.9f
-        val info = mgr.getInstalledProvidersForProfile(null).first { it.configure == null &&
+        val info = given ?: mgr.getInstalledProvidersForProfile(null).first { it.configure == null &&
             it.resizeMode == (android.appwidget.AppWidgetProviderInfo.RESIZE_HORIZONTAL or android.appwidget.AppWidgetProviderInfo.RESIZE_VERTICAL) &&
             (it.minResizeWidth.takeIf { w -> w > 0 } ?: it.minWidth) / dm.density <= 2 * col && (it.minResizeHeight.takeIf { h -> h > 0 } ?: it.minHeight) / dm.density <= 2 * 98f }
         val id = Widgets.host.allocateAppWidgetId()
@@ -501,6 +501,52 @@ class InteractionTest {
         }
         rule.waitForIdle()
         assertTrue("removed", spec(id) == null)
+    }
+
+    // carried to the screen's right edge and held there, the page turns; let go on that page, the widget is on it
+    @Test fun aWidgetCarriedToThePageEdgeMovesToTheNextPage() {
+        val id = placeWidget()
+        val n = node("widget-$id")
+        n.performTouchInput { down(center); advanceEventTime(900); moveBy(androidx.compose.ui.geometry.Offset(0f, -60f)) }
+        rule.waitForIdle()
+        val home = node("home").fetchSemanticsNode().boundsInRoot
+        // the held finger to a point of the root, in steps (performTouchInput takes the node's own coordinates)
+        fun fingerTo(to: androidx.compose.ui.geometry.Offset) {
+            val at = n.fetchSemanticsNode().positionInRoot
+            n.performTouchInput { val from = currentPosition()!!; repeat(8) { moveTo(from + (to - at - from) * ((it + 1) / 8f)) } }
+            rule.waitForIdle()
+        }
+        fingerTo(androidx.compose.ui.geometry.Offset(home.right - 8f, home.center.y))
+        // the page turns under the finger: the widget's own page slides off to the left
+        rule.waitUntil(5000) { n.fetchSemanticsNode().positionInRoot.x < 0f }
+        fingerTo(home.center) // off the edge at once, before a second turn
+        n.performTouchInput { up() }
+        rule.waitForIdle()
+        assertEquals("on the next app page", 1, spec(id)!!.page)
+    }
+
+    // a widget that can be set up again: its frame has Widget settings, which opens the widget's own setup (the test
+    // APK's TestSettingsWidget); back comes home with the widget still there
+    @Test fun widgetSettingsChipOpensItsSetup() {
+        val mgr = android.appwidget.AppWidgetManager.getInstance(ctx)
+        val id = placeWidget(mgr.getInstalledProvidersForProfile(null).first { it.provider.className == TestSettingsWidget::class.java.name })
+        node("widget-$id").performTouchInput { longClick(center) }
+        rule.waitForIdle()
+        rule.onNodeWithText("Widget settings").performClick()
+        val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        assertTrue("its setup in front", d.wait(androidx.test.uiautomator.Until.hasObject(androidx.test.uiautomator.By.text("Test widget setup")), 8000))
+        d.pressBack()
+        rule.waitUntil(8000) { rule.onAllNodesWithTag("widget-$id", true).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue("still on home", spec(id) != null)
+    }
+
+    // a widget without a setup of its own: no Widget settings chip in its frame
+    @Test fun aWidgetWithoutSetupHasNoSettingsChip() {
+        val id = placeWidget()
+        node("widget-$id").performTouchInput { longClick(center) }
+        rule.waitForIdle()
+        rule.onNodeWithText("Done").assertExists()
+        rule.onNodeWithText("Widget settings").assertDoesNotExist()
     }
 
     // a placed widget let go over the dock, off any page or widget, stays where it was (only a new one from the picker

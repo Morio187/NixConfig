@@ -16,7 +16,7 @@ object Sounds {
     private val last = HashMap<String, Long>()
     private val gaps = mapOf("purr" to 2200L, "meow" to 4000L, "chirp" to 300L, "click" to 150L, "whoosh" to 400L)
     private val familySounds = setOf("notification", "lock", "unlock", "dismiss", "bell", "quest", "click", "whoosh")
-    private val groups = mapOf("purr" to "cat", "meow" to "cat", "chirp" to "cat", "quest" to "club", "click" to "taps", "whoosh" to "taps")
+    private val groups = mapOf("purr" to "cat", "meow" to "cat", "chirp" to "cat", "quest" to "club", "click" to "taps", "whoosh" to "taps", "plug" to "taps")
     var family = ""
     @Volatile var heard: MutableList<String>? = null // the tests' ear, as Haptics.heard
 

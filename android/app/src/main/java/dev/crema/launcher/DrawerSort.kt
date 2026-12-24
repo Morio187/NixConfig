@@ -101,13 +101,13 @@ object Orders {
 }
 
 // the suggested row's apps, as the Pixel's drawer shows them at its top: read anew at each opening (DrawerSort.since
-// moves then), off the main thread, from usage access; none without it, or with Home settings' "Suggested apps" off
+// moves then), off the main thread, from usage access; none without it. The drawer's row, the dock's free places and Today each have their own switch
 @Composable
 fun suggestedApps(all: List<LauncherActivityInfo>, n: Int): List<LauncherActivityInfo> {
     val ctx = LocalContext.current
     val sort = DrawerSort.of(ctx)
     val list by produceState(emptyList<LauncherActivityInfo>(), all, sort.granted, DrawerSort.since, HomePrefs.unsuggestedTurn.intValue) {
-        value = if (!sort.granted || !HomePrefs.suggests(ctx)) emptyList() else withContext(Dispatchers.IO) {
+        value = if (!sort.granted) emptyList() else withContext(Dispatchers.IO) {
             val used = runCatching { DrawerSort.lastUsed(ctx) }.getOrDefault(emptyMap())
             val never = HomePrefs.unsuggested(ctx) + ctx.packageName
             Orders.suggested(all.filter { it.componentName.packageName !in never }, { used[it.componentName.packageName] ?: 0L }, n)

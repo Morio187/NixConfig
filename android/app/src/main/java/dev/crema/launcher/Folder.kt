@@ -39,6 +39,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -52,12 +56,13 @@ data class Folder(val name: String, val keys: List<String>) {
     // an unnamed folder (name "") is called after its apps: their most common Android category, else "Tools"; it
     // follows them as apps come and go, until the user names it
     // unnamed, as the Pixel names one: the short word for a category most of its apps share, else "Folder" (never a list)
-    fun title(apps: List<LauncherActivityInfo>): String = name.ifEmpty {
-        apps.mapNotNull { shortCategory[it.applicationInfo.category] }.groupingBy { it }.eachCount()
-            .entries.firstOrNull { it.value * 2 > apps.size }?.key ?: "Folder"
-    }
+    fun title(apps: List<LauncherActivityInfo>): String = name.ifEmpty { suggested(apps.map { it.applicationInfo.category }) }
     companion object {
         fun kind(a: LauncherActivityInfo) = shortCategory[a.applicationInfo.category] ?: Orders.OTHER
+        // the suggested name from its apps' Android categories (ApplicationInfo.category): one most of them share, else "Folder"
+        fun suggested(categories: List<Int>): String = categories.mapNotNull { shortCategory[it] }.groupingBy { it }.eachCount()
+            .entries.firstOrNull { it.value * 2 > categories.size }?.key ?: "Folder"
+        const val PAGE = 16 // apps a page of an open folder holds, 4 × 4 as the Pixel's; more turn into pages
         private val shortCategory = mapOf(
             android.content.pm.ApplicationInfo.CATEGORY_GAME to "Games", android.content.pm.ApplicationInfo.CATEGORY_AUDIO to "Music", android.content.pm.ApplicationInfo.CATEGORY_VIDEO to "Entertainment", android.content.pm.ApplicationInfo.CATEGORY_IMAGE to "Photos",
             android.content.pm.ApplicationInfo.CATEGORY_SOCIAL to "Social", android.content.pm.ApplicationInfo.CATEGORY_NEWS to "News", android.content.pm.ApplicationInfo.CATEGORY_MAPS to "Travel", android.content.pm.ApplicationInfo.CATEGORY_PRODUCTIVITY to "Productivity",
@@ -84,7 +89,7 @@ data class Folder(val name: String, val keys: List<String>) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palette, drag: DragState, dragKey: String, source: String,
-               target: Boolean, onWall: Boolean, onRemove: () -> Unit, open: () -> Unit) {
+               target: Boolean, onWall: Boolean, moves: List<Pair<String, () -> Unit>> = emptyList(), onRemove: () -> Unit, open: () -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val ip = IconPrefs.of(ctx); val side = 52.dp * ip.scale // Home settings' size and shape, as an app's tile
     val shape = RoundedCornerShape(ip.corner(look, side))
@@ -97,11 +102,15 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
         androidx.compose.material3.DropdownMenu(menu, { menu = false }, containerColor = p.raised, shape = RoundedCornerShape((10 * look.world.round).dp),
             border = androidx.compose.foundation.BorderStroke(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f))) {
             for ((label, act) in listOf("Open" to open, "Remove from home" to onRemove))
-                androidx.compose.material3.DropdownMenuItem(text = { Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { menu = false; act() })
+                androidx.compose.material3.DropdownMenuItem(text = { Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { menu = false; act() })
         }
     }
     val toWindow = remember { ToWindow() }
     Column(Modifier.testTag("folder-tile").onGloballyPositioned { toWindow.at = it }
+        // TalkBack: a double tap opens it, a hold its menu, and its actions move it as a carry would (Moves.kt)
+        .semantics { onClick { open(); true }; onLongClick { menu = true; true }
+            if (moves.isNotEmpty()) customActions = moves.map { (l, act) -> androidx.compose.ui.semantics.CustomAccessibilityAction(l) { act(); true } } }
+        .keyStop(p, ip.corner(look, side), open) { menu = true } // a keyboard's Enter and Menu (Keys.kt)
         .pointerInput(dragKey, drag) {
             tileGesture(
                 onTap = { if (!drag.dragging) open() }, // a second finger while carrying: never opens the folder
@@ -130,7 +139,7 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
             if (apps.any { Dots.has(it) })
                 Box(Modifier.align(Alignment.TopEnd).size(10.dp).background(p.accent, RoundedCornerShape(5.dp)).testTag("dot"))
         }
-        if (ip.labels) TileLabel(f.title(apps), look, p, onWall)
+        if (ip.labels) ContrastLabel(f.title(apps), look, p, onWall)
     }
 }
 
@@ -155,10 +164,14 @@ fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherA
                 keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { focus.clearFocus() }),
                 textStyle = TextStyle(color = p.ink, fontFamily = look.world.display, fontSize = 22.sp, textAlign = TextAlign.Center),
                 cursorBrush = SolidColor(p.accent), modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp).testTag("folder-name"))
-            val list = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-            androidx.compose.runtime.CompositionLocalProvider(LocalMoving provides { list.isScrollInProgress }) {
-            LazyVerticalGrid(GridCells.Fixed(4), state = list, verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 6.dp), modifier = Modifier.testTag("folder")) { // room for the last names' tails
-                items(apps, key = { it.componentName.flattenToString() + "#" + it.user.hashCode() }) { a ->
+            // more than a page's apps: pages side by side with dots under them, as the Pixel's folder
+            // shortcut: an app carried inside doesn't turn the folder's pages (swipe to its page first); add an edge flip if missed
+            val chunks = apps.chunked(Folder.PAGE).ifEmpty { listOf(emptyList()) }
+            val pages = androidx.compose.foundation.pager.rememberPagerState { chunks.size }
+            androidx.compose.runtime.CompositionLocalProvider(LocalMoving provides { pages.isScrollInProgress }) {
+            androidx.compose.foundation.pager.HorizontalPager(pages, Modifier.testTag("folder"), verticalAlignment = Alignment.Top) { pg ->
+            LazyVerticalGrid(GridCells.Fixed(4), userScrollEnabled = false, verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 6.dp), modifier = Modifier.testTag("folder-page-$pg")) { // room for the last names' tails
+                items(chunks[pg], key = { it.componentName.flattenToString() + "#" + it.user.hashCode() }) { a ->
                     val k = a.componentName.flattenToString() + "#" + a.user.hashCode()
                     androidx.compose.runtime.DisposableEffect(k) { onDispose { drag.targets.remove("fold:$k") } }
                     Box(Modifier.onGloballyPositioned { if (!away) drag.targets["fold:$k"] = it.boundsInWindow() }) {
@@ -167,6 +180,10 @@ fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherA
                     }
                 }
             }
+            }
+            }
+            if (chunks.size > 1) androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(top = 10.dp).testTag("folder-dots"), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                repeat(chunks.size) { i -> Box(Modifier.size(7.dp).background(if (i == pages.currentPage) p.ink else p.inkFaint.copy(alpha = 0.5f), RoundedCornerShape(4.dp))) }
             }
         }
     }

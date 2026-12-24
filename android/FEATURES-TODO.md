@@ -6,33 +6,35 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 (P) = needs a permission or special access the user grants. Ask at first use, and home must work without it.
 
 ## 0. In the code, but PARITY.md says "not built": test and correct the rows
-- [ ] Widget resize, move, remove, reconfigure (Widgets.kt) (resize and remove tested: `widgetHoldFramesItAndHandlesResizeByCells`, `widgetCarriedToRemoveLeavesHome`, `undoBringsBackARemovedWidget`; still without a test: a widget carried to another page, the Widget settings chip)
+- [x] Widget resize, move, remove, reconfigure (Widgets.kt) (`widgetHoldFramesItAndHandlesResizeByCells`, `widgetCarriedToRemoveLeavesHome`, `undoBringsBackARemovedWidget`, `aWidgetCarriedToThePageEdgeMovesToTheNextPage`, `widgetSettingsChipOpensItsSetup`, `aWidgetWithoutSetupHasNoSettingsChip`)
 - [x] Hidden apps, grid of 4 or 5 columns, home settings (Settings.kt) (`aHiddenAppLeavesTheDrawerAndComesBack`, `settingsSetsTheGridAndBackCloses`; the grid offers 2 to 5)
 - [x] Fast scroller (Scroller.kt) (`fastScrollerJumpsByLetter`; in the drawer while sorted A–Z with no search text)
 - [x] Search for contacts (P), settings and the web (Search.kt) (`aContactHasCallAndMessage`, `drawerSearchFindsSettingsPagesAndTheWeb`, `searchKeyOpensTheTopApp`)
 - [x] Sounds beyond the purr (Sounds.kt)
 
 ## 1. Pixel Launcher: home
-- [ ] Widgets: drag from the picker to an exact cell, search in the picker, suggested widgets, stacking, themed corners and colours
+- [ ] Widgets: drag from the picker to an exact cell, search in the picker, suggested widgets, stacking, themed corners and colours (built: search, `searchThenDragOntoAnAppPage`; suggested, `suggestedWidgetsLeadThePicker`, `WidgetSuggestTest`; the look's corners and the look as Android's dynamic colours, Widgets.colours, seen by eye only; a drag from the picker lands on a page or before a widget. Not built: an exact cell and stacks: widgets flow along a page's top, apart from its app grid; both need widgets placed in the grid's cells, the next line's job)
 - [ ] Widgets next to apps on the same page; apps and widgets move aside while one is carried over them
-- [ ] Pinned widget requests from other apps
-- [ ] Search bar on home (page 1 stays as it is: only as an option or from page 2 on)
-- [ ] Suggested apps in the dock and at the top of the drawer, from use on the phone (P: usage access); "don't suggest this app"
+- [x] Pinned widget requests from other apps (ConfirmWidgetPin in WidgetPins.kt: the look's sheet, Add to home, onto the first app page: `aWidgetAnAppPinsJoinsHome`)
+- [x] Search bar on home (page 1 stays as it is: only as an option or from page 2 on) (Home settings → Layout → Search bar on home, off by default: a pill under the dock opening the drawer's search; HomeSearch.kt, `theHomeSearchBarIsAnOptionAndOpensTheSearch`)
+- [x] Suggested apps in the dock and at the top of the drawer, from use on the phone (P: usage access); "don't suggest this app" (drawer: `theSuggestedRowShowsTheLatestUsed`, `aSuggestedAppCanBeLeftOut`; the dock's free places, ringed: `theDocksFreePlacesSuggestAndOneCanBeLeftOut`; Home settings → App drawer → Suggested apps, and for the dock its own switch, Suggested apps in the dock, off by default so home stays as it was)
 - [x] Undo after removing an app or widget (`undoBringsBackARemovedApp`, `undoBringsBackARemovedWidget`)
 - [x] Remove and uninstall targets while carrying; carry several apps at once (`uninstallTargetWhileCarrying`, MultiCarryTest)
 - [x] Reorder, add and delete whole pages; lock the layout; add new apps to home automatically (option) (`aPageMovesAndPageOneStays`, `aDeletedPageAsksFirstAndItsAppsLeaveHome`, `aLockedHomeLiftsNothingButTheMenuOpens`, `aNewAppJoinsHomeOnlyWhenAsked`)
-- [ ] Folders: reorder inside, several pages, suggested name, dots on the folder, drag out (reorder inside: `anAppMovesInsideItsFolder`; dots: `dotsFollowTheProfileAndShowOnFolders`; drag out: `foldersCarryAndAppsLeaveThem`; several pages and the suggested name: not yet)
-- [ ] Back up, restore and reset the layout; keep it across a reinstall
-- [ ] Grid sizes incl. smaller ones, icon size, icon shape, labels on/off, long labels
+- [x] Folders: reorder inside, several pages, suggested name, dots on the folder, drag out (reorder inside: `anAppMovesInsideItsFolder`; dots: `dotsFollowTheProfileAndShowOnFolders`; drag out: `foldersCarryAndAppsLeaveThem`; pages of 16 with dots: `aBigFolderOpensInPages`; the suggested name from its apps' category until renamed: `FolderTest.suggestedName`. A carried app doesn't turn a folder's pages)
+- [x] Back up, restore and reset the layout; keep it across a reinstall (LayoutBackup.kt, crema_backup_rules.xml: `aBackupRestoresTheLayout`, `foreignWidgetsLeaveTheOnesOnHome`, `resetLayoutAsksFirst`, `LayoutFileTest`)
+- [x] Grid sizes incl. smaller ones, icon size, icon shape, labels on/off, long labels (2 to 5 across, rows fit the screen up to 6: `settingsSetsTheGridAndBackCloses`, `GridTest`; `iconSizeGrowsTheDockAndComesBack`, `namesGoAndComeBack`, `aLongNameTakesTwoLinesWhenAsked`; shape: no test of its own)
 - [x] Clock icon with moving hands, calendar icon with today's date (`theClockWearsLiveHandsAndTicksOnlyWhileHomeIsUp`, `theCalendarShowsToday`)
-- [ ] Icon while an app installs, updates or is archived (progress, dimmed, tap to restore)
-- [ ] Badges for work, cloned and instant apps
-- [ ] Long-press menu: wallpaper and style, widgets, all apps list, home settings
+- [x] Icon while an app installs, updates or is archived (progress, dimmed, tap to restore) (LiveIcons.kt: `anInstallShowsItsRing`; archived: built, no test: the emulator's shell can't archive an app, and a tap restoring it is Android's own work on startMainActivity)
+- [x] Badges for work, cloned and instant apps (Badges.kt: work the briefcase, a clone the system's badge: `theOwnersAppsWearNoBadge`, `workTabShowsWorkAppsAndPauses`; a clone isn't tested, the emulator has no clone profile; instant apps: none, LauncherApps never lists them)
+- [x] Long-press menu: wallpaper and style, widgets, all apps list, home settings (Looks, Wallpaper, Widgets, All apps, Home settings: `looksPickerScrollsWithoutOpeningTheDrawer`, `dayWashTurnsTheGlassAtNight`, `widgetPickerScrolls`, `theHomeMenuOpensAllApps`, `settingsSetsTheGridAndBackCloses`)
 - [x] Material You palette from the wallpaper, as an option for the house look (You.kt, `YouTest`; the phone's colours following the look: `phoneColoursFollowTheLookAndGoBack`)
-- [ ] Wallpaper: own photo, crop, scroll with pages, zoom while the drawer opens, dimming, separate lock wallpaper
-- [ ] Landscape, split screen, large text, display size, right-to-left, reduced motion, high contrast
-- [ ] TalkBack: labels, custom actions to move apps and widgets; keyboard and switch access
-- [ ] App language and German texts
+- [x] Wallpaper: own photo, crop, scroll with pages, dimming, separate lock wallpaper (WallPick.kt: the system's photo picker, no permission; `ownPhotoSurvivesALookPick`, `WallCropTest`, `pagesScrollTheWallpaper`, `theDimSliderDarkensHomeAndIsKept`, `anUnreadablePhotoIsNoCrash`; Lock screen photo is its own row). Zoom while the drawer opens: system-only, WallpaperManager.setWallpaperZoomOut is hidden from apps
+- [x] Landscape, split screen, large text, display size, right-to-left, reduced motion (`sidewaysHomeStillWorks`; `aFullPageKeepsItsLastRowAtALargeDisplaySize`, `smallerIconsGiveAFullPageItsRoomBack`; `rightToLeftTurnsThePagesTheOtherWay`, which found the carry's page edge turning the wrong way, fixed; Android's Remove animations: Calm.still, CalmTest). Split screen: a home screen is never one of the two halves, system-only
+- [x] High contrast: Android's high-contrast text reaches View text only, not crema's Compose text, so crema has its own: Home settings → Look → High contrast (on by itself while the phone's high-contrast text is on, until touched). Every palette home, the drawer and the sheets wear goes through Contrast.of: the ink at least 7:1 on every ground, the soft and faint inks full ink, the glass and every see-through colour opaque; a name on the wallpaper sits on a plate of the look's ground (Contrast.kt: `ContrastTest` over all looks, `HighContrastTest`). Colours a screen fades itself (`.copy(alpha = …)` on hairlines and borders) stay as they are
+- [x] TalkBack: labels, custom actions to move apps and widgets (Moves.kt: a tile opens on a double tap and has its menu on a hold; Move to page N, a new page, page 1, Add to the dock; a widget Wider/Narrower/Taller/Shorter, Move to page N, Remove: `MovesTest`, `TalkBackMovesTest`). Switch access uses the same actions
+- [x] Keyboard access: with a hardware keyboard or a D-pad the arrows move a ring (the accent, an ink edge inside) between home's tiles, folders, widgets, the dock and the search bar (Compose's focus search); Enter, the D-pad's centre or Space opens (on a widget: into its own views), Menu or Shift+F10 shows the menu (a widget's frame); Tab and Shift+Tab go between the pages, the dock and the search bar; the shut drawer takes no focus (Keys.kt: `KeysTest`, `keysMoveARingOpenAndShowTheMenu`). Arrows past a page's edge: wherever Compose's focus search lands, no page turn of its own
+- [ ] App language and German texts (first slice: Settings → Apps → crema → Language offers English and Deutsch (res/xml/locales_config.xml); German for home's menu, the app, folder and widget menus, Home settings' headers and main rows, Today and the search bar, and every name the system shows (widgets, tile, live wallpaper, the sleep service): Words.kt, words.xml, `WordsTest`, `homeSpeaksGerman`. Still to do: about 500 more texts written in English in the Kotlin, most in Settings' subtitles, Search, Sums' answers and the club (Club, Room, Profile, Tins, Trade: another session's files), each into words.xml in turn; Today's "Tomorrow" and weekday names; Moves' TalkBack labels)
 
 ## 2. Pixel Launcher: At a Glance (what public data allows)
 - [x] Tap targets: date → calendar, weather → forecast, event → the event
@@ -52,7 +54,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Double tap to sleep (P: accessibility service; locks without breaking fingerprint unlock) (SleepTest)
 - [x] Swipe up twice or hold in the drawer: keyboard straight away (option) (the keyboard comes as the drawer rests open since 33daf311; Home settings → App drawer → "Keyboard with the drawer" turns it off, a tap then brings it; the swipe down to search always brings it)
 - [x] Icon press, folder open, page edge, drop, unlock and drawer motion, each with its haptic (HapticsTest: `holdingAnIconSoundsOnce`, `aDropSoundsOnce`, `thePageEdgeTicksOnce`, `openingAFolderSoundsOnce`, `theDrawerTicksOnceAtItsOpenPoint`; unlock's is the system's)
-- [ ] Left-most page: a feed substitute of crema's own (Google's Discover feed isn't open to other launchers; confirm)
+- [x] Left-most page: a feed substitute of crema's own (Google's Discover feed isn't open to other launchers: the Google app's feed overlay only answers launchers it trusts, as far as known without a test on the Pixel; Lawnchair's way round is a separately installed bridge app) (Today.kt: a pull right past page 1 or long-press → Today; the calendar's next week, open to-dos, the napkin, today's screen time, recent apps; `TodayTest`, `TodayPageTest`)
 
 ## 4. Pixel Launcher: drawer and search
 - [x] Suggested row (the 5 latest used apps above the drawer list, from usage access; Home settings → App drawer → "Suggested apps" turns it off)
@@ -69,24 +71,25 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] ~~Private space tab, lock and unlock~~ not wanted (the user, 2026-12-23)
 - [x] Work tab: pause and resume (`workTabShowsWorkAppsAndPauses`); work-only search results: to check on the Pixel (search covers both profiles, work apps with the briefcase)
 - [x] Sort by name, use or install date; new-app marker (DrawerSort)
-- [ ] Drawer folders
+- [ ] Drawer folders (not built, 2026-12-24: the Pixel Launcher's drawer has none either; it would change the drawer grid's own list, which another session is changing now)
 - [x] Bulk uninstall, app size, install date, app info (Home settings → Apps → Uninstall apps: one system dialog at a time, sizes with usage access; App info from an app's menu). An uninstalled app leaves page 1, folders, the dock and the app pages
 
 ## 5. crema: bar, glance and system
-- [ ] Mug battery, pressure gauge (memory, processor, storage), charger splash, battery and charging report
-- [ ] Specials board: media title, cover, progress and controls (P: notification access)
-- [ ] Split-flap clock, forecast board, weather on the glass (rain, snow, fog, storm)
-- [ ] Brew timer, bar cup, live cup
+- [x] Mug battery, pressure gauge (memory, processor, storage), charger splash, battery and charging report (home's long-press → Control centre: the mug from the sticky battery broadcast, a tap opens Coffee level: the last 24 h as coffee in a glass, noted while crema runs, health, cycles, heat, voltage, current, time to full; gauges for memory, heat and storage: the processor's load is closed to apps since Android 8, so Android's thermal headroom stands for it; plugging in pours the mug on home. `CentreTest.theControlCentreShowsTheBarAndTheCoffeeLevel`, `CentreTest.pluggingInSplashes`, `BarTest`)
+- [x] Specials board: media title, cover, progress and controls (P: notification access) (in the control centre, through the dots' access; drag the progress to scrub; asks for the access when it is missing. `CentreTest.theControlCentreShowsTheBarAndTheCoffeeLevel`; with music playing: by hand)
+- [x] Split-flap clock, forecast board, weather on the glass (rain, snow, fog, storm) (the clock and the next six hours' slate head the control centre, the week and day under it; beads, rime, haze and a storm's flashes over the glance from the glance's own weather, with its own switch (Home settings → At a glance → Weather on the glass, off by default); the board's hours from the same Open-Meteo, asked as the centre opens. `CentreTest.rainAndSnowSitOnTheGlance`, `BarTest.theForecastBoardShowsTheNextSixHours`)
+- [x] Brew timer, bar cup, live cup (the bar cup in the control centre: 5, 25, 50 minutes or Pomodoro, draining as it runs, a ticket at the end by an inexact alarm: an exact one needs a new permission; the live cup under the glance shows a running brew only (the glance already says what plays) and opens the centre. The laptop's live cup modes (sharing, rebuilding) have no phone twin. `CentreTest.aBrewDrainsTheCupAndShowsInTheLiveCup`, `BarTest.aBrewEndsAsTheLaptopsDoes`)
 - [ ] Commute (BVG), Mensa menu, calendar page, coffee level
 - [x] Screen time (P: usage access) (Home settings → Apps → Screen time: today's total, the week as cups, today's apps; from Android's usage events, nothing kept)
 - [x] Night light: Home settings → Screen → Night light opens Android's own page and schedule; crema sets nothing (the user's choice; the laptop runs its own 21:00–07:00)
 - [x] Wallpaper follows the day: a wash on home, as the laptop's, off unless turned on
 - [x] Battery-saving rest: the moving wallpaper holds its still on battery saver and under 20 % (LiveWall)
-- [ ] crema's volume and brightness sheet inside home (P for brightness), quick toggles that Android lets apps change, panels for the rest
-- [ ] Order tickets: notifications inside home, stubs, reply, clear, do not disturb (P)
+- [x] crema's volume and brightness sheet inside home (P for brightness), quick toggles that Android lets apps change, panels for the rest (control centre: media, ring and alarm volume; the torch and vibrate switch here; Internet and NFC open Android's panels; Bluetooth, location, battery saver and Do not disturb their pages. Brightness not built: it needs WRITE_SETTINGS, a new permission. `CentreTest.theControlCentreShowsTheBarAndTheCoffeeLevel`)
+- [x] Order tickets: notifications inside home, stubs, reply, clear (in the control centre under the specials board: slips on the brass spike by app, newest first; a tap opens one, × or a swipe clears it, Clear all; its actions are stubs under a perforation, Reply first, a tapped stub tears off; a reply is written on the slip and sent through the app's RemoteInput; music stays on the specials board. Read through the dots' listener: one notification access serves both. `TicketsTest`, `OrderTicketsTest.ticketsOpenTearStubsReplyAndClear`, `OrderTicketsTest.withoutAccessTheSpikeAsks`)
+- [ ] Do not disturb from crema (P: needs ACCESS_NOTIFICATION_POLICY, a new permission; the toggle opens Android's page)
 - [x] Widgets from crema: cat, clock, weather, glance
-- [ ] A music widget
-- [ ] Quick-settings tile (built; declared and bound: CremaWidgetsTest.theTileIsBound; its tap not tested)
+- [x] A music widget (Specials board widget: cover, track, artist, progress at the last change, back, play and next, in the look; `CremaWidgetsTest` draws it in every look)
+- [x] Quick-settings tile (built; declared and bound: CremaWidgetsTest.theTileIsBound; its tap: `AnswerTest.theQuickSettingsTileOpensTheLooks`, already there)
 
 ## 6. crema: launcher signs
 - [x] Sums, unit conversions, time zones, dates (AnswerTest)
