@@ -16,7 +16,7 @@ Item {
     property rect door
     property real sillY // the top of the window's sill
     property real floorY
-    property int year: new Date().getFullYear()
+    property int year: new Date(Date.now() + 7 * 864e5).getFullYear() // the new year from its first garland on
 
     readonly property real dim: night * 0.6 // the lamps are on: the room never goes as dark as the street
     readonly property bool lit: night > 0.35
@@ -64,7 +64,7 @@ Item {
         kind: "lantern"; count: 7; sag: 18; dim: root.dim; lit: root.lit
     }
     Garland {
-        visible: root.has("summer")
+        visible: root.has("midsummer")
         x: root.win.x - 10; y: root.win.y + 6; width: root.win.width + 20; height: 60
         kind: "pennant"; count: 15; sag: 22; dim: root.dim
         colors: ["#f2a65a", "#5ab8c8", "#f4e08a", "#e86a5a", "#8ac87a"]
@@ -146,7 +146,7 @@ Item {
 
     // ---- over and by the door ----
     Garland {
-        visible: root.has("halloween") || root.has("summer") || root.has("newyear")
+        visible: root.has("halloween") || root.has("midsummer") || root.has("newyear")
         x: root.door.x - 6; y: root.door.y - 4; width: root.door.width + 12; height: 40
         kind: root.has("newyear") ? "star" : "pennant"; count: 6; sag: 12; small: !root.has("newyear"); dim: root.dim
         colors: root.has("halloween") ? ["#e8792a", "#2a2228", "#8a5ab0"] : root.has("newyear") ? ["#c9a25a", "#d0d4dc"] : ["#f2a65a", "#5ab8c8", "#f4e08a", "#e86a5a"]

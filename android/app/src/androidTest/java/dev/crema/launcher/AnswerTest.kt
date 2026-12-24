@@ -69,4 +69,24 @@ class AnswerTest {
             rule.waitUntil(8000) { rule.onAllNodesWithTag("looks", true).fetchSemanticsNodes().isNotEmpty() }
         } finally { ui.executeShellCommand("cmd statusbar collapse"); ui.executeShellCommand("cmd statusbar remove-tile $tile") }
     }
+
+    // on the phone, not in the JVM tests: the JDK they run on has no Character.isEmojiPresentation
+    @Test fun emojiAreFoundByNameAndCopied() {
+        assertTrue(Search.emoji("emoji cat")[0].second.startsWith("cat"))
+        assertTrue(Search.emoji("Emoji hot bev").single().first == "\u2615")
+        assertTrue(Search.emoji("cat").isEmpty() && Search.emoji("emoji ").isEmpty())
+        node("home").performTouchInput { swipeUp(startY = bottom * 0.85f, endY = top + height * 0.3f, durationMillis = 200) }
+        rule.waitForIdle()
+        node("drawer-search").performTextInput("emoji hot bev"); rule.waitForIdle()
+        node("emoji-hot beverage").performClick()
+        rule.waitUntil(3000) { clip.primaryClip?.getItemAt(0)?.text?.toString() == "\u2615" }
+    }
+
+    @Test fun theSearchOpensTheWallpapers() {
+        node("home").performTouchInput { swipeUp(startY = bottom * 0.85f, endY = top + height * 0.3f, durationMillis = 200) }
+        rule.waitForIdle()
+        node("drawer-search").performTextInput("wallp"); rule.waitForIdle()
+        node("search-wall").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("wallpaper", true).fetchSemanticsNodes().isNotEmpty() }
+    }
 }

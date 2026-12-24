@@ -1,7 +1,12 @@
 package dev.crema.launcher
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseInOutSine
 import androidx.compose.animation.core.EaseOutBounce
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -90,6 +95,7 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
         look0 = kept.getString("look:$skinId", null)?.let { JSONObject(it) } ?: CatDefault.look(ctx)
         kept.getString("treat:$skinId", null)?.let { t -> treatKind = t; kept.getString("prop:$t", null)?.let { props[t] = JSONArray(it) } }
     }
+    var hung by remember { mutableStateOf<List<Hung>>(emptyList()) }
     // the sandbox, and a new one each time it goes (CatJs.lost), tried only while the place shows
     LaunchedEffect(skinId, CatJs.lost.intValue) {
         js = null
@@ -100,6 +106,7 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
             look0 = JSONObject(l)
             treatKind = j.call("treatOf", skinId).trim('"')
             kept.edit().putString("look:$skinId", l).putString("treat:$skinId", treatKind).apply()
+            hung = holidays(j, Sync.doc(ctx))
             js = j
         }
     }
@@ -109,6 +116,8 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
             if (k == treatKind) kept.edit().putString("prop:$k", it).apply()
         })
     }
+    // the garland sways only while one hangs
+    val sway = if (hung.isEmpty()) null else rememberInfiniteTransition(label = "garland").animateFloat(-1f, 1f, infiniteRepeatable(tween(2600, easing = EaseInOutSine), RepeatMode.Reverse), label = "sway")
     val kind = Sky.kind ?: "clear"
     val day = Sky.day
     val month = remember { Calendar.getInstance().get(Calendar.MONTH) }
@@ -285,6 +294,7 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
             }
         }) {
             room(w, h, floorY, ground, kind, day, month, hour)
+            sway?.let { sw -> hung.forEach { garland(it, Rect(w * 0.2f, h * 0.13f, w * 0.8f, h * 0.43f), sw.value) } }
             if (flash > 0f) drawRect(Color.White, alpha = flash * 0.6f, size = Size(w, floorY))
             lampAt(lampRect, k, lamp, !day)
             basketAt(basketRect, k)

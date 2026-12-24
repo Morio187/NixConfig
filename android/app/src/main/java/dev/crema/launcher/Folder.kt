@@ -57,6 +57,7 @@ data class Folder(val name: String, val keys: List<String>) {
             .entries.firstOrNull { it.value * 2 > apps.size }?.key ?: "Folder"
     }
     companion object {
+        fun kind(a: LauncherActivityInfo) = shortCategory[a.applicationInfo.category] ?: Orders.OTHER
         private val shortCategory = mapOf(
             android.content.pm.ApplicationInfo.CATEGORY_GAME to "Games", android.content.pm.ApplicationInfo.CATEGORY_AUDIO to "Music", android.content.pm.ApplicationInfo.CATEGORY_VIDEO to "Entertainment", android.content.pm.ApplicationInfo.CATEGORY_IMAGE to "Photos",
             android.content.pm.ApplicationInfo.CATEGORY_SOCIAL to "Social", android.content.pm.ApplicationInfo.CATEGORY_NEWS to "News", android.content.pm.ApplicationInfo.CATEGORY_MAPS to "Travel", android.content.pm.ApplicationInfo.CATEGORY_PRODUCTIVITY to "Productivity",

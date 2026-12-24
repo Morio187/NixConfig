@@ -37,12 +37,13 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 ## 2. Pixel Launcher: At a Glance (what public data allows)
 - [x] Tap targets: date → calendar, weather → forecast, event → the event
 - [x] Next alarm
-- [ ] Phone battery and charging time, rain soon, sunrise and sunset, event countdown (built; the tap test passes on the emulator, the lines themselves not yet seen)
+- [ ] Phone battery and charging time, rain soon, sunrise and sunset, event countdown (built; battery and rain seen on the emulator, the sun and the countdown not yet)
 - [x] Running timer (`GlanceLinesTest.aRunningTimerShowsWhenItRings`)
 - [ ] Battery of Bluetooth devices
-- [ ] Weather warnings, air quality
+- [ ] Weather warnings, air quality (built, `GlanceTest`; not yet seen on a screen)
 - [x] Flashlight left on (`GlanceLinesTest.aFlashlightLeftOnShowsAndATapTurnsItOff`)
-- [ ] Now playing, commute, birthdays (P)
+- [x] Now playing, birthdays (P) (`GlanceLinesTest`)
+- [ ] Commute (P)
 - [x] Settings: choose what it shows
 
 ## 3. Pixel Launcher: gestures and motion
@@ -92,7 +93,8 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] Currency conversions (rates need the network: ask the user first)
 - [ ] Settings by name, web, files, wallpapers, windows' equivalent: recent apps by use (P)
 - [ ] Translator, dictation, photo search, clipboard (only what Android lets a launcher read), emoji
-- [ ] House blends (several apps or actions at once), pastry case, taste spoon, past tickets
+- [ ] House blends (the shelf above the list) and pastry case (sort by kind): built, not yet tested on the emulator
+- [ ] Taste spoon, past tickets
 - [ ] Ask the barista, only through a service the user has chosen
 
 ## 7. crema: cat and its place
@@ -127,7 +129,8 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Every look's own drawer, folders, menus, sheets, page markers, cursor and haptics
 - [x] Look selector with search, favourites, random look
 - [x] Look by time of day: one for the light theme, one for the dark (DayLook.kt, DayLookTest; Home settings → Another look at night)
-- [ ] The pour and the drain when the look changes, steam, drips, seasonal decor
+- [ ] Steam by the Playing line and the holiday garland in the cat's window: built, not yet tested on the emulator (no pour or drain on the phone: the user, 2026-12-23)
+- [ ] Drips
 - [x] Sounds: the cat, the club, panels and pages, one volume and a switch each; silent mode and Do not disturb respected (Sounds.kt, SoundsTest). The laptop's USB, lock and shot sounds are the phone's own
 - [x] "Less motion" switch (Calm.kt, CalmTest)
 - [x] Screensaver (DreamService) with the café (seen on the emulator upright and sideways in the house look, the widest fonts, a script and wide capitals)

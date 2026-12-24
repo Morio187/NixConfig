@@ -64,6 +64,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
@@ -245,6 +246,7 @@ fun Home(apps: LauncherApps) {
     var napkin by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var spike by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var pad by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var guide by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var club by remember { mutableStateOf<ClubView?>(null) } // the laptop's club, from the synced doc; null until it has synced
     LaunchedEffect(Unit) { club = ClubView.of(ctx) }
     // the sync: on every return to home, and while it shows whenever the server says the laptop wrote, the phone pulls
@@ -535,12 +537,12 @@ fun Home(apps: LauncherApps) {
     val pressedBefore = remember { homePressed.intValue } // a recreate is no new press
     suspend fun closeAll() {
         drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; homeMenu = false
-        settings = false; pairing = false; clubOpen = false; placeOpen = false; napkin = false; spike = false; pad = false; editingWidget = null; wallSheet = false
+        settings = false; pairing = false; clubOpen = false; placeOpen = false; napkin = false; spike = false; pad = false; guide = false; editingWidget = null; wallSheet = false
     }
     LaunchedEffect(looksAsked.value) { if (looksAsked.value) { closeAll(); picker = true; looksAsked.value = false } }
     LaunchedEffect(homePressed.intValue) {
         if (homePressed.intValue == pressedBefore) return@LaunchedEffect
-        if (drawer.open || picker || widgetPicker || openFolder != null || homeMenu || settings || pairing || clubOpen || placeOpen || napkin || spike || pad || editingWidget != null || wallSheet) {
+        if (drawer.open || picker || widgetPicker || openFolder != null || homeMenu || settings || pairing || clubOpen || placeOpen || napkin || spike || pad || guide || editingWidget != null || wallSheet) {
             closeAll()
         }
         else if (homeAgain) firstPage++
@@ -789,7 +791,7 @@ fun Home(apps: LauncherApps) {
         // always composed, only moved: building the app list on every open cost 90 ms frames on the Pixel. Shut, its layer
         // sits a screen below, where it gets no touches; opening it changes only what is drawn
         Box(Modifier.fillMaxSize().testTag("drawer").then(preview).graphicsLayer { translationY = (1f - drawer.progress) * size.height; alpha = (drawer.progress * 2.5f).coerceAtMost(1f) }) {
-                Drawer(all.filter { key(it) !in hidden }, apps, look, p, radius, drawer, drag, pinned = { key(it) in pins }, onPin = togglePin, club = if (club != null) ({ drawer.to(0f); clubOpen = true }) else null, place = { drawer.to(0f); placeOpen = true }) { drawer.to(0f) }
+                Drawer(all.filter { key(it) !in hidden }, apps, look, p, radius, drawer, drag, pinned = { key(it) in pins }, onPin = togglePin, club = if (club != null) ({ drawer.to(0f); clubOpen = true }) else null, place = { drawer.to(0f); placeOpen = true }, wall = { drawer.to(0f); wallSheet = true }) { drawer.to(0f) }
             }
         // while an app is carried: the Remove zone across the top, and the app itself under the finger
         if (drag.dragging) {
@@ -849,6 +851,7 @@ fun Home(apps: LauncherApps) {
                 "Napkin" to { napkin = true },
                 "Order pad" to { pad = true },
                 "To-dos" to { spike = true },
+                "House guide" to { guide = true },
                 "Home settings" to { settings = true }, // pairing, dots, rotation and the rest live there, as on the Pixel
             )) androidx.compose.material3.DropdownMenuItem(text = { Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { homeMenu = false; act() })
         }
@@ -859,6 +862,7 @@ fun Home(apps: LauncherApps) {
                 takeOut = { a -> outOfFolder(a, f) }, remove = { a -> Undo.removing(ctx) { outOfFolder(a, f, keep = false) } }) { openFolder = null }
         } }
         if (napkin) Napkin(look, p) { napkin = false }
+        if (guide) Guide(look, p) { guide = false }
         if (spike) Spike(look, p) { spike = false }
         if (pad) Pad(look, p) { pad = false }
         // the cat's place zooms out of the cat's corner, as the laptop's does out of the bar cat's
@@ -1046,7 +1050,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
 
 @Composable
 fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: Palette, radius: androidx.compose.ui.unit.Dp, motion: DrawerMotion, drag: DragState,
-           pinned: (LauncherActivityInfo) -> Boolean, onPin: (LauncherActivityInfo) -> Unit, club: (() -> Unit)? = null, place: (() -> Unit)? = null, close: () -> Unit) {
+           pinned: (LauncherActivityInfo) -> Boolean, onPin: (LauncherActivityInfo) -> Unit, club: (() -> Unit)? = null, place: (() -> Unit)? = null, wall: (() -> Unit)? = null, close: () -> Unit) {
     var q by remember { mutableStateOf("") }
     // with a work profile, Personal and Work tabs as on the Pixel; a search looks through both
     val me = remember { android.os.Process.myUserHandle() }
@@ -1202,6 +1206,27 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
         // the held letter's apps, tinted while the finger is on the scroller (read in draw only: no recomposition)
         var held by remember { mutableStateOf<IntRange?>(null) }
         Column(modifier) {
+        // the laptop's house blends: a shelf of up to five kept apps, put there and taken off from an app's menu
+        val shelfKey = { a: LauncherActivityInfo -> a.componentName.flattenToString() + "#" + a.user.hashCode() }
+        val kept = HomePrefs.blendsTurn.intValue.let { HomePrefs.blends(ctx) }.mapNotNull { k -> all.find { shelfKey(it) == k } }
+        fun shelfItem(a: LauncherActivityInfo) = when {
+            a.user != me -> emptyList()
+            a in kept -> listOf("Take off the shelf" to { HomePrefs.setBlends(ctx, (kept - a).map(shelfKey)) })
+            else -> listOf("Keep on the shelf" to {
+                if (kept.size < HomePrefs.SHELF) HomePrefs.setBlends(ctx, (kept + a).map(shelfKey))
+                else android.widget.Toast.makeText(ctx, "The shelf is full: five fit", android.widget.Toast.LENGTH_SHORT).show()
+            })
+        }
+        if (t == 0 && q.isBlank() && kept.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth().testTag("drawer-blends")) {
+                for (a in kept) Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
+                    Tile(a, apps, look, p, label = true, pinned = pinned(a), drag = drag, dragKey = shelfKey(a),
+                        source = "drawer", onLifted = { keyboard?.hide(); focus.clearFocus(); motion.to(0f) }, extra = shelfItem(a)) { onPin(a) }
+                }
+                repeat(HomePrefs.SHELF - kept.size) { Spacer(Modifier.weight(1f)) }
+            }
+            Box(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(p.sunken)) // the shelf's board
+        }
         // the Pixel's suggested row: the latest apps, above the list (Personal only, not while searching)
         val suggested = if (t == 0 && q.isBlank()) suggestedApps(list, 5) else emptyList()
         if (suggested.isNotEmpty()) {
@@ -1209,7 +1234,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
                 for (a in suggested) Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
                     Tile(a, apps, look, p, label = true, pinned = pinned(a), drag = drag, dragKey = a.componentName.flattenToString() + "#" + a.user.hashCode(),
                         source = "drawer", onLifted = { keyboard?.hide(); focus.clearFocus(); motion.to(0f) },
-                        extra = listOf("Don't suggest this app" to { HomePrefs.unsuggest(ctx, a.componentName.packageName) })) { onPin(a) }
+                        extra = listOf("Don't suggest this app" to { HomePrefs.unsuggest(ctx, a.componentName.packageName) }) + shelfItem(a)) { onPin(a) }
                 }
                 repeat(5 - suggested.size) { Spacer(Modifier.weight(1f)) }
             }
@@ -1219,15 +1244,22 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
         androidx.compose.runtime.CompositionLocalProvider(LocalMoving provides { grid.isScrollInProgress || tabs.isScrollInProgress }) {
         LazyVerticalGrid(GridCells.Fixed(5), state = grid, verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 6.dp), // room for the last names' tails
             modifier = Modifier.fillMaxSize().testTag("drawer-grid").nestedScroll(motion.nested)) {
-            itemsIndexed(list, key = { _, it -> it.componentName.flattenToString() + "#" + it.user.hashCode() }) { i, a ->
+            // by kind, the laptop's pastry case: a named shelf per category
+            val shelves = if (q.isBlank() && DrawerSort.effective == "kind") list.groupBy(Folder::kind) else mapOf("" to list)
+            for ((kind, shelf) in shelves) {
+            if (kind.isNotEmpty()) item(key = "shelf-$kind", span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                Text(kind, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp).testTag("shelf-$kind").semantics { heading() })
+            }
+            itemsIndexed(shelf, key = { _, it -> it.componentName.flattenToString() + "#" + it.user.hashCode() }) { i, a ->
                 Box(Modifier.drawBehind { if (held?.contains(i) == true) drawRoundRect(p.accent.copy(alpha = 0.18f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(16.dp.toPx())) }) {
                 // carried out of the drawer, the drawer gets out of the way and the app goes onto home
                 Tile(a, apps, look, p, label = true, pinned = pinned(a), drag = drag, dragKey = a.componentName.flattenToString() + "#" + a.user.hashCode(),
-                    source = "drawer", onLifted = { keyboard?.hide(); focus.clearFocus(); motion.to(0f) }) { onPin(a) } // the search's keyboard goes too
+                    source = "drawer", onLifted = { keyboard?.hide(); focus.clearFocus(); motion.to(0f) }, extra = shelfItem(a)) { onPin(a) } // the search's keyboard goes too
                 NewDot(a, p)
                 }
             }
-            searchResults(ctx, q, people, look, p, radius, club?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, place?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, store, shortcuts, { sc -> all.firstOrNull { it.componentName.packageName == sc.`package` && it.user == sc.userHandle }?.label?.toString() }, events) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
+            }
+            searchResults(ctx, q, people, look, p, radius, club?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, place?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, wall?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, store, shortcuts, { sc -> all.firstOrNull { it.componentName.packageName == sc.`package` && it.user == sc.userHandle }?.label?.toString() }, events) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
         }
         }
         // the A-Z scroller on the right edge (Scroller.kt), for the whole list only: a search's hits are ranked, not A-Z

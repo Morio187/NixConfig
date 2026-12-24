@@ -11,6 +11,11 @@ class OrdersTest {
     @Test fun byNameIgnoresCase() = assertEquals(listOf("Camera", "chrome", "Clock", "maps"), sort("name"))
     @Test fun byUseRecentFirstTiesAndUnusedByName() = assertEquals(listOf("Clock", "chrome", "maps", "Camera"), sort("used"))
     @Test fun byInstallNewestFirstTiesByName() = assertEquals(listOf("Camera", "chrome", "Clock", "maps"), sort("installed"))
+    @Test fun byKindShelvesByNameOtherLast() {
+        val kinds = mapOf("maps" to "Travel", "chrome" to "Productivity", "Clock" to "Productivity")
+        assertEquals(listOf("chrome", "Clock", "maps", "Camera"),
+            Orders.sort(apps, "kind", { it.first }, { it.second }, { it.third }, { kinds[it.first] ?: Orders.OTHER }).map { it.first })
+    }
     @Test fun anUnknownOrderIsByName() = assertEquals(sort("name"), sort("?"))
     // the suggested row: latest first, never used left out, at most n; ties keep the list's own order
     @Test fun suggestedAreTheLatestUsed() {

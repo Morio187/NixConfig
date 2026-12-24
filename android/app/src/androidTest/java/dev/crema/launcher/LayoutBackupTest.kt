@@ -18,15 +18,16 @@ class LayoutBackupTest {
         val f = java.io.File(ctx.cacheDir, "layout-test.json")
         try {
             val a = "com.example.a/.Main#0"; val b = "com.example.b/.Main#0" // not installed: kept as away entries
-            prefs.edit().putString("pins", a).putString("dock", "$b\n$a").putString("pages", """[["$a","~","$b"],["$b"]]""").commit()
+            prefs.edit().putString("pins", a).putString("blends", "$b\n$a").putString("dock", "$b\n$a").putString("pages", """[["$a","~","$b"],["$b"]]""").commit()
             f.writeText(LayoutBackup.write(ctx))
 
-            prefs.edit().putString("pins", b).putString("dock", a).putString("pages", """[["$a"]]""").commit()
+            prefs.edit().putString("pins", b).putString("blends", a).putString("dock", a).putString("pages", """[["$a"]]""").commit()
 
             val parsed = LayoutFile.parse(LayoutBackup.read(ctx, Uri.fromFile(f)))
             LayoutBackup.apply(ctx, parsed)
             assertEquals(a, prefs.getString("pins", null))
             assertEquals("$b\n$a", prefs.getString("dock", null))
+            assertEquals("the shelf", "$b\n$a", prefs.getString("blends", null))
             // compared as JSON: org.json writes "/" as "\/", as home's own saves do
             assertEquals(org.json.JSONArray("""[["$a","~","$b"],["$b"]]""").toString(), org.json.JSONArray(prefs.getString("pages", null)).toString())
             assertEquals(null, appPagesState.value) // home reads its pages again

@@ -69,6 +69,11 @@ object HomePrefs {
     val unsuggestedTurn = androidx.compose.runtime.mutableIntStateOf(0)
     fun unsuggested(ctx: Context): Set<String> = prefs(ctx).getStringSet("unsuggested", emptySet())!!.toSet()
     fun unsuggest(ctx: Context, pkg: String) { prefs(ctx).edit().putStringSet("unsuggested", unsuggested(ctx) + pkg).commit(); unsuggestedTurn.intValue++ }
+    // the laptop's house blends: up to five apps kept on a shelf above the drawer's list, in the order they were put there
+    const val SHELF = 5
+    val blendsTurn = androidx.compose.runtime.mutableIntStateOf(0)
+    fun blends(ctx: Context): List<String> = prefs(ctx).getString("blends", null)?.split("\n")?.filter { it.isNotEmpty() } ?: emptyList()
+    fun setBlends(ctx: Context, keys: List<String>) { prefs(ctx).edit().putString("blends", keys.joinToString("\n")).commit(); blendsTurn.intValue++ }
     fun suggestAllAgain(ctx: Context) { prefs(ctx).edit().remove("unsuggested").commit(); unsuggestedTurn.intValue++ }
     // double tap on home to sleep (Sleep.kt), off by default. Snapshot state: home's tap detector is keyed on it
     private var sleepState: androidx.compose.runtime.MutableState<Boolean>? = null
@@ -451,10 +456,12 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         item { header("At a glance") }
         listOf(Triple("weather", "Weather", "Here and now, rain soon, sunrise and sunset"), Triple("alarm", "Next alarm", "From the clock app"),
             Triple("charge", "Charging", "The level and when it is full, while it charges"), Triple("event", "Next event", "From the phone's calendar"),
-            Triple("timer", "Running timer", "From the clock app, needs notification access"), Triple("torch", "Flashlight left on", "A tap on the line turns it off")).forEachIndexed { i, (id, label, sub) ->
+            Triple("timer", "Running timer", "From the clock app, needs notification access"), Triple("torch", "Flashlight left on", "A tap on the line turns it off"),
+            Triple("warning", "Weather warnings", "Germany only, as on the laptop"), Triple("air", "Bad air", "Only while the air here is poor"),
+            Triple("playing", "Now playing", "Needs notification access"), Triple("birthday", "Birthdays", "Today's and tomorrow's, once the app search may read contacts")).forEachIndexed { i, (id, label, sub) ->
             item {
                 val on = GlanceLines.on(ctx, id)
-                row(label, sub, i = i, n = 6, checked = on, switchTag = "glance-on-$id", onCheck = { Haptics.toggle(feel, it); GlanceLines.switch(ctx, id, it) })
+                row(label, sub, i = i, n = 10, checked = on, switchTag = "glance-on-$id", onCheck = { Haptics.toggle(feel, it); GlanceLines.switch(ctx, id, it) })
             }
         }
         item { header("Sounds") }
@@ -480,8 +487,8 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
                 sort.recheck(ctx); if (sort.order == "used" && !sort.granted) DrawerSort.set(ctx, "name")
             }
-            row("Sort apps", if (sort.order == "used") "Most recently used first" else if (sort.order == "installed") "Newest install first" else "By name", i = 0, n = 3) {
-                chips(listOf("name" to "A–Z", "used" to "Used", "installed" to "New"), sort.order, "drawer-sort") {
+            row("Sort apps", if (sort.order == "used") "Most recently used first" else if (sort.order == "installed") "Newest install first" else if (sort.order == "kind") "One shelf per kind" else "By name", i = 0, n = 3) {
+                chips(listOf("name" to "A–Z", "used" to "Used", "installed" to "New", "kind" to "Kind"), sort.order, "drawer-sort") {
                     DrawerSort.set(ctx, it)
                     if (it == "used" && !sort.granted) DrawerSort.askUsage(ctx) // asked only now, by the system's own screen
                 }
