@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const bundle = createRequire(import.meta.url)("./bundle.js");
-const B = new Function(`${bundle}\nreturn { roomView, fishCast, fishReel, roomBuy, roomShelf, roomStar, jarPut, jarTake, nameCat, setBirthday, catLook, catWorn, accView, setsView, setTrick, postView, accBuy, accWear, wearShiny, S, C, G, Merge, HOLIDAY_TIN, fileOf, clubView, syncMerge, tinView, tinBuy, tinOpen, tradeView, tinTrade, tinSell, tinRoast, tinWish };`)();
+const B = new Function(`${bundle}\nreturn { placeToys, placeToy, placeFling, placeTidy, toysTidy, placeCount, roomView, fishCast, fishReel, roomBuy, roomShelf, roomStar, jarPut, jarTake, nameCat, setBirthday, catLook, catWorn, accView, setsView, setTrick, postView, accBuy, accWear, wearShiny, S, C, G, Merge, HOLIDAY_TIN, fileOf, clubView, syncMerge, tinView, tinBuy, tinOpen, tradeView, tinTrade, tinSell, tinRoast, tinWish };`)();
 const { S, C, G, Merge } = B;
 const me = "phone-1", DAY = "2026-06-10", NOW = 1000; // no holiday on
 const field = v => ({ v, t: 1, d: "laptop" }), share = n => ({ laptop: { n, s: 1 } });
@@ -303,5 +303,22 @@ const [c1, c2, c3] = ofTier("common");
     assert.equal(order("roomStar", doc), null);
     const up = order("roomStar", club({ xp: B.C.need(30) + 7 })).doc;
     assert.deepEqual([cafe(up).stars, cafe(up).xp, file(up).beans], [1, 0, 1100]);
+}
+{ // the cat's place: the toys that are owned, putting them away, and what playing counts
+    const doc = (own, more = {}) => { const d = JSON.parse(club()); d.fields["club.json:furniture"] = field(own); Object.assign(d.fields, more); return JSON.stringify(d); };
+    const toys = d => JSON.parse(B.placeToys(d)), cafe = r => file(JSON.parse(r).doc, "club.json");
+    assert.deepEqual(toys(club()), { away: false, toys: [] });
+    const all = toys(doc(B.C.furniture.map(f => f.id).concat(["sofa?"])));
+    assert.equal(all.toys.length, B.C.furniture.length); assert.ok(all.toys.every(f => f.art.length && f.s > 0 && f.w > 0 && f.b >= 0));
+    for (const f of B.C.furniture) for (const s of [B.placeToy(f.id, 1), B.placeFling(f.id, -1)]) assert.ok(JSON.parse(s).length && JSON.parse(s).every(x => typeof (x.d ?? x.h) === "number"), f.id);
+    assert.ok(JSON.parse(B.placeFling("yarn", 1)).length > JSON.parse(B.placeFling("box", 1)).length, "tangled in the yarn");
+    assert.ok(JSON.parse(B.placeTidy(true)).length && JSON.parse(B.placeTidy(false)).length);
+    const away = B.toysTidy(doc(["yarn"]), true, me, NOW, DAY);
+    assert.equal(cafe(away).toysAway, true); assert.equal(toys(JSON.parse(away).doc).away, true);
+    assert.equal(B.toysTidy(JSON.parse(away).doc, true, me, NOW, DAY), "null"); assert.equal(cafe(B.toysTidy(JSON.parse(away).doc, false, me, NOW + 1, DAY)).toysAway, false);
+    const got = B.placeCount(club(), '{"toyPlays":2,"lasers":1}', '["placeSun"]', me, DAY);
+    assert.deepEqual([cafe(got).stats.toyPlays, cafe(got).stats.lasers, cafe(got).stats.placeSun, cafe(got).stats.buys], [2, 1, 1, 2]);
+    assert.equal(B.placeCount(JSON.parse(got).doc, "{}", '["placeSun"]', me, DAY), "null", "once is once");
+    assert.equal(B.placeCount('{"fields":{},"counters":{}}', '{"toyPlays":1}', "[]", me, DAY), "null", "nothing synced");
 }
 console.log("tins: all checks pass");

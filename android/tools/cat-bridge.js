@@ -505,3 +505,40 @@ function placeScratch() {
     return JSON.stringify([{ d: 200, stand: 1, rot: 18, by: -3, hy: -2, lookY: -1, eyes: "squint" }]
         .concat(M.R(5, [{ d: 0, pawO: 1, reach: 10 }, { d: 120, paw: 160 }, { d: 120, paw: 120 }]), [{ d: 0, pawO: 0 }, { d: 200, stand: 0, rot: 0, by: 0, hy: 0, lookY: 0, eyes: "happy", h: 400 }]));
 }
+// the toys it owns, in the order they were bought (CatPlace.qml:owned)
+function placeToys(doc) {
+    var d = JSON.parse(doc), a = fileOf(d, "club.json"), own = a.furniture || [];
+    return JSON.stringify({ away: !!a.toysAway, toys: C.furniture.filter(function (f) { return own.indexOf(f.id) >= 0; }).map(function (f) {
+        return { id: f.id, name: f.name, s: f.s, w: f.w, b: f.b, art: M.propLayers(f.id) };
+    }) });
+}
+// CatPlace.qml:poked, tossed and tidy
+function placeToy(id, dir) {
+    if (id === "box") return JSON.stringify([{ d: 120, by: -4, bx: dir * 6, stand: 1 }, { d: 120, by: 0, bx: dir * 11.5, stand: 0 },
+        { d: 200, eyes: "wide", hy: -2, earL: 10, earR: -10, h: 700 }, { d: 200, hy: 2, eyes: "open", h: 900 }, { d: 120, hy: -1.5, eyes: "happy", h: 600 }, { d: 200, hy: 0 },
+        { d: 120, by: -4, bx: dir * 6, stand: 1 }, { d: 120, by: 0, bx: 0, stand: 0 }]);
+    var f = C.furniture.filter(function (x) { return x.id === id; })[0];
+    return JSON.stringify(stepsOf((f && M.extra[f.m]) || M.special.bat, 60));
+}
+function placeFling(id, dir) {
+    return JSON.stringify(M.wig(0).concat(M.pounce(dir * 4), id !== "yarn" ? [] : M.R(3, [{ d: 200, rot: -25, face: -1, eyes: "squint" }, { d: 200, rot: 20, face: 1 }]), id !== "yarn" ? [] : [{ d: 200, rot: 0, eyes: "happy", h: 300 }]));
+}
+function placeTidy(away) {
+    return JSON.stringify(away ? [{ d: 200, lookY: 1, hy: 1.5, eyes: "half", earL: -20, earR: 20, h: 900 }, { d: 200, hy: 1, h: 500 }, { d: 200, lookY: 0, hy: 0, eyes: "open", earL: 0, earR: 0 }]
+        : [{ d: 120, by: -3, eyes: "happy", earL: 10, earR: -10 }, { d: 200, by: 0 }, { d: 120, by: -2 }, { d: 200, by: 0, h: 300 }, { d: 200, eyes: "open", earL: 0, earR: 0 }]);
+}
+function toysTidy(doc, away, device, now, day) {
+    var c = tinClub(doc, device, day);
+    if (!c || !!c.a.toysAway === away) return "null";
+    Merge.setField(c.d, "club.json:toysAway", away, device, now);
+    return JSON.stringify({ doc: JSON.stringify(c.d) });
+}
+// add: {stat: times}, once: stats that only ever count to one
+function placeCount(doc, add, once, device, day) {
+    var c = tinClub(doc, device, day), st = JSON.parse(add);
+    if (!c) return "null";
+    JSON.parse(once).forEach(function (k) { if (!(c.stats[k] >= 1)) st[k] = 1; });
+    if (!Object.keys(st).length) return "null";
+    Merge.bumpMap(c.d, "club.json:stats", device, st);
+    return JSON.stringify({ doc: JSON.stringify(c.d) });
+}
