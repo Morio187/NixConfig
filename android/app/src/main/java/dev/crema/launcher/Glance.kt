@@ -85,6 +85,11 @@ import java.util.Locale
 // weather, the next alarm and the event each open their app, as the Pixel's At a Glance does.
 private fun granted(ctx: Context, p: String) = ctx.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
 
+// the glance's words follow the language its dates are written in; the kind ids below stay English
+private fun say(en: String, de: String) = if (Locale.getDefault().language == "de") de else en
+private fun kindWord(kind: String) = say(kind, mapOf("clear" to "klar", "partly cloudy" to "leicht bewölkt", "cloudy" to "bewölkt", "fog" to "Nebel",
+    "drizzle" to "Nieselregen", "rain" to "Regen", "snow" to "Schnee", "storm" to "Gewitter").getValue(kind))
+
 // crema/services/Weather.qml kindOf, in words
 private fun kindOf(code: Int) = when {
     code == 0 -> "clear"; code <= 2 -> "partly cloudy"; code == 3 -> "cloudy"; code <= 48 -> "fog"; code <= 57 -> "drizzle"
@@ -117,8 +122,8 @@ internal fun rainStart(times: List<Long>, mm: List<Double>, now: Long, code: Int
 
 // one short addition to the weather line, and only when it is near: rain within 2 hours, else sunrise or sunset within one
 internal fun soon(rainAt: Long?, sun: List<Pair<String, Long>>, now: Long): String? {
-    if (rainAt != null && rainAt - now in 1..7200) return "rain in ${mins(rainAt - now)}"
-    return sun.firstOrNull { it.second - now in 1..3600 }?.let { "${it.first} ${hhmm(it.second * 1000)}" }
+    if (rainAt != null && rainAt - now in 1..7200) return say("rain", "Regen") + " in ${mins(rainAt - now)}"
+    return sun.firstOrNull { it.second - now in 1..3600 }?.let { "${say(it.first, if (it.first == "sunrise") "Sonnenaufgang" else "Sonnenuntergang")} ${hhmm(it.second * 1000)}" }
 }
 
 internal fun mins(sec: Long) = ((sec + 59) / 60).let { if (it < 60) "$it min" else "${it / 60} h" + if (it % 60 > 0) " ${it % 60} min" else "" }
@@ -136,7 +141,7 @@ internal fun warningLine(all: List<Warning>, now: Long): String? {
         .maxByOrNull { listOf("minor", "moderate", "severe", "extreme").indexOf(it.severity) } ?: return null
     val at = if (w.from > now) w.from else w.until
     val day = if (at != null && at - now >= 24 * 3600) SimpleDateFormat("EEE ", Locale.getDefault()).format(Date(at * 1000)) else ""
-    return "Warning: ${w.name}" + if (at == null) "" else (if (w.from > now) " from " else " until ") + day + hhmm(at * 1000)
+    return say("Warning", "Warnung") + ": ${w.name}" + if (at == null) "" else (if (w.from > now) say(" from ", " ab ") else say(" until ", " bis ")) + day + hhmm(at * 1000)
 }
 
 // the German weather service's warnings, as on the laptop; elsewhere the service knows no place and the line stays away
@@ -145,13 +150,13 @@ internal suspend fun warning(ctx: Context): String? = withContext(Dispatchers.IO
     try {
         val a = JSONObject(fetch("https://api.brightsky.dev/alerts?lat=%.2f&lon=%.2f".format(Locale.ROOT, lat, lon))).getJSONArray("alerts")
         fun at(o: JSONObject, k: String) = if (o.isNull(k)) null else java.time.OffsetDateTime.parse(o.getString(k)).toEpochSecond()
-        warningLine(List(a.length()) { a.getJSONObject(it) }.map { Warning(it.getString("event_en"), it.optString("severity"), at(it, "onset") ?: at(it, "effective") ?: 0, at(it, "expires")) },
+        warningLine(List(a.length()) { a.getJSONObject(it) }.map { Warning(it.getString(say("event_en", "event_de")), it.optString("severity"), at(it, "onset") ?: at(it, "effective") ?: 0, at(it, "expires")) },
             System.currentTimeMillis() / 1000)
     } catch (_: Exception) { null }
 }
 
 // the European air quality index, named only from "poor" on
-internal fun airLine(index: Int) = when { index > 100 -> "Air: extremely poor"; index > 80 -> "Air: very poor"; index > 60 -> "Air: poor"; else -> null }
+internal fun airLine(index: Int) = when { index > 100 -> say("Air: extremely poor", "Luft: extrem schlecht"); index > 80 -> say("Air: very poor", "Luft: sehr schlecht"); index > 60 -> say("Air: poor", "Luft: schlecht"); else -> null }
 internal suspend fun air(ctx: Context): String? = withContext(Dispatchers.IO) {
     val (lat, lon) = here(ctx)
     try {
@@ -178,7 +183,7 @@ internal suspend fun birthdays(ctx: Context): Pair<String, Intent>? = withContex
     }.orEmpty().filter { it.second.isNotBlank() }.distinctBy { it.third }
     val day = near.minOfOrNull { it.first } ?: return@withContext null
     val who = near.filter { it.first == day }
-    "Birthday ${if (day == 0) "today" else "tomorrow"}: ${who.joinToString { it.second }}" to Intent(Intent.ACTION_VIEW, who.first().third)
+    "${if (day == 0) say("Birthday today", "Geburtstag heute") else say("Birthday tomorrow", "Geburtstag morgen")}: ${who.joinToString { it.second }}" to Intent(Intent.ACTION_VIEW, who.first().third)
 }
 
 internal suspend fun weather(ctx: Context): Weather? = withContext(Dispatchers.IO) {
@@ -191,7 +196,7 @@ internal suspend fun weather(ctx: Context): Weather? = withContext(Dispatchers.I
         val rain = o.getJSONObject("minutely_15"); val days = o.getJSONObject("daily")
         fun longs(a: JSONArray) = List(a.length()) { a.optLong(it) }
         val mm = rain.getJSONArray("precipitation")
-        Weather("${Math.round(c.getDouble("temperature_2m"))}° · ${kindOf(c.getInt("weather_code"))}",
+        Weather("${Math.round(c.getDouble("temperature_2m"))}° · ${kindWord(kindOf(c.getInt("weather_code")))}",
             rainStart(longs(rain.getJSONArray("time")), List(mm.length()) { mm.optDouble(it, 0.0) }, System.currentTimeMillis() / 1000, c.getInt("weather_code")),
             listOf("sunrise", "sunset").flatMap { k -> longs(days.getJSONArray(k)).map { k to it } })
     } catch (_: Exception) { null } // offline: the line just stays away
@@ -224,7 +229,7 @@ private fun nextAlarm(ctx: Context) = ctx.getSystemService(AlarmManager::class.j
 private fun charging(ctx: Context): String? = ctx.getSystemService(BatteryManager::class.java).run {
     if (!isCharging) return null
     val left = computeChargeTimeRemaining()
-    "Charging ${getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)}%" + if (left > 0) " · full in ${mins(left / 1000)}" else ""
+    say("Charging", "Lädt") + " ${getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)}%" + if (left > 0) say(" · full in ", " · voll in ") + mins(left / 1000) else ""
 }
 
 private fun Context.open(i: Intent) { runCatching { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } // no app for it: nothing happens
@@ -325,12 +330,12 @@ fun Glance(look: Look, p: Palette, radius: Dp) {
         sky?.takeIf { skyOn }?.let { w -> Text(caps(listOfNotNull(w.line, soon(w.rainAt, w.sun, now.time / 1000)).joinToString(" · ")), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-weather") { askOr { openWeather(ctx) } }) }
         warn?.takeIf { warnOn }?.let { Text(caps(it), color = p.accent, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 2, modifier = Modifier.tap("glance-warning") { openWeather(ctx) }) }
         air?.takeIf { airOn }?.let { Text(caps(it), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-air") { openWeather(ctx) }) }
-        alarm?.takeIf { alarmOn }?.let { a -> Text(caps("Alarm ${hhmm(a.triggerTime)}"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-alarm") {
+        alarm?.takeIf { alarmOn }?.let { a -> Text(caps("${say("Alarm", "Wecker")} ${hhmm(a.triggerTime)}"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-alarm") {
             // the clock app's own page for it; the sender has to allow the start since Android 14
             runCatching { a.showIntent?.send(ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle()) } }) }
         charge?.takeIf { chargeOn }?.let { Text(caps(it), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-charge") { ctx.open(Intent(Intent.ACTION_POWER_USAGE_SUMMARY)) }) }
-        Dots.timer.value?.takeIf { GlanceLines.on(ctx, "timer") }?.let { Text(caps("Timer until ${hhmm(it)}"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-timer") { openClock(ctx) }) }
-        torch()?.takeIf { GlanceLines.on(ctx, "torch") }?.let { id -> Text(caps("Flashlight on · tap to turn off"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-torch") {
+        Dots.timer.value?.takeIf { GlanceLines.on(ctx, "timer") }?.let { Text(caps("${say("Timer until", "Timer bis")} ${hhmm(it)}"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-timer") { openClock(ctx) }) }
+        torch()?.takeIf { GlanceLines.on(ctx, "torch") }?.let { id -> Text(caps(say("Flashlight on · tap to turn off", "Taschenlampe an · zum Ausschalten tippen")), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-torch") {
             runCatching { ctx.getSystemService(CameraManager::class.java).setTorchMode(id, false) } }) } // refused while a camera app holds it
         Dots.playing.value?.takeIf { GlanceLines.on(ctx, "playing") }?.let { m -> Text(caps(m.line), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.tap("glance-playing") {
             ctx.packageManager.getLaunchIntentForPackage(m.pkg)?.let { ctx.open(it) } }.then(steam(p.inkSoft))) }
@@ -338,15 +343,15 @@ fun Glance(look: Look, p: Palette, radius: Dp) {
         event?.takeIf { eventOn }?.let { (text, open) -> Text(text, color = p.accent, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 1, modifier = Modifier.tap("glance-event") { ctx.open(open) }) }
         // the hint until access was asked for once or the glance already shows weather or an event; a tap still asks
         if (first && (sky == null || !skyOn) && (event == null || !eventOn))
-            Text(if (!eventOn) "Tap for weather here" else if (!skyOn) "Tap for your next event" else look.world.word("glanceAsk", "Tap for weather here and your next event"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+            Text(if (!eventOn) say("Tap for weather here", "Tippen für das Wetter hier") else if (!skyOn) say("Tap for your next event", "Tippen für deinen nächsten Termin") else look.world.word("glanceAsk", say("Tap for weather here and your next event", "Tippen für das Wetter hier und deinen nächsten Termin")), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
     }
 }
 
 // crema/modules/lock/Lock.qml greet(): the day's first look at home prints the morning menu: when the doors opened, the
 // date, the weather and the battery
-internal fun greeting(hour: Int) = if (hour < 12) "Good morning" else if (hour < 18) "Good afternoon" else "Good evening"
+internal fun greeting(hour: Int) = if (hour < 12) say("Good morning", "Guten Morgen") else if (hour < 18) say("Good afternoon", "Guten Tag") else say("Good evening", "Guten Abend")
 internal fun menu(time: String, date: String, sky: String?, percent: Int, charging: Boolean) =
-    listOfNotNull("Doors open at $time on $date.", sky?.let { "${it.replace(" · ", ", ")}." }, if (percent > 0) "Battery $percent%${if (charging) ", charging" else ""}." else null).joinToString(" ")
+    listOfNotNull(say("Doors open at $time on $date.", "Geöffnet ab $time Uhr, $date."), sky?.let { "${it.replace(" · ", ", ")}." }, if (percent > 0) say("Battery", "Akku") + " $percent%${if (charging) say(", charging", ", lädt") else ""}." else null).joinToString(" ")
 
 // its day starts at five: a phone still in hand past midnight hasn't had its morning
 internal fun menuDay(t: Long): String = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date(t - 5 * 3600_000L))
