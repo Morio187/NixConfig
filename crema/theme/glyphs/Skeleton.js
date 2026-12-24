@@ -108,7 +108,30 @@ var skeletons = {
         x: { free: true, d: [{ z: [12, 3, 22, 20.5, 2, 20.5] }, [12, 9, 12, 14]], fill: [{ dot: [12, 17.25] }] } },
     download: { d: [[12, 3.5, 12, 15], [7, 10, 12, 15, 17, 10], [4.5, 20, 19.5, 20]] },
     folder: { d: [{ z: [3, 5, 9.5, 5, 11.5, 7, 21, 7, 21, 19, 3, 19] }, [3, 10, 21, 10]] },
-    calendar_month: { d: [R(3.5, 5, 17, 15.5), [3.5, 9.5, 20.5, 9.5], [8, 3, 8, 6.5], [16, 3, 16, 6.5]], fill: [{ dot: [8, 13.5] }, { dot: [12, 13.5] }, { dot: [16, 13.5] }, { dot: [8, 17] }, { dot: [12, 17] }] }
+    calendar_month: { d: [R(3.5, 5, 17, 15.5), [3.5, 9.5, 20.5, 9.5], [8, 3, 8, 6.5], [16, 3, 16, 6.5]], fill: [{ dot: [8, 13.5] }, { dot: [12, 13.5] }, { dot: [16, 13.5] }, { dot: [8, 17] }, { dot: [12, 17] }] },
+    // ---- the phone's hold menu and control centre (Pens.kt draws them in every pen) ----
+    // settings: a gear, eight teeth round its hole (the house's; the nib and the circuit draw their own)
+    settings: { d: [{ z: [18.52, 10.07, 21.33, 10.19, 21.33, 13.81, 18.52, 13.93, 17.98, 15.24, 19.88, 17.31, 17.31, 19.88, 15.24, 17.98, 13.93, 18.52, 13.81, 21.33, 10.19, 21.33, 10.07, 18.52, 8.76, 17.98, 6.69, 19.88, 4.12, 17.31, 6.02, 15.24, 5.48, 13.93, 2.67, 13.81, 2.67, 10.19, 5.48, 10.07, 6.02, 8.76, 4.12, 6.69, 6.69, 4.12, 8.76, 6.02, 10.07, 5.48, 10.19, 2.67, 13.81, 2.67, 13.93, 5.48, 15.24, 6.02, 17.31, 4.12, 19.88, 6.69, 17.98, 8.76] }, { o: [12, 12, 3] }] },
+    // a painter's palette: its round edge cut in at the thumb, three dabs of paint
+    palette: { d: [[{ a: [12, 12, 9, 60, 360] }, 16.5, 14.5, 16.5, 19.8]], fill: [{ dot: [7.5, 10] }, { dot: [11, 6.5] }, { dot: [15.5, 8] }] },
+    // a wallpaper: a picture, two hills and a sun
+    wallpaper: { d: [R(3, 4, 18, 16), [3, 17, 8.5, 11.5, 13.5, 16.5], [11.5, 14.5, 14.5, 11.5, 21, 18]], fill: [{ dot: [16, 8.5] }] },
+    // widgets: three tiles and a fourth turned on its corner (four even squares are the apps)
+    widgets: { d: [R(3, 3, 8, 8), R(3, 13, 8, 8), R(13, 13, 8, 8), { z: [17, 2, 22, 7, 17, 12, 12, 7] }] },
+    // a gift: the lid, the box, the ribbon down the middle and its bow
+    redeem: { d: [R(3, 8, 18, 4), [4.5, 12, 4.5, 21, 19.5, 21, 19.5, 12], [12, 8, 12, 21], [12, 8, 8.5, 4.5, 6.5, 6.5, 9, 8], [12, 8, 15.5, 4.5, 17.5, 6.5, 15, 8]] },
+    // a paw: the pad and four toes
+    pets: { d: [{ z: [12, 12, 16.5, 16.5, 15, 20, 9, 20, 7.5, 16.5] }], fill: [{ dot: [5.5, 10.5] }, { dot: [9, 6] }, { dot: [15, 6] }, { dot: [18.5, 10.5] }] },
+    // tune: three sliders, each knob at another place
+    tune: { d: [[3, 6, 12, 6], [17, 6, 21, 6], [14.5, 3.5, 14.5, 8.5], [3, 12, 7, 12], [12, 12, 21, 12], [9.5, 9.5, 9.5, 14.5], [3, 18, 13, 18], [18, 18, 21, 18], [15.5, 15.5, 15.5, 20.5]] },
+    // a torch: the wide head, the barrel and its switch
+    flashlight_on: { d: [{ z: [6, 2.5, 18, 2.5, 18, 6, 15, 9, 15, 21.5, 9, 21.5, 9, 9, 6, 6] }, [6, 6, 18, 6]], fill: [{ dot: [12, 14] }] },
+    // vibrate: the phone shaking, a zigzag either side
+    vibration: { d: [R(8, 3.5, 8, 17), [5, 8, 3, 10, 5, 12, 3, 14, 5, 16], [19, 8, 21, 10, 19, 12, 21, 14, 19, 16]] },
+    // NFC: the tap's waves going out from one point
+    nfc: { d: [{ a: [5, 12, 5, -50, 50] }, { a: [5, 12, 10, -45, 45] }, { a: [5, 12, 15, -40, 40] }], fill: [{ dot: [5, 12] }] },
+    // a place: the map pin and the hole in its head
+    location_on: { d: [[{ a: [12, 9.5, 6.5, 135, 405] }, 12, 21.5, 7.4, 14.1], { o: [12, 9.5, 2.5] }] },
 };
 
 function has(name) {
