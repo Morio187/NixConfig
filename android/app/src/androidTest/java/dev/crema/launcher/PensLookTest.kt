@@ -111,6 +111,7 @@ class PensCentreTest {
                             if (end in 1 until text.length && !text[end - 1].isWhitespace() && !text[end].isWhitespace()) cut += "$text (broken at $end)"
                         }
                     }
+                    Thread.sleep(1000) // the sheet's fade in runs on the real clock: a picture before it ends shows home through it
                     d.takeScreenshot(File(ctx.filesDir, "shots/centre-de-2.0-${look.ifEmpty { "house" }}.png").apply { parentFile!!.mkdirs() })
                     rule.onAllNodes(hasTestTag("toggle-bluetooth"), true).onFirst().performScrollTo()
                     rule.waitForIdle()

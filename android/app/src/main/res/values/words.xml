@@ -144,6 +144,8 @@
     <string name="w_act_taller">Taller</string>
     <string name="w_act_shorter">Shorter</string>
     <string name="w_act_move_page">Move to page %1$d</string>
+    <string name="w_notifications">Notifications</string>
+    <string name="w_clear_all">Clear all</string>
     <string name="w_act_move_new">Move to a new page</string>
     <string name="w_act_dock">Add to the dock</string>
     <string name="w_act_clear">Clear</string>
