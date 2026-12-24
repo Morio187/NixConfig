@@ -88,6 +88,8 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.layout.onSizeChanged
 import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.graphicsLayer
@@ -341,6 +343,8 @@ fun Home(apps: LauncherApps) {
         prefs(ctx).edit().putString("pages", org.json.JSONArray(kept.map { org.json.JSONArray(it) }).toString()).apply()
         appPagesState.value = kept
     }
+    // a page's cell in dp, from the first app page: a widget without a size takes its provider's at it
+    var cellDp by remember { mutableStateOf<Pair<Float, Float>?>(null) }
     // apps added at the end (a new install, a pinned shortcut, a drop on nothing): the last page while it has room, then
     // a new one, as the Pixel Launcher
     fun atEnd(v: List<List<String>>, add: List<String>): List<List<String>> {
@@ -429,6 +433,24 @@ fun Home(apps: LauncherApps) {
     }
     val preview = Modifier.backPreview({ back.value }, { backEdge })
     val app = { k: String -> all.firstOrNull { key(it) == k } }
+    // widgets without a valid place (from before cells, a pin, a restore) get one, once, and the pages' apps make room:
+    // one prefs edit, the three as they were kept first under "cellsBefore" (the first time only)
+    LaunchedEffect(widgets, columns, cellDp, all.isNotEmpty()) {
+        val cd = cellDp ?: return@LaunchedEffect
+        if (all.isEmpty()) return@LaunchedEffect
+        val shown = { e: String -> Folder.of(e) != null || app(e) != null || e in shortcuts }
+        val am = android.appwidget.AppWidgetManager.getInstance(ctx)
+        val dens = ctx.resources.displayMetrics.density
+        val (pg, specs) = Grid.settle(appPagesState.value ?: appPages, widgets, columns, shown) { sp ->
+            am.getAppWidgetInfo(sp.id)?.let { Widgets.cells(it, dens, cd.first, cd.second, columns).let { c -> c[0] to c[1] } } } ?: return@LaunchedEffect
+        val pr = prefs(ctx)
+        val e = pr.edit()
+        if (!pr.contains("cellsBefore")) e.putString("cellsBefore", org.json.JSONObject().put("widgets", pr.getString("widgets", "")).put("widgetCells", pr.getString("widgetCells", ""))
+            .put("pages", pr.getString("pages", null)).toString())
+        Widgets.put(e, specs).putString("pages", org.json.JSONArray(pg.map { org.json.JSONArray(it) }).toString()).apply()
+        appPagesState.value = pg
+        widgets = specs
+    }
     val owner0 = LocalLifecycleOwner.current
     LaunchedEffect(owner0, Shortcuts.queued.intValue) {
         owner0.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -521,7 +543,7 @@ fun Home(apps: LauncherApps) {
             t != null && t.startsWith("grid:") -> p1.add(t.removePrefix("grid:").toInt().coerceIn(0, p1.size), k) // a place on page 1
             t != null && t.startsWith("cell:") -> { // a place on an app page: exactly there, as shown (Grid.drop)
                 val (page, i) = t.removePrefix("cell:").split(":").map { it.toInt() }
-                val next = Grid.drop(pg, page, i, k, columns * Grid.ROWS, shown)
+                val next = Grid.drop(pg, page, i, k, { n -> columns * Grid.ROWS - Grid.covered(columns, widgets.filter { it.page == n }).size }, shown) // a page's room: its cells less its widgets'
                 pg.clear(); next.forEach { pg.add(it.toMutableList()) }
             }
             t == null && from == "drawer" -> end.add(k) // dropped from the drawer on nothing in particular: at the end
@@ -645,7 +667,7 @@ fun Home(apps: LauncherApps) {
                 }
                 savePages(appPagesState.value ?: appPages) // an empty page left behind goes; fresh: this scope can hold the pages from before the drop, and wrote them back over it
             }
-            val cell = @Composable { e: String, target: String, source: String, cp: Palette ->
+            val cell = @Composable { e: String, target: String, source: String, cp: Palette, inner: Modifier ->
                 val f = Folder.of(e)
                 // each cell is a drop target: onto it (a folder) and its place (a move)
                 androidx.compose.runtime.DisposableEffect(e, target) { onDispose { drag.targets.remove("home:$target|$e"); drag.targets.remove(target) } }
@@ -669,7 +691,7 @@ fun Home(apps: LauncherApps) {
                         drag.landing = null
                         glideScope.launch { glide.snapTo(at - Offset(r.left + (r.width - plateSide) / 2, r.top)); glide.animateTo(Offset.Zero, tween(150)) }
                     } }
-                }) {
+                }, contentAlignment = Alignment.TopCenter) { Box(inner) {
                     if (f != null) FolderTile(f, f.keys.mapNotNull(app), look, cp, drag, dragKey = e, source = source, target = joins, onWall = source.startsWith("cell:"), moves = moves,
                         onRemove = { Undo.removing(ctx) { replace(e, emptyList(), source) } }) { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.ContextClick, "folder"); openFolder = e }
                     else app(e)?.let { a ->
@@ -679,7 +701,7 @@ fun Home(apps: LauncherApps) {
                         Tile(a, apps, look, cp, label = true, pinned = true, drag = drag, dragKey = e, source = source, target = joins, onWall = source.startsWith("cell:"), shortcut = s, moves = moves) {
                             Undo.removing(ctx) { replace(e, emptyList(), source) } }
                     } }
-                }
+                } }
             }
             // every page stays composed: a page made mid-swipe cost a 12-18 ms frame on the Pixel (framestats, animation phase)
             androidx.compose.runtime.CompositionLocalProvider(LocalMoving provides { pager.isScrollInProgress }) {
@@ -702,7 +724,7 @@ fun Home(apps: LauncherApps) {
                             Row(Modifier.panel(1, still).background(pal(1).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius))
                                 .padding(vertical = 12.dp, horizontal = 6.dp).testTag("curated")) {
                                 // keyed by place and entry: an entry that shifts gets a fresh node that reports its place again
-                                entries.forEachIndexed { i, e -> androidx.compose.runtime.key(i, e) { Box(Modifier.width(w).landing("grid:$i", { hot }, look, pal(1), dot = false), contentAlignment = Alignment.TopCenter) { cell(e, "grid:$i", "grid:$i", pal(1)) } } }
+                                entries.forEachIndexed { i, e -> androidx.compose.runtime.key(i, e) { Box(Modifier.width(w).landing("grid:$i", { hot }, look, pal(1), dot = false), contentAlignment = Alignment.TopCenter) { cell(e, "grid:$i", "grid:$i", pal(1), Modifier) } } }
                             }
                         }
                     else
@@ -710,72 +732,54 @@ fun Home(apps: LauncherApps) {
                         LazyVerticalGrid(GridCells.Fixed(5), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 12.dp),
                             modifier = Modifier.panel(1, still).background(pal(1).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius))) {
                             // by index: the same app may sit on home twice (the Pixel Launcher allows it), and duplicate keys crash a grid
-                            itemsIndexed(entries, key = { i, e -> "$i\t$e" }) { i, e -> Box { Box(Modifier.landing("grid:$i", { hot }, look, pal(1), dot = false)) { cell(e, "grid:$i", "grid:$i", pal(1)) } } } // place + entry: unique, and fresh when shifted
+                            itemsIndexed(entries, key = { i, e -> "$i\t$e" }) { i, e -> Box { Box(Modifier.landing("grid:$i", { hot }, look, pal(1), dot = false)) { cell(e, "grid:$i", "grid:$i", pal(1), Modifier) } } } // place + entry: unique, and fresh when shifted
                         }
-                } else Column(Modifier.fillMaxSize().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    // this page's widgets, each its own number of grid cells, wrapping as the Pixel Launcher's do
-                    val mine = widgets.filter { it.page == page - 1 }
-                    if (mine.isNotEmpty()) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-                        val cellW = maxWidth / columns
-                        androidx.compose.foundation.layout.FlowRow {
-                            mine.forEach { spec ->
-                                androidx.compose.runtime.key(spec.id) {
-                                    val t = "widget:${spec.id}"
-                                    androidx.compose.runtime.DisposableEffect(t) { onDispose { drag.targets.remove(t) } }
-                                    Column(Modifier.onGloballyPositioned { drag.targets[t] = it.boundsInWindow() }) {
-                                        WidgetView(spec, columns, cellW, 98.dp, look, pal(3), radius, editingWidget == spec.id, drag,
-                                            moves = Moves.ofWidget(spec.page, appPages.size, ctx).map { (l, t) -> l to { Widgets.place(ctx, spec, t); widgets = Widgets.specs(ctx) } },
-                                            onEdit = { on -> editingWidget = if (on) spec.id else null },
-                                            onResize = { Widgets.update(ctx, it); widgets = Widgets.specs(ctx) },
-                                            onRemove = { Undo.removing(ctx, spec.id) { Widgets.save(ctx, Widgets.specs(ctx).filter { it.id != spec.id }) }; widgets = Widgets.specs(ctx); editingWidget = null })
-                                    }
+                } else Column(Modifier.fillMaxSize().padding(top = 16.dp)) {
+                    // a page is columns × 6 cells whatever the font or display size: each widget covers a block of them (Spec
+                    // x, y, w, h), the page's entries fill the others in reading order (Grid.free)
+                    val mine = widgets.filter { it.page == page - 1 && it.x >= 0 }
+                    val free = remember(mine, columns) { Grid.free(columns, mine) }
+                    val list = appPages.getOrElse(page - 1) { emptyList() }.filter { it == "~" || Folder.of(it) != null || app(it) != null || it in shortcuts }
+                    // while something is carried every free cell is a place too (a gap, each a dot)
+                    val places = if (drag.dragging) list + List(maxOf(0, free.size - list.size)) { "~" } else list
+                    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().testTag("app-page-${page - 1}").semantics { this[GlassDark] = panelDark[3] }.panel(3) { !pager.isScrollInProgress && drawer.progress == 0f }.onGloballyPositioned { drag.targets["page:${page - 1}"] = it.boundsInWindow() }) {
+                        val cellW = maxWidth / columns; val cellH = maxHeight / Grid.ROWS
+                        if (page == 1) LaunchedEffect(cellW, cellH) { cellDp = cellW.value to cellH.value }
+                        // a tile taller than its row (a large font or display size) draws smaller, one scale for the page, down
+                        // to 75 %; it keeps its full size for taps and carries, so the whole row's height takes them
+                        val tallest = remember(IconPrefs.scale, IconPrefs.lines, IconPrefs.labels, columns, cellH) { androidx.compose.runtime.mutableIntStateOf(0) }
+                        val tall = Modifier.fillMaxSize().layout { m, c ->
+                            val pl = m.measure(c.copy(minWidth = 0, minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity))
+                            if (pl.height > tallest.intValue) tallest.intValue = pl.height
+                            layout(c.maxWidth, c.maxHeight) { pl.place((c.maxWidth - pl.width) / 2, 0) }
+                        }
+                        val shrink = Modifier.drawWithContent {
+                            val f = if (tallest.intValue == 0) 1f else (size.height / tallest.intValue).coerceIn(0.75f, 1f)
+                            if (f == 1f) drawContent() else scale(f, Offset(size.width / 2, 0f)) { this@drawWithContent.drawContent() }
+                        }
+                        mine.forEach { spec ->
+                            androidx.compose.runtime.key(spec.id) {
+                                val t = "widget:${spec.id}"
+                                androidx.compose.runtime.DisposableEffect(t) { onDispose { drag.targets.remove(t) } }
+                                Box(Modifier.offset(cellW * spec.x, cellH * spec.y).onGloballyPositioned { drag.targets[t] = it.boundsInWindow() }) {
+                                    WidgetView(spec, columns, cellW, cellH, look, pal(3), radius, editingWidget == spec.id, drag,
+                                        moves = Moves.ofWidget(spec.page, appPages.size, ctx).map { (l, t) -> l to { Widgets.place(ctx, spec, t); widgets = Widgets.specs(ctx) } },
+                                        onEdit = { on -> editingWidget = if (on) spec.id else null },
+                                        onResize = { Widgets.update(ctx, it); widgets = Widgets.specs(ctx) },
+                                        onRemove = { Undo.removing(ctx, spec.id) { Widgets.save(ctx, Widgets.specs(ctx).filter { it.id != spec.id }) }; widgets = Widgets.specs(ctx); editingWidget = null })
                                 }
                             }
                         }
-                    }
-                    val list = appPages.getOrElse(page - 1) { emptyList() }.filter { it == "~" || Folder.of(it) != null || app(it) != null || it in shortcuts }
-                    // a Pixel-like grid: 5 across, rows spread over the page; an empty page still takes a drop
-                    var boxH by remember { mutableStateOf(0) } // the page's room: a short page's grid wraps its rows, so not the grid's own height
-                    Box(Modifier.weight(1f).fillMaxWidth().testTag("app-page-${page - 1}").semantics { this[GlassDark] = panelDark[3] }.panel(3) { !pager.isScrollInProgress && drawer.progress == 0f }.onSizeChanged { boxH = it.height }.onGloballyPositioned { drag.targets["page:${page - 1}"] = it.boundsInWindow() }) {
-                        // room under the last row: a grid clips at its edge, where a last name's descenders and shadow end
-                        // a full page on a large display size or font: the rows draw closer (22 dp down to 6), then the cells shrink (to
-                        // 85 %, names still readable) so the last row stays on it; from the cells' own height and the box's (widgets
-                        // above take some). 22 dp and full size whenever there is room
-                        val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-                        val dens = androidx.compose.ui.platform.LocalDensity.current
-                        // a cell's height before fitting (the tallest), from its measure
-                        val full = remember(IconPrefs.scale, IconPrefs.lines, IconPrefs.labels, columns, dens) { IntArray(1) } // anew when what sizes a cell changes
-                        // while something is carried the page's free places are places too (gaps, each a dot), up to the rows that
-                        // fit as they stand (22 dp apart, full size), never fewer than it has: nothing moves, nothing shrinks for them
-                        val places = if (!drag.dragging || boxH == 0) list else with(dens) {
-                            val cellH = full[0].takeIf { it > 0 }?.toFloat() ?: 76.dp.toPx()
-                            val fits = ((boxH - 6.dp.toPx() + 22.dp.toPx()) / (cellH + 22.dp.toPx())).toInt().coerceAtMost(Grid.ROWS)
-                            list + List(maxOf(list.size, maxOf((list.size + columns - 1) / columns, fits) * columns) - list.size) { "~" }
-                        }
-                        val rows = (places.size + columns - 1) / columns
-                        val fit by remember(rows, dens, full) { androidx.compose.runtime.derivedStateOf {
-                            val pad = grid.layoutInfo.afterContentPadding // read: a new measure brings a new full height
-                            if (rows < 2 || full[0] == 0 || boxH == 0) 22.dp to 1f
-                            else with(dens) {
-                                val room = boxH - pad
-                                val g = ((room - rows * full[0]) / (rows - 1)).toDp().coerceIn(6.dp, 22.dp)
-                                g to ((room - (rows - 1) * g.toPx()) / (rows * full[0])).coerceIn(0.85f, 1f)
-                            }
-                        } }
-                        val fitted = Modifier.layout { m, c ->
-                            val pl = m.measure(c); full[0] = maxOf(full[0], pl.height); val f = fit.second
-                            layout(pl.width, (pl.height * f).roundToInt()) {
-                                if (f == 1f) pl.place(0, 0)
-                                else pl.placeWithLayer(0, 0) { scaleX = f; scaleY = f; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f) }
-                            }
-                        }
-                        LazyVerticalGrid(GridCells.Fixed(columns), state = grid, verticalArrangement = Arrangement.spacedBy(fit.first), userScrollEnabled = false, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 6.dp)) {
-                            itemsIndexed(places) { i, e ->
+                        places.forEachIndexed { i, e ->
+                            val c = free.getOrNull(i) ?: return@forEachIndexed
+                            // keyed by place and entry: an entry that shifts gets a fresh node that reports its place again
+                            androidx.compose.runtime.key(i, e) {
                                 val t = "cell:${page - 1}:$i"
+                                val at = Modifier.offset(cellW * (c % columns), cellH * (c / columns)).size(cellW, cellH)
                                 if (e == "~") { // a gap: empty, but it takes a drop
                                     androidx.compose.runtime.DisposableEffect(t) { onDispose { drag.targets.remove(t) } }
-                                    Spacer(fitted.landing(t, { hot }, look, pal(3), dot = drag.dragging).height(76.dp).fillMaxWidth().testTag(t).onGloballyPositioned { drag.targets[t] = it.boundsInWindow() })
-                                } else Box(fitted.landing(t, { hot }, look, pal(3), dot = false), contentAlignment = Alignment.TopCenter) { cell(e, t, t, pal(3)) } // centred in its column, as its dot
+                                    Spacer(at.landing(t, { hot }, look, pal(3), dot = drag.dragging).testTag(t).onGloballyPositioned { drag.targets[t] = it.boundsInWindow() })
+                                } else Box(at.then(shrink).landing(t, { hot }, look, pal(3), dot = false)) { cell(e, t, t, pal(3), tall) }
                             }
                         }
                     }
