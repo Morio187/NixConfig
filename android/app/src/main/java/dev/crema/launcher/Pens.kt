@@ -1,0 +1,113 @@
+package dev.crema.launcher
+
+import android.content.Context
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.vector.PathParser
+import org.json.JSONObject
+import kotlin.math.cos
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.sin
+
+// The looks' own icon pens (assets/pens.json, written by tools/pens.js from crema/theme/glyphs): house, nib and circuit,
+// drawn as the laptop's HouseGlyph.qml and WorldGlyph.qml. Each drawing is final path strings on the 24 grid; `s` is the
+// drawing at rule.smallAt dp and under. Not wired into the home screen yet.
+object Pens {
+    class Drawing(val d: String?, val fill: String?, val gilt: String?, val faint: String?, val level: String?, val s: Drawing?)
+    // every set's rule in one shape; a key a set has not is 0
+    class Rule(val smallAt: Double, val faint: Double, val stroke: Double, val small: Double, val minPx: Double,
+               val angle: Double, val thick: Double, val thin: Double, val smallThick: Double, val smallThin: Double, val gilt: List<String>)
+    class Kit(val rules: Map<String, Rule>, val sets: Map<String, Map<String, Drawing>>)
+
+    @Volatile private var kit: Kit? = null
+    fun of(ctx: Context): Kit = kit ?: synchronized(this) { kit ?: parse(ctx.assets.open("pens.json").bufferedReader().use { it.readText() }).also { kit = it } }
+
+    fun parse(json: String): Kit {
+        val o = JSONObject(json)
+        fun str(j: JSONObject, k: String) = j.optString(k).ifEmpty { null }
+        fun drawing(j: JSONObject): Drawing = Drawing(str(j, "d"), str(j, "fill"), str(j, "gilt"), str(j, "faint"), str(j, "level"), j.optJSONObject("s")?.let { drawing(it) })
+        val rs = o.getJSONObject("rules"); val ss = o.getJSONObject("sets")
+        return Kit(rs.keys().asSequence().associateWith { k ->
+            val r = rs.getJSONObject(k)
+            fun n(x: String) = r.optDouble(x, 0.0)
+            val g = r.optJSONArray("gilt")
+            Rule(n("smallAt"), n("faint"), n("stroke"), n("small"), n("minPx"), n("angle"), n("thick"), n("thin"), n("smallThick"), n("smallThin"),
+                if (g == null) emptyList() else List(g.length()) { g.getString(it) })
+        }, ss.keys().asSequence().associateWith { k -> ss.getJSONObject(k).let { s -> s.keys().asSequence().associateWith { drawing(s.getJSONObject(it)) } } })
+    }
+
+    // Circuit.js, ported: JS Math.round (halves up), and its numbers printed as JS prints them
+    private fun round(v: Double) = floor(v + 0.5)
+    private fun num(v: Double) = if (v == floor(v)) v.toLong().toString() else v.toString()
+    // the trail's width at a real size, in whole pixels
+    fun width(r: Rule, size: Double) = max(r.minPx, round(r.stroke * size / 24))
+    // a path (absolute M L H V Z only) at a real size with every point on the pixel grid, on pixel centres for an odd width
+    fun snap(d: String, r: Rule, size: Double): String {
+        val k = size / 24
+        val half = if (width(r, size) % 2 != 0.0) 0.5 else 0.0
+        return Regex("([MLHVZ])([^MLHVZ]*)").replace(d) { m ->
+            val a = m.groupValues[2].trim()
+            m.groupValues[1] + (if (a.isEmpty()) emptyList() else a.split(Regex("[\\s,]+")).map { it.toDouble() })
+                .joinToString(" ") { num(round(it * k - half) + half) }
+        }
+    }
+
+    // parsed once per string; circuit strings differ per pixel size, a handful of sizes in practice
+    private val paths = HashMap<String, Path>()
+    fun path(d: String): Path = synchronized(paths) { paths.getOrPut(d) { PathParser().parsePathString(d).toPath() } }
+    fun colour(hex: String) = Color(0xFF000000 or hex.removePrefix("#").toLong(16))
+}
+
+// one glyph of a pen's set filling the draw area, in the tint. solid: a gauge filling up, its level lit; dark: the nib's
+// gilt for espresso. Small (the `s` drawing, the nib's small widths, the house's thin stroke) by dp, as HouseGlyphs.kt;
+// the circuit snaps to real pixels, where its whole-pixel trail stays sharp.
+internal fun DrawScope.pen(ctx: Context, set: String, name: String, tint: Color, dark: Boolean = false, solid: Boolean = false) {
+    val kit = Pens.of(ctx)
+    val r = kit.rules[set] ?: return
+    val full = kit.sets[set]?.get(name) ?: return
+    val px = size.width
+    val dp = px.toDp().value
+    val small = dp <= r.smallAt
+    val g = if (small) full.s ?: full else full
+    fun faded(a: Double) = tint.copy(alpha = tint.alpha * a.toFloat())
+    when (set) {
+        "circuit" -> {
+            // Qt ShapePath's miter limit is 2, Compose's 4
+            val line = Stroke(Pens.width(r, px.toDouble()).toFloat(), miter = 2f, cap = StrokeCap.Square, join = StrokeJoin.Miter)
+            val lit = (g.fill ?: "") + (if (solid) g.level ?: "" else "")
+            if (lit.isNotEmpty()) drawPath(Pens.path(Pens.snap(lit, r, px.toDouble())), tint)
+            g.faint?.let { drawPath(Pens.path(Pens.snap(it, r, px.toDouble())), faded(r.faint), style = line) }
+            g.d?.let { drawPath(Pens.path(Pens.snap(it, r, px.toDouble())), tint, style = line) }
+        }
+        "nib" -> scale(px / 24f, Offset.Zero) {
+            val thin = (if (small) r.smallThin else r.thin).toFloat()
+            val reach = (if (small) r.smallThick else r.thick).toFloat() - thin // the nib's width past the thin line
+            val a = Math.toRadians(r.angle)
+            if (solid) g.level?.let { drawPath(Pens.path(it), faded(0.4)) }
+            g.gilt?.let { r.gilt.getOrNull(if (dark) 0 else 1)?.let { c -> drawPath(Pens.path(it), Pens.colour(c)) } }
+            g.faint?.let { drawPath(Pens.path(it), faded(r.faint), style = Stroke(thin + reach * 0.6f, miter = 2f, cap = StrokeCap.Butt, join = StrokeJoin.Miter)) }
+            g.d?.let { d ->
+                val p = Pens.path(d)
+                val ink = Stroke(thin, miter = 2f, cap = StrokeCap.Butt, join = StrokeJoin.Miter)
+                for (i in 0..6) { // the thin line at seven points along the nib's edge
+                    val t = (i / 6f - 0.5f) * reach
+                    translate((t * cos(a)).toFloat(), (-t * sin(a)).toFloat()) { drawPath(p, tint, style = ink) }
+                }
+            }
+        }
+        else -> scale(px / 24f, Offset.Zero) { // house
+            val line = Stroke((if (small) r.small * 24 / dp else r.stroke).toFloat(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+            g.fill?.let { drawPath(Pens.path(it), tint) }
+            g.faint?.let { drawPath(Pens.path(it), faded(r.faint), style = line) }
+            g.d?.let { drawPath(Pens.path(it), tint, style = line) }
+        }
+    }
+}

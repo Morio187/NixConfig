@@ -107,6 +107,7 @@ const markers = { bean: pathOf("bean"), cup: pathOf("cup"), cells };
 // the house look's own icons (crema/theme/glyphs/House.js): its rule, Material swaps and drawings, for HouseGlyphs.kt
 const H = new Function(strip("theme/glyphs/House.js") + "; return { rule, swap, drawings };")();
 fs.writeFileSync(path.join(__dirname, "../app/src/main/assets/house-glyphs.json"), JSON.stringify(H));
+require("./pens.js"); // every look's own icon pen (house, nib, circuit) for Pens.kt: assets/pens.json
 // each look's system colours (seed and Android theme style), from MonetTable's search: tools/monet.json
 const monetFile = path.join(__dirname, "monet.json");
 if (fs.existsSync(monetFile)) { const monet = JSON.parse(fs.readFileSync(monetFile, "utf8"));

@@ -1,0 +1,49 @@
+package dev.crema.launcher
+
+import androidx.compose.ui.graphics.vector.PathParser
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+// the looks' icon pens as tools/pens.js writes them (assets/pens.json), and Circuit.snap's port; the expected values
+// are Circuit.js's own, from node
+class PensTest {
+    private val kit = Pens.parse(File("src/main/assets/pens.json").readText())
+    private val circuit = kit.rules.getValue("circuit")
+
+    @Test fun everySetParses() {
+        assertEquals(setOf("house", "nib", "circuit"), kit.sets.keys)
+        for ((set, ds) in kit.sets) {
+            assertTrue("$set: too few drawings (run tools/pens.js)", ds.size > 50)
+            assertTrue("$set: smallAt", kit.rules.getValue(set).smallAt > 0)
+            fun ok(n: String, g: Pens.Drawing) {
+                assertTrue("$set/$n: nothing drawn", listOfNotNull(g.d, g.fill, g.gilt).isNotEmpty())
+                for (p in listOfNotNull(g.d, g.fill, g.gilt, g.faint, g.level)) {
+                    assertTrue("$set/$n parses to nothing", PathParser().parsePathString(p).toNodes().isNotEmpty())
+                    if (set == "circuit") assertTrue("$set/$n: snap takes absolute M L H V Z only: $p", Regex("[MLHVZ0-9 .,-]*").matches(p))
+                }
+            }
+            for ((n, g) in ds) { ok(n, g); g.s?.let { ok("$n.s", it) } }
+        }
+        assertEquals(listOf("#e8b850", "#9a6a0c"), kit.rules.getValue("nib").gilt)
+        assertTrue("a skeleton in the nib's pen", kit.sets.getValue("nib").getValue("wifi").d != null)
+    }
+
+    @Test fun circuitWidthIsCircuitJs() {
+        for ((size, w) in listOf(10 to 2, 16 to 2, 20 to 2, 24 to 2, 36 to 2, 48 to 3, 63 to 4))
+            assertEquals("width($size)", w.toDouble(), Pens.width(circuit, size.toDouble()), 0.0)
+    }
+
+    @Test fun circuitSnapIsCircuitJs() {
+        val cell = "M10 3H14V5H16L18 7V19L16 21H8L6 19V7L8 5H10V3"
+        for ((input, size, out) in listOf(
+            Triple(cell, 16, "M7 2H9V3H11L12 5V13L11 14H5L4 13V5L5 3H7V2"),
+            Triple(cell, 24, "M10 3H14V5H16L18 7V19L16 21H8L6 19V7L8 5H10V3"),
+            Triple("M8.75 8H15.25V18.5H8.75Z", 20, "M7 7H13V15H7Z"),
+            Triple("M10.8 18.3L13.2 18.3L13.2 20.7L10.8 20.7Z", 42, "M18.5 32.5L23.5 32.5L23.5 36.5L18.5 36.5Z"),
+            Triple("M9 7H9.5V4H10.5V7H13.5V4", 126, "M47 37H50V21H55V37H71V21"),
+            Triple("M 1,2 L3 4Z", 33, "M1 3L4 6Z"),
+        )) assertEquals("snap($input, $size)", out, Pens.snap(input, circuit, size.toDouble()))
+    }
+}

@@ -1,0 +1,32 @@
+// The looks' own icon pens for the phone (Pens.kt): house, nib and circuit, each set's rule and every drawing the laptop
+// draws in it (its own, then the shared skeletons in its pen, as Glyphs.at and HouseGlyph.qml pick), resolved to final
+// path strings. A drawing's `s` is what the laptop draws at rule.smallAt and under, kept only where it differs.
+// Circuit paths stay on the 24 grid: Pens.kt snaps them to real pixels at draw time (Circuit.snap).
+// Run by export.js, or alone: node android/tools/pens.js
+const fs = require("fs"), path = require("path");
+const dir = path.join(__dirname, "../../crema/theme/glyphs");
+const strip = f => fs.readFileSync(path.join(dir, f), "utf8").replace(/^\.(pragma|import).*$/gm, "");
+const own = f => new Function(strip(f) + "; return { rule, drawings };")();
+const sets = { house: own("House.js"), nib: own("Nib.js"), circuit: own("Circuit.js") };
+const Sk = new Function(strip("Skeleton.js") + "; return { skeletons, pen };")();
+const G = new Function("P", "Nib", "Circuit", "Sk", strip("Glyphs.js") + "; return { at };")({ drawings: {} }, sets.nib, sets.circuit, Sk);
+const H = new Function(strip("House.js") + "; return { at };")();
+
+// a set's drawing at a size, as WorldGlyph (Glyphs.at) and HouseGlyph pick it
+const at = (set, name, size) => set === "house" ? H.at(name, size) ?? Sk.pen("house", name, size, sets.house.rule.smallAt) : G.at(set, name, size);
+const keys = ["d", "fill", "gilt", "faint", "level"];
+const flat = g => Object.fromEntries(keys.filter(k => g?.[k]).map(k => [k, g[k]]));
+
+const out = { rules: {}, sets: {} };
+for (const [set, o] of Object.entries(sets)) {
+    const { font, weight, piece, app, ...rule } = o.rule; // the Material font and tile sizes are not the pen's
+    out.rules[set] = rule;
+    const names = [...new Set(Object.keys(o.drawings).concat(Object.keys(Sk.skeletons)))].sort();
+    out.sets[set] = Object.fromEntries(names.map(n => {
+        const big = flat(at(set, n, 24)), small = flat(at(set, n, o.rule.smallAt));
+        return [n, JSON.stringify(small) === JSON.stringify(big) ? big : { ...big, s: small }];
+    }));
+}
+const file = path.join(__dirname, "../app/src/main/assets/pens.json"), json = JSON.stringify(out);
+fs.writeFileSync(file, json);
+console.log(`pens.json: ${Object.entries(out.sets).map(([s, d]) => `${s} ${Object.keys(d).length}`).join(", ")}; ${json.length} bytes`);
