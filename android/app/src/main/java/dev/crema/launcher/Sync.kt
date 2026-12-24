@@ -228,6 +228,18 @@ object Sync {
         got
     }
 
+    // a change made by cat-bridge.js (a doc, or "null" for none) that must also land when the screen it came from closes
+    fun edit(ctx: Context, make: suspend (js: CatJs, doc: String, device: String) -> String) {
+        val app = ctx.applicationContext
+        if (doc(app) == null) return
+        scope.launch {
+            try {
+                val j = CatJs.awaitOpen(app) ?: return@launch
+                change(app) { doc, device -> make(j, doc, device).let { if (it == "null") null else JSONObject(it) } }
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { android.util.Log.w("crema-sync", "not saved", e) }
+        }
+    }
+
     // while home is visible: the server says when the version changes, and the phone pulls then
     fun listen(ctx: Context, changed: () -> Unit): WebSocket? {
         val k = secret(ctx)?.let { keys(it) } ?: return null

@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -76,7 +77,7 @@ import kotlin.math.pow
 // up for a portrait screen: the café wall with its window onto two hills under the real sky (Sky, the glance's
 // Open-Meteo), the plank floor and the season's rug, and the cat on it at k = width / 70 (about two fifths of the
 // screen; the laptop's is height / 150). Tap the cat to boop it, stroke it to pet it, hold anywhere for the laser dot
-// it chases and pounces on, and the Treat sign drops its treat. It writes nothing: play here is not counted yet.
+// it chases and pounces on, and the Treat sign drops its treat. The toys are in CatToys.kt; play here counts for the club.
 @Composable
 fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close: () -> Unit) {
     val ctx = LocalContext.current
@@ -96,6 +97,29 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
         kept.getString("treat:$skinId", null)?.let { t -> treatKind = t; kept.getString("prop:$t", null)?.let { props[t] = JSONArray(it) } }
     }
     var hung by remember { mutableStateOf<List<Hung>>(emptyList()) }
+    var toyBox by remember { mutableStateOf<String?>(null) } // the club's toys, as cat-bridge.js:placeToys gives them
+    // what happens here counts for the club, written in one go once it is quiet, or as the room closes
+    val counted = remember { HashMap<String, Int>() }
+    val once = remember { HashSet<String>() }
+    val tried = remember { HashSet<String>() }
+    fun flush() {
+        if (counted.isEmpty() && once.isEmpty()) return
+        val add = JSONObject(counted as Map<*, *>).toString(); val first = JSONArray(once).toString()
+        counted.clear(); once.clear()
+        Sync.edit(ctx) { j, doc, device -> j.call("placeCount", doc, add, first, device, java.time.LocalDate.now().toString()) }
+    }
+    var flushing by remember { mutableStateOf<Job?>(null) }
+    fun count(stat: String) {
+        counted[stat] = (counted[stat] ?: 0) + 1
+        if (tried.add(stat) && tried.size == 4) once += "placeAll" // a toy tapped, one flung, the dot and a treat, all in one visit
+        flushing?.cancel(); flushing = scope.launch { delay(3_000); flush() }
+    }
+    DisposableEffect(Unit) { onDispose { flush() } }
+    LaunchedEffect(Unit) {
+        counted["placeVisits"] = 1
+        val sky = snapshotFlow { Sky.kind }.first { it != null }
+        once += when { sky == "drizzle" || sky == "rain" || sky == "storm" -> "placeRain"; sky == "snow" -> "placeSnow"; !Sky.day -> "placeNight"; sky == "clear" -> "placeSun"; else -> return@LaunchedEffect }
+    }
     // the sandbox, and a new one each time it goes (CatJs.lost), tried only while the place shows
     LaunchedEffect(skinId, CatJs.lost.intValue) {
         js = null
@@ -107,6 +131,9 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
             treatKind = j.call("treatOf", skinId).trim('"')
             kept.edit().putString("look:$skinId", l).putString("treat:$skinId", treatKind).apply()
             hung = holidays(j, Sync.doc(ctx))
+            toyBox = Sync.doc(ctx)?.let { j.call("placeToys", it) }
+            // the room's lamp, post and basket and the toys owned, in their full drawings (ToyArt.kt)
+            ToyArts.load(j, ROOM + (toyBox?.let { b -> JSONObject(b).getJSONArray("toys").let { a -> List(a.length()) { a.getJSONObject(it).getString("id") } } } ?: emptyList()))
             js = j
         }
     }
@@ -158,21 +185,31 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
         var treatX by remember { mutableStateOf<Float?>(null) } // a treat on the floor, until eaten
         var reaching by remember { mutableStateOf<Job?>(null) }
 
+        val club0 = remember(toyBox) { JSONObject(toyBox ?: "{}") }
+        val owned = remember(club0) { club0.optJSONArray("toys")?.let { a -> List(a.length()) { a.getJSONObject(it) } } ?: emptyList() }
+        var away by remember(club0) { mutableStateOf(club0.optBoolean("away")) }
+        val toys = remember(club0, w, h) { owned.zip(TOY_SPOTS) { o, at -> Toy(o, at, k, w, ground, h - ground, away) }.sortedBy { it.depth } } // the nearest is drawn last
+        val thread = remember { YarnThread() }
+        val catD = remember { Animatable(0f) } // how far before its rug's line the cat stands
+
         suspend fun idle() = snapshotFlow { rig.busy }.first { !it }
         fun rehome() { if (rig.stay) { catX += rig["bx"] * k; rig.set("bx", 0, 0) } }
         // walks (at pace) until its mouth is at x, the thing's edge half from its centre, then does after(dir)
-        suspend fun reach(x: Float, half: Float, pace: String, after: suspend (Int) -> String, hitAt: Long = -1, hit: () -> Unit = {}) {
+        suspend fun reach(x: Float, half: Float, pace: String, after: suspend (Int) -> String, hitAt: Long = -1, depth: Float = 0f, hit: () -> Unit = {}) {
             val j = js ?: return
             val left = x < catX + 15 * k
             val dir = if (left) -1 else 1
             var bx = if (left) (x + half * 0.6f - catX) / k - j.call("catMouth", 1).toFloat() else (x - half * 0.6f - catX) / k - j.call("catMouth", -1).toFloat()
-            bx = bx.coerceIn((basketRect.right + k - catX) / k, (postRect.left - 31 * k - catX) / k) // between the basket and the post, never in them
+            bx = if (depth > 4 * k) bx.coerceIn((m / 2 - catX) / k, (w - 31 * k - catX) / k) // before the basket and the post
+                else bx.coerceIn((basketRect.right + k - catX) / k, (postRect.left - 31 * k - catX) / k) // between them, never in them
             rig.stay = true
             if (rig.eyes == "shut" || rig.eyes == "half") rig.set("eyes", "open", 0) // it wakes before it goes
             val gap = abs(bx - rig["bx"])
+            val step = if (catD.value != depth) scope.launch { catD.animateTo(depth, tween(500)) } else null
             // a short way is a shuffle where it lies (a walk would turn it from the thing first); a longer one a walk
             if (gap > 4) { rig.play(JSONArray(j.call("catGo", rig["bx"].toDouble(), bx.toDouble(), pace))) { null }; idle(); rehome() }
             else if (gap >= 0.5f) { rig.play(JSONArray("""[{"d":160,"bx":$bx}]""")) { null }; idle(); rehome() }
+            step?.join()
             val steps = JSONArray("""[{"d":120,"face":${-dir}}]""").also { s -> JSONArray(after(dir)).let { a -> for (i in 0 until a.length()) s.put(a.get(i)) } }
             rig.play(steps) { null }
             if (hitAt >= 0) scope.launch { delay(hitAt + 120); hit() }
@@ -187,6 +224,34 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
             val first = rig.asleep == null
             rig.asleep = JSONObject(j.call("catAsleep", lk.toString()))
             if (!rig.busy && !petting && (first || rig["ring"] > 0.5f)) rig.curl()
+        }
+        // its own move from the side the paw came (none under Less motion)
+        fun knock(t: Toy, way: Int) { val j = js ?: return; if (!Calm.on(ctx)) t.job = scope.launch { t.knock(ToyArts.track(j, t.id, way)) } }
+        fun poked(t: Toy) {
+            count("toyPlays")
+            val j = js ?: return
+            var way = 1
+            val steps: suspend (Int) -> String = { d -> way = d; j.call("placeToy", t.id, d) }
+            if (t.id == "box") go { reach(t.x, 0f, "trot", steps, depth = (t.depth - k).coerceAtLeast(0f)) } // in it, and out again
+            else go { reach(t.x, t.half, "trot", steps, 400, (t.depth - 1.5f * k).coerceAtLeast(0f)) { knock(t, way) } }
+        }
+        fun flung(t: Toy, vx: Float) {
+            if (t.id == "yarn") thread.start(scope, t.x)
+            t.job = scope.launch {
+                t.fling(vx) { if (t.id == "yarn") thread.to = it }
+                count("flings")
+                val j = js ?: return@launch
+                var way = 1
+                go { reach(t.x, t.half, "run", { d -> way = d; j.call("placeFling", t.id, d) }, 760, (t.depth - 1.5f * k).coerceAtLeast(0f)) { Sounds.play(ctx, "chirp"); knock(t, way) } }
+            }
+        }
+        fun tidy() {
+            away = !away
+            val now = away
+            toys.forEachIndexed { i, t -> t.job?.cancel(); t.job = scope.launch { t.put(now, i * 60L) } }
+            Sync.edit(ctx) { j, doc, device -> j.call("toysTidy", doc, now, device, System.currentTimeMillis(), java.time.LocalDate.now().toString()) }
+            val j = js ?: return
+            go { reach(if (now) basketRect.center.x else w / 2, 13 * k, "trot", { j.call("placeTidy", now) }) }
         }
 
         // the idle draw, as on the bar but without the 18 bar-only moves (catPick leaves them out), only while it shows
@@ -217,6 +282,7 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
         // the laser: while it shows, the cat runs where it is and pounces when it gets there
         LaunchedEffect(laser != null) {
             if (laser == null) { if (rig.eyes == "wide") rig.set("eyes", "open", 0); return@LaunchedEffect } // the dot gone: awake, not startled
+            count("lasers")
             var chased = -1000f
             if (laser != null && !petting) rig.set("eyes", "wide", 0) // the dot: eyes go round at once
             while (laser != null) {
@@ -233,6 +299,7 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
         suspend fun eat(x: Float) = reach(x, 3 * k, "run", { js!!.call("placeTreat") }, 320) { treatX = null }
         fun giveTreat() {
             if (treatX != null || js == null) return
+            count("treats")
             val x = basketRect.right + 8 * k + Math.random().toFloat() * (postRect.left - basketRect.right - 16 * k) // where its mouth can reach
             treatX = x
             go { treatY.snapTo(-h * 0.3f); treatY.animateTo(0f, tween(280, easing = EaseOutBounce)); eat(x) }
@@ -243,15 +310,32 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
             delay(400) // lets a reach that just went idle finish first
             if (laser == null && !petting && !rig.busy && reaching?.isActive != true) go { eat(x) }
         }
-        val catRect = { Rect(catX + rig["bx"] * k, ground - 15.5f * k, catX + rig["bx"] * k + 30 * k, ground + 0.5f * k) }
+        val catRect = { Rect(catX + rig["bx"] * k, ground - 15.5f * k + catD.value, catX + rig["bx"] * k + 30 * k, ground + 0.5f * k + catD.value) }
 
         Canvas(Modifier.fillMaxSize()
             // and the tests' proof it is drawn, and whether it is awake (its sandbox answering)
             .then(if (look0 != null) Modifier.semantics { contentDescription = if (js != null) "The cat on its rug" else "The cat asleep on its rug" } else Modifier)
-            .pointerInput(js, w, h) {
+            .pointerInput(js, toys) {
             awaitEachGesture {
                 val down = awaitFirstDown()
                 val onCat = catRect().inflate(4 * k).contains(down.position)
+                val toy = toys.lastOrNull { it.hit(down.position, 24.dp.toPx()) && (!onCat || it.depth >= catD.value) }
+                if (toy != null) { // a tap plays with it, a drag carries it and lets it fly
+                    toy.job?.cancel()
+                    val held = Offset(toy.x - down.position.x, toy.lift + down.position.y)
+                    var carried = false; var vx = 0f; var last = down
+                    while (true) {
+                        val c = awaitPointerEvent().changes.first()
+                        val ms = c.uptimeMillis - last.uptimeMillis
+                        if (!c.pressed) { if (ms > 100) vx = 0f; break }
+                        if ((c.position - down.position).getDistance() > viewConfiguration.touchSlop) carried = true
+                        if (ms > 0) vx = if (ms > 100) 0f else vx * 0.4f + (c.position.x - last.position.x) / ms * 0.6f
+                        if (carried) { toy.x = toy.inside(c.position.x + held.x); toy.lift = (held.y - c.position.y).coerceAtLeast(0f); c.consume() }
+                        last = c
+                    }
+                    if (carried) flung(toy, vx) else { toy.lift = 0f; poked(toy) }
+                    return@awaitEachGesture
+                }
                 var moved = false
                 val up = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                     while (true) {
@@ -267,6 +351,7 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
                     up != null && j != null && postRect.inflate(2 * k).contains(down.position) -> go { // it sharpens its claws; the marks fade over minutes
                         reach(postRect.center.x, postRect.width / 2, "trot", { j.call("placeScratch") }, 500) { marks = 1f }
                     }
+                    up != null && j != null && toys.isNotEmpty() && basketRect.inflate(2 * k).contains(down.position) -> tidy()
                     up != null && j != null && basketRect.inflate(2 * k).contains(down.position) -> go { // it trots over and looks in, ears down
                         reach(basketRect.center.x, 13 * k, "trot", { """[{"d":200,"hy":1.5,"lookY":1,"earL":-15,"earR":15,"eyes":"half","h":900},{"d":200,"hy":0,"lookY":0,"earL":0,"earR":0,"eyes":"open"}]""" })
                     }
@@ -305,18 +390,26 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
             room(w, h, floorY, ground, kind, day, month, hour)
             sway?.let { sw -> hung.forEach { garland(it, Rect(w * 0.2f, h * 0.13f, w * 0.8f, h * 0.43f), sw.value) } }
             if (flash > 0f) drawRect(Color.White, alpha = flash * 0.6f, size = Size(w, floorY))
-            lampAt(lampRect, k, lamp, !day)
-            basketAt(basketRect, k)
-            postAt(postRect, k, marks)
+            // the lamp (Lamp.qml): its glow after dark while on, its shade lit or not
+            if (lamp && !day) ToyArts["roomGlow"]?.let { drawToy(it, lampRect.left, lampRect.top, k) }
+            ToyArts["roomLamp"]?.let { drawToy(it, lampRect.left, lampRect.top, k, ToyPose(parts = mapOf("lit" to ToyPose(o = if (lamp) 1f else 0f)))) }
+            // the basket (ToyBox.qml): its back, the toys peeking out, its front
+            ToyArts["roomBasketBack"]?.let { drawToy(it, basketRect.left, basketRect.top, k) }
+            peeking(if (toys.isNotEmpty() && toys.all { it.stow >= 1f }) owned else owned.drop(TOY_SPOTS.size), basketRect, k)
+            ToyArts["roomBasket"]?.let { drawToy(it, basketRect.left, basketRect.top, k) }
+            ToyArts["roomPost"]?.let { drawToy(it, postRect.left, postRect.top, k, ToyPose(parts = mapOf("marks" to ToyPose(o = marks)))) }
             if (!day && !lamp) drawRect(Color(0xFF0C0806), alpha = 0.4f, size = Size(w, h)) // the lamp off after dark: the room goes dim
             // the treat on the floor, about a fish long
+            val toy = { t: Toy -> if (t.id == "yarn") thread.draw(this, ground + t.depth); t.draw(this, basketRect, k) }
+            toys.forEach { if (it.depth < catD.value) toy(it) }
             look0?.let { lk ->
-                translate(catX, ground - 15.5f * k) { scale(k, k, Offset.Zero) {
+                translate(catX, ground - 15.5f * k + catD.value) { scale(k, k, Offset.Zero) {
                     try { drawCat(rig, lk, p["shadow"], 0f) } catch (e: Exception) { android.util.Log.e("crema-cat", "place", e) }
                     drawProp(props[rig.p1], rig["p1x"], rig["p1y"], rig["p1r"], rig["p1s"], rig["p1f"], rig["p1o"])
                     drawProp(props[rig.p2], rig["p2x"], rig["p2y"], rig["p2r"], rig["p2s"], rig["p2f"], rig["p2o"])
                 } }
             }
+            toys.forEach { if (it.depth >= catD.value) toy(it) }
             // in front of the cat (the free floor is little wider than it): it lands on the boards before it
             treatX?.let { x -> props[treatKind]?.let { l ->
                 val s = (if (treatKind == "lollipop") 2f else 3f) * k
@@ -426,34 +519,5 @@ private fun DrawScope.room(w: Float, h: Float, floorY: Float, ground: Float, kin
     drawRoundRect(rug.second, Offset(rx + 3 * density, ry + 3 * density), Size(rw - 6 * density, rh - 6 * density), CornerRadius(rh / 2), style = Stroke(6 * density), alpha = 0.8f)
 }
 
-// Lamp.qml: a standing lamp, 16 x 62 cat units; lit after dark, a warm pool of light round its shade
-private fun DrawScope.lampAt(r: Rect, k: Float, on: Boolean, dark: Boolean) {
-    val cx = r.center.x
-    if (on && dark) drawCircle(Color(0xFFFFD58A), 23 * k, Offset(cx, r.top + 15 * k), alpha = 0.16f)
-    drawRect(Color(0xFF3A2A1E), Offset(cx - 0.6f * k, r.top + 10 * k), Size(1.2f * k, r.height - 12 * k))
-    drawRoundRect(Color(0xFF3A2A1E), Offset(cx - 5 * k, r.bottom - 2 * k), Size(10 * k, 2 * k), CornerRadius(k))
-    drawPath(Path().apply { moveTo(r.left + 4 * k, r.top); lineTo(r.left + 12 * k, r.top); lineTo(r.left + 16 * k, r.top + 12 * k); lineTo(r.left, r.top + 12 * k); close() },
-        if (on) Color(0xFFF4D8A0) else Color(0xFFC9B291))
-}
-// ToyBox.qml: the woven basket, 26 x 15 units, a tapered body, its weave and a rolled rim
-private fun DrawScope.basketAt(r: Rect, k: Float) = translate(r.left, r.top) {
-    val line = Color(0xFF6E4A28)
-    val body = Path().apply { moveTo(1 * k, 3 * k); lineTo(25 * k, 3 * k); lineTo(22.5f * k, 15 * k); lineTo(3.5f * k, 15 * k); close() }
-    drawPath(body, Color(0xFFB98A52)); drawPath(body, line, style = Stroke(0.6f * k))
-    val weave = Color(0xFF8A6236)
-    for (y in listOf(6.5f, 9.5f, 12.5f)) { val t = (y - 3) / 12; drawLine(weave, Offset((1 + 2.5f * t) * k, y * k), Offset((25 - 2.5f * t) * k, y * k), 0.5f * k) }
-    for (x in 5..21 step 4) drawLine(weave, Offset(x * k, 4 * k), Offset((13 + (x - 13) * 0.88f) * k, 14.5f * k), 0.5f * k)
-    drawRoundRect(Color(0xFFD1A468), Offset(0.5f * k, 1.4f * k), Size(25 * k, 3 * k), CornerRadius(1.5f * k))
-    drawRoundRect(line, Offset(0.5f * k, 1.4f * k), Size(25 * k, 3 * k), CornerRadius(1.5f * k), style = Stroke(0.6f * k))
-}
-// Post.qml: the scratching post, 14 x 44 units, rope-wound, with claw marks that fade
-private fun DrawScope.postAt(r: Rect, k: Float, marks: Float) {
-    val wood = Color(0xFFB98D66)
-    drawRoundRect(wood, Offset(r.left, r.top), Size(r.width, 3 * k), CornerRadius(k))
-    val rx = r.center.x - 3 * k; val ry = r.top + 3 * k; val rh = r.height - 6 * k
-    drawRect(Color(0xFFD9B886), Offset(rx, ry), Size(6 * k, rh))
-    var y = 0f; while (y < rh) { drawRect(Color(0xFFA9875A), Offset(rx, ry + y), Size(6 * k, 0.5f * k)); y += 2 * k }
-    if (marks > 0f) for (i in 0 until 3) rotate(8f, Offset(rx + (1.4f + i * 1.4f) * k, ry + rh * 0.35f + 4 * k)) {
-        drawRect(Color(0xFF6B4A2C), Offset(rx + (1.4f + i * 1.4f) * k, ry + rh * 0.35f), Size(0.4f * k, 8 * k), alpha = marks * 0.8f) }
-    drawRoundRect(wood, Offset(r.left, r.bottom - 3 * k), Size(r.width, 3 * k), CornerRadius(k))
-}
+// the room's own pieces in ToyArt.js
+private val ROOM = listOf("roomGlow", "roomLamp", "roomPost", "roomBasketBack", "roomBasket")

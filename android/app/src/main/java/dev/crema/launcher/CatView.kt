@@ -153,6 +153,16 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
         rig.asleep = JSONObject(j.call("catAsleep", lk.toString()))
         if (!rig.busy && !petting && (first || rig["ring"] > 0.5f)) rig.curl()
     }
+    // the bar furniture out beside it (Bar.qml's props row): drawn left of it, their tricks in its idle draw
+    var shelf by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    LaunchedEffect(js, Sync.saved.intValue) {
+        val j = js ?: return@LaunchedEffect
+        if (inPlace) return@LaunchedEffect // the screensaver's cat has no bar beside it
+        val doc = Sync.doc(ctx) ?: return@LaunchedEffect
+        val a = JSONArray(j.call("dockShelf", doc)); val l = List(a.length()) { a.getJSONObject(it) }
+        ToyArts.load(j, l.map { it.getString("id") })
+        shelf = l
+    }
     LaunchedEffect(js, rig.p1, rig.p2) {
         val j = js ?: return@LaunchedEffect
         for (k in listOf(rig.p1, rig.p2)) if (k.isNotEmpty() && k !in props) props[k] = JSONArray(j.call("catProp", k))
@@ -170,7 +180,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
                 val c = Calendar.getInstance()
                 val cx = catContext(c.get(Calendar.MONTH), c.get(Calendar.HOUR_OF_DAY), Media.now?.playing == true, Sky.kind, Sky.day, Power.read(ctx))
                 val pick = JSONObject(j.call("catPick", cx,
-                    JSONArray(recent).toString(), lk.optJSONArray("moves")?.toString() ?: "[]", room, inPlace))
+                    JSONArray(recent).toString(), lk.optJSONArray("moves")?.toString() ?: "[]", room, inPlace, JSONArray(shelf.mapNotNull { it.optString("m").ifEmpty { null } }).toString()))
                 recent.add(pick.getString("n")); if (recent.size > 15) recent.removeAt(0)
                 rig.play(pick.getJSONArray("s"), pick.optBoolean("lies")) { JSONArray(j.call("catGo", rig["bx"].toDouble(), 0, "trot")) }
             }
@@ -261,9 +271,31 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
         scale(k, k, pivot = Offset.Zero) {
             drawProp(props[rig.p1], rig["p1x"], rig["p1y"], rig["p1r"], rig["p1s"], rig["p1f"], rig["p1o"])
             drawProp(props[rig.p2], rig["p2x"], rig["p2y"], rig["p2r"], rig["p2s"], rig["p2f"], rig["p2o"])
+            DockToys.drawn = drawShelf(shelf, room)
         }
     }
 }
+
+// Bar.qml's props row in cat units: the bar's cat is 1.75 bar px a unit, a piece f.s bar px a prop unit. From 3 px left
+// of the cat, the first out nearest, each centred w * s from its edges, 3 px apart; its foot 1 px under the cat's feet
+// (unit 16). Only what fits in the room the dock leaves to its left; returns the ids drawn
+private const val BAR_K = 1.75f
+private fun DrawScope.drawShelf(l: List<JSONObject>, room: Int): List<String> {
+    var x = -3 / BAR_K
+    val drawn = ArrayList<String>()
+    for (f in l) {
+        val a = ToyArts[f.getString("id")] ?: continue
+        val s = f.getDouble("s").toFloat() / BAR_K; val half = f.getDouble("w").toFloat() * s
+        if (x - 2 * half < -room) break
+        drawToy(a, x - half, 16 - (1 / BAR_K + f.getDouble("b").toFloat() * s), s)
+        drawn += f.getString("id")
+        x -= 2 * half + 3 / BAR_K
+    }
+    return drawn
+}
+
+// the shelf pieces the dock cat drew last (DockToysTest reads it)
+internal object DockToys { @Volatile var drawn: List<String> = emptyList() }
 
 // how often the dock cat batted at a new notification (CatMomentsTest reads it)
 internal object CatBats { @Volatile var count = 0 }

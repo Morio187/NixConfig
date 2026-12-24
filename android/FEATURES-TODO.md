@@ -103,8 +103,11 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 ## 7. crema: cat and its place
 - [ ] The cat on the dock walking the whole width, jumping between icons, reacting to touches, music, notifications, charging, weather, time and season (built: the whole width, touches, time and season; music, weather and day/night into its idle draw, `CatMomentsTest`, `CatContextTest`; a new notification's dot makes it bat, not tested on screen. Not built: jumping between icons and moves at a bar spot (`at` is empty on the phone, so the battery worry stays off though `flat` is passed); cold and hot need a temperature in `Sky` (Glance.kt))
 - [ ] Moves that need the bar, adapted to the phone; second cat, visitors, window walk
-- [ ] Furniture, toys to fling, gifts, leaves and drops; put toys away
-- [ ] Everything it does counts for the club
+- [ ] Toys to tap and fling (seven on the floor, the rest in the basket); tap the basket to put them away (built: in ToyArt.js's full drawings with each toy's own move after a knock, none under Less motion; the room's lamp, post and basket drawn from ToyArt.js too; `CatToysTest` not yet run on a device. Not built: ToyArt.js's fling arcs (`flight`), the lamp's tug, the post's pompom, the basket's hop)
+- [ ] Bar furniture beside the dock cat, as on the bar (built: the pieces out on the laptop, `club.json:shelf`, drawn left of the dock cat as far as the screen has room, and their tricks in its idle draw, `DockToysTest`, `ToyArtTest`, not yet run on a device. The laptop's bar doesn't knock or fling them either)
+- [ ] Furniture, gifts, leaves and drops in the cat's place
+- [ ] The cat's place counts for the club (visits, weather, toys, flings, the dot, treats; not the rainbow: the phone draws none). Built, `CatToysTest` not yet run on a device
+- [ ] The dock cat's doings count for the club
 - [ ] Moon, holidays and birthday events; the cat as a live wallpaper (built: the day's garland, birthday included, strung behind the dock cat, `DockGarlandTest`, and over its place's window, `GarlandTest`)
 
 ## 8. crema: club, wardrobe and counter

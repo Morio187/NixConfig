@@ -116,7 +116,7 @@ internal fun RoomTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
         items(all.filter { it.getBoolean("own") == yours }, key = { it.getString("id") }) { f ->
             val id = f.getString("id"); val has = f.getBoolean("own"); val isOut = f.getBoolean("out"); val room = f.getBoolean("room"); val price = f.getLong("price")
             Row(card.testTag("piece-$id"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Piece(f.getJSONArray("art"), f.getDouble("w").toFloat(), f.getDouble("b").toFloat())
+                Piece(id, f.getJSONArray("art"), f.getDouble("w").toFloat(), f.getDouble("b").toFloat())
                 Column(Modifier.weight(1f)) {
                     Text(f.getString("name"), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Note((if (!has) some(price, "bean") else if (isOut) "Beside the cat" else if (room) "In the back" else "In the back · no room on the rim") +
@@ -150,8 +150,14 @@ internal fun RoomTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
     }
 }
 
-// one piece, drawn as the laptop's bar draws it and fitted in its square; w and b are its half width and half height
+// one piece, drawn as the laptop's bar draws it (ToyArt.kt; the plain one until its drawing is in) and fitted in its
+// square; w and b are its half width and half height
 @Composable
-private fun Piece(art: JSONArray, w: Float, b: Float) = Canvas(Modifier.size(52.dp)) {
-    drawProp(art, size.width / 2, size.height / 2, 0f, min(size.width / w, size.height / b) * 0.45f, 1f, 1f)
+private fun Piece(id: String, art: JSONArray, w: Float, b: Float) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(id, CatJs.lost.intValue) { CatJs.open(ctx)?.let { ToyArts.load(it, listOf(id)) } }
+    Canvas(Modifier.size(52.dp)) {
+        val s = min(size.width / w, size.height / b) * 0.45f
+        ToyArts[id]?.let { drawToy(it, size.width / 2, size.height / 2, s) } ?: drawProp(art, size.width / 2, size.height / 2, 0f, s, 1f, 1f)
+    }
 }

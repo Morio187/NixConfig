@@ -92,7 +92,7 @@ internal val guide: List<Pair<String, List<Pair<String, String>>>> = listOf(
         "Less motion" to "Home settings → Look. Panels snap into place and the cat rests.",
     ),
     "The cat" to listOf(
-        "The cat's place" to "Hold home → The cat's place, or tap Treat there to feed it.",
+        "The cat's place" to "Hold home → The cat's place. Tap or fling its toys, tap the basket to put them away, tap Treat to feed it.",
         "Play" to "Hold the floor and move your finger for the wand. Tap the post, the basket or the lamp.",
     ),
     "Café club" to listOf(

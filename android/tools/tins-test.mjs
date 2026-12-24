@@ -309,7 +309,7 @@ const [c1, c2, c3] = ofTier("common");
     const toys = d => JSON.parse(B.placeToys(d)), cafe = r => file(JSON.parse(r).doc, "club.json");
     assert.deepEqual(toys(club()), { away: false, toys: [] });
     const all = toys(doc(B.C.furniture.map(f => f.id).concat(["sofa?"])));
-    assert.equal(all.toys.length, B.C.furniture.length); assert.ok(all.toys.every(f => f.art.length && f.s > 0 && f.w > 0 && f.b >= 0));
+    assert.equal(all.toys.length, B.C.furniture.length); assert.ok(all.toys.every(f => f.s > 0 && f.w > 0 && f.b >= 0));
     for (const f of B.C.furniture) for (const s of [B.placeToy(f.id, 1), B.placeFling(f.id, -1)]) assert.ok(JSON.parse(s).length && JSON.parse(s).every(x => typeof (x.d ?? x.h) === "number"), f.id);
     assert.ok(JSON.parse(B.placeFling("yarn", 1)).length > JSON.parse(B.placeFling("box", 1)).length, "tangled in the yarn");
     assert.ok(JSON.parse(B.placeTidy(true)).length && JSON.parse(B.placeTidy(false)).length);
@@ -320,5 +320,23 @@ const [c1, c2, c3] = ofTier("common");
     assert.deepEqual([cafe(got).stats.toyPlays, cafe(got).stats.lasers, cafe(got).stats.placeSun, cafe(got).stats.buys], [2, 1, 1, 2]);
     assert.equal(B.placeCount(JSON.parse(got).doc, "{}", '["placeSun"]', me, DAY), "null", "once is once");
     assert.equal(B.placeCount('{"fields":{},"counters":{}}', '{"toyPlays":1}', "[]", me, DAY), "null", "nothing synced");
+}
+{ // the toys' full drawings (ToyArt.js) and their moves after a knock, for every piece and the room's own
+    const B2 = new Function(`${bundle}\nreturn { toyArt, toyTrack, dockShelf, catPick, A };`)();
+    for (const id of B.C.furniture.map(f => f.id).concat(["roomGlow", "roomLamp", "roomPost", "roomBasketBack", "roomBasket"])) {
+        const a = JSON.parse(B2.toyArt(id));
+        assert.ok(a && a.box.length === 4 && a.parts.length && a.parts.every(p => p.n && p.l.length && p.l.every(l => typeof l.d === "string" && (l.f || l.s))), id);
+        for (const d of [1, -1]) {
+            const tr = JSON.parse(B2.toyTrack(id, d));
+            assert.equal(tr.length, 33, id);
+            assert.equal(tr[0], null, `${id} starts at rest`);
+            for (const q of tr.filter(q => q)) for (const o of [q].concat(Object.values(q.parts ?? {}))) for (const k of ["x", "y", "r", "sx", "sy", "o"]) assert.ok(o[k] === undefined || Number.isFinite(o[k]), `${id} ${k}`);
+        }
+    }
+    assert.equal(B2.toyArt("sofa?"), "null");
+    const shelf = JSON.parse(club()); shelf.fields["club.json:shelf"] = field(["crown", "sofa?", "yarn"]);
+    assert.deepEqual(JSON.parse(B2.dockShelf(JSON.stringify(shelf))).map(f => [f.id, f.m]), [["crown", "crowns itself"], ["yarn", ""]]);
+    const ctx = JSON.stringify({ month: 5, hour: 12, weather: "clear", day: true });
+    assert.ok(Array.from({ length: 300 }, () => JSON.parse(B2.catPick(ctx, "[]", "[]", 60, false, '["crowns itself"]')).n).includes("crowns itself"), "the furniture's trick is drawn");
 }
 console.log("tins: all checks pass");

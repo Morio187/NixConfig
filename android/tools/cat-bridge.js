@@ -1,6 +1,6 @@
 // The phone's way into the laptop cat (appended after CatMoves.js as M and Skins.js as S in assets/cat.js).
 // Each call returns a JSON string. The draw follows CafeCat.qml's idle timer for a cat off the bar, as in the
-// cat's place: no bar-only moves, no club pools yet.
+// cat's place: no bar-only moves; of the club pools only the tricks the bar furniture teaches.
 
 // a move's steps: functions of the room it has and the bar's spots are run here, once, as the laptop does on play
 function stepsOf(m, room) {
@@ -21,16 +21,18 @@ function catSkins() {
     return JSON.stringify(S.list.map(s => ({ id: s.id, name: s.name, tier: s.tier })));
 }
 // ctx: { month, hour, weather, cold, hot, day, moon, flat, music }; recent: the last 15 move names; lookMoves: the skin's own
-function catPick(ctxJson, recentJson, lookMovesJson, room, inPlace) { // inPlace: only moves that stay where it lies (the cat's place has no 60 units to roam)
+// learnt: the tricks the bar furniture out beside it teaches (dockShelf's m), one draw in eight as on the laptop
+function catPick(ctxJson, recentJson, lookMovesJson, room, inPlace, learntJson) { // inPlace: only moves that stay where it lies (the cat's place has no 60 units to roam)
     var ctx = JSON.parse(ctxJson), recent = JSON.parse(recentJson), own = JSON.parse(lookMovesJson);
     ctx.at = {};
     ctx.moon = M.fullMoon(new Date());
     var stays = m => typeof m.s !== "function" && m.s.every(s => s.bx === undefined || Math.abs(s.bx) <= 4);
     var fresh = m => m && !recent.includes(m.n) && fits(m) && (!inPlace || stays(m));
     var mine = own.map(n => M.extra[n]).filter(fresh);
+    var learnt = (learntJson ? JSON.parse(learntJson) : []).map(n => M.extra[n] ?? M.moves.find(m => m.n === n)).filter(fresh);
     var now = M.moments.filter(m => fresh(m) && m.when(ctx));
     var x = Math.random();
-    var pool = now.length && Math.random() < 0.25 ? now : x < 0.3 && mine.length ? mine
+    var pool = now.length && Math.random() < 0.25 ? now : x < 0.3 && mine.length ? mine : x >= 0.57 && x < 0.69 && learnt.length ? learnt
         : (Math.random() < 0.6 ? M.big : M.moves).filter(m => fresh(m) && (!m.when || m.when(ctx)));
     if (!pool.length) pool = M.moves.filter(m => fresh(m) && (!m.when || m.when(ctx))); // the big ones all roam
     var m = pool[Math.floor(Math.random() * pool.length)];
@@ -55,6 +57,19 @@ function catWake() {
 }
 function catProp(kind) {
     return JSON.stringify(M.propLayers(kind));
+}
+// ---- the toys' full drawings (ToyArt.js as A): fetched once per kind, drawn by ToyArt.kt ----
+function toyArt(kind) { return JSON.stringify(A.art(kind)); } // "null": no drawing of its own
+// its move after a knock from the side d (1: pushed right), as its pose every 1/30 s from 0 to A.SPAN; null at rest
+function toyTrack(kind, d) {
+    var out = [];
+    for (var i = 0; i * 1000 / 30 < A.SPAN * 1000; i++) out.push(A.pose(kind, i / 30, d));
+    return JSON.stringify(out);
+}
+// the bar furniture out beside the cat (club.json:shelf, Bar.qml's props row), first out first
+function dockShelf(doc) {
+    var a = fileOf(JSON.parse(doc), "club.json");
+    return JSON.stringify(C.shelfOf(a.shelf || []).map(f => ({ id: f.id, s: f.s, w: f.w, b: f.b, m: f.m })));
 }
 function catCheck() {
     return JSON.stringify(M.check());
@@ -516,7 +531,7 @@ function placeScratch() {
 function placeToys(doc) {
     var d = JSON.parse(doc), a = fileOf(d, "club.json"), own = a.furniture || [];
     return JSON.stringify({ away: !!a.toysAway, toys: C.furniture.filter(function (f) { return own.indexOf(f.id) >= 0; }).map(function (f) {
-        return { id: f.id, name: f.name, s: f.s, w: f.w, b: f.b, art: M.propLayers(f.id) };
+        return { id: f.id, name: f.name, s: f.s, w: f.w, b: f.b }; // drawn from toyArt
     }) });
 }
 // CatPlace.qml:poked, tossed and tidy
