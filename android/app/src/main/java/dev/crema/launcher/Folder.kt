@@ -90,6 +90,7 @@ data class Folder(val name: String, val keys: List<String>) {
 @Composable
 fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palette, drag: DragState, dragKey: String, source: String,
                target: Boolean, onWall: Boolean, moves: List<Pair<String, () -> Unit>> = emptyList(), onRemove: () -> Unit, open: () -> Unit) {
+    val tileScale = LocalTileScale.current // drawn smaller on a full page: where its plate really is
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val ip = IconPrefs.of(ctx); val side = 52.dp * ip.scale // Home settings' size and shape, as an app's tile
     val shape = RoundedCornerShape(ip.corner(look, side))
@@ -115,7 +116,7 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
             tileGesture(
                 onTap = { if (!drag.dragging) open() }, // a second finger while carrying: never opens the folder
                 onHold = { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold"); menu = true },
-                onLift = { at -> if (!HomePrefs.locked(ctx)) { menu = false; drag.start(dragKey, source, at, at - origin[1]) } },
+                onLift = { at -> if (!HomePrefs.locked(ctx)) { menu = false; val ts = tileScale; val o = ts?.drawn(origin[1]) ?: origin[1]; drag.start(dragKey, source, at, at - o, ts?.f?.invoke() ?: 1f) } },
                 onCarry = { at -> drag.move(at) },
                 onDrop = { drag.finish() },
                 origin = toWindow,

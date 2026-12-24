@@ -78,6 +78,15 @@ class WidgetDropTest {
         a.performTouchInput { repeat(8) { moveTo(Offset(center.x + (dst.x - from.x - center.x) * (it + 1) / 8f, center.y - 60f + (dst.y - from.y - center.y + 60f) * (it + 1) / 8f)) } }
         rule.waitForIdle()
         d.takeScreenshot(File(ctx.filesDir, "shots/widget-carry.png").apply { parentFile!!.mkdirs() }) // held over B's cells
+        // lit: B's whole 2 × 2 block, where A lands; and the carried thing is A at its size, not a plate
+        val shown = node("app-page-0").fetchSemanticsNode().boundsInRoot
+        val lit = node("widget-block").fetchSemanticsNode().boundsInRoot
+        val cw = shown.width / 4; val ch = shown.height / 6
+        val inset = 4 * ctx.resources.displayMetrics.density * shown.width / node("app-page-0").fetchSemanticsNode().size.width
+        assertEquals("block left", shown.left + 2 * cw + inset, lit.left, 3f); assertEquals("block top", shown.top + inset, lit.top, 3f)
+        assertEquals("block width", 2 * cw - 2 * inset, lit.width, 3f); assertEquals("block height", 2 * ch - 2 * inset, lit.height, 3f)
+        val ghost = node("carried-widget").fetchSemanticsNode().boundsInRoot
+        assertEquals("the ghost is the size of the block it would take", lit.width + 2 * inset, ghost.width, 4f)
         a.performTouchInput { up() }
         rule.waitForIdle()
         Thread.sleep(500)
@@ -108,4 +117,52 @@ class WidgetDropTest {
         assertEquals(was, listOf("widgets", "widgetCells", "pages").associateWith { prefs.getString(it, null) })
         node("widget-${ids[1]}").assertExists()
     }
+
+    // a removal, then a TalkBack move within Undo's 5 s: the move ends the Undo window, so Undo can't take the move back
+    @Test fun aMoveAfterARemovalEndsTheUndoWindow() {
+        val remove = node("widget-${ids[1]}").fetchSemanticsNode().config[SemanticsActions.CustomActions].first { it.label == "Remove" }
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { remove.action() }
+        rule.waitForIdle()
+        node("undo").assertExists()
+        val move = node("widget-${ids[0]}").fetchSemanticsNode().config[SemanticsActions.CustomActions].first { it.label.startsWith("Move to page 3") }
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { move.action() }
+        rule.waitForIdle()
+        rule.waitUntil(3000) { rule.onAllNodes(hasTestTag("undo"), true).fetchSemanticsNodes().isEmpty() }
+        assertEquals("the move stands", 1, at(ids[0]).first)
+        assertTrue("the removal stands", Widgets.specs(ctx).none { it.id == ids[1] })
+    }
+
+    // proof pictures mid-carry: a 4 × 2 and a 2 × 2 each held over the page, its block lit (files/shots/carry-4x2.png, carry-2x2.png)
+    @Test fun picturesOfWideAndSquareWidgetsCarried() {
+        // on a light and a dark wallpaper: the lit block must read on both
+        for ((wall, tone) in listOf("light" to 0xffe8e4dc.toInt(), "dark" to 0xff161616.toInt())) {
+        s?.close()
+        android.app.WallpaperManager.getInstance(ctx).setBitmap(android.graphics.Bitmap.createBitmap(108, 240, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(tone) }, null, true, android.app.WallpaperManager.FLAG_SYSTEM)
+        prefs.edit().putString("widgets", "${ids[0]}@0:2:2,${ids[1]}@0:4:2").putString("widgetCells", "${ids[0]}@0:0,${ids[1]}@0:2").commit()
+        appPagesState.value = null
+        s = ActivityScenario.launch(HomeActivity::class.java)
+        rule.waitUntil(10000) { rule.onAllNodes(hasTestTag("home"), true).fetchSemanticsNodes().size == 1 }
+        d.wait(androidx.test.uiautomator.Until.gone(androidx.test.uiautomator.By.pkg("dev.crema.launcher.test")), 5000)
+        node("pager").performTouchInput { swipeLeft(startX = right * 0.8f, endX = left + width * 0.15f) }
+        rule.waitUntil(5000) { rule.onAllNodes(hasTestTag("widget-${ids[1]}"), true).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitForIdle()
+        for ((id, name, col, row) in listOf(Quad(ids[1], "carry-4x2-$wall", 1.5f, 4.5f), Quad(ids[0], "carry-2x2-$wall", 2.5f, 4.5f))) {
+            val n = node("widget-$id")
+            n.performTouchInput { down(Offset(width * 0.25f, height * 0.25f)); advanceEventTime(900); moveBy(Offset(0f, -60f)) }
+            rule.waitForIdle(); Thread.sleep(400)
+            val page = node("app-page-0").fetchSemanticsNode().boundsInRoot
+            val dst = Offset(page.left + page.width * col / 4, page.top + page.height * row / 6)
+            val from = n.fetchSemanticsNode().positionInRoot
+            n.performTouchInput { val start = currentPosition()!!; repeat(8) { moveTo(start + (dst - from - start) * ((it + 1) / 8f)) } }
+            rule.waitForIdle(); Thread.sleep(300)
+            node("widget-block").assertExists()
+            // only the block is lit: no app ring under the widget
+            assertEquals(1, rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.expectValue(Landing, true), true).fetchSemanticsNodes().size)
+            d.takeScreenshot(File(ctx.filesDir, "shots/$name.png").apply { parentFile!!.mkdirs() })
+            n.performTouchInput { up() }
+            rule.waitForIdle(); Thread.sleep(500)
+        }
+        }
+    }
+    private data class Quad(val a: Int, val b: String, val c: Float, val d: Float)
 }

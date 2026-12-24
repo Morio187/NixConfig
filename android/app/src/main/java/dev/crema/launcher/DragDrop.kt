@@ -42,7 +42,9 @@ class DragState {
     private var overRemove: String? = null
     var grab = Offset.Zero // where on the plate it was taken: the lifted icon keeps that place under the finger
         private set
-    fun start(k: String, source: String, at: Offset, grabbed: Offset = Offset.Zero) { key = k; from = source; finger = at; grab = grabbed; overRemove = null; TouchCancel.now = false }
+    var scale = 1f // the lifted plate's drawn scale (a full page on a large display draws its tiles smaller): the ghost's too
+        private set
+    fun start(k: String, source: String, at: Offset, grabbed: Offset = Offset.Zero, drawn: Float = 1f) { key = k; from = source; finger = at; grab = grabbed; scale = drawn; overRemove = null; TouchCancel.now = false }
     fun move(to: Offset) {
         finger = to
         val over = listOf("remove", "uninstall").firstOrNull { targets[it]?.contains(to) == true }

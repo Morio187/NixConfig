@@ -195,6 +195,9 @@ object Grid {
     // free block. The widgets it covers move to the nearest free block of that page, else to a later page; then every
     // page fits its room (Grid.fit). Drop, picker, resize and TalkBack all come here. Third: a widget went on to a later
     // page than it was put on, which home tells the user
+    // a w × h block's top-left at cell `at`, moved in so all of it is on the page: the drop and its lit block both use this
+    fun clampCell(columns: Int, at: Int, w: Int, h: Int): Int =
+        (at / columns).coerceIn(0, ROWS - h.coerceIn(1, ROWS)) * columns + (at % columns).coerceIn(0, columns - w.coerceIn(1, columns))
     fun placeWidget(pages: List<List<String>>, specs: List<Widgets.Spec>, columns: Int, shown: (String) -> Boolean,
                     spec: Widgets.Spec, page: Int, at: Int?): Triple<List<List<String>>, List<Widgets.Spec>, Boolean> {
         val w = spec.w.coerceIn(1, columns); val h = spec.h.coerceIn(1, ROWS)
@@ -207,7 +210,7 @@ object Grid {
             var p = from
             while (true) { spot(columns, covered(columns, onPage(p)), w, h)?.let { return p to it }; p++; if (p >= pageCount) pageCount = p + 1 }
         }
-        val (pg, cell) = if (at != null) page to (at / columns).coerceIn(0, ROWS - h) * columns + (at % columns).coerceIn(0, columns - w)
+        val (pg, cell) = if (at != null) page to clampCell(columns, at, w, h)
             else later(page, w, h).also { if (it.first != page) away = true }
         val placed = spec.copy(page = pg, w = w, h = h, x = cell % columns, y = cell / columns)
         val mine = covered(columns, listOf(placed))

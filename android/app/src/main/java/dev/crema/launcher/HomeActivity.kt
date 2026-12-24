@@ -454,6 +454,7 @@ fun Home(apps: LauncherApps) {
     // a widget put somewhere (a drop, the picker, a resize, TalkBack): Grid.placeWidget, saved in one edit; one that had
     // to go on to a later page is said. A new one without a size takes its provider's at this page's cells
     fun putWidget(spec: Widgets.Spec, page: Int, at: Int?) {
+        Undo.settle() // a move or resize ends the Undo window, as a carry does: Undo then can't take this back with the removal
         val sized = if (spec.w > 0 && spec.h > 0) spec else {
             val cd = cellDp; val info = android.appwidget.AppWidgetManager.getInstance(ctx).getAppWidgetInfo(spec.id)
             if (cd == null || info == null) spec.copy(w = 2, h = 2) else Widgets.cells(info, ctx.resources.displayMetrics.density, cd.first, cd.second, columns).let { spec.copy(w = it[0], h = it[1]) }
@@ -775,7 +776,7 @@ fun Home(apps: LauncherApps) {
                     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().testTag("app-page-${page - 1}").semantics { this[GlassDark] = panelDark[3] }.panel(3) { !pager.isScrollInProgress && drawer.progress == 0f }.onGloballyPositioned { drag.targets["page:${page - 1}"] = it.boundsInWindow() }) {
                         val cellW = maxWidth / columns; val cellH = maxHeight / Grid.ROWS
                         val dens = androidx.compose.ui.platform.LocalDensity.current
-                        if (page == 1) LaunchedEffect(cellW, cellH) { cellDp = cellW.value to cellH.value }
+                        if (page == 1) LaunchedEffect(cellW, cellH) { cellDp = cellW.value to cellH.value; Widgets.cellDp = cellDp }
                         // a tile taller than its row (a large font or display size) draws smaller, one scale for the page, down
                         // to 75 %; it keeps its full size for taps and carries, so the whole row's height takes them
                         val tallest = remember(IconPrefs.scale, IconPrefs.lines, IconPrefs.labels, columns, cellH) { androidx.compose.runtime.mutableIntStateOf(0) }
@@ -786,8 +787,9 @@ fun Home(apps: LauncherApps) {
                             if (pl.height > tallest.intValue) tallest.intValue = pl.height
                             layout(c.maxWidth, c.maxHeight) { pl.place((c.maxWidth - pl.width) / 2, lift()) }
                         }
+                        val scaleNow = { if (tallest.intValue == 0) 1f else (with(dens) { cellH.toPx() } / tallest.intValue).coerceIn(0.75f, 1f) }
                         val shrink = Modifier.drawWithContent {
-                            val f = if (tallest.intValue == 0) 1f else (size.height / tallest.intValue).coerceIn(0.75f, 1f)
+                            val f = scaleNow()
                             if (f == 1f) drawContent() else scale(f, Offset(size.width / 2, 0f)) { this@drawWithContent.drawContent() }
                         }
                         mine.forEach { spec ->
@@ -804,6 +806,15 @@ fun Home(apps: LauncherApps) {
                                 }
                             }
                         }
+                        // a carried widget over this page: the whole block it would take, lit, from the drop's own cell (widgetCell, clampCell)
+                        val cw = Widgets.carried
+                        val block = if (cw != null && drag.dragging && drag.key?.startsWith("widget:") == true && widgetPage(hot) == page - 1)
+                            widgetCell(page - 1)?.let { Grid.clampCell(columns, it, cw.w, cw.h) } else null
+                        if (block != null && cw != null) Box(Modifier.offset(cellW * (block % columns), cellH * (block / columns))
+                            .size(cellW * cw.w.coerceIn(1, columns), cellH * cw.h.coerceIn(1, Grid.ROWS)).padding(4.dp).testTag("widget-block").semantics { this[Landing] = true }
+                            // as the app ring: a light core on a dark rim, so the line reads on a light or a dark wallpaper
+                            .background(androidx.compose.ui.graphics.lerp(pal(3).accent, Color.White, 0.6f).copy(alpha = 0.45f), RoundedCornerShape(radius))
+                            .border(4.dp, Color.Black.copy(alpha = 0.55f), RoundedCornerShape(radius)).padding(1.dp).border(2.dp, Color.White, RoundedCornerShape(radius)))
                         places.forEachIndexed { i, e ->
                             val c = free.getOrNull(i) ?: return@forEachIndexed
                             // keyed by place and entry: an entry that shifts gets a fresh node that reports its place again
@@ -813,7 +824,12 @@ fun Home(apps: LauncherApps) {
                                 if (e == "~") { // a gap: empty, but it takes a drop
                                     androidx.compose.runtime.DisposableEffect(t) { onDispose { drag.targets.remove(t) } }
                                     Spacer(at.landing(t, { hot }, look, pal(3), dot = drag.dragging, top = { lift().toFloat() }).testTag(t).onGloballyPositioned { drag.targets[t] = it.boundsInWindow() })
-                                } else Box(at.then(shrink).landing(t, { hot }, look, pal(3), dot = false, top = { lift().toFloat() })) { cell(e, t, t, pal(3), tall) }
+                                } else {
+                                    val ts = remember { TileScale() }.also { it.f = scaleNow }
+                                    Box(at.then(shrink).landing(t, { hot }, look, pal(3), dot = false, top = { lift().toFloat() })
+                                        .onGloballyPositioned { ts.pivot = it.positionInWindow() + Offset(it.size.width / 2f, 0f) }) {
+                                        androidx.compose.runtime.CompositionLocalProvider(LocalTileScale provides ts) { cell(e, t, t, pal(3), tall) } }
+                                }
                             }
                         }
                     }
@@ -873,11 +889,19 @@ fun Home(apps: LauncherApps) {
             val carriedFolder = drag.key?.let { Folder.of(it) }
             val carried = drag.key?.let { k -> (app(k) ?: shortcuts[k]?.let(appOf))?.let { listOf(it) } ?: carriedFolder?.keys?.mapNotNull(app)?.take(4) }
             if (drag.key?.startsWith("widget:") == true) {
-                // a carried widget: a card of the look's glass under the finger
-                val half = with(androidx.compose.ui.platform.LocalDensity.current) { 60.dp.toPx() }
-                Box(Modifier.offset { androidx.compose.ui.unit.IntOffset((drag.finger.x - half).toInt(), (drag.finger.y - half).toInt()) }
-                    .graphicsLayer { shadowElevation = 12f }.size(120.dp, 90.dp)
-                    .background(p.raised, RoundedCornerShape((14 * look.world.round).dp)).border(2.dp, p.accent, RoundedCornerShape((14 * look.world.round).dp)))
+                // a carried widget looks like itself at its size: a snapshot of its view (a new one: the picker's preview), on
+                // the look's glass; held where it was taken (a new one: by its middle)
+                val cw = Widgets.carried; val cd = cellDp
+                // at home's size while carrying (it makes room for Remove): as large as the block it would take
+                val size = if (cw != null && cd != null) androidx.compose.ui.unit.DpSize((cd.first * cw.w * carry).dp, (cd.second * cw.h * carry).dp) else androidx.compose.ui.unit.DpSize(120.dp, 90.dp)
+                val half = with(androidx.compose.ui.platform.LocalDensity.current) { Offset(size.width.toPx() / 2, size.height.toPx() / 2) }
+                val held = if (drag.grab == Offset.Zero) half else drag.grab * carry
+                val shape = RoundedCornerShape(radius)
+                Box(Modifier.offset { androidx.compose.ui.unit.IntOffset((drag.finger.x - held.x).toInt(), (drag.finger.y - held.y).toInt()) }
+                    .size(size).testTag("carried-widget").padding(4.dp).graphicsLayer { shadowElevation = 12f; alpha = 0.65f; this.shape = shape; clip = true }
+                    .background(p.glass, shape).border(2.dp, p.accent, shape)) {
+                    cw?.image?.let { Image(it, null, Modifier.fillMaxSize().padding(6.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit) }
+                }
             }
             if (carried != null) {
                 // the apps taken along: plates fanned out behind it, as the Pixel's stack
@@ -888,12 +912,12 @@ fun Home(apps: LauncherApps) {
                 // keeps its own icon and name
                 Box(Modifier.offset { androidx.compose.ui.unit.IntOffset((drag.finger.x - drag.grab.x).toInt(), (drag.finger.y - drag.grab.y).toInt()) }
                     .graphicsLayer { scaleX = 1.1f; scaleY = 1.1f; alpha = 0.9f; shadowElevation = 10f; shape = RoundedCornerShape((14 * look.world.round).dp) }
-                    .size(52.dp).background(if (carriedFolder != null) androidx.compose.ui.graphics.lerp(p.raised, p.ink, 0.08f) else p.raised, RoundedCornerShape((14 * look.world.round).dp))
+                    .size(52.dp * drag.scale).background(if (carriedFolder != null) androidx.compose.ui.graphics.lerp(p.raised, p.ink, 0.08f) else p.raised, RoundedCornerShape((14 * look.world.round).dp))
                     .padding(if (carriedFolder != null) 4.dp else 0.dp).testTag("carried").semantics { this[GlassDark] = panelDark[if (shownPage == 0) 1 else 3] ?: dark }, contentAlignment = Alignment.Center) {
                     // an app's glyph, or a folder's 2×2 as on its tile
                     carried.forEachIndexed { i, a -> androidx.compose.runtime.key(key(a)) {
                         val g = glyph(a)
-                        if (g != null) Image(g, null, if (carriedFolder == null) Modifier.size(30.dp)
+                        if (g != null) Image(g, null, if (carriedFolder == null) Modifier.size(30.dp * drag.scale)
                             else Modifier.size(20.dp).align(listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd)[i]),
                             colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink))
                     } }
@@ -1073,6 +1097,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
          extra: List<Pair<String, () -> Unit>> = emptyList(), drag: DragState? = null, dragKey: String = "", source: String = "",
          onLifted: () -> Unit = {}, target: Boolean = false, onWall: Boolean = false, shortcut: android.content.pm.ShortcutInfo? = null,
          moves: List<Pair<String, () -> Unit>> = emptyList(), onPin: () -> Unit) {
+    val tileScale = LocalTileScale.current // drawn smaller on a full page: where its plate really is
     // every look dresses its apps, the house too (the laptop's house has café-styled icons): the app's glyph (glyphOf)
     // in the look's ink, on a plate in the look's shape
     // a pinned shortcut wears its own icon, with its app's mark as a badge
@@ -1108,7 +1133,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
                         // while another app is carried, a tap takes this one along (the Pixel's stack), never opens it
                         onTap = { if (drag != null && drag.dragging) { if (drag.add(dragKey, source)) Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick, "stack") } else open() },
                         onHold = { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold"); menu = true },
-                        onLift = { at -> if (drag != null && !HomePrefs.locked(ctx)) { menu = false; lifted.value(); drag.start(dragKey, source, at, at - origin[1]) } },
+                        onLift = { at -> if (drag != null && !HomePrefs.locked(ctx)) { menu = false; lifted.value(); val ts = tileScale; val o = ts?.drawn(origin[1]) ?: origin[1]; drag.start(dragKey, source, at, at - o, ts?.f?.invoke() ?: 1f) } },
                         onCarry = { at -> drag?.move(at) },
                         onDrop = { drag?.finish() },
                         origin = toWindow,
@@ -1484,13 +1509,19 @@ fun Modifier.backPreview(progress: () -> Float, edge: () -> Int) = graphicsLayer
 val Landing = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("Landing")
 // where its ring is drawn below its top (a tile centred in a taller row), in its own pixels: for tests
 val LandingTop = androidx.compose.ui.semantics.SemanticsPropertyKey<Float>("LandingTop")
+// a tile drawn smaller than laid out (an app page fits a tall tile to its row): its scale and the point it scales about,
+// in the window, so a lift starts the carried plate exactly where the plate is drawn
+class TileScale { var f: () -> Float = { 1f }; var pivot = Offset.Zero
+    fun drawn(p: Offset) = pivot + (p - pivot) * f() }
+val LocalTileScale = androidx.compose.runtime.staticCompositionLocalOf<TileScale?> { null }
 
 // a place a carried entry may land in (DragDrop.target): a free place on an app page shows a faint dot at its plate's
 // middle while something is carried, and the place it would land in wears a soft outline of the plate in the accent,
 // eased in and out. Drawn only: home doesn't recompose as the finger moves
 @Composable
 fun Modifier.landing(name: String, hot: () -> String?, look: Look, p: Palette, dot: Boolean, top: () -> Float = { 0f }): Modifier {
-    val mine by remember(name) { androidx.compose.runtime.derivedStateOf { hot() == name } }
+    // a carried widget has its own lit block: no app ring under it
+    val mine by remember(name) { androidx.compose.runtime.derivedStateOf { hot() == name && Widgets.carried == null } }
     val on = androidx.compose.animation.core.animateFloatAsState(if (mine) 1f else 0f, tween(150), label = "landing")
     val side = 52.dp * IconPrefs.scale; val corner = IconPrefs.corner(look, side)
     return semantics { if (mine) { this[Landing] = true; this[LandingTop] = top() } }.drawBehind {

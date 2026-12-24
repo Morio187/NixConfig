@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.graphics.drawable.toBitmap
+import androidx.core.view.drawToBitmap
 
 // Widgets on home: an AppWidgetHost that listens while home is started (HomeActivity), the ids kept in prefs. Adding
 // one goes through Android's own steps: the bind confirmation the first time a provider is used, then its configure
@@ -113,6 +114,11 @@ object Widgets {
         packages.indices.filter { packages[it] in from }.groupBy { packages[it] }.values.flatMap { it.take(2) }.sorted().take(6)
     // a widget another app pinned (ConfirmWidgetPin): home reads its widgets again
     val added = androidx.compose.runtime.mutableIntStateOf(0)
+    // a widget being carried: how home draws it under the finger (a snapshot of its view; the picker's preview for a new
+    // one) and its size in cells, which also sizes the block lit where it would land
+    class Carried(val image: androidx.compose.ui.graphics.ImageBitmap?, val w: Int, val h: Int)
+    var carried by mutableStateOf<Carried?>(null)
+    var cellDp: Pair<Float, Float>? = null // home's cell in dp (its first app page): the picker's widgets take their size at it
 
     // the look as Android 12's dynamic colour resources, for widgets drawn in the system's colours (Google's, and most
     // new ones): five tonal ramps, white (0) to black (1000), each in its base colour's hue
@@ -213,7 +219,9 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
                         ch.consume() // the widget's view gets a cancel: the hold is home's now
                         if (!ch.pressed) break
                         if (!carrying && !HomePrefs.locked(ctx) && (ch.position - down.position).getDistance() > viewConfiguration.touchSlop) {
-                            carrying = true; onEdit(false); drag.start("widget:${spec.id}", "page", toWindow(ch.position), down.position + androidx.compose.ui.geometry.Offset(4.dp.toPx(), 4.dp.toPx())) // where in its cells (inside its 4 dp inset): the cell taken lands under the finger
+                            carrying = true; onEdit(false)
+                            Widgets.carried = Widgets.Carried(view[0]?.takeIf { it.width > 0 && it.height > 0 }?.let { v -> runCatching { v.drawToBitmap().asImageBitmap() }.getOrNull() }, w, h)
+                            drag.start("widget:${spec.id}", "page", toWindow(ch.position), down.position + androidx.compose.ui.geometry.Offset(4.dp.toPx(), 4.dp.toPx())) // where in its cells (inside its 4 dp inset): the cell taken lands under the finger
                         }
                         if (carrying) drag.move(toWindow(ch.position))
                     }
@@ -338,7 +346,10 @@ fun WidgetPicker(look: Look, p: Palette, drag: DragState, close: (Int?, String?)
                     onDragStart = { lifted = false; Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold") },
                     onDrag = { ch, _ ->
                         ch.consume()
-                        if (!lifted) { lifted = true; keyboard?.hide(); focus.clearFocus(); drag.start("widget:new", "picker", origin[0] + ch.position) } // the keyboard would cover home
+                        if (!lifted) { lifted = true; keyboard?.hide(); focus.clearFocus()
+                            val c = Widgets.cellDp?.let { (cw, chh) -> Widgets.cells(info, ctx.resources.displayMetrics.density, cw, chh, ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getInt("columns", 4)) }
+                            Widgets.carried = Widgets.Carried(preview, c?.get(0) ?: 2, c?.get(1) ?: 2)
+                            drag.start("widget:new", "picker", origin[0] + ch.position) } // the keyboard would cover home
                         drag.move(origin[0] + ch.position)
                     },
                     onDragEnd = { if (lifted) drag.end()?.second?.takeIf { it.startsWith("cell:") || it.startsWith("page:") || it.startsWith("widget:") }?.let { pick(info, it) } },

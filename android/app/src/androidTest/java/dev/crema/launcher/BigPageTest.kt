@@ -70,11 +70,22 @@ class BigPageTest {
                 rule.waitUntil(5000) { rule.onAllNodes(hasText("App info"), true).fetchSemanticsNodes().isEmpty() }
             }
             // the first app carried into the last row's free place lands there
+            // held at its plate's drawn middle (the page draws its tiles smaller here), the lifted plate starts where the
+            // plate is drawn: its middle stays under the finger
             val from = node("cell:0:0")
-            from.performTouchInput { down(center) }
+            val cell = from.fetchSemanticsNode().boundsInRoot
+            val tile = from.onChildAt(0).fetchSemanticsNode().boundsInRoot
+            val f = (cell.height / tile.height).coerceIn(0.75f, 1f)
+            assertTrue("drawn smaller here: $f", f < 0.99f)
+            val side = 52 * ctx.resources.displayMetrics.density * prefs.getFloat("iconScale", 1f)
+            val pivot = Offset(cell.center.x, cell.top)
+            val drawn = pivot + (Offset(cell.center.x, tile.top + side / 2) - pivot) * f
+            from.performTouchInput { down(drawn - cell.topLeft) }
             rule.waitUntil(5000) { rule.onAllNodes(hasText("App info"), true).fetchSemanticsNodes().isNotEmpty() }
             from.performTouchInput { moveBy(Offset(0f, -40f)) }
             rule.waitForIdle()
+            val ghost = node("carried").fetchSemanticsNode().boundsInRoot.center
+            assertEquals("x under the finger", drawn.x, ghost.x, 4f); assertEquals("y under the finger", drawn.y - 40f, ghost.y, 4f)
             val at = from.fetchSemanticsNode().positionInRoot
             val dst = node("cell:0:23").fetchSemanticsNode().boundsInRoot.center
             from.performTouchInput { repeat(8) { moveTo(Offset(center.x + (dst.x - at.x - center.x) * (it + 1) / 8f, center.y - 40f + (dst.y - at.y - center.y + 40f) * (it + 1) / 8f)) } }
