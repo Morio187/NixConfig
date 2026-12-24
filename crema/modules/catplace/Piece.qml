@@ -2,6 +2,7 @@ import QtQuick
 import qs.theme
 import qs.components
 import "../bar"
+import "../bar/ToyArt.js" as A
 
 // One of the cat's furniture on the floor of the cat's place (CatPlace.qml), drawn about its centre like on the bar.
 // Click it and the cat comes to play with it; drag it about, or fling it and it bounces and rolls to a stop.
@@ -24,7 +25,7 @@ Item {
     property real stow: 0
     property point box
     Behavior on stow { Anim { duration: Theme.anim.slow } }
-    onStowChanged: if (stow > 0) { flung.stop(); knock.stop(); lift = 0; }
+    onStowChanged: if (stow > 0) { flung.stop(); knock.complete(); spin = 0; lift = 0; }
     visible: stow < 1
     opacity: 1 - stow * stow
     transform: [
@@ -37,11 +38,32 @@ Item {
 
     y: ground + depth - low - lift
 
+    // seconds into its own move after a knock (ToyArt.js acts); past the end at rest
+    property real t: A.SPAN
+    readonly property var pose: flung.running ? flight.at(flung.p) : A.pose(f.id, t, knock.dir)
+    readonly property var art: A.art(f.id)
+    property var flight: null // the fling it is on
+
+    Image { // its shadow on the floor, thrown a little right by the light from the left, smaller and fainter the higher it is
+        readonly property real unit: root.f.s * root.k
+        readonly property real up: root.lift / root.k - (root.pose?.y ?? 0) * root.f.s
+        readonly property real part: 1 / (1 + Math.max(0, up) / 24)
+        visible: root.f.id !== "portal"
+        width: root.art.foot * unit * 2.5 * (0.6 + 0.4 * part) * (root.pose?.sx > 0 ? root.pose.sx : 1)
+        height: Math.min(width * 0.2, 3 * root.k)
+        x: ((root.art.sx ?? 0) + (root.pose?.x ?? 0)) * unit + 0.05 * width - width / 2
+        y: root.low + root.lift - height * 0.55
+        opacity: 0.9 * part
+        source: A.shadow
+        sourceSize: Qt.size(200, 40)
+    }
     PropShape {
         kind: root.f.id
         scale: root.f.s * root.k
-        rotation: root.spin + root.tilt
+        rotation: root.spin + root.tilt * (A.ballR[root.f.id] ? 1 : 0.25) // what cannot roll stands nearly flat
         transformOrigin: Item.TopLeft
+        pose: root.pose
+        inside: root.z === 2
     }
 
     // a knock from the cat's paw
@@ -49,12 +71,13 @@ Item {
         knock.dir = dir;
         knock.restart();
     }
-    SequentialAnimation {
+    NumberAnimation on t {
         id: knock
         property real dir: 1
-        NumberAnimation { target: root; property: "spin"; to: 10 * knock.dir; duration: Theme.pace * 70 }
-        NumberAnimation { target: root; property: "spin"; to: -6 * knock.dir; duration: Theme.pace * 120 }
-        NumberAnimation { target: root; property: "spin"; to: 0; duration: Theme.pace * 120 }
+        running: false
+        from: 0
+        to: A.SPAN
+        duration: Theme.pace * 1000 * A.SPAN
     }
 
     // in front of the cat for ms, while it sits inside (the box)
@@ -68,15 +91,25 @@ Item {
         onTriggered: root.z = 0
     }
 
-    // flung: it flies on along the floor, bounces down and rolls a turn
-    ParallelAnimation {
+    // flung: it flies on, falls, bounces by its weight and rolls to a stop
+    NumberAnimation {
         id: flung
+        property real p
         property real toX
-        property real turn
-        NumberAnimation { target: root; property: "x"; to: flung.toX; duration: Theme.anim.slow; easing.type: Easing.OutQuad }
-        NumberAnimation { target: root; property: "lift"; to: 0; duration: Theme.anim.slow; easing.type: Easing.OutBounce }
-        NumberAnimation { target: root; property: "spin"; to: flung.turn; duration: Theme.anim.slow; easing.type: Easing.OutQuad }
+        target: flung
+        property: "p"
+        from: 0
+        to: 1
+        onPChanged: {
+            if (!running)
+                return;
+            const q = root.flight.at(p);
+            root.x = root.setOff + (toX - root.setOff) * q.x;
+            root.lift = q.lift * root.k;
+            root.spin = q.spin;
+        }
         onFinished: {
+            root.x = toX;
             root.spin = 0;
             root.lift = 0;
             root.landed();
@@ -105,7 +138,8 @@ Item {
 
         onPressed: m => {
             flung.stop();
-            knock.stop();
+            root.spin = 0;
+            knock.complete();
             const p = mapToItem(root.parent, m.x, m.y);
             from = p;
             dx = p.x - root.x;
@@ -133,8 +167,9 @@ Item {
                 return;
             }
             flung.toX = Math.max(root.half, Math.min(root.maxX - root.half, root.x + Math.max(-1.5, Math.min(1.5, vx)) * 280));
-            flung.turn = (flung.toX - root.x) / root.half * 40;
             root.setOff = root.x;
+            root.flight = A.flight(root.f.id, root.f.s, root.lift / root.k, (flung.toX - root.x) / root.k);
+            flung.duration = Theme.pace * root.flight.ms;
             flung.restart();
         }
     }

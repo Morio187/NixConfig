@@ -60,6 +60,7 @@ modules/bar/PropShape.qml: internal
 modules/bar/Skins.js: Wardrobe and skins
 modules/bar/Slot.qml: internal
 modules/bar/TinReel.qml: Tins
+modules/bar/ToyArt.js: internal
 modules/bar/Tray.qml: Sugar caddy (tray)
 modules/bar/Visitor.qml: Visitors
 modules/bar/WeatherGlass.qml: Weather on the glass

@@ -1,8 +1,8 @@
 import QtQuick
-import QtQuick.Shapes
 import qs.theme
 import qs.components
 import "../bar"
+import "../bar/ToyArt.js" as A
 
 // The toy basket in the cat's place: click it to tidy every toy into it, click again to tip them back out.
 // Full (every toy away, or the ones past the floor's ten), the tops of up to three peek over its rim.
@@ -18,15 +18,20 @@ Item {
     height: 15 * k
 
     // a little hop when something goes in or comes out
-    property real hop: 0
+    property real t: 0.6 // seconds into it; past the end at rest
+    readonly property var pose: A.basketPose(t)
     onToysChanged: bump.restart()
-    SequentialAnimation {
-        id: bump
-        NumberAnimation { target: root; property: "hop"; to: -2 * root.k; duration: Theme.pace * 90; easing.type: Easing.OutQuad }
-        NumberAnimation { target: root; property: "hop"; to: 0; duration: Theme.pace * 160; easing.type: Easing.OutBounce }
-    }
-    transform: Translate { y: root.hop }
+    NumberAnimation on t { id: bump; running: false; from: 0; to: 0.6; duration: Theme.pace * 600 }
+    transform: [
+        Scale { origin.x: root.width / 2; origin.y: root.height; xScale: root.pose.sx; yScale: root.pose.sy },
+        Translate { y: root.pose.y * root.k }
+    ]
 
+    PropShape {
+        kind: "roomBasketBack"
+        scale: root.k
+        transformOrigin: Item.TopLeft
+    }
     // the toys peeking out, behind the front of the basket
     Repeater {
         model: root.full ? root.toys.slice(0, 3) : []
@@ -42,39 +47,10 @@ Item {
         }
     }
 
-    Shape { // the woven basket: a tapered body, its weave and a rolled rim
-        anchors.fill: parent
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            strokeWidth: 0.6 * root.k
-            strokeColor: "#6e4a28"
-            fillColor: "#b98a52"
-            PathSvg { path: `M ${1 * root.k} ${3 * root.k} L ${25 * root.k} ${3 * root.k} L ${22.5 * root.k} ${15 * root.k} L ${3.5 * root.k} ${15 * root.k} Z` }
-        }
-        ShapePath { // the weave: three bands across, ribs down
-            strokeWidth: 0.5 * root.k
-            strokeColor: "#8a6236"
-            fillColor: "transparent"
-            PathSvg {
-                path: {
-                    const k = root.k;
-                    let p = "";
-                    for (const y of [6.5, 9.5, 12.5]) {
-                        const t = (y - 3) / 12; // the taper at this height
-                        p += `M ${(1 + 2.5 * t) * k} ${y * k} L ${(25 - 2.5 * t) * k} ${y * k} `;
-                    }
-                    for (let x = 5; x <= 21; x += 4)
-                        p += `M ${x * k} ${4 * k} L ${(13 + (x - 13) * 0.88) * k} ${14.5 * k} `;
-                    return p;
-                }
-            }
-        }
-        ShapePath { // the rim
-            strokeWidth: 0.6 * root.k
-            strokeColor: "#6e4a28"
-            fillColor: "#d1a468"
-            PathSvg { path: `M ${0.5 * root.k} ${3 * root.k} Q ${0.5 * root.k} ${1.4 * root.k} ${2 * root.k} ${1.4 * root.k} L ${24 * root.k} ${1.4 * root.k} Q ${25.5 * root.k} ${1.4 * root.k} ${25.5 * root.k} ${3 * root.k} Q ${25.5 * root.k} ${4.4 * root.k} ${24 * root.k} ${4.4 * root.k} L ${2 * root.k} ${4.4 * root.k} Q ${0.5 * root.k} ${4.4 * root.k} ${0.5 * root.k} ${3 * root.k} Z` }
-        }
+    PropShape {
+        kind: "roomBasket"
+        scale: root.k
+        transformOrigin: Item.TopLeft
     }
     Tap {
         anchors.fill: parent

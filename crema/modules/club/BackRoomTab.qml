@@ -3,8 +3,10 @@ import QtQuick.Layouts
 import qs.theme
 import qs.components
 import qs.services as Svc // bare State would be QtQuick's State type
+import qs.modules.bar
 import qs.modules.control
 import "../../services/Club.js" as C
+import "../bar/ToyArt.js" as A
 
 // The back room: fishing off the counter once an hour, the visitors who keep coming back, props for the
 // bar beside the cat, and a star for starting over from level 30.
@@ -131,10 +133,21 @@ ColumnLayout {
             readonly property bool own: Svc.Club.furniture.includes(modelData.id)
             readonly property bool out: Svc.Club.shelf.includes(modelData.id)
             readonly property bool room: out || Svc.Club.fits(modelData.id)
-            icon: "chair"
+            icon: ""
             title: modelData.name
             sub: (own ? (out ? "Beside the cat" : room ? "In the back" : "In the back · no room on the rim") : `${modelData.price} ${Theme.moneyMany}`) + (modelData.m ? ` · cat move “${modelData.m}”` : "")
             cursorShape: Qt.ArrowCursor
+            PropShape { // the piece itself in the row's icon slot
+                readonly property var icon: A.art(kind).icon // a wide piece's own cut for the slot
+                readonly property var b: icon?.box ?? A.art(kind).box
+                parent: row
+                kind: row.modelData.id
+                pose: icon?.pose ?? null
+                scale: 26 / Math.max(b[2] - b[0], b[3] - b[1])
+                transformOrigin: Item.TopLeft
+                x: 17 - (b[0] + b[2]) / 2 * scale
+                y: row.height / 2 - (b[1] + b[3]) / 2 * scale
+            }
             ClubButton {
                 text: !row.own ? "Buy" : row.out ? "Put away" : "Put out"
                 primary: !row.own

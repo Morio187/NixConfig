@@ -1,6 +1,8 @@
 import QtQuick
-import QtQuick.Shapes
+import qs.theme
 import qs.components
+import "../bar"
+import "../bar/ToyArt.js" as A
 
 // The standing lamp by the cat's place wall: click it on or off. Lit after dark, it throws a warm pool of light.
 Item {
@@ -14,40 +16,23 @@ Item {
     width: 16 * k
     height: 62 * k
 
-    Rectangle { // the glow
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: -8 * root.k
-        width: 46 * root.k
-        height: width
-        radius: width / 2
-        color: "#ffd58a"
-        opacity: root.on && root.dark ? 0.16 : 0
+    // seconds into the tug on its chain; past the end at rest
+    property real t: 1
+    onOnChanged: tug.restart()
+    NumberAnimation on t { id: tug; running: false; from: 0; to: 1; duration: Theme.pace * 1000 }
+
+    PropShape {
+        kind: "roomGlow"
+        scale: root.k
+        transformOrigin: Item.TopLeft
+        opacity: root.on && root.dark ? 1 : 0
         Behavior on opacity { Anim {} }
     }
-    Rectangle { // the pole
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: 10 * root.k
-        width: 1.2 * root.k
-        height: parent.height - 12 * root.k
-        color: "#3a2a1e"
-    }
-    Rectangle { // the foot
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        width: 10 * root.k
-        height: 2 * root.k
-        radius: height / 2
-        color: "#3a2a1e"
-    }
-    Shape { // the shade
-        width: root.width
-        height: 12 * root.k
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            strokeWidth: -1
-            fillColor: root.on ? "#f4d8a0" : "#c9b291"
-            PathSvg { path: `M ${4 * root.k} 0 L ${12 * root.k} 0 L ${16 * root.k} ${12 * root.k} L 0 ${12 * root.k} Z` }
-        }
+    PropShape {
+        kind: "roomLamp"
+        scale: root.k
+        transformOrigin: Item.TopLeft
+        pose: A.lampPose(root.t, root.on)
     }
     Tap {
         anchors.fill: parent

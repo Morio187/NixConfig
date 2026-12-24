@@ -346,6 +346,7 @@ Scope {
                 }
                 Thread {
                     id: thread
+                    k: stage.k
                     y: stage.ground - stage.k
                 }
 

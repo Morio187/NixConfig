@@ -108,8 +108,8 @@ Item {
         Behavior on y { NumberAnimation { duration: Theme.anim.fast } }
         Behavior on rotation { NumberAnimation { duration: Theme.anim.fast } }
         transform: Scale { xScale: root.dir * root.s; yScale: root.s * (root.bob && root.v?.move === "flutter" ? 0.7 : root.bob && root.v?.move === "squish" ? 0.8 : 1) }
-        PropShape { kind: root.kind }
-        PropShape { kind: root.rare ? "envelope" : ""; x: -3; y: -0.6; scale: 0.45; visible: root.rare }
+        PropShape { kind: root.kind; px: root.s }
+        PropShape { kind: root.rare ? "envelope" : ""; x: -3; y: -0.6; scale: 0.45; px: 0.45 * root.s; visible: root.rare }
     }
     PropShape {
         id: heart
