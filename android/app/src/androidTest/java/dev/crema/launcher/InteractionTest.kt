@@ -510,17 +510,17 @@ class InteractionTest {
         n.performTouchInput { down(center); advanceEventTime(900); moveBy(androidx.compose.ui.geometry.Offset(0f, -60f)) }
         rule.waitForIdle()
         val home = node("home").fetchSemanticsNode().boundsInRoot
-        // the held finger to a point of the root, in steps (performTouchInput takes the node's own coordinates)
+        // the held finger goes on through home, which stays put: the widget's page is unplaced once it has slid away, and the
+        // widget's own coordinates then count from 0,0
         fun fingerTo(to: androidx.compose.ui.geometry.Offset) {
-            val at = n.fetchSemanticsNode().positionInRoot
-            n.performTouchInput { val from = currentPosition()!!; repeat(8) { moveTo(from + (to - at - from) * ((it + 1) / 8f)) } }
+            node("home").performTouchInput { val from = currentPosition()!!; repeat(8) { moveTo(from + (to - home.topLeft - from) * ((it + 1) / 8f)) } }
             rule.waitForIdle()
         }
         fingerTo(androidx.compose.ui.geometry.Offset(home.right - 8f, home.center.y))
-        // the page turns under the finger: the widget's own page slides off to the left
-        rule.waitUntil(5000) { n.fetchSemanticsNode().positionInRoot.x < 0f }
+        // the page turns under the finger: the new page slides in
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("app-page-1").fetchSemanticsNodes().any { it.boundsInRoot.contains(home.center) } }
         fingerTo(home.center) // off the edge at once, before a second turn
-        n.performTouchInput { up() }
+        node("home").performTouchInput { up() }
         rule.waitForIdle()
         assertEquals("on the next app page", 1, spec(id)!!.page)
     }
