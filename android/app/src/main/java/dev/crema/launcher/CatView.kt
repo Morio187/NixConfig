@@ -25,6 +25,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -50,9 +52,11 @@ private val paths = object : LinkedHashMap<String, Path>(256, 0.75f, true) {
 }
 private fun path(d: String): Path = paths.getOrPut(d) { PathParser().parsePathString(d).toPath() }
 
+// parsed once: a frame asks for some 30 colours, the same each frame
+private val colors = HashMap<String, Color>()
 private fun color(s: String?): Color? {
     if (s.isNullOrEmpty() || s == "transparent") return null
-    return try { Color(android.graphics.Color.parseColor(s)) } catch (_: IllegalArgumentException) { null }
+    return colors.getOrPut(s) { try { Color(android.graphics.Color.parseColor(s)) } catch (_: IllegalArgumentException) { Color.Unspecified } }.takeIf { it != Color.Unspecified }
 }
 // Qt.tint: the tint's alpha laid over the base
 private fun tint(base: Color, over: Color) = Color(
@@ -186,6 +190,9 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
     }
 
     val lk = look
+    // a new look or shadow starts a new set of kept poses
+    val lastPose = remember { arrayOfNulls<String>(1) } // the pose drawn last frame: one that holds is kept as a Picture
+    val pictures = remember(lk, shadow) { object : LinkedHashMap<String, android.graphics.Picture>(32, 0.75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<String, android.graphics.Picture>?) = size > 24 } }
     Canvas(
         modifier.size(width, width * (16f / 30f))
             .pointerInput(js) {
@@ -214,9 +221,35 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
     ) {
         if (lk == null) return@Canvas
         val k = size.width / 30f
-        scale(k, k, pivot = Offset.Zero) {
+        // asleep it is one pose breathing: a pose that holds is drawn once into a Picture and replayed (the breath to
+        // 1/20), so the 15 breaths a second cost a replay, not the whole body's paths built and parsed again. A pose
+        // that changes every frame (a walk, a move, a stroke) is drawn directly: recording it too would cost twice
+        val pose = if (rig.busy) null else rig.key()
+        val held = pose != null && pose == lastPose[0]
+        lastPose[0] = pose
+        if (!held) scale(k, k, pivot = Offset.Zero) {
             // a bad skin or move must never take the home screen down with it
             try { drawCat(rig, lk, shadow, breath) } catch (e: Exception) { android.util.Log.e("crema-cat", "draw", e) }
+        } else {
+            val bq = kotlin.math.round(breath * 20f) / 20f
+            val key = "$pose|$bq|$size"
+            // recorded with room round the box: it walks off it along the dock (up to `room` to the left), and a hat, a
+            // raised tail or a leap reaches past it; a Picture would cut off what falls outside its bounds
+            val m = size.width; val ml = m + room * k; val mt = 2 * m
+            val pic = pictures[key] ?: android.graphics.Picture().also { p ->
+                val c = p.beginRecording(kotlin.math.ceil(ml + size.width + m).toInt(), kotlin.math.ceil(mt + size.height + m).toInt())
+                c.translate(ml, mt)
+                androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(c), size) {
+                    scale(k, k, pivot = Offset.Zero) {
+                        try { drawCat(rig, lk, shadow, bq) } catch (e: Exception) { android.util.Log.e("crema-cat", "draw", e) }
+                    }
+                }
+                p.endRecording()
+                pictures[key] = p
+            }
+            drawIntoCanvas { it.nativeCanvas.save(); it.nativeCanvas.translate(-ml, -mt); it.nativeCanvas.drawPicture(pic); it.nativeCanvas.restore() }
+        }
+        scale(k, k, pivot = Offset.Zero) {
             drawProp(props[rig.p1], rig["p1x"], rig["p1y"], rig["p1r"], rig["p1s"], rig["p1f"], rig["p1o"])
             drawProp(props[rig.p2], rig["p2x"], rig["p2y"], rig["p2r"], rig["p2s"], rig["p2f"], rig["p2o"])
         }
@@ -237,6 +270,9 @@ private class CatFrame(val r: CatRig, val lk: JSONObject, val c: CatGeometry.Tru
     val light = tint(fur, Color(0x38fff6ec)) // the lit top of its back
     val marks = lk.optJSONObject("marks") ?: JSONObject()
     val pawC = color(lk.optString("sock"))?.takeIf { it.alpha > 0f } ?: color(lk.optString("paw")) ?: inner
+    // each leg is drawn in two parts (upper, then lower): its lines are worked out once
+    private val legDs = arrayOfNulls<CatGeometry.Leg>(4)
+    fun legD(i: Int, j: CatGeometry.Joints) = if (j === legs[i]) legDs[i] ?: CatGeometry.legD(c, i, j).also { legDs[i] = it } else CatGeometry.legD(c, i, j)
     // where a point of the head's own 13 x 13 is on the body
     fun onHead(x: Double, y: Double): DoubleArray {
         val p = CatGeometry.turn(doubleArrayOf(x, y), doubleArrayOf(6.5, 10.0), r["hr"].toDouble())
@@ -368,7 +404,7 @@ private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, rais
     val far = i < 2
     val j = if (raised) CatGeometry.raisedJ(c, r["paw"].toDouble(), r["pawX"].toDouble(), r["pawY"].toDouble(), r["reach"].toDouble())
         else if (i == 3 && r["scratch"] > 0f) CatGeometry.scratchJ(fr.legs[3], fr.onHead(11.0, 6.5), r["scratch"].toDouble()) else fr.legs[i]
-    val d = CatGeometry.legD(c, i, j)
+    val d = fr.legD(i, j)
     val coat = if (far) fr.shade else fr.fur
     val sleeve = color(fr.lk.optJSONArray("legs")?.optString(if (far) 0 else 1)) ?: coat
     val a = fr.ga * o
@@ -394,6 +430,7 @@ private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, rais
     }
 }
 
+private val tuftsOf = HashMap<String, List<String>>()
 private fun DrawScope.drawHead(fr: CatFrame, yaw: Double) {
     val r = fr.r; val lk = fr.lk; val a = fr.ga
     val ear = lk.optJSONObject("ear") ?: JSONObject()
@@ -405,7 +442,7 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double) {
                 marks(fr.marks.optJSONArray("behind"), a) // a mane or what hangs behind the head
                 val earC = color(ear.optString("c")) ?: fr.fur
                 val earIn = color(ear.optString("inC"))
-                val tufts = ear.optString("x", "M0 0").let { x -> if (x == "M0 0") emptyList() else x.split("M").filter { it.isNotBlank() }.map { "M$it" } }
+                val tufts = ear.optString("x", "M0 0").let { x -> tuftsOf.getOrPut(x) { if (x == "M0 0") emptyList() else x.split("M").filter { it.isNotBlank() }.map { "M$it" } } }
                 rotate(r["earL"], pivot = Offset(4.2f, 4.4f)) { fill(CatGeometry.earD(ear.optString("L")), earC, a); fill(CatGeometry.earD(ear.optString("Li")), earIn, a); tufts.getOrNull(0)?.let { stroke(it, fr.dark, 0.6f, a) } }
                 rotate(r["earR"], pivot = Offset(9f, 4.2f)) { fill(CatGeometry.earD(ear.optString("R")), earC, a); fill(CatGeometry.earD(ear.optString("Ri")), earIn, a); tufts.getOrNull(1)?.let { stroke(it, fr.dark, 0.6f, a) } }
                 // skull, the shade under its cheek, the light on its brow, the muzzle; the face on it turned (yaw)

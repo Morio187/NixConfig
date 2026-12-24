@@ -160,4 +160,11 @@ class CatRig(private val scope: CoroutineScope) {
         job?.cancel()
         busy = false
     }
+
+    // the whole pose as one string (every part it is drawn from), read in the drawing so a change still redraws it
+    fun key(): String {
+        val b = StringBuilder(eyes).append('|').append(p1).append('|').append(p2).append('|').append(gallop).append(free).append(strideDir).append(strideAmp)
+        for ((k, a) in anims) b.append('|').append(k).append(a.value)
+        return b.toString()
+    }
 }

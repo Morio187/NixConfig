@@ -97,7 +97,26 @@ object CatGeometry {
     class Trunk(val t: List<DoubleArray>, val b: List<DoubleArray>, val sf: Double, val sh: Double, val sit: Double, val floor: Double,
                 val ring: Double, val side: Double, val shoulder: DoubleArray, val hip: DoubleArray)
 
+    // ---- kept between frames: a pose that holds gives the same Trunk, and what is drawn from that Trunk is built
+    // once (a walk changes only the legs; the body, its marks and the tail stay as they were). Per thread: home draws
+    // on the main thread, the widget off it
+    private class Kept { var key: List<Double>? = null; var trunk: Trunk? = null; var of: Trunk? = null; val made = HashMap<List<Any>, Any>()
+        var tailIn: List<DoubleArray>? = null; var tailW = 0.0; var tail: Tail? = null }
+    private val kept = ThreadLocal.withInitial { Kept() }
+    @Suppress("UNCHECKED_CAST")
+    private fun <T : Any> per(c: Trunk, k: List<Any>, make: () -> T): T {
+        val m = kept.get()
+        if (m.of !== c || m.made.size > 200) { m.of = c; m.made.clear() } // a head that moves on a still body (a stroke) adds an outline a frame
+        return m.made.getOrPut(k, make) as T
+    }
+
     fun trunk(stand: Double, sit: Double, bow: Double, arch: Double, crouch: Double, sx: Double, sy: Double, ring: Double, side: Double): Trunk {
+        val m = kept.get()
+        val key = listOf(stand, sit, bow, arch, crouch, sx, sy, ring, side)
+        if (key == m.key) return m.trunk!!
+        return trunkOf(stand, sit, bow, arch, crouch, sx, sy, ring, side).also { m.key = key; m.trunk = it }
+    }
+    private fun trunkOf(stand: Double, sit: Double, bow: Double, arch: Double, crouch: Double, sx: Double, sy: Double, ring: Double, side: Double): Trunk {
         fun lie(l: DoubleArray, c: DoubleArray, s: DoubleArray) = pt(l[0] + (c[0] - l[0]) * ring + (s[0] - l[0]) * side, l[1] + (c[1] - l[1]) * ring + (s[1] - l[1]) * side)
         val sf = unit(stand - bow)
         val sh = unit(stand + bow)
@@ -161,16 +180,17 @@ object CatGeometry {
             return through(l + out.map { it[0] }.reversed(), true) + through(q + out.map { it[1] }, true)
         }
         fun cap(k: Int, e: DoubleArray) = "A${f(r[k])} ${f(r[k])} 0 0 1 ${f(e[0])} ${f(e[1])}"
-        return through(l) + cap(n - 1, q[0]) + through(q).replace(Regex("^M[^C]*"), "") + cap(0, l[0]) + "Z"
+        return through(l) + cap(n - 1, q[0]) + through(q).let { t -> t.indexOf('C').let { i -> if (i < 0) "" else t.substring(i) } } + cap(0, l[0]) + "Z"
     }
 
     // the trunk's outline runs on up the neck to the back of the skull (nape) and its jaw (throat)
-    fun trunkD(c: Trunk, nape: DoubleArray, throat: DoubleArray): String =
+    fun trunkD(c: Trunk, nape: DoubleArray, throat: DoubleArray): String = per(c, listOf("trunk", nape[0], nape[1], throat[0], throat[1])) {
         through(listOf(nape, mixP(nape, c.t[1], 0.55)) + c.t.subList(1, 6) + listOf(pt(max(c.t[5][0], c.b[5][0]) + 0.1, (c.t[5][1] + c.b[5][1]) / 2)) +
-            c.b.subList(1, 6).reversed() + listOf(throat), true)
+            c.b.subList(1, 6).reversed() + listOf(throat), true) }
 
     // a band of the trunk between two depths (0 the back, 1 the belly) from u0 to u1, thin at both ends
-    fun bandD(c: Trunk, u0: Double, u1: Double, v0: Double, v1: Double): String {
+    fun bandD(c: Trunk, u0: Double, u1: Double, v0: Double, v1: Double): String = per(c, listOf("band", u0, u1, v0, v1)) { bandOf(c, u0, u1, v0, v1) }
+    private fun bandOf(c: Trunk, u0: Double, u1: Double, v0: Double, v1: Double): String {
         val a = ArrayList<DoubleArray>()
         val b = ArrayList<DoubleArray>()
         for (i in 0..6) {
@@ -342,7 +362,8 @@ object CatGeometry {
         "curl" to doubleArrayOf(-20.0, -75.0, -150.0, -225.0, -300.0), "ring" to doubleArrayOf(80.0, 130.0, 172.0, 180.0, 186.0))
     private val bone = mapOf("cat" to 2.2, "bob" to 0.95, "curl" to 1.7)
 
-    fun tailP(c: Trunk, kind: String, up: Double, swing: Double, flick: Double): List<DoubleArray> {
+    fun tailP(c: Trunk, kind: String, up: Double, swing: Double, flick: Double): List<DoubleArray> = per(c, listOf("tail", kind, up, swing, flick)) { tailOf(c, kind, up, swing, flick) }
+    private fun tailOf(c: Trunk, kind: String, up: Double, swing: Double, flick: Double): List<DoubleArray> {
         val p = arrayListOf(pt(c.t[5][0] - 1.2, c.t[5][1] + 0.8))
         fun mix(a: Double, b: Double, k: Double) = a + (b - a) * k
         val lie = tailA.getValue("lie"); val ring = tailA.getValue("ring"); val sit = tailA.getValue("sit"); val hang = tailA.getValue("hang")
@@ -369,6 +390,11 @@ object CatGeometry {
 
     // a tail w thick: the whole of it, the part in front of a cat lying on it, its rings and its tip, thinning all the way
     fun tailD(p: List<DoubleArray>, w: Double): Tail {
+        val m = kept.get()
+        if (m.tailIn === p && m.tailW == w) return m.tail!!
+        return tailDOf(p, w).also { m.tailIn = p; m.tailW = w; m.tail = it }
+    }
+    private fun tailDOf(p: List<DoubleArray>, w: Double): Tail {
         val n = 18
         val m = ArrayList<DoubleArray>()
         val r = ArrayList<Double>()
@@ -523,7 +549,8 @@ object CatGeometry {
     }
 
     // a body mark in this pose; w: the width it is stroked, 0 for none; uv: drawn on the new body itself
-    fun markD(d: String, c: Trunk, w: Double, uv: Boolean): String {
+    fun markD(d: String, c: Trunk, w: Double, uv: Boolean): String = per(c, listOf("mark", d, w, uv)) { markOf(d, c, w, uv) }
+    private fun markOf(d: String, c: Trunk, w: Double, uv: Boolean): String {
         fun at(q: DoubleArray): DoubleArray {
             val t = along(c.t, q[0]); val e = along(c.b, q[0])
             if (q[2] <= 0.25) return mixP(t, e, max(q[1], 0.45 * w / len(e[0] - t[0], e[1] - t[1])))
@@ -578,7 +605,8 @@ object CatGeometry {
 
     // a pointed ear with a bowed outer edge and a rounded tip, from the skins' three-cornered one; other ears as they are
     private val earShape = Regex("^M(\\S+) (\\S+)L(\\S+) (\\S+)L(\\S+) (\\S+)Z$")
-    fun earD(d: String): String {
+    fun earD(d: String): String = turned.keep("ear$d") { earOf(d) }
+    private fun earOf(d: String): String {
         val m = earShape.find(d) ?: return d
         val v = m.groupValues.drop(1).map { it.toDoubleOrNull() ?: Double.NaN }
         val ax = v[0]; val ay = v[1]; val tx = v[2]; val ty = v[3]; val bx = v[4]; val by = v[5]
