@@ -84,6 +84,8 @@ object Gauges {
 // The brew timer (crema/services/Brew.qml): a countdown from the bar cup, a ticket when it ends. Pomodoro: 25 minutes on,
 // 5 off, round and round until stopped. The end is an alarm, so it rings with home closed.
 // shortcut: an inexact alarm (exact ones need a permission crema hasn't), so the ticket may come a little late in deep sleep
+// shortcut: a restart drops the alarm, so a brew running then never rings (the cup still drains, from the kept end); a
+// BOOT_COMPLETED receiver setting it again (one more permission) if brews must outlive a restart
 object Brew {
     var end by mutableStateOf(0L); private set // ms since epoch, 0 when none runs
     var minutes by mutableStateOf(0); private set
@@ -158,11 +160,13 @@ object Media {
 
     fun allowed(ctx: Context) = ctx.getSystemService(NotificationManager::class.java).isNotificationListenerAccessGranted(ComponentName(ctx, Dots::class.java))
 
-    // started with home, on the main thread: follows the sessions as they come and go
+    // started with home, on the main thread, at each resume: follows the sessions as they come and go. The listener goes on
+    // anew each time, as access taken away and given back (in Settings, while home sleeps) may have left the old one deaf
     fun start(ctx: Context) {
         val c = ctx.applicationContext
-        if (sessions != null || !allowed(c)) { read(); return }
+        if (!allowed(c)) { read(); return }
         app = c
+        runCatching { sessions?.removeOnActiveSessionsChangedListener(changed) }
         runCatching {
             sessions = c.getSystemService(MediaSessionManager::class.java).also { it.addOnActiveSessionsChangedListener(changed, ComponentName(c, Dots::class.java)) }
         }.onFailure { android.util.Log.w("crema-media", "no sessions", it) }
