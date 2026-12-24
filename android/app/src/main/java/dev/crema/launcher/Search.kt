@@ -73,6 +73,18 @@ object Search {
         return pages.filter { (label, words, _) -> label.lowercase().startsWith(s) || words.split(' ').any { it.startsWith(s) } }.map { it.first to it.third }.take(4)
     }
 
+    // "emoji cat": the emoji whose Unicode name has every word typed, whole names' starts first. Only after the word
+    // "emoji", or every app search would drag pictures along
+    internal fun emoji(q: String): List<Pair<String, String>> {
+        val words = q.trim().lowercase().split(' ').filter { it.isNotEmpty() }
+        if (words.size < 2 || words[0] !in listOf("emoji", "emojis")) return emptyList()
+        val want = words.drop(1)
+        return emojis.filter { (_, name) -> want.all { w -> name.split(' ', '-').any { it.startsWith(w) } } }
+            .sortedBy { (_, name) -> if (name.startsWith(want[0])) 0 else 1 }.take(6)
+    }
+    private val emojis by lazy { (0x231A..0x1FAFF).filter { Character.isEmojiPresentation(it) }
+        .mapNotNull { c -> Character.getName(c)?.let { String(Character.toChars(c)) to it.lowercase() } } }
+
     // the searches that led out of home (an app, a contact, the web), newest first, five, kept on the phone only
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
     fun recents(ctx: Context) = prefs(ctx).getString("recentSearches", "")!!.split('\n').filter { it.isNotBlank() }
@@ -201,7 +213,7 @@ object Search {
 
 // the sections under the apps in the drawer while a query is typed, full width, in the look's surfaces
 fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<String, android.net.Uri, String?>>, look: Look, p: Palette,
-                                radius: androidx.compose.ui.unit.Dp, club: (() -> Unit)?, place: (() -> Unit)?, store: String?,
+                                radius: androidx.compose.ui.unit.Dp, club: (() -> Unit)?, place: (() -> Unit)?, wall: (() -> Unit)?, store: String?,
                                 shortcuts: List<android.content.pm.ShortcutInfo>, appName: (android.content.pm.ShortcutInfo) -> String?, events: List<Triple<String, String, Intent>>, askContacts: () -> Unit) {
     if (q.isBlank()) return
     val shape = RoundedCornerShape(radius)
@@ -243,6 +255,20 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<Str
     if (place != null && t.length >= 2 && listOf("the cat's place", "cat's place", "cat place", "cat").any { it.startsWith(t) || t.startsWith(it) })
         group("crema", listOf(Hit("search-place", "The cat's place", "Treats, the laser dot and a pet", {
             androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, act = place)))
+    if (wall != null && t.length >= 3 && listOf("wallpapers", "background").any { it.startsWith(t) })
+        group("crema", listOf(Hit("search-wall", "Wallpaper", "crema's wallpapers and your own photos", {
+            androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, act = wall)))
+    // the slips on the spike, as the laptop's "@" searches them; a tap opens one, or copies the words of one that opens nothing
+    if (Tickets.allowed(ctx)) Tickets.found(Tickets.slips.value, q, { "${it.app} ${it.title} ${it.text}" }, { it.time }).take(if (t.startsWith("@")) 20 else 4).let { slips ->
+        if (slips.isNotEmpty()) group("Notifications", slips.mapIndexed { i, s ->
+            val ago = android.text.format.DateUtils.getRelativeTimeSpanString(s.time, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS)
+            Hit("search-ticket-$i", s.title.ifBlank { s.text }, listOf(s.app, ago, s.text.replace('\n', ' ').take(80)).filter { it.isNotBlank() }.joinToString(" · "),
+                { Bubble(ink) }) { if (s.open != null) Tickets.open(ctx, s) else Search.copy(ctx, "${s.title}\n${s.text}".trim()) }
+        })
+    }
+    val emoji = Search.emoji(q)
+    if (emoji.isNotEmpty()) group("Emoji", emoji.map { (c, name) ->
+        Hit("emoji-$name", name.replaceFirstChar { it.uppercase() }, "Tap to copy", { Text(c, fontSize = 20.sp) }) { Search.copy(ctx, c) } })
     // the apps' shortcuts whose name matches, under the apps, as on the Pixel
     val hits = Search.ranked(shortcuts, { (it.shortLabel ?: it.longLabel ?: "").toString() }, q, 4)
     if (hits.isNotEmpty()) group("Shortcuts", hits.map { sc ->

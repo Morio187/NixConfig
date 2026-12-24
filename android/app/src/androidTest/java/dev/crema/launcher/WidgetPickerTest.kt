@@ -151,4 +151,32 @@ class WidgetPickerTest {
         assertTrue(!Widgets.place(ctx, Widgets.Spec(904), null))
         Widgets.save(ctx, emptyList())
     }
+
+    // an app asks to pin one of its widgets (here crema's own clock, crema being home): the look's confirm sheet, Add to
+    // home, and the widget is bound and joins home's first app page
+    @Test fun aWidgetAnAppPinsJoinsHome() {
+        val dev = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        try {
+            dev.executeShellCommand("cmd package set-home-activity dev.crema.launcher/.HomeActivity") // only the default home confirms pins
+            launch()
+            rule.waitUntil(5000) { mgr.isRequestPinAppWidgetSupported } // the home role moves a moment later
+            assertTrue(mgr.requestPinAppWidget(android.content.ComponentName(ctx, ClockWidget::class.java), null, null))
+            rule.waitUntil(5000) { rule.onAllNodesWithTag("confirm-widget-pin", true).fetchSemanticsNodes().isNotEmpty() }
+            node("confirm-widget-add").performClick()
+            rule.waitUntil(5000) { Widgets.specs(ctx).isNotEmpty() }
+            val spec = Widgets.specs(ctx).single()
+            assertEquals(ClockWidget::class.java.name, mgr.getAppWidgetInfo(spec.id)?.provider?.className)
+            assertEquals("on home's first app page", 0, spec.page)
+        } finally {
+            dev.executeShellCommand("cmd package set-home-activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity")
+        }
+    }
+
+    // the picker's suggested widgets lead it while nothing is searched: crema's own are among them; a search hides them
+    @Test fun suggestedWidgetsLeadThePicker() {
+        launch(); openPicker()
+        rule.waitUntil(3000) { rule.onAllNodesWithTag("widget-suggest-${ClockWidget::class.java.name}", true).fetchSemanticsNodes().isNotEmpty() }
+        node("widget-search").performTextInput("clock"); rule.waitForIdle()
+        assertEquals(0, rule.onAllNodesWithTag("widget-suggest-${ClockWidget::class.java.name}", true).fetchSemanticsNodes().size)
+    }
 }

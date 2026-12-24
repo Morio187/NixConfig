@@ -54,6 +54,16 @@ class DrawerSortTest {
         catch (e: Throwable) { throw AssertionError("first is ${first()}, newest ${newest.label} (${newest.componentName.packageName}) at ${DrawerSort.installTime(ctx, newest.componentName.packageName)}; drawer times: ${DrawerSort.installed.entries.sortedByDescending { it.value }.take(3)}", e) }
     }
 
+    @Test fun byKindPutsAShelfPerKind() {
+        scenario.onActivity { DrawerSort.set(ctx, "kind") }
+        openDrawer()
+        val kinds = mine.map { Folder.kind(it) }.distinct().sortedWith(compareBy({ it == Orders.OTHER }, { it }))
+        rule.waitUntil(5000) { first() == kinds.first() }
+        for (k in kinds) node("drawer-grid").performScrollToNode(hasTestTag("shelf-$k"))
+        InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot().compress(android.graphics.Bitmap.CompressFormat.PNG, 90,
+            java.io.File(ctx.filesDir, "shots").apply { mkdirs() }.resolve("kinds.png").outputStream())
+    }
+
     @Test fun lastUseWithoutAccessStaysByName() {
         assumeFalse("usage access is already granted", DrawerSort.canUsage(ctx))
         scenario.onActivity { DrawerSort.set(ctx, "used") } // set directly: the settings row would open the system's screen
@@ -107,6 +117,40 @@ class DrawerSortTest {
         } finally {
             sh("appops set ${ctx.packageName} GET_USAGE_STATS default")
             ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().remove("drawerSuggest").commit()
+        }
+    }
+
+    // an app's menu puts it on the shelf above the list and takes it off again; a sixth is refused, a gone app leaves no gap
+    @Test fun theShelfKeepsUpToFiveApps() {
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        val old = prefs.getString("blends", null)
+        fun key(a: android.content.pm.LauncherActivityInfo) = a.componentName.flattenToString() + "#" + a.user.hashCode()
+        try {
+            HomePrefs.setBlends(ctx, listOf("gone.app/gone.app.Main#0"))
+            openDrawer()
+            assertEquals(0, rule.onAllNodesWithTag("drawer-blends", true).fetchSemanticsNodes().size)
+            val name = first()
+            val app = mine.first { it.label.toString() == name }
+            val inGrid = hasText(name) and hasAnyAncestor(hasTestTag("drawer-grid"))
+            val onShelf = hasText(name) and hasAnyAncestor(hasTestTag("drawer-blends"))
+            fun menu(on: SemanticsMatcher, item: String) {
+                rule.onAllNodes(on, true)[0].performTouchInput { longClick() }
+                rule.waitUntil(5000) { rule.onAllNodesWithText(item).fetchSemanticsNodes().isNotEmpty() }
+                rule.onNodeWithText(item).performClick()
+                rule.waitForIdle()
+            }
+            menu(inGrid, "Keep on the shelf")
+            rule.waitUntil(5000) { rule.onAllNodes(onShelf, true).fetchSemanticsNodes().isNotEmpty() }
+            assertEquals(listOf(key(app)), HomePrefs.blends(ctx))
+            menu(onShelf, "Take off the shelf")
+            rule.waitUntil(5000) { rule.onAllNodesWithTag("drawer-blends", true).fetchSemanticsNodes().isEmpty() }
+            val five = mine.filter { key(it) != key(app) }.take(5).map(::key)
+            scenario.onActivity { HomePrefs.setBlends(ctx, five) }
+            rule.waitUntil(5000) { rule.onAllNodesWithTag("drawer-blends", true).fetchSemanticsNodes().isNotEmpty() }
+            menu(inGrid, "Keep on the shelf")
+            assertEquals(five, HomePrefs.blends(ctx))
+        } finally {
+            prefs.edit().apply { if (old == null) remove("blends") else putString("blends", old) }.commit()
         }
     }
 

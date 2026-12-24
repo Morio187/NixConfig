@@ -345,9 +345,54 @@ class PagesTest {
         }
     }
 
+    // Home settings → Reset layout asks first: Cancel keeps the layout; Reset leaves page 1 bare and the pages made again
+    @Test fun resetLayoutAsksFirst() {
+        val (_, k) = fakeKeys()
+        val unsuggested = prefs.getStringSet("unsuggested", null)
+        try {
+            layout(listOf(k[0]), listOf(listOf(k[1], k[2])))
+            settingsRow("layout-reset")
+            rule.onNodeWithText("Cancel").performClick(); rule.waitForIdle()
+            assertEquals("Cancel keeps it", listOf(k[0]), pins())
+            click("layout-reset")
+            click("layout-reset-confirm")
+            rule.waitUntil(10000) { pins().isEmpty() && rule.onAllNodesWithText("Reset", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+            assertTrue("the pages are made again from the apps", pages() != listOf(listOf(k[1], k[2])))
+        } finally {
+            LayoutBackup.said.value = null
+            prefs.edit().putStringSet("unsuggested", unsuggested).commit()
+        }
+    }
+
+    private fun shot(name: String) { UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).takeScreenshot(java.io.File(ctx.filesDir, "shots").apply { mkdirs() }.resolve("$name.png")) }
+    // the user, 2026-12-24: the hold menu mustn't get long; seven rows a list, the rest under More
+    @Test fun theHomeMenuStaysShort() {
+        val rows = androidx.compose.ui.test.hasClickAction() and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.isPopup())
+        fun count() = rule.onAllNodes(rows).fetchSemanticsNodes().size
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("home").fetchSemanticsNodes().size == 1 }
+        repeat(3) { // a recolour can close the menu, as homeMenu() knows
+            if (rule.onAllNodesWithText("More").fetchSemanticsNodes().isEmpty()) {
+                node("home").performTouchInput { longClick(Offset(width / 2f, height * 0.42f)) }
+                runCatching { rule.waitUntil(3000) { rule.onAllNodesWithText("More").fetchSemanticsNodes().isNotEmpty() } }
+            }
+        }
+        rule.waitForIdle()
+        assertTrue("first list: ${count()}", count() in 6..7)
+        rule.onNodeWithText("Napkin").assertDoesNotExist()
+        rule.onNodeWithText("Home settings").assertIsDisplayed()
+        shot("menu-1")
+        rule.onNodeWithText("More").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithText("Napkin").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue("second list: ${count()}", count() in 1..7)
+        rule.onNodeWithText("Control centre").assertIsDisplayed()
+        shot("menu-2")
+    }
+
     // home's long-press menu opens all apps, as a swipe up does
     @Test fun theHomeMenuOpensAllApps() {
-        homeMenu("All apps")
+        homeMenu("More")
+        rule.waitUntil(5000) { rule.onAllNodesWithText("All apps").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("All apps").performClick()
         rule.waitUntil(5000) { runCatching { node("drawer-grid").assertIsDisplayed() }.isSuccess }
     }
 }

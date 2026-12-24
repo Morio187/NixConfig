@@ -109,4 +109,16 @@ class WallpaperTest {
         try { assertNull(kotlinx.coroutines.runBlocking { decode(ctx, android.net.Uri.fromFile(junk), androidx.compose.ui.unit.IntSize(1080, 2400)) }) }
         finally { junk.delete() }
     }
+
+    // Wallpaper → Darken behind home: the slider sets the dim, it is kept, and home's first panel is judged on the darker ground
+    @Test fun theDimSliderDarkensHomeAndIsKept() {
+        val before = WallDim.amount
+        try {
+            homeMenu("Wallpaper")
+            node("wall-dim-slider").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it(0.4f) }
+            rule.waitForIdle()
+            assertEquals(0.4f, WallDim.amount, 0.01f)
+            assertEquals("kept for the next start", 0.4f, ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getFloat("wallDim", 0f), 0.01f)
+        } finally { WallDim.set(ctx, before) }
+    }
 }

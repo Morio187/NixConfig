@@ -64,16 +64,29 @@ object HomePrefs {
     fun drawerKeyboard(ctx: Context) = prefs(ctx).getBoolean("drawerKeyboard", true)
     // the drawer's suggested row (needs usage access; without it, none), on as the Pixel's
     fun suggests(ctx: Context) = prefs(ctx).getBoolean("drawerSuggest", true)
+    // the dock's free places hold suggested apps (needs usage access; without it, none), off by default: home stays as it was. Snapshot state, as sleeps
+    private var dockIdeasState: androidx.compose.runtime.MutableState<Boolean>? = null
+    fun dockIdeas(ctx: Context) = (dockIdeasState ?: mutableStateOf(prefs(ctx).getBoolean("dockIdeas", false)).also { dockIdeasState = it }).value
+    fun dockIdeas(ctx: Context, on: Boolean) { dockIdeas(ctx); dockIdeasState!!.value = on; prefs(ctx).edit().putBoolean("dockIdeas", on).apply() }
     // apps the user asked never to be suggested (an app's menu in the row: "Don't suggest this app"), by package; the row
     // reads `unsuggestedTurn` so it drops one at once
     val unsuggestedTurn = androidx.compose.runtime.mutableIntStateOf(0)
     fun unsuggested(ctx: Context): Set<String> = prefs(ctx).getStringSet("unsuggested", emptySet())!!.toSet()
     fun unsuggest(ctx: Context, pkg: String) { prefs(ctx).edit().putStringSet("unsuggested", unsuggested(ctx) + pkg).commit(); unsuggestedTurn.intValue++ }
+    // the laptop's house blends: up to five apps kept on a shelf above the drawer's list, in the order they were put there
+    const val SHELF = 5
+    val blendsTurn = androidx.compose.runtime.mutableIntStateOf(0)
+    fun blends(ctx: Context): List<String> = prefs(ctx).getString("blends", null)?.split("\n")?.filter { it.isNotEmpty() } ?: emptyList()
+    fun setBlends(ctx: Context, keys: List<String>) { prefs(ctx).edit().putString("blends", keys.joinToString("\n")).commit(); blendsTurn.intValue++ }
     fun suggestAllAgain(ctx: Context) { prefs(ctx).edit().remove("unsuggested").commit(); unsuggestedTurn.intValue++ }
     // double tap on home to sleep (Sleep.kt), off by default. Snapshot state: home's tap detector is keyed on it
     private var sleepState: androidx.compose.runtime.MutableState<Boolean>? = null
     fun sleeps(ctx: Context) = (sleepState ?: mutableStateOf(prefs(ctx).getBoolean("doubleTapSleep", false)).also { sleepState = it }).value
     fun sleep(ctx: Context, on: Boolean) { sleeps(ctx); sleepState!!.value = on; prefs(ctx).edit().putBoolean("doubleTapSleep", on).apply() }
+    // the Pixel's search bar under the dock (HomeSearch.kt), off by default: home stays as it was. Snapshot state, as sleeps
+    private var barState: androidx.compose.runtime.MutableState<Boolean>? = null
+    fun searchBar(ctx: Context) = (barState ?: mutableStateOf(prefs(ctx).getBoolean("searchBar", false)).also { barState = it }).value
+    fun searchBar(ctx: Context, on: Boolean) { searchBar(ctx); barState!!.value = on; prefs(ctx).edit().putBoolean("searchBar", on).apply() }
 }
 
 // how app tiles are drawn everywhere (Tile, TileLabel): size, plate shape, names on or off, one line or two. Snapshot
@@ -200,9 +213,9 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             }
         }
     }
-    val title = @Composable { s: String -> Text(s, color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)) }
+    val title = @Composable { s: String -> Text(Words.of(s), color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)) }
     // a group's name over its container, as Android's settings head theirs
-    val header = @Composable { s: String -> Text(s, color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 8.dp)) }
+    val header = @Composable { s: String -> Text(Words.of(s), color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 8.dp)) }
     // row i of a group of n: the group is one rounded container, its rows split by hairlines; nav rows end in a chevron
     @Composable fun row(label: String, sub: String? = null, tag: String = "", i: Int = 0, n: Int = 1, nav: Boolean = false,
                         onClick: (() -> Unit)? = null, lead: (@Composable () -> Unit)? = null,
@@ -221,8 +234,8 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (lead != null) { lead(); Spacer(Modifier.width(16.dp)) }
                 Column(Modifier.weight(1f)) {
-                    Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (sub != null) Text(sub, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+                    Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (sub != null) Text(Words.of(sub), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
                 }
                 if (checked != null) Switch(checked, if (onClick == null) null else onCheck, colors = switchColors(p), modifier = if (tag.isEmpty()) Modifier else Modifier.testTag(switchTag))
                 end()
@@ -374,21 +387,25 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         item { header("Layout") }
         item {
             // the app pages' grid, 2 to 5 across (the user's Pixel Launcher had 4; it offers smaller ones too)
-            row("App grid", "Apps across each app page", i = 0, n = 5) { chips(listOf(2, 3, 4, 5).map { it to "$it" }, columns, "columns") { onColumns(it) } }
+            row("App grid", "Apps across each app page", i = 0, n = 6) { chips(listOf(2, 3, 4, 5).map { it to "$it" }, columns, "columns") { onColumns(it) } }
         }
         item {
             var rotate by remember { mutableStateOf(HomePrefs.rotates(ctx)) }
-            row("Allow home screen rotation", "Home turns with the phone", i = 1, n = 5, checked = rotate, switchTag = "rotate", onCheck = { rotate = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("rotate", it).commit(); onRotate() })
+            row("Allow home screen rotation", "Home turns with the phone", i = 1, n = 6, checked = rotate, switchTag = "rotate", onCheck = { rotate = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("rotate", it).commit(); onRotate() })
         }
         item {
             var locked by remember { mutableStateOf(HomePrefs.locked(ctx)) }
-            row("Lock home screen layout", "Apps and widgets can't be dragged; a hold still shows the menu", i = 2, n = 5, checked = locked, switchTag = "lock-layout", onCheck = { locked = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("locked", it).commit() })
+            row("Lock home screen layout", "Apps and widgets can't be dragged; a hold still shows the menu", i = 2, n = 6, checked = locked, switchTag = "lock-layout", onCheck = { locked = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("locked", it).commit() })
         }
         item {
             var addNew by remember { mutableStateOf(HomePrefs.addsNew(ctx)) }
-            row("Add new apps to home", "A new install goes on the last app page", i = 3, n = 5, checked = addNew, switchTag = "add-new-apps", onCheck = { addNew = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("addNew", it).commit() })
+            row("Add new apps to home", "A new install goes on the last app page", i = 3, n = 6, checked = addNew, switchTag = "add-new-apps", onCheck = { addNew = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("addNew", it).commit() })
         }
-        item { row("App pages", "Order, add or delete them", tag = "app-pages", i = 4, n = 5, nav = true, onClick = { pagesList = true }) }
+        item { row("App pages", "Order, add or delete them", tag = "app-pages", i = 4, n = 6, nav = true, onClick = { pagesList = true }) }
+        item {
+            val bar = HomePrefs.searchBar(ctx)
+            row("Search bar on home", "Under the dock: a tap opens the search", i = 5, n = 6, checked = bar, switchTag = "search-bar", onCheck = { Haptics.toggle(feel, it); HomePrefs.searchBar(ctx, it) })
+        }
         item { header("Gestures") }
         item {
             var down by remember { mutableStateOf(HomePrefs.swipeDown(ctx)) }
@@ -430,7 +447,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         item { header("Backup") }
         item { LayoutBackupRows(look, p) { label, sub, tag, i, onClick -> row(label, sub, tag = tag, i = i, n = 3, nav = true, onClick = onClick) } }
         item { header("Look") }
-        val lookRows = if (SystemColors.can(ctx)) 3 else 2
+        val lookRows = if (SystemColors.can(ctx)) 4 else 3
         item {
             val calm = Calm.on(ctx)
             // home starts again: how fast it moves is set when it is built
@@ -439,24 +456,32 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                     (ctx as? android.app.Activity)?.recreate() })
         }
         item {
-            var byDay by remember { mutableStateOf(DayLook.on(ctx)) }
-            row("Another look at night", "Pick one while the phone is dark, one while it is light", i = 1, n = lookRows, checked = byDay, switchTag = "look-by-day", onCheck = { byDay = it; Haptics.toggle(feel, it); DayLook.switch(ctx, it, dark) })
+            // home recolours at once: every palette goes through Contrast.of
+            row("High contrast", "Full ink, solid glass, names on a plate", i = 1, n = lookRows, checked = Contrast.on(ctx), switchTag = "high-contrast",
+                onCheck = { Haptics.toggle(feel, it); Contrast.set(ctx, it) })
         }
-        if (lookRows == 3) {
+        item {
+            var byDay by remember { mutableStateOf(DayLook.on(ctx)) }
+            row("Another look at night", "Pick one while the phone is dark, one while it is light", i = 2, n = lookRows, checked = byDay, switchTag = "look-by-day", onCheck = { byDay = it; Haptics.toggle(feel, it); DayLook.switch(ctx, it, dark) })
+        }
+        if (lookRows == 4) {
             item {
                 var system by remember { mutableStateOf(SystemColors.on(ctx)) }
-                row("Phone colours follow the look", "The shade, Settings and other apps", i = 2, n = 3, checked = system, switchTag = "system-colours", onCheck = { system = it; Haptics.toggle(feel, it); SystemColors.switch(ctx, it, look) })
+                row("Phone colours follow the look", "The shade, Settings and other apps", i = 3, n = 4, checked = system, switchTag = "system-colours", onCheck = { system = it; Haptics.toggle(feel, it); SystemColors.switch(ctx, it, look) })
             }
         }
         item { header("At a glance") }
         listOf(Triple("weather", "Weather", "Here and now, rain soon, sunrise and sunset"), Triple("alarm", "Next alarm", "From the clock app"),
             Triple("charge", "Charging", "The level and when it is full, while it charges"), Triple("event", "Next event", "From the phone's calendar"),
-            Triple("timer", "Running timer", "From the clock app, needs notification access"), Triple("torch", "Flashlight left on", "A tap on the line turns it off")).forEachIndexed { i, (id, label, sub) ->
+            Triple("timer", "Running timer", "From the clock app, needs notification access"), Triple("torch", "Flashlight left on", "A tap on the line turns it off"),
+            Triple("warning", "Weather warnings", "Germany only, as on the laptop"), Triple("air", "Bad air", "Only while the air here is poor"),
+            Triple("playing", "Now playing", "Needs notification access"), Triple("birthday", "Birthdays", "Today's and tomorrow's, once the app search may read contacts")).forEachIndexed { i, (id, label, sub) ->
             item {
                 val on = GlanceLines.on(ctx, id)
-                row(label, sub, i = i, n = 6, checked = on, switchTag = "glance-on-$id", onCheck = { Haptics.toggle(feel, it); GlanceLines.switch(ctx, id, it) })
+                row(label, sub, i = i, n = 10, checked = on, switchTag = "glance-on-$id", onCheck = { Haptics.toggle(feel, it); GlanceLines.switch(ctx, id, it) })
             }
         }
+        item { Column(Modifier.padding(top = 8.dp)) { row("Weather on the glass", "Raindrops, frost and fog over the glance", i = 0, n = 1, checked = weatherGlass(ctx), switchTag = "weather-glass-on", onCheck = { Haptics.toggle(feel, it); weatherGlass(ctx, it) }) } }
         item { header("Sounds") }
         item {
             var v by remember { mutableStateOf(Sounds.volume(ctx)) }
@@ -480,8 +505,8 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
                 sort.recheck(ctx); if (sort.order == "used" && !sort.granted) DrawerSort.set(ctx, "name")
             }
-            row("Sort apps", if (sort.order == "used") "Most recently used first" else if (sort.order == "installed") "Newest install first" else "By name", i = 0, n = 3) {
-                chips(listOf("name" to "A–Z", "used" to "Used", "installed" to "New"), sort.order, "drawer-sort") {
+            row("Sort apps", if (sort.order == "used") "Most recently used first" else if (sort.order == "installed") "Newest install first" else if (sort.order == "kind") "One shelf per kind" else "By name", i = 0, n = 3) {
+                chips(listOf("name" to "A–Z", "used" to "Used", "installed" to "New", "kind" to "Kind"), sort.order, "drawer-sort") {
                     DrawerSort.set(ctx, it)
                     if (it == "used" && !sort.granted) DrawerSort.askUsage(ctx) // asked only now, by the system's own screen
                 }
@@ -495,13 +520,20 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             val sort = DrawerSort.of(ctx)
             var on by remember { mutableStateOf(HomePrefs.suggests(ctx)) }
             val left = HomePrefs.unsuggestedTurn.intValue.let { HomePrefs.unsuggested(ctx).size } // apps left out from their menu in the row
-            row("Suggested apps", if (!on) "Off" else if (sort.granted) "Your latest apps above the list" else "Needs usage access", i = 2, n = if (left > 0) 4 else 3, checked = on, switchTag = "drawer-suggest", onCheck = { on = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("drawerSuggest", it).commit()
+            row("Suggested apps", if (!on) "Off" else if (sort.granted) "Your latest apps above the list" else "Needs usage access", i = 2, n = if (left > 0) 5 else 4, checked = on, switchTag = "drawer-suggest", onCheck = { on = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("drawerSuggest", it).commit()
                     if (it && !sort.granted) DrawerSort.askUsage(ctx) }) // asked only now, by the system's own screen
+        }
+        item {
+            val sort = DrawerSort.of(ctx)
+            val left = HomePrefs.unsuggestedTurn.intValue.let { HomePrefs.unsuggested(ctx).size }
+            val on = HomePrefs.dockIdeas(ctx)
+            row("Suggested apps in the dock", if (!on) "Off" else if (sort.granted) "Your latest apps in the dock's free places" else "Needs usage access", i = 3, n = if (left > 0) 5 else 4, checked = on, switchTag = "dock-ideas",
+                onCheck = { Haptics.toggle(feel, it); HomePrefs.dockIdeas(ctx, it); if (it && !sort.granted) DrawerSort.askUsage(ctx) })
         }
         item {
             // the way back from "Don't suggest this app": shown only while some are left out
             val left = HomePrefs.unsuggestedTurn.intValue.let { HomePrefs.unsuggested(ctx).size }
-            if (left > 0) row("Suggest all apps again", "$left left out of the suggested row", tag = "suggest-again", i = 3, n = 4, onClick = { HomePrefs.suggestAllAgain(ctx) })
+            if (left > 0) row("Suggest all apps again", "$left left out of the suggested row", tag = "suggest-again", i = 4, n = 5, onClick = { HomePrefs.suggestAllAgain(ctx) })
         }
         item { header("Apps") }
         item {

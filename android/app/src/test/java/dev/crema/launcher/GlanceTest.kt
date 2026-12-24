@@ -22,6 +22,7 @@ class GlanceTest {
     @Test fun rainIsNamedOnlyBeforeItStarts() {
         val t = listOf(900L, 1800L, 2700L, 3600L)
         assertEquals(1800L, rainStart(t, listOf(0.0, 0.0, 0.4, 0.0), 1000)) // the sum at 2700 fell from 1800 on
+        assertNull("the weather line says rain", rainStart(t, listOf(0.0, 0.0, 0.4, 0.0), 1000, 61))
         assertNull("raining now", rainStart(t, listOf(0.0, 0.3, 0.4, 0.0), 1000))
         assertNull("the past doesn't count", rainStart(t, listOf(0.5, 0.0, 0.0, 0.0), 1000))
         assertNull(rainStart(t, listOf(0.0, 0.05, 0.0, 0.0), 1000))
@@ -34,6 +35,28 @@ class GlanceTest {
         assertNull(soon(null, sun, 5399))
         assertTrue(soon(null, sun, 5400)!!.startsWith("sunset "))
         assertEquals("1 h 5 min", mins(3900)); assertEquals("1 h", mins(3600)); assertEquals("1 min", mins(1))
+    }
+
+    @Test fun theWorstWarningIsNamed() {
+        val now = 1_000_000L
+        val rain = Warning("heavy rain", "severe", now + 3600, now + 7200)
+        assertTrue(warningLine(listOf(Warning("frost", "minor", now - 5, null), rain), now)!!.startsWith("Warning: heavy rain from "))
+        assertTrue(warningLine(listOf(rain), now + 3600)!!.startsWith("Warning: heavy rain until "))
+        assertEquals("Warning: frost", warningLine(listOf(Warning("frost", "minor", now - 5, null)), now))
+        assertNull("over", warningLine(listOf(rain), now + 7200))
+        assertNull("more than 12 hours off", warningLine(listOf(rain), now - 12 * 3600))
+    }
+
+    @Test fun onlyBadAirIsNamed() {
+        assertNull(airLine(60)); assertEquals("Air: poor", airLine(61)); assertEquals("Air: extremely poor", airLine(101))
+    }
+
+    @Test fun aBirthdayIsNamedTheDayBeforeAndOnTheDay() {
+        fun day(s: String) = java.time.LocalDate.parse(s)
+        assertEquals(0, birthdayIn("1990-05-03", day("2026-05-03"))); assertEquals(1, birthdayIn("--05-03", day("2026-05-02")))
+        assertEquals("over new year", 1, birthdayIn("1990-01-01", day("2026-12-31")))
+        assertEquals("no 29 February this year", 0, birthdayIn("2000-02-29", day("2027-02-28")))
+        assertNull(birthdayIn("1990-05-03", day("2026-05-04"))); assertNull(birthdayIn("May", day("2026-05-04")))
     }
 
     @Test fun theMorningMenuSaysOnlyWhatIsKnown() {

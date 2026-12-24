@@ -17,19 +17,20 @@ Item {
     width: 10 * k
     height: 10 * k
 
-    component Part: Image {
-        property string part
-        width: root.width
-        height: root.height
-        source: root.flat || root.c.a > 0 ? A.url(A.parcel(String(root.flat ? root.shadow : root.c), root.ribbon, root.flat, part)) : ""
-        sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
-    }
-    Part { part: "box" }
-    Part {
-        part: "lid"
-        x: 3 * root.k * root.lift
-        y: -7 * root.k * root.lift * (2 - root.lift)
-        rotation: 38 * root.lift
-        opacity: Math.min(1, 3 * (1 - root.lift))
+    // Not an inline component: a running shell can't reload a file that gains one ("Part is not a type").
+    Repeater {
+        model: ["box", "lid"]
+        Image {
+            required property string modelData
+            readonly property real lift: modelData === "lid" ? root.lift : 0
+            width: root.width
+            height: root.height
+            source: root.flat || root.c.a > 0 ? A.url(A.parcel(String(root.flat ? root.shadow : root.c), root.ribbon, root.flat, modelData)) : ""
+            sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
+            x: 3 * root.k * lift
+            y: -7 * root.k * lift * (2 - lift)
+            rotation: 38 * lift
+            opacity: Math.min(1, 3 * (1 - lift))
+        }
     }
 }

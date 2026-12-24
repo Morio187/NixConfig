@@ -33,8 +33,8 @@ import androidx.core.graphics.drawable.toBitmap
 
 // What the system opens when an app asks to pin one of its widgets (AppWidgetManager.requestPinAppWidget, the
 // CONFIRM_PIN_APPWIDGET action): the widget's preview on the look's glass, Add to home or not, as ConfirmPin does for
-// shortcuts. Accepted, the system binds it to the id crema gives, with no bind dialog, and it joins home's first app
-// page, where widgets sit.
+// shortcuts. Accepted, crema binds the id first, as Launcher3 does (accept alone leaves the id empty; the system's bind
+// dialog if crema may not), then the widget joins home's first app page, where widgets sit.
 class ConfirmWidgetPin : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -45,6 +45,15 @@ class ConfirmWidgetPin : ComponentActivity() {
         val look = Looks.byId(this, getSharedPreferences("crema", Context.MODE_PRIVATE).getString("look", "") ?: "")
         val preview = (info.loadPreviewImage(this, 0) ?: info.loadIcon(this, 0))?.toBitmap(360, 240)?.asImageBitmap()
         val label = info.loadLabel(packageManager)
+        var pending = 0
+        // an expired request or a refused bind gives the id back: nothing half-placed on home
+        fun done(bound: Boolean) {
+            if (bound && req.isValid && req.accept(Bundle().apply { putInt(AppWidgetManager.EXTRA_APPWIDGET_ID, pending) })) {
+                Widgets.add(this, pending, 0); Widgets.added.intValue++
+            } else Widgets.host.deleteAppWidgetId(pending)
+            finish()
+        }
+        val bind = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { done(it.resultCode == RESULT_OK) }
         setContent {
             val p = look.palette(isSystemInDarkTheme())
             val shape = RoundedCornerShape((18 * look.world.round).dp)
@@ -60,12 +69,10 @@ class ConfirmWidgetPin : ComponentActivity() {
                         Text("Add to home", color = p.accentInk, fontFamily = look.world.ui, fontSize = 15.sp,
                             modifier = Modifier.testTag("confirm-widget-add").background(p.accent, RoundedCornerShape((10 * look.world.round).dp)).clickable {
                                 Widgets.init(this@ConfirmWidgetPin)
-                                val id = Widgets.host.allocateAppWidgetId()
-                                // an expired request or a refused bind gives the id back: nothing half-placed on home
-                                if (req.isValid && req.accept(Bundle().apply { putInt(AppWidgetManager.EXTRA_APPWIDGET_ID, id) })) {
-                                    Widgets.add(this@ConfirmWidgetPin, id, 0); Widgets.added.intValue++
-                                } else Widgets.host.deleteAppWidgetId(id)
-                                finish()
+                                pending = Widgets.host.allocateAppWidgetId()
+                                if (AppWidgetManager.getInstance(this@ConfirmWidgetPin).bindAppWidgetIdIfAllowed(pending, info.profile, info.provider, null)) done(true)
+                                else bind.launch(android.content.Intent(AppWidgetManager.ACTION_APPWIDGET_BIND).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pending)
+                                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, info.provider).putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER_PROFILE, info.profile))
                             }.padding(horizontal = 14.dp, vertical = 10.dp))
                     }
                 }

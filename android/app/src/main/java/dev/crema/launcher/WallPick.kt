@@ -152,7 +152,7 @@ internal suspend fun decode(ctx: Context, uri: Uri, screen: IntSize): Bitmap? = 
 
 // where the photo sits: zoom over its cover size (1 fills the screen) and its shift from the middle, in px. Read only in
 // graphicsLayer, so a drag or pinch redraws one layer and recomposes nothing
-private class Frame(val bw: Int, val bh: Int) {
+internal class Frame(val bw: Int, val bh: Int) {
     var z by mutableFloatStateOf(1f)
     var tx by mutableFloatStateOf(0f)
     var ty by mutableFloatStateOf(0f)

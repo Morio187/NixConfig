@@ -10,6 +10,8 @@ class Dots : NotificationListenerService() {
     companion object {
         val apps = mutableStateOf(emptySet<String>()) // key(package, user) of each app with a notification that shows a dot
         val timer = mutableStateOf<Long?>(null) // when the clock app's running timer rings (the glance's timer line)
+        class Playing(val line: String, val pkg: String)
+        val playing = mutableStateOf<Playing?>(null) // what plays right now, from the player's own notification (the glance's line)
         fun key(pkg: String, user: android.os.UserHandle) = pkg + "#" + user.hashCode() // per profile: work Gmail is not personal Gmail
         fun has(a: android.content.pm.LauncherActivityInfo) = key(a.componentName.packageName, a.user) in apps.value
         // Launcher3's rule: the channel allows a badge (the user's switch in the app's settings), not a group summary, not
@@ -30,6 +32,16 @@ class Dots : NotificationListenerService() {
             val clock = clockApp(this)
             activeNotifications.orEmpty().filter { it.packageName == clock }.firstNotNullOfOrNull { rings(it.notification) }
         }.getOrNull()
+        Tickets.refresh(this) // the control centre's order tickets read the same grant
+        playing.value = runCatching { activeNotifications.orEmpty().firstNotNullOfOrNull { plays(it) } }.getOrNull()
+    }
+    private fun plays(n: StatusBarNotification): Playing? {
+        val token = n.notification.extras.getParcelable(android.app.Notification.EXTRA_MEDIA_SESSION, android.media.session.MediaSession.Token::class.java) ?: return null
+        val c = android.media.session.MediaController(this, token)
+        if (c.playbackState?.state != android.media.session.PlaybackState.STATE_PLAYING) return null
+        val by = c.metadata?.getString(android.media.MediaMetadata.METADATA_KEY_ARTIST)
+        val title = c.metadata?.getString(android.media.MediaMetadata.METADATA_KEY_TITLE)?.ifBlank { null } ?: return null
+        return Playing("Playing $title" + if (by.isNullOrBlank()) "" else " · $by", n.packageName)
     }
     // the clock app puts a timer's countdown only into the view it draws, not into the notification's own fields; paused, it is plain text
     private fun rings(n: android.app.Notification): Long? {
@@ -39,7 +51,7 @@ class Dots : NotificationListenerService() {
         val left = find(view)?.takeIf { it.isCountDown }?.let { it.base - android.os.SystemClock.elapsedRealtime() } ?: return null
         return if (left > 0) System.currentTimeMillis() + left else null
     }
-    override fun onListenerConnected() { refresh(); SystemColors.checkHome(this) }
+    override fun onListenerConnected() { Tickets.self = this; refresh(); SystemColors.checkHome(this) }
     private var homeSeen = 0L
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         refresh()
@@ -47,5 +59,5 @@ class Dots : NotificationListenerService() {
         if (System.currentTimeMillis() - homeSeen > 60_000) { homeSeen = System.currentTimeMillis(); SystemColors.checkHome(this) }
     }
     override fun onNotificationRemoved(sbn: StatusBarNotification?) = refresh()
-    override fun onListenerDisconnected() { apps.value = emptySet(); timer.value = null }
+    override fun onListenerDisconnected() { apps.value = emptySet(); timer.value = null; playing.value = null; Tickets.self = null; Tickets.slips.value = emptyList() }
 }

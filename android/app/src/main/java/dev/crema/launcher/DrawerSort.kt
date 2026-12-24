@@ -34,7 +34,7 @@ import kotlinx.coroutines.withContext
 // Not done: bulk uninstall (the system asks to confirm each app anyway, so it saves nothing) and drawer folders
 // (home already has folders; a second kind in the A-Z list would break the scroller's letters).
 object DrawerSort {
-    var order by mutableStateOf("name"); private set // "name", "used" or "installed"
+    var order by mutableStateOf("name"); private set // "name", "used", "installed" or "kind"
     var granted by mutableStateOf(false); private set // usage access
     private var loaded = false
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
@@ -84,11 +84,13 @@ object DrawerSort {
 
 // the pure orders, free of Android so the JVM tests reach them. Ties, and apps never used, go by name
 object Orders {
-    fun <T> sort(apps: List<T>, order: String, label: (T) -> String, used: (T) -> Long, installed: (T) -> Long): List<T> {
+    const val OTHER = "Other" // the last shelf: apps that name no category
+    fun <T> sort(apps: List<T>, order: String, label: (T) -> String, used: (T) -> Long, installed: (T) -> Long, kind: (T) -> String = { "" }): List<T> {
         val byName = compareBy<T> { label(it).lowercase() }
         return when (order) {
             "used" -> apps.sortedWith(compareByDescending(used).then(byName))
             "installed" -> apps.sortedWith(compareByDescending(installed).then(byName))
+            "kind" -> apps.sortedWith(compareBy<T> { kind(it) == OTHER }.thenBy(kind).then(byName))
             else -> apps.sortedWith(byName)
         }
     }
@@ -99,13 +101,13 @@ object Orders {
 }
 
 // the suggested row's apps, as the Pixel's drawer shows them at its top: read anew at each opening (DrawerSort.since
-// moves then), off the main thread, from usage access; none without it, or with Home settings' "Suggested apps" off
+// moves then), off the main thread, from usage access; none without it. The drawer's row, the dock's free places and Today each have their own switch
 @Composable
 fun suggestedApps(all: List<LauncherActivityInfo>, n: Int): List<LauncherActivityInfo> {
     val ctx = LocalContext.current
     val sort = DrawerSort.of(ctx)
     val list by produceState(emptyList<LauncherActivityInfo>(), all, sort.granted, DrawerSort.since, HomePrefs.unsuggestedTurn.intValue) {
-        value = if (!sort.granted || !HomePrefs.suggests(ctx)) emptyList() else withContext(Dispatchers.IO) {
+        value = if (!sort.granted) emptyList() else withContext(Dispatchers.IO) {
             val used = runCatching { DrawerSort.lastUsed(ctx) }.getOrDefault(emptyMap())
             val never = HomePrefs.unsuggested(ctx) + ctx.packageName
             Orders.suggested(all.filter { it.componentName.packageName !in never }, { used[it.componentName.packageName] ?: 0L }, n)
@@ -129,7 +131,7 @@ fun orderedApps(all: List<LauncherActivityInfo>): List<LauncherActivityInfo> {
     LaunchedEffect(times) { times?.let { DrawerSort.installed = it.first } }
     return remember(all, order, times) {
         val (inst, used) = times ?: return@remember all // the name order the list already has, until the times are read
-        Orders.sort(all, order, { it.label.toString() }, { used[it.componentName.packageName] ?: 0L }, { inst[it.componentName.packageName] ?: 0L })
+        Orders.sort(all, order, { it.label.toString() }, { used[it.componentName.packageName] ?: 0L }, { inst[it.componentName.packageName] ?: 0L }, Folder::kind)
     }
 }
 

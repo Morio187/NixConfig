@@ -38,6 +38,8 @@ class SpikeTest {
     private fun open() {
         rule.waitUntil(8000) { rule.onAllNodes(hasTestTag("home")).fetchSemanticsNodes().size == 1 }
         rule.onNodeWithTag("home").performTouchInput { longClick(Offset(width / 2f, height * 0.42f)) }
+        rule.waitUntil(5000) { rule.onAllNodes(hasText("More")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("More").performClick()
         rule.waitUntil(5000) { rule.onAllNodes(hasText("To-dos")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("To-dos").performClick()
         rule.waitUntil(5000) { rule.onAllNodes(hasTestTag("spike-new")).fetchSemanticsNodes().size == 1 }

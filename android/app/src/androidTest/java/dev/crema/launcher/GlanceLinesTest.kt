@@ -3,6 +3,7 @@ package dev.crema.launcher
 import android.content.Context
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
+import android.provider.ContactsContract
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -82,5 +83,66 @@ class GlanceLinesTest {
             rule.waitUntil(8000) { UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).currentPackageName == "com.google.android.deskclock" }
         }
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressHome()
+    }
+
+    @Test fun whatPlaysShowsUntilItStops() {
+        val dots = "dev.crema.launcher/dev.crema.launcher.Dots"
+        val had = "Dots" in sh("settings get secure enabled_notification_listeners")
+        sh("pm grant dev.crema.launcher android.permission.POST_NOTIFICATIONS")
+        sh("cmd notification allow_listener $dots")
+        val told = ctx.getSystemService(android.app.NotificationManager::class.java)
+        told.createNotificationChannel(android.app.NotificationChannel("test-music", "Test", android.app.NotificationManager.IMPORTANCE_LOW))
+        val music = android.media.session.MediaSession(ctx, "test-music")
+        try {
+            music.setMetadata(android.media.MediaMetadata.Builder().putString(android.media.MediaMetadata.METADATA_KEY_TITLE, "Slow Drip")
+                .putString(android.media.MediaMetadata.METADATA_KEY_ARTIST, "The Baristas").build())
+            music.setPlaybackState(android.media.session.PlaybackState.Builder().setState(android.media.session.PlaybackState.STATE_PLAYING, 0, 1f).build())
+            music.isActive = true
+            ActivityScenario.launch(HomeActivity::class.java).use {
+                rule.waitUntil(8000) { count("glance-clock") == 1 }
+                told.notify(77, android.app.Notification.Builder(ctx, "test-music").setSmallIcon(android.R.drawable.ic_media_play)
+                    .setStyle(android.app.Notification.MediaStyle().setMediaSession(music.sessionToken)).build())
+                rule.waitUntil(8000) { count("glance-playing") == 1 }
+                rule.onNodeWithTag("glance-playing", true).assertTextContains("Slow Drip", substring = true, ignoreCase = true)
+                    .assertTextContains("The Baristas", substring = true, ignoreCase = true)
+                look("glance-playing")
+                told.cancel(77)
+                rule.waitUntil(8000) { count("glance-playing") == 0 }
+            }
+        } finally {
+            told.cancel(77); told.deleteNotificationChannel("test-music"); music.release()
+            if (!had) sh("cmd notification disallow_listener $dots")
+        }
+    }
+
+    @Test fun aBirthdayTodayIsNamed() {
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        sh("pm grant dev.crema.launcher android.permission.READ_CONTACTS")
+        ui.adoptShellPermissionIdentity(android.Manifest.permission.WRITE_CONTACTS, android.Manifest.permission.READ_CONTACTS)
+        val cr = ctx.contentResolver
+        val raw = cr.insert(ContactsContract.RawContacts.CONTENT_URI, android.content.ContentValues())!!
+        fun data(mime: String, vararg kv: Pair<String, String>) = cr.insert(ContactsContract.Data.CONTENT_URI, android.content.ContentValues().apply {
+            put(ContactsContract.Data.RAW_CONTACT_ID, android.content.ContentUris.parseId(raw)); put(ContactsContract.Data.MIMETYPE, mime); kv.forEach { (k, v) -> put(k, v) } })
+        try {
+            data(ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE, ContactsContract.CommonDataKinds.StructuredName.DISPLAY_NAME to "Zelda Brewer")
+            data(ContactsContract.CommonDataKinds.Event.CONTENT_ITEM_TYPE, ContactsContract.CommonDataKinds.Event.START_DATE to java.time.LocalDate.now().withYear(1992).toString(),
+                ContactsContract.CommonDataKinds.Event.TYPE to "${ContactsContract.CommonDataKinds.Event.TYPE_BIRTHDAY}")
+            ui.dropShellPermissionIdentity()
+            ActivityScenario.launch(HomeActivity::class.java).use {
+                rule.waitUntil(8000) { count("glance-birthday") == 1 }
+                rule.onNodeWithTag("glance-birthday", true).assertTextEquals("Birthday today: Zelda Brewer")
+                look("glance-birthday")
+            }
+        } finally {
+            ui.adoptShellPermissionIdentity(android.Manifest.permission.WRITE_CONTACTS)
+            cr.delete(raw, null, null)
+            ui.dropShellPermissionIdentity()
+        }
+    }
+
+    // a picture of the whole screen, to look at by eye
+    private fun look(name: String) {
+        val dir = java.io.File(ctx.filesDir, "shots").apply { mkdirs() }
+        InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot().let { b -> java.io.File(dir, "$name.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
     }
 }

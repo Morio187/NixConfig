@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livewall">Das eigene, bewegte Hintergrundbild jedes crema-Looks</string>
+    <string name="tile_looks">Looks</string>
+    <string name="widget_cat">Café-Katze</string>
+    <string name="widget_cat_about">Die Café-Katze, in ihrem Fell und deinem Look</string>
+    <string name="widget_clock">Uhr</string>
+    <string name="widget_clock_about">Uhrzeit und Datum, in deinem Look</string>
+    <string name="widget_weather">Wetter</string>
+    <string name="widget_weather_about">Der Himmel gerade, aus dem Überblick</string>
+    <string name="widget_glance">Auf einen Blick</string>
+    <string name="widget_glance_about">Datum, Wetter und dein nächster Termin</string>
+    <string name="sleep_label">crema: Doppeltippen zum Sperren</string>
+    <string name="sleep_summary">Doppeltippe auf eine leere Stelle des Startbildschirms, um den Bildschirm zu sperren</string>
+    <string name="sleep_description">crema nutzt dies nur, um den Bildschirm zu sperren, wenn du auf eine leere Stelle des Startbildschirms doppeltippst. Android erlaubt einem Startbildschirm, das Telefon nur so zu sperren und dabei die Entsperrung per Fingerabdruck zu erhalten. Es liest nichts auf dem Bildschirm und sieht keine Ereignisse.</string>
+</resources>

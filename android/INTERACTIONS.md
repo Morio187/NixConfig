@@ -20,9 +20,16 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Home long-press → Napkin: type, back, open again | the note is kept as it is typed and still there; back or a tap beside it puts it away (`NapkinTest`) | pass | opens with the keyboard; typing not tried |
 | Home long-press → Order pad: draw, tap beside it, back, Throw away, Keep | a finger or pen leaves ink; a tap beside it does nothing; back puts it away and the drawing is still there next time (until the launcher restarts); "Throw away" wipes it; "Keep" saves it as a picture in Pictures/Napkins (`PadTest`) | pass | — |
 | Home long-press → To-dos: add, tap, tap again, clear, back | a tap marks one done and another takes it back; "Clear the done ones" removes them; the rest, and anything typed but not added, is still there next time (`SpikeTest`) | pass | — |
+| Home long-press → House guide: tap an area, type, back | the list jumps to the area; only features with every typed word stay, "Nothing in the guide matches" for none; back puts it away (`GuideTest`) | — | — |
 | Pick a look whose wallpaper recolours the system, then open the picker again | the system recreates home; the picker still opens (`pickerWorksAfterAWallpaperRecolour`, run alone with one retry: the harness can hang on the recreate) | pass | — |
 | Pick a look with phone colours on (granted), then switch them off | Android's theme setting gets the look's seed and style, other keys kept; off puts the user's value back (`phoneColoursFollowTheLookAndGoBack`, run alone with one retry) | pass | — (needs the user's grant) |
 | Pick every look once | the look applies and is saved, no crash (`everyLookPicks`) | pass | — |
+| Home long-press → Control centre: tap the mug, back, back | the clock, the gauges, the bar cup, volume and the toggles; the mug opens Coffee level; the first back returns to the centre, the second puts it away (`theControlCentreShowsTheBarAndTheCoffeeLevel`) | — | — |
+| Control centre → 5 min; back; tap the live cup; Stop | the cup drains and the time runs; under the glance the live cup shows the brew; its tap opens the centre; Stop ends it and the live cup goes (`aBrewDrainsTheCupAndShowsInTheLiveCup`) | — | — |
+| Control centre: drag a volume slider; tap Torch, Vibrate; tap Internet, NFC, Bluetooth | the stream's volume follows; the torch and the ringer switch; Android's panel or page opens over home | — | — |
+| Control centre → specials board, music playing: back, play, next; drag the progress | the player follows; the drag scrubs | — | — |
+| Control centre → Notifications: tap a stub, Reply, type, Send; × on a slip; swipe a slip; tap a slip | the stub's action runs and it tears off; the reply reaches the app; × and the swipe clear it from the phone; the tap opens it and an auto-cancel one goes (`ticketsOpenTearStubsReplyAndClear`) | — | — |
+| Control centre without notification access → Allow notification access | Android's access page for crema notification dots (one access serves the dots and the tickets) (`withoutAccessTheSpikeAsks`: the ask shows) | — | — |
 
 ## Home
 
@@ -30,7 +37,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 |---|---|---|---|
 | Back on bare home (key or edge swipe) | nothing: home stays, never finished and restarted (`backOnBareHomeKeepsHome`) | pass | pass |
 | Swipe left / right | the next page and back (pager offset checked; `pagesSwipeBothWays`) | pass | pass |
-| Long-press empty space | home menu at the finger | pass (every sheet test) | pass |
+| Long-press empty space | home menu at the finger, at most seven rows; More holds the rest | — | — |
 | Swipe up anywhere | drawer follows the finger and opens (`drawerOpensScrollsAndClosesFromTheTop`) | pass | — |
 | Drawer open; swipe down on its search field | the drawer follows the finger down and closes, as on the Pixel; the tabs and the paused panel take the same pull (`drawerClosesFromItsSearchField`; failed before: the drawer stayed open, only its list took the pull) | pass | — |
 | Drawer open; type "clock"; close it on home (swipe down, Back or Home); open it again | the search is empty and the full list shows, as on the Pixel (`drawerSearchIsEmptyAfterAClose`; failed before, seen on the Pixel 2026-12-23: the old text stayed and the next typing added to it, "clockclock"; only leaving home for an app emptied it) | pass | — |
@@ -43,6 +50,15 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | A folder's name being typed, then a tap outside; again, then an app lifted and carried past the folder's edge | the keyboard goes both times (at the lift); once the app is past the edge the folder and the wallpaper's blur are gone, as from the drawer (`aFolderTakesItsKeyboardAndBlurWhenItGoes`; failed before: the keyboard stayed with the app lifted out, then, with that fixed, the wallpaper stayed blurred) | pass | — |
 | Hold a folder; carry it onto an app's middle; open it and carry an app out onto another app | the folder's menu (Open, Remove from home); the folder takes that place (folders don't nest); the folder fades behind the finger, the two apps make a folder, and the one app left stands alone where the folder was (`foldersCarryAndAppsLeaveThem`) | pass | — |
 | An app asks to pin a shortcut; hold a shortcut in an app's menu; tap the pinned one; hold it, Remove from home | crema (as home) shows the look's Add to home screen sheet with the shortcut and Cancel / Add to home; the shortcut lands on the last page with its app's badge, as does one held in the menu; a tap opens it; removed, the system unpins it (`pinnedShortcutsConfirmAndFromTheMenu`, proof q18/shortcuts.webp; the sheet has no drag to place: the system drag reaches home behind the sheet without events) | pass | — |
+| Home settings → Layout → Search bar on home; tap the bar; turn it off | off at first, home as it was; on, the look's pill sits under the dock on every page and a tap opens the drawer with its search focused; off, it goes (`theHomeSearchBarIsAnOptionAndOpensTheSearch`) | — | — |
+| On page 1, pull right past it; Close; long-press → Today; Back | the left-most page (Today) slides in from the start: greeting, date, the calendar's next week (or a row asking for it), open to-dos, the napkin, today's screen time and recent apps; Close and Back shut it; Home shuts it and goes to page 1; a swipe left still turns to the app pages (`TodayPageTest`) | — | — |
+| TalkBack on: an app on page 2 → Actions → Move to page 3, Add to the dock; a folder; double tap a tile | each move lands as a carry there would (its old place a gap); a double tap opens the app or folder, a double tap and hold its menu (`anAppMovesToAnotherPageAndTheDock`) | — | — |
+| A folder of 20 apps on page 1: open it, swipe left in it | 16 apps on its first page, 4 × 4, dots under them; the swipe shows the other 4 (`aBigFolderOpensInPages`) | — | — |
+| crema in a right-to-left language: swipe right, left, then left past page 1; carry an app to the left edge | the next page comes from the left; back on page 1 a further pull opens Today from the right; the left edge turns to the next page (`rightToLeftTurnsThePagesTheOtherWay`; failed before by reading: the edge turned the wrong way) | — | — |
+| Rotation allowed, the phone sideways | the dock shows, the pages turn, the drawer opens (`sidewaysHomeStillWorks`) | — | — |
+| A hardware keyboard on home (search bar on): arrows, Tab, Right in the dock, Menu, Back, Shift+F10, Back, Tab, Enter | the arrows bring a ring (accent, an ink edge inside) onto a tile and move it; Tab goes from the pages to the dock, then the search bar, then the pages; Menu and Shift+F10 show the app's menu as a hold does; Enter on the search bar opens the drawer's search (`keysMoveARingOpenAndShowTheMenu`, keys through the instrumentation) | — | Enter on a tile opens the app: by hand |
+| Plug the charger in on home | the mug pours full with three drops and the charge, then goes by itself; nothing under it stops taking touches (`pluggingInSplashes`) | — | — |
+| Rain, snow, fog, storm in the glance's weather; Home settings → At a glance → Weather on the glass off (the default), then on | off: nothing on the glance; on: beads, rime in the corners, a haze, beads and a flash now and then on the glance; none when clear (`rainAndSnowSitOnTheGlance`) | — | — |
 
 ## Pairing
 
@@ -84,6 +100,12 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Switch a line of the glance off in Home settings, "At a glance" | the line leaves home at once and comes back with the switch; a line that is off is not looked up and asks for no access (`GlanceLinesTest.aLineSwitchedOffLeavesTheGlance`) | passes (2026-12-23) | — |
 | Leave the flashlight on, then tap its line in the glance | "Flashlight on" stands there while it is lit; the tap turns it off and the line goes (`GlanceLinesTest.aFlashlightLeftOnShowsAndATapTurnsItOff`) | pass | — |
 | Start a timer in the clock app (crema has notification access) | "Timer until" and the time it rings; no line while it is paused; a tap opens the clock app (`GlanceLinesTest.aRunningTimerShowsWhenItRings`: the line and its time) | pass | — |
+| A weather warning is out for here, or the air is bad | "Warning: heavy rain from 23:00", "Air: poor"; nothing on a clear day; a tap opens the weather (JVM `GlanceTest.theWorstWarningIsNamed`, `onlyBadAirIsNamed`) | — | — |
+| Music plays (crema has notification access) | "Playing", the title and the artist, with steam rising beside it; gone when it pauses; a tap opens the player (`GlanceLinesTest.whatPlaysShowsUntilItStops`) | pass | — |
+| A contact's birthday is today or tomorrow (crema may read contacts) | the name and the day; a tap opens the contact (JVM `GlanceTest.aBirthdayIsNamedTheDayBeforeAndOnTheDay`; `GlanceLinesTest.aBirthdayTodayIsNamed`) | pass | — |
+| Type "emoji cat" in the drawer's search, tap a row | emoji by name; the tap copies it (`AnswerTest.emojiAreFoundByNameAndCopied`) | pass | — |
+| Type "@" and a word in the drawer's search (notification access given) | the waiting notifications with every typed word, newest first; a tap opens one, or copies its text if it opens nothing (JVM `TicketsTest`) | — | — |
+| Type "wallpaper" in the drawer's search, tap crema's row | the drawer closes and the wallpaper sheet opens (`AnswerTest.theSearchOpensTheWallpapers`) | pass | — |
 
 ## Blur
 
@@ -96,6 +118,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Interaction | Expected | Emulator | Pixel |
 |---|---|---|---|
 | Home's long-press → The cat's place; Treat; hold the floor and move; tap the post, the basket, the lamp; Close; the drawer's search "cat"; Back | the room opens with the cat on its rug and the window's sky; the treat drops and the cat runs to it and eats it; a red dot follows the finger and the cat runs to it, faces it wide-eyed and pounces onto it; a treat the laser interrupted is eaten after; it scratches the post (marks), looks in the basket, the lamp toggles; Close and Back zoom it shut; the search row opens it with the keyboard put away (`catsPlaceOpensPlaysAndCloses`, shots place, place-toss, place-treat, place-laser, place-after, place-scratch on a held clock) | pass | — |
+| The cat's place on a holiday (the laptop's dates; the birthday once paired) | its garland hangs over the window and sways, still with Less motion; a plain day has none (`GarlandTest`) | — | — |
 | The cat's place with no answering JS sandbox: after an earlier visit, and on a first start with nothing kept | the cat lies asleep on its rug, from its kept look or the baked house cat (`assets/cat-default.json`); its treat sign keeps its icon (`catsPlaceKeepsItsCatWithoutTheSandbox`; failed before: the room was empty, then crashed) | pass | no cat in the release build, 12:53 (likely a call that never answered; unproven) |
 | The sandbox's process gone under a live cat (the system reclaims it) | home carries on; the cat on screen wakes again by itself on a new sandbox, without leaving the room (`homeOutlivesTheCatsSandbox`; failed before: "isolate closed" crashed home; a killed sandbox process crashed it on the emulator) | pass | — |
 | A sandbox call that never answers; the sandbox's process frozen (SIGSTOP, by hand on the emulator) | after 8 s the call is dropped and logged (`crema-cat`: the function and the wait), the cat sleeps, a new sandbox comes up (backing off 1 s to 60 s while it can't) and the cat wakes (`aStuckSandboxCallLetsTheCatWakeAgain`; failed before: the cat never woke; a frozen sandbox froze home into "crema isn't responding", now home stays live) | pass | — |
@@ -107,6 +130,10 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Hold a widget, drag the right handle 1.2 cells, then the bottom one | the frame and four handles show; the widget is a cell wider, then a row taller, snapped (`widgetHoldFramesItAndHandlesResizeByCells`; proof q18/widget-resize.webp) | pass | — |
 | Back while a widget is framed | the frame goes (`backLeavesTheWidgetFrame`) | pass | — |
 | Hold a widget and carry it onto Remove | it leaves home and its id is freed (`widgetCarriedToRemoveLeavesHome`) | pass | — |
+| Hold a widget, carry it to the right edge and hold, let go on the next page | the page turns once; the widget is on the next app page (`aWidgetCarriedToThePageEdgeMovesToTheNextPage`) | — | — |
+| Hold a widget that can be set up again → Widget settings; back | its own setup opens; back comes home with the widget kept; a widget without setup has no chip (`widgetSettingsChipOpensItsSetup`, `aWidgetWithoutSetupHasNoSettingsChip`) | — | — |
+| TalkBack on: a widget → Actions → Wider, Narrower, Taller, Shorter, Move to page N, Remove | a cell at a time within the widget's own limits, as the frame's handles; to the end of that page's widgets; Remove with Undo (`aWidgetMovesAndGrows`) | — | — |
+| Long-press → Widgets, nothing searched; then type "clock" | Suggested leads the list (crema's own and the dock apps' widgets, two an app, six in all), then All widgets; a search shows only matches (`suggestedWidgetsLeadThePicker`, `WidgetSuggestTest`) | — | — |
 
 ## Home settings
 
@@ -116,6 +143,10 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Hidden apps: hide one, scroll the list, open the drawer | the app is gone from the drawer; the list scrolls (`aHiddenAppLeavesTheDrawerAndComesBack`) | pass | — |
 | Allow home screen rotation on, then off | home may turn with the phone, then stands upright again (`rotationSwitchFreesHome`) | pass | — |
 | Phone colours switch (granted) | moved here from the looks picker; see the colours row above | pass | — |
+| Home settings → Reset layout: Cancel, then Reset | Cancel keeps the layout; Reset asks first, then page 1 is bare and the pages are made again from the apps (`resetLayoutAsksFirst`) | — | — |
+| Home settings → Long names: 2, then 1 | a name too long for its tile takes two lines, then one ending in "…" again (`aLongNameTakesTwoLinesWhenAsked`) | — | — |
+| Settings → Apps → crema → Language → Deutsch; long-press home; Home settings | the menu and Home settings' headers and main rows in German (Hintergrund, Startbildschirm-Einstellungen, App-Raster); texts not yet in words.xml stay English (`homeSpeaksGerman`) | — | — |
+| Home settings → Look → High contrast on, off; the phone's high-contrast text on with crema's switch untouched | on: the ink full on every ground, the glass opaque, names on the wallpaper on a plate, at once; off: the look as it was; the switch is kept; untouched it follows the phone's (`theSwitchTurnsItOnAndOff`, `followsThePhoneUntilTouched`) | — | the look itself: by eye |
 
 ## Dock
 
@@ -123,6 +154,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 |---|---|---|---|
 | Page 1 with two curated apps, then five; a full dock of stock apps | a short row's glass fits its apps and sits centred; a full row fills the width; the dock holds five (`pageOneShortAndFullRows`) | pass | — |
 | Carry a dock app along the dock; a drawer app to an empty place; a dock app to Remove; a drawer app onto a full dock | it moves along; the empty place (outlined while carrying) takes it; Remove takes it off the dock; on a full dock the place's app goes to the last app page, never off home; the search keyboard goes when an app is lifted out of the drawer (`dockEditsAsThePixels`; the very first run straight after an emulator boot can miss a hold while the phone is still busy starting; the suite runs it warm and it passes) | pass | — |
+| A dock with free places, Settings just used (usage access), Suggested apps in the dock on; hold the ringed suggestion → Don't suggest this app; Suggested apps in the dock off | the latest used apps fill the free places, ringed, a tap opens one, a hold carries it in like a drawer app; left out, it goes from the dock at once; off, the places stay empty (`theDocksFreePlacesSuggestAndOneCanBeLeftOut`) | — | — |
 
 ## Haptics
 
@@ -186,6 +218,8 @@ Scrolling a long folder, drag and drop (to another page, edge flip, new page), a
 | Restore a file whose widgets belong to another phone | the widgets on home stay; the message doesn't claim widgets and says how many couldn't come back (`foreignWidgetsLeaveTheOnesOnHome`; failed before: every widget on home was deleted and it said "Restored widgets") | pass | — |
 | Wallpaper → own photo that can't be decoded (or runs out of memory) | no crash; the row says "Couldn't open that photo" (`anUnreadablePhotoIsNoCrash`; before: nothing happened, no word) | pass | — |
 | Home settings → Sort apps: A–Z, New (newest install first), Used without usage access | the drawer reorders and starts at its top; Used without access stays A–Z; apps installed since the last opening wear a dot that the next opening clears; an app's menu says when it was installed, and its size only with access (`DrawerSortTest`, `OrdersTest`; failed first: after a re-sort the list kept following the old first app) | pass | — |
+| Home settings → Sort apps → Kind | a named shelf per kind of app, A–Z on each, "Other" last (`DrawerSortTest.byKindPutsAShelfPerKind`, `OrdersTest`) | — | — |
+| Hold an app in the drawer → Keep on the shelf / Take off the shelf | up to five apps stay on a shelf above the list, in the order they were put there; a sixth is refused with a note; hidden, uninstalled and work apps never show there; gone while searching; a layout backup keeps it (`DrawerSortTest.theShelfKeepsUpToFiveApps`, `LayoutBackupTest`) | — | — |
 | Looks → "House colours from the wallpaper" | the house look takes the wallpaper's hue; every text pair stays at 4.5:1 in latte and espresso; off by default (`YouTest`) | pass (JVM) | — |
 | Home starts with an empty or broken app-pages value (a fresh process) | home comes up with its pages made again from the apps, no crash (`anEmptyPagesValueIsNoCrash`; failed before: JSONException "End of input at character 0" in Home(), seen when WidgetScrollTest ran after a test left "" behind) | pass | — |
 | Drawer search: a sum, a conversion or a time; Enter | the answer is on top and Enter copies it (`AnswerTest`, `SumsTest`) | pass | — |
