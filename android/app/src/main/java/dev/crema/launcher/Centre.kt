@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -69,6 +70,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
@@ -319,7 +321,7 @@ private fun Volume(look: Look, p: Palette) {
         val max = audio.getStreamMaxVolume(stream).coerceAtLeast(1)
         val v = remember(turn) { audio.getStreamVolume(stream) }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(Words.of(name), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.width(64.dp))
+            Text(Words.of(name), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.widthIn(min = 64.dp)) // a long word (German, a large font) widens it, unbroken
             Slider(v.toFloat(), { n -> runCatching { audio.setStreamVolume(stream, Math.round(n), 0) }; turn++ }, valueRange = 0f..max.toFloat(), steps = (max - 1).coerceAtLeast(0),
                 modifier = Modifier.weight(1f).testTag("volume-${name.lowercase()}"), colors = SliderDefaults.colors(thumbColor = p.accent, activeTrackColor = p.accent, inactiveTrackColor = p.sunken))
         }
@@ -361,8 +363,13 @@ private fun Toggles(look: Look, p: Palette, open: (Intent) -> Unit) {
     )
     val onWord = Words.of("On"); val offWord = Words.of("Off")
     val penned = Pens.kit?.sets?.containsKey(look.world.pen) == true
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (row in items.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val measure = androidx.compose.ui.text.rememberTextMeasurer()
+    val style = androidx.compose.ui.text.TextStyle(fontFamily = look.world.ui, fontSize = 14.sp)
+    BoxWithConstraints { val half = (maxWidth - 8.dp) / 2; Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // two a row while the longest name fits half the width beside its mark; else one a row, no word broken
+        val longest = with(LocalDensity.current) { items.maxOf { (n, on) -> measure.measure(Words.of(n) + if (on == null) "  ›" else "", style).size.width }.toDp() }
+        val perRow = if (longest + 14.dp * 2 + 30.dp <= half) 2 else 1
+        for (row in items.chunked(perRow)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((name, on, act) in row) Row(Modifier.weight(1f).testTag("toggle-${name.lowercase().replace(' ', '-')}").heightIn(min = 48.dp).clip(RoundedCornerShape((12 * look.world.round).dp))
                     .background(if (on == true) p.accent else p.raised).clickable(onClick = act).padding(horizontal = 14.dp)
                     .semantics(mergeDescendants = true) { if (on != null) stateDescription = if (on) onWord else offWord },
@@ -374,9 +381,9 @@ private fun Toggles(look: Look, p: Palette, open: (Intent) -> Unit) {
                 if (!PenIcon(look, toggleIcon.getValue(name), ink, 20.dp, dark = ground.luminance() < 0.4f) && penned) Spacer(Modifier.size(20.dp))
                 Text(Words.of(name) + if (on == null) "  ›" else "", color = ink, fontFamily = look.world.ui, fontSize = 14.sp)
             }
-            if (row.size == 1) Spacer(Modifier.weight(1f))
+            if (row.size < perRow) Spacer(Modifier.weight(1f))
         }
-    }
+    } }
 }
 
 // the coffee level and the battery's report (BatteryReportPage.qml): the day's charge as coffee in a glass, time on the
