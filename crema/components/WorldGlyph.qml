@@ -9,6 +9,7 @@ import "../theme/glyphs/Circuit.js" as Circuit
 //   nib      the strokes inked with a broad nib: the thin line laid down at copies spread along the nib's edge, so the
 //            stroke is thick across the nib and thin along it, its ends cut square to the nib; the gilt fill under it
 //   circuit  one trail, square caps and mitred joins, in whole pixels on the pixel grid (Circuit.snap, by the set's rule)
+//   house    the house's own pen (HouseGlyph): a house-family look's props beside the house's marks (HouseLooks.js)
 // Either way what is not reached (a level, a thing switched off) is drawn faint, and a gauge filling up (solid) lights
 // its level block.
 Item {
@@ -23,6 +24,7 @@ Item {
     readonly property var d: Glyphs.at(set, name, size)
     readonly property var rule: Glyphs.ruleOf(set) ?? ({})
     readonly property bool nib: rule.engine === "nib"
+    readonly property bool house: rule.engine === "house"
     readonly property bool small: size <= (rule.smallAt ?? 0)
     readonly property real thin: small ? rule.smallThin ?? 0 : rule.thin ?? 0
     readonly property real reach: ((small ? rule.smallThick : rule.thick) ?? 0) - thin // the nib's width past the thin line
@@ -90,14 +92,24 @@ Item {
             }
         }
     }
+    Loader {
+        active: !!root.d && root.house
+        sourceComponent: HouseGlyph {
+            name: root.name
+            d: root.d
+            size: root.size
+            color: root.color
+            solid: root.solid
+        }
+    }
     Shape { // circuit: the trail, a lit block (a full thing, a gauge's level), and the faint trail, in real pixels
-        visible: !!root.d && !root.nib
+        visible: !!root.d && !root.nib && !root.house
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
             strokeWidth: -1
             fillColor: root.color
-            PathSvg { path: root.nib ? "" : Circuit.snap((root.d?.fill ?? "") + (root.solid ? root.d?.level ?? "" : ""), root.size, root.rule) }
+            PathSvg { path: root.nib || root.house ? "" : Circuit.snap((root.d?.fill ?? "") + (root.solid ? root.d?.level ?? "" : ""), root.size, root.rule) }
         }
         ShapePath {
             strokeWidth: Circuit.width(root.size, root.nib ? null : root.rule)
@@ -105,7 +117,7 @@ Item {
             fillColor: "transparent"
             capStyle: ShapePath.SquareCap
             joinStyle: ShapePath.MiterJoin
-            PathSvg { path: root.nib ? "" : Circuit.snap(root.d?.faint ?? "", root.size, root.rule) }
+            PathSvg { path: root.nib || root.house ? "" : Circuit.snap(root.d?.faint ?? "", root.size, root.rule) }
         }
         ShapePath {
             strokeWidth: Circuit.width(root.size, root.nib ? null : root.rule)
@@ -113,7 +125,7 @@ Item {
             fillColor: "transparent"
             capStyle: ShapePath.SquareCap
             joinStyle: ShapePath.MiterJoin
-            PathSvg { path: root.nib ? "" : Circuit.snap(root.d?.d ?? "", root.size, root.rule) }
+            PathSvg { path: root.nib || root.house ? "" : Circuit.snap(root.d?.d ?? "", root.size, root.rule) }
         }
     }
 }

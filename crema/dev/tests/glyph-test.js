@@ -10,9 +10,11 @@ const H = new Function(strip(path.join(dir, "House.js")) + "; return { rule, swa
 const own = f => new Function(strip(path.join(dir, f)) + "; return { rule, drawings };")();
 const Nib = own("Nib.js"), Circuit = own("Circuit.js"), Pixel = own("Pixel.js"), Console = own("Console.js");
 const Sk = new Function(strip(path.join(dir, "Skeleton.js")) + "; return { skeletons, has, pen };")();
-const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf };")({ drawings: P }, Nib, Circuit, Pixel, Console, Sk);
+const HL = new Function("House", strip(path.join(dir, "HouseLooks.js")) + "; return { rule, props, set };")(H);
+const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "HouseLooks", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf };")({ drawings: P }, Nib, Circuit, Pixel, Console, HL, Sk);
 const T = new Function(strip(path.join(root, "theme/Themes.js")) + "; return { worlds, props, worldOf };")();
 const sets = { nib: Nib, circuit: Circuit, handheld: Pixel, console: Console }; // the looks with a set of their own
+for (const k of Object.keys(HL.props)) sets[k] = HL.set(k); // and the house family's (HouseLooks.js)
 
 const hex = /^#[0-9a-fA-F]{6}$/;
 // every number in a path, read as coordinates, stays on the grid (arc radii and flags too: all are small)
@@ -101,12 +103,37 @@ for (const [set, S] of Object.entries(sets)) {
     for (const [n, d] of Object.entries(S.drawings)) if (d.s) a.ok((pathOk(d.s.d) || !d.s.d && pathOk(d.s.fill)) && G.at(set, n, 16) === d.s && G.at(set, n, 24) === d, `${set} ${n}: small variant`);
     for (const [id, p] of Object.entries(T.props)) {
         if (T.worldOf(id).glyphs !== set) continue;
+        if (S.rule.engine === "house") { // the house family: what the look names is drawn; a gauge it leaves out stays the house's
+            for (const [k, g] of [...SLOTS.map(k => [k, p[k]]).filter(x => x[1]), ["money", p.money[2]], ...p.pip.map(g => ["pip", g])])
+                a.ok(HL.props[set][g], `${id}.${k}: ${g} not drawn in ${set}`);
+            continue;
+        }
         const slots = [...SLOTS.map(k => [k, p[k]]), ["money", p.money[2]], ...p.pip.map(g => ["pip", g])];
         for (const [k, g] of slots) a.ok(g && S.drawings[g], `${id}.${k}: ${g} not in ${set}`);
         const names = slots.map(s => s[1]);
         a.strictEqual(new Set(names).size, names.length, `${id}: two slots share a drawing (${names.join(", ")})`);
     }
 }
+// the house family: the house's own drawings and its skeletons, unchanged in its pen; props only added. A workspace
+// marker has an empty and an active form, each a shape of its own (not the same lines lit or dimmed)
+for (const k of Object.keys(HL.props)) {
+    const S = sets[k];
+    a.strictEqual(S.rule.engine, "house", `${k}: the house pen`);
+    for (const r of ["stroke", "small", "smallAt", "faint"]) a.strictEqual(S.rule[r], H.rule[r], `${k}: House.rule.${r}`);
+    for (const [n, d] of Object.entries(H.drawings)) a.strictEqual(S.drawings[n], d, `${k} ${n}: the house's own drawing`);
+    for (const [n, w] of Object.entries(H.swap)) if (H.drawings[w]) a.strictEqual(S.drawings[n], H.drawings[w], `${k} ${n}: the house's swap`);
+    for (const n of Object.keys(Sk.skeletons)) if (!H.drawings[n])
+        for (const z of [16, 24]) a.deepStrictEqual(G.at(k, n, z), Sk.pen("house", n, z, H.rule.smallAt), `${k} ${n} at ${z}: the house's skeleton`);
+    for (const n of Object.keys(S.drawings)) a.ok(H.drawings[n] || H.swap[n] || /^prop_/.test(n), `${k} ${n}: only props are its own`);
+    for (const [id, p] of Object.entries(T.props)) if (T.worldOf(id).glyphs === k)
+        for (const g of p.pip) {
+            const f = [g, g + "_empty", g + "_active"].map(n => S.drawings[n]);
+            a.ok(f.every(Boolean), `${id}: ${g} has an empty and an active form`);
+            a.strictEqual(new Set(f.map(v => v.d)).size, 3, `${id}: ${g}'s three states differ in their lines`);
+        }
+}
+a.strictEqual(G.ruleOf("blocks"), null, "a Props.js set is no house-family set");
+
 for (const k of G.drawnKinds) a.ok(G.has("any", "app_" + k), `app_${k} tile missing`);
 a.ok(!G.has("", "prop_donut"), "the house look draws no props");
 a.strictEqual(G.shape("any", "wifi"), null, "Material names stay Material Symbols in the looks without a hand of their own");

@@ -14,8 +14,11 @@ Item {
     property bool focused: false
     property bool occupied: false
     readonly property var list: Theme.world.props?.pip ?? []
-    readonly property string glyph: list.length ? list[index % list.length] : ""
     readonly property string set: Theme.world.glyphs || "blocks"
+    readonly property string prop: list.length ? list[index % list.length] : ""
+    // a look may draw the states apart by shape (HouseLooks.js: prop_door_empty, prop_door_active), not only by strength
+    readonly property string form: focused ? "_active" : occupied ? "" : "_empty"
+    readonly property string glyph: Glyphs.has(set, prop + form) ? prop + form : prop
     readonly property bool active: glyph !== "" && Glyphs.has(set, glyph)
     readonly property var layers: active ? Glyphs.paintLayers(glyph, set) : []
 
