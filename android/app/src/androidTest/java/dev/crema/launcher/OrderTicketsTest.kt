@@ -84,7 +84,8 @@ class OrderTicketsTest {
         rule.waitUntil(5000) { has("centre") }
     }
     private fun shown(title: String) = rule.onAllNodes(hasText(title), true).fetchSemanticsNodes().isNotEmpty()
-    private fun live(id: Int) = nm.activeNotifications.any { it.id == id }
+    // Android's own silent-group header also has id 1, but carries a tag
+    private fun live(id: Int) = nm.activeNotifications.any { it.id == id && it.tag == null }
     private fun heard(s: String) = synchronized(got) { s in got }
 
     @Test fun ticketsOpenTearStubsReplyAndClear() {
