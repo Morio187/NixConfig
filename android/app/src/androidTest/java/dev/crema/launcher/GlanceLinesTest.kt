@@ -65,7 +65,8 @@ class GlanceLinesTest {
         try {
             ActivityScenario.launch(HomeActivity::class.java).use {
                 sh("am start -a android.intent.action.SET_TIMER --ei android.intent.extra.alarm.LENGTH 600 --ez android.intent.extra.alarm.SKIP_UI true")
-                rule.waitUntil(15000) { count("glance-timer") == 1 }
+                // the Clock's timer handler takes the front a moment (home stopped, no compose root): not yet, rather than a throw
+                rule.waitUntil(15000) { runCatching { count("glance-timer") == 1 }.getOrDefault(false) }
                 val at = Dots.timer.value!! - System.currentTimeMillis()
                 check(at in 540_000..605_000) { "rings in $at ms" }
             }
