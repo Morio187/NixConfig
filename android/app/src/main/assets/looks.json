@@ -4622,19 +4622,23 @@
     "track": 2,
     "signature": "beam",
     "props": {
-     "emblem": "prop_communicator",
-     "tool": "prop_phaser",
-     "battery": "prop_communicator",
+     "emblem": "prop_console",
+     "tool": "prop_slate",
+     "battery": "prop_cell",
      "money": [
       "credit",
       "credits",
-      "prop_coin"
+      "prop_chit"
      ],
+     "cpu": "prop_core",
+     "memory": "prop_module",
+     "temp": "prop_coil",
+     "disk": "prop_disk",
      "pip": [
-      "prop_communicator"
+      "prop_light"
      ],
-     "counter": "prop_phaser",
-     "tray": "prop_station",
+     "counter": "prop_panel",
+     "tray": "prop_locker",
      "rail": "panel"
     },
     "words": {
@@ -4670,53 +4674,9 @@
      "#7ad0a0"
     ],
     "pips": [
-     [
-      {
-       "d": "M12 2.5L17.5 20.5 12 17 6.5 20.5ZM10 8.9A8.5 4.2 0 0 0 7.7 16.6ZM14 8.9A8.5 4.2 0 0 1 16.3 16.6Z",
-       "color": "#e2c25e",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M10 8.9A8.5 4.2 0 0 0 7.7 16.6ZM14 8.9A8.5 4.2 0 0 1 16.3 16.6Z",
-       "color": "#c4ccd6",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M12 2.5L17.5 20.5 12 17 6.5 20.5ZM10 8.9A8.5 4.2 0 0 0 7.7 16.6ZM14 8.9A8.5 4.2 0 0 1 16.3 16.6Z",
-       "color": "#6e4f12",
-       "stroke": true,
-       "edge": true
-      }
-     ]
+     []
     ],
-    "counter": [
-     {
-      "d": "M3.5 6.5H15.5L20.5 7.5V10L15.5 11H11L9.5 17.5Q9.2 18.5 8.2 18.5H6Q5 18.5 5.2 17.4L6.5 11H4.5Q3.5 11 3.5 10Z",
-      "color": "#a0aab4",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M17.5 7.4L20.5 7.5V10L17.5 10.1Z",
-      "color": "#f2c21e",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M11 6.5V11",
-      "color": "#22282e",
-      "stroke": true,
-      "edge": false
-     },
-     {
-      "d": "M3.5 6.5H15.5L20.5 7.5V10L15.5 11H11L9.5 17.5Q9.2 18.5 8.2 18.5H6Q5 18.5 5.2 17.4L6.5 11H4.5Q3.5 11 3.5 10Z",
-      "color": "#22282e",
-      "stroke": true,
-      "edge": true
-     }
-    ],
+    "counter": [],
     "house": false,
     "pen": "console",
     "icons": {
