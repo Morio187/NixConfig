@@ -62,9 +62,9 @@ var drawings = {
     // ---- Material names the grid draws itself (the "cyber" swaps were chips, or duplicates) ----
     // a favourite: an eight-pointed star
     star: { d: "M12 2L15 5H19V9L22 12L19 15V19H15L12 22L9 19H5V15L2 12L5 9V5H9L12 2" },
-    // settings: a gear with eight teeth
-    settings: { d: "M9.5 6H10.5V3H13.5V6H14.5L15.25 6.75L17.25 4.75L19.25 6.75L17.25 8.75L18 9.5V10.5H21V13.5H18V14.5L17.25 15.25L19.25 17.25L17.25 19.25L15.25 17.25L14.5 18H13.5V21H10.5V18H9.5L8.75 17.25L6.75 19.25L4.75 17.25L6.75 15.25L6 14.5V13.5H3V10.5H6V9.5L6.75 8.75L4.75 6.75L6.75 4.75L8.75 6.75L9.5 6",
-        s: { d: "M10 7H14L17 10V14L14 17H10L7 14V10L10 7M12 3.5V7M12 17V20.5M3.5 12H7M17 12H20.5M15.5 8.5L17.5 6.5M8.5 8.5L6.5 6.5M15.5 15.5L17.5 17.5M8.5 15.5L6.5 17.5" } }, // small: eight even teeth round the hole (six read as a beetle)
+    // settings: a gear with eight teeth and its hub
+    settings: { d: "M9.5 6H10.5V3H13.5V6H14.5L15.25 6.75L17.25 4.75L19.25 6.75L17.25 8.75L18 9.5V10.5H21V13.5H18V14.5L17.25 15.25L19.25 17.25L17.25 19.25L15.25 17.25L14.5 18H13.5V21H10.5V18H9.5L8.75 17.25L6.75 19.25L4.75 17.25L6.75 15.25L6 14.5V13.5H3V10.5H6V9.5L6.75 8.75L4.75 6.75L6.75 4.75L8.75 6.75L9.5 6M11 9.5H13L14.5 11V13L13 14.5H11L9.5 13V11Z", // the hub (without it the teeth read as a sun)
+        s: { d: "", fill: "M9.5 6H10.5V3H13.5V6H14.5L15.25 6.75L17.25 4.75L19.25 6.75L17.25 8.75L18 9.5V10.5H21V13.5H18V14.5L17.25 15.25L19.25 17.25L17.25 19.25L15.25 17.25L14.5 18H13.5V21H10.5V18H9.5L8.75 17.25L6.75 19.25L4.75 17.25L6.75 15.25L6 14.5V13.5H3V10.5H6V9.5L6.75 8.75L4.75 6.75L6.75 4.75L8.75 6.75L9.5 6ZM11 9.5L9.5 11V13L11 14.5H13L14.5 13V11L13 9.5Z" } }, // small: the gear lit, its hub a hole (a trail clogs at 16: eight spokes read as a sun, four as a cross); the hole wound back, so it stays open filled nonzero (the phone)
     // search: a lens and its handle
     search: { d: "M20 20L14.5 14.5L16 13V7L13 4H7L4 7V13L7 16H13L14.5 14.5" },
     // lock: a padlock
@@ -77,6 +77,11 @@ var drawings = {
     grid_on: { d: "M3 3H21V21H3V3V9H21V15H3V21H9V3H15V21" },
 
     headphones: { d: "M2 13H7V21H2V13H4.5V9L9.5 4H14.5L19.5 9V13H17V21H22V13H19.5" }, // cups wider than the band (an even U read as a magnet)
+    // widgets: three tiles barely chamfered (chamfered as the skeleton's they read as four rings, the apps) and a fourth
+    // turned on its corner, lit, so it tells from the apps at 16
+    widgets: { d: "M2.75 2H7.75L8.5 2.75V7.75L7.75 8.5H2.75L2 7.75V2.75ZM2.75 15.5H7.75L8.5 16.25V21.25L7.75 22H2.75L2 21.25V16.25ZM16.25 15.5H21.25L22 16.25V21.25L21.25 22H16.25L15.5 21.25V16.25Z", fill: "M17.5 1.5L22.5 6.5L17.5 11.5L12.5 6.5Z" },
+    // vibrate: a tall phone, barely chamfered (beveled as far as the skeleton's it read as a lantern), a zigzag either side
+    vibration: { d: "M8.75 3H15.25L16 3.75V20.25L15.25 21H8.75L8 20.25V3.75ZM5 8L3 10L5 12L3 14L5 16M19 8L21 10L19 12L21 14L19 16" },
     // power: the ring and the line through its top (on/off)
     power_settings_new: { d: "M12 12V4H8L4 8V16L8 20H16L20 16V8L16 4H12V2" },
     // suspend: the crescent and, apart from it, a z
