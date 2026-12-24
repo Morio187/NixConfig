@@ -66,6 +66,8 @@ var drawings = {
     mic_off: { d: "M9 3h6v10.5H9ZM5.5 10.5c0 4 2.9 6.5 6.5 6.5s6.5-2.5 6.5-6.5M12 17v4M8 21h8M3.5 3.5l17 17" },
     headphones: { d: "M4 15v-3a8 8 0 0 1 16 0v3M3.5 14.5h4v7h-4ZM16.5 14.5h4v7h-4Z", gilt: "M3.5 14.5h4v7h-4ZM16.5 14.5h4v7h-4Z" },
     power_settings_new: { d: "M7 6a8 8 0 1 0 10 0M12 2.5v9" },
+    // widgets: three tiles and a fourth on its corner, apart (the skeleton's touch under the broad nib)
+    widgets: { d: "M3 3h7v7H3ZM3 14h7v7H3ZM14 14h7v7h-7ZM17.5 2L22 6.5L17.5 11L13 6.5Z" },
     // suspend: the moon and a z
     bedtime: { d: "M11 3.5A8.5 8.5 0 1 0 20 13.5A7 7 0 0 1 11 3.5ZM15 3h4.5l-4.5 5h4.5", gilt: "M11 3.5A8.5 8.5 0 1 0 20 13.5A7 7 0 0 1 11 3.5Z" },
 };

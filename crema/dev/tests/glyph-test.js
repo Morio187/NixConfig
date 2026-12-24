@@ -50,7 +50,7 @@ for (const [set, S] of Object.entries(sets)) {
     a.ok(S.rule && G.ruleOf(set) === S.rule, `${set}: rule`);
     const seen = new Map();
     for (const [n, d] of Object.entries(S.drawings)) {
-        a.ok(pathOk(d.d), `${set} ${n}: path`);
+        a.ok(pathOk(d.d) || !d.d && pathOk(d.fill), `${set} ${n}: path`);
         a.ok(!d.gilt || (set === "nib" && pathOk(d.gilt)), `${set} ${n}: only the nib set has gilt`);
         a.ok(!d.level || (set !== "house" && pathOk(d.level)), `${set} ${n}: level block`);
         a.deepStrictEqual(G.paintLayers(n, set), [], `${set} ${n}: no paint`);
@@ -59,7 +59,9 @@ for (const [set, S] of Object.entries(sets)) {
         if (seen.has(d.d)) a.strictEqual(S.drawings[seen.get(d.d)], d, `${set}: ${n} and ${seen.get(d.d)} share a drawing`);
         seen.set(d.d, n);
         if (set !== "circuit") continue;
-        for (const v of [d, d.s].filter(Boolean)) {
+        // a trail, or (a small gear) only a lit block
+        for (const v of [d, d.s, d.fill, d.s && d.s.fill].filter(Boolean).map(v => typeof v === "string" ? { d: v } : v).filter(v => v.d || v.fill)) {
+        if (!v.d) continue;
         a.ok(/^M[\d.\sMHVLZ]+$/.test(v.d), `${set} ${n}: trails of straight runs (absolute M H V L Z only)`);
         let x = 0, y = 0;
         for (const [, c, args] of v.d.matchAll(/([MHVLZ])([^MHVLZ]*)/g)) {
@@ -81,7 +83,7 @@ for (const [set, S] of Object.entries(sets)) {
             for (const p of [d.d, d.faint].filter(Boolean)) a.ok(/^[\d.\sMLZ-]+$/.test(p) && onGrid(p), `circuit ${n}: straight runs on the 45/90 grid`);
         if (set === "nib" && !S.drawings[n]) a.ok(!/Q/.test(d.d), `nib ${n}: sharp corners`);
     }
-    for (const [n, d] of Object.entries(S.drawings)) if (d.s) a.ok(pathOk(d.s.d) && G.at(set, n, 16) === d.s && G.at(set, n, 24) === d, `${set} ${n}: small variant`);
+    for (const [n, d] of Object.entries(S.drawings)) if (d.s) a.ok((pathOk(d.s.d) || !d.s.d && pathOk(d.s.fill)) && G.at(set, n, 16) === d.s && G.at(set, n, 24) === d, `${set} ${n}: small variant`);
     for (const [id, p] of Object.entries(T.props)) {
         if (T.worldOf(id).glyphs !== set) continue;
         const slots = [...SLOTS.map(k => [k, p[k]]), ["money", p.money[2]], ...p.pip.map(g => ["pip", g])];
