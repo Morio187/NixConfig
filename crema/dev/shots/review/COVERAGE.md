@@ -177,7 +177,7 @@ anything that is not one of the world's own drawings).
 | bathhouse | prop_token | prop_train | prop_token | prop_train | prop_nugget | prop_token | prop_nugget |
 | forestspirit | prop_umbrella | prop_busstop | prop_corn | prop_busstop | prop_umbrella | prop_acorn | prop_acorn |
 | islandlife | prop_bellbag | prop_shovel | prop_bellbag | prop_shovel | prop_shell | prop_bellbag | prop_bellbag |
-| valleyfarm | prop_parsnip | prop_can | prop_can | prop_can | prop_corn | prop_parsnip | prop_coin |
+| valleyfarm | prop_parsnip | prop_can | prop_pail | prop_barn | prop_corn | prop_sprout | prop_coin |
 | islandpark | prop_amber | prop_footprint | prop_glass | prop_footprint | prop_car | prop_amber | prop_amber |
 | cursedrum | prop_compass | prop_cutlass | prop_rum | prop_cutlass | prop_chest | prop_coin | prop_coin |
 | reef | prop_anemone | prop_mask | prop_bag | prop_mask | prop_anemone | prop_fish | prop_shell |
@@ -186,7 +186,7 @@ anything that is not one of the world's own drawings).
 | donutyellow | prop_tv | prop_hardhat | prop_barrel | prop_pin | prop_couch | prop_donut | prop_bill |
 | orangecouch | prop_sofa | prop_guitar | prop_carafe | prop_muffin | prop_lamp | prop_mug | prop_piggy |
 | papercompany | prop_stapler | prop_clip | prop_officemug | prop_phone | prop_cabinet | prop_paper | prop_beet |
-| dreamhouse | prop_heel | prop_car | prop_perfume | prop_car | prop_perfume | prop_heel | prop_heart |
+| dreamhouse | prop_heel | prop_car | prop_perfume | prop_lipstick | prop_purse | prop_bow | prop_heart |
 | pride | prop_baobab | prop_tree | prop_waterpot | prop_drum | prop_tuft | prop_sunrise | prop_paw |
 | spaceranger | prop_rocket | prop_laser | prop_battery | prop_laser | prop_battery | prop_rocket | prop_battery |
 | balloonhouse | prop_balloonhouse | prop_cane | prop_balloon | prop_cane | prop_balloonhouse | prop_balloon | prop_badge |
