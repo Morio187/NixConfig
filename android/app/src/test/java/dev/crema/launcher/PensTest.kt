@@ -2,6 +2,8 @@ package dev.crema.launcher
 
 import androidx.compose.ui.graphics.vector.PathParser
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -31,6 +33,21 @@ class PensTest {
         // House.swap comes along, every swap a drawing the house set has
         assertEquals("units", kit.swap.getValue("house")["scale"])
         assertTrue("the house's swaps name drawings it has", kit.swap.getValue("house").values.all { it in kit.sets.getValue("house") })
+    }
+
+    // no half-drawn lists: every mark of the hold menu and the control centre has a drawing in every pen
+    @Test fun theMenuAndTogglesAreDrawnInEveryPen() {
+        for (pen in listOf("house", "nib", "circuit")) for (n in menuIcon.values + toggleIcon.values)
+            assertNotNull("$pen draws no $n", Pens.drawnIn(kit, pen, emptyMap(), n))
+    }
+
+    // MIcon.qml's order: the house draws only the café's swapped glyph (Material where it has none of its own), while a
+    // world's own set draws the plain name where it has it
+    @Test fun aCafeSwapComesFirstInTheHouse() {
+        assertEquals("music_note", Pens.drawnIn(kit, "house", emptyMap(), "music_note"))
+        assertNull(Pens.drawnIn(kit, "house", mapOf("music_note" to "graphic_eq"), "music_note"))
+        assertEquals("units", Pens.drawnIn(kit, "house", emptyMap(), "scale"))
+        assertEquals("music_note", Pens.drawnIn(kit, "nib", mapOf("music_note" to "graphic_eq"), "music_note"))
     }
 
     @Test fun circuitWidthIsCircuitJs() {

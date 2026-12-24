@@ -4,6 +4,9 @@ import android.content.Context
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -38,8 +41,11 @@ object Pens {
                val angle: Double, val thick: Double, val thin: Double, val smallThick: Double, val smallThin: Double, val gilt: List<String>)
     class Kit(val rules: Map<String, Rule>, val swap: Map<String, Map<String, String>>, val sets: Map<String, Map<String, Drawing>>)
 
-    @Volatile private var kit: Kit? = null
-    fun of(ctx: Context): Kit = kit ?: synchronized(this) { kit ?: parse(ctx.assets.open("pens.json").bufferedReader().use { it.readText() }).also { kit = it } }
+    // loaded once off the main thread at start (load, from Home); until it is there every row stays plain (kit null), and
+    // a composable that reads it draws again when it comes
+    var kit by mutableStateOf<Kit?>(null)
+        private set
+    fun load(ctx: Context) { if (kit == null) kit = parse(ctx.assets.open("pens.json").bufferedReader().use { it.readText() }) }
 
     fun parse(json: String): Kit {
         val o = JSONObject(json)
@@ -56,12 +62,14 @@ object Pens {
             ss.keys().asSequence().associateWith { k -> ss.getJSONObject(k).let { s -> s.keys().asSequence().associateWith { drawing(s.getJSONObject(it)) } } })
     }
 
-    // the drawing a look's pen draws for a Material name, or null (the caller keeps its own): the café theme's swap, then
-    // the house's (House.swap); a look's own set may draw the plain name itself, else the swapped one (MIcon.qml)
-    fun drawn(kit: Kit, look: Look, icon: String): String? {
-        val set = kit.sets[look.world.pen] ?: return null
-        val glyph = look.world.icons[icon] ?: kit.swap[look.world.pen]?.get(icon) ?: icon
-        return if (icon in set) icon else if (glyph in set) glyph else null
+    // the drawing a look's pen draws for a Material name, or null (the caller keeps its own), as MIcon.qml: the glyph is
+    // the café theme's swap, else the house's (House.swap), else the name. The house draws only that glyph; a world's own
+    // set draws the plain name itself where it has it (it redraws what a swap got wrong), else the glyph.
+    fun drawn(kit: Kit, look: Look, icon: String): String? = drawnIn(kit, look.world.pen, look.world.icons, icon)
+    fun drawnIn(kit: Kit, pen: String, icons: Map<String, String>, icon: String): String? {
+        val set = kit.sets[pen] ?: return null
+        val glyph = icons[icon] ?: (if (pen == "house") kit.swap["house"]?.get(icon) else null) ?: icon
+        return if (pen != "house" && icon in set) icon else if (glyph in set) glyph else null
     }
 
     // Circuit.js, ported: JS Math.round (halves up), and its numbers printed as JS prints them
@@ -90,7 +98,7 @@ object Pens {
 // gilt for espresso. Small (the `s` drawing, the nib's small widths, the house's thin stroke) by dp, as HouseGlyphs.kt;
 // the circuit snaps to real pixels, where its whole-pixel trail stays sharp.
 internal fun DrawScope.pen(ctx: Context, set: String, name: String, tint: Color, dark: Boolean = false, solid: Boolean = false) {
-    val kit = Pens.of(ctx)
+    val kit = Pens.kit ?: return
     val r = kit.rules[set] ?: return
     val full = kit.sets[set]?.get(name) ?: return
     val px = size.width
@@ -141,7 +149,7 @@ internal fun DrawScope.pen(ctx: Context, set: String, name: String, tint: Color,
 @Composable
 fun PenIcon(look: Look, icon: String, tint: Color, size: Dp = 20.dp, dark: Boolean = false, solid: Boolean = false): Boolean {
     val ctx = LocalContext.current
-    val name = Pens.drawn(Pens.of(ctx), look, icon) ?: return false
+    val name = Pens.drawn(Pens.kit ?: return false, look, icon) ?: return false
     Canvas(Modifier.size(size).testTag("pen-$icon")) { pen(ctx, look.world.pen, name, tint, dark, solid) }
     return true
 }

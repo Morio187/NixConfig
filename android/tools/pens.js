@@ -8,6 +8,8 @@ const dir = path.join(__dirname, "../../crema/theme/glyphs");
 const strip = f => fs.readFileSync(path.join(dir, f), "utf8").replace(/^\.(pragma|import).*$/gm, "");
 const own = f => new Function(strip(f) + "; return { rule, drawings };")();
 const House = new Function(strip("House.js") + "; return { swap, pen };")();
+const phone = ["palette", "wallpaper", "widgets", "pets", "expand_more", "settings", "calendar_month", "receipt_long", "check", "info",
+    "tune", "flashlight_on", "vibration", "nfc", "location_on"];
 const sets = { house: own("House.js"), nib: own("Nib.js"), circuit: own("Circuit.js") };
 const Sk = new Function(strip("Skeleton.js") + "; return { skeletons, pen };")();
 const G = new Function("P", "Nib", "Circuit", "Sk", strip("Glyphs.js") + "; return { at };")({ drawings: {} }, sets.nib, sets.circuit, Sk);
@@ -23,8 +25,10 @@ const out = { rules: {}, swap: { house: House.swap }, sets: {} };
 for (const [set, o] of Object.entries(sets)) {
     const { font, weight, piece, app, ...rule } = o.rule; // the Material font and tile sizes are not the pen's
     out.rules[set] = rule;
-    // the house draws only the skeletons it names (House.pen, MIcon.qml's own); a world's set draws every skeleton
-    const shared = Object.keys(Sk.skeletons).filter(n => set !== "house" || House.pen.includes(n));
+    // the house draws only the skeletons it names (House.pen, MIcon.qml's own), and on the phone also the marks of the
+    // hold menu and the control centre (the laptop's house panels keep Material Symbols there); a world's set draws every
+    // skeleton. PensTest fails when a name in menuIcon or toggleIcon has no drawing in a pen.
+    const shared = Object.keys(Sk.skeletons).filter(n => set !== "house" || House.pen.includes(n) || phone.includes(n));
     const names = [...new Set(Object.keys(o.drawings).concat(shared))].sort();
     out.sets[set] = Object.fromEntries(names.map(n => {
         const big = flat(at(set, n, 24)), small = flat(at(set, n, o.rule.smallAt));
