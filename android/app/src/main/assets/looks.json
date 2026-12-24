@@ -2719,15 +2719,19 @@
     "signature": "capture",
     "props": {
      "emblem": "prop_ball",
-     "tool": "prop_badge",
-     "battery": "prop_ball",
+     "tool": "prop_rod",
+     "battery": "prop_potion",
      "money": [
       "coin",
       "coins",
       "prop_coin"
      ],
+     "cpu": "prop_console",
+     "memory": "prop_cart",
+     "temp": "prop_flame",
+     "disk": "prop_box",
      "pip": [
-      "prop_ball"
+      "prop_egg"
      ],
      "counter": "prop_badge",
      "tray": "prop_bag",
@@ -2767,65 +2771,9 @@
      "#b8b098"
     ],
     "pips": [
-     [
-      {
-       "d": "M20.5 12a8.5 8.5 0 1 1-17 0a8.5 8.5 0 1 1 17 0Z",
-       "color": "#f4f4f4",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M3.5 12A8.5 8.5 0 0 1 20.5 12H15A3 3 0 0 0 9 12Z",
-       "color": "#e23a3a",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M3.5 12H9M15 12h5.5M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0Z",
-       "color": "#24242a",
-       "stroke": true,
-       "edge": false
-      },
-      {
-       "d": "M20.5 12a8.5 8.5 0 1 1-17 0a8.5 8.5 0 1 1 17 0Z",
-       "color": "#24242a",
-       "stroke": true,
-       "edge": true
-      }
-     ]
+     []
     ],
-    "counter": [
-     {
-      "d": "M15.25 15.13A6.5 6.5 0 1 0 8.75 15.13L7.5 21l1.9-1 1.5 1.6V15.9A6.5 6.5 0 0 0 13.1 15.9V21.6l1.5-1.6 1.9 1Z",
-      "color": "#f2c230",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M12 6a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7Z",
-      "color": "#8a5ad2",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M10.9 15.9V21.6l-1.5-1.6-1.9 1 1.25-5.87A6.5 6.5 0 0 0 10.9 15.9ZM13.1 15.9V21.6l1.5-1.6 1.9 1-1.25-5.87A6.5 6.5 0 0 1 13.1 15.9Z",
-      "color": "#e2403e",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M12 6a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7Z",
-      "color": "#7a5208",
-      "stroke": true,
-      "edge": false
-     },
-     {
-      "d": "M15.25 15.13A6.5 6.5 0 1 0 8.75 15.13L7.5 21l1.9-1 1.5 1.6V15.9A6.5 6.5 0 0 0 13.1 15.9V21.6l1.5-1.6 1.9 1Z",
-      "color": "#7a5208",
-      "stroke": true,
-      "edge": true
-     }
-    ],
+    "counter": [],
     "house": false,
     "pen": "handheld",
     "icons": {

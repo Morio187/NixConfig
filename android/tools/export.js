@@ -93,14 +93,17 @@ const blocks = fs.readFileSync(path.join(crema, "modules/bar/BlockPiece.qml"), "
 const cells = JSON.parse(/readonly property var cells: (\[[\s\S]*?\])\[kind % 7\]/.exec(blocks)[1].replace(/\s+/g, ""));
 const G = new Function("var P = (function () {" + strip("theme/glyphs/Props.js") + "; return { drawings: drawings }; })();" + strip("theme/glyphs/Glyphs.js") + "; return { paintLayers, layer, has };")();
 const T2 = new Function(strip("theme/Themes.js") + "; return { props, worldOf };")();
+const pens = require("./pens.js"); // every look's own icon pen for Pens.kt: assets/pens.json
 const painted = name => G.paintLayers(name).map(l => { const g = G.layer(l.name); return { d: g.body, color: l.color, stroke: !!g.stroke, edge: !!l.edge }; });
 for (const l of looks) {
     const w = T2.worldOf(l.id), pr = T2.props[l.id];
     l.world.pip = w.pip === "piece" ? "piece" : pr?.pip?.length ? "prop" : "bean";
     l.world.pieces = w.pieces ?? [];
-    l.world.pips = l.world.pip === "prop" ? pr.pip.map(painted) : [];
+    // a look with a pen of its own draws its props in that pen, never in Props.js's painted colours (Glyphs.paintLayers)
+    const own = !!w.props && w.glyphs in pens.sets;
+    l.world.pips = l.world.pip === "prop" ? pr.pip.map(n => own ? [] : painted(n)) : [];
     // page 1 is the counter's place on the bar, left of the workspaces: its cup, or the world's own counter prop
-    l.world.counter = pr ? painted(pr.counter ?? pr.emblem) : [];
+    l.world.counter = pr && !own ? painted(pr.counter ?? pr.emblem) : [];
     l.world.house = !w.props; // the house's own icons (house-glyphs.json): the house and the café looks that only recolour it, as MIcon.qml
     l.world.pen = !w.props ? "house" : w.glyphs ?? ""; // the look's icon pen in pens.json (Pens.kt), "" for a world that has none
     l.world.icons = T.list.find(t => t.id === l.id)?.icons ?? {}; // the Material names a café theme swaps (Theme.icons, MIcon.qml)
@@ -109,7 +112,6 @@ const markers = { bean: pathOf("bean"), cup: pathOf("cup"), cells };
 // the house look's own icons (crema/theme/glyphs/House.js): its rule, Material swaps and drawings, for HouseGlyphs.kt
 const H = new Function(strip("theme/glyphs/House.js") + "; return { rule, swap, drawings };")();
 fs.writeFileSync(path.join(__dirname, "../app/src/main/assets/house-glyphs.json"), JSON.stringify(H));
-require("./pens.js"); // every look's own icon pen (house, nib, circuit) for Pens.kt: assets/pens.json
 // each look's system colours (seed and Android theme style), from MonetTable's search: tools/monet.json
 const monetFile = path.join(__dirname, "monet.json");
 if (fs.existsSync(monetFile)) { const monet = JSON.parse(fs.readFileSync(monetFile, "utf8"));

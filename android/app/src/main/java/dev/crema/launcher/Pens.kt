@@ -31,13 +31,13 @@ import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.sin
 
-// The looks' own icon pens (assets/pens.json, written by tools/pens.js from crema/theme/glyphs): house, nib and circuit,
-// drawn as the laptop's HouseGlyph.qml and WorldGlyph.qml. Each drawing is final path strings on the 24 grid; `s` is the
-// drawing at rule.smallAt dp and under. A Material name finds its drawing as MIcon.qml does (Pens.drawn).
+// The looks' own icon pens (assets/pens.json, written by tools/pens.js from crema/theme/glyphs): the house and each set of
+// its own (nib, circuit, handheld), drawn by its rule's engine as the laptop's HouseGlyph.qml and WorldGlyph.qml. Each
+// drawing is final path strings on the 24 grid; `s` is the drawing at rule.smallAt dp and under. A Material name finds its drawing as MIcon.qml does (Pens.drawn).
 object Pens {
     class Drawing(val d: String?, val fill: String?, val gilt: String?, val faint: String?, val level: String?, val s: Drawing?)
-    // every set's rule in one shape; a key a set has not is 0
-    class Rule(val smallAt: Double, val faint: Double, val stroke: Double, val small: Double, val minPx: Double,
+    // every set's rule in one shape; a key a set has not is 0 (engine: "house" for the house's, which names none)
+    class Rule(val engine: String, val smallAt: Double, val faint: Double, val stroke: Double, val small: Double, val minPx: Double,
                val angle: Double, val thick: Double, val thin: Double, val smallThick: Double, val smallThin: Double, val gilt: List<String>)
     class Kit(val rules: Map<String, Rule>, val swap: Map<String, Map<String, String>>, val sets: Map<String, Map<String, Drawing>>)
 
@@ -56,7 +56,7 @@ object Pens {
             val r = rs.getJSONObject(k)
             fun n(x: String) = r.optDouble(x, 0.0)
             val g = r.optJSONArray("gilt")
-            Rule(n("smallAt"), n("faint"), n("stroke"), n("small"), n("minPx"), n("angle"), n("thick"), n("thin"), n("smallThick"), n("smallThin"),
+            Rule(r.optString("engine", "house"), n("smallAt"), n("faint"), n("stroke"), n("small"), n("minPx"), n("angle"), n("thick"), n("thin"), n("smallThick"), n("smallThin"),
                 if (g == null) emptyList() else List(g.length()) { g.getString(it) })
         }, sw.keys().asSequence().associateWith { k -> sw.getJSONObject(k).let { m -> m.keys().asSequence().associateWith { m.getString(it) } } },
             ss.keys().asSequence().associateWith { k -> ss.getJSONObject(k).let { s -> s.keys().asSequence().associateWith { drawing(s.getJSONObject(it)) } } })
@@ -106,7 +106,7 @@ internal fun DrawScope.pen(ctx: Context, set: String, name: String, tint: Color,
     val small = dp <= r.smallAt
     val g = if (small) full.s ?: full else full
     fun faded(a: Double) = tint.copy(alpha = tint.alpha * a.toFloat())
-    when (set) {
+    when (r.engine) {
         "circuit" -> {
             // Qt ShapePath's miter limit is 2, Compose's 4
             val line = Stroke(Pens.width(r, px.toDouble()).toFloat(), miter = 2f, cap = StrokeCap.Square, join = StrokeJoin.Miter)

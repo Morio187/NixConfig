@@ -15,7 +15,8 @@ class PensTest {
     private val circuit = kit.rules.getValue("circuit")
 
     @Test fun everySetParses() {
-        assertEquals(setOf("house", "nib", "circuit"), kit.sets.keys)
+        assertEquals(setOf("house", "nib", "circuit", "handheld"), kit.sets.keys)
+        assertEquals(listOf("house", "nib", "circuit", "circuit"), listOf("house", "nib", "circuit", "handheld").map { kit.rules.getValue(it).engine })
         for ((set, ds) in kit.sets) {
             assertTrue("$set: too few drawings (run tools/pens.js)", ds.size > 50)
             assertTrue("$set: smallAt", kit.rules.getValue(set).smallAt > 0)
@@ -23,7 +24,7 @@ class PensTest {
                 assertTrue("$set/$n: nothing drawn", listOfNotNull(g.d, g.fill, g.gilt).isNotEmpty())
                 for (p in listOfNotNull(g.d, g.fill, g.gilt, g.faint, g.level)) {
                     assertTrue("$set/$n parses to nothing", PathParser().parsePathString(p).toNodes().isNotEmpty())
-                    if (set == "circuit") assertTrue("$set/$n: snap takes absolute M L H V Z only: $p", Regex("[MLHVZ0-9 .,-]*").matches(p))
+                    if (kit.rules.getValue(set).engine == "circuit") assertTrue("$set/$n: snap takes absolute M L H V Z only: $p", Regex("[MLHVZ0-9 .,-]*").matches(p))
                 }
             }
             for ((n, g) in ds) { ok(n, g); g.s?.let { ok("$n.s", it) } }
@@ -37,7 +38,7 @@ class PensTest {
 
     // no half-drawn lists: every mark of the hold menu and the control centre has a drawing in every pen
     @Test fun theMenuAndTogglesAreDrawnInEveryPen() {
-        for (pen in listOf("house", "nib", "circuit")) for (n in menuIcon.values + toggleIcon.values)
+        for (pen in kit.sets.keys) for (n in menuIcon.values + toggleIcon.values)
             assertNotNull("$pen draws no $n", Pens.drawnIn(kit, pen, emptyMap(), n))
     }
 
