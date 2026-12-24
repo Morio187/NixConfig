@@ -106,6 +106,8 @@ object Orders {
 fun suggestedApps(all: List<LauncherActivityInfo>, n: Int): List<LauncherActivityInfo> {
     val ctx = LocalContext.current
     val sort = DrawerSort.of(ctx)
+    // access given or taken back in Android's settings: the dock has no drawer opening to notice it
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { sort.recheck(ctx) }
     val list by produceState(emptyList<LauncherActivityInfo>(), all, sort.granted, DrawerSort.since, HomePrefs.unsuggestedTurn.intValue) {
         value = if (!sort.granted) emptyList() else withContext(Dispatchers.IO) {
             val used = runCatching { DrawerSort.lastUsed(ctx) }.getOrDefault(emptyMap())
