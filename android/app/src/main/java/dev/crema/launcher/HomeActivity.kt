@@ -151,7 +151,10 @@ class HomeActivity : ComponentActivity() {
     // home started with a look ("am start … --es look greathall": scripts, the proof shots) wears it, as a pick would
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
-        if (intent.hasCategory(android.content.Intent.CATEGORY_HOME)) { homeAgain = hasWindowFocus() && (intent.flags and android.content.Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT) == 0; homePressed.intValue++ }
+        if (intent.hasCategory(android.content.Intent.CATEGORY_HOME)) {
+            // the keyboard goes at the press, by the input method manager: the drawer's own insets hide, later, raced the system's focus hide and stranded
+            getSystemService(android.view.inputmethod.InputMethodManager::class.java).hideSoftInputFromWindow(window.decorView.windowToken, 0)
+            homeAgain = hasWindowFocus() && (intent.flags and android.content.Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT) == 0; homePressed.intValue++ }
         picked(intent)
     }
     private fun picked(intent: android.content.Intent?) {

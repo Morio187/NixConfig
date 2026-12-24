@@ -724,7 +724,7 @@
     "track": 2,
     "signature": "sink",
     "props": {
-     "emblem": "prop_worm",
+     "emblem": "prop_drop",
      "tool": "prop_crysknife",
      "battery": "prop_jug",
      "money": [
@@ -1378,7 +1378,7 @@
       "prop_coin"
      ],
      "pip": [
-      "prop_door"
+      "prop_acorn"
      ],
      "counter": "prop_pan",
      "tray": "prop_ring",
@@ -5123,7 +5123,7 @@
      "money": [
       "tip",
       "tips",
-      "prop_tipjar"
+      "prop_piggy"
      ],
      "pip": [
       "prop_mug"
@@ -5231,12 +5231,12 @@
     "signature": "file",
     "props": {
      "emblem": "prop_stapler",
-     "tool": "prop_jelly",
-     "battery": "prop_cooler",
+     "tool": "prop_clip",
+     "battery": "prop_officemug",
      "money": [
       "Schrute buck",
       "Schrute bucks",
-      "prop_buck"
+      "prop_beet"
      ],
      "pip": [
       "prop_paper"
@@ -5948,9 +5948,9 @@
     "track": 3,
     "signature": "sunset",
     "props": {
-     "emblem": "prop_rock",
+     "emblem": "prop_baobab",
      "tool": "prop_tree",
-     "battery": "prop_gourd",
+     "battery": "prop_waterpot",
      "money": [
       "pawprint",
       "pawprints",
