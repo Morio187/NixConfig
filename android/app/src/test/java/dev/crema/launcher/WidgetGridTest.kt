@@ -79,4 +79,48 @@ class WidgetGridTest {
         val (out, _) = Grid.settle(pages, listOf(Widgets.Spec(9, 0, 2, 2)), 4, shown) { null }!!
         assertEquals(pages.drop(1), out.drop(1))
     }
+    // a widget let go on a cell takes it; one it covers moves to the nearest free block on that page
+    @Test fun aDroppedWidgetTakesItsCellAndPushesTheOneThere() {
+        val a = Widgets.Spec(1, 0, 2, 2, 0, 0); val b = Widgets.Spec(2, 0, 2, 2, 2, 0)
+        val (out, specs, away) = Grid.placeWidget(listOf(apps(10)), listOf(a, b), 4, shown, b, 0, 0)
+        assertEquals(Widgets.Spec(2, 0, 2, 2, 0, 0), specs[1])
+        assertEquals("a: nearest free block to where it was", Widgets.Spec(1, 0, 2, 2, 2, 0), specs[0])
+        assertEquals(false, away)
+        assertEquals(listOf(apps(10)), out)
+    }
+
+    @Test fun aCellNearTheEdgeIsMovedInSoTheWidgetFits() {
+        val (_, specs, _) = Grid.placeWidget(listOf(emptyList()), emptyList(), 4, shown, Widgets.Spec(5, 0, 2, 2), 0, 23)
+        assertEquals(Widgets.Spec(5, 0, 2, 2, 2, 4), specs.single())
+    }
+
+    @Test fun withNoCellItTakesTheFirstFreeBlock() {
+        val a = Widgets.Spec(1, 0, 4, 1, 0, 0)
+        val (_, specs, away) = Grid.placeWidget(listOf(emptyList()), listOf(a), 4, shown, Widgets.Spec(5, 0, 2, 2), 0, null)
+        assertEquals(Widgets.Spec(5, 0, 2, 2, 0, 1), specs[1]); assertEquals(false, away)
+    }
+
+    // a full page: the pushed widget goes on to the next page (home says so); the apps it no longer has room for go to
+    // the next page's front, none lost, in order
+    @Test fun aPushedWidgetWithNoRoomGoesToTheNextPage() {
+        val a = Widgets.Spec(1, 0, 4, 3, 0, 0); val b = Widgets.Spec(2, 0, 4, 3, 0, 3)
+        val (out, specs, away) = Grid.placeWidget(listOf(listOf("x"), apps(3)), listOf(a, b), 4, shown, Widgets.Spec(3, 0, 4, 4), 0, 0)
+        assertEquals(true, away)
+        assertEquals(Widgets.Spec(3, 0, 4, 4, 0, 0), specs[2])
+        assertTrue("a and b left page 1 for page 2: ${specs.take(2)}", specs.take(2).all { it.page == 1 })
+        assertEquals(kept(listOf(listOf("x"), apps(3))), kept(out))
+        assertEquals(Grid.free(4, specs.filter { it.page == 0 }).size >= out[0].count(shown), true)
+    }
+
+    @Test fun appsMakeRoomForAWidgetAndKeepTheirOrder() {
+        val (out, _, _) = Grid.placeWidget(listOf(apps(24)), emptyList(), 4, shown, Widgets.Spec(7, 0, 2, 2), 0, 5)
+        assertEquals(listOf(apps(20), apps(4, 21)), out)
+    }
+
+    // kept 5 wide from a 5-column grid, pushed on a 4-column one: it narrows to the page, never searches forever
+    @Test(timeout = 5000) fun aPushedWidgetWiderThanThePageNarrowsToIt() {
+        val wide = Widgets.Spec(1, 0, 5, 1, 0, 0)
+        val (_, specs, _) = Grid.placeWidget(listOf(emptyList()), listOf(wide), 4, shown, Widgets.Spec(2, 0, 2, 1), 0, 0)
+        assertEquals(Widgets.Spec(1, 0, 4, 1, 0, 1), specs[0])
+    }
 }

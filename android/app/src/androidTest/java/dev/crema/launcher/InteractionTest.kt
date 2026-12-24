@@ -233,7 +233,7 @@ class InteractionTest {
     }
 
     // a real widget on home's second page: a provider that needs no setup and resizes both ways (bind granted by interact.sh)
-    private fun placeWidget(given: android.appwidget.AppWidgetProviderInfo? = null): Int {
+    private fun placeWidget(given: android.appwidget.AppWidgetProviderInfo? = null, pages: String = ""): Int {
         Widgets.init(ctx)
         val mgr = android.appwidget.AppWidgetManager.getInstance(ctx)
         // one that may be 2 × 2 at this display size (a column is a quarter of the screen, a row 98 dp): at a large
@@ -245,7 +245,8 @@ class InteractionTest {
         val id = Widgets.host.allocateAppWidgetId()
         assertTrue("bound", mgr.bindAppWidgetIdIfAllowed(id, info.provider))
         Widgets.save(ctx, listOf(Widgets.Spec(id, 0, 2, 2)))
-        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("pages", "").commit()
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("pages", pages).commit()
+        appPagesState.value = null // the pages as just set, not an earlier test's
         relaunch()
         node("pager").performTouchInput { swipeLeft(startX = right * 0.8f, endX = left + width * 0.15f) }
         rule.waitForIdle()
@@ -505,7 +506,8 @@ class InteractionTest {
 
     // carried to the screen's right edge and held there, the page turns; let go on that page, the widget is on it
     @Test fun aWidgetCarriedToThePageEdgeMovesToTheNextPage() {
-        val id = placeWidget()
+        // an app stays on the first page: it stays, and the widget's new page is the second
+        val id = placeWidget(pages = org.json.JSONArray(listOf(org.json.JSONArray(listOf(fakeKeys().second[0])))).toString())
         val n = node("widget-$id")
         n.performTouchInput { down(center); advanceEventTime(900); moveBy(androidx.compose.ui.geometry.Offset(0f, -60f)) }
         rule.waitForIdle()
@@ -1236,6 +1238,9 @@ class InteractionTest {
         val dockBefore = prefs.getString("dock", null); val pagesBefore = prefs.getString("pages", null)
         Haptics.heard = heard
         try {
+            // its own dock: the carry below takes its first app, whatever an earlier test left
+            prefs.edit().putString("dock", fakeKeys().second.take(2).joinToString("\n")).commit()
+            relaunch()
             homeMenu("Home settings")
             node("rotate").performClick(); rule.waitForIdle()
             node("rotate").performClick(); rule.waitForIdle()

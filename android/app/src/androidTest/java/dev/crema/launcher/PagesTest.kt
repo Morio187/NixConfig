@@ -112,9 +112,9 @@ class PagesTest {
         }
     }
 
-    // a full page fitted for large icons gets its room back when they are made smaller, without leaving home: the same
-    // gap as a fresh start
-    @Test fun smallerIconsGiveAFullPageItsRoomBack() {
+    // a full page at a large display size: smaller icons show at once, without leaving home, as large as on a fresh
+    // start and smaller than before (the tile's own size; the cells stay the page's sixths)
+    @Test fun smallerIconsShowOnAFullPageAtOnce() {
         val (_, k) = fakeKeys()
         org.junit.Assume.assumeTrue("needs 24 fake apps", k.size >= 24)
         val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
@@ -122,18 +122,21 @@ class PagesTest {
         val was = Regex("Override density: (\\d+)").find(sh("wm density"))?.groupValues?.get(1)
         val scale = IconPrefs.of(ctx).scale
         Widgets.save(ctx, emptyList())
-        fun gap() = node("cell:0:4").fetchSemanticsNode().boundsInRoot.top - node("cell:0:0").fetchSemanticsNode().boundsInRoot.bottom
+        fun tile() = node("cell:0:0").onChildAt(0).fetchSemanticsNode().boundsInRoot.height
         fun page2() { node("pager").performTouchInput { swipeLeft() }; rule.waitUntil(5000) { rule.onAllNodes(hasTestTag("cell:0:23"), true).fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle() }
         try {
             sh("wm density 560")
             InstrumentationRegistry.getInstrumentation().runOnMainSync { IconPrefs.set(ctx, scale = 1.25f) }
             layout(emptyList(), listOf(k.take(24)))
             page2()
+            val large = tile()
             InstrumentationRegistry.getInstrumentation().runOnMainSync { IconPrefs.set(ctx, scale = 1f) }
             rule.waitForIdle()
-            val after = gap()
+            val after = tile()
+            assertTrue("smaller: $after < $large", after < large - 5f)
+            node("cell:0:23").assertIsDisplayed()
             relaunch(); page2()
-            assertEquals("the gap as a fresh start has it", gap(), after, 1.5f)
+            assertEquals("as a fresh start has it", tile(), after, 1.5f)
         } finally {
             InstrumentationRegistry.getInstrumentation().runOnMainSync { IconPrefs.set(ctx, scale = scale) }
             sh(if (was != null) "wm density $was" else "wm density reset")

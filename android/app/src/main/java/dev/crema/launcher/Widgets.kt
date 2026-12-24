@@ -213,7 +213,7 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
                         ch.consume() // the widget's view gets a cancel: the hold is home's now
                         if (!ch.pressed) break
                         if (!carrying && !HomePrefs.locked(ctx) && (ch.position - down.position).getDistance() > viewConfiguration.touchSlop) {
-                            carrying = true; onEdit(false); drag.start("widget:${spec.id}", "page", toWindow(ch.position))
+                            carrying = true; onEdit(false); drag.start("widget:${spec.id}", "page", toWindow(ch.position), down.position + androidx.compose.ui.geometry.Offset(4.dp.toPx(), 4.dp.toPx())) // where in its cells (inside its 4 dp inset): the cell taken lands under the finger
                         }
                         if (carrying) drag.move(toWindow(ch.position))
                     }
@@ -248,7 +248,9 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
                         var from = w to h
                         detectDragGestures(
                             onDragStart = { start = at[0] + it; from = live },
-                            onDragEnd = { onResize(spec.copy(w = live.first, h = live.second)) },
+                            onDragEnd = { // the left and top handles move that edge: the other one stays where it was
+                                onResize(spec.copy(w = live.first, h = live.second, x = if (dx < 0) maxOf(0, spec.x - (live.first - w)) else spec.x,
+                                    y = if (dy < 0) maxOf(0, spec.y - (live.second - h)) else spec.y)) },
                         ) { ch, _ ->
                             ch.consume()
                             val moved = at[0] + ch.position - start

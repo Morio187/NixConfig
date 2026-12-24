@@ -451,6 +451,30 @@ fun Home(apps: LauncherApps) {
         appPagesState.value = pg
         widgets = specs
     }
+    // a widget put somewhere (a drop, the picker, a resize, TalkBack): Grid.placeWidget, saved in one edit; one that had
+    // to go on to a later page is said. A new one without a size takes its provider's at this page's cells
+    fun putWidget(spec: Widgets.Spec, page: Int, at: Int?) {
+        val sized = if (spec.w > 0 && spec.h > 0) spec else {
+            val cd = cellDp; val info = android.appwidget.AppWidgetManager.getInstance(ctx).getAppWidgetInfo(spec.id)
+            if (cd == null || info == null) spec.copy(w = 2, h = 2) else Widgets.cells(info, ctx.resources.displayMetrics.density, cd.first, cd.second, columns).let { spec.copy(w = it[0], h = it[1]) }
+        }
+        val shown = { e: String -> Folder.of(e) != null || app(e) != null || e in shortcuts }
+        val (pg, specs, away) = Grid.placeWidget(appPagesState.value ?: appPages, Widgets.specs(ctx), columns, shown, sized, page, at)
+        Widgets.put(prefs(ctx).edit(), specs).putString("pages", org.json.JSONArray(pg.map { org.json.JSONArray(it) }).toString()).apply()
+        appPagesState.value = pg
+        widgets = specs
+        if (away) android.widget.Toast.makeText(ctx, Words.of(ctx, "A widget moved on to the next page"), android.widget.Toast.LENGTH_SHORT).show()
+    }
+    // the cell a carried widget's top-left lands on: the cell under the finger, less the cells between the widget's
+    // top-left and where it was taken (drag.grab, in cells); null off the page
+    fun widgetCell(page: Int): Int? {
+        val r = drag.targets["page:$page"]?.takeIf { it.width > 0f } ?: return null
+        val cw = r.width / columns; val ch = r.height / Grid.ROWS
+        val col = ((drag.finger.x - r.left) / cw).toInt().coerceIn(0, columns - 1); val row = ((drag.finger.y - r.top) / ch).toInt().coerceIn(0, Grid.ROWS - 1)
+        val cd = cellDp; val dens = ctx.resources.displayMetrics.density
+        val (gx, gy) = if (cd == null) 0 to 0 else (drag.grab.x / dens / cd.first).toInt() to (drag.grab.y / dens / cd.second).toInt()
+        return (row - gy).coerceAtLeast(0) * columns + (col - gx).coerceAtLeast(0)
+    }
     val owner0 = LocalLifecycleOwner.current
     LaunchedEffect(owner0, Shortcuts.queued.intValue) {
         owner0.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -482,6 +506,13 @@ fun Home(apps: LauncherApps) {
     // where the carried entry would land now (DragDrop.target): the highlight and the folder ring show it, the drop goes there
     val hot by remember(drag) { androidx.compose.runtime.derivedStateOf { drag.target() } }
     drag.onEnterRemove = { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureThresholdActivate, "remove") }
+    // the app page a widget let go on `t` lands on: a cell's, the page's, another widget's
+    fun widgetPage(t: String?): Int? = when {
+        t == null -> null
+        t.startsWith("cell:") || t.startsWith("page:") -> t.split(":")[1].toIntOrNull()
+        t.startsWith("widget:") -> widgets.firstOrNull { it.id == t.removePrefix("widget:").toIntOrNull() }?.page
+        else -> null
+    }
     drag.onDrop = drop@{ from, k, t0 ->
         android.util.Log.d("crema-drop", "${from.substringBefore(':')} -> ${t0?.substringBefore(':')}") // where drops land, for the suite; never the app
         // a drop that lands somewhere feels sure; one on nothing (and not from the drawer, whose apps then join the last page) is refused
@@ -490,9 +521,8 @@ fun Home(apps: LauncherApps) {
         if (k.startsWith("widget:")) {
             val id = k.removePrefix("widget:").toInt()
             val spec = widgets.firstOrNull { it.id == id }
-            if (t0 == "remove") Undo.removing(ctx, id) { Widgets.save(ctx, Widgets.specs(ctx).filter { it.id != id }) }
-            else if (spec != null) Widgets.place(ctx, spec, t0) // onto a page's end, or before another widget
-            widgets = Widgets.specs(ctx)
+            if (t0 == "remove") { Undo.removing(ctx, id) { Widgets.save(ctx, Widgets.specs(ctx).filter { it.id != id }) }; widgets = Widgets.specs(ctx) }
+            else if (spec != null) widgetPage(t0)?.let { pg -> putWidget(spec, pg, widgetCell(pg)) } // where its top-left is let go
             return@drop
         }
         if (t0 == "uninstall") { app(k)?.let { uninstall(ctx, it) }; return@drop } // the system's dialog; home stays as it was
@@ -660,7 +690,7 @@ fun Home(apps: LauncherApps) {
                     if (held >= 6) {
                         held = 0
                         val to = pager.currentPage + dir
-                        if (to == pager.pageCount && appPages.last().isNotEmpty()) { savePages(appPages + listOf(emptyList())); delay(50) }
+                        if (to == pager.pageCount && (appPages.last().isNotEmpty() || widgets.any { it.page == appPages.lastIndex })) { savePages(appPages + listOf(emptyList())); delay(50) } // a widget on it: not empty either
                         if (to in 0 until pageCount) { Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick, "page"); pager.animateScrollToPage(to) }
                     }
                     delay(100)
@@ -744,14 +774,17 @@ fun Home(apps: LauncherApps) {
                     val places = if (drag.dragging) list + List(maxOf(0, free.size - list.size)) { "~" } else list
                     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().testTag("app-page-${page - 1}").semantics { this[GlassDark] = panelDark[3] }.panel(3) { !pager.isScrollInProgress && drawer.progress == 0f }.onGloballyPositioned { drag.targets["page:${page - 1}"] = it.boundsInWindow() }) {
                         val cellW = maxWidth / columns; val cellH = maxHeight / Grid.ROWS
+                        val dens = androidx.compose.ui.platform.LocalDensity.current
                         if (page == 1) LaunchedEffect(cellW, cellH) { cellDp = cellW.value to cellH.value }
                         // a tile taller than its row (a large font or display size) draws smaller, one scale for the page, down
                         // to 75 %; it keeps its full size for taps and carries, so the whole row's height takes them
                         val tallest = remember(IconPrefs.scale, IconPrefs.lines, IconPrefs.labels, columns, cellH) { androidx.compose.runtime.mutableIntStateOf(0) }
+                        // a tile shorter than its row sits in its middle, as much room above as below (all at the tallest's)
+                        val lift = { maxOf(0, (with(dens) { cellH.roundToPx() } - tallest.intValue) / 2) }
                         val tall = Modifier.fillMaxSize().layout { m, c ->
                             val pl = m.measure(c.copy(minWidth = 0, minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity))
                             if (pl.height > tallest.intValue) tallest.intValue = pl.height
-                            layout(c.maxWidth, c.maxHeight) { pl.place((c.maxWidth - pl.width) / 2, 0) }
+                            layout(c.maxWidth, c.maxHeight) { pl.place((c.maxWidth - pl.width) / 2, lift()) }
                         }
                         val shrink = Modifier.drawWithContent {
                             val f = if (tallest.intValue == 0) 1f else (size.height / tallest.intValue).coerceIn(0.75f, 1f)
@@ -763,9 +796,10 @@ fun Home(apps: LauncherApps) {
                                 androidx.compose.runtime.DisposableEffect(t) { onDispose { drag.targets.remove(t) } }
                                 Box(Modifier.offset(cellW * spec.x, cellH * spec.y).onGloballyPositioned { drag.targets[t] = it.boundsInWindow() }) {
                                     WidgetView(spec, columns, cellW, cellH, look, pal(3), radius, editingWidget == spec.id, drag,
-                                        moves = Moves.ofWidget(spec.page, appPages.size, ctx).map { (l, t) -> l to { Widgets.place(ctx, spec, t); widgets = Widgets.specs(ctx) } },
+                                        moves = Moves.ofWidget(spec.page, appPages.size, ctx, columns) { p -> Grid.spot(columns, Grid.covered(columns, widgets.filter { it.page == p && it.id != spec.id }), spec.w, spec.h) }
+                                            .map { (l, t) -> l to { t.split(":").let { putWidget(spec, it[1].toInt(), it.getOrNull(2)?.toInt()) } } },
                                         onEdit = { on -> editingWidget = if (on) spec.id else null },
-                                        onResize = { Widgets.update(ctx, it); widgets = Widgets.specs(ctx) },
+                                        onResize = { putWidget(it, it.page, it.y * columns + it.x) },
                                         onRemove = { Undo.removing(ctx, spec.id) { Widgets.save(ctx, Widgets.specs(ctx).filter { it.id != spec.id }) }; widgets = Widgets.specs(ctx); editingWidget = null })
                                 }
                             }
@@ -778,8 +812,8 @@ fun Home(apps: LauncherApps) {
                                 val at = Modifier.offset(cellW * (c % columns), cellH * (c / columns)).size(cellW, cellH)
                                 if (e == "~") { // a gap: empty, but it takes a drop
                                     androidx.compose.runtime.DisposableEffect(t) { onDispose { drag.targets.remove(t) } }
-                                    Spacer(at.landing(t, { hot }, look, pal(3), dot = drag.dragging).testTag(t).onGloballyPositioned { drag.targets[t] = it.boundsInWindow() })
-                                } else Box(at.then(shrink).landing(t, { hot }, look, pal(3), dot = false)) { cell(e, t, t, pal(3), tall) }
+                                    Spacer(at.landing(t, { hot }, look, pal(3), dot = drag.dragging, top = { lift().toFloat() }).testTag(t).onGloballyPositioned { drag.targets[t] = it.boundsInWindow() })
+                                } else Box(at.then(shrink).landing(t, { hot }, look, pal(3), dot = false, top = { lift().toFloat() })) { cell(e, t, t, pal(3), tall) }
                             }
                         }
                     }
@@ -928,7 +962,7 @@ fun Home(apps: LauncherApps) {
         if (pairing) Pairing(look, p, radius) { ok -> pairing = false; if (ok) syncAsked.intValue++ }
         AnimatedVisibility(widgetPicker, preview, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
             WidgetPicker(look, p, drag) { id, at ->
-                if (id != null) { Widgets.add(ctx, id, (shownPage - 1).coerceAtLeast(0), at); widgets = Widgets.specs(ctx) }
+                if (id != null) widgetPage(at).let { pg -> if (pg != null) putWidget(Widgets.Spec(id), pg, widgetCell(pg)) else putWidget(Widgets.Spec(id), (shownPage - 1).coerceAtLeast(0), null) }
                 widgetPicker = false
             }
         }
@@ -1448,19 +1482,21 @@ fun Modifier.backPreview(progress: () -> Float, edge: () -> Int) = graphicsLayer
 
 // the place lit as where the carried entry would land (DotGridTest)
 val Landing = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("Landing")
+// where its ring is drawn below its top (a tile centred in a taller row), in its own pixels: for tests
+val LandingTop = androidx.compose.ui.semantics.SemanticsPropertyKey<Float>("LandingTop")
 
 // a place a carried entry may land in (DragDrop.target): a free place on an app page shows a faint dot at its plate's
 // middle while something is carried, and the place it would land in wears a soft outline of the plate in the accent,
 // eased in and out. Drawn only: home doesn't recompose as the finger moves
 @Composable
-fun Modifier.landing(name: String, hot: () -> String?, look: Look, p: Palette, dot: Boolean): Modifier {
+fun Modifier.landing(name: String, hot: () -> String?, look: Look, p: Palette, dot: Boolean, top: () -> Float = { 0f }): Modifier {
     val mine by remember(name) { androidx.compose.runtime.derivedStateOf { hot() == name } }
     val on = androidx.compose.animation.core.animateFloatAsState(if (mine) 1f else 0f, tween(150), label = "landing")
     val side = 52.dp * IconPrefs.scale; val corner = IconPrefs.corner(look, side)
-    return semantics { if (mine) this[Landing] = true }.drawBehind {
+    return semantics { if (mine) { this[Landing] = true; this[LandingTop] = top() } }.drawBehind {
         // on the wallpaper, as the names are: a light core on a dark rim reads on any picture, light or dark
-        val s = side.toPx(); val at = Offset((size.width - s) / 2, 0f)
-        if (dot) { val c = Offset(size.width / 2, s / 2)
+        val s = side.toPx(); val at = Offset((size.width - s) / 2, top())
+        if (dot) { val c = Offset(size.width / 2, at.y + s / 2)
             drawCircle(Color.Black.copy(alpha = 0.22f), 3.5.dp.toPx(), c); drawCircle(Color.White.copy(alpha = 0.5f), 2.dp.toPx(), c) }
         val a = on.value
         if (a > 0f) {

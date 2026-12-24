@@ -16,5 +16,8 @@ class MovesTest {
     @Test fun aWidget() {
         assertEquals(listOf("Move to page 2" to "page:0", "Move to page 4" to "page:2"), Moves.ofWidget(1, 3))
         assertEquals(emptyList<Pair<String, String>>(), Moves.ofWidget(0, 1))
+        // with a free block: its row and column, counted from 1
+        assertEquals(listOf("Move to page 2, row 2, column 3" to "spot:0:6", "Move to page 4" to "page:2"),
+            Moves.ofWidget(1, 3, columns = 4) { p -> if (p == 0) 6 else null })
     }
 }

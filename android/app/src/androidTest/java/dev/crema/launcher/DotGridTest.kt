@@ -165,10 +165,12 @@ class DotGridTest {
             fun check(where: String, ref: String, from: String, to: () -> Offset) {
                 var was = Offset.Zero
                 carry(from, to) {
-                    val refCarry = bounds(ref); val r = lit().single()
-                    val side = with(rule.density) { 52.dp.toPx() } * scale * refCarry.width / node(ref).fetchSemanticsNode().size.width
+                    val refCarry = bounds(ref); val n = rule.onAllNodes(SemanticsMatcher.expectValue(Landing, true), true).fetchSemanticsNodes().single(); val r = n.boundsInRoot
+                    val shrunk = refCarry.width / node(ref).fetchSemanticsNode().size.width
+                    val side = with(rule.density) { 52.dp.toPx() } * scale * shrunk
+                    val top = n.config.getOrElse(LandingTop) { 0f } * shrunk // the ring below the place's top: a tile centred in its row
                     // home is shrunk while carrying: as a share of the region, then in its own pixels once it is back
-                    was = Offset((r.center.x - refCarry.left) / refCarry.width, (r.top + side / 2 - refCarry.top) / refCarry.height)
+                    was = Offset((r.center.x - refCarry.left) / refCarry.width, (r.top + top + side / 2 - refCarry.top) / refCarry.height)
                 }
                 rule.waitForIdle()
                 val rest = bounds(ref); val p = plate(k[0], rest)
