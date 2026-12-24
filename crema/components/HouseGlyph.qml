@@ -2,9 +2,11 @@ import QtQuick
 import QtQuick.Shapes
 import qs.theme
 import "../theme/glyphs/House.js" as House
+import "../theme/glyphs/Skeleton.js" as Sk
 
 // One of the house look's own icons (theme/glyphs/House.js), on its 24 px grid: the outline, a faint part, and the
-// one solid accent. At small sizes it takes the drawing's simpler variant and the thinner stroke (House.rule).
+// one solid accent. At small sizes it takes the drawing's simpler variant and the thinner stroke (House.rule). A name the
+// house doesn't draw itself is a shared skeleton in the house's pen (Skeleton.js).
 Item {
     id: root
 
@@ -12,7 +14,7 @@ Item {
     property int size: 20
     property color color: Theme.c.ink
 
-    readonly property var d: House.at(name, size)
+    readonly property var d: House.at(name, size) ?? Sk.pen("house", name, size, House.rule.smallAt)
     readonly property real stroke: House.stroke(size)
 
     implicitWidth: size

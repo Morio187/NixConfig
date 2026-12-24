@@ -36,17 +36,17 @@ Item {
     readonly property var rule: Glyphs.ruleOf(Theme.world.glyphs)
     readonly property color block: !pieces.length ? "transparent" : rule?.piece ? pieces[rule.piece[kind] ?? rule.piece[""]]
         : pieces[[...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % pieces.length]
-    readonly property bool full: !!rule?.fullApp // the app's icon at full size over its frame
+    readonly property real share: rule?.app ?? 0 // a look's own share of the tile for the app's icon (0: the frame decides)
 
     Image {
         id: img
         // inside a world's frame the icon shrinks to the frame's opening, but never under 74 % of the tile, where a
         // shipped icon stops reading at list size (a leaf or fish frame may then overlap its edge); bare, it fills the item
-        readonly property real inset: root.framed && !root.tile && !root.full ? root.width * (1 - Math.max(frame.fit * 0.82, 0.74)) / 2 : 0
+        readonly property real inset: !root.framed || root.tile ? 0 : root.width * (1 - (root.share || Math.max(frame.fit * 0.82, 0.74))) / 2
         anchors.fill: parent
         anchors.margins: inset
-        anchors.topMargin: inset + (root.full ? 0 : root.height * frame.lower)
-        anchors.bottomMargin: inset - (root.full ? 0 : root.height * frame.lower)
+        anchors.topMargin: inset + root.height * frame.lower // on the frame's optical centre (a banner's body above its tail)
+        anchors.bottomMargin: inset - root.height * frame.lower
         z: 1
         visible: !root.tile && !root.logo
         fillMode: Image.PreserveAspectFit

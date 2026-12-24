@@ -15,8 +15,9 @@ Item {
     property bool occupied: false
     readonly property var list: Theme.world.props?.pip ?? []
     readonly property string glyph: list.length ? list[index % list.length] : ""
-    readonly property bool active: glyph !== "" && Glyphs.has("blocks", glyph)
-    readonly property var layers: active ? Glyphs.paintLayers(glyph) : []
+    readonly property string set: Theme.world.glyphs || "blocks"
+    readonly property bool active: glyph !== "" && Glyphs.has(set, glyph)
+    readonly property var layers: active ? Glyphs.paintLayers(glyph, set) : []
 
     visible: active
     implicitWidth: 16
@@ -52,7 +53,7 @@ Item {
             solid: true
             visible: root.layers.length === 0
             anchors.centerIn: parent
-            set: "blocks"
+            set: root.set
             name: root.active ? root.glyph : "add"
             cell: 1.6
             color: root.focused ? Theme.c.accent : Theme.c.ink

@@ -58,6 +58,7 @@ ColumnLayout {
         Layout.topMargin: 8
         spacing: 14
         TinIcon {
+            drawn: true
             Layout.leftMargin: 6
             opacity: root.paid === 3 ? 1 : 0.6
         }

@@ -2,16 +2,20 @@ import QtQuick
 import QtQuick.Shapes
 import qs.theme
 import qs.components
+import "../../theme/glyphs/Glyphs.js" as Glyphs
 
-// The bean jar: a glass jar with a brass lid, filled with roasted beans up to `frac`. The beans are a fixed
-// roast brown, like the cat, so they look like beans in every theme. The house draws it in its icon rule: an ink
-// outline of lid, neck and shoulders, the beans the one solid part, their tops a row of bumps; a world keeps the glass.
+// The bean jar: a glass jar with a brass lid, filled with roasted beans up to `frac`. The beans are a roast brown
+// in every theme, so they look like beans; a dark theme gets a lighter roast (3:1 on its raised colour). The house draws it in its icon rule: an ink
+// outline of lid, neck and shoulders, the beans the one solid part, their tops a row of bumps; a look with its own pen
+// draws its prop_jar (Nib.js, Circuit.js); another world keeps the glass.
 Item {
     id: root
     property real frac: 0
     property real shown: frac
     Behavior on shown { Anim {} }
     readonly property bool house: !Theme.world.props
+    readonly property bool pen: Glyphs.has(Theme.world.glyphs, "prop_jar")
+    readonly property color bean: Theme.dark ? "#a8703f" : "#6b4226"
     width: 52
     height: 66
 
@@ -27,7 +31,7 @@ Item {
         readonly property real beanTop: 20.5 - Math.min(1, root.shown) * 8.5
         ShapePath { // the beans, up to frac: bumps along the top
             strokeWidth: -1
-            fillColor: root.shown > 0 ? "#6b4226" : "transparent"
+            fillColor: root.shown > 0 ? root.bean : "transparent"
             PathSvg { path: "M4.5 " + jar.beanTop + "a1.875 1.3 0 0 1 3.75 0a1.875 1.3 0 0 1 3.75 0a1.875 1.3 0 0 1 3.75 0a1.875 1.3 0 0 1 3.75 0V19.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1Z" }
         }
         ShapePath { // lid, neck, shoulders and body, 2.5 px at this size
@@ -40,9 +44,18 @@ Item {
         }
     }
 
+    WorldGlyph {
+        visible: root.pen
+        x: (root.width - 66) / 2
+        set: Theme.world.glyphs || "nib"
+        name: "prop_jar"
+        size: 66
+        solid: root.shown > 0
+    }
+
     Rectangle { // the glass
         id: glass
-        visible: !root.house
+        visible: !root.house && !root.pen
         y: 9
         width: parent.width
         height: parent.height - 9
@@ -57,7 +70,7 @@ Item {
             radius: 7
             y: parent.height - 3 - height
             height: root.frac > 0 ? Math.max(8, (parent.height - 6) * Math.min(1, root.frac)) : 0
-            color: "#6b4226"
+            color: root.bean
             Behavior on height { Anim {} }
             Repeater { // a few on top, so it reads as beans and not coffee
                 model: [[0.18, 1], [0.46, 3], [0.72, 0]]
@@ -76,7 +89,7 @@ Item {
         }
     }
     Rectangle { // the lid
-        visible: !root.house
+        visible: !root.house && !root.pen
         x: 6
         width: parent.width - 12
         height: 11

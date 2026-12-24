@@ -154,7 +154,7 @@ anything that is not one of the world's own drawings).
 | pocket | prop_ball | prop_badge | prop_ball | prop_badge | prop_bag | prop_ball | prop_coin |
 | powerpellet | prop_cherry | prop_key | prop_pearl | prop_key | prop_pellet | prop_cherry | prop_pellet |
 | blueblur | prop_ring | prop_shoe | prop_gem | prop_shoe | prop_emerald | prop_ring | prop_ring |
-| lightcycle | prop_disc | prop_cycle | prop_disc | prop_cycle | prop_disc | prop_disc | prop_bit |
+| lightcycle | prop_disc | prop_cycle | prop_cell | prop_joystick | prop_recognizer | prop_chevron | prop_bit |
 | neonrain | prop_origami | prop_umbrella | prop_can | prop_umbrella | prop_can | prop_origami | prop_coin |
 | testchamber | prop_ccube | prop_portalgun | prop_cake | prop_portalgun | prop_cake | prop_ccube | prop_ccube |
 | fluxtime | prop_flux | prop_hoverboard | prop_canister | prop_hoverboard | prop_canister | prop_flux | prop_canister |
@@ -169,7 +169,7 @@ anything that is not one of the world's own drawings).
 | ghosttour | prop_candelabra | prop_crystal | prop_crystal | prop_crystal | prop_candelabra | prop_wisp | prop_wisp |
 | slimer | prop_trap | prop_pke | prop_slime | prop_pke | prop_trap | prop_slime | prop_slime |
 | cherrypie | prop_pie | prop_owl | prop_pie | prop_owl | prop_log | prop_pie | prop_coin |
-| greathall | prop_wand | prop_broom | prop_goblet | prop_broom | prop_cauldron | prop_goblet | prop_coin |
+| greathall | prop_wand | prop_broom | prop_goblet | prop_wingball | prop_cauldron | prop_pennant | prop_galleon |
 | potions | prop_cauldron | prop_snake | prop_flask | prop_snake | prop_cauldron | prop_flask | prop_coin |
 | breakfast | prop_door | prop_pipe2 | prop_pipe2 | prop_pipe2 | prop_ring | prop_door | prop_coin |
 | spice | prop_worm | prop_thumper | prop_flask | prop_thumper | prop_worm | prop_spice | prop_spice |
@@ -225,6 +225,7 @@ Every QML file and the row it draws in.
 - components/TinPop.qml: Tins
 - components/Trim.qml: Control centre
 - components/Txt.qml: Control centre
+- components/WorldGlyph.qml: Control centre
 - modules/bar/Bar.qml: Bar cup and brew timer
 - modules/bar/Battery.qml: Mug battery
 - modules/bar/BlockPiece.qml: Bean workspaces

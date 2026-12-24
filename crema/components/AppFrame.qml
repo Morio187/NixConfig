@@ -65,7 +65,7 @@ Item {
         : kind === "barrel" ? 0.56 : kind === "fish" ? 0.48 : kind === "sail" ? 0.5 : kind === "ice" ? 0.64
         : kind === "donut" ? 0.4 : kind === "mug" ? 0.52 : kind === "folder" ? 0.6 : kind === "mirror" ? 0.5
         : kind === "sunset" ? 0.5 : kind === "visor" ? 0.56 : kind === "balloon" ? 0.5 : kind === "pan" ? 0.46 : 1
-    readonly property real lower: kind === "collar" || kind === "flask" ? 0.14 : kind === "suns" ? 0.1 : kind === "banner" || kind === "shield" ? -0.06 : kind === "tag" ? 0.08 : kind === "amber" ? 0.06 : kind === "sail" ? -0.08 : kind === "mug" || kind === "folder" ? 0.06 : kind === "balloon" ? -0.1 : kind === "sunset" ? -0.06 : 0 // how far below the middle the glyph sits, of the tile's height
+    readonly property real lower: kind === "collar" || kind === "flask" ? 0.14 : kind === "suns" ? 0.1 : kind === "banner" ? -0.08 : kind === "shield" ? -0.06 : kind === "tag" ? 0.08 : kind === "amber" ? 0.06 : kind === "sail" ? -0.08 : kind === "mug" || kind === "folder" ? 0.06 : kind === "balloon" ? -0.1 : kind === "sunset" ? -0.06 : 0 // how far below the middle the glyph sits, of the tile's height
     readonly property int u: Math.max(1, Math.round(width / 12)) // one cell of the tile
 
     // block, rivet, screen, maze: a square body
