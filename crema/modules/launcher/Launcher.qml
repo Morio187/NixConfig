@@ -31,7 +31,7 @@ Scope {
         : mode === "pantry" ? pantryHits : mode === "nix" ? nixHits
         : mode === "walls" ? walls(term) : mode === "orders" ? orders(term)
         : mode === "translate" ? translator.hits : mode === "photos" ? photos.hits
-        : [...(converted ? [converted] : []), ...settings(term), ...rank(term)]
+        : [...rank(term), ...(converted ? [converted] : []), ...settings(term)] // apps first, the rest under them (the user, 2026-12-25)
     readonly property int pageRows: Math.max(1, Math.floor(list.height / rowH) - 1)
 
     // Panel presence 0..1. Opening eases out over 200ms, closing leaves in 120ms.
@@ -69,7 +69,7 @@ Scope {
     // The taste spoon: after an arrow key picks a file (typing a space must still type one), Space shows it beside the menu.
     property bool browsing: false
     property bool tasting: false
-    readonly property string tasted: tasting && (mode === "pantry" || mode === "photos") ? results[list.currentIndex]?.path ?? "" : ""
+    readonly property string tasted: tasting && (mode === "pantry" || mode === "photos") ? results[Math.max(0, list.currentIndex)]?.path ?? "" : ""
     onTastedChanged: if (tasted) taste.path = tasted;
 
     // Mouse position (window coords) of the last hover select, so rows scrolling under a still cursor do not steal the selection.
@@ -276,13 +276,13 @@ Scope {
         tasting = false;
         nixHits = [];
         pantryHits = [];
-        list.currentIndex = 0;
+        list.currentIndex = -1;
         list.contentY = 0;
     }
-    // New results start at the top; wait a tick so the model has settled.
+    // New results start at the top, none chosen until an arrow key or the pointer picks one; wait a tick so the model has settled.
     onResultsChanged: Qt.callLater(() => {
         scrollAnim.stop();
-        list.currentIndex = 0;
+        list.currentIndex = -1;
         list.contentY = 0;
     })
 
@@ -622,7 +622,7 @@ Scope {
                         case Qt.Key_Up: case Qt.Key_Backtab: root.move(-1); break;
                         case Qt.Key_PageDown: root.move(root.pageRows); break;
                         case Qt.Key_PageUp: root.move(-root.pageRows); break;
-                        case Qt.Key_Return: case Qt.Key_Enter: root.launch(root.results[list.currentIndex], event.modifiers & Qt.ShiftModifier); break;
+                        case Qt.Key_Return: case Qt.Key_Enter: root.launch(root.results[Math.max(0, list.currentIndex)], event.modifiers & Qt.ShiftModifier); break; // none chosen: the first
                         default: return;
                         }
                         event.accepted = true;
@@ -727,7 +727,7 @@ Scope {
                     height: root.rowH
                     radius: Theme.radius
                     color: Theme.c.accent
-                    visible: list.count > 0
+                    visible: list.count > 0 && list.currentIndex >= 0
                     onYChanged: root.hlY = y
                     Component.onCompleted: root.hlY = y // remade when the list refills; its first y fires no change
                     Behavior on y { Anim { duration: Theme.anim.fast } }
