@@ -51,7 +51,7 @@ class TalkBackMovesTest {
     // what TalkBack runs for the action of that name
     private fun act(on: SemanticsMatcher, label: String) {
         val node = rule.onNode(on, true).fetchSemanticsNode()
-        rule.runOnUiThread { node.config[SemanticsActions.CustomActions].first { it.label == label }.action() }
+        rule.runOnUiThread { node.config[SemanticsActions.CustomActions].first { it.label == label || it.label.startsWith("$label, ") }.action() } // a widget's names its free block too (Moves.ofWidget)
         rule.waitForIdle()
     }
     private fun tileIn(tag: String) = SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions) and hasAnyAncestor(hasTestTag(tag))
