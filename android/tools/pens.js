@@ -1,5 +1,5 @@
 // The looks' own icon pens for the phone (Pens.kt): the house and every set of its own (Glyphs.own: nib, circuit,
-// handheld), each set's rule (its engine: Pens.kt draws by rule.engine) and every drawing the laptop
+// handheld, maze), each set's rule (its engine: Pens.kt draws by rule.engine) and every drawing the laptop
 // draws in it (its own, then the shared skeletons in its pen, as Glyphs.at and HouseGlyph.qml pick), resolved to final
 // path strings. A drawing's `s` is what the laptop draws at rule.smallAt and under, kept only where it differs.
 // Circuit paths stay on the 24 grid: Pens.kt snaps them to real pixels at draw time (Circuit.snap).
@@ -11,9 +11,9 @@ const own = f => new Function(strip(f) + "; return { rule, drawings };")();
 const House = new Function(strip("House.js") + "; return { swap, pen };")();
 const phone = ["palette", "wallpaper", "widgets", "pets", "expand_more", "settings", "calendar_month", "receipt_long", "check", "info",
     "tune", "flashlight_on", "vibration", "nfc", "location_on"];
-const sets = { house: own("House.js"), nib: own("Nib.js"), circuit: own("Circuit.js"), handheld: own("Pixel.js") };
+const sets = { house: own("House.js"), nib: own("Nib.js"), circuit: own("Circuit.js"), handheld: own("Pixel.js"), maze: own("Maze.js") };
 const Sk = new Function(strip("Skeleton.js") + "; return { skeletons, pen };")();
-const G = new Function("P", "Nib", "Circuit", "Pixel", "Sk", strip("Glyphs.js") + "; return { at };")({ drawings: {} }, sets.nib, sets.circuit, sets.handheld, Sk);
+const G = new Function("P", "Nib", "Circuit", "Pixel", "Maze", "Sk", strip("Glyphs.js") + "; return { at };")({ drawings: {} }, sets.nib, sets.circuit, sets.handheld, sets.maze, Sk);
 const H = new Function(strip("House.js") + "; return { at };")();
 
 // a set's drawing at a size, as WorldGlyph (Glyphs.at) and HouseGlyph pick it
