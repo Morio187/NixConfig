@@ -161,7 +161,7 @@ anything that is not one of the world's own drawings).
 | trashplanet | prop_boot | prop_sprout | prop_trashcube | prop_boot | prop_trashcube | prop_sprout | prop_trashcube |
 | hyperspace | prop_saber | prop_xwing | prop_saber | prop_saber | prop_station | prop_xwing | prop_coin |
 | darkside | prop_station | prop_tie | prop_redsaber | prop_redsaber | prop_station | prop_tie | prop_coin |
-| frontier | prop_communicator | prop_phaser | prop_communicator | prop_phaser | prop_station | prop_communicator | prop_coin |
+| frontier | prop_console | prop_slate | prop_cell | prop_panel | prop_locker | prop_light | prop_chit |
 | towelday | prop_towel | prop_fish | prop_towel | prop_fish | prop_bag | prop_towel | prop_coin |
 | policebox | prop_policebox | prop_sonic | prop_policebox | prop_sonic | prop_jellybaby | prop_policebox | prop_jellybaby |
 | upsidedown | prop_lights | prop_walkie | prop_bulb | prop_walkie | prop_lights | prop_lights | prop_waffle |

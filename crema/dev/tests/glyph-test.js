@@ -8,11 +8,11 @@ const P = new Function(strip(path.join(dir, "Props.js")) + "; return drawings;")
 const B = new Function(strip(path.join(dir, "Brands.js")) + "; return { logos, house, of };")();
 const H = new Function(strip(path.join(dir, "House.js")) + "; return { rule, swap, pen, drawings, of, at, stroke };")();
 const own = f => new Function(strip(path.join(dir, f)) + "; return { rule, drawings };")();
-const Nib = own("Nib.js"), Circuit = own("Circuit.js"), Pixel = own("Pixel.js");
+const Nib = own("Nib.js"), Circuit = own("Circuit.js"), Pixel = own("Pixel.js"), Console = own("Console.js");
 const Sk = new Function(strip(path.join(dir, "Skeleton.js")) + "; return { skeletons, has, pen };")();
-const G = new Function("P", "Nib", "Circuit", "Pixel", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf };")({ drawings: P }, Nib, Circuit, Pixel, Sk);
+const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf };")({ drawings: P }, Nib, Circuit, Pixel, Console, Sk);
 const T = new Function(strip(path.join(root, "theme/Themes.js")) + "; return { worlds, props, worldOf };")();
-const sets = { nib: Nib, circuit: Circuit, handheld: Pixel }; // the looks with a set of their own
+const sets = { nib: Nib, circuit: Circuit, handheld: Pixel, console: Console }; // the looks with a set of their own
 
 const hex = /^#[0-9a-fA-F]{6}$/;
 // every number in a path, read as coordinates, stays on the grid (arc radii and flags too: all are small)
@@ -45,6 +45,21 @@ const onGrid = p => p.split("M").filter(Boolean).every(sub => {
     if (/Z/.test(sub)) q.push(q[0]);
     return q.every((v, i) => i === 0 || (dx => (dy => dx < 0.02 || dy < 0.02 || Math.abs(dx - dy) < 0.02)(Math.abs(v[1] - q[i - 1][1])))(Math.abs(v[0] - q[i - 1][0])));
 });
+// the first run of a path (absolute M H V L Z) off the 45/90 grid, or ""
+function slanted(d) {
+    let x = 0, y = 0;
+    for (const [, c, args] of d.matchAll(/([MHVLZ])([^MHVLZ]*)/g)) {
+        if (c === "Z") continue;
+        const v = args.trim().split(/[\s,]+/).map(Number);
+        const [nx, ny] = c === "H" ? [v[0], y] : c === "V" ? [x, v[0]] : v;
+        if (c === "L" && !(nx === x || ny === y || Math.abs(nx - x) === Math.abs(ny - y))) return `L${nx} ${ny}`;
+        [x, y] = [nx, ny];
+    }
+    return "";
+}
+a.strictEqual(slanted("M3 3L9 9H15V3"), "", "45 and 90 degree runs pass");
+a.strictEqual(slanted("M3 3L9 4"), "L9 4", "a slanted run fails"); // what any set without rule.slant is held to
+a.ok(Object.entries(sets).every(([k, S]) => !S.rule.slant || k === "console"), "only the console pen may slant");
 const SLOTS = ["emblem", "tool", "battery", "counter", "tray", "cpu", "memory", "temp", "disk"];
 for (const [set, S] of Object.entries(sets)) {
     a.ok(S.rule && G.ruleOf(set) === S.rule, `${set}: rule`);
@@ -62,18 +77,12 @@ for (const [set, S] of Object.entries(sets)) {
         if (seen.has(key)) a.strictEqual(S.drawings[seen.get(key)], d, `${set}: ${n} and ${seen.get(key)} share a drawing`);
         seen.set(key, n);
         if (S.rule.engine !== "circuit") continue;
-        // a trail, or (a small gear) only a lit block
-        for (const v of [d, d.s, d.fill, d.s && d.s.fill].filter(Boolean).map(v => typeof v === "string" ? { d: v } : v).filter(v => v.d || v.fill)) {
-        if (!v.d) continue;
-        a.ok(/^M[\d.\sMHVLZ]+$/.test(v.d), `${set} ${n}: trails of straight runs (absolute M H V L Z only)`);
-        let x = 0, y = 0;
-        for (const [, c, args] of v.d.matchAll(/([MHVLZ])([^MHVLZ]*)/g)) {
-            if (c === "Z") continue;
-            const v = args.trim().split(/[\s,]+/).map(Number);
-            const [nx, ny] = c === "H" ? [v[0], y] : c === "V" ? [x, v[0]] : v;
-            if (c === "L") a.ok(nx === x || ny === y || Math.abs(nx - x) === Math.abs(ny - y), `${set} ${n}: L${nx} ${ny} is not on the 45/90 grid`);
-            [x, y] = [nx, ny];
-        }
+        // a trail, or (a small gear) only a lit block; a set whose rule allows slant (a silhouette's outline) keeps its
+        // trails, if any, to 45/90 but not its lit blocks
+        for (const v of (S.rule.slant ? [d, d.s] : [d, d.s, d.fill, d.s && d.s.fill]).filter(Boolean).map(v => typeof v === "string" ? { d: v } : v).filter(v => v.d || v.fill)) {
+            if (!v.d) continue;
+            a.ok(/^M[\d.\sMHVLZ]+$/.test(v.d), `${set} ${n}: trails of straight runs (absolute M H V L Z only)`);
+            a.strictEqual(slanted(v.d), "", `${set} ${n}: ${slanted(v.d)} is not on the 45/90 grid`);
         }
     }
     a.ok(!G.has(set, "prop_donut") && !G.has(set, "app_terminal"), `${set}: draws only its own`);
