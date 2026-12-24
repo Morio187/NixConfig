@@ -322,7 +322,7 @@ const plans = {
         tail: { len: 1.05, fluff: 0.55, carry: "down" } },
     // a husky: a smaller wolf, its brush curled up over the back
     husky: { body: { depth: 0.95, hump: 0.2 }, legs: { len: 1.1, thick: 0.88, paw: 0.92 }, head: { muzzle: 0.72, slant: 0.5, nose: "dog", whiskers: 0.3, eye: "round" }, ear: { scale: 1.05 },
-        tail: { len: 0.9, fluff: 0.6, carry: "sickle" } },
+        tail: { len: 1.15, fluff: 0.6, carry: "sickle" } },
     // a shiba: compact and square, a fox's wedge of a head, the tail a tight curl of fur
     shiba: { size: 0.92, body: { depth: 0.96 }, legs: { len: 1.04, thick: 0.92, paw: 0.9 }, head: { muzzle: 0.6, slant: 0.65, nose: "dog", whiskers: 0.3, eye: "round" }, ear: { scale: 0.95 },
         tail: { fluff: 0.5 } },
@@ -336,11 +336,11 @@ const plans = {
     koala: { size: 0.84, body: { depth: 1.12, hump: 0.4 }, legs: { len: 0.8, thick: 1.25, paw: 1.1, foot: "plant" }, head: { k: 0.94, muzzle: 0.05, nose: "spoon", whiskers: 0, eyeK: 0.66, eye: "round" },
         ear: { scale: 1.05 }, gait: "amble" },
     // a rabbit: small and round, the rump high on long hind feet, a short snout, big dark eyes, long ears; it hops
-    bunny: { size: 0.78, body: { depth: 1.18, back: 5 }, legs: { len: 0.8, thick: 0.95, paw: 0.85, foot: "hare" }, head: { k: 0.86, muzzle: 0.18, nose: "bunny", whiskers: 0.7, eyeK: 1.1, eye: "round", drop: 1.4 },
+    bunny: { size: 0.78, body: { depth: 1.18, back: 5.5 }, legs: { len: 0.7, thick: 0.95, paw: 0.85, foot: "hare" }, head: { k: 0.86, muzzle: 0.18, nose: "bunny", whiskers: 0.7, eyeK: 1.1, eye: "round", drop: 0.5 },
         ear: { scale: 1.12 }, gait: "hop" },
     // a hedgehog: small, low and round under a coat of spines, short legs, a long pointed snout with a button nose
-    hedgehog: { size: 0.66, body: { depth: 1.15 }, legs: { len: 0.45, thick: 0.85, paw: 0.8 }, head: { k: 0.84, muzzle: 0.95, nose: "button", whiskers: 0.4, eyeK: 0.78, eye: "round", drop: 0.8 },
-        ear: { scale: 0.9 }, coat: { spines: 1 } }
+    hedgehog: { size: 0.66, body: { depth: 1.25, hump: 0.8 }, legs: { len: 0.45, thick: 0.85, paw: 0.8 }, head: { k: 0.84, muzzle: 0.95, nose: "button", whiskers: 0.4, eyeK: 0.78, eye: "round", drop: 0.8 },
+        ear: { scale: 0.75 }, coat: { spines: 1.35 } }
 };
 // a look's plan: its named plan with its own changes over it
 function planFor(s) {
@@ -377,7 +377,7 @@ const sp = {
     bear: (f, m) => ({ fur: f, inner: m, ear: "round", earIn: m, eye: "#2a1a12", stripes: false, tail: { k: "stub", c: f, w: 1 }, plan: "bear", head: [{ f: m, d: MUZZLE }], moves: ["scratches its back"] }),
     // black ears, eye patches (drooping teardrops), legs and a band over the shoulders that runs down into the front legs
     panda: (f, b) => ({ fur: f, shade: mix(f, b, 0.15), inner: f, ear: "round", earC: b, earIn: b, stripes: false, legs: [b, b], paw: b, eye: "#1a1414", iris: "#3a3030", tail: { k: "stub", c: f, w: 1 }, plan: "bear",
-        body: [coat({ f: b, d: "M2.2 0Q5 -0.3 7.8 0Q8.6 5 7.6 10.5L2.4 10.5Q1.6 5 2.2 0Z" })], leg: [{ f: b, up: true, d: "M0.8 -5L10 -5L10 5L0.8 5Q-0.4 0 0.8 -5Z" }, { f: b, d: "M-0.5 -5.5H10.5V5.5H-0.5Z" }],
+        body: [coat({ f: b, d: "M2.2 0Q5 -0.3 7.8 0Q8.6 5 7.6 10.5L2.4 10.5Q1.6 5 2.2 0Z" })], sleeves: true,
         head: [{ f: b, d: "M2.9 5.5Q4.5 4.8 5.6 6.3Q6 8.3 4.5 8.9Q2.7 8.9 2.6 7.2Q2.5 6.1 2.9 5.5ZM10.1 5.5Q8.5 4.8 7.4 6.3Q7 8.3 8.5 8.9Q10.3 8.9 10.4 7.2Q10.5 6.1 10.1 5.5Z" }], moves: ["munches bamboo"] }),
     ferret: (f, m, l) => ({ fur: f, inner: l, ear: "small", stripes: false, legs: [m, m], paw: m, tail: { w: 1.8, c: m },
         head: [{ f: l, d: MUZZLE }, { f: m, o: 0.8, d: "M2 7.4C2.6 5.8 5 5.8 6.5 6.8C8 5.8 10.4 5.8 11 7.4C10 8.4 8 8 6.5 7.6C5 8 3 8.4 2 7.4Z" }], moves: ["war dance"] }),
@@ -595,7 +595,7 @@ Object.assign(sp, {
     corgi: (f, w) => ({ fur: f, inner: w, ear: "fox", earIn: w, stripes: false, tail: { k: "stub", c: f, w: 1.6 }, plan: "corgi", legs: [f, f], paw: w, body: [chest(w)], head: [{ f: w, d: MUZZLE + "M6.5 3L7.2 6L6.5 8L5.8 6Z" }], moves: ["play bow"] }),
     // the mask: a white face under a dark cap that comes down to a point between the eyes, white brow spots; the
     // tail a brush curled over the back, white beneath
-    husky: (f, w) => ({ fur: f, inner: w, ear: "fox", earIn: w, eye: "#5aa0d8", stripes: false, tail: { c: f, tip: w, w: 3.8 }, body: [chest(w)], plan: "husky",
+    husky: (f, w) => ({ fur: f, inner: w, ear: "fox", earIn: w, eye: "#5aa0d8", stripes: false, tail: { c: mix(f, w, 0.3), tip: w, w: 3.5 }, body: [chest(w)], plan: "husky",
         head: [{ f: w, d: "M1.5 7.6Q2.6 5.8 4.3 7.7Q5.6 8.2 6.5 6.2Q7.4 8.2 8.7 7.7Q10.4 5.8 11.5 7.6Q11.8 10.6 9.6 11.8Q6.5 12.8 3.4 11.8Q1.2 10.6 1.5 7.6Z" + ell(4.4, 5.2, 0.75, 0.45) + ell(8.3, 5.2, 0.75, 0.45) }, { f: w, d: THROAT }], moves: ["howl"] }),
     koala: (f, m) => ({ fur: f, inner: W, ear: "koala", earC: f, earIn: m, stripes: false, nose: "#2a2420", eye: "#1e1612", tail: { k: "none" }, plan: "koala", head: [{ f: lighter(f, 0.4), d: MUZZLE }], moves: ["scratches its back"] }),
     // its spines (tail.c, CafeCat draws the coat by the plan's coat.spines) dark with pale tips (tail.tip); a crest of
@@ -1426,6 +1426,7 @@ function look(id, shiny) {
         paw: s.paw ?? inner,
         sock: s.sock ?? "transparent",
         legs: s.legs ?? [shade, fur],
+        sleeves: s.sleeves ?? false, // the legs' colour runs up over the shoulder and thigh (a panda's), not only below the knee
         ear: { L: e.L, Li: e.Li, R: e.R ?? mx(e.L), Ri: e.Ri ?? mx(e.Li), x: e.x ?? "M0 0", c: s.earC ?? fur, inC: s.earIn ?? inner },
         tail: { k: t.k ?? "cat", w: t.w ?? 2.6, c: t.c ?? (t.n > 1 ? fur : shade), tip: t.tip ?? "", ring: t.ring ?? "", n: t.n ?? 1 }, // a fan of tails is the coat's own colour
         plan: planFor(s),

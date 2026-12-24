@@ -1062,20 +1062,20 @@ function trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, P) {
         }
         if (U) // a hump of muscle over the shoulders, there lying too
             t[i] = [t[i][0], t[i][1] - U * humpAt[i] * (0.55 + 0.45 * Math.max(w, sit))];
-        if (K) { // the rump held high on long hind legs, standing
-            const k = K * (i / 5) * w * (1 - sit);
+        if (K) { // the rump held high, standing: the back arched up to the top of the haunch and round over the tail
+            const k = K * backAt[i] * w * (1 - sit);
             t[i] = [t[i][0], t[i][1] - k];
             b[i] = [b[i][0], b[i][1] - k * 0.6];
         }
     }
     const c = { t, b, sf, sh, sit, floor, ring, side,
-        shoulder: at(lie([10.6, 11.4], [12, 12], [10.4, 12.6]), [11.2, 8.6], [10.8, 10.4], sf, E * Math.max(sf, sit)), hip: at(lie([22.3, 11.4], [21.6, 11.6], [22.6, 12.6]), [22.6, 8.4], [19.2, 12.6], sh, arch + E * sh + K * 0.75 * sh * (1 - sit)) };
+        shoulder: at(lie([10.6, 11.4], [12, 12], [10.4, 12.6]), [11.2, 8.6], [10.8, 10.4], sf, E * Math.max(sf, sit)), hip: at(lie([22.3, 11.4], [21.6, 11.6], [22.6, 12.6]), [22.6, 8.4], [19.2, 12.6], sh, arch + E * sh + (P.legs.foot === "hare" ? 0 : K * 0.75) * sh * (1 - sit)) }; // a rabbit's hip stays low in its round haunch
     if (P !== CAT)
         c.P = P;
     return c;
 }
 
-const humpAt = [0.35, 1, 0.75, 0.25, 0, 0];
+const humpAt = [0.35, 1, 0.75, 0.25, 0, 0], backAt = [0, 0.15, 0.45, 0.8, 1, 0.8];
 
 // a smooth line through points (Catmull-Rom), closed or open
 function through(p, closed) {
@@ -1174,13 +1174,13 @@ function legJ(c, i, w, feet, lift) {
     const L = (c.P || CAT).legs.len, E = legLift(c.P || CAT) * c.sit; // long legs: longer bones; sitting, the front ones stand the chest up
     const at = (l, s, e) => { const p = mixP(l, s, c.sit); return [p[0] - (far ? 1 : 0), c.floor - 16 + p[1] - E * e]; };
     const A = hind ? [c.hip[0] - (far ? 0.7 : 0), c.hip[1]] : [c.shoulder[0] - (far ? 0.9 : 0), c.shoulder[1]];
-    const P = [(hind ? 23.4 : 10.4) - (far ? 1.7 : 0) + f[0], F - f[1]];
-    const foot = (c.P || CAT).legs.foot;
+    const foot = (c.P || CAT).legs.foot, hare = foot === "hare" && hind;
+    const P = [(hind ? hare ? 21.6 : 23.4 : 10.4) - (far ? 1.7 : 0) + f[0], F - f[1]]; // a rabbit's long hind foot reaches forward under its belly
     let C = hind ? [P[0] + 1.25 * L - f[0] * 0.16, P[1] - 2.35 * L + f[1] * 0.2] : [P[0] + 0.35 * L - f[0] * 0.1 - f[1] * 0.45, P[1] - 1.5 * L];
     if (foot === "plant") // heel down: the hock and wrist low behind the toes, the sole along the floor
         C = hind ? [P[0] + 2.1 - f[0] * 0.1, P[1] - 0.55 + f[1] * 0.35] : [P[0] + 0.75 - f[0] * 0.05 - f[1] * 0.2, P[1] - 0.9];
-    else if (foot === "hare" && hind) // a long hind foot, its heel just off the floor
-        C = [P[0] + 3.1 - f[0] * 0.12, P[1] - 0.9 + f[1] * 0.3];
+    else if (hare) // a long hind foot, its heel on the floor under the haunch
+        C = [P[0] + 3.3 - f[0] * 0.12, P[1] - 0.4 + f[1] * 0.3];
     const up = [A, hind ? knee(A, C, 3.6 * L, 3.5 * L, 1) : knee(A, C, 3 * L, 3.3 * L, -1), C, P];
     const low = hind ? foot === "hare" ? [A, at([19.2, 12.6], [16.6, 12.6], 0), at([22.6, 15.1], [20.6, 15.1], 0), at([16.4, 15.3], [14.4, 15.3], 0)] // the long foot flat under it
             : [A, at([18.2, 13], [14.2, 12.9], 0), at([21.6, 14.9], [18, 15.1], 0), at([16.6, 15.25], [13.3, 15.25], 0)]
@@ -1266,7 +1266,7 @@ const tailA = { lie: [40, 78, 140, 176, 184], sit: [55, 12, 2, -8, -40], hang: [
 Object.assign(tailA, { low: [26, 16, 8, 2, -10], plume: [-52, -66, -78, -86, -90], drape: [-70, -90, -104, -114, -120] });
 // down: a wolf's, hung from the rump close behind the hocks; sickle: a husky's, up off the rump and curled forward over
 // the back; fold: a long tail drawn in on the bar (tailP's room), hung and swept forward along the floor
-Object.assign(tailA, { down: [42, 64, 80, 92, 104], sickle: [-48, -92, -136, -170, -196], fold: [66, 100, 146, 176, 186] });
+Object.assign(tailA, { down: [42, 64, 80, 92, 104], sickle: [-56, -94, -128, -156, -176], fold: [66, 100, 146, 176, 186] });
 const bone = { cat: 2.2, bob: 0.95, curl: 1.7 };
 // room (on the bar, a plan's tail): the x it may not reach past (the clock); a tail that would is folded, as little as
 // it takes: down and forward along the floor standing, up behind the back sitting
@@ -1372,7 +1372,7 @@ function tailD(p, w, fluff, soft) {
 
 // a hedgehog's coat (a plan's coat.spines, k): a dome of spines over the back from the nape to the rump, down past
 // the middle of the flank; its outline a run of fine points laid back toward the rump, its lower edge ragged. d: the
-// dome; tips: the pale bands of the spines across it, short strokes laid back in staggered rows
+// dome; tips: the pale bands of the spines across it, short strokes laid back, scattered
 function spinesD(c, k) {
     const n = 44, top = [], low = [], tips = [];
     const fr = u => { const a = along(c.t, Math.max(0, u - 0.02)), b = along(c.t, Math.min(1, u + 0.02)), x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
@@ -1384,11 +1384,11 @@ function spinesD(c, k) {
         const e = mixP(o, along(c.b, u), depth(u) + (i % 4 === 0 ? 0.07 : 0));
         low.unshift(i % 4 === 0 ? [e[0] + 0.5, e[1] + 0.25] : e);
     }
-    for (const [v0, off, len] of [[0.12, 0, 1.3], [0.3, 0.5, 1.2], [0.48, 0.25, 1.05], [0.62, 0.75, 0.9]])
-        for (let u = 0.03 + off / 14; u < 0.98; u += 1 / 14) {
-            const o = mixP(along(c.t, u), along(c.b, u), v0 * depth(u) / 0.66), t = fr(u), a = [t[0] * 0.8 + t[1] * 0.6, t[1] * 0.8 - t[0] * 0.6]; // back and up
-            tips.push(`M${n2(o[0])} ${n2(o[1])}L${n2(o[0] + a[0] * len * k)} ${n2(o[1] + a[1] * len * k)}`);
-        }
+    for (let i = 0; i < 64; i++) { // scattered, not in rows (rows read as stripes): a low-discrepancy spread over the dome
+        const u = 0.02 + 0.95 * ((i * 0.618034) % 1), v = 0.04 + 0.6 * ((i * 0.7548777 + 0.3) % 1), len = (0.75 + 0.55 * ((i * 0.5698403) % 1)) * (1 - 0.35 * v);
+        const o = mixP(along(c.t, u), along(c.b, u), v * depth(u) / 0.66), t = fr(u), a = [t[0] * 0.8 + t[1] * 0.6, t[1] * 0.8 - t[0] * 0.6]; // back and up
+        tips.push(`M${n2(o[0])} ${n2(o[1])}L${n2(o[0] + a[0] * len * k)} ${n2(o[1] + a[1] * len * k)}`);
+    }
     return { d: polyD(top.concat(low)), tips: tips.join("") };
 }
 // a closed run of straight lines

@@ -16,8 +16,11 @@ Shape {
     readonly property bool far: i < 2
     readonly property var j: raised ? M.raisedJ(cat.trunk, cat.paw, cat.pawX, cat.pawY, cat.reach) : i === 3 && cat.scratch > 0 ? M.scratchJ(cat.legs[3], cat.onHead(11, 6.5), cat.scratch) : cat.legs[i]
     readonly property var d: M.legD(cat.trunk, i, j)
-    readonly property color coat: far ? cat.shade : cat.fur
     readonly property color sleeve: cat.tint(cat.lk.legs[far ? 0 : 1])
+    readonly property color skin: far ? cat.shade : cat.fur
+    readonly property color coat: cat.lk.sleeves ? sleeve : skin
+    // a dark leg on a pale coat (a panda's, a fox's stockings) has its own dark edge, not the coat's pale shade round it
+    readonly property color rimC: sleeve.hslLightness < 0.3 && !Qt.colorEqual(sleeve, skin) ? Qt.darker(sleeve, 1.35) : cat.shade
 
     anchors.fill: parent
     preferredRendererType: Shape.CurveRenderer
@@ -25,13 +28,13 @@ Shape {
 
     ShapePath {
         strokeWidth: -1
-        fillColor: leg.cat.shade
+        fillColor: leg.rimC
         fillRule: ShapePath.WindingFill
         PathSvg { path: leg.lower && !leg.far || leg.raised ? leg.d.edges : "M0 0" }
     }
     ShapePath {
         strokeWidth: -1
-        fillColor: leg.cat.shade
+        fillColor: leg.cat.lk.sleeves ? leg.rimC : leg.cat.shade
         fillRule: ShapePath.WindingFill
         PathSvg { path: leg.far || leg.lower ? "M0 0" : leg.d.rim }
     }
@@ -54,7 +57,7 @@ Shape {
     }
     ShapePath {
         strokeWidth: 0.3
-        strokeColor: leg.lower || leg.raised ? leg.cat.shade : "transparent"
+        strokeColor: leg.lower || leg.raised ? leg.rimC : "transparent"
         fillColor: leg.far ? Qt.darker(leg.cat.pawC, 1.12) : leg.cat.pawC
         PathSvg { path: leg.lower || leg.raised ? leg.d.paw : "M0 0" }
     }
@@ -65,7 +68,7 @@ Shape {
     }
     ShapePath {
         strokeWidth: 0.22
-        strokeColor: leg.lower && !leg.far ? leg.cat.shade : "transparent"
+        strokeColor: leg.lower && !leg.far ? leg.rimC : "transparent"
         fillColor: "transparent"
         PathSvg { path: leg.lower && !leg.far ? M.toesD(leg.j[3], leg.j[4]) : "M0 0" }
     }
