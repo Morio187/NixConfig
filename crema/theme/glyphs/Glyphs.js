@@ -3,7 +3,6 @@
 .import "Nib.js" as Nib
 .import "Circuit.js" as Circuit
 .import "Pixel.js" as Pixel
-.import "Maze.js" as Maze
 .import "Skeleton.js" as Sk
 
 // A theme world's own drawings (theme/glyphs/Props.js): its props (a donut, a pickaxe, a police box…) and the
@@ -11,7 +10,7 @@
 // strokes, like CoffeeIcon). Every other icon stays a Material Symbol, as in the house look: the owner wants icons
 // smooth and high resolution in every world, a world showing in colour, frame and motif, never in a pixel grid.
 // A world draws its props when it names an icon set (Themes.js worlds[id].glyphs). Most sets draw Props.js; a look
-// with a set of its own (Great hall's "nib", Light cycle's "circuit", Pocket's "handheld", Power pellet's "maze") draws
+// with a set of its own (Great hall's "nib", Light cycle's "circuit", Pocket's "handheld") draws
 // only from its own file, in its own style, and names its Material Symbols style there too. Its rule names the engine
 // that draws it (rule.engine: "nib" or "circuit", WorldGlyph) and the pen's switches. A Material name such a set doesn't
 // draw itself it draws from the shared skeletons (Skeleton.js) in its own pen.
@@ -21,7 +20,7 @@ var box = 10;
 // a set's own file, or null for the sets that draw Props.js (looked up when asked, so a script that loads only
 // Props.js and this file still runs)
 function own(set) {
-    return set === "nib" ? Nib : set === "circuit" ? Circuit : set === "handheld" ? Pixel : set === "maze" ? Maze : null;
+    return set === "nib" ? Nib : set === "circuit" ? Circuit : set === "handheld" ? Pixel : null;
 }
 function ruleOf(set) {
     var o = own(set);
