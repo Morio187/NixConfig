@@ -53,6 +53,8 @@ for (const [set, S] of Object.entries(sets)) {
         a.ok(pathOk(d.d) || !d.d && pathOk(d.fill), `${set} ${n}: path`);
         a.ok(!d.gilt || (S.rule.engine === "nib" && pathOk(d.gilt)), `${set} ${n}: only a nib engine set has gilt`);
         a.ok(!d.level || (set !== "house" && pathOk(d.level)), `${set} ${n}: level block`);
+        // a sprite has its own 8 cell sprite for 16 px, every block on whole cells (3 units)
+        a.ok(set !== "handheld" || d.s && pathOk(d.s.fill) && d.s.fill.match(/\d+/g).every(v => v % 3 === 0), `${set} ${n}: 8 cell sprite`);
         a.deepStrictEqual(G.paintLayers(n, set), [], `${set} ${n}: no paint`);
         a.strictEqual(G.shape(set, n).style, set, `${set} ${n}: drawn in its style`);
         // two names on one drawing only where they are one thing (the same object: memory and the CPU prop)
