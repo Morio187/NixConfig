@@ -135,7 +135,7 @@ class CatGeometryTest {
                     for ((key, v) in listOf("d" to kt.d, "front" to kt.front, "tip" to kt.tip, "shade" to kt.shade, "edge" to kt.edge, "locks" to kt.locks)) same(js.getString(key), v, "$what tail $ix $key", body)
                     pts(js.getJSONArray("tipLine"), kt.tipLine!!, "$what tail $ix tipLine") } }
             val f = o.getJSONObject("face"); val m = plan.muzzle
-            val e = CatGeometry.slantEyes(CatGeometry.eyeLayers("open", 0.3, 0.0), plan.slant); val nose = CatGeometry.noses.getValue(plan.nose)
+            val e = CatGeometry.planEyes(CatGeometry.eyeLayers("open", 0.3, 0.0), plan); val nose = CatGeometry.noses.getValue(plan.nose)
             same(f.getString("skull"), CatGeometry.snoutD(CatGeometry.skull, m), "$id skull", body)
             same(f.getString("muzzle"), CatGeometry.yawD(CatGeometry.snoutD(CatGeometry.muzzle, m), 20.0), "$id muzzle", body)
             same(f.getString("nose"), CatGeometry.yawD(CatGeometry.snoutD(nose.nose, m), 20.0), "$id nose", body)
@@ -143,7 +143,14 @@ class CatGeometryTest {
             same(f.getString("iris"), CatGeometry.yawD(CatGeometry.snoutD(e.iris, m), 20.0), "$id iris", body)
             same(f.getString("pupil"), e.pupil, "$id pupil", body)
             val marks = f.getJSONArray("marks")
-            for (k in 0 until marks.length()) { val mk = marks.getJSONObject(k); same(mk.getString("out"), CatGeometry.snoutD(mk.getString("d"), m), "$id mark $k", body) } }
+            for (k in 0 until marks.length()) { val mk = marks.getJSONObject(k); same(mk.getString("out"), CatGeometry.snoutD(mk.getString("d"), m), "$id mark $k", body) }
+            // its gait's lift over a stride, and a hedgehog's spines standing
+            val gl = o.getJSONArray("gaitLift")
+            for (k in 0 until gl.length()) assertEquals("$id gaitLift $k", gl.getDouble(k), CatGeometry.gaitLift(plan, k * 1.1, 1.0), 1e-9)
+            val sp = o.optJSONObject("spines")
+            if (sp != null) { val g = args((0 until ps.length()).map { ps.getJSONObject(it) }.first { it.getString("name") == "stand" })
+                val c = CatGeometry.trunk(g.getDouble(0), g.getDouble(1), g.getDouble(2), g.getDouble(3), g.getDouble(4), g.getDouble(5), g.getDouble(6), g.getDouble(7), g.getDouble(8), plan); val kt = CatGeometry.spinesD(c, plan.spines)
+                same(sp.getString("d"), kt.d, "$id spines", body); same(sp.getString("tips"), kt.tips, "$id spine tips", body) } }
     }
     @Test fun ears() = fx.getJSONArray("ears").let { a ->
         for (i in 0 until a.length()) { val o = a.getJSONObject(i)

@@ -800,6 +800,7 @@ Scope {
             visible: bar.home
             club: bar.home
             fx: bar.home
+            rimmed: true
             watch: barHover.hovered ? at(barHover.point.position.x - x) : NaN
             alive: bar.home && !walk.out && !Svc.State.catPlace
             awake: !Live.unseen // the bar hides under a fullscreen window
@@ -822,6 +823,7 @@ Scope {
             skinId: Svc.Club.second
             visible: bar.home && skinId !== "" && Svc.Club.catLevel >= 10
             alive: false
+            rimmed: true
             fx: false
             readonly property real from: x + width * (1 - cat.k)
             transform: Scale { origin.x: second.width; origin.y: 11; xScale: cat.k; yScale: cat.k }

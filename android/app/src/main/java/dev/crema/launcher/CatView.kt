@@ -348,7 +348,9 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
     // how far its face is turned from you toward where it goes: further on its feet, back toward you as it looks round
     val yaw = max(-12.0, min(30.0, 10 + 10 * max(stand, sit) - 14 * r["look"]))
     // trotting, it is off the floor for a moment between each diagonal pair's beats
-    val hop = if (gaitLen < 8 || gait < 0.01) 0.0 else 0.9 * gait * Math.pow(max(0.0, cos(4 * PI * ((((phase / (2 * PI) - 0.45) % 0.5) + 0.5) % 0.5))), 8.0)
+    // a plan's own gait (a rabbit's hop, a bear's amble) lifts it its own way instead
+    val hop = CatGeometry.gaitLift(plan, phase, gait).takeIf { it != 0.0 }
+        ?: if (gaitLen < 8 || gait < 0.01 || plan.gait != "walk") 0.0 else 0.9 * gait * Math.pow(max(0.0, cos(4 * PI * ((((phase / (2 * PI) - 0.45) % 0.5) + 0.5) % 0.5))), 8.0)
     val by = r["by"].toDouble()
     val lift = max(0.0, -(by + 1.5 * stand)) + hop
     // a tilt on its feet turns on the paws that stay down; a roll or a flip (past 50°) turns about its middle
@@ -395,6 +397,12 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                     drawLeg(fr, 3)
                     drawLeg(fr, 2, o = 1 - r["pawO"])
                     bodyMarks(fr, body, under = false)
+                    if (plan.spines > 0) { // a hedgehog's spines over its back, in the tail's colours
+                        val sp = CatGeometry.spinesD(c, plan.spines); val tl = lk.optJSONObject("tail")
+                        fill(sp.d, color(tl?.optString("c")) ?: fr.shade, ga)
+                        stroke(sp.d, fr.shade, 0.25f, ga)
+                        stroke(sp.tips, color(tl?.optString("tip")) ?: fr.light, 0.35f, ga)
+                    }
                 }
                 drawLeg(fr, 3, lower = true)
                 // the tail where it lies round the front
@@ -535,7 +543,7 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double) {
                     fill(fc(CatGeometry.fangsD(mouth)), Color(0xfff4ead8), a)
                 }
                 // eyes: the iris in its dark rim, the lines, pupils, a shine; a dark-eyed skin's iris is round a dark pupil
-                val e = CatGeometry.slantEyes(CatGeometry.eyeLayers(r.eyes, r["look"].toDouble(), r["lookY"].toDouble()), plan.slant)
+                val e = CatGeometry.planEyes(CatGeometry.eyeLayers(r.eyes, r["look"].toDouble(), r["lookY"].toDouble()), plan)
                 val eye = color(lk.optString("eye")) ?: fr.dark
                 val darkEyed = lightness(eye) < 0.3f
                 val iris = fc(e.iris)

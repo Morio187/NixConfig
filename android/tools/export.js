@@ -108,7 +108,7 @@ for (const d of new Set(looks2.flatMap(l => [l.ear.L, l.ear.Li, l.ear.R, l.ear.R
 // the body plans (Skins.js plans, CatMoves.js planOf): a fox, a fennec and a kitsune over a few poses, walking; their
 // legs, brushes and fans, and their faces (muzzle, a fox's eyes), for CatGeometry.Plan and what reads it
 fx.plans = [];
-for (const id of ["red-fox", "fennec-fox", "kitsune"]) {
+for (const id of ["red-fox", "fennec-fox", "kitsune", "grey-wolf", "grey-husky", "red-shiba", "pembroke-corgi", "brown-bear-cub", "koala", "brown-bunny", "hedgehog"]) {
     const lk = Sx.look(id), plan = lk.plan, P = Mx.planOf(plan), w = gaits[2], out = { id, plan, w: lk.tail.w, gait: w, poses: [] };
     for (const name of ["rest", "stand", "sit", "mix"]) {
         const a = poses[name], c = Mx.trunk(...a, plan), legs = [0, 1, 2, 3].map(i => Mx.legJ(c, i, w, -4 * (1 - i % 2), 0));
@@ -116,7 +116,10 @@ for (const id of ["red-fox", "fennec-fox", "kitsune"]) {
         out.poses.push({ name, args: a, t: c.t, b: c.b, shoulder: c.shoulder, hip: c.hip, headAt: Mx.headAt(c), trunkD: Mx.trunkD(c, [3.2, 5.1], [5.8, 13.4]),
             legs: legs.map((j, i) => ({ j, d: Mx.legD(c, i, j) })), tails: lines.map(l => Object.assign(l, { d: Mx.tailD(l.p, lk.tail.w, P.tail.fluff, l.k >= 0 && P.tail.vary > 0) })) });
     }
-    const e = Mx.slantEyes(Mx.eyeLayers("open", 0.3, 0), P.head.slant);
+    const e = Mx.planEyes(Mx.eyeLayers("open", 0.3, 0), P.head);
+    // its gait (feet and the body's lift over a stride) and a hedgehog's spines
+    out.gaitLift = [0, 1, 2, 3, 4, 5].map(k => Mx.gaitLift(P, k * 1.1, 1));
+    out.spines = P.coat.spines ? Mx.spinesD(Mx.trunk(...poses.stand, plan), P.coat.spines) : null;
     out.face = { skull: Mx.snoutD(Mx.skull, P.head.muzzle), muzzle: Mx.yawD(Mx.snoutD(Mx.muzzle, P.head.muzzle), 20), nose: Mx.yawD(Mx.snoutD(Mx.noses[P.head.nose].nose, P.head.muzzle), 20),
         mouth: Mx.snoutD(Mx.noses[P.head.nose].mouth, P.head.muzzle), iris: Mx.yawD(Mx.snoutD(e.iris, P.head.muzzle), 20), pupil: e.pupil, marks: lk.marks.head.map(m => ({ d: m.d, out: Mx.snoutD(m.d, P.head.muzzle) })) };
     fx.plans.push(out);

@@ -27,6 +27,7 @@ Item {
     property bool shiny: skinId === Wardrobe.equipped && Wardrobe.equippedShiny
     property bool club: false // the bar's own cat: its pets count, and it does the club's moves (Club.qml)
     property bool atBar: true // off the bar (the cat's place) it skips the moves that need the bar (M.barOnly)
+    property bool rimmed: false // the bar's own cats, just left of the clock: a long tail folds rather than reach past it (M.tailP's room)
     property bool roaming: false // out on the window tops (WindowWalk.qml): stroked where it stands, and the trip waits for it
     property var paused: null // the rest of the trip, kept while it is stroked
     property bool stay: false // stops where a move ends instead of walking home (the cat's place moves its home there)
@@ -682,6 +683,8 @@ Item {
     readonly property string tailKind: lk.tail.n > 1 ? "fan" : lk.tail.k
     // what kind of animal it is drawn as (CatMoves.js planOf; Skins.js plans): the house cat unless the look says
     readonly property var plan: M.planOf(lk.plan)
+    // on the rim, how far right a plan's tail may reach (the clock's line, back through the plan's size and the tail's width)
+    readonly property real tailRoom: rimmed && plan !== M.CAT ? 16 + 14.3 / plan.size - 0.62 * lk.tail.w : 0
     // the face through its plan: the muzzle drawn out (M.snoutD), then turned three-quarters (yaw)
     function faceD(d: string): string {
         return M.yawD(M.snoutD(d, plan.head.muzzle), yaw);
@@ -835,7 +838,8 @@ Item {
     readonly property real tilt: rot - bob * 3 * face
     readonly property real lift: (roaming ? 0 : Math.max(0, -(by + 1.5 * stand))) + hop // how far it is off the bar, in a jump
     // trotting, it is off the floor for a moment between each diagonal pair's beats (CatMoves footfall: down 0.4 of the beat)
-    readonly property real hop: gaitLen < 8 || gait < 0.01 ? 0 : 0.9 * gait * Math.pow(Math.max(0, Math.cos(4 * Math.PI * ((((phase / (2 * Math.PI) - 0.45) % 0.5) + 0.5) % 0.5))), 8)
+    // a plan's own gait (a rabbit's hop, a bear's amble) lifts it its own way instead (M.gaitLift)
+    readonly property real hop: M.gaitLift(plan, phase, gait) || (gaitLen < 8 || gait < 0.01 || plan.gait !== "walk" ? 0 : 0.9 * gait * Math.pow(Math.max(0, Math.cos(4 * Math.PI * ((((phase / (2 * Math.PI) - 0.45) % 0.5) + 0.5) % 0.5))), 8))
     readonly property real pivot: {
         const w = stand * Math.max(0, Math.min(1, (50 - Math.abs(rot)) / 20));
         return 15 + face * (rot * face > 0 ? 8.4 : -4.6) * w;
@@ -915,7 +919,7 @@ Item {
                     cat: root
                     // a fan's tails a little darker the further back they lie, so each stands off the next
                     dim: fan && root.plan.tail.vary ? 0.22 * (1 - index / (root.lk.tail.n - 1)) : 0
-                    line: fan ? M.fanP(root.trunk, index, root.lk.tail.n, root.tailUp, root.tail, root.flick, root.phase, root.gait) : M.tailP(root.trunk, root.tailKind, root.tailUp, root.tail, root.flick)
+                    line: fan ? M.fanP(root.trunk, index, root.lk.tail.n, root.tailUp, root.tail, root.flick, root.phase, root.gait) : M.tailP(root.trunk, root.tailKind, root.tailUp, root.tail, root.flick, root.tailRoom)
                 }
             }
             Shape {
@@ -990,6 +994,28 @@ Item {
                     model: root.lk.marks.body.filter(m => !(m.under || M.underHaunch(m.d)) || m.over)
                     CatMark { trunk: root.trunk }
                 }
+                // a hedgehog's spines over its back, in the tail's colours (M.spinesD)
+                Shape {
+                    id: spines
+                    anchors.fill: parent
+                    visible: root.plan.coat.spines > 0
+                    preferredRendererType: Shape.CurveRenderer
+                    readonly property var sp: visible ? M.spinesD(root.trunk, root.plan.coat.spines) : ({ d: "M0 0", tips: "M0 0" })
+                    ShapePath {
+                        strokeWidth: 0.25
+                        strokeColor: root.shade
+                        joinStyle: ShapePath.MiterJoin
+                        fillColor: root.tint(root.lk.tail.c)
+                        PathSvg { path: spines.sp.d }
+                    }
+                    ShapePath {
+                        strokeWidth: 0.35
+                        strokeColor: root.lk.tail.tip || root.light
+                        fillColor: "transparent"
+                        capStyle: ShapePath.RoundCap
+                        PathSvg { path: spines.sp.tips }
+                    }
+                }
             }
             CatLeg { cat: root; i: 3; lower: true }
 
@@ -1012,7 +1038,7 @@ Item {
                 height: 13
                 transform: [Rotation { origin.x: 6.5; origin.y: 10; angle: root.hr }, Scale { xScale: root.plan.head.k; yScale: root.plan.head.k }]
 
-                readonly property var eye: M.slantEyes(M.eyeLayers(root.eyes, root.look, root.lookY), root.plan.head.slant)
+                readonly property var eye: M.planEyes(M.eyeLayers(root.eyes, root.look, root.lookY), root.plan.head)
 
                 // a mane or what hangs behind the head
                 Repeater {

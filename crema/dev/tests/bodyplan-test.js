@@ -4,7 +4,7 @@
 // usage: node bodyplan-test.js [geometry.json] (default: the phone's fixtures)
 const fs = require("fs"), assert = require("assert");
 const src = f => fs.readFileSync(__dirname + "/../../modules/bar/" + f, "utf8").replace(".pragma library", "");
-const M = new Function(src("CatMoves.js") + ";return {CAT,planOf,trunk,trunkD,headAt,bandD,legJ,legD,toesD,raisedJ,scratchJ,tailP,fanP,tailD,snoutD,slantD,slantEyes,eyeLayers,skull,muzzle,noses,legMarkD,markD}")();
+const M = new Function(src("CatMoves.js") + ";return {CAT,planOf,trunk,trunkD,headAt,bandD,legJ,legD,toesD,raisedJ,scratchJ,tailP,fanP,tailD,snoutD,slantD,slantEyes,planEyes,eyeLayers,skull,muzzle,noses,legMarkD,markD,footfall,gaitLift,spinesD,earD,pieces}")();
 const S = new Function(src("Skins.js") + ";return {look,list}")();
 const fx = JSON.parse(fs.readFileSync(process.argv[2] || __dirname + "/../../../android/app/src/test/resources/geometry.json", "utf8"));
 const eq = (a, b, why) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b), why);
@@ -92,4 +92,87 @@ for (const id of ["red-fox", "fennec-fox", "kitsune"]) {
     const s0 = sway(0), s4 = sway(4);
     assert(Math.hypot(s0[0], s0[1]) > 0.1 && Math.hypot(s0[0] - s4[0], s0[1] - s4[1]) > 0.1, "the sway runs down the fan");
 }
-console.log("body plan: the cat's plan draws as before (" + fx.trunk.length + " poses, " + fx.legs.length + " legs, " + fx.tails.length + " tails), " + planned + " looks have a plan");
+// ---- the second batch: wolves, dogs, bears, the koala, rabbits and the hedgehog ----
+const plan = id => M.planOf(S.look(id).plan), walk = phase => ({ phase, gait: 1, gaitLen: 7, stride: 0, gallop: false, dir: 1, amp: 1 });
+const stand = P => M.trunk(1, 0, 0, 0, 0, 1, 1, 0, 0, P);
+// the cat's own: no gait lift, its eyes as they were, its feet on the cat's beat
+assert.strictEqual(M.gaitLift(M.CAT, 1.3, 1), 0);
+assert.strictEqual(M.planEyes(eye, M.CAT.head), eye);
+for (let ph = 0; ph < 6.3; ph += 0.7)
+    for (let i = 0; i < 4; i++)
+        eq(M.footfall(i, walk(ph), M.CAT), M.footfall(i, walk(ph)), "cat footfall");
+for (const id of ["grey-wolf", "arctic-wolf", "storm-wolf", "grey-husky", "red-shiba", "pembroke-corgi", "brown-bear-cub", "polar-bear-cub", "giant-panda", "koala", "brown-bunny", "lop-bunny", "hedgehog"])
+    assert(plan(id) !== M.CAT, id + " has a plan");
+// a bear: a hump over the shoulders, heel and sole on the floor, small round eyes, its amble lifts it a little
+{
+    const P = plan("brown-bear-cub"), c = stand(P), flat = stand(Object.assign({}, P, { body: Object.assign({}, P.body, { hump: 0 }) }));
+    assert(c.t[1][1] < flat.t[1][1] - 1 && Math.abs(c.t[5][1] - flat.t[5][1]) < 1e-9, "bear: a hump over the shoulders only");
+    for (const i of [1, 3]) {
+        const j = M.legJ(c, i, walk(0), 0, 0);
+        assert(c.floor - 0.75 - j[2][1] < 0.6 && j[2][0] - j[3][0] > 1.5, "bear: heel down on hind " + i);
+    }
+    const e = M.planEyes(eye, P.head);
+    assert(e.iris !== eye.iris && e.pupil !== eye.pupil, "bear: its own eyes");
+    const lifts = [0, 1, 2, 3, 4, 5, 6].map(k => M.gaitLift(P, k, 1));
+    assert(Math.max(...lifts) > 0.1 && Math.max(...lifts) < 0.5, "bear: an amble's roll");
+}
+// a rabbit: the rump high, a long hind foot flat under it lying, its hind feet land together, and it bounds
+{
+    const P = plan("brown-bunny"), c = stand(P), cat = stand(M.CAT);
+    assert(c.t[4][1] < c.t[1][1] - 1.5, "bunny: the rump above the withers");
+    const lie = M.trunk(0, 0, 0, 0, 0, 1, 1, 0, 0, P), j = M.legJ(lie, 3, walk(0), 0, 0);
+    assert(Math.abs(j[2][1] - j[3][1]) < 0.4 && j[2][0] - j[3][0] > 3, "bunny: the long foot flat, lying");
+    let apart = 0;
+    for (let ph = 0; ph < 6.28; ph += 0.2)
+        if ((M.footfall(1, walk(ph), P)[1] > 0.05) !== (M.footfall(3, walk(ph), P)[1] > 0.05))
+            apart++;
+    assert(apart <= 2, "bunny: the hind feet together");
+    assert(Math.max(...[0, 1, 2, 3, 4, 5, 6].map(k => M.gaitLift(P, k * 0.9, 1))) > 1, "bunny: it bounds");
+    assert(M.headAt(c)[1] > M.headAt(cat)[1], "bunny: the head carried low");
+}
+// a hedgehog: its spines a closed dome above the back
+{
+    const P = plan("hedgehog"), c = stand(P), s = M.spinesD(c, P.coat.spines);
+    fine(s.d, "spines");
+    fine(s.tips, "spine tips");
+    const ys = M.pieces(s.d)[0].p.map(p => p[1]);
+    assert(Math.min(...ys) < Math.min(...c.t.map(p => p[1])) - 1, "hedgehog: spines stand off the back");
+}
+// a wolf's brush hangs down standing; a husky's curls up over the back
+assert(M.tailP(stand(plan("grey-wolf")), "cat", 1, 0, 0)[5][1] > stand(plan("grey-wolf")).t[5][1] + 6, "wolf: the brush hangs");
+{ const c = stand(plan("grey-husky")), p = M.tailP(c, "cat", 1, 0, 0); assert(p[5][1] < c.t[5][1] - 2 && p[5][0] < p[2][0], "husky: curled over the back"); }
+// sizes: a hedgehog and a rabbit smaller than a cat, a bear bigger
+assert(plan("hedgehog").size < plan("brown-bunny").size && plan("brown-bunny").size < 1 && plan("brown-bear-cub").size > 1, "sizes");
+
+// on the bar (CafeCat rimmed): every look with a plan stays left of the clock (x 31) and, lying, under the screen's top
+// (16.4 over its feet); standing or sitting no taller than the accepted fox
+const poses = { lie: [0, 0, 0, 0, 0, 1, 1, 0, 0, 0], stand: [1, 0, 0, 0, 0, 1, 1, 0, 0, 1], sit: [0, 1, 0, 0, 0, 1, 1, 0, 0, 0.9] };
+function rimFit(lk) {
+    const P = M.planOf(lk.plan), out = {}, z = P.size, room = 16 + 14.3 / z - 0.62 * lk.tail.w;
+    for (const k in poses) {
+        const a = poses[k], c = M.trunk(...a.slice(0, 9), lk.plan), h = M.headAt(c), pts = c.t.concat(c.b), up = a[9];
+        const tails = lk.tail.n > 1 ? [...Array(lk.tail.n).keys()].map(i => M.fanP(c, i, lk.tail.n, up, 0, 0, 0, 0)) : /stub|none/.test(lk.tail.k) ? [] : [M.tailP(c, lk.tail.k, up, 0, 0, room)];
+        const r = lk.tail.w * 0.6;
+        for (const t of tails) for (const q of t) pts.push([q[0] + r, q[1] - r]);
+        const ears = [lk.ear.L, lk.ear.R].flatMap(d => M.pieces(M.earD(d)).flatMap(s => s.p)).map(p => { const o = p[0] < 6.5 ? [4.2, 4.4] : [9, 4.2]; return [o[0] + (p[0] - o[0]) * P.ear.scale, o[1] + (p[1] - o[1]) * P.ear.scale]; });
+        for (const p of ears.concat([[1, 3], [12, 3], [6, 2.8]])) pts.push([h[0] + p[0] * P.head.k, h[1] + p[1] * P.head.k]);
+        out[k] = { right: Math.max(...pts.map(p => 16 + (p[0] - 16) * z)), high: (c.floor - Math.min(...pts.map(p => p[1]))) * z };
+    }
+    return out;
+}
+const fox = rimFit(S.look("red-fox"));
+assert(fox.stand.right <= 30.4 && fox.sit.right <= 30.4, "the red fox's brush folds left of the clock on the bar");
+const tallest = Math.max(fox.stand.high, fox.sit.high) + 0.05;
+let rimmed = 0;
+for (const s of S.list) {
+    const lk = S.look(s.id);
+    if (!Object.keys(lk.plan).length)
+        continue;
+    const e = rimFit(lk);
+    rimmed++;
+    for (const k in e)
+        assert(e[k].right <= 30.4, s.id + " " + k + " reaches " + e[k].right.toFixed(1) + " past the clock");
+    assert(e.lie.high <= 16.4, s.id + " lying reaches over the screen's top");
+    assert(e.stand.high <= tallest && e.sit.high <= tallest, s.id + " taller than the fox");
+}
+console.log("body plan: the cat's plan draws as before (" + fx.trunk.length + " poses, " + fx.legs.length + " legs, " + fx.tails.length + " tails), " + planned + " looks have a plan, " + rimmed + " fit the bar");

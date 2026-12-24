@@ -86,7 +86,11 @@ object CatGeometry {
     data class Plan(val size: Double = 1.0, val depth: Double = 1.0, val legLen: Double = 1.0, val thick: Double = 1.0, val paw: Double = 1.0,
                     val headK: Double = 0.8, val muzzle: Double = 0.0, val slant: Double = 0.0, val nose: String = "cat", val whiskers: Double = 1.0,
                     val ear: Double = 1.0, val tailLen: Double = 1.0, val fluff: Double = 0.0, val carry: String = "cat",
-                    val spread: Double = 11.0, val vary: Double = 0.0, val lag: Double = 0.0) {
+                    val spread: Double = 11.0, val vary: Double = 0.0, val lag: Double = 0.0,
+                    // a bear's hump, a rabbit's high rump; paw | plant | hare feet; eye size, cat | round eyes, the head carried lower;
+                    // walk | amble | hop; a hedgehog's spines
+                    val hump: Double = 0.0, val back: Double = 0.0, val foot: String = "paw", val eyeK: Double = 1.0, val eye: String = "cat",
+                    val drop: Double = 0.0, val gait: String = "walk", val spines: Double = 0.0) {
         companion object {
             val CAT = Plan()
             private val read = HashMap<String, Plan>()
@@ -98,7 +102,9 @@ object CatGeometry {
                     Plan(o.optDouble("size", 1.0), b.optDouble("depth", 1.0), l.optDouble("len", 1.0), l.optDouble("thick", 1.0), l.optDouble("paw", 1.0),
                         h.optDouble("k", 0.8), h.optDouble("muzzle", 0.0), h.optDouble("slant", 0.0), h.optString("nose", "cat"), h.optDouble("whiskers", 1.0),
                         e.optDouble("scale", 1.0), t.optDouble("len", 1.0), t.optDouble("fluff", 0.0), t.optString("carry", "cat"),
-                        t.optDouble("spread", 11.0), t.optDouble("vary", 0.0), t.optDouble("lag", 0.0))
+                        t.optDouble("spread", 11.0), t.optDouble("vary", 0.0), t.optDouble("lag", 0.0),
+                        b.optDouble("hump", 0.0), b.optDouble("back", 0.0), l.optString("foot", "paw"), h.optDouble("eyeK", 1.0), h.optString("eye", "cat"),
+                        h.optDouble("drop", 0.0), o.optString("gait", "walk"), g("coat").optDouble("spines", 0.0))
                 } }
             }
         }
@@ -143,7 +149,7 @@ object CatGeometry {
         return trunkOf(stand, sit, bow, arch, crouch, sx, sy, ring, side, plan).also { m.key = key; m.trunk = it }
     }
     private fun trunkOf(stand: Double, sit: Double, bow: Double, arch: Double, crouch: Double, sx: Double, sy: Double, ring: Double, side: Double, plan: Plan): Trunk {
-        val E = legLift(plan); val D = plan.depth
+        val E = legLift(plan); val D = plan.depth; val U = plan.hump; val K = plan.back
         fun lie(l: DoubleArray, c: DoubleArray, s: DoubleArray) = pt(l[0] + (c[0] - l[0]) * ring + (s[0] - l[0]) * side, l[1] + (c[1] - l[1]) * ring + (s[1] - l[1]) * side)
         val sf = unit(stand - bow)
         val sh = unit(stand + bow)
@@ -163,11 +169,18 @@ object CatGeometry {
             t.add(at(lie(lieT[i], curlT[i], sideT[i]), upT[i], sitT[i], w, 4 * arch * hump[i] + e))
             b.add(at(lie(lieB[i], curlB[i], sideB[i]), upB[i], sitB[i], w, 2.6 * arch * hump[i] * w + e))
             if (D != 1.0) b[i] = mixP(t[i], b[i], 1 + (D - 1) * max(w, sit * (1 - i / 5.0))) // a slimmer chest, standing
+            if (U != 0.0) t[i] = pt(t[i][0], t[i][1] - U * humpAt[i] * (0.55 + 0.45 * max(w, sit))) // a hump over the shoulders, lying too
+            if (K != 0.0) { // the rump held high on long hind legs, standing
+                val k = K * (i / 5.0) * w * (1 - sit)
+                t[i] = pt(t[i][0], t[i][1] - k)
+                b[i] = pt(b[i][0], b[i][1] - k * 0.6)
+            }
         }
         return Trunk(t, b, sf, sh, sit, floor, ring, side,
             at(lie(pt(10.6, 11.4), pt(12.0, 12.0), pt(10.4, 12.6)), pt(11.2, 8.6), pt(10.8, 10.4), sf, E * max(sf, sit)),
-            at(lie(pt(22.3, 11.4), pt(21.6, 11.6), pt(22.6, 12.6)), pt(22.6, 8.4), pt(19.2, 12.6), sh, arch + E * sh), plan)
+            at(lie(pt(22.3, 11.4), pt(21.6, 11.6), pt(22.6, 12.6)), pt(22.6, 8.4), pt(19.2, 12.6), sh, arch + E * sh + K * 0.75 * sh * (1 - sit)), plan)
     }
+    private val humpAt = doubleArrayOf(0.35, 1.0, 0.75, 0.25, 0.0, 0.0)
 
     // a smooth line through points (Catmull-Rom), closed or open
     fun through(p: List<DoubleArray>, closed: Boolean = false): String {
@@ -248,12 +261,29 @@ object CatGeometry {
     class Gait(val phase: Double, val gait: Double, val gaitLen: Double, val stride: Double, val gallop: Boolean, val dir: Int, val amp: Double)
     private val walkBeats = doubleArrayOf(0.75, 0.5, 0.25, 0.0)
     private val trotBeats = doubleArrayOf(0.0, 0.5, 0.5, 0.0)
+    // a plan's gait (CatMoves.js gaits): its beats, how long a foot is down, how high front and hind feet step
+    private class PlanGait(val beats: DoubleArray, val on: Double, val up: DoubleArray)
+    private val gaits = mapOf("amble" to PlanGait(doubleArrayOf(0.62, 0.5, 0.12, 0.0), 0.66, doubleArrayOf(1.1, 1.3)),
+        "hop" to PlanGait(doubleArrayOf(0.5, 0.02, 0.4, 0.0), 0.45, doubleArrayOf(1.4, 2.4)))
+    // how far a plan's gait lifts the body: a hop bounds as the hind feet push off, an amble rolls a little; 0 for the cat
+    fun gaitLift(p: Plan, phase: Double, gait: Double): Double {
+        if (gait < 0.01 || gaits[p.gait] == null) return 0.0
+        val t = (((phase / (2 * PI)) % 1) + 1) % 1
+        return if (p.gait == "hop") 1.8 * gait * Math.pow(max(0.0, sin(PI * (t - 0.45) / 0.55)), 1.5) * (if (t > 0.45) 1 else 0) else 0.35 * gait * (1 - cos(4 * PI * t)) / 2
+    }
 
     // where a foot is from its place under the body: x (forward is -) and how high
-    fun footfall(i: Int, w: Gait): DoubleArray {
+    fun footfall(i: Int, w: Gait, p: Plan = Plan.CAT): DoubleArray {
         var x = 0.0
         var y = 0.0
-        if (w.gait > 0.01) {
+        val g = gaits[p.gait]
+        if (g != null && w.gait > 0.01) {
+            val reach = 2 * w.gaitLen * g.on
+            val t = (((w.phase / (2 * PI) + g.beats[i]) % 1) + 1) % 1
+            val s = (t - g.on) / (1 - g.on)
+            x = (if (t < g.on) t / g.on - 0.5 else 0.5 - s * s * (3 - 2 * s)) * reach * w.gait
+            y = if (t < g.on) 0.0 else g.up[i % 2] * sin(PI * s) * w.gait
+        } else if (w.gait > 0.01) {
             val slow = w.gaitLen < 8
             val on = if (slow) 0.62 else 0.4
             val reach = 2 * w.gaitLen * on
@@ -277,14 +307,18 @@ object CatGeometry {
         val hind = i % 2 == 1; val far = i < 2
         val st = if (hind) c.sh else c.sf
         val F = c.floor - 0.75
-        val f = footfall(i, w)
+        val f = footfall(i, w, c.plan)
         val L = c.plan.legLen; val E = legLift(c.plan) * c.sit // long legs: longer bones; sitting, the front ones stand the chest up
         fun at(l: DoubleArray, s: DoubleArray, e: Double): DoubleArray { val p = mixP(l, s, c.sit); return pt(p[0] - (if (far) 1 else 0), c.floor - 16 + p[1] - E * e) }
         val A = if (hind) pt(c.hip[0] - (if (far) 0.7 else 0.0), c.hip[1]) else pt(c.shoulder[0] - (if (far) 0.9 else 0.0), c.shoulder[1])
         val P = pt((if (hind) 23.4 else 10.4) - (if (far) 1.7 else 0.0) + f[0], F - f[1])
-        val C = if (hind) pt(P[0] + 1.25 * L - f[0] * 0.16, P[1] - 2.35 * L + f[1] * 0.2) else pt(P[0] + 0.35 * L - f[0] * 0.1 - f[1] * 0.45, P[1] - 1.5 * L)
+        val foot = c.plan.foot
+        val C = if (foot == "plant") (if (hind) pt(P[0] + 2.1 - f[0] * 0.1, P[1] - 0.55 + f[1] * 0.35) else pt(P[0] + 0.75 - f[0] * 0.05 - f[1] * 0.2, P[1] - 0.9)) // heel down
+            else if (foot == "hare" && hind) pt(P[0] + 3.1 - f[0] * 0.12, P[1] - 0.9 + f[1] * 0.3) // a long hind foot
+            else if (hind) pt(P[0] + 1.25 * L - f[0] * 0.16, P[1] - 2.35 * L + f[1] * 0.2) else pt(P[0] + 0.35 * L - f[0] * 0.1 - f[1] * 0.45, P[1] - 1.5 * L)
         val up = listOf(A, if (hind) knee(A, C, 3.6 * L, 3.5 * L, 1.0) else knee(A, C, 3.0 * L, 3.3 * L, -1.0), C, P)
-        val low = if (hind) mutableListOf(A, at(pt(18.2, 13.0), pt(14.2, 12.9), 0.0), at(pt(21.6, 14.9), pt(18.0, 15.1), 0.0), at(pt(16.6, 15.25), pt(13.3, 15.25), 0.0))
+        val low = if (hind && foot == "hare") mutableListOf(A, at(pt(19.2, 12.6), pt(16.6, 12.6), 0.0), at(pt(22.6, 15.1), pt(20.6, 15.1), 0.0), at(pt(16.4, 15.3), pt(14.4, 15.3), 0.0)) // the long foot flat under it
+            else if (hind) mutableListOf(A, at(pt(18.2, 13.0), pt(14.2, 12.9), 0.0), at(pt(21.6, 14.9), pt(18.0, 15.1), 0.0), at(pt(16.6, 15.25), pt(13.3, 15.25), 0.0))
             else mutableListOf(A, at(pt(11.8, 14.3), pt(11.5, 12.4), 0.65), at(pt(8 + feet * 0.7, 14.9), pt(10.0, 14.0), 0.25), at(pt(5.4 + feet, 15.25), pt(9.6, 15.25), 0.0))
         if (c.side != 0.0) { // flopped: front legs out forward, hind ones back, along the floor
             val out = if (hind) pts(0.0, 0.0, 25.6, 13.6, 27.8, 14.6, 29.4, 15.25) else pts(0.0, 0.0, 8.8, 14.2, 5.8, 14.9, 3.6, 15.25)
@@ -386,6 +420,33 @@ object CatGeometry {
         return Joints(listOf(p[0], K, mixP(p[2], pt(K[0] + x * 0.66 + 0.3, K[1] + y * 0.66 - 0.3), k), P), k * 60)
     }
 
+    // a hedgehog's coat (CatMoves.js spinesD, a plan's coat.spines k): a dome of spines over the back, its outline fine
+    // points laid back toward the rump, its lower edge ragged; d the dome, tips the pale bands of the spines as strokes
+    class Spines(val d: String, val tips: String)
+    fun spinesD(c: Trunk, k: Double): Spines = per(c, listOf("spines", k)) {
+        val n = 44; val top = ArrayList<DoubleArray>(); val low = ArrayList<DoubleArray>(); val tips = StringBuilder()
+        fun fr(u: Double): DoubleArray { val a = along(c.t, max(0.0, u - 0.02)); val b = along(c.t, min(1.0, u + 0.02)); val x = b[0] - a[0]; val y = b[1] - a[1]; val l = len(x, y); return pt(x / l, y / l) }
+        fun depth(u: Double) = 0.66 + 0.2 * u * u // how far down the flank, deeper over the haunch
+        for (i in 0..n) {
+            val u = i.toDouble() / n; val o = along(c.t, u); val t = fr(u); val v = pt(t[1], -t[0]); val spike = i % 2 == 0
+            val out = if (spike) 1.75 * k * (0.6 + 0.4 * sin(PI * min(1.0, u * 1.15))) else 0.45; val lean = if (spike) 0.75 * out else 0.0
+            top.add(pt(o[0] + v[0] * out + t[0] * lean, o[1] + v[1] * out + t[1] * lean))
+            val e = mixP(o, along(c.b, u), depth(u) + (if (i % 4 == 0) 0.07 else 0.0))
+            low.add(0, if (i % 4 == 0) pt(e[0] + 0.5, e[1] + 0.25) else e)
+        }
+        for (row in listOf(doubleArrayOf(0.12, 0.0, 1.3), doubleArrayOf(0.3, 0.5, 1.2), doubleArrayOf(0.48, 0.25, 1.05), doubleArrayOf(0.62, 0.75, 0.9))) {
+            var u = 0.03 + row[1] / 14
+            while (u < 0.98) {
+                val o = mixP(along(c.t, u), along(c.b, u), row[0] * depth(u) / 0.66); val t = fr(u); val a = pt(t[0] * 0.8 + t[1] * 0.6, t[1] * 0.8 - t[0] * 0.6)
+                tips.append("M${f(o[0])} ${f(o[1])}L${f(o[0] + a[0] * row[2] * k)} ${f(o[1] + a[1] * row[2] * k)}")
+                u += 1.0 / 14
+            }
+        }
+        Spines(polyD(top + low), tips.toString())
+    }
+    // a closed run of straight lines
+    fun polyD(p: List<DoubleArray>): String = p.mapIndexed { i, q -> (if (i != 0) "L" else "M") + f(q[0]) + " " + f(q[1]) }.joinToString("") + "Z"
+
     // the tail, five bones from its root in the rump: which way each points laid round the front, sitting, hung and up
     private val tailA = mapOf(
         "lie" to doubleArrayOf(40.0, 78.0, 140.0, 176.0, 184.0), "sit" to doubleArrayOf(55.0, 12.0, 2.0, -8.0, -40.0),
@@ -393,7 +454,9 @@ object CatGeometry {
         "bobLie" to doubleArrayOf(14.0, 30.0, 42.0, 50.0, 54.0), "bob" to doubleArrayOf(-28.0, -42.0, -54.0, -60.0, -64.0),
         "curl" to doubleArrayOf(-20.0, -75.0, -150.0, -225.0, -300.0), "ring" to doubleArrayOf(80.0, 130.0, 172.0, 180.0, 186.0),
         // a plan's carry: a fox's brush held out level; plume and drape: a fan's tails up, and laid out behind it
-        "low" to doubleArrayOf(26.0, 16.0, 8.0, 2.0, -10.0), "plume" to doubleArrayOf(-52.0, -66.0, -78.0, -86.0, -90.0), "drape" to doubleArrayOf(-70.0, -90.0, -104.0, -114.0, -120.0))
+        "low" to doubleArrayOf(26.0, 16.0, 8.0, 2.0, -10.0), "plume" to doubleArrayOf(-52.0, -66.0, -78.0, -86.0, -90.0), "drape" to doubleArrayOf(-70.0, -90.0, -104.0, -114.0, -120.0),
+        // down: a wolf's, hung behind the hocks; sickle: a husky's, curled over the back
+        "down" to doubleArrayOf(42.0, 64.0, 80.0, 92.0, 104.0), "sickle" to doubleArrayOf(-48.0, -92.0, -136.0, -170.0, -196.0))
     private val bone = mapOf("cat" to 2.2, "bob" to 0.95, "curl" to 1.7)
 
     fun tailP(c: Trunk, kind: String, up: Double, swing: Double, flick: Double): List<DoubleArray> = per(c, listOf("tail", kind, up, swing, flick)) { tailOf(c, kind, up, swing, flick) }
@@ -440,7 +503,7 @@ object CatGeometry {
                 p.add(pt(p[i][0] + (if (x < 0) -1 else 1) * sqrt(max(0.0, s * s - dy * dy)), y))
             }
             // the tips on an arc (one standing up shorter than one laid forward), drawn in to fit by the clock and under the screen's edge
-            val r = p[0]; val z = t.size; val X = 16 + 13.5 / z; val Y = c.floor - 14.8 / z; val e = p[5]; val h = len(e[0] - r[0], e[1] - r[1])
+            val r = p[0]; val z = t.size; val X = 16 + 12.2 / z; val Y = c.floor - 14.8 / z; val e = p[5]; val h = len(e[0] - r[0], e[1] - r[1])
             var k2 = 1 / len((e[0] - r[0]) / h, 1.25 * (e[1] - r[1]) / h)
             for (q in p) {
                 if (r[0] + (q[0] - r[0]) * k2 > X) k2 = min(k2, (X - r[0]) / (q[0] - r[0]))
@@ -668,7 +731,10 @@ object CatGeometry {
     }
 
     // ---- the head: 13 x 13 of its own pixels, worn at the plan's headK ----
-    fun headAt(c: Trunk) = pt(1.3 - 0.4 * c.sf + 1.6 * c.sit, 4.4 + (c.floor - 16) * (1 - c.sf) - 1.3 * c.sf - 4.6 * c.sit - legLift(c.plan) * max(c.sf, c.sit))
+    fun headAt(c: Trunk): DoubleArray {
+        val up = max(c.sf, c.sit)
+        return pt(1.3 - 0.4 * c.sf + 1.6 * c.sit + 0.4 * c.plan.drop * up, 4.4 + (c.floor - 16) * (1 - c.sf) - 1.3 * c.sf - 4.6 * c.sit - legLift(c.plan) * up + c.plan.drop * up)
+    }
     const val skull = "M3 4.1C4.1 3.1 5.3 2.8 6.6 2.8C8 2.8 9.3 3.2 10.1 4.2C11 5.2 11.6 6.6 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1Z"
     const val cheek = "M10.6 4.8C11.2 5.7 11.6 6.8 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C7.5 11.5 9.2 10.6 9.9 9.1C10.6 7.7 10.8 6.3 10.6 4.8Z"
     const val brow = "M3.6 3.9C4.6 3.2 5.6 3 6.6 3C7.6 3 8.6 3.2 9.4 3.8C8.4 3.7 7.5 3.8 6.5 3.9C5.5 3.9 4.5 3.8 3.6 3.9Z"
@@ -705,7 +771,12 @@ object CatGeometry {
     // the nose and the mouth under it: a cat's, or a dog's broader nose leather on a longer line to the lip
     class Nose(val nose: String, val mouth: String)
     val noses = mapOf("cat" to Nose("M4.2 8.3Q5 8 5.8 8.3Q5.5 9 5 9.2Q4.5 9 4.2 8.3Z", "M5 9.2V9.7M5 9.7Q4.5 10.4 3.7 10.1M5 9.7Q5.5 10.4 6.4 10.1"),
-        "dog" to Nose("M3.8 8.15Q4.9 7.6 6.1 8.1Q6.3 8.8 5.6 9.3Q5 9.55 4.4 9.3Q3.7 8.9 3.8 8.15Z", "M5 9.5V10.1M5 10.1Q4.3 10.7 3.3 10.35M5 10.1Q5.6 10.7 6.5 10.4"))
+        "dog" to Nose("M3.8 8.15Q4.9 7.6 6.1 8.1Q6.3 8.8 5.6 9.3Q5 9.55 4.4 9.3Q3.7 8.9 3.8 8.15Z", "M5 9.5V10.1M5 10.1Q4.3 10.7 3.3 10.35M5 10.1Q5.6 10.7 6.5 10.4"),
+        // a bear's pad, a koala's spoon, a rabbit's small nose, a hedgehog's button
+        "bear" to Nose("M3.5 8Q5 7.3 6.5 8Q6.7 8.9 5.7 9.55Q5 9.85 4.3 9.55Q3.3 8.9 3.5 8Z", "M5 9.8V10.4M5 10.4Q4.2 11 3.3 10.6M5 10.4Q5.8 11 6.7 10.6"),
+        "spoon" to Nose("M3.2 7.1Q5 6.2 6.8 7.1Q7.3 8.7 6.3 10Q5 10.8 3.7 10Q2.7 8.7 3.2 7.1Z", "M5 10.6V11M5 11Q4.4 11.5 3.7 11.2M5 11Q5.6 11.5 6.3 11.2"),
+        "bunny" to Nose("M4.3 8.4Q5 8.1 5.7 8.4Q5.5 8.9 5 9.15Q4.5 8.9 4.3 8.4Z", "M5 9.15V9.7M5 9.7Q4.6 10.25 4 10M5 9.7Q5.4 10.25 6 10"),
+        "button" to Nose("M3.9 8.5Q3.9 7.75 4.85 7.75Q5.8 7.75 5.8 8.5Q5.8 9.3 4.85 9.3Q3.9 9.3 3.9 8.5Z", "M4.85 9.3V9.6M4.85 9.6Q4.4 9.95 3.9 9.8"))
     // a fox's eyes (a plan's head.slant, k): narrower, their outer corners turned up
     fun slantD(d: String, k: Double): String {
         if (k == 0.0 || d.isEmpty() || d == NONE) return d
@@ -717,6 +788,14 @@ object CatGeometry {
         }
     }
     fun slantEyes(e: Eyes, k: Double) = if (k == 0.0) e else Eyes(slantD(e.line, k), slantD(e.iris, k), slantD(e.pupil, k), slantD(e.shine, k))
+    // and by a plan's head: slanted, each eye scaled about its middle (eyeK), a round pupil for a round eye
+    fun planEyes(e0: Eyes, p: Plan): Eyes {
+        val e = slantEyes(e0, p.slant)
+        if (p.eyeK == 1.0 && p.eye != "round") return e
+        val r = p.eye == "round"
+        fun sc(d: String, rx: Double, ry: Double) = if (d == NONE) d else mapD(d) { q -> val cx = if (q[0] < 6.2) 4.3 else 8.1; pt(cx + (q[0] - cx) * p.eyeK * rx, 6.6 + (q[1] - 6.6) * p.eyeK * ry) }
+        return Eyes(sc(e.line, 1.0, 1.0), sc(e.iris, 1.0, if (r) 1.05 else 1.0), sc(e.pupil, if (r) 1.5 else 1.0, if (r) 0.85 else 1.0), sc(e.shine, 1.0, 1.0))
+    }
 
     // a path with every point moved by g
     fun mapD(d: String, g: (DoubleArray) -> DoubleArray): String {
