@@ -9,7 +9,8 @@ import "../theme/glyphs/Circuit.js" as Circuit
 //   nib      the strokes inked with a broad nib: the thin line laid down at copies spread along the nib's edge, so the
 //            stroke is thick across the nib and thin along it, its ends cut square to the nib; the gilt fill under it
 //   circuit  one trail, square caps and mitred joins, in whole pixels on the pixel grid (Circuit.snap)
-// Either way what is not reached (a level, a thing switched off) is drawn faint.
+// Either way what is not reached (a level, a thing switched off) is drawn faint, and a gauge filling up (solid) lights
+// its level block.
 Item {
     id: root
 
@@ -37,6 +38,15 @@ Item {
         scale: root.size / 24
         transformOrigin: Item.TopLeft
 
+        Shape { // a gauge's level (a full goblet, a full chest): the thing filled in the caller's colour, under the gilt
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeWidth: -1
+                fillColor: root.color
+                PathSvg { path: root.nib && root.solid ? root.d?.level ?? "" : "" }
+            }
+        }
         Shape { // the lit part under the ink
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer

@@ -52,7 +52,7 @@ for (const [set, S] of Object.entries(sets)) {
     for (const [n, d] of Object.entries(S.drawings)) {
         a.ok(pathOk(d.d), `${set} ${n}: path`);
         a.ok(!d.gilt || (set === "nib" && pathOk(d.gilt)), `${set} ${n}: only the nib set has gilt`);
-        a.ok(!d.level || (set === "circuit" && pathOk(d.level)), `${set} ${n}: level block`);
+        a.ok(!d.level || (set !== "house" && pathOk(d.level)), `${set} ${n}: level block`);
         a.deepStrictEqual(G.paintLayers(n, set), [], `${set} ${n}: no paint`);
         a.strictEqual(G.shape(set, n).style, set, `${set} ${n}: drawn in its style`);
         // two names on one drawing only where they are one thing (the same object: memory and the CPU prop)

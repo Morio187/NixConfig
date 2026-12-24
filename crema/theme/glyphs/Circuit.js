@@ -28,12 +28,15 @@ function snap(d, size) {
 
 var drawings = {
     // ---- the grid's props (Themes.js props.lightcycle) ----
+    // the club: the bean jar (lid, neck, shoulders; its beans the level) and a café tin (lid, knob, a lit bean on its label)
+    prop_jar: { d: "M8 3H16V6H8V3M9 6V8L5 12V19L7 21H17L19 19V12L15 8V6", level: "M8 17L9.5 15.5L11 17L9.5 18.5ZM13 17L14.5 15.5L16 17L14.5 18.5ZM10.5 13.5L12 12L13.5 13.5L12 15Z" },
+    prop_tin: { d: "M4 6H20V9H4V6M5 9V20H19V9M10 6V4H14V6M5 12H19M5 17H19", fill: "M12 12.5L14 14.5L12 16.5L10 14.5Z" },
     // emblem: an identity disc in flight: the rim, the centre hole, the trails behind it
     prop_disc: { d: "M11 4H17L22 9V15L17 20H11L6 15V9L11 4M13 11H15V13H13V11M1 9H4M1 15H4" }, // round, its hole, two trails behind: thrown
     // tool: a light cycle from the side: a long low body over two small wheels, rising to the handlebar at the front
     prop_cycle: { d: "M4 14H5.5L7 15.5V18.5L5.5 20H2.5L1 18.5V15.5L2.5 14H4V11H16L19 14H21.5L23 15.5V18.5L21.5 20H18.5L17 18.5V15.5L18.5 14H19L16 11L18 9H20" },
     // the counter (the coffee game): a joystick, its ball on the stick
-    prop_joystick: { d: "M4 21V17L6 15H12V9H13L15 7V5L13 3H11L9 5V7L11 9H12V15H18L20 17V21H4" },
+    prop_joystick: { d: "M3 15H21L22 16V20L21 21H3L2 20V16L3 15M15 15L9.1 9.1M5.75 4H8.25L10 5.75V8.25L8.25 10H5.75L4 8.25V5.75L5.75 4M5 15V13H8V15" },
     // battery: a power cell standing on end
     prop_cell: { d: "M10 3H14V5H16L18 7V19L16 21H8L6 19V7L8 5H10V3", level: "M8.75 8H15.25V18.5H8.75Z" },
     // the workspaces: a trail marker
@@ -41,7 +44,8 @@ var drawings = {
     // the tray: an in-tray, its front dipped where things go in
     prop_recognizer: { d: "M3 13H8L10 15H14L16 13H21V20H3V13V4H21V13" },
     // money: a bit, a cut gem: its table, girdle and facets
-    prop_bit: { d: "M3 9L7 5H17L21 9L12 18L3 9H21H17L13 5H11L7 9L12 14L17 9" },
+    prop_bit: { d: "M9 3H15L21 9V15L15 21H9L3 15V9L9 3M15 8.5H10.5L9.5 9.5V11.5L10.5 12.5H13.5L14.5 13.5V14.5L13.5 15.5H9M12 6.5V17.5",
+        s: { d: "M9 3H15L21 9V15L15 21H9L3 15V9L9 3M12 7.5V16.5M9.5 9.5H14.5M9.5 14.5H14.5" } },
     // temperature: a thermometer with two marks
     prop_heat: { d: "M16 7H14V5L12 3L10 5V15L8 17V19L10 21H14L16 19V17L14 15V11H16", level: "M11.4 6.5H12.6V16.5H13.4V19.2H10.6V16.5H11.4Z" },
     // CPU: a chip with two pins a side
@@ -51,14 +55,14 @@ var drawings = {
     prop_ram: { d: "M4 8H6V5V8H10V5V8H14V5V8H18V5V8H20V16H18V19V16H14V19V16H10V19V16H6V19V16H4V13.5H5.5V10.5H4V8",
         s: { d: "M4 8H8V5V8H16V5V8H20V16H16V19V16H8V19V16H4V13.5H5.5V10.5H4V8" } }, // small: two pins a side
     // disk: a drive: the case, two lines of its platters and the light
-    prop_drive: { d: "M5 6H19L21 8V16L19 18H5L3 16V8L5 6M6 10H14M6 14H11M16.5 13.5H18V15H16.5V13.5" },
+    prop_drive: { d: "M3 7H21L22 8V16L21 17H3L2 16V8L3 7M5 12H13", fill: "M16.5 11H19V13.5H16.5Z" },
 
     // ---- Material names the grid draws itself (the "cyber" swaps were chips, or duplicates) ----
     // a favourite: an eight-pointed star
     star: { d: "M12 2L15 5H19V9L22 12L19 15V19H15L12 22L9 19H5V15L2 12L5 9V5H9L12 2" },
-    // settings: a gear with eight teeth (six and the hole at small sizes)
+    // settings: a gear with eight teeth
     settings: { d: "M9.5 6H10.5V3H13.5V6H14.5L15.25 6.75L17.25 4.75L19.25 6.75L17.25 8.75L18 9.5V10.5H21V13.5H18V14.5L17.25 15.25L19.25 17.25L17.25 19.25L15.25 17.25L14.5 18H13.5V21H10.5V18H9.5L8.75 17.25L6.75 19.25L4.75 17.25L6.75 15.25L6 14.5V13.5H3V10.5H6V9.5L6.75 8.75L4.75 6.75L6.75 4.75L8.75 6.75L9.5 6",
-        s: { d: "M10 7H10.5V4H13.5V7H14L17 10V14L14 17H13.5V20H10.5V17H10L7 14V10L10 7M15.5 8.5L17.5 6.5M8.5 8.5L6.5 6.5M15.5 15.5L17.5 17.5M8.5 15.5L6.5 17.5M10.5 10.5H13.5V13.5H10.5V10.5" } }, // small: six teeth and the hole
+        s: { d: "M10 7H14L17 10V14L14 17H10L7 14V10L10 7M12 3.5V7M12 17V20.5M3.5 12H7M17 12H20.5M15.5 8.5L17.5 6.5M8.5 8.5L6.5 6.5M15.5 15.5L17.5 17.5M8.5 15.5L6.5 17.5" } }, // small: eight even teeth round the hole (six read as a beetle)
     // search: a lens and its handle
     search: { d: "M20 20L14.5 14.5L16 13V7L13 4H7L4 7V13L7 16H13L14.5 14.5" },
     // lock: a padlock

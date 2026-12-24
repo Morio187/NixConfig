@@ -2,16 +2,19 @@ import QtQuick
 import QtQuick.Shapes
 import qs.theme
 import qs.components
+import "../../theme/glyphs/Glyphs.js" as Glyphs
 
 // The bean jar: a glass jar with a brass lid, filled with roasted beans up to `frac`. The beans are a fixed
 // roast brown, like the cat, so they look like beans in every theme. The house draws it in its icon rule: an ink
-// outline of lid, neck and shoulders, the beans the one solid part, their tops a row of bumps; a world keeps the glass.
+// outline of lid, neck and shoulders, the beans the one solid part, their tops a row of bumps; a look with its own pen
+// draws its prop_jar (Nib.js, Circuit.js); another world keeps the glass.
 Item {
     id: root
     property real frac: 0
     property real shown: frac
     Behavior on shown { Anim {} }
     readonly property bool house: !Theme.world.props
+    readonly property bool pen: Glyphs.has(Theme.world.glyphs, "prop_jar")
     width: 52
     height: 66
 
@@ -40,9 +43,18 @@ Item {
         }
     }
 
+    WorldGlyph {
+        visible: root.pen
+        x: (root.width - 66) / 2
+        set: Theme.world.glyphs || "nib"
+        name: "prop_jar"
+        size: 66
+        solid: root.shown > 0
+    }
+
     Rectangle { // the glass
         id: glass
-        visible: !root.house
+        visible: !root.house && !root.pen
         y: 9
         width: parent.width
         height: parent.height - 9
@@ -76,7 +88,7 @@ Item {
         }
     }
     Rectangle { // the lid
-        visible: !root.house
+        visible: !root.house && !root.pen
         x: 6
         width: parent.width - 12
         height: 11

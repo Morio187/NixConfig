@@ -53,10 +53,13 @@ var skeletons = {
     keyboard: { d: [R(1.5, 5, 21, 14), [7.5, 15.5, 16.5, 15.5]], fill: [5.5, 9.5, 14.5, 18.5].map(function (x) { return { dot: [x, 8.75] }; })
         .concat([7.5, 12, 16.5].map(function (x) { return { dot: [x, 12.25] }; })) },
     // a receipt (the bar's unseen tickets): its torn foot in 45 degree teeth, two lines
-    receipt_long: { d: [{ z: [5, 3, 19, 3, 19, 21, 17, 19, 15, 21, 13, 19, 11, 21, 9, 19, 7, 21, 5, 19] }, [8.5, 8, 15.5, 8], [8.5, 12, 15.5, 12]] },
+    // a till receipt: torn zigzag at both ends, its lines and a short total (one torn end read as a scroll)
+    receipt_long: { d: [{ z: [4, 5, 6, 3, 8, 5, 10, 3, 12, 5, 14, 3, 16, 5, 18, 3, 20, 5, 20, 19, 18, 21, 16, 19, 14, 21, 12, 19, 10, 21, 8, 19, 6, 21, 4, 19] }, [7.5, 9, 16.5, 9], [7.5, 12, 16.5, 12], [12, 15, 16.5, 15]] },
     smartphone: { d: [R(6.5, 2.5, 11, 19), [10.5, 18.5, 13.5, 18.5]] },
     // a pencil: its tip marked off by a line, the lead solid
-    draw: { d: [{ z: [16, 3.5, 20.5, 8, 9, 19.5, 4.5, 19.5, 4.5, 15] }, [14, 5.5, 18.5, 10], [7.5, 12, 12, 16.5]], fill: [{ z: [4.5, 17, 7, 19.5, 4.5, 19.5] }] },
+    draw: { d: [{ z: [16, 3.5, 20.5, 8, 9, 19.5, 4.5, 19.5, 4.5, 15] }, [14, 5.5, 18.5, 10], [7.5, 12, 12, 16.5]], fill: [{ z: [4.5, 17, 7, 19.5, 4.5, 19.5] }],
+        // the circuit's: a long pencil, its tip a sharp point (a right-angle tip chamfers into a pill), the line under it
+        x: { free: true, d: [{ z: [16, 2, 20, 6, 10, 16, 4, 18, 6, 12] }, [6, 12, 10, 16], [13.5, 4.5, 17.5, 8.5], [3, 21, 21, 21]], fill: [{ z: [4.8, 15.6, 6.4, 16.8, 4, 18] }] } },
     apps: { d: [R(3, 3, 7, 7), R(14, 3, 7, 7), R(3, 14, 7, 7), R(14, 14, 7, 7)] }, // four squares, wide gaps (close ones read as a die)
     // a lightning bolt: its long edges at 45 degrees and its short ones upright, so every pen draws the same bolt
     // the circuit keeps the classic silhouette (free: its runs not routed onto the grid)
@@ -93,8 +96,9 @@ var skeletons = {
     logout: { d: [[11, 3.5, 4, 3.5, 4, 20.5, 11, 20.5], [9, 12, 20.5, 12], [16, 7.5, 20.5, 12, 16, 16.5]] },
     // restart: the ring with its arrowhead
     restart_alt: { d: [{ a: [12, 13, 7.5, -90, 200] }, [14.5, 3, 12, 5.5, 14.5, 8]] },
-    // reboot into the other system: the restart ring round a four-paned window
-    boot_other: { d: [{ a: [12, 12, 9, -90, 200] }, [14.5, 0.5, 12, 3, 14.5, 5.5], R(8, 8, 8, 8), [12, 8, 12, 16], [8, 12, 16, 12]] },
+    // reboot into the other system: a big four-paned window, a small restart arrow at its corner (a ring round the
+    // window read as a timer); the arrow's open quarter faces the window
+    boot_other: { d: [R(3, 3, 12, 12), [9, 3, 9, 15], [3, 9, 15, 9], { a: [18, 18, 3.5, -90, 180] }, [19.5, 13, 18, 14.5, 19.5, 16]] },
     schedule: { d: [{ o: [12, 12, 9] }, [12, 7, 12, 12, 15.5, 15.5]] },
     home: { d: [{ z: [3.5, 11.5, 12, 3, 20.5, 11.5, 18, 11.5, 18, 20.5, 6, 20.5, 6, 11.5] }, [10, 20.5, 10, 15, 14, 15, 14, 20.5]] },
     info: { d: [{ o: [12, 12, 9] }, [12, 11, 12, 16.5]], fill: [{ dot: [12, 7.75] }] },
