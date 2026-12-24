@@ -296,6 +296,17 @@ class TinsTest {
         see("room-star").assertIsNotEnabled(); shot("star")
     }
 
+    // 2.954.798.500 beans ran out of their box, and the cat's fan tail over its name
+    @Test fun aLongBeanTotalStaysInItsBox() {
+        change { getJSONObject("counters").getJSONObject("wardrobe.json:beans").getJSONObject("laptop").put("n", 2954798500L) }
+        openClub()
+        node("club-tab-0").performScrollTo().performClick(); until("total-Beans", 15000); tick(400); shot("profile")
+        val laid = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        node("total-Beans").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(laid) }
+        assertEquals("the whole number", grouped(2954798500L), laid[0].layoutInput.text.text)
+        assertEquals("cut off", false, laid[0].hasVisualOverflow)
+    }
+
     @Test fun thePostIsShown() {
         change {
             val letters = JSONArray().put(JSONObject().put("i", 0).put("day", "2026-12-01").put("read", true)).put(JSONObject().put("i", 1).put("day", "2026-12-14").put("read", false))
