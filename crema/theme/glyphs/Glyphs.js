@@ -3,6 +3,7 @@
 .import "Nib.js" as Nib
 .import "Circuit.js" as Circuit
 .import "Pixel.js" as Pixel
+.import "Console.js" as Console
 .import "Skeleton.js" as Sk
 
 // A theme world's own drawings (theme/glyphs/Props.js): its props (a donut, a pickaxe, a police box…) and the
@@ -20,7 +21,7 @@ var box = 10;
 // a set's own file, or null for the sets that draw Props.js (looked up when asked, so a script that loads only
 // Props.js and this file still runs)
 function own(set) {
-    return set === "nib" ? Nib : set === "circuit" ? Circuit : set === "handheld" ? Pixel : null;
+    return set === "nib" ? Nib : set === "circuit" ? Circuit : set === "handheld" ? Pixel : set === "console" ? Console : null;
 }
 function ruleOf(set) {
     var o = own(set);
