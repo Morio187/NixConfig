@@ -105,7 +105,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] Moves that need the bar, adapted to the phone; second cat, visitors, window walk
 - [ ] Furniture, toys to fling, gifts, leaves and drops; put toys away
 - [ ] Everything it does counts for the club
-- [ ] Moon, holidays and birthday events; the cat as a live wallpaper
+- [ ] Moon, holidays and birthday events; the cat as a live wallpaper (built: the day's garland, birthday included, strung behind the dock cat, `DockGarlandTest`, and over its place's window, `GarlandTest`)
 
 ## 8. crema: club, wardrobe and counter
 - [x] Buy and open tins with the reveal, haul and skip (TinsTest passes on the emulator)

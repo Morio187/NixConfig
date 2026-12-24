@@ -181,7 +181,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
     val seen = remember { intArrayOf(Dots.apps.value.size) }
     LaunchedEffect(dots.size, js) {
         val j = js ?: return@LaunchedEffect
-        if (dots.size > seen[0] && !still && !inPlace && !rig.busy && !petting && !Calm.on(ctx)) scope.launchPlay(rig, j, "bat", room)
+        if (dots.size > seen[0] && !still && !inPlace && !rig.busy && !petting && !Calm.on(ctx)) { CatBats.count++; scope.launchPlay(rig, j, "bat", room) }
         seen[0] = dots.size
     }
     // asleep it breathes: slow and deep, stepped 15 times a second, while home shows
@@ -264,6 +264,9 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
         }
     }
 }
+
+// how often the dock cat batted at a new notification (CatMomentsTest reads it)
+internal object CatBats { @Volatile var count = 0 }
 
 // what the idle draw knows of the world (CafeCat.qml's ctx): music playing, the weather (a clear day until fetched, as the
 // laptop), day or night, and a battery nearly flat that is not charging. No temperature on the phone yet: cold and hot stay off
@@ -503,16 +506,20 @@ fun SkinPreview(skinId: String, shiny: Boolean, shadow: Color, modifier: Modifie
     val rig = remember { CatRig(scope).also { r -> kept.getString("rest", null)?.let { r.init(it) } } }
     val key = "$skinId:$shiny:$wearing"
     var look by remember(key) { mutableStateOf(synchronized(skinLooks) { skinLooks[key] }) }
+    var posed by remember { androidx.compose.runtime.mutableIntStateOf(0) } // a new pose draws again, as a new look does
     LaunchedEffect(key) {
-        if (look != null) return@LaunchedEffect
+        val rested = kept.getString("rest", null) != null
+        if (look != null && rested) return@LaunchedEffect
         val j = CatJs.open(ctx) ?: return@LaunchedEffect
-        if (kept.getString("rest", null) == null) rig.init(j.call("catRest"))
+        if (!rested) { rig.init(j.call("catRest")); posed++ } // also when its look is already known: without a pose it draws nothing
+        if (look != null) return@LaunchedEffect
         val l = JSONObject(j.call("catLook", skinId, shiny, wearing))
         synchronized(skinLooks) { skinLooks[key] = l }
         look = l
     }
     Canvas(modifier) {
         val lk = look ?: return@Canvas
+        if (posed < 0) return@Canvas // read, so the canvas follows it
         val k = size.width / 30f
         // lifted half a unit: the lying cat's paws reach a quarter unit under the 16-unit box, which a card would cut (CatBoxTest)
         scale(k, k, pivot = Offset.Zero) { translate(0f, -0.5f) { try { drawCat(rig, lk, shadow, 0f) } catch (e: Exception) { android.util.Log.e("crema-cat", "preview", e) } } }

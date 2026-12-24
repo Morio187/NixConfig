@@ -789,9 +789,10 @@ fun Home(apps: LauncherApps) {
             // the café cat lies on the dock's rim, as on the laptop's bar island
             // at the right end, as on the bar: its walks go left along the dock, as far as the screen has room
             val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+            val garland = rememberDockGarland() // a holiday's string behind it (Garland.kt)
             Cat(width = 132.dp, skinId = skinId, shadow = p["shadow"], still = placeOpen, // in its place meanwhile
                 room = ((wide - 40 - 132 - 12) / (132f / 30f)).toInt(),
-                modifier = Modifier.align(Alignment.End).padding(end = 12.dp).offset(y = 10.dp))
+                modifier = Modifier.align(Alignment.End).padding(end = 12.dp).offset(y = 10.dp).drawBehind { garland?.invoke(this) })
             // the dock: the phone's everyday five, on the look's glass
             Row(
                 Modifier.fillMaxWidth().testTag("dock").keyPart(keyParts, 1).semantics { this[GlassDark] = panelDark[2] }.panel(2) { drawer.progress == 0f }.background(pal(2).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(2).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(10.dp),
