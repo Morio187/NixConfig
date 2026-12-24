@@ -739,7 +739,7 @@ Scope {
 
                     required property var modelData
                     required property int index
-                    readonly property bool lit: Math.abs(root.hlY - index * root.rowH) < root.rowH / 2
+                    readonly property bool lit: list.currentIndex >= 0 && Math.abs(root.hlY - index * root.rowH) < root.rowH / 2
                     readonly property real a: {
                         const x = Math.max(0, Math.min(1, (root.t - Math.min(index, 8) * 15) / 140));
                         return 1 - Math.pow(1 - x, 3);
