@@ -168,11 +168,11 @@ anything that is not one of the world's own drawings).
 | woe | prop_cello | prop_typewriter | prop_candle | prop_typewriter | prop_candelabra | prop_cello | prop_coin |
 | ghosttour | prop_candelabra | prop_crystal | prop_crystal | prop_crystal | prop_candelabra | prop_wisp | prop_wisp |
 | slimer | prop_trap | prop_pke | prop_slime | prop_pke | prop_trap | prop_slime | prop_slime |
-| cherrypie | prop_pie | prop_owl | prop_pie | prop_owl | prop_log | prop_pie | prop_coin |
+| cherrypie | prop_pie | prop_owl | prop_preserves | prop_shake | prop_basket | prop_cherries | prop_dime |
 | greathall | prop_wand | prop_broom | prop_goblet | prop_wingball | prop_cauldron | prop_pennant | prop_galleon |
 | potions | prop_cauldron | prop_snake | prop_flask | prop_snake | prop_cauldron | prop_flask | prop_coin |
-| breakfast | prop_door | prop_pipe2 | prop_pipe2 | prop_pipe2 | prop_ring | prop_door | prop_coin |
-| spice | prop_worm | prop_thumper | prop_flask | prop_thumper | prop_worm | prop_spice | prop_spice |
+| breakfast | prop_kettle | prop_mushroom | prop_alemug | prop_pan | prop_ring | prop_door | prop_coin |
+| spice | prop_worm | prop_crysknife | prop_jug | prop_hourglass | prop_pouch | prop_sun | prop_spice |
 | wilds | prop_sword | prop_shield2 | prop_heart | prop_shield2 | prop_chest | prop_rupee | prop_rupee |
 | bathhouse | prop_token | prop_train | prop_token | prop_train | prop_nugget | prop_token | prop_nugget |
 | forestspirit | prop_umbrella | prop_busstop | prop_corn | prop_busstop | prop_umbrella | prop_acorn | prop_acorn |
@@ -183,14 +183,14 @@ anything that is not one of the world's own drawings).
 | reef | prop_anemone | prop_mask | prop_bag | prop_mask | prop_anemone | prop_fish | prop_shell |
 | wayfinder | prop_spiral | prop_hook | prop_coconut | prop_hook | prop_coconut | prop_spiral | prop_pearl |
 | letitsnow | prop_snow | prop_carrot | prop_gem | prop_carrot | prop_snow | prop_snow | prop_snow |
-| donutyellow | prop_donut | prop_rod | prop_rod | prop_rod | prop_donut | prop_donut | prop_buck |
-| orangecouch | prop_bigmug | prop_couch | prop_bigmug | prop_couch | prop_bigmug | prop_bigmug | prop_coin |
-| papercompany | prop_jelly | prop_stapler | prop_stapler | prop_jelly | prop_typewriter | prop_bossmug | prop_buck |
+| donutyellow | prop_tv | prop_hardhat | prop_barrel | prop_pin | prop_couch | prop_donut | prop_bill |
+| orangecouch | prop_sofa | prop_guitar | prop_carafe | prop_muffin | prop_lamp | prop_mug | prop_tipjar |
+| papercompany | prop_stapler | prop_jelly | prop_cooler | prop_phone | prop_cabinet | prop_paper | prop_buck |
 | dreamhouse | prop_heel | prop_car | prop_perfume | prop_car | prop_perfume | prop_heel | prop_heart |
-| pride | prop_rock | prop_tree | prop_rock | prop_tree | prop_rock | prop_paw | prop_paw |
+| pride | prop_rock | prop_tree | prop_gourd | prop_drum | prop_tuft | prop_sunrise | prop_paw |
 | spaceranger | prop_rocket | prop_laser | prop_battery | prop_laser | prop_battery | prop_rocket | prop_battery |
 | balloonhouse | prop_balloonhouse | prop_cane | prop_balloon | prop_cane | prop_balloonhouse | prop_balloon | prop_badge |
-| littlechef | prop_toque | prop_ladle | prop_pot | prop_ladle | prop_pot | prop_cheese | prop_cheese |
+| littlechef | prop_toque | prop_knife | prop_pot | prop_ladle | prop_mill | prop_cheese | prop_wheel |
 
 ## Files
 
