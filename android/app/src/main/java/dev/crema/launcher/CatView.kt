@@ -168,12 +168,21 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
                 delay(12_000 + (Math.random() * 18_000).toLong())
                 if (rig.busy || petting) continue
                 val c = Calendar.getInstance()
-                val pick = JSONObject(j.call("catPick", """{"month":${c.get(Calendar.MONTH)},"hour":${c.get(Calendar.HOUR_OF_DAY)}}""",
+                val cx = catContext(c.get(Calendar.MONTH), c.get(Calendar.HOUR_OF_DAY), Media.now?.playing == true, Sky.kind, Sky.day, Power.read(ctx))
+                val pick = JSONObject(j.call("catPick", cx,
                     JSONArray(recent).toString(), lk.optJSONArray("moves")?.toString() ?: "[]", room, inPlace))
                 recent.add(pick.getString("n")); if (recent.size > 15) recent.removeAt(0)
                 rig.play(pick.getJSONArray("s"), pick.optBoolean("lies")) { JSONArray(j.call("catGo", rig["bx"].toDouble(), 0, "trot")) }
             }
         }
+    }
+    // a new notification: it bats at it (CafeCat.qml's onTicketsChanged), on home only; an app's dot counts once
+    val dots by Dots.apps
+    val seen = remember { intArrayOf(Dots.apps.value.size) }
+    LaunchedEffect(dots.size, js) {
+        val j = js ?: return@LaunchedEffect
+        if (dots.size > seen[0] && !still && !inPlace && !rig.busy && !petting && !Calm.on(ctx)) scope.launchPlay(rig, j, "bat", room)
+        seen[0] = dots.size
     }
     // asleep it breathes: slow and deep, stepped 15 times a second, while home shows
     LaunchedEffect(still) {
@@ -255,6 +264,12 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
         }
     }
 }
+
+// what the idle draw knows of the world (CafeCat.qml's ctx): music playing, the weather (a clear day until fetched, as the
+// laptop), day or night, and a battery nearly flat that is not charging. No temperature on the phone yet: cold and hot stay off
+internal fun catContext(month: Int, hour: Int, music: Boolean, weather: String?, day: Boolean, power: PowerNow?): String = JSONObject()
+    .put("month", month).put("hour", hour).put("music", music).put("weather", weather ?: "clear").put("day", day)
+    .put("cold", false).put("hot", false).put("flat", power != null && power.level < 0.1f && !power.charging).toString()
 
 private fun kotlinx.coroutines.CoroutineScope.launchPlay(rig: CatRig, j: CatJs, special: String, room: Int) = launch {
     val m = JSONObject(j.call("catSpecial", special, room))
@@ -499,6 +514,7 @@ fun SkinPreview(skinId: String, shiny: Boolean, shadow: Color, modifier: Modifie
     Canvas(modifier) {
         val lk = look ?: return@Canvas
         val k = size.width / 30f
-        scale(k, k, pivot = Offset.Zero) { try { drawCat(rig, lk, shadow, 0f) } catch (e: Exception) { android.util.Log.e("crema-cat", "preview", e) } }
+        // lifted half a unit: the lying cat's paws reach a quarter unit under the 16-unit box, which a card would cut (CatBoxTest)
+        scale(k, k, pivot = Offset.Zero) { translate(0f, -0.5f) { try { drawCat(rig, lk, shadow, 0f) } catch (e: Exception) { android.util.Log.e("crema-cat", "preview", e) } } }
     }
 }

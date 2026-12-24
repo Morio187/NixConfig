@@ -46,11 +46,14 @@ class CatBoxTest {
             }
             box = intArrayOf(l, t, r, bt); r >= 0
         }
-        val (l, t, r, b) = box.map { it / dp }
+        val (l, t, r, b) = listOf(box[0], box[1], box[2] + 1, box[3] + 1).map { it / dp } // edges: the last pixel row ends one further
         val line = "card box 96 x %.1f dp at (0,0); drawn extent left %.1f top %.1f right %.1f bottom %.1f dp (width %.1f, height %.1f)"
             .format(96 * 16 / 30f, l - ox, t - oy, r - ox, b - oy, r - l, b - t)
         File(ctx.filesDir, "shots/catbox.txt").apply { parentFile!!.mkdirs() }.writeText(line + "\n")
         android.util.Log.i("crema-catbox", line)
-        assertTrue(line, r > l)
+        val shot = rule.onNodeWithTag("ground").captureToImage().asAndroidBitmap()
+        File(ctx.filesDir, "shots/catbox.png").outputStream().use { shot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        // all of it inside the card's box, so no card cuts off a paw, the tail or the ears
+        assertTrue(line, l - ox >= 0f && t - oy >= 0f && r - ox <= 96f && b - oy <= 96 * 16 / 30f)
     }
 }
