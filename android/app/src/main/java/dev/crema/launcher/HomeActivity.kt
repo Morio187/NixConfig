@@ -1061,7 +1061,8 @@ object Icons {
 }
 @Composable
 fun glyph(a: LauncherActivityInfo): androidx.compose.ui.graphics.ImageBitmap? =
-    androidx.compose.runtime.produceState(Icons.peek(a), a) { value = Icons.of(a) }.value
+    // back on main before the state is set: under test, the frame clock runs a frame on whichever thread resumes it
+    androidx.compose.runtime.produceState(Icons.peek(a), a) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) { Icons.of(a) } }.value
 
 // one look, one icon style: the app's mark in the look's ink (Glyph.kt), on the look's plate. The monochrome layer when
 // the app ships one; else the whole icon read by colour, so the mark keeps its inner lines; its initial only when the
