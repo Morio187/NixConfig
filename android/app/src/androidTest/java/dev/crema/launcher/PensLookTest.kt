@@ -124,6 +124,8 @@ class PensCentreTest {
             }
         } finally {
             InstrumentationRegistry.getInstrumentation().runOnMainSync { locales.applicationLocales = LocaleList.getEmptyLocaleList() }
+            // and through the shell: the call above alone left the app in German for the next runs (the emulator keeps its data)
+            sh("cmd locale set-app-locales ${ctx.packageName} --user current --locales \"\"")
             sh("settings put system font_scale ${font.takeIf { it.toFloatOrNull() != null } ?: "1.0"}")
             prefs.edit().apply { if (was == null) remove("look") else putString("look", was) }.commit()
         }

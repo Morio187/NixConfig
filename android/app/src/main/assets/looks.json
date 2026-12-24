@@ -725,18 +725,18 @@
     "signature": "sink",
     "props": {
      "emblem": "prop_worm",
-     "tool": "prop_thumper",
-     "battery": "prop_flask",
+     "tool": "prop_crysknife",
+     "battery": "prop_jug",
      "money": [
       "measure of spice",
       "measures of spice",
       "prop_spice"
      ],
      "pip": [
-      "prop_spice"
+      "prop_sun"
      ],
-     "counter": "prop_thumper",
-     "tray": "prop_worm",
+     "counter": "prop_hourglass",
+     "tray": "prop_pouch",
      "rail": "scroll"
     },
     "words": {
@@ -772,59 +772,9 @@
      "#1450a8"
     ],
     "pips": [
-     [
-      {
-       "d": "M3 20.5C5 14.5 8.5 11 12 11C15.5 11 19 14.5 21 20.5ZM12 2.5Q12.5 5 15 5.5Q12.5 6 12 8.5Q11.5 6 9 5.5Q11.5 5 12 2.5Z",
-       "color": "#f2902e",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M12 2.5Q12.5 5 15 5.5Q12.5 6 12 8.5Q11.5 6 9 5.5Q11.5 5 12 2.5Z",
-       "color": "#ffd27a",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M8 17.3h0M12 15.2h0M15.8 17.5h0",
-       "color": "#7c400a",
-       "stroke": true,
-       "edge": false
-      },
-      {
-       "d": "M3 20.5C5 14.5 8.5 11 12 11C15.5 11 19 14.5 21 20.5ZM12 2.5Q12.5 5 15 5.5Q12.5 6 12 8.5Q11.5 6 9 5.5Q11.5 5 12 2.5Z",
-       "color": "#7c400a",
-       "stroke": true,
-       "edge": true
-      }
-     ]
+     []
     ],
-    "counter": [
-     {
-      "d": "M10 2.5H14V6H13V18.5H11V6H10ZM4 21.5Q12 15.5 20 21.5Z",
-      "color": "#8c8c98",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M4 21.5Q12 15.5 20 21.5Z",
-      "color": "#e2b46a",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M9.8 9.5H14.2M9.8 12.5H14.2M6.5 9Q4.5 11 6.5 13M17.5 9Q19.5 11 17.5 13",
-      "color": "#3a2e22",
-      "stroke": true,
-      "edge": false
-     },
-     {
-      "d": "M10 2.5H14V6H13V18.5H11V6H10ZM4 21.5Q12 15.5 20 21.5Z",
-      "color": "#3a2e22",
-      "stroke": true,
-      "edge": true
-     }
-    ],
+    "counter": [],
     "house": false,
     "pen": "grain",
     "icons": {}
@@ -1419,19 +1369,18 @@
     "track": 0,
     "signature": "smokering",
     "props": {
-     "emblem": "prop_door",
-     "tool": "prop_pipe2",
-     "battery": "prop_pipe2",
+     "emblem": "prop_kettle",
+     "tool": "prop_mushroom",
+     "battery": "prop_alemug",
      "money": [
       "silver penny",
       "silver pennies",
       "prop_coin"
      ],
-     "memory": "prop_ring",
      "pip": [
       "prop_door"
      ],
-     "counter": "prop_pipe2",
+     "counter": "prop_pan",
      "tray": "prop_ring",
      "rail": "scroll"
     },
@@ -1468,67 +1417,15 @@
      "#b0442a"
     ],
     "pips": [
-     [
-      {
-       "d": "M21 12a9 9 0 1 0-18 0a9 9 0 1 0 18 0Z",
-       "color": "#3e9e3e",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M13.6 12a1.6 1.6 0 1 0-3.2 0a1.6 1.6 0 1 0 3.2 0Z",
-       "color": "#f2c230",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M7.5 4.2v15.6M16.5 4.2v15.6M12 12h.1",
-       "color": "#1a4a1a",
-       "stroke": true,
-       "edge": false
-      },
-      {
-       "d": "M21 12a9 9 0 1 0-18 0a9 9 0 1 0 18 0Z",
-       "color": "#1a4a1a",
-       "stroke": true,
-       "edge": true
-      }
-     ]
+     []
     ],
-    "counter": [
-     {
-      "d": "M14 9.5H20.5V14.5C20.5 17.5 19 19.5 16.5 19.5C15.2 19.5 14.2 18.8 13.6 17.8L4 13.6Q2.8 13 3.3 12.1Q3.8 11.3 4.8 11.8L14 15.2Z",
-      "color": "#8a5a2e",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M14 9.5H20.5V11H14Z",
-      "color": "#3a2010",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M17.2 7.5C16.2 6.5 18.2 5.5 17.2 4.5",
-      "color": "#341e0a",
-      "stroke": true,
-      "edge": false
-     },
-     {
-      "d": "M14 9.5H20.5V14.5C20.5 17.5 19 19.5 16.5 19.5C15.2 19.5 14.2 18.8 13.6 17.8L4 13.6Q2.8 13 3.3 12.1Q3.8 11.3 4.8 11.8L14 15.2Z",
-      "color": "#341e0a",
-      "stroke": true,
-      "edge": true
-     }
-    ],
+    "counter": [],
     "house": false,
     "pen": "round",
     "icons": {
      "coffee": "eco",
      "star": "local_florist",
      "music_note": "nature",
-     "settings": "yard",
-     "search": "forest",
      "apps": "potted_plant"
     }
    },
@@ -5107,19 +5004,19 @@
     "track": 0,
     "signature": "boing",
     "props": {
-     "emblem": "prop_donut",
-     "tool": "prop_rod",
-     "battery": "prop_rod",
+     "emblem": "prop_tv",
+     "tool": "prop_hardhat",
+     "battery": "prop_barrel",
      "money": [
       "dollar",
       "dollars",
-      "prop_buck"
+      "prop_bill"
      ],
      "pip": [
       "prop_donut"
      ],
-     "counter": "prop_rod",
-     "tray": "prop_donut",
+     "counter": "prop_pin",
+     "tray": "prop_couch",
      "rail": "polaroid"
     },
     "words": {
@@ -5155,59 +5052,9 @@
      "#f4f2ea"
     ],
     "pips": [
-     [
-      {
-       "d": "M21.5 12a9.5 9.5 0 1 0-19 0a9.5 9.5 0 1 0 19 0ZM15 12a3 3 0 1 0-6 0a3 3 0 1 0 6 0Z",
-       "color": "#d8a060",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M19.4 12L19.8 13.4L19.3 14.7L18.1 15.6L17.2 16.4L16.7 17.6L16 18.9L14.7 19.4L13.2 19.1L12 18.8L10.8 19.1L9.3 19.4L8 18.9L7.3 17.6L6.8 16.4L5.9 15.6L4.7 14.7L4.2 13.4L4.6 12L5.3 10.8L5.4 9.6L5.3 8.1L5.9 6.9L7.2 6.3L8.6 6L9.6 5.5L10.7 4.5L12 4L13.3 4.5L14.4 5.5L15.4 6L16.8 6.3L18.1 6.9L18.7 8.1L18.6 9.6L18.7 10.8ZM15 12a3 3 0 1 0-6 0a3 3 0 1 0 6 0Z",
-       "color": "#f27fb2",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M7.2 9.6l1-1.3M15 6.9l1.4.6M16.6 14.4l-.9 1.1",
-       "color": "#6b3e1a",
-       "stroke": true,
-       "edge": false
-      },
-      {
-       "d": "M21.5 12a9.5 9.5 0 1 0-19 0a9.5 9.5 0 1 0 19 0ZM15 12a3 3 0 1 0-6 0a3 3 0 1 0 6 0Z",
-       "color": "#6b3e1a",
-       "stroke": true,
-       "edge": true
-      }
-     ]
+     []
     ],
-    "counter": [
-     {
-      "d": "M4.5 21L8.1 17.4A1.4 1.4 0 0 0 6.1 15.4L2.5 19A1.4 1.4 0 0 0 4.5 21ZM21 15.5A2 2 0 1 0 17 15.5A2 2 0 1 0 21 15.5Z",
-      "color": "#c8945a",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M21 15.5A2 2 0 1 0 17 15.5A2 2 0 1 0 21 15.5Z",
-      "color": "#e23a3a",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M8 15.5L19 3.5M19 3.5V13.5",
-      "color": "#3e2410",
-      "stroke": true,
-      "edge": false
-     },
-     {
-      "d": "M4.5 21L8.1 17.4A1.4 1.4 0 0 0 6.1 15.4L2.5 19A1.4 1.4 0 0 0 4.5 21ZM21 15.5A2 2 0 1 0 17 15.5A2 2 0 1 0 21 15.5Z",
-      "color": "#3e2410",
-      "stroke": true,
-      "edge": true
-     }
-    ],
+    "counter": [],
     "house": false,
     "pen": "sprinkle",
     "icons": {}
@@ -5270,19 +5117,19 @@
     "track": 0,
     "signature": "flop",
     "props": {
-     "emblem": "prop_bigmug",
-     "tool": "prop_couch",
-     "battery": "prop_bigmug",
+     "emblem": "prop_sofa",
+     "tool": "prop_guitar",
+     "battery": "prop_carafe",
      "money": [
       "tip",
       "tips",
-      "prop_coin"
+      "prop_tipjar"
      ],
      "pip": [
-      "prop_bigmug"
+      "prop_mug"
      ],
-     "counter": "prop_couch",
-     "tray": "prop_bigmug",
+     "counter": "prop_muffin",
+     "tray": "prop_lamp",
      "rail": "card"
     },
     "words": {
@@ -5318,47 +5165,9 @@
      "#f6ece0"
     ],
     "pips": [
-     [
-      {
-       "d": "M3.5 9h14v4.5a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6Z",
-       "color": "#e2702e",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M17.5 10.5h1a2.8 2.8 0 0 1 0 5.6h-1.5M2.5 21.5h17M8.5 2.8c-.9 1.1.9 2.1 0 3.4M12.5 2.8c-.9 1.1.9 2.1 0 3.4",
-       "color": "#7a2a0a",
-       "stroke": true,
-       "edge": false
-      },
-      {
-       "d": "M3.5 9h14v4.5a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6Z",
-       "color": "#7a2a0a",
-       "stroke": true,
-       "edge": true
-      }
-     ]
+     []
     ],
-    "counter": [
-     {
-      "d": "M3 17.5V11a2 2 0 0 1 2.5-1.9V7a2.5 2.5 0 0 1 2.5-2.5h8A2.5 2.5 0 0 1 18.5 7v2.1A2 2 0 0 1 21 11v6.5Z",
-      "color": "#e8782e",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M7 17.5v-6.5M17 17.5v-6.5M7 13.5h10M5 17.5v2.5M19 17.5v2.5",
-      "color": "#7a3008",
-      "stroke": true,
-      "edge": false
-     },
-     {
-      "d": "M3 17.5V11a2 2 0 0 1 2.5-1.9V7a2.5 2.5 0 0 1 2.5-2.5h8A2.5 2.5 0 0 1 18.5 7v2.1A2 2 0 0 1 21 11v6.5Z",
-      "color": "#7a3008",
-      "stroke": true,
-      "edge": true
-     }
-    ],
+    "counter": [],
     "house": false,
     "pen": "bean",
     "icons": {}
@@ -5421,19 +5230,19 @@
     "track": 0,
     "signature": "file",
     "props": {
-     "emblem": "prop_jelly",
-     "tool": "prop_stapler",
-     "battery": "prop_stapler",
+     "emblem": "prop_stapler",
+     "tool": "prop_jelly",
+     "battery": "prop_cooler",
      "money": [
       "Schrute buck",
       "Schrute bucks",
       "prop_buck"
      ],
      "pip": [
-      "prop_bossmug"
+      "prop_paper"
      ],
-     "counter": "prop_jelly",
-     "tray": "prop_typewriter",
+     "counter": "prop_phone",
+     "tray": "prop_cabinet",
      "rail": "card"
     },
     "words": {
@@ -5469,53 +5278,9 @@
      "#ffe080"
     ],
     "pips": [
-     [
-      {
-       "d": "M4.5 4.5h11v13a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3Z",
-       "color": "#f6f6f2",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M4.5 9h11v4h-11Z",
-       "color": "#2c2c30",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M15.5 8h1.5a3 3 0 0 1 0 6h-1.5M4.5 9h11M4.5 13h11",
-       "color": "#3c3c46",
-       "stroke": true,
-       "edge": false
-      },
-      {
-       "d": "M4.5 4.5h11v13a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3Z",
-       "color": "#3c3c46",
-       "stroke": true,
-       "edge": true
-      }
-     ]
+     []
     ],
-    "counter": [
-     {
-      "d": "M5 6.2C8 5.2 16 5.2 19 6.2L20 18.2A1.5 1.5 0 0 1 18.5 19.7H5.5A1.5 1.5 0 0 1 4 18.2Z",
-      "color": "#f2b83a",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M7 15.7H17M8 15.7V13.2L16 11.5M6.8 8.3H9",
-      "color": "#6e420c",
-      "stroke": true,
-      "edge": false
-     },
-     {
-      "d": "M5 6.2C8 5.2 16 5.2 19 6.2L20 18.2A1.5 1.5 0 0 1 18.5 19.7H5.5A1.5 1.5 0 0 1 4 18.2Z",
-      "color": "#6e420c",
-      "stroke": true,
-      "edge": true
-     }
-    ],
+    "counter": [],
     "house": false,
     "pen": "staple",
     "icons": {}
@@ -5580,18 +5345,17 @@
     "props": {
      "emblem": "prop_pie",
      "tool": "prop_owl",
-     "battery": "prop_pie",
+     "battery": "prop_preserves",
      "money": [
       "dime",
       "dimes",
-      "prop_coin"
+      "prop_dime"
      ],
-     "disk": "prop_log",
      "pip": [
-      "prop_pie"
+      "prop_cherries"
      ],
-     "counter": "prop_owl",
-     "tray": "prop_log",
+     "counter": "prop_shake",
+     "tray": "prop_basket",
      "rail": "card"
     },
     "words": {
@@ -5627,65 +5391,9 @@
      "#7a4a2a"
     ],
     "pips": [
-     [
-      {
-       "d": "M3 13.5L17 7Q20.6 7.3 21 10.5V14.5L4.5 18Q3 18.3 3 16.8Z",
-       "color": "#e2b06e",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M3 13.5L21 10.5V14.5L4.5 18Q3 18.3 3 16.8Z",
-       "color": "#c21e32",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M3 13.5L21 10.5M9 10.7L14.5 11.8",
-       "color": "#6a2a10",
-       "stroke": true,
-       "edge": false
-      },
-      {
-       "d": "M3 13.5L17 7Q20.6 7.3 21 10.5V14.5L4.5 18Q3 18.3 3 16.8Z",
-       "color": "#6a2a10",
-       "stroke": true,
-       "edge": true
-      }
-     ]
+     []
     ],
-    "counter": [
-     {
-      "d": "M6 3.5L9.2 6.2Q12 5.6 14.8 6.2L18 3.5V12.5A6 7 0 0 1 6 12.5Z",
-      "color": "#8a5a3a",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M11.2 10A1.9 1.9 0 1 0 7.4 10A1.9 1.9 0 1 0 11.2 10Z",
-      "color": "#f2d060",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M16.6 10A1.9 1.9 0 1 0 12.8 10A1.9 1.9 0 1 0 16.6 10Z",
-      "color": "#f2d060",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M11.2 10A1.9 1.9 0 1 0 7.4 10A1.9 1.9 0 1 0 11.2 10ZM16.6 10A1.9 1.9 0 1 0 12.8 10A1.9 1.9 0 1 0 16.6 10ZM11 13L12 14.5L13 13",
-      "color": "#33200f",
-      "stroke": true,
-      "edge": false
-     },
-     {
-      "d": "M6 3.5L9.2 6.2Q12 5.6 14.8 6.2L18 3.5V12.5A6 7 0 0 1 6 12.5Z",
-      "color": "#33200f",
-      "stroke": true,
-      "edge": true
-     }
-    ],
+    "counter": [],
     "house": false,
     "pen": "lattice",
     "icons": {}
@@ -6242,17 +5950,17 @@
     "props": {
      "emblem": "prop_rock",
      "tool": "prop_tree",
-     "battery": "prop_rock",
+     "battery": "prop_gourd",
      "money": [
       "pawprint",
       "pawprints",
       "prop_paw"
      ],
      "pip": [
-      "prop_paw"
+      "prop_sunrise"
      ],
-     "counter": "prop_tree",
-     "tray": "prop_rock",
+     "counter": "prop_drum",
+     "tray": "prop_tuft",
      "rail": "tag"
     },
     "words": {
@@ -6288,55 +5996,15 @@
      "#7a4a26"
     ],
     "pips": [
-     [
-      {
-       "d": "M12 12.2c-2.9 0-5.6 2.6-6.4 5.1c-.6 2 .6 3.6 2.6 3.4c1.4-.1 2.5-.8 3.8-.8s2.4.7 3.8.8c2 .2 3.2-1.4 2.6-3.4c-.8-2.5-3.5-5.1-6.4-5.1ZM4.6 7.8a2 2.5 -20 1 0 .1 0ZM9.4 3.2a2.1 2.6 -5 1 0 .1 0ZM14.6 3.2a2.1 2.6 5 1 0 .1 0ZM19.4 7.8a2 2.5 20 1 0 .1 0Z",
-       "color": "#c2803e",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M12 12.2c-2.9 0-5.6 2.6-6.4 5.1c-.6 2 .6 3.6 2.6 3.4c1.4-.1 2.5-.8 3.8-.8s2.4.7 3.8.8c2 .2 3.2-1.4 2.6-3.4c-.8-2.5-3.5-5.1-6.4-5.1ZM4.6 7.8a2 2.5 -20 1 0 .1 0ZM9.4 3.2a2.1 2.6 -5 1 0 .1 0ZM14.6 3.2a2.1 2.6 5 1 0 .1 0ZM19.4 7.8a2 2.5 20 1 0 .1 0Z",
-       "color": "#5c300a",
-       "stroke": true,
-       "edge": true
-      }
-     ]
+     []
     ],
-    "counter": [
-     {
-      "d": "M2.5 8.5C2.5 6.5 5 5 8 5.3C9.8 3.8 14.2 3.8 16 5.3C19 5 21.5 6.5 21.5 8.5C21.5 9.6 20.5 10 19 10H5C3.5 10 2.5 9.6 2.5 8.5ZM10.5 20.5V15.5L6 10H9L12 13.6L15 10H18L13.5 15.5V20.5Z",
-      "color": "#6aa23a",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M10.5 20.5V15.5L6 10H9L12 13.6L15 10H18L13.5 15.5V20.5Z",
-      "color": "#8a5a2e",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M4.5 20.5H19.5",
-      "color": "#26420e",
-      "stroke": true,
-      "edge": false
-     },
-     {
-      "d": "M2.5 8.5C2.5 6.5 5 5 8 5.3C9.8 3.8 14.2 3.8 16 5.3C19 5 21.5 6.5 21.5 8.5C21.5 9.6 20.5 10 19 10H5C3.5 10 2.5 9.6 2.5 8.5ZM10.5 20.5V15.5L6 10H9L12 13.6L15 10H18L13.5 15.5V20.5Z",
-      "color": "#26420e",
-      "stroke": true,
-      "edge": true
-     }
-    ],
+    "counter": [],
     "house": false,
     "pen": "tuft",
     "icons": {
      "coffee": "eco",
      "star": "local_florist",
      "music_note": "nature",
-     "settings": "yard",
-     "search": "forest",
      "apps": "potted_plant"
     }
    },
@@ -6899,18 +6567,18 @@
     "signature": "toss",
     "props": {
      "emblem": "prop_toque",
-     "tool": "prop_ladle",
+     "tool": "prop_knife",
      "battery": "prop_pot",
      "money": [
       "cheese",
       "cheeses",
-      "prop_cheese"
+      "prop_wheel"
      ],
      "pip": [
       "prop_cheese"
      ],
      "counter": "prop_ladle",
-     "tray": "prop_pot",
+     "tray": "prop_mill",
      "rail": "tag"
     },
     "words": {
@@ -6946,53 +6614,9 @@
      "#a8261e"
     ],
     "pips": [
-     [
-      {
-       "d": "M3 11l12.5-5.5L21 11v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19Z",
-       "color": "#f2d23e",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M9.2 15.2a1.2 1.2 0 1 1-2.4 0a1.2 1.2 0 1 1 2.4 0ZM16.5 16.5a1 1 0 1 1-2 0a1 1 0 1 1 2 0Z",
-       "color": "#c2a21e",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M3 11l12.5-5.5L21 11Z",
-       "color": "#f8e27a",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M3 11h18M9.2 15.2a1.2 1.2 0 1 1-2.4 0a1.2 1.2 0 1 1 2.4 0ZM16.5 16.5a1 1 0 1 1-2 0a1 1 0 1 1 2 0Z",
-       "color": "#6e5006",
-       "stroke": true,
-       "edge": false
-      },
-      {
-       "d": "M3 11l12.5-5.5L21 11v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19Z",
-       "color": "#6e5006",
-       "stroke": true,
-       "edge": true
-      }
-     ]
+     []
     ],
-    "counter": [
-     {
-      "d": "M4.3 14H15.3A5.5 5.5 0 0 1 4.3 14ZM14.8 13.2L21.8 5.8A1.2 1.2 0 0 0 20 4.2L13 11.6A1.2 1.2 0 0 0 14.8 13.2Z",
-      "color": "#d0834a",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M4.3 14H15.3A5.5 5.5 0 0 1 4.3 14ZM14.8 13.2L21.8 5.8A1.2 1.2 0 0 0 20 4.2L13 11.6A1.2 1.2 0 0 0 14.8 13.2Z",
-      "color": "#6a2c0c",
-      "stroke": true,
-      "edge": true
-     }
-    ],
+    "counter": [],
     "house": false,
     "pen": "piping",
     "icons": {}

@@ -39,7 +39,9 @@ object Pens {
     // every set's rule in one shape; a key a set has not is 0 (engine: "house" for the house's, which names none)
     class Rule(val engine: String, val smallAt: Double, val faint: Double, val stroke: Double, val small: Double, val minPx: Double,
                val angle: Double, val thick: Double, val thin: Double, val smallThick: Double, val smallThin: Double, val gilt: List<String>)
-    class Kit(val rules: Map<String, Rule>, val swap: Map<String, Map<String, String>>, val sets: Map<String, Map<String, Drawing>>)
+    // props: the house family's own props by set (HouseLooks.js), drawn by name only (Pages.kt), never for a Material name
+    class Kit(val rules: Map<String, Rule>, val swap: Map<String, Map<String, String>>, val sets: Map<String, Map<String, Drawing>>,
+              val props: Map<String, Map<String, Drawing>> = emptyMap())
 
     // loaded once off the main thread at start (load, from Home); until it is there every row stays plain (kit null), and
     // a composable that reads it draws again when it comes
@@ -52,6 +54,7 @@ object Pens {
         fun str(j: JSONObject, k: String) = j.optString(k).ifEmpty { null }
         fun drawing(j: JSONObject): Drawing = Drawing(str(j, "d"), str(j, "fill"), str(j, "gilt"), str(j, "faint"), str(j, "level"), j.optJSONObject("s")?.let { drawing(it) })
         val rs = o.getJSONObject("rules"); val ss = o.getJSONObject("sets"); val sw = o.optJSONObject("swap") ?: JSONObject()
+        val ps = o.optJSONObject("props") ?: JSONObject()
         return Kit(rs.keys().asSequence().associateWith { k ->
             val r = rs.getJSONObject(k)
             fun n(x: String) = r.optDouble(x, 0.0)
@@ -59,7 +62,8 @@ object Pens {
             Rule(r.optString("engine", "house"), n("smallAt"), n("faint"), n("stroke"), n("small"), n("minPx"), n("angle"), n("thick"), n("thin"), n("smallThick"), n("smallThin"),
                 if (g == null) emptyList() else List(g.length()) { g.getString(it) })
         }, sw.keys().asSequence().associateWith { k -> sw.getJSONObject(k).let { m -> m.keys().asSequence().associateWith { m.getString(it) } } },
-            ss.keys().asSequence().associateWith { k -> ss.getJSONObject(k).let { s -> s.keys().asSequence().associateWith { drawing(s.getJSONObject(it)) } } })
+            ss.keys().asSequence().associateWith { k -> ss.getJSONObject(k).let { s -> s.keys().asSequence().associateWith { drawing(s.getJSONObject(it)) } } },
+            ps.keys().asSequence().associateWith { k -> ps.getJSONObject(k).let { s -> s.keys().asSequence().associateWith { drawing(s.getJSONObject(it)) } } })
     }
 
     // the drawing a look's pen draws for a Material name, or null (the caller keeps its own), as MIcon.qml: the glyph is
@@ -100,7 +104,7 @@ object Pens {
 internal fun DrawScope.pen(ctx: Context, set: String, name: String, tint: Color, dark: Boolean = false, solid: Boolean = false) {
     val kit = Pens.kit ?: return
     val r = kit.rules[set] ?: return
-    val full = kit.sets[set]?.get(name) ?: return
+    val full = (kit.sets[set] ?: kit.props[set])?.get(name) ?: return
     val px = size.width
     val dp = px.toDp().value
     val small = dp <= r.smallAt
@@ -137,6 +141,7 @@ internal fun DrawScope.pen(ctx: Context, set: String, name: String, tint: Color,
         }
         else -> scale(px / 24f, Offset.Zero) { // house
             val line = Stroke((if (small) r.small * 24 / dp else r.stroke).toFloat(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+            if (solid) g.level?.let { drawPath(Pens.path(it), faded(0.4)) } // HouseGlyph.qml: a gauge's level under the outline
             g.fill?.let { drawPath(Pens.path(it), tint) }
             g.faint?.let { drawPath(Pens.path(it), faded(r.faint), style = line) }
             g.d?.let { drawPath(Pens.path(it), tint, style = line) }

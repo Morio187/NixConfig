@@ -51,6 +51,26 @@ class PensTest {
         assertEquals("music_note", Pens.drawnIn(kit, "nib", mapOf("music_note" to "graphic_eq"), "music_note"))
     }
 
+    // the house family's page markers (Pages.kt): every look's counter prop drawn in its pen, and its pip in three
+    // different forms (empty, with apps, focused) as the bar's workspaces show them
+    @Test fun theHouseFamilyDrawsItsCounterAndThreePipForms() {
+        val looks = org.json.JSONObject(File("src/main/assets/looks.json").readText()).getJSONArray("looks")
+        val family = listOf("donutyellow", "cherrypie", "breakfast", "littlechef", "spice", "pride", "orangecouch", "papercompany")
+        for (id in family) {
+            val w = (0 until looks.length()).map { looks.getJSONObject(it) }.first { it.getString("id") == id }.getJSONObject("world")
+            val set = kit.props[w.getString("pen")]
+            assertNotNull("$id: no props for its pen ${w.getString("pen")}", set)
+            assertEquals("$id: the house rule", "house", kit.rules.getValue(w.getString("pen")).engine)
+            val props = w.getJSONObject("props")
+            val counter = set!![props.getString("counter")]
+            assertTrue("$id: its counter ${props.getString("counter")} draws", counter != null && listOfNotNull(counter.d, counter.fill).isNotEmpty())
+            val pip = props.getJSONArray("pip").getString(0)
+            val forms = listOf("_empty", "", "_active").map { set[pip + it] }
+            assertTrue("$id: $pip has its three forms", forms.all { it?.d != null })
+            assertEquals("$id: three different forms", 3, forms.map { it!!.d + it.fill }.toSet().size)
+        }
+    }
+
     @Test fun circuitWidthIsCircuitJs() {
         for ((size, w) in listOf(10 to 2, 16 to 2, 20 to 2, 24 to 2, 36 to 2, 48 to 3, 63 to 4))
             assertEquals("width($size)", w.toDouble(), Pens.width(circuit, size.toDouble()), 0.0)

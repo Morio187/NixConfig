@@ -36,7 +36,15 @@ for (const [set, o] of Object.entries(sets)) {
         return [n, JSON.stringify(small) === JSON.stringify(big) ? big : { ...big, s: small }];
     }));
 }
+// the house family's own props (HouseLooks.js: Donut town's donuts, Second breakfast's doors…), in the house pen and by
+// the house's rule, as HouseGlyph.qml draws them; only the props: their marks stay the phone's (Pages.kt draws these)
+const HL = new Function("House", strip("HouseLooks.js") + "; return { sets };")({ rule: sets.house.rule });
+out.props = {};
+for (const [set, o] of Object.entries(HL.sets)) {
+    out.rules[set] = out.rules.house;
+    out.props[set] = Object.fromEntries(Object.entries(o.drawings).map(([n, d]) => [n, d.s ? { ...flat(d), s: flat(d.s) } : flat(d)]));
+}
 const file = path.join(__dirname, "../app/src/main/assets/pens.json"), json = JSON.stringify(out);
 fs.writeFileSync(file, json);
 module.exports = out; // export.js: which looks have a pen of their own
-console.log(`pens.json: ${Object.entries(out.sets).map(([s, d]) => `${s} ${Object.keys(d).length}`).join(", ")}; ${json.length} bytes`);
+console.log(`pens.json: ${Object.entries(out.sets).map(([s, d]) => `${s} ${Object.keys(d).length}`).join(", ")}; props ${Object.entries(out.props).map(([s, d]) => `${s} ${Object.keys(d).length}`).join(", ")}; ${json.length} bytes`);

@@ -24,6 +24,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import org.json.JSONArray
 import org.json.JSONObject
@@ -104,7 +106,10 @@ private fun Color.toArgbInt() = android.graphics.Color.argb((alpha * 255).toInt(
 fun PageSelector(look: Look, p: Palette, dark: Boolean, pager: PagerState, occupied: (Int) -> Boolean, modifier: Modifier = Modifier) {
     val w = look.world
     val item = 40.dp
-    Box(modifier) {
+    val ctx = LocalContext.current
+    // a house-family look (HouseLooks.js): its props in the house pen by name, as PropPip.qml and PropFill.qml draw them
+    val fam = Pens.kit?.props?.get(w.pen)
+    Box(modifier.testTag("page-selector")) {
         // the coaster behind the focused marker, sliding with the pager as the finger moves (drawn, not recomposed)
         Box(Modifier.size(item, 34.dp).graphicsLayer {
             translationX = (pager.currentPage + pager.currentPageOffsetFraction) * item.toPx()
@@ -119,6 +124,14 @@ fun PageSelector(look: Look, p: Palette, dark: Boolean, pager: PagerState, occup
                     Canvas(Modifier.size(24.dp).graphicsLayer { scaleX = pop; scaleY = pop; alpha = if (focused || full) 1f else 0.62f }) {
                         val ink = if (focused) (if (dark) p.accent else p.ink) else if (full) (if (dark) p.inkSoft else p.accent) else p.inkSoft
                         when {
+                            i == 0 && fam != null && w.counterName in fam ->
+                                pen(ctx, w.pen, w.counterName, if (focused) (if (dark) p.accent else p.ink) else p.inkSoft, solid = true)
+                            i > 0 && w.pip == "prop" && fam != null && w.pipNames.isNotEmpty() -> {
+                                // the bar's three states: the focused page is the active workspace, a page with apps one with windows
+                                val n = w.pipNames[(i - 1) % w.pipNames.size]
+                                val form = n + if (focused) "_active" else if (full) "" else "_empty"
+                                pen(ctx, w.pen, if (form in fam) form else n, if (focused) p.accent else p.ink, solid = true)
+                            }
                             i == 0 && w.counter.isNotEmpty() -> paint(w.counter, p.surface)
                             i == 0 -> coffee(Markers.cup, focused, ink, p.accentInk)
                             w.pip == "piece" -> piece(i - 1, w.pieces.getOrElse((i - 1) % 7) { p.accent }, !focused && !full, p.inkSoft)
