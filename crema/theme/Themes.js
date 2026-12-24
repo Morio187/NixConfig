@@ -122,7 +122,7 @@ const brewed = [
     ["powerpellet", "Power pellet", 1500, "Maze blue, ghost pink, wakka wakka.", 95, 0.17, 270, { icons: "arcade", motion: "snappy", idle: "stuffs its cheeks" }],
     ["blueblur", "Gotta go roast", 2100, "A blue blur and golden rings.", 255, 0.17, null, { icons: "arcade", motion: "snappy", idle: "victory lap" }],
     ["islandlife", "Island life", 1400, "Bells, fossils and a raccoon landlord.", 150, 0.1, 110, { icons: "nature", motion: "floaty", idle: "waves its tail" }],
-    ["valleyfarm", "Valley farm", 1300, "Parsnips, a letter from grandpa, the town hall.", 95, 0.11, 75, { icons: "nature", idle: "kneads" }],
+    ["valleyfarm", "Valley farm", 1300, "Parsnips, a letter from grandpa, the town hall.", 95, 0.11, 75, { icons: "hill", idle: "kneads" }],
     // not for sale: the café counter's renown milestone at 50 (Club.qml grants it)
     ["renowned", "Renowned", 0, "Brass, cream and gold leaf on the window.", 80, 0.13, 75, { idle: "pulls a shot", renown: 50 }]
 ];
@@ -454,7 +454,7 @@ const props = {
     bathhouse: { emblem: "prop_token", tool: "prop_train", battery: "prop_token", money: ["gold nugget", "gold nuggets", "prop_nugget"], pip: ["prop_token"], counter: "prop_train", tray: "prop_nugget", rail: "scroll" },
     forestspirit: { emblem: "prop_umbrella", tool: "prop_busstop", battery: "prop_corn", money: ["acorn", "acorns", "prop_acorn"], pip: ["prop_acorn"], counter: "prop_busstop", tray: "prop_umbrella", rail: "tag" },
     islandlife: { emblem: "prop_bellbag", tool: "prop_shovel", battery: "prop_bellbag", money: ["bell", "bells", "prop_bellbag"], pip: ["prop_bellbag"], counter: "prop_shovel", tray: "prop_shell", rail: "plank" },
-    valleyfarm: { emblem: "prop_parsnip", tool: "prop_can", battery: "prop_can", money: ["gold", "gold", "prop_coin"], pip: ["prop_parsnip"], counter: "prop_can", tray: "prop_corn", rail: "plank" },
+    valleyfarm: { emblem: "prop_parsnip", tool: "prop_can", battery: "prop_pail", money: ["gold", "gold", "prop_coin"], pip: ["prop_sprout"], counter: "prop_barn", tray: "prop_corn", rail: "plank" },
     islandpark: { emblem: "prop_amber", tool: "prop_footprint", battery: "prop_glass", money: ["amber", "amber", "prop_amber"], pip: ["prop_amber"], counter: "prop_footprint", tray: "prop_car", rail: "polaroid" },
     cursedrum: { emblem: "prop_compass", tool: "prop_cutlass", battery: "prop_rum", money: ["doubloon", "doubloons", "prop_coin"], pip: ["prop_coin"], counter: "prop_cutlass", tray: "prop_chest", rail: "scroll" },
     reef: { emblem: "prop_anemone", tool: "prop_mask", battery: "prop_bag", money: ["shell", "shells", "prop_shell"], pip: ["prop_fish"], counter: "prop_mask", tray: "prop_anemone", rail: "plank" },
@@ -463,7 +463,7 @@ const props = {
     donutyellow: { emblem: "prop_tv", tool: "prop_hardhat", battery: "prop_barrel", money: ["dollar", "dollars", "prop_bill"], pip: ["prop_donut"], counter: "prop_pin", tray: "prop_couch", rail: "polaroid" },
     orangecouch: { emblem: "prop_sofa", tool: "prop_guitar", battery: "prop_carafe", money: ["tip", "tips", "prop_piggy"], pip: ["prop_mug"], counter: "prop_muffin", tray: "prop_lamp", rail: "card" },
     papercompany: { emblem: "prop_stapler", tool: "prop_clip", battery: "prop_officemug", money: ["Schrute buck", "Schrute bucks", "prop_beet"], pip: ["prop_paper"], counter: "prop_phone", tray: "prop_cabinet", rail: "card" },
-    dreamhouse: { emblem: "prop_heel", tool: "prop_car", battery: "prop_perfume", money: ["heart", "hearts", "prop_heart"], pip: ["prop_heel"], counter: "prop_car", tray: "prop_perfume", rail: "polaroid" },
+    dreamhouse: { emblem: "prop_heel", tool: "prop_car", battery: "prop_perfume", money: ["heart", "hearts", "prop_heart"], pip: ["prop_bow"], counter: "prop_lipstick", tray: "prop_purse", rail: "polaroid" },
     pride: { emblem: "prop_baobab", tool: "prop_tree", battery: "prop_waterpot", money: ["pawprint", "pawprints", "prop_paw"], pip: ["prop_sunrise"], counter: "prop_drum", tray: "prop_tuft", rail: "tag" },
     spaceranger: { emblem: "prop_rocket", tool: "prop_laser", battery: "prop_battery", money: ["battery", "batteries", "prop_battery"], pip: ["prop_rocket"], counter: "prop_laser", tray: "prop_battery", rail: "panel" },
     balloonhouse: { emblem: "prop_balloonhouse", tool: "prop_cane", battery: "prop_balloon", money: ["badge", "badges", "prop_badge"], pip: ["prop_balloon"], counter: "prop_cane", tray: "prop_balloonhouse", rail: "polaroid" },
