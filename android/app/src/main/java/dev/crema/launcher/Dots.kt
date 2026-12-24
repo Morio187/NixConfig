@@ -30,6 +30,7 @@ class Dots : NotificationListenerService() {
             val clock = clockApp(this)
             activeNotifications.orEmpty().filter { it.packageName == clock }.firstNotNullOfOrNull { rings(it.notification) }
         }.getOrNull()
+        Tickets.refresh(this) // the control centre's order tickets read the same grant
     }
     // the clock app puts a timer's countdown only into the view it draws, not into the notification's own fields; paused, it is plain text
     private fun rings(n: android.app.Notification): Long? {
@@ -39,7 +40,7 @@ class Dots : NotificationListenerService() {
         val left = find(view)?.takeIf { it.isCountDown }?.let { it.base - android.os.SystemClock.elapsedRealtime() } ?: return null
         return if (left > 0) System.currentTimeMillis() + left else null
     }
-    override fun onListenerConnected() { refresh(); SystemColors.checkHome(this) }
+    override fun onListenerConnected() { Tickets.self = this; refresh(); SystemColors.checkHome(this) }
     private var homeSeen = 0L
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         refresh()
@@ -47,5 +48,5 @@ class Dots : NotificationListenerService() {
         if (System.currentTimeMillis() - homeSeen > 60_000) { homeSeen = System.currentTimeMillis(); SystemColors.checkHome(this) }
     }
     override fun onNotificationRemoved(sbn: StatusBarNotification?) = refresh()
-    override fun onListenerDisconnected() { apps.value = emptySet(); timer.value = null }
+    override fun onListenerDisconnected() { apps.value = emptySet(); timer.value = null; Tickets.self = null; Tickets.slips.value = emptyList() }
 }

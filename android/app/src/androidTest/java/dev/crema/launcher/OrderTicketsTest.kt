@@ -38,7 +38,7 @@ class OrderTicketsTest {
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
     private val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
     private val nm = ctx.getSystemService(NotificationManager::class.java)
-    private val component = "${ctx.packageName}/${Tickets::class.java.name}"
+    private val component = "${ctx.packageName}/${Dots::class.java.name}"
     private var had = false
     private val got = mutableListOf<String>()
     private val receiver = object : BroadcastReceiver() {

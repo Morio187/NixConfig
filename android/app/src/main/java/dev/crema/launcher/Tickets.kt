@@ -9,7 +9,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.service.notification.NotificationListenerService
-import android.service.notification.StatusBarNotification
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -68,61 +67,55 @@ import kotlinx.coroutines.launch
 
 // Order tickets: the phone's notifications as slips on the control centre's spike (ControlCentre.qml's Notifications and
 // NotifRow.qml), by app. A tap opens one, × or a swipe clears it, its actions are stubs under a perforation (Ticket.qml),
-// Reply first, and a tapped stub tears off. Its own listener, beside the dots': the user grants it once from the centre.
-// shortcut: a second grant beside Dots'; one listener could serve both if Dots kept its instance for us.
-class Tickets : NotificationListenerService() {
+// Reply first, and a tapped stub tears off. Read through the dots' listener (Dots.kt): one grant serves both.
+object Tickets {
     // one notification, read once: what the slip shows and what its taps send
     class Slip(val key: String, val app: String, val title: String, val text: String, val time: Long, val clearable: Boolean,
                val open: PendingIntent?, val autoCancel: Boolean, val stubs: List<Notification.Action>)
 
-    companion object {
-        val slips = mutableStateOf(emptyList<Slip>())
-        private var self: Tickets? = null
-        fun allowed(ctx: Context) = ctx.getSystemService(NotificationManager::class.java).isNotificationListenerAccessGranted(ComponentName(ctx, Tickets::class.java))
-        // a slip for what has something to read; not a group's summary (its children are slips), not the music (the specials board)
-        fun shows(summary: Boolean, empty: Boolean, media: Boolean) = !summary && !empty && !media
-        // the reply stub comes first, as the main one, then the labelled buttons (Ticket.qml's stubs)
-        fun <A> stubs(acts: List<A>, reply: (A) -> Boolean, title: (A) -> CharSequence?): List<A> =
-            listOfNotNull(acts.firstOrNull(reply)) + acts.filter { !reply(it) && !title(it).isNullOrBlank() }
-        // by app, the app with the newest slip first, the newest slip first in each
-        fun <S> byApp(slips: List<S>, app: (S) -> String, time: (S) -> Long): List<Pair<String, List<S>>> =
-            slips.sortedByDescending(time).groupBy(app).toList()
-        fun replies(a: Notification.Action) = a.remoteInputs.orEmpty().any { it.allowFreeFormInput }
+    val slips = mutableStateOf(emptyList<Slip>())
+    var self: NotificationListenerService? = null // the dots' listener while it is connected: what clears notifications
+    fun allowed(ctx: Context) = ctx.getSystemService(NotificationManager::class.java).isNotificationListenerAccessGranted(ComponentName(ctx, Dots::class.java))
+    // a slip for what has something to read; not a group's summary (its children are slips), not the music (the specials board)
+    fun shows(summary: Boolean, empty: Boolean, media: Boolean) = !summary && !empty && !media
+    // the reply stub comes first, as the main one, then the labelled buttons (Ticket.qml's stubs)
+    fun <A> stubs(acts: List<A>, reply: (A) -> Boolean, title: (A) -> CharSequence?): List<A> =
+        listOfNotNull(acts.firstOrNull(reply)) + acts.filter { !reply(it) && !title(it).isNullOrBlank() }
+    // by app, the app with the newest slip first, the newest slip first in each
+    fun <S> byApp(slips: List<S>, app: (S) -> String, time: (S) -> Long): List<Pair<String, List<S>>> =
+        slips.sortedByDescending(time).groupBy(app).toList()
+    fun replies(a: Notification.Action) = a.remoteInputs.orEmpty().any { it.allowFreeFormInput }
 
-        // the sender's own activity may open from home, as a tap in the shade would
-        private fun opts() = ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle()
-        fun clear(s: Slip) { runCatching { self?.cancelNotification(s.key) }.onFailure { android.util.Log.w("crema-tickets", "clear", it) } }
-        fun clearAll() { runCatching { self?.cancelAllNotifications() }.onFailure { android.util.Log.w("crema-tickets", "clear all", it) } }
-        fun open(ctx: Context, s: Slip) {
-            runCatching { s.open?.send(ctx, 0, null, null, null, null, opts()) }.onFailure { android.util.Log.w("crema-tickets", "open", it) }
-            if (s.autoCancel) clear(s) // as a tap in the shade does
-        }
-        fun act(ctx: Context, a: Notification.Action, reply: String? = null) = runCatching {
-            val fill = reply?.let { text ->
-                val ins = a.remoteInputs.orEmpty()
-                Intent().also { RemoteInput.addResultsToIntent(ins, it, android.os.Bundle().apply { ins.forEach { r -> putCharSequence(r.resultKey, text) } }) }
-            }
-            a.actionIntent.send(ctx, 0, fill, null, null, null, opts())
-        }.onFailure { android.util.Log.w("crema-tickets", "stub", it) }.isSuccess
+    // the sender's own activity may open from home, as a tap in the shade would
+    private fun opts() = ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle()
+    fun clear(s: Slip) { runCatching { self?.cancelNotification(s.key) }.onFailure { android.util.Log.w("crema-tickets", "clear", it) } }
+    fun clearAll() { runCatching { self?.cancelAllNotifications() }.onFailure { android.util.Log.w("crema-tickets", "clear all", it) } }
+    fun open(ctx: Context, s: Slip) {
+        runCatching { s.open?.send(ctx, 0, null, null, null, null, opts()) }.onFailure { android.util.Log.w("crema-tickets", "open", it) }
+        if (s.autoCancel) clear(s) // as a tap in the shade does
     }
+    fun act(ctx: Context, a: Notification.Action, reply: String? = null) = runCatching {
+        val fill = reply?.let { text ->
+            val ins = a.remoteInputs.orEmpty()
+            Intent().also { RemoteInput.addResultsToIntent(ins, it, android.os.Bundle().apply { ins.forEach { r -> putCharSequence(r.resultKey, text) } }) }
+        }
+        a.actionIntent.send(ctx, 0, fill, null, null, null, opts())
+    }.onFailure { android.util.Log.w("crema-tickets", "stub", it) }.isSuccess
 
-    private fun label(pkg: String) = runCatching { packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
-    private fun refresh() {
+    private fun label(l: NotificationListenerService, pkg: String) = runCatching { l.packageManager.getApplicationLabel(l.packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
+    // called by the dots' listener on each change
+    fun refresh(l: NotificationListenerService) {
         slips.value = try {
-            activeNotifications.orEmpty().mapNotNull { sb ->
+            l.activeNotifications.orEmpty().mapNotNull { sb ->
                 val n = sb.notification; val x = n.extras
                 val title = x.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
                 val text = (x.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: x.getCharSequence(Notification.EXTRA_TEXT))?.toString().orEmpty()
                 if (!shows(n.flags and Notification.FLAG_GROUP_SUMMARY != 0, title.isBlank() && text.isBlank(), x.containsKey(Notification.EXTRA_MEDIA_SESSION))) return@mapNotNull null
-                Slip(sb.key, label(sb.packageName), title, text, sb.postTime, sb.isClearable, n.contentIntent, n.flags and Notification.FLAG_AUTO_CANCEL != 0,
+                Slip(sb.key, label(l, sb.packageName), title, text, sb.postTime, sb.isClearable, n.contentIntent, n.flags and Notification.FLAG_AUTO_CANCEL != 0,
                     stubs(n.actions.orEmpty().filter { !it.isContextual }, ::replies) { it.title })
             }
         } catch (e: SecurityException) { android.util.Log.w("crema-tickets", "read", e); emptyList() }
     }
-    override fun onListenerConnected() { self = this; refresh() }
-    override fun onNotificationPosted(sbn: StatusBarNotification?) = refresh()
-    override fun onNotificationRemoved(sbn: StatusBarNotification?) = refresh()
-    override fun onListenerDisconnected() { self = null; slips.value = emptyList() }
 }
 
 // the Notifications part of the control centre: Clear all, the slips by app on the brass spike, or the empty spike
@@ -138,7 +131,7 @@ fun OrderSpike(look: Look, p: Palette, opened: () -> Unit) {
         Text("Allow notification access to see your orders here", color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
             modifier = Modifier.testTag("tickets-allow").fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(p.raised).clickable {
                 runCatching { ctx.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    .putExtra(android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, ComponentName(ctx, Tickets::class.java).flattenToString())) }
+                    .putExtra(android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, ComponentName(ctx, Dots::class.java).flattenToString())) }
             }.padding(14.dp))
         return
     }
