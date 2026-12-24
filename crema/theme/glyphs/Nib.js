@@ -3,13 +3,13 @@
 // Great hall's own icons (Themes.js glyphs "nib"), drawn by WorldGlyph: each path is inked with a broad nib held at
 // `angle`, so a stroke across the nib is `thick` and one along it `thin`, its ends cut square to the nib. Corners are
 // sharp (mitred). One warm candle light from the top left: the lit part is the one gilt fill, under the ink.
-// The rule set, one place: angle in degrees; thick and thin on the 24 px grid; at smallAt px and under, smallThick,
+// The rule set, one place: the engine (WorldGlyph); angle in degrees; thick and thin on the 24 px grid; at smallAt px and under, smallThick,
 // smallThin and a drawing's small variant (s); faint, the alpha of what is not reached (above
 // the house's: the nib's thin side fades sooner); gilt for espresso and latte; the
 // Material Symbols the look's other glyphs use; the house colour (Themes.js pieces) each kind of app's banner takes
 // (Glyphs.appKind; "" for the rest); and how much of the tile the app's icon takes: the banner's full width, the banner
 // showing as its rod and tails.
-var rule = { angle: 30, thick: 2.6, thin: 0.8, smallAt: 18, smallThick: 3.3, smallThin: 1.1, faint: 0.5, gilt: ["#e8b850", "#9a6a0c"], font: "Material Symbols Sharp", weight: 500, piece: { terminal: 1, files: 1, editor: 1, settings: 1, browser: 0, chat: 0, music: 3, "": 2 }, app: 0.72 };
+var rule = { engine: "nib", angle: 30, thick: 2.6, thin: 0.8, smallAt: 18, smallThick: 3.3, smallThin: 1.1, faint: 0.5, gilt: ["#e8b850", "#9a6a0c"], font: "Material Symbols Sharp", weight: 500, piece: { terminal: 1, files: 1, editor: 1, settings: 1, browser: 0, chat: 0, music: 3, "": 2 }, app: 0.72 };
 
 // d: the inked strokes; gilt: the lit part, filled; level: what a gauge fills (PropFill), in the gauge's colour
 var drawings = {

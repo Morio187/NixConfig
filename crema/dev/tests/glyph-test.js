@@ -8,11 +8,11 @@ const P = new Function(strip(path.join(dir, "Props.js")) + "; return drawings;")
 const B = new Function(strip(path.join(dir, "Brands.js")) + "; return { logos, house, of };")();
 const H = new Function(strip(path.join(dir, "House.js")) + "; return { rule, swap, pen, drawings, of, at, stroke };")();
 const own = f => new Function(strip(path.join(dir, f)) + "; return { rule, drawings };")();
-const Nib = own("Nib.js"), Circuit = own("Circuit.js");
+const Nib = own("Nib.js"), Circuit = own("Circuit.js"), Pixel = own("Pixel.js");
 const Sk = new Function(strip(path.join(dir, "Skeleton.js")) + "; return { skeletons, has, pen };")();
-const G = new Function("P", "Nib", "Circuit", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf };")({ drawings: P }, Nib, Circuit, Sk);
+const G = new Function("P", "Nib", "Circuit", "Pixel", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf };")({ drawings: P }, Nib, Circuit, Pixel, Sk);
 const T = new Function(strip(path.join(root, "theme/Themes.js")) + "; return { worlds, props, worldOf };")();
-const sets = { nib: Nib, circuit: Circuit }; // the looks with a set of their own
+const sets = { nib: Nib, circuit: Circuit, handheld: Pixel }; // the looks with a set of their own
 
 const hex = /^#[0-9a-fA-F]{6}$/;
 // every number in a path, read as coordinates, stays on the grid (arc radii and flags too: all are small)
@@ -51,14 +51,15 @@ for (const [set, S] of Object.entries(sets)) {
     const seen = new Map();
     for (const [n, d] of Object.entries(S.drawings)) {
         a.ok(pathOk(d.d) || !d.d && pathOk(d.fill), `${set} ${n}: path`);
-        a.ok(!d.gilt || (set === "nib" && pathOk(d.gilt)), `${set} ${n}: only the nib set has gilt`);
+        a.ok(!d.gilt || (S.rule.engine === "nib" && pathOk(d.gilt)), `${set} ${n}: only a nib engine set has gilt`);
         a.ok(!d.level || (set !== "house" && pathOk(d.level)), `${set} ${n}: level block`);
         a.deepStrictEqual(G.paintLayers(n, set), [], `${set} ${n}: no paint`);
         a.strictEqual(G.shape(set, n).style, set, `${set} ${n}: drawn in its style`);
         // two names on one drawing only where they are one thing (the same object: memory and the CPU prop)
-        if (seen.has(d.d)) a.strictEqual(S.drawings[seen.get(d.d)], d, `${set}: ${n} and ${seen.get(d.d)} share a drawing`);
-        seen.set(d.d, n);
-        if (set !== "circuit") continue;
+        const key = d.d || d.fill; // a sprite is all lit block
+        if (seen.has(key)) a.strictEqual(S.drawings[seen.get(key)], d, `${set}: ${n} and ${seen.get(key)} share a drawing`);
+        seen.set(key, n);
+        if (S.rule.engine !== "circuit") continue;
         // a trail, or (a small gear) only a lit block
         for (const v of [d, d.s, d.fill, d.s && d.s.fill].filter(Boolean).map(v => typeof v === "string" ? { d: v } : v).filter(v => v.d || v.fill)) {
         if (!v.d) continue;
@@ -79,9 +80,12 @@ for (const [set, S] of Object.entries(sets)) {
         const d = G.at(set, n, 24);
         a.ok(d && (S.drawings[n] || pathOk(d.d)), `${set} ${n}: skeleton in the pen`);
         if (S.drawings[n]) a.strictEqual(G.of(set, n), S.drawings[n], `${set} ${n}: its own drawing comes first`);
-        if (set === "circuit" && !S.drawings[n] && !(k.x && k.x.free))
+        if (S.rule.engine === "circuit" && !S.drawings[n] && !(k.x && k.x.free && S.rule.diag !== false))
             for (const p of [d.d, d.faint].filter(Boolean)) a.ok(/^[\d.\sMLZ-]+$/.test(p) && onGrid(p), `circuit ${n}: straight runs on the 45/90 grid`);
         if (set === "nib" && !S.drawings[n]) a.ok(!/Q/.test(d.d), `nib ${n}: sharp corners`);
+        // pixel art: no diagonal at all, every corner on a cell centre (odd units)
+        if (S.rule.diag === false && !S.drawings[n])
+            for (const p of [d.d, d.faint].filter(Boolean)) a.ok(onGrid(p) && p.split(/[MLZ]/).filter(t => t.trim()).every(t => t.trim().split(/\s+/).every(v => Math.abs(+v % 2) === 1)), `${set} ${n}: pixel cells`);
     }
     for (const [n, d] of Object.entries(S.drawings)) if (d.s) a.ok((pathOk(d.s.d) || !d.s.d && pathOk(d.s.fill)) && G.at(set, n, 16) === d.s && G.at(set, n, 24) === d, `${set} ${n}: small variant`);
     for (const [id, p] of Object.entries(T.props)) {
@@ -97,8 +101,8 @@ a.ok(!G.has("", "prop_donut"), "the house look draws no props");
 a.strictEqual(G.shape("any", "wifi"), null, "Material names stay Material Symbols in the looks without a hand of their own");
 // the skeletons: every primitive traced in every pen; the house pen rounds, the circuit pen snaps to whole pixels
 for (const n of Object.keys(Sk.skeletons))
-    for (const p of ["house", "nib", "circuit"]) {
-        const d = Sk.pen(p, n, 24, 18);
+    for (const p of ["house", "nib", "circuit", "handheld"]) {
+        const d = Sk.pen(p, n, 24, 18, sets[p] && sets[p].rule);
         a.ok(d && !/NaN|undefined/.test(JSON.stringify(d)) && (d.d || d.fill || d.gilt), `skeleton ${n} in ${p}`);
         for (const k of ["d", "faint", "fill", "gilt"]) a.ok(!d[k] || pathOk(d[k]), `skeleton ${n} in ${p}: ${k} on the grid`);
     }

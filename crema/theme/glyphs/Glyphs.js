@@ -2,6 +2,7 @@
 .import "Props.js" as P
 .import "Nib.js" as Nib
 .import "Circuit.js" as Circuit
+.import "Pixel.js" as Pixel
 .import "Skeleton.js" as Sk
 
 // A theme world's own drawings (theme/glyphs/Props.js): its props (a donut, a pickaxe, a police box…) and the
@@ -9,16 +10,17 @@
 // strokes, like CoffeeIcon). Every other icon stays a Material Symbol, as in the house look: the owner wants icons
 // smooth and high resolution in every world, a world showing in colour, frame and motif, never in a pixel grid.
 // A world draws its props when it names an icon set (Themes.js worlds[id].glyphs). Most sets draw Props.js; a look
-// with a set of its own (Great hall's "nib", Light cycle's "circuit") draws only from its own file, in its own style
-// (WorldGlyph), and names its Material Symbols style there too. A Material name such a set doesn't draw itself it draws
-// from the shared skeletons (Skeleton.js) in its own pen.
+// with a set of its own (Great hall's "nib", Light cycle's "circuit", Pocket's "handheld") draws
+// only from its own file, in its own style, and names its Material Symbols style there too. Its rule names the engine
+// that draws it (rule.engine: "nib" or "circuit", WorldGlyph) and the pen's switches. A Material name such a set doesn't
+// draw itself it draws from the shared skeletons (Skeleton.js) in its own pen.
 
 // the drawing box is 10 cells: PixelGlyph's cell is a tenth of the icon's size
 var box = 10;
 // a set's own file, or null for the sets that draw Props.js (looked up when asked, so a script that loads only
 // Props.js and this file still runs)
 function own(set) {
-    return set === "nib" ? Nib : set === "circuit" ? Circuit : null;
+    return set === "nib" ? Nib : set === "circuit" ? Circuit : set === "handheld" ? Pixel : null;
 }
 function ruleOf(set) {
     var o = own(set);
@@ -28,7 +30,7 @@ function of(set, name) {
     if (!set)
         return null;
     var o = own(set);
-    return (o ? o.drawings[name] || Sk.pen(set, name, 24) : P.drawings[name]) || null;
+    return (o ? o.drawings[name] || Sk.pen(set, name, 24, 0, o.rule) : P.drawings[name]) || null;
 }
 // a set of its own's drawing at a real size: its small variant (s) at rule.smallAt and under, or its skeleton's
 function at(set, name, size) {
@@ -36,7 +38,7 @@ function at(set, name, size) {
     if (!o)
         return of(set, name);
     var d = o.drawings[name], small = size <= (o.rule.smallAt || 0);
-    return d ? (small && d.s ? d.s : d) : Sk.pen(set, name, size, o.rule.smallAt);
+    return d ? (small && d.s ? d.s : d) : Sk.pen(set, name, size, o.rule.smallAt, o.rule);
 }
 function has(set, name) {
     return !!of(set, name);

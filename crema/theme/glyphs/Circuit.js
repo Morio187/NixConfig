@@ -5,20 +5,21 @@
 // 2 px chamfers where a drawing would round a corner. The light is the line itself: no shading or glow; the colour is
 // the role's one neon (the caller's colour). level: a block inside the trail, lit only where the drawing is a gauge
 // filling up (PropFill), so its level reads; fill (shared skeletons only): a block lit always, where a thing is full.
-// The rule set, one place: the trail's width on the 24 px grid and its least width in real pixels (drawn in whole
+// The rule set, one place: the engine (WorldGlyph, Skeleton.js); the trail's width on the 24 px grid and its least width in real pixels (drawn in whole
 // pixels, snap below); a drawing's small variant (s) at smallAt px and under; faint, the alpha of what is not reached;
 // the Material Symbols the look's other glyphs use; the world piece colour (Themes.js pieces) every app's frame takes;
 // how much of the tile the app's icon takes (the plate's opening).
-var rule = { stroke: 1.5, minPx: 2, smallAt: 18, faint: 0.35, font: "Material Symbols Sharp", weight: 300, piece: { "": 0 }, app: 0.86 };
+var rule = { engine: "circuit", stroke: 1.5, minPx: 2, smallAt: 18, faint: 0.35, font: "Material Symbols Sharp", weight: 300, piece: { "": 0 }, app: 0.86 };
 
-// the trail's width at a real size, in whole pixels
-function width(size) {
-    return Math.max(rule.minPx, Math.round(rule.stroke * size / 24));
+// the trail's width at a real size, in whole pixels, by a set's rule (another set on this engine passes its own)
+function width(size, r) {
+    r = r || rule;
+    return Math.max(r.minPx, Math.round(r.stroke * size / 24));
 }
 // a path (absolute M L H V Z only) at a real size with every point on the pixel grid, on pixel centres for an odd
 // width: a run is one sharp line at 16 and 24 px, never a grey one between two pixels
-function snap(d, size) {
-    var k = size / 24, half = width(size) % 2 ? 0.5 : 0;
+function snap(d, size, r) {
+    var k = size / 24, half = width(size, r) % 2 ? 0.5 : 0;
     var p = function (v) { return Math.round(v * k - half) + half; };
     return (d || "").replace(/([MLHVZ])([^MLHVZ]*)/g, function (m, c, a) {
         var v = a.trim() ? a.trim().split(/[\s,]+/).map(Number) : [];
