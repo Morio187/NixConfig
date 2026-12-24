@@ -102,6 +102,8 @@ for (const l of looks) {
     // page 1 is the counter's place on the bar, left of the workspaces: its cup, or the world's own counter prop
     l.world.counter = pr ? painted(pr.counter ?? pr.emblem) : [];
     l.world.house = !w.props; // the house's own icons (house-glyphs.json): the house and the café looks that only recolour it, as MIcon.qml
+    l.world.pen = !w.props ? "house" : w.glyphs ?? ""; // the look's icon pen in pens.json (Pens.kt), "" for a world that has none
+    l.world.icons = T.list.find(t => t.id === l.id)?.icons ?? {}; // the Material names a café theme swaps (Theme.icons, MIcon.qml)
 }
 const markers = { bean: pathOf("bean"), cup: pathOf("cup"), cells };
 // the house look's own icons (crema/theme/glyphs/House.js): its rule, Material swaps and drawings, for HouseGlyphs.kt

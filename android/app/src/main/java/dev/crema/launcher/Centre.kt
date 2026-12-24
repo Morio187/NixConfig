@@ -326,6 +326,10 @@ private fun Volume(look: Look, p: Palette) {
 }
 
 // the toggles an app may switch itself (the torch, vibrate), and Android's own panel or page for the rest
+// each toggle's Material name, as the laptop's control centre names its marks (the pens draw some of them)
+private val toggleIcon = mapOf("Torch" to "flashlight_on", "Vibrate" to "vibration", "Internet" to "wifi", "Bluetooth" to "bluetooth",
+    "NFC" to "nfc", "Location" to "location_on", "Battery saver" to "battery_saver", "Do not disturb" to "notifications_off")
+
 @Composable
 private fun Toggles(look: Look, p: Palette, open: (Intent) -> Unit) {
     val ctx = LocalContext.current
@@ -355,12 +359,19 @@ private fun Toggles(look: Look, p: Palette, open: (Intent) -> Unit) {
         Triple("Do not disturb", null) { open(Intent(android.provider.Settings.ACTION_ZEN_MODE_PRIORITY_SETTINGS)) },
     )
     val onWord = Words.of("On"); val offWord = Words.of("Off")
+    val penned = Pens.of(ctx).sets.containsKey(look.world.pen)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (row in items.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for ((name, on, act) in row) Text(Words.of(name) + if (on == null) "  ›" else "", color = if (on == true) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
-                modifier = Modifier.weight(1f).testTag("toggle-${name.lowercase().replace(' ', '-')}").heightIn(min = 48.dp).clip(RoundedCornerShape((12 * look.world.round).dp))
-                    .background(if (on == true) p.accent else p.raised).clickable(onClick = act).wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 14.dp)
-                    .semantics { if (on != null) stateDescription = if (on) onWord else offWord })
+            for ((name, on, act) in row) Row(Modifier.weight(1f).testTag("toggle-${name.lowercase().replace(' ', '-')}").heightIn(min = 48.dp).clip(RoundedCornerShape((12 * look.world.round).dp))
+                    .background(if (on == true) p.accent else p.raised).clickable(onClick = act).padding(horizontal = 14.dp)
+                    .semantics(mergeDescendants = true) { if (on != null) stateDescription = if (on) onWord else offWord },
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                val ink = if (on == true) p.accentInk else p.ink
+                // the look's own pen draws the toggle's mark (Pens.kt), as the laptop's control centre; a look whose pen has
+                // none for it keeps the place, so the words line up
+                if (!PenIcon(look, toggleIcon.getValue(name), ink, 20.dp, dark = p === look.espresso) && penned) Spacer(Modifier.size(20.dp))
+                Text(Words.of(name) + if (on == null) "  ›" else "", color = ink, fontFamily = look.world.ui, fontSize = 14.sp)
+            }
             if (row.size == 1) Spacer(Modifier.weight(1f))
         }
     }

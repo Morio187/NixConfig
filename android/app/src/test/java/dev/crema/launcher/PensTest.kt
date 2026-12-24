@@ -28,6 +28,9 @@ class PensTest {
         }
         assertEquals(listOf("#e8b850", "#9a6a0c"), kit.rules.getValue("nib").gilt)
         assertTrue("a skeleton in the nib's pen", kit.sets.getValue("nib").getValue("wifi").d != null)
+        // House.swap comes along, every swap a drawing the house set has
+        assertEquals("units", kit.swap.getValue("house")["scale"])
+        assertTrue("the house's swaps name drawings it has", kit.swap.getValue("house").values.all { it in kit.sets.getValue("house") })
     }
 
     @Test fun circuitWidthIsCircuitJs() {

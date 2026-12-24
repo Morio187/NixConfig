@@ -254,7 +254,9 @@
     "pieces": [],
     "pips": [],
     "counter": [],
-    "house": true
+    "house": true,
+    "pen": "house",
+    "icons": {}
    },
    "system": {
     "seed": "9A6F34",
@@ -320,7 +322,9 @@
     "pieces": [],
     "pips": [],
     "counter": [],
-    "house": true
+    "house": true,
+    "pen": "house",
+    "icons": {}
    },
    "system": {
     "seed": "3E4E22",
@@ -386,7 +390,9 @@
     "pieces": [],
     "pips": [],
     "counter": [],
-    "house": true
+    "house": true,
+    "pen": "house",
+    "icons": {}
    },
    "system": {
     "seed": "2D7BBD",
@@ -452,7 +458,9 @@
     "pieces": [],
     "pips": [],
     "counter": [],
-    "house": true
+    "house": true,
+    "pen": "house",
+    "icons": {}
    },
    "system": {
     "seed": "916E71",
@@ -518,7 +526,9 @@
     "pieces": [],
     "pips": [],
     "counter": [],
-    "house": true
+    "house": true,
+    "pen": "house",
+    "icons": {}
    },
    "system": {
     "seed": "15121C",
@@ -584,7 +594,9 @@
     "pieces": [],
     "pips": [],
     "counter": [],
-    "house": true
+    "house": true,
+    "pen": "house",
+    "icons": {}
    },
    "system": {
     "seed": "B8282E",
@@ -650,7 +662,9 @@
     "pieces": [],
     "pips": [],
     "counter": [],
-    "house": true
+    "house": true,
+    "pen": "house",
+    "icons": {}
    },
    "system": {
     "seed": "4E3E12",
@@ -811,7 +825,9 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "grain",
+    "icons": {}
    },
    "system": {
     "seed": "A86463",
@@ -991,7 +1007,17 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "twinkle",
+    "icons": {
+     "coffee": "rocket_launch",
+     "star": "auto_awesome",
+     "music_note": "satellite_alt",
+     "search": "travel_explore",
+     "notifications": "radar",
+     "settings": "public",
+     "apps": "grid_view"
+    }
    },
    "system": {
     "seed": "897457",
@@ -1158,7 +1184,17 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "bulbs",
+    "icons": {
+     "coffee": "skull",
+     "star": "dark_mode",
+     "notifications": "crisis_alert",
+     "lock": "lock_person",
+     "pets": "cruelty_free",
+     "music_note": "graphic_eq",
+     "search": "visibility"
+    }
    },
    "system": {
     "seed": "D0BCB6",
@@ -1313,7 +1349,17 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "rain",
+    "icons": {
+     "coffee": "memory",
+     "star": "bolt",
+     "settings": "developer_board",
+     "search": "radar",
+     "lock": "fingerprint",
+     "apps": "hub",
+     "music_note": "graphic_eq"
+    }
    },
    "system": {
     "seed": "031006",
@@ -1475,7 +1521,16 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "round",
+    "icons": {
+     "coffee": "eco",
+     "star": "local_florist",
+     "music_note": "nature",
+     "settings": "yard",
+     "search": "forest",
+     "apps": "potted_plant"
+    }
    },
    "system": {
     "seed": "3F6A1A",
@@ -1630,7 +1685,9 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "brush",
+    "icons": {}
    },
    "system": {
     "seed": "D24827",
@@ -1791,7 +1848,16 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "droplet",
+    "icons": {
+     "coffee": "eco",
+     "star": "local_florist",
+     "music_note": "nature",
+     "settings": "yard",
+     "search": "forest",
+     "apps": "potted_plant"
+    }
    },
    "system": {
     "seed": "4A5A48",
@@ -1857,13 +1923,16 @@
      "money": [
       "galleon",
       "galleons",
-      "prop_coin"
+      "prop_galleon"
      ],
+     "cpu": "prop_orb",
+     "memory": "prop_memchip",
      "temp": "prop_candle",
+     "disk": "prop_chest",
      "pip": [
-      "prop_goblet"
+      "prop_pennant"
      ],
-     "counter": "prop_broom",
+     "counter": "prop_wingball",
      "tray": "prop_cauldron",
      "rail": "scroll"
     },
@@ -1900,54 +1969,19 @@
      "#6a5038"
     ],
     "pips": [
-     [
-      {
-       "d": "M6 3h12v4.5a6 6 0 0 1-5 5.9v5.1h3.5a1.5 1.5 0 0 1 1.5 1.5v1.5H6V20a1.5 1.5 0 0 1 1.5-1.5H11v-5.1a6 6 0 0 1-5-5.9Z",
-       "color": "#e2c24e",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M6 6.5h12",
-       "color": "#6e500a",
-       "stroke": true,
-       "edge": false
-      },
-      {
-       "d": "M6 3h12v4.5a6 6 0 0 1-5 5.9v5.1h3.5a1.5 1.5 0 0 1 1.5 1.5v1.5H6V20a1.5 1.5 0 0 1 1.5-1.5H11v-5.1a6 6 0 0 1-5-5.9Z",
-       "color": "#6e500a",
-       "stroke": true,
-       "edge": true
-      }
-     ]
+     []
     ],
-    "counter": [
-     {
-      "d": "M9 12l3 3-1 1c-1.5 2.5-4 4-7.5 4.5c.5-3.5 2-6 4.5-7.5Z",
-      "color": "#e0b050",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M9 12l3 3-1 1-3-3Z",
-      "color": "#a2521e",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M10.5 13.5L20 4M8.8 16.2L6 19M9.8 14.2l1.4 1.4",
-      "color": "#6a4214",
-      "stroke": true,
-      "edge": false
-     },
-     {
-      "d": "M9 12l3 3-1 1c-1.5 2.5-4 4-7.5 4.5c.5-3.5 2-6 4.5-7.5Z",
-      "color": "#6a4214",
-      "stroke": true,
-      "edge": true
-     }
-    ],
-    "house": false
+    "counter": [],
+    "house": false,
+    "pen": "nib",
+    "icons": {
+     "star": "auto_awesome",
+     "settings": "magic_button",
+     "search": "visibility",
+     "lock": "key",
+     "mail": "history_edu",
+     "coffee": "emoji_food_beverage"
+    }
    },
    "system": {
     "seed": "A56A00",
@@ -2102,7 +2136,16 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "bubble",
+    "icons": {
+     "star": "auto_awesome",
+     "settings": "magic_button",
+     "search": "visibility",
+     "lock": "key",
+     "mail": "history_edu",
+     "coffee": "emoji_food_beverage"
+    }
    },
    "system": {
     "seed": "468369",
@@ -2277,7 +2320,16 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "overworld",
+    "icons": {
+     "coffee": "videogame_asset",
+     "star": "stars",
+     "music_note": "piano",
+     "settings": "tune",
+     "apps": "grid_view",
+     "search": "joystick"
+    }
    },
    "system": {
     "seed": "897457",
@@ -2438,7 +2490,9 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "leaf",
+    "icons": {}
    },
    "system": {
     "seed": "2A6E30",
@@ -2595,7 +2649,16 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "voxel",
+    "icons": {
+     "coffee": "videogame_asset",
+     "star": "stars",
+     "music_note": "piano",
+     "settings": "tune",
+     "apps": "grid_view",
+     "search": "joystick"
+    }
    },
    "system": {
     "seed": "6D7B64",
@@ -2763,7 +2826,16 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "handheld",
+    "icons": {
+     "coffee": "videogame_asset",
+     "star": "stars",
+     "music_note": "piano",
+     "settings": "tune",
+     "apps": "grid_view",
+     "search": "joystick"
+    }
    },
    "system": {
     "seed": "A16C00",
@@ -2924,7 +2996,17 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "lab",
+    "icons": {
+     "coffee": "memory",
+     "star": "bolt",
+     "settings": "developer_board",
+     "search": "radar",
+     "lock": "fingerprint",
+     "apps": "hub",
+     "music_note": "graphic_eq"
+    }
    },
    "system": {
     "seed": "6D778A",
@@ -2986,17 +3068,21 @@
     "props": {
      "emblem": "prop_disc",
      "tool": "prop_cycle",
-     "battery": "prop_disc",
+     "battery": "prop_cell",
      "money": [
       "bit",
       "bits",
       "prop_bit"
      ],
+     "cpu": "prop_core",
+     "memory": "prop_ram",
+     "temp": "prop_heat",
+     "disk": "prop_drive",
      "pip": [
-      "prop_disc"
+      "prop_chevron"
      ],
-     "counter": "prop_cycle",
-     "tray": "prop_disc",
+     "counter": "prop_joystick",
+     "tray": "prop_recognizer",
      "rail": "panel"
     },
     "words": {
@@ -3011,7 +3097,7 @@
      "darkFrom": "Grid dark from",
      "power": "Derez",
      "awake": "Stay on the grid",
-     "awakeIcon": "memory",
+     "awakeIcon": "grid_on",
      "notes": [
       "lock grid",
       "idle cycle",
@@ -3033,54 +3119,20 @@
      "#5ce08a"
     ],
     "pips": [
-     [
-      {
-       "d": "M21 12a9 9 0 1 0-18 0a9 9 0 1 0 18 0Z",
-       "color": "#3fe2ff",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M16.5 12a4.5 4.5 0 1 0-9 0a4.5 4.5 0 1 0 9 0Z",
-       "color": "#e8fbff",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M16.5 12a4.5 4.5 0 1 0-9 0a4.5 4.5 0 1 0 9 0Z",
-       "color": "#0f5a76",
-       "stroke": true,
-       "edge": false
-      },
-      {
-       "d": "M21 12a9 9 0 1 0-18 0a9 9 0 1 0 18 0Z",
-       "color": "#0f5a76",
-       "stroke": true,
-       "edge": true
-      }
-     ]
+     []
     ],
-    "counter": [
-     {
-      "d": "M2.5 16.5A4 4 0 0 0 10.5 16.5H13.5A4 4 0 0 0 21.5 16.5C21.5 13 19.5 11 16.5 10L12.5 7.5H9.5L7.5 12.5A4 4 0 0 0 2.5 16.5Z",
-      "color": "#2ad4f5",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M8.3 16.5a1.8 1.8 0 1 0-3.6 0a1.8 1.8 0 1 0 3.6 0ZM19.3 16.5a1.8 1.8 0 1 0-3.6 0a1.8 1.8 0 1 0 3.6 0Z",
-      "color": "#0c4c66",
-      "stroke": true,
-      "edge": false
-     },
-     {
-      "d": "M2.5 16.5A4 4 0 0 0 10.5 16.5H13.5A4 4 0 0 0 21.5 16.5C21.5 13 19.5 11 16.5 10L12.5 7.5H9.5L7.5 12.5A4 4 0 0 0 2.5 16.5Z",
-      "color": "#0c4c66",
-      "stroke": true,
-      "edge": true
-     }
-    ],
-    "house": false
+    "counter": [],
+    "house": false,
+    "pen": "circuit",
+    "icons": {
+     "coffee": "memory",
+     "star": "bolt",
+     "settings": "developer_board",
+     "search": "radar",
+     "lock": "fingerprint",
+     "apps": "hub",
+     "music_note": "graphic_eq"
+    }
    },
    "system": {
     "seed": "E0EAEE",
@@ -3235,7 +3287,17 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "neon",
+    "icons": {
+     "coffee": "memory",
+     "star": "bolt",
+     "settings": "developer_board",
+     "search": "radar",
+     "lock": "fingerprint",
+     "apps": "hub",
+     "music_note": "graphic_eq"
+    }
    },
    "system": {
     "seed": "4A1230",
@@ -3390,7 +3452,9 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "heart",
+    "icons": {}
    },
    "system": {
     "seed": "CE3F85",
@@ -3544,7 +3608,17 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "lace",
+    "icons": {
+     "coffee": "skull",
+     "star": "dark_mode",
+     "notifications": "crisis_alert",
+     "lock": "lock_person",
+     "pets": "cruelty_free",
+     "music_note": "graphic_eq",
+     "search": "visibility"
+    }
    },
    "system": {
     "seed": "3A3A40",
@@ -3706,7 +3780,17 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "puff",
+    "icons": {
+     "coffee": "skull",
+     "star": "dark_mode",
+     "notifications": "crisis_alert",
+     "lock": "lock_person",
+     "pets": "cruelty_free",
+     "music_note": "graphic_eq",
+     "search": "visibility"
+    }
    },
    "system": {
     "seed": "9C90AC",
@@ -3867,7 +3951,16 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "rope",
+    "icons": {
+     "coffee": "sailing",
+     "search": "explore",
+     "lock": "anchor",
+     "star": "diamond",
+     "mail": "drafts",
+     "settings": "sailing"
+    }
    },
    "system": {
     "seed": "887456",
@@ -4028,7 +4121,15 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "coral",
+    "icons": {
+     "coffee": "sailing",
+     "star": "water",
+     "music_note": "waves",
+     "settings": "anchor",
+     "search": "scuba_diving"
+    }
    },
    "system": {
     "seed": "43836D",
@@ -4177,7 +4278,15 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "wave",
+    "icons": {
+     "coffee": "sailing",
+     "star": "water",
+     "music_note": "waves",
+     "settings": "anchor",
+     "search": "scuba_diving"
+    }
    },
    "system": {
     "seed": "627C77",
@@ -4332,7 +4441,15 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "flake",
+    "icons": {
+     "coffee": "emoji_food_beverage",
+     "star": "ac_unit",
+     "music_note": "snowing",
+     "settings": "severe_cold",
+     "search": "snowboarding"
+    }
    },
    "system": {
     "seed": "041A2A",
@@ -4487,7 +4604,17 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "saber",
+    "icons": {
+     "coffee": "rocket_launch",
+     "star": "auto_awesome",
+     "music_note": "satellite_alt",
+     "search": "travel_explore",
+     "notifications": "radar",
+     "settings": "public",
+     "apps": "grid_view"
+    }
    },
    "system": {
     "seed": "926F69",
@@ -4642,7 +4769,17 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "console",
+    "icons": {
+     "coffee": "rocket_launch",
+     "star": "auto_awesome",
+     "music_note": "satellite_alt",
+     "search": "travel_explore",
+     "notifications": "radar",
+     "settings": "public",
+     "apps": "grid_view"
+    }
    },
    "system": {
     "seed": "F2A93A",
@@ -4809,7 +4946,17 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "guide",
+    "icons": {
+     "coffee": "rocket_launch",
+     "star": "auto_awesome",
+     "music_note": "satellite_alt",
+     "search": "travel_explore",
+     "notifications": "radar",
+     "settings": "public",
+     "apps": "grid_view"
+    }
    },
    "system": {
     "seed": "278900",
@@ -4982,7 +5129,17 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "pane",
+    "icons": {
+     "coffee": "rocket_launch",
+     "star": "auto_awesome",
+     "music_note": "satellite_alt",
+     "search": "travel_explore",
+     "notifications": "radar",
+     "settings": "public",
+     "apps": "grid_view"
+    }
    },
    "system": {
     "seed": "007BC8",
@@ -5143,7 +5300,9 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "sprinkle",
+    "icons": {}
    },
    "system": {
     "seed": "627C7B",
@@ -5292,7 +5451,9 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "bean",
+    "icons": {}
    },
    "system": {
     "seed": "4A2810",
@@ -5447,7 +5608,9 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "staple",
+    "icons": {}
    },
    "system": {
     "seed": "867556",
@@ -5615,7 +5778,9 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "lattice",
+    "icons": {}
    },
    "system": {
     "seed": "D24827",
@@ -5782,7 +5947,9 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "flux",
+    "icons": {}
    },
    "system": {
     "seed": "A26A3E",
@@ -5937,7 +6104,17 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "slime",
+    "icons": {
+     "coffee": "skull",
+     "star": "dark_mode",
+     "notifications": "crisis_alert",
+     "lock": "lock_person",
+     "pets": "cruelty_free",
+     "music_note": "graphic_eq",
+     "search": "visibility"
+    }
    },
    "system": {
     "seed": "0E2004",
@@ -6086,7 +6263,16 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "facet",
+    "icons": {
+     "coffee": "eco",
+     "star": "local_florist",
+     "music_note": "nature",
+     "settings": "yard",
+     "search": "forest",
+     "apps": "potted_plant"
+    }
    },
    "system": {
     "seed": "1E1000",
@@ -6235,7 +6421,16 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "tuft",
+    "icons": {
+     "coffee": "eco",
+     "star": "local_florist",
+     "music_note": "nature",
+     "settings": "yard",
+     "search": "forest",
+     "apps": "potted_plant"
+    }
    },
    "system": {
     "seed": "FF9A3A",
@@ -6396,7 +6591,17 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "stud",
+    "icons": {
+     "coffee": "rocket_launch",
+     "star": "auto_awesome",
+     "music_note": "satellite_alt",
+     "search": "travel_explore",
+     "notifications": "radar",
+     "settings": "public",
+     "apps": "grid_view"
+    }
    },
    "system": {
     "seed": "6570C4",
@@ -6552,7 +6757,9 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "bauble",
+    "icons": {}
    },
    "system": {
     "seed": "4178C1",
@@ -6713,7 +6920,17 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "scrap",
+    "icons": {
+     "coffee": "memory",
+     "star": "bolt",
+     "settings": "developer_board",
+     "search": "radar",
+     "lock": "fingerprint",
+     "apps": "hub",
+     "music_note": "graphic_eq"
+    }
    },
    "system": {
     "seed": "8E715A",
@@ -6868,7 +7085,9 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "piping",
+    "icons": {}
    },
    "system": {
     "seed": "B06A3A",
@@ -6999,7 +7218,16 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "blocks",
+    "icons": {
+     "coffee": "videogame_asset",
+     "star": "stars",
+     "music_note": "piano",
+     "settings": "tune",
+     "apps": "grid_view",
+     "search": "joystick"
+    }
    },
    "system": {
     "seed": "15122B",
@@ -7160,7 +7388,16 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "maze",
+    "icons": {
+     "coffee": "videogame_asset",
+     "star": "stars",
+     "music_note": "piano",
+     "settings": "tune",
+     "apps": "grid_view",
+     "search": "joystick"
+    }
    },
    "system": {
     "seed": "0074E9",
@@ -7322,7 +7559,16 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "rings",
+    "icons": {
+     "coffee": "videogame_asset",
+     "star": "stars",
+     "music_note": "piano",
+     "settings": "tune",
+     "apps": "grid_view",
+     "search": "joystick"
+    }
    },
    "system": {
     "seed": "6376A5",
@@ -7483,7 +7729,16 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "pebble",
+    "icons": {
+     "coffee": "eco",
+     "star": "local_florist",
+     "music_note": "nature",
+     "settings": "yard",
+     "search": "forest",
+     "apps": "potted_plant"
+    }
    },
    "system": {
     "seed": "657C70",
@@ -7638,7 +7893,16 @@
       "edge": true
      }
     ],
-    "house": false
+    "house": false,
+    "pen": "patch",
+    "icons": {
+     "coffee": "eco",
+     "star": "local_florist",
+     "music_note": "nature",
+     "settings": "yard",
+     "search": "forest",
+     "apps": "potted_plant"
+    }
    },
    "system": {
     "seed": "767B3C",
@@ -7704,7 +7968,9 @@
     "pieces": [],
     "pips": [],
     "counter": [],
-    "house": true
+    "house": true,
+    "pen": "house",
+    "icons": {}
    },
    "system": {
     "seed": "D0C2AF",

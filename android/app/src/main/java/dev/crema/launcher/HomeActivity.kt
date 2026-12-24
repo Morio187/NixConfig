@@ -874,6 +874,7 @@ fun Home(apps: LauncherApps) {
         androidx.compose.material3.DropdownMenu(homeMenu, { homeMenu = false }, containerColor = p.raised,
             shape = RoundedCornerShape((10 * look.world.round).dp), border = androidx.compose.foundation.BorderStroke(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f))) {
             var more by remember { mutableStateOf(false) } // gone with the menu, so it always opens on the short list
+            val penned = Pens.of(LocalContext.current).sets.containsKey(look.world.pen)
             // At most seven rows a list: anything new goes under More.
             for ((label, act) in if (!more) listOfNotNull<Pair<String, () -> Unit>>(
                 "Looks" to { picker = true },
@@ -891,7 +892,9 @@ fun Home(apps: LauncherApps) {
                 "To-dos" to { spike = true },
                 "House guide" to { guide = true },
                 "Control centre" to { centre = true },
-            )) androidx.compose.material3.DropdownMenuItem(text = { Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { if (label != "More") homeMenu = false; act() })
+            )) androidx.compose.material3.DropdownMenuItem(text = { Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { if (label != "More") homeMenu = false; act() },
+                // the look's pen marks a row where it has a drawing for it (Pens.kt); a look without a pen keeps plain rows
+                leadingIcon = if (penned) { { PenIcon(look, menuIcon.getValue(label), p.ink, 20.dp, dark = p === look.espresso) } } else null)
         }
         }
         openFolder?.let { e -> Folder.of(e)?.let { f ->
@@ -1466,3 +1469,8 @@ fun Modifier.landing(name: String, hot: () -> String?, look: Look, p: Palette, d
         }
     }
 }
+
+// the hold menu's rows by Material name, as the laptop names the same things; the look's pen draws those it has
+private val menuIcon = mapOf("Looks" to "palette", "Wallpaper" to "wallpaper", "Widgets" to "widgets", "Café club" to "redeem",
+    "The cat's place" to "pets", "More" to "expand_more", "Home settings" to "settings", "All apps" to "apps", "Today" to "calendar_month",
+    "Napkin" to "draw", "Order pad" to "receipt_long", "To-dos" to "check", "House guide" to "info", "Control centre" to "tune")

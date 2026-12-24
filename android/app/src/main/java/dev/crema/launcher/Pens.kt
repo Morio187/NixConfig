@@ -1,16 +1,27 @@
 package dev.crema.launcher
 
 import android.content.Context
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import org.json.JSONObject
 import kotlin.math.cos
 import kotlin.math.floor
@@ -19,13 +30,13 @@ import kotlin.math.sin
 
 // The looks' own icon pens (assets/pens.json, written by tools/pens.js from crema/theme/glyphs): house, nib and circuit,
 // drawn as the laptop's HouseGlyph.qml and WorldGlyph.qml. Each drawing is final path strings on the 24 grid; `s` is the
-// drawing at rule.smallAt dp and under. Not wired into the home screen yet.
+// drawing at rule.smallAt dp and under. A Material name finds its drawing as MIcon.qml does (Pens.drawn).
 object Pens {
     class Drawing(val d: String?, val fill: String?, val gilt: String?, val faint: String?, val level: String?, val s: Drawing?)
     // every set's rule in one shape; a key a set has not is 0
     class Rule(val smallAt: Double, val faint: Double, val stroke: Double, val small: Double, val minPx: Double,
                val angle: Double, val thick: Double, val thin: Double, val smallThick: Double, val smallThin: Double, val gilt: List<String>)
-    class Kit(val rules: Map<String, Rule>, val sets: Map<String, Map<String, Drawing>>)
+    class Kit(val rules: Map<String, Rule>, val swap: Map<String, Map<String, String>>, val sets: Map<String, Map<String, Drawing>>)
 
     @Volatile private var kit: Kit? = null
     fun of(ctx: Context): Kit = kit ?: synchronized(this) { kit ?: parse(ctx.assets.open("pens.json").bufferedReader().use { it.readText() }).also { kit = it } }
@@ -34,14 +45,23 @@ object Pens {
         val o = JSONObject(json)
         fun str(j: JSONObject, k: String) = j.optString(k).ifEmpty { null }
         fun drawing(j: JSONObject): Drawing = Drawing(str(j, "d"), str(j, "fill"), str(j, "gilt"), str(j, "faint"), str(j, "level"), j.optJSONObject("s")?.let { drawing(it) })
-        val rs = o.getJSONObject("rules"); val ss = o.getJSONObject("sets")
+        val rs = o.getJSONObject("rules"); val ss = o.getJSONObject("sets"); val sw = o.optJSONObject("swap") ?: JSONObject()
         return Kit(rs.keys().asSequence().associateWith { k ->
             val r = rs.getJSONObject(k)
             fun n(x: String) = r.optDouble(x, 0.0)
             val g = r.optJSONArray("gilt")
             Rule(n("smallAt"), n("faint"), n("stroke"), n("small"), n("minPx"), n("angle"), n("thick"), n("thin"), n("smallThick"), n("smallThin"),
                 if (g == null) emptyList() else List(g.length()) { g.getString(it) })
-        }, ss.keys().asSequence().associateWith { k -> ss.getJSONObject(k).let { s -> s.keys().asSequence().associateWith { drawing(s.getJSONObject(it)) } } })
+        }, sw.keys().asSequence().associateWith { k -> sw.getJSONObject(k).let { m -> m.keys().asSequence().associateWith { m.getString(it) } } },
+            ss.keys().asSequence().associateWith { k -> ss.getJSONObject(k).let { s -> s.keys().asSequence().associateWith { drawing(s.getJSONObject(it)) } } })
+    }
+
+    // the drawing a look's pen draws for a Material name, or null (the caller keeps its own): the café theme's swap, then
+    // the house's (House.swap); a look's own set may draw the plain name itself, else the swapped one (MIcon.qml)
+    fun drawn(kit: Kit, look: Look, icon: String): String? {
+        val set = kit.sets[look.world.pen] ?: return null
+        val glyph = look.world.icons[icon] ?: kit.swap[look.world.pen]?.get(icon) ?: icon
+        return if (icon in set) icon else if (glyph in set) glyph else null
     }
 
     // Circuit.js, ported: JS Math.round (halves up), and its numbers printed as JS prints them
@@ -97,10 +117,14 @@ internal fun DrawScope.pen(ctx: Context, set: String, name: String, tint: Color,
             g.d?.let { d ->
                 val p = Pens.path(d)
                 val ink = Stroke(thin, miter = 2f, cap = StrokeCap.Butt, join = StrokeJoin.Miter)
+                // the seven copies overlap: drawn opaque into one layer that takes the tint's alpha, so a faint icon is
+                // as faint as its tint and even at the edges, not darker where copies pile up
+                drawIntoCanvas { it.saveLayer(Rect(-2f, -2f, 26f, 26f), Paint().apply { alpha = tint.alpha }) }
                 for (i in 0..6) { // the thin line at seven points along the nib's edge
                     val t = (i / 6f - 0.5f) * reach
-                    translate((t * cos(a)).toFloat(), (-t * sin(a)).toFloat()) { drawPath(p, tint, style = ink) }
+                    translate((t * cos(a)).toFloat(), (-t * sin(a)).toFloat()) { drawPath(p, tint.copy(alpha = 1f), style = ink) }
                 }
+                drawIntoCanvas { it.restore() }
             }
         }
         else -> scale(px / 24f, Offset.Zero) { // house
@@ -110,4 +134,14 @@ internal fun DrawScope.pen(ctx: Context, set: String, name: String, tint: Color,
             g.d?.let { drawPath(Pens.path(it), tint, style = line) }
         }
     }
+}
+
+// a look's own icon for a Material name in its pen, at a size; false when the look's pen has none, so the caller can
+// draw nothing (or its own) instead
+@Composable
+fun PenIcon(look: Look, icon: String, tint: Color, size: Dp = 20.dp, dark: Boolean = false, solid: Boolean = false): Boolean {
+    val ctx = LocalContext.current
+    val name = Pens.drawn(Pens.of(ctx), look, icon) ?: return false
+    Canvas(Modifier.size(size).testTag("pen-$icon")) { pen(ctx, look.world.pen, name, tint, dark, solid) }
+    return true
 }
