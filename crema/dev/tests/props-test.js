@@ -9,8 +9,8 @@ const T = new Function(strip("theme/Themes.js") + "; return { worlds, props, wor
 const B = new Function(strip("theme/glyphs/Props.js") + "; return drawings;")();
 // a look with a set of its own (Glyphs.own) draws its props from that file, every other world from Props.js
 const ownSet = f => new Function(strip("theme/glyphs/" + f) + "; return { rule, drawings };")();
-const Nib = ownSet("Nib.js"), Circuit = ownSet("Circuit.js"), Pixel = ownSet("Pixel.js"), Maze = ownSet("Maze.js");
-const drawn = id => ({ nib: Nib, circuit: Circuit, handheld: Pixel, maze: Maze })[T.worldOf(id).glyphs]?.drawings ?? B;
+const Nib = ownSet("Nib.js"), Circuit = ownSet("Circuit.js"), Pixel = ownSet("Pixel.js");
+const drawn = id => ({ nib: Nib, circuit: Circuit, handheld: Pixel })[T.worldOf(id).glyphs]?.drawings ?? B;
 
 // Theme.qml's fallbacks for the gauges a world leaves out
 const slot = (p, k) => p[k] ?? ({ cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" })[k];
@@ -82,7 +82,7 @@ console.log(`props ok: ${Object.keys(T.worlds).length} worlds, ${Object.keys(sha
 // Workspace pips must stand off the bar: the silhouette (the paint's edge layer, inked by PropPip where it would
 // fall under 4.5:1) at 3:1 active, and still 2:1 at the inactive 62 % opacity, in every world, latte and espresso.
 {
-    const G = new Function("P", "Nib", "Circuit", "Pixel", "Maze", strip("theme/glyphs/Glyphs.js") + "; return { paintLayers };")({ drawings: B }, Nib, Circuit, Pixel, Maze);
+    const G = new Function("P", "Nib", "Circuit", "Pixel", strip("theme/glyphs/Glyphs.js") + "; return { paintLayers };")({ drawings: B }, Nib, Circuit, Pixel);
     const P = new Function(strip("theme/Themes.js") + "; return byId;")();
     const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
     const L = c => { const v = c.map(x => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
@@ -140,7 +140,7 @@ console.log(`props ok: ${Object.keys(T.worlds).length} worlds, ${Object.keys(sha
 // app identity: only tools are drawn as a world's own tile; brand apps (browsers, chat, music) keep their own icon in
 // the frame, so no two shelf tiles of different apps can come out as the same drawing
 {
-    const G = new Function("P", "Nib", "Circuit", "Pixel", "Maze", strip("theme/glyphs/Glyphs.js") + "; return { drawnKinds, apps };")({ drawings: B }, Nib, Circuit, Pixel, Maze);
+    const G = new Function("P", "Nib", "Circuit", "Pixel", strip("theme/glyphs/Glyphs.js") + "; return { drawnKinds, apps };")({ drawings: B }, Nib, Circuit, Pixel);
     a.deepStrictEqual(G.drawnKinds.filter(k => ["browser", "chat", "music"].includes(k)), [], "brand apps must keep their own icon");
     const src = fs.readFileSync(path.join(root, "components/AppIcon.qml"), "utf8");
     a.ok(/Glyphs\.drawnKinds\.includes\(kind\)/.test(src), "AppIcon draws tiles only for Glyphs.drawnKinds");
