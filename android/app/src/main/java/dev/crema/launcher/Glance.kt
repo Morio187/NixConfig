@@ -95,6 +95,7 @@ private fun kindOf(code: Int) = when {
 object Sky {
     var kind by androidx.compose.runtime.mutableStateOf<String?>(null) // null until fetched: a clear day, as the laptop's fallback
     var day by androidx.compose.runtime.mutableStateOf(true)
+    var temp by androidx.compose.runtime.mutableStateOf<Double?>(null) // °C, null until fetched: neither cold nor hot for the cat
     fun of(code: Int) = kindOf(code).let { if (it == "partly cloudy") "partly" else it }
 }
 
@@ -186,7 +187,7 @@ internal suspend fun weather(ctx: Context): Weather? = withContext(Dispatchers.I
         val o = JSONObject(fetch(("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code,is_day" +
             "&minutely_15=precipitation&forecast_minutely_15=12&daily=sunrise,sunset&forecast_days=2&timezone=auto&timeformat=unixtime").format(Locale.ROOT, lat, lon)))
         val c = o.getJSONObject("current")
-        Sky.kind = Sky.of(c.getInt("weather_code")); Sky.day = c.optInt("is_day", 1) == 1
+        Sky.kind = Sky.of(c.getInt("weather_code")); Sky.day = c.optInt("is_day", 1) == 1; Sky.temp = c.getDouble("temperature_2m")
         val rain = o.getJSONObject("minutely_15"); val days = o.getJSONObject("daily")
         fun longs(a: JSONArray) = List(a.length()) { a.optLong(it) }
         val mm = rain.getJSONArray("precipitation")
