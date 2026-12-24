@@ -31,6 +31,12 @@ class HapticsTest {
         ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).edit().clear().commit()
         pinsBefore = prefs.getString("pins", null); pagesBefore = prefs.getString("pages", null); dockBefore = prefs.getString("dock", null)
         prefs.edit().putString("look", "").putBoolean("wallFollows", false).putBoolean("systemColors", false).putInt("columns", 4).remove("hidden").putBoolean("rotate", false).commit()
+        // its own dock: the holds take dock-0, and an earlier run may have left the dock empty
+        val la = ctx.getSystemService(android.content.pm.LauncherApps::class.java)
+        val one = la.getActivityList(null, android.os.Process.myUserHandle()).firstOrNull { it.componentName.packageName != ctx.packageName }
+        org.junit.Assume.assumeTrue("needs an app", one != null)
+        prefs.edit().putString("dock", one!!.componentName.flattenToString() + "#" + one.user.hashCode()).commit()
+        appPagesState.value = null
         scenario = ActivityScenario.launch(HomeActivity::class.java)
         rule.waitForIdle()
         Haptics.heard = heard
