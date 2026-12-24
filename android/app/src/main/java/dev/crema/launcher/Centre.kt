@@ -321,7 +321,7 @@ private fun Volume(look: Look, p: Palette) {
         val max = audio.getStreamMaxVolume(stream).coerceAtLeast(1)
         val v = remember(turn) { audio.getStreamVolume(stream) }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(Words.of(name), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.widthIn(min = 64.dp)) // a long word (German, a large font) widens it, unbroken
+            Text(Words.of(name), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.widthIn(min = 64.dp).padding(end = 8.dp)) // a long word (German, a large font) widens it, unbroken
             Slider(v.toFloat(), { n -> runCatching { audio.setStreamVolume(stream, Math.round(n), 0) }; turn++ }, valueRange = 0f..max.toFloat(), steps = (max - 1).coerceAtLeast(0),
                 modifier = Modifier.weight(1f).testTag("volume-${name.lowercase()}"), colors = SliderDefaults.colors(thumbColor = p.accent, activeTrackColor = p.accent, inactiveTrackColor = p.sunken))
         }
