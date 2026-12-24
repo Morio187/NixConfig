@@ -45,6 +45,7 @@ class DockToysTest {
             rule.waitForIdle()
             // the yarn's red, left of the cat's own 132 dp
             val shot = rule.onNodeWithTag("dock-cat").captureToImage().asAndroidBitmap()
+            java.io.File(java.io.File(ctx.filesDir, "shots").apply { mkdirs() }, "dock-toys.png").outputStream().use { shot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } // for the eye
             val catLeft = shot.width - (132 * ctx.resources.displayMetrics.density).toInt()
             var red = 0
             for (x in 0 until catLeft step 2) for (y in 0 until shot.height step 2) {
