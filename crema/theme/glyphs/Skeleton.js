@@ -9,8 +9,9 @@
 //   {z: [x, y, …]}                 a closed outline (its corners are the pen's: rounded, sharp or chamfered)
 //   {a: [cx, cy, r, from, to]}     an arc, degrees clockwise from three o'clock, to > from
 //   {o: [cx, cy, r]}               a circle            {dot: [x, y]}   a dot
-// Keys: d the lines; faint what is not reached (a level, a thing switched off); fill the one solid accent;
-// s a simpler skeleton at small sizes. Off is one rule everywhere: the thing faint, the stroke through it solid.
+// Keys: d the lines; faint what is not reached (a level); fill the one solid accent; cut a line (x1, y1, x2, y2) the
+// drawing is cut back from on both sides, so a slash over it reads; s a simpler skeleton at small sizes.
+// Off is one rule everywhere: the thing at full strength, the slash through it, a gap cut where the slash crosses.
 
 function R(x, y, w, h) { return { z: [x, y, x + w, y, x + w, y + h, x, y + h] }; }
 var SLASH = [4, 4, 20, 20];
@@ -28,7 +29,7 @@ var skeletons = {
     wifi: { d: FAN, fill: [{ dot: [12, 19.5] }] },
     wifi_2_bar: { d: FAN.slice(0, 2), faint: FAN.slice(2), fill: [{ dot: [12, 19.5] }] },
     wifi_1_bar: { d: FAN.slice(0, 1), faint: FAN.slice(1), fill: [{ dot: [12, 19.5] }] },
-    wifi_off: { d: [SLASH], faint: FAN, fill: [{ dot: [12, 19.5] }] },
+    wifi_off: { d: FAN.concat([{ dot: [12, 19.5] }]), cut: SLASH },
     // on a network that has no internet: the fan, and a cross where the signal should go on
     signal_wifi_off: { d: FAN.slice(1).concat([[16.5, 15.5, 20.5, 19.5], [20.5, 15.5, 16.5, 19.5]]), fill: [{ dot: [12, 19.5] }] },
     // looking for networks: the fan's outer arcs over a lens
@@ -37,7 +38,7 @@ var skeletons = {
     lan: { d: [R(9.5, 3, 5, 4.5), R(3.5, 16.5, 5, 4.5), R(15.5, 16.5, 5, 4.5), [12, 7.5, 12, 12], [6, 16.5, 6, 12, 18, 12, 18, 16.5]] },
     bluetooth: { d: [BT] },
     bluetooth_connected: { d: [BT], fill: [{ dot: [3.5, 12] }, { dot: [20.5, 12] }] },
-    bluetooth_disabled: { d: [SLASH], faint: [BT] },
+    bluetooth_disabled: { d: [BT], cut: SLASH },
     bluetooth_searching: { d: [[4, 7, 13.5, 16.5, 9, 21, 9, 3, 13.5, 7.5, 4, 17], { a: [13, 12, 4.5, -40, 40] }, { a: [13, 12, 8, -40, 40] }] },
     volume_up: { d: [SPEAKER, wave(4), wave(8)] },
     volume_down: { d: [SPEAKER, wave(4)], faint: [wave(8)] },
@@ -45,15 +46,17 @@ var skeletons = {
     volume_off: { d: [SPEAKER, [15.5, 9.5, 20.5, 14.5], [20.5, 9.5, 15.5, 14.5]] },
     notifications: { d: BELL },
     notifications_active: { d: BELL.concat([{ a: [12, 11, 9.5, 195, 230] }, { a: [12, 11, 9.5, 310, 345] }]) },
-    notifications_off: { d: [SLASH], faint: BELL },
-    keyboard: { d: [R(2.5, 6, 19, 12), [8, 14.5, 16, 14.5]], fill: [{ dot: [7, 10] }, { dot: [12, 10] }, { dot: [17, 10] }] },
+    notifications_off: { d: BELL, cut: SLASH },
+    // a keyboard: a wide case, two rows of keys and the space bar (three dots over a bar read as a face)
+    keyboard: { d: [R(1.5, 5, 21, 14), [7.5, 15.5, 16.5, 15.5]], fill: [5.5, 9.5, 14.5, 18.5].map(function (x) { return { dot: [x, 8.75] }; })
+        .concat([7.5, 12, 16.5].map(function (x) { return { dot: [x, 12.25] }; })) },
     // a receipt (the bar's unseen tickets): its torn foot in 45 degree teeth, two lines
     receipt_long: { d: [{ z: [5, 3, 19, 3, 19, 21, 17, 19, 15, 21, 13, 19, 11, 21, 9, 19, 7, 21, 5, 19] }, [8.5, 8, 15.5, 8], [8.5, 12, 15.5, 12]] },
     smartphone: { d: [R(6.5, 2.5, 11, 19), [10.5, 18.5, 13.5, 18.5]] },
     draw: { d: [{ z: [16, 3.5, 20.5, 8, 9, 19.5, 4.5, 19.5, 4.5, 15] }, [14, 5.5, 18.5, 10]] },
     apps: { d: [R(4, 4, 6, 6), R(14, 4, 6, 6), R(4, 14, 6, 6), R(14, 14, 6, 6)] },
-    // power: the zigzag of a high-voltage sign, its arrowhead at the foot (45 degree runs, so every pen draws it)
-    bolt: { d: [[16, 2.5, 8, 10.5, 16, 10.5, 8, 18.5], [8, 13.5, 8, 18.5, 13, 18.5]] },
+    // a lightning bolt: its long edges at 45 degrees and its short ones upright, so every pen draws the same bolt
+    bolt: { d: [{ z: [15, 2.5, 6.5, 11, 11, 11, 11, 21.5, 19, 13.5, 15, 13.5] }] },
     music_note: { d: [{ o: [8.5, 17.5, 3] }, [11.5, 17.5, 11.5, 3.5, 17, 9]] },
     play_arrow: { d: [{ z: [8, 4, 16, 12, 8, 20] }] },
     pause: { d: [[8, 5, 8, 19], [16, 5, 16, 19]] },
@@ -63,7 +66,12 @@ var skeletons = {
     battery_full: { d: [R(7, 4.5, 10, 17), [10, 2.5, 14, 2.5]], fill: [R(9.5, 7, 5, 12)] },
     battery_saver: { d: [R(7, 4.5, 10, 17), [10, 2.5, 14, 2.5], [12, 10, 12, 16], [9, 13, 15, 13]] },
     mic: { d: MIC },
-    mic_off: { d: [SLASH], faint: MIC },
+    mic_off: { d: MIC, cut: SLASH },
+    // less motion: a ball and its trail, struck through
+    motion_photos_off: { d: [{ o: [14.5, 12, 4.5] }, [3, 9.5, 8, 9.5], [3.5, 14.5, 8, 14.5]], cut: SLASH },
+    // a memory chip: a wide package, its notch, pins along both sides (the stick with chips read as a face)
+    memory_alt: { d: [R(4, 7, 16, 10), { a: [4, 12, 1.75, -90, 90] }, [7.5, 4.5, 7.5, 7], [10.5, 4.5, 10.5, 7], [13.5, 4.5, 13.5, 7], [16.5, 4.5, 16.5, 7],
+        [7.5, 17, 7.5, 19.5], [10.5, 17, 10.5, 19.5], [13.5, 17, 13.5, 19.5], [16.5, 17, 16.5, 19.5]] },
     power_settings_new: { d: [{ a: [12, 13, 8, -60, 240] }, [12, 3, 12, 12]] },
     // ---- panels: the plain marks ----
     check: { d: [[5, 12.5, 9.5, 17, 19, 7.5]] },
@@ -154,26 +162,60 @@ function route(a, b) {
     var p1 = [a[0] + h[0], a[1] + h[1]], p2 = [p1[0] + d * sx, p1[1] + d * sy];
     return [p1, p2, b];
 }
+// a primitive as plain points: circuit arcs on the octagon and runs routed; house and nib arcs sampled every 7.5 degrees
+function points(pen, t) {
+    var pts = [], i;
+    for (i = 0; i < t.s.length; i++) {
+        var st = t.s[i];
+        if (!st.arc) pts.push(st);
+        else if (pen === "circuit") pts = pts.concat(octArc.apply(null, st.arc));
+        else {
+            var c = st.arc, n = Math.max(2, Math.ceil((c[4] - c[3]) / 7.5));
+            for (var k = 0; k <= n; k++) pts.push(on(c[0], c[1], c[2], c[3] + (c[4] - c[3]) * k / n));
+        }
+    }
+    if (pen !== "circuit") return pts;
+    var full = [];
+    for (i = 0; i < pts.length; i++)
+        full = full.concat(i === 0 ? [pts[0]] : route(full[full.length - 1], pts[i]));
+    if (t.closed && full.length > 2) {
+        var back = route(full[full.length - 1], full[0]);
+        full = full.concat(back.slice(0, back.length - 1));
+    }
+    return full;
+}
+// the gap a slash cuts: how far a point is from the cut line, and the runs of a line left outside the gap
+var GAP = 2.2;
+function off(cut, p) {
+    var dx = cut[2] - cut[0], dy = cut[3] - cut[1];
+    return Math.abs((p[0] - cut[0]) * dy - (p[1] - cut[1]) * dx) / Math.hypot(dx, dy);
+}
+function clip(pts, closed, cut) {
+    var p = closed ? pts.concat([pts[0]]) : pts, runs = [], run = [];
+    for (var i = 1; i < p.length; i++) {
+        var a = p[i - 1], b = p[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.25));
+        for (var k = i === 1 ? 0 : 1; k <= n; k++) {
+            var q = [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n];
+            if (off(cut, q) >= GAP) { if (k === n || k === 0 || !run.length || off(cut, run[run.length - 1]) >= GAP) run.push(q); }
+            else if (run.length) { runs.push(run); run = []; }
+        }
+    }
+    if (run.length) runs.push(run);
+    // shortcut: drop the in-between samples of straight runs, keep the ends and corners
+    return runs.filter(function (r) { return r.length > 1; }).map(function (r) {
+        return r.filter(function (q, j) {
+            if (j === 0 || j === r.length - 1) return true;
+            var u = r[j - 1], w = r[j + 1];
+            return Math.abs((q[0] - u[0]) * (w[1] - q[1]) - (q[1] - u[1]) * (w[0] - q[0])) > 1e-4;
+        });
+    });
+}
 function trace(pen, pr) {
     var t = steps(pr);
     if (!t) return "";
-    // circuit: arcs to octagon points first, then off-grid runs routed
-    var pts = [], i;
-    if (pen === "circuit") {
-        for (i = 0; i < t.s.length; i++) {
-            var st = t.s[i];
-            if (st.arc) pts = pts.concat(octArc.apply(null, st.arc));
-            else pts.push(st);
-        }
-        var full = [];
-        for (i = 0; i < pts.length; i++)
-            full = full.concat(i === 0 ? [pts[0]] : route(full[full.length - 1], pts[i]));
-        if (t.closed && full.length > 2) {
-            var back = route(full[full.length - 1], full[0]);
-            full = full.concat(back.slice(0, back.length - 1));
-        }
-        return poly(pen, full, t.closed);
-    }
+    var i;
+    if (pen === "circuit")
+        return poly(pen, points(pen, t), t.closed);
     // house and nib: true arcs; outlines made only of points get the pen's corners
     if (t.s.every(function (x) { return !x.arc; }))
         return poly(pen, t.s, t.closed);
@@ -219,14 +261,19 @@ function dot(pen, x, y) {
     return { line: "M" + (x - 0.5) + " " + (y - 0.5) + "L" + (x + 0.5) + " " + (y - 0.5) + "L" + (x + 0.5) + " " + (y + 0.5) + "L" + (x - 0.5) + " " + (y + 0.5) + "Z" };
 }
 // one list of primitives in a pen: { line, fill } paths
-function draw(pen, list, solid) {
+function draw(pen, list, solid, cut) {
     var line = "", fill = "";
     (list || []).forEach(function (pr) {
-        if (pr.dot) {
+        if (cut && pr.dot) {
+            if (off(cut, pr.dot) >= GAP) line += dot(pen, pr.dot[0], pr.dot[1]).line || "", fill += dot(pen, pr.dot[0], pr.dot[1]).fill || "";
+        } else if (cut) {
+            var t = steps(pr);
+            clip(points(pen, t), t.closed, cut).forEach(function (r) { line += poly(pen, r, false); });
+        } else if (pr.dot) {
             var t = dot(pen, pr.dot[0], pr.dot[1]);
             line += t.line || "";
             fill += t.fill || "";
-        } else if (solid && pen !== "circuit") { // a solid accent: filled (house), gilt under its outline (nib)
+        } else if (solid) { // a solid accent: filled (house, circuit), gilt under its outline (nib)
             fill += trace(pen, pr);
             if (pen === "nib") line += trace(pen, pr);
         } else
@@ -235,16 +282,18 @@ function draw(pen, list, solid) {
     return { line: line, fill: fill };
 }
 
-// a skeleton in a look's pen, in that look's keys: house { d, faint, fill }, nib { d, gilt, faint }, circuit { d, faint }
+// a skeleton in a look's pen, in that look's keys: house { d, faint, fill }, nib { d, gilt, faint }, circuit { d, faint,
+// fill }; with a cut, the slash itself goes on top, uncut
 var cache = {};
 function pen(set, name, size, smallAt) {
     var k = at(name, size, smallAt || 0);
     if (!k) return null;
     var key = set + "/" + name + "/" + (k === skeletons[name] ? "" : "s");
     if (cache[key]) return cache[key];
-    var d = draw(set, k.d), f = draw(set, k.faint), s = draw(set, k.fill, true);
-    var out = { d: d.line + s.line, faint: f.line + f.fill };
-    if (set === "house") out.fill = d.fill + s.fill;
+    var d = draw(set, k.d, false, k.cut), f = draw(set, k.faint, false, k.cut), s = draw(set, k.fill, true, k.cut);
+    var slash = k.cut ? trace(set, k.cut) : "";
+    var out = { d: d.line + s.line + slash, faint: f.line + f.fill };
+    if (set === "house" || set === "circuit") out.fill = d.fill + s.fill;
     else if (set === "nib") out.gilt = d.fill + s.fill;
     return cache[key] = out;
 }

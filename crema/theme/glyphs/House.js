@@ -18,7 +18,8 @@ var swap = {
 // panels keep their Material Symbols, as approved
 var pen = ["lan", "bluetooth", "bluetooth_connected", "bluetooth_disabled", "bluetooth_searching", "volume_up", "volume_down",
     "volume_mute", "volume_off", "notifications", "notifications_active", "notifications_off", "keyboard", "eject", "music_note",
-    "play_arrow", "pause", "skip_next", "skip_previous", "apps", "mic", "mic_off", "power_settings_new"];
+    "play_arrow", "pause", "skip_next", "skip_previous", "apps", "mic", "mic_off", "power_settings_new", "memory_alt",
+    "motion_photos_off"];
 
 // d: the outline (strokes); fill: the one solid accent; faint: strokes at rule.faint (a level not reached);
 // s: a simpler drawing for small sizes, with the same keys
@@ -45,10 +46,8 @@ var drawings = {
     web_asset: { d: "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z", fill: "M5 4h14a2 2 0 0 1 2 2v3H3V6a2 2 0 0 1 2-2Z" },
     // Hyprland's windows: two windows, one over the other, the front one's title bar solid
     select_window: { d: "M8 7.5V6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-1.5M5 9h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z", fill: "M5 9h9a2 2 0 0 1 2 2v1.5H3V11a2 2 0 0 1 2-2Z" },
-    // the bar itself: a long pill with its workspace dots and the clock
-    view_day: { d: "M6 8h12a3.5 3.5 0 0 1 0 7H6a3.5 3.5 0 0 1 0-7ZM14 11.5h3", fill: "M8.2 11.5a1.2 1.2 0 1 1-2.4 0a1.2 1.2 0 1 1 2.4 0ZM11.7 11.5a1.2 1.2 0 1 1-2.4 0a1.2 1.2 0 1 1 2.4 0Z" },
-    // less motion: a ball and its short trail, faint, struck through (off, as everywhere)
-    motion_photos_off: { d: "M4 4l16 16", faint: "M19 12a4.5 4.5 0 1 1-9 0a4.5 4.5 0 1 1 9 0ZM3 10h4M3.5 14h3.5" },
+    // the bar: a pill with its workspace dots and the clock, along the top of a faint screen
+    view_day: { d: "M5.5 3h13a2.5 2.5 0 0 1 0 5h-13a2.5 2.5 0 0 1 0-5ZM14 5.5h3", fill: "M8 5.5a1 1 0 1 1-2 0a1 1 0 1 1 2 0ZM11 5.5a1 1 0 1 1-2 0a1 1 0 1 1 2 0Z", faint: "M5 11h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Z" },
     // follow the sun: the sun on the horizon
     wb_twilight: { d: "M2.5 18h19M6.5 18a5.5 5.5 0 0 1 11 0M12 5v3M5 8.5l2 2M19 8.5l-2 2M8 21h8" },
     // an award: a medal on its ribbon
@@ -62,9 +61,6 @@ var drawings = {
     clear_all: { d: "M4 7h12M6 12h12M8 17h12" },
     // a drive: the box, its seam and the light
     hard_drive: { d: "M5 5.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM3 12.5h18M6.5 15.5h5", fill: "M18.3 15.5a1.3 1.3 0 1 1-2.6 0a1.3 1.3 0 1 1 2.6 0Z" },
-    // a memory stick: chips on a board, the pins split by the notch
-    memory_alt: { d: "M4.5 6.5h15a2 2 0 0 1 2 2V16h-19V8.5a2 2 0 0 1 2-2ZM5.5 16v3M9 16v3M15 16v3M18.5 16v3", fill: "M5.5 9.5h3.5v3.5H5.5ZM10.25 9.5h3.5v3.5h-3.5ZM15 9.5h3.5v3.5H15Z",
-        s: { d: "M4.5 6.5h15a2 2 0 0 1 2 2V16h-19V8.5a2 2 0 0 1 2-2ZM6 16v3M18 16v3", fill: "M6 9.5h4v3.5H6ZM14 9.5h4v3.5h-4Z" } },
     // a processor: the chip, its pins and the die
     memory: { d: "M8 6h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2ZM10 6V3M14 6V3M10 18v3M14 18v3M6 10H3M6 14H3M18 10h3M18 14h3", fill: "M10 10h4v4h-4Z" },
     // a PDF: the page with its fold, and a solid band with the letters cut out of it

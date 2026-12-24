@@ -98,8 +98,9 @@ for (const n of Object.keys(Sk.skeletons))
         for (const k of ["d", "faint", "fill", "gilt"]) a.ok(!d[k] || pathOk(d[k]), `skeleton ${n} in ${p}: ${k} on the grid`);
     }
 const C = new Function(strip(path.join(dir, "Circuit.js")) + "; return { snap, width };")();
-a.strictEqual(C.width(16), 1); a.strictEqual(C.width(24), 2);
-a.strictEqual(C.snap("M3 3H21V21", 16), "M2.5 2.5H14.5V14.5", "odd width on pixel centres");
+a.strictEqual(C.width(16), 2, "never under 2 px: 1 px read weak at 16"); a.strictEqual(C.width(24), 2); a.strictEqual(C.width(48), 3);
+a.strictEqual(C.snap("M3 3H21V21", 48), "M6.5 6.5H42.5V42.5", "odd width on pixel centres");
+a.strictEqual(C.snap("M3 3H21V21", 16), "M2 2H14V14", "even width on pixel edges at 16");
 a.strictEqual(C.snap("M3 3L9 9", 24), "M3 3L9 9", "even width on pixel edges");
 
 for (const [id, l] of Object.entries(B.logos)) {

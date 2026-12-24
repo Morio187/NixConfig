@@ -79,14 +79,14 @@ Item {
             }
         }
     }
-    Shape { // circuit: the trail, a gauge's level block, and the faint trail, in real pixels
+    Shape { // circuit: the trail, a lit block (a full thing, a gauge's level), and the faint trail, in real pixels
         visible: !!root.d && !root.nib
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
             strokeWidth: -1
             fillColor: root.color
-            PathSvg { path: root.nib || !root.solid ? "" : Circuit.snap(root.d?.level ?? "", root.size) }
+            PathSvg { path: root.nib ? "" : Circuit.snap((root.d?.fill ?? "") + (root.solid ? root.d?.level ?? "" : ""), root.size) }
         }
         ShapePath {
             strokeWidth: Circuit.width(root.size)

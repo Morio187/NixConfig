@@ -36,7 +36,7 @@ Item {
     readonly property var rule: Glyphs.ruleOf(Theme.world.glyphs)
     readonly property color block: !pieces.length ? "transparent" : rule?.piece ? pieces[rule.piece[kind] ?? rule.piece[""]]
         : pieces[[...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % pieces.length]
-    readonly property real share: rule?.app ?? 0 // a look's own share of the tile for the app's icon (0: the frame decides)
+    readonly property real share: (width <= 24 ? rule?.appSmall : 0) || (rule?.app ?? 0) // a look's own share of the tile for the app's icon (0: the frame decides)
 
     Image {
         id: img
