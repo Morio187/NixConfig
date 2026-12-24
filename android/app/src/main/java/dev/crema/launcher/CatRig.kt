@@ -30,6 +30,14 @@ class CatRig(private val scope: CoroutineScope) {
     var busy by mutableStateOf(false)
         private set
     var stay = false // the cat's place: where a move ends is home now (CafeCat.stay), no walk back
+    // the live cat asleep (M.asleepFor its look's marks): settle curls it so; null keeps it at rest (still pictures, the cat's place)
+    var asleep: JSONObject? = null
+    var wake: JSONObject? = null // M.wake: the step that uncurls it before a move it doesn't do lying (`lies`)
+    // which way stride last moved and how far it swung while it stood (CafeCat.onStrideChanged), for the legs' lift
+    var strideDir = 0
+        private set
+    var strideAmp = 1f
+        private set
     private var rest = JSONObject()
     private var job: Job? = null
 
@@ -38,9 +46,12 @@ class CatRig(private val scope: CoroutineScope) {
 
     private fun anim(k: String): Animatable<Float, *> = anims.getOrPut(k) { Animatable(0f) }
 
+    // again with a newer rest: only its new parts are added, the pose it is in stays
     fun init(restJson: String) {
         rest = JSONObject(restJson)
+        val again = anims.isNotEmpty()
         for (k in rest.keys()) {
+            if (again && (k in anims || k == "eyes")) continue
             when (val v = rest.get(k)) {
                 is Number -> anims[k] = Animatable(v.toFloat())
                 is String -> set(k, v, 0)
@@ -49,13 +60,19 @@ class CatRig(private val scope: CoroutineScope) {
         }
     }
 
+    private val pawPose = listOf("paw", "pawX", "pawY", "reach", "pads")
     private val lags = mapOf("hx" to 1.12f, "hy" to 1.12f, "hr" to 1.12f, "earL" to 1.35f, "earR" to 1.35f, "tailUp" to 1.3f, "tail" to 1.45f, "flick" to 1.45f)
     val pose = CubicBezierEasing(0.42f, 0f, 0.2f, 1f) // a body eases in and out of a pose
     private val exit = CubicBezierEasing(0.5f, 0f, 0.75f, 0f)
     private val over = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
 
-    // one part to a value over ms (0 snaps); face turns half way through, as the laptop's does
+    // one part to a value over ms (0 snaps); face turns half way through, as the laptop's does; gaitLen snaps (no Behavior)
     fun set(k: String, v: Any, ms: Int, easing: Easing = pose) {
+        if (k == "stride" && v is Number) { // shortcut: worked out from the target, not each frame as QML does; close for the poses' tweens
+            val now = this["stride"]; val goal = v.toFloat()
+            if (goal != now) strideDir = if (goal > now) 1 else -1
+            strideAmp = max(if (this["stand"] > 0.5f) strideAmp else 1f, max(abs(now), abs(goal)))
+        }
         when {
             k == "eyes" -> eyes = v as String
             k == "p1" -> p1 = v as String
@@ -64,6 +81,7 @@ class CatRig(private val scope: CoroutineScope) {
             k == "free" -> free = v as Boolean
             k == "poke" || k == "rotAbs" -> {}
             v is Number && k == "face" -> scope.launch { delay(ms / 2L); anim(k).snapTo(v.toFloat()) }
+            v is Number && k == "gaitLen" -> scope.launch { anim(k).snapTo(v.toFloat()) }
             v is Number -> {
                 val a = anim(k)
                 val d = (ms * (lags[k] ?: 1f)).toInt()
@@ -72,13 +90,22 @@ class CatRig(private val scope: CoroutineScope) {
         }
     }
 
-    fun play(steps: JSONArray, settleWith: suspend () -> JSONArray?) {
+    // lies: a move it does lying where it is; any other uncurls first (CafeCat.play)
+    fun play(steps: JSONArray, lies: Boolean = false, settleWith: suspend () -> JSONArray?) {
         job?.cancel()
         busy = true
+        val w = wake
+        val all = if (this["ring"] > 0.5f && !lies && w != null) JSONArray().put(w).also { a -> for (i in 0 until steps.length()) a.put(steps.get(i)) } else steps
         job = scope.launch {
-            run(steps)
+            run(all)
             settle(settleWith)
         }
+    }
+
+    // curled up asleep, as the look lets it (on its first look, and when the look changes while it sleeps)
+    fun curl() {
+        val a = asleep ?: return
+        for (k in a.keys()) set(k, a.get(k), 280)
     }
 
     private suspend fun run(steps: JSONArray) {
@@ -86,13 +113,13 @@ class CatRig(private val scope: CoroutineScope) {
         var pre = -1
         while (i < steps.length()) {
             val s = steps.getJSONObject(i)
-            // standing up goes front first and lying down chest first: a step before the one asked for
-            if (pre != i && !s.has("rot") && s.has("stand") && abs(s.getDouble("stand") - this["stand"]) > 0.5) {
+            // standing up goes front first and lying down chest first: a step before the one asked for, the spine bent
+            if (pre != i && !s.has("bow") && !s.has("rot") && s.has("stand") && abs(s.getDouble("stand") - this["stand"]) > 0.5) {
                 pre = i
                 val up = s.getDouble("stand") > this["stand"]
                 val d = max(110.0, min(220.0, s.optDouble("d", 200.0) * 0.6)).toInt()
-                if (up) set("stand", 0.55f, d)
-                set("rot", (if (up) 5 else -5) * s.optDouble("face", this["face"].toDouble()).toFloat(), d)
+                if (up) set("stand", 0.5f, d)
+                set("bow", if (up) -0.45f else 0.6f, d)
                 set("hy", this["hy"] + if (up) -0.5f else 0.4f, d)
                 delay(d.toLong())
                 continue
@@ -102,6 +129,7 @@ class CatRig(private val scope: CoroutineScope) {
             val base = s.optDouble("d", 200.0)
             val dur = min(base * if (heavy && base >= 120) 1.5 else 1.0, 910.0).toInt() // a step may take up to 910 ms (DESIGN.md)
             val easing = when (s.optString("e")) { "lin" -> LinearEasing; "in" -> exit; "over" -> over; else -> pose }
+            if (pre == i) set("bow", 0, dur, easing) // the step's own keys may bend it again
             for (k in s.keys()) {
                 if (k == "d" || k == "h" || k == "e" || k == "rotAbs") continue
                 set(k, if (k == "rot") tilt!! else s.get(k), dur, easing)
@@ -113,17 +141,30 @@ class CatRig(private val scope: CoroutineScope) {
 
     private suspend fun settle(walkHome: suspend () -> JSONArray?) {
         if (!stay && abs(this["bx"]) > 3) walkHome()?.let { run(it) }
-        if (this["stand"] > 0.5 && !stay) // as CafeCat: a stay move ends where it is, standing if it stood
-            run(JSONArray("""[{"d":240,"rot":-5,"hy":0.4,"stride":0,"gait":0,"tail":0},{"d":320,"stand":0,"rot":0,"by":0,"hy":0,"tailUp":0,"sy":0.97},{"d":260,"sy":1,"h":120}]"""))
-        for (k in rest.keys()) if (k != "p1" && k != "p2" && !(stay && (k == "bx" || k == "face"))) set(k, rest.get(k), 280)
+        if (this["stand"] > 0.5 && !stay) // as CafeCat: lies down front first (the chest drops, the rump still up), then the rump; a stay move ends where it is
+            run(JSONArray((if (this["face"] < 0) """[{"d":220,"face":1,"stride":0,"gait":0},""" else "[") +
+                """{"d":280,"bow":0.7,"arch":0,"crouch":0,"hy":0.4,"stride":0,"gait":0,"tail":0},{"d":340,"stand":0,"bow":0,"rot":0,"by":0,"hy":0,"tailUp":0,"sy":0.97},{"d":260,"sy":1,"h":120}]"""))
+        // rest, then curled asleep over it; the raised paw goes back once it has faded
+        val target = HashMap<String, Any>()
+        for (k in rest.keys()) if (k != "p1" && k != "p2" && k !in pawPose && !(stay && (k == "bx" || k == "face"))) target[k] = rest.get(k)
+        asleep?.let { a -> for (k in a.keys()) target[k] = a.get(k) }
+        for ((k, v) in target) set(k, v, 280)
         delay(300)
         p1 = ""
         p2 = ""
+        for (k in pawPose) if (rest.has(k)) set(k, rest.get(k), 280)
         busy = false
     }
 
     fun stop() {
         job?.cancel()
         busy = false
+    }
+
+    // the whole pose as one string (every part it is drawn from), read in the drawing so a change still redraws it
+    fun key(): String {
+        val b = StringBuilder(eyes).append('|').append(p1).append('|').append(p2).append('|').append(gallop).append(free).append(strideDir).append(strideAmp)
+        for ((k, a) in anims) b.append('|').append(k).append(a.value)
+        return b.toString()
     }
 }

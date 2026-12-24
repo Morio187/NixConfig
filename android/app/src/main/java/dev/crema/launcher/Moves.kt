@@ -16,6 +16,10 @@ object Moves {
         }
     }
     // a widget: to another app page (last among its widgets), never page 1, which holds none
-    fun ofWidget(page: Int, pages: Int, ctx: android.content.Context? = null): List<Pair<String, String>> =
-        (0 until pages).filter { it != page }.map { Words.of(ctx, "Move to page %1\$d", it + 2) to "page:$it" }
+    // a widget to another page: into the first free block there (`spot`, named by its row and column, "spot:<page>:<cell>"),
+    // else the page itself (it goes on to a later one there, which home says)
+    fun ofWidget(page: Int, pages: Int, ctx: android.content.Context? = null, columns: Int = 4, spot: (Int) -> Int? = { null }): List<Pair<String, String>> =
+        (0 until pages).filter { it != page }.map { p -> val s = spot(p)
+            if (s == null) Words.of(ctx, "Move to page %1\$d", p + 2) to "page:$p"
+            else "${Words.of(ctx, "Move to page %1\$d", p + 2)}, ${Words.of(ctx, "row %1\$d", s / columns + 1)}, ${Words.of(ctx, "column %1\$d", s % columns + 1)}" to "spot:$p:$s" }
 }

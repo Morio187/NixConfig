@@ -130,7 +130,7 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
             while (true) {
                 delay(7000 + (Math.random() * 9000).toLong())
                 flash = 0.55f; delay(120); flash = 0f
-                if (!rig.busy) rig.play(JSONArray("""[{"d":70,"sx":1.04},{"d":70,"sx":0.98},{"d":70,"sx":1.03},{"d":70,"sx":1}]""")) { null }
+                if (!rig.busy) rig.play(JSONArray("""[{"d":70,"sx":1.04},{"d":70,"sx":0.98},{"d":70,"sx":1.03},{"d":70,"sx":1}]"""), lies = true) { null } // it starts at the thunder where it lies
             }
         }
     }
@@ -179,6 +179,15 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
             idle(); rehome(); rig.stay = false
         }
         fun go(block: suspend () -> Unit) { reaching?.cancel(); reaching = scope.launch { block() } }
+        // curled asleep on its rug as its look lets it, as on home (CafeCat.settle; the laptop's place curls too)
+        LaunchedEffect(js, look0) {
+            val j = js ?: return@LaunchedEffect
+            val lk = look0 ?: return@LaunchedEffect
+            if (rig.wake == null) rig.wake = JSONObject(j.call("catWake"))
+            val first = rig.asleep == null
+            rig.asleep = JSONObject(j.call("catAsleep", lk.toString()))
+            if (!rig.busy && !petting && (first || rig["ring"] > 0.5f)) rig.curl()
+        }
 
         // the idle draw, as on the bar but without the 18 bar-only moves (catPick leaves them out), only while it shows
         LaunchedEffect(js, look0) {
@@ -194,7 +203,7 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
                         JSONArray(recent).toString(), lk.optJSONArray("moves")?.toString() ?: "[]", 0, true))
                     recent.add(pick.getString("n")); if (recent.size > 15) recent.removeAt(0)
                     rig.stay = false
-                    rig.play(pick.getJSONArray("s")) { JSONArray(j.call("catGo", rig["bx"].toDouble(), 0, "trot")) }
+                    rig.play(pick.getJSONArray("s"), pick.optBoolean("lies")) { JSONArray(j.call("catGo", rig["bx"].toDouble(), 0, "trot")) }
                 }
             }
         }

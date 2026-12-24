@@ -101,11 +101,11 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] Ask the barista, only through a service the user has chosen
 
 ## 7. crema: cat and its place
-- [ ] The cat on the dock walking the whole width, jumping between icons, reacting to touches, music, notifications, charging, weather, time and season
+- [ ] The cat on the dock walking the whole width, jumping between icons, reacting to touches, music, notifications, charging, weather, time and season (built: the whole width, touches, time and season; music, weather and day/night into its idle draw, `CatMomentsTest`, `CatContextTest`; a new notification's dot makes it bat, not tested on screen. Not built: jumping between icons and moves at a bar spot (`at` is empty on the phone, so the battery worry stays off though `flat` is passed); cold and hot need a temperature in `Sky` (Glance.kt))
 - [ ] Moves that need the bar, adapted to the phone; second cat, visitors, window walk
 - [ ] Furniture, toys to fling, gifts, leaves and drops; put toys away
 - [ ] Everything it does counts for the club
-- [ ] Moon, holidays and birthday events; the cat as a live wallpaper
+- [ ] Moon, holidays and birthday events; the cat as a live wallpaper (built: the day's garland, birthday included, strung behind the dock cat, `DockGarlandTest`, and over its place's window, `GarlandTest`)
 
 ## 8. crema: club, wardrobe and counter
 - [x] Buy and open tins with the reveal, haul and skip (TinsTest passes on the emulator)

@@ -130,7 +130,10 @@ object Grid {
     // page past `cap` places gives up its first gap after the drop, else its nearest before it (the place a moved app
     // left: the apps between close up toward it and the app keeps the place it was let go at, as the Pixel's), else its
     // last entry goes to the front of the next page, and on: nothing is pushed out of sight
-    fun drop(pages: List<List<String>>, page: Int, at: Int, k: String, cap: Int, shown: (String) -> Boolean): List<List<String>> {
+    fun drop(pages: List<List<String>>, page: Int, at: Int, k: String, cap: Int, shown: (String) -> Boolean): List<List<String>> =
+        drop(pages, page, at, k, { cap }, shown)
+    // cap by page: a page's widgets take some of its places (room)
+    fun drop(pages: List<List<String>>, page: Int, at: Int, k: String, cap: (Int) -> Int, shown: (String) -> Boolean): List<List<String>> {
         val out = pages.map { it.toMutableList() }.toMutableList()
         while (out.size <= page) out.add(mutableListOf())
         val l = out[page]
@@ -139,7 +142,7 @@ object Grid {
         while (l.size < raw) l.add("~")
         if (l.getOrNull(raw) == "~") l[raw] = k else l.add(raw, k)
         var p = page; var from = raw + 1
-        while (out[p].count { it == "~" || shown(it) } > cap) {
+        while (out[p].count { it == "~" || shown(it) } > cap(p)) {
             val cur = out[p]
             val gap = (from until cur.size).firstOrNull { cur[it] == "~" }
             if (gap != null) { cur.removeAt(gap); break }
@@ -150,6 +153,115 @@ object Grid {
             out[p + 1].add(0, e); p++; from = 1
         }
         return out
+    }
+
+    // Widgets in cells. A page is columns × ROWS cells; its widgets cover blocks of them, and its entries fill the
+    // others in reading order: entry k (gaps count, an app that is away doesn't) sits in the k-th uncovered cell, so a
+    // page without widgets is placed exactly as before
+
+    // the cells a page's placed widgets cover
+    fun covered(columns: Int, specs: List<Widgets.Spec>): Set<Int> = specs.filter { it.x >= 0 && it.y >= 0 }.flatMap { s ->
+        (s.y until minOf(s.y + s.h, ROWS)).flatMap { y -> (s.x until minOf(s.x + s.w, columns)).map { x -> y * columns + x } }
+    }.toSet()
+    fun free(columns: Int, specs: List<Widgets.Spec>): List<Int> = covered(columns, specs).let { c -> (0 until columns * ROWS).filter { it !in c } }
+    // the top-left cell of a free w × h block: the first in reading order, or the one nearest `near` (ties: reading order)
+    fun spot(columns: Int, taken: Set<Int>, w: Int, h: Int, near: Int? = null): Int? {
+        if (w < 1 || h < 1 || w > columns || h > ROWS) return null
+        val fits = (0..ROWS - h).flatMap { y -> (0..columns - w).map { x -> y * columns + x } }
+            .filter { c -> (0 until h).all { dy -> (0 until w).all { dx -> c + dy * columns + dx !in taken } } }
+        if (near == null) return fits.firstOrNull()
+        fun d(c: Int) = (c % columns - near % columns).let { it * it } + (c / columns - near / columns).let { it * it }
+        return fits.minWithOrNull(compareBy<Int>({ d(it) }, { it }))
+    }
+    // each page down to its room: its gaps go first (the last first), then its last apps to the front of the next page,
+    // and on; nothing is lost, nothing comes twice, the order stays
+    fun fit(pages: List<List<String>>, cap: (Int) -> Int, shown: (String) -> Boolean): List<List<String>> {
+        val out = pages.map { it.toMutableList() }.toMutableList()
+        var p = 0
+        while (p < out.size) {
+            val l = out[p]
+            while (l.count { it == "~" || shown(it) } > cap(p)) {
+                val gap = l.lastIndexOf("~")
+                if (gap >= 0) { l.removeAt(gap); continue }
+                val e = l.removeAt(l.indexOfLast(shown))
+                if (p + 1 == out.size) out.add(mutableListOf())
+                out[p + 1].add(0, e)
+            }
+            p++
+        }
+        return out
+    }
+    // a widget put on `page` with its top-left at cell `at` (moved in so it fits), or with no cell in the page's first
+    // free block. The widgets it covers move to the nearest free block of that page, else to a later page; then every
+    // page fits its room (Grid.fit). Drop, picker, resize and TalkBack all come here. Third: a widget went on to a later
+    // page than it was put on, which home tells the user
+    // a w × h block's top-left at cell `at`, moved in so all of it is on the page: the drop and its lit block both use this
+    fun clampCell(columns: Int, at: Int, w: Int, h: Int): Int =
+        (at / columns).coerceIn(0, ROWS - h.coerceIn(1, ROWS)) * columns + (at % columns).coerceIn(0, columns - w.coerceIn(1, columns))
+    fun placeWidget(pages: List<List<String>>, specs: List<Widgets.Spec>, columns: Int, shown: (String) -> Boolean,
+                    spec: Widgets.Spec, page: Int, at: Int?): Triple<List<List<String>>, List<Widgets.Spec>, Boolean> {
+        val w = spec.w.coerceIn(1, columns); val h = spec.h.coerceIn(1, ROWS)
+        val out = specs.filter { it.id != spec.id }.toMutableList()
+        var pageCount = maxOf(pages.size, page + 1)
+        var away = false
+        fun onPage(p: Int) = out.filter { it.page == p && it.x >= 0 }
+        // the first page from `from` on with a free w × h block (a new one at the end if none)
+        fun later(from: Int, w: Int, h: Int): Pair<Int, Int> {
+            var p = from
+            while (true) { spot(columns, covered(columns, onPage(p)), w, h)?.let { return p to it }; p++; if (p >= pageCount) pageCount = p + 1 }
+        }
+        val (pg, cell) = if (at != null) page to clampCell(columns, at, w, h)
+            else later(page, w, h).also { if (it.first != page) away = true }
+        val placed = spec.copy(page = pg, w = w, h = h, x = cell % columns, y = cell / columns)
+        val mine = covered(columns, listOf(placed))
+        val pushed = onPage(pg).filter { covered(columns, listOf(it)).any { c -> c in mine } }
+        out.removeAll(pushed)
+        for (o0 in pushed) {
+            val o = o0.copy(w = o0.w.coerceIn(1, columns), h = o0.h.coerceIn(1, ROWS)) // one kept wider than the page (columns just went down) still fits somewhere
+            val s = spot(columns, covered(columns, onPage(pg) + placed), o.w, o.h, near = o.y * columns + o.x)
+            val moved = if (s != null) o.copy(x = s % columns, y = s / columns)
+                else { away = true; val (p2, s2) = later(pg + 1, o.w, o.h); o.copy(page = p2, x = s2 % columns, y = s2 / columns) }
+            out.add(moved)
+        }
+        out.add(placed)
+        val byId = out.associateBy { it.id }
+        val ordered = specs.mapNotNull { byId[it.id] } + (if (specs.none { it.id == spec.id }) listOf(placed) else emptyList())
+        val grown = pages + List(maxOf(0, pageCount - pages.size)) { emptyList() }
+        val room = { p: Int -> columns * ROWS - covered(columns, ordered.filter { it.page == p }).size }
+        return Triple(fit(grown, room, shown), ordered, away)
+    }
+    // widgets without a valid place get one, once: each keeps its saved size (the provider's own only when it has
+    // none, `size`; none known, e.g. its app updating: it stays as it is, unplaced, covering nothing). Placed in order,
+    // in the first free block of its page, else of a later page, else of a new one; then every page fits its room.
+    // Null when nothing needed placing
+    fun settle(pages: List<List<String>>, specs: List<Widgets.Spec>, columns: Int, shown: (String) -> Boolean,
+               size: (Widgets.Spec) -> Pair<Int, Int>?): Pair<List<List<String>>, List<Widgets.Spec>>? {
+        val placed = ArrayList<Widgets.Spec>()
+        val waiting = ArrayList<Widgets.Spec>()
+        for (s in specs) {
+            val ok = s.x >= 0 && s.y >= 0 && s.w >= 1 && s.h >= 1 && s.x + s.w <= columns && s.y + s.h <= ROWS &&
+                covered(columns, placed.filter { it.page == s.page }).intersect(covered(columns, listOf(s))).isEmpty()
+            if (ok) placed.add(s) else waiting.add(s)
+        }
+        val known = waiting.map { s -> s to (if (s.w >= 1 && s.h >= 1) minOf(s.w, columns) to minOf(s.h, ROWS) else size(s)) }
+        if (known.none { it.second != null } && waiting.none { it.x >= 0 }) return null
+        var pageCount = pages.size
+        val out = ArrayList(placed)
+        for ((s, wh) in known) {
+            if (wh == null) { out.add(s.copy(x = -1, y = -1)); continue }
+            val (w, h) = wh
+            var page = s.page; var at: Int? = null
+            while (at == null) {
+                at = spot(columns, covered(columns, out.filter { it.page == page }), w, h)
+                if (at == null) { page++; if (page >= pageCount) pageCount = page + 1 }
+            }
+            out.add(s.copy(page = page, w = w, h = h, x = at % columns, y = at / columns))
+        }
+        val grown = pages + List(maxOf(0, pageCount - pages.size)) { emptyList() }
+        val room = { p: Int -> columns * ROWS - covered(columns, out.filter { it.page == p }).size }
+        // the widgets in their old order: the list order is what Undo and the picker know
+        val byId = out.associateBy { it.id }
+        return fit(grown, room, shown) to specs.map { byId.getValue(it.id) }
     }
 }
 

@@ -59,4 +59,13 @@ class LayoutFileTest {
         val p = LayoutFile.parse(file(""","pins":[],"dock":[],"columns":"4""""))
         assertEquals("Restored page 1, dock; left out, not valid: grid", LayoutFile.said(p))
     }
+
+    // a widget's place: "id@x:y", nothing else
+    @Test fun widgetPlacesAreChecked() {
+        assertEquals(listOf("12@1:3"), LayoutFile.parse(file(""","widgetCells":["12@1:3"]""")).values["widgetCells"])
+        for (bad in listOf("\"12@1\"", "\"12@1:3:4\"", "\"x@1:3\"", "\"12@-1:3\"", "3"))
+            assertEquals(bad, listOf("widgetCells"), LayoutFile.parse(file(""","widgetCells":[$bad]""")).skipped)
+        // places are part of the widgets: never said on their own
+        assertEquals("Restored widgets", LayoutFile.said(LayoutFile.parse(file(""","widgets":["12@0:2:1"],"widgetCells":["12@0:0"]"""))))
+    }
 }

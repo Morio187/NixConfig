@@ -12,6 +12,20 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.animation.core.EaseInOutSine
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
@@ -96,4 +110,24 @@ internal suspend fun holidays(js: CatJs, doc: String?, day: java.time.LocalDate 
     val birthday = doc?.let { org.json.JSONObject(it).optJSONObject("fields")?.optJSONObject("club.json:birthday")?.optString("v") } ?: ""
     val ids = org.json.JSONArray(js.call("(function (y, m, d, b) { return JSON.stringify(S.holidaysOn(new Date(y, m, d), b)); })", day.year, day.monthValue - 1, day.dayOfMonth, birthday))
     return (0 until ids.length()).mapNotNull { hung(ids.getString(it), day.plusDays(7).year) }
+}
+
+/** The day's garland strung behind the dock cat, in its canvas's empty top: at a little over half the window's size, so
+ * it never hides the face or a hat and nothing on home moves. [sway] 0 holds it still. */
+internal fun DrawScope.dockGarland(g: Hung, sway: Float) {
+    val k = 0.55f
+    scale(k, k, Offset(size.width * 0.1f, 0f)) { garland(g, Rect(size.width * 0.1f, 0f, size.width * 0.1f + size.width * 0.85f / k, 0f), sway) }
+}
+
+/** The dock cat's garland for today, or null: the first of the day's (one string is all its size holds), swaying unless
+ * Less motion holds it still. Read in the draw phase, so a sway redraws without recomposing home. */
+@Composable
+internal fun rememberDockGarland(): (DrawScope.() -> Unit)? {
+    val ctx = LocalContext.current
+    var hung by remember { mutableStateOf<Hung?>(null) }
+    LaunchedEffect(Sync.saved.intValue) { CatJs.awaitOpen(ctx)?.let { hung = holidays(it, Sync.doc(ctx)).firstOrNull() } }
+    val g = hung ?: return null
+    val sway = if (Calm.still(ctx)) null else rememberInfiniteTransition(label = "dock garland")
+        .animateFloat(-1f, 1f, infiniteRepeatable(tween(2600, easing = EaseInOutSine), RepeatMode.Reverse), label = "sway")
+    return { dockGarland(g, sway?.value ?: 0f) }
 }

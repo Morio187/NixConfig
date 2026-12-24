@@ -143,6 +143,9 @@
     <string name="w_act_taller">Höher</string>
     <string name="w_act_shorter">Niedriger</string>
     <string name="w_act_move_page">Auf Seite %1$d verschieben</string>
+    <string name="w_act_row">Reihe %1$d</string>
+    <string name="w_act_column">Spalte %1$d</string>
+    <string name="w_widget_next">Ein Widget ist auf die nächste Seite gerückt</string>
     <string name="w_act_move_new">Auf eine neue Seite verschieben</string>
     <string name="w_act_dock">Zum Dock hinzufügen</string>
     <string name="w_act_clear">Löschen</string>

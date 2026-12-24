@@ -10,17 +10,36 @@ import org.junit.Test
 class CatGeometryTest {
     private val fx = JSONObject(javaClass.classLoader!!.getResource("geometry.json").readText())
 
-    private fun same(js: String, kt: String, what: String) {
+    private fun same(js: String, kt: String, what: String, tol: Double = 1e-9) {
         val tok = Regex("[A-Za-z]|-?\\d*\\.?\\d+(?:e-?\\d+)?")
         val a = tok.findAll(js).map { it.value }.toList()
         val b = tok.findAll(kt).map { it.value }.toList()
         assertEquals("$what: token count\n$js\n$kt", a.size, b.size)
         a.zip(b).forEach { (x, y) ->
             if (x[0].isLetter() || y[0].isLetter()) assertEquals(what, x, y)
-            else assertEquals(what, x.toDouble(), y.toDouble(), 1e-9)
+            else assertEquals(what, x.toDouble(), y.toDouble(), tol)
         }
     }
     private fun args(o: JSONObject): JSONArray = o.getJSONArray("args")
+
+    // the body's paths round to 0.01 (CatMoves n2): a last-bit difference in sin or hypot may tip one the other way
+    private val body = 0.0101
+    private fun trunkOf(a: JSONArray) = CatGeometry.trunk(a.getDouble(0), a.getDouble(1), a.getDouble(2), a.getDouble(3), a.getDouble(4), a.getDouble(5), a.getDouble(6), a.getDouble(7), a.getDouble(8))
+    private fun near(js: Double, kt: Double, what: String) = assertEquals(what, js, kt, 1e-9)
+    private fun pts(js: JSONArray, kt: List<DoubleArray>, what: String) {
+        assertEquals("$what: points", js.length(), kt.size)
+        for (i in 0 until js.length()) { val p = js.getJSONArray(i); near(p.getDouble(0), kt[i][0], what); near(p.getDouble(1), kt[i][1], what) }
+    }
+    private fun joints(js: JSONArray, kt: CatGeometry.Joints, what: String) {
+        for (i in 0 until 4) { val p = js.getJSONArray(i); near(p.getDouble(0), kt.p[i][0], "$what j$i"); near(p.getDouble(1), kt.p[i][1], "$what j$i") }
+        near(js.getDouble(4), kt.a, "$what tilt")
+    }
+    private fun leg(js: JSONObject, kt: CatGeometry.Leg, what: String) {
+        same(js.getString("upper"), kt.upper, "$what upper", body); same(js.getString("rim"), kt.rim, "$what rim", body)
+        same(js.getString("lower"), kt.lower, "$what lower", body); same(js.getString("edges"), kt.edges, "$what edges", body)
+        same(js.getString("paw"), kt.paw, "$what paw", body)
+    }
+    private fun gait(o: JSONObject) = CatGeometry.Gait(o.getDouble("phase"), o.getDouble("gait"), o.getDouble("gaitLen"), o.getDouble("stride"), o.getBoolean("gallop"), o.getInt("dir"), o.getDouble("amp"))
 
     @Test fun ell() = fx.getJSONArray("ell").let { a ->
         for (i in 0 until a.length()) { val o = a.getJSONObject(i); val g = args(o)
@@ -39,5 +58,65 @@ class CatGeometryTest {
             val kt = CatGeometry.eyeLayers(g.getString(0), g.getDouble(1), g.getDouble(2))
             same(js.getString("line"), kt.line, "eyes line $g"); same(js.getString("iris"), kt.iris, "eyes iris $g")
             same(js.getString("pupil"), kt.pupil, "eyes pupil $g"); same(js.getString("shine"), kt.shine, "eyes shine $g") }
+    }
+
+    @Test fun trunk() = fx.getJSONArray("trunk").let { a ->
+        for (i in 0 until a.length()) { val o = a.getJSONObject(i); val c = trunkOf(args(o)); val js = o.getJSONObject("out"); val what = "trunk ${o.getString("name")}"
+            pts(js.getJSONArray("t"), c.t, "$what t"); pts(js.getJSONArray("b"), c.b, "$what b")
+            for ((k, v) in listOf("sf" to c.sf, "sh" to c.sh, "sit" to c.sit, "floor" to c.floor, "ring" to c.ring, "side" to c.side)) near(js.getDouble(k), v, "$what $k")
+            pts(JSONArray().put(js.getJSONArray("shoulder")).put(js.getJSONArray("hip")).put(o.getJSONArray("headAt")), listOf(c.shoulder, c.hip, CatGeometry.headAt(c)), "$what shoulder, hip, head")
+            same(o.getString("trunkD"), CatGeometry.trunkD(c, doubleArrayOf(3.2, 5.1), doubleArrayOf(5.8, 13.4)), "$what trunkD", body)
+            val b = o.getJSONArray("bands")
+            for (k in 0 until b.length()) { val e = b.getJSONObject(k); val g = args(e)
+                same(e.getString("out"), CatGeometry.bandD(c, g.getDouble(0), g.getDouble(1), g.getDouble(2), g.getDouble(3)), "$what band $k", body) } }
+    }
+    @Test fun legs() = fx.getJSONArray("legs").let { a ->
+        val marks = fx.getJSONArray("legMarkDs")
+        for (n in 0 until a.length()) { val o = a.getJSONObject(n); val c = trunkOf(args(o)); val i = o.getInt("i"); val what = "leg $i ${args(o)} ${o.getJSONObject("w")}"
+            val j = CatGeometry.legJ(c, i, gait(o.getJSONObject("w")), o.getDouble("feet"), o.getDouble("lift"))
+            joints(o.getJSONArray("j"), j, what)
+            leg(o.getJSONObject("d"), CatGeometry.legD(c, i, j), what)
+            same(o.getString("toes"), CatGeometry.toesD(j.p[3], j.a), "$what toes", body)
+            val m = o.getJSONArray("marks")
+            for (k in 0 until m.length()) { val mk = marks.getJSONObject(k)
+                same(m.getString(k), CatGeometry.legMarkD(c, i, j, mk.getString("d"), mk.getBoolean("up")), "$what mark $k", body) } }
+    }
+    @Test fun raised() = fx.getJSONArray("raised").let { a ->
+        for (n in 0 until a.length()) { val o = a.getJSONObject(n); val c = trunkOf(args(o)); val p = o.getJSONArray("paw"); val what = "raised ${args(o)} $p"
+            val j = CatGeometry.raisedJ(c, p.getDouble(0), p.getDouble(1), p.getDouble(2), p.getDouble(3))
+            joints(o.getJSONArray("j"), j, what)
+            leg(o.getJSONObject("d"), CatGeometry.legD(c, 2, j), what)
+            same(o.getString("pads"), CatGeometry.padsD(j.p[2], j.p[3], 0.8), "$what pads", body) }
+    }
+    @Test fun scratch() = fx.getJSONArray("scratch").let { a ->
+        val still = CatGeometry.Gait(0.0, 0.0, 7.0, 0.0, false, 0, 1.0)
+        for (n in 0 until a.length()) { val o = a.getJSONObject(n); val c = trunkOf(args(o)); val what = "scratch ${args(o)} ${o.getDouble("k")}"
+            val j = CatGeometry.scratchJ(CatGeometry.legJ(c, 3, still, 0.0, 0.0), doubleArrayOf(3.4, 6.2), o.getDouble("k"))
+            joints(o.getJSONArray("j"), j, what)
+            leg(o.getJSONObject("d"), CatGeometry.legD(c, 3, j), what) }
+    }
+    @Test fun tails() = fx.getJSONArray("tails").let { a ->
+        for (n in 0 until a.length()) { val o = a.getJSONObject(n); val c = trunkOf(args(o)); val kind = o.getString("kind")
+            val what = "tail $kind ${args(o)} ${o.getDouble("up")} ${o.getDouble("swing")} ${o.getDouble("flick")}"
+            val p = CatGeometry.tailP(c, kind, o.getDouble("up"), o.getDouble("swing"), o.getDouble("flick"))
+            pts(o.getJSONArray("p"), p, what)
+            val js = o.getJSONObject("d"); val kt = CatGeometry.tailD(p, 2.6)
+            same(js.getString("d"), kt.d, "$what d", body); same(js.getString("front"), kt.front, "$what front", body)
+            same(js.getString("rings"), kt.rings, "$what rings", body); same(js.getString("tip"), kt.tip, "$what tip", body) }
+    }
+    @Test fun marks() {
+        val list = fx.getJSONArray("bodyMarks"); val under = fx.getJSONArray("underHaunch"); val a = fx.getJSONArray("marks")
+        for (k in 0 until list.length()) assertEquals("underHaunch $k", under.getBoolean(k), CatGeometry.underHaunch(list.getJSONObject(k).getString("d")))
+        for (n in 0 until a.length()) { val o = a.getJSONObject(n); val c = trunkOf(args(o)); val out = o.getJSONArray("out")
+            for (k in 0 until list.length()) { val m = list.getJSONObject(k)
+                same(out.getString(k), CatGeometry.markD(m.getString("d"), c, m.getDouble("w"), m.getBoolean("uv")), "mark $k ${args(o)}", body) } }
+    }
+    @Test fun yaw() = fx.getJSONArray("yaw").let { a ->
+        for (i in 0 until a.length()) { val o = a.getJSONObject(i); val g = args(o)
+            same(o.getString("out"), CatGeometry.yawD(g.getString(0), g.getDouble(1)), "yaw $g", body) }
+    }
+    @Test fun ears() = fx.getJSONArray("ears").let { a ->
+        for (i in 0 until a.length()) { val o = a.getJSONObject(i)
+            same(o.getString("out"), CatGeometry.earD(args(o).getString(0)), "ear ${args(o)}") }
     }
 }

@@ -34,17 +34,24 @@ function catPick(ctxJson, recentJson, lookMovesJson, room, inPlace) { // inPlace
         : (Math.random() < 0.6 ? M.big : M.moves).filter(m => fresh(m) && (!m.when || m.when(ctx)));
     if (!pool.length) pool = M.moves.filter(m => fresh(m) && (!m.when || m.when(ctx))); // the big ones all roam
     var m = pool[Math.floor(Math.random() * pool.length)];
-    return JSON.stringify({ n: m.n, s: stepsOf(m, room) });
+    return JSON.stringify({ n: m.n, s: stepsOf(m, room), lies: !!m.lies }); // lies: done lying where it is, so it stays curled
 }
 function catSpecial(name, room) {
     var m = M.special[name];
-    return JSON.stringify({ n: m.n ?? name, s: stepsOf(m, room) });
+    return JSON.stringify({ n: m.n ?? name, s: stepsOf(m, room), lies: !!m.lies });
 }
 function catGo(from, to, pace) {
     return JSON.stringify(M.go(from, to, pace));
 }
 function catRest() {
     return JSON.stringify(M.rest);
+}
+// the live cat asleep for a look (CafeCat.asleep): curled, its head as low as what it wears lets it; and the step that uncurls it
+function catAsleep(lookJson) {
+    return JSON.stringify(M.asleepFor(JSON.parse(lookJson).marks));
+}
+function catWake() {
+    return JSON.stringify(M.wake);
 }
 function catProp(kind) {
     return JSON.stringify(M.propLayers(kind));

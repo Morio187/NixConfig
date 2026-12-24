@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.graphics.drawable.toBitmap
+import androidx.core.view.drawToBitmap
 
 // Widgets on home: an AppWidgetHost that listens while home is started (HomeActivity), the ids kept in prefs. Adding
 // one goes through Android's own steps: the bind confirmation the first time a provider is used, then its configure
@@ -65,8 +66,11 @@ object Widgets {
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
     // "id@page:w:h", page an app page (0 = home's second page), w and h in grid cells; a bare id (older) sits on page 0
     // at its provider's own size (w = 0: worked out when it is first drawn)
-    data class Spec(val id: Int, val page: Int = 0, val w: Int = 0, val h: Int = 0) {
+    // x, y: its top-left cell on the page, kept apart in "widgetCells" ("id@x:y"), since a layout file checks this entry
+    // whole (LayoutFile); -1 = not placed yet: home settles it into the first free block (Grid.spot)
+    data class Spec(val id: Int, val page: Int = 0, val w: Int = 0, val h: Int = 0, val x: Int = -1, val y: Int = -1) {
         fun entry() = "$id@$page:$w:$h"
+        fun cellEntry() = "$id@$x:$y"
         companion object { fun of(s: String): Spec? {
             val (id, rest) = s.split("@").let { it[0].toIntOrNull() to it.getOrNull(1) }
             if (id == null) return null
@@ -74,8 +78,20 @@ object Widgets {
             return Spec(id, n.getOrElse(0) { 0 }, n.getOrElse(1) { 0 }, n.getOrElse(2) { 0 })
         } }
     }
-    fun specs(ctx: Context): List<Spec> = prefs(ctx).getString("widgets", "")!!.split(",").mapNotNull { Spec.of(it) }
-    fun save(ctx: Context, specs: List<Spec>) = prefs(ctx).edit().putString("widgets", specs.joinToString(",") { it.entry() }).apply()
+    fun specs(ctx: Context): List<Spec> = merged(prefs(ctx).getString("widgets", "")!!, prefs(ctx).getString("widgetCells", "")!!)
+    fun save(ctx: Context, specs: List<Spec>) = put(prefs(ctx).edit(), specs).apply()
+    // both keys in one edit (a settle also puts the pages in the same one)
+    fun put(e: android.content.SharedPreferences.Editor, specs: List<Spec>): android.content.SharedPreferences.Editor =
+        e.putString("widgets", specs.joinToString(",") { it.entry() }).putString("widgetCells", specs.filter { it.x >= 0 && it.y >= 0 }.joinToString(",") { it.cellEntry() })
+    // the widgets with their cells: one without a valid cell entry stays unplaced (-1), nothing is dropped
+    internal fun merged(widgets: String, cells: String): List<Spec> {
+        val at = cells.split(",").mapNotNull { c ->
+            val (id, xy) = c.split("@").takeIf { it.size == 2 } ?: return@mapNotNull null
+            val n = xy.split(":").map { it.toIntOrNull() ?: return@mapNotNull null }
+            if (n.size != 2 || n.any { it < 0 }) null else (id.toIntOrNull() ?: return@mapNotNull null) to (n[0] to n[1])
+        }.toMap()
+        return widgets.split(",").mapNotNull { Spec.of(it) }.map { s -> at[s.id]?.let { (x, y) -> s.copy(x = x, y = y) } ?: s }
+    }
     // a new widget: dropped somewhere (a drop target, see place), else last on the page
     fun add(ctx: Context, id: Int, page: Int, at: String? = null) { if (at == null || !place(ctx, Spec(id, page), at)) save(ctx, specs(ctx) + Spec(id, page)) }
     // a widget onto a drop target: an app page's grid ("cell:<page>:<i>", or the page itself, "page:<page>") puts it last among that page's widgets, another
@@ -98,6 +114,11 @@ object Widgets {
         packages.indices.filter { packages[it] in from }.groupBy { packages[it] }.values.flatMap { it.take(2) }.sorted().take(6)
     // a widget another app pinned (ConfirmWidgetPin): home reads its widgets again
     val added = androidx.compose.runtime.mutableIntStateOf(0)
+    // a widget being carried: how home draws it under the finger (a snapshot of its view; the picker's preview for a new
+    // one) and its size in cells, which also sizes the block lit where it would land
+    class Carried(val image: androidx.compose.ui.graphics.ImageBitmap?, val w: Int, val h: Int)
+    var carried by mutableStateOf<Carried?>(null)
+    var cellDp: Pair<Float, Float>? = null // home's cell in dp (its first app page): the picker's widgets take their size at it
 
     // the look as Android 12's dynamic colour resources, for widgets drawn in the system's colours (Google's, and most
     // new ones): five tonal ramps, white (0) to black (1000), each in its base colour's hue
@@ -198,7 +219,9 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
                         ch.consume() // the widget's view gets a cancel: the hold is home's now
                         if (!ch.pressed) break
                         if (!carrying && !HomePrefs.locked(ctx) && (ch.position - down.position).getDistance() > viewConfiguration.touchSlop) {
-                            carrying = true; onEdit(false); drag.start("widget:${spec.id}", "page", toWindow(ch.position))
+                            carrying = true; onEdit(false)
+                            Widgets.carried = Widgets.Carried(view[0]?.takeIf { it.width > 0 && it.height > 0 }?.let { v -> runCatching { v.drawToBitmap().asImageBitmap() }.getOrNull() }, w, h)
+                            drag.start("widget:${spec.id}", "page", toWindow(ch.position), down.position + androidx.compose.ui.geometry.Offset(4.dp.toPx(), 4.dp.toPx())) // where in its cells (inside its 4 dp inset): the cell taken lands under the finger
                         }
                         if (carrying) drag.move(toWindow(ch.position))
                     }
@@ -233,7 +256,9 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
                         var from = w to h
                         detectDragGestures(
                             onDragStart = { start = at[0] + it; from = live },
-                            onDragEnd = { onResize(spec.copy(w = live.first, h = live.second)) },
+                            onDragEnd = { // the left and top handles move that edge: the other one stays where it was
+                                onResize(spec.copy(w = live.first, h = live.second, x = if (dx < 0) maxOf(0, spec.x - (live.first - w)) else spec.x,
+                                    y = if (dy < 0) maxOf(0, spec.y - (live.second - h)) else spec.y)) },
                         ) { ch, _ ->
                             ch.consume()
                             val moved = at[0] + ch.position - start
@@ -321,7 +346,10 @@ fun WidgetPicker(look: Look, p: Palette, drag: DragState, close: (Int?, String?)
                     onDragStart = { lifted = false; Haptics.play(haptics, androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress, "hold") },
                     onDrag = { ch, _ ->
                         ch.consume()
-                        if (!lifted) { lifted = true; keyboard?.hide(); focus.clearFocus(); drag.start("widget:new", "picker", origin[0] + ch.position) } // the keyboard would cover home
+                        if (!lifted) { lifted = true; keyboard?.hide(); focus.clearFocus()
+                            val c = Widgets.cellDp?.let { (cw, chh) -> Widgets.cells(info, ctx.resources.displayMetrics.density, cw, chh, ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getInt("columns", 4)) }
+                            Widgets.carried = Widgets.Carried(preview, c?.get(0) ?: 2, c?.get(1) ?: 2)
+                            drag.start("widget:new", "picker", origin[0] + ch.position) } // the keyboard would cover home
                         drag.move(origin[0] + ch.position)
                     },
                     onDragEnd = { if (lifted) drag.end()?.second?.takeIf { it.startsWith("cell:") || it.startsWith("page:") || it.startsWith("widget:") }?.let { pick(info, it) } },

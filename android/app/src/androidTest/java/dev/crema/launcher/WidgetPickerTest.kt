@@ -100,7 +100,13 @@ class WidgetPickerTest {
         rule.waitUntil(5000) { !keyboard() }; rule.mainClock.advanceTimeBy(500); rule.waitForIdle()
         val row = node("widget-pick-$testWidget").fetchSemanticsNode().boundsInRoot
         val to = node("home").fetchSemanticsNode().boundsInRoot.center - row.topLeft
-        node("widget-pick-$testWidget").performTouchInput { val from = currentPosition()!!; for (i in 1..12) moveTo(from + (to - from) * (i / 12f)); up() }
+        node("widget-pick-$testWidget").performTouchInput { val from = currentPosition()!!; for (i in 1..12) moveTo(from + (to - from) * (i / 12f)) }
+        rule.waitForIdle()
+        // a proof picture mid-carry: the provider's preview at its size, and the block it would take lit
+        androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+            .takeScreenshot(java.io.File(ctx.filesDir, "shots/widget-picker-carry.png").apply { parentFile!!.mkdirs() })
+        node("carried-widget").assertExists()
+        node("widget-pick-$testWidget").performTouchInput { up() }
         rule.waitUntil(5000) { Widgets.specs(ctx).isNotEmpty() }
         val spec = Widgets.specs(ctx).single()
         assertEquals("dropped on the first app page", 0, spec.page)
