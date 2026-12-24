@@ -103,6 +103,11 @@ class OrderTicketsTest {
             rule.onNodeWithTag("ticket-reply", true).performTextInput("On my way")
             stub("Send").performClick()
             rule.waitUntil(3000) { heard("reply-1:On my way") }
+            // the chat's next message comes under the same id: its Reply stub is back (it stayed torn before)
+            val replyStub = { rule.onAllNodes(hasText("Reply") and hasTestTag("ticket-stub"), true).fetchSemanticsNodes().isNotEmpty() }
+            rule.waitUntil(3000) { !replyStub() }
+            Thread.sleep(20); post(1, "Flat white ready", actions = true)
+            rule.waitUntil(5000) { replyStub() }
             // × clears one, a swipe another
             rule.onNode(hasTestTag("ticket-clear") and hasAnyAncestor(hasTestTag("ticket") and androidx.compose.ui.test.hasAnyDescendant(hasText("Flat white ready"))), true).performScrollTo().performClick()
             rule.waitUntil(5000) { !live(1) && !shown("Flat white ready") }

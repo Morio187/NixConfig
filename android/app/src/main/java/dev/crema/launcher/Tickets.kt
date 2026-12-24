@@ -27,8 +27,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -162,7 +164,8 @@ private fun Slip(look: Look, p: Palette, s: Tickets.Slip, opened: () -> Unit) {
     val scope = rememberCoroutineScope()
     val dx = remember { Animatable(0f) }
     var w by remember { mutableStateOf(1f) }
-    var torn by remember { mutableStateOf(emptySet<Int>()) } // stubs already torn off
+    // stubs already torn off, of this post: a chat app posts its next message under the same key, and its stubs come back
+    var torn by remember(s.time) { mutableStateOf(emptySet<Int>()) }
     var replying by remember { mutableStateOf(false) }
     var reply by remember { mutableStateOf("") }
     val paper = if (p === look.espresso) p.raised else p["foam"] // NotifRow.qml: foam paper by day, raised by night
@@ -188,8 +191,9 @@ private fun Slip(look: Look, p: Palette, s: Tickets.Slip, opened: () -> Unit) {
                 if (s.text.isNotBlank()) Text(s.text, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text("${s.app} · $time", color = p.inkFaint, fontFamily = look.world.ui, fontSize = 11.sp)
             }
+            // the × as small as drawn, its touch the 48 dp a finger needs
             if (s.clearable) Text("×", color = p.ink, fontSize = 20.sp, modifier = Modifier.testTag("ticket-clear").semantics { contentDescription = "Clear" }
-                .clip(RoundedCornerShape(50)).clickable { Tickets.clear(s) }.padding(horizontal = 10.dp))
+                .clip(RoundedCornerShape(50)).clickable { Tickets.clear(s) }.sizeIn(minWidth = 48.dp, minHeight = 48.dp).wrapContentSize(Alignment.TopEnd).padding(horizontal = 10.dp))
         }
         fun send(a: Notification.Action, i: Int) { if (reply.isNotBlank() && Tickets.act(ctx, a, reply.trim())) { torn = torn + i; replying = false; reply = "" } }
         val stub = s.stubs.firstOrNull()
