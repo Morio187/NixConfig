@@ -152,7 +152,7 @@ fun FlapClock(look: Look, h: Dp = 52.dp) {
 }
 
 // the week and the day of the year, under the digits (the laptop's clock hover)
-internal fun weekLine(c: Calendar) = "Week ${c.get(Calendar.WEEK_OF_YEAR)} · day ${c.get(Calendar.DAY_OF_YEAR)}"
+internal fun weekLine(c: Calendar, pattern: String = "Week %1\$d · day %2\$d") = pattern.format(c.get(Calendar.WEEK_OF_YEAR), c.get(Calendar.DAY_OF_YEAR))
 
 // the forecast as a chalk slate: the next six hours (ForecastBoard.qml)
 @Composable
@@ -208,7 +208,7 @@ fun ControlCentre(look: Look, p: Palette, close: () -> Unit) {
         Brew.start(ctx, min, pomo)
     }
     fun open(i: Intent) = runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { android.util.Log.w("crema-centre", "no page for ${i.action}", it) }
-    val title = @Composable { s: String -> Text(s, color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp)) }
+    val title = @Composable { s: String -> Text(Words.of(s), color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp)) }
     Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) {
         Column(Modifier.fillMaxWidth().padding(12.dp).heightIn(max = 760.dp).background(p.surface, RoundedCornerShape(r)).verticalScroll(rememberScrollState()).padding(18.dp).testTag("centre")) {
             if (report) { BatteryReport(look, p, power) { report = false }; return@Column }
@@ -216,7 +216,7 @@ fun ControlCentre(look: Look, p: Palette, close: () -> Unit) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     FlapClock(look)
-                    Text(weekLine(Calendar.getInstance()), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                    Text(weekLine(Calendar.getInstance(), Words.of("Week %1\$d · day %2\$d")), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
                 }
                 if (power != null) Column(Modifier.testTag("mug").clip(RoundedCornerShape(r)).clickable { report = true }.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Mug(power.level, p, 44.dp, alert = power.level < 0.15f && !power.charging)
@@ -228,9 +228,9 @@ fun ControlCentre(look: Look, p: Palette, close: () -> Unit) {
             title("Gauges")
             Row(Modifier.fillMaxWidth().testTag("gauges"), horizontalArrangement = Arrangement.SpaceEvenly) {
                 val (mem, heat, disk) = gauges
-                Gauge(look, p, "Memory", mem, "${Math.round(mem * 100)}%", mem > 0.9f, Modifier.weight(1f))
-                if (heat != null) Gauge(look, p, "Heat", heat, "${Math.round(heat * 100)}%", heat >= 0.85f, Modifier.weight(1f))
-                Gauge(look, p, "Storage", disk, "${Math.round(disk * 100)}%", disk > 0.9f, Modifier.weight(1f))
+                Gauge(look, p, Words.of("Memory"), mem, "${Math.round(mem * 100)}%", mem > 0.9f, Modifier.weight(1f))
+                if (heat != null) Gauge(look, p, Words.of("Heat"), heat, "${Math.round(heat * 100)}%", heat >= 0.85f, Modifier.weight(1f))
+                Gauge(look, p, Words.of("Storage"), disk, "${Math.round(disk * 100)}%", disk > 0.9f, Modifier.weight(1f))
             }
             Box(Modifier.fillMaxWidth().height(3.dp).background(p["brass"], RoundedCornerShape(2.dp)))
             // the bar cup: a brew drains it; a tap on a time starts one
@@ -241,11 +241,11 @@ fun ControlCentre(look: Look, p: Palette, close: () -> Unit) {
                 if (brew.running(now)) {
                     Column(Modifier.weight(1f)) {
                         Text(clock(brew.left(now)), color = p.ink, fontFamily = look.world.display, fontSize = 24.sp, modifier = Modifier.testTag("brew-left"))
-                        Text(if (!brew.pomodoro) "${brew.minutes}-minute brew" else if (brew.resting) "Pomodoro · break" else "Pomodoro · work", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+                        Text(if (!brew.pomodoro) Words.of("%1\$d-minute brew").format(brew.minutes) else Words.of(if (brew.resting) "Pomodoro · break" else "Pomodoro · work"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
                     }
-                    Chip(look, p, "Stop", "brew-stop") { Brew.stop(ctx) }
+                    Chip(look, p, Words.of("Stop"), "brew-stop") { Brew.stop(ctx) }
                 } else FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { // wraps with large text
-                    for (m in listOf(5, 25, 50)) Chip(look, p, "$m min", "brew-$m") { brewFor(m) }
+                    for (m in listOf(5, 25, 50)) Chip(look, p, Words.of("%1\$d min").format(m), "brew-$m") { brewFor(m) }
                     Chip(look, p, "Pomodoro", "brew-pomodoro") { brewFor(25, pomo = true) }
                 }
             }
@@ -272,14 +272,14 @@ private fun MediaBoard(look: Look, p: Palette) {
     val ctx = LocalContext.current
     val m = Media.now
     if (!Media.allowed(ctx)) {
-        Text("Allow notification access to see what is playing", color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
+        Text(Words.of("Allow notification access to see what is playing"), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
             modifier = Modifier.testTag("media-allow").fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(p.raised).clickable {
                 runCatching { ctx.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     .putExtra(android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, android.content.ComponentName(ctx, Dots::class.java).flattenToString())) }
             }.padding(14.dp))
         return
     }
-    if (m == null) { Text("Nothing playing", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.testTag("media-none")); return }
+    if (m == null) { Text(Words.of("Nothing playing"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.testTag("media-none")); return }
     val t by produceState(android.os.SystemClock.elapsedRealtime(), m) { while (true) { value = android.os.SystemClock.elapsedRealtime(); delay(500) } }
     val controls = m.controller.transportControls
     Column(Modifier.fillMaxWidth().testTag("media").background(slate, RoundedCornerShape((8 * look.world.round).dp)).padding(12.dp)) {
@@ -301,7 +301,7 @@ private fun MediaBoard(look: Look, p: Palette) {
             for ((glyph, tag, act) in listOf(Triple(R.drawable.crema_media_prev, "media-prev") { controls.skipToPrevious() },
                 Triple(if (m.playing) R.drawable.crema_media_pause else R.drawable.crema_media_play, "media-play") { if (m.playing) controls.pause() else controls.play() },
                 Triple(R.drawable.crema_media_next, "media-next") { controls.skipToNext() }))
-                Image(painterResource(glyph), when (tag) { "media-prev" -> "Previous"; "media-next" -> "Next"; else -> if (m.playing) "Pause" else "Play" },
+                Image(painterResource(glyph), Words.of(when (tag) { "media-prev" -> "Previous"; "media-next" -> "Next"; else -> if (m.playing) "Pause" else "Play" }),
                     Modifier.testTag(tag).clip(RoundedCornerShape(20.dp)).clickable { runCatching { act() } }.padding(horizontal = 16.dp, vertical = 6.dp).size(28.dp),
                     colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(chalk))
         }
@@ -318,7 +318,7 @@ private fun Volume(look: Look, p: Palette) {
         val max = audio.getStreamMaxVolume(stream).coerceAtLeast(1)
         val v = remember(turn) { audio.getStreamVolume(stream) }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(name, color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.width(64.dp))
+            Text(Words.of(name), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.width(64.dp))
             Slider(v.toFloat(), { n -> runCatching { audio.setStreamVolume(stream, Math.round(n), 0) }; turn++ }, valueRange = 0f..max.toFloat(), steps = (max - 1).coerceAtLeast(0),
                 modifier = Modifier.weight(1f).testTag("volume-${name.lowercase()}"), colors = SliderDefaults.colors(thumbColor = p.accent, activeTrackColor = p.accent, inactiveTrackColor = p.sunken))
         }
@@ -354,12 +354,13 @@ private fun Toggles(look: Look, p: Palette, open: (Intent) -> Unit) {
         Triple("Battery saver", null) { open(Intent(android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS)) },
         Triple("Do not disturb", null) { open(Intent(android.provider.Settings.ACTION_ZEN_MODE_PRIORITY_SETTINGS)) },
     )
+    val onWord = Words.of("On"); val offWord = Words.of("Off")
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (row in items.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for ((name, on, act) in row) Text(name + if (on == null) "  ›" else "", color = if (on == true) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
+            for ((name, on, act) in row) Text(Words.of(name) + if (on == null) "  ›" else "", color = if (on == true) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
                 modifier = Modifier.weight(1f).testTag("toggle-${name.lowercase().replace(' ', '-')}").heightIn(min = 48.dp).clip(RoundedCornerShape((12 * look.world.round).dp))
                     .background(if (on == true) p.accent else p.raised).clickable(onClick = act).wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 14.dp)
-                    .semantics { if (on != null) stateDescription = if (on) "On" else "Off" })
+                    .semantics { if (on != null) stateDescription = if (on) onWord else offWord })
             if (row.size == 1) Spacer(Modifier.weight(1f))
         }
     }
@@ -371,12 +372,12 @@ private fun Toggles(look: Look, p: Palette, open: (Intent) -> Unit) {
 private fun BatteryReport(look: Look, p: Palette, power: PowerNow?, back: () -> Unit) {
     val ctx = LocalContext.current
     androidx.activity.compose.BackHandler { back() }
-    Text("‹  Control centre", color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.testTag("report-back").clickable(onClick = back).padding(vertical = 8.dp))
-    Text("Coffee level", color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(top = 8.dp))
-    if (power == null) { Text("The battery doesn't say", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp); return }
+    Text(Words.of("‹  Control centre"), color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.testTag("report-back").clickable(onClick = back).padding(vertical = 8.dp))
+    Text(Words.of("Coffee level"), color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(top = 8.dp))
+    if (power == null) { Text(Words.of("The battery doesn't say"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp); return }
     val full = remember { Power.toFull(ctx) }
     Text("${Math.round(power.level * 100)}%", color = p.ink, fontFamily = look.world.display, fontSize = 40.sp, modifier = Modifier.testTag("report-level"))
-    Text(when { power.level >= 1f && power.plugged -> "Full"; power.charging -> full?.let { "${mins(it / 1000)} to full" } ?: "Charging"; else -> "On battery" },
+    Text(when { power.level >= 1f && power.plugged -> Words.of("Full"); power.charging -> full?.let { Words.of("%1\$s to full").format(mins(it / 1000)) } ?: "Charging"; else -> Words.of("On battery") },
         color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
     val now = System.currentTimeMillis() / 1000
     val pts = remember { Power.history(ctx).filter { it.first > now - 86400 } + Triple(now, Math.round(power.level * 100), power.charging) }
@@ -391,7 +392,7 @@ private fun BatteryReport(look: Look, p: Palette, power: PowerNow?, back: () -> 
         drawPath(fill, liquid.copy(alpha = 0.55f)); drawPath(line, liquid, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         pts.zipWithNext().filter { it.first.third }.forEach { (a, b) -> drawRect(accent, Offset(x(a.first), size.height - 4.dp.toPx()), Size((x(b.first) - x(a.first)).coerceAtLeast(2f), 4.dp.toPx())) }
     }
-    Text("The last 24 hours, while crema ran; the charger along the foot", color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp)
+    Text(Words.of("The last 24 hours, while crema ran; the charger along the foot"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp)
     val rows = listOfNotNull(
         "Health" to Power.healthWord(power.health),
         if (power.cycles >= 0) "Charge cycles" to "${power.cycles}" else null,
@@ -401,8 +402,8 @@ private fun BatteryReport(look: Look, p: Palette, power: PowerNow?, back: () -> 
     )
     Spacer(Modifier.height(12.dp))
     for ((k, v) in rows) Row(Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("report-$k")) {
-        Text(k, color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.weight(1f))
-        Text(v, color = p.ink, fontFamily = look.world.display, fontSize = 15.sp)
+        Text(Words.of(k), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.weight(1f))
+        Text(Words.of(v), color = p.ink, fontFamily = look.world.display, fontSize = 15.sp) // the health's word; numbers pass as they are
     }
 }
 

@@ -168,11 +168,11 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
             // TalkBack: what the frame's handles and a carry do, as actions: a cell wider or narrower, taller or shorter
             // within what the widget allows, another page (Moves.kt), Remove
             .semantics { customActions = buildList {
-                fun size(label: String, nw: Int, nh: Int, ok: Boolean) { if (ok) add(androidx.compose.ui.semantics.CustomAccessibilityAction(label) { onResize(spec.copy(w = nw, h = nh)); true }) }
+                fun size(label: String, nw: Int, nh: Int, ok: Boolean) { if (ok) add(androidx.compose.ui.semantics.CustomAccessibilityAction(Words.of(ctx, label)) { onResize(spec.copy(w = nw, h = nh)); true }) }
                 size("Wider", w + 1, h, canW && w < columns); size("Narrower", w - 1, h, canW && w > c[2])
                 size("Taller", w, h + 1, canH && h < 6); size("Shorter", w, h - 1, canH && h > c[3])
                 moves.forEach { (l, act) -> add(androidx.compose.ui.semantics.CustomAccessibilityAction(l) { act(); true }) }
-                add(androidx.compose.ui.semantics.CustomAccessibilityAction("Remove") { onRemove(); true })
+                add(androidx.compose.ui.semantics.CustomAccessibilityAction(Words.of(ctx, "Remove")) { onRemove(); true })
             } }
             .onGloballyPositioned { origin[0] = it.positionInWindow(); toWindow.at = it }
             // a keyboard: Enter goes into the widget's own views, Menu frames it as a hold does (Keys.kt)

@@ -658,7 +658,7 @@ fun Home(apps: LauncherApps) {
                 // TalkBack's moves: each a drop onto a place a carry could reach (Moves.kt)
                 val moves = remember(e, source, appPages, pins.size, dockApps.size) {
                     val dockRoom = dockApps.size.takeIf { it < 5 && f == null && Shortcuts.of(e) == null }
-                    Moves.of(source, appPages.size, { n -> appPages[n].count { it == "~" || Folder.of(it) != null || app(it) != null || it in shortcuts } }, dockRoom, pins.size)
+                    Moves.of(source, appPages.size, { n -> appPages[n].count { it == "~" || Folder.of(it) != null || app(it) != null || it in shortcuts } }, dockRoom, pins.size, ctx)
                         .map { (l, t) -> l to { drag.onDrop(source, e, t) } }
                 }
                 Box(Modifier.graphicsLayer { translationX = glide.value.x; translationY = glide.value.y }.testTag(target).onGloballyPositioned {
@@ -722,7 +722,7 @@ fun Home(apps: LauncherApps) {
                                     androidx.compose.runtime.DisposableEffect(t) { onDispose { drag.targets.remove(t) } }
                                     Column(Modifier.onGloballyPositioned { drag.targets[t] = it.boundsInWindow() }) {
                                         WidgetView(spec, columns, cellW, 98.dp, look, pal(3), radius, editingWidget == spec.id, drag,
-                                            moves = Moves.ofWidget(spec.page, appPages.size).map { (l, t) -> l to { Widgets.place(ctx, spec, t); widgets = Widgets.specs(ctx) } },
+                                            moves = Moves.ofWidget(spec.page, appPages.size, ctx).map { (l, t) -> l to { Widgets.place(ctx, spec, t); widgets = Widgets.specs(ctx) } },
                                             onEdit = { on -> editingWidget = if (on) spec.id else null },
                                             onResize = { Widgets.update(ctx, it); widgets = Widgets.specs(ctx) },
                                             onRemove = { Undo.removing(ctx, spec.id) { Widgets.save(ctx, Widgets.specs(ctx).filter { it.id != spec.id }) }; widgets = Widgets.specs(ctx); editingWidget = null })

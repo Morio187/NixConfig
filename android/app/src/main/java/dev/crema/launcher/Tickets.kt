@@ -178,7 +178,7 @@ private fun Slip(look: Look, p: Palette, s: Tickets.Slip, opened: () -> Unit) {
             onDragStopped = { if (kotlin.math.abs(dx.value) > w * 0.4f) Tickets.clear(s) else dx.animateTo(0f) }) else Modifier)
         .background(paper, r).border(1.dp, p["brass"], r)
         .semantics(mergeDescendants = false) {
-            if (s.clearable) customActions = listOf(CustomAccessibilityAction("Clear") { Tickets.clear(s); true })
+            if (s.clearable) customActions = listOf(CustomAccessibilityAction(Words.of(ctx, "Clear")) { Tickets.clear(s); true })
         }) {
         Row(Modifier.clickable { Tickets.open(ctx, s); opened() }.padding(start = 7.dp, top = 6.dp, bottom = 8.dp)) {
             // the punched hole with the rod through it
@@ -192,7 +192,7 @@ private fun Slip(look: Look, p: Palette, s: Tickets.Slip, opened: () -> Unit) {
                 Text("${s.app} · $time", color = p.inkFaint, fontFamily = look.world.ui, fontSize = 11.sp)
             }
             // the × as small as drawn, its touch the 48 dp a finger needs
-            if (s.clearable) Text("×", color = p.ink, fontSize = 20.sp, modifier = Modifier.testTag("ticket-clear").semantics { contentDescription = "Clear" }
+            if (s.clearable) Text("×", color = p.ink, fontSize = 20.sp, modifier = Modifier.testTag("ticket-clear").semantics { contentDescription = Words.of(ctx, "Clear") }
                 .clip(RoundedCornerShape(50)).clickable { Tickets.clear(s) }.sizeIn(minWidth = 48.dp, minHeight = 48.dp).wrapContentSize(Alignment.TopEnd).padding(horizontal = 10.dp))
         }
         fun send(a: Notification.Action, i: Int) { if (reply.isNotBlank() && Tickets.act(ctx, a, reply.trim())) { torn = torn + i; replying = false; reply = "" } }
