@@ -8,11 +8,11 @@ const P = new Function(strip(path.join(dir, "Props.js")) + "; return drawings;")
 const B = new Function(strip(path.join(dir, "Brands.js")) + "; return { logos, house, of };")();
 const H = new Function(strip(path.join(dir, "House.js")) + "; return { rule, swap, pen, drawings, of, at, stroke };")();
 const own = f => new Function(strip(path.join(dir, f)) + "; return { rule, drawings };")();
-const Nib = own("Nib.js"), Circuit = own("Circuit.js"), Pixel = own("Pixel.js");
+const Nib = own("Nib.js"), Circuit = own("Circuit.js"), Pixel = own("Pixel.js"), Maze = own("Maze.js");
 const Sk = new Function(strip(path.join(dir, "Skeleton.js")) + "; return { skeletons, has, pen };")();
-const G = new Function("P", "Nib", "Circuit", "Pixel", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf };")({ drawings: P }, Nib, Circuit, Pixel, Sk);
+const G = new Function("P", "Nib", "Circuit", "Pixel", "Maze", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf };")({ drawings: P }, Nib, Circuit, Pixel, Maze, Sk);
 const T = new Function(strip(path.join(root, "theme/Themes.js")) + "; return { worlds, props, worldOf };")();
-const sets = { nib: Nib, circuit: Circuit, handheld: Pixel }; // the looks with a set of their own
+const sets = { nib: Nib, circuit: Circuit, handheld: Pixel, maze: Maze }; // the looks with a set of their own
 
 const hex = /^#[0-9a-fA-F]{6}$/;
 // every number in a path, read as coordinates, stays on the grid (arc radii and flags too: all are small)
@@ -54,7 +54,7 @@ for (const [set, S] of Object.entries(sets)) {
         a.ok(!d.gilt || (S.rule.engine === "nib" && pathOk(d.gilt)), `${set} ${n}: only a nib engine set has gilt`);
         a.ok(!d.level || (set !== "house" && pathOk(d.level)), `${set} ${n}: level block`);
         // a sprite has its own 8 cell sprite for 16 px, every block on whole cells (3 units)
-        a.ok(set !== "handheld" || d.s && pathOk(d.s.fill) && d.s.fill.match(/\d+/g).every(v => v % 3 === 0), `${set} ${n}: 8 cell sprite`);
+        a.ok(!["handheld", "maze"].includes(set) || d.s && pathOk(d.s.fill) && d.s.fill.match(/\d+/g).every(v => v % 3 === 0), `${set} ${n}: 8 cell sprite`);
         a.deepStrictEqual(G.paintLayers(n, set), [], `${set} ${n}: no paint`);
         a.strictEqual(G.shape(set, n).style, set, `${set} ${n}: drawn in its style`);
         // two names on one drawing only where they are one thing (the same object: memory and the CPU prop)
@@ -103,7 +103,7 @@ a.ok(!G.has("", "prop_donut"), "the house look draws no props");
 a.strictEqual(G.shape("any", "wifi"), null, "Material names stay Material Symbols in the looks without a hand of their own");
 // the skeletons: every primitive traced in every pen; the house pen rounds, the circuit pen snaps to whole pixels
 for (const n of Object.keys(Sk.skeletons))
-    for (const p of ["house", "nib", "circuit", "handheld"]) {
+    for (const p of ["house", "nib", "circuit", "handheld", "maze"]) {
         const d = Sk.pen(p, n, 24, 18, sets[p] && sets[p].rule);
         a.ok(d && !/NaN|undefined/.test(JSON.stringify(d)) && (d.d || d.fill || d.gilt), `skeleton ${n} in ${p}`);
         for (const k of ["d", "faint", "fill", "gilt"]) a.ok(!d[k] || pathOk(d[k]), `skeleton ${n} in ${p}: ${k} on the grid`);
