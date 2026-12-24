@@ -168,7 +168,7 @@ anything that is not one of the world's own drawings).
 | woe | prop_cello | prop_typewriter | prop_candle | prop_typewriter | prop_candelabra | prop_cello | prop_coin |
 | ghosttour | prop_candelabra | prop_crystal | prop_crystal | prop_crystal | prop_candelabra | prop_wisp | prop_wisp |
 | slimer | prop_trap | prop_pke | prop_slime | prop_pke | prop_trap | prop_slime | prop_slime |
-| cherrypie | prop_pie | prop_owl | prop_pie | prop_owl | prop_log | prop_pie | prop_coin |
+| cherrypie | prop_pie | prop_owl | prop_preserves | prop_shake | prop_basket | prop_cherries | prop_dime |
 | greathall | prop_wand | prop_broom | prop_goblet | prop_wingball | prop_cauldron | prop_pennant | prop_galleon |
 | potions | prop_cauldron | prop_snake | prop_flask | prop_snake | prop_cauldron | prop_flask | prop_coin |
 | breakfast | prop_door | prop_pipe2 | prop_pipe2 | prop_pipe2 | prop_ring | prop_door | prop_coin |
@@ -183,7 +183,7 @@ anything that is not one of the world's own drawings).
 | reef | prop_anemone | prop_mask | prop_bag | prop_mask | prop_anemone | prop_fish | prop_shell |
 | wayfinder | prop_spiral | prop_hook | prop_coconut | prop_hook | prop_coconut | prop_spiral | prop_pearl |
 | letitsnow | prop_snow | prop_carrot | prop_gem | prop_carrot | prop_snow | prop_snow | prop_snow |
-| donutyellow | prop_donut | prop_rod | prop_rod | prop_rod | prop_donut | prop_donut | prop_buck |
+| donutyellow | prop_tv | prop_hardhat | prop_barrel | prop_pin | prop_couch | prop_donut | prop_bill |
 | orangecouch | prop_bigmug | prop_couch | prop_bigmug | prop_couch | prop_bigmug | prop_bigmug | prop_coin |
 | papercompany | prop_jelly | prop_stapler | prop_stapler | prop_jelly | prop_typewriter | prop_bossmug | prop_buck |
 | dreamhouse | prop_heel | prop_car | prop_perfume | prop_car | prop_perfume | prop_heel | prop_heart |

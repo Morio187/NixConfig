@@ -7,6 +7,7 @@ import "../../theme/glyphs/Glyphs.js" as Glyphs
 // donuts, rings, sabres, paw prints…) drawn smooth in its own colours (Glyphs.paintLayers), so it reads as the thing
 // at bar size; a prop without colours is drawn solid in ink. Empty it stays the same shape, dimmed (never
 // stippled smaller); with windows it is full strength; focused it pops past its size and settles like the house bean.
+// A set that draws a mark's empty and active forms (name_empty, name_active: the house family) shows them.
 Item {
     id: root
 
@@ -18,6 +19,7 @@ Item {
     readonly property string set: Theme.world.glyphs || "blocks"
     readonly property bool active: glyph !== "" && Glyphs.has(set, glyph)
     readonly property var layers: active ? Glyphs.paintLayers(glyph, set) : []
+    readonly property string form: glyph + (focused ? "_active" : occupied ? "" : "_empty")
 
     visible: active
     implicitWidth: 16
@@ -54,7 +56,7 @@ Item {
             visible: root.layers.length === 0
             anchors.centerIn: parent
             set: root.set
-            name: root.active ? root.glyph : "add"
+            name: !root.active ? "add" : Glyphs.has(root.set, root.form) ? root.form : root.glyph
             cell: 1.6
             color: root.focused ? Theme.c.accent : Theme.c.ink
         }
