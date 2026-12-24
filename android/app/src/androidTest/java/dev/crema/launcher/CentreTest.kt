@@ -20,7 +20,7 @@ import org.junit.Test
 import java.io.File
 
 // the bar on the phone (Centre.kt): the control centre from home's menu, its coffee level, the brew timer and the live
-// cup it puts under the glance, the charger splash, and the weather on the glass
+// cup it puts under the glance, the charger splash, and the weather on the glass (its own switch, off by default)
 class CentreTest {
     @get:Rule val rule = createEmptyComposeRule()
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
@@ -47,6 +47,7 @@ class CentreTest {
             rule.waitUntil(3000) { has("report-level") }
             assertTrue(has("charge-glass")); assertTrue(has("report-Health"))
             d.pressBack(); rule.waitUntil(3000) { has("flap-clock") } // back leaves the report, not the centre
+            assertTrue("the centre stays", has("centre")); assertTrue("the report goes", !has("report-level"))
             d.pressBack(); rule.waitUntil(3000) { !has("centre") }
         }
     }
@@ -65,6 +66,7 @@ class CentreTest {
             rule.onNodeWithTag("brew-stop", true).performScrollTo().performClick()
             rule.waitUntil(3000) { has("brew-5") }
             assertTrue(!Brew.running())
+            rule.waitUntil(3000) { !has("live-cup") } // only a running brew shows there
         }
     }
 
@@ -79,10 +81,17 @@ class CentreTest {
     }
 
     @Test fun rainAndSnowSitOnTheGlance() {
-        ActivityScenario.launch(HomeActivity::class.java).use {
-            rule.waitUntil(8000) { has("home") }
-            for (k in listOf("rain", "snow", "fog", "storm")) { Sky.kind = k; rule.waitUntil(3000) { has("weather-glass") } }
-            Sky.kind = "clear"; rule.waitUntil(3000) { !has("weather-glass") }
-        }
+        val before = weatherGlass(ctx)
+        try {
+            ActivityScenario.launch(HomeActivity::class.java).use {
+                rule.waitUntil(8000) { has("home") }
+                // off (the default): page 1 as it was, rain or not
+                weatherGlass(ctx, false); Sky.kind = "rain"; rule.waitForIdle()
+                assertTrue("off, no glass", !has("weather-glass"))
+                weatherGlass(ctx, true)
+                for (k in listOf("rain", "snow", "fog", "storm")) { Sky.kind = k; rule.waitUntil(3000) { has("weather-glass") } }
+                Sky.kind = "clear"; rule.waitUntil(3000) { !has("weather-glass") }
+            }
+        } finally { weatherGlass(ctx, before) }
     }
 }

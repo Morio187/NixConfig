@@ -402,11 +402,18 @@ private fun BatteryReport(look: Look, p: Palette, power: PowerNow?, back: () -> 
     }
 }
 
+// the weather on the glass, off by default so page 1 stays as it was (Home settings → At a glance). Snapshot state, as
+// HomePrefs.searchBar: home follows the switch at once
+private var glassOn: androidx.compose.runtime.MutableState<Boolean>? = null
+fun weatherGlass(ctx: Context) = (glassOn ?: mutableStateOf(ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getBoolean("weatherGlass", false)).also { glassOn = it }).value
+fun weatherGlass(ctx: Context, on: Boolean) { weatherGlass(ctx); glassOn!!.value = on; ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("weatherGlass", on).apply() }
+
 // Weather on the glass (WeatherGlass.qml), over the glance: beads of water while it rains, rime in the corners while it
 // snows, a haze for fog, and a storm's beads with now and then a flash. It never takes a touch
 @Composable
 fun WeatherGlass(look: Look, p: Palette, modifier: Modifier) {
     val ctx = LocalContext.current
+    if (!weatherGlass(ctx)) return
     val kind = Sky.kind ?: return
     if (kind !in listOf("drizzle", "rain", "storm", "snow", "fog")) return
     val flash = remember { Animatable(0f) }
@@ -447,18 +454,19 @@ internal fun scatter(n: Int, seed: Int = 1): List<Triple<Float, Float, Float>> {
     return List(n) { Triple(rnd(), rnd(), rnd()) }
 }
 
-// The live cup, under the glance: the one thing going on now. A brew outranks the music; a tap opens the control centre
+// The live cup, under the glance: a running brew, draining; a tap opens the control centre. Only the brew: the glance
+// already says what is playing, and without a brew page 1 stays as it was
 @Composable
 fun LiveCup(look: Look, p: Palette, open: () -> Unit) {
     val ctx = LocalContext.current
     val brew = Brew.of(ctx)
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(brew.end) { while (brew.running()) { now = System.currentTimeMillis(); delay(1000) }; now = System.currentTimeMillis() }
-    val m = Media.now
-    val text = when { brew.running(now) -> "Brewing · ${clock(brew.left(now))}"; m != null && m.playing -> "♪ ${m.title}"; else -> return }
+    if (!brew.running(now)) return
+    val text = "Brewing · ${clock(brew.left(now))}"
     Row(Modifier.padding(top = 8.dp).testTag("live-cup").clip(RoundedCornerShape(50)).background(p.glass).clickable(onClick = open).padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Mug(if (brew.running(now)) brew.level(now) else 0.7f, p, 20.dp)
+        Mug(brew.level(now), p, 20.dp)
         Spacer(Modifier.width(8.dp))
         Text(text, color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 240.dp))
     }

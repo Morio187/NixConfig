@@ -30,12 +30,14 @@ class DockIdeasTest {
         ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).edit().clear().commit()
         prefs.edit().putString("look", "").putBoolean("wallFollows", false).putBoolean("systemColors", false).remove("hidden").remove("drawerSuggest").remove("unsuggested")
             .putString("dock", "").commit() // an empty dock: five free places
+        HomePrefs.dockIdeas(ctx, true) // off by default
         sh("appops set ${ctx.packageName} GET_USAGE_STATS allow")
     }
     @After fun stop() {
         scenario?.close()
         sh("appops set ${ctx.packageName} GET_USAGE_STATS default")
         prefs.edit().putString("dock", dockBefore).remove("unsuggested").remove("drawerSuggest").commit(); HomePrefs.unsuggestedTurn.intValue++
+        HomePrefs.dockIdeas(ctx, false); prefs.edit().remove("dockIdeas").commit()
     }
 
     @Test fun theDocksFreePlacesSuggestAndOneCanBeLeftOut() {
@@ -51,8 +53,8 @@ class DockIdeasTest {
         rule.onNodeWithText("Don't suggest this app").performClick()
         rule.waitUntil(5000) { rule.onAllNodes(hasContentDescription(settings.label.toString()) and hasAnyAncestor(hasTestTag("dock")), true).fetchSemanticsNodes().isEmpty() }
         assertTrue("kept", "com.android.settings" in HomePrefs.unsuggested(ctx))
-        // with Suggested apps off, the free places stay empty
-        prefs.edit().putBoolean("drawerSuggest", false).commit()
+        // with Suggested apps in the dock off, the free places stay empty
+        HomePrefs.dockIdeas(ctx, false)
         scenario?.close(); scenario = ActivityScenario.launch(HomeActivity::class.java)
         rule.waitUntil(5000) { rule.onAllNodesWithTag("dock", true).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()

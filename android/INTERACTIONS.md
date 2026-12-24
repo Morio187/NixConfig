@@ -24,7 +24,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Pick a look with phone colours on (granted), then switch them off | Android's theme setting gets the look's seed and style, other keys kept; off puts the user's value back (`phoneColoursFollowTheLookAndGoBack`, run alone with one retry) | pass | — (needs the user's grant) |
 | Pick every look once | the look applies and is saved, no crash (`everyLookPicks`) | pass | — |
 | Home long-press → Control centre: tap the mug, back, back | the clock, the gauges, the bar cup, volume and the toggles; the mug opens Coffee level; the first back returns to the centre, the second puts it away (`theControlCentreShowsTheBarAndTheCoffeeLevel`) | — | — |
-| Control centre → 5 min; back; tap the live cup; Stop | the cup drains and the time runs; under the glance the live cup shows the brew; its tap opens the centre; Stop ends it (`aBrewDrainsTheCupAndShowsInTheLiveCup`) | — | — |
+| Control centre → 5 min; back; tap the live cup; Stop | the cup drains and the time runs; under the glance the live cup shows the brew; its tap opens the centre; Stop ends it and the live cup goes (`aBrewDrainsTheCupAndShowsInTheLiveCup`) | — | — |
 | Control centre: drag a volume slider; tap Torch, Vibrate; tap Internet, NFC, Bluetooth | the stream's volume follows; the torch and the ringer switch; Android's panel or page opens over home | — | — |
 | Control centre → specials board, music playing: back, play, next; drag the progress | the player follows; the drag scrubs | — | — |
 | Control centre → Notifications: tap a stub, Reply, type, Send; × on a slip; swipe a slip; tap a slip | the stub's action runs and it tears off; the reply reaches the app; × and the swipe clear it from the phone; the tap opens it and an auto-cancel one goes (`ticketsOpenTearStubsReplyAndClear`) | — | — |
@@ -57,7 +57,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 | Rotation allowed, the phone sideways | the dock shows, the pages turn, the drawer opens (`sidewaysHomeStillWorks`) | — | — |
 | A hardware keyboard on home (search bar on): arrows, Tab, Right in the dock, Menu, Back, Shift+F10, Back, Tab, Enter | the arrows bring a ring (accent, an ink edge inside) onto a tile and move it; Tab goes from the pages to the dock, then the search bar, then the pages; Menu and Shift+F10 show the app's menu as a hold does; Enter on the search bar opens the drawer's search (`keysMoveARingOpenAndShowTheMenu`, keys through the instrumentation) | — | Enter on a tile opens the app: by hand |
 | Plug the charger in on home | the mug pours full with three drops and the charge, then goes by itself; nothing under it stops taking touches (`pluggingInSplashes`) | — | — |
-| Rain, snow, fog, storm in the glance's weather | beads, rime in the corners, a haze, beads and a flash now and then on the glance; none when clear (`rainAndSnowSitOnTheGlance`) | — | — |
+| Rain, snow, fog, storm in the glance's weather; Home settings → At a glance → Weather on the glass off (the default), then on | off: nothing on the glance; on: beads, rime in the corners, a haze, beads and a flash now and then on the glance; none when clear (`rainAndSnowSitOnTheGlance`) | — | — |
 
 ## Pairing
 
@@ -146,7 +146,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 |---|---|---|---|
 | Page 1 with two curated apps, then five; a full dock of stock apps | a short row's glass fits its apps and sits centred; a full row fills the width; the dock holds five (`pageOneShortAndFullRows`) | pass | — |
 | Carry a dock app along the dock; a drawer app to an empty place; a dock app to Remove; a drawer app onto a full dock | it moves along; the empty place (outlined while carrying) takes it; Remove takes it off the dock; on a full dock the place's app goes to the last app page, never off home; the search keyboard goes when an app is lifted out of the drawer (`dockEditsAsThePixels`; the very first run straight after an emulator boot can miss a hold while the phone is still busy starting; the suite runs it warm and it passes) | pass | — |
-| A dock with free places, Settings just used (usage access); hold the ringed suggestion → Don't suggest this app; Suggested apps off | the latest used apps fill the free places, ringed, a tap opens one, a hold carries it in like a drawer app; left out, it goes from the dock at once; off, the places stay empty (`theDocksFreePlacesSuggestAndOneCanBeLeftOut`) | — | — |
+| A dock with free places, Settings just used (usage access), Suggested apps in the dock on; hold the ringed suggestion → Don't suggest this app; Suggested apps in the dock off | the latest used apps fill the free places, ringed, a tap opens one, a hold carries it in like a drawer app; left out, it goes from the dock at once; off, the places stay empty (`theDocksFreePlacesSuggestAndOneCanBeLeftOut`) | — | — |
 
 ## Haptics
 

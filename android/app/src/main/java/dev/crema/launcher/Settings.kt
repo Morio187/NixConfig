@@ -64,6 +64,10 @@ object HomePrefs {
     fun drawerKeyboard(ctx: Context) = prefs(ctx).getBoolean("drawerKeyboard", true)
     // the drawer's suggested row (needs usage access; without it, none), on as the Pixel's
     fun suggests(ctx: Context) = prefs(ctx).getBoolean("drawerSuggest", true)
+    // the dock's free places hold suggested apps (from the same row, so only with it on), off by default: home stays as it was. Snapshot state, as sleeps
+    private var dockIdeasState: androidx.compose.runtime.MutableState<Boolean>? = null
+    fun dockIdeas(ctx: Context) = (dockIdeasState ?: mutableStateOf(prefs(ctx).getBoolean("dockIdeas", false)).also { dockIdeasState = it }).value
+    fun dockIdeas(ctx: Context, on: Boolean) { dockIdeas(ctx); dockIdeasState!!.value = on; prefs(ctx).edit().putBoolean("dockIdeas", on).apply() }
     // apps the user asked never to be suggested (an app's menu in the row: "Don't suggest this app"), by package; the row
     // reads `unsuggestedTurn` so it drops one at once
     val unsuggestedTurn = androidx.compose.runtime.mutableIntStateOf(0)
@@ -470,6 +474,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                 row(label, sub, i = i, n = 6, checked = on, switchTag = "glance-on-$id", onCheck = { Haptics.toggle(feel, it); GlanceLines.switch(ctx, id, it) })
             }
         }
+        item { Column(Modifier.padding(top = 8.dp)) { row("Weather on the glass", "Raindrops, frost and fog over the glance", i = 0, n = 1, checked = weatherGlass(ctx), switchTag = "weather-glass-on", onCheck = { Haptics.toggle(feel, it); weatherGlass(ctx, it) }) } }
         item { header("Sounds") }
         item {
             var v by remember { mutableStateOf(Sounds.volume(ctx)) }
@@ -508,13 +513,20 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             val sort = DrawerSort.of(ctx)
             var on by remember { mutableStateOf(HomePrefs.suggests(ctx)) }
             val left = HomePrefs.unsuggestedTurn.intValue.let { HomePrefs.unsuggested(ctx).size } // apps left out from their menu in the row
-            row("Suggested apps", if (!on) "Off" else if (sort.granted) "Your latest apps above the list and in the dock's free places" else "Needs usage access", i = 2, n = if (left > 0) 4 else 3, checked = on, switchTag = "drawer-suggest", onCheck = { on = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("drawerSuggest", it).commit()
+            row("Suggested apps", if (!on) "Off" else if (sort.granted) "Your latest apps above the list" else "Needs usage access", i = 2, n = if (left > 0) 5 else 4, checked = on, switchTag = "drawer-suggest", onCheck = { on = it; Haptics.toggle(feel, it); ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("drawerSuggest", it).commit()
                     if (it && !sort.granted) DrawerSort.askUsage(ctx) }) // asked only now, by the system's own screen
+        }
+        item {
+            val sort = DrawerSort.of(ctx)
+            val left = HomePrefs.unsuggestedTurn.intValue.let { HomePrefs.unsuggested(ctx).size }
+            val on = HomePrefs.dockIdeas(ctx)
+            row("Suggested apps in the dock", if (!on) "Off" else if (sort.granted) "Your latest apps in the dock's free places" else "Needs usage access", i = 3, n = if (left > 0) 5 else 4, checked = on, switchTag = "dock-ideas",
+                onCheck = { Haptics.toggle(feel, it); HomePrefs.dockIdeas(ctx, it); if (it && !sort.granted) DrawerSort.askUsage(ctx) })
         }
         item {
             // the way back from "Don't suggest this app": shown only while some are left out
             val left = HomePrefs.unsuggestedTurn.intValue.let { HomePrefs.unsuggested(ctx).size }
-            if (left > 0) row("Suggest all apps again", "$left left out of the suggested row", tag = "suggest-again", i = 3, n = 4, onClick = { HomePrefs.suggestAllAgain(ctx) })
+            if (left > 0) row("Suggest all apps again", "$left left out of the suggested row", tag = "suggest-again", i = 4, n = 5, onClick = { HomePrefs.suggestAllAgain(ctx) })
         }
         item { header("Apps") }
         item {

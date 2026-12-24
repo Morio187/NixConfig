@@ -796,10 +796,10 @@ fun Home(apps: LauncherApps) {
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 // five places, always: an empty one is still somewhere to drop, and shows itself while an app is carried
-                // free places hold suggested apps, as the Pixel's dock does (the drawer's "Suggested apps", with usage access):
+                // free places hold suggested apps, as the Pixel's dock does (with Home settings' "Suggested apps in the dock" on, off by default, and the drawer's "Suggested apps", with usage access):
                 // ringed, opened by a tap, carried in from a hold like a drawer app; never while carrying
                 // shortcut: read anew at each drawer opening (suggestedApps keys on DrawerSort.since), not each return home; key it on resume if they go stale
-                val ideas = if (dockApps.size < 5) suggestedApps(all.filter { key(it) !in dock && key(it) !in hidden }, 5 - dockApps.size) else emptyList()
+                val ideas = if (dockApps.size < 5 && HomePrefs.dockIdeas(ctx)) suggestedApps(all.filter { key(it) !in dock && key(it) !in hidden }, 5 - dockApps.size) else emptyList()
                 for (i in 0 until 5) {
                     val a = dockApps.getOrNull(i)
                     val idea = if (a == null && !drag.dragging) ideas.getOrNull(i - dockApps.size) else null
