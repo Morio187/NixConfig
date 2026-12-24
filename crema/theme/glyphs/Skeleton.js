@@ -258,7 +258,8 @@ function poly(pen, p, closed) {
 function dot(pen, x, y) {
     if (pen === "house") return { fill: "M" + (x + 1.5) + " " + y + "a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0Z" };
     if (pen === "nib") return { line: "M" + n2(x - 0.45) + " " + n2(y - 0.75) + "L" + n2(x + 0.45) + " " + n2(y + 0.75) };
-    return { line: "M" + (x - 0.5) + " " + (y - 0.5) + "L" + (x + 0.5) + " " + (y - 0.5) + "L" + (x + 0.5) + " " + (y + 0.5) + "L" + (x - 0.5) + " " + (y + 0.5) + "Z" };
+    var h = 1.2; // a lit square about one trail wide (a ring of trail ran keys together)
+    return { fill: "M" + n2(x - h) + " " + n2(y - h) + "L" + n2(x + h) + " " + n2(y - h) + "L" + n2(x + h) + " " + n2(y + h) + "L" + n2(x - h) + " " + n2(y + h) + "Z" };
 }
 // one list of primitives in a pen: { line, fill } paths
 function draw(pen, list, solid, cut) {
