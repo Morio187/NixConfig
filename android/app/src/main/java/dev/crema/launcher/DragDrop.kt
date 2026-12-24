@@ -44,9 +44,18 @@ class DragState {
         private set
     var scale = 1f // the lifted plate's drawn scale (a full page on a large display draws its tiles smaller): the ghost's too
         private set
-    fun start(k: String, source: String, at: Offset, grabbed: Offset = Offset.Zero, drawn: Float = 1f) { key = k; from = source; finger = at; grab = grabbed; scale = drawn; overRemove = null; TouchCancel.now = false }
+    fun start(k: String, source: String, at: Offset, grabbed: Offset = Offset.Zero, drawn: Float = 1f) { key = k; from = source; finger = at; liftAt = Offset.Unspecified; away = false; grab = grabbed; scale = drawn; overRemove = null; TouchCancel.now = false }
+    // held and let go where it was lifted, a thing from home stays: no target counts until the finger is a touch slop
+    // away from the lift (home shrinks as it lifts and Remove comes in over row 1, under a finger that has not moved)
+    var slop = 0f // the touch slop, set by home
+    private var liftAt = Offset.Unspecified // where the finger was when it lifted: its first carried place (the lift itself took a slop)
+    private var away by mutableStateOf(false) // state: the highlight (a derived target) reads it
+    private val stays get() = !away && from != "drawer" && from != "picker"
     fun move(to: Offset) {
         finger = to
+        if (liftAt == Offset.Unspecified) liftAt = to
+        if ((to - liftAt).getDistance() > slop) away = true
+        if (stays) return
         val over = listOf("remove", "uninstall").firstOrNull { targets[it]?.contains(to) == true }
         if (over != null && over != overRemove) onEnterRemove()
         overRemove = over
@@ -67,6 +76,7 @@ class DragState {
     // the finger, else the app page in view (page 1 holds no widgets: there it is none)
     fun target(): String? {
         val k = key ?: return null
+        if (stays) return null
         val widget = k.startsWith("widget:")
         // out of an open folder, the finger still over it: the place of the app under it there (FolderSheet), else the nearest
         if (from.startsWith("folder:") && targets["fold"]?.contains(finger) == true)
@@ -86,10 +96,10 @@ class DragState {
         if (TouchCancel.now) { cancel(); return null } // Android took the touch away: everything stays where it was
         val t = target()
         landing = Triple(k, finger - grab, android.os.SystemClock.uptimeMillis())
-        key = null
+        key = null; Widgets.carried = null // a carried widget's picture goes with it, or every app ring after stays hidden
         return k to t
     }
-    fun cancel() { key = null; extra.clear() }
+    fun cancel() { key = null; extra.clear(); Widgets.carried = null }
     var onDrop: (from: String, key: String, target: String?) -> Unit = { _, _, _ -> } // home decides what a drop means
     // the stack lands together: the first where it was let go, each next one in the place after, into the same folder, or off home
     fun finish() {

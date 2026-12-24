@@ -514,6 +514,7 @@ fun Home(apps: LauncherApps) {
         t.startsWith("widget:") -> widgets.firstOrNull { it.id == t.removePrefix("widget:").toIntOrNull() }?.page
         else -> null
     }
+    drag.slop = androidx.compose.ui.platform.LocalViewConfiguration.current.touchSlop
     drag.onDrop = drop@{ from, k, t0 ->
         android.util.Log.d("crema-drop", "${from.substringBefore(':')} -> ${t0?.substringBefore(':')}") // where drops land, for the suite; never the app
         // a drop that lands somewhere feels sure; one on nothing (and not from the drawer, whose apps then join the last page) is refused
@@ -557,7 +558,7 @@ fun Home(apps: LauncherApps) {
         var moved = true
         when {
             t == "remove" -> {}
-            t != null && t.startsWith("home:") && isApp -> { // onto an entry: into its folder, or a new folder of the two
+            t != null && t.startsWith("home:") && isApp && t.substringAfter("|") != k -> { // onto an entry: into its folder, or a new folder of the two (never with itself)
                 val target = t.substringAfter("|")
                 val merged = Folder.of(target)?.let { Folder(it.name, (it.keys - k) + k).entry() } ?: Folder("", listOf(target, k)).entry()
                 p1.replaceAll { if (it == target) merged else it }
