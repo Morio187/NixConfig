@@ -66,4 +66,17 @@ class GlanceTest {
         fun at(h: Int, m: Int) = java.util.GregorianCalendar(2026, 11, 23, h, m).timeInMillis
         assertEquals(listOf("2026-12-22", "2026-12-23", "2026-12-23"), listOf(at(4, 59), at(5, 0), at(23, 59)).map { menuDay(it) })
     }
+
+    @Test fun theGlanceSpeaksGerman() {
+        val before = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale.GERMANY)
+            assertEquals("Regen in 14 min", soon(1800, emptyList(), 1000))
+            assertTrue(soon(null, listOf("sunset" to 9000L), 5400)!!.startsWith("Sonnenuntergang "))
+            assertEquals("Luft: schlecht", airLine(61))
+            assertTrue(warningLine(listOf(Warning("Frost", "minor", 900, 5000)), 1000)!!.startsWith("Warnung: Frost bis "))
+            assertEquals("Guten Morgen", greeting(8))
+            assertEquals("the cat's window keeps its ids", "rain", Sky.of(61))
+        } finally { java.util.Locale.setDefault(before) }
+    }
 }

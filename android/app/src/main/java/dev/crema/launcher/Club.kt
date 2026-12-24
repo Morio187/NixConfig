@@ -31,6 +31,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,6 +51,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -185,7 +188,9 @@ private fun Profile(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, d
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 for ((label, n) in listOf("Beans" to o.getLong("beans"), "Tins" to o.getLong("tins"), "Opened" to o.getLong("opened")))
                     Column(Modifier.weight(1f).clip(RoundedCornerShape(r)).background(p.raised).padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(grouped(n), color = p.ink, fontFamily = look.world.display, fontSize = 20.sp, maxLines = 1)
+                        // a long total shrinks to its box; the fixed line height keeps the three boxes level
+                        BasicText(grouped(n), Modifier.padding(horizontal = 8.dp).testTag("total-$label"), TextStyle(p.ink, fontFamily = look.world.display, lineHeight = 26.sp), maxLines = 1, softWrap = false,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 20.sp))
                         Text(label, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
                     }
             }
@@ -193,7 +198,7 @@ private fun Profile(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, d
         item {
             Row(card, verticalAlignment = Alignment.CenterVertically) {
                 SkinPreview(v.equipped, v.wornShiny, p["shadow"], Modifier.width(96.dp).aspectRatio(30f / 16f), v.wearing)
-                Spacer(Modifier.width(14.dp))
+                Spacer(Modifier.width(30.dp)) // a fan tail reaches some 17 dp past the picture's box
                 Column(Modifier.weight(1f)) {
                     Text(o.getString("catName").ifEmpty { "The café cat" }, color = p.ink, fontFamily = look.world.display, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text("Level ${o.getInt("catLevel")} · ${o.getString("mood")}", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)

@@ -220,6 +220,7 @@ modules/launcher/Case.qml: Pastry case
 modules/launcher/Doily.qml: internal
 modules/launcher/Launcher.qml: Launcher (menu board)
 modules/launcher/Lookup.qml: Translator and photo search
+modules/launcher/Sums.js: Sums and conversions
 modules/launcher/Taste.qml: Taste spoon
 modules/lock/Auth.qml: Lock
 modules/lock/Beans.qml: Lock
