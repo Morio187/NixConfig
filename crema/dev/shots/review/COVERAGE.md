@@ -190,7 +190,7 @@ anything that is not one of the world's own drawings).
 | pride | prop_rock | prop_tree | prop_rock | prop_tree | prop_rock | prop_paw | prop_paw |
 | spaceranger | prop_rocket | prop_laser | prop_battery | prop_laser | prop_battery | prop_rocket | prop_battery |
 | balloonhouse | prop_balloonhouse | prop_cane | prop_balloon | prop_cane | prop_balloonhouse | prop_balloon | prop_badge |
-| littlechef | prop_toque | prop_whisk | prop_pot | prop_ladle | prop_mill | prop_cheese | prop_wheel |
+| littlechef | prop_toque | prop_knife | prop_pot | prop_ladle | prop_mill | prop_cheese | prop_wheel |
 
 ## Files
 

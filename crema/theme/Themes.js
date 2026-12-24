@@ -467,7 +467,7 @@ const props = {
     pride: { emblem: "prop_rock", tool: "prop_tree", battery: "prop_rock", money: ["pawprint", "pawprints", "prop_paw"], pip: ["prop_paw"], counter: "prop_tree", tray: "prop_rock", rail: "tag" },
     spaceranger: { emblem: "prop_rocket", tool: "prop_laser", battery: "prop_battery", money: ["battery", "batteries", "prop_battery"], pip: ["prop_rocket"], counter: "prop_laser", tray: "prop_battery", rail: "panel" },
     balloonhouse: { emblem: "prop_balloonhouse", tool: "prop_cane", battery: "prop_balloon", money: ["badge", "badges", "prop_badge"], pip: ["prop_balloon"], counter: "prop_cane", tray: "prop_balloonhouse", rail: "polaroid" },
-    littlechef: { emblem: "prop_toque", tool: "prop_whisk", battery: "prop_pot", money: ["cheese", "cheeses", "prop_wheel"], pip: ["prop_cheese"], counter: "prop_ladle", tray: "prop_mill", rail: "tag" }
+    littlechef: { emblem: "prop_toque", tool: "prop_knife", battery: "prop_pot", money: ["cheese", "cheeses", "prop_wheel"], pip: ["prop_cheese"], counter: "prop_ladle", tray: "prop_mill", rail: "tag" }
 };
 // ---- words: each world's own idiom where the café had its own (the lock's door sign, the day and night hours, the
 // power menu, Keep awake), never a franchise's catchphrase or a character's name. Theme.word(key, plain) reads them; a
