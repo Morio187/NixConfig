@@ -32,7 +32,8 @@ var drawings = {
     prop_jar: { d: "M8 3H16V6H8V3M9 6V8L5 12V19L7 21H17L19 19V12L15 8V6", level: "M8 17L9.5 15.5L11 17L9.5 18.5ZM13 17L14.5 15.5L16 17L14.5 18.5ZM10.5 13.5L12 12L13.5 13.5L12 15Z" },
     prop_tin: { d: "M4 6H20V9H4V6M5 9V20H19V9M10 6V4H14V6M5 12H19M5 17H19", fill: "M12 12.5L14 14.5L12 16.5L10 14.5Z" },
     // emblem: an identity disc, tilted: its rim and its core joined by one spoke (trails behind it read as a camera)
-    prop_disc: { d: "M2 12V10L5 7H19L22 10V14L19 17H5L2 14V12H7V11L8 10H16L17 11V13L16 14H8L7 13V12" }, // seen tilted, a flat disc, not a target
+    prop_disc: { d: "M2 12V10L5 7H19L22 10V14L19 17H5L2 14V12H7V11L8 10H16L17 11V13L16 14H8L7 13V12", // seen tilted, a flat disc, not a target
+        s: { d: "M1.5 12V10.5L4.5 7.5H19.5L22.5 10.5V13.5L19.5 16.5H4.5L1.5 13.5V12M9 12H15" } }, // small: the rim and a core bar (the inner ring filled in)
     // tool: a light cycle: two big wheels on one axle line, the body's canopy over both, the handlebar at the front
     // (small wheels under a thin body lost the body)
     prop_cycle: { d: "M5 11H7L9 13V15H15V13L17 11H21L23 13V17L21 19H17L15 17V15H9V17L7 19H3L1 17V13L3 11H5L8 8H16L19 11L16 8V6H18" },
@@ -47,13 +48,14 @@ var drawings = {
     // money: a bit, a cut gem: its table, girdle and facets
     prop_bit: { d: "M3 9L7 5H17L21 9L12 18L3 9H21H17L13 5H11L7 9L12 14L17 9" }, // (a coin with a dollar read as any money)
     // temperature: a thermometer with two marks
-    prop_heat: { d: "M16 7H14V5L12 3L10 5V15L8 17V19L10 21H14L16 19V17L14 15V11H16", level: "M11.4 6.5H12.6V16.5H13.4V19.2H10.6V16.5H11.4Z" },
+    prop_heat: { d: "M16 7H14V5L12 3L10 5V15L8 17V19L10 21H14L16 19V17L14 15V11H16", level: "M11.4 6.5H12.6V16.5H13.4V19.2H10.6V16.5H11.4Z",
+        s: { d: "M9 15V4.5L10.5 3H13.5L15 4.5V15L16.5 16.5V19.5L15 21H9L7.5 19.5V16.5L9 15", level: "M9 7.5H15V16.5H9ZM7.5 16.5H16.5V19.5H7.5Z" } }, // small: an open tube and its bulb, no tick (a blob at 16)
     // CPU: a chip with two pins a side
     prop_core: { d: "M9 7H9.5V4H10.5V7H13.5V4H14.5V7H15L17 9V9.5H20V10.5H17V13.5H20V14.5H17V15L15 17H14.5V20H13.5V17H10.5V20H9.5V17H9L7 15V14.5H4V13.5H7V10.5H4V9.5H7V9L9 7",
         s: { d: "M8 6H16L18 8V16L16 18H8L6 16V8ZM9.5 3V6M14.5 3V6M9.5 18V21M14.5 18V21M3 9.5H6M3 14.5H6M18 9.5H21M18 14.5H21" } }, // small: the pins clear of each other at 2 px
     // memory: a memory chip, a wide package with its notch and a row of pins along each side
     prop_ram: { d: "M4 8H6V5V8H10V5V8H14V5V8H18V5V8H20V16H18V19V16H14V19V16H10V19V16H6V19V16H4V13.5H5.5V10.5H4V8",
-        s: { d: "M4 8H8V5V8H16V5V8H20V16H16V19V16H8V19V16H4V13.5H5.5V10.5H4V8" } }, // small: two pins a side
+        s: { d: "M3 7.5H21V16.5H3V7.5M6 7.5V4.5M12 7.5V4.5M18 7.5V4.5M6 16.5V19.5M12 16.5V19.5M18 16.5V19.5" } }, // small: a wide body, three pins a side (two read as a mains plug)
     // disk: a drive: the case, two lines of its platters and the light
     prop_drive: { d: "M3 7H21L22 8V16L21 17H3L2 16V8L3 7M5 12H13", fill: "M16.5 11H19V13.5H16.5Z" },
 
