@@ -9,7 +9,7 @@ var rule = { stroke: 2, small: 1.5, smallAt: 18, faint: 0.35 };
 
 // Material names the house draws differently: a clearer Material Symbol, or a house drawing below
 var swap = {
-    scale: "units", // the launcher's unit conversion: the weighing scale read as an hourglass, the calculator as a calculator
+    scale: "units", // the launcher's unit conversion: a kitchen scale (Material's read as an hourglass, a ruler as a keyboard)
     takeout_dining: "togo" // catering: the to-go cup, no longer the headphones
 };
 
@@ -19,7 +19,7 @@ var swap = {
 var pen = ["lan", "bluetooth", "bluetooth_connected", "bluetooth_disabled", "bluetooth_searching", "volume_up", "volume_down",
     "volume_mute", "volume_off", "notifications", "notifications_active", "notifications_off", "keyboard", "eject", "music_note",
     "play_arrow", "pause", "skip_next", "skip_previous", "apps", "mic", "mic_off", "power_settings_new", "memory_alt",
-    "motion_photos_off"];
+    "motion_photos_off", "boot_other"];
 
 // d: the outline (strokes); fill: the one solid accent; faint: strokes at rule.faint (a level not reached);
 // s: a simpler drawing for small sizes, with the same keys
@@ -55,8 +55,10 @@ var drawings = {
         s: { d: "M17.5 9a5.5 5.5 0 1 1-11 0a5.5 5.5 0 1 1 11 0ZM8.6 13.3L7 21l5-2.5 5 2.5-1.6-7.7" } },
     // display scale: the screen's corners round a smaller screen
     aspect_ratio: { d: "M3 8.5V6a2 2 0 0 1 2-2h3.5M15.5 4H19a2 2 0 0 1 2 2v2.5M21 15.5V18a2 2 0 0 1-2 2h-3.5M8.5 20H5a2 2 0 0 1-2-2v-2.5", fill: "M9 9h6a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Z" },
-    // unit conversion: a ruler under a two-way arrow
-    units: { d: "M3.5 13.5h17v6h-17ZM8 13.5v3M12 13.5v3M16 13.5v3M4 7h16M7 4l-3 3 3 3M17 4l3 3-3 3" },
+    // unit conversion: a kitchen scale, its pan on a post over the base and its dial
+    units: { d: "M5.5 10h13l2 11h-17ZM15.5 15.5a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0ZM12 15.5l1.5-2M12 7v3M3.5 4h17c-1 2-3.5 3-8.5 3s-7.5-1-8.5-3Z" },
+    // clear the downloads: a bin and the lines swept from it (Material's read as a battery)
+    delete_sweep: { d: "M2.5 7h10M6 7V4.5h3V7M4 7l1 12.5h5L11 7M15 9h6M16 13h5M17 17h4" },
     // clear all notifications: three staggered lines
     clear_all: { d: "M4 7h12M6 12h12M8 17h12" },
     // a drive: the box, its seam and the light
@@ -87,8 +89,6 @@ var drawings = {
     toys: { d: "M18 11.5a7.5 7.5 0 1 1-15 0a7.5 7.5 0 1 1 15 0ZM5.2 6.5c4.5.6 8.5 4.3 10 10.5M3.6 12c3.8-.4 7.4 1.6 9 6.6M9 4.3c3.6 1.6 6.6 4.8 8.2 9.2M15.8 17.2c1.6 2.6 3.8 3.4 5.7 2.6" },
     // suspend: the moon and a z
     bedtime: { d: "M11 3.5A8.5 8.5 0 1 0 20 13.5A7 7 0 0 1 11 3.5ZM15 4h4l-4 5h4" },
-    // reboot into the other system: a window inside the turning arrow
-    boot_other: { d: "M5 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM9.5 8v13M3 14.5h13M12 3.5a7 7 0 0 1 8.5 6.5M20.5 10l1-3.3M20.5 10l-3.2-1.3" },
     // headphones (the café's to-go cup named nothing)
     headphones: { d: "M4 15v-3a8 8 0 0 1 16 0v3M4 15h2a1.5 1.5 0 0 1 1.5 1.5v3A1.5 1.5 0 0 1 6 21H5.5A1.5 1.5 0 0 1 4 19.5ZM20 15h-2a1.5 1.5 0 0 0-1.5 1.5v3A1.5 1.5 0 0 0 18 21h.5a1.5 1.5 0 0 0 1.5-1.5Z" }
 };

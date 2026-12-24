@@ -38,7 +38,7 @@ for (const [id, p] of Object.entries(T.props)) {
 for (const n of named) a.ok(P[n], `${n} is named by a world but not drawn`);
 
 // the looks with a set of their own: every drawing on the grid; one rule; each slot its own drawing; nothing falls
-// back to Props.js; no painted colours. A circuit drawing is one trail of 0, 45 and 90 degree runs.
+// back to Props.js; no painted colours. A circuit drawing is trails of 0, 45 and 90 degree runs.
 // every run of a path (absolute M L Z) at 0, 45 or 90 degrees
 const onGrid = p => p.split("M").filter(Boolean).every(sub => {
     const q = sub.replace(/Z/g, "").trim().split(/L/).map(t => t.trim().split(/\s+/).map(Number));
@@ -59,13 +59,16 @@ for (const [set, S] of Object.entries(sets)) {
         if (seen.has(d.d)) a.strictEqual(S.drawings[seen.get(d.d)], d, `${set}: ${n} and ${seen.get(d.d)} share a drawing`);
         seen.set(d.d, n);
         if (set !== "circuit") continue;
-        a.ok(/^M[\d.\sHVL]+$/.test(d.d), `${set} ${n}: one trail of straight runs (one M, absolute H V L only)`);
+        for (const v of [d, d.s].filter(Boolean)) {
+        a.ok(/^M[\d.\sMHVLZ]+$/.test(v.d), `${set} ${n}: trails of straight runs (absolute M H V L Z only)`);
         let x = 0, y = 0;
-        for (const [, c, args] of d.d.matchAll(/([MHVL])([^MHVL]*)/g)) {
+        for (const [, c, args] of v.d.matchAll(/([MHVLZ])([^MHVLZ]*)/g)) {
+            if (c === "Z") continue;
             const v = args.trim().split(/[\s,]+/).map(Number);
             const [nx, ny] = c === "H" ? [v[0], y] : c === "V" ? [x, v[0]] : v;
             if (c === "L") a.ok(nx === x || ny === y || Math.abs(nx - x) === Math.abs(ny - y), `${set} ${n}: L${nx} ${ny} is not on the 45/90 grid`);
             [x, y] = [nx, ny];
+        }
         }
     }
     a.ok(!G.has(set, "prop_donut") && !G.has(set, "app_terminal"), `${set}: draws only its own`);
@@ -74,7 +77,7 @@ for (const [set, S] of Object.entries(sets)) {
         const d = G.at(set, n, 24);
         a.ok(d && (S.drawings[n] || pathOk(d.d)), `${set} ${n}: skeleton in the pen`);
         if (S.drawings[n]) a.strictEqual(G.of(set, n), S.drawings[n], `${set} ${n}: its own drawing comes first`);
-        if (set === "circuit" && !S.drawings[n])
+        if (set === "circuit" && !S.drawings[n] && !(k.x && k.x.free))
             for (const p of [d.d, d.faint].filter(Boolean)) a.ok(/^[\d.\sMLZ-]+$/.test(p) && onGrid(p), `circuit ${n}: straight runs on the 45/90 grid`);
         if (set === "nib" && !S.drawings[n]) a.ok(!/Q/.test(d.d), `nib ${n}: sharp corners`);
     }

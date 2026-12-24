@@ -11,6 +11,7 @@
 //   {o: [cx, cy, r]}               a circle            {dot: [x, y]}   a dot
 // Keys: d the lines; faint what is not reached (a level); fill the one solid accent; cut a line (x1, y1, x2, y2) the
 // drawing is cut back from on both sides, so a slash over it reads; s a simpler skeleton at small sizes.
+// x: the circuit's own form of a skeleton where routing would bend it (free: runs left as drawn).
 // Off is one rule everywhere: the thing at full strength, the slash through it, a gap cut where the slash crosses.
 
 function R(x, y, w, h) { return { z: [x, y, x + w, y, x + w, y + h, x, y + h] }; }
@@ -29,7 +30,7 @@ var skeletons = {
     wifi: { d: FAN, fill: [{ dot: [12, 19.5] }] },
     wifi_2_bar: { d: FAN.slice(0, 2), faint: FAN.slice(2), fill: [{ dot: [12, 19.5] }] },
     wifi_1_bar: { d: FAN.slice(0, 1), faint: FAN.slice(1), fill: [{ dot: [12, 19.5] }] },
-    wifi_off: { d: FAN.concat([{ dot: [12, 19.5] }]), cut: SLASH },
+    wifi_off: { d: FAN.concat([{ dot: [12, 19.5] }]), cut: SLASH, s: { d: FAN.slice(1).concat([{ dot: [12, 19.5] }]), cut: SLASH } },
     // on a network that has no internet: the fan, and a cross where the signal should go on
     signal_wifi_off: { d: FAN.slice(1).concat([[16.5, 15.5, 20.5, 19.5], [20.5, 15.5, 16.5, 19.5]]), fill: [{ dot: [12, 19.5] }] },
     // looking for networks: the fan's outer arcs over a lens
@@ -45,7 +46,8 @@ var skeletons = {
     volume_mute: { d: [SPEAKER], faint: [wave(4), wave(8)] },
     volume_off: { d: [SPEAKER, [15.5, 9.5, 20.5, 14.5], [20.5, 9.5, 15.5, 14.5]] },
     notifications: { d: BELL },
-    notifications_active: { d: BELL.concat([{ a: [12, 11, 9.5, 195, 230] }, { a: [12, 11, 9.5, 310, 345] }]) },
+    notifications_active: { d: BELL.concat([{ a: [12, 11, 9.5, 195, 230] }, { a: [12, 11, 9.5, 310, 345] }]),
+        s: { d: BELL.slice(0, 2).concat([{ a: [12, 11, 9.5, 195, 230] }, { a: [12, 11, 9.5, 310, 345] }]) } },
     notifications_off: { d: BELL, cut: SLASH },
     // a keyboard: a wide case, two rows of keys and the space bar (three dots over a bar read as a face)
     keyboard: { d: [R(1.5, 5, 21, 14), [7.5, 15.5, 16.5, 15.5]], fill: [5.5, 9.5, 14.5, 18.5].map(function (x) { return { dot: [x, 8.75] }; })
@@ -53,15 +55,19 @@ var skeletons = {
     // a receipt (the bar's unseen tickets): its torn foot in 45 degree teeth, two lines
     receipt_long: { d: [{ z: [5, 3, 19, 3, 19, 21, 17, 19, 15, 21, 13, 19, 11, 21, 9, 19, 7, 21, 5, 19] }, [8.5, 8, 15.5, 8], [8.5, 12, 15.5, 12]] },
     smartphone: { d: [R(6.5, 2.5, 11, 19), [10.5, 18.5, 13.5, 18.5]] },
-    draw: { d: [{ z: [16, 3.5, 20.5, 8, 9, 19.5, 4.5, 19.5, 4.5, 15] }, [14, 5.5, 18.5, 10]] },
-    apps: { d: [R(4, 4, 6, 6), R(14, 4, 6, 6), R(4, 14, 6, 6), R(14, 14, 6, 6)] },
+    // a pencil: its tip marked off by a line, the lead solid
+    draw: { d: [{ z: [16, 3.5, 20.5, 8, 9, 19.5, 4.5, 19.5, 4.5, 15] }, [14, 5.5, 18.5, 10], [7.5, 12, 12, 16.5]], fill: [{ z: [4.5, 17, 7, 19.5, 4.5, 19.5] }] },
+    apps: { d: [R(3, 3, 7, 7), R(14, 3, 7, 7), R(3, 14, 7, 7), R(14, 14, 7, 7)] }, // four squares, wide gaps (close ones read as a die)
     // a lightning bolt: its long edges at 45 degrees and its short ones upright, so every pen draws the same bolt
-    bolt: { d: [{ z: [15, 2.5, 6.5, 11, 11, 11, 11, 21.5, 19, 13.5, 15, 13.5] }] },
+    // the circuit keeps the classic silhouette (free: its runs not routed onto the grid)
+    bolt: { d: [{ z: [15, 2.5, 6.5, 11, 11, 11, 11, 21.5, 19, 13.5, 15, 13.5] }], x: { free: true, d: [{ z: [14, 2.5, 6, 13.5, 11.5, 13.5, 10, 21.5, 18, 10.5, 12.5, 10.5] }] } },
     music_note: { d: [{ o: [8.5, 17.5, 3] }, [11.5, 17.5, 11.5, 3.5, 17, 9]] },
-    play_arrow: { d: [{ z: [8, 4, 16, 12, 8, 20] }] },
-    pause: { d: [[8, 5, 8, 19], [16, 5, 16, 19]] },
-    skip_next: { d: [{ z: [6, 5, 13, 12, 6, 19] }, [18, 5, 18, 19]] },
-    skip_previous: { d: [{ z: [18, 5, 11, 12, 18, 19] }, [6, 5, 6, 19]] },
+    // play, skip: the triangle about as wide as tall (a narrow one read as a D); x: the circuit's own form, a pointed
+    // plate whose edges stay on its 45/90 grid
+    play_arrow: { d: [{ z: [5.5, 4, 20, 12, 5.5, 20] }], x: { free: true, d: [{ z: [5.5, 4, 20, 12, 5.5, 20] }] } },
+    pause: { d: [R(6, 5, 4, 14), R(14, 5, 4, 14)] }, // bars, not hairlines: the weight of play beside it
+    skip_next: { d: [{ z: [4, 5, 15, 12, 4, 19] }, [18.5, 5, 18.5, 19]], x: { free: true, d: [{ z: [4, 5, 15, 12, 4, 19] }, [18.5, 5, 18.5, 19]] } },
+    skip_previous: { d: [{ z: [20, 5, 9, 12, 20, 19] }, [5.5, 5, 5.5, 19]], x: { free: true, d: [{ z: [20, 5, 9, 12, 20, 19] }, [5.5, 5, 5.5, 19]] } },
     eject: { d: [{ z: [12, 4, 20, 12, 4, 12] }, [4, 17.5, 20, 17.5]] },
     battery_full: { d: [R(7, 4.5, 10, 17), [10, 2.5, 14, 2.5]], fill: [R(9.5, 7, 5, 12)] },
     battery_saver: { d: [R(7, 4.5, 10, 17), [10, 2.5, 14, 2.5], [12, 10, 12, 16], [9, 13, 15, 13]] },
@@ -71,7 +77,8 @@ var skeletons = {
     motion_photos_off: { d: [{ o: [14.5, 12, 4.5] }, [3, 9.5, 8, 9.5], [3.5, 14.5, 8, 14.5]], cut: SLASH },
     // a memory chip: a wide package, its notch, pins along both sides (the stick with chips read as a face)
     memory_alt: { d: [R(4, 7, 16, 10), { a: [4, 12, 1.75, -90, 90] }, [7.5, 4.5, 7.5, 7], [10.5, 4.5, 10.5, 7], [13.5, 4.5, 13.5, 7], [16.5, 4.5, 16.5, 7],
-        [7.5, 17, 7.5, 19.5], [10.5, 17, 10.5, 19.5], [13.5, 17, 13.5, 19.5], [16.5, 17, 16.5, 19.5]] },
+        [7.5, 17, 7.5, 19.5], [10.5, 17, 10.5, 19.5], [13.5, 17, 13.5, 19.5], [16.5, 17, 16.5, 19.5]],
+        s: { d: [R(4, 7, 16, 10), { a: [4, 12, 1.75, -90, 90] }, [9, 4, 9, 7], [15, 4, 15, 7], [9, 17, 9, 20], [15, 17, 15, 20]] } },
     power_settings_new: { d: [{ a: [12, 13, 8, -60, 240] }, [12, 3, 12, 12]] },
     // ---- panels: the plain marks ----
     check: { d: [[5, 12.5, 9.5, 17, 19, 7.5]] },
@@ -86,6 +93,8 @@ var skeletons = {
     logout: { d: [[11, 3.5, 4, 3.5, 4, 20.5, 11, 20.5], [9, 12, 20.5, 12], [16, 7.5, 20.5, 12, 16, 16.5]] },
     // restart: the ring with its arrowhead
     restart_alt: { d: [{ a: [12, 13, 7.5, -90, 200] }, [14.5, 3, 12, 5.5, 14.5, 8]] },
+    // reboot into the other system: the restart ring round a four-paned window
+    boot_other: { d: [{ a: [12, 12, 9, -90, 200] }, [14.5, 0.5, 12, 3, 14.5, 5.5], R(8, 8, 8, 8), [12, 8, 12, 16], [8, 12, 16, 12]] },
     schedule: { d: [{ o: [12, 12, 9] }, [12, 7, 12, 12, 15.5, 15.5]] },
     home: { d: [{ z: [3.5, 11.5, 12, 3, 20.5, 11.5, 18, 11.5, 18, 20.5, 6, 20.5, 6, 11.5] }, [10, 20.5, 10, 15, 14, 15, 14, 20.5]] },
     info: { d: [{ o: [12, 12, 9] }, [12, 11, 12, 16.5]], fill: [{ dot: [12, 7.75] }] },
@@ -174,7 +183,7 @@ function points(pen, t) {
             for (var k = 0; k <= n; k++) pts.push(on(c[0], c[1], c[2], c[3] + (c[4] - c[3]) * k / n));
         }
     }
-    if (pen !== "circuit") return pts;
+    if (pen !== "circuit" || free) return pts;
     var full = [];
     for (i = 0; i < pts.length; i++)
         full = full.concat(i === 0 ? [pts[0]] : route(full[full.length - 1], pts[i]));
@@ -285,11 +294,13 @@ function draw(pen, list, solid, cut) {
 
 // a skeleton in a look's pen, in that look's keys: house { d, faint, fill }, nib { d, gilt, faint }, circuit { d, faint,
 // fill }; with a cut, the slash itself goes on top, uncut
-var cache = {};
+var cache = {}, free = false; // free: the skeleton being drawn keeps its runs off the grid
 function pen(set, name, size, smallAt) {
     var k = at(name, size, smallAt || 0);
     if (!k) return null;
     var key = set + "/" + name + "/" + (k === skeletons[name] ? "" : "s");
+    if (set === "circuit" && k.x) k = k.x;
+    free = !!k.free;
     if (cache[key]) return cache[key];
     var d = draw(set, k.d, false, k.cut), f = draw(set, k.faint, false, k.cut), s = draw(set, k.fill, true, k.cut);
     var slash = k.cut ? trace(set, k.cut) : "";

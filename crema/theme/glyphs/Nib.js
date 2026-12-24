@@ -7,9 +7,9 @@
 // smallThin and a drawing's small variant (s); faint, the alpha of what is not reached (above
 // the house's: the nib's thin side fades sooner); gilt for espresso and latte; the
 // Material Symbols the look's other glyphs use; the house colour (Themes.js pieces) each kind of app's banner takes
-// (Glyphs.appKind; "" for the rest); and how much of the tile the app's icon takes, on its banner as on a plate (appSmall:
-// at 24 px and under, where the banner is only a frame and the mark must hold its size).
-var rule = { angle: 30, thick: 2.6, thin: 0.8, smallAt: 18, smallThick: 3.3, smallThin: 1.1, faint: 0.5, gilt: ["#e8b850", "#9a6a0c"], font: "Material Symbols Sharp", weight: 500, piece: { terminal: 1, files: 1, editor: 1, settings: 1, browser: 0, chat: 0, music: 3, "": 2 }, app: 0.5, appSmall: 0.74 };
+// (Glyphs.appKind; "" for the rest); and how much of the tile the app's icon takes: the banner's full width, the banner
+// showing as its rod and tails.
+var rule = { angle: 30, thick: 2.6, thin: 0.8, smallAt: 18, smallThick: 3.3, smallThin: 1.1, faint: 0.5, gilt: ["#e8b850", "#9a6a0c"], font: "Material Symbols Sharp", weight: 500, piece: { terminal: 1, files: 1, editor: 1, settings: 1, browser: 0, chat: 0, music: 3, "": 2 }, app: 0.72 };
 
 // d: the inked strokes; gilt: the lit part, filled
 var drawings = {
@@ -18,11 +18,10 @@ var drawings = {
     prop_wand: { d: "M20 20L8 8M17.6 15.2l-2.4 2.4M15.8 13.4l-2.4 2.4", gilt: "M5.6 1.8L6.5 4.7L9.4 5.6L6.5 6.5L5.6 9.4L4.7 6.5L1.8 5.6L4.7 4.7Z",
         s: { d: "M21.5 21.5L9 9M21.5 18.5L18.5 21.5L14.5 17.5L17.5 14.5Z", gilt: "M21.5 18.5L18.5 21.5L14.5 17.5L17.5 14.5ZM5.5 .8L7 4L10.2 5.5L7 7L5.5 10.2L4 7L.8 5.5L4 4Z" } }, // small: a lit grip and a big spark, so it holds its size
     // tool: a broom, the handle bound to a fan of straw
-    prop_broom: { d: "M2.5 2.5L12 12M10.2 13.8L13.8 10.2M10.2 13.8L13.5 21.5L21.5 13.5L13.8 10.2", gilt: "M10.2 13.8L13.5 21.5L21.5 13.5L13.8 10.2Z",
-        s: { d: "M2 2L10.5 10.5M10.5 10.5L8.5 22L22 8.5Z", gilt: "M10.5 10.5L8.5 22L22 8.5Z" } }, // small: the handle into one big fan of straw
+    prop_broom: { d: "M1.5 1.5L10.5 10.5M8.5 12.5L12.5 8.5M8.5 12.5L14 21.5L21.5 14L12.5 8.5M12 15.5l4.5 4.5M15.5 12l4.5 4.5", gilt: "M8.5 12.5L14 21.5L21.5 14L12.5 8.5Z",
+        s: { d: "M1.5 1.5L10.5 10.5M8.5 12.5L12.5 8.5M8.5 12.5L14 21.5L21.5 14L12.5 8.5Z", gilt: "M8.5 12.5L14 21.5L21.5 14L12.5 8.5Z" } }, // a long handle into a full head of straw (a triangle read as a Y)
     // the counter (the coffee game): the game's winged ball, gilt
-    prop_wingball: { d: "M16 13a4 4 0 1 1-8 0a4 4 0 1 1 8 0ZM8.2 12C5.4 11.6 3.4 9.4 2.5 6c2.3 1.6 4.6 2.6 7 2.9M8.6 9.6C7 8.6 5.9 7 5.4 5M15.8 12c2.8-.4 4.8-2.6 5.7-6c-2.3 1.6-4.6 2.6-7 2.9M15.4 9.6c1.6-1 2.7-2.6 3.2-4.6", gilt: "M16 13a4 4 0 1 1-8 0a4 4 0 1 1 8 0Z",
-        s: { d: "M16.5 15a4.5 4.5 0 1 1-9 0a4.5 4.5 0 1 1 9 0ZM7.8 13L1 5.5L10 10M16.2 13L23 5.5L14 10", gilt: "M16.5 15a4.5 4.5 0 1 1-9 0a4.5 4.5 0 1 1 9 0Z" } }, // small: a big ball, two wide plain wings
+    prop_wingball: { d: "M17 15a5 5 0 1 1-10 0a5 5 0 1 1 10 0ZM7.5 12.5L1 6.5L4 7L3.5 4L7 7L7.5 4.5L10.5 10M16.5 12.5L23 6.5L20 7L20.5 4L17 7L16.5 4.5L13.5 10", gilt: "M17 15a5 5 0 1 1-10 0a5 5 0 1 1 10 0Z" }, // a big ball, two feathered wings
     // battery: a goblet on its stem and foot, the wine lit at the left
     prop_goblet: { d: "M5 3.5h14c0 5.2-3 8.8-7 9.5c-4-.7-7-4.3-7-9.5ZM12 13v5.5M7 21c1-2 3-2.8 5-2.8s4 .8 5 2.8Z", gilt: "M6.8 5.5h5c-.1 2.8-1.2 4.9-3 5.6C7.8 10 7 8 6.8 5.5Z" },
     // the workspaces: a house banner on its rod, its foot cut in three points (a pointed tail read as a bookmark), a gilt crest
@@ -38,7 +37,7 @@ var drawings = {
     // memory: a memory chip, its notch and pins, the die lit (a scroll named nothing)
     prop_memchip: { d: "M4 7h16v10H4ZM4 10.25a1.75 1.75 0 0 1 0 3.5M7.5 4.5V7M10.5 4.5V7M13.5 4.5V7M16.5 4.5V7M7.5 17v2.5M10.5 17v2.5M13.5 17v2.5M16.5 17v2.5", gilt: "M8 10h8v4H8Z" },
     // disk: a chest, its high domed lid and a big gilt lock
-    prop_chest: { d: "M3.5 12h17v8.5h-17ZM3.5 12V9.5c0-3 2-5 5-5h7c3 0 5 2 5 5V12", gilt: "M10 10h4v5h-4Z" },
+    prop_chest: { d: "M2.5 12h19v8h-19ZM2.5 12V10c0-2.5 2-4 4.5-4h10c2.5 0 4.5 1.5 4.5 4v2M7 6.2V20M17 6.2V20", gilt: "M10.5 10.5h3v4h-3Z" }, // wide and low, strapped (the jar stands tall)
 
     // ---- Material names the hall draws itself (the "magic" swaps were duplicates or stock) ----
     // a favourite: a five-pointed star, gilt
@@ -65,8 +64,6 @@ var drawings = {
     power_settings_new: { d: "M7 6a8 8 0 1 0 10 0M12 2.5v9" },
     // suspend: the moon and a z
     bedtime: { d: "M11 3.5A8.5 8.5 0 1 0 20 13.5A7 7 0 0 1 11 3.5ZM15 3h4.5l-4.5 5h4.5", gilt: "M11 3.5A8.5 8.5 0 1 0 20 13.5A7 7 0 0 1 11 3.5Z" },
-    // reboot into the other system: a big four-paned window and the arrow arching over into it
-    boot_other: { d: "M2.5 8.5h12v13h-12ZM8.5 8.5v13M2.5 15h12M8.5 8.5V4.5h10v8M15.5 9.5l3 3 3-3" },
 };
 // the same thing gets the same drawing: Material's CPU, RAM and drive glyphs are the gauges' props
 drawings.memory = drawings.prop_orb;
