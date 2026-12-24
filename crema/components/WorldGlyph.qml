@@ -38,12 +38,13 @@ Item {
         scale: root.size / 24
         transformOrigin: Item.TopLeft
 
-        Shape { // a gauge's level (a full goblet, a full chest): the thing filled in the caller's colour, under the gilt
+        Shape { // a gauge's level (a full goblet, a full chest): the thing filled in a tint of the caller's colour, under
+            // the gilt, so the ink lines inside it (the chest's straps) stay seen
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
                 strokeWidth: -1
-                fillColor: root.color
+                fillColor: Qt.rgba(root.color.r, root.color.g, root.color.b, root.color.a * 0.4)
                 PathSvg { path: root.nib && root.solid ? root.d?.level ?? "" : "" }
             }
         }

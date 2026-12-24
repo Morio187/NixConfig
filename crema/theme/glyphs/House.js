@@ -35,9 +35,9 @@ var drawings = {
     draw: { d: "M14 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5M6 13h4M6 17h5M18.5 3.5l2 2L13 13l-3 1 1-3Z" },
     battery_saver: { d: "M9 4.5h6a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2ZM10 2.5h4M12 9.5v7M8.5 13h7",
         s: { d: "M9 4.5h6a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2ZM10 2.5h4M12 10.5v5M9.5 13h5" } },
-    // balanced power (the launcher's power profiles, beside eco and bolt): a dial, its needle straight up (a beam
-    // balance read as justice scales)
-    balance: { d: "M3.5 18a8.5 8.5 0 0 1 17 0M12 18v-7M6 12l1.4 1.4M18 12l-1.4 1.4M2.5 21h19", fill: "M13.6 18a1.6 1.6 0 1 1-3.2 0a1.6 1.6 0 1 1 3.2 0Z" },
+    // balanced power (the launcher's power profiles, between eco and bolt): a slider over its three stops, set to the
+    // middle (a beam balance read as justice scales and too close to the unit scale, a dial as a speedometer)
+    balance: { d: "M2.5 10h19M2.5 15.5v2.5M12 15.5v2.5M21.5 15.5v2.5", fill: "M15 10a3 3 0 1 1-6 0a3 3 0 1 1 6 0Z" },
     // night light: the moon and a star (the screen round it named nothing at 16 px)
     nightlight: { d: "M10.5 4A8 8 0 1 0 20 13.5A6.5 6.5 0 0 1 10.5 4Z", fill: "M17.5 2.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z" },
     // web search: a magnifier with a globe in the lens

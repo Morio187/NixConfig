@@ -31,12 +31,13 @@ var drawings = {
     // the club: the bean jar (lid, neck, shoulders; its beans the level) and a café tin (lid, knob, a lit bean on its label)
     prop_jar: { d: "M8 3H16V6H8V3M9 6V8L5 12V19L7 21H17L19 19V12L15 8V6", level: "M8 17L9.5 15.5L11 17L9.5 18.5ZM13 17L14.5 15.5L16 17L14.5 18.5ZM10.5 13.5L12 12L13.5 13.5L12 15Z" },
     prop_tin: { d: "M4 6H20V9H4V6M5 9V20H19V9M10 6V4H14V6M5 12H19M5 17H19", fill: "M12 12.5L14 14.5L12 16.5L10 14.5Z" },
-    // emblem: an identity disc in flight: the rim, the centre hole, the trails behind it
-    prop_disc: { d: "M11 4H17L22 9V15L17 20H11L6 15V9L11 4M13 11H15V13H13V11M1 9H4M1 15H4" }, // round, its hole, two trails behind: thrown
-    // tool: a light cycle from the side: a long low body over two small wheels, rising to the handlebar at the front
-    prop_cycle: { d: "M4 14H5.5L7 15.5V18.5L5.5 20H2.5L1 18.5V15.5L2.5 14H4V11H16L19 14H21.5L23 15.5V18.5L21.5 20H18.5L17 18.5V15.5L18.5 14H19L16 11L18 9H20" },
+    // emblem: an identity disc, tilted: its rim and its core joined by one spoke (trails behind it read as a camera)
+    prop_disc: { d: "M2 12V10L5 7H19L22 10V14L19 17H5L2 14V12H7V11L8 10H16L17 11V13L16 14H8L7 13V12" }, // seen tilted, a flat disc, not a target
+    // tool: a light cycle: two big wheels on one axle line, the body's canopy over both, the handlebar at the front
+    // (small wheels under a thin body lost the body)
+    prop_cycle: { d: "M5 11H7L9 13V15H15V13L17 11H21L23 13V17L21 19H17L15 17V15H9V17L7 19H3L1 17V13L3 11H5L8 8H16L19 11L16 8V6H18" },
     // the counter (the coffee game): a joystick, its ball on the stick
-    prop_joystick: { d: "M3 15H21L22 16V20L21 21H3L2 20V16L3 15M15 15L9.1 9.1M5.75 4H8.25L10 5.75V8.25L8.25 10H5.75L4 8.25V5.75L5.75 4M5 15V13H8V15" },
+    prop_joystick: { d: "M4 21V17L6 15H12V9H13L15 7V5L13 3H11L9 5V7L11 9H12V15H18L20 17V21H4" }, // upright (lying over it read as a pipe)
     // battery: a power cell standing on end
     prop_cell: { d: "M10 3H14V5H16L18 7V19L16 21H8L6 19V7L8 5H10V3", level: "M8.75 8H15.25V18.5H8.75Z" },
     // the workspaces: a trail marker
@@ -44,8 +45,7 @@ var drawings = {
     // the tray: an in-tray, its front dipped where things go in
     prop_recognizer: { d: "M3 13H8L10 15H14L16 13H21V20H3V13V4H21V13" },
     // money: a bit, a cut gem: its table, girdle and facets
-    prop_bit: { d: "M9 3H15L21 9V15L15 21H9L3 15V9L9 3M15 8.5H10.5L9.5 9.5V11.5L10.5 12.5H13.5L14.5 13.5V14.5L13.5 15.5H9M12 6.5V17.5",
-        s: { d: "M9 3H15L21 9V15L15 21H9L3 15V9L9 3M12 7.5V16.5M9.5 9.5H14.5M9.5 14.5H14.5" } },
+    prop_bit: { d: "M3 9L7 5H17L21 9L12 18L3 9H21H17L13 5H11L7 9L12 14L17 9" }, // (a coin with a dollar read as any money)
     // temperature: a thermometer with two marks
     prop_heat: { d: "M16 7H14V5L12 3L10 5V15L8 17V19L10 21H14L16 19V17L14 15V11H16", level: "M11.4 6.5H12.6V16.5H13.4V19.2H10.6V16.5H11.4Z" },
     // CPU: a chip with two pins a side

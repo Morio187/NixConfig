@@ -96,14 +96,16 @@ var skeletons = {
     logout: { d: [[11, 3.5, 4, 3.5, 4, 20.5, 11, 20.5], [9, 12, 20.5, 12], [16, 7.5, 20.5, 12, 16, 16.5]] },
     // restart: the ring with its arrowhead
     restart_alt: { d: [{ a: [12, 13, 7.5, -90, 200] }, [14.5, 3, 12, 5.5, 14.5, 8]] },
-    // reboot into the other system: a big four-paned window, a small restart arrow at its corner (a ring round the
-    // window read as a timer); the arrow's open quarter faces the window
-    boot_other: { d: [R(3, 3, 12, 12), [9, 3, 9, 15], [3, 9, 15, 9], { a: [18, 18, 3.5, -90, 180] }, [19.5, 13, 18, 14.5, 19.5, 16]] },
+    // reboot into the other system: a four-paned window, a large arrow sweeping over its top right corner (a ring round
+    // the window read as a timer, a small hook under it as a grid with a blob)
+    boot_other: { d: [R(3, 9, 11, 12), [8.5, 9, 8.5, 21], [3, 15, 14, 15], { a: [14, 10, 6, -150, 0] }, [17.5, 8, 20, 10.5, 22.5, 8]] },
     schedule: { d: [{ o: [12, 12, 9] }, [12, 7, 12, 12, 15.5, 15.5]] },
     home: { d: [{ z: [3.5, 11.5, 12, 3, 20.5, 11.5, 18, 11.5, 18, 20.5, 6, 20.5, 6, 11.5] }, [10, 20.5, 10, 15, 14, 15, 14, 20.5]] },
     info: { d: [{ o: [12, 12, 9] }, [12, 11, 12, 16.5]], fill: [{ dot: [12, 7.75] }] },
     // a warning: the road sign's diamond (45 degree sides, so the circuit pen keeps it whole) and its mark
-    warning: { d: [{ z: [12, 2.5, 21.5, 12, 12, 21.5, 2.5, 12] }, [12, 7.5, 12, 13]], fill: [{ dot: [12, 16.25] }] },
+    warning: { d: [{ z: [12, 2.5, 21.5, 12, 12, 21.5, 2.5, 12] }, [12, 7.5, 12, 13]], fill: [{ dot: [12, 16.25] }],
+        // the circuit's: the warning triangle (its diamond read as a road sign, not a warning)
+        x: { free: true, d: [{ z: [12, 3, 22, 20.5, 2, 20.5] }, [12, 9, 12, 14]], fill: [{ dot: [12, 17.25] }] } },
     download: { d: [[12, 3.5, 12, 15], [7, 10, 12, 15, 17, 10], [4.5, 20, 19.5, 20]] },
     folder: { d: [{ z: [3, 5, 9.5, 5, 11.5, 7, 21, 7, 21, 19, 3, 19] }, [3, 10, 21, 10]] },
     calendar_month: { d: [R(3.5, 5, 17, 15.5), [3.5, 9.5, 20.5, 9.5], [8, 3, 8, 6.5], [16, 3, 16, 6.5]], fill: [{ dot: [8, 13.5] }, { dot: [12, 13.5] }, { dot: [16, 13.5] }, { dot: [8, 17] }, { dot: [12, 17] }] }
