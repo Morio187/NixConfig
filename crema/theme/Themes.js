@@ -71,6 +71,8 @@ const iconSets = {
     arcade: { coffee: "videogame_asset", star: "stars", music_note: "piano", settings: "tune", apps: "grid_view", search: "joystick" },
     magic: { star: "auto_awesome", settings: "magic_button", search: "visibility", lock: "key", mail: "history_edu", coffee: "emoji_food_beverage" },
     nature: { coffee: "eco", star: "local_florist", music_note: "nature", settings: "yard", search: "forest", apps: "potted_plant" },
+    // nature without its settings and search: a house-family look keeps the house's gear and magnifier
+    hill: { coffee: "eco", star: "local_florist", music_note: "nature", apps: "potted_plant" },
     ocean: { coffee: "sailing", star: "water", music_note: "waves", settings: "anchor", search: "scuba_diving" },
     cyber: { coffee: "memory", star: "bolt", settings: "developer_board", search: "radar", lock: "fingerprint", apps: "hub", music_note: "graphic_eq" },
     winter: { coffee: "emoji_food_beverage", star: "ac_unit", music_note: "snowing", settings: "severe_cold", search: "snowboarding" }
@@ -81,7 +83,7 @@ const brewed = [
     ["hyperspace", "Hyperspace", 2600, "Star fields and the hum of a laser sword.", 250, 0.14, null, { icons: "space", motion: "snappy", idle: "wish star" }],
     ["upsidedown", "The other side", 2200, "Flickering fairy lights and a red sky.", 22, 0.17, 10, { icons: "spooky", idle: "boo" }],
     ["greenrain", "Green rain", 2400, "Falling code. Red pill or blue?", 145, 0.17, 150, { icons: "cyber", motion: "snappy", idle: "glitches out" }],
-    ["breakfast", "Second breakfast", 1200, "Round doors, moss and pipe smoke.", 120, 0.09, 85, { icons: "nature" }],
+    ["breakfast", "Second breakfast", 1200, "Round doors, moss and pipe smoke.", 120, 0.09, 85, { icons: "hill" }],
     ["bathhouse", "Spirit bathhouse", 1800, "Lacquer red, steam and soot sprites.", 25, 0.15, 50, { idle: "hot spring" }],
     ["forestspirit", "Forest spirit", 1500, "Rain on a big leaf at the bus stop.", 140, 0.1, 120, { icons: "nature", motion: "floaty", idle: "leaf fall" }],
     ["greathall", "Great hall", 2000, "Floating candles and house banners.", 25, 0.13, 70, { icons: "magic", idle: "casts a spell" }],
@@ -443,10 +445,10 @@ const props = {
     woe: { emblem: "prop_cello", tool: "prop_typewriter", battery: "prop_candle", money: ["coin", "coins", "prop_coin"], pip: ["prop_cello"], counter: "prop_typewriter", tray: "prop_candelabra", rail: "arch" },
     ghosttour: { emblem: "prop_candelabra", tool: "prop_crystal", battery: "prop_crystal", money: ["spirit", "spirits", "prop_wisp"], temp: "prop_candle", pip: ["prop_wisp"], counter: "prop_crystal", tray: "prop_candelabra", rail: "arch" },
     slimer: { emblem: "prop_trap", tool: "prop_pke", battery: "prop_slime", money: ["drop of slime", "drops of slime", "prop_slime"], pip: ["prop_slime"], counter: "prop_pke", tray: "prop_trap", rail: "card" },
-    cherrypie: { emblem: "prop_pie", tool: "prop_owl", battery: "prop_preserves", money: ["dime", "dimes", "prop_dime"], disk: "prop_log", pip: ["prop_cherries"], counter: "prop_shake", tray: "prop_basket", rail: "card" },
+    cherrypie: { emblem: "prop_pie", tool: "prop_owl", battery: "prop_preserves", money: ["dime", "dimes", "prop_dime"], pip: ["prop_cherries"], counter: "prop_shake", tray: "prop_basket", rail: "card" },
     greathall: { emblem: "prop_wand", tool: "prop_broom", battery: "prop_goblet", money: ["galleon", "galleons", "prop_galleon"], cpu: "prop_orb", memory: "prop_memchip", temp: "prop_candle", disk: "prop_chest", pip: ["prop_pennant"], counter: "prop_wingball", tray: "prop_cauldron", rail: "scroll" },
     potions: { emblem: "prop_cauldron", tool: "prop_snake", battery: "prop_flask", money: ["sickle", "sickles", "prop_coin"], pip: ["prop_flask"], counter: "prop_snake", tray: "prop_cauldron", rail: "scroll" },
-    breakfast: { emblem: "prop_door", tool: "prop_pipe2", battery: "prop_pipe2", money: ["silver penny", "silver pennies", "prop_coin"], memory: "prop_ring", pip: ["prop_door"], counter: "prop_pipe2", tray: "prop_ring", rail: "scroll" },
+    breakfast: { emblem: "prop_kettle", tool: "prop_mushroom", battery: "prop_alemug", money: ["silver penny", "silver pennies", "prop_coin"], pip: ["prop_door"], counter: "prop_pan", tray: "prop_ring", rail: "scroll" },
     spice: { emblem: "prop_worm", tool: "prop_thumper", battery: "prop_flask", money: ["measure of spice", "measures of spice", "prop_spice"], pip: ["prop_spice"], counter: "prop_thumper", tray: "prop_worm", rail: "scroll" },
     wilds: { emblem: "prop_sword", tool: "prop_shield2", battery: "prop_heart", money: ["rupee", "rupees", "prop_rupee"], pip: ["prop_rupee"], counter: "prop_shield2", tray: "prop_chest", rail: "scroll" },
     bathhouse: { emblem: "prop_token", tool: "prop_train", battery: "prop_token", money: ["gold nugget", "gold nuggets", "prop_nugget"], pip: ["prop_token"], counter: "prop_train", tray: "prop_nugget", rail: "scroll" },
@@ -465,7 +467,7 @@ const props = {
     pride: { emblem: "prop_rock", tool: "prop_tree", battery: "prop_rock", money: ["pawprint", "pawprints", "prop_paw"], pip: ["prop_paw"], counter: "prop_tree", tray: "prop_rock", rail: "tag" },
     spaceranger: { emblem: "prop_rocket", tool: "prop_laser", battery: "prop_battery", money: ["battery", "batteries", "prop_battery"], pip: ["prop_rocket"], counter: "prop_laser", tray: "prop_battery", rail: "panel" },
     balloonhouse: { emblem: "prop_balloonhouse", tool: "prop_cane", battery: "prop_balloon", money: ["badge", "badges", "prop_badge"], pip: ["prop_balloon"], counter: "prop_cane", tray: "prop_balloonhouse", rail: "polaroid" },
-    littlechef: { emblem: "prop_toque", tool: "prop_ladle", battery: "prop_pot", money: ["cheese", "cheeses", "prop_cheese"], pip: ["prop_cheese"], counter: "prop_ladle", tray: "prop_pot", rail: "tag" }
+    littlechef: { emblem: "prop_toque", tool: "prop_whisk", battery: "prop_pot", money: ["cheese", "cheeses", "prop_wheel"], pip: ["prop_cheese"], counter: "prop_ladle", tray: "prop_mill", rail: "tag" }
 };
 // ---- words: each world's own idiom where the café had its own (the lock's door sign, the day and night hours, the
 // power menu, Keep awake), never a franchise's catchphrase or a character's name. Theme.word(key, plain) reads them; a

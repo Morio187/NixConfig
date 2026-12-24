@@ -171,7 +171,7 @@ anything that is not one of the world's own drawings).
 | cherrypie | prop_pie | prop_owl | prop_preserves | prop_shake | prop_basket | prop_cherries | prop_dime |
 | greathall | prop_wand | prop_broom | prop_goblet | prop_wingball | prop_cauldron | prop_pennant | prop_galleon |
 | potions | prop_cauldron | prop_snake | prop_flask | prop_snake | prop_cauldron | prop_flask | prop_coin |
-| breakfast | prop_door | prop_pipe2 | prop_pipe2 | prop_pipe2 | prop_ring | prop_door | prop_coin |
+| breakfast | prop_kettle | prop_mushroom | prop_alemug | prop_pan | prop_ring | prop_door | prop_coin |
 | spice | prop_worm | prop_thumper | prop_flask | prop_thumper | prop_worm | prop_spice | prop_spice |
 | wilds | prop_sword | prop_shield2 | prop_heart | prop_shield2 | prop_chest | prop_rupee | prop_rupee |
 | bathhouse | prop_token | prop_train | prop_token | prop_train | prop_nugget | prop_token | prop_nugget |
@@ -190,7 +190,7 @@ anything that is not one of the world's own drawings).
 | pride | prop_rock | prop_tree | prop_rock | prop_tree | prop_rock | prop_paw | prop_paw |
 | spaceranger | prop_rocket | prop_laser | prop_battery | prop_laser | prop_battery | prop_rocket | prop_battery |
 | balloonhouse | prop_balloonhouse | prop_cane | prop_balloon | prop_cane | prop_balloonhouse | prop_balloon | prop_badge |
-| littlechef | prop_toque | prop_ladle | prop_pot | prop_ladle | prop_pot | prop_cheese | prop_cheese |
+| littlechef | prop_toque | prop_whisk | prop_pot | prop_ladle | prop_mill | prop_cheese | prop_wheel |
 
 ## Files
 

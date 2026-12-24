@@ -135,10 +135,7 @@ for (const [set, S] of Object.entries(HL.sets)) {
         const slots = [...SLOTS.map(k => [k, p[k] ?? { cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" }[k]]), ["money", p.money[2]], ...p.pip.map(g => ["pip", g])];
         for (const [k, g] of slots) a.ok(g && S.drawings[g], `${id}.${k}: ${g} not in ${set}`);
         const names = slots.map(s => s[1]);
-        // shortcut: breakfast and littlechef still name one prop for several slots in Themes.js (door, pipe; ladle, pot,
-        // cheese); check them too once each slot has its own drawing
-        if (!["breakfast", "littlechef"].includes(id))
-            a.strictEqual(new Set(names).size, names.length, `${id}: two slots share a drawing (${names.join(", ")})`);
+        a.strictEqual(new Set(names).size, names.length, `${id}: two slots share a drawing (${names.join(", ")})`);
         // a workspace mark: empty, with windows and active, three different shapes (not only a colour or a fill)
         for (const g of p.pip) {
             const forms = [g + "_empty", g, g + "_active"].map(n => S.drawings[n]);
