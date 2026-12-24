@@ -176,20 +176,27 @@ function steps(pr) {
 }
 
 // ---- the pens ----
+// A pen is an engine and its corners (style: the set's rule, Glyphs.js; the house and the sets named here by name):
 // house: round ends and joins, outline corners rounded, true arcs, a dot a solid disc
 // nib: sharp corners, true arcs (the broad nib makes the thick and thin), a dot one short cut of the nib
 // circuit: every arc on the octagon, every run off the 45/90 grid routed like a trace (straight, 45, straight),
-//          right-angle corners chamfered, a dot a small square; the trail is snapped to pixels when drawn (Circuit.js)
-function corner(pen, prev, p, next) {
+//          right-angle corners chamfered, a dot a small square; the trail is snapped to pixels when drawn (Circuit.js);
+//          without diagonals (diag false: pixel art) every run off the 0/90 grid goes in steps of one 2-unit cell, on
+//          cell centres, corners square, a dot one cell
+function style(set, rule) {
+    var e = rule && rule.engine || set;
+    return { e: e, c: rule && rule.corners || (e === "house" ? "round" : e === "nib" ? "sharp" : "chamfer"), diag: !rule || rule.diag !== false };
+}
+function corner(st, prev, p, next) {
     var ax = prev[0] - p[0], ay = prev[1] - p[1], bx = next[0] - p[0], by = next[1] - p[1];
     var la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
-    if (pen === "nib" || la < 1e-6 || lb < 1e-6) return "L" + n2(p[0]) + " " + n2(p[1]);
+    if (st.c === "sharp" || st.c === "square" || la < 1e-6 || lb < 1e-6) return "L" + n2(p[0]) + " " + n2(p[1]);
     var right = Math.abs(ax * bx + ay * by) / (la * lb) < 0.02;
     // a corner of 2 (1 on a small box: a chamfered 5 px box reads as a ring)
-    var r = pen === "circuit" && Math.min(la, lb) < 8 ? Math.min(1, la / 4, lb / 4) : Math.min(2, la / 3, lb / 3);
-    if (pen === "circuit" && !right) return "L" + n2(p[0]) + " " + n2(p[1]);
+    var r = st.c === "chamfer" && Math.min(la, lb) < 8 ? Math.min(1, la / 4, lb / 4) : Math.min(2, la / 3, lb / 3);
+    if (st.c === "chamfer" && !right) return "L" + n2(p[0]) + " " + n2(p[1]);
     var p1 = [p[0] + ax / la * r, p[1] + ay / la * r], p2 = [p[0] + bx / lb * r, p[1] + by / lb * r];
-    return "L" + n2(p1[0]) + " " + n2(p1[1]) + (pen === "house" ? "Q" + n2(p[0]) + " " + n2(p[1]) + " " : "L") + n2(p2[0]) + " " + n2(p2[1]);
+    return "L" + n2(p1[0]) + " " + n2(p1[1]) + (st.c === "round" ? "Q" + n2(p[0]) + " " + n2(p[1]) + " " : "L") + n2(p2[0]) + " " + n2(p2[1]);
 }
 // a run off the grid, as a trace: straight halves at both ends, the 45 run between
 function route(a, b) {
@@ -200,27 +207,51 @@ function route(a, b) {
     var p1 = [a[0] + h[0], a[1] + h[1]], p2 = [p1[0] + d * sx, p1[1] + d * sy];
     return [p1, p2, b];
 }
+// a run without diagonals: from cell centre to cell centre (odd units) in single-cell steps along 0 and 90 degrees
+function cell(v) { return 2 * Math.round((v - 1) / 2) + 1; }
+function stairs(a, b) {
+    var x = a[0], y = a[1], dx = Math.abs(b[0] - x) / 2, dy = Math.abs(b[1] - y) / 2, sx = Math.sign(b[0] - x), sy = Math.sign(b[1] - y);
+    if (!dx || !dy) return [b];
+    var out = [], err = dx - dy;
+    while (x !== b[0] || y !== b[1]) { // Bresenham over the cells, a diagonal move split in two
+        var e2 = 2 * err;
+        if (e2 > -dy) { err -= dy; x += 2 * sx; out.push([x, y]); }
+        if (e2 < dx) { err += dx; y += 2 * sy; out.push([x, y]); }
+    }
+    return out;
+}
+// the corners of a run of points (collinear and repeated points dropped)
+function corners(p, closed) {
+    var q = p.filter(function (v, i) { return i === 0 || v[0] !== p[i - 1][0] || v[1] !== p[i - 1][1]; });
+    if (closed && q.length > 1 && q[0][0] === q[q.length - 1][0] && q[0][1] === q[q.length - 1][1]) q.pop();
+    return q.filter(function (v, i) {
+        if (!closed && (i === 0 || i === q.length - 1)) return true;
+        var u = q[(i + q.length - 1) % q.length], w = q[(i + 1) % q.length];
+        return (v[0] - u[0]) * (w[1] - v[1]) - (v[1] - u[1]) * (w[0] - v[0]) !== 0;
+    });
+}
 // a primitive as plain points: circuit arcs on the octagon and runs routed; house and nib arcs sampled every 7.5 degrees
-function points(pen, t) {
+function points(st, t) {
     var pts = [], i;
     for (i = 0; i < t.s.length; i++) {
-        var st = t.s[i];
-        if (!st.arc) pts.push(st);
-        else if (pen === "circuit") pts = pts.concat(octArc.apply(null, st.arc));
+        var s = t.s[i];
+        if (!s.arc) pts.push(s);
+        else if (st.e === "circuit") pts = pts.concat(octArc.apply(null, s.arc));
         else {
-            var c = st.arc, n = Math.max(2, Math.ceil((c[4] - c[3]) / 7.5));
+            var c = s.arc, n = Math.max(2, Math.ceil((c[4] - c[3]) / 7.5));
             for (var k = 0; k <= n; k++) pts.push(on(c[0], c[1], c[2], c[3] + (c[4] - c[3]) * k / n));
         }
     }
-    if (pen !== "circuit" || free) return pts;
-    var full = [];
+    if (st.e !== "circuit" || free && st.diag) return pts;
+    var step = st.diag ? route : stairs, full = [];
+    if (!st.diag) pts = pts.map(function (v) { return [cell(v[0]), cell(v[1])]; });
     for (i = 0; i < pts.length; i++)
-        full = full.concat(i === 0 ? [pts[0]] : route(full[full.length - 1], pts[i]));
+        full = full.concat(i === 0 ? [pts[0]] : step(full[full.length - 1], pts[i]));
     if (t.closed && full.length > 2) {
-        var back = route(full[full.length - 1], full[0]);
+        var back = step(full[full.length - 1], full[0]);
         full = full.concat(back.slice(0, back.length - 1));
     }
-    return full;
+    return st.diag ? full : corners(full, t.closed);
 }
 // the gap a slash cuts: how far a point is from the cut line, and the runs of a line left outside the gap
 var GAP = 2.2;
@@ -248,15 +279,15 @@ function clip(pts, closed, cut) {
         });
     });
 }
-function trace(pen, pr) {
+function trace(st, pr) {
     var t = steps(pr);
     if (!t) return "";
     var i;
-    if (pen === "circuit")
-        return poly(pen, points(pen, t), t.closed);
+    if (st.e === "circuit")
+        return poly(st, points(st, t), t.closed);
     // house and nib: true arcs; outlines made only of points get the pen's corners
     if (t.s.every(function (x) { return !x.arc; }))
-        return poly(pen, t.s, t.closed);
+        return poly(st, t.s, t.closed);
     var d = "", cur = null;
     for (i = 0; i < t.s.length; i++) {
         var s = t.s[i];
@@ -279,13 +310,13 @@ function trace(pen, pr) {
     }
     return d + (t.closed ? "Z" : "");
 }
-function poly(pen, p, closed) {
+function poly(st, p, closed) {
     var n = p.length, d = "M" + n2(p[0][0]) + " " + n2(p[0][1]);
-    if (closed && pen !== "nib" && n > 2) { // start mid-edge so every corner gets its turn
+    if (closed && st.c !== "sharp" && st.c !== "square" && n > 2) { // start mid-edge so every corner gets its turn
         var m = [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2];
         d = "M" + n2(m[0]) + " " + n2(m[1]);
         for (var k = 1; k <= n; k++)
-            d += corner(pen, p[k - 1], p[k % n], p[(k + 1) % n]);
+            d += corner(st, p[k - 1], p[k % n], p[(k + 1) % n]);
         return d + "Z";
     }
     for (var i = 1; i < n; i++)
@@ -293,48 +324,54 @@ function poly(pen, p, closed) {
     return d + (closed ? "Z" : "");
 }
 // a dot in the pen: { key: where it goes, d: its path }
-function dot(pen, x, y) {
-    if (pen === "house") return { fill: "M" + (x + 1.5) + " " + y + "a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0Z" };
-    if (pen === "nib") return { line: "M" + n2(x - 0.45) + " " + n2(y - 0.75) + "L" + n2(x + 0.45) + " " + n2(y + 0.75) };
-    var h = 1.2; // a lit square about one trail wide (a ring of trail ran keys together)
+function dot(st, x, y) {
+    if (st.e === "house") return { fill: "M" + (x + 1.5) + " " + y + "a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0Z" };
+    if (st.e === "nib") return { line: "M" + n2(x - 0.45) + " " + n2(y - 0.75) + "L" + n2(x + 0.45) + " " + n2(y + 0.75) };
+    var h = st.diag ? 1.2 : 1; // a lit square about one trail wide (a ring of trail ran keys together); a pixel art cell
+    if (!st.diag) x = cell(x), y = cell(y);
     return { fill: "M" + n2(x - h) + " " + n2(y - h) + "L" + n2(x + h) + " " + n2(y - h) + "L" + n2(x + h) + " " + n2(y + h) + "L" + n2(x - h) + " " + n2(y + h) + "Z" };
 }
 // one list of primitives in a pen: { line, fill } paths
-function draw(pen, list, solid, cut) {
+function draw(st, list, solid, cut) {
     var line = "", fill = "";
     (list || []).forEach(function (pr) {
         if (cut && pr.dot) {
-            if (off(cut, pr.dot) >= GAP) line += dot(pen, pr.dot[0], pr.dot[1]).line || "", fill += dot(pen, pr.dot[0], pr.dot[1]).fill || "";
+            if (off(cut, pr.dot) >= GAP) line += dot(st, pr.dot[0], pr.dot[1]).line || "", fill += dot(st, pr.dot[0], pr.dot[1]).fill || "";
         } else if (cut) {
             var t = steps(pr);
-            clip(points(pen, t), t.closed, cut).forEach(function (r) { line += poly(pen, r, false); });
+            clip(points(st, t), t.closed, cut).forEach(function (r) {
+                if (!st.diag) r = corners(r.map(function (v) { return [cell(v[0]), cell(v[1])]; }), false); // the cut ends on cells
+                if (r.length > 1) line += poly(st, r, false);
+            });
         } else if (pr.dot) {
-            var t = dot(pen, pr.dot[0], pr.dot[1]);
+            var t = dot(st, pr.dot[0], pr.dot[1]);
             line += t.line || "";
             fill += t.fill || "";
-        } else if (solid) { // a solid accent: filled (house, circuit), gilt under its outline (nib)
-            fill += trace(pen, pr);
-            if (pen === "nib") line += trace(pen, pr);
+        } else if (solid) { // a solid accent: filled (house, circuit), gilt under its outline (nib); pixel art's runs
+            // from cell centre to centre, so its trail fills the outer half cells
+            fill += trace(st, pr);
+            if (st.e === "nib" || !st.diag) line += trace(st, pr);
         } else
-            line += trace(pen, pr);
+            line += trace(st, pr);
     });
     return { line: line, fill: fill };
 }
 
-// a skeleton in a look's pen, in that look's keys: house { d, faint, fill }, nib { d, gilt, faint }, circuit { d, faint,
-// fill }; with a cut, the slash itself goes on top, uncut
+// a skeleton in a look's pen, in that engine's keys: house { d, faint, fill }, nib { d, gilt, faint }, circuit { d, faint,
+// fill }; with a cut, the slash itself goes on top, uncut. rule: the set's (its engine and corners); without one the
+// pen is the set's name (house, nib, circuit)
 var cache = {}, free = false; // free: the skeleton being drawn keeps its runs off the grid
-function pen(set, name, size, smallAt) {
-    var k = at(name, size, smallAt || 0);
+function pen(set, name, size, smallAt, rule) {
+    var k = at(name, size, smallAt || 0), st = style(set, rule);
     if (!k) return null;
     var key = set + "/" + name + "/" + (k === skeletons[name] ? "" : "s");
-    if (set === "circuit" && k.x) k = k.x;
+    if (st.e === "circuit" && k.x) k = k.x;
     free = !!k.free;
     if (cache[key]) return cache[key];
-    var d = draw(set, k.d, false, k.cut), f = draw(set, k.faint, false, k.cut), s = draw(set, k.fill, true, k.cut);
-    var slash = k.cut ? trace(set, k.cut) : "";
+    var d = draw(st, k.d, false, k.cut), f = draw(st, k.faint, false, k.cut), s = draw(st, k.fill, true, k.cut);
+    var slash = k.cut ? trace(st, k.cut) : "";
     var out = { d: d.line + s.line + slash, faint: f.line + f.fill };
-    if (set === "house" || set === "circuit") out.fill = d.fill + s.fill;
-    else if (set === "nib") out.gilt = d.fill + s.fill;
+    if (st.e === "house" || st.e === "circuit") out.fill = d.fill + s.fill;
+    else if (st.e === "nib") out.gilt = d.fill + s.fill;
     return cache[key] = out;
 }

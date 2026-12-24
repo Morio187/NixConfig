@@ -4,11 +4,11 @@ import qs.theme
 import "../theme/glyphs/Glyphs.js" as Glyphs
 import "../theme/glyphs/Circuit.js" as Circuit
 
-// One drawing of a look's own set, on its 24 px grid, in that set's style (its rule in Nib.js or Circuit.js), or a
-// shared skeleton drawn in that set's pen (Skeleton.js):
+// One drawing of a look's own set, on its 24 px grid, in that set's style (its rule: Nib.js, Circuit.js, Pixel.js), or a
+// shared skeleton drawn in that set's pen (Skeleton.js). The rule's engine draws it:
 //   nib      the strokes inked with a broad nib: the thin line laid down at copies spread along the nib's edge, so the
 //            stroke is thick across the nib and thin along it, its ends cut square to the nib; the gilt fill under it
-//   circuit  one trail, square caps and mitred joins, in whole pixels on the pixel grid (Circuit.snap)
+//   circuit  one trail, square caps and mitred joins, in whole pixels on the pixel grid (Circuit.snap, by the set's rule)
 // Either way what is not reached (a level, a thing switched off) is drawn faint, and a gauge filling up (solid) lights
 // its level block.
 Item {
@@ -22,7 +22,7 @@ Item {
 
     readonly property var d: Glyphs.at(set, name, size)
     readonly property var rule: Glyphs.ruleOf(set) ?? ({})
-    readonly property bool nib: set === "nib"
+    readonly property bool nib: rule.engine === "nib"
     readonly property bool small: size <= (rule.smallAt ?? 0)
     readonly property real thin: small ? rule.smallThin ?? 0 : rule.thin ?? 0
     readonly property real reach: ((small ? rule.smallThick : rule.thick) ?? 0) - thin // the nib's width past the thin line
@@ -97,23 +97,23 @@ Item {
         ShapePath {
             strokeWidth: -1
             fillColor: root.color
-            PathSvg { path: root.nib ? "" : Circuit.snap((root.d?.fill ?? "") + (root.solid ? root.d?.level ?? "" : ""), root.size) }
+            PathSvg { path: root.nib ? "" : Circuit.snap((root.d?.fill ?? "") + (root.solid ? root.d?.level ?? "" : ""), root.size, root.rule) }
         }
         ShapePath {
-            strokeWidth: Circuit.width(root.size)
+            strokeWidth: Circuit.width(root.size, root.nib ? null : root.rule)
             strokeColor: Qt.rgba(root.color.r, root.color.g, root.color.b, root.color.a * (root.rule.faint ?? 0.35))
             fillColor: "transparent"
             capStyle: ShapePath.SquareCap
             joinStyle: ShapePath.MiterJoin
-            PathSvg { path: root.nib ? "" : Circuit.snap(root.d?.faint ?? "", root.size) }
+            PathSvg { path: root.nib ? "" : Circuit.snap(root.d?.faint ?? "", root.size, root.rule) }
         }
         ShapePath {
-            strokeWidth: Circuit.width(root.size)
+            strokeWidth: Circuit.width(root.size, root.nib ? null : root.rule)
             strokeColor: root.color
             fillColor: "transparent"
             capStyle: ShapePath.SquareCap
             joinStyle: ShapePath.MiterJoin
-            PathSvg { path: root.nib ? "" : Circuit.snap(root.d?.d ?? "", root.size) }
+            PathSvg { path: root.nib ? "" : Circuit.snap(root.d?.d ?? "", root.size, root.rule) }
         }
     }
 }
