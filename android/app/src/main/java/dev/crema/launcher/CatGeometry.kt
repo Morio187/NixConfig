@@ -127,7 +127,7 @@ object CatGeometry {
     // once (a walk changes only the legs; the body, its marks and the tail stay as they were). Per thread: home draws
     // on the main thread, the widget off it
     private class Kept { var key: List<Double>? = null; var trunk: Trunk? = null; var of: Trunk? = null; val made = HashMap<List<Any>, Any>()
-        var tailIn: List<DoubleArray>? = null; var tailW = 0.0; var tailF = 0.0; var tail: Tail? = null }
+        var tailIn: List<DoubleArray>? = null; var tailW = 0.0; var tailF = 0.0; var tailSoft = false; var tail: Tail? = null }
     private val kept = ThreadLocal.withInitial { Kept() }
     @Suppress("UNCHECKED_CAST")
     private fun <T : Any> per(c: Trunk, k: List<Any>, make: () -> T): T {
@@ -392,8 +392,8 @@ object CatGeometry {
         "hang" to doubleArrayOf(22.0, 52.0, 72.0, 58.0, 20.0), "cat" to doubleArrayOf(-12.0, -50.0, -84.0, -98.0, -106.0),
         "bobLie" to doubleArrayOf(14.0, 30.0, 42.0, 50.0, 54.0), "bob" to doubleArrayOf(-28.0, -42.0, -54.0, -60.0, -64.0),
         "curl" to doubleArrayOf(-20.0, -75.0, -150.0, -225.0, -300.0), "ring" to doubleArrayOf(80.0, 130.0, 172.0, 180.0, 186.0),
-        // a plan's carry: a fox's brush held out level; plume and drape: a fan's tails up, and curled over lying
-        "low" to doubleArrayOf(26.0, 16.0, 8.0, 2.0, -10.0), "plume" to doubleArrayOf(-32.0, -58.0, -72.0, -74.0, -66.0), "drape" to doubleArrayOf(4.0, -22.0, -58.0, -96.0, -124.0))
+        // a plan's carry: a fox's brush held out level; plume and drape: a fan's tails up, and laid out behind it
+        "low" to doubleArrayOf(26.0, 16.0, 8.0, 2.0, -10.0), "plume" to doubleArrayOf(-52.0, -66.0, -78.0, -86.0, -90.0), "drape" to doubleArrayOf(-70.0, -90.0, -104.0, -114.0, -120.0))
     private val bone = mapOf("cat" to 2.2, "bob" to 0.95, "curl" to 1.7)
 
     fun tailP(c: Trunk, kind: String, up: Double, swing: Double, flick: Double): List<DoubleArray> = per(c, listOf("tail", kind, up, swing, flick)) { tailOf(c, kind, up, swing, flick) }
@@ -423,21 +423,30 @@ object CatGeometry {
         val m = k - (n - 1) / 2.0
         if (t.vary == 0.0 && t.lag == 0.0) return tailP(c, "cat", 1.0, swing + m * t.spread, flick)
         return per(c, listOf("fan", k, n, up, swing, flick, phase, gait)) {
-            val j = fanJ[k % fanJ.size]; val q = fanJ[(k + 4) % fanJ.size]; val u = if (n > 1) k.toDouble() / (n - 1) else 0.5
+            // drawn from the outside in, so the middle one stands in front; the first drawn lie furthest back, a little shorter
+            val f = (if (k % 2 == 1) 1 else -1) * ((n - 1) / 2.0 - k / 2)
+            val j = fanJ[k % fanJ.size]; val u = if (n > 1) k.toDouble() / (n - 1) else 0.5
             fun mix(a: Double, b: Double, x: Double) = a + (b - a) * x
-            val o = (m + 0.15 * j * t.vary) * t.spread; val s = 2.2 * t.tailLen * (1 + 0.08 * t.vary * q); val sway = 7 * gait * sin(2 * phase - k * t.lag)
-            val curl = t.vary * (10 * m / max(1.0, (n - 1) / 2.0) + 2 * q) // each tip curls out from the middle of the fan, a little its own way
+            val o = (f + 0.15 * j * t.vary) * t.spread; val s = 2.2 * t.tailLen * (1 - 0.15 * t.vary * (1 - u)); val sway = 7 * gait * sin(2 * phase - (f + (n - 1) / 2.0) * t.lag)
+            val curl = 4 * t.vary * f / max(1.0, (n - 1) / 2.0) // each tip curls out from the middle of the fan
             val drape = tailA.getValue("drape"); val sitA = tailA.getValue("sit"); val plume = tailA.getValue("plume")
-            val p = arrayListOf(pt(c.t[5][0] - 1.6 + 1.1 * u, c.t[5][1] + 1.1 - 0.9 * u)); val flat = 1 - 0.15 * t.vary // a fan is wider than it is high: the bar is low
+            val p = arrayListOf(pt(c.t[5][0] - 1.4, c.t[5][1] + 0.6)) // all from one root, hidden in the haunch
             for (i in 0 until 5) {
-                val a = mix(mix(drape[i], sitA[i], c.sit * 0.4) + o * 0.8, plume[i] + o, up) + (swing * (1 - 0.4 * t.lag * u) + sway) * (0.4 + 0.3 * i) +
+                val a = mix(mix(drape[i], sitA[i], c.sit * 0.4) + o * 0.8, plume[i] + o, up) + (swing * (1 - 0.4 * t.lag * (f / (n - 1) + 0.5)) + sway) * (0.4 + 0.3 * i) +
                     curl * (i - 1.5) + (if (i > 2) flick * (1 - up) * (i - 2) else 0.0)
                 val x = s * cos(rad(a))
-                val y = min(c.floor - 0.8, p[i][1] + s * sin(rad(a)) * flat)
+                val y = min(c.floor - 0.8, p[i][1] + s * sin(rad(a)))
                 val dy = y - p[i][1]
                 p.add(pt(p[i][0] + (if (x < 0) -1 else 1) * sqrt(max(0.0, s * s - dy * dy)), y))
             }
-            p
+            // the tips on an arc (one standing up shorter than one laid forward), drawn in to fit by the clock and under the screen's edge
+            val r = p[0]; val z = t.size; val X = 16 + 13.5 / z; val Y = c.floor - 14.8 / z; val e = p[5]; val h = len(e[0] - r[0], e[1] - r[1])
+            var k2 = 1 / len((e[0] - r[0]) / h, 1.25 * (e[1] - r[1]) / h)
+            for (q in p) {
+                if (r[0] + (q[0] - r[0]) * k2 > X) k2 = min(k2, (X - r[0]) / (q[0] - r[0]))
+                if (r[1] + (q[1] - r[1]) * k2 < Y) k2 = min(k2, (r[1] - Y) / (r[1] - q[1]))
+            }
+            if (k2 != 1.0) p.map { q -> pt(r[0] + (q[0] - r[0]) * k2, r[1] + (q[1] - r[1]) * k2) } else p
         }
     }
 
@@ -452,12 +461,13 @@ object CatGeometry {
 
     // a tail w thick: the whole of it, the part in front of a cat lying on it, its rings and its tip, thinning all the way;
     // fluff (a plan's tail.fluff): a brush, narrow at the root, full past its middle, to a point, with locks of fur
-    fun tailD(p: List<DoubleArray>, w: Double, fluff: Double = 0.0): Tail {
+    fun tailD(p: List<DoubleArray>, w: Double, fluff: Double = 0.0, soft: Boolean = false): Tail {
         val m = kept.get()
-        if (m.tailIn === p && m.tailW == w && m.tailF == fluff) return m.tail!!
-        return tailDOf(p, w, fluff).also { m.tailIn = p; m.tailW = w; m.tailF = fluff; m.tail = it }
+        if (m.tailIn === p && m.tailW == w && m.tailF == fluff && m.tailSoft == soft) return m.tail!!
+        return tailDOf(p, w, fluff, soft).also { m.tailIn = p; m.tailW = w; m.tailF = fluff; m.tailSoft = soft; m.tail = it }
     }
-    private fun tailDOf(p: List<DoubleArray>, w: Double, fl: Double): Tail {
+    // soft (a fan's): no locks, a smooth full brush with a round end
+    private fun tailDOf(p: List<DoubleArray>, w: Double, fl: Double, soft: Boolean): Tail {
         val n = 18
         val m = ArrayList<DoubleArray>()
         val r = ArrayList<Double>()
@@ -465,7 +475,7 @@ object CatGeometry {
             val u = i.toDouble() / n
             m.add(along(p, u))
             val cat = w * (0.4 - 0.12 * u + 0.04 * sin(PI * u))
-            r.add(if (fl != 0.0) cat + (w * (0.26 + 0.36 * sin(PI * Math.pow(u, 1.25))) * (1 - 0.62 * Math.pow(u, 3.0)) - cat) * fl else cat)
+            r.add(if (soft) w * (0.3 + 0.3 * sin(PI * Math.pow(u, 0.8))) * (1 - 0.35 * Math.pow(u, 4.0)) else if (fl != 0.0) cat + (w * (0.26 + 0.36 * sin(PI * Math.pow(u, 1.25))) * (1 - 0.62 * Math.pow(u, 3.0)) - cat) * fl else cat)
         }
         fun cut(a: Int, b: Int) = limb(m.subList(a, b), r.subList(a, b))
         val rings = StringBuilder()
@@ -476,14 +486,14 @@ object CatGeometry {
             i += 3
         }
         if (fl == 0.0) return Tail(cut(0, n + 1), cut(6, n + 1), rings.toString(), cut(n - 4, n + 1))
-        val tipAt = n - 4 - Math.round(2 * fl).toInt()
+        val tipAt = if (soft) n - 3 else n - 4 - Math.round(2 * fl).toInt()
         fun ptS(q: DoubleArray) = f(q[0]) + " " + f(q[1])
         fun dir(i: Int): DoubleArray { val a = m[max(0, i - 1)]; val b = m[min(n, i + 1)]; val l = len(b[0] - a[0], b[1] - a[1]); return pt((b[0] - a[0]) / l, (b[1] - a[1]) / l) }
         fun side(i: Int, k: Double): DoubleArray { val u = dir(i); return pt(m[i][0] + u[1] * k * r[i], m[i][1] - u[0] * k * r[i]) }
         val down = if (dir(n shr 1)[0] > 0) -1 else 1
         // a lock: a leaf of fur from the edge, laid back toward the tip and out; the brush's end drawn out to a point
         val locks = StringBuilder(); val tipLocks = StringBuilder()
-        for ((i, s, kk) in listOf(Triple(5, -down, 0.8), Triple(8, -down, 1.0), Triple(11, -down, 0.9), Triple(14, -down, 0.85), Triple(7, down, 0.7), Triple(12, down, 0.75),
+        for ((i, s, kk) in if (soft) emptyList() else listOf(Triple(5, -down, 0.8), Triple(8, -down, 1.0), Triple(11, -down, 0.9), Triple(14, -down, 0.85), Triple(7, down, 0.7), Triple(12, down, 0.75),
                 Triple(n - 1, 1, 0.8), Triple(n - 1, -1, 0.8), Triple(n, 0, 1.0))) {
             val u = dir(i); val R = r[i]; val L = (0.45 + 0.6 * R) * fl * kk; val o = if (s != 0) side(i, 0.9 * s) else m[n]
             fun at(a: Double, b: Double) = pt(o[0] + u[0] * a + u[1] * s * b, o[1] + u[1] * a - u[0] * s * b)

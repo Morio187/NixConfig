@@ -77,8 +77,8 @@ for (const id of ["red-fox", "fennec-fox", "kitsune"]) {
         const lines = lk.tail.n > 1 ? [0, 4, 8].map(k => M.fanP(c, k, 9, pose[0], 0, 0, 1, 1)) : [M.tailP(c, "cat", pose[0], 0, 0)];
         for (const p of lines) {
             assert(p.slice(1).every(q => q[1] <= c.floor - 0.8 + 1e-9), id + " tail above the floor");
-            const d = M.tailD(p, lk.tail.w, P.tail.fluff);
-            ["d", "tip", "shade", "edge", "locks"].forEach(k => fine(d[k], id + " tail " + k));
+            const soft = lk.tail.n > 1 && P.tail.vary > 0, d = M.tailD(p, lk.tail.w, P.tail.fluff, soft);
+            (soft ? ["d", "tip", "shade", "edge"] : ["d", "tip", "shade", "edge", "locks"]).forEach(k => fine(d[k], id + " tail " + k));
         }
     }
     fine(M.snoutD(M.skull, P.head.muzzle), id + " skull");

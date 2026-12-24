@@ -15,7 +15,7 @@ Shape {
     property real dim: 0
     readonly property bool outline: cat.lk.tail.n > 1 && cat.plan.tail.vary > 0
     readonly property real fluff: cat.plan.tail.fluff
-    readonly property var d: M.tailD(line, cat.lk.tail.w, fluff)
+    readonly property var d: M.tailD(line, cat.lk.tail.w, fluff, outline)
     readonly property color tipC: cat.lk.tail.tip || "transparent"
     readonly property color coat: dim ? Qt.tint(cat.tint(cat.lk.tail.c), Qt.rgba(cat.shade.r, cat.shade.g, cat.shade.b, dim)) : cat.tint(cat.lk.tail.c)
 
@@ -37,7 +37,7 @@ Shape {
     }
     ShapePath {
         strokeWidth: -1
-        fillColor: tl.fluff && !tl.front ? Qt.rgba(tl.cat.shade.r, tl.cat.shade.g, tl.cat.shade.b, tl.cat.lk.tail.n > 1 ? 0.55 : 0.4) : "transparent"
+        fillColor: tl.fluff && !tl.front ? Qt.rgba(tl.cat.shade.r, tl.cat.shade.g, tl.cat.shade.b, tl.outline ? 0.3 : 0.4) : "transparent"
         fillRule: ShapePath.WindingFill
         PathSvg { path: tl.fluff && !tl.front ? tl.d.shade : "M0 0" }
     }

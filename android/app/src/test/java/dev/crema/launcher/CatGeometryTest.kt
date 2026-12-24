@@ -131,7 +131,7 @@ class CatGeometryTest {
                 for (k in 0 until tails.length()) { val t = tails.getJSONObject(k); val ix = t.getInt("k")
                     val p = if (ix < 0) CatGeometry.tailP(c, "cat", g.getDouble(0), 6.0, 3.0) else CatGeometry.fanP(c, ix, 9, g.getDouble(0), 6.0, 3.0, w.phase, w.gait)
                     pts(t.getJSONArray("p"), p, "$what tail $ix")
-                    val js = t.getJSONObject("d"); val kt = CatGeometry.tailD(p, o.getDouble("w"), plan.fluff)
+                    val js = t.getJSONObject("d"); val kt = CatGeometry.tailD(p, o.getDouble("w"), plan.fluff, ix >= 0 && plan.vary > 0)
                     for ((key, v) in listOf("d" to kt.d, "front" to kt.front, "tip" to kt.tip, "shade" to kt.shade, "edge" to kt.edge, "locks" to kt.locks)) same(js.getString(key), v, "$what tail $ix $key", body)
                     pts(js.getJSONArray("tipLine"), kt.tipLine!!, "$what tail $ix tipLine") } }
             val f = o.getJSONObject("face"); val m = plan.muzzle

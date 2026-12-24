@@ -114,7 +114,7 @@ for (const id of ["red-fox", "fennec-fox", "kitsune"]) {
         const a = poses[name], c = Mx.trunk(...a, plan), legs = [0, 1, 2, 3].map(i => Mx.legJ(c, i, w, -4 * (1 - i % 2), 0));
         const lines = lk.tail.n > 1 ? [0, 4, 8].map(k => ({ k, p: Mx.fanP(c, k, lk.tail.n, a[0], 6, 3, w.phase, w.gait) })) : [{ k: -1, p: Mx.tailP(c, "cat", a[0], 6, 3) }];
         out.poses.push({ name, args: a, t: c.t, b: c.b, shoulder: c.shoulder, hip: c.hip, headAt: Mx.headAt(c), trunkD: Mx.trunkD(c, [3.2, 5.1], [5.8, 13.4]),
-            legs: legs.map((j, i) => ({ j, d: Mx.legD(c, i, j) })), tails: lines.map(l => Object.assign(l, { d: Mx.tailD(l.p, lk.tail.w, P.tail.fluff) })) });
+            legs: legs.map((j, i) => ({ j, d: Mx.legD(c, i, j) })), tails: lines.map(l => Object.assign(l, { d: Mx.tailD(l.p, lk.tail.w, P.tail.fluff, l.k >= 0 && P.tail.vary > 0) })) });
     }
     const e = Mx.slantEyes(Mx.eyeLayers("open", 0.3, 0), P.head.slant);
     out.face = { skull: Mx.snoutD(Mx.skull, P.head.muzzle), muzzle: Mx.yawD(Mx.snoutD(Mx.muzzle, P.head.muzzle), 20), nose: Mx.yawD(Mx.snoutD(Mx.noses[P.head.nose].nose, P.head.muzzle), 20),

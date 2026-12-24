@@ -302,8 +302,8 @@ const plans = {
     fennec: { size: 0.82, body: { depth: 0.9 }, legs: { len: 1.08, thick: 0.72, paw: 0.78 }, head: { k: 0.86, muzzle: 0.4, slant: 0.6, nose: "dog", whiskers: 0.5 }, ear: { scale: 1.18 },
         tail: { len: 1.25, fluff: 0.7, carry: "low" } },
     // a kitsune: a fox, its nine brushes fanned up behind it, each its own way
-    kitsune: { body: { depth: 0.86 }, legs: { len: 1.12, thick: 0.74, paw: 0.8 }, head: { muzzle: 0.8, slant: 1, nose: "dog", whiskers: 0.4 }, ear: { scale: 1.15 },
-        tail: { len: 1.2, fluff: 0.9, spread: 14, vary: 1, lag: 0.7 } }
+    kitsune: { size: 0.78, body: { depth: 0.86 }, legs: { len: 1.12, thick: 0.74, paw: 0.8 }, head: { muzzle: 0.8, slant: 1, nose: "dog", whiskers: 0.4 }, ear: { scale: 1.15 },
+        tail: { len: 1.2, fluff: 0.9, spread: 16, vary: 1, lag: 0.7 } }
 };
 // a look's plan: its named plan with its own changes over it
 function planFor(s) {
@@ -400,11 +400,11 @@ const mythic = [
         body: [{ f: "#2e5e3a", d: "M12 6.4L13 4.8L14 6.2L15 4.6L16 6L17 4.6L18 6.2L19 5L20 6.6Z" }],
         top: [{ f: "#e8dcc0", d: "M3.4 3.6L2.4 0.2L4.6 2.8ZM9.2 2.8L11 -0.4L10.8 3.2Z" }], moves: ["breathes fire", "takes flight"] }],
     // a white fox spirit: nine brushes tipped in flame, red sweeps from the eyes and a flame on the brow, a red cord and bell
-    ["Kitsune", { fur: "#f6efe4", inner: "#ffffff", ear: "fox", earIn: "#d8473a", stripes: false, plan: "kitsune", tail: { w: 4.2, tip: "#e8603a", n: 9 },
-        head: [{ f: "#ffffff", d: MUZZLE },
-            { f: "#d63a3a", d: "M3.1 6.2Q2 5.9 1.3 4.5Q2.6 5.2 3.8 5.3Q3.7 5.9 3.1 6.2ZM9.6 6.1Q10.7 5.8 11.4 4.4Q10.1 5.1 8.9 5.2Q9 5.8 9.6 6.1Z" },
-            { f: "#d63a3a", d: "M6.5 5.2Q5.6 4.4 6 3.3Q6.2 2.6 6.6 2.2Q6.6 3 7.1 3.5Q7.5 4.3 6.5 5.2Z" },
-            { f: "#e8603a", d: "M3.2 8.6Q2.2 8.7 1.6 8.2Q2.3 8.1 3.1 7.9ZM3.4 9.4Q2.4 9.7 1.8 9.4Q2.5 9.1 3.3 8.8Z" }],
+    ["Kitsune", { fur: "#f6efe4", inner: "#ffffff", nose: "#2a1a14", ear: "fox", earIn: "#d8473a", stripes: false, plan: "kitsune", tail: { w: 4.4, tip: "#e2502e", n: 9 },
+        head: [{ f: "#ffffff", d: MUZZLE }, { s: "#c9b9a6", w: 0.45, d: "M2.2 10.3Q4.2 11.7 6.9 11.2M7.5 10.9Q9.6 10.3 10.6 8.4" },
+            { f: "#d63a3a", d: "M3.2 6.3Q1.8 6 1 4.3Q2.6 5.1 4 5.2Q3.9 6 3.2 6.3ZM9.5 6.2Q10.9 5.9 11.7 4.2Q10.1 5 8.7 5.1Q8.8 5.9 9.5 6.2Z" },
+            { f: "#d63a3a", d: "M6.5 5.4Q5.3 4.5 5.8 3.2Q6.1 2.4 6.7 1.9Q6.7 2.9 7.3 3.5Q7.8 4.4 6.5 5.4Z" },
+            { f: "#e2502e", d: "M3.3 8.7Q2 8.9 1.3 8.2Q2.2 8 3.2 7.8ZM3.5 9.6Q2.2 10 1.5 9.5Q2.4 9.1 3.4 8.8Z" }],
         top: [{ s: "#c8352a", w: 0.9, d: "M2.4 10.8Q6.4 12.6 10.4 10.8" }, { s: "#f6efe4", w: 0.3, d: "M3.4 11.3L3.9 11.1M5 11.75L5.5 11.65M7.2 11.8L7.7 11.75M9 11.4L9.5 11.2" },
             { f: "#e8b830", s: "#a07818", w: 0.25, d: ell(6.4, 12.4, 0.85, 0.85) }, { s: "#a07818", w: 0.25, d: "M5.7 12.5H7.1" }],
         fx: { spark: "foxfire" }, moves: ["foxfire", "nine-tail fan"] }],

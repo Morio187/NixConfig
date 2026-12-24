@@ -44,7 +44,6 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sin
 
 // The café cat, drawn as CafeCat.qml draws it (30 × 16 cat units) and moved by the laptop's own moves through CatJs.
 // It moves only while home is on screen; asleep it breathes, every 12–30 s it does something.
@@ -424,17 +423,17 @@ private fun tailKind(t: JSONObject) = if (t.optInt("n", 1) > 1) "fan" else t.opt
 // A brush (the plan's tail.fluff) has its locks over its outline, its shaded side and a tip that shades in from the fur;
 // dim: how far back it lies in a fan of them, whose tails are each outlined
 private fun DrawScope.drawTail(fr: CatFrame, line: List<DoubleArray>, t: JSONObject, a: Float, front: Boolean = false, dim: Float = 0f) {
-    val fluff = fr.c.plan.fluff
-    val d = CatGeometry.tailD(line, t.optDouble("w", 2.6), fluff)
+    val fluff = fr.c.plan.fluff; val outline = t.optInt("n", 1) > 1 && fr.c.plan.vary > 0
+    val d = CatGeometry.tailD(line, t.optDouble("w", 2.6), fluff, outline)
     val base = color(t.optString("c")) ?: fr.shade
     val coat = if (dim != 0f) tint(base, fr.shade.copy(alpha = dim)) else base
     val brush = fluff != 0.0 && !front
     fill(if (front) d.front else if (brush) d.edge else d.d, coat, a)
     if (front) stroke(d.front, fr.shade, 0.3f, a) // told apart from the belly behind it
-    else if (t.optInt("n", 1) > 1 && fr.c.plan.vary > 0) stroke(d.edge, fr.shade, 0.18f, a * 0.5f)
+    else if (outline) stroke(d.edge, fr.shade, 0.18f, a * 0.5f)
     if (brush) {
         fill(d.locks, coat, a)
-        fill(d.shade, fr.shade, a * (if (t.optInt("n", 1) > 1) 0.55f else 0.4f))
+        fill(d.shade, fr.shade, a * (if (outline) 0.3f else 0.4f))
     }
     fill(d.rings, color(t.optString("ring")), a)
     val tip = color(t.optString("tip")); val p = d.tipLine
@@ -450,7 +449,7 @@ private fun DrawScope.drawTails(fr: CatFrame, t: JSONObject, phase: Double, gait
         "none" -> {}
         "stub" -> { val w = t.optDouble("w", 2.6); fill(CatGeometry.ell(c.t[5][0] + 0.6, c.t[5][1] + 1.2, 0.6 + w * 0.45, 0.6 + w * 0.45), color(t.optString("c")) ?: fr.shade, fr.ga) }
         "fan" -> { val n = t.optInt("n", 1); for (i in 0 until n) drawTail(fr, CatGeometry.fanP(c, i, n, r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble(), phase, gait), t, fr.ga,
-            dim = if (c.plan.vary > 0) (0.3 * abs(sin(i * 2.1))).toFloat() else 0f) } // a fan's tails a little darker the further back they lie
+            dim = if (c.plan.vary > 0) (0.22 * (1 - i.toDouble() / (n - 1))).toFloat() else 0f) } // a fan's tails a little darker the further back they lie
         else -> drawTail(fr, CatGeometry.tailP(c, kind, r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble()), t, fr.ga)
     }
 }
