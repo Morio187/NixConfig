@@ -24,7 +24,7 @@ Tap {
     readonly property var pal: (Theme.dark ? look.espresso : look.latte) ?? Theme.c
     readonly property var walls: Svc.Wall.walls[look.id || "house"] ?? []
     readonly property string emblem: world.props?.emblem ?? ""
-    readonly property var layers: emblem ? Glyphs.paintLayers(emblem) : []
+    readonly property var layers: emblem ? Glyphs.paintLayers(emblem, world.glyphs) : []
 
     width: 200
     radius: Theme.radius

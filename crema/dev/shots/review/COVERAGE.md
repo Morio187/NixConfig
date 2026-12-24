@@ -151,28 +151,28 @@ anything that is not one of the world's own drawings).
 | greenrain | prop_pill | prop_phone | prop_pod | prop_phone | prop_pod | prop_pill | prop_bit |
 | mushroomkingdom | prop_qblock | prop_shroom | prop_pipe | prop_shroom | prop_qblock | prop_coin | prop_coin |
 | blocks | prop_grass | prop_pickaxe | prop_grass | prop_pickaxe | prop_chest | prop_grass | prop_emerald |
-| pocket | prop_ball | prop_badge | prop_ball | prop_badge | prop_bag | prop_ball | prop_coin |
+| pocket | prop_ball | prop_rod | prop_potion | prop_badge | prop_bag | prop_egg | prop_coin |
 | powerpellet | prop_cherry | prop_key | prop_pearl | prop_key | prop_pellet | prop_cherry | prop_pellet |
 | blueblur | prop_ring | prop_shoe | prop_gem | prop_shoe | prop_emerald | prop_ring | prop_ring |
-| lightcycle | prop_disc | prop_cycle | prop_disc | prop_cycle | prop_disc | prop_disc | prop_bit |
+| lightcycle | prop_disc | prop_cycle | prop_cell | prop_joystick | prop_recognizer | prop_chevron | prop_bit |
 | neonrain | prop_origami | prop_umbrella | prop_can | prop_umbrella | prop_can | prop_origami | prop_coin |
 | testchamber | prop_ccube | prop_portalgun | prop_cake | prop_portalgun | prop_cake | prop_ccube | prop_ccube |
 | fluxtime | prop_flux | prop_hoverboard | prop_canister | prop_hoverboard | prop_canister | prop_flux | prop_canister |
 | trashplanet | prop_boot | prop_sprout | prop_trashcube | prop_boot | prop_trashcube | prop_sprout | prop_trashcube |
 | hyperspace | prop_saber | prop_xwing | prop_saber | prop_saber | prop_station | prop_xwing | prop_coin |
 | darkside | prop_station | prop_tie | prop_redsaber | prop_redsaber | prop_station | prop_tie | prop_coin |
-| frontier | prop_communicator | prop_phaser | prop_communicator | prop_phaser | prop_station | prop_communicator | prop_coin |
+| frontier | prop_console | prop_slate | prop_cell | prop_panel | prop_locker | prop_light | prop_chit |
 | towelday | prop_towel | prop_fish | prop_towel | prop_fish | prop_bag | prop_towel | prop_coin |
 | policebox | prop_policebox | prop_sonic | prop_policebox | prop_sonic | prop_jellybaby | prop_policebox | prop_jellybaby |
 | upsidedown | prop_lights | prop_walkie | prop_bulb | prop_walkie | prop_lights | prop_lights | prop_waffle |
 | woe | prop_cello | prop_typewriter | prop_candle | prop_typewriter | prop_candelabra | prop_cello | prop_coin |
 | ghosttour | prop_candelabra | prop_crystal | prop_crystal | prop_crystal | prop_candelabra | prop_wisp | prop_wisp |
 | slimer | prop_trap | prop_pke | prop_slime | prop_pke | prop_trap | prop_slime | prop_slime |
-| cherrypie | prop_pie | prop_owl | prop_pie | prop_owl | prop_log | prop_pie | prop_coin |
-| greathall | prop_wand | prop_broom | prop_goblet | prop_broom | prop_cauldron | prop_goblet | prop_coin |
+| cherrypie | prop_pie | prop_owl | prop_preserves | prop_shake | prop_basket | prop_cherries | prop_dime |
+| greathall | prop_wand | prop_broom | prop_goblet | prop_wingball | prop_cauldron | prop_pennant | prop_galleon |
 | potions | prop_cauldron | prop_snake | prop_flask | prop_snake | prop_cauldron | prop_flask | prop_coin |
-| breakfast | prop_door | prop_pipe2 | prop_pipe2 | prop_pipe2 | prop_ring | prop_door | prop_coin |
-| spice | prop_worm | prop_thumper | prop_flask | prop_thumper | prop_worm | prop_spice | prop_spice |
+| breakfast | prop_kettle | prop_mushroom | prop_alemug | prop_pan | prop_ring | prop_door | prop_coin |
+| spice | prop_worm | prop_crysknife | prop_jug | prop_hourglass | prop_pouch | prop_sun | prop_spice |
 | wilds | prop_sword | prop_shield2 | prop_heart | prop_shield2 | prop_chest | prop_rupee | prop_rupee |
 | bathhouse | prop_token | prop_train | prop_token | prop_train | prop_nugget | prop_token | prop_nugget |
 | forestspirit | prop_umbrella | prop_busstop | prop_corn | prop_busstop | prop_umbrella | prop_acorn | prop_acorn |
@@ -183,14 +183,14 @@ anything that is not one of the world's own drawings).
 | reef | prop_anemone | prop_mask | prop_bag | prop_mask | prop_anemone | prop_fish | prop_shell |
 | wayfinder | prop_spiral | prop_hook | prop_coconut | prop_hook | prop_coconut | prop_spiral | prop_pearl |
 | letitsnow | prop_snow | prop_carrot | prop_gem | prop_carrot | prop_snow | prop_snow | prop_snow |
-| donutyellow | prop_donut | prop_rod | prop_rod | prop_rod | prop_donut | prop_donut | prop_buck |
-| orangecouch | prop_bigmug | prop_couch | prop_bigmug | prop_couch | prop_bigmug | prop_bigmug | prop_coin |
-| papercompany | prop_jelly | prop_stapler | prop_stapler | prop_jelly | prop_typewriter | prop_bossmug | prop_buck |
+| donutyellow | prop_tv | prop_hardhat | prop_barrel | prop_pin | prop_couch | prop_donut | prop_bill |
+| orangecouch | prop_sofa | prop_guitar | prop_carafe | prop_muffin | prop_lamp | prop_mug | prop_tipjar |
+| papercompany | prop_stapler | prop_jelly | prop_cooler | prop_phone | prop_cabinet | prop_paper | prop_buck |
 | dreamhouse | prop_heel | prop_car | prop_perfume | prop_car | prop_perfume | prop_heel | prop_heart |
-| pride | prop_rock | prop_tree | prop_rock | prop_tree | prop_rock | prop_paw | prop_paw |
+| pride | prop_rock | prop_tree | prop_gourd | prop_drum | prop_tuft | prop_sunrise | prop_paw |
 | spaceranger | prop_rocket | prop_laser | prop_battery | prop_laser | prop_battery | prop_rocket | prop_battery |
 | balloonhouse | prop_balloonhouse | prop_cane | prop_balloon | prop_cane | prop_balloonhouse | prop_balloon | prop_badge |
-| littlechef | prop_toque | prop_ladle | prop_pot | prop_ladle | prop_pot | prop_cheese | prop_cheese |
+| littlechef | prop_toque | prop_knife | prop_pot | prop_ladle | prop_mill | prop_cheese | prop_wheel |
 
 ## Files
 
@@ -225,6 +225,7 @@ Every QML file and the row it draws in.
 - components/TinPop.qml: Tins
 - components/Trim.qml: Control centre
 - components/Txt.qml: Control centre
+- components/WorldGlyph.qml: Control centre
 - modules/bar/Bar.qml: Bar cup and brew timer
 - modules/bar/Battery.qml: Mug battery
 - modules/bar/BlockPiece.qml: Bean workspaces

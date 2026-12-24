@@ -133,8 +133,8 @@ object Tickets {
 fun OrderSpike(look: Look, p: Palette, opened: () -> Unit) {
     val ctx = LocalContext.current
     Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("Notifications", color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.weight(1f))
-        if (Tickets.slips.value.any { it.clearable }) Text("Clear all", color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+        Text(Words.of("Notifications"), color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        if (Tickets.slips.value.any { it.clearable }) Text(Words.of("Clear all"), color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, fontWeight = FontWeight.Medium,
             modifier = Modifier.testTag("tickets-clear-all").clip(RoundedCornerShape(8.dp)).clickable { Tickets.clearAll() }.padding(horizontal = 8.dp, vertical = 6.dp))
     }
     if (!Tickets.allowed(ctx)) {

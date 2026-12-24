@@ -37,6 +37,10 @@ class World(
     val pips: List<List<Layer>>,
     val counter: List<Layer>, // page 1's marker: the world's counter prop
     val house: Boolean = false, // draws the house's own icons (HouseGlyphs.kt): the house and its café recolours
+    val pen: String = "", // its icon pen in pens.json (Pens.kt): "house", "nib", "circuit", or a set the phone has no pen for
+    val icons: Map<String, String> = emptyMap(), // the Material names a café theme swaps (Theme.icons)
+    val pipNames: List<String> = emptyList(), // its props' names (Themes.js props.pip, props.counter): a pen draws them by name (Pages.kt)
+    val counterName: String = "",
 ) {
     // a look's faces load when it is first drawn, not all 56 at start (they cost a frame each on the main thread)
     val display: FontFamily by lazy(displayOf)
@@ -107,6 +111,10 @@ object Looks {
                     pips = w.optJSONArray("pips")?.let { a -> (0 until a.length()).map { layers(a.getJSONArray(it)) } } ?: emptyList(),
                     counter = layers(w.optJSONArray("counter")),
                     house = w.optBoolean("house"),
+                    pen = w.optString("pen"),
+                    icons = w.optJSONObject("icons")?.let { o -> o.keys().asSequence().associateWith { o.getString(it) } } ?: emptyMap(),
+                    pipNames = w.optJSONObject("props")?.optJSONArray("pip")?.let { a -> List(a.length()) { a.getString(it) } } ?: emptyList(),
+                    counterName = w.optJSONObject("props")?.optString("counter").orEmpty(),
                 ),
             )
         }

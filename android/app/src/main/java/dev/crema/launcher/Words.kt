@@ -154,6 +154,7 @@ object Words {
         "Move to page %1\$d" to R.string.w_act_move_page,
         "row %1\$d" to R.string.w_act_row, "column %1\$d" to R.string.w_act_column,
         "A widget moved on to the next page" to R.string.w_widget_next,
+        "Notifications" to R.string.w_notifications, "Clear all" to R.string.w_clear_all,
         "Move to a new page" to R.string.w_act_move_new,
         "Add to the dock" to R.string.w_act_dock,
         "Clear" to R.string.w_act_clear,

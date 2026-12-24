@@ -7,6 +7,7 @@ import "../theme/glyphs/Glyphs.js" as Glyphs
 // strokes like the house CoffeeIcon, or solid (a gauge filling up: the silhouette filled, its lines drawn over it, so a
 // prop made mostly of lines, a fishing rod, a pickaxe, keeps its shape). With set "paint" it draws one colour layer of a
 // painted prop (Glyphs.paintLayers). cell is a tenth of the icon's size, so the drawing is 10 cells across.
+// A look with a set of its own (Glyphs.own) draws it in that set's style instead (WorldGlyph; the house family's, HouseGlyph).
 Item {
     id: root
 
@@ -18,12 +19,13 @@ Item {
 
     readonly property var shape: set === "paint" ? Glyphs.layer(name) : Glyphs.shape(set, name)
     readonly property bool painted: set === "paint"
+    readonly property bool house: Glyphs.ruleOf(set)?.engine === "house"
 
     implicitWidth: (shape?.w ?? 0) * cell
     implicitHeight: (shape?.h ?? 0) * cell
 
     Shape {
-        visible: !!root.shape
+        visible: !!root.shape && !root.shape.style
         width: 24
         height: 24
         scale: root.cell * Glyphs.box / 24
@@ -46,6 +48,26 @@ Item {
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
             PathSvg { path: root.painted ? "" : root.shape?.line ?? "" }
+        }
+    }
+    Loader {
+        active: !!root.shape?.style && !root.house
+        sourceComponent: WorldGlyph {
+            set: root.set
+            name: root.name
+            size: root.cell * Glyphs.box
+            color: root.color
+            solid: root.solid
+        }
+    }
+    Loader {
+        active: !!root.shape?.style && root.house
+        sourceComponent: HouseGlyph {
+            set: root.set
+            name: root.name
+            size: Math.round(root.cell * Glyphs.box)
+            color: root.color
+            solid: root.solid
         }
     }
 }

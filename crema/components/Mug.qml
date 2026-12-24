@@ -10,6 +10,8 @@ Item {
     id: root
 
     property real level: 0
+    property real shown: level
+    Behavior on shown { Anim {} }
     property bool alert: false // cherry liquid
     property int size: 26
     property string slot: "battery" // the world prop it fills: the battery, or the emblem for the brew timer
@@ -41,7 +43,7 @@ Item {
     }
 
     CremaFill {
-        visible: !Theme.world.props
+        visible: !Theme.world.props && root.slot !== "battery"
         x: cupMask.x
         y: cupMask.y
         width: cupMask.width
@@ -69,13 +71,21 @@ Item {
         transformOrigin: Item.TopLeft
         preferredRendererType: Shape.CurveRenderer
 
+        ShapePath { // the battery's level, solid like a battery gauge, from the foot (brown crema went unseen on the bar at 16 px)
+            id: levelPath
+            readonly property real top: 18 - 10.5 * Math.max(0, Math.min(1, root.shown))
+            strokeWidth: -1
+            fillColor: root.slot !== "battery" || root.shown <= 0 ? "transparent" : root.alert ? Theme.c.cherry : Theme.c.ink
+            PathSvg { path: "M6 " + Math.min(levelPath.top, 15.5) + "H15V15.5A2.5 2.5 0 0 1 12.5 18H8.5A2.5 2.5 0 0 1 6 15.5Z" }
+        }
         ShapePath {
             strokeColor: Theme.c.ink
             strokeWidth: 2
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
-            PathSvg { path: "M5 6.5h11v9a3.5 3.5 0 0 1-3.5 3.5h-4A3.5 3.5 0 0 1 5 15.5ZM16 8.5h1.4a2.6 2.6 0 0 1 0 5.2H16M3.5 21.5h15" }
+            // the battery adds a terminal on the rim, so it is told from the launcher's plain cup
+            PathSvg { path: "M5 6.5h11v9a3.5 3.5 0 0 1-3.5 3.5h-4A3.5 3.5 0 0 1 5 15.5ZM16 8.5h1.4a2.6 2.6 0 0 1 0 5.2H16M3.5 21.5h15" + (root.slot === "battery" ? "M8.5 3.5h4" : "") }
         }
     }
 }

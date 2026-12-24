@@ -1,0 +1,90 @@
+package dev.crema.launcher
+
+import androidx.compose.ui.graphics.vector.PathParser
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+// the looks' icon pens as tools/pens.js writes them (assets/pens.json), and Circuit.snap's port; the expected values
+// are Circuit.js's own, from node
+class PensTest {
+    private val kit = Pens.parse(File("src/main/assets/pens.json").readText())
+    private val circuit = kit.rules.getValue("circuit")
+
+    @Test fun everySetParses() {
+        assertEquals(setOf("house", "nib", "circuit", "handheld", "console"), kit.sets.keys)
+        assertEquals(listOf("house", "nib", "circuit", "circuit", "circuit"), listOf("house", "nib", "circuit", "handheld", "console").map { kit.rules.getValue(it).engine })
+        for ((set, ds) in kit.sets) {
+            assertTrue("$set: too few drawings (run tools/pens.js)", ds.size > 50)
+            assertTrue("$set: smallAt", kit.rules.getValue(set).smallAt > 0)
+            fun ok(n: String, g: Pens.Drawing) {
+                assertTrue("$set/$n: nothing drawn", listOfNotNull(g.d, g.fill, g.gilt).isNotEmpty())
+                for (p in listOfNotNull(g.d, g.fill, g.gilt, g.faint, g.level)) {
+                    assertTrue("$set/$n parses to nothing", PathParser().parsePathString(p).toNodes().isNotEmpty())
+                    if (kit.rules.getValue(set).engine == "circuit") assertTrue("$set/$n: snap takes absolute M L H V Z only: $p", Regex("[MLHVZ0-9 .,-]*").matches(p))
+                }
+            }
+            for ((n, g) in ds) { ok(n, g); g.s?.let { ok("$n.s", it) } }
+        }
+        assertEquals(listOf("#e8b850", "#9a6a0c"), kit.rules.getValue("nib").gilt)
+        assertTrue("a skeleton in the nib's pen", kit.sets.getValue("nib").getValue("wifi").d != null)
+        // House.swap comes along, every swap a drawing the house set has
+        assertEquals("units", kit.swap.getValue("house")["scale"])
+        assertTrue("the house's swaps name drawings it has", kit.swap.getValue("house").values.all { it in kit.sets.getValue("house") })
+    }
+
+    // no half-drawn lists: every mark of the hold menu and the control centre has a drawing in every pen
+    @Test fun theMenuAndTogglesAreDrawnInEveryPen() {
+        for (pen in kit.sets.keys) for (n in menuIcon.values + toggleIcon.values)
+            assertNotNull("$pen draws no $n", Pens.drawnIn(kit, pen, emptyMap(), n))
+    }
+
+    // MIcon.qml's order: the house draws only the café's swapped glyph (Material where it has none of its own), while a
+    // world's own set draws the plain name where it has it
+    @Test fun aCafeSwapComesFirstInTheHouse() {
+        assertEquals("music_note", Pens.drawnIn(kit, "house", emptyMap(), "music_note"))
+        assertNull(Pens.drawnIn(kit, "house", mapOf("music_note" to "graphic_eq"), "music_note"))
+        assertEquals("units", Pens.drawnIn(kit, "house", emptyMap(), "scale"))
+        assertEquals("music_note", Pens.drawnIn(kit, "nib", mapOf("music_note" to "graphic_eq"), "music_note"))
+    }
+
+    // the house family's page markers (Pages.kt): every look's counter prop drawn in its pen, and its pip in three
+    // different forms (empty, with apps, focused) as the bar's workspaces show them
+    @Test fun theHouseFamilyDrawsItsCounterAndThreePipForms() {
+        val looks = org.json.JSONObject(File("src/main/assets/looks.json").readText()).getJSONArray("looks")
+        val family = listOf("donutyellow", "cherrypie", "breakfast", "littlechef", "spice", "pride", "orangecouch", "papercompany")
+        for (id in family) {
+            val w = (0 until looks.length()).map { looks.getJSONObject(it) }.first { it.getString("id") == id }.getJSONObject("world")
+            val set = kit.props[w.getString("pen")]
+            assertNotNull("$id: no props for its pen ${w.getString("pen")}", set)
+            assertEquals("$id: the house rule", "house", kit.rules.getValue(w.getString("pen")).engine)
+            val props = w.getJSONObject("props")
+            val counter = set!![props.getString("counter")]
+            assertTrue("$id: its counter ${props.getString("counter")} draws", counter != null && listOfNotNull(counter.d, counter.fill).isNotEmpty())
+            val pip = props.getJSONArray("pip").getString(0)
+            val forms = listOf("_empty", "", "_active").map { set[pip + it] }
+            assertTrue("$id: $pip has its three forms", forms.all { it?.d != null })
+            assertEquals("$id: three different forms", 3, forms.map { it!!.d + it.fill }.toSet().size)
+        }
+    }
+
+    @Test fun circuitWidthIsCircuitJs() {
+        for ((size, w) in listOf(10 to 2, 16 to 2, 20 to 2, 24 to 2, 36 to 2, 48 to 3, 63 to 4))
+            assertEquals("width($size)", w.toDouble(), Pens.width(circuit, size.toDouble()), 0.0)
+    }
+
+    @Test fun circuitSnapIsCircuitJs() {
+        val cell = "M10 3H14V5H16L18 7V19L16 21H8L6 19V7L8 5H10V3"
+        for ((input, size, out) in listOf(
+            Triple(cell, 16, "M7 2H9V3H11L12 5V13L11 14H5L4 13V5L5 3H7V2"),
+            Triple(cell, 24, "M10 3H14V5H16L18 7V19L16 21H8L6 19V7L8 5H10V3"),
+            Triple("M8.75 8H15.25V18.5H8.75Z", 20, "M7 7H13V15H7Z"),
+            Triple("M10.8 18.3L13.2 18.3L13.2 20.7L10.8 20.7Z", 42, "M18.5 32.5L23.5 32.5L23.5 36.5L18.5 36.5Z"),
+            Triple("M9 7H9.5V4H10.5V7H13.5V4", 126, "M47 37H50V21H55V37H71V21"),
+            Triple("M 1,2 L3 4Z", 33, "M1 3L4 6Z"),
+        )) assertEquals("snap($input, $size)", out, Pens.snap(input, circuit, size.toDouble()))
+    }
+}
