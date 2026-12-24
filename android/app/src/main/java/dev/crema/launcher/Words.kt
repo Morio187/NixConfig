@@ -19,6 +19,7 @@ object Words {
         "Napkin" to R.string.w_menu_napkin,
         "Order pad" to R.string.w_menu_pad,
         "To-dos" to R.string.w_menu_todos,
+        "More" to R.string.w_menu_more,
         "Home settings" to R.string.w_menu_settings,
         "Add to home" to R.string.w_app_add,
         "Remove from home" to R.string.w_app_remove,

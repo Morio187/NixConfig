@@ -37,7 +37,7 @@ pass · FAIL · — not covered yet · n/a not built yet. Last run: 2026-12-22, 
 |---|---|---|---|
 | Back on bare home (key or edge swipe) | nothing: home stays, never finished and restarted (`backOnBareHomeKeepsHome`) | pass | pass |
 | Swipe left / right | the next page and back (pager offset checked; `pagesSwipeBothWays`) | pass | pass |
-| Long-press empty space | home menu at the finger | pass (every sheet test) | pass |
+| Long-press empty space | home menu at the finger, at most seven rows; More holds the rest | — | — |
 | Swipe up anywhere | drawer follows the finger and opens (`drawerOpensScrollsAndClosesFromTheTop`) | pass | — |
 | Drawer open; swipe down on its search field | the drawer follows the finger down and closes, as on the Pixel; the tabs and the paused panel take the same pull (`drawerClosesFromItsSearchField`; failed before: the drawer stayed open, only its list took the pull) | pass | — |
 | Drawer open; type "clock"; close it on home (swipe down, Back or Home); open it again | the search is empty and the full list shows, as on the Pixel (`drawerSearchIsEmptyAfterAClose`; failed before, seen on the Pixel 2026-12-23: the old text stayed and the next typing added to it, "clockclock"; only leaving home for an app emptied it) | pass | — |

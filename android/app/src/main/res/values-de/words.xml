@@ -10,6 +10,7 @@
     <string name="w_menu_napkin">Serviette</string>
     <string name="w_menu_pad">Bestellblock</string>
     <string name="w_menu_todos">To-dos</string>
+    <string name="w_menu_more">Mehr</string>
     <string name="w_menu_settings">Startbildschirm-Einstellungen</string>
     <string name="w_app_add">Zum Startbildschirm hinzufügen</string>
     <string name="w_app_remove">Vom Startbildschirm entfernen</string>

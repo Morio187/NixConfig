@@ -32,6 +32,8 @@ class GuideTest {
         ActivityScenario.launch(HomeActivity::class.java).use {
             rule.waitUntil(8000) { rule.onAllNodes(hasTestTag("home")).fetchSemanticsNodes().size == 1 }
             rule.onNodeWithTag("home").performTouchInput { longClick(Offset(width / 2f, height * 0.42f)) }
+            rule.waitUntil(5000) { shown("More") }
+            rule.onNodeWithText("More").performClick()
             rule.waitUntil(5000) { shown("House guide") }
             rule.onNodeWithText("House guide").performClick()
             rule.waitUntil(5000) { up() }

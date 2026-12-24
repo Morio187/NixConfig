@@ -44,6 +44,8 @@ class PadTest {
     private fun open() {
         rule.waitUntil(8000) { there("home") }
         rule.onNodeWithTag("home").performTouchInput { longClick(Offset(width / 2f, height * 0.42f)) }
+        rule.waitUntil(5000) { rule.onAllNodes(hasText("More")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("More").performClick()
         rule.waitUntil(5000) { rule.onAllNodes(hasText("Order pad")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Order pad").performClick()
         rule.waitUntil(5000) { there("pad") }

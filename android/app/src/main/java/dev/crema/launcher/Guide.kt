@@ -46,7 +46,7 @@ internal val guide: List<Pair<String, List<Pair<String, String>>>> = listOf(
         "Pages" to "Swipe left or right. The first page has the clock and the cat, the others hold your apps.",
         "All apps" to "Swipe up anywhere on home. Swipe down on the list, or go back, to close it.",
         "Swipe down" to "Opens your notifications, or the search. Pick which in Home settings → Gestures.",
-        "Home's menu" to "Hold an empty spot on home. Looks, wallpaper, widgets, papers and settings are in there.",
+        "Home's menu" to "Hold an empty spot on home. Looks, wallpaper, widgets and settings are in there; the papers, Today and the control centre are under More.",
         "Double tap to sleep" to "Off at first. Turn it on in Home settings → Gestures.",
     ),
     "Arranging home" to listOf(

@@ -46,6 +46,8 @@ class TodayPageTest {
         rule.waitUntil(3000) { !shown() }
         // from home's menu; Back closes it
         node("home").performTouchInput { longClick(Offset(width / 2f, height * 0.42f)) }
+        rule.waitUntil(3000) { rule.onAllNodesWithText("More").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("More").performClick()
         rule.waitUntil(3000) { rule.onAllNodesWithText("Today").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Today").performClick()
         rule.waitUntil(3000) { shown() }

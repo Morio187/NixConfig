@@ -873,21 +873,25 @@ fun Home(apps: LauncherApps) {
         Box(Modifier.offset { menuAt }.size(1.dp)) {
         androidx.compose.material3.DropdownMenu(homeMenu, { homeMenu = false }, containerColor = p.raised,
             shape = RoundedCornerShape((10 * look.world.round).dp), border = androidx.compose.foundation.BorderStroke(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f))) {
-            for ((label, act) in listOfNotNull<Pair<String, () -> Unit>>(
+            var more by remember { mutableStateOf(false) } // gone with the menu, so it always opens on the short list
+            // At most seven rows a list: anything new goes under More.
+            for ((label, act) in if (!more) listOfNotNull<Pair<String, () -> Unit>>(
                 "Looks" to { picker = true },
                 "Wallpaper" to { wallSheet = true },
                 "Widgets" to { widgetPicker = true },
-                "All apps" to { drawer.to(1f) }, // the drawer, as the swipe up opens it
-                "Today" to { today = true }, // the left-most page, as a pull past page 1 opens it
                 if (club != null) "Café club" to { clubOpen = true } else null, // once the laptop's club has synced
                 "The cat's place" to { placeOpen = true },
+                "More" to { more = true },
+                "Home settings" to { settings = true }, // pairing, dots, rotation and the rest live there, as on the Pixel
+            ) else listOf<Pair<String, () -> Unit>>(
+                "All apps" to { drawer.to(1f) }, // the drawer, as the swipe up opens it
+                "Today" to { today = true }, // the left-most page, as a pull past page 1 opens it
                 "Napkin" to { napkin = true },
                 "Order pad" to { pad = true },
                 "To-dos" to { spike = true },
                 "House guide" to { guide = true },
                 "Control centre" to { centre = true },
-                "Home settings" to { settings = true }, // pairing, dots, rotation and the rest live there, as on the Pixel
-            )) androidx.compose.material3.DropdownMenuItem(text = { Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { homeMenu = false; act() })
+            )) androidx.compose.material3.DropdownMenuItem(text = { Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { if (label != "More") homeMenu = false; act() })
         }
         }
         openFolder?.let { e -> Folder.of(e)?.let { f ->
