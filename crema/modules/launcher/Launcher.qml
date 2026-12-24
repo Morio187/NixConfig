@@ -7,6 +7,7 @@ import Quickshell.Services.UPower
 import qs.theme
 import qs.components
 import qs.services as Svc
+import "Sums.js" as S
 
 // The menu board: type to find an app, Enter to order it. A sign first picks another menu: > open windows,
 // ; clipboard, ! run a command, ? look it up on the web, / files in home, + nixpkgs (opens Nix Shelf), # wallpapers,
@@ -95,7 +96,8 @@ Scope {
         translator.ask(mode === "translate" ? term : "");
         photos.ask(mode === "photos" ? term : "");
         converted = null;
-        if (mode === "apps" && measure.test(term))
+        weigh.stop();
+        if (mode === "apps" && S.ask(term))
             weigh.restart();
     }
     Timer {
@@ -358,14 +360,13 @@ Scope {
         }).filter(r => words.every(w => r.name.toLowerCase().includes(w)));
     }
 
-    // Measures: "<number> <unit> to|in <unit>" goes to qalc (units and currencies); a clean "number unit" answer
+    // Sums ("19.90 * 3") and measures ("<number> <unit> to|in <unit>") go to qalc (Sums.js); a clean "number unit" answer
     // becomes the top row, Enter copies it. Anything qalc could not read as a measure comes back as noise and is dropped.
-    readonly property var measure: /^\s*-?\d[\d.,]*\s*[^\s\d].*\s(to|in)\s+\S/i
     property var converted: null
     Timer {
         id: weigh
         interval: 120
-        onTriggered: scale.exec(["qalc", "-t", "-set", "max decimals 3", root.term.replace(/\s+in\s+(\S+)\s*$/i, " to $1")])
+        onTriggered: scale.exec(["qalc", "-t", "-m", "500", "-set", "precision 20", "-set", "max decimals 3", "--", S.ask(root.term)])
     }
     Process {
         id: scale
@@ -373,9 +374,9 @@ Scope {
         onStarted: asked = root.term
         stdout: StdioCollector {
             onStreamFinished: {
-                const out = text.trim().replace(/_/g, " ");
-                if (scale.asked === root.term && /^-?[\d.,\s]+\s?[^\s\d+×·]*$/.test(out))
-                    root.converted = { name: out, sub: "Converted from " + root.term.trim() + ". Enter copies it.", icon: "", glyph: "scale",
+                const out = S.answer(text);
+                if (scale.asked === root.term && out)
+                    root.converted = { name: out, sub: (/\s(to|in)\s/i.test(root.term) ? "Converted from " : "Sum of ") + root.term.trim() + ". Enter copies it.", icon: "", glyph: "scale",
                         run: () => Quickshell.execDetached(["wl-copy", out]) };
             }
         }
