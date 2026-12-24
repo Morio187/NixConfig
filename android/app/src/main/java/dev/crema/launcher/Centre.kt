@@ -16,6 +16,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -68,6 +69,7 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -242,7 +244,7 @@ fun ControlCentre(look: Look, p: Palette, close: () -> Unit) {
                         Text(if (!brew.pomodoro) "${brew.minutes}-minute brew" else if (brew.resting) "Pomodoro · break" else "Pomodoro · work", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
                     }
                     Chip(look, p, "Stop", "brew-stop") { Brew.stop(ctx) }
-                } else Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                } else FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { // wraps with large text
                     for (m in listOf(5, 25, 50)) Chip(look, p, "$m min", "brew-$m") { brewFor(m) }
                     Chip(look, p, "Pomodoro", "brew-pomodoro") { brewFor(25, pomo = true) }
                 }
@@ -294,12 +296,14 @@ private fun MediaBoard(look: Look, p: Palette) {
             Slider(scrub ?: (m.now(t).toFloat() / m.duration), { scrub = it }, onValueChangeFinished = { scrub?.let { controls.seekTo((it * m.duration).toLong()) }; scrub = null },
                 modifier = Modifier.testTag("media-progress"), colors = SliderDefaults.colors(thumbColor = chalk, activeTrackColor = chalk, inactiveTrackColor = chalk.copy(alpha = 0.25f)))
         }
+        // drawn shapes in the chalk, not ⏮ ⏸ ▶ ⏭ as text, which a phone may paint as coloured emoji whatever the look
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            for ((label, tag, act) in listOf(Triple("⏮", "media-prev") { controls.skipToPrevious() },
-                Triple(if (m.playing) "⏸" else "▶", "media-play") { if (m.playing) controls.pause() else controls.play() },
-                Triple("⏭", "media-next") { controls.skipToNext() }))
-                Text(label, color = chalk, fontSize = 24.sp, modifier = Modifier.testTag(tag).semantics { contentDescription = when (tag) { "media-prev" -> "Previous"; "media-next" -> "Next"; else -> if (m.playing) "Pause" else "Play" } }
-                    .clip(RoundedCornerShape(20.dp)).clickable { runCatching { act() } }.padding(horizontal = 16.dp, vertical = 6.dp))
+            for ((glyph, tag, act) in listOf(Triple(R.drawable.crema_media_prev, "media-prev") { controls.skipToPrevious() },
+                Triple(if (m.playing) R.drawable.crema_media_pause else R.drawable.crema_media_play, "media-play") { if (m.playing) controls.pause() else controls.play() },
+                Triple(R.drawable.crema_media_next, "media-next") { controls.skipToNext() }))
+                Image(painterResource(glyph), when (tag) { "media-prev" -> "Previous"; "media-next" -> "Next"; else -> if (m.playing) "Pause" else "Play" },
+                    Modifier.testTag(tag).clip(RoundedCornerShape(20.dp)).clickable { runCatching { act() } }.padding(horizontal = 16.dp, vertical = 6.dp).size(28.dp),
+                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(chalk))
         }
     }
 }

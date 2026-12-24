@@ -112,7 +112,7 @@ class MusicWidget : CremaWidget() {
         if (m != null && m.duration > 0) setProgressBar(R.id.crema_w_progress, 1000, (m.now() * 1000 / m.duration).toInt(), false)
         else setViewVisibility(R.id.crema_w_progress, android.view.View.GONE)
         setColorStateList(R.id.crema_w_progress, "setProgressTintList", ColorStateList.valueOf(look.latte.accent.toArgb()), ColorStateList.valueOf(look.espresso.accent.toArgb()))
-        setImageViewResource(R.id.crema_w_play, if (m?.playing == true) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play)
+        setImageViewResource(R.id.crema_w_play, if (m?.playing == true) R.drawable.crema_media_pause else R.drawable.crema_media_play)
         setContentDescription(R.id.crema_w_play, if (m?.playing == true) "Pause" else "Play")
         for ((id, act) in listOf(R.id.crema_w_prev to "prev", R.id.crema_w_play to "play", R.id.crema_w_next to "next")) {
             setColorInt(id, "setColorFilter", look.latte.ink.toArgb(), look.espresso.ink.toArgb())
