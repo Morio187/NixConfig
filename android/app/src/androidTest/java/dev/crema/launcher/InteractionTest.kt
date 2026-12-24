@@ -1845,6 +1845,11 @@ class InteractionTest {
         var now = resumedHome()
         while ((now == null || now === before) && System.currentTimeMillis() < until) { Thread.sleep(100); now = resumedHome() }
         org.junit.Assert.assertTrue("home was not recreated for the new colours within 10 s (resumed: $now, before: $before)", now != null && now !== before)
+        // the system applies the palette in several overlays, each one more recreate (5 in 10 s seen): wait until no new home
+        // has come up for 3 s, still without a node lookup (it syncs on the recreates), or a menu opened between them closes
+        var quietSince = System.currentTimeMillis(); val cap = quietSince + 20_000
+        while (System.currentTimeMillis() - quietSince < 3000 && System.currentTimeMillis() < cap) {
+            Thread.sleep(100); val h = resumedHome(); if (h != null && h !== now) { now = h; quietSince = System.currentTimeMillis() } }
         rule.waitUntil(10_000) { rule.onAllNodes(hasTestTag("home"), true).fetchSemanticsNodes().size == 1 }
         node("looks").assertDoesNotExist()
         org.junit.Assert.assertEquals("picked $name", l.id, ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("look", null))
