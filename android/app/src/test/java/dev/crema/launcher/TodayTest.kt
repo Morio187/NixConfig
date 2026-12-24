@@ -28,6 +28,18 @@ class TodayTest {
         assertEquals("Today", Today.whenOf(utcMidnight(22), true, now, zone, Locale.UK)) // begun yesterday, still on
     }
 
+    @Test fun eventsSayWhenOnATwelveHourPhone() {
+        assertEquals("Today 2:05 PM", Today.whenOf(at(23, 14, 5), false, now, zone, Locale.US, h24 = false))
+        assertEquals("Tomorrow 9:00 AM", Today.whenOf(at(24, 9), false, now, zone, Locale.US, h24 = false))
+        assertEquals("Tomorrow", Today.whenOf(utcMidnight(24), true, now, zone, Locale.US, h24 = false)) // all day: still no time
+    }
+
+    @Test fun screenTimesTopThreeOnlyListedApps() {
+        val day = mapOf("a" to 50L, "hidden" to 90L, "b" to 70L, "c" to 10L, "d" to 30L)
+        assertEquals(listOf("b" to 70L, "a" to 50L, "d" to 30L), Today.topApps(day, setOf("a", "b", "c", "d")))
+        assertEquals(listOf("a" to 50L), Today.topApps(day, setOf("a")))
+    }
+
     @Test fun onlyOpenToDos() {
         assertEquals(listOf("milk", "call mum"), Today.openTodos("-milk\nxbeans\n-call mum\n-\n\n"))
         assertEquals(emptyList<String>(), Today.openTodos(""))

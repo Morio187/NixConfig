@@ -71,14 +71,19 @@ object Today {
         override suspend fun onPreFling(available: Velocity): Velocity { pulled = 0f; return Velocity.Zero }
     }
 
-    // when an event starts, short: "Now", "Today 14:00", "Tomorrow", "Fri 09:30". An all-day event's times are midnight UTC
-    internal fun whenOf(begin: Long, allDay: Boolean, now: Long, zone: ZoneId, locale: Locale = Locale.getDefault()): String {
+    // when an event starts, short: "Now", "Today 14:00", "Tomorrow", "Fri 09:30" ("Fri 9:30 AM" on a 12-hour phone). An
+    // all-day event's times are midnight UTC
+    internal fun whenOf(begin: Long, allDay: Boolean, now: Long, zone: ZoneId, locale: Locale = Locale.getDefault(), h24: Boolean = true): String {
         if (!allDay && begin <= now) return "Now"
         val at = Instant.ofEpochMilli(begin).atZone(if (allDay) ZoneOffset.UTC else zone)
         val days = ChronoUnit.DAYS.between(Instant.ofEpochMilli(now).atZone(zone).toLocalDate(), at.toLocalDate())
         val day = when { days <= 0 -> "Today"; days == 1L -> "Tomorrow"; else -> at.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, locale) }
-        return if (allDay) day else "%s %02d:%02d".format(day, at.hour, at.minute)
+        return if (allDay) day else if (h24) "%s %02d:%02d".format(day, at.hour, at.minute)
+            else "$day ${at.format(java.time.format.DateTimeFormatter.ofPattern("h:mm a", locale))}"
     }
+    // the day's top apps by screen time, only those the sheet lists (a hidden app stays hidden here too), most used first
+    internal fun topApps(day: Map<String, Long>, listed: Set<String>, n: Int = 3): List<Pair<String, Long>> =
+        day.filterKeys { it in listed }.toList().sortedByDescending { it.second }.take(n)
     // the to-dos not yet spiked (Spike.kt's pref: a line each, "-" open, "x" done)
     internal fun openTodos(spike: String): List<String> = spike.lines().filter { it.length > 1 && it[0] == '-' }.map { it.drop(1) }
 
@@ -87,13 +92,14 @@ object Today {
     fun events(ctx: Context, now: Long = System.currentTimeMillis()): List<Event> {
         if (ctx.checkSelfPermission(android.Manifest.permission.READ_CALENDAR) != android.content.pm.PackageManager.PERMISSION_GRANTED) return emptyList()
         val today = LocalDate.now().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        val h24 = android.text.format.DateFormat.is24HourFormat(ctx)
         val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().appendPath((now - 86_400_000L).toString()).appendPath((now + 7 * 86_400_000L).toString()).build()
         return try {
             ctx.contentResolver.query(uri, arrayOf(CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN, CalendarContract.Instances.END, CalendarContract.Instances.EVENT_ID, CalendarContract.Instances.ALL_DAY),
                 "(${CalendarContract.Instances.ALL_DAY} = 0 AND ${CalendarContract.Instances.END} >= ?) OR (${CalendarContract.Instances.ALL_DAY} = 1 AND ${CalendarContract.Instances.END} > ?)",
                 arrayOf(now.toString(), today.toString()), "${CalendarContract.Instances.BEGIN} ASC")?.use { c ->
                 buildList {
-                    while (c.moveToNext() && size < 5) add(Event(c.getString(0) ?: "", whenOf(c.getLong(1), c.getInt(4) == 1, now, ZoneId.systemDefault()),
+                    while (c.moveToNext() && size < 5) add(Event(c.getString(0) ?: "", whenOf(c.getLong(1), c.getInt(4) == 1, now, ZoneId.systemDefault(), h24 = h24),
                         Intent(Intent.ACTION_VIEW, android.content.ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, c.getLong(3)))
                             .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, c.getLong(1)).putExtra(CalendarContract.EXTRA_EVENT_END_TIME, c.getLong(2))
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)))
@@ -153,7 +159,7 @@ fun TodaySheet(look: Look, p: Palette, radius: Dp, all: List<LauncherActivityInf
             card("Screen time today", "today-screen") {
                 line(ScreenTime.span(day.values.sum()))
                 val pm = ctx.packageManager
-                day.entries.sortedByDescending { it.value }.take(3).forEach { (pkg, ms) ->
+                Today.topApps(day, all.mapTo(HashSet()) { it.componentName.packageName }).forEach { (pkg, ms) ->
                     line("${runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)}  ·  ${ScreenTime.span(ms)}", soft = true)
                 }
             }
