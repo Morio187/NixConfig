@@ -185,7 +185,7 @@ anything that is not one of the world's own drawings).
 | letitsnow | prop_snow | prop_carrot | prop_gem | prop_carrot | prop_snow | prop_snow | prop_snow |
 | donutyellow | prop_tv | prop_hardhat | prop_barrel | prop_pin | prop_couch | prop_donut | prop_bill |
 | orangecouch | prop_sofa | prop_guitar | prop_carafe | prop_muffin | prop_lamp | prop_mug | prop_tipjar |
-| papercompany | prop_stapler | prop_jelly | prop_cooler | prop_phone | prop_cabinet | prop_paper | prop_buck |
+| papercompany | prop_stapler | prop_jelly | prop_officemug | prop_phone | prop_cabinet | prop_paper | prop_buck |
 | dreamhouse | prop_heel | prop_car | prop_perfume | prop_car | prop_perfume | prop_heel | prop_heart |
 | pride | prop_rock | prop_tree | prop_gourd | prop_drum | prop_tuft | prop_sunrise | prop_paw |
 | spaceranger | prop_rocket | prop_laser | prop_battery | prop_laser | prop_battery | prop_rocket | prop_battery |

@@ -79,11 +79,11 @@ var lattice = {
 
 // Second breakfast: a round door in a hill
 var round = {
-    // the workspaces: a low hill; empty only the hill, with windows its round door (the knob solid from 24 px up), active
-    // the hill solid with the door cut out of it and a chimney on top
-    prop_door: { d: "M5 19H19a2 2 0 0 0 2-2C21 11 16.5 8 12 8S3 11 3 17a2 2 0 0 0 2 2ZM15.2 15.4A3.2 3.2 0 1 1 8.8 15.4A3.2 3.2 0 1 1 15.2 15.4Z", fill: "M14.3 15.6a.7 .7 0 1 1-1.4 0a.7 .7 0 1 1 1.4 0Z", s: { d: "M5 19H19a2 2 0 0 0 2-2C21 11 16.5 8 12 8S3 11 3 17a2 2 0 0 0 2 2ZM15.2 15.4A3.2 3.2 0 1 1 8.8 15.4A3.2 3.2 0 1 1 15.2 15.4Z" } },
-    prop_door_empty: { d: "M5 19H19a2 2 0 0 0 2-2C21 11 16.5 8 12 8S3 11 3 17a2 2 0 0 0 2 2Z" },
-    prop_door_active: { d: "M5 19H19a2 2 0 0 0 2-2C21 11 16.5 8 12 8S3 11 3 17a2 2 0 0 0 2 2ZM15.4 10.5V5.5a1 1 0 0 1 1-1h1.2a1 1 0 0 1 1 1V11.5", fill: "M5 19H19a2 2 0 0 0 2-2C21 11 16.5 8 12 8S3 11 3 17a2 2 0 0 0 2 2ZM15.2 15.4A3.2 3.2 0 1 1 8.8 15.4A3.2 3.2 0 1 1 15.2 15.4Z" },
+    // the workspaces: a low wide hill on the ground; empty only the hill, grass at its foot; with windows its big round door
+    // (the knob solid from 24 px up) and two round windows; active the hill solid, the door cut out, a chimney smoking
+    prop_door: { d: "M3.5 19C3.5 12.6 6.6 9.6 12 9.6S20.5 12.6 20.5 19ZM3 19H21M15 16A3 3 0 1 1 9 16A3 3 0 1 1 15 16ZM7.9 16.6A0.9 0.9 0 1 1 6.1 16.6A0.9 0.9 0 1 1 7.9 16.6ZM17.9 16.6A0.9 0.9 0 1 1 16.1 16.6A0.9 0.9 0 1 1 17.9 16.6Z", fill: "M14.15 16.2A0.55 0.55 0 1 1 13.05 16.2A0.55 0.55 0 1 1 14.15 16.2Z", s: { d: "M3.5 19C3.5 12.6 6.6 9.6 12 9.6S20.5 12.6 20.5 19ZM3 19H21M15 16A3 3 0 1 1 9 16A3 3 0 1 1 15 16ZM7.9 16.6A0.9 0.9 0 1 1 6.1 16.6A0.9 0.9 0 1 1 7.9 16.6ZM17.9 16.6A0.9 0.9 0 1 1 16.1 16.6A0.9 0.9 0 1 1 17.9 16.6Z" } },
+    prop_door_empty: { d: "M3.5 19C3.5 12.6 6.6 9.6 12 9.6S20.5 12.6 20.5 19ZM3 19H21M5.6 19L6.2 17.4L6.8 19L7.6 16.8L8.4 19M15.6 19L16.4 16.8L17.2 19L17.8 17.4L18.4 19", s: { d: "M3.5 19C3.5 12.6 6.6 9.6 12 9.6S20.5 12.6 20.5 19ZM3 19H21" } },
+    prop_door_active: { d: "M3.5 19C3.5 12.6 6.6 9.6 12 9.6S20.5 12.6 20.5 19ZM3 19H21M15.4 11.6V8.2H17.8V12.6M16.6 6.4C15.7 5.6 17.5 4.6 16.6 3.2", fill: "M3.5 19C3.5 12.6 6.6 9.6 12 9.6S20.5 12.6 20.5 19ZM3 19H21M15 16A3 3 0 1 1 9 16A3 3 0 1 1 15 16Z" },
     // the launcher: a kettle, its spout, the arched handle and the lid's knob (solid)
     prop_kettle: { d: "M6 20h12a1.5 1.5 0 0 0 1.5-1.5C19.5 12.5 16.5 9.5 12 9.5S4.5 12.5 4.5 18.5A1.5 1.5 0 0 0 6 20ZM7.5 11C7 4.5 17 4.5 16.5 11M5.3 14.5L3 10.5M5 17.5L3 10.5", fill: "M13.3 8.2a1.3 1.3 0 1 1-2.6 0a1.3 1.3 0 1 1 2.6 0Z" },
     // the tool: a mushroom, its spots solid
@@ -122,18 +122,18 @@ var piping = {
 
 // Spice harvest: a desert under two suns
 var grain = {
-    // the launcher: a sandworm rising out of the sand, ringed, its maw open (solid)
-    prop_worm: { d: "M3 20.5H21M19.9 18.7L19.2 16.3L17.9 14.4L16.4 13L14.8 12.1L13.3 11.4L12.1 10.9L11.2 10.5L10.6 10.1L10.4 9.9L10.2 9.4L10.2 8.4M14.8 19.7L14.5 18.5L14 17.8L13.4 17.2L12.5 16.7L11.4 16.2L10.1 15.7L8.7 15.1L7.2 14.1L5.9 12.5L5.1 10.4L5 8M17 13.5Q16.2 16.2 13.6 17.5M12.6 11.1Q12.7 14 10.6 15.9M10.5 10Q9.4 12.7 6.7 13.6M10.6 8.4A3 1.7 4.4 1 1 4.6 8A3 1.7 4.4 1 1 10.6 8.4Z", fill: "M9.3 8.3A1.7 0.7 4.4 1 1 5.9 8.1A1.7 0.7 4.4 1 1 9.3 8.3Z" },
+    // the launcher: a sandworm rising out of the sand in a hook, its body ringed, its open maw solid
+    prop_worm: { d: "M3 20.5H21M10.62 19.79L10.62 18.24L10.68 16.81L10.82 15.52L11.02 14.36L11.29 13.34L11.62 12.44L12.02 11.66L12.47 10.98L12.99 10.38L13.61 9.85L14.33 9.38L15.18 8.97L16.2 8.62M5.28 19.83L5.33 18.03L5.48 16.32L5.71 14.69L6.05 13.14L6.51 11.68L7.1 10.31L7.83 9.03L8.7 7.87L9.72 6.83L10.87 5.94L12.15 5.2L13.53 4.62L15 4.18M10.82 15.52L5.71 14.69M11.62 12.44L7.1 10.31M12.99 10.38L9.72 6.83M16 20.5Q17.6 18.4 19.6 20.5", fill: "M16.56 9.97A2 3.7 -15.09 1 1 14.64 2.83A2 3.7 -15.09 1 1 16.56 9.97Z" },
     // the tool: a curved dagger, its guard, the handle solid
     prop_crysknife: { d: "M10 14C9.4 9 10.8 5.6 14.2 3C13.2 6.6 13.6 10.2 14.4 14M7.5 14.5H16.5", fill: "M10.8 15.5h2.6v3.6a1.3 1.3 0 0 1-2.6 0Z" },
     // the battery: a water jerrycan, filling, its cap solid
     prop_jug: { d: "M6 8H18A1.5 1.5 0 0 1 19.5 9.5V19A1.5 1.5 0 0 1 18 20.5H6A1.5 1.5 0 0 1 4.5 19V9.5A1.5 1.5 0 0 1 6 8ZM12 8V4.8A1.3 1.3 0 0 1 13.3 3.5H17.7A1.3 1.3 0 0 1 19 4.8V8M8.4 11.6L15.6 17M15.6 11.6L8.4 17", fill: "M6.4 4.4h3.2v3.6H6.4Z", level: "M6 8H18A1.5 1.5 0 0 1 19.5 9.5V19A1.5 1.5 0 0 1 18 20.5H6A1.5 1.5 0 0 1 4.5 19V9.5A1.5 1.5 0 0 1 6 8Z" },
     // the counter: an hourglass, the sand fallen (solid)
     prop_hourglass: { d: "M6 3.5H18M6 20.5H18M8 3.5C8 9 11 10.5 11 12S8 15 8 20.5M16 3.5C16 9 13 10.5 13 12S16 15 16 20.5", fill: "M9.2 20.5C9.6 17.8 11 16.6 12 16.6S14.4 17.8 14.8 20.5Z" },
-    // the tray: a drawstring pouch, its tie solid
-    prop_pouch: { d: "M8.4 9.4C5 11.6 4.4 20.5 12 20.5S19 11.6 15.6 9.4M8.6 7.6L7.2 4.2Q9.6 5 12 3.8Q14.4 5 16.8 4.2L15.4 7.6", fill: "M8.2 7.4h7.6a1 1 0 0 1 0 2.2H8.2a1 1 0 0 1 0-2.2Z" },
-    // the money: a measure of spice, heaped, a glint over it
-    prop_spice: { d: "M3.5 20H20.5M4.5 20L10.6 12.4Q12 10.8 13.4 12.4L19.5 20", fill: "M12 3.2L12.9 5.6L15.2 6.5L12.9 7.4L12 9.8L11.1 7.4L8.8 6.5L11.1 5.6Z" },
+    // the tray: a drawstring sack, ruffled at the top, its strings hanging, the cinch solid
+    prop_pouch: { d: "M9.2 9.8C5.6 11.4 4.4 14.6 4.6 17.2C4.8 19.6 7.4 20.5 12 20.5S19.2 19.6 19.4 17.2C19.6 14.6 18.4 11.4 14.8 9.8M9.4 8.2C8.2 7.2 7 5.4 7.4 4C8.8 4.6 9.6 4 10.4 3.4C11.2 4.2 12.8 4.2 13.6 3.4C14.4 4 15.2 4.6 16.6 4C17 5.4 15.8 7.2 14.6 8.2M15.4 9C17.4 9.6 18.6 10.8 18.8 12.6M15.4 9C16.4 10.6 16.4 12.2 15.8 13.6", fill: "M9 8h6a1 1 0 0 1 0 2H9a1 1 0 0 1 0-2Z" },
+    // the money: a bowl heaped with spice, the heap solid, loose grains in it
+    prop_spice: { d: "M3.5 14H20.5C20.2 17.8 16.6 20.5 12 20.5S3.8 17.8 3.5 14Z", fill: "M5.4 14C6.4 10.2 8.8 7.6 12 7.6S17.6 10.2 18.6 14ZM10.6 11A0.6 0.6 0 1 1 9.4 11A0.6 0.6 0 1 1 10.6 11ZM14.2 10.2A0.6 0.6 0 1 1 13 10.2A0.6 0.6 0 1 1 14.2 10.2ZM15.2 12.6A0.6 0.6 0 1 1 14 12.6A0.6 0.6 0 1 1 15.2 12.6ZM9 12.8A0.6 0.6 0 1 1 7.8 12.8A0.6 0.6 0 1 1 9 12.8Z" },
     // the workspaces: a sun; empty its disc, with windows its rays, active the two suns, solid
     prop_sun: { d: "M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12ZM18.6 12L20.8 12M16.67 16.67L18.22 18.22M12 18.6L12 20.8M7.33 16.67L5.78 18.22M5.4 12L3.2 12M7.33 7.33L5.78 5.78M12 5.4L12 3.2M16.67 7.33L18.22 5.78" },
     prop_sun_empty: { d: "M17.5 12A5.5 5.5 0 1 1 6.5 12A5.5 5.5 0 1 1 17.5 12Z" },
@@ -142,12 +142,12 @@ var grain = {
 
 // Pride rock: a savanna at sunset
 var tuft = {
-    // the launcher: the rock, its ledge out over the plain, the sun behind (solid)
-    prop_rock: { d: "M3 20.5L4.6 16.6L6 15.6L7.4 12L10.4 10.2L19.8 9A1.2 1.2 0 0 1 20.2 11.4L16.4 12.4L16 15.4L17.4 20.5M3 20.5H21M10.4 14L12 15.6L11.6 17.6", fill: "M8.2 5.6A2.2 2.2 0 1 1 3.8 5.6A2.2 2.2 0 1 1 8.2 5.6Z" },
+    // the launcher: the rock (solid), a crag rising to a ledge that juts out over the plain; the low sun behind it
+    prop_rock: { d: "M3 20.5L4.6 16.6L6.4 15.4L8.6 11L10.6 9.6L11.4 8.2H19.4A1 1 0 0 1 19.6 10.2L14.6 11.2L13.4 14.4L14.8 17L15.6 20.5ZM3 20.5H21M8.2 6.4A2.4 2.4 0 1 1 3.4 6.4A2.4 2.4 0 1 1 8.2 6.4Z", fill: "M3 20.5L4.6 16.6L6.4 15.4L8.6 11L10.6 9.6L11.4 8.2H19.4A1 1 0 0 1 19.6 10.2L14.6 11.2L13.4 14.4L14.8 17L15.6 20.5Z" },
     // the tool: an acacia, its forked trunk, the flat crown solid
     prop_tree: { d: "M11.6 20.5C12 17.6 12 15.6 11 13.6L7.4 9.4M11 13.6C12.6 12.4 14.6 11 16 9.4M12 16C13.6 14.8 15.4 14 18 13.6M7.5 20.5H16.5M4 9.4C3 9.4 3 7.4 4.6 7.2C5 5.4 7.4 5.2 8.4 6C9.6 4.4 12.6 4.4 13.6 5.6C15 4.6 17.6 5 18 6.6C20.4 6.6 21 9.4 19 9.4Z", fill: "M4 9.4C3 9.4 3 7.4 4.6 7.2C5 5.4 7.4 5.2 8.4 6C9.6 4.4 12.6 4.4 13.6 5.6C15 4.6 17.6 5 18 6.6C20.4 6.6 21 9.4 19 9.4Z" },
-    // the battery: a water gourd, filling, its stopper solid
-    prop_gourd: { d: "M10.2 10.6C7.6 11.6 6.4 13.4 6.4 15.6A5.6 5.6 0 0 0 17.6 15.6C17.6 13.4 16.4 11.6 13.8 10.6C15.6 9.4 15.2 6 12 6S8.4 9.4 10.2 10.6Z", fill: "M11 3h2a.6 .6 0 0 1 .6 .6V6.2h-3.2V3.6A.6 .6 0 0 1 11 3Z", level: "M10.2 10.6C7.6 11.6 6.4 13.4 6.4 15.6A5.6 5.6 0 0 0 17.6 15.6C17.6 13.4 16.4 11.6 13.8 10.6C15.6 9.4 15.2 6 12 6S8.4 9.4 10.2 10.6Z" },
+    // the battery: a calabash, its round body, the neck bent over, filling; the stopper solid
+    prop_gourd: { d: "M9.6 10.2C6.6 11 5 13.2 5 15.4A6.2 5.2 0 0 0 17.4 15.4C17.4 13 15.6 11 13 10.2C13.4 8.6 14.6 7.2 16.6 6.4L15.6 4.6C12.4 5.6 10 7.6 9.6 10.2Z", fill: "M16.6 6.4L18.6 5.4L17.6 3.6L15.6 4.6Z", level: "M9.6 10.2C6.6 11 5 13.2 5 15.4A6.2 5.2 0 0 0 17.4 15.4C17.4 13 15.6 11 13 10.2C13.4 8.6 14.6 7.2 16.6 6.4L15.6 4.6C12.4 5.6 10 7.6 9.6 10.2Z" },
     // the counter: a goblet drum, laced, its waist band solid
     prop_drum: { d: "M5.5 6A6.5 2.2 0 1 0 18.5 6A6.5 2.2 0 1 0 5.5 6ZM5.5 6C5.5 10 9 11 9.6 13.6L8.4 20.5H15.6L14.4 13.6C15 11 18.5 10 18.5 6M7 9.4L10 13.4L12 8.4L14 13.4L17 9.4", fill: "M9.4 13.2h5.2v1.8H9.4Z" },
     // the tray: a tuft of grass
@@ -162,8 +162,8 @@ var tuft = {
 
 // Orange couch: a coffee house with a big couch
 var bean = {
-    // the launcher: the couch, tall arms and three back cushions, the seat solid
-    prop_sofa: { d: "M6 13.6V7.5A2 2 0 0 1 8 5.5H16A2 2 0 0 1 18 7.5V13.6M10 5.5V13.6M14 5.5V13.6M3 11.4A1.5 1.5 0 0 1 6 11.4V13.6H18V11.4A1.5 1.5 0 0 1 21 11.4V17.6H3ZM5 17.6V20M19 17.6V20", fill: "M6 13.6H18V17.6H6Z" },
+    // the launcher: the big couch, long and low, rolled arms as high as its back, three seat cushions solid
+    prop_sofa: { d: "M5.6 12.4V10.4A1.8 1.8 0 0 1 7.4 8.6H16.6A1.8 1.8 0 0 1 18.4 10.4V12.4M3 17.6V10.4A1.6 1.6 0 0 1 6.2 10.4V17.6M21 17.6V10.4A1.6 1.6 0 0 0 17.8 10.4V17.6M3 17.6H21M4.6 17.6V19.6M19.4 17.6V19.6", fill: "M6.2 12.6H9.5V15.6H6.2ZM10.35 12.6H13.65V15.6H10.35ZM14.5 12.6H17.8V15.6H14.5Z" },
     // the tool: an acoustic guitar on the diagonal, its sound hole solid
     prop_guitar: { d: "M8.06 13.3C5.97 12.65 2.79 17.1 5.68 19.53C8.58 21.96 12.41 18.05 11.41 16.11C12.99 15.79 15.12 12.86 12.86 10.97C10.61 9.08 8.1 11.69 8.06 13.3ZM12.28 10.48L15.96 6.11M13.44 11.46L17.11 7.08M15.63 5.84L17.44 7.35L18.95 5.55Q19.38 5.03 18.87 4.6L18.09 3.95Q17.58 3.52 17.15 4.04ZM6.41 16.3L8.73 18.25", fill: "M11.39 14.56A1.4 1.4 0 1 1 9.59 13.05A1.4 1.4 0 1 1 11.39 14.56Z" },
     // the battery: a coffee pot, filling, its lid solid
@@ -172,8 +172,8 @@ var bean = {
     prop_muffin: { d: "M6 12.6H18L16.4 20.5H7.6ZM9.4 13.2L10 20M12 13.2V20.2M14.6 13.2L14 20M5 12.6C4.5 8.2 8 5 12 5S19.5 8.2 19 12.6Z", fill: "M10.3 9.4A0.9 0.9 0 1 1 8.5 9.4A0.9 0.9 0 1 1 10.3 9.4ZM13.9 8A0.9 0.9 0 1 1 12.1 8A0.9 0.9 0 1 1 13.9 8ZM15.9 10.6A0.9 0.9 0 1 1 14.1 10.6A0.9 0.9 0 1 1 15.9 10.6Z" },
     // the tray: a floor lamp, its shade solid
     prop_lamp: { d: "M7.4 9.6H16.6L14.8 3.5H9.2ZM12 9.6V20M8.5 20.5H15.5", fill: "M7.4 9.6H16.6L14.8 3.5H9.2Z" },
-    // the money: a tip jar, a coin (solid) dropping in
-    prop_tipjar: { d: "M6.5 9.6H17.5V18.5A2 2 0 0 1 15.5 20.5H8.5A2 2 0 0 1 6.5 18.5ZM5.5 9.6H18.5M9 17.6H15M9.6 15H14.4", fill: "M13.9 5A1.9 1.9 0 1 1 10.1 5A1.9 1.9 0 1 1 13.9 5Z" },
+    // the money: a tip jar, coins piled in it (solid)
+    prop_tipjar: { d: "M7.5 5.5H16.5M8.4 5.5V7.8C6.6 8.8 5.5 10.4 5.5 12.4V18.5A2 2 0 0 0 7.5 20.5H16.5A2 2 0 0 0 18.5 18.5V12.4C18.5 10.4 17.4 8.8 15.6 7.8V5.5", fill: "M11 17.6A1.6 1.6 0 1 1 7.8 17.6A1.6 1.6 0 1 1 11 17.6ZM16.2 17.6A1.6 1.6 0 1 1 13 17.6A1.6 1.6 0 1 1 16.2 17.6ZM13.6 17.9A1.6 1.6 0 1 1 10.4 17.9A1.6 1.6 0 1 1 13.6 17.9ZM12.4 14.9A1.6 1.6 0 1 1 9.2 14.9A1.6 1.6 0 1 1 12.4 14.9ZM15.2 15A1.6 1.6 0 1 1 12 15A1.6 1.6 0 1 1 15.2 15ZM14 12.2A1.6 1.6 0 1 1 10.8 12.2A1.6 1.6 0 1 1 14 12.2Z" },
     // the workspaces: a mug; empty plain, with windows steaming, active solid on its saucer
     prop_mug: { d: "M5.5 10H15.5V17A3 3 0 0 1 12.5 20H8.5A3 3 0 0 1 5.5 17ZM15.5 11.6H17A2.4 2.4 0 0 1 17 16.4H15.5M8.4 7.6C7.4 6.4 9.4 5.2 8.4 3.6M12.6 7.6C11.6 6.4 13.6 5.2 12.6 3.6" },
     prop_mug_empty: { d: "M5.5 10H15.5V17A3 3 0 0 1 12.5 20H8.5A3 3 0 0 1 5.5 17ZM15.5 11.6H17A2.4 2.4 0 0 1 17 16.4H15.5" },
@@ -184,16 +184,16 @@ var bean = {
 var staple = {
     // the launcher: a stapler, its arm solid over the base
     prop_stapler: { d: "M4.6 18.2H19.4A1.2 1.2 0 0 1 19.4 20.6H4.6A1.2 1.2 0 0 1 4.6 18.2ZM4.4 18.2V12.6M17 18.2H19.6", fill: "M3.4 12.4C3.4 9.6 5 8.2 7.6 7.8L18.4 6.6A2.2 2.2 0 0 1 20.8 8.6V10.4A1.2 1.2 0 0 1 19.6 11.6V14.6H18.4V12.4L5.6 13.8A2 2 0 0 1 3.4 12.4Z" },
-    // the tool: a block of jelly, a stapler (solid) set in it
-    prop_jelly: { d: "M5 9H19A1.5 1.5 0 0 1 20.5 10.5V18.5A2 2 0 0 1 18.5 20.5H5.5A2 2 0 0 1 3.5 18.5V10.5A1.5 1.5 0 0 1 5 9ZM5 9L7.6 5.2Q8 4.6 8.8 4.6H15.2Q16 4.6 16.4 5.2L19 9", fill: "M7 16.2H17V17.6H7ZM7 15.6C7 13.8 8 13 9.4 13H16.2A.8 .8 0 0 1 17 13.8V14.4A.8 .8 0 0 1 16.2 15.2H7Z" },
-    // the battery: a water cooler, its bottle filling, the tap solid
-    prop_cooler: { d: "M8.6 3.5H15.4A2 2 0 0 1 17.4 5.5V9.4A2 2 0 0 1 15.4 11.4H8.6A2 2 0 0 1 6.6 9.4V5.5A2 2 0 0 1 8.6 3.5ZM10.4 11.4V13M13.6 11.4V13M6.5 13H17.5V20.5H6.5Z", fill: "M10.5 15.2h3v2.2h-3Z", level: "M8.6 3.5H15.4A2 2 0 0 1 17.4 5.5V9.4A2 2 0 0 1 15.4 11.4H8.6A2 2 0 0 1 6.6 9.4V5.5A2 2 0 0 1 8.6 3.5Z" },
+    // the tool: a block of jelly on its plate, a stapler (solid) stuck in it on the slant
+    prop_jelly: { d: "M3 20.5H21M4.4 19V13.4Q4.4 11.6 6.2 11.6Q9.1 10.6 12 11.6T17.8 11.6Q19.6 11.6 19.6 13.4V19M6.4 14V15.6", fill: "M6.33 12.6C5.72 10.73 6.49 9.45 8.13 8.62L15.06 5.49A2.2 2.2 0 0 1 17.09 6.3L17.48 7.5A1.2 1.2 0 0 1 16.94 8.56L17.59 10.56L16.79 10.82L16.31 9.35L8.1 13.05A2 2 0 0 1 6.33 12.6ZM8.3 15.93L18.15 12.73A1 1 0 0 1 18.58 14.06L8.73 17.26A1 1 0 0 1 8.3 15.93ZM7.81 16.24L6.64 12.64L7.44 12.38L8.61 15.98Z" },
+    // the battery: a big office mug, filling, its label solid
+    prop_officemug: { d: "M6 5H15A1.5 1.5 0 0 1 16.5 6.5V18.5A2 2 0 0 1 14.5 20.5H6.5A2 2 0 0 1 4.5 18.5V6.5A1.5 1.5 0 0 1 6 5ZM16.5 8.5H18A2.6 2.6 0 0 1 20.6 11.1V13.4A2.6 2.6 0 0 1 18 16H16.5", fill: "M8 9.5H13V13H8Z", level: "M6 5H15A1.5 1.5 0 0 1 16.5 6.5V18.5A2 2 0 0 1 14.5 20.5H6.5A2 2 0 0 1 4.5 18.5V6.5A1.5 1.5 0 0 1 6 5Z" },
     // the counter: a desk phone, the handset on top, its keypad solid
     prop_phone: { d: "M5 7.6C5 5.4 7.4 4.4 12 4.4S19 5.4 19 7.6V8.2A1 1 0 0 1 18 9.2H15.6A1 1 0 0 1 14.6 8.2V7.6H9.4V8.2A1 1 0 0 1 8.4 9.2H6A1 1 0 0 1 5 8.2ZM8.4 11H15.6L19.4 18.6A1.4 1.4 0 0 1 18.1 20.5H5.9A1.4 1.4 0 0 1 4.6 18.6Z", fill: "M10 13.6h4v4h-4Z" },
     // the tray: a filing cabinet, three drawers, their pulls solid
     prop_cabinet: { d: "M8 3.5H16A2 2 0 0 1 18 5.5V18.5A2 2 0 0 1 16 20.5H8A2 2 0 0 1 6 18.5V5.5A2 2 0 0 1 8 3.5ZM6 9.2H18M6 14.8H18", fill: "M10.6 5.6h2.8v1.4h-2.8ZM10.6 11.2h2.8v1.4h-2.8ZM10.6 16.8h2.8v1.4h-2.8Z" },
-    // the money: a banknote with a beet (solid) on it
-    prop_buck: { d: "M5 6.5H19A2 2 0 0 1 21 8.5V15.5A2 2 0 0 1 19 17.5H5A2 2 0 0 1 3 15.5V8.5A2 2 0 0 1 5 6.5ZM12 10.6L11 8.6M12 10.6L13.2 8.8", fill: "M12 15.6C10.6 14.8 10 13.6 10 12.6A2 2 0 0 1 14 12.6C14 13.6 13.4 14.8 12 15.6Z" },
+    // the money: a banknote on a stack of them, its oval medallion, a beet (solid) in it
+    prop_buck: { d: "M5 5.5H19A2 2 0 0 1 21 7.5V13.5A2 2 0 0 1 19 15.5H5A2 2 0 0 1 3 13.5V7.5A2 2 0 0 1 5 5.5ZM3.4 17.6H20.6M4.4 20H19.6M15.8 10.5A3.8 3.2 0 1 1 8.2 10.5A3.8 3.2 0 1 1 15.8 10.5ZM6.3 8.4A0.3 0.3 0 1 1 5.7 8.4A0.3 0.3 0 1 1 6.3 8.4ZM18.3 12.6A0.3 0.3 0 1 1 17.7 12.6A0.3 0.3 0 1 1 18.3 12.6Z", fill: "M12 13C10.9 12.4 10.3 11.7 10.3 11A1.7 1.7 0 0 1 13.7 11C13.7 11.7 13.1 12.4 12 13ZM11.5 9.6L10.9 8.4L12 9.2L12.4 8L12.6 9.6Z" },
     // the workspaces: a sheet of paper; empty blank, with windows dog-eared and written on, active two sheets, the front one solid
     prop_paper: { d: "M8 3.5H13.5L18 8V18.5A2 2 0 0 1 16 20.5H8A2 2 0 0 1 6 18.5V5.5A2 2 0 0 1 8 3.5ZM13.5 3.5V8H18M9 11.5H15M9 14.5H15M9 17.5H13" },
     prop_paper_empty: { d: "M8 3.5H16A2 2 0 0 1 18 5.5V18.5A2 2 0 0 1 16 20.5H8A2 2 0 0 1 6 18.5V5.5A2 2 0 0 1 8 3.5Z" },
