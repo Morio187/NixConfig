@@ -16,16 +16,17 @@ Item {
     readonly property bool house: !Theme.world.props
     readonly property bool pen: Glyphs.has(Theme.world.glyphs, "prop_jar")
     readonly property color bean: Theme.dark ? "#a8703f" : "#6b4226"
-    width: 52
-    height: 66
+    property real size: 66 // the house and a pen draw at this real size (crisp lines at a bar's 16 px); the glass stays 52 by 66
+    width: 52 * size / 66
+    height: size
 
     Shape {
         id: jar
         visible: root.house
-        x: (root.width - 66) / 2
+        x: (root.width - root.size) / 2
         width: 24
         height: 24
-        scale: 66 / 24
+        scale: root.size / 24
         transformOrigin: Item.TopLeft
         preferredRendererType: Shape.CurveRenderer
         readonly property real beanTop: 20.5 - Math.min(1, root.shown) * 8.5
@@ -35,7 +36,7 @@ Item {
             PathSvg { path: "M4.5 " + jar.beanTop + "a1.875 1.3 0 0 1 3.75 0a1.875 1.3 0 0 1 3.75 0a1.875 1.3 0 0 1 3.75 0a1.875 1.3 0 0 1 3.75 0V19.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1Z" }
         }
         ShapePath { // lid, neck, shoulders and body, 2.5 px at this size
-            strokeWidth: 2.5 / (66 / 24)
+            strokeWidth: (root.size <= 18 ? 1.5 : 2.5) / (root.size / 24) // 1.5 real px at small sizes, as the house pen
             strokeColor: Theme.c.ink
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
@@ -46,10 +47,10 @@ Item {
 
     WorldGlyph {
         visible: root.pen
-        x: (root.width - 66) / 2
+        x: (root.width - root.size) / 2
         set: Theme.world.glyphs || "nib"
         name: "prop_jar"
-        size: 66
+        size: root.size
         solid: root.shown > 0
     }
 

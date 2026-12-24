@@ -37,7 +37,8 @@ var drawings = {
         s: { d: "M9 4.5h6a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2ZM10 2.5h4M12 10.5v5M9.5 13h5" } },
     // balanced power (the launcher's power profiles, between eco and bolt): a slider over its three stops, set to the
     // middle (a beam balance read as justice scales and too close to the unit scale, a dial as a speedometer)
-    balance: { d: "M2.5 10h19M2.5 15.5v2.5M12 15.5v2.5M21.5 15.5v2.5", fill: "M15 10a3 3 0 1 1-6 0a3 3 0 1 1 6 0Z" },
+    balance: { d: "M2.5 10h19M2.5 15.5v2.5M12 15.5v2.5M21.5 15.5v2.5", fill: "M15 10a3 3 0 1 1-6 0a3 3 0 1 1 6 0Z",
+        s: { d: "M3 9.75h18M3.75 15v3.75M20.25 15v3.75", fill: "M15.75 9.75a3.75 3.75 0 1 1-7.5 0a3.75 3.75 0 1 1 7.5 0Z" } }, // small: two stops, on the pixel grid
     // night light: the moon and a star (the screen round it named nothing at 16 px)
     nightlight: { d: "M10.5 4A8 8 0 1 0 20 13.5A6.5 6.5 0 0 1 10.5 4Z", fill: "M17.5 2.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z" },
     // web search: a magnifier with a globe in the lens
