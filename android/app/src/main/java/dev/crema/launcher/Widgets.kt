@@ -65,8 +65,11 @@ object Widgets {
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
     // "id@page:w:h", page an app page (0 = home's second page), w and h in grid cells; a bare id (older) sits on page 0
     // at its provider's own size (w = 0: worked out when it is first drawn)
-    data class Spec(val id: Int, val page: Int = 0, val w: Int = 0, val h: Int = 0) {
+    // x, y: its top-left cell on the page, kept apart in "widgetCells" ("id@x:y"), since a layout file checks this entry
+    // whole (LayoutFile); -1 = not placed yet: home settles it into the first free block (Grid.spot)
+    data class Spec(val id: Int, val page: Int = 0, val w: Int = 0, val h: Int = 0, val x: Int = -1, val y: Int = -1) {
         fun entry() = "$id@$page:$w:$h"
+        fun cellEntry() = "$id@$x:$y"
         companion object { fun of(s: String): Spec? {
             val (id, rest) = s.split("@").let { it[0].toIntOrNull() to it.getOrNull(1) }
             if (id == null) return null
@@ -74,8 +77,20 @@ object Widgets {
             return Spec(id, n.getOrElse(0) { 0 }, n.getOrElse(1) { 0 }, n.getOrElse(2) { 0 })
         } }
     }
-    fun specs(ctx: Context): List<Spec> = prefs(ctx).getString("widgets", "")!!.split(",").mapNotNull { Spec.of(it) }
-    fun save(ctx: Context, specs: List<Spec>) = prefs(ctx).edit().putString("widgets", specs.joinToString(",") { it.entry() }).apply()
+    fun specs(ctx: Context): List<Spec> = merged(prefs(ctx).getString("widgets", "")!!, prefs(ctx).getString("widgetCells", "")!!)
+    fun save(ctx: Context, specs: List<Spec>) = put(prefs(ctx).edit(), specs).apply()
+    // both keys in one edit (a settle also puts the pages in the same one)
+    fun put(e: android.content.SharedPreferences.Editor, specs: List<Spec>): android.content.SharedPreferences.Editor =
+        e.putString("widgets", specs.joinToString(",") { it.entry() }).putString("widgetCells", specs.filter { it.x >= 0 && it.y >= 0 }.joinToString(",") { it.cellEntry() })
+    // the widgets with their cells: one without a valid cell entry stays unplaced (-1), nothing is dropped
+    internal fun merged(widgets: String, cells: String): List<Spec> {
+        val at = cells.split(",").mapNotNull { c ->
+            val (id, xy) = c.split("@").takeIf { it.size == 2 } ?: return@mapNotNull null
+            val n = xy.split(":").map { it.toIntOrNull() ?: return@mapNotNull null }
+            if (n.size != 2 || n.any { it < 0 }) null else (id.toIntOrNull() ?: return@mapNotNull null) to (n[0] to n[1])
+        }.toMap()
+        return widgets.split(",").mapNotNull { Spec.of(it) }.map { s -> at[s.id]?.let { (x, y) -> s.copy(x = x, y = y) } ?: s }
+    }
     // a new widget: dropped somewhere (a drop target, see place), else last on the page
     fun add(ctx: Context, id: Int, page: Int, at: String? = null) { if (at == null || !place(ctx, Spec(id, page), at)) save(ctx, specs(ctx) + Spec(id, page)) }
     // a widget onto a drop target: an app page's grid ("cell:<page>:<i>", or the page itself, "page:<page>") puts it last among that page's widgets, another

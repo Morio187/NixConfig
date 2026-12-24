@@ -68,4 +68,29 @@ class LayoutBackupTest {
             prefs.edit().putString("widgets", keep).commit()
         }
     }
+
+    // a widget's place on its page goes out with the file and comes back; a file from before places (no widgetCells)
+    // brings the widget back unplaced, to settle into the top rows, and nothing else of it is lost
+    @Test fun widgetPlacesGoOutAndComeBack() {
+        val keep = prefs.getString("widgets", null); val keepCells = prefs.getString("widgetCells", null)
+        Widgets.init(ctx)
+        val mgr = android.appwidget.AppWidgetManager.getInstance(ctx)
+        val info = mgr.getInstalledProvidersForProfile(null).first { it.provider.className == TestListWidget::class.java.name }
+        val id = Widgets.host.allocateAppWidgetId()
+        try {
+            org.junit.Assume.assumeTrue("crema may bind widgets (interact.sh)", mgr.bindAppWidgetIdIfAllowed(id, info.provider))
+            Widgets.save(ctx, listOf(Widgets.Spec(id, 1, 2, 2, x = 1, y = 3)))
+            val text = LayoutBackup.write(ctx)
+            assertTrue("the file holds the place: $text", "\"$id@1:3\"" in text)
+            Widgets.save(ctx, listOf(Widgets.Spec(id, 1, 2, 2)))
+            LayoutBackup.apply(ctx, LayoutFile.parse(text))
+            assertEquals(listOf(Widgets.Spec(id, 1, 2, 2, 1, 3)), Widgets.specs(ctx))
+            // an older file: the same widget, no places
+            LayoutBackup.apply(ctx, LayoutFile.parse("""{"app":"crema","version":1,"widgets":["$id@1:2:2"]}"""))
+            assertEquals("back, its size kept, unplaced", listOf(Widgets.Spec(id, 1, 2, 2)), Widgets.specs(ctx))
+        } finally {
+            Widgets.host.deleteAppWidgetId(id)
+            prefs.edit().putString("widgets", keep).putString("widgetCells", keepCells).commit()
+        }
+    }
 }

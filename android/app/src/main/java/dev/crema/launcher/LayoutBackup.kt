@@ -32,6 +32,7 @@ internal object LayoutFile {
     const val MAX_CHARS = 512 * 1024 // a real layout is a few KB
     private const val MAX_ENTRY = 2048 // one app, shortcut or folder entry (a folder holds its apps' keys)
     private val widget = Regex("\\d{1,9}@\\d{1,3}:\\d{1,2}:\\d{1,2}") // Widgets.Spec.entry
+    private val widgetCell = Regex("\\d{1,9}@\\d{1,2}:\\d{1,2}") // Widgets.Spec.cellEntry
     private val lookId = Regex("[a-z0-9]{0,40}")
 
     // what was valid, by pref key, and the keys that were there but wrong (said to the user, never applied)
@@ -55,6 +56,7 @@ internal object LayoutFile {
             "blends" to { list(it, HomePrefs.SHELF) }, // the drawer's shelf
             "pages" to { v -> (v as? JSONArray)?.takeIf { it.length() in 1..50 }?.let { a -> (0 until a.length()).map { list(a.opt(it), 30) ?: return@let null } } },
             "widgets" to { list(it, 64) { w -> (w as? String)?.takeIf { widget.matches(it) } } },
+            "widgetCells" to { list(it, 64) { w -> (w as? String)?.takeIf { widgetCell.matches(it) } } }, // where on its page each sits
             "columns" to { (it as? Int)?.takeIf { c -> c in 2..5 } },
             "hidden" to { list(it, 1000)?.toSet() },
             "unsuggested" to { list(it, 1000)?.toSet() }, // packages left out of the drawer's suggested row
@@ -74,11 +76,11 @@ internal object LayoutFile {
 
     // the user's words for what a restore brought back
     private val names = mapOf("pins" to "page 1", "pages" to "app pages", "dock" to "dock", "widgets" to "widgets",
-        "columns" to "grid", "hidden" to "hidden apps", "unsuggested" to "apps left out of suggestions", "blends" to "drawer shelf",
+        "widgetCells" to "widget places", "columns" to "grid", "hidden" to "hidden apps", "unsuggested" to "apps left out of suggestions", "blends" to "drawer shelf",
         "dockIdeas" to "suggested apps in the dock", "weatherGlass" to "weather glass", "look" to "look", "starLooks" to "favourite looks")
     // lost: the file's widgets that couldn't come back (their ids belong to another phone or an earlier install)
     fun said(p: Parsed, lost: Int = 0): String {
-        val back = p.values.keys.filter { it != "widgets" || lost < (p.values["widgets"] as? List<*>)?.size ?: 0 }
+        val back = p.values.keys.filter { it != "widgetCells" && (it != "widgets" || lost < (p.values["widgets"] as? List<*>)?.size ?: 0) } // places are part of the widgets
         return (if (p.values.isEmpty()) "Nothing to restore in that file" else if (back.isEmpty()) "Nothing could be restored" else "Restored " + back.joinToString(", ") { names[it]!! }) +
             (if (p.skipped.isEmpty()) "" else "; left out, not valid: " + p.skipped.joinToString(", ") { names[it]!! }) +
             (if (lost == 0) "" else "; $lost widget${if (lost == 1) "" else "s"} couldn't come back")
@@ -90,7 +92,7 @@ internal object LayoutFile {
 // (res/xml/crema_backup_rules.xml).
 object LayoutBackup {
     private const val NAME = "crema"
-    private val layoutKeys = listOf("pins", "pages", "dock", "widgets", "columns", "hidden", "unsuggested", "blends", "dockIdeas", "weatherGlass")
+    private val layoutKeys = listOf("pins", "pages", "dock", "widgets", "widgetCells", "columns", "hidden", "unsuggested", "blends", "dockIdeas", "weatherGlass")
     // the last result, by row: kept outside the sheet, since a restore relaunches home under it
     internal val said = mutableStateOf<Pair<Int, String>?>(null)
 
@@ -103,6 +105,7 @@ object LayoutBackup {
         lines("blends", "\n")?.let { o.put("blends", it) }
         p.getString("pages", null)?.let { runCatching { o.put("pages", JSONArray(it)) } }
         lines("widgets", ",")?.let { o.put("widgets", it) }
+        lines("widgetCells", ",")?.let { o.put("widgetCells", it) }
         if (p.contains("columns")) o.put("columns", p.getInt("columns", 4))
         p.getStringSet("hidden", null)?.let { o.put("hidden", JSONArray(it.sorted())) }
         p.getStringSet("unsuggested", null)?.let { o.put("unsuggested", JSONArray(it.sorted())) }
@@ -146,6 +149,10 @@ object LayoutBackup {
                 // the widgets on home now that the file doesn't place: let go, not left bound to nothing
                 Widgets.specs(ctx).filter { s -> kept.none { it.id == s.id } }.forEach { Widgets.host.deleteAppWidgetId(it.id) }
                 e.putString("widgets", kept.joinToString(",") { it.entry() })
+                // their places as the file had them; a file from before places has none: they settle into the top rows
+                val ids = kept.map { it.id }.toSet()
+                val cells = (v["widgetCells"] as? List<*>)?.map { it as String }?.filter { c -> c.substringBefore("@").toIntOrNull() in ids }
+                if (cells != null) e.putString("widgetCells", cells.joinToString(",")) else e.remove("widgetCells")
             }
         }
         e.commit() // before home relaunches and reads them
