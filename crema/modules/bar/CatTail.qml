@@ -15,7 +15,7 @@ Shape {
     property real dim: 0
     readonly property bool outline: cat.lk.tail.n > 1 && cat.plan.tail.vary > 0
     readonly property real fluff: cat.plan.tail.fluff
-    readonly property var d: M.tailD(line, cat.lk.tail.w, fluff, outline)
+    readonly property var d: M.tailD(line, cat.lk.tail.w, fluff, outline, cat.plan.tail.tuft)
     readonly property color tipC: cat.lk.tail.tip || "transparent"
     readonly property color coat: dim ? Qt.tint(cat.tint(cat.lk.tail.c), Qt.rgba(cat.shade.r, cat.shade.g, cat.shade.b, dim)) : cat.tint(cat.lk.tail.c)
 

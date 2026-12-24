@@ -96,6 +96,16 @@ function fringe(x, y, r) {
     }
     return d + "Z";
 }
+// a lion's mane: a ring of n locks round an ellipse, each drawn out k past it and swept back by sweep (radians)
+function locks(cx, cy, rx, ry, n, k, sweep) {
+    const at = (a, m) => r2(cx + Math.cos(a) * rx * m) + " " + r2(cy + Math.sin(a) * ry * m);
+    let d = "M" + at(0, 1);
+    for (let i = 0; i < n; i++) {
+        const a = i / n * 2 * Math.PI, b = (i + 1) / n * 2 * Math.PI, c = (a + b) / 2;
+        d += "Q" + at(c - sweep * Math.sin(c), 1 + k) + " " + at(b, 1);
+    }
+    return d + "Z";
+}
 // ears: outer and inner of each, and an extra stroke (tufts); left in the head's pixels, the right mirrored or drawn
 const ears = {
     cat: { L: "M2.6 5.2L2.4 0.6L6 3.4Z", Li: "M3.2 4.2L3.1 2L4.9 3.4Z", R: "M7.4 3.2L10.4 0.8L10.6 5Z", Ri: "M8.4 3.2L9.8 2.1L9.9 4Z" },
@@ -313,6 +323,24 @@ const plans = {
     // a fennec: small, with a short muzzle and huge ears
     fennec: { size: 0.82, body: { depth: 0.9 }, legs: { len: 1.08, thick: 0.72, paw: 0.78 }, head: { k: 0.86, muzzle: 0.4, slant: 0.6, nose: "dog", whiskers: 0.5 }, ear: { scale: 1.18 },
         tail: { len: 1.25, fluff: 0.7, carry: "low" } },
+    // the big cats: a small head on a long, heavy body, thick forelegs and big paws, round pupils, small round ears, a
+    // broad muzzle; the tail hung low with its end turned up. A lion: a tasselled tail (its mane is a skin's, behind)
+    lion: { size: 1.06, body: { depth: 1.04, hump: 0.3 }, legs: { len: 1.06, thick: 1.22, paw: 1.2 }, head: { k: 0.72, muzzle: 0.35, whiskers: 0.5, eyeK: 0.85, eye: "round" },
+        ear: { scale: 0.7 }, tail: { len: 1.15, carry: "hook", tuft: 1 } },
+    // a cub: big paws and head, a short tassel
+    lioncub: { size: 0.92, body: { depth: 1.02 }, legs: { len: 1, thick: 1.12, paw: 1.25 }, head: { k: 0.8, muzzle: 0.22, whiskers: 0.6, eye: "round" },
+        ear: { scale: 0.8 }, tail: { len: 1.05, carry: "hook", tuft: 0.55 } },
+    tiger: { size: 1.08, body: { depth: 1.04, hump: 0.25 }, legs: { len: 1.04, thick: 1.22, paw: 1.2 }, head: { k: 0.7, muzzle: 0.3, whiskers: 0.7, eyeK: 0.85, eye: "round" },
+        ear: { scale: 0.72 }, tail: { len: 1.12, carry: "hook" } },
+    // a snow leopard: thick fur, huge paws, and a tail as long as its body and as thick as a forearm
+    snowleopard: { size: 0.98, body: { depth: 1.02 }, legs: { len: 1, thick: 1.12, paw: 1.32 }, head: { k: 0.68, muzzle: 0.18, whiskers: 0.7, eye: "round" },
+        ear: { scale: 0.68 }, tail: { len: 1.45, fluff: 0.3, carry: "hook" } },
+    // a cheetah: a tiny head on long thin legs, a deep chest, a long tail
+    cheetah: { body: { depth: 0.9 }, legs: { len: 1.26, thick: 0.76, paw: 0.82 }, head: { k: 0.62, muzzle: 0.2, whiskers: 0.6, eye: "round" },
+        ear: { scale: 0.72 }, tail: { len: 1.28, carry: "hook" } },
+    // a jaguar: stocky, short powerful legs, a massive head, a shorter tail
+    jaguar: { size: 1.04, body: { depth: 1.08, hump: 0.2 }, legs: { len: 0.94, thick: 1.34, paw: 1.25 }, head: { k: 0.8, muzzle: 0.3, whiskers: 0.6, eyeK: 0.85, eye: "round" },
+        ear: { scale: 0.62 }, tail: { len: 0.92, carry: "hook" } },
     // a kitsune: a fox, its nine brushes fanned up behind it, each its own way
     kitsune: { size: 0.78, body: { depth: 0.86 }, legs: { len: 1.12, thick: 0.74, paw: 0.8 }, head: { muzzle: 0.8, slant: 1, nose: "dog", whiskers: 0.4 }, ear: { scale: 1.15 },
         tail: { len: 1.2, fluff: 0.9, spread: 16, vary: 1, lag: 0.7 } },
@@ -359,9 +387,13 @@ const sp = {
     raccoon: (f, m) => ({ fur: f, inner: W, ear: "round", earC: f, earIn: W, stripes: false, legs: [m, m], paw: m, tail: { w: 3.6, ring: m },
         head: [{ f: W, d: MUZZLE }, { f: m, d: "M1.6 7.6C2 5.4 5 5.6 6.5 6.6C8 5.6 11 5.4 11.4 7.6C11 8.4 8 8.2 6.5 7.6C5 8.2 2 8.4 1.6 7.6Z" }], eye: W, moves: ["washes a snack"] }),
     lynx: (f, s) => merge({ fur: f, ear: "tuft", tail: { k: "bob", tip: "#2a2018" }, head: [{ f: lighter(f, 0.5), d: "M1.8 9.6L0.6 11.6L2.8 10.8ZM11.2 9.6L12.4 11.6L10.2 10.8Z" }], moves: ["ear tufts twitch", "mouse dive"] }, pat.spots(s)),
-    tiger: (f, s) => merge({ fur: f, inner: W, moves: ["roar"] }, pat.tiger(s)),
-    leopard: (f, s) => merge({ fur: f, inner: W, moves: ["hugs its tail"] }, pat.rosettes(s)),
-    lion: f => ({ fur: f, stripes: false, tail: { w: 2.2, tip: "#5a3a20" }, head: [{ f: lighter(f, 0.5), d: MUZZLE }], moves: ["roar"] }),
+    tiger: (f, s) => merge({ fur: f, inner: W, ear: "round", earIn: W, plan: "tiger", moves: ["roar"] }, pat.tiger(s)),
+    leopard: (f, s) => merge({ fur: f, inner: W, ear: "round", earIn: lighter(f, 0.4), plan: "snowleopard", moves: ["hugs its tail"] }, merge(pat.rosettes(s), { tail: { w: 4.4 } })),
+    // a lion's mane: dark locks round the face, back over the neck and down the chest, a paler ring inside them; a
+    // cub has none
+    lion: (f, cub) => ({ fur: f, inner: lighter(f, 0.45), ear: "round", earIn: lighter(f, 0.4), stripes: false, tail: { w: 2.4, tip: mix(f, "#2e1a0c", 0.72) }, plan: cub ? "lioncub" : "lion",
+        behind: cub ? [] : [{ f: mix(f, "#4a2810", 0.62), d: locks(8.6, 7.8, 7.4, 5.6, 16, 0.18, 0.3) }, { f: mix(f, "#4a2810", 0.32), d: locks(7.8, 7.6, 6.1, 4.8, 14, 0.17, 0.3) }],
+        head: [{ f: lighter(f, 0.5), d: MUZZLE }], moves: ["roar"] }),
     // urajiro: the cream of the cheeks, muzzle, brows and throat; the tail curled tight over the back, cream beneath
     shiba: (f, w) => ({ fur: f, inner: w, ear: "fox", earIn: w, stripes: false, tail: { k: "curl", w: 3.4, tip: w }, body: [chest(w)], plan: "shiba",
         head: [{ f: w, d: MUZZLE + ell(2.9, 9.4, 1.7, 1.5) + ell(10.1, 9.4, 1.7, 1.5) + ell(4.5, 5, 0.65, 0.42) + ell(8.3, 5, 0.65, 0.42) }, { f: w, d: THROAT }], moves: ["play bow"] }),
@@ -392,7 +424,7 @@ const sp = {
  ["Eurasian lynx", sp.lynx("#c8a070", "#7a5a3a")], ["Canada lynx", sp.lynx("#b8aa98", "#6a5e50")], ["Iberian lynx", sp.lynx("#c89060", "#4a2e18")],
  ["Bengal tiger", sp.tiger("#e0802a", "#2a1810")], ["White tiger", sp.tiger("#f0ece4", "#3a3438")], ["Golden tiger", sp.tiger("#e8b860", "#b06a2a")],
  ["Snow leopard", sp.leopard("#d8d4cc", "#5a5654")], ["Smoky snow leopard", sp.leopard("#b8b2aa", "#3a3634")],
- ["Lion cub", sp.lion("#d0a060")], ["White lion cub", sp.lion("#f0e6d4")],
+ ["Lion cub", sp.lion("#d0a060", true)], ["White lion cub", sp.lion("#f0e6d4", true)],
  ["Red shiba", sp.shiba("#d8843a", W)], ["Black and tan shiba", merge(sp.shiba("#2a2420", W), { eye: "#e8c860" })], ["Cream shiba", sp.shiba("#ecdcc0", "#fbf6ee")],
  ["Grey wolf", sp.wolf("#8a8580", "#d8d2c8", "#4a4642")], ["Arctic wolf", sp.wolf("#ece8e2", "#ffffff", "#c0b8b0")], ["Black wolf", sp.wolf("#2e2c2c", "#5a5654", "#1a1818")],
  ["Brown bunny", sp.bunny("#9a7050")], ["Snow bunny", sp.bunny(W)], ["Lop bunny", sp.bunny("#c8a888", "lop")],
@@ -431,7 +463,7 @@ const legend = [
     ["Pumpkin cat", merge({ fur: "#d9822b" }, { top: [{ f: "#e07b28", d: ell(6.5, 2.6, 3, 1.8) }, { s: "#b85d18", w: 0.4, d: "M5.4 1.2Q4.8 2.6 5.4 4M7.6 1.2Q8.2 2.6 7.6 4" }, { s: "#5d7a3a", w: 0.8, d: "M6.5 0.8L7 -0.4" }], fx: { spark: "leaf" }, moves: ["leaf fall"] })],
     ["Santa paws", merge(HOUSE, merge(gear.santa(), { fx: { spark: "snow" }, moves: ["snow flurry"] }))],
     ["Temple cat", merge({ fur: "#cdb08a", ear: "fox" }, { top: [{ s: "#e8b830", w: 0.9, d: "M2.4 10.8Q6.4 12.6 10.4 10.8" }, { f: "#4b84b6", d: ell(6.4, 12.2, 0.6, 0.6) }, { f: "#e8b830", d: ell(10.8, 5.4, 0.4, 0.4) }], fx: { glow: "#f2d27a" }, moves: ["shines"] })],
-    ["Royal lion", merge(sp.lion("#d8a858"), merge(gear.crown(), { behind: [{ f: "#8a5a20", d: ell(6.5, 7.4, 6.6, 6.2) }], tail: { tip: "#8a5a20", w: 2.4 } })), 1],
+    ["Royal lion", merge(sp.lion("#d8a858"), gear.crown()), 1],
     ["Tea-time cat", merge({ fur: "#7f8a99" }, merge(gear.bowtie("#8a4a8a"), { top: [{ s: "#e8b830", w: 0.4, d: ell(8.1, 6.6, 1.5, 1.4) + "M9.6 6.8Q10.4 9.4 9.8 11.6" }], moves: ["sips tea"] }))]
 ];
 legend.forEach(([n, s, w]) => add("legendary", n, s, w));
@@ -590,8 +622,9 @@ Object.assign(sp, {
     badger: (f, w) => ({ fur: f, ear: "small", earIn: w, stripes: false, eye: W, legs: ["#2a2420", "#2a2420"], paw: "#2a2420", tail: { k: "stub", c: f, w: 1.4 },
         head: [{ f: w, d: ell(6.5, 7.4, 5.4, 4.8) }, { f: "#2a2420", d: "M2.6 5.2Q4 4.6 5.4 5.6L4.8 9.4Q3.6 9.6 2.6 8.4ZM7.6 5.6Q9 4.6 10.4 5.2L10.4 8.4Q9.4 9.6 8.2 9.4Z" }], moves: ["scratches its back"] }),
     fennec: (f, w) => ({ fur: f, inner: w, ear: "fennec", earIn: "#f0c0b0", stripes: false, tail: { w: 3.8, tip: "#2a2018" }, body: [chest(w)], head: [{ f: w, d: MUZZLE }], moves: ["mouse dive"], plan: "fennec" }),
-    cheetah: (f, s) => merge({ fur: f, inner: W, head: [{ s: s, w: 0.5, d: "M3.6 7.6Q3 9.2 3.4 11M8.8 7.6Q9.6 9.2 9.2 11" }], moves: ["charges"] }, pat.spots(s)),
-    jaguar: (f, s) => merge({ fur: f, inner: W, ear: "round", earIn: lighter(f, 0.4), moves: ["roar"] }, pat.rosettes(s)),
+    // the cheetah's tear lines, bold enough to see on the bar, from the eye to the corner of the mouth
+    cheetah: (f, s) => merge({ fur: f, inner: W, ear: "round", earIn: lighter(f, 0.4), plan: "cheetah", head: [{ s: s, w: 0.85, d: "M3.7 7.7Q3.1 9.3 3.5 11.2M8.8 7.7Q9.5 9.3 9.1 11.2" }], moves: ["charges"] }, pat.spots(s)),
+    jaguar: (f, s) => merge({ fur: f, inner: W, ear: "round", earIn: lighter(f, 0.4), plan: "jaguar", moves: ["roar"] }, pat.rosettes(s)),
     corgi: (f, w) => ({ fur: f, inner: w, ear: "fox", earIn: w, stripes: false, tail: { k: "stub", c: f, w: 1.6 }, plan: "corgi", legs: [f, f], paw: w, body: [chest(w)], head: [{ f: w, d: MUZZLE + "M6.5 3L7.2 6L6.5 8L5.8 6Z" }], moves: ["play bow"] }),
     // the mask: a white face under a dark cap that comes down to a point between the eyes, white brow spots; the
     // tail a brush curled over the back, white beneath

@@ -1014,9 +1014,10 @@ const n2 = x => Math.round(x * 100) / 100;
 // body.hump: a bear's shoulder hump, back: the rump held higher than the withers (a rabbit's); legs.foot: paw (a cat's,
 // on its toes), plant (a bear's: heel and sole flat on the floor) or hare (a rabbit's long hind foot); head.eyeK: eye size,
 // head.eye: cat (a slit pupil) or round, head.drop: the head carried lower, on a shorter neck (a rabbit's, a hedgehog's); gait: walk (the cat's), amble (a bear's: each side's pair close together, low
-// steps, a roll) or hop (front pair then hind pair together, the body bounding); coat.spines: a hedgehog's spine coat
+// steps, a roll) or hop (front pair then hind pair together, the body bounding); coat.spines: a hedgehog's spine coat;
+// tail.tuft: a lion's tassel at the end (tailD), tail.carry hook: a big cat's, low with the end turned up
 const CAT = { size: 1, body: { depth: 1, hump: 0, back: 0 }, legs: { len: 1, thick: 1, paw: 1, foot: "paw" }, head: { k: 0.8, muzzle: 0, slant: 0, nose: "cat", whiskers: 1, eyeK: 1, eye: "cat", drop: 0 },
-    ear: { scale: 1 }, tail: { len: 1, fluff: 0, carry: "cat", spread: 11, vary: 0, lag: 0 }, gait: "walk", coat: { spines: 0 } };
+    ear: { scale: 1 }, tail: { len: 1, fluff: 0, carry: "cat", spread: 11, vary: 0, lag: 0, tuft: 0 }, gait: "walk", coat: { spines: 0 } };
 const plans = {};
 // a look's plan (only what differs from the cat) filled in from CAT; the same few plans are asked for every frame
 const filled = new Set();
@@ -1267,6 +1268,8 @@ Object.assign(tailA, { low: [26, 16, 8, 2, -10], plume: [-52, -66, -78, -86, -90
 // down: a wolf's, hung from the rump close behind the hocks; sickle: a husky's, up off the rump and curled forward over
 // the back; fold: a long tail drawn in on the bar (tailP's room), hung and swept forward along the floor
 Object.assign(tailA, { down: [42, 64, 80, 92, 104], sickle: [-56, -94, -128, -156, -176], fold: [66, 100, 146, 176, 186] });
+// hook: a big cat's, hung low off the rump and the end turned up and out
+tailA.hook = [34, 66, 84, 52, -8];
 const bone = { cat: 2.2, bob: 0.95, curl: 1.7 };
 // room (on the bar, a plan's tail): the x it may not reach past (the clock); a tail that would is folded, as little as
 // it takes: down and forward along the floor standing, up behind the back sitting
@@ -1332,12 +1335,15 @@ function turn(p, o, deg) {
 // a tail w thick: the whole of it, the part in front of a cat lying on it, its rings and its tip, thinning all the way
 // fluff (a plan's tail.fluff): a brush, narrow at the root, full past its middle, to a point, with locks of fur along
 // both edges and off the end, the tip's own in the tip's colour; soft (a fan's): no locks, a smooth full brush
-function tailD(p, w, fluff, soft) {
+// tuft (a plan's tail.tuft): a lion's tassel, a round swelling of the last fifth
+function tailD(p, w, fluff, soft, tuft) {
     const n = 18, m = [], r = [], cut = (a, b) => limb(m.slice(a, b), r.slice(a, b)), f = fluff || 0;
     for (let i = 0; i <= n; i++) {
         const u = i / n, cat = w * (0.4 - 0.12 * u + 0.04 * Math.sin(Math.PI * u));
         m.push(along(p, u));
         r.push(soft ? w * (0.3 + 0.3 * Math.sin(Math.PI * Math.pow(u, 0.8))) * (1 - 0.35 * Math.pow(u, 4)) : f ? cat + (w * (0.26 + 0.36 * Math.sin(Math.PI * Math.pow(u, 1.25))) * (1 - 0.62 * Math.pow(u, 3)) - cat) * f : cat);
+        if (tuft)
+            r[i] = Math.max(r[i], w * 0.62 * tuft * Math.sqrt(Math.max(0, 1 - Math.pow((u - 0.88) / 0.15, 2))));
     }
     let rings = "";
     for (let i = 6; i < n - 1; i += 3) {
