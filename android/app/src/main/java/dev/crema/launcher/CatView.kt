@@ -574,7 +574,7 @@ private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, rais
         stroke(d.paw, rimC, 0.3f, a)
     }
     if (raised && r["pads"] > 0.05f) fill(CatGeometry.padsD(j.p[2], j.p[3], r["pads"].toDouble()), tint(fr.pawC, Color(0xa0d98a8a)), a) // turned open: a palm pad and four toe beans
-    if (lower && !far && fr.c.plan.foot != "hoof" && fr.c.plan.foot != "talon") stroke(CatGeometry.toesD(j.p[3], j.a), rimC, 0.22f, a) // a hoof or a bird's foot has no toe lines
+    if (lower && !far && CatGeometry.footOf(fr.c.plan, i) != "hoof" && CatGeometry.footOf(fr.c.plan, i) != "talon") stroke(CatGeometry.toesD(j.p[3], j.a), rimC, 0.22f, a) // a hoof or a bird's foot has no toe lines
     // the coat's marks on this part of it: up on the upper leg, the rest below; hind: only on the hind legs, or (false) the front
     if (feetOnly && !(shins && lower)) return
     val lm = fr.marks.optJSONArray("leg") ?: return
@@ -599,7 +599,7 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double, turn: Double) {
         scale(k, k, pivot = Offset.Zero) {
             rotate(r["hr"], pivot = Offset(6.5f, 10f)) {
                 marks(fr.marks.optJSONArray("behind"), a) // a mane or what hangs behind the head
-                stroke(CatGeometry.snoutD(CatGeometry.pouchD(if (plan.shape != "") CatGeometry.faceRimOf(plan) else CatGeometry.skullRim, plan.pouch), plan.muzzle), fr.edge, 0.6f, a) // a pale coat's edge round the skull, the skull over its inner half; not over the crown between the ears
+                stroke(CatGeometry.snoutD(CatGeometry.pouchD(if (plan.shape != "" || plan.skull != "") CatGeometry.faceRimOf(plan) else CatGeometry.skullRim, plan.pouch), plan.muzzle), fr.edge, 0.6f, a) // a pale coat's edge round the skull, the skull over its inner half; not over the crown between the ears
                 val earC = color(ear.optString("c")) ?: fr.fur
                 val earIn = color(ear.optString("inC"))
                 val tufts = ear.optString("x", "M0 0").let { x -> tuftsOf.getOrPut(x) { if (x == "M0 0") emptyList() else x.split("M").filter { it.isNotBlank() }.map { "M$it" } } }
@@ -607,7 +607,7 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double, turn: Double) {
                 rotate(r["earR"], pivot = Offset(9f, 4.2f)) { scale(es, es, pivot = Offset(9f, 4.2f)) { fill(CatGeometry.earD(ear.optString("R")), earC, a); stroke(CatGeometry.earD(ear.optString("R")), fr.earEdge, 0.35f, a); fill(CatGeometry.earD(ear.optString("Ri")), earIn, a); tufts.getOrNull(1)?.let { fill(it, fr.dark, a) } } }
                 // skull, the shade under its cheek, the light on its brow, the muzzle; the face on it turned (yaw); a plan's cheek pouches swell the first two
                 fill(CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.skullOf(plan), plan.pouch), plan.muzzle), fr.fur, a) // a plan's own skull, or the cat's
-                if (plan.shape == "") fill(fc(CatGeometry.pouchD(CatGeometry.cheek, plan.pouch)), fr.shade, a) // no shade crescent on a build with its own trunk
+                if (plan.shape == "" && plan.skull == "") fill(fc(CatGeometry.pouchD(CatGeometry.cheek, plan.pouch)), fr.shade, a) // no shade crescent on a build with its own trunk or head
                 if (plan.skull == "") fill(fc(CatGeometry.brow), fr.light, a) // the light on the cat's round brow
                 fill(fc(CatGeometry.muzzle), fr.inner, a)
                 marks(fr.marks.optJSONArray("head"), a) { fc(it) }

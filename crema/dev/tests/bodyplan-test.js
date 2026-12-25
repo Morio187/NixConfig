@@ -4,7 +4,7 @@
 // usage: node bodyplan-test.js [geometry.json] (default: the phone's fixtures)
 const fs = require("fs"), assert = require("assert");
 const src = f => fs.readFileSync(__dirname + "/../../modules/bar/" + f, "utf8").replace(".pragma library", "");
-const M = new Function(src("CatMoves.js") + ";return {CAT,shapes,planOf,trunk,trunkD,headAt,pouchD,bandD,legJ,legD,toesD,raisedJ,scratchJ,tailP,fanP,tailD,snoutD,slantD,slantEyes,planEyes,eyeLayers,skull,muzzle,noses,legMarkD,markD,footfall,gaitLift,spinesD,earD,pieces,eyesOn,skulls,skullOf}")();
+const M = new Function(src("CatMoves.js") + ";return {CAT,shapes,planOf,trunk,trunkD,headAt,pouchD,bandD,legJ,legD,toesD,raisedJ,scratchJ,tailP,fanP,tailD,snoutD,slantD,slantEyes,planEyes,eyeLayers,skull,muzzle,noses,legMarkD,markD,footfall,gaitLift,spinesD,earD,pieces,eyesOn,skulls,skullOf,pawD}")();
 const S = new Function(src("Skins.js") + ";return {look,list}")();
 const fx = JSON.parse(fs.readFileSync(process.argv[2] || __dirname + "/../../../android/app/src/test/resources/geometry.json", "utf8"));
 const eq = (a, b, why) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b), why);
@@ -230,5 +230,18 @@ for (const s of S.list) {
     assert(capX(M.eyesOn(capD, capH)) < capX(capD) - 1 && M.eyesOn(capD, M.planOf(S.look("harbour-seal").plan).head) === capD, "a cap sits forward on the capybara's long head, over its snout");
     const moved = M.pieces(M.eyesOn(rings, capH))[0].p;
     assert(Math.min(...moved.map(p => p[0])) > 2.75 + capH.eyeX - capH.eyeGap - 0.3 && Math.min(...moved.map(p => p[1])) < 5.15 + capH.eyeY + 0.3, "glasses sit on the capybara's eyes, set high and apart");
+    // a unicorn (and a kirin): a horse high on straight legs, its hooves on the floor; lying on its folded front legs
+    const still = { phase: 0, gait: 0, gaitLen: 7, stride: 0, gallop: false, dir: 0, amp: 1 }, un = at("unicorn", 1, 0), cat = M.trunk(1, 0, 0, 0, 0, 1, 1, 0, 0);
+    assert(un.floor - un.b[2][1] > cat.floor - cat.b[2][1] + 1 && M.planOf(S.look("comet-kirin").plan) === M.planOf(S.look("unicorn").plan), "the unicorn stands taller than the cat, the kirin built as it");
+    for (const i of [2, 3]) {
+        const j = M.legJ(un, i, still, 0, 0);
+        assert(Math.abs(j[3][1] + 0.75 - un.floor) < 0.01 && Math.abs(j[2][0] - j[3][0]) < 1, "the unicorn's hoof on the floor, its wrist or hock over it (" + i + ")");
+    }
+    const fold = M.legJ(at("unicorn", 0, 0), 2, still, -4, 0);
+    assert(fold[2][0] < fold[1][0] - 2 && fold[3][0] > fold[2][0] + 2, "lying, the unicorn's front leg folds under its chest");
+    // a griffin: an eagle's head on the cat's trunk, talons in front and a lion's paws behind
+    const gP = M.planOf(S.look("griffin").plan), gc = at("griffin", 1, 0);
+    assert(gP.head.skull === "eagle" && gP.body.shape === "" && M.legD(gc, 2, M.legJ(gc, 2, still, 0, 0)).paw === M.pawD(M.legJ(gc, 2, still, 0, 0)[3], 0, 1, "talon")
+        && M.legD(gc, 3, M.legJ(gc, 3, still, 0, 0)).paw === M.pawD(M.legJ(gc, 3, still, 0, 0)[3], 0, 1, "paw"), "the griffin's talons in front, paws behind");
 }
 console.log("body plan: the cat's plan draws as before (" + fx.trunk.length + " poses, " + fx.legs.length + " legs, " + fx.tails.length + " tails), " + planned + " looks have a plan, " + rimmed + " fit the bar");
