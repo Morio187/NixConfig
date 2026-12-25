@@ -399,6 +399,8 @@ const plans = {
         tail: { fluff: 0.5 } },
     // a corgi: very short legs under a long, low body, big upright ears
     corgi: { size: 0.95, body: { depth: 1.04 }, legs: { len: 0.56, thick: 1.05, paw: 0.95 }, head: { muzzle: 0.62, slant: 0.3, nose: "dog", whiskers: 0.3, eye: "round" }, ear: { scale: 1.32 } },
+    // a ghost: no whiskers, big dark round eyes, slim legs that thin away (the skin fades them out), a tail drawn to a wisp
+    ghost: { legs: { len: 0.92, thick: 0.8, paw: 0.7 }, head: { whiskers: 0, eye: "round", eyeK: 1.2 }, tail: { len: 1.25, carry: "low", taper: 1 } },
     // a bear: heavy, a hump over the shoulders, short thick legs walking on the whole sole, small eyes and round ears on a
     // broad head, a bear's snout and nose; it ambles
     bear: { size: 1.14, body: { depth: 1.12, hump: 1.4 }, legs: { len: 0.84, thick: 1.4, paw: 1.25, foot: "plant" }, head: { k: 0.88, muzzle: 0.55, nose: "bear", whiskers: 0, eyeK: 0.7, eye: "round" },
@@ -487,11 +489,14 @@ const legend = [
     ["Barista", merge(HOUSE, { body: [{ f: "#3a5a3a", d: "M6.2 15.8C6 12.6 7.4 9.6 10.6 9.2L12 15.8Z" }, { s: "#2a4028", w: 0.4, d: "M10.6 9.2L13.4 7" }], moves: ["pulls a shot"] })],
     ["Astronaut", merge({ fur: "#f2efe8" }, { top: [{ f: "#30cfe8f8", s: "#cfe8f8", w: 0.6, d: ell(6.5, 6.8, 6.2, 6) }, { s: "#ffffff", w: 0.5, d: "M2.6 4Q3.6 2 5.6 1.4" }], fx: { float: true }, moves: ["floats off"] })],
     ["Wizard", merge({ fur: "#7f8a99" }, { top: [{ f: "#2e3a7a", d: HAT }, { f: "#f2c14e", d: ell(7.8, 2, 0.4, 0.4) + ell(5.8, 2.8, 0.3, 0.3) + ell(8, 0.2, 0.3, 0.3) }], fx: { spark: "star" }, moves: ["casts a spell"] })],
-    ["Pirate", merge({ fur: "#d9822b" }, { top: [{ f: "#1e1a18", d: ell(8.1, 6.6, 1.5, 1.4) }, { s: "#1e1a18", w: 0.4, d: "M1.8 4.6L11.4 7.6" }, { f: "#2a2220", d: "M0.6 4Q6.5 -0.6 12.4 4Q6.5 2.6 0.6 4Z" }, { f: "#f4ece0", d: ell(6.5, 2.2, 0.6, 0.5) }], moves: ["spyglass"] })],
-    ["Knight", merge({ fur: "#9a9590" }, { top: [{ f: "#b8bcc4", s: "#6a6e78", w: 0.3, d: "M1.6 6.6C1.4 1.8 11.6 1.8 11.4 6.6Z" }, { s: "#3a3e48", w: 0.5, d: "M2.4 5.8H10.6" }, { f: "#c0392b", d: "M6.5 2.4C6 0 8 -1.6 10.4 -1.2C8.6 -0.6 7.6 0.6 7.4 2.4Z" }], moves: ["charges"] })],
-    ["Ninja", merge({ fur: "#2a2420" }, { top: [{ f: "#c0392b", d: "M1.8 4.2Q6.5 2.6 11.2 4.2V5.4Q6.5 3.8 1.8 5.4Z" }, { s: "#c0392b", w: 0.6, d: "M11.2 4.6Q12.8 4.4 13.6 3M11.2 5Q13 5.4 13.8 4.6" }, { f: "#1a1614", d: "M1.4 8.4Q6.5 7.6 10.8 8.4L10 11.6Q6.5 12.4 2.2 11.4Z" }], moves: ["vanishes in smoke"] })],
-    ["Witch's cat", merge({ fur: "#1e1c22" }, merge(gear.witch("#8a4a8a"), { fx: { spark: "star" }, moves: ["casts a spell"] }))],
-    ["Detective", merge({ fur: "#a07448" }, { top: [{ f: "#8a7050", d: "M1.6 5C1.6 1.2 11.4 1.2 11.4 5Z" }, { f: "#6a5038", d: "M0.4 5H12.6L12 5.8H1Z" }, { s: "#5a4430", w: 0.3, d: "M3 2.6L10 4.4M3.6 4.2L9 2" }], moves: ["spyglass"] })],
+    ["Pirate", { fur: "#d9822b", moves: ["spyglass"] }],
+    ["Knight", { fur: "#9a9590", paw: "#8a8e98", moves: ["charges"] }],
+    ["Ninja", { fur: "#a07448", earC: "#1a1a20", earIn: "#2a2a32", paw: "#26262c", stripes: false, moves: ["vanishes in smoke"] }],
+    ["Witch's cat", merge({ fur: "#1e1c22" }, merge(gear.witch("#8a4a8a"), { // a purple cloak and a broom held under it
+        body: [{ f: "#4a2a5a", uv: true, d: "M0.2 -0.4Q8 -0.9 15.6 -0.2Q16.4 4 16.6 8.6L14 7.6L11.4 9L8.8 7.6L6.2 9L3.6 7.6L1.2 8.4Q0.6 4 0.2 -0.4Z" }, { s: "#6a3a7a", w: 0.3, uv: true, d: "M5.6 0.6Q6.2 4.4 6 8.4M10.6 0.4Q11.2 4.4 11.2 8.6" }],
+        top: [{ s: "#8a5a30", w: 0.6, d: "M4.4 12.8L-1.6 8.4" }, { f: "#c8a060", d: "M-1.2 8.6L-3.6 6.2L-4.8 8.6L-3.4 10.6Z" }, { s: "#8a6a3a", w: 0.25, d: "M-1.4 8.6L-4 8.2M-1.6 9L-3.6 10" }],
+        fx: { spark: "star" }, moves: ["casts a spell"] }))],
+    ["Detective", { fur: "#a07448", moves: ["spyglass"] }],
     ["Painter", merge({ fur: "#efd9b4" }, merge(gear.beret("#c0392b"), { body: [{ f: "#4b84b6", d: ell(14, 9, 0.8, 0.6) }, { f: "#f2c14e", d: ell(20, 11, 0.7, 0.5) }], moves: ["paints"] }))],
     ["DJ", merge({ fur: "#4a3426" }, merge(gear.headphones("#d64541"), { fx: { spark: "note" }, moves: ["drops a beat"] }))],
     ["Moon rabbit", merge(sp.bunny(W), { fx: { glow: "#fff2c0" }, moves: ["pounds mochi"] })],
@@ -529,6 +534,25 @@ const birdWing = (c, s, p, line) => [
 const batWing = (c, line) => [
     { f: c, d: "M17 7.4L20.6 1.4L28.4 3.6Q26.6 4.3 27 6.1Q25.1 5.9 24.2 7.5Q21 7 17.6 8.2Z" },
     { s: line, w: 0.45, d: "M17.2 7.3L20.6 1.4L28.4 3.6M20.6 1.4L27 6.1M20.6 1.4L24.2 7.5" }, { f: line, d: "M20.4 1.6L20 0.4L21.1 1.2Z" }];
+// spooky: a leg that fades to nothing (CatLeg's gradient to a clear colour), a dark round mouth; a skeleton's bones; a mummy's wraps
+const CLEAR = "#00000000", BONE = "#ece6da";
+const ghostly = { stripes: false, plan: "ghost", legs: [CLEAR, CLEAR], paw: CLEAR, dark: "#9aa0b8", head: [{ f: "#2a2a44", d: ell(5, 11, 0.6, 0.75) }] };
+const bones = { stripes: false, nose: "#141216", eye: "#141216", iris: "#141216", paw: "#cfc8ba", tail: { ring: BONE, w: 2.2 },
+    body: [{ f: BONE, uv: true, d: [1, 2.6, 4.2, 5.8, 7.4, 9, 10.6, 12.2, 13.8].map(u => ell(u, 0.9, 0.55, 0.5)).join("") },
+        { s: BONE, w: 0.8, uv: true, d: [2.4, 4.2, 6, 7.8, 9.6].map(u => `M${u} 1.4Q${r2(u + 1.6)} 4.4 ${r2(u + 0.6)} 7.4`).join("") },
+        { f: BONE, uv: true, d: "M15 0.6Q17.6 0.2 19.8 1.2Q20 3.6 18.6 5Q17.4 4.2 16.4 5.2Q15 3.2 15 0.6Z" }, { f: "#141216", uv: true, d: ell(17.5, 2.6, 0.65, 0.8) }],
+    leg: [{ up: true, s: BONE, w: 0.75, d: "M2 0H8.4" }, { up: true, f: BONE, d: ell(8.6, 0, 1.1, 2.2) + ell(1.6, 0, 0.9, 1.8) },
+        { s: BONE, w: 0.6, d: "M0.6 -1H8.6M0.6 1H8.6" }, { f: BONE, d: ell(0.6, 0, 0.9, 2.6) + ell(9, 0, 0.8, 2.4) }],
+    head: [{ f: BONE, d: "M2 6.4C2 3.6 4.2 2.9 6.4 2.9C8.8 2.9 10.9 3.9 10.9 6.6C10.9 8.2 10.1 9 9 9.5L8.4 11.6H3.6L3.2 9.6C2.4 9 2 7.8 2 6.4Z" },
+        { f: "#141216", d: ell(4.3, 6.6, 1.4, 1.35) + ell(8.1, 6.6, 1.4, 1.35) + "M5 8.3L4.3 9.5H5.7Z" },
+        { s: "#141216", w: 0.28, d: "M3.8 10.5H8.2M4.7 10V11.2M5.7 10V11.2M6.7 10V11.2M7.6 10V11.2" }] };
+const wraps = (c, l) => { const B = darker(c, 0.1), strip = (x, w, k, n, y0, y1) => Array.from({ length: n }, (_, i) => { const a = x + i * w; return `M${r2(a)} ${y0}H${r2(a + w * 0.55)}L${r2(a + w * 0.55 + k)} ${y1}H${r2(a + k)}Z`; }).join("");
+    return { stripes: false, fur: c, shade: darker(c, 0.16), paw: darker(c, 0.08), tail: { ring: l },
+        body: [{ f: B, uv: true, d: strip(-3, 2.6, 3, 9, -0.3, 10.6) }, { s: l, w: 0.3, uv: true, d: "M-1.6 -0.3L2.4 10.6M3.6 -0.3L7.6 10.6M8.8 -0.3L12.8 10.6M14 -0.3L18 10.6" },
+            { f: c, s: l, w: 0.3, uv: true, d: "M9.4 -0.3H11L8.6 10.6H7Z" }],
+        leg: [{ up: true, f: B, d: strip(0, 2.6, 1.2, 4, -5, 5) }, { f: B, d: strip(0, 2.4, 1, 4, -5, 5) }, { s: l, w: 0.3, d: "M1.4 -5L2.4 5M4 -5L5 5M6.6 -5L7.6 5" }],
+        head: [{ f: B, d: "M1.6 3.8L11.6 3L11.6 4.4L1.4 5.2ZM1.4 8.2L11.6 7.4V8.8L1.6 9.6ZM2.4 10.4L10.6 9.8L10 11L3.2 11.6Z" },
+            { s: l, w: 0.3, d: "M1.6 4.5L11.6 3.7M1.4 8.9L11.6 8.1M2.6 11L10.4 10.4" }, { f: darker(c, 0.24), d: "M2.8 5.4L9.8 4.9L9.9 8L2.8 8.4Z" }] }; };
 const FEATHER = "M16 7.4C14.6 4.6 15.6 2 18.4 1C18.4 2 19.2 2.6 20.2 2.4C20 3.4 20.8 4 21.8 3.8C21.4 5 22.4 5.8 23.4 5.8C21.6 7 19.6 7.8 17.4 8Z";
 const mythic = [
     ["Dragon", { fur: "#4a8a5a", shade: "#2e5e3a", inner: "#c8d890", iris: "#f2c14e", ear: "frill", earIn: "#c8d890", stripes: false, plan: "dragon", tail: { ring: "#2e5e3a", tip: "#2e5e3a" },
@@ -544,7 +568,7 @@ const mythic = [
         top: [{ s: "#c8352a", w: 0.9, d: "M2.4 10.8Q6.4 12.6 10.4 10.8" }, { s: "#f6efe4", w: 0.3, d: "M3.4 11.3L3.9 11.1M5 11.75L5.5 11.65M7.2 11.8L7.7 11.75M9 11.4L9.5 11.2" },
             { f: "#e8b830", s: "#a07818", w: 0.25, d: ell(6.4, 12.4, 0.85, 0.85) }, { s: "#a07818", w: 0.25, d: "M5.7 12.5H7.1" }],
         fx: { spark: "foxfire" }, moves: ["foxfire", "nine-tail fan"] }],
-    ["Ghost", { fur: "#eef0f4", shade: "#c8ccd8", inner: "#ffffff", eye: "#3a3a5a", stripes: false, fx: { alpha: 0.6, float: true }, moves: ["boo", "fades through the bar", "floats off"] }],
+    ["Ghost", merge(ghostly, { fur: "#eef0f4", shade: "#c8ccd8", inner: "#ffffff", eye: "#2a2a44", iris: "#2a2a44", nose: "#b8bccc", fx: { alpha: 0.82, float: true, glow: "#c8d8ff" }, moves: ["boo", "fades through the bar", "floats off"] })],
     ["Robot", { fur: "#a8b0b8", shade: "#78808a", inner: "#d0d8e0", eye: "#40e0f0", nose: "#40e0f0", stripes: false,
         body: [{ s: "#78808a", w: 0.4, d: "M12 7V15M20 7.4V15" }, { f: "#5a626c", d: ell(13, 8.4, 0.35, 0.35) + ell(19, 8.6, 0.35, 0.35) + ell(13, 13.6, 0.35, 0.35) + ell(19, 13.6, 0.35, 0.35) }],
         top: [{ s: "#5a626c", w: 0.5, d: "M6.5 3V0.2" }, { f: "#ff5a4a", d: ell(6.5, 0, 0.7, 0.7) }], moves: ["reboot", "scans"] }],
@@ -618,15 +642,26 @@ Object.assign(gear, {
     halo: c => ({ top: [{ s: c, w: 0.7, d: ell(6.5, -1, 3.2, 0.9) }], fx: { glow: lighter(c, 0.4) } }),
     chain: c => ({ top: [{ s: c, w: 0.5, d: "M2.4 10.8Q6.4 13.4 10.4 10.8" }, { s: c, w: 0.3, d: "M3.4 11.6L3.8 12.2M5 12.2L5.4 12.7M7.4 12.7L7.8 12.2M9 12.2L9.4 11.6" }] }),
     // the holidays'
-    horns: c => ({ top: [{ f: c, d: "M3 3.6Q1.6 1.6 2.6 -1.2Q3.6 1 5 2.6ZM10 3.6Q11.4 1.6 10.4 -1.2Q9.4 1 8 2.6Z" }] }),
-    batwings: c => ({ back: [{ f: c, d: "M16 7.2C15.4 4.8 16 2.4 18 1.2L18.6 3.2L20 2.2L20.6 4.2L22.4 3.8L21.4 6L18.6 7.6Z" }] }),
+    // horns: two curved, ridged points; bat wings: the dragon's membrane wings, finger bones and all
+    horns: c => ({ top: [{ f: c, d: "M2.6 4.2Q0.2 1.6 1.4 -3Q2.4 0.4 5.2 2.6ZM10.4 4.2Q12.8 1.6 11.6 -3Q10.6 0.4 7.8 2.6Z" }, { s: darker(c, 0.3), w: 0.3, d: "M1.6 1.4L2.8 0.8M1.4 -0.4L2.4 -0.8M11.4 1.4L10.2 0.8M11.6 -0.4L10.6 -0.8" }] }),
+    batwings: c => ({ back: batWing(c, lum(c) < 0.25 ? lighter(c, 0.35) : darker(c, 0.35)) }),
     // a cape from the shoulders over the back and down the flank to a hem in soft folds, its high collar standing up
     // behind the head, a clasp at the throat
     cape: c => ({ body: [{ f: c, uv: true, d: "M0.4 -0.3Q7 -0.7 12.6 0.1Q13.6 3.6 14.1 7.3Q12.2 8 10.4 7.2Q8.4 8.2 6.4 7.3Q4.2 8.1 2.2 7.1Q1 3.4 0.4 -0.3Z" },
             { s: darker(c, 0.3), w: 0.35, uv: true, d: "M5.4 0.6Q6 4 6.4 7.2M9.8 0.5Q10.5 4 10.4 7.1" }],
         top: [{ s: darker(c, 0.3), w: 0.5, d: "M2.4 11.4Q6.5 13.6 10.6 11.4" }, { f: "#e8c050", d: ell(6.5, 12.6, 0.6, 0.6) }] }),
+    // a vampire's cape: black, lined in c, from the shoulders over the back and the haunch to a hem in points that shows
+    // the lining, its tall collar standing up behind the head, a gold clasp at the throat
+    vampcape: c => { const L = lum(c) < 0.2 ? "#a01e30" : c, K = "#141016";
+        return { body: [{ f: L, uv: true, d: "M0.2 -0.4Q9 -0.9 17.6 -0.2Q18.4 4.4 18.6 9.4L16.4 8.4L14.2 9.8L12 8.6L9.8 10L7.6 8.6L5.4 9.8L3.2 8.4L1.4 9.2Q0.6 4.4 0.2 -0.4Z" },
+            { f: K, uv: true, d: "M0.2 -0.4Q9 -0.9 17.6 -0.2Q18.2 4 18.2 8.4L16.4 7.4L14.2 8.8L12 7.6L9.8 9L7.6 7.6L5.4 8.8L3.2 7.4L1.4 8.2Q0.6 4 0.2 -0.4Z" },
+            { s: "#2e2830", w: 0.35, uv: true, d: "M5.4 0.6Q6 4.6 5.4 8.4M9.8 0.4Q10.4 4.8 9.8 8.6M14.2 0.4Q14.8 4.6 14.2 8.4" }],
+        behind: [{ f: K, d: "M0.2 11.2Q-2.2 6 -1.4 1.2Q1.4 4.6 3.2 8.8ZM12.8 11.2Q15.2 6 14.4 1.2Q11.6 4.6 9.8 8.8Z" },
+            { f: L, d: "M0.6 10.4Q-1.2 6.4 -0.8 2.6Q1.4 5.4 2.6 8.8ZM12.4 10.4Q14.2 6.4 13.8 2.6Q11.6 5.4 10.4 8.8Z" }],
+        top: [{ s: K, w: 0.8, d: "M1.6 11.2Q6.5 13.6 11.4 11.2" }, { f: "#e8c050", s: "#8a6a20", w: 0.2, d: ell(6.5, 12.6, 0.7, 0.7) }] }; },
     fangs: () => ({ top: [{ f: W, d: "M4 10.05L4.4 11.2L4.8 10.05ZM5.2 10.05L5.6 11.2L6 10.05Z" }] }),
-    antlers: c => ({ top: [{ s: c, w: 0.6, d: "M3.2 3.4L2.2 0.6L0.8 -0.6M2.2 0.6L3 -1.4M9.8 3.4L10.8 0.6L12.2 -0.6M10.8 0.6L10 -1.4" }] }),
+    // antlers: tall, branched, a tine forward and two up from each beam
+    antlers: c => ({ top: [{ s: c, w: 0.75, d: "M3.4 3.8L2.4 0.8L1.2 -1.8L0.6 -4.2M2.4 0.8L0.2 0M1.4 -1.4L2.8 -3.8M9.6 3.8L10.6 0.8L11.8 -1.8L12.4 -4.2M10.6 0.8L12.8 0M11.6 -1.4L10.2 -3.8" }] }),
     elfhat: c => ({ top: [{ f: c, d: "M1.6 4.6Q4 -0.6 9 -1.6Q12.6 -2 12.8 0.4Q10.8 -0.4 9.6 0.8Q11.6 2.4 11.4 4.6Z" }, { f: darker(c, 0.25), d: "M1.4 4H11.6V5.2H1.4Z" }, { f: "#f2c14e", d: ell(12.8, 0.6, 0.7, 0.7) }] }),
     wreath: c => ({ top: [{ s: "#3a7a3a", w: 1, d: COLLAR }, { f: c, d: ell(4, 11.6, 0.4, 0.4) + ell(6.4, 12.1, 0.45, 0.45) + ell(8.8, 11.6, 0.4, 0.4) }] }),
     // a jumper over the chest, shoulders and ribs to the waist, a ribbed hem before the haunch, a knitted zigzag
@@ -635,7 +670,10 @@ Object.assign(gear, {
             { s: darker(c, 0.25), w: 0.3, uv: true, d: "M12.2 0V10.2M12.7 0V10.2" }, { s: W, w: 0.4, uv: true, d: "M0.4 5L1.8 4L3.2 5L4.6 4L6 5L7.4 4L8.8 5L10.2 4L11.6 5" }],
         top: [{ f: c, d: "M2 10.8Q6.5 13.8 11 10.8Q11.5 11.8 11.1 12.7Q6.5 15.6 1.9 12.7Q1.5 11.8 2 10.8Z" }, { s: darker(c, 0.25), w: 0.3, d: "M2.6 12Q6.5 14.4 10.4 12" }] }),
     hearthead: c => ({ top: [{ s: "#2a2420", w: 0.4, d: "M2 4.6C2 1 11 1 11 4.6M4.4 2.2L3.6 -0.4M8.6 2.2L9.4 -0.4" }, { f: c, d: hp(3.6, -0.6, 0.5) + hp(9.4, -0.6, 0.5) }] }),
-    cupidwings: c => ({ back: [{ f: c, d: FEATHER }] }),
+    cupidwings: c => ({ back: birdWing(c, darker(c, 0.16), darker(c, 0.3), darker(c, 0.5)) }),
+    // cupid: the wings and a small gold bow at the paw, a heart-tipped arrow on its string
+    cupid: c => merge(gear.cupidwings(c), { top: [{ s: "#d8a830", w: 0.55, d: "M4.4 12.8Q0.4 11.2 1.4 6.6" }, { s: "#8a6a3a", w: 0.15, d: "M1.4 6.6L4.4 12.8" },
+        { s: "#8a6a3a", w: 0.25, d: "M3.6 9.4L-1.4 9.8" }, { f: "#d64560", d: "M-1.4 9.8L-0.6 9.1Q-0.2 8.7 0.1 9.2Q0.5 9.7 0 10.1Z" }] }),
     rose: c => ({ top: [{ f: "#4a7a3a", d: "M8.6 4.4Q10 3 11.4 3.6Q10.4 4.8 8.6 4.4Z" }, { f: c, d: ell(9.6, 3.4, 1.2, 1.1) }, { s: darker(c, 0.35), w: 0.3, d: "M9 3.2Q9.6 2.6 10.2 3.4Q9.6 4 9.2 3.6" }] }),
     heartglasses: c => ({ top: [{ f: c, o: 0.85, d: hp(4.3, 6.5, 0.75) + hp(8.1, 6.5, 0.75) }, { s: c, w: 0.35, d: "M5.6 6.2Q6.2 5.8 6.8 6.2" }] }),
     ribbon: c => ({ top: [{ f: c, d: "M8.6 3L6.8 1.6V4.4ZM8.6 3L10.4 1.6V4.4Z" }, { f: darker(c, 0.3), d: ell(8.6, 3, 0.55, 0.55) }] }),
@@ -825,15 +863,23 @@ const H = [
     { id: "halloween", name: "Halloween", c: "#e07b28", at: y => md(y, "10-31"), from: -6, to: 0, charm: "pumpkin", spark: "ember", move: "boo",
         pal: [["Pumpkin", "#e07b28", "#2a2230"], ["Candy corn", "#f2c14e", "#e8602a"], ["Cauldron", "#3a3a44", "#7ad04a"], ["Bat", "#2a2228", "#8a4a8a"], ["Moonlit", "#c8ccd8", "#f2c14e"], ["Potion", "#6a3a8a", "#7ad04a"],
             ["Bonfire", "#c84a1a", "#f2c14e"], ["Cobweb", "#b8b4ac", "#2a2420"], ["Crypt", "#4a4a50", "#8a1a2a"]],
-        roles: [["witch", "witch"], ["horns", "imp"], ["batwings", "bat"], ["cape", "vampire"], ["fangs", "ghoul"]],
+        roles: [["witch", "witch"], ["horns", "imp"], ["batwings", "bat"], ["vampcape", "vampire"], ["fangs", "ghoul"]],
         legends: [["Jack-o'-lantern", merge({ fur: "#e07b28" }, merge(gear.pumpkin(), { fx: { glow: "#ff9a40", spark: "ember" }, moves: ["leaf fall", "boo"] }))],
-            ["Mummy", { fur: "#e8e0cc", stripes: false, eye: "#7ad04a", body: [{ s: "#c8bca4", w: 0.6, d: "M11 6.6L16 10M14 6L20 11M18 6.2L24 11M22 7.4L26 10.4" }], head: [{ s: "#c8bca4", w: 0.5, d: "M1.6 4.6L11.4 3.6M1.4 8.4L11.6 7.6M2 10.6L10.8 9.8" }], fx: { spark: "dust" }, moves: ["boo"] }],
-            ["Frankencat", { fur: "#7a9a5a", stripes: false, top: [{ f: "#2a2420", d: "M1.8 4.2V2H11.2V4.2Z" }, { f: "#9a9590", d: "M-0.4 7.4H1.4V8.6H-0.4ZM11.6 7.4H13.4V8.6H11.6Z" }], head: [{ s: "#2a2420", w: 0.3, d: "M3 5.2H6M3.6 4.8V5.6M4.6 4.8V5.6M5.6 4.8V5.6" }], fx: { spark: "bolt" }, moves: ["calls lightning", "reboot"] }],
-            ["Count Purrcula", merge({ fur: "#2a2228", iris: "#d64541" }, merge(gear.cape("#8a1a2a"), merge(gear.fangs(), { fx: { glow: "#8a1a2a" }, moves: ["vanishes in smoke", "takes flight"] })))],
-            ["Skeleton", { fur: "#1e1c20", stripes: false, body: [{ s: "#ece6da", w: 0.7, d: "M12 7V14M15.5 6.6V14M19 6.8V14M22.5 7.4V13.6M11 10.4H24" }], head: [{ f: "#ece6da", d: ell(4.3, 6.6, 1.6, 1.5) + ell(8.1, 6.6, 1.6, 1.5) }], eye: "#1e1c20", moves: ["boo"] }],
+            ["Mummy", merge(wraps("#e8e0cc", "#b8ac94"), { eye: "#7ad04a", iris: "#b8f070", fx: { spark: "dust" }, moves: ["boo"] })],
+            ["Frankencat", { fur: "#7a9a5a", shade: "#5a7a44", stripes: false, planOver: { size: 1.06, body: { depth: 1.06 }, legs: { thick: 1.22, paw: 1.1 } },
+                top: [{ f: "#1e1a18", d: "M1.6 4.6V1.6H11.4V4.4L10.4 3.6L9.4 4.4L8.4 3.6L7.4 4.4L6.4 3.6L5.4 4.4L4.4 3.6L3.4 4.4L2.6 3.6Z" },
+                    { f: "#8a8a90", s: "#4a4a50", w: 0.25, d: "M0 10.4H2V11.6H0ZM11 10.2H13V11.4H11Z" }, { f: "#4a4a50", d: "M-0.6 10H0.1V12H-0.6ZM12.9 9.8H13.6V11.8H12.9Z" }],
+                head: [{ f: "#4e6a3a", d: "M2.4 5.6Q6.4 4.6 10.6 5.6V6Q6.4 5.2 2.4 6Z" }, { s: "#1e1a18", w: 0.32, d: "M6.6 3.2L9.6 4.8M7.2 3.2L6.8 4M8 3.6L7.6 4.4M8.8 4L8.4 4.8" }],
+                body: [{ s: "#2a2a26", w: 0.4, uv: true, d: "M9.6 -0.2Q10.4 5 9.8 10.4M2 4.6Q5 5.4 8 4.2" }, { s: "#2a2a26", w: 0.3, uv: true, d: "M9 1H10.6M9.2 3H10.8M9.2 5H10.8M9.1 7H10.7M9 9H10.6M3 4L3.4 5.6M5 4.4L5.2 5.8M7 4L7.2 5.4" }],
+                fx: { spark: "bolt" }, moves: ["calls lightning", "reboot"] }],
+            ["Count Purrcula", merge({ fur: "#3a3440", shade: "#28232c", iris: "#d64541", stripes: false, head: [{ f: "#16121a", d: "M2.2 4.6Q4 3 6.4 3.6Q8.8 3 10.8 4.6L10.8 3.4Q6.4 1.6 2.2 3.4Z" }, { f: "#16121a", d: "M5.4 3.6L6.4 5.4L7.4 3.6Z" }] }, merge(gear.vampcape("#b01e30"), merge(gear.fangs(), { top: [{ f: W, d: "M3.9 10.05L4.4 11.7L4.9 10.05ZM5.3 10.05L5.8 11.7L6.3 10.05Z" }], fx: { glow: "#8a1a2a" }, moves: ["vanishes in smoke", "takes flight"] })))],
+            ["Skeleton", merge(bones, { fur: "#1e1c20", shade: "#2c2a30", moves: ["boo"] })],
             ["Hex witch", merge({ fur: "#3a2a4a" }, merge(gear.witch("#7ad04a"), { fx: { glow: "#7ad04a", spark: "star" }, moves: ["casts a spell"] }))]],
-        mythics: [["Banshee", { fur: "#dfe4ee", shade: "#b8c0d0", stripes: false, eye: "#3a3a5a", behind: [{ f: "#c8ccd8", d: "M8 2Q13 1 13.6 6Q14 11 12 14Q12 9 10 6Z" }], fx: { alpha: 0.55, float: true, glow: "#a0b0ff", spark: "dust" }, moves: ["boo", "fades through the bar"] }],
-            ["Will-o'-wisp", { fur: "#2a3a3a", stripes: false, eye: "#7ad0ff", fx: { alpha: 0.8, float: true, glow: "#7ad0ff", spark: "foxfire" }, moves: ["foxfire", "floats off"] }]] },
+        mythics: [["Banshee", merge(ghostly, { fur: "#dfe4ee", shade: "#b8c0d0", eye: "#2a2a44", iris: "#2a2a44", nose: "#a8b0c4",
+                behind: [{ f: "#f0f2f8", d: "M2.4 4.6Q3.6 0.2 8 0.4Q12 0.6 14.8 2.8Q18 5 22.4 4.4Q19.6 6.4 16.4 6.2Q18.6 8 21.6 8.2Q17.8 9.6 14.6 7.8Q15.2 10 17.4 11.4Q13.6 11.4 12.2 8.6Q11 10.6 11.8 12.6Q9.4 11 10.4 7.4Z" },
+                    { s: "#b8c0d4", w: 0.3, d: "M9.6 1.6Q13 2.4 15.4 4.6Q18 6 21 5M11.2 3.6Q13.6 5.6 15.6 7.4Q17.4 8.4 19.6 8.4M11.4 5.6Q13 8 15.4 10.4" }],
+                head: [{ f: "#2a2a44", d: ell(4.9, 10.7, 0.7, 1.1) }], fx: { alpha: 0.75, float: true, glow: "#a0b0ff", spark: "dust" }, moves: ["boo", "fades through the bar"] })],
+            ["Will-o'-wisp", merge(ghostly, { fur: "#2e4a4c", shade: "#203436", dark: "#5a8a90", eye: "#a0e8ff", iris: "#e8faff", tail: { tip: "#a0e8ff" }, head: [], fx: { alpha: 0.85, float: true, glow: "#7ad0ff", spark: "foxfire" }, moves: ["foxfire", "floats off"] })]] },
     { id: "christmas", name: "Christmas", c: "#c0392b", at: y => md(y, "12-25"), from: -7, to: 1, charm: "star", spark: "snow", move: "snow flurry",
         pal: [["Holly", "#3a6a3a", "#c0392b"], ["Candy cane", "#f2efe8", "#c0392b"], ["Ginger snap", "#b0602a", "#f2efe8"], ["Tinsel", "#c8ccd4", "#d8a830"], ["Mistletoe", "#5a7a4a", "#f2efe8"], ["Eggnog", "#ecdcb0", "#a0603a"],
             ["Pine", "#2e4a34", "#d8a830"], ["Frost", "#dfe8f0", "#4b84b6"], ["Ember log", "#6a3a20", "#e8602a"]],
@@ -849,8 +895,8 @@ const H = [
     { id: "valentine", name: "Valentine's", c: "#d64560", at: y => md(y, "02-14"), from: -4, to: 2, charm: "heart", spark: "heart", move: "beckons",
         pal: [["Rose", "#c0394b", "#f2efe8"], ["Blush", "#f0c0c0", "#d64560"], ["Cocoa truffle", "#5a3424", "#f0c0c0"], ["Cherry", "#a02030", "#f2efe8"], ["Lace", "#f6f0ea", "#d64560"], ["Strawberry", "#e05a6a", "#6a9a4a"],
             ["Velvet", "#6a1a2a", "#f2c0c8"], ["Lilac love", "#c8a8d8", "#d64560"], ["Candy heart", "#f8d0d8", "#d64560"]],
-        roles: [["hearthead", "sweetheart"], ["cupidwings", "cupid"], ["rose", "romantic"], ["heartglasses", "lovebird"], ["ribbon", "valentine"]],
-        legends: [["Cupid", merge({ fur: "#f6efe4" }, merge(gear.cupidwings(W), merge(gear.hearthead("#d64560"), { fx: { float: true, spark: "heart" }, moves: ["floats off", "takes flight"] })))],
+        roles: [["hearthead", "sweetheart"], ["cupid", "cupid"], ["rose", "romantic"], ["heartglasses", "lovebird"], ["ribbon", "valentine"]],
+        legends: [["Cupid", merge({ fur: "#f6efe4" }, merge(gear.cupid(W), merge(gear.hearthead("#d64560"), { fx: { float: true, spark: "heart" }, moves: ["floats off", "takes flight"] })))],
             ["Love letter", { fur: "#f2e6d8", body: [{ f: "#f6f0ea", s: "#c8b8a8", w: 0.25, d: "M14 7.4H22V12.6H14Z" }, { s: "#c8b8a8", w: 0.25, d: "M14 7.4L18 10.4L22 7.4" }, { f: "#d64560", d: hp(18, 10.4, 0.4) }], moves: ["beckons"] }],
             ["Chocolatier", merge({ fur: "#8a5a3a" }, merge(gear.toque(), merge(gear.apron("#5a3424"), { moves: ["pulls a shot"] })))],
             ["Rose knight", merge({ fur: "#9a9590" }, { top: [{ f: "#b8bcc4", s: "#6a6e78", w: 0.3, d: "M1.6 6.6C1.4 1.8 11.6 1.8 11.4 6.6Z" }, { s: "#3a3e48", w: 0.5, d: "M2.4 5.8H10.6" }, { f: "#d64560", d: ell(9.6, 1.6, 1.2, 1.1) }], moves: ["charges"] })],
@@ -1793,6 +1839,30 @@ Object.assign(gear, {
 // head piece, the signature prop at the paw (top, the grip near 3.8 12), the source's palette and, for a creature, its
 // body plan. Applied over the pun's own row (its parts left empty) once the accessories' drawings above exist ----
 const costumes = {
+    // a pirate: a navy coat with gold trim and a red sash, a cutlass
+    "pirate": () => merge(gear.tricorne(), merge(gear.eyepatch(), {
+        body: [{ f: "#2a2c48", uv: true, d: "M-0.5 -0.4Q8 -0.9 16.6 -0.3Q17.4 5 17.8 10.8L-0.5 10.8Z" }, { s: "#d8a830", w: 0.45, uv: true, d: "M-0.4 0.1Q8 -0.4 16.6 0.2Q17.4 5 17.6 10.6" },
+            { f: "#c0392b", uv: true, d: "M9.8 -0.5H12.2V10.8H9.8Z" }, { f: "#d8a830", uv: true, d: ell(1.5, 3, 0.5, 0.45) + ell(1.8, 5.4, 0.5, 0.45) + ell(2.1, 7.8, 0.5, 0.45) }],
+        top: [{ f: "#2a2c48", s: "#d8a830", w: 0.3, d: "M1.6 10.4Q6.5 13.4 11.4 10.4L11.8 12.6Q6.5 15.4 1.2 12.6Z" },
+            { f: "#d8dce4", s: "#8a8e98", w: 0.2, d: "M3.4 11.2Q-0.2 8.6 -2 4Q0.8 7.2 4 10.2Z" }, { f: "#d8a830", d: ell(3.8, 11, 1, 0.55) }, { s: "#5a3a24", w: 0.7, d: "M4.6 12.8L3.9 11.4" }] })),
+    // a knight: plate armour under a red tabard with a white cross, steel on every leg, a sword
+    "knight": () => merge(gear.knighthelm(), {
+        body: [{ f: "#b8bcc4", uv: true, d: "M-0.5 -0.4Q10 -0.9 20.5 -0.4V10.6H-0.5Z" }, { s: "#6a7078", w: 0.35, uv: true, d: "M12.6 -0.3V10.5M15.6 -0.3V10.5M18.4 -0.3V10.5" }, { s: "#eef0f4", w: 0.35, uv: true, d: "M11 0.8H20" },
+            { f: "#c0392b", uv: true, d: "M-0.4 -0.5H11.2V9.6L5.4 11L-0.4 9.6Z" }, { f: "#f2ece0", uv: true, d: "M5 1.4H6V8.2H5ZM2.6 4H8.4V5H2.6Z" }, { s: "#d8a830", w: 0.35, uv: true, d: "M-0.4 9.4L5.4 10.8L11.2 9.4" }],
+        leg: [{ up: true, f: "#a8acb4", d: "M0 -5H10V5H0Z" }, { f: "#b8bcc4", d: "M0 -5H10V5H0Z" }, { s: "#6a7078", w: 0.3, d: "M3.4 -5V5M6.8 -5V5" }, { f: "#d0d4da", d: ell(0.8, 0, 1.4, 3.2) }],
+        top: [{ s: "#d8dce4", w: 0.9, d: "M3.4 10.6L-1.2 0.8" }, { s: "#8a8e98", w: 0.2, d: "M3.2 10.2L-0.8 1.6" }, { s: "#d8a830", w: 0.7, d: "M2.2 11.6L4.8 10.2" }, { s: "#5a3a24", w: 0.7, d: "M4.6 12.6L3.8 11" }] }),
+    // a ninja: wrapped in black to the eyes, a red belt, a sword across the back
+    "ninja": () => merge(gear.headband("#c0392b"), {
+        body: [{ f: "#1a1a20", uv: true, d: "M-0.5 -0.4Q10 -0.9 20.5 -0.4V10.6H-0.5Z" }, { s: "#34343c", w: 0.3, uv: true, d: "M2 1L4 9.6M14 0.6L16.4 9.8" }, { f: "#c0392b", uv: true, d: "M10 -0.5H11.8V10.6H10Z" }],
+        leg: [{ up: true, f: "#1a1a20", d: "M0 -5H10V5H0Z" }, { f: "#1a1a20", d: "M0 -5H10V5H0Z" }, { s: "#3a3a42", w: 0.3, d: "M5 -5L6 5M6.6 -5L7.6 5M8.2 -5L9.2 5" }],
+        head: [{ f: "#1a1a20", d: "M1.2 5.6C1.2 2.6 4 2.2 6.6 2.2C9.4 2.2 11.9 3 11.9 5.6ZM1.2 7.7H11.9C11.9 10.6 10.4 12.4 6.4 12.4C2.6 12.4 1.2 10.6 1.2 7.7Z" }],
+        back: [{ s: "#2a2a30", w: 0.9, d: "M13.4 3.2L23.6 8.4" }, { s: "#c0392b", w: 0.7, d: "M12.2 2.6L14.4 3.7" }, { s: "#d8a830", w: 0.6, d: "M14.6 3L14 4.4" }] }),
+    // a detective: a checked tweed cape-coat, the deerstalker, a magnifying glass
+    "detective": () => merge(gear.deerstalker(), {
+        body: [{ f: "#7c7868", uv: true, d: "M-0.5 -0.4Q8 -0.9 16 -0.3Q16.8 4.4 17 9.4Q8 10.2 -0.5 9.4Z" }, { s: "#58544a", w: 0.25, uv: true, d: "M-0.4 2.4H16.4M-0.4 5H16.8M-0.4 7.4H16.9M3 -0.4V9.6M6.6 -0.5V9.8M10.2 -0.5V9.8M13.6 -0.4V9.6" },
+            { s: "#4a463c", w: 0.4, uv: true, d: "M-0.4 5.6Q5 6.6 9.6 5.4" }],
+        top: [{ f: "#7c7868", s: "#4a463c", w: 0.25, d: "M1.6 10.4Q6.5 13.2 11.4 10.4L11.8 12.4Q6.5 15.2 1.2 12.4Z" }, { s: "#3a2a1a", w: 0.65, d: "M4.6 12.8L2.6 10.6" },
+            { f: "#60d8ecf4", s: "#c8a040", w: 0.45, d: ell(1.6, 9.4, 1.6, 1.6) }, { s: "#ffffff", w: 0.25, o: 0.8, d: "M0.7 8.9Q1 8.2 1.7 8.1" }] }),
     // a desert monk: a cream tunic under a brown hooded robe, a belt, a glowing blue light-blade held up
     "star-paws": () => ({ fur: "#b08860", stripes: false,
         body: [{ f: "#efe4cc", uv: true, d: "M-0.5 -0.3H10V10.6H-0.5Z" }, { s: "#d0c2a4", w: 0.3, uv: true, d: "M1 1.2Q4 6 3.4 10.4M5.6 0.4Q6.4 5 6 10.4" },
