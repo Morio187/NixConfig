@@ -259,6 +259,13 @@ for (const s of S.list) {
     const gP = M.planOf(S.look("griffin").plan), gc = at("griffin", 1, 0);
     assert(gP.head.skull === "eagle" && gP.body.shape === "" && M.legD(gc, 2, M.legJ(gc, 2, still, 0, 0)).paw === M.pawD(M.legJ(gc, 2, still, 0, 0)[3], 0, 1, "talon")
         && M.legD(gc, 3, M.legJ(gc, 3, still, 0, 0)).paw === M.pawD(M.legJ(gc, 3, still, 0, 0)[3], 0, 1, "paw"), "the griffin's talons in front, paws behind");
+    // a wyrm: a serpent's trunk, low and thin and humped off the floor in its middle, a dragon's head in profile with
+    // no ears, and standing, its tail out behind in a hump and down again; sitting, it lies along the floor
+    const wP = M.planOf(S.look("comet-wyrm").plan), wy = at("comet-wyrm", 1, 0), wys = at("comet-wyrm", 0, 1), wt = M.tailP(wy, "cat", 1, 0, 0);
+    assert(wP.body.shape === "serpent" && wP.head.skull === "wyrm" && wP.head.eyes === 1 && S.look("comet-wyrm").ear.L === "M0 0", "the wyrm: a serpent's trunk, a dragon's head in profile, no ears");
+    assert(Math.max(...[1, 2, 3, 4].map(i => deep(wy, i))) < 0.8 * deep(cat, 2) && wy.b[2][1] < wy.b[1][1] - 1.5 && wy.b[2][1] < wy.b[4][1] - 1.5, "the wyrm's thin trunk humped off the floor between its feet");
+    assert(Math.min(...wt.map(p => p[1])) < wt[0][1] - 1.5 && wt[5][1] > Math.min(...wt.map(p => p[1])) + 1.5 && wt[5][0] > wt[0][0] + 9, "standing, the wyrm's tail runs out behind in a hump");
+    assert(Math.max(...M.tailP(wys, "cat", 0.9, 0, 0).slice(2).map(p => p[1])) > wys.floor - 1.6, "sitting, the wyrm's tail lies along the floor");
 }
 console.log("body plan: the cat's plan draws as before (" + fx.trunk.length + " poses, " + fx.legs.length + " legs, " + fx.tails.length + " tails), " + planned + " looks have a plan, " + rimmed + " fit the bar");
 // a head in profile (head.eyes 1: the unicorn, the kirin, the griffin): every eye state draws the near eye alone, never

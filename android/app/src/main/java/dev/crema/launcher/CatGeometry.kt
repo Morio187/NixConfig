@@ -179,7 +179,13 @@ object CatGeometry {
         "steed" to Shape(pts(10.2, 9.4, 12.8, 8.2, 16.2, 8.6, 20.0, 8.6, 23.6, 8.2, 26.4, 10.6), pts(9.4, 12.8, 9.8, 13.6, 13.6, 15.95, 18.4, 15.95, 22.6, 15.95, 26.0, 15.2),
             pts(10.8, 5.8, 13.4, 4.8, 17.0, 5.4, 20.6, 5.3, 23.8, 4.9, 26.6, 7.0), pts(9.8, 8.6, 10.0, 9.2, 13.6, 10.6, 18.0, 10.8, 22.2, 10.2, 26.0, 9.6),
             pts(10.6, 8.4, 12.8, 7.2, 16.4, 7.8, 19.8, 8.6, 23.0, 9.6, 25.6, 12.0), pts(9.6, 11.6, 10.0, 12.4, 13.4, 14.6, 17.0, 15.95, 21.0, 15.95, 24.6, 15.95),
-            pts(-0.6, 2.4, -0.4, -1.6, -0.8, -0.2), null, shins = true, shoulder = pt(11.2, 6.0), hip = pt(22.6, 6.0), hoofed = true, crest = 1.2))
+            pts(-0.6, 2.4, -0.4, -1.6, -0.8, -0.2), null, shins = true, shoulder = pt(11.2, 6.0), hip = pt(22.6, 6.0), hoofed = true, crest = 1.2),
+        // a wyrm: a long low serpent's body humped up between its four short feet, drawn thin to the rump where the tail runs on;
+        // lying, stretched out flat along the floor; sitting, its forebody reared up, the rest along the floor
+        "serpent" to Shape(pts(8.0, 11.4, 11.6, 11.8, 15.4, 11.2, 19.4, 11.6, 23.2, 12.2, 26.4, 12.8), pts(7.8, 15.0, 10.0, 15.9, 14.4, 15.95, 18.6, 15.95, 22.8, 15.95, 26.0, 15.9),
+            pts(8.0, 9.6, 10.8, 10.4, 15.2, 8.4, 19.0, 8.8, 22.8, 11.4, 26.4, 12.4), pts(8.2, 14.0, 9.6, 15.0, 15.0, 12.8, 19.0, 13.0, 22.8, 15.4, 26.2, 15.6),
+            pts(11.4, 5.6, 13.4, 7.6, 15.6, 10.6, 18.6, 11.8, 21.4, 12.2, 23.6, 12.8), pts(7.8, 9.4, 8.6, 12.6, 11.2, 15.6, 15.0, 15.95, 19.0, 15.95, 23.2, 15.9),
+            pts(-2.2, 5.0, -2.4, 1.4, 0.2, -0.6), null, crest = 0.6))
     // a build with its own trunk whose legs show below it (CatMoves.js shapes shins)
     fun shins(p: Plan) = shapes[p.shape]?.shins == true
     // a hoofed build (CatMoves.js shapes hoofed): all four of its legs show
@@ -551,6 +557,8 @@ object CatGeometry {
         "hook" to doubleArrayOf(34.0, 66.0, 84.0, 52.0, -8.0),
         // flat: a sea otter's, down off the rump and along the floor behind it, however it stands, lies or sits
         "flat" to doubleArrayOf(40.0, 14.0, 2.0, 0.0, 0.0),
+        // serpent: a wyrm's, out behind it along the floor in a hump, the end turned up, however it stands or lies
+        "serpent" to doubleArrayOf(-8.0, -38.0, 22.0, 46.0, 6.0),
         // wrap: a hung tail (hook, down) sitting: down off the rump to the floor, forward round the feet, the end turned up;
         // not a hoofed beast's hair tail (a unicorn's), which hangs behind the rump and lies on the floor behind
         "wrap" to doubleArrayOf(96.0, 150.0, 178.0, 188.0, 214.0))
@@ -560,6 +568,7 @@ object CatGeometry {
     fun tailP(c: Trunk, kind: String, up: Double, swing: Double, flick: Double): List<DoubleArray> = per(c, listOf("tail", kind, up, swing, flick)) { tailOf(c, kind, up, swing, flick) }
     private fun tailOf(c: Trunk, kind: String, upIn: Double, swing: Double, flick: Double): List<DoubleArray> {
         val up = if (kind == "cat" && (c.plan.carry == "plume" || c.plan.carry == "flat")) 1.0 // a squirrel's, up over the back however it lies or sits; a sea otter's along the floor
+            else if (kind == "cat" && c.plan.carry == "serpent") 1 - c.sit // a wyrm's; sitting, it lies out behind as a hung tail does
             else if ((kind == "cat" && c.plan.flipper != 0.0) || c.plan.fin != 0.0) max(upIn, 1 - c.sit) else upIn // a seal's lies out behind it; an axolotl's finned tail too
         val p = arrayListOf(pt(c.t[5][0] - 1.2, c.t[5][1] + 0.8))
         fun mix(a: Double, b: Double, k: Double) = a + (b - a) * k
@@ -900,7 +909,10 @@ object CatGeometry {
         // a horse's, in profile: a long wedge angled down from the poll to a blunt muzzle, the jaw round under a deep cheek, a notch at the throat
         "horse" to Skull("M9.4 1.6C10.6 1.6 11.3 2.4 11.2 3.6C11.1 4.8 10.9 6 10.6 7.2L10.2 7.6C10.2 8.8 9.6 10.4 8.4 11.2C7.4 11.8 6.2 11.9 5.6 11.8C4.6 11.8 3.8 11.8 3.2 11.7C2.3 11.6 1.6 11 1.6 10.2L1.6 8.8C1.8 7.6 2.5 6.4 3.3 5.6C4.6 4.2 6.2 3 7.4 2.2C8 1.8 8.7 1.6 9.4 1.6Z", "M10.2 7.6C10.2 8.8 9.6 10.4 8.4 11.2C7.4 11.8 6.2 11.9 5.6 11.8C4.6 11.8 3.8 11.8 3.2 11.7C2.3 11.6 1.6 11 1.6 10.2L1.6 8.8C1.8 7.6 2.5 6.4 3.3 5.6C4.6 4.2 6.2 3 7.4 2.2", listOf(pt(10.8, 3.2), pt(10.4, 7.6)), bare = true),
         // an eagle's (a griffin's): a round crown, its hackles laid back in points down the nape into the neck and chest
-        "eagle" to Skull("M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z", "M8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12", listOf(pt(10.8, 4.4), pt(8.6, 12.4)), bare = true)
+        "eagle" to Skull("M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z", "M8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12", listOf(pt(10.8, 4.4), pt(8.6, 12.4)), bare = true),
+        // a wyrm's, in profile: a dragon's long flat skull, its brow low over the eye, two long thin horns swept straight back, a long snout
+        "wyrm" to Skull("M2.2 8.6C3.8 7.6 5.6 6.4 7 5.6C7.6 5 8.4 4.8 9.4 4.8L10.2 4.6C11.6 3.4 13.2 2.6 15.4 2.2C13.6 3.2 12.4 4 11.4 4.8L11.8 5C13.2 4.6 14.8 4.4 16.6 4.6C15 5.2 13.6 5.8 12.4 6.2C12.6 7.6 12.4 9 11.8 10C10.8 11.2 8.8 11.8 6.6 11.9C4.8 12 3 11.6 1.9 11C1.2 10.5 1.3 9.2 2.2 8.6Z",
+            "M11.8 10C10.8 11.2 8.8 11.8 6.6 11.9C4.8 12 3 11.6 1.9 11C1.2 10.5 1.3 9.2 2.2 8.6C3.8 7.6 5.6 6.4 7 5.6C7.6 5 8.4 4.8 9.4 4.8L10.2 4.6C11.6 3.4 13.2 2.6 15.4 2.2C13.6 3.2 12.4 4 11.4 4.8L11.8 5C13.2 4.6 14.8 4.4 16.6 4.6C15 5.2 13.6 5.8 12.4 6.2", listOf(pt(12.4, 6.4), pt(10.4, 11.2)), bare = true)
     )
     fun skullOf(p: Plan) = skulls[p.skull]?.d ?: skull
     fun faceRimOf(p: Plan) = skulls[p.skull]?.rim ?: faceRim

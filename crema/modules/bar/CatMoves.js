@@ -1093,7 +1093,14 @@ const shapes = {
     steed: { lieT: [[10.2, 9.4], [12.8, 8.2], [16.2, 8.6], [20, 8.6], [23.6, 8.2], [26.4, 10.6]], lieB: [[9.4, 12.8], [9.8, 13.6], [13.6, 15.95], [18.4, 15.95], [22.6, 15.95], [26, 15.2]],
         upT: [[10.8, 5.8], [13.4, 4.8], [17, 5.4], [20.6, 5.3], [23.8, 4.9], [26.6, 7]], upB: [[9.8, 8.6], [10, 9.2], [13.6, 10.6], [18, 10.8], [22.2, 10.2], [26, 9.6]],
         sitT: [[10.6, 8.4], [12.8, 7.2], [16.4, 7.8], [19.8, 8.6], [23, 9.6], [25.6, 12]], sitB: [[9.6, 11.6], [10, 12.4], [13.4, 14.6], [17, 15.95], [21, 15.95], [24.6, 15.95]],
-        head: [[-0.6, 2.4], [-0.4, -1.6], [-0.8, -0.2]], shoulder: [11.2, 6], hip: [22.6, 6], shins: true, hoofed: true, crest: 1.2 }
+        head: [[-0.6, 2.4], [-0.4, -1.6], [-0.8, -0.2]], shoulder: [11.2, 6], hip: [22.6, 6], shins: true, hoofed: true, crest: 1.2 },
+    // a wyrm: a long low serpent's body, humped up off the floor between its four short feet and drawn thin to the
+    // rump, where the tail runs on out of it; its head carried forward on a rising neck. Lying, stretched out flat
+    // along the floor; sitting, its forebody reared up from its coils, the rest along the floor
+    serpent: { lieT: [[8, 11.4], [11.6, 11.8], [15.4, 11.2], [19.4, 11.6], [23.2, 12.2], [26.4, 12.8]], lieB: [[7.8, 15], [10, 15.9], [14.4, 15.95], [18.6, 15.95], [22.8, 15.95], [26, 15.9]],
+        upT: [[8, 9.6], [10.8, 10.4], [15.2, 8.4], [19, 8.8], [22.8, 11.4], [26.4, 12.4]], upB: [[8.2, 14], [9.6, 15], [15, 12.8], [19, 13], [22.8, 15.4], [26.2, 15.6]],
+        sitT: [[11.4, 5.6], [13.4, 7.6], [15.6, 10.6], [18.6, 11.8], [21.4, 12.2], [23.6, 12.8]], sitB: [[7.8, 9.4], [8.6, 12.6], [11.2, 15.6], [15, 15.95], [19, 15.95], [23.2, 15.9]],
+        head: [[-2.2, 5], [-2.4, 1.4], [0.2, -0.6]], crest: 0.6 }
 };
 
 // a plan's own head (head.skull), drawn as the cat's is (snoutD carries its lower front forward into the muzzle): d, its
@@ -1118,7 +1125,11 @@ const skulls = {
     // an eagle's (a griffin's): a round crown, and behind, its hackles, a ruff of pointed feathers laid back down the
     // nape that runs on into the neck and over the chest
     eagle: { d: "M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z",
-        rim: "M8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12", neck: [[10.8, 4.4], [8.6, 12.4]], bare: true }
+        rim: "M8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12", neck: [[10.8, 4.4], [8.6, 12.4]], bare: true },
+    // a wyrm's, in profile: a dragon's long flat skull, its brow low over the eye, two long thin horns swept straight back off the crown, the
+    // jaw deep at its hinge and drawn forward under a long snout (snoutD draws it out)
+    wyrm: { d: "M2.2 8.6C3.8 7.6 5.6 6.4 7 5.6C7.6 5 8.4 4.8 9.4 4.8L10.2 4.6C11.6 3.4 13.2 2.6 15.4 2.2C13.6 3.2 12.4 4 11.4 4.8L11.8 5C13.2 4.6 14.8 4.4 16.6 4.6C15 5.2 13.6 5.8 12.4 6.2C12.6 7.6 12.4 9 11.8 10C10.8 11.2 8.8 11.8 6.6 11.9C4.8 12 3 11.6 1.9 11C1.2 10.5 1.3 9.2 2.2 8.6Z",
+        rim: "M11.8 10C10.8 11.2 8.8 11.8 6.6 11.9C4.8 12 3 11.6 1.9 11C1.2 10.5 1.3 9.2 2.2 8.6C3.8 7.6 5.6 6.4 7 5.6C7.6 5 8.4 4.8 9.4 4.8L10.2 4.6C11.6 3.4 13.2 2.6 15.4 2.2C13.6 3.2 12.4 4 11.4 4.8L11.8 5C13.2 4.6 14.8 4.4 16.6 4.6C15 5.2 13.6 5.8 12.4 6.2", neck: [[12.4, 6.4], [10.4, 11.2]], bare: true }
 };
 // where the trunk's outline meets the head, in the head's own points: the cat's neck, from the nape to the throat; a
 // build with its own trunk has none, its back rises on from the crown between the ears and its belly from under the chin
@@ -1402,6 +1413,8 @@ tailA.hook = [34, 66, 84, 52, -8];
 // wrap: a hung tail (hook, down) sitting: down off the rump to the floor, forward round the feet, the end turned up;
 // not a hoofed beast's hair tail (a unicorn's), which hangs behind the rump and lies on the floor behind
 tailA.wrap = [96, 150, 178, 188, 214];
+// serpent: a wyrm's, out behind it along the floor in a hump, the end turned up, however it stands or lies
+tailA.serpent = [-8, -38, 22, 46, 6];
 const wraps = P => (P.tail.carry === "hook" || P.tail.carry === "down") && P.legs.foot !== "hoof" && !P.tail.brush; // a brush lies out behind, round the haunch
 const bone = { cat: 2.2, bob: 0.95, curl: 1.7 };
 // room (on the bar, a plan's tail): the x it may not reach past (the clock); a tail that would is folded, as little as
@@ -1410,6 +1423,8 @@ function tailP(c, kind, up, swing, flick, room) {
     const mix = (a, b, k) => a + (b - a) * k, T = (c.P || CAT).tail;
     if (kind === "cat" && (T.carry === "plume" || T.carry === "flat"))
         up = 1;
+    else if (kind === "cat" && T.carry === "serpent") // sitting, it lies out behind as a hung tail does
+        up = 1 - c.sit;
     else if ((kind === "cat" && T.flipper) || T.fin) // a seal's lies out behind it; an axolotl's finned tail too, not round its front
         up = Math.max(up, 1 - c.sit);
     const own = kind === "cat" ? tailA[T.carry] : tailA[kind];

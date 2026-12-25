@@ -1161,6 +1161,12 @@ const wildFx = [
 ];
 const wildNames = ["Infinite", "Primordial", "Celestial", "Paradox", "Ascended"];
 const wild = (base, c, i, spark, move) => merge(merge(i === 1 ? recolour(base, darker(c, 0.4)) : base, { fx: { spark } }), merge(wildFx[i](c), { moves: [move], bigMove: "grand finale" }));
+// a wyrm's build: a long low serpent's body on four short feet (CatMoves.js shapes serpent), a dragon's head in profile
+// with one eye (skulls wyrm), a long tail out behind in a hump (tail carry serpent)
+// and a row of spines along its back from the shoulders to the rump
+const WYRM_RIDGE = c => coat({ f: c, under: false, d: "M1 0.3" + Array.from({ length: 13 }, (_, i) => { const u = 1 + i * 1.45; return `L${r2(u + 0.45)} ${r2(-1.3 + i * 0.05)}L${r2(u + 1.45)} 0.3`; }).join("") + "Z" });
+const WYRM = { body: { shape: "serpent", depth: 1 }, legs: { len: 0.35, paw: 0.8 }, head: { k: 0.9, skull: "wyrm", eyes: 1, eye: "round", eyeK: 0.8, eyeX: 3, eyeY: 0, muzzle: 0.85, slant: 0 },
+    tail: { len: 1.2, carry: "serpent" } };
 // a winged or horned beast for the mythics, in colour c
 const beasts = [
     ["dragon", c => merge(beastHorns(c), { plan: "dragon", ear: "frill", stripes: false, back: batWing(darker(c, 0.2), darker(c, 0.45)), tail: { w: 3.6 }, moves: ["breathes fire"] })],
@@ -1174,7 +1180,9 @@ const beasts = [
         return { plan: "unicorn", planOver: { tail: { tuft: 1.1, brush: 1, fluff: 0, len: 0.9 } }, ear: "kirin", stripes: false, paw: h, eye: "#1e1414", iris: "#3a2a24", tail: { w: 1.6, tip: m }, behind: horseMane(m, m, darker(c, 0.2)),
             top: [{ s: darker(h, 0.45), w: 0.85, d: KIRIN_ANTLERS }, { s: h, w: 0.5, d: KIRIN_ANTLERS }], head: [{ f: m, d: KIRIN_BEARD }], body: [coat({ s: darker(c, 0.22), w: 0.28, d: KIRIN_SCALES })],
             fx: { glow: lighter(c, 0.45) }, moves: ["horn sparkle"] }; }],
-    ["wyrm", c => merge(pat.ticked(darker(c, 0.3)), { tail: { w: 4.6 }, moves: ["opens a portal"] })]
+    // a wyrm: a wingless dragon-serpent (plans dragon, CatMoves.js shapes serpent, skulls wyrm), no ears; its tail thin
+    // enough to run on out of its thin rump
+    ["wyrm", c => merge(Object.assign(pat.ticked(darker(c, 0.3)), { head: [] }), { plan: "dragon", planOver: WYRM, ear: "none", tail: { w: 3.2, c }, body: [WYRM_RIDGE(darker(c, 0.2))], moves: ["opens a portal"] })]
 ];
 const gearName = { beanie: "beanie", scarf: "scarf", bowtie: "bow tie", beret: "beret", cap: "cap", tophat: "top hat", tie: "tie", headband: "headband", bell: "bell", ribbon: "ribbon",
     monocle: "monocle", circlet: "circlet", gemcollar: "gem collar", laurel: "laurel", medal: "medal", earring: "earring", tiara: "tiara", halo: "halo", chain: "chain", crown: "crown",
