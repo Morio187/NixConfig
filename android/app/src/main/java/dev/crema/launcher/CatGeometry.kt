@@ -143,10 +143,10 @@ object CatGeometry {
     // where it holds its front paws up sitting (chest), and whether its legs show below it from the elbow and knee down (shins;
     // a plan's rear then only stands its front legs up sitting); shoulder, hip: where its legs hang from standing, if not the cat's;
     // hoofed: standing, the wrist and hock over the hoof, and lying and sitting, the front legs folded under the chest (and all four legs show);
-    // crest: its neck's top line bowed up that much (trunkD)
+    // crest: its neck's top line bowed up that much (trunkD); legs: how many legs it stands on, if not four (legShows)
     private class Shape(val lieT: List<DoubleArray>, val lieB: List<DoubleArray>, val upT: List<DoubleArray>, val upB: List<DoubleArray>,
                         val sitT: List<DoubleArray>, val sitB: List<DoubleArray>, val head: List<DoubleArray>, val chest: DoubleArray? = null, val shins: Boolean = false,
-                        val shoulder: DoubleArray? = null, val hip: DoubleArray? = null, val hoofed: Boolean = false, val crest: Double = 0.0)
+                        val shoulder: DoubleArray? = null, val hip: DoubleArray? = null, val hoofed: Boolean = false, val crest: Double = 0.0, val legs: Int = 4)
     private val catShape = Shape(lieT, lieB, upT, upB, sitT, sitB, emptyList())
     private val shapes = mapOf(
         // a capybara: a deep barrel, the back level and the belly straight; its short legs show below it
@@ -174,11 +174,26 @@ object CatGeometry {
         "steed" to Shape(pts(10.2, 9.4, 12.8, 8.2, 16.2, 8.6, 20.0, 8.6, 23.6, 8.2, 26.4, 10.6), pts(9.4, 12.8, 9.8, 13.6, 13.6, 15.95, 18.4, 15.95, 22.6, 15.95, 26.0, 15.2),
             pts(10.8, 5.8, 13.4, 4.8, 17.0, 5.4, 20.6, 5.3, 23.8, 4.9, 26.6, 7.0), pts(9.8, 8.6, 10.0, 9.2, 13.6, 10.6, 18.0, 10.8, 22.2, 10.2, 26.0, 9.6),
             pts(10.6, 8.4, 12.8, 7.2, 16.4, 7.8, 19.8, 8.6, 23.0, 9.6, 25.6, 12.0), pts(9.6, 11.6, 10.0, 12.4, 13.4, 14.6, 17.0, 15.95, 21.0, 15.95, 24.6, 15.95),
-            pts(-0.6, 2.4, -0.4, -1.6, -0.8, -0.2), null, shins = true, shoulder = pt(11.2, 6.0), hip = pt(22.6, 6.0), hoofed = true, crest = 1.2))
+            pts(-0.6, 2.4, -0.4, -1.6, -0.8, -0.2), null, shins = true, shoulder = pt(11.2, 6.0), hip = pt(22.6, 6.0), hoofed = true, crest = 1.2),
+        // a firebird (a phoenix's): a pheasant's body upright on its two hind legs, the breast high under a head on a short neck;
+        // lying, it broods low on the ground; sitting, it roosts on its folded legs, only its toes under its belly
+        "fowl" to Shape(pts(14.6, 9.0, 16.6, 8.0, 19.6, 7.8, 22.6, 8.4, 25.4, 9.4, 27.8, 10.8), pts(14.2, 12.4, 15.0, 14.6, 17.6, 15.9, 21.2, 15.95, 24.8, 15.6, 27.6, 13.2),
+            pts(14.6, 5.6, 16.6, 4.4, 19.6, 4.6, 22.6, 5.6, 25.4, 7.0, 27.6, 8.6), pts(14.2, 8.4, 15.2, 10.6, 18.0, 12.0, 21.4, 12.4, 24.6, 11.4, 27.4, 9.8),
+            pts(14.6, 7.2, 16.6, 6.0, 19.6, 6.0, 22.6, 7.0, 25.4, 8.4, 27.6, 10.0), pts(14.2, 10.2, 15.2, 12.6, 17.8, 14.8, 21.2, 15.6, 24.6, 14.8, 27.4, 11.6),
+            pts(10.4, 2.6, 9.4, -1.6, 9.8, 0.2), null, shins = true, hip = pt(21.4, 8.6), legs = 2),
+        // a koi: a fish's long deep-bellied body drawn in to the root of its tail fin, no legs; standing it hovers, lying it rests
+        // on the bottom, sitting it rises nose up
+        "koi" to Shape(pts(11.6, 9.8, 13.8, 8.8, 17.2, 8.6, 20.8, 9.4, 24.2, 10.8, 27.2, 12.0), pts(11.4, 15.2, 13.8, 15.8, 17.2, 15.7, 20.8, 15.0, 24.2, 13.8, 27.2, 13.0),
+            pts(11.6, 6.0, 13.8, 4.8, 17.2, 4.6, 20.8, 5.6, 24.2, 7.2, 27.2, 8.6), pts(11.4, 12.2, 13.8, 13.0, 17.2, 13.0, 20.8, 12.0, 24.2, 10.6, 27.2, 9.6),
+            pts(12.5, 6.3, 14.9, 5.8, 18.2, 6.3, 21.6, 7.9, 24.6, 9.9, 27.3, 11.7), pts(11.2, 11.8, 13.4, 12.7, 16.8, 13.3, 20.4, 13.3, 24.0, 12.9, 27.1, 12.7),
+            pts(2.7, 5.6, 2.7, 2.2, 3.6, 2.3), null, legs = 0))
     // a build with its own trunk whose legs show below it (CatMoves.js shapes shins)
     fun shins(p: Plan) = shapes[p.shape]?.shins == true
     // a hoofed build (CatMoves.js shapes hoofed): all four of its legs show
     fun hoofed(p: Plan) = shapes[p.shape]?.hoofed == true
+    // which of its legs a plan's build shows (CatMoves.js legShows): a two-legged one its hind pair only, a fish none
+    fun legShows(p: Plan, i: Int): Boolean { val S = shapes[p.shape] ?: return true; return S.legs == 4 || S.legs == 2 && i % 2 == 1 }
+    fun bipedal(p: Plan) = shapes[p.shape]?.legs == 2
     // where the trunk's outline meets the head, in the head's own points (CatMoves.js neckOf): the cat's neck, nape to throat; a build
     // with its own trunk has none, its back rises on from the crown between the ears and its belly from under the chin
     fun neckOf(p: Plan): List<DoubleArray> = skulls[p.skull]?.neck ?: if (shapes[p.shape] != null) listOf(pt(8.4, 2.9), pt(2.8, 11.8)) else listOf(pt(10.2, 5.6), pt(6.2, 10.6))
@@ -388,6 +403,7 @@ object CatGeometry {
             else if (hind) pt(P[0] + (if (hoofed) 0.4 else 1.25) * L - f[0] * 0.16, P[1] - 2.35 * L + f[1] * 0.2) else pt(P[0] + (if (hoofed) 0.0 else 0.35) * L - f[0] * 0.1 - f[1] * 0.45, P[1] - 1.5 * L) // a hoofed build's wrist and hock over the hoof
         val up = listOf(A, if (hind) knee(A, C, 3.6 * L, 3.5 * L, 1.0) else knee(A, C, 3.0 * L, 3.3 * L, -1.0), C, P)
         val low = if (hind && foot == "hare") mutableListOf(A, at(pt(19.2, 12.6), pt(16.6, 12.6), 0.0), at(pt(22.6, 15.1), pt(20.6, 15.1), 0.0), at(pt(16.4, 15.3), pt(14.4, 15.3), 0.0)) // the long foot flat under it
+            else if (hind && S?.legs == 2) mutableListOf(A, at(pt(21.6, 14.2), pt(20.6, 14.4), 0.0), at(pt(23.2, 15.2), pt(22.4, 15.3), 0.0), at(pt(20.2, 15.5), pt(19.4, 15.5), 0.0)) // a bird's folded under its belly, its toes forward
             else if (hind) mutableListOf(A, at(pt(18.2, 13.0), pt(14.2, 12.9), 0.0), at(pt(21.6, 14.9), pt(18.0, 15.1), 0.0), at(pt(16.6, 15.25), pt(13.3, 15.25), 0.0))
             else if (hoofed) mutableListOf(A, at(pt(12.0, 14.4), pt(12.0, 14.2), 0.0), at(pt(9.2, 15.1), pt(9.0, 15.0), 0.0), at(pt(12.0, 15.3), pt(11.8, 15.3), 0.0)) // lying and sitting, folded under the chest: the knee forward, the hoof back
             else mutableListOf(A, at(pt(11.8, 14.3), pt(11.5, 12.4), 0.65), at(pt(8 + feet * 0.7, 14.9), pt(10.0, 14.0), 0.25), at(pt(5.4 + feet, 15.25), pt(9.6, 15.25), 0.0))
@@ -543,13 +559,15 @@ object CatGeometry {
         "hook" to doubleArrayOf(34.0, 66.0, 84.0, 52.0, -8.0),
         // wrap: a hung tail (hook, down) sitting: down off the rump to the floor, forward round the feet, the end turned up;
         // not a hoofed beast's hair tail (a unicorn's), which hangs behind the rump and lies on the floor behind
-        "wrap" to doubleArrayOf(96.0, 150.0, 178.0, 188.0, 214.0))
+        "wrap" to doubleArrayOf(96.0, 150.0, 178.0, 188.0, 214.0),
+        // train: a firebird's long tail feathers, trailing back and a little down; swim: a fish's, straight back off its body (both so however it lies or sits)
+        "train" to doubleArrayOf(12.0, 18.0, 24.0, 30.0, 36.0), "swim" to doubleArrayOf(0.0, 0.0, 2.0, 4.0, 4.0))
     fun wraps(p: Plan) = (p.carry == "hook" || p.carry == "down") && p.foot != "hoof" && p.brush == 0.0 // a brush lies out behind, round the haunch
     private val bone = mapOf("cat" to 2.2, "bob" to 0.95, "curl" to 1.7)
 
     fun tailP(c: Trunk, kind: String, up: Double, swing: Double, flick: Double): List<DoubleArray> = per(c, listOf("tail", kind, up, swing, flick)) { tailOf(c, kind, up, swing, flick) }
     private fun tailOf(c: Trunk, kind: String, upIn: Double, swing: Double, flick: Double): List<DoubleArray> {
-        val up = if (kind == "cat" && c.plan.carry == "plume") 1.0 // a squirrel's, up over the back however it lies or sits
+        val up = if (kind == "cat" && (c.plan.carry == "plume" || c.plan.carry == "train" || c.plan.carry == "swim")) 1.0 // a squirrel's, up over the back however it lies or sits; a firebird's, a fish's out behind
             else if ((kind == "cat" && c.plan.flipper != 0.0) || c.plan.fin != 0.0) max(upIn, 1 - c.sit) else upIn // a seal's lies out behind it; an axolotl's finned tail too
         val p = arrayListOf(pt(c.t[5][0] - 1.2, c.t[5][1] + 0.8))
         fun mix(a: Double, b: Double, k: Double) = a + (b - a) * k
@@ -890,7 +908,11 @@ object CatGeometry {
         // a horse's, in profile: a long wedge angled down from the poll to a blunt muzzle, the jaw round under a deep cheek, a notch at the throat
         "horse" to Skull("M9.4 1.6C10.6 1.6 11.3 2.4 11.2 3.6C11.1 4.8 10.9 6 10.6 7.2L10.2 7.6C10.2 8.8 9.6 10.4 8.4 11.2C7.4 11.8 6.2 11.9 5.6 11.8C4.6 11.8 3.8 11.8 3.2 11.7C2.3 11.6 1.6 11 1.6 10.2L1.6 8.8C1.8 7.6 2.5 6.4 3.3 5.6C4.6 4.2 6.2 3 7.4 2.2C8 1.8 8.7 1.6 9.4 1.6Z", "M3.2 11.7C2.3 11.6 1.6 11 1.6 10.2L1.6 8.8C1.8 7.6 2.5 6.4 3.3 5.6C4.6 4.2 6.2 3 7.4 2.2", listOf(pt(10.8, 3.2), pt(10.4, 7.6)), bare = true),
         // an eagle's (a griffin's): a round crown, its hackles laid back in points down the nape into the neck and chest
-        "eagle" to Skull("M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z", "M5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9", listOf(pt(10.8, 4.4), pt(8.6, 12.4)), bare = true)
+        "eagle" to Skull("M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z", "M5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9", listOf(pt(10.8, 4.4), pt(8.6, 12.4)), bare = true),
+        // a bird's (a firebird's): a small round head, the eagle's without its hackles, on a slim neck
+        "bird" to Skull("M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9C11.8 5 12.2 6.6 12 8.2C11.8 9.8 10.8 11.4 9.2 12C7.8 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z", "M5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9", listOf(pt(11.2, 5.2), pt(8.2, 12.3)), bare = true),
+        // a koi's: a fish's blunt round head as deep as its body, the mouth at its front, the gill cover's edge where it runs into the body
+        "koi" to Skull("M1.2 8C1.2 6 3 4.3 5.8 3.9C7.8 3.7 9.6 3.8 10.9 4.3L11.4 7.8L10.9 11.6C8.6 12.3 5.6 12.3 3.7 11.3C2.2 10.6 1.2 9.5 1.2 8Z", "M3.7 11.3C2.2 10.6 1.2 9.5 1.2 8C1.2 6 3 4.3 5.8 3.9", listOf(pt(10.9, 4.3), pt(10.9, 11.6)), bare = true)
     )
     fun skullOf(p: Plan) = skulls[p.skull]?.d ?: skull
     fun faceRimOf(p: Plan) = skulls[p.skull]?.rim ?: faceRim
@@ -976,6 +998,8 @@ object CatGeometry {
         "steed" to Nose("M3.8 8.6Q4.5 8.1 5 8.7Q4.4 9.1 3.8 8.6Z", "M3.6 10.4Q4.4 10.6 5.2 10.4"),
         // a griffin's: an eagle's beak, hooked down well out in front of its face
         "hook" to Nose("M6.4 7.6Q5 6.8 3.2 7.1Q0.8 7.5 -0.3 9.5Q-0.7 10.7 -0.1 11.5Q0.3 10.5 1 10.2Q3.4 9.8 5.5 9.8Q6.6 9.2 6.4 7.6Z", "M5.3 9.75Q3.6 9.6 1 10.2"),
+        // a koi's: full lips at the front of its head, a barbel hung from each corner of the mouth
+        "koi" to Nose("M1.6 7.6Q0.6 7.8 0.5 8.6Q0.6 9.4 1.5 9.5Q1.2 10.1 1.1 11.2Q1.5 10.4 1.9 10Q2.1 9.7 2.5 9.4Q2.8 10.2 3.4 10.8Q3.2 10 3.2 9.4Q3 8.6 2.6 8.4Q2.4 7.8 1.6 7.6Z", "M0.7 8.6Q1.5 8.5 2.3 8.7"),
         "horse" to Nose("M3.3 8.7Q3.8 8 4.4 8.6Q4.1 9.1 3.3 8.7ZM5.7 8.6Q6.3 8 6.8 8.7Q6 9.1 5.7 8.6Z", "M3.6 10.5Q5.1 11.2 6.6 10.5"),
         "snout" to Nose("M3.5 8.4Q4 7.7 4.8 8.2Q4.2 8.3 3.9 8.7ZM5.3 8.2Q6.1 7.7 6.6 8.4L6.2 8.7Q6 8.3 5.3 8.2Z", "M1.4 9.4Q2.6 10.2 5 10.3Q7.4 10.2 8.8 9.3M2.2 9.9L2.5 10.4M7.9 9.9L7.6 10.4"),
         "button" to Nose("M3.9 8.5Q3.9 7.75 4.85 7.75Q5.8 7.75 5.8 8.5Q5.8 9.3 4.85 9.3Q3.9 9.3 3.9 8.5Z", "M4.85 9.3V9.6M4.85 9.6Q4.4 9.95 3.9 9.8"))

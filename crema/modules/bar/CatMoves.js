@@ -1054,7 +1054,7 @@ const humpAt = [0.35, 1, 0.75, 0.25, 0, 0], backAt = [0, 0.15, 0.45, 0.8, 1, 0.8
 // paws up, sitting (legJ); shins: its legs show from the elbow and knee down, below it (CatLeg), and a plan's body.rear
 // then only stands its front legs up sitting; crest: its neck's top line bowed up that much (trunkD); shoulder, hip:
 // where its legs hang from standing, if not the cat's (a tall build's higher, so its legs reach the floor straight); hoofed: standing, the wrist and hock over the hoof, and lying and
-// sitting, the front legs folded under the chest. CatGeometry.kt's shapes mirror these
+// sitting, the front legs folded under the chest; legs: how many legs it stands on (legShows), if not four. CatGeometry.kt's shapes mirror these
 const catShape = { lieT, lieB, upT, upB, sitT, sitB };
 const shapes = {
     // a capybara: a deep barrel, the back level and the belly straight, no waist; its short legs show below it (shins)
@@ -1087,8 +1087,24 @@ const shapes = {
     steed: { lieT: [[10.2, 9.4], [12.8, 8.2], [16.2, 8.6], [20, 8.6], [23.6, 8.2], [26.4, 10.6]], lieB: [[9.4, 12.8], [9.8, 13.6], [13.6, 15.95], [18.4, 15.95], [22.6, 15.95], [26, 15.2]],
         upT: [[10.8, 5.8], [13.4, 4.8], [17, 5.4], [20.6, 5.3], [23.8, 4.9], [26.6, 7]], upB: [[9.8, 8.6], [10, 9.2], [13.6, 10.6], [18, 10.8], [22.2, 10.2], [26, 9.6]],
         sitT: [[10.6, 8.4], [12.8, 7.2], [16.4, 7.8], [19.8, 8.6], [23, 9.6], [25.6, 12]], sitB: [[9.6, 11.6], [10, 12.4], [13.4, 14.6], [17, 15.95], [21, 15.95], [24.6, 15.95]],
-        head: [[-0.6, 2.4], [-0.4, -1.6], [-0.8, -0.2]], shoulder: [11.2, 6], hip: [22.6, 6], shins: true, hoofed: true, crest: 1.2 }
+        head: [[-0.6, 2.4], [-0.4, -1.6], [-0.8, -0.2]], shoulder: [11.2, 6], hip: [22.6, 6], shins: true, hoofed: true, crest: 1.2 },
+    // a firebird (a phoenix's): a pheasant's body held upright on two legs (legs 2: only the hind pair, both of them, its
+    // front pair none), the breast high and forward under a head on a short neck, the back sloping down to the tail.
+    // Lying, it broods low on the ground, its neck drawn in; sitting, it roosts on its folded legs, its head up, only
+    // its toes showing under its belly (legJ)
+    fowl: { lieT: [[14.6, 9], [16.6, 8], [19.6, 7.8], [22.6, 8.4], [25.4, 9.4], [27.8, 10.8]], lieB: [[14.2, 12.4], [15, 14.6], [17.6, 15.9], [21.2, 15.95], [24.8, 15.6], [27.6, 13.2]],
+        upT: [[14.6, 5.6], [16.6, 4.4], [19.6, 4.6], [22.6, 5.6], [25.4, 7], [27.6, 8.6]], upB: [[14.2, 8.4], [15.2, 10.6], [18, 12], [21.4, 12.4], [24.6, 11.4], [27.4, 9.8]],
+        sitT: [[14.6, 7.2], [16.6, 6], [19.6, 6], [22.6, 7], [25.4, 8.4], [27.6, 10]], sitB: [[14.2, 10.2], [15.2, 12.6], [17.8, 14.8], [21.2, 15.6], [24.6, 14.8], [27.4, 11.6]],
+        head: [[10.4, 2.6], [9.4, -1.6], [9.8, 0.2]], hip: [21.4, 8.6], shins: true, legs: 2 },
+    // a koi: a fish's long deep-bellied body drawn in to a narrow root for its tail fin, no legs (legs 0). Standing it
+    // hovers clear of the floor, swimming; lying, it rests on the bottom; sitting, it rises nose up
+    koi: { lieT: [[11.6, 9.8], [13.8, 8.8], [17.2, 8.6], [20.8, 9.4], [24.2, 10.8], [27.2, 12]], lieB: [[11.4, 15.2], [13.8, 15.8], [17.2, 15.7], [20.8, 15], [24.2, 13.8], [27.2, 13]],
+        upT: [[11.6, 6], [13.8, 4.8], [17.2, 4.6], [20.8, 5.6], [24.2, 7.2], [27.2, 8.6]], upB: [[11.4, 12.2], [13.8, 13], [17.2, 13], [20.8, 12], [24.2, 10.6], [27.2, 9.6]],
+        sitT: [[12.5, 6.3], [14.9, 5.8], [18.2, 6.3], [21.6, 7.9], [24.6, 9.9], [27.3, 11.7]], sitB: [[11.2, 11.8], [13.4, 12.7], [16.8, 13.3], [20.4, 13.3], [24, 12.9], [27.1, 12.7]],
+        head: [[2.7, 5.6], [2.7, 2.2], [3.6, 2.3]], legs: 0 }
 };
+// which of its legs a plan's build shows (shapes legs: 2, the hind pair only; 0, none)
+const legShows = (P, i) => { const S = shapes[P.body.shape]; return !S || S.legs === undefined || S.legs === 2 && i % 2 === 1; };
 
 // a plan's own head (head.skull), drawn as the cat's is (snoutD carries its lower front forward into the muzzle): d, its
 // outline; rim, its face's edge (faceRim); neck, where the trunk's outline meets it (neckOf); hat, how far a hat
@@ -1112,7 +1128,14 @@ const skulls = {
     // an eagle's (a griffin's): a round crown, and behind, its hackles, a ruff of pointed feathers laid back down the
     // nape that runs on into the neck and over the chest
     eagle: { d: "M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z",
-        rim: "M5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9", neck: [[10.8, 4.4], [8.6, 12.4]], bare: true }
+        rim: "M5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9", neck: [[10.8, 4.4], [8.6, 12.4]], bare: true },
+    // a bird's (a firebird's): a small round head, the eagle's without its hackles, on a slim neck
+    bird: { d: "M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9C11.8 5 12.2 6.6 12 8.2C11.8 9.8 10.8 11.4 9.2 12C7.8 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z",
+        rim: "M5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9", neck: [[11.2, 5.2], [8.2, 12.3]], bare: true },
+    // a koi's: a fish's blunt round head as deep as its body, the mouth at the front of it, the gill cover's edge where
+    // it runs on into the body
+    koi: { d: "M1.2 8C1.2 6 3 4.3 5.8 3.9C7.8 3.7 9.6 3.8 10.9 4.3L11.4 7.8L10.9 11.6C8.6 12.3 5.6 12.3 3.7 11.3C2.2 10.6 1.2 9.5 1.2 8Z",
+        rim: "M3.7 11.3C2.2 10.6 1.2 9.5 1.2 8C1.2 6 3 4.3 5.8 3.9", neck: [[10.9, 4.3], [10.9, 11.6]], bare: true }
 };
 // where the trunk's outline meets the head, in the head's own points: the cat's neck, from the nape to the throat; a
 // build with its own trunk has none, its back rises on from the crown between the ears and its belly from under the chin
@@ -1278,6 +1301,7 @@ function legJ(c, i, w, feet, lift) {
         C = [P[0] + 3.3 - f[0] * 0.12, P[1] - 0.4 + f[1] * 0.3];
     const up = [A, hind ? knee(A, C, 3.6 * L, 3.5 * L, 1) : knee(A, C, 3 * L, 3.3 * L, -1), C, P];
     const low = hind ? foot === "hare" ? [A, at([19.2, 12.6], [16.6, 12.6], 0), at([22.6, 15.1], [20.6, 15.1], 0), at([16.4, 15.3], [14.4, 15.3], 0)] // the long foot flat under it
+            : S && S.legs === 2 ? [A, at([21.6, 14.2], [20.6, 14.4], 0), at([23.2, 15.2], [22.4, 15.3], 0), at([20.2, 15.5], [19.4, 15.5], 0)] // a bird's folded under its belly, its toes forward
             : [A, at([18.2, 13], [14.2, 12.9], 0), at([21.6, 14.9], [18, 15.1], 0), at([16.6, 15.25], [13.3, 15.25], 0)]
         : hoofed ? [A, at([12, 14.4], [12, 14.2], 0), at([9.2, 15.1], [9, 15], 0), at([12, 15.3], [11.8, 15.3], 0)] // lying and sitting, folded under the chest: the knee forward, the hoof back
         : [A, at([11.8, 14.3], [11.5, 12.4], 0.65), at([8 + feet * 0.7, 14.9], [10, 14], 0.25), at([5.4 + feet, 15.25], [9.6, 15.25], 0)];
@@ -1387,6 +1411,9 @@ Object.assign(tailA, { low: [26, 16, 8, 2, -10], plume: [-58, -92, -122, -105, -
 Object.assign(tailA, { down: [42, 64, 80, 92, 104], sickle: [-56, -94, -128, -156, -176], fold: [66, 100, 146, 176, 186] });
 // hook: a big cat's, hung low off the rump and the end turned up and out
 tailA.hook = [34, 66, 84, 52, -8];
+// train: a firebird's long tail feathers, trailing back and a little down; swim: a fish's, straight back off its body.
+// Both lie so however the body lies or sits (tailP)
+Object.assign(tailA, { train: [12, 18, 24, 30, 36], swim: [0, 0, 2, 4, 4] });
 // wrap: a hung tail (hook, down) sitting: down off the rump to the floor, forward round the feet, the end turned up;
 // not a hoofed beast's hair tail (a unicorn's), which hangs behind the rump and lies on the floor behind
 tailA.wrap = [96, 150, 178, 188, 214];
@@ -1396,7 +1423,7 @@ const bone = { cat: 2.2, bob: 0.95, curl: 1.7 };
 // it takes: down and forward along the floor standing, up behind the back sitting
 function tailP(c, kind, up, swing, flick, room) {
     const mix = (a, b, k) => a + (b - a) * k, T = (c.P || CAT).tail;
-    if (kind === "cat" && T.carry === "plume")
+    if (kind === "cat" && (T.carry === "plume" || T.carry === "train" || T.carry === "swim"))
         up = 1;
     else if ((kind === "cat" && T.flipper) || T.fin) // a seal's lies out behind it; an axolotl's finned tail too, not round its front
         up = Math.max(up, 1 - c.sit);
@@ -1428,10 +1455,10 @@ function tailP(c, kind, up, swing, flick, room) {
 // the back. Each sways on its own beat: walking, a lag of the stride's phase behind the one before; at rest (idle,
 // the breath's clock in radians) slowly, every one out of step with the next
 const fanJ = [0.35, -0.8, 0.55, -0.15, 0.9, -0.5, 0.1, -0.95, 0.6, -0.35, 0.45];
-function fanP(c, k, n, up, swing, flick, phase, gait, idle) {
+function fanP(c, k, n, up, swing, flick, phase, gait, idle, room) {
     const T = (c.P || CAT).tail, m = k - (n - 1) / 2;
     if (!T.vary && !T.lag)
-        return tailP(c, "cat", 1, swing + m * T.spread, flick);
+        return tailP(c, "cat", 1, swing + m * T.spread, flick, room); // on the bar, folded as one tail is (room)
     // drawn from the outside in, the two outermost first, so the middle ones stand in front (and the back ones are
     // darker, CafeCat); slot: where in the sweep it lies, 0 lowest .. 1 arched furthest forward
     const f = (k % 2 ? 1 : -1) * ((n - 1) / 2 - Math.floor(k / 2)), slot = f + (n - 1) / 2, v = n > 1 ? slot / (n - 1) : 0.5;
@@ -1818,6 +1845,8 @@ const noses = { cat: { nose: "M4.2 8.3Q5 8 5.8 8.3Q5.5 9 5 9.2Q4.5 9 4.2 8.3Z", 
     steed: { nose: "M3.8 8.6Q4.5 8.1 5 8.7Q4.4 9.1 3.8 8.6Z", mouth: "M3.6 10.4Q4.4 10.6 5.2 10.4" },
     // a griffin's: an eagle's beak, hooked down well out in front of its face
     hook: { nose: "M6.4 7.6Q5 6.8 3.2 7.1Q0.8 7.5 -0.3 9.5Q-0.7 10.7 -0.1 11.5Q0.3 10.5 1 10.2Q3.4 9.8 5.5 9.8Q6.6 9.2 6.4 7.6Z", mouth: "M5.3 9.75Q3.6 9.6 1 10.2" },
+    // a koi's: full lips at the front of its head, a barbel hung from each corner of the mouth
+    koi: { nose: "M1.6 7.6Q0.6 7.8 0.5 8.6Q0.6 9.4 1.5 9.5Q1.2 10.1 1.1 11.2Q1.5 10.4 1.9 10Q2.1 9.7 2.5 9.4Q2.8 10.2 3.4 10.8Q3.2 10 3.2 9.4Q3 8.6 2.6 8.4Q2.4 7.8 1.6 7.6Z", mouth: "M0.7 8.6Q1.5 8.5 2.3 8.7" },
     // a bird's hooked beak; a horse's two nostrils on the end of its long face; a dragon's flared slits over a long grin
     beak: { nose: "M2.9 7.4Q5 6.7 7 7.5Q6.6 8.6 5.2 9.4Q3.6 10.3 2.4 11.4Q2.3 9.9 2.6 8.7Q2.6 7.9 2.9 7.4Z", mouth: "M3.2 10.4Q4.6 9.8 6.2 8.4" },
     horse: { nose: "M3.3 8.7Q3.8 8 4.4 8.6Q4.1 9.1 3.3 8.7ZM5.7 8.6Q6.3 8 6.8 8.7Q6 9.1 5.7 8.6Z", mouth: "M3.6 10.5Q5.1 11.2 6.6 10.5" },

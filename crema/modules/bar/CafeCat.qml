@@ -932,7 +932,7 @@ Item {
                     cat: root
                     // a fan's tails a little darker the further back they lie, so each stands off the next
                     dim: fan && root.plan.tail.vary ? 0.16 * (1 - index / (root.lk.tail.n - 1)) : 0
-                    line: fan ? M.fanP(root.trunk, index, root.lk.tail.n, root.tailUp, root.tail, root.flick, root.phase, root.gait, 2 * Math.PI * root.breathAt / (root.watching ? 2300 : 4100)) : M.tailP(root.trunk, root.tailKind, root.tailUp, root.tail, root.flick, root.tailRoom)
+                    line: fan ? M.fanP(root.trunk, index, root.lk.tail.n, root.tailUp, root.tail, root.flick, root.phase, root.gait, 2 * Math.PI * root.breathAt / (root.watching ? 2300 : 4100), root.tailRoom) : M.tailP(root.trunk, root.tailKind, root.tailUp, root.tail, root.flick, root.tailRoom)
                 }
             }
             Shape {
@@ -959,7 +959,7 @@ Item {
                 anchors.fill: parent
                 readonly property var at: M.along(root.trunk.t, 0.45)
                 transform: [
-                    Rotation { origin.x: 17; origin.y: 7.5; angle: root.wing + (root.lk.marks.back.some(m => m.fold) ? 38 : -30) * root.sit * (1 - root.stand) }, // a bird's folded wing lies down along the sloped back
+                    Rotation { origin.x: 17; origin.y: 7.5; angle: root.wing + (M.legShows(root.plan, 0) ? (root.lk.marks.back.some(m => m.fold) ? 38 : -30) * root.sit * (1 - root.stand) : 0) }, // a bird's folded wing lies down along the sloped back; on a two-legged build (a firebird's) it lies as drawn however it sits
                     Translate { x: withers.at[0] - 17; y: withers.at[1] - 6.6 }
                 ]
                 Repeater {
