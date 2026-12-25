@@ -3,6 +3,7 @@ package dev.crema.launcher
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 // The Kotlin copy of the cat's per-frame geometry against fixtures written from CatMoves.js (android/tools/export.js):
@@ -151,6 +152,12 @@ class CatGeometryTest {
             same(f.getString("tip"), CatGeometry.tipD(nose.nose, nose.nose, m, 20.0), "$id tip", body)
             same(f.getString("tipMouth"), CatGeometry.tipD(nose.mouth, nose.nose, m, 20.0), "$id tipMouth", body)
             same(f.getString("pupil"), e.pupil, "$id pupil", body)
+            val es = o.getJSONArray("eyeStates") // every eye state; a head in profile (eyes 1) draws its near eye alone, never nothing
+            for (k in 0 until es.length()) { val st = es.getJSONObject(k).getString("st"); val js = es.getJSONObject(k).getJSONObject("out")
+                val kt = CatGeometry.planEyes(CatGeometry.eyeLayers(st, 0.4, 0.0), plan)
+                for ((key, v) in listOf("line" to kt.line, "iris" to kt.iris, "pupil" to kt.pupil, "shine" to kt.shine)) same(js.getString(key), v, "$id eyes $st $key", body)
+                if (plan.eyes == 1) { val xs = listOf(kt.line, kt.iris, kt.pupil, kt.shine).filter { it != CatGeometry.NONE }.flatMap { d -> d.split(Regex("(?=M)")).filter { it.isNotEmpty() }.map { Regex("^M\\s*(-?[\\d.]+)").find(it)!!.groupValues[1].toDouble() } }
+                    assertTrue("$id $st: an eye", xs.isNotEmpty()); assertTrue("$id $st: the near eye only", xs.all { it < 6.2 }) } }
             val pouch = f.getJSONObject("pouch") // cheek pouches swell the skull, its edge and the shade under the cheek
             same(pouch.getString("skull"), CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.skullOf(plan), plan.pouch), m), "$id pouch skull", body)
             same(pouch.getString("rim"), CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.skullRim, plan.pouch), m), "$id pouch rim", body)

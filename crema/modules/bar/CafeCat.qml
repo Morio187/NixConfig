@@ -1087,7 +1087,7 @@ Item {
                 // muzzle: chin and whisker pads
                 Layers {
                     anchors.fill: parent
-                    l: [{ f: root.inner, d: root.faceD(M.muzzle) }]
+                    l: [{ f: root.inner, d: (M.skulls[root.plan.head.skull] || {}).bare ? "M0 0" : root.faceD(M.muzzle) }] // not on a horse's face or a bird's beak
                 }
                 Repeater {
                     model: root.lk.marks.head

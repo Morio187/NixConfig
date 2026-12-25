@@ -232,7 +232,7 @@ for (const s of S.list) {
     assert(Math.min(...moved.map(p => p[0])) > 2.75 + capH.eyeX - capH.eyeGap - 0.3 && Math.min(...moved.map(p => p[1])) < 5.15 + capH.eyeY + 0.3, "glasses sit on the capybara's eyes, set high and apart");
     // a unicorn (and a kirin): a horse high on straight legs, its hooves on the floor; lying on its folded front legs
     const still = { phase: 0, gait: 0, gaitLen: 7, stride: 0, gallop: false, dir: 0, amp: 1 }, un = at("unicorn", 1, 0), cat = M.trunk(1, 0, 0, 0, 0, 1, 1, 0, 0);
-    assert(un.floor - un.b[2][1] > cat.floor - cat.b[2][1] + 1 && M.planOf(S.look("comet-kirin").plan) === M.planOf(S.look("unicorn").plan), "the unicorn stands taller than the cat, the kirin built as it");
+    assert(un.floor - un.b[2][1] > cat.floor - cat.b[2][1] + 1 && JSON.stringify([M.planOf(S.look("comet-kirin").plan).body, M.planOf(S.look("comet-kirin").plan).head]) === JSON.stringify([M.planOf(S.look("unicorn").plan).body, M.planOf(S.look("unicorn").plan).head]), "the unicorn stands taller than the cat, the kirin built as it");
     for (const i of [2, 3]) {
         const j = M.legJ(un, i, still, 0, 0);
         assert(Math.abs(j[3][1] + 0.75 - un.floor) < 0.01 && Math.abs(j[2][0] - j[3][0]) < 1, "the unicorn's hoof on the floor, its wrist or hock over it (" + i + ")");
@@ -247,3 +247,24 @@ for (const s of S.list) {
         && M.legD(gc, 3, M.legJ(gc, 3, still, 0, 0)).paw === M.pawD(M.legJ(gc, 3, still, 0, 0)[3], 0, 1, "paw"), "the griffin's talons in front, paws behind");
 }
 console.log("body plan: the cat's plan draws as before (" + fx.trunk.length + " poses, " + fx.legs.length + " legs, " + fx.tails.length + " tails), " + planned + " looks have a plan, " + rimmed + " fit the bar");
+// a head in profile (head.eyes 1: the unicorn, the kirin, the griffin): every eye state draws the near eye alone, never
+// nothing; a wink of either side shuts that eye; eyes 2 draws as before
+{
+    const states = ["shut", "happy", "open", "wide", "half", "squint", "dizzy", "winkL", "winkR", "slit"];
+    const xs = d => d === "M0 0" ? [] : d.split(/(?=M)/).map(s => +/^M\s*(-?[\d.]+)/.exec(s)[1]);
+    for (const id of ["unicorn", "griffin", "comet-kirin"]) {
+        const H = plan(id).head;
+        assert.strictEqual(H.eyes, 1, id + " has one eye");
+        for (const st of states) {
+            const raw = M.slantEyes(M.eyeLayers(st, 0.4, 0), H.slant);
+            const one = Object.assign({}, H, { eyeK: 1, eye: "", eyeX: 0, eyeY: 0, eyeGap: 0, eyes: 1 });
+            const e = M.planEyes(M.eyeLayers(st, 0.4, 0), one), all = [e.line, e.iris, e.pupil, e.shine].flatMap(xs);
+            assert(all.length > 0, id + " " + st + ": an eye");
+            assert(all.every(x => x < 6.2), id + " " + st + ": the near eye only");
+            if (st === "winkR") assert(e.line !== "M0 0" && e.iris === "M0 0", id + ": a far wink shuts the near eye");
+            if (st === "winkL") assert.strictEqual(e.line, raw.line.split(/(?=M)/)[0], id + ": a near wink shuts it");
+            assert.deepStrictEqual(xs(M.planEyes(M.eyeLayers(st, 0.4, 0), Object.assign({}, H, { eyes: 1 })).line).length, xs(e.line).length);
+        }
+    }
+    for (const st of states) eq(M.planEyes(M.eyeLayers(st, 0.4, 0), M.CAT.head), M.eyeLayers(st, 0.4, 0), "eyes 2 " + st);
+}

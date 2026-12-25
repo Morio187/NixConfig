@@ -120,6 +120,8 @@ for (const id of planned) {
             legs: legs.map((j, i) => ({ j, d: Mx.legD(c, i, j) })), walks, tails: lines.map(l => Object.assign(l, { d: Mx.tailD(l.p, lk.tail.w, P.tail.fluff, l.k >= 0 && P.tail.vary > 0, P.tail) })) });
     }
     const e = Mx.planEyes(Mx.eyeLayers("open", 0.3, 0), P.head);
+    // every eye state on its head (one eye alone on a head in profile, head.eyes 1)
+    out.eyeStates = ["shut", "happy", "open", "wide", "half", "squint", "dizzy", "winkL", "winkR", "slit"].map(st => ({ st, out: Mx.planEyes(Mx.eyeLayers(st, 0.4, 0), P.head) }));
     // its gait (feet and the body's lift over a stride) and a hedgehog's spines
     out.gaitLift = [0, 1, 2, 3, 4, 5].map(k => Mx.gaitLift(P, k * 1.1, 1));
     out.spines = P.coat.spines ? Mx.spinesD(Mx.trunk(...poses.stand, plan), P.coat.spines) : null;

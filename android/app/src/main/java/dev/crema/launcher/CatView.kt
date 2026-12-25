@@ -609,7 +609,7 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double, turn: Double) {
                 fill(CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.skullOf(plan), plan.pouch), plan.muzzle), fr.fur, a) // a plan's own skull, or the cat's
                 if (plan.shape == "" && plan.skull == "") fill(fc(CatGeometry.pouchD(CatGeometry.cheek, plan.pouch)), fr.shade, a) // no shade crescent on a build with its own trunk or head
                 if (plan.skull == "") fill(fc(CatGeometry.brow), fr.light, a) // the light on the cat's round brow
-                fill(fc(CatGeometry.muzzle), fr.inner, a)
+                if (CatGeometry.skulls[plan.skull]?.bare != true) fill(fc(CatGeometry.muzzle), fr.inner, a) // not on a horse's face or a bird's beak
                 marks(fr.marks.optJSONArray("head"), a) { fc(it) }
                 val nose = CatGeometry.noses[plan.nose] ?: CatGeometry.noses.getValue("cat")
                 fill(CatGeometry.tipD(nose.nose, nose.nose, plan.muzzle, turn), color(lk.optString("nose")), a)

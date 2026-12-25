@@ -140,6 +140,8 @@ const ears = {
     none: { L: "M0 0", Li: "M0 0", R: "M0 0", Ri: "M0 0" }, // a bird's, a fish's, a head under a cloth
     horse: { L: "M3 4.6Q2.2 1.8 3.1 -0.8Q4.7 1.3 5.1 3.8Z", Li: "M3.5 3.9Q3.1 2 3.4 0.5Q4.3 1.8 4.5 3.5Z" },
     // a horse's in profile (CatMoves.js skulls horse): two small upright ears on the poll, the far one just behind
+    // a kirin's: small, laid back behind its antlers
+    kirin: { L: "M10.2 2.8Q11.2 1.4 12.8 1Q12.2 2.4 10.8 3.4Z", Li: "M10.7 2.8Q11.4 1.9 12.2 1.5Q11.8 2.3 11 3Z", R: "M10.8 3.4Q12 2.4 13.4 2.4Q12.6 3.4 11.2 3.9Z", Ri: "M11.3 3.4Q12 2.8 12.8 2.7Q12.2 3.3 11.4 3.6Z" },
     pony: { L: "M8.4 2.4Q8.3 1 8.9 0Q9.8 1 9.8 2.2Z", Li: "M8.8 2.2Q8.8 1.2 9 0.7Q9.4 1.3 9.4 2.1Z", R: "M9.9 2.4Q10.1 1 10.8 0.2Q11.4 1.3 11.1 2.8Z", Ri: "M10.3 2.4Q10.4 1.5 10.8 0.9Q11 1.6 10.8 2.5Z" },
     gills: { L: "M2.4 6C0.6 5.4 -0.6 4.4 -0.8 3.2C0.6 3.6 1.6 4.4 2.6 5.2ZM2.6 4.8C1.4 3.4 0.8 2 1 0.8C2.2 1.8 2.8 3 3.2 4.2ZM3.4 4C3 2.4 3 1 3.6 -0.2C4.4 1 4.4 2.6 4.2 3.8Z", Li: "M0 0" }
 };
@@ -403,14 +405,15 @@ const plans = {
     // plumes rising behind it like flames
     phoenix: { size: 0.9, body: { depth: 0.9 }, legs: { len: 1.06, thick: 0.55, paw: 0.95, foot: "talon" }, head: { muzzle: 0.1, nose: "beak", whiskers: 0, eye: "round", eyeK: 0.9 },
         tail: { len: 1.3, fluff: 0.5, spread: 7, vary: 1, lag: 0.7, sweep: 22 } },
-    // a griffin: an eagle's head (CatMoves.js skulls eagle: a heavy brow, hackles down into the chest) with its beak on a
-    // lion's body, an eagle's talons in front, the lion's tasselled tail
-    griffin: { head: { muzzle: 0.1, nose: "hook", whiskers: 0, eye: "round", eyeK: 0.9, skull: "eagle" }, legs: { thick: 1.05, fore: "talon" }, tail: { tuft: 0.8, carry: "hook" } },
+    // a griffin: an eagle's head in profile (CatMoves.js skulls eagle: hackles down into the chest; its one
+    // eye, eyes 1) with its hooked beak on a lion's body, an eagle's talons in front, the lion's tail
+    // ending in a pointed brush
+    griffin: { head: { k: 0.7, muzzle: 0.1, nose: "hook", whiskers: 0, eye: "round", eyeK: 0.8, skull: "eagle", eyes: 1, eyeX: 1.5, eyeY: -1 }, legs: { thick: 1.05, fore: "talon" }, tail: { tuft: 0.9, carry: "hook", brush: 1 } },
     // a dragon: a long reptile snout with flared nostrils, no whiskers, a long tail drawn to a point
     dragon: { body: { depth: 0.95 }, legs: { thick: 0.95 }, head: { muzzle: 0.75, slant: 0.3, nose: "snout", whiskers: 0 }, tail: { len: 1.5, taper: 1 } },
     // a unicorn (and a kirin): a horse (CatMoves.js shapes steed, skulls horse), high on long straight legs with hooves, its
-    // long head held up on its neck, the eyes to the sides; a full tail hung down
-    unicorn: { body: { shape: "steed" }, legs: { len: 1.2, thick: 0.7, paw: 0.95, foot: "hoof" }, head: { muzzle: 0.75, nose: "horse", whiskers: 0, eye: "round", eyeK: 0.75, eyeX: 1.6, eyeY: -2.2, eyeGap: -0.5, skull: "horse" },
+    // long head held up on its neck in profile, one almond eye on its cheek (eyes 1); a tail hung down
+    unicorn: { body: { shape: "steed" }, legs: { len: 1.2, thick: 0.7, paw: 0.95, foot: "hoof" }, head: { muzzle: 0.75, nose: "steed", whiskers: 0, eye: "round", eyeK: 0.75, slant: 0.5, eyes: 1, eyeX: 2.3, eyeY: -1.8, skull: "horse" },
         tail: { len: 0.8, fluff: 0.5, carry: "down" } },
     // a wolf: big, long-legged and deep in the chest, high at the withers, a long muzzle with round amber eyes, the
     // brush hung straight down behind the hocks
@@ -577,6 +580,11 @@ const birdWing = (c, s, p, line) => [
     { s: line, w: 0.25, d: "M14 6.4Q15 6.9 16 6.4Q17 6.8 18 6.3Q19 6.6 20.2 6M14.8 5Q15.8 5.4 16.8 4.9Q17.8 5.2 19 4.8" }];
 // a griffin's: the same wing, grown taller and a little longer from where it joins the shoulder, so it reads at 1x
 const bigWing = (c, s, p, line) => birdWing(c, s, p, line).map(m => Object.assign({}, m, { d: m.d.replace(/(-?\d*\.?\d+) (-?\d*\.?\d+)/g, (_, x, y) => r2(12.6 + (x - 12.6) * 1.35) + " " + r2(8.4 + (y - 8.4) * 1.3)) }));
+// a griffin's face: one brow ridge over its eye sloping down to the beak; its neck: rows of feathers laid down from
+// under the hackles, each row a scalloped edge, widening into a deep chest, the lowest above the floor at rest (a, b their colours, line their edges)
+const EAGLE_BROW = "M9 3.9Q6.6 3.5 4.6 4.5Q3.2 5.3 2.4 6.9Q3.8 5.9 5 5.4Q6.8 4.7 9 4.7Z";
+const feathers = (y0, y1, x0, x1, n) => { let d = `M${x1} ${y0}L${x0} ${y0}L${x0} ${r2(y1 - 0.6)}`; const s = (x1 - x0) / n; for (let i = 0; i < n; i++) d += `Q${r2(x0 + s * (i + 0.5))} ${r2(y1 + 0.7)} ${r2(x0 + s * (i + 1))} ${r2(y1 - 0.6)}`; return d + "Z"; };
+const eagleRuff = (a, b, line) => [{ f: b, s: line, w: 0.2, d: feathers(10, 14.3, 6.6, 11.8, 3) }, { f: a, s: line, w: 0.2, d: feathers(10, 13, 5.6, 12.6, 4) }, { f: b, s: line, w: 0.2, d: feathers(10, 11.7, 5, 13.2, 5) }];
 // a horse's mane (the unicorn's, the kirin's: CatMoves.js shapes steed): locks laid along the crest of its neck from
 // the poll down to the withers, a, b, c from the top edge in, in the head's pixels
 const horseMane = (a, b, c) => [{ f: a, d: "M9.2 0.8Q12.6 1.4 14.6 4Q15.8 5.6 16.8 7.6L15 7.2L15.2 8.4Q13.4 6.8 12.2 5.6Q11 4.4 10.4 3.6Z" },
@@ -601,8 +609,13 @@ function nemes(c, b) {
         top: [{ f: c, s: darker(b, 0.2), w: 0.2, d: "M1.6 5Q1.8 2.2 6.5 1.6Q11.2 2.2 11.4 5Q6.5 3.8 1.6 5Z" }, { s: b, w: 0.4, d: "M2.1 4.1Q6.5 2.9 10.9 4.1M3 3Q6.5 2 10 3" },
             { s: darker(c, 0.25), w: 0.5, d: "M1.6 5Q6.5 3.8 11.4 5" }, { f: b, d: "M6.5 4.4Q5.9 3.6 6.5 2.6Q7.1 3.6 6.5 4.4Z" }] };
 }
-// a kirin's antlers: two, from the brow up and swept back over the small ears clear of them, each with a tine up
-const KIRIN_ANTLERS = "M6.4 2.8Q6.2 0.4 7.2 -1L6.6 -2.8L7.8 -1.6Q9 -2.6 11.8 -2.6Q9.6 -1.8 8.4 -0.8Q7.4 0.4 7.4 2.6ZM7.6 2.6Q7.6 1 8.6 -0.2L8.4 -1.6L9.2 -0.6Q10.4 -1.2 12.6 -1Q10.6 -0.4 9.6 0.4Q8.6 1.4 8.6 2.4Z";
+// a kirin's antlers: two, a gap between them, the near one a beam rising from the brow with two tines forward, the far
+// one swept back from the poll with two tines up (drawn as
+// strokes, round at the ends); its beard: a small point under the chin; its scales: rows of them along the back and flank
+const KIRIN_ANTLERS = "M7 2.8Q6.6 0.8 7.2 -1.6M6.9 1L5.6 0.2M7 -0.4L5.9 -1.3M9.4 2.4Q10 0.6 11.4 -0.6Q12.2 -1.2 13 -1.4M10.2 0.8L10 -0.8M11.6 -0.7L11.8 -2";
+const KIRIN_BEARD = "M2.6 11.2Q2.9 12.8 3.5 14.2Q3.9 12.8 4.8 11.5Z";
+const scaleRow = (y, x0, x1) => { let d = ""; for (let x = x0; x < x1 - 0.1; x += 1.6) d += `M${r2(x)} ${y}Q${r2(x + 0.8)} ${r2(y + 1.1)} ${r2(x + 1.6)} ${y}`; return d; };
+const KIRIN_SCALES = scaleRow(1.4, 3.2, 17.6) + scaleRow(3, 4, 16.8) + scaleRow(4.6, 4.8, 16) + scaleRow(6.2, 5.6, 15.2);
 // horns that read on any coat: on a pale one darker than it, on a dark one paler, edged all round
 const beastHorns = c => { const h = lum(c) > 0.55 ? mix(c, "#6a5038", 0.5) : lighter(c, 0.4), g = gear.horns(h); return { top: [Object.assign({}, g.top[0], { s: darker(h, 0.45), w: 0.3 })].concat(g.top.slice(1)) }; };
 // spooky: a leg that fades to nothing (CatLeg's gradient to a clear colour), a dark round mouth; a skeleton's bones; a mummy's wraps
@@ -649,9 +662,9 @@ const mythic = [
         tail: { w: 2.6, c: "#f08a2a", tip: "#f8d040", n: 3 }, back: birdWing("#e8602a", "#f08a2a", "#f8c040", "#b02a1a"),
         body: [{ f: "#f8c040", o: 0.55, d: "M8.6 12.4Q11 15 15 14.2Q11.4 15.8 9 14.6Z" }], fx: { spark: "ember", glow: "#ffb040" }, moves: ["rises from the ashes", "takes flight", "breathes fire"] }],
     // a white horse with a spiral horn, gold hooves and a mane of three pastel locks falling down its neck
-    ["Unicorn", { fur: "#f6f2fa", shade: "#d8d0e8", inner: "#f8d8e8", nose: "#c8a8c0", paw: "#e8c860", ear: "pony", earIn: "#f8d8e8", stripes: false, plan: "unicorn", tail: { w: 1.9, c: "#c8a0e0", tip: "#a0c8f0" },
+    ["Unicorn", { fur: "#f6f2fa", shade: "#d8d0e8", inner: "#f8d8e8", nose: "#c8a8c0", eye: "#1e1414", iris: "#3a2a24", paw: "#e8c860", ear: "pony", earIn: "#f8d8e8", stripes: false, plan: "unicorn", tail: { w: 1.9, c: "#c8a0e0", tip: "#a0c8f0" },
         behind: horseMane("#f0a0c0", "#a0c8f0", "#c8a0e0"),
-        top: [{ f: "#f0a0c0", d: "M9 1.8Q7.4 2.4 6.8 4.2Q8 3.2 9.6 3Z" }, { f: "#e8c860", s: "#c09838", w: 0.2, d: "M6.6 2.9L5 -2.4L7.9 2.3Z" }, { s: "#c09838", w: 0.3, d: "M6.4 1.4L7.6 1M5.9 -0.1L6.9 -0.4M5.5 -1.3L6.1 -1.5" }], fx: { spark: "sparkle" }, moves: ["horn sparkle", "rainbow sneeze"] }],
+        top: [{ f: "#f0a0c0", d: "M9 1.8Q7.6 2.2 7 3.4Q8.2 2.8 9.6 2.8Z" }, { f: "#e8c860", s: "#c09838", w: 0.2, d: "M6.6 2.9L5 -2.4L7.9 2.3Z" }, { s: "#c09838", w: 0.15, d: "M6.4 1.75L7.15 1.4M5.95 0.3L6.45 0.05M5.5 -0.9L5.75 -1.05" }], fx: { spark: "sparkle" }, moves: ["horn sparkle", "rainbow sneeze"] }],
     ["Rainbow", { fur: "#e06a8a", stripes: false, fx: { hue: true, spark: "sparkle" }, moves: ["rainbow sneeze"] }],
     ["Golden", { fur: "#e8b830", shade: "#b8861c", inner: "#f8e090", iris: "#fff2b0", fx: { glow: "#ffe9a0", spark: "sparkle" }, moves: ["shines"] }, 1],
     ["Void", { fur: "#0c0a14", shade: "#1c1830", inner: "#2a2040", eye: "#b070ff", nose: "#b070ff", iris: "#b070ff", stripes: false, fx: { glitch: true, glow: "#5a2aa0" }, moves: ["glitches out", "opens a portal"] }, 0.1]
@@ -905,7 +918,7 @@ tenCoats.forEach(([n, c]) => add("uncommon", n + " blaze", merge({ fur: c }, pat
 ].forEach(([n, s, w]) => add("legendary", n, s, w));
 // mythic
 [["Griffin", { fur: "#c8a060", shade: "#8a6a3a", inner: "#f2e6cc", iris: "#f2c14e", stripes: false, ear: "none", plan: "griffin", tail: { tip: "#5a3a20" },
-    back: bigWing("#f2ece0", "#d8c8a8", "#8a6a3a", "#a89878"), head: [{ f: "#f2ece0", d: "M1 9.6C1 5.6 4 3.6 8 4.4C6 5.6 5.4 7.6 6 9.8Z" }], nose: "#d8a030", fx: { spark: "feather" }, moves: ["takes flight", "roar"] }],
+    back: bigWing("#f2ece0", "#d8c8a8", "#8a6a3a", "#a89878"), eye: "#1e1414", iris: "#f2c14e", head: [{ f: "#8a6a3a", d: EAGLE_BROW }], behind: eagleRuff("#f2ece0", "#e0d0b0", "#a89878"), nose: "#d8a030", fx: { spark: "feather" }, moves: ["takes flight", "roar"] }],
  ["Sphinx", merge(nemes("#e8b830", "#2e4a7a"), { fur: "#e8c8b0", shade: "#c8a088", inner: "#f0c0b0", stripes: false, iris: "#4a9ad0", fx: { glow: "#f2d27a", spark: "sparkle" }, moves: ["shines", "casts a spell"] })],
  ["Crystal", { fur: "#cfe8f4", shade: "#9ac8e0", inner: "#f0faff", eye: "#3a6a8a", stripes: false, body: [{ s: "#ffffff", w: 0.3, d: "M11 7L14 11L18 6.6L21 11.6L24 8M14 11L16 15M21 11.6L20 15.4" }],
     head: [{ s: "#ffffff", w: 0.25, d: "M3 3.6L5 6M10 3.6L8 6M6.5 2.6V4.4" }], fx: { alpha: 0.82, glow: "#bfefff", spark: "sparkle" }, moves: ["shines"] }],
@@ -1152,10 +1165,14 @@ const beasts = [
     ["dragon", c => merge(beastHorns(c), { plan: "dragon", ear: "frill", stripes: false, back: batWing(darker(c, 0.2), darker(c, 0.45)), tail: { w: 3.6 }, moves: ["breathes fire"] })],
     ["phoenix", c => ({ plan: "phoenix", ear: "crest", stripes: false, nose: "#f0b030", paw: "#e8a030", tail: { w: 2.6, c: lighter(c, 0.2), tip: "#f8d040", n: 3 },
         back: birdWing(lighter(c, 0.1), lighter(c, 0.25), "#f8c040", darker(c, 0.3)), fx: { spark: "ember", float: true }, moves: ["rises from the ashes"] })],
-    ["griffin", c => ({ plan: "griffin", ear: "none", nose: "#d8a030", back: bigWing(lighter(c, 0.45), lighter(c, 0.25), darker(c, 0.25), darker(c, 0.2)), moves: ["takes flight"] })],
-    // a kirin: a horse's head and neck (the unicorn's plan), a mane, two antlers swept back from the brow over small ears
+    ["griffin", c => ({ plan: "griffin", ear: "none", nose: "#d8a030", shade: darker(c, 0.34), eye: "#1e1414", iris: "#f2c14e", head: [{ f: darker(c, 0.3), d: EAGLE_BROW }], behind: eagleRuff(lighter(c, 0.45), lighter(c, 0.3), darker(c, 0.25)),
+        back: bigWing(lighter(c, 0.45), lighter(c, 0.25), darker(c, 0.25), darker(c, 0.2)), moves: ["takes flight"] })],
+    // a kirin: a horse's head and neck (the unicorn's plan), a mane, two branched antlers swept back from the brow over
+    // small laid-back ears, a small beard, scales along its back and flank, an ox's tail with a pointed brush
     ["kirin", c => { const h = lum(c) > 0.55 ? mix(c, "#6a5038", 0.5) : lighter(c, 0.4), m = darker(c, 0.3);
-        return { plan: "unicorn", ear: "pony", stripes: false, tail: { w: 1.9 }, behind: horseMane(m, m, darker(c, 0.2)), top: [{ f: h, s: darker(h, 0.45), w: 0.25, d: KIRIN_ANTLERS }], fx: { glow: lighter(c, 0.45) }, moves: ["horn sparkle"] }; }],
+        return { plan: "unicorn", planOver: { tail: { tuft: 1.1, brush: 1, fluff: 0, len: 0.9 } }, ear: "kirin", stripes: false, eye: "#1e1414", iris: "#3a2a24", tail: { w: 1.6, tip: m }, behind: horseMane(m, m, darker(c, 0.2)),
+            top: [{ s: darker(h, 0.45), w: 0.85, d: KIRIN_ANTLERS }, { s: h, w: 0.5, d: KIRIN_ANTLERS }], head: [{ f: m, d: KIRIN_BEARD }], body: [coat({ s: darker(c, 0.22), w: 0.28, d: KIRIN_SCALES })],
+            fx: { glow: lighter(c, 0.45) }, moves: ["horn sparkle"] }; }],
     ["wyrm", c => merge(pat.ticked(darker(c, 0.3)), { tail: { w: 4.6 }, moves: ["opens a portal"] })]
 ];
 const gearName = { beanie: "beanie", scarf: "scarf", bowtie: "bow tie", beret: "beret", cap: "cap", tophat: "top hat", tie: "tie", headband: "headband", bell: "bell", ribbon: "ribbon",
@@ -2303,7 +2320,10 @@ const slots = [{ id: "head", name: "Head" }, { id: "face", name: "Face" }, { id:
 // a look with its accessories on ({ head: { id, c }, ... }), and the moves they teach; neck first so a hat
 // sits over the glasses, and the paw's last so what it holds is in front
 function dress(lk, wearing) {
-    const on = ["back", "neck", "face", "head", "paw"].map(k => wearing && wearing[k]).filter(w => w && accById[w.id]);
+    // a head in profile (a plan's head.eyes 1: a unicorn's, a kirin's, a griffin's) wears nothing over its eyes: glasses,
+    // shades and a monocle are drawn for two eyes face on
+    const one = lk.plan && lk.plan.head && lk.plan.head.eyes === 1;
+    const on = ["back", "neck", "face", "head", "paw"].filter(k => !(one && k === "face")).map(k => wearing && wearing[k]).filter(w => w && accById[w.id]);
     if (!on.length)
         return lk;
     const g = on.map(w => {

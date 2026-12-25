@@ -1015,7 +1015,7 @@ const n2 = x => Math.round(x * 100) / 100;
 // on its toes), plant (a bear's: heel and sole flat on the floor) or hare (a rabbit's long hind foot); head.eyeK: eye size,
 // head.eye: cat (a slit pupil) or round, head.drop: the head carried lower, on a shorter neck (a rabbit's, a hedgehog's); gait: walk (the cat's), amble (a bear's: each side's pair close together, low
 // steps, a roll) or hop (front pair then hind pair together, the body bounding); coat.spines: a hedgehog's spine coat;
-// tail.tuft: a lion's tassel at the end, taper: an otter's thick pointed tail, fin: an axolotl's membrane (tailD);
+// tail.brush: its tuft drawn out to a point (a griffin's, a kirin's), not a ball; tail.tuft: a lion's tassel at the end, taper: an otter's thick pointed tail, fin: an axolotl's membrane (tailD);
 // tail.carry hook: a big cat's, low with the end turned up; tail.sweep: a varied fan turned back by so many degrees
 // legs.foot hoof (a horse's) or talon (a bird's: three clawed toes forward, one back); head.nose beak, horse, snout (a dragon's)
 // body.rear: sitting, the chest held up that much higher (a rabbit sat up tall); legs.foot flipper: a seal's, a paddle
@@ -1023,9 +1023,9 @@ const n2 = x => Math.round(x * 100) / 100;
 // tail.carry plume: a squirrel's, up over the back however it lies or sits; head.eyeX, eyeY: the eyes set further back and up (a capybara's)
 // body.shape: a build's own trunk (shapes), in place of the cat's; head.pouch: cheek pouches, the skull's outline swollen at the jaw (pouchD);
 // head.whiskerLen: shorter whiskers (whiskersD); head.skull: its own head (skulls), in place of the cat's round one;
-// head.eyeGap: the eyes set that much further apart, out to the sides; legs.fore: the front legs' own foot, if not legs.foot (a griffin's talons)
-const CAT = { size: 1, body: { depth: 1, hump: 0, back: 0, rear: 0, shape: "" }, legs: { len: 1, thick: 1, paw: 1, foot: "paw", fore: "" }, head: { k: 0.8, muzzle: 0, slant: 0, nose: "cat", whiskers: 1, eyeK: 1, eye: "cat", drop: 0, eyeX: 0, eyeY: 0, pouch: 0, whiskerLen: 1, skull: "", eyeGap: 0 },
-    ear: { scale: 1 }, tail: { len: 1, fluff: 0, carry: "cat", spread: 11, vary: 0, lag: 0, tuft: 0, taper: 0, fin: 0, sweep: 0, flipper: 0 }, gait: "walk", coat: { spines: 0 } };
+// head.eyeGap: the eyes set that much further apart, out to the sides; head.eyes 1: a head in profile, its near eye only (planEyes); legs.fore: the front legs' own foot, if not legs.foot (a griffin's talons)
+const CAT = { size: 1, body: { depth: 1, hump: 0, back: 0, rear: 0, shape: "" }, legs: { len: 1, thick: 1, paw: 1, foot: "paw", fore: "" }, head: { k: 0.8, muzzle: 0, slant: 0, nose: "cat", whiskers: 1, eyeK: 1, eye: "cat", drop: 0, eyeX: 0, eyeY: 0, pouch: 0, whiskerLen: 1, skull: "", eyeGap: 0, eyes: 2 },
+    ear: { scale: 1 }, tail: { len: 1, fluff: 0, carry: "cat", spread: 11, vary: 0, lag: 0, tuft: 0, taper: 0, fin: 0, sweep: 0, flipper: 0, brush: 0 }, gait: "walk", coat: { spines: 0 } };
 const plans = {};
 // a look's plan (only what differs from the cat) filled in from CAT; the same few plans are asked for every frame
 const filled = new Set();
@@ -1092,7 +1092,8 @@ const shapes = {
 
 // a plan's own head (head.skull), drawn as the cat's is (snoutD carries its lower front forward into the muzzle): d, its
 // outline; rim, its face's edge (faceRim); neck, where the trunk's outline meets it (neckOf); hat, how far a hat
-// sits on it (eyesOn): forward and up, so its brim is over the snout and the eyes show under it. Ears, eyes, nose, marks
+// sits on it (eyesOn): forward and up, so its brim is over the snout and the eyes show under it; bare: no pale muzzle
+// patch on it (a horse's face, a bird's beak). Ears, eyes, nose, marks
 // and what it wears hang on it as on the cat's, the crown kept near the cat's (y 3) so a hat sits on it
 const skulls = {
     // a capybara's: a long deep block, flat on top from the brow back into its back, its front square and blunt
@@ -1106,12 +1107,12 @@ const skulls = {
         rim: "M2.6 10.8C1.8 10 1.6 8.4 1.8 7C2 4.6 4.2 3 7 3", neck: [[10.2, 4.1], [4.6, 12.2]] },
     // a horse's, in profile: a long wedge angled down from the poll (its ears small on top of it) to a blunt muzzle (snoutD
     // draws it out), the jaw round under a deep cheek and a notch at the throat where the neck goes up behind it
-    horse: { d: "M9.4 1.6C10.6 1.6 11.3 2.4 11.2 3.6C11.1 4.8 10.9 6 10.6 7.2L10.2 7.6C10 8.6 9.2 10 8.2 10.6C7.2 11.2 6 11.3 5.6 11.2C4.6 11.3 3.8 11.4 3.2 11.4C2.4 11.4 1.9 10.9 1.9 10.2L1.9 8.8C2.1 7.6 2.7 6.4 3.4 5.6C4.6 4.2 6.2 3 7.4 2.2C8 1.8 8.7 1.6 9.4 1.6Z",
-        rim: "M3.2 11.4C2.4 11.4 1.9 10.9 1.9 10.2L1.9 8.8C2.1 7.6 2.7 6.4 3.4 5.6C4.6 4.2 6.2 3 7.4 2.2", neck: [[10.8, 3.2], [10.4, 7.6]] },
+    horse: { d: "M9.4 1.6C10.6 1.6 11.3 2.4 11.2 3.6C11.1 4.8 10.9 6 10.6 7.2L10.2 7.6C10.2 8.8 9.6 10.4 8.4 11.2C7.4 11.8 6.2 11.9 5.6 11.8C4.6 11.8 3.8 11.8 3.2 11.7C2.3 11.6 1.6 11 1.6 10.2L1.6 8.8C1.8 7.6 2.5 6.4 3.3 5.6C4.6 4.2 6.2 3 7.4 2.2C8 1.8 8.7 1.6 9.4 1.6Z",
+        rim: "M3.2 11.7C2.3 11.6 1.6 11 1.6 10.2L1.6 8.8C1.8 7.6 2.5 6.4 3.3 5.6C4.6 4.2 6.2 3 7.4 2.2", neck: [[10.8, 3.2], [10.4, 7.6]], bare: true },
     // an eagle's (a griffin's): a round crown, and behind, its hackles, a ruff of pointed feathers laid back down the
     // nape that runs on into the neck and over the chest
     eagle: { d: "M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z",
-        rim: "M5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9", neck: [[10.8, 4.4], [8.6, 12.4]] }
+        rim: "M5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9", neck: [[10.8, 4.4], [8.6, 12.4]], bare: true }
 };
 // where the trunk's outline meets the head, in the head's own points: the cat's neck, from the nape to the throat; a
 // build with its own trunk has none, its back rises on from the crown between the ears and its belly from under the chin
@@ -1389,7 +1390,7 @@ tailA.hook = [34, 66, 84, 52, -8];
 // wrap: a hung tail (hook, down) sitting: down off the rump to the floor, forward round the feet, the end turned up;
 // not a hoofed beast's hair tail (a unicorn's), which hangs behind the rump and lies on the floor behind
 tailA.wrap = [96, 150, 178, 188, 214];
-const wraps = P => (P.tail.carry === "hook" || P.tail.carry === "down") && P.legs.foot !== "hoof";
+const wraps = P => (P.tail.carry === "hook" || P.tail.carry === "down") && P.legs.foot !== "hoof" && !P.tail.brush; // a brush lies out behind, round the haunch
 const bone = { cat: 2.2, bob: 0.95, curl: 1.7 };
 // room (on the bar, a plan's tail): the x it may not reach past (the clock); a tail that would is folded, as little as
 // it takes: down and forward along the floor standing, up behind the back sitting
@@ -1480,7 +1481,10 @@ function tailD(p, w, fluff, soft, T) {
         const u = i / n, cat = w * (0.4 - 0.12 * u + 0.04 * Math.sin(Math.PI * u));
         m.push(along(p, u));
         r.push(soft ? w * (0.14 + 0.5 * Math.sin(Math.PI * Math.pow(u, 1.5))) * Math.pow(1 - Math.pow(u, 6), 0.6) : f ? cat + (w * (0.26 + 0.36 * Math.sin(Math.PI * Math.pow(u, 1.25))) * (1 - 0.62 * Math.pow(u, 3)) - cat) * f : cat);
-        if (tuft)
+        if (tuft && T.brush) { // a pointed brush: the tail thins away into it, full a little past its root, drawn to a point
+            const k = unit((u - 0.7) / 0.3);
+            r[i] = Math.max(r[i] * (1 - k), w * 0.62 * tuft * Math.sin(Math.PI * Math.pow(k, 0.6)));
+        } else if (tuft)
             r[i] = Math.max(r[i], w * 0.62 * tuft * Math.sqrt(Math.max(0, 1 - Math.pow((u - 0.88) / 0.15, 2))));
         if (taper)
             r[i] += (w * (0.55 * Math.pow(1 - u, 1.1) + 0.05) - r[i]) * taper;
@@ -1810,6 +1814,8 @@ const noses = { cat: { nose: "M4.2 8.3Q5 8 5.8 8.3Q5.5 9 5 9.2Q4.5 9 4.2 8.3Z", 
     capy: { nose: "M3 8.2Q5 7.7 7 8.2Q7.1 8.8 6.2 9Q5 9.15 3.8 9Q2.9 8.8 3 8.2Z", mouth: "M5 9.1V9.9M4.2 10.2H5.8" },
     // an axolotl's: no nose to speak of, a wide smile
     smile: { nose: "M4.3 8.6Q4.5 8.4 4.7 8.6Q4.5 8.8 4.3 8.6ZM5.5 8.6Q5.7 8.4 5.9 8.6Q5.7 8.8 5.5 8.6Z", mouth: "M3.8 10.38Q5.74 10.86 7.74 10.02" },
+    // a horse's in profile (a unicorn's, a kirin's): one nostril on the end of its muzzle over a short mouth
+    steed: { nose: "M3.8 8.6Q4.5 8.1 5 8.7Q4.4 9.1 3.8 8.6Z", mouth: "M3.6 10.4Q4.4 10.6 5.2 10.4" },
     // a griffin's: an eagle's beak, hooked down well out in front of its face
     hook: { nose: "M6.4 7.6Q5 6.8 3.2 7.1Q0.8 7.5 -0.3 9.5Q-0.7 10.7 -0.1 11.5Q0.3 10.5 1 10.2Q3.4 9.8 5.5 9.8Q6.6 9.2 6.4 7.6Z", mouth: "M5.3 9.75Q3.6 9.6 1 10.2" },
     // a bird's hooked beak; a horse's two nostrils on the end of its long face; a dragon's flared slits over a long grin
@@ -1843,6 +1849,12 @@ function slantEyes(e, k) {
 // and by a plan's head: slanted, each eye scaled about its own middle (eyeK), a round pupil for a round eye
 function planEyes(e, H) {
     e = slantEyes(e, H.slant);
+    if (H.eyes === 1) { // a head in profile: only the near eye, every piece of the far one dropped (each starts right of x 6.2)
+        const near = d => (d.match(/M[^M]*/g) || []).filter(s => parseFloat(s.slice(1)) < 6.2).join("") || none;
+        const one = { line: near(e.line), iris: near(e.iris), pupil: near(e.pupil), shine: near(e.shine) };
+        // a wink of the far eye closes the near one: a wink that shows nothing would look missed
+        e = e.line !== none && one.line === none && one.iris !== none ? { line: slantD("M3.4 6.6Q4.3 7.5 5.2 6.6", H.slant), iris: none, pupil: none, shine: none } : one;
+    }
     if (H.eyeK === 1 && H.eye !== "round" && !H.eyeX && !H.eyeY && !H.eyeGap)
         return e;
     const f = (d, rx, ry) => d === none ? d : mapD(d, p => { const cx = p[0] < 6.2 ? 4.3 : 8.1; return [cx + (p[0] - cx) * H.eyeK * rx + H.eyeX + (cx < 6.2 ? -H.eyeGap : H.eyeGap), 6.6 + (p[1] - 6.6) * H.eyeK * ry + H.eyeY]; });
