@@ -7,6 +7,7 @@ For every theme's first pick in ~/.config/crema/theme-walls.json:
   web   -> <theme>.jpg from the workshop preview
 The phone adds slow drift to stills and applies the look's colour grade itself.
 Output: ~/.cache/crema/phone-walls/ plus manifest.json {theme: {id, kind, jpg, mp4?, sha256}}.
+A theme whose entry has kind "user" (the user's own picture, no id, no mp4) is left alone.
 Workshop art is third-party: this cache is never committed.
 
 Usage: phone-walls.py [theme ...]   (no args = all themes; existing files are kept unless --force)
@@ -100,8 +101,8 @@ def main(argv):
     xvfb, display = None, ":97"
     try:
         for theme, ids in walls.items():
-            if want and theme not in want or not ids:
-                continue
+            if want and theme not in want or not ids or manifest.get(theme, {}).get("kind") == "user":
+                continue  # a "user" entry is the user's own picture, placed by hand: never replaced, not even with --force
             wid = ids[0]
             d = os.path.join(WS, wid)
             proj = json.load(open(d + "/project.json"))
