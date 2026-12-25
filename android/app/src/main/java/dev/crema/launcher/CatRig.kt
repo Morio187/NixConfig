@@ -17,6 +17,8 @@ import org.json.JSONObject
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.PI
+import kotlin.math.cos
 
 // The cat's rig and the step player, as CafeCat.qml runs them: each step sets rig parts that ease to their targets
 // over d ms (ears and tail trail the body), then holds h ms. Numbers animate; eyes, props and flags snap.
@@ -185,4 +187,21 @@ internal object Twinkle {
     fun opacity(t: Float) = if (t < HOLD) curve.transform(min(1f, t / NORMAL)) else 1 - exit.transform(min(1f, (t - HOLD) / SLOW))
     fun scale(t: Float) = 0.2f + 0.35f * over.transform(min(1f, t / SLOW))
     fun dy(t: Float, falls: Boolean) = if (t < HOLD) 0f else (if (falls) 2f else -2f) * curve.transform(min(1f, (t - HOLD) / SLOW))
+}
+
+// asleep it breathes (CafeCat.qml's breath timer), stepped every 66 ms: in 1500, out 1900, rest 700. Two clocks: `at`,
+// the sway clock a fan's tails follow (idle = 2π·at/4100), never set back, so the tails never jump when a move starts
+// or ends; and the breath's own, which starts again from an empty breath. A move eases the breath out over 200 ms.
+internal class Breath {
+    var breath = 0f; private set
+    var at = 0f; private set
+    private var t = 0L
+    fun step(asleep: Boolean) {
+        if (!asleep) { t = 0; breath = max(0f, breath - STEP / 200f); return }
+        t = (t + STEP) % 4100
+        at = ((at.toLong() + STEP) % 4100).toFloat()
+        val b = (if (t < 1500) (1 - cos(PI * t / 1500)) / 2 else if (t < 3400) (1 + cos(PI * (t - 1500) / 1900)) / 2 else 0.0).toFloat()
+        breath = if (breath > b) max(b, breath - STEP / 200f) else b // back asleep mid-ease: the old breath eases into the new one
+    }
+    companion object { const val STEP = 66L }
 }
