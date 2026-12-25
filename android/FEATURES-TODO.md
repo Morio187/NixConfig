@@ -98,7 +98,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] Translator, dictation, photo search, clipboard (only what Android lets a launcher read), emoji
 - [ ] House blends (the shelf above the list) and pastry case (sort by kind): built, not yet tested on the emulator
 - [ ] Taste spoon (needs the files search first, section 4)
-- [ ] Past tickets: "history" in the search opens Android's own notification history: built, not yet tested on the emulator
+- [x] Past tickets: "history" in the search opens Android's own notification history: tested on the emulator, not yet on the Pixel
 - [ ] Ask the barista, only through a service the user has chosen
 
 ## 7. crema: cat and its place
