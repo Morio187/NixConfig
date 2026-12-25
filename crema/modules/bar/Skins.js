@@ -603,12 +603,13 @@ const CRESTS = [[7.4, 3.6, 15.4, -3.4, 2.2, 1.2], [9.2, 4.2, 17.6, -0.4, 2, 1], 
 const CREST = CRESTS.map(q => plume(...q)); // one mark each: they cross
 const CREST_IN = CRESTS.map(([x0, y0, x1, y1, w, b]) => plume(x0 + (x1 - x0) * 0.3, y0 + (y1 - y0) * 0.3, x0 + (x1 - x0) * 0.85, y0 + (y1 - y0) * 0.85, w * 0.4, b * 0.5));
 // a koi's fins: its dorsal fin, a clear front edge and then long and low along the back, its rays (on the body, uv: x along it,
-// 0 the neck .. 20 the rump, y below 0 above the back); its pectoral fin, a paddle laid back and down from behind the gill (head pixels)
+// 0 the neck .. 20 the rump, y below 0 above the back); its pectoral fin, a paddle folded back against its belly from behind the
+// gill (uv too: it follows the body as it tilts, and lying it stays on the floor)
 const KOI_DORSAL = "M5 0.6L5.6 -2.2Q6.4 -2 8 -1.6Q11.6 -1 15 -0.5Q16.6 -0.2 17.6 0.6Z";
 const KOI_RAYS = "M5.9 0.3L6.2 -1.8M7.6 0.3L7.9 -1.4M9.4 0.3L9.7 -1.1M11.2 0.3L11.5 -0.8M13 0.3L13.3 -0.6M14.8 0.3L15.1 -0.4";
-const KOI_PECTORAL = "M10.2 10Q12.2 10.4 13.6 12Q14.2 12.9 13.9 13.6Q12.4 13.1 11.3 12.1Q10.4 11.2 10.2 10Z";
+const KOI_PECTORAL = "M0.6 6.2Q3 6.6 5.2 8.8Q6.2 10 5.8 10.5Q3.6 10.3 2.2 9Q0.9 7.8 0.6 6.2Z";
 // the edge of its gill cover, a soft curve on the front of the body (head pixels)
-const KOI_GILL = "M8.4 4.6Q10.4 7.6 8.6 10.8";
+const KOI_GILL = "M8.7 5.4Q10.4 7.9 8.6 10.8";
 // a griffin's: the same wing, grown taller and a little longer from where it joins the shoulder, so it reads at 1x
 const bigWing = (c, s, p, line) => birdWing(c, s, p, line).map(m => Object.assign({}, m, { d: m.d.replace(/(-?\d*\.?\d+) (-?\d*\.?\d+)/g, (_, x, y) => r2(12.6 + (x - 12.6) * 1.35) + " " + r2(8.4 + (y - 8.4) * 1.3)) }));
 // a griffin's face: one brow ridge over its eye sloping down to the beak (its ruffled nape is the eagle skull's hackles)
@@ -1089,10 +1090,10 @@ const H = [
         mythics: [["Golden dragon", { fur: "#e8b830", shade: "#b8861c", inner: "#fff2b0", iris: "#b8282a", tail: { ring: "#b8861c" },
                 plan: "dragon", stripes: false, back: batWing("#d8a020", "#8a6010"), body: [{ f: "#b8282a", d: "M12 6.4L13 4.8L14 6.2L15 4.6L16 6L17 4.6L18 6.2L19 5L20 6.6Z" }],
                 top: [{ f: "#f2efe8", d: "M3.4 3.6L2.4 0.2L4.6 2.8ZM9.2 2.8L11 -0.4L10.8 3.2Z" }], fx: { glow: "#ffd060" }, moves: ["breathes fire", "takes flight"] }],
-            // a koi (plans koi): its dorsal fin along its back (laid on the body, uv), a pectoral fin behind its gills
+            // a koi (plans koi): its dorsal fin along its back (laid on the body, uv), a pectoral fin folded back against its belly
             ["Koi spirit", { fur: "#f2efe8", ear: "none", stripes: false, plan: "koi", nose: "#f2c6b0", tail: { c: "#f2efe8", w: 1.2 }, body: [{ f: "#e8802a", d: ell(14, 8, 2, 1.4) + ell(21, 10, 2.4, 1.6) },
-                { f: "#f2efe8", s: "#cbbfb0", w: 0.25, o: 0.8, uv: true, d: KOI_DORSAL }, { s: "#d8cdc0", w: 0.15, uv: true, d: KOI_RAYS }],
-                behind: [{ f: "#f2efe8", s: "#cbbfb0", w: 0.25, o: 0.85, d: KOI_PECTORAL }], head: [{ f: "#e8802a", d: ell(9.4, 6, 1.6, 1.1) }, { s: "#ddd2c4", w: 0.35, d: KOI_GILL }],
+                { f: "#f2efe8", s: "#cbbfb0", w: 0.25, o: 0.8, uv: true, d: KOI_DORSAL }, { s: "#d8cdc0", w: 0.15, uv: true, d: KOI_RAYS },
+                { f: "#f2efe8", s: "#cbbfb0", w: 0.25, o: 0.85, uv: true, d: KOI_PECTORAL }], head: [{ f: "#e8802a", d: ell(9.4, 6, 1.6, 1.1) }, { s: "#ddd2c4", w: 0.35, d: KOI_GILL }],
                 fx: { float: true, alpha: 0.9, spark: "bubble", glow: "#ffc080" }, moves: ["blows bubbles", "floats off"] }]] },
     { id: "midsummer", name: "Midsummer", c: "#6a9a4a", at: y => md(y, "06-21"), from: -3, to: 3, charm: "flower", spark: "firefly", move: "petal shower",
         pal: [["Meadow", "#9ab060", "#f2efe8"], ["Birch", "#ece6da", "#2a2420"], ["Wild strawberry", "#d8505a", "#6a9a4a"], ["Elderberry", "#4a2a4a", "#e8e0c0"], ["Sunlit", "#f2c860", "#e8802a"], ["Lakeside", "#6a9ab0", "#f2efe8"],

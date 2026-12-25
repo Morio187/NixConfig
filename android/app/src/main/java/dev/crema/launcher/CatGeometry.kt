@@ -187,11 +187,11 @@ object CatGeometry {
             pts(14.6, 5.8, 17.0, 4.8, 19.8, 5.4, 22.6, 6.8, 25.4, 8.6, 27.6, 10.6), pts(14.2, 9.4, 15.2, 12.0, 17.8, 14.6, 21.2, 15.6, 24.6, 15.0, 27.4, 12.2),
             pts(10.4, 2.6, 9.4, -1.6, 9.6, -1.0), null, shins = true, hip = pt(21.4, 8.6), crest = -0.7, legs = 2),
         // a koi: a fish's long deep-bellied body drawn in to the root of its tail fin, no legs; standing it hovers, lying it rests
-        // on the bottom, sitting it rises nose up
+        // on the bottom, sitting it rises a little nose up
         "koi" to Shape(pts(11.6, 8.9, 13.8, 7.7, 17.2, 7.5, 20.8, 8.5, 24.2, 10.1, 27.2, 11.3), pts(11.4, 15.1, 13.8, 15.9, 17.2, 15.9, 20.8, 14.9, 24.2, 13.5, 27.2, 12.7),
             pts(11.6, 6.0, 13.8, 4.8, 17.2, 4.6, 20.8, 5.6, 24.2, 7.2, 27.2, 8.4), pts(11.4, 12.2, 13.8, 13.0, 17.2, 13.0, 20.8, 12.0, 24.2, 10.6, 27.2, 9.8),
-            pts(12.6, 5.9, 15.0, 5.2, 18.4, 5.7, 21.7, 7.5, 24.7, 9.7, 27.4, 11.5), pts(11.1, 12.0, 13.3, 13.3, 16.6, 14.0, 20.3, 13.7, 24.0, 13.1, 27.1, 12.9),
-            pts(2.7, 5.1, 2.7, 2.2, 3.7, 0.8), null, legs = 0))
+            pts(11.9, 6.8, 14.2, 5.8, 17.6, 5.9, 21.1, 7.2, 24.4, 9.0, 27.3, 10.4), pts(11.3, 13.0, 13.6, 14.0, 17.0, 14.2, 20.6, 13.5, 24.1, 12.4, 27.2, 11.8),
+            pts(2.7, 5.1, 2.7, 2.2, 2.9, 2.6), null, legs = 0))
     // a build with its own trunk whose legs show below it (CatMoves.js shapes shins)
     fun shins(p: Plan) = shapes[p.shape]?.shins == true
     // a hoofed build (CatMoves.js shapes hoofed): all four of its legs show

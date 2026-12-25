@@ -1103,11 +1103,11 @@ const shapes = {
         sitT: [[14.6, 5.8], [17, 4.8], [19.8, 5.4], [22.6, 6.8], [25.4, 8.6], [27.6, 10.6]], sitB: [[14.2, 9.4], [15.2, 12], [17.8, 14.6], [21.2, 15.6], [24.6, 15], [27.4, 12.2]],
         head: [[10.4, 2.6], [9.4, -1.6], [9.6, -1]], hip: [21.4, 8.6], shins: true, legs: 2, crest: -0.7 },
     // a koi: a fish's long deep-bellied body drawn in to a narrow root for its tail fin, no legs (legs 0). Standing it
-    // hovers clear of the floor, swimming; lying, it rests on the bottom; sitting, it rises nose up
+    // hovers clear of the floor, swimming; lying, it rests on the bottom; sitting, it rises a little nose up (4.5°: the head, which doesn't turn, still meets the back)
     koi: { lieT: [[11.6, 8.9], [13.8, 7.7], [17.2, 7.5], [20.8, 8.5], [24.2, 10.1], [27.2, 11.3]], lieB: [[11.4, 15.1], [13.8, 15.9], [17.2, 15.9], [20.8, 14.9], [24.2, 13.5], [27.2, 12.7]],
         upT: [[11.6, 6], [13.8, 4.8], [17.2, 4.6], [20.8, 5.6], [24.2, 7.2], [27.2, 8.4]], upB: [[11.4, 12.2], [13.8, 13], [17.2, 13], [20.8, 12], [24.2, 10.6], [27.2, 9.8]],
-        sitT: [[12.6, 5.9], [15, 5.2], [18.4, 5.7], [21.7, 7.5], [24.7, 9.7], [27.4, 11.5]], sitB: [[11.1, 12], [13.3, 13.3], [16.6, 14], [20.3, 13.7], [24, 13.1], [27.1, 12.9]],
-        head: [[2.7, 5.1], [2.7, 2.2], [3.7, 0.8]], legs: 0 }
+        sitT: [[11.9, 6.8], [14.2, 5.8], [17.6, 5.9], [21.1, 7.2], [24.4, 9], [27.3, 10.4]], sitB: [[11.3, 13], [13.6, 14], [17, 14.2], [20.6, 13.5], [24.1, 12.4], [27.2, 11.8]],
+        head: [[2.7, 5.1], [2.7, 2.2], [2.9, 2.6]], legs: 0 }
 };
 // which of its legs a plan's build shows (shapes legs: 2, the hind pair only; 0, none)
 const legShows = (P, i) => { const S = shapes[P.body.shape]; return !S || S.legs === undefined || S.legs === 2 && i % 2 === 1; };
