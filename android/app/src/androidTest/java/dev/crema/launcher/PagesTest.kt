@@ -266,7 +266,7 @@ class PagesTest {
                 val f = files[if (night) 0 else 1]
                 f.outputStream().use { android.graphics.Bitmap.createBitmap(64, 128, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(if (night) 0xfff0f0f0.toInt() else 0xff202020.toInt()) }.compress(android.graphics.Bitmap.CompressFormat.WEBP_LOSSLESS, 100, it) }
                 // marked as already set: no wallpaper is set (that would recolour the system and recreate home)
-                prefs.edit().putBoolean("wallFollows", true).remove("wallOwn").putString("wallSet", f.name).commit()
+                prefs.edit().putBoolean("wallFollows", true).remove("wallOwn").putString("wallSet", Walls.stamp(f)).commit()
                 layout(emptyList(), listOf(k.take(3), k.subList(3, 6)))
                 fun glass(p: Int) = node("app-page-$p").fetchSemanticsNode().config.getOrElseNullable(GlassDark) { null }
                 for (p in 0..1) {
@@ -320,7 +320,7 @@ class PagesTest {
                 sh("cmd uimode night ${if (night) "yes" else "no"}")
                 val f = files[if (night) 0 else 1]
                 f.outputStream().use { android.graphics.Bitmap.createBitmap(64, 128, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(if (night) 0xfff0f0f0.toInt() else 0xff202020.toInt()) }.compress(android.graphics.Bitmap.CompressFormat.WEBP_LOSSLESS, 100, it) }
-                prefs.edit().putBoolean("wallFollows", true).remove("wallOwn").putString("wallSet", f.name).commit()
+                prefs.edit().putBoolean("wallFollows", true).remove("wallOwn").putString("wallSet", Walls.stamp(f)).commit()
                 layout(k.subList(3, 6), listOf(k.take(3)))
                 fun carried(from: String) {
                     rule.waitUntil(5000) { rule.onAllNodesWithTag(from, true).fetchSemanticsNodes().isNotEmpty() }
