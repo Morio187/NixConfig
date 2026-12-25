@@ -152,10 +152,11 @@ class CatGeometryTest {
             same(f.getString("tipMouth"), CatGeometry.tipD(nose.mouth, nose.nose, m, 20.0), "$id tipMouth", body)
             same(f.getString("pupil"), e.pupil, "$id pupil", body)
             val pouch = f.getJSONObject("pouch") // cheek pouches swell the skull, its edge and the shade under the cheek
-            same(pouch.getString("skull"), CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.skull, plan.pouch), m), "$id pouch skull", body)
+            same(pouch.getString("skull"), CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.skullOf(plan), plan.pouch), m), "$id pouch skull", body)
             same(pouch.getString("rim"), CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.skullRim, plan.pouch), m), "$id pouch rim", body)
             same(pouch.getString("cheek"), CatGeometry.yawD(CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.cheek, plan.pouch), m), 20.0), "$id pouch cheek", body)
-            same(pouch.getString("face"), CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.faceRim, plan.pouch), m), "$id pouch face", body)
+            same(pouch.getString("face"), CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.faceRimOf(plan), plan.pouch), m), "$id pouch face", body)
+            same(f.getString("glasses"), CatGeometry.eyesOn(f.getString("glassesIn"), plan), "$id glasses", body) // glasses on the plan's eyes
             pts(f.getJSONArray("neck"), CatGeometry.neckOf(plan), "$id neck")
             same(f.getString("whiskers"), CatGeometry.whiskersD(plan.whiskerLen), "$id whiskers", body)
             val marks = f.getJSONArray("marks")

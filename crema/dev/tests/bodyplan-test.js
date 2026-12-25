@@ -4,7 +4,7 @@
 // usage: node bodyplan-test.js [geometry.json] (default: the phone's fixtures)
 const fs = require("fs"), assert = require("assert");
 const src = f => fs.readFileSync(__dirname + "/../../modules/bar/" + f, "utf8").replace(".pragma library", "");
-const M = new Function(src("CatMoves.js") + ";return {CAT,shapes,planOf,trunk,trunkD,headAt,pouchD,bandD,legJ,legD,toesD,raisedJ,scratchJ,tailP,fanP,tailD,snoutD,slantD,slantEyes,planEyes,eyeLayers,skull,muzzle,noses,legMarkD,markD,footfall,gaitLift,spinesD,earD,pieces}")();
+const M = new Function(src("CatMoves.js") + ";return {CAT,shapes,planOf,trunk,trunkD,headAt,pouchD,bandD,legJ,legD,toesD,raisedJ,scratchJ,tailP,fanP,tailD,snoutD,slantD,slantEyes,planEyes,eyeLayers,skull,muzzle,noses,legMarkD,markD,footfall,gaitLift,spinesD,earD,pieces,eyesOn,skulls,skullOf}")();
 const S = new Function(src("Skins.js") + ";return {look,list}")();
 const fx = JSON.parse(fs.readFileSync(process.argv[2] || __dirname + "/../../../android/app/src/test/resources/geometry.json", "utf8"));
 const eq = (a, b, why) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b), why);
@@ -218,10 +218,17 @@ for (const s of S.list) {
     const se = at("harbour-seal", 1, 0);
     for (let i = 2; i < 6; i++)
         assert(deep(se, i) < deep(se, i - 1) + 0.05, "the seal tapers evenly to its hind flippers (" + i + ")");
-    assert(se.floor - se.t[1][1] > 1.6 * (se.floor - se.t[4][1]) && M.shapes.torpedo.shins, "the seal holds its chest up on its fore flippers");
+    assert(se.floor - se.t[1][1] > 1.6 * (se.floor - se.t[4][1]) && !M.shapes.torpedo.shins, "the seal holds its chest up on one fore flipper, no leg column under it");
     // a sea otter: thicker than a river otter, a shorter tail, bigger hind feet
     const so = at("sea-otter", 1, 0), ro = at("river-otter", 1, 0), soP = M.planOf(S.look("sea-otter").plan), roP = M.planOf(S.look("river-otter").plan);
-    assert(deep(so, 3) > 1.3 * deep(ro, 3) && soP.tail.len < 0.6 * roP.tail.len && soP.legs.paw > roP.legs.paw, "the sea otter is stouter than the river otter");
+    assert(deep(so, 3) > 1.3 * deep(ro, 3) && soP.tail.len < 0.6 * roP.tail.len && soP.legs.foot === "hare" && M.shapes.stout.shins, "the sea otter is stouter than the river otter, on long hind feet joined to its legs");
+    // their own heads (CatMoves.js skulls), and glasses set on the eyes where a plan puts them; a sea otter keeps the cat's round head
+    for (const [id, k] of [["capybara", "block"], ["red-squirrel", "wedge"], ["grey-squirrel", "wedge"], ["harbour-seal", "seal"], ["sea-otter", ""], ["house", ""]])
+        assert.strictEqual(M.planOf(S.look(id).plan).head.skull, k, id + "'s head");
+    const capH = M.planOf(S.look("capybara").plan).head, rings = "M2.75 6.6A1.55 1.45 0 1 1 5.85 6.6A1.55 1.45 0 1 1 2.75 6.6Z";
+    assert.strictEqual(M.eyesOn(rings, M.CAT.head), rings);
+    const moved = M.pieces(M.eyesOn(rings, capH))[0].p;
+    assert(Math.min(...moved.map(p => p[0])) > 2.75 + capH.eyeX - capH.eyeGap - 0.3 && Math.min(...moved.map(p => p[1])) < 5.15 + capH.eyeY + 0.3, "glasses sit on the capybara's eyes, set high and apart");
     assert(S.look("kelp-otter").plan.body?.shape === undefined && roP.body.shape === "", "the river and kelp otters keep the cat's trunk");
 }
 console.log("body plan: the cat's plan draws as before (" + fx.trunk.length + " poses, " + fx.legs.length + " legs, " + fx.tails.length + " tails), " + planned + " looks have a plan, " + rimmed + " fit the bar");

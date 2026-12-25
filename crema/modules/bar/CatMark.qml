@@ -12,6 +12,7 @@ Shape {
     property real yaw: 0 // on the head: turned with the face (M.yawD)
     property real snout: 0 // and drawn out with its muzzle (M.snoutD, the body plan's head.muzzle)
     property real pouch: 0 // and worn round full cheek pouches (M.pouchD, the plan's head.pouch): what is worn under the jaw sits under them
+    property var eyes: null // and glasses on a plan's eyes where it sets them (M.eyesOn, the plan's head)
 
     anchors.fill: parent
     preferredRendererType: Shape.CurveRenderer
@@ -23,6 +24,6 @@ Shape {
         strokeWidth: modelData.w || -1
         capStyle: ShapePath.RoundCap
         joinStyle: ShapePath.RoundJoin
-        PathSvg { path: limb ? M.legMarkD(limb.cat.trunk, limb.i, limb.j, modelData.d, !!modelData.up) : trunk ? M.markD(modelData.d, trunk, modelData.s ? modelData.w : 0, modelData.uv) : yaw || snout || pouch ? M.yawD(M.snoutD(M.pouchD(modelData.d, pouch), snout), yaw) : modelData.d }
+        PathSvg { path: limb ? M.legMarkD(limb.cat.trunk, limb.i, limb.j, modelData.d, !!modelData.up) : trunk ? M.markD(modelData.d, trunk, modelData.s ? modelData.w : 0, modelData.uv) : yaw || snout || pouch || eyes ? M.yawD(M.snoutD(M.pouchD(eyes ? M.eyesOn(modelData.d, eyes) : modelData.d, pouch), snout), yaw) : modelData.d }
     }
 }

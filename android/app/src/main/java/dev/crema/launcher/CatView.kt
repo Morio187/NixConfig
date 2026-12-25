@@ -547,7 +547,7 @@ private fun DrawScope.bodyMarks(fr: CatFrame, a: JSONArray?, under: Boolean) {
 // CatLeg.qml: i 0 far front, 1 far hind, 2 near front, 3 near hind; the upper leg on the flank, or (lower) from the elbow or
 // knee down to the paw; raised: the front paw it lifts to swipe, lick and wash
 private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, raised: Boolean = false, o: Float = 1f) {
-    if (o <= 0f || i % 2 == 1 && fr.c.plan.foot == "flipper") return // a seal's hind flippers are its tail's
+    if (o <= 0f || i != 2 && fr.c.plan.foot == "flipper" || i == 1 && CatGeometry.shins(fr.c.plan)) return // a seal's hind flippers are its tail's, its far fore flipper behind it; a build whose legs show hides its far hind one behind the near
     val r = fr.r; val c = fr.c
     val far = i < 2
     val j = if (raised) CatGeometry.raisedJ(c, r["paw"].toDouble(), r["pawX"].toDouble(), r["pawY"].toDouble(), r["reach"].toDouble())
@@ -599,16 +599,16 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double, turn: Double) {
         scale(k, k, pivot = Offset.Zero) {
             rotate(r["hr"], pivot = Offset(6.5f, 10f)) {
                 marks(fr.marks.optJSONArray("behind"), a) // a mane or what hangs behind the head
-                stroke(CatGeometry.snoutD(CatGeometry.pouchD(if (plan.shape != "") CatGeometry.faceRim else CatGeometry.skullRim, plan.pouch), plan.muzzle), fr.edge, 0.6f, a) // a pale coat's edge round the skull, the skull over its inner half; not over the crown between the ears
+                stroke(CatGeometry.snoutD(CatGeometry.pouchD(if (plan.shape != "") CatGeometry.faceRimOf(plan) else CatGeometry.skullRim, plan.pouch), plan.muzzle), fr.edge, 0.6f, a) // a pale coat's edge round the skull, the skull over its inner half; not over the crown between the ears
                 val earC = color(ear.optString("c")) ?: fr.fur
                 val earIn = color(ear.optString("inC"))
                 val tufts = ear.optString("x", "M0 0").let { x -> tuftsOf.getOrPut(x) { if (x == "M0 0") emptyList() else x.split("M").filter { it.isNotBlank() }.map { "M$it" } } }
                 rotate(r["earL"], pivot = Offset(4.2f, 4.4f)) { scale(es, es, pivot = Offset(4.2f, 4.4f)) { fill(CatGeometry.earD(ear.optString("L")), earC, a); stroke(CatGeometry.earD(ear.optString("L")), fr.earEdge, 0.35f, a); fill(CatGeometry.earD(ear.optString("Li")), earIn, a); tufts.getOrNull(0)?.let { fill(it, fr.dark, a) } } }
                 rotate(r["earR"], pivot = Offset(9f, 4.2f)) { scale(es, es, pivot = Offset(9f, 4.2f)) { fill(CatGeometry.earD(ear.optString("R")), earC, a); stroke(CatGeometry.earD(ear.optString("R")), fr.earEdge, 0.35f, a); fill(CatGeometry.earD(ear.optString("Ri")), earIn, a); tufts.getOrNull(1)?.let { fill(it, fr.dark, a) } } }
                 // skull, the shade under its cheek, the light on its brow, the muzzle; the face on it turned (yaw); a plan's cheek pouches swell the first two
-                fill(CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.skull, plan.pouch), plan.muzzle), fr.fur, a)
+                fill(CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.skullOf(plan), plan.pouch), plan.muzzle), fr.fur, a) // a plan's own skull, or the cat's
                 if (plan.shape == "") fill(fc(CatGeometry.pouchD(CatGeometry.cheek, plan.pouch)), fr.shade, a) // no shade crescent on a build with its own trunk
-                fill(fc(CatGeometry.brow), fr.light, a)
+                if (plan.skull == "") fill(fc(CatGeometry.brow), fr.light, a) // the light on the cat's round brow
                 fill(fc(CatGeometry.muzzle), fr.inner, a)
                 marks(fr.marks.optJSONArray("head"), a) { fc(it) }
                 val nose = CatGeometry.noses[plan.nose] ?: CatGeometry.noses.getValue("cat")
@@ -631,7 +631,7 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double, turn: Double) {
                 stroke(fc(e.line), eye, 0.75f, a)
                 fill(fc(e.pupil), if (darkEyed) eye else fr.dark, a)
                 fill(fc(e.shine), Color.White, a)
-                marks(fr.marks.optJSONArray("top"), a) { y(CatGeometry.pouchD(it, plan.pouch)) } // hats, glasses, collars (round full cheek pouches)
+                marks(fr.marks.optJSONArray("top"), a) { y(CatGeometry.pouchD(CatGeometry.eyesOn(it, plan), plan.pouch)) } // hats, glasses (on a plan's eyes), collars (round full cheek pouches)
             }
         }
     }

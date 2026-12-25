@@ -1022,8 +1022,9 @@ const n2 = x => Math.round(x * 100) / 100;
 // forward along the floor, its hind legs none (tail.flipper: its hind flippers, a fan at the tail's end)
 // tail.carry plume: a squirrel's, up over the back however it lies or sits; head.eyeX, eyeY: the eyes set further back and up (a capybara's)
 // body.shape: a build's own trunk (shapes), in place of the cat's; head.pouch: cheek pouches, the skull's outline swollen at the jaw (pouchD);
-// head.whiskerLen: shorter whiskers (whiskersD)
-const CAT = { size: 1, body: { depth: 1, hump: 0, back: 0, rear: 0, shape: "" }, legs: { len: 1, thick: 1, paw: 1, foot: "paw" }, head: { k: 0.8, muzzle: 0, slant: 0, nose: "cat", whiskers: 1, eyeK: 1, eye: "cat", drop: 0, eyeX: 0, eyeY: 0, pouch: 0, whiskerLen: 1 },
+// head.whiskerLen: shorter whiskers (whiskersD); head.skull: its own head (skulls), in place of the cat's round one;
+// head.eyeGap: the eyes set that much further apart, out to the sides
+const CAT = { size: 1, body: { depth: 1, hump: 0, back: 0, rear: 0, shape: "" }, legs: { len: 1, thick: 1, paw: 1, foot: "paw" }, head: { k: 0.8, muzzle: 0, slant: 0, nose: "cat", whiskers: 1, eyeK: 1, eye: "cat", drop: 0, eyeX: 0, eyeY: 0, pouch: 0, whiskerLen: 1, skull: "", eyeGap: 0 },
     ear: { scale: 1 }, tail: { len: 1, fluff: 0, carry: "cat", spread: 11, vary: 0, lag: 0, tuft: 0, taper: 0, fin: 0, sweep: 0, flipper: 0 }, gait: "walk", coat: { spines: 0 } };
 const plans = {};
 // a look's plan (only what differs from the cat) filled in from CAT; the same few plans are asked for every frame
@@ -1062,21 +1063,21 @@ const shapes = {
     // a squirrel: a short trunk arched up over a big round haunch, the haunch down to its long hind feet; sat up, its
     // front paws at its chest
     hunch: { lieT: [[8.4, 9.2], [11.6, 7], [15.4, 6.8], [19.4, 6.8], [23.2, 7.4], [26, 10.4]], lieB: [[7.8, 14.6], [10, 15.9], [14.4, 15.95], [18.8, 15.95], [22.8, 15.95], [25.6, 15.2]],
-        upT: [[9, 6.2], [11.8, 4.4], [15.2, 4], [19, 3.8], [22.6, 4.2], [25.8, 9.2]], upB: [[8.8, 11.2], [11, 11.6], [14.4, 11.6], [17.6, 12.2], [20.8, 15.3], [25.4, 14.2]],
+        upT: [[9.4, 7], [12, 5.6], [15.4, 4.4], [19, 3.4], [22.4, 3.8], [25, 8.4]], upB: [[9.2, 11.4], [11.4, 11.8], [14.6, 11.8], [17.4, 12.2], [19.8, 15.4], [24.6, 14.2]],
         sitT: [[12.4, 4.4], [15.6, 3.2], [19.2, 4.8], [22.2, 7.6], [24.2, 10.4], [24.8, 12.8]], sitB: [[11.6, 9], [11, 11.4], [12.4, 14.2], [15.6, 15.95], [19.6, 15.95], [22.8, 15.95]],
         head: [[1.6, 4.8], [2.2, 1.6], [5.6, 0]], chest: [11.4, 10.8], shins: true },
     // a harbour seal: a thick torpedo, widest at the chest and drawn in evenly to the hind flippers; up, its chest and
-    // head held high on its fore flippers (shins)
+    // head held high on its fore flipper, no leg showing
     torpedo: { lieT: [[8, 9.6], [11.2, 8.6], [15, 8.8], [19, 9.6], [22.8, 10.8], [26.4, 12.8]], lieB: [[7.8, 14.6], [9.6, 15.9], [14, 15.95], [18.6, 15.95], [22.8, 15.95], [26.4, 15.5]],
         upT: [[8.2, 6], [11.2, 5], [15, 6.4], [19, 8.4], [22.8, 10], [26.4, 12.2]], upB: [[8.6, 12.6], [8.6, 14], [12.4, 15.3], [17, 15.95], [22, 15.95], [26.2, 15.6]],
         sitT: [[8.6, 4.2], [11.6, 3.4], [15.2, 5.4], [19, 8.2], [22.8, 10.2], [26.4, 12.4]], sitB: [[8.8, 11.6], [8.8, 13.4], [12.4, 15.4], [17, 15.95], [22, 15.95], [26.2, 15.6]],
-        head: [[3.2, 6], [3.1, 1.3], [3.6, -0.6]], shins: true },
-    // a sea otter: a thick, broad body, the back bowed over its middle and the belly low; sat up, its front paws at
+        head: [[3.2, 6], [3.1, 1.3], [3.6, -0.6]] },
+    // a sea otter: a thick, broad body, the back bowed over its middle and the belly low, its short legs showing (shins); sat up, its front paws at
     // its chest
     stout: { lieT: [[8.2, 9.8], [11.6, 7.9], [15.6, 7], [19.6, 6.9], [23.4, 7.8], [26.2, 10.8]], lieB: [[7.6, 14.6], [9.8, 15.9], [14.2, 15.95], [18.6, 15.95], [22.8, 15.95], [25.6, 15.3]],
         upT: [[8.6, 7.2], [11.8, 5.7], [15.6, 4.9], [19.6, 4.9], [23.4, 5.9], [26, 9]], upB: [[8.4, 13.4], [11, 14.6], [15, 15], [19, 15], [22.8, 14.6], [25.4, 13]],
         sitT: [[11.8, 4.2], [15.6, 2.4], [20.2, 5.2], [23, 8.8], [24.4, 11.4], [24.4, 13.6]], sitB: [[10.8, 9.4], [9.4, 10.4], [8.8, 13.4], [11, 15.95], [16.6, 15.95], [21.6, 15.95]],
-        head: [[1.4, 5.2], [1.2, 3], [6.6, -0.4]], chest: [10.4, 11.6] },
+        head: [[1.4, 5.2], [1.2, 3], [6.6, -0.4]], chest: [10.4, 11.6], shins: true },
     // a hamster: one egg from the head to the rump, highest over its middle, only its feet under the belly; sitting
     // up, a pear; lying, a low loaf
     egg: { lieT: [[7.6, 7.6], [11.6, 5.4], [15.6, 4.9], [19.8, 5], [23.8, 6.2], [26.6, 9.8]], lieB: [[7, 14.6], [9.6, 15.9], [14, 15.95], [18.4, 15.95], [22.6, 15.95], [26.4, 14.6]],
@@ -1085,10 +1086,25 @@ const shapes = {
         head: [[1, 2.7], [1.2, 2.2], [7.4, -1.6]], chest: [8.6, 11.2] }
 };
 
+// a plan's own head (head.skull), drawn as the cat's is (snoutD carries its lower front forward into the muzzle): d, its
+// outline; rim, its face's edge (faceRim); neck, where the trunk's outline meets it (neckOf). Ears, eyes, nose, marks
+// and what it wears hang on it as on the cat's, the crown kept near the cat's (y 3) so a hat sits on it
+const skulls = {
+    // a capybara's: a long deep block, flat on top from the brow back into its back, its front square and blunt
+    block: { d: "M-0.2 3.1C3 2.9 8 2.8 10.9 2.9C11.9 3 12.3 3.8 12.3 5L12.2 8.6C12.1 10.4 11.2 11.6 9.4 12C7.4 12.4 4.6 12.5 2.8 12.3C2 12.2 1.6 11.6 1.7 10.8L1.7 9.4C1.2 8.2 -1 7.6 -1 6.6L-1 4.2C-1 3.5 -0.7 3.1 -0.2 3.1Z",
+        rim: "M1.7 10.8L1.7 9.4C1.2 8.2 -1 7.6 -1 6.6L-1 4.2C-1 3.5 -0.7 3.1 -0.2 3.1", neck: [[11.6, 3.4], [3.2, 12.3]] },
+    // a squirrel's: a small wedge, the brow sloping down to a short blunt nose, the crown round behind
+    wedge: { d: "M2.2 6.2C3.2 4.4 5 3.2 7.2 3.1C9.4 3 11 4.4 11.2 6.6C11.4 8.8 10.2 10.6 8.2 11.2C6.6 11.7 4.6 11.6 3.4 10.9C2.2 10.2 1.4 9.2 1.3 8.2C1.2 7.4 1.6 6.8 2.2 6.2Z",
+        rim: "M3.4 10.9C2.2 10.2 1.4 9.2 1.3 8.2C1.2 7.4 1.6 6.8 2.2 6.2C3.2 4.4 5 3.2 7.2 3.1" },
+    // a harbour seal's: a round dome with no ears, its back running on down into the neck
+    seal: { d: "M1.8 7C2 4.6 4.2 3 7 3C9.6 3 11.4 4.4 12 6.6L12.6 9.6C11.6 11.4 9.6 12.2 7.4 12.2C5.4 12.2 3.6 11.8 2.6 10.8C1.8 10 1.6 8.4 1.8 7Z",
+        rim: "M2.6 10.8C1.8 10 1.6 8.4 1.8 7C2 4.6 4.2 3 7 3", neck: [[11.4, 5.4], [4.6, 12.2]] }
+};
 // where the trunk's outline meets the head, in the head's own points: the cat's neck, from the nape to the throat; a
 // build with its own trunk has none, its back rises on from the crown between the ears and its belly from under the chin
 function neckOf(P) {
-    return shapes[P.body.shape] ? [[8.4, 2.9], [2.8, 11.8]] : [[10.2, 5.6], [6.2, 10.6]];
+    const H = skulls[P.head.skull];
+    return H && H.neck || (shapes[P.body.shape] ? [[8.4, 2.9], [2.8, 11.8]] : [[10.2, 5.6], [6.2, 10.6]]);
 }
 
 // c: the trunk's columns and what the limbs need of them. sx, sy stretch it from the rump and the floor, as ever.
@@ -1670,6 +1686,16 @@ function pouchD(d, k) {
 }
 // only its face's edge, from the jaw round the front to the brow (a build with its own trunk: the rest of it is inside the body)
 const faceRim = "M2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1";
+const skullOf = H => skulls[H.skull] ? skulls[H.skull].d : skull;
+const faceRimOf = H => skulls[H.skull] ? skulls[H.skull].rim : faceRim;
+// what is worn over the eyes (glasses) moved with a plan's eyes (head.eyeX, eyeY, eyeGap); a hat over them and a
+// collar under them stay where they are
+function eyesOn(d, H) {
+    if (!H.eyeX && !H.eyeY && !H.eyeGap)
+        return d;
+    const s = x => { x = unit(x); return x * x * (3 - 2 * x); };
+    return mapD(d, p => { const w = s((p[1] - 3.6) / 1.4) * s((10 - p[1]) / 1.2); return [p[0] + w * (H.eyeX + (p[0] < 6.2 ? -H.eyeGap : H.eyeGap)), p[1] + w * H.eyeY]; });
+}
 // whiskers, fanned from the muzzle; a plan's head.whiskerLen draws each that much of its length from its root
 const whiskers = "M3 9.3Q1.2 8.4 -0.9 8.5M2.9 9.8Q1 9.7 -0.8 10.4M7.3 9.3Q9.3 8.3 11.6 8.3M7.3 9.8Q9.3 9.6 11.5 10.2";
 function whiskersD(k) {
@@ -1761,8 +1787,8 @@ const noses = { cat: { nose: "M4.2 8.3Q5 8 5.8 8.3Q5.5 9 5 9.2Q4.5 9 4.2 8.3Z", 
     bear: { nose: "M3.5 8Q5 7.3 6.5 8Q6.7 8.9 5.7 9.55Q5 9.85 4.3 9.55Q3.3 8.9 3.5 8Z", mouth: "M5 9.8V10.4M5 10.4Q4.2 11 3.3 10.6M5 10.4Q5.8 11 6.7 10.6" },
     spoon: { nose: "M3.2 7.1Q5 6.2 6.8 7.1Q7.3 8.7 6.3 10Q5 10.8 3.7 10Q2.7 8.7 3.2 7.1Z", mouth: "M5 10.6V11M5 11Q4.4 11.5 3.7 11.2M5 11Q5.6 11.5 6.3 11.2" },
     bunny: { nose: "M4.3 8.4Q5 8.1 5.7 8.4Q5.5 8.9 5 9.15Q4.5 8.9 4.3 8.4Z", mouth: "M5 9.15V9.7M5 9.7Q4.6 10.25 4 10M5 9.7Q5.4 10.25 6 10" },
-    // a capybara's: a broad flat nose across the end of its blunt muzzle, a short split lip
-    capy: { nose: "M3 8.2Q5 7.7 7 8.2Q7.1 8.8 6.2 9Q5 9.15 3.8 9Q2.9 8.8 3 8.2Z", mouth: "M5 9.1V9.9M5 9.9Q4.3 10.5 3.5 10.2M5 9.9Q5.7 10.5 6.5 10.2" },
+    // a capybara's: a broad flat nose across the end of its blunt muzzle, a short split lip over a straight mouth (no smile)
+    capy: { nose: "M3 8.2Q5 7.7 7 8.2Q7.1 8.8 6.2 9Q5 9.15 3.8 9Q2.9 8.8 3 8.2Z", mouth: "M5 9.1V9.9M4.2 10.2H5.8" },
     // an axolotl's: no nose to speak of, a wide smile
     smile: { nose: "M4.3 8.6Q4.5 8.4 4.7 8.6Q4.5 8.8 4.3 8.6ZM5.5 8.6Q5.7 8.4 5.9 8.6Q5.7 8.8 5.5 8.6Z", mouth: "M3.8 10.38Q5.74 10.86 7.74 10.02" },
     // a bird's hooked beak; a horse's two nostrils on the end of its long face; a dragon's flared slits over a long grin
@@ -1796,9 +1822,9 @@ function slantEyes(e, k) {
 // and by a plan's head: slanted, each eye scaled about its own middle (eyeK), a round pupil for a round eye
 function planEyes(e, H) {
     e = slantEyes(e, H.slant);
-    if (H.eyeK === 1 && H.eye !== "round" && !H.eyeX && !H.eyeY)
+    if (H.eyeK === 1 && H.eye !== "round" && !H.eyeX && !H.eyeY && !H.eyeGap)
         return e;
-    const f = (d, rx, ry) => d === none ? d : mapD(d, p => { const cx = p[0] < 6.2 ? 4.3 : 8.1; return [cx + (p[0] - cx) * H.eyeK * rx + H.eyeX, 6.6 + (p[1] - 6.6) * H.eyeK * ry + H.eyeY]; });
+    const f = (d, rx, ry) => d === none ? d : mapD(d, p => { const cx = p[0] < 6.2 ? 4.3 : 8.1; return [cx + (p[0] - cx) * H.eyeK * rx + H.eyeX + (cx < 6.2 ? -H.eyeGap : H.eyeGap), 6.6 + (p[1] - 6.6) * H.eyeK * ry + H.eyeY]; });
     const r = H.eye === "round";
     return { line: f(e.line, 1, 1), iris: f(e.iris, 1, r ? 1.05 : 1), pupil: f(e.pupil, r ? 1.5 : 1, r ? 0.85 : 1), shine: f(e.shine, 1, 1) };
 }

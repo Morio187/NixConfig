@@ -96,7 +96,9 @@ object CatGeometry {
                     // sitting, the chest held up higher (a rabbit sat up tall); a seal's hind flippers
                     val rear: Double = 0.0, val flipper: Double = 0.0,
                     // the eyes set further back and up (a capybara's); a build's own trunk (shapes); cheek pouches (pouchD); shorter whiskers (whiskersD)
-                    val eyeX: Double = 0.0, val eyeY: Double = 0.0, val shape: String = "", val pouch: Double = 0.0, val whiskerLen: Double = 1.0) {
+                    val eyeX: Double = 0.0, val eyeY: Double = 0.0, val shape: String = "", val pouch: Double = 0.0, val whiskerLen: Double = 1.0,
+                    // its own head (skulls); the eyes set further apart
+                    val skull: String = "", val eyeGap: Double = 0.0) {
         companion object {
             val CAT = Plan()
             private val read = HashMap<String, Plan>()
@@ -113,7 +115,8 @@ object CatGeometry {
                         h.optDouble("drop", 0.0), o.optString("gait", "walk"), g("coat").optDouble("spines", 0.0),
                         t.optDouble("tuft", 0.0), t.optDouble("taper", 0.0), t.optDouble("fin", 0.0), t.optDouble("sweep", 0.0),
                         b.optDouble("rear", 0.0), t.optDouble("flipper", 0.0),
-                        h.optDouble("eyeX", 0.0), h.optDouble("eyeY", 0.0), b.optString("shape", ""), h.optDouble("pouch", 0.0), h.optDouble("whiskerLen", 1.0))
+                        h.optDouble("eyeX", 0.0), h.optDouble("eyeY", 0.0), b.optString("shape", ""), h.optDouble("pouch", 0.0), h.optDouble("whiskerLen", 1.0),
+                        h.optString("skull", ""), h.optDouble("eyeGap", 0.0))
                 } }
             }
         }
@@ -148,19 +151,19 @@ object CatGeometry {
             pts(1.6, 5.2, 1.4, 2.0, 2.6, 1.0), null, shins = true),
         // a squirrel: a short trunk arched over a big round haunch; sat up, its front paws at its chest
         "hunch" to Shape(pts(8.4, 9.2, 11.6, 7.0, 15.4, 6.8, 19.4, 6.8, 23.2, 7.4, 26.0, 10.4), pts(7.8, 14.6, 10.0, 15.9, 14.4, 15.95, 18.8, 15.95, 22.8, 15.95, 25.6, 15.2),
-            pts(9.0, 6.2, 11.8, 4.4, 15.2, 4.0, 19.0, 3.8, 22.6, 4.2, 25.8, 9.2), pts(8.8, 11.2, 11.0, 11.6, 14.4, 11.6, 17.6, 12.2, 20.8, 15.3, 25.4, 14.2),
+            pts(9.4, 7.0, 12.0, 5.6, 15.4, 4.4, 19.0, 3.4, 22.4, 3.8, 25.0, 8.4), pts(9.2, 11.4, 11.4, 11.8, 14.6, 11.8, 17.4, 12.2, 19.8, 15.4, 24.6, 14.2),
             pts(12.4, 4.4, 15.6, 3.2, 19.2, 4.8, 22.2, 7.6, 24.2, 10.4, 24.8, 12.8), pts(11.6, 9.0, 11.0, 11.4, 12.4, 14.2, 15.6, 15.95, 19.6, 15.95, 22.8, 15.95),
             pts(1.6, 4.8, 2.2, 1.6, 5.6, 0.0), pt(11.4, 10.8), shins = true),
-        // a harbour seal: a thick torpedo, widest at the chest, drawn in evenly to the hind flippers; up, its chest held high on its fore flippers
+        // a harbour seal: a thick torpedo, widest at the chest, drawn in evenly to the hind flippers; up, its chest held high on its one fore flipper
         "torpedo" to Shape(pts(8.0, 9.6, 11.2, 8.6, 15.0, 8.8, 19.0, 9.6, 22.8, 10.8, 26.4, 12.8), pts(7.8, 14.6, 9.6, 15.9, 14.0, 15.95, 18.6, 15.95, 22.8, 15.95, 26.4, 15.5),
             pts(8.2, 6.0, 11.2, 5.0, 15.0, 6.4, 19.0, 8.4, 22.8, 10.0, 26.4, 12.2), pts(8.6, 12.6, 8.6, 14.0, 12.4, 15.3, 17.0, 15.95, 22.0, 15.95, 26.2, 15.6),
             pts(8.6, 4.2, 11.6, 3.4, 15.2, 5.4, 19.0, 8.2, 22.8, 10.2, 26.4, 12.4), pts(8.8, 11.6, 8.8, 13.4, 12.4, 15.4, 17.0, 15.95, 22.0, 15.95, 26.2, 15.6),
-            pts(3.2, 6.0, 3.1, 1.3, 3.6, -0.6), null, shins = true),
-        // a sea otter: a thick, broad body, the belly low; sat up, its front paws at its chest
+            pts(3.2, 6.0, 3.1, 1.3, 3.6, -0.6), null),
+        // a sea otter: a thick, broad body, the belly low, its short legs showing below it; sat up, its front paws at its chest
         "stout" to Shape(pts(8.2, 9.8, 11.6, 7.9, 15.6, 7.0, 19.6, 6.9, 23.4, 7.8, 26.2, 10.8), pts(7.6, 14.6, 9.8, 15.9, 14.2, 15.95, 18.6, 15.95, 22.8, 15.95, 25.6, 15.3),
             pts(8.6, 7.2, 11.8, 5.7, 15.6, 4.9, 19.6, 4.9, 23.4, 5.9, 26.0, 9.0), pts(8.4, 13.4, 11.0, 14.6, 15.0, 15.0, 19.0, 15.0, 22.8, 14.6, 25.4, 13.0),
             pts(11.8, 4.2, 15.6, 2.4, 20.2, 5.2, 23.0, 8.8, 24.4, 11.4, 24.4, 13.6), pts(10.8, 9.4, 9.4, 10.4, 8.8, 13.4, 11.0, 15.95, 16.6, 15.95, 21.6, 15.95),
-            pts(1.4, 5.2, 1.2, 3.0, 6.6, -0.4), pt(10.4, 11.6)),
+            pts(1.4, 5.2, 1.2, 3.0, 6.6, -0.4), pt(10.4, 11.6), shins = true),
         // a hamster: one egg from the head to the rump, only its feet under the belly; sitting up, a pear; lying, a low loaf
         "egg" to Shape(pts(7.6, 7.6, 11.6, 5.4, 15.6, 4.9, 19.8, 5.0, 23.8, 6.2, 26.6, 9.8), pts(7.0, 14.6, 9.6, 15.9, 14.0, 15.95, 18.4, 15.95, 22.6, 15.95, 26.4, 14.6),
             pts(7.8, 5.2, 11.6, 3.5, 15.6, 2.2, 20.0, 2.6, 24.0, 5.0, 26.4, 9.2), pts(7.0, 13.6, 10.0, 14.7, 14.4, 15.1, 18.8, 15.1, 22.6, 14.6, 25.4, 12.8),
@@ -170,7 +173,7 @@ object CatGeometry {
     fun shins(p: Plan) = shapes[p.shape]?.shins == true
     // where the trunk's outline meets the head, in the head's own points (CatMoves.js neckOf): the cat's neck, nape to throat; a build
     // with its own trunk has none, its back rises on from the crown between the ears and its belly from under the chin
-    fun neckOf(p: Plan): List<DoubleArray> = if (shapes[p.shape] != null) listOf(pt(8.4, 2.9), pt(2.8, 11.8)) else listOf(pt(10.2, 5.6), pt(6.2, 10.6))
+    fun neckOf(p: Plan): List<DoubleArray> = skulls[p.skull]?.neck ?: if (shapes[p.shape] != null) listOf(pt(8.4, 2.9), pt(2.8, 11.8)) else listOf(pt(10.2, 5.6), pt(6.2, 10.6))
 
     class Trunk(val t: List<DoubleArray>, val b: List<DoubleArray>, val sf: Double, val sh: Double, val sit: Double, val floor: Double,
                 val ring: Double, val side: Double, val shoulder: DoubleArray, val hip: DoubleArray, val plan: Plan = Plan.CAT, val held: Double = 0.0)
@@ -861,6 +864,25 @@ object CatGeometry {
     }
     // only its face's edge, from the jaw round the front to the brow (a build with its own trunk: the rest of it is inside the body)
     const val faceRim = "M2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1"
+    // a plan's own head (skull), drawn as the cat's is (snoutD carries its lower front forward): d, its outline; rim, its
+    // face's edge (faceRim); neck, where the trunk's outline meets it (neckOf). CatMoves.js skulls
+    class Skull(val d: String, val rim: String, val neck: List<DoubleArray>? = null)
+    val skulls = mapOf(
+        // a capybara's: a long deep block, flat on top from the brow back into its back, its front square and blunt
+        "block" to Skull("M-0.2 3.1C3 2.9 8 2.8 10.9 2.9C11.9 3 12.3 3.8 12.3 5L12.2 8.6C12.1 10.4 11.2 11.6 9.4 12C7.4 12.4 4.6 12.5 2.8 12.3C2 12.2 1.6 11.6 1.7 10.8L1.7 9.4C1.2 8.2 -1 7.6 -1 6.6L-1 4.2C-1 3.5 -0.7 3.1 -0.2 3.1Z", "M1.7 10.8L1.7 9.4C1.2 8.2 -1 7.6 -1 6.6L-1 4.2C-1 3.5 -0.7 3.1 -0.2 3.1", listOf(pt(11.6, 3.4), pt(3.2, 12.3))),
+        // a squirrel's: a small wedge, the brow sloping down to a short blunt nose, the crown round behind
+        "wedge" to Skull("M2.2 6.2C3.2 4.4 5 3.2 7.2 3.1C9.4 3 11 4.4 11.2 6.6C11.4 8.8 10.2 10.6 8.2 11.2C6.6 11.7 4.6 11.6 3.4 10.9C2.2 10.2 1.4 9.2 1.3 8.2C1.2 7.4 1.6 6.8 2.2 6.2Z", "M3.4 10.9C2.2 10.2 1.4 9.2 1.3 8.2C1.2 7.4 1.6 6.8 2.2 6.2C3.2 4.4 5 3.2 7.2 3.1"),
+        // a harbour seal's: a round dome with no ears, its back running on down into the neck
+        "seal" to Skull("M1.8 7C2 4.6 4.2 3 7 3C9.6 3 11.4 4.4 12 6.6L12.6 9.6C11.6 11.4 9.6 12.2 7.4 12.2C5.4 12.2 3.6 11.8 2.6 10.8C1.8 10 1.6 8.4 1.8 7Z", "M2.6 10.8C1.8 10 1.6 8.4 1.8 7C2 4.6 4.2 3 7 3", listOf(pt(11.4, 5.4), pt(4.6, 12.2)))
+    )
+    fun skullOf(p: Plan) = skulls[p.skull]?.d ?: skull
+    fun faceRimOf(p: Plan) = skulls[p.skull]?.rim ?: faceRim
+    // what is worn over the eyes (glasses) moved with a plan's eyes (eyeX, eyeY, eyeGap); a hat over them and a collar under them stay
+    fun eyesOn(d: String, p: Plan): String {
+        if (p.eyeX == 0.0 && p.eyeY == 0.0 && p.eyeGap == 0.0) return d
+        fun sm(x0: Double): Double { val x = max(0.0, min(1.0, x0)); return x * x * (3 - 2 * x) }
+        return mapD(d) { q -> val w = sm((q[1] - 3.6) / 1.4) * sm((10 - q[1]) / 1.2); pt(q[0] + w * (p.eyeX + if (q[0] < 6.2) -p.eyeGap else p.eyeGap), q[1] + w * p.eyeY) }
+    }
     // whiskers, fanned from the muzzle; a plan's whiskerLen draws each that much of its length from its root
     const val whiskers = "M3 9.3Q1.2 8.4 -0.9 8.5M2.9 9.8Q1 9.7 -0.8 10.4M7.3 9.3Q9.3 8.3 11.6 8.3M7.3 9.8Q9.3 9.6 11.5 10.2"
     fun whiskersD(k: Double): String {
@@ -925,7 +947,7 @@ object CatGeometry {
         "spoon" to Nose("M3.2 7.1Q5 6.2 6.8 7.1Q7.3 8.7 6.3 10Q5 10.8 3.7 10Q2.7 8.7 3.2 7.1Z", "M5 10.6V11M5 11Q4.4 11.5 3.7 11.2M5 11Q5.6 11.5 6.3 11.2"),
         "bunny" to Nose("M4.3 8.4Q5 8.1 5.7 8.4Q5.5 8.9 5 9.15Q4.5 8.9 4.3 8.4Z", "M5 9.15V9.7M5 9.7Q4.6 10.25 4 10M5 9.7Q5.4 10.25 6 10"),
         // a capybara's broad flat nose across the end of its blunt muzzle
-        "capy" to Nose("M3 8.2Q5 7.7 7 8.2Q7.1 8.8 6.2 9Q5 9.15 3.8 9Q2.9 8.8 3 8.2Z", "M5 9.1V9.9M5 9.9Q4.3 10.5 3.5 10.2M5 9.9Q5.7 10.5 6.5 10.2"),
+        "capy" to Nose("M3 8.2Q5 7.7 7 8.2Q7.1 8.8 6.2 9Q5 9.15 3.8 9Q2.9 8.8 3 8.2Z", "M5 9.1V9.9M4.2 10.2H5.8"),
         // an axolotl's: no nose to speak of, a wide smile
         "smile" to Nose("M4.3 8.6Q4.5 8.4 4.7 8.6Q4.5 8.8 4.3 8.6ZM5.5 8.6Q5.7 8.4 5.9 8.6Q5.7 8.8 5.5 8.6Z", "M3.8 10.38Q5.74 10.86 7.74 10.02"),
         // a bird's hooked beak; a horse's two nostrils on the end of its long face; a dragon's flared slits over a long grin
@@ -947,9 +969,9 @@ object CatGeometry {
     // and by a plan's head: slanted, each eye scaled about its middle (eyeK), a round pupil for a round eye
     fun planEyes(e0: Eyes, p: Plan): Eyes {
         val e = slantEyes(e0, p.slant)
-        if (p.eyeK == 1.0 && p.eye != "round" && p.eyeX == 0.0 && p.eyeY == 0.0) return e
+        if (p.eyeK == 1.0 && p.eye != "round" && p.eyeX == 0.0 && p.eyeY == 0.0 && p.eyeGap == 0.0) return e
         val r = p.eye == "round"
-        fun sc(d: String, rx: Double, ry: Double) = if (d == NONE) d else mapD(d) { q -> val cx = if (q[0] < 6.2) 4.3 else 8.1; pt(cx + (q[0] - cx) * p.eyeK * rx + p.eyeX, 6.6 + (q[1] - 6.6) * p.eyeK * ry + p.eyeY) }
+        fun sc(d: String, rx: Double, ry: Double) = if (d == NONE) d else mapD(d) { q -> val cx = if (q[0] < 6.2) 4.3 else 8.1; pt(cx + (q[0] - cx) * p.eyeK * rx + p.eyeX + (if (cx < 6.2) -p.eyeGap else p.eyeGap), 6.6 + (q[1] - 6.6) * p.eyeK * ry + p.eyeY) }
         return Eyes(sc(e.line, 1.0, 1.0), sc(e.iris, 1.0, if (r) 1.05 else 1.0), sc(e.pupil, if (r) 1.5 else 1.0, if (r) 0.85 else 1.0), sc(e.shine, 1.0, 1.0))
     }
 

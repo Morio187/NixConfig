@@ -29,7 +29,7 @@ Shape {
 
     anchors.fill: parent
     preferredRendererType: Shape.CurveRenderer
-    visible: opacity > 0 && (i % 2 === 0 || cat.plan.legs.foot !== "flipper") // a seal's hind flippers are its tail's (CatMoves.js tailD)
+    visible: opacity > 0 && (i === 2 || cat.plan.legs.foot !== "flipper") && !(i === 1 && cat.shins) // a seal's hind flippers are its tail's (CatMoves.js tailD), its far fore flipper behind it; a build whose legs show hides its far hind one behind the near
 
     ShapePath {
         strokeWidth: -1
