@@ -451,7 +451,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 }
                 drawLeg(fr, 3, lower = true)
                 // the tail where it lies round the front
-                val low = if (c.plan.carry == "plume") 0f else ((1 - max(r["tailUp"].toDouble(), c.sh)) * (1 - sit) + (if (CatGeometry.wraps(c.plan)) sit else 0.0)).toFloat() // a hung tail sitting, round the feet
+                val low = if (c.plan.carry == "plume" || c.plan.flipper != 0.0) 0f else ((1 - max(r["tailUp"].toDouble(), c.sh)) * (1 - sit) + (if (CatGeometry.wraps(c.plan)) sit else 0.0)).toFloat() // a hung tail sitting, round the feet
                 if (tailKind(tail) == "cat" && low > 0.01f)
                     drawTail(fr, CatGeometry.tailP(c, "cat", r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble()), tail, ga * low, front = true)
                 drawLeg(fr, 2, lower = true, o = (1 - r["pawO"]) * max(r["feetO"], max(c.sf, sit).toFloat()))
@@ -521,7 +521,7 @@ private fun DrawScope.drawTails(fr: CatFrame, t: JSONObject, phase: Double, gait
     val r = fr.r; val c = fr.c
     when (val kind = tailKind(t)) {
         "none" -> {}
-        "stub" -> { val w = t.optDouble("w", 2.6); val p = CatGeometry.stubAt(c); val d = CatGeometry.ell(p[0], p[1], 0.6 + w * 0.45, 0.6 + w * 0.45); fill(d, color(t.optString("c")) ?: fr.shade, fr.ga); stroke(d, fr.edge, 0.3f, fr.ga) }
+        "stub" -> { val w = t.optDouble("w", 2.6); val p = CatGeometry.stubAt(c); val d = CatGeometry.ell(p[0], p[1], 0.6 + w * 0.45, 0.6 + w * 0.45); fill(d, color(t.optString("c")) ?: fr.shade, fr.ga); stroke(d, color(t.optString("edge")) ?: fr.edge, 0.3f, fr.ga) } // a white scut on a darker coat has its own edge
         "fan" -> { val n = t.optInt("n", 1); for (i in 0 until n) drawTail(fr, CatGeometry.fanP(c, i, n, r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble(), phase, gait, idle), t, fr.ga,
             dim = if (c.plan.vary > 0) (0.16 * (1 - i.toDouble() / (n - 1))).toFloat() else 0f) } // a fan's tails a little darker the further back they lie
         else -> drawTail(fr, CatGeometry.tailP(c, kind, r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble()), t, fr.ga)

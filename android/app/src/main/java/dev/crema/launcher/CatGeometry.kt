@@ -94,7 +94,9 @@ object CatGeometry {
                     // a lion's tassel, an otter's tapered tail, an axolotl's fin; a varied fan turned back by so many degrees
                     val tuft: Double = 0.0, val taper: Double = 0.0, val fin: Double = 0.0, val sweep: Double = 0.0,
                     // sitting, the chest held up higher (a rabbit sat up tall); a round belly hung low between the legs; a seal's hind flippers
-                    val rear: Double = 0.0, val belly: Double = 0.0, val flipper: Double = 0.0) {
+                    val rear: Double = 0.0, val belly: Double = 0.0, val flipper: Double = 0.0,
+                    // the back bowed round over its middle (a hamster's); the eyes set further back and up (a capybara's)
+                    val round: Double = 0.0, val eyeX: Double = 0.0, val eyeY: Double = 0.0) {
         companion object {
             val CAT = Plan()
             private val read = HashMap<String, Plan>()
@@ -110,7 +112,8 @@ object CatGeometry {
                         b.optDouble("hump", 0.0), b.optDouble("back", 0.0), l.optString("foot", "paw"), h.optDouble("eyeK", 1.0), h.optString("eye", "cat"),
                         h.optDouble("drop", 0.0), o.optString("gait", "walk"), g("coat").optDouble("spines", 0.0),
                         t.optDouble("tuft", 0.0), t.optDouble("taper", 0.0), t.optDouble("fin", 0.0), t.optDouble("sweep", 0.0),
-                        b.optDouble("rear", 0.0), b.optDouble("belly", 0.0), t.optDouble("flipper", 0.0))
+                        b.optDouble("rear", 0.0), b.optDouble("belly", 0.0), t.optDouble("flipper", 0.0),
+                        b.optDouble("round", 0.0), h.optDouble("eyeX", 0.0), h.optDouble("eyeY", 0.0))
                 } }
             }
         }
@@ -188,6 +191,10 @@ object CatGeometry {
         if (E < 0) { // a low, deep body (a hamster's) is held up whole off its feet, its belly never down through the floor
             for (i in 1 until 5) held = max(held, b[i][1] - (floor - 1.5 * (sf + (sh - sf) * i / 5.0) * (1 - sit)))
             for (p in t + b + listOf(shoulder, hip)) p[1] -= held
+        }
+        if (plan.round != 0.0) for (i in 1 until 5) { // the back bowed round over its middle, sitting out behind as well as up; lying, a lower loaf
+            val s = plan.round * Math.pow(sin(PI * i / 5.0), 2.0) * (0.4 + 0.6 * max(sf + (sh - sf) * i / 5.0, sit))
+            t[i] = pt(t[i][0] + 0.4 * s * sit, t[i][1] - s * (1 - 0.1 * sit))
         }
         if (plan.belly != 0.0) for (i in 1 until 6) { // a round belly hung low between its legs, as low as its chest's (a hamster's)
             val y = floor - 1.5 * (sf + (sh - sf) * i / 5.0) * (1 - sit)
@@ -491,7 +498,8 @@ object CatGeometry {
 
     fun tailP(c: Trunk, kind: String, up: Double, swing: Double, flick: Double): List<DoubleArray> = per(c, listOf("tail", kind, up, swing, flick)) { tailOf(c, kind, up, swing, flick) }
     private fun tailOf(c: Trunk, kind: String, upIn: Double, swing: Double, flick: Double): List<DoubleArray> {
-        val up = if (kind == "cat" && c.plan.carry == "plume") 1.0 else upIn // a squirrel's, up over the back however it lies or sits
+        val up = if (kind == "cat" && c.plan.carry == "plume") 1.0 // a squirrel's, up over the back however it lies or sits
+            else if (kind == "cat" && c.plan.flipper != 0.0) max(upIn, 1 - c.sit) else upIn // a seal's lies out behind it
         val p = arrayListOf(pt(c.t[5][0] - 1.2, c.t[5][1] + 0.8))
         fun mix(a: Double, b: Double, k: Double) = a + (b - a) * k
         val lie = tailA.getValue("lie"); val ring = tailA.getValue("ring"); val sit = tailA.getValue("sit"); val hang = tailA.getValue("hang"); val wrap = tailA.getValue("wrap")
@@ -853,6 +861,8 @@ object CatGeometry {
         "bear" to Nose("M3.5 8Q5 7.3 6.5 8Q6.7 8.9 5.7 9.55Q5 9.85 4.3 9.55Q3.3 8.9 3.5 8Z", "M5 9.8V10.4M5 10.4Q4.2 11 3.3 10.6M5 10.4Q5.8 11 6.7 10.6"),
         "spoon" to Nose("M3.2 7.1Q5 6.2 6.8 7.1Q7.3 8.7 6.3 10Q5 10.8 3.7 10Q2.7 8.7 3.2 7.1Z", "M5 10.6V11M5 11Q4.4 11.5 3.7 11.2M5 11Q5.6 11.5 6.3 11.2"),
         "bunny" to Nose("M4.3 8.4Q5 8.1 5.7 8.4Q5.5 8.9 5 9.15Q4.5 8.9 4.3 8.4Z", "M5 9.15V9.7M5 9.7Q4.6 10.25 4 10M5 9.7Q5.4 10.25 6 10"),
+        // a capybara's broad flat nose across the end of its blunt muzzle
+        "capy" to Nose("M3 8.2Q5 7.7 7 8.2Q7.1 8.8 6.2 9Q5 9.15 3.8 9Q2.9 8.8 3 8.2Z", "M5 9.1V9.9M5 9.9Q4.3 10.5 3.5 10.2M5 9.9Q5.7 10.5 6.5 10.2"),
         // an axolotl's: no nose to speak of, a wide smile
         "smile" to Nose("M4.3 8.6Q4.5 8.4 4.7 8.6Q4.5 8.8 4.3 8.6ZM5.5 8.6Q5.7 8.4 5.9 8.6Q5.7 8.8 5.5 8.6Z", "M1.6 9.4Q5 11.6 8.6 9.6"),
         // a bird's hooked beak; a horse's two nostrils on the end of its long face; a dragon's flared slits over a long grin
@@ -874,9 +884,9 @@ object CatGeometry {
     // and by a plan's head: slanted, each eye scaled about its middle (eyeK), a round pupil for a round eye
     fun planEyes(e0: Eyes, p: Plan): Eyes {
         val e = slantEyes(e0, p.slant)
-        if (p.eyeK == 1.0 && p.eye != "round") return e
+        if (p.eyeK == 1.0 && p.eye != "round" && p.eyeX == 0.0 && p.eyeY == 0.0) return e
         val r = p.eye == "round"
-        fun sc(d: String, rx: Double, ry: Double) = if (d == NONE) d else mapD(d) { q -> val cx = if (q[0] < 6.2) 4.3 else 8.1; pt(cx + (q[0] - cx) * p.eyeK * rx, 6.6 + (q[1] - 6.6) * p.eyeK * ry) }
+        fun sc(d: String, rx: Double, ry: Double) = if (d == NONE) d else mapD(d) { q -> val cx = if (q[0] < 6.2) 4.3 else 8.1; pt(cx + (q[0] - cx) * p.eyeK * rx + p.eyeX, 6.6 + (q[1] - 6.6) * p.eyeK * ry + p.eyeY) }
         return Eyes(sc(e.line, 1.0, 1.0), sc(e.iris, 1.0, if (r) 1.05 else 1.0), sc(e.pupil, if (r) 1.5 else 1.0, if (r) 0.85 else 1.0), sc(e.shine, 1.0, 1.0))
     }
 

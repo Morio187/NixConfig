@@ -1020,8 +1020,9 @@ const n2 = x => Math.round(x * 100) / 100;
 // legs.foot hoof (a horse's) or talon (a bird's: three clawed toes forward, one back); head.nose beak, horse, snout (a dragon's)
 // body.rear: sitting, the chest held up that much higher (a rabbit sat up tall); body.belly: a round belly hung low between the legs; legs.foot flipper: a seal's, a paddle
 // forward along the floor, its hind legs none (tail.flipper: its hind flippers, a fan at the tail's end)
-// tail.carry plume: a squirrel's, up over the back however it lies or sits
-const CAT = { size: 1, body: { depth: 1, hump: 0, back: 0, rear: 0, belly: 0 }, legs: { len: 1, thick: 1, paw: 1, foot: "paw" }, head: { k: 0.8, muzzle: 0, slant: 0, nose: "cat", whiskers: 1, eyeK: 1, eye: "cat", drop: 0 },
+// tail.carry plume: a squirrel's, up over the back however it lies or sits; body.round: the back bowed up round over its
+// middle (a hamster's egg, sitting a pear); head.eyeX, eyeY: the eyes set further back and up (a capybara's)
+const CAT = { size: 1, body: { depth: 1, hump: 0, back: 0, rear: 0, belly: 0, round: 0 }, legs: { len: 1, thick: 1, paw: 1, foot: "paw" }, head: { k: 0.8, muzzle: 0, slant: 0, nose: "cat", whiskers: 1, eyeK: 1, eye: "cat", drop: 0, eyeX: 0, eyeY: 0 },
     ear: { scale: 1 }, tail: { len: 1, fluff: 0, carry: "cat", spread: 11, vary: 0, lag: 0, tuft: 0, taper: 0, fin: 0, sweep: 0, flipper: 0 }, gait: "walk", coat: { spines: 0 } };
 const plans = {};
 // a look's plan (only what differs from the cat) filled in from CAT; the same few plans are asked for every frame
@@ -1086,6 +1087,11 @@ function trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, P) {
             p[1] -= up;
         c.held = up; // and its head with it (headAt)
     }
+    if (P.body.round) // the back bowed round over its middle, sitting out behind as well as up; lying, a lower loaf
+        for (let i = 1; i < 5; i++) {
+            const s = P.body.round * Math.pow(Math.sin(Math.PI * i / 5), 2) * (0.4 + 0.6 * Math.max(sf + (sh - sf) * i / 5, sit));
+            t[i] = [t[i][0] + 0.4 * s * sit, t[i][1] - s * (1 - 0.1 * sit)];
+        }
     if (P.body.belly) // a round belly hung low between its legs, as low as its chest's (a hamster's)
         for (let i = 1; i < 6; i++) {
             const y = floor - 1.5 * (sf + (sh - sf) * i / 5) * (1 - sit);
@@ -1319,6 +1325,8 @@ function tailP(c, kind, up, swing, flick, room) {
     const mix = (a, b, k) => a + (b - a) * k, T = (c.P || CAT).tail;
     if (kind === "cat" && T.carry === "plume")
         up = 1;
+    else if (kind === "cat" && T.flipper) // a seal's lies out behind it
+        up = Math.max(up, 1 - c.sit);
     const own = kind === "cat" ? tailA[T.carry] : tailA[kind];
     const line = q => {
         const p = [[c.t[5][0] - 1.2, c.t[5][1] + 0.8]];
@@ -1686,6 +1694,8 @@ const noses = { cat: { nose: "M4.2 8.3Q5 8 5.8 8.3Q5.5 9 5 9.2Q4.5 9 4.2 8.3Z", 
     bear: { nose: "M3.5 8Q5 7.3 6.5 8Q6.7 8.9 5.7 9.55Q5 9.85 4.3 9.55Q3.3 8.9 3.5 8Z", mouth: "M5 9.8V10.4M5 10.4Q4.2 11 3.3 10.6M5 10.4Q5.8 11 6.7 10.6" },
     spoon: { nose: "M3.2 7.1Q5 6.2 6.8 7.1Q7.3 8.7 6.3 10Q5 10.8 3.7 10Q2.7 8.7 3.2 7.1Z", mouth: "M5 10.6V11M5 11Q4.4 11.5 3.7 11.2M5 11Q5.6 11.5 6.3 11.2" },
     bunny: { nose: "M4.3 8.4Q5 8.1 5.7 8.4Q5.5 8.9 5 9.15Q4.5 8.9 4.3 8.4Z", mouth: "M5 9.15V9.7M5 9.7Q4.6 10.25 4 10M5 9.7Q5.4 10.25 6 10" },
+    // a capybara's: a broad flat nose across the end of its blunt muzzle, a short split lip
+    capy: { nose: "M3 8.2Q5 7.7 7 8.2Q7.1 8.8 6.2 9Q5 9.15 3.8 9Q2.9 8.8 3 8.2Z", mouth: "M5 9.1V9.9M5 9.9Q4.3 10.5 3.5 10.2M5 9.9Q5.7 10.5 6.5 10.2" },
     // an axolotl's: no nose to speak of, a wide smile
     smile: { nose: "M4.3 8.6Q4.5 8.4 4.7 8.6Q4.5 8.8 4.3 8.6ZM5.5 8.6Q5.7 8.4 5.9 8.6Q5.7 8.8 5.5 8.6Z", mouth: "M1.6 9.4Q5 11.6 8.6 9.6" },
     // a bird's hooked beak; a horse's two nostrils on the end of its long face; a dragon's flared slits over a long grin
@@ -1719,9 +1729,9 @@ function slantEyes(e, k) {
 // and by a plan's head: slanted, each eye scaled about its own middle (eyeK), a round pupil for a round eye
 function planEyes(e, H) {
     e = slantEyes(e, H.slant);
-    if (H.eyeK === 1 && H.eye !== "round")
+    if (H.eyeK === 1 && H.eye !== "round" && !H.eyeX && !H.eyeY)
         return e;
-    const f = (d, rx, ry) => d === none ? d : mapD(d, p => { const cx = p[0] < 6.2 ? 4.3 : 8.1; return [cx + (p[0] - cx) * H.eyeK * rx, 6.6 + (p[1] - 6.6) * H.eyeK * ry]; });
+    const f = (d, rx, ry) => d === none ? d : mapD(d, p => { const cx = p[0] < 6.2 ? 4.3 : 8.1; return [cx + (p[0] - cx) * H.eyeK * rx + H.eyeX, 6.6 + (p[1] - 6.6) * H.eyeK * ry + H.eyeY]; });
     const r = H.eye === "round";
     return { line: f(e.line, 1, 1), iris: f(e.iris, 1, r ? 1.05 : 1), pupil: f(e.pupil, r ? 1.5 : 1, r ? 0.85 : 1), shine: f(e.shine, 1, 1) };
 }
