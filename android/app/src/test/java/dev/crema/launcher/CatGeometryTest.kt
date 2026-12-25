@@ -175,6 +175,7 @@ class CatGeometryTest {
         for (n in 0 until a.length()) { val o = a.getJSONObject(n); val shape = o.getString("shape")
             val plan = CatGeometry.Plan.of(JSONObject().put("body", JSONObject().put("shape", shape)))
             assertEquals("$shape is read", shape, plan.shape)
+            assertEquals("$shape shins", o.getBoolean("shins"), CatGeometry.shins(plan))
             val ps = o.getJSONArray("poses")
             for (q in 0 until ps.length()) { val po = ps.getJSONObject(q); val g = args(po); val what = "$shape ${po.getString("name")}"
                 val c = CatGeometry.trunk(g.getDouble(0), g.getDouble(1), g.getDouble(2), g.getDouble(3), g.getDouble(4), g.getDouble(5), g.getDouble(6), g.getDouble(7), g.getDouble(8), plan)

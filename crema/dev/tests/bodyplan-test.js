@@ -4,7 +4,7 @@
 // usage: node bodyplan-test.js [geometry.json] (default: the phone's fixtures)
 const fs = require("fs"), assert = require("assert");
 const src = f => fs.readFileSync(__dirname + "/../../modules/bar/" + f, "utf8").replace(".pragma library", "");
-const M = new Function(src("CatMoves.js") + ";return {CAT,planOf,trunk,trunkD,headAt,pouchD,bandD,legJ,legD,toesD,raisedJ,scratchJ,tailP,fanP,tailD,snoutD,slantD,slantEyes,planEyes,eyeLayers,skull,muzzle,noses,legMarkD,markD,footfall,gaitLift,spinesD,earD,pieces}")();
+const M = new Function(src("CatMoves.js") + ";return {CAT,shapes,planOf,trunk,trunkD,headAt,pouchD,bandD,legJ,legD,toesD,raisedJ,scratchJ,tailP,fanP,tailD,snoutD,slantD,slantEyes,planEyes,eyeLayers,skull,muzzle,noses,legMarkD,markD,footfall,gaitLift,spinesD,earD,pieces}")();
 const S = new Function(src("Skins.js") + ";return {look,list}")();
 const fx = JSON.parse(fs.readFileSync(process.argv[2] || __dirname + "/../../../android/app/src/test/resources/geometry.json", "utf8"));
 const eq = (a, b, why) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b), why);
@@ -199,5 +199,29 @@ for (const s of S.list) {
         const low = Math.max(...gc.marks.top.flatMap(m => M.pieces(M.pouchD(m.d, Q.head.pouch)).flatMap(q => q.p.map(p => h[1] + (p[1] + (m.s ? (m.w || 0) / 2 : 0)) * Q.head.k))));
         assert(low < c.floor, "groundcat-day's scarf stays off the floor (" + st + " " + si + ")");
     }
+}
+// the other builds with their own trunks (CatMoves.js shapes): their outlines read as the animal, not the cat
+{
+    const at = (id, st, si) => M.trunk(st, si, 0, 0, 0, 1, 1, 0, 0, S.look(id).plan), deep = (c, i) => c.b[i][1] - c.t[i][1], span = a => Math.max(...a) - Math.min(...a);
+    // a capybara: a deep barrel, the back level, the belly straight, its short legs showing below it
+    const cap = at("capybara", 1, 0);
+    assert(span(cap.t.slice(1, 5).map(p => p[1])) < 0.6 && span(cap.b.slice(1, 6).map(p => p[1])) < 0.4, "the capybara's back is level and its belly straight");
+    assert(deep(cap, 2) > 6.5 && cap.floor - cap.b[2][1] > 3 && M.shapes.barrel.shins, "the capybara is a deep barrel on short legs that show");
+    // a squirrel: its back highest over the big round haunch, the haunch down near its feet; sat up, its paws at its chest
+    const sq = at("grey-squirrel", 1, 0), sqs = at("grey-squirrel", 0, 1), sqP = M.planOf(S.look("grey-squirrel").plan);
+    assert(sq.t.indexOf(sq.t.reduce((a, p) => p[1] < a[1] ? p : a)) >= 3 && sq.floor - sq.b[4][1] < 1.2 && sq.floor - sq.b[1][1] > 3.5, "the squirrel is arched over a big haunch");
+    assert(sqs.floor - M.legJ(sqs, 2, { phase: 0, gait: 0, gaitLen: 7, stride: 0, gallop: false, dir: 0, amp: 1 }, 0, 0)[3][1] > 3, "the sitting squirrel holds its paws up");
+    const tl = M.tailP(sq, "cat", 1, 0, 0), sqTop = M.headAt(sq)[1] + 2.8 * sqP.head.k;
+    assert(Math.min(...tl.map(p => p[1])) < sqTop && S.look("grey-squirrel").tail.w * 1.1 > 0.8 * deep(sq, 2), "the squirrel's brush stands as tall as it and as wide as its body");
+    assert(M.planOf(S.look("red-squirrel").plan) === sqP, "the red squirrel is built as the grey");
+    // a harbour seal up: a torpedo widest at the chest, drawn in evenly to the hind flippers, the chest and head held high
+    const se = at("harbour-seal", 1, 0);
+    for (let i = 2; i < 6; i++)
+        assert(deep(se, i) < deep(se, i - 1) + 0.05, "the seal tapers evenly to its hind flippers (" + i + ")");
+    assert(se.floor - se.t[1][1] > 1.6 * (se.floor - se.t[4][1]) && M.shapes.torpedo.shins, "the seal holds its chest up on its fore flippers");
+    // a sea otter: thicker than a river otter, a shorter tail, bigger hind feet
+    const so = at("sea-otter", 1, 0), ro = at("river-otter", 1, 0), soP = M.planOf(S.look("sea-otter").plan), roP = M.planOf(S.look("river-otter").plan);
+    assert(deep(so, 3) > 1.3 * deep(ro, 3) && soP.tail.len < 0.6 * roP.tail.len && soP.legs.paw > roP.legs.paw, "the sea otter is stouter than the river otter");
+    assert(S.look("kelp-otter").plan.body?.shape === undefined && roP.body.shape === "", "the river and kelp otters keep the cat's trunk");
 }
 console.log("body plan: the cat's plan draws as before (" + fx.trunk.length + " poses, " + fx.legs.length + " legs, " + fx.tails.length + " tails), " + planned + " looks have a plan, " + rimmed + " fit the bar");

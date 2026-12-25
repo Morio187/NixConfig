@@ -18,6 +18,7 @@ Shape {
     readonly property var d: M.legD(cat.trunk, i, j)
     // a build with its own trunk (CatMoves.js shapes) has its legs inside it: only the foot shows, unless the paw is raised or the hind leg scratches
     readonly property bool feetOnly: cat.shaped && !raised && !(i === 3 && cat.scratch > 0)
+    readonly property bool shins: feetOnly && cat.shins // or, a build whose legs show below it (shapes shins), from the elbow or knee down
     readonly property color sleeve: cat.tint(cat.lk.legs[far ? 0 : 1])
     readonly property color skin: far ? cat.shade : cat.fur
     readonly property color coat: cat.lk.sleeves ? sleeve : skin
@@ -33,7 +34,7 @@ Shape {
         strokeWidth: -1
         fillColor: leg.rimC
         fillRule: ShapePath.WindingFill
-        PathSvg { path: (leg.lower && !leg.far || leg.raised) && !leg.feetOnly ? leg.d.edges : "M0 0" }
+        PathSvg { path: (leg.lower && !leg.far || leg.raised) && (!leg.feetOnly || leg.shins) ? leg.d.edges : "M0 0" }
     }
     ShapePath {
         strokeWidth: -1
@@ -56,7 +57,7 @@ Shape {
             GradientStop { position: 0; color: leg.coat }
             GradientStop { position: 0.75; color: leg.sleeve }
         }
-        PathSvg { path: (leg.lower || leg.raised) && !leg.feetOnly ? leg.d.lower : "M0 0" }
+        PathSvg { path: (leg.lower || leg.raised) && (!leg.feetOnly || leg.shins) ? leg.d.lower : "M0 0" }
     }
     ShapePath {
         strokeWidth: 0.3
@@ -77,7 +78,7 @@ Shape {
     }
     // the coat's marks on this part of it (Skins.js leg): up on the upper leg, the rest below; hind: only on the hind legs, or (false) the front
     Repeater {
-        model: leg.feetOnly ? [] : leg.cat.lk.marks.leg.filter(m => (m.up ? !leg.lower : leg.lower || leg.raised) && (m.hind === undefined || m.hind === (leg.i % 2 === 1)))
+        model: leg.feetOnly && !(leg.shins && leg.lower) ? [] : leg.cat.lk.marks.leg.filter(m => (m.up ? !leg.lower : leg.lower || leg.raised) && (m.hind === undefined || m.hind === (leg.i % 2 === 1)))
         CatMark { limb: leg }
     }
 }

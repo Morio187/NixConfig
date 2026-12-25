@@ -49,8 +49,8 @@ Item {
     readonly property color dark: lk.dark
     readonly property color light: silhouette ? fur : Qt.tint(fur, "#38fff6ec") // the lit top of its back
     // a pale creature's coat is edged a little darker round the trunk, the skull, the ears, the legs and the tail, so it reads on the
-    // light ground as on the dark (not a house cat's: a white cat edged looks traced)
-    readonly property color edge: !silhouette && plan !== M.CAT && fur.hslLightness > 0.78 ? Qt.darker(shade, 1.4) : "transparent"
+    // light ground as on the dark (not a house cat's: a white cat edged looks traced); a skin's own edge (lk.edge) before that
+    readonly property color edge: silhouette ? "transparent" : lk.edge ? lk.edge : plan !== M.CAT && fur.hslLightness > 0.78 ? Qt.darker(shade, 1.4) : "transparent"
     readonly property color earEdge: edge.a > 0 && tint(lk.ear.c).hslLightness > 0.78 ? edge : "transparent" // a dark ear on a pale coat keeps its own edge
     // the skin's own colours, with its fur and shade following the rainbow's
     function tint(c: string): color {
@@ -692,6 +692,7 @@ Item {
     readonly property var plan: M.planOf(lk.plan)
     // a build with its own trunk (CatMoves.js shapes): no neck, no shade crescent behind the cheek, no fold of belly shade or back light sitting up
     readonly property bool shaped: plan.body.shape !== ""
+    readonly property bool shins: shaped && !!M.shapes[plan.body.shape].shins // and its legs show from the elbow and knee down
     readonly property var neck: M.neckOf(plan)
     // on the rim, how far right a plan's tail may reach (the clock's line, back through the plan's size and the tail's width)
     readonly property real tailRoom: rimmed && plan !== M.CAT ? 16 + 14.3 / plan.size - 0.62 * lk.tail.w : 0

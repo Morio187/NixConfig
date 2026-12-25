@@ -137,7 +137,7 @@ fx.pouchTop = [1, 0.6].flatMap(k => Sx.look("groundcat-day").marks.top.map(m => 
 fx.shapes = Object.keys(Mx.shapes).map(shape => ({ shape, poses: Object.entries(poses).map(([name, a]) => {
     const c = Mx.trunk(...a, { body: { shape } });
     return { name, args: a, t: c.t, b: c.b, shoulder: c.shoulder, hip: c.hip, headAt: Mx.headAt(c), trunkD: Mx.trunkD(c, [3.2, 5.1], [5.8, 13.4]) };
-}) }));
+}), shins: !!Mx.shapes[shape].shins }));
 fs.mkdirSync(path.join(__dirname, "../app/src/test/resources"), { recursive: true });
 fs.writeFileSync(path.join(__dirname, "../app/src/test/resources/geometry.json"), JSON.stringify(fx));
 // the shell's sounds (crema/assets/sounds, synthesised by crema/dev/make-sounds.py), copied as generated assets
