@@ -241,6 +241,17 @@ for (const s of S.list) {
     assert(fold[2][0] < fold[1][0] - 2 && fold[3][0] > fold[2][0] + 2, "lying, the unicorn's front leg folds under its chest");
     const sitFold = M.legJ(at("unicorn", 0, 1), 2, still, -4, 0);
     assert(sitFold[2][0] < sitFold[1][0] - 2 && sitFold[3][0] > sitFold[2][0] + 2, "sitting, the unicorn folds its front legs too (not a dog's sit)");
+    // walking, over the whole stride, a foreleg's top stays behind the trunk: its shoulder inside it, its elbow under the
+    // chest rather than out ahead of it (the far leg would come loose from the body)
+    for (const id of ["unicorn", "comet-kirin"]) {
+        const c = at(id, 1, 0);
+        for (let ph = 0; ph < 6.28; ph += 0.1)
+            for (const i of [0, 2]) {
+                const j = M.legJ(c, i, { phase: ph, gait: 1, gaitLen: 7, stride: 0, gallop: false, dir: 1, amp: 1 }, 0, 0);
+                assert(j[0][0] > c.b[0][0] && j[0][1] > c.t[0][1] && j[0][1] < c.b[1][1], id + ": the shoulder inside the trunk " + ph.toFixed(1));
+                assert(j[1][0] >= c.b[1][0], id + ": the elbow under the chest " + i + " " + ph.toFixed(1));
+            }
+    }
     // a griffin: an eagle's head on the cat's trunk, talons in front and a lion's paws behind
     const gP = M.planOf(S.look("griffin").plan), gc = at("griffin", 1, 0);
     assert(gP.head.skull === "eagle" && gP.body.shape === "" && M.legD(gc, 2, M.legJ(gc, 2, still, 0, 0)).paw === M.pawD(M.legJ(gc, 2, still, 0, 0)[3], 0, 1, "talon")

@@ -1108,11 +1108,11 @@ const skulls = {
     // a horse's, in profile: a long wedge angled down from the poll (its ears small on top of it) to a blunt muzzle (snoutD
     // draws it out), the jaw round under a deep cheek and a notch at the throat where the neck goes up behind it
     horse: { d: "M9.4 1.6C10.6 1.6 11.3 2.4 11.2 3.6C11.1 4.8 10.9 6 10.6 7.2L10.2 7.6C10.2 8.8 9.6 10.4 8.4 11.2C7.4 11.8 6.2 11.9 5.6 11.8C4.6 11.8 3.8 11.8 3.2 11.7C2.3 11.6 1.6 11 1.6 10.2L1.6 8.8C1.8 7.6 2.5 6.4 3.3 5.6C4.6 4.2 6.2 3 7.4 2.2C8 1.8 8.7 1.6 9.4 1.6Z",
-        rim: "M3.2 11.7C2.3 11.6 1.6 11 1.6 10.2L1.6 8.8C1.8 7.6 2.5 6.4 3.3 5.6C4.6 4.2 6.2 3 7.4 2.2", neck: [[10.8, 3.2], [10.4, 7.6]], bare: true },
+        rim: "M10.2 7.6C10.2 8.8 9.6 10.4 8.4 11.2C7.4 11.8 6.2 11.9 5.6 11.8C4.6 11.8 3.8 11.8 3.2 11.7C2.3 11.6 1.6 11 1.6 10.2L1.6 8.8C1.8 7.6 2.5 6.4 3.3 5.6C4.6 4.2 6.2 3 7.4 2.2", neck: [[10.8, 3.2], [10.4, 7.6]], bare: true },
     // an eagle's (a griffin's): a round crown, and behind, its hackles, a ruff of pointed feathers laid back down the
     // nape that runs on into the neck and over the chest
     eagle: { d: "M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z",
-        rim: "M5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9", neck: [[10.8, 4.4], [8.6, 12.4]], bare: true }
+        rim: "M8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12", neck: [[10.8, 4.4], [8.6, 12.4]], bare: true }
 };
 // where the trunk's outline meets the head, in the head's own points: the cat's neck, from the nape to the throat; a
 // build with its own trunk has none, its back rises on from the crown between the ears and its belly from under the chin
@@ -1277,6 +1277,8 @@ function legJ(c, i, w, feet, lift) {
     else if (hare) // a long hind foot, its heel on the floor under the haunch
         C = [P[0] + 3.3 - f[0] * 0.12, P[1] - 0.4 + f[1] * 0.3];
     const up = [A, hind ? knee(A, C, 3.6 * L, 3.5 * L, 1) : knee(A, C, 3 * L, 3.3 * L, -1), C, P];
+    if (hoofed && !hind) // a hoofed build's elbow stays under the chest as the foreleg reaches forward: the leg leaves the trunk by its underside
+        up[1] = [Math.max(up[1][0], c.b[1][0] + 0.4), up[1][1]];
     const low = hind ? foot === "hare" ? [A, at([19.2, 12.6], [16.6, 12.6], 0), at([22.6, 15.1], [20.6, 15.1], 0), at([16.4, 15.3], [14.4, 15.3], 0)] // the long foot flat under it
             : [A, at([18.2, 13], [14.2, 12.9], 0), at([21.6, 14.9], [18, 15.1], 0), at([16.6, 15.25], [13.3, 15.25], 0)]
         : hoofed ? [A, at([12, 14.4], [12, 14.2], 0), at([9.2, 15.1], [9, 15], 0), at([12, 15.3], [11.8, 15.3], 0)] // lying and sitting, folded under the chest: the knee forward, the hoof back
@@ -1405,7 +1407,8 @@ function tailP(c, kind, up, swing, flick, room) {
         const p = [[c.t[5][0] - 1.2, c.t[5][1] + 0.8]];
         for (let i = 0; i < 5; i++) {
             const w = kind === "cat" && wraps(c.P || CAT) ? c.sit : 0; // sitting, it lies round the feet, held up or not
-            const low = kind === "bob" ? tailA.bobLie[i] : mix(mix(mix(tailA.lie[i], tailA.ring[i], c.ring || 0), w ? tailA.wrap[i] : tailA.sit[i], c.sit), tailA.hang[i], c.sh);
+            // lying, a brush (a griffin's, a kirin's) lies out behind along the floor as it does sitting, not round the front
+            const low = kind === "bob" ? tailA.bobLie[i] : mix(mix(mix((kind === "cat" && T.brush ? tailA.sit : tailA.lie)[i], tailA.ring[i], c.ring || 0), w ? tailA.wrap[i] : tailA.sit[i], c.sit), tailA.hang[i], c.sh);
             let a = (kind === "curl" ? tailA.curl[i] : mix(low, mix(own[i], tailA.wrap[i], w), up)) + swing * (0.4 + 0.3 * i) // a swing runs down it, so it bends rather than turning stiff on its root
                 + (i > 2 ? flick * (1 - up) * (c.sit > 0.5 ? -1 : 1) * (i - 2) : 0); // the tip lifts from where it lies
             if (q) // standing, hung down and forward; sitting, raised up behind the back

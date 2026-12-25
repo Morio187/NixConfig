@@ -386,7 +386,8 @@ object CatGeometry {
         val C = if (foot == "plant") (if (hind) mixP(pt(P[0] + 2.1 - f[0] * 0.1, P[1] - 0.55 + f[1] * 0.35), pt(P[0] + 0.8, P[1] - 2.1), unit(f[0] / 2.5)) else pt(P[0] + 0.75 - f[0] * 0.05 - f[1] * 0.2, P[1] - 0.9)) // heel down; a hind heel lifts as the foot goes back behind it
             else if (hare) pt(P[0] + 3.3 - f[0] * 0.12, P[1] - 0.4 + f[1] * 0.3) // a long hind foot, its heel on the floor under the haunch
             else if (hind) pt(P[0] + (if (hoofed) 0.4 else 1.25) * L - f[0] * 0.16, P[1] - 2.35 * L + f[1] * 0.2) else pt(P[0] + (if (hoofed) 0.0 else 0.35) * L - f[0] * 0.1 - f[1] * 0.45, P[1] - 1.5 * L) // a hoofed build's wrist and hock over the hoof
-        val up = listOf(A, if (hind) knee(A, C, 3.6 * L, 3.5 * L, 1.0) else knee(A, C, 3.0 * L, 3.3 * L, -1.0), C, P)
+        val up = listOf(A, if (hind) knee(A, C, 3.6 * L, 3.5 * L, 1.0) else knee(A, C, 3.0 * L, 3.3 * L, -1.0), C, P).let { u -> // a hoofed build's elbow stays under the chest as the foreleg reaches forward
+            if (hoofed && !hind) listOf(u[0], pt(max(u[1][0], c.b[1][0] + 0.4), u[1][1]), u[2], u[3]) else u }
         val low = if (hind && foot == "hare") mutableListOf(A, at(pt(19.2, 12.6), pt(16.6, 12.6), 0.0), at(pt(22.6, 15.1), pt(20.6, 15.1), 0.0), at(pt(16.4, 15.3), pt(14.4, 15.3), 0.0)) // the long foot flat under it
             else if (hind) mutableListOf(A, at(pt(18.2, 13.0), pt(14.2, 12.9), 0.0), at(pt(21.6, 14.9), pt(18.0, 15.1), 0.0), at(pt(16.6, 15.25), pt(13.3, 15.25), 0.0))
             else if (hoofed) mutableListOf(A, at(pt(12.0, 14.4), pt(12.0, 14.2), 0.0), at(pt(9.2, 15.1), pt(9.0, 15.0), 0.0), at(pt(12.0, 15.3), pt(11.8, 15.3), 0.0)) // lying and sitting, folded under the chest: the knee forward, the hoof back
@@ -553,7 +554,7 @@ object CatGeometry {
             else if ((kind == "cat" && c.plan.flipper != 0.0) || c.plan.fin != 0.0) max(upIn, 1 - c.sit) else upIn // a seal's lies out behind it; an axolotl's finned tail too
         val p = arrayListOf(pt(c.t[5][0] - 1.2, c.t[5][1] + 0.8))
         fun mix(a: Double, b: Double, k: Double) = a + (b - a) * k
-        val lie = tailA.getValue("lie"); val ring = tailA.getValue("ring"); val sit = tailA.getValue("sit"); val hang = tailA.getValue("hang"); val wrap = tailA.getValue("wrap")
+        val lie = tailA.getValue(if (kind == "cat" && c.plan.brush != 0.0) "sit" else "lie"); val ring = tailA.getValue("ring"); val sit = tailA.getValue("sit"); val hang = tailA.getValue("hang"); val wrap = tailA.getValue("wrap")
         val own = (if (kind == "cat") tailA[c.plan.carry] else tailA[kind]) ?: tailA.getValue("cat")
         for (i in 0 until 5) {
             val w = if (kind == "cat" && wraps(c.plan)) c.sit else 0.0 // sitting, it lies round the feet, held up or not
@@ -888,9 +889,9 @@ object CatGeometry {
         // a harbour seal's: a round dome with no ears, its back running on down into the neck
         "seal" to Skull("M1.8 7C2 4.6 4.2 3 7 3C9.6 3 11.4 4.4 12 6.6L12.6 9.6C11.6 11.4 9.6 12.2 7.4 12.2C5.4 12.2 3.6 11.8 2.6 10.8C1.8 10 1.6 8.4 1.8 7Z", "M2.6 10.8C1.8 10 1.6 8.4 1.8 7C2 4.6 4.2 3 7 3", listOf(pt(10.2, 4.1), pt(4.6, 12.2))),
         // a horse's, in profile: a long wedge angled down from the poll to a blunt muzzle, the jaw round under a deep cheek, a notch at the throat
-        "horse" to Skull("M9.4 1.6C10.6 1.6 11.3 2.4 11.2 3.6C11.1 4.8 10.9 6 10.6 7.2L10.2 7.6C10.2 8.8 9.6 10.4 8.4 11.2C7.4 11.8 6.2 11.9 5.6 11.8C4.6 11.8 3.8 11.8 3.2 11.7C2.3 11.6 1.6 11 1.6 10.2L1.6 8.8C1.8 7.6 2.5 6.4 3.3 5.6C4.6 4.2 6.2 3 7.4 2.2C8 1.8 8.7 1.6 9.4 1.6Z", "M3.2 11.7C2.3 11.6 1.6 11 1.6 10.2L1.6 8.8C1.8 7.6 2.5 6.4 3.3 5.6C4.6 4.2 6.2 3 7.4 2.2", listOf(pt(10.8, 3.2), pt(10.4, 7.6)), bare = true),
+        "horse" to Skull("M9.4 1.6C10.6 1.6 11.3 2.4 11.2 3.6C11.1 4.8 10.9 6 10.6 7.2L10.2 7.6C10.2 8.8 9.6 10.4 8.4 11.2C7.4 11.8 6.2 11.9 5.6 11.8C4.6 11.8 3.8 11.8 3.2 11.7C2.3 11.6 1.6 11 1.6 10.2L1.6 8.8C1.8 7.6 2.5 6.4 3.3 5.6C4.6 4.2 6.2 3 7.4 2.2C8 1.8 8.7 1.6 9.4 1.6Z", "M10.2 7.6C10.2 8.8 9.6 10.4 8.4 11.2C7.4 11.8 6.2 11.9 5.6 11.8C4.6 11.8 3.8 11.8 3.2 11.7C2.3 11.6 1.6 11 1.6 10.2L1.6 8.8C1.8 7.6 2.5 6.4 3.3 5.6C4.6 4.2 6.2 3 7.4 2.2", listOf(pt(10.8, 3.2), pt(10.4, 7.6)), bare = true),
         // an eagle's (a griffin's): a round crown, its hackles laid back in points down the nape into the neck and chest
-        "eagle" to Skull("M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z", "M5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9", listOf(pt(10.8, 4.4), pt(8.6, 12.4)), bare = true)
+        "eagle" to Skull("M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z", "M8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12", listOf(pt(10.8, 4.4), pt(8.6, 12.4)), bare = true)
     )
     fun skullOf(p: Plan) = skulls[p.skull]?.d ?: skull
     fun faceRimOf(p: Plan) = skulls[p.skull]?.rim ?: faceRim

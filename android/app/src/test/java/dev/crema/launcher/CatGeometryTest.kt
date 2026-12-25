@@ -193,6 +193,15 @@ class CatGeometryTest {
                 pts(JSONArray().put(po.getJSONArray("shoulder")).put(po.getJSONArray("hip")).put(po.getJSONArray("headAt")), listOf(c.shoulder, c.hip, CatGeometry.headAt(c)), "$what shoulder, hip, head")
                 same(po.getString("trunkD"), CatGeometry.trunkD(c, doubleArrayOf(3.2, 5.1), doubleArrayOf(5.8, 13.4)), "$what trunkD", body) } }
     }
+    @Test fun steedForelegs() = fx.getJSONArray("plans").let { a -> // walking, a unicorn's or kirin's foreleg top stays behind the trunk over the whole stride
+        for (n in 0 until a.length()) { val o = a.getJSONObject(n); val id = o.getString("id"); if (o.getJSONObject("plan").optJSONObject("body")?.optString("shape") != "steed") continue
+            val plan = CatGeometry.Plan.of(o.getJSONObject("plan")); val c = CatGeometry.trunk(1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, plan)
+            var ph = 0.0
+            while (ph < 6.28) { for (i in listOf(0, 2)) { val j = CatGeometry.legJ(c, i, CatGeometry.Gait(ph, 1.0, 7.0, 0.0, false, 1, 1.0), 0.0, 0.0).p
+                    assertTrue("$id shoulder inside the trunk $ph", j[0][0] > c.b[0][0] && j[0][1] > c.t[0][1] && j[0][1] < c.b[1][1])
+                    assertTrue("$id elbow under the chest $i $ph", j[1][0] >= c.b[1][0]) }
+                ph += 0.1 } }
+    }
     @Test fun ears() = fx.getJSONArray("ears").let { a ->
         for (i in 0 until a.length()) { val o = a.getJSONObject(i)
             same(o.getString("out"), CatGeometry.earD(args(o).getString(0)), "ear ${args(o)}") }
