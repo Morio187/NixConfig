@@ -571,7 +571,7 @@ object CatGeometry {
         // not a hoofed beast's hair tail (a unicorn's), which hangs behind the rump and lies on the floor behind
         "wrap" to doubleArrayOf(96.0, 150.0, 178.0, 188.0, 214.0),
         // train: a firebird's long tail feathers, trailing back and a little down; swim: a fish's, straight back off its body (both so however it lies or sits)
-        "train" to doubleArrayOf(12.0, 18.0, 24.0, 30.0, 36.0), "swim" to doubleArrayOf(0.0, 0.0, 2.0, 4.0, 4.0))
+        "train" to doubleArrayOf(6.0, 12.0, 20.0, 30.0, 42.0), "swim" to doubleArrayOf(0.0, 0.0, 2.0, 4.0, 4.0))
     fun wraps(p: Plan) = (p.carry == "hook" || p.carry == "down") && p.foot != "hoof" && p.brush == 0.0 // a brush lies out behind, round the haunch
     private val bone = mapOf("cat" to 2.2, "bob" to 0.95, "curl" to 1.7)
 
