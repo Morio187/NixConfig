@@ -1040,6 +1040,8 @@ function planOf(o) {
 // how much higher longer legs hold the body (6.6: shoulder or hip to the floor, standing)
 const legLift = P => (P.legs.len - 1) * 6.6;
 
+const humpAt = [0.35, 1, 0.75, 0.25, 0, 0], backAt = [0, 0.15, 0.45, 0.8, 1, 0.8];
+
 // c: the trunk's columns and what the limbs need of them. sx, sy stretch it from the rump and the floor, as ever.
 // P: the body plan (planOf); the trunk carries it to the legs, tail and head
 function trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, P) {
@@ -1077,8 +1079,6 @@ function trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, P) {
         c.P = P;
     return c;
 }
-
-const humpAt = [0.35, 1, 0.75, 0.25, 0, 0], backAt = [0, 0.15, 0.45, 0.8, 1, 0.8];
 
 // a smooth line through points (Catmull-Rom), closed or open
 function through(p, closed) {
