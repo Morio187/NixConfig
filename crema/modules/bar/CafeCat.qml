@@ -918,8 +918,8 @@ Item {
                     readonly property bool fan: root.tailKind === "fan"
                     cat: root
                     // a fan's tails a little darker the further back they lie, so each stands off the next
-                    dim: fan && root.plan.tail.vary ? 0.22 * (1 - index / (root.lk.tail.n - 1)) : 0
-                    line: fan ? M.fanP(root.trunk, index, root.lk.tail.n, root.tailUp, root.tail, root.flick, root.phase, root.gait) : M.tailP(root.trunk, root.tailKind, root.tailUp, root.tail, root.flick, root.tailRoom)
+                    dim: fan && root.plan.tail.vary ? 0.16 * (1 - index / (root.lk.tail.n - 1)) : 0
+                    line: fan ? M.fanP(root.trunk, index, root.lk.tail.n, root.tailUp, root.tail, root.flick, root.phase, root.gait, 2 * Math.PI * root.breathAt / (root.watching ? 2300 : 4100)) : M.tailP(root.trunk, root.tailKind, root.tailUp, root.tail, root.flick, root.tailRoom)
                 }
             }
             Shape {

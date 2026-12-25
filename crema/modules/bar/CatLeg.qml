@@ -20,6 +20,7 @@ Shape {
     readonly property color skin: far ? cat.shade : cat.fur
     readonly property color coat: cat.lk.sleeves ? sleeve : skin
     // a dark leg on a pale coat (a panda's, a fox's stockings) has its own dark edge, not the coat's pale shade round it
+    readonly property bool toes: !/hoof|talon/.test(cat.plan.legs.foot) // a hoof or a bird's foot has no toe lines
     readonly property color rimC: sleeve.hslLightness < 0.3 && !Qt.colorEqual(sleeve, skin) ? Qt.darker(sleeve, 1.35) : cat.shade
 
     anchors.fill: parent
@@ -68,9 +69,9 @@ Shape {
     }
     ShapePath {
         strokeWidth: 0.22
-        strokeColor: leg.lower && !leg.far ? leg.rimC : "transparent"
+        strokeColor: leg.lower && !leg.far && leg.toes ? leg.rimC : "transparent"
         fillColor: "transparent"
-        PathSvg { path: leg.lower && !leg.far ? M.toesD(leg.j[3], leg.j[4]) : "M0 0" }
+        PathSvg { path: leg.lower && !leg.far && leg.toes ? M.toesD(leg.j[3], leg.j[4]) : "M0 0" }
     }
     // the coat's marks on this part of it (Skins.js leg): up on the upper leg, the rest below; hind: only on the hind legs, or (false) the front
     Repeater {
