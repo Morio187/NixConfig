@@ -345,8 +345,10 @@ private class CatFrame(val r: CatRig, val lk: JSONObject, val c: CatGeometry.Tru
     val inner = color(lk.optString("inner")) ?: fur
     val dark = color(lk.optString("dark")) ?: Color.Black
     val light = tint(fur, Color(0x38fff6ec)) // the lit top of its back
-    // a pale coat is edged a little darker round the trunk, the skull, the legs and the tail, so it reads on the light ground as on the dark
-    val edge = if (lightness(fur) > 0.78f) darker(shade, 1.4f) else null
+    // a pale creature's coat is edged a little darker round the trunk, the skull, the ears, the legs and the tail, so it reads on the
+    // light ground as on the dark (not a house cat's: a white cat edged looks traced)
+    val edge = if (c.plan !== CatGeometry.Plan.CAT && lightness(fur) > 0.78f) darker(shade, 1.4f) else null
+    val earEdge = edge?.takeIf { lightness(color(lk.optJSONObject("ear")?.optString("c")) ?: fur) > 0.78f } // a dark ear on a pale coat keeps its own edge
     val marks = lk.optJSONObject("marks") ?: JSONObject()
     val pawC = color(lk.optString("sock"))?.takeIf { it.alpha > 0f } ?: color(lk.optString("paw")) ?: inner
     // each leg is drawn in two parts (upper, then lower): its lines are worked out once
@@ -419,13 +421,19 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 // what grows from its back (wings), swung by the rig's wing, going with the withers
                 val at = CatGeometry.along(c.t, 0.45)
                 translate((at[0] - 17).toFloat(), (at[1] - 6.6).toFloat()) {
-                    rotate((r["wing"] - 30 * sit * (1 - stand)).toFloat(), pivot = Offset(17f, 7.5f)) { marks(fr.marks.optJSONArray("back"), ga) }
+                    val back = fr.marks.optJSONArray("back")
+                    val fold = (0 until (back?.length() ?: 0)).any { back!!.optJSONObject(it)?.has("fold") == true } // a bird's folded wing lies down along the sloped back
+                    rotate((r["wing"] + (if (fold) 15 else -30) * sit * (1 - stand)).toFloat(), pivot = Offset(17f, 7.5f)) { marks(back, ga) }
                 }
                 // the trunk with the neck, the skin's marks laid on it, and the near legs, breathing
                 scale(1f, 1 + 0.035f * breath, pivot = Offset(27f, c.floor.toFloat())) {
                     val trunkD = CatGeometry.trunkD(c, fr.onHead(10.2, 5.6), fr.onHead(6.2, 10.6))
                     fill(trunkD, fr.fur, ga)
                     stroke(trunkD, fr.edge, 0.35f, ga)
+                    if (fr.edge != null && tailKind(tail) == "stub") { // an edged stub runs on into the rump: only its outer side edged, no ring
+                        val w = tail.optDouble("w", 2.6); val p = CatGeometry.stubAt(c)
+                        fill(CatGeometry.ell(p[0], p[1], 0.4 + w * 0.45, 0.4 + w * 0.45), color(tail.optString("c")) ?: fr.shade, ga)
+                    }
                     fill(CatGeometry.bandD(c, 0.1, 0.95, 0.7, 1.0), fr.shade, ga) // the belly turns under
                     if (r["side"] > 0.01f) fill(CatGeometry.bandD(c, 0.12, 0.9, 0.5, 1.0), fr.inner, ga * 0.8f * r["side"]) // flopped, the pale belly to you
                     fill(CatGeometry.bandD(c, 0.14, 0.92, 0.0, 0.17), fr.light, ga) // and the light along the back
@@ -581,12 +589,12 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double, turn: Double) {
         scale(k, k, pivot = Offset.Zero) {
             rotate(r["hr"], pivot = Offset(6.5f, 10f)) {
                 marks(fr.marks.optJSONArray("behind"), a) // a mane or what hangs behind the head
-                stroke(CatGeometry.snoutD(CatGeometry.skull, plan.muzzle), fr.edge, 0.6f, a) // a pale coat's edge round the skull, the skull over its inner half
+                stroke(CatGeometry.snoutD(CatGeometry.skullRim, plan.muzzle), fr.edge, 0.6f, a) // a pale coat's edge round the skull, the skull over its inner half; not over the crown between the ears
                 val earC = color(ear.optString("c")) ?: fr.fur
                 val earIn = color(ear.optString("inC"))
                 val tufts = ear.optString("x", "M0 0").let { x -> tuftsOf.getOrPut(x) { if (x == "M0 0") emptyList() else x.split("M").filter { it.isNotBlank() }.map { "M$it" } } }
-                rotate(r["earL"], pivot = Offset(4.2f, 4.4f)) { scale(es, es, pivot = Offset(4.2f, 4.4f)) { fill(CatGeometry.earD(ear.optString("L")), earC, a); fill(CatGeometry.earD(ear.optString("Li")), earIn, a); tufts.getOrNull(0)?.let { fill(it, fr.dark, a) } } }
-                rotate(r["earR"], pivot = Offset(9f, 4.2f)) { scale(es, es, pivot = Offset(9f, 4.2f)) { fill(CatGeometry.earD(ear.optString("R")), earC, a); fill(CatGeometry.earD(ear.optString("Ri")), earIn, a); tufts.getOrNull(1)?.let { fill(it, fr.dark, a) } } }
+                rotate(r["earL"], pivot = Offset(4.2f, 4.4f)) { scale(es, es, pivot = Offset(4.2f, 4.4f)) { fill(CatGeometry.earD(ear.optString("L")), earC, a); stroke(CatGeometry.earD(ear.optString("L")), fr.earEdge, 0.35f, a); fill(CatGeometry.earD(ear.optString("Li")), earIn, a); tufts.getOrNull(0)?.let { fill(it, fr.dark, a) } } }
+                rotate(r["earR"], pivot = Offset(9f, 4.2f)) { scale(es, es, pivot = Offset(9f, 4.2f)) { fill(CatGeometry.earD(ear.optString("R")), earC, a); stroke(CatGeometry.earD(ear.optString("R")), fr.earEdge, 0.35f, a); fill(CatGeometry.earD(ear.optString("Ri")), earIn, a); tufts.getOrNull(1)?.let { fill(it, fr.dark, a) } } }
                 // skull, the shade under its cheek, the light on its brow, the muzzle; the face on it turned (yaw)
                 fill(CatGeometry.snoutD(CatGeometry.skull, plan.muzzle), fr.fur, a)
                 fill(fc(CatGeometry.cheek), fr.shade, a)

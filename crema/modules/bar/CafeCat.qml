@@ -48,8 +48,10 @@ Item {
     readonly property color inner: lk.inner
     readonly property color dark: lk.dark
     readonly property color light: silhouette ? fur : Qt.tint(fur, "#38fff6ec") // the lit top of its back
-    // a pale coat is edged a little darker round the trunk, the skull, the legs and the tail, so it reads on the light ground as on the dark
-    readonly property color edge: !silhouette && fur.hslLightness > 0.78 ? Qt.darker(shade, 1.4) : "transparent"
+    // a pale creature's coat is edged a little darker round the trunk, the skull, the ears, the legs and the tail, so it reads on the
+    // light ground as on the dark (not a house cat's: a white cat edged looks traced)
+    readonly property color edge: !silhouette && plan !== M.CAT && fur.hslLightness > 0.78 ? Qt.darker(shade, 1.4) : "transparent"
+    readonly property color earEdge: edge.a > 0 && tint(lk.ear.c).hslLightness > 0.78 ? edge : "transparent" // a dark ear on a pale coat keeps its own edge
     // the skin's own colours, with its fur and shade following the rainbow's
     function tint(c: string): color {
         return c === lk.fur ? fur : c === lk.shade ? shade : c;
@@ -951,7 +953,7 @@ Item {
                 anchors.fill: parent
                 readonly property var at: M.along(root.trunk.t, 0.45)
                 transform: [
-                    Rotation { origin.x: 17; origin.y: 7.5; angle: root.wing - 30 * root.sit * (1 - root.stand) },
+                    Rotation { origin.x: 17; origin.y: 7.5; angle: root.wing + (root.lk.marks.back.some(m => m.fold) ? 15 : -30) * root.sit * (1 - root.stand) }, // a bird's folded wing lies down along the sloped back
                     Translate { x: withers.at[0] - 17; y: withers.at[1] - 6.6 }
                 ]
                 Repeater {
@@ -973,6 +975,11 @@ Item {
                         fillColor: root.fur
                         fillRule: ShapePath.WindingFill
                         PathSvg { path: M.trunkD(root.trunk, root.onHead(10.2, 5.6), root.onHead(6.2, 10.6)) }
+                    }
+                    ShapePath { // an edged stub runs on into the rump: only its outer side edged, no ring
+                        strokeWidth: -1
+                        fillColor: root.tint(root.lk.tail.c)
+                        PathSvg { path: root.tailKind === "stub" && root.edge.a > 0 ? M.ell(M.stubAt(root.trunk)[0], M.stubAt(root.trunk)[1], 0.4 + root.lk.tail.w * 0.45, 0.4 + root.lk.tail.w * 0.45) : "M0 0" }
                     }
                     ShapePath { // the belly turns under
                         strokeWidth: -1
@@ -1051,20 +1058,20 @@ Item {
                     model: root.lk.marks.behind
                     CatMark {}
                 }
-                Layers { // a pale coat's edge round the skull, the skull over its inner half
+                Layers { // a pale coat's edge round the skull, the skull over its inner half; not over the crown between the ears
                     anchors.fill: parent
                     visible: root.edge.a > 0
-                    l: [{ s: root.edge, w: 0.6, d: M.snoutD(M.skull, root.plan.head.muzzle) }]
+                    l: [{ s: root.edge, w: 0.6, d: M.snoutD(M.skullRim, root.plan.head.muzzle) }]
                 }
                 Layers {
                     anchors.fill: parent
                     transform: [Scale { origin.x: 4.2; origin.y: 4.4; xScale: root.plan.ear.scale; yScale: root.plan.ear.scale }, Rotation { origin.x: 4.2; origin.y: 4.4; angle: root.earL }]
-                    l: [{ f: root.tint(root.lk.ear.c), d: M.earD(root.lk.ear.L) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Li) }, root.tufts[0] ? { f: root.dark, d: root.tufts[0] } : {}]
+                    l: [{ f: root.tint(root.lk.ear.c), s: root.earEdge, w: 0.35, d: M.earD(root.lk.ear.L) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Li) }, root.tufts[0] ? { f: root.dark, d: root.tufts[0] } : {}]
                 }
                 Layers {
                     anchors.fill: parent
                     transform: [Scale { origin.x: 9; origin.y: 4.2; xScale: root.plan.ear.scale; yScale: root.plan.ear.scale }, Rotation { origin.x: 9; origin.y: 4.2; angle: root.earR }]
-                    l: [{ f: root.tint(root.lk.ear.c), d: M.earD(root.lk.ear.R) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Ri) }, root.tufts[1] ? { f: root.dark, d: root.tufts[1] } : {}]
+                    l: [{ f: root.tint(root.lk.ear.c), s: root.earEdge, w: 0.35, d: M.earD(root.lk.ear.R) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Ri) }, root.tufts[1] ? { f: root.dark, d: root.tufts[1] } : {}]
                 }
                 // skull, the shade under its cheek, the light on its brow; the face on it turned three-quarters (yaw)
                 Layers {

@@ -474,9 +474,10 @@ object CatGeometry {
         "down" to doubleArrayOf(42.0, 64.0, 80.0, 92.0, 104.0), "sickle" to doubleArrayOf(-56.0, -94.0, -128.0, -156.0, -176.0),
         // hook: a big cat's, hung low off the rump and the end turned up and out
         "hook" to doubleArrayOf(34.0, 66.0, 84.0, 52.0, -8.0),
-        // wrap: a hung tail (hook, down) sitting: down off the rump to the floor, forward round the feet, the end turned up
+        // wrap: a hung tail (hook, down) sitting: down off the rump to the floor, forward round the feet, the end turned up;
+        // not a hoofed beast's hair tail (a unicorn's), which hangs behind the rump and lies on the floor behind
         "wrap" to doubleArrayOf(96.0, 150.0, 178.0, 188.0, 214.0))
-    fun wraps(p: Plan) = p.carry == "hook" || p.carry == "down"
+    fun wraps(p: Plan) = (p.carry == "hook" || p.carry == "down") && p.foot != "hoof"
     private val bone = mapOf("cat" to 2.2, "bob" to 0.95, "curl" to 1.7)
 
     fun tailP(c: Trunk, kind: String, up: Double, swing: Double, flick: Double): List<DoubleArray> = per(c, listOf("tail", kind, up, swing, flick)) { tailOf(c, kind, up, swing, flick) }
@@ -490,7 +491,8 @@ object CatGeometry {
             val low = if (kind == "bob") tailA.getValue("bobLie")[i] else mix(mix(mix(lie[i], ring[i], c.ring), if (w > 0) wrap[i] else sit[i], c.sit), hang[i], c.sh)
             val a = (if (kind == "curl") tailA.getValue("curl")[i] else mix(low, mix(own[i], wrap[i], w), up)) + swing * (0.4 + 0.3 * i) +
                 (if (i > 2) flick * (1 - up) * (if (c.sit > 0.5) -1 else 1) * (i - 2) else 0.0)
-            val s = (bone[kind] ?: 2.2) * c.plan.tailLen * (if (kind == "cat") 1 + 0.65 * c.ring else 1.0)
+            val s = (bone[kind] ?: 2.2) * c.plan.tailLen * (if (kind == "cat") 1 + 0.65 * c.ring else 1.0) *
+                mix(1.0, min(1.0, 1.12 / c.plan.tailLen), w) // round the feet a long one comes toward you, seen shorter: its end no further than the front paw
             val x = s * cos(rad(a))
             val y = min(c.floor - 0.8, p[i][1] + s * sin(rad(a)))
             val dy = y - p[i][1]
@@ -775,6 +777,8 @@ object CatGeometry {
     // a stub tail's pompom: on the rump, tucked into the haunch sitting
     fun stubAt(c: Trunk): DoubleArray = mixP(pt(c.t[5][0] + 0.6, c.t[5][1] + 1.2), pt(c.t[5][0] - 0.9, c.t[5][1] - 0.6), c.sit)
     const val skull = "M3 4.1C4.1 3.1 5.3 2.8 6.6 2.8C8 2.8 9.3 3.2 10.1 4.2C11 5.2 11.6 6.6 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1Z"
+    // its outline without the crown between the ears (a pale coat's edge: its ends go under the ears, no dash left between them)
+    const val skullRim = "M10.1 4.2C11 5.2 11.6 6.6 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1"
     const val cheek = "M10.6 4.8C11.2 5.7 11.6 6.8 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C7.5 11.5 9.2 10.6 9.9 9.1C10.6 7.7 10.8 6.3 10.6 4.8Z"
     const val brow = "M3.6 3.9C4.6 3.2 5.6 3 6.6 3C7.6 3 8.6 3.2 9.4 3.8C8.4 3.7 7.5 3.8 6.5 3.9C5.5 3.9 4.5 3.8 3.6 3.9Z"
     const val muzzle = "M5 8.9C5.9 8.3 7.3 8.6 7.4 9.7C7.45 10.5 6.9 10.9 6.3 11C6.1 11.5 5.6 11.75 5 11.75C4.3 11.75 3.8 11.5 3.7 11C3 10.9 2.5 10.4 2.6 9.7C2.7 8.6 4.1 8.3 5 8.9Z"

@@ -1295,9 +1295,10 @@ Object.assign(tailA, { low: [26, 16, 8, 2, -10], plume: [-52, -66, -78, -86, -90
 Object.assign(tailA, { down: [42, 64, 80, 92, 104], sickle: [-56, -94, -128, -156, -176], fold: [66, 100, 146, 176, 186] });
 // hook: a big cat's, hung low off the rump and the end turned up and out
 tailA.hook = [34, 66, 84, 52, -8];
-// wrap: a hung tail (hook, down) sitting: down off the rump to the floor, forward round the feet, the end turned up
+// wrap: a hung tail (hook, down) sitting: down off the rump to the floor, forward round the feet, the end turned up;
+// not a hoofed beast's hair tail (a unicorn's), which hangs behind the rump and lies on the floor behind
 tailA.wrap = [96, 150, 178, 188, 214];
-const wraps = P => P.tail.carry === "hook" || P.tail.carry === "down";
+const wraps = P => (P.tail.carry === "hook" || P.tail.carry === "down") && P.legs.foot !== "hoof";
 const bone = { cat: 2.2, bob: 0.95, curl: 1.7 };
 // room (on the bar, a plan's tail): the x it may not reach past (the clock); a tail that would is folded, as little as
 // it takes: down and forward along the floor standing, up behind the back sitting
@@ -1313,7 +1314,8 @@ function tailP(c, kind, up, swing, flick, room) {
                 + (i > 2 ? flick * (1 - up) * (c.sit > 0.5 ? -1 : 1) * (i - 2) : 0); // the tip lifts from where it lies
             if (q) // standing, hung down and forward; sitting, raised up behind the back
                 a = mix(a, mix(tailA.fold[i], tailA.cat[i], c.sit), q);
-            const s = bone[kind] * T.len * (kind === "cat" ? 1 + 0.65 * (c.ring || 0) : 1); // curled, it reaches round the front to its nose
+            const s = bone[kind] * T.len * (kind === "cat" ? 1 + 0.65 * (c.ring || 0) : 1) // curled, it reaches round the front to its nose
+                * mix(1, Math.min(1, 1.12 / T.len), w); // round the feet a long one comes toward you, seen shorter: its end no further than the front paw
             const x = s * Math.cos(a * Math.PI / 180), y = Math.min(c.floor - 0.8, p[i][1] + s * Math.sin(a * Math.PI / 180)), dy = y - p[i][1]; // on the floor it runs along it
             p.push([p[i][0] + (x < 0 ? -1 : 1) * Math.sqrt(Math.max(0, s * s - dy * dy)), y]);
         }
@@ -1576,6 +1578,8 @@ function headAt(c) {
     return [1.3 - 0.4 * c.sf + 1.6 * c.sit + 0.4 * P.head.drop * up, 4.4 + (c.floor - 16) * (1 - c.sf) - 1.3 * c.sf - 4.6 * c.sit - legLift(P) * up + P.head.drop * up - (c.held || 0)];
 }
 const skull = "M3 4.1C4.1 3.1 5.3 2.8 6.6 2.8C8 2.8 9.3 3.2 10.1 4.2C11 5.2 11.6 6.6 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1Z";
+// its outline without the crown between the ears (a pale coat's edge: its ends go under the ears, no dash left between them)
+const skullRim = "M10.1 4.2C11 5.2 11.6 6.6 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1";
 // the shade behind and under its cheek, the light on its brow, and the muzzle: whisker pads over the chin
 const cheek = "M10.6 4.8C11.2 5.7 11.6 6.8 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C7.5 11.5 9.2 10.6 9.9 9.1C10.6 7.7 10.8 6.3 10.6 4.8Z";
 const brow = "M3.6 3.9C4.6 3.2 5.6 3 6.6 3C7.6 3 8.6 3.2 9.4 3.8C8.4 3.7 7.5 3.8 6.5 3.9C5.5 3.9 4.5 3.8 3.6 3.9Z";

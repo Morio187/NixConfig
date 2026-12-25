@@ -83,6 +83,8 @@ const chest = f => coat({ f, d: CHEST });
 const whiteSock = (x, o, hind) => ({ f: W, o, hind, d: `M${x} -4.6C${r2(x + 1.2)} -1.6 ${r2(x - 0.6)} 1.6 ${r2(x + 0.8)} 4.6L10 4.6L10 -4.6Z` });
 const THROAT = "M5.4 11.3Q7.6 12 9.8 10.8Q10.4 12.4 9.8 13.8Q8 14.3 6.4 13.6Q5.6 12.8 5.4 11.3Z"; // in the head's space, from under the chin down the neck
 const MUZZLE = ell(5, 9.7, 2.9, 2.1);
+// a fox's: its front runs down the skull's own front (Skull in CatMoves.js), so on the long snout the white reaches the edge under the nose
+const FOXMUZZLE = "M5 7.6C6.6 7.6 7.9 8.54 7.9 9.7C7.9 10.9 6.7 11.85 5.3 11.95C4 11.9 3 11.3 2.5 10.4C2.15 10 1.875 9.55 1.7 9.05C2.4 8.2 3.6 7.6 5 7.6Z";
 // a hood up: its outside round the skull, the ears in two pockets, falling at the nape onto the cloak; the rim (its opening) back up round the face
 const HOOD = "M1.3 6.6C1 5 1.4 3.6 2 2.6C1.7 1.4 1.9 0.1 2.4 0C3.2 -0.1 5 1.4 6.2 2C6.9 1.8 7.3 1.8 7.8 1.7C8.8 0.9 10.2 0 10.7 0.2C11.2 0.4 11.2 2 11 3"
     + "C12.2 4.4 12.8 6.4 12.7 8.2C12.6 10 12.2 11.4 11.6 12.4C12.6 13.2 12.4 14 11.6 14.4L9.4 13.4";
@@ -433,7 +435,7 @@ function planFor(s) {
     return p;
 }
 const sp = {
-    fox: (f, w, l) => ({ fur: f, inner: w, ear: "fox", earIn: w, stripes: false, legs: [l, l], paw: l, tail: { w: 4.2, tip: w }, body: [chest(w)], head: [{ f: w, d: MUZZLE }], moves: ["mouse dive"], plan: "fox" }),
+    fox: (f, w, l) => ({ fur: f, inner: w, ear: "fox", earIn: w, stripes: false, legs: [l, l], paw: l, tail: { w: 4.2, tip: w }, body: [chest(w)], head: [{ f: w, d: FOXMUZZLE }], moves: ["mouse dive"], plan: "fox" }),
     redpanda: (f, l) => ({ fur: f, inner: W, ear: "round", earC: W, earIn: f, stripes: false, legs: [l, l], paw: l, tail: { w: 4, ring: lighter(f, 0.35) },
         head: [{ f: W, d: MUZZLE + ell(4.2, 4.6, 0.9, 0.55) + ell(8.6, 4.6, 0.9, 0.55) }, { s: darker(f, 0.25), w: 0.7, d: "M3.8 7.6L3.4 10.4M8.6 7.6L9 10" }], moves: ["rears up"] }),
     raccoon: (f, m) => ({ fur: f, inner: W, ear: "round", earC: f, earIn: W, stripes: false, legs: [m, m], paw: m, tail: { w: 3.6, ring: m },
@@ -528,14 +530,15 @@ legend.forEach(([n, s, w]) => add("legendary", n, s, w));
 const WING = "M16 7.2C15 4.6 16.6 2 20 1.2C19.6 2.4 20.2 3 21.4 3C21 3.8 21.4 4.6 22.6 4.8C21.4 5.8 20 6.8 18.6 7.6Z";
 // a bird's wing folded at its side, held a little up: from the shoulder its arm rises to the wrist under rounded coverts (c),
 // a row of secondaries (s) hangs from it to the back, and the long primaries (p) run from the wrist back over the rump, each
-// feather its own leaf edged in line, as are the coverts, so it reads on a pale coat and a pale ground. A dragon's: a membrane
+// feather its own leaf edged in line, as are the coverts, so it reads on a pale coat and a pale ground (fold: it stays
+// along the back sitting, not tilted up, CafeCat). A dragon's: a membrane
 // (c) on an arm and three long finger bones (line) to the scalloped trailing edge, a claw at the wrist
 const leaf = (x0, y0, x1, y1, w) => {
     const l = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / l * w, ny = (x1 - x0) / l * w, f = x => +x.toFixed(2);
     return `M${x0} ${y0}Q${f((x0 + x1) / 2 + nx)} ${f((y0 + y1) / 2 + ny)} ${x1} ${y1}Q${f((x0 + x1) / 2 - nx)} ${f((y0 + y1) / 2 - ny)} ${x0} ${y0}Z`;
 };
 const birdWing = (c, s, p, line) => [
-    { f: p, s: line, w: 0.18, d: [[19.6, 5.6, 28.8, 5.8], [19, 5.1, 28.6, 4.6], [18.4, 4.6, 27.9, 3.5], [17.8, 4.2, 26.8, 2.6]].map(([x0, y0, x, y]) => leaf(x0, y0, x, y, 0.7)).join("") },
+    { f: p, s: line, w: 0.18, fold: 1, d: [[19.6, 5.6, 28.8, 5.8], [19, 5.1, 28.6, 4.6], [18.4, 4.6, 27.9, 3.5], [17.8, 4.2, 26.8, 2.6]].map(([x0, y0, x, y]) => leaf(x0, y0, x, y, 0.7)).join("") },
     { f: s, s: line, w: 0.18, d: [[21, 5.6, 25, 6.9], [19.4, 5.6, 23.3, 7.3], [17.8, 5.7, 21.5, 7.6], [16.2, 5.8, 19.7, 7.8], [14.6, 6, 17.9, 8]].map(([x0, y0, x, y]) => leaf(x0, y0, x, y, 0.95)).join("") },
     { f: c, s: line, w: 0.22, d: "M12.6 8.4C12.2 5.9 13.6 4 16.2 3.7C18.6 3.4 21.2 3.8 23.4 5C21.4 5.9 19.4 6.4 17.2 6.9C15.6 7.3 14 7.9 12.6 8.4Z" },
     { s: line, w: 0.25, d: "M14 6.4Q15 6.9 16 6.4Q17 6.8 18 6.3Q19 6.6 20.2 6M14.8 5Q15.8 5.4 16.8 4.9Q17.8 5.2 19 4.8" }];
