@@ -351,8 +351,8 @@ const plans = {
     // a snow leopard: thick fur, huge paws, and a tail as long as its body and as thick as a forearm
     snowleopard: { size: 0.98, body: { depth: 1.02 }, legs: { len: 1, thick: 1.12, paw: 1.32 }, head: { k: 0.68, muzzle: 0.18, whiskers: 0.7, eye: "round" },
         ear: { scale: 0.68 }, tail: { len: 1.45, fluff: 0.3, carry: "hook" } },
-    // a cheetah: a tiny head on long thin legs, a deep chest, a long tail
-    cheetah: { body: { depth: 0.9 }, legs: { len: 1.26, thick: 0.76, paw: 0.82 }, head: { k: 0.62, muzzle: 0.2, whiskers: 0.6, eye: "round" },
+    // a cheetah: a tiny head on long thin legs, a deep chest, a long tail; the head carried low, on a cat's short neck
+    cheetah: { body: { depth: 0.9 }, legs: { len: 1.26, thick: 0.76, paw: 0.82 }, head: { k: 0.62, muzzle: 0.2, whiskers: 0.6, eye: "round", drop: 2.4 },
         ear: { scale: 0.72 }, tail: { len: 1.28, carry: "hook" } },
     // a jaguar: stocky, short powerful legs, a massive head, a shorter tail
     jaguar: { size: 1.04, body: { depth: 1.08, hump: 0.2 }, legs: { len: 0.94, thick: 1.34, paw: 1.25 }, head: { k: 0.8, muzzle: 0.3, whiskers: 0.6, eyeK: 0.85, eye: "round" },
@@ -461,6 +461,11 @@ const sp = {
     // its cheek pouches pale and full
     hamster: (f, w) => ({ fur: f, inner: w, plan: "hamster", eye: "#1e1414", iris: "#3a2a24", ear: "small", earIn: "#e8a8a8", stripes: false, tail: { k: "stub", c: f, w: 1.2 }, body: [chest(w)], head: [{ f: w, d: MUZZLE + ell(2.6, 9.6, 2, 1.7) + ell(10.4, 9.6, 2, 1.7) }], moves: ["stuffs its cheeks"] }),
     otter: (f, l) => ({ fur: f, inner: l, ear: "small", eye: "#1e1410", iris: "#3a2a20", nose: "#2a1e18", stripes: false, tail: { w: 3.8 }, plan: "otter", body: [chest(l)], head: [{ f: l, d: MUZZLE + ell(6.5, 9.4, 3.6, 2) }, { f: l, d: THROAT }], moves: ["juggles a pebble"] }),
+    // a sea otter: darker and fuller-furred than a river otter, rounder in the body, a short tail; its head pale (h)
+    // down to the cheeks and throat, the dark of the coat only round the back of the cheek
+    seaotter: (f, l, h) => Object.assign(sp.otter(f, l), { planOver: { size: 0.95, body: { depth: 1.02, back: 1.1 }, legs: { thick: 1.2, paw: 1.08 }, head: { k: 0.78, muzzle: 0.26 }, tail: { len: 0.85 } },
+        head: [{ f: h, d: "M3.3 4.5C4.3 3.6 5.4 3.3 6.6 3.3C7.9 3.3 9.1 3.7 9.9 4.5C10.4 5.4 10.6 6.5 10.4 7.6C10.2 8.8 9.5 9.8 8.4 10.5C7.4 11.1 6.4 11.4 5.3 11.5C4.1 11.4 3.2 10.9 2.7 10.1C2.1 9.3 1.9 8.4 2 7.4C2.1 6.2 2.6 5.2 3.3 4.5Z" },
+            { f: l, d: MUZZLE + ell(6.5, 9.4, 3.6, 2) }, { f: h, d: THROAT }] }),
     bear: (f, m) => ({ fur: f, inner: m, ear: "round", earIn: m, eye: "#2a1a12", stripes: false, tail: { k: "stub", c: f, w: 1 }, plan: "bear", head: [{ f: m, d: MUZZLE }], moves: ["scratches its back"] }),
     // black ears, eye patches (drooping teardrops), legs and a band over the shoulders that runs down into the front legs
     panda: (f, b) => ({ fur: f, shade: mix(f, b, 0.15), inner: f, ear: "round", earC: b, earIn: b, stripes: false, legs: [b, b], paw: b, eye: "#1a1414", iris: "#3a3030", tail: { k: "stub", c: f, w: 1 }, plan: "bear",
@@ -485,9 +490,9 @@ const sp = {
  ["Brown bunny", sp.bunny("#9a7050")], ["Snow bunny", sp.bunny(W)], ["Lop bunny", sp.bunny("#c8a888", "lop")],
  ["Field mouse", sp.mouse("#9a7a5a")], ["White mouse", sp.mouse("#f2eee8")],
  ["Golden hamster", sp.hamster("#d89a50", W)], ["Dwarf hamster", merge(sp.hamster("#a09a94", W), { body: [coat({ f: "#3a3632", under: false, d: spine(1, 19, 1.6) })] })], ["Cream hamster", sp.hamster("#ecd8b8", W)],
- ["River otter", sp.otter("#6a4a32", "#c8a888")], ["Sea otter", sp.otter("#5a4030", "#d8c4a8")],
+ ["River otter", sp.otter("#6a4a32", "#c8a888")], ["Sea otter", sp.seaotter("#4a3428", "#e6dac6", "#c8b498")],
  ["Brown bear cub", sp.bear("#7a5030", "#b08860")], ["Black bear cub", sp.bear("#2a2422", "#b8a088")], ["Polar bear cub", merge(sp.bear("#f4f0e4", "#e8e0d0"), { planOver: { head: { k: 0.8, muzzle: 0.8 }, body: { hump: 0.8 } } })],
- ["Giant panda", sp.panda("#f4f2ee", "#2a2828")], ["Qinling panda", sp.panda("#ece2d6", "#6a4a3a")],
+ ["Giant panda", sp.panda("#f4f2ee", "#2a2828")], ["Qinling panda", sp.panda("#ece2d6", "#5e4234")],
  ["Sable ferret", sp.ferret("#7a5a3a", "#3a2a1e", "#ecdcc4")], ["Albino ferret", merge(sp.ferret("#f4ecdc", "#e8dcc8", "#fbf6ee"), { eye: "#d86a7a" })],
  ["Pink axolotl", sp.axolotl("#f2a8b8", "#d8607a")], ["Golden axolotl", sp.axolotl("#f0cc70", "#e08840")], ["Wild axolotl", sp.axolotl("#5a6a4a", "#3a4a30", "#2a3420")],
  ["Capybara", sp.capybara("#9a7050")], ["Golden capybara", sp.capybara("#b8884e")]
@@ -516,7 +521,11 @@ const legend = [
     ["Frost fox", merge(sp.fox("#f2f0ec", "#ffffff", "#c8d8e8"), { fx: { spark: "snow", glow: "#d0e8ff" }, moves: ["snow flurry"] })],
     ["Ember tiger", merge(sp.tiger("#c84a1a", "#2a1008"), { fx: { spark: "ember", glow: "#ff9a40" } })],
     ["Lucky cat", merge({ fur: "#f6f2ea" }, merge(pat.calico("#e09040", "#2a2420"), merge(gear.bell("#c0392b"), { moves: ["beckons"] }))), 1],
-    ["Kelp otter", merge(sp.otter("#5a4030", "#d8c4a8"), { body: [{ s: "#4a7a3a", w: 0.9, d: "M12 15.6Q11 12 13 9.6Q15 7.4 14 4.6" }], fx: { spark: "bubble" }, moves: ["blows bubbles"] })],
+    ["Kelp otter", merge(sp.seaotter("#4a3428", "#e6dac6", "#c8b498"), { body: [ // a frond of kelp laid along its back, two blades hung from it down the near flank, a float at the top
+        coat({ f: "#4a7a34", d: "M5.4 0Q10 -0.4 15.2 0.1L15.1 1.4Q10 1 5.6 1.3Z" }),
+        coat({ f: "#5a8a3e", d: "M12.2 0.6Q13.8 0.4 14.4 1.1Q14 3 15.2 4.8Q16.2 6.6 15.6 8.6Q14.8 8.6 14.4 8.2Q14.8 6.6 13.6 5Q12.4 3.2 12.2 0.6Z" }),
+        coat({ f: "#4a7a34", d: "M7.6 0.4Q9.6 0.2 10.2 1Q9.6 3.4 11 5.4Q12.4 7.6 11.6 10.4Q10.6 10.6 10 10.2Q10.6 7.8 9.2 5.8Q7.6 3.4 7.6 0.4Z" }),
+        coat({ s: "#34582a", w: 0.3, d: "M8.9 0.8Q8.9 3.4 10.2 5.6Q11.2 7.6 10.8 10.2" }), coat({ f: "#a08a3e", d: ell(9, 0.8, 0.8, 0.6) })], fx: { spark: "bubble" }, moves: ["blows bubbles"] })],
     ["Cloud cat", merge({ fur: "#fbfaf8", shade: "#e2e4ec" }, { body: [{ f: "#ffffff", d: ell(12, 7.4, 2, 1.4) + ell(17, 6.6, 2.4, 1.6) + ell(22, 7.8, 2, 1.4) }], fx: { float: true, alpha: 0.92 }, moves: ["floats off"] })],
     ["Pumpkin cat", merge({ fur: "#d9822b" }, { top: [{ f: "#e07b28", d: ell(6.5, 2.6, 3, 1.8) }, { s: "#b85d18", w: 0.4, d: "M5.4 1.2Q4.8 2.6 5.4 4M7.6 1.2Q8.2 2.6 7.6 4" }, { s: "#5d7a3a", w: 0.8, d: "M6.5 0.8L7 -0.4" }], fx: { spark: "leaf" }, moves: ["leaf fall"] })],
     ["Santa paws", merge(HOUSE, merge(gear.santa(), { fx: { spark: "snow" }, moves: ["snow flurry"] }))],
@@ -812,7 +821,7 @@ tenCoats.forEach(([n, c]) => add("uncommon", n + " blaze", merge({ fur: c }, pat
 [["Red squirrel", sp.squirrel("#b8582a", "#f2e6d4")], ["Grey squirrel", sp.squirrel("#8a8682", "#ece8e2")], ["Black squirrel", sp.squirrel("#2a2624", "#4a4440")],
  ["Skunk", sp.skunk("#222024", W)], ["Cream skunk", sp.skunk("#e8d8b8", "#fbf6ee")], ["Badger", sp.badger("#8a8682", W)], ["Honey badger", merge(sp.badger("#2a2420", "#d8d0c4"), { body: [coat({ f: "#d8d0c4", under: false, d: spine(0, 20, 4.2) })] })],
  ["Fennec fox", sp.fennec("#e8c890", W)], ["Pale fennec", sp.fennec("#f2e6cc", W)], ["Cheetah", sp.cheetah("#e0b060", "#2a2018")], ["King cheetah", merge(sp.cheetah("#e0b060", "#2a2018"), { body: [coat({ f: "#2a2018", under: false, d: spine(2, 19, 1.5) })] })],
- ["Jaguar", sp.jaguar("#d89a48", "#2a1a10")], ["Black jaguar", merge(sp.jaguar("#2a2422", "#141012"), { eye: "#e8c860" })],
+ ["Jaguar", sp.jaguar("#d89a48", "#2a1a10")], ["Black jaguar", merge(sp.jaguar("#2a2422", "#141012"), { eye: "#e8c860", inner: "#3a3230" })],
  ["Pembroke corgi", sp.corgi("#d8843a", W)], ["Tricolour corgi", merge(sp.corgi("#2a2420", W), { head: [{ f: "#c87a3a", d: ell(3, 7.2, 1.2, 0.9) + ell(10, 7.2, 1.2, 0.9) }] })], ["Sable corgi", sp.corgi("#8a5a34", "#f2e6d4")],
  ["Grey husky", sp.husky("#6a6a70", W)], ["Red husky", sp.husky("#b8643a", W)], ["White husky", sp.husky("#f2efe8", W)],
  ["Koala", sp.koala("#9a9694", "#f2e6e0")], ["Snowy koala", sp.koala("#d8d4d0", "#fbf6ee")], ["Hedgehog", sp.hedgehog("#c8a888", "#5a4430")], ["Blonde hedgehog", sp.hedgehog("#ecdcc0", "#c8b090")],

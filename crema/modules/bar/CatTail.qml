@@ -22,12 +22,12 @@ Shape {
     anchors.fill: parent
     preferredRendererType: Shape.CurveRenderer
 
-    ShapePath { // an axolotl's fin, paler and see-through, round the tail
+    ShapePath { // an axolotl's fin, paler, round the tail; whole, so a leg it lies over does not show through it
         strokeColor: tl.d.fin ? Qt.rgba(tl.cat.shade.r, tl.cat.shade.g, tl.cat.shade.b, 0.6) : "transparent"
-        strokeWidth: tl.d.fin && !tl.front ? 0.2 : -1
-        fillColor: tl.d.fin && !tl.front ? Qt.rgba(tl.coat.r, tl.coat.g, tl.coat.b, 0.55) : "transparent"
+        strokeWidth: tl.d.fin ? 0.2 : -1
+        fillColor: tl.d.fin ? Qt.tint(tl.coat, "#59fff8f0") : "transparent"
         fillRule: ShapePath.WindingFill
-        PathSvg { path: tl.d.fin && !tl.front ? tl.d.fin : "M0 0" }
+        PathSvg { path: tl.d.fin ? tl.front ? tl.d.finFront : tl.d.fin : "M0 0" }
     }
     ShapePath { // a pale brush's edge round it, locks and all, laid under them: one line, not broken where a lock stands out
         id: rim
@@ -53,12 +53,6 @@ Shape {
     }
     ShapePath {
         strokeWidth: -1
-        fillColor: tl.fluff && !tl.front ? Qt.rgba(tl.cat.shade.r, tl.cat.shade.g, tl.cat.shade.b, tl.outline ? 0.3 : 0.4) : "transparent"
-        fillRule: ShapePath.WindingFill
-        PathSvg { path: tl.fluff && !tl.front ? tl.d.shade : "M0 0" }
-    }
-    ShapePath {
-        strokeWidth: -1
         fillColor: tl.cat.lk.tail.ring || "transparent"
         fillRule: ShapePath.WindingFill
         PathSvg { path: tl.cat.lk.tail.ring ? tl.d.rings : "M0 0" }
@@ -69,15 +63,22 @@ Shape {
         fillRule: ShapePath.WindingFill
         PathSvg { path: tl.cat.lk.tail.tip && (!tl.fluff || tl.front) ? tl.d.tip : "M0 0" }
     }
-    ShapePath { // a brush's tip comes in from the fur
+    ShapePath { // a brush's tip comes in from the fur: the fur's own colour where the tip starts (a quarter along tipLine), no seam
         strokeWidth: -1
         fillRule: ShapePath.WindingFill
         fillGradient: LinearGradient {
             x1: tl.d.tipLine ? tl.d.tipLine[0][0] : 0; y1: tl.d.tipLine ? tl.d.tipLine[0][1] : 0
             x2: tl.d.tipLine ? tl.d.tipLine[1][0] : 1; y2: tl.d.tipLine ? tl.d.tipLine[1][1] : 0
-            GradientStop { position: 0; color: Qt.tint(tl.coat, Qt.rgba(tl.tipC.r, tl.tipC.g, tl.tipC.b, 0.4)) }
-            GradientStop { position: 0.45; color: tl.tipC }
+            GradientStop { position: 0.25; color: tl.coat }
+            GradientStop { position: 0.7; color: tl.tipC }
         }
         PathSvg { path: tl.cat.lk.tail.tip && tl.fluff && !tl.front ? tl.d.tip : "M0 0" }
+    }
+    // a brush's shaded underside, over its tip too, so the tip is of a piece with the brush
+    ShapePath {
+        strokeWidth: -1
+        fillColor: tl.fluff && !tl.front ? Qt.rgba(tl.cat.shade.r, tl.cat.shade.g, tl.cat.shade.b, tl.outline ? 0.3 : 0.4) : "transparent"
+        fillRule: ShapePath.WindingFill
+        PathSvg { path: tl.fluff && !tl.front ? tl.d.shade : "M0 0" }
     }
 }

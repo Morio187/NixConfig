@@ -137,7 +137,7 @@ class CatGeometryTest {
                     pts(t.getJSONArray("p"), p, "$what tail $ix")
                     val js = t.getJSONObject("d"); val kt = CatGeometry.tailD(p, o.getDouble("w"), plan.fluff, ix >= 0 && plan.vary > 0, plan)
                     same(js.getString("d"), kt.d, "$what tail $ix d", body); same(js.getString("front"), kt.front, "$what tail $ix front", body); same(js.getString("tip"), kt.tip, "$what tail $ix tip", body)
-                    assertEquals("$what tail $ix fin", js.has("fin"), kt.fin != null); if (kt.fin != null) same(js.getString("fin"), kt.fin!!, "$what tail $ix fin", body)
+                    assertEquals("$what tail $ix fin", js.has("fin"), kt.fin != null); if (kt.fin != null) same(js.getString("fin"), kt.fin!!, "$what tail $ix fin", body); if (kt.finFront != null) same(js.getString("finFront"), kt.finFront!!, "$what tail $ix finFront", body)
                     if (plan.fluff != 0.0) { // a brush's own parts
                         for ((key, v) in listOf("shade" to kt.shade, "edge" to kt.edge, "locks" to kt.locks)) same(js.getString(key), v, "$what tail $ix $key", body)
                         pts(js.getJSONArray("tipLine"), kt.tipLine!!, "$what tail $ix tipLine") } } }

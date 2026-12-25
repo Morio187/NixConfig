@@ -495,24 +495,23 @@ private fun DrawScope.drawTail(fr: CatFrame, line: List<DoubleArray>, t: JSONObj
     val base = color(t.optString("c")) ?: fr.shade
     val coat = if (dim != 0f) tint(base, fr.shade.copy(alpha = dim)) else base
     val brush = fluff != 0.0 && !front
-    if (d.fin != null && !front) { // an axolotl's fin, paler and see-through, round the tail
-        fill(d.fin, coat.copy(alpha = coat.alpha * 0.55f), a)
-        stroke(d.fin, fr.shade.copy(alpha = fr.shade.alpha * 0.6f), 0.2f, a)
+    val fin = if (front) d.finFront else d.fin
+    if (fin != null) { // an axolotl's fin, paler, round the tail; whole, so a leg it lies over does not show through it
+        fill(fin, tint(coat, Color(0x59fff8f0)), a)
+        stroke(fin, fr.shade.copy(alpha = fr.shade.alpha * 0.6f), 0.2f, a)
     }
     if (brush && !outline) { stroke(d.edge, fr.edge, 0.5f, a); stroke(d.locks, fr.edge, 0.5f, a) } // a pale brush's edge under its locks: one line, not broken where a lock stands out
     fill(if (front) d.front else if (brush) d.edge else d.d, coat, a)
     if (front) stroke(d.front, fr.shade, 0.3f, a) // told apart from the belly behind it
     else if (outline) stroke(d.edge, tint(fr.shade, (color(t.optString("tip")) ?: Color.Transparent).copy(alpha = 0.35f)), 0.22f, a) // warmed by the tip's colour
     else if (!brush) stroke(d.d, fr.edge, 0.35f, a) // a pale one from the ground
-    if (brush) {
-        fill(d.locks, coat, a)
-        fill(d.shade, fr.shade, a * (if (outline) 0.3f else 0.4f))
-    }
+    if (brush) fill(d.locks, coat, a)
     fill(d.rings, color(t.optString("ring")), a)
     val tip = color(t.optString("tip")); val p = d.tipLine
-    if (tip != null && brush && p != null) { // comes in from the fur
-        drawPath(path(d.tip), Brush.linearGradient(0f to tint(coat, tip.copy(alpha = 0.4f)), 0.45f to tip, start = Offset(p[0][0].toFloat(), p[0][1].toFloat()), end = Offset(p[1][0].toFloat(), p[1][1].toFloat())), alpha = a)
+    if (tip != null && brush && p != null) { // comes in from the fur: the fur's own colour where the tip starts (a quarter along tipLine), no seam
+        drawPath(path(d.tip), Brush.linearGradient(0.25f to coat, 0.7f to tip, start = Offset(p[0][0].toFloat(), p[0][1].toFloat()), end = Offset(p[1][0].toFloat(), p[1][1].toFloat())), alpha = a)
     } else if (!brush) fill(d.tip, tip, a)
+    if (brush) fill(d.shade, fr.shade, a * (if (outline) 0.3f else 0.4f)) // its shaded underside, over its tip too, so the tip is of a piece with the brush
 }
 
 // the tail behind it: one, a fan of them, or a stub's pompom
@@ -550,7 +549,7 @@ private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, rais
     val d = fr.legD(i, j)
     val skin = if (far) fr.shade else fr.fur
     val sleeve = color(fr.lk.optJSONArray("legs")?.optString(if (far) 0 else 1)) ?: skin
-    val sleeves = fr.lk.optBoolean("sleeves")
+    val sleeves = fr.lk.optBoolean("sleeves") && i % 2 == 0 // a panda's: the front legs dark up over the shoulder; the hind ones only from the knee, the rump stays pale
     val coat = if (sleeves) sleeve else skin
     // a dark leg on a pale coat (a panda's, a fox's stockings) has its own dark edge, not the coat's pale shade round it
     val rimC = if (lightness(sleeve) < 0.3f && sleeve != skin) darker(sleeve, 1.35f) else fr.edge ?: fr.shade

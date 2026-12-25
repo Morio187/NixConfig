@@ -18,7 +18,8 @@ Shape {
     readonly property var d: M.legD(cat.trunk, i, j)
     readonly property color sleeve: cat.tint(cat.lk.legs[far ? 0 : 1])
     readonly property color skin: far ? cat.shade : cat.fur
-    readonly property color coat: cat.lk.sleeves ? sleeve : skin
+    // sleeves (a panda's): the front legs dark up over the shoulder; the hind ones only from the knee, the rump stays pale
+    readonly property color coat: cat.lk.sleeves && i % 2 === 0 ? sleeve : skin
     // a dark leg on a pale coat (a panda's, a fox's stockings) has its own dark edge, not the coat's pale shade round it
     readonly property bool toes: !/hoof|talon/.test(cat.plan.legs.foot) // a hoof or a bird's foot has no toe lines
     readonly property color rimC: sleeve.hslLightness < 0.3 && !Qt.colorEqual(sleeve, skin) ? Qt.darker(sleeve, 1.35) : cat.edge.a > 0 ? cat.edge : cat.shade
@@ -35,7 +36,7 @@ Shape {
     }
     ShapePath {
         strokeWidth: -1
-        fillColor: leg.cat.lk.sleeves ? leg.rimC : leg.cat.shade
+        fillColor: leg.cat.lk.sleeves && leg.i % 2 === 0 ? leg.rimC : leg.cat.shade
         fillRule: ShapePath.WindingFill
         PathSvg { path: leg.far || leg.lower ? "M0 0" : leg.d.rim }
     }

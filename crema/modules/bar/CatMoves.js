@@ -1377,7 +1377,7 @@ function turn(p, o, deg) {
 // both edges and off the end, the tip's own in the tip's colour; soft (a fan's): fewer locks, a brush full past
 // its middle and drawn out to a point, a flame
 // T (a plan's tail, optional): tuft, a lion's tassel, a round swelling of the last fifth; taper, an otter's, thick at
-// the root and drawn to a point; fin, an axolotl's, a membrane along it above and below (fin: its outline)
+// the root and drawn to a point; fin, an axolotl's, a membrane along it above and below (fin: its outline; finFront: the part of it in front)
 function tailD(p, w, fluff, soft, T) {
     const n = 18, m = [], r = [], cut = (a, b) => limb(m.slice(a, b), r.slice(a, b)), f = fluff || 0, tuft = T ? T.tuft : 0, taper = T ? T.taper : 0, fin = T ? T.fin : 0;
     for (let i = 0; i <= n; i++) {
@@ -1389,7 +1389,8 @@ function tailD(p, w, fluff, soft, T) {
         if (taper)
             r[i] += (w * (0.55 * Math.pow(1 - u, 1.1) + 0.05) - r[i]) * taper;
     }
-    const fins = fin ? { fin: limb(m, r.map((x, i) => x + w * 0.55 * fin * Math.sin(Math.PI * Math.pow(i / n, 0.7)))) } : {};
+    const fr = fin ? r.map((x, i) => x + w * 0.55 * fin * Math.sin(Math.PI * Math.pow(i / n, 0.7))) : null;
+    const fins = fin ? { fin: limb(m, fr), finFront: limb(m.slice(6), fr.slice(6)) } : {};
     let rings = "";
     for (let i = 6; i < n - 1; i += 3) {
         const a = m[i], b = m[i + 1], x = b[0] - a[0], y = b[1] - a[1], k = r[i] / (Math.hypot(x, y) || 1);

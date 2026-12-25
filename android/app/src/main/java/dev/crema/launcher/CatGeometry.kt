@@ -554,7 +554,7 @@ object CatGeometry {
 
     // a brush (fluff) adds its shaded side, the line its tip shades in along (tipLine), its outline without the locks (edge) and the locks
     class Tail(val d: String, val front: String, val rings: String, val tip: String, val shade: String = NONE, val tipLine: List<DoubleArray>? = null,
-               val edge: String = NONE, val locks: String = NONE, val fin: String? = null)
+               val edge: String = NONE, val locks: String = NONE, val fin: String? = null, val finFront: String? = null)
 
     // a tail w thick: the whole of it, the part in front of a cat lying on it, its rings and its tip, thinning all the way;
     // fluff (a plan's tail.fluff): a brush, narrow at the root, full past its middle, to a point, with locks of fur
@@ -579,7 +579,9 @@ object CatGeometry {
             if (T.taper != 0.0) r[i] += (w * (0.55 * Math.pow(1 - u, 1.1) + 0.05) - r[i]) * T.taper
         }
         fun cut(a: Int, b: Int) = limb(m.subList(a, b), r.subList(a, b))
-        val fin = if (T.fin != 0.0) limb(m, r.mapIndexed { i, x -> x + w * 0.55 * T.fin * sin(PI * Math.pow(i.toDouble() / n, 0.7)) }) else null
+        val fr = if (T.fin != 0.0) r.mapIndexed { i, x -> x + w * 0.55 * T.fin * sin(PI * Math.pow(i.toDouble() / n, 0.7)) } else null
+        val fin = fr?.let { limb(m, it) }
+        val finFront = fr?.let { limb(m.subList(6, n + 1), it.subList(6, n + 1)) }
         val rings = StringBuilder()
         var i = 6
         while (i < n - 1) {
@@ -588,7 +590,7 @@ object CatGeometry {
             i += 3
         }
         val tipAt = if (soft) n - 5 else if (fl != 0.0) n - 4 - Math.round(2 * fl).toInt() else n - 4
-        if (fl == 0.0) return Tail(cut(0, n + 1), cut(6, n + 1), rings.toString(), cut(tipAt, n + 1), fin = fin)
+        if (fl == 0.0) return Tail(cut(0, n + 1), cut(6, n + 1), rings.toString(), cut(tipAt, n + 1), fin = fin, finFront = finFront)
         fun ptS(q: DoubleArray) = f(q[0]) + " " + f(q[1])
         fun dir(i: Int): DoubleArray { val a = m[max(0, i - 1)]; val b = m[min(n, i + 1)]; val l = len(b[0] - a[0], b[1] - a[1]); return pt((b[0] - a[0]) / l, (b[1] - a[1]) / l) }
         fun side(i: Int, k: Double): DoubleArray { val u = dir(i); return pt(m[i][0] + u[1] * k * r[i], m[i][1] - u[0] * k * r[i]) }
@@ -608,7 +610,7 @@ object CatGeometry {
         // and its shaded side, under the light from above: a crescent along the lower edge
         val under = m.indices.map { side(it, 0.55 * down) }
         val edge = cut(0, n + 1)
-        return Tail(edge + locks, cut(6, n + 1), rings.toString(), cut(tipAt, n + 1) + tipLocks, limb(under, r.map { it * 0.45 }), listOf(m[tipAt - 2], m[n]), edge, locks.toString(), fin)
+        return Tail(edge + locks, cut(6, n + 1), rings.toString(), cut(tipAt, n + 1) + tipLocks, limb(under, r.map { it * 0.45 }), listOf(m[tipAt - 2], m[n]), edge, locks.toString(), fin, finFront)
     }
 
     // ---- a skin's marks, drawn on the old low body (Skins.js), laid onto this one (CatMoves.js layOut, markD) ----
