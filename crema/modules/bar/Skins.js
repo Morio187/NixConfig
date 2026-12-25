@@ -109,10 +109,12 @@ function locks(cx, cy, rx, ry, n, k, sweep) {
     return d + "Z";
 }
 // ears: outer and inner of each, and an extra stroke (tufts); left in the head's pixels, the right mirrored or drawn
+// a tuft: the dark tip of the ear drawn up into a point, grown from the ear, not a dash above it
+const TUFT = "M1.8 0.75Q1.45 -0.5 1.15 -2.3Q2.1 -0.9 2.75 0.2Z";
 const ears = {
     cat: { L: "M2.6 5.2L2.4 0.6L6 3.4Z", Li: "M3.2 4.2L3.1 2L4.9 3.4Z", R: "M7.4 3.2L10.4 0.8L10.6 5Z", Ri: "M8.4 3.2L9.8 2.1L9.9 4Z" },
     fox: { L: "M2.4 5.4L1.4 -1.2L6.2 3.2Z", Li: "M3 4.4L2.3 0.6L5 3.2Z" },
-    tuft: { L: "M2.4 5.4L1.6 -0.8L6.2 3.2Z", Li: "M3 4.4L2.4 0.8L5 3.2Z", x: "M1.6 -0.8L1.4 -2.2M11.4 -0.8L11.6 -2.2" },
+    tuft: { L: "M2.4 5.4L1.6 -0.8L6.2 3.2Z", Li: "M3 4.4L2.4 0.8L5 3.2Z", x: TUFT + mx(TUFT) },
     round: { L: ell(3.2, 3.2, 1.9, 1.9), Li: ell(3.3, 3.3, 1, 1), R: ell(9.8, 3, 1.9, 1.9), Ri: ell(9.7, 3.1, 1, 1) },
     big: { L: ell(2.4, 2.6, 2.6, 2.6), Li: ell(2.5, 2.7, 1.7, 1.7), R: ell(10.6, 2.4, 2.6, 2.6), Ri: ell(10.5, 2.5, 1.7, 1.7) },
     small: { L: ell(2.6, 4, 1.2, 1.1), Li: ell(2.6, 4.1, 0.6, 0.5), R: ell(10.4, 3.8, 1.2, 1.1), Ri: ell(10.4, 3.9, 0.6, 0.5) },
@@ -480,7 +482,7 @@ const sp = {
  ["Grey wolf", sp.wolf("#8a8580", "#d8d2c8", "#4a4642")], ["Arctic wolf", sp.wolf("#ece8e2", "#ffffff", "#c0b8b0")], ["Black wolf", sp.wolf("#2e2c2c", "#5a5654", "#1a1818")],
  ["Brown bunny", sp.bunny("#9a7050")], ["Snow bunny", sp.bunny(W)], ["Lop bunny", sp.bunny("#c8a888", "lop")],
  ["Field mouse", sp.mouse("#9a7a5a")], ["White mouse", sp.mouse("#f2eee8")],
- ["Golden hamster", sp.hamster("#d89a50", W)], ["Dwarf hamster", merge(sp.hamster("#a09a94", W), { body: [{ s: "#4a4642", w: 1, d: "M12 6.4Q19 5.4 26 9" }] })], ["Cream hamster", sp.hamster("#ecd8b8", W)],
+ ["Golden hamster", sp.hamster("#d89a50", W)], ["Dwarf hamster", merge(sp.hamster("#a09a94", W), { body: [coat({ f: "#3a3632", under: false, d: spine(1, 19, 1.6) })] })], ["Cream hamster", sp.hamster("#ecd8b8", W)],
  ["River otter", sp.otter("#6a4a32", "#c8a888")], ["Sea otter", sp.otter("#5a4030", "#d8c4a8")],
  ["Brown bear cub", sp.bear("#7a5030", "#b08860")], ["Black bear cub", sp.bear("#2a2422", "#b8a088")], ["Polar bear cub", merge(sp.bear("#f4f0e4", "#e8e0d0"), { planOver: { head: { k: 0.8, muzzle: 0.8 }, body: { hump: 0.8 } } })],
  ["Giant panda", sp.panda("#f4f2ee", "#2a2828")], ["Qinling panda", sp.panda("#ece2d6", "#6a4a3a")],
@@ -747,7 +749,7 @@ function recolour(s, c) {
 }
 Object.assign(sp, {
     squirrel: (f, w) => ({ fur: f, inner: w, plan: "squirrel", eye: "#1e1414", iris: "#3a2a24", ear: "tuft", earIn: w, stripes: false, tail: { w: 4.4, c: f }, body: [chest(w)], head: [{ f: w, d: MUZZLE }], moves: ["stuffs its cheeks"] }),
-    skunk: (f, s) => ({ fur: f, ear: "round", earIn: "#e8a8a8", stripes: false, tail: { w: 4.2, c: f, tip: s }, body: [{ f: s, d: "M10 6.8Q18 5 27 8.8L26.6 9.8Q18 6.6 10.4 8Z" }], head: [{ f: s, d: "M6.5 2.4L7.2 5.8L6.5 7.4L5.8 5.8Z" }], moves: ["vanishes in smoke"] }),
+    skunk: (f, s) => ({ fur: f, ear: "round", earIn: "#e8a8a8", stripes: false, tail: { w: 4.2, c: f, tip: s }, body: [coat({ f: s, under: false, d: spine(0, 20, 3) })], head: [{ f: s, d: "M6.5 2.4L7.2 5.8L6.5 7.4L5.8 5.8Z" }], moves: ["vanishes in smoke"] }),
     badger: (f, w) => ({ fur: f, ear: "small", earIn: w, stripes: false, eye: W, legs: ["#2a2420", "#2a2420"], paw: "#2a2420", tail: { k: "stub", c: f, w: 1.4 },
         head: [{ f: w, d: ell(6.5, 7.4, 5.4, 4.8) }, { f: "#2a2420", d: "M2.6 5.2Q4 4.6 5.4 5.6L4.8 9.4Q3.6 9.6 2.6 8.4ZM7.6 5.6Q9 4.6 10.4 5.2L10.4 8.4Q9.4 9.6 8.2 9.4Z" }], moves: ["scratches its back"] }),
     fennec: (f, w) => ({ fur: f, inner: w, ear: "fennec", earIn: "#f0c0b0", stripes: false, tail: { w: 3.8, tip: "#2a2018" }, body: [chest(w)], head: [{ f: w, d: MUZZLE }], moves: ["mouse dive"], plan: "fennec" }),
@@ -798,8 +800,8 @@ tenCoats.forEach(([n, c]) => add("uncommon", n + " blaze", merge({ fur: c }, pat
 ].forEach(([n, g], gi) => bases.forEach(([b, coat], bi) => add("rare", b + " " + n, merge(coat, gear[g](gearColours[(bi + gi + 2) % 5])), 10, ["gear", gearKind[g]])));
 // epic: more animals
 [["Red squirrel", sp.squirrel("#b8582a", "#f2e6d4")], ["Grey squirrel", sp.squirrel("#8a8682", "#ece8e2")], ["Black squirrel", sp.squirrel("#2a2624", "#4a4440")],
- ["Skunk", sp.skunk("#222024", W)], ["Cream skunk", sp.skunk("#e8d8b8", "#fbf6ee")], ["Badger", sp.badger("#8a8682", W)], ["Honey badger", merge(sp.badger("#2a2420", "#d8d0c4"), { body: [{ f: "#d8d0c4", d: "M9 6.8Q18 5 27 9V10Q18 7.6 9 8.2Z" }] })],
- ["Fennec fox", sp.fennec("#e8c890", W)], ["Pale fennec", sp.fennec("#f2e6cc", W)], ["Cheetah", sp.cheetah("#e0b060", "#2a2018")], ["King cheetah", merge(sp.cheetah("#e0b060", "#2a2018"), { body: [{ s: "#2a2018", w: 1, d: "M12 6.4Q18 5.6 24 7.4" }] })],
+ ["Skunk", sp.skunk("#222024", W)], ["Cream skunk", sp.skunk("#e8d8b8", "#fbf6ee")], ["Badger", sp.badger("#8a8682", W)], ["Honey badger", merge(sp.badger("#2a2420", "#d8d0c4"), { body: [coat({ f: "#d8d0c4", under: false, d: spine(0, 20, 4.2) })] })],
+ ["Fennec fox", sp.fennec("#e8c890", W)], ["Pale fennec", sp.fennec("#f2e6cc", W)], ["Cheetah", sp.cheetah("#e0b060", "#2a2018")], ["King cheetah", merge(sp.cheetah("#e0b060", "#2a2018"), { body: [coat({ f: "#2a2018", under: false, d: spine(2, 19, 1.5) })] })],
  ["Jaguar", sp.jaguar("#d89a48", "#2a1a10")], ["Black jaguar", merge(sp.jaguar("#2a2422", "#141012"), { eye: "#e8c860" })],
  ["Pembroke corgi", sp.corgi("#d8843a", W)], ["Tricolour corgi", merge(sp.corgi("#2a2420", W), { head: [{ f: "#c87a3a", d: ell(3, 7.2, 1.2, 0.9) + ell(10, 7.2, 1.2, 0.9) }] })], ["Sable corgi", sp.corgi("#8a5a34", "#f2e6d4")],
  ["Grey husky", sp.husky("#6a6a70", W)], ["Red husky", sp.husky("#b8643a", W)], ["White husky", sp.husky("#f2efe8", W)],

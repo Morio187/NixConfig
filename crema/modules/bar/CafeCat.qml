@@ -692,7 +692,7 @@ Item {
     // the body's lines for this pose (CatMoves.js): the trunk and the tail change with the pose, the legs with the walk too
     readonly property var trunk: M.trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, plan)
     readonly property var legs: [0, 1, 2, 3].map(i => M.legJ(trunk, i, { phase, gait, gaitLen, stride, gallop, dir: strideDir, amp: strideAmp }, feet, i ? fb : fa))
-    readonly property real low: (1 - Math.max(tailUp, trunk.sh)) * (1 - sit) // 1: the tail lies round the front
+    readonly property real low: (1 - Math.max(tailUp, trunk.sh)) * (1 - sit) + (M.wraps(plan) ? sit : 0) // 1: the tail lies round the front (a hung tail sitting, round the feet)
     readonly property color pawC: Qt.color(lk.sock).a > 0 ? lk.sock : lk.paw
     // the head hangs on the neck: where a point of its own 13 x 13 is on the body
     readonly property var headAt: {
@@ -1048,12 +1048,12 @@ Item {
                 Layers {
                     anchors.fill: parent
                     transform: [Scale { origin.x: 4.2; origin.y: 4.4; xScale: root.plan.ear.scale; yScale: root.plan.ear.scale }, Rotation { origin.x: 4.2; origin.y: 4.4; angle: root.earL }]
-                    l: [{ f: root.tint(root.lk.ear.c), d: M.earD(root.lk.ear.L) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Li) }, root.tufts[0] ? { s: root.dark, w: 0.6, d: root.tufts[0] } : {}]
+                    l: [{ f: root.tint(root.lk.ear.c), d: M.earD(root.lk.ear.L) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Li) }, root.tufts[0] ? { f: root.dark, d: root.tufts[0] } : {}]
                 }
                 Layers {
                     anchors.fill: parent
                     transform: [Scale { origin.x: 9; origin.y: 4.2; xScale: root.plan.ear.scale; yScale: root.plan.ear.scale }, Rotation { origin.x: 9; origin.y: 4.2; angle: root.earR }]
-                    l: [{ f: root.tint(root.lk.ear.c), d: M.earD(root.lk.ear.R) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Ri) }, root.tufts[1] ? { s: root.dark, w: 0.6, d: root.tufts[1] } : {}]
+                    l: [{ f: root.tint(root.lk.ear.c), d: M.earD(root.lk.ear.R) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Ri) }, root.tufts[1] ? { f: root.dark, d: root.tufts[1] } : {}]
                 }
                 // skull, the shade under its cheek, the light on its brow; the face on it turned three-quarters (yaw)
                 Layers {
