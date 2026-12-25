@@ -57,6 +57,12 @@ Shape {
         fillRule: ShapePath.WindingFill
         PathSvg { path: tl.fluff && !tl.front ? tl.d.shade : "M0 0" }
     }
+    ShapePath { // a brush's top in its own colour (a skunk's white running on from its back)
+        strokeWidth: -1
+        fillColor: tl.cat.lk.tail.top && tl.fluff && !tl.front ? tl.cat.lk.tail.top : "transparent"
+        fillRule: ShapePath.WindingFill
+        PathSvg { path: tl.cat.lk.tail.top && tl.fluff && !tl.front ? tl.d.top : "M0 0" }
+    }
     ShapePath {
         strokeWidth: -1
         fillColor: tl.cat.lk.tail.ring || "transparent"

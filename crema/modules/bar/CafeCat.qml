@@ -699,7 +699,7 @@ Item {
     // the body's lines for this pose (CatMoves.js): the trunk and the tail change with the pose, the legs with the walk too
     readonly property var trunk: M.trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, plan)
     readonly property var legs: [0, 1, 2, 3].map(i => M.legJ(trunk, i, { phase, gait, gaitLen, stride, gallop, dir: strideDir, amp: strideAmp }, feet, i ? fb : fa))
-    readonly property real low: (1 - Math.max(tailUp, trunk.sh)) * (1 - sit) + (M.wraps(plan) ? sit : 0) // 1: the tail lies round the front (a hung tail sitting, round the feet)
+    readonly property real low: plan.tail.carry === "plume" ? 0 : (1 - Math.max(tailUp, trunk.sh)) * (1 - sit) + (M.wraps(plan) ? sit : 0) // 1: the tail lies round the front (a hung tail sitting, round the feet)
     readonly property color pawC: Qt.color(lk.sock).a > 0 ? lk.sock : lk.paw
     // the head hangs on the neck: where a point of its own 13 x 13 is on the body
     readonly property var headAt: {

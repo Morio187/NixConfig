@@ -451,7 +451,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 }
                 drawLeg(fr, 3, lower = true)
                 // the tail where it lies round the front
-                val low = ((1 - max(r["tailUp"].toDouble(), c.sh)) * (1 - sit) + (if (CatGeometry.wraps(c.plan)) sit else 0.0)).toFloat() // a hung tail sitting, round the feet
+                val low = if (c.plan.carry == "plume") 0f else ((1 - max(r["tailUp"].toDouble(), c.sh)) * (1 - sit) + (if (CatGeometry.wraps(c.plan)) sit else 0.0)).toFloat() // a hung tail sitting, round the feet
                 if (tailKind(tail) == "cat" && low > 0.01f)
                     drawTail(fr, CatGeometry.tailP(c, "cat", r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble()), tail, ga * low, front = true)
                 drawLeg(fr, 2, lower = true, o = (1 - r["pawO"]) * max(r["feetO"], max(c.sf, sit).toFloat()))
@@ -507,6 +507,7 @@ private fun DrawScope.drawTail(fr: CatFrame, line: List<DoubleArray>, t: JSONObj
     if (brush) {
         fill(d.locks, coat, a)
         fill(d.shade, fr.shade, a * (if (outline) 0.3f else 0.4f))
+        fill(d.top, color(t.optString("top")), a) // its top in its own colour (a skunk's white running on from its back)
     }
     fill(d.rings, color(t.optString("ring")), a)
     val tip = color(t.optString("tip")); val p = d.tipLine
@@ -542,7 +543,7 @@ private fun DrawScope.bodyMarks(fr: CatFrame, a: JSONArray?, under: Boolean) {
 // CatLeg.qml: i 0 far front, 1 far hind, 2 near front, 3 near hind; the upper leg on the flank, or (lower) from the elbow or
 // knee down to the paw; raised: the front paw it lifts to swipe, lick and wash
 private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, raised: Boolean = false, o: Float = 1f) {
-    if (o <= 0f) return
+    if (o <= 0f || i % 2 == 1 && fr.c.plan.foot == "flipper") return // a seal's hind flippers are its tail's
     val r = fr.r; val c = fr.c
     val far = i < 2
     val j = if (raised) CatGeometry.raisedJ(c, r["paw"].toDouble(), r["pawX"].toDouble(), r["pawY"].toDouble(), r["reach"].toDouble())

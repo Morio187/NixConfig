@@ -25,7 +25,7 @@ Shape {
 
     anchors.fill: parent
     preferredRendererType: Shape.CurveRenderer
-    visible: opacity > 0
+    visible: opacity > 0 && (i % 2 === 0 || cat.plan.legs.foot !== "flipper") // a seal's hind flippers are its tail's (CatMoves.js tailD)
 
     ShapePath {
         strokeWidth: -1
