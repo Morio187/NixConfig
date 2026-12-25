@@ -148,11 +148,11 @@ const soundsIn = path.join(crema, "assets/sounds"), soundsOut = path.join(__dirn
 fs.rmSync(soundsOut, { recursive: true, force: true });
 fs.cpSync(soundsIn, soundsOut, { recursive: true });
 // the tins, seals, sparks and medals (crema/components/TinArt.js), drawn once at the phone's sizes; only when a drawing changed
-const tinsOut = path.join(__dirname, "../app/src/main/assets/tins"), tinsFrom = [__filename, path.join(crema, "components/TinArt.js"), path.join(crema, "modules/bar/Skins.js")];
+const tinsOut = path.join(__dirname, "../app/src/main/assets/tins"), tinsFrom = [__filename, path.join(crema, "components/TinArt.js"), path.join(crema, "modules/bar/Skins.js"), path.join(crema, "services/Gifts.js")];
 const tinsJson = path.join(tinsOut, "tins.json");
 if (!fs.existsSync(tinsJson) || tinsFrom.some(f => fs.statSync(f).mtimeMs > fs.statSync(tinsJson).mtimeMs)) {
     const { execFileSync } = require("child_process");
-    const A = new Function(strip("components/TinArt.js") + "; return { tin, seal, medal, spark, rimOf, drop, tins };")();
+    const A = new Function(strip("components/TinArt.js") + "; return { tin, seal, medal, spark, rimOf, drop, tins, parcel };")();
     const S = new Function(strip("modules/bar/Skins.js") + "; return { tiers, tierOf };")();
     fs.rmSync(tinsOut, { recursive: true, force: true });
     fs.mkdirSync(tinsOut, { recursive: true });
@@ -168,6 +168,10 @@ if (!fs.existsSync(tinsJson) || tinsFrom.some(f => fs.statSync(f).mtimeMs > fs.s
         draw("spark-" + t.id, A.spark(t.id, t.c), 80);
     }
     for (let g = 0; g < 5; g++) { draw("medal-" + g, A.medal(g, true), 160); draw("medal-" + g + "-blank", A.medal(g, false), 160); }
+    // the cat's gift in each of its colours (Gifts.js), box and lid apart; the ribbon as Parcel.qml picks it
+    const light = h => { const v = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); return (Math.max(...v) + Math.min(...v)) / 510; };
+    for (const [, c] of new Function(strip("services/Gifts.js") + "; return colours;")())
+        for (const part of ["box", "lid"]) draw("gift-" + c.slice(1) + "-" + part, A.parcel(c, light(c) > 0.6 ? "#b5562f" : "#f6efe4", false, part), 200);
     fs.writeFileSync(tinsJson, JSON.stringify(Object.fromEntries(kinds.map(k => [k, { rim: A.rimOf(k), drop: A.drop(k) }]))));
 }
 // the bar's workspace markers, for the phone's page indicator (crema/modules/bar/Workspaces.qml, PropPip.qml,

@@ -564,3 +564,40 @@ function placeCount(doc, add, once, device, day) {
     Merge.bumpMap(c.d, "club.json:stats", device, st);
     return JSON.stringify({ doc: JSON.stringify(c.d) });
 }
+// ---- the cat's gift on its rug (CatPlace.qml's Gift; Club.qml takeGift, cheer and catGain). The phone only shows and
+// takes the one the laptop left: valid on its day, while the cat's XP is a counter that both sides' gains add up in ----
+function giftOf(doc, device, day) {
+    var c = tinClub(doc, device, day), g = c && c.a.giftDay === day && G.byId[c.a.gift];
+    if (!g || (c.d.fields["club.json:catXp"] && !c.d.counters["club.json:catXp"])) return null;
+    return { c: c, g: g };
+}
+function placeGift(doc, device, day) {
+    var x = giftOf(doc, device, day);
+    if (!x) return "null";
+    var g = x.g, gifts = x.c.a.gifts || {}, e = G.effects[g.effect], more = {};
+    more[g.id] = (gifts[g.id] || 0) + 1;
+    var was = G.boosts(gifts)[g.effect], now = G.boosts(Object.assign({}, gifts, more))[g.effect];
+    return JSON.stringify({ id: g.id, name: g.name, c: g.c, title: "A gift from " + (x.c.a.catName || "the cat") + " · " + g.name,
+        text: (gifts[g.id] ? "" : "A new kind for the collection. ") + (was < e.cap ? e.name + ": +" + Math.min(e.per, e.cap - was) + e.unit + ", " + now + e.unit + " of " + e.cap + e.unit + " now, for good. " + e.sub + "."
+            : "Its " + e.name.toLowerCase() + " is already at the " + e.cap + e.unit + " cap.") });
+}
+// shortcut: gifts is a plain field, so a gift taken on each side while apart keeps only the later count; a map counter if that happens
+function placeGiftTake(doc, device, now, day) {
+    var x = giftOf(doc, device, day);
+    if (!x) return "null";
+    var c = x.c, a = c.a, g = x.g, gifts = Object.assign({}, a.gifts), st = { gifts: 1 };
+    gifts[g.id] = (gifts[g.id] || 0) + 1;
+    Merge.setField(c.d, "club.json:gifts", gifts, device, now);
+    Merge.setField(c.d, "club.json:gift", "", device, now);
+    var mood = Math.max(0, Math.min(100, (a.mood || 0) + 3)), xp = Math.round(3 * (mood >= 65 ? 1.5 : 1)); // cheer(3), then catGain(3)
+    Merge.setField(c.d, "club.json:mood", mood, device, now);
+    if (mood >= 88 && !(c.stats.joy >= 1)) st.joy = 1;
+    if (mood < 20 && !(c.stats.grumpy >= 1)) st.grumpy = 1;
+    Merge.bump(c.d, "club.json:catXp", device, xp);
+    st.catXpGained = xp;
+    Merge.bumpMap(c.d, "club.json:stats", device, st);
+    var tins = 0;
+    for (var L = C.levelOf(a.catXp || 0, C.catNeed) + 1, to = C.levelOf((a.catXp || 0) + xp, C.catNeed); L <= to; L++) if (L % 5 === 0) tins++;
+    if (tins) giveTins(c, "main", tins, device);
+    return JSON.stringify({ doc: JSON.stringify(c.d) });
+}

@@ -99,6 +99,32 @@ class CatToysTest {
         tick(4500); assertEquals(1L, stat("toyPlays"))
     }
 
+    // the laptop's cat left a gift today (a made-up one, in this test's own doc): it sits on the rug, and a tap has the
+    // cat nose it, its lid come off and the club count it, as Club.qml takeGift
+    @Test fun theGiftOnTheRugIsTaken() {
+        val o = JSONObject(doc.readText()); val f = o.getJSONObject("fields")
+        for ((k, v) in listOf("gift" to "g0", "giftDay" to java.time.LocalDate.now().toString())) f.put("club.json:$k", JSONObject().put("v", v).put("t", 1).put("d", "laptop"))
+        doc.writeText(o.toString())
+        openPlace()
+        rule.waitUntil(10000) { rule.onAllNodesWithTag("place-gift", true).fetchSemanticsNodes().isNotEmpty() }
+        node("place-gift").assertContentDescriptionEquals("A gift from Pip · Rusty feather")
+        tick(1000); shot("gift-on-rug")
+        rule.onNodeWithContentDescription("The cat on its rug", useUnmergedTree = true).performTouchInput { click(Offset(width * 0.38f, height * (0.78f + 0.22f * 0.16f) - 4 * width / 86f)) }
+        rule.waitUntil(15000) { rule.mainClock.advanceTimeBy(50); rule.onAllNodes(hasContentDescription("opening", substring = true), true).fetchSemanticsNodes().isNotEmpty() }
+        shot("gift-opening")
+        rule.waitUntil(15000) { rule.mainClock.advanceTimeBy(50); stat("gifts") == 1L }
+        rule.waitUntil(5000) { rule.mainClock.advanceTimeBy(50); rule.onAllNodesWithTag("place-gift", true).fetchSemanticsNodes().isEmpty() }
+        val d = JSONObject(doc.readText()); val fields = d.getJSONObject("fields")
+        fun v(k: String) = fields.getJSONObject("club.json:$k").get("v")
+        assertEquals("", v("gift")); assertEquals(1, (v("gifts") as JSONObject).getInt("g0")); assertEquals(73, (v("mood") as Number).toInt())
+        val xp = d.getJSONObject("counters").getJSONObject("club.json:catXp").let { c -> c.keys().asSequence().sumOf { c.getJSONObject(it).getLong("n") } }
+        assertEquals(905L, xp); assertEquals(5L, stat("catXpGained")); assertEquals(0L, stat("joy")) // mood 73: the happy cat's 3 × 1.5
+        tick(1000)
+        assertEquals(1L, stat("gifts")) // a second tap finds nothing to take
+        rule.onNodeWithContentDescription("The cat on its rug", useUnmergedTree = true).performTouchInput { click(Offset(width * 0.38f, height * (0.78f + 0.22f * 0.16f) - 4 * width / 86f)) }
+        tick(4000); assertEquals(1L, stat("gifts"))
+    }
+
     // the sandbox goes while the cat is on its way to a treat: the call at the walk's end had no engine and took home down
     @Test fun theSandboxLostMidWalkLeavesTheRoomOpen() {
         openPlace()

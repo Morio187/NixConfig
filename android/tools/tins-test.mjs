@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const bundle = createRequire(import.meta.url)("./bundle.js");
-const B = new Function(`${bundle}\nreturn { placeToys, placeToy, placeFling, placeTidy, toysTidy, placeCount, roomView, fishCast, fishReel, roomBuy, roomShelf, roomStar, jarPut, jarTake, nameCat, setBirthday, catLook, catWorn, accView, setsView, setTrick, postView, accBuy, accWear, wearShiny, S, C, G, Merge, HOLIDAY_TIN, fileOf, clubView, syncMerge, tinView, tinBuy, tinOpen, tradeView, tinTrade, tinSell, tinRoast, tinWish };`)();
+const B = new Function(`${bundle}\nreturn { placeToys, placeToy, placeFling, placeTidy, toysTidy, placeCount, placeGift, placeGiftTake, roomView, fishCast, fishReel, roomBuy, roomShelf, roomStar, jarPut, jarTake, nameCat, setBirthday, catLook, catWorn, accView, setsView, setTrick, postView, accBuy, accWear, wearShiny, S, C, G, Merge, HOLIDAY_TIN, fileOf, clubView, syncMerge, tinView, tinBuy, tinOpen, tradeView, tinTrade, tinSell, tinRoast, tinWish };`)();
 const { S, C, G, Merge } = B;
 const me = "phone-1", DAY = "2026-06-10", NOW = 1000; // no holiday on
 const field = v => ({ v, t: 1, d: "laptop" }), share = n => ({ laptop: { n, s: 1 } });
@@ -320,6 +320,50 @@ const [c1, c2, c3] = ofTier("common");
     assert.deepEqual([cafe(got).stats.toyPlays, cafe(got).stats.lasers, cafe(got).stats.placeSun, cafe(got).stats.buys], [2, 1, 1, 2]);
     assert.equal(B.placeCount(JSON.parse(got).doc, "{}", '["placeSun"]', me, DAY), "null", "once is once");
     assert.equal(B.placeCount('{"fields":{},"counters":{}}', '{"toyPlays":1}', "[]", me, DAY), "null", "nothing synced");
+}
+{ // the cat's gift in its place: shown and taken only on its day, as Club.qml takeGift, cheer and catGain
+    const doc = (o = {}) => {
+        const d = JSON.parse(club({ gifts: o.gifts ?? {} }));
+        Object.assign(d.fields, { "club.json:gift": field(o.gift ?? "g0"), "club.json:giftDay": field(o.giftDay ?? DAY), "club.json:mood": field(o.mood ?? 50) });
+        d.counters["club.json:catXp"] = share(o.catXp ?? 0);
+        if (o.stats) d.counters["club.json:stats"] = share(o.stats);
+        return JSON.stringify(d);
+    };
+    const see = d => JSON.parse(B.placeGift(d, me, DAY)), take = d => JSON.parse(B.placeGiftTake(d, me, NOW, DAY)), cafe = r => file(r.doc, "club.json");
+    assert.equal(B.placeGift(club(), me, DAY), "null", "no gift");
+    assert.equal(B.placeGift(doc({ gift: "" }), me, DAY), "null", "none on the counter today");
+    assert.equal(B.placeGift(doc({ gift: "g?" }), me, DAY), "null", "a kind this build doesn't know");
+    assert.equal(B.placeGift(doc({ giftDay: "2026-06-09" }), me, DAY), "null", "yesterday's is gone");
+    assert.equal(B.placeGiftTake(doc({ giftDay: "2026-06-09" }), me, NOW, DAY), "null");
+    assert.deepEqual(see(doc()), { id: "g0", name: "Rusty feather", c: "#b5562f", title: "A gift from the cat · Rusty feather",
+        text: "A new kind for the collection. Luck: +1%, 1% of 25% now, for good. Epic or better, likelier in every tin." });
+    const named = JSON.parse(doc({ gifts: { g0: 1, g1: 24 } })); named.fields["club.json:catName"] = field("Pip");
+    assert.deepEqual([see(JSON.stringify(named)).title, see(JSON.stringify(named)).text], ["A gift from Pip · Rusty feather", "Its luck is already at the 25% cap."]);
+    // a valid take: one more of its kind, off the counter, mood +3, one stat, and the cat's XP
+    const r = take(doc({ gifts: { g0: 2, g7: 1 }, mood: 50, stats: { buys: 2, gifts: 4 } })), a = cafe(r);
+    assert.deepEqual(a.gifts, { g0: 3, g7: 1 }); assert.equal(a.gift, ""); assert.equal(a.giftDay, DAY);
+    assert.deepEqual([a.mood, a.stats.gifts, a.catXp, a.stats.catXpGained, a.stats.joy, a.stats.buys], [53, 5, 3, 3, undefined, 2]);
+    assert.equal(file(r.doc).tins, 3, "no level 5 crossed");
+    assert.equal(B.placeGiftTake(r.doc, me, NOW + 1, DAY), "null", "a second take"); assert.equal(B.placeGift(r.doc, me, DAY), "null", "gone once taken");
+    // a happy cat learns faster: the mood after the cheer decides, 65 and up
+    for (const [mood, xp] of [[61, 3], [62, 5], [70, 5]]) {
+        const t = cafe(take(doc({ mood })));
+        assert.deepEqual([t.mood, t.catXp, t.stats.catXpGained], [mood + 3, xp, xp], `mood ${mood}`);
+    }
+    // overjoyed once, at 88; the mood stops at 100
+    assert.equal(cafe(take(doc({ mood: 84 }))).stats.joy, undefined);
+    assert.deepEqual([cafe(take(doc({ mood: 85 }))).stats.joy, cafe(take(doc({ mood: 99 }))).mood], [1, 100]);
+    assert.equal(cafe(take(doc({ mood: 90, stats: { joy: 1 } }))).stats.joy, 1, "joy counts once");
+    // and cheer's other once: still grumpy under 20 after it
+    assert.deepEqual([cafe(take(doc({ mood: 16 }))).stats.grumpy, cafe(take(doc({ mood: 17 }))).stats.grumpy, cafe(take(doc({ mood: 5, stats: { grumpy: 1 } }))).stats.grumpy], [1, undefined, 1]);
+    // a café tin for every 5th level the cat reaches
+    const at5 = take(doc({ catXp: C.catNeed(5) - 1 })), at4 = take(doc({ catXp: C.catNeed(4) - 1 }));
+    assert.deepEqual([C.levelOf(cafe(at5).catXp, C.catNeed), file(at5.doc).tins], [5, 4]);
+    assert.deepEqual([C.levelOf(cafe(at4).catXp, C.catNeed), file(at4.doc).tins], [4, 3]);
+    // not synced yet, or the cat's XP still a plain field (sync v1): nothing
+    assert.equal(B.placeGift('{"fields":{},"counters":{}}', me, DAY), "null"); assert.equal(B.placeGiftTake('{"fields":{},"counters":{}}', me, NOW, DAY), "null");
+    const v1 = JSON.parse(doc()); delete v1.counters["club.json:catXp"]; v1.fields["club.json:catXp"] = field(10);
+    assert.equal(B.placeGiftTake(JSON.stringify(v1), me, NOW, DAY), "null", "catXp a plain field");
 }
 { // the toys' full drawings (ToyArt.js) and their moves after a knock, for every piece and the room's own
     const B2 = new Function(`${bundle}\nreturn { toyArt, toyTrack, dockShelf, catPick, A };`)();
