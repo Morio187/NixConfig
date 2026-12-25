@@ -46,6 +46,8 @@ function mix(a, b, t) {
 }
 const darker = (c, t) => mix(c, "#24160c", t);
 const lighter = (c, t) => mix(c, "#fff6ec", t);
+// darker in its own hue: a blue, green or pink coat's shadow stays blue, green or pink instead of going brown
+const deep = (c, t) => mix(c, hex(rgb(c).map(v => v * 0.3)), t);
 function lum(c) {
     const [r, g, b] = rgb(c);
     return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
@@ -616,8 +618,13 @@ Object.assign(pat, {
     bicolor: () => ({ stripes: false, paw: W, sock: W, body: [coat({ f: W, d: "M0 3Q2.4 4.6 4 6.4Q7 7.4 11 7.2Q16 7 20 8L20 10.5L0 10.5Z" })],
         leg: [whiteSock(0.6, 0.45, false), whiteSock(1.6, 1, false), whiteSock(3.4, 0.45, true), whiteSock(4.4, 1, true)],
         head: [{ f: W, d: THROAT }, { f: W, d: MUZZLE }] }),
-    mask: c => ({ stripes: false, tail: { ring: c }, head: [{ f: c, d: "M1.4 5.6Q6.5 4.4 11.6 5.6V7.8Q6.5 6.6 1.4 7.8Z" }] }),
-    ticked: t => ({ stripes: false, tail: { tip: t }, body: [coat({ s: t, w: 0.35, o: 0.7, d: inRows([[1.6, 1, 9, 0], [3.8, 1.8, 9, 0], [6, 0.8, 8, 0], [8.2, 1.6, 7, 0]], (x, y) => `M${x} ${y}L${r2(x + 0.3)} ${r2(y + 0.9)}`) })],
+    // a bandit's mask: round each eye, out to the cheeks, pinched over the bridge of the nose
+    mask: c => ({ stripes: false, tail: { ring: c }, head: [{ f: c, d: "M0.9 6.4Q2.2 4.8 4.2 5.2Q5.6 5.6 6.5 6.2Q7.4 5.6 8.8 5.2Q10.8 4.8 12.1 6.4Q11.8 8.4 10.2 8.6Q8.4 8.7 7.2 7.6L6.5 7.2L5.8 7.6Q4.6 8.7 2.8 8.6Q1.2 8.4 0.9 6.4Z" }] }),
+    // a harlequin: a van with a few big patches on the back, not a dotting all over
+    harlequin: c => merge(pat.van(c), Object.assign(pat.calico(c, c), { head: NONE })),
+    // agouti: each hair banded, so the coat shades darker towards the spine, no marks down the flank; faint bars on the legs
+    ticked: t => ({ stripes: false, tail: { tip: t }, body: [coat({ f: t, o: 0.22, d: spine(0.4, 20, 4.4) }), coat({ f: t, o: 0.5, d: spine(0.4, 20, 2) })],
+        leg: [{ s: t, w: 0.45, o: 0.5, up: true, hind: true, d: bands([3, 6]) }, { s: t, w: 0.35, o: 0.45, hind: false, d: bands([4.4]) }],
         head: [{ s: t, w: 0.45, d: "M5.6 3.4L5.9 4.6M7.4 3.4L7.1 4.6" }] }),
     blaze: () => ({ stripes: false, paw: W, body: [chest(W)], head: [{ f: W, d: THROAT }, { f: W, d: "M6.5 2.6L7.4 5.6L8 8L6.5 9.4L5 8L5.6 5.6Z" }, { f: W, d: MUZZLE }] })
 });
@@ -1038,7 +1045,7 @@ function fill(tier, n, cands) {
     if (k < n)
         throw new Error(`Skins: ${POOL} ${tier} has ${k} of ${n}`); // the tests catch it before the shell does
 }
-const tone = (c, t) => t > 0 ? lighter(c, t) : darker(c, -t);
+const tone = (c, t) => t > 0 ? lighter(c, t) : deep(c, -t);
 // a named part: a species, a pattern or a piece of gear, in fur f and accent a
 const part = (k, f, a) => sp[k] ? (k === "bunny" ? sp.bunny(f) : sp[k](f, a, darker(a, 0.5))) : pat[k] ? pat[k](a, darker(a, 0.5)) : gear[k](a, lighter(a, 0.5));
 // a pun row: [name, fur, accent, "part+part", spark, move, bigMove]
@@ -1095,13 +1102,14 @@ fill("common", 600, weave(family(origins, processes, "origin"), family(spices, t
 // main · uncommon: the sixty coats above in nine mixed patterns
 const coats60 = origins.concat(spices, blooms);
 const combos = [
-    ["harlequin", c => merge(merge({ fur: W, shade: "#d8ccbc" }, pat.van(c)), pat.spots(c))],
+    ["harlequin", c => merge({ fur: W, shade: "#d8ccbc" }, pat.harlequin(c))],
     ["masked", c => merge({ fur: c }, pat.mask(darker(c, 0.45)))],
     ["mitted", c => merge(merge({ fur: c }, pat.socks()), pat.blaze())],
     ["smoke", c => merge({ fur: darker(c, 0.3) }, pat.ticked(lighter(c, 0.25)))],
-    ["lynx point", c => merge(merge({ fur: lighter(c, 0.6) }, pat.point(c)), pat.tabby(darker(c, 0.2)))],
-    ["caliby", c => merge(merge({ fur: W }, pat.calico(c, darker(c, 0.5))), pat.tabby(darker(c, 0.3)))],
-    ["torbie", c => merge(merge({ fur: c }, pat.tortie(darker(c, 0.45))), pat.tabby(darker(c, 0.3)))],
+    ["lynx point", c => merge(merge({ fur: lighter(c, 0.6) }, pat.point(c)), Object.assign(pat.tabby(deep(c, 0.4)), { body: NONE }))], // stripes on the points only
+    // stripes within the calico's two back patches, not across its white
+    ["caliby", c => merge(merge({ fur: W }, pat.calico(c, deep(c, 0.5))), { tail: { ring: deep(c, 0.3) }, body: [coat({ f: deep(c, 0.3), o: 0.7, d: [[5.6, 4, 0.45, 0], [8.4, 4.2, 0.45, 0.2], [15, 4.6, 0.45, 0.3], [17.8, 4.4, 0.4, 0.5]].map(a => stripe(...a)).join("") })] })],
+    ["torbie", c => merge(merge({ fur: c }, pat.tortie(lighter(c, 0.4))), pat.tabby(deep(c, 0.35)))], // light patches over the dark stripes, as a red over a brown
     ["blaze tuxedo", c => merge(merge({ fur: darker(c, 0.4) }, pat.tuxedo()), pat.blaze())],
     ["ghost tabby", c => merge({ fur: lighter(c, 0.3) }, pat.tabby(lighter(c, 0.1)))]
 ];
@@ -1302,7 +1310,7 @@ const holidayBig = { halloween: "vanishes in smoke", christmas: "wish star", val
 const holidayStyles = [[" ticked", (f, a) => pat.ticked(a)], [" smoke", (f, a) => merge({ fur: darker(f, 0.3) }, pat.ticked(lighter(f, 0.2)))], [" van", (f, a) => merge({ fur: W }, pat.van(f))],
     [" bicolor", () => pat.bicolor()], [" masked", (f, a) => pat.mask(darker(f, 0.45))], [" point", (f, a) => pat.point(a)], [" calico", (f, a) => pat.calico(a, darker(f, 0.4))],
     [" tortie", (f, a) => pat.tortie(darker(f, 0.4))], [" blaze", () => pat.blaze()], [" striped", (f, a) => pat.tiger(darker(f, 0.4))], [" rosette", (f, a) => pat.rosettes(darker(f, 0.45))],
-    [" mitted", () => merge(pat.socks(), pat.blaze())], [" harlequin", (f, a) => merge({ fur: W }, merge(pat.van(f), pat.spots(f)))], [" torbie", (f, a) => merge(pat.tortie(a), pat.tabby(darker(f, 0.3)))],
+    [" mitted", () => merge(pat.socks(), pat.blaze())], [" harlequin", (f, a) => merge({ fur: W }, pat.harlequin(f))], [" torbie", (f, a) => merge(pat.tortie(a), pat.tabby(darker(f, 0.3)))],
     [" caliby", (f, a) => merge(pat.calico(a, darker(f, 0.4)), pat.tabby(darker(f, 0.3)))], [" lynx point", (f, a) => merge(pat.point(a), pat.tabby(darker(f, 0.2)))], [" ghost", f => ({ fur: lighter(f, 0.35), fx: { alpha: 0.85 } })]];
 const festwear = [["beanie", "a beanie"], ["scarf", "a scarf"], ["beret", "a beret"], ["bowtie", "a bow tie"], ["bandana", "a bandana"], ["bell", "a bell"], ["cap", "a cap"],
     ["headband", "a headband"], ["ribbon", "a ribbon"], ["bigbow", "a big bow"], ["earmuffs", "earmuffs"], ["flowers", "flowers"]];
@@ -1572,8 +1580,8 @@ function shine(c, turn) {
 function look(id, shiny) {
     const s = byId[id] ?? byId.house;
     const fur = s.fur, L = lum(fur), dk = L < 0.2;
-    const shade = s.shade ?? (dk ? lighter(fur, 0.14) : darker(fur, 0.3));
-    const inner = s.inner ?? (dk ? mix(fur, "#c89890", 0.5) : L > 0.82 ? "#f2c6c0" : lighter(fur, 0.48));
+    const shade = s.shade ?? (dk ? lighter(fur, 0.14) : deep(fur, 0.34));
+    const inner = s.inner ?? (dk ? mix(fur, "#c89890", 0.5) : L > 0.82 ? "#f2c6c0" : mix(lighter(fur, 0.46), "#f0a8a0", 0.2)); // pads and inner ears a little pink, as the house cat's
     const dark = s.dark ?? "#3a271a";
     const e = ears[s.ear ?? "cat"];
     const t = s.tail ?? {};
