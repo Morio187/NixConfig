@@ -1325,7 +1325,7 @@ function tailP(c, kind, up, swing, flick, room) {
     const mix = (a, b, k) => a + (b - a) * k, T = (c.P || CAT).tail;
     if (kind === "cat" && T.carry === "plume")
         up = 1;
-    else if (kind === "cat" && T.flipper) // a seal's lies out behind it
+    else if ((kind === "cat" && T.flipper) || T.fin) // a seal's lies out behind it; an axolotl's finned tail too, not round its front
         up = Math.max(up, 1 - c.sit);
     const own = kind === "cat" ? tailA[T.carry] : tailA[kind];
     const line = q => {

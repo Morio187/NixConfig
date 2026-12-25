@@ -22,10 +22,10 @@ Shape {
     anchors.fill: parent
     preferredRendererType: Shape.CurveRenderer
 
-    ShapePath { // an axolotl's fin, paler and see-through, round the tail
+    ShapePath { // an axolotl's fin, paler, round the tail; whole, so nothing behind it shows through
         strokeColor: tl.d.fin ? Qt.rgba(tl.cat.shade.r, tl.cat.shade.g, tl.cat.shade.b, 0.6) : "transparent"
         strokeWidth: tl.d.fin && !tl.front ? 0.2 : -1
-        fillColor: tl.d.fin && !tl.front ? Qt.rgba(tl.coat.r, tl.coat.g, tl.coat.b, 0.55) : "transparent"
+        fillColor: tl.d.fin && !tl.front ? Qt.tint(tl.coat, "#59fff8f0") : "transparent"
         fillRule: ShapePath.WindingFill
         PathSvg { path: tl.d.fin && !tl.front ? tl.d.fin : "M0 0" }
     }

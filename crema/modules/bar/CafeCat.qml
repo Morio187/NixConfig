@@ -50,8 +50,9 @@ Item {
     readonly property color light: silhouette ? fur : Qt.tint(fur, "#38fff6ec") // the lit top of its back
     // a pale creature's coat is edged a little darker round the trunk, the skull, the ears, the legs and the tail, so it reads on the
     // light ground as on the dark (not a house cat's: a white cat edged looks traced)
-    readonly property color edge: !silhouette && plan !== M.CAT && fur.hslLightness > 0.78 ? Qt.darker(shade, 1.4) : "transparent"
-    readonly property color earEdge: edge.a > 0 && tint(lk.ear.c).hslLightness > 0.78 ? edge : "transparent" // a dark ear on a pale coat keeps its own edge
+    // a look's rim (Skins.js): a light edge round its dark parts, so a dark coat holds on a dark ground
+    readonly property color edge: !silhouette && lk.rim && fur.hslLightness < 0.3 ? lk.rim : !silhouette && plan !== M.CAT && fur.hslLightness > 0.78 ? Qt.darker(shade, 1.4) : "transparent"
+    readonly property color earEdge: !silhouette && lk.rim && tint(lk.ear.c).hslLightness < 0.3 ? lk.rim : edge.a > 0 && tint(lk.ear.c).hslLightness > 0.78 ? edge : "transparent" // a dark ear on a pale coat keeps its own edge
     // the skin's own colours, with its fur and shade following the rainbow's
     function tint(c: string): color {
         return c === lk.fur ? fur : c === lk.shade ? shade : c;
@@ -699,7 +700,7 @@ Item {
     // the body's lines for this pose (CatMoves.js): the trunk and the tail change with the pose, the legs with the walk too
     readonly property var trunk: M.trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, plan)
     readonly property var legs: [0, 1, 2, 3].map(i => M.legJ(trunk, i, { phase, gait, gaitLen, stride, gallop, dir: strideDir, amp: strideAmp }, feet, i ? fb : fa))
-    readonly property real low: plan.tail.carry === "plume" || plan.tail.flipper ? 0 : (1 - Math.max(tailUp, trunk.sh)) * (1 - sit) + (M.wraps(plan) ? sit : 0) // 1: the tail lies round the front (a hung tail sitting, round the feet)
+    readonly property real low: plan.tail.carry === "plume" || plan.tail.flipper || plan.tail.fin > 0 ? 0 : (1 - Math.max(tailUp, trunk.sh)) * (1 - sit) + (M.wraps(plan) ? sit : 0) // 1: the tail lies round the front (a hung tail sitting, round the feet; an axolotl's never)
     readonly property color pawC: Qt.color(lk.sock).a > 0 ? lk.sock : lk.paw
     // the head hangs on the neck: where a point of its own 13 x 13 is on the body
     readonly property var headAt: {
