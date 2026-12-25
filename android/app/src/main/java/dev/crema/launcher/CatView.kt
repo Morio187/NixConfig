@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -164,9 +165,29 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
         ToyArts.load(j, l.map { it.getString("id") })
         shelf = l
     }
-    LaunchedEffect(js, rig.p1, rig.p2) {
+    val spark = look?.optJSONObject("fx")?.optString("spark").orEmpty()
+    LaunchedEffect(js, rig.p1, rig.p2, spark) {
         val j = js ?: return@LaunchedEffect
-        for (k in listOf(rig.p1, rig.p2)) if (k.isNotEmpty() && k !in props) props[k] = JSONArray(j.call("catProp", k))
+        for (k in listOf(rig.p1, rig.p2, spark)) if (k.isNotEmpty() && k !in props) props[k] = JSONArray(j.call("catProp", k))
+    }
+    // a skin's sparkle: three twinkles round it, each in its own time (Twinkle); ms into each, -1 while none shows
+    val tw = remember { Array(3) { mutableFloatStateOf(-1f) } }
+    val twAt = remember { FloatArray(6) } // where each popped: x, y
+    LaunchedEffect(spark, still) {
+        if (spark.isEmpty() || still || Calm.on(ctx)) return@LaunchedEffect
+        val falls = Twinkle.falls(spark)
+        owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            for (i in 0..2) launch {
+                try { while (true) {
+                    delay(Twinkle.every(i))
+                    twAt[2 * i] = rig["bx"] + 3 + (Math.random() * 24).toFloat()
+                    twAt[2 * i + 1] = (if (falls) 3 + Math.random() * 3 else 6 + Math.random() * 5).toFloat()
+                    val t0 = withFrameMillis { it }
+                    while (tw[i].floatValue < Twinkle.SPAN) tw[i].floatValue = (withFrameMillis { it } - t0).toFloat()
+                    tw[i].floatValue = -1f
+                } } finally { tw[i].floatValue = -1f } // gone off screen mid-twinkle: none left hanging
+            }
+        }
     }
     // the idle draw, only while home shows
     LaunchedEffect(js, look, still) {
@@ -273,6 +294,10 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
             drawIntoCanvas { it.nativeCanvas.save(); it.nativeCanvas.translate(-ml, -mt); it.nativeCanvas.drawPicture(pic); it.nativeCanvas.restore() }
         }
         scale(k, k, pivot = Offset.Zero) {
+            props[spark]?.let { l ->
+                val falls = Twinkle.falls(spark)
+                for (i in 0..2) { val t = tw[i].floatValue; if (t >= 0) drawProp(l, twAt[2 * i], twAt[2 * i + 1] + Twinkle.dy(t, falls), 0f, Twinkle.scale(t), 1f, Twinkle.opacity(t)) }
+            }
             drawProp(props[rig.p1], rig["p1x"], rig["p1y"], rig["p1r"], rig["p1s"], rig["p1f"], rig["p1o"])
             drawProp(props[rig.p2], rig["p2x"], rig["p2y"], rig["p2r"], rig["p2s"], rig["p2f"], rig["p2o"])
             DockToys.drawn = drawShelf(shelf, room)
@@ -369,6 +394,8 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
             scale(face, 1f, pivot = Offset(15f, 16f)) {
              // a small animal or a big one, on the same feet
              scale(plan.size.toFloat(), plan.size.toFloat(), pivot = Offset(16f, c.floor.toFloat())) {
+                // a skin's glow: a soft halo behind it
+                lk.optJSONObject("fx")?.optString("glow")?.let { g -> halo(g)?.let { drawCircle(it, 13f, Offset(15f, 10f), alpha = ga) } }
                 // a soft shadow under it, flat on the floor however it tilts, smaller and fainter the higher it jumps
                 if (!r.free) {
                     val k = max(0.4, 1 - lift / 18).toFloat()
@@ -422,6 +449,12 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
             }
         }
     }
+}
+
+// a skin's glow (fx.glow, "#rrggbb"): its colour at 0x90, 0x40 halfway out, gone at the rim; one brush per colour
+private val halos = HashMap<String, Brush?>()
+private fun halo(g: String): Brush? = halos.getOrPut(g) {
+    color(g)?.let { c -> Brush.radialGradient(0f to c.copy(alpha = 0x90 / 255f), 0.55f to c.copy(alpha = 0x40 / 255f), 1f to c.copy(alpha = 0f), center = Offset(15f, 10f), radius = 13f) }
 }
 
 // a prop, centred on its x, y: flipped by f, then turned and scaled round its origin, as the laptop's Prop

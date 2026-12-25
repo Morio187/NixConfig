@@ -168,3 +168,21 @@ class CatRig(private val scope: CoroutineScope) {
         return b.toString()
     }
 }
+
+// a skin's sparkle (CafeCat.qml's fx.spark Repeater): three twinkles, twinkle i every every(i) ms; t is ms into one.
+// It pops in (opacity over normal, scale 0.2 → 0.55 overshooting over slow), holds, then fades out over slow as it
+// drifts 2 up, or 2 down for what falls (snow, leaves, petals). Theme.anim at its usual pace
+internal object Twinkle {
+    private const val NORMAL = 200f
+    private const val SLOW = 280f
+    private const val HOLD = SLOW + 500 // twHold: the fade starts this long after it pops in
+    const val SPAN = HOLD + SLOW
+    private val curve = CubicBezierEasing(0.23f, 1f, 0.32f, 1f) // Anim's own, easeOutQuint
+    private val over = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
+    private val exit = CubicBezierEasing(0.5f, 0f, 0.75f, 0f)
+    fun every(i: Int) = 700L + i * 1100 + 2 * SLOW.toLong() + 500 + 1800
+    fun falls(kind: String) = kind == "snow" || kind == "leaf" || kind == "petal"
+    fun opacity(t: Float) = if (t < HOLD) curve.transform(min(1f, t / NORMAL)) else 1 - exit.transform(min(1f, (t - HOLD) / SLOW))
+    fun scale(t: Float) = 0.2f + 0.35f * over.transform(min(1f, t / SLOW))
+    fun dy(t: Float, falls: Boolean) = if (t < HOLD) 0f else (if (falls) 2f else -2f) * curve.transform(min(1f, (t - HOLD) / SLOW))
+}
