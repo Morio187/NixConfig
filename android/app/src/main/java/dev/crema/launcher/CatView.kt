@@ -106,7 +106,7 @@ private fun DrawScope.mark(m: JSONObject, d: String, alpha: Float, dk: Float = 1
     if (w > 0) color(m.optString("s"))?.let { drawPath(p, if (dk != 1f) darker(it, dk) else it, alpha = a, style = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
 }
 private fun DrawScope.marks(a: JSONArray?, alpha: Float, at: (String) -> String = { it }) {
-    if (a != null) for (i in 0 until a.length()) a.getJSONObject(i).let { mark(it, at(it.optString("d")), alpha) }
+    if (a != null) for (i in 0 until a.length()) a.getJSONObject(i).let { if (!it.optBoolean("paw")) mark(it, at(it.optString("d")), alpha) } // paw: held at the paw (drawCat)
 }
 
 // inPlace: only the moves that stay where it lies (the screensaver has no dock to walk along)
@@ -445,6 +445,14 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 drawHead(fr, yaw)
                 // scratching, the near hind foot comes up behind the ear; and the raised front paw, which swipes, licks, washes
                 drawLeg(fr, 2, raised = true, o = r["pawO"])
+                // what it holds (Skins.js dress: paw), its grip (4.4, 12.6) on the near front paw, down or raised, at the head's size
+                val top = fr.marks.optJSONArray("top")
+                val held = (0 until (top?.length() ?: 0)).map { top!!.getJSONObject(it) }.filter { it.optBoolean("paw") }
+                if (held.isNotEmpty()) {
+                    val p = CatGeometry.mixP(legs[2].p[3], CatGeometry.raisedJ(c, r["paw"].toDouble(), r["pawX"].toDouble(), r["pawY"].toDouble(), r["reach"].toDouble()).p[3], r["pawO"].toDouble())
+                    val k = plan.headK.toFloat()
+                    translate(p[0].toFloat(), p[1].toFloat()) { scale(k, k, pivot = Offset.Zero) { translate(-4.4f, -12.6f) { for (m in held) mark(m, m.optString("d"), ga) } } }
+                }
              }
             }
         }

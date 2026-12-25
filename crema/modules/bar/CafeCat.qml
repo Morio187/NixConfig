@@ -1096,13 +1096,27 @@ Item {
                 }
                 // hats, glasses, collars
                 Repeater {
-                    model: root.lk.marks.top
+                    model: root.lk.marks.top.filter(m => !m.paw)
                     CatMark { yaw: root.yaw }
                 }
             }
 
             // scratching, the near hind foot comes up behind the ear; and the raised front paw, which swipes, licks, washes
             CatLeg { cat: root; i: 2; raised: true; opacity: root.pawO }
+
+            // what it holds (Skins.js dress: paw), its grip on the near front paw, down or raised, at the head's size
+            Item {
+                id: held
+                anchors.fill: parent
+                readonly property var marks: root.lk.marks.top.filter(m => m.paw)
+                readonly property var at: marks.length ? M.mixP(root.legs[2][3], M.raisedJ(root.trunk, root.paw, root.pawX, root.pawY, root.reach)[3], root.pawO) : [0, 0]
+                visible: marks.length > 0
+                transform: [Translate { x: -4.4; y: -12.6 }, Scale { xScale: root.plan.head.k; yScale: root.plan.head.k }, Translate { x: held.at[0]; y: held.at[1] }]
+                Repeater {
+                    model: held.marks
+                    CatMark {}
+                }
+            }
         }
     }
 

@@ -697,7 +697,11 @@ Object.assign(gear, {
     bonnet: c => ({ top: [{ f: c, d: "M1 6.6C0.6 1.6 4 0.8 7 1C10.4 1.2 12.6 3 12.2 6.2Q11 3.8 6.6 3.6Q2.4 3.6 1 6.6Z" }, { s: W, w: 0.5, d: "M1.4 6.6Q3.6 9.6 5 11.2" }, { f: "#f4b0c4", d: ell(10.6, 2.6, 0.7, 0.7) }] }),
     confetti: c => ({ body: [{ f: c, d: ell(12, 8, 0.4, 0.3) + ell(19, 10, 0.4, 0.3) + ell(25, 13, 0.4, 0.3) }, { f: "#4b84b6", d: ell(15, 7, 0.4, 0.3) + ell(22, 9, 0.4, 0.3) + ell(14, 13, 0.35, 0.3) },
         { f: "#f2c14e", d: ell(17, 12, 0.4, 0.3) + ell(13, 10.6, 0.35, 0.3) + ell(23.6, 11.4, 0.4, 0.3) }] }),
-    lantern: c => ({ top: [{ s: "#d8a830", w: 0.3, d: "M11 3.6V5" }, { f: c, d: ell(11, 6.2, 1, 1.2) }, { f: "#d8a830", d: "M10.4 4.9H11.6V5.3H10.4ZM10.4 7.1H11.6V7.5H10.4Z" }] }),
+    // a red paper lantern on a hairpin tucked behind the ear: ribbed, lit from inside, gold caps, a tassel
+    lantern: c => ({ top: [{ s: "#8a6a40", w: 0.35, d: "M8.4 3.8L12.9 2.5" }, { s: "#3a2a20", w: 0.15, d: "M12.7 2.6V4.4" }, { f: "#ffd27a", o: 0.25, d: ell(12.7, 5.8, 2.2, 2) },
+        { f: c, s: darker(c, 0.35), w: 0.18, d: ell(12.7, 5.8, 1.4, 1.05) }, { f: darker(c, 0.2), d: "M13.3 4.85Q14.5 5.8 13.3 6.75Q13.8 5.8 13.3 4.85Z" }, { f: "#fff0c0", o: 0.55, d: ell(12.35, 5.6, 0.45, 0.55) },
+        { s: darker(c, 0.35), w: 0.12, d: "M12.7 4.8V6.8M11.9 4.95Q11.55 5.8 11.9 6.65M13.5 4.95Q13.85 5.8 13.5 6.65" }, { f: "#d8a830", d: "M12 4.4H13.4V4.85H12ZM12.1 6.75H13.3V7.15H12.1Z" },
+        { s: "#d8a830", w: 0.3, d: "M12.7 7.15V8" }, { s: "#d8a830", w: 0.15, d: "M12.5 7.9L12.4 8.7M12.7 7.9V8.8M12.9 7.9L13 8.7" }] }),
     // a scholar's skullcap: six ribbed panels in c shadowed on the far side, a black brim band, a gold knot on top
     mandarin: c => ({ top: [{ f: c, d: "M2 4.8C2 0.6 11 0.6 11 4.8Z" },
         { f: darker(c, 0.25), d: "M7.6 1.3C10 1.7 11 3 11 4.8H8.4Q8.6 2.8 7.6 1.3Z" }, { s: darker(c, 0.4), w: 0.2, d: "M6.5 1.4V4.4M4.2 1.9Q3.8 3 4 4.4M8.8 1.9Q9.2 3 9 4.4" },
@@ -1742,7 +1746,7 @@ block("main", []);
 const tri = (x, y) => `M${x - 0.35} ${y}L${x} ${y + 0.9}L${x + 0.35} ${y}Z`;
 Object.assign(gear, {
     // the streak tin's metals, with the stone or ribbon in the colour picked
-    gemcirclet: c => gear.circlet("#d8d8e0", c), jewelcollar: c => gear.gemcollar("#e8b830", c), medalribbon: c => gear.medal("#e8b830", c), hoop: c => gear.earring("#e8b830", c),
+    gemcirclet: c => gear.circlet("#d8d8e0", c), jewelcollar: c => gear.gemcollar("#e8b830", c), medalribbon: c => gear.medal("#e8b830", c), hoop: c => ({ top: [{ s: "#7a5410", w: 0.55, d: ell(11.1, 5.9, 0.85, 1) }, { s: "#e8b830", w: 0.32, d: ell(11.1, 5.9, 0.85, 1) }, { s: "#fff0b0", w: 0.14, d: "M10.35 5.6Q10.5 5 11 4.92" }, { f: c, s: "#7a5410", w: 0.15, d: ell(11.1, 6.95, 0.42, 0.42) }, { f: W, d: ell(10.95, 6.8, 0.12, 0.12) }] }),
     // head
     pickyhat: () => ({ top: [{ f: "#6a5038", d: "M0.8 4.6Q6.5 6 12.2 4.6Q10.6 3.8 9.6 3.6Q9.4 0 7 -1.4Q5.6 -2.4 4.6 -1.2Q6.4 -1.2 6.2 0.6Q4.6 1.4 3.4 3.6Q2 3.8 0.8 4.6Z" }, { s: "#3e2c1e", w: 0.3, d: "M5 2.4Q6.5 3 8.4 2.2M4.6 3.8Q6.4 4.4 8.4 3.8" }] }),
     herocap: c => ({ top: [{ f: c, d: "M1.4 4.8Q1.6 1.2 6 1Q10 1 12.4 3.6L15.4 6.4Q12 5.6 11.4 4.8Z" }, { f: darker(c, 0.25), d: "M1.4 4.2H11.6V5.2H1.4Z" }] }),
@@ -1802,8 +1806,14 @@ Object.assign(gear, {
     blush: c => ({ top: [{ f: c, o: 0.5, d: ell(2.8, 8.4, 0.9, 0.5) + ell(9.6, 8.4, 0.9, 0.5) }] }),
     // neck
     ascot: c => ({ top: [{ f: c, d: ell(6.4, 11.9, 1.3, 0.9) + "M5.4 12.4L6.4 14.4L7.4 12.4Z" }, { f: "#e8b830", d: ell(6.4, 12.4, 0.3, 0.3) }] }),
-    lei: c => ({ top: [{ f: c, d: ell(2.6, 11, 0.75, 0.7) + ell(4.4, 11.7, 0.75, 0.7) + ell(6.4, 12, 0.75, 0.7) + ell(8.4, 11.7, 0.75, 0.7) + ell(10.2, 11, 0.75, 0.7) },
-        { f: "#f2c14e", d: ell(2.6, 11, 0.25, 0.25) + ell(4.4, 11.7, 0.25, 0.25) + ell(6.4, 12, 0.25, 0.25) + ell(8.4, 11.7, 0.25, 0.25) + ell(10.2, 11, 0.25, 0.25) }] }),
+    // an island lei: open five-petalled blossoms in c and paler, golden hearts, leaves between, the far end in shade
+    lei: c => {
+        const at = [[1.8, 10.6], [3.3, 11.4], [5, 11.9], [6.7, 12.1], [8.4, 11.9], [10, 11.4], [11.3, 10.6]];
+        const fl = (x, y) => [0, 1, 2, 3, 4].map(i => ell(r2(x + 0.42 * Math.cos(i * 1.2566 - 1.57)), r2(y + 0.42 * Math.sin(i * 1.2566 - 1.57)), 0.4, 0.4)).join("");
+        const leaf = at.slice(1).map(([x, y], i) => ell(r2((x + at[i][0]) / 2), r2((y + at[i][1]) / 2 + 0.35), 0.45, 0.25)).join("");
+        return { top: [{ f: "#3a7a3a", d: leaf }, { f: darker(c, 0.25), d: at.slice(5).map(p => fl(...p)).join("") }, { f: c, d: at.slice(0, 5).filter((p, i) => i % 2 === 0).map(p => fl(...p)).join("") },
+            { f: lighter(c, 0.45), d: at.slice(0, 5).filter((p, i) => i % 2).map(p => fl(...p)).join("") }, { f: "#f2c14e", d: at.map(([x, y]) => ell(x, y, 0.22, 0.22)).join("") }] };
+    },
     pearls: () => ({ top: [{ f: "#f6f2ea", s: "#c8c0b0", w: 0.15, d: [[2.6, 11], [3.6, 11.5], [4.7, 11.8], [5.8, 12], [7, 12], [8.1, 11.8], [9.2, 11.5], [10.2, 11]].map(([x, y]) => ell(x, y, 0.45, 0.45)).join("") }] }),
     dogtag: () => ({ top: [{ s: "#b8b8c0", w: 0.25, d: COLLAR }, { f: "#c8ccd4", s: "#8a8e96", w: 0.2, d: "M5.6 12V14Q6.4 14.6 7.2 14V12Z" }, { s: "#8a8e96", w: 0.15, d: "M6 12.8H6.8M6 13.4H6.8" }] }),
     ruff: () => ({ top: [{ f: W, s: "#d8d0c4", w: 0.2, d: "M1.4 10.6Q6.4 13.4 11.4 10.6L12 12Q6.4 15.4 0.8 12Z" }, { s: "#d8d0c4", w: 0.2, d: "M2.6 11.4L2.4 12.8M4.4 12L4.4 13.6M6.4 12.3V13.9M8.4 12V13.6M10.2 11.4L10.4 12.8" }] }),
@@ -1846,15 +1856,27 @@ Object.assign(gear, {
         top: [{ f: c, d: HOOD + HOODRIM + "Z" }, { s: darker(c, 0.25), w: 0.25, d: "M7.4 1.8Q11.6 2.6 12.3 7.4" }, { s: darker(c, 0.45), w: 0.35, d: "M9.4 13.4" + HOODRIM },
             { s: darker(c, 0.3), w: 0.3, d: "M10.2 12.9Q11.4 13.4 12.3 12.7M10.8 13.9Q11.6 13.9 12.2 13.5" },
             { f: "#6a9a4a", s: "#d8c070", w: 0.15, d: "M5.5 12.5Q6.5 11.5 7.5 12.5Q6.5 13.4 5.5 12.5Z" }] }),
-    quiver: () => ({ body: [{ s: "#5a3a20", w: 0.4, d: "M17 2.4L11.6 9.2" }, { f: "#8a5a34", d: "M16 2.4L18.2 1.8L19.8 7.4L17.6 8Z" }, { f: "#f2efe8", d: "M15.8 2.6L15.4 1L16.4 1.8ZM16.8 2.2L16.6 0.6L17.6 1.6ZM17.8 2L17.8 0.4L18.6 1.4Z" }] }),
+    // a leather quiver slung across the back, shaded on the far side, two straps round it, a lit edge; three arrows fletched red, cream and green
+    quiver: () => ({ body: [{ s: "#5a3a20", w: 0.4, d: "M17.91 3.26L11.6 9.2" }, { s: "#c8a060", w: 0.22, d: "M17.71 2.49L16.84 -0.18M17.09 2.69L16.07 -0.45M16.52 2.87L15.71 0.4" },
+        { f: "#8a5a34", s: "#4a2e18", w: 0.18, d: "M17.73 8.16Q17.98 8.76 18.98 8.44Q19.98 8.11 19.82 7.48L18.13 2.14L15.94 2.86Z" }, { f: "#6a4226", d: "M19.82 7.48Q19.98 8.11 19.17 8.38L17.46 2.36L18.13 2.14Z" },
+        { s: "#c08a5a", w: 0.18, d: "M17.75 7.1L16.58 3.7" }, { s: "#3a2414", w: 0.3, d: "M17.51 7.5L19.6 6.81M16.16 3.52L18.34 2.81" }, { s: "#c8a050", w: 0.35, d: "M15.84 2.89L18.22 2.11" },
+        { s: "#c0392b", w: 0.55, d: "M16.92 0.22L16.76 -0.41" }, { s: "#f2efe8", w: 0.55, d: "M16.14 -0.05L15.99 -0.69" }, { s: "#3a8a4a", w: 0.55, d: "M15.79 0.8L15.64 0.17" }] }),
     bladeback: () => ({ body: [{ f: "#c8d0d8", s: "#7a8088", w: 0.2, d: "M13.4 9.4L21.4 1.2L22.2 1.8L14.2 10.2Z" }, { f: "#4a5aa8", d: "M12.2 8.6L14.4 10.8L14.8 10.4L12.6 8.2Z" }, { s: "#5a3a7a", w: 0.6, d: "M12.6 10.2L11.2 11.6" }] }),
-    starshield: () => ({ body: [{ f: "#c0392b", d: ell(18, 5.2, 3, 3) }, { f: W, d: ell(18, 5.2, 2.2, 2.2) }, { f: "#c0392b", d: ell(18, 5.2, 1.5, 1.5) }, { f: "#2e4a9a", d: ell(18, 5.2, 1, 1) }, { f: W, d: starP(18, 5.2, 0.9, 0.45) }] }),
+    // a knight's heater shield on its back, all original: a gold rim round a night-blue field strewn with small gold stars, shaded on the far side
+    starshield: () => ({ body: [{ f: "#d8a830", s: "#6a4a10", w: 0.2, d: "M15.4 2.2H20.6Q20.9 6.2 18 8.6Q15.1 6.2 15.4 2.2Z" }, { f: "#2a3a6a", d: "M15.85 2.65H20.15Q20.35 6 18 8Q15.65 6 15.85 2.65Z" },
+        { f: "#1e2a50", d: "M18 2.65H20.15Q20.35 6 18 8Z" }, { s: "#f8e0a0", w: 0.18, d: "M15.65 2.6Q15.55 5.6 17.6 8" },
+        { f: "#f2e0a0", d: starP(16.9, 3.7, 0.5, 0.45) + starP(19.1, 3.9, 0.42, 0.45) + starP(17.9, 5.3, 0.6, 0.45) + starP(16.9, 6.1, 0.32, 0.45) + starP(19, 6.2, 0.32, 0.45) }] }),
     // a spook-catcher pack: a dark frame and box, a ribbed panel, two lamps, a ring cyclotron at the bottom, and its hose down to the wand
     protonpack: () => ({ body: [{ s: "#2a2e33", w: 0.55, d: "M14.6 7.2Q12.4 8 12.2 11" }, { s: "#e8b830", w: 0.2, d: "M14.2 7.4L14.5 7.9M13.3 8.1L13.8 8.4M12.7 9.1L13.2 9.3M12.4 10.2L12.9 10.3" },
         { f: "#4a5058", d: "M14.6 4Q14.6 3.2 15.4 3.2H20.2Q21 3.2 21 4V9.4H14.6Z" }, { f: "#343940", d: "M19.4 3.2H20.2Q21 3.2 21 4V9.4H19.4Z" }, { f: "#6a727c", d: "M15.2 3.8H18.8V5.8H15.2Z" },
         { s: "#2a2e33", w: 0.15, d: "M15.6 4.3H18.4M15.6 4.8H18.4M15.6 5.3H18.4" }, { f: "#8a929c", s: "#2a2e33", w: 0.2, d: ell(18.4, 7.7, 1.3, 1.3) }, { f: "#d84040", d: ell(18.4, 7.7, 0.5, 0.5) },
         { f: "#5ad05a", d: ell(15.6, 6.8, 0.35, 0.35) }, { f: "#f2c14e", d: ell(16.6, 6.8, 0.35, 0.35) }, { f: "#b8bcc4", d: "M14 2.8H15V9.8H14Z" }] }),
-    lute: () => ({ body: [{ s: "#6a4420", w: 0.6, d: "M18 5.4L12.8 2.4" }, { f: "#b8803a", s: "#6a4420", w: 0.2, d: ell(20, 6, 2.2, 1.8) }, { f: "#3a2414", d: ell(19.8, 5.8, 0.5, 0.45) }, { s: "#f2efe8", w: 0.1, d: "M13 2.4L21.6 6.6M13.2 2.2L21.8 6.2" }] }),
+    // a bard's lute slung on the back: a pear-shaped bowl lit along the top and shaded below, a rose sound-hole, a bridge, the neck with its bent-back pegbox
+    lute: () => ({ body: [{ s: "#6a4420", w: 0.35, d: "M21.71 7.25Q15.6 9.4 11.6 9.4" }, { f: "#4a2e14", s: "#2a1a0c", w: 0.12, d: "M17.6 5.62L13.32 3.24L13.61 2.67L18.02 4.82Z" }, { f: "#3a2410", d: "M13.38 3.34L12.25 2.26L12.75 1.73L13.73 2.66Z" },
+        { s: "#f2e2b8", w: 0.2, d: "M13.11 2.99L12.9 3.39M12.73 2.63L12.53 3.03" },
+        { f: "#e2b070", s: "#4a2e14", w: 0.22, d: "M17.36 5.66C17.77 7.45 18.77 8.99 20.11 9.24C21.54 9.31 23.3 5.94 22.42 4.81C21.46 3.85 19.62 3.91 17.91 4.59Z" },
+        { f: "#b07838", d: "M17.36 5.66C17.77 7.45 18.77 8.99 20.11 9.24C21.54 9.31 22.79 6.91 22.32 5.88C21.3 7.6 18.76 7.07 17.59 5.21Z" }, { s: "#f8dca0", w: 0.22, d: "M18.85 4.52C20.2 4.32 21.62 4.61 22.15 5.34" },
+        { f: "#2a1a0c", s: "#8a5a28", w: 0.15, d: ell(19.14, 5.91, 0.62, 0.56) }, { s: "#3a2414", w: 0.3, d: "M20.59 7.46L21.24 6.22" }, { s: "#f6efe4", w: 0.09, d: "M21.24 7.29L13.41 3.06M21.47 6.85L13.52 2.85" }] }),
     balloons: () => ({ body: [{ s: "#6a5a4a", w: 0.15, d: "M18 5.8L14.6 -1.6M18 5.8L17.6 -2.6M18 5.8L20.6 -1.8M18 5.8L16.2 -0.4M18 5.8L19.4 -0.2" }, { f: "#d84040", d: ell(14.6, -2.6, 1.1, 1.3) }, { f: "#f2c14e", d: ell(17.6, -3.6, 1.1, 1.3) }, { f: "#4b84b6", d: ell(20.6, -2.8, 1.1, 1.3) },
         { f: "#5ab06a", d: ell(16.2, -1.2, 1, 1.2) }, { f: "#e88aa4", d: ell(19.4, -1, 1, 1.2) }] }),
     scuba: () => ({ body: [{ s: "#2a2420", w: 0.35, d: "M13.4 4.4Q11 4.6 10.6 7.6" }, { f: "#f2c14e", s: "#a07818", w: 0.2, d: "M14.4 3.4Q14.4 2.4 15.4 2.4H21Q22 2.4 22 3.4V5.2Q22 6.2 21 6.2H15.4Q14.4 6.2 14.4 5.2Z" }, { f: "#8a929c", d: "M13.4 3.6H14.4V5H13.4Z" }] }),
@@ -1879,22 +1901,33 @@ Object.assign(gear, {
     umbrella: c => ({ top: [{ s: "#3a2a20", w: 0.35, d: "M1.4 3.4L3.6 12.6Q3.8 13.6 4.6 13.2" }, { f: c, d: "M-2.2 4.2Q1.4 -1.2 5 3Q4 2.4 3.2 3.4Q2.4 2.6 1.4 3.6Q0.4 2.8 -0.6 3.8Q-1.4 3.4 -2.2 4.2Z" }] }),
     balloon: c => ({ top: [{ s: "#6a5a4a", w: 0.2, d: "M4 12.2Q2.6 9 1.2 6.2" }, { f: c, d: ell(0.8, 3.8, 1.9, 2.4) + "M1.2 6L0.8 6.6L1.6 6.6Z" }, { f: "#60ffffff", d: ell(0.2, 3, 0.45, 0.7) }] }),
     portalgun: () => ({ top: [{ f: "#e8e8ec", s: "#8a8a90", w: 0.2, d: "M5 12.8L1.4 10.4L2.2 9.2L5.6 11.6Z" }, { f: "#5ad05a", d: ell(1.4, 9.6, 0.9, 0.9) }, { f: "#c8ffc0", d: ell(1.4, 9.6, 0.4, 0.4) }] }),
-    // a gold gauntlet raised in the paw: a flared cuff, the back of the hand shadowed on the far side, curled fingers, a stone on each knuckle and one on the back
-    gauntlet: () => ({ top: [{ f: "#a87a18", d: "M-0.2 13.2L0.2 11.4H3.6L4 13.2Q1.9 13.8 -0.2 13.2Z" }, { f: "#e0b040", d: "M0 11.6Q-0.4 9.6 0 8.2Q0.2 7.4 0.8 7.4H3.2Q4 7.4 4 8.4V11.6Z" },
-        { f: "#b8861e", d: "M2.8 7.4H3.2Q4 7.4 4 8.4V11.6H2.8Z" }, { s: "#8a6414", w: 0.2, d: "M0.8 7.4V8.6M1.8 7.4V8.6M2.8 7.4V8.6M0.1 8.6H4M0.2 11.5H3.8" }, { s: "#f8e0a0", w: 0.25, d: "M0.3 9.2Q0.2 10.4 0.4 11.2" },
-        { f: "#d64541", d: ell(0.8, 8, 0.24, 0.24) }, { f: "#4b84b6", d: ell(1.8, 8, 0.24, 0.24) }, { f: "#7ad04a", d: ell(2.8, 8, 0.24, 0.24) }, { f: "#8a4a8a", d: ell(3.6, 10, 0.22, 0.3) },
-        { f: "#e8802a", d: ell(1.8, 10, 0.45, 0.45) }, { f: "#5ad0f0", d: ell(0.7, 10.8, 0.22, 0.22) }] }),
-    glove: () => ({ top: [{ f: "#fbf8f2", s: "#c8c0b4", w: 0.25, d: ell(4.6, 11.4, 1.8, 1.4) }, { s: "#c8c0b4", w: 0.2, d: "M3.4 11.6L3.8 12.4M4.4 11.8L4.6 12.6M5.4 11.8L5.4 12.6" }, { f: "#e8e8f0", d: starP(2.2, 9.6, 0.7, 0.4) }] }),
+    // a gold gauntlet on the paw: a flared cuff up the leg, the plated paw shadowed underneath, jointed toes, a stone on each knuckle, the cuff and the back
+    gauntlet: () => ({ top: [{ f: "#c8962a", s: "#7a5410", w: 0.2, d: "M4.4 11.6L4.3 10Q5.7 9.5 7.1 10L6.8 11.6Z" }, { f: "#a87a18", d: "M6 9.75Q6.6 9.8 7.1 10L6.8 11.6H6Z" }, { s: "#f2d070", w: 0.25, d: "M4.4 10.15Q5.7 9.65 7 10.15" },
+        { f: "#e0b040", s: "#7a5410", w: 0.22, d: "M1.9 13.1Q1.6 11.8 2.7 11.2Q4.2 10.7 5.8 11.1Q6.6 11.6 6.5 12.6Q6.4 13.6 5.4 13.6H2.7Q2 13.6 1.9 13.1Z" }, { f: "#b8861e", d: "M2.1 13.1Q4 13.3 6.45 12.8Q6.4 13.6 5.4 13.6H2.7Q2.2 13.6 2.1 13.1Z" },
+        { s: "#8a6414", w: 0.16, d: "M3 11.25Q2.6 12.3 2.9 13.5M3.9 11Q3.6 12.3 3.9 13.5" }, { s: "#f8e0a0", w: 0.22, d: "M2.4 11.75Q3.6 11.15 5.2 11.2" },
+        { f: "#d64541", d: ell(2.45, 12.3, 0.24, 0.24) }, { f: "#4b84b6", d: ell(3.35, 12.05, 0.24, 0.24) }, { f: "#7ad04a", d: ell(4.2, 11.85, 0.24, 0.24) }, { f: "#8a4a8a", d: ell(5.6, 10.75, 0.26, 0.3) },
+        { f: "#e8802a", s: "#7a5410", w: 0.12, d: ell(5.1, 12.25, 0.45, 0.45) }, { f: "#5ad0f0", d: ell(6.05, 12.9, 0.2, 0.2) }, { f: W, d: ell(4.95, 12.1, 0.12, 0.12) }] }),
+    // a white evening glove on the paw: rolled cuff up the leg, stitched back, the toes shaped in it, shade underneath, a rhinestone glint
+    glove: () => ({ top: [{ f: "#fbf8f2", s: "#8a8278", w: 0.22, d: "M4.5 11.5Q4.6 10.6 5.4 10.4L6.6 10.4Q7.1 11 6.6 12Q5.6 11.5 4.5 11.5Z" },
+        { f: "#fbf8f2", s: "#8a8278", w: 0.22, d: "M2 13Q1.7 11.8 2.8 11.3Q4 10.8 5.2 11.1Q6.1 11.5 6.1 12.5Q6.1 13.6 5 13.6H2.9Q2.1 13.6 2 13Z" }, { f: "#ddd6ca", d: "M2.2 13.1Q3.6 13.3 6 12.9Q5.9 13.6 5 13.6H2.9Q2.3 13.6 2.2 13.1Z" },
+        { s: "#b8b0a4", w: 0.16, d: "M2.75 12.2Q2.6 12.9 2.8 13.45M3.55 12.05Q3.4 12.9 3.6 13.5M3.7 11.6Q4.5 11.5 5.3 11.85M3.8 12.15Q4.6 12.1 5.4 12.4" },
+        { f: "#c8d0e0", d: ell(5.6, 10.85, 0.15, 0.15) + ell(6.2, 10.8, 0.15, 0.15) }, { f: "#eef2fa", d: starP(2.7, 11.5, 0.65, 0.32) }] }),
     whip: () => ({ top: [{ s: "#6a4428", w: 0.4, d: "M3 11.4Q0.2 10.6 0 8.4Q0 6.4 2 6.6Q3.6 7 2.6 8.6Q1.6 9.6 -1.4 9" }, { s: "#3a2418", w: 0.7, d: "M4.6 12.8L3 11.4" }] }),
     pickaxe: () => ({ top: [{ s: "#8a6a40", w: 0.5, d: "M4.4 12.6L1.8 7.4" }, { f: "#5ad0c8", d: "M-0.8 9V8H0.2V7.2H1.2V6.6H2.6V7.4H3.6V8.2H2.2V7.8H1.4V8.4H0.4V9Z" }] }),
-    ring: () => ({ top: [{ s: "#e8b830", w: 0.45, d: ell(2.6, 10.6, 0.8, 0.8) }, { f: W, d: starP(1.6, 9.6, 0.5, 0.4) }] }),
+    // a plain gold ring the paw rests on, glowing a little, its band dark-edged to read on the floor, a glint
+    ring: () => ({ top: [{ f: "#f8d860", o: 0.25, d: ell(1.5, 12.15, 1.7, 1.7) }, { s: "#6a4a10", w: 0.7, d: ell(1.5, 12.15, 0.85, 0.95) }, { s: "#e8b830", w: 0.42, d: ell(1.5, 12.15, 0.85, 0.95) },
+        { s: "#fff0b0", w: 0.16, d: "M0.85 11.8Q1 11.25 1.55 11.2" }, { f: W, d: starP(0.7, 11.2, 0.5, 0.35) }] }),
     sonic: () => ({ top: [{ s: "#7a6a5a", w: 0.7, d: "M4.4 12.6L2.2 9.8" }, { s: "#b8b8c0", w: 0.25, d: "M2.4 10.2L1.6 9.8M2.6 9.8L2.4 9" }, { f: "#7ad0f0", d: ell(1.8, 9.3, 0.5, 0.6) }] }),
     fan: c => ({ top: [{ f: c, d: "M3.8 12.2L-1.6 8.4Q-1.2 5.6 1.4 5.2Z" }, { s: darker(c, 0.3), w: 0.2, d: "M3.8 12.2L-0.8 7M3.8 12.2L0 6M3.8 12.2L0.8 5.4" }] }),
-    snitch: () => ({ top: [{ f: "#d8f0f0f0", d: "M0.8 7.2Q-1 5.6 -1.8 6.6Q-0.8 7.4 0.8 7.6ZM2 7.2Q3.6 5.6 4.4 6.4Q3.4 7.4 2 7.6Z" }, { f: "#e8b830", s: "#a07818", w: 0.2, d: ell(1.4, 7.6, 0.8, 0.8) }] }),
-    // a cup of joe in the paw: a cream diner mug outlined to stand off the bar, a red band, the coffee in it, its handle, and steam
-    coffee: () => ({ top: [{ s: "#a89c8c", w: 0.25, o: 0.8, d: "M2.6 8.6Q2.2 7.8 2.8 7.2Q3.3 6.6 2.9 5.9M3.8 8.6Q3.4 7.8 4 7.2" }, { s: "#8a7a68", w: 0.4, d: "M4.9 10.2Q6.2 10.2 6 11.2Q5.8 12 4.7 11.9" },
-        { f: "#f2efe8", s: "#8a7a68", w: 0.25, d: "M1.5 9.2H5.1L4.7 12.8Q3.3 13.3 1.9 12.8Z" }, { f: "#d8cfc2", d: "M3.9 9.2H5.1L4.7 12.8Q4.3 13 3.7 13Z" }, { f: "#c0392b", d: "M1.62 10.3H4.98L4.92 10.9H1.68Z" },
-        { f: "#5a3a24", d: ell(3.3, 9.25, 1.65, 0.32) }] })
+    // a golden flutterball hovering over the paw: a shaded gold ball with its seams, a feathered silver wing each side
+    snitch: () => ({ top: [{ f: "#e4e4dc", s: "#a8a8b0", w: 0.12, d: "M2.4 8.3Q3.6 6.6 4.9 6.9Q4.5 7.5 4 7.7Q4.7 7.8 4.9 8.1Q3.8 8.8 2.5 8.7Z" },
+        { f: "#e8b830", s: "#7a5410", w: 0.18, d: ell(1.8, 8.6, 0.85, 0.85) }, { f: "#c0901e", d: "M2.62 8.45Q2.7 9.45 1.8 9.45Q1.05 9.45 0.95 8.75Q1.8 9.35 2.62 8.45Z" },
+        { s: "#8a6414", w: 0.1, d: "M1.05 8.4Q1.8 8 2.6 8.4M1.8 7.75Q1.55 8.6 1.8 9.45" }, { f: "#fff4c0", d: ell(1.5, 8.2, 0.25, 0.18) },
+        { f: "#fbfbf6", s: "#a8a8b0", w: 0.12, d: "M1.1 8.3Q-0.4 6.2 -2 6.5Q-1.5 7.2 -0.9 7.5Q-1.8 7.6 -2.2 7.4Q-1.5 8.6 1 8.75Z" }, { s: "#c8c8d0", w: 0.08, d: "M0.6 8.3Q-0.5 7.3 -1.6 6.8M0.5 8.55Q-0.6 8.1 -1.8 7.6" }] }),
+    // a cup of joe at the paw: a cream diner mug outlined to stand off the bar, a red band, the coffee in it, the paw at its handle, and steam
+    coffee: () => ({ top: [{ s: "#a89c8c", w: 0.25, o: 0.8, d: "M0.5 9.3Q0.1 8.5 0.7 7.9Q1.2 7.3 0.8 6.6M1.7 9.3Q1.3 8.5 1.9 7.9" }, { s: "#8a7a68", w: 0.4, d: "M2.8 10.9Q4.1 10.9 3.9 11.9Q3.7 12.7 2.6 12.6" },
+        { f: "#f2efe8", s: "#8a7a68", w: 0.25, d: "M-0.6 9.9H3L2.6 13.5Q1.2 14 -0.2 13.5Z" }, { f: "#d8cfc2", d: "M1.8 9.9H3L2.6 13.5Q2.2 13.7 1.6 13.7Z" }, { f: "#c0392b", d: "M-0.48 11H2.88L2.82 11.6H-0.42Z" },
+        { f: "#5a3a24", d: ell(1.2, 9.95, 1.65, 0.32) }] })
 });
 
 // ---- IP pun skins drawn as their source (original drawings: no logos, no faces): a garment laid on the body (uv), a
@@ -2068,7 +2101,12 @@ function dress(lk, wearing) {
     const on = ["back", "neck", "face", "head", "paw"].map(k => wearing && wearing[k]).filter(w => w && accById[w.id]);
     if (!on.length)
         return lk;
-    const g = on.map(w => merge(gear[w.id](w.c || gearColours[0]), { moves: accById[w.id].move ? [accById[w.id].move] : [] })).reduce(merge, {});
+    const g = on.map(w => {
+        const p = gear[w.id](w.c || gearColours[0]);
+        if (accById[w.id].slot === "paw") // drawn round the grip (4.4, 12.6) and held at the front paw (CafeCat), not on the head
+            p.top = p.top.map(m => Object.assign({ paw: true }, m));
+        return merge(p, { moves: accById[w.id].move ? [accById[w.id].move] : [] });
+    }).reduce(merge, {});
     const marks = {};
     for (const k in lk.marks)
         marks[k] = lk.marks[k].concat(g[k]);
