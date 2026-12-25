@@ -703,7 +703,8 @@ Item {
         return M.yawD(M.snoutD(d, plan.head.muzzle), yaw);
     }
     // the body's lines for this pose (CatMoves.js): the trunk and the tail change with the pose, the legs with the walk too
-    readonly property var trunk: M.trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, plan)
+    readonly property bool waves: shaped && !!M.shapes[plan.body.shape].wave // a wyrm's walking hump (and only then does the trunk follow the stride)
+    readonly property var trunk: M.trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, plan, waves ? phase : 0, waves ? gait : 0)
     readonly property var legs: [0, 1, 2, 3].map(i => M.legJ(trunk, i, { phase, gait, gaitLen, stride, gallop, dir: strideDir, amp: strideAmp }, feet, i ? fb : fa))
     readonly property real low: plan.tail.carry === "plume" || plan.tail.carry === "flat" || plan.tail.carry === "serpent" || plan.tail.flipper || plan.tail.fin > 0 ? 0 : (1 - Math.max(tailUp, trunk.sh)) * (1 - sit) + (M.wraps(plan) ? sit : 0) // 1: the tail lies round the front (a hung tail sitting, round the feet; an axolotl's never)
     readonly property color pawC: Qt.color(lk.sock).a > 0 ? lk.sock : lk.paw
@@ -981,6 +982,11 @@ Item {
                         fillColor: root.fur
                         fillRule: ShapePath.WindingFill
                         PathSvg { path: M.trunkD(root.trunk, root.onHead(root.neck[0][0], root.neck[0][1]), root.onHead(root.neck[1][0], root.neck[1][1])) }
+                    }
+                    ShapePath { // a wyrm's tail runs on out of its rump with no seam
+                        strokeWidth: -1
+                        fillColor: root.fur
+                        PathSvg { path: root.plan.tail.carry === "serpent" ? M.seamD(root.trunk) : "M0 0" }
                     }
                     ShapePath { // an edged stub runs on into the rump: only its outer side edged, no ring
                         strokeWidth: -1

@@ -371,10 +371,12 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
     val stand = r["stand"].toDouble(); val sit = r["sit"].toDouble()
     // what kind of animal it is drawn as (CatGeometry.Plan, from the look's plan): the house cat unless the look says
     val plan = CatGeometry.Plan.of(lk.optJSONObject("plan"))
-    val c = CatGeometry.trunk(stand, sit, r["bow"].toDouble(), r["arch"].toDouble(), r["crouch"].toDouble(), r["sx"].toDouble(), r["sy"].toDouble(), r["ring"].toDouble(), r["side"].toDouble(), plan)
     val face = r["face"]; val rot = r["rot"]
     val gaitLen = max(1f, r["gaitLen"]).toDouble(); val gait = r["gait"].toDouble()
     val phase = -r["bx"].toDouble() * face * PI / (gaitLen * CatGeometry.stepK(plan)) // the feet step by the distance covered (at the plan's size, on its legs), so the paws stay planted
+    val waves = CatGeometry.waves(plan) // a wyrm's walking hump: only then does the trunk follow the stride
+    val c = CatGeometry.trunk(stand, sit, r["bow"].toDouble(), r["arch"].toDouble(), r["crouch"].toDouble(), r["sx"].toDouble(), r["sy"].toDouble(), r["ring"].toDouble(), r["side"].toDouble(), plan,
+        if (waves) phase else 0.0, if (waves) gait else 0.0)
     val w = CatGeometry.Gait(phase, gait, gaitLen, r["stride"].toDouble(), r.gallop, r.strideDir, r.strideAmp.toDouble())
     val legs = (0..3).map { CatGeometry.legJ(c, it, w, r["feet"].toDouble(), (if (it != 0) r["fb"] else r["fa"]).toDouble()) }
     val h = CatGeometry.headAt(c)
@@ -434,6 +436,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                     val trunkD = CatGeometry.trunkD(c, fr.onHead(neck[0][0], neck[0][1]), fr.onHead(neck[1][0], neck[1][1]))
                     fill(trunkD, fr.fur, ga)
                     stroke(trunkD, fr.edge, 0.35f, ga)
+                    if (plan.carry == "serpent") fill(CatGeometry.seamD(c), fr.fur, ga) // a wyrm's tail runs on out of its rump with no seam
                     if (fr.edge != null && tailKind(tail) == "stub") { // an edged stub runs on into the rump: only its outer side edged, no ring
                         val w = tail.optDouble("w", 2.6); val p = CatGeometry.stubAt(c)
                         fill(CatGeometry.ell(p[0], p[1], 0.4 + w * 0.45, 0.4 + w * 0.45), color(tail.optString("c")) ?: fr.shade, ga)

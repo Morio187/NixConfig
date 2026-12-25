@@ -1094,13 +1094,15 @@ const shapes = {
         upT: [[10.8, 5.8], [13.4, 4.8], [17, 5.4], [20.6, 5.3], [23.8, 4.9], [26.6, 7]], upB: [[9.8, 8.6], [10, 9.2], [13.6, 10.6], [18, 10.8], [22.2, 10.2], [26, 9.6]],
         sitT: [[10.6, 8.4], [12.8, 7.2], [16.4, 7.8], [19.8, 8.6], [23, 9.6], [25.6, 12]], sitB: [[9.6, 11.6], [10, 12.4], [13.4, 14.6], [17, 15.95], [21, 15.95], [24.6, 15.95]],
         head: [[-0.6, 2.4], [-0.4, -1.6], [-0.8, -0.2]], shoulder: [11.2, 6], hip: [22.6, 6], shins: true, hoofed: true, crest: 1.2 },
-    // a wyrm: a long low serpent's body, humped up off the floor between its four short feet and drawn thin to the
-    // rump, where the tail runs on out of it; its head carried forward on a rising neck. Lying, stretched out flat
-    // along the floor; sitting, its forebody reared up from its coils, the rest along the floor
-    serpent: { lieT: [[8, 11.4], [11.6, 11.8], [15.4, 11.2], [19.4, 11.6], [23.2, 12.2], [26.4, 12.8]], lieB: [[7.8, 15], [10, 15.9], [14.4, 15.95], [18.6, 15.95], [22.8, 15.95], [26, 15.9]],
-        upT: [[8, 9.6], [10.8, 10.4], [15.2, 8.4], [19, 8.8], [22.8, 11.4], [26.4, 12.4]], upB: [[8.2, 14], [9.6, 15], [15, 12.8], [19, 13], [22.8, 15.4], [26.2, 15.6]],
-        sitT: [[11.4, 5.6], [13.4, 7.6], [15.6, 10.6], [18.6, 11.8], [21.4, 12.2], [23.6, 12.8]], sitB: [[7.8, 9.4], [8.6, 12.6], [11.2, 15.6], [15, 15.95], [19, 15.95], [23.2, 15.9]],
-        head: [[-2.2, 5], [-2.4, 1.4], [0.2, -0.6]], crest: 0.6 }
+    // a wyrm: a long low serpent's body, humped up off the floor between its short legs (shins) and drawn in to the
+    // rump, as thick there as its tail's root (CafeCat hides the join), its head carried forward on a neck that runs on
+    // into the back in one line. Lying, stretched out flat along the floor, its legs tucked under it (tuck); sitting,
+    // its front half reared up, the rest along the floor. Walking (wave), the hump runs back along it and on down the
+    // tail; fore: where its front feet stand, under the chest, never out ahead of it
+    serpent: { lieT: [[8, 11.6], [11, 11.8], [14.4, 11.6], [18.6, 11.4], [22.8, 12], [26.4, 12.4]], lieB: [[7.8, 15.2], [10, 15.9], [14.4, 15.95], [18.6, 15.95], [22.8, 15.95], [26.4, 15.95]],
+        upT: [[8, 9.2], [11, 9.8], [14.4, 10.2], [18.6, 8.4], [22.8, 10.6], [26.4, 12.2]], upB: [[8.4, 13.4], [10, 14], [14.4, 13.6], [18.6, 12.4], [22.8, 13.8], [26.4, 15.8]],
+        sitT: [[12.6, 3.4], [14, 6.8], [15.8, 10.2], [18.8, 11.8], [21.6, 12.2], [23.6, 12.4]], sitB: [[8.8, 4.6], [10, 9.4], [11.6, 13.6], [14.6, 15.95], [19, 15.95], [23.6, 15.95]],
+        head: [[-0.6, 7.4], [-0.6, 2.8], [3.4, -2.4]], shoulder: [14.2, 12.2], hip: [23, 12.4], shins: true, tuck: true, wave: 1.2, fore: 14, crest: 0.6 }
 };
 
 // a plan's own head (head.skull), drawn as the cat's is (snoutD carries its lower front forward into the muzzle): d, its
@@ -1126,10 +1128,10 @@ const skulls = {
     // nape that runs on into the neck and over the chest
     eagle: { d: "M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z",
         rim: "M8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12", neck: [[10.8, 4.4], [8.6, 12.4]], bare: true },
-    // a wyrm's, in profile: a dragon's long flat skull, its brow low over the eye, two long thin horns swept straight back off the crown, the
-    // jaw deep at its hinge and drawn forward under a long snout (snoutD draws it out)
-    wyrm: { d: "M2.2 8.6C3.8 7.6 5.6 6.4 7 5.6C7.6 5 8.4 4.8 9.4 4.8L10.2 4.6C11.6 3.4 13.2 2.6 15.4 2.2C13.6 3.2 12.4 4 11.4 4.8L11.8 5C13.2 4.6 14.8 4.4 16.6 4.6C15 5.2 13.6 5.8 12.4 6.2C12.6 7.6 12.4 9 11.8 10C10.8 11.2 8.8 11.8 6.6 11.9C4.8 12 3 11.6 1.9 11C1.2 10.5 1.3 9.2 2.2 8.6Z",
-        rim: "M11.8 10C10.8 11.2 8.8 11.8 6.6 11.9C4.8 12 3 11.6 1.9 11C1.2 10.5 1.3 9.2 2.2 8.6C3.8 7.6 5.6 6.4 7 5.6C7.6 5 8.4 4.8 9.4 4.8L10.2 4.6C11.6 3.4 13.2 2.6 15.4 2.2C13.6 3.2 12.4 4 11.4 4.8L11.8 5C13.2 4.6 14.8 4.4 16.6 4.6C15 5.2 13.6 5.8 12.4 6.2", neck: [[12.4, 6.4], [10.4, 11.2]], bare: true }
+    // a wyrm's, in profile: a dragon's flat skull, its brow low over the eye, two long thin horns swept straight back off the crown, a
+    // deep snout (snoutD draws it out) over a lower jaw, the mouth's corner a notch between them; a halo sits over its crown (hat)
+    wyrm: { d: "M2 8C3.6 7.2 5.6 6.2 7 5.6C7.6 5 8.4 4.8 9.4 4.8L10.2 4.6C11.6 3.4 13.2 2.6 15.4 2.2C13.6 3.2 12.4 4 11.4 4.8L11.8 5C13.2 4.6 14.8 4.4 16.6 4.6C15 5.2 13.6 5.8 12.4 6.2C12.6 7.6 12.4 9 11.8 10C10.8 11.4 9.4 12 7.6 12.2C5.4 12.4 3.2 12.2 2 11.6C1.4 11.2 1.4 10.6 1.8 10.2L2.6 9.9L1.5 9.5C1.2 9 1.4 8.4 2 8Z",
+        rim: "M11.8 10C10.8 11.4 9.4 12 7.6 12.2C5.4 12.4 3.2 12.2 2 11.6C1.4 11.2 1.4 10.6 1.8 10.2L2.6 9.9L1.5 9.5C1.2 9 1.4 8.4 2 8C3.6 7.2 5.6 6.2 7 5.6C7.6 5 8.4 4.8 9.4 4.8L10.2 4.6C11.6 3.4 13.2 2.6 15.4 2.2C13.6 3.2 12.4 4 11.4 4.8L11.8 5C13.2 4.6 14.8 4.4 16.6 4.6C15 5.2 13.6 5.8 12.4 6.2", neck: [[12.4, 6.4], [10.4, 11.2]], hat: [1.9, 2.6], bare: true }
 };
 // where the trunk's outline meets the head, in the head's own points: the cat's neck, from the nape to the throat; a
 // build with its own trunk has none, its back rises on from the crown between the ears and its belly from under the chin
@@ -1140,7 +1142,7 @@ function neckOf(P) {
 
 // c: the trunk's columns and what the limbs need of them. sx, sy stretch it from the rump and the floor, as ever.
 // P: the body plan (planOf); the trunk carries it to the legs, tail and head
-function trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, P) {
+function trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, P, phase, gait) {
     ring = ring || 0;
     side = side || 0;
     P = planOf(P);
@@ -1169,6 +1171,14 @@ function trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, P) {
             b[i] = [b[i][0], b[i][1] - k * 0.6];
         }
     }
+    if (S && S.wave && gait) { // walking, a hump runs back along a serpent's body (its ends stay), its belly never under the floor
+        const g = gait * sf * (1 - sit), win = [0, 0.6, 1, 1, 0.7, 0];
+        for (let i = 1; i < 5; i++) {
+            const d = S.wave * g * win[i] * Math.sin(phase - 1.3 * i);
+            t[i] = [t[i][0], t[i][1] - d];
+            b[i] = [b[i][0], Math.min(b[i][1] - d, floor - 0.05)];
+        }
+    }
     const c = { t, b, sf, sh, sit, floor, ring, side,
         shoulder: at(lie([10.6, 11.4], [12, 12], [10.4, 12.6]), S && S.shoulder || [11.2, 8.6], [10.8, 10.4], sf, E * Math.max(sf, sit) + R * sit), hip: at(lie([22.3, 11.4], [21.6, 11.6], [22.6, 12.6]), S && S.hip || [22.6, 8.4], [19.2, 12.6], sh, arch + E * sh + (P.legs.foot === "hare" ? 0 : K * 0.75) * sh * (1 - sit)) }; // a rabbit's hip stays low in its round haunch
     if (E < 0) { // a low, deep body (an otter's) is held up whole off its feet, its belly never down through the floor
@@ -1178,6 +1188,10 @@ function trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, P) {
         for (const p of t.concat(b, [c.shoulder, c.hip]))
             p[1] -= up;
         c.held = up; // and its head with it (headAt)
+    }
+    if (S && S.wave && gait) { // and on down its tail (tailP)
+        c.wave = phase;
+        c.waveG = gait * sf * (1 - sit);
     }
     if (P !== CAT)
         c.P = P;
@@ -1218,6 +1232,11 @@ function limb(p, r, edges) {
     return through(l) + cap(n - 1, q[0]) + through(q).replace(/^M[^C]*/, "") + cap(0, l[0]) + "Z";
 }
 
+// where a wyrm's tail runs on out of its rump (tailP): the fur over the trunk's end, inside both outlines, so no seam shows
+function seamD(c) {
+    const a = c.t[5], b = c.b[5];
+    return ell(a[0] - 0.6, (a[1] + b[1]) / 2, 1.6, Math.max(0.1, (b[1] - a[1]) / 2 - 0.3));
+}
 // the trunk's outline runs on up the neck to the back of the skull (nape) and its jaw (throat)
 function trunkD(c, nape, throat) {
     const S = c.P && shapes[c.P.body.shape], m = mixP(nape, c.t[1], 0.55);
@@ -1287,7 +1306,7 @@ function legJ(c, i, w, feet, lift) {
     const A = hind ? [c.hip[0] - (far ? 0.7 : 0), c.hip[1]] : [c.shoulder[0] - (far ? 0.9 : 0), c.shoulder[1]];
     const foot = (c.P || CAT).legs.foot, hare = foot === "hare" && hind, S = shapes[(c.P || CAT).body.shape], hoofed = S && S.hoofed;
     // a rabbit's long hind foot reaches forward under its belly; a plan's gait lifts the body (CafeCat's hop), the feet stay on the floor
-    const P = [(hind ? hare ? 21.6 : 23.4 : 10.4) - (far ? 1.7 : 0) + f[0], F - f[1] + gaitLift(c.P, w.phase, w.gait) / (c.P || CAT).size];
+    const P = [(hind ? hare ? 21.6 : 23.4 : S && S.fore || 10.4) - (far ? 1.7 : 0) + f[0], F - f[1] + gaitLift(c.P, w.phase, w.gait) / (c.P || CAT).size];
     let C = hind ? [P[0] + (hoofed ? 0.4 : 1.25) * L - f[0] * 0.16, P[1] - 2.35 * L + f[1] * 0.2] : [P[0] + (hoofed ? 0 : 0.35) * L - f[0] * 0.1 - f[1] * 0.45, P[1] - 1.5 * L]; // a hoofed build's wrist and hock over the hoof
     if (foot === "plant") // heel down: the hock and wrist low behind the toes, the sole along the floor; a hind heel lifts as the foot goes back behind it
         C = hind ? mixP([P[0] + 2.1 - f[0] * 0.1, P[1] - 0.55 + f[1] * 0.35], [P[0] + 0.8, P[1] - 2.1], unit(f[0] / 2.5)) : [P[0] + 0.75 - f[0] * 0.05 - f[1] * 0.2, P[1] - 0.9];
@@ -1297,7 +1316,9 @@ function legJ(c, i, w, feet, lift) {
     if (hoofed && !hind) // a hoofed build's elbow stays under the chest as the foreleg reaches forward: the leg leaves the trunk by its underside
         up[1] = [Math.max(up[1][0], c.b[1][0] + 0.4), up[1][1]];
     const low = hind ? foot === "hare" ? [A, at([19.2, 12.6], [16.6, 12.6], 0), at([22.6, 15.1], [20.6, 15.1], 0), at([16.4, 15.3], [14.4, 15.3], 0)] // the long foot flat under it
+            : S && S.tuck ? [A, at([23.2, 14.4], [20.8, 14.4], 0), at([22, 15.1], [19.8, 15.1], 0), at([23.8, 15.3], [21.2, 15.3], 0)] // a wyrm's short legs tucked under it
             : [A, at([18.2, 13], [14.2, 12.9], 0), at([21.6, 14.9], [18, 15.1], 0), at([16.6, 15.25], [13.3, 15.25], 0)]
+        : S && S.tuck ? [A, at([14.2, 14.5], [13.4, 13.6], 0), at([13, 15], [12.8, 14.8], 0), at([14.6, 15.25], [13.6, 15.25], 0)]
         : hoofed ? [A, at([12, 14.4], [12, 14.2], 0), at([9.2, 15.1], [9, 15], 0), at([12, 15.3], [11.8, 15.3], 0)] // lying and sitting, folded under the chest: the knee forward, the hoof back
         : [A, at([11.8, 14.3], [11.5, 12.4], 0.65), at([8 + feet * 0.7, 14.9], [10, 14], 0.25), at([5.4 + feet, 15.25], [9.6, 15.25], 0)];
     if (c.side) { // flopped: front legs out forward, hind ones back, along the floor
@@ -1427,15 +1448,16 @@ function tailP(c, kind, up, swing, flick, room) {
         up = 1 - c.sit;
     else if ((kind === "cat" && T.flipper) || T.fin) // a seal's lies out behind it; an axolotl's finned tail too, not round its front
         up = Math.max(up, 1 - c.sit);
-    const own = kind === "cat" ? tailA[T.carry] : tailA[kind];
+    const own = kind === "cat" ? tailA[T.carry] : tailA[kind], snake = kind === "cat" && T.carry === "serpent";
     const line = q => {
-        const p = [[c.t[5][0] - 1.2, c.t[5][1] + 0.8]];
+        const p = [[c.t[5][0] - 1.2, snake ? (c.t[5][1] + c.b[5][1]) / 2 : c.t[5][1] + 0.8]]; // a wyrm's from the middle of its thin rump, running on out of it
         for (let i = 0; i < 5; i++) {
             const w = kind === "cat" && wraps(c.P || CAT) ? c.sit : 0; // sitting, it lies round the feet, held up or not
             // lying, a brush (a griffin's, a kirin's) lies out behind along the floor as it does sitting, not round the front
             const low = kind === "bob" ? tailA.bobLie[i] : mix(mix(mix((kind === "cat" && T.brush ? tailA.sit : tailA.lie)[i], tailA.ring[i], c.ring || 0), w ? tailA.wrap[i] : tailA.sit[i], c.sit), tailA.hang[i], c.sh);
             let a = (kind === "curl" ? tailA.curl[i] : mix(low, mix(own[i], tailA.wrap[i], w), up)) + swing * (0.4 + 0.3 * i) // a swing runs down it, so it bends rather than turning stiff on its root
-                + (i > 2 ? flick * (1 - up) * (c.sit > 0.5 ? -1 : 1) * (i - 2) : 0); // the tip lifts from where it lies
+                + (i > 2 ? flick * (1 - up) * (c.sit > 0.5 ? -1 : 1) * (i - 2) : 0) // the tip lifts from where it lies
+                + (snake && c.waveG ? 24 * c.waveG * Math.cos(c.wave - 1.3 * (5 + i)) : 0); // a wyrm's walking hump runs on down it
             if (q) // standing, hung down and forward; sitting, raised up behind the back
                 a = mix(a, mix(tailA.fold[i], tailA.cat[i], c.sit), q);
             const s = bone[kind] * T.len * (kind === "cat" ? 1 + 0.65 * (c.ring || 0) : 1) // curled, it reaches round the front to its nose
