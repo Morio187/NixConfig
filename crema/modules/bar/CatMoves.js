@@ -1072,6 +1072,12 @@ const shapes = {
         upT: [[8.2, 6], [11.2, 5], [15, 6.4], [19, 8.4], [22.8, 10], [26.4, 12.2]], upB: [[8.6, 12.6], [8.6, 14], [12.4, 15.3], [17, 15.95], [22, 15.95], [26.2, 15.6]],
         sitT: [[8.6, 4.2], [11.6, 3.4], [15.2, 5.4], [19, 8.2], [22.8, 10.2], [26.4, 12.4]], sitB: [[8.8, 11.6], [8.8, 13.4], [12.4, 15.4], [17, 15.95], [22, 15.95], [26.2, 15.6]],
         head: [[3.2, 6], [3.1, 1.3], [3.6, -0.6]] },
+    // a sea otter on land: long and low, the back arched up to its peak over the hips, the chest and head carried low in
+    // front, the belly near the floor; sat up on its haunches, its front paws at its chest
+    arch: { lieT: [[8, 9.6], [11.6, 8.8], [15.4, 8.2], [19.4, 7.6], [23.2, 7.8], [26.4, 11.4]], lieB: [[7.6, 14.8], [10, 15.9], [14.4, 15.95], [18.6, 15.95], [22.8, 15.95], [26, 15.4]],
+        upT: [[7.8, 7.4], [11.4, 6.6], [15.2, 5.6], [19, 4.6], [22.8, 4.6], [26.4, 9.2]], upB: [[8, 12.8], [11, 13.2], [15, 13.2], [19, 13.4], [22.8, 13.4], [26, 12.8]],
+        sitT: [[12.6, 4.8], [16.4, 4.2], [19.8, 5.8], [21.8, 9], [22.6, 12.4], [22.4, 14.4]], sitB: [[11.2, 8.8], [10.2, 10.4], [10, 13.2], [11.4, 15.95], [16.6, 15.95], [21.4, 15.95]],
+        head: [[1.8, 6], [2, 3.6], [7, -2.4]], chest: [10.4, 10.8], shins: true },
     // a hamster: one egg from the head to the rump, highest over its middle, only its feet under the belly; sitting
     // up, a pear; lying, a low loaf
     egg: { lieT: [[7.6, 7.6], [11.6, 5.4], [15.6, 4.9], [19.8, 5], [23.8, 6.2], [26.6, 9.8]], lieB: [[7, 14.6], [9.6, 15.9], [14, 15.95], [18.4, 15.95], [22.6, 15.95], [26.4, 14.6]],
@@ -1360,6 +1366,8 @@ function stubAt(c) {
 const tailA = { lie: [40, 78, 140, 176, 184], sit: [55, 12, 2, -8, -40], hang: [22, 52, 72, 58, 20], cat: [-12, -50, -84, -98, -106], bobLie: [14, 30, 42, 50, 54], bob: [-28, -42, -54, -60, -64], curl: [-20, -75, -150, -225, -300], ring: [80, 130, 172, 180, 186] }; // ring: down off the rump, then forward along the floor to the nose
 // low (a plan's carry): a fox's brush, held out level behind; plume: a squirrel's S, up off the rump, over the back, the end turned back out
 Object.assign(tailA, { low: [26, 16, 8, 2, -10], plume: [-58, -92, -122, -105, -50] });
+// flat: a sea otter's, down off the rump and along the floor behind it, however it stands, lies or sits
+tailA.flat = [40, 14, 2, 0, 0];
 // down: a wolf's, hung from the rump close behind the hocks; sickle: a husky's, up off the rump and curled forward over
 // the back; fold: a long tail drawn in on the bar (tailP's room), hung and swept forward along the floor
 Object.assign(tailA, { down: [42, 64, 80, 92, 104], sickle: [-56, -94, -128, -156, -176], fold: [66, 100, 146, 176, 186] });
@@ -1374,7 +1382,7 @@ const bone = { cat: 2.2, bob: 0.95, curl: 1.7 };
 // it takes: down and forward along the floor standing, up behind the back sitting
 function tailP(c, kind, up, swing, flick, room) {
     const mix = (a, b, k) => a + (b - a) * k, T = (c.P || CAT).tail;
-    if (kind === "cat" && T.carry === "plume")
+    if (kind === "cat" && (T.carry === "plume" || T.carry === "flat"))
         up = 1;
     else if ((kind === "cat" && T.flipper) || T.fin) // a seal's lies out behind it; an axolotl's finned tail too, not round its front
         up = Math.max(up, 1 - c.sit);

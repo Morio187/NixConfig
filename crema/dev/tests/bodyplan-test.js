@@ -219,8 +219,11 @@ for (const s of S.list) {
     for (let i = 2; i < 6; i++)
         assert(deep(se, i) < deep(se, i - 1) + 0.05, "the seal tapers evenly to its hind flippers (" + i + ")");
     assert(se.floor - se.t[1][1] > 1.6 * (se.floor - se.t[4][1]) && !M.shapes.torpedo.shins, "the seal holds its chest up on one fore flipper, no leg column under it");
-    // a sea otter keeps the river otter's build, held back from these outlines
-    assert(M.planOf(S.look("sea-otter").plan).body.shape === "" && S.look("kelp-otter").plan.body?.shape === undefined && M.planOf(S.look("river-otter").plan).body.shape === "", "the sea, river and kelp otters keep the cat's trunk");
+    // a sea otter: its back arched highest over the hips, thickest there, on big flat hind feet, its short tail along the floor
+    const so = at("sea-otter", 1, 0), sos = at("sea-otter", 0, 1), soP = M.planOf(S.look("sea-otter").plan);
+    assert(so.t.indexOf(so.t.reduce((a, p) => p[1] < a[1] ? p : a)) >= 3 && deep(so, 4) > 1.25 * deep(so, 1) && soP.legs.foot === "hare", "the sea otter is arched and thickest over its hips, on long hind feet");
+    assert(Math.max(...M.tailP(sos, "cat", 0, 0, 0).map(p => p[1])) > sos.floor - 1.2 && soP.tail.len < 0.7 * M.planOf(S.look("river-otter").plan).tail.len, "the sitting sea otter's short tail lies along the floor");
+    assert(S.look("kelp-otter").plan.body?.shape === undefined && M.planOf(S.look("river-otter").plan).body.shape === "", "the river and kelp otters keep the cat's trunk");
     // their own heads (CatMoves.js skulls), and glasses set on the eyes where a plan puts them; a sea otter keeps the cat's round head
     for (const [id, k] of [["capybara", "block"], ["red-squirrel", "wedge"], ["grey-squirrel", "wedge"], ["harbour-seal", "seal"], ["sea-otter", ""], ["house", ""]])
         assert.strictEqual(M.planOf(S.look(id).plan).head.skull, k, id + "'s head");

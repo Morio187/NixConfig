@@ -159,6 +159,11 @@ object CatGeometry {
             pts(8.2, 6.0, 11.2, 5.0, 15.0, 6.4, 19.0, 8.4, 22.8, 10.0, 26.4, 12.2), pts(8.6, 12.6, 8.6, 14.0, 12.4, 15.3, 17.0, 15.95, 22.0, 15.95, 26.2, 15.6),
             pts(8.6, 4.2, 11.6, 3.4, 15.2, 5.4, 19.0, 8.2, 22.8, 10.2, 26.4, 12.4), pts(8.8, 11.6, 8.8, 13.4, 12.4, 15.4, 17.0, 15.95, 22.0, 15.95, 26.2, 15.6),
             pts(3.2, 6.0, 3.1, 1.3, 3.6, -0.6), null),
+        // a sea otter on land: long and low, the back arched up over the hips, the chest and head low in front; sat up, its front paws at its chest
+        "arch" to Shape(pts(8.0, 9.6, 11.6, 8.8, 15.4, 8.2, 19.4, 7.6, 23.2, 7.8, 26.4, 11.4), pts(7.6, 14.8, 10.0, 15.9, 14.4, 15.95, 18.6, 15.95, 22.8, 15.95, 26.0, 15.4),
+            pts(7.8, 7.4, 11.4, 6.6, 15.2, 5.6, 19.0, 4.6, 22.8, 4.6, 26.4, 9.2), pts(8.0, 12.8, 11.0, 13.2, 15.0, 13.2, 19.0, 13.4, 22.8, 13.4, 26.0, 12.8),
+            pts(12.6, 4.8, 16.4, 4.2, 19.8, 5.8, 21.8, 9.0, 22.6, 12.4, 22.4, 14.4), pts(11.2, 8.8, 10.2, 10.4, 10.0, 13.2, 11.4, 15.95, 16.6, 15.95, 21.4, 15.95),
+            pts(1.8, 6.0, 2.0, 3.6, 7.0, -2.4), pt(10.4, 10.8), shins = true),
         // a hamster: one egg from the head to the rump, only its feet under the belly; sitting up, a pear; lying, a low loaf
         "egg" to Shape(pts(7.6, 7.6, 11.6, 5.4, 15.6, 4.9, 19.8, 5.0, 23.8, 6.2, 26.6, 9.8), pts(7.0, 14.6, 9.6, 15.9, 14.0, 15.95, 18.4, 15.95, 22.6, 15.95, 26.4, 14.6),
             pts(7.8, 5.2, 11.6, 3.5, 15.6, 2.2, 20.0, 2.6, 24.0, 5.0, 26.4, 9.2), pts(7.0, 13.6, 10.0, 14.7, 14.4, 15.1, 18.8, 15.1, 22.6, 14.6, 25.4, 12.8),
@@ -524,6 +529,8 @@ object CatGeometry {
         "down" to doubleArrayOf(42.0, 64.0, 80.0, 92.0, 104.0), "sickle" to doubleArrayOf(-56.0, -94.0, -128.0, -156.0, -176.0),
         // hook: a big cat's, hung low off the rump and the end turned up and out
         "hook" to doubleArrayOf(34.0, 66.0, 84.0, 52.0, -8.0),
+        // flat: a sea otter's, down off the rump and along the floor behind it, however it stands, lies or sits
+        "flat" to doubleArrayOf(40.0, 14.0, 2.0, 0.0, 0.0),
         // wrap: a hung tail (hook, down) sitting: down off the rump to the floor, forward round the feet, the end turned up;
         // not a hoofed beast's hair tail (a unicorn's), which hangs behind the rump and lies on the floor behind
         "wrap" to doubleArrayOf(96.0, 150.0, 178.0, 188.0, 214.0))
@@ -532,7 +539,7 @@ object CatGeometry {
 
     fun tailP(c: Trunk, kind: String, up: Double, swing: Double, flick: Double): List<DoubleArray> = per(c, listOf("tail", kind, up, swing, flick)) { tailOf(c, kind, up, swing, flick) }
     private fun tailOf(c: Trunk, kind: String, upIn: Double, swing: Double, flick: Double): List<DoubleArray> {
-        val up = if (kind == "cat" && c.plan.carry == "plume") 1.0 // a squirrel's, up over the back however it lies or sits
+        val up = if (kind == "cat" && (c.plan.carry == "plume" || c.plan.carry == "flat")) 1.0 // a squirrel's, up over the back however it lies or sits; a sea otter's along the floor
             else if ((kind == "cat" && c.plan.flipper != 0.0) || c.plan.fin != 0.0) max(upIn, 1 - c.sit) else upIn // a seal's lies out behind it; an axolotl's finned tail too
         val p = arrayListOf(pt(c.t[5][0] - 1.2, c.t[5][1] + 0.8))
         fun mix(a: Double, b: Double, k: Double) = a + (b - a) * k
