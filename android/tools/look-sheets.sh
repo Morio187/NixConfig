@@ -9,7 +9,7 @@ M="env -u LD_LIBRARY_PATH magick"
 # each look's wallpaper for the live wallpaper (as tools/shots.sh)
 $A shell mkdir -p /sdcard/Android/data/$PKG/files/walls
 $A push -q ~/.cache/crema/phone-walls/stills/. /sdcard/Android/data/$PKG/files/walls/ >/dev/null
-$A push -q ~/.cache/crema/phone-walls/*.mp4 ~/.cache/crema/phone-walls/*.jpg /sdcard/Android/data/$PKG/files/walls/ >/dev/null
+$A push -q $(ls ~/.cache/crema/phone-walls/*.mp4 ~/.cache/crema/phone-walls/*.jpg 2>/dev/null) /sdcard/Android/data/$PKG/files/walls/ >/dev/null
 tap() { # the centre of the first element with this text, from a uiautomator dump (as tools/shots.sh)
     $A shell uiautomator dump /sdcard/ui.xml >/dev/null
     local x1 y1 x2 y2

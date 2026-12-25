@@ -15,7 +15,7 @@ $A install -r app/build/outputs/apk/debug/app-debug.apk | grep -q Success || { e
 $A shell mkdir -p /sdcard/Android/data/$PKG/files/walls
 $A push -q ~/.cache/crema/phone-walls/stills/. /sdcard/Android/data/$PKG/files/walls/ >/dev/null
 # and the live wallpaper's loops and phone-size stills (android/tools/phone-walls.py)
-$A push -q ~/.cache/crema/phone-walls/*.mp4 ~/.cache/crema/phone-walls/*.jpg /sdcard/Android/data/$PKG/files/walls/ >/dev/null
+$A push -q $(ls ~/.cache/crema/phone-walls/*.mp4 ~/.cache/crema/phone-walls/*.jpg 2>/dev/null) /sdcard/Android/data/$PKG/files/walls/ >/dev/null
 $A shell cmd package set-home-activity $PKG/.HomeActivity >/dev/null
 M="env -u LD_LIBRARY_PATH magick"
 shot() { $A exec-out screencap -p > "$T/$1.png"; }
