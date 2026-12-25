@@ -143,6 +143,26 @@ class CleanTest {
         assertEquals(emptyList<String>(), items.map { it.node.path })
     }
 
+    @Test fun cameraAndMessengerFilesAreNeverLargeOrTwins() {
+        val old = 400; val big = 500L shl 20
+        val w = why(Clean.find(root(
+            d("DCIM", d("DCIM/Camera", f("DCIM/Camera/v.mp4", old, big, "V"), f("DCIM/Camera/a.jpg", old, 10, "A"), days = old), days = old),
+            d("Pictures", f("Pictures/a.jpg", old, 10, "A"), d("Pictures/WhatsApp", f("Pictures/WhatsApp/a.jpg", old, 10, "A"), days = old), days = old),
+            d("Movies", f("Movies/v.mp4", old, big, "V"), f("Movies/w.mkv", old, big, "W"), days = old),
+            d("Download", f("Download/w copy.mkv", 100, big, "W"), days = 100),
+        ), now))
+        // Pictures, Movies and Downloads are looked at; DCIM and messenger media never, not even as the copy that stays
+        assertEquals(setOf("Movies/v.mp4", "Movies/w.mkv", "Download/w copy.mkv"), w.keys)
+        assertEquals(mapOf(Why.LARGE to ""), w["Movies/w.mkv"])
+        assertEquals(mapOf(Why.LARGE to "", Why.DUPLICATE to "Movies/w.mkv"), w["Download/w copy.mkv"])
+    }
+
+    @Test fun oneCopyOfEveryTwinStays() {
+        val items = Clean.find(root(d("A", f("A/1.bin", 300, 10, "X"), f("A/2.bin", 200, 10, "X"), f("A/3.bin", 100, 10, "X"), days = 100)), now)
+        val twins = items.filter { Why.DUPLICATE in it.why }.map { it.node.path }.toSet()
+        assertEquals(setOf("A/2.bin", "A/3.bin"), twins) // ticking every one offered still leaves A/1.bin
+    }
+
     // ---- on disk ----
 
     private fun file(root: File, path: String, text: String = path, days: Int = 400) =

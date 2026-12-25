@@ -168,7 +168,7 @@ object Clean {
                 // never listed, nor anything in them: links, hidden things, Android/, messengers, crema's own
                 if (c.link || c.name.startsWith(".") || (depth == 0 && c.name == "Android") || low in MESSENGERS || low == "crema") continue
                 if (!c.isDir) {
-                    files += c
+                    if (!c.path.startsWith("DCIM/")) files += c // the camera's own: never large or a twin, not even the one kept
                     if (low.endsWith(".apk") && c.path.startsWith("Download/")) add(c, Why.INSTALLER)
                     continue
                 }
