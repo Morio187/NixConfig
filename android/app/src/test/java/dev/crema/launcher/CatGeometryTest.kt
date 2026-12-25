@@ -127,13 +127,20 @@ class CatGeometryTest {
                 val legs = po.getJSONArray("legs")
                 for (i in 0 until 4) { val l = legs.getJSONObject(i); val j = CatGeometry.legJ(c, i, w, -4.0 * (1 - i % 2), 0.0)
                     joints(l.getJSONArray("j"), j, "$what leg $i"); leg(l.getJSONObject("d"), CatGeometry.legD(c, i, j), "$what leg $i") }
+                val walks = po.getJSONArray("walks") // every gait, standing and mid-stride
+                for (k in 0 until walks.length()) { val wk = walks.getJSONObject(k); val g2 = gait(wk.getJSONObject("w")); val ls = wk.getJSONArray("legs")
+                    for (i in 0 until 4) { val l = ls.getJSONObject(i); val j = CatGeometry.legJ(c, i, g2, -4.0 * (1 - i % 2), 0.0)
+                        joints(l.getJSONArray("j"), j, "$what walk $k leg $i"); leg(l.getJSONObject("d"), CatGeometry.legD(c, i, j), "$what walk $k leg $i") } }
                 val tails = po.getJSONArray("tails")
                 for (k in 0 until tails.length()) { val t = tails.getJSONObject(k); val ix = t.getInt("k")
                     val p = if (ix < 0) CatGeometry.tailP(c, "cat", g.getDouble(0), 6.0, 3.0) else CatGeometry.fanP(c, ix, 9, g.getDouble(0), 6.0, 3.0, w.phase, w.gait)
                     pts(t.getJSONArray("p"), p, "$what tail $ix")
-                    val js = t.getJSONObject("d"); val kt = CatGeometry.tailD(p, o.getDouble("w"), plan.fluff, ix >= 0 && plan.vary > 0)
-                    for ((key, v) in listOf("d" to kt.d, "front" to kt.front, "tip" to kt.tip, "shade" to kt.shade, "edge" to kt.edge, "locks" to kt.locks)) same(js.getString(key), v, "$what tail $ix $key", body)
-                    pts(js.getJSONArray("tipLine"), kt.tipLine!!, "$what tail $ix tipLine") } }
+                    val js = t.getJSONObject("d"); val kt = CatGeometry.tailD(p, o.getDouble("w"), plan.fluff, ix >= 0 && plan.vary > 0, plan)
+                    same(js.getString("d"), kt.d, "$what tail $ix d", body); same(js.getString("front"), kt.front, "$what tail $ix front", body); same(js.getString("tip"), kt.tip, "$what tail $ix tip", body)
+                    assertEquals("$what tail $ix fin", js.has("fin"), kt.fin != null); if (kt.fin != null) same(js.getString("fin"), kt.fin!!, "$what tail $ix fin", body)
+                    if (plan.fluff != 0.0) { // a brush's own parts
+                        for ((key, v) in listOf("shade" to kt.shade, "edge" to kt.edge, "locks" to kt.locks)) same(js.getString(key), v, "$what tail $ix $key", body)
+                        pts(js.getJSONArray("tipLine"), kt.tipLine!!, "$what tail $ix tipLine") } } }
             val f = o.getJSONObject("face"); val m = plan.muzzle
             val e = CatGeometry.planEyes(CatGeometry.eyeLayers("open", 0.3, 0.0), plan); val nose = CatGeometry.noses.getValue(plan.nose)
             same(f.getString("skull"), CatGeometry.snoutD(CatGeometry.skull, m), "$id skull", body)

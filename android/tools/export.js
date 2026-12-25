@@ -105,16 +105,19 @@ for (const d of [Mx.cheek, Mx.brow, Mx.muzzle, "M4.2 8.3Q5 8 5.8 8.3Q5.5 9 5 9.2
     eye.iris, eye.pupil, eye.shine, Mx.tongueD(0.6, 0), Mx.ell(5, 10.6, 0.7, 0.9)].concat(heads.filter((d, i) => i % Math.max(1, Math.floor(heads.length / 8)) === 0).slice(0, 8)))
     for (const yaw of [-12, -0.4, 7.6, 20, 30]) fx.yaw.push({ args: [d, yaw], out: Mx.yawD(d, yaw) });
 for (const d of new Set(looks2.flatMap(l => [l.ear.L, l.ear.Li, l.ear.R, l.ear.Ri]))) fx.ears.push({ args: [d], out: Mx.earD(d) });
-// the body plans (Skins.js plans, CatMoves.js planOf): a fox, a fennec and a kitsune over a few poses, walking; their
-// legs, brushes and fans, and their faces (muzzle, a fox's eyes), for CatGeometry.Plan and what reads it
+// the body plans (Skins.js plans, CatMoves.js planOf): one creature for every plan any skin has, over every pose, walking
+// (and standing, every gait); their legs, tails, brushes and fans, and their faces (muzzle, a fox's eyes), for
+// CatGeometry.Plan and what reads it
 fx.plans = [];
-for (const id of ["red-fox", "fennec-fox", "kitsune", "grey-wolf", "grey-husky", "red-shiba", "pembroke-corgi", "brown-bear-cub", "koala", "brown-bunny", "hedgehog"]) {
+const planned = [...new Map(Sx.list.map(s => Sx.look(s.id)).filter(l => l.plan && Object.keys(l.plan).length).map(l => [JSON.stringify(l.plan), l.id])).values()];
+for (const id of planned) {
     const lk = Sx.look(id), plan = lk.plan, P = Mx.planOf(plan), w = gaits[2], out = { id, plan, w: lk.tail.w, gait: w, poses: [] };
-    for (const name of ["rest", "stand", "sit", "mix"]) {
+    for (const name of Object.keys(poses)) {
         const a = poses[name], c = Mx.trunk(...a, plan), legs = [0, 1, 2, 3].map(i => Mx.legJ(c, i, w, -4 * (1 - i % 2), 0));
+        const walks = (name === "stand" ? gaits.filter(g => g !== w) : []).map(g => ({ w: g, legs: [0, 1, 2, 3].map(i => { const j = Mx.legJ(c, i, g, -4 * (1 - i % 2), 0); return { j, d: Mx.legD(c, i, j) }; }) }));
         const lines = lk.tail.n > 1 ? [0, 4, 8].map(k => ({ k, p: Mx.fanP(c, k, lk.tail.n, a[0], 6, 3, w.phase, w.gait) })) : [{ k: -1, p: Mx.tailP(c, "cat", a[0], 6, 3) }];
         out.poses.push({ name, args: a, t: c.t, b: c.b, shoulder: c.shoulder, hip: c.hip, headAt: Mx.headAt(c), trunkD: Mx.trunkD(c, [3.2, 5.1], [5.8, 13.4]),
-            legs: legs.map((j, i) => ({ j, d: Mx.legD(c, i, j) })), tails: lines.map(l => Object.assign(l, { d: Mx.tailD(l.p, lk.tail.w, P.tail.fluff, l.k >= 0 && P.tail.vary > 0) })) });
+            legs: legs.map((j, i) => ({ j, d: Mx.legD(c, i, j) })), walks, tails: lines.map(l => Object.assign(l, { d: Mx.tailD(l.p, lk.tail.w, P.tail.fluff, l.k >= 0 && P.tail.vary > 0, P.tail) })) });
     }
     const e = Mx.planEyes(Mx.eyeLayers("open", 0.3, 0), P.head);
     // its gait (feet and the body's lift over a stride) and a hedgehog's spines
