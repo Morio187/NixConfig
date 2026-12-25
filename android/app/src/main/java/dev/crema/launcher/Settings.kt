@@ -268,7 +268,7 @@ object Grid {
 @Composable
 fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key: (LauncherActivityInfo) -> String,
                  columns: Int, onColumns: (Int) -> Unit, hidden: Set<String>, onHidden: (Set<String>) -> Unit,
-                 onRotate: () -> Unit, onPair: () -> Unit, pages: List<List<String>>, onPages: (List<List<String>>) -> Unit) {
+                 onRotate: () -> Unit, onPair: () -> Unit, pages: List<List<String>>, onPages: (List<List<String>>) -> Unit, onClean: () -> Unit = {}) {
     val ctx = LocalContext.current
     val p = look.palette(dark)
     val feel = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -651,19 +651,20 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         item {
             // dots need notification access, which is the system's to give: this row says where it stands and goes there
             val on = androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName)
-            row("Notification dots", if (on) "On: apps with a notification wear a dot" else "Off: needs notification access", tag = "dots", i = 0, n = 4, nav = true, onClick = {
+            row("Notification dots", if (on) "On: apps with a notification wear a dot" else "Off: needs notification access", tag = "dots", i = 0, n = 5, nav = true, onClick = {
                 ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
                     .putExtra(android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, android.content.ComponentName(ctx, Dots::class.java).flattenToString()))
             })
         }
-        item { row("Hidden apps", if (hidden.isEmpty()) "None" else "${hidden.size} hidden", tag = "hidden-apps", i = 1, n = 4, nav = true, onClick = { hiddenList = true }) }
+        item { row("Hidden apps", if (hidden.isEmpty()) "None" else "${hidden.size} hidden", tag = "hidden-apps", i = 1, n = 5, nav = true, onClick = { hiddenList = true }) }
         item {
             // usage access is the system's to give: asked for from here, by its own screen
             val granted = DrawerSort.canUsage(ctx)
-            row("Screen time", if (!granted) "Needs usage access" else week?.let { "${ScreenTime.span(it[java.time.LocalDate.now()]?.values?.sum() ?: 0L)} today" }, tag = "screen-time", i = 2, n = 4, nav = true,
+            row("Screen time", if (!granted) "Needs usage access" else week?.let { "${ScreenTime.span(it[java.time.LocalDate.now()]?.values?.sum() ?: 0L)} today" }, tag = "screen-time", i = 2, n = 5, nav = true,
                 onClick = { if (granted) screenTimePage = true else DrawerSort.askUsage(ctx) })
         }
-        item { row("Uninstall apps", "Several at once, with their install dates and sizes", tag = "uninstall-apps", i = 3, n = 4, nav = true, onClick = { uninstallPage = true }) }
+        item { row("Uninstall apps", "Several at once, with their install dates and sizes", tag = "uninstall-apps", i = 3, n = 5, nav = true, onClick = { uninstallPage = true }) }
+        item { row("Clean up", "Sort files, find unused folders, empty the trash", tag = "clean-up-row", i = 4, n = 5, nav = true, onClick = onClean) }
         // night light is Android's own: crema opens its page (its warmth and schedule) and sets nothing itself. The laptop
         // runs its own 21:00–07:00 warm screen; hidden on a phone whose settings have no such page
         if (nightPage != null) {

@@ -81,6 +81,8 @@ object Words {
         "Screen time" to R.string.w_set_screen_time,
         "Uninstall apps" to R.string.w_set_uninstall,
         "Several at once, with their install dates and sizes" to R.string.w_set_uninstall_sub,
+        "Clean up" to R.string.w_clean_up,
+        "Sort files, find unused folders, empty the trash" to R.string.w_clean_up_sub,
         "Night light" to R.string.w_set_night_light,
         "Android's warm screen and its schedule" to R.string.w_set_night_light_sub,
         "Add page" to R.string.w_set_add_page,
