@@ -293,7 +293,7 @@ class InteractionTest {
             // a middling grey still (lightness about 0.63) for both looks and modes; marked as already set, so no
             // wallpaper is set (that would recolour the system and recreate home)
             for (f in files) f.outputStream().use { android.graphics.Bitmap.createBitmap(64, 128, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(0xff8a8a8a.toInt()) }.compress(android.graphics.Bitmap.CompressFormat.WEBP_LOSSLESS, 100, it) }
-            prefs.edit().putBoolean("wallFollows", true).remove("wallOwn").putString("wallSet", "house-${if (night) "espresso" else "latte"}.webp").commit()
+            prefs.edit().putBoolean("wallFollows", true).remove("wallOwn").putString("wallSet", Walls.stamp(java.io.File(dir, "house-${if (night) "espresso" else "latte"}.webp"))).commit()
             // the same grey behind home, so the pictures show the ground the glass was judged on
             android.app.WallpaperManager.getInstance(ctx).setBitmap(android.graphics.Bitmap.createBitmap(108, 240, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(0xff8a8a8a.toInt()) }, null, true, android.app.WallpaperManager.FLAG_SYSTEM)
             Thread.sleep(3000) // the system's recolour for the new wallpaper, before home is started fresh
@@ -318,7 +318,7 @@ class InteractionTest {
             rule.waitUntil(8000) { glass() == false } // the dusk's amber is thin: still light
             assertEquals(false, hint()); assertEquals(!night, icons())
             shot("day-wash-house-dusk")
-            prefs.edit().putString("look", "greathall").putString("wallSet", "greathall-${if (night) "espresso" else "latte"}.webp").commit()
+            prefs.edit().putString("look", "greathall").putString("wallSet", Walls.stamp(java.io.File(dir, "greathall-${if (night) "espresso" else "latte"}.webp"))).commit()
             at(21, 0)
             rule.waitUntil(8000) { glass() == true }
             assertEquals(true, hint()); assertEquals(false, icons())

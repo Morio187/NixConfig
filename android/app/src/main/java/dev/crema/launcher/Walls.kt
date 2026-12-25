@@ -32,11 +32,15 @@ object Walls {
         e.apply()
     }
 
+    // the still set last, by name, size and time: a regraded still pushed under the same name is set again
+    fun stamp(f: java.io.File) = "${f.name}:${f.length()}:${f.lastModified()}"
+    fun needed(on: Boolean, own: Boolean, set: String?, stamp: String) = on && !own && set != stamp
+
     suspend fun follow(ctx: Context, lookId: String, dark: Boolean) = withContext(Dispatchers.IO) {
         val prefs = prefs(ctx)
         val name = "${lookId.ifEmpty { "house" }}-${if (dark) "espresso" else "latte"}.webp"
         val file = java.io.File(ctx.getExternalFilesDir("walls"), name) // pushed from the laptop, not shipped: third-party art
-        if (!on(ctx) || own(ctx) || prefs.getString("wallSet", "") == name) return@withContext
+        if (!needed(on(ctx), own(ctx), prefs.getString("wallSet", ""), stamp(file))) return@withContext
         try {
             file.inputStream().use {
                 val wm = WallpaperManager.getInstance(ctx)
@@ -44,7 +48,7 @@ object Walls {
                 val live = wm.wallpaperInfo?.packageName == ctx.packageName
                 wm.setStream(it, null, true, if (live) WallpaperManager.FLAG_LOCK else WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)
             }
-            prefs.edit().putString("wallSet", name).apply()
+            prefs.edit().putString("wallSet", stamp(file)).apply()
         } catch (_: java.io.IOException) {} // none on the phone for this look yet: the current one stays
     }
 

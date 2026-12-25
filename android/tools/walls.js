@@ -10,13 +10,23 @@ const crema = path.join(__dirname, "../../crema");
 const WS = path.join(os.homedir(), ".local/share/Steam/steamapps/workshop/content/431960");
 const env = Object.assign({}, process.env); delete env.LD_LIBRARY_PATH;
 const run = (cmd, args) => execFileSync(cmd, args, { env, stdio: ["ignore", "pipe", "ignore"] }).toString();
-const G = new Function(fs.readFileSync(path.join(crema, "modules/desktop/Grade.js"), "utf8").replace(/^\.pragma.*$/m, "") + ";return {alphaFor, steer}")();
+const G = new Function(fs.readFileSync(path.join(crema, "modules/desktop/Grade.js"), "utf8").replace(/^\.pragma.*$/m, "") + ";return {alphaFor, steer, oklch, hueGap}")();
+// a picture the user picked themselves (manifest kind "user") keeps its own colours: a wash in the accent itself, never
+// steered to a new hue, at most 8 % and no more than 4° of hue on its mean, so the look's mood stays only faintly
+function gentle(mean, tint) {
+    const w = G.oklch(mean);
+    for (let a = Math.min(0.08, G.alphaFor(mean, tint, 0.75)); a > 0.0001; a -= 0.005)
+        if (w[1] < 0.02 || G.hueGap(G.oklch(mean.map((c, i) => c * (1 - a) + tint[i] * a))[2], w[2]) <= 4)
+            return { alpha: Math.round(a * 1000) / 1000, wash: tint };
+    return { alpha: 0, wash: tint };
+}
 
 module.exports = function walls(looks) {
     const map = JSON.parse(fs.readFileSync(path.join(os.homedir(), ".config/crema/theme-walls.json"), "utf8"));
     const out = path.join(os.homedir(), ".cache/crema/phone-walls/stills");
     fs.mkdirSync(out, { recursive: true });
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "crema-walls-"));
+    const manifest = JSON.parse(fs.readFileSync(path.join(os.homedir(), ".cache/crema/phone-walls/manifest.json"), "utf8")); // phone-walls.py's
     let made = 0;
     for (const l of looks) {
         const key = l.id || "house";
@@ -53,7 +63,7 @@ module.exports = function walls(looks) {
         for (const mode of ["latte", "espresso"]) {
             const a = l[mode].accent.replace("#", "").slice(-6);
             const tint = [0, 2, 4].map(i => parseInt(a.slice(i, i + 2), 16) / 255);
-            const alpha = G.alphaFor(mean, tint, 0.75), wash = G.steer(mean, tint);
+            const { alpha, wash } = manifest[key]?.kind === "user" ? gentle(mean, tint) : { alpha: G.alphaFor(mean, tint, 0.75), wash: G.steer(mean, tint) };
             const hex = wash.map(c => Math.round(c * 255).toString(16).padStart(2, "0")).join("");
             run("magick", [still, "-fill", "#" + hex, "-colorize", `${(alpha * 100).toFixed(1)}%`, "-quality", "82", path.join(out, `${key}-${mode}.webp`)]);
             const dst = path.join(out, `${key}-${mode}.mp4`);
@@ -63,3 +73,4 @@ module.exports = function walls(looks) {
         }
     }
 };
+module.exports.gentle = gentle;
