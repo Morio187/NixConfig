@@ -1052,9 +1052,9 @@ const humpAt = [0.35, 1, 0.75, 0.25, 0, 0], backAt = [0, 0.15, 0.45, 0.8, 1, 0.8
 // and flopped it blends into the cat's, as the cat does. Every build with its own trunk has no neck (neckOf), no
 // shade crescent behind the cheek, and its belly shade and back light soft and gone sitting up (CafeCat); chest: where it holds its front
 // paws up, sitting (legJ); shins: its legs show from the elbow and knee down, below it (CatLeg), and a plan's body.rear
-// then only stands its front legs up sitting; shoulder, hip: where its legs hang from standing, if not the cat's (a tall
-// build's higher, so its legs reach the floor straight); hoofed: standing, the wrist and hock over the hoof, and lying,
-// the front legs folded under the chest. CatGeometry.kt's shapes mirror these
+// then only stands its front legs up sitting; crest: its neck's top line bowed up that much (trunkD); shoulder, hip:
+// where its legs hang from standing, if not the cat's (a tall build's higher, so its legs reach the floor straight); hoofed: standing, the wrist and hock over the hoof, and lying and
+// sitting, the front legs folded under the chest. CatGeometry.kt's shapes mirror these
 const catShape = { lieT, lieB, upT, upB, sitT, sitB };
 const shapes = {
     // a capybara: a deep barrel, the back level and the belly straight, no waist; its short legs show below it (shins)
@@ -1081,12 +1081,13 @@ const shapes = {
         sitT: [[13.4, 3.4], [18, 3.4], [22, 6.2], [24.2, 10], [24.4, 13.8], [23.2, 15.7]], sitB: [[10.8, 9.6], [8.4, 10], [7.2, 13.2], [10.2, 15.95], [16.6, 15.95], [21.6, 15.95]],
         head: [[1, 2.7], [1.2, 2.2], [7.4, -1.6]], chest: [8.6, 11.2] },
     // a horse (a unicorn's, a kirin's): a deep body high on long straight legs, the back level from the withers to the
-    // croup, the breast out in front; its neck rises from the withers to a head held high. Lying, it rests on its
-    // folded legs with its head up; sitting, the rump down and the chest held up on straight front legs
+    // croup, the breast out in front; its neck rises arched (crest: how far its top line bows up) from the withers to a
+    // head held high. Lying, it rests on its folded legs with its head up; sitting, its rump down, its front legs folded
+    // under its chest and its neck up (not a dog's sit). All four legs show (CatLeg: a hoofed build's far hind leg too)
     steed: { lieT: [[10.2, 9.4], [12.8, 8.2], [16.2, 8.6], [20, 8.6], [23.6, 8.2], [26.4, 10.6]], lieB: [[9.4, 12.8], [9.8, 13.6], [13.6, 15.95], [18.4, 15.95], [22.6, 15.95], [26, 15.2]],
         upT: [[10.8, 5.8], [13.4, 4.8], [17, 5.4], [20.6, 5.3], [23.8, 4.9], [26.6, 7]], upB: [[9.8, 8.6], [10, 9.2], [13.6, 10.6], [18, 10.8], [22.2, 10.2], [26, 9.6]],
-        sitT: [[11, 7.4], [13.2, 6.2], [16.4, 7.2], [19.6, 9.2], [22.6, 11.4], [25, 13.6]], sitB: [[10.2, 10.2], [10.4, 10.8], [13.2, 12.2], [16.8, 14.2], [20.4, 15.95], [24, 15.95]],
-        head: [[0.4, 2], [-0.6, -1.4], [0.8, -0.2]], shoulder: [11.2, 6], hip: [22.6, 6], shins: true, hoofed: true }
+        sitT: [[10.6, 8.4], [12.8, 7.2], [16.4, 7.8], [19.8, 8.6], [23, 9.6], [25.6, 12]], sitB: [[9.6, 11.6], [10, 12.4], [13.4, 14.6], [17, 15.95], [21, 15.95], [24.6, 15.95]],
+        head: [[-0.6, 2.4], [-0.4, -1.6], [-0.8, -0.2]], shoulder: [11.2, 6], hip: [22.6, 6], shins: true, hoofed: true, crest: 1.2 }
 };
 
 // a plan's own head (head.skull), drawn as the cat's is (snoutD carries its lower front forward into the muzzle): d, its
@@ -1103,14 +1104,14 @@ const skulls = {
     // a harbour seal's: a round dome with no ears, its back running on down into the neck
     seal: { d: "M1.8 7C2 4.6 4.2 3 7 3C9.6 3 11.4 4.4 12 6.6L12.6 9.6C11.6 11.4 9.6 12.2 7.4 12.2C5.4 12.2 3.6 11.8 2.6 10.8C1.8 10 1.6 8.4 1.8 7Z",
         rim: "M2.6 10.8C1.8 10 1.6 8.4 1.8 7C2 4.6 4.2 3 7 3", neck: [[10.2, 4.1], [4.6, 12.2]] },
-    // a horse's: long, flat along the top from the forehead back to the poll, the face running straight down to the
-    // muzzle (snoutD draws it out), a deep round jowl behind
-    horse: { d: "M2.6 3.4C4.6 2.7 8.4 2.6 10.2 3.2C11.4 3.6 11.9 5 11.8 6.6C11.7 8.6 11 10.2 9.6 11.2C8.2 12.1 6 12.4 4 12.4C2.6 12.4 1.4 12.1 1.2 11.2C0.9 10 1.1 8 1.4 6.4C1.6 5 1.8 3.9 2.6 3.4Z",
-        rim: "M4 12.4C2.6 12.4 1.4 12.1 1.2 11.2C0.9 10 1.1 8 1.4 6.4C1.6 5 1.8 3.9 2.6 3.4", neck: [[11, 4], [9.4, 11.4]] },
-    // an eagle's (a griffin's): a flat crown out to one heavy brow ridge over the eyes, and behind, its hackles, a ruff
-    // of pointed feathers down the back of the head that runs on into the neck and over the chest
-    eagle: { d: "M3.4 3.5C5.4 2.6 8.4 2.6 10.4 3.6C11.6 4.3 12.1 5.4 12.1 6.6L12.9 8.4L11.6 8.5L12.5 10.5L10.8 10.4L11.1 12.5L9.4 11.8L8.7 13.3L7.4 12.2C6.4 12.5 5 12.4 3.9 11.8C3 11.3 2.4 10.6 2.2 9.6C2 8.4 1.9 7 2 6.2L1.1 5.6C0.8 5.3 0.9 4.8 1.3 4.6C1.9 4.2 2.6 3.8 3.4 3.5Z",
-        rim: "M3.9 11.8C3 11.3 2.4 10.6 2.2 9.6C2 8.4 1.9 7 2 6.2L1.1 5.6C0.8 5.3 0.9 4.8 1.3 4.6C1.9 4.2 2.6 3.8 3.4 3.5", neck: [[10.2, 5.6], [6.6, 12.4]] }
+    // a horse's, in profile: a long wedge angled down from the poll (its ears small on top of it) to a blunt muzzle (snoutD
+    // draws it out), the jaw round under a deep cheek and a notch at the throat where the neck goes up behind it
+    horse: { d: "M9.4 1.6C10.6 1.6 11.3 2.4 11.2 3.6C11.1 4.8 10.9 6 10.6 7.2L10.2 7.6C10 8.6 9.2 10 8.2 10.6C7.2 11.2 6 11.3 5.6 11.2C4.6 11.3 3.8 11.4 3.2 11.4C2.4 11.4 1.9 10.9 1.9 10.2L1.9 8.8C2.1 7.6 2.7 6.4 3.4 5.6C4.6 4.2 6.2 3 7.4 2.2C8 1.8 8.7 1.6 9.4 1.6Z",
+        rim: "M3.2 11.4C2.4 11.4 1.9 10.9 1.9 10.2L1.9 8.8C2.1 7.6 2.7 6.4 3.4 5.6C4.6 4.2 6.2 3 7.4 2.2", neck: [[10.8, 3.2], [10.4, 7.6]] },
+    // an eagle's (a griffin's): a round crown, and behind, its hackles, a ruff of pointed feathers laid back down the
+    // nape that runs on into the neck and over the chest
+    eagle: { d: "M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z",
+        rim: "M5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9", neck: [[10.8, 4.4], [8.6, 12.4]] }
 };
 // where the trunk's outline meets the head, in the head's own points: the cat's neck, from the nape to the throat; a
 // build with its own trunk has none, its back rises on from the crown between the ears and its belly from under the chin
@@ -1201,7 +1202,8 @@ function limb(p, r, edges) {
 
 // the trunk's outline runs on up the neck to the back of the skull (nape) and its jaw (throat)
 function trunkD(c, nape, throat) {
-    return through([nape, mixP(nape, c.t[1], 0.55)].concat(c.t.slice(1), [[Math.max(c.t[5][0], c.b[5][0]) + 0.1, (c.t[5][1] + c.b[5][1]) / 2]], c.b.slice(1).reverse(), [throat]), true);
+    const S = c.P && shapes[c.P.body.shape], m = mixP(nape, c.t[1], 0.55);
+    return through([nape, S && S.crest ? [m[0], m[1] - S.crest] : m].concat(c.t.slice(1), [[Math.max(c.t[5][0], c.b[5][0]) + 0.1, (c.t[5][1] + c.b[5][1]) / 2]], c.b.slice(1).reverse(), [throat]), true);
 }
 // a band of the trunk between two depths (0 the back, 1 the belly) from u0 to u1, thin at both ends
 function bandD(c, u0, u1, v0, v1) {
@@ -1276,7 +1278,7 @@ function legJ(c, i, w, feet, lift) {
     const up = [A, hind ? knee(A, C, 3.6 * L, 3.5 * L, 1) : knee(A, C, 3 * L, 3.3 * L, -1), C, P];
     const low = hind ? foot === "hare" ? [A, at([19.2, 12.6], [16.6, 12.6], 0), at([22.6, 15.1], [20.6, 15.1], 0), at([16.4, 15.3], [14.4, 15.3], 0)] // the long foot flat under it
             : [A, at([18.2, 13], [14.2, 12.9], 0), at([21.6, 14.9], [18, 15.1], 0), at([16.6, 15.25], [13.3, 15.25], 0)]
-        : hoofed ? [A, at([12, 14.4], [11.5, 12.4], 0.65), at([9.2, 15.1], [10, 14], 0.25), at([12, 15.3], [9.6, 15.25], 0)] // lying, folded under the chest: the knee forward, the hoof back
+        : hoofed ? [A, at([12, 14.4], [12, 14.2], 0), at([9.2, 15.1], [9, 15], 0), at([12, 15.3], [11.8, 15.3], 0)] // lying and sitting, folded under the chest: the knee forward, the hoof back
         : [A, at([11.8, 14.3], [11.5, 12.4], 0.65), at([8 + feet * 0.7, 14.9], [10, 14], 0.25), at([5.4 + feet, 15.25], [9.6, 15.25], 0)];
     if (c.side) { // flopped: front legs out forward, hind ones back, along the floor
         const out = hind ? [A, [25.6, 13.6], [27.8, 14.6], [29.4, 15.25]] : [A, [8.8, 14.2], [5.8, 14.9], [3.6, 15.25]];
@@ -1307,13 +1309,13 @@ function legLines(c, i, j) {
     return { r, up: [j[0], mixP(j[0], j[1], 0.55), j[1]], upR: [r[0], (r[0] + r[1]) * (hind ? 0.57 : 0.52), r[1]],
         low: [j[1], mixP(j[1], j[2], 0.35), mixP(j[1], j[2], 0.7), j[2], j[3]], lowR: [r[1] * 0.95, r[1] * 0.8 + r[2] * 0.2, r[1] * 0.35 + r[2] * 0.65, r[2], r[3]] };
 }
+// a leg's foot: a front one its own (legs.fore) if the plan says, a rabbit's long foot only behind
+const footOf = (P, i) => i % 2 ? P.legs.foot : P.legs.fore || (P.legs.foot !== "hare" ? P.legs.foot : "paw");
 function legD(c, i, j) {
     const L = legLines(c, i, j), top = d => limb(L.up.map(p => [p[0] + d, p[1] + Math.abs(d) * 0.2]), L.upR);
     return { upper: top(0), rim: top(i % 2 === 1 ? -0.4 : 0.4), // the rim: a line of shade that tells it from the flank
         lower: limb(L.low, L.lowR), edges: limb(L.low, L.lowR, true), paw: pawD(j[3], j[4], (i < 2 ? 0.9 : 1) * (c.P || CAT).legs.paw, footOf(c.P || CAT, i)) };
 }
-// a leg's foot: a front one its own (legs.fore) if the plan says, a rabbit's long foot only behind
-const footOf = (P, i) => i % 2 ? P.legs.foot : P.legs.fore || (P.legs.foot !== "hare" ? P.legs.foot : "paw");
 // a skin's mark on a leg (Skins.js leg): x 0..10 along its upper part (up) or its lower one, y -5..5 from edge to edge
 function legMarkD(c, i, j, d, up) {
     const L = legLines(c, i, j), p = up ? L.up : L.low, r = up ? L.upR : L.lowR, n = r.length - 1;
@@ -1808,6 +1810,8 @@ const noses = { cat: { nose: "M4.2 8.3Q5 8 5.8 8.3Q5.5 9 5 9.2Q4.5 9 4.2 8.3Z", 
     capy: { nose: "M3 8.2Q5 7.7 7 8.2Q7.1 8.8 6.2 9Q5 9.15 3.8 9Q2.9 8.8 3 8.2Z", mouth: "M5 9.1V9.9M4.2 10.2H5.8" },
     // an axolotl's: no nose to speak of, a wide smile
     smile: { nose: "M4.3 8.6Q4.5 8.4 4.7 8.6Q4.5 8.8 4.3 8.6ZM5.5 8.6Q5.7 8.4 5.9 8.6Q5.7 8.8 5.5 8.6Z", mouth: "M3.8 10.38Q5.74 10.86 7.74 10.02" },
+    // a griffin's: an eagle's beak, hooked down well out in front of its face
+    hook: { nose: "M6.4 7.6Q5 6.8 3.2 7.1Q0.8 7.5 -0.3 9.5Q-0.7 10.7 -0.1 11.5Q0.3 10.5 1 10.2Q3.4 9.8 5.5 9.8Q6.6 9.2 6.4 7.6Z", mouth: "M5.3 9.75Q3.6 9.6 1 10.2" },
     // a bird's hooked beak; a horse's two nostrils on the end of its long face; a dragon's flared slits over a long grin
     beak: { nose: "M2.9 7.4Q5 6.7 7 7.5Q6.6 8.6 5.2 9.4Q3.6 10.3 2.4 11.4Q2.3 9.9 2.6 8.7Q2.6 7.9 2.9 7.4Z", mouth: "M3.2 10.4Q4.6 9.8 6.2 8.4" },
     horse: { nose: "M3.3 8.7Q3.8 8 4.4 8.6Q4.1 9.1 3.3 8.7ZM5.7 8.6Q6.3 8 6.8 8.7Q6 9.1 5.7 8.6Z", mouth: "M3.6 10.5Q5.1 11.2 6.6 10.5" },

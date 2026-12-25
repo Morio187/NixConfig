@@ -140,10 +140,11 @@ object CatGeometry {
     // a build's own trunk (CatMoves.js shapes, a plan's shape): its columns lying, standing and sitting, where its head sits in each,
     // where it holds its front paws up sitting (chest), and whether its legs show below it from the elbow and knee down (shins;
     // a plan's rear then only stands its front legs up sitting); shoulder, hip: where its legs hang from standing, if not the cat's;
-    // hoofed: standing, the wrist and hock over the hoof, and lying, the front legs folded under the chest
+    // hoofed: standing, the wrist and hock over the hoof, and lying and sitting, the front legs folded under the chest (and all four legs show);
+    // crest: its neck's top line bowed up that much (trunkD)
     private class Shape(val lieT: List<DoubleArray>, val lieB: List<DoubleArray>, val upT: List<DoubleArray>, val upB: List<DoubleArray>,
                         val sitT: List<DoubleArray>, val sitB: List<DoubleArray>, val head: List<DoubleArray>, val chest: DoubleArray? = null, val shins: Boolean = false,
-                        val shoulder: DoubleArray? = null, val hip: DoubleArray? = null, val hoofed: Boolean = false)
+                        val shoulder: DoubleArray? = null, val hip: DoubleArray? = null, val hoofed: Boolean = false, val crest: Double = 0.0)
     private val catShape = Shape(lieT, lieB, upT, upB, sitT, sitB, emptyList())
     private val shapes = mapOf(
         // a capybara: a deep barrel, the back level and the belly straight; its short legs show below it
@@ -166,14 +167,16 @@ object CatGeometry {
             pts(7.8, 5.2, 11.6, 3.5, 15.6, 2.2, 20.0, 2.6, 24.0, 5.0, 26.4, 9.2), pts(7.0, 13.6, 10.0, 14.7, 14.4, 15.1, 18.8, 15.1, 22.6, 14.6, 25.4, 12.8),
             pts(13.4, 3.4, 18.0, 3.4, 22.0, 6.2, 24.2, 10.0, 24.4, 13.8, 23.2, 15.7), pts(10.8, 9.6, 8.4, 10.0, 7.2, 13.2, 10.2, 15.95, 16.6, 15.95, 21.6, 15.95),
             pts(1.0, 2.7, 1.2, 2.2, 7.4, -1.6), pt(8.6, 11.2)),
-        // a horse (a unicorn's, a kirin's): a deep body high on long straight legs, its neck up from the withers to a head held high;
-        // lying on its folded legs, its head up; sitting, the rump down and the chest up on straight front legs
+        // a horse (a unicorn's, a kirin's): a deep body high on long straight legs, its neck arched up from the withers to a head held high;
+        // lying on its folded legs, its head up; sitting, the rump down, the front legs folded under the chest, the neck up
         "steed" to Shape(pts(10.2, 9.4, 12.8, 8.2, 16.2, 8.6, 20.0, 8.6, 23.6, 8.2, 26.4, 10.6), pts(9.4, 12.8, 9.8, 13.6, 13.6, 15.95, 18.4, 15.95, 22.6, 15.95, 26.0, 15.2),
             pts(10.8, 5.8, 13.4, 4.8, 17.0, 5.4, 20.6, 5.3, 23.8, 4.9, 26.6, 7.0), pts(9.8, 8.6, 10.0, 9.2, 13.6, 10.6, 18.0, 10.8, 22.2, 10.2, 26.0, 9.6),
-            pts(11.0, 7.4, 13.2, 6.2, 16.4, 7.2, 19.6, 9.2, 22.6, 11.4, 25.0, 13.6), pts(10.2, 10.2, 10.4, 10.8, 13.2, 12.2, 16.8, 14.2, 20.4, 15.95, 24.0, 15.95),
-            pts(0.4, 2.0, -0.6, -1.4, 0.8, -0.2), null, shins = true, shoulder = pt(11.2, 6.0), hip = pt(22.6, 6.0), hoofed = true))
+            pts(10.6, 8.4, 12.8, 7.2, 16.4, 7.8, 19.8, 8.6, 23.0, 9.6, 25.6, 12.0), pts(9.6, 11.6, 10.0, 12.4, 13.4, 14.6, 17.0, 15.95, 21.0, 15.95, 24.6, 15.95),
+            pts(-0.6, 2.4, -0.4, -1.6, -0.8, -0.2), null, shins = true, shoulder = pt(11.2, 6.0), hip = pt(22.6, 6.0), hoofed = true, crest = 1.2))
     // a build with its own trunk whose legs show below it (CatMoves.js shapes shins)
     fun shins(p: Plan) = shapes[p.shape]?.shins == true
+    // a hoofed build (CatMoves.js shapes hoofed): all four of its legs show
+    fun hoofed(p: Plan) = shapes[p.shape]?.hoofed == true
     // where the trunk's outline meets the head, in the head's own points (CatMoves.js neckOf): the cat's neck, nape to throat; a build
     // with its own trunk has none, its back rises on from the crown between the ears and its belly from under the chin
     fun neckOf(p: Plan): List<DoubleArray> = skulls[p.skull]?.neck ?: if (shapes[p.shape] != null) listOf(pt(8.4, 2.9), pt(2.8, 11.8)) else listOf(pt(10.2, 5.6), pt(6.2, 10.6))
@@ -286,7 +289,8 @@ object CatGeometry {
 
     // the trunk's outline runs on up the neck to the back of the skull (nape) and its jaw (throat)
     fun trunkD(c: Trunk, nape: DoubleArray, throat: DoubleArray): String = per(c, listOf("trunk", nape[0], nape[1], throat[0], throat[1])) {
-        through(listOf(nape, mixP(nape, c.t[1], 0.55)) + c.t.subList(1, 6) + listOf(pt(max(c.t[5][0], c.b[5][0]) + 0.1, (c.t[5][1] + c.b[5][1]) / 2)) +
+        val m = mixP(nape, c.t[1], 0.55); val crest = shapes[c.plan.shape]?.crest ?: 0.0
+        through(listOf(nape, if (crest != 0.0) pt(m[0], m[1] - crest) else m) + c.t.subList(1, 6) + listOf(pt(max(c.t[5][0], c.b[5][0]) + 0.1, (c.t[5][1] + c.b[5][1]) / 2)) +
             c.b.subList(1, 6).reversed() + listOf(throat), true) }
 
     // a band of the trunk between two depths (0 the back, 1 the belly) from u0 to u1, thin at both ends
@@ -383,7 +387,7 @@ object CatGeometry {
         val up = listOf(A, if (hind) knee(A, C, 3.6 * L, 3.5 * L, 1.0) else knee(A, C, 3.0 * L, 3.3 * L, -1.0), C, P)
         val low = if (hind && foot == "hare") mutableListOf(A, at(pt(19.2, 12.6), pt(16.6, 12.6), 0.0), at(pt(22.6, 15.1), pt(20.6, 15.1), 0.0), at(pt(16.4, 15.3), pt(14.4, 15.3), 0.0)) // the long foot flat under it
             else if (hind) mutableListOf(A, at(pt(18.2, 13.0), pt(14.2, 12.9), 0.0), at(pt(21.6, 14.9), pt(18.0, 15.1), 0.0), at(pt(16.6, 15.25), pt(13.3, 15.25), 0.0))
-            else if (hoofed) mutableListOf(A, at(pt(12.0, 14.4), pt(11.5, 12.4), 0.65), at(pt(9.2, 15.1), pt(10.0, 14.0), 0.25), at(pt(12.0, 15.3), pt(9.6, 15.25), 0.0)) // lying, folded under the chest: the knee forward, the hoof back
+            else if (hoofed) mutableListOf(A, at(pt(12.0, 14.4), pt(12.0, 14.2), 0.0), at(pt(9.2, 15.1), pt(9.0, 15.0), 0.0), at(pt(12.0, 15.3), pt(11.8, 15.3), 0.0)) // lying and sitting, folded under the chest: the knee forward, the hoof back
             else mutableListOf(A, at(pt(11.8, 14.3), pt(11.5, 12.4), 0.65), at(pt(8 + feet * 0.7, 14.9), pt(10.0, 14.0), 0.25), at(pt(5.4 + feet, 15.25), pt(9.6, 15.25), 0.0))
         if (c.side != 0.0) { // flopped: front legs out forward, hind ones back, along the floor
             val out = if (hind) pts(0.0, 0.0, 25.6, 13.6, 27.8, 14.6, 29.4, 15.25) else pts(0.0, 0.0, 8.8, 14.2, 5.8, 14.9, 3.6, 15.25)
@@ -880,10 +884,10 @@ object CatGeometry {
         "wedge" to Skull("M2.2 6.2C3.2 4.4 5 3.2 7.2 3.1C9.4 3 11 4.4 11.2 6.6C11.4 8.8 10.2 10.6 8.2 11.2C6.6 11.7 4.6 11.6 3.4 10.9C2.2 10.2 1.4 9.2 1.3 8.2C1.2 7.4 1.6 6.8 2.2 6.2Z", "M3.4 10.9C2.2 10.2 1.4 9.2 1.3 8.2C1.2 7.4 1.6 6.8 2.2 6.2C3.2 4.4 5 3.2 7.2 3.1"),
         // a harbour seal's: a round dome with no ears, its back running on down into the neck
         "seal" to Skull("M1.8 7C2 4.6 4.2 3 7 3C9.6 3 11.4 4.4 12 6.6L12.6 9.6C11.6 11.4 9.6 12.2 7.4 12.2C5.4 12.2 3.6 11.8 2.6 10.8C1.8 10 1.6 8.4 1.8 7Z", "M2.6 10.8C1.8 10 1.6 8.4 1.8 7C2 4.6 4.2 3 7 3", listOf(pt(10.2, 4.1), pt(4.6, 12.2))),
-        // a horse's: long, flat along the top from the forehead back to the poll, the face straight down to the muzzle, a deep round jowl behind
-        "horse" to Skull("M2.6 3.4C4.6 2.7 8.4 2.6 10.2 3.2C11.4 3.6 11.9 5 11.8 6.6C11.7 8.6 11 10.2 9.6 11.2C8.2 12.1 6 12.4 4 12.4C2.6 12.4 1.4 12.1 1.2 11.2C0.9 10 1.1 8 1.4 6.4C1.6 5 1.8 3.9 2.6 3.4Z", "M4 12.4C2.6 12.4 1.4 12.1 1.2 11.2C0.9 10 1.1 8 1.4 6.4C1.6 5 1.8 3.9 2.6 3.4", listOf(pt(11.0, 4.0), pt(9.4, 11.4))),
-        // an eagle's (a griffin's): a flat crown out to one heavy brow ridge over the eyes, its hackles down the back of the head into the neck and chest
-        "eagle" to Skull("M3.4 3.5C5.4 2.6 8.4 2.6 10.4 3.6C11.6 4.3 12.1 5.4 12.1 6.6L12.9 8.4L11.6 8.5L12.5 10.5L10.8 10.4L11.1 12.5L9.4 11.8L8.7 13.3L7.4 12.2C6.4 12.5 5 12.4 3.9 11.8C3 11.3 2.4 10.6 2.2 9.6C2 8.4 1.9 7 2 6.2L1.1 5.6C0.8 5.3 0.9 4.8 1.3 4.6C1.9 4.2 2.6 3.8 3.4 3.5Z", "M3.9 11.8C3 11.3 2.4 10.6 2.2 9.6C2 8.4 1.9 7 2 6.2L1.1 5.6C0.8 5.3 0.9 4.8 1.3 4.6C1.9 4.2 2.6 3.8 3.4 3.5", listOf(pt(10.2, 5.6), pt(6.6, 12.4)))
+        // a horse's, in profile: a long wedge angled down from the poll to a blunt muzzle, the jaw round under a deep cheek, a notch at the throat
+        "horse" to Skull("M9.4 1.6C10.6 1.6 11.3 2.4 11.2 3.6C11.1 4.8 10.9 6 10.6 7.2L10.2 7.6C10 8.6 9.2 10 8.2 10.6C7.2 11.2 6 11.3 5.6 11.2C4.6 11.3 3.8 11.4 3.2 11.4C2.4 11.4 1.9 10.9 1.9 10.2L1.9 8.8C2.1 7.6 2.7 6.4 3.4 5.6C4.6 4.2 6.2 3 7.4 2.2C8 1.8 8.7 1.6 9.4 1.6Z", "M3.2 11.4C2.4 11.4 1.9 10.9 1.9 10.2L1.9 8.8C2.1 7.6 2.7 6.4 3.4 5.6C4.6 4.2 6.2 3 7.4 2.2", listOf(pt(10.8, 3.2), pt(10.4, 7.6))),
+        // an eagle's (a griffin's): a round crown, its hackles laid back in points down the nape into the neck and chest
+        "eagle" to Skull("M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z", "M5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9", listOf(pt(10.8, 4.4), pt(8.6, 12.4)))
     )
     fun skullOf(p: Plan) = skulls[p.skull]?.d ?: skull
     fun faceRimOf(p: Plan) = skulls[p.skull]?.rim ?: faceRim
@@ -965,6 +969,8 @@ object CatGeometry {
         "smile" to Nose("M4.3 8.6Q4.5 8.4 4.7 8.6Q4.5 8.8 4.3 8.6ZM5.5 8.6Q5.7 8.4 5.9 8.6Q5.7 8.8 5.5 8.6Z", "M3.8 10.38Q5.74 10.86 7.74 10.02"),
         // a bird's hooked beak; a horse's two nostrils on the end of its long face; a dragon's flared slits over a long grin
         "beak" to Nose("M2.9 7.4Q5 6.7 7 7.5Q6.6 8.6 5.2 9.4Q3.6 10.3 2.4 11.4Q2.3 9.9 2.6 8.7Q2.6 7.9 2.9 7.4Z", "M3.2 10.4Q4.6 9.8 6.2 8.4"),
+        // a griffin's: an eagle's beak, hooked down well out in front of its face
+        "hook" to Nose("M6.4 7.6Q5 6.8 3.2 7.1Q0.8 7.5 -0.3 9.5Q-0.7 10.7 -0.1 11.5Q0.3 10.5 1 10.2Q3.4 9.8 5.5 9.8Q6.6 9.2 6.4 7.6Z", "M5.3 9.75Q3.6 9.6 1 10.2"),
         "horse" to Nose("M3.3 8.7Q3.8 8 4.4 8.6Q4.1 9.1 3.3 8.7ZM5.7 8.6Q6.3 8 6.8 8.7Q6 9.1 5.7 8.6Z", "M3.6 10.5Q5.1 11.2 6.6 10.5"),
         "snout" to Nose("M3.5 8.4Q4 7.7 4.8 8.2Q4.2 8.3 3.9 8.7ZM5.3 8.2Q6.1 7.7 6.6 8.4L6.2 8.7Q6 8.3 5.3 8.2Z", "M1.4 9.4Q2.6 10.2 5 10.3Q7.4 10.2 8.8 9.3M2.2 9.9L2.5 10.4M7.9 9.9L7.6 10.4"),
         "button" to Nose("M3.9 8.5Q3.9 7.75 4.85 7.75Q5.8 7.75 5.8 8.5Q5.8 9.3 4.85 9.3Q3.9 9.3 3.9 8.5Z", "M4.85 9.3V9.6M4.85 9.6Q4.4 9.95 3.9 9.8"))

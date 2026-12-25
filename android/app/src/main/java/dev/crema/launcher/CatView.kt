@@ -547,7 +547,7 @@ private fun DrawScope.bodyMarks(fr: CatFrame, a: JSONArray?, under: Boolean) {
 // CatLeg.qml: i 0 far front, 1 far hind, 2 near front, 3 near hind; the upper leg on the flank, or (lower) from the elbow or
 // knee down to the paw; raised: the front paw it lifts to swipe, lick and wash
 private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, raised: Boolean = false, o: Float = 1f) {
-    if (o <= 0f || i != 2 && fr.c.plan.foot == "flipper" || i == 1 && CatGeometry.shins(fr.c.plan)) return // a seal's hind flippers are its tail's, its far fore flipper behind it; a build whose legs show hides its far hind one behind the near
+    if (o <= 0f || i != 2 && fr.c.plan.foot == "flipper" || i == 1 && CatGeometry.shins(fr.c.plan) && !CatGeometry.hoofed(fr.c.plan)) return // a seal's hind flippers are its tail's, its far fore flipper behind it; a build whose legs show hides its far hind one behind the near (a hoofed one shows all four)
     val r = fr.r; val c = fr.c
     val far = i < 2
     val j = if (raised) CatGeometry.raisedJ(c, r["paw"].toDouble(), r["pawX"].toDouble(), r["pawY"].toDouble(), r["reach"].toDouble())

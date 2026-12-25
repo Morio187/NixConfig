@@ -239,6 +239,8 @@ for (const s of S.list) {
     }
     const fold = M.legJ(at("unicorn", 0, 0), 2, still, -4, 0);
     assert(fold[2][0] < fold[1][0] - 2 && fold[3][0] > fold[2][0] + 2, "lying, the unicorn's front leg folds under its chest");
+    const sitFold = M.legJ(at("unicorn", 0, 1), 2, still, -4, 0);
+    assert(sitFold[2][0] < sitFold[1][0] - 2 && sitFold[3][0] > sitFold[2][0] + 2, "sitting, the unicorn folds its front legs too (not a dog's sit)");
     // a griffin: an eagle's head on the cat's trunk, talons in front and a lion's paws behind
     const gP = M.planOf(S.look("griffin").plan), gc = at("griffin", 1, 0);
     assert(gP.head.skull === "eagle" && gP.body.shape === "" && M.legD(gc, 2, M.legJ(gc, 2, still, 0, 0)).paw === M.pawD(M.legJ(gc, 2, still, 0, 0)[3], 0, 1, "talon")
