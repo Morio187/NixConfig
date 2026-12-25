@@ -373,8 +373,11 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
     val h = CatGeometry.headAt(c)
     val fr = CatFrame(r, lk, c, legs, doubleArrayOf(h[0] + r["hx"], h[1] + r["hy"] - 0.22 * breath), (lk.optJSONObject("fx")?.optDouble("alpha", 1.0) ?: 1.0).toFloat())
     val ga = fr.ga
-    // how far its face is turned from you toward where it goes: further on its feet, back toward you as it looks round
-    val yaw = max(-12.0, min(30.0, 10 + 10 * max(stand, sit) - 14 * r["look"]))
+    // how far its face is turned from you toward where it goes: further on its feet, back toward you as it looks round;
+    // a snout already turns a face, so a long one turns less on top (else its features crowd forward, one cheek left huge)
+    // (the nose and mouth keep the whole turn, turn: CatGeometry.tipD)
+    val turn = max(-12.0, min(30.0, 10 + 10 * max(stand, sit) - 14 * r["look"]))
+    val yaw = turn * (1 - 0.6 * plan.muzzle)
     // trotting, it is off the floor for a moment between each diagonal pair's beats
     // a plan's own gait (a rabbit's hop, a bear's amble) lifts it its own way instead
     val hop = CatGeometry.gaitLift(plan, phase, gait).takeIf { it != 0.0 }
@@ -440,7 +443,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 if (tailKind(tail) == "cat" && low > 0.01f)
                     drawTail(fr, CatGeometry.tailP(c, "cat", r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble()), tail, ga * low, front = true)
                 drawLeg(fr, 2, lower = true, o = (1 - r["pawO"]) * max(r["feetO"], max(c.sf, sit).toFloat()))
-                drawHead(fr, yaw)
+                drawHead(fr, yaw, turn)
                 // scratching, the near hind foot comes up behind the ear; and the raised front paw, which swipes, licks, washes
                 drawLeg(fr, 2, raised = true, o = r["pawO"])
                 // what it holds (Skins.js dress: paw), its grip (4.4, 12.6) on the near front paw, down or raised, at the head's size
@@ -561,7 +564,7 @@ private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, rais
 }
 
 private val tuftsOf = HashMap<String, List<String>>()
-private fun DrawScope.drawHead(fr: CatFrame, yaw: Double) {
+private fun DrawScope.drawHead(fr: CatFrame, yaw: Double, turn: Double) {
     val r = fr.r; val lk = fr.lk; val a = fr.ga
     val ear = lk.optJSONObject("ear") ?: JSONObject()
     val plan = fr.c.plan
@@ -585,8 +588,8 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double) {
                 fill(fc(CatGeometry.muzzle), fr.inner, a)
                 marks(fr.marks.optJSONArray("head"), a) { fc(it) }
                 val nose = CatGeometry.noses[plan.nose] ?: CatGeometry.noses.getValue("cat")
-                fill(fc(nose.nose), color(lk.optString("nose")), a)
-                stroke(fc(nose.mouth), fr.dark, 0.28f, a)
+                fill(CatGeometry.tipD(nose.nose, nose.nose, plan.muzzle, turn), color(lk.optString("nose")), a)
+                stroke(CatGeometry.tipD(nose.mouth, nose.nose, plan.muzzle, turn), fr.dark, 0.28f, a)
                 stroke(fc("M3 9.3Q1.2 8.4 -0.9 8.5M2.9 9.8Q1 9.7 -0.8 10.4M7.3 9.3Q9.3 8.3 11.6 8.3M7.3 9.8Q9.3 9.6 11.5 10.2"), lighter(fr.inner, 1.25f), 0.2f, a * 0.75f * plan.whiskers.toFloat())
                 val mouth = r["mouth"].toDouble(); val tongue = r["tongue"]
                 if (mouth > 0.01 || tongue > 0.01f) {

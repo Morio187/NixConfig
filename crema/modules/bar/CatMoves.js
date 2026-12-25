@@ -1610,6 +1610,29 @@ function snoutD(d, m) {
         return [p[0] - 3.4 * m * g, p[1] + m * g * (0.55 - 0.42 * Math.max(0, p[1] - 9.3))];
     });
 }
+// a nose on a snout (m) and the mouth under it (d, either; nose, the nose they go by): carried whole (the mouth drawn in
+// narrower), not warped wide and flat by snoutD, to where the face's old turn (yaw) puts the nose, and for a long snout on to its tip (1.8 - 3.4 m) so
+// no bare snout runs on in front of it. A cat's (m 0) turns with its face, as before
+const tipped = {};
+let tippedN = 0;
+function tipD(d, nose, m, yaw) {
+    if (!m)
+        return yawD(d, yaw);
+    const key = m + "|" + Math.round(yaw) + "|" + nose + "|" + d;
+    if (tipped[key])
+        return tipped[key];
+    if (++tippedN > 2000) {
+        for (const q in tipped)
+            delete tipped[q];
+        tippedN = 0;
+    }
+    const ps = [].concat(...pieces(nose).map(s => s.p)), xs = ps.map(q => q[0]), ys = ps.map(q => q[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), cx = (x0 + x1) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const t = yawD(snoutD(`M${cx} ${cy}L${cx} ${cy}`, m), yaw).match(/-?\d*\.?\d+/g).map(Number), w = Math.min(1, m / 0.6);
+    const tx = (1 - w) * t[0] + w * (1.8 - 3.4 * m + 0.15 + (x1 - x0) / 2);
+    const k = d === nose ? 1 : 1 - 0.5 * w; // the mouth drawn in to the snout's narrow end
+    return tipped[key] = mapD(d, q => [tx + (q[0] - cx) * k, q[1] + t[1] - cy]);
+}
 // the nose and the mouth under it: a cat's, or a dog's broader nose leather on a longer line to the lip
 const noses = { cat: { nose: "M4.2 8.3Q5 8 5.8 8.3Q5.5 9 5 9.2Q4.5 9 4.2 8.3Z", mouth: "M5 9.2V9.7M5 9.7Q4.5 10.4 3.7 10.1M5 9.7Q5.5 10.4 6.4 10.1" },
     dog: { nose: "M3.8 8.15Q4.9 7.6 6.1 8.1Q6.3 8.8 5.6 9.3Q5 9.55 4.4 9.3Q3.7 8.9 3.8 8.15Z", mouth: "M5 9.5V10.1M5 10.1Q4.3 10.7 3.3 10.35M5 10.1Q5.6 10.7 6.5 10.4" },

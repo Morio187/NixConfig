@@ -796,6 +796,21 @@ object CatGeometry {
             }
         }
     }
+    // a nose on a snout (m) and the mouth under it (d, either; nose, the nose they go by): carried whole (the mouth drawn in
+    // narrower), not warped wide and flat by snoutD, to where the face's old turn (yaw) puts the nose, and for a long snout
+    // on to its tip (1.8 - 3.4 m) so no bare snout runs on in front of it. A cat's (m 0) turns with its face, as before
+    fun tipD(d: String, nose: String, m: Double, yaw: Double): String {
+        if (m == 0.0) return yawD(d, yaw)
+        return turned.keep("tip$m|${Math.round(yaw)}|$nose|$d") {
+            val ps = pieces(nose).flatMap { it.p }
+            val x0 = ps.minOf { it[0] }; val x1 = ps.maxOf { it[0] }; val cx = (x0 + x1) / 2; val cy = (ps.minOf { it[1] } + ps.maxOf { it[1] }) / 2
+            val t = Regex("-?\\d*\\.?\\d+").findAll(yawD(snoutD("M$cx ${cy}L$cx $cy", m), yaw)).map { it.value.toDouble() }.toList()
+            val w = min(1.0, m / 0.6)
+            val tx = (1 - w) * t[0] + w * (1.8 - 3.4 * m + 0.15 + (x1 - x0) / 2)
+            val k = if (d == nose) 1.0 else 1 - 0.5 * w // the mouth drawn in to the snout's narrow end
+            mapD(d) { q -> pt(tx + (q[0] - cx) * k, q[1] + t[1] - cy) }
+        }
+    }
     // the nose and the mouth under it: a cat's, or a dog's broader nose leather on a longer line to the lip
     class Nose(val nose: String, val mouth: String)
     val noses = mapOf("cat" to Nose("M4.2 8.3Q5 8 5.8 8.3Q5.5 9 5 9.2Q4.5 9 4.2 8.3Z", "M5 9.2V9.7M5 9.7Q4.5 10.4 3.7 10.1M5 9.7Q5.5 10.4 6.4 10.1"),
