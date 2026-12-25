@@ -1954,14 +1954,14 @@ const costumes = {
             { f: "#f6f2ea", s: "#c8c0b4", w: 0.2, d: ell(1.4, 11.6, 2.4, 1.6) + ell(-0.8, 9.4, 1.5, 1.3) + "M-2 8.6L-2.1 6.8L-1 8ZM-0.4 8L0.4 6.8L0.4 8.6Z" + "M3.4 12.4Q5.2 12.6 5.4 10.8" }, { f: "#3a8a7a", d: ell(-1.4, 9.2, 0.22, 0.22) + ell(-0.4, 9.2, 0.22, 0.22) }],
         fx: { spark: "petal" } }),
     // a crewmate: a round red suit on stub legs, a wide pale-blue visor across the eyes, a pack on the back
-    "a-mug-us": () => ({ fur: "#c0392b", stripes: false, plan: "hamster", planOver: { size: 0.85, ear: { scale: 0.3 }, head: { whiskers: 0 } }, tail: { k: "stub", c: "#c0392b", w: 1 },
+    "a-mug-us": () => ({ fur: "#c0392b", stripes: false, plan: "hamster", planOver: { size: 0.85, body: { depth: 0.95 }, legs: { len: 0.85, thick: 0.95, paw: 0.75 }, ear: { scale: 0.3 }, head: { whiskers: 0, drop: 0.4 } }, tail: { k: "stub", c: "#c0392b", w: 1 },
         body: [{ f: "#c0392b", uv: true, d: "M-0.5 -0.3Q10 -0.8 20.5 -0.3V10.6H-0.5Z" }, { s: "#8a2620", w: 0.35, uv: true, d: "M0.6 8.4Q10 9.6 20 8.4" },
             { f: "#a02c22", s: "#701c16", w: 0.3, d: "M15.4 5Q15.4 4.2 16.2 4.2H19Q19.8 4.2 19.8 5V9H15.4Z" }],
         top: [{ f: "#c0392b", d: "M0.8 9Q0.2 2.6 6.5 1.6Q12.8 2.6 12.2 9Z" }, { f: "#a8d8e8", s: "#2a2420", w: 0.4, d: "M1.4 6.4Q1.4 4.6 3.6 4.6H9.4Q11.6 4.6 11.6 6.4Q11.6 8.4 9.4 8.4H3.6Q1.4 8.4 1.4 6.4Z" },
             { f: W, o: 0.8, d: "M3.4 5.4H7.4Q7.6 5.9 7.2 6H3.4Q3 5.8 3.4 5.4Z" }],
         fx: { spark: "mug" } }),
     // round and yellow; a trail of dots before it, and a wavy-hemmed ghost after it
-    "pac-mew": () => ({ fur: "#f0d030", stripes: false, plan: "hamster", planOver: { size: 0.8, ear: { scale: 0.4 } },
+    "pac-mew": () => ({ fur: "#f0d030", stripes: false, plan: "hamster", planOver: { size: 0.8, body: { depth: 0.95 }, legs: { len: 0.85, thick: 0.9, paw: 0.75 }, ear: { scale: 0.4 }, head: { drop: 0.4 } },
         back: [{ f: "#e84040", d: "M30 10V5.6Q30 1.8 33.6 1.8Q37.2 1.8 37.2 5.6V10L36 9L34.8 10L33.6 9L32.4 10L31.2 9Z" }],
         top: [{ f: "#f8e0a0", d: ell(-1.4, 10.4, 0.6, 0.6) + ell(-4, 10.4, 0.6, 0.6) + ell(-6.6, 10.4, 0.6, 0.6) }, { f: "#f8e0a0", d: ell(-9.6, 10.4, 1.2, 1.2) }],
         fx: { spark: "bean" } }),
