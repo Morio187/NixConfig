@@ -276,13 +276,17 @@ object CatGeometry {
         return if (p.gait == "hop") 1.8 * gait * Math.pow(max(0.0, sin(PI * (t - 0.45) / 0.55)), 1.5) * (if (t > 0.45) 1 else 0) else 0.35 * gait * (1 - cos(4 * PI * t)) / 2
     }
 
+    // short legs take shorter, quicker steps (stepK: the bar a stride covers, against the cat's; CatView's phase)
+    private fun stepL(p: Plan) = sqrt(min(1.0, p.legLen))
+    fun stepK(p: Plan) = p.size * stepL(p)
+
     // where a foot is from its place under the body: x (forward is -) and how high
     fun footfall(i: Int, w: Gait, p: Plan = Plan.CAT): DoubleArray {
         var x = 0.0
         var y = 0.0
         val g = gaits[p.gait]
         if (g != null && w.gait > 0.01) {
-            val reach = 2 * w.gaitLen * g.on
+            val reach = 2 * w.gaitLen * stepL(p) * g.on
             val t = (((w.phase / (2 * PI) + g.beats[i]) % 1) + 1) % 1
             val s = (t - g.on) / (1 - g.on)
             x = (if (t < g.on) t / g.on - 0.5 else 0.5 - s * s * (3 - 2 * s)) * reach * w.gait
@@ -290,7 +294,7 @@ object CatGeometry {
         } else if (w.gait > 0.01) {
             val slow = w.gaitLen < 8
             val on = if (slow) 0.62 else 0.4
-            val reach = 2 * w.gaitLen * on
+            val reach = 2 * w.gaitLen * stepL(p) * on
             val t = (((w.phase / (2 * PI) + (if (slow) walkBeats else trotBeats)[i]) % 1) + 1) % 1
             val s = (t - on) / (1 - on)
             x = (if (t < on) t / on - 0.5 else 0.5 - s * s * (3 - 2 * s)) * reach * w.gait

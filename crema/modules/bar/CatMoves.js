@@ -1142,15 +1142,18 @@ const beats = { walk: [0.75, 0.5, 0.25, 0], trot: [0, 0.5, 0.5, 0] };
 // down one after the other, then both long hind feet together landing ahead of them
 const gaits = { amble: { beats: [0.62, 0.5, 0.12, 0], on: 0.66, up: [1.1, 1.3] }, hop: { beats: [0.5, 0.02, 0.4, 0], on: 0.45, up: [1.4, 2.4] } };
 // where a foot is from its place under the body: x (forward is -) and how high. w: { phase, gait, gaitLen, stride, gallop, dir, amp }
+// short legs take shorter, quicker steps (stepK: the bar a stride covers, against the cat's; CafeCat's phase)
+const stepL = P => P ? Math.sqrt(Math.min(1, P.legs.len)) : 1;
+const stepK = P => P.size * stepL(P);
 function footfall(i, w, P) {
     let x = 0, y = 0;
     const g = P && gaits[P.gait];
     if (g && w.gait > 0.01) {
-        const reach = 2 * w.gaitLen * g.on, t = (((w.phase / (2 * Math.PI) + g.beats[i]) % 1) + 1) % 1, s = (t - g.on) / (1 - g.on);
+        const reach = 2 * w.gaitLen * stepL(P) * g.on, t = (((w.phase / (2 * Math.PI) + g.beats[i]) % 1) + 1) % 1, s = (t - g.on) / (1 - g.on);
         x = (t < g.on ? t / g.on - 0.5 : 0.5 - s * s * (3 - 2 * s)) * reach * w.gait;
         y = t < g.on ? 0 : g.up[i % 2] * Math.sin(Math.PI * s) * w.gait;
     } else if (w.gait > 0.01) {
-        const slow = w.gaitLen < 8, on = slow ? 0.62 : 0.4, reach = 2 * w.gaitLen * on; // a trot's diagonal pairs are down for less than half the beat: all four are off the floor in between
+        const slow = w.gaitLen < 8, on = slow ? 0.62 : 0.4, reach = 2 * w.gaitLen * stepL(P) * on; // a trot's diagonal pairs are down for less than half the beat: all four are off the floor in between
         const t = (((w.phase / (2 * Math.PI) + (slow ? beats.walk : beats.trot)[i]) % 1) + 1) % 1, s = (t - on) / (1 - on);
         x = (t < on ? t / on - 0.5 : 0.5 - s * s * (3 - 2 * s)) * reach * w.gait; // planted, a foot goes back as fast as the cat goes on
         y = t < on ? 0 : (slow ? 1.7 : 2.8) * Math.sin(Math.PI * s) * w.gait;
