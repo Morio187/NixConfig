@@ -291,12 +291,13 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
                 val near = abs(at.x - mouth) < 4 * k
                 if (!petting && rig.eyes != "wide") rig.set("eyes", "wide", 0) // each move's settle would shut them
                 // the dot moved on, or a reach cut by a newer one left it short: it goes (again)
-                if (!near && (abs(at.x - chased) > 25 || !rig.busy)) { chased = at.x; go { reach(at.x, 0f, "run", { d -> js!!.call("placePounce", pounceBy(d), false) }) } }
-                else if (near && !rig.busy) go { reach(at.x, 0f, "run", { d -> js!!.call("placePounce", pounceBy(d), true) }, 200) { Sounds.play(ctx, "chirp") } }
+                if (!near && (abs(at.x - chased) > 25 || !rig.busy)) { chased = at.x; go { val j = js ?: return@go; reach(at.x, 0f, "run", { d -> j.call("placePounce", pounceBy(d), false) }) } }
+                else if (near && !rig.busy) go { val j = js ?: return@go; reach(at.x, 0f, "run", { d -> j.call("placePounce", pounceBy(d), true) }, 200) { Sounds.play(ctx, "chirp") } }
                 delay(300)
             }
         }
-        suspend fun eat(x: Float) = reach(x, 3 * k, "run", { js!!.call("placeTreat") }, 320) { treatX = null }
+        // the engine taken before the walk: lost on the way, its call ends the walk quietly, where js would be null
+        suspend fun eat(x: Float) { val j = js ?: return; reach(x, 3 * k, "run", { j.call("placeTreat") }, 320) { treatX = null } }
         fun giveTreat() {
             if (treatX != null || js == null) return
             count("treats")
