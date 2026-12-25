@@ -275,7 +275,7 @@ for (const s of S.list) {
     assert([0, 1, 2, 3].every(i => !M.legShows(koP, i)) && koP.head.eyes === 1, "the koi has no legs, one eye");
     for (const [st, si] of [[0, 0], [1, 0], [0, 1]]) {
         const c = at("lunar-koi-spirit", st, si), p = M.tailP(c, "cat", 0.3, 0, 0);
-        assert(p[0][1] > c.t[5][1] && p[0][1] < c.b[5][1] + 0.8 && Math.abs(p[5][1] - p[0][1]) < 1.5 && p[5][0] > p[0][0] + 2, "the koi's tail runs straight back from its body (" + st + " " + si + ")");
+        assert(p[0][1] > c.t[5][1] && p[0][1] < c.b[5][1] + 0.8 && Math.abs(p[5][1] - p[0][1]) < 1.5 && p[5][0] > p[0][0] + 1, "the koi's tail runs straight back from its body (" + st + " " + si + ")");
     }
 }
 console.log("body plan: the cat's plan draws as before (" + fx.trunk.length + " poses, " + fx.legs.length + " legs, " + fx.tails.length + " tails), " + planned + " looks have a plan, " + rimmed + " fit the bar");

@@ -183,15 +183,15 @@ object CatGeometry {
         // a firebird (a phoenix's): a pheasant's body upright on its two hind legs, the breast high under a head on a short neck;
         // lying, it broods low on the ground; sitting, it roosts on its folded legs, only its toes under its belly
         "fowl" to Shape(pts(14.6, 9.0, 16.6, 8.0, 19.6, 7.8, 22.6, 8.4, 25.4, 9.4, 27.8, 10.8), pts(14.2, 12.4, 15.0, 14.6, 17.6, 15.9, 21.2, 15.95, 24.8, 15.6, 27.6, 13.2),
-            pts(14.6, 5.6, 16.6, 4.4, 19.6, 4.6, 22.6, 5.6, 25.4, 7.0, 27.6, 8.6), pts(14.2, 8.4, 15.2, 10.6, 18.0, 12.0, 21.4, 12.4, 24.6, 11.4, 27.4, 9.8),
-            pts(14.6, 7.2, 16.6, 6.0, 19.6, 6.0, 22.6, 7.0, 25.4, 8.4, 27.6, 10.0), pts(14.2, 10.2, 15.2, 12.6, 17.8, 14.8, 21.2, 15.6, 24.6, 14.8, 27.4, 11.6),
-            pts(10.4, 2.6, 9.4, -1.6, 9.8, 0.2), null, shins = true, hip = pt(21.4, 8.6), legs = 2),
+            pts(14.6, 5.6, 17.0, 4.2, 19.8, 4.6, 22.6, 5.6, 25.4, 7.0, 27.6, 8.6), pts(14.2, 8.4, 15.2, 10.6, 18.0, 12.0, 21.4, 12.4, 24.6, 11.4, 27.4, 9.8),
+            pts(14.6, 5.8, 17.0, 4.8, 19.8, 5.4, 22.6, 6.8, 25.4, 8.6, 27.6, 10.6), pts(14.2, 9.4, 15.2, 12.0, 17.8, 14.6, 21.2, 15.6, 24.6, 15.0, 27.4, 12.2),
+            pts(10.4, 2.6, 9.4, -1.6, 9.6, -1.0), null, shins = true, hip = pt(21.4, 8.6), crest = -0.7, legs = 2),
         // a koi: a fish's long deep-bellied body drawn in to the root of its tail fin, no legs; standing it hovers, lying it rests
         // on the bottom, sitting it rises nose up
-        "koi" to Shape(pts(11.6, 9.8, 13.8, 8.8, 17.2, 8.6, 20.8, 9.4, 24.2, 10.8, 27.2, 12.0), pts(11.4, 15.2, 13.8, 15.8, 17.2, 15.7, 20.8, 15.0, 24.2, 13.8, 27.2, 13.0),
-            pts(11.6, 6.0, 13.8, 4.8, 17.2, 4.6, 20.8, 5.6, 24.2, 7.2, 27.2, 8.6), pts(11.4, 12.2, 13.8, 13.0, 17.2, 13.0, 20.8, 12.0, 24.2, 10.6, 27.2, 9.6),
-            pts(12.5, 6.3, 14.9, 5.8, 18.2, 6.3, 21.6, 7.9, 24.6, 9.9, 27.3, 11.7), pts(11.2, 11.8, 13.4, 12.7, 16.8, 13.3, 20.4, 13.3, 24.0, 12.9, 27.1, 12.7),
-            pts(2.7, 5.6, 2.7, 2.2, 3.6, 2.3), null, legs = 0))
+        "koi" to Shape(pts(11.6, 8.9, 13.8, 7.7, 17.2, 7.5, 20.8, 8.5, 24.2, 10.1, 27.2, 11.3), pts(11.4, 15.1, 13.8, 15.9, 17.2, 15.9, 20.8, 14.9, 24.2, 13.5, 27.2, 12.7),
+            pts(11.6, 6.0, 13.8, 4.8, 17.2, 4.6, 20.8, 5.6, 24.2, 7.2, 27.2, 8.4), pts(11.4, 12.2, 13.8, 13.0, 17.2, 13.0, 20.8, 12.0, 24.2, 10.6, 27.2, 9.8),
+            pts(12.6, 5.9, 15.0, 5.2, 18.4, 5.7, 21.7, 7.5, 24.7, 9.7, 27.4, 11.5), pts(11.1, 12.0, 13.3, 13.3, 16.6, 14.0, 20.3, 13.7, 24.0, 13.1, 27.1, 12.9),
+            pts(2.7, 5.1, 2.7, 2.2, 3.7, 0.8), null, legs = 0))
     // a build with its own trunk whose legs show below it (CatMoves.js shapes shins)
     fun shins(p: Plan) = shapes[p.shape]?.shins == true
     // a hoofed build (CatMoves.js shapes hoofed): all four of its legs show
@@ -587,7 +587,8 @@ object CatGeometry {
             val w = if (kind == "cat" && wraps(c.plan)) c.sit else 0.0 // sitting, it lies round the feet, held up or not
             val low = if (kind == "bob") tailA.getValue("bobLie")[i] else mix(mix(mix(lie[i], ring[i], c.ring), if (w > 0) wrap[i] else sit[i], c.sit), hang[i], c.sh)
             val a = (if (kind == "curl") tailA.getValue("curl")[i] else mix(low, mix(own[i], wrap[i], w), up)) + swing * (0.4 + 0.3 * i) +
-                (if (i > 2) flick * (1 - up) * (if (c.sit > 0.5) -1 else 1) * (i - 2) else 0.0)
+                (if (i > 2) flick * (1 - up) * (if (c.sit > 0.5) -1 else 1) * (i - 2) else 0.0) +
+                (if (kind == "cat" && c.plan.carry == "train") 6.0 * i * c.sit else 0.0) // a roosting firebird's tail feathers held lower
             val s = (bone[kind] ?: 2.2) * c.plan.tailLen * (if (kind == "cat") 1 + 0.65 * c.ring else 1.0) *
                 mix(1.0, min(1.0, 1.12 / c.plan.tailLen), w) // round the feet a long one comes toward you, seen shorter: its end no further than the front paw
             val x = s * cos(rad(a))
@@ -920,9 +921,9 @@ object CatGeometry {
         // an eagle's (a griffin's): a round crown, its hackles laid back in points down the nape into the neck and chest
         "eagle" to Skull("M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z", "M8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12", listOf(pt(10.8, 4.4), pt(8.6, 12.4)), bare = true),
         // a bird's (a firebird's): a small round head, the eagle's without its hackles, on a slim neck
-        "bird" to Skull("M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9C11.8 5 12.2 6.6 12 8.2C11.8 9.8 10.8 11.4 9.2 12C7.8 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z", "M5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9", listOf(pt(11.2, 5.2), pt(8.2, 12.3)), bare = true),
-        // a koi's: a fish's blunt round head as deep as its body, the mouth at its front, the gill cover's edge where it runs into the body
-        "koi" to Skull("M1.2 8C1.2 6 3 4.3 5.8 3.9C7.8 3.7 9.6 3.8 10.9 4.3L11.4 7.8L10.9 11.6C8.6 12.3 5.6 12.3 3.7 11.3C2.2 10.6 1.2 9.5 1.2 8Z", "M3.7 11.3C2.2 10.6 1.2 9.5 1.2 8C1.2 6 3 4.3 5.8 3.9", listOf(pt(10.9, 4.3), pt(10.9, 11.6)), bare = true)
+        "bird" to Skull("M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9C11.8 5 12.2 6.6 12 8.2C11.8 9.8 10.8 11.4 9.2 12C7.8 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z", "M9.2 12C7.8 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9C11.3 4.4 11.6 4.9 11.8 5.5", listOf(pt(11.2, 5.2), pt(8.2, 12.3)), bare = true),
+        // a koi's: no head piece of its own, the body runs on round its blunt snout (its neck: the top and the foot of the snout), its face on the front of the body
+        "koi" to Skull("M0 0", "M0 0", listOf(pt(3.0, 5.8), pt(2.6, 10.4)), bare = true)
     )
     fun skullOf(p: Plan) = skulls[p.skull]?.d ?: skull
     fun faceRimOf(p: Plan) = skulls[p.skull]?.rim ?: faceRim

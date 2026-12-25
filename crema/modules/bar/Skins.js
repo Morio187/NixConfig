@@ -409,11 +409,11 @@ const plans = {
     // taloned feet, a small round head in profile with a hooked beak and one eye (eyes 1), three long tail feathers
     // trailing out behind it (tail.carry train)
     phoenix: { size: 0.9, body: { shape: "fowl" }, legs: { len: 1.06, thick: 0.55, paw: 0.95, foot: "talon" }, head: { k: 0.55, muzzle: 0.1, nose: "hook", whiskers: 0, eye: "round", eyeK: 0.8, skull: "bird", eyes: 1, eyeX: 1.5, eyeY: -1 },
-        tail: { len: 1.1, fluff: 0.25, spread: 9, carry: "train" } },
+        tail: { len: 1.2, fluff: 0.2, spread: 13, carry: "train" } },
     // a koi: a fish (CatMoves.js shapes koi, skulls koi), no legs, its blunt head in profile with one eye and a barbel
     // at each corner of its mouth, a forked tail fin straight out behind (tail.flipper on a short tapered tail)
     koi: { body: { shape: "koi" }, head: { k: 0.9, nose: "koi", whiskers: 0, eye: "round", eyeK: 0.75, skull: "koi", eyes: 1, eyeX: 0.6, eyeY: -0.3 },
-        tail: { len: 0.3, carry: "swim", taper: 1, flipper: 3.2 } },
+        tail: { len: 0.15, carry: "swim", taper: 1, flipper: 5.4 } },
     // a griffin: an eagle's head in profile (CatMoves.js skulls eagle: hackles down into the chest; its one
     // eye, eyes 1) with its hooked beak on a lion's body, an eagle's talons in front, the lion's tail
     // ending in a pointed brush
@@ -593,14 +593,22 @@ const foldWing = (c, s, p, line) => birdWing(c, s, p, line).map(m => Object.assi
     const a = 14 * Math.PI / 180, u = x - 12.6, v = y - 8.4;
     return r2(12.6 + u * Math.cos(a) - v * Math.sin(a)) + " " + r2(8.4 + 1.5 + u * Math.sin(a) + v * Math.cos(a));
 }) }));
-// a firebird's crest, behind its head in profile (in place of ears, which turn as they twitch): three broad plumes
-// swept up and back off the crown like a flame, one piece, and the flame's paler heart
-const CREST = "M4.8 3.2Q4.8 -1 8.6 -3.4Q8 -1.2 8.4 0.4Q10.2 -2.6 14 -2.8Q12.4 -1 12 0.8Q14 -0.6 17 -0.2Q14.6 1.4 13.2 3.6Q12 4.8 10.8 4.8Z";
-const CREST_IN = "M6 2.6Q6.4 -0.4 8.4 -2Q7.6 0.2 8.2 1.6Q10 -1 12.8 -1.8Q11.2 0 11.4 2Q13.2 0.6 15.4 0.4Q13.4 1.8 12.2 3.6Z";
-// a koi's fins: its dorsal fin, high at the front and running back low along the back (on the body, uv: x along it,
+// a firebird's crest, behind its head in profile (in place of ears, which turn as they twitch): plumes of different
+// lengths grown from the back of its head and swept back, each a curved blade bent up (plume), and their paler hearts
+const plume = (x0, y0, x1, y1, w, b) => {
+    const l = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / l * w, ny = (x1 - x0) / l * w, mx = (x0 + x1) / 2, my = (y0 + y1) / 2 - b;
+    return `M${x0} ${y0}Q${r2(mx + nx)} ${r2(my + ny)} ${x1} ${y1}Q${r2(mx - nx)} ${r2(my - ny)} ${x0} ${y0}Z`;
+};
+const CRESTS = [[7.4, 3.6, 15.4, -3.4, 2.2, 1.2], [9.2, 4.2, 17.6, -0.4, 2, 1], [10.4, 5.4, 16.2, 3, 1.6, 0.6], [5.8, 3.4, 10.4, -1.2, 1.4, 0.6]];
+const CREST = CRESTS.map(q => plume(...q)); // one mark each: they cross
+const CREST_IN = CRESTS.map(([x0, y0, x1, y1, w, b]) => plume(x0 + (x1 - x0) * 0.3, y0 + (y1 - y0) * 0.3, x0 + (x1 - x0) * 0.85, y0 + (y1 - y0) * 0.85, w * 0.4, b * 0.5));
+// a koi's fins: its dorsal fin, a clear front edge and then long and low along the back, its rays (on the body, uv: x along it,
 // 0 the neck .. 20 the rump, y below 0 above the back); its pectoral fin, a paddle laid back and down from behind the gill (head pixels)
-const KOI_DORSAL = "M6 0.6Q6.6 -2.2 8.4 -2.4Q11 -1.8 13.4 -1Q15.4 -0.4 16.4 0.6Z";
+const KOI_DORSAL = "M5 0.6L5.6 -2.2Q6.4 -2 8 -1.6Q11.6 -1 15 -0.5Q16.6 -0.2 17.6 0.6Z";
+const KOI_RAYS = "M5.9 0.3L6.2 -1.8M7.6 0.3L7.9 -1.4M9.4 0.3L9.7 -1.1M11.2 0.3L11.5 -0.8M13 0.3L13.3 -0.6M14.8 0.3L15.1 -0.4";
 const KOI_PECTORAL = "M10.2 10Q12.2 10.4 13.6 12Q14.2 12.9 13.9 13.6Q12.4 13.1 11.3 12.1Q10.4 11.2 10.2 10Z";
+// the edge of its gill cover, a soft curve on the front of the body (head pixels)
+const KOI_GILL = "M8.4 4.6Q10.4 7.6 8.6 10.8";
 // a griffin's: the same wing, grown taller and a little longer from where it joins the shoulder, so it reads at 1x
 const bigWing = (c, s, p, line) => birdWing(c, s, p, line).map(m => Object.assign({}, m, { d: m.d.replace(/(-?\d*\.?\d+) (-?\d*\.?\d+)/g, (_, x, y) => r2(12.6 + (x - 12.6) * 1.35) + " " + r2(8.4 + (y - 8.4) * 1.3)) }));
 // a griffin's face: one brow ridge over its eye sloping down to the beak (its ruffled nape is the eagle skull's hackles)
@@ -678,8 +686,8 @@ const mythic = [
     ["Galaxy", { fur: "#2a2a5a", shade: "#1a1a3a", inner: "#5a4a9a", eye: "#f0e8ff", nose: "#c8b8ff", stripes: false,
         body: [{ f: "#ffffff", d: ell(12, 8, 0.3, 0.3) + ell(15.4, 7, 0.25, 0.25) + ell(18, 9.6, 0.35, 0.35) + ell(21, 8, 0.25, 0.25) + ell(23.6, 11.4, 0.3, 0.3) + ell(14, 12, 0.25, 0.25) }, { f: "#806ac8", o: 0.5, d: ell(18, 9, 4, 1.6) }],
         head: [{ f: "#ffffff", d: ell(5.6, 4, 0.25, 0.25) + ell(9.6, 5.6, 0.3, 0.3) }], fx: { spark: "star" }, moves: ["wish star"] }],
-    ["Phoenix", { fur: "#e0502a", shade: "#b02a1a", inner: "#f8c040", iris: "#f8c040", nose: "#f0b030", paw: "#e8a030", ear: "none", behind: [{ f: "#e0502a", d: CREST }, { f: "#f8c040", d: CREST_IN }], stripes: false, plan: "phoenix",
-        tail: { w: 2, c: "#f08a2a", tip: "#f8d040", n: 3 }, back: foldWing("#e8602a", "#f08a2a", "#f8c040", "#b02a1a"),
+    ["Phoenix", { fur: "#e0502a", shade: "#b02a1a", inner: "#f8c040", iris: "#f8c040", nose: "#f0b030", paw: "#e8a030", ear: "none", behind: CREST.map(d => ({ f: "#e0502a", d })).concat(CREST_IN.map(d => ({ f: "#f8c040", d }))), stripes: false, plan: "phoenix",
+        tail: { w: 1.5, c: "#f08a2a", tip: "#f8d040", n: 3 }, back: foldWing("#e8602a", "#f08a2a", "#f8c040", "#b02a1a"),
         body: [{ f: "#f8c040", o: 0.55, d: "M8.6 12.4Q11 15 15 14.2Q11.4 15.8 9 14.6Z" }], fx: { spark: "ember", glow: "#ffb040" }, moves: ["rises from the ashes", "takes flight", "breathes fire"] }],
     // a white horse with a spiral horn, gold hooves and a mane of three pastel locks falling down its neck
     ["Unicorn", { fur: "#f6f2fa", shade: "#d8d0e8", inner: "#f8d8e8", nose: "#c8a8c0", eye: "#1e1414", iris: "#3a2a24", paw: "#e8c860", ear: "pony", earIn: "#f8d8e8", stripes: false, plan: "unicorn", tail: { w: 1.9, c: "#c8a0e0", tip: "#a0c8f0" },
@@ -1082,8 +1090,9 @@ const H = [
                 plan: "dragon", stripes: false, back: batWing("#d8a020", "#8a6010"), body: [{ f: "#b8282a", d: "M12 6.4L13 4.8L14 6.2L15 4.6L16 6L17 4.6L18 6.2L19 5L20 6.6Z" }],
                 top: [{ f: "#f2efe8", d: "M3.4 3.6L2.4 0.2L4.6 2.8ZM9.2 2.8L11 -0.4L10.8 3.2Z" }], fx: { glow: "#ffd060" }, moves: ["breathes fire", "takes flight"] }],
             // a koi (plans koi): its dorsal fin along its back (laid on the body, uv), a pectoral fin behind its gills
-            ["Koi spirit", { fur: "#f2efe8", ear: "none", stripes: false, plan: "koi", nose: "#f2c6b0", tail: { c: "#e8802a", w: 2 }, body: [{ f: "#e8802a", d: ell(14, 8, 2, 1.4) + ell(21, 10, 2.4, 1.6) }, { f: "#f2efe8", uv: true, d: KOI_DORSAL }],
-                behind: [{ f: "#f2efe8", d: KOI_PECTORAL }], head: [{ f: "#e8802a", d: ell(7, 5.4, 2, 1.4) }],
+            ["Koi spirit", { fur: "#f2efe8", ear: "none", stripes: false, plan: "koi", nose: "#f2c6b0", tail: { c: "#f2efe8", w: 1.2 }, body: [{ f: "#e8802a", d: ell(14, 8, 2, 1.4) + ell(21, 10, 2.4, 1.6) },
+                { f: "#f2efe8", s: "#cbbfb0", w: 0.25, o: 0.8, uv: true, d: KOI_DORSAL }, { s: "#d8cdc0", w: 0.15, uv: true, d: KOI_RAYS }],
+                behind: [{ f: "#f2efe8", s: "#cbbfb0", w: 0.25, o: 0.85, d: KOI_PECTORAL }], head: [{ f: "#e8802a", d: ell(9.4, 6, 1.6, 1.1) }, { s: "#ddd2c4", w: 0.35, d: KOI_GILL }],
                 fx: { float: true, alpha: 0.9, spark: "bubble", glow: "#ffc080" }, moves: ["blows bubbles", "floats off"] }]] },
     { id: "midsummer", name: "Midsummer", c: "#6a9a4a", at: y => md(y, "06-21"), from: -3, to: 3, charm: "flower", spark: "firefly", move: "petal shower",
         pal: [["Meadow", "#9ab060", "#f2efe8"], ["Birch", "#ece6da", "#2a2420"], ["Wild strawberry", "#d8505a", "#6a9a4a"], ["Elderberry", "#4a2a4a", "#e8e0c0"], ["Sunlit", "#f2c860", "#e8802a"], ["Lakeside", "#6a9ab0", "#f2efe8"],
@@ -1185,8 +1194,12 @@ const wild = (base, c, i, spark, move) => merge(merge(i === 1 ? recolour(base, d
 // a winged or horned beast for the mythics, in colour c
 const beasts = [
     ["dragon", c => merge(beastHorns(c), { plan: "dragon", ear: "frill", stripes: false, back: batWing(darker(c, 0.2), darker(c, 0.45)), tail: { w: 3.6 }, moves: ["breathes fire"] })],
-    ["phoenix", c => ({ plan: "phoenix", ear: "none", behind: [{ f: c, d: CREST }, { f: "#f8c040", d: CREST_IN }], stripes: false, nose: "#f0b030", paw: "#e8a030", tail: { w: 2, c: lighter(c, 0.2), tip: "#f8d040", n: 3 },
-        back: foldWing(lighter(c, 0.1), lighter(c, 0.25), "#f8c040", darker(c, 0.3)), fx: { spark: "ember", float: true }, moves: ["rises from the ashes"] })],
+    // a phoenix; a comet's (sky Comet) white, its crest, tail feathers and beak in a comet's cool star-blue to violet;
+    // a pale one's crest edged as its body is
+    ["phoenix", (c, sky) => { const cm = sky === "Comet", hot = cm ? "#9ab4f4" : "#f8c040";
+        return { plan: "phoenix", ear: "none", behind: CREST.map(d => Object.assign({ f: c, d }, lum(c) > 0.7 ? { s: darker(c, 0.42), w: 0.6 } : {})).concat(CREST_IN.map(d => ({ f: hot, d }))), stripes: false,
+            nose: cm ? "#b4c0e8" : "#f0b030", paw: cm ? "#a8aed0" : "#e8a030", tail: { w: 1.5, c: cm ? "#c4d0f8" : lighter(c, 0.2), tip: cm ? "#8a6ae0" : "#f8d040", n: 3 },
+            back: foldWing(lighter(c, 0.1), lighter(c, 0.25), hot, darker(c, 0.3)), fx: { spark: "ember", float: true }, moves: ["rises from the ashes"] }; }],
     ["griffin", c => ({ plan: "griffin", ear: "none", nose: "#d8a030", paw: "#77716c", shade: darker(c, 0.34), eye: "#1e1414", iris: "#f2c14e", head: [{ f: darker(c, 0.3), d: EAGLE_BROW }],
         back: bigWing(lighter(c, 0.45), lighter(c, 0.25), darker(c, 0.25), darker(c, 0.2)), moves: ["takes flight"] })],
     // a kirin: a horse's head and neck (the unicorn's plan), a mane, two branched antlers swept back from the brow over
@@ -1372,7 +1385,7 @@ fill("legendary", 160, punsOf(false).concat(weave(...callings.map(([t, gs]) => e
 const skies = [["Comet", "#e8e0d0", "star", { float: true }], ["Nebula", "#6a4a9a", "sparkle", { hue: true }], ["Aurora", "#4ac8a0", "sparkle", { hue: true }], ["Eclipse", "#1a1820", "star", { glow: "#f0c060" }],
     ["Solstice", "#f0a030", "sun", { glow: "#ffe0a0" }], ["Quasar", "#3a5ad0", "bolt", { float: true }], ["Zenith", "#f0f0f8", "star", { glow: "#f0f0ff" }], ["Nova", "#f06a4a", "ember", { float: true }]];
 fill("mythic", 60, punsOf(true).concat(weave(...beasts.map(([b, mk]) => skies.map(([n, c, spark, fx]) =>
-    [n + " " + b, merge(merge({ fur: c }, mk(c)), { fx: Object.assign({ spark, glow: lighter(c, 0.4) }, fx) }), ["cosmos"]])))));
+    [n + " " + b, merge(merge({ fur: c }, mk(c, n)), { fx: Object.assign({ spark, glow: lighter(c, 0.4) }, fx) }), ["cosmos"]])))));
 // main · insanity: one in ten million tins
 fill("insanity", 5, [
     ["A Space Mewdyssey", { fur: "#101018", shade: "#202030", eye: "#f04040", stripes: false, fx: { glow: "#f0f0ff", float: true, spark: "star" }, moves: ["opens a portal"], bigMove: "grand finale" }, ["reel"]],

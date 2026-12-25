@@ -1099,15 +1099,15 @@ const shapes = {
     // Lying, it broods low on the ground, its neck drawn in; sitting, it roosts on its folded legs, its head up, only
     // its toes showing under its belly (legJ)
     fowl: { lieT: [[14.6, 9], [16.6, 8], [19.6, 7.8], [22.6, 8.4], [25.4, 9.4], [27.8, 10.8]], lieB: [[14.2, 12.4], [15, 14.6], [17.6, 15.9], [21.2, 15.95], [24.8, 15.6], [27.6, 13.2]],
-        upT: [[14.6, 5.6], [16.6, 4.4], [19.6, 4.6], [22.6, 5.6], [25.4, 7], [27.6, 8.6]], upB: [[14.2, 8.4], [15.2, 10.6], [18, 12], [21.4, 12.4], [24.6, 11.4], [27.4, 9.8]],
-        sitT: [[14.6, 7.2], [16.6, 6], [19.6, 6], [22.6, 7], [25.4, 8.4], [27.6, 10]], sitB: [[14.2, 10.2], [15.2, 12.6], [17.8, 14.8], [21.2, 15.6], [24.6, 14.8], [27.4, 11.6]],
-        head: [[10.4, 2.6], [9.4, -1.6], [9.8, 0.2]], hip: [21.4, 8.6], shins: true, legs: 2 },
+        upT: [[14.6, 5.6], [17, 4.2], [19.8, 4.6], [22.6, 5.6], [25.4, 7], [27.6, 8.6]], upB: [[14.2, 8.4], [15.2, 10.6], [18, 12], [21.4, 12.4], [24.6, 11.4], [27.4, 9.8]],
+        sitT: [[14.6, 5.8], [17, 4.8], [19.8, 5.4], [22.6, 6.8], [25.4, 8.6], [27.6, 10.6]], sitB: [[14.2, 9.4], [15.2, 12], [17.8, 14.6], [21.2, 15.6], [24.6, 15], [27.4, 12.2]],
+        head: [[10.4, 2.6], [9.4, -1.6], [9.6, -1]], hip: [21.4, 8.6], shins: true, legs: 2, crest: -0.7 },
     // a koi: a fish's long deep-bellied body drawn in to a narrow root for its tail fin, no legs (legs 0). Standing it
     // hovers clear of the floor, swimming; lying, it rests on the bottom; sitting, it rises nose up
-    koi: { lieT: [[11.6, 9.8], [13.8, 8.8], [17.2, 8.6], [20.8, 9.4], [24.2, 10.8], [27.2, 12]], lieB: [[11.4, 15.2], [13.8, 15.8], [17.2, 15.7], [20.8, 15], [24.2, 13.8], [27.2, 13]],
-        upT: [[11.6, 6], [13.8, 4.8], [17.2, 4.6], [20.8, 5.6], [24.2, 7.2], [27.2, 8.6]], upB: [[11.4, 12.2], [13.8, 13], [17.2, 13], [20.8, 12], [24.2, 10.6], [27.2, 9.6]],
-        sitT: [[12.5, 6.3], [14.9, 5.8], [18.2, 6.3], [21.6, 7.9], [24.6, 9.9], [27.3, 11.7]], sitB: [[11.2, 11.8], [13.4, 12.7], [16.8, 13.3], [20.4, 13.3], [24, 12.9], [27.1, 12.7]],
-        head: [[2.7, 5.6], [2.7, 2.2], [3.6, 2.3]], legs: 0 }
+    koi: { lieT: [[11.6, 8.9], [13.8, 7.7], [17.2, 7.5], [20.8, 8.5], [24.2, 10.1], [27.2, 11.3]], lieB: [[11.4, 15.1], [13.8, 15.9], [17.2, 15.9], [20.8, 14.9], [24.2, 13.5], [27.2, 12.7]],
+        upT: [[11.6, 6], [13.8, 4.8], [17.2, 4.6], [20.8, 5.6], [24.2, 7.2], [27.2, 8.4]], upB: [[11.4, 12.2], [13.8, 13], [17.2, 13], [20.8, 12], [24.2, 10.6], [27.2, 9.8]],
+        sitT: [[12.6, 5.9], [15, 5.2], [18.4, 5.7], [21.7, 7.5], [24.7, 9.7], [27.4, 11.5]], sitB: [[11.1, 12], [13.3, 13.3], [16.6, 14], [20.3, 13.7], [24, 13.1], [27.1, 12.9]],
+        head: [[2.7, 5.1], [2.7, 2.2], [3.7, 0.8]], legs: 0 }
 };
 // which of its legs a plan's build shows (shapes legs: 2, the hind pair only; 0, none)
 const legShows = (P, i) => { const S = shapes[P.body.shape]; return !S || S.legs === undefined || S.legs === 2 && i % 2 === 1; };
@@ -1137,11 +1137,10 @@ const skulls = {
         rim: "M8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12", neck: [[10.8, 4.4], [8.6, 12.4]], bare: true },
     // a bird's (a firebird's): a small round head, the eagle's without its hackles, on a slim neck
     bird: { d: "M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9C11.8 5 12.2 6.6 12 8.2C11.8 9.8 10.8 11.4 9.2 12C7.8 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z",
-        rim: "M5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9", neck: [[11.2, 5.2], [8.2, 12.3]], bare: true },
-    // a koi's: a fish's blunt round head as deep as its body, the mouth at the front of it, the gill cover's edge where
-    // it runs on into the body
-    koi: { d: "M1.2 8C1.2 6 3 4.3 5.8 3.9C7.8 3.7 9.6 3.8 10.9 4.3L11.4 7.8L10.9 11.6C8.6 12.3 5.6 12.3 3.7 11.3C2.2 10.6 1.2 9.5 1.2 8Z",
-        rim: "M3.7 11.3C2.2 10.6 1.2 9.5 1.2 8C1.2 6 3 4.3 5.8 3.9", neck: [[10.9, 4.3], [10.9, 11.6]], bare: true }
+        rim: "M9.2 12C7.8 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9C11.3 4.4 11.6 4.9 11.8 5.5", neck: [[11.2, 5.2], [8.2, 12.3]], bare: true },
+    // a koi's: no head piece of its own, the body runs on round its blunt snout (its neck: the top and the foot of
+    // the snout, which the trunk's outline closes round), its face drawn on the front of the body
+    koi: { d: "M0 0", rim: "M0 0", neck: [[3, 5.8], [2.6, 10.4]], bare: true }
 };
 // where the trunk's outline meets the head, in the head's own points: the cat's neck, from the nape to the throat; a
 // build with its own trunk has none, its back rises on from the crown between the ears and its belly from under the chin
@@ -1425,7 +1424,7 @@ Object.assign(tailA, { down: [42, 64, 80, 92, 104], sickle: [-56, -94, -128, -15
 tailA.hook = [34, 66, 84, 52, -8];
 // train: a firebird's long tail feathers, trailing back and a little down; swim: a fish's, straight back off its body.
 // Both lie so however the body lies or sits (tailP)
-Object.assign(tailA, { train: [12, 18, 24, 30, 36], swim: [0, 0, 2, 4, 4] });
+Object.assign(tailA, { train: [6, 12, 20, 30, 42], swim: [0, 0, 2, 4, 4] });
 // wrap: a hung tail (hook, down) sitting: down off the rump to the floor, forward round the feet, the end turned up;
 // not a hoofed beast's hair tail (a unicorn's), which hangs behind the rump and lies on the floor behind
 tailA.wrap = [96, 150, 178, 188, 214];
@@ -1447,7 +1446,8 @@ function tailP(c, kind, up, swing, flick, room) {
             // lying, a brush (a griffin's, a kirin's) lies out behind along the floor as it does sitting, not round the front
             const low = kind === "bob" ? tailA.bobLie[i] : mix(mix(mix((kind === "cat" && T.brush ? tailA.sit : tailA.lie)[i], tailA.ring[i], c.ring || 0), w ? tailA.wrap[i] : tailA.sit[i], c.sit), tailA.hang[i], c.sh);
             let a = (kind === "curl" ? tailA.curl[i] : mix(low, mix(own[i], tailA.wrap[i], w), up)) + swing * (0.4 + 0.3 * i) // a swing runs down it, so it bends rather than turning stiff on its root
-                + (i > 2 ? flick * (1 - up) * (c.sit > 0.5 ? -1 : 1) * (i - 2) : 0); // the tip lifts from where it lies
+                + (i > 2 ? flick * (1 - up) * (c.sit > 0.5 ? -1 : 1) * (i - 2) : 0) // the tip lifts from where it lies
+                + (kind === "cat" && T.carry === "train" ? 6 * i * c.sit : 0); // a roosting firebird's tail feathers held lower
             if (q) // standing, hung down and forward; sitting, raised up behind the back
                 a = mix(a, mix(tailA.fold[i], tailA.cat[i], c.sit), q);
             const s = bone[kind] * T.len * (kind === "cat" ? 1 + 0.65 * (c.ring || 0) : 1) // curled, it reaches round the front to its nose
