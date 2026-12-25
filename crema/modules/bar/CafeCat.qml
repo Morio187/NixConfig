@@ -953,7 +953,7 @@ Item {
                 anchors.fill: parent
                 readonly property var at: M.along(root.trunk.t, 0.45)
                 transform: [
-                    Rotation { origin.x: 17; origin.y: 7.5; angle: root.wing + (root.lk.marks.back.some(m => m.fold) ? 15 : -30) * root.sit * (1 - root.stand) }, // a bird's folded wing lies down along the sloped back
+                    Rotation { origin.x: 17; origin.y: 7.5; angle: root.wing + (root.lk.marks.back.some(m => m.fold) ? 38 : -30) * root.sit * (1 - root.stand) }, // a bird's folded wing lies down along the sloped back
                     Translate { x: withers.at[0] - 17; y: withers.at[1] - 6.6 }
                 ]
                 Repeater {

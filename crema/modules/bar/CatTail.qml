@@ -29,9 +29,18 @@ Shape {
         fillRule: ShapePath.WindingFill
         PathSvg { path: tl.d.fin && !tl.front ? tl.d.fin : "M0 0" }
     }
+    ShapePath { // a pale brush's edge round it, locks and all, laid under them: one line, not broken where a lock stands out
+        id: rim
+        readonly property bool on: tl.fluff && !tl.front && !tl.outline && tl.cat.edge.a > 0
+        strokeColor: on ? tl.cat.edge : "transparent"
+        strokeWidth: on ? 0.5 : -1
+        fillColor: "transparent"
+        joinStyle: ShapePath.RoundJoin
+        PathSvg { path: rim.on ? tl.d.edge + tl.d.locks : "M0 0" }
+    }
     ShapePath { // a fan's tails each outlined, warmed by their tips' colour, to tell them apart
         strokeColor: tl.front ? tl.cat.shade : tl.outline ? Qt.tint(tl.cat.shade, Qt.rgba(tl.tipC.r, tl.tipC.g, tl.tipC.b, 0.35)) : tl.cat.edge // told apart from the belly behind it; a pale one from the ground
-        strokeWidth: tl.front ? 0.3 : tl.outline ? 0.22 : tl.cat.edge.a > 0 ? 0.35 : -1
+        strokeWidth: tl.front ? 0.3 : tl.outline ? 0.22 : tl.cat.edge.a > 0 && !tl.fluff ? 0.35 : -1
         fillColor: tl.coat
         fillRule: ShapePath.WindingFill
         PathSvg { path: tl.front ? tl.d.front : tl.fluff ? tl.d.edge : tl.d.d }

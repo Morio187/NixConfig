@@ -423,7 +423,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 translate((at[0] - 17).toFloat(), (at[1] - 6.6).toFloat()) {
                     val back = fr.marks.optJSONArray("back")
                     val fold = (0 until (back?.length() ?: 0)).any { back!!.optJSONObject(it)?.has("fold") == true } // a bird's folded wing lies down along the sloped back
-                    rotate((r["wing"] + (if (fold) 15 else -30) * sit * (1 - stand)).toFloat(), pivot = Offset(17f, 7.5f)) { marks(back, ga) }
+                    rotate((r["wing"] + (if (fold) 38 else -30) * sit * (1 - stand)).toFloat(), pivot = Offset(17f, 7.5f)) { marks(back, ga) }
                 }
                 // the trunk with the neck, the skin's marks laid on it, and the near legs, breathing
                 scale(1f, 1 + 0.035f * breath, pivot = Offset(27f, c.floor.toFloat())) {
@@ -499,10 +499,11 @@ private fun DrawScope.drawTail(fr: CatFrame, line: List<DoubleArray>, t: JSONObj
         fill(d.fin, coat.copy(alpha = coat.alpha * 0.55f), a)
         stroke(d.fin, fr.shade.copy(alpha = fr.shade.alpha * 0.6f), 0.2f, a)
     }
+    if (brush && !outline) { stroke(d.edge, fr.edge, 0.5f, a); stroke(d.locks, fr.edge, 0.5f, a) } // a pale brush's edge under its locks: one line, not broken where a lock stands out
     fill(if (front) d.front else if (brush) d.edge else d.d, coat, a)
     if (front) stroke(d.front, fr.shade, 0.3f, a) // told apart from the belly behind it
     else if (outline) stroke(d.edge, tint(fr.shade, (color(t.optString("tip")) ?: Color.Transparent).copy(alpha = 0.35f)), 0.22f, a) // warmed by the tip's colour
-    else stroke(if (brush) d.edge else d.d, fr.edge, 0.35f, a) // a pale one from the ground
+    else if (!brush) stroke(d.d, fr.edge, 0.35f, a) // a pale one from the ground
     if (brush) {
         fill(d.locks, coat, a)
         fill(d.shade, fr.shade, a * (if (outline) 0.3f else 0.4f))

@@ -529,7 +529,7 @@ legend.forEach(([n, s, w]) => add("legendary", n, s, w));
 // mythic
 const WING = "M16 7.2C15 4.6 16.6 2 20 1.2C19.6 2.4 20.2 3 21.4 3C21 3.8 21.4 4.6 22.6 4.8C21.4 5.8 20 6.8 18.6 7.6Z";
 // a bird's wing folded at its side, held a little up: from the shoulder its arm rises to the wrist under rounded coverts (c),
-// a row of secondaries (s) hangs from it to the back, and the long primaries (p) run from the wrist back over the rump, each
+// a row of secondaries (s) hangs from it to the back, and the long primaries (p) run from the wrist back to the rump, closed together, each
 // feather its own leaf edged in line, as are the coverts, so it reads on a pale coat and a pale ground (fold: it stays
 // along the back sitting, not tilted up, CafeCat). A dragon's: a membrane
 // (c) on an arm and three long finger bones (line) to the scalloped trailing edge, a claw at the wrist
@@ -538,7 +538,7 @@ const leaf = (x0, y0, x1, y1, w) => {
     return `M${x0} ${y0}Q${f((x0 + x1) / 2 + nx)} ${f((y0 + y1) / 2 + ny)} ${x1} ${y1}Q${f((x0 + x1) / 2 - nx)} ${f((y0 + y1) / 2 - ny)} ${x0} ${y0}Z`;
 };
 const birdWing = (c, s, p, line) => [
-    { f: p, s: line, w: 0.18, fold: 1, d: [[19.6, 5.6, 28.8, 5.8], [19, 5.1, 28.6, 4.6], [18.4, 4.6, 27.9, 3.5], [17.8, 4.2, 26.8, 2.6]].map(([x0, y0, x, y]) => leaf(x0, y0, x, y, 0.7)).join("") },
+    { f: p, s: line, w: 0.18, fold: 1, d: [[19.6, 5.6, 26.8, 5.9], [19, 5.1, 26.6, 5.2], [18.4, 4.6, 26.2, 4.5], [17.8, 4.2, 25.6, 3.8]].map(([x0, y0, x, y]) => leaf(x0, y0, x, y, 0.85)).join("") },
     { f: s, s: line, w: 0.18, d: [[21, 5.6, 25, 6.9], [19.4, 5.6, 23.3, 7.3], [17.8, 5.7, 21.5, 7.6], [16.2, 5.8, 19.7, 7.8], [14.6, 6, 17.9, 8]].map(([x0, y0, x, y]) => leaf(x0, y0, x, y, 0.95)).join("") },
     { f: c, s: line, w: 0.22, d: "M12.6 8.4C12.2 5.9 13.6 4 16.2 3.7C18.6 3.4 21.2 3.8 23.4 5C21.4 5.9 19.4 6.4 17.2 6.9C15.6 7.3 14 7.9 12.6 8.4Z" },
     { s: line, w: 0.25, d: "M14 6.4Q15 6.9 16 6.4Q17 6.8 18 6.3Q19 6.6 20.2 6M14.8 5Q15.8 5.4 16.8 4.9Q17.8 5.2 19 4.8" }];
