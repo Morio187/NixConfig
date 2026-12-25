@@ -678,8 +678,9 @@ Item {
         visible: kind !== "" && opacity > 0
     }
 
-    // how far its face is turned from you toward where it goes (M.yawD): further on its feet, back toward you as it looks round
-    readonly property real yaw: Math.max(-12, Math.min(30, 10 + 10 * Math.max(stand, sit) - 14 * look))
+    // how far its face is turned from you toward where it goes (M.yawD): further on its feet, back toward you as it looks round;
+    // a snout already turns a face, so a long one turns less on top (else its features crowd forward, one cheek left huge)
+    readonly property real yaw: Math.max(-12, Math.min(30, 10 + 10 * Math.max(stand, sit) - 14 * look)) * (1 - 0.6 * plan.head.muzzle)
     readonly property string tailKind: lk.tail.n > 1 ? "fan" : lk.tail.k
     // what kind of animal it is drawn as (CatMoves.js planOf; Skins.js plans): the house cat unless the look says
     readonly property var plan: M.planOf(lk.plan)

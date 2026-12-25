@@ -375,8 +375,9 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
     val h = CatGeometry.headAt(c)
     val fr = CatFrame(r, lk, c, legs, doubleArrayOf(h[0] + r["hx"], h[1] + r["hy"] - 0.22 * breath), (lk.optJSONObject("fx")?.optDouble("alpha", 1.0) ?: 1.0).toFloat())
     val ga = fr.ga
-    // how far its face is turned from you toward where it goes: further on its feet, back toward you as it looks round
-    val yaw = max(-12.0, min(30.0, 10 + 10 * max(stand, sit) - 14 * r["look"]))
+    // how far its face is turned from you toward where it goes: further on its feet, back toward you as it looks round;
+    // a snout already turns a face, so a long one turns less on top (else its features crowd forward, one cheek left huge)
+    val yaw = max(-12.0, min(30.0, 10 + 10 * max(stand, sit) - 14 * r["look"])) * (1 - 0.6 * plan.muzzle)
     // trotting, it is off the floor for a moment between each diagonal pair's beats
     // a plan's own gait (a rabbit's hop, a bear's amble) lifts it its own way instead
     val hop = CatGeometry.gaitLift(plan, phase, gait).takeIf { it != 0.0 }
