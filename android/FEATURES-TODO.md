@@ -96,7 +96,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] Currency conversions (rates need the network: ask the user first)
 - [ ] Settings by name, web, files, wallpapers, windows' equivalent: recent apps by use (P)
 - [ ] Translator, dictation, photo search, clipboard (only what Android lets a launcher read), emoji
-- [ ] House blends (the shelf above the list) and pastry case (sort by kind): built, not yet tested on the emulator
+- [x] House blends (the shelf above the list) and pastry case (sort by kind): built, `DrawerSortTest`
 - [ ] Taste spoon (needs the files search first, section 4)
 - [x] Past tickets: "history" in the search opens Android's own notification history: tested on the emulator, not yet on the Pixel
 - [ ] Ask the barista, only through a service the user has chosen
@@ -104,10 +104,10 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 ## 7. crema: cat and its place
 - [ ] The cat on the dock walking the whole width, jumping between icons, reacting to touches, music, notifications, charging, weather, time and season (built: the whole width, touches, time and season; music, weather and day/night into its idle draw, `CatMomentsTest`, `CatContextTest`; a new notification's dot makes it bat, not tested on screen. Not built: jumping between icons and moves at a bar spot (`at` is empty on the phone, so the battery worry stays off though `flat` is passed); cold and hot need a temperature in `Sky` (Glance.kt))
 - [ ] Moves that need the bar, adapted to the phone; second cat, visitors, window walk
-- [ ] Toys to tap and fling (seven on the floor, the rest in the basket); tap the basket to put them away (built: in ToyArt.js's full drawings with each toy's own move after a knock, none under Less motion; the room's lamp, post and basket drawn from ToyArt.js too; `CatToysTest` not yet run on a device. Not built: ToyArt.js's fling arcs (`flight`), the lamp's tug, the post's pompom, the basket's hop)
-- [ ] Bar furniture beside the dock cat, as on the bar (built: the pieces out on the laptop, `club.json:shelf`, drawn left of the dock cat as far as the screen has room, and their tricks in its idle draw, `DockToysTest`, `ToyArtTest`, not yet run on a device. The laptop's bar doesn't knock or fling them either)
+- [ ] Toys to tap and fling (seven on the floor, the rest in the basket); tap the basket to put them away (built: in ToyArt.js's full drawings with each toy's own move after a knock, none under Less motion; the room's lamp, post and basket drawn from ToyArt.js too; `CatToysTest`. Not built: ToyArt.js's fling arcs (`flight`), the lamp's tug, the post's pompom, the basket's hop)
+- [x] Bar furniture beside the dock cat, as on the bar (built: the pieces out on the laptop, `club.json:shelf`, drawn left of the dock cat as far as the screen has room, and their tricks in its idle draw, `DockToysTest`, `ToyArtTest`. The laptop's bar doesn't knock or fling them either)
 - [ ] Furniture, gifts, leaves and drops in the cat's place
-- [ ] The cat's place counts for the club (visits, weather, toys, flings, the dot, treats; not the rainbow: the phone draws none). Built, `CatToysTest` not yet run on a device
+- [x] The cat's place counts for the club (visits, weather, toys, flings, the dot, treats; not the rainbow: the phone draws none). Built, `CatToysTest`
 - [ ] The dock cat's doings count for the club
 - [ ] Moon, holidays and birthday events; the cat as a live wallpaper (built: the day's garland, birthday included, strung behind the dock cat, `DockGarlandTest`, and over its place's window, `GarlandTest`)
 
@@ -136,8 +136,8 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Every look's own drawer, folders, menus, sheets, page markers, cursor and haptics
 - [x] Look selector with search, favourites, random look
 - [x] Look by time of day: one for the light theme, one for the dark (DayLook.kt, DayLookTest; Home settings → Another look at night)
-- [ ] Steam by the Playing line and the holiday garland in the cat's window: built, not yet tested on the emulator (no pour or drain on the phone: the user, 2026-12-23)
-- [ ] Drips
+- [ ] Steam by the Playing line and the holiday garland in the cat's window: built; the garland has `GarlandTest`, the steam has no test yet (no pour or drain on the phone: the user, 2026-12-23)
+- [ ] Drips: they belong to the laptop's espresso machine, which the phone doesn't have
 - [x] Sounds: the cat, the club, panels and pages, one volume and a switch each; silent mode and Do not disturb respected (Sounds.kt, SoundsTest). The laptop's USB, lock and shot sounds are the phone's own
 - [x] "Less motion" switch (Calm.kt, CalmTest)
 - [x] Screensaver (DreamService) with the café (seen on the emulator upright and sideways in the house look, the widest fonts, a script and wide capitals)

@@ -4,7 +4,7 @@
 // usage: node bodyplan-test.js [geometry.json] (default: the phone's fixtures)
 const fs = require("fs"), assert = require("assert");
 const src = f => fs.readFileSync(__dirname + "/../../modules/bar/" + f, "utf8").replace(".pragma library", "");
-const M = new Function(src("CatMoves.js") + ";return {CAT,shapes,planOf,trunk,trunkD,headAt,pouchD,bandD,legJ,legD,toesD,raisedJ,scratchJ,tailP,fanP,tailD,snoutD,slantD,slantEyes,planEyes,eyeLayers,skull,muzzle,noses,legMarkD,markD,footfall,gaitLift,spinesD,earD,pieces,eyesOn,skulls,skullOf,pawD}")();
+const M = new Function(src("CatMoves.js") + ";return {CAT,shapes,planOf,trunk,trunkD,headAt,pouchD,bandD,legJ,legD,toesD,raisedJ,scratchJ,tailP,fanP,tailD,snoutD,slantD,slantEyes,planEyes,eyeLayers,skull,muzzle,noses,legMarkD,markD,footfall,gaitLift,spinesD,earD,pieces,eyesOn,skulls,skullOf,pawD,legShows,fanP}")();
 const S = new Function(src("Skins.js") + ";return {look,list}")();
 const fx = JSON.parse(fs.readFileSync(process.argv[2] || __dirname + "/../../../android/app/src/test/resources/geometry.json", "utf8"));
 const eq = (a, b, why) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b), why);
@@ -156,7 +156,7 @@ function rimFit(lk) {
     const P = M.planOf(lk.plan), out = {}, z = P.size, room = 16 + 14.3 / z - 0.62 * lk.tail.w;
     for (const k in poses) {
         const a = poses[k], c = M.trunk(...a.slice(0, 9), lk.plan), h = M.headAt(c), pts = c.t.concat(c.b), up = a[9];
-        const tails = lk.tail.n > 1 ? [...Array(lk.tail.n).keys()].map(i => M.fanP(c, i, lk.tail.n, up, 0, 0, 0, 0)) : /stub|none/.test(lk.tail.k) ? [] : [M.tailP(c, lk.tail.k, up, 0, 0, room)];
+        const tails = lk.tail.n > 1 ? [...Array(lk.tail.n).keys()].map(i => M.fanP(c, i, lk.tail.n, up, 0, 0, 0, 0, 0, room)) : /stub|none/.test(lk.tail.k) ? [] : [M.tailP(c, lk.tail.k, up, 0, 0, room)];
         const r = lk.tail.w * 0.6;
         for (const t of tails) for (const q of t) pts.push([q[0] + r, q[1] - r]);
         const ears = [lk.ear.L, lk.ear.R].flatMap(d => M.pieces(M.earD(d)).flatMap(s => s.p)).map(p => { const o = p[0] < 6.5 ? [4.2, 4.4] : [9, 4.2]; return [o[0] + (p[0] - o[0]) * P.ear.scale, o[1] + (p[1] - o[1]) * P.ear.scale]; });
@@ -259,6 +259,40 @@ for (const s of S.list) {
     const gP = M.planOf(S.look("griffin").plan), gc = at("griffin", 1, 0);
     assert(gP.head.skull === "eagle" && gP.body.shape === "" && M.legD(gc, 2, M.legJ(gc, 2, still, 0, 0)).paw === M.pawD(M.legJ(gc, 2, still, 0, 0)[3], 0, 1, "talon")
         && M.legD(gc, 3, M.legJ(gc, 3, still, 0, 0)).paw === M.pawD(M.legJ(gc, 3, still, 0, 0)[3], 0, 1, "paw"), "the griffin's talons in front, paws behind");
+    // a phoenix: a bird upright on its two hind legs, its feet on the floor standing and tucked under its belly roosting;
+    // its three tail feathers trail out behind, off the rump however it lies
+    const phP = M.planOf(S.look("phoenix").plan), ph = at("phoenix", 1, 0), phs = at("phoenix", 0, 1);
+    assert([0, 1, 2, 3].map(i => M.legShows(phP, i)).join() === "false,true,false,true" && M.legShows(M.CAT, 0), "the phoenix stands on two legs, the cat on four");
+    for (const i of [1, 3])
+        assert(Math.abs(M.legJ(ph, i, still, 0, 0)[3][1] + 0.75 - ph.floor) < 0.01 && M.legJ(phs, i, still, 0, 0)[3][1] < phs.floor && M.legJ(phs, i, still, 0, 0)[3][0] > phs.b[1][0], "the phoenix's foot on the floor, under its belly roosting (" + i + ")");
+    for (const c of [ph, phs, at("phoenix", 0, 0)])
+        for (let k = 0; k < 3; k++) {
+            const f = M.fanP(c, k, 3, 0, 0, 0, 0, 0);
+            assert(f[0][0] < c.t[5][0] && f[5][0] > c.t[5][0] + 6 && f[5][1] > f[0][1], "the phoenix's tail feathers trail back and down from its rump");
+        }
+    // a koi: no legs, its forked fin on a short tail straight out from the root of its tail, however it lies
+    const koP = M.planOf(S.look("lunar-koi-spirit").plan);
+    assert([0, 1, 2, 3].every(i => !M.legShows(koP, i)) && koP.head.eyes === 1, "the koi has no legs, one eye");
+    for (const [st, si] of [[0, 0], [1, 0], [0, 1]]) {
+        const c = at("lunar-koi-spirit", st, si), p = M.tailP(c, "cat", 0.3, 0, 0);
+        assert(p[0][1] > c.t[5][1] && p[0][1] < c.b[5][1] + 0.8 && Math.abs(p[5][1] - p[0][1]) < 1.5 && p[5][0] > p[0][0] + 1, "the koi's tail runs straight back from its body (" + st + " " + si + ")");
+    }
+    // a wyrm: a serpent's trunk, low and thin and humped off the floor in its middle, a dragon's head in profile with
+    // no ears, and standing, its tail out behind in a hump and down again; sitting, it lies along the floor
+    const wP = M.planOf(S.look("comet-wyrm").plan), wy = at("comet-wyrm", 1, 0), wys = at("comet-wyrm", 0, 1), wt = M.tailP(wy, "cat", 1, 0, 0);
+    assert(wP.body.shape === "serpent" && wP.head.skull === "wyrm" && wP.head.eyes === 1 && S.look("comet-wyrm").ear.L === "M0 0", "the wyrm: a serpent's trunk, a dragon's head in profile, no ears");
+    assert(Math.max(...[1, 2, 3, 4].map(i => deep(wy, i))) < 0.8 * deep(cat, 2) && wy.b[3][1] < wy.b[2][1] - 1 && wy.b[3][1] < wy.b[4][1] - 1, "the wyrm's thin trunk humped off the floor between its legs");
+    assert(Math.abs(wt[0][1] - (wy.t[5][1] + wy.b[5][1]) / 2) < 0.01 && Math.abs(wy.b[5][1] - wy.t[5][1] - 1.2 * S.look("comet-wyrm").tail.w) < 0.05, "the wyrm's rump as thick as its tail's root, the tail out of its middle");
+    // walking, its hump runs back along it (the stand stays as it was) and its front feet stay under its chest
+    const walkW = ph => M.trunk(1, 0, 0, 0, 0, 1, 1, 0, 0, S.look("comet-wyrm").plan, ph, 1);
+    assert(JSON.stringify(M.trunk(1, 0, 0, 0, 0, 1, 1, 0, 0, S.look("comet-wyrm").plan, 2, 0).t) === JSON.stringify(wy.t) && Math.abs(walkW(0).t[3][1] - walkW(2).t[3][1]) > 1, "the wyrm's hump moves as it walks");
+    for (let ph = 0; ph < 6.28; ph += 0.2)
+        for (const i of [0, 2]) {
+            const c = walkW(ph), j = M.legJ(c, i, { phase: ph, gait: 1, gaitLen: 7, stride: 0, gallop: false, dir: 1, amp: 1 }, 0, 0);
+            assert(j[3][0] > c.b[1][0] - 1 && j[3][1] < c.floor, "the wyrm's front foot under its chest " + i + " " + ph.toFixed(1));
+        }
+    assert(Math.min(...wt.map(p => p[1])) < wt[0][1] - 1.5 && wt[5][1] > Math.min(...wt.map(p => p[1])) + 1.5 && wt[5][0] > wt[0][0] + 9, "standing, the wyrm's tail runs out behind in a hump");
+    assert(Math.max(...M.tailP(wys, "cat", 0.9, 0, 0).slice(2).map(p => p[1])) > wys.floor - 1.6, "sitting, the wyrm's tail lies along the floor");
 }
 console.log("body plan: the cat's plan draws as before (" + fx.trunk.length + " poses, " + fx.legs.length + " legs, " + fx.tails.length + " tails), " + planned + " looks have a plan, " + rimmed + " fit the bar");
 // a head in profile (head.eyes 1: the unicorn, the kirin, the griffin): every eye state draws the near eye alone, never

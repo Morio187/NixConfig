@@ -371,10 +371,12 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
     val stand = r["stand"].toDouble(); val sit = r["sit"].toDouble()
     // what kind of animal it is drawn as (CatGeometry.Plan, from the look's plan): the house cat unless the look says
     val plan = CatGeometry.Plan.of(lk.optJSONObject("plan"))
-    val c = CatGeometry.trunk(stand, sit, r["bow"].toDouble(), r["arch"].toDouble(), r["crouch"].toDouble(), r["sx"].toDouble(), r["sy"].toDouble(), r["ring"].toDouble(), r["side"].toDouble(), plan)
     val face = r["face"]; val rot = r["rot"]
     val gaitLen = max(1f, r["gaitLen"]).toDouble(); val gait = r["gait"].toDouble()
     val phase = -r["bx"].toDouble() * face * PI / (gaitLen * CatGeometry.stepK(plan)) // the feet step by the distance covered (at the plan's size, on its legs), so the paws stay planted
+    val waves = CatGeometry.waves(plan) // a wyrm's walking hump: only then does the trunk follow the stride
+    val c = CatGeometry.trunk(stand, sit, r["bow"].toDouble(), r["arch"].toDouble(), r["crouch"].toDouble(), r["sx"].toDouble(), r["sy"].toDouble(), r["ring"].toDouble(), r["side"].toDouble(), plan,
+        if (waves) phase else 0.0, if (waves) gait else 0.0)
     val w = CatGeometry.Gait(phase, gait, gaitLen, r["stride"].toDouble(), r.gallop, r.strideDir, r.strideAmp.toDouble())
     val legs = (0..3).map { CatGeometry.legJ(c, it, w, r["feet"].toDouble(), (if (it != 0) r["fb"] else r["fa"]).toDouble()) }
     val h = CatGeometry.headAt(c)
@@ -426,7 +428,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 translate((at[0] - 17).toFloat(), (at[1] - 6.6).toFloat()) {
                     val back = fr.marks.optJSONArray("back")
                     val fold = (0 until (back?.length() ?: 0)).any { back!!.optJSONObject(it)?.has("fold") == true } // a bird's folded wing lies down along the sloped back
-                    rotate((r["wing"] + (if (fold) 38 else -30) * sit * (1 - stand)).toFloat(), pivot = Offset(17f, 7.5f)) { marks(back, ga) }
+                    rotate((r["wing"] + (if (CatGeometry.legShows(plan, 0)) (if (fold) 38 else -30) * sit * (1 - stand) else 0.0)).toFloat(), pivot = Offset(17f, 7.5f)) { marks(back, ga) } // on a two-legged build (a firebird's) it lies as drawn however it sits
                 }
                 // the trunk with the neck, the skin's marks laid on it, and the near legs, breathing
                 scale(1f, 1 + 0.035f * breath, pivot = Offset(27f, c.floor.toFloat())) {
@@ -434,6 +436,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                     val trunkD = CatGeometry.trunkD(c, fr.onHead(neck[0][0], neck[0][1]), fr.onHead(neck[1][0], neck[1][1]))
                     fill(trunkD, fr.fur, ga)
                     stroke(trunkD, fr.edge, 0.35f, ga)
+                    if (plan.carry == "serpent") fill(CatGeometry.seamD(c), fr.fur, ga) // a wyrm's tail runs on out of its rump with no seam
                     if (fr.edge != null && tailKind(tail) == "stub") { // an edged stub runs on into the rump: only its outer side edged, no ring
                         val w = tail.optDouble("w", 2.6); val p = CatGeometry.stubAt(c)
                         fill(CatGeometry.ell(p[0], p[1], 0.4 + w * 0.45, 0.4 + w * 0.45), color(tail.optString("c")) ?: fr.shade, ga)
@@ -455,7 +458,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 }
                 drawLeg(fr, 3, lower = true)
                 // the tail where it lies round the front
-                val low = if (c.plan.carry == "plume" || c.plan.carry == "flat" || c.plan.flipper != 0.0 || c.plan.fin != 0.0) 0f else ((1 - max(r["tailUp"].toDouble(), c.sh)) * (1 - sit) + (if (CatGeometry.wraps(c.plan)) sit else 0.0)).toFloat() // a hung tail sitting, round the feet
+                val low = if (c.plan.carry == "plume" || c.plan.carry == "flat" || c.plan.carry == "serpent" || c.plan.flipper != 0.0 || c.plan.fin != 0.0) 0f else ((1 - max(r["tailUp"].toDouble(), c.sh)) * (1 - sit) + (if (CatGeometry.wraps(c.plan)) sit else 0.0)).toFloat() // a hung tail sitting, round the feet
                 if (tailKind(tail) == "cat" && low > 0.01f)
                     drawTail(fr, CatGeometry.tailP(c, "cat", r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble()), tail, ga * low, front = true)
                 drawLeg(fr, 2, lower = true, o = (1 - r["pawO"]) * max(r["feetO"], max(c.sf, sit).toFloat()))
@@ -547,7 +550,7 @@ private fun DrawScope.bodyMarks(fr: CatFrame, a: JSONArray?, under: Boolean) {
 // CatLeg.qml: i 0 far front, 1 far hind, 2 near front, 3 near hind; the upper leg on the flank, or (lower) from the elbow or
 // knee down to the paw; raised: the front paw it lifts to swipe, lick and wash
 private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, raised: Boolean = false, o: Float = 1f) {
-    if (o <= 0f || i != 2 && fr.c.plan.foot == "flipper" || i == 1 && CatGeometry.shins(fr.c.plan) && !CatGeometry.hoofed(fr.c.plan)) return // a seal's hind flippers are its tail's, its far fore flipper behind it; a build whose legs show hides its far hind one behind the near (a hoofed one shows all four)
+    if (o <= 0f || i != 2 && fr.c.plan.foot == "flipper" || i == 1 && CatGeometry.shins(fr.c.plan) && !CatGeometry.hoofed(fr.c.plan) && !CatGeometry.bipedal(fr.c.plan) || !CatGeometry.legShows(fr.c.plan, i)) return // a seal's hind flippers are its tail's, its far fore flipper behind it; a build whose legs show hides its far hind one behind the near (a hoofed one shows all four, a bird both of its two); a fish has none
     val r = fr.r; val c = fr.c
     val far = i < 2
     val j = if (raised) CatGeometry.raisedJ(c, r["paw"].toDouble(), r["pawX"].toDouble(), r["pawY"].toDouble(), r["reach"].toDouble())
