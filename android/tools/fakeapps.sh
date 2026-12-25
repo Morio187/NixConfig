@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # About 80 empty launcher apps for the emulator, so the drawer runs several screens long like a real phone's (~100 apps):
 # the fast scroller's rows and proof need a list that scrolls. Each is a manifest only (no code: its activity is the
-# framework's own), with an invented two-word name; Tiber Arcade declares itself a game (the drawer's category search). Built once into build/fakeapps, installed when missing.
+# framework's own), with an invented two-word name; Tiber Arcade declares itself a game (the drawer's category search), Juniper Observatory is long enough for two lines (BadgesTest). Built once into build/fakeapps, installed when missing.
 # Usage (inside `nix develop path:android`, emulator up): tools/fakeapps.sh [install|uninstall]
 set -e
 A="adb -s emulator-5580"
@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 BT=$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | tail -1); [ -n "$BT" ] || BT=$(ls -d "$(dirname "$(dirname "$(readlink -f "$(command -v adb)")")")"/libexec/android-sdk/build-tools/* | tail -1)
 SDK=$(dirname "$(dirname "$BT")"); JAR=$(ls "$SDK"/platforms/*/android.jar | tail -1)
 OUT=build/fakeapps; mkdir -p "$OUT"
-NAMES="Acorn Notes,Amber Tide,Atlas Ledger,Aurora Maps,Basil Recipes,Beacon Mail,Birch Reader,Bramble Tasks,Canyon Weather,Cedar Budget,Comet Chat,Copper Radio,Dahlia Journal,Delta Transit,Dune Photos,Ember Fitness,Echo Podcasts,Elm Wallet,Fable Books,Fern Garden,Fjord Tickets,Garnet Scan,Glade Sleep,Granite Docs,Harbor Bank,Hazel Clock,Heron Translate,Indigo Draw,Iris Calendar,Ivy Lists,Jade Market,Jasper Code,Juniper Shop,Kestrel Flights,Kiln Studio,Koi Meditate,Lagoon Swim,Larch Files,Lumen Camera,Maple Music,Marble Chess,Meadow Habits,Mosaic Art,Nectar Food,Nimbus Cloud,Nova Stars,Oak Library,Onyx Vault,Orchid Health,Pebble Steps,Pine Hikes,Prism Edit,Quail Quiz,Quartz Timer,Quill Write,Raven News,Reed Courses,Ripple Pay,Saffron Cook,Sequoia Trails,Sparrow Notes,Spruce Rent,Tamarind Trips,Thistle Learn,Tundra Ski,Umber Paint,Upland Farm,Vale Movies,Velvet Sounds,Vine Social,Willow Diary,Wren Birds,Wharf Ferry,Xenon Lab,Yarrow Herbs,Yew Archive,Zephyr Kites,Zinnia Florist,Tiber Arcade"
+NAMES="Acorn Notes,Amber Tide,Atlas Ledger,Aurora Maps,Basil Recipes,Beacon Mail,Birch Reader,Bramble Tasks,Canyon Weather,Cedar Budget,Comet Chat,Copper Radio,Dahlia Journal,Delta Transit,Dune Photos,Ember Fitness,Echo Podcasts,Elm Wallet,Fable Books,Fern Garden,Fjord Tickets,Garnet Scan,Glade Sleep,Granite Docs,Harbor Bank,Hazel Clock,Heron Translate,Indigo Draw,Iris Calendar,Ivy Lists,Jade Market,Jasper Code,Juniper Shop,Kestrel Flights,Kiln Studio,Koi Meditate,Lagoon Swim,Larch Files,Lumen Camera,Maple Music,Marble Chess,Meadow Habits,Mosaic Art,Nectar Food,Nimbus Cloud,Nova Stars,Oak Library,Onyx Vault,Orchid Health,Pebble Steps,Pine Hikes,Prism Edit,Quail Quiz,Quartz Timer,Quill Write,Raven News,Reed Courses,Ripple Pay,Saffron Cook,Sequoia Trails,Sparrow Notes,Spruce Rent,Tamarind Trips,Thistle Learn,Tundra Ski,Umber Paint,Upland Farm,Vale Movies,Velvet Sounds,Vine Social,Willow Diary,Wren Birds,Wharf Ferry,Xenon Lab,Yarrow Herbs,Yew Archive,Zephyr Kites,Zinnia Florist,Tiber Arcade,Juniper Observatory"
 case "${1:-install}" in
 uninstall) for p in $($A shell pm list packages dev.crema.fake | sed 's/package://' | tr -d '\r'); do $A uninstall "$p" >/dev/null; done; exit ;;
 esac
