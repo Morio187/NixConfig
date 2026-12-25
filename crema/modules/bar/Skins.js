@@ -1732,7 +1732,10 @@ function look(id, shiny) {
     const inner = s.inner ?? (dk ? mix(fur, "#c89890", 0.5) : L > 0.82 ? "#f2c6c0" : mix(lighter(fur, 0.46), "#f0a8a0", 0.2)); // pads and inner ears a little pink, as the house cat's
     const dark = s.dark ?? "#3a271a";
     const e = ears[s.ear ?? "cat"];
-    const t = s.tail ?? {};
+    const t = s.tail ?? {}, plan = planFor(s);
+    // a head with cheek pouches (a hamster's) is low and round: what stands up behind it (a vampire's cape collar) stands
+    // half as high, so its points read as a collar, not horns
+    const low = m => Object.assign({}, m, { d: m.d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (q, x, y) => x + " " + r2(11.2 - (11.2 - y) / 2)) });
     const lk = {
         id: s.id, name: s.name, tier: s.tier, pool: s.pool, shiny: false,
         fur, shade, inner, dark,
@@ -1746,12 +1749,12 @@ function look(id, shiny) {
         sleeves: s.sleeves ?? false, // the legs' colour runs up over the shoulder and thigh (a panda's), not only below the knee
         ear: { L: e.L, Li: e.Li, R: e.R ?? mx(e.L), Ri: e.Ri ?? mx(e.Li), x: e.x ?? "M0 0", c: s.earC ?? fur, inC: s.earIn ?? inner },
         tail: { k: t.k ?? "cat", w: t.w ?? 2.6, c: t.c ?? (t.n > 1 ? fur : shade), tip: t.tip ?? "", ring: t.ring ?? "", top: t.top ?? "", edge: t.edge ?? "", n: t.n ?? 1 }, // a fan of tails is the coat's own colour
-        plan: planFor(s),
+        plan,
         marks: {
             back: s.back ?? [],
             body: (s.stripes === false ? [] : [coat({ f: shade, d: STRIPES })]).concat(s.body ?? []),
             leg: s.leg ?? [],
-            behind: s.behind ?? [],
+            behind: plan.head && plan.head.pouch ? (s.behind ?? []).map(low) : s.behind ?? [],
             head: s.head ?? [],
             top: s.top ?? []
         },
