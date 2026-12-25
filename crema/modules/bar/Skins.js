@@ -582,6 +582,11 @@ const leaf = (x0, y0, x1, y1, w) => {
     const l = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / l * w, ny = (x1 - x0) / l * w, f = x => +x.toFixed(2);
     return `M${x0} ${y0}Q${f((x0 + x1) / 2 + nx)} ${f((y0 + y1) / 2 + ny)} ${x1} ${y1}Q${f((x0 + x1) / 2 - nx)} ${f((y0 + y1) / 2 - ny)} ${x0} ${y0}Z`;
 };
+const birdWing = (c, s, p, line) => [
+    { f: p, s: line, w: 0.18, fold: 1, d: [[19.6, 5.6, 26.8, 5.9], [19, 5.1, 26.6, 5.2], [18.4, 4.6, 26.2, 4.5], [17.8, 4.2, 25.6, 3.8]].map(([x0, y0, x, y]) => leaf(x0, y0, x, y, 0.85)).join("") },
+    { f: s, s: line, w: 0.18, d: [[21, 5.6, 25, 6.9], [19.4, 5.6, 23.3, 7.3], [17.8, 5.7, 21.5, 7.6], [16.2, 5.8, 19.7, 7.8], [14.6, 6, 17.9, 8]].map(([x0, y0, x, y]) => leaf(x0, y0, x, y, 0.95)).join("") },
+    { f: c, s: line, w: 0.22, d: "M12.6 8.4C12.2 5.9 13.6 4 16.2 3.7C18.6 3.4 21.2 3.8 23.4 5C21.4 5.9 19.4 6.4 17.2 6.9C15.6 7.3 14 7.9 12.6 8.4Z" },
+    { s: line, w: 0.25, d: "M14 6.4Q15 6.9 16 6.4Q17 6.8 18 6.3Q19 6.6 20.2 6M14.8 5Q15.8 5.4 16.8 4.9Q17.8 5.2 19 4.8" }];
 // a firebird's wing folded along its upright body (CatMoves.js shapes fowl): the bird's wing turned down from where it
 // joins the shoulder, its tips laid back over the root of the tail
 const foldWing = (c, s, p, line) => birdWing(c, s, p, line).map(m => Object.assign({}, m, { d: m.d.replace(/(-?\d*\.?\d+) (-?\d*\.?\d+)/g, (_, x, y) => {
@@ -596,11 +601,6 @@ const CREST_IN = "M6 2.6Q6.4 -0.4 8.4 -2Q7.6 0.2 8.2 1.6Q10 -1 12.8 -1.8Q11.2 0 
 // 0 the neck .. 20 the rump, y below 0 above the back); its pectoral fin, a paddle laid back and down from behind the gill (head pixels)
 const KOI_DORSAL = "M6 0.6Q6.6 -2.2 8.4 -2.4Q11 -1.8 13.4 -1Q15.4 -0.4 16.4 0.6Z";
 const KOI_PECTORAL = "M10.2 10Q12.2 10.4 13.6 12Q14.2 12.9 13.9 13.6Q12.4 13.1 11.3 12.1Q10.4 11.2 10.2 10Z";
-const birdWing = (c, s, p, line) => [
-    { f: p, s: line, w: 0.18, fold: 1, d: [[19.6, 5.6, 26.8, 5.9], [19, 5.1, 26.6, 5.2], [18.4, 4.6, 26.2, 4.5], [17.8, 4.2, 25.6, 3.8]].map(([x0, y0, x, y]) => leaf(x0, y0, x, y, 0.85)).join("") },
-    { f: s, s: line, w: 0.18, d: [[21, 5.6, 25, 6.9], [19.4, 5.6, 23.3, 7.3], [17.8, 5.7, 21.5, 7.6], [16.2, 5.8, 19.7, 7.8], [14.6, 6, 17.9, 8]].map(([x0, y0, x, y]) => leaf(x0, y0, x, y, 0.95)).join("") },
-    { f: c, s: line, w: 0.22, d: "M12.6 8.4C12.2 5.9 13.6 4 16.2 3.7C18.6 3.4 21.2 3.8 23.4 5C21.4 5.9 19.4 6.4 17.2 6.9C15.6 7.3 14 7.9 12.6 8.4Z" },
-    { s: line, w: 0.25, d: "M14 6.4Q15 6.9 16 6.4Q17 6.8 18 6.3Q19 6.6 20.2 6M14.8 5Q15.8 5.4 16.8 4.9Q17.8 5.2 19 4.8" }];
 // a griffin's: the same wing, grown taller and a little longer from where it joins the shoulder, so it reads at 1x
 const bigWing = (c, s, p, line) => birdWing(c, s, p, line).map(m => Object.assign({}, m, { d: m.d.replace(/(-?\d*\.?\d+) (-?\d*\.?\d+)/g, (_, x, y) => r2(12.6 + (x - 12.6) * 1.35) + " " + r2(8.4 + (y - 8.4) * 1.3)) }));
 // a griffin's face: one brow ridge over its eye sloping down to the beak (its ruffled nape is the eagle skull's hackles)
