@@ -29,9 +29,9 @@ Shape {
         fillRule: ShapePath.WindingFill
         PathSvg { path: tl.d.fin && !tl.front ? tl.d.fin : "M0 0" }
     }
-    ShapePath { // a fan's tails each outlined, to tell them apart
-        strokeColor: tl.front ? tl.cat.shade : tl.outline ? Qt.rgba(tl.cat.shade.r, tl.cat.shade.g, tl.cat.shade.b, 0.5) : "transparent" // told apart from the belly behind it
-        strokeWidth: tl.front ? 0.3 : tl.outline ? 0.18 : -1
+    ShapePath { // a fan's tails each outlined, warmed by their tips' colour, to tell them apart
+        strokeColor: tl.front ? tl.cat.shade : tl.outline ? Qt.tint(tl.cat.shade, Qt.rgba(tl.tipC.r, tl.tipC.g, tl.tipC.b, 0.35)) : "transparent" // told apart from the belly behind it
+        strokeWidth: tl.front ? 0.3 : tl.outline ? 0.22 : -1
         fillColor: tl.coat
         fillRule: ShapePath.WindingFill
         PathSvg { path: tl.front ? tl.d.front : tl.fluff ? tl.d.edge : tl.d.d }

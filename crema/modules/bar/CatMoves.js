@@ -1264,8 +1264,8 @@ function scratchJ(j, ear, k) {
 // round the front, sitting, hung and up, and how long a bone is. Blended by angle, it swings from one to the next
 // A bobtail (a lynx's) is a third as long: it hangs back off the rump, lying on the floor behind it, or stands up short
 const tailA = { lie: [40, 78, 140, 176, 184], sit: [55, 12, 2, -8, -40], hang: [22, 52, 72, 58, 20], cat: [-12, -50, -84, -98, -106], bobLie: [14, 30, 42, 50, 54], bob: [-28, -42, -54, -60, -64], curl: [-20, -75, -150, -225, -300], ring: [80, 130, 172, 180, 186] }; // ring: down off the rump, then forward along the floor to the nose
-// low (a plan's carry): a fox's brush, held out level behind; plume and drape: a fan's tails up, and laid out behind it
-Object.assign(tailA, { low: [26, 16, 8, 2, -10], plume: [-52, -66, -78, -86, -90], drape: [-70, -90, -104, -114, -120] });
+// low (a plan's carry): a fox's brush, held out level behind; plume: up and over (a squirrel's)
+Object.assign(tailA, { low: [26, 16, 8, 2, -10], plume: [-52, -66, -78, -86, -90] });
 // down: a wolf's, hung from the rump close behind the hocks; sickle: a husky's, up off the rump and curled forward over
 // the back; fold: a long tail drawn in on the bar (tailP's room), hung and swept forward along the floor
 Object.assign(tailA, { down: [42, 64, 80, 92, 104], sickle: [-56, -94, -128, -156, -176], fold: [66, 100, 146, 176, 186] });
@@ -1297,37 +1297,45 @@ function tailP(c, kind, up, swing, flick, room) {
     return p;
 }
 // tail k of a fan of n (a kitsune's). As the cat: n of its tail, all up, spread degrees apart. A plan that varies them:
-// each its own root on the rump, its own lean, length and curve, laid out behind it lying, and walking each sways a
-// beat (lag, of the stride's phase) behind the one before
+// each a long brush of its own, grown from its own place down the back of the haunch, leaving it back and bending
+// up and over, its end turned forward like a flame's; between them they sweep from hung low behind to arched over
+// the back. Each sways on its own beat: walking, a lag of the stride's phase behind the one before; at rest (idle,
+// the breath's clock in radians) slowly, every one out of step with the next
 const fanJ = [0.35, -0.8, 0.55, -0.15, 0.9, -0.5, 0.1, -0.95, 0.6, -0.35, 0.45];
-function fanP(c, k, n, up, swing, flick, phase, gait) {
+function fanP(c, k, n, up, swing, flick, phase, gait, idle) {
     const T = (c.P || CAT).tail, m = k - (n - 1) / 2;
     if (!T.vary && !T.lag)
         return tailP(c, "cat", 1, swing + m * T.spread, flick);
-    // drawn from the outside in, the two outermost first, so the middle one stands in front; the first drawn lie
-    // furthest back: a little shorter (and darker, CafeCat)
-    const f = (k % 2 ? 1 : -1) * ((n - 1) / 2 - Math.floor(k / 2)), j = fanJ[k % fanJ.length], u = n > 1 ? k / (n - 1) : 0.5, mix = (a, b, x) => a + (b - a) * x;
-    const o = (f + 0.15 * j * T.vary) * T.spread, s = 2.2 * T.len * (1 - 0.15 * T.vary * (1 - u)), sway = 7 * gait * Math.sin(2 * phase - (f + (n - 1) / 2) * T.lag);
-    const curl = 4 * T.vary * f / Math.max(1, (n - 1) / 2); // each tip curls out from the middle of the fan
-    const p = [[c.t[5][0] - 1.4, c.t[5][1] + 0.6]]; // all from one root, hidden in the haunch
-    for (let i = 0; i < 5; i++) {
-        const a = mix(mix(tailA.drape[i], tailA.sit[i], c.sit * 0.4) + o * 0.8, tailA.plume[i] + o, up) + (swing * (1 - 0.4 * T.lag * (f / (n - 1) + 0.5)) + sway) * (0.4 + 0.3 * i)
-            + curl * (i - 1.5) + (i > 2 ? flick * (1 - up) * (i - 2) : 0);
-        const x = s * Math.cos(a * Math.PI / 180), y = Math.min(c.floor - 0.8, p[i][1] + s * Math.sin(a * Math.PI / 180)), dy = y - p[i][1];
-        p.push([p[i][0] + (x < 0 ? -1 : 1) * Math.sqrt(Math.max(0, s * s - dy * dy)), y]);
-    }
-    // on the bar the clock stands just behind the cat (x 31) and the screen's edge above it (16.3 over the floor): the
-    // fan's tips lie on an arc, a tail standing up shorter than one laid forward over the back, and one that would still
-    // reach past either line is drawn in toward its root to fit
-    const r = p[0], z = (c.P || CAT).size, X = 16 + 12.2 / z, Y = c.floor - 14.8 / z, e = p[5], h = Math.hypot(e[0] - r[0], e[1] - r[1]) || 1;
-    let k2 = 1 / Math.hypot((e[0] - r[0]) / h, 1.25 * (e[1] - r[1]) / h);
+    // drawn from the outside in, the two outermost first, so the middle ones stand in front (and the back ones are
+    // darker, CafeCat); slot: where in the sweep it lies, 0 lowest .. 1 arched furthest forward
+    const f = (k % 2 ? 1 : -1) * ((n - 1) / 2 - Math.floor(k / 2)), slot = f + (n - 1) / 2, v = n > 1 ? slot / (n - 1) : 0.5;
+    const j = fanJ[slot % fanJ.length], mix = (a, b, x) => a + (b - a) * x, rad = Math.PI / 180;
+    const lo = mix(mix(6, -120, v), mix(-10, -128, v), c.sit), hi = mix(mix(-48, -164, v), mix(-34, -150, v), c.sit) + 6 * j * T.vary; // where it heads, root to tip
+    const B = 40 + 12 * j, L = 11 * T.len * (1 + 0.2 * j) * (1 - 0.22 * Math.pow(Math.sin(mix(lo, hi, up) * rad), 2)) / 5, turn = slot % 2 ? 34 : -20; // its bend, the bone, which way its end turns
+    const sw = swing * (1 - 0.4 * T.lag * v) + 9 * gait * Math.sin(2 * phase - slot * T.lag) + 5 * Math.sin((idle || 0) + 1.7 * slot) + flick * (1 - up) * v;
+    const r = [c.t[5][0] - 1.2 - 1.8 * v, c.t[5][1] + 1.4 - 0.2 * v]; // in the haunch, the body over it
+    const line = th => {
+        const p = [r];
+        for (let i = 0; i < 5; i++) {
+            const s = (i + 0.5) / 5, h = (th + B * (1 - 2 * s) - turn * Math.pow(s, 3) + sw * Math.pow(s, 1.4)) * rad;
+            p.push([p[i][0] + L * Math.cos(h), Math.min(c.floor - 0.8, p[i][1] + L * Math.sin(h))]);
+        }
+        return p;
+    };
+    // on the bar the clock stands just behind the cat (x 31) and the screen's edge above it: a tail that would reach
+    // past the clock leans up and over until it clears it; one still past either line, or over the head, is drawn in
+    // toward its root
+    const z = (c.P || CAT).size, X = 16 + 12.2 / z, Y = c.floor - (14.6 + 1.2 * up) / z; // standing, as tall as the fox
+    let th = mix(lo, hi, up), p = line(th);
+    for (let i = 0; i < 8 && p.some(q => q[0] > X); i++)
+        p = line(th -= 10);
+    let k2 = 1;
     for (const q of p) {
         if (r[0] + (q[0] - r[0]) * k2 > X) k2 = Math.min(k2, (X - r[0]) / (q[0] - r[0]));
         if (r[1] + (q[1] - r[1]) * k2 < Y) k2 = Math.min(k2, (r[1] - Y) / (r[1] - q[1]));
+        if (r[0] + (q[0] - r[0]) * k2 < 13) k2 = Math.min(k2, (r[0] - 13) / (r[0] - q[0])); // and none reaches over the head
     }
-    if (k2 !== 1)
-        return p.map(q => [r[0] + (q[0] - r[0]) * k2, r[1] + (q[1] - r[1]) * k2]);
-    return p;
+    return k2 < 1 ? p.map(q => [r[0] + (q[0] - r[0]) * k2, r[1] + (q[1] - r[1]) * k2]) : p;
 }
 function turn(p, o, deg) {
     const s = Math.sin(deg * Math.PI / 180), c = Math.cos(deg * Math.PI / 180), x = p[0] - o[0], y = p[1] - o[1];
@@ -1335,7 +1343,8 @@ function turn(p, o, deg) {
 }
 // a tail w thick: the whole of it, the part in front of a cat lying on it, its rings and its tip, thinning all the way
 // fluff (a plan's tail.fluff): a brush, narrow at the root, full past its middle, to a point, with locks of fur along
-// both edges and off the end, the tip's own in the tip's colour; soft (a fan's): no locks, a smooth full brush
+// both edges and off the end, the tip's own in the tip's colour; soft (a fan's): fewer locks, a brush full past
+// its middle and drawn out to a point, a flame
 // T (a plan's tail, optional): tuft, a lion's tassel, a round swelling of the last fifth; taper, an otter's, thick at
 // the root and drawn to a point; fin, an axolotl's, a membrane along it above and below (fin: its outline)
 function tailD(p, w, fluff, soft, T) {
@@ -1343,7 +1352,7 @@ function tailD(p, w, fluff, soft, T) {
     for (let i = 0; i <= n; i++) {
         const u = i / n, cat = w * (0.4 - 0.12 * u + 0.04 * Math.sin(Math.PI * u));
         m.push(along(p, u));
-        r.push(soft ? w * (0.3 + 0.3 * Math.sin(Math.PI * Math.pow(u, 0.8))) * (1 - 0.35 * Math.pow(u, 4)) : f ? cat + (w * (0.26 + 0.36 * Math.sin(Math.PI * Math.pow(u, 1.25))) * (1 - 0.62 * Math.pow(u, 3)) - cat) * f : cat);
+        r.push(soft ? w * (0.14 + 0.5 * Math.sin(Math.PI * Math.pow(u, 1.5))) * Math.pow(1 - Math.pow(u, 6), 0.6) : f ? cat + (w * (0.26 + 0.36 * Math.sin(Math.PI * Math.pow(u, 1.25))) * (1 - 0.62 * Math.pow(u, 3)) - cat) * f : cat);
         if (tuft)
             r[i] = Math.max(r[i], w * 0.62 * tuft * Math.sqrt(Math.max(0, 1 - Math.pow((u - 0.88) / 0.15, 2))));
         if (taper)
@@ -1355,7 +1364,7 @@ function tailD(p, w, fluff, soft, T) {
         const a = m[i], b = m[i + 1], x = b[0] - a[0], y = b[1] - a[1], k = r[i] / (Math.hypot(x, y) || 1);
         rings += `M${n2(a[0] + y * k)} ${n2(a[1] - x * k)}L${n2(b[0] + y * k)} ${n2(b[1] - x * k)}L${n2(b[0] - y * k)} ${n2(b[1] + x * k)}L${n2(a[0] - y * k)} ${n2(a[1] + x * k)}Z`;
     }
-    const tipAt = soft ? n - 3 : f ? n - 4 - Math.round(2 * f) : n - 4;
+    const tipAt = soft ? n - 5 : f ? n - 4 - Math.round(2 * f) : n - 4;
     if (!f)
         return Object.assign({ d: cut(0, n + 1), front: cut(6, n + 1), rings, tip: cut(tipAt, n + 1) }, fins);
     // a lock: a leaf of fur from the edge at i, laid back toward the tip and out; a few along the top, fewer under,
@@ -1365,7 +1374,7 @@ function tailD(p, w, fluff, soft, T) {
     const side = (i, k) => { const u = dir(i); return [m[i][0] + u[1] * k * r[i], m[i][1] - u[0] * k * r[i]]; };
     const down = dir(n >> 1)[0] > 0 ? -1 : 1;
     let locks = "", tipLocks = "";
-    for (const [i, s, k] of soft ? [] : [[5, -down, 0.8], [8, -down, 1], [11, -down, 0.9], [14, -down, 0.85], [7, down, 0.7], [12, down, 0.75], [n - 1, 1, 0.8], [n - 1, -1, 0.8], [n, 0, 1]]) {
+    for (const [i, s, k] of soft ? [[9, -down, 0.9], [13, -down, 0.8], [11, down, 0.7], [n - 1, 1, 0.9], [n - 1, -1, 0.9], [n, 0, 1.2]] : [[5, -down, 0.8], [8, -down, 1], [11, -down, 0.9], [14, -down, 0.85], [7, down, 0.7], [12, down, 0.75], [n - 1, 1, 0.8], [n - 1, -1, 0.8], [n, 0, 1]]) {
         const u = dir(i), R = r[i], L = (0.45 + 0.6 * R) * f * k, o = s ? side(i, 0.9 * s) : m[n];
         const at = (a, b) => [o[0] + u[0] * a + u[1] * s * b, o[1] + u[1] * a - u[0] * s * b];
         const d = s ? `M${pt(at(-L * 0.8, -R * 0.35))}Q${pt(at(L * 0.3, L * 0.45))} ${pt(at(L * 1.25, L * 0.42))}Q${pt(at(L * 0.6, -R * 0.1))} ${pt(at(L * 0.4, -R * 0.45))}Z`

@@ -369,8 +369,8 @@ const plans = {
     // a capybara: a barrel on short legs, a big blunt box of a head with small eyes and ears
     capybara: { body: { depth: 1.15 }, legs: { len: 0.72, thick: 1, paw: 0.9 }, head: { k: 0.95, muzzle: 0.8, nose: "bear", whiskers: 0.3, eyeK: 0.65, eye: "round", drop: 0.6 }, ear: { scale: 0.8 } },
     // a kitsune: a fox, its nine brushes fanned up behind it, each its own way
-    kitsune: { size: 0.78, body: { depth: 0.86 }, legs: { len: 1.12, thick: 0.74, paw: 0.8 }, head: { muzzle: 0.8, slant: 1, nose: "dog", whiskers: 0.4 }, ear: { scale: 1.15 },
-        tail: { len: 1.2, fluff: 0.9, spread: 16, vary: 1, lag: 0.7 } },
+    kitsune: { size: 0.82, body: { depth: 0.86 }, legs: { len: 1.12, thick: 0.74, paw: 0.8 }, head: { muzzle: 0.8, slant: 1, nose: "dog", whiskers: 0.4 }, ear: { scale: 1.15 },
+        tail: { len: 1.35, fluff: 0.9, spread: 16, vary: 1, lag: 0.7 } },
     // a wolf: big, long-legged and deep in the chest, high at the withers, a long muzzle with round amber eyes, the
     // brush hung straight down behind the hocks
     wolf: { size: 1.03, body: { depth: 0.96, hump: 0.35 }, legs: { len: 1.14, thick: 0.9, paw: 0.95 }, head: { muzzle: 0.9, slant: 0.45, nose: "dog", whiskers: 0.3, eye: "round" },
@@ -505,7 +505,7 @@ const mythic = [
         body: [{ f: "#2e5e3a", d: "M12 6.4L13 4.8L14 6.2L15 4.6L16 6L17 4.6L18 6.2L19 5L20 6.6Z" }],
         top: [{ f: "#e8dcc0", d: "M3.4 3.6L2.4 0.2L4.6 2.8ZM9.2 2.8L11 -0.4L10.8 3.2Z" }], moves: ["breathes fire", "takes flight"] }],
     // a white fox spirit: nine brushes tipped in flame, red sweeps from the eyes and a flame on the brow, a red cord and bell
-    ["Kitsune", { fur: "#f6efe4", inner: "#ffffff", nose: "#2a1a14", ear: "fox", earIn: "#d8473a", stripes: false, plan: "kitsune", tail: { w: 4.4, tip: "#e2502e", n: 9 },
+    ["Kitsune", { fur: "#f6efe4", inner: "#ffffff", nose: "#2a1a14", ear: "fox", earIn: "#d8473a", stripes: false, plan: "kitsune", tail: { w: 3.4, tip: "#e2502e", n: 9 },
         head: [{ f: "#ffffff", d: MUZZLE }, { s: "#c9b9a6", w: 0.45, d: "M2.2 10.3Q4.2 11.7 6.9 11.2M7.5 10.9Q9.6 10.3 10.6 8.4" },
             { f: "#d63a3a", d: "M3.2 6.3Q1.8 6 1 4.3Q2.6 5.1 4 5.2Q3.9 6 3.2 6.3ZM9.5 6.2Q10.9 5.9 11.7 4.2Q10.1 5 8.7 5.1Q8.8 5.9 9.5 6.2Z" },
             { f: "#d63a3a", d: "M6.5 5.4Q5.3 4.5 5.8 3.2Q6.1 2.4 6.7 1.9Q6.7 2.9 7.3 3.5Q7.8 4.4 6.5 5.4Z" },
