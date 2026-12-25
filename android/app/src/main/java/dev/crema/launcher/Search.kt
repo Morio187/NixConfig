@@ -54,6 +54,8 @@ object Search {
         Triple("Display", "display brightness dark theme screen", Settings.ACTION_DISPLAY_SETTINGS),
         Triple("Sound & vibration", "sound volume ringtone vibration", Settings.ACTION_SOUND_SETTINGS),
         Triple("Notifications", "notifications alerts", Settings.ACTION_NOTIFICATION_ASSISTANT_SETTINGS),
+        // the past tickets: Android keeps the cleared ones itself, so crema stores none
+        Triple("Notification history", "history past tickets cleared", "android.settings.NOTIFICATION_HISTORY"),
         Triple("Battery", "battery power saver", Intent.ACTION_POWER_USAGE_SUMMARY),
         Triple("Apps", "apps applications default", Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS),
         Triple("Storage", "storage space files", Settings.ACTION_INTERNAL_STORAGE_SETTINGS),
