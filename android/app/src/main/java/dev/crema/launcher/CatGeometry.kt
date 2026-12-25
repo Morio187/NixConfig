@@ -316,7 +316,8 @@ object CatGeometry {
         fun at(l: DoubleArray, s: DoubleArray, e: Double): DoubleArray { val p = mixP(l, s, c.sit); return pt(p[0] - (if (far) 1 else 0), c.floor - 16 + p[1] - E * e) }
         val A = if (hind) pt(c.hip[0] - (if (far) 0.7 else 0.0), c.hip[1]) else pt(c.shoulder[0] - (if (far) 0.9 else 0.0), c.shoulder[1])
         val foot = c.plan.foot; val hare = foot == "hare" && hind
-        val P = pt((if (hind) (if (hare) 21.6 else 23.4) else 10.4) - (if (far) 1.7 else 0.0) + f[0], F - f[1]) // a rabbit's long hind foot reaches forward under its belly
+        // a rabbit's long hind foot reaches forward under its belly; a plan's gait lifts the body (CatView's hop), the feet stay on the floor
+        val P = pt((if (hind) (if (hare) 21.6 else 23.4) else 10.4) - (if (far) 1.7 else 0.0) + f[0], F - f[1] + gaitLift(c.plan, w.phase, w.gait) / c.plan.size)
         val C = if (foot == "plant") (if (hind) pt(P[0] + 2.1 - f[0] * 0.1, P[1] - 0.55 + f[1] * 0.35) else pt(P[0] + 0.75 - f[0] * 0.05 - f[1] * 0.2, P[1] - 0.9)) // heel down
             else if (hare) pt(P[0] + 3.3 - f[0] * 0.12, P[1] - 0.4 + f[1] * 0.3) // a long hind foot, its heel on the floor under the haunch
             else if (hind) pt(P[0] + 1.25 * L - f[0] * 0.16, P[1] - 2.35 * L + f[1] * 0.2) else pt(P[0] + 0.35 * L - f[0] * 0.1 - f[1] * 0.45, P[1] - 1.5 * L)

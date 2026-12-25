@@ -1178,7 +1178,8 @@ function legJ(c, i, w, feet, lift) {
     const at = (l, s, e) => { const p = mixP(l, s, c.sit); return [p[0] - (far ? 1 : 0), c.floor - 16 + p[1] - E * e]; };
     const A = hind ? [c.hip[0] - (far ? 0.7 : 0), c.hip[1]] : [c.shoulder[0] - (far ? 0.9 : 0), c.shoulder[1]];
     const foot = (c.P || CAT).legs.foot, hare = foot === "hare" && hind;
-    const P = [(hind ? hare ? 21.6 : 23.4 : 10.4) - (far ? 1.7 : 0) + f[0], F - f[1]]; // a rabbit's long hind foot reaches forward under its belly
+    // a rabbit's long hind foot reaches forward under its belly; a plan's gait lifts the body (CafeCat's hop), the feet stay on the floor
+    const P = [(hind ? hare ? 21.6 : 23.4 : 10.4) - (far ? 1.7 : 0) + f[0], F - f[1] + gaitLift(c.P, w.phase, w.gait) / (c.P || CAT).size];
     let C = hind ? [P[0] + 1.25 * L - f[0] * 0.16, P[1] - 2.35 * L + f[1] * 0.2] : [P[0] + 0.35 * L - f[0] * 0.1 - f[1] * 0.45, P[1] - 1.5 * L];
     if (foot === "plant") // heel down: the hock and wrist low behind the toes, the sole along the floor
         C = hind ? [P[0] + 2.1 - f[0] * 0.1, P[1] - 0.55 + f[1] * 0.35] : [P[0] + 0.75 - f[0] * 0.05 - f[1] * 0.2, P[1] - 0.9];

@@ -369,7 +369,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
     val c = CatGeometry.trunk(stand, sit, r["bow"].toDouble(), r["arch"].toDouble(), r["crouch"].toDouble(), r["sx"].toDouble(), r["sy"].toDouble(), r["ring"].toDouble(), r["side"].toDouble(), plan)
     val face = r["face"]; val rot = r["rot"]
     val gaitLen = max(1f, r["gaitLen"]).toDouble(); val gait = r["gait"].toDouble()
-    val phase = -r["bx"].toDouble() * face * PI / gaitLen // the feet step by the distance covered, so the paws stay planted
+    val phase = -r["bx"].toDouble() * face * PI / (gaitLen * plan.size) // the feet step by the distance covered (at the plan's size), so the paws stay planted
     val w = CatGeometry.Gait(phase, gait, gaitLen, r["stride"].toDouble(), r.gallop, r.strideDir, r.strideAmp.toDouble())
     val legs = (0..3).map { CatGeometry.legJ(c, it, w, r["feet"].toDouble(), (if (it != 0) r["fb"] else r["fa"]).toDouble()) }
     val h = CatGeometry.headAt(c)

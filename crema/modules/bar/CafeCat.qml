@@ -123,7 +123,7 @@ Item {
     property real gait: 0
     property real gaitLen: 7
     Behavior on gait { Move {} }
-    readonly property real phase: -bx * face * Math.PI / gaitLen
+    readonly property real phase: -bx * face * Math.PI / (gaitLen * plan.size) // drawn at its plan's size, a step covers that much more or less of the bar
     property real strideWas: 0
     property int strideDir: 0
     property real strideAmp: 1
