@@ -1073,7 +1073,7 @@ const shapes = {
         head: [[1.6, 4.8], [2.2, 1.6], [5.6, 0]], chest: [11.4, 10.8], shins: true },
     // a harbour seal: a thick torpedo, widest at the chest and drawn in evenly to the hind flippers; up, its chest and
     // head held high on its fore flipper, no leg showing
-    torpedo: { lieT: [[8, 9.6], [12.8, 8.9], [15, 8.8], [19, 9.6], [22.8, 10.8], [26.4, 12.8]], lieB: [[7.8, 14.6], [9.6, 15.9], [14, 15.95], [18.6, 15.95], [22.8, 15.95], [26.4, 15.5]],
+    torpedo: { lieT: [[8, 8.7], [12.8, 8.45], [15, 8.65], [19, 9.6], [22.8, 10.8], [26.4, 12.8]], lieB: [[7.8, 14.6], [9.6, 15.9], [14, 15.95], [18.6, 15.95], [22.8, 15.95], [26.4, 15.5]],
         upT: [[8.2, 6], [11.2, 5], [15, 6.4], [19, 8.4], [22.8, 10], [26.4, 12.2]], upB: [[8.6, 12.6], [8.6, 14], [12.4, 15.3], [17, 15.95], [22, 15.95], [26.2, 15.6]],
         sitT: [[8.6, 4.2], [11.6, 3.4], [15.2, 5.4], [19, 8.2], [22.8, 10.2], [26.4, 12.4]], sitB: [[8.8, 11.6], [8.8, 13.4], [12.4, 15.4], [17, 15.95], [22, 15.95], [26.2, 15.6]],
         head: [[3.2, 6], [3.1, 1.3], [3.6, -0.6]] },
@@ -1328,10 +1328,11 @@ function legJ(c, i, w, feet, lift) {
     const hind = i % 2 === 1, far = i < 2, st = hind ? c.sh : c.sf, F = c.floor - 0.75, f = footfall(i, w, c.P);
     const L = (c.P || CAT).legs.len, E = (legLift(c.P || CAT) + (c.P || CAT).body.rear) * c.sit; // long legs: longer bones; sitting, the front ones stand the chest up
     const at = (l, s, e) => { const p = mixP(l, s, c.sit); return [p[0] - (far ? 1 : 0), c.floor - 16 + p[1] - E * e]; };
-    const A = hind ? [c.hip[0] - (far ? 0.7 : 0), c.hip[1]] : [c.shoulder[0] - (far ? 0.9 : 0), c.shoulder[1]];
     const foot = (c.P || CAT).legs.foot, hare = foot === "hare" && hind, S = shapes[(c.P || CAT).body.shape], hoofed = S && S.hoofed;
+    const two = S && S.legs === 2; // a big bird's two legs stand well apart, the far one set forward
+    const A = hind ? [c.hip[0] - (far ? two ? 2 : 0.7 : 0), c.hip[1]] : [c.shoulder[0] - (far ? 0.9 : 0), c.shoulder[1]];
     // a rabbit's long hind foot reaches forward under its belly; a plan's gait lifts the body (CafeCat's hop), the feet stay on the floor
-    const P = [(hind ? hare ? 21.6 : 23.4 : S && S.fore || 10.4) - (far ? 1.7 : 0) + f[0], F - f[1] + gaitLift(c.P, w.phase, w.gait) / (c.P || CAT).size];
+    const P = [(hind ? hare ? 21.6 : 23.4 : S && S.fore || 10.4) - (far ? two ? 4.4 : 1.7 : 0) + f[0], F - f[1] + gaitLift(c.P, w.phase, w.gait) / (c.P || CAT).size];
     let C = hind ? [P[0] + (hoofed ? 0.4 : 1.25) * L - f[0] * 0.16, P[1] - 2.35 * L + f[1] * 0.2] : [P[0] + (hoofed ? 0 : 0.35) * L - f[0] * 0.1 - f[1] * 0.45, P[1] - 1.5 * L]; // a hoofed build's wrist and hock over the hoof
     if (foot === "plant") // heel down: the hock and wrist low behind the toes, the sole along the floor; a hind heel lifts as the foot goes back behind it
         C = hind ? mixP([P[0] + 2.1 - f[0] * 0.1, P[1] - 0.55 + f[1] * 0.35], [P[0] + 0.8, P[1] - 2.1], unit(f[0] / 2.5)) : [P[0] + 0.75 - f[0] * 0.05 - f[1] * 0.2, P[1] - 0.9];

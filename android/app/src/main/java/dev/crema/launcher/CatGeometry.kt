@@ -166,7 +166,7 @@ object CatGeometry {
             pts(12.4, 4.4, 15.6, 3.2, 19.2, 4.8, 22.2, 7.6, 24.2, 10.4, 24.8, 12.8), pts(11.6, 9.0, 11.0, 11.4, 12.4, 14.2, 15.6, 15.95, 19.6, 15.95, 22.8, 15.95),
             pts(1.6, 4.8, 2.2, 1.6, 5.6, 0.0), pt(11.4, 10.8), shins = true),
         // a harbour seal: a thick torpedo, widest at the chest, drawn in evenly to the hind flippers; up, its chest held high on its one fore flipper
-        "torpedo" to Shape(pts(8.0, 9.6, 12.8, 8.9, 15.0, 8.8, 19.0, 9.6, 22.8, 10.8, 26.4, 12.8), pts(7.8, 14.6, 9.6, 15.9, 14.0, 15.95, 18.6, 15.95, 22.8, 15.95, 26.4, 15.5),
+        "torpedo" to Shape(pts(8.0, 8.7, 12.8, 8.45, 15.0, 8.65, 19.0, 9.6, 22.8, 10.8, 26.4, 12.8), pts(7.8, 14.6, 9.6, 15.9, 14.0, 15.95, 18.6, 15.95, 22.8, 15.95, 26.4, 15.5),
             pts(8.2, 6.0, 11.2, 5.0, 15.0, 6.4, 19.0, 8.4, 22.8, 10.0, 26.4, 12.2), pts(8.6, 12.6, 8.6, 14.0, 12.4, 15.3, 17.0, 15.95, 22.0, 15.95, 26.2, 15.6),
             pts(8.6, 4.2, 11.6, 3.4, 15.2, 5.4, 19.0, 8.2, 22.8, 10.2, 26.4, 12.4), pts(8.8, 11.6, 8.8, 13.4, 12.4, 15.4, 17.0, 15.95, 22.0, 15.95, 26.2, 15.6),
             pts(3.2, 6.0, 3.1, 1.3, 3.6, -0.6), null),
@@ -423,10 +423,11 @@ object CatGeometry {
         val f = footfall(i, w, c.plan)
         val L = c.plan.legLen; val E = (legLift(c.plan) + c.plan.rear) * c.sit // long legs: longer bones; sitting, the front ones stand the chest up
         fun at(l: DoubleArray, s: DoubleArray, e: Double): DoubleArray { val p = mixP(l, s, c.sit); return pt(p[0] - (if (far) 1 else 0), c.floor - 16 + p[1] - E * e) }
-        val A = if (hind) pt(c.hip[0] - (if (far) 0.7 else 0.0), c.hip[1]) else pt(c.shoulder[0] - (if (far) 0.9 else 0.0), c.shoulder[1])
         val foot = c.plan.foot; val hare = foot == "hare" && hind; val S = shapes[c.plan.shape]; val hoofed = S?.hoofed == true
+        val two = S?.legs == 2 // a big bird's two legs stand well apart, the far one set forward
+        val A = if (hind) pt(c.hip[0] - (if (far) (if (two) 2.0 else 0.7) else 0.0), c.hip[1]) else pt(c.shoulder[0] - (if (far) 0.9 else 0.0), c.shoulder[1])
         // a rabbit's long hind foot reaches forward under its belly; a plan's gait lifts the body (CatView's hop), the feet stay on the floor
-        val P = pt((if (hind) (if (hare) 21.6 else 23.4) else if (S != null && S.fore != 0.0) S.fore else 10.4) - (if (far) 1.7 else 0.0) + f[0], F - f[1] + gaitLift(c.plan, w.phase, w.gait) / c.plan.size)
+        val P = pt((if (hind) (if (hare) 21.6 else 23.4) else if (S != null && S.fore != 0.0) S.fore else 10.4) - (if (far) (if (two) 4.4 else 1.7) else 0.0) + f[0], F - f[1] + gaitLift(c.plan, w.phase, w.gait) / c.plan.size)
         val C = if (foot == "plant") (if (hind) mixP(pt(P[0] + 2.1 - f[0] * 0.1, P[1] - 0.55 + f[1] * 0.35), pt(P[0] + 0.8, P[1] - 2.1), unit(f[0] / 2.5)) else pt(P[0] + 0.75 - f[0] * 0.05 - f[1] * 0.2, P[1] - 0.9)) // heel down; a hind heel lifts as the foot goes back behind it
             else if (hare) pt(P[0] + 3.3 - f[0] * 0.12, P[1] - 0.4 + f[1] * 0.3) // a long hind foot, its heel on the floor under the haunch
             else if (hind) pt(P[0] + (if (hoofed) 0.4 else 1.25) * L - f[0] * 0.16, P[1] - 2.35 * L + f[1] * 0.2) else pt(P[0] + (if (hoofed) 0.0 else 0.35) * L - f[0] * 0.1 - f[1] * 0.45, P[1] - 1.5 * L) // a hoofed build's wrist and hock over the hoof

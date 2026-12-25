@@ -140,7 +140,7 @@ const ears = {
     none: { L: "M0 0", Li: "M0 0", R: "M0 0", Ri: "M0 0" }, // a bird's, a fish's, a head under a cloth
     horse: { L: "M3 4.6Q2.2 1.8 3.1 -0.8Q4.7 1.3 5.1 3.8Z", Li: "M3.5 3.9Q3.1 2 3.4 0.5Q4.3 1.8 4.5 3.5Z" },
     // a horse's in profile (CatMoves.js skulls horse): two small upright ears on the poll, the far one just behind
-    // a kirin's: small, laid back behind its antlers
+    // a kirin's: small, laid back behind its horns
     kirin: { L: "M10.2 2.8Q11.2 1.4 12.8 1Q12.2 2.4 10.8 3.4Z", Li: "M10.7 2.8Q11.4 1.9 12.2 1.5Q11.8 2.3 11 3Z", R: "M10.8 3.4Q12 2.4 13.4 2.4Q12.6 3.4 11.2 3.9Z", Ri: "M11.3 3.4Q12 2.8 12.8 2.7Q12.2 3.3 11.4 3.6Z" },
     pony: { L: "M8.4 2.4Q8.3 1 8.9 0Q9.8 1 9.8 2.2Z", Li: "M8.8 2.2Q8.8 1.2 9 0.7Q9.4 1.3 9.4 2.1Z", R: "M9.9 2.4Q10.1 1 10.8 0.2Q11.4 1.3 11.1 2.8Z", Ri: "M10.3 2.4Q10.4 1.5 10.8 0.9Q11 1.6 10.8 2.5Z" },
     gills: { L: "M2.4 6C0.6 5.4 -0.6 4.4 -0.8 3.2C0.6 3.6 1.6 4.4 2.6 5.2ZM2.6 4.8C1.4 3.4 0.8 2 1 0.8C2.2 1.8 2.8 3 3.2 4.2ZM3.4 4C3 2.4 3 1 3.6 -0.2C4.4 1 4.4 2.6 4.2 3.8Z", Li: "M0 0" }
@@ -638,10 +638,10 @@ function nemes(c, b) {
         top: [{ f: c, s: darker(b, 0.2), w: 0.2, d: "M1.6 5Q1.8 2.2 6.5 1.6Q11.2 2.2 11.4 5Q6.5 3.8 1.6 5Z" }, { s: b, w: 0.4, d: "M2.1 4.1Q6.5 2.9 10.9 4.1M3 3Q6.5 2 10 3" },
             { s: darker(c, 0.25), w: 0.5, d: "M1.6 5Q6.5 3.8 11.4 5" }, { f: b, d: "M6.5 4.4Q5.9 3.6 6.5 2.6Q7.1 3.6 6.5 4.4Z" }] };
 }
-// a kirin's antlers: two, a gap between them, the near one a beam rising from the brow with two tines forward, the far
-// one swept back from the poll with two tines up (drawn as
-// strokes, round at the ends); its beard: a small point under the chin; its scales: rows of them along the back and flank
-const KIRIN_ANTLERS = "M7 2.8Q6.6 0.8 7.2 -1.6M6.9 1L5.6 0.2M7 -0.4L5.9 -1.3M9.4 2.4Q10 0.6 11.4 -0.6Q12.2 -1.2 13 -1.4M10.2 0.8L10 -0.8M11.6 -0.7L11.8 -2";
+// a kirin's horns: two short smooth ones, a gap between them, each tapering back from the brow over the poll, as a
+// qilin's are drawn, not a stag's tall branched antlers; its beard: a small point under the chin; its scales: rows of
+// them along the back and flank
+const KIRIN_HORN = "M6.3 3.1Q6.2 0.6 10.6 -1.2Q7.8 0.9 7.9 2.9Z", KIRIN_HORN_FAR = "M8.8 2.8Q8.9 0.6 12.8 -0.6Q10.2 1.2 10.2 2.6Z";
 const KIRIN_BEARD = "M2.6 11.2Q2.9 12.8 3.5 14.2Q3.9 12.8 4.8 11.5Z";
 const scaleRow = (y, x0, x1) => { let d = ""; for (let x = x0; x < x1 - 0.1; x += 1.6) d += `M${r2(x)} ${y}Q${r2(x + 0.8)} ${r2(y + 1.1)} ${r2(x + 1.6)} ${y}`; return d; };
 const KIRIN_SCALES = scaleRow(1.4, 3.2, 17.6) + scaleRow(3, 4, 16.8) + scaleRow(4.6, 4.8, 16) + scaleRow(6.2, 5.6, 15.2);
@@ -948,7 +948,8 @@ tenCoats.forEach(([n, c]) => add("uncommon", n + " blaze", merge({ fur: c }, pat
 // mythic
 [["Griffin", { fur: "#c8a060", shade: "#8a6a3a", inner: "#f2e6cc", iris: "#f2c14e", stripes: false, ear: "none", plan: "griffin", tail: { tip: "#5a3a20" },
     back: bigWing("#f2ece0", "#d8c8a8", "#8a6a3a", "#a89878"), eye: "#1e1414", iris: "#f2c14e", head: [{ f: "#8a6a3a", d: EAGLE_BROW }], nose: "#d8a030", fx: { spark: "feather" }, moves: ["takes flight", "roar"] }],
- ["Sphinx", merge(nemes("#e8b830", "#2e4a7a"), { fur: "#e8c8b0", shade: "#c8a088", inner: "#f0c0b0", stripes: false, iris: "#4a9ad0", fx: { glow: "#f2d27a", spark: "sparkle" }, moves: ["shines", "casts a spell"] })],
+// a sphinx: a lion's thin tail with a dark tassel at its end (plans tail.tuft)
+ ["Sphinx", merge(nemes("#e8b830", "#2e4a7a"), { fur: "#e8c8b0", shade: "#c8a088", inner: "#f0c0b0", stripes: false, iris: "#4a9ad0", planOver: { tail: { tuft: 1 } }, tail: { w: 1.7, tip: mix("#e8c8b0", "#2e1a0c", 0.62) }, fx: { glow: "#f2d27a", spark: "sparkle" }, moves: ["shines", "casts a spell"] })],
  ["Crystal", { fur: "#cfe8f4", shade: "#9ac8e0", inner: "#f0faff", eye: "#3a6a8a", stripes: false, body: [{ s: "#ffffff", w: 0.3, d: "M11 7L14 11L18 6.6L21 11.6L24 8M14 11L16 15M21 11.6L20 15.4" }],
     head: [{ s: "#ffffff", w: 0.25, d: "M3 3.6L5 6M10 3.6L8 6M6.5 2.6V4.4" }], fx: { alpha: 0.82, glow: "#bfefff", spark: "sparkle" }, moves: ["shines"] }],
  ["Eclipse", { fur: "#141018", shade: "#2a2430", inner: "#3a2a20", eye: "#f2c14e", nose: "#f2c14e", stripes: false, top: [{ s: "#f2c14e", w: 0.7, d: ell(6.5, -1, 3.2, 0.9) }], fx: { glow: "#f2c14e", spark: "star" }, moves: ["opens a portal", "shines"] }, 1],
@@ -1201,20 +1202,20 @@ const WYRM = { body: { shape: "serpent", depth: 1 }, legs: { len: 0.4, paw: 0.8 
 // a winged or horned beast for the mythics, in colour c
 const beasts = [
     ["dragon", c => merge(beastHorns(c), { plan: "dragon", ear: "frill", stripes: false, back: batWing(darker(c, 0.2), darker(c, 0.45)), tail: { w: 3.6 }, moves: ["breathes fire"] })],
-    // a phoenix; a comet's (sky Comet) white, its crest, tail feathers and beak in a comet's cool star-blue to violet;
+    // a phoenix; a comet's (sky Comet) white, its crest and tail feathers in a comet's cool star-blue to violet, its beak a raptor's horn-grey;
     // a pale one's crest edged as its body is
     ["phoenix", (c, sky) => { const cm = sky === "Comet", hot = cm ? "#9ab4f4" : "#f8c040";
         return { plan: "phoenix", ear: "none", behind: CREST.map(d => Object.assign({ f: c, d }, lum(c) > 0.7 ? { s: darker(c, 0.42), w: 0.6 } : {})).concat(CREST_IN.map(d => ({ f: hot, d }))), stripes: false,
-            nose: cm ? "#b4c0e8" : "#f0b030", paw: cm ? "#a8aed0" : "#e8a030", tail: { w: 1.5, c: cm ? "#c4d0f8" : lighter(c, 0.2), tip: cm ? "#8a6ae0" : "#f8d040", n: 3 },
+            nose: cm ? "#8e9199" : "#f0b030", paw: cm ? "#a8aed0" : "#e8a030", tail: { w: 1.5, c: cm ? "#c4d0f8" : lighter(c, 0.2), tip: cm ? "#8a6ae0" : "#f8d040", n: 3 },
             back: foldWing(lighter(c, 0.1), lighter(c, 0.25), hot, darker(c, 0.3)), fx: { spark: "ember", float: true }, moves: ["rises from the ashes"] }; }],
     // a comet's brush drawn out to a finer point (plans tail.point): pale, lying, it read as a paddle
     ["griffin", (c, sky) => ({ plan: "griffin", planOver: sky === "Comet" ? { tail: { point: 1 } } : undefined, ear: "none", nose: "#d8a030", paw: "#77716c", shade: darker(c, 0.34), eye: "#1e1414", iris: "#f2c14e", head: [{ f: darker(c, 0.3), d: EAGLE_BROW }],
         back: bigWing(lighter(c, 0.45), lighter(c, 0.25), darker(c, 0.25), darker(c, 0.2)), moves: ["takes flight"] })],
-    // a kirin: a horse's head and neck (the unicorn's plan), a mane, two branched antlers swept back from the brow over
+    // a kirin: a horse's head and neck (the unicorn's plan), a mane, two short horns curved back from the brow over
     // small laid-back ears, a small beard, scales along its back and flank, an ox's tail with a pointed brush
     ["kirin", (c, sky) => { const h = lum(c) > 0.55 ? mix(c, "#6a5038", 0.5) : lighter(c, 0.4), m = darker(c, 0.3);
         return { plan: "unicorn", planOver: { tail: Object.assign({ tuft: 1.1, brush: 1, fluff: 0, len: 0.9 }, sky === "Comet" ? { point: 1 } : {}) }, ear: "kirin", stripes: false, paw: h, eye: "#1e1414", iris: "#3a2a24", tail: { w: 1.6, tip: m }, behind: horseMane(m, m, darker(c, 0.2)),
-            top: [{ s: darker(h, 0.45), w: 0.85, d: KIRIN_ANTLERS }, { s: h, w: 0.5, d: KIRIN_ANTLERS }], head: [{ f: m, d: KIRIN_BEARD }], body: [coat({ s: darker(c, 0.22), w: 0.28, d: KIRIN_SCALES })],
+            top: [{ f: darker(h, 0.12), s: darker(h, 0.45), w: 0.3, d: KIRIN_HORN_FAR }, { f: h, s: darker(h, 0.45), w: 0.3, d: KIRIN_HORN }], head: [{ f: m, d: KIRIN_BEARD }], body: [coat({ s: darker(c, 0.22), w: 0.28, d: KIRIN_SCALES })],
             fx: { glow: lighter(c, 0.45) }, moves: ["horn sparkle"] }; }],
     // a wyrm: a wingless dragon-serpent (plans dragon, CatMoves.js shapes serpent, skulls wyrm), no ears; its tail as
     // thick as its thin rump, so it runs on out of it; a dark one edged lighter, so it holds on a dark ground
@@ -1283,8 +1284,13 @@ const jobs = [["barista", [["apron", "#3a7a5a"]]], ["chef", [["toque", "#f6efe4"
     ["bard", [["beret", "#8a4a8a"], ["scarf", "#d8a030"]]], ["ranger", [["leafcrown", "#6a9a4a"], ["scarf", "#7a5a3a"]]], ["cowpoke", [["cowboy", "#8a5a2a"], ["bandana", "#c0392b"]]],
     ["rocker", [["headphones", "#c0392b"], ["shades", "#2a2420"]]], ["monarch", [["crown", "#d8a030"], ["cape", "#8a2a3a"]]], ["sage", [["glasses", "#2a2420"], ["bowtie", "#3a5a8a"]]]];
 // an apron on a seal's or a squirrel's own trunk (CatMoves.js shapes): its bib and ties would not lie on it, so a bib laid on
-// its chest (inside its outline) under the neck strap; a capybara's barrel shows too little chest for it, so it wears the cat's
-const apronOn = (o, c) => plans[o.plan] && plans[o.plan].body && /^(torpedo|hunch)$/.test(plans[o.plan].body.shape) ? { body: [coat({ f: c, d: "M0 3Q3.6 3.2 5.2 5.8Q6 8.8 5 10.5L0 10.5Z" })], top: gearOn("apron", c).top } : gearOn("apron", c);
+// its chest (inside its outline) under the neck strap; a capybara's big head hides its chest, so its bib hangs on the
+// barrel's front just behind the head, edged, with a pocket, its strap up round the neck, no ties round the body (they read as a harness)
+const shapeOf = o => plans[o.plan] && plans[o.plan].body && plans[o.plan].body.shape;
+const apronOn = (o, c) => /^(torpedo|hunch)$/.test(shapeOf(o)) ? { body: [coat({ f: c, d: "M0 3Q3.6 3.2 5.2 5.8Q6 8.8 5 10.5L0 10.5Z" })], top: gearOn("apron", c).top }
+    : shapeOf(o) === "barrel" ? { body: [coat({ f: c, s: darker(c, 0.35), w: 0.3, d: "M5 3.2H7.6Q8 6.6 8.8 10.4H4.6Q4.8 6.6 5 3.2Z" }),
+        coat({ s: darker(c, 0.3), w: 0.45, d: "M5.2 3.3Q4.9 1.4 4.2 -0.2M7.4 3.3Q6.6 1.2 4.2 -0.2" }), coat({ s: darker(c, 0.35), w: 0.25, d: "M5.4 7H8V8.8H5.4Z" })] }
+    : gearOn("apron", c);
 fill("epic", 280, weave(...jobs.map(([j, gs]) => roster30.map(([n, mk]) => [cap1(j) + " " + n, gs.reduce((o, [g, c]) => merge(o, g === "apron" ? apronOn(o, c) : gearOn(g, c)), mk()), [j]]))));
 
 // main · puns for the legendary and mythic tiers
