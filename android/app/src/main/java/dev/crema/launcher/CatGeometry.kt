@@ -93,10 +93,10 @@ object CatGeometry {
                     val drop: Double = 0.0, val gait: String = "walk", val spines: Double = 0.0,
                     // a lion's tassel, an otter's tapered tail, an axolotl's fin; a varied fan turned back by so many degrees
                     val tuft: Double = 0.0, val taper: Double = 0.0, val fin: Double = 0.0, val sweep: Double = 0.0,
-                    // sitting, the chest held up higher (a rabbit sat up tall); a round belly hung low between the legs; a seal's hind flippers
-                    val rear: Double = 0.0, val belly: Double = 0.0, val flipper: Double = 0.0,
-                    // the back bowed round over its middle (a hamster's); the eyes set further back and up (a capybara's)
-                    val round: Double = 0.0, val eyeX: Double = 0.0, val eyeY: Double = 0.0) {
+                    // sitting, the chest held up higher (a rabbit sat up tall); a seal's hind flippers
+                    val rear: Double = 0.0, val flipper: Double = 0.0,
+                    // the eyes set further back and up (a capybara's); a build's own trunk (shapes); cheek pouches (pouchD)
+                    val eyeX: Double = 0.0, val eyeY: Double = 0.0, val shape: String = "", val pouch: Double = 0.0) {
         companion object {
             val CAT = Plan()
             private val read = HashMap<String, Plan>()
@@ -112,8 +112,8 @@ object CatGeometry {
                         b.optDouble("hump", 0.0), b.optDouble("back", 0.0), l.optString("foot", "paw"), h.optDouble("eyeK", 1.0), h.optString("eye", "cat"),
                         h.optDouble("drop", 0.0), o.optString("gait", "walk"), g("coat").optDouble("spines", 0.0),
                         t.optDouble("tuft", 0.0), t.optDouble("taper", 0.0), t.optDouble("fin", 0.0), t.optDouble("sweep", 0.0),
-                        b.optDouble("rear", 0.0), b.optDouble("belly", 0.0), t.optDouble("flipper", 0.0),
-                        b.optDouble("round", 0.0), h.optDouble("eyeX", 0.0), h.optDouble("eyeY", 0.0))
+                        b.optDouble("rear", 0.0), t.optDouble("flipper", 0.0),
+                        h.optDouble("eyeX", 0.0), h.optDouble("eyeY", 0.0), b.optString("shape", ""), h.optDouble("pouch", 0.0))
                 } }
             }
         }
@@ -134,6 +134,16 @@ object CatGeometry {
     private val sitT = pts(8.6, 8.9, 12.2, 7.7, 15.7, 8.4, 18.9, 10.1, 21.8, 12.4, 23.2, 14.5)
     private val sitB = pts(8.1, 10.6, 8.7, 13.0, 10.8, 14.6, 13.8, 15.6, 17.6, 15.95, 22.6, 15.95)
     private val hump = doubleArrayOf(0.0, 0.35, 0.9, 1.0, 0.55, 0.1)
+    // a build's own trunk (CatMoves.js shapes, a plan's shape): its columns lying, standing and sitting, and where its head sits in each
+    private class Shape(val lieT: List<DoubleArray>, val lieB: List<DoubleArray>, val upT: List<DoubleArray>, val upB: List<DoubleArray>,
+                        val sitT: List<DoubleArray>, val sitB: List<DoubleArray>, val head: List<DoubleArray>)
+    private val catShape = Shape(lieT, lieB, upT, upB, sitT, sitB, emptyList())
+    private val shapes = mapOf(
+        // a hamster: one egg from the head to the rump, only its feet under the belly; sitting up, a pear; lying, a low loaf
+        "egg" to Shape(pts(8.2, 9.2, 11.6, 6.8, 15.4, 6.5, 19.4, 6.6, 23.2, 7.6, 25.9, 10.6), pts(7.6, 14.4, 9.6, 15.9, 13.4, 15.95, 18.0, 15.95, 22.6, 15.95, 26.0, 14.6),
+            pts(8.6, 6.0, 11.8, 3.8, 15.4, 3.3, 19.2, 3.6, 22.8, 5.6, 25.2, 9.4), pts(8.2, 13.4, 10.6, 14.9, 14.4, 15.1, 18.2, 15.1, 21.8, 14.8, 24.4, 13.0),
+            pts(10.4, 5.2, 13.6, 3.2, 17.2, 4.4, 20.4, 7.8, 22.2, 11.6, 22.0, 14.8), pts(9.4, 9.4, 8.8, 12.8, 10.2, 15.4, 13.6, 15.95, 17.6, 15.95, 20.8, 15.95),
+            pts(1.0, 2.2, 0.6, -0.2, 5.6, -2.4)))
 
     class Trunk(val t: List<DoubleArray>, val b: List<DoubleArray>, val sf: Double, val sh: Double, val sit: Double, val floor: Double,
                 val ring: Double, val side: Double, val shoulder: DoubleArray, val hip: DoubleArray, val plan: Plan = Plan.CAT, val held: Double = 0.0)
@@ -158,7 +168,8 @@ object CatGeometry {
         return trunkOf(stand, sit, bow, arch, crouch, sx, sy, ring, side, plan).also { m.key = key; m.trunk = it }
     }
     private fun trunkOf(stand: Double, sit: Double, bow: Double, arch: Double, crouch: Double, sx: Double, sy: Double, ring: Double, side: Double, plan: Plan): Trunk {
-        val E = legLift(plan); val D = plan.depth; val U = plan.hump; val K = plan.back; val R = plan.rear
+        val S = shapes[plan.shape]; val B = S ?: catShape
+        val E = if (S != null) 0.0 else legLift(plan); val D = plan.depth; val U = plan.hump; val K = plan.back; val R = if (S != null) 0.0 else plan.rear
         fun lie(l: DoubleArray, c: DoubleArray, s: DoubleArray) = pt(l[0] + (c[0] - l[0]) * ring + (s[0] - l[0]) * side, l[1] + (c[1] - l[1]) * ring + (s[1] - l[1]) * side)
         val sf = unit(stand - bow)
         val sh = unit(stand + bow)
@@ -175,8 +186,8 @@ object CatGeometry {
         for (i in 0 until 6) {
             val w = sf + (sh - sf) * i / 5.0
             val e = E * max(w, sit * (1 - i / 5.0) * (if (E < 0) 0.4 else 1.0)) + R * sit * (1 - i / 5.0) // long legs lift it standing, and its chest sitting (short ones lower the chest less)
-            t.add(at(lie(lieT[i], curlT[i], sideT[i]), upT[i], sitT[i], w, 4 * arch * hump[i] + e))
-            b.add(at(lie(lieB[i], curlB[i], sideB[i]), upB[i], sitB[i], w, 2.6 * arch * hump[i] * w + e))
+            t.add(at(lie(B.lieT[i], curlT[i], sideT[i]), B.upT[i], B.sitT[i], w, 4 * arch * hump[i] + e))
+            b.add(at(lie(B.lieB[i], curlB[i], sideB[i]), B.upB[i], B.sitB[i], w, 2.6 * arch * hump[i] * w + e))
             if (D != 1.0) b[i] = mixP(t[i], b[i], 1 + (D - 1) * max(w, sit * (1 - i / 5.0))) // a slimmer chest, standing
             if (U != 0.0) t[i] = pt(t[i][0], t[i][1] - U * humpAt[i] * (0.55 + 0.45 * max(w, sit))) // a hump over the shoulders, lying too
             if (K != 0.0) { // the rump held high, standing: the back arched up to the top of the haunch and round over the tail
@@ -188,17 +199,9 @@ object CatGeometry {
         val shoulder = at(lie(pt(10.6, 11.4), pt(12.0, 12.0), pt(10.4, 12.6)), pt(11.2, 8.6), pt(10.8, 10.4), sf, E * max(sf, sit) + R * sit)
         val hip = at(lie(pt(22.3, 11.4), pt(21.6, 11.6), pt(22.6, 12.6)), pt(22.6, 8.4), pt(19.2, 12.6), sh, arch + E * sh + (if (plan.foot == "hare") 0.0 else K * 0.75) * sh * (1 - sit)) // a rabbit's hip stays low in its round haunch
         var held = 0.0
-        if (E < 0) { // a low, deep body (a hamster's) is held up whole off its feet, its belly never down through the floor
+        if (E < 0) { // a low, deep body (an otter's) is held up whole off its feet, its belly never down through the floor
             for (i in 1 until 5) held = max(held, b[i][1] - (floor - 1.5 * (sf + (sh - sf) * i / 5.0) * (1 - sit)))
             for (p in t + b + listOf(shoulder, hip)) p[1] -= held
-        }
-        if (plan.round != 0.0) for (i in 1 until 5) { // the back bowed round over its middle, sitting out behind as well as up; lying, a lower loaf
-            val s = plan.round * Math.pow(sin(PI * i / 5.0), 2.0) * (0.4 + 0.6 * max(sf + (sh - sf) * i / 5.0, sit))
-            t[i] = pt(t[i][0] + 0.4 * s * sit, t[i][1] - s * (1 - 0.1 * sit))
-        }
-        if (plan.belly != 0.0) for (i in 1 until 6) { // a round belly hung low between its legs, as low as its chest's (a hamster's)
-            val y = floor - 1.5 * (sf + (sh - sf) * i / 5.0) * (1 - sit)
-            if (y > b[i][1]) b[i][1] += (y - b[i][1]) * plan.belly * (if (i < 5) 1.0 else 0.5)
         }
         return Trunk(t, b, sf, sh, sit, floor, ring, side, shoulder, hip, plan, held)
     }
@@ -799,6 +802,11 @@ object CatGeometry {
     // ---- the head: 13 x 13 of its own pixels, worn at the plan's headK ----
     fun headAt(c: Trunk): DoubleArray {
         val up = max(c.sf, c.sit)
+        val S = shapes[c.plan.shape]
+        if (S != null) { // a build's own trunk carries its head where it says
+            val p = mixP(S.head[0], S.head[1], c.sf)
+            return pt(p[0] + (S.head[2][0] - S.head[0][0]) * c.sit, p[1] + (S.head[2][1] - S.head[0][1]) * c.sit + c.floor - 16)
+        }
         return pt(1.3 - 0.4 * c.sf + 1.6 * c.sit + 0.4 * c.plan.drop * up, 4.4 + (c.floor - 16) * (1 - c.sf) - 1.3 * c.sf - 4.6 * c.sit - legLift(c.plan) * up - c.plan.rear * c.sit + c.plan.drop * up - c.held)
     }
     // a stub tail's pompom: on the rump, tucked into the haunch sitting
@@ -806,6 +814,17 @@ object CatGeometry {
     const val skull = "M3 4.1C4.1 3.1 5.3 2.8 6.6 2.8C8 2.8 9.3 3.2 10.1 4.2C11 5.2 11.6 6.6 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1Z"
     // its outline without the crown between the ears (a pale coat's edge: its ends go under the ears, no dash left between them)
     const val skullRim = "M10.1 4.2C11 5.2 11.6 6.6 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1"
+    // cheek pouches (a plan's pouch, k): the skull's outline swollen out at the jaw, the near cheek more (before snoutD)
+    fun pouchD(d: String, k: Double): String {
+        if (k == 0.0) return d
+        return turned.keep("pouch$k$d") {
+            mapD(d) { p ->
+                val x = p[0] - 6.5; val y = p[1] - 7.4; val l = len(x, y); val near = hypot(p[0] - 10.6, p[1] - 9.8); val far = hypot(p[0] - 2.2, p[1] - 10)
+                val g = k * (1.3 * exp(-near * near / 3.2) + 0.7 * exp(-far * far / 2.6))
+                pt(p[0] + x / l * g, p[1] + y / l * g)
+            }
+        }
+    }
     const val cheek = "M10.6 4.8C11.2 5.7 11.6 6.8 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C7.5 11.5 9.2 10.6 9.9 9.1C10.6 7.7 10.8 6.3 10.6 4.8Z"
     const val brow = "M3.6 3.9C4.6 3.2 5.6 3 6.6 3C7.6 3 8.6 3.2 9.4 3.8C8.4 3.7 7.5 3.8 6.5 3.9C5.5 3.9 4.5 3.8 3.6 3.9Z"
     const val muzzle = "M5 8.9C5.9 8.3 7.3 8.6 7.4 9.7C7.45 10.5 6.9 10.9 6.3 11C6.1 11.5 5.6 11.75 5 11.75C4.3 11.75 3.8 11.5 3.7 11C3 10.9 2.5 10.4 2.6 9.7C2.7 8.6 4.1 8.3 5 8.9Z"

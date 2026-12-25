@@ -1061,7 +1061,7 @@ Item {
                 Layers { // a pale coat's edge round the skull, the skull over its inner half; not over the crown between the ears
                     anchors.fill: parent
                     visible: root.edge.a > 0
-                    l: [{ s: root.edge, w: 0.6, d: M.snoutD(M.skullRim, root.plan.head.muzzle) }]
+                    l: [{ s: root.edge, w: 0.6, d: M.snoutD(M.pouchD(M.skullRim, root.plan.head.pouch), root.plan.head.muzzle) }]
                 }
                 Layers {
                     anchors.fill: parent
@@ -1073,10 +1073,10 @@ Item {
                     transform: [Scale { origin.x: 9; origin.y: 4.2; xScale: root.plan.ear.scale; yScale: root.plan.ear.scale }, Rotation { origin.x: 9; origin.y: 4.2; angle: root.earR }]
                     l: [{ f: root.tint(root.lk.ear.c), s: root.earEdge, w: 0.35, d: M.earD(root.lk.ear.R) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Ri) }, root.tufts[1] ? { f: root.dark, d: root.tufts[1] } : {}]
                 }
-                // skull, the shade under its cheek, the light on its brow; the face on it turned three-quarters (yaw)
+                // skull, the shade under its cheek, the light on its brow; the face on it turned three-quarters (yaw); a plan's cheek pouches swell the first two
                 Layers {
                     anchors.fill: parent
-                    l: [{ f: root.fur, d: M.snoutD(M.skull, root.plan.head.muzzle) }, { f: root.shade, d: root.faceD(M.cheek) }, { f: root.light, d: root.faceD(M.brow) }]
+                    l: [{ f: root.fur, d: M.snoutD(M.pouchD(M.skull, root.plan.head.pouch), root.plan.head.muzzle) }, { f: root.shade, d: root.faceD(M.pouchD(M.cheek, root.plan.head.pouch)) }, { f: root.light, d: root.faceD(M.brow) }]
                 }
                 // muzzle: chin and whisker pads
                 Layers {

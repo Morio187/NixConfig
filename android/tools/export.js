@@ -125,9 +125,15 @@ for (const id of planned) {
     out.spines = P.coat.spines ? Mx.spinesD(Mx.trunk(...poses.stand, plan), P.coat.spines) : null;
     out.face = { skull: Mx.snoutD(Mx.skull, P.head.muzzle), muzzle: Mx.yawD(Mx.snoutD(Mx.muzzle, P.head.muzzle), 20), nose: Mx.yawD(Mx.snoutD(Mx.noses[P.head.nose].nose, P.head.muzzle), 20),
         mouth: Mx.snoutD(Mx.noses[P.head.nose].mouth, P.head.muzzle), iris: Mx.yawD(Mx.snoutD(e.iris, P.head.muzzle), 20), tip: Mx.tipD(Mx.noses[P.head.nose].nose, Mx.noses[P.head.nose].nose, P.head.muzzle, 20),
-        tipMouth: Mx.tipD(Mx.noses[P.head.nose].mouth, Mx.noses[P.head.nose].nose, P.head.muzzle, 20), pupil: e.pupil, marks: lk.marks.head.map(m => ({ d: m.d, out: Mx.snoutD(m.d, P.head.muzzle) })) };
+        tipMouth: Mx.tipD(Mx.noses[P.head.nose].mouth, Mx.noses[P.head.nose].nose, P.head.muzzle, 20), pupil: e.pupil, marks: lk.marks.head.map(m => ({ d: m.d, out: Mx.snoutD(m.d, P.head.muzzle) })),
+        pouch: { skull: Mx.snoutD(Mx.pouchD(Mx.skull, P.head.pouch), P.head.muzzle), rim: Mx.snoutD(Mx.pouchD(Mx.skullRim, P.head.pouch), P.head.muzzle), cheek: Mx.yawD(Mx.snoutD(Mx.pouchD(Mx.cheek, P.head.pouch), P.head.muzzle), 20) } };
     fx.plans.push(out);
 }
+// each build's own trunk (CatMoves.js shapes) on a plan of nothing else, over every pose: its outline and where its head sits
+fx.shapes = Object.keys(Mx.shapes).map(shape => ({ shape, poses: Object.entries(poses).map(([name, a]) => {
+    const c = Mx.trunk(...a, { body: { shape } });
+    return { name, args: a, t: c.t, b: c.b, shoulder: c.shoulder, hip: c.hip, headAt: Mx.headAt(c), trunkD: Mx.trunkD(c, [3.2, 5.1], [5.8, 13.4]) };
+}) }));
 fs.mkdirSync(path.join(__dirname, "../app/src/test/resources"), { recursive: true });
 fs.writeFileSync(path.join(__dirname, "../app/src/test/resources/geometry.json"), JSON.stringify(fx));
 // the shell's sounds (crema/assets/sounds, synthesised by crema/dev/make-sounds.py), copied as generated assets

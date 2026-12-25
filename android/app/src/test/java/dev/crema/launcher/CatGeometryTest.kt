@@ -151,6 +151,10 @@ class CatGeometryTest {
             same(f.getString("tip"), CatGeometry.tipD(nose.nose, nose.nose, m, 20.0), "$id tip", body)
             same(f.getString("tipMouth"), CatGeometry.tipD(nose.mouth, nose.nose, m, 20.0), "$id tipMouth", body)
             same(f.getString("pupil"), e.pupil, "$id pupil", body)
+            val pouch = f.getJSONObject("pouch") // cheek pouches swell the skull, its edge and the shade under the cheek
+            same(pouch.getString("skull"), CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.skull, plan.pouch), m), "$id pouch skull", body)
+            same(pouch.getString("rim"), CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.skullRim, plan.pouch), m), "$id pouch rim", body)
+            same(pouch.getString("cheek"), CatGeometry.yawD(CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.cheek, plan.pouch), m), 20.0), "$id pouch cheek", body)
             val marks = f.getJSONArray("marks")
             for (k in 0 until marks.length()) { val mk = marks.getJSONObject(k); same(mk.getString("out"), CatGeometry.snoutD(mk.getString("d"), m), "$id mark $k", body) }
             // its gait's lift over a stride, and a hedgehog's spines standing
@@ -160,6 +164,17 @@ class CatGeometryTest {
             if (sp != null) { val g = args((0 until ps.length()).map { ps.getJSONObject(it) }.first { it.getString("name") == "stand" })
                 val c = CatGeometry.trunk(g.getDouble(0), g.getDouble(1), g.getDouble(2), g.getDouble(3), g.getDouble(4), g.getDouble(5), g.getDouble(6), g.getDouble(7), g.getDouble(8), plan); val kt = CatGeometry.spinesD(c, plan.spines)
                 same(sp.getString("d"), kt.d, "$id spines", body); same(sp.getString("tips"), kt.tips, "$id spine tips", body) } }
+    }
+    @Test fun shapes() = fx.getJSONArray("shapes").let { a ->
+        for (n in 0 until a.length()) { val o = a.getJSONObject(n); val shape = o.getString("shape")
+            val plan = CatGeometry.Plan.of(JSONObject().put("body", JSONObject().put("shape", shape)))
+            assertEquals("$shape is read", shape, plan.shape)
+            val ps = o.getJSONArray("poses")
+            for (q in 0 until ps.length()) { val po = ps.getJSONObject(q); val g = args(po); val what = "$shape ${po.getString("name")}"
+                val c = CatGeometry.trunk(g.getDouble(0), g.getDouble(1), g.getDouble(2), g.getDouble(3), g.getDouble(4), g.getDouble(5), g.getDouble(6), g.getDouble(7), g.getDouble(8), plan)
+                pts(po.getJSONArray("t"), c.t, "$what t"); pts(po.getJSONArray("b"), c.b, "$what b")
+                pts(JSONArray().put(po.getJSONArray("shoulder")).put(po.getJSONArray("hip")).put(po.getJSONArray("headAt")), listOf(c.shoulder, c.hip, CatGeometry.headAt(c)), "$what shoulder, hip, head")
+                same(po.getString("trunkD"), CatGeometry.trunkD(c, doubleArrayOf(3.2, 5.1), doubleArrayOf(5.8, 13.4)), "$what trunkD", body) } }
     }
     @Test fun ears() = fx.getJSONArray("ears").let { a ->
         for (i in 0 until a.length()) { val o = a.getJSONObject(i)

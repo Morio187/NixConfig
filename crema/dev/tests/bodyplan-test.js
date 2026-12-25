@@ -180,4 +180,15 @@ for (const s of S.list) {
     assert(e.lie.high <= 16.4, s.id + " lying reaches over the screen's top");
     assert(e.stand.high <= tallest && e.sit.high <= tallest, s.id + " taller than the fox");
 }
+// a hamster's own trunk (CatMoves.js shapes egg): standing, one egg highest over its middle with only its feet under the
+// belly; sitting, a pear wider at the floor than up under its head; lying, a loaf lower than it stands
+{
+    const P = S.look("golden-hamster").plan, up = M.trunk(1, 0, 0, 0, 0, 1, 1, 0, 0, P), sat = M.trunk(0, 1, 0, 0, 0, 1, 1, 0, 0, P), lay = M.trunk(0, 0, 0, 0, 0, 1, 1, 0, 0, P);
+    const top = c => Math.min(...c.t.map(p => p[1])), high = up.t.indexOf(up.t.find(p => p[1] === top(up)));
+    assert(high === 2 || high === 3, "the standing hamster's back is highest over its middle");
+    assert(up.b.slice(1, 5).every(p => up.floor - p[1] < 1.6), "only the hamster's feet show under its belly");
+    assert(sat.b[4][0] - sat.b[1][0] > sat.t[2][0] - sat.t[1][0], "the sitting hamster is a pear, wide at the floor");
+    assert(lay.floor - top(lay) < 0.85 * (up.floor - top(up)), "the lying hamster is a loaf, lower than it stands");
+    assert(M.planOf(S.look("a-mug-us").plan).body.shape === "", "a-mug-us keeps the cat's trunk");
+}
 console.log("body plan: the cat's plan draws as before (" + fx.trunk.length + " poses, " + fx.legs.length + " legs, " + fx.tails.length + " tails), " + planned + " looks have a plan, " + rimmed + " fit the bar");

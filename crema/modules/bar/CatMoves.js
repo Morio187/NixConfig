@@ -1018,11 +1018,11 @@ const n2 = x => Math.round(x * 100) / 100;
 // tail.tuft: a lion's tassel at the end, taper: an otter's thick pointed tail, fin: an axolotl's membrane (tailD);
 // tail.carry hook: a big cat's, low with the end turned up; tail.sweep: a varied fan turned back by so many degrees
 // legs.foot hoof (a horse's) or talon (a bird's: three clawed toes forward, one back); head.nose beak, horse, snout (a dragon's)
-// body.rear: sitting, the chest held up that much higher (a rabbit sat up tall); body.belly: a round belly hung low between the legs; legs.foot flipper: a seal's, a paddle
+// body.rear: sitting, the chest held up that much higher (a rabbit sat up tall); legs.foot flipper: a seal's, a paddle
 // forward along the floor, its hind legs none (tail.flipper: its hind flippers, a fan at the tail's end)
-// tail.carry plume: a squirrel's, up over the back however it lies or sits; body.round: the back bowed up round over its
-// middle (a hamster's egg, sitting a pear); head.eyeX, eyeY: the eyes set further back and up (a capybara's)
-const CAT = { size: 1, body: { depth: 1, hump: 0, back: 0, rear: 0, belly: 0, round: 0 }, legs: { len: 1, thick: 1, paw: 1, foot: "paw" }, head: { k: 0.8, muzzle: 0, slant: 0, nose: "cat", whiskers: 1, eyeK: 1, eye: "cat", drop: 0, eyeX: 0, eyeY: 0 },
+// tail.carry plume: a squirrel's, up over the back however it lies or sits; head.eyeX, eyeY: the eyes set further back and up (a capybara's)
+// body.shape: a build's own trunk (shapes), in place of the cat's; head.pouch: cheek pouches, the skull's outline swollen at the jaw (pouchD)
+const CAT = { size: 1, body: { depth: 1, hump: 0, back: 0, rear: 0, shape: "" }, legs: { len: 1, thick: 1, paw: 1, foot: "paw" }, head: { k: 0.8, muzzle: 0, slant: 0, nose: "cat", whiskers: 1, eyeK: 1, eye: "cat", drop: 0, eyeX: 0, eyeY: 0, pouch: 0 },
     ear: { scale: 1 }, tail: { len: 1, fluff: 0, carry: "cat", spread: 11, vary: 0, lag: 0, tuft: 0, taper: 0, fin: 0, sweep: 0, flipper: 0 }, gait: "walk", coat: { spines: 0 } };
 const plans = {};
 // a look's plan (only what differs from the cat) filled in from CAT; the same few plans are asked for every frame
@@ -1045,6 +1045,18 @@ function planOf(o) {
 const legLift = P => (P.legs.len - 1) * 6.6;
 
 const humpAt = [0.35, 1, 0.75, 0.25, 0, 0], backAt = [0, 0.15, 0.45, 0.8, 1, 0.8];
+// a build's own trunk (a plan's body.shape): its columns lying, standing and sitting, as the cat's above (the floor at
+// y 16), and where its head sits in each (headAt). Its legs are hidden in it, only the feet show (CatLeg). Curled
+// and flopped it blends into the cat's, as the cat does. CatGeometry.kt's shapes mirror these
+const catShape = { lieT, lieB, upT, upB, sitT, sitB };
+const shapes = {
+    // a hamster: one egg from the head to the rump, highest over its middle, only its feet under the belly; sitting
+    // up, a pear; lying, a low loaf
+    egg: { lieT: [[8.2, 9.2], [11.6, 6.8], [15.4, 6.5], [19.4, 6.6], [23.2, 7.6], [25.9, 10.6]], lieB: [[7.6, 14.4], [9.6, 15.9], [13.4, 15.95], [18, 15.95], [22.6, 15.95], [26, 14.6]],
+        upT: [[8.6, 6], [11.8, 3.8], [15.4, 3.3], [19.2, 3.6], [22.8, 5.6], [25.2, 9.4]], upB: [[8.2, 13.4], [10.6, 14.9], [14.4, 15.1], [18.2, 15.1], [21.8, 14.8], [24.4, 13]],
+        sitT: [[10.4, 5.2], [13.6, 3.2], [17.2, 4.4], [20.4, 7.8], [22.2, 11.6], [22, 14.8]], sitB: [[9.4, 9.4], [8.8, 12.8], [10.2, 15.4], [13.6, 15.95], [17.6, 15.95], [20.8, 15.95]],
+        head: [[1, 2.2], [0.6, -0.2], [5.6, -2.4]] }
+};
 
 // c: the trunk's columns and what the limbs need of them. sx, sy stretch it from the rump and the floor, as ever.
 // P: the body plan (planOf); the trunk carries it to the legs, tail and head
@@ -1052,7 +1064,7 @@ function trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, P) {
     ring = ring || 0;
     side = side || 0;
     P = planOf(P);
-    const E = legLift(P), D = P.body.depth, U = P.body.hump, K = P.body.back, R = P.body.rear;
+    const S = shapes[P.body.shape], B = S || catShape, E = S ? 0 : legLift(P), D = P.body.depth, U = P.body.hump, K = P.body.back, R = S ? 0 : P.body.rear;
     const lie = (l, c, s) => [l[0] + (c[0] - l[0]) * ring + (s[0] - l[0]) * side, l[1] + (c[1] - l[1]) * ring + (s[1] - l[1]) * side];
     const sf = unit(stand - bow), sh = unit(stand + bow), floor = 16 + 2.3 * stand; // floor: see CafeCat, by and stand
     const at = (l, u, s, w, lift) => {
@@ -1063,8 +1075,8 @@ function trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, P) {
     const hump = [0, 0.35, 0.9, 1, 0.55, 0.1], t = [], b = [];
     for (let i = 0; i < 6; i++) {
         const w = sf + (sh - sf) * i / 5, e = E * Math.max(w, sit * (1 - i / 5) * (E < 0 ? 0.4 : 1)) + R * sit * (1 - i / 5); // long legs lift it standing, and its chest sitting (short ones lower the chest less)
-        t.push(at(lie(lieT[i], curlT[i], sideT[i]), upT[i], sitT[i], w, 4 * arch * hump[i] + e));
-        b.push(at(lie(lieB[i], curlB[i], sideB[i]), upB[i], sitB[i], w, 2.6 * arch * hump[i] * w + e));
+        t.push(at(lie(B.lieT[i], curlT[i], sideT[i]), B.upT[i], B.sitT[i], w, 4 * arch * hump[i] + e));
+        b.push(at(lie(B.lieB[i], curlB[i], sideB[i]), B.upB[i], B.sitB[i], w, 2.6 * arch * hump[i] * w + e));
         if (D !== 1) { // a slimmer chest: the belly comes up, standing (lying, it stays on the floor)
             const k = 1 + (D - 1) * Math.max(w, sit * (1 - i / 5));
             b[i] = mixP(t[i], b[i], k);
@@ -1079,7 +1091,7 @@ function trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, P) {
     }
     const c = { t, b, sf, sh, sit, floor, ring, side,
         shoulder: at(lie([10.6, 11.4], [12, 12], [10.4, 12.6]), [11.2, 8.6], [10.8, 10.4], sf, E * Math.max(sf, sit) + R * sit), hip: at(lie([22.3, 11.4], [21.6, 11.6], [22.6, 12.6]), [22.6, 8.4], [19.2, 12.6], sh, arch + E * sh + (P.legs.foot === "hare" ? 0 : K * 0.75) * sh * (1 - sit)) }; // a rabbit's hip stays low in its round haunch
-    if (E < 0) { // a low, deep body (a hamster's) is held up whole off its feet, its belly never down through the floor
+    if (E < 0) { // a low, deep body (an otter's) is held up whole off its feet, its belly never down through the floor
         let up = 0;
         for (let i = 1; i < 5; i++)
             up = Math.max(up, b[i][1] - (floor - 1.5 * (sf + (sh - sf) * i / 5) * (1 - sit)));
@@ -1087,17 +1099,6 @@ function trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, P) {
             p[1] -= up;
         c.held = up; // and its head with it (headAt)
     }
-    if (P.body.round) // the back bowed round over its middle, sitting out behind as well as up; lying, a lower loaf
-        for (let i = 1; i < 5; i++) {
-            const s = P.body.round * Math.pow(Math.sin(Math.PI * i / 5), 2) * (0.4 + 0.6 * Math.max(sf + (sh - sf) * i / 5, sit));
-            t[i] = [t[i][0] + 0.4 * s * sit, t[i][1] - s * (1 - 0.1 * sit)];
-        }
-    if (P.body.belly) // a round belly hung low between its legs, as low as its chest's (a hamster's)
-        for (let i = 1; i < 6; i++) {
-            const y = floor - 1.5 * (sf + (sh - sf) * i / 5) * (1 - sit);
-            if (y > b[i][1])
-                b[i][1] += (y - b[i][1]) * P.body.belly * (i < 5 ? 1 : 0.5);
-        }
     if (P !== CAT)
         c.P = P;
     return c;
@@ -1606,12 +1607,27 @@ function asleepFor(marks) {
     return Object.assign({}, asleep, { hy: Math.min(asleep.hy, c.floor - h[1] - low * headK) });
 }
 function headAt(c) {
-    const P = c.P || CAT, up = Math.max(c.sf, c.sit);
+    const P = c.P || CAT, up = Math.max(c.sf, c.sit), S = shapes[P.body.shape];
+    if (S) { // a build's own trunk carries its head where it says
+        const p = mixP(S.head[0], S.head[1], c.sf);
+        return [p[0] + (S.head[2][0] - S.head[0][0]) * c.sit, p[1] + (S.head[2][1] - S.head[0][1]) * c.sit + c.floor - 16];
+    }
     return [1.3 - 0.4 * c.sf + 1.6 * c.sit + 0.4 * P.head.drop * up, 4.4 + (c.floor - 16) * (1 - c.sf) - 1.3 * c.sf - 4.6 * c.sit - legLift(P) * up - P.body.rear * c.sit + P.head.drop * up - (c.held || 0)];
 }
 const skull = "M3 4.1C4.1 3.1 5.3 2.8 6.6 2.8C8 2.8 9.3 3.2 10.1 4.2C11 5.2 11.6 6.6 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1Z";
 // its outline without the crown between the ears (a pale coat's edge: its ends go under the ears, no dash left between them)
 const skullRim = "M10.1 4.2C11 5.2 11.6 6.6 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1";
+// cheek pouches (a plan's head.pouch, k): the skull's outline swollen out at the jaw, the near cheek more, as the skull,
+// its edge and the shade under the cheek go through it (before snoutD); 0 leaves them as they are
+function pouchD(d, k) {
+    if (!k)
+        return d;
+    return mapD(d, p => {
+        const x = p[0] - 6.5, y = p[1] - 7.4, l = Math.hypot(x, y) || 1, near = Math.hypot(p[0] - 10.6, p[1] - 9.8), far = Math.hypot(p[0] - 2.2, p[1] - 10);
+        const g = k * (1.3 * Math.exp(-near * near / 3.2) + 0.7 * Math.exp(-far * far / 2.6));
+        return [p[0] + x / l * g, p[1] + y / l * g];
+    });
+}
 // the shade behind and under its cheek, the light on its brow, and the muzzle: whisker pads over the chin
 const cheek = "M10.6 4.8C11.2 5.7 11.6 6.8 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C7.5 11.5 9.2 10.6 9.9 9.1C10.6 7.7 10.8 6.3 10.6 4.8Z";
 const brow = "M3.6 3.9C4.6 3.2 5.6 3 6.6 3C7.6 3 8.6 3.2 9.4 3.8C8.4 3.7 7.5 3.8 6.5 3.9C5.5 3.9 4.5 3.8 3.6 3.9Z";
