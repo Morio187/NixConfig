@@ -1567,7 +1567,7 @@ class InteractionTest {
             dev.executeShellCommand("cmd package set-home-activity dev.crema.launcher/.HomeActivity") // only the default home may pin
             relaunch()
             assertTrue(sm.requestPinShortcut(sc, null))
-            rule.waitUntil(5000) { rule.onAllNodesWithTag("confirm-pin", true).fetchSemanticsNodes().isNotEmpty() }
+            rule.waitUntil(5000) { runCatching { rule.onAllNodesWithTag("confirm-pin", true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false) } // the confirm window opening: a moment with no compose root
             rule.onNodeWithText("Add to home").performClick()
             rule.waitUntil(5000) { pages().flatten().any { "test-onto" in it } }
             val e = pages().flatten().first { "test-onto" in it }

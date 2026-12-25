@@ -7,7 +7,9 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import androidx.compose.ui.semantics.SemanticsProperties
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -45,6 +47,27 @@ class AnswerTest {
         node("drawer-search").performTextReplacement("settings"); rule.waitForIdle()
         node("answer").assertDoesNotExist()
         node("web").assertExists()
+    }
+
+    // a search starts at its top, its apps, even when the drawer was scrolled down: the grid kept following its old first
+    // app, and the hits before it sat out of view above (the user, 2026-12-25)
+    @Test fun aSearchStartsAtItsApps() {
+        node("home").performTouchInput { swipeUp(startY = bottom * 0.85f, endY = top + height * 0.3f, durationMillis = 200) }
+        rule.waitForIdle()
+        repeat(3) { node("drawer-grid").performTouchInput { swipeUp(startY = bottom * 0.9f, endY = top + height * 0.4f, durationMillis = 300) }; rule.waitForIdle() }
+        val gridTop = node("drawer-grid").fetchSemanticsNode().boundsInRoot.top
+        fun firstShown() = rule.onAllNodes(hasAnyAncestor(hasTestTag("drawer-grid")) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), true).fetchSemanticsNodes()
+            .filter { it.boundsInRoot.top >= gridTop }.minWith(compareBy({ it.positionInRoot.y }, { it.positionInRoot.x })).config[SemanticsProperties.Text].joinToString()
+        fun scrolled() = node("drawer-grid").fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+        assertTrue("the drawer is scrolled down first", scrolled() > 0f)
+        // a letter of the app now at the top: the search still holds that app, with others before it
+        val k = firstShown().lowercase()
+        val before = ctx.getSystemService(android.content.pm.LauncherApps::class.java).profiles.flatMap { ctx.getSystemService(android.content.pm.LauncherApps::class.java).getActivityList(null, it) }
+            .map { it.label.toString().lowercase() }.filter { it < k }
+        val c = k.filter { it.isLetter() }.maxBy { ch -> before.count { ch in it } }
+        assertTrue("apps before '$k' share '$c'", before.count { c in it } >= 6)
+        node("drawer-search").performTextInput(c.toString()); rule.waitForIdle()
+        assertEquals("the search starts at its top (its apps)", 0f, scrolled())
     }
 
     // a row whose page the phone doesn't have would do nothing on a tap

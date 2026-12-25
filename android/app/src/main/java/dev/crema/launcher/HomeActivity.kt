@@ -1324,8 +1324,9 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             return
         }
         val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-        // a new order starts at its top: the grid would otherwise keep following the old first app down the list
-        LaunchedEffect(DrawerSort.effective) { grid.requestScrollToItem(0) } // at the next measure: scrollToItem here can land during one and throw
+        // a new order or a new search starts at its top: the grid would otherwise keep following the old first item down the list,
+        // and the apps (always first) slid out of view above (the user, 2026-12-25)
+        LaunchedEffect(DrawerSort.effective, q) { grid.requestScrollToItem(0) } // at the next measure: scrollToItem here can land during one and throw
         LaunchedEffect(grid.isScrollInProgress) { if (grid.isScrollInProgress) offered = true } // scrolled first: no keyboard
         // the held letter's apps, tinted while the finger is on the scroller (read in draw only: no recomposition)
         var held by remember { mutableStateOf<IntRange?>(null) }
