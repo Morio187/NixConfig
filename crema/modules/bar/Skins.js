@@ -1207,12 +1207,13 @@ const beasts = [
         return { plan: "phoenix", ear: "none", behind: CREST.map(d => Object.assign({ f: c, d }, lum(c) > 0.7 ? { s: darker(c, 0.42), w: 0.6 } : {})).concat(CREST_IN.map(d => ({ f: hot, d }))), stripes: false,
             nose: cm ? "#b4c0e8" : "#f0b030", paw: cm ? "#a8aed0" : "#e8a030", tail: { w: 1.5, c: cm ? "#c4d0f8" : lighter(c, 0.2), tip: cm ? "#8a6ae0" : "#f8d040", n: 3 },
             back: foldWing(lighter(c, 0.1), lighter(c, 0.25), hot, darker(c, 0.3)), fx: { spark: "ember", float: true }, moves: ["rises from the ashes"] }; }],
-    ["griffin", c => ({ plan: "griffin", ear: "none", nose: "#d8a030", paw: "#77716c", shade: darker(c, 0.34), eye: "#1e1414", iris: "#f2c14e", head: [{ f: darker(c, 0.3), d: EAGLE_BROW }],
+    // a comet's brush drawn out to a finer point (plans tail.point): pale, lying, it read as a paddle
+    ["griffin", (c, sky) => ({ plan: "griffin", planOver: sky === "Comet" ? { tail: { point: 1 } } : undefined, ear: "none", nose: "#d8a030", paw: "#77716c", shade: darker(c, 0.34), eye: "#1e1414", iris: "#f2c14e", head: [{ f: darker(c, 0.3), d: EAGLE_BROW }],
         back: bigWing(lighter(c, 0.45), lighter(c, 0.25), darker(c, 0.25), darker(c, 0.2)), moves: ["takes flight"] })],
     // a kirin: a horse's head and neck (the unicorn's plan), a mane, two branched antlers swept back from the brow over
     // small laid-back ears, a small beard, scales along its back and flank, an ox's tail with a pointed brush
-    ["kirin", c => { const h = lum(c) > 0.55 ? mix(c, "#6a5038", 0.5) : lighter(c, 0.4), m = darker(c, 0.3);
-        return { plan: "unicorn", planOver: { tail: { tuft: 1.1, brush: 1, fluff: 0, len: 0.9 } }, ear: "kirin", stripes: false, paw: h, eye: "#1e1414", iris: "#3a2a24", tail: { w: 1.6, tip: m }, behind: horseMane(m, m, darker(c, 0.2)),
+    ["kirin", (c, sky) => { const h = lum(c) > 0.55 ? mix(c, "#6a5038", 0.5) : lighter(c, 0.4), m = darker(c, 0.3);
+        return { plan: "unicorn", planOver: { tail: Object.assign({ tuft: 1.1, brush: 1, fluff: 0, len: 0.9 }, sky === "Comet" ? { point: 1 } : {}) }, ear: "kirin", stripes: false, paw: h, eye: "#1e1414", iris: "#3a2a24", tail: { w: 1.6, tip: m }, behind: horseMane(m, m, darker(c, 0.2)),
             top: [{ s: darker(h, 0.45), w: 0.85, d: KIRIN_ANTLERS }, { s: h, w: 0.5, d: KIRIN_ANTLERS }], head: [{ f: m, d: KIRIN_BEARD }], body: [coat({ s: darker(c, 0.22), w: 0.28, d: KIRIN_SCALES })],
             fx: { glow: lighter(c, 0.45) }, moves: ["horn sparkle"] }; }],
     // a wyrm: a wingless dragon-serpent (plans dragon, CatMoves.js shapes serpent, skulls wyrm), no ears; its tail as

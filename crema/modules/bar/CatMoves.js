@@ -1026,8 +1026,9 @@ const n2 = x => Math.round(x * 100) / 100;
 // head.eyeGap: the eyes set that much further apart, out to the sides; head.eyes 1: a head in profile, its near eye only (planEyes); legs.fore: the front legs' own foot, if not legs.foot (a griffin's talons)
 // tail.lieRoot: lying, a long tail's root bones as long as the cat's, so it rounds off the back of the haunch to the floor; its
 // extra length goes into the bones along the floor (a cheetah's)
+// tail.point: a brush (tail.brush) drawn out to a longer, finer point from nearer its root, a flame, not a paddle (a sky griffin's, a kirin's)
 const CAT = { size: 1, body: { depth: 1, hump: 0, back: 0, rear: 0, shape: "" }, legs: { len: 1, thick: 1, paw: 1, foot: "paw", fore: "" }, head: { k: 0.8, muzzle: 0, slant: 0, nose: "cat", whiskers: 1, eyeK: 1, eye: "cat", drop: 0, eyeX: 0, eyeY: 0, pouch: 0, whiskerLen: 1, skull: "", eyeGap: 0, eyes: 2 },
-    ear: { scale: 1 }, tail: { len: 1, fluff: 0, carry: "cat", spread: 11, vary: 0, lag: 0, tuft: 0, taper: 0, fin: 0, sweep: 0, flipper: 0, brush: 0, lieRoot: 0 }, gait: "walk", coat: { spines: 0 } };
+    ear: { scale: 1 }, tail: { len: 1, fluff: 0, carry: "cat", spread: 11, vary: 0, lag: 0, tuft: 0, taper: 0, fin: 0, sweep: 0, flipper: 0, brush: 0, lieRoot: 0, point: 0 }, gait: "walk", coat: { spines: 0 } };
 const plans = {};
 // a look's plan (only what differs from the cat) filled in from CAT; the same few plans are asked for every frame
 const filled = new Set();
@@ -1562,8 +1563,8 @@ function tailD(p, w, fluff, soft, T) {
         m.push(along(p, u));
         r.push(soft ? w * (0.14 + 0.5 * Math.sin(Math.PI * Math.pow(u, 1.5))) * Math.pow(1 - Math.pow(u, 6), 0.6) : f ? cat + (w * (0.26 + 0.36 * Math.sin(Math.PI * Math.pow(u, 1.25))) * (1 - 0.62 * Math.pow(u, 3)) - cat) * f : cat);
         if (tuft && T.brush) { // a pointed brush: the tail thins away into it, full a little past its root, drawn to a point
-            const k = unit((u - 0.7) / 0.3);
-            r[i] = Math.max(r[i] * (1 - k), w * 0.62 * tuft * Math.sin(Math.PI * Math.pow(k, 0.6)));
+            const k = unit((u - 0.7 + 0.12 * T.point) / (0.3 + 0.12 * T.point)); // point: longer, full nearer its root, drawn out finer
+            r[i] = Math.max(r[i] * (1 - k), w * 0.62 * tuft * Math.sin(Math.PI * Math.pow(k, 0.6 - 0.2 * T.point)));
         } else if (tuft)
             r[i] = Math.max(r[i], w * 0.62 * tuft * Math.sqrt(Math.max(0, 1 - Math.pow((u - 0.88) / 0.15, 2))));
         if (taper)

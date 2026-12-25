@@ -102,7 +102,9 @@ object CatGeometry {
                     // a pointed brush of a tuft (a griffin's, a kirin's); a head in profile shows its near eye only (eyes 1)
                     val brush: Double = 0.0, val eyes: Int = 2,
                     // lying, a long tail's root bones as long as the cat's, its extra length along the floor (a cheetah's)
-                    val lieRoot: Double = 0.0) {
+                    val lieRoot: Double = 0.0,
+                    // a brush drawn out to a longer, finer point from nearer its root (a sky griffin's, a kirin's)
+                    val point: Double = 0.0) {
         companion object {
             val CAT = Plan()
             private val read = HashMap<String, Plan>()
@@ -120,7 +122,7 @@ object CatGeometry {
                         t.optDouble("tuft", 0.0), t.optDouble("taper", 0.0), t.optDouble("fin", 0.0), t.optDouble("sweep", 0.0),
                         b.optDouble("rear", 0.0), t.optDouble("flipper", 0.0),
                         h.optDouble("eyeX", 0.0), h.optDouble("eyeY", 0.0), b.optString("shape", ""), h.optDouble("pouch", 0.0), h.optDouble("whiskerLen", 1.0),
-                        h.optString("skull", ""), h.optDouble("eyeGap", 0.0), l.optString("fore", ""), t.optDouble("brush", 0.0), h.optInt("eyes", 2), t.optDouble("lieRoot", 0.0))
+                        h.optString("skull", ""), h.optDouble("eyeGap", 0.0), l.optString("fore", ""), t.optDouble("brush", 0.0), h.optInt("eyes", 2), t.optDouble("lieRoot", 0.0), t.optDouble("point", 0.0))
                 } }
             }
         }
@@ -703,7 +705,7 @@ object CatGeometry {
             m.add(along(p, u))
             val cat = w * (0.4 - 0.12 * u + 0.04 * sin(PI * u))
             r.add(if (soft) w * (0.14 + 0.5 * sin(PI * Math.pow(u, 1.5))) * Math.pow(1 - Math.pow(u, 6.0), 0.6) else if (fl != 0.0) cat + (w * (0.26 + 0.36 * sin(PI * Math.pow(u, 1.25))) * (1 - 0.62 * Math.pow(u, 3.0)) - cat) * fl else cat)
-            if (T.tuft != 0.0 && T.brush != 0.0) { val k = unit((u - 0.7) / 0.3); r[i] = max(r[i] * (1 - k), w * 0.62 * T.tuft * sin(PI * Math.pow(k, 0.6))) } // a pointed brush
+            if (T.tuft != 0.0 && T.brush != 0.0) { val k = unit((u - 0.7 + 0.12 * T.point) / (0.3 + 0.12 * T.point)); r[i] = max(r[i] * (1 - k), w * 0.62 * T.tuft * sin(PI * Math.pow(k, 0.6 - 0.2 * T.point))) } // a pointed brush (point: longer, drawn out finer)
             else if (T.tuft != 0.0) r[i] = max(r[i], w * 0.62 * T.tuft * sqrt(max(0.0, 1 - Math.pow((u - 0.88) / 0.15, 2.0))))
             if (T.taper != 0.0) r[i] += (w * (0.55 * Math.pow(1 - u, 1.1) + 0.05) - r[i]) * T.taper
         }
