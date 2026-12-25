@@ -137,6 +137,7 @@ const ears = {
     crest: { L: "M3.8 4.4Q1.6 2.4 1.4 -1.2Q2.6 0.6 3.4 1Q3 -0.4 3.6 -2Q4.6 0.8 5.6 3.4Z", Li: "M3.9 3.4Q2.6 1.8 2.4 0.4Q3.4 1.6 4.4 2.2Q4 1 4.1 -0.4Q4.8 1.4 5 3.1Z",
         R: "M7.8 3.4Q9.4 0.6 12.8 -0.8Q11.4 0.8 11 1.6Q12.2 1.2 13.2 1.6Q11.2 2.6 10 4.2Z", Ri: "M8.6 3.2Q10 1.4 11.6 0.4Q10.6 1.6 10.2 2.4Q11.2 2.2 12 2.4Q10.8 3 9.8 3.6Z" },
     frill: { L: "M3 4.8L0.2 1.2L1.8 2.1L1.4 -0.2L3.2 1.9L3.9 0.6L5.6 3.4Z", Li: "M3 4.2L1.8 2.4L3.3 2.9L4.7 3.5Z" },
+    none: { L: "M0 0", Li: "M0 0", R: "M0 0", Ri: "M0 0" }, // a bird's, a fish's, a head under a cloth
     horse: { L: "M3 4.6Q2.2 1.8 3.1 -0.8Q4.7 1.3 5.1 3.8Z", Li: "M3.5 3.9Q3.1 2 3.4 0.5Q4.3 1.8 4.5 3.5Z" },
     gills: { L: "M2.4 6C0.6 5.4 -0.6 4.4 -0.8 3.2C0.6 3.6 1.6 4.4 2.6 5.2ZM2.6 4.8C1.4 3.4 0.8 2 1 0.8C2.2 1.8 2.8 3 3.2 4.2ZM3.4 4C3 2.4 3 1 3.6 -0.2C4.4 1 4.4 2.6 4.2 3.8Z", Li: "M0 0" }
 };
@@ -580,6 +581,18 @@ const fairyWing = (c, v) => [
 const batWing = (c, line) => [
     { f: c, d: "M17 7.4L20.6 1.4L28.4 3.6Q26.6 4.3 27 6.1Q25.1 5.9 24.2 7.5Q21 7 17.6 8.2Z" },
     { s: line, w: 0.45, d: "M17.2 7.3L20.6 1.4L28.4 3.6M20.6 1.4L27 6.1M20.6 1.4L24.2 7.5" }, { f: line, d: "M20.4 1.6L20 0.4L21.1 1.2Z" }];
+// a nemes: the pharaoh's striped headcloth over the crown down to a band on the brow, flared out behind the temples and
+// falling in two lappets beside the face; c its ground, b its stripes
+function nemes(c, b) {
+    const xl = y => y < 8.2 ? 1.2 - 1.8 * (y - 4.4) / 3.8 : 0.6 - 0.4 * (y - 8.6) / 4.8;
+    const st = [5.1, 6.1, 7.1, 8, 9.1, 10.3, 11.4, 12.5].map(y => { const a = r2(xl(y) + 0.15), z = r2(13 - xl(y) - 0.15); return y < 9.5 ? `M${a} ${y}L${z} ${y}` : `M${a} ${y}L2.5 ${y}M10.5 ${y}L${z} ${y}`; }).join("");
+    return { ear: "none",
+        behind: [{ f: c, s: darker(b, 0.2), w: 0.25, d: "M1.2 4.4Q6.5 0.4 11.8 4.4L13.6 8.2L12.4 8.6L12.8 13.4L10.4 13.4L10.2 9.6L2.8 9.6L2.6 13.4L0.2 13.4L0.6 8.6L-0.6 8.2Z" }, { s: b, w: 0.45, d: st }],
+        top: [{ f: c, s: darker(b, 0.2), w: 0.2, d: "M1.6 5Q1.8 2.2 6.5 1.6Q11.2 2.2 11.4 5Q6.5 3.8 1.6 5Z" }, { s: b, w: 0.4, d: "M2.1 4.1Q6.5 2.9 10.9 4.1M3 3Q6.5 2 10 3" },
+            { s: darker(c, 0.25), w: 0.5, d: "M1.6 5Q6.5 3.8 11.4 5" }, { f: b, d: "M6.5 4.4Q5.9 3.6 6.5 2.6Q7.1 3.6 6.5 4.4Z" }] };
+}
+// horns that read on any coat: on a pale one darker than it, on a dark one paler, edged all round
+const beastHorns = c => { const h = lum(c) > 0.55 ? mix(c, "#6a5038", 0.5) : lighter(c, 0.4), g = gear.horns(h); return { top: [Object.assign({}, g.top[0], { s: darker(h, 0.45), w: 0.3 })].concat(g.top.slice(1)) }; };
 // spooky: a leg that fades to nothing (CatLeg's gradient to a clear colour), a dark round mouth; a skeleton's bones; a mummy's wraps
 const CLEAR = "#00000000", BONE = "#ece6da";
 const ghostly = { stripes: false, plan: "ghost", legs: [CLEAR, CLEAR], paw: CLEAR, dark: "#9aa0b8", head: [{ f: "#2a2a44", d: ell(5, 11, 0.6, 0.75) }] };
@@ -882,8 +895,7 @@ tenCoats.forEach(([n, c]) => add("uncommon", n + " blaze", merge({ fur: c }, pat
 // mythic
 [["Griffin", { fur: "#c8a060", shade: "#8a6a3a", inner: "#f2e6cc", iris: "#f2c14e", stripes: false, ear: "tuft", plan: "griffin", tail: { tip: "#5a3a20" },
     back: birdWing("#f2ece0", "#d8c8a8", "#8a6a3a", "#a89878"), head: [{ f: "#f2ece0", d: "M1 9.6C1 5.6 4 3.6 8 4.4C6 5.6 5.4 7.6 6 9.8Z" }], nose: "#d8a030", fx: { spark: "feather" }, moves: ["takes flight", "roar"] }],
- ["Sphinx", { fur: "#e8c8b0", shade: "#c8a088", inner: "#f0c0b0", ear: "big", stripes: false, iris: "#4a9ad0", behind: [{ f: "#2e4a7a", d: ell(6.5, 8, 6.4, 5.6) }, { s: "#e8b830", w: 0.6, d: "M1.4 9.4H11.6M1.2 11.4H11.8" }],
-    top: [{ f: "#e8b830", d: "M1.6 4.8Q6.5 1.6 11.4 4.8V5.6H1.6Z" }, { f: "#2e4a7a", d: "M3.4 3.6H4.2V5.6H3.4ZM6.1 2.8H6.9V5.6H6.1ZM8.8 3.6H9.6V5.6H8.8Z" }], fx: { glow: "#f2d27a", spark: "sparkle" }, moves: ["shines", "casts a spell"] }],
+ ["Sphinx", merge(nemes("#e8b830", "#2e4a7a"), { fur: "#e8c8b0", shade: "#c8a088", inner: "#f0c0b0", stripes: false, iris: "#4a9ad0", fx: { glow: "#f2d27a", spark: "sparkle" }, moves: ["shines", "casts a spell"] })],
  ["Crystal", { fur: "#cfe8f4", shade: "#9ac8e0", inner: "#f0faff", eye: "#3a6a8a", stripes: false, body: [{ s: "#ffffff", w: 0.3, d: "M11 7L14 11L18 6.6L21 11.6L24 8M14 11L16 15M21 11.6L20 15.4" }],
     head: [{ s: "#ffffff", w: 0.25, d: "M3 3.6L5 6M10 3.6L8 6M6.5 2.6V4.4" }], fx: { alpha: 0.82, glow: "#bfefff", spark: "sparkle" }, moves: ["shines"] }],
  ["Eclipse", { fur: "#141018", shade: "#2a2430", inner: "#3a2a20", eye: "#f2c14e", nose: "#f2c14e", stripes: false, top: [{ s: "#f2c14e", w: 0.7, d: ell(6.5, -1, 3.2, 0.9) }], fx: { glow: "#f2c14e", spark: "star" }, moves: ["opens a portal", "shines"] }, 1],
@@ -1126,11 +1138,11 @@ const wildNames = ["Infinite", "Primordial", "Celestial", "Paradox", "Ascended"]
 const wild = (base, c, i, spark, move) => merge(merge(i === 1 ? recolour(base, darker(c, 0.4)) : base, { fx: { spark } }), merge(wildFx[i](c), { moves: [move], bigMove: "grand finale" }));
 // a winged or horned beast for the mythics, in colour c
 const beasts = [
-    ["dragon", c => merge(gear.horns(lighter(c, 0.4)), { plan: "dragon", ear: "frill", stripes: false, back: batWing(darker(c, 0.2), darker(c, 0.45)), tail: { w: 3.6 }, moves: ["breathes fire"] })],
+    ["dragon", c => merge(beastHorns(c), { plan: "dragon", ear: "frill", stripes: false, back: batWing(darker(c, 0.2), darker(c, 0.45)), tail: { w: 3.6 }, moves: ["breathes fire"] })],
     ["phoenix", c => ({ plan: "phoenix", ear: "crest", stripes: false, nose: "#f0b030", paw: "#e8a030", tail: { w: 2.6, c: lighter(c, 0.2), tip: "#f8d040", n: 3 },
         back: birdWing(lighter(c, 0.1), lighter(c, 0.25), "#f8c040", darker(c, 0.3)), fx: { spark: "ember", float: true }, moves: ["rises from the ashes"] })],
     ["griffin", c => ({ plan: "griffin", ear: "tuft", nose: "#d8a030", back: birdWing(lighter(c, 0.45), lighter(c, 0.25), darker(c, 0.25), darker(c, 0.2)), moves: ["takes flight"] })],
-    ["kirin", c => merge(gear.horns(lighter(c, 0.5)), { plan: "unicorn", ear: "horse", stripes: false, fx: { glow: lighter(c, 0.45) }, moves: ["horn sparkle"] })],
+    ["kirin", c => merge(beastHorns(c), { plan: "unicorn", ear: "horse", stripes: false, fx: { glow: lighter(c, 0.45) }, moves: ["horn sparkle"] })],
     ["wyrm", c => merge(pat.ticked(darker(c, 0.3)), { tail: { w: 4.6 }, moves: ["opens a portal"] })]
 ];
 const gearName = { beanie: "beanie", scarf: "scarf", bowtie: "bow tie", beret: "beret", cap: "cap", tophat: "top hat", tie: "tie", headband: "headband", bell: "bell", ribbon: "ribbon",
