@@ -569,6 +569,7 @@ private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, rais
     if ((lower && !far || raised) && (!feetOnly || shins)) fill(d.edges, rimC, a)
     if (!far && !lower && !feetOnly) fill(d.rim, if (sleeves) rimC else fr.shade, a)
     if (!lower && !feetOnly) fill(d.upper, coat, a)
+    if (raised && c.plan.shape == "arch") fill(d.edges, rimC, a * 0.75f) // a sea otter's raised forearm, dark on its dark chest: its edges again over the shoulder, a soft line from elbow to paw
     if (lower || raised) {
         // from the fur of the flank into the leg's own colour
         val e = j.p[1]; val f = j.p[2]

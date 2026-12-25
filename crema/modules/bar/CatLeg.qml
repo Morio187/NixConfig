@@ -49,6 +49,12 @@ Shape {
         fillRule: ShapePath.WindingFill
         PathSvg { path: leg.lower || leg.feetOnly ? "M0 0" : leg.d.upper }
     }
+    ShapePath { // a sea otter's raised forearm (shapes arch), dark on its dark chest: its edges again over the shoulder, a soft line from elbow to paw
+        strokeWidth: -1
+        fillColor: leg.raised && leg.cat.plan.body.shape === "arch" ? Qt.rgba(leg.rimC.r, leg.rimC.g, leg.rimC.b, 0.75) : "transparent"
+        fillRule: ShapePath.WindingFill
+        PathSvg { path: leg.raised && leg.cat.plan.body.shape === "arch" ? leg.d.edges : "M0 0" }
+    }
     ShapePath { // from the fur of the flank into the leg's own colour
         strokeWidth: -1
         fillRule: ShapePath.WindingFill
