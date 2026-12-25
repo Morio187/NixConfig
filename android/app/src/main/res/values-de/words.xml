@@ -70,6 +70,8 @@
     <string name="w_set_screen_time">Bildschirmzeit</string>
     <string name="w_set_uninstall">Apps deinstallieren</string>
     <string name="w_set_uninstall_sub">Mehrere auf einmal, mit Installationsdatum und Größe</string>
+    <string name="w_clean_up">Aufräumen</string>
+    <string name="w_clean_up_sub">Dateien sortieren, ungenutzte Ordner finden, den Papierkorb leeren</string>
     <string name="w_set_night_light">Nachtlicht</string>
     <string name="w_set_night_light_sub">Androids warmer Bildschirm und sein Zeitplan</string>
     <string name="w_set_add_page">Seite hinzufügen</string>

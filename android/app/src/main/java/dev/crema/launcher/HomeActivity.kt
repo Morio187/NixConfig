@@ -327,6 +327,7 @@ fun Home(apps: LauncherApps) {
     var columns by remember { mutableStateOf(prefs(ctx).getInt("columns", 4)) } // the app pages' grid: 4 across like the user's Pixel Launcher (Home settings: 4 or 5)
     var hidden by remember { mutableStateOf(HomePrefs.hidden(ctx)) } // apps kept out of the drawer (Home settings)
     var settings by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var cleanUp by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) } // Clean up (CleanUp.kt)
     val activity = ctx as android.app.Activity
     LaunchedEffect(Unit) { activity.requestedOrientation = HomePrefs.orientation(ctx) }
     // pages 2 and on: app grids, 30 a page, kept. The first time, every app not already on page 1 or the dock; after
@@ -601,19 +602,19 @@ fun Home(apps: LauncherApps) {
     val pressedBefore = remember { homePressed.intValue } // a recreate is no new press
     suspend fun closeAll() {
         drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; homeMenu = false
-        settings = false; pairing = false; clubOpen = false; placeOpen = false; napkin = false; spike = false; pad = false; guide = false; centre = false; editingWidget = null; wallSheet = false
+        settings = false; cleanUp = false; pairing = false; clubOpen = false; placeOpen = false; napkin = false; spike = false; pad = false; guide = false; centre = false; editingWidget = null; wallSheet = false
     }
     LaunchedEffect(homePressed.intValue) { if (homePressed.intValue != pressedBefore) today = false } // and on to page 1, as from the Pixel's feed
     LaunchedEffect(looksAsked.value) { if (looksAsked.value) { closeAll(); picker = true; looksAsked.value = false } }
     LaunchedEffect(homePressed.intValue) {
         if (homePressed.intValue == pressedBefore) return@LaunchedEffect
-        if (drawer.open || picker || widgetPicker || openFolder != null || homeMenu || settings || pairing || clubOpen || placeOpen || napkin || spike || pad || guide || centre || editingWidget != null || wallSheet) {
+        if (drawer.open || picker || widgetPicker || openFolder != null || homeMenu || settings || cleanUp || pairing || clubOpen || placeOpen || napkin || spike || pad || guide || centre || editingWidget != null || wallSheet) {
             closeAll()
         }
         else if (homeAgain) firstPage++
     }
     // a sheet over home (looks, widgets, a folder, pairing) owns the finger: its list scrolls, home's swipes wait
-    val covered = { today || picker || wallSheet || widgetPicker || openFolder != null || pairing || clubOpen || placeOpen || editingWidget != null || settings } // a framed widget's handles drag up and down
+    val covered = { today || picker || wallSheet || widgetPicker || openFolder != null || pairing || clubOpen || placeOpen || editingWidget != null || settings || cleanUp } // a framed widget's handles drag up and down
     // the status bar's icons, dark on light ground: on bare home from the wallpaper under the bar as home shows it (the look's
     // still, or the system's hint for someone else's wallpaper, with the dim and the wash); under the drawer or a sheet, from
     // the phone's mode as before (enableEdgeToEdge). The bar's strip is taken as the top 4 % of the screen: insets read here
@@ -887,7 +888,7 @@ fun Home(apps: LauncherApps) {
         // sits a screen below, where it gets no touches; opening it changes only what is drawn
         // shut, the arrows never wander into it
         Box(Modifier.fillMaxSize().testTag("drawer").focusProperties { onEnter = { if (drawer.progress == 0f) cancelFocusChange() } }.focusGroup().then(preview).graphicsLayer { translationY = (1f - drawer.progress) * size.height; alpha = (drawer.progress * 2.5f).coerceAtMost(1f) }) {
-                Drawer(all.filter { key(it) !in hidden }, apps, look, p, radius, drawer, drag, pinned = { key(it) in pins }, onPin = togglePin, club = if (club != null) ({ drawer.to(0f); clubOpen = true }) else null, place = { drawer.to(0f); placeOpen = true }, wall = { drawer.to(0f); wallSheet = true }) { drawer.to(0f) }
+                Drawer(all.filter { key(it) !in hidden }, apps, look, p, radius, drawer, drag, pinned = { key(it) in pins }, onPin = togglePin, club = if (club != null) ({ drawer.to(0f); clubOpen = true }) else null, place = { drawer.to(0f); placeOpen = true }, wall = { drawer.to(0f); wallSheet = true }, clean = { drawer.to(0f); cleanUp = true }) { drawer.to(0f) }
             }
         // while an app is carried: the Remove zone across the top, and the app itself under the finger
         if (drag.dragging) {
@@ -978,7 +979,7 @@ fun Home(apps: LauncherApps) {
         if (guide) Guide(look, p) { guide = false }
         if (spike) Spike(look, p) { spike = false }
         if (pad) Pad(look, p) { pad = false }
-        if (centre) ControlCentre(look, p) { centre = false }
+        if (centre) ControlCentre(look, p, clean = { centre = false; cleanUp = true }) { centre = false }
         ChargerSplash(look, p)
         // the cat's place zooms out of the cat's corner, as the laptop's does out of the bar cat's
         AnimatedVisibility(placeOpen, enter = androidx.compose.animation.scaleIn(tween(280), 0.08f, androidx.compose.ui.graphics.TransformOrigin(0.85f, 0.86f)) + fadeIn(tween(280)),
@@ -1005,8 +1006,9 @@ fun Home(apps: LauncherApps) {
         AnimatedVisibility(settings, preview, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
             HomeSettings(look, dark, all, key, columns, onColumns = { columns = it; prefs(ctx).edit().putInt("columns", it).apply(); savePages(Grid.reflow(appPages, it)) },
                 hidden = hidden, onHidden = { hidden = it; prefs(ctx).edit().putStringSet("hidden", it).apply() },
-                onRotate = { activity.requestedOrientation = HomePrefs.orientation(ctx) }, onPair = { settings = false; pairing = true }, pages = appPages, onPages = { widgets = Widgets.specs(ctx); savePages(it) })
+                onRotate = { activity.requestedOrientation = HomePrefs.orientation(ctx) }, onPair = { settings = false; pairing = true }, pages = appPages, onPages = { widgets = Widgets.specs(ctx); savePages(it) }, onClean = { cleanUp = true })
         }
+        AnimatedVisibility(cleanUp, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) { CleanUpPage(look, dark) { cleanUp = false } }
         AnimatedVisibility(picker, preview, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
             LookPicker(look, dark, radius, remember(club) { Sync.looks(ctx) }) { id ->
                 lookId = id
@@ -1178,7 +1180,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
 
 @Composable
 fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: Palette, radius: androidx.compose.ui.unit.Dp, motion: DrawerMotion, drag: DragState,
-           pinned: (LauncherActivityInfo) -> Boolean, onPin: (LauncherActivityInfo) -> Unit, club: (() -> Unit)? = null, place: (() -> Unit)? = null, wall: (() -> Unit)? = null, close: () -> Unit) {
+           pinned: (LauncherActivityInfo) -> Boolean, onPin: (LauncherActivityInfo) -> Unit, club: (() -> Unit)? = null, place: (() -> Unit)? = null, wall: (() -> Unit)? = null, clean: (() -> Unit)? = null, close: () -> Unit) {
     var q by remember { mutableStateOf("") }
     // with a work profile, Personal and Work tabs as on the Pixel; a search looks through both
     val me = remember { android.os.Process.myUserHandle() }
@@ -1389,7 +1391,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
                 }
             }
             }
-            searchResults(ctx, q, people, look, p, radius, club?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, place?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, wall?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, store, shortcuts, { sc -> all.firstOrNull { it.componentName.packageName == sc.`package` && it.user == sc.userHandle }?.label?.toString() }, events) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
+            searchResults(ctx, q, people, look, p, radius, club?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, place?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, wall?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, clean?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, store, shortcuts, { sc -> all.firstOrNull { it.componentName.packageName == sc.`package` && it.user == sc.userHandle }?.label?.toString() }, events) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
         }
         }
         // the A-Z scroller on the right edge (Scroller.kt), for the whole list only: a search's hits are ranked, not A-Z

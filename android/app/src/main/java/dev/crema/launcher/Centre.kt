@@ -192,7 +192,7 @@ private fun Gauge(look: Look, p: Palette, name: String, level: Float, value: Str
 private fun clock(sec: Long) = "%d:%02d".format(sec / 60, sec % 60)
 
 @Composable
-fun ControlCentre(look: Look, p: Palette, close: () -> Unit) {
+fun ControlCentre(look: Look, p: Palette, clean: (() -> Unit)? = null, close: () -> Unit) {
     val ctx = LocalContext.current
     val r = (14 * look.world.round).dp
     var report by remember { mutableStateOf(false) }
@@ -233,7 +233,9 @@ fun ControlCentre(look: Look, p: Palette, close: () -> Unit) {
                 val (mem, heat, disk) = gauges
                 Gauge(look, p, Words.of("Memory"), mem, "${Math.round(mem * 100)}%", mem > 0.9f, Modifier.weight(1f))
                 if (heat != null) Gauge(look, p, Words.of("Heat"), heat, "${Math.round(heat * 100)}%", heat >= 0.85f, Modifier.weight(1f))
-                Gauge(look, p, Words.of("Storage"), disk, "${Math.round(disk * 100)}%", disk > 0.9f, Modifier.weight(1f))
+                // a tap on the storage jar opens Clean up
+                Gauge(look, p, Words.of("Storage"), disk, "${Math.round(disk * 100)}%", disk > 0.9f, Modifier.weight(1f)
+                    .then(if (clean == null) Modifier else Modifier.testTag("gauge-storage").clip(RoundedCornerShape(r)).clickable(onClick = clean)))
             }
             Box(Modifier.fillMaxWidth().height(3.dp).background(p["brass"], RoundedCornerShape(2.dp)))
             // the bar cup: a brew drains it; a tap on a time starts one

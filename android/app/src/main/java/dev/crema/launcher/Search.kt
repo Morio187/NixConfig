@@ -69,6 +69,8 @@ object Search {
         Triple("NFC", "nfc tap pay", Settings.ACTION_NFC_SETTINGS),
         Triple("About phone", "about phone android version", Settings.ACTION_DEVICE_INFO_SETTINGS),
     )
+    internal val cleanWords = listOf("clean up", "cleanup", "sort downloads", "sort files", "storage", "free space",
+        "aufräumen", "speicher", "downloads sortieren", "dateien sortieren", "speicherplatz")
     fun settings(q: String): List<Pair<String, String>> {
         val s = q.trim().lowercase()
         if (s.length < 2) return emptyList()
@@ -215,7 +217,7 @@ object Search {
 
 // the sections under the apps in the drawer while a query is typed, full width, in the look's surfaces
 fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<String, android.net.Uri, String?>>, look: Look, p: Palette,
-                                radius: androidx.compose.ui.unit.Dp, club: (() -> Unit)?, place: (() -> Unit)?, wall: (() -> Unit)?, store: String?,
+                                radius: androidx.compose.ui.unit.Dp, club: (() -> Unit)?, place: (() -> Unit)?, wall: (() -> Unit)?, clean: (() -> Unit)?, store: String?,
                                 shortcuts: List<android.content.pm.ShortcutInfo>, appName: (android.content.pm.ShortcutInfo) -> String?, events: List<Triple<String, String, Intent>>, askContacts: () -> Unit) {
     if (q.isBlank()) return
     val shape = RoundedCornerShape(radius)
@@ -260,6 +262,10 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<Str
     if (wall != null && t.length >= 3 && listOf("wallpapers", "background").any { it.startsWith(t) })
         group("crema", listOf(Hit("search-wall", "Wallpaper", "crema's wallpapers and your own photos", {
             androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, act = wall)))
+    // Clean up, in English and German
+    if (clean != null && t.length >= 3 && Search.cleanWords.any { it.startsWith(t) || t.startsWith(it) })
+        group("crema", listOf(Hit("search-clean", Words.of(ctx, "Clean up"), Words.of(ctx, "Sort files, find unused folders, empty the trash"), {
+            androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, act = clean)))
     // the slips on the spike, as the laptop's "@" searches them; a tap opens one, or copies the words of one that opens nothing
     if (Tickets.allowed(ctx)) Tickets.found(Tickets.slips.value, q, { "${it.app} ${it.title} ${it.text}" }, { it.time }).take(if (t.startsWith("@")) 20 else 4).let { slips ->
         if (slips.isNotEmpty()) group("Notifications", slips.mapIndexed { i, s ->
