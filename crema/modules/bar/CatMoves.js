@@ -1024,8 +1024,10 @@ const n2 = x => Math.round(x * 100) / 100;
 // body.shape: a build's own trunk (shapes), in place of the cat's; head.pouch: cheek pouches, the skull's outline swollen at the jaw (pouchD);
 // head.whiskerLen: shorter whiskers (whiskersD); head.skull: its own head (skulls), in place of the cat's round one;
 // head.eyeGap: the eyes set that much further apart, out to the sides; head.eyes 1: a head in profile, its near eye only (planEyes); legs.fore: the front legs' own foot, if not legs.foot (a griffin's talons)
+// tail.lieRoot: lying, a long tail's root bones as long as the cat's, so it rounds off the back of the haunch to the floor; its
+// extra length goes into the bones along the floor (a cheetah's)
 const CAT = { size: 1, body: { depth: 1, hump: 0, back: 0, rear: 0, shape: "" }, legs: { len: 1, thick: 1, paw: 1, foot: "paw", fore: "" }, head: { k: 0.8, muzzle: 0, slant: 0, nose: "cat", whiskers: 1, eyeK: 1, eye: "cat", drop: 0, eyeX: 0, eyeY: 0, pouch: 0, whiskerLen: 1, skull: "", eyeGap: 0, eyes: 2 },
-    ear: { scale: 1 }, tail: { len: 1, fluff: 0, carry: "cat", spread: 11, vary: 0, lag: 0, tuft: 0, taper: 0, fin: 0, sweep: 0, flipper: 0, brush: 0 }, gait: "walk", coat: { spines: 0 } };
+    ear: { scale: 1 }, tail: { len: 1, fluff: 0, carry: "cat", spread: 11, vary: 0, lag: 0, tuft: 0, taper: 0, fin: 0, sweep: 0, flipper: 0, brush: 0, lieRoot: 0 }, gait: "walk", coat: { spines: 0 } };
 const plans = {};
 // a look's plan (only what differs from the cat) filled in from CAT; the same few plans are asked for every frame
 const filled = new Set();
@@ -1488,7 +1490,8 @@ function tailP(c, kind, up, swing, flick, room) {
             if (q) // standing, hung down and forward; sitting, raised up behind the back
                 a = mix(a, mix(tailA.fold[i], tailA.cat[i], c.sit), q);
             const s = bone[kind] * T.len * (kind === "cat" ? 1 + 0.65 * (c.ring || 0) : 1) // curled, it reaches round the front to its nose
-                * mix(1, Math.min(1, 1.12 / T.len), w); // round the feet a long one comes toward you, seen shorter: its end no further than the front paw
+                * mix(1, Math.min(1, 1.12 / T.len), w) // round the feet a long one comes toward you, seen shorter: its end no further than the front paw
+                * (kind === "cat" && T.lieRoot ? mix(1, i < 2 ? 1 / T.len : 1 + 2 * (T.len - 1) / (3 * T.len), T.lieRoot * (1 - up) * (1 - c.sit) * (1 - c.sh)) : 1); // lying, rooted in the haunch (lieRoot)
             const x = s * Math.cos(a * Math.PI / 180), y = Math.min(c.floor - 0.8, p[i][1] + s * Math.sin(a * Math.PI / 180)), dy = y - p[i][1]; // on the floor it runs along it
             p.push([p[i][0] + (x < 0 ? -1 : 1) * Math.sqrt(Math.max(0, s * s - dy * dy)), y]);
         }

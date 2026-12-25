@@ -363,9 +363,9 @@ const plans = {
     // a snow leopard: thick fur, huge paws, and a tail as long as its body and as thick as a forearm
     snowleopard: { size: 0.98, body: { depth: 1.02 }, legs: { len: 1, thick: 1.12, paw: 1.32 }, head: { k: 0.68, muzzle: 0.18, whiskers: 0.7, eye: "round" },
         ear: { scale: 0.68 }, tail: { len: 1.45, fluff: 0.3, carry: "hook" } },
-    // a cheetah: a tiny head on long thin legs, a deep chest, a long tail; the head carried low, on a cat's short neck
+    // a cheetah: a tiny head on long thin legs, a deep chest, a long tail (lying, rooted in the haunch); the head carried low, on a cat's short neck
     cheetah: { body: { depth: 0.9 }, legs: { len: 1.26, thick: 0.76, paw: 0.82 }, head: { k: 0.62, muzzle: 0.2, whiskers: 0.6, eye: "round", drop: 2.4 },
-        ear: { scale: 0.72 }, tail: { len: 1.28, carry: "hook" } },
+        ear: { scale: 0.72 }, tail: { len: 1.28, carry: "hook", lieRoot: 1 } },
     // a jaguar: stocky, short powerful legs, a massive head, a shorter tail
     jaguar: { size: 1.04, body: { depth: 1.08, hump: 0.2 }, legs: { len: 0.94, thick: 1.34, paw: 1.25 }, head: { k: 0.8, muzzle: 0.3, whiskers: 0.6, eyeK: 0.85, eye: "round" },
         ear: { scale: 0.62 }, tail: { len: 0.92, carry: "hook" } },

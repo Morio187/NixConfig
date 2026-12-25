@@ -100,7 +100,9 @@ object CatGeometry {
                     // its own head (skulls); the eyes set further apart; the front legs' own foot, if not foot (a griffin's talons)
                     val skull: String = "", val eyeGap: Double = 0.0, val fore: String = "",
                     // a pointed brush of a tuft (a griffin's, a kirin's); a head in profile shows its near eye only (eyes 1)
-                    val brush: Double = 0.0, val eyes: Int = 2) {
+                    val brush: Double = 0.0, val eyes: Int = 2,
+                    // lying, a long tail's root bones as long as the cat's, its extra length along the floor (a cheetah's)
+                    val lieRoot: Double = 0.0) {
         companion object {
             val CAT = Plan()
             private val read = HashMap<String, Plan>()
@@ -118,7 +120,7 @@ object CatGeometry {
                         t.optDouble("tuft", 0.0), t.optDouble("taper", 0.0), t.optDouble("fin", 0.0), t.optDouble("sweep", 0.0),
                         b.optDouble("rear", 0.0), t.optDouble("flipper", 0.0),
                         h.optDouble("eyeX", 0.0), h.optDouble("eyeY", 0.0), b.optString("shape", ""), h.optDouble("pouch", 0.0), h.optDouble("whiskerLen", 1.0),
-                        h.optString("skull", ""), h.optDouble("eyeGap", 0.0), l.optString("fore", ""), t.optDouble("brush", 0.0), h.optInt("eyes", 2))
+                        h.optString("skull", ""), h.optDouble("eyeGap", 0.0), l.optString("fore", ""), t.optDouble("brush", 0.0), h.optInt("eyes", 2), t.optDouble("lieRoot", 0.0))
                 } }
             }
         }
@@ -617,7 +619,8 @@ object CatGeometry {
                 (if (kind == "cat" && c.plan.carry == "train") 6.0 * i * c.sit else 0.0) + // a roosting firebird's tail feathers held lower
                 (if (snake && c.waveG != 0.0) 24 * c.waveG * cos(c.wave - 1.3 * (5 + i)) else 0.0) // a wyrm's walking hump runs on down it
             val s = (bone[kind] ?: 2.2) * c.plan.tailLen * (if (kind == "cat") 1 + 0.65 * c.ring else 1.0) *
-                mix(1.0, min(1.0, 1.12 / c.plan.tailLen), w) // round the feet a long one comes toward you, seen shorter: its end no further than the front paw
+                mix(1.0, min(1.0, 1.12 / c.plan.tailLen), w) * // round the feet a long one comes toward you, seen shorter: its end no further than the front paw
+                (if (kind == "cat" && c.plan.lieRoot != 0.0) mix(1.0, if (i < 2) 1 / c.plan.tailLen else 1 + 2 * (c.plan.tailLen - 1) / (3 * c.plan.tailLen), c.plan.lieRoot * (1 - up) * (1 - c.sit) * (1 - c.sh)) else 1.0) // lying, rooted in the haunch (lieRoot)
             val x = s * cos(rad(a))
             val y = min(c.floor - 0.8, p[i][1] + s * sin(rad(a)))
             val dy = y - p[i][1]
