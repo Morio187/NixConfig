@@ -119,6 +119,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
     var look by remember { mutableStateOf<JSONObject?>(null) }
     var breath by remember { mutableFloatStateOf(0f) }
     var breathAt by remember { mutableFloatStateOf(0f) } // ms into the breath, a fan's tails sway by it
+    val b = remember { Breath() } // kept across returns to home: the tails' sway clock never goes back to 0 (setting it back made them all jump at a move's start)
     var petting by remember { mutableStateOf(false) }
     // the props a move brings out (a bird, a yarn ball …): CatMoves.js propLayers, fetched once per kind
     val props = remember { androidx.compose.runtime.mutableStateMapOf<String, JSONArray>() }
@@ -220,13 +221,10 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
     LaunchedEffect(still) {
         if (still || Calm.on(ctx)) return@LaunchedEffect
         owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            var t = 0L
             while (true) {
-                delay(66)
-                if (rig.busy || rig.eyes != "shut") { breath = 0f; breathAt = 0f; t = 0; continue }
-                t = (t + 66) % 4100
-                breathAt = t.toFloat()
-                breath = (if (t < 1500) (1 - cos(PI * t / 1500)) / 2 else if (t < 3400) (1 + cos(PI * (t - 1500) / 1900)) / 2 else 0.0).toFloat()
+                delay(Breath.STEP)
+                b.step(!rig.busy && rig.eyes == "shut")
+                breath = b.breath; breathAt = b.at
             }
         }
     }
