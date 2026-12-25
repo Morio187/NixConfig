@@ -219,8 +219,11 @@ for (const s of S.list) {
     for (let i = 2; i < 6; i++)
         assert(deep(se, i) < deep(se, i - 1) + 0.05, "the seal tapers evenly to its hind flippers (" + i + ")");
     assert(se.floor - se.t[1][1] > 1.6 * (se.floor - se.t[4][1]) && !M.shapes.torpedo.shins, "the seal holds its chest up on one fore flipper, no leg column under it");
-    // a sea otter keeps the river otter's build, held back from these outlines
-    assert(M.planOf(S.look("sea-otter").plan).body.shape === "" && S.look("kelp-otter").plan.body?.shape === undefined && M.planOf(S.look("river-otter").plan).body.shape === "", "the sea, river and kelp otters keep the cat's trunk");
+    // a sea otter: its back arched highest over the hips, thickest there, on big flat hind feet, its short tail along the floor
+    const so = at("sea-otter", 1, 0), sos = at("sea-otter", 0, 1), soP = M.planOf(S.look("sea-otter").plan);
+    assert(so.t.indexOf(so.t.reduce((a, p) => p[1] < a[1] ? p : a)) >= 3 && deep(so, 3) > 1.1 * deep(so, 1) && soP.legs.foot === "hare", "the sea otter is arched and thickest over its hips, on long hind feet");
+    assert(Math.max(...M.tailP(sos, "cat", 0, 0, 0).map(p => p[1])) > sos.floor - 1.2 && soP.tail.len < 0.7 * M.planOf(S.look("river-otter").plan).tail.len, "the sitting sea otter's short tail lies along the floor");
+    assert(S.look("kelp-otter").plan.body?.shape === undefined && M.planOf(S.look("river-otter").plan).body.shape === "", "the river and kelp otters keep the cat's trunk");
     // their own heads (CatMoves.js skulls), and glasses set on the eyes where a plan puts them; a sea otter keeps the cat's round head
     for (const [id, k] of [["capybara", "block"], ["red-squirrel", "wedge"], ["grey-squirrel", "wedge"], ["harbour-seal", "seal"], ["sea-otter", ""], ["house", ""]])
         assert.strictEqual(M.planOf(S.look(id).plan).head.skull, k, id + "'s head");
@@ -241,6 +244,17 @@ for (const s of S.list) {
     assert(fold[2][0] < fold[1][0] - 2 && fold[3][0] > fold[2][0] + 2, "lying, the unicorn's front leg folds under its chest");
     const sitFold = M.legJ(at("unicorn", 0, 1), 2, still, -4, 0);
     assert(sitFold[2][0] < sitFold[1][0] - 2 && sitFold[3][0] > sitFold[2][0] + 2, "sitting, the unicorn folds its front legs too (not a dog's sit)");
+    // walking, over the whole stride, a foreleg's top stays behind the trunk: its shoulder inside it, its elbow under the
+    // chest rather than out ahead of it (the far leg would come loose from the body)
+    for (const id of ["unicorn", "comet-kirin"]) {
+        const c = at(id, 1, 0);
+        for (let ph = 0; ph < 6.28; ph += 0.1)
+            for (const i of [0, 2]) {
+                const j = M.legJ(c, i, { phase: ph, gait: 1, gaitLen: 7, stride: 0, gallop: false, dir: 1, amp: 1 }, 0, 0);
+                assert(j[0][0] > c.b[0][0] && j[0][1] > c.t[0][1] && j[0][1] < c.b[1][1], id + ": the shoulder inside the trunk " + ph.toFixed(1));
+                assert(j[1][0] >= c.b[1][0], id + ": the elbow under the chest " + i + " " + ph.toFixed(1));
+            }
+    }
     // a griffin: an eagle's head on the cat's trunk, talons in front and a lion's paws behind
     const gP = M.planOf(S.look("griffin").plan), gc = at("griffin", 1, 0);
     assert(gP.head.skull === "eagle" && gP.body.shape === "" && M.legD(gc, 2, M.legJ(gc, 2, still, 0, 0)).paw === M.pawD(M.legJ(gc, 2, still, 0, 0)[3], 0, 1, "talon")

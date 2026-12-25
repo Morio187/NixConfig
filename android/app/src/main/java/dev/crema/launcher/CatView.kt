@@ -455,7 +455,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 }
                 drawLeg(fr, 3, lower = true)
                 // the tail where it lies round the front
-                val low = if (c.plan.carry == "plume" || c.plan.flipper != 0.0 || c.plan.fin != 0.0) 0f else ((1 - max(r["tailUp"].toDouble(), c.sh)) * (1 - sit) + (if (CatGeometry.wraps(c.plan)) sit else 0.0)).toFloat() // a hung tail sitting, round the feet
+                val low = if (c.plan.carry == "plume" || c.plan.carry == "flat" || c.plan.flipper != 0.0 || c.plan.fin != 0.0) 0f else ((1 - max(r["tailUp"].toDouble(), c.sh)) * (1 - sit) + (if (CatGeometry.wraps(c.plan)) sit else 0.0)).toFloat() // a hung tail sitting, round the feet
                 if (tailKind(tail) == "cat" && low > 0.01f)
                     drawTail(fr, CatGeometry.tailP(c, "cat", r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble()), tail, ga * low, front = true)
                 drawLeg(fr, 2, lower = true, o = (1 - r["pawO"]) * max(r["feetO"], max(c.sf, sit).toFloat()))

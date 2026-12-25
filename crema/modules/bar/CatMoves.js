@@ -1054,7 +1054,7 @@ const humpAt = [0.35, 1, 0.75, 0.25, 0, 0], backAt = [0, 0.15, 0.45, 0.8, 1, 0.8
 // paws up, sitting (legJ); shins: its legs show from the elbow and knee down, below it (CatLeg), and a plan's body.rear
 // then only stands its front legs up sitting; crest: its neck's top line bowed up that much (trunkD); shoulder, hip:
 // where its legs hang from standing, if not the cat's (a tall build's higher, so its legs reach the floor straight); hoofed: standing, the wrist and hock over the hoof, and lying and
-// sitting, the front legs folded under the chest; legs: how many legs it stands on (legShows), if not four. CatGeometry.kt's shapes mirror these
+// sitting, the front legs folded under the chest; elbow: where its elbow is sitting, in against its side; legs: how many legs it stands on (legShows), if not four. CatGeometry.kt's shapes mirror these
 const catShape = { lieT, lieB, upT, upB, sitT, sitB };
 const shapes = {
     // a capybara: a deep barrel, the back level and the belly straight, no waist; its short legs show below it (shins)
@@ -1074,6 +1074,12 @@ const shapes = {
         upT: [[8.2, 6], [11.2, 5], [15, 6.4], [19, 8.4], [22.8, 10], [26.4, 12.2]], upB: [[8.6, 12.6], [8.6, 14], [12.4, 15.3], [17, 15.95], [22, 15.95], [26.2, 15.6]],
         sitT: [[8.6, 4.2], [11.6, 3.4], [15.2, 5.4], [19, 8.2], [22.8, 10.2], [26.4, 12.4]], sitB: [[8.8, 11.6], [8.8, 13.4], [12.4, 15.4], [17, 15.95], [22, 15.95], [26.2, 15.6]],
         head: [[3.2, 6], [3.1, 1.3], [3.6, -0.6]] },
+    // a sea otter on land: long and low, the back arched up to its peak over the hips, the chest and head carried low in
+    // front, the belly near the floor; sat up on its haunches, its front paws at its chest
+    arch: { lieT: [[7.8, 8.4], [11.6, 7.8], [15.4, 7.4], [19.4, 7.3], [23.2, 7.9], [26, 11]], lieB: [[7.6, 14.8], [10, 15.9], [14.4, 15.95], [18.6, 15.95], [22.8, 15.95], [25.8, 15.2]],
+        upT: [[7.6, 5.8], [11.4, 5.2], [15.2, 4.6], [19, 4.5], [22.8, 5.6], [25.8, 9.4]], upB: [[8, 12.8], [11, 13.2], [15, 13.4], [19, 13.4], [22.6, 13.9], [25.6, 12.6]],
+        sitT: [[14, 5.4], [16.2, 4.6], [20, 6.6], [23, 10.2], [23.8, 13.2], [23, 13.8]], sitB: [[12.6, 9], [10, 8.4], [8.8, 12.4], [14.6, 15.95], [18.4, 15.95], [21.6, 15.95]],
+        head: [[1.8, 5.6], [2, 3.6], [10, -2.6]], chest: [12.6, 10.2], elbow: [14.4, 12.2], shins: true },
     // a hamster: one egg from the head to the rump, highest over its middle, only its feet under the belly; sitting
     // up, a pear; lying, a low loaf
     egg: { lieT: [[7.6, 7.6], [11.6, 5.4], [15.6, 4.9], [19.8, 5], [23.8, 6.2], [26.6, 9.8]], lieB: [[7, 14.6], [9.6, 15.9], [14, 15.95], [18.4, 15.95], [22.6, 15.95], [26.4, 14.6]],
@@ -1124,11 +1130,11 @@ const skulls = {
     // a horse's, in profile: a long wedge angled down from the poll (its ears small on top of it) to a blunt muzzle (snoutD
     // draws it out), the jaw round under a deep cheek and a notch at the throat where the neck goes up behind it
     horse: { d: "M9.4 1.6C10.6 1.6 11.3 2.4 11.2 3.6C11.1 4.8 10.9 6 10.6 7.2L10.2 7.6C10.2 8.8 9.6 10.4 8.4 11.2C7.4 11.8 6.2 11.9 5.6 11.8C4.6 11.8 3.8 11.8 3.2 11.7C2.3 11.6 1.6 11 1.6 10.2L1.6 8.8C1.8 7.6 2.5 6.4 3.3 5.6C4.6 4.2 6.2 3 7.4 2.2C8 1.8 8.7 1.6 9.4 1.6Z",
-        rim: "M3.2 11.7C2.3 11.6 1.6 11 1.6 10.2L1.6 8.8C1.8 7.6 2.5 6.4 3.3 5.6C4.6 4.2 6.2 3 7.4 2.2", neck: [[10.8, 3.2], [10.4, 7.6]], bare: true },
+        rim: "M10.2 7.6C10.2 8.8 9.6 10.4 8.4 11.2C7.4 11.8 6.2 11.9 5.6 11.8C4.6 11.8 3.8 11.8 3.2 11.7C2.3 11.6 1.6 11 1.6 10.2L1.6 8.8C1.8 7.6 2.5 6.4 3.3 5.6C4.6 4.2 6.2 3 7.4 2.2", neck: [[10.8, 3.2], [10.4, 7.6]], bare: true },
     // an eagle's (a griffin's): a round crown, and behind, its hackles, a ruff of pointed feathers laid back down the
     // nape that runs on into the neck and over the chest
     eagle: { d: "M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z",
-        rim: "M5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9", neck: [[10.8, 4.4], [8.6, 12.4]], bare: true },
+        rim: "M8.6 12C7.4 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9L12.6 4.6L11.5 5.4L13.4 6.4L12 7.1L13.6 8.4L12.1 8.9L13.2 10.4L11.6 10.6L12.2 12.2L10.4 11.8L10.2 12.9L8.6 12", neck: [[10.8, 4.4], [8.6, 12.4]], bare: true },
     // a bird's (a firebird's): a small round head, the eagle's without its hackles, on a slim neck
     bird: { d: "M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9C11.8 5 12.2 6.6 12 8.2C11.8 9.8 10.8 11.4 9.2 12C7.8 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z",
         rim: "M5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9", neck: [[11.2, 5.2], [8.2, 12.3]], bare: true },
@@ -1300,6 +1306,8 @@ function legJ(c, i, w, feet, lift) {
     else if (hare) // a long hind foot, its heel on the floor under the haunch
         C = [P[0] + 3.3 - f[0] * 0.12, P[1] - 0.4 + f[1] * 0.3];
     const up = [A, hind ? knee(A, C, 3.6 * L, 3.5 * L, 1) : knee(A, C, 3 * L, 3.3 * L, -1), C, P];
+    if (hoofed && !hind) // a hoofed build's elbow stays under the chest as the foreleg reaches forward: the leg leaves the trunk by its underside
+        up[1] = [Math.max(up[1][0], c.b[1][0] + 0.4), up[1][1]];
     const low = hind ? foot === "hare" ? [A, at([19.2, 12.6], [16.6, 12.6], 0), at([22.6, 15.1], [20.6, 15.1], 0), at([16.4, 15.3], [14.4, 15.3], 0)] // the long foot flat under it
             : S && S.legs === 2 ? [A, at([21.6, 14.2], [20.6, 14.4], 0), at([23.2, 15.2], [22.4, 15.3], 0), at([20.2, 15.5], [19.4, 15.5], 0)] // a bird's folded under its belly, its toes forward
             : [A, at([18.2, 13], [14.2, 12.9], 0), at([21.6, 14.9], [18, 15.1], 0), at([16.6, 15.25], [13.3, 15.25], 0)]
@@ -1318,6 +1326,8 @@ function legJ(c, i, w, feet, lift) {
         const q = [S.chest[0] - (far ? 1.2 : 0), c.floor - 16 + S.chest[1] - (far ? 0.2 : 0)];
         low[3] = mixP(low[3], q, c.sit);
         low[2] = mixP(low[2], [q[0] + 0.7, q[1] + 0.9], c.sit);
+        if (S.elbow) // and its elbow in against its side, under them
+            low[1] = mixP(low[1], [S.elbow[0] - (far ? 1.2 : 0), c.floor - 16 + S.elbow[1]], c.sit);
     }
     const j = up.map((p, k) => k ? mixP(low[k], p, st) : p);
     j.push(st * (f[1] * -12 + (f[1] ? 0 : Math.max(0, f[0]) * -2)));
@@ -1406,6 +1416,8 @@ function stubAt(c) {
 const tailA = { lie: [40, 78, 140, 176, 184], sit: [55, 12, 2, -8, -40], hang: [22, 52, 72, 58, 20], cat: [-12, -50, -84, -98, -106], bobLie: [14, 30, 42, 50, 54], bob: [-28, -42, -54, -60, -64], curl: [-20, -75, -150, -225, -300], ring: [80, 130, 172, 180, 186] }; // ring: down off the rump, then forward along the floor to the nose
 // low (a plan's carry): a fox's brush, held out level behind; plume: a squirrel's S, up off the rump, over the back, the end turned back out
 Object.assign(tailA, { low: [26, 16, 8, 2, -10], plume: [-58, -92, -122, -105, -50] });
+// flat: a sea otter's, down off the rump and along the floor behind it, however it stands, lies or sits
+tailA.flat = [40, 14, 2, 0, 0];
 // down: a wolf's, hung from the rump close behind the hocks; sickle: a husky's, up off the rump and curled forward over
 // the back; fold: a long tail drawn in on the bar (tailP's room), hung and swept forward along the floor
 Object.assign(tailA, { down: [42, 64, 80, 92, 104], sickle: [-56, -94, -128, -156, -176], fold: [66, 100, 146, 176, 186] });
@@ -1423,7 +1435,7 @@ const bone = { cat: 2.2, bob: 0.95, curl: 1.7 };
 // it takes: down and forward along the floor standing, up behind the back sitting
 function tailP(c, kind, up, swing, flick, room) {
     const mix = (a, b, k) => a + (b - a) * k, T = (c.P || CAT).tail;
-    if (kind === "cat" && (T.carry === "plume" || T.carry === "train" || T.carry === "swim"))
+    if (kind === "cat" && (T.carry === "plume" || T.carry === "flat" || T.carry === "train" || T.carry === "swim"))
         up = 1;
     else if ((kind === "cat" && T.flipper) || T.fin) // a seal's lies out behind it; an axolotl's finned tail too, not round its front
         up = Math.max(up, 1 - c.sit);
@@ -1432,7 +1444,8 @@ function tailP(c, kind, up, swing, flick, room) {
         const p = [[c.t[5][0] - 1.2, c.t[5][1] + 0.8]];
         for (let i = 0; i < 5; i++) {
             const w = kind === "cat" && wraps(c.P || CAT) ? c.sit : 0; // sitting, it lies round the feet, held up or not
-            const low = kind === "bob" ? tailA.bobLie[i] : mix(mix(mix(tailA.lie[i], tailA.ring[i], c.ring || 0), w ? tailA.wrap[i] : tailA.sit[i], c.sit), tailA.hang[i], c.sh);
+            // lying, a brush (a griffin's, a kirin's) lies out behind along the floor as it does sitting, not round the front
+            const low = kind === "bob" ? tailA.bobLie[i] : mix(mix(mix((kind === "cat" && T.brush ? tailA.sit : tailA.lie)[i], tailA.ring[i], c.ring || 0), w ? tailA.wrap[i] : tailA.sit[i], c.sit), tailA.hang[i], c.sh);
             let a = (kind === "curl" ? tailA.curl[i] : mix(low, mix(own[i], tailA.wrap[i], w), up)) + swing * (0.4 + 0.3 * i) // a swing runs down it, so it bends rather than turning stiff on its root
                 + (i > 2 ? flick * (1 - up) * (c.sit > 0.5 ? -1 : 1) * (i - 2) : 0); // the tip lifts from where it lies
             if (q) // standing, hung down and forward; sitting, raised up behind the back
