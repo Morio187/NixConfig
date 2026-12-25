@@ -680,7 +680,9 @@ Item {
 
     // how far its face is turned from you toward where it goes (M.yawD): further on its feet, back toward you as it looks round;
     // a snout already turns a face, so a long one turns less on top (else its features crowd forward, one cheek left huge)
-    readonly property real yaw: Math.max(-12, Math.min(30, 10 + 10 * Math.max(stand, sit) - 14 * look)) * (1 - 0.6 * plan.head.muzzle)
+    // (the nose and mouth keep the whole turn, turn: M.tipD)
+    readonly property real turn: Math.max(-12, Math.min(30, 10 + 10 * Math.max(stand, sit) - 14 * look))
+    readonly property real yaw: turn * (1 - 0.6 * plan.head.muzzle)
     readonly property string tailKind: lk.tail.n > 1 ? "fan" : lk.tail.k
     // what kind of animal it is drawn as (CatMoves.js planOf; Skins.js plans): the house cat unless the look says
     readonly property var plan: M.planOf(lk.plan)
@@ -1072,7 +1074,8 @@ Item {
                 }
                 Layers {
                     anchors.fill: parent
-                    l: [{ f: root.lk.nose, d: root.faceD(M.noses[root.plan.head.nose].nose) }, { s: root.dark, w: 0.28, d: root.faceD(M.noses[root.plan.head.nose].mouth) }]
+                    readonly property var nz: M.noses[root.plan.head.nose]
+                    l: [{ f: root.lk.nose, d: M.tipD(nz.nose, nz.nose, root.plan.head.muzzle, root.turn) }, { s: root.dark, w: 0.28, d: M.tipD(nz.mouth, nz.nose, root.plan.head.muzzle, root.turn) }]
                 }
                 // whiskers, fine and pale, fanned from the muzzle
                 Layers {

@@ -148,6 +148,8 @@ class CatGeometryTest {
             same(f.getString("nose"), CatGeometry.yawD(CatGeometry.snoutD(nose.nose, m), 20.0), "$id nose", body)
             same(f.getString("mouth"), CatGeometry.snoutD(nose.mouth, m), "$id mouth", body)
             same(f.getString("iris"), CatGeometry.yawD(CatGeometry.snoutD(e.iris, m), 20.0), "$id iris", body)
+            same(f.getString("tip"), CatGeometry.tipD(nose.nose, nose.nose, m, 20.0), "$id tip", body)
+            same(f.getString("tipMouth"), CatGeometry.tipD(nose.mouth, nose.nose, m, 20.0), "$id tipMouth", body)
             same(f.getString("pupil"), e.pupil, "$id pupil", body)
             val marks = f.getJSONArray("marks")
             for (k in 0 until marks.length()) { val mk = marks.getJSONObject(k); same(mk.getString("out"), CatGeometry.snoutD(mk.getString("d"), m), "$id mark $k", body) }
