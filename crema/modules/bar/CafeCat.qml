@@ -691,7 +691,8 @@ Item {
     readonly property string tailKind: lk.tail.n > 1 ? "fan" : lk.tail.k
     // what kind of animal it is drawn as (CatMoves.js planOf; Skins.js plans): the house cat unless the look says
     readonly property var plan: M.planOf(lk.plan)
-    // a build with its own trunk (CatMoves.js shapes): no neck, no shade crescent behind the cheek, no fold of belly shade or back light sitting up
+    // a build with its own trunk (CatMoves.js shapes): no neck, no shade crescent behind the cheek, its belly shade and back light soft
+    // (not painted stripes) and gone sitting up, where they would fold it
     readonly property bool shaped: plan.body.shape !== ""
     readonly property bool shins: shaped && !!M.shapes[plan.body.shape].shins // and its legs show from the elbow and knee down
     readonly property var neck: M.neckOf(plan)
@@ -988,7 +989,7 @@ Item {
                     }
                     ShapePath { // the belly turns under
                         strokeWidth: -1
-                        fillColor: root.shaped ? Qt.rgba(root.shade.r, root.shade.g, root.shade.b, root.shade.a * (1 - root.sit)) : root.shade
+                        fillColor: root.shaped ? Qt.rgba(root.shade.r, root.shade.g, root.shade.b, root.shade.a * 0.45 * (1 - root.sit)) : root.shade
                         PathSvg { path: M.bandD(root.trunk, 0.1, 0.95, 0.7, 1) }
                     }
                     ShapePath { // flopped on its side, the pale belly turned to you
@@ -998,7 +999,7 @@ Item {
                     }
                     ShapePath { // and the light runs along the back (sitting up, not on a build with its own trunk: it would fold it)
                         strokeWidth: -1
-                        fillColor: root.shaped ? Qt.rgba(root.light.r, root.light.g, root.light.b, root.light.a * (1 - root.sit)) : root.light
+                        fillColor: root.shaped ? Qt.rgba(root.light.r, root.light.g, root.light.b, root.light.a * 0.45 * (1 - root.sit)) : root.light
                         PathSvg { path: M.bandD(root.trunk, 0.14, 0.92, 0, 0.17) }
                     }
                 }

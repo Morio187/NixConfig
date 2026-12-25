@@ -1049,7 +1049,7 @@ const humpAt = [0.35, 1, 0.75, 0.25, 0, 0], backAt = [0, 0.15, 0.45, 0.8, 1, 0.8
 // a build's own trunk (a plan's body.shape): its columns lying, standing and sitting, as the cat's above (the floor at
 // y 16), and where its head sits in each (headAt). Its legs are hidden in it, only the feet show (CatLeg). Curled
 // and flopped it blends into the cat's, as the cat does. Every build with its own trunk has no neck (neckOf), no
-// shade crescent behind the cheek and no fold of belly shade or back light sitting up (CafeCat); chest: where it holds its front
+// shade crescent behind the cheek, and its belly shade and back light soft and gone sitting up (CafeCat); chest: where it holds its front
 // paws up, sitting (legJ); shins: its legs show from the elbow and knee down, below it (CatLeg), and a plan's body.rear
 // then only stands its front legs up sitting. CatGeometry.kt's shapes mirror these
 const catShape = { lieT, lieB, upT, upB, sitT, sitB };
@@ -1079,16 +1079,16 @@ const shapes = {
         head: [[1.4, 4.8], [1.2, 2.6], [6.6, -1]], chest: [10.4, 11.6] },
     // a hamster: one egg from the head to the rump, highest over its middle, only its feet under the belly; sitting
     // up, a pear; lying, a low loaf
-    egg: { lieT: [[7.6, 9], [11.6, 7.2], [15.6, 6.2], [19.8, 6.2], [23.8, 7.2], [26.6, 10.4]], lieB: [[7, 14.6], [9.6, 15.9], [14, 15.95], [18.4, 15.95], [22.6, 15.95], [26.4, 14.6]],
-        upT: [[7.5, 5.6], [11.4, 3.4], [15.6, 2.2], [20, 2.6], [24, 5], [26.4, 9.2]], upB: [[7, 13.6], [10, 14.7], [14.4, 15.1], [18.8, 15.1], [22.6, 14.6], [25.4, 12.8]],
+    egg: { lieT: [[7.6, 7.6], [11.6, 5.4], [15.6, 4.9], [19.8, 5], [23.8, 6.2], [26.6, 9.8]], lieB: [[7, 14.6], [9.6, 15.9], [14, 15.95], [18.4, 15.95], [22.6, 15.95], [26.4, 14.6]],
+        upT: [[7.8, 5.2], [11.6, 3.5], [15.6, 2.2], [20, 2.6], [24, 5], [26.4, 9.2]], upB: [[7, 13.6], [10, 14.7], [14.4, 15.1], [18.8, 15.1], [22.6, 14.6], [25.4, 12.8]],
         sitT: [[13.4, 3.4], [18, 3.4], [22, 6.2], [24.2, 10], [24.4, 13.8], [23.2, 15.7]], sitB: [[10.8, 9.6], [8.4, 10], [7.2, 13.2], [10.2, 15.95], [16.6, 15.95], [21.6, 15.95]],
-        head: [[1, 2.7], [1.2, 2.2], [7.4, -1.6]], chest: [9.6, 11.4] }
+        head: [[1, 2.7], [1.2, 2.2], [7.4, -1.6]], chest: [8.6, 11.2] }
 };
 
 // where the trunk's outline meets the head, in the head's own points: the cat's neck, from the nape to the throat; a
-// build with its own trunk has none, its back runs on from the crown behind the ears and its belly from under the chin
+// build with its own trunk has none, its back rises on from the crown between the ears and its belly from under the chin
 function neckOf(P) {
-    return shapes[P.body.shape] ? [[9.4, 3.4], [2.8, 11.8]] : [[10.2, 5.6], [6.2, 10.6]];
+    return shapes[P.body.shape] ? [[8.4, 2.9], [2.8, 11.8]] : [[10.2, 5.6], [6.2, 10.6]];
 }
 
 // c: the trunk's columns and what the limbs need of them. sx, sy stretch it from the rump and the floor, as ever.
@@ -1668,8 +1668,8 @@ function pouchD(d, k) {
         return [p[0] + x / l * g, p[1] + y / l * g];
     });
 }
-// only its face's edge, from the chin round the front to the brow (a build with its own trunk: the rest of it is inside the body)
-const faceRim = "M5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1";
+// only its face's edge, from the jaw round the front to the brow (a build with its own trunk: the rest of it is inside the body)
+const faceRim = "M2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1";
 // whiskers, fanned from the muzzle; a plan's head.whiskerLen draws each that much of its length from its root
 const whiskers = "M3 9.3Q1.2 8.4 -0.9 8.5M2.9 9.8Q1 9.7 -0.8 10.4M7.3 9.3Q9.3 8.3 11.6 8.3M7.3 9.8Q9.3 9.6 11.5 10.2";
 function whiskersD(k) {

@@ -162,15 +162,15 @@ object CatGeometry {
             pts(11.8, 5.4, 16.0, 4.4, 20.2, 6.0, 23.0, 8.8, 24.4, 11.4, 24.4, 13.6), pts(10.8, 9.4, 9.4, 10.4, 8.8, 13.4, 11.0, 15.95, 16.6, 15.95, 21.6, 15.95),
             pts(1.4, 4.8, 1.2, 2.6, 6.6, -1.0), pt(10.4, 11.6)),
         // a hamster: one egg from the head to the rump, only its feet under the belly; sitting up, a pear; lying, a low loaf
-        "egg" to Shape(pts(7.6, 9.0, 11.6, 7.2, 15.6, 6.2, 19.8, 6.2, 23.8, 7.2, 26.6, 10.4), pts(7.0, 14.6, 9.6, 15.9, 14.0, 15.95, 18.4, 15.95, 22.6, 15.95, 26.4, 14.6),
-            pts(7.5, 5.6, 11.4, 3.4, 15.6, 2.2, 20.0, 2.6, 24.0, 5.0, 26.4, 9.2), pts(7.0, 13.6, 10.0, 14.7, 14.4, 15.1, 18.8, 15.1, 22.6, 14.6, 25.4, 12.8),
+        "egg" to Shape(pts(7.6, 7.6, 11.6, 5.4, 15.6, 4.9, 19.8, 5.0, 23.8, 6.2, 26.6, 9.8), pts(7.0, 14.6, 9.6, 15.9, 14.0, 15.95, 18.4, 15.95, 22.6, 15.95, 26.4, 14.6),
+            pts(7.8, 5.2, 11.6, 3.5, 15.6, 2.2, 20.0, 2.6, 24.0, 5.0, 26.4, 9.2), pts(7.0, 13.6, 10.0, 14.7, 14.4, 15.1, 18.8, 15.1, 22.6, 14.6, 25.4, 12.8),
             pts(13.4, 3.4, 18.0, 3.4, 22.0, 6.2, 24.2, 10.0, 24.4, 13.8, 23.2, 15.7), pts(10.8, 9.6, 8.4, 10.0, 7.2, 13.2, 10.2, 15.95, 16.6, 15.95, 21.6, 15.95),
-            pts(1.0, 2.7, 1.2, 2.2, 7.4, -1.6), pt(9.6, 11.4)))
+            pts(1.0, 2.7, 1.2, 2.2, 7.4, -1.6), pt(8.6, 11.2)))
     // a build with its own trunk whose legs show below it (CatMoves.js shapes shins)
     fun shins(p: Plan) = shapes[p.shape]?.shins == true
     // where the trunk's outline meets the head, in the head's own points (CatMoves.js neckOf): the cat's neck, nape to throat; a build
-    // with its own trunk has none, its back runs on from the crown behind the ears and its belly from under the chin
-    fun neckOf(p: Plan): List<DoubleArray> = if (shapes[p.shape] != null) listOf(pt(9.4, 3.4), pt(2.8, 11.8)) else listOf(pt(10.2, 5.6), pt(6.2, 10.6))
+    // with its own trunk has none, its back rises on from the crown between the ears and its belly from under the chin
+    fun neckOf(p: Plan): List<DoubleArray> = if (shapes[p.shape] != null) listOf(pt(8.4, 2.9), pt(2.8, 11.8)) else listOf(pt(10.2, 5.6), pt(6.2, 10.6))
 
     class Trunk(val t: List<DoubleArray>, val b: List<DoubleArray>, val sf: Double, val sh: Double, val sit: Double, val floor: Double,
                 val ring: Double, val side: Double, val shoulder: DoubleArray, val hip: DoubleArray, val plan: Plan = Plan.CAT, val held: Double = 0.0)
@@ -859,8 +859,8 @@ object CatGeometry {
             }
         }
     }
-    // only its face's edge, from the chin round the front to the brow (a build with its own trunk: the rest of it is inside the body)
-    const val faceRim = "M5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1"
+    // only its face's edge, from the jaw round the front to the brow (a build with its own trunk: the rest of it is inside the body)
+    const val faceRim = "M2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1"
     // whiskers, fanned from the muzzle; a plan's whiskerLen draws each that much of its length from its root
     const val whiskers = "M3 9.3Q1.2 8.4 -0.9 8.5M2.9 9.8Q1 9.7 -0.8 10.4M7.3 9.3Q9.3 8.3 11.6 8.3M7.3 9.8Q9.3 9.6 11.5 10.2"
     fun whiskersD(k: Double): String {

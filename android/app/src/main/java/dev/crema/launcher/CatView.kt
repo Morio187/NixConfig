@@ -438,9 +438,9 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                         val w = tail.optDouble("w", 2.6); val p = CatGeometry.stubAt(c)
                         fill(CatGeometry.ell(p[0], p[1], 0.4 + w * 0.45, 0.4 + w * 0.45), color(tail.optString("c")) ?: fr.shade, ga)
                     }
-                    fill(CatGeometry.bandD(c, 0.1, 0.95, 0.7, 1.0), fr.shade, if (plan.shape != "") ga * (1 - sit).toFloat() else ga) // the belly turns under (no fold of it on a build with its own trunk, sitting up)
+                    fill(CatGeometry.bandD(c, 0.1, 0.95, 0.7, 1.0), fr.shade, if (plan.shape != "") ga * 0.45f * (1 - sit).toFloat() else ga) // the belly turns under (soft on a build with its own trunk, and no fold of it sitting up)
                     if (r["side"] > 0.01f) fill(CatGeometry.bandD(c, 0.12, 0.9, 0.5, 1.0), fr.inner, ga * 0.8f * r["side"]) // flopped, the pale belly to you
-                    fill(CatGeometry.bandD(c, 0.14, 0.92, 0.0, 0.17), fr.light, if (plan.shape != "") ga * (1 - sit).toFloat() else ga) // and the light along the back (not sitting up, on a build with its own trunk)
+                    fill(CatGeometry.bandD(c, 0.14, 0.92, 0.0, 0.17), fr.light, if (plan.shape != "") ga * 0.45f * (1 - sit).toFloat() else ga) // and the light along the back (soft on a build with its own trunk, and not sitting up)
                     val body = fr.marks.optJSONArray("body")
                     bodyMarks(fr, body, under = true)
                     drawLeg(fr, 3)
