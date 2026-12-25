@@ -1282,6 +1282,9 @@ Object.assign(tailA, { low: [26, 16, 8, 2, -10], plume: [-52, -66, -78, -86, -90
 Object.assign(tailA, { down: [42, 64, 80, 92, 104], sickle: [-56, -94, -128, -156, -176], fold: [66, 100, 146, 176, 186] });
 // hook: a big cat's, hung low off the rump and the end turned up and out
 tailA.hook = [34, 66, 84, 52, -8];
+// wrap: a hung tail (hook, down) sitting: down off the rump to the floor, forward round the feet, the end turned up
+tailA.wrap = [96, 150, 178, 188, 214];
+const wraps = P => P.tail.carry === "hook" || P.tail.carry === "down";
 const bone = { cat: 2.2, bob: 0.95, curl: 1.7 };
 // room (on the bar, a plan's tail): the x it may not reach past (the clock); a tail that would is folded, as little as
 // it takes: down and forward along the floor standing, up behind the back sitting
@@ -1291,8 +1294,9 @@ function tailP(c, kind, up, swing, flick, room) {
     const line = q => {
         const p = [[c.t[5][0] - 1.2, c.t[5][1] + 0.8]];
         for (let i = 0; i < 5; i++) {
-            const low = kind === "bob" ? tailA.bobLie[i] : mix(mix(mix(tailA.lie[i], tailA.ring[i], c.ring || 0), tailA.sit[i], c.sit), tailA.hang[i], c.sh);
-            let a = (kind === "curl" ? tailA.curl[i] : mix(low, own[i], up)) + swing * (0.4 + 0.3 * i) // a swing runs down it, so it bends rather than turning stiff on its root
+            const w = kind === "cat" && wraps(c.P || CAT) ? c.sit : 0; // sitting, it lies round the feet, held up or not
+            const low = kind === "bob" ? tailA.bobLie[i] : mix(mix(mix(tailA.lie[i], tailA.ring[i], c.ring || 0), w ? tailA.wrap[i] : tailA.sit[i], c.sit), tailA.hang[i], c.sh);
+            let a = (kind === "curl" ? tailA.curl[i] : mix(low, mix(own[i], tailA.wrap[i], w), up)) + swing * (0.4 + 0.3 * i) // a swing runs down it, so it bends rather than turning stiff on its root
                 + (i > 2 ? flick * (1 - up) * (c.sit > 0.5 ? -1 : 1) * (i - 2) : 0); // the tip lifts from where it lies
             if (q) // standing, hung down and forward; sitting, raised up behind the back
                 a = mix(a, mix(tailA.fold[i], tailA.cat[i], c.sit), q);

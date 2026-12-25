@@ -468,18 +468,22 @@ object CatGeometry {
         // down: a wolf's, hung behind the hocks; sickle: a husky's, curled over the back
         "down" to doubleArrayOf(42.0, 64.0, 80.0, 92.0, 104.0), "sickle" to doubleArrayOf(-56.0, -94.0, -128.0, -156.0, -176.0),
         // hook: a big cat's, hung low off the rump and the end turned up and out
-        "hook" to doubleArrayOf(34.0, 66.0, 84.0, 52.0, -8.0))
+        "hook" to doubleArrayOf(34.0, 66.0, 84.0, 52.0, -8.0),
+        // wrap: a hung tail (hook, down) sitting: down off the rump to the floor, forward round the feet, the end turned up
+        "wrap" to doubleArrayOf(96.0, 150.0, 178.0, 188.0, 214.0))
+    fun wraps(p: Plan) = p.carry == "hook" || p.carry == "down"
     private val bone = mapOf("cat" to 2.2, "bob" to 0.95, "curl" to 1.7)
 
     fun tailP(c: Trunk, kind: String, up: Double, swing: Double, flick: Double): List<DoubleArray> = per(c, listOf("tail", kind, up, swing, flick)) { tailOf(c, kind, up, swing, flick) }
     private fun tailOf(c: Trunk, kind: String, up: Double, swing: Double, flick: Double): List<DoubleArray> {
         val p = arrayListOf(pt(c.t[5][0] - 1.2, c.t[5][1] + 0.8))
         fun mix(a: Double, b: Double, k: Double) = a + (b - a) * k
-        val lie = tailA.getValue("lie"); val ring = tailA.getValue("ring"); val sit = tailA.getValue("sit"); val hang = tailA.getValue("hang")
+        val lie = tailA.getValue("lie"); val ring = tailA.getValue("ring"); val sit = tailA.getValue("sit"); val hang = tailA.getValue("hang"); val wrap = tailA.getValue("wrap")
         val own = (if (kind == "cat") tailA[c.plan.carry] else tailA[kind]) ?: tailA.getValue("cat")
         for (i in 0 until 5) {
-            val low = if (kind == "bob") tailA.getValue("bobLie")[i] else mix(mix(mix(lie[i], ring[i], c.ring), sit[i], c.sit), hang[i], c.sh)
-            val a = (if (kind == "curl") tailA.getValue("curl")[i] else mix(low, own[i], up)) + swing * (0.4 + 0.3 * i) +
+            val w = if (kind == "cat" && wraps(c.plan)) c.sit else 0.0 // sitting, it lies round the feet, held up or not
+            val low = if (kind == "bob") tailA.getValue("bobLie")[i] else mix(mix(mix(lie[i], ring[i], c.ring), if (w > 0) wrap[i] else sit[i], c.sit), hang[i], c.sh)
+            val a = (if (kind == "curl") tailA.getValue("curl")[i] else mix(low, mix(own[i], wrap[i], w), up)) + swing * (0.4 + 0.3 * i) +
                 (if (i > 2) flick * (1 - up) * (if (c.sit > 0.5) -1 else 1) * (i - 2) else 0.0)
             val s = (bone[kind] ?: 2.2) * c.plan.tailLen * (if (kind == "cat") 1 + 0.65 * c.ring else 1.0)
             val x = s * cos(rad(a))
