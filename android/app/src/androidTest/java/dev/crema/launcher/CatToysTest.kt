@@ -67,15 +67,19 @@ class CatToysTest {
     private fun stat(k: String): Long = JSONObject(doc.readText()).getJSONObject("counters").getJSONObject("club.json:stats").let { c -> c.keys().asSequence().sumOf { c.getJSONObject(it).getJSONObject("n").optLong(k) } }
     private fun away() = JSONObject(doc.readText()).getJSONObject("fields").optJSONObject("club.json:toysAway")?.optBoolean("v") == true
 
-    @Test fun toysArePlayedWithCountedAndPutAway() {
-        val order = JSONObject(runBlocking { CatJs.open(ctx)!!.call("placeToys", doc.readText()) }).getJSONArray("toys").let { a -> List(a.length()) { a.getJSONObject(it).getString("id") } }
-        assertEquals(TOYS.toSet(), order.toSet())
+    private fun openPlace() {
         for (i in 1..3) {
             node("home").performTouchInput { longClick(Offset(width / 2f, height * 0.42f)) }
             if (runCatching { rule.waitUntil(3000) { rule.onAllNodesWithText("The cat's place").fetchSemanticsNodes().isNotEmpty() } }.isSuccess) break
         }
         rule.onNodeWithText("The cat's place").performClick()
         rule.waitUntil(25000) { rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("The cat on its rug"), true).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test fun toysArePlayedWithCountedAndPutAway() {
+        val order = JSONObject(runBlocking { CatJs.open(ctx)!!.call("placeToys", doc.readText()) }).getJSONArray("toys").let { a -> List(a.length()) { a.getJSONObject(it).getString("id") } }
+        assertEquals(TOYS.toSet(), order.toSet())
+        openPlace()
         val room = rule.onNodeWithContentDescription("The cat on its rug", useUnmergedTree = true)
         tick(1000); shot("toys-out")
         val box = TOY_SPOTS[order.indexOf("box").also { assertTrue("the box is on the floor", it in TOY_SPOTS.indices) }]
@@ -93,5 +97,21 @@ class CatToysTest {
         // in the basket nothing on the floor answers any more
         room.performTouchInput { click(at(box)) }
         tick(4500); assertEquals(1L, stat("toyPlays"))
+    }
+
+    // the sandbox goes while the cat is on its way to a treat: the call at the walk's end had no engine and took home down
+    @Test fun theSandboxLostMidWalkLeavesTheRoomOpen() {
+        openPlace()
+        rule.mainClock.autoAdvance = false
+        node("place-treat").performClick()
+        tick(500) // it landed (280 ms) and the cat is walking
+        val lost = CatJs.lost.intValue
+        CatJs.kill(); CatJs.off = true
+        try {
+            runBlocking { runCatching { CatJs.open(ctx)!!.call("catRest") } } // the first call to notice
+            assertTrue("the loss was noticed", CatJs.lost.intValue > lost)
+            tick(4000)
+            node("cat-place").assertExists()
+        } finally { CatJs.off = false; rule.mainClock.autoAdvance = true }
     }
 }
