@@ -506,7 +506,7 @@ private fun DrawScope.drawTail(fr: CatFrame, line: List<DoubleArray>, t: JSONObj
     fill(if (front) d.front else if (brush) d.edge else d.d, coat, a)
     if (front) stroke(d.front, fr.shade, 0.3f, a) // told apart from the belly behind it
     else if (outline) stroke(d.edge, tint(fr.shade, (color(t.optString("tip")) ?: Color.Transparent).copy(alpha = 0.35f)), 0.22f, a) // warmed by the tip's colour
-    else if (!brush) stroke(d.d, fr.edge, 0.35f, a) // a pale one from the ground
+    else if (!brush && d.fin == null) stroke(d.d, fr.edge, 0.35f, a) // a pale one from the ground; a finned tail's edge is its fin's
     if (brush) {
         fill(d.locks, coat, a)
         fill(d.shade, fr.shade, a * (if (outline) 0.3f else 0.4f))
