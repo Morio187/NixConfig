@@ -1304,6 +1304,8 @@ const bone = { cat: 2.2, bob: 0.95, curl: 1.7 };
 // it takes: down and forward along the floor standing, up behind the back sitting
 function tailP(c, kind, up, swing, flick, room) {
     const mix = (a, b, k) => a + (b - a) * k, T = (c.P || CAT).tail;
+    if (T.fin) // an axolotl's finned tail lies out behind it, not round its front
+        up = Math.max(up, 1 - c.sit);
     const own = kind === "cat" ? tailA[T.carry] : tailA[kind];
     const line = q => {
         const p = [[c.t[5][0] - 1.2, c.t[5][1] + 0.8]];
@@ -1377,7 +1379,7 @@ function turn(p, o, deg) {
 // both edges and off the end, the tip's own in the tip's colour; soft (a fan's): fewer locks, a brush full past
 // its middle and drawn out to a point, a flame
 // T (a plan's tail, optional): tuft, a lion's tassel, a round swelling of the last fifth; taper, an otter's, thick at
-// the root and drawn to a point; fin, an axolotl's, a membrane along it above and below (fin: its outline; finFront: the part of it in front)
+// the root and drawn to a point; fin, an axolotl's, a membrane along it above and below (fin: its outline)
 function tailD(p, w, fluff, soft, T) {
     const n = 18, m = [], r = [], cut = (a, b) => limb(m.slice(a, b), r.slice(a, b)), f = fluff || 0, tuft = T ? T.tuft : 0, taper = T ? T.taper : 0, fin = T ? T.fin : 0;
     for (let i = 0; i <= n; i++) {
@@ -1389,8 +1391,7 @@ function tailD(p, w, fluff, soft, T) {
         if (taper)
             r[i] += (w * (0.55 * Math.pow(1 - u, 1.1) + 0.05) - r[i]) * taper;
     }
-    const fr = fin ? r.map((x, i) => x + w * 0.55 * fin * Math.sin(Math.PI * Math.pow(i / n, 0.7))) : null;
-    const fins = fin ? { fin: limb(m, fr), finFront: limb(m.slice(6), fr.slice(6)) } : {};
+    const fins = fin ? { fin: limb(m, r.map((x, i) => x + w * 0.55 * fin * Math.sin(Math.PI * Math.pow(i / n, 0.7)))) } : {};
     let rings = "";
     for (let i = 6; i < n - 1; i += 3) {
         const a = m[i], b = m[i + 1], x = b[0] - a[0], y = b[1] - a[1], k = r[i] / (Math.hypot(x, y) || 1);

@@ -347,8 +347,11 @@ private class CatFrame(val r: CatRig, val lk: JSONObject, val c: CatGeometry.Tru
     val light = tint(fur, Color(0x38fff6ec)) // the lit top of its back
     // a pale creature's coat is edged a little darker round the trunk, the skull, the ears, the legs and the tail, so it reads on the
     // light ground as on the dark (not a house cat's: a white cat edged looks traced)
-    val edge = if (c.plan !== CatGeometry.Plan.CAT && lightness(fur) > 0.78f) darker(shade, 1.4f) else null
-    val earEdge = edge?.takeIf { lightness(color(lk.optJSONObject("ear")?.optString("c")) ?: fur) > 0.78f } // a dark ear on a pale coat keeps its own edge
+    // a look's rim: a light edge round its dark parts, so a dark coat holds on a dark ground
+    val rim = color(lk.optString("rim"))
+    val edge = if (rim != null && lightness(fur) < 0.3f) rim else if (c.plan !== CatGeometry.Plan.CAT && lightness(fur) > 0.78f) darker(shade, 1.4f) else null
+    val earC = color(lk.optJSONObject("ear")?.optString("c")) ?: fur
+    val earEdge = if (rim != null && lightness(earC) < 0.3f) rim else edge?.takeIf { lightness(earC) > 0.78f } // a dark ear on a pale coat keeps its own edge
     val marks = lk.optJSONObject("marks") ?: JSONObject()
     val pawC = color(lk.optString("sock"))?.takeIf { it.alpha > 0f } ?: color(lk.optString("paw")) ?: inner
     // each leg is drawn in two parts (upper, then lower): its lines are worked out once
@@ -451,7 +454,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 }
                 drawLeg(fr, 3, lower = true)
                 // the tail where it lies round the front
-                val low = ((1 - max(r["tailUp"].toDouble(), c.sh)) * (1 - sit) + (if (CatGeometry.wraps(c.plan)) sit else 0.0)).toFloat() // a hung tail sitting, round the feet
+                val low = if (c.plan.fin != 0.0) 0f else ((1 - max(r["tailUp"].toDouble(), c.sh)) * (1 - sit) + (if (CatGeometry.wraps(c.plan)) sit else 0.0)).toFloat() // a hung tail sitting, round the feet
                 if (tailKind(tail) == "cat" && low > 0.01f)
                     drawTail(fr, CatGeometry.tailP(c, "cat", r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble()), tail, ga * low, front = true)
                 drawLeg(fr, 2, lower = true, o = (1 - r["pawO"]) * max(r["feetO"], max(c.sf, sit).toFloat()))
@@ -495,23 +498,24 @@ private fun DrawScope.drawTail(fr: CatFrame, line: List<DoubleArray>, t: JSONObj
     val base = color(t.optString("c")) ?: fr.shade
     val coat = if (dim != 0f) tint(base, fr.shade.copy(alpha = dim)) else base
     val brush = fluff != 0.0 && !front
-    val fin = if (front) d.finFront else d.fin
-    if (fin != null) { // an axolotl's fin, paler, round the tail; whole, so a leg it lies over does not show through it
-        fill(fin, tint(coat, Color(0x59fff8f0)), a)
-        stroke(fin, fr.shade.copy(alpha = fr.shade.alpha * 0.6f), 0.2f, a)
+    if (d.fin != null && !front) { // an axolotl's fin, paler, round the tail; whole, so nothing behind it shows through
+        fill(d.fin, tint(coat, Color(0x59fff8f0)), a)
+        stroke(d.fin, fr.shade.copy(alpha = fr.shade.alpha * 0.6f), 0.2f, a)
     }
     if (brush && !outline) { stroke(d.edge, fr.edge, 0.5f, a); stroke(d.locks, fr.edge, 0.5f, a) } // a pale brush's edge under its locks: one line, not broken where a lock stands out
     fill(if (front) d.front else if (brush) d.edge else d.d, coat, a)
     if (front) stroke(d.front, fr.shade, 0.3f, a) // told apart from the belly behind it
     else if (outline) stroke(d.edge, tint(fr.shade, (color(t.optString("tip")) ?: Color.Transparent).copy(alpha = 0.35f)), 0.22f, a) // warmed by the tip's colour
     else if (!brush) stroke(d.d, fr.edge, 0.35f, a) // a pale one from the ground
-    if (brush) fill(d.locks, coat, a)
+    if (brush) {
+        fill(d.locks, coat, a)
+        fill(d.shade, fr.shade, a * (if (outline) 0.3f else 0.4f))
+    }
     fill(d.rings, color(t.optString("ring")), a)
     val tip = color(t.optString("tip")); val p = d.tipLine
-    if (tip != null && brush && p != null) { // comes in from the fur: the fur's own colour where the tip starts (a quarter along tipLine), no seam
-        drawPath(path(d.tip), Brush.linearGradient(0.25f to coat, 0.7f to tip, start = Offset(p[0][0].toFloat(), p[0][1].toFloat()), end = Offset(p[1][0].toFloat(), p[1][1].toFloat())), alpha = a)
+    if (tip != null && brush && p != null) { // comes in from the fur
+        drawPath(path(d.tip), Brush.linearGradient(0f to tint(coat, tip.copy(alpha = 0.4f)), 0.45f to tip, start = Offset(p[0][0].toFloat(), p[0][1].toFloat()), end = Offset(p[1][0].toFloat(), p[1][1].toFloat())), alpha = a)
     } else if (!brush) fill(d.tip, tip, a)
-    if (brush) fill(d.shade, fr.shade, a * (if (outline) 0.3f else 0.4f)) // its shaded underside, over its tip too, so the tip is of a piece with the brush
 }
 
 // the tail behind it: one, a fan of them, or a stub's pompom
@@ -549,10 +553,10 @@ private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, rais
     val d = fr.legD(i, j)
     val skin = if (far) fr.shade else fr.fur
     val sleeve = color(fr.lk.optJSONArray("legs")?.optString(if (far) 0 else 1)) ?: skin
-    val sleeves = fr.lk.optBoolean("sleeves") && i % 2 == 0 // a panda's: the front legs dark up over the shoulder; the hind ones only from the knee, the rump stays pale
-    val coat = if (sleeves) sleeve else skin
+    val sleeves = fr.lk.optBoolean("sleeves") && i % 2 == 0 // a panda's: the front legs dark up over the shoulder; the hind ones from the knee down (the skin marks the thigh), the rump stays pale
+    val coat = if (sleeves || lower && fr.lk.optBoolean("sleeves")) sleeve else skin
     // a dark leg on a pale coat (a panda's, a fox's stockings) has its own dark edge, not the coat's pale shade round it
-    val rimC = if (lightness(sleeve) < 0.3f && sleeve != skin) darker(sleeve, 1.35f) else fr.edge ?: fr.shade
+    val rimC = if (lightness(sleeve) < 0.3f && fr.rim != null) fr.rim else if (lightness(sleeve) < 0.3f && sleeve != skin) darker(sleeve, 1.35f) else fr.edge ?: fr.shade
     val a = fr.ga * o
     if (lower && !far || raised) fill(d.edges, rimC, a)
     if (!far && !lower) fill(d.rim, if (sleeves) rimC else fr.shade, a)
