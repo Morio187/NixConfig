@@ -141,7 +141,7 @@ object CatGeometry {
     // where it holds its front paws up sitting (chest), and whether its legs show below it from the elbow and knee down (shins;
     // a plan's rear then only stands its front legs up sitting)
     private class Shape(val lieT: List<DoubleArray>, val lieB: List<DoubleArray>, val upT: List<DoubleArray>, val upB: List<DoubleArray>,
-                        val sitT: List<DoubleArray>, val sitB: List<DoubleArray>, val head: List<DoubleArray>, val chest: DoubleArray? = null, val shins: Boolean = false)
+                        val sitT: List<DoubleArray>, val sitB: List<DoubleArray>, val head: List<DoubleArray>, val chest: DoubleArray? = null, val shins: Boolean = false, val elbow: DoubleArray? = null)
     private val catShape = Shape(lieT, lieB, upT, upB, sitT, sitB, emptyList())
     private val shapes = mapOf(
         // a capybara: a deep barrel, the back level and the belly straight; its short legs show below it
@@ -160,10 +160,10 @@ object CatGeometry {
             pts(8.6, 4.2, 11.6, 3.4, 15.2, 5.4, 19.0, 8.2, 22.8, 10.2, 26.4, 12.4), pts(8.8, 11.6, 8.8, 13.4, 12.4, 15.4, 17.0, 15.95, 22.0, 15.95, 26.2, 15.6),
             pts(3.2, 6.0, 3.1, 1.3, 3.6, -0.6), null),
         // a sea otter on land: long and low, the back arched up over the hips, the chest and head low in front; sat up, its front paws at its chest
-        "arch" to Shape(pts(8.0, 9.6, 11.6, 8.8, 15.4, 8.2, 19.4, 7.6, 23.2, 7.8, 26.4, 11.4), pts(7.6, 14.8, 10.0, 15.9, 14.4, 15.95, 18.6, 15.95, 22.8, 15.95, 26.0, 15.4),
-            pts(7.8, 7.4, 11.4, 6.6, 15.2, 5.6, 19.0, 4.6, 22.8, 4.6, 26.4, 9.2), pts(8.0, 12.8, 11.0, 13.2, 15.0, 13.2, 19.0, 13.4, 22.8, 13.4, 26.0, 12.8),
-            pts(12.6, 4.8, 16.4, 4.2, 19.8, 5.8, 21.8, 9.0, 22.6, 12.4, 22.4, 14.4), pts(11.2, 8.8, 10.2, 10.4, 10.0, 13.2, 11.4, 15.95, 16.6, 15.95, 21.4, 15.95),
-            pts(1.8, 6.0, 2.0, 3.6, 7.0, -2.4), pt(10.4, 10.8), shins = true),
+        "arch" to Shape(pts(7.8, 8.4, 11.6, 7.8, 15.4, 7.4, 19.4, 7.3, 23.2, 7.9, 26.0, 11.0), pts(7.6, 14.8, 10.0, 15.9, 14.4, 15.95, 18.6, 15.95, 22.8, 15.95, 25.8, 15.2),
+            pts(7.6, 5.8, 11.4, 5.2, 15.2, 4.6, 19.0, 4.5, 22.8, 5.6, 25.8, 9.4), pts(8.0, 12.8, 11.0, 13.2, 15.0, 13.4, 19.0, 13.4, 22.6, 13.9, 25.6, 12.6),
+            pts(14.0, 5.4, 17.0, 5.4, 20.4, 7.0, 23.0, 10.2, 23.8, 13.2, 23.0, 13.8), pts(12.6, 9.0, 10.6, 8.2, 8.8, 12.4, 14.6, 15.95, 18.4, 15.95, 21.6, 15.95),
+            pts(1.8, 5.6, 2.0, 3.6, 10.0, -2.6), pt(11.0, 9.8), shins = true, elbow = pt(13.4, 12.0)),
         // a hamster: one egg from the head to the rump, only its feet under the belly; sitting up, a pear; lying, a low loaf
         "egg" to Shape(pts(7.6, 7.6, 11.6, 5.4, 15.6, 4.9, 19.8, 5.0, 23.8, 6.2, 26.6, 9.8), pts(7.0, 14.6, 9.6, 15.9, 14.0, 15.95, 18.4, 15.95, 22.6, 15.95, 26.4, 14.6),
             pts(7.8, 5.2, 11.6, 3.5, 15.6, 2.2, 20.0, 2.6, 24.0, 5.0, 26.4, 9.2), pts(7.0, 13.6, 10.0, 14.7, 14.4, 15.1, 18.8, 15.1, 22.6, 14.6, 25.4, 12.8),
@@ -395,6 +395,8 @@ object CatGeometry {
             val q = pt(chest[0] - (if (far) 1.2 else 0.0), c.floor - 16 + chest[1] - (if (far) 0.2 else 0.0))
             low[3] = mixP(low[3], q, c.sit)
             low[2] = mixP(low[2], pt(q[0] + 0.7, q[1] + 0.9), c.sit)
+            val e = shapes[c.plan.shape]?.elbow // and its elbow in against its side, under them
+            if (e != null) low[1] = mixP(low[1], pt(e[0] - (if (far) 1.2 else 0.0), c.floor - 16 + e[1]), c.sit)
         }
         val j = up.mapIndexed { k, p -> if (k != 0) mixP(low[k], p, st) else p }
         return Joints(j, st * (f[1] * -12 + (if (f[1] != 0.0) 0.0 else max(0.0, f[0]) * -2)))

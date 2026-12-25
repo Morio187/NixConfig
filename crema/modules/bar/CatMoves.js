@@ -1052,7 +1052,7 @@ const humpAt = [0.35, 1, 0.75, 0.25, 0, 0], backAt = [0, 0.15, 0.45, 0.8, 1, 0.8
 // and flopped it blends into the cat's, as the cat does. Every build with its own trunk has no neck (neckOf), no
 // shade crescent behind the cheek, and its belly shade and back light soft and gone sitting up (CafeCat); chest: where it holds its front
 // paws up, sitting (legJ); shins: its legs show from the elbow and knee down, below it (CatLeg), and a plan's body.rear
-// then only stands its front legs up sitting. CatGeometry.kt's shapes mirror these
+// then only stands its front legs up sitting; elbow: where its elbow is then, in against its side. CatGeometry.kt's shapes mirror these
 const catShape = { lieT, lieB, upT, upB, sitT, sitB };
 const shapes = {
     // a capybara: a deep barrel, the back level and the belly straight, no waist; its short legs show below it (shins)
@@ -1074,10 +1074,10 @@ const shapes = {
         head: [[3.2, 6], [3.1, 1.3], [3.6, -0.6]] },
     // a sea otter on land: long and low, the back arched up to its peak over the hips, the chest and head carried low in
     // front, the belly near the floor; sat up on its haunches, its front paws at its chest
-    arch: { lieT: [[8, 9.6], [11.6, 8.8], [15.4, 8.2], [19.4, 7.6], [23.2, 7.8], [26.4, 11.4]], lieB: [[7.6, 14.8], [10, 15.9], [14.4, 15.95], [18.6, 15.95], [22.8, 15.95], [26, 15.4]],
-        upT: [[7.8, 7.4], [11.4, 6.6], [15.2, 5.6], [19, 4.6], [22.8, 4.6], [26.4, 9.2]], upB: [[8, 12.8], [11, 13.2], [15, 13.2], [19, 13.4], [22.8, 13.4], [26, 12.8]],
-        sitT: [[12.6, 4.8], [16.4, 4.2], [19.8, 5.8], [21.8, 9], [22.6, 12.4], [22.4, 14.4]], sitB: [[11.2, 8.8], [10.2, 10.4], [10, 13.2], [11.4, 15.95], [16.6, 15.95], [21.4, 15.95]],
-        head: [[1.8, 6], [2, 3.6], [7, -2.4]], chest: [10.4, 10.8], shins: true },
+    arch: { lieT: [[7.8, 8.4], [11.6, 7.8], [15.4, 7.4], [19.4, 7.3], [23.2, 7.9], [26, 11]], lieB: [[7.6, 14.8], [10, 15.9], [14.4, 15.95], [18.6, 15.95], [22.8, 15.95], [25.8, 15.2]],
+        upT: [[7.6, 5.8], [11.4, 5.2], [15.2, 4.6], [19, 4.5], [22.8, 5.6], [25.8, 9.4]], upB: [[8, 12.8], [11, 13.2], [15, 13.4], [19, 13.4], [22.6, 13.9], [25.6, 12.6]],
+        sitT: [[14, 5.4], [17, 5.4], [20.4, 7], [23, 10.2], [23.8, 13.2], [23, 13.8]], sitB: [[12.6, 9], [10.6, 8.2], [8.8, 12.4], [14.6, 15.95], [18.4, 15.95], [21.6, 15.95]],
+        head: [[1.8, 5.6], [2, 3.6], [10, -2.6]], chest: [11, 9.8], elbow: [13.4, 12], shins: true },
     // a hamster: one egg from the head to the rump, highest over its middle, only its feet under the belly; sitting
     // up, a pear; lying, a low loaf
     egg: { lieT: [[7.6, 7.6], [11.6, 5.4], [15.6, 4.9], [19.8, 5], [23.8, 6.2], [26.6, 9.8]], lieB: [[7, 14.6], [9.6, 15.9], [14, 15.95], [18.4, 15.95], [22.6, 15.95], [26.4, 14.6]],
@@ -1280,6 +1280,8 @@ function legJ(c, i, w, feet, lift) {
         const q = [S.chest[0] - (far ? 1.2 : 0), c.floor - 16 + S.chest[1] - (far ? 0.2 : 0)];
         low[3] = mixP(low[3], q, c.sit);
         low[2] = mixP(low[2], [q[0] + 0.7, q[1] + 0.9], c.sit);
+        if (S.elbow) // and its elbow in against its side, under them
+            low[1] = mixP(low[1], [S.elbow[0] - (far ? 1.2 : 0), c.floor - 16 + S.elbow[1]], c.sit);
     }
     const j = up.map((p, k) => k ? mixP(low[k], p, st) : p);
     j.push(st * (f[1] * -12 + (f[1] ? 0 : Math.max(0, f[0]) * -2)));

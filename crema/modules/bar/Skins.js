@@ -371,8 +371,8 @@ const plans = {
         ear: { scale: 0.85 }, tail: { len: 1.2, carry: "low", taper: 1 } },
     // a sea otter: its own trunk, long and low and arched over the hips (CatMoves.js shapes arch), a small round blunt
     // head with tiny ears, big flat hind feet, a short flat tail laid along the floor
-    seaotter: { body: { shape: "arch" }, legs: { len: 0.5, thick: 1.2, paw: 1.4, foot: "hare" }, head: { k: 0.62, muzzle: 0.22, nose: "bear", whiskers: 1, eyeK: 0.72, eye: "round" },
-        ear: { scale: 0.55 }, tail: { len: 0.75, carry: "flat", taper: 0.6 } },
+    seaotter: { body: { shape: "arch" }, legs: { len: 0.5, thick: 1.2, paw: 1.4, foot: "hare" }, head: { k: 0.62, muzzle: 0.3, nose: "bear", whiskers: 1, eyeK: 0.72, eye: "round" },
+        ear: { scale: 0.75 }, tail: { len: 0.8, carry: "flat", taper: 0.3 } },
     // an axolotl: low on short splayed legs, a broad flat head with a wide smile and tiny eyes, a long finned tail
     axolotl: { size: 0.82, body: { depth: 0.76 }, legs: { len: 0.46, thick: 0.78, paw: 0.72 }, head: { k: 0.88, muzzle: 0.05, nose: "smile", whiskers: 0, eyeK: 0.5, eye: "round", drop: 1.2 },
         tail: { len: 1.3, carry: "low", taper: 0.8, fin: 1 } },
@@ -486,7 +486,7 @@ const sp = {
     otter: (f, l) => ({ fur: f, inner: l, ear: "small", eye: "#1e1410", iris: "#3a2a20", nose: "#2a1e18", stripes: false, tail: { w: 3.8 }, plan: "otter", body: [chest(l)], head: [{ f: l, d: MUZZLE + ell(6.5, 9.4, 3.6, 2) }, { f: l, d: THROAT }], moves: ["juggles a pebble"] }),
     // a sea otter: darker and fuller-furred than a river otter, rounder in the body, a short tail; its head pale (h)
     // down to the cheeks and throat, the dark of the coat only round the back of the cheek
-    seaotter: (f, l, h) => Object.assign(sp.otter(f, l), { plan: "seaotter", tail: { w: 3 },
+    seaotter: (f, l, h) => Object.assign(sp.otter(f, l), { plan: "seaotter", tail: { w: 3.6 }, body: [],
         head: [{ f: h, d: "M3.3 4.5C4.3 3.6 5.4 3.3 6.6 3.3C7.9 3.3 9.1 3.7 9.9 4.5C10.4 5.4 10.6 6.5 10.4 7.6C10.2 8.8 9.5 9.8 8.4 10.5C7.4 11.1 6.4 11.4 5.3 11.5C4.1 11.4 3.2 10.9 2.7 10.1C2.1 9.3 1.9 8.4 2 7.4C2.1 6.2 2.6 5.2 3.3 4.5Z" },
             { f: l, d: MUZZLE + ell(6.5, 9.4, 3.6, 2) }, { f: h, d: THROAT }] }),
     bear: (f, m) => ({ fur: f, inner: m, ear: "round", earIn: m, eye: "#2a1a12", stripes: false, tail: { k: "stub", c: f, w: 1 }, plan: "bear", head: [{ f: m, d: MUZZLE }], moves: ["scratches its back"] }),
