@@ -111,11 +111,11 @@ for (const d of new Set(looks2.flatMap(l => [l.ear.L, l.ear.Li, l.ear.R, l.ear.R
 fx.plans = [];
 const planned = [...new Map(Sx.list.map(s => Sx.look(s.id)).filter(l => l.plan && Object.keys(l.plan).length).map(l => [JSON.stringify(l.plan), l.id])).values()];
 for (const id of planned) {
-    const lk = Sx.look(id), plan = lk.plan, P = Mx.planOf(plan), w = gaits[2], out = { id, plan, w: lk.tail.w, gait: w, poses: [] };
+    const lk = Sx.look(id), plan = lk.plan, P = Mx.planOf(plan), w = gaits[2], out = { id, plan, w: lk.tail.w, n: lk.tail.n || 1, gait: w, poses: [] };
     for (const name of Object.keys(poses)) {
         const a = poses[name], c = Mx.trunk(...a, plan), legs = [0, 1, 2, 3].map(i => Mx.legJ(c, i, w, -4 * (1 - i % 2), 0));
         const walks = (name === "stand" ? gaits.filter(g => g !== w) : []).map(g => ({ w: g, legs: [0, 1, 2, 3].map(i => { const j = Mx.legJ(c, i, g, -4 * (1 - i % 2), 0); return { j, d: Mx.legD(c, i, j) }; }) }));
-        const lines = lk.tail.n > 1 ? [0, 4, 8].map(k => ({ k, p: Mx.fanP(c, k, lk.tail.n, a[0], 6, 3, w.phase, w.gait) })) : [{ k: -1, p: Mx.tailP(c, "cat", a[0], 6, 3) }];
+        const lines = lk.tail.n > 1 ? [...new Set([0, (lk.tail.n - 1) >> 1, lk.tail.n - 1])].map(k => ({ k, p: Mx.fanP(c, k, lk.tail.n, a[0], 6, 3, w.phase, w.gait, 1.3) })) : [{ k: -1, p: Mx.tailP(c, "cat", a[0], 6, 3) }];
         out.poses.push({ name, args: a, t: c.t, b: c.b, shoulder: c.shoulder, hip: c.hip, headAt: Mx.headAt(c), trunkD: Mx.trunkD(c, [3.2, 5.1], [5.8, 13.4]),
             legs: legs.map((j, i) => ({ j, d: Mx.legD(c, i, j) })), walks, tails: lines.map(l => Object.assign(l, { d: Mx.tailD(l.p, lk.tail.w, P.tail.fluff, l.k >= 0 && P.tail.vary > 0, P.tail) })) });
     }

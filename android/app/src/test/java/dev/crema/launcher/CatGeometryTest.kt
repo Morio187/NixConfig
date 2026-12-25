@@ -115,7 +115,7 @@ class CatGeometryTest {
         for (i in 0 until a.length()) { val o = a.getJSONObject(i); val g = args(o)
             same(o.getString("out"), CatGeometry.yawD(g.getString(0), g.getDouble(1)), "yaw $g", body) }
     }
-    // a fox, a fennec and a kitsune (CatGeometry.Plan from the look's plan): the body, legs, brush or fan and the face
+    // every plan (a fox, a kitsune, a phoenix, a unicorn ..; CatGeometry.Plan from the look's plan): the body, legs, brush or fan and the face
     @Test fun plans() = fx.getJSONArray("plans").let { a ->
         for (n in 0 until a.length()) { val o = a.getJSONObject(n); val id = o.getString("id"); val plan = CatGeometry.Plan.of(o.getJSONObject("plan")); val w = gait(o.getJSONObject("gait"))
             val ps = o.getJSONArray("poses")
@@ -133,7 +133,7 @@ class CatGeometryTest {
                         joints(l.getJSONArray("j"), j, "$what walk $k leg $i"); leg(l.getJSONObject("d"), CatGeometry.legD(c, i, j), "$what walk $k leg $i") } }
                 val tails = po.getJSONArray("tails")
                 for (k in 0 until tails.length()) { val t = tails.getJSONObject(k); val ix = t.getInt("k")
-                    val p = if (ix < 0) CatGeometry.tailP(c, "cat", g.getDouble(0), 6.0, 3.0) else CatGeometry.fanP(c, ix, 9, g.getDouble(0), 6.0, 3.0, w.phase, w.gait)
+                    val p = if (ix < 0) CatGeometry.tailP(c, "cat", g.getDouble(0), 6.0, 3.0) else CatGeometry.fanP(c, ix, o.getInt("n"), g.getDouble(0), 6.0, 3.0, w.phase, w.gait, 1.3)
                     pts(t.getJSONArray("p"), p, "$what tail $ix")
                     val js = t.getJSONObject("d"); val kt = CatGeometry.tailD(p, o.getDouble("w"), plan.fluff, ix >= 0 && plan.vary > 0, plan)
                     same(js.getString("d"), kt.d, "$what tail $ix d", body); same(js.getString("front"), kt.front, "$what tail $ix front", body); same(js.getString("tip"), kt.tip, "$what tail $ix tip", body)

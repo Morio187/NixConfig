@@ -117,6 +117,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
     var js by remember { mutableStateOf<CatJs?>(null) }
     var look by remember { mutableStateOf<JSONObject?>(null) }
     var breath by remember { mutableFloatStateOf(0f) }
+    var breathAt by remember { mutableFloatStateOf(0f) } // ms into the breath, a fan's tails sway by it
     var petting by remember { mutableStateOf(false) }
     // the props a move brings out (a bird, a yarn ball …): CatMoves.js propLayers, fetched once per kind
     val props = remember { androidx.compose.runtime.mutableStateMapOf<String, JSONArray>() }
@@ -201,8 +202,9 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
             var t = 0L
             while (true) {
                 delay(66)
-                if (rig.busy || rig.eyes != "shut") { breath = 0f; t = 0; continue }
+                if (rig.busy || rig.eyes != "shut") { breath = 0f; breathAt = 0f; t = 0; continue }
                 t = (t + 66) % 4100
+                breathAt = t.toFloat()
                 breath = (if (t < 1500) (1 - cos(PI * t / 1500)) / 2 else if (t < 3400) (1 + cos(PI * (t - 1500) / 1900)) / 2 else 0.0).toFloat()
             }
         }
@@ -243,12 +245,14 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
         // asleep it is one pose breathing: a pose that holds is drawn once into a Picture and replayed (the breath to
         // 1/20), so the 15 breaths a second cost a replay, not the whole body's paths built and parsed again. A pose
         // that changes every frame (a walk, a move, a stroke) is drawn directly: recording it too would cost twice
-        val pose = if (rig.busy) null else rig.key()
+        // a varied fan sways with every breath: drawn directly, as a moving pose is
+        val idle = 2 * PI * breathAt / 4100
+        val pose = if (rig.busy || (idle != 0.0 && (lk.optJSONObject("tail")?.optInt("n", 1) ?: 1) > 1 && CatGeometry.Plan.of(lk.optJSONObject("plan")).vary > 0)) null else rig.key()
         val held = pose != null && pose == lastPose[0]
         lastPose[0] = pose
         if (!held) scale(k, k, pivot = Offset.Zero) {
             // a bad skin or move must never take the home screen down with it
-            try { drawCat(rig, lk, shadow, breath) } catch (e: Exception) { android.util.Log.e("crema-cat", "draw", e) }
+            try { drawCat(rig, lk, shadow, breath, idle) } catch (e: Exception) { android.util.Log.e("crema-cat", "draw", e) }
         } else {
             val bq = kotlin.math.round(breath * 20f) / 20f
             val key = "$pose|$bq|$size"
@@ -332,7 +336,8 @@ private class CatFrame(val r: CatRig, val lk: JSONObject, val c: CatGeometry.Tru
 
 // CafeCat.qml's drawing, part for part and in its order: the trunk and the tail by the pose, the legs by the walk too,
 // the skin's marks laid onto the body, the head on its neck with the face turned three-quarters (yaw)
-internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, breath: Float) {
+// idle: the breath's clock in radians, a varied fan's tails swaying at rest (CatMoves.js fanP)
+internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, breath: Float, idle: Double = 0.0) {
     val stand = r["stand"].toDouble(); val sit = r["sit"].toDouble()
     // what kind of animal it is drawn as (CatGeometry.Plan, from the look's plan): the house cat unless the look says
     val plan = CatGeometry.Plan.of(lk.optJSONObject("plan"))
@@ -375,7 +380,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                     }
                 }
                 val tail = lk.optJSONObject("tail") ?: JSONObject()
-                drawTails(fr, tail, phase, gait)
+                drawTails(fr, tail, phase, gait, idle)
                 // the far legs, in shade
                 drawLeg(fr, 1)
                 drawLeg(fr, 1, lower = true)
@@ -442,7 +447,7 @@ private fun DrawScope.drawTail(fr: CatFrame, line: List<DoubleArray>, t: JSONObj
     }
     fill(if (front) d.front else if (brush) d.edge else d.d, coat, a)
     if (front) stroke(d.front, fr.shade, 0.3f, a) // told apart from the belly behind it
-    else if (outline) stroke(d.edge, fr.shade, 0.18f, a * 0.5f)
+    else if (outline) stroke(d.edge, tint(fr.shade, (color(t.optString("tip")) ?: Color.Transparent).copy(alpha = 0.35f)), 0.22f, a) // warmed by the tip's colour
     if (brush) {
         fill(d.locks, coat, a)
         fill(d.shade, fr.shade, a * (if (outline) 0.3f else 0.4f))
@@ -455,13 +460,13 @@ private fun DrawScope.drawTail(fr: CatFrame, line: List<DoubleArray>, t: JSONObj
 }
 
 // the tail behind it: one, a fan of them, or a stub's pompom
-private fun DrawScope.drawTails(fr: CatFrame, t: JSONObject, phase: Double, gait: Double) {
+private fun DrawScope.drawTails(fr: CatFrame, t: JSONObject, phase: Double, gait: Double, idle: Double) {
     val r = fr.r; val c = fr.c
     when (val kind = tailKind(t)) {
         "none" -> {}
         "stub" -> { val w = t.optDouble("w", 2.6); fill(CatGeometry.ell(c.t[5][0] + 0.6, c.t[5][1] + 1.2, 0.6 + w * 0.45, 0.6 + w * 0.45), color(t.optString("c")) ?: fr.shade, fr.ga) }
-        "fan" -> { val n = t.optInt("n", 1); for (i in 0 until n) drawTail(fr, CatGeometry.fanP(c, i, n, r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble(), phase, gait), t, fr.ga,
-            dim = if (c.plan.vary > 0) (0.22 * (1 - i.toDouble() / (n - 1))).toFloat() else 0f) } // a fan's tails a little darker the further back they lie
+        "fan" -> { val n = t.optInt("n", 1); for (i in 0 until n) drawTail(fr, CatGeometry.fanP(c, i, n, r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble(), phase, gait, idle), t, fr.ga,
+            dim = if (c.plan.vary > 0) (0.16 * (1 - i.toDouble() / (n - 1))).toFloat() else 0f) } // a fan's tails a little darker the further back they lie
         else -> drawTail(fr, CatGeometry.tailP(c, kind, r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble()), t, fr.ga)
     }
 }
@@ -505,7 +510,7 @@ private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, rais
         stroke(d.paw, rimC, 0.3f, a)
     }
     if (raised && r["pads"] > 0.05f) fill(CatGeometry.padsD(j.p[2], j.p[3], r["pads"].toDouble()), tint(fr.pawC, Color(0xa0d98a8a)), a) // turned open: a palm pad and four toe beans
-    if (lower && !far) stroke(CatGeometry.toesD(j.p[3], j.a), rimC, 0.22f, a)
+    if (lower && !far && fr.c.plan.foot != "hoof" && fr.c.plan.foot != "talon") stroke(CatGeometry.toesD(j.p[3], j.a), rimC, 0.22f, a) // a hoof or a bird's foot has no toe lines
     // the coat's marks on this part of it: up on the upper leg, the rest below; hind: only on the hind legs, or (false) the front
     val lm = fr.marks.optJSONArray("leg") ?: return
     for (k in 0 until lm.length()) {
