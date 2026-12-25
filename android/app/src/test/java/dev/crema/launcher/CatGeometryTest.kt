@@ -139,7 +139,7 @@ class CatGeometryTest {
                     same(js.getString("d"), kt.d, "$what tail $ix d", body); same(js.getString("front"), kt.front, "$what tail $ix front", body); same(js.getString("tip"), kt.tip, "$what tail $ix tip", body)
                     assertEquals("$what tail $ix fin", js.has("fin"), kt.fin != null); if (kt.fin != null) same(js.getString("fin"), kt.fin!!, "$what tail $ix fin", body)
                     if (plan.fluff != 0.0) { // a brush's own parts
-                        for ((key, v) in listOf("shade" to kt.shade, "edge" to kt.edge, "locks" to kt.locks)) same(js.getString(key), v, "$what tail $ix $key", body)
+                        for ((key, v) in listOf("shade" to kt.shade, "edge" to kt.edge, "locks" to kt.locks, "top" to kt.top)) same(js.getString(key), v, "$what tail $ix $key", body)
                         pts(js.getJSONArray("tipLine"), kt.tipLine!!, "$what tail $ix tipLine") } } }
             val f = o.getJSONObject("face"); val m = plan.muzzle
             val e = CatGeometry.planEyes(CatGeometry.eyeLayers("open", 0.3, 0.0), plan); val nose = CatGeometry.noses.getValue(plan.nose)
