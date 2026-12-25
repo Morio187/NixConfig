@@ -155,15 +155,10 @@ object CatGeometry {
             pts(12.4, 4.4, 15.6, 3.2, 19.2, 4.8, 22.2, 7.6, 24.2, 10.4, 24.8, 12.8), pts(11.6, 9.0, 11.0, 11.4, 12.4, 14.2, 15.6, 15.95, 19.6, 15.95, 22.8, 15.95),
             pts(1.6, 4.8, 2.2, 1.6, 5.6, 0.0), pt(11.4, 10.8), shins = true),
         // a harbour seal: a thick torpedo, widest at the chest, drawn in evenly to the hind flippers; up, its chest held high on its one fore flipper
-        "torpedo" to Shape(pts(8.0, 9.6, 11.2, 8.6, 15.0, 8.8, 19.0, 9.6, 22.8, 10.8, 26.4, 12.8), pts(7.8, 14.6, 9.6, 15.9, 14.0, 15.95, 18.6, 15.95, 22.8, 15.95, 26.4, 15.5),
+        "torpedo" to Shape(pts(8.0, 9.6, 12.8, 8.9, 15.0, 8.8, 19.0, 9.6, 22.8, 10.8, 26.4, 12.8), pts(7.8, 14.6, 9.6, 15.9, 14.0, 15.95, 18.6, 15.95, 22.8, 15.95, 26.4, 15.5),
             pts(8.2, 6.0, 11.2, 5.0, 15.0, 6.4, 19.0, 8.4, 22.8, 10.0, 26.4, 12.2), pts(8.6, 12.6, 8.6, 14.0, 12.4, 15.3, 17.0, 15.95, 22.0, 15.95, 26.2, 15.6),
             pts(8.6, 4.2, 11.6, 3.4, 15.2, 5.4, 19.0, 8.2, 22.8, 10.2, 26.4, 12.4), pts(8.8, 11.6, 8.8, 13.4, 12.4, 15.4, 17.0, 15.95, 22.0, 15.95, 26.2, 15.6),
             pts(3.2, 6.0, 3.1, 1.3, 3.6, -0.6), null),
-        // a sea otter: a thick, broad body, the belly low, its short legs showing below it; sat up, its front paws at its chest
-        "stout" to Shape(pts(8.2, 9.8, 11.6, 7.9, 15.6, 7.0, 19.6, 6.9, 23.4, 7.8, 26.2, 10.8), pts(7.6, 14.6, 9.8, 15.9, 14.2, 15.95, 18.6, 15.95, 22.8, 15.95, 25.6, 15.3),
-            pts(8.6, 7.2, 11.8, 5.7, 15.6, 4.9, 19.6, 4.9, 23.4, 5.9, 26.0, 9.0), pts(8.4, 13.4, 11.0, 14.6, 15.0, 15.0, 19.0, 15.0, 22.8, 14.6, 25.4, 13.0),
-            pts(11.8, 4.2, 15.6, 2.4, 20.2, 5.2, 23.0, 8.8, 24.4, 11.4, 24.4, 13.6), pts(10.8, 9.4, 9.4, 10.4, 8.8, 13.4, 11.0, 15.95, 16.6, 15.95, 21.6, 15.95),
-            pts(1.4, 5.2, 1.2, 3.0, 6.6, -0.4), pt(10.4, 11.6), shins = true),
         // a hamster: one egg from the head to the rump, only its feet under the belly; sitting up, a pear; lying, a low loaf
         "egg" to Shape(pts(7.6, 7.6, 11.6, 5.4, 15.6, 4.9, 19.8, 5.0, 23.8, 6.2, 26.6, 9.8), pts(7.0, 14.6, 9.6, 15.9, 14.0, 15.95, 18.4, 15.95, 22.6, 15.95, 26.4, 14.6),
             pts(7.8, 5.2, 11.6, 3.5, 15.6, 2.2, 20.0, 2.6, 24.0, 5.0, 26.4, 9.2), pts(7.0, 13.6, 10.0, 14.7, 14.4, 15.1, 18.8, 15.1, 22.6, 14.6, 25.4, 12.8),
@@ -865,21 +860,24 @@ object CatGeometry {
     // only its face's edge, from the jaw round the front to the brow (a build with its own trunk: the rest of it is inside the body)
     const val faceRim = "M2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1"
     // a plan's own head (skull), drawn as the cat's is (snoutD carries its lower front forward): d, its outline; rim, its
-    // face's edge (faceRim); neck, where the trunk's outline meets it (neckOf). CatMoves.js skulls
-    class Skull(val d: String, val rim: String, val neck: List<DoubleArray>? = null)
+    // face's edge (faceRim); neck, where the trunk's outline meets it (neckOf); hat, how far forward and up a hat sits on it (eyesOn). CatMoves.js skulls
+    class Skull(val d: String, val rim: String, val neck: List<DoubleArray>? = null, val hat: DoubleArray? = null)
     val skulls = mapOf(
         // a capybara's: a long deep block, flat on top from the brow back into its back, its front square and blunt
-        "block" to Skull("M-0.2 3.1C3 2.9 8 2.8 10.9 2.9C11.9 3 12.3 3.8 12.3 5L12.2 8.6C12.1 10.4 11.2 11.6 9.4 12C7.4 12.4 4.6 12.5 2.8 12.3C2 12.2 1.6 11.6 1.7 10.8L1.7 9.4C1.2 8.2 -1 7.6 -1 6.6L-1 4.2C-1 3.5 -0.7 3.1 -0.2 3.1Z", "M1.7 10.8L1.7 9.4C1.2 8.2 -1 7.6 -1 6.6L-1 4.2C-1 3.5 -0.7 3.1 -0.2 3.1", listOf(pt(11.6, 3.4), pt(3.2, 12.3))),
+        "block" to Skull("M-0.2 3.1C3 2.9 8 2.8 10.9 2.9C11.9 3 12.3 3.8 12.3 5L12.2 8.6C12.1 10.4 11.2 11.6 9.4 12C7.4 12.4 4.6 12.5 2.8 12.3C2 12.2 1.6 11.6 1.7 10.8L1.7 9.4C1.2 8.2 -1 7.6 -1 6.6L-1 4.2C-1 3.5 -0.7 3.1 -0.2 3.1Z", "M1.7 10.8L1.7 9.4C1.2 8.2 -1 7.6 -1 6.6L-1 4.2C-1 3.5 -0.7 3.1 -0.2 3.1", listOf(pt(11.6, 3.4), pt(3.2, 12.3)), hat = pt(-1.8, -0.7)),
         // a squirrel's: a small wedge, the brow sloping down to a short blunt nose, the crown round behind
         "wedge" to Skull("M2.2 6.2C3.2 4.4 5 3.2 7.2 3.1C9.4 3 11 4.4 11.2 6.6C11.4 8.8 10.2 10.6 8.2 11.2C6.6 11.7 4.6 11.6 3.4 10.9C2.2 10.2 1.4 9.2 1.3 8.2C1.2 7.4 1.6 6.8 2.2 6.2Z", "M3.4 10.9C2.2 10.2 1.4 9.2 1.3 8.2C1.2 7.4 1.6 6.8 2.2 6.2C3.2 4.4 5 3.2 7.2 3.1"),
         // a harbour seal's: a round dome with no ears, its back running on down into the neck
-        "seal" to Skull("M1.8 7C2 4.6 4.2 3 7 3C9.6 3 11.4 4.4 12 6.6L12.6 9.6C11.6 11.4 9.6 12.2 7.4 12.2C5.4 12.2 3.6 11.8 2.6 10.8C1.8 10 1.6 8.4 1.8 7Z", "M2.6 10.8C1.8 10 1.6 8.4 1.8 7C2 4.6 4.2 3 7 3", listOf(pt(11.4, 5.4), pt(4.6, 12.2)))
+        "seal" to Skull("M1.8 7C2 4.6 4.2 3 7 3C9.6 3 11.4 4.4 12 6.6L12.6 9.6C11.6 11.4 9.6 12.2 7.4 12.2C5.4 12.2 3.6 11.8 2.6 10.8C1.8 10 1.6 8.4 1.8 7Z", "M2.6 10.8C1.8 10 1.6 8.4 1.8 7C2 4.6 4.2 3 7 3", listOf(pt(10.2, 4.1), pt(4.6, 12.2)))
     )
     fun skullOf(p: Plan) = skulls[p.skull]?.d ?: skull
     fun faceRimOf(p: Plan) = skulls[p.skull]?.rim ?: faceRim
-    // what is worn over the eyes (glasses) moved with a plan's eyes (eyeX, eyeY, eyeGap); a hat over them and a collar under them stay
+    // what is worn over the eyes (glasses) moved with a plan's eyes (eyeX, eyeY, eyeGap); a collar under them stays, and a hat
+    // (a mark wholly above y 6) goes where its head's own skull sets it (Skull.hat), its brim over the snout
     fun eyesOn(d: String, p: Plan): String {
-        if (p.eyeX == 0.0 && p.eyeY == 0.0 && p.eyeGap == 0.0) return d
+        val hat = skulls[p.skull]?.hat
+        if (p.eyeX == 0.0 && p.eyeY == 0.0 && p.eyeGap == 0.0 && hat == null) return d
+        if (hat != null && pieces(d).all { s -> s.p.all { it[1] < 6.0 } }) return mapD(d) { q -> pt(q[0] + hat[0], q[1] + hat[1]) }
         fun sm(x0: Double): Double { val x = max(0.0, min(1.0, x0)); return x * x * (3 - 2 * x) }
         return mapD(d) { q -> val w = sm((q[1] - 3.6) / 1.4) * sm((10 - q[1]) / 1.2); pt(q[0] + w * (p.eyeX + if (q[0] < 6.2) -p.eyeGap else p.eyeGap), q[1] + w * p.eyeY) }
     }

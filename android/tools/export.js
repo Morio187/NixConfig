@@ -128,6 +128,7 @@ for (const id of planned) {
         tipMouth: Mx.tipD(Mx.noses[P.head.nose].mouth, Mx.noses[P.head.nose].nose, P.head.muzzle, 20), pupil: e.pupil, marks: lk.marks.head.map(m => ({ d: m.d, out: Mx.snoutD(m.d, P.head.muzzle) })),
         pouch: { skull: Mx.snoutD(Mx.pouchD(Mx.skullOf(P.head), P.head.pouch), P.head.muzzle), rim: Mx.snoutD(Mx.pouchD(Mx.skullRim, P.head.pouch), P.head.muzzle), cheek: Mx.yawD(Mx.snoutD(Mx.pouchD(Mx.cheek, P.head.pouch), P.head.muzzle), 20),
             face: Mx.snoutD(Mx.pouchD(Mx.faceRimOf(P.head), P.head.pouch), P.head.muzzle) }, glassesIn: Sx.look("caramel-in-round-glasses").marks.top[0].d, glasses: Mx.eyesOn(Sx.look("caramel-in-round-glasses").marks.top[0].d, P.head), // on the plan's eyes
+        hatIn: Sx.look("captain-capybara").marks.top[0].d, hat: Mx.eyesOn(Sx.look("captain-capybara").marks.top[0].d, P.head), // and a cap where its skull sets it
         neck: Mx.neckOf(P), whiskers: Mx.whiskersD(P.head.whiskerLen) };
     fx.plans.push(out);
 }

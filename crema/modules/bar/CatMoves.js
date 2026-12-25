@@ -1068,16 +1068,10 @@ const shapes = {
         head: [[1.6, 4.8], [2.2, 1.6], [5.6, 0]], chest: [11.4, 10.8], shins: true },
     // a harbour seal: a thick torpedo, widest at the chest and drawn in evenly to the hind flippers; up, its chest and
     // head held high on its fore flipper, no leg showing
-    torpedo: { lieT: [[8, 9.6], [11.2, 8.6], [15, 8.8], [19, 9.6], [22.8, 10.8], [26.4, 12.8]], lieB: [[7.8, 14.6], [9.6, 15.9], [14, 15.95], [18.6, 15.95], [22.8, 15.95], [26.4, 15.5]],
+    torpedo: { lieT: [[8, 9.6], [12.8, 8.9], [15, 8.8], [19, 9.6], [22.8, 10.8], [26.4, 12.8]], lieB: [[7.8, 14.6], [9.6, 15.9], [14, 15.95], [18.6, 15.95], [22.8, 15.95], [26.4, 15.5]],
         upT: [[8.2, 6], [11.2, 5], [15, 6.4], [19, 8.4], [22.8, 10], [26.4, 12.2]], upB: [[8.6, 12.6], [8.6, 14], [12.4, 15.3], [17, 15.95], [22, 15.95], [26.2, 15.6]],
         sitT: [[8.6, 4.2], [11.6, 3.4], [15.2, 5.4], [19, 8.2], [22.8, 10.2], [26.4, 12.4]], sitB: [[8.8, 11.6], [8.8, 13.4], [12.4, 15.4], [17, 15.95], [22, 15.95], [26.2, 15.6]],
         head: [[3.2, 6], [3.1, 1.3], [3.6, -0.6]] },
-    // a sea otter: a thick, broad body, the back bowed over its middle and the belly low, its short legs showing (shins); sat up, its front paws at
-    // its chest
-    stout: { lieT: [[8.2, 9.8], [11.6, 7.9], [15.6, 7], [19.6, 6.9], [23.4, 7.8], [26.2, 10.8]], lieB: [[7.6, 14.6], [9.8, 15.9], [14.2, 15.95], [18.6, 15.95], [22.8, 15.95], [25.6, 15.3]],
-        upT: [[8.6, 7.2], [11.8, 5.7], [15.6, 4.9], [19.6, 4.9], [23.4, 5.9], [26, 9]], upB: [[8.4, 13.4], [11, 14.6], [15, 15], [19, 15], [22.8, 14.6], [25.4, 13]],
-        sitT: [[11.8, 4.2], [15.6, 2.4], [20.2, 5.2], [23, 8.8], [24.4, 11.4], [24.4, 13.6]], sitB: [[10.8, 9.4], [9.4, 10.4], [8.8, 13.4], [11, 15.95], [16.6, 15.95], [21.6, 15.95]],
-        head: [[1.4, 5.2], [1.2, 3], [6.6, -0.4]], chest: [10.4, 11.6], shins: true },
     // a hamster: one egg from the head to the rump, highest over its middle, only its feet under the belly; sitting
     // up, a pear; lying, a low loaf
     egg: { lieT: [[7.6, 7.6], [11.6, 5.4], [15.6, 4.9], [19.8, 5], [23.8, 6.2], [26.6, 9.8]], lieB: [[7, 14.6], [9.6, 15.9], [14, 15.95], [18.4, 15.95], [22.6, 15.95], [26.4, 14.6]],
@@ -1087,18 +1081,19 @@ const shapes = {
 };
 
 // a plan's own head (head.skull), drawn as the cat's is (snoutD carries its lower front forward into the muzzle): d, its
-// outline; rim, its face's edge (faceRim); neck, where the trunk's outline meets it (neckOf). Ears, eyes, nose, marks
+// outline; rim, its face's edge (faceRim); neck, where the trunk's outline meets it (neckOf); hat, how far a hat
+// sits on it (eyesOn): forward and up, so its brim is over the snout and the eyes show under it. Ears, eyes, nose, marks
 // and what it wears hang on it as on the cat's, the crown kept near the cat's (y 3) so a hat sits on it
 const skulls = {
     // a capybara's: a long deep block, flat on top from the brow back into its back, its front square and blunt
     block: { d: "M-0.2 3.1C3 2.9 8 2.8 10.9 2.9C11.9 3 12.3 3.8 12.3 5L12.2 8.6C12.1 10.4 11.2 11.6 9.4 12C7.4 12.4 4.6 12.5 2.8 12.3C2 12.2 1.6 11.6 1.7 10.8L1.7 9.4C1.2 8.2 -1 7.6 -1 6.6L-1 4.2C-1 3.5 -0.7 3.1 -0.2 3.1Z",
-        rim: "M1.7 10.8L1.7 9.4C1.2 8.2 -1 7.6 -1 6.6L-1 4.2C-1 3.5 -0.7 3.1 -0.2 3.1", neck: [[11.6, 3.4], [3.2, 12.3]] },
+        rim: "M1.7 10.8L1.7 9.4C1.2 8.2 -1 7.6 -1 6.6L-1 4.2C-1 3.5 -0.7 3.1 -0.2 3.1", neck: [[11.6, 3.4], [3.2, 12.3]], hat: [-1.8, -0.7] },
     // a squirrel's: a small wedge, the brow sloping down to a short blunt nose, the crown round behind
     wedge: { d: "M2.2 6.2C3.2 4.4 5 3.2 7.2 3.1C9.4 3 11 4.4 11.2 6.6C11.4 8.8 10.2 10.6 8.2 11.2C6.6 11.7 4.6 11.6 3.4 10.9C2.2 10.2 1.4 9.2 1.3 8.2C1.2 7.4 1.6 6.8 2.2 6.2Z",
         rim: "M3.4 10.9C2.2 10.2 1.4 9.2 1.3 8.2C1.2 7.4 1.6 6.8 2.2 6.2C3.2 4.4 5 3.2 7.2 3.1" },
     // a harbour seal's: a round dome with no ears, its back running on down into the neck
     seal: { d: "M1.8 7C2 4.6 4.2 3 7 3C9.6 3 11.4 4.4 12 6.6L12.6 9.6C11.6 11.4 9.6 12.2 7.4 12.2C5.4 12.2 3.6 11.8 2.6 10.8C1.8 10 1.6 8.4 1.8 7Z",
-        rim: "M2.6 10.8C1.8 10 1.6 8.4 1.8 7C2 4.6 4.2 3 7 3", neck: [[11.4, 5.4], [4.6, 12.2]] }
+        rim: "M2.6 10.8C1.8 10 1.6 8.4 1.8 7C2 4.6 4.2 3 7 3", neck: [[10.2, 4.1], [4.6, 12.2]] }
 };
 // where the trunk's outline meets the head, in the head's own points: the cat's neck, from the nape to the throat; a
 // build with its own trunk has none, its back rises on from the crown between the ears and its belly from under the chin
@@ -1688,11 +1683,14 @@ function pouchD(d, k) {
 const faceRim = "M2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1";
 const skullOf = H => skulls[H.skull] ? skulls[H.skull].d : skull;
 const faceRimOf = H => skulls[H.skull] ? skulls[H.skull].rim : faceRim;
-// what is worn over the eyes (glasses) moved with a plan's eyes (head.eyeX, eyeY, eyeGap); a hat over them and a
-// collar under them stay where they are
+// what is worn over the eyes (glasses) moved with a plan's eyes (head.eyeX, eyeY, eyeGap); a collar under them stays
+// where it is, and a hat (a mark wholly above y 6) goes where its head's own skull sets it (skulls hat), its brim over the snout
 function eyesOn(d, H) {
-    if (!H.eyeX && !H.eyeY && !H.eyeGap)
+    const hat = skulls[H.skull] && skulls[H.skull].hat;
+    if (!H.eyeX && !H.eyeY && !H.eyeGap && !hat)
         return d;
+    if (hat && pieces(d).every(q => q.p.every(p => p[1] < 6)))
+        return mapD(d, p => [p[0] + hat[0], p[1] + hat[1]]);
     const s = x => { x = unit(x); return x * x * (3 - 2 * x); };
     return mapD(d, p => { const w = s((p[1] - 3.6) / 1.4) * s((10 - p[1]) / 1.2); return [p[0] + w * (H.eyeX + (p[0] < 6.2 ? -H.eyeGap : H.eyeGap)), p[1] + w * H.eyeY]; });
 }

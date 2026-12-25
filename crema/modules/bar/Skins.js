@@ -368,10 +368,6 @@ const plans = {
     // a thick tail drawn to a point
     otter: { size: 0.9, body: { depth: 0.8, back: 1.6 }, legs: { len: 0.56, thick: 1.02, paw: 0.95 }, head: { k: 0.72, muzzle: 0.32, nose: "bear", whiskers: 1, eyeK: 0.72, eye: "round", drop: 0.8 },
         ear: { scale: 0.85 }, tail: { len: 1.2, carry: "low", taper: 1 } },
-    // a sea otter: its own trunk, thick and broad (CatMoves.js shapes stout), a blunt round head, a short flat tail, big
-    // webbed hind feet laid flat
-    seaotter: { body: { shape: "stout" }, legs: { len: 0.5, thick: 1.2, paw: 0.95, foot: "hare" }, head: { k: 0.74, muzzle: 0.14, nose: "bear", whiskers: 0.6, eyeK: 0.72, eye: "round" },
-        ear: { scale: 0.6 }, tail: { len: 0.4, carry: "low", taper: 0.3 } },
     // an axolotl: low on short splayed legs, a broad flat head with a wide smile and tiny eyes, a long finned tail
     axolotl: { size: 0.82, body: { depth: 0.76 }, legs: { len: 0.46, thick: 0.78, paw: 0.72 }, head: { k: 0.88, muzzle: 0.05, nose: "smile", whiskers: 0, eyeK: 0.5, eye: "round", drop: 1.2 },
         tail: { len: 1.3, carry: "low", taper: 0.8, fin: 1 } },
@@ -483,11 +479,10 @@ const sp = {
     // under the coat a soft pale belly
     hamster: (f, w) => ({ fur: f, inner: w, plan: "hamster", eye: "#1e1414", iris: "#3a2a24", ear: "small", earIn: "#e8a8a8", stripes: false, tail: { k: "stub", c: f, w: 1.2 }, body: [coat({ f: w, o: 0.65, d: ell(10, 9.3, 4.6, 1.3) })], head: [{ f: w, d: MUZZLE }], moves: ["stuffs its cheeks"] }),
     otter: (f, l) => ({ fur: f, inner: l, ear: "small", eye: "#1e1410", iris: "#3a2a20", nose: "#2a1e18", stripes: false, tail: { w: 3.8 }, plan: "otter", body: [chest(l)], head: [{ f: l, d: MUZZLE + ell(6.5, 9.4, 3.6, 2) }, { f: l, d: THROAT }], moves: ["juggles a pebble"] }),
-    // a sea otter: darker and fuller-furred than a river otter, its head pale (h) down to the cheeks and throat, no
-    // pale bib; its big hind feet a little paler than its coat
-    seaotter: (f, l, h) => Object.assign(sp.otter(f, l), { plan: "seaotter", tail: { w: 3.8 }, paw: mix(f, l, 0.25), body: [],
-        // the pale running out softly into the coat over the whole head (a half tone round it), no dark hood left round the face
-        head: [{ f: mix(h, f, 0.45), d: "M3 4.1C4.1 3.1 5.3 2.8 6.6 2.8C8 2.8 9.3 3.2 10.1 4.2C11 5.2 11.6 6.6 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1Z" }, { f: h, d: "M3.3 4.5C4.3 3.6 5.4 3.3 6.6 3.3C7.9 3.3 9.1 3.7 9.9 4.5C10.4 5.4 10.6 6.5 10.4 7.6C10.2 8.8 9.5 9.8 8.4 10.5C7.4 11.1 6.4 11.4 5.3 11.5C4.1 11.4 3.2 10.9 2.7 10.1C2.1 9.3 1.9 8.4 2 7.4C2.1 6.2 2.6 5.2 3.3 4.5Z" },
+    // a sea otter: darker and fuller-furred than a river otter, rounder in the body, a short tail; its head pale (h)
+    // down to the cheeks and throat, the dark of the coat only round the back of the cheek
+    seaotter: (f, l, h) => Object.assign(sp.otter(f, l), { planOver: { size: 0.95, body: { depth: 1.02, back: 1.1 }, legs: { thick: 1.2, paw: 1.08 }, head: { k: 0.78, muzzle: 0.26 }, tail: { len: 0.85 } },
+        head: [{ f: h, d: "M3.3 4.5C4.3 3.6 5.4 3.3 6.6 3.3C7.9 3.3 9.1 3.7 9.9 4.5C10.4 5.4 10.6 6.5 10.4 7.6C10.2 8.8 9.5 9.8 8.4 10.5C7.4 11.1 6.4 11.4 5.3 11.5C4.1 11.4 3.2 10.9 2.7 10.1C2.1 9.3 1.9 8.4 2 7.4C2.1 6.2 2.6 5.2 3.3 4.5Z" },
             { f: l, d: MUZZLE + ell(6.5, 9.4, 3.6, 2) }, { f: h, d: THROAT }] }),
     bear: (f, m) => ({ fur: f, inner: m, ear: "round", earIn: m, eye: "#2a1a12", stripes: false, tail: { k: "stub", c: f, w: 1 }, plan: "bear", head: [{ f: m, d: MUZZLE }], moves: ["scratches its back"] }),
     // black ears, eye patches (drooping teardrops), legs and a band over the shoulders that runs down into the front legs,
@@ -793,11 +788,11 @@ function recolour(s, c) {
 // a grey squirrel (and its black form): plain round ears, smaller eye rings, a fuller brush, a deeper body (it reads
 // shorter, not a ferret's tube)
 const greySquirrel = (f, w) => Object.assign(sp.squirrel(f, w), { ear: "squirrelR", tail: { w: 6.6, c: f },
-    head: [{ f: w, d: THROAT + ell(3.8, 6.6, 0.95, 0.85) + ell(8.6, 6.6, 0.95, 0.85) + ell(5, 11, 2.2, 1) }] });
+    head: [{ f: w, d: ell(3.8, 6.6, 0.95, 0.85) + ell(8.6, 6.6, 0.95, 0.85) + ell(5, 11, 2.2, 1) }] });
 Object.assign(sp, {
-    // a pale ring round each eye, a pale chin and throat; the red one's ears tufted, a grey's (and a black's) plain and round
-    squirrel: (f, w) => ({ fur: f, inner: w, plan: "squirrel", eye: "#1e1414", iris: "#3a2a24", ear: "squirrel", earIn: w, stripes: false, tail: { w: 6.4, c: f }, body: [chest(w)],
-        head: [{ f: w, d: THROAT + ell(3.8, 6.6, 1.05, 0.95) + ell(8.6, 6.6, 1.05, 0.95) + ell(5, 11, 2.2, 1) }], moves: ["stuffs its cheeks"] }),
+    // a pale ring round each eye and a pale chin, the bib running on from it up the front of the throat; the red one's ears tufted, a grey's (and a black's) plain and round
+    squirrel: (f, w) => ({ fur: f, inner: w, plan: "squirrel", eye: "#1e1414", iris: "#3a2a24", ear: "squirrel", earIn: w, stripes: false, tail: { w: 6.4, c: f }, body: [coat({ f: w, d: "M0 1.4Q2.8 2.2 3.6 5.6Q4 8.8 3.2 10.5L0 10.5Z" })],
+        head: [{ f: w, d: ell(3.8, 6.6, 1.05, 0.95) + ell(8.6, 6.6, 1.05, 0.95) + ell(5, 11, 2.2, 1) }], moves: ["stuffs its cheeks"] }),
     // the white running from its crown down the back and on along the top of its brush (a black one's clean white over
     // black, no tip shading in); black ears, nose and feet
     skunk: (f, s) => ({ fur: f, inner: f, nose: "#1a1616", plan: "skunk", ear: "small", earIn: f, stripes: false, tail: { w: 5, c: f, tip: lum(f) < 0.3 ? "" : s, top: s }, body: [coat({ f: s, under: false, d: spine(0, 20, 3) })], head: [{ f: s, d: "M6.5 2.4L7.2 5.8L6.5 7.4L5.8 5.8Z" }], moves: ["vanishes in smoke"] }),
@@ -825,7 +820,7 @@ Object.assign(sp, {
     fawn: f => ({ fur: f, inner: W, plan: "fawn", eye: "#1e1414", iris: "#3a2a24", paw: "#3a2a20", ear: "deer", earIn: "#f0c8b8", stripes: false, tail: { k: "stub", c: W, w: 1.2 },
         body: [{ f: W, d: ell(13, 8, 0.5, 0.45) + ell(15.6, 7.4, 0.5, 0.45) + ell(18, 8, 0.5, 0.45) + ell(20.6, 7.6, 0.5, 0.45) + ell(14.6, 10, 0.45, 0.4) + ell(19.4, 10.2, 0.45, 0.4) + ell(23, 9, 0.5, 0.45) }], head: [{ f: lighter(f, 0.5), d: MUZZLE }], moves: ["binky"] }),
     seal: (f, s) => ({ fur: f, inner: lighter(f, 0.3), plan: "seal", eye: "#1e1414", iris: "#3a2a24", paw: f, ear: "small", earC: f, earIn: f, stripes: false, legs: [f, f], tail: { c: f, w: 2.6 },
-        body: s ? [{ f: s, d: ell(13, 8, 0.6, 0.5) + ell(17, 7.2, 0.7, 0.5) + ell(16, 10.6, 0.6, 0.5) + ell(21, 9, 0.7, 0.6) + ell(23, 12, 0.6, 0.5) }] : [], head: [{ f: lighter(f, 0.25), d: MUZZLE }], moves: ["blows bubbles"] })
+        body: s ? [{ f: s, d: ell(17, 7.2, 0.7, 0.5) + ell(16, 10.6, 0.6, 0.5) + ell(21, 9, 0.7, 0.6) + ell(23, 12, 0.6, 0.5) }] : [], head: [{ f: lighter(f, 0.25), d: MUZZLE }], moves: ["blows bubbles"] })
 });
 
 // main tin, the next 200 ----
@@ -1200,8 +1195,9 @@ const roster30 = roster.concat([["seal", () => sp.seal("#8a8a90", "#6a6a72")], [
 const jobs = [["barista", [["apron", "#3a7a5a"]]], ["chef", [["toque", "#f6efe4"]]], ["captain", [["cap", "#2e4a7a"], ["scarf", "#f6efe4"]]], ["dandy", [["tophat", "#2a2420"], ["monocle", "#d8a030"]]],
     ["bard", [["beret", "#8a4a8a"], ["scarf", "#d8a030"]]], ["ranger", [["leafcrown", "#6a9a4a"], ["scarf", "#7a5a3a"]]], ["cowpoke", [["cowboy", "#8a5a2a"], ["bandana", "#c0392b"]]],
     ["rocker", [["headphones", "#c0392b"], ["shades", "#2a2420"]]], ["monarch", [["crown", "#d8a030"], ["cape", "#8a2a3a"]]], ["sage", [["glasses", "#2a2420"], ["bowtie", "#3a5a8a"]]]];
-// an apron on a build with its own trunk (CatMoves.js shapes): its bib and ties would not lie on it, a clean band round its chest instead
-const apronOn = (o, c) => plans[o.plan] && plans[o.plan].body && plans[o.plan].body.shape ? { body: [{ f: c, uv: true, d: "M3 -0.3H4.8V10.3H3Z" }] } : gearOn("apron", c);
+// an apron on a seal's or a squirrel's own trunk (CatMoves.js shapes): its bib and ties would not lie on it, so a bib laid on
+// its chest (inside its outline) under the neck strap; a capybara's barrel shows too little chest for it, so it wears the cat's
+const apronOn = (o, c) => plans[o.plan] && plans[o.plan].body && /^(torpedo|hunch)$/.test(plans[o.plan].body.shape) ? { body: [coat({ f: c, d: "M0 3Q3.6 3.2 5.2 5.8Q6 8.8 5 10.5L0 10.5Z" })], top: gearOn("apron", c).top } : gearOn("apron", c);
 fill("epic", 280, weave(...jobs.map(([j, gs]) => roster30.map(([n, mk]) => [cap1(j) + " " + n, gs.reduce((o, [g, c]) => merge(o, g === "apron" ? apronOn(o, c) : gearOn(g, c)), mk()), [j]]))));
 
 // main · puns for the legendary and mythic tiers
