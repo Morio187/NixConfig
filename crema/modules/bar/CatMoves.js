@@ -1016,9 +1016,10 @@ const n2 = x => Math.round(x * 100) / 100;
 // head.eye: cat (a slit pupil) or round, head.drop: the head carried lower, on a shorter neck (a rabbit's, a hedgehog's); gait: walk (the cat's), amble (a bear's: each side's pair close together, low
 // steps, a roll) or hop (front pair then hind pair together, the body bounding); coat.spines: a hedgehog's spine coat;
 // tail.tuft: a lion's tassel at the end, taper: an otter's thick pointed tail, fin: an axolotl's membrane (tailD);
-// tail.carry hook: a big cat's, low with the end turned up
+// tail.carry hook: a big cat's, low with the end turned up; tail.sweep: a varied fan turned back by so many degrees
+// legs.foot hoof (a horse's) or talon (a bird's: three clawed toes forward, one back); head.nose beak, horse, snout (a dragon's)
 const CAT = { size: 1, body: { depth: 1, hump: 0, back: 0 }, legs: { len: 1, thick: 1, paw: 1, foot: "paw" }, head: { k: 0.8, muzzle: 0, slant: 0, nose: "cat", whiskers: 1, eyeK: 1, eye: "cat", drop: 0 },
-    ear: { scale: 1 }, tail: { len: 1, fluff: 0, carry: "cat", spread: 11, vary: 0, lag: 0, tuft: 0, taper: 0, fin: 0 }, gait: "walk", coat: { spines: 0 } };
+    ear: { scale: 1 }, tail: { len: 1, fluff: 0, carry: "cat", spread: 11, vary: 0, lag: 0, tuft: 0, taper: 0, fin: 0, sweep: 0 }, gait: "walk", coat: { spines: 0 } };
 const plans = {};
 // a look's plan (only what differs from the cat) filled in from CAT; the same few plans are asked for every frame
 const filled = new Set();
@@ -1214,7 +1215,7 @@ function legLines(c, i, j) {
 function legD(c, i, j) {
     const L = legLines(c, i, j), top = d => limb(L.up.map(p => [p[0] + d, p[1] + Math.abs(d) * 0.2]), L.upR);
     return { upper: top(0), rim: top(i % 2 === 1 ? -0.4 : 0.4), // the rim: a line of shade that tells it from the flank
-        lower: limb(L.low, L.lowR), edges: limb(L.low, L.lowR, true), paw: pawD(j[3], j[4], (i < 2 ? 0.9 : 1) * (c.P || CAT).legs.paw) };
+        lower: limb(L.low, L.lowR), edges: limb(L.low, L.lowR, true), paw: pawD(j[3], j[4], (i < 2 ? 0.9 : 1) * (c.P || CAT).legs.paw, (c.P || CAT).legs.foot) };
 }
 // a skin's mark on a leg (Skins.js leg): x 0..10 along its upper part (up) or its lower one, y -5..5 from edge to edge
 function legMarkD(c, i, j, d, up) {
@@ -1226,9 +1227,15 @@ function legMarkD(c, i, j, d, up) {
     });
 }
 // a paw: a round heel, a domed top and toes set forward, flat on the floor; a: its tilt
-function pawD(p, a, k) {
+// foot hoof: a horse's, a hard rim sloped forward from the pastern; talon: a bird's thin toes, each to a hooked claw
+function pawD(p, a, k, foot) {
     const s = Math.sin(a * Math.PI / 180), c = Math.cos(a * Math.PI / 180);
     const q = (x, y) => n2(p[0] + (x * c - y * s) * k) + " " + n2(p[1] + 0.75 + ((y - 0.75) * c + x * s) * k);
+    if (foot === "hoof")
+        return `M${q(0.7, -0.5)}Q${q(-0.1, -0.8)} ${q(-0.75, -0.55)}L${q(-1.15, 0.75)}L${q(0.8, 0.75)}Z`;
+    if (foot === "talon")
+        return `M${q(0.55, -0.4)}Q${q(-0.1, -0.7)} ${q(-0.6, -0.1)}L${q(-1.9, 0.45)}Q${q(-2.35, 0.6)} ${q(-2.3, 1.05)}Q${q(-2.05, 0.75)} ${q(-1.7, 0.75)}`
+            + `L${q(-1.05, 0.75)}L${q(-1.45, 0.95)}Q${q(-1.55, 1.15)} ${q(-1.4, 1.3)}Q${q(-1.1, 1)} ${q(-0.6, 0.75)}L${q(0.7, 0.75)}Q${q(1.2, 0.8)} ${q(1.5, 1.15)}Q${q(1.4, 0.55)} ${q(0.95, 0.4)}Z`;
     return `M${q(1, 0.1)}C${q(0.95, -0.85)} ${q(-0.2, -1)} ${q(-0.9, -0.62)}C${q(-1.55, -0.3)} ${q(-1.85, 0.25)} ${q(-1.65, 0.52)}C${q(-1.5, 0.78)} ${q(-1.1, 0.75)} ${q(-0.8, 0.75)}L${q(0.5, 0.75)}C${q(0.85, 0.75)} ${q(1, 0.5)} ${q(1, 0.1)}Z`;
 }
 // an open paw seen from below: a palm pad and four toe beans round the line from the wrist w to the paw p, k: how open
@@ -1310,7 +1317,8 @@ function fanP(c, k, n, up, swing, flick, phase, gait, idle) {
     // darker, CafeCat); slot: where in the sweep it lies, 0 lowest .. 1 arched furthest forward
     const f = (k % 2 ? 1 : -1) * ((n - 1) / 2 - Math.floor(k / 2)), slot = f + (n - 1) / 2, v = n > 1 ? slot / (n - 1) : 0.5;
     const j = fanJ[slot % fanJ.length], mix = (a, b, x) => a + (b - a) * x, rad = Math.PI / 180;
-    const lo = mix(mix(6, -120, v), mix(-10, -128, v), c.sit), hi = mix(mix(-48, -164, v), mix(-34, -150, v), c.sit) + 6 * j * T.vary; // where it heads, root to tip
+    const w = 0.5 + (v - 0.5) * T.spread / 16; // spread: how wide the sweep (16, a kitsune's, all of it)
+    const lo = mix(mix(6, -120, w), mix(-10, -128, w), c.sit) + T.sweep, hi = mix(mix(-48, -164, w), mix(-34, -150, w), c.sit) + 6 * j * T.vary + T.sweep; // where it heads, root to tip
     const B = 40 + 12 * j, L = 11 * T.len * (1 + 0.2 * j) * (1 - 0.22 * Math.pow(Math.sin(mix(lo, hi, up) * rad), 2)) / 5, turn = slot % 2 ? 34 : -20; // its bend, the bone, which way its end turns
     const sw = swing * (1 - 0.4 * T.lag * v) + 9 * gait * Math.sin(2 * phase - slot * T.lag) + 5 * Math.sin((idle || 0) + 1.7 * slot) + flick * (1 - up) * v;
     const r = [c.t[5][0] - 1.2 - 1.8 * v, c.t[5][1] + 1.4 - 0.2 * v]; // in the haunch, the body over it
@@ -1608,6 +1616,10 @@ const noses = { cat: { nose: "M4.2 8.3Q5 8 5.8 8.3Q5.5 9 5 9.2Q4.5 9 4.2 8.3Z", 
     bunny: { nose: "M4.3 8.4Q5 8.1 5.7 8.4Q5.5 8.9 5 9.15Q4.5 8.9 4.3 8.4Z", mouth: "M5 9.15V9.7M5 9.7Q4.6 10.25 4 10M5 9.7Q5.4 10.25 6 10" },
     // an axolotl's: no nose to speak of, a wide smile
     smile: { nose: "M4.3 8.6Q4.5 8.4 4.7 8.6Q4.5 8.8 4.3 8.6ZM5.5 8.6Q5.7 8.4 5.9 8.6Q5.7 8.8 5.5 8.6Z", mouth: "M1.6 9.4Q5 11.6 8.6 9.6" },
+    // a bird's hooked beak; a horse's two nostrils on the end of its long face; a dragon's flared slits over a long grin
+    beak: { nose: "M2.9 7.4Q5 6.7 7 7.5Q6.6 8.6 5.2 9.4Q3.6 10.3 2.4 11.4Q2.3 9.9 2.6 8.7Q2.6 7.9 2.9 7.4Z", mouth: "M3.2 10.4Q4.6 9.8 6.2 8.4" },
+    horse: { nose: "M3.3 8.7Q3.8 8 4.4 8.6Q4.1 9.1 3.3 8.7ZM5.7 8.6Q6.3 8 6.8 8.7Q6 9.1 5.7 8.6Z", mouth: "M3.6 10.5Q5.1 11.2 6.6 10.5" },
+    snout: { nose: "M3.5 8.4Q4 7.7 4.8 8.2Q4.2 8.3 3.9 8.7ZM5.3 8.2Q6.1 7.7 6.6 8.4L6.2 8.7Q6 8.3 5.3 8.2Z", mouth: "M1.4 9.4Q2.6 10.2 5 10.3Q7.4 10.2 8.8 9.3M2.2 9.9L2.5 10.4M7.9 9.9L7.6 10.4" },
     button: { nose: "M3.9 8.5Q3.9 7.75 4.85 7.75Q5.8 7.75 5.8 8.5Q5.8 9.3 4.85 9.3Q3.9 9.3 3.9 8.5Z", mouth: "M4.85 9.3V9.6M4.85 9.6Q4.4 9.95 3.9 9.8" } };
 // a fox's eyes (a plan's head.slant, k): narrower, their outer corners turned up
 const slanted = {};
