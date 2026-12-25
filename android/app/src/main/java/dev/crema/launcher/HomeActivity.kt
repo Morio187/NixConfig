@@ -625,15 +625,19 @@ fun Home(apps: LauncherApps) {
     var barIconsDark by remember { mutableStateOf(!dark) }
     val barView = androidx.compose.ui.platform.LocalView.current
     LaunchedEffect(tone, wash, dark, hintLight, screen) {
-        androidx.compose.runtime.snapshotFlow { Triple(drawer.progress > 0.5f, covered(), WallDim.amount) }.collect { (up, cov, dim) ->
+        androidx.compose.runtime.snapshotFlow { Triple(drawer.progress > 0.5f, covered(), WallDim.amount) to (if (placeOpen && !clubOpen) Sky.day else null) }.collect { (now, room) ->
+            val (up, cov, dim) = now
             val top = androidx.compose.ui.geometry.Rect(0f, 0f, screen.width.toFloat(), screen.height * 0.04f)
             barIconsDark = when {
+                room != null -> room // the cat's place is light by day and dark by night, whatever the look
                 up || cov -> !dark
                 tone != null -> !tone!!.dark(top, wash, dim)
                 hintLight != null -> WallTone.washed(if (hintLight == true) 0.75f else 0.2f, wash, dim) >= 0.5f
                 else -> !dark
             }
-            (barView.context as? android.app.Activity)?.window?.let { androidx.core.view.WindowCompat.getInsetsController(it, barView).isAppearanceLightStatusBars = barIconsDark }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) { // the window needs the main thread, which a test's own dispatcher leaves
+                (barView.context as? android.app.Activity)?.window?.let { androidx.core.view.WindowCompat.getInsetsController(it, barView).isAppearanceLightStatusBars = barIconsDark }
+            }
         }
     }
     Box(

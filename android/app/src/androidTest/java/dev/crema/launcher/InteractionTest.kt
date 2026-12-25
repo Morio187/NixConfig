@@ -732,6 +732,12 @@ class InteractionTest {
         homeMenu("The cat's place")
         node("cat-place").assertExists()
         Thread.sleep(1500); rule.waitForIdle(); shot("place") // the room, the cat on its rug
+        val wasDay = Sky.day
+        for (day in listOf(true, false)) { // the status bar's icons stand out on the room's wall, not on the look
+            rule.runOnIdle { Sky.day = day }; rule.waitForIdle()
+            org.junit.Assert.assertEquals("dark icons by day: $day", day, node("home").fetchSemanticsNode().config[BarIconsDark])
+        }
+        rule.runOnIdle { Sky.day = wasDay }
         // the clock held, so the frames show what a person sees part way: the treat in the air, then the cat at it
         rule.mainClock.autoAdvance = false
         node("place-treat").performClick()
