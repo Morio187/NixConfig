@@ -690,6 +690,9 @@ Item {
     readonly property string tailKind: lk.tail.n > 1 ? "fan" : lk.tail.k
     // what kind of animal it is drawn as (CatMoves.js planOf; Skins.js plans): the house cat unless the look says
     readonly property var plan: M.planOf(lk.plan)
+    // a build with its own trunk (CatMoves.js shapes): no neck, no shade crescent behind the cheek, no fold of belly shade or back light sitting up
+    readonly property bool shaped: plan.body.shape !== ""
+    readonly property var neck: M.neckOf(plan)
     // on the rim, how far right a plan's tail may reach (the clock's line, back through the plan's size and the tail's width)
     readonly property real tailRoom: rimmed && plan !== M.CAT ? 16 + 14.3 / plan.size - 0.62 * lk.tail.w : 0
     // the face through its plan: the muzzle drawn out (M.snoutD), then turned three-quarters (yaw)
@@ -974,7 +977,7 @@ Item {
                         strokeColor: root.edge
                         fillColor: root.fur
                         fillRule: ShapePath.WindingFill
-                        PathSvg { path: M.trunkD(root.trunk, root.onHead(10.2, 5.6), root.onHead(6.2, 10.6)) }
+                        PathSvg { path: M.trunkD(root.trunk, root.onHead(root.neck[0][0], root.neck[0][1]), root.onHead(root.neck[1][0], root.neck[1][1])) }
                     }
                     ShapePath { // an edged stub runs on into the rump: only its outer side edged, no ring
                         strokeWidth: -1
@@ -983,7 +986,7 @@ Item {
                     }
                     ShapePath { // the belly turns under
                         strokeWidth: -1
-                        fillColor: root.shade
+                        fillColor: root.shaped ? Qt.rgba(root.shade.r, root.shade.g, root.shade.b, root.shade.a * (1 - root.sit)) : root.shade
                         PathSvg { path: M.bandD(root.trunk, 0.1, 0.95, 0.7, 1) }
                     }
                     ShapePath { // flopped on its side, the pale belly turned to you
@@ -991,9 +994,9 @@ Item {
                         fillColor: Qt.rgba(root.inner.r, root.inner.g, root.inner.b, 0.8 * root.side)
                         PathSvg { path: root.side > 0.01 ? M.bandD(root.trunk, 0.12, 0.9, 0.5, 1) : "M0 0" }
                     }
-                    ShapePath { // and the light runs along the back
+                    ShapePath { // and the light runs along the back (sitting up, not on a build with its own trunk: it would fold it)
                         strokeWidth: -1
-                        fillColor: root.light
+                        fillColor: root.shaped ? Qt.rgba(root.light.r, root.light.g, root.light.b, root.light.a * (1 - root.sit)) : root.light
                         PathSvg { path: M.bandD(root.trunk, 0.14, 0.92, 0, 0.17) }
                     }
                 }
@@ -1061,7 +1064,7 @@ Item {
                 Layers { // a pale coat's edge round the skull, the skull over its inner half; not over the crown between the ears
                     anchors.fill: parent
                     visible: root.edge.a > 0
-                    l: [{ s: root.edge, w: 0.6, d: M.snoutD(M.pouchD(M.skullRim, root.plan.head.pouch), root.plan.head.muzzle) }]
+                    l: [{ s: root.edge, w: 0.6, d: M.snoutD(M.pouchD(root.shaped ? M.faceRim : M.skullRim, root.plan.head.pouch), root.plan.head.muzzle) }]
                 }
                 Layers {
                     anchors.fill: parent
@@ -1076,7 +1079,7 @@ Item {
                 // skull, the shade under its cheek, the light on its brow; the face on it turned three-quarters (yaw); a plan's cheek pouches swell the first two
                 Layers {
                     anchors.fill: parent
-                    l: [{ f: root.fur, d: M.snoutD(M.pouchD(M.skull, root.plan.head.pouch), root.plan.head.muzzle) }, { f: root.shade, d: root.faceD(M.pouchD(M.cheek, root.plan.head.pouch)) }, { f: root.light, d: root.faceD(M.brow) }]
+                    l: [{ f: root.fur, d: M.snoutD(M.pouchD(M.skull, root.plan.head.pouch), root.plan.head.muzzle) }, { f: root.shade, d: root.shaped ? "M0 0" : root.faceD(M.pouchD(M.cheek, root.plan.head.pouch)) }, { f: root.light, d: root.faceD(M.brow) }]
                 }
                 // muzzle: chin and whisker pads
                 Layers {
@@ -1096,7 +1099,7 @@ Item {
                 Layers {
                     anchors.fill: parent
                     opacity: 0.75 * root.plan.head.whiskers
-                    l: [{ s: root.silhouette || Qt.lighter(root.lk.inner, 1.25), w: 0.2, d: root.faceD("M3 9.3Q1.2 8.4 -0.9 8.5M2.9 9.8Q1 9.7 -0.8 10.4M7.3 9.3Q9.3 8.3 11.6 8.3M7.3 9.8Q9.3 9.6 11.5 10.2") }]
+                    l: [{ s: root.silhouette || Qt.lighter(root.lk.inner, 1.25), w: 0.2, d: root.faceD(M.whiskersD(root.plan.head.whiskerLen)) }]
                 }
                 // the mouth when it opens, and the tongue
                 Layers {
@@ -1116,7 +1119,7 @@ Item {
                 // hats, glasses, collars
                 Repeater {
                     model: root.lk.marks.top.filter(m => !m.paw)
-                    CatMark { yaw: root.yaw }
+                    CatMark { yaw: root.yaw; pouch: root.plan.head.pouch }
                 }
             }
 

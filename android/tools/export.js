@@ -126,9 +126,13 @@ for (const id of planned) {
     out.face = { skull: Mx.snoutD(Mx.skull, P.head.muzzle), muzzle: Mx.yawD(Mx.snoutD(Mx.muzzle, P.head.muzzle), 20), nose: Mx.yawD(Mx.snoutD(Mx.noses[P.head.nose].nose, P.head.muzzle), 20),
         mouth: Mx.snoutD(Mx.noses[P.head.nose].mouth, P.head.muzzle), iris: Mx.yawD(Mx.snoutD(e.iris, P.head.muzzle), 20), tip: Mx.tipD(Mx.noses[P.head.nose].nose, Mx.noses[P.head.nose].nose, P.head.muzzle, 20),
         tipMouth: Mx.tipD(Mx.noses[P.head.nose].mouth, Mx.noses[P.head.nose].nose, P.head.muzzle, 20), pupil: e.pupil, marks: lk.marks.head.map(m => ({ d: m.d, out: Mx.snoutD(m.d, P.head.muzzle) })),
-        pouch: { skull: Mx.snoutD(Mx.pouchD(Mx.skull, P.head.pouch), P.head.muzzle), rim: Mx.snoutD(Mx.pouchD(Mx.skullRim, P.head.pouch), P.head.muzzle), cheek: Mx.yawD(Mx.snoutD(Mx.pouchD(Mx.cheek, P.head.pouch), P.head.muzzle), 20) } };
+        pouch: { skull: Mx.snoutD(Mx.pouchD(Mx.skull, P.head.pouch), P.head.muzzle), rim: Mx.snoutD(Mx.pouchD(Mx.skullRim, P.head.pouch), P.head.muzzle), cheek: Mx.yawD(Mx.snoutD(Mx.pouchD(Mx.cheek, P.head.pouch), P.head.muzzle), 20),
+            face: Mx.snoutD(Mx.pouchD(Mx.faceRim, P.head.pouch), P.head.muzzle) },
+        neck: Mx.neckOf(P), whiskers: Mx.whiskersD(P.head.whiskerLen) };
     fx.plans.push(out);
 }
+// what is worn round the neck (a scarf, a collar) round full cheek pouches (pouchD)
+fx.pouchTop = [1, 0.6].flatMap(k => Sx.look("groundcat-day").marks.top.map(m => ({ k, d: m.d, out: Mx.pouchD(m.d, k) })));
 // each build's own trunk (CatMoves.js shapes) on a plan of nothing else, over every pose: its outline and where its head sits
 fx.shapes = Object.keys(Mx.shapes).map(shape => ({ shape, poses: Object.entries(poses).map(([name, a]) => {
     const c = Mx.trunk(...a, { body: { shape } });

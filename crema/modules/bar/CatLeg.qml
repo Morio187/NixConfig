@@ -17,7 +17,7 @@ Shape {
     readonly property var j: raised ? M.raisedJ(cat.trunk, cat.paw, cat.pawX, cat.pawY, cat.reach) : i === 3 && cat.scratch > 0 ? M.scratchJ(cat.legs[3], cat.onHead(11, 6.5), cat.scratch) : cat.legs[i]
     readonly property var d: M.legD(cat.trunk, i, j)
     // a build with its own trunk (CatMoves.js shapes) has its legs inside it: only the foot shows, unless the paw is raised or the hind leg scratches
-    readonly property bool feetOnly: cat.plan.body.shape !== "" && !raised && !(i === 3 && cat.scratch > 0)
+    readonly property bool feetOnly: cat.shaped && !raised && !(i === 3 && cat.scratch > 0)
     readonly property color sleeve: cat.tint(cat.lk.legs[far ? 0 : 1])
     readonly property color skin: far ? cat.shade : cat.fur
     readonly property color coat: cat.lk.sleeves ? sleeve : skin

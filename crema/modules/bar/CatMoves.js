@@ -1021,8 +1021,9 @@ const n2 = x => Math.round(x * 100) / 100;
 // body.rear: sitting, the chest held up that much higher (a rabbit sat up tall); legs.foot flipper: a seal's, a paddle
 // forward along the floor, its hind legs none (tail.flipper: its hind flippers, a fan at the tail's end)
 // tail.carry plume: a squirrel's, up over the back however it lies or sits; head.eyeX, eyeY: the eyes set further back and up (a capybara's)
-// body.shape: a build's own trunk (shapes), in place of the cat's; head.pouch: cheek pouches, the skull's outline swollen at the jaw (pouchD)
-const CAT = { size: 1, body: { depth: 1, hump: 0, back: 0, rear: 0, shape: "" }, legs: { len: 1, thick: 1, paw: 1, foot: "paw" }, head: { k: 0.8, muzzle: 0, slant: 0, nose: "cat", whiskers: 1, eyeK: 1, eye: "cat", drop: 0, eyeX: 0, eyeY: 0, pouch: 0 },
+// body.shape: a build's own trunk (shapes), in place of the cat's; head.pouch: cheek pouches, the skull's outline swollen at the jaw (pouchD);
+// head.whiskerLen: shorter whiskers (whiskersD)
+const CAT = { size: 1, body: { depth: 1, hump: 0, back: 0, rear: 0, shape: "" }, legs: { len: 1, thick: 1, paw: 1, foot: "paw" }, head: { k: 0.8, muzzle: 0, slant: 0, nose: "cat", whiskers: 1, eyeK: 1, eye: "cat", drop: 0, eyeX: 0, eyeY: 0, pouch: 0, whiskerLen: 1 },
     ear: { scale: 1 }, tail: { len: 1, fluff: 0, carry: "cat", spread: 11, vary: 0, lag: 0, tuft: 0, taper: 0, fin: 0, sweep: 0, flipper: 0 }, gait: "walk", coat: { spines: 0 } };
 const plans = {};
 // a look's plan (only what differs from the cat) filled in from CAT; the same few plans are asked for every frame
@@ -1047,16 +1048,24 @@ const legLift = P => (P.legs.len - 1) * 6.6;
 const humpAt = [0.35, 1, 0.75, 0.25, 0, 0], backAt = [0, 0.15, 0.45, 0.8, 1, 0.8];
 // a build's own trunk (a plan's body.shape): its columns lying, standing and sitting, as the cat's above (the floor at
 // y 16), and where its head sits in each (headAt). Its legs are hidden in it, only the feet show (CatLeg). Curled
-// and flopped it blends into the cat's, as the cat does. CatGeometry.kt's shapes mirror these
+// and flopped it blends into the cat's, as the cat does. Every build with its own trunk has no neck (neckOf), no
+// shade crescent behind the cheek and no fold of belly shade or back light sitting up (CafeCat); chest: where it holds its front
+// paws up, sitting (legJ). CatGeometry.kt's shapes mirror these
 const catShape = { lieT, lieB, upT, upB, sitT, sitB };
 const shapes = {
     // a hamster: one egg from the head to the rump, highest over its middle, only its feet under the belly; sitting
     // up, a pear; lying, a low loaf
-    egg: { lieT: [[8.2, 9.2], [11.6, 6.8], [15.4, 6.5], [19.4, 6.6], [23.2, 7.6], [25.9, 10.6]], lieB: [[7.6, 14.4], [9.6, 15.9], [13.4, 15.95], [18, 15.95], [22.6, 15.95], [26, 14.6]],
-        upT: [[8.6, 6], [11.8, 3.8], [15.4, 3.3], [19.2, 3.6], [22.8, 5.6], [25.2, 9.4]], upB: [[8.2, 13.4], [10.6, 14.9], [14.4, 15.1], [18.2, 15.1], [21.8, 14.8], [24.4, 13]],
-        sitT: [[10.4, 5.2], [13.6, 3.2], [17.2, 4.4], [20.4, 7.8], [22.2, 11.6], [22, 14.8]], sitB: [[9.4, 9.4], [8.8, 12.8], [10.2, 15.4], [13.6, 15.95], [17.6, 15.95], [20.8, 15.95]],
-        head: [[1, 2.2], [0.6, -0.2], [5.6, -2.4]] }
+    egg: { lieT: [[7.6, 9], [11.6, 7.2], [15.6, 6.2], [19.8, 6.2], [23.8, 7.2], [26.6, 10.4]], lieB: [[7, 14.6], [9.6, 15.9], [14, 15.95], [18.4, 15.95], [22.6, 15.95], [26.4, 14.6]],
+        upT: [[7.5, 5.6], [11.4, 3.4], [15.6, 2.2], [20, 2.6], [24, 5], [26.4, 9.2]], upB: [[7, 13.6], [10, 14.7], [14.4, 15.1], [18.8, 15.1], [22.6, 14.6], [25.4, 12.8]],
+        sitT: [[13.4, 3.4], [18, 3.4], [22, 6.2], [24.2, 10], [24.4, 13.8], [23.2, 15.7]], sitB: [[10.8, 9.6], [8.4, 10], [7.2, 13.2], [10.2, 15.95], [16.6, 15.95], [21.6, 15.95]],
+        head: [[1, 2.7], [1.2, 2.2], [7.4, -1.6]], chest: [9.6, 11.4] }
 };
+
+// where the trunk's outline meets the head, in the head's own points: the cat's neck, from the nape to the throat; a
+// build with its own trunk has none, its back runs on from the crown behind the ears and its belly from under the chin
+function neckOf(P) {
+    return shapes[P.body.shape] ? [[9.4, 3.4], [2.8, 11.8]] : [[10.2, 5.6], [6.2, 10.6]];
+}
 
 // c: the trunk's columns and what the limbs need of them. sx, sy stretch it from the rump and the floor, as ever.
 // P: the body plan (planOf); the trunk carries it to the legs, tail and head
@@ -1224,6 +1233,12 @@ function legJ(c, i, w, feet, lift) {
     if (!hind && c.sit < 0.5) {
         low[3][1] += lift;
         low[2][1] += lift * 0.6;
+    }
+    const S = shapes[(c.P || CAT).body.shape];
+    if (!hind && S && S.chest) { // sitting up, a build with its own trunk holds its front paws up at its chest
+        const q = [S.chest[0] - (far ? 1.2 : 0), c.floor - 16 + S.chest[1] - (far ? 0.2 : 0)];
+        low[3] = mixP(low[3], q, c.sit);
+        low[2] = mixP(low[2], [q[0] + 0.7, q[1] + 0.9], c.sit);
     }
     const j = up.map((p, k) => k ? mixP(low[k], p, st) : p);
     j.push(st * (f[1] * -12 + (f[1] ? 0 : Math.max(0, f[0]) * -2)));
@@ -1617,16 +1632,28 @@ function headAt(c) {
 const skull = "M3 4.1C4.1 3.1 5.3 2.8 6.6 2.8C8 2.8 9.3 3.2 10.1 4.2C11 5.2 11.6 6.6 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1Z";
 // its outline without the crown between the ears (a pale coat's edge: its ends go under the ears, no dash left between them)
 const skullRim = "M10.1 4.2C11 5.2 11.6 6.6 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1";
-// cheek pouches (a plan's head.pouch, k): the skull's outline swollen out at the jaw, the near cheek more, as the skull,
-// its edge and the shade under the cheek go through it (before snoutD); 0 leaves them as they are
+// cheek pouches (a plan's head.pouch, k): the skull's outline swollen round at the lower cheeks, in front and under the
+// jaw, as the skull, its edge, the shade under the cheek and what is worn round the neck go through it (before snoutD);
+// 0 leaves them as they are
 function pouchD(d, k) {
     if (!k)
         return d;
     return mapD(d, p => {
-        const x = p[0] - 6.5, y = p[1] - 7.4, l = Math.hypot(x, y) || 1, near = Math.hypot(p[0] - 10.6, p[1] - 9.8), far = Math.hypot(p[0] - 2.2, p[1] - 10);
-        const g = k * (1.3 * Math.exp(-near * near / 3.2) + 0.7 * Math.exp(-far * far / 2.6));
+        const x = p[0] - 6.5, y = p[1] - 7.4, l = Math.hypot(x, y) || 1, near = Math.hypot(p[0] - 7.6, p[1] - 11.6), far = Math.hypot(p[0] - 2.3, p[1] - 10.2);
+        const g = k * (1.1 * Math.exp(-near * near / 3.4) + 1.2 * Math.exp(-far * far / 3));
         return [p[0] + x / l * g, p[1] + y / l * g];
     });
+}
+// only its face's edge, from the chin round the front to the brow (a build with its own trunk: the rest of it is inside the body)
+const faceRim = "M5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1";
+// whiskers, fanned from the muzzle; a plan's head.whiskerLen draws each that much of its length from its root
+const whiskers = "M3 9.3Q1.2 8.4 -0.9 8.5M2.9 9.8Q1 9.7 -0.8 10.4M7.3 9.3Q9.3 8.3 11.6 8.3M7.3 9.8Q9.3 9.6 11.5 10.2";
+function whiskersD(k) {
+    if (k === 1)
+        return whiskers;
+    const at = (r, p) => n2(r[0] + (p[0] - r[0]) * k) + " " + n2(r[1] + (p[1] - r[1]) * k);
+    return [[[3, 9.3], [1.2, 8.4], [-0.9, 8.5]], [[2.9, 9.8], [1, 9.7], [-0.8, 10.4]], [[7.3, 9.3], [9.3, 8.3], [11.6, 8.3]], [[7.3, 9.8], [9.3, 9.6], [11.5, 10.2]]]
+        .map(([r, q, e]) => `M${r[0]} ${r[1]}Q${at(r, q)} ${at(r, e)}`).join("");
 }
 // the shade behind and under its cheek, the light on its brow, and the muzzle: whisker pads over the chin
 const cheek = "M10.6 4.8C11.2 5.7 11.6 6.8 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C7.5 11.5 9.2 10.6 9.9 9.1C10.6 7.7 10.8 6.3 10.6 4.8Z";

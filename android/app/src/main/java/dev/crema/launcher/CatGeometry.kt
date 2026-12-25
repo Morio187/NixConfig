@@ -95,8 +95,8 @@ object CatGeometry {
                     val tuft: Double = 0.0, val taper: Double = 0.0, val fin: Double = 0.0, val sweep: Double = 0.0,
                     // sitting, the chest held up higher (a rabbit sat up tall); a seal's hind flippers
                     val rear: Double = 0.0, val flipper: Double = 0.0,
-                    // the eyes set further back and up (a capybara's); a build's own trunk (shapes); cheek pouches (pouchD)
-                    val eyeX: Double = 0.0, val eyeY: Double = 0.0, val shape: String = "", val pouch: Double = 0.0) {
+                    // the eyes set further back and up (a capybara's); a build's own trunk (shapes); cheek pouches (pouchD); shorter whiskers (whiskersD)
+                    val eyeX: Double = 0.0, val eyeY: Double = 0.0, val shape: String = "", val pouch: Double = 0.0, val whiskerLen: Double = 1.0) {
         companion object {
             val CAT = Plan()
             private val read = HashMap<String, Plan>()
@@ -113,7 +113,7 @@ object CatGeometry {
                         h.optDouble("drop", 0.0), o.optString("gait", "walk"), g("coat").optDouble("spines", 0.0),
                         t.optDouble("tuft", 0.0), t.optDouble("taper", 0.0), t.optDouble("fin", 0.0), t.optDouble("sweep", 0.0),
                         b.optDouble("rear", 0.0), t.optDouble("flipper", 0.0),
-                        h.optDouble("eyeX", 0.0), h.optDouble("eyeY", 0.0), b.optString("shape", ""), h.optDouble("pouch", 0.0))
+                        h.optDouble("eyeX", 0.0), h.optDouble("eyeY", 0.0), b.optString("shape", ""), h.optDouble("pouch", 0.0), h.optDouble("whiskerLen", 1.0))
                 } }
             }
         }
@@ -134,16 +134,20 @@ object CatGeometry {
     private val sitT = pts(8.6, 8.9, 12.2, 7.7, 15.7, 8.4, 18.9, 10.1, 21.8, 12.4, 23.2, 14.5)
     private val sitB = pts(8.1, 10.6, 8.7, 13.0, 10.8, 14.6, 13.8, 15.6, 17.6, 15.95, 22.6, 15.95)
     private val hump = doubleArrayOf(0.0, 0.35, 0.9, 1.0, 0.55, 0.1)
-    // a build's own trunk (CatMoves.js shapes, a plan's shape): its columns lying, standing and sitting, and where its head sits in each
+    // a build's own trunk (CatMoves.js shapes, a plan's shape): its columns lying, standing and sitting, where its head sits in each,
+    // and where it holds its front paws up sitting (chest)
     private class Shape(val lieT: List<DoubleArray>, val lieB: List<DoubleArray>, val upT: List<DoubleArray>, val upB: List<DoubleArray>,
-                        val sitT: List<DoubleArray>, val sitB: List<DoubleArray>, val head: List<DoubleArray>)
+                        val sitT: List<DoubleArray>, val sitB: List<DoubleArray>, val head: List<DoubleArray>, val chest: DoubleArray? = null)
     private val catShape = Shape(lieT, lieB, upT, upB, sitT, sitB, emptyList())
     private val shapes = mapOf(
         // a hamster: one egg from the head to the rump, only its feet under the belly; sitting up, a pear; lying, a low loaf
-        "egg" to Shape(pts(8.2, 9.2, 11.6, 6.8, 15.4, 6.5, 19.4, 6.6, 23.2, 7.6, 25.9, 10.6), pts(7.6, 14.4, 9.6, 15.9, 13.4, 15.95, 18.0, 15.95, 22.6, 15.95, 26.0, 14.6),
-            pts(8.6, 6.0, 11.8, 3.8, 15.4, 3.3, 19.2, 3.6, 22.8, 5.6, 25.2, 9.4), pts(8.2, 13.4, 10.6, 14.9, 14.4, 15.1, 18.2, 15.1, 21.8, 14.8, 24.4, 13.0),
-            pts(10.4, 5.2, 13.6, 3.2, 17.2, 4.4, 20.4, 7.8, 22.2, 11.6, 22.0, 14.8), pts(9.4, 9.4, 8.8, 12.8, 10.2, 15.4, 13.6, 15.95, 17.6, 15.95, 20.8, 15.95),
-            pts(1.0, 2.2, 0.6, -0.2, 5.6, -2.4)))
+        "egg" to Shape(pts(7.6, 9.0, 11.6, 7.2, 15.6, 6.2, 19.8, 6.2, 23.8, 7.2, 26.6, 10.4), pts(7.0, 14.6, 9.6, 15.9, 14.0, 15.95, 18.4, 15.95, 22.6, 15.95, 26.4, 14.6),
+            pts(7.5, 5.6, 11.4, 3.4, 15.6, 2.2, 20.0, 2.6, 24.0, 5.0, 26.4, 9.2), pts(7.0, 13.6, 10.0, 14.7, 14.4, 15.1, 18.8, 15.1, 22.6, 14.6, 25.4, 12.8),
+            pts(13.4, 3.4, 18.0, 3.4, 22.0, 6.2, 24.2, 10.0, 24.4, 13.8, 23.2, 15.7), pts(10.8, 9.6, 8.4, 10.0, 7.2, 13.2, 10.2, 15.95, 16.6, 15.95, 21.6, 15.95),
+            pts(1.0, 2.7, 1.2, 2.2, 7.4, -1.6), pt(9.6, 11.4)))
+    // where the trunk's outline meets the head, in the head's own points (CatMoves.js neckOf): the cat's neck, nape to throat; a build
+    // with its own trunk has none, its back runs on from the crown behind the ears and its belly from under the chin
+    fun neckOf(p: Plan): List<DoubleArray> = if (shapes[p.shape] != null) listOf(pt(9.4, 3.4), pt(2.8, 11.8)) else listOf(pt(10.2, 5.6), pt(6.2, 10.6))
 
     class Trunk(val t: List<DoubleArray>, val b: List<DoubleArray>, val sf: Double, val sh: Double, val sit: Double, val floor: Double,
                 val ring: Double, val side: Double, val shoulder: DoubleArray, val hip: DoubleArray, val plan: Plan = Plan.CAT, val held: Double = 0.0)
@@ -359,6 +363,12 @@ object CatGeometry {
         if (!hind && c.sit < 0.5) {
             low[3][1] += lift
             low[2][1] += lift * 0.6
+        }
+        val chest = shapes[c.plan.shape]?.chest
+        if (!hind && chest != null) { // sitting up, a build with its own trunk holds its front paws up at its chest
+            val q = pt(chest[0] - (if (far) 1.2 else 0.0), c.floor - 16 + chest[1] - (if (far) 0.2 else 0.0))
+            low[3] = mixP(low[3], q, c.sit)
+            low[2] = mixP(low[2], pt(q[0] + 0.7, q[1] + 0.9), c.sit)
         }
         val j = up.mapIndexed { k, p -> if (k != 0) mixP(low[k], p, st) else p }
         return Joints(j, st * (f[1] * -12 + (if (f[1] != 0.0) 0.0 else max(0.0, f[0]) * -2)))
@@ -814,16 +824,27 @@ object CatGeometry {
     const val skull = "M3 4.1C4.1 3.1 5.3 2.8 6.6 2.8C8 2.8 9.3 3.2 10.1 4.2C11 5.2 11.6 6.6 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1Z"
     // its outline without the crown between the ears (a pale coat's edge: its ends go under the ears, no dash left between them)
     const val skullRim = "M10.1 4.2C11 5.2 11.6 6.6 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1"
-    // cheek pouches (a plan's pouch, k): the skull's outline swollen out at the jaw, the near cheek more (before snoutD)
+    // cheek pouches (a plan's pouch, k): the skull's outline swollen round at the lower cheeks, in front and under the jaw;
+    // the skull, its edge, the shade under the cheek and what is worn round the neck go through it (before snoutD)
     fun pouchD(d: String, k: Double): String {
         if (k == 0.0) return d
         return turned.keep("pouch$k$d") {
             mapD(d) { p ->
-                val x = p[0] - 6.5; val y = p[1] - 7.4; val l = len(x, y); val near = hypot(p[0] - 10.6, p[1] - 9.8); val far = hypot(p[0] - 2.2, p[1] - 10)
-                val g = k * (1.3 * exp(-near * near / 3.2) + 0.7 * exp(-far * far / 2.6))
+                val x = p[0] - 6.5; val y = p[1] - 7.4; val l = len(x, y); val near = hypot(p[0] - 7.6, p[1] - 11.6); val far = hypot(p[0] - 2.3, p[1] - 10.2)
+                val g = k * (1.1 * exp(-near * near / 3.4) + 1.2 * exp(-far * far / 3.0))
                 pt(p[0] + x / l * g, p[1] + y / l * g)
             }
         }
+    }
+    // only its face's edge, from the chin round the front to the brow (a build with its own trunk: the rest of it is inside the body)
+    const val faceRim = "M5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1"
+    // whiskers, fanned from the muzzle; a plan's whiskerLen draws each that much of its length from its root
+    const val whiskers = "M3 9.3Q1.2 8.4 -0.9 8.5M2.9 9.8Q1 9.7 -0.8 10.4M7.3 9.3Q9.3 8.3 11.6 8.3M7.3 9.8Q9.3 9.6 11.5 10.2"
+    fun whiskersD(k: Double): String {
+        if (k == 1.0) return whiskers
+        fun at(r: DoubleArray, p: DoubleArray) = "${f(r[0] + (p[0] - r[0]) * k)} ${f(r[1] + (p[1] - r[1]) * k)}"
+        return listOf(pts(3.0, 9.3, 1.2, 8.4, -0.9, 8.5), pts(2.9, 9.8, 1.0, 9.7, -0.8, 10.4), pts(7.3, 9.3, 9.3, 8.3, 11.6, 8.3), pts(7.3, 9.8, 9.3, 9.6, 11.5, 10.2))
+            .joinToString("") { (r, q, e) -> "M${n(r[0])} ${n(r[1])}Q${at(r, q)} ${at(r, e)}" }
     }
     const val cheek = "M10.6 4.8C11.2 5.7 11.6 6.8 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C7.5 11.5 9.2 10.6 9.9 9.1C10.6 7.7 10.8 6.3 10.6 4.8Z"
     const val brow = "M3.6 3.9C4.6 3.2 5.6 3 6.6 3C7.6 3 8.6 3.2 9.4 3.8C8.4 3.7 7.5 3.8 6.5 3.9C5.5 3.9 4.5 3.8 3.6 3.9Z"

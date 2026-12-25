@@ -155,6 +155,9 @@ class CatGeometryTest {
             same(pouch.getString("skull"), CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.skull, plan.pouch), m), "$id pouch skull", body)
             same(pouch.getString("rim"), CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.skullRim, plan.pouch), m), "$id pouch rim", body)
             same(pouch.getString("cheek"), CatGeometry.yawD(CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.cheek, plan.pouch), m), 20.0), "$id pouch cheek", body)
+            same(pouch.getString("face"), CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.faceRim, plan.pouch), m), "$id pouch face", body)
+            pts(f.getJSONArray("neck"), CatGeometry.neckOf(plan), "$id neck")
+            same(f.getString("whiskers"), CatGeometry.whiskersD(plan.whiskerLen), "$id whiskers", body)
             val marks = f.getJSONArray("marks")
             for (k in 0 until marks.length()) { val mk = marks.getJSONObject(k); same(mk.getString("out"), CatGeometry.snoutD(mk.getString("d"), m), "$id mark $k", body) }
             // its gait's lift over a stride, and a hedgehog's spines standing
@@ -164,6 +167,9 @@ class CatGeometryTest {
             if (sp != null) { val g = args((0 until ps.length()).map { ps.getJSONObject(it) }.first { it.getString("name") == "stand" })
                 val c = CatGeometry.trunk(g.getDouble(0), g.getDouble(1), g.getDouble(2), g.getDouble(3), g.getDouble(4), g.getDouble(5), g.getDouble(6), g.getDouble(7), g.getDouble(8), plan); val kt = CatGeometry.spinesD(c, plan.spines)
                 same(sp.getString("d"), kt.d, "$id spines", body); same(sp.getString("tips"), kt.tips, "$id spine tips", body) } }
+    }
+    @Test fun pouchTop() = fx.getJSONArray("pouchTop").let { a -> // what is worn round the neck, round full cheek pouches
+        for (i in 0 until a.length()) { val o = a.getJSONObject(i); same(o.getString("out"), CatGeometry.pouchD(o.getString("d"), o.getDouble("k")), "pouch top $i", body) }
     }
     @Test fun shapes() = fx.getJSONArray("shapes").let { a ->
         for (n in 0 until a.length()) { val o = a.getJSONObject(n); val shape = o.getString("shape")

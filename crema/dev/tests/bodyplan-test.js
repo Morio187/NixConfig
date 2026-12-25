@@ -4,7 +4,7 @@
 // usage: node bodyplan-test.js [geometry.json] (default: the phone's fixtures)
 const fs = require("fs"), assert = require("assert");
 const src = f => fs.readFileSync(__dirname + "/../../modules/bar/" + f, "utf8").replace(".pragma library", "");
-const M = new Function(src("CatMoves.js") + ";return {CAT,planOf,trunk,trunkD,headAt,bandD,legJ,legD,toesD,raisedJ,scratchJ,tailP,fanP,tailD,snoutD,slantD,slantEyes,planEyes,eyeLayers,skull,muzzle,noses,legMarkD,markD,footfall,gaitLift,spinesD,earD,pieces}")();
+const M = new Function(src("CatMoves.js") + ";return {CAT,planOf,trunk,trunkD,headAt,pouchD,bandD,legJ,legD,toesD,raisedJ,scratchJ,tailP,fanP,tailD,snoutD,slantD,slantEyes,planEyes,eyeLayers,skull,muzzle,noses,legMarkD,markD,footfall,gaitLift,spinesD,earD,pieces}")();
 const S = new Function(src("Skins.js") + ";return {look,list}")();
 const fx = JSON.parse(fs.readFileSync(process.argv[2] || __dirname + "/../../../android/app/src/test/resources/geometry.json", "utf8"));
 const eq = (a, b, why) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b), why);
@@ -190,5 +190,14 @@ for (const s of S.list) {
     assert(sat.b[4][0] - sat.b[1][0] > sat.t[2][0] - sat.t[1][0], "the sitting hamster is a pear, wide at the floor");
     assert(lay.floor - top(lay) < 0.85 * (up.floor - top(up)), "the lying hamster is a loaf, lower than it stands");
     assert(M.planOf(S.look("a-mug-us").plan).body.shape === "", "a-mug-us keeps the cat's trunk");
+    // a build with its own trunk sits its front paws up at its chest, and a scarf worn round full pouches stays off the floor
+    const paw = M.legJ(sat, 2, { phase: 0, gait: 0, gaitLen: 7, stride: 0, gallop: false, dir: 0, amp: 1 }, 0, 0)[3];
+    assert(sat.floor - paw[1] > 3, "the sitting hamster holds its front paws up");
+    const gc = S.look("groundcat-day"), Q = M.planOf(gc.plan);
+    for (const [st, si] of [[0, 0], [1, 0], [0, 1]]) {
+        const c = M.trunk(st, si, 0, 0, 0, 1, 1, 0, 0, gc.plan), h = M.headAt(c);
+        const low = Math.max(...gc.marks.top.flatMap(m => M.pieces(M.pouchD(m.d, Q.head.pouch)).flatMap(q => q.p.map(p => h[1] + (p[1] + (m.s ? (m.w || 0) / 2 : 0)) * Q.head.k))));
+        assert(low < c.floor, "groundcat-day's scarf stays off the floor (" + st + " " + si + ")");
+    }
 }
 console.log("body plan: the cat's plan draws as before (" + fx.trunk.length + " poses, " + fx.legs.length + " legs, " + fx.tails.length + " tails), " + planned + " looks have a plan, " + rimmed + " fit the bar");

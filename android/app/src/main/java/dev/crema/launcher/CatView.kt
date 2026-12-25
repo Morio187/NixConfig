@@ -427,16 +427,17 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 }
                 // the trunk with the neck, the skin's marks laid on it, and the near legs, breathing
                 scale(1f, 1 + 0.035f * breath, pivot = Offset(27f, c.floor.toFloat())) {
-                    val trunkD = CatGeometry.trunkD(c, fr.onHead(10.2, 5.6), fr.onHead(6.2, 10.6))
+                    val neck = CatGeometry.neckOf(plan) // a build with its own trunk (CatGeometry shapes) has no neck
+                    val trunkD = CatGeometry.trunkD(c, fr.onHead(neck[0][0], neck[0][1]), fr.onHead(neck[1][0], neck[1][1]))
                     fill(trunkD, fr.fur, ga)
                     stroke(trunkD, fr.edge, 0.35f, ga)
                     if (fr.edge != null && tailKind(tail) == "stub") { // an edged stub runs on into the rump: only its outer side edged, no ring
                         val w = tail.optDouble("w", 2.6); val p = CatGeometry.stubAt(c)
                         fill(CatGeometry.ell(p[0], p[1], 0.4 + w * 0.45, 0.4 + w * 0.45), color(tail.optString("c")) ?: fr.shade, ga)
                     }
-                    fill(CatGeometry.bandD(c, 0.1, 0.95, 0.7, 1.0), fr.shade, ga) // the belly turns under
+                    fill(CatGeometry.bandD(c, 0.1, 0.95, 0.7, 1.0), fr.shade, if (plan.shape != "") ga * (1 - sit).toFloat() else ga) // the belly turns under (no fold of it on a build with its own trunk, sitting up)
                     if (r["side"] > 0.01f) fill(CatGeometry.bandD(c, 0.12, 0.9, 0.5, 1.0), fr.inner, ga * 0.8f * r["side"]) // flopped, the pale belly to you
-                    fill(CatGeometry.bandD(c, 0.14, 0.92, 0.0, 0.17), fr.light, ga) // and the light along the back
+                    fill(CatGeometry.bandD(c, 0.14, 0.92, 0.0, 0.17), fr.light, if (plan.shape != "") ga * (1 - sit).toFloat() else ga) // and the light along the back (not sitting up, on a build with its own trunk)
                     val body = fr.marks.optJSONArray("body")
                     bodyMarks(fr, body, under = true)
                     drawLeg(fr, 3)
@@ -594,7 +595,7 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double, turn: Double) {
         scale(k, k, pivot = Offset.Zero) {
             rotate(r["hr"], pivot = Offset(6.5f, 10f)) {
                 marks(fr.marks.optJSONArray("behind"), a) // a mane or what hangs behind the head
-                stroke(CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.skullRim, plan.pouch), plan.muzzle), fr.edge, 0.6f, a) // a pale coat's edge round the skull, the skull over its inner half; not over the crown between the ears
+                stroke(CatGeometry.snoutD(CatGeometry.pouchD(if (plan.shape != "") CatGeometry.faceRim else CatGeometry.skullRim, plan.pouch), plan.muzzle), fr.edge, 0.6f, a) // a pale coat's edge round the skull, the skull over its inner half; not over the crown between the ears
                 val earC = color(ear.optString("c")) ?: fr.fur
                 val earIn = color(ear.optString("inC"))
                 val tufts = ear.optString("x", "M0 0").let { x -> tuftsOf.getOrPut(x) { if (x == "M0 0") emptyList() else x.split("M").filter { it.isNotBlank() }.map { "M$it" } } }
@@ -602,14 +603,14 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double, turn: Double) {
                 rotate(r["earR"], pivot = Offset(9f, 4.2f)) { scale(es, es, pivot = Offset(9f, 4.2f)) { fill(CatGeometry.earD(ear.optString("R")), earC, a); stroke(CatGeometry.earD(ear.optString("R")), fr.earEdge, 0.35f, a); fill(CatGeometry.earD(ear.optString("Ri")), earIn, a); tufts.getOrNull(1)?.let { fill(it, fr.dark, a) } } }
                 // skull, the shade under its cheek, the light on its brow, the muzzle; the face on it turned (yaw); a plan's cheek pouches swell the first two
                 fill(CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.skull, plan.pouch), plan.muzzle), fr.fur, a)
-                fill(fc(CatGeometry.pouchD(CatGeometry.cheek, plan.pouch)), fr.shade, a)
+                if (plan.shape == "") fill(fc(CatGeometry.pouchD(CatGeometry.cheek, plan.pouch)), fr.shade, a) // no shade crescent on a build with its own trunk
                 fill(fc(CatGeometry.brow), fr.light, a)
                 fill(fc(CatGeometry.muzzle), fr.inner, a)
                 marks(fr.marks.optJSONArray("head"), a) { fc(it) }
                 val nose = CatGeometry.noses[plan.nose] ?: CatGeometry.noses.getValue("cat")
                 fill(CatGeometry.tipD(nose.nose, nose.nose, plan.muzzle, turn), color(lk.optString("nose")), a)
                 stroke(CatGeometry.tipD(nose.mouth, nose.nose, plan.muzzle, turn), fr.dark, 0.28f, a)
-                stroke(fc("M3 9.3Q1.2 8.4 -0.9 8.5M2.9 9.8Q1 9.7 -0.8 10.4M7.3 9.3Q9.3 8.3 11.6 8.3M7.3 9.8Q9.3 9.6 11.5 10.2"), lighter(fr.inner, 1.25f), 0.2f, a * 0.75f * plan.whiskers.toFloat())
+                stroke(fc(CatGeometry.whiskersD(plan.whiskerLen)), lighter(fr.inner, 1.25f), 0.2f, a * 0.75f * plan.whiskers.toFloat())
                 val mouth = r["mouth"].toDouble(); val tongue = r["tongue"]
                 if (mouth > 0.01 || tongue > 0.01f) {
                     if (mouth > 0.01) fill(fc(CatGeometry.ell(5.0, 10.2 + 0.5 * mouth, 0.85 * mouth, 1.05 * mouth)), fr.dark, a) // shut, a zero ellipse has no arc
@@ -626,7 +627,7 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double, turn: Double) {
                 stroke(fc(e.line), eye, 0.75f, a)
                 fill(fc(e.pupil), if (darkEyed) eye else fr.dark, a)
                 fill(fc(e.shine), Color.White, a)
-                marks(fr.marks.optJSONArray("top"), a) { y(it) } // hats, glasses, collars
+                marks(fr.marks.optJSONArray("top"), a) { y(CatGeometry.pouchD(it, plan.pouch)) } // hats, glasses, collars (round full cheek pouches)
             }
         }
     }
