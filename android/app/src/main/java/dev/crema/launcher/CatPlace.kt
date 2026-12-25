@@ -44,6 +44,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -52,6 +53,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -98,6 +100,7 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
     }
     var hung by remember { mutableStateOf<List<Hung>>(emptyList()) }
     var toyBox by remember { mutableStateOf<String?>(null) } // the club's toys, as cat-bridge.js:placeToys gives them
+    var gift by remember { mutableStateOf<JSONObject?>(null) } // the one the laptop's cat left today (cat-bridge.js:placeGift)
     // what happens here counts for the club, written in one go once it is quiet, or as the room closes
     val counted = remember { HashMap<String, Int>() }
     val once = remember { HashSet<String>() }
@@ -132,6 +135,8 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
             kept.edit().putString("look:$skinId", l).putString("treat:$skinId", treatKind).apply()
             hung = holidays(j, Sync.doc(ctx))
             toyBox = Sync.doc(ctx)?.let { j.call("placeToys", it) }
+            gift = Sync.doc(ctx)?.let { j.call("placeGift", it, ctx.getSharedPreferences("crema-sync", android.content.Context.MODE_PRIVATE).getString("device", "phone")!!, java.time.LocalDate.now().toString()) }
+                ?.takeIf { it != "null" }?.let { JSONObject(it) }
             // the room's lamp, post and basket and the toys owned, in their full drawings (ToyArt.kt)
             ToyArts.load(j, ROOM + (toyBox?.let { b -> JSONObject(b).getJSONArray("toys").let { a -> List(a.length()) { a.getJSONObject(it).getString("id") } } } ?: emptyList()))
             js = j
@@ -184,6 +189,11 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
         val treatY = remember { Animatable(0f) }
         var treatX by remember { mutableStateOf<Float?>(null) } // a treat on the floor, until eaten
         var reaching by remember { mutableStateOf<Job?>(null) }
+        // the cat's gift (CatPlace.qml's Gift, Parcel.qml): on the rug before the cat, 10 units square as on the laptop
+        val lid = remember { Animatable(0f) } // 0..1, coming off as it is unwrapped
+        val giftDepth = (h - ground) * 0.16f
+        val giftRect = Rect(w * 0.38f - 5 * k, ground + giftDepth - 10 * k, w * 0.38f + 5 * k, ground + giftDepth)
+        val giftArt = remember(gift) { gift?.let { g -> runCatching { listOf("box", "lid").map { TinArt.image(ctx, "gift-${g.getString("c").drop(1)}-$it") } }.getOrNull() } }
 
         val club0 = remember(toyBox) { JSONObject(toyBox ?: "{}") }
         val owned = remember(club0) { club0.optJSONArray("toys")?.let { a -> List(a.length()) { a.getJSONObject(it) } } ?: emptyList() }
@@ -254,6 +264,17 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
             go { reach(if (now) basketRect.center.x else w / 2, 13 * k, "trot", { j.call("placeTidy", now) }) }
         }
 
+        // tapped: it trots over and noses it, the lid comes off, then it is taken (the phone never brings one itself)
+        fun takeGift() = go {
+            reach(giftRect.center.x, 5 * k, "trot", { """[{"d":200,"by":2,"hy":3,"eyes":"happy","h":300},{"d":200,"by":0,"hy":0}]""" }, 300, (giftDepth - 1.5f * k).coerceAtLeast(0f)) {
+                if (gift != null && lid.value == 0f) scope.launch {
+                    lid.animateTo(1f, tween(420))
+                    Sync.edit(ctx) { j, doc, device -> j.call("placeGiftTake", doc, device, System.currentTimeMillis(), java.time.LocalDate.now().toString()) }
+                    gift = null; lid.snapTo(0f)
+                }
+            }
+        }
+
         // the idle draw, as on the bar but without the 18 bar-only moves (catPick leaves them out), only while it shows
         LaunchedEffect(js, look0) {
             val j = js ?: return@LaunchedEffect
@@ -316,7 +337,7 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
         Canvas(Modifier.fillMaxSize()
             // and the tests' proof it is drawn, and whether it is awake (its sandbox answering)
             .then(if (look0 != null) Modifier.semantics { contentDescription = if (js != null) "The cat on its rug" else "The cat asleep on its rug" } else Modifier)
-            .pointerInput(js, toys) {
+            .pointerInput(js, toys, giftArt) {
             awaitEachGesture {
                 val down = awaitFirstDown()
                 val onCat = catRect().inflate(4 * k).contains(down.position)
@@ -348,6 +369,7 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
                 }
                 val j = js
                 when {
+                    up != null && j != null && giftArt != null && giftRect.inflate(2 * k).contains(down.position) -> takeGift()
                     up != null && j != null && lampRect.inflate(2 * k).contains(down.position) -> lamp = !lamp
                     up != null && j != null && postRect.inflate(2 * k).contains(down.position) -> go { // it sharpens its claws; the marks fade over minutes
                         reach(postRect.center.x, postRect.width / 2, "trot", { j.call("placeScratch") }, 500) { marks = 1f }
@@ -402,6 +424,14 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
             if (!day && !lamp) drawRect(Color(0xFF0C0806), alpha = 0.4f, size = Size(w, h)) // the lamp off after dark: the room goes dim
             // the treat on the floor, about a fish long
             val toy = { t: Toy -> if (t.id == "yarn") thread.draw(this, ground + t.depth); t.draw(this, basketRect, k) }
+            // the gift: its box, and its lid flying off as Parcel.qml's
+            val giftDrawn = { giftArt?.let { (box, top) ->
+                val l = lid.value
+                val part = { img: ImageBitmap, a: Float -> withTransform({ translate(giftRect.left, giftRect.top); scale(giftRect.width / img.width, giftRect.height / img.height, Offset.Zero) }) { drawImage(img, alpha = a) } }
+                part(box, 1f)
+                translate(3 * k * l, -7 * k * l * (2 - l)) { rotate(38 * l, giftRect.center) { part(top, (3 * (1 - l)).coerceIn(0f, 1f)) } }
+            } }
+            if (giftDepth < catD.value) giftDrawn()
             toys.forEach { if (it.depth < catD.value) toy(it) }
             look0?.let { lk ->
                 translate(catX, ground - 15.5f * k + catD.value) { scale(k, k, Offset.Zero) {
@@ -410,6 +440,7 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
                     drawProp(props[rig.p2], rig["p2x"], rig["p2y"], rig["p2r"], rig["p2s"], rig["p2f"], rig["p2o"])
                 } }
             }
+            if (giftDepth >= catD.value) giftDrawn()
             toys.forEach { if (it.depth >= catD.value) toy(it) }
             // in front of the cat (the free floor is little wider than it): it lands on the boards before it
             treatX?.let { x -> props[treatKind]?.let { l ->
@@ -421,6 +452,9 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
                 drawCircle(Color(0xFFFF3B30), 7.dp.toPx(), at)
             }
         }
+
+        // the tests' and a screen reader's word for the gift on the rug
+        if (gift != null && giftArt != null) Spacer(Modifier.testTag("place-gift").semantics { contentDescription = gift!!.getString("title") + if (lid.value > 0f) ", opening" else "" })
 
         // the signs, top left, on the look's glass: a treat, the club, and the way out
         Row(Modifier.safeDrawingPadding().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

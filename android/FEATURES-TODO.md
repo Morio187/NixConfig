@@ -106,7 +106,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [ ] Moves that need the bar, adapted to the phone; second cat, visitors, window walk
 - [ ] Toys to tap and fling (seven on the floor, the rest in the basket); tap the basket to put them away (built: in ToyArt.js's full drawings with each toy's own move after a knock, none under Less motion; the room's lamp, post and basket drawn from ToyArt.js too; `CatToysTest`. Not built: ToyArt.js's fling arcs (`flight`), the lamp's tug, the post's pompom, the basket's hop)
 - [x] Bar furniture beside the dock cat, as on the bar (built: the pieces out on the laptop, `club.json:shelf`, drawn left of the dock cat as far as the screen has room, and their tricks in its idle draw, `DockToysTest`, `ToyArtTest`. The laptop's bar doesn't knock or fling them either)
-- [ ] Furniture, gifts, leaves and drops in the cat's place
+- [ ] Furniture, gifts, leaves and drops in the cat's place (built: the gift the laptop's cat left today, on the rug before the cat; a tap has the cat trot over, the lid come off and the club count it as Club.qml takeGift, cat-bridge.js placeGift and placeGiftTake, `tins-test.mjs`, `CatToysTest` not yet run on a device; the phone never brings one itself. Not built: furniture, leaves and drops)
 - [x] The cat's place counts for the club (visits, weather, toys, flings, the dot, treats; not the rainbow: the phone draws none). Built, `CatToysTest`
 - [ ] The dock cat's doings count for the club
 - [ ] Moon, holidays and birthday events; the cat as a live wallpaper (built: the day's garland, birthday included, strung behind the dock cat, `DockGarlandTest`, and over its place's window, `GarlandTest`)
