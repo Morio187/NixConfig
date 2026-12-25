@@ -345,6 +345,8 @@ private class CatFrame(val r: CatRig, val lk: JSONObject, val c: CatGeometry.Tru
     val inner = color(lk.optString("inner")) ?: fur
     val dark = color(lk.optString("dark")) ?: Color.Black
     val light = tint(fur, Color(0x38fff6ec)) // the lit top of its back
+    // a pale coat is edged a little darker round the trunk, the skull, the legs and the tail, so it reads on the light ground as on the dark
+    val edge = if (lightness(fur) > 0.78f) darker(shade, 1.4f) else null
     val marks = lk.optJSONObject("marks") ?: JSONObject()
     val pawC = color(lk.optString("sock"))?.takeIf { it.alpha > 0f } ?: color(lk.optString("paw")) ?: inner
     // each leg is drawn in two parts (upper, then lower): its lines are worked out once
@@ -421,7 +423,9 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 }
                 // the trunk with the neck, the skin's marks laid on it, and the near legs, breathing
                 scale(1f, 1 + 0.035f * breath, pivot = Offset(27f, c.floor.toFloat())) {
-                    fill(CatGeometry.trunkD(c, fr.onHead(10.2, 5.6), fr.onHead(6.2, 10.6)), fr.fur, ga)
+                    val trunkD = CatGeometry.trunkD(c, fr.onHead(10.2, 5.6), fr.onHead(6.2, 10.6))
+                    fill(trunkD, fr.fur, ga)
+                    stroke(trunkD, fr.edge, 0.35f, ga)
                     fill(CatGeometry.bandD(c, 0.1, 0.95, 0.7, 1.0), fr.shade, ga) // the belly turns under
                     if (r["side"] > 0.01f) fill(CatGeometry.bandD(c, 0.12, 0.9, 0.5, 1.0), fr.inner, ga * 0.8f * r["side"]) // flopped, the pale belly to you
                     fill(CatGeometry.bandD(c, 0.14, 0.92, 0.0, 0.17), fr.light, ga) // and the light along the back
@@ -490,6 +494,7 @@ private fun DrawScope.drawTail(fr: CatFrame, line: List<DoubleArray>, t: JSONObj
     fill(if (front) d.front else if (brush) d.edge else d.d, coat, a)
     if (front) stroke(d.front, fr.shade, 0.3f, a) // told apart from the belly behind it
     else if (outline) stroke(d.edge, tint(fr.shade, (color(t.optString("tip")) ?: Color.Transparent).copy(alpha = 0.35f)), 0.22f, a) // warmed by the tip's colour
+    else stroke(if (brush) d.edge else d.d, fr.edge, 0.35f, a) // a pale one from the ground
     if (brush) {
         fill(d.locks, coat, a)
         fill(d.shade, fr.shade, a * (if (outline) 0.3f else 0.4f))
@@ -506,7 +511,7 @@ private fun DrawScope.drawTails(fr: CatFrame, t: JSONObject, phase: Double, gait
     val r = fr.r; val c = fr.c
     when (val kind = tailKind(t)) {
         "none" -> {}
-        "stub" -> { val w = t.optDouble("w", 2.6); fill(CatGeometry.ell(c.t[5][0] + 0.6, c.t[5][1] + 1.2, 0.6 + w * 0.45, 0.6 + w * 0.45), color(t.optString("c")) ?: fr.shade, fr.ga) }
+        "stub" -> { val w = t.optDouble("w", 2.6); val p = CatGeometry.stubAt(c); val d = CatGeometry.ell(p[0], p[1], 0.6 + w * 0.45, 0.6 + w * 0.45); fill(d, color(t.optString("c")) ?: fr.shade, fr.ga); stroke(d, fr.edge, 0.3f, fr.ga) }
         "fan" -> { val n = t.optInt("n", 1); for (i in 0 until n) drawTail(fr, CatGeometry.fanP(c, i, n, r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble(), phase, gait, idle), t, fr.ga,
             dim = if (c.plan.vary > 0) (0.16 * (1 - i.toDouble() / (n - 1))).toFloat() else 0f) } // a fan's tails a little darker the further back they lie
         else -> drawTail(fr, CatGeometry.tailP(c, kind, r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble()), t, fr.ga)
@@ -539,7 +544,7 @@ private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, rais
     val sleeves = fr.lk.optBoolean("sleeves")
     val coat = if (sleeves) sleeve else skin
     // a dark leg on a pale coat (a panda's, a fox's stockings) has its own dark edge, not the coat's pale shade round it
-    val rimC = if (lightness(sleeve) < 0.3f && sleeve != skin) darker(sleeve, 1.35f) else fr.shade
+    val rimC = if (lightness(sleeve) < 0.3f && sleeve != skin) darker(sleeve, 1.35f) else fr.edge ?: fr.shade
     val a = fr.ga * o
     if (lower && !far || raised) fill(d.edges, rimC, a)
     if (!far && !lower) fill(d.rim, if (sleeves) rimC else fr.shade, a)
@@ -576,6 +581,7 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double, turn: Double) {
         scale(k, k, pivot = Offset.Zero) {
             rotate(r["hr"], pivot = Offset(6.5f, 10f)) {
                 marks(fr.marks.optJSONArray("behind"), a) // a mane or what hangs behind the head
+                stroke(CatGeometry.snoutD(CatGeometry.skull, plan.muzzle), fr.edge, 0.6f, a) // a pale coat's edge round the skull, the skull over its inner half
                 val earC = color(ear.optString("c")) ?: fr.fur
                 val earIn = color(ear.optString("inC"))
                 val tufts = ear.optString("x", "M0 0").let { x -> tuftsOf.getOrPut(x) { if (x == "M0 0") emptyList() else x.split("M").filter { it.isNotBlank() }.map { "M$it" } } }

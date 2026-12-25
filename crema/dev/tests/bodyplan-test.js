@@ -108,8 +108,13 @@ for (const id of ["grey-wolf", "arctic-wolf", "storm-wolf", "grey-husky", "red-s
     const P = plan("brown-bear-cub"), c = stand(P), flat = stand(Object.assign({}, P, { body: Object.assign({}, P.body, { hump: 0 }) }));
     assert(c.t[1][1] < flat.t[1][1] - 1 && Math.abs(c.t[5][1] - flat.t[5][1]) < 1e-9, "bear: a hump over the shoulders only");
     for (const i of [1, 3]) {
-        const j = M.legJ(c, i, walk(0), 0, 0);
+        const j = M.legJ(c, i, Object.assign(walk(0), { gait: 0 }), 0, 0);
         assert(c.floor - 0.75 - j[2][1] < 0.6 && j[2][0] - j[3][0] > 1.5, "bear: heel down on hind " + i);
+    }
+    // walking, a hind foot gone back behind it lifts its heel rather than reach out past the rump
+    for (let k = 0; k < 16; k++) {
+        const j = M.legJ(c, 1, walk(k * Math.PI / 8), 0, 0);
+        assert(j[2][0] < c.t[5][0] + 1.2, "bear: the far hock stays under the rump " + k);
     }
     const e = M.planEyes(eye, P.head);
     assert(e.iris !== eye.iris && e.pupil !== eye.pupil, "bear: its own eyes");

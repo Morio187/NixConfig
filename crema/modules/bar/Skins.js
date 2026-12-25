@@ -526,18 +526,26 @@ legend.forEach(([n, s, w]) => add("legendary", n, s, w));
 
 // mythic
 const WING = "M16 7.2C15 4.6 16.6 2 20 1.2C19.6 2.4 20.2 3 21.4 3C21 3.8 21.4 4.6 22.6 4.8C21.4 5.8 20 6.8 18.6 7.6Z";
-// a bird's wing raised over the back: rounded coverts (c) over a row of secondaries (s) over long primaries (p), each
-// feather its own leaf; line: the scallops between the covert rows. A dragon's: a membrane (c) on an arm and three
-// long finger bones (line) to the scalloped trailing edge, a claw at the wrist
+// a bird's wing folded at its side, held a little up: from the shoulder its arm rises to the wrist under rounded coverts (c),
+// a row of secondaries (s) hangs from it to the back, and the long primaries (p) run from the wrist back over the rump, each
+// feather its own leaf edged in line, as are the coverts, so it reads on a pale coat and a pale ground. A dragon's: a membrane
+// (c) on an arm and three long finger bones (line) to the scalloped trailing edge, a claw at the wrist
 const leaf = (x0, y0, x1, y1, w) => {
     const l = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / l * w, ny = (x1 - x0) / l * w, f = x => +x.toFixed(2);
     return `M${x0} ${y0}Q${f((x0 + x1) / 2 + nx)} ${f((y0 + y1) / 2 + ny)} ${x1} ${y1}Q${f((x0 + x1) / 2 - nx)} ${f((y0 + y1) / 2 - ny)} ${x0} ${y0}Z`;
 };
 const birdWing = (c, s, p, line) => [
-    { f: p, d: [[28.6, 3.4], [27.4, 1.6], [25.6, 0.5], [23.4, 0.3]].map(([x, y]) => leaf(19.4, 6.4, x, y, 0.85)).join("") },
-    { f: s, d: [[26, 4.8], [24.8, 3.2], [23.2, 2.1], [21.4, 1.6], [19.8, 1.8]].map(([x, y]) => leaf(18.2, 6.8, x, y, 0.9)).join("") },
-    { f: c, d: "M16.2 7.6C15.6 5.4 16.8 3.6 19 3.2C20.8 3.5 21.9 4.6 22.3 6C20.5 7 18.5 7.6 16.8 8Z" },
-    { s: line, w: 0.3, d: "M16.6 5.2Q17.6 5.8 18.6 5.3Q19.6 6 20.8 5.6M16.6 6.7Q17.6 7.2 18.6 6.8Q19.6 7.3 20.6 7" }];
+    { f: p, s: line, w: 0.18, d: [[19.6, 5.6, 28.8, 5.8], [19, 5.1, 28.6, 4.6], [18.4, 4.6, 27.9, 3.5], [17.8, 4.2, 26.8, 2.6]].map(([x0, y0, x, y]) => leaf(x0, y0, x, y, 0.7)).join("") },
+    { f: s, s: line, w: 0.18, d: [[21, 5.6, 25, 6.9], [19.4, 5.6, 23.3, 7.3], [17.8, 5.7, 21.5, 7.6], [16.2, 5.8, 19.7, 7.8], [14.6, 6, 17.9, 8]].map(([x0, y0, x, y]) => leaf(x0, y0, x, y, 0.95)).join("") },
+    { f: c, s: line, w: 0.22, d: "M12.6 8.4C12.2 5.9 13.6 4 16.2 3.7C18.6 3.4 21.2 3.8 23.4 5C21.4 5.9 19.4 6.4 17.2 6.9C15.6 7.3 14 7.9 12.6 8.4Z" },
+    { s: line, w: 0.25, d: "M14 6.4Q15 6.9 16 6.4Q17 6.8 18 6.3Q19 6.6 20.2 6M14.8 5Q15.8 5.4 16.8 4.9Q17.8 5.2 19 4.8" }];
+// a fairy's wings, a dragonfly's: two clear pairs rising up and back from the shoulder, a long forewing and a rounder
+// hindwing, veined and edged in v so they read on any ground
+const fairyWing = (c, v) => [
+    { f: c, o: 0.55, d: "M16.6 7.4C16 4.4 17.6 0.8 21.4 -0.4C22.6 -0.6 23 0.4 22.2 1.6C20.8 3.8 18.8 5.8 17.4 7.6ZM17 7.6C18.6 5.6 21.6 4.6 23.8 5.2C24.8 5.6 24.6 6.6 23.4 7.2C21.6 8 19.4 8 17.4 7.9Z" },
+    { s: v, w: 0.2, d: "M16.6 7.4C16 4.4 17.6 0.8 21.4 -0.4C22.6 -0.6 23 0.4 22.2 1.6C20.8 3.8 18.8 5.8 17.4 7.6M17 7.6C18.6 5.6 21.6 4.6 23.8 5.2C24.8 5.6 24.6 6.6 23.4 7.2C21.6 8 19.4 8 17.4 7.9" },
+    { s: v, w: 0.13, o: 0.8, d: "M17 7.2Q18.4 3.8 21.6 0.4M17.8 5.6Q19.4 4.4 21.4 3.6M18.2 4.2L19.6 1.6M17.4 7.7Q20.4 6.2 23.8 6M19.6 7.3L21.2 5.3M21.4 7.4L22.8 6" },
+    { f: v, d: "M16.2 7.6C16.2 6.8 17.6 6.8 17.6 7.6C17.6 8.2 16.2 8.2 16.2 7.6Z" }];
 const batWing = (c, line) => [
     { f: c, d: "M17 7.4L20.6 1.4L28.4 3.6Q26.6 4.3 27 6.1Q25.1 5.9 24.2 7.5Q21 7 17.6 8.2Z" },
     { s: line, w: 0.45, d: "M17.2 7.3L20.6 1.4L28.4 3.6M20.6 1.4L27 6.1M20.6 1.4L24.2 7.5" }, { f: line, d: "M20.4 1.6L20 0.4L21.1 1.2Z" }];
@@ -985,7 +993,7 @@ const H = [
             ["Lake swimmer", merge(sp.otter("#6a4a32", "#c8a888"), merge(gear.flowers("#f2efe8"), { fx: { spark: "bubble" }, moves: ["blows bubbles", "juggles a pebble"] }))],
             ["Flower queen", merge({ fur: "#f2efe8" }, merge(gear.flowers("#f4b0c4"), merge(gear.tiara("#e8b830", "#d64560"), { fx: { spark: "petal" }, moves: ["petal shower"] })))]],
         mythics: [["Solar spirit", { fur: "#f8b030", stripes: false, fx: { alpha: 0.9, float: true, glow: "#ffd060", spark: "ember" }, moves: ["shines", "floats off"] }],
-            ["Pixie", merge({ fur: "#c8e0b0", stripes: false, ear: "fox" }, merge(gear.cupidwings("#e0f8d0"), { fx: { float: true, glow: "#e0ffd0", spark: "sparkle" }, moves: ["takes flight", "casts a spell"] }))]] },
+            ["Pixie", merge({ fur: "#c8e0b0", stripes: false, ear: "fox" }, merge({ back: fairyWing("#e8fcf0", "#7aa868") }, { fx: { float: true, glow: "#e0ffd0", spark: "sparkle" }, moves: ["takes flight", "casts a spell"] }))]] },
     { id: "birthday", name: "Birthday", c: "#e88aa4", at: null, from: -3, to: 3, charm: "heart", spark: "star", move: "wish star",
         pal: [["Frosting", "#f8e8f0", "#e88aa4"], ["Sprinkles", "#f2efe8", "#4b84b6"], ["Buttercream", "#f2e0b0", "#e88aa4"], ["Chocolate cake", "#5a3424", "#f2efe8"], ["Balloon", "#d64545", "#f2efe8"], ["Lemon drizzle", "#f2d870", "#f2efe8"],
             ["Red velvet", "#9a2a30", "#f2efe8"], ["Funfetti", "#f6f0e4", "#b070ff"], ["Candle glow", "#e8c070", "#e8602a"]],

@@ -1058,7 +1058,7 @@ function trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, P) {
     };
     const hump = [0, 0.35, 0.9, 1, 0.55, 0.1], t = [], b = [];
     for (let i = 0; i < 6; i++) {
-        const w = sf + (sh - sf) * i / 5, e = E * Math.max(w, sit * (1 - i / 5)); // long legs lift it standing, and its chest sitting
+        const w = sf + (sh - sf) * i / 5, e = E * Math.max(w, sit * (1 - i / 5) * (E < 0 ? 0.4 : 1)); // long legs lift it standing, and its chest sitting (short ones lower the chest less)
         t.push(at(lie(lieT[i], curlT[i], sideT[i]), upT[i], sitT[i], w, 4 * arch * hump[i] + e));
         b.push(at(lie(lieB[i], curlB[i], sideB[i]), upB[i], sitB[i], w, 2.6 * arch * hump[i] * w + e));
         if (D !== 1) { // a slimmer chest: the belly comes up, standing (lying, it stays on the floor)
@@ -1075,6 +1075,14 @@ function trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, P) {
     }
     const c = { t, b, sf, sh, sit, floor, ring, side,
         shoulder: at(lie([10.6, 11.4], [12, 12], [10.4, 12.6]), [11.2, 8.6], [10.8, 10.4], sf, E * Math.max(sf, sit)), hip: at(lie([22.3, 11.4], [21.6, 11.6], [22.6, 12.6]), [22.6, 8.4], [19.2, 12.6], sh, arch + E * sh + (P.legs.foot === "hare" ? 0 : K * 0.75) * sh * (1 - sit)) }; // a rabbit's hip stays low in its round haunch
+    if (E < 0) { // a low, deep body (a hamster's) is held up whole off its feet, its belly never down through the floor
+        let up = 0;
+        for (let i = 1; i < 5; i++)
+            up = Math.max(up, b[i][1] - (floor - 1.5 * (sf + (sh - sf) * i / 5) * (1 - sit)));
+        for (const p of t.concat(b, [c.shoulder, c.hip]))
+            p[1] -= up;
+        c.held = up; // and its head with it (headAt)
+    }
     if (P !== CAT)
         c.P = P;
     return c;
@@ -1151,12 +1159,12 @@ function footfall(i, w, P) {
     if (g && w.gait > 0.01) {
         const reach = 2 * w.gaitLen * stepL(P) * g.on, t = (((w.phase / (2 * Math.PI) + g.beats[i]) % 1) + 1) % 1, s = (t - g.on) / (1 - g.on);
         x = (t < g.on ? t / g.on - 0.5 : 0.5 - s * s * (3 - 2 * s)) * reach * w.gait;
-        y = t < g.on ? 0 : g.up[i % 2] * Math.sin(Math.PI * s) * w.gait;
+        y = t < g.on ? 0 : g.up[i % 2] * Math.sin(Math.PI * s) * w.gait * Math.min(1, P.legs.len);
     } else if (w.gait > 0.01) {
         const slow = w.gaitLen < 8, on = slow ? 0.62 : 0.4, reach = 2 * w.gaitLen * stepL(P) * on; // a trot's diagonal pairs are down for less than half the beat: all four are off the floor in between
         const t = (((w.phase / (2 * Math.PI) + (slow ? beats.walk : beats.trot)[i]) % 1) + 1) % 1, s = (t - on) / (1 - on);
         x = (t < on ? t / on - 0.5 : 0.5 - s * s * (3 - 2 * s)) * reach * w.gait; // planted, a foot goes back as fast as the cat goes on
-        y = t < on ? 0 : (slow ? 1.7 : 2.8) * Math.sin(Math.PI * s) * w.gait;
+        y = t < on ? 0 : (slow ? 1.7 : 2.8) * Math.sin(Math.PI * s) * w.gait * (P ? Math.min(1, P.legs.len) : 1); // a short leg lifts its foot less
     }
     if (w.stride) {
         const k = w.gallop ? (i % 2 ? -1 : 1) : i === 1 || i === 2 ? 1 : -1;
@@ -1184,8 +1192,8 @@ function legJ(c, i, w, feet, lift) {
     // a rabbit's long hind foot reaches forward under its belly; a plan's gait lifts the body (CafeCat's hop), the feet stay on the floor
     const P = [(hind ? hare ? 21.6 : 23.4 : 10.4) - (far ? 1.7 : 0) + f[0], F - f[1] + gaitLift(c.P, w.phase, w.gait) / (c.P || CAT).size];
     let C = hind ? [P[0] + 1.25 * L - f[0] * 0.16, P[1] - 2.35 * L + f[1] * 0.2] : [P[0] + 0.35 * L - f[0] * 0.1 - f[1] * 0.45, P[1] - 1.5 * L];
-    if (foot === "plant") // heel down: the hock and wrist low behind the toes, the sole along the floor
-        C = hind ? [P[0] + 2.1 - f[0] * 0.1, P[1] - 0.55 + f[1] * 0.35] : [P[0] + 0.75 - f[0] * 0.05 - f[1] * 0.2, P[1] - 0.9];
+    if (foot === "plant") // heel down: the hock and wrist low behind the toes, the sole along the floor; a hind heel lifts as the foot goes back behind it
+        C = hind ? mixP([P[0] + 2.1 - f[0] * 0.1, P[1] - 0.55 + f[1] * 0.35], [P[0] + 0.8, P[1] - 2.1], unit(f[0] / 2.5)) : [P[0] + 0.75 - f[0] * 0.05 - f[1] * 0.2, P[1] - 0.9];
     else if (hare) // a long hind foot, its heel on the floor under the haunch
         C = [P[0] + 3.3 - f[0] * 0.12, P[1] - 0.4 + f[1] * 0.3];
     const up = [A, hind ? knee(A, C, 3.6 * L, 3.5 * L, 1) : knee(A, C, 3 * L, 3.3 * L, -1), C, P];
@@ -1269,6 +1277,11 @@ function raisedJ(c, paw, pawX, pawY, reach) {
 function scratchJ(j, ear, k) {
     const P = mixP(j[3], ear, k), K = mixP(j[1], [j[0][0] - 3.4, j[0][1] - 1.6], k), x = P[0] - K[0], y = P[1] - K[1];
     return [j[0], K, mixP(j[2], [K[0] + x * 0.66 + 0.3, K[1] + y * 0.66 - 0.3], k), P, k * 60];
+}
+
+// a stub tail's pompom: on the rump, tucked into the haunch sitting
+function stubAt(c) {
+    return mixP([c.t[5][0] + 0.6, c.t[5][1] + 1.2], [c.t[5][0] - 0.9, c.t[5][1] - 0.6], c.sit);
 }
 
 // the tail, five bones from its root in the rump: which way each points (degrees, 0 back, 90 down, 180 forward) laid
@@ -1560,7 +1573,7 @@ function asleepFor(marks) {
 }
 function headAt(c) {
     const P = c.P || CAT, up = Math.max(c.sf, c.sit);
-    return [1.3 - 0.4 * c.sf + 1.6 * c.sit + 0.4 * P.head.drop * up, 4.4 + (c.floor - 16) * (1 - c.sf) - 1.3 * c.sf - 4.6 * c.sit - legLift(P) * up + P.head.drop * up];
+    return [1.3 - 0.4 * c.sf + 1.6 * c.sit + 0.4 * P.head.drop * up, 4.4 + (c.floor - 16) * (1 - c.sf) - 1.3 * c.sf - 4.6 * c.sit - legLift(P) * up + P.head.drop * up - (c.held || 0)];
 }
 const skull = "M3 4.1C4.1 3.1 5.3 2.8 6.6 2.8C8 2.8 9.3 3.2 10.1 4.2C11 5.2 11.6 6.6 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1Z";
 // the shade behind and under its cheek, the light on its brow, and the muzzle: whisker pads over the chin

@@ -130,7 +130,7 @@ object CatGeometry {
     private val hump = doubleArrayOf(0.0, 0.35, 0.9, 1.0, 0.55, 0.1)
 
     class Trunk(val t: List<DoubleArray>, val b: List<DoubleArray>, val sf: Double, val sh: Double, val sit: Double, val floor: Double,
-                val ring: Double, val side: Double, val shoulder: DoubleArray, val hip: DoubleArray, val plan: Plan = Plan.CAT)
+                val ring: Double, val side: Double, val shoulder: DoubleArray, val hip: DoubleArray, val plan: Plan = Plan.CAT, val held: Double = 0.0)
 
     // ---- kept between frames: a pose that holds gives the same Trunk, and what is drawn from that Trunk is built
     // once (a walk changes only the legs; the body, its marks and the tail stay as they were). Per thread: home draws
@@ -168,7 +168,7 @@ object CatGeometry {
         val b = ArrayList<DoubleArray>()
         for (i in 0 until 6) {
             val w = sf + (sh - sf) * i / 5.0
-            val e = E * max(w, sit * (1 - i / 5.0)) // long legs lift it standing, and its chest sitting
+            val e = E * max(w, sit * (1 - i / 5.0) * (if (E < 0) 0.4 else 1.0)) // long legs lift it standing, and its chest sitting (short ones lower the chest less)
             t.add(at(lie(lieT[i], curlT[i], sideT[i]), upT[i], sitT[i], w, 4 * arch * hump[i] + e))
             b.add(at(lie(lieB[i], curlB[i], sideB[i]), upB[i], sitB[i], w, 2.6 * arch * hump[i] * w + e))
             if (D != 1.0) b[i] = mixP(t[i], b[i], 1 + (D - 1) * max(w, sit * (1 - i / 5.0))) // a slimmer chest, standing
@@ -179,9 +179,14 @@ object CatGeometry {
                 b[i] = pt(b[i][0], b[i][1] - k * 0.6)
             }
         }
-        return Trunk(t, b, sf, sh, sit, floor, ring, side,
-            at(lie(pt(10.6, 11.4), pt(12.0, 12.0), pt(10.4, 12.6)), pt(11.2, 8.6), pt(10.8, 10.4), sf, E * max(sf, sit)),
-            at(lie(pt(22.3, 11.4), pt(21.6, 11.6), pt(22.6, 12.6)), pt(22.6, 8.4), pt(19.2, 12.6), sh, arch + E * sh + (if (plan.foot == "hare") 0.0 else K * 0.75) * sh * (1 - sit)), plan) // a rabbit's hip stays low in its round haunch
+        val shoulder = at(lie(pt(10.6, 11.4), pt(12.0, 12.0), pt(10.4, 12.6)), pt(11.2, 8.6), pt(10.8, 10.4), sf, E * max(sf, sit))
+        val hip = at(lie(pt(22.3, 11.4), pt(21.6, 11.6), pt(22.6, 12.6)), pt(22.6, 8.4), pt(19.2, 12.6), sh, arch + E * sh + (if (plan.foot == "hare") 0.0 else K * 0.75) * sh * (1 - sit)) // a rabbit's hip stays low in its round haunch
+        var held = 0.0
+        if (E < 0) { // a low, deep body (a hamster's) is held up whole off its feet, its belly never down through the floor
+            for (i in 1 until 5) held = max(held, b[i][1] - (floor - 1.5 * (sf + (sh - sf) * i / 5.0) * (1 - sit)))
+            for (p in t + b + listOf(shoulder, hip)) p[1] -= held
+        }
+        return Trunk(t, b, sf, sh, sit, floor, ring, side, shoulder, hip, plan, held)
     }
     private val humpAt = doubleArrayOf(0.35, 1.0, 0.75, 0.25, 0.0, 0.0)
     private val backAt = doubleArrayOf(0.0, 0.15, 0.45, 0.8, 1.0, 0.8)
@@ -290,7 +295,7 @@ object CatGeometry {
             val t = (((w.phase / (2 * PI) + g.beats[i]) % 1) + 1) % 1
             val s = (t - g.on) / (1 - g.on)
             x = (if (t < g.on) t / g.on - 0.5 else 0.5 - s * s * (3 - 2 * s)) * reach * w.gait
-            y = if (t < g.on) 0.0 else g.up[i % 2] * sin(PI * s) * w.gait
+            y = if (t < g.on) 0.0 else g.up[i % 2] * sin(PI * s) * w.gait * min(1.0, p.legLen)
         } else if (w.gait > 0.01) {
             val slow = w.gaitLen < 8
             val on = if (slow) 0.62 else 0.4
@@ -298,7 +303,7 @@ object CatGeometry {
             val t = (((w.phase / (2 * PI) + (if (slow) walkBeats else trotBeats)[i]) % 1) + 1) % 1
             val s = (t - on) / (1 - on)
             x = (if (t < on) t / on - 0.5 else 0.5 - s * s * (3 - 2 * s)) * reach * w.gait
-            y = if (t < on) 0.0 else (if (slow) 1.7 else 2.8) * sin(PI * s) * w.gait
+            y = if (t < on) 0.0 else (if (slow) 1.7 else 2.8) * sin(PI * s) * w.gait * min(1.0, p.legLen) // a short leg lifts its foot less
         }
         if (w.stride != 0.0 && !w.stride.isNaN()) {
             val k = if (w.gallop) (if (i % 2 != 0) -1 else 1) else if (i == 1 || i == 2) 1 else -1
@@ -322,7 +327,7 @@ object CatGeometry {
         val foot = c.plan.foot; val hare = foot == "hare" && hind
         // a rabbit's long hind foot reaches forward under its belly; a plan's gait lifts the body (CatView's hop), the feet stay on the floor
         val P = pt((if (hind) (if (hare) 21.6 else 23.4) else 10.4) - (if (far) 1.7 else 0.0) + f[0], F - f[1] + gaitLift(c.plan, w.phase, w.gait) / c.plan.size)
-        val C = if (foot == "plant") (if (hind) pt(P[0] + 2.1 - f[0] * 0.1, P[1] - 0.55 + f[1] * 0.35) else pt(P[0] + 0.75 - f[0] * 0.05 - f[1] * 0.2, P[1] - 0.9)) // heel down
+        val C = if (foot == "plant") (if (hind) mixP(pt(P[0] + 2.1 - f[0] * 0.1, P[1] - 0.55 + f[1] * 0.35), pt(P[0] + 0.8, P[1] - 2.1), unit(f[0] / 2.5)) else pt(P[0] + 0.75 - f[0] * 0.05 - f[1] * 0.2, P[1] - 0.9)) // heel down; a hind heel lifts as the foot goes back behind it
             else if (hare) pt(P[0] + 3.3 - f[0] * 0.12, P[1] - 0.4 + f[1] * 0.3) // a long hind foot, its heel on the floor under the haunch
             else if (hind) pt(P[0] + 1.25 * L - f[0] * 0.16, P[1] - 2.35 * L + f[1] * 0.2) else pt(P[0] + 0.35 * L - f[0] * 0.1 - f[1] * 0.45, P[1] - 1.5 * L)
         val up = listOf(A, if (hind) knee(A, C, 3.6 * L, 3.5 * L, 1.0) else knee(A, C, 3.0 * L, 3.3 * L, -1.0), C, P)
@@ -765,8 +770,10 @@ object CatGeometry {
     // ---- the head: 13 x 13 of its own pixels, worn at the plan's headK ----
     fun headAt(c: Trunk): DoubleArray {
         val up = max(c.sf, c.sit)
-        return pt(1.3 - 0.4 * c.sf + 1.6 * c.sit + 0.4 * c.plan.drop * up, 4.4 + (c.floor - 16) * (1 - c.sf) - 1.3 * c.sf - 4.6 * c.sit - legLift(c.plan) * up + c.plan.drop * up)
+        return pt(1.3 - 0.4 * c.sf + 1.6 * c.sit + 0.4 * c.plan.drop * up, 4.4 + (c.floor - 16) * (1 - c.sf) - 1.3 * c.sf - 4.6 * c.sit - legLift(c.plan) * up + c.plan.drop * up - c.held)
     }
+    // a stub tail's pompom: on the rump, tucked into the haunch sitting
+    fun stubAt(c: Trunk): DoubleArray = mixP(pt(c.t[5][0] + 0.6, c.t[5][1] + 1.2), pt(c.t[5][0] - 0.9, c.t[5][1] - 0.6), c.sit)
     const val skull = "M3 4.1C4.1 3.1 5.3 2.8 6.6 2.8C8 2.8 9.3 3.2 10.1 4.2C11 5.2 11.6 6.6 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C4 11.9 3 11.3 2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1Z"
     const val cheek = "M10.6 4.8C11.2 5.7 11.6 6.8 11.5 8C11.4 9 10.9 9.7 10.2 10.2C9.7 10.7 9 10.9 8.3 11.1C7.4 11.7 6.4 12 5.3 11.95C7.5 11.5 9.2 10.6 9.9 9.1C10.6 7.7 10.8 6.3 10.6 4.8Z"
     const val brow = "M3.6 3.9C4.6 3.2 5.6 3 6.6 3C7.6 3 8.6 3.2 9.4 3.8C8.4 3.7 7.5 3.8 6.5 3.9C5.5 3.9 4.5 3.8 3.6 3.9Z"
