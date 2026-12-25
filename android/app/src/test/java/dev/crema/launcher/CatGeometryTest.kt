@@ -156,7 +156,8 @@ class CatGeometryTest {
             for (k in 0 until es.length()) { val st = es.getJSONObject(k).getString("st"); val js = es.getJSONObject(k).getJSONObject("out")
                 val kt = CatGeometry.planEyes(CatGeometry.eyeLayers(st, 0.4, 0.0), plan)
                 for ((key, v) in listOf("line" to kt.line, "iris" to kt.iris, "pupil" to kt.pupil, "shine" to kt.shine)) same(js.getString(key), v, "$id eyes $st $key", body)
-                if (plan.eyes == 1) { val xs = listOf(kt.line, kt.iris, kt.pupil, kt.shine).filter { it != CatGeometry.NONE }.flatMap { d -> d.split(Regex("(?=M)")).filter { it.isNotEmpty() }.map { Regex("^M\\s*(-?[\\d.]+)").find(it)!!.groupValues[1].toDouble() } }
+                if (plan.eyes == 1) { val one = CatGeometry.planEyes(CatGeometry.eyeLayers(st, 0.4, 0.0), plan.copy(eyeK = 1.0, eye = "", eyeX = 0.0, eyeY = 0.0, eyeGap = 0.0)) // before the eye is set on the cheek, as the node test
+                    val xs = listOf(one.line, one.iris, one.pupil, one.shine).filter { it != CatGeometry.NONE }.flatMap { d -> d.split(Regex("(?=M)")).filter { it.isNotEmpty() }.map { Regex("^M\\s*(-?[\\d.]+)").find(it)!!.groupValues[1].toDouble() } }
                     assertTrue("$id $st: an eye", xs.isNotEmpty()); assertTrue("$id $st: the near eye only", xs.all { it < 6.2 }) } }
             val pouch = f.getJSONObject("pouch") // cheek pouches swell the skull, its edge and the shade under the cheek
             same(pouch.getString("skull"), CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.skullOf(plan), plan.pouch), m), "$id pouch skull", body)
