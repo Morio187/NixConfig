@@ -21,7 +21,7 @@ Shape {
     readonly property color coat: cat.lk.sleeves ? sleeve : skin
     // a dark leg on a pale coat (a panda's, a fox's stockings) has its own dark edge, not the coat's pale shade round it
     readonly property bool toes: !/hoof|talon/.test(cat.plan.legs.foot) // a hoof or a bird's foot has no toe lines
-    readonly property color rimC: sleeve.hslLightness < 0.3 && !Qt.colorEqual(sleeve, skin) ? Qt.darker(sleeve, 1.35) : cat.shade
+    readonly property color rimC: sleeve.hslLightness < 0.3 && !Qt.colorEqual(sleeve, skin) ? Qt.darker(sleeve, 1.35) : cat.edge.a > 0 ? cat.edge : cat.shade
 
     anchors.fill: parent
     preferredRendererType: Shape.CurveRenderer

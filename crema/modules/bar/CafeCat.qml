@@ -48,6 +48,8 @@ Item {
     readonly property color inner: lk.inner
     readonly property color dark: lk.dark
     readonly property color light: silhouette ? fur : Qt.tint(fur, "#38fff6ec") // the lit top of its back
+    // a pale coat is edged a little darker round the trunk, the skull, the legs and the tail, so it reads on the light ground as on the dark
+    readonly property color edge: !silhouette && fur.hslLightness > 0.78 ? Qt.darker(shade, 1.4) : "transparent"
     // the skin's own colours, with its fur and shade following the rainbow's
     function tint(c: string): color {
         return c === lk.fur ? fur : c === lk.shade ? shade : c;
@@ -927,10 +929,10 @@ Item {
                 visible: root.tailKind === "stub"
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
-                    strokeWidth: -1
-                    strokeColor: "transparent"
                     fillColor: root.tint(root.lk.tail.c)
-                    PathSvg { path: M.ell(root.trunk.t[5][0] + 0.6, root.trunk.t[5][1] + 1.2, 0.6 + root.lk.tail.w * 0.45, 0.6 + root.lk.tail.w * 0.45) }
+                    strokeColor: root.edge
+                    strokeWidth: root.edge.a > 0 ? 0.3 : -1
+                    PathSvg { path: M.ell(M.stubAt(root.trunk)[0], M.stubAt(root.trunk)[1], 0.6 + root.lk.tail.w * 0.45, 0.6 + root.lk.tail.w * 0.45) }
                 }
             }
 
@@ -963,7 +965,8 @@ Item {
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
-                        strokeWidth: -1
+                        strokeWidth: root.edge.a > 0 ? 0.35 : -1
+                        strokeColor: root.edge
                         fillColor: root.fur
                         fillRule: ShapePath.WindingFill
                         PathSvg { path: M.trunkD(root.trunk, root.onHead(10.2, 5.6), root.onHead(6.2, 10.6)) }
@@ -1044,6 +1047,11 @@ Item {
                 Repeater {
                     model: root.lk.marks.behind
                     CatMark {}
+                }
+                Layers { // a pale coat's edge round the skull, the skull over its inner half
+                    anchors.fill: parent
+                    visible: root.edge.a > 0
+                    l: [{ s: root.edge, w: 0.6, d: M.snoutD(M.skull, root.plan.head.muzzle) }]
                 }
                 Layers {
                     anchors.fill: parent
