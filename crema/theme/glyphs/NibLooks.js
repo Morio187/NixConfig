@@ -33,8 +33,8 @@ function set(props) {
     return { rule: rule, drawings: d };
 }
 var sets = {
-    bubble: set(["prop_cauldron", "prop_snake", "prop_flask", "prop_coin"]),
-    leaf: set(["prop_sword", "prop_shield2", "prop_heart", "prop_rupee", "prop_chest"]),
-    rope: set(["prop_compass", "prop_cutlass", "prop_rum", "prop_coin", "prop_chest"]),
-    lace: set(["prop_cello", "prop_typewriter", "prop_candle", "prop_coin", "prop_candelabra"])
+    bubble: set(["prop_cauldron", "prop_snake", "prop_flask", "prop_coin", "prop_phial", "prop_spellbook", "prop_mortar"]),
+    leaf: set(["prop_sword", "prop_shield2", "prop_heart", "prop_rupee", "prop_chest", "prop_claypot", "prop_boomerang"]),
+    rope: set(["prop_compass", "prop_cutlass", "prop_rum", "prop_coin", "prop_chest", "prop_anchor", "prop_spyglass"]),
+    lace: set(["prop_cello", "prop_typewriter", "prop_candle", "prop_coin", "prop_candelabra", "prop_quill", "prop_letter"])
 };
