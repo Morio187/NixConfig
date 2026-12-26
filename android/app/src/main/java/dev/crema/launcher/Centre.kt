@@ -488,7 +488,9 @@ fun LiveCup(look: Look, p: Palette, open: () -> Unit) {
     val ctx = LocalContext.current
     val brew = Brew.of(ctx)
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(brew.end) { while (brew.running()) { now = System.currentTimeMillis(); delay(1000) }; now = System.currentTimeMillis() }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    // ticks only while home is on screen: back on it, it reads the time at once
+    LaunchedEffect(brew.end) { owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { while (brew.running()) { now = System.currentTimeMillis(); delay(1000) }; now = System.currentTimeMillis() } }
     if (!brew.running(now)) return
     val text = "Brewing · ${clock(brew.left(now))}"
     Row(Modifier.padding(top = 8.dp).testTag("live-cup").clip(RoundedCornerShape(50)).background(p.glass).clickable(onClick = open).padding(horizontal = 14.dp, vertical = 8.dp),
