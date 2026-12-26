@@ -181,7 +181,7 @@ fun TinsTab(look: Look, p: Palette, c: TinCounter, view: ClubView, r: Dp, done: 
     }
     val beans = s.getLong("beans")
     val tins = remember(s) { s.getJSONArray("tins").let { a -> List(a.length()) { a.getJSONObject(it) } } }
-    LazyColumn(Modifier.fillMaxSize().testTag("club-tins"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("club-tins"), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.Bottom) {
                 Text(grouped(beans), color = p.ink, fontFamily = look.world.display, fontSize = 28.sp, modifier = Modifier.testTag("tins-beans"))

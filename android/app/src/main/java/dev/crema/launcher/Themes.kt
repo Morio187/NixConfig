@@ -39,7 +39,7 @@ internal fun ThemesTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp
     val beans = s.getLong("beans")
     val all = remember(s) { s.getJSONArray("looks").let { a -> List(a.length()) { a.getJSONObject(it) } } }
     val card = Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(14.dp)
-    LazyColumn(Modifier.fillMaxSize().testTag("club-themes"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("club-themes"), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { Text(Words.of("%1\$s beans · %2\$d of %3\$d owned").format(grouped(beans), s.getInt("have"), s.getInt("total")), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 6.dp)) }
         if (c.failed) item { Note(Words.of("That didn't go through, and nothing was spent. Try again in a moment."), look, p) }
         items(all, key = { it.getString("id") }) { t ->

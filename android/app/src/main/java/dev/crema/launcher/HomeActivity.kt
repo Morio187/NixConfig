@@ -1434,7 +1434,7 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
     var query by remember { mutableStateOf("") }
     val found = looks.filter { l -> query.isBlank() || listOf(l.name, l.about).any { it.contains(query.trim(), ignoreCase = true) } }
     val p = current.palette(dark)
-    LazyColumn(Modifier.fillMaxSize().testTag("looks").background(Veil.of(p)).safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("looks").background(Veil.of(p)).pageInsets().padding(start = 16.dp, top = 16.dp, end = 16.dp), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item(key = "find") {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BasicTextField(query, { query = it }, Modifier.weight(1f).testTag("look-search").semantics { contentDescription = "Search looks" }, singleLine = true,

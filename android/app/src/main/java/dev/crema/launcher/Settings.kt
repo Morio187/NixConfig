@@ -21,7 +21,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Switch
@@ -387,7 +397,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
     var pairArmed by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(pairArmed) { if (pairArmed) { kotlinx.coroutines.delay(3000); pairArmed = false } }
     val pair: () -> Unit = { if (!dirty || pairArmed) { pairArmed = false; onPair() } else pairArmed = true }
-    LazyColumn(state = if (showHidden || showPages || showScreenTime || showUninstall || showSync) pageList else mainList, modifier = Modifier.fillMaxSize().testTag("settings").background(p.surface).safeDrawingPadding().padding(16.dp)) {
+    LazyColumn(state = if (showHidden || showPages || showScreenTime || showUninstall || showSync) pageList else mainList, contentPadding = pageEnd(), modifier = Modifier.fillMaxSize().testTag("settings").background(p.surface).pageInsets().padding(start = 16.dp, top = 16.dp, end = 16.dp)) {
         if (showHidden) {
             val apps = all.filter { it.componentName.packageName != ctx.packageName } // crema can't hide itself
             item { row("‹  Home settings", onClick = { hiddenList = false }) }
@@ -728,3 +738,8 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
 // every switch in crema wears the look, never Material's purple
 @Composable
 internal fun switchColors(p: Palette) = SwitchDefaults.colors(checkedThumbColor = p.accentInk, checkedTrackColor = p.accent, uncheckedThumbColor = p.inkSoft, uncheckedTrackColor = p.sunken, uncheckedBorderColor = p.inkFaint)
+
+// a full page's list: its ground runs on under the gesture bar to the screen's edge, and the list's end scrolls 16 dp clear
+// of the bar (the bar's inset is the list's content padding, not the page's). The keyboard still lifts the list, as before
+fun Modifier.pageInsets() = windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).imePadding()
+@Composable fun pageEnd() = PaddingValues(bottom = WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Bottom).asPaddingValues().calculateBottomPadding() + 16.dp)

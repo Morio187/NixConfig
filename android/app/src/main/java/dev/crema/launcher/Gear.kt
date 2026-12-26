@@ -73,7 +73,7 @@ internal fun GearTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
                     modifier = Modifier.clip(CircleShape).background(if (on) p.accent else p.raised).selectable(on, role = Role.Tab) { only = id }.padding(horizontal = 12.dp, vertical = 7.dp).testTag("slot-$id"))
             }
         }
-        LazyVerticalGrid(GridCells.Fixed(2), Modifier.fillMaxSize().testTag("club-gear"), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyVerticalGrid(GridCells.Fixed(2), Modifier.fillMaxSize().testTag("club-gear"), contentPadding = pageEnd(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item(span = { GridItemSpan(2) }) {
                 Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("${some(beans, "bean")} to spend · ${g.getInt("have")} of ${g.getInt("total")} owned", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)

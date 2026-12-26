@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -199,7 +198,7 @@ fun CleanUpPage(look: Look, dark: Boolean, close: () -> Unit) {
         }
     }
 
-    LazyColumn(Modifier.fillMaxSize().testTag("clean-up").background(p.surface).safeDrawingPadding().padding(16.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("clean-up").background(p.surface).pageInsets().padding(start = 16.dp, top = 16.dp, end = 16.dp), contentPadding = pageEnd()) {
         item { row("‹  Back", tag = "clean-back", onClick = close) }
         item { Spacer(Modifier.height(16.dp)); title("Clean up") }
         // the space, large, as the laptop's Grounds weighs the store

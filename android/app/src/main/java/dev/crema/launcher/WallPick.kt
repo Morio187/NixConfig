@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -93,7 +92,7 @@ fun WallSheet(look: Look, dark: Boolean, close: () -> Unit) {
             Text(sub, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
             below()
         }
-    LazyColumn(Modifier.fillMaxSize().testTag("wallpaper").background(Veil.of(p)).safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("wallpaper").background(Veil.of(p)).pageInsets().padding(start = 16.dp, top = 16.dp, end = 16.dp), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { Text("Wallpaper", color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(start = 6.dp, bottom = 8.dp)) }
         item { row("Choose a photo", note.takeIf { !onlyLock } ?: "For home, the lock screen or both", "wall-photo", onClick = { choose(false) }) }
         item { row("Lock screen photo", note.takeIf { onlyLock } ?: "Only the lock screen: home keeps its wallpaper", "wall-lock", onClick = { choose(true) }) }

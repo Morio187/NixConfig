@@ -114,7 +114,7 @@ fun ClubSheet(look: Look, p: Palette, view: ClubView, wearLook: (String) -> Unit
     val telling = if (tins.drawn == null && held == null && !typing) news else emptyList() // not over an open tin, a skin's card or the field being typed in
     LaunchedEffect(telling) { if (telling.isNotEmpty()) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); Sounds.play(ctx, "quest"); kotlinx.coroutines.delay(5000); news = emptyList() } }
     Box(Modifier.fillMaxSize().testTag("club").background(p.surface)) {
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp)) {
+    Column(Modifier.fillMaxSize().pageInsets().padding(horizontal = 16.dp)) {
         Text("Café club", color = p.ink, fontFamily = look.world.display, fontSize = 28.sp, modifier = Modifier.padding(start = 6.dp, top = 16.dp, bottom = 12.dp))
         // the tabs, as the drawer's: one pill, the picked one filled
         // ten tabs do not fit one line at a readable size: the row scrolls, and fades out at an end where more tabs are
@@ -186,7 +186,7 @@ private fun Profile(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, d
     val o = v.o
     val card = Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(16.dp)
     LaunchedEffect(v, CatJs.lost.intValue) { c.readStock() } // an order needs its turn
-    LazyColumn(Modifier.fillMaxSize().imePadding().testTag("club-profile"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize().imePadding().testTag("club-profile"), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Column(card) {
                 Row(verticalAlignment = Alignment.Bottom) {
@@ -252,7 +252,7 @@ private fun Collection(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp
                 }
             }
         }
-        LazyVerticalGrid(GridCells.Fixed(3), Modifier.fillMaxSize().testTag("club-collection"), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyVerticalGrid(GridCells.Fixed(3), Modifier.fillMaxSize().testTag("club-collection"), contentPadding = pageEnd(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item(span = { GridItemSpan(3) }) {
                 Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(if (find) "${some(shown.size.toLong(), "skin")} still to find · tap one to wish for it, ${wish.size} of ${c.trade?.optInt("wishes") ?: 3} wished"
@@ -305,7 +305,7 @@ private fun Quests(look: Look, p: Palette, v: ClubView, r: androidx.compose.ui.u
             if (!ok) Bar(p, (q.getDouble("at") / q.getDouble("n").coerceAtLeast(1.0)).toFloat())
         }
     }
-    LazyColumn(Modifier.fillMaxSize().testTag("club-quests"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("club-quests"), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { note("Done at the desk: one order a day, three quests a week.") }
         item { if (order != null) card(order, "Today's order · " + order.getString("name")) else note("Today's order comes when the laptop is next on.") }
         item { note(if (quests.isEmpty()) "This week's quests come when the laptop is next on." else if (left == 1) "New quests tomorrow" else "New quests in $left days") }
@@ -319,7 +319,7 @@ private fun Achievements(look: Look, p: Palette, v: ClubView, r: androidx.compos
     // the nearest first: what is under way by how far along, then what is done
     val list = remember(v) { v.ach.sortedWith(compareBy<JSONObject> { it.getBoolean("done") }.thenByDescending { it.getDouble("at") / it.getDouble("n").coerceAtLeast(1.0) }) }
     val done = v.ach.count { it.getBoolean("done") }
-    LazyColumn(Modifier.fillMaxSize().testTag("club-achievements"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("club-achievements"), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { Text("$done of ${v.ach.size} earned", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)) }
         items(list, key = { it.getString("id") }) { a ->
             val ok = a.getBoolean("done")

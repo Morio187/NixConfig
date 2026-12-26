@@ -78,7 +78,7 @@ internal fun RoomTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
     val beans = s.getLong("beans")
     fun order(fn: String, kind: String = "") { if (c.free(kind)) { Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); c.order(fn, kind, 1, done) } }
     val card = Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(14.dp)
-    LazyColumn(Modifier.fillMaxSize().testTag("club-room"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("club-room"), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (c.failed) item { Note("That didn't go through, and nothing was changed. Try again in a moment.", look, p) }
         item {
             val wait = ceil((s.getLong("fishAt") + 3600000 - now) / 60000.0).toInt().coerceIn(0, 60)

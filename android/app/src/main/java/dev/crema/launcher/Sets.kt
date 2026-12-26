@@ -58,7 +58,7 @@ internal fun SetsTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
                     modifier = Modifier.clip(CircleShape).background(if (on) p.accent else p.raised).selectable(on, role = Role.Tab) { only = id }.padding(horizontal = 12.dp, vertical = 7.dp).testTag("sets-$id"))
             }
         }
-        LazyColumn(Modifier.fillMaxSize().testTag("club-sets"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(Modifier.fillMaxSize().testTag("club-sets"), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (shown.isEmpty()) item { Text(if (only == "done") "No set is complete yet." else "Every set is complete.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(6.dp)) }
             items(shown, key = { it.getString("id") }) { i ->
                 val id = i.getString("id")
@@ -100,7 +100,7 @@ internal fun PostTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp) 
                     modifier = Modifier.clip(CircleShape).background(if (on) p.accent else p.raised).selectable(on, role = Role.Tab) { only = id }.padding(horizontal = 12.dp, vertical = 7.dp).testTag("post-$id"))
             }
         }
-        LazyColumn(Modifier.fillMaxSize().testTag("club-post"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(Modifier.fillMaxSize().testTag("club-post"), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (only == "letters") {
                 if (letters.isEmpty()) item { Text("No post yet. Say hello to the bird with the envelope when it comes along the laptop's bar.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(6.dp)) }
                 items(letters, key = { "letter-${it.getInt("i")}" }) { l ->

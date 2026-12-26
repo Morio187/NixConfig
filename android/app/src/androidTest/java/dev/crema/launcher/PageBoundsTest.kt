@@ -60,6 +60,7 @@ class PageBoundsTest {
     }
     @After fun stop() { scenario.close(); doc.delete(); Widgets.save(ctx, emptyList()) }
 
+    private val scrollsDown = SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange)
     private fun node(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true)
     private fun there(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
 
@@ -100,11 +101,13 @@ class PageBoundsTest {
             val widest = node(tag).fetchSemanticsNode().children.map { it.boundsInWindow }.filter { it.width > 0f }.maxBy { it.width }
             assertEquals("$tag centred (left ${widest.left}, right margin ${w - widest.right})", widest.left, w - widest.right, two)
         }
+        // a list runs on under the gesture bar: its rows there scroll clear of it (reach checks the end), so only the bottom is theirs
+        val listed = rule.onAllNodes(hasClickAction() and hasAnyAncestor(hasTestTag(tag)) and hasAnyAncestor(scrollsDown), true).fetchSemanticsNodes().map { it.id }.toSet()
         for (n in rule.onAllNodes(hasClickAction() and hasAnyAncestor(hasTestTag(tag)), true).fetchSemanticsNodes()) {
             val b = n.boundsInWindow
             if (b.width <= 0f || b.height <= 0f) continue // scrolled out of sight
             assertTrue("$tag: a tappable node at $b is under the bars ($safe, ${w}x$h)",
-                b.left >= safe.left - one && b.top >= safe.top - one && b.right <= w - safe.right + one && b.bottom <= h - safe.bottom + one)
+                b.left >= safe.left - one && b.top >= safe.top - one && b.right <= w - safe.right + one && (n.id in listed || b.bottom <= h - safe.bottom + one))
         }
     }
 
