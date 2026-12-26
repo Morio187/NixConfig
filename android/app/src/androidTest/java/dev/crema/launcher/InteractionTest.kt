@@ -737,6 +737,17 @@ class InteractionTest {
         closePlace()
     }
 
+    // the system short of memory: home lets the sandbox's process go, the cat stays where it was and wakes again on a new one
+    @Test fun aMemoryTrimLetsTheSandboxGoAndTheCatStays() {
+        homeMenu("The cat's place"); placeCat()
+        val lost = CatJs.lost.intValue
+        scenario.onActivity { it.onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) }
+        assertTrue("the sandbox went", CatJs.lost.intValue > lost)
+        node("cat-place").assertExists()
+        placeCat(awake = true, ms = 10_000) // the cat on screen opens a new one
+        closePlace()
+    }
+
     // a call that never answers (the likely cause of the Pixel's still cat): after the limit the cat sleeps, then wakes
     @Test fun aStuckSandboxCallLetsTheCatWakeAgain() {
         homeMenu("The cat's place"); placeCat()

@@ -73,6 +73,10 @@ class CatJs private constructor(private val sandbox: JavaScriptSandbox, private 
         // tests: the sandbox gone under live callers, as when the system reclaims its process
         internal fun kill() { shared?.iso?.close() }
 
+        // home hidden a while, or the system short of memory: the sandbox's process goes. The cats keep their last pose
+        // and open a new one when they show again
+        fun release() { shared?.let { drop(it, pauseFirst = false) } }
+
         private fun drop(js: CatJs, pauseFirst: Boolean) {
             if (shared !== js) return
             shared = null
