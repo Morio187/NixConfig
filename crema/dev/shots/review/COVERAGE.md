@@ -188,7 +188,7 @@ anything that is not one of the world's own drawings).
 | papercompany | prop_stapler | prop_clip | prop_officemug | prop_phone | prop_cabinet | prop_paper | prop_beet |
 | dreamhouse | prop_heel | prop_car | prop_perfume | prop_lipstick | prop_purse | prop_bow | prop_heart |
 | pride | prop_baobab | prop_tree | prop_waterpot | prop_drum | prop_tuft | prop_sunrise | prop_paw |
-| spaceranger | prop_rocket | prop_laser | prop_fueltank | prop_jetpack | prop_ufo | prop_star5 | prop_battery |
+| spaceranger | prop_rocket | prop_laser | prop_fueltank | prop_raygun | prop_ufo | prop_star5 | prop_battery |
 | balloonhouse | prop_balloonhouse | prop_cane | prop_balloon | prop_scrapbook | prop_mailbox | prop_cloud | prop_badge |
 | littlechef | prop_toque | prop_knife | prop_pot | prop_ladle | prop_mill | prop_cheese | prop_wheel |
 

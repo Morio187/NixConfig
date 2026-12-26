@@ -40,6 +40,7 @@ Item {
         name: root.active ? root.glyph : "add"
         cell: root.cell
         color: root.empty
+        gilt: Qt.lighter(root.empty, Theme.dark ? 1.4 : 1.2) // a glint where the cup is empty must not read as fill
         opacity: root.level >= 1 ? 0 : 1
         visible: root.paint.length === 0
     }
@@ -73,6 +74,7 @@ Item {
             name: root.active ? root.glyph : "add"
             cell: root.cell
             color: root.level >= 1 ? root.color : root.fill
+            gilt: root.level >= 1 ? undefined : root.fill
         }
     }
 }

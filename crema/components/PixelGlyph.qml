@@ -17,6 +17,7 @@ Item {
     property real cell: 2
     property color color: Theme.c.ink
     property bool solid: false
+    property var gilt // a nib drawing's lit part in this colour instead of its rule's (WorldGlyph)
 
     readonly property var shape: set === "paint" ? Glyphs.layer(name) : Glyphs.shape(set, name)
     readonly property bool painted: set === "paint"
@@ -59,6 +60,7 @@ Item {
             size: root.cell * Glyphs.box
             color: root.color
             solid: root.solid
+            gilt: root.gilt
         }
     }
     Loader {
