@@ -453,7 +453,7 @@ const props = {
     wilds: { emblem: "prop_sword", tool: "prop_shield2", battery: "prop_heart", money: ["rupee", "rupees", "prop_rupee"], pip: ["prop_claypot"], counter: "prop_boomerang", tray: "prop_chest", rail: "scroll" },
     bathhouse: { emblem: "prop_token", tool: "prop_train", battery: "prop_token", money: ["gold nugget", "gold nuggets", "prop_nugget"], pip: ["prop_token"], counter: "prop_train", tray: "prop_nugget", rail: "scroll" },
     forestspirit: { emblem: "prop_umbrella", tool: "prop_busstop", battery: "prop_corn", money: ["acorn", "acorns", "prop_acorn"], pip: ["prop_acorn"], counter: "prop_busstop", tray: "prop_umbrella", rail: "tag" },
-    islandlife: { emblem: "prop_bellbag", tool: "prop_shovel", battery: "prop_bellbag", money: ["bell", "bells", "prop_bellbag"], pip: ["prop_bellbag"], counter: "prop_shovel", tray: "prop_shell", rail: "plank" },
+    islandlife: { emblem: "prop_peach", tool: "prop_shovel", battery: "prop_wateringcan", money: ["bell", "bells", "prop_bellbag"], pip: ["prop_tulip"], counter: "prop_net", tray: "prop_shell", rail: "plank" },
     valleyfarm: { emblem: "prop_parsnip", tool: "prop_can", battery: "prop_pail", money: ["gold", "gold", "prop_coin"], pip: ["prop_sprout"], counter: "prop_barn", tray: "prop_corn", rail: "plank" },
     islandpark: { emblem: "prop_amber", tool: "prop_footprint", battery: "prop_glass", money: ["amber", "amber", "prop_amber"], pip: ["prop_amber"], counter: "prop_footprint", tray: "prop_car", rail: "polaroid" },
     cursedrum: { emblem: "prop_compass", tool: "prop_cutlass", battery: "prop_rum", money: ["doubloon", "doubloons", "prop_coin"], pip: ["prop_anchor"], counter: "prop_spyglass", tray: "prop_chest", rail: "scroll" },

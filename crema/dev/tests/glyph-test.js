@@ -13,7 +13,8 @@ const Sk = new Function(strip(path.join(dir, "Skeleton.js")) + "; return { skele
 const HL = new Function("House", strip(path.join(dir, "HouseLooks.js")) + "; return { rule, sets };")(H);
 const PL = new Function("Pixel", strip(path.join(dir, "PixelLooks.js")) + "; return { rule, sets, marks, gauges };")({ ...Pixel, ...new Function(strip(path.join(dir, "Pixel.js")) + "; return { bits, runs };")() });
 const NL = new Function("Nib", "P", strip(path.join(dir, "NibLooks.js")) + "; return { sets };")(Nib, { drawings: P });
-const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "House", "HouseLooks", "PixelLooks", "NibLooks", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf };")({ drawings: P }, Nib, Circuit, Pixel, Console, H, HL, PL, NL, Sk);
+const IL = new Function("House", "P", strip(path.join(dir, "IslandLooks.js")) + "; return { sets };")(H, { drawings: P });
+const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "House", "HouseLooks", "PixelLooks", "NibLooks", "IslandLooks", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf };")({ drawings: P }, Nib, Circuit, Pixel, Console, H, HL, PL, NL, IL, Sk);
 const T = new Function(strip(path.join(root, "theme/Themes.js")) + "; return { worlds, props, worldOf };")();
 const sets = { nib: Nib, circuit: Circuit, handheld: Pixel, console: Console }; // the looks with a set of their own
 
@@ -34,7 +35,7 @@ for (const [id, p] of Object.entries(T.props)) {
     const set = T.worldOf(id).glyphs;
     for (const v of Object.values(p))
         for (const x of [].concat(v)) if (/^(prop|app)_/.test(x)) {
-            const S = sets[set] || HL.sets[set] || PL.sets[set] || NL.sets[set];
+            const S = sets[set] || HL.sets[set] || PL.sets[set] || NL.sets[set] || IL.sets[set];
             if (S) a.ok(S.drawings[x], `${id}: ${x} is not drawn in its own set ${set}`);
             else named.add(x);
         }
@@ -203,6 +204,24 @@ for (const [set, S] of Object.entries(NL.sets)) {
         if (T.worldOf(id).glyphs !== set) continue;
         const slots = [...SLOTS.map(k => [k, p[k] ?? { cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" }[k]]), ["money", p.money[2]], ...p.pip.map(g => ["pip", g])];
         for (const [k, g] of slots) a.ok(g && S.drawings[g], `${id}.${k}: ${g} not in ${set}`);
+    }
+}
+// the island family (IslandLooks.js): the house's marks, unchanged; its props the Props.js drawings, in the house pen
+// where drawn in the ink and in their own colours where painted, every slot a drawing of its own
+for (const [set, S] of Object.entries(IL.sets)) {
+    a.strictEqual(S.rule.engine, "house", `${set}: the house pen`);
+    for (const n of ["wifi", "settings", "pets", "calendar_month", "bluetooth"]) for (const z of [16, 24])
+        a.deepStrictEqual(G.at(set, n, z), G.at("sprinkle", n, z), `${set} ${n}: the house's mark`);
+    for (const [n, d] of Object.entries(S.drawings)) {
+        a.ok(P[n] && pathOk(d.d) && pathOk(d.level) && d.paint === true, `${set} ${n}: the Props.js drawing, in the house pen`);
+        a.ok(G.paintLayers(n, set).length >= 2 && G.paintLayers(n, set) === G.paintLayers(n), `${set} ${n}: its own colours`);
+    }
+    for (const [id, p] of Object.entries(T.props)) {
+        if (T.worldOf(id).glyphs !== set) continue;
+        const slots = [...SLOTS.map(k => [k, p[k] ?? { cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" }[k]]), ["money", p.money[2]], ...p.pip.map(g => ["pip", g])];
+        for (const [k, g] of slots) a.ok(g && S.drawings[g], `${id}.${k}: ${g} not in ${set}`);
+        const own = slots.filter(([k]) => !["cpu", "memory", "temp", "disk"].includes(k)).map(s => s[1]);
+        a.strictEqual(new Set(own).size, own.length, `${id}: two slots share a drawing (${own.join(", ")})`);
     }
 }
 for (const k of G.drawnKinds) a.ok(G.has("any", "app_" + k), `app_${k} tile missing`);

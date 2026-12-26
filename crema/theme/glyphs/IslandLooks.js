@@ -1,0 +1,26 @@
+.pragma library
+.import "House.js" as House
+.import "Props.js" as P
+
+// The island family: the looks by the sea, by their Themes.js glyphs:
+//   "pebble" Island life, "facet" Island park, "coral" Reef, "wave" Wayfinder.
+// Their marks are the house's, unchanged (as the house family's: Glyphs.houseMark). Their props are the Props.js
+// drawings, each slot a drawing of its own, in their own colours wherever the look shows them in colour
+// (Glyphs.paintLayers: paint true); where a prop is drawn in the ink (a gauge part way full, an empty workspace, the
+// club) the house pen draws its outline and detail lines, and a gauge fills its silhouette (level). A gauge a look
+// leaves out is Props.js's chip, memory, flame or drive, as before.
+var rule = { engine: "house", smallAt: House.rule.smallAt };
+
+// a prop as it was, its outline and lines in the house pen, its silhouette the level
+function prop(name) {
+    var d = P.drawings[name];
+    return { d: d.body + (d.line || ""), level: d.body, paint: true };
+}
+function set(props) {
+    var d = {};
+    props.concat(["prop_chip", "prop_ram", "prop_flame", "prop_drive"]).forEach(function (p) { d[p] = prop(p); });
+    return { rule: rule, drawings: d };
+}
+var sets = {
+    pebble: set(["prop_peach", "prop_shovel", "prop_wateringcan", "prop_bellbag", "prop_tulip", "prop_net", "prop_shell"])
+};

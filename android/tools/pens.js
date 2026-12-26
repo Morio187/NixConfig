@@ -18,8 +18,10 @@ const PL = new Function("Pixel", strip("PixelLooks.js") + "; return { sets, mark
 const Props = new Function(strip("Props.js") + "; return { drawings };")();
 const NL = new Function("Nib", "P", strip("NibLooks.js") + "; return { sets, marks };")(sets.nib, Props);
 Object.assign(sets, PL.sets, NL.sets);
+// the island family (IslandLooks.js): the house's marks and each look's Props.js props, in the house pen
+const IL = new Function("House", "P", strip("IslandLooks.js") + "; return { sets };")({ rule: sets.house.rule }, Props);
 const Sk = new Function(strip("Skeleton.js") + "; return { skeletons, pen };")();
-const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "HouseLooks", "PixelLooks", "NibLooks", "Sk", strip("Glyphs.js") + "; return { at };")({ drawings: {} }, sets.nib, sets.circuit, sets.handheld, sets.console, { sets: {} }, PL, NL, Sk);
+const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "HouseLooks", "PixelLooks", "NibLooks", "IslandLooks", "Sk", strip("Glyphs.js") + "; return { at };")({ drawings: {} }, sets.nib, sets.circuit, sets.handheld, sets.console, { sets: {} }, PL, NL, { sets: {} }, Sk);
 const H = new Function(strip("House.js") + "; return { at };")();
 
 // a set's drawing at a size, as WorldGlyph (Glyphs.at) and HouseGlyph pick it
@@ -46,7 +48,7 @@ for (const [set, o] of Object.entries(sets)) {
 // the house's rule, as HouseGlyph.qml draws them; only the props: their marks stay the phone's (Pages.kt draws these)
 const HL = new Function("House", strip("HouseLooks.js") + "; return { sets };")({ rule: sets.house.rule });
 out.props = {};
-for (const [set, o] of Object.entries(HL.sets)) {
+for (const [set, o] of Object.entries({ ...HL.sets, ...IL.sets })) {
     out.rules[set] = out.rules.house;
     out.props[set] = Object.fromEntries(Object.entries(o.drawings).map(([n, d]) => [n, d.s ? { ...flat(d), s: flat(d.s) } : flat(d)]));
 }
@@ -66,5 +68,5 @@ for (const [set, ds] of Object.entries(out.sets)) {
 }
 const file = path.join(__dirname, "../app/src/main/assets/pens.json"), json = JSON.stringify(stored);
 fs.writeFileSync(file, json);
-module.exports = { ...out, painted: Object.keys(PL.sets).concat(Object.keys(NL.sets)) }; // export.js: which looks have a pen of their own, whose props keep their colours
+module.exports = { ...out, painted: Object.keys(PL.sets).concat(Object.keys(NL.sets), Object.keys(IL.sets)) }; // export.js: which looks have a pen of their own, whose props keep their colours
 console.log(`pens.json: ${Object.entries(out.sets).map(([s, d]) => `${s} ${Object.keys(d).length}`).join(", ")}; props ${Object.entries(out.props).map(([s, d]) => `${s} ${Object.keys(d).length}`).join(", ")}; ${json.length} bytes`);
