@@ -135,6 +135,7 @@ for (const [id, name, price, about, h, c, ph, x] of brewed)
 // sizes: the type scale, for faces drawn on a pixel grid or with a small x-height (EB Garamond); keys left out keep the house size. texture: a still tile on every panel
 // (theme/textures/<id>-latte.svg, -espresso.svg). glyphs: set when the world draws its own props (theme/glyphs/Props.js:
 // smooth drawings; every other icon stays the house Material Symbol). tint: app icons in one colour ("phosphor").
+// gauge: the colour a prop fills with (PropFill), where the accent sits too near its grey empty part.
 // cursor: cursor set, installed as crema-<cursor>-latte / -espresso. steps: motion moves in this many hard steps.
 // signature: the theme's own moment ("lineclear", "rain"). pieces: extra colours a world draws with.
 // edge: how a ticket ends ("zig" torn teeth, "crenel" square teeth, "tractor" a straight cut with feed holes,
@@ -264,7 +265,7 @@ const worlds = {
     // black dress, white collar: square corners, pinstripes, a fine old face, lace icons, a candle for each table;
     // nothing bounces, and a ticket is dismissed with a curt snap after a pause
     woe: { round: 0, border: 1, solid: true, display: "Linden Hill", ui: "Junicode", caps: true, track: 3,
-        texture: "pinstripe", glyphs: "lace", cursor: "candle", signature: "snap", edge: "straight", frame: "collar",
+        texture: "pinstripe", glyphs: "lace", gauge: "#a8283c", cursor: "candle", signature: "snap", edge: "straight", frame: "collar",
         trim: "double", pip: "candle",
         pieces: ["#e8e8ec", "#101012", "#6a3a8a", "#8a1a24", "#9a9aa0"] },
     // a haunted ballroom: glass stays glass, damask on the walls, italic display, gilded portrait frames and
@@ -432,7 +433,7 @@ const props = {
     powerpellet: { emblem: "prop_cherry", tool: "prop_key", battery: "prop_pearl", money: ["pellet", "pellets", "prop_pellet"], pip: ["prop_pellet"], counter: "prop_strawberry", tray: "prop_apple", rail: "cartridge" },
     blueblur: { emblem: "prop_ring", tool: "prop_shoe", battery: "prop_gem", money: ["ring", "rings", "prop_ring"], pip: ["prop_ring"], counter: "prop_shoe", tray: "prop_emerald", rail: "cartridge" },
     lightcycle: { emblem: "prop_disc", tool: "prop_cycle", battery: "prop_cell", money: ["bit", "bits", "prop_bit"], cpu: "prop_core", memory: "prop_ram", temp: "prop_heat", disk: "prop_drive", pip: ["prop_chevron"], counter: "prop_joystick", tray: "prop_recognizer", rail: "panel" },
-    neonrain: { emblem: "prop_origami", tool: "prop_umbrella", battery: "prop_can", money: ["credit", "credits", "prop_coin"], pip: ["prop_drop"], counter: "prop_takeout", tray: "prop_lantern", rail: "panel" },
+    neonrain: { emblem: "prop_origami", tool: "prop_umbrella", battery: "prop_sake", money: ["credit", "credits", "prop_coin"], pip: ["prop_drop"], counter: "prop_takeout", tray: "prop_lantern", rail: "panel" },
     testchamber: { emblem: "prop_portal", tool: "prop_portalgun", battery: "prop_beaker", money: ["cube", "cubes", "prop_ccube"], pip: ["prop_button"], counter: "prop_radio", tray: "prop_cake", rail: "panel" },
     fluxtime: { emblem: "prop_flux", tool: "prop_hoverboard", battery: "prop_gascan", money: ["gigawatt", "gigawatts", "prop_canister"], pip: ["prop_bolt"], counter: "prop_alarm", tray: "prop_cassette", rail: "panel" },
     trashplanet: { emblem: "prop_boot", tool: "prop_sprout", battery: "prop_battery", money: ["cube", "cubes", "prop_trashcube"], pip: ["prop_bottle"], counter: "prop_tire", tray: "prop_bulb", rail: "tag" },

@@ -27,7 +27,7 @@ var sets = {
     facet: set(["prop_volcano", "prop_footprint", "prop_glass", "prop_amber", "prop_egg", "prop_bone", "prop_car"]),
     coral: set(["prop_anemone", "prop_mask", "prop_bag", "prop_shell", "prop_fish", "prop_starfish", "prop_crab"]),
     wave: set(["prop_spiral", "prop_hook", "prop_coconut", "prop_pearl", "prop_wave", "prop_oar", "prop_canoe"]),
-    neon: set(["prop_origami", "prop_umbrella", "prop_can", "prop_coin", "prop_drop", "prop_takeout", "prop_lantern"]),
+    neon: set(["prop_origami", "prop_umbrella", "prop_sake", "prop_coin", "prop_drop", "prop_takeout", "prop_lantern"]),
     lab: set(["prop_portal", "prop_portalgun", "prop_beaker", "prop_ccube", "prop_button", "prop_radio", "prop_cake"]),
     flux: set(["prop_flux", "prop_hoverboard", "prop_gascan", "prop_canister", "prop_bolt", "prop_alarm", "prop_cassette"]),
     scrap: set(["prop_boot", "prop_sprout", "prop_battery", "prop_trashcube", "prop_bottle", "prop_tire", "prop_bulb"])

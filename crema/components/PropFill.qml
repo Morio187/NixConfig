@@ -3,8 +3,9 @@ import qs.theme
 import "../theme/glyphs/Glyphs.js" as Glyphs
 
 // A theme world's own object (Theme.prop: the battery, a gauge, the emblem) drawn in its icon set, filling to
-// `level` from the foot like the house mug fills with coffee: the empty part in the soft ink (3:1 or more on the
-// bar, so a near-empty gauge still reads), the full part in the fill colour. Only
+// `level` from the foot like the house mug fills with coffee: the empty part in a grey half way from the ink to the
+// bar (as an empty workspace), the full part in the fill colour, the look's accent or its own gauge colour
+// (Themes.js worlds' gauge, where the accent sits too near that grey). Only
 // drawn in a world; the house look keeps its coffee drawings.
 Item {
     id: root
@@ -14,8 +15,8 @@ Item {
     property real level: 1
     property int size: 22
     property color color: Theme.c.ink
-    property color empty: Theme.c.inkSoft
-    property color fill: alert ? Theme.c.cherry : Theme.c.accent
+    property color empty: Qt.tint(Theme.c.surface, Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.5))
+    property color fill: alert ? Theme.c.cherry : Theme.world.gauge || Theme.c.accent
     property bool alert: false
     readonly property string set: Theme.world.glyphs
     readonly property bool active: glyph !== "" && Glyphs.has(set, glyph)
