@@ -108,15 +108,26 @@ class PageBoundsTest {
         }
     }
 
-    @Test fun pagesFillTheScreenCentred() {
-        menu("Home settings"); check("settings"); swipeBack()
-        menu("Looks"); check("looks"); swipeBack()
-        menu("Wallpaper"); check("wallpaper"); swipeBack()
-        menu("Widgets"); check("widgets"); swipeBack()
-        menu("Café club"); check("club"); swipeBack()
-        menu("The cat's place"); check("cat-place", centred = false); swipeBack() // a room: its signs sit top left on purpose
-        menu("More", "Today"); check("today"); swipeBack()
+    private fun plainBack() { scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }; rule.waitForIdle(); Thread.sleep(400) }
+    private fun shot(name: String) { androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).takeScreenshot(java.io.File(ctx.filesDir, "shots").apply { mkdirs() }.resolve("$name.png")) }
+
+    // every page in turn, each closed the way `close` does; `seen` names their pictures
+    private fun all(seen: String, close: () -> Unit) {
+        fun page(tag: String, centred: Boolean = true) { rule.waitUntil(5000) { there(tag) }; rule.waitForIdle(); Thread.sleep(300); shot("pages-$seen-$tag"); check(tag, centred); close() }
+        menu("Home settings"); page("settings")
+        menu("Looks"); page("looks")
+        menu("Wallpaper"); page("wallpaper")
+        menu("Widgets"); page("widgets")
+        menu("Café club"); page("club")
+        menu("The cat's place"); page("cat-place", centred = false) // a room: its signs sit top left on purpose
+        menu("More", "Today"); page("today")
         // Clean up, from the control centre's storage jar (the centre itself is a card in its own window)
-        menu("More", "Control centre"); rule.waitUntil(5000) { there("gauge-storage") }; node("gauge-storage").performClick(); check("clean-up"); swipeBack()
+        menu("More", "Control centre"); rule.waitUntil(5000) { there("gauge-storage") }; node("gauge-storage").performClick(); page("clean-up")
     }
+
+    // a back swipe shrinks the page as it goes: the next page opens whole again
+    @Test fun pagesFillTheScreenCentred() = all("swiped", ::swipeBack)
+
+    // each page on its own merits, after a plain back that shrinks nothing
+    @Test fun pagesOpenedFreshFillTheScreenCentred() = all("fresh", ::plainBack)
 }
