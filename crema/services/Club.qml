@@ -467,11 +467,16 @@ Singleton {
 
     // a secret skin turns up the first time its stat reaches its mark (Skins.js secrets)
     function secrets(): void {
-        for (const x of S.secrets.filter(x => !Svc.Wardrobe.has(x.id) && (stats[x.key] ?? 0) >= x.n)) {
-            Svc.Wardrobe.grant(x.id);
-            a.found = Object.assign({}, a.found, { [x.id]: day });
+        const fresh = S.secrets.filter(x => !Svc.Wardrobe.has(x.id) && (stats[x.key] ?? 0) >= x.n);
+        if (!fresh.length)
+            return;
+        Svc.Wardrobe.grant(fresh.map(x => x.id));
+        const f = Object.assign({}, a.found);
+        for (const x of fresh) {
+            f[x.id] = day;
             Svc.Notifs.fake("A secret skin turned up", `${S.byId[x.id].name}: "${x.riddle}" It's in the collection, under Secret.`, "Café club", clubLink("collection"));
         }
+        a.found = f;
     }
     // ---- achievements: each earned once, for its XP and beans ----
     // One achievement can earn the next (the achievement count, a level, a quest): they gather in toldSoon for

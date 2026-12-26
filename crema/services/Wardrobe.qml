@@ -271,11 +271,18 @@ Singleton {
         }
         return r;
     }
-    function grant(id: string): void {
-        if (has(id) || !S.byId[id])
+    // skins given, not drawn (the secrets): all in one change, as each copy of owned costs ~25 ms with 5000 skins
+    function grant(ids: var): void {
+        const fresh = ids.filter(id => !has(id) && S.byId[id]);
+        if (!fresh.length)
             return;
-        a.owned = Object.assign({}, a.owned, { [id]: 1 });
-        stamp(id);
+        const o = Object.assign({}, a.owned), g = Object.assign({}, a.gotOn), day = Qt.formatDate(new Date(), "yyyy-MM-dd");
+        for (const id of fresh) {
+            o[id] = 1;
+            g[id] = g[id] || day;
+        }
+        a.owned = o;
+        a.gotOn = g;
         Qt.callLater(save);
     }
     function buyAcc(id: string): void {
