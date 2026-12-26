@@ -205,7 +205,7 @@ class InteractionTest {
         assertEquals("back on page 1", first, at())
     }
 
-    // a look with its own wallpaper recolours the system, which recreates home: the picker opens again after it
+    // a look with its own wallpaper recolours the system; home stays (it takes the colours in place) and its menus still open
     // granted on the emulator by tools/interact.sh, as the user grants it from the laptop
     @Test fun phoneColoursFollowTheLookAndGoBack() {
         val cr = ctx.contentResolver
@@ -218,7 +218,7 @@ class InteractionTest {
         // frames without that idle loop, so the colours' write still runs), then for the recreated home to be resumed,
         // with no node lookup until then: a lookup syncs the same way. interact.sh still retries this row once
         val matcha = Looks.all(ctx).first { it.id == "matcha" }
-        pickThroughRecreate(matcha)
+        pickThroughRecolour(matcha)
         val now = org.json.JSONObject(android.provider.Settings.Secure.getString(cr, SystemColors.KEY))
         assertEquals(matcha.seed, now.getString("android.theme.customization.system_palette"))
         assertEquals(matcha.style, now.getString("android.theme.customization.theme_style"))
@@ -226,7 +226,7 @@ class InteractionTest {
         homeMenu("Home settings")
         node("settings").performScrollToNode(hasTestTag("system-colours")) // below the fold since the Backup and App drawer groups
         node("system-colours").performClick()
-        // the setting is the check, not the screen: the system recreates home now, and Compose's idle wait can hang on that
+        // the setting is the check, not the screen: the system recolours now, and Compose's idle wait can hang on that
         val until = System.currentTimeMillis() + 5000
         while (android.provider.Settings.Secure.getString(cr, SystemColors.KEY) != mine && System.currentTimeMillis() < until) Thread.sleep(100)
         assertEquals(mine, android.provider.Settings.Secure.getString(cr, SystemColors.KEY))
@@ -1873,8 +1873,8 @@ class InteractionTest {
         for (l in Looks.all(ctx)) pick(l.id)
     }
 
-    // pick(), without its idle wait across the recreate a recolour causes (phoneColoursFollowTheLookAndGoBack)
-    private fun pickThroughRecreate(l: Look) {
+    // pick(), without its idle wait across the recolour (phoneColoursFollowTheLookAndGoBack)
+    private fun pickThroughRecolour(l: Look) {
         val cr = ctx.contentResolver
         val instr = InstrumentationRegistry.getInstrumentation()
         fun resumedHome(): android.app.Activity? { var a: android.app.Activity? = null
@@ -1888,16 +1888,13 @@ class InteractionTest {
         rule.onNodeWithText(name).performClick()
         rule.waitUntil(10_000) { ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("look", null) == l.id &&
             android.provider.Settings.Secure.getString(cr, SystemColors.KEY)?.contains("\"${l.seed}\"") == true }
-        // the system recreates home for the new colours (the old one was read before the tap): the new one must come up resumed
-        val until = System.currentTimeMillis() + 10_000
-        var now = resumedHome()
-        while ((now == null || now === before) && System.currentTimeMillis() < until) { Thread.sleep(100); now = resumedHome() }
-        org.junit.Assert.assertTrue("home was not recreated for the new colours within 10 s (resumed: $now, before: $before)", now != null && now !== before)
-        // the system applies the palette in several overlays, each one more recreate (5 in 10 s seen): wait until no new home
-        // has come up for 3 s, still without a node lookup (it syncs on the recreates), or a menu opened between them closes
-        var quietSince = System.currentTimeMillis(); val cap = quietSince + 20_000
-        while (System.currentTimeMillis() - quietSince < 3000 && System.currentTimeMillis() < cap) {
-            Thread.sleep(100); val h = resumedHome(); if (h != null && h !== now) { now = h; quietSince = System.currentTimeMillis() } }
+        // the system applies the new colours as an assets change, in several overlays over some seconds (5 in 10 s seen):
+        // home takes each in place (the manifest's assetsPaths) and is never re-created, which cost a look change ~1 s
+        val until = System.currentTimeMillis() + 8000
+        while (System.currentTimeMillis() < until) {
+            Thread.sleep(100); val h = resumedHome()
+            org.junit.Assert.assertTrue("home was re-created for the new colours ($h, before: $before)", h == null || h === before)
+        }
         rule.waitUntil(10_000) { rule.onAllNodes(hasTestTag("home"), true).fetchSemanticsNodes().size == 1 }
         node("looks").assertDoesNotExist()
         org.junit.Assert.assertEquals("picked $name", l.id, ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("look", null))

@@ -33,6 +33,7 @@ import kotlin.math.pow
 object You {
     private val onState = mutableStateOf<Boolean?>(null)
     private val changed = mutableIntStateOf(0) // bumped when the wallpaper's colours change
+    fun systemColoursChanged() { changed.intValue++ } // the system's colour overlay swapped in place: home is not re-created for it
     fun on(ctx: Context) = onState.value ?: ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getBoolean("houseYou", false).also { onState.value = it }
     fun set(ctx: Context, v: Boolean) { onState.value = v; ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("houseYou", v).apply() }
 

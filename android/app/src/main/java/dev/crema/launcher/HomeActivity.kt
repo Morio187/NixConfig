@@ -147,6 +147,8 @@ class HomeActivity : ComponentActivity() {
         setContent(Calm.recomposer(this)) { Home(apps) }
     }
     override fun onStart() { super.onStart(); Widgets.host.startListening() }
+    // a new wallpaper's system colours arrive as an assets change (the manifest takes it): home stays, the accent is read again
+    override fun onConfigurationChanged(c: android.content.res.Configuration) { super.onConfigurationChanged(c); You.systemColoursChanged() }
     override fun onStop() { super.onStop(); Widgets.host.stopListening() }
     // home started with a look ("am start … --es look greathall": scripts, the proof shots) wears it, as a pick would
     override fun onNewIntent(intent: android.content.Intent) {
