@@ -467,7 +467,7 @@ const props = {
     dreamhouse: { emblem: "prop_heel", tool: "prop_car", battery: "prop_perfume", money: ["heart", "hearts", "prop_heart"], pip: ["prop_bow"], counter: "prop_lipstick", tray: "prop_purse", rail: "polaroid" },
     pride: { emblem: "prop_baobab", tool: "prop_tree", battery: "prop_waterpot", money: ["pawprint", "pawprints", "prop_paw"], pip: ["prop_sunrise"], counter: "prop_drum", tray: "prop_tuft", rail: "tag" },
     spaceranger: { emblem: "prop_rocket", tool: "prop_laser", battery: "prop_fueltank", money: ["battery", "batteries", "prop_battery"], pip: ["prop_star5"], counter: "prop_jetpack", tray: "prop_ufo", rail: "panel" },
-    balloonhouse: { emblem: "prop_balloonhouse", tool: "prop_cane", battery: "prop_balloon", money: ["badge", "badges", "prop_badge"], pip: ["prop_balloon"], counter: "prop_cane", tray: "prop_balloonhouse", rail: "polaroid" },
+    balloonhouse: { emblem: "prop_balloonhouse", tool: "prop_cane", battery: "prop_balloon", money: ["badge", "badges", "prop_badge"], pip: ["prop_cloud"], counter: "prop_scrapbook", tray: "prop_mailbox", rail: "polaroid" },
     littlechef: { emblem: "prop_toque", tool: "prop_knife", battery: "prop_pot", money: ["cheese", "cheeses", "prop_wheel"], pip: ["prop_cheese"], counter: "prop_ladle", tray: "prop_mill", rail: "tag" }
 };
 // ---- words: each world's own idiom where the café had its own (the lock's door sign, the day and night hours, the

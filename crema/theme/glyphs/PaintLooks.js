@@ -39,5 +39,6 @@ var sets = {
     guide: set(["prop_towel", "prop_fish", "prop_teacup", "prop_coin", "prop_petunia", "prop_tablet", "prop_bag"]),
     brush: set(["prop_token", "prop_train", "prop_kettle", "prop_nugget", "prop_onsen", "prop_washtub", "prop_bun"]),
     droplet: set(["prop_umbrella", "prop_busstop", "prop_corn", "prop_acorn", "prop_leaf", "prop_top", "prop_bento"]),
-    flake: set(["prop_tiara", "prop_carrot", "prop_gem", "prop_snow", "prop_icicle", "prop_mitten", "prop_cocoa"])
+    flake: set(["prop_tiara", "prop_carrot", "prop_gem", "prop_snow", "prop_icicle", "prop_mitten", "prop_cocoa"]),
+    bauble: set(["prop_balloonhouse", "prop_cane", "prop_balloon", "prop_badge", "prop_cloud", "prop_scrapbook", "prop_mailbox"])
 };
