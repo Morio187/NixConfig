@@ -433,9 +433,11 @@ fun Home(apps: LauncherApps) {
         try {
             events.collect { e -> backEdge = e.swipeEdge; back.snapTo(e.progress) }
             drawer.to(0f); today = false; picker = false; widgetPicker = false; openFolder = null; editingWidget = null; settings = false; pairing = false; if (clubOpen) clubOpen = false else placeOpen = false // the club over the place goes first, as Esc there
-            delay(220); back.snapTo(0f) // held through the sheets' fade out, so they leave shrunk
+            // held through the sheets' fade out, so they leave shrunk. On home's scope: closing what was open turns this
+            // handler off, which cancels this coroutine, and a reset left in it never ran: the next sheet opened shrunk and off-centre
+            scope.launch { delay(220); back.snapTo(0f) }
         } catch (c: kotlin.coroutines.cancellation.CancellationException) {
-            back.animateTo(0f, tween(160)); throw c
+            scope.launch { back.animateTo(0f, tween(160)) }; throw c // a cancelled swipe: this coroutine is cancelled too
         }
     }
     val preview = Modifier.backPreview({ back.value }, { backEdge })

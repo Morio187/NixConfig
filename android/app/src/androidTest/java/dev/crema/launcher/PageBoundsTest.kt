@@ -1,0 +1,122 @@
+package dev.crema.launcher
+
+import android.content.Context
+import androidx.activity.BackEventCompat
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.Timeout
+import java.io.File
+
+// Every full-screen page over home fills the screen edge to edge, its content sits centred, and nothing to tap lies under
+// the status bar, the cutout or the gesture bar. Each page is closed with a predictive back swipe: one of those once left
+// every later page shrunk and off to one side (HomeActivity's back preview kept its last progress)
+class PageBoundsTest {
+    @get:Rule val rule = createEmptyComposeRule()
+    @get:Rule val timeout: Timeout = Timeout.seconds(300)
+    private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val doc = File(ctx.filesDir, "sync-doc.json")
+    private lateinit var scenario: ActivityScenario<HomeActivity>
+    private val dp = ctx.resources.displayMetrics.density
+
+    @Before fun start() {
+        ctx.getSharedPreferences("crema-guard", Context.MODE_PRIVATE).edit().clear().commit()
+        ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).edit().clear().commit() // unpaired: nothing is sent
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", InstrumentationRegistry.getArguments().getString("look", "")).putBoolean("wallFollows", false).putBoolean("systemColors", false).putInt("columns", 4).remove("hidden").putBoolean("rotate", false).commit()
+        // a synced club, as TinsTest's, so the menu has the Café club
+        val fields = JSONObject(); val counters = JSONObject()
+        fun field(id: String, v: Any) = fields.put(id, JSONObject().put("v", v).put("t", 1).put("d", "laptop"))
+        fun counter(id: String, n: Any) = counters.put(id, JSONObject().put("laptop", JSONObject().put("n", n).put("s", 1)))
+        for (k in listOf("themes", "told", "letters", "furniture")) field("club.json:$k", JSONArray())
+        for (k in listOf("regulars", "gifts")) field("club.json:$k", JSONObject())
+        for (k in listOf("second", "birthday")) field("club.json:$k", "")
+        field("club.json:stars", 0); field("club.json:catName", "Pip"); field("club.json:mood", 70)
+        for (k in listOf("worn", "accs", "wish")) field("wardrobe.json:$k", JSONArray())
+        field("wardrobe.json:gotOn", JSONObject()); field("wardrobe.json:equipped", "house"); field("wardrobe.json:equippedShiny", false)
+        counter("club.json:xp", 5000); counter("club.json:catXp", 900); counter("club.json:stats", JSONObject().put("deskMin", 600))
+        counter("wardrobe.json:beans", 60); counter("wardrobe.json:tins", 1); counter("wardrobe.json:opened", 21); counter("wardrobe.json:earned", 300)
+        counter("wardrobe.json:owned", JSONObject().put("house", 1))
+        for (k in listOf("shinies", "kinds", "months")) counter("wardrobe.json:$k", JSONObject())
+        doc.writeText(JSONObject().put("fields", fields).put("counters", counters).toString())
+        scenario = ActivityScenario.launch(HomeActivity::class.java)
+        rule.waitUntil(10000) { rule.onAllNodes(hasTestTag("home"), true).fetchSemanticsNodes().size == 1 }
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).wait(Until.gone(By.pkg("dev.crema.launcher.test")), 5000)
+        Thread.sleep(1500) // the doc read on start
+    }
+    @After fun stop() { scenario.close(); doc.delete(); Widgets.save(ctx, emptyList()) }
+
+    private fun node(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true)
+    private fun there(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
+
+    // long-press an empty spot of home and pick from its menu (More stays open for its second list)
+    private fun menu(vararg items: String) {
+        for (i in 1..3) {
+            node("home").performTouchInput { longClick(Offset(width / 2f, height * 0.42f)) }
+            if (runCatching { rule.waitUntil(3000) { rule.onAllNodesWithText(items[0]).fetchSemanticsNodes().isNotEmpty() } }.isSuccess) break
+        }
+        for (item in items) { // the menu's row, not a word the glance may also show
+            val row = hasText(item) and hasClickAction()
+            rule.waitUntil(3000) { rule.onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }; rule.onNode(row).performClick(); rule.waitForIdle()
+        }
+    }
+
+    // the predictive back swipe as the Pixel sends it: started, most of the way, let go
+    private fun swipeBack() {
+        scenario.onActivity { a ->
+            val d = a.onBackPressedDispatcher
+            d.dispatchOnBackStarted(BackEventCompat(0f, 1000f, 0f, BackEventCompat.EDGE_LEFT))
+            d.dispatchOnBackProgressed(BackEventCompat(300f, 1000f, 0.8f, BackEventCompat.EDGE_LEFT))
+            d.onBackPressed()
+        }
+        rule.waitForIdle(); Thread.sleep(400) // past the sheets' fade out
+    }
+
+    // the page's root spans the window; its widest row has equal margins; every tappable node is inside the safe area
+    private fun check(tag: String, centred: Boolean = true) {
+        rule.waitUntil(5000) { there(tag) }; rule.waitForIdle(); Thread.sleep(300) // the page's own fade or slide in
+        var w = 0; var h = 0; lateinit var safe: androidx.core.graphics.Insets
+        scenario.onActivity { a -> val v = a.window.decorView; w = v.width; h = v.height
+            safe = ViewCompat.getRootWindowInsets(v)!!.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()) }
+        val one = 1 * dp; val two = 2 * dp
+        val root = node(tag).fetchSemanticsNode().boundsInWindow
+        assertEquals("$tag left", 0f, root.left, one); assertEquals("$tag top", 0f, root.top, one)
+        assertEquals("$tag right", w.toFloat(), root.right, one); assertEquals("$tag bottom", h.toFloat(), root.bottom, one)
+        if (centred) {
+            val widest = node(tag).fetchSemanticsNode().children.map { it.boundsInWindow }.filter { it.width > 0f }.maxBy { it.width }
+            assertEquals("$tag centred (left ${widest.left}, right margin ${w - widest.right})", widest.left, w - widest.right, two)
+        }
+        for (n in rule.onAllNodes(hasClickAction() and hasAnyAncestor(hasTestTag(tag)), true).fetchSemanticsNodes()) {
+            val b = n.boundsInWindow
+            if (b.width <= 0f || b.height <= 0f) continue // scrolled out of sight
+            assertTrue("$tag: a tappable node at $b is under the bars ($safe, ${w}x$h)",
+                b.left >= safe.left - one && b.top >= safe.top - one && b.right <= w - safe.right + one && b.bottom <= h - safe.bottom + one)
+        }
+    }
+
+    @Test fun pagesFillTheScreenCentred() {
+        menu("Home settings"); check("settings"); swipeBack()
+        menu("Looks"); check("looks"); swipeBack()
+        menu("Wallpaper"); check("wallpaper"); swipeBack()
+        menu("Widgets"); check("widgets"); swipeBack()
+        menu("Café club"); check("club"); swipeBack()
+        menu("The cat's place"); check("cat-place", centred = false); swipeBack() // a room: its signs sit top left on purpose
+        menu("More", "Today"); check("today"); swipeBack()
+        // Clean up, from the control centre's storage jar (the centre itself is a card in its own window)
+        menu("More", "Control centre"); rule.waitUntil(5000) { there("gauge-storage") }; node("gauge-storage").performClick(); check("clean-up"); swipeBack()
+    }
+}
