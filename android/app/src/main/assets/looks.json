@@ -1216,7 +1216,7 @@
      "pip": [
       "prop_pill"
      ],
-     "counter": "prop_spoon",
+     "counter": "prop_handset",
      "tray": "prop_key",
      "rail": "panel"
     },
@@ -1246,7 +1246,20 @@
     "pip": "prop",
     "pieces": [],
     "pips": [
-     []
+     [
+      {
+       "d": "M14 2H22V4H14ZM12 4H22V6H12ZM10 6H22V8H10ZM10 8H22V10H10ZM12 10H20V12H12ZM14 12H18V14H14Z",
+       "color": "#e23a3a",
+       "stroke": false,
+       "edge": true
+      },
+      {
+       "d": "M6 10H10V12H6ZM4 12H12V14H4ZM2 14H14V16H2ZM2 16H14V18H2ZM2 18H12V20H2ZM2 20H10V22H2Z",
+       "color": "#b82828",
+       "stroke": false,
+       "edge": true
+      }
+     ]
     ],
     "counter": [],
     "house": false,

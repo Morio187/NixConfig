@@ -425,7 +425,7 @@ const worlds = {
 // world's standard glyph where a slot is left out). The save keeps counting beans; only the words and pictures change.
 const props = {
     fallingblocks: { emblem: "prop_tpiece", tool: "prop_lpiece", battery: "prop_ipiece", money: ["line", "lines", "prop_line"], pip: ["prop_tpiece", "prop_lpiece", "prop_ipiece"], counter: "prop_spiece", tray: "prop_opiece", rail: "cartridge" },
-    greenrain: { emblem: "prop_pill", tool: "prop_phone", battery: "prop_pod", money: ["bit", "bits", "prop_bit"], cpu: "prop_crt", pip: ["prop_pill"], counter: "prop_spoon", tray: "prop_key", rail: "panel" },
+    greenrain: { emblem: "prop_pill", tool: "prop_phone", battery: "prop_pod", money: ["bit", "bits", "prop_bit"], cpu: "prop_crt", pip: ["prop_pill"], counter: "prop_handset", tray: "prop_key", rail: "panel" },
     mushroomkingdom: { emblem: "prop_qblock", tool: "prop_shroom", battery: "prop_pipe", money: ["coin", "coins", "prop_coin"], temp: "prop_flower", pip: ["prop_coin"], counter: "prop_shroom", tray: "prop_qblock", rail: "cartridge" },
     blocks: { emblem: "prop_grass", tool: "prop_pickaxe", battery: "prop_bucket", money: ["emerald", "emeralds", "prop_emerald"], disk: "prop_chest", pip: ["prop_turf"], counter: "prop_sword", tray: "prop_torch", rail: "cartridge" },
     pocket: { emblem: "prop_ball", tool: "prop_rod", battery: "prop_potion", money: ["coin", "coins", "prop_coin"], cpu: "prop_console", memory: "prop_cart", temp: "prop_flame", disk: "prop_box", pip: ["prop_egg"], counter: "prop_badge", tray: "prop_bag", rail: "cartridge" },

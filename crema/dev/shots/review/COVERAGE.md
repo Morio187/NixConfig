@@ -148,7 +148,7 @@ anything that is not one of the world's own drawings).
 | World | Emblem | Tool | Battery | Counter | Tray | Workspaces | Money |
 |---|---|---|---|---|---|---|---|
 | fallingblocks | prop_tpiece | prop_lpiece | prop_ipiece | prop_spiece | prop_opiece | prop_tpiece prop_lpiece prop_ipiece | prop_line |
-| greenrain | prop_pill | prop_phone | prop_pod | prop_spoon | prop_key | prop_pill | prop_bit |
+| greenrain | prop_pill | prop_phone | prop_pod | prop_handset | prop_key | prop_pill | prop_bit |
 | mushroomkingdom | prop_qblock | prop_shroom | prop_pipe | prop_shroom | prop_qblock | prop_coin | prop_coin |
 | blocks | prop_grass | prop_pickaxe | prop_bucket | prop_sword | prop_torch | prop_turf | prop_emerald |
 | pocket | prop_ball | prop_rod | prop_potion | prop_badge | prop_bag | prop_egg | prop_coin |
