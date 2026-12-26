@@ -65,6 +65,39 @@ object Sync {
         }
     }
     fun paired(ctx: Context) = prefs(ctx).contains("secret")
+    // forget the laptop on this phone only: the secret and its bookkeeping go, the doc (the café, the look, the cat) stays.
+    // Nothing is sent: the laptop and the server never hear of it
+    fun unpair(ctx: Context) { prefs(ctx).edit().clear().commit(); state.intValue++ }
+
+    // ---- what the sync page shows (Settings.kt), all from this phone's own record ----
+    val state = androidx.compose.runtime.mutableIntStateOf(0) // goes up when a sync is tried or the pairing changes
+    fun synced(ctx: Context) = prefs(ctx).getLong("synced", 0) // the last exchange the server answered; 0 for none yet
+    fun failed(ctx: Context) = prefs(ctx).getBoolean("failed", false) // the last try didn't reach the server
+    fun waiting(ctx: Context) = prefs(ctx).getBoolean("dirty", false)
+    private fun mark(ctx: Context, ok: Boolean) {
+        prefs(ctx).edit().apply { if (ok) putLong("synced", System.currentTimeMillis()).putBoolean("failed", false) else putBoolean("failed", true) }.commit()
+        state.intValue++
+    }
+    // the laptop's name: laptop.mjs signs each field it sets with its hostname. The newest field not set by this phone,
+    // another phone ("phone-…") or the pseudo-device of the first migration ("v1"); null while the doc has none
+    fun laptop(doc: String?, me: String?): String? {
+        val f = runCatching { JSONObject(doc ?: return null).getJSONObject("fields") }.getOrNull() ?: return null
+        return f.keys().asSequence().mapNotNull { f.optJSONObject(it) }
+            .filter { val d = it.optString("d"); d.isNotEmpty() && d != me && d != "v1" && !d.startsWith("phone-") }
+            .maxByOrNull { it.optLong("t") }?.getString("d")
+    }
+    fun ago(ms: Long, now: Long): String {
+        val m = ((now - ms) / 60_000).coerceAtLeast(0)
+        return when { m < 1 -> "just now"; m < 60 -> "$m min ago"; m < 24 * 60 -> "${m / 60} h ago"; m < 48 * 60 -> "yesterday"; else -> "${m / (24 * 60)} days ago" }
+    }
+    fun headline(paired: Boolean, laptop: String?) = if (!paired) "Not paired" else "Paired with ${laptop ?: "the laptop"}"
+    fun lastLine(synced: Long, failed: Boolean, now: Long) = when {
+        failed && synced > 0 -> "The last sync didn't work · worked ${ago(synced, now)}"
+        failed -> "The last sync didn't work · never synced yet"
+        synced > 0 -> "Synced ${ago(synced, now)}"
+        else -> "Not synced yet"
+    }
+    fun pending(dirty: Boolean, synced: Long) = if (dirty) "Changes waiting to sync" else if (synced > 0) "All synced" else "Nothing waiting to sync"
     val saved = androidx.compose.runtime.mutableIntStateOf(0) // goes up with every save of the doc: what the cat wears may have changed
     // the merged state, as last pulled. A doc cut short (the phone died mid-write) is no doc: kept aside, and nothing left to
     // send, so it never goes over the server's good one; the next pull (from version 0) brings everything back (SyncDocTest)
@@ -96,8 +129,10 @@ object Sync {
         val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, keystoreKey()) }
         val wrapped = c.iv + c.doFinal(s)
         prefs(ctx).edit().putString("secret", java.util.Base64.getEncoder().encodeToString(wrapped)).putString("base", o.optString("u", BASE).ifEmpty { BASE })
-            .putLong("version", 0).putBoolean("dirty", false).putString("device", "phone-" + java.util.UUID.randomUUID().toString().take(8)).apply()
+            .putLong("version", 0).putBoolean("dirty", false).putString("device", "phone-" + java.util.UUID.randomUUID().toString().take(8))
+            .remove("synced").remove("failed").apply()
         docFile(ctx).delete()
+        state.intValue++
         return true
     }
 
@@ -177,14 +212,16 @@ object Sync {
     }
     private suspend fun send(ctx: Context, k: Keys, js: CatJs?) = send(Kept(ctx), { doc, version ->
         val body = seal(k.key, doc).toRequestBody("text/plain".toMediaType()) // the body is the sealed blob itself (worker.js)
-        call(Request.Builder().url(url(ctx, k, "state")).put(body).header("If-Match", version.toString()), k).use { it.code to it.body!!.string() }
+        (try { call(Request.Builder().url(url(ctx, k, "state")).put(body).header("If-Match", version.toString()), k) } catch (e: java.io.IOException) { mark(ctx, false); throw e })
+            .use { mark(ctx, it.code == 200 || it.code == 409); it.code to it.body!!.string() }
     }, { mine, blob -> (js ?: CatJs.open(ctx))?.call("syncMerge", mine, open(k.key, blob)) })
 
     // the laptop's state, merged into the phone's; returns what the phone should wear (WEARS ids → values), or null
     suspend fun pull(ctx: Context, js: CatJs): JSONObject? = withContext(Dispatchers.IO) {
         val k = secret(ctx)?.let { keys(it) } ?: return@withContext null
         net.withLock {
-            val o = call(Request.Builder().url(url(ctx, k, "state")), k).use { if (!it.isSuccessful) return@withContext null; JSONObject(it.body!!.string()) }
+            val o = (try { call(Request.Builder().url(url(ctx, k, "state")), k) } catch (e: java.io.IOException) { mark(ctx, false); throw e })
+                .use { mark(ctx, it.isSuccessful); if (!it.isSuccessful) return@withContext null; JSONObject(it.body!!.string()) }
             val c = Kept(ctx)
             copy.withLock {
                 if (!o.isNull("blob")) c.doc = js.call("syncMerge", c.doc, open(k.key, o.getString("blob")))
