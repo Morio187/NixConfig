@@ -706,7 +706,7 @@ Item {
     readonly property bool waves: shaped && !!M.shapes[plan.body.shape].wave // a wyrm's walking hump (and only then does the trunk follow the stride)
     readonly property var trunk: M.trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, plan, waves ? phase : 0, waves ? gait : 0)
     readonly property var legs: [0, 1, 2, 3].map(i => M.legJ(trunk, i, { phase, gait, gaitLen, stride, gallop, dir: strideDir, amp: strideAmp }, feet, i ? fb : fa))
-    readonly property real low: plan.tail.carry === "plume" || plan.tail.carry === "flat" || plan.tail.carry === "serpent" || plan.tail.flipper || plan.tail.fin > 0 ? 0 : (1 - Math.max(tailUp, trunk.sh)) * (1 - sit) + (M.wraps(plan) ? sit : 0) // 1: the tail lies round the front (a hung tail sitting, round the feet; an axolotl's never)
+    readonly property real low: plan.tail.carry === "plume" || plan.tail.carry === "flat" || plan.tail.carry === "serpent" || plan.tail.flipper || plan.tail.fin > 0 ? 0 : (1 - Math.max(tailUp, trunk.sh)) * (1 - sit) + (M.wraps(plan) || plan.tail.carry === "sickle" ? sit : 0) // 1: the tail lies round the front (a hung tail sitting, round the feet; an axolotl's never)
     readonly property real tailCurl: M.curlW(plan, tailUp, trunk.sh, sit) // a husky's tail curled over its back lies on the near flank, all of it
     readonly property color pawC: Qt.color(lk.sock).a > 0 ? lk.sock : lk.paw
     // the head hangs on the neck: where a point of its own 13 x 13 is on the body
@@ -1098,7 +1098,7 @@ Item {
                 // skull (a plan's own, M.skullOf), the shade under its cheek, the light on its brow (the cat's round skull's); the face on it turned three-quarters (yaw); a plan's cheek pouches swell the first two
                 Layers {
                     anchors.fill: parent
-                    l: [{ f: root.fur, d: M.snoutD(M.pouchD(M.skullOf(root.plan.head), root.plan.head.pouch), root.plan.head.muzzle) }, { f: root.shade, d: root.shaped || root.plan.head.skull ? "M0 0" : root.faceD(M.pouchD(M.cheek, root.plan.head.pouch)) }, { f: root.light, d: root.plan.head.skull ? "M0 0" : root.faceD(M.brow) }]
+                    l: [{ f: root.fur, d: M.snoutD(M.pouchD(M.skullAt(root.plan.head, (1 - root.trunk.sf) * (1 - root.trunk.sit)), root.plan.head.pouch), root.plan.head.muzzle) }, { f: root.shade, d: root.shaped || root.plan.head.skull ? "M0 0" : root.faceD(M.pouchD(M.cheek, root.plan.head.pouch)) }, { f: root.light, d: root.plan.head.skull ? "M0 0" : root.faceD(M.brow) }]
                 }
                 // muzzle: chin and whisker pads
                 Layers {

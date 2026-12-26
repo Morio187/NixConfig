@@ -4,7 +4,7 @@
 // usage: node bodyplan-test.js [geometry.json] (default: the phone's fixtures)
 const fs = require("fs"), assert = require("assert");
 const src = f => fs.readFileSync(__dirname + "/../../modules/bar/" + f, "utf8").replace(".pragma library", "");
-const M = new Function(src("CatMoves.js") + ";return {CAT,shapes,planOf,trunk,trunkD,headAt,pouchD,bandD,legJ,legD,toesD,raisedJ,scratchJ,tailP,curlW,fanP,tailD,snoutD,slantD,slantEyes,planEyes,eyeLayers,skull,muzzle,noses,legMarkD,markD,footfall,gaitLift,spinesD,earD,pieces,eyesOn,skulls,skullOf,pawD,legShows,fanP}")();
+const M = new Function(src("CatMoves.js") + ";return {CAT,shapes,planOf,trunk,trunkD,headAt,pouchD,bandD,legJ,legD,toesD,raisedJ,scratchJ,tailP,curlW,skullAt,skulls,fanP,tailD,snoutD,slantD,slantEyes,planEyes,eyeLayers,skull,muzzle,noses,legMarkD,markD,footfall,gaitLift,spinesD,earD,pieces,eyesOn,skulls,skullOf,pawD,legShows,fanP}")();
 const S = new Function(src("Skins.js") + ";return {look,list}")();
 const fx = JSON.parse(fs.readFileSync(process.argv[2] || __dirname + "/../../../android/app/src/test/resources/geometry.json", "utf8"));
 const eq = (a, b, why) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b), why);
@@ -146,12 +146,21 @@ for (const id of ["grey-wolf", "arctic-wolf", "storm-wolf", "grey-husky", "red-s
 // a wolf's brush hangs down standing; a husky's curls up over the back, its end laid down on it
 assert(M.tailP(stand(plan("grey-wolf")), "cat", 1, 0, 0)[5][1] > stand(plan("grey-wolf")).t[5][1] + 6, "wolf: the brush hangs");
 { const c = stand(plan("grey-husky")), p = M.tailP(c, "cat", 1, 0, 0); assert(p[5][1] < c.t[5][1] && p[5][1] > c.t[5][1] - 2 && p[5][0] < p[2][0] && Math.min(...p.map(q => q[1])) < c.t[5][1] - 4, "husky: curled over the back"); }
-// its curl (drawn whole in front of the flank) eases in: 0 at rest lying, 1 up, standing or sitting, no step anywhere between;
-// no other plan's tail is drawn so
+// its curl (drawn whole in front of the flank) eases in: 0 at rest lying, 1 up standing, 0 sitting (its tail then sweeps
+// round the haunch on the floor), no step anywhere between; no other plan's tail is drawn so
 { const H = plan("grey-husky"), w = x => M.curlW(H, x, 0, 0);
-  assert(w(0) === 0 && w(1) === 1 && M.curlW(H, 0, 1, 0) === 1 && M.curlW(H, 0, 0, 1) === 1, "husky: curl 0 at rest, 1 curled");
+  assert(w(0) === 0 && w(1) === 1 && M.curlW(H, 0, 1, 0) === 1 && M.curlW(H, 1, 1, 1) === 0, "husky: curl 0 at rest, 1 curled, 0 sitting");
+  for (let x = 0; x < 1; x += 0.01) assert(Math.abs(M.curlW(H, 0, 1 - x - 0.01, x + 0.01) - M.curlW(H, 0, 1 - x, x)) < 0.06, "husky: stand to sit, no pop at " + x.toFixed(2));
   for (let x = 0; x < 1; x += 0.01) assert(w(x + 0.01) >= w(x) && w(x + 0.01) - w(x) < 0.06, "husky: the curl eases in, no pop at " + x.toFixed(2));
   for (const id of ["grey-wolf", "red-shiba", "house"]) assert(M.curlW(plan(id), 1, 1, 1) === 0, id + ": no curl in front"); }
+// sitting, a husky's tail sweeps on the floor round the haunch, short, its end turned up, not a ring over the hip
+{ const H = plan("grey-husky"), c = M.trunk(0, 1, 0, 0, 0, 1, 1, 0, 0, H), p = M.tailP(c, "cat", 0, 0, 0);
+  assert(p[3][1] >= c.floor - 0.85 && p[5][1] < p[4][1] && p[5][0] < p[0][0] && p[5][0] > p[0][0] - 9, "husky sitting: a short sweep on the floor, end up"); }
+// a seal's skull: lying, its own outline (lie), the same commands as the round one so it blends number by number
+{ const S = M.skulls.seal, H = { skull: "seal" }, cmd = d => d.replace(/[^A-Za-z]/g, ""), nums = d => d.match(/-?\d*\.?\d+/g).length;
+  assert(cmd(S.d) === cmd(S.lie) && nums(S.d) === nums(S.lie), "seal: lie has the round skull's commands");
+  assert(M.skullAt(H, 0) === S.d && M.skullAt(H, 1) === S.lie && cmd(M.skullAt(H, 0.5)) === cmd(S.d), "seal: skullAt blends");
+  assert(M.skullAt({ skull: "block" }, 1) === M.skulls.block.d, "capybara: one skull"); }
 // sizes: a hedgehog and a rabbit smaller than a cat, a bear bigger
 assert(plan("hedgehog").size < plan("brown-bunny").size && plan("brown-bunny").size < 1 && plan("brown-bear-cub").size > 1, "sizes");
 

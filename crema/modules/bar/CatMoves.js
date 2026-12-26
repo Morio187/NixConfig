@@ -1136,9 +1136,10 @@ const skulls = {
     // a squirrel's: a small wedge, the brow sloping down to a short blunt nose, the crown round behind
     wedge: { d: "M2.2 6.2C3.2 4.4 5 3.2 7.2 3.1C9.4 3 11 4.4 11.2 6.6C11.4 8.8 10.2 10.6 8.2 11.2C6.6 11.7 4.6 11.6 3.4 10.9C2.2 10.2 1.4 9.2 1.3 8.2C1.2 7.4 1.6 6.8 2.2 6.2Z",
         rim: "M3.4 10.9C2.2 10.2 1.4 9.2 1.3 8.2C1.2 7.4 1.6 6.8 2.2 6.2C3.2 4.4 5 3.2 7.2 3.1" },
-    // a harbour seal's: a round dome with no ears, its crown running level back over the nape, then down into the neck, so
-    // lying, its back runs on off the head with no notch
-    seal: { d: "M1.8 7C2 4.6 4.2 3 7 3C9.4 3 10.6 3 11.4 3.15C12.8 3.45 13.8 4.6 14.1 6.2C14.4 7.6 13.4 9 12.6 9.6C11.6 11.4 9.6 12.2 7.4 12.2C5.4 12.2 3.6 11.8 2.6 10.8C1.8 10 1.6 8.4 1.8 7Z",
+    // a harbour seal's: a round dome with no ears, its back running on down into the neck; lying (lie, the same commands, skullAt),
+    // its crown runs level back over the nape before it rounds down, so its back runs on off the head with no notch
+    seal: { d: "M1.8 7C2 4.6 4.2 3 7 3C8.3 3 9.4 3.35 10.25 3.975C11.1 4.6 11.7 5.5 12 6.6C12.2 7.6 12.4 8.6 12.6 9.6C11.6 11.4 9.6 12.2 7.4 12.2C5.4 12.2 3.6 11.8 2.6 10.8C1.8 10 1.6 8.4 1.8 7Z",
+        lie: "M1.8 7C2 4.6 4.2 3 7 3C9.4 3 10.6 3 11.4 3.15C12.8 3.45 13.8 4.6 14.1 6.2C14.4 7.6 13.4 9 12.6 9.6C11.6 11.4 9.6 12.2 7.4 12.2C5.4 12.2 3.6 11.8 2.6 10.8C1.8 10 1.6 8.4 1.8 7Z",
         rim: "M2.6 10.8C1.8 10 1.6 8.4 1.8 7C2 4.6 4.2 3 7 3", neck: [[10.2, 4.1], [4.6, 12.2]] },
     // a horse's, in profile: a long wedge angled down from the poll (its ears small on top of it) to a blunt muzzle (snoutD
     // draws it out), the jaw round under a deep cheek and a notch at the throat where the neck goes up behind it
@@ -1457,6 +1458,9 @@ tailA.flat = [40, 14, 2, 0, 0];
 // down: a wolf's, hung from the rump close behind the hocks; sickle: a husky's, up off the rump and curled forward and
 // down onto its back over the hip, standing or sitting (tailP); fold: a long tail drawn in on the bar (tailP's room), hung and swept forward along the floor
 Object.assign(tailA, { down: [42, 64, 80, 92, 104], sickle: [-75, -115, -160, -200, -235], fold: [66, 100, 146, 176, 186] });
+// sickleSit: a husky's sitting, down off the rump to the floor in one short sweep close round the haunch, the end
+// turned a little up; it gives way to the curl by how far it sits rather than stands (tailP), never a pop
+tailA.sickleSit = [75, 140, 178, 192, 232];
 // hook: a big cat's, hung low off the rump and the end turned up and out
 tailA.hook = [34, 66, 84, 52, -8];
 // train: a firebird's long tail feathers, trailing back and a little down; swim: a fish's, straight back off its body.
@@ -1469,12 +1473,13 @@ tailA.wrap = [96, 150, 178, 188, 214];
 tailA.serpent = [-8, -38, 22, 46, 6];
 const wraps = P => (P.tail.carry === "hook" || P.tail.carry === "down") && P.legs.foot !== "hoof" && !P.tail.brush; // a brush lies out behind, round the haunch
 // how far a husky's tail (carry sickle) is curled over its back, and so drawn whole in front of its flank (CafeCat):
-// 0 lying with it down, 1 up, standing or sitting, eased in between so the copy in front fades in, never pops
+// 0 lying with it down, 1 up standing, eased in between so the copy in front fades in, never pops; sitting, it gives
+// way (by sit) to the sweep on the floor, whose part round the haunch lies in front as a hung tail's does (CafeCat low)
 function curlW(P, tailUp, sh, sit) {
     if (planOf(P).tail.carry !== "sickle")
         return 0;
-    const x = unit((Math.max(tailUp, sh, sit) - 0.35) / 0.3);
-    return x * x * (3 - 2 * x);
+    const x = unit((Math.max(tailUp, sh) - 0.35) / 0.3);
+    return x * x * (3 - 2 * x) * (1 - sit);
 }
 const bone = { cat: 2.2, bob: 0.95, curl: 1.7 };
 // room (on the bar, a plan's tail): the x it may not reach past (the clock); a tail that would is folded, as little as
@@ -1489,7 +1494,9 @@ function tailP(c, kind, up, swing, flick, room) {
         up = Math.max(up, c.sit, c.sh);
     else if ((kind === "cat" && T.flipper) || T.fin) // a seal's lies out behind it; an axolotl's finned tail too, not round its front
         up = Math.max(up, 1 - c.sit);
-    const own = kind === "cat" ? tailA[T.carry] : tailA[kind], snake = kind === "cat" && T.carry === "serpent";
+    const sickle = kind === "cat" && T.carry === "sickle", snake = kind === "cat" && T.carry === "serpent";
+    const sat = sickle ? c.sit / Math.max(c.sit + c.sh, 0.25) : 0; // sitting down from lying it goes straight to the sweep
+    const own = sickle ? tailA.sickle.map((x, i) => x + (tailA.sickleSit[i] - x) * sat) : kind === "cat" ? tailA[T.carry] : tailA[kind];
     const line = q => {
         const p = [[c.t[5][0] - 1.2, snake ? (c.t[5][1] + c.b[5][1]) / 2 : c.t[5][1] + 0.8]]; // a wyrm's from the middle of its thin rump, running on out of it
         for (let i = 0; i < 5; i++) {
@@ -1503,6 +1510,7 @@ function tailP(c, kind, up, swing, flick, room) {
             if (q) // standing, hung down and forward; sitting, raised up behind the back
                 a = mix(a, mix(tailA.fold[i], tailA.cat[i], c.sit), q);
             const s = bone[kind] * T.len * (kind === "cat" ? 1 + 0.65 * (c.ring || 0) : 1) // curled, it reaches round the front to its nose
+                * (sickle ? 1 - 0.2 * c.sit : 1) // a husky's sitting sweep kept short, close round the haunch
                 * mix(1, Math.min(1, 1.12 / T.len), w) // round the feet a long one comes toward you, seen shorter: its end no further than the front paw
                 * (kind === "cat" && T.lieRoot ? mix(1, i < 2 ? 1 / T.len : 1 + 2 * (T.len - 1) / (3 * T.len), T.lieRoot * (1 - up) * (1 - c.sit) * (1 - c.sh)) : 1); // lying, rooted in the haunch (lieRoot)
             const x = s * Math.cos(a * Math.PI / 180), y = Math.min(c.floor - 0.8, p[i][1] + s * Math.sin(a * Math.PI / 180)), dy = y - p[i][1]; // on the floor it runs along it
@@ -1800,6 +1808,17 @@ function pouchD(d, k) {
 // only its face's edge, from the jaw round the front to the brow (a build with its own trunk: the rest of it is inside the body)
 const faceRim = "M2.5 10.4C1.8 9.6 1.4 8.6 1.5 7.4C1.6 6 2.2 4.8 3 4.1";
 const skullOf = H => skulls[H.skull] ? skulls[H.skull].d : skull;
+// the skull for a pose: a skull's lying outline (lie) blended in number by number by how far it lies, k (0 up, 1 lying)
+function skullAt(H, k) {
+    const S = skulls[H.skull];
+    if (!S || !S.lie || k <= 0)
+        return skullOf(H);
+    if (k >= 1)
+        return S.lie;
+    const b = S.lie.match(/-?\d*\.?\d+/g);
+    let i = 0;
+    return S.d.replace(/-?\d*\.?\d+/g, a => n2(+a + (b[i++] - a) * k));
+}
 const faceRimOf = H => skulls[H.skull] ? skulls[H.skull].rim : faceRim;
 // what is worn over the eyes (glasses) moved with a plan's eyes (head.eyeX, eyeY, eyeGap); a collar under them stays
 // where it is, and a hat (a mark wholly above y 6) goes where its head's own skull sets it (skulls hat), its brim over the snout

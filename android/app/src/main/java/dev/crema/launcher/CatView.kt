@@ -458,7 +458,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 }
                 drawLeg(fr, 3, lower = true)
                 // the tail where it lies round the front
-                val low = if (c.plan.carry == "plume" || c.plan.carry == "flat" || c.plan.carry == "serpent" || c.plan.flipper != 0.0 || c.plan.fin != 0.0) 0f else ((1 - max(r["tailUp"].toDouble(), c.sh)) * (1 - sit) + (if (CatGeometry.wraps(c.plan)) sit else 0.0)).toFloat() // a hung tail sitting, round the feet
+                val low = if (c.plan.carry == "plume" || c.plan.carry == "flat" || c.plan.carry == "serpent" || c.plan.flipper != 0.0 || c.plan.fin != 0.0) 0f else ((1 - max(r["tailUp"].toDouble(), c.sh)) * (1 - sit) + (if (CatGeometry.wraps(c.plan) || c.plan.carry == "sickle") sit else 0.0)).toFloat() // a hung tail sitting, round the feet; a husky's sweep round its haunch
                 if (tailKind(tail) == "cat" && low > 0.01f)
                     drawTail(fr, CatGeometry.tailP(c, "cat", r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble()), tail, ga * low, front = true)
                 // a husky's, all of it, curled over its back, fading in over the one behind as it curls
@@ -616,7 +616,7 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double, turn: Double) {
                 rotate(r["earL"], pivot = Offset(4.2f, 4.4f)) { scale(es, es, pivot = Offset(4.2f, 4.4f)) { fill(CatGeometry.earD(ear.optString("L")), earC, a); stroke(CatGeometry.earD(ear.optString("L")), fr.earEdge, 0.35f, a); fill(CatGeometry.earD(ear.optString("Li")), earIn, a); tufts.getOrNull(0)?.let { fill(it, fr.dark, a) } } }
                 rotate(r["earR"], pivot = Offset(9f, 4.2f)) { scale(es, es, pivot = Offset(9f, 4.2f)) { fill(CatGeometry.earD(ear.optString("R")), earC, a); stroke(CatGeometry.earD(ear.optString("R")), fr.earEdge, 0.35f, a); fill(CatGeometry.earD(ear.optString("Ri")), earIn, a); tufts.getOrNull(1)?.let { fill(it, fr.dark, a) } } }
                 // skull, the shade under its cheek, the light on its brow, the muzzle; the face on it turned (yaw); a plan's cheek pouches swell the first two
-                fill(CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.skullOf(plan), plan.pouch), plan.muzzle), fr.fur, a) // a plan's own skull, or the cat's
+                fill(CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.skullAt(plan, (1 - fr.c.sf) * (1 - fr.c.sit)), plan.pouch), plan.muzzle), fr.fur, a) // a plan's own skull, or the cat's
                 if (plan.shape == "" && plan.skull == "") fill(fc(CatGeometry.pouchD(CatGeometry.cheek, plan.pouch)), fr.shade, a) // no shade crescent on a build with its own trunk or head
                 if (plan.skull == "") fill(fc(CatGeometry.brow), fr.light, a) // the light on the cat's round brow
                 if (CatGeometry.skulls[plan.skull]?.bare != true) fill(fc(CatGeometry.muzzle), fr.inner, a) // not on a horse's face or a bird's beak
