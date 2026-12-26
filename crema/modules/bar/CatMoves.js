@@ -1136,8 +1136,9 @@ const skulls = {
     // a squirrel's: a small wedge, the brow sloping down to a short blunt nose, the crown round behind
     wedge: { d: "M2.2 6.2C3.2 4.4 5 3.2 7.2 3.1C9.4 3 11 4.4 11.2 6.6C11.4 8.8 10.2 10.6 8.2 11.2C6.6 11.7 4.6 11.6 3.4 10.9C2.2 10.2 1.4 9.2 1.3 8.2C1.2 7.4 1.6 6.8 2.2 6.2Z",
         rim: "M3.4 10.9C2.2 10.2 1.4 9.2 1.3 8.2C1.2 7.4 1.6 6.8 2.2 6.2C3.2 4.4 5 3.2 7.2 3.1" },
-    // a harbour seal's: a round dome with no ears, its back running on down into the neck
-    seal: { d: "M1.8 7C2 4.6 4.2 3 7 3C9.6 3 11.4 4.4 12 6.6L12.6 9.6C11.6 11.4 9.6 12.2 7.4 12.2C5.4 12.2 3.6 11.8 2.6 10.8C1.8 10 1.6 8.4 1.8 7Z",
+    // a harbour seal's: a round dome with no ears, its crown running level back over the nape, then down into the neck, so
+    // lying, its back runs on off the head with no notch
+    seal: { d: "M1.8 7C2 4.6 4.2 3 7 3C9.4 3 10.6 3 11.4 3.15C12.8 3.45 13.8 4.6 14.1 6.2C14.4 7.6 13.4 9 12.6 9.6C11.6 11.4 9.6 12.2 7.4 12.2C5.4 12.2 3.6 11.8 2.6 10.8C1.8 10 1.6 8.4 1.8 7Z",
         rim: "M2.6 10.8C1.8 10 1.6 8.4 1.8 7C2 4.6 4.2 3 7 3", neck: [[10.2, 4.1], [4.6, 12.2]] },
     // a horse's, in profile: a long wedge angled down from the poll (its ears small on top of it) to a blunt muzzle (snoutD
     // draws it out), the jaw round under a deep cheek and a notch at the throat where the neck goes up behind it
