@@ -180,7 +180,7 @@ anything that is not one of the world's own drawings).
 | valleyfarm | prop_parsnip | prop_can | prop_pail | prop_barn | prop_corn | prop_sprout | prop_coin |
 | islandpark | prop_volcano | prop_footprint | prop_glass | prop_bone | prop_car | prop_egg | prop_amber |
 | cursedrum | prop_compass | prop_cutlass | prop_rum | prop_spyglass | prop_chest | prop_anchor | prop_coin |
-| reef | prop_anemone | prop_mask | prop_bag | prop_mask | prop_anemone | prop_fish | prop_shell |
+| reef | prop_anemone | prop_mask | prop_bag | prop_starfish | prop_crab | prop_fish | prop_shell |
 | wayfinder | prop_spiral | prop_hook | prop_coconut | prop_hook | prop_coconut | prop_spiral | prop_pearl |
 | letitsnow | prop_snow | prop_carrot | prop_gem | prop_carrot | prop_snow | prop_snow | prop_snow |
 | donutyellow | prop_tv | prop_hardhat | prop_barrel | prop_pin | prop_couch | prop_donut | prop_bill |
