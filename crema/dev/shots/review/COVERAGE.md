@@ -178,7 +178,7 @@ anything that is not one of the world's own drawings).
 | forestspirit | prop_umbrella | prop_busstop | prop_corn | prop_busstop | prop_umbrella | prop_acorn | prop_acorn |
 | islandlife | prop_peach | prop_shovel | prop_wateringcan | prop_net | prop_shell | prop_tulip | prop_bellbag |
 | valleyfarm | prop_parsnip | prop_can | prop_pail | prop_barn | prop_corn | prop_sprout | prop_coin |
-| islandpark | prop_amber | prop_footprint | prop_glass | prop_footprint | prop_car | prop_amber | prop_amber |
+| islandpark | prop_volcano | prop_footprint | prop_glass | prop_bone | prop_car | prop_egg | prop_amber |
 | cursedrum | prop_compass | prop_cutlass | prop_rum | prop_spyglass | prop_chest | prop_anchor | prop_coin |
 | reef | prop_anemone | prop_mask | prop_bag | prop_mask | prop_anemone | prop_fish | prop_shell |
 | wayfinder | prop_spiral | prop_hook | prop_coconut | prop_hook | prop_coconut | prop_spiral | prop_pearl |

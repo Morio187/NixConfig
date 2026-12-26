@@ -22,5 +22,6 @@ function set(props) {
     return { rule: rule, drawings: d };
 }
 var sets = {
-    pebble: set(["prop_peach", "prop_shovel", "prop_wateringcan", "prop_bellbag", "prop_tulip", "prop_net", "prop_shell"])
+    pebble: set(["prop_peach", "prop_shovel", "prop_wateringcan", "prop_bellbag", "prop_tulip", "prop_net", "prop_shell"]),
+    facet: set(["prop_volcano", "prop_footprint", "prop_glass", "prop_amber", "prop_egg", "prop_bone", "prop_car"])
 };

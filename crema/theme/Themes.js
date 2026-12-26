@@ -455,7 +455,7 @@ const props = {
     forestspirit: { emblem: "prop_umbrella", tool: "prop_busstop", battery: "prop_corn", money: ["acorn", "acorns", "prop_acorn"], pip: ["prop_acorn"], counter: "prop_busstop", tray: "prop_umbrella", rail: "tag" },
     islandlife: { emblem: "prop_peach", tool: "prop_shovel", battery: "prop_wateringcan", money: ["bell", "bells", "prop_bellbag"], pip: ["prop_tulip"], counter: "prop_net", tray: "prop_shell", rail: "plank" },
     valleyfarm: { emblem: "prop_parsnip", tool: "prop_can", battery: "prop_pail", money: ["gold", "gold", "prop_coin"], pip: ["prop_sprout"], counter: "prop_barn", tray: "prop_corn", rail: "plank" },
-    islandpark: { emblem: "prop_amber", tool: "prop_footprint", battery: "prop_glass", money: ["amber", "amber", "prop_amber"], pip: ["prop_amber"], counter: "prop_footprint", tray: "prop_car", rail: "polaroid" },
+    islandpark: { emblem: "prop_volcano", tool: "prop_footprint", battery: "prop_glass", money: ["amber", "amber", "prop_amber"], pip: ["prop_egg"], counter: "prop_bone", tray: "prop_car", rail: "polaroid" },
     cursedrum: { emblem: "prop_compass", tool: "prop_cutlass", battery: "prop_rum", money: ["doubloon", "doubloons", "prop_coin"], pip: ["prop_anchor"], counter: "prop_spyglass", tray: "prop_chest", rail: "scroll" },
     reef: { emblem: "prop_anemone", tool: "prop_mask", battery: "prop_bag", money: ["shell", "shells", "prop_shell"], pip: ["prop_fish"], counter: "prop_mask", tray: "prop_anemone", rail: "plank" },
     wayfinder: { emblem: "prop_spiral", tool: "prop_hook", battery: "prop_coconut", money: ["pearl", "pearls", "prop_pearl"], pip: ["prop_spiral"], counter: "prop_hook", tray: "prop_coconut", rail: "plank" },
