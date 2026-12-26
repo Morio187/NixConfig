@@ -159,7 +159,7 @@ anything that is not one of the world's own drawings).
 | testchamber | prop_portal | prop_portalgun | prop_beaker | prop_radio | prop_cake | prop_button | prop_ccube |
 | fluxtime | prop_flux | prop_hoverboard | prop_gascan | prop_alarm | prop_cassette | prop_bolt | prop_canister |
 | trashplanet | prop_boot | prop_sprout | prop_battery | prop_tire | prop_bulb | prop_bottle | prop_trashcube |
-| hyperspace | prop_saber | prop_xwing | prop_saber | prop_saber | prop_station | prop_xwing | prop_coin |
+| hyperspace | prop_saber | prop_xwing | prop_powercell | prop_planet | prop_asteroid | prop_star4 | prop_coin |
 | darkside | prop_station | prop_tie | prop_redsaber | prop_redsaber | prop_station | prop_tie | prop_coin |
 | frontier | prop_console | prop_slate | prop_cell | prop_panel | prop_locker | prop_light | prop_chit |
 | towelday | prop_towel | prop_fish | prop_towel | prop_fish | prop_bag | prop_towel | prop_coin |

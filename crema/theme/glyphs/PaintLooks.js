@@ -4,7 +4,8 @@
 
 // The painted families: looks that keep the house's marks and draw their Props.js props, by their Themes.js glyphs:
 // the island family, "pebble" Island life, "facet" Island park, "coral" Reef, "wave" Wayfinder; the tech family,
-// "neon" Neon rain, "lab" Test chamber, "flux" Flux time, "scrap" Trash planet.
+// "neon" Neon rain, "lab" Test chamber, "flux" Flux time, "scrap" Trash planet; the space family, "twinkle"
+// Hyperspace, "saber" Dark side, "stud" Space ranger, "guide" Towel day.
 // Their marks are the house's, unchanged (as the house family's: Glyphs.houseMark). Their props are the Props.js
 // drawings, each slot a drawing of its own, in their own colours wherever the look shows them in colour
 // (Glyphs.paintLayers: paint true); where a prop is drawn in the ink (a gauge part way full, an empty workspace, the
@@ -30,5 +31,6 @@ var sets = {
     neon: set(["prop_origami", "prop_umbrella", "prop_sake", "prop_coin", "prop_drop", "prop_takeout", "prop_lantern"]),
     lab: set(["prop_portal", "prop_portalgun", "prop_beaker", "prop_ccube", "prop_button", "prop_radio", "prop_cake"]),
     flux: set(["prop_flux", "prop_hoverboard", "prop_gascan", "prop_canister", "prop_bolt", "prop_alarm", "prop_cassette"]),
-    scrap: set(["prop_boot", "prop_sprout", "prop_battery", "prop_trashcube", "prop_bottle", "prop_tire", "prop_bulb"])
+    scrap: set(["prop_boot", "prop_sprout", "prop_battery", "prop_trashcube", "prop_bottle", "prop_tire", "prop_bulb"]),
+    twinkle: set(["prop_saber", "prop_xwing", "prop_powercell", "prop_coin", "prop_station", "prop_star4", "prop_planet", "prop_asteroid"])
 };

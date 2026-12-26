@@ -839,7 +839,7 @@
     "props": {
      "emblem": "prop_saber",
      "tool": "prop_xwing",
-     "battery": "prop_saber",
+     "battery": "prop_powercell",
      "money": [
       "credit",
       "credits",
@@ -847,10 +847,10 @@
      ],
      "disk": "prop_station",
      "pip": [
-      "prop_xwing"
+      "prop_star4"
      ],
-     "counter": "prop_saber",
-     "tray": "prop_station",
+     "counter": "prop_planet",
+     "tray": "prop_asteroid",
      "rail": "panel"
     },
     "words": {
@@ -888,44 +888,20 @@
     "pips": [
      [
       {
-       "d": "M13.9 9.4L20 6.2L21.3 8.6L15.2 11.9A3.2 3.2 0 0 1 15.2 12.1L15.2 12.1L21.3 15.4L20 17.8L13.9 14.6A3.2 3.2 0 0 1 10.1 14.6L10.1 14.6L4 17.8L2.7 15.4L8.8 12.1A3.2 3.2 0 0 1 8.8 11.9L8.8 11.9L2.7 8.6L4 6.2L10.1 9.4A3.2 3.2 0 0 1 13.9 9.4Z",
-       "color": "#dcdce4",
+       "d": "M12 2L13.84 10.16L22 12L13.84 13.84L12 22L10.16 13.84L2 12L10.16 10.16Z",
+       "color": "#f4f0d8",
        "stroke": false,
        "edge": false
       },
       {
-       "d": "M18 10.4L19.6 9.6L18.3 7.1L16.7 7.9Z",
-       "color": "#e24040",
+       "d": "M12 7L12.99 11.01L17 12L12.99 12.99L12 17L11.01 12.99L7 12L11.01 11.01Z",
+       "color": "#fff8c8",
        "stroke": false,
        "edge": false
       },
       {
-       "d": "M16.7 16.1L18.3 16.9L19.6 14.4L18 13.6Z",
-       "color": "#e24040",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M6 13.6L4.4 14.4L5.7 16.9L7.3 16.1Z",
-       "color": "#e24040",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M7.3 7.9L5.7 7.1L4.4 9.6L6 10.4Z",
-       "color": "#e24040",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M12 12h0",
-       "color": "#4c4c5c",
-       "stroke": true,
-       "edge": false
-      },
-      {
-       "d": "M13.9 9.4L20 6.2L21.3 8.6L15.2 11.9A3.2 3.2 0 0 1 15.2 12.1L15.2 12.1L21.3 15.4L20 17.8L13.9 14.6A3.2 3.2 0 0 1 10.1 14.6L10.1 14.6L4 17.8L2.7 15.4L8.8 12.1A3.2 3.2 0 0 1 8.8 11.9L8.8 11.9L2.7 8.6L4 6.2L10.1 9.4A3.2 3.2 0 0 1 13.9 9.4Z",
-       "color": "#4c4c5c",
+       "d": "M12 2L13.84 10.16L22 12L13.84 13.84L12 22L10.16 13.84L2 12L10.16 10.16Z",
+       "color": "#5a5020",
        "stroke": true,
        "edge": true
       }
@@ -933,26 +909,26 @@
     ],
     "counter": [
      {
-      "d": "M10.6 15.4L20.5 5.5A1.4 1.4 0 0 0 18.5 3.5L8.6 13.4ZM5.4 21.4L11 15.8L8.2 13L2.6 18.6Z",
-      "color": "#4aa8ff",
+      "d": "M18.5 12a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0Z",
+      "color": "#e0a050",
       "stroke": false,
       "edge": false
      },
      {
-      "d": "M5.4 21.4L11 15.8L8.2 13L2.6 18.6Z",
-      "color": "#9aa0ac",
+      "d": "M5.8 13.8H18.2L17.6 15.6H6.4Z",
+      "color": "#c07830",
       "stroke": false,
       "edge": false
      },
      {
-      "d": "M4.6 16.6L7.4 19.4M6.5 14.7L9.3 17.5",
-      "color": "#123c78",
+      "d": "M2.2 16C1 13.8 6.5 10.5 12 9.3S23 7.6 21.8 10M2.2 16C3.8 17.6 10.5 16 15.5 13.8S23 11 21.8 10",
+      "color": "#5a3410",
       "stroke": true,
       "edge": false
      },
      {
-      "d": "M10.6 15.4L20.5 5.5A1.4 1.4 0 0 0 18.5 3.5L8.6 13.4ZM5.4 21.4L11 15.8L8.2 13L2.6 18.6Z",
-      "color": "#123c78",
+      "d": "M18.5 12a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0Z",
+      "color": "#5a3410",
       "stroke": true,
       "edge": true
      }
