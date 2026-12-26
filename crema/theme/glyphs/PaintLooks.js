@@ -6,7 +6,8 @@
 // the island family, "pebble" Island life, "facet" Island park, "coral" Reef, "wave" Wayfinder; the tech family,
 // "neon" Neon rain, "lab" Test chamber, "flux" Flux time, "scrap" Trash planet; the space family, "twinkle"
 // Hyperspace, "saber" Dark side, "stud" Space ranger, "guide" Towel day; the film family, "brush" Bathhouse,
-// "droplet" Forest spirit, "flake" Let it snow, "bauble" Balloon house.
+// "droplet" Forest spirit, "flake" Let it snow, "bauble" Balloon house; the mystery family, "bulbs" The other side,
+// "puff" Ghost tour, "slime" Who you gonna call, "pane" Police box blue.
 // Their marks are the house's, unchanged (as the house family's: Glyphs.houseMark). Their props are the Props.js
 // drawings, each slot a drawing of its own, in their own colours wherever the look shows them in colour
 // (Glyphs.paintLayers: paint true); where a prop is drawn in the ink (a gauge part way full, an empty workspace, the
@@ -40,5 +41,6 @@ var sets = {
     brush: set(["prop_token", "prop_train", "prop_kettle", "prop_nugget", "prop_onsen", "prop_washtub", "prop_bun"]),
     droplet: set(["prop_umbrella", "prop_busstop", "prop_corn", "prop_acorn", "prop_leaf", "prop_top", "prop_bento"]),
     flake: set(["prop_tiara", "prop_carrot", "prop_gem", "prop_snow", "prop_icicle", "prop_mitten", "prop_cocoa"]),
-    bauble: set(["prop_balloonhouse", "prop_cane", "prop_balloon", "prop_badge", "prop_cloud", "prop_scrapbook", "prop_mailbox"])
+    bauble: set(["prop_balloonhouse", "prop_cane", "prop_balloon", "prop_badge", "prop_cloud", "prop_scrapbook", "prop_mailbox"]),
+    bulbs: set(["prop_lights", "prop_walkie", "prop_bulb", "prop_waffle", "prop_d20", "prop_flashlight", "prop_cap"])
 };

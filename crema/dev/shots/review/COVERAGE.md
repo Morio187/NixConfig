@@ -164,7 +164,7 @@ anything that is not one of the world's own drawings).
 | frontier | prop_console | prop_slate | prop_cell | prop_panel | prop_locker | prop_light | prop_chit |
 | towelday | prop_towel | prop_fish | prop_teacup | prop_tablet | prop_bag | prop_petunia | prop_coin |
 | policebox | prop_policebox | prop_sonic | prop_policebox | prop_sonic | prop_jellybaby | prop_policebox | prop_jellybaby |
-| upsidedown | prop_lights | prop_walkie | prop_bulb | prop_walkie | prop_lights | prop_lights | prop_waffle |
+| upsidedown | prop_lights | prop_walkie | prop_bulb | prop_flashlight | prop_cap | prop_d20 | prop_waffle |
 | woe | prop_cello | prop_typewriter | prop_candle | prop_letter | prop_candelabra | prop_quill | prop_coin |
 | ghosttour | prop_candelabra | prop_crystal | prop_crystal | prop_crystal | prop_candelabra | prop_wisp | prop_wisp |
 | slimer | prop_trap | prop_pke | prop_slime | prop_pke | prop_trap | prop_slime | prop_slime |
