@@ -155,7 +155,7 @@ anything that is not one of the world's own drawings).
 | powerpellet | prop_cherry | prop_key | prop_pearl | prop_strawberry | prop_apple | prop_pellet | prop_pellet |
 | blueblur | prop_ring | prop_shoe | prop_gem | prop_shoe | prop_emerald | prop_ring | prop_ring |
 | lightcycle | prop_disc | prop_cycle | prop_cell | prop_joystick | prop_recognizer | prop_chevron | prop_bit |
-| neonrain | prop_origami | prop_umbrella | prop_can | prop_umbrella | prop_can | prop_origami | prop_coin |
+| neonrain | prop_origami | prop_umbrella | prop_can | prop_takeout | prop_lantern | prop_drop | prop_coin |
 | testchamber | prop_ccube | prop_portalgun | prop_cake | prop_portalgun | prop_cake | prop_ccube | prop_ccube |
 | fluxtime | prop_flux | prop_hoverboard | prop_canister | prop_hoverboard | prop_canister | prop_flux | prop_canister |
 | trashplanet | prop_boot | prop_sprout | prop_trashcube | prop_boot | prop_trashcube | prop_sprout | prop_trashcube |

@@ -18,10 +18,10 @@ const PL = new Function("Pixel", strip("PixelLooks.js") + "; return { sets, mark
 const Props = new Function(strip("Props.js") + "; return { drawings };")();
 const NL = new Function("Nib", "P", strip("NibLooks.js") + "; return { sets, marks };")(sets.nib, Props);
 Object.assign(sets, PL.sets, NL.sets);
-// the island family (IslandLooks.js): the house's marks and each look's Props.js props, in the house pen
-const IL = new Function("House", "P", strip("IslandLooks.js") + "; return { sets };")({ rule: sets.house.rule }, Props);
+// the painted families (PaintLooks.js: island and tech): the house's marks and each look's Props.js props, in the house pen
+const IL = new Function("House", "P", strip("PaintLooks.js") + "; return { sets };")({ rule: sets.house.rule }, Props);
 const Sk = new Function(strip("Skeleton.js") + "; return { skeletons, pen };")();
-const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "HouseLooks", "PixelLooks", "NibLooks", "IslandLooks", "Sk", strip("Glyphs.js") + "; return { at };")({ drawings: {} }, sets.nib, sets.circuit, sets.handheld, sets.console, { sets: {} }, PL, NL, { sets: {} }, Sk);
+const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "HouseLooks", "PixelLooks", "NibLooks", "PaintLooks", "Sk", strip("Glyphs.js") + "; return { at };")({ drawings: {} }, sets.nib, sets.circuit, sets.handheld, sets.console, { sets: {} }, PL, NL, { sets: {} }, Sk);
 const H = new Function(strip("House.js") + "; return { at };")();
 
 // a set's drawing at a size, as WorldGlyph (Glyphs.at) and HouseGlyph pick it

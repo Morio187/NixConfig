@@ -75,14 +75,14 @@ class PensTest {
 
     // pens.json stores each family's marks once (a family set names its base and keeps only what differs); every set and
     // every look's props still resolve to the very drawings the full file held before (sha-256 of each, the drawings in
-    // name order, from the full pens.json at 8c1e5723; the island family's props added since). A drawing changed on
+    // name order, from the full pens.json at 8c1e5723; the painted families' props added since). A drawing changed on
     // purpose changes its digest: update it then.
     @Test fun everyLookResolvesToTheSameMarksAsBefore() {
         fun sig(g: Pens.Drawing?): String = if (g == null) "" else listOf(g.d, g.fill, g.gilt, g.faint, g.level).joinToString("\t") { it ?: "" } + "\t[" + sig(g.s) + "]"
         fun digest(m: Map<String, Pens.Drawing>) = MessageDigest.getInstance("SHA-256")
             .digest(m.keys.sorted().joinToString("\n") { it + "\t" + sig(m.getValue(it)) }.toByteArray()).joinToString("") { "%02x".format(it) }.take(16)
         val sets = mapOf("house" to "ca350795266746bf", "nib" to "82d4d27fa7223aa3", "circuit" to "0d0e9f29052b40aa", "handheld" to "b03c98ff7ba71f57", "console" to "7011b3fc6debdbbb", "blocks" to "acd501b3a32c1c1f", "voxel" to "fe7ae43e21e87234", "maze" to "06121b7a9f5887aa", "rain" to "d6501d8921db5906", "bubble" to "720a44c8ec9dda02", "leaf" to "40fe15d92083e0dd", "rope" to "f43b848e0c69e400", "lace" to "11e3d420bcdb801a")
-        val props = mapOf("sprinkle" to "979d1f548aecfee3", "lattice" to "51c4b38caa2901e1", "round" to "097b11f21856dcd4", "piping" to "90d9b3429c3ccee8", "grain" to "5a848f76e83dda79", "tuft" to "0366a93955fc6840", "bean" to "f788e27e4e3f4282", "staple" to "8e0b1e7373b1afc1", "patch" to "feea21bd8f67c250", "heart" to "abb0816ad1adcaa7", "pebble" to "70ffa0a9171c8d3d", "facet" to "31700edbd08fc0b7", "coral" to "81da70fafb812802", "wave" to "b60cc06b225f6728", "blocks" to "0d72a1d6b033eb35", "voxel" to "3de3df13385d4532", "maze" to "3efe12c1f1b48d30", "rain" to "e81c8aabe171e1df", "bubble" to "2f56330eb2eee4f0", "leaf" to "150b5794e58dffd2", "rope" to "cfcdf9621574aee3", "lace" to "45887ab1404ec57f")
+        val props = mapOf("sprinkle" to "979d1f548aecfee3", "lattice" to "51c4b38caa2901e1", "round" to "097b11f21856dcd4", "piping" to "90d9b3429c3ccee8", "grain" to "5a848f76e83dda79", "tuft" to "0366a93955fc6840", "bean" to "f788e27e4e3f4282", "staple" to "8e0b1e7373b1afc1", "patch" to "feea21bd8f67c250", "heart" to "abb0816ad1adcaa7", "pebble" to "70ffa0a9171c8d3d", "facet" to "31700edbd08fc0b7", "coral" to "81da70fafb812802", "wave" to "b60cc06b225f6728", "neon" to "9fbadaf758cbafd7", "blocks" to "0d72a1d6b033eb35", "voxel" to "3de3df13385d4532", "maze" to "3efe12c1f1b48d30", "rain" to "e81c8aabe171e1df", "bubble" to "2f56330eb2eee4f0", "leaf" to "150b5794e58dffd2", "rope" to "cfcdf9621574aee3", "lace" to "45887ab1404ec57f")
         assertEquals(sets.keys, kit.sets.keys)
         assertEquals(props.keys, kit.props.keys)
         for ((k, d) in sets) assertEquals("sets.$k", d, digest(kit.sets.getValue(k)))

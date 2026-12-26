@@ -13,8 +13,8 @@ const Sk = new Function(strip(path.join(dir, "Skeleton.js")) + "; return { skele
 const HL = new Function("House", strip(path.join(dir, "HouseLooks.js")) + "; return { rule, sets };")(H);
 const PL = new Function("Pixel", strip(path.join(dir, "PixelLooks.js")) + "; return { rule, sets, marks, gauges };")({ ...Pixel, ...new Function(strip(path.join(dir, "Pixel.js")) + "; return { bits, runs };")() });
 const NL = new Function("Nib", "P", strip(path.join(dir, "NibLooks.js")) + "; return { sets };")(Nib, { drawings: P });
-const IL = new Function("House", "P", strip(path.join(dir, "IslandLooks.js")) + "; return { sets };")(H, { drawings: P });
-const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "House", "HouseLooks", "PixelLooks", "NibLooks", "IslandLooks", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf };")({ drawings: P }, Nib, Circuit, Pixel, Console, H, HL, PL, NL, IL, Sk);
+const IL = new Function("House", "P", strip(path.join(dir, "PaintLooks.js")) + "; return { sets };")(H, { drawings: P });
+const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "House", "HouseLooks", "PixelLooks", "NibLooks", "PaintLooks", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf };")({ drawings: P }, Nib, Circuit, Pixel, Console, H, HL, PL, NL, IL, Sk);
 const T = new Function(strip(path.join(root, "theme/Themes.js")) + "; return { worlds, props, worldOf };")();
 const sets = { nib: Nib, circuit: Circuit, handheld: Pixel, console: Console }; // the looks with a set of their own
 
@@ -206,7 +206,7 @@ for (const [set, S] of Object.entries(NL.sets)) {
         for (const [k, g] of slots) a.ok(g && S.drawings[g], `${id}.${k}: ${g} not in ${set}`);
     }
 }
-// the island family (IslandLooks.js): the house's marks, unchanged; its props the Props.js drawings, in the house pen
+// the painted families (PaintLooks.js): the house's marks, unchanged; its props the Props.js drawings, in the house pen
 // where drawn in the ink and in their own colours where painted, every slot a drawing of its own
 for (const [set, S] of Object.entries(IL.sets)) {
     a.strictEqual(S.rule.engine, "house", `${set}: the house pen`);

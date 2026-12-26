@@ -2,8 +2,9 @@
 .import "House.js" as House
 .import "Props.js" as P
 
-// The island family: the looks by the sea, by their Themes.js glyphs:
-//   "pebble" Island life, "facet" Island park, "coral" Reef, "wave" Wayfinder.
+// The painted families: looks that keep the house's marks and draw their Props.js props, by their Themes.js glyphs:
+// the island family, "pebble" Island life, "facet" Island park, "coral" Reef, "wave" Wayfinder; the tech family,
+// "neon" Neon rain, "lab" Test chamber, "flux" Flux time, "scrap" Trash planet.
 // Their marks are the house's, unchanged (as the house family's: Glyphs.houseMark). Their props are the Props.js
 // drawings, each slot a drawing of its own, in their own colours wherever the look shows them in colour
 // (Glyphs.paintLayers: paint true); where a prop is drawn in the ink (a gauge part way full, an empty workspace, the
@@ -25,5 +26,6 @@ var sets = {
     pebble: set(["prop_peach", "prop_shovel", "prop_wateringcan", "prop_bellbag", "prop_tulip", "prop_net", "prop_shell"]),
     facet: set(["prop_volcano", "prop_footprint", "prop_glass", "prop_amber", "prop_egg", "prop_bone", "prop_car"]),
     coral: set(["prop_anemone", "prop_mask", "prop_bag", "prop_shell", "prop_fish", "prop_starfish", "prop_crab"]),
-    wave: set(["prop_spiral", "prop_hook", "prop_coconut", "prop_pearl", "prop_wave", "prop_oar", "prop_canoe"])
+    wave: set(["prop_spiral", "prop_hook", "prop_coconut", "prop_pearl", "prop_wave", "prop_oar", "prop_canoe"]),
+    neon: set(["prop_origami", "prop_umbrella", "prop_can", "prop_coin", "prop_drop", "prop_takeout", "prop_lantern"])
 };

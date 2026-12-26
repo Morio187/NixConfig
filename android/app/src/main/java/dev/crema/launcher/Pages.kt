@@ -136,7 +136,7 @@ fun PageSelector(look: Look, p: Palette, dark: Boolean, pager: PagerState, occup
                                 // the bar's three states: the focused page is the active workspace, a page with apps one with windows
                                 val n = w.pipNames[(i - 1) % w.pipNames.size]
                                 val form = n + if (focused) "_active" else if (full) "" else "_empty"
-                                // an empty page of a painted family in its pen (the nib and island looks) recedes in a grey half way
+                                // an empty page of a painted family in its pen (the nib and painted families) recedes in a grey half way
                                 // to the ground, as PropPip.qml
                                 val quiet = !focused && !full && w.pips.isNotEmpty() && Pens.kit?.rules?.get(w.pen)?.engine != "circuit"
                                 pen(ctx, w.pen, if (form in fam) form else n, if (focused) p.accent else if (quiet) lerp(p.ink, p.surface, 0.5f) else p.ink, solid = true)

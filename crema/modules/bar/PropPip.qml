@@ -59,7 +59,7 @@ Item {
             set: root.set
             name: !root.active ? "add" : Glyphs.has(root.set, root.form) ? root.form : root.glyph
             cell: 1.6
-            // an empty workspace of a family drawn in its pen (paint true: the nib and island looks) recedes in a grey
+            // an empty workspace of a family drawn in its pen (paint true: the nib and painted families) recedes in a grey
             // half way to the bar, on either ground; the pen's full ink outshone the painted ones beside it
             color: root.focused ? Theme.c.accent : !root.occupied && Glyphs.of(root.set, root.glyph)?.paint === true
                 ? Qt.tint(Theme.c.surface, Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.5)) : Theme.c.ink

@@ -3027,10 +3027,10 @@
       "prop_coin"
      ],
      "pip": [
-      "prop_origami"
+      "prop_drop"
      ],
-     "counter": "prop_umbrella",
-     "tray": "prop_can",
+     "counter": "prop_takeout",
+     "tray": "prop_lantern",
      "rail": "panel"
     },
     "words": {
@@ -3068,26 +3068,20 @@
     "pips": [
      [
       {
-       "d": "M2.5 13.5H8L12 5L16 13.5H21.5L18 19H6Z",
-       "color": "#f2f0e2",
+       "d": "M12 2.5C14.5 7 18.5 10.8 18.5 14.8a6.5 6.5 0 0 1-13 0C5.5 10.8 9.5 7 12 2.5Z",
+       "color": "#3ad8f0",
        "stroke": false,
        "edge": false
       },
       {
-       "d": "M12 5L16 13.5H12Z",
-       "color": "#d6d2bc",
+       "d": "M9 15.5c0-1.8 1-3.4 2.4-4.4c.4 1.4-.2 3.6-1.4 5.2c-.5.5-1 .2-1-.8Z",
+       "color": "#c8f8ff",
        "stroke": false,
        "edge": false
       },
       {
-       "d": "M12 5V13.5M8 13.5H16",
-       "color": "#5e5c4c",
-       "stroke": true,
-       "edge": false
-      },
-      {
-       "d": "M2.5 13.5H8L12 5L16 13.5H21.5L18 19H6Z",
-       "color": "#5e5c4c",
+       "d": "M12 2.5C14.5 7 18.5 10.8 18.5 14.8a6.5 6.5 0 0 1-13 0C5.5 10.8 9.5 7 12 2.5Z",
+       "color": "#0e4a6a",
        "stroke": true,
        "edge": true
       }
@@ -3095,20 +3089,32 @@
     ],
     "counter": [
      {
-      "d": "M2.5 12A9.5 9 0 0 1 21.5 12Q19.2 10.5 16.8 12Q14.4 10.5 12 12Q9.6 10.5 7.2 12Q4.8 10.5 2.5 12Z",
-      "color": "#e0407a",
+      "d": "M5 9H19L17.2 21H6.8ZM8 4.5L5 9H19L16 4.5Z",
+      "color": "#f4f0e8",
       "stroke": false,
       "edge": false
      },
      {
-      "d": "M12 12V18.8A1.8 1.8 0 0 1 8.4 18.8M12 3.2C9.5 5 7.8 8 7.2 11.6M12 3.2C14.5 5 16.2 8 16.8 11.6",
-      "color": "#5e0c2a",
+      "d": "M9.6 12.5a2.4 2.4 0 1 1 4.8 0a2.4 2.4 0 1 1-4.8 0Z",
+      "color": "#e83a7a",
+      "stroke": false,
+      "edge": false
+     },
+     {
+      "d": "M8 4.5L5 9H19L16 4.5Z",
+      "color": "#d8d0c4",
+      "stroke": false,
+      "edge": false
+     },
+     {
+      "d": "M5 9H19M12 9V4.5",
+      "color": "#3a2a4a",
       "stroke": true,
       "edge": false
      },
      {
-      "d": "M2.5 12A9.5 9 0 0 1 21.5 12Q19.2 10.5 16.8 12Q14.4 10.5 12 12Q9.6 10.5 7.2 12Q4.8 10.5 2.5 12Z",
-      "color": "#5e0c2a",
+      "d": "M5 9H19L17.2 21H6.8ZM8 4.5L5 9H19L16 4.5Z",
+      "color": "#3a2a4a",
       "stroke": true,
       "edge": true
      }

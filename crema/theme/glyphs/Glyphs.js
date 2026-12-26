@@ -8,7 +8,7 @@
 .import "HouseLooks.js" as HouseLooks
 .import "PixelLooks.js" as PixelLooks
 .import "NibLooks.js" as NibLooks
-.import "IslandLooks.js" as IslandLooks
+.import "PaintLooks.js" as PaintLooks
 .import "Skeleton.js" as Sk
 
 // A theme world's own drawings (theme/glyphs/Props.js): its props (a donut, a pickaxe, a police box…) and the
@@ -23,7 +23,8 @@
 // "house", HouseGlyph) draws its own props, and the house's own marks for every Material name the house draws. The pixel
 // family (PixelLooks.js: Falling blocks, Blocks, Power pellet, Green rain) draws Pocket's marks and its own sprites; the
 // nib family (NibLooks.js: Potions, Wilds, Cursed rum, Woe) Great hall's marks and its Props.js props, inked by the nib;
-// the island family (IslandLooks.js: Island life, Island park, Reef, Wayfinder) the house's marks and its Props.js props.
+// the painted families (PaintLooks.js: the island looks, Island life, Island park, Reef, Wayfinder, and the tech looks,
+// Neon rain, Test chamber, Flux time, Trash planet) the house's marks and their Props.js props.
 
 // the drawing box is 10 cells: PixelGlyph's cell is a tenth of the icon's size
 var box = 10;
@@ -32,7 +33,7 @@ var box = 10;
 function own(set) {
     return set === "nib" ? Nib : set === "circuit" ? Circuit : set === "handheld" ? Pixel : set === "console" ? Console
         : HouseLooks.sets.hasOwnProperty(set) ? HouseLooks.sets[set] : PixelLooks.sets.hasOwnProperty(set) ? PixelLooks.sets[set]
-        : NibLooks.sets.hasOwnProperty(set) ? NibLooks.sets[set] : IslandLooks.sets.hasOwnProperty(set) ? IslandLooks.sets[set] : null;
+        : NibLooks.sets.hasOwnProperty(set) ? NibLooks.sets[set] : PaintLooks.sets.hasOwnProperty(set) ? PaintLooks.sets[set] : null;
 }
 // a house-family look's mark: the house's own, unchanged (as MIcon draws the house's: its swap, House.js, then the
 // skeletons it names in its pen), or null where the house keeps the Material Symbol
