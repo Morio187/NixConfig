@@ -88,6 +88,9 @@
     <string name="w_today_screen">Bildschirmzeit heute</string>
     <string name="w_today_recent">Zuletzt verwendete Apps</string>
     <string name="w_today_close">Schließen</string>
+    <string name="w_back">Zurück</string>
+    <string name="w_look_in_club">Im Café-Club: %1$s Bohnen</string>
+    <string name="w_look_laptop">Auf dem Laptop freischalten</string>
     <string name="w_good_morning">Guten Morgen</string>
     <string name="w_good_afternoon">Guten Tag</string>
     <string name="w_good_evening">Guten Abend</string>

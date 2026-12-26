@@ -49,7 +49,7 @@ class World(
 }
 
 class Look(val id: String, val name: String, val about: String, val latte: Palette, val espresso: Palette, val world: World,
-           val seed: String = "", val style: String = "") { // seed and style: the phone's own colours (SystemColors)
+           val seed: String = "", val style: String = "", val price: Long = 0) { // price: beans in the club, 0 = not sold there // seed and style: the phone's own colours (SystemColors)
     fun palette(dark: Boolean) = if (dark) espresso else latte
 }
 
@@ -92,6 +92,7 @@ object Looks {
                 id = l.getString("id"),
                 name = l.getString("name"),
                 about = l.optString("about"),
+                price = l.optLong("price"),
                 latte = palette(l.getJSONObject("latte")),
                 espresso = palette(l.getJSONObject("espresso")),
                 seed = l.optJSONObject("system")?.optString("seed").orEmpty(),

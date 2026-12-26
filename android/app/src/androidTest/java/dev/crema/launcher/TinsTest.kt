@@ -313,6 +313,20 @@ class TinsTest {
         assertEquals("paid once", 200L, sum("beans"))
     }
 
+    // a locked look the club sells says so in the picker, and a tap there opens the club on its Themes tab
+    @Test fun aLockedLookLeadsToTheClubsThemes() {
+        org.junit.Assert.assertTrue("shut in the picker", Looks.locked(Sync.looks(ctx), "matcha"))
+        for (i in 1..3) {
+            node("home").performTouchInput { longClick(Offset(width / 2f, height * 0.42f)) }
+            if (runCatching { rule.waitUntil(3000) { rule.onAllNodesWithText("Looks").fetchSemanticsNodes().isNotEmpty() } }.isSuccess) break
+        }
+        rule.onNodeWithText("Looks").performClick(); until("looks")
+        node("looks").performScrollToNode(androidx.compose.ui.test.hasTestTag("look-matcha"))
+        rule.onNodeWithText("In the club: ${grouped(800)} beans", useUnmergedTree = true).assertExists(); shot("look-locked")
+        node("look-matcha").performClick(); until("theme-go-matcha", 15000); tick(600); shot("look-to-themes")
+        org.junit.Assert.assertTrue("the picker closed", !there("looks"))
+    }
+
     // 2.954.798.500 beans ran out of their box, and the cat's fan tail over its name
     @Test fun aLongBeanTotalStaysInItsBox() {
         change { getJSONObject("counters").getJSONObject("wardrobe.json:beans").getJSONObject("laptop").put("n", 2954798500L) }

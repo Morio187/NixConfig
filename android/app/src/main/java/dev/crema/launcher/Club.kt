@@ -88,10 +88,10 @@ internal fun grouped(n: Long) = "%,d".format(n)
 internal fun hex(s: String) = Color(android.graphics.Color.parseColor(s))
 
 @Composable
-fun ClubSheet(look: Look, p: Palette, view: ClubView, wearLook: (String) -> Unit, equip: (String) -> Unit) {
+fun ClubSheet(look: Look, p: Palette, view: ClubView, startTab: Int = 0, wearLook: (String) -> Unit, equip: (String) -> Unit) {
     val feel = LocalHapticFeedback.current
     val r = (16 * look.world.round).dp
-    var tab by remember { mutableStateOf(0) }
+    var tab by remember { mutableStateOf(startTab) }
     val ctx = LocalContext.current; val scope = rememberCoroutineScope()
     val tins = remember { TinCounter(ctx, scope) }
     var held by remember { mutableStateOf<String?>(null) } // the skin whose card is open

@@ -28,7 +28,7 @@ import java.io.File
 // Every full-screen page over home fills the screen edge to edge, its content sits centred, and nothing to tap lies under
 // the status bar, the cutout or the gesture bar. Each page is closed with a predictive back swipe: one of those once left
 // every later page shrunk and off to one side (HomeActivity's back preview kept its last progress)
-// The cards in their own windows (the control centre, the guide, the napkin, the order pad, the to-dos) sit centred inside the safe area
+// The cards in their own windows (the control centre, the napkin, the order pad, the to-dos) sit centred inside the safe area
 class PageBoundsTest {
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(600) // some thirty pages a run
@@ -191,8 +191,8 @@ class PageBoundsTest {
         close()
         menu("The cat's place"); page("cat-place", centred = false) // a room: its signs sit top left on purpose
         menu("More", "Today"); page("today")
+        menu("More", "House guide"); page("guide")
         // the cards in their own windows: centred, inside the safe area, never full-screen
-        menu("More", "House guide"); dialog("guide-search")
         menu("More", "Napkin"); dialog("napkin")
         menu("More", "Order pad"); dialog("pad")
         menu("More", "To-dos"); dialog("spike-list")

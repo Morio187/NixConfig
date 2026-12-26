@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -36,7 +36,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.launch
 
 // The house guide, as crema/modules/guide/Guide.js on the laptop: every feature by its name and what it does, in English
@@ -249,9 +248,11 @@ fun Guide(look: Look, p: Palette, close: () -> Unit) {
     val scope = rememberCoroutineScope()
     val areas = rememberScrollState()
     LaunchedEffect(q) { if (q.isNotEmpty()) list.scrollToItem(0) }
-    Dialog(close) {
-        Column(Modifier.fillMaxWidth().fillMaxHeight(0.85f).background(p.surface, RoundedCornerShape((10 * look.world.round).dp)).padding(20.dp)) {
-            Text(look.world.word("guide", "House guide"), Modifier.semantics { heading() }, color = p.ink, fontFamily = look.world.display, fontSize = 20.sp)
+    androidx.activity.compose.BackHandler(onBack = close)
+    // a page of its own, as the Café club: the same ground, margins and list end
+    Box(Modifier.fillMaxSize().testTag("guide").background(p.surface)) {
+        Column(Modifier.fillMaxSize().pageInsets().padding(horizontal = 16.dp)) {
+            Text(look.world.word("guide", "House guide"), Modifier.padding(start = 6.dp, top = 16.dp, bottom = 4.dp).semantics { heading() }, color = p.ink, fontFamily = look.world.display, fontSize = 28.sp)
             BasicTextField(
                 q, { q = it }, Modifier.fillMaxWidth().padding(top = 8.dp).background(p.sunken, RoundedCornerShape((8 * look.world.round).dp)).padding(horizontal = 14.dp)
                     .testTag("guide-search").semantics { contentDescription = if (de) "Funktion finden" else "Find a feature" }, singleLine = true,
@@ -262,13 +263,13 @@ fun Guide(look: Look, p: Palette, close: () -> Unit) {
             if (q.isBlank()) Row(Modifier.padding(top = 8.dp).drawWithContent {
                 drawContent()
                 // more areas to the side: the row fades out at that end instead of stopping dead
-                if (areas.canScrollForward) drawRect(Brush.horizontalGradient(listOf(p.surface.copy(alpha = 0f), p.surface), size.width - 56.dp.toPx(), size.width))
-                if (areas.canScrollBackward) drawRect(Brush.horizontalGradient(listOf(p.surface, p.surface.copy(alpha = 0f)), 0f, 56.dp.toPx()))
+                if (areas.canScrollForward) drawRect(Brush.horizontalGradient(listOf(p.surface.copy(alpha = 0f), p.surface), size.width - 40.dp.toPx(), size.width))
+                if (areas.canScrollBackward) drawRect(Brush.horizontalGradient(listOf(p.surface, p.surface.copy(alpha = 0f)), 0f, 40.dp.toPx()))
             }.horizontalScroll(areas), Arrangement.spacedBy(8.dp)) {
                 shown.forEachIndexed { i, (area, _) -> Press(area, look, p, fill = false) { scope.launch { list.scrollToItem(shown.take(i).sumOf { it.second.size + 1 }) } } }
             }
             if (found.isEmpty()) Text(if (de) "Nichts im Hausführer passt dazu" else "Nothing in the guide matches", Modifier.padding(top = 20.dp), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp)
-            LazyColumn(Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp).testTag("guide-list"), list) {
+            LazyColumn(Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp).testTag("guide-list"), list, contentPadding = pageEnd()) {
                 found.forEach { (area, items) ->
                     item { Text(area, Modifier.padding(top = 16.dp, bottom = 4.dp).semantics { heading() }, color = p.accent, fontFamily = look.world.display, fontSize = 17.sp) }
                     items(items.size) { i ->

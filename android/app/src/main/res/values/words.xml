@@ -89,6 +89,9 @@
     <string name="w_today_screen">Screen time today</string>
     <string name="w_today_recent">Recent apps</string>
     <string name="w_today_close">Close</string>
+    <string name="w_back">Back</string>
+    <string name="w_look_in_club">In the club: %1$s beans</string>
+    <string name="w_look_laptop">Unlock it on the laptop</string>
     <string name="w_good_morning">Good morning</string>
     <string name="w_good_afternoon">Good afternoon</string>
     <string name="w_good_evening">Good evening</string>

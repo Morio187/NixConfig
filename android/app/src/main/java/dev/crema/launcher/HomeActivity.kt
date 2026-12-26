@@ -251,6 +251,8 @@ fun Home(apps: LauncherApps) {
     var skinId by remember { mutableStateOf(prefs(ctx).getString("skin", "house")!!) }
     var pairing by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var clubOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var clubTab by remember { mutableStateOf(0) } // the tab the club opens on: Themes from a locked look
+    LaunchedEffect(clubOpen) { if (!clubOpen) clubTab = 0 }
     var placeOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) } // the cat's place (CatPlace.kt)
     var napkin by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var spike by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
@@ -618,7 +620,7 @@ fun Home(apps: LauncherApps) {
         else if (homeAgain) firstPage++
     }
     // a sheet over home (looks, widgets, a folder, pairing) owns the finger: its list scrolls, home's swipes wait
-    val covered = { today || picker || wallSheet || widgetPicker || openFolder != null || pairing || clubOpen || placeOpen || editingWidget != null || settings || cleanUp } // a framed widget's handles drag up and down
+    val covered = { today || picker || wallSheet || widgetPicker || openFolder != null || pairing || clubOpen || placeOpen || editingWidget != null || settings || cleanUp || guide } // a framed widget's handles drag up and down
     // the status bar's icons, dark on light ground: on bare home from the wallpaper under the bar as home shows it (the look's
     // still, or the system's hint for someone else's wallpaper, with the dim and the wash); under the drawer or a sheet, from
     // the phone's mode as before (enableEdgeToEdge). The bar's strip is taken as the top 4 % of the screen: insets read here
@@ -992,7 +994,7 @@ fun Home(apps: LauncherApps) {
         }
         AnimatedVisibility(clubOpen && club != null, preview, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
             // a café theme worn (or bought) in the club: as a pick in the look picker; the club read again opens it there
-            club?.let { c -> ClubSheet(look, p, c, wearLook = { id ->
+            club?.let { c -> ClubSheet(look, p, c, startTab = clubTab, wearLook = { id ->
                 lookId = id; prefs(ctx).edit().putString("look", id).apply(); pushLook(id)
                 scope.launch { club = ClubView.of(ctx) ?: club }
             }) { id ->
@@ -1018,7 +1020,7 @@ fun Home(apps: LauncherApps) {
         }
         AnimatedVisibility(cleanUp, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) { CleanUpPage(look, dark) { cleanUp = false } }
         AnimatedVisibility(picker, preview, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
-            LookPicker(look, dark, radius, remember(club) { Sync.looks(ctx) }) { id ->
+            LookPicker(look, dark, radius, remember(club) { Sync.looks(ctx) }, toClub = { if (club != null) { picker = false; clubTab = 9; clubOpen = true } }) { id ->
                 lookId = id
                 prefs(ctx).edit().putString("look", id).apply()
                 pushLook(id)
@@ -1424,7 +1426,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
 
 // Every look as a row: its two swatches, its name in its own face, the café line under it
 @Composable
-fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp, owned: Set<String>?, pick: (String) -> Unit) {
+fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp, owned: Set<String>?, toClub: () -> Unit = {}, pick: (String) -> Unit) {
     val ctx = LocalContext.current
     var stars by remember { mutableStateOf(prefs(ctx).getStringSet("starLooks", emptySet())!!.toSet()) }
     // the look being worn stays open, whatever the laptop says
@@ -1459,7 +1461,7 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
             Row(
                 Modifier.fillMaxWidth().background(lp.surface, RoundedCornerShape((12 * l.world.round).dp))
                     .border(if (l.id == current.id) 2.dp else (l.world.border).dp, if (l.id == current.id) lp.accent else lp.inkFaint.copy(alpha = 0.4f), RoundedCornerShape((12 * l.world.round).dp))
-                    .combinedClickable(enabled = !shut, onClick = { pick(l.id) }).testTag("look-${l.id}").padding(14.dp),
+                    .combinedClickable(enabled = !shut || l.price > 0, onClick = { if (shut) toClub() else pick(l.id) }).testTag("look-${l.id}").padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(28.dp).alpha(if (shut) 0.4f else 1f).background(lp.accent, RoundedCornerShape((14 * l.world.round).dp)))
@@ -1468,7 +1470,7 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(if (l.world.caps) l.name.uppercase() else l.name, color = if (shut) lp.inkSoft else lp.ink, fontFamily = l.world.display, fontSize = 18.sp)
-                    val line = if (shut) "Unlock it on the laptop" else l.about
+                    val line = if (shut && l.price > 0) Words.of("In the club: %1\$s beans").format(grouped(l.price)) else if (shut) Words.of("Unlock it on the laptop") else l.about
                     if (line.isNotEmpty())
                         Text(line, color = lp.inkSoft, fontFamily = l.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }

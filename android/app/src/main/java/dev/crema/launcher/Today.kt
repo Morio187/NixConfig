@@ -130,6 +130,12 @@ fun TodaySheet(look: Look, p: Palette, radius: Dp, all: List<LauncherActivityInf
     @Composable fun line(text: String, soft: Boolean = false, modifier: Modifier = Modifier) =
         Text(Words.of(text), color = if (soft) p.inkSoft else p.ink, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = modifier.padding(vertical = 3.dp))
     LazyColumn(Modifier.fillMaxSize().testTag("today").background(p.surface).pageInsets().padding(start = 16.dp, top = 16.dp, end = 16.dp), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // the way back, as Clean up's and the settings pages' first row
+        item {
+            Text("‹  " + Words.of("Back"), color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 1,
+                modifier = Modifier.fillMaxWidth().testTag("today-close").clip(RoundedCornerShape((20 * look.world.round).dp)).background(p.raised)
+                    .clickable(role = Role.Button, onClick = close).padding(horizontal = 16.dp, vertical = 12.dp))
+        }
         item {
             val now = java.time.LocalDateTime.now()
             Column(Modifier.padding(start = 6.dp, bottom = 6.dp)) {
@@ -170,10 +176,6 @@ fun TodaySheet(look: Look, p: Palette, radius: Dp, all: List<LauncherActivityInf
                     repeat(5 - recent.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
-        }
-        item {
-            Text(Words.of("Close"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 15.sp,
-                modifier = Modifier.testTag("today-close").clip(shape).clickable(role = Role.Button, onClick = close).padding(horizontal = 16.dp, vertical = 12.dp))
         }
     }
 }
