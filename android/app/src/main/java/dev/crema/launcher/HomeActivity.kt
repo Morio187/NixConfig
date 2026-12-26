@@ -109,6 +109,7 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.delay
@@ -308,10 +309,12 @@ fun Home(apps: LauncherApps) {
         while (true) {
             val pkgs = mutableSetOf(changed.receive()); kotlinx.coroutines.delay(300)
             while (true) pkgs += changed.tryReceive().getOrNull() ?: break
-            all = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val fresh = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                 apps.profiles.flatMap { apps.getActivityList(null, it) }.forEach { if (it.componentName.packageName in pkgs) titles[titleKey(it)] = it.label.toString() }
                 load()
             }
+            // the same apps under the same names: home keeps its list (a new one recomposes every page, on a return too)
+            if (fresh.map { titleKey(it) to it.title } != all.map { titleKey(it) to it.title }) all = fresh
         }
     }
     androidx.compose.runtime.DisposableEffect(apps) {
@@ -634,15 +637,16 @@ fun Home(apps: LauncherApps) {
         drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; homeMenu = false
         settings = false; cleanUp = false; pairing = false; clubOpen = false; placeOpen = false; napkin = false; spike = false; pad = false; guide = false; centre = false; editingWidget = null; wallSheet = false
     }
-    LaunchedEffect(homePressed.intValue) { if (homePressed.intValue != pressedBefore) today = false } // and on to page 1, as from the Pixel's feed
     LaunchedEffect(looksAsked.value) { if (looksAsked.value) { closeAll(); picker = true; looksAsked.value = false } }
-    LaunchedEffect(homePressed.intValue) {
-        if (homePressed.intValue == pressedBefore) return@LaunchedEffect
+    // followed here, not read in composition: a press (every return from an app) would recompose all of home in its first frame
+    LaunchedEffect(Unit) { androidx.compose.runtime.snapshotFlow { homePressed.intValue }.collectLatest { n ->
+        if (n == pressedBefore) return@collectLatest
+        today = false // and on to page 1, as from the Pixel's feed
         if (drawer.open || picker || widgetPicker || openFolder != null || homeMenu || settings || cleanUp || pairing || clubOpen || placeOpen || napkin || spike || pad || guide || centre || editingWidget != null || wallSheet) {
             closeAll()
         }
         else if (homeAgain) firstPage++
-    }
+    } }
     // a sheet over home (looks, widgets, a folder, pairing) owns the finger: its list scrolls, home's swipes wait
     val covered = { today || picker || wallSheet || widgetPicker || openFolder != null || pairing || clubOpen || placeOpen || editingWidget != null || settings || cleanUp || guide } // a framed widget's handles drag up and down
     // the status bar's icons, dark on light ground: on bare home from the wallpaper under the bar as home shows it (the look's

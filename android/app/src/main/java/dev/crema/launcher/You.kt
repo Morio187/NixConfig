@@ -33,6 +33,7 @@ import kotlin.math.pow
 object You {
     private val onState = mutableStateOf<Boolean?>(null)
     private val changed = mutableIntStateOf(0) // bumped when the wallpaper's colours change
+    private var worn: Int? = null // the accent the tint was made from
     fun systemColoursChanged() { changed.intValue++ } // the system's colour overlay swapped in place: home is not re-created for it
     fun on(ctx: Context) = onState.value ?: ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getBoolean("houseYou", false).also { onState.value = it }
     fun set(ctx: Context, v: Boolean) { onState.value = v; ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("houseYou", v).apply() }
@@ -48,8 +49,9 @@ object You {
     @Composable
     fun of(base: Look): Look {
         val ctx = LocalContext.current
-        androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
-            changed.intValue++ // they may have changed while home was away
+        androidx.lifecycle.compose.LifecycleResumeEffect(base) {
+            // they may have changed while home was away: only a new accent re-tints (a bump recomposes all of home, on every return)
+            if (base.id.isEmpty() && on(ctx) && seed(ctx) != worn) changed.intValue++
             val wm = WallpaperManager.getInstance(ctx)
             val l = WallpaperManager.OnColorsChangedListener { _, which -> if (which and WallpaperManager.FLAG_SYSTEM != 0) changed.intValue++ }
             wm.addOnColorsChangedListener(l, android.os.Handler(android.os.Looper.getMainLooper()))
@@ -59,6 +61,7 @@ object You {
         val n = changed.intValue
         return remember(base, on, n) {
             val s = if (on) seed(ctx) else null
+            worn = s
             if (s == null) base else Look(base.id, base.name, base.about, derive(base.latte, s), derive(base.espresso, s), base.world, base.seed, base.style)
         }
     }
