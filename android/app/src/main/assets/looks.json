@@ -5975,17 +5975,17 @@
     "props": {
      "emblem": "prop_rocket",
      "tool": "prop_laser",
-     "battery": "prop_battery",
+     "battery": "prop_fueltank",
      "money": [
       "battery",
       "batteries",
       "prop_battery"
      ],
      "pip": [
-      "prop_rocket"
+      "prop_star5"
      ],
-     "counter": "prop_laser",
-     "tray": "prop_battery",
+     "counter": "prop_jetpack",
+     "tray": "prop_ufo",
      "rail": "panel"
     },
     "words": {
@@ -6023,26 +6023,20 @@
     "pips": [
      [
       {
-       "d": "M12 2.5c3 2 4.5 5.5 4.5 9.5v5h-9v-5c0-4 1.5-7.5 4.5-9.5ZM7.5 12.5L4.5 15.5V19.5L7.5 17ZM16.5 12.5L19.5 15.5V19.5L16.5 17Z",
-       "color": "#e8e8f0",
+       "d": "M12 2.8L14.47 9.4L21.51 9.71L15.99 14.1L17.88 20.89L12 17L6.12 20.89L8.01 14.1L2.49 9.71L9.53 9.4Z",
+       "color": "#f8d030",
        "stroke": false,
        "edge": false
       },
       {
-       "d": "M12 2.5c1.6 1.1 2.7 2.5 3.4 4.2H8.6C9.3 5 10.4 3.6 12 2.5ZM7.5 12.5L4.5 15.5V19.5L7.5 17ZM16.5 12.5L19.5 15.5V19.5L16.5 17Z",
-       "color": "#e24040",
+       "d": "M12 8.3L13.12 11.26L16.28 11.41L13.81 13.39L14.65 16.44L12 14.7L9.35 16.44L10.19 13.39L7.72 11.41L10.88 11.26Z",
+       "color": "#fff2a8",
        "stroke": false,
        "edge": false
       },
       {
-       "d": "M13.8 10a1.8 1.8 0 1 0-3.6 0a1.8 1.8 0 1 0 3.6 0ZM10 20l2 1.5 2-1.5",
-       "color": "#4a4a5c",
-       "stroke": true,
-       "edge": false
-      },
-      {
-       "d": "M12 2.5c3 2 4.5 5.5 4.5 9.5v5h-9v-5c0-4 1.5-7.5 4.5-9.5ZM7.5 12.5L4.5 15.5V19.5L7.5 17ZM16.5 12.5L19.5 15.5V19.5L16.5 17Z",
-       "color": "#4a4a5c",
+       "d": "M12 2.8L14.47 9.4L21.51 9.71L15.99 14.1L17.88 20.89L12 17L6.12 20.89L8.01 14.1L2.49 9.71L9.53 9.4Z",
+       "color": "#6a4a00",
        "stroke": true,
        "edge": true
       }
@@ -6050,26 +6044,32 @@
     ],
     "counter": [
      {
-      "d": "M8 5.5A3.5 3.5 0 0 1 11.2 7.6H18.6A1.2 1.2 0 0 1 18.6 10H11.2C11 11 10.4 11.8 9.5 12.2V17.5Q9.5 18.5 8.5 18.5H6.5Q5.5 18.5 5.5 17.5V12.2C4.9 11.6 4.5 10.5 4.5 9A3.5 3.5 0 0 1 8 5.5Z",
-      "color": "#b48aec",
+      "d": "M5 4.5H11V16H5ZM13 4.5H19V16H13ZM6 16H10L9 18.5H7ZM14 16H18L17 18.5H15Z",
+      "color": "#e8e8f0",
       "stroke": false,
       "edge": false
      },
      {
-      "d": "M11.2 7.6H13.4V10H11.2Z",
-      "color": "#7ad040",
+      "d": "M5 4.5H11V7H5ZM13 4.5H19V7H13Z",
+      "color": "#58c040",
       "stroke": false,
       "edge": false
      },
      {
-      "d": "M14.5 6.3V11.3M20.5 8.8H21.5",
-      "color": "#36186a",
+      "d": "M7.2 18.5H8.8L8 22ZM15.2 18.5H16.8L16 22Z",
+      "color": "#f08a2a",
+      "stroke": false,
+      "edge": false
+     },
+     {
+      "d": "M11 8H13M11 12H13",
+      "color": "#2a2a4a",
       "stroke": true,
       "edge": false
      },
      {
-      "d": "M8 5.5A3.5 3.5 0 0 1 11.2 7.6H18.6A1.2 1.2 0 0 1 18.6 10H11.2C11 11 10.4 11.8 9.5 12.2V17.5Q9.5 18.5 8.5 18.5H6.5Q5.5 18.5 5.5 17.5V12.2C4.9 11.6 4.5 10.5 4.5 9A3.5 3.5 0 0 1 8 5.5Z",
-      "color": "#36186a",
+      "d": "M5 4.5H11V16H5ZM13 4.5H19V16H13ZM6 16H10L9 18.5H7ZM14 16H18L17 18.5H15Z",
+      "color": "#2a2a4a",
       "stroke": true,
       "edge": true
      }
