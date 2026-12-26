@@ -44,5 +44,6 @@ var sets = {
     bauble: set(["prop_balloonhouse", "prop_cane", "prop_balloon", "prop_badge", "prop_cloud", "prop_scrapbook", "prop_mailbox"]),
     bulbs: set(["prop_lights", "prop_walkie", "prop_bulb", "prop_waffle", "prop_d20", "prop_flashlight", "prop_cap"]),
     puff: set(["prop_candelabra", "prop_crystal", "prop_urn", "prop_wisp", "prop_candle", "prop_tombstone", "prop_bat", "prop_portrait"]),
-    slime: set(["prop_trap", "prop_pke", "prop_ectojar", "prop_slime", "prop_marshmallow", "prop_siren", "prop_deskphone"])
+    slime: set(["prop_trap", "prop_pke", "prop_ectojar", "prop_slime", "prop_marshmallow", "prop_siren", "prop_deskphone"]),
+    pane: set(["prop_policebox", "prop_sonic", "prop_hourglass", "prop_jellybaby", "prop_bowtie", "prop_scarf", "prop_fobwatch"])
 };
