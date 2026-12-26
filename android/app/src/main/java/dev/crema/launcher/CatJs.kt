@@ -85,7 +85,8 @@ class CatJs private constructor(private val sandbox: JavaScriptSandbox, private 
         suspend fun open(ctx: Context): CatJs? = opening.withLock {
             shared ?: if (off || !JavaScriptSandbox.isSupported() || android.os.SystemClock.elapsedRealtime() < retryAt) null else try {
                 val t0 = android.os.SystemClock.uptimeMillis()
-                val code = ctx.assets.open("cat.js").bufferedReader().use { it.readText() } + "\n'ready'"
+                // 712 KB: read off the main thread, where every caller starts
+                val code = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ctx.assets.open("cat.js").bufferedReader().use { it.readText() } } + "\n'ready'"
                 val d = pending ?: kotlinx.coroutines.CompletableDeferred<CatJs>().also { nd ->
                     pending = nd
                     Thread({
