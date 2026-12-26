@@ -18,7 +18,7 @@ const PL = new Function("Pixel", strip("PixelLooks.js") + "; return { sets, mark
 const Props = new Function(strip("Props.js") + "; return { drawings };")();
 const NL = new Function("Nib", "P", strip("NibLooks.js") + "; return { sets, marks };")(sets.nib, Props);
 Object.assign(sets, PL.sets, NL.sets);
-// the painted families (PaintLooks.js: island, tech and space): the house's marks and each look's Props.js props, in the house pen
+// the painted families (PaintLooks.js: island, tech, space and film): the house's marks and each look's Props.js props, in the house pen
 const IL = new Function("House", "P", strip("PaintLooks.js") + "; return { sets };")({ rule: sets.house.rule }, Props);
 const Sk = new Function(strip("Skeleton.js") + "; return { skeletons, pen };")();
 const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "HouseLooks", "PixelLooks", "NibLooks", "PaintLooks", "Sk", strip("Glyphs.js") + "; return { at };")({ drawings: {} }, sets.nib, sets.circuit, sets.handheld, sets.console, { sets: {} }, PL, NL, { sets: {} }, Sk);

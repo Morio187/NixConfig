@@ -25,7 +25,8 @@
 // nib family (NibLooks.js: Potions, Wilds, Cursed rum, Woe) Great hall's marks and its Props.js props, inked by the nib;
 // the painted families (PaintLooks.js: the island looks, Island life, Island park, Reef, Wayfinder, and the tech looks,
 // Neon rain, Test chamber, Flux time, Trash planet, and the space looks, Hyperspace, Dark side, Space ranger, Towel
-// day) the house's marks and their Props.js props.
+// day, and the film looks, Bathhouse, Forest spirit, Let it snow, Balloon house) the house's marks and their Props.js
+// props.
 
 // the drawing box is 10 cells: PixelGlyph's cell is a tenth of the icon's size
 var box = 10;

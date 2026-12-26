@@ -5,7 +5,8 @@
 // The painted families: looks that keep the house's marks and draw their Props.js props, by their Themes.js glyphs:
 // the island family, "pebble" Island life, "facet" Island park, "coral" Reef, "wave" Wayfinder; the tech family,
 // "neon" Neon rain, "lab" Test chamber, "flux" Flux time, "scrap" Trash planet; the space family, "twinkle"
-// Hyperspace, "saber" Dark side, "stud" Space ranger, "guide" Towel day.
+// Hyperspace, "saber" Dark side, "stud" Space ranger, "guide" Towel day; the film family, "brush" Bathhouse,
+// "droplet" Forest spirit, "flake" Let it snow, "bauble" Balloon house.
 // Their marks are the house's, unchanged (as the house family's: Glyphs.houseMark). Their props are the Props.js
 // drawings, each slot a drawing of its own, in their own colours wherever the look shows them in colour
 // (Glyphs.paintLayers: paint true); where a prop is drawn in the ink (a gauge part way full, an empty workspace, the
@@ -35,5 +36,6 @@ var sets = {
     twinkle: set(["prop_saber", "prop_xwing", "prop_powercell", "prop_coin", "prop_station", "prop_star4", "prop_planet", "prop_asteroid"]),
     saber: set(["prop_station", "prop_tie", "prop_redsaber", "prop_coin", "prop_redcrystal", "prop_comet", "prop_moon"]),
     stud: set(["prop_rocket", "prop_laser", "prop_fueltank", "prop_battery", "prop_star5", "prop_jetpack", "prop_ufo"]),
-    guide: set(["prop_towel", "prop_fish", "prop_teacup", "prop_coin", "prop_petunia", "prop_tablet", "prop_bag"])
+    guide: set(["prop_towel", "prop_fish", "prop_teacup", "prop_coin", "prop_petunia", "prop_tablet", "prop_bag"]),
+    brush: set(["prop_token", "prop_train", "prop_kettle", "prop_nugget", "prop_onsen", "prop_washtub", "prop_bun"])
 };
