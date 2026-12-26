@@ -12,7 +12,7 @@ const ownSet = f => new Function(strip("theme/glyphs/" + f) + "; return { rule, 
 const Nib = ownSet("Nib.js"), Circuit = ownSet("Circuit.js"), Pixel = ownSet("Pixel.js"), Console = ownSet("Console.js");
 const House = new Function(strip("theme/glyphs/House.js") + "; return { rule, swap, pen, of, at };")();
 const HL = new Function("House", strip("theme/glyphs/HouseLooks.js") + "; return { sets };")(House); // the house family
-const PL = new Function("Pixel", strip("theme/glyphs/PixelLooks.js") + "; return { sets };")({ ...Pixel, bits: new Function(strip("theme/glyphs/Pixel.js") + "; return bits;")() }); // the pixel family
+const PL = new Function("Pixel", strip("theme/glyphs/PixelLooks.js") + "; return { sets };")({ ...Pixel, ...new Function(strip("theme/glyphs/Pixel.js") + "; return { bits, runs };")() }); // the pixel family
 const drawn = id => (({ nib: Nib, circuit: Circuit, handheld: Pixel, console: Console })[T.worldOf(id).glyphs] ?? HL.sets[T.worldOf(id).glyphs] ?? PL.sets[T.worldOf(id).glyphs])?.drawings ?? B;
 
 // Theme.qml's fallbacks for the gauges a world leaves out

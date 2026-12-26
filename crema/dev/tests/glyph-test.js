@@ -11,7 +11,7 @@ const own = f => new Function(strip(path.join(dir, f)) + "; return { rule, drawi
 const Nib = own("Nib.js"), Circuit = own("Circuit.js"), Pixel = own("Pixel.js"), Console = own("Console.js");
 const Sk = new Function(strip(path.join(dir, "Skeleton.js")) + "; return { skeletons, has, pen };")();
 const HL = new Function("House", strip(path.join(dir, "HouseLooks.js")) + "; return { rule, sets };")(H);
-const PL = new Function("Pixel", strip(path.join(dir, "PixelLooks.js")) + "; return { rule, sets, marks, gauges };")({ ...Pixel, bits: new Function(strip(path.join(dir, "Pixel.js")) + "; return bits;")() });
+const PL = new Function("Pixel", strip(path.join(dir, "PixelLooks.js")) + "; return { rule, sets, marks, gauges };")({ ...Pixel, ...new Function(strip(path.join(dir, "Pixel.js")) + "; return { bits, runs };")() });
 const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "House", "HouseLooks", "PixelLooks", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf };")({ drawings: P }, Nib, Circuit, Pixel, Console, H, HL, PL, Sk);
 const T = new Function(strip(path.join(root, "theme/Themes.js")) + "; return { worlds, props, worldOf };")();
 const sets = { nib: Nib, circuit: Circuit, handheld: Pixel, console: Console }; // the looks with a set of their own
@@ -167,7 +167,15 @@ for (const [set, S] of Object.entries(PL.sets)) {
         a.ok(cellsOk(d.fill, 2) && (!d.level || cellsOk(d.level, 2)), `${set} ${n}: 12 cell sprite`);
         a.ok(d.s && cellsOk(d.s.fill, 3) && (!d.s.level || cellsOk(d.s.level, 3)), `${set} ${n}: 8 cell sprite`);
         a.ok(G.at(set, n, 16) === d.s && G.at(set, n, 24) === d, `${set} ${n}: small variant`);
-        a.deepStrictEqual(G.paintLayers(n, set), [], `${set} ${n}: no paint`);
+        // a sprite in colours: its layers on the same cells, each a colour; the one-colour form is drawn from the same rows
+        a.strictEqual(!!d.paint, !!d.s.paint, `${set} ${n}: both sizes in colour or neither`);
+        if (!d.paint) a.deepStrictEqual(G.paintLayers(n, set), [], `${set} ${n}: no paint`);
+        for (const [v, z, u] of d.paint ? [[d, 24, 2], [d.s, 16, 3]] : []) {
+            const ls = G.paintLayers(n, set, z);
+            a.strictEqual(ls.length, v.paint.length, `${set} ${n}: a layer a colour at ${z}`);
+            for (const l of ls) a.ok(cellsOk(G.layer(l.name).body, u) && /^#[0-9a-f]{6}$/.test(l.color) && G.layer(l.name).pixel === Pixel.rule, `${set} ${n}: layer ${l.name}`);
+            a.ok(ls.some(l => l.edge), `${set} ${n}: a layer keeps its contrast on the bar`);
+        }
     }
     a.ok(!G.has(set, "app_terminal") && !G.has(set, "prop_donut") && !G.has(set, "prop_console"), `${set}: draws only its own`);
     for (const [id, p] of Object.entries(T.props)) {

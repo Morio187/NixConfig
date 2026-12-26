@@ -23,7 +23,7 @@ Item {
 
     // shown whole (the emblem, the counter's button, the tray's holder), a prop with its own colours is drawn as the
     // workspaces' painted drawing; a gauge part way full keeps the fill in the world's style
-    readonly property var paint: active && level >= 1 ? Glyphs.paintLayers(glyph, set) : []
+    readonly property var paint: active && level >= 1 ? Glyphs.paintLayers(glyph, set, size) : []
 
     visible: active
     implicitWidth: size

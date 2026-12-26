@@ -13,7 +13,7 @@ const phone = ["palette", "wallpaper", "widgets", "pets", "expand_more", "settin
     "tune", "flashlight_on", "vibration", "nfc", "location_on"];
 const sets = { house: own("House.js"), nib: own("Nib.js"), circuit: own("Circuit.js"), handheld: own("Pixel.js"), console: own("Console.js") };
 // the pixel family (PixelLooks.js): Pocket's marks and each look's own sprites, a set of its own each
-const PL = new Function("Pixel", strip("PixelLooks.js") + "; return { sets, marks };")({ ...sets.handheld, bits: new Function(strip("Pixel.js") + "; return bits;")() });
+const PL = new Function("Pixel", strip("PixelLooks.js") + "; return { sets, marks };")({ ...sets.handheld, ...new Function(strip("Pixel.js") + "; return { bits, runs };")() });
 Object.assign(sets, PL.sets);
 const Sk = new Function(strip("Skeleton.js") + "; return { skeletons, pen };")();
 const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "HouseLooks", "PixelLooks", "Sk", strip("Glyphs.js") + "; return { at };")({ drawings: {} }, sets.nib, sets.circuit, sets.handheld, sets.console, { sets: {} }, PL, Sk);
@@ -53,5 +53,5 @@ for (const [set, o] of Object.entries(PL.sets))
     out.props[set] = Object.fromEntries(Object.keys(o.drawings).filter(n => /^prop_/.test(n) && !(n in PL.marks)).map(n => [n, out.sets[set][n]]));
 const file = path.join(__dirname, "../app/src/main/assets/pens.json"), json = JSON.stringify(out);
 fs.writeFileSync(file, json);
-module.exports = out; // export.js: which looks have a pen of their own
+module.exports = { ...out, pixel: Object.keys(PL.sets) }; // export.js: which looks have a pen of their own, which draw sprites
 console.log(`pens.json: ${Object.entries(out.sets).map(([s, d]) => `${s} ${Object.keys(d).length}`).join(", ")}; props ${Object.entries(out.props).map(([s, d]) => `${s} ${Object.keys(d).length}`).join(", ")}; ${json.length} bytes`);

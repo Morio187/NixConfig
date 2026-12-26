@@ -18,7 +18,8 @@ Item {
     readonly property string glyph: list.length ? list[index % list.length] : ""
     readonly property string set: Theme.world.glyphs || "blocks"
     readonly property bool active: glyph !== "" && Glyphs.has(set, glyph)
-    readonly property var layers: active ? Glyphs.paintLayers(glyph, set) : []
+    // a set of its own shows an empty workspace in one colour, its colours only where there are windows
+    readonly property var layers: active && (focused || occupied || !Glyphs.ruleOf(set)) ? Glyphs.paintLayers(glyph, set, 16) : []
     readonly property string form: glyph + (focused ? "_active" : occupied ? "" : "_empty")
 
     visible: active

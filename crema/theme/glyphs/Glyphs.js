@@ -67,9 +67,21 @@ function shape(set, name) {
 // lines and the outline in o. edge marks the outline, which PropPip moves in lightness where it would vanish on the bar.
 var paint = {};
 var painted = {};
-function paintLayers(name, set) {
-    if (own(set))
-        return []; // a set of its own is drawn in its ink (and gilt), never in painted colours
+// size: the real size it is drawn at, which picks a sprite's 8 cell form (at the set's smallAt and under)
+function paintLayers(name, set, size) {
+    var o = own(set);
+    if (o) { // a set of its own is drawn in its ink (and gilt), but a sprite in its look's colours (PixelLooks.js paint)
+        var d = o.drawings[name];
+        if (!d || !d.paint)
+            return [];
+        var small = size <= o.rule.smallAt && d.s, key = set + "/" + name + (small ? "/s" : "");
+        if (!(key in painted))
+            painted[key] = (small ? d.s : d).paint.map(function (l, i) {
+                paint[key + "/" + i] = { body: l[0], stroke: false, w: box, h: box, pixel: o.rule }; // pixel: snapped by its rule
+                return { name: key + "/" + i, color: l[1], edge: l[2] };
+            });
+        return painted[key];
+    }
     if (name in painted)
         return painted[name];
     var d = P.drawings[name];
