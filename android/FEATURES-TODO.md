@@ -144,7 +144,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] "Less motion" switch (Calm.kt, CalmTest)
 - [x] Screensaver (DreamService) with the café (seen on the emulator upright and sideways in the house look, the widest fonts, a script and wide capitals)
 - [x] A lock-screen wallpaper to match the screensaver: both use the look's own still (Walls.follow, Dream.kt); a photo the user set stays
-- [ ] House guide on the phone, covering every phone feature
+- [x] House guide on the phone, covering every phone feature: hold home → More → House guide, 81 features in 10 areas, each with a how-to in English and German (the phone's or crema's language); `GuideTextsTest` (JVM) checks both languages and that every Home settings section, page and hold-menu row is named. "Phone colours follow the look" left out: its permission is only granted by hand from the laptop
 
 ## 10. Phone and laptop together
 - [ ] Sync beans, tins, stats, quests, wardrobe, furniture, napkin and orders (desktop session does the sync core)

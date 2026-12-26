@@ -20,6 +20,8 @@ object Words {
         "Order pad" to R.string.w_menu_pad,
         "To-dos" to R.string.w_menu_todos,
         "More" to R.string.w_menu_more,
+        "House guide" to R.string.w_menu_guide,
+        "Control centre" to R.string.w_menu_centre,
         "Home settings" to R.string.w_menu_settings,
         "Add to home" to R.string.w_app_add,
         "Remove from home" to R.string.w_app_remove,
