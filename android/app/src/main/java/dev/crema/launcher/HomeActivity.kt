@@ -293,11 +293,25 @@ fun Home(apps: LauncherApps) {
     LaunchedEffect(lookId) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { SystemColors.follow(ctx, look) } }
     LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Pens.load(ctx) } } // the looks' icon pens, off the main thread
     // every launchable app in every profile (a work profile's carry its badge), kept current as apps come and go
-    fun load() = apps.profiles.flatMap { apps.getActivityList(null, it) }.sortedBy { it.label.toString().lowercase() }
-    var all by remember { mutableStateOf(load()) }
+    fun load() = apps.profiles.flatMap { apps.getActivityList(null, it) }.sortedBy { it.title.lowercase() }
+    var all by remember { titles.clear(); mutableStateOf(load()) } // a new locale re-creates home: its labels read afresh
     // apps uninstalled while home runs, as "package/" and "#user" (an app's key is "package/activity#user"): they leave
     // home below. Only a real removal: an app disabled or in a paused profile is away, and keeps its places
     val gone = remember { androidx.compose.runtime.mutableStateListOf<Pair<String, String>>() }
+    // a look's new system colours mark every app changed (an overlay each), 20-40 calls in a row: one reload for the
+    // burst, off the main thread, which reads those apps' labels again (a read loads the app's resources); home shows
+    // the kept ones meanwhile
+    val changed = remember { kotlinx.coroutines.channels.Channel<String>(kotlinx.coroutines.channels.Channel.UNLIMITED) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val pkgs = mutableSetOf(changed.receive()); kotlinx.coroutines.delay(300)
+            while (true) pkgs += changed.tryReceive().getOrNull() ?: break
+            all = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                apps.profiles.flatMap { apps.getActivityList(null, it) }.forEach { if (it.componentName.packageName in pkgs) titles[titleKey(it)] = it.label.toString() }
+                load()
+            }
+        }
+    }
     androidx.compose.runtime.DisposableEffect(apps) {
         val cb = object : LauncherApps.Callback() {
             override fun onPackageRemoved(pkg: String, user: android.os.UserHandle) {
@@ -306,7 +320,7 @@ fun Home(apps: LauncherApps) {
                 all = load()
             }
             override fun onPackageAdded(pkg: String, user: android.os.UserHandle) { all = load() }
-            override fun onPackageChanged(pkg: String, user: android.os.UserHandle) { all = load() }
+            override fun onPackageChanged(pkg: String, user: android.os.UserHandle) { changed.trySend(pkg) }
             override fun onPackagesAvailable(pkgs: Array<out String>, user: android.os.UserHandle, replacing: Boolean) { all = load() }
             override fun onPackagesUnavailable(pkgs: Array<out String>, user: android.os.UserHandle, replacing: Boolean) { all = load() }
         }
@@ -1092,7 +1106,13 @@ fun glyph(a: LauncherActivityInfo): androidx.compose.ui.graphics.ImageBitmap? =
 // one look, one icon style: the app's mark in the look's ink (Glyph.kt), on the look's plate. The monochrome layer when
 // the app ships one; else the whole icon read by colour, so the mark keeps its inner lines; its initial only when the
 // icon is one flat colour. Cropped to the mark, so every glyph sits the same size on its plate
-fun glyphOf(app: LauncherActivityInfo): androidx.compose.ui.graphics.ImageBitmap = glyphOfIcon(app.getIcon(0), app.label.toString())
+fun glyphOf(app: LauncherActivityInfo): androidx.compose.ui.graphics.ImageBitmap = glyphOfIcon(app.getIcon(0), app.title)
+
+// an app's label, kept: LauncherActivityInfo.label loads the app's resources at every read, and home read it in each
+// tile's composition and per comparison in its sort (a look change: 20-40 apps' on the main thread)
+internal val titles = java.util.concurrent.ConcurrentHashMap<String, String>()
+internal fun titleKey(a: LauncherActivityInfo) = a.componentName.flattenToString() + "#" + a.user.hashCode()
+val LauncherActivityInfo.title: String get() = titles.getOrPut(titleKey(this)) { label.toString() }
 fun glyphOfIcon(icon: android.graphics.drawable.Drawable, label: String): androidx.compose.ui.graphics.ImageBitmap {
     fun px(d: android.graphics.drawable.Drawable) = IntArray(192 * 192).also { d.toBitmap(192, 192).getPixels(it, 0, 192, 0, 0, 192, 192) }
     val ink = Glyph.pick((icon as? android.graphics.drawable.AdaptiveIconDrawable)?.monochrome?.let { px(it) }, px(icon), 192, 192)
@@ -1174,7 +1194,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
         Box(Modifier.size(side).onGloballyPositioned { origin[1] = it.positionInWindow(); plate[0] = it.boundsInRoot() }.dropRing(target, p.accent, corner)
             .background(p.raised, RoundedCornerShape(corner))
             .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), RoundedCornerShape(corner)), contentAlignment = Alignment.Center) {
-            if (g != null && (shortcut != null || LiveIcons.kind(ctx, app) == null)) Image(g, contentDescription = app.label.toString(), modifier = Modifier.size(30.dp * ip.scale),
+            if (g != null && (shortcut != null || LiveIcons.kind(ctx, app) == null)) Image(g, contentDescription = app.title, modifier = Modifier.size(30.dp * ip.scale),
                 colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink))
             if (shortcut == null) LiveOverlay(app, look, p) // clock hands, calendar date, install ring, archived cloud (LiveIcons.kt)
             // the notification dot, in the look's accent
@@ -1186,7 +1206,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
                     Image(b, null, Modifier.size(12.dp), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink)) } }
             else ProfileBadge(app.user, p) // the briefcase, or a clone's or private space's own badge (Badges.kt)
         }
-        if (label && ip.labels) ContrastLabel((shortcut?.shortLabel ?: app.label).toString(), look, p, onWall)
+        if (label && ip.labels) ContrastLabel(shortcut?.shortLabel?.toString() ?: app.title, look, p, onWall)
     }
 }
 
@@ -1212,7 +1232,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             val s = q.trim().lowercase()
             val kind = Search.category(s)
             all.mapNotNull { a ->
-                val rank = Search.rank(a.label.toString().lowercase(), s).takeIf { it >= 0 }
+                val rank = Search.rank(a.title.lowercase(), s).takeIf { it >= 0 }
                     ?: if (kind != null && a.applicationInfo.category == kind) 4 else -1 // a category's word: its apps after every name hit
                 if (rank < 0) null else rank to a
             }.sortedBy { it.first }.map { it.second }
@@ -1281,7 +1301,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
             keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = {
                 // a name hit only: with category hits alone ("music") the key still searches the web, as before
-                val top = shown.firstOrNull()?.takeIf { Search.rank(it.label.toString().lowercase(), q.trim().lowercase()) >= 0 }
+                val top = shown.firstOrNull()?.takeIf { Search.rank(it.title.lowercase(), q.trim().lowercase()) >= 0 }
                 val sum = Sums.answer(q)
                 if (sum != null) Search.copy(ctx, sum.text) else if (q.isNotBlank() && top != null) tryOpen(ctx) { apps.startMainActivity(top.componentName, top.user, null, null) } else if (q.isNotBlank()) Search.web(ctx, q.trim())
             }),
@@ -1407,7 +1427,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
         }
         }
         // the A-Z scroller on the right edge (Scroller.kt), for the whole list only: a search's hits are ranked, not A-Z
-        if (q.isBlank() && DrawerSort.effective == "name") FastScroller(grid, remember(list) { list.map { it.label.toString() } }, look, p, Modifier.align(Alignment.CenterEnd).offset(x = 16.dp)) { held = it }
+        if (q.isBlank() && DrawerSort.effective == "name") FastScroller(grid, remember(list) { list.map { it.title } }, look, p, Modifier.align(Alignment.CenterEnd).offset(x = 16.dp)) { held = it }
         // the work tab's pause, floating at the foot of the list as the Pixel's does
         if (work != null && q.isBlank() && t == 1)
             Row(Modifier.align(Alignment.BottomEnd).padding(bottom = 8.dp, end = 8.dp).testTag("work-pause").clip(RoundedCornerShape(radius)).background(p.accent)

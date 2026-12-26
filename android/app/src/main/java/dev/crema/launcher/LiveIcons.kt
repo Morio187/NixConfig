@@ -172,8 +172,8 @@ fun BoxScope.LiveOverlay(app: LauncherActivityInfo, look: Look, p: Palette) {
     val ctx = LocalContext.current
     val s = IconPrefs.of(ctx).scale // the faces grow with the plate (Home settings' icon size)
     when (LiveIcons.kind(ctx, app)) {
-        LiveIcons.Kind.CLOCK -> Dial(p, app.label.toString(), s)
-        LiveIcons.Kind.CALENDAR -> Day(look, p, app.label.toString(), s)
+        LiveIcons.Kind.CLOCK -> Dial(p, app.title, s)
+        LiveIcons.Kind.CALENDAR -> Day(look, p, app.title, s)
         null -> {}
     }
     val k = remember(app) { LiveIcons.sessionKey(app) }

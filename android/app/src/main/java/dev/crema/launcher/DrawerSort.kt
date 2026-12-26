@@ -133,7 +133,7 @@ fun orderedApps(all: List<LauncherActivityInfo>): List<LauncherActivityInfo> {
     LaunchedEffect(times) { times?.let { DrawerSort.installed = it.first } }
     return remember(all, order, times) {
         val (inst, used) = times ?: return@remember all // the name order the list already has, until the times are read
-        Orders.sort(all, order, { it.label.toString() }, { used[it.componentName.packageName] ?: 0L }, { inst[it.componentName.packageName] ?: 0L }, Folder::kind)
+        Orders.sort(all, order, { it.title }, { used[it.componentName.packageName] ?: 0L }, { inst[it.componentName.packageName] ?: 0L }, Folder::kind)
     }
 }
 
