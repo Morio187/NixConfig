@@ -381,6 +381,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
     }
     // unpairing asks twice: the first tap arms it for three seconds (CleanUp's, the laptop's Grounds page)
     var unpairArmed by remember { mutableStateOf(false) }
+    val say = { en: String -> Words.of(ctx, en) } // the sync's lines, built from parts, in the phone's language
     androidx.compose.runtime.LaunchedEffect(unpairArmed) { if (unpairArmed) { kotlinx.coroutines.delay(3000); unpairArmed = false } }
     LazyColumn(state = if (showHidden || showPages || showScreenTime || showUninstall || showSync) pageList else mainList, modifier = Modifier.fillMaxSize().testTag("settings").background(p.surface).safeDrawingPadding().padding(16.dp)) {
         if (showHidden) {
@@ -474,13 +475,13 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             return@LazyColumn
         }
         if (showSync) {
-            val note = @Composable { t: String -> Text(t, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 12.dp)) }
+            val note = @Composable { t: String -> Text(Words.of(t), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 12.dp)) }
             item { row("‹  Home settings", onClick = { syncPage = false }) }
             item { Spacer(Modifier.height(16.dp)); title("Sync with the laptop")
-                Text("The look, the cat and the café, kept in step through crema's server, sealed so that only your devices can read them.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 16.dp)) }
+                Text(Words.of("The look, the cat and the café, kept in step through crema's server, sealed so that only your devices can read them."), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 16.dp)) }
             if (paired) {
-                item { row(Sync.headline(true, laptop), Sync.lastLine(synced, failed, now), tag = "sync-status", i = 0, n = 2) }
-                item { row(Sync.pending(dirty, synced), if (dirty) "Made on this phone and kept here; they go at the next sync" else null, tag = "sync-pending", i = 1, n = 2) }
+                item { row(Sync.headline(true, laptop, say), Sync.lastLine(synced, failed, now, say), tag = "sync-status", i = 0, n = 2) }
+                item { row(Sync.pending(dirty, synced, say), if (dirty) "Made on this phone and kept here; they go at the next sync" else null, tag = "sync-pending", i = 1, n = 2) }
                 item { header("This phone") }
                 item { row("Pair again or with a new laptop", "Scan the laptop's code; the phone then takes the laptop's copy", tag = "sync-pair", nav = true, onClick = onPair) }
                 item {
@@ -488,7 +489,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                         .clickable(role = androidx.compose.ui.semantics.Role.Button) {
                             if (unpairArmed) { unpairArmed = false; Sync.unpair(ctx); Haptics.play(feel, androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm, "unpaired") } else unpairArmed = true
                         }.padding(horizontal = 16.dp, vertical = 12.dp), contentAlignment = Alignment.CenterStart) {
-                        Text(if (!unpairArmed) "Unpair this phone" else if (dirty) "Tap again to unpair; the changes waiting stay on this phone only" else "Tap again to unpair",
+                        Text(Words.of(if (!unpairArmed) "Unpair this phone" else if (dirty) "Tap again to unpair; the changes waiting stay on this phone only" else "Tap again to unpair"),
                             color = if (unpairArmed) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
                     }
                 }
@@ -715,7 +716,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                 onClick = { tryOpen(ctx, "Night light isn't available") { ctx.startActivity(nightPage) } }) }
         }
         item { header("Laptop") }
-        item { if (paired) row(Sync.headline(true, laptop), Sync.lastLine(synced, failed, now), tag = "sync-row", nav = true, onClick = { syncPage = true })
+        item { if (paired) row(Sync.headline(true, laptop, say), Sync.lastLine(synced, failed, now, say), tag = "sync-row", nav = true, onClick = { syncPage = true })
             else row("Pair with the laptop", "The look, the cat and the café, kept in step", tag = "sync-row", nav = true, onClick = { syncPage = true }) }
     }
 }

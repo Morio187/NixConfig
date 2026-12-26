@@ -86,18 +86,22 @@ object Sync {
             .filter { val d = it.optString("d"); d.isNotEmpty() && d != me && d != "v1" && !d.startsWith("phone-") }
             .maxByOrNull { it.optLong("t") }?.getString("d")
     }
-    fun ago(ms: Long, now: Long): String {
+    // w: the phone's words for crema's English (Words.of); the English itself where none is given (SyncStatusTest)
+    fun ago(ms: Long, now: Long, w: (String) -> String = { it }): String {
         val m = ((now - ms) / 60_000).coerceAtLeast(0)
-        return when { m < 1 -> "just now"; m < 60 -> "$m min ago"; m < 24 * 60 -> "${m / 60} h ago"; m < 48 * 60 -> "yesterday"; else -> "${m / (24 * 60)} days ago" }
+        return when { m < 1 -> w("just now"); m < 60 -> w("%1\$d min ago").format(m); m < 24 * 60 -> w("%1\$d h ago").format(m / 60)
+            m < 48 * 60 -> w("yesterday"); else -> w("%1\$d days ago").format(m / (24 * 60)) }
     }
-    fun headline(paired: Boolean, laptop: String?) = if (!paired) "Not paired" else "Paired with ${laptop ?: "the laptop"}"
-    fun lastLine(synced: Long, failed: Boolean, now: Long) = when {
-        failed && synced > 0 -> "The last sync didn't work · worked ${ago(synced, now)}"
-        failed -> "The last sync didn't work · never synced yet"
-        synced > 0 -> "Synced ${ago(synced, now)}"
-        else -> "Not synced yet"
+    fun headline(paired: Boolean, laptop: String?, w: (String) -> String = { it }) =
+        if (!paired) w("Not paired") else if (laptop == null) w("Paired with the laptop") else w("Paired with %1\$s").format(laptop)
+    fun lastLine(synced: Long, failed: Boolean, now: Long, w: (String) -> String = { it }) = when {
+        failed && synced > 0 -> w("The last sync didn't work · worked %1\$s").format(ago(synced, now, w))
+        failed -> w("The last sync didn't work · never synced yet")
+        synced > 0 -> w("Synced %1\$s").format(ago(synced, now, w))
+        else -> w("Not synced yet")
     }
-    fun pending(dirty: Boolean, synced: Long) = if (dirty) "Changes waiting to sync" else if (synced > 0) "All synced" else "Nothing waiting to sync"
+    fun pending(dirty: Boolean, synced: Long, w: (String) -> String = { it }) =
+        w(if (dirty) "Changes waiting to sync" else if (synced > 0) "All synced" else "Nothing waiting to sync")
     val saved = androidx.compose.runtime.mutableIntStateOf(0) // goes up with every save of the doc: what the cat wears may have changed
     // the merged state, as last pulled. A doc cut short (the phone died mid-write) is no doc: kept aside, and nothing left to
     // send, so it never goes over the server's good one; the next pull (from version 0) brings everything back (SyncDocTest)

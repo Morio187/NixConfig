@@ -270,7 +270,7 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<Str
             androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, act = clean)))
     // the sync with the laptop (Home settings' page), in English and German
     if (sync != null && t.length >= 3 && Search.syncWords.any { it.startsWith(t) || t.startsWith(it) })
-        group("crema", listOf(Hit("search-sync", "Sync with the laptop", Sync.headline(Sync.paired(ctx), null), {
+        group("crema", listOf(Hit("search-sync", Words.of(ctx, "Sync with the laptop"), Sync.headline(Sync.paired(ctx), null) { Words.of(ctx, it) }, {
             androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, act = sync)))
     // the slips on the spike, as the laptop's "@" searches them; a tap opens one, or copies the words of one that opens nothing
     if (Tickets.allowed(ctx)) Tickets.found(Tickets.slips.value, q, { "${it.app} ${it.title} ${it.text}" }, { it.time }).take(if (t.startsWith("@")) 20 else 4).let { slips ->
