@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -128,9 +129,9 @@ fun ClubSheet(look: Look, p: Palette, view: ClubView, wearLook: (String) -> Unit
                 val sight = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
                 var box by remember { mutableStateOf(androidx.compose.ui.geometry.Size.Zero) }
                 val fadePx = with(androidx.compose.ui.platform.LocalDensity.current) { fade.toPx() }
-                // a half-hidden tab slides in once picked, clear of the fade
+                // a half-hidden tab slides in once picked, clear of the fade; each tab is 48 dp to touch, its pill drawn at its own size
                 LaunchedEffect(tab) { if (i == tab) sight.bringIntoView(androidx.compose.ui.geometry.Rect(-fadePx, 0f, box.width + fadePx, box.height)) }
-                Box(Modifier.bringIntoViewRequester(sight).onSizeChanged { box = androidx.compose.ui.geometry.Size(it.width.toFloat(), it.height.toFloat()) }.clip(CircleShape).background(if (i == tab) p.accent else Color.Transparent)
+                Box(Modifier.minimumInteractiveComponentSize().bringIntoViewRequester(sight).onSizeChanged { box = androidx.compose.ui.geometry.Size(it.width.toFloat(), it.height.toFloat()) }.clip(CircleShape).background(if (i == tab) p.accent else Color.Transparent)
                     .clickable { if (tab != i) { Haptics.play(feel, HapticFeedbackType.SegmentTick, "tab"); tab = i } }
                     .padding(horizontal = 14.dp, vertical = 9.dp).testTag("club-tab-$i"), contentAlignment = Alignment.Center) {
                     Text(t, color = if (i == tab) p.accentInk else p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, maxLines = 1, softWrap = false)

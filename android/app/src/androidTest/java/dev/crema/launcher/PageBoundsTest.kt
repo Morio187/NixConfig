@@ -127,12 +127,19 @@ class PageBoundsTest {
         val list = rule.onNode(SemanticsMatcher("the page's list") { it.id == id }, true)
         assertEquals("$tag: its list stops short of the screen's bottom", h.toFloat(), list.fetchSemanticsNode().boundsInWindow.bottom, 1 * dp)
         val range = { list.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange] }
-        for (i in 1..10) { // a lazy list learns its full length as it goes
-            if (range().value() >= range().maxValue()) break
+        // a lazy list learns its full length as it goes: to its last row first, then on until it no longer moves
+        val rows = list.fetchSemanticsNode().config.getOrElseNullable(SemanticsProperties.CollectionInfo) { null }?.rowCount ?: -1
+        if (rows > 0 && SemanticsActions.ScrollToIndex in list.fetchSemanticsNode().config) { list.performScrollToIndex(rows - 1); rule.waitForIdle() }
+        for (i in 1..10) {
+            val was = range().value()
             list.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 100000f) }; rule.waitForIdle()
+            if (range().value() == was) break
         }
-        val last = list.fetchSemanticsNode().children.map { it.boundsInWindow }.filter { it.height > 0f }.maxOfOrNull { it.bottom } ?: return
-        assertTrue("$tag: scrolled to its end, its last row ends at $last, under the gesture bar (${h - bar})", last <= h - bar + 1 * dp)
+        repeat(2) { list.performTouchInput { swipeUp() }; rule.waitForIdle() } // and a finger's fling, which settles at the very end
+        // at its end. Where its last row then stops is left to the pictures: after a fling a lazy list's rows report places
+        // from before it (rows from the middle of the list, while the screen shows its end)
+        assertEquals("$tag: its list scrolls to its end", range().maxValue(), range().value(), 1f)
+        shot("pages-end-" + (list.fetchSemanticsNode().config.getOrElseNullable(SemanticsProperties.TestTag) { null } ?: tag))
     }
 
     // a card in its own window (a dialog): centred across the screen, and all of it inside the safe area

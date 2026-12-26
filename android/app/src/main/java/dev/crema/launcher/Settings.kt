@@ -741,5 +741,5 @@ internal fun switchColors(p: Palette) = SwitchDefaults.colors(checkedThumbColor 
 
 // a full page's list: its ground runs on under the gesture bar to the screen's edge, and the list's end scrolls 16 dp clear
 // of the bar (the bar's inset is the list's content padding, not the page's). The keyboard still lifts the list, as before
-fun Modifier.pageInsets() = windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).imePadding()
+@Composable fun Modifier.pageInsets() = windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).imePadding()
 @Composable fun pageEnd() = PaddingValues(bottom = WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Bottom).asPaddingValues().calculateBottomPadding() + 16.dp)
