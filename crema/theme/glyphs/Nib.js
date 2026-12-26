@@ -31,7 +31,7 @@ var drawings = {
     // money: a galleon, a thick gold coin seen from above
     prop_galleon: { d: "M3.5 10a8.5 5.5 0 1 1 17 0a8.5 5.5 0 1 1-17 0ZM3.5 10v3.5a8.5 5.5 0 0 0 17 0V10M8.5 10.2l3.5-2.4 3.5 2.4", gilt: "M3.5 10a8.5 5.5 0 1 1 17 0a8.5 5.5 0 1 1-17 0Z" },
     // temperature: a candle in its dish, the flame lit
-    prop_candle: { d: "M9 20.5V10.5h6v10M15 10.5v3.8M12 10.5V8.8M4.5 20.5h15", gilt: "M12 2.2c1.9 2 2.7 3.5 2.7 4.7a2.7 2.7 0 0 1-5.4 0c0-1.2.8-2.7 2.7-4.7Z" },
+    prop_candle: { d: "M9 20.5V10.5h6v10M15 10.5v3.8M12 10.5V8.8M4.5 20.5h15", level: "M9 20.5V10.5h6v10Z", gilt: "M12 2.2c1.9 2 2.7 3.5 2.7 4.7a2.7 2.7 0 0 1-5.4 0c0-1.2.8-2.7 2.7-4.7Z" },
     // CPU: a seeing glass on a wide stand (a narrow foot read as a light bulb), a glint at the top left
     prop_orb: { d: "M19 9.5a7 7 0 1 1-14 0a7 7 0 1 1 14 0ZM8 16.5h8l1.5 4.5h-11Z", gilt: "M8.2 9.1a3.8 3.8 0 0 1 3.4-3.8c-.4 1.6-1.6 3-3.4 3.8Z" },
     // memory: a square chip, pins on all four sides, the die lit (a long chip read as a capsule)
@@ -68,6 +68,9 @@ var drawings = {
     power_settings_new: { d: "M7 6a8 8 0 1 0 10 0M12 2.5v9" },
     // widgets: three tiles and a fourth on its corner, apart (the skeleton's touch under the broad nib)
     widgets: { d: "M3 3h7v7H3ZM3 14h7v7H3ZM14 14h7v7h-7ZM17.5 2L22 6.5L17.5 11L13 6.5Z" },
+    // a paw, inked solid: the main pad an outline, a loop inside it and a stroke at its heart, each toe an oval with a stroke
+    // down its middle (the skeleton's dot toes fell apart under the nib and weighed far less than the gift beside them)
+    pets: { d: "M12 11C14.8 11 18.2 14.6 18.2 17.4C18.2 19.8 15.9 21 12 20C8.1 21 5.8 19.8 5.8 17.4C5.8 14.6 9.2 11 12 11ZM12 13.6C13.8 13.6 15.8 15.9 15.8 17.3C15.8 18.4 14.4 18.6 12 18.1C9.6 18.6 8.2 18.4 8.2 17.3C8.2 15.9 10.2 13.6 12 13.6ZM10 16.6H14M6.8 10.3a1.5 1.9 0 1 1-3 0a1.5 1.9 0 1 1 3 0ZM5.3 9.7v1.2M10.5 5.6a1.5 1.9 0 1 1-3 0a1.5 1.9 0 1 1 3 0ZM9 5v1.2M16.5 5.6a1.5 1.9 0 1 1-3 0a1.5 1.9 0 1 1 3 0ZM15 5v1.2M20.2 10.3a1.5 1.9 0 1 1-3 0a1.5 1.9 0 1 1 3 0ZM18.7 9.7v1.2" },
     // suspend: the moon and a z
     bedtime: { d: "M11 3.5A8.5 8.5 0 1 0 20 13.5A7 7 0 0 1 11 3.5ZM15 3h4.5l-4.5 5h4.5", gilt: "M11 3.5A8.5 8.5 0 1 0 20 13.5A7 7 0 0 1 11 3.5Z" },
 };

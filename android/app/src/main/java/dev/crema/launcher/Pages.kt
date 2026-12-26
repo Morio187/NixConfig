@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -124,15 +125,22 @@ fun PageSelector(look: Look, p: Palette, dark: Boolean, pager: PagerState, occup
                     Canvas(Modifier.size(24.dp).graphicsLayer { scaleX = pop; scaleY = pop; alpha = if (focused || full) 1f else 0.62f }) {
                         val ink = if (focused) (if (dark) p.accent else p.ink) else if (full) (if (dark) p.inkSoft else p.accent) else p.inkSoft
                         when {
+                            // a sprite in its look's colours (the pixel family): the counter, and a page with apps or in focus;
+                            // an empty page falls to the pen's one colour below, as PropPip.qml
+                            i == 0 && w.counter.isNotEmpty() -> paint(w.counter, p.surface)
+                            i > 0 && w.pip == "prop" && fam != null && (focused || full) && w.pips.getOrNull((i - 1) % w.pips.size.coerceAtLeast(1))?.isNotEmpty() == true ->
+                                paint(w.pips[(i - 1) % w.pips.size], p.surface)
                             i == 0 && fam != null && w.counterName in fam ->
                                 pen(ctx, w.pen, w.counterName, if (focused) (if (dark) p.accent else p.ink) else p.inkSoft, solid = true)
                             i > 0 && w.pip == "prop" && fam != null && w.pipNames.isNotEmpty() -> {
                                 // the bar's three states: the focused page is the active workspace, a page with apps one with windows
                                 val n = w.pipNames[(i - 1) % w.pipNames.size]
                                 val form = n + if (focused) "_active" else if (full) "" else "_empty"
-                                pen(ctx, w.pen, if (form in fam) form else n, if (focused) p.accent else p.ink, solid = true)
+                                // an empty page of a painted family in its pen (the nib and painted families) recedes in a grey half way
+                                // to the ground, as PropPip.qml
+                                val quiet = !focused && !full && w.pips.isNotEmpty() && Pens.kit?.rules?.get(w.pen)?.engine != "circuit"
+                                pen(ctx, w.pen, if (form in fam) form else n, if (focused) p.accent else if (quiet) lerp(p.ink, p.surface, 0.5f) else p.ink, solid = true)
                             }
-                            i == 0 && w.counter.isNotEmpty() -> paint(w.counter, p.surface)
                             i == 0 -> coffee(Markers.cup, focused, ink, p.accentInk)
                             w.pip == "piece" -> piece(i - 1, w.pieces.getOrElse((i - 1) % 7) { p.accent }, !focused && !full, p.inkSoft)
                             w.pip == "prop" && w.pips.isNotEmpty() -> paint(w.pips[(i - 1) % w.pips.size], p.surface)

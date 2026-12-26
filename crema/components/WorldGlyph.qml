@@ -19,6 +19,7 @@ Item {
     property real size: 20
     property color color: Theme.c.ink
     property bool solid: false // a gauge filling up: the drawing's level block is lit too
+    property var gilt // the lit part's colour, when a gauge sets it (PropFill: grey where empty), else the rule's
 
     readonly property var d: Glyphs.at(set, name, size)
     readonly property var rule: Glyphs.ruleOf(set) ?? ({})
@@ -53,7 +54,7 @@ Item {
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
                 strokeWidth: -1
-                fillColor: Theme.dark ? root.rule.gilt?.[0] ?? "transparent" : root.rule.gilt?.[1] ?? "transparent"
+                fillColor: root.gilt ?? (Theme.dark ? root.rule.gilt?.[0] ?? "transparent" : root.rule.gilt?.[1] ?? "transparent")
                 PathSvg { path: root.nib ? root.d?.gilt ?? "" : "" }
             }
         }

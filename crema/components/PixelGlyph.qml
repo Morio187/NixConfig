@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import qs.theme
 import "../theme/glyphs/Glyphs.js" as Glyphs
+import "../theme/glyphs/Circuit.js" as Circuit
 
 // One of a theme world's own drawings (theme/glyphs/Props.js): a smooth 24 px drawing, outlined in 2 px round
 // strokes like the house CoffeeIcon, or solid (a gauge filling up: the silhouette filled, its lines drawn over it, so a
@@ -16,6 +17,7 @@ Item {
     property real cell: 2
     property color color: Theme.c.ink
     property bool solid: false
+    property var gilt // a nib drawing's lit part in this colour instead of its rule's (WorldGlyph)
 
     readonly property var shape: set === "paint" ? Glyphs.layer(name) : Glyphs.shape(set, name)
     readonly property bool painted: set === "paint"
@@ -28,7 +30,7 @@ Item {
         visible: !!root.shape && !root.shape.style
         width: 24
         height: 24
-        scale: root.cell * Glyphs.box / 24
+        scale: root.shape?.pixel ? 1 : root.cell * Glyphs.box / 24 // a sprite's layer is put on whole pixels instead
         transformOrigin: Item.TopLeft
         preferredRendererType: Shape.CurveRenderer
 
@@ -39,7 +41,7 @@ Item {
             fillColor: root.painted ? (root.shape?.stroke ? "transparent" : root.color) : root.solid ? root.color : "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
-            PathSvg { path: root.shape?.body ?? "" }
+            PathSvg { path: root.shape?.pixel ? Circuit.snap(root.shape.body, root.cell * Glyphs.box, root.shape.pixel) : root.shape?.body ?? "" }
         }
         ShapePath { // the detail lines
             strokeWidth: root.painted ? -1 : 2
@@ -58,6 +60,7 @@ Item {
             size: root.cell * Glyphs.box
             color: root.color
             solid: root.solid
+            gilt: root.gilt
         }
     }
     Loader {

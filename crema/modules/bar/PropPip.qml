@@ -18,7 +18,8 @@ Item {
     readonly property string glyph: list.length ? list[index % list.length] : ""
     readonly property string set: Theme.world.glyphs || "blocks"
     readonly property bool active: glyph !== "" && Glyphs.has(set, glyph)
-    readonly property var layers: active ? Glyphs.paintLayers(glyph, set) : []
+    // a set of its own shows an empty workspace in one colour, its colours only where there are windows
+    readonly property var layers: active && (focused || occupied || !Glyphs.ruleOf(set)) ? Glyphs.paintLayers(glyph, set, 16) : []
     readonly property string form: glyph + (focused ? "_active" : occupied ? "" : "_empty")
 
     visible: active
@@ -58,7 +59,10 @@ Item {
             set: root.set
             name: !root.active ? "add" : Glyphs.has(root.set, root.form) ? root.form : root.glyph
             cell: 1.6
-            color: root.focused ? Theme.c.accent : Theme.c.ink
+            // an empty workspace of a family drawn in its pen (paint true: the nib and painted families) recedes in a grey
+            // half way to the bar, on either ground; the pen's full ink outshone the painted ones beside it
+            color: root.focused ? Theme.c.accent : !root.occupied && Glyphs.of(root.set, root.glyph)?.paint === true
+                ? Qt.tint(Theme.c.surface, Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.5)) : Theme.c.ink
         }
     }
 }

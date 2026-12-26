@@ -11,7 +11,10 @@ const own = f => new Function(strip(path.join(dir, f)) + "; return { rule, drawi
 const Nib = own("Nib.js"), Circuit = own("Circuit.js"), Pixel = own("Pixel.js"), Console = own("Console.js");
 const Sk = new Function(strip(path.join(dir, "Skeleton.js")) + "; return { skeletons, has, pen };")();
 const HL = new Function("House", strip(path.join(dir, "HouseLooks.js")) + "; return { rule, sets };")(H);
-const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "House", "HouseLooks", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf };")({ drawings: P }, Nib, Circuit, Pixel, Console, H, HL, Sk);
+const PL = new Function("Pixel", strip(path.join(dir, "PixelLooks.js")) + "; return { rule, sets, marks, gauges };")({ ...Pixel, ...new Function(strip(path.join(dir, "Pixel.js")) + "; return { bits, runs };")() });
+const NL = new Function("Nib", "P", strip(path.join(dir, "NibLooks.js")) + "; return { sets };")(Nib, { drawings: P });
+const IL = new Function("House", "P", strip(path.join(dir, "PaintLooks.js")) + "; return { sets };")(H, { drawings: P });
+const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "House", "HouseLooks", "PixelLooks", "NibLooks", "PaintLooks", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf, points, span, holds };")({ drawings: P }, Nib, Circuit, Pixel, Console, H, HL, PL, NL, IL, Sk);
 const T = new Function(strip(path.join(root, "theme/Themes.js")) + "; return { worlds, props, worldOf };")();
 const sets = { nib: Nib, circuit: Circuit, handheld: Pixel, console: Console }; // the looks with a set of their own
 
@@ -32,7 +35,7 @@ for (const [id, p] of Object.entries(T.props)) {
     const set = T.worldOf(id).glyphs;
     for (const v of Object.values(p))
         for (const x of [].concat(v)) if (/^(prop|app)_/.test(x)) {
-            const S = sets[set] || HL.sets[set];
+            const S = sets[set] || HL.sets[set] || PL.sets[set] || NL.sets[set] || IL.sets[set];
             if (S) a.ok(S.drawings[x], `${id}: ${x} is not drawn in its own set ${set}`);
             else named.add(x);
         }
@@ -154,9 +157,76 @@ for (const [set, S] of Object.entries(HL.sets)) {
         }
     }
 }
+// the pixel family (PixelLooks.js): Pocket's rule and every mark it draws by hand, unchanged; its own props are sprites on
+// Pocket's grids (whole cells, an 8 cell sprite for 16 px); each slot of the bar its own drawing; nothing from Props.js
+const cellsOk = (d, unit) => /^[\d\sMHVZ]+$/.test(d) && d.match(/\d+/g).every(v => v % unit === 0);
+for (const [set, S] of Object.entries(PL.sets)) {
+    a.ok(S.rule === Pixel.rule && G.ruleOf(set) === Pixel.rule, `${set}: Pocket's rule`);
+    for (const [n, d] of Object.entries(Pixel.drawings)) if (!/^prop_/.test(n) && !/^(memory|memory_alt|hard_drive)$/.test(n))
+        for (const z of [16, 24]) a.strictEqual(G.at(set, n, z), G.at("handheld", n, z), `${set} ${n}: Pocket's mark`);
+    for (const n of Object.keys(Sk.skeletons)) if (!Pixel.drawings[n]) a.deepStrictEqual(G.at(set, n, 24), G.at("handheld", n, 24), `${set} ${n}: the skeleton in Pocket's pen`);
+    for (const [n, d] of Object.entries(S.drawings)) {
+        a.ok(cellsOk(d.fill, 2) && (!d.level || cellsOk(d.level, 2)), `${set} ${n}: 12 cell sprite`);
+        a.ok(d.s && cellsOk(d.s.fill, 3) && (!d.s.level || cellsOk(d.s.level, 3)), `${set} ${n}: 8 cell sprite`);
+        a.ok(G.at(set, n, 16) === d.s && G.at(set, n, 24) === d, `${set} ${n}: small variant`);
+        // a sprite in colours: its layers on the same cells, each a colour; the one-colour form is drawn from the same rows
+        a.strictEqual(!!d.paint, !!d.s.paint, `${set} ${n}: both sizes in colour or neither`);
+        if (!d.paint) a.deepStrictEqual(G.paintLayers(n, set), [], `${set} ${n}: no paint`);
+        for (const [v, z, u] of d.paint ? [[d, 24, 2], [d.s, 16, 3]] : []) {
+            const ls = G.paintLayers(n, set, z);
+            a.strictEqual(ls.length, v.paint.length, `${set} ${n}: a layer a colour at ${z}`);
+            for (const l of ls) a.ok(cellsOk(G.layer(l.name).body, u) && /^#[0-9a-f]{6}$/.test(l.color) && G.layer(l.name).pixel === Pixel.rule, `${set} ${n}: layer ${l.name}`);
+            a.ok(ls.some(l => l.edge), `${set} ${n}: a layer keeps its contrast on the bar`);
+        }
+    }
+    a.ok(!G.has(set, "app_terminal") && !G.has(set, "prop_donut") && !G.has(set, "prop_console"), `${set}: draws only its own`);
+    for (const [id, p] of Object.entries(T.props)) {
+        if (T.worldOf(id).glyphs !== set) continue;
+        const slots = [...SLOTS.map(k => [k, p[k] ?? { cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" }[k]]), ["money", p.money[2]]];
+        for (const [k, g] of [...slots, ...p.pip.map(g => ["pip", g])]) a.ok(g && S.drawings[g], `${id}.${k}: ${g} not in ${set}`);
+        const names = slots.map(s => s[1]), fills = names.map(g => S.drawings[g].fill);
+        a.strictEqual(new Set(fills).size, names.length, `${id}: two slots share a drawing (${names.join(", ")})`);
+    }
+}
+// the nib family (NibLooks.js): Great hall's rule and marks, unchanged; its props the Props.js drawings, inked by the nib
+// where drawn in the ink and in their own colours where painted
+for (const [set, S] of Object.entries(NL.sets)) {
+    a.ok(S.rule === Nib.rule && G.ruleOf(set) === Nib.rule, `${set}: Great hall's rule`);
+    for (const n of Object.keys(Nib.drawings)) if (!/^(prop|app)_/.test(n) && !/^(memory|memory_alt|hard_drive)$/.test(n))
+        for (const z of [16, 24]) a.strictEqual(G.at(set, n, z), G.at("nib", n, z), `${set} ${n}: Great hall's mark`);
+    for (const n of Object.keys(Sk.skeletons)) if (!Nib.drawings[n]) a.deepStrictEqual(G.at(set, n, 24), G.at("nib", n, 24), `${set} ${n}: the skeleton in the nib`);
+    for (const [n, d] of Object.entries(S.drawings)) if (/^prop_/.test(n)) {
+        a.ok(P[n] && pathOk(d.d) && pathOk(d.level) && d.paint === true, `${set} ${n}: the Props.js drawing, inked`);
+        a.ok(G.paintLayers(n, set).length >= 2 && G.paintLayers(n, set) === G.paintLayers(n), `${set} ${n}: its own colours`);
+    }
+    a.ok(!G.has(set, "app_terminal") && !G.has(set, "prop_wand"), `${set}: draws only its own`);
+    for (const [id, p] of Object.entries(T.props)) {
+        if (T.worldOf(id).glyphs !== set) continue;
+        const slots = [...SLOTS.map(k => [k, p[k] ?? { cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" }[k]]), ["money", p.money[2]], ...p.pip.map(g => ["pip", g])];
+        for (const [k, g] of slots) a.ok(g && S.drawings[g], `${id}.${k}: ${g} not in ${set}`);
+    }
+}
+// the painted families (PaintLooks.js): the house's marks, unchanged; its props the Props.js drawings, in the house pen
+// where drawn in the ink and in their own colours where painted, every slot a drawing of its own
+for (const [set, S] of Object.entries(IL.sets)) {
+    a.strictEqual(S.rule.engine, "house", `${set}: the house pen`);
+    for (const n of ["wifi", "settings", "pets", "calendar_month", "bluetooth"]) for (const z of [16, 24])
+        a.deepStrictEqual(G.at(set, n, z), G.at("sprinkle", n, z), `${set} ${n}: the house's mark`);
+    for (const [n, d] of Object.entries(S.drawings)) {
+        a.ok(P[n] && pathOk(d.d) && pathOk(d.level) && d.paint === true, `${set} ${n}: the Props.js drawing, in the house pen`);
+        a.ok(G.paintLayers(n, set).length >= 2 && G.paintLayers(n, set) === G.paintLayers(n), `${set} ${n}: its own colours`);
+    }
+    for (const [id, p] of Object.entries(T.props)) {
+        if (T.worldOf(id).glyphs !== set) continue;
+        const slots = [...SLOTS.map(k => [k, p[k] ?? { cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" }[k]]), ["money", p.money[2]], ...p.pip.map(g => ["pip", g])];
+        for (const [k, g] of slots) a.ok(g && S.drawings[g], `${id}.${k}: ${g} not in ${set}`);
+        const own = slots.filter(([k]) => !["cpu", "memory", "temp", "disk"].includes(k)).map(s => s[1]);
+        a.strictEqual(new Set(own).size, own.length, `${id}: two slots share a drawing (${own.join(", ")})`);
+    }
+}
 for (const k of G.drawnKinds) a.ok(G.has("any", "app_" + k), `app_${k} tile missing`);
 a.ok(!G.has("", "prop_donut"), "the house look draws no props");
-a.strictEqual(G.ruleOf("blocks"), null, "a Props.js set is no house-family set");
+a.strictEqual(G.ruleOf("rings"), null, "a Props.js set is no house-family set");
 a.strictEqual(G.shape("any", "wifi"), null, "Material names stay Material Symbols in the looks without a hand of their own");
 // the skeletons: every primitive traced in every pen; the house pen rounds, the circuit pen snaps to whole pixels
 for (const n of Object.keys(Sk.skeletons))
@@ -204,3 +274,31 @@ const cases = { kitty: "terminal", ghostty: "terminal", firefox: "browser", "goo
     code: "editor", spotify: "music", vesktop: "chat", "org.gnome.Settings": "settings", "claude-desktop": "", mpv: "" };
 for (const [id, k] of Object.entries(cases)) a.strictEqual(G.appKind(id), k, id);
 console.log(`glyph tests passed: ${Object.keys(P).length} drawings, ${Object.keys(B.logos).length} logos`);
+
+// a gauge fills what it holds from the foot (PropFill, Glyphs.span): in every look, each gauge's filled share of that
+// part rises with the level and is small at 5 % (a bowl high in its box once showed full at 15 %)
+{
+    const inside = (subs, x, y) => { let n = false; for (const sp of subs) for (let i = 0, j = sp.length - 1; i < sp.length; j = i++) {
+        const [xi, yi] = sp[i], [xj, yj] = sp[j];
+        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) n = !n; } return n; };
+    // what is drawn: the inside and a 2 px stroke along every path (outline, trails, pins), sampled on a half-unit grid
+    const near = (subs, x, y) => subs.some(sp => sp.some((q, i) => { if (!i) return false; const [ax, ay] = sp[i - 1], dx = q[0] - ax, dy = q[1] - ay;
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(ax + dx * t - x, ay + dy * t - y) < 1; }));
+    const share = (subs, cut) => { let all = 0, low = 0; for (let y = 0.25; y < 24; y += 0.5) for (let x = 0.25; x < 24; x += 0.5)
+        if (inside(subs, x, y) || near(subs, x, y)) { all++; if (y > cut) low++; } return all ? low / all : 0; };
+    let n = 0;
+    for (const [id, p] of Object.entries(T.props)) {
+        const set = T.worldOf(id).glyphs;
+        for (const k of ["battery", "cpu", "memory", "temp", "disk"]) {
+            const g = p[k] ?? { battery: null, cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" }[k];
+            if (!g) continue;
+            const pen = G.of(set, g)?.paint === true ? "props" : set, sp = G.span(pen, g, 26), subs = G.points(G.holds(pen, g, 26));
+            const shares = [0.05, 0.15, 0.5, 0.95].map(l => share(subs, sp.bottom - (sp.bottom - sp.top) * l));
+            a.ok(shares.every((v, i) => !i || v > shares[i - 1]), `${id}.${k} ${g}: the fill does not rise with the level (${shares.map(v => v.toFixed(2))})`);
+            a.ok(shares[0] < 0.2, `${id}.${k} ${g}: ${(shares[0] * 100).toFixed(0)} % filled at 5 %`);
+            n++;
+        }
+    }
+    console.log(`gauges fill from the foot: ${n} gauges, 5/15/50/95 %`);
+}
+

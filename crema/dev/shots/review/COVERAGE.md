@@ -147,49 +147,49 @@ anything that is not one of the world's own drawings).
 
 | World | Emblem | Tool | Battery | Counter | Tray | Workspaces | Money |
 |---|---|---|---|---|---|---|---|
-| fallingblocks | prop_tpiece | prop_lpiece | prop_ipiece | prop_lpiece | prop_ipiece | prop_tpiece prop_lpiece prop_ipiece | prop_line |
-| greenrain | prop_pill | prop_phone | prop_pod | prop_phone | prop_pod | prop_pill | prop_bit |
+| fallingblocks | prop_tpiece | prop_lpiece | prop_ipiece | prop_spiece | prop_opiece | prop_tpiece prop_lpiece prop_ipiece | prop_line |
+| greenrain | prop_pill | prop_phone | prop_pod | prop_handset | prop_key | prop_pill | prop_bit |
 | mushroomkingdom | prop_qblock | prop_shroom | prop_pipe | prop_shroom | prop_qblock | prop_coin | prop_coin |
-| blocks | prop_grass | prop_pickaxe | prop_grass | prop_pickaxe | prop_chest | prop_grass | prop_emerald |
+| blocks | prop_grass | prop_pickaxe | prop_bucket | prop_sword | prop_torch | prop_turf | prop_emerald |
 | pocket | prop_ball | prop_rod | prop_potion | prop_badge | prop_bag | prop_egg | prop_coin |
-| powerpellet | prop_cherry | prop_key | prop_pearl | prop_key | prop_pellet | prop_cherry | prop_pellet |
+| powerpellet | prop_cherry | prop_key | prop_pearl | prop_strawberry | prop_apple | prop_pellet | prop_pellet |
 | blueblur | prop_ring | prop_shoe | prop_gem | prop_shoe | prop_emerald | prop_ring | prop_ring |
 | lightcycle | prop_disc | prop_cycle | prop_cell | prop_joystick | prop_recognizer | prop_chevron | prop_bit |
-| neonrain | prop_origami | prop_umbrella | prop_can | prop_umbrella | prop_can | prop_origami | prop_coin |
-| testchamber | prop_ccube | prop_portalgun | prop_cake | prop_portalgun | prop_cake | prop_ccube | prop_ccube |
-| fluxtime | prop_flux | prop_hoverboard | prop_canister | prop_hoverboard | prop_canister | prop_flux | prop_canister |
-| trashplanet | prop_boot | prop_sprout | prop_trashcube | prop_boot | prop_trashcube | prop_sprout | prop_trashcube |
-| hyperspace | prop_saber | prop_xwing | prop_saber | prop_saber | prop_station | prop_xwing | prop_coin |
-| darkside | prop_station | prop_tie | prop_redsaber | prop_redsaber | prop_station | prop_tie | prop_coin |
+| neonrain | prop_origami | prop_umbrella | prop_sake | prop_takeout | prop_lantern | prop_drop | prop_coin |
+| testchamber | prop_portal | prop_portalgun | prop_beaker | prop_radio | prop_cake | prop_button | prop_ccube |
+| fluxtime | prop_flux | prop_hoverboard | prop_gascan | prop_alarm | prop_cassette | prop_bolt | prop_canister |
+| trashplanet | prop_boot | prop_sprout | prop_battery | prop_tire | prop_bulb | prop_bottle | prop_trashcube |
+| hyperspace | prop_saber | prop_xwing | prop_powercell | prop_planet | prop_asteroid | prop_star4 | prop_coin |
+| darkside | prop_station | prop_tie | prop_redsaber | prop_comet | prop_moon | prop_redcrystal | prop_coin |
 | frontier | prop_console | prop_slate | prop_cell | prop_panel | prop_locker | prop_light | prop_chit |
-| towelday | prop_towel | prop_fish | prop_towel | prop_fish | prop_bag | prop_towel | prop_coin |
-| policebox | prop_policebox | prop_sonic | prop_policebox | prop_sonic | prop_jellybaby | prop_policebox | prop_jellybaby |
-| upsidedown | prop_lights | prop_walkie | prop_bulb | prop_walkie | prop_lights | prop_lights | prop_waffle |
-| woe | prop_cello | prop_typewriter | prop_candle | prop_typewriter | prop_candelabra | prop_cello | prop_coin |
-| ghosttour | prop_candelabra | prop_crystal | prop_crystal | prop_crystal | prop_candelabra | prop_wisp | prop_wisp |
-| slimer | prop_trap | prop_pke | prop_slime | prop_pke | prop_trap | prop_slime | prop_slime |
+| towelday | prop_towel | prop_fish | prop_teacup | prop_tablet | prop_bag | prop_petunia | prop_coin |
+| policebox | prop_policebox | prop_sonic | prop_hourglass | prop_scarf | prop_fobwatch | prop_bowtie | prop_jellybaby |
+| upsidedown | prop_lights | prop_walkie | prop_bulb | prop_flashlight | prop_cap | prop_d20 | prop_waffle |
+| woe | prop_cello | prop_typewriter | prop_candle | prop_letter | prop_candelabra | prop_quill | prop_coin |
+| ghosttour | prop_candelabra | prop_crystal | prop_urn | prop_bat | prop_portrait | prop_tombstone | prop_wisp |
+| slimer | prop_trap | prop_pke | prop_ectojar | prop_siren | prop_deskphone | prop_marshmallow | prop_slime |
 | cherrypie | prop_pie | prop_owl | prop_preserves | prop_shake | prop_basket | prop_cherries | prop_dime |
 | greathall | prop_wand | prop_broom | prop_goblet | prop_wingball | prop_cauldron | prop_pennant | prop_galleon |
-| potions | prop_cauldron | prop_snake | prop_flask | prop_snake | prop_cauldron | prop_flask | prop_coin |
+| potions | prop_cauldron | prop_snake | prop_flask | prop_spellbook | prop_mortar | prop_phial | prop_coin |
 | breakfast | prop_kettle | prop_mushroom | prop_alemug | prop_pan | prop_ring | prop_acorn | prop_coin |
 | spice | prop_drop | prop_crysknife | prop_jug | prop_hourglass | prop_pouch | prop_sun | prop_spice |
-| wilds | prop_sword | prop_shield2 | prop_heart | prop_shield2 | prop_chest | prop_rupee | prop_rupee |
-| bathhouse | prop_token | prop_train | prop_token | prop_train | prop_nugget | prop_token | prop_nugget |
-| forestspirit | prop_umbrella | prop_busstop | prop_corn | prop_busstop | prop_umbrella | prop_acorn | prop_acorn |
-| islandlife | prop_bellbag | prop_shovel | prop_bellbag | prop_shovel | prop_shell | prop_bellbag | prop_bellbag |
+| wilds | prop_sword | prop_shield2 | prop_heart | prop_boomerang | prop_chest | prop_claypot | prop_rupee |
+| bathhouse | prop_token | prop_train | prop_kettle | prop_washtub | prop_bun | prop_onsen | prop_nugget |
+| forestspirit | prop_umbrella | prop_busstop | prop_corn | prop_top | prop_bento | prop_leaf | prop_acorn |
+| islandlife | prop_peach | prop_shovel | prop_wateringcan | prop_net | prop_shell | prop_tulip | prop_bellbag |
 | valleyfarm | prop_parsnip | prop_can | prop_pail | prop_barn | prop_corn | prop_sprout | prop_coin |
-| islandpark | prop_amber | prop_footprint | prop_glass | prop_footprint | prop_car | prop_amber | prop_amber |
-| cursedrum | prop_compass | prop_cutlass | prop_rum | prop_cutlass | prop_chest | prop_coin | prop_coin |
-| reef | prop_anemone | prop_mask | prop_bag | prop_mask | prop_anemone | prop_fish | prop_shell |
-| wayfinder | prop_spiral | prop_hook | prop_coconut | prop_hook | prop_coconut | prop_spiral | prop_pearl |
-| letitsnow | prop_snow | prop_carrot | prop_gem | prop_carrot | prop_snow | prop_snow | prop_snow |
+| islandpark | prop_volcano | prop_footprint | prop_glass | prop_bone | prop_car | prop_egg | prop_amber |
+| cursedrum | prop_compass | prop_cutlass | prop_rum | prop_spyglass | prop_chest | prop_anchor | prop_coin |
+| reef | prop_anemone | prop_mask | prop_bag | prop_starfish | prop_crab | prop_fish | prop_shell |
+| wayfinder | prop_spiral | prop_hook | prop_coconut | prop_oar | prop_canoe | prop_wave | prop_pearl |
+| letitsnow | prop_tiara | prop_carrot | prop_gem | prop_mitten | prop_cocoa | prop_icicle | prop_snow |
 | donutyellow | prop_tv | prop_hardhat | prop_barrel | prop_pin | prop_couch | prop_donut | prop_bill |
 | orangecouch | prop_sofa | prop_guitar | prop_carafe | prop_muffin | prop_lamp | prop_mug | prop_piggy |
 | papercompany | prop_stapler | prop_clip | prop_officemug | prop_phone | prop_cabinet | prop_paper | prop_beet |
 | dreamhouse | prop_heel | prop_car | prop_perfume | prop_lipstick | prop_purse | prop_bow | prop_heart |
 | pride | prop_baobab | prop_tree | prop_waterpot | prop_drum | prop_tuft | prop_sunrise | prop_paw |
-| spaceranger | prop_rocket | prop_laser | prop_battery | prop_laser | prop_battery | prop_rocket | prop_battery |
-| balloonhouse | prop_balloonhouse | prop_cane | prop_balloon | prop_cane | prop_balloonhouse | prop_balloon | prop_badge |
+| spaceranger | prop_rocket | prop_laser | prop_fueltank | prop_raygun | prop_ufo | prop_star5 | prop_battery |
+| balloonhouse | prop_balloonhouse | prop_cane | prop_balloon | prop_scrapbook | prop_mailbox | prop_cloud | prop_badge |
 | littlechef | prop_toque | prop_knife | prop_pot | prop_ladle | prop_mill | prop_cheese | prop_wheel |
 
 ## Files
