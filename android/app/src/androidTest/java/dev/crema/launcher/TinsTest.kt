@@ -296,6 +296,23 @@ class TinsTest {
         see("room-star").assertIsNotEnabled(); shot("star")
     }
 
+    @Test fun aThemeIsBoughtOnceAndThenPicked() {
+        fun themes() = JSONObject(doc.readText()).getJSONObject("fields").getJSONObject("club.json:themes").getJSONArray("v").toString()
+        change { getJSONObject("counters").getJSONObject("wardrobe.json:beans").getJSONObject("laptop").put("n", 1000) }
+        org.junit.Assert.assertTrue("shut in the picker before", Looks.locked(Sync.looks(ctx), "matcha"))
+        openClub()
+        node("club-tab-9").performScrollTo().performClick(); until("theme-go-matcha", 15000); tick(600); shot("themes")
+        node("theme-go-earlgrey").assertIsNotEnabled() // 1,100 beans, 1,000 there
+        node("theme-go-matcha").performClick(); tick(500); assertEquals("asked first", 1000L, sum("beans"))
+        node("theme-go-matcha").performClick(); rule.waitUntil(8000) { sum("beans") == 200L }
+        rule.waitUntil(8000) { ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("look", null) == "matcha" }
+        assertEquals("[\"matcha\"]", themes())
+        assertEquals("worn on the laptop too", "matcha", JSONObject(doc.readText()).getJSONObject("fields").getJSONObject("prefs.json:cafeTheme").getString("v"))
+        org.junit.Assert.assertTrue("open in the picker now", !Looks.locked(Sync.looks(ctx), "matcha"))
+        rule.waitUntil(8000) { rule.onAllNodesWithText("Wearing", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }; tick(600); shot("themes-worn")
+        assertEquals("paid once", 200L, sum("beans"))
+    }
+
     // 2.954.798.500 beans ran out of their box, and the cat's fan tail over its name
     @Test fun aLongBeanTotalStaysInItsBox() {
         change { getJSONObject("counters").getJSONObject("wardrobe.json:beans").getJSONObject("laptop").put("n", 2954798500L) }

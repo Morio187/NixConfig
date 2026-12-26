@@ -187,4 +187,12 @@
     <string name="w_ago_days">vor %1$d Tagen</string>
     <string name="w_sync_pair_tap_again">Zum Koppeln noch einmal tippen</string>
     <string name="w_sync_pair_lost">Die wartenden Änderungen auf diesem Handy gehen verloren</string>
+    <string name="w_club_themes_wait">Die Themen kommen hierher, sobald der Laptop wieder synchronisiert hat.</string>
+    <string name="w_club_themes_count">%1$s Bohnen · %2$d von %3$d gekauft</string>
+    <string name="w_club_failed">Das hat nicht geklappt, und nichts wurde ausgegeben. Versuch es gleich noch einmal.</string>
+    <string name="w_club_wear">Tragen</string>
+    <string name="w_club_wearing">Getragen</string>
+    <string name="w_club_renown">Ab Ruf %1$d</string>
+    <string name="w_club_buy">Kaufen · %1$s</string>
+    <string name="w_club_press_again">Noch einmal drücken</string>
 </resources>

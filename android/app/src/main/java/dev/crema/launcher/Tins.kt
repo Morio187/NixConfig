@@ -113,6 +113,7 @@ class TinCounter(private val ctx: Context, private val scope: CoroutineScope) {
     var sets by mutableStateOf<JSONObject?>(null); private set
     var post by mutableStateOf<JSONObject?>(null); private set
     var room by mutableStateOf<JSONObject?>(null); private set // roomView's: the line, the regulars, the furniture and the stars
+    var looks by mutableStateOf<JSONObject?>(null); private set // lookView's: the café themes, owned and for sale
     var drawn by mutableStateOf<JSONObject?>(null) // what tinOpen or tinTrade gave, while it is shown
     var said by mutableStateOf<Pair<String, String>?>(null); private set // the last sale or roast, by its order's name
     var failed by mutableStateOf(false); private set
@@ -134,7 +135,7 @@ class TinCounter(private val ctx: Context, private val scope: CoroutineScope) {
         }
     }
     internal suspend fun readStock() { ask("tinView")?.let { stock = it[0]; asked = true } }
-    private suspend fun readRest() { ask("tradeView", "accView", "setsView", "postView", "roomView")?.let { trade = it[0]; gear = it[1]; sets = it[2]; post = it[3]; room = it[4] } }
+    private suspend fun readRest() { ask("tradeView", "accView", "setsView", "postView", "roomView", "lookView")?.let { trade = it[0]; gear = it[1]; sets = it[2]; post = it[3]; room = it[4]; looks = it[5] } }
     suspend fun read() = withContext(Dispatchers.Main.immediate) { readStock(); readRest() }
     fun order(fn: String, kind: String, n: Int, done: suspend () -> Unit) = order(fn, kind, n, kind, done)
     // button: named where one thing has two of them side by side (Buy and Open). Buy that turns into Wear is one button

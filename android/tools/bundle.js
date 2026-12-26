@@ -11,8 +11,11 @@ function wrap(file, name) {
 // a holiday tin's price stands only in Club.qml: read there, so the phone can't ask another one
 const holidayTin = /holidayPrice: (\d+) - boost\.holiday/.exec(fs.readFileSync(path.join(crema, "services/Club.qml"), "utf8"));
 if (!holidayTin) throw new Error("services/Club.qml: holidayPrice reads differently now, see android/tools/bundle.js");
+// the café themes for sale (theme/Themes.js list): only what a purchase needs, not the worlds' drawings
+const looks = new Function(fs.readFileSync(path.join(crema, "theme/Themes.js"), "utf8").replace(/^\.(pragma|import).*$/gm, "") + "; return list;")()
+    .map(t => ({ id: t.id, name: t.name, about: t.about ?? "", price: t.price, renown: t.renown ?? 0 }));
 // the café club's rules (services/Club.js, as C), the cat's gifts (services/Gifts.js, as G) and the sync's merge
 // (crema/sync/merge.js, the laptop's own), as Merge
 // the toys' full drawings and their moves (modules/bar/ToyArt.js), as A
 module.exports = wrap("modules/bar/CatMoves.js", "M") + wrap("modules/bar/Skins.js", "S") + wrap("modules/bar/ToyArt.js", "A") + wrap("services/Club.js", "C") + wrap("services/Gifts.js", "G")
-    + wrap("sync/merge.js", "Merge") + `var HOLIDAY_TIN = ${holidayTin[1]};\n` + fs.readFileSync(path.join(__dirname, "cat-bridge.js"), "utf8");
+    + wrap("sync/merge.js", "Merge") + `var HOLIDAY_TIN = ${holidayTin[1]};\nvar LOOKS = ${JSON.stringify(looks)};\n` + fs.readFileSync(path.join(__dirname, "cat-bridge.js"), "utf8");

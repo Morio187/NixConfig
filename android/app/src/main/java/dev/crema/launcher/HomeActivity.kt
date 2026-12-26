@@ -989,7 +989,11 @@ fun Home(apps: LauncherApps) {
             CatPlace(look, p, skinId, club = if (club != null) ({ clubOpen = true }) else null) { placeOpen = false }
         }
         AnimatedVisibility(clubOpen && club != null, preview, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
-            club?.let { c -> ClubSheet(look, p, c) { id ->
+            // a café theme worn (or bought) in the club: as a pick in the look picker; the club read again opens it there
+            club?.let { c -> ClubSheet(look, p, c, wearLook = { id ->
+                lookId = id; prefs(ctx).edit().putString("look", id).apply(); pushLook(id)
+                scope.launch { club = ClubView.of(ctx) ?: club }
+            }) { id ->
                 // worn here and on the laptop: the wardrobe's own fields, through sync (a plain copy: the shiny is picked there)
                 skinId = id; prefs(ctx).edit().putString("skin", id).apply()
                 Sync.push(ctx, "wardrobe.json:equipped", org.json.JSONObject.quote(id)); Sync.push(ctx, "wardrobe.json:equippedShiny", "false")

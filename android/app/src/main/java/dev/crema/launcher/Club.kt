@@ -84,7 +84,7 @@ internal fun grouped(n: Long) = "%,d".format(n)
 internal fun hex(s: String) = Color(android.graphics.Color.parseColor(s))
 
 @Composable
-fun ClubSheet(look: Look, p: Palette, view: ClubView, equip: (String) -> Unit) {
+fun ClubSheet(look: Look, p: Palette, view: ClubView, wearLook: (String) -> Unit, equip: (String) -> Unit) {
     val feel = LocalHapticFeedback.current
     val r = (16 * look.world.round).dp
     var tab by remember { mutableStateOf(0) }
@@ -115,7 +115,7 @@ fun ClubSheet(look: Look, p: Palette, view: ClubView, equip: (String) -> Unit) {
         Text("Café club", color = p.ink, fontFamily = look.world.display, fontSize = 28.sp, modifier = Modifier.padding(start = 6.dp, top = 16.dp, bottom = 12.dp))
         // the tabs, as the drawer's: one pill, the picked one filled
         Row(Modifier.fillMaxWidth().clip(CircleShape).background(p.sunken).horizontalScroll(rememberScrollState()).padding(4.dp)) {
-            listOf("Profile", "Collection", "Achievements", "Tins", "Gear", "Quests", "Sets", "Post", "Back room").forEachIndexed { i, t ->
+            listOf("Profile", "Collection", "Achievements", "Tins", "Gear", "Quests", "Sets", "Post", "Back room", "Themes").forEachIndexed { i, t ->
                 val sight = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
                 LaunchedEffect(tab) { if (i == tab) sight.bringIntoView() } // a half-hidden tab slides in once picked
                 Box(Modifier.bringIntoViewRequester(sight).clip(CircleShape).background(if (i == tab) p.accent else Color.Transparent)
@@ -135,7 +135,8 @@ fun ClubSheet(look: Look, p: Palette, view: ClubView, equip: (String) -> Unit) {
             5 -> Quests(look, p, v, r)
             6 -> SetsTab(look, p, v, tins, r) { reread() }
             7 -> PostTab(look, p, v, tins, r)
-            else -> RoomTab(look, p, v, tins, r) { reread() }
+            8 -> RoomTab(look, p, v, tins, r) { reread() }
+            else -> ThemesTab(look, p, v, tins, r, wearLook) { reread() }
         }
     }
     TinShow(look, p, tins, r, equip) { reread() }
