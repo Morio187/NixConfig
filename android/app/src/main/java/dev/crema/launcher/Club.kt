@@ -79,7 +79,7 @@ class ClubView(val o: JSONObject) {
             val doc = Sync.doc(ctx) ?: return null
             val js = CatJs.open(ctx) ?: return null
             val s = js.call("clubView", doc)
-            return if (s == "null") null else ClubView(JSONObject(s))
+            return if (s == "null") null else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { ClubView(JSONObject(s)) }
         }
     }
 }

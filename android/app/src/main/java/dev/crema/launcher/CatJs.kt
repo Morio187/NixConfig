@@ -28,7 +28,8 @@ class CatJs private constructor(private val sandbox: JavaScriptSandbox, private 
     }
 
     suspend fun call(fn: String, vararg args: Any): String = lock.withLock {
-        val a = args.joinToString(", ") { if (it is String) JSONObject.quote(it) else it.toString() }
+        // quoted off the caller's thread: a doc of 5,000 skins is ~300 KB, and the callers are mostly on the main thread
+        val a = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { args.joinToString(", ") { if (it is String) JSONObject.quote(it) else it.toString() } }
         val t0 = android.os.SystemClock.uptimeMillis()
         val why: Exception = try {
             val out = kotlinx.coroutines.withTimeoutOrNull(LIMIT) { eval("$fn($a)") }

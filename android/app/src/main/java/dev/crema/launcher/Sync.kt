@@ -107,8 +107,12 @@ object Sync {
     // send, so it never goes over the server's good one; the next pull (from version 0) brings everything back (SyncDocTest)
     fun doc(ctx: Context): String? { synchronized(file) {
         val f = docFile(ctx).takeIf { it.exists() } ?: return null
+        // the doc as last read and found whole: read and checked again only once the file changed (a club with 5,000
+        // skins cost a parse on the main thread at every screen that asked)
+        val stamp = f.lastModified() to f.length()
+        kept?.let { (at, t) -> if (at == stamp) return t }
         val t = f.readText()
-        if (runCatching { JSONObject(t) }.isSuccess) return t
+        if (runCatching { JSONObject(t) }.isSuccess) { kept = stamp to t; return t }
         android.util.Log.w("crema-sync", "the sync doc was damaged (${t.length} chars): set aside, the next pull brings it back")
         // nothing to send first: cut short between the two, a restart then finds no doc with nothing to send, never the reverse
         prefs(ctx).edit().putBoolean("dirty", false).putLong("version", 0).commit()
@@ -122,6 +126,7 @@ object Sync {
     }
     // one reader or writer of the doc file at a time: the screens read it outside `copy`, and a read may set it aside
     private val file = Any()
+    private var kept: Pair<Pair<Long, Long>, String>? = null // under `file`
 
     // the laptop's pairing code: {"u": base URL, "s": base64 of the 32-byte secret}. The phone's own doc starts empty, so
     // the first pull takes everything from the laptop before the phone writes anything
@@ -178,6 +183,7 @@ object Sync {
                 synchronized(file) {
                     val t = File(ctx.filesDir, "sync-doc.tmp"); java.io.FileOutputStream(t).use { it.write(v.toByteArray()); it.fd.sync() }
                     check(t.renameTo(docFile(ctx))) { "sync doc not saved" }
+                    kept = docFile(ctx).let { f -> (f.lastModified() to f.length()) to v } // what was written, as written
                 }
                 saved.intValue++ }
         override var version: Long

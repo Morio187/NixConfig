@@ -127,7 +127,7 @@ class TinCounter(private val ctx: Context, private val scope: CoroutineScope) {
         val js = CatJs.awaitOpen(ctx) ?: return null
         val device = ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).getString("device", "phone")!!; val day = now().toLocalDate().toString()
         return try {
-            views.map { v -> (if (v == "postView") js.call(v, doc) else js.call(v, doc, device, day)).let { if (it == "null") null else JSONObject(it) } }
+            views.map { v -> (if (v == "postView") js.call(v, doc) else js.call(v, doc, device, day)).let { if (it == "null") null else withContext(Dispatchers.Default) { JSONObject(it) } } }
         } catch (e: Exception) {
             currentCoroutineContext().ensureActive() // the club closed; else the sandbox went, and the tab asks again when it is back
             android.util.Log.w("crema-tins", views.joinToString(), e); null
