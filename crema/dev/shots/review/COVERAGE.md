@@ -152,7 +152,7 @@ anything that is not one of the world's own drawings).
 | mushroomkingdom | prop_qblock | prop_shroom | prop_pipe | prop_shroom | prop_qblock | prop_coin | prop_coin |
 | blocks | prop_grass | prop_pickaxe | prop_bucket | prop_sword | prop_torch | prop_grass | prop_emerald |
 | pocket | prop_ball | prop_rod | prop_potion | prop_badge | prop_bag | prop_egg | prop_coin |
-| powerpellet | prop_cherry | prop_key | prop_pearl | prop_key | prop_pellet | prop_cherry | prop_pellet |
+| powerpellet | prop_cherry | prop_key | prop_pearl | prop_strawberry | prop_apple | prop_pellet | prop_pellet |
 | blueblur | prop_ring | prop_shoe | prop_gem | prop_shoe | prop_emerald | prop_ring | prop_ring |
 | lightcycle | prop_disc | prop_cycle | prop_cell | prop_joystick | prop_recognizer | prop_chevron | prop_bit |
 | neonrain | prop_origami | prop_umbrella | prop_can | prop_umbrella | prop_can | prop_origami | prop_coin |
