@@ -15,8 +15,9 @@ class PensTest {
     private val circuit = kit.rules.getValue("circuit")
 
     @Test fun everySetParses() {
-        assertEquals(setOf("house", "nib", "circuit", "handheld", "console"), kit.sets.keys)
-        assertEquals(listOf("house", "nib", "circuit", "circuit", "circuit"), listOf("house", "nib", "circuit", "handheld", "console").map { kit.rules.getValue(it).engine })
+        assertEquals(setOf("house", "nib", "circuit", "handheld", "console", "blocks"), kit.sets.keys)
+        assertEquals(listOf("house", "nib", "circuit", "circuit", "circuit", "circuit"),
+            listOf("house", "nib", "circuit", "handheld", "console", "blocks").map { kit.rules.getValue(it).engine })
         for ((set, ds) in kit.sets) {
             assertTrue("$set: too few drawings (run tools/pens.js)", ds.size > 50)
             assertTrue("$set: smallAt", kit.rules.getValue(set).smallAt > 0)

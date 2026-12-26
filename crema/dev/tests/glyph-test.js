@@ -11,7 +11,8 @@ const own = f => new Function(strip(path.join(dir, f)) + "; return { rule, drawi
 const Nib = own("Nib.js"), Circuit = own("Circuit.js"), Pixel = own("Pixel.js"), Console = own("Console.js");
 const Sk = new Function(strip(path.join(dir, "Skeleton.js")) + "; return { skeletons, has, pen };")();
 const HL = new Function("House", strip(path.join(dir, "HouseLooks.js")) + "; return { rule, sets };")(H);
-const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "House", "HouseLooks", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf };")({ drawings: P }, Nib, Circuit, Pixel, Console, H, HL, Sk);
+const PL = new Function("Pixel", strip(path.join(dir, "PixelLooks.js")) + "; return { rule, sets, marks, gauges };")({ ...Pixel, bits: new Function(strip(path.join(dir, "Pixel.js")) + "; return bits;")() });
+const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "House", "HouseLooks", "PixelLooks", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf };")({ drawings: P }, Nib, Circuit, Pixel, Console, H, HL, PL, Sk);
 const T = new Function(strip(path.join(root, "theme/Themes.js")) + "; return { worlds, props, worldOf };")();
 const sets = { nib: Nib, circuit: Circuit, handheld: Pixel, console: Console }; // the looks with a set of their own
 
@@ -32,7 +33,7 @@ for (const [id, p] of Object.entries(T.props)) {
     const set = T.worldOf(id).glyphs;
     for (const v of Object.values(p))
         for (const x of [].concat(v)) if (/^(prop|app)_/.test(x)) {
-            const S = sets[set] || HL.sets[set];
+            const S = sets[set] || HL.sets[set] || PL.sets[set];
             if (S) a.ok(S.drawings[x], `${id}: ${x} is not drawn in its own set ${set}`);
             else named.add(x);
         }
@@ -154,9 +155,32 @@ for (const [set, S] of Object.entries(HL.sets)) {
         }
     }
 }
+// the pixel family (PixelLooks.js): Pocket's rule and every mark it draws by hand, unchanged; its own props are sprites on
+// Pocket's grids (whole cells, an 8 cell sprite for 16 px); each slot of the bar its own drawing; nothing from Props.js
+const cellsOk = (d, unit) => /^[\d\sMHVZ]+$/.test(d) && d.match(/\d+/g).every(v => v % unit === 0);
+for (const [set, S] of Object.entries(PL.sets)) {
+    a.ok(S.rule === Pixel.rule && G.ruleOf(set) === Pixel.rule, `${set}: Pocket's rule`);
+    for (const [n, d] of Object.entries(Pixel.drawings)) if (!/^prop_/.test(n) && !/^(memory|memory_alt|hard_drive)$/.test(n))
+        for (const z of [16, 24]) a.strictEqual(G.at(set, n, z), G.at("handheld", n, z), `${set} ${n}: Pocket's mark`);
+    for (const n of Object.keys(Sk.skeletons)) if (!Pixel.drawings[n]) a.deepStrictEqual(G.at(set, n, 24), G.at("handheld", n, 24), `${set} ${n}: the skeleton in Pocket's pen`);
+    for (const [n, d] of Object.entries(S.drawings)) {
+        a.ok(cellsOk(d.fill, 2) && (!d.level || cellsOk(d.level, 2)), `${set} ${n}: 12 cell sprite`);
+        a.ok(d.s && cellsOk(d.s.fill, 3) && (!d.s.level || cellsOk(d.s.level, 3)), `${set} ${n}: 8 cell sprite`);
+        a.ok(G.at(set, n, 16) === d.s && G.at(set, n, 24) === d, `${set} ${n}: small variant`);
+        a.deepStrictEqual(G.paintLayers(n, set), [], `${set} ${n}: no paint`);
+    }
+    a.ok(!G.has(set, "app_terminal") && !G.has(set, "prop_donut") && !G.has(set, "prop_console"), `${set}: draws only its own`);
+    for (const [id, p] of Object.entries(T.props)) {
+        if (T.worldOf(id).glyphs !== set) continue;
+        const slots = [...SLOTS.map(k => [k, p[k] ?? { cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" }[k]]), ["money", p.money[2]]];
+        for (const [k, g] of [...slots, ...p.pip.map(g => ["pip", g])]) a.ok(g && S.drawings[g], `${id}.${k}: ${g} not in ${set}`);
+        const names = slots.map(s => s[1]), fills = names.map(g => S.drawings[g].fill);
+        a.strictEqual(new Set(fills).size, names.length, `${id}: two slots share a drawing (${names.join(", ")})`);
+    }
+}
 for (const k of G.drawnKinds) a.ok(G.has("any", "app_" + k), `app_${k} tile missing`);
 a.ok(!G.has("", "prop_donut"), "the house look draws no props");
-a.strictEqual(G.ruleOf("blocks"), null, "a Props.js set is no house-family set");
+a.strictEqual(G.ruleOf("rings"), null, "a Props.js set is no house-family set");
 a.strictEqual(G.shape("any", "wifi"), null, "Material names stay Material Symbols in the looks without a hand of their own");
 // the skeletons: every primitive traced in every pen; the house pen rounds, the circuit pen snaps to whole pixels
 for (const n of Object.keys(Sk.skeletons))

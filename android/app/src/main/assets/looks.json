@@ -6648,8 +6648,8 @@
       "prop_lpiece",
       "prop_ipiece"
      ],
-     "counter": "prop_lpiece",
-     "tray": "prop_ipiece",
+     "counter": "prop_spiece",
+     "tray": "prop_opiece",
      "rail": "cartridge"
     },
     "words": {
@@ -6686,26 +6686,7 @@
      "#f08a2c"
     ],
     "pips": [],
-    "counter": [
-     {
-      "d": "M7 4.5H12V14.5H17V19.5H7Z",
-      "color": "#f29a2a",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M7 9.5H12M7 14.5H12M12 14.5V19.5",
-      "color": "#7a4000",
-      "stroke": true,
-      "edge": false
-     },
-     {
-      "d": "M7 4.5H12V14.5H17V19.5H7Z",
-      "color": "#7a4000",
-      "stroke": true,
-      "edge": true
-     }
-    ],
+    "counter": [],
     "house": false,
     "pen": "blocks",
     "icons": {

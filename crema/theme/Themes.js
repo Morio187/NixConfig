@@ -424,7 +424,7 @@ const worlds = {
 // money: the beans' name, one and many, and their glyph; cpu, memory, temp, disk: the Back office gauges (the
 // world's standard glyph where a slot is left out). The save keeps counting beans; only the words and pictures change.
 const props = {
-    fallingblocks: { emblem: "prop_tpiece", tool: "prop_lpiece", battery: "prop_ipiece", money: ["line", "lines", "prop_line"], pip: ["prop_tpiece", "prop_lpiece", "prop_ipiece"], counter: "prop_lpiece", tray: "prop_ipiece", rail: "cartridge" },
+    fallingblocks: { emblem: "prop_tpiece", tool: "prop_lpiece", battery: "prop_ipiece", money: ["line", "lines", "prop_line"], pip: ["prop_tpiece", "prop_lpiece", "prop_ipiece"], counter: "prop_spiece", tray: "prop_opiece", rail: "cartridge" },
     greenrain: { emblem: "prop_pill", tool: "prop_phone", battery: "prop_pod", money: ["bit", "bits", "prop_bit"], cpu: "app_terminal", pip: ["prop_pill"], counter: "prop_phone", tray: "prop_pod", rail: "panel" },
     mushroomkingdom: { emblem: "prop_qblock", tool: "prop_shroom", battery: "prop_pipe", money: ["coin", "coins", "prop_coin"], temp: "prop_flower", pip: ["prop_coin"], counter: "prop_shroom", tray: "prop_qblock", rail: "cartridge" },
     blocks: { emblem: "prop_grass", tool: "prop_pickaxe", battery: "prop_grass", money: ["emerald", "emeralds", "prop_emerald"], disk: "prop_chest", pip: ["prop_grass"], counter: "prop_pickaxe", tray: "prop_chest", rail: "cartridge" },

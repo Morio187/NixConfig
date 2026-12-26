@@ -6,6 +6,7 @@
 .import "Console.js" as Console
 .import "House.js" as House
 .import "HouseLooks.js" as HouseLooks
+.import "PixelLooks.js" as PixelLooks
 .import "Skeleton.js" as Sk
 
 // A theme world's own drawings (theme/glyphs/Props.js): its props (a donut, a pickaxe, a police box…) and the
@@ -17,7 +18,8 @@
 // only from its own file, in its own style, and names its Material Symbols style there too. Its rule names the engine
 // that draws it (rule.engine: "nib" or "circuit", WorldGlyph) and the pen's switches. A Material name such a set doesn't
 // draw itself it draws from the shared skeletons (Skeleton.js) in its own pen. The house family (HouseLooks.js, engine
-// "house", HouseGlyph) draws its own props, and the house's own marks for every Material name the house draws.
+// "house", HouseGlyph) draws its own props, and the house's own marks for every Material name the house draws. The pixel
+// family (PixelLooks.js: Falling blocks) draws Pocket's marks and its own sprites.
 
 // the drawing box is 10 cells: PixelGlyph's cell is a tenth of the icon's size
 var box = 10;
@@ -25,7 +27,7 @@ var box = 10;
 // Props.js and this file still runs)
 function own(set) {
     return set === "nib" ? Nib : set === "circuit" ? Circuit : set === "handheld" ? Pixel : set === "console" ? Console
-        : HouseLooks.sets.hasOwnProperty(set) ? HouseLooks.sets[set] : null;
+        : HouseLooks.sets.hasOwnProperty(set) ? HouseLooks.sets[set] : PixelLooks.sets.hasOwnProperty(set) ? PixelLooks.sets[set] : null;
 }
 // a house-family look's mark: the house's own, unchanged (as MIcon draws the house's: its swap, House.js, then the
 // skeletons it names in its pen), or null where the house keeps the Material Symbol

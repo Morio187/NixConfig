@@ -12,7 +12,8 @@ const ownSet = f => new Function(strip("theme/glyphs/" + f) + "; return { rule, 
 const Nib = ownSet("Nib.js"), Circuit = ownSet("Circuit.js"), Pixel = ownSet("Pixel.js"), Console = ownSet("Console.js");
 const House = new Function(strip("theme/glyphs/House.js") + "; return { rule, swap, pen, of, at };")();
 const HL = new Function("House", strip("theme/glyphs/HouseLooks.js") + "; return { sets };")(House); // the house family
-const drawn = id => (({ nib: Nib, circuit: Circuit, handheld: Pixel, console: Console })[T.worldOf(id).glyphs] ?? HL.sets[T.worldOf(id).glyphs])?.drawings ?? B;
+const PL = new Function("Pixel", strip("theme/glyphs/PixelLooks.js") + "; return { sets };")({ ...Pixel, bits: new Function(strip("theme/glyphs/Pixel.js") + "; return bits;")() }); // the pixel family
+const drawn = id => (({ nib: Nib, circuit: Circuit, handheld: Pixel, console: Console })[T.worldOf(id).glyphs] ?? HL.sets[T.worldOf(id).glyphs] ?? PL.sets[T.worldOf(id).glyphs])?.drawings ?? B;
 
 // Theme.qml's fallbacks for the gauges a world leaves out
 const slot = (p, k) => p[k] ?? ({ cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" })[k];
@@ -84,7 +85,7 @@ console.log(`props ok: ${Object.keys(T.worlds).length} worlds, ${Object.keys(sha
 // Workspace pips must stand off the bar: the silhouette (the paint's edge layer, inked by PropPip where it would
 // fall under 4.5:1) at 3:1 active, and still 2:1 at the inactive 62 % opacity, in every world, latte and espresso.
 {
-    const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "House", "HouseLooks", strip("theme/glyphs/Glyphs.js") + "; return { paintLayers };")({ drawings: B }, Nib, Circuit, Pixel, Console, House, HL);
+    const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "House", "HouseLooks", "PixelLooks", strip("theme/glyphs/Glyphs.js") + "; return { paintLayers };")({ drawings: B }, Nib, Circuit, Pixel, Console, House, HL, PL);
     const P = new Function(strip("theme/Themes.js") + "; return byId;")();
     const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
     const L = c => { const v = c.map(x => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
