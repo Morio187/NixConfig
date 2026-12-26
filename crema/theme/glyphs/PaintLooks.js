@@ -47,5 +47,6 @@ var sets = {
     puff: set(["prop_candelabra", "prop_crystal", "prop_urn", "prop_wisp", "prop_candle", "prop_tombstone", "prop_bat", "prop_portrait"]),
     slime: set(["prop_trap", "prop_pke", "prop_ectojar", "prop_slime", "prop_marshmallow", "prop_siren", "prop_deskphone"]),
     pane: set(["prop_policebox", "prop_sonic", "prop_hourglass", "prop_jellybaby", "prop_bowtie", "prop_oldkey", "prop_fobwatch"]),
-    overworld: set(["prop_qblock", "prop_shroom", "prop_pipe", "prop_coin", "prop_flower", "prop_brick", "prop_greenshell", "prop_flag"])
+    overworld: set(["prop_qblock", "prop_shroom", "prop_pipe", "prop_coin", "prop_flower", "prop_brick", "prop_greenshell", "prop_flag"]),
+    rings: set(["prop_loop", "prop_shoe", "prop_airbubble", "prop_ring", "prop_sunflower", "prop_itembox", "prop_emerald"])
 };
