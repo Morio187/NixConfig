@@ -32,5 +32,6 @@ var sets = {
     lab: set(["prop_portal", "prop_portalgun", "prop_beaker", "prop_ccube", "prop_button", "prop_radio", "prop_cake"]),
     flux: set(["prop_flux", "prop_hoverboard", "prop_gascan", "prop_canister", "prop_bolt", "prop_alarm", "prop_cassette"]),
     scrap: set(["prop_boot", "prop_sprout", "prop_battery", "prop_trashcube", "prop_bottle", "prop_tire", "prop_bulb"]),
-    twinkle: set(["prop_saber", "prop_xwing", "prop_powercell", "prop_coin", "prop_station", "prop_star4", "prop_planet", "prop_asteroid"])
+    twinkle: set(["prop_saber", "prop_xwing", "prop_powercell", "prop_coin", "prop_station", "prop_star4", "prop_planet", "prop_asteroid"]),
+    saber: set(["prop_station", "prop_tie", "prop_redsaber", "prop_coin", "prop_redcrystal", "prop_comet", "prop_moon"])
 };
