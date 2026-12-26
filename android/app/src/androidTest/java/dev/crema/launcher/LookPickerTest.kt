@@ -1,6 +1,7 @@
 package dev.crema.launcher
 
 import android.content.Context
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -74,14 +75,14 @@ class LookPickerTest {
 
     @Test fun onlyLooksUnlockedOnTheLaptopCanBeWorn() {
         val doc = File(ctx.filesDir, "sync-doc.json"); val was = if (doc.exists()) doc.readText() else null
-        val (worn, mine, shut) = listOf("", "matcha", "diner")
+        val (worn, mine, shut) = listOf("", "matcha", "renowned") // renowned: not sold in the club, so the laptop alone opens it
         fun put(id: String) = prefs.edit().putString("look", id).commit()
         try {
             doc.writeText("""{"fields":{"club.json:themes":{"v":["$mine"],"t":1,"d":"laptop"}},"counters":{}}""")
             put(worn)
             open {
                 rule.onNodeWithTag("looks").performScrollToNode(hasTestTag("look-$shut"))
-                rule.onNodeWithTag("look-$shut").assertIsNotEnabled().performClick()
+                rule.onNodeWithTag("look-$shut").assertIsNotEnabled().assertTextContains("Unlock it on the laptop", substring = true).performClick()
                 rule.waitForIdle()
                 UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).takeScreenshot(File(ctx.filesDir, "shots/looks-shut.png").apply { parentFile!!.mkdirs() })
                 assertEquals(worn, prefs.getString("look", null))
