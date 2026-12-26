@@ -19,6 +19,18 @@ class GlanceTest {
         }
     }
 
+    // the steam by the Playing line: six wisps as tall as the laptop's (3 to 18), each its own and each on the move
+    @Test fun theSteamRisesAndFalls() {
+        val ts = (0..240).map { it / 240f }
+        for (i in 0 until 6) {
+            val hs = ts.map { wisp(it, i) }
+            assertTrue("wisp $i: ${hs.min()}..${hs.max()}", hs.min() >= 3f - 1e-3f && hs.max() <= 18f + 1e-3f)
+            assertTrue("wisp $i hardly moves", hs.max() - hs.min() > 10f)
+            assertEquals("wisp $i loops", wisp(0f, i), wisp(1f, i), 1e-3f)
+        }
+        assertEquals("six different wisps", 6, (0 until 6).map { Math.round(wisp(0f, it) * 10) }.toSet().size)
+    }
+
     @Test fun rainIsNamedOnlyBeforeItStarts() {
         val t = listOf(900L, 1800L, 2700L, 3600L)
         assertEquals(1800L, rainStart(t, listOf(0.0, 0.0, 0.4, 0.0), 1000)) // the sum at 2700 fell from 1800 on
