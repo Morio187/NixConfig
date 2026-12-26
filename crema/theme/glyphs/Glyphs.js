@@ -21,7 +21,7 @@
 // draw itself it draws from the shared skeletons (Skeleton.js) in its own pen. The house family (HouseLooks.js, engine
 // "house", HouseGlyph) draws its own props, and the house's own marks for every Material name the house draws. The pixel
 // family (PixelLooks.js: Falling blocks, Blocks, Power pellet, Green rain) draws Pocket's marks and its own sprites; the
-// nib family (NibLooks.js: Potions, Wilds, Cursed rum) Great hall's marks and its Props.js props, inked by the nib.
+// nib family (NibLooks.js: Potions, Wilds, Cursed rum, Woe) Great hall's marks and its Props.js props, inked by the nib.
 
 // the drawing box is 10 cells: PixelGlyph's cell is a tenth of the icon's size
 var box = 10;

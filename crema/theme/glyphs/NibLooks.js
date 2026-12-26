@@ -3,7 +3,7 @@
 .import "Props.js" as P
 
 // The nib family: the looks set in old book faces, by their Themes.js glyphs:
-//   "bubble" Potions, "leaf" Wilds, "rope" Cursed rum.
+//   "bubble" Potions, "leaf" Wilds, "rope" Cursed rum, "lace" Woe.
 // Their marks are Great hall's, unchanged (Nib.js: every mark it inks with the broad nib, and the shared skeletons in its
 // pen). Their props stay the drawings they had (Props.js), in their own colours wherever the look shows them in colour
 // (Glyphs.paintLayers: paint true); where a prop is drawn in the ink (a gauge part way full, an empty workspace, the club)
@@ -35,5 +35,6 @@ function set(props) {
 var sets = {
     bubble: set(["prop_cauldron", "prop_snake", "prop_flask", "prop_coin"]),
     leaf: set(["prop_sword", "prop_shield2", "prop_heart", "prop_rupee", "prop_chest"]),
-    rope: set(["prop_compass", "prop_cutlass", "prop_rum", "prop_coin", "prop_chest"])
+    rope: set(["prop_compass", "prop_cutlass", "prop_rum", "prop_coin", "prop_chest"]),
+    lace: set(["prop_cello", "prop_typewriter", "prop_candle", "prop_coin", "prop_candelabra"])
 };
