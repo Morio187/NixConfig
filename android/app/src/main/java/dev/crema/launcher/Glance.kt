@@ -390,11 +390,13 @@ fun Morning(look: Look, p: Palette, radius: Dp, modifier: Modifier) {
 // The laptop bar's steam: six thin wisps after what plays now.
 // shortcut: they rise by a fixed rhythm, the real loudness would need the microphone permission
 @Composable private fun steam(tint: Color): Modifier {
-    val t = rememberInfiniteTransition(label = "steam").animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "steam")
+    // Less motion holds the wisps still, as it does the dock garland's sway
+    val t = if (Calm.still(LocalContext.current)) null
+        else rememberInfiniteTransition(label = "steam").animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "steam")
     return Modifier.drawBehind {
         val foot = size.height / 2 + 9.dp.toPx()
         repeat(6) { i ->
-            val h = wisp(t.value, i).dp.toPx()
+            val h = wisp(t?.value ?: 0f, i).dp.toPx()
             val x = size.width - (34 - i * 6).dp.toPx()
             val bend = 2.dp.toPx()
             drawPath(Path().apply { moveTo(x, foot); cubicTo(x + bend, foot - h * .35f, x - bend, foot - h * .65f, x, foot - h) },
