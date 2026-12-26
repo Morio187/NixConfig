@@ -321,6 +321,15 @@ const [c1, c2, c3] = ofTier("common");
     assert.equal(B.placeCount(JSON.parse(got).doc, "{}", '["placeSun"]', me, DAY), "null", "once is once");
     assert.equal(B.placeCount('{"fields":{},"counters":{}}', '{"toyPlays":1}', "[]", me, DAY), "null", "nothing synced");
 }
+{ // the dock cat counts through placeCount as the bar's cat does (CafeCat.qml, Club.pet): pets add up, pet3 and moonZoomies once
+    const cafe = r => file(JSON.parse(r).doc, "club.json");
+    const got = B.placeCount(club(), '{"pets":3}', '["pet3","moonZoomies"]', me, DAY);
+    assert.deepEqual([cafe(got).stats.pets, cafe(got).stats.pet3, cafe(got).stats.moonZoomies], [3, 1, 1]);
+    const again = B.placeCount(JSON.parse(got).doc, '{"pets":1}', '["pet3","moonZoomies"]', me, DAY);
+    assert.deepEqual([cafe(again).stats.pets, cafe(again).stats.pet3, cafe(again).stats.moonZoomies], [4, 1, 1], "once stays at one");
+    assert.equal(B.placeCount(JSON.parse(got).doc, "{}", '["pet3","moonZoomies"]', me, DAY), "null", "nothing new");
+    assert.equal(B.placeCount('{"fields":{},"counters":{}}', '{"pets":1}', '["pet3"]', me, DAY), "null", "nothing synced");
+}
 { // the cat's gift in its place: shown and taken only on its day, as Club.qml takeGift, cheer and catGain
     const doc = (o = {}) => {
         const d = JSON.parse(club({ gifts: o.gifts ?? {} }));

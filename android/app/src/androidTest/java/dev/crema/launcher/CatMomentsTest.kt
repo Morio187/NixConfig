@@ -4,7 +4,16 @@ import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.geometry.Offset
+import androidx.lifecycle.Lifecycle
+import java.io.File
 import androidx.compose.ui.unit.dp
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -15,7 +24,7 @@ import org.junit.Test
 // the dock cat's idle draw follows the world it is told (catContext): rain brings its rain moves, music its music
 // moves, and a clear day never a rain move
 class CatMomentsTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private val rain = setOf("a raindrop", "shakes off the rain")
     private val music = setOf("bobs to the music", "dances")
@@ -59,6 +68,33 @@ class CatMomentsTest {
         } finally {
             prefs.edit().apply { if (calm) putBoolean("still", calmWas) else remove("still") }.commit()
             Dots.apps.value = was
+        }
+    }
+
+    // stroked, it counts a pet for the club as the bar's cat does (Club.pet), written once home pauses: into a made-up
+    // doc, unpaired, so nothing is sent
+    @Test fun aStrokeCountsForTheClubWhenHomePauses() {
+        val doc = File(ctx.filesDir, "sync-doc.json")
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        val calm = prefs.contains("still"); val calmWas = prefs.getBoolean("still", false)
+        fun share(n: Any) = JSONObject().put("laptop", JSONObject().put("n", n).put("s", 1))
+        fun stat(k: String): Long = JSONObject(doc.readText()).getJSONObject("counters").getJSONObject("club.json:stats").let { c -> c.keys().asSequence().sumOf { c.getJSONObject(it).getJSONObject("n").optLong(k) } }
+        try {
+            ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).edit().clear().commit()
+            prefs.edit().putBoolean("still", false).commit()
+            doc.writeText(JSONObject().put("fields", JSONObject().put("club.json:catName", JSONObject().put("v", "Pip").put("t", 1).put("d", "laptop")))
+                .put("counters", JSONObject().put("club.json:xp", share(5000)).put("club.json:stats", share(JSONObject().put("pets", 2))).put("wardrobe.json:beans", share(60))).toString())
+            runBlocking { CatJs.awaitOpen(ctx) }
+            rule.setContent { Cat(132.dp, "house", Color(0x40000000), still = false, room = 60, modifier = Modifier.testTag("dock-cat")) }
+            Thread.sleep(3000) // its sandbox and first look are in
+            rule.onNodeWithTag("dock-cat").performTouchInput { swipe(Offset(width * 0.2f, height * 0.6f), Offset(width * 0.8f, height * 0.6f), 600) }
+            rule.waitForIdle(); Thread.sleep(500)
+            assertEquals("not written while home shows", 2L, stat("pets"))
+            rule.activityRule.scenario.moveToState(Lifecycle.State.STARTED) // home paused, as under another app
+            rule.waitUntil(10000) { stat("pets") == 3L }
+        } finally {
+            prefs.edit().apply { if (calm) putBoolean("still", calmWas) else remove("still") }.commit()
+            doc.delete()
         }
     }
 }

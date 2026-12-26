@@ -124,6 +124,26 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
     // the props a move brings out (a bird, a yarn ball …): CatMoves.js propLayers, fetched once per kind
     val props = remember { androidx.compose.runtime.mutableStateMapOf<String, JSONArray>() }
     val owner = LocalLifecycleOwner.current
+    // what it does that the bar's own cat counts for the club too (CafeCat.qml with club on: Club.pet's pets and pet3, the
+    // full-moon zoomies), written in one go (cat-bridge.js placeCount) as home pauses or once a minute; the screensaver's
+    // cat is not the dock cat and counts nothing. Unsynced, Sync.edit writes nothing and the counts go
+    val counted = remember { HashMap<String, Int>() }
+    val once = remember { HashSet<String>() }
+    fun count(stat: String, first: Boolean = false) {
+        if (inPlace) return
+        if (first) once += stat else counted[stat] = (counted[stat] ?: 0) + 1
+    }
+    fun flush() {
+        if (counted.isEmpty() && once.isEmpty()) return
+        val add = JSONObject(counted as Map<*, *>).toString(); val first = JSONArray(once).toString()
+        counted.clear(); once.clear()
+        Sync.edit(ctx) { j, doc, device -> j.call("placeCount", doc, add, first, device, java.time.LocalDate.now().toString()) }
+    }
+    LaunchedEffect(Unit) {
+        owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            try { while (true) { delay(60_000); flush() } } finally { flush() }
+        }
+    }
 
     // the last look and rest pose are kept, so after a restart the cat lies there at once; it moves once the sandbox is up
     val kept = remember { ctx.getSharedPreferences("crema-cat", android.content.Context.MODE_PRIVATE) }
@@ -205,6 +225,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
                 val pick = JSONObject(j.call("catPick", cx,
                     JSONArray(recent).toString(), lk.optJSONArray("moves")?.toString() ?: "[]", room, inPlace, JSONArray(shelf.mapNotNull { it.optString("m").ifEmpty { null } }).toString()))
                 recent.add(pick.getString("n")); if (recent.size > 15) recent.removeAt(0)
+                if (pick.getString("n") == "full-moon zoomies") count("moonZoomies", first = true)
                 rig.play(pick.getJSONArray("s"), pick.optBoolean("lies")) { JSONArray(j.call("catGo", rig["bx"].toDouble(), 0, "trot")) }
             }
         }
@@ -250,7 +271,8 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
                     onDragEnd = { if (petting) { petting = false; rig.play(JSONArray(), lies = true) { js?.let { j -> JSONArray(j.call("catGo", rig["bx"].toDouble(), 0, "trot")) } } } },
                 ) { ch, d ->
                     rub += kotlin.math.abs(d.x)
-                    if (!petting && rub > 40) { petting = true; rig.stop(); rig.set("eyes", "happy", 0); rig.set("earL", -5, 200); rig.set("earR", 5, 200); Sounds.play(ctx, "purr") }
+                    if (!petting && rub > 40) { petting = true; rig.stop(); rig.set("eyes", "happy", 0); rig.set("earL", -5, 200); rig.set("earR", 5, 200); Sounds.play(ctx, "purr")
+                        count("pets"); if (Calendar.getInstance().get(Calendar.HOUR_OF_DAY) == 3) count("pet3", first = true) }
                     if (petting) {
                         val x = ch.position.x / size.width * 30
                         rig.set("hx", max(-1f, min(1.5f, (x - 8) / 8)), 120)
