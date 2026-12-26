@@ -129,6 +129,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
     // (cat-bridge.js dockCount) as home pauses or once a minute; the screensaver's
     // cat is not the dock cat and counts nothing. Unsynced, Sync.edit writes nothing and the counts go
     val counted = remember { HashMap<String, Int>() }
+    val clock = remember { PetClock() }
     val once = remember { HashSet<String>() }
     fun count(stat: String, first: Boolean = false) {
         if (inPlace) return
@@ -272,8 +273,8 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
                     onDragEnd = { if (petting) { petting = false; rig.play(JSONArray(), lies = true) { js?.let { j -> JSONArray(j.call("catGo", rig["bx"].toDouble(), 0, "trot")) } } } },
                 ) { ch, d ->
                     rub += kotlin.math.abs(d.x)
-                    if (!petting && rub > 40) { petting = true; rig.stop(); rig.set("eyes", "happy", 0); rig.set("earL", -5, 200); rig.set("earR", 5, 200); Sounds.play(ctx, "purr")
-                        count("pets"); if (Calendar.getInstance().get(Calendar.HOUR_OF_DAY) == 3) count("pet3", first = true) }
+                    if (rub > 40 && clock.move(ch.uptimeMillis)) { count("pets"); if (Calendar.getInstance().get(Calendar.HOUR_OF_DAY) == 3) count("pet3", first = true) }
+                    if (!petting && rub > 40) { petting = true; rig.stop(); rig.set("eyes", "happy", 0); rig.set("earL", -5, 200); rig.set("earR", 5, 200); Sounds.play(ctx, "purr") }
                     if (petting) {
                         val x = ch.position.x / size.width * 30
                         rig.set("hx", max(-1f, min(1.5f, (x - 8) / 8)), 120)
@@ -342,6 +343,20 @@ private fun DrawScope.drawShelf(l: List<JSONObject>, room: Int): List<String> {
         x -= 2 * half + 3 / BAR_K
     }
     return drawn
+}
+
+// CafeCat.qml's petting clock, for what counts as a pet (Club.pet): strokes that go on within 900 ms of each other (its
+// `calm`) are one pet, and after 10 s of one pet it swats and is not petted again for 4 s (`cooldown`)
+internal class PetClock {
+    private var start = -1L; private var last = 0L; private var coolUntil = Long.MIN_VALUE
+    // a stroke moved at t (ms), rubbed past 40 px: true when that starts a new pet
+    fun move(t: Long): Boolean {
+        if (start >= 0 && t - last > 900) start = -1 // calm: that pet is over
+        if (start < 0) { if (t < coolUntil) return false; start = t; last = t; return true }
+        last = t
+        if (t - start > 10_000) { start = -1; coolUntil = t + 4000 } // the swat
+        return false
+    }
 }
 
 // the shelf pieces the dock cat drew last (DockToysTest reads it)

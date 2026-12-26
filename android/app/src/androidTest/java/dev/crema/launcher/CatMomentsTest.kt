@@ -97,6 +97,7 @@ class CatMomentsTest {
             assertEquals(54, d.getJSONObject("fields").getJSONObject("club.json:mood").getInt("v"))
             assertEquals(102L, d.getJSONObject("counters").getJSONObject("club.json:catXp").let { c -> c.keys().asSequence().sumOf { c.getJSONObject(it).getLong("n") } })
             assertEquals(2L, stat("catXpGained"))
+            assertEquals("cat level 2 still (catNeed(3) is 264): no tin", null, d.getJSONObject("counters").optJSONObject("wardrobe.json:tins"))
         } finally {
             prefs.edit().apply { if (calm) putBoolean("still", calmWas) else remove("still") }.commit()
             doc.delete()
