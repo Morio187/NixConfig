@@ -19,7 +19,7 @@
 // that draws it (rule.engine: "nib" or "circuit", WorldGlyph) and the pen's switches. A Material name such a set doesn't
 // draw itself it draws from the shared skeletons (Skeleton.js) in its own pen. The house family (HouseLooks.js, engine
 // "house", HouseGlyph) draws its own props, and the house's own marks for every Material name the house draws. The pixel
-// family (PixelLooks.js: Falling blocks, Blocks, Power pellet) draws Pocket's marks and its own sprites.
+// family (PixelLooks.js: Falling blocks, Blocks, Power pellet, Green rain) draws Pocket's marks and its own sprites.
 
 // the drawing box is 10 cells: PixelGlyph's cell is a tenth of the icon's size
 var box = 10;

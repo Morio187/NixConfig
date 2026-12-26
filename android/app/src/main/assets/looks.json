@@ -1212,12 +1212,12 @@
       "bits",
       "prop_bit"
      ],
-     "cpu": "app_terminal",
+     "cpu": "prop_crt",
      "pip": [
       "prop_pill"
      ],
-     "counter": "prop_phone",
-     "tray": "prop_pod",
+     "counter": "prop_spoon",
+     "tray": "prop_key",
      "rail": "panel"
     },
     "words": {
@@ -1246,59 +1246,9 @@
     "pip": "prop",
     "pieces": [],
     "pips": [
-     [
-      {
-       "d": "M9.5 19.5L19.5 9.5A3.6 3.6 0 0 0 14.5 4.5L4.5 14.5A3.6 3.6 0 0 0 9.5 19.5Z",
-       "color": "#e23a3a",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M8.1 14.5L11.1 11.5A0.7 0.7 0 0 0 10.1 10.5L7.1 13.5A0.7 0.7 0 0 0 8.1 14.5Z",
-       "color": "#ffb2a2",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M9.5 9.5L14.5 14.5",
-       "color": "#7a1010",
-       "stroke": true,
-       "edge": false
-      },
-      {
-       "d": "M9.5 19.5L19.5 9.5A3.6 3.6 0 0 0 14.5 4.5L4.5 14.5A3.6 3.6 0 0 0 9.5 19.5Z",
-       "color": "#7a1010",
-       "stroke": true,
-       "edge": true
-      }
-     ]
+     []
     ],
-    "counter": [
-     {
-      "d": "M8.5 4.5H15.5A1.5 1.5 0 0 1 17 6V19.5A1.5 1.5 0 0 1 15.5 21H8.5A1.5 1.5 0 0 1 7 19.5V6A1.5 1.5 0 0 1 8.5 4.5Z",
-      "color": "#5a645a",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M9.5 7.3H14.5V11H9.5Z",
-      "color": "#5ce26a",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M15 4.5V2M9.5 7.3H14.5V11H9.5ZM9.5 14H14.5M9.5 17.3H14.5",
-      "color": "#121612",
-      "stroke": true,
-      "edge": false
-     },
-     {
-      "d": "M8.5 4.5H15.5A1.5 1.5 0 0 1 17 6V19.5A1.5 1.5 0 0 1 15.5 21H8.5A1.5 1.5 0 0 1 7 19.5V6A1.5 1.5 0 0 1 8.5 4.5Z",
-      "color": "#121612",
-      "stroke": true,
-      "edge": true
-     }
-    ],
+    "counter": [],
     "house": false,
     "pen": "rain",
     "icons": {

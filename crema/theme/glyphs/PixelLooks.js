@@ -2,7 +2,7 @@
 .import "Pixel.js" as Pixel
 
 // The pixel family: the arcade looks whose type is already pixel type, by their Themes.js glyphs:
-//   "blocks" Falling blocks, "voxel" Blocks, "maze" Power pellet.
+//   "blocks" Falling blocks, "voxel" Blocks, "maze" Power pellet, "rain" Green rain.
 // They keep Pocket's hand (Pixel.js): its rule, and every mark it draws by hand (Wi-Fi, volume, the bell, the power
 // menu...), unchanged, and the shared skeletons in its pen;
 // their props are their own sprites, drawn here on the same grids and by the same rule (a 12 cell sprite, 2 units a
@@ -30,7 +30,7 @@ var gauges = {
     prop_jar: Pixel.drawings.prop_jar,
     prop_tin: Pixel.drawings.prop_tin
 };
-// a key (Power pellet's bonus): its round bow, the shaft and two teeth
+// a key (Power pellet's bonus, Green rain's keymaker's): its round bow, the shaft and two teeth
 var key = bits(["............", "............", "..###.......", ".#...#......", "#..#..######", "#..#..######", ".#...#...#.#", "..###....#.#", "............", "............", "............", "............"],
     ["........", ".##.....", "#..#####", "#..#####", ".##..#.#", "........", "........", "........"]);
 
@@ -86,6 +86,24 @@ var maze = {
         ["........", "........", "...##...", "..####..", "..####..", "...##...", "........", "........"])
 };
 
+// Green rain: the red pill split in its halves, a phone with its aerial, the pod on its cable filling, a bit of the
+// falling code, the spoon, the keymaker's key and the operator's terminal, its prompt
+var rain = {
+    prop_pill: bits(["............", ".......####.", "......#####.", ".....######.", ".....######.", "...##.####..", "..####.##...", ".######.....", ".######.....", ".#####......", ".####.......", "............"],
+        [".....##.", "....####", "...#####", "..#.###.", ".###.#..", "#####...", "####....", ".##....."]),
+    prop_phone: bits(["........#...", "........#...", "...######...", "...#....#...", "...#.##.#...", "...#....#...", "...######...", "...#.#.##...", "...######...", "...#.#.##...", "...######...", "............"],
+        ["......#.", "..#####.", "..#...#.", "..#####.", "..#.#.#.", "..#####.", "..#.#.#.", "..#####."]),
+    prop_pod: bits([".....##.....", ".....##.....", "....####....", "...#oooo#...", "..#oooooo#..", "..#oooooo#..", "..#oooooo#..", "..#oooooo#..", "..#oooooo#..", "..#oooooo#..", "...#oooo#...", "....####...."],
+        ["...##...", "..####..", ".#oooo#.", ".#oooo#.", ".#oooo#.", ".#oooo#.", ".#oooo#.", "..####.."]),
+    prop_bit: bits(["............", "...##..###..", "..###..#.#..", "...##..#.#..", "...##..###..", "............", "............", "..###...##..", "..#.#..###..", "..#.#...##..", "..###...##..", "............"],
+        ["........", ".##.###.", "..#.#.#.", "..#.###.", "........", ".###.##.", ".#.#..#.", ".###..#."]),
+    prop_spoon: bits(["............", "..###.......", ".#####......", ".#####......", ".#####......", "..####......", "....##......", ".....##.....", "......##....", ".......##...", "........##..", ".........#.."],
+        [".##.....", "####....", "####....", ".###....", "...##...", "....##..", ".....##.", "......#."]),
+    prop_key: key,
+    prop_crt: bits(["............", ".##########.", ".#........#.", ".#.#......#.", ".#..#.....#.", ".#.#..###.#.", ".#........#.", ".##########.", "....####....", "...######...", "............", "............"],
+        ["########", "#......#", "#.#....#", "#..#...#", "#.#.##.#", "########", "..####..", "........"])
+};
+
 // one set: Pocket's marks, the family's gauges, the look's own props; Material's CPU, RAM and drive glyphs are the
 // gauges the look shows (the same thing gets the same drawing)
 function set(own, cpu, disk) {
@@ -98,4 +116,4 @@ function set(own, cpu, disk) {
     d.hard_drive = d[disk || "prop_drive"];
     return { rule: rule, drawings: d };
 }
-var sets = { blocks: set(blocks), voxel: set(voxel, "", "prop_chest"), maze: set(maze) };
+var sets = { blocks: set(blocks), voxel: set(voxel, "", "prop_chest"), maze: set(maze), rain: set(rain, "prop_crt") };
