@@ -55,6 +55,14 @@ object Pens {
         fun drawing(j: JSONObject): Drawing = Drawing(str(j, "d"), str(j, "fill"), str(j, "gilt"), str(j, "faint"), str(j, "level"), j.optJSONObject("s")?.let { drawing(it) })
         val rs = o.getJSONObject("rules"); val ss = o.getJSONObject("sets"); val sw = o.optJSONObject("swap") ?: JSONObject()
         val ps = o.optJSONObject("props") ?: JSONObject()
+        // a family set stores only what differs from its base set ("@base") and names the base's drawings it lacks ("@drop");
+        // a family's props are names into its set
+        fun own(s: JSONObject) = s.keys().asSequence().filter { !it.startsWith("@") }.associateWith { drawing(s.getJSONObject(it)) }
+        val plain = ss.keys().asSequence().associateWith { own(ss.getJSONObject(it)) }
+        val sets = plain.mapValues { (k, m) ->
+            val s = ss.getJSONObject(k); val base = s.optString("@base")
+            if (base.isEmpty()) m else plain.getValue(base) - s.getJSONArray("@drop").let { a -> List(a.length()) { a.getString(it) } }.toSet() + m
+        }
         return Kit(rs.keys().asSequence().associateWith { k ->
             val r = rs.getJSONObject(k)
             fun n(x: String) = r.optDouble(x, 0.0)
@@ -62,8 +70,8 @@ object Pens {
             Rule(r.optString("engine", "house"), n("smallAt"), n("faint"), n("stroke"), n("small"), n("minPx"), n("angle"), n("thick"), n("thin"), n("smallThick"), n("smallThin"),
                 if (g == null) emptyList() else List(g.length()) { g.getString(it) })
         }, sw.keys().asSequence().associateWith { k -> sw.getJSONObject(k).let { m -> m.keys().asSequence().associateWith { m.getString(it) } } },
-            ss.keys().asSequence().associateWith { k -> ss.getJSONObject(k).let { s -> s.keys().asSequence().associateWith { drawing(s.getJSONObject(it)) } } },
-            ps.keys().asSequence().associateWith { k -> ps.getJSONObject(k).let { s -> s.keys().asSequence().associateWith { drawing(s.getJSONObject(it)) } } })
+            sets, ps.keys().asSequence().associateWith { k -> ps.optJSONArray(k)?.let { a -> List(a.length()) { a.getString(it) }.associateWith { sets.getValue(k).getValue(it) } }
+                ?: ps.getJSONObject(k).let { s -> s.keys().asSequence().associateWith { drawing(s.getJSONObject(it)) } } })
     }
 
     // the drawing a look's pen draws for a Material name, or null (the caller keeps its own), as MIcon.qml: the glyph is

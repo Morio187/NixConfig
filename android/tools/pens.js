@@ -54,7 +54,17 @@ for (const [set, o] of Object.entries(HL.sets)) {
 // counter); Pens.kt finds them in the set first
 for (const [set, o] of Object.entries({ ...PL.sets, ...NL.sets }))
     out.props[set] = Object.fromEntries(Object.keys(o.drawings).filter(n => /^prop_/.test(n)).map(n => [n, out.sets[set][n]]));
-const file = path.join(__dirname, "../app/src/main/assets/pens.json"), json = JSON.stringify(out);
+// each family's marks stored once: a family set keeps only what differs from its base set ("@base"), names the base's
+// drawings it lacks ("@drop"), and its props are only names into it (Pens.parse puts them back together)
+const base = Object.fromEntries(Object.keys(PL.sets).map(s => [s, "handheld"]).concat(Object.keys(NL.sets).map(s => [s, "nib"])));
+const J = JSON.stringify, stored = { ...out, sets: {}, props: { ...out.props } };
+for (const [set, ds] of Object.entries(out.sets)) {
+    const b = base[set] && out.sets[base[set]];
+    stored.sets[set] = !b ? ds : { "@base": base[set], "@drop": Object.keys(b).filter(n => !(n in ds)),
+        ...Object.fromEntries(Object.entries(ds).filter(([n, g]) => J(g) !== J(b[n]))) };
+    if (b) stored.props[set] = Object.keys(out.props[set]);
+}
+const file = path.join(__dirname, "../app/src/main/assets/pens.json"), json = JSON.stringify(stored);
 fs.writeFileSync(file, json);
 module.exports = { ...out, painted: Object.keys(PL.sets).concat(Object.keys(NL.sets)) }; // export.js: which looks have a pen of their own, whose props keep their colours
 console.log(`pens.json: ${Object.entries(out.sets).map(([s, d]) => `${s} ${Object.keys(d).length}`).join(", ")}; props ${Object.entries(out.props).map(([s, d]) => `${s} ${Object.keys(d).length}`).join(", ")}; ${json.length} bytes`);
