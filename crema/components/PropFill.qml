@@ -74,7 +74,7 @@ Item {
             name: root.active ? root.glyph : "add"
             cell: root.cell
             color: root.level >= 1 ? root.color : root.fill
-            gilt: root.level >= 1 ? undefined : root.fill
+            gilt: root.level >= 1 ? undefined : Glyphs.lit(root.pen, root.glyph, root.size, root.level).gilt ? root.fill : "transparent"
         }
     }
 }

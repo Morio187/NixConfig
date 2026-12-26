@@ -14,7 +14,7 @@ const HL = new Function("House", strip(path.join(dir, "HouseLooks.js")) + "; ret
 const PL = new Function("Pixel", strip(path.join(dir, "PixelLooks.js")) + "; return { rule, sets, marks, gauges };")({ ...Pixel, ...new Function(strip(path.join(dir, "Pixel.js")) + "; return { bits, runs };")() });
 const NL = new Function("Nib", "P", strip(path.join(dir, "NibLooks.js")) + "; return { sets };")(Nib, { drawings: P });
 const IL = new Function("House", "P", strip(path.join(dir, "PaintLooks.js")) + "; return { sets };")(H, { drawings: P });
-const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "House", "HouseLooks", "PixelLooks", "NibLooks", "PaintLooks", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf, points, span, holds };")({ drawings: P }, Nib, Circuit, Pixel, Console, H, HL, PL, NL, IL, Sk);
+const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "House", "HouseLooks", "PixelLooks", "NibLooks", "PaintLooks", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf, points, span, holds, lit, own };")({ drawings: P }, Nib, Circuit, Pixel, Console, H, HL, PL, NL, IL, Sk);
 const T = new Function(strip(path.join(root, "theme/Themes.js")) + "; return { worlds, props, worldOf };")();
 const sets = { nib: Nib, circuit: Circuit, handheld: Pixel, console: Console }; // the looks with a set of their own
 
@@ -296,6 +296,16 @@ console.log(`glyph tests passed: ${Object.keys(P).length} drawings, ${Object.key
             const shares = [0.05, 0.15, 0.5, 0.95].map(l => share(subs, sp.bottom - (sp.bottom - sp.top) * l));
             a.ok(shares.every((v, i) => !i || v > shares[i - 1]), `${id}.${k} ${g}: the fill does not rise with the level (${shares.map(v => v.toFixed(2))})`);
             a.ok(shares[0] < 0.2, `${id}.${k} ${g}: ${(shares[0] * 100).toFixed(0)} % filled at 5 %`);
+            // no accent above the fill line from the glint: it is lit only where it reaches below the line (Glyphs.lit), so
+            // a glint lit at 5 % stays lit at 15 % (the goblet's showed gold at 5 % and grey at 15 %)
+            const d = G.own(pen) ? G.at(pen, g, 26) : null, low = q => Math.max(-1, ...G.points(q).flat().map(p => p[1]));
+            const lits = [0.05, 0.15, 0.5, 0.95].map(l => {
+                const r = G.lit(pen, g, 26, l);
+                a.ok(!r.gilt || low(d.gilt) > r.cut, `${id}.${k} ${g}: glint lit wholly above the fill line at ${l * 100} %`);
+                return r.gilt;
+            });
+            a.ok(lits.every((v, i) => !i || !lits[i - 1] || v), `${id}.${k} ${g}: glint lit at a level but not at a higher one (${lits})`);
+            if (g === "prop_goblet") a.deepStrictEqual(lits.slice(0, 2), [false, false], "the goblet's glint stays grey at 5 and 15 %");
             n++;
         }
     }

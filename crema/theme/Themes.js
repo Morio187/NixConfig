@@ -441,7 +441,7 @@ const props = {
     darkside: { emblem: "prop_station", tool: "prop_tie", battery: "prop_redsaber", money: ["credit", "credits", "prop_coin"], pip: ["prop_redcrystal"], counter: "prop_comet", tray: "prop_moon", rail: "panel" },
     frontier: { emblem: "prop_console", tool: "prop_slate", battery: "prop_cell", money: ["credit", "credits", "prop_chit"], cpu: "prop_core", memory: "prop_module", temp: "prop_coil", disk: "prop_disk", pip: ["prop_light"], counter: "prop_panel", tray: "prop_locker", rail: "panel" },
     towelday: { emblem: "prop_towel", tool: "prop_fish", battery: "prop_teacup", money: ["Altairian dollar", "Altairian dollars", "prop_coin"], pip: ["prop_petunia"], counter: "prop_tablet", tray: "prop_bag", rail: "panel" },
-    policebox: { emblem: "prop_policebox", tool: "prop_sonic", battery: "prop_hourglass", money: ["jelly baby", "jelly babies", "prop_jellybaby"], pip: ["prop_bowtie"], counter: "prop_scarf", tray: "prop_fobwatch", rail: "card" },
+    policebox: { emblem: "prop_policebox", tool: "prop_sonic", battery: "prop_hourglass", money: ["jelly baby", "jelly babies", "prop_jellybaby"], pip: ["prop_bowtie"], counter: "prop_oldkey", tray: "prop_fobwatch", rail: "card" },
     upsidedown: { emblem: "prop_lights", tool: "prop_walkie", battery: "prop_bulb", money: ["waffle", "waffles", "prop_waffle"], pip: ["prop_d20"], counter: "prop_flashlight", tray: "prop_cap", rail: "arch" },
     woe: { emblem: "prop_cello", tool: "prop_typewriter", battery: "prop_candle", money: ["coin", "coins", "prop_coin"], pip: ["prop_quill"], counter: "prop_letter", tray: "prop_candelabra", rail: "arch" },
     ghosttour: { emblem: "prop_candelabra", tool: "prop_crystal", battery: "prop_urn", money: ["spirit", "spirits", "prop_wisp"], temp: "prop_candle", pip: ["prop_tombstone"], counter: "prop_bat", tray: "prop_portrait", rail: "arch" },
@@ -466,7 +466,7 @@ const props = {
     papercompany: { emblem: "prop_stapler", tool: "prop_clip", battery: "prop_officemug", money: ["Schrute buck", "Schrute bucks", "prop_beet"], pip: ["prop_paper"], counter: "prop_phone", tray: "prop_cabinet", rail: "card" },
     dreamhouse: { emblem: "prop_heel", tool: "prop_car", battery: "prop_perfume", money: ["heart", "hearts", "prop_heart"], pip: ["prop_bow"], counter: "prop_lipstick", tray: "prop_purse", rail: "polaroid" },
     pride: { emblem: "prop_baobab", tool: "prop_tree", battery: "prop_waterpot", money: ["pawprint", "pawprints", "prop_paw"], pip: ["prop_sunrise"], counter: "prop_drum", tray: "prop_tuft", rail: "tag" },
-    spaceranger: { emblem: "prop_rocket", tool: "prop_laser", battery: "prop_fueltank", money: ["battery", "batteries", "prop_battery"], pip: ["prop_star5"], counter: "prop_raygun", tray: "prop_ufo", rail: "panel" },
+    spaceranger: { emblem: "prop_rocket", tool: "prop_laser", battery: "prop_fueltank", money: ["battery", "batteries", "prop_battery"], pip: ["prop_star5"], counter: "prop_helmet", tray: "prop_ufo", rail: "panel" },
     balloonhouse: { emblem: "prop_balloonhouse", tool: "prop_cane", battery: "prop_balloon", money: ["badge", "badges", "prop_badge"], pip: ["prop_cloud"], counter: "prop_scrapbook", tray: "prop_mailbox", rail: "polaroid" },
     littlechef: { emblem: "prop_toque", tool: "prop_knife", battery: "prop_pot", money: ["cheese", "cheeses", "prop_wheel"], pip: ["prop_cheese"], counter: "prop_ladle", tray: "prop_mill", rail: "tag" }
 };

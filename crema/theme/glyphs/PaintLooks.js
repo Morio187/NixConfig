@@ -36,7 +36,7 @@ var sets = {
     scrap: set(["prop_boot", "prop_sprout", "prop_battery", "prop_trashcube", "prop_bottle", "prop_tire", "prop_bulb"]),
     twinkle: set(["prop_saber", "prop_xwing", "prop_powercell", "prop_coin", "prop_station", "prop_star4", "prop_planet", "prop_asteroid"]),
     saber: set(["prop_station", "prop_tie", "prop_redsaber", "prop_coin", "prop_redcrystal", "prop_comet", "prop_moon"]),
-    stud: set(["prop_rocket", "prop_laser", "prop_fueltank", "prop_battery", "prop_star5", "prop_raygun", "prop_ufo"]),
+    stud: set(["prop_rocket", "prop_laser", "prop_fueltank", "prop_battery", "prop_star5", "prop_helmet", "prop_ufo"]),
     guide: set(["prop_towel", "prop_fish", "prop_teacup", "prop_coin", "prop_petunia", "prop_tablet", "prop_bag"]),
     brush: set(["prop_token", "prop_train", "prop_kettle", "prop_nugget", "prop_onsen", "prop_washtub", "prop_bun"]),
     droplet: set(["prop_umbrella", "prop_busstop", "prop_corn", "prop_acorn", "prop_leaf", "prop_top", "prop_bento"]),
@@ -45,5 +45,5 @@ var sets = {
     bulbs: set(["prop_lights", "prop_walkie", "prop_bulb", "prop_waffle", "prop_d20", "prop_flashlight", "prop_cap"]),
     puff: set(["prop_candelabra", "prop_crystal", "prop_urn", "prop_wisp", "prop_candle", "prop_tombstone", "prop_bat", "prop_portrait"]),
     slime: set(["prop_trap", "prop_pke", "prop_ectojar", "prop_slime", "prop_marshmallow", "prop_siren", "prop_deskphone"]),
-    pane: set(["prop_policebox", "prop_sonic", "prop_hourglass", "prop_jellybaby", "prop_bowtie", "prop_scarf", "prop_fobwatch"])
+    pane: set(["prop_policebox", "prop_sonic", "prop_hourglass", "prop_jellybaby", "prop_bowtie", "prop_oldkey", "prop_fobwatch"])
 };
