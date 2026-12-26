@@ -166,7 +166,7 @@ anything that is not one of the world's own drawings).
 | policebox | prop_policebox | prop_sonic | prop_policebox | prop_sonic | prop_jellybaby | prop_policebox | prop_jellybaby |
 | upsidedown | prop_lights | prop_walkie | prop_bulb | prop_flashlight | prop_cap | prop_d20 | prop_waffle |
 | woe | prop_cello | prop_typewriter | prop_candle | prop_letter | prop_candelabra | prop_quill | prop_coin |
-| ghosttour | prop_candelabra | prop_crystal | prop_crystal | prop_crystal | prop_candelabra | prop_wisp | prop_wisp |
+| ghosttour | prop_candelabra | prop_crystal | prop_urn | prop_bat | prop_portrait | prop_tombstone | prop_wisp |
 | slimer | prop_trap | prop_pke | prop_slime | prop_pke | prop_trap | prop_slime | prop_slime |
 | cherrypie | prop_pie | prop_owl | prop_preserves | prop_shake | prop_basket | prop_cherries | prop_dime |
 | greathall | prop_wand | prop_broom | prop_goblet | prop_wingball | prop_cauldron | prop_pennant | prop_galleon |
