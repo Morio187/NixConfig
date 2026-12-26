@@ -460,7 +460,7 @@ const props = {
     cursedrum: { emblem: "prop_compass", tool: "prop_cutlass", battery: "prop_rum", money: ["doubloon", "doubloons", "prop_coin"], pip: ["prop_anchor"], counter: "prop_spyglass", tray: "prop_chest", rail: "scroll" },
     reef: { emblem: "prop_anemone", tool: "prop_mask", battery: "prop_bag", money: ["shell", "shells", "prop_shell"], pip: ["prop_fish"], counter: "prop_starfish", tray: "prop_crab", rail: "plank" },
     wayfinder: { emblem: "prop_spiral", tool: "prop_hook", battery: "prop_coconut", money: ["pearl", "pearls", "prop_pearl"], pip: ["prop_wave"], counter: "prop_oar", tray: "prop_canoe", rail: "plank" },
-    letitsnow: { emblem: "prop_snow", tool: "prop_carrot", battery: "prop_gem", money: ["snowflake", "snowflakes", "prop_snow"], pip: ["prop_snow"], counter: "prop_carrot", tray: "prop_snow", rail: "arch" },
+    letitsnow: { emblem: "prop_tiara", tool: "prop_carrot", battery: "prop_gem", money: ["snowflake", "snowflakes", "prop_snow"], pip: ["prop_icicle"], counter: "prop_mitten", tray: "prop_cocoa", rail: "arch" },
     donutyellow: { emblem: "prop_tv", tool: "prop_hardhat", battery: "prop_barrel", money: ["dollar", "dollars", "prop_bill"], pip: ["prop_donut"], counter: "prop_pin", tray: "prop_couch", rail: "polaroid" },
     orangecouch: { emblem: "prop_sofa", tool: "prop_guitar", battery: "prop_carafe", money: ["tip", "tips", "prop_piggy"], pip: ["prop_mug"], counter: "prop_muffin", tray: "prop_lamp", rail: "card" },
     papercompany: { emblem: "prop_stapler", tool: "prop_clip", battery: "prop_officemug", money: ["Schrute buck", "Schrute bucks", "prop_beet"], pip: ["prop_paper"], counter: "prop_phone", tray: "prop_cabinet", rail: "card" },

@@ -38,5 +38,6 @@ var sets = {
     stud: set(["prop_rocket", "prop_laser", "prop_fueltank", "prop_battery", "prop_star5", "prop_jetpack", "prop_ufo"]),
     guide: set(["prop_towel", "prop_fish", "prop_teacup", "prop_coin", "prop_petunia", "prop_tablet", "prop_bag"]),
     brush: set(["prop_token", "prop_train", "prop_kettle", "prop_nugget", "prop_onsen", "prop_washtub", "prop_bun"]),
-    droplet: set(["prop_umbrella", "prop_busstop", "prop_corn", "prop_acorn", "prop_leaf", "prop_top", "prop_bento"])
+    droplet: set(["prop_umbrella", "prop_busstop", "prop_corn", "prop_acorn", "prop_leaf", "prop_top", "prop_bento"]),
+    flake: set(["prop_tiara", "prop_carrot", "prop_gem", "prop_snow", "prop_icicle", "prop_mitten", "prop_cocoa"])
 };

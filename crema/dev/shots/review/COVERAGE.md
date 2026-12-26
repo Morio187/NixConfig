@@ -182,7 +182,7 @@ anything that is not one of the world's own drawings).
 | cursedrum | prop_compass | prop_cutlass | prop_rum | prop_spyglass | prop_chest | prop_anchor | prop_coin |
 | reef | prop_anemone | prop_mask | prop_bag | prop_starfish | prop_crab | prop_fish | prop_shell |
 | wayfinder | prop_spiral | prop_hook | prop_coconut | prop_oar | prop_canoe | prop_wave | prop_pearl |
-| letitsnow | prop_snow | prop_carrot | prop_gem | prop_carrot | prop_snow | prop_snow | prop_snow |
+| letitsnow | prop_tiara | prop_carrot | prop_gem | prop_mitten | prop_cocoa | prop_icicle | prop_snow |
 | donutyellow | prop_tv | prop_hardhat | prop_barrel | prop_pin | prop_couch | prop_donut | prop_bill |
 | orangecouch | prop_sofa | prop_guitar | prop_carafe | prop_muffin | prop_lamp | prop_mug | prop_piggy |
 | papercompany | prop_stapler | prop_clip | prop_officemug | prop_phone | prop_cabinet | prop_paper | prop_beet |
