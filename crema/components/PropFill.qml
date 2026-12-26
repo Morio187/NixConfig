@@ -20,6 +20,8 @@ Item {
     readonly property string set: Theme.world.glyphs
     readonly property bool active: glyph !== "" && Glyphs.has(set, glyph)
     readonly property real cell: size / 10
+    // a family's Props.js prop (paint true) fills as the plain Props.js silhouette, so its level reads at bar size
+    readonly property string pen: Glyphs.of(set, glyph)?.paint === true ? "props" : set
 
     // shown whole (the emblem, the counter's button, the tray's holder), a prop with its own colours is drawn as the
     // workspaces' painted drawing; a gauge part way full keeps the fill in the world's style
@@ -32,7 +34,7 @@ Item {
     PixelGlyph { // the empty part
         id: base
         anchors.centerIn: parent
-        set: root.set
+        set: root.pen
         solid: true
         name: root.active ? root.glyph : "add"
         cell: root.cell
@@ -61,7 +63,7 @@ Item {
         Behavior on height { Anim {} }
         PixelGlyph {
             y: -(base.height - parent.height)
-            set: root.set
+            set: root.pen
             solid: true
             name: root.active ? root.glyph : "add"
             cell: root.cell

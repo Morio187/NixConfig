@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -135,7 +136,10 @@ fun PageSelector(look: Look, p: Palette, dark: Boolean, pager: PagerState, occup
                                 // the bar's three states: the focused page is the active workspace, a page with apps one with windows
                                 val n = w.pipNames[(i - 1) % w.pipNames.size]
                                 val form = n + if (focused) "_active" else if (full) "" else "_empty"
-                                pen(ctx, w.pen, if (form in fam) form else n, if (focused) p.accent else p.ink, solid = true)
+                                // an empty page of a painted family in its pen (the nib and island looks) recedes in a grey half way
+                                // to the ground, as PropPip.qml
+                                val quiet = !focused && !full && w.pips.isNotEmpty() && Pens.kit?.rules?.get(w.pen)?.engine != "circuit"
+                                pen(ctx, w.pen, if (form in fam) form else n, if (focused) p.accent else if (quiet) lerp(p.ink, p.surface, 0.5f) else p.ink, solid = true)
                             }
                             i == 0 -> coffee(Markers.cup, focused, ink, p.accentInk)
                             w.pip == "piece" -> piece(i - 1, w.pieces.getOrElse((i - 1) % 7) { p.accent }, !focused && !full, p.inkSoft)
