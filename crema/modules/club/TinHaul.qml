@@ -90,7 +90,7 @@ Item {
                 Layout.rightMargin: 8
                 text: {
                     const fresh = root.sum.fresh, shiny = root.sum.shiny, beans = root.sum.beans, xp = root.sum.xp;
-                    return `${fresh} new` + (shiny ? ` · ${shiny} shiny` : "") + (beans ? ` · +${beans} ${Theme.moneyMany}` : "") + ` · +${xp} XP`;
+                    return `${S.fmt(fresh)} new` + (shiny ? ` · ${S.fmt(shiny)} shiny` : "") + (beans ? ` · +${S.fmt(beans)} ${Theme.moneyMany}` : "") + ` · +${S.fmt(xp)} XP`;
                 }
                 color: Theme.c.inkSoft
                 font.features: { "tnum": 1 }
@@ -135,7 +135,7 @@ Item {
                         anchors.top: parent.top
                         anchors.margins: 6
                         visible: tile.modelData.n > 1
-                        text: `×${tile.modelData.n}`
+                        text: `×${S.fmt(tile.modelData.n)}`
                         color: Theme.c.inkSoft
                         font.pixelSize: Theme.size.small
                         font.weight: Font.Medium
@@ -159,7 +159,7 @@ Item {
                     }
                     Txt {
                         x: 6
-                        y: 58
+                        y: 54
                         width: tile.width - 12
                         horizontalAlignment: Text.AlignHCenter
                         text: S.byId[tile.modelData.id].name
@@ -167,15 +167,29 @@ Item {
                         font.weight: Font.Medium
                         elide: Text.ElideRight
                     }
-                    Txt {
+                    Column { // shiny and new on one line, the beans on their own: a big Open's +125,000 beans ran past the tile
                         x: 6
-                        y: 78
+                        y: 71
                         width: tile.width - 12
-                        horizontalAlignment: Text.AlignHCenter
-                        text: (tile.modelData.shiny ? "Shiny · " : "") + [tile.modelData.isNew ? "New" : "", tile.modelData.beans ? `+${tile.modelData.beans} ${Theme.moneyMany}` : ""].filter(x => x).join(" · ")
-                        color: tile.modelData.isNew ? Theme.c.ink : Theme.c.inkSoft
-                        font.pixelSize: Theme.size.small
-                        font.features: { "tnum": 1 }
+                        Txt {
+                            width: parent.width
+                            visible: text !== ""
+                            horizontalAlignment: Text.AlignHCenter
+                            text: [tile.modelData.shiny ? "Shiny" : "", tile.modelData.isNew ? "New" : ""].filter(x => x).join(" · ")
+                            color: tile.modelData.isNew ? Theme.c.ink : Theme.c.inkSoft
+                            font.pixelSize: Theme.size.small
+                        }
+                        Txt {
+                            width: parent.width
+                            visible: tile.modelData.beans > 0
+                            horizontalAlignment: Text.AlignHCenter
+                            text: `+${S.fmt(tile.modelData.beans)} ${Theme.moneyMany}`
+                            color: Theme.c.inkSoft
+                            font.pixelSize: Theme.size.small
+                            fontSizeMode: Text.HorizontalFit // all of the number, smaller, rather than cut
+                            minimumPixelSize: 7
+                            font.features: { "tnum": 1 }
+                        }
                     }
                 }
             }

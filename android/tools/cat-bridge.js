@@ -193,12 +193,22 @@ function tinOpen(doc, kind, n, turn, device, now, day, hour, wx) {
     if (!c || c.turn !== turn || !(n >= 1) || n % 1) return "null";
     n = Math.min(n, tinsOf(c, kind), S.CHUNK);
     if (n < 1) return "null";
+    var r = S.drawMany(kind, n, tinState(c, kind), tinOpts(c, wx), Math.random);
+    var t = S.tally(null, r.out);
+    return opened(c, kind, n, r.dry, t, r.out, device, now, day, hour);
+}
+function tinState(c, kind) {
+    var w = c.w;
+    return { owned: c.owned, shinies: c.shinies, dry: (kind === "main" ? w.sinceLegend : (w.since || {})[kind]) || 0, wish: (w.wish || []).filter(function (x) { return !c.owned[x]; }) };
+}
+function tinOpts(c, wx) {
+    return { wx: S.weathers.some(function (x) { return x.kind === wx; }) ? wx : "", wxP: S.WEATHERED + c.boost.weather / 100,
+        luck: c.boost.luck / 100, shinyP: (1 + c.boost.shiny / 100) / S.SHINY, dupe: c.boost.dupe, xpOf: C.xpOf };
+}
+// n tins drawn (a tally t; the draws themselves when few) go into the doc, once: skins, diary, tins, beans, XP
+function opened(c, kind, n, dry, t, draws, device, now, day, hour) {
     var d = c.d, w = c.w, main = kind === "main", id = function (k) { return "wardrobe.json:" + k; };
-    var r = S.drawMany(kind, n, { owned: c.owned, shinies: c.shinies, dry: (main ? w.sinceLegend : (w.since || {})[kind]) || 0, wish: (w.wish || []).filter(function (x) { return !c.owned[x]; }) }, {
-        wx: S.weathers.some(function (x) { return x.kind === wx; }) ? wx : "", wxP: S.WEATHERED + c.boost.weather / 100,
-        luck: c.boost.luck / 100, shinyP: (1 + c.boost.shiny / 100) / S.SHINY, dupe: c.boost.dupe, xpOf: C.xpOf
-    }, Math.random);
-    var t = S.tally(null, r.out), got = S.addTally({}, {}, t), gotOn = Object.assign({}, w.gotOn), month = {}, st = {};
+    var got = S.addTally({}, {}, t), gotOn = Object.assign({}, w.gotOn), month = {}, st = {};
     Merge.bumpMap(d, id("owned"), device, got.owned);
     Merge.bumpMap(d, id("shinies"), device, got.shinies);
     Object.keys(got.owned).forEach(function (k) { if (!gotOn[k]) gotOn[k] = day; });
@@ -207,14 +217,42 @@ function tinOpen(doc, kind, n, turn, device, now, day, hour, wx) {
     Merge.bumpMap(d, id("months"), device, month);
     giveTins(c, kind, -n, device);
     Merge.bump(d, id("opened"), device, n);
-    if (main) Merge.setField(d, id("sinceLegend"), r.dry, device, now);
-    else { var since = Object.assign({}, w.since); since[kind] = r.dry; Merge.setField(d, id("since"), since, device, now); }
+    if (main) Merge.setField(d, id("sinceLegend"), dry, device, now);
+    else { var since = Object.assign({}, w.since); since[kind] = dry; Merge.setField(d, id("since"), since, device, now); }
     // what the achievements count; the laptop pays those itself once it sees them
     if (t.hol) st.holidayTins = t.hol;
     var once = { pity: t.pity, shinyLegend: t.shinyBig, lucky: t.firstBig && (w.opened || 0) + t.firstBig <= 10, night: hour >= 2 && hour < 5, early: hour >= 5 && hour < 7 };
     Object.keys(once).forEach(function (k) { if (once[k] && !(c.stats[k] >= 1)) st[k] = 1; });
     var up = payOut(c, t.xp, t.beans, st, device, now, day, hour);
-    return shown(c, kind, r.out, t, up, tinsOf(c, kind) - n + (main && up ? up.tins : 0));
+    return shown(c, kind, draws, t, up, tinsOf(c, kind) - n + (main && up ? up.tins : 0));
+}
+// Open all, past S.CHUNK: S.openFast's walk a slice per call (tinAllStep), so the phone shows a bar and the cat's own
+// calls get between; nothing is written until tinAllEnd, which writes on top of the doc as it is then. A doc that
+// changed under the walk (the laptop opened, traded or was given tins) answers { redo: tins there now }, and the
+// phone walks again from it. Killed midway, nothing was written: no tin opened.
+var tinAll = null; // { kind, n, j, at } while one runs
+function tinAllStart(doc, kind, n, turn, device, day, wx) {
+    var c = tinClub(doc, device, day);
+    if (!c || c.turn !== turn || !(n >= 1) || n % 1) return "null";
+    n = Math.min(n, tinsOf(c, kind));
+    if (n < 1) return "null";
+    var st = tinState(c, kind);
+    tinAll = { kind: kind, n: n, j: S.openStart(kind, n, st, tinOpts(c, wx)), at: JSON.stringify([st, c.turn]) };
+    return JSON.stringify({ n: n });
+}
+function tinAllStep(ms) {
+    if (!tinAll) return "null";
+    var t0 = Date.now(), f = 0;
+    do f = S.openStep(tinAll.j, Math.random, 200000); while (f < 1 && Date.now() - t0 < ms);
+    return JSON.stringify({ done: tinAll.j.pos, n: tinAll.n });
+}
+function tinAllEnd(doc, kind, device, now, day, hour) {
+    var j = tinAll, c = tinClub(doc, device, day);
+    if (!j || j.kind !== kind || j.j.pos < j.n || !c) return "null";
+    if (tinsOf(c, kind) < j.n || JSON.stringify([tinState(c, kind), c.turn]) !== j.at) { tinAll = null; return JSON.stringify({ redo: tinsOf(c, kind) }); }
+    tinAll = null;
+    var t = S.openEnd(j.j, Math.random);
+    return opened(c, kind, j.n, t.dry, t, [], device, now, day, hour);
 }
 // XP and beans go to the club and the wallet, with the stats `st` the order counts; returns the level reached, or null
 function payOut(c, xp0, beans, st, device, now, day, hour) {

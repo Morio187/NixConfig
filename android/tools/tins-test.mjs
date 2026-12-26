@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const bundle = createRequire(import.meta.url)("./bundle.js");
-const B = new Function(`${bundle}\nreturn { placeToys, placeToy, placeFling, placeTidy, toysTidy, placeCount, dockCount, placeGift, placeGiftTake, roomView, fishCast, fishReel, roomBuy, roomShelf, roomStar, jarPut, jarTake, nameCat, setBirthday, catLook, catWorn, accView, setsView, setTrick, postView, accBuy, accWear, wearShiny, S, C, G, Merge, HOLIDAY_TIN, fileOf, clubView, syncMerge, tinView, tinBuy, tinOpen, tradeView, tinTrade, tinSell, tinRoast, tinWish };`)();
+const B = new Function(`${bundle}\nreturn { placeToys, placeToy, placeFling, placeTidy, toysTidy, placeCount, dockCount, placeGift, placeGiftTake, roomView, fishCast, fishReel, roomBuy, roomShelf, roomStar, jarPut, jarTake, nameCat, setBirthday, catLook, catWorn, accView, setsView, setTrick, postView, accBuy, accWear, wearShiny, S, C, G, Merge, HOLIDAY_TIN, fileOf, clubView, syncMerge, tinView, tinBuy, tinOpen, tinAllStart, tinAllStep, tinAllEnd, tradeView, tinTrade, tinSell, tinRoast, tinWish };`)();
 const { S, C, G, Merge } = B;
 const me = "phone-1", DAY = "2026-06-10", NOW = 1000; // no holiday on
 const field = v => ({ v, t: 1, d: "laptop" }), share = n => ({ laptop: { n, s: 1 } });
@@ -434,5 +434,39 @@ const [c1, c2, c3] = ofTier("common");
     // the laptop's copy, bought there meanwhile: the merge keeps both (merge.js ALL)
     const there = JSON.parse(club()); there.fields["club.json:themes"] = { v: ["diner"], t: 5, d: "laptop" };
     assert.deepEqual(file(B.syncMerge(got, JSON.stringify(there)), "club.json").themes, ["diner", "matcha"]);
+}
+{ // Open all, past S.CHUNK: walked in slices, written once at the end, on top of the doc as it is then
+    const big = 3e9, doc = club({ tins: big + 5 }), turn = view(doc).turn;
+    assert.deepEqual(JSON.parse(B.tinAllStart(doc, "main", big, turn, me, DAY, "")), { n: big });
+    let s, steps = 0, longest = 0;
+    do { const t0 = Date.now(); s = JSON.parse(B.tinAllStep(40)); longest = Math.max(longest, Date.now() - t0); steps++; } while (s.done < s.n);
+    assert(steps > 3 && longest < 400, `a slice at a time (${steps} steps, longest ${longest} ms)`);
+    const r = JSON.parse(B.tinAllEnd(doc, "main", me, NOW, DAY, 12)), w = file(r.doc), c = file(r.doc, "club.json");
+    assert.equal(r.haul.n, big);
+    assert.equal(r.haul.rows.reduce((a, g) => a + g.n, 0), big, "every tin once, past 2^32");
+    assert.equal(count(w.owned) - 1, big, "the house cat it had, and one skin a tin");
+    assert.equal(w.opened, 50 + big);
+    assert.equal(w.months["2026-06"], big);
+    assert.equal(w.tins, 5 + (r.up?.tins ?? 0));
+    assert.equal(r.left, w.tins);
+    assert.equal(w.beans, 100 + r.haul.beans + (r.up?.beans ?? 0));
+    assert(c.xp > 2 ** 32 && Number.isSafeInteger(c.xp));
+    assert.equal(B.tinAllEnd(doc, "main", me, NOW, DAY, 12), "null", "written once: a second end has nothing");
+    // stopped midway (the page left, the app killed): nothing written, the tins all there
+    B.tinAllStart(doc, "main", big, turn, me, DAY, ""); B.tinAllStep(5);
+    assert.equal(B.tinAllEnd(doc, "main", me, NOW, DAY, 12), "null", "not walked to the end");
+    assert.equal(file(doc).tins, big + 5);
+    // the laptop opened tins meanwhile: fewer there now, so the walk starts over from what is left
+    B.tinAllStart(doc, "main", big, turn, me, DAY, "");
+    do s = JSON.parse(B.tinAllStep(40)); while (s.done < s.n);
+    const there = JSON.parse(doc); there.counters["wardrobe.json:tins"] = share(1000); there.counters["wardrobe.json:owned"] = share({ house: 1, [S.list[3].id]: 1 });
+    assert.deepEqual(JSON.parse(B.tinAllEnd(JSON.stringify(there), "main", me, NOW, DAY, 12)), { redo: 1000 });
+    // a skin come in from the laptop, the tins still there: new to the collection as it is now, so it starts over too
+    B.tinAllStart(doc, "main", 4000, turn, me, DAY, "");
+    do s = JSON.parse(B.tinAllStep(40)); while (s.done < s.n);
+    const more = JSON.parse(doc); more.counters["wardrobe.json:owned"] = share({ house: 1, [S.list[3].id]: 1 });
+    assert.deepEqual(JSON.parse(B.tinAllEnd(JSON.stringify(more), "main", me, NOW, DAY, 12)), { redo: big + 5 });
+    for (const n of [0, -1, 1.5, NaN]) assert.equal(B.tinAllStart(doc, "main", n, turn, me, DAY, ""), "null", `${n} tins`);
+    assert.equal(B.tinAllStart(club({ tins: 0 }), "main", 10, view(club({ tins: 0 })).turn, me, DAY, ""), "null", "none to open");
 }
 console.log("tins: all checks pass");

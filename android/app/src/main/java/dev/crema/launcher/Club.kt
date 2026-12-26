@@ -261,7 +261,7 @@ private fun Collection(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp
                     val roast = c.trade?.getJSONObject("roast"); val n = roast?.getLong("n") ?: 0
                     if (find && wish.isNotEmpty()) Twice("Clear wishlist", "Clear ${some(wish.size.toLong(), "wish", "wishes")}? Press again.", wish, look, p, Modifier.fillMaxWidth().testTag("wish-none")) { c.order("tinWish", "none", 1, done) }
                     if (only == null && n > 0) Twice("Roast all · ${grouped(n)}", "Roast ${grouped(n)}× for ${some(roast!!.getLong("beans"), "bean")}? Press again.", n, look, p, Modifier.fillMaxWidth().testTag("roast-all")) {
-                        if (c.free("all")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinRoast", "all", n.toInt(), done) }
+                        if (c.free("all")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinRoast", "all", n, done) }
                     }
                     if (only == null) Said(look, p, c, "tinRoast")
                     if (c.failed) Text("That didn't go through, and nothing was spent. Try again in a moment.", color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp)

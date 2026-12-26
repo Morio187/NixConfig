@@ -137,9 +137,9 @@ class TinCounter(private val ctx: Context, private val scope: CoroutineScope) {
     internal suspend fun readStock() { ask("tinView")?.let { stock = it[0]; asked = true } }
     private suspend fun readRest() { ask("tradeView", "accView", "setsView", "postView", "roomView", "lookView")?.let { trade = it[0]; gear = it[1]; sets = it[2]; post = it[3]; room = it[4]; looks = it[5] } }
     suspend fun read() = withContext(Dispatchers.Main.immediate) { readStock(); readRest() }
-    fun order(fn: String, kind: String, n: Int, done: suspend () -> Unit) = order(fn, kind, n, kind, done)
+    fun order(fn: String, kind: String, n: Long, done: suspend () -> Unit) = order(fn, kind, n, kind, done)
     // button: named where one thing has two of them side by side (Buy and Open). Buy that turns into Wear is one button
-    fun order(fn: String, kind: String, n: Int, button: String, done: suspend () -> Unit) {
+    fun order(fn: String, kind: String, n: Long, button: String, done: suspend () -> Unit) {
         val turn = stock?.getLong("turn") ?: return
         if (!free(button)) return
         busy = true; said = null
@@ -165,6 +165,50 @@ class TinCounter(private val ctx: Context, private val scope: CoroutineScope) {
                 readStock()
             } finally { busy = false; last = button; lastAt = SystemClock.uptimeMillis() }
             readRest() // the other tabs, last: reading the whole club is slow, and Open right after Buy must not wait for it
+            if (got != null) done()
+        }
+    }
+    // Open all, past the 2000 one order draws (cat-bridge.js tinAllStart/Step/End): the walk a slice of 40 ms per call,
+    // so the bar moves and the cat's own calls get between; written once at the end, on top of the doc as it is then.
+    // The page left or the app gone midway: nothing written, every tin still there.
+    var opening by mutableStateOf<Triple<String, Long, Long>?>(null); private set // kind, tins walked, of how many
+    fun openAll(kind: String, n: Long, button: String, done: suspend () -> Unit) {
+        val turn = stock?.getLong("turn") ?: return
+        if (!free(button)) return
+        busy = true; said = null
+        scope.launch(Dispatchers.Main.immediate) {
+            var got: JSONObject? = null
+            try {
+                got = try {
+                    var want = n; var end: JSONObject? = null
+                    while (want >= 1) {
+                        val js = CatJs.open(ctx) ?: break
+                        val doc = Sync.doc(ctx) ?: break
+                        val device = ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).getString("device", "phone")!!
+                        val start = js.call("tinAllStart", doc, kind, want, turn, device, now().toLocalDate().toString(), Sky.kind ?: "")
+                        if (start == "null") break
+                        val all = JSONObject(start).getLong("n"); opening = Triple(kind, 0L, all)
+                        do { val s = JSONObject(js.call("tinAllStep", 40)); opening = Triple(kind, s.getLong("done"), all) } while (s.getLong("done") < all)
+                        var redo = -1L
+                        end = Sync.change(ctx) { d, dev ->
+                            val t = now()
+                            val o = JSONObject(js.call("tinAllEnd", d, kind, dev, System.currentTimeMillis(), t.toLocalDate().toString(), t.hour))
+                            if (o.has("redo")) { redo = o.getLong("redo"); null } else o // the laptop changed the tins or the collection: walk again
+                        }
+                        if (redo < 0) break
+                        want = minOf(want, redo)
+                    }
+                    end
+                } catch (e: Exception) {
+                    ensureActive()
+                    android.util.Log.w("crema-tins", "tinAll", e)
+                    null
+                }
+                failed = got == null
+                drawn = got
+                readStock()
+            } finally { opening = null; busy = false; last = button; lastAt = SystemClock.uptimeMillis() }
+            readRest()
             if (got != null) done()
         }
     }
@@ -226,12 +270,13 @@ private fun TinDiary(look: Look, p: Palette, months: org.json.JSONArray, r: Dp) 
 @Composable
 private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans: Long, most: Int, r: Dp, done: suspend () -> Unit) {
     val feel = LocalHapticFeedback.current
-    val id = t.getString("id"); val have = t.getInt("n"); val price = t.getInt("price")
-    val afford = if (price > 0) (beans / price).toInt() else 0
+    val id = t.getString("id"); val have = t.getLong("n"); val price = t.getInt("price") // Long: past 2,147,483,647
+    val afford = if (price > 0) beans / price else 0L
     var several by remember { mutableStateOf(false) }
-    var picked by remember { mutableIntStateOf(1) }
-    val top = maxOf(have, afford, 1)
-    val n = if (several) picked.coerceIn(1, top) else 1
+    var picked by remember { androidx.compose.runtime.mutableLongStateOf(1L) }
+    val top = maxOf(have, afford, 1L)
+    val going = c.opening?.takeIf { it.first == id } // this tin's Open all, under way
+    val n = if (several) picked.coerceIn(1L, top) else 1L
     fun order(fn: String) { if (c.free("$fn $id")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order(fn, id, n, "$fn $id", done) } }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(16.dp).testTag("tin-$id"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -241,16 +286,22 @@ private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans:
                 Text(t.getString("sub"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
                 Text("${grouped(t.getLong("mine"))} of ${grouped(t.getLong("total"))} skins", color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp)
             }
-            Text("×${grouped(have.toLong())}", color = if (have > 0) p.ink else p.inkFaint, fontFamily = look.world.display, fontSize = 22.sp, maxLines = 1, modifier = Modifier.testTag("have-$id"))
+            Text("×${grouped(have)}", color = if (have > 0) p.ink else p.inkFaint, fontFamily = look.world.display, fontSize = 22.sp, maxLines = 1, modifier = Modifier.testTag("have-$id"))
+        }
+        if (going != null) Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }.testTag("opening-$id"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(p.sunken)) {
+                Box(Modifier.fillMaxWidth(going.second.toFloat() / maxOf(1L, going.third)).fillMaxHeight().clip(CircleShape).background(p.accent))
+            }
+            Text("Opening ${grouped(going.second)} of ${grouped(going.third)} tins", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
         }
         if (several) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Step("−", "One fewer", look, p, n > 1) { picked = n - 1 }
-                Text(grouped(n.toLong()), color = p.ink, fontFamily = look.world.display, fontSize = 20.sp, textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.widthIn(min = 52.dp).testTag("amount-$id"))
+                Text(grouped(n), color = p.ink, fontFamily = look.world.display, fontSize = 20.sp, textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.widthIn(min = 52.dp).testTag("amount-$id"))
                 Step("+", "One more", look, p, n < top) { picked = n + 1 }
                 Spacer(Modifier.width(12.dp))
                 Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val quick = listOf("10" to 10, "Open all" to min(have, most), "Buy most" to afford)
+                    val quick = listOf("10" to 10L, "Open all" to have, "Buy most" to afford)
                     quick.filterIndexed { i, q -> if (i == 0) top >= 10 else q.second > 1 }.forEach { (label, m) ->
                         Box(Modifier.heightIn(min = 48.dp).clip(CircleShape).clickable(role = Role.Button) { picked = m }, contentAlignment = Alignment.Center) {
                             Text(label, color = if (n == m) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 1,
@@ -261,9 +312,13 @@ private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans:
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            val many = if (n > 1) " ${grouped(n.toLong())}" else ""
-            Press("Open$many", look, p, Modifier.weight(1f).testTag("open-$id"), on = n <= min(have, most)) { order("tinOpen") }
-            if (price > 0) Press("Buy$many · ${grouped(price.toLong() * n)}", look, p, Modifier.weight(1.3f).testTag("buy-$id"), fill = false, on = n <= afford) { order("tinBuy") }
+            // a big count is in the amount above: the buttons leave it out, and the price may take a second line, never cut
+            val lines = if (n >= 100_000) 2 else 1
+            val many = if (n > 1 && lines == 1) " ${grouped(n)}" else ""
+            Press(if (going != null) "${going.second * 100 / maxOf(1L, going.third)} %" else "Open$many", look, p, Modifier.weight(1f).testTag("open-$id"), on = going == null && n <= have, lines = lines) {
+                if (n > most) { if (c.free("tinOpen $id")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.openAll(id, n, "tinOpen $id", done) } } else order("tinOpen")
+            }
+            if (price > 0) Press("Buy$many · ${grouped(price.toLong() * n)}", look, p, Modifier.weight(1.3f).testTag("buy-$id"), fill = false, on = going == null && n <= afford, lines = lines) { order("tinBuy") }
             if (top > 1) Box(Modifier.size(48.dp).clip(CircleShape).background(if (several) p.sunken else Color.Transparent).border(1.dp, p.inkFaint, CircleShape)
                 .clickable(role = Role.Button) { several = !several }.semantics { contentDescription = if (several) "One at a time" else "Several at once" }.testTag("more-$id"), contentAlignment = Alignment.Center) {
                 Text("×n", color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp)
@@ -438,8 +493,8 @@ private fun Haul(look: Look, p: Palette, got: JSONObject, r: Dp, shut: () -> Uni
         ShowCard(p, best, r, 560.dp, "tin-haul", still, 0.92f, outBack(1.2f)) {
             Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(some(h.getLong("n"), if (h.optBoolean("trade")) "trade" else "tin"), color = p.ink, fontFamily = look.world.display, fontSize = 24.sp)
-                Text("${grouped(h.getLong("fresh"))} new" + (if (h.getInt("shiny") > 0) " · ${grouped(h.getLong("shiny"))} shiny" else "") +
-                    (if (h.getInt("beans") > 0) " · +${grouped(h.getLong("beans"))} beans" else "") + " · +${grouped(h.getLong("xp"))} XP",
+                Text("${grouped(h.getLong("fresh"))} new" + (if (h.getLong("shiny") > 0) " · ${grouped(h.getLong("shiny"))} shiny" else "") +
+                    (if (h.getLong("beans") > 0) " · +${grouped(h.getLong("beans"))} beans" else "") + " · +${grouped(h.getLong("xp"))} XP",
                     color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
                 levelLine(got)?.let { Text(it, color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp)) }
                 LazyVerticalGrid(GridCells.Adaptive(92.dp), Modifier.padding(vertical = 14.dp).fillMaxWidth().heightIn(max = tall).testTag("haul-grid"),
@@ -451,10 +506,10 @@ private fun Haul(look: Look, p: Palette, got: JSONObject, r: Dp, shut: () -> Uni
                                 SkinPreview(x.getString("id"), shiny, p["shadow"], Modifier.width(60.dp).aspectRatio(30f / 16f))
                                 Text(x.getString("name"), color = p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
                                 Text(listOfNotNull("Shiny".takeIf { shiny }, "New".takeIf { fresh }, "+${grouped(beans)}".takeIf { beans > 0 }).joinToString(" · "),
-                                    color = if (fresh) tier else p.inkSoft, fontFamily = look.world.ui, fontSize = 11.sp, maxLines = 1)
+                                    color = if (fresh) tier else p.inkSoft, fontFamily = look.world.ui, fontSize = 11.sp, lineHeight = 13.sp, maxLines = 2, textAlign = TextAlign.Center) // a big Open's +160,500 on a line of its own, not cut
                             }
                             Drawn("seal-" + x.getString("t"), Modifier.padding(5.dp).size(20.dp))
-                            if (x.getInt("n") > 1) Text("×${grouped(x.getLong("n"))}", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 11.sp, modifier = Modifier.align(Alignment.TopEnd).padding(horizontal = 8.dp, vertical = 5.dp))
+                            if (x.getLong("n") > 1) Text("×${grouped(x.getLong("n"))}", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 11.sp, modifier = Modifier.align(Alignment.TopEnd).padding(horizontal = 8.dp, vertical = 5.dp))
                         }
                     }
                 }

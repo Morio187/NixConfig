@@ -15,6 +15,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -24,7 +25,7 @@ import java.io.File
 // The club's tins, bought and opened as a finger would, on a made-up doc: what is saved is checked in the doc itself
 class TinsTest {
     @get:Rule val rule = createEmptyComposeRule()
-    @get:Rule val timeout: Timeout = Timeout.seconds(180)
+    @get:Rule val timeout: Timeout = Timeout.seconds(900) // Open all of 1.6 billion tins: well under 10 minutes, timed below
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private val doc = File(ctx.filesDir, "sync-doc.json")
     private lateinit var scenario: ActivityScenario<HomeActivity>
@@ -112,6 +113,56 @@ class TinsTest {
         assertEquals(23L, sum("opened"))
         Thread.sleep(800); shot("tins-haul")
         node("tin-done").performClick(); gone("tin-haul")
+    }
+
+    private fun setTins(n: Long) = doc.writeText(JSONObject(doc.readText()).apply {
+        getJSONObject("counters").put("wardrobe.json:tins", JSONObject().put("laptop", JSONObject().put("n", n).put("s", 1)))
+    }.toString())
+    private fun openAllChosen() {
+        openClub()
+        node("more-main").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Open all").performClick(); rule.waitForIdle()
+        node("open-main").performClick()
+        until("opening-main", 30000)
+    }
+
+    // all 1.6 billion at once: a bar that moves, the haul at the end, every tin counted once; the time and the memory logged
+    @Test fun openAllOfBillionsOfTinsShowsABarAndItsHaul() {
+        val many = 1_600_000_000L
+        setTins(many)
+        val t0 = android.os.SystemClock.uptimeMillis()
+        openAllChosen()
+        val opened = android.os.SystemClock.uptimeMillis()
+        Thread.sleep(3000); shot("tins-all-bar")
+        var peak = 0L; var seen = 0
+        rule.waitUntil(600_000) {
+            peak = maxOf(peak, android.os.Debug.getPss()); seen++
+            there("tin-haul")
+        }
+        val took = android.os.SystemClock.uptimeMillis() - opened
+        android.util.Log.i("crema-tins-all", "$many tins in $took ms (club open ${opened - t0} ms), peak PSS ${peak / 1024} MB")
+        assertTrue("under 10 minutes: $took ms", took < 600_000)
+        assertEquals("every tin opened once", 21L + many, sum("opened"))
+        assertTrue("none left but what the levels gave", sum("tins") < 1000)
+        assertTrue("the diary counts them, past 32 bits", JSONObject(doc.readText()).getJSONObject("counters").getJSONObject("wardrobe.json:months").toString().contains("$many"))
+        Thread.sleep(1500); shot("tins-all-haul")
+        node("tin-done").performClick(); gone("tin-haul")
+    }
+
+    // the page left midway, large font: nothing written, every tin still there, and the club opens them again
+    @Test fun openAllLeftMidwayOpensNothing() {
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        ui.executeShellCommand("settings put system font_scale 1.3").close()
+        try {
+            val many = 3_000_000_000L
+            setTins(many)
+            openAllChosen()
+            Thread.sleep(1500); shot("tins-all-bar-large")
+            scenario.close() // home gone mid walk: the club's work goes with it
+            Thread.sleep(2000)
+            assertEquals("no tin opened", 21L, sum("opened"))
+            assertEquals("every tin still there", many, sum("tins"))
+        } finally { ui.executeShellCommand("settings put system font_scale 1.0").close() }
     }
 
     private fun ask(fn: String) = JSONObject(runBlocking { CatJs.open(ctx)!!.call(fn, doc.readText(), "phone", java.time.LocalDate.now().toString()) })

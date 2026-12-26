@@ -12,11 +12,11 @@ Item {
 
     property string verb: "Open"
     property string text: verb // the left part's label
-    property int max: 0 // how many can be done now: tins owned, or tins the beans pay for
+    property real max: 0 // how many can be done now: tins owned, or tins the beans pay for
     property real price: 0 // beans each, shown on the picker's button; 0 for none
     property bool menu: false
-    property int amount: 1
-    signal chose(int count)
+    property real amount: 1 // real: a count past 2,147,483,647 (an int wraps negative)
+    signal chose(real count)
 
     implicitWidth: row.implicitWidth
     implicitHeight: 32
@@ -24,7 +24,7 @@ Item {
     function fmt(n: real): string {
         return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     }
-    function set(n: int): void {
+    function set(n: real): void {
         amount = Math.max(1, Math.min(n, max));
         field.text = String(amount);
     }
@@ -133,8 +133,8 @@ Item {
                         horizontalAlignment: TextInput.AlignHCenter
                         verticalAlignment: TextInput.AlignVCenter
                         clip: true
-                        maximumLength: 6
-                        validator: IntValidator { bottom: 0; top: 999999 }
+                        maximumLength: 13
+                        validator: RegularExpressionValidator { regularExpression: /[0-9]{0,13}/ }
                         color: Theme.c.ink
                         selectionColor: Theme.c.accentSoft
                         selectedTextColor: Theme.c.ink
@@ -163,7 +163,7 @@ Item {
                     model: [1, 10, 0] // 0: as many as can be done
                     Chip {
                         required property int modelData
-                        readonly property int count: modelData || root.max
+                        readonly property real count: modelData || root.max
                         text: modelData ? String(modelData) : `Max · ${root.fmt(root.max)}`
                         on: root.amount === count
                         enabled: root.max >= count

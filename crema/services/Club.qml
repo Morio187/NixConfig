@@ -195,13 +195,20 @@ Singleton {
         xpCarry = more - got;
         a.xp += got;
         count("xpGained", got); // weekly XP quests count this, not levels: late levels take weeks
-        for (let L = was + 1; L <= level; L++) {
+        let beans = 0, tins = 0;
+        for (let L = was + 1; L <= level; L++) { // paid once below: a write per level re-ran every binding on beans each time
             const p = C.perks(L);
-            Svc.Wardrobe.earn(p.beans);
-            if (p.tins)
-                Svc.Wardrobe.give("main", p.tins);
-            Svc.Notifs.fake(`Level ${L}` + (p.title ? ` · ${p.title}` : ""), `${p.beans} beans` + (p.tins ? " and a café tin" : "") + " on the house.", "Café club", clubLink("profile"));
+            beans += p.beans;
+            tins += p.tins;
+            if (level - was <= 3)
+                Svc.Notifs.fake(`Level ${L}` + (p.title ? ` · ${p.title}` : ""), `${p.beans} beans` + (p.tins ? " and a café tin" : "") + " on the house.", "Café club", clubLink("profile"));
         }
+        if (beans)
+            Svc.Wardrobe.earn(beans);
+        if (tins)
+            Svc.Wardrobe.give("main", tins);
+        if (level - was > 3) // a big Open can climb hundreds at once: one note for them all
+            Svc.Notifs.fake(`Levels ${was + 1} to ${level}`, `${S.fmt(beans)} beans` + (tins ? ` and ${S.fmt(tins)} café tin${tins === 1 ? "" : "s"}` : "") + " on the house.", "Café club", clubLink("profile"));
         Qt.callLater(save);
     }
     function catGain(n: real): void {
@@ -225,7 +232,7 @@ Singleton {
             count("grumpy", 1, true);
     }
     // a counter for the achievements; once, it stays at n
-    function count(key: string, n: int, once: bool): void {
+    function count(key: string, n: real, once: bool): void { // real: XP gained passes 2,147,483,647
         const s = Object.assign({}, a.stats);
         s[key] = once ? n : (s[key] ?? 0) + n;
         if (s[key] !== a.stats[key]) {

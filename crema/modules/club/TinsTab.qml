@@ -83,7 +83,8 @@ ColumnLayout {
                 id: card
                 required property var modelData
                 readonly property string kind: modelData.id
-                readonly property int n: Svc.Wardrobe.tinsOf(kind)
+                readonly property real n: Svc.Wardrobe.tinsOf(kind) // real: past 2,147,483,647
+                readonly property bool busy: Svc.Wardrobe.lots?.kind === kind && !Svc.Wardrobe.lots.written
                 readonly property int total: S.list.filter(s => s.pool === kind).length
                 readonly property int mine: S.list.filter(s => s.pool === kind && Svc.Wardrobe.has(s.id)).length
                 width: (root.width - Theme.gap) / 2
@@ -110,7 +111,7 @@ ColumnLayout {
                             elide: Text.ElideRight
                         }
                         Txt {
-                            text: `×${card.n}`
+                            text: `×${root.fmt(card.n)}`
                             display: true
                             font.pixelSize: Theme.size.title
                             color: card.n ? Theme.c.ink : Theme.c.inkFaint
@@ -124,11 +125,27 @@ ColumnLayout {
                         font.pixelSize: Theme.size.small
                         elide: Text.ElideRight
                     }
-                    Txt {
-                        text: `${card.mine} of ${card.total} skins`
+                    Txt { // a big Open: how many of its tins are drawn so far
+                        text: card.busy ? `${root.fmt(Svc.Wardrobe.lots.done)} of ${root.fmt(Svc.Wardrobe.lots.n)} tins` : `${card.mine} of ${card.total} skins`
                         color: Theme.c.inkSoft
                         font.pixelSize: Theme.size.small
                         font.features: { "tnum": 1 }
+                    }
+                }
+                Rectangle { // the big Open's bar, along the card's foot
+                    visible: card.busy
+                    x: 74
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 5
+                    width: parent.width - x - 12
+                    height: 3
+                    radius: 1.5
+                    color: Theme.c.sunken
+                    Rectangle {
+                        width: parent.width * Svc.Wardrobe.opening
+                        height: parent.height
+                        radius: parent.radius
+                        color: Theme.c.accent
                     }
                 }
                 Row {
@@ -140,7 +157,7 @@ ColumnLayout {
                     AmountButton { // over S.CHUNK tins they are drawn a chunk a frame (Wardrobe.openLots), the label counting up
                         readonly property bool busy: Svc.Wardrobe.lots?.kind === card.kind
                         verb: "Open"
-                        text: busy ? `Opening · ${Math.floor(Svc.Wardrobe.opening * 100)} %` : verb
+                        text: busy ? `${Math.floor(Svc.Wardrobe.opening * 100)} %` : verb // short: a wider label pushed Buy off the card
                         max: Svc.Wardrobe.lots ? 0 : card.n
                         onChose: count => count === 1 ? reveal.show(Svc.Wardrobe.open(card.kind)) : count > S.CHUNK ? Svc.Wardrobe.openLots(card.kind, count) : haul.show(Svc.Wardrobe.openMany(card.kind, count))
                     }

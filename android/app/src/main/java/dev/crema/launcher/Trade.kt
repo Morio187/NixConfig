@@ -76,7 +76,7 @@ internal fun TradeAll(look: Look, p: Palette, c: TinCounter, t: JSONObject, r: D
                 if (c.free("all")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinTrade", "all", 1, done) }
             }
             Twice("Sell all duplicates", "Sell ${some(n, "spare copy", "spare copies")} for ${some(sale.getLong("beans"), "bean")}? Press again.", n, look, p, Modifier.fillMaxWidth().testTag("sell-all"), on = n > 0) {
-                if (c.free("all")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinSell", "all", n.toInt(), done) }
+                if (c.free("all")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinSell", "all", n, done) }
             }
             Said(look, p, c, "tinSell")
         }

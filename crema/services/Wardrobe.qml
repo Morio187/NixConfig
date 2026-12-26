@@ -19,16 +19,16 @@ Singleton {
     readonly property var shinies: a.shinies // { id: how many drawn shiny }
     readonly property string equipped: S.byId[a.equipped] ? a.equipped : "house"
     readonly property bool equippedShiny: a.equippedShiny && (a.shinies[equipped] ?? 0) > 0
-    readonly property int tins: a.tins - (lots?.kind === "main" ? lots.n : 0) // café tins, less a big Open's
+    readonly property real tins: a.tins - (lots?.kind === "main" ? lots.n : 0) // café tins, less a big Open's
     readonly property var kinds: a.kinds // { streak: n, halloween: n, ... }: the other tins
-    readonly property int allTins: Object.values(a.kinds).reduce((n, k) => n + k, a.tins)
+    readonly property real allTins: Object.values(a.kinds).reduce((n, k) => n + k, a.tins) - (lots?.n ?? 0) // less a big Open's
     readonly property var worn: a.worn // every skin it has worn
     readonly property real beans: a.beans + owed
     // the counter's steady pay not yet in the file, folded in when it is written: each write to the adapter costs
     // ~0.2 ms with a big collection, and the counter pays every second
     property real owed: 0
     readonly property real earned: a.earned // beans in all, spent or not
-    readonly property int opened: a.opened
+    readonly property real opened: a.opened
     readonly property int dry: a.sinceLegend // café tins since the last Legendary or better (S.dry)
     readonly property var months: a.months // the tin diary: { "2026-12": tins opened }
     readonly property var days: a.days // beans earned each day, the last 40: { "2026-12-07": n }, from 2026-12-07 on
@@ -46,7 +46,7 @@ Singleton {
     function hasShiny(id: string): bool {
         return (a.shinies[id] ?? 0) > 0;
     }
-    function tinsOf(kind: string): int { // less the tins a big Open is drawing now (openLots)
+    function tinsOf(kind: string): real { // less the tins a big Open is drawing now (openLots)
         return (kind === "main" ? a.tins : a.kinds[kind] ?? 0) - (lots?.kind === kind ? lots.n : 0);
     }
     function since(kind: string): int {
@@ -66,7 +66,7 @@ Singleton {
             a.worn = a.worn.concat([id]);
         Qt.callLater(save);
     }
-    function give(kind: string, n: int): void {
+    function give(kind: string, n: real): void {
         if (kind === "main")
             a.tins += n;
         else
@@ -80,7 +80,7 @@ Singleton {
     }
     // Open up to n tins of a kind, drawn one by one as open() would, but written to the file once: each write
     // re-runs every binding that reads the wardrobe, which took 50 ms a tin. [draws]
-    function openMany(kind: string, n: int): var {
+    function openMany(kind: string, n: real): var {
         kind = kind || "main";
         n = Math.min(n, tinsOf(kind));
         if (n < 1)
@@ -101,7 +101,7 @@ Singleton {
         };
     }
     // n tins drawn (a tally, S.tally) go into the file: the skins on top of what is there now, beans, XP, the diary
-    function put(kind: string, n: int, dry: int, t: var): void {
+    function put(kind: string, n: real, dry: int, t: var): void {
         const w = S.addTally(a.owned, a.shinies, t), gotOn = Object.assign({}, a.gotOn), day = Qt.formatDate(new Date(), "yyyy-MM-dd");
         for (const k in t.by)
             if (!gotOn[t.by[k].id])
@@ -122,23 +122,24 @@ Singleton {
         Svc.Club.drew(t);
     }
 
-    // A big Open (over S.CHUNK tins) is drawn S.CHUNK at a time between frames, kept as a tally, and written once
-    // at the end like openMany: 235,000 tins in one go held the shell 2.4 s. `opening` shows how far it is.
-    property var lots: null // { kind, n, done, st, o, t } while it runs
+    // A big Open (over S.CHUNK tins) runs S.openFast's walk a slice per frame, 6 ms at most, and writes once at the
+    // end like openMany: nothing is saved before, so a restart midway has opened nothing. 1.6 billion tins take
+    // about 20 s. `opening` and `lots.done` show how far it is.
+    property var lots: null // { kind, n, done, j } while it runs
     property real opening: 0 // 0..1 while a big Open runs, else 0
     signal openedLots(var t) // done: its tally, for the haul card
-    function openLots(kind: string, n: int): void {
+    function openLots(kind: string, n: real): void {
         kind = kind || "main";
         n = Math.min(n, tinsOf(kind));
         if (n < 1 || lots)
             return;
-        lots = { kind, n, done: 0, st: { owned: a.owned, shinies: a.shinies, dry: since(kind), wish: a.wish }, o: drawOpts(), t: null };
+        lots = { kind, n, done: 0, j: S.openStart(kind, n, { owned: a.owned, shinies: a.shinies, dry: since(kind), wish: a.wish }, drawOpts()) };
         opening = 0.001;
         chunk.start();
     }
     Timer {
         id: chunk
-        interval: 16 // a frame between chunks
+        interval: 16 // a frame between slices
         repeat: true
         onTriggered: {
             const l = root.lots;
@@ -149,16 +150,29 @@ Singleton {
                 root.openedLots(l.t);
                 return;
             }
-            const m = Math.min(S.CHUNK, l.n - l.done);
-            const r = S.drawMany(l.kind, m, l.st, l.o, Math.random);
-            l.st = { owned: r.owned, shinies: r.shinies, dry: r.dry, wish: l.st.wish };
-            l.t = S.tally(l.t, r.out);
-            l.done += m;
-            root.opening = l.done / l.n;
-            if (l.done === l.n) {
-                root.put(l.kind, l.n, l.st.dry, l.t);
-                root.lots = { kind: l.kind, n: 0, t: l.t, written: true }; // its tins are out of the file now: none held back
+            const t0 = Date.now();
+            let f = 0;
+            do
+                f = S.openStep(l.j, Math.random, 200000);
+            while (f < 1 && Date.now() - t0 < 6);
+            root.lots = Object.assign({}, l, { done: l.j.pos }); // a new object, so what shows the count reads it again
+            root.opening = Math.max(0.001, f);
+            if (f < 1)
+                return;
+            // the phone may have opened or traded tins meanwhile (a sync): never more than are there now, and what is
+            // new is new to the collection as it is now; if anything the walk started from changed, it starts over
+            const have = (l.kind === "main" ? a.tins : a.kinds[l.kind] ?? 0), st = l.j.st;
+            if (have < l.n || st.owned !== a.owned || st.shinies !== a.shinies || st.dry !== since(l.kind) || st.wish !== a.wish) {
+                root.lots = null;
+                chunk.stop();
+                root.opening = 0;
+                if (have >= 1)
+                    root.openLots(l.kind, Math.min(l.n, have));
+                return;
             }
+            const t = S.openEnd(l.j, Math.random);
+            root.put(l.kind, l.n, t.dry, t);
+            root.lots = { kind: l.kind, n: 0, done: l.n, t, written: true }; // its tins are out of the file now: none held back
         }
     }
     // Trade S.TRADE spare copies of a tier (the most-doubled first) for a café-tin skin one tier up, new ones
@@ -391,10 +405,10 @@ Singleton {
             property var kinds: ({})
             property var since: ({})
             property var worn: ["house"]
-            property int tins: 3 // three to start with
+            property real tins: 3 // three to start with; real, as beans: past 2,147,483,647
             property real beans: 0 // real, not int: an int wraps negative past 2,147,483,647 and would be saved that way
             property real earned: 0
-            property int opened: 0
+            property real opened: 0
             property int sinceLegend: 0
             property var months: ({})
             property var gotOn: ({})

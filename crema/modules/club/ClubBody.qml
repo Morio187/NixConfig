@@ -81,9 +81,9 @@ Item {
                             font.weight: entry.on ? Font.Medium : Font.Normal
                         }
                         Txt { // tins waiting, letters unread
-                            readonly property int n: ({ tins: Svc.Wardrobe.allTins, letters: Svc.Club.unread })[entry.modelData.key] ?? 0
+                            readonly property real n: ({ tins: Svc.Wardrobe.allTins, letters: Svc.Club.unread })[entry.modelData.key] ?? 0
                             visible: n > 0
-                            text: n
+                            text: String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                             color: entry.on ? Theme.c.accentInk : Theme.c.accent
                             font.pixelSize: Theme.size.small
                             font.weight: Font.DemiBold

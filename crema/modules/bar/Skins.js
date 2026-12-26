@@ -2566,6 +2566,212 @@ function addTally(owned, shinies, acc) {
     return { owned: o, shinies: sh };
 }
 
+// ---- a big Open, all at once: the same odds as drawMany without a draw per tin ----
+// drawMany's tins are alike but for three things that carry from tin to tin: the dry spell (Legendary or better
+// likelier the longer none came), the wishes (a wished skin weighs WISHED times until its first copy) and the
+// first copies (new vs duplicate). The tier of a tin depends on the dry spell only through Legendary-or-better, and
+// that by one factor for all three, so: the gaps between those are walked (a geometric skip per DRY-tin step, where
+// the boost is the same), every other count is split in one go with exact binomial draws (the weather's pool, the
+// tiers, the skins, the shinies), and a wished skin's first copy ends its pool tier's split there. 1.6 billion tins
+// are about 40 million gaps. openStart/openStep (a slice at a time, for a bar)/openEnd; openFast does all three.
+// Returns a tally (as tally() makes, n beyond 2^32 exact) with `dry`, what the kind's dry spell is after.
+function binomial(n, p, rand) { // exact: inversion while n·p is small, else BTPE (Kachitvichyanukul & Schmeiser), as numpy
+    if (n <= 0 || p <= 0)
+        return 0;
+    if (p >= 1)
+        return n;
+    const r = Math.min(p, 1 - p), q = 1 - r;
+    let y;
+    if (n * r <= 30) {
+        const qn = Math.exp(n * Math.log(q)), np = n * r, bound = Math.min(n, np + 10 * Math.sqrt(np * q + 1));
+        let px = qn, u = rand();
+        y = 0;
+        while (u > px) {
+            y++;
+            if (y > bound) {
+                y = 0;
+                px = qn;
+                u = rand();
+            } else {
+                u -= px;
+                px = (n - y + 1) * r * px / (y * q);
+            }
+        }
+    } else
+        y = btpe(n, r, q, rand);
+    return p > 0.5 ? n - y : y;
+}
+function btpe(n, r, q, rand) {
+    const fm = n * r + r, m = Math.floor(fm), p1 = Math.floor(2.195 * Math.sqrt(n * r * q) - 4.6 * q) + 0.5;
+    const xm = m + 0.5, xl = xm - p1, xr = xm + p1, c = 0.134 + 20.5 / (15.3 + m);
+    let a = (fm - xl) / (fm - xl * r);
+    const laml = a * (1 + a / 2);
+    a = (xr - fm) / (xr * q);
+    const lamr = a * (1 + a / 2), p2 = p1 * (1 + 2 * c), p3 = p2 + c / laml, p4 = p3 + c / lamr, nrq = n * r * q;
+    const st = (x, x2) => (13680 - (462 - (132 - (99 - 140 / x2) / x2) / x2) / x2) / x / 166320;
+    for (;;) {
+        const u = rand() * p4;
+        let v = rand(), y;
+        if (u <= p1)
+            return Math.floor(xm - p1 * v + u);
+        if (u <= p2) {
+            const x = xl + (u - p1) / c;
+            v = v * c + 1 - Math.abs(m - x + 0.5) / p1;
+            if (v > 1)
+                continue;
+            y = Math.floor(x);
+        } else if (u <= p3) {
+            y = Math.floor(xl + Math.log(v) / laml);
+            if (y < 0 || v === 0)
+                continue;
+            v = v * (u - p2) * laml;
+        } else {
+            y = Math.floor(xr - Math.log(v) / lamr);
+            if (y > n || v === 0)
+                continue;
+            v = v * (u - p3) * lamr;
+        }
+        const k = Math.abs(y - m);
+        if (k <= 20 || k >= nrq / 2 - 1) {
+            const s = r / q, aa = s * (n + 1);
+            let F = 1;
+            if (m < y)
+                for (let i = m + 1; i <= y; i++)
+                    F *= aa / i - s;
+            else if (m > y)
+                for (let i = y + 1; i <= m; i++)
+                    F /= aa / i - s;
+            if (v <= F)
+                return y;
+            continue;
+        }
+        const rho = k / nrq * ((k * (k / 3 + 0.625) + 0.16666666666666666) / nrq + 0.5), t = -k * k / (2 * nrq), A = Math.log(v);
+        if (A < t - rho)
+            return y;
+        if (A > t + rho)
+            continue;
+        const x1 = y + 1, f1 = m + 1, z = n + 1 - m, w = n - y + 1;
+        if (A <= xm * Math.log(f1 / x1) + (n - m + 0.5) * Math.log(z / w) + (y - m) * Math.log(w * r / (x1 * q)) + st(f1, f1 * f1) + st(z, z * z) + st(x1, x1 * x1) + st(w, w * w))
+            return y;
+    }
+}
+// failures before the first success, each tin p
+const geometric = (p, rand) => p >= 1 ? 0 : Math.floor(Math.log(1 - rand()) / Math.log(1 - p));
+// n split over weights ws (an array), in one go: a binomial per share of what is left
+function split(n, ws, rand) {
+    const out = ws.map(() => 0);
+    let left = n, wl = ws.reduce((a, x) => a + x, 0);
+    for (let i = 0; i < ws.length && left > 0; i++) {
+        const k = i === ws.length - 1 ? left : binomial(left, ws[i] / wl, rand);
+        out[i] = k;
+        left -= k;
+        wl -= ws[i];
+    }
+    return out;
+}
+function openStart(kind, n, st, o) {
+    const w = (t, d) => t.p * (t.rank >= 3 ? 1 + (o.luck ?? 0) : 1) * (t.rank >= 4 ? 1 + d : 1);
+    const low = tiers.filter(t => t.rank < 4), lowW = low.reduce((a, t) => a + w(t, 0), 0);
+    return { kind, n, st, o, pos: 0, dry: st.dry ?? 0, low: 0, big: 0, pity: false, firstBig: 0,
+             bigP: [], w, epicP: w(tierOf.epic, 0) / lowW };
+}
+// up to `most` more tins of the walk; returns the share done
+function openStep(j, rand, most) {
+    const end = Math.min(j.n, j.pos + (most ?? Infinity)), big = tiers.filter(t => t.rank >= 4);
+    while (j.pos < end) {
+        const step = Math.floor(j.dry / DRY), rem = DRY - j.dry % DRY, avail = Math.min(rem, end - j.pos);
+        let pb = j.bigP[step]; // by the step's number: a fraction as a key made a string per gap (330 MB in the shell)
+        if (pb === undefined) {
+            const d = dry(j.dry), all = tiers.reduce((a, t) => a + j.w(t, d), 0);
+            pb = j.bigP[step] = big.reduce((a, t) => a + j.w(t, d), 0) / all;
+        }
+        const g = geometric(pb, rand), lows = Math.min(g, avail);
+        if (!j.firstBig && lows > 0) { // the first Epic among these, if one is
+            const e = geometric(j.epicP, rand);
+            if (e < lows)
+                j.firstBig = j.pos + e + 1;
+        }
+        j.pos += lows;
+        j.low += lows;
+        j.dry += lows;
+        if (g < avail) { // a Legendary or better
+            j.pos++;
+            j.big++;
+            j.pity = j.pity || j.dry >= DRY;
+            if (!j.firstBig)
+                j.firstBig = j.pos;
+            j.dry = 0;
+        }
+    }
+    return j.pos / j.n;
+}
+function openEnd(j, rand) {
+    const o = j.o, owned = Object.assign({}, j.st.owned), shinies = j.st.shinies, wish = j.st.wish ?? [];
+    const lowT = tiers.filter(t => t.rank < 4), bigT = tiers.filter(t => t.rank >= 4);
+    const byTier = {};
+    split(j.low, lowT.map(t => j.w(t, 0)), rand).forEach((k, i) => byTier[lowT[i].id] = k);
+    split(j.big, bigT.map(t => j.w(t, 0)), rand).forEach((k, i) => byTier[bigT[i].id] = k);
+    const acc = { n: j.n, trade: false, fresh: 0, shiny: 0, beans: 0, xp: 0, pity: j.pity, shinyBig: false, firstBig: j.firstBig,
+                  hol: holidays.some(x => x.id === j.kind) ? j.n : 0, by: {}, dry: j.dry };
+    for (const t of tiers) {
+        const k = byTier[t.id], wx = j.kind === "main" && o.wx ? binomial(k, o.wxP, rand) : 0;
+        for (const [pool, kp] of [[j.kind, k - wx], ["wx-" + o.wx, wx]]) {
+            if (!kp)
+                continue;
+            const ps = pools[pool][t.id].skins, counts = ps.map(() => 0);
+            let left = kp;
+            for (;;) { // the wished ones not owned yet weigh WISHED times, until each one's first copy
+                const W = ps.map(s => wish.includes(s.id) && !owned[s.id]), ws = ps.map((s, i) => W[i] ? 0 : s.w);
+                const wishW = ps.reduce((a, s, i) => a + (W[i] ? s.w * WISHED : 0), 0);
+                const g = wishW ? geometric(wishW / (wishW + ws.reduce((a, x) => a + x, 0)), rand) : Infinity;
+                if (g >= left)
+                    break;
+                split(g, ws, rand).forEach((c, i) => counts[i] += c);
+                let y = rand() * wishW, hit = W.lastIndexOf(true); // which wished one, by weight
+                for (let i = 0; i < ps.length; i++)
+                    if (W[i] && (y -= ps[i].w * WISHED) < 0) {
+                        hit = i;
+                        break;
+                    }
+                counts[hit]++;
+                owned[ps[hit].id] = 1;
+                left -= g + 1;
+            }
+            const W = ps.map(s => wish.includes(s.id) && !owned[s.id]);
+            split(left, ps.map((s, i) => W[i] ? 0 : s.w), rand).forEach((c, i) => counts[i] += c);
+            ps.forEach((s, i) => {
+                const c = counts[i];
+                if (!c)
+                    return;
+                const sh = binomial(c, o.shinyP, rand), had = j.st.owned[s.id] ?? 0;
+                // a first copy ever is new, plain or shiny (which of the c came first: shiny with chance sh / c)
+                const firstShiny = !had && rand() * c < sh;
+                const plainNew = !had && !firstShiny ? 1 : 0, shinyNew = sh > 0 && !shinies[s.id] ? 1 : 0;
+                const dupB = t.beans + o.dupe, xpN = o.xpOf[t.id], xpD = Math.ceil(xpN / 2);
+                const grp = (k, n, isNew, shiny) => {
+                    if (!n)
+                        return;
+                    const beans = (n - isNew) * dupB;
+                    acc.by[k] = { id: s.id, tier: t.id, shiny, n, isNew: !!isNew, beans };
+                    acc.fresh += isNew;
+                    acc.beans += beans;
+                    acc.xp += isNew * xpN + (n - isNew) * xpD;
+                };
+                grp(s.id, c - sh, plainNew, false);
+                grp(s.id + "*", sh, shinyNew, true);
+                acc.shiny += sh;
+                acc.shinyBig = acc.shinyBig || sh > 0 && BIG.includes(t.id);
+            });
+        }
+    }
+    return acc;
+}
+function openFast(kind, n, st, o, rand) {
+    const j = openStart(kind, n, st, o);
+    openStep(j, rand);
+    return openEnd(j, rand);
+}
+
 // ---- trade-in: TRADE spare copies of one tier for a café-tin skin of the tier above ----
 const TRADE = 5;
 const ROAST = 10, ROASTED = 1.5; // the roastery takes ROAST plain copies and pays ROASTED times what they'd fetch as duplicates

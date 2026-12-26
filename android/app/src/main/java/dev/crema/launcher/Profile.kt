@@ -71,7 +71,7 @@ internal fun CatName(look: Look, p: Palette, v: ClubView, c: TinCounter, card: M
 internal fun BeanJar(look: Look, p: Palette, v: ClubView, c: TinCounter, card: Modifier, done: suspend () -> Unit) {
     val feel = LocalHapticFeedback.current
     val jar = v.o.getLong("jar"); val beans = v.o.getLong("beans"); val next = v.o.getLong("jarNext")
-    fun order(fn: String, n: Long) { if (c.free(fn)) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order(fn, "", n.toInt(), fn, done) } }
+    fun order(fn: String, n: Long) { if (c.free(fn)) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order(fn, "", n.toLong(), fn, done) } }
     Column(card) {
         Head(if (jar > 0) "${some(jar, "bean")} in the jar" else "The jar is empty", look, p)
         if (next > 0) Text("+$next tomorrow", color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp)
