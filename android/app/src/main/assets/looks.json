@@ -6775,7 +6775,26 @@
     "pips": [
      []
     ],
-    "counter": [],
+    "counter": [
+     {
+      "d": "M2 4H22V6H2ZM2 6H6V8H2ZM8 6H16V8H8ZM18 6H22V8H18ZM2 8H22V10H2ZM4 10H8V12H4ZM10 10H16V12H10ZM18 10H20V12H18ZM4 12H20V14H4ZM6 14H12V16H6ZM14 14H18V16H14ZM6 16H18V18H6ZM8 18H10V20H8ZM12 18H16V20H12ZM10 20H14V22H10Z",
+      "color": "#e02838",
+      "stroke": false,
+      "edge": true
+     },
+     {
+      "d": "M6 6H8V8H6ZM16 6H18V8H16ZM8 10H10V12H8ZM16 10H18V12H16ZM12 14H14V16H12ZM10 18H12V20H10Z",
+      "color": "#f8e070",
+      "stroke": false,
+      "edge": false
+     },
+     {
+      "d": "M10 0H14V2H10ZM4 2H10V4H4ZM14 2H20V4H14Z",
+      "color": "#3a9a3a",
+      "stroke": false,
+      "edge": true
+     }
+    ],
     "house": false,
     "pen": "maze",
     "icons": {
