@@ -394,7 +394,7 @@ fun Morning(look: Look, p: Palette, radius: Dp, modifier: Modifier) {
     return Modifier.drawBehind {
         val foot = size.height / 2 + 9.dp.toPx()
         repeat(6) { i ->
-            val h = (3 + 7.5f * (1 + sin(2 * PI.toFloat() * (t.value * (1 + i % 2) + i * .37f)))).dp.toPx()
+            val h = wisp(t.value, i).dp.toPx()
             val x = size.width - (34 - i * 6).dp.toPx()
             val bend = 2.dp.toPx()
             drawPath(Path().apply { moveTo(x, foot); cubicTo(x + bend, foot - h * .35f, x - bend, foot - h * .65f, x, foot - h) },
@@ -402,3 +402,6 @@ fun Morning(look: Look, p: Palette, radius: Dp, modifier: Modifier) {
         }
     }.padding(end = 40.dp)
 }
+
+// a wisp's height in dp at time t (0..1 of the loop): 3 to 18 as the laptop's, the odd ones twice as fast
+internal fun wisp(t: Float, i: Int) = 3 + 7.5f * (1 + sin(2 * PI.toFloat() * (t * (1 + i % 2) + i * .37f)))

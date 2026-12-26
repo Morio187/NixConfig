@@ -138,7 +138,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Every look's own drawer, folders, menus, sheets, page markers, cursor and haptics
 - [x] Look selector with search, favourites, random look
 - [x] Look by time of day: one for the light theme, one for the dark (DayLook.kt, DayLookTest; Home settings → Another look at night)
-- [ ] Steam by the Playing line and the holiday garland in the cat's window: built; the garland has `GarlandTest`, the steam has no test yet (no pour or drain on the phone: the user, 2026-12-23)
+- [ ] Steam by the Playing line and the holiday garland in the cat's window: built; the garland has `GarlandTest`; the steam has `steamRisesByWhatPlays` (GlanceLinesTest: drawn while playing, gone when it stops, still under Less motion) and `theSteamRisesAndFalls` (GlanceTest: six wisps, 3 to 18 dp as the laptop's), written but not yet run (no pour or drain on the phone: the user, 2026-12-23)
 - [ ] Drips: they belong to the laptop's espresso machine, which the phone doesn't have
 - [x] Sounds: the cat, the club, panels and pages, one volume and a switch each; silent mode and Do not disturb respected (Sounds.kt, SoundsTest). The laptop's USB, lock and shot sounds are the phone's own
 - [x] "Less motion" switch (Calm.kt, CalmTest)
