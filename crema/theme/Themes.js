@@ -458,7 +458,7 @@ const props = {
     islandpark: { emblem: "prop_volcano", tool: "prop_footprint", battery: "prop_glass", money: ["amber", "amber", "prop_amber"], pip: ["prop_egg"], counter: "prop_bone", tray: "prop_car", rail: "polaroid" },
     cursedrum: { emblem: "prop_compass", tool: "prop_cutlass", battery: "prop_rum", money: ["doubloon", "doubloons", "prop_coin"], pip: ["prop_anchor"], counter: "prop_spyglass", tray: "prop_chest", rail: "scroll" },
     reef: { emblem: "prop_anemone", tool: "prop_mask", battery: "prop_bag", money: ["shell", "shells", "prop_shell"], pip: ["prop_fish"], counter: "prop_starfish", tray: "prop_crab", rail: "plank" },
-    wayfinder: { emblem: "prop_spiral", tool: "prop_hook", battery: "prop_coconut", money: ["pearl", "pearls", "prop_pearl"], pip: ["prop_spiral"], counter: "prop_hook", tray: "prop_coconut", rail: "plank" },
+    wayfinder: { emblem: "prop_spiral", tool: "prop_hook", battery: "prop_coconut", money: ["pearl", "pearls", "prop_pearl"], pip: ["prop_wave"], counter: "prop_oar", tray: "prop_canoe", rail: "plank" },
     letitsnow: { emblem: "prop_snow", tool: "prop_carrot", battery: "prop_gem", money: ["snowflake", "snowflakes", "prop_snow"], pip: ["prop_snow"], counter: "prop_carrot", tray: "prop_snow", rail: "arch" },
     donutyellow: { emblem: "prop_tv", tool: "prop_hardhat", battery: "prop_barrel", money: ["dollar", "dollars", "prop_bill"], pip: ["prop_donut"], counter: "prop_pin", tray: "prop_couch", rail: "polaroid" },
     orangecouch: { emblem: "prop_sofa", tool: "prop_guitar", battery: "prop_carafe", money: ["tip", "tips", "prop_piggy"], pip: ["prop_mug"], counter: "prop_muffin", tray: "prop_lamp", rail: "card" },

@@ -24,5 +24,6 @@ function set(props) {
 var sets = {
     pebble: set(["prop_peach", "prop_shovel", "prop_wateringcan", "prop_bellbag", "prop_tulip", "prop_net", "prop_shell"]),
     facet: set(["prop_volcano", "prop_footprint", "prop_glass", "prop_amber", "prop_egg", "prop_bone", "prop_car"]),
-    coral: set(["prop_anemone", "prop_mask", "prop_bag", "prop_shell", "prop_fish", "prop_starfish", "prop_crab"])
+    coral: set(["prop_anemone", "prop_mask", "prop_bag", "prop_shell", "prop_fish", "prop_starfish", "prop_crab"]),
+    wave: set(["prop_spiral", "prop_hook", "prop_coconut", "prop_pearl", "prop_wave", "prop_oar", "prop_canoe"])
 };
