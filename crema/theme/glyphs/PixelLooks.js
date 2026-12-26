@@ -2,7 +2,7 @@
 .import "Pixel.js" as Pixel
 
 // The pixel family: the arcade looks whose type is already pixel type, by their Themes.js glyphs:
-//   "blocks" Falling blocks.
+//   "blocks" Falling blocks, "voxel" Blocks.
 // They keep Pocket's hand (Pixel.js): its rule, and every mark it draws by hand (Wi-Fi, volume, the bell, the power
 // menu...), unchanged, and the shared skeletons in its pen;
 // their props are their own sprites, drawn here on the same grids and by the same rule (a 12 cell sprite, 2 units a
@@ -47,6 +47,25 @@ var blocks = {
         ["........", ".#.##.#.", "........", "########", "########", "........", ".#.##.#.", "........"])
 };
 
+// Blocks: a grass block seen from its corner, the grass its solid top; a pickaxe and a sword, a bucket filling with
+// water, a cut emerald, a chest (its lid's seam and its lock cut out) and a torch
+var voxel = {
+    prop_grass: bits(["....###.....", "..#######...", "###########.", "#.#######.#.", "#...###...#.", "#....#....#.", "#....#....#.", "#....#....#.", "#....#....#.", "##...#...##.", "..##.#.##...", "....###....."],
+        ["..###...", "#######.", "#.###.#.", "#..#..#.", "#..#..#.", "#..#..#.", "##.#.##.", "..###..."]),
+    prop_pickaxe: bits(["............", "..#######...", ".#########..", "##.....####.", "#.....##.##.", ".....##...##", "....##....##", "...##......#", "..##.......#", ".##.........", "##..........", "............"],
+        ["........", ".#####..", "##..###.", "#..##.##", "..##...#", ".##....#", "##......", "........"]),
+    prop_sword: bits(["..........##", ".........###", "........###.", ".......###..", "......###...", ".....###....", "..#.###.....", "..####......", "...##.......", "..####......", ".##..#......", "##.........."],
+        [".......#", "......##", ".....##.", "....##..", ".#.##...", "..##....", ".##.#...", "##......"]),
+    prop_bucket: bits(["............", "...######...", "..#......#..", ".##########.", ".#oooooooo#.", ".#oooooooo#.", "..#oooooo#..", "..#oooooo#..", "..#oooooo#..", "...#oooo#...", "...######...", "............"],
+        ["..####..", ".#....#.", "########", "#oooooo#", ".#oooo#.", ".#oooo#.", "..#oo#..", "..####.."]),
+    prop_emerald: bits(["............", "............", "...######...", "..#.#..#.#..", ".#........#.", "############", ".#........#.", "..#......#..", "...#....#...", "....#..#....", ".....##.....", "............"],
+        ["........", "..####..", ".#.##.#.", "########", ".######.", "..####..", "...##...", "........"]),
+    prop_chest: bits(["............", "............", "..########..", ".##########.", ".##########.", ".#........#.", ".####..####.", ".####..####.", ".##########.", ".##########.", ".##########.", "............"],
+        ["........", ".######.", "########", "#......#", "###..###", "########", "########", "........"]),
+    prop_torch: bits([".....#......", ".....##.....", "....####....", "....#..#....", "....#..#....", ".....##.....", ".....##.....", ".....##.....", ".....##.....", ".....##.....", ".....##.....", ".....##....."],
+        ["...#....", "..###...", "..#.#...", "...##...", "...##...", "...##...", "...##...", "...##..."])
+};
+
 // one set: Pocket's marks, the family's gauges, the look's own props; Material's CPU, RAM and drive glyphs are the
 // gauges the look shows (the same thing gets the same drawing)
 function set(own, cpu, disk) {
@@ -59,4 +78,4 @@ function set(own, cpu, disk) {
     d.hard_drive = d[disk || "prop_drive"];
     return { rule: rule, drawings: d };
 }
-var sets = { blocks: set(blocks) };
+var sets = { blocks: set(blocks), voxel: set(voxel, "", "prop_chest") };

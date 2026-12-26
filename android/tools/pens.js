@@ -1,5 +1,5 @@
 // The looks' own icon pens for the phone (Pens.kt): the house and every set of its own (Glyphs.own: nib, circuit,
-// handheld, console, and the pixel family's blocks), each set's rule (its engine: Pens.kt draws by rule.engine) and every drawing the laptop
+// handheld, console, and the pixel family's blocks, voxel), each set's rule (its engine: Pens.kt draws by rule.engine) and every drawing the laptop
 // draws in it (its own, then the shared skeletons in its pen, as Glyphs.at and HouseGlyph.qml pick), resolved to final
 // path strings. A drawing's `s` is what the laptop draws at rule.smallAt and under, kept only where it differs.
 // Circuit paths stay on the 24 grid: Pens.kt snaps them to real pixels at draw time (Circuit.snap).

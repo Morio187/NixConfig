@@ -2451,7 +2451,7 @@
     "props": {
      "emblem": "prop_grass",
      "tool": "prop_pickaxe",
-     "battery": "prop_grass",
+     "battery": "prop_bucket",
      "money": [
       "emerald",
       "emeralds",
@@ -2461,8 +2461,8 @@
      "pip": [
       "prop_grass"
      ],
-     "counter": "prop_pickaxe",
-     "tray": "prop_chest",
+     "counter": "prop_sword",
+     "tray": "prop_torch",
      "rail": "cartridge"
     },
     "words": {
@@ -2499,53 +2499,9 @@
      "#c8281e"
     ],
     "pips": [
-     [
-      {
-       "d": "M12 2.5l8.5 4.5v10L12 21.5 3.5 17V7Z",
-       "color": "#8a5a30",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M12 2.5l8.5 4.5v3.5l-3 1.6v1.6l-2.5 1.3v-1.2L12 15.4l-3-1.6v1.2l-2.5-1.3v-1.6l-3-1.6V7Z",
-       "color": "#5ab040",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M3.5 7L12 11.5l8.5-4.5M12 11.5v10M3.5 10.5l3 1.6v1.6l2.5 1.3v-1.2l3 1.6 3-1.6v1.2l2.5-1.3v-1.6l3-1.6",
-       "color": "#3e2410",
-       "stroke": true,
-       "edge": false
-      },
-      {
-       "d": "M12 2.5l8.5 4.5v10L12 21.5 3.5 17V7Z",
-       "color": "#3e2410",
-       "stroke": true,
-       "edge": true
-      }
-     ]
+     []
     ],
-    "counter": [
-     {
-      "d": "M6.5 5Q16.5 3 19 17.5Q15 9 6.5 5ZM5.1 20.7L13.5 12.3A1.3 1.3 0 0 0 11.7 10.5L3.3 18.9A1.3 1.3 0 0 0 5.1 20.7Z",
-      "color": "#a0703a",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M6.5 5Q16.5 3 19 17.5Q15 9 6.5 5Z",
-      "color": "#5ad0d8",
-      "stroke": false,
-      "edge": false
-     },
-     {
-      "d": "M6.5 5Q16.5 3 19 17.5Q15 9 6.5 5ZM5.1 20.7L13.5 12.3A1.3 1.3 0 0 0 11.7 10.5L3.3 18.9A1.3 1.3 0 0 0 5.1 20.7Z",
-      "color": "#2e2010",
-      "stroke": true,
-      "edge": true
-     }
-    ],
+    "counter": [],
     "house": false,
     "pen": "voxel",
     "icons": {
