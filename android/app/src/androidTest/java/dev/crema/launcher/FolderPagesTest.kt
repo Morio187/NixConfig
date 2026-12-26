@@ -37,7 +37,8 @@ class FolderPagesTest {
         org.junit.Assume.assumeTrue("needs 17 apps", keys.size >= 17)
         scenario = ActivityScenario.launch(HomeActivity::class.java)
         rule.waitUntil(10000) { rule.onAllNodesWithTag("folder-tile", true).fetchSemanticsNodes().isNotEmpty() }
-        node("folder-tile").performClick()
+        // an earlier test in the same run can leave a folder on a later page: this one is page one's, composed first
+        rule.onAllNodesWithTag("folder-tile", true).onFirst().performClick()
         rule.waitUntil(3000) { rule.onAllNodesWithTag("folder-dots", true).fetchSemanticsNodes().isNotEmpty() }
         fun tilesOn(pg: Int) = rule.onAllNodes(hasAnyAncestor(hasTestTag("folder-page-$pg")) and hasTestTag("folder-page-$pg").not() and
             SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.OnLongClick), true).fetchSemanticsNodes().size
