@@ -2409,7 +2409,7 @@
      ],
      "disk": "prop_chest",
      "pip": [
-      "prop_grass"
+      "prop_turf"
      ],
      "counter": "prop_sword",
      "tray": "prop_torch",
@@ -2449,9 +2449,53 @@
      "#c8281e"
     ],
     "pips": [
-     []
+     [
+      {
+       "d": "M2 2H22V4H2ZM2 4H22V6H2Z",
+       "color": "#7cc850",
+       "stroke": false,
+       "edge": true
+      },
+      {
+       "d": "M2 6H22V8H2ZM4 8H6V10H4ZM10 8H12V10H10ZM18 8H20V10H18Z",
+       "color": "#3f8a26",
+       "stroke": false,
+       "edge": false
+      },
+      {
+       "d": "M2 8H4V10H2ZM6 8H10V10H6ZM12 8H18V10H12ZM20 8H22V10H20ZM2 10H22V12H2ZM2 12H6V14H2ZM8 12H22V14H8ZM2 14H14V16H2ZM16 14H22V16H16ZM2 16H22V18H2ZM2 18H4V20H2ZM6 18H22V20H6ZM2 20H18V22H2ZM20 20H22V22H20Z",
+       "color": "#a06c3c",
+       "stroke": false,
+       "edge": true
+      },
+      {
+       "d": "M6 12H8V14H6ZM14 14H16V16H14ZM4 18H6V20H4ZM18 20H20V22H18Z",
+       "color": "#6a4424",
+       "stroke": false,
+       "edge": false
+      }
+     ]
     ],
-    "counter": [],
+    "counter": [
+     {
+      "d": "M22 0H24V2H22ZM20 2H24V4H20ZM18 4H22V6H18ZM16 6H20V8H16ZM14 8H18V10H14ZM12 10H16V12H12ZM10 12H14V14H10Z",
+      "color": "#c4d2dc",
+      "stroke": false,
+      "edge": true
+     },
+     {
+      "d": "M4 10H8V12H4ZM6 12H10V14H6ZM8 14H12V16H8ZM10 16H14V18H10ZM12 18H16V20H12ZM0 22H4V24H0Z",
+      "color": "#e0b040",
+      "stroke": false,
+      "edge": true
+     },
+     {
+      "d": "M6 16H10V18H6ZM4 18H8V20H4ZM2 20H6V22H2Z",
+      "color": "#8a5a30",
+      "stroke": false,
+      "edge": true
+     }
+    ],
     "house": false,
     "pen": "voxel",
     "icons": {
