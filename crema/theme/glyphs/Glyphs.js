@@ -112,6 +112,72 @@ function layer(name) {
     return paint[name] || null;
 }
 
+// ---- a gauge's span: a prop fills (PropFill) from the foot of what it holds to its top, not of the 24 px box, so a
+// bowl that sits high in its box still shows 15 % as a little at its bottom. points(d) flattens a path into its
+// subpaths' points (curves and arcs sampled); span(set, name, size) is { top, bottom } on the 24 grid of the part that
+// fills: the drawing's level, else its silhouette (body), else every path it draws.
+function points(d) {
+    var tok = (d || "").match(/[A-Za-z]|-?(?:\d*\.\d+|\d+\.?)(?:e[-+]?\d+)?/g) || [], i = 0, out = [], cur = null;
+    var x = 0, y = 0, sx = 0, sy = 0, cmd = "", px = 0, py = 0; // px, py: the last control point (S, T)
+    function num() { return +tok[i++]; }
+    function flag() { var t = tok[i]; if (t.length > 1) { tok[i] = t.slice(1); return +t[0]; } i++; return +t; }
+    function add(nx, ny) { cur.push([nx, ny]); x = nx; y = ny; }
+    function bez(pts) { // sampled Bezier through pts (quadratic or cubic), from the current point
+        for (var k = 1; k <= 8; k++) {
+            var t = k / 8, q = [[x, y]].concat(pts);
+            while (q.length > 1) q = q.slice(1).map(function (p, j) { return [q[j][0] + (p[0] - q[j][0]) * t, q[j][1] + (p[1] - q[j][1]) * t]; });
+            cur.push(q[0]);
+        }
+        x = pts[pts.length - 1][0]; y = pts[pts.length - 1][1];
+    }
+    function arc(rx, ry, rot, large, sweep, ex, ey) { // SVG's endpoint arc, through its centre
+        var f = rot * Math.PI / 180, c = Math.cos(f), s = Math.sin(f), dx = (x - ex) / 2, dy = (y - ey) / 2;
+        var x1 = c * dx + s * dy, y1 = -s * dx + c * dy;
+        rx = Math.abs(rx); ry = Math.abs(ry);
+        if (!rx || !ry) return add(ex, ey);
+        var l = x1 * x1 / (rx * rx) + y1 * y1 / (ry * ry);
+        if (l > 1) { rx *= Math.sqrt(l); ry *= Math.sqrt(l); }
+        var num2 = rx * rx * ry * ry - rx * rx * y1 * y1 - ry * ry * x1 * x1, k = Math.sqrt(Math.max(0, num2 / (rx * rx * y1 * y1 + ry * ry * x1 * x1))) * (large === sweep ? -1 : 1);
+        var cx1 = k * rx * y1 / ry, cy1 = -k * ry * x1 / rx, cx = c * cx1 - s * cy1 + (x + ex) / 2, cy = s * cx1 + c * cy1 + (y + ey) / 2;
+        var a1 = Math.atan2((y1 - cy1) / ry, (x1 - cx1) / rx), a2 = Math.atan2((-y1 - cy1) / ry, (-x1 - cx1) / rx), da = a2 - a1;
+        if (sweep && da < 0) da += 2 * Math.PI;
+        if (!sweep && da > 0) da -= 2 * Math.PI;
+        for (var j = 1; j <= 16; j++) {
+            var a = a1 + da * j / 16;
+            cur.push([cx + rx * Math.cos(a) * c - ry * Math.sin(a) * s, cy + rx * Math.cos(a) * s + ry * Math.sin(a) * c]);
+        }
+        x = ex; y = ey;
+    }
+    while (i < tok.length) {
+        if (/[A-Za-z]/.test(tok[i])) cmd = tok[i++];
+        var r = cmd === cmd.toLowerCase(), ox = r ? x : 0, oy = r ? y : 0, C = cmd.toUpperCase(), p1, p2, e;
+        if (C === "Z") { if (cur) { x = sx; y = sy; } cur = null; continue; }
+        if (C === "M") { out.push(cur = []); add(num() + ox, num() + oy); sx = x; sy = y; cmd = r ? "l" : "L"; continue; }
+        if (!cur) { out.push(cur = [[x, y]]); }
+        if (C === "L") add(num() + ox, num() + oy);
+        else if (C === "H") add(num() + ox, y);
+        else if (C === "V") add(x, num() + oy);
+        else if (C === "C") { p1 = [num() + ox, num() + oy]; p2 = [num() + ox, num() + oy]; e = [num() + ox, num() + oy]; bez([p1, p2, e]); px = p2[0]; py = p2[1]; }
+        else if (C === "S") { p1 = [2 * x - px, 2 * y - py]; p2 = [num() + ox, num() + oy]; e = [num() + ox, num() + oy]; bez([p1, p2, e]); px = p2[0]; py = p2[1]; }
+        else if (C === "Q") { p1 = [num() + ox, num() + oy]; e = [num() + ox, num() + oy]; bez([p1, e]); px = p1[0]; py = p1[1]; }
+        else if (C === "T") { p1 = [2 * x - px, 2 * y - py]; e = [num() + ox, num() + oy]; bez([p1, e]); px = p1[0]; py = p1[1]; }
+        else if (C === "A") { var rx = num(), ry = num(), rot = num(), large = flag(), sweep = flag(); arc(rx, ry, rot, large, sweep, num() + ox, num() + oy); }
+        else i++;
+        if (C !== "C" && C !== "S" && C !== "Q" && C !== "T") { px = x; py = y; }
+    }
+    return out;
+}
+// the path a gauge fills: its level, its silhouette, or all it draws
+function holds(set, name, size) {
+    var d = own(set) ? at(set, name, size) : of(set, name);
+    return !d ? "" : d.level || d.body || [d.d, d.fill, d.gilt].filter(function (p) { return p; }).join("");
+}
+function span(set, name, size) {
+    var ys = [];
+    points(holds(set, name, size)).forEach(function (sp) { sp.forEach(function (p) { ys.push(p[1]); }); });
+    return ys.length ? { top: Math.max(0, Math.min.apply(null, ys)), bottom: Math.min(24, Math.max.apply(null, ys)) } : { top: 0, bottom: 24 };
+}
+
 // Which hand-drawn app tile an icon name gets (AppIcon), or "" for none. First match wins.
 var apps = [
     ["terminal", /term|kitty|foot|alacritty|ghostty|wezterm|konsole/i],

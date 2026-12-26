@@ -14,7 +14,7 @@ const HL = new Function("House", strip(path.join(dir, "HouseLooks.js")) + "; ret
 const PL = new Function("Pixel", strip(path.join(dir, "PixelLooks.js")) + "; return { rule, sets, marks, gauges };")({ ...Pixel, ...new Function(strip(path.join(dir, "Pixel.js")) + "; return { bits, runs };")() });
 const NL = new Function("Nib", "P", strip(path.join(dir, "NibLooks.js")) + "; return { sets };")(Nib, { drawings: P });
 const IL = new Function("House", "P", strip(path.join(dir, "PaintLooks.js")) + "; return { sets };")(H, { drawings: P });
-const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "House", "HouseLooks", "PixelLooks", "NibLooks", "PaintLooks", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf };")({ drawings: P }, Nib, Circuit, Pixel, Console, H, HL, PL, NL, IL, Sk);
+const G = new Function("P", "Nib", "Circuit", "Pixel", "Console", "House", "HouseLooks", "PixelLooks", "NibLooks", "PaintLooks", "Sk", strip(path.join(dir, "Glyphs.js")) + "; return { has, of, at, shape, paintLayers, layer, appKind, apps, drawnKinds, ruleOf, points, span, holds };")({ drawings: P }, Nib, Circuit, Pixel, Console, H, HL, PL, NL, IL, Sk);
 const T = new Function(strip(path.join(root, "theme/Themes.js")) + "; return { worlds, props, worldOf };")();
 const sets = { nib: Nib, circuit: Circuit, handheld: Pixel, console: Console }; // the looks with a set of their own
 
@@ -274,3 +274,31 @@ const cases = { kitty: "terminal", ghostty: "terminal", firefox: "browser", "goo
     code: "editor", spotify: "music", vesktop: "chat", "org.gnome.Settings": "settings", "claude-desktop": "", mpv: "" };
 for (const [id, k] of Object.entries(cases)) a.strictEqual(G.appKind(id), k, id);
 console.log(`glyph tests passed: ${Object.keys(P).length} drawings, ${Object.keys(B.logos).length} logos`);
+
+// a gauge fills what it holds from the foot (PropFill, Glyphs.span): in every look, each gauge's filled share of that
+// part rises with the level and is small at 5 % (a bowl high in its box once showed full at 15 %)
+{
+    const inside = (subs, x, y) => { let n = false; for (const sp of subs) for (let i = 0, j = sp.length - 1; i < sp.length; j = i++) {
+        const [xi, yi] = sp[i], [xj, yj] = sp[j];
+        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) n = !n; } return n; };
+    // what is drawn: the inside and a 2 px stroke along every path (outline, trails, pins), sampled on a half-unit grid
+    const near = (subs, x, y) => subs.some(sp => sp.some((q, i) => { if (!i) return false; const [ax, ay] = sp[i - 1], dx = q[0] - ax, dy = q[1] - ay;
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(ax + dx * t - x, ay + dy * t - y) < 1; }));
+    const share = (subs, cut) => { let all = 0, low = 0; for (let y = 0.25; y < 24; y += 0.5) for (let x = 0.25; x < 24; x += 0.5)
+        if (inside(subs, x, y) || near(subs, x, y)) { all++; if (y > cut) low++; } return all ? low / all : 0; };
+    let n = 0;
+    for (const [id, p] of Object.entries(T.props)) {
+        const set = T.worldOf(id).glyphs;
+        for (const k of ["battery", "cpu", "memory", "temp", "disk"]) {
+            const g = p[k] ?? { battery: null, cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" }[k];
+            if (!g) continue;
+            const pen = G.of(set, g)?.paint === true ? "props" : set, sp = G.span(pen, g, 26), subs = G.points(G.holds(pen, g, 26));
+            const shares = [0.05, 0.15, 0.5, 0.95].map(l => share(subs, sp.bottom - (sp.bottom - sp.top) * l));
+            a.ok(shares.every((v, i) => !i || v > shares[i - 1]), `${id}.${k} ${g}: the fill does not rise with the level (${shares.map(v => v.toFixed(2))})`);
+            a.ok(shares[0] < 0.2, `${id}.${k} ${g}: ${(shares[0] * 100).toFixed(0)} % filled at 5 %`);
+            n++;
+        }
+    }
+    console.log(`gauges fill from the foot: ${n} gauges, 5/15/50/95 %`);
+}
+

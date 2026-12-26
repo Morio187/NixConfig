@@ -54,16 +54,20 @@ Item {
             color: modelData.edge ? Theme.standOff(modelData.color, Theme.c.surface) : modelData.color
         }
     }
-    Item { // the full part, cut off at the level
-        visible: root.paint.length === 0
+    Item { // the full part: what the prop holds (Glyphs.span), filled from its foot up to the level
+        // full, the whole drawing in the ink (the base is hidden then)
+        readonly property var span: root.level >= 1 ? ({ top: 0, bottom: 24 }) : Glyphs.span(root.pen, root.glyph, root.size)
+        readonly property real px: base.height / 24
+        property real cut: (span.bottom - (span.bottom - span.top) * Math.max(0, Math.min(1, root.level))) * px
+        visible: root.paint.length === 0 && root.level > 0 // an empty clip would not cut at all
         x: base.x
+        y: base.y + cut
         width: base.width
-        height: base.height * Math.max(0, Math.min(1, root.level))
-        y: base.y + base.height - height
+        height: (span.bottom + 1) * px - cut // and the outline under the foot
         clip: true
-        Behavior on height { Anim {} }
+        Behavior on cut { Anim {} }
         PixelGlyph {
-            y: -(base.height - parent.height)
+            y: -parent.cut
             set: root.pen
             solid: true
             name: root.active ? root.glyph : "add"

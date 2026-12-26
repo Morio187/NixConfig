@@ -31,7 +31,7 @@ var drawings = {
     // money: a galleon, a thick gold coin seen from above
     prop_galleon: { d: "M3.5 10a8.5 5.5 0 1 1 17 0a8.5 5.5 0 1 1-17 0ZM3.5 10v3.5a8.5 5.5 0 0 0 17 0V10M8.5 10.2l3.5-2.4 3.5 2.4", gilt: "M3.5 10a8.5 5.5 0 1 1 17 0a8.5 5.5 0 1 1-17 0Z" },
     // temperature: a candle in its dish, the flame lit
-    prop_candle: { d: "M9 20.5V10.5h6v10M15 10.5v3.8M12 10.5V8.8M4.5 20.5h15", gilt: "M12 2.2c1.9 2 2.7 3.5 2.7 4.7a2.7 2.7 0 0 1-5.4 0c0-1.2.8-2.7 2.7-4.7Z" },
+    prop_candle: { d: "M9 20.5V10.5h6v10M15 10.5v3.8M12 10.5V8.8M4.5 20.5h15", level: "M9 20.5V10.5h6v10Z", gilt: "M12 2.2c1.9 2 2.7 3.5 2.7 4.7a2.7 2.7 0 0 1-5.4 0c0-1.2.8-2.7 2.7-4.7Z" },
     // CPU: a seeing glass on a wide stand (a narrow foot read as a light bulb), a glint at the top left
     prop_orb: { d: "M19 9.5a7 7 0 1 1-14 0a7 7 0 1 1 14 0ZM8 16.5h8l1.5 4.5h-11Z", gilt: "M8.2 9.1a3.8 3.8 0 0 1 3.4-3.8c-.4 1.6-1.6 3-3.4 3.8Z" },
     // memory: a square chip, pins on all four sides, the die lit (a long chip read as a capsule)
