@@ -122,7 +122,8 @@ function clubView(doc) {
         wornShiny: !!wj.equippedShiny && (wj.shinies || {})[wj.equipped] > 0, wearing: wj.wearing || {},
         tiers: S.tiers.concat([S.tierOf.unique]).map(function (t) { return { id: t.id, name: t.name, c: t.c }; }),
         skins: S.list.filter(function (s) { return wj.owned[s.id]; }).map(function (s) {
-            return { id: s.id, name: s.name, tier: s.tier, n: wj.owned[s.id], shiny: (wj.shinies || {})[s.id] || 0, pool: S.poolName(s.pool), odds: S.odds(s.id),
+            var shy = (wj.shinies || {})[s.id] > 1 ? S.sellShinies(wj.owned, wj.shinies, [S.byId[wj.equipped] ? wj.equipped : "house"].concat(wj.wish || []), s.id) : { n: 0, beans: 0 };
+            return { shinySell: shy.n, shinyBeans: shy.beans, id: s.id, name: s.name, tier: s.tier, n: wj.owned[s.id], shiny: (wj.shinies || {})[s.id] || 0, pool: S.poolName(s.pool), odds: S.odds(s.id),
                 secret: !!S.secretOf[s.id], roast: S.roast(wj.owned, wj.shinies || {}, s.id) ? S.roastBeans(s.id) : 0, pays: S.roastBeans(s.id) };
         }),
         missing: S.list.filter(function (s) { return !wj.owned[s.id]; }).map(function (s) {
@@ -319,8 +320,8 @@ function wishes(c) { return (c.w.wish || []).filter(function (x) { return S.byId
 function tradeView(doc, device, day) {
     var c = tinClub(doc, device, day);
     if (!c) return "null";
-    var sale = S.sellAll(c.owned, c.shinies, keeps(c)), all = S.roastAll(c.owned, c.shinies);
-    return JSON.stringify({ turn: c.turn, need: S.TRADE, trades: S.tradeCount(c.owned, c.shinies), sale: { n: sale.n, beans: sale.beans }, roast: { n: all.n, beans: all.beans, of: S.ROAST },
+    var sale = S.sellAll(c.owned, c.shinies, keeps(c)), all = S.roastAll(c.owned, c.shinies), shy = S.sellShinies(c.owned, c.shinies, keeps(c));
+    return JSON.stringify({ turn: c.turn, need: S.TRADE, trades: S.tradeCount(c.owned, c.shinies), sale: { n: sale.n, beans: sale.beans }, shinySale: { n: shy.n, beans: shy.beans }, roast: { n: all.n, beans: all.beans, of: S.ROAST },
         wish: wishes(c), wishes: S.WISH,
         tiers: S.tiers.slice(0, -2).map(function (t) {
             var up = S.tiers[t.rank + 1], pool = S.pools.main[up.id].skins;
@@ -356,12 +357,23 @@ function tinTrade(doc, kind, n, turn, device, now, day, hour) {
 function sold(c, r, n, device, now, day, hour) { // n: the copies the button named; a sync in between may have changed them
     if (!r || !r.beans || r.n !== n) return "null";
     own(c, r.owned, device, now, day);
+    if (r.shinies) { // the shinies sold, as counts beside the copies
+        var by = {};
+        Object.keys(r.shinies).forEach(function (k) { var x = r.shinies[k] - (c.shinies[k] || 0); if (x) by[k] = x; });
+        Merge.bumpMap(c.d, "wardrobe.json:shinies", device, by);
+    }
     payOut(c, 0, r.beans, {}, device, now, day, hour);
     return JSON.stringify({ doc: JSON.stringify(c.d), n: r.n, beans: r.beans });
 }
 function tinSell(doc, kind, n, turn, device, now, day, hour) {
     var c = tinClub(doc, device, day);
     return !c || c.turn !== turn ? "null" : sold(c, S.sellAll(c.owned, c.shinies, keeps(c)), n, device, now, day, hour);
+}
+// "Sell duplicate shinies" (S.sellShinies): kind, a skin's id or "all"
+function tinSellShiny(doc, kind, n, turn, device, now, day, hour) {
+    var c = tinClub(doc, device, day);
+    if (!c || c.turn !== turn || (kind !== "all" && !S.byId[kind])) return "null";
+    return sold(c, S.sellShinies(c.owned, c.shinies, keeps(c), kind === "all" ? undefined : kind), n, device, now, day, hour);
 }
 // kind: a skin's id, or "all"
 function tinRoast(doc, kind, n, turn, device, now, day, hour) {

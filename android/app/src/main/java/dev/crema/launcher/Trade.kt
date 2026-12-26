@@ -79,6 +79,12 @@ internal fun TradeAll(look: Look, p: Palette, c: TinCounter, t: JSONObject, r: D
                 if (c.free("all")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinSell", "all", n, done) }
             }
             Said(look, p, c, "tinSell")
+            // the shinies past the first of each skin, 10x a plain duplicate; Sell all duplicates and the trade-in leave them
+            val shy = t.optJSONObject("shinySale"); val sn = shy?.getLong("n") ?: 0
+            Twice("Sell duplicate shinies", "Sell ${some(sn, "spare shiny", "spare shinies")} for ${some(shy?.getLong("beans") ?: 0, "bean")}? Press again.", sn, look, p, Modifier.fillMaxWidth().testTag("sell-shinies"), on = sn > 0) {
+                if (c.free("all")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinSellShiny", "all", sn, done) }
+            }
+            Said(look, p, c, "tinSellShiny")
         }
     }
 }
@@ -137,6 +143,10 @@ internal fun SkinCard(look: Look, p: Palette, c: TinCounter, v: ClubView, id: St
                     color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center)
                 if (own != null) Text("Drawn ${grouped(own.getLong("n"))}×" + (if (own.getInt("shiny") > 0) " · shiny ${own.getInt("shiny")}" else ""), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
                 if (own != null && own.getInt("shiny") > 0 && id == v.equipped) Press(if (v.wornShiny) "Wear it plain" else "Wear it shiny", look, p, Modifier.fillMaxWidth().testTag("shiny"), fill = !v.wornShiny) { order("wearShiny") }
+                // the shinies past the first, for 10x a plain duplicate's beans (Skins.js sellShinies)
+                if (own != null && own.optLong("shinySell") > 0) Press("Sell ${grouped(own.getLong("shinySell"))} shiny → ${some(own.getLong("shinyBeans"), "bean")}", look, p, Modifier.fillMaxWidth().testTag("sell-shiny"), fill = false) {
+                    if (c.free(id)) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinSellShiny", id, own.getLong("shinySell"), done) }
+                }
                 if (t != null && !secret) {
                     if (own != null) Press("Roast ${t.getJSONObject("roast").getInt("of")} → ${some(own.getLong("pays"), "bean")}", look, p, Modifier.fillMaxWidth().testTag("roast"), on = own.getLong("roast") > 0) { order("tinRoast") }
                     else {
@@ -145,7 +155,7 @@ internal fun SkinCard(look: Look, p: Palette, c: TinCounter, v: ClubView, id: St
                     }
                 }
                 if (c.failed) Text("That didn't go through, and nothing was spent.", color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center)
-                if (own != null) Said(look, p, c, "tinRoast")
+                if (own != null) { Said(look, p, c, "tinRoast"); Said(look, p, c, "tinSellShiny") }
                 Press("Close", look, p, Modifier.fillMaxWidth().testTag("skin-close"), fill = false, tap = shut)
             }
         }

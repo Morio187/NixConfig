@@ -2873,6 +2873,27 @@ function sellAll(owned, shinies, keep) {
     }
     return { owned: o, n, beans };
 }
+// "Sell duplicate shinies": every shiny over the one kept of each skin (the ids in keep, the worn skin and the wishes,
+// never) for SHINY_SOLD times what a plain duplicate of its tier sells for. owned counts the shinies among its copies, so
+// both go down together and the plain copies stay as they were. id: that skin's alone. { owned, shinies, n, beans }
+const SHINY_SOLD = 10;
+function shinyBeans(id) {
+    return SHINY_SOLD * tierOf[byId[id].tier].beans;
+}
+function sellShinies(owned, shinies, keep, id) {
+    const o = Object.assign({}, owned), sh = Object.assign({}, shinies);
+    let n = 0, beans = 0;
+    for (const k of id ? [id] : Object.keys(sh)) {
+        const x = keep.includes(k) || !byId[k] ? 0 : Math.max(0, Math.min(sh[k] || 0, o[k] || 0) - 1);
+        if (x) {
+            o[k] -= x;
+            sh[k] -= x;
+            n += x;
+            beans += x * shinyBeans(k);
+        }
+    }
+    return { owned: o, shinies: sh, n, beans };
+}
 // what comes back: a café-tin skin of the tier above, by its weight, one not owned yet if any is left
 function tradeFor(tier, owned, rand) {
     const up = tiers[tierOf[tier].rank + 1];

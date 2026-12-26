@@ -26,6 +26,10 @@ ColumnLayout {
 
     readonly property var sale: S.sellAll(Svc.Wardrobe.owned, Svc.Wardrobe.shinies, [Svc.Wardrobe.equipped].concat(Svc.Wardrobe.wish))
     property bool sure: false // Sell all was pressed once; the second press sells
+    readonly property var shinySale: S.sellShinies(Svc.Wardrobe.owned, Svc.Wardrobe.shinies, [Svc.Wardrobe.equipped].concat(Svc.Wardrobe.wish))
+    property bool sureSh: false
+    property string soldSh: ""
+    onShinySaleChanged: sureSh = false
     property string sold: ""
     onSaleChanged: sure = false
     readonly property int trades: S.tradeCount(Svc.Wardrobe.owned, Svc.Wardrobe.shinies) // before rewards trade on
@@ -36,7 +40,7 @@ ColumnLayout {
     }
     Txt {
         Layout.fillWidth: true
-        text: `${S.TRADE} spares of a tier buy a skin of the tier above, one you don't have first · the most-doubled go first, one of every skin and all shinies stay · Mythic spares can't be traded · spares also sell for their tier's duplicate ${Theme.moneyMany}; the worn skin and shinies never sell`
+        text: `${S.TRADE} spares of a tier buy a skin of the tier above, one you don't have first · the most-doubled go first, one of every skin and all shinies stay · Mythic spares can't be traded · spares also sell for their tier's duplicate ${Theme.moneyMany}; spare shinies sell for ten times that, one of each stays; the worn skin never sells`
         color: Theme.c.inkSoft
         font.pixelSize: Theme.size.small
         wrapMode: Text.Wrap
@@ -103,6 +107,44 @@ ColumnLayout {
                 }
                 const r = Svc.Wardrobe.sellAll();
                 root.sold = `Sold ${r.n} for ${r.beans} ${Theme.moneyMany}`;
+            }
+        }
+    }
+
+    Rectangle { // "Sell duplicate shinies": every shiny past the first of a skin, 10x a plain duplicate; pressed twice as above
+        Layout.fillWidth: true
+        implicitHeight: 56
+        radius: Theme.radius
+        color: Theme.c.raised
+        Timer {
+            running: root.sureSh
+            interval: 4000
+            onTriggered: root.sureSh = false
+        }
+        Txt {
+            x: 14
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - x - sellSh.width - 26
+            text: root.sureSh ? `Sell ${S.fmt(root.shinySale.n)} spare ${root.shinySale.n === 1 ? "shiny" : "shinies"} for ${S.fmt(root.shinySale.beans)} ${Theme.moneyMany}? Press again.` : root.shinySale.n ? `${S.fmt(root.shinySale.n)} spare ${root.shinySale.n === 1 ? "shiny sells" : "shinies sell"} for ${S.fmt(root.shinySale.beans)} ${Theme.moneyMany} · one of each stays` : root.soldSh || "No spare shinies to sell"
+            color: root.shinySale.n || root.soldSh ? Theme.c.ink : Theme.c.inkSoft
+            font.features: { "tnum": 1 }
+            elide: Text.ElideRight
+        }
+        ClubButton {
+            id: sellSh
+            anchors.right: parent.right
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.sureSh ? `Sell ${S.fmt(root.shinySale.n)}` : "Sell duplicate shinies"
+            primary: root.sureSh
+            enabled: root.shinySale.n > 0
+            onClicked: {
+                if (!root.sureSh) {
+                    root.sureSh = true;
+                    return;
+                }
+                const r = Svc.Wardrobe.sellShinies("");
+                root.soldSh = `Sold ${S.fmt(r.n)} for ${S.fmt(r.beans)} ${Theme.moneyMany}`;
             }
         }
     }

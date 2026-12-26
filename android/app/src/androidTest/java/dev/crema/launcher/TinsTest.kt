@@ -208,6 +208,46 @@ class TinsTest {
         until("said"); shot("sold")
     }
 
+    private fun shinies(): Map<String, Long> = JSONObject(doc.readText()).getJSONObject("counters").getJSONObject("wardrobe.json:shinies").let { c ->
+        val m = HashMap<String, Long>()
+        for (d in c.keys()) c.getJSONObject(d).optJSONObject("n")?.let { n -> for (k in n.keys()) m[k] = (m[k] ?: 0) + n.getLong(k) }
+        m.filterValues { it > 0 }
+    }
+
+    // spare shinies sell for ten times a plain spare, one skin from its card or all from Trade; the plain copies, the first shiny and a wished skin stay
+    @Test fun spareShiniesSellForTenTimes() {
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val font = InstrumentationRegistry.getArguments().getString("font", "1.3") // pictures at 1.0 too, with -e font 1.0
+        ui.executeShellCommand("settings put system font_scale $font").close()
+        try {
+            val (a, b, w) = missing().filter { it.getString("tier") == "common" }.take(3).map { it.getString("id") }
+            JSONObject(doc.readText()).let { o ->
+                o.getJSONObject("counters").getJSONObject("wardrobe.json:owned").getJSONObject("laptop").put("n", JSONObject().put("house", 1).put(a, 6).put(b, 3).put(w, 4))
+                o.getJSONObject("counters").getJSONObject("wardrobe.json:shinies").put("laptop", JSONObject().put("n", JSONObject().put(a, 4).put(b, 2).put(w, 3)).put("s", 1))
+                o.getJSONObject("fields").getJSONObject("wardrobe.json:wish").put("v", JSONArray().put(w)); doc.writeText(o.toString())
+            }
+            openClub()
+            val each = ask("tradeView").getJSONObject("shinySale").let { it.getLong("beans") / it.getLong("n") }
+            node("club-tab-1").performScrollTo().performClick(); until("skin-$a"); tick(600)
+            node("club-collection").performScrollToNode(hasTestTag("skin-$a")); node("skin-$a").performTouchInput { longClick() }
+            until("sell-shiny"); shot("shiny-card-$font")
+            val beans = sum("beans"); node("sell-shiny").performClick()
+            rule.waitUntil(5000) { shinies()[a] == 1L }
+            assertEquals("three shinies gone, the plain two stay", 3L, owned()[a]); assertEquals("ten times a plain spare", beans + 3 * each, sum("beans"))
+            until("said"); shot("shiny-sold-$font")
+            UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); gone("skin-card"); tick(1000)
+
+            node("club-tab-3").performScrollTo().performClick(); until("club-tins")
+            node("club-tins").performScrollToNode(hasTestTag("sell-shinies")); tick(500)
+            val sale = ask("tradeView").getJSONObject("shinySale"); assertEquals("only b's spare: a is down to one, w is wished", 1L, sale.getLong("n"))
+            val had = sum("beans"); node("sell-shinies").performClick(); tick(500)
+            assertEquals("asks first", 2L, shinies()[b]); shot("shinies-ask-$font")
+            node("sell-shinies").performClick(); rule.waitUntil(5000) { shinies()[b] == 1L }
+            assertEquals(had + sale.getLong("beans"), sum("beans")); assertEquals(2L, owned()[b]); assertEquals("wished stays", 3L, shinies()[w]); assertEquals(4L, owned()[w])
+            until("said"); shot("shinies-sold-$font")
+        } finally { ui.executeShellCommand("settings put system font_scale 1.0").close() }
+    }
+
     @Test fun aSkinIsWishedForAndTheListCleared() {
         val id = missing().first().getString("id")
         openClub()

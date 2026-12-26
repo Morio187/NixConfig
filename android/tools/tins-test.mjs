@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const bundle = createRequire(import.meta.url)("./bundle.js");
-const B = new Function(`${bundle}\nreturn { placeToys, placeToy, placeFling, placeTidy, toysTidy, placeCount, dockCount, placeGift, placeGiftTake, roomView, fishCast, fishReel, roomBuy, roomShelf, roomStar, jarPut, jarTake, nameCat, setBirthday, catLook, catWorn, accView, setsView, setTrick, postView, accBuy, accWear, wearShiny, S, C, G, Merge, HOLIDAY_TIN, fileOf, clubView, syncMerge, tinView, tinBuy, tinOpen, tinAllStart, tinAllStep, tinAllEnd, tradeView, tinTrade, tinSell, tinRoast, tinWish };`)();
+const B = new Function(`${bundle}\nreturn { placeToys, placeToy, placeFling, placeTidy, toysTidy, placeCount, dockCount, placeGift, placeGiftTake, roomView, fishCast, fishReel, roomBuy, roomShelf, roomStar, jarPut, jarTake, nameCat, setBirthday, catLook, catWorn, accView, setsView, setTrick, postView, accBuy, accWear, wearShiny, S, C, G, Merge, HOLIDAY_TIN, fileOf, clubView, syncMerge, tinView, tinBuy, tinOpen, tinAllStart, tinAllStep, tinAllEnd, tradeView, tinTrade, tinSell, tinSellShiny, tinRoast, tinWish };`)();
 const { S, C, G, Merge } = B;
 const me = "phone-1", DAY = "2026-06-10", NOW = 1000; // no holiday on
 const field = v => ({ v, t: 1, d: "laptop" }), share = n => ({ laptop: { n, s: 1 } });
@@ -12,7 +12,7 @@ function club(o = {}) {
     return JSON.stringify({
         fields: { "club.json:gifts": field(c.gifts), "club.json:birthday": field(""), "wardrobe.json:sinceLegend": field(c.sinceLegend), "wardrobe.json:gotOn": field({}), "wardrobe.json:wish": field([]) },
         counters: { "club.json:xp": share(c.xp), "club.json:catXp": share(0), "club.json:stats": share({ buys: 2 }), "wardrobe.json:beans": share(c.beans), "wardrobe.json:tins": share(c.tins),
-            "wardrobe.json:opened": share(c.opened), "wardrobe.json:earned": share(900), "wardrobe.json:owned": share(c.owned), "wardrobe.json:shinies": share({}), "wardrobe.json:kinds": share(c.kinds), "wardrobe.json:months": share({}) }
+            "wardrobe.json:opened": share(c.opened), "wardrobe.json:earned": share(900), "wardrobe.json:owned": share(c.owned), "wardrobe.json:shinies": share(c.shinies ?? {}), "wardrobe.json:kinds": share(c.kinds), "wardrobe.json:months": share({}) }
     });
 }
 const file = (doc, f = "wardrobe.json") => B.fileOf(JSON.parse(doc), f);
@@ -164,6 +164,32 @@ const [c1, c2, c3] = ofTier("common");
     assert.equal(deal(club({ owned: { house: 9 } })).sale.n, 0, "the skin worn is not for sale");
     assert.equal(act("tinSell", doc, "all", 2), null, "the button said something else");
     assert.equal(act("tinSell", r.doc, "all", 3, { turn: v.turn }), null, "the same sale twice");
+}
+{ // spare shinies: every one past the first of a skin, 10x a plain duplicate; the plain copies and the other sales stay as they were
+    const doc = club({ owned: { [c1]: 6, [c2]: 3 }, shinies: { [c1]: 4, [c2]: 1 } }), v = deal(doc);
+    assert.equal(v.shinySale.n, 3);
+    assert.equal(v.shinySale.beans, 3 * 10 * B.S.tierOf[B.S.byId[c1].tier].beans);
+    assert.equal(v.sale.n, 2, "Sell all duplicates still sells only plain spares (one each of c1 and c2)");
+    const r = act("tinSellShiny", doc, "all", 3), w = file(r.doc);
+    assert.equal(r.n, 3);
+    assert.deepEqual([w.owned[c1], w.shinies[c1], w.owned[c2], w.shinies[c2]], [3, 1, 3, 1]);
+    assert.equal(w.owned[c1] - w.shinies[c1], 2, "the plain copies stay");
+    assert.equal(w.beans, 100 + v.shinySale.beans);
+    assert.equal(act("tinSellShiny", doc, "all", 2), null, "the button said something else");
+    assert.equal(act("tinSellShiny", r.doc, "all", 3, { turn: v.turn }), null, "the same sale twice");
+    // one skin's
+    const one = act("tinSellShiny", doc, c1, 3), w1 = file(one.doc);
+    assert.deepEqual([w1.owned[c1], w1.shinies[c1]], [3, 1]);
+    // the skin shown per skin in the collection
+    const full = JSON.parse(doc); for (const [k, v] of Object.entries({ themes: [], regulars: {}, letters: [], furniture: [], told: [] })) full.fields["club.json:" + k] = field(v);
+    const sk = JSON.parse(B.clubView(JSON.stringify(full))).skins.find(x => x.id === c1);
+    assert.deepEqual([sk.shinySell, sk.shinyBeans], [3, v.shinySale.beans]);
+    // the worn skin keeps its shinies
+    assert.equal(deal(club({ owned: { house: 5 }, shinies: { house: 5 } })).shinySale.n, 0);
+    // past 32 bits
+    const big = club({ owned: { [c1]: 3_000_000_123 }, shinies: { [c1]: 11_718_751 } }), vb = deal(big), rb = act("tinSellShiny", big, "all", vb.shinySale.n), wb = file(rb.doc);
+    assert.equal(vb.shinySale.n, 11_718_750);
+    assert.deepEqual([wb.owned[c1], wb.shinies[c1]], [3_000_000_123 - 11_718_750, 1]);
 }
 { // a roast takes ten and needs eleven
     const doc = club({ owned: { [c1]: 11, [c2]: 10 } }), r = act("tinRoast", doc, c1), w = file(r.doc);

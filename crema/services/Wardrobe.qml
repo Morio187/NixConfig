@@ -223,6 +223,18 @@ Singleton {
         }
         return r;
     }
+    // "Sell duplicate shinies" (S.sellShinies): every shiny past the first of a skin, or of the one id, for 10x the beans
+    // of a plain duplicate; the plain copies stay, and so do the worn skin and the wishes. Written once: { n, beans }
+    function sellShinies(id: string): var {
+        const r = S.sellShinies(a.owned, a.shinies, [equipped].concat(wish), id || undefined);
+        if (r.n) {
+            a.owned = r.owned;
+            a.shinies = r.shinies;
+            earn(r.beans);
+            Qt.callLater(save);
+        }
+        return r;
+    }
     // star or unstar a skin; up to S.WISH, only ones a tin can drop and not owned yet
     function wishFor(id: string): void {
         if (wish.includes(id))

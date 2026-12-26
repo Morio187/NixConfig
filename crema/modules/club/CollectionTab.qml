@@ -198,6 +198,12 @@ ColumnLayout {
                     enabled: !!S.roast(Svc.Wardrobe.owned, Svc.Wardrobe.shinies, root.skin.id)
                     onClicked: Svc.Wardrobe.roast(root.skin.id)
                 }
+                ClubButton { // the shinies past the first, for 10x a plain duplicate's beans
+                    readonly property var spare: S.sellShinies(Svc.Wardrobe.owned, Svc.Wardrobe.shinies, [Svc.Wardrobe.equipped].concat(Svc.Wardrobe.wish), root.skin.id)
+                    visible: root.won && spare.n > 0
+                    text: `Sell ${S.fmt(spare.n)} shiny → ${S.fmt(spare.beans)} ${Theme.moneyMany}`
+                    onClicked: Svc.Wardrobe.sellShinies(root.skin.id)
+                }
                 ClubButton { // the photo booth: the cat alone, into the screenshots folder
                     visible: root.won
                     text: "Photo"

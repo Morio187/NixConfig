@@ -157,8 +157,8 @@ class TinCounter(private val ctx: Context, private val scope: CoroutineScope) {
                     null
                 }
                 failed = got == null
-                if (got != null && (fn == "tinSell" || fn == "tinRoast")) said = fn to
-                    "${if (fn == "tinSell") "Sold ${grouped(got.getLong("n"))}" else "Roasted ${grouped(got.getLong("n"))}×"} for ${some(got.getLong("beans"), "bean")}"
+                if (got != null && (fn == "tinSell" || fn == "tinRoast" || fn == "tinSellShiny")) said = fn to
+                    "${if (fn == "tinRoast") "Roasted ${grouped(got.getLong("n"))}×" else "Sold ${grouped(got.getLong("n"))}${if (fn == "tinSellShiny") " shiny" else ""}"} for ${some(got.getLong("beans"), "bean")}"
                 if (got != null && fn == "fishReel") said = fn to if (got.getBoolean("tin")) "A café tin, on the line" else some(got.getLong("beans"), "bean")
                 if (fn == "tinOpen" || fn == "tinTrade") drawn = got // null closes the last one, so the note under it is seen
                 readStock()
