@@ -162,7 +162,7 @@ anything that is not one of the world's own drawings).
 | hyperspace | prop_saber | prop_xwing | prop_powercell | prop_planet | prop_asteroid | prop_star4 | prop_coin |
 | darkside | prop_station | prop_tie | prop_redsaber | prop_comet | prop_moon | prop_redcrystal | prop_coin |
 | frontier | prop_console | prop_slate | prop_cell | prop_panel | prop_locker | prop_light | prop_chit |
-| towelday | prop_towel | prop_fish | prop_towel | prop_fish | prop_bag | prop_towel | prop_coin |
+| towelday | prop_towel | prop_fish | prop_teacup | prop_tablet | prop_bag | prop_petunia | prop_coin |
 | policebox | prop_policebox | prop_sonic | prop_policebox | prop_sonic | prop_jellybaby | prop_policebox | prop_jellybaby |
 | upsidedown | prop_lights | prop_walkie | prop_bulb | prop_walkie | prop_lights | prop_lights | prop_waffle |
 | woe | prop_cello | prop_typewriter | prop_candle | prop_letter | prop_candelabra | prop_quill | prop_coin |
