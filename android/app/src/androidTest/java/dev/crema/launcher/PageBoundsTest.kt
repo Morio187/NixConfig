@@ -3,6 +3,8 @@ package dev.crema.launcher
 import android.content.Context
 import androidx.activity.BackEventCompat
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.core.view.ViewCompat
@@ -26,6 +28,7 @@ import java.io.File
 // Every full-screen page over home fills the screen edge to edge, its content sits centred, and nothing to tap lies under
 // the status bar, the cutout or the gesture bar. Each page is closed with a predictive back swipe: one of those once left
 // every later page shrunk and off to one side (HomeActivity's back preview kept its last progress)
+// The cards in their own windows (the control centre, the guide, the napkin, the order pad, the to-dos) sit centred inside the safe area
 class PageBoundsTest {
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(300)
@@ -60,7 +63,7 @@ class PageBoundsTest {
     }
     @After fun stop() { scenario.close(); doc.delete(); Widgets.save(ctx, emptyList()) }
 
-    private val scrollsDown = SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange)
+    private val scrollsDown = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
     private fun node(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true)
     private fun there(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
 
@@ -111,21 +114,81 @@ class PageBoundsTest {
         }
     }
 
+    // a page's list runs down to the screen's bottom edge, under the gesture bar; scrolled to its end, its last row stops
+    // above the bar (its content padding is the bar's inset and 16 dp)
+    private fun reach(tag: String) {
+        var h = 0; var bar = 0
+        scenario.onActivity { a -> val v = a.window.decorView; h = v.height
+            bar = ViewCompat.getRootWindowInsets(v)!!.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()).bottom }
+        val id = rule.onAllNodes((hasTestTag(tag) or hasAnyAncestor(hasTestTag(tag))) and scrollsDown, true).fetchSemanticsNodes().firstOrNull()?.id ?: return // no list: a room, a card
+        val list = rule.onNode(SemanticsMatcher("the page's list") { it.id == id }, true)
+        assertEquals("$tag: its list stops short of the screen's bottom", h.toFloat(), list.fetchSemanticsNode().boundsInWindow.bottom, 1 * dp)
+        val range = { list.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange] }
+        for (i in 1..10) { // a lazy list learns its full length as it goes
+            if (range().value() >= range().maxValue()) break
+            list.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 100000f) }; rule.waitForIdle()
+        }
+        val last = list.fetchSemanticsNode().children.map { it.boundsInWindow }.filter { it.height > 0f }.maxOfOrNull { it.bottom } ?: return
+        assertTrue("$tag: scrolled to its end, its last row ends at $last, under the gesture bar (${h - bar})", last <= h - bar + 1 * dp)
+    }
+
+    // a card in its own window (a dialog): centred across the screen, and all of it inside the safe area
+    private fun card(tag: String) {
+        rule.waitUntil(5000) { there(tag) }; rule.waitForIdle(); Thread.sleep(300)
+        var w = 0; var h = 0; lateinit var safe: androidx.core.graphics.Insets
+        scenario.onActivity { a -> val v = a.window.decorView; w = v.width; h = v.height
+            safe = ViewCompat.getRootWindowInsets(v)!!.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()) }
+        val n = node(tag).fetchSemanticsNode(); val at = n.positionOnScreen // its window is not home's: screen, not window, coordinates
+        val l = at.x; val t = at.y; val r = at.x + n.size.width; val b = at.y + n.size.height
+        val one = 1 * dp
+        assertTrue("$tag fills the screen (${n.size} of ${w}x$h): a card is wanted", n.size.width < w - one || n.size.height < h - one)
+        assertEquals("$tag centred (left $l, right margin ${w - r})", l, w - r, 2 * dp)
+        assertTrue("$tag at ($l, $t, $r, $b) is under the bars ($safe, ${w}x$h)",
+            l >= safe.left - one && t >= safe.top - one && r <= w - safe.right + one && b <= h - safe.bottom + one)
+    }
+
+    // a dialog closes by the system's back (a dialog's window takes it, not home's dispatcher); a first back may only drop the keyboard
+    private fun closeCard(tag: String) {
+        val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        for (i in 1..3) { if (!there(tag)) break; d.pressBack(); rule.waitForIdle(); Thread.sleep(400) }
+        assertTrue("$tag still open after three backs", !there(tag))
+    }
+
     private fun plainBack() { scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }; rule.waitForIdle(); Thread.sleep(400) }
     private fun shot(name: String) { androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).takeScreenshot(java.io.File(ctx.filesDir, "shots").apply { mkdirs() }.resolve("$name.png")) }
 
     // every page in turn, each closed the way `close` does; `seen` names their pictures
     private fun all(seen: String, close: () -> Unit) {
-        fun page(tag: String, centred: Boolean = true) { rule.waitUntil(5000) { there(tag) }; rule.waitForIdle(); Thread.sleep(300); shot("pages-$seen-$tag"); check(tag, centred); close() }
+        fun see(tag: String, centred: Boolean = true, name: String = tag) { rule.waitUntil(5000) { there(tag) }; rule.waitForIdle(); Thread.sleep(300); shot("pages-$seen-$name"); check(tag, centred); reach(tag) }
+        fun page(tag: String, centred: Boolean = true) { see(tag, centred); close() }
+        fun dialog(tag: String) { rule.waitUntil(5000) { there(tag) }; rule.waitForIdle(); Thread.sleep(300); shot("pages-$seen-$tag"); card(tag); closeCard(tag) }
         menu("Home settings"); page("settings")
+        // Home settings' own pages: each opens over the settings, the first close goes back to them, the second home
+        val subs = listOf("app-pages", "hidden-apps", "uninstall-apps", "sync-row") + if (DrawerSort.canUsage(ctx)) listOf("screen-time") else emptyList() // without usage access it opens the system's screen
+        for (row in subs) {
+            menu("Home settings"); rule.waitUntil(5000) { there("settings") }
+            node("settings").performScrollToNode(hasTestTag(row)); node(row).performClick(); rule.waitForIdle()
+            see("settings", name = "settings-$row"); close(); close()
+        }
         menu("Looks"); page("looks")
         menu("Wallpaper"); page("wallpaper")
         menu("Widgets"); page("widgets")
-        menu("Café club"); page("club")
+        // the club and each of its tabs (a tab still waiting for the laptop's sync shows a line, not a list)
+        menu("Café club"); see("club")
+        listOf("collection", "achievements", "tins", "gear", "quests", "sets", "post", "back-room", "themes").forEachIndexed { i, name ->
+            node("club-tab-${i + 1}").performScrollTo().performClick(); rule.waitForIdle(); see("club", name = "club-$name")
+        }
+        close()
         menu("The cat's place"); page("cat-place", centred = false) // a room: its signs sit top left on purpose
         menu("More", "Today"); page("today")
+        // the cards in their own windows: centred, inside the safe area, never full-screen
+        menu("More", "House guide"); dialog("guide-search")
+        menu("More", "Napkin"); dialog("napkin")
+        menu("More", "Order pad"); dialog("pad")
+        menu("More", "To-dos"); dialog("spike-list")
         // Clean up, from the control centre's storage jar (the centre itself is a card in its own window)
-        menu("More", "Control centre"); rule.waitUntil(5000) { there("gauge-storage") }; node("gauge-storage").performClick(); page("clean-up")
+        menu("More", "Control centre"); rule.waitUntil(5000) { there("centre") }; rule.waitForIdle(); Thread.sleep(300); shot("pages-$seen-centre"); card("centre")
+        rule.waitUntil(5000) { there("gauge-storage") }; node("gauge-storage").performClick(); page("clean-up")
     }
 
     // a back swipe shrinks the page as it goes: the next page opens whole again
