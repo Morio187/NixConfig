@@ -322,7 +322,13 @@ fun Home(apps: LauncherApps) {
                 forgetTitles(pkg); all = load()
             }
             override fun onPackageAdded(pkg: String, user: android.os.UserHandle) { forgetTitles(pkg); all = load() } // a reinstall may bring a new name
-            override fun onPackageChanged(pkg: String, user: android.os.UserHandle) { changed.trySend(pkg) }
+            override fun onPackageChanged(pkg: String, user: android.os.UserHandle) {
+                // an app enabled or disabled, or with new activities, joins or leaves home at once; the same activities (a
+                // recolour's overlay, a new name) are a background reload
+                val now = apps.getActivityList(pkg, user).map { it.componentName }.toSet()
+                if (now != all.filter { it.componentName.packageName == pkg && it.user == user }.map { it.componentName }.toSet()) { forgetTitles(pkg); all = load() }
+                else changed.trySend(pkg)
+            }
             override fun onPackagesAvailable(pkgs: Array<out String>, user: android.os.UserHandle, replacing: Boolean) { pkgs.forEach(::forgetTitles); all = load() }
             override fun onPackagesUnavailable(pkgs: Array<out String>, user: android.os.UserHandle, replacing: Boolean) { all = load() }
         }
