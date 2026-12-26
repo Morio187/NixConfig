@@ -1284,12 +1284,12 @@ const jobs = [["barista", [["apron", "#3a7a5a"]]], ["chef", [["toque", "#f6efe4"
     ["bard", [["beret", "#8a4a8a"], ["scarf", "#d8a030"]]], ["ranger", [["leafcrown", "#6a9a4a"], ["scarf", "#7a5a3a"]]], ["cowpoke", [["cowboy", "#8a5a2a"], ["bandana", "#c0392b"]]],
     ["rocker", [["headphones", "#c0392b"], ["shades", "#2a2420"]]], ["monarch", [["crown", "#d8a030"], ["cape", "#8a2a3a"]]], ["sage", [["glasses", "#2a2420"], ["bowtie", "#3a5a8a"]]]];
 // an apron on a seal's or a squirrel's own trunk (CatMoves.js shapes): its bib and ties would not lie on it, so a bib laid on
-// its chest (inside its outline) under the neck strap; a capybara's big head hides its chest, so its bib hangs on the
-// barrel's front just behind the head, edged, with a pocket, its strap up round the neck, no ties round the body (they read as a harness)
+// its chest (inside its outline) under the neck strap; a capybara's big head hides its chest, so in place of an apron it
+// wears a small neckerchief knotted round its throat, its point down over the upper chest, hung from the head as the
+// seal's strap is, so it goes with the neck however it stands, sits or lies
 const shapeOf = o => plans[o.plan] && plans[o.plan].body && plans[o.plan].body.shape;
 const apronOn = (o, c) => /^(torpedo|hunch)$/.test(shapeOf(o)) ? { body: [coat({ f: c, d: "M0 3Q3.6 3.2 5.2 5.8Q6 8.8 5 10.5L0 10.5Z" })], top: gearOn("apron", c).top }
-    : shapeOf(o) === "barrel" ? { body: [coat({ f: c, s: darker(c, 0.35), w: 0.3, d: "M5 3.2H7.6Q8 6.6 8.8 10.4H4.6Q4.8 6.6 5 3.2Z" }),
-        coat({ s: darker(c, 0.3), w: 0.45, d: "M5.2 3.3Q4.9 1.4 4.2 -0.2M7.4 3.3Q6.6 1.2 4.2 -0.2" }), coat({ s: darker(c, 0.35), w: 0.25, d: "M5.4 7H8V8.8H5.4Z" })] }
+    : shapeOf(o) === "barrel" ? { top: [{ f: c, s: darker(c, 0.35), w: 0.25, d: "M4.4 11.2Q7.8 12.6 11.2 10.8L8.2 14.2Z" }, { s: darker(c, 0.3), w: 0.45, d: "M4.4 11.2Q7.8 12.6 11.2 10.8" }] }
     : gearOn("apron", c);
 fill("epic", 280, weave(...jobs.map(([j, gs]) => roster30.map(([n, mk]) => [cap1(j) + " " + n, gs.reduce((o, [g, c]) => merge(o, g === "apron" ? apronOn(o, c) : gearOn(g, c)), mk()), [j]]))));
 
