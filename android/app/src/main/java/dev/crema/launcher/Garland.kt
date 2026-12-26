@@ -118,7 +118,7 @@ internal fun DrawScope.dockGarland(g: Hung, sway: Float) {
 /** The sway's size [t] ms after a stir that found it at [e0]: up to full in 0.4 s, then down to still by 6 s. */
 internal object Sway { fun envelope(t: Long, e0: Float) = if (t < 400) e0 + (1 - e0) * t / 400f else (1 - (t - 400) / 5600f).coerceAtLeast(0f) } // its own class: the file's paths need Android
 
-/** A touch on home or a return to it: the dock garland sways again a while (HomeActivity). */
+/** A touch on home: the dock garland sways again a while (HomeActivity). */
 internal val garlandStir = androidx.compose.runtime.mutableIntStateOf(0)
 
 /** The dock cat's garland for today, or null: the first of the day's (one string is all its size holds). It sways a few
@@ -134,8 +134,12 @@ internal fun rememberDockGarland(): (DrawScope.() -> Unit)? {
     LaunchedEffect(hung != null) {
         if (hung == null || Calm.still(ctx)) return@LaunchedEffect
         val phase = floatArrayOf(0f); val env = floatArrayOf(0f) // the swing's place in its 5.2 s cycle, and its size, kept across stirs
+        val seen = intArrayOf(garlandStir.intValue)
         owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
-            androidx.compose.runtime.snapshotFlow { garlandStir.intValue }.collectLatest {
+            try { androidx.compose.runtime.snapshotFlow { garlandStir.intValue }.collectLatest {
+                // a return to home stirs nothing (it drew every frame of the app's closing glide)
+                if (it == seen[0]) return@collectLatest
+                seen[0] = it
                 val e0 = env[0]; var last = androidx.compose.animation.core.withInfiniteAnimationFrameMillis { it }; val t0 = last
                 while (true) {
                     val now = androidx.compose.animation.core.withInfiniteAnimationFrameMillis { it }; val t = now - t0
@@ -144,7 +148,7 @@ internal fun rememberDockGarland(): (DrawScope.() -> Unit)? {
                     sway.floatValue = kotlin.math.sin(phase[0] * 2 * Math.PI.toFloat()) * env[0]
                     if (t >= 6000) break // decoration: on the infinite-animation clock, which tests leave idle
                 }
-            }
+            } } finally { env[0] = 0f; sway.floatValue = 0f } // hidden, it comes to rest unseen: back home it hangs still
         }
     }
     val g = hung ?: return null
