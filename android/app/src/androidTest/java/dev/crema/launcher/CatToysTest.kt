@@ -109,9 +109,13 @@ class CatToysTest {
         rule.waitUntil(10000) { rule.onAllNodesWithTag("place-gift", true).fetchSemanticsNodes().isNotEmpty() }
         node("place-gift").assertContentDescriptionEquals("A gift from Pip · Rusty feather")
         tick(1000); shot("gift-on-rug")
-        rule.onNodeWithContentDescription("The cat on its rug", useUnmergedTree = true).performTouchInput { click(Offset(width * 0.38f, height * (0.78f + 0.22f * 0.16f) - 4 * width / 86f)) }
-        rule.waitUntil(15000) { rule.mainClock.advanceTimeBy(50); rule.onAllNodes(hasContentDescription("opening", substring = true), true).fetchSemanticsNodes().isNotEmpty() }
-        shot("gift-opening")
+        // the lid is open for 420 ms only: with the clock running on its own an idle wait passes it whole, so it steps here
+        rule.mainClock.autoAdvance = false
+        try {
+            rule.onNodeWithContentDescription("The cat on its rug", useUnmergedTree = true).performTouchInput { click(Offset(width * 0.38f, height * (0.78f + 0.22f * 0.16f) - 4 * width / 86f)) }
+            rule.waitUntil(15000) { rule.mainClock.advanceTimeBy(50); rule.onAllNodes(hasContentDescription("opening", substring = true), true).fetchSemanticsNodes().isNotEmpty() }
+            shot("gift-opening")
+        } finally { rule.mainClock.autoAdvance = true }
         rule.waitUntil(15000) { rule.mainClock.advanceTimeBy(50); stat("gifts") == 1L }
         rule.waitUntil(5000) { rule.mainClock.advanceTimeBy(50); rule.onAllNodesWithTag("place-gift", true).fetchSemanticsNodes().isEmpty() }
         val d = JSONObject(doc.readText()); val fields = d.getJSONObject("fields")
