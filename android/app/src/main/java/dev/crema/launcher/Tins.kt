@@ -17,7 +17,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -297,16 +296,16 @@ private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans:
         if (several) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Step("−", "One fewer", look, p, n > 1) { picked = n - 1 }
-                Text(grouped(n), color = p.ink, fontFamily = look.world.display, fontSize = 20.sp, textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.widthIn(min = 52.dp).testTag("amount-$id"))
+                Text(grouped(n), color = p.ink, fontFamily = look.world.display, fontSize = 20.sp, textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.widthIn(min = 52.dp).padding(horizontal = 8.dp).testTag("amount-$id"))
                 Step("+", "One more", look, p, n < top) { picked = n + 1 }
-                Spacer(Modifier.width(12.dp))
-                Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val quick = listOf("10" to 10L, "Open all" to have, "Buy most" to afford)
-                    quick.filterIndexed { i, q -> if (i == 0) top >= 10 else q.second > 1 }.forEach { (label, m) ->
-                        Box(Modifier.heightIn(min = 48.dp).clip(CircleShape).clickable(role = Role.Button) { picked = m }, contentAlignment = Alignment.Center) {
-                            Text(label, color = if (n == m) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 1,
-                                modifier = Modifier.clip(CircleShape).background(if (n == m) p.accent else p.sunken).padding(horizontal = 14.dp, vertical = 8.dp))
-                        }
+            }
+            // the quick picks on their own row: beside a ten-digit amount they were cut off at the card's edge
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val quick = listOf("10" to 10L, "Open all" to have, "Buy most" to afford)
+                quick.filterIndexed { i, q -> if (i == 0) top >= 10 else q.second > 1 }.forEach { (label, m) ->
+                    Box(Modifier.heightIn(min = 48.dp).clip(CircleShape).clickable(role = Role.Button) { picked = m }, contentAlignment = Alignment.Center) {
+                        Text(label, color = if (n == m) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 1,
+                            modifier = Modifier.clip(CircleShape).background(if (n == m) p.accent else p.sunken).padding(horizontal = 14.dp, vertical = 8.dp))
                     }
                 }
             }
