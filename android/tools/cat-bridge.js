@@ -411,6 +411,24 @@ function accWear(doc, kind, n, turn, device, now, day) {
     if (k[1] && (!a || a.slot !== k[0] || (c.w.accs || []).indexOf(k[1]) < 0 || S.gearColours.indexOf(k[2]) < 0)) return "null";
     return accOn(c, k[0], k[1], k[2], device, now);
 }
+// ---- the café themes, the phone's looks (ThemesTab.qml; Club.qml buyTheme). LOOKS: Themes.js's list (bundle.js) ----
+function lookView(doc, device, day) {
+    var c = tinClub(doc, device, day);
+    if (!c) return "null";
+    var mine = c.a.themes || [];
+    return JSON.stringify({ beans: Math.max(0, Math.floor(c.w.beans)), have: LOOKS.filter(function (t) { return mine.indexOf(t.id) >= 0; }).length, total: LOOKS.length,
+        looks: LOOKS.map(function (t) { return { id: t.id, name: t.name, about: t.about, price: t.price, renown: t.renown, mine: mine.indexOf(t.id) >= 0 }; }) });
+}
+// as buyTheme: paid once, never one the renown gives, and worn at once
+// shortcut: bought on both devices while they are apart, it is paid for twice, as the accessories
+function lookBuy(doc, kind, n, turn, device, now, day) {
+    var c = tinClub(doc, device, day), t = LOOKS.filter(function (x) { return x.id === kind; })[0];
+    if (!c || !t || t.renown || (c.a.themes || []).indexOf(kind) >= 0 || !(c.w.beans >= t.price)) return "null";
+    Merge.bump(c.d, "wardrobe.json:beans", device, -t.price);
+    Merge.setField(c.d, "club.json:themes", (c.a.themes || []).concat([kind]), device, now);
+    Merge.setField(c.d, "prefs.json:cafeTheme", kind, device, now);
+    return JSON.stringify({ doc: JSON.stringify(c.d) });
+}
 // the worn skin, shiny or plain
 function wearShiny(doc, kind, n, turn, device, now, day) {
     var c = tinClub(doc, device, day);

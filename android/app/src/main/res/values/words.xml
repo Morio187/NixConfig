@@ -190,4 +190,12 @@
     <string name="w_ago_days">%1$d days ago</string>
     <string name="w_sync_pair_tap_again">Tap again to pair</string>
     <string name="w_sync_pair_lost">The changes waiting on this phone will be lost</string>
+    <string name="w_club_themes_wait">The themes come here once the laptop has synced again.</string>
+    <string name="w_club_themes_count">%1$s beans · %2$d of %3$d owned</string>
+    <string name="w_club_failed">That didn\'t go through, and nothing was spent. Try again in a moment.</string>
+    <string name="w_club_wear">Wear</string>
+    <string name="w_club_wearing">Wearing</string>
+    <string name="w_club_renown">At renown %1$d</string>
+    <string name="w_club_buy">Buy · %1$s</string>
+    <string name="w_club_press_again">Press again</string>
 </resources>
