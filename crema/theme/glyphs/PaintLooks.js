@@ -7,7 +7,8 @@
 // "neon" Neon rain, "lab" Test chamber, "flux" Flux time, "scrap" Trash planet; the space family, "twinkle"
 // Hyperspace, "saber" Dark side, "stud" Space ranger, "guide" Towel day; the film family, "brush" Bathhouse,
 // "droplet" Forest spirit, "flake" Let it snow, "bauble" Balloon house; the mystery family, "bulbs" The other side,
-// "puff" Ghost tour, "slime" Who you gonna call, "pane" Police box blue.
+// "puff" Ghost tour, "slime" Who you gonna call, "pane" Police box blue; the run pair, "overworld" Mushroom kingdom,
+// "rings" Gotta go roast.
 // Their marks are the house's, unchanged (as the house family's: Glyphs.houseMark). Their props are the Props.js
 // drawings, each slot a drawing of its own, in their own colours wherever the look shows them in colour
 // (Glyphs.paintLayers: paint true); where a prop is drawn in the ink (a gauge part way full, an empty workspace, the
@@ -45,5 +46,6 @@ var sets = {
     bulbs: set(["prop_lights", "prop_walkie", "prop_bulb", "prop_waffle", "prop_d20", "prop_flashlight", "prop_cap"]),
     puff: set(["prop_candelabra", "prop_crystal", "prop_urn", "prop_wisp", "prop_candle", "prop_tombstone", "prop_bat", "prop_portrait"]),
     slime: set(["prop_trap", "prop_pke", "prop_ectojar", "prop_slime", "prop_marshmallow", "prop_siren", "prop_deskphone"]),
-    pane: set(["prop_policebox", "prop_sonic", "prop_hourglass", "prop_jellybaby", "prop_bowtie", "prop_oldkey", "prop_fobwatch"])
+    pane: set(["prop_policebox", "prop_sonic", "prop_hourglass", "prop_jellybaby", "prop_bowtie", "prop_oldkey", "prop_fobwatch"]),
+    overworld: set(["prop_qblock", "prop_shroom", "prop_pipe", "prop_coin", "prop_flower", "prop_brick", "prop_greenshell", "prop_flag"])
 };

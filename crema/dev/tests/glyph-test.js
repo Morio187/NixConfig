@@ -226,7 +226,7 @@ for (const [set, S] of Object.entries(IL.sets)) {
 }
 for (const k of G.drawnKinds) a.ok(G.has("any", "app_" + k), `app_${k} tile missing`);
 a.ok(!G.has("", "prop_donut"), "the house look draws no props");
-a.strictEqual(G.ruleOf("rings"), null, "a Props.js set is no house-family set");
+a.strictEqual(G.ruleOf("props"), null, "a Props.js set is no house-family set");
 a.strictEqual(G.shape("any", "wifi"), null, "Material names stay Material Symbols in the looks without a hand of their own");
 // the skeletons: every primitive traced in every pen; the house pen rounds, the circuit pen snaps to whole pixels
 for (const n of Object.keys(Sk.skeletons))
