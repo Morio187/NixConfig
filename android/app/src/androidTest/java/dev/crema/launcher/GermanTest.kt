@@ -34,5 +34,11 @@ class GermanTest {
         rule.onNodeWithText("Startbildschirm-Einstellungen").performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithText("App-Raster", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodesWithText("App grid", useUnmergedTree = true).assertCountEquals(0)
+        // the sync page (paired or not, its title and its lines are German)
+        rule.onNodeWithTag("settings", true).performScrollToNode(hasTestTag("sync-row"))
+        rule.onNodeWithTag("sync-row", true).performClick(); rule.waitForIdle()
+        rule.waitUntil(5000) { rule.onAllNodesWithText("Synchronisierung mit dem Laptop", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodesWithText("Sync with the laptop", useUnmergedTree = true).assertCountEquals(0)
+        rule.onNodeWithTag("sync-status", true).assert(hasAnyDescendant(hasText("Nicht gekoppelt") or hasText("Gekoppelt mit", substring = true) or hasText("Mit dem Laptop gekoppelt")))
     }
 }

@@ -590,8 +590,9 @@ class InteractionTest {
         val sync = ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE)
         fun open() {
             homeMenu("Home settings")
-            node("settings").performScrollToNode(hasText("Pair with the laptop"))
-            rule.onNodeWithText("Pair with the laptop").performClick(); rule.waitForIdle()
+            node("settings").performScrollToNode(hasTestTag("sync-row"))
+            node("sync-row").performClick(); rule.waitForIdle() // the sync page, then its pairing
+            node("sync-pair").performClick(); rule.waitForIdle()
         }
         try {
             open()
@@ -618,6 +619,47 @@ class InteractionTest {
             rule.waitUntil(3000) { Sync.paired(ctx) }
             node("pair-camera").assertDoesNotExist(); node("pair-no-camera").assertDoesNotExist()
         } finally { sync.edit().clear().commit() }
+    }
+
+    // Home settings' sync page (pairing again and unpairing each ask twice while changes wait), on a made-up pairing to a dead server (nothing leaves the emulator) and a made-up doc. Paired
+    // after home's first look found no pairing, so no pull runs and the page shows exactly what was set here
+    @Test fun syncPageSaysWhereItStandsAndUnpairsOnASecondTap() {
+        val sync = ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE)
+        val doc = java.io.File(ctx.filesDir, "sync-doc.json")
+        val was = doc.takeIf { it.exists() }?.readText()
+        try {
+            assertTrue(Sync.pair(ctx, """{"u":"https://crema-sync.invalid","s":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="}"""))
+            doc.writeText("""{"fields":{"prefs.json:cafeTheme":{"v":"reef","t":5,"d":"test-laptop"},"club.json:catName":{"v":"Mo","t":9,"d":"phone-other"}},"counters":{}}""")
+            sync.edit().putLong("synced", System.currentTimeMillis() - 2 * 60_000).putBoolean("failed", false).putBoolean("dirty", true).commit()
+            homeMenu("Home settings")
+            node("settings").performScrollToNode(hasTestTag("sync-row"))
+            rule.waitUntil(3000) { rule.onAllNodesWithText("Paired with test-laptop").fetchSemanticsNodes().isNotEmpty() } // the laptop's name, from the doc
+            node("sync-row").performClick(); rule.waitForIdle()
+            node("sync-status").assert(hasAnyDescendant(hasText("Paired with test-laptop"))).assert(hasAnyDescendant(hasText("Synced 2 min ago")))
+            node("sync-pending").assert(hasAnyDescendant(hasText("Changes waiting to sync")))
+            shot("sync-page")
+            // with changes waiting, pairing again asks twice: it starts from the laptop's copy, and they would be lost
+            node("settings").performScrollToNode(hasTestTag("sync-pair"))
+            node("sync-pair").performClick(); rule.waitForIdle()
+            node("pair-paste").assertDoesNotExist()
+            node("sync-pair").assert(hasAnyDescendant(hasText("Tap again to pair")))
+            node("sync-pair").performClick(); rule.waitForIdle()
+            node("pair-paste").assertExists()
+            UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); rule.waitForIdle()
+            node("pair-paste").assertDoesNotExist()
+            assertTrue("opening the sheet pairs nothing", Sync.paired(ctx))
+            homeMenu("Home settings")
+            node("settings").performScrollToNode(hasTestTag("sync-row"))
+            node("sync-row").performClick(); rule.waitForIdle()
+            node("settings").performScrollToNode(hasTestTag("sync-unpair"))
+            node("sync-unpair").performClick(); rule.waitForIdle()
+            assertTrue("one tap only asks", Sync.paired(ctx))
+            node("sync-unpair").assert(hasAnyDescendant(hasText("Tap again to unpair", substring = true)))
+            node("sync-unpair").performClick(); rule.waitForIdle()
+            assertFalse(Sync.paired(ctx))
+            node("sync-status").assert(hasAnyDescendant(hasText("Not paired")))
+            assertTrue("the phone's copy stays", doc.exists())
+        } finally { sync.edit().clear().commit(); if (was != null) doc.writeText(was) else doc.delete() }
     }
 
     @Test fun clubShowsTheLaptopsAndWearsASkin() {

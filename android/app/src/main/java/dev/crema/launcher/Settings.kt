@@ -268,7 +268,7 @@ object Grid {
 @Composable
 fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key: (LauncherActivityInfo) -> String,
                  columns: Int, onColumns: (Int) -> Unit, hidden: Set<String>, onHidden: (Set<String>) -> Unit,
-                 onRotate: () -> Unit, onPair: () -> Unit, pages: List<List<String>>, onPages: (List<List<String>>) -> Unit, onClean: () -> Unit = {}) {
+                 onRotate: () -> Unit, onPair: () -> Unit, pages: List<List<String>>, onPages: (List<List<String>>) -> Unit, onClean: () -> Unit = {}, syncFirst: Boolean = false) {
     val ctx = LocalContext.current
     val p = look.palette(dark)
     val feel = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -278,11 +278,12 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
     var pagesList by remember { mutableStateOf(false) }
     var screenTimePage by remember { mutableStateOf(false) }
     var uninstallPage by remember { mutableStateOf(false) }
+    var syncPage by remember { mutableStateOf(syncFirst) } // search's "sync" opens settings here
     // Back from a page goes to Home settings, not out of them (home's own handler closes settings)
-    androidx.activity.compose.BackHandler(hiddenList || pagesList || screenTimePage || uninstallPage) { hiddenList = false; pagesList = false; screenTimePage = false; uninstallPage = false }
+    androidx.activity.compose.BackHandler(hiddenList || pagesList || screenTimePage || uninstallPage || syncPage) { hiddenList = false; pagesList = false; screenTimePage = false; uninstallPage = false; syncPage = false }
     // each page opens at its top; the main list keeps its place for the way back
     val mainList = androidx.compose.foundation.lazy.rememberLazyListState()
-    val pageList = remember(hiddenList, pagesList, screenTimePage, uninstallPage) { androidx.compose.foundation.lazy.LazyListState() }
+    val pageList = remember(hiddenList, pagesList, screenTimePage, uninstallPage, syncPage) { androidx.compose.foundation.lazy.LazyListState() }
     // the week's screen time, read off the main thread as settings open, as the page does, and back from the system's
     // usage access screen; null until read
     var resumed by remember { mutableStateOf(0) }
@@ -366,8 +367,27 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
     val nightPage = remember { android.content.Intent(android.provider.Settings.ACTION_NIGHT_DISPLAY_SETTINGS).takeIf { it.resolveActivity(ctx.packageManager) != null } }
     // which page shows, read here once: read in the list's items, a flip would reach them before the list gets its state and
     // measure the main list against a short page, losing the user's place
-    val showHidden = hiddenList; val showPages = pagesList; val showScreenTime = screenTimePage; val showUninstall = uninstallPage
-    LazyColumn(state = if (showHidden || showPages || showScreenTime || showUninstall) pageList else mainList, modifier = Modifier.fillMaxSize().testTag("settings").background(p.surface).safeDrawingPadding().padding(16.dp)) {
+    val showHidden = hiddenList; val showPages = pagesList; val showScreenTime = screenTimePage; val showUninstall = uninstallPage; val showSync = syncPage
+    // the sync's state, read again whenever a sync is tried, the pairing changes or the doc is saved, and each half minute for "2 min ago"
+    val now by androidx.compose.runtime.produceState(System.currentTimeMillis()) { while (true) { kotlinx.coroutines.delay(30_000); value = System.currentTimeMillis() } }
+    val syncTurn = Sync.state.intValue + Sync.saved.intValue
+    val paired = remember(syncTurn) { Sync.paired(ctx) }
+    val synced = remember(syncTurn) { Sync.synced(ctx) }
+    val failed = remember(syncTurn) { Sync.failed(ctx) }
+    val dirty = remember(syncTurn) { Sync.waiting(ctx) }
+    val laptop by androidx.compose.runtime.produceState<String?>(null, syncTurn) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            Sync.laptop(Sync.doc(ctx), ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).getString("device", null)) }
+    }
+    // unpairing asks twice: the first tap arms it for three seconds (CleanUp's, the laptop's Grounds page)
+    var unpairArmed by remember { mutableStateOf(false) }
+    val say = { en: String -> Words.of(ctx, en) } // the sync's lines, built from parts, in the phone's language
+    androidx.compose.runtime.LaunchedEffect(unpairArmed) { if (unpairArmed) { kotlinx.coroutines.delay(3000); unpairArmed = false } }
+    // pairing deletes the phone's copy (Sync.pair): with changes waiting, it asks twice too, as unpairing does
+    var pairArmed by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(pairArmed) { if (pairArmed) { kotlinx.coroutines.delay(3000); pairArmed = false } }
+    val pair: () -> Unit = { if (!dirty || pairArmed) { pairArmed = false; onPair() } else pairArmed = true }
+    LazyColumn(state = if (showHidden || showPages || showScreenTime || showUninstall || showSync) pageList else mainList, modifier = Modifier.fillMaxSize().testTag("settings").background(p.surface).safeDrawingPadding().padding(16.dp)) {
         if (showHidden) {
             val apps = all.filter { it.componentName.packageName != ctx.packageName } // crema can't hide itself
             item { row("‹  Home settings", onClick = { hiddenList = false }) }
@@ -456,6 +476,33 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                 row(name, ScreenTime.span(ms), tag = "screen-time-$pkg", i = i, n = apps.size)
             }
             if (apps.isEmpty()) item { row("Nothing yet today", i = 0, n = 1) }
+            return@LazyColumn
+        }
+        if (showSync) {
+            val note = @Composable { t: String -> Text(Words.of(t), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 12.dp)) }
+            item { row("‹  Home settings", onClick = { syncPage = false }) }
+            item { Spacer(Modifier.height(16.dp)); title("Sync with the laptop")
+                Text(Words.of("The look, the cat and the café, kept in step through crema's server, sealed so that only your devices can read them."), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 16.dp)) }
+            if (paired) {
+                item { row(Sync.headline(true, laptop, say), Sync.lastLine(synced, failed, now, say), tag = "sync-status", i = 0, n = 2) }
+                item { row(Sync.pending(dirty, synced, say), if (dirty) "Made on this phone and kept here; they go at the next sync" else null, tag = "sync-pending", i = 1, n = 2) }
+                item { header("This phone") }
+                item { row(if (pairArmed) "Tap again to pair" else "Pair again or with a new laptop", if (pairArmed) "The changes waiting on this phone will be lost" else "Scan the laptop's code; the phone then takes the laptop's copy", tag = "sync-pair", nav = true, onClick = pair) }
+                item {
+                    Box(Modifier.fillMaxWidth().padding(top = 12.dp).testTag("sync-unpair").heightIn(min = 52.dp).clip(shape).background(if (unpairArmed) p["cherry"] else p.sunken)
+                        .clickable(role = androidx.compose.ui.semantics.Role.Button) {
+                            if (unpairArmed) { unpairArmed = false; Sync.unpair(ctx); Haptics.play(feel, androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm, "unpaired") } else unpairArmed = true
+                        }.padding(horizontal = 16.dp, vertical = 12.dp), contentAlignment = Alignment.CenterStart) {
+                        Text(Words.of(if (!unpairArmed) "Unpair this phone" else if (dirty) "Tap again to unpair; the changes waiting stay on this phone only" else "Tap again to unpair"),
+                            color = if (unpairArmed) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
+                    }
+                }
+                item { note("Unpairing forgets the laptop on this phone only: the look, the cat and the café stay here as they are. Nothing is sent, and nothing changes on the laptop or the server. Pairing again later starts from the laptop's copy: changes that never reached it stay behind.") }
+            } else {
+                item { row("Not paired", "The look, the cat and the café stay on this phone", tag = "sync-status", i = 0, n = 1) }
+                item { Spacer(Modifier.height(12.dp)); row(if (pairArmed) "Tap again to pair" else "Pair with the laptop", if (pairArmed) "The changes waiting on this phone will be lost" else "Scan the code crema's pairing shows on the laptop", tag = "sync-pair", nav = true, onClick = pair) }
+                item { note("Pairing starts from the laptop's copy: its look, its cat and its café replace this phone's.") }
+            }
             return@LazyColumn
         }
         if (showPages) {
@@ -673,7 +720,8 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                 onClick = { tryOpen(ctx, "Night light isn't available") { ctx.startActivity(nightPage) } }) }
         }
         item { header("Laptop") }
-        item { row(if (Sync.paired(ctx)) "Paired with the laptop" else "Pair with the laptop", "The look, the cat and the café, kept in step", nav = true, onClick = onPair) }
+        item { if (paired) row(Sync.headline(true, laptop, say), Sync.lastLine(synced, failed, now, say), tag = "sync-row", nav = true, onClick = { syncPage = true })
+            else row("Pair with the laptop", "The look, the cat and the café, kept in step", tag = "sync-row", nav = true, onClick = { syncPage = true }) }
     }
 }
 

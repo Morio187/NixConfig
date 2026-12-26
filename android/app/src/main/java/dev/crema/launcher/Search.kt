@@ -71,6 +71,8 @@ object Search {
     )
     internal val cleanWords = listOf("clean up", "cleanup", "sort downloads", "sort files", "storage", "free space",
         "aufräumen", "speicher", "downloads sortieren", "dateien sortieren", "speicherplatz")
+    internal val syncWords = listOf("sync", "pairing", "pair with the laptop", "unpair", "laptop",
+        "synchronisierung", "synchronisieren", "koppeln", "kopplung", "entkoppeln")
     fun settings(q: String): List<Pair<String, String>> {
         val s = q.trim().lowercase()
         if (s.length < 2) return emptyList()
@@ -218,7 +220,7 @@ object Search {
 // the sections under the apps in the drawer while a query is typed, full width, in the look's surfaces
 fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<String, android.net.Uri, String?>>, look: Look, p: Palette,
                                 radius: androidx.compose.ui.unit.Dp, club: (() -> Unit)?, place: (() -> Unit)?, wall: (() -> Unit)?, clean: (() -> Unit)?, store: String?,
-                                shortcuts: List<android.content.pm.ShortcutInfo>, appName: (android.content.pm.ShortcutInfo) -> String?, events: List<Triple<String, String, Intent>>, askContacts: () -> Unit) {
+                                shortcuts: List<android.content.pm.ShortcutInfo>, appName: (android.content.pm.ShortcutInfo) -> String?, events: List<Triple<String, String, Intent>>, sync: (() -> Unit)? = null, askContacts: () -> Unit) {
     if (q.isBlank()) return
     val shape = RoundedCornerShape(radius)
     // a group is one rounded container, its rows split by hairlines, as in Home settings; one grid item, so the
@@ -266,6 +268,10 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<Str
     if (clean != null && t.length >= 3 && Search.cleanWords.any { it.startsWith(t) || t.startsWith(it) })
         group("crema", listOf(Hit("search-clean", Words.of(ctx, "Clean up"), Words.of(ctx, "Sort files, find unused folders, empty the trash"), {
             androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, act = clean)))
+    // the sync with the laptop (Home settings' page), in English and German
+    if (sync != null && t.length >= 3 && Search.syncWords.any { it.startsWith(t) || t.startsWith(it) })
+        group("crema", listOf(Hit("search-sync", Words.of(ctx, "Sync with the laptop"), Sync.headline(Sync.paired(ctx), null) { Words.of(ctx, it) }, {
+            androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, act = sync)))
     // the slips on the spike, as the laptop's "@" searches them; a tap opens one, or copies the words of one that opens nothing
     if (Tickets.allowed(ctx)) Tickets.found(Tickets.slips.value, q, { "${it.app} ${it.title} ${it.text}" }, { it.time }).take(if (t.startsWith("@")) 20 else 4).let { slips ->
         if (slips.isNotEmpty()) group("Notifications", slips.mapIndexed { i, s ->
