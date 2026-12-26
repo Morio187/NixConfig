@@ -457,11 +457,14 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                     }
                 }
                 drawLeg(fr, 3, lower = true)
-                // the tail where it lies round the front, or (curled) all of it, curled over the back
+                // the tail where it lies round the front
                 val low = if (c.plan.carry == "plume" || c.plan.carry == "flat" || c.plan.carry == "serpent" || c.plan.flipper != 0.0 || c.plan.fin != 0.0) 0f else ((1 - max(r["tailUp"].toDouble(), c.sh)) * (1 - sit) + (if (CatGeometry.wraps(c.plan)) sit else 0.0)).toFloat() // a hung tail sitting, round the feet
-                val curled = c.plan.carry == "sickle" && maxOf(r["tailUp"].toDouble(), c.sh, sit) > 0.5 // a husky's tail curled over its back lies on the near flank, all of it
-                if (tailKind(tail) == "cat" && (low > 0.01f || curled))
-                    drawTail(fr, CatGeometry.tailP(c, "cat", r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble()), tail, if (curled) ga else ga * low, front = true, whole = curled)
+                if (tailKind(tail) == "cat" && low > 0.01f)
+                    drawTail(fr, CatGeometry.tailP(c, "cat", r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble()), tail, ga * low, front = true)
+                // a husky's, all of it, curled over its back, fading in over the one behind as it curls
+                val curl = CatGeometry.curlW(c.plan, r["tailUp"].toDouble(), c.sh, sit).toFloat()
+                if (tailKind(tail) == "cat" && curl > 0.01f)
+                    drawTail(fr, CatGeometry.tailP(c, "cat", r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble()), tail, ga * curl, front = true, whole = true)
                 drawLeg(fr, 2, lower = true, o = (1 - r["pawO"]) * max(r["feetO"], max(c.sf, sit).toFloat()))
                 drawHead(fr, yaw, turn)
                 // scratching, the near hind foot comes up behind the ear; and the raised front paw, which swipes, licks, washes

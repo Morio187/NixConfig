@@ -1468,6 +1468,14 @@ tailA.wrap = [96, 150, 178, 188, 214];
 // serpent: a wyrm's, out behind it along the floor in a hump, the end turned up, however it stands or lies
 tailA.serpent = [-8, -38, 22, 46, 6];
 const wraps = P => (P.tail.carry === "hook" || P.tail.carry === "down") && P.legs.foot !== "hoof" && !P.tail.brush; // a brush lies out behind, round the haunch
+// how far a husky's tail (carry sickle) is curled over its back, and so drawn whole in front of its flank (CafeCat):
+// 0 lying with it down, 1 up, standing or sitting, eased in between so the copy in front fades in, never pops
+function curlW(P, tailUp, sh, sit) {
+    if (planOf(P).tail.carry !== "sickle")
+        return 0;
+    const x = unit((Math.max(tailUp, sh, sit) - 0.35) / 0.3);
+    return x * x * (3 - 2 * x);
+}
 const bone = { cat: 2.2, bob: 0.95, curl: 1.7 };
 // room (on the bar, a plan's tail): the x it may not reach past (the clock); a tail that would is folded, as little as
 // it takes: down and forward along the floor standing, up behind the back sitting

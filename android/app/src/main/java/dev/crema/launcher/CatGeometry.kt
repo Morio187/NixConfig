@@ -602,6 +602,13 @@ object CatGeometry {
         // train: a firebird's long tail feathers, trailing back and a little down; swim: a fish's, straight back off its body (both so however it lies or sits)
         "train" to doubleArrayOf(6.0, 12.0, 20.0, 30.0, 42.0), "swim" to doubleArrayOf(0.0, 0.0, 2.0, 4.0, 4.0))
     fun wraps(p: Plan) = (p.carry == "hook" || p.carry == "down") && p.foot != "hoof" && p.brush == 0.0 // a brush lies out behind, round the haunch
+    // how far a husky's tail (carry sickle) is curled over its back, and so drawn whole in front of its flank (CatView):
+    // 0 lying with it down, 1 up, standing or sitting, eased in between so the copy in front fades in, never pops
+    fun curlW(p: Plan, tailUp: Double, sh: Double, sit: Double): Double {
+        if (p.carry != "sickle") return 0.0
+        val x = unit((maxOf(tailUp, sh, sit) - 0.35) / 0.3)
+        return x * x * (3 - 2 * x)
+    }
     private val bone = mapOf("cat" to 2.2, "bob" to 0.95, "curl" to 1.7)
 
     fun tailP(c: Trunk, kind: String, up: Double, swing: Double, flick: Double): List<DoubleArray> = per(c, listOf("tail", kind, up, swing, flick)) { tailOf(c, kind, up, swing, flick) }
