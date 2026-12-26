@@ -44,6 +44,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -114,11 +117,20 @@ fun ClubSheet(look: Look, p: Palette, view: ClubView, wearLook: (String) -> Unit
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp)) {
         Text("Café club", color = p.ink, fontFamily = look.world.display, fontSize = 28.sp, modifier = Modifier.padding(start = 6.dp, top = 16.dp, bottom = 12.dp))
         // the tabs, as the drawer's: one pill, the picked one filled
-        Row(Modifier.fillMaxWidth().clip(CircleShape).background(p.sunken).horizontalScroll(rememberScrollState()).padding(4.dp)) {
+        // ten tabs do not fit one line at a readable size: the row scrolls, and fades out at an end where more tabs are
+        val tabs = rememberScrollState(); val fade = 40.dp
+        Row(Modifier.fillMaxWidth().clip(CircleShape).background(p.sunken).drawWithContent {
+            drawContent()
+            if (tabs.canScrollForward) drawRect(Brush.horizontalGradient(listOf(p.sunken.copy(alpha = 0f), p.sunken), size.width - fade.toPx(), size.width))
+            if (tabs.canScrollBackward) drawRect(Brush.horizontalGradient(listOf(p.sunken, p.sunken.copy(alpha = 0f)), 0f, fade.toPx()))
+        }.horizontalScroll(tabs).padding(4.dp)) {
             listOf("Profile", "Collection", "Achievements", "Tins", "Gear", "Quests", "Sets", "Post", "Back room", "Themes").forEachIndexed { i, t ->
                 val sight = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
-                LaunchedEffect(tab) { if (i == tab) sight.bringIntoView() } // a half-hidden tab slides in once picked
-                Box(Modifier.bringIntoViewRequester(sight).clip(CircleShape).background(if (i == tab) p.accent else Color.Transparent)
+                var box by remember { mutableStateOf(androidx.compose.ui.geometry.Size.Zero) }
+                val fadePx = with(androidx.compose.ui.platform.LocalDensity.current) { fade.toPx() }
+                // a half-hidden tab slides in once picked, clear of the fade
+                LaunchedEffect(tab) { if (i == tab) sight.bringIntoView(androidx.compose.ui.geometry.Rect(-fadePx, 0f, box.width + fadePx, box.height)) }
+                Box(Modifier.bringIntoViewRequester(sight).onSizeChanged { box = androidx.compose.ui.geometry.Size(it.width.toFloat(), it.height.toFloat()) }.clip(CircleShape).background(if (i == tab) p.accent else Color.Transparent)
                     .clickable { if (tab != i) { Haptics.play(feel, HapticFeedbackType.SegmentTick, "tab"); tab = i } }
                     .padding(horizontal = 14.dp, vertical = 9.dp).testTag("club-tab-$i"), contentAlignment = Alignment.Center) {
                     Text(t, color = if (i == tab) p.accentInk else p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, maxLines = 1, softWrap = false)
