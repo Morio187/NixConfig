@@ -26,7 +26,8 @@
 // the painted families (PaintLooks.js: the island looks, Island life, Island park, Reef, Wayfinder, and the tech looks,
 // Neon rain, Test chamber, Flux time, Trash planet, and the space looks, Hyperspace, Dark side, Space ranger, Towel
 // day, and the film looks, Bathhouse, Forest spirit, Let it snow, Balloon house, and the mystery looks, The other side,
-// Ghost tour, Who you gonna call, Police box blue) the house's marks and their Props.js props.
+// Ghost tour, Who you gonna call, Police box blue, and the run pair, Mushroom kingdom, Gotta go roast) the house's marks
+// and their Props.js props.
 
 // the drawing box is 10 cells: PixelGlyph's cell is a tenth of the icon's size
 var box = 10;
@@ -177,6 +178,20 @@ function span(set, name, size) {
     var ys = [];
     points(holds(set, name, size)).forEach(function (sp) { sp.forEach(function (p) { ys.push(p[1]); }); });
     return ys.length ? { top: Math.max(0, Math.min.apply(null, ys)), bottom: Math.min(24, Math.max.apply(null, ys)) } : { top: 0, bottom: 24 };
+}
+// the lowest point of a path on the 24 grid (-1 for none)
+function lowest(d) {
+    var b = -1;
+    points(d).forEach(function (sp) { sp.forEach(function (p) { b = Math.max(b, p[1]); }); });
+    return b;
+}
+// a gauge at a level: cut, its fill line on the 24 grid, and gilt, whether its glint is lit in the fill colour (only
+// where the glint reaches below the fill line: at a very low level the software renderer let the glint through the
+// clip, so the goblet's showed in the accent at 5 % and grey at 15 %)
+function lit(set, name, size, level) {
+    var sp = span(set, name, size), cut = sp.bottom - (sp.bottom - sp.top) * Math.max(0, Math.min(1, level));
+    var d = own(set) ? at(set, name, size) : null;
+    return { cut: cut, gilt: !!(d && d.gilt) && lowest(d.gilt) > cut };
 }
 
 // Which hand-drawn app tile an icon name gets (AppIcon), or "" for none. First match wins.

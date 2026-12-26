@@ -149,11 +149,11 @@ anything that is not one of the world's own drawings).
 |---|---|---|---|---|---|---|---|
 | fallingblocks | prop_tpiece | prop_lpiece | prop_ipiece | prop_spiece | prop_opiece | prop_tpiece prop_lpiece prop_ipiece | prop_line |
 | greenrain | prop_pill | prop_phone | prop_pod | prop_handset | prop_key | prop_pill | prop_bit |
-| mushroomkingdom | prop_qblock | prop_shroom | prop_pipe | prop_shroom | prop_qblock | prop_coin | prop_coin |
+| mushroomkingdom | prop_qblock | prop_shroom | prop_pipe | prop_greenshell | prop_flag | prop_brick | prop_coin |
 | blocks | prop_grass | prop_pickaxe | prop_bucket | prop_sword | prop_torch | prop_turf | prop_emerald |
 | pocket | prop_ball | prop_rod | prop_potion | prop_badge | prop_bag | prop_egg | prop_coin |
 | powerpellet | prop_cherry | prop_key | prop_pearl | prop_strawberry | prop_apple | prop_pellet | prop_pellet |
-| blueblur | prop_ring | prop_shoe | prop_gem | prop_shoe | prop_emerald | prop_ring | prop_ring |
+| blueblur | prop_loop | prop_shoe | prop_airbubble | prop_itembox | prop_emerald | prop_sunflower | prop_ring |
 | lightcycle | prop_disc | prop_cycle | prop_cell | prop_joystick | prop_recognizer | prop_chevron | prop_bit |
 | neonrain | prop_origami | prop_umbrella | prop_sake | prop_takeout | prop_lantern | prop_drop | prop_coin |
 | testchamber | prop_portal | prop_portalgun | prop_beaker | prop_radio | prop_cake | prop_button | prop_ccube |
@@ -163,7 +163,7 @@ anything that is not one of the world's own drawings).
 | darkside | prop_station | prop_tie | prop_redsaber | prop_comet | prop_moon | prop_redcrystal | prop_coin |
 | frontier | prop_console | prop_slate | prop_cell | prop_panel | prop_locker | prop_light | prop_chit |
 | towelday | prop_towel | prop_fish | prop_teacup | prop_tablet | prop_bag | prop_petunia | prop_coin |
-| policebox | prop_policebox | prop_sonic | prop_hourglass | prop_scarf | prop_fobwatch | prop_bowtie | prop_jellybaby |
+| policebox | prop_policebox | prop_sonic | prop_hourglass | prop_oldkey | prop_fobwatch | prop_bowtie | prop_jellybaby |
 | upsidedown | prop_lights | prop_walkie | prop_bulb | prop_flashlight | prop_cap | prop_d20 | prop_waffle |
 | woe | prop_cello | prop_typewriter | prop_candle | prop_letter | prop_candelabra | prop_quill | prop_coin |
 | ghosttour | prop_candelabra | prop_crystal | prop_urn | prop_bat | prop_portrait | prop_tombstone | prop_wisp |
@@ -188,7 +188,7 @@ anything that is not one of the world's own drawings).
 | papercompany | prop_stapler | prop_clip | prop_officemug | prop_phone | prop_cabinet | prop_paper | prop_beet |
 | dreamhouse | prop_heel | prop_car | prop_perfume | prop_lipstick | prop_purse | prop_bow | prop_heart |
 | pride | prop_baobab | prop_tree | prop_waterpot | prop_drum | prop_tuft | prop_sunrise | prop_paw |
-| spaceranger | prop_rocket | prop_laser | prop_fueltank | prop_raygun | prop_ufo | prop_star5 | prop_battery |
+| spaceranger | prop_rocket | prop_laser | prop_fueltank | prop_helmet | prop_ufo | prop_star5 | prop_battery |
 | balloonhouse | prop_balloonhouse | prop_cane | prop_balloon | prop_scrapbook | prop_mailbox | prop_cloud | prop_badge |
 | littlechef | prop_toque | prop_knife | prop_pot | prop_ladle | prop_mill | prop_cheese | prop_wheel |
 
