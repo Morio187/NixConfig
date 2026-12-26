@@ -180,7 +180,7 @@ const coffee = fs.readFileSync(path.join(crema, "components/CoffeeIcon.qml"), "u
 const pathOf = n => { const m = new RegExp(n + ": \\{\\s*body: \"([^\"]+)\",\\s*line: \"([^\"]+)\"").exec(coffee); return { body: m[1], line: m[2] }; };
 const blocks = fs.readFileSync(path.join(crema, "modules/bar/BlockPiece.qml"), "utf8");
 const cells = JSON.parse(/readonly property var cells: (\[[\s\S]*?\])\[kind % 7\]/.exec(blocks)[1].replace(/\s+/g, ""));
-const G = new Function("var P = (function () {" + strip("theme/glyphs/Props.js") + "; return { drawings: drawings }; })(); var HouseLooks = { sets: {} }, PixelLooks = (function () { var Pixel = (function () {" + strip("theme/glyphs/Pixel.js") + "; return { rule, drawings, bits, runs }; })();" + strip("theme/glyphs/PixelLooks.js") + "; return { sets: sets }; })();" /* paintLayers looks at no set of its own */ + strip("theme/glyphs/Glyphs.js") + "; return { paintLayers, layer, has };")();
+const G = new Function("var P = (function () {" + strip("theme/glyphs/Props.js") + "; return { drawings: drawings }; })(); var HouseLooks = { sets: {} }, NibLooks = (function () { var Nib = { rule: {}, drawings: {} };" + strip("theme/glyphs/NibLooks.js") + "; return { sets: sets }; })(), PixelLooks = (function () { var Pixel = (function () {" + strip("theme/glyphs/Pixel.js") + "; return { rule, drawings, bits, runs }; })();" + strip("theme/glyphs/PixelLooks.js") + "; return { sets: sets }; })();" /* paintLayers looks at no set of its own */ + strip("theme/glyphs/Glyphs.js") + "; return { paintLayers, layer, has };")();
 const T2 = new Function(strip("theme/Themes.js") + "; return { props, worldOf };")();
 const pens = require("./pens.js"); // every look's own icon pen for Pens.kt: assets/pens.json
 const painted = (name, set) => G.paintLayers(name, set).map(l => { const g = G.layer(l.name); return { d: g.body, color: l.color, stroke: !!g.stroke, edge: !!l.edge }; });
@@ -191,7 +191,7 @@ for (const l of looks) {
     // a look with a pen of its own draws its props in that pen (pens.json's props, by name: Pages.kt), never in Props.js's
     // painted colours, but for the pixel family's sprites in their colours (Glyphs.paintLayers by the look's set)
     const own = !!w.props && (w.glyphs in pens.sets || w.glyphs in pens.props);
-    const paintOf = n => !own ? painted(n) : pens.pixel.includes(w.glyphs) ? painted(n, w.glyphs) : [];
+    const paintOf = n => !own ? painted(n) : pens.painted.includes(w.glyphs) ? painted(n, w.glyphs) : [];
     l.world.pips = l.world.pip === "prop" ? pr.pip.map(paintOf) : [];
     // page 1 is the counter's place on the bar, left of the workspaces: its cup, or the world's own counter prop
     l.world.counter = pr ? paintOf(pr.counter ?? pr.emblem) : [];

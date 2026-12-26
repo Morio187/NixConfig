@@ -7,6 +7,7 @@
 .import "House.js" as House
 .import "HouseLooks.js" as HouseLooks
 .import "PixelLooks.js" as PixelLooks
+.import "NibLooks.js" as NibLooks
 .import "Skeleton.js" as Sk
 
 // A theme world's own drawings (theme/glyphs/Props.js): its props (a donut, a pickaxe, a police box…) and the
@@ -19,7 +20,8 @@
 // that draws it (rule.engine: "nib" or "circuit", WorldGlyph) and the pen's switches. A Material name such a set doesn't
 // draw itself it draws from the shared skeletons (Skeleton.js) in its own pen. The house family (HouseLooks.js, engine
 // "house", HouseGlyph) draws its own props, and the house's own marks for every Material name the house draws. The pixel
-// family (PixelLooks.js: Falling blocks, Blocks, Power pellet, Green rain) draws Pocket's marks and its own sprites.
+// family (PixelLooks.js: Falling blocks, Blocks, Power pellet, Green rain) draws Pocket's marks and its own sprites; the
+// nib family (NibLooks.js: Potions) Great hall's marks and its Props.js props, inked by the nib.
 
 // the drawing box is 10 cells: PixelGlyph's cell is a tenth of the icon's size
 var box = 10;
@@ -27,7 +29,8 @@ var box = 10;
 // Props.js and this file still runs)
 function own(set) {
     return set === "nib" ? Nib : set === "circuit" ? Circuit : set === "handheld" ? Pixel : set === "console" ? Console
-        : HouseLooks.sets.hasOwnProperty(set) ? HouseLooks.sets[set] : PixelLooks.sets.hasOwnProperty(set) ? PixelLooks.sets[set] : null;
+        : HouseLooks.sets.hasOwnProperty(set) ? HouseLooks.sets[set] : PixelLooks.sets.hasOwnProperty(set) ? PixelLooks.sets[set]
+        : NibLooks.sets.hasOwnProperty(set) ? NibLooks.sets[set] : null;
 }
 // a house-family look's mark: the house's own, unchanged (as MIcon draws the house's: its swap, House.js, then the
 // skeletons it names in its pen), or null where the house keeps the Material Symbol
@@ -74,6 +77,8 @@ function paintLayers(name, set, size) {
         var d = o.drawings[name];
         if (!d || !d.paint)
             return [];
+        if (d.paint === true) // the nib family: the prop's own Props.js colours
+            return paintLayers(name);
         var small = size <= o.rule.smallAt && d.s, key = set + "/" + name + (small ? "/s" : "");
         if (!(key in painted))
             painted[key] = (small ? d.s : d).paint.map(function (l, i) {
