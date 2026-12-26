@@ -564,6 +564,32 @@ function placeCount(doc, add, once, device, day) {
     Merge.bumpMap(c.d, "club.json:stats", device, st);
     return JSON.stringify({ doc: JSON.stringify(c.d) });
 }
+// the dock cat's: as placeCount, and each of add.pets is Club.pet's cheer(4) then catGain(2), as the bar's cat's pets are
+function dockCount(doc, add, once, device, now, day) {
+    var r = placeCount(doc, add, once, device, day), pets = JSON.parse(add).pets || 0;
+    if (r === "null" || !pets) return r;
+    var c = tinClub(JSON.parse(r).doc, device, day);
+    if (c.d.fields["club.json:catXp"] && !c.d.counters["club.json:catXp"]) return r; // the cat's XP still a plain field (sync v1)
+    var st = {};
+    for (var i = 0; i < pets; i++) cheerGain(c, 4, 2, st, device, now);
+    Merge.bumpMap(c.d, "club.json:stats", device, st);
+    return JSON.stringify({ doc: JSON.stringify(c.d) });
+}
+// Club.qml cheer(n) then catGain(g) on a tinClub: mood a field, the cat's XP a counter both sides' gains add up in, the
+// stats it counts into st (the caller bumps them), and a café tin for every 5th cat level reached
+function cheerGain(c, n, g, st, device, now) {
+    var a = c.a, mood = Math.max(0, Math.min(100, (a.mood || 0) + n)), xp = Math.round(g * (mood >= 65 ? 1.5 : 1));
+    a.mood = mood;
+    Merge.setField(c.d, "club.json:mood", mood, device, now);
+    if (mood >= 88 && !(c.stats.joy >= 1)) st.joy = 1;
+    if (mood < 20 && !(c.stats.grumpy >= 1)) st.grumpy = 1;
+    Merge.bump(c.d, "club.json:catXp", device, xp);
+    st.catXpGained = (st.catXpGained || 0) + xp;
+    var tins = 0;
+    for (var L = C.levelOf(a.catXp || 0, C.catNeed) + 1, to = C.levelOf((a.catXp || 0) + xp, C.catNeed); L <= to; L++) if (L % 5 === 0) tins++;
+    a.catXp = (a.catXp || 0) + xp;
+    if (tins) giveTins(c, "main", tins, device);
+}
 // ---- the cat's gift on its rug (CatPlace.qml's Gift; Club.qml takeGift, cheer and catGain). The phone only shows and
 // takes the one the laptop left: valid on its day, while the cat's XP is a counter that both sides' gains add up in ----
 function giftOf(doc, device, day) {
@@ -589,15 +615,7 @@ function placeGiftTake(doc, device, now, day) {
     gifts[g.id] = (gifts[g.id] || 0) + 1;
     Merge.setField(c.d, "club.json:gifts", gifts, device, now);
     Merge.setField(c.d, "club.json:gift", "", device, now);
-    var mood = Math.max(0, Math.min(100, (a.mood || 0) + 3)), xp = Math.round(3 * (mood >= 65 ? 1.5 : 1)); // cheer(3), then catGain(3)
-    Merge.setField(c.d, "club.json:mood", mood, device, now);
-    if (mood >= 88 && !(c.stats.joy >= 1)) st.joy = 1;
-    if (mood < 20 && !(c.stats.grumpy >= 1)) st.grumpy = 1;
-    Merge.bump(c.d, "club.json:catXp", device, xp);
-    st.catXpGained = xp;
+    cheerGain(c, 3, 3, st, device, now);
     Merge.bumpMap(c.d, "club.json:stats", device, st);
-    var tins = 0;
-    for (var L = C.levelOf(a.catXp || 0, C.catNeed) + 1, to = C.levelOf((a.catXp || 0) + xp, C.catNeed); L <= to; L++) if (L % 5 === 0) tins++;
-    if (tins) giveTins(c, "main", tins, device);
     return JSON.stringify({ doc: JSON.stringify(c.d) });
 }

@@ -125,7 +125,8 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
     val props = remember { androidx.compose.runtime.mutableStateMapOf<String, JSONArray>() }
     val owner = LocalLifecycleOwner.current
     // what it does that the bar's own cat counts for the club too (CafeCat.qml with club on: Club.pet's pets and pet3, the
-    // full-moon zoomies), written in one go (cat-bridge.js placeCount) as home pauses or once a minute; the screensaver's
+    // full-moon zoomies; each pet also cheers it and teaches it, Club.pet's cheer(4) and catGain(2)), written in one go
+    // (cat-bridge.js dockCount) as home pauses or once a minute; the screensaver's
     // cat is not the dock cat and counts nothing. Unsynced, Sync.edit writes nothing and the counts go
     val counted = remember { HashMap<String, Int>() }
     val once = remember { HashSet<String>() }
@@ -137,7 +138,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
         if (counted.isEmpty() && once.isEmpty()) return
         val add = JSONObject(counted as Map<*, *>).toString(); val first = JSONArray(once).toString()
         counted.clear(); once.clear()
-        Sync.edit(ctx) { j, doc, device -> j.call("placeCount", doc, add, first, device, java.time.LocalDate.now().toString()) }
+        Sync.edit(ctx) { j, doc, device -> j.call("dockCount", doc, add, first, device, System.currentTimeMillis(), java.time.LocalDate.now().toString()) }
     }
     LaunchedEffect(Unit) {
         owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {

@@ -71,7 +71,7 @@ class CatMomentsTest {
         }
     }
 
-    // stroked, it counts a pet for the club as the bar's cat does (Club.pet), written once home pauses: into a made-up
+    // stroked, it counts a pet for the club as the bar's cat does (Club.pet: the stat, mood +4, 2 cat XP), written once home pauses: into a made-up
     // doc, unpaired, so nothing is sent
     @Test fun aStrokeCountsForTheClubWhenHomePauses() {
         val doc = File(ctx.filesDir, "sync-doc.json")
@@ -82,8 +82,8 @@ class CatMomentsTest {
         try {
             ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).edit().clear().commit()
             prefs.edit().putBoolean("still", false).commit()
-            doc.writeText(JSONObject().put("fields", JSONObject().put("club.json:catName", JSONObject().put("v", "Pip").put("t", 1).put("d", "laptop")))
-                .put("counters", JSONObject().put("club.json:xp", share(5000)).put("club.json:stats", share(JSONObject().put("pets", 2))).put("wardrobe.json:beans", share(60))).toString())
+            doc.writeText(JSONObject().put("fields", JSONObject().put("club.json:catName", JSONObject().put("v", "Pip").put("t", 1).put("d", "laptop")).put("club.json:mood", JSONObject().put("v", 50).put("t", 1).put("d", "laptop")))
+                .put("counters", JSONObject().put("club.json:xp", share(5000)).put("club.json:catXp", share(100)).put("club.json:stats", share(JSONObject().put("pets", 2))).put("wardrobe.json:beans", share(60))).toString())
             runBlocking { CatJs.awaitOpen(ctx) }
             rule.setContent { Cat(132.dp, "house", Color(0x40000000), still = false, room = 60, modifier = Modifier.testTag("dock-cat")) }
             Thread.sleep(3000) // its sandbox and first look are in
@@ -92,6 +92,11 @@ class CatMomentsTest {
             assertEquals("not written while home shows", 2L, stat("pets"))
             rule.activityRule.scenario.moveToState(Lifecycle.State.STARTED) // home paused, as under another app
             rule.waitUntil(10000) { stat("pets") == 3L }
+            // and as Club.pet, cheered by 4 and 2 XP learnt
+            val d = JSONObject(doc.readText())
+            assertEquals(54, d.getJSONObject("fields").getJSONObject("club.json:mood").getInt("v"))
+            assertEquals(102L, d.getJSONObject("counters").getJSONObject("club.json:catXp").let { c -> c.keys().asSequence().sumOf { c.getJSONObject(it).getLong("n") } })
+            assertEquals(2L, stat("catXpGained"))
         } finally {
             prefs.edit().apply { if (calm) putBoolean("still", calmWas) else remove("still") }.commit()
             doc.delete()
