@@ -31,7 +31,7 @@ import java.io.File
 // The cards in their own windows (the control centre, the guide, the napkin, the order pad, the to-dos) sit centred inside the safe area
 class PageBoundsTest {
     @get:Rule val rule = createEmptyComposeRule()
-    @get:Rule val timeout: Timeout = Timeout.seconds(300)
+    @get:Rule val timeout: Timeout = Timeout.seconds(600) // some thirty pages a run
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private val doc = File(ctx.filesDir, "sync-doc.json")
     private lateinit var scenario: ActivityScenario<HomeActivity>
@@ -56,6 +56,9 @@ class PageBoundsTest {
         counter("wardrobe.json:owned", JSONObject().put("house", 1))
         for (k in listOf("shinies", "kinds", "months")) counter("wardrobe.json:$k", JSONObject())
         doc.writeText(JSONObject().put("fields", fields).put("counters", counters).toString())
+        launch()
+    }
+    private fun launch() {
         scenario = ActivityScenario.launch(HomeActivity::class.java)
         rule.waitUntil(10000) { rule.onAllNodes(hasTestTag("home"), true).fetchSemanticsNodes().size == 1 }
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).wait(Until.gone(By.pkg("dev.crema.launcher.test")), 5000)
@@ -196,4 +199,18 @@ class PageBoundsTest {
 
     // each page on its own merits, after a plain back that shrinks nothing
     @Test fun pagesOpenedFreshFillTheScreenCentred() = all("fresh", ::plainBack)
+
+    // the same at a large font (1.3), set and put back as the other large-font tests do (PensCentreTest); home opens again at it
+    @Test fun pagesAtALargeFontFillTheScreenCentred() {
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun sh(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(ui.executeShellCommand(c)).bufferedReader().use { it.readText() }
+        val font = sh("settings get system font_scale").trim()
+        try {
+            sh("settings put system font_scale 1.3")
+            scenario.close(); launch()
+            all("large", ::plainBack)
+        } finally {
+            sh("settings put system font_scale ${font.takeIf { it.toFloatOrNull() != null } ?: "1.0"}")
+        }
+    }
 }
