@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -240,9 +241,9 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
         if (dots.size > seen[0] && !still && !inPlace && !rig.busy && !petting && !Calm.on(ctx)) { CatBats.count++; scope.launchPlay(rig, j, "bat", room) }
         seen[0] = dots.size
     }
-    // asleep it breathes: slow and deep, stepped 15 times a second, while home shows
+    // asleep it breathes: slow and deep, stepped 15 times a second, while home shows; not with the phone's animations off
     LaunchedEffect(still) {
-        if (still || Calm.on(ctx)) return@LaunchedEffect
+        if (still || Calm.still(ctx)) return@LaunchedEffect
         owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
                 delay(Breath.STEP)
@@ -258,6 +259,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
     val pictures = remember(lk, shadow) { object : LinkedHashMap<String, android.graphics.Picture>(32, 0.75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<String, android.graphics.Picture>?) = size > 24 } }
     Canvas(
         modifier.size(width, width * (16f / 30f))
+            .graphicsLayer { } // its own layer: a breath re-records the cat alone, not home around it
             .pointerInput(js) {
                 detectTapGestures(onTap = {
                     val j = js ?: return@detectTapGestures
