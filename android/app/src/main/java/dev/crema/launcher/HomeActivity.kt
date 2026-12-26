@@ -319,11 +319,11 @@ fun Home(apps: LauncherApps) {
             override fun onPackageRemoved(pkg: String, user: android.os.UserHandle) {
                 // an archived app (Android 15 removes a rarely used one but keeps its icon) is still listed: it keeps its places
                 if (apps.getActivityList(pkg, user).isEmpty()) gone += "$pkg/" to "#${user.hashCode()}"
-                all = load()
+                forgetTitles(pkg); all = load()
             }
-            override fun onPackageAdded(pkg: String, user: android.os.UserHandle) { all = load() }
+            override fun onPackageAdded(pkg: String, user: android.os.UserHandle) { forgetTitles(pkg); all = load() } // a reinstall may bring a new name
             override fun onPackageChanged(pkg: String, user: android.os.UserHandle) { changed.trySend(pkg) }
-            override fun onPackagesAvailable(pkgs: Array<out String>, user: android.os.UserHandle, replacing: Boolean) { all = load() }
+            override fun onPackagesAvailable(pkgs: Array<out String>, user: android.os.UserHandle, replacing: Boolean) { pkgs.forEach(::forgetTitles); all = load() }
             override fun onPackagesUnavailable(pkgs: Array<out String>, user: android.os.UserHandle, replacing: Boolean) { all = load() }
         }
         apps.registerCallback(cb, android.os.Handler(android.os.Looper.getMainLooper()))
@@ -1120,6 +1120,7 @@ fun glyphOf(app: LauncherActivityInfo): androidx.compose.ui.graphics.ImageBitmap
 internal val titles = java.util.concurrent.ConcurrentHashMap<String, String>()
 internal fun titleKey(a: LauncherActivityInfo) = a.componentName.flattenToString() + "#" + a.user.hashCode()
 val LauncherActivityInfo.title: String get() = titles.getOrPut(titleKey(this)) { label.toString() }
+internal fun forgetTitles(pkg: String) { titles.keys.removeIf { it.startsWith("$pkg/") } } // every profile's
 fun glyphOfIcon(icon: android.graphics.drawable.Drawable, label: String): androidx.compose.ui.graphics.ImageBitmap {
     fun px(d: android.graphics.drawable.Drawable) = IntArray(192 * 192).also { d.toBitmap(192, 192).getPixels(it, 0, 192, 0, 0, 192, 192) }
     val ink = Glyph.pick((icon as? android.graphics.drawable.AdaptiveIconDrawable)?.monochrome?.let { px(it) }, px(icon), 192, 192)
