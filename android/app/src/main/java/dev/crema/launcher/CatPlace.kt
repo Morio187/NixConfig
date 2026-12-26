@@ -454,7 +454,8 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
         }
 
         // the tests' and a screen reader's word for the gift on the rug
-        if (gift != null && giftArt != null) Spacer(Modifier.testTag("place-gift").semantics { contentDescription = gift!!.getString("title") + if (lid.value > 0f) ", opening" else "" })
+        // the semantics block runs again after the gift is taken (gift = null): it reads its own copy, not the state
+        gift?.let { g -> if (giftArt != null) Spacer(Modifier.testTag("place-gift").semantics { contentDescription = g.getString("title") + if (lid.value > 0f) ", opening" else "" }) }
 
         // the signs, top left, on the look's glass: a treat, the club, and the way out
         Row(Modifier.safeDrawingPadding().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
