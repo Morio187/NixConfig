@@ -383,6 +383,10 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
     var unpairArmed by remember { mutableStateOf(false) }
     val say = { en: String -> Words.of(ctx, en) } // the sync's lines, built from parts, in the phone's language
     androidx.compose.runtime.LaunchedEffect(unpairArmed) { if (unpairArmed) { kotlinx.coroutines.delay(3000); unpairArmed = false } }
+    // pairing deletes the phone's copy (Sync.pair): with changes waiting, it asks twice too, as unpairing does
+    var pairArmed by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(pairArmed) { if (pairArmed) { kotlinx.coroutines.delay(3000); pairArmed = false } }
+    val pair: () -> Unit = { if (!dirty || pairArmed) { pairArmed = false; onPair() } else pairArmed = true }
     LazyColumn(state = if (showHidden || showPages || showScreenTime || showUninstall || showSync) pageList else mainList, modifier = Modifier.fillMaxSize().testTag("settings").background(p.surface).safeDrawingPadding().padding(16.dp)) {
         if (showHidden) {
             val apps = all.filter { it.componentName.packageName != ctx.packageName } // crema can't hide itself
@@ -483,7 +487,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                 item { row(Sync.headline(true, laptop, say), Sync.lastLine(synced, failed, now, say), tag = "sync-status", i = 0, n = 2) }
                 item { row(Sync.pending(dirty, synced, say), if (dirty) "Made on this phone and kept here; they go at the next sync" else null, tag = "sync-pending", i = 1, n = 2) }
                 item { header("This phone") }
-                item { row("Pair again or with a new laptop", "Scan the laptop's code; the phone then takes the laptop's copy", tag = "sync-pair", nav = true, onClick = onPair) }
+                item { row(if (pairArmed) "Tap again to pair" else "Pair again or with a new laptop", if (pairArmed) "The changes waiting on this phone will be lost" else "Scan the laptop's code; the phone then takes the laptop's copy", tag = "sync-pair", nav = true, onClick = pair) }
                 item {
                     Box(Modifier.fillMaxWidth().padding(top = 12.dp).testTag("sync-unpair").heightIn(min = 52.dp).clip(shape).background(if (unpairArmed) p["cherry"] else p.sunken)
                         .clickable(role = androidx.compose.ui.semantics.Role.Button) {
@@ -496,7 +500,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                 item { note("Unpairing forgets the laptop on this phone only: the look, the cat and the café stay here as they are. Nothing is sent, and nothing changes on the laptop or the server. Pairing again later starts from the laptop's copy: changes that never reached it stay behind.") }
             } else {
                 item { row("Not paired", "The look, the cat and the café stay on this phone", tag = "sync-status", i = 0, n = 1) }
-                item { Spacer(Modifier.height(12.dp)); row("Pair with the laptop", "Scan the code crema's pairing shows on the laptop", tag = "sync-pair", nav = true, onClick = onPair) }
+                item { Spacer(Modifier.height(12.dp)); row(if (pairArmed) "Tap again to pair" else "Pair with the laptop", if (pairArmed) "The changes waiting on this phone will be lost" else "Scan the code crema's pairing shows on the laptop", tag = "sync-pair", nav = true, onClick = pair) }
                 item { note("Pairing starts from the laptop's copy: its look, its cat and its café replace this phone's.") }
             }
             return@LazyColumn

@@ -192,6 +192,8 @@ object Words {
         "%1\$d h ago" to R.string.w_ago_h,
         "yesterday" to R.string.w_ago_yesterday,
         "%1\$d days ago" to R.string.w_ago_days,
+        "Tap again to pair" to R.string.w_sync_pair_tap_again,
+        "The changes waiting on this phone will be lost" to R.string.w_sync_pair_lost,
     )
     @Composable fun of(en: String): String = ids[en]?.let { stringResource(it) } ?: en
     // the same outside composition (TalkBack's action names, built in semantics blocks and Moves); no context: the English.

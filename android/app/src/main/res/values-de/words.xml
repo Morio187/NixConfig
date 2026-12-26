@@ -185,4 +185,6 @@
     <string name="w_ago_h">vor %1$d Std.</string>
     <string name="w_ago_yesterday">gestern</string>
     <string name="w_ago_days">vor %1$d Tagen</string>
+    <string name="w_sync_pair_tap_again">Zum Koppeln noch einmal tippen</string>
+    <string name="w_sync_pair_lost">Die wartenden Änderungen auf diesem Handy gehen verloren</string>
 </resources>
