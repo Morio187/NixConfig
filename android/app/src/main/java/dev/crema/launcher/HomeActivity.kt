@@ -670,8 +670,9 @@ fun Home(apps: LauncherApps) {
             .onSizeChanged { drawer.height = it.height.toFloat() }
             // up: the drawer follows the finger; down: the notification shade. Watched before the children (the pager,
             // the icons) and claimed once clearly vertical, so a swipe works from anywhere on home, over icons too
-            // any touch on home (a tap, a page swipe) sets the dock garland swaying a while (Garland.kt); seen, never taken
-            .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial); garlandStir.intValue++ } }
+            // any touch on home itself (a tap, a page swipe) sets the dock garland swaying a while (Garland.kt); seen, never
+            // taken. Not under a page over home: it would sway unseen
+            .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial); if (!covered() && !drawer.open) garlandStir.intValue++ } }
             .pointerInput(Unit) { homeSwipes(drawer, carrying = { drag.dragging }, covered = { covered() }, onShade = { pullDown(ctx, drawer, it) }) }
             // double tap to sleep (Home settings, Sleep.kt): only while on, as a double-tap detector holds back every single tap
             .pointerInput(HomePrefs.sleeps(ctx)) { detectTapGestures(onTap = { editingWidget = null }, onDoubleTap = if (HomePrefs.sleeps(ctx)) { at ->

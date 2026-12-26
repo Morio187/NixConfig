@@ -136,13 +136,13 @@ internal fun rememberDockGarland(): (DrawScope.() -> Unit)? {
         val phase = floatArrayOf(0f); val env = floatArrayOf(0f) // the swing's place in its 5.2 s cycle, and its size, kept across stirs
         owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
             androidx.compose.runtime.snapshotFlow { garlandStir.intValue }.collectLatest {
-                val e0 = env[0]; var last = androidx.compose.runtime.withFrameMillis { it }; val t0 = last
+                val e0 = env[0]; var last = androidx.compose.animation.core.withInfiniteAnimationFrameMillis { it }; val t0 = last
                 while (true) {
-                    val now = androidx.compose.runtime.withFrameMillis { it }; val t = now - t0
+                    val now = androidx.compose.animation.core.withInfiniteAnimationFrameMillis { it }; val t = now - t0
                     phase[0] = (phase[0] + (now - last) / 5200f) % 1f; last = now
                     env[0] = Sway.envelope(t, e0)
                     sway.floatValue = kotlin.math.sin(phase[0] * 2 * Math.PI.toFloat()) * env[0]
-                    if (t >= 6000) break
+                    if (t >= 6000) break // decoration: on the infinite-animation clock, which tests leave idle
                 }
             }
         }
