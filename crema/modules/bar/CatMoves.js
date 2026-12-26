@@ -1453,9 +1453,9 @@ const tailA = { lie: [40, 78, 140, 176, 184], sit: [55, 12, 2, -8, -40], hang: [
 Object.assign(tailA, { low: [26, 16, 8, 2, -10], plume: [-58, -92, -122, -105, -50] });
 // flat: a sea otter's, down off the rump and along the floor behind it, however it stands, lies or sits
 tailA.flat = [40, 14, 2, 0, 0];
-// down: a wolf's, hung from the rump close behind the hocks; sickle: a husky's, up off the rump and curled forward over
-// the back; fold: a long tail drawn in on the bar (tailP's room), hung and swept forward along the floor
-Object.assign(tailA, { down: [42, 64, 80, 92, 104], sickle: [-56, -94, -128, -156, -176], fold: [66, 100, 146, 176, 186] });
+// down: a wolf's, hung from the rump close behind the hocks; sickle: a husky's, up off the rump and curled forward and
+// down onto its back over the hip, standing or sitting (tailP); fold: a long tail drawn in on the bar (tailP's room), hung and swept forward along the floor
+Object.assign(tailA, { down: [42, 64, 80, 92, 104], sickle: [-75, -115, -160, -200, -235], fold: [66, 100, 146, 176, 186] });
 // hook: a big cat's, hung low off the rump and the end turned up and out
 tailA.hook = [34, 66, 84, 52, -8];
 // train: a firebird's long tail feathers, trailing back and a little down; swim: a fish's, straight back off its body.
@@ -1476,6 +1476,8 @@ function tailP(c, kind, up, swing, flick, room) {
         up = 1;
     else if (kind === "cat" && T.carry === "serpent") // sitting, it lies out behind as a hung tail does
         up = 1 - c.sit;
+    else if (kind === "cat" && T.carry === "sickle") // a husky's stays curled over its back standing or sitting; lying, it may lie along it
+        up = Math.max(up, c.sit, c.sh);
     else if ((kind === "cat" && T.flipper) || T.fin) // a seal's lies out behind it; an axolotl's finned tail too, not round its front
         up = Math.max(up, 1 - c.sit);
     const own = kind === "cat" ? tailA[T.carry] : tailA[kind], snake = kind === "cat" && T.carry === "serpent";

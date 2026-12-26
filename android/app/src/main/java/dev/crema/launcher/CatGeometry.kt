@@ -588,8 +588,8 @@ object CatGeometry {
         "curl" to doubleArrayOf(-20.0, -75.0, -150.0, -225.0, -300.0), "ring" to doubleArrayOf(80.0, 130.0, 172.0, 180.0, 186.0),
         // a plan's carry: a fox's brush held out level; plume: a squirrel's S, up off the rump, over the back, the end turned back out
         "low" to doubleArrayOf(26.0, 16.0, 8.0, 2.0, -10.0), "plume" to doubleArrayOf(-58.0, -92.0, -122.0, -105.0, -50.0),
-        // down: a wolf's, hung behind the hocks; sickle: a husky's, curled over the back
-        "down" to doubleArrayOf(42.0, 64.0, 80.0, 92.0, 104.0), "sickle" to doubleArrayOf(-56.0, -94.0, -128.0, -156.0, -176.0),
+        // down: a wolf's, hung behind the hocks; sickle: a husky's, curled forward and down onto its back over the hip, standing or sitting
+        "down" to doubleArrayOf(42.0, 64.0, 80.0, 92.0, 104.0), "sickle" to doubleArrayOf(-75.0, -115.0, -160.0, -200.0, -235.0),
         // hook: a big cat's, hung low off the rump and the end turned up and out
         "hook" to doubleArrayOf(34.0, 66.0, 84.0, 52.0, -8.0),
         // flat: a sea otter's, down off the rump and along the floor behind it, however it stands, lies or sits
@@ -608,6 +608,7 @@ object CatGeometry {
     private fun tailOf(c: Trunk, kind: String, upIn: Double, swing: Double, flick: Double): List<DoubleArray> {
         val up = if (kind == "cat" && (c.plan.carry == "plume" || c.plan.carry == "flat" || c.plan.carry == "train" || c.plan.carry == "swim")) 1.0 // a squirrel's, up over the back however it lies or sits; a sea otter's along the floor; a firebird's, a fish's out behind
             else if (kind == "cat" && c.plan.carry == "serpent") 1 - c.sit // a wyrm's; sitting, it lies out behind as a hung tail does
+            else if (kind == "cat" && c.plan.carry == "sickle") max(upIn, max(c.sit, c.sh)) // a husky's stays curled over its back standing or sitting
             else if ((kind == "cat" && c.plan.flipper != 0.0) || c.plan.fin != 0.0) max(upIn, 1 - c.sit) else upIn // a seal's lies out behind it; an axolotl's finned tail too
         val snake = kind == "cat" && c.plan.carry == "serpent"
         val p = arrayListOf(pt(c.t[5][0] - 1.2, if (snake) (c.t[5][1] + c.b[5][1]) / 2 else c.t[5][1] + 0.8)) // a wyrm's from the middle of its thin rump

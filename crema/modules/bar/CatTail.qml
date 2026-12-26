@@ -3,7 +3,8 @@ import QtQuick.Shapes
 import "CatMoves.js" as M
 
 // A café cat's tail (CafeCat.qml): its fur, the rings of a ringed tail and the tip of a tipped one,
-// in the colours of the skin the cat wears. front: only the part that lies in front of the cat.
+// in the colours of the skin the cat wears. front: only the part that lies in front of the cat; whole: with front, all of
+// it in front (a husky's curled over its back), edged as the front part is.
 // A brush (the body plan's tail.fluff) has its shaded side and a tip that shades in from the fur; dim: how far
 // back it lies in a fan of them
 Shape {
@@ -12,6 +13,7 @@ Shape {
     required property var cat
     required property var line
     property bool front: false
+    property bool whole: false
     property real dim: 0
     readonly property bool outline: cat.lk.tail.n > 1 && cat.plan.tail.vary > 0
     readonly property real fluff: cat.plan.tail.fluff
@@ -43,7 +45,7 @@ Shape {
         strokeWidth: tl.front ? 0.3 : tl.outline ? 0.22 : tl.cat.edge.a > 0 && !tl.fluff && !tl.d.fin ? 0.35 : -1 // a finned tail's edge is its fin's
         fillColor: tl.coat
         fillRule: ShapePath.WindingFill
-        PathSvg { path: tl.front ? tl.d.front : tl.fluff ? tl.d.edge : tl.d.d }
+        PathSvg { path: tl.front && !tl.whole ? tl.d.front : tl.fluff ? tl.d.edge : tl.d.d }
     }
     ShapePath { // a brush's locks, over its outline
         strokeWidth: -1

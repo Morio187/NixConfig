@@ -457,10 +457,11 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                     }
                 }
                 drawLeg(fr, 3, lower = true)
-                // the tail where it lies round the front
+                // the tail where it lies round the front, or (curled) all of it, curled over the back
                 val low = if (c.plan.carry == "plume" || c.plan.carry == "flat" || c.plan.carry == "serpent" || c.plan.flipper != 0.0 || c.plan.fin != 0.0) 0f else ((1 - max(r["tailUp"].toDouble(), c.sh)) * (1 - sit) + (if (CatGeometry.wraps(c.plan)) sit else 0.0)).toFloat() // a hung tail sitting, round the feet
-                if (tailKind(tail) == "cat" && low > 0.01f)
-                    drawTail(fr, CatGeometry.tailP(c, "cat", r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble()), tail, ga * low, front = true)
+                val curled = c.plan.carry == "sickle" && maxOf(r["tailUp"].toDouble(), c.sh, sit) > 0.5 // a husky's tail curled over its back lies on the near flank, all of it
+                if (tailKind(tail) == "cat" && (low > 0.01f || curled))
+                    drawTail(fr, CatGeometry.tailP(c, "cat", r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble()), tail, if (curled) ga else ga * low, front = true, whole = curled)
                 drawLeg(fr, 2, lower = true, o = (1 - r["pawO"]) * max(r["feetO"], max(c.sf, sit).toFloat()))
                 drawHead(fr, yaw, turn)
                 // scratching, the near hind foot comes up behind the ear; and the raised front paw, which swipes, licks, washes
@@ -493,10 +494,11 @@ internal fun DrawScope.drawProp(l: JSONArray?, x: Float, y: Float, r: Float, s: 
 
 private fun tailKind(t: JSONObject) = if (t.optInt("n", 1) > 1) "fan" else t.optString("k", "cat")
 
-// CatTail.qml: its fur, the rings of a ringed tail, the tip of a tipped one; front: only the part in front of a cat lying on it.
+// CatTail.qml: its fur, the rings of a ringed tail, the tip of a tipped one; front: only the part in front of a cat lying on it
+// (whole: all of it, a husky's curled over its back, edged as the front part is).
 // A brush (the plan's tail.fluff) has its locks over its outline, its shaded side and a tip that shades in from the fur;
 // dim: how far back it lies in a fan of them, whose tails are each outlined
-private fun DrawScope.drawTail(fr: CatFrame, line: List<DoubleArray>, t: JSONObject, a: Float, front: Boolean = false, dim: Float = 0f) {
+private fun DrawScope.drawTail(fr: CatFrame, line: List<DoubleArray>, t: JSONObject, a: Float, front: Boolean = false, dim: Float = 0f, whole: Boolean = false) {
     val fluff = fr.c.plan.fluff; val outline = t.optInt("n", 1) > 1 && fr.c.plan.vary > 0
     val d = CatGeometry.tailD(line, t.optDouble("w", 2.6), fluff, outline, fr.c.plan)
     val base = color(t.optString("c")) ?: fr.shade
@@ -507,8 +509,9 @@ private fun DrawScope.drawTail(fr: CatFrame, line: List<DoubleArray>, t: JSONObj
         stroke(d.fin, fr.shade.copy(alpha = fr.shade.alpha * 0.6f), 0.2f, a)
     }
     if (brush && !outline) { stroke(d.edge, fr.edge, 0.5f, a); stroke(d.locks, fr.edge, 0.5f, a) } // a pale brush's edge under its locks: one line, not broken where a lock stands out
-    fill(if (front) d.front else if (brush) d.edge else d.d, coat, a)
-    if (front) stroke(d.front, fr.shade, 0.3f, a) // told apart from the belly behind it
+    val part = if (whole) d.d else d.front
+    fill(if (front) part else if (brush) d.edge else d.d, coat, a)
+    if (front) stroke(part, fr.shade, 0.3f, a) // told apart from the belly behind it
     else if (outline) stroke(d.edge, tint(fr.shade, (color(t.optString("tip")) ?: Color.Transparent).copy(alpha = 0.35f)), 0.22f, a) // warmed by the tip's colour
     else if (!brush && d.fin == null) stroke(d.d, fr.edge, 0.35f, a) // a pale one from the ground; a finned tail's edge is its fin's
     if (brush) {

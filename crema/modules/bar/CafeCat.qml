@@ -707,6 +707,7 @@ Item {
     readonly property var trunk: M.trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, plan, waves ? phase : 0, waves ? gait : 0)
     readonly property var legs: [0, 1, 2, 3].map(i => M.legJ(trunk, i, { phase, gait, gaitLen, stride, gallop, dir: strideDir, amp: strideAmp }, feet, i ? fb : fa))
     readonly property real low: plan.tail.carry === "plume" || plan.tail.carry === "flat" || plan.tail.carry === "serpent" || plan.tail.flipper || plan.tail.fin > 0 ? 0 : (1 - Math.max(tailUp, trunk.sh)) * (1 - sit) + (M.wraps(plan) ? sit : 0) // 1: the tail lies round the front (a hung tail sitting, round the feet; an axolotl's never)
+    readonly property bool curled: plan.tail.carry === "sickle" && Math.max(tailUp, trunk.sh, sit) > 0.5 // a husky's tail curled over its back lies on the near flank, all of it
     readonly property color pawC: Qt.color(lk.sock).a > 0 ? lk.sock : lk.paw
     // the head hangs on the neck: where a point of its own 13 x 13 is on the body
     readonly property var headAt: {
@@ -1044,13 +1045,14 @@ Item {
             }
             CatLeg { cat: root; i: 3; lower: true }
 
-            // the tail where it lies round the front
+            // the tail where it lies round the front, or (curled) all of it, curled over the back
             CatTail {
                 cat: root
-                visible: root.tailKind === "cat" && root.low > 0.01
-                opacity: root.low
+                visible: root.tailKind === "cat" && (root.low > 0.01 || root.curled)
+                opacity: root.curled ? 1 : root.low
                 front: true
-                line: M.tailP(root.trunk, "cat", root.tailUp, root.tail, root.flick)
+                whole: root.curled
+                line: M.tailP(root.trunk, "cat", root.tailUp, root.tail, root.flick, root.curled ? root.tailRoom : 0)
             }
             CatLeg { cat: root; i: 2; lower: true; opacity: (1 - root.pawO) * Math.max(root.feetO, root.trunk.sf, root.sit) }
 

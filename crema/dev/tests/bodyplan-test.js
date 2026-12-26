@@ -143,9 +143,9 @@ for (const id of ["grey-wolf", "arctic-wolf", "storm-wolf", "grey-husky", "red-s
     const ys = M.pieces(s.d)[0].p.map(p => p[1]);
     assert(Math.min(...ys) < Math.min(...c.t.map(p => p[1])) - 1, "hedgehog: spines stand off the back");
 }
-// a wolf's brush hangs down standing; a husky's curls up over the back
+// a wolf's brush hangs down standing; a husky's curls up over the back, its end laid down on it
 assert(M.tailP(stand(plan("grey-wolf")), "cat", 1, 0, 0)[5][1] > stand(plan("grey-wolf")).t[5][1] + 6, "wolf: the brush hangs");
-{ const c = stand(plan("grey-husky")), p = M.tailP(c, "cat", 1, 0, 0); assert(p[5][1] < c.t[5][1] - 2 && p[5][0] < p[2][0], "husky: curled over the back"); }
+{ const c = stand(plan("grey-husky")), p = M.tailP(c, "cat", 1, 0, 0); assert(p[5][1] < c.t[5][1] && p[5][1] > c.t[5][1] - 2 && p[5][0] < p[2][0] && Math.min(...p.map(q => q[1])) < c.t[5][1] - 4, "husky: curled over the back"); }
 // sizes: a hedgehog and a rabbit smaller than a cat, a bear bigger
 assert(plan("hedgehog").size < plan("brown-bunny").size && plan("brown-bunny").size < 1 && plan("brown-bear-cub").size > 1, "sizes");
 
