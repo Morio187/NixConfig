@@ -13,13 +13,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.animation.core.EaseInOutSine
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -119,15 +115,38 @@ internal fun DrawScope.dockGarland(g: Hung, sway: Float) {
     scale(k, k, Offset(size.width * 0.1f, 0f)) { garland(g, Rect(size.width * 0.1f, 0f, size.width * 0.1f + size.width * 0.85f / k, 0f), sway) }
 }
 
-/** The dock cat's garland for today, or null: the first of the day's (one string is all its size holds), swaying unless
- * Less motion holds it still. Read in the draw phase, so a sway redraws without recomposing home. */
+/** The sway's size [t] ms after a stir that found it at [e0]: up to full in 0.4 s, then down to still by 6 s. */
+internal object Sway { fun envelope(t: Long, e0: Float) = if (t < 400) e0 + (1 - e0) * t / 400f else (1 - (t - 400) / 5600f).coerceAtLeast(0f) } // its own class: the file's paths need Android
+
+/** A touch on home or a return to it: the dock garland sways again a while (HomeActivity). */
+internal val garlandStir = androidx.compose.runtime.mutableIntStateOf(0)
+
+/** The dock cat's garland for today, or null: the first of the day's (one string is all its size holds). It sways a few
+ * seconds when home shows or is touched, then hangs still (a sway forever redrew the whole screen 60 times a second);
+ * never while home is away or Less motion holds it. Read in the draw phase, so a sway redraws without recomposing home. */
 @Composable
 internal fun rememberDockGarland(): (DrawScope.() -> Unit)? {
     val ctx = LocalContext.current
     var hung by remember { mutableStateOf<Hung?>(null) }
     LaunchedEffect(Sync.saved.intValue) { CatJs.awaitOpen(ctx)?.let { hung = holidays(it, Sync.doc(ctx)).firstOrNull() } }
+    val sway = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(hung != null) {
+        if (hung == null || Calm.still(ctx)) return@LaunchedEffect
+        val phase = floatArrayOf(0f); val env = floatArrayOf(0f) // the swing's place in its 5.2 s cycle, and its size, kept across stirs
+        owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+            androidx.compose.runtime.snapshotFlow { garlandStir.intValue }.collectLatest {
+                val e0 = env[0]; var last = androidx.compose.runtime.withFrameMillis { it }; val t0 = last
+                while (true) {
+                    val now = androidx.compose.runtime.withFrameMillis { it }; val t = now - t0
+                    phase[0] = (phase[0] + (now - last) / 5200f) % 1f; last = now
+                    env[0] = Sway.envelope(t, e0)
+                    sway.floatValue = kotlin.math.sin(phase[0] * 2 * Math.PI.toFloat()) * env[0]
+                    if (t >= 6000) break
+                }
+            }
+        }
+    }
     val g = hung ?: return null
-    val sway = if (Calm.still(ctx)) null else rememberInfiniteTransition(label = "dock garland")
-        .animateFloat(-1f, 1f, infiniteRepeatable(tween(2600, easing = EaseInOutSine), RepeatMode.Reverse), label = "sway")
-    return { dockGarland(g, sway?.value ?: 0f) }
+    return { dockGarland(g, sway.floatValue) }
 }

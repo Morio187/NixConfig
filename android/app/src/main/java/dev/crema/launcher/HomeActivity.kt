@@ -93,6 +93,8 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.layout.onSizeChanged
 import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -668,6 +670,8 @@ fun Home(apps: LauncherApps) {
             .onSizeChanged { drawer.height = it.height.toFloat() }
             // up: the drawer follows the finger; down: the notification shade. Watched before the children (the pager,
             // the icons) and claimed once clearly vertical, so a swipe works from anywhere on home, over icons too
+            // any touch on home (a tap, a page swipe) sets the dock garland swaying a while (Garland.kt); seen, never taken
+            .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial); garlandStir.intValue++ } }
             .pointerInput(Unit) { homeSwipes(drawer, carrying = { drag.dragging }, covered = { covered() }, onShade = { pullDown(ctx, drawer, it) }) }
             // double tap to sleep (Home settings, Sleep.kt): only while on, as a double-tap detector holds back every single tap
             .pointerInput(HomePrefs.sleeps(ctx)) { detectTapGestures(onTap = { editingWidget = null }, onDoubleTap = if (HomePrefs.sleeps(ctx)) { at ->
@@ -876,9 +880,12 @@ fun Home(apps: LauncherApps) {
             // at the right end, as on the bar: its walks go left along the dock, as far as the screen has room
             val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
             val garland = rememberDockGarland() // a holiday's string behind it (Garland.kt)
-            Cat(width = 132.dp, skinId = skinId, shadow = p["shadow"], still = placeOpen, // in its place meanwhile
-                room = ((wide - 40 - 132 - 12) / (132f / 30f)).toInt(),
-                modifier = Modifier.align(Alignment.End).padding(end = 12.dp).offset(y = 10.dp).drawBehind { garland?.invoke(this) })
+            // the garland on a layer of its own behind the cat: its sway redraws its strip, not the cat
+            Box(Modifier.align(Alignment.End).padding(end = 12.dp).offset(y = 10.dp)) {
+                if (garland != null) Spacer(Modifier.matchParentSize().graphicsLayer { }.drawBehind { garland(this) })
+                Cat(width = 132.dp, skinId = skinId, shadow = p["shadow"], still = placeOpen, // in its place meanwhile
+                    room = ((wide - 40 - 132 - 12) / (132f / 30f)).toInt())
+            }
             // the dock: the phone's everyday five, on the look's glass
             Row(
                 Modifier.fillMaxWidth().testTag("dock").keyPart(keyParts, 1).semantics { this[GlassDark] = panelDark[2] }.panel(2) { drawer.progress == 0f }.background(pal(2).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(2).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(10.dp),
