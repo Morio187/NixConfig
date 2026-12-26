@@ -12,6 +12,8 @@
     <string name="w_menu_pad">Order pad</string>
     <string name="w_menu_todos">To-dos</string>
     <string name="w_menu_more">More</string>
+    <string name="w_menu_guide">House guide</string>
+    <string name="w_menu_centre">Control centre</string>
     <string name="w_menu_settings">Home settings</string>
     <string name="w_app_add">Add to home</string>
     <string name="w_app_remove">Remove from home</string>
