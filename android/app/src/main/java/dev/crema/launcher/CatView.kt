@@ -124,6 +124,28 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
     // the props a move brings out (a bird, a yarn ball …): CatMoves.js propLayers, fetched once per kind
     val props = remember { androidx.compose.runtime.mutableStateMapOf<String, JSONArray>() }
     val owner = LocalLifecycleOwner.current
+    // what it does that the bar's own cat counts for the club too (CafeCat.qml with club on: Club.pet's pets and pet3, the
+    // full-moon zoomies; each pet also cheers it and teaches it, Club.pet's cheer(4) and catGain(2)), written in one go
+    // (cat-bridge.js dockCount) as home pauses or once a minute; the screensaver's
+    // cat is not the dock cat and counts nothing. Unsynced, Sync.edit writes nothing and the counts go
+    val counted = remember { HashMap<String, Int>() }
+    val clock = remember { PetClock() }
+    val once = remember { HashSet<String>() }
+    fun count(stat: String, first: Boolean = false) {
+        if (inPlace) return
+        if (first) once += stat else counted[stat] = (counted[stat] ?: 0) + 1
+    }
+    fun flush() {
+        if (counted.isEmpty() && once.isEmpty()) return
+        val add = JSONObject(counted as Map<*, *>).toString(); val first = JSONArray(once).toString()
+        counted.clear(); once.clear()
+        Sync.edit(ctx) { j, doc, device -> j.call("dockCount", doc, add, first, device, System.currentTimeMillis(), java.time.LocalDate.now().toString()) }
+    }
+    LaunchedEffect(Unit) {
+        owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            try { while (true) { delay(60_000); flush() } } finally { flush() }
+        }
+    }
 
     // the last look and rest pose are kept, so after a restart the cat lies there at once; it moves once the sandbox is up
     val kept = remember { ctx.getSharedPreferences("crema-cat", android.content.Context.MODE_PRIVATE) }
@@ -205,6 +227,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
                 val pick = JSONObject(j.call("catPick", cx,
                     JSONArray(recent).toString(), lk.optJSONArray("moves")?.toString() ?: "[]", room, inPlace, JSONArray(shelf.mapNotNull { it.optString("m").ifEmpty { null } }).toString()))
                 recent.add(pick.getString("n")); if (recent.size > 15) recent.removeAt(0)
+                if (pick.getString("n") == "full-moon zoomies") count("moonZoomies", first = true)
                 rig.play(pick.getJSONArray("s"), pick.optBoolean("lies")) { JSONArray(j.call("catGo", rig["bx"].toDouble(), 0, "trot")) }
             }
         }
@@ -250,6 +273,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
                     onDragEnd = { if (petting) { petting = false; rig.play(JSONArray(), lies = true) { js?.let { j -> JSONArray(j.call("catGo", rig["bx"].toDouble(), 0, "trot")) } } } },
                 ) { ch, d ->
                     rub += kotlin.math.abs(d.x)
+                    if (rub > 40 && clock.move(ch.uptimeMillis)) { count("pets"); if (Calendar.getInstance().get(Calendar.HOUR_OF_DAY) == 3) count("pet3", first = true) }
                     if (!petting && rub > 40) { petting = true; rig.stop(); rig.set("eyes", "happy", 0); rig.set("earL", -5, 200); rig.set("earR", 5, 200); Sounds.play(ctx, "purr") }
                     if (petting) {
                         val x = ch.position.x / size.width * 30
@@ -319,6 +343,20 @@ private fun DrawScope.drawShelf(l: List<JSONObject>, room: Int): List<String> {
         x -= 2 * half + 3 / BAR_K
     }
     return drawn
+}
+
+// CafeCat.qml's petting clock, for what counts as a pet (Club.pet): strokes that go on within 900 ms of each other (its
+// `calm`) are one pet, and after 10 s of one pet it swats and is not petted again for 4 s (`cooldown`)
+internal class PetClock {
+    private var start = -1L; private var last = 0L; private var coolUntil = Long.MIN_VALUE
+    // a stroke moved at t (ms), rubbed past 40 px: true when that starts a new pet
+    fun move(t: Long): Boolean {
+        if (start >= 0 && t - last > 900) start = -1 // calm: that pet is over
+        if (start < 0) { if (t < coolUntil) return false; start = t; last = t; return true }
+        last = t
+        if (t - start > 10_000) { start = -1; coolUntil = t + 4000 } // the swat
+        return false
+    }
 }
 
 // the shelf pieces the dock cat drew last (DockToysTest reads it)
