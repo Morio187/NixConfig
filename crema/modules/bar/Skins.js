@@ -68,6 +68,8 @@ const HAT = "M1 4.6H12L9.4 3.4L8.4 0Q7.8 -2 5.6 -2.3Q7 -1 6.6 0.6L4 3.4Z"; // th
 // the coat's marks: on the body (uv, CatMoves layOut: x 0 at the chest to 20 at the rump, y 0 on the back line to 10 under the belly),
 // under the near legs; and on the legs (leg, CatMoves legMarkD: x 0..10 down the upper leg (up) or the lower one, y -5..5 across it)
 const coat = o => Object.assign({ uv: true, under: true }, o);
+// a lucky cat's still pose (a maneki-neko): sat up, its near front paw raised to beckon
+const BECKON = { sit: 1, eyes: "open", hy: -0.8, tailUp: 0.9, tail: -8, paw: 175, pawX: 6, pawY: -2, reach: 6.5, pawO: 1 };
 const r2 = x => Math.round(x * 100) / 100;
 // a stripe down the flank from the back line, tapering: x where it starts, l how far down, w half its width, k how far its end leans back
 const stripe = (x, l, w, k) => `M${r2(x - w)} 0Q${r2(x - w * 0.6 + k * 0.5)} ${r2(l * 0.55)} ${r2(x + k)} ${r2(l)}Q${r2(x + w * 0.6 + k * 0.5)} ${r2(l * 0.5)} ${r2(x + w)} 0Z`;
@@ -400,8 +402,9 @@ const plans = {
     // a ferret: a long low tube of a body, arched, short legs, a pointed face
     ferret: { size: 0.78, body: { depth: 0.74, back: 1.8 }, legs: { len: 0.55, thick: 0.85, paw: 0.8 }, head: { k: 0.72, muzzle: 0.45, nose: "button", whiskers: 0.9, eyeK: 0.8, eye: "round" },
         tail: { len: 1, carry: "low", taper: 0.4 } },
-    // a fawn: long thin legs on small dark hooves, the head held high on a long neck, a long muzzle, big dark eyes and ears
-    fawn: { size: 0.84, body: { depth: 0.88 }, legs: { len: 1.38, thick: 0.58, paw: 0.55 }, head: { k: 0.74, muzzle: 0.7, nose: "dog", whiskers: 0, eyeK: 1.1, eye: "round", drop: -0.8 }, ear: { scale: 1.1 } },
+    // a fawn: long thin legs on small dark hooves, the head held high on a long neck, a long muzzle, big dark eyes and ears;
+    // sitting, it beds down on its folded legs, its head up (legs.fold)
+    fawn: { size: 0.84, body: { depth: 0.88 }, legs: { len: 1.38, thick: 0.58, paw: 0.55, fold: 1 }, head: { k: 0.74, muzzle: 0.7, nose: "dog", whiskers: 0, eyeK: 1.1, eye: "round", drop: -0.8 }, ear: { scale: 1.1 } },
     // a seal: no neck, flippers for feet, a dog's head with big dark eyes and no ears to speak of, lying low
     seal: { size: 0.95, body: { shape: "torpedo", rear: 4.6 }, legs: { len: 0.3, thick: 1.1, paw: 1.3, foot: "flipper" }, head: { k: 0.8, muzzle: 0.35, nose: "dog", whiskers: 0.6, eyeK: 1.15, eye: "round", drop: 1.8, skull: "seal" }, ear: { scale: 0 },
         tail: { len: 0.6, carry: "low", taper: 1, flipper: 1.3 } },
@@ -566,7 +569,7 @@ const legend = [
     ["Firefly", merge({ fur: "#2a2420" }, { fx: { spark: "firefly", glow: "#d8f070" }, moves: ["shines"] })],
     ["Frost fox", merge(sp.fox("#f2f0ec", "#ffffff", "#c8d8e8"), { fx: { spark: "snow", glow: "#d0e8ff" }, moves: ["snow flurry"] })],
     ["Ember tiger", merge(sp.tiger("#c84a1a", "#2a1008"), { fx: { spark: "ember", glow: "#ff9a40" } })],
-    ["Lucky cat", merge({ fur: "#f6f2ea" }, merge(pat.calico("#e09040", "#2a2420"), merge(gear.bell("#c0392b"), { moves: ["beckons"] }))), 1],
+    ["Lucky cat", merge({ fur: "#f6f2ea" }, merge(pat.calico("#e09040", "#2a2420"), merge(gear.bell("#c0392b"), { moves: ["beckons"], still: BECKON }))), 1],
     ["Kelp otter", merge(sp.otter("#6a4a32", "#c8a888"), { body: [ // a frond of kelp over its shoulder and down its flank, its edges ruffled, a float at the top
         coat({ f: "#4a7a34", under: false, d: "M4.72 0.2Q5.41 -0.6 6.64 0.2L6.98 0.75L6.93 1.3L7.31 1.85L7.09 2.4L7.41 2.95L7.16 3.5L7.24 4.05L6.98 4.6L6.85 5.15L6.65 5.7L6.36 6.25L6.3 6.8L5.93 7.35L6.06 7.9L5.69 8.45L5.7 9L5.38 9.55L5.23 10.4L4.62 9.55L4.14 9L4.11 8.45L3.83 7.9L4.17 7.35L4.11 6.8L4.43 6.25L4.56 5.7L4.78 5.15L5.02 4.6L5.07 4.05L5.35 3.5L5.18 2.95L5.46 2.4L5.08 1.85L5.18 1.3L4.78 0.75L4.72 0.2Z" }), coat({ s: "#2e5224", w: 0.25, under: false, d: "M5.6 0L6.06 1.3L6.28 2.4L6.26 3.5L6 4.6L5.6 5.7L5.21 6.8L4.95 7.9L4.92 9L5.05 9.8" }), coat({ f: "#a08a3e", under: false, d: ell(5.6, 0.2, 0.75, 0.55) })], fx: { spark: "bubble" }, moves: ["blows bubbles"] })],
     ["Cloud cat", merge({ fur: "#fbfaf8", shade: "#e2e4ec" }, { body: [{ f: "#ffffff", d: ell(12, 7.4, 2, 1.4) + ell(17, 6.6, 2.4, 1.6) + ell(22, 7.8, 2, 1.4) }], fx: { float: true, alpha: 0.92 }, moves: ["floats off"] })],
@@ -936,7 +939,8 @@ tenCoats.forEach(([n, c]) => add("uncommon", n + " blaze", merge({ fur: c }, pat
 // epic: more animals
 [["Red squirrel", sp.squirrel("#b8582a", "#f2e6d4")], ["Grey squirrel", greySquirrel("#8a8682", "#ece8e2")], ["Black squirrel", Object.assign(greySquirrel("#3c3632", "#544c46"), { rim: "#6e645c" })],
  ["Skunk", sp.skunk("#222024", W)], ["Cream skunk", sp.skunk("#e8d8b8", "#fbf6ee")], ["Badger", sp.badger("#8a8682", W)], ["Honey badger", merge(Object.assign(sp.badger("#322b27", "#d8d0c4"), { head: [{ f: "#d8d0c4", d: "M1.4 6.2Q1.4 2.6 6.5 2.3Q11.6 2.6 11.6 6.2Q9 5.3 6.5 5.4Q4 5.3 1.4 6.2Z" }] }),
-     { inner: "#2a2420", body: [coat({ f: "#d8d0c4", under: false, d: spine(0, 20, 4.2) })] })], // its face and snout black below a pale crown; the mantle along the back, its short legs black
+     { inner: "#2a2420", body: [coat({ f: "#d8d0c4", under: false, d: spine(0, 20, 4.2) })],
+         leg: [{ f: "#d8d0c4", up: true, hind: true, sit: true, d: "M10 1.5L10 5L0 5C-4.1 5 -7.4 2.8 -7.4 0L0 1.5Z" }] })], // its face and snout black below a pale crown; the mantle along the back, and sitting over the top of its haunch; its short legs black
  ["Fennec fox", sp.fennec("#e8c890", W)], ["Pale fennec", sp.fennec("#f2e6cc", W)], ["Cheetah", sp.cheetah("#e0b060", "#2a2018")], ["King cheetah", merge(sp.cheetah("#e0b060", "#2a2018"), { body: [coat({ f: "#2a2018", under: false, d: spine(2, 19, 1.5).replace(/(\d) (-?[\d.]+)/g, (m, x, y) => x + " " + r2(+y + 0.8)) })] })],
  ["Jaguar", sp.jaguar("#d89a48", "#2a1a10")], ["Black jaguar", merge(sp.jaguar("#2f2926", "#1f1a19"), { eye: "#e8c860", inner: "#3a3230", shade: "#37302d", rim: "#86776b", tail: { c: "#2c2624", ring: "#262120", w: 2.6 }, planOver: { tail: { carry: "low" } } })],
  ["Pembroke corgi", sp.corgi("#d8843a", W)], ["Tricolour corgi", merge(sp.corgi("#2a2420", W), { head: [{ f: "#c87a3a", d: ell(3, 7.2, 1.2, 0.9) + ell(10, 7.2, 1.2, 0.9) }] })], ["Sable corgi", sp.corgi("#8a5a34", "#f2e6d4")],
@@ -1813,6 +1817,8 @@ function look(id, shiny) {
         moves: s.moves ?? [],
         bigMove: s.bigMove ?? "" // the cat's at level 100
     };
+    if (s.still) // its own pose in still pictures, over CatMoves.js rest (CafeCat restPose, the phone's CatRig.still)
+        lk.still = s.still;
     if (!shiny)
         return lk;
     const turn = 140 + hash(s.id) % 80, k = c => shine(c, turn);
@@ -1871,7 +1877,7 @@ const secrets = [
         head: [{ s: "#2a3038", w: 0.6, d: "M3 4.4L5.4 5.2M10 4.4L7.6 5.2" }], top: [{ f: "#c8ccd4", d: ell(5, -0.4, 1.4, 1) + ell(7, -0.8, 1.6, 1.2) + ell(8.8, -0.2, 1.2, 0.9) }], fx: { spark: "bubble" } }],
     ["Monk", "deskHours", 100, "A hundred hours at the counter.", merge({ fur: "#d8b890", shade: "#b89068" }, merge(gear.scarf("#d8802a"), { fx: { glow: "#ffe0a0" } }))],
     ["Lucky", "pity", 1, "Twenty tins and nothing to show.", merge({ fur: "#f6efe4", inner: "#f8c8c0", stripes: false, head: [{ f: "#e8a040", d: ell(4.2, 3.6, 1.2, 1) }],
-        body: [{ f: "#2a2420", d: ell(20, 9, 2, 1.6) }] }, merge(gear.bell("#c0392b"), { fx: { spark: "sparkle" } }))],
+        body: [{ f: "#2a2420", d: ell(20, 9, 2, 1.6) }] }, merge(gear.bell("#c0392b"), { fx: { spark: "sparkle" }, still: BECKON }))],
     ["Dawn", "early", 1, "Before the first customer.", { fur: "#f0b890", shade: "#d88a70", inner: "#f8d8c8", fx: { glow: "#ffd0a0", spark: "petal" } }],
     ["Owl", "night", 1, "A tin while the city sleeps.", { fur: "#8a6a4a", shade: "#5a4430", inner: "#c8a880",
         head: [{ s: "#e8d8b0", w: 0.5, d: ell(4.3, 6.6, 1.6, 1.5) + ell(8.1, 6.6, 1.6, 1.5) }], fx: { spark: "star" } }],

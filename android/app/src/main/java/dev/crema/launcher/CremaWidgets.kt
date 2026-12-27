@@ -255,7 +255,7 @@ object CremaWidgets {
         val h = w * 16 / 30 // the cat's 30 × 16 units
         val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(b.asImageBitmap()), Size(w.toFloat(), h.toFloat())) {
-            scale(w / 30f, w / 30f, pivot = Offset.Zero) { runCatching { drawCat(rig, lk, p["shadow"], 0f) }.onFailure { android.util.Log.e("crema-widgets", "cat", it) } }
+            scale(w / 30f, w / 30f, pivot = Offset.Zero) { runCatching { drawCat(rig.still(lk), lk, p["shadow"], 0f) }.onFailure { android.util.Log.e("crema-widgets", "cat", it) } }
         }
         return b
     }

@@ -33,6 +33,15 @@ Item {
     property bool stay: false // stops where a move ends instead of walking home (the cat's place moves its home there)
     property var acc: skinId === Wardrobe.equipped ? Wardrobe.wearing : ({}) // accessories, over the skin
     readonly property var lk: silhouette ? S.shadow(S.look(skinId), silhouette) : S.dress(S.look(skinId, shiny), acc)
+    // a still picture holds its look's own still pose (Skins.js still: a lucky cat sits beckoning) where a live cat rests
+    property bool still: !alive
+    readonly property var restPose: still && lk.still ? Object.assign({}, M.rest, lk.still) : M.rest
+    onRestPoseChanged: if (still && !busy) hold()
+    function hold(): void {
+        dur = 0;
+        for (const k in restPose)
+            root[k] = restPose[k];
+    }
 
     // the rainbow skin's fur turns round the colour wheel a step at a time
     property real hue: 0
@@ -319,9 +328,9 @@ Item {
         dur = Theme.anim.slow;
         linear = false;
         curve = root.pose;
-        for (const k in M.rest)
+        for (const k in restPose)
             if (k !== "p1" && k !== "p2" && !pawPose.includes(k) && !(stay && (k === "bx" || k === "face")))
-                root[k] = M.rest[k];
+                root[k] = restPose[k];
         if (alive)
             for (const k in asleep)
                 root[k] = asleep[k];
@@ -338,7 +347,7 @@ Item {
             root.p1 = "";
             root.p2 = "";
             for (const k of root.pawPose)
-                root[k] = M.rest[k];
+                root[k] = root.restPose[k];
             root.busy = false;
         }
     }
@@ -394,8 +403,11 @@ Item {
     }
 
     Component.onCompleted: {
-        if (!alive)
+        if (!alive) {
+            if (still && lk.still)
+                hold();
             return;
+        }
         const bad = M.check();
         if (bad.length)
             console.warn("Cat moves:", bad.join("; "));

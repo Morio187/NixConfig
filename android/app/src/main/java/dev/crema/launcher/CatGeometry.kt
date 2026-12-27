@@ -104,7 +104,9 @@ object CatGeometry {
                     // lying, a long tail's root bones as long as the cat's, its extra length along the floor (a cheetah's)
                     val lieRoot: Double = 0.0,
                     // a brush drawn out to a longer, finer point from nearer its root (a sky griffin's, a kirin's)
-                    val point: Double = 0.0) {
+                    val point: Double = 0.0,
+                    // sitting, it beds down on its folded legs, its head up (a deer's; CatMoves.js legs.fold, foldShape)
+                    val fold: Double = 0.0) {
         companion object {
             val CAT = Plan()
             private val read = HashMap<String, Plan>()
@@ -122,7 +124,7 @@ object CatGeometry {
                         t.optDouble("tuft", 0.0), t.optDouble("taper", 0.0), t.optDouble("fin", 0.0), t.optDouble("sweep", 0.0),
                         b.optDouble("rear", 0.0), t.optDouble("flipper", 0.0),
                         h.optDouble("eyeX", 0.0), h.optDouble("eyeY", 0.0), b.optString("shape", ""), h.optDouble("pouch", 0.0), h.optDouble("whiskerLen", 1.0),
-                        h.optString("skull", ""), h.optDouble("eyeGap", 0.0), l.optString("fore", ""), t.optDouble("brush", 0.0), h.optInt("eyes", 2), t.optDouble("lieRoot", 0.0), t.optDouble("point", 0.0))
+                        h.optString("skull", ""), h.optDouble("eyeGap", 0.0), l.optString("fore", ""), t.optDouble("brush", 0.0), h.optInt("eyes", 2), t.optDouble("lieRoot", 0.0), t.optDouble("point", 0.0), l.optDouble("fold", 0.0))
                 } }
             }
         }
@@ -154,6 +156,10 @@ object CatGeometry {
                         val shoulder: DoubleArray? = null, val hip: DoubleArray? = null, val hoofed: Boolean = false, val crest: Double = 0.0, val elbow: DoubleArray? = null,
                         val tuck: Boolean = false, val wave: Double = 0.0, val fore: Double = 0.0, val legs: Int = 4, val shadow: DoubleArray? = null)
     private val catShape = Shape(lieT, lieB, upT, upB, sitT, sitB, emptyList())
+    // legs.fold's sit: lying, the chest a little up and the back level to the rump
+    private val foldShape = Shape(lieT, lieB, upT, upB, pts(8.0, 9.2, 11.6, 7.6, 15.0, 7.6, 18.8, 7.2, 22.8, 7.1, 26.4, 10.4),
+        pts(7.2, 12.4, 8.4, 15.1, 13.4, 15.9, 18.0, 15.95, 22.6, 15.95, 26.8, 14.2), emptyList())
+    fun folds(p: Plan) = shapes[p.shape] == null && p.fold > 0
     private val shapes = mapOf(
         // a capybara: a deep barrel, the back level and the belly straight; its short legs show below it
         "barrel" to Shape(pts(8.0, 9.6, 11.4, 8.3, 15.2, 7.8, 19.2, 7.6, 23.0, 7.8, 26.2, 10.6), pts(7.6, 14.8, 10.0, 15.9, 14.4, 15.95, 18.6, 15.95, 22.6, 15.95, 25.4, 15.4),
@@ -253,8 +259,9 @@ object CatGeometry {
     }
     fun waves(p: Plan) = (shapes[p.shape]?.wave ?: 0.0) != 0.0
     private fun trunkOf(stand: Double, sit: Double, bow: Double, arch: Double, crouch: Double, sx: Double, sy: Double, ring: Double, side: Double, plan: Plan, phase: Double, gait: Double): Trunk {
-        val S = shapes[plan.shape]; val B = S ?: catShape
+        val F = folds(plan); val S = shapes[plan.shape]; val B = S ?: if (F) foldShape else catShape
         val E = if (S != null) 0.0 else legLift(plan); val D = plan.depth; val U = plan.hump; val K = plan.back; val R = if (S != null) 0.0 else plan.rear
+        val Q = if (F) 0.0 else sit // bedded down, its legs lift nothing and its belly stays on the floor
         fun lie(l: DoubleArray, c: DoubleArray, s: DoubleArray) = pt(l[0] + (c[0] - l[0]) * ring + (s[0] - l[0]) * side, l[1] + (c[1] - l[1]) * ring + (s[1] - l[1]) * side)
         val sf = unit(stand - bow)
         val sh = unit(stand + bow)
@@ -270,10 +277,10 @@ object CatGeometry {
         val b = ArrayList<DoubleArray>()
         for (i in 0 until 6) {
             val w = sf + (sh - sf) * i / 5.0
-            val e = E * max(w, sit * (1 - i / 5.0) * (if (E < 0) 0.4 else 1.0)) + R * sit * (1 - i / 5.0) // long legs lift it standing, and its chest sitting (short ones lower the chest less)
+            val e = E * max(w, Q * (1 - i / 5.0) * (if (E < 0) 0.4 else 1.0)) + R * Q * (1 - i / 5.0) // long legs lift it standing, and its chest sitting (short ones lower the chest less)
             t.add(at(lie(B.lieT[i], curlT[i], sideT[i]), B.upT[i], B.sitT[i], w, 4 * arch * hump[i] + e))
             b.add(at(lie(B.lieB[i], curlB[i], sideB[i]), B.upB[i], B.sitB[i], w, 2.6 * arch * hump[i] * w + e))
-            if (D != 1.0) b[i] = mixP(t[i], b[i], 1 + (D - 1) * max(w, sit * (1 - i / 5.0))) // a slimmer chest, standing
+            if (D != 1.0) b[i] = mixP(t[i], b[i], 1 + (D - 1) * max(w, Q * (1 - i / 5.0))) // a slimmer chest, standing
             if (U != 0.0) t[i] = pt(t[i][0], t[i][1] - U * humpAt[i] * (0.55 + 0.45 * max(w, sit))) // a hump over the shoulders, lying too
             if (K != 0.0) { // the rump held high, standing: the back arched up to the top of the haunch and round over the tail
                 val k = K * backAt[i] * w * (1 - sit)
@@ -290,8 +297,8 @@ object CatGeometry {
                 b[i] = pt(b[i][0], min(b[i][1] - d, floor - 0.05))
             }
         }
-        val shoulder = at(lie(pt(10.6, 11.4), pt(12.0, 12.0), pt(10.4, 12.6)), S?.shoulder ?: pt(11.2, 8.6), pt(10.8, 10.4), sf, E * max(sf, sit) + R * sit)
-        val hip = at(lie(pt(22.3, 11.4), pt(21.6, 11.6), pt(22.6, 12.6)), S?.hip ?: pt(22.6, 8.4), pt(19.2, 12.6), sh, arch + E * sh + (if (plan.foot == "hare") 0.0 else K * 0.75) * sh * (1 - sit)) // a rabbit's hip stays low in its round haunch
+        val shoulder = at(lie(pt(10.6, 11.4), pt(12.0, 12.0), pt(10.4, 12.6)), S?.shoulder ?: pt(11.2, 8.6), if (F) pt(10.8, 10.6) else pt(10.8, 10.4), sf, E * max(sf, Q) + R * Q)
+        val hip = at(lie(pt(22.3, 11.4), pt(21.6, 11.6), pt(22.6, 12.6)), S?.hip ?: pt(22.6, 8.4), if (F) pt(22.3, 11.4) else pt(19.2, 12.6), sh, arch + E * sh + (if (plan.foot == "hare") 0.0 else K * 0.75) * sh * (1 - sit)) // a rabbit's hip stays low in its round haunch
         var held = 0.0
         if (E < 0) { // a low, deep body (an otter's) is held up whole off its feet, its belly never down through the floor
             for (i in 1 until 5) held = max(held, b[i][1] - (floor - 1.5 * (sf + (sh - sf) * i / 5.0) * (1 - sit)))
@@ -433,7 +440,7 @@ object CatGeometry {
         val st = if (hind) c.sh else c.sf
         val F = c.floor - 0.75
         val f = footfall(i, w, c.plan)
-        val L = c.plan.legLen; val E = (legLift(c.plan) + c.plan.rear) * c.sit // long legs: longer bones; sitting, the front ones stand the chest up
+        val fold = folds(c.plan); val L = c.plan.legLen; val E = if (fold) 0.0 else (legLift(c.plan) + c.plan.rear) * c.sit // long legs: longer bones; sitting, the front ones stand the chest up
         fun at(l: DoubleArray, s: DoubleArray, e: Double): DoubleArray { val p = mixP(l, s, c.sit); return pt(p[0] - (if (far) 1 else 0), c.floor - 16 + p[1] - E * e) }
         val foot = c.plan.foot; val hare = foot == "hare" && hind; val S = shapes[c.plan.shape]; val hoofed = S?.hoofed == true
         val two = S?.legs == 2 // a big bird's two legs stand well apart, the far one set forward
@@ -448,9 +455,11 @@ object CatGeometry {
         val low = if (hind && foot == "hare") mutableListOf(A, at(pt(19.2, 12.6), pt(16.6, 12.6), 0.0), at(pt(22.6, 15.1), pt(20.6, 15.1), 0.0), at(pt(16.4, 15.3), pt(14.4, 15.3), 0.0)) // the long foot flat under it
             else if (hind && S?.legs == 2) mutableListOf(A, at(pt(21.6, 14.2), pt(20.6, 14.4), 0.0), at(pt(23.2, 15.2), pt(22.4, 15.3), 0.0), at(pt(20.2, 15.5), pt(19.4, 15.5), 0.0)) // a bird's folded under its belly, its toes forward
             else if (hind && S?.tuck == true) mutableListOf(A, at(pt(23.2, 14.4), pt(20.8, 14.4), 0.0), at(pt(22.0, 15.1), pt(19.8, 15.1), 0.0), at(pt(23.8, 15.3), pt(21.2, 15.3), 0.0)) // a wyrm's short legs tucked under it
+            else if (hind && fold) mutableListOf(A, at(pt(18.2, 13.0), pt(18.2, 13.0), 0.0), at(pt(21.6, 14.9), pt(21.6, 14.9), 0.0), at(pt(16.6, 15.25), pt(16.6, 15.25), 0.0)) // bedded down, folded under it as lying
             else if (hind) mutableListOf(A, at(pt(18.2, 13.0), pt(14.2, 12.9), 0.0), at(pt(21.6, 14.9), pt(18.0, 15.1), 0.0), at(pt(16.6, 15.25), pt(13.3, 15.25), 0.0))
             else if (S?.tuck == true) mutableListOf(A, at(pt(14.2, 14.5), pt(13.4, 13.6), 0.0), at(pt(13.0, 15.0), pt(12.8, 14.8), 0.0), at(pt(14.6, 15.25), pt(13.6, 15.25), 0.0))
             else if (hoofed) mutableListOf(A, at(pt(12.0, 14.4), pt(12.0, 14.2), 0.0), at(pt(9.2, 15.1), pt(9.0, 15.0), 0.0), at(pt(12.0, 15.3), pt(11.8, 15.3), 0.0)) // lying and sitting, folded under the chest: the knee forward, the hoof back
+            else if (fold) mutableListOf(A, at(pt(11.8, 14.3), pt(12.0, 14.2), 0.0), at(pt(8 + feet * 0.7, 14.9), pt(9.0, 15.0), 0.0), at(pt(5.4 + feet, 15.25), pt(11.8, 15.3), 0.0)) // bedded down, as a hoofed build's
             else mutableListOf(A, at(pt(11.8, 14.3), pt(11.5, 12.4), 0.65), at(pt(8 + feet * 0.7, 14.9), pt(10.0, 14.0), 0.25), at(pt(5.4 + feet, 15.25), pt(9.6, 15.25), 0.0))
         if (c.side != 0.0) { // flopped: front legs out forward, hind ones back, along the floor
             val out = if (hind) pts(0.0, 0.0, 25.6, 13.6, 27.8, 14.6, 29.4, 15.25) else pts(0.0, 0.0, 8.8, 14.2, 5.8, 14.9, 3.6, 15.25)
@@ -943,7 +952,7 @@ object CatGeometry {
 
     // ---- the head: 13 x 13 of its own pixels, worn at the plan's headK ----
     fun headAt(c: Trunk): DoubleArray {
-        val up = max(c.sf, c.sit)
+        val up = max(c.sf, if (folds(c.plan)) 0.0 else c.sit) // bedded down, its neck holds its head up as a cat's sat up
         val S = shapes[c.plan.shape]
         if (S != null) { // a build's own trunk carries its head where it says
             val p = mixP(S.head[0], S.head[1], c.sf)

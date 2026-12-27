@@ -51,6 +51,7 @@ class CatRig(private val scope: CoroutineScope) {
     // again with a newer rest: only its new parts are added, the pose it is in stays
     fun init(restJson: String) {
         rest = JSONObject(restJson)
+        stills.clear()
         val again = anims.isNotEmpty()
         for (k in rest.keys()) {
             if (again && (k in anims || k == "eyes")) continue
@@ -60,6 +61,15 @@ class CatRig(private val scope: CoroutineScope) {
                 is Boolean -> set(k, v, 0)
             }
         }
+    }
+
+    // a still picture's rig for a look: rest with the look's own still pose over it (Skins.js still: a lucky cat sits
+    // beckoning; CafeCat restPose), else this one. Before a rest is known, this one (its parts would all read 0)
+    private val stills = HashMap<String, CatRig>()
+    fun still(lk: JSONObject): CatRig {
+        val s = lk.optJSONObject("still") ?: return this
+        if (rest.length() == 0) return this
+        return stills.getOrPut(s.toString()) { CatRig(scope).also { r -> r.init(JSONObject(rest.toString()).also { p -> for (k in s.keys()) p.put(k, s.get(k)) }.toString()) } }
     }
 
     private val pawPose = listOf("paw", "pawX", "pawY", "reach", "pads")
