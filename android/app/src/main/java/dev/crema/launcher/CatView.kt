@@ -454,7 +454,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                     val sx0 = 16 - 1.5 * sit
                     rotate(-rot * face, pivot = Offset(15 + face * (pivot - 15), pivotY)) {
                         translate(0f, lift.toFloat()) {
-                            scale(k, k, pivot = Offset(sx0.toFloat(), c.floor.toFloat())) { fill(CatGeometry.ell(sx0, c.floor, 12 - 4 * sit, 0.7), shadowColor, ga * 0.5f * k) }
+                            scale(k, k, pivot = Offset(sx0.toFloat(), c.floor.toFloat())) { fill(CatGeometry.shadowOf(c.plan)?.let { CatGeometry.ell(it[0], c.floor, it[1], 0.7) } ?: CatGeometry.ell(sx0, c.floor, 12 - 4 * sit, 0.7), shadowColor, ga * 0.5f * k) }
                         }
                     }
                 }

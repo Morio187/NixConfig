@@ -204,7 +204,7 @@ for (const s of S.list) {
     assert(up.b.slice(1, 5).every(p => up.floor - p[1] < 1.6), "only the hamster's feet show under its belly");
     assert(sat.b[4][0] - sat.b[1][0] > sat.t[2][0] - sat.t[1][0], "the sitting hamster is a pear, wide at the floor");
     assert(lay.floor - top(lay) < 0.85 * (up.floor - top(up)), "the lying hamster is a loaf, lower than it stands");
-    assert(M.planOf(S.look("a-mug-us").plan).body.shape === "", "a-mug-us keeps the cat's trunk");
+    assert(M.planOf(S.look("a-mug-us").plan).body.shape === "bean" && M.planOf(S.look("pac-mew").plan).body.shape === "ball", "a-mug-us is a bean and pac-mew a ball");
     // a build with its own trunk sits its front paws up at its chest, and a scarf worn round full pouches stays off the floor
     const paw = M.legJ(sat, 2, { phase: 0, gait: 0, gaitLen: 7, stride: 0, gallop: false, dir: 0, amp: 1 }, 0, 0)[3];
     assert(sat.floor - paw[1] > 3, "the sitting hamster holds its front paws up");

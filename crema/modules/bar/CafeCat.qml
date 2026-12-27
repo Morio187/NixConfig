@@ -921,7 +921,7 @@ Item {
                 ShapePath {
                     strokeWidth: -1
                     fillColor: Theme.c.shadow
-                    PathSvg { path: M.ell(16 - 1.5 * root.sit, root.trunk.floor, 12 - 4 * root.sit, 0.7) }
+                    PathSvg { path: M.shadowD(root.plan, root.sit, root.trunk.floor) }
                 }
             }
 
