@@ -188,7 +188,7 @@ const special = {
     // a visitor came along the rim: it looks over, ears up, and says hello twice (the visitor tips; Bar.qml)
     greet: { n: "says hello to a visitor", s: [{ d: 200, eyes: "wide", look: -1, hy: -1, earL: 10, earR: -10 }, { d: 120, mouth: 0.4 }, { d: 120, mouth: 0 }, { d: 120, mouth: 0.4 }, { d: 120, mouth: 0 },
         { d: 200, eyes: "happy", hy: 0, earL: 0, earR: 0, h: 600 }] },
-    swat: { n: "had enough", s: [{ d: 120, eyes: "squint", earL: -35, earR: 35, flick: 20 }, { d: 0, paw: 70, reach: 8, pawO: 1 }, { d: 70, paw: 115 }, { d: 120, paw: 70 }, { d: 0, pawO: 0, h: 700 }, { d: 200, earL: 0, earR: 0, flick: 0, eyes: "half", h: 900 }] }
+    swat: { n: "had enough", s: [{ d: 120, eyes: "squint", earL: -35, earR: 35, flick: 20 }, { d: 0, paw: 70, reach: 8, pawO: 1 }, { d: 70, paw: 115, h: 220 }, { d: 120, paw: 70, h: 120 }, { d: 0, pawO: 0, h: 700 }, { d: 200, earL: 0, earR: 0, flick: 0, eyes: "half", h: 900 }] }
 };
 
 // ---- out along the island: it stands up and walks; r is the room it has to the island's far end ----

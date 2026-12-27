@@ -11,6 +11,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.Lifecycle
 import java.io.File
@@ -68,6 +70,38 @@ class CatMomentsTest {
         } finally {
             prefs.edit().apply { if (calm) putBoolean("still", calmWas) else remove("still") }.commit()
             Dots.apps.value = was
+        }
+    }
+
+    // ten seconds of stroking: it swats once, with the paw up long enough to see (CatMoves swat); the frames go to
+    // files/swat/ for a look (adb shell run-as dev.crema.launcher ls files/swat)
+    @Test fun aLongStrokeEndsInASwat() {
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        val calm = prefs.contains("still"); val calmWas = prefs.getBoolean("still", false)
+        val dir = File(ctx.filesDir, "swat").apply { deleteRecursively(); mkdirs() }
+        try {
+            prefs.edit().putBoolean("still", false).commit()
+            runBlocking { CatJs.awaitOpen(ctx) }
+            rule.setContent { Cat(132.dp, "house", Color(0x40000000), still = false, room = 60, modifier = Modifier.testTag("dock-cat")) }
+            Thread.sleep(3000) // its sandbox and first look are in
+            val start = CatSwats.count
+            // the stroke's clock is the events' own time: 10.6 s of it, sent at once
+            rule.onNodeWithTag("dock-cat").performTouchInput {
+                down(Offset(width * 0.3f, height * 0.6f))
+                for (i in 0 until 106) { moveTo(Offset(width * (if (i % 2 == 0) 0.7f else 0.3f), height * 0.6f)); advanceEventTime(100) }
+            }
+            rule.waitUntil(3000) { CatSwats.count == start + 1 }
+            val shots = (0 until 30).map { i ->
+                Thread.sleep(40)
+                rule.onNodeWithTag("dock-cat").captureToImage().asAndroidBitmap().also { b ->
+                    File(dir, "f%02d.png".format(i)).outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                }
+            }
+            rule.onNodeWithTag("dock-cat").performTouchInput { up() }
+            fun same(a: android.graphics.Bitmap, b: android.graphics.Bitmap) = a.sameAs(b)
+            assertTrue("the swat moves the cat", shots.zipWithNext().any { (a, b) -> !same(a, b) })
+        } finally {
+            prefs.edit().apply { if (calm) putBoolean("still", calmWas) else remove("still") }.commit()
         }
     }
 

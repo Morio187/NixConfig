@@ -280,7 +280,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
                     if (rub > 40 && clock.move(ch.uptimeMillis)) { count("pets"); if (Calendar.getInstance().get(Calendar.HOUR_OF_DAY) == 3) count("pet3", first = true) }
                     if (clock.swatted()) { // ten seconds of it: one soft swat, and the stroking is over (CafeCat.qml)
                         petting = false; rub = 0f
-                        js?.let { j -> scope.launchPlay(rig, j, "swat", room) }
+                        CatSwats.count++; js?.let { j -> scope.launchPlay(rig, j, "swat", room) }
                     }
                     if (!petting && rub > 40 && !clock.cooling(ch.uptimeMillis)) { petting = true; rig.stop(); rig.set("eyes", "happy", 0); rig.set("earL", -5, 200); rig.set("earR", 5, 200); Sounds.play(ctx, "purr") }
                     if (petting) {
@@ -377,6 +377,9 @@ internal object DockToys { @Volatile var drawn: List<String> = emptyList() }
 
 // how often the dock cat batted at a new notification (CatMomentsTest reads it)
 internal object CatBats { @Volatile var count = 0 }
+
+// how often the dock cat swatted a long stroke (CatMomentsTest reads it)
+internal object CatSwats { @Volatile var count = 0 }
 
 // what the idle draw knows of the world (CafeCat.qml's ctx): music playing, the weather (a clear day until fetched, as the
 // laptop), day or night, and a battery nearly flat that is not charging. No temperature on the phone yet: cold and hot stay off
