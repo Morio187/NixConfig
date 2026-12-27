@@ -66,11 +66,11 @@ Shape {
         }
         PathSvg { path: (leg.lower || leg.raised) && (!leg.feetOnly || leg.shins) ? leg.d.lower : "M0 0" }
     }
-    ShapePath {
+    ShapePath { // raised, the paw a size up: wider than the wrist, not a tube's end
         strokeWidth: 0.3
         strokeColor: leg.lower || leg.raised ? leg.rimC : "transparent"
         fillColor: leg.far ? Qt.darker(leg.cat.pawC, 1.12) : leg.cat.pawC
-        PathSvg { path: leg.lower || leg.raised ? leg.d.paw : "M0 0" }
+        PathSvg { path: leg.raised ? M.pawD(leg.j[3], leg.j[4], 1.25 * leg.cat.plan.legs.paw, M.footOf(leg.cat.plan, 2)) : leg.lower ? leg.d.paw : "M0 0" }
     }
     ShapePath { // the raised paw turned open: a palm pad and four toe beans, toward you
         strokeWidth: -1
