@@ -96,10 +96,12 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 ## 6. crema: launcher signs
 - [x] Sums, unit conversions, time zones, dates (AnswerTest)
 - [ ] Currency conversions (rates need the network: ask the user first)
-- [ ] Settings by name, web, files, wallpapers, windows' equivalent: recent apps by use (P)
+- [x] Settings by name, web, files, wallpapers, recent apps by use (P): Settings pages, the web and emoji were already in the search (AnswerTest); files by name, newest first, with All files access (Clean up's), a row to allow it otherwise (`AnswerTest.theSearchFindsFilesByName`); recent apps by use is the drawer's House blends (usage access)
 - [ ] Translator, dictation, photo search, clipboard (only what Android lets a launcher read), emoji
+  - Dictation: the search field's mic (Voice). Emoji: in the search. Photo search: pictures by file name, with their thumbnail. Clipboard: left out, Android tells the user "crema pasted from your clipboard" on every read, so it would show at each search. Translator: no public API
 - [x] House blends (the shelf above the list) and pastry case (sort by kind): built, `DrawerSortTest`
 - [ ] Taste spoon (needs the files search first, section 4)
+  - A file row shows a picture's or film's thumbnail; which apps have the file open, as the laptop says, Android does not tell a launcher
 - [x] Past tickets: "history" in the search opens Android's own notification history: tested on the emulator, not yet on the Pixel
 - [ ] Ask the barista, only through a service the user has chosen
 
@@ -120,7 +122,8 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Accessories shop, shiny switch (TinsTest passes on the emulator)
 - [x] Sets and the tin diary (TinsTest passes on the emulator)
 - [ ] Furniture and theme shop; the phone's cat doing the sets' tricks
-  - Theme shop: the club's Themes tab buys a look by the laptop's rules (cat-bridge.js lookBuy, tins-test.mjs), worn at once and open in the look picker; TinsTest aThemeIsBoughtOnceAndThenPicked built, not run
+  - Theme shop: the club's Themes tab buys a look by the laptop's rules (cat-bridge.js lookBuy, tins-test.mjs), worn at once and open in the look picker; `TinsTest.aThemeIsBoughtOnceAndThenPicked` passes on the emulator
+  - The sets' tricks: home's cat draws the rewards of the finished sets switched on, one draw in eight as the laptop's (cat-bridge.js catGifts, tins-test.mjs). Furniture shop still open
 - [x] Letters and the cat's gifts, shown (TinsTest passes on the emulator)
 - [x] Quests and today's order, shown (TinsTest passes on the emulator)
 - [x] Bean jar, streak, birthday, the cat's name and last week's receipt in the profile
@@ -139,7 +142,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Every look's own drawer, folders, menus, sheets, page markers, cursor and haptics
 - [x] Look selector with search, favourites, random look
 - [x] Look by time of day: one for the light theme, one for the dark (DayLook.kt, DayLookTest; Home settings → Another look at night)
-- [ ] Steam by the Playing line and the holiday garland in the cat's window: built; the garland has `GarlandTest`; the steam has `steamRisesByWhatPlays` (GlanceLinesTest: drawn while playing, gone when it stops, still under Less motion) and `theSteamRisesAndFalls` (GlanceTest: six wisps, 3 to 18 dp as the laptop's), written but not yet run (no pour or drain on the phone: the user, 2026-12-23)
+- [ ] Steam by the Playing line and the holiday garland in the cat's window: built; the garland has `GarlandTest`; the steam has `steamRisesByWhatPlays` (GlanceLinesTest: drawn while playing, gone when it stops, still under Less motion) and `theSteamRisesAndFalls` (GlanceTest: six wisps, 3 to 18 dp as the laptop's), both pass (`steamRisesByWhatPlays` on the emulator, `theSteamRisesAndFalls` in the JVM tests) (no pour or drain on the phone: the user, 2026-12-23)
 - [ ] Drips: they belong to the laptop's espresso machine, which the phone doesn't have
 - [x] Sounds: the cat, the club, panels and pages, one volume and a switch each; silent mode and Do not disturb respected (Sounds.kt, SoundsTest). The laptop's USB, lock and shot sounds are the phone's own
 - [x] "Less motion" switch (Calm.kt, CalmTest)

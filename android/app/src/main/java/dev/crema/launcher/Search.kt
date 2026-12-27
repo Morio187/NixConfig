@@ -8,6 +8,8 @@ import android.content.pm.LauncherApps
 import android.os.Process
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -183,6 +185,23 @@ object Search {
             }
         }.orEmpty()
     }
+    // up to five files whose name holds the search, newest first: name, folder, what opens it; only with All files access
+    // (Clean up's): without it the store shows crema only its own files, so none at all. Names stay on the phone
+    class Found(val name: String, val where: String, val uri: android.net.Uri, val mime: String)
+    fun files(ctx: Context, q: String): List<Found> {
+        val t = q.trim()
+        if (t.length < 2 || !CleanUp.allowed()) return emptyList()
+        val M = android.provider.MediaStore.Files.FileColumns.DISPLAY_NAME
+        val all = android.provider.MediaStore.Files.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL)
+        return ctx.contentResolver.query(all, arrayOf(android.provider.MediaStore.Files.FileColumns._ID, M, android.provider.MediaStore.Files.FileColumns.RELATIVE_PATH, android.provider.MediaStore.Files.FileColumns.MIME_TYPE),
+            "$M LIKE ? ESCAPE '\\' AND ${android.provider.MediaStore.Files.FileColumns.MIME_TYPE} IS NOT NULL", arrayOf("%" + t.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"),
+            "${android.provider.MediaStore.Files.FileColumns.DATE_MODIFIED} DESC")?.use { c ->
+            buildList { while (c.moveToNext() && size < 5) add(Found(c.getString(1) ?: "", (c.getString(2) ?: "").trimEnd('/'), android.content.ContentUris.withAppendedId(all, c.getLong(0)), c.getString(3) ?: "*/*")) }
+        }.orEmpty()
+    }
+    fun open(ctx: Context, f: Found) = tryOpen(ctx, "No app opens ${f.name}") {
+        ctx.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(f.uri, f.mime).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)); opened = true
+    }
     // the dialer with the number typed (the user presses call there: crema asks for no phone permission), or a new message
     fun call(ctx: Context, number: String) = tryOpen(ctx, "No app can call") { ctx.startActivity(Intent(Intent.ACTION_DIAL, android.net.Uri.fromParts("tel", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     fun message(ctx: Context, number: String) = tryOpen(ctx, "No app can send messages") { ctx.startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.fromParts("smsto", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -220,7 +239,7 @@ object Search {
 // the sections under the apps in the drawer while a query is typed, full width, in the look's surfaces
 fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<String, android.net.Uri, String?>>, look: Look, p: Palette,
                                 radius: androidx.compose.ui.unit.Dp, club: (() -> Unit)?, place: (() -> Unit)?, wall: (() -> Unit)?, clean: (() -> Unit)?, store: String?,
-                                shortcuts: List<android.content.pm.ShortcutInfo>, appName: (android.content.pm.ShortcutInfo) -> String?, events: List<Triple<String, String, Intent>>, sync: (() -> Unit)? = null, askContacts: () -> Unit) {
+                                shortcuts: List<android.content.pm.ShortcutInfo>, appName: (android.content.pm.ShortcutInfo) -> String?, events: List<Triple<String, String, Intent>>, sync: (() -> Unit)? = null, files: List<Search.Found> = emptyList(), askContacts: () -> Unit) {
     if (q.isBlank()) return
     val shape = RoundedCornerShape(radius)
     // a group is one rounded container, its rows split by hairlines, as in Home settings; one grid item, so the
@@ -298,6 +317,9 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<Str
     else if (!Search.canReadContacts(ctx)) group(null, listOf(Hit("ask-contacts", "Search your contacts too", "crema reads them on the phone only", { Person(ink) }, act = askContacts)))
     if (events.isNotEmpty()) group("Calendar", events.mapIndexed { i, (title, at, open) ->
         Hit("event-$i", title, at, { CalendarMark(ink) }) { tryOpen(ctx, "No calendar app") { ctx.startActivity(open) } } })
+    // files by name, a picture or film with its thumbnail (the laptop's Taste spoon, as a phone can); without All files access, a row to allow it
+    if (files.isNotEmpty()) group("Files", files.mapIndexed { i, f -> Hit("file-$i", f.name, f.where.ifEmpty { null }, { FileMark(ink, f) }) { Search.open(ctx, f) } })
+    else if (q.trim().length >= 2 && !CleanUp.allowed()) group(null, listOf(Hit("ask-files", "Search your files too", "With All files access, as Clean up uses; on the phone only", { FileMark(ink, null) }) { CleanUp.ask(ctx) }))
     group("Web", listOfNotNull(Hit("web", "Search the web for “${q.trim()}”", null, { if (look.world.house) HouseGlyph("travel_explore", ink, 22.dp) else Globe(ink) }) { Search.web(ctx, q.trim()) },
         store?.let { pkg -> Hit("store", "Search apps for “${q.trim()}”", "In the app store", { SettingsMark(ink, pkg) }) { Search.storeSearch(ctx, q.trim(), pkg) } }))
 }
@@ -348,6 +370,24 @@ fun LensMark(ink: Color) = Canvas(Modifier.size(20.dp)) {
     drawRoundRect(ink, Offset(w * 0.08f, w * 0.08f), Size(w * 0.84f, w * 0.84f), androidx.compose.ui.geometry.CornerRadius(w * 0.26f), style = st)
     drawCircle(ink, w * 0.17f, center, style = st)
     drawCircle(ink, w * 0.06f, Offset(w * 0.72f, w * 0.72f))
+}
+
+// a file: a picture's or film's own thumbnail where the phone makes one, else a page with its corner turned, in the look's ink
+@Composable
+private fun FileMark(ink: Color, f: Search.Found?) {
+    val ctx = LocalContext.current
+    val thumb by androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, f?.uri) {
+        if (f != null && (f.mime.startsWith("image/") || f.mime.startsWith("video/")))
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { ctx.contentResolver.loadThumbnail(f.uri, android.util.Size(96, 96), null).asImageBitmap() }.getOrNull() }
+    }
+    val t = thumb
+    if (t != null) Image(t, null, Modifier.size(30.dp).clip(RoundedCornerShape(6.dp)), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+    else Canvas(Modifier.size(22.dp)) {
+        val w = size.width; val st = Stroke(1.6.dp.toPx())
+        val page = androidx.compose.ui.graphics.Path().apply { moveTo(w * 0.2f, w * 0.08f); lineTo(w * 0.6f, w * 0.08f); lineTo(w * 0.8f, w * 0.28f); lineTo(w * 0.8f, w * 0.92f); lineTo(w * 0.2f, w * 0.92f); close() }
+        drawPath(page, ink, style = st)
+        drawLine(ink, Offset(w * 0.6f, w * 0.08f), Offset(w * 0.6f, w * 0.28f), st.width); drawLine(ink, Offset(w * 0.6f, w * 0.28f), Offset(w * 0.8f, w * 0.28f), st.width)
+    }
 }
 
 // a calendar page, in the look's ink, for the search's events

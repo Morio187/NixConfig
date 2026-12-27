@@ -112,4 +112,37 @@ class AnswerTest {
         node("search-wall").performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithTag("wallpaper", true).fetchSemanticsNodes().isNotEmpty() }
     }
+
+    // files by name, newest first, a picture with its thumbnail; without All files access a row to allow it. Two made-up
+    // files of crema's own in Download, removed again; the access is the tests' switch (CleanUp.testRoot), not the phone's
+    @Test fun theSearchFindsFilesByName() {
+        val stem = "crema-taste-" + System.nanoTime() % 100000
+        val r = ctx.contentResolver; val col = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI
+        fun put(name: String, mime: String, write: (java.io.OutputStream) -> Unit) = r.insert(col, android.content.ContentValues().apply {
+            put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name); put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime)
+            put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Download/")
+        })!!.also { u -> r.openOutputStream(u)!!.use(write) }
+        val made = listOf(put("$stem-notes.txt", "text/plain") { it.write("a note".toByteArray()) },
+            put("$stem-photo.png", "image/png") { android.graphics.Bitmap.createBitmap(64, 64, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(0xff8a5a3c.toInt()) }.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) })
+        try {
+            node("home").performTouchInput { swipeUp(startY = bottom * 0.85f, endY = top + height * 0.3f, durationMillis = 200) }
+            rule.waitForIdle()
+            if (!android.os.Environment.isExternalStorageManager()) {
+                node("drawer-search").performTextInput(stem); rule.waitForIdle()
+                rule.waitUntil(3000) { rule.onAllNodesWithTag("ask-files", true).fetchSemanticsNodes().isNotEmpty() }
+                node("file-0").assertDoesNotExist()
+                node("drawer-search").performTextClearance(); rule.waitForIdle()
+            }
+            CleanUp.testRoot = ctx.cacheDir
+            node("drawer-search").performTextInput(stem); rule.waitForIdle()
+            rule.waitUntil(5000) { rule.onAllNodesWithTag("file-1", true).fetchSemanticsNodes().isNotEmpty() }
+            for (n in listOf("$stem-photo.png", "$stem-notes.txt")) assertTrue(n, rule.onAllNodesWithText(n, useUnmergedTree = true).fetchSemanticsNodes().size == 1)
+            assertTrue("each under its folder", rule.onAllNodesWithText("Download", useUnmergedTree = true).fetchSemanticsNodes().size >= 2); node("ask-files").assertDoesNotExist()
+            val top = { t: String -> node(t).fetchSemanticsNode().boundsInRoot.top }
+            assertTrue("files above the web", top("file-1") < top("web"))
+            Thread.sleep(800)
+            InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()?.let { b ->
+                java.io.File(java.io.File(ctx.filesDir, "shots").apply { mkdirs() }, "search-files.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
+        } finally { CleanUp.testRoot = null; for (u in made) r.delete(u, null, null) }
+    }
 }
