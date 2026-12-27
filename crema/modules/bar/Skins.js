@@ -392,8 +392,8 @@ const plans = {
     // a badger: low, flat and wedge-shaped on short thick legs flat on the floor, a pointed snout, small eyes and ears
     badger: { size: 0.9, body: { depth: 0.86, hump: 0.25 }, legs: { len: 0.58, thick: 1.25, paw: 1.05, foot: "plant" }, head: { k: 0.76, muzzle: 0.55, nose: "button", whiskers: 0.3, eyeK: 0.7, eye: "round" },
         ear: { scale: 0.8 }, gait: "amble" },
-    // a lynx: long legs on big furred feet, a short muzzle
-    lynx: { legs: { len: 1.1, thick: 1.02, paw: 1.25 }, head: { muzzle: 0.15 } },
+    // a lynx: long legs on big furred feet, a short muzzle, ears a fifth smaller than a cat's, a short tail
+    lynx: { legs: { len: 1.1, thick: 1.02, paw: 1.25 }, head: { muzzle: 0.15 }, ear: { scale: 0.8 }, tail: { len: 0.55 } },
     // a skunk: small and low, a pointed face with small round ears, walking on its soles; a big brush held up over it
     skunk: { size: 0.74, body: { depth: 1.05, hump: 0.4, back: 1.2 }, legs: { len: 0.7, thick: 0.95, paw: 0.85, foot: "plant" }, head: { k: 0.78, muzzle: 0.45, nose: "button", whiskers: 0.4, eyeK: 0.8, eye: "round" },
         ear: { scale: 0.85 }, tail: { len: 1.2, fluff: 1, carry: "plume" }, gait: "amble" },
@@ -467,13 +467,15 @@ function planFor(s) {
         p[k] = typeof o[k] === "object" ? Object.assign({}, b[k], o[k]) : o[k];
     return p;
 }
+// a lynx's cheek ruff: pale fur hanging in points below the jaw, one dark streak through it (head pixels, the left; mx the right)
+const LYNX_RUFF = "M2.6 7.8Q1.2 8.8 0.3 10.2L1.2 10.4L0.4 12.4L1.8 11.6L2 13.2L3 11.8L3.6 12.8Q4 11 4.4 9.6Z", LYNX_STREAK = "M2.2 9.4Q1.6 10.4 1.5 11.4";
 const sp = {
     fox: (f, w, l) => ({ fur: f, inner: w, ear: "fox", earIn: w, stripes: false, legs: [l, l], paw: l, tail: { w: 4.2, tip: w }, body: [chest(w)], head: [{ f: w, d: FOXMUZZLE }], moves: ["mouse dive"], plan: "fox" }),
     redpanda: (f, l) => ({ fur: f, inner: W, ear: "round", earC: W, earIn: f, stripes: false, legs: [l, l], paw: l, tail: { w: 4, ring: lighter(f, 0.35) },
         head: [{ f: W, d: MUZZLE + ell(4.2, 4.6, 0.9, 0.55) + ell(8.6, 4.6, 0.9, 0.55) }, { s: darker(f, 0.25), w: 0.7, d: "M3.8 7.6L3.4 10.4M8.6 7.6L9 10" }], moves: ["rears up"] }),
     raccoon: (f, m) => ({ fur: f, inner: W, ear: "round", earC: f, earIn: W, stripes: false, legs: [m, m], paw: m, tail: { w: 3.6, ring: m },
         head: [{ f: W, d: MUZZLE }, { f: m, d: "M1.6 7.6C2 5.4 5 5.6 6.5 6.6C8 5.6 11 5.4 11.4 7.6C11 8.4 8 8.2 6.5 7.6C5 8.2 2 8.4 1.6 7.6Z" }], eye: W, moves: ["washes a snack"] }),
-    lynx: (f, s) => merge({ fur: f, plan: "lynx", ear: "tuft", tail: { k: "bob", tip: "#2a2018" }, head: [{ f: lighter(f, 0.5), d: "M1.8 9.6L0.6 11.6L2.8 10.8ZM11.2 9.6L12.4 11.6L10.2 10.8Z" }], moves: ["ear tufts twitch", "mouse dive"] }, pat.spots(s)),
+    lynx: (f, s) => merge({ fur: f, plan: "lynx", ear: "tuft", rim: lighter(f, 0.35), tail: { k: "bob", tip: "#2a2018" }, head: [{ f: lighter(f, 0.55), d: LYNX_RUFF + mx(LYNX_RUFF) }, { s: darker(f, 0.45), w: 0.45, d: LYNX_STREAK + mx(LYNX_STREAK) }], moves: ["ear tufts twitch", "mouse dive"] }, pat.spots(s)),
     // its flank stripes laid over the haunch, not under it (sitting, the near thigh would cover the back's hind half and
     // crowd them all forward of it), so the thigh's own upper bands go
     tiger: (f, s) => { const p = pat.tiger(s); return merge({ fur: f, inner: W, ear: "round", earIn: W, plan: "tiger", moves: ["roar"] },
@@ -874,7 +876,7 @@ Object.assign(sp, {
     skunk: (f, s) => ({ fur: f, inner: f, nose: "#1a1616", plan: "skunk", ear: "small", earIn: f, stripes: false, tail: { w: 5, c: f, tip: lum(f) < 0.3 ? "" : s, top: s }, body: [coat({ f: s, under: false, d: spine(0, 20, 3) })], head: [{ f: s, d: "M6.5 2.4L7.2 5.8L6.5 7.4L5.8 5.8Z" }], moves: ["vanishes in smoke"] }),
     // a white face, a black stripe from the nose over each eye back to the ear
     badger: (f, w) => ({ fur: f, ear: "small", earIn: w, stripes: false, eye: "#2a1e18", iris: "#1a1210", plan: "badger", rim: "#84766a", legs: ["#2a2420", "#2a2420"], paw: "#2a2420", tail: { k: "stub", c: f, w: 1.4 },
-        head: [{ f: w, d: ell(6.5, 7.4, 5.4, 4.8) }, { f: "#2a2420", d: "M3.6 9.8Q3.1 7 2.2 4.3L3.9 3.4Q5.3 6 5.4 9.6ZM6 9.6Q6.9 6.4 9.2 3.3L10.9 4.1Q8.6 7 7.4 9.9Z" }], moves: ["scratches its back"] }),
+        head: [{ f: w, s: "#6e6862", w: 0.5, d: ell(6.5, 7.4, 5.4, 4.8) }, { f: "#2a2420", d: "M3.6 9.8Q3.1 7 2.2 4.3L3.9 3.4Q5.3 6 5.4 9.6ZM6 9.6Q6.9 6.4 9.2 3.3L10.9 4.1Q8.6 7 7.4 9.9Z" }], moves: ["scratches its back"] }),
     fennec: (f, w) => ({ fur: f, inner: w, ear: "fennec", earIn: "#f0c0b0", stripes: false, tail: { w: 3.8, tip: "#2a2018" }, body: [chest(w)], head: [{ f: w, d: MUZZLE }], moves: ["mouse dive"], plan: "fennec" }),
     // the cheetah's tear lines, bold enough to see on the bar, from the eye to the corner of the mouth
     cheetah: (f, s) => merge({ fur: f, inner: W, ear: "round", earIn: lighter(f, 0.4), plan: "cheetah", head: [{ s: s, w: 1.15, d: "M3.7 7.7Q3.28 8.82 3.35 10.09M8.8 7.7Q9.29 8.82 9.24 10.09" }], moves: ["charges"] }, pat.spots(s)),
@@ -884,7 +886,7 @@ Object.assign(sp, {
     // tail a brush curled over the back, white beneath
     // a husky: its tail a full plume in the coat's colour, a pale round end; white legs (on a coat darker than them); a dark cap down to a point between the eyes
     // (cap), white brow spots, and the white mask under the eyes kept behind the nose
-    husky: (f, w, cap) => Object.assign(lum(f) > 0.7 ? {} : { legs: [mix(w, f, 0.3), w], paw: w }, { fur: f, inner: w, ear: "fox", earIn: w, eye: "#5aa0d8", stripes: false, tail: { c: f, tip: cap ? "" : mix(w, f, 0.45), w: 4.4 }, body: [chest(w)], plan: "husky",
+    husky: (f, w, cap) => Object.assign(lum(f) > 0.7 ? {} : { legs: [mix(w, f, 0.42), mix(w, f, 0.14)], paw: mix(w, f, 0.1) }, { fur: f, inner: w, ear: "fox", earIn: w, eye: "#5aa0d8", stripes: false, tail: { c: f, tip: cap ? "" : mix(w, f, 0.45), w: 4.4 }, body: [chest(w)], plan: "husky",
         head: (cap ? [{ f: cap, d: "M1.8 6.6C1.9 5.6 2.3 4.7 3 4.1C4.1 3.1 5.3 2.8 6.6 2.8C8 2.8 9.3 3.2 10.1 4.2C10.7 4.9 11.1 5.7 11.2 6.6Q10.4 5.4 8.1 5.2Q6.9 5.3 6.5 6.4L6.2 7.6L5.9 6.4Q5.5 5.3 4.3 5.2Q2.6 5.4 1.8 6.6Z" }] : [])
             .concat([{ f: w, d: "M2.6 7.6Q3.2 6.5 4.3 7.9Q5.4 8.5 6.2 7.9Q7 8.5 8.1 7.9Q9.6 6.4 10.6 7.4Q10.9 10 9.4 11.1Q6.4 12 4 11.1Q3 10.4 2.6 7.6Z" + ell(4.4, 4.6, 0.7, 0.4) + ell(8, 4.6, 0.7, 0.4) }, { f: w, d: THROAT }]), moves: ["howl"] }),
     koala: (f, m) => ({ fur: f, inner: W, ear: "koala", earC: f, earIn: m, stripes: false, nose: "#2a2420", eye: "#1e1612", tail: { k: "none" }, plan: "koala", head: [{ f: lighter(f, 0.4), d: MUZZLE }], moves: ["scratches its back"] }),

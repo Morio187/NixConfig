@@ -554,6 +554,8 @@ private fun DrawScope.drawTail(fr: CatFrame, line: List<DoubleArray>, t: JSONObj
         stroke(d.fin, fr.shade.copy(alpha = fr.shade.alpha * 0.6f), 0.2f, a)
     }
     if (brush && !outline) { stroke(d.edge, fr.edge, 0.5f, a); stroke(d.locks, fr.edge, 0.5f, a) } // a pale brush's edge under its locks: one line, not broken where a lock stands out
+    val tipC = color(t.optString("tip"))
+    if (!front && !brush && fr.rim != null && tipC != null && lightness(tipC) < 0.3f) stroke(d.tip, fr.rim, 0.6f, a) // a dark tip's light rim; the fur over it hides its inner half
     val part = if (whole) d.d else d.front
     fill(if (front) part else if (brush) d.edge else d.d, coat, a)
     if (front) stroke(if (whole) part else d.frontEdge, fr.shade, 0.3f, a) // told apart from the belly behind it
@@ -655,8 +657,8 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double, turn: Double) {
                 val earC = color(ear.optString("c")) ?: fr.fur
                 val earIn = color(ear.optString("inC"))
                 val tufts = ear.optString("x", "M0 0").let { x -> tuftsOf.getOrPut(x) { if (x == "M0 0") emptyList() else x.split("M").filter { it.isNotBlank() }.map { "M$it" } } }
-                rotate(r["earL"], pivot = Offset(4.2f, 4.4f)) { scale(es, es, pivot = Offset(4.2f, 4.4f)) { fill(CatGeometry.earD(ear.optString("L")), earC, a); stroke(CatGeometry.earD(ear.optString("L")), fr.earEdge, 0.35f, a); fill(CatGeometry.earD(ear.optString("Li")), earIn, a); tufts.getOrNull(0)?.let { fill(it, fr.dark, a) } } }
-                rotate(r["earR"], pivot = Offset(9f, 4.2f)) { scale(es, es, pivot = Offset(9f, 4.2f)) { fill(CatGeometry.earD(ear.optString("R")), earC, a); stroke(CatGeometry.earD(ear.optString("R")), fr.earEdge, 0.35f, a); fill(CatGeometry.earD(ear.optString("Ri")), earIn, a); tufts.getOrNull(1)?.let { fill(it, fr.dark, a) } } }
+                rotate(r["earL"], pivot = Offset(4.2f, 4.4f)) { scale(es, es, pivot = Offset(4.2f, 4.4f)) { fill(CatGeometry.earD(ear.optString("L")), earC, a); stroke(CatGeometry.earD(ear.optString("L")), fr.earEdge, 0.35f, a); fill(CatGeometry.earD(ear.optString("Li")), earIn, a); tufts.getOrNull(0)?.let { fill(it, fr.dark, a); if (fr.rim != null && lightness(fr.dark) < 0.3f) stroke(it, fr.rim, 0.3f, a) } } }
+                rotate(r["earR"], pivot = Offset(9f, 4.2f)) { scale(es, es, pivot = Offset(9f, 4.2f)) { fill(CatGeometry.earD(ear.optString("R")), earC, a); stroke(CatGeometry.earD(ear.optString("R")), fr.earEdge, 0.35f, a); fill(CatGeometry.earD(ear.optString("Ri")), earIn, a); tufts.getOrNull(1)?.let { fill(it, fr.dark, a); if (fr.rim != null && lightness(fr.dark) < 0.3f) stroke(it, fr.rim, 0.3f, a) } } }
                 // skull, the shade under its cheek, the light on its brow, the muzzle; the face on it turned (yaw); a plan's cheek pouches swell the first two
                 fill(CatGeometry.snoutD(CatGeometry.pouchD(CatGeometry.skullAt(plan, (1 - fr.c.sf) * (1 - fr.c.sit)), plan.pouch), plan.muzzle), fr.fur, a) // a plan's own skull, or the cat's
                 if (plan.shape == "" && plan.skull == "") fill(fc(CatGeometry.pouchD(CatGeometry.cheek, plan.pouch)), fr.shade, a) // no shade crescent on a build with its own trunk or head

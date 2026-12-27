@@ -724,6 +724,7 @@ Item {
     readonly property color pupilC: darkEyed || silhouette ? lk.eye : dark
     // a lynx's ear tufts, one per ear
     readonly property var tufts: lk.ear.x === "M0 0" ? [] : lk.ear.x.split("M").filter(s => s.trim()).map(s => "M" + s)
+    readonly property color tuftRim: lk.rim && dark.hslLightness < 0.3 ? lk.rim : "transparent" // dark tufts hold on a dark ground (a look's rim)
 
     // a glitching skin skips sideways and flickers now and then; a floating one bobs
     property real jx: 0
@@ -1088,12 +1089,12 @@ Item {
                 Layers {
                     anchors.fill: parent
                     transform: [Scale { origin.x: 4.2; origin.y: 4.4; xScale: root.plan.ear.scale; yScale: root.plan.ear.scale }, Rotation { origin.x: 4.2; origin.y: 4.4; angle: root.earL }]
-                    l: [{ f: root.tint(root.lk.ear.c), s: root.earEdge, w: 0.35, d: M.earD(root.lk.ear.L) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Li) }, root.tufts[0] ? { f: root.dark, d: root.tufts[0] } : {}]
+                    l: [{ f: root.tint(root.lk.ear.c), s: root.earEdge, w: 0.35, d: M.earD(root.lk.ear.L) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Li) }, root.tufts[0] ? { f: root.dark, s: root.tuftRim, w: 0.3, d: root.tufts[0] } : {}]
                 }
                 Layers {
                     anchors.fill: parent
                     transform: [Scale { origin.x: 9; origin.y: 4.2; xScale: root.plan.ear.scale; yScale: root.plan.ear.scale }, Rotation { origin.x: 9; origin.y: 4.2; angle: root.earR }]
-                    l: [{ f: root.tint(root.lk.ear.c), s: root.earEdge, w: 0.35, d: M.earD(root.lk.ear.R) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Ri) }, root.tufts[1] ? { f: root.dark, d: root.tufts[1] } : {}]
+                    l: [{ f: root.tint(root.lk.ear.c), s: root.earEdge, w: 0.35, d: M.earD(root.lk.ear.R) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Ri) }, root.tufts[1] ? { f: root.dark, s: root.tuftRim, w: 0.3, d: root.tufts[1] } : {}]
                 }
                 // skull (a plan's own, M.skullOf), the shade under its cheek, the light on its brow (the cat's round skull's); the face on it turned three-quarters (yaw); a plan's cheek pouches swell the first two
                 Layers {

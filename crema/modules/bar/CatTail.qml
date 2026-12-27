@@ -40,6 +40,15 @@ Shape {
         joinStyle: ShapePath.RoundJoin
         PathSvg { path: rim.on ? tl.d.edge + tl.d.locks : "M0 0" }
     }
+    ShapePath { // a dark tip's light rim (a look's rim), so it holds on a dark ground: the fur laid over it hides its inner half
+        id: tipRim
+        readonly property bool on: !tl.front && !tl.fluff && !!tl.cat.lk.rim && !!tl.cat.lk.tail.tip && tl.tipC.hslLightness < 0.3
+        strokeColor: on ? tl.cat.lk.rim : "transparent"
+        strokeWidth: on ? 0.6 : -1
+        fillColor: "transparent"
+        joinStyle: ShapePath.RoundJoin
+        PathSvg { path: tipRim.on ? tl.d.tip : "M0 0" }
+    }
     ShapePath { // a fan's tails each outlined, warmed by their tips' colour, to tell them apart
         strokeColor: tl.front ? tl.cat.shade : tl.outline ? Qt.tint(tl.cat.shade, Qt.rgba(tl.tipC.r, tl.tipC.g, tl.tipC.b, 0.35)) : tl.cat.edge // told apart from the belly behind it; a pale one from the ground
         strokeWidth: tl.front ? (tl.whole ? 0.3 : -1) : tl.outline ? 0.22 : tl.cat.edge.a > 0 && !tl.fluff && !tl.d.fin ? 0.35 : -1 // a finned tail's edge is its fin's
