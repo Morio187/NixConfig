@@ -331,3 +331,16 @@ console.log("body plan: the cat's plan draws as before (" + fx.trunk.length + " 
     }
     for (const st of states) eq(M.planEyes(M.eyeLayers(st, 0.4, 0), M.CAT.head), M.eyeLayers(st, 0.4, 0), "eyes 2 " + st);
 }
+
+// a leg mark laid on the trunk (uv) is kept to its upper leg (clipD): the honey badger's sitting mantle over its haunch
+{
+    const C = new Function(src("CatMoves.js") + ";return {clipD,trunk,legJ,legD,legMarkD,planOf,pieces}")();
+    assert.strictEqual(C.clipD("M1 1L2 1L2 2L1 2Z", "M0 0L4 0L4 4L0 4Z").length > 0, true, "inside stays");
+    assert.strictEqual(C.clipD("M5 5L6 5L6 6L5 6Z", "M0 0L4 0L4 4L0 4Z"), "", "outside goes");
+    const lk = S.look("honey-badger"), m = lk.marks.leg.find(m => m.uv), c = C.trunk(0, 1, 0, 0, 0, 1, 1, 0, 0, C.planOf(lk.plan));
+    const j = C.legJ(c, 3, { phase: 0, gait: 0, gaitLen: 7, stride: 0, gallop: false, dir: 1, amp: 1 }, 0, 0), d = C.legMarkD(c, 3, j, m.d, true, true);
+    const xs = C.pieces(C.legD(c, 3, j).upper)[0].p, ps = d.slice(1, -1).split("L").map(s => s.split(" ").map(Number));
+    const box = [0, 1].map(k => [Math.min(...xs.map(p => p[k])) - 0.05, Math.max(...xs.map(p => p[k])) + 0.05]);
+    assert(ps.length > 10 && ps.every(p => p[0] >= box[0][0] && p[0] <= box[0][1] && p[1] >= box[1][0] && p[1] <= box[1][1]), "the badger's haunch mantle stays on its thigh");
+    console.log("uv leg marks ok");
+}

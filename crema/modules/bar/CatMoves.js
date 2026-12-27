@@ -1408,8 +1408,11 @@ function legD(c, i, j) {
     return { upper: top(0), rim: top(i % 2 === 1 ? -0.4 : 0.4), // the rim: a line of shade that tells it from the flank
         lower: limb(L.low, L.lowR), edges: limb(L.low, L.lowR, true), paw: pawD(j[3], j[4], (i < 2 ? 0.9 : 1) * (c.P || CAT).legs.paw, footOf(c.P || CAT, i)) };
 }
-// a skin's mark on a leg (Skins.js leg): x 0..10 along its upper part (up) or its lower one, y -5..5 from edge to edge
-function legMarkD(c, i, j, d, up) {
+// a skin's mark on a leg (Skins.js leg): x 0..10 along its upper part (up) or its lower one, y -5..5 from edge to edge;
+// uv: laid on the trunk as a coat's (markD) and kept inside the upper leg, so its lower edge runs on from the coat's
+function legMarkD(c, i, j, d, up, uv) {
+    if (uv)
+        return clipD(markD(d, c, 0, true), legD(c, i, j).upper);
     const L = legLines(c, i, j), p = up ? L.up : L.low, r = up ? L.upR : L.lowR, n = r.length - 1;
     return mapD(d, q => {
         const s = q[0] / 10, a = along(p, s - 0.02), b = along(p, s + 0.02), o = along(p, s), x = b[0] - a[0], y = b[1] - a[1], k = Math.hypot(x, y) || 1;
@@ -2002,6 +2005,45 @@ function planEyes(e, H) {
     const f = (d, rx, ry) => d === none ? d : mapD(d, p => { const cx = p[0] < 6.2 ? 4.3 : 8.1; return [cx + (p[0] - cx) * H.eyeK * rx + H.eyeX + (cx < 6.2 ? -H.eyeGap : H.eyeGap), 6.6 + (p[1] - 6.6) * H.eyeK * ry + H.eyeY]; });
     const r = H.eye === "round";
     return { line: f(e.line, 1, 1), iris: f(e.iris, 1, r ? 1.05 : 1), pupil: f(e.pupil, r ? 1.5 : 1, r ? 0.85 : 1), shine: f(e.shine, 1, 1) };
+}
+// what of path d lies inside the convex outline o, in short straight lines (Sutherland-Hodgman, each curve in 6 steps)
+function clipD(d, o) {
+    const pts = s => {
+        const q = [s.p[0]];
+        for (let i = 1; i < s.p.length; i += 3)
+            for (let k = 1; k <= 6; k++) {
+                const t = k / 6, u = 1 - t;
+                q.push([0, 1].map(n => u * u * u * s.p[i - 1][n] + 3 * u * u * t * s.p[i][n] + 3 * u * t * t * s.p[i + 1][n] + t * t * t * s.p[i + 2][n]));
+            }
+        return q;
+    };
+    // the outline's hull (a limb dips in a hair where its round end meets its side, and one dent's line would cut
+    // across it), counter-clockwise, no point twice
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), half = ps => ps.reduce((h, p) => {
+        while (h.length > 1 && cr(h[h.length - 2], h[h.length - 1], p) <= 0)
+            h.pop();
+        return h.concat([p]);
+    }, []).slice(0, -1);
+    const all = pts(pieces(o)[0]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), box = half(all).concat(half(all.reverse())), m = box.length;
+    let out = "";
+    for (const s of pieces(d)) {
+        let poly = pts(s);
+        for (let i = 0; i < m && poly.length > 2; i++) {
+            const a = box[i], b = box[(i + 1) % m], side = p => cr(a, b, p);
+            const next = [];
+            poly.forEach((p, k) => {
+                const q = poly[(k + 1) % poly.length], sp = side(p), sq = side(q);
+                if (sp >= 0)
+                    next.push(p);
+                if (sp >= 0 !== sq >= 0)
+                    next.push(mixP(p, q, sp / (sp - sq)));
+            });
+            poly = next;
+        }
+        if (poly.length > 2)
+            out += "M" + poly.map(p => n2(p[0]) + " " + n2(p[1])).join("L") + "Z";
+    }
+    return out;
 }
 // a path with every point moved by f
 function mapD(d, f) {

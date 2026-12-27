@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -649,7 +650,10 @@ private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, rais
         val m = lm.getJSONObject(k)
         val up = m.optBoolean("up")
         if (!(if (up) !lower else lower || raised) || (m.has("hind") && m.optBoolean("hind") != (i % 2 == 1))) continue
-        mark(m, CatGeometry.legMarkD(c, i, j, m.optString("d"), up), if (m.optBoolean("sit")) a * c.sit.toFloat() else a, if (far) 1.18f else 1f) // sit: only sitting (a honey badger's mantle over its haunch)
+        val ma = if (m.optBoolean("sit")) a * c.sit.toFloat() else a // sit: only sitting (a honey badger's mantle over its haunch)
+        // uv: laid on the trunk as a coat's and kept inside the upper leg (CatMoves.js legMarkD, clipD), its lower edge running on from the coat's
+        if (m.optBoolean("uv")) clipPath(path(d.upper)) { mark(m, CatGeometry.markD(m.optString("d"), c, 0.0, true), ma, if (far) 1.18f else 1f) }
+        else mark(m, CatGeometry.legMarkD(c, i, j, m.optString("d"), up), ma, if (far) 1.18f else 1f)
     }
 }
 

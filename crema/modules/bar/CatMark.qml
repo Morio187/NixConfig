@@ -24,6 +24,6 @@ Shape {
         strokeWidth: modelData.w || -1
         capStyle: ShapePath.RoundCap
         joinStyle: ShapePath.RoundJoin
-        PathSvg { path: limb ? M.legMarkD(limb.cat.trunk, limb.i, limb.j, modelData.d, !!modelData.up) : trunk ? M.markD(modelData.d, trunk, modelData.s ? modelData.w : 0, modelData.uv) : yaw || snout || pouch || eyes ? M.yawD(M.snoutD(M.pouchD(eyes ? M.eyesOn(modelData.d, eyes) : modelData.d, pouch), snout), yaw) : modelData.d }
+        PathSvg { path: limb ? M.legMarkD(limb.cat.trunk, limb.i, limb.j, modelData.d, !!modelData.up, !!modelData.uv) : trunk ? M.markD(modelData.d, trunk, modelData.s ? modelData.w : 0, modelData.uv) : yaw || snout || pouch || eyes ? M.yawD(M.snoutD(M.pouchD(eyes ? M.eyesOn(modelData.d, eyes) : modelData.d, pouch), snout), yaw) : modelData.d }
     }
 }
