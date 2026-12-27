@@ -12,6 +12,22 @@ import { record, apply, migrate, readFiles } from "./laptop.mjs";
 const { merge, setField, bump, setTotal, total, sums } = createRequire(import.meta.url)("./merge.js");
 const doc = () => ({ fields: {}, counters: {} });
 
+// paid once: a regular's heart both sides paid while apart (club.json:heartsPaid, "kind:heart:beans") is paid back once
+{
+  const { bumpMap } = createRequire(import.meta.url)("./merge.js");
+  const base = bump(doc(), "wardrobe.json:beans", "laptop", 100);
+  const pay = d => bump(bumpMap(JSON.parse(JSON.stringify(base)), "club.json:heartsPaid", d, { "fox:1:50": 1 }), "wardrobe.json:beans", d, 50);
+  const a = pay("laptop"), b = bumpMap(pay("phone-1"), "club.json:heartsPaid", "phone-1", { "owl:1:50": 1 });
+  const both = merge(a, b);
+  assert.equal(total(both, "wardrobe.json:beans"), 150 + 0, "the fox's heart paid on both sides is paid once"); // the owl's paid once, beans not bumped here
+  assert.deepEqual(merge(b, a), both, "commutative");
+  assert.deepEqual(merge(both, both), both, "idempotent");
+  assert.deepEqual(merge(merge(both, a), b), both, "old copies change nothing");
+  assert.equal(total(merge(a, base), "wardrobe.json:beans"), 150, "one side alone keeps its heart");
+  const third = bump(bumpMap(JSON.parse(JSON.stringify(base)), "club.json:heartsPaid", "phone-2", { "fox:1:50": 1 }), "wardrobe.json:beans", "phone-2", 50);
+  assert.equal(total(merge(both, third), "wardrobe.json:beans"), 150, "three sides: still once");
+}
+
 // merge: newer field wins, ties go to the larger device id, counters keep each device's max
 const lap = setField(bump(bump(doc(), "beans", "laptop", 5), "beans", "laptop", 2), "look", "greathall", "laptop", 100);
 const phone = setField(bump(doc(), "beans", "phone", 3), "look", "reef", "phone", 200);

@@ -11,6 +11,9 @@
 //   FIRST  a map of dates: per key the earlier one
 //   MOST   a map of high marks (club.json:stats.max): per key the larger one
 //   ALL    a list that only grows (things bought, skins worn): every entry of both, sorted
+// Paid once (ONCE): a map counter of payments, "what:beans" -> how many devices paid it; one paid on several devices
+// while apart is paid back from the beans by a share no device owns ("once:<key>"), worked out the same on every device
+var ONCE = { "club.json:heartsPaid": "wardrobe.json:beans" };
 var FIRST = /:(gotOn|found)$/, MOST = /\.max$/, ALL = /:(worn|accs|furniture|themes|told|perks|decorOwned|photos)$/;
 
 function newer(x, y) { return y.t > x.t || (y.t === x.t && y.d > x.d); }
@@ -49,6 +52,13 @@ function merge(a, b) {
     // equal s but different n (the same migration made twice from different copies): the same pick on both sides
     for (dev in db) if (!(dev in m) || db[dev].s > m[dev].s || (db[dev].s === m[dev].s && JSON.stringify(db[dev].n) > JSON.stringify(m[dev].n))) m[dev] = db[dev];
     out.counters[k] = m;
+  }
+  for (k in ONCE) {
+    var paid = sums(out, k), key;
+    for (key in paid) if (paid[key] > 1) {
+      var to = out.counters[ONCE[k]] = out.counters[ONCE[k]] || {};
+      to["once:" + key] = { n: -(paid[key] - 1) * (+key.split(":").pop() || 0), s: paid[key] };
+    }
   }
   return out;
 }

@@ -32,7 +32,7 @@ const FILES = ["club.json", "wardrobe.json", "prefs.json", "badges.json", "loyal
 const TEXT = { loyalty: { read: t => ({ stamps: parseInt(t, 10) || 0 }), write: j => String(j.stamps ?? 0) } };
 const COUNTERS = { "club.json": ["xp", "catXp"], "wardrobe.json": ["beans", "tins", "opened", "earned"], "badges.json": ["poured"], loyalty: ["stamps"],
   "counter.json": ["served", "byHand", "perfect", "earned", "stars", "taught", "renown"] };
-const MAPS = { "club.json": ["stats"], "wardrobe.json": ["owned", "shinies", "kinds", "months"], "counter.json": ["lv", "gens"] };
+const MAPS = { "club.json": ["stats", "heartsPaid"], "wardrobe.json": ["owned", "shinies", "kinds", "months"], "counter.json": ["lv", "gens"] };
 // each device's own, never in the doc: the counter's clock, line and bank. The staff's idle pay runs from paidAt on the
 // laptop alone (the phone serves by hand), so nothing another device sends can move it or pay those hours twice
 const LOCAL = { "counter.json": ["line", "arriveAt", "apprAt", "paidAt", "headAt", "next", "bank", "stock", "bakedDay", "starWeek", "tree", "manager"] };

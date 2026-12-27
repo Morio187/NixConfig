@@ -287,6 +287,8 @@ Singleton {
             const n = (a.regulars[kind] ?? 0) + 1, h = C.hearts(n);
             a.regulars = Object.assign({}, a.regulars, { [kind]: n });
             if (h > C.hearts(n - 1)) {
+                const paid = `${kind}:${h}:${50 * h}`;
+                a.heartsPaid = Object.assign({}, a.heartsPaid, { [paid]: (a.heartsPaid[paid] ?? 0) + 1 });
                 Svc.Wardrobe.earn(50 * h);
                 Svc.Notifs.fake(`The ${C.visitorById[kind]?.name ?? kind} is a regular`, `${"♥".repeat(h)} · ${50 * h} beans for coming back.`, "Café club", clubLink("backroom"));
             }
@@ -700,6 +702,7 @@ Singleton {
             property string rainDay: ""
             property string snowYear: "" // the year the first-snow tin came
             property var regulars: ({})
+            property var heartsPaid: ({}) // "kind:heart:beans" -> 1: a heart paid here, paid back once if the phone paid it too (sync/merge.js ONCE)
             property var furniture: []
             property int v: 0 // save version: 2 has the shelf
             property string placed: "" // version 1's one piece out, moved into shelf on load

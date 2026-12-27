@@ -427,7 +427,7 @@ const [c1, c2, c3] = ofTier("common");
     assert.equal(B.placeGiftTake(JSON.stringify(v1), me, NOW, DAY), "null", "catXp a plain field");
 }
 { // the dock's second cat, its visitors and its walk (Bar.qml second, Visitor.qml with Club.qml visit and tip, WindowWalk.qml)
-    const D = new Function(`${bundle}\nreturn { dockSecond, dockVisitor, dockVisit, dockTip, catRoam, catRoamHome, M };`)();
+    const D = new Function(`${bundle}\nreturn { dockSecond, dockVisitor, dockVisit, dockTip, catRoam, catRoamHome, syncMerge, M };`)();
     const doc = (o = {}) => { const d = JSON.parse(club()); d.fields["club.json:mood"] = field(o.mood ?? 50); d.counters["club.json:catXp"] = share(o.catXp ?? 0);
         for (const k of ["second", "regulars", "letters"]) if (o[k] !== undefined) d.fields["club.json:" + k] = field(o[k]); return JSON.stringify(d); };
     const cafe = r => file(r.doc, "club.json");
@@ -448,6 +448,12 @@ const [c1, c2, c3] = ofTier("common");
     // the tenth visit of a kind: its first heart, 50 beans
     r = JSON.parse(D.dockVisit(doc({ regulars: { frog: 9 } }), "frog", false, me, NOW, DAY, 12));
     assert.deepEqual([cafe(r).regulars.frog, file(r.doc).beans], [10, 152]);
+    // the laptop paid the frog's first heart too while apart: after the merge it is paid once (merge.js ONCE)
+    assert.deepEqual(JSON.parse(r.doc).counters["club.json:heartsPaid"][me].n, { "frog:1:50": 1 });
+    const lap = JSON.parse(doc({ regulars: { frog: 10 } }));
+    lap.counters["club.json:heartsPaid"] = { laptop: { n: { "frog:1:50": 1 }, s: 1 } };
+    const was = Object.entries(lap.counters["wardrobe.json:beans"])[0]; lap.counters["wardrobe.json:beans"][was[0]] = { n: was[1].n + 50, s: was[1].s + 1 };
+    assert.equal(file(D.syncMerge(r.doc, JSON.stringify(lap))).beans, 152, "one heart, paid once");
     // the courier: a tin and the first letter
     r = JSON.parse(D.dockVisit(doc({ letters: [] }), "bird", true, me, NOW, DAY, 12)); a = cafe(r);
     assert.deepEqual([a.stats.rare, file(r.doc).tins, a.letters], [1, 4, [{ i: 0, day: DAY, read: false }]]);

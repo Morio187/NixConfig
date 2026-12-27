@@ -735,7 +735,7 @@ function dockVisitor(hour) {
 }
 // a visitor greeted with a tap (Club.qml visit): a heart for a regular every 10 visits with 50 beans a heart, cheer(8),
 // catGain(10), gain(5) and 2 beans; the courier (rare) leaves a café tin and the next letter
-// shortcut: regulars and letters are plain fields, so a visit on each side while apart keeps only the later one; map counters if that matters
+// shortcut: regulars and letters are plain fields, so a visit on each side while apart keeps only the later one (a heart is still paid once); map counters if that matters
 function dockVisit(doc, kind, rare, device, now, day, hour) {
     var c = tinClub(doc, device, day);
     if (!c || (c.d.fields["club.json:catXp"] && !c.d.counters["club.json:catXp"])) return "null";
@@ -744,7 +744,12 @@ function dockVisit(doc, kind, rare, device, now, day, hour) {
         var regs = Object.assign({}, a.regulars), n = (regs[kind] || 0) + 1, h = C.hearts(n);
         regs[kind] = n;
         Merge.setField(c.d, "club.json:regulars", regs, device, now);
-        if (h > C.hearts(n - 1)) beans += 50 * h;
+        if (h > C.hearts(n - 1)) {
+            beans += 50 * h;
+            var paid = {};
+            paid[kind + ":" + h + ":" + 50 * h] = 1;
+            Merge.bumpMap(c.d, "club.json:heartsPaid", device, paid); // paid back once if the laptop paid it too (merge.js ONCE)
+        }
     }
     cheerGain(c, 8, 10, st, device, now);
     if (rare) {
