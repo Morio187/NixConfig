@@ -14,8 +14,8 @@ if (!holidayTin) throw new Error("services/Club.qml: holidayPrice reads differen
 // the café themes for sale (theme/Themes.js list): only what a purchase needs, not the worlds' drawings
 const looks = new Function(fs.readFileSync(path.join(crema, "theme/Themes.js"), "utf8").replace(/^\.(pragma|import).*$/gm, "") + "; return list;")()
     .map(t => ({ id: t.id, name: t.name, about: t.about ?? "", price: t.price, renown: t.renown ?? 0 }));
-// the café club's rules (services/Club.js, as C), the cat's gifts (services/Gifts.js, as G) and the sync's merge
+// the café club's rules (services/Club.js, as C), the counter's (services/Counter.js, as K), the cat's gifts (services/Gifts.js, as G) and the sync's merge
 // (crema/sync/merge.js, the laptop's own), as Merge
 // the toys' full drawings and their moves (modules/bar/ToyArt.js), as A
-module.exports = wrap("modules/bar/CatMoves.js", "M") + wrap("modules/bar/Skins.js", "S") + wrap("modules/bar/ToyArt.js", "A") + wrap("services/Club.js", "C") + wrap("services/Gifts.js", "G")
+module.exports = wrap("modules/bar/CatMoves.js", "M") + wrap("modules/bar/Skins.js", "S") + wrap("modules/bar/ToyArt.js", "A") + wrap("services/Club.js", "C") + wrap("services/Gifts.js", "G") + wrap("services/Counter.js", "K")
     + wrap("sync/merge.js", "Merge") + `var HOLIDAY_TIN = ${holidayTin[1]};\nvar LOOKS = ${JSON.stringify(looks)};\n` + fs.readFileSync(path.join(__dirname, "cat-bridge.js"), "utf8");

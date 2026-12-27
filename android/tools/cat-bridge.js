@@ -706,3 +706,94 @@ function placeGiftTake(doc, device, now, day) {
     Merge.bumpMap(c.d, "club.json:stats", device, st);
     return JSON.stringify({ doc: JSON.stringify(c.d) });
 }
+
+// ---- the counter (Counter.qml serve and earn, CounterPlace.qml's cup), served by hand on the phone ----
+// The café is the laptop's counter.json as synced: the phone reads its staff, upgrades and perks and adds its own
+// drinks to the café's totals, by the laptop's rules (Counter.js, as K). Its line and clock (`here`: line, arriveAt,
+// next, starWeek, bank) are the phone's own, kept by the app: customers come in by K.advance with no staff, so the
+// staff's idle pay runs on the laptop alone (crema/sync/laptop.mjs LOCAL).
+// shortcut: the counter's achievement counts the laptop's place keeps (cFest, cSeason, cOffices, cGroups) don't count a phone drink; add them if the phone ever counts club stats
+var COUNTER_KINDS = C.visitors.filter(function (v) { return v.id !== "owl"; }).map(function (v) { return v.id; });
+function cafeOf(d, day, hour) {
+    var c = fileOf(d, "counter.json"), a = fileOf(d, "club.json");
+    if (!d.counters["counter.json:served"]) return null; // the laptop's café hasn't synced yet
+    var st = { lv: c.lv || {}, gens: c.gens || {}, renown: c.renown || 0, perks: c.perks || [], taught: c.taught || 0 }, date = dateOf(day);
+    return { c: c, st: st, lvl: K.level(c.served || 0),
+        ctx: { seasons: S.holidaysOn(date, a.birthday || ""), fest: K.festival(date), month: date.getMonth(), perks: st.perks, hour: hour } };
+}
+function counterLine(cafe, hereJson, now) {
+    var h = hereJson ? JSON.parse(hereJson) : {};
+    var s = { line: h.line || [], arriveAt: h.arriveAt || now - K.ARRIVE + 3000, apprAt: now, headAt: now, paidAt: now, next: h.next || 0,
+        served: cafe.c.served || 0, starWeek: h.starWeek == null ? -1 : h.starWeek };
+    // no staff and no head barista here: only who comes in (what advance would pay is the laptop's)
+    K.advance(s, now, { lv: cafe.st.lv, gens: {}, renown: cafe.st.renown, perks: cafe.st.perks.filter(function (p) { return p !== "head"; }), taught: 0 },
+        Math.random, COUNTER_KINDS, cafe.ctx);
+    return { line: s.line, arriveAt: s.arriveAt, next: s.next, starWeek: s.starWeek, bank: h.bank || 0 };
+}
+function orderView(o) {
+    var d = K.drinkById[o.drink] || {}, a = K.aim(o);
+    return { drink: o.drink, name: d.name || o.drink, cup: K.wareText(o), ware: o.ware || "glass", size: o.size, shots: o.shots, decaf: !!o.decaf,
+        liquid: o.liquid, milk: o.liquid ? K.milkNames[o.liquid] || o.liquid : "", heat: d.liquid === "milk" ? K.milkText(o) : "", iced: !!d.iced,
+        syrup: o.syrup ? K.syrupNames[o.syrup] || o.syrup : "", syrupId: o.syrup, topping: o.topping ? K.toppingNames[o.topping] : "", toppingId: o.topping,
+        tea: o.tea, note: o.note, pastry: o.pastry ? K.pastryNames[o.pastry] : "", pastryId: o.pastry, fill: a.fill, temp: a.temp, foam: a.foam };
+}
+// what the counter screen shows: the café as synced, the phone's line now (`here` to keep), the kit's settings
+function counterView(doc, hereJson, now, day, hour) {
+    var cafe = cafeOf(JSON.parse(doc), day, hour);
+    if (!cafe) return "null";
+    var h = counterLine(cafe, hereJson, now), st = cafe.st, lvls = K.LEVELS;
+    return JSON.stringify({ here: h, level: cafe.lvl + 1, served: cafe.c.served || 0, next: lvls[cafe.lvl + 1] || 0, price: K.price(st),
+        room: K.line(st), arriveIn: Math.max(0, h.arriveAt + K.arrive(st, cafe.ctx) - now), sweet: K.sweet(st), doser: K.up(st, "doser") > 0,
+        frother: K.up(st, "frother") > 0, knock: K.perk(st, "knock"), milks: K.milksFor(st), syrups: K.syrups.concat(K.seasonal(cafe.ctx).map(function (x) { return K.drinkById[x] && K.drinkById[x].syrup; }).filter(Boolean)),
+        toppings: K.toppings, teas: K.teas, pastries: K.pastries, grind: K.GRIND, basket: K.BASKET, dose: K.DOSE, scald: K.SCALD,
+        names: { milk: K.milkNames, syrup: Object.assign({}, K.syrupNames), topping: K.toppingNames, pastry: K.pastryNames, ware: K.wareNames },
+        line: h.line.map(function (c) {
+            var v = C.visitors.filter(function (x) { return x.id === c.kind; })[0];
+            return { id: c.id, kind: c.kind, who: v ? v.name : c.kind, vip: c.vip || "", due: c.due || 0, made: (c.made || []).length, orders: K.wants(c).map(orderView) };
+        }) });
+}
+// the cup's parts the laptop's hands make by the second, by its rules: a pull's shots, the pitcher on the steam wand
+function counterPull(doc, g, grams, tamp, day, hour) {
+    var cafe = cafeOf(JSON.parse(doc), day, hour);
+    return JSON.stringify({ shots: K.dose(grams).shots, q: K.pullQuality(g, grams, tamp, K.sweet(cafe ? cafe.st : {})) });
+}
+function counterSteam(milkJson, deep, dt, stopAt) {
+    return JSON.stringify(K.steam(JSON.parse(milkJson), deep ? K.STRETCH + 1 : 0, dt, stopAt));
+}
+// a cup handed to customer id (Counter.qml serve): the café's totals and the beans go into the doc as this phone's
+// shares, the line into `here`; the app keeps `here` first, then the doc, so a customer is never paid for twice
+function counterServe(doc, hereJson, id, cupJson, device, now, day, hour) {
+    var d = JSON.parse(doc), cafe = cafeOf(d, day, hour);
+    if (!cafe) return "null";
+    var h = JSON.parse(hereJson), cup = JSON.parse(cupJson), c = h.line.filter(function (x) { return x.id === id; })[0];
+    if (!c) return "null";
+    var st = cafe.st, vip = c.vip === "catering" && now > c.due ? "late" : c.vip || "";
+    var os = K.wants(c), m = K.match(c, cup), o = os[m.i], cash = K.perk(st, "cashier") && os.length + (c.made || []).length > 1;
+    var beans = K.pay(st, o, m.score, vip, cafe.ctx, cup) * (cash ? 1.1 : 1);
+    if (!beans) return JSON.stringify({ result: { score: m.score, stars: K.stars(m.score), beans: 0, left: os.length, vip: vip } });
+    var add = function (k, n) { Merge.bump(d, "counter.json:" + k, device, n); };
+    add("served", 1); add("byHand", 1);
+    if (K.stars(m.score) === 3) add("perfect", 1); // a tip, as Counter.qml TIP (K.TIP shares a const line, so the bundle has no name for it)
+    var made = (c.made || []).concat([Object.assign({ drink: o.drink, score: m.score }, cup)]);
+    var left = os.filter(function (x, i) { return i !== m.i; }), owed = (c.owed || 0) + (cash && left.length ? 0 : beans), paid, res;
+    if (left.length) {
+        paid = cash ? beans : 0;
+        h.line = h.line.map(function (x) { return x.id === id ? Object.assign({}, x, { orders: left, made: made, owed: owed, order: undefined }) : x; });
+        res = { score: m.score, stars: K.stars(m.score), beans: paid, left: left.length, vip: vip, tray: true };
+    } else {
+        h.line = h.line.filter(function (x) { return x.id !== id; });
+        var all = Math.round(made.reduce(function (t, x) { return t + x.score; }, 0) / made.length), rave = c.vip === "critic" && m.score >= K.RAVE;
+        if (rave) add("stars", 1);
+        if (c.vip === "star") Merge.setField(d, "counter.json:photos", (cafe.c.photos || []).concat([{ kind: c.kind, at: now }]), device, now);
+        paid = owed;
+        res = { score: all, stars: K.stars(all), beans: owed, left: 0, vip: vip, rave: rave, drinks: made.length };
+    }
+    // Counter.qml earn: the café counts all of it, the wardrobe the whole beans; the fraction waits in this phone's bank
+    if (paid) {
+        var b = (h.bank || 0) + paid, whole = Math.floor(b);
+        h.bank = b - whole;
+        add("earned", paid);
+        if (whole) { Merge.bump(d, "wardrobe.json:beans", device, whole); Merge.bump(d, "wardrobe.json:earned", device, whole); }
+    }
+    return JSON.stringify({ doc: JSON.stringify(d), here: h, result: res });
+}

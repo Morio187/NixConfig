@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const bundle = createRequire(import.meta.url)("./bundle.js");
-const B = new Function(`${bundle}\nreturn { placeToys, placeToy, placeFling, placeTidy, toysTidy, placeCount, dockCount, placeGift, placeGiftTake, roomView, fishCast, fishReel, roomBuy, roomShelf, roomStar, jarPut, jarTake, nameCat, setBirthday, catLook, catWorn, accView, setsView, setTrick, postView, accBuy, accWear, wearShiny, S, C, G, Merge, HOLIDAY_TIN, fileOf, clubView, syncMerge, tinView, tinBuy, tinOpen, tinAllStart, tinAllStep, tinAllEnd, tradeView, tinTrade, tinSell, tinSellShiny, tinRoast, tinWish };`)();
+const B = new Function(`${bundle}\nreturn { placeToys, placeToy, placeFling, placeTidy, toysTidy, placeCount, dockCount, placeGift, placeGiftTake, roomView, fishCast, fishReel, roomBuy, roomShelf, roomStar, jarPut, jarTake, nameCat, setBirthday, catLook, catWorn, accView, setsView, setTrick, postView, accBuy, accWear, wearShiny, S, C, G, Merge, HOLIDAY_TIN, fileOf, clubView, syncMerge, counterView, counterServe, counterPull, counterSteam, K, tinView, tinBuy, tinOpen, tinAllStart, tinAllStep, tinAllEnd, tradeView, tinTrade, tinSell, tinSellShiny, tinRoast, tinWish };`)();
 const { S, C, G, Merge } = B;
 const me = "phone-1", DAY = "2026-06-10", NOW = 1000; // no holiday on
 const field = v => ({ v, t: 1, d: "laptop" }), share = n => ({ laptop: { n, s: 1 } });
@@ -506,5 +506,40 @@ const [c1, c2, c3] = ofTier("common");
     assert.deepEqual(JSON.parse(B.tinAllEnd(JSON.stringify(more), "main", me, NOW, DAY, 12)), { redo: big + 5 });
     for (const n of [0, -1, 1.5, NaN]) assert.equal(B.tinAllStart(doc, "main", n, turn, me, DAY, ""), "null", `${n} tins`);
     assert.equal(B.tinAllStart(club({ tins: 0 }), "main", 10, view(club({ tins: 0 })).turn, me, DAY, ""), "null", "none to open");
+}
+{ // the counter: the phone's own line, served by the laptop's rules; each customer paid once; no staff pay here
+    const { K } = B;
+    const cafe = (o = {}) => { const d = JSON.parse(club({ beans: 10 })); Object.assign(d.counters, { "counter.json:served": share(o.served ?? 40), "counter.json:earned": share(500),
+        "counter.json:byHand": share(40), "counter.json:perfect": share(3), "counter.json:lv": share(o.lv ?? {}), "counter.json:gens": share(o.gens ?? {}) });
+        Object.assign(d.fields, { "counter.json:perks": field(o.perks ?? []), "counter.json:photos": field([]) }); return JSON.stringify(d); };
+    assert.equal(B.counterView(club(), "", NOW, DAY, 12), "null", "no café until the laptop's has synced");
+    const T = 1_700_000_000_000, doc = cafe();
+    const v0 = JSON.parse(B.counterView(doc, "", T, DAY, 12));
+    assert.equal(v0.line.length, 0);
+    const v = JSON.parse(B.counterView(doc, JSON.stringify(v0.here), T + 5000, DAY, 12));
+    assert.equal(v.line.length, 1, "the first customer a few seconds in");
+    assert.equal(v.level, K.level(40) + 1);
+    const later = JSON.parse(B.counterView(cafe({ gens: { apprentice: 9, grinder: 9 } }), JSON.stringify(v.here), T + 3600_000, DAY, 12));
+    assert.equal(later.line.length, later.room, "an hour on, the line is full: no apprentice serves it on the phone");
+    const c = v.line[0], o = c.orders[0];
+    const cup = { ware: o.ware, size: o.size, shots: Array(o.shots).fill(1), decaf: o.decaf, liquid: o.liquid, fill: o.liquid ? o.fill : 0, syrup: o.syrupId, topping: o.toppingId,
+        ice: o.iced, tea: o.tea, temp: o.temp, foam: o.foam, pastry: o.pastryId };
+    const r = JSON.parse(B.counterServe(doc, JSON.stringify(v.here), c.id, JSON.stringify(cup), me, T + 6000, DAY, 12));
+    const w = r.doc && B.fileOf(JSON.parse(r.doc), "counter.json");
+    if (c.orders.length === 1) {
+        assert.equal(r.result.score, 100, JSON.stringify(o));
+        assert.equal(w.served, 41); assert.equal(w.byHand, 41); assert.equal(w.perfect, 4);
+        const pay = r.result.beans, got = B.fileOf(JSON.parse(r.doc), "wardrobe.json").beans - 10;
+        assert.equal(got, Math.floor(pay), "the whole beans into the wardrobe");
+        assert.ok(Math.abs(r.here.bank - (pay - got)) < 1e-9 && Math.abs(w.earned - 500 - pay) < 1e-9, "the fraction waits in the phone's bank, the café counts all");
+        assert.equal(B.counterServe(r.doc, JSON.stringify(r.here), c.id, JSON.stringify(cup), me, T + 7000, DAY, 12), "null", "served once");
+    }
+    const bad = JSON.parse(B.counterServe(doc, JSON.stringify(v.here), c.id, JSON.stringify({ ...cup, ware: "mug", size: "L", shots: [], liquid: "mixed", syrup: "x", topping: "y", decaf: !o.decaf }), me, T + 6000, DAY, 12));
+    assert.deepEqual([bad.doc, bad.result.beans], [undefined, 0], "a cup that doesn't pass is handed back, nothing paid");
+    // a perfect pull and the wand as the laptop's: rules from Counter.js
+    assert.deepEqual(JSON.parse(B.counterPull(doc, 0.7, 18, 1, DAY, 12)), { shots: 2, q: 1 });
+    const m = JSON.parse(B.counterSteam(JSON.stringify({ amount: 1, temp: 5, foam: 0 }), false, 1, 0));
+    assert.deepEqual(m, K.steam({ amount: 1, temp: 5, foam: 0 }, 0, 1, 0));
+    assert.ok(JSON.parse(B.counterSteam(JSON.stringify({ amount: 1, temp: 5, foam: 0 }), true, 1, 0)).foam === 0, "deep only heats");
 }
 console.log("tins: all checks pass");
