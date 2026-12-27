@@ -475,7 +475,7 @@ const sp = {
         head: [{ f: W, d: MUZZLE + ell(4.2, 4.6, 0.9, 0.55) + ell(8.6, 4.6, 0.9, 0.55) }, { s: darker(f, 0.25), w: 0.7, d: "M3.8 7.6L3.4 10.4M8.6 7.6L9 10" }], moves: ["rears up"] }),
     raccoon: (f, m) => ({ fur: f, inner: W, ear: "round", earC: f, earIn: W, stripes: false, legs: [m, m], paw: m, tail: { w: 3.6, ring: m },
         head: [{ f: W, d: MUZZLE }, { f: m, d: "M1.6 7.6C2 5.4 5 5.6 6.5 6.6C8 5.6 11 5.4 11.4 7.6C11 8.4 8 8.2 6.5 7.6C5 8.2 2 8.4 1.6 7.6Z" }], eye: W, moves: ["washes a snack"] }),
-    lynx: (f, s) => merge({ fur: f, plan: "lynx", ear: "tuft", rim: lighter(f, 0.35), tail: { k: "bob", tip: "#2a2018" }, head: [{ f: lighter(f, 0.55), d: LYNX_RUFF + mx(LYNX_RUFF) }, { s: darker(f, 0.45), w: 0.45, d: LYNX_STREAK + mx(LYNX_STREAK) }], moves: ["ear tufts twitch", "mouse dive"] }, pat.spots(s)),
+    lynx: (f, s) => merge({ fur: f, plan: "lynx", ear: "tuft", rim: lighter(f, 0.35), tail: { k: "bob", tip: "#5e4e40" }, head: [{ f: lighter(f, 0.55), d: LYNX_RUFF + mx(LYNX_RUFF) }, { s: darker(f, 0.45), w: 0.45, d: LYNX_STREAK + mx(LYNX_STREAK) }], moves: ["ear tufts twitch", "mouse dive"] }, pat.spots(s)),
     // its flank stripes laid over the haunch, not under it (sitting, the near thigh would cover the back's hind half and
     // crowd them all forward of it), so the thigh's own upper bands go
     tiger: (f, s) => { const p = pat.tiger(s); return merge({ fur: f, inner: W, ear: "round", earIn: W, plan: "tiger", moves: ["roar"] },
@@ -690,10 +690,11 @@ const mythic = [
             { f: "#e8b830", s: "#a07818", w: 0.25, d: ell(6.4, 12.4, 0.85, 0.85) }, { s: "#a07818", w: 0.25, d: "M5.7 12.5H7.1" }],
         fx: { spark: "foxfire" }, moves: ["foxfire", "nine-tail fan"] }],
     ["Ghost", merge(ghostly, { fur: "#eef0f4", shade: "#c8ccd8", inner: "#ffffff", eye: "#2a2a44", iris: "#2a2a44", nose: "#b8bccc", fx: { alpha: 0.82, float: true, glow: "#c8d8ff" }, moves: ["boo", "fades through the bar", "floats off"] })],
-    // a robot: plated, no whiskers; seams and rivets on its head and body, round joints at the knees and elbows, a segmented tail
-    ["Robot", { fur: "#a8b0b8", shade: "#78808a", inner: "#d0d8e0", eye: "#40e0f0", nose: "#40e0f0", stripes: false, planOver: { head: { whiskers: 0 } }, tail: { ring: "#78808a" },
-        body: [{ s: "#78808a", w: 0.4, d: "M12 7V15M20 7.4V15" }, { f: "#5a626c", d: ell(13, 8.4, 0.35, 0.35) + ell(19, 8.6, 0.35, 0.35) + ell(13, 13.6, 0.35, 0.35) + ell(19, 13.6, 0.35, 0.35) }],
-        head: [{ s: "#6a727c", w: 0.4, d: "M1.6 6.6H4.2M8.8 6.6H11.4M6.5 2.6V4.4" }, { f: "#5a626c", d: ell(2.2, 8.4, 0.3, 0.3) + ell(10.8, 8.4, 0.3, 0.3) }],
+    // a robot: plated, no whiskers; two-tone plates with bold seams and rivets on its body, a jaw hinge and a crown seam on
+    // its head (off the eyes), round joints at the knees and elbows, a tail of separate links (light links, dark gaps)
+    ["Robot", { fur: "#a8b0b8", shade: "#78808a", inner: "#d0d8e0", eye: "#40e0f0", nose: "#40e0f0", stripes: false, planOver: { head: { whiskers: 0 } }, tail: { c: "#a8b0b8", ring: "#4a525c" },
+        body: [coat({ f: "#929aa4", s: "#4a525c", w: 0.5, d: "M1 0.8H7.2V9.2H1ZM13.8 0.8H19.2V9.2H13.8Z" }), coat({ f: "#bcc4cc", s: "#4a525c", w: 0.5, d: "M7.4 0.8H13.6V9.2H7.4Z" }), coat({ f: "#4a525c", d: ell(1.8, 1.6, 0.3, 0.3) + ell(1.8, 8.4, 0.3, 0.3) + ell(6.4, 1.6, 0.3, 0.3) + ell(6.4, 8.4, 0.3, 0.3) + ell(8.2, 1.6, 0.3, 0.3) + ell(8.2, 8.4, 0.3, 0.3) + ell(12.8, 1.6, 0.3, 0.3) + ell(12.8, 8.4, 0.3, 0.3) + ell(14.6, 1.6, 0.3, 0.3) + ell(14.6, 8.4, 0.3, 0.3) + ell(18.4, 1.6, 0.3, 0.3) + ell(18.4, 8.4, 0.3, 0.3) })],
+        head: [{ s: "#5a626c", w: 0.4, d: "M1.4 8.6Q2.2 10.8 4.4 11.8M11.6 8.6Q10.8 10.8 8.6 11.8M6.5 1.8V4" }, { f: "#4a525c", d: ell(1.5, 8.6, 0.4, 0.4) + ell(11.5, 8.6, 0.4, 0.4) }],
         leg: [{ f: "#5a626c", s: "#d0d8e0", w: 0.3, d: ell(0.2, 0, 1, 1) }],
         top: [{ s: "#5a626c", w: 0.5, d: "M6.5 3V0.2" }, { f: "#ff5a4a", d: ell(6.5, 0, 0.7, 0.7) }], moves: ["reboot", "scans"] }],
     ["Galaxy", { fur: "#2a2a5a", shade: "#1a1a3a", inner: "#5a4a9a", eye: "#f0e8ff", nose: "#c8b8ff", stripes: false,
@@ -991,13 +992,15 @@ const statues = [["fox", sp.fox("#d0702a", W, "#2a2018")], ["lynx", sp.lynx("#c8
 statues.forEach(([n, s]) => add("epic", "Bronze " + n, recolour(s, "#b8763a"), 10, ["statue", "bronze"]));
 statues.forEach(([n, s]) => add("epic", "Crystal " + n, merge(recolour(s, "#9ad0f0"), { fx: { alpha: 0.85, glow: "#bfefff" }, moves: ["shines"] }), 10, ["statue", "crystal"]));
 const SIGIL = "M6.5 2.6L7.1 3.6L6.5 4.6L5.9 3.6Z";
-// a fire creature's flames: tongues licking up off its back, laid back toward the rump (uv), hot cores inside them, a
-// flame on its crown between the ears (head pixels) and a brush of a tail tipped in the hot colour
-const tongues = (k, o) => Array.from({ length: 7 }, (_, i) => { const u = 1.2 + i * 2.6 + o, w = 2.9 * k, h = (2.4 + 0.9 * Math.abs(Math.sin(i * 1.9 + 0.6))) * k;
-    return `M${r2(u)} 0.6Q${r2(u + w * 0.2)} ${r2(-h * 0.55)} ${r2(u + w * 0.9)} ${r2(-h)}Q${r2(u + w * 0.7)} ${r2(-h * 0.35)} ${r2(u + w)} 0.6Z`; }).join("");
+// a fire creature's flames: a few tongues of different sizes licking up off its back, laid back toward the rump (uv), hot
+// cores inside them, a flame on its crown between the ears (head pixels) and a brush of a tail tipped in the flame's colour
+// four flames of different sizes, each leaning its own way back, with gaps between: [start, width, height, lean]
+const FLAMES = [[0.6, 3.6, 3.4, 1], [5, 2, 1.8, 0.3], [9.2, 4.4, 4.4, 1.8], [15.6, 2.4, 2.4, 0.6]];
+const tongues = (k, o) => FLAMES.map(([u0, w0, h0, l]) => { const w = w0 * k, h = h0 * k, u = u0 + w0 * (1 - k) * 0.3 + o;
+    return `M${r2(u)} 0.6Q${r2(u + w * 0.2)} ${r2(-h * 0.55)} ${r2(u + w * 0.9 + l * k)} ${r2(-h)}Q${r2(u + w * 0.7)} ${r2(-h * 0.35)} ${r2(u + w)} 0.6Z`; }).join("");
 const CROWN_FLAME = "M6.5 3.9Q4.3 3.1 5 0.8Q5.5 -0.6 6.9 -2.6Q6.7 -0.9 7.9 0.2Q8.9 1.4 8.2 2.9Q7.6 3.9 6.5 3.9Z", CROWN_CORE = "M6.6 3.5Q5.3 2.9 5.9 1.4Q6.2 0.6 6.9 -0.5Q7 0.8 7.6 1.6Q7.9 2.9 6.6 3.5Z";
-const fire = (c, hot) => ({ body: [coat({ f: c, under: false, d: tongues(1, 0) }), coat({ f: hot, under: false, d: tongues(0.5, 0.7) })], top: [{ f: c, d: CROWN_FLAME }, { f: hot, d: CROWN_CORE }],
-    tail: { tip: hot }, planOver: { tail: { fluff: 0.8 } } });
+const fire = (c, hot) => ({ body: [coat({ f: c, under: false, d: tongues(1, 0) }), coat({ f: hot, under: false, d: tongues(0.5, 0.3) })], top: [{ f: c, d: CROWN_FLAME }, { f: hot, d: CROWN_CORE }],
+    tail: { tip: c }, planOver: { tail: { fluff: 0.8 } } });
 [["Ember spirit", "#e0502a", "ember", "#ff9a40", ["breathes fire"]], ["Tide spirit", "#3a8ab0", "bubble", "#80d0f0", ["blows bubbles"]], ["Gale spirit", "#d8e4ec", "leaf", "#e8f4ff", ["floats off"]],
  ["Thunder spirit", "#4a5068", "bolt", "#f2d040", ["calls lightning"]], ["Frost spirit", "#e0f0fa", "snow", "#d0e8ff", ["snow flurry"]], ["Bloom spirit", "#f0b0c8", "petal", "#ffd0e0", ["petal shower"]],
  ["Sun spirit", "#f2c040", "sparkle", "#ffe080", ["shines"]], ["Moon spirit", "#c8ccdc", "star", "#e8ecff", ["wish star"]], ["Star spirit", "#2a2a5a", "star", "#a0b8ff", ["wish star", "floats off"]]
