@@ -138,8 +138,8 @@ const moves = [
     { n: "a mouse runs by", s: [put("p1", "mouse", -40, 9.8), { d: 280, p1o: 1, p1x: -22, e: "lin" }, { d: 280, p1x: -8, e: "lin" }, { d: 70, eyes: "wide", earL: 10, earR: -10, look: -1, h: 300 },
         { d: 280, p1x: -45, p1o: 0, e: "in" }, { d: 200, bx: -6, by: -1.5 }, { d: 120, by: 0, eyes: "open", h: 900 }].concat(walk(0)) },
     { n: "a butterfly lands on it", s: [put("p1", "butterfly", -14, 4, 0.8), { eyes: "open", d: 0 }].concat(flight("p1", [[-8, 3, -1, -1], [-2, 5, -1, -1], [4, 3, 0, -1], [7.5, 5.6, 0, -1]], 0.8), [{ d: 120, p1s: 0.55, eyes: "wide", h: 1500 }], flight("p1", [[0, 2, -1, -1], [-8, 4, -1, 0]], 0.8), [gone("p1", -16, 2), { eyes: "open", d: 0, h: 400 }]) },
-    { n: "the wand toy", s: [put("p1", "wand", 2.2, 4.6, 1, 10), { d: 200, p1o: 1, eyes: "wide", look: -1, lookY: 1, hy: -2 }, { d: 280, p1r: -8 }, { d: 280, p1r: 14 }, { d: 0, paw: 70, pawX: 0.6, pawY: 4, reach: 1.6 },
-        { d: 120, pawO: 1, paw: 110, p1r: -6 }, { d: 120, paw: 70, p1r: 18 }, { d: 280, p1r: -4 }, { d: 120, paw: 115, p1r: 14 }, { d: 120, paw: 70 }, { d: 280, p1y: -6, p1o: 0, pawO: 0, eyes: "open", lookY: 0, hy: 0 }] }, // the toy dangles down to its paw, beside its face
+    { n: "the wand toy", s: [put("p1", "wand", -0.4, 7.9, 1, -40), { d: 200, p1o: 1, eyes: "wide", look: -1, lookY: 1, hy: -2 }, { d: 280, p1r: -48 }, { d: 280, p1r: -32 }, { d: 0, paw: 70, pawX: 0.6, pawY: 4, reach: 1.6 },
+        { d: 120, pawO: 1, paw: 110, p1r: -44 }, { d: 120, paw: 70, p1r: -30 }, { d: 280, p1r: -42 }, { d: 120, paw: 115, p1r: -34 }, { d: 120, paw: 70 }, { d: 280, p1y: -6, p1o: 0, pawO: 0, eyes: "open", lookY: 0, hy: 0 }] }, // the toy comes in slanting from in front of its face, the stick clear of the eyes, the feather down at its paw
     { n: "pops a bubble", s: [put("p1", "bubble", -17, 9, 1.3), { d: 280, p1o: 1, p1x: -7, p1y: 11, e: "lin" }, { d: 280, p1x: 3, p1y: 13.8, eyes: "wide", look: -1, lookY: 1, hy: -2, e: "lin" }, { d: 0, paw: 70, pawX: 0.6, pawY: 4, reach: 1.6 }, { d: 120, pawO: 1, paw: 92 },
         { d: 70, p1s: 2, p1o: 0, eyes: "squint" }, { d: 120, paw: 70, pawO: 0, lookY: 0, hy: 0 }].concat(R(2, [{ d: 70, hr: -10 }, { d: 70, hr: 10 }]), [{ d: 120, hr: 0, eyes: "open", h: 500 }]) },
     { n: "zoomies", s: [{ eyes: "wide", earL: -20, earR: 20, tailUp: 1, d: 120 }, { d: 200, bx: -30, e: "in" }, { d: 120, face: -1 }, { d: 200, bx: 0 }, { d: 120, face: 1 }, { d: 200, bx: -20 }, { d: 120, face: -1 }, { d: 200, bx: 0 }, { d: 120, face: 1, earL: 0, earR: 0, tailUp: 0, eyes: "open" }]
@@ -148,7 +148,7 @@ const moves = [
         R(2, [{ d: 120, mouth: 0.3, tongue: 1 }, { d: 120, mouth: 0, tongue: 0 }])) },
     { n: "brings a gift", s: [{ eyes: "open", d: 0 }].concat(walk(-14), walk(-28), walk(-40), [put("p1", "feather", -37, 13.4, 0.8, 30), { d: 120, p1o: 1 }, { d: 200, face: -1, p1x: -14 }],
         [{ d: 280, bx: -26, p1x: 0, sy: 0.96, e: "lin" }, { d: 280, bx: -12, p1x: 14, e: "lin" }, { d: 280, bx: 0, p1x: 26, sy: 1, e: "lin" }, { d: 200, p1y: 10.4, p1r: 80, eyes: "happy", h: 1500 }, { d: 200, face: 1 }, { d: 280, p1o: 0, h: 300 }]) },
-    { n: "plays with its own tail", s: [{ eyes: "wide", look: -0.3, lookY: 1, d: 0 }, { d: 0, paw: 70, reach: 8 }].concat(R(3, [{ d: 120, flick: 20 }, { d: 70, pawO: 1, paw: -25 }, { d: 120, flick: 0, paw: 15, h: 200 }]), [{ d: 120, pawO: 0, eyes: "happy" }]) },
+    { n: "plays with its own tail", s: [{ eyes: "wide", look: -0.3, lookY: 1, d: 0 }, { d: 0, paw: 70, pawX: 0.6, pawY: 3, reach: 1.6 }].concat(R(3, [{ d: 120, flick: 20 }, { d: 70, pawO: 1, paw: 0 }, { d: 120, flick: 0, paw: 40, h: 200 }]), [{ d: 120, pawO: 0, eyes: "happy" }]) }, // its tail lies round in front along the floor: a low paw
     { n: "catches a snowflake", when: c => c.weather === "snow" || c.month === 11 || c.month <= 1, s: [put("p1", "snow", -3, 1, 0.7), { eyes: "open", d: 0 }].concat(flight("p1", [[-1, 4, -0.5, -1], [-3, 7, -0.6, -0.4], [0, 10, -0.3, 0], [2.4, 12, 0, 0.6]], 0.7),
         [{ d: 70, eyes: "squint", h: 400 }, { d: 280, hy: -1.5, hr: -10, mouth: 0.3 }, { d: 70, hy: 0.5, hx: -1.5, hr: 6, mouth: 0.6, p1o: 0 }, { d: 200, hx: 0, hy: 0, hr: 0, mouth: 0, eyes: "open", h: 500 }]) },
     { n: "a leaf lands on it", when: c => c.month === 9 || c.month === 10, s: [put("p1", "leaf", 22, 1, 0.8, 20), { d: 280, p1o: 1, p1x: 19, p1y: 3, p1r: -20, e: "lin" }, { d: 280, p1x: 22, p1y: 5, p1r: 20, e: "lin" }, { d: 280, p1x: 18, p1y: 6.6, p1r: -10, e: "lin", h: 1200 },
@@ -285,17 +285,17 @@ const big = [
         return [put("p1", "butterfly", -10, 3, 0.8), { d: 200, p1o: 1, eyes: "wide", lookY: -1, look: -1 }].concat(lead(go(0, x), "p1", -6, i => i % 2 ? 3 : 5.5).map((s, i) => s.p1x !== undefined ? Object.assign(s, { p1s: i % 2 ? 0.8 : 0.55 }) : s),
             [{ d: 200, hy: -1.5, hr: -8, h: 300 }], flight("p1", [[x - 8, 2, -1, -1], [x - 16, 4, -1, -1], [x - 26, 2, -1, -1]], 0.8), [gone("p1", x - 36, 1), { d: 200, hr: 0, hy: -1, eyes: "open", lookY: 0, h: 500 }]);
     } },
-    { n: "rolls the yarn off the end", s: r => [put("p1", "yarn", -6, 9.2), { d: 200, p1o: 1, eyes: "wide", look: -1 }, { d: 0, paw: 70, reach: 8 }, { d: 120, pawO: 1, paw: 88 }, { d: 280, p1x: -30, p1r: -400, paw: 70, e: "lin" }, { d: 120, pawO: 0 }]
-        .concat(lead(go(0, -r + 4, "trot"), "p1", -12, 9.2).map((s, i) => s.p1x !== undefined ? Object.assign(s, { p1r: -400 - i * 200 }) : s),
+    { n: "rolls the yarn off the end", s: r => [put("p1", "yarn", 3, 14.1), { d: 200, p1o: 1, eyes: "wide", look: -1, lookY: 1, hy: -2 }, { d: 0, paw: 70, pawX: 0.6, pawY: 4, reach: 1.6 }, { d: 120, pawO: 1, paw: 88 }, { d: 280, p1x: -30, p1r: -400, paw: 70, e: "lin" }, { d: 120, pawO: 0, lookY: 0, hy: 0 }]
+        .concat(lead(go(0, -r + 4, "trot"), "p1", -12, 14.1).map((s, i) => s.p1x !== undefined ? Object.assign(s, { p1r: -400 - i * 200 }) : s),
             [{ d: 280, p1x: -r - 12, p1r: -400 - r * 8, e: "lin" }, { d: 280, p1y: 30, p1o: 0, e: "in" }, { d: 200, bx: -r, rot: -8, lookY: 1, look: -1, eyes: "wide", h: 900 }, { d: 200, rot: 0, lookY: 0, eyes: "open" }, { d: 120, mouth: 0.4, h: 600 }]) },
     { n: "noses a bean to the edge", s: r => [put("p1", "bean", -2, 9.6, 1, 90), { d: 200, p1o: 1, eyes: "open", look: -1, lookY: 1, h: 400 }]
         .concat(lead(go(0, -r + 2, "walk"), "p1", 0, 9.6).map(s => s.bx !== undefined ? Object.assign(s, { hy: 0.5 }) : s),
             [{ d: 200, hx: -2, p1x: -r - 12, h: 200 }, { d: 280, p1y: 30, p1o: 0, p1r: -200, e: "in", hx: 0 }, { d: 200, rot: -6, eyes: "wide", h: 700 }, { d: 200, rot: 0, eyes: "happy", h: 900 }]) },
     { n: "knocks the cup off the far end", s: r => {
         const x = -r + 2;
-        return [put("p1", "cup", x - 5, 9.6), { d: 280, p1o: 1, eyes: "open", h: 300 }, { d: 200, look: -1, h: 500 }].concat(go(0, x),
-            [lie, { d: 0, eyes: "half", look: 1, h: 900 }, { d: 0, paw: 70, reach: 8 }, { d: 200, pawO: 1, paw: 78, look: -1, h: 300 }, { d: 280, paw: 82, p1x: x - 6, look: 1, h: 400 },
-                { d: 280, paw: 86, p1x: x - 7.5, p1r: -15, h: 200 }, { d: 280, p1x: x - 10, p1y: 30, p1r: -120, p1o: 0, e: "in", paw: 70 }, { d: 120, pawO: 0, eyes: "happy", look: 0, h: 1200 }]);
+        return [put("p1", "cup", x + 3, 14.6), { d: 280, p1o: 1, eyes: "open", h: 300 }, { d: 200, look: -1, h: 500 }].concat(go(0, x),
+            [lie, { d: 0, eyes: "half", look: 1, h: 900 }, { d: 0, paw: 70, pawX: 0.6, pawY: 4, reach: 1.6 }, { d: 200, pawO: 1, paw: 78, look: -1, lookY: 1, hy: -2, h: 300 }, { d: 280, paw: 82, p1x: x + 2, look: 1, h: 400 },
+                { d: 280, paw: 86, p1x: x + 0.5, p1r: -15, h: 200 }, { d: 280, p1x: x - 3, p1y: 30, p1r: -120, p1o: 0, e: "in", paw: 70 }, { d: 120, pawO: 0, eyes: "happy", look: 0, lookY: 0, hy: 0, h: 1200 }]);
     } },
     { n: "sneaks up on a fly", s: r => {
         const x = of(r, 0.55);
@@ -330,8 +330,8 @@ const big = [
     { n: "a spider on a thread", s: r => {
         const x = of(r, 0.5);
         return [put("p1", "spider", x - 2, -4), { d: 280, p1o: 1, p1y: 2, h: 400 }, { d: 0, eyes: "open", lookY: -1, look: -1, h: 300 }].concat(go(0, x + 4),
-            [{ d: 280, p1y: 4, h: 300 }, lie, { d: 200, hy: -1.5, lookY: -1, eyes: "wide", h: 400 }, { d: 0, paw: 100, reach: 8 }, { d: 120, pawO: 1, paw: 130 }, { d: 120, paw: 95, p1y: 0 },
-                { d: 120, paw: 130 }, { d: 200, paw: 100, p1y: -6, p1o: 0, pawO: 0 }, { d: 200, hy: 0, lookY: 0, eyes: "open", h: 500 }]);
+            [{ d: 280, p1y: 4, h: 300 }, lie, { d: 200, hy: -1.5, lookY: -1, eyes: "wide", h: 400 }, { d: 280, p1x: x + 7.2, p1y: 14.2, p1r: -40, hy: -2, lookY: 1, h: 200 }, { d: 0, paw: 100, pawX: 0.6, pawY: 4, reach: 1.6 }, { d: 120, pawO: 1, paw: 110 }, { d: 120, paw: 80, p1x: x + 6, p1y: 10, p1r: -20 },
+                { d: 120, paw: 110 }, { d: 200, paw: 100, p1y: -6, p1r: 0, p1o: 0, pawO: 0 }, { d: 200, hy: 0, lookY: 0, eyes: "open", h: 500 }]); // it swings in on its thread from in front of its face, down to the paw
     } },
     { n: "catches a fish", s: r => {
         const x = of(r, 0.6);
@@ -566,7 +566,7 @@ const big = [
     { n: "pounces on the clock from afar", s: r => {
         const x = of(r, 0.5);
         return [{ d: 0, eyes: "open" }].concat(go(0, x), [{ d: 200, face: -1, eyes: "slit", look: -1, earL: 8, earR: -8, sy: 0.9, by: -1 }], wig(x), go(x, -8, "run"),
-            [{ d: 200, bx: 2, by: -2, stride: 40, sx: 1.1 }, { d: 120, by: 0, stride: 0, sx: 1, stand: 0, hy: 0, sy: 1 }, { d: 0, paw: 70, reach: 8 }, { d: 120, pawO: 1, paw: 95, eyes: "wide" },
+            [{ d: 200, bx: 2, by: -2, stride: 40, sx: 1.1 }, { d: 120, by: 0, stride: 0, sx: 1, stand: 0, hy: -1.5, sy: 1 }, { d: 0, paw: 70, pawX: 0.6, pawY: 4, reach: 1.6 }, { d: 120, pawO: 1, paw: 95, eyes: "wide" },
                 { d: 70, paw: 60 }, { d: 70, paw: 95 }, { d: 70, paw: 60 }, { d: 120, paw: 70, h: 300 }, { d: 120, pawO: 0, eyes: "happy", h: 600 }]);
     } },
     { n: "sleepwalks to the edge", s: r => {
@@ -621,8 +621,8 @@ const big = [
     } },
     { n: "the fly that won't leave", s: r => {
         const x = of(r, 0.45), y = -r + 6;
-        return [put("p1", "fly", -6, 5, 0.8), { d: 200, p1o: 1, eyes: "open", look: -1 }].concat(flight("p1", [[2, 3, 0, -1], [-4, 6, -1, 0], [4, 4, 0, -1]], 1),
-            [{ d: 0, paw: 100, reach: 8 }, { d: 120, pawO: 1, paw: 130, eyes: "squint" }, { d: 120, paw: 100, pawO: 0, p1x: 12, p1y: 2 }], lead(go(0, x), "p1", 8, i => i % 2 ? 3 : 5),
+        return [put("p1", "fly", -6, 5, 0.8), { d: 200, p1o: 1, eyes: "open", look: -1 }].concat(flight("p1", [[2, 3, 0, -1], [-4, 6, -1, 0], [3.2, 13.6, 0, -1]], 1),
+            [{ d: 0, paw: 100, pawX: 0.6, pawY: 4, reach: 1.6 }, { d: 120, pawO: 1, paw: 110, eyes: "squint", hy: -2, lookY: 1 }, { d: 120, paw: 100, pawO: 0, p1x: 12, p1y: 2, hy: 0, lookY: 0 }], lead(go(0, x), "p1", 8, i => i % 2 ? 3 : 5),
             [{ d: 200, eyes: "squint", earL: -20, earR: 20 }], R(2, [{ d: 120, hr: -12, p1x: x + 2, p1y: 3 }, { d: 120, hr: 12, p1x: x + 12, p1y: 5 }]), [{ d: 120, hr: 0 }],
             lead(go(x, y, "run"), "p1", 10, i => i % 2 ? 3 : 5), [lie, { d: 280, p1x: y + 6, p1y: 5.2, p1s: 0.7, h: 300 }, { d: 280, sy: 1.08, eyes: "half", h: 250 }, { d: 280, sy: 0.96, h: 1500 },
                 gone("p1", y - 20, 1), { d: 200, sy: 1, eyes: "open", earL: 0, earR: 0, h: 300 }]);
@@ -656,8 +656,8 @@ const big = [
     } },
     { n: "plays with a toy mouse", s: r => {
         const a = of(r, 0.35), b = of(r, 0.7);
-        return [put("p1", "mouse", -5, 9.8, 0.9), { d: 200, p1o: 1, eyes: "wide", look: -1 }, { d: 0, paw: 70, reach: 8 }, { d: 120, pawO: 1, paw: 95 },
-            { d: 200, paw: 70, p1x: (a - 4) / 2, p1y: 2, p1r: -200 }, { d: 200, p1x: a - 8, p1y: 9.8, p1r: -360, e: "in", pawO: 0 }]
+        return [put("p1", "mouse", 3, 15.2, 0.9), { d: 200, p1o: 1, eyes: "wide", look: -1, lookY: 1, hy: -2 }, { d: 0, paw: 70, pawX: 0.6, pawY: 4, reach: 1.6 }, { d: 120, pawO: 1, paw: 95 },
+            { d: 200, paw: 70, p1x: (a - 4) / 2, p1y: 2, p1r: -200, lookY: 0, hy: 0 }, { d: 200, p1x: a - 8, p1y: 9.8, p1r: -360, e: "in", pawO: 0 }]
             .concat(go(0, a, "run"), [{ d: 120, hy: 0, hr: -10 }, { d: 200, hr: 20, hy: -1.5, p1x: a - 6, p1y: 1, p1r: -540 }, { d: 200, p1x: (a + b) / 2, p1y: 0, p1r: -700, e: "lin" },
                 { d: 200, p1x: b - 8, p1y: 9.8, p1r: -720, e: "in", hr: 0 }], go(a, b, "run"), pounce(b - 6), [{ d: 200, p1y: 12, eyes: "happy", h: 700 }, { d: 120, hy: -1, mouth: 0.3 }]);
     } },
@@ -670,10 +670,10 @@ const big = [
     } },
     { n: "fetches the bean", s: r => {
         const x = of(r, 0.8);
-        return [put("p1", "bean", -4, 9.6, 1, 90), { d: 200, p1o: 1, eyes: "open", look: -1, h: 300 }, { d: 0, paw: 70, reach: 8 }, { d: 120, pawO: 1, paw: 95 },
-            { d: 200, paw: 70, pawO: 0, p1x: x * 0.4, p1y: 3, p1r: -200, e: "lin" }, { d: 280, p1x: x * 0.75, p1y: 3, p1r: -400, e: "lin" }, { d: 280, p1x: x - 4, p1y: 9.6, p1r: -450, e: "in" }]
+        return [put("p1", "bean", 3, 14.6, 1, 90), { d: 200, p1o: 1, eyes: "open", look: -1, lookY: 1, hy: -2, h: 300 }, { d: 0, paw: 70, pawX: 0.6, pawY: 4, reach: 1.6 }, { d: 120, pawO: 1, paw: 95 },
+            { d: 200, paw: 70, pawO: 0, p1x: x * 0.4, p1y: 3, p1r: -200, lookY: 0, hy: 0, e: "lin" }, { d: 280, p1x: x * 0.75, p1y: 3, p1r: -400, e: "lin" }, { d: 280, p1x: x - 4, p1y: 9.6, p1r: -450, e: "in" }]
             .concat(go(0, x, "trot"), [{ d: 200, hy: 0.5, p1x: x + 3.5, p1y: 11, p1r: 0 }], go(x, 0, "trot", "p1"),
-                [{ d: 200, face: 1, stand: 0, by: 0, hy: 0, p1x: -4, p1y: 9.6, p1r: 90, look: 1, h: 1200 }, { d: 120, mouth: 0.5 }, { d: 200, mouth: 0, h: 400 }, { d: 280, p1o: 0 }]);
+                [{ d: 200, face: 1, stand: 0, by: 0, hy: 0, p1x: 3, p1y: 14.6, p1r: 90, look: 1, h: 1200 }, { d: 120, mouth: 0.5 }, { d: 200, mouth: 0, h: 400 }, { d: 280, p1o: 0 }]);
     } },
     { n: "tries a new spot", s: r => {
         const a = of(r, 0.3), b = of(r, 0.7);
@@ -791,9 +791,9 @@ const extra = {};
         [{ d: 120, rot: 18, by: -3, hr: -10 }, put("p1", "bang", -r + 3, 4, 0.9), { d: 200, p1o: 1, h: 300 }, { d: 200, rot: 0, by: -1.5, hr: 0, p1o: 0, eyes: "happy", earL: 0, earR: 0, h: 400 }]) },
     { n: "vanishes in smoke", s: [{ d: 200, eyes: "squint" }, put("p1", "dust", 15, 11, 2), { d: 120, p1o: 1, p1s: 3.6 }, { d: 0, by: 16 }, { d: 280, p1o: 0, p1s: 4.4, h: 900 },
         put("p1", "dust", 15, 11, 2), { d: 120, p1o: 1, p1s: 3.6 }, { d: 0, by: 0, eyes: "happy" }, gone("p1", 15, 9, 280), { h: 300 }] },
-    { n: "paints", s: [{ d: 200, eyes: "open", lookY: 1 }, { d: 0, paw: 70, reach: 8, pawO: 1 }].concat(
-        R(3, [{ d: 120, paw: 40 }, { d: 120, paw: 80 }]), [put("p1", "paint", -3, 14, 0.8), { d: 200, p1o: 1, paw: 70, eyes: "happy", h: 400 }, { d: 0, pawO: 0 },
-            { d: 280, lookY: 0, hr: -6, h: 500 }, gone("p1", -3, 14, 280), { d: 200, hr: 0 }]) },
+    { n: "paints", s: [{ d: 200, eyes: "open", lookY: 1, hy: -1.5 }, { d: 0, paw: 70, pawX: 0.6, pawY: 3, reach: 1.6, pawO: 1 }].concat(
+        R(3, [{ d: 120, paw: 40 }, { d: 120, paw: 80 }]), [put("p1", "paint", 4.2, 15.4, 0.8), { d: 200, p1o: 1, paw: 70, eyes: "happy", h: 400 }, { d: 0, pawO: 0 },
+            { d: 280, lookY: 0, hy: 0, hr: -6, h: 500 }, gone("p1", 4.2, 15.4, 280), { d: 200, hr: 0 }]) },
     { n: "drops a beat", s: [{ d: 200, eyes: "half", earL: -8, earR: 8 }].concat(both(R(6, [{ d: 120, hy: 1, hr: -6 }, { d: 120, hy: -0.5, hr: 4 }]),
         up("p1", "note", 0, 8, 0.7).concat(up("p1", "note", -2, 9, 0.6), up("p1", "note", 1, 8, 0.7)), 1), [{ d: 200, hy: 0, hr: 0, earL: 0, earR: 0, eyes: "happy", h: 300 }]) },
     { n: "beckons", s: [{ d: 200, eyes: "happy", hr: -6 }, { d: 0, paw: 165, reach: 6, pawO: 1 }].concat(R(4, [{ d: 200, paw: 130 }, { d: 200, paw: 168 }]),
@@ -1256,9 +1256,14 @@ function through(p, closed) {
     return closed ? d + "Z" : d;
 }
 // a point u (0..1) along such a line
-function along(p, u) {
-    const n = p.length - 1, i = Math.max(0, Math.min(n - 1, Math.floor(u * n))), k = u * n - i;
-    const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], e = p[Math.min(n, i + 2)];
+// end: where the outline runs on past p's last point (the rump trunkD draws, and the point after it): the last stretch
+// and what lies past it follow that outline, so a mark laid on the back keeps to it all the way down to the tail
+function along(p, u, end) {
+    const n = p.length - 1;
+    if (end && u > 1)
+        return along([p[n - 1], p[n], end[0], end[1]], (u - 1) * n / 3 + 1 / 3);
+    const i = Math.max(0, Math.min(n - 1, Math.floor(u * n))), k = u * n - i;
+    const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], e = end && i + 2 > n ? end[0] : p[Math.min(n, i + 2)];
     const f = j => 0.5 * (2 * b[j] + (c[j] - a[j]) * k + (2 * a[j] - 5 * b[j] + 4 * c[j] - e[j]) * k * k + (3 * b[j] - a[j] - 3 * c[j] + e[j]) * k * k * k);
     return k < 0 || k > 1 ? mixP(b, c, k) : [f(0), f(1)]; // off either end: straight on
 }
@@ -1776,12 +1781,13 @@ function layOut(d, uv) {
 // a mark hangs over the haunch, unless it is the belly's own
 const underHaunch = d => { const y = pieces(d).reduce((a, s) => a.concat(s.p.map(p => p[1])), []); return Math.min(...y) > 9 && Math.max(...y) > 15; };
 function markD(d, c, w, uv) { // w: the width it is stroked, 0 for none; uv: see layOut
+    const R = [Math.max(c.t[5][0], c.b[5][0]) + 0.1, (c.t[5][1] + c.b[5][1]) / 2], top = [R, c.b[5]], low = [R, c.t[5]]; // trunkD's rump
     const at = q => {
-        const t = along(c.t, q.u), e = along(c.b, q.u);
+        const t = along(c.t, q.u, top), e = along(c.b, q.u, low);
         if (q.h <= 0.25) // a stripe from the back starts inside it, or its round end stands up as a bump
             return mixP(t, e, Math.max(q.v, 0.45 * (w || 0) / (Math.hypot(e[0] - t[0], e[1] - t[1]) || 1)));
         const p = t;
-        const a = along(c.t, q.u + 0.02), x = a[0] - t[0], y = a[1] - t[1], k = Math.hypot(x, y) || 1, nx = y / k, ny = -x / k - 1, m = Math.hypot(nx, ny) || 1; // off the back, half way to straight up
+        const a = along(c.t, q.u + 0.02, top), x = a[0] - t[0], y = a[1] - t[1], k = Math.hypot(x, y) || 1, nx = y / k, ny = -x / k - 1, m = Math.hypot(nx, ny) || 1; // off the back, half way to straight up
         return [p[0] + nx / m * q.h, p[1] + ny / m * q.h];
     };
     let out = "";

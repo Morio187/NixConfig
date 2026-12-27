@@ -323,11 +323,13 @@ object CatGeometry {
     }
 
     // a point u (0..1) along such a line
-    fun along(p: List<DoubleArray>, u: Double): DoubleArray {
+    // CatMoves.js along: end, where the outline runs on past p's last point (trunkD's rump, and the point after it)
+    fun along(p: List<DoubleArray>, u: Double, end: List<DoubleArray>? = null): DoubleArray {
         val n = p.size - 1
+        if (end != null && u > 1) return along(listOf(p[n - 1], p[n], end[0], end[1]), (u - 1) * n / 3 + 1.0 / 3)
         val i = max(0, min(n - 1, floor(u * n).toInt()))
         val k = u * n - i
-        val a = p[max(0, i - 1)]; val b = p[i]; val c = p[i + 1]; val e = p[min(n, i + 2)]
+        val a = p[max(0, i - 1)]; val b = p[i]; val c = p[i + 1]; val e = if (end != null && i + 2 > n) end[0] else p[min(n, i + 2)]
         fun h(j: Int) = 0.5 * (2 * b[j] + (c[j] - a[j]) * k + (2 * a[j] - 5 * b[j] + 4 * c[j] - e[j]) * k * k + (3 * b[j] - a[j] - 3 * c[j] + e[j]) * k * k * k)
         return if (k < 0 || k > 1) mixP(b, c, k) else pt(h(0), h(1)) // off either end: straight on
     }
@@ -932,10 +934,11 @@ object CatGeometry {
     // a body mark in this pose; w: the width it is stroked, 0 for none; uv: drawn on the new body itself
     fun markD(d: String, c: Trunk, w: Double, uv: Boolean): String = per(c, listOf("mark", d, w, uv)) { markOf(d, c, w, uv) }
     private fun markOf(d: String, c: Trunk, w: Double, uv: Boolean): String {
+        val rump = pt(max(c.t[5][0], c.b[5][0]) + 0.1, (c.t[5][1] + c.b[5][1]) / 2); val top = listOf(rump, c.b[5]); val low = listOf(rump, c.t[5]) // trunkD's rump
         fun at(q: DoubleArray): DoubleArray {
-            val t = along(c.t, q[0]); val e = along(c.b, q[0])
+            val t = along(c.t, q[0], top); val e = along(c.b, q[0], low)
             if (q[2] <= 0.25) return mixP(t, e, max(q[1], 0.45 * w / len(e[0] - t[0], e[1] - t[1])))
-            val a = along(c.t, q[0] + 0.02)
+            val a = along(c.t, q[0] + 0.02, top)
             val x = a[0] - t[0]; val y = a[1] - t[1]; val k = len(x, y)
             val nx = y / k; val ny = -x / k - 1; val m = len(nx, ny) // off the back, half way to straight up
             return pt(t[0] + nx / m * q[2], t[1] + ny / m * q[2])
