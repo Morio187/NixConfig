@@ -392,8 +392,9 @@ class TinsTest {
         node("badge-regular").assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, "earned"))
     }
 
-    /** The counter from the club's Profile: an espresso made by the laptop's hands (hold to grind, tamp, pull) is
-     *  served and paid once; a latte under way for the pictures; back comes to Profile. Font and look by argument. */
+    /** The counter from the club's Profile, one station at a time: an espresso made by the laptop's hands (hold to
+     *  grind, tamp, pull) is served and paid once; a latte under way at the milk station for the pictures; a cup in hand
+     *  is never swapped for a new one (a group's waits); back comes to Profile. Font and look by argument. */
     @Test fun theCounterServesByHand() {
         val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
         val font = InstrumentationRegistry.getArguments().getString("font", "1.3")
@@ -405,8 +406,9 @@ class TinsTest {
         val now = System.currentTimeMillis()
         fun o(drink: String, ware: String, size: String, liquid: String) = JSONObject().put("drink", drink).put("size", size).put("ware", ware).put("shots", 1).put("liquid", liquid)
             .put("syrup", "").put("topping", "").put("decaf", false).put("tea", "").put("note", "").put("pastry", "")
-        val line = JSONArray().put(JSONObject().put("id", 1).put("kind", "fox").put("vip", "").put("made", JSONArray()).put("orders", JSONArray().put(o("espresso", "demitasse", "S", ""))))
-            .put(JSONObject().put("id", 2).put("kind", "hedgehog").put("vip", "").put("made", JSONArray()).put("orders", JSONArray().put(o("latte", "glass", "M", "oat"))))
+        val line = JSONArray().put(JSONObject().put("id", 1).put("kind", "squirrel").put("vip", "").put("made", JSONArray()).put("orders", JSONArray().put(o("espresso", "demitasse", "S", ""))))
+            .put(JSONObject().put("id", 2).put("kind", "rabbit").put("vip", "").put("made", JSONArray()).put("orders", JSONArray().put(o("latte", "glass", "M", "oat"))))
+            .put(JSONObject().put("id", 3).put("kind", "duck").put("vip", "").put("made", JSONArray()).put("orders", JSONArray().put(o("espresso", "demitasse", "S", "")).put(o("espresso", "demitasse", "S", ""))))
         ctx.getSharedPreferences("crema-counter", Context.MODE_PRIVATE).edit().putString("here", JSONObject().put("line", line).put("arriveAt", now).put("next", 3).put("bank", 0).toString()).commit()
         change {
             fun count(id: String, n: Any) = getJSONObject("counters").put("counter.json:$id", JSONObject().put("laptop", JSONObject().put("n", n).put("s", 1)))
@@ -418,7 +420,10 @@ class TinsTest {
         if (font == "1.0") node("serve-counter").assertIsDisplayed() // in sight without scrolling
         node("club-profile").performScrollToNode(androidx.compose.ui.test.hasTestTag("serve-counter")); node("serve-counter").performClick()
         until("ticket", 15000); until("take-demitasse-S", 15000)
+        val look = InstrumentationRegistry.getArguments().getString("look", "")
+        tick(400); shot("counter-$font-$look")
         val beans = sum("beans")
+        fun says(t: String) = rule.waitUntil(5000) { rule.onAllNodesWithText(t, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         // a hold runs a frame loop until the finger lifts: the clock goes by hand meanwhile, or the test waits for an idle that never comes
         fun hold(tag: String, ms: Int) {
             rule.mainClock.autoAdvance = false
@@ -426,23 +431,35 @@ class TinsTest {
             finally { rule.mainClock.autoAdvance = true }
             tick(200)
         }
-        node("take-demitasse-S").performScrollTo().performClick(); tick(200)
+        node("take-demitasse-S").performClick(); tick(200)
+        node("step-1").performClick(); until("station-1")
         hold("grind", 1550); hold("tamp", 300)
-        node("lock").performClick(); tick(200)
-        hold("pull", 1120); rule.waitUntil(5000) { rule.onAllNodesWithText("Demitasse · 1 shot", substring = true, ignoreCase = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        node("lock").performClick(); until("station-2") // locking in goes on to the pull
+        hold("pull", 1120); says("1 of 1 shots"); says("Ready: tap Serve.")
+        node("serve").assertIsDisplayed(); node("bin").assertIsDisplayed() // above the gesture bar
         node("serve").performClick()
         rule.waitUntil(8000) { cafe("served") == 41L }
         tick(600)
         assert(sum("beans") > beans) { "paid" }
-        assertEquals("the customer has gone from the phone's line", 1, JSONObject(ctx.getSharedPreferences("crema-counter", Context.MODE_PRIVATE).getString("here", "")!!).getJSONArray("line").length())
+        assertEquals("the customer has gone from the phone's line", 2, JSONObject(ctx.getSharedPreferences("crema-counter", Context.MODE_PRIVATE).getString("here", "")!!).getJSONArray("line").length())
         node("serve").performClick(); tick(1000) // no cup in hand: nothing more
         assertEquals("served once", 41L, cafe("served")); assertEquals("byHand once", 41L, cafe("byHand"))
         // the latte under way, for the pictures: a glass, oat milk in the pitcher, foamed a little
-        node("take-glass-M").performScrollTo().performClick(); tick(200)
+        until("station-0"); node("take-glass-M").performClick(); tick(200)
+        node("step-3").performClick(); until("station-3")
         node("milk-oat").performClick(); tick(200)
         hold("foam", 1500)
-        rule.waitUntil(5000) { rule.onAllNodesWithText("foam 0%", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isEmpty() } // the wand foamed it
-        rule.waitForIdle(); tick(400); shot("counter-$font-${InstrumentationRegistry.getArguments().getString("look", "")}")
+        rule.waitUntil(5000) { rule.onAllNodesWithText("foam 0% of", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isEmpty() } // the wand foamed it
+        says("° of ")
+        node("pour-pitcher").performClick(); tick(200)
+        rule.waitForIdle(); tick(400); shot("counter-milk-$font-$look")
+        // the ducks' pair: the latte in hand stays; taking their cup says why it can't
+        node("customer-3").performScrollTo().performClick(); tick(300)
+        node("step-0").performClick(); until("station-0")
+        node("take-demitasse-S").performClick(); says("Serve this cup or tap Bin first.")
+        rule.onNodeWithContentDescription("Cup 0% full", useUnmergedTree = true).assertDoesNotExist()
+        node("bin").performClick(); tick(200); node("take-demitasse-S").performClick(); tick(200)
+        rule.onNodeWithContentDescription("Cup 0% full", useUnmergedTree = true).assertExists()
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); tick(600)
         gone("counter"); until("club-profile")
     }
