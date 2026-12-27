@@ -384,11 +384,16 @@ const plans = {
     mouse: { size: 0.6, body: { depth: 0.95, back: 1.2 }, legs: { len: 0.62, thick: 0.7, paw: 0.7 }, head: { k: 0.8, muzzle: 0.75, nose: "button", whiskers: 1, eyeK: 0.85, eye: "round", drop: 0.6 },
         ear: { scale: 1.1 }, tail: { len: 1.45, carry: "low", taper: 0.6 } },
     // a hamster: its own trunk, an egg with only its feet under it, a pear sat up (CatMoves.js shapes); a round face, its cheeks swollen with full pouches
-    hamster: { size: 0.7, body: { shape: "egg" }, legs: { len: 0.2, thick: 0.85, paw: 0.7 }, head: { k: 0.9, muzzle: 0.12, nose: "bunny", whiskers: 0.8, eyeK: 0.95, eye: "round", pouch: 1, whiskerLen: 0.45 } },
+    hamster: { size: 0.7, body: { shape: "egg" }, legs: { len: 0.2, thick: 0.85, paw: 0.7 }, head: { k: 0.9, muzzle: 0.12, nose: "bunny", whiskers: 0.8, eyeK: 0.78, eye: "round", eyeGap: 0.45, pouch: 1, whiskerLen: 0.45 } },
     // a squirrel: small, the rump up on long hind feet, a bushy tail as long as its body up over its back; it bounds
     // a rodent's face: a short blunt snout, big round eyes, small ears; its tail an S up over its back however it lies
     squirrel: { size: 0.66, body: { shape: "hunch" }, legs: { len: 0.82, thick: 0.85, paw: 0.8, foot: "hare" }, head: { k: 0.8, muzzle: 0.3, nose: "bunny", whiskers: 0, eyeK: 0.6, eye: "round", drop: 0.3, skull: "wedge", eyeGap: 0.5 },
         ear: { scale: 1 }, tail: { len: 1.05, fluff: 0.6, carry: "plume" }, gait: "hop" },
+    // a badger: low, flat and wedge-shaped on short thick legs flat on the floor, a pointed snout, small eyes and ears
+    badger: { size: 0.9, body: { depth: 0.86, hump: 0.25 }, legs: { len: 0.58, thick: 1.25, paw: 1.05, foot: "plant" }, head: { k: 0.76, muzzle: 0.55, nose: "button", whiskers: 0.3, eyeK: 0.7, eye: "round" },
+        ear: { scale: 0.8 }, gait: "amble" },
+    // a lynx: long legs on big furred feet, a short muzzle
+    lynx: { legs: { len: 1.1, thick: 1.02, paw: 1.25 }, head: { muzzle: 0.15 } },
     // a skunk: small and low, a pointed face with small round ears, walking on its soles; a big brush held up over it
     skunk: { size: 0.74, body: { depth: 1.05, hump: 0.4, back: 1.2 }, legs: { len: 0.7, thick: 0.95, paw: 0.85, foot: "plant" }, head: { k: 0.78, muzzle: 0.45, nose: "button", whiskers: 0.4, eyeK: 0.8, eye: "round" },
         ear: { scale: 0.85 }, tail: { len: 1.2, fluff: 1, carry: "plume" }, gait: "amble" },
@@ -446,7 +451,7 @@ const plans = {
     koala: { size: 0.84, body: { depth: 1.12, hump: 0.4 }, legs: { len: 0.8, thick: 1.25, paw: 1.1, foot: "plant" }, head: { k: 0.94, muzzle: 0.05, nose: "spoon", whiskers: 0, eyeK: 0.66, eye: "round" },
         ear: { scale: 1.05 }, gait: "amble" },
     // a rabbit: small and round, the rump high on long hind feet, a short snout, big dark eyes, long ears; it hops
-    bunny: { size: 0.78, body: { depth: 1.18, back: 3.4, hump: 0.9, rear: 3 }, legs: { len: 0.7, thick: 0.95, paw: 0.85, foot: "hare" }, head: { k: 0.86, muzzle: 0.18, nose: "bunny", whiskers: 0.7, eyeK: 1.1, eye: "round", drop: 0.5 },
+    bunny: { size: 0.78, body: { depth: 1.18, back: 3.4, hump: 0.9, rear: 3 }, legs: { len: 0.7, thick: 0.95, paw: 0.85, foot: "hare" }, head: { k: 0.86, muzzle: 0.18, nose: "bunny", whiskers: 0.7, eyeK: 0.86, eye: "round", drop: 0.5, eyeGap: 0.6 },
         ear: { scale: 1.12 }, gait: "hop" },
     // a hedgehog: small, low and round under a coat of spines, short legs, a long pointed snout with a button nose
     hedgehog: { size: 0.66, body: { depth: 1.25, hump: 0.8 }, legs: { len: 0.45, thick: 0.85, paw: 0.8 }, head: { k: 0.84, muzzle: 0.95, nose: "button", whiskers: 0.4, eyeK: 0.78, eye: "round", drop: 0.8 },
@@ -468,7 +473,7 @@ const sp = {
         head: [{ f: W, d: MUZZLE + ell(4.2, 4.6, 0.9, 0.55) + ell(8.6, 4.6, 0.9, 0.55) }, { s: darker(f, 0.25), w: 0.7, d: "M3.8 7.6L3.4 10.4M8.6 7.6L9 10" }], moves: ["rears up"] }),
     raccoon: (f, m) => ({ fur: f, inner: W, ear: "round", earC: f, earIn: W, stripes: false, legs: [m, m], paw: m, tail: { w: 3.6, ring: m },
         head: [{ f: W, d: MUZZLE }, { f: m, d: "M1.6 7.6C2 5.4 5 5.6 6.5 6.6C8 5.6 11 5.4 11.4 7.6C11 8.4 8 8.2 6.5 7.6C5 8.2 2 8.4 1.6 7.6Z" }], eye: W, moves: ["washes a snack"] }),
-    lynx: (f, s) => merge({ fur: f, ear: "tuft", tail: { k: "bob", tip: "#2a2018" }, head: [{ f: lighter(f, 0.5), d: "M1.8 9.6L0.6 11.6L2.8 10.8ZM11.2 9.6L12.4 11.6L10.2 10.8Z" }], moves: ["ear tufts twitch", "mouse dive"] }, pat.spots(s)),
+    lynx: (f, s) => merge({ fur: f, plan: "lynx", ear: "tuft", tail: { k: "bob", tip: "#2a2018" }, head: [{ f: lighter(f, 0.5), d: "M1.8 9.6L0.6 11.6L2.8 10.8ZM11.2 9.6L12.4 11.6L10.2 10.8Z" }], moves: ["ear tufts twitch", "mouse dive"] }, pat.spots(s)),
     // its flank stripes laid over the haunch, not under it (sitting, the near thigh would cover the back's hind half and
     // crowd them all forward of it), so the thigh's own upper bands go
     tiger: (f, s) => { const p = pat.tiger(s); return merge({ fur: f, inner: W, ear: "round", earIn: W, plan: "tiger", moves: ["roar"] },
@@ -494,7 +499,7 @@ const sp = {
     mouse: f => ({ fur: f, plan: "mouse", eye: "#1e1414", iris: "#3a2a24", ear: "big", earIn: "#e8a8a8", stripes: false, tail: { k: "cat", w: 1.1, c: "#e0a0a0" }, paw: "#e8b0b0", moves: ["nibbles cheese"] }),
     // its cheek pouches are its plan's (head.pouch): the cheeks swollen in its own coat; a pale muzzle, and apart from it
     // under the coat a soft pale belly
-    hamster: (f, w) => ({ fur: f, inner: w, plan: "hamster", eye: "#1e1414", iris: "#3a2a24", ear: "small", earIn: "#e8a8a8", stripes: false, tail: { k: "stub", c: f, w: 1.2 }, body: [coat({ f: w, o: 0.65, d: ell(10, 9.3, 4.6, 1.3) })], head: [{ f: w, d: MUZZLE }], moves: ["stuffs its cheeks"] }),
+    hamster: (f, w) => ({ fur: f, inner: w, plan: "hamster", eye: "#1e1414", iris: "#3a2a24", ear: "small", earIn: "#e8a8a8", stripes: false, tail: { k: "stub", c: f, w: 0.7 }, body: [coat({ f: w, o: 0.65, d: ell(10, 9.3, 4.6, 1.3) })], head: [{ f: w, d: MUZZLE }], moves: ["stuffs its cheeks"] }),
     otter: (f, l) => ({ fur: f, inner: l, ear: "small", eye: "#1e1410", iris: "#3a2a20", nose: "#2a1e18", stripes: false, tail: { w: 3.8 }, plan: "otter", body: [chest(l)], head: [{ f: l, d: MUZZLE + ell(6.5, 9.4, 3.6, 2) }, { f: l, d: THROAT }], moves: ["juggles a pebble"] }),
     // a sea otter: darker and fuller-furred than a river otter, rounder in the body, a short tail; its head pale (h)
     // down to the cheeks and throat, the dark of the coat only round the back of the cheek
@@ -863,18 +868,18 @@ Object.assign(sp, {
     // black, no tip shading in); black ears, nose and feet
     skunk: (f, s) => ({ fur: f, inner: f, nose: "#1a1616", plan: "skunk", ear: "small", earIn: f, stripes: false, tail: { w: 5, c: f, tip: lum(f) < 0.3 ? "" : s, top: s }, body: [coat({ f: s, under: false, d: spine(0, 20, 3) })], head: [{ f: s, d: "M6.5 2.4L7.2 5.8L6.5 7.4L5.8 5.8Z" }], moves: ["vanishes in smoke"] }),
     // a white face, a black stripe from the nose over each eye back to the ear
-    badger: (f, w) => ({ fur: f, ear: "small", earIn: w, stripes: false, eye: W, legs: ["#2a2420", "#2a2420"], paw: "#2a2420", tail: { k: "stub", c: f, w: 1.4 },
+    badger: (f, w) => ({ fur: f, ear: "small", earIn: w, stripes: false, eye: "#2a1e18", iris: "#1a1210", plan: "badger", rim: "#84766a", legs: ["#2a2420", "#2a2420"], paw: "#2a2420", tail: { k: "stub", c: f, w: 1.4 },
         head: [{ f: w, d: ell(6.5, 7.4, 5.4, 4.8) }, { f: "#2a2420", d: "M3.6 9.8Q3.1 7 2.2 4.3L3.9 3.4Q5.3 6 5.4 9.6ZM6 9.6Q6.9 6.4 9.2 3.3L10.9 4.1Q8.6 7 7.4 9.9Z" }], moves: ["scratches its back"] }),
     fennec: (f, w) => ({ fur: f, inner: w, ear: "fennec", earIn: "#f0c0b0", stripes: false, tail: { w: 3.8, tip: "#2a2018" }, body: [chest(w)], head: [{ f: w, d: MUZZLE }], moves: ["mouse dive"], plan: "fennec" }),
     // the cheetah's tear lines, bold enough to see on the bar, from the eye to the corner of the mouth
-    cheetah: (f, s) => merge({ fur: f, inner: W, ear: "round", earIn: lighter(f, 0.4), plan: "cheetah", head: [{ s: s, w: 0.85, d: "M3.7 7.7Q3.28 8.82 3.35 10.09M8.8 7.7Q9.29 8.82 9.24 10.09" }], moves: ["charges"] }, pat.spots(s)),
+    cheetah: (f, s) => merge({ fur: f, inner: W, ear: "round", earIn: lighter(f, 0.4), plan: "cheetah", head: [{ s: s, w: 1.15, d: "M3.7 7.7Q3.28 8.82 3.35 10.09M8.8 7.7Q9.29 8.82 9.24 10.09" }], moves: ["charges"] }, pat.spots(s)),
     jaguar: (f, s) => merge({ fur: f, inner: W, ear: "round", earIn: lighter(f, 0.4), plan: "jaguar", moves: ["roar"] }, pat.rosettes(s)),
     corgi: (f, w) => ({ fur: f, inner: w, ear: "fox", earIn: w, stripes: false, tail: { k: "stub", c: f, w: 1.6 }, plan: "corgi", legs: [f, f], paw: w, body: [chest(w)], head: [{ f: w, d: MUZZLE + "M6.5 3L7.2 6L6.5 8L5.8 6Z" }], moves: ["play bow"] }),
     // the mask: a white face under a dark cap that comes down to a point between the eyes, white brow spots; the
     // tail a brush curled over the back, white beneath
-    // a husky: its tail a full plume in the coat's colour, a pale round end; a dark cap down to a point between the eyes
+    // a husky: its tail a full plume in the coat's colour, a pale round end; white legs (on a coat darker than them); a dark cap down to a point between the eyes
     // (cap), white brow spots, and the white mask under the eyes kept behind the nose
-    husky: (f, w, cap) => ({ fur: f, inner: w, ear: "fox", earIn: w, eye: "#5aa0d8", stripes: false, tail: { c: f, tip: cap ? "" : mix(w, f, 0.45), w: 4.4 }, body: [chest(w)], plan: "husky",
+    husky: (f, w, cap) => Object.assign(lum(f) > 0.7 ? {} : { legs: [mix(w, f, 0.3), w], paw: w }, { fur: f, inner: w, ear: "fox", earIn: w, eye: "#5aa0d8", stripes: false, tail: { c: f, tip: cap ? "" : mix(w, f, 0.45), w: 4.4 }, body: [chest(w)], plan: "husky",
         head: (cap ? [{ f: cap, d: "M1.8 6.6C1.9 5.6 2.3 4.7 3 4.1C4.1 3.1 5.3 2.8 6.6 2.8C8 2.8 9.3 3.2 10.1 4.2C10.7 4.9 11.1 5.7 11.2 6.6Q10.4 5.4 8.1 5.2Q6.9 5.3 6.5 6.4L6.2 7.6L5.9 6.4Q5.5 5.3 4.3 5.2Q2.6 5.4 1.8 6.6Z" }] : [])
             .concat([{ f: w, d: "M2.6 7.6Q3.2 6.5 4.3 7.9Q5.4 8.5 6.2 7.9Q7 8.5 8.1 7.9Q9.6 6.4 10.6 7.4Q10.9 10 9.4 11.1Q6.4 12 4 11.1Q3 10.4 2.6 7.6Z" + ell(4.4, 4.6, 0.7, 0.4) + ell(8, 4.6, 0.7, 0.4) }, { f: w, d: THROAT }]), moves: ["howl"] }),
     koala: (f, m) => ({ fur: f, inner: W, ear: "koala", earC: f, earIn: m, stripes: false, nose: "#2a2420", eye: "#1e1612", tail: { k: "none" }, plan: "koala", head: [{ f: lighter(f, 0.4), d: MUZZLE }], moves: ["scratches its back"] }),
@@ -916,11 +921,10 @@ tenCoats.forEach(([n, c]) => add("uncommon", n + " blaze", merge({ fur: c }, pat
 ].forEach(([n, g], gi) => bases.forEach(([b, coat], bi) => add("rare", b + " " + n, merge(coat, gear[g](gearColours[(bi + gi + 2) % 5])), 10, ["gear", gearKind[g]])));
 // epic: more animals
 [["Red squirrel", sp.squirrel("#b8582a", "#f2e6d4")], ["Grey squirrel", greySquirrel("#8a8682", "#ece8e2")], ["Black squirrel", Object.assign(greySquirrel("#3c3632", "#544c46"), { rim: "#6e645c" })],
- ["Skunk", sp.skunk("#222024", W)], ["Cream skunk", sp.skunk("#e8d8b8", "#fbf6ee")], ["Badger", sp.badger("#8a8682", W)], ["Honey badger", merge(Object.assign(sp.badger("#2a2420", "#d8d0c4"), { head: [{ f: "#d8d0c4", d: "M1.4 6.2Q1.4 2.6 6.5 2.3Q11.6 2.6 11.6 6.2Q9 5.3 6.5 5.4Q4 5.3 1.4 6.2Z" }] }),
-     { body: [coat({ f: "#d8d0c4", under: false, d: spine(0, 20, 4.2) })],
-     leg: [{ f: "#d8d0c4", up: true, hind: true, d: "M0.5 -5Q-6.5 -5 -6.5 0Q-6.5 5 0.5 5Q2 0 0.5 -5Z" }] })], // its face black below a pale crown; the mantle over the top of the haunch's round end, so sitting it runs on over it
+ ["Skunk", sp.skunk("#222024", W)], ["Cream skunk", sp.skunk("#e8d8b8", "#fbf6ee")], ["Badger", sp.badger("#8a8682", W)], ["Honey badger", merge(Object.assign(sp.badger("#322b27", "#d8d0c4"), { head: [{ f: "#d8d0c4", d: "M1.4 6.2Q1.4 2.6 6.5 2.3Q11.6 2.6 11.6 6.2Q9 5.3 6.5 5.4Q4 5.3 1.4 6.2Z" }] }),
+     { inner: "#2a2420", body: [coat({ f: "#d8d0c4", under: false, d: spine(0, 20, 4.2) })] })], // its face and snout black below a pale crown; the mantle along the back, its short legs black
  ["Fennec fox", sp.fennec("#e8c890", W)], ["Pale fennec", sp.fennec("#f2e6cc", W)], ["Cheetah", sp.cheetah("#e0b060", "#2a2018")], ["King cheetah", merge(sp.cheetah("#e0b060", "#2a2018"), { body: [coat({ f: "#2a2018", under: false, d: spine(2, 19, 1.5).replace(/(\d) (-?[\d.]+)/g, (m, x, y) => x + " " + r2(+y + 0.8)) })] })],
- ["Jaguar", sp.jaguar("#d89a48", "#2a1a10")], ["Black jaguar", merge(sp.jaguar("#2a2422", "#1f1a19"), { eye: "#e8c860", inner: "#3a3230", rim: "#564c46", tail: { c: "#2c2624", ring: "#262120", w: 2.6 }, planOver: { tail: { carry: "low" } } })],
+ ["Jaguar", sp.jaguar("#d89a48", "#2a1a10")], ["Black jaguar", merge(sp.jaguar("#2f2926", "#1f1a19"), { eye: "#e8c860", inner: "#3a3230", shade: "#37302d", rim: "#86776b", tail: { c: "#2c2624", ring: "#262120", w: 2.6 }, planOver: { tail: { carry: "low" } } })],
  ["Pembroke corgi", sp.corgi("#d8843a", W)], ["Tricolour corgi", merge(sp.corgi("#2a2420", W), { head: [{ f: "#c87a3a", d: ell(3, 7.2, 1.2, 0.9) + ell(10, 7.2, 1.2, 0.9) }] })], ["Sable corgi", sp.corgi("#8a5a34", "#f2e6d4")],
  ["Grey husky", sp.husky("#6a6a70", W, "#3e3e44")], ["Red husky", merge(sp.husky("#b8643a", W, "#5e2a14"), { body: [coat({ f: "#5e2a14", o: 0.8, d: "M2.6 0Q10 -0.3 17.4 0Q16.6 3 13 3.8Q8 4.2 4.6 2.8Q3 2 2.6 0Z" })] })], ["White husky", sp.husky("#f2efe8", W)],
  ["Koala", sp.koala("#9a9694", "#f2e6e0")], ["Snowy koala", sp.koala("#d8d4d0", "#fbf6ee")], ["Hedgehog", sp.hedgehog("#c8a888", "#5a4430")], ["Blonde hedgehog", sp.hedgehog("#ecdcc0", "#c8b090")],
