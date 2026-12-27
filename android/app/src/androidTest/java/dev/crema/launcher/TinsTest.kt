@@ -446,12 +446,16 @@ class TinsTest {
         assertEquals("served once", 41L, cafe("served")); assertEquals("byHand once", 41L, cafe("byHand"))
         // the latte under way, for the pictures: a glass, oat milk in the pitcher, foamed a little
         until("station-0"); node("take-glass-M").performClick(); tick(200)
+        // the espresso's puck is spent and the latte's shot still to come: grind is not done, and the hint says so
+        fun step(i: Int, st: String) = node("step-$i").assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, st))
+        step(1, "this order needs it"); says("Knock out the puck and grind again.")
         node("step-3").performClick(); until("station-3")
         node("milk-oat").performClick(); tick(200)
         hold("foam", 1500)
         rule.waitUntil(5000) { rule.onAllNodesWithText("foam 0% of", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isEmpty() } // the wand foamed it
         says("° of ")
         node("pour-pitcher").performClick(); tick(200)
+        step(3, "done"); says("In the cup: ") // poured: the milk station says it is the cup's now
         rule.waitForIdle(); tick(400); shot("counter-milk-$font-$look")
         // the ducks' pair: the latte in hand stays; taking their cup says why it can't
         node("customer-3").performScrollTo().performClick(); tick(300)

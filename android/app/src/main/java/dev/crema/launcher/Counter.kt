@@ -186,7 +186,7 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
             // which of the steps this order needs, and which are done (CounterPlace's cup against the order)
             val need = order?.let { o -> listOf(true, o.getInt("shots") > 0, o.getInt("shots") > 0, o.getString("liquid").isNotEmpty() || o.getBoolean("iced"),
                 o.getString("syrupId").isNotEmpty() || o.getString("toppingId").isNotEmpty() || o.optString("tea").isNotEmpty() || o.getString("pastryId").isNotEmpty()) } ?: List(5) { it == 0 }
-            val done = order?.let { o -> listOf(cup.ware == o.getString("ware") && cup.size == o.getString("size"), locked || cup.shots.size >= o.getInt("shots"),
+            val done = order?.let { o -> listOf(cup.ware == o.getString("ware") && cup.size == o.getString("size"), cup.shots.size >= o.getInt("shots") || (locked && !spent), // a spent puck with a shot to go: grind again
                 cup.shots.size >= o.getInt("shots"), cup.fill >= o.getDouble("fill") - 0.02 && (o.getString("liquid").isEmpty() || cup.liquid == o.getString("liquid")) && cup.ice == o.getBoolean("iced"),
                 cup.syrup == o.getString("syrupId") && cup.topping == o.getString("toppingId") && cup.tea == o.optString("tea") && cup.pastry == o.getString("pastryId")) } ?: List(5) { false }
             // the cup as it stands, as big as the room left allows
@@ -272,7 +272,9 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
                     }
                     3 -> {
                         val temp = order?.getDouble("temp"); val foam = order?.getDouble("foam")
-                        Says(if (milk.amount <= 0.005) "The pitcher is empty" else "${milkName(view, milk.milk)} · ${milk.temp.toInt()}°${temp?.let { " of ${it.toInt()}°" } ?: ""} · foam ${(milk.foam * 100).toInt()}%${foam?.let { " of ${(it * 100).toInt()}%" } ?: ""}", look, p, "milk-says")
+                        // poured milk is the cup's now: its heat and foam stay as they went in
+                        Says(if (cup.milkIn > 0) "In the cup: ${milkName(view, cup.liquid)} at ${cup.temp.toInt()}°${temp?.let { ", ordered ${it.toInt()}°" } ?: ""} · foam ${(cup.foam * 100).toInt()}%${foam?.let { ", ordered ${(it * 100).toInt()}%" } ?: ""}"
+                            else if (milk.amount <= 0.005) "The pitcher is empty" else "${milkName(view, milk.milk)} · ${milk.temp.toInt()}°${temp?.let { " of ${it.toInt()}°" } ?: ""} · foam ${(milk.foam * 100).toInt()}%${foam?.let { " of ${(it * 100).toInt()}%" } ?: ""}", look, p, "milk-says")
                         Flow {
                             for (m in list(view.getJSONArray("milks"))) Chip(milkName(view, m), milk.milk == m && milk.amount > 0, look, p, "milk-$m", on = milk.amount < 1.2) {
                                 val add = 1.2 - milk.amount // a carton into the pitcher, to its top (no pouring: one tap)
@@ -359,6 +361,7 @@ private fun nextStep(o: JSONObject?, need: List<Boolean>, done: List<Boolean>, c
     return when (i) {
         0 -> "Take a ${o.getString("cup")}."
         1 -> when {
+            spent -> "Knock out the puck and grind again."
             grams < dose - 1 -> "Hold Grind to ${dose.toInt()} g."
             grams > dose + 1.5 -> "Too much: knock it out and grind ${dose.toInt()} g."
             tamp < 0 -> "Hold Tamp; let go when the bubble is in the middle."
@@ -409,7 +412,7 @@ private fun CupDrawing(c: Cup, line: Double?, p: Palette, modifier: Modifier, gh
             return@Canvas
         }
         val k = when (c.ware) { "demitasse" -> 0.42f; "cup" -> 0.58f; "mug" -> 0.7f; else -> when (c.size) { "S" -> 0.62f; "M" -> 0.8f; else -> 0.96f } }
-        val h = size.height * 0.86f * k; val base = size.height * 0.9f
+        val h = size.height * 0.86f * k; val base = (size.height + h) / 2 + h * 0.04f // the vessel centred in the room it has
         val wTop = size.width * when (c.ware) { "demitasse" -> 0.42f; "cup" -> 0.62f; "mug" -> 0.56f; "paper" -> 0.6f; else -> 0.58f }
         val wBot = wTop * when (c.ware) { "glass" -> 0.78f; "paper" -> 0.7f; "mug" -> 1f; else -> 0.62f }
         val cx = size.width * 0.45f; val top = base - h
