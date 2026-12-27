@@ -61,7 +61,7 @@ const tinsOut = path.join(__dirname, "../app/src/main/assets/tins"), tinsFrom = 
 const tinsJson = path.join(tinsOut, "tins.json");
 if (!fs.existsSync(tinsJson) || tinsFrom.some(f => fs.statSync(f).mtimeMs > fs.statSync(tinsJson).mtimeMs)) {
     const { execFileSync } = require("child_process");
-    const A = new Function(strip("components/TinArt.js") + "; return { tin, seal, medal, spark, rimOf, drop, tins, parcel };")();
+    const A = new Function(strip("components/TinArt.js") + "; return { tin, seal, medal, spark, rimOf, drop, tins, parcel, pin };")();
     const S = new Function(strip("modules/bar/Skins.js") + "; return { tiers, tierOf };")();
     fs.rmSync(tinsOut, { recursive: true, force: true });
     fs.mkdirSync(tinsOut, { recursive: true });
@@ -76,6 +76,8 @@ if (!fs.existsSync(tinsJson) || tinsFrom.some(f => fs.statSync(f).mtimeMs > fs.s
         draw("seal-" + t.id, A.seal(t.id, t.c), 200);
         draw("spark-" + t.id, A.spark(t.id, t.c), 80);
     }
+    // the loyalty card's enamel pins, earned and still to earn (CalendarPage.qml's back)
+    for (const id of ["poured", "regular", "rollback"]) { draw("pin-" + id, A.pin(id, true), 160); draw("pin-" + id + "-blank", A.pin(id, false), 160); }
     for (let g = 0; g < 5; g++) { draw("medal-" + g, A.medal(g, true), 160); draw("medal-" + g + "-blank", A.medal(g, false), 160); }
     // the cat's gift in each of its colours (Gifts.js), box and lid apart; the ribbon as Parcel.qml picks it
     const light = h => { const v = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); return (Math.max(...v) + Math.min(...v)) / 510; };

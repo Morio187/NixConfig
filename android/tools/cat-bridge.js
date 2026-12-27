@@ -110,10 +110,12 @@ function deed(a, q, base, paid) {
 // stamps and counts, the phone shows them. shortcut: the three badges are Live.qml's list copied, keep the two in step
 function cardOf(d) {
     var b = fileOf(d, "badges.json"), n = fileOf(d, "loyalty").stamps || 0, told = b.told || [], poured = b.poured || 0, best = b.best || 0;
+    // an earned badge says what it was for, not how far a newer synced count has come since
+    var badge = function (id, title, what, so, got) { return { id: id, title: title, sub: got || !so ? what : what + " · " + so, got: got }; };
     return { stamps: n, on: n % 10 || (n ? 10 : 0), full: Math.floor(n / 10), badges: [
-        { id: "poured", title: "A hundred poured", sub: "100 windows brewed · " + Math.min(poured, 100) + " so far", got: poured >= 100 || told.indexOf("poured") >= 0 },
-        { id: "regular", title: "Regular", sub: "Open 7 days in a row · best " + best, got: best >= 7 || told.indexOf("regular") >= 0 },
-        { id: "rollback", title: "Second thoughts", sub: "Roll the system back once", got: !!b.rollback || told.indexOf("rollback") >= 0 }] };
+        badge("poured", "A hundred poured", "100 windows brewed on the laptop", Math.min(poured, 100) + " so far", poured >= 100 || told.indexOf("poured") >= 0),
+        badge("regular", "Regular", "Open 7 days in a row on the laptop", "best " + best, best >= 7 || told.indexOf("regular") >= 0),
+        badge("rollback", "Second thoughts", "Roll the laptop's system back once", "", !!b.rollback || told.indexOf("rollback") >= 0)] };
 }
 function clubView(doc) {
     var d = JSON.parse(doc), a = fileOf(d, "club.json"), wj = fileOf(d, "wardrobe.json");

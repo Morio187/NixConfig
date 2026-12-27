@@ -2,10 +2,13 @@ package dev.crema.launcher
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -145,22 +148,29 @@ internal fun Receipt(look: Look, p: Palette, v: ClubView, card: Modifier) = Colu
 
 private fun day(iso: String) = runCatching { LocalDate.parse(iso).let { "${it.month.getDisplayName(Names.SHORT, Locale.ENGLISH)} ${it.dayOfMonth}" } }.getOrDefault(iso)
 
-// the laptop's loyalty card and the badges on its back (Live.qml): the laptop stamps and counts, the phone shows them (cardOf)
+// the laptop's loyalty card and the badges on its back (Live.qml, CalendarPage.qml): the laptop stamps and counts, the
+// phone shows them (cardOf). A stamp is the laptop card's bean, stamped a little crooked; one to come a dashed ring;
+// a badge its enamel pin, or the pin's dashed outline while it is still to earn
 @Composable
 internal fun Loyalty(look: Look, p: Palette, v: ClubView, card: Modifier) = Column(card.testTag("loyalty")) {
     val o = v.o.optJSONObject("card") ?: return@Column
     val on = o.getInt("on"); val full = o.getLong("full")
     Head("Loyalty card", look, p)
-    Note(if (full > 0) "${some(full, "full card")} · the bar cup pours a swan" else "A stamp for each brew or rebuild on the laptop · ten fill the card", look, p)
-    Row(Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) { contentDescription = "$on of 10 stamps" }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        repeat(10) { i -> Box(Modifier.weight(1f).aspectRatio(1f).clip(CircleShape).background(if (i < on) p.accent else p.sunken)) }
+    Note(if (full > 0) "${some(full, "full card")} · the laptop's bar cup pours a swan" else "A stamp for each brew or rebuild on the laptop · ten fill the card", look, p)
+    Row(Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) { contentDescription = "$on of 10 stamps" }, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        repeat(10) { i ->
+            Canvas(Modifier.weight(1f).aspectRatio(1f)) {
+                if (i < on) rotate(90f + ((i + 1) * 47) % 40 - 20f) { coffee(Markers.bean, true, p.accent, p.raised) }
+                else drawCircle(p.inkFaint, size.minDimension / 2 - 1.dp.toPx(), style = Stroke(1.2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(2.5.dp.toPx(), 2.5.dp.toPx()))))
+            }
+        }
     }
     val badges = o.getJSONArray("badges")
     for (i in 0 until badges.length()) {
-        val b = badges.getJSONObject(i); val got = b.getBoolean("got")
-        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("badge-${b.getString("id")}").semantics(mergeDescendants = true) { if (!got) stateDescription = "not yet" },
+        val b = badges.getJSONObject(i); val got = b.getBoolean("got"); val id = b.getString("id")
+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("badge-$id").semantics(mergeDescendants = true) { stateDescription = if (got) "earned" else "not yet" },
             verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(10.dp).clip(CircleShape).background(if (got) p.accent else p.sunken))
+            Drawn("pin-$id" + if (got) "" else "-blank", Modifier.size(40.dp))
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                 Text(b.getString("title"), color = if (got) p.ink else p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp)
                 Text(b.getString("sub"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp)

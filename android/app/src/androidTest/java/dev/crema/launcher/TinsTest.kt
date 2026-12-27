@@ -383,11 +383,11 @@ class TinsTest {
         node("club-tab-0").performScrollTo().performClick(); until("club-profile")
         node("club-profile").performScrollToNode(androidx.compose.ui.test.hasTestTag("loyalty")); node("loyalty").performScrollTo(); tick(400); shot("loyalty-$font-${InstrumentationRegistry.getArguments().getString("look", "")}")
         rule.onNodeWithContentDescription("3 of 10 stamps", useUnmergedTree = true).assertExists()
-        rule.onNodeWithText("2 full cards · the bar cup pours a swan", useUnmergedTree = true).assertExists()
-        rule.onNodeWithText("100 windows brewed · 100 so far", useUnmergedTree = true).assertExists()
-        rule.onNodeWithText("Open 7 days in a row · best 4", useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("2 full cards · the laptop's bar cup pours a swan", useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("100 windows brewed on the laptop", useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("Open 7 days in a row on the laptop", useUnmergedTree = true).assertExists() // earned: not "best 4"
         node("badge-rollback").assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, "not yet"))
-        node("badge-regular").assert(androidx.compose.ui.test.SemanticsMatcher.keyNotDefined(androidx.compose.ui.semantics.SemanticsProperties.StateDescription))
+        node("badge-regular").assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, "earned"))
     }
 
     @Test fun theBackRoomFishesAndFurnishes() {
