@@ -615,6 +615,8 @@ const KOI_RAYS = "M5.9 0.3L6.2 -1.8M7.6 0.3L7.9 -1.4M9.4 0.3L9.7 -1.1M11.2 0.3L1
 const KOI_PECTORAL = "M0.6 6.2Q3 6.6 5.2 8.8Q6.2 10 5.8 10.5Q3.6 10.3 2.2 9Q0.9 7.8 0.6 6.2Z";
 // the edge of its gill cover, a soft curve on the front of the body (head pixels)
 const KOI_GILL = "M8.7 5.4Q10.4 7.9 8.6 10.8";
+// its scales: rows of small arcs down the flank, bowed toward the tail (uv)
+const KOI_SCALES = [2.4, 4.2, 6, 7.8].map((v, r) => Array.from({ length: 10 }, (_, i) => { const u = r2(3 + i * 1.5 + (r % 2) * 0.75); return `M${u} ${r2(v - 0.9)}Q${r2(u + 0.9)} ${v} ${u} ${r2(v + 0.9)}`; }).join("")).join("");
 // a griffin's: the same wing, grown taller and a little longer from where it joins the shoulder, so it reads at 1x
 const bigWing = (c, s, p, line) => birdWing(c, s, p, line).map(m => Object.assign({}, m, { d: m.d.replace(/(-?\d*\.?\d+) (-?\d*\.?\d+)/g, (_, x, y) => r2(12.6 + (x - 12.6) * 1.35) + " " + r2(8.4 + (y - 8.4) * 1.3)) }));
 // a griffin's face: one brow ridge over its eye sloping down to the beak (its ruffled nape is the eagle skull's hackles)
@@ -686,8 +688,11 @@ const mythic = [
             { f: "#e8b830", s: "#a07818", w: 0.25, d: ell(6.4, 12.4, 0.85, 0.85) }, { s: "#a07818", w: 0.25, d: "M5.7 12.5H7.1" }],
         fx: { spark: "foxfire" }, moves: ["foxfire", "nine-tail fan"] }],
     ["Ghost", merge(ghostly, { fur: "#eef0f4", shade: "#c8ccd8", inner: "#ffffff", eye: "#2a2a44", iris: "#2a2a44", nose: "#b8bccc", fx: { alpha: 0.82, float: true, glow: "#c8d8ff" }, moves: ["boo", "fades through the bar", "floats off"] })],
-    ["Robot", { fur: "#a8b0b8", shade: "#78808a", inner: "#d0d8e0", eye: "#40e0f0", nose: "#40e0f0", stripes: false,
+    // a robot: plated, no whiskers; seams and rivets on its head and body, round joints at the knees and elbows, a segmented tail
+    ["Robot", { fur: "#a8b0b8", shade: "#78808a", inner: "#d0d8e0", eye: "#40e0f0", nose: "#40e0f0", stripes: false, planOver: { head: { whiskers: 0 } }, tail: { ring: "#78808a" },
         body: [{ s: "#78808a", w: 0.4, d: "M12 7V15M20 7.4V15" }, { f: "#5a626c", d: ell(13, 8.4, 0.35, 0.35) + ell(19, 8.6, 0.35, 0.35) + ell(13, 13.6, 0.35, 0.35) + ell(19, 13.6, 0.35, 0.35) }],
+        head: [{ s: "#6a727c", w: 0.4, d: "M1.6 6.6H4.2M8.8 6.6H11.4M6.5 2.6V4.4" }, { f: "#5a626c", d: ell(2.2, 8.4, 0.3, 0.3) + ell(10.8, 8.4, 0.3, 0.3) }],
+        leg: [{ f: "#5a626c", s: "#d0d8e0", w: 0.3, d: ell(0.2, 0, 1, 1) }],
         top: [{ s: "#5a626c", w: 0.5, d: "M6.5 3V0.2" }, { f: "#ff5a4a", d: ell(6.5, 0, 0.7, 0.7) }], moves: ["reboot", "scans"] }],
     ["Galaxy", { fur: "#2a2a5a", shade: "#1a1a3a", inner: "#5a4a9a", eye: "#f0e8ff", nose: "#c8b8ff", stripes: false,
         body: [{ f: "#ffffff", d: ell(12, 8, 0.3, 0.3) + ell(15.4, 7, 0.25, 0.25) + ell(18, 9.6, 0.35, 0.35) + ell(21, 8, 0.25, 0.25) + ell(23.6, 11.4, 0.3, 0.3) + ell(14, 12, 0.25, 0.25) }, { f: "#806ac8", o: 0.5, d: ell(18, 9, 4, 1.6) }],
@@ -984,17 +989,24 @@ const statues = [["fox", sp.fox("#d0702a", W, "#2a2018")], ["lynx", sp.lynx("#c8
 statues.forEach(([n, s]) => add("epic", "Bronze " + n, recolour(s, "#b8763a"), 10, ["statue", "bronze"]));
 statues.forEach(([n, s]) => add("epic", "Crystal " + n, merge(recolour(s, "#9ad0f0"), { fx: { alpha: 0.85, glow: "#bfefff" }, moves: ["shines"] }), 10, ["statue", "crystal"]));
 const SIGIL = "M6.5 2.6L7.1 3.6L6.5 4.6L5.9 3.6Z";
+// a fire creature's flames: tongues licking up off its back, laid back toward the rump (uv), hot cores inside them, a
+// flame on its crown between the ears (head pixels) and a brush of a tail tipped in the hot colour
+const tongues = (k, o) => Array.from({ length: 7 }, (_, i) => { const u = 1.2 + i * 2.6 + o, w = 2.9 * k, h = (2.4 + 0.9 * Math.abs(Math.sin(i * 1.9 + 0.6))) * k;
+    return `M${r2(u)} 0.6Q${r2(u + w * 0.2)} ${r2(-h * 0.55)} ${r2(u + w * 0.9)} ${r2(-h)}Q${r2(u + w * 0.7)} ${r2(-h * 0.35)} ${r2(u + w)} 0.6Z`; }).join("");
+const CROWN_FLAME = "M6.5 3.9Q4.3 3.1 5 0.8Q5.5 -0.6 6.9 -2.6Q6.7 -0.9 7.9 0.2Q8.9 1.4 8.2 2.9Q7.6 3.9 6.5 3.9Z", CROWN_CORE = "M6.6 3.5Q5.3 2.9 5.9 1.4Q6.2 0.6 6.9 -0.5Q7 0.8 7.6 1.6Q7.9 2.9 6.6 3.5Z";
+const fire = (c, hot) => ({ body: [coat({ f: c, under: false, d: tongues(1, 0) }), coat({ f: hot, under: false, d: tongues(0.5, 0.7) })], top: [{ f: c, d: CROWN_FLAME }, { f: hot, d: CROWN_CORE }],
+    tail: { tip: hot }, planOver: { tail: { fluff: 0.8 } } });
 [["Ember spirit", "#e0502a", "ember", "#ff9a40", ["breathes fire"]], ["Tide spirit", "#3a8ab0", "bubble", "#80d0f0", ["blows bubbles"]], ["Gale spirit", "#d8e4ec", "leaf", "#e8f4ff", ["floats off"]],
  ["Thunder spirit", "#4a5068", "bolt", "#f2d040", ["calls lightning"]], ["Frost spirit", "#e0f0fa", "snow", "#d0e8ff", ["snow flurry"]], ["Bloom spirit", "#f0b0c8", "petal", "#ffd0e0", ["petal shower"]],
  ["Sun spirit", "#f2c040", "sparkle", "#ffe080", ["shines"]], ["Moon spirit", "#c8ccdc", "star", "#e8ecff", ["wish star"]], ["Star spirit", "#2a2a5a", "star", "#a0b8ff", ["wish star", "floats off"]]
-].forEach(([n, c, s, g, m]) => add("legendary", n, { fur: c, stripes: false, body: [{ f: lighter(c, 0.4), o: 0.6, d: ell(14, 8, 2, 1) + ell(20, 7.6, 2.4, 1.1) }], head: [{ f: g, d: SIGIL }],
-    tail: { tip: lighter(c, 0.5) }, fx: { alpha: 0.88, float: s === "leaf" || n === "Star spirit", glow: g, spark: s }, moves: m }, 10, ["spirit"]));
+].forEach(([n, c, s, g, m]) => add("legendary", n, merge({ fur: c, stripes: false, body: [{ f: lighter(c, 0.4), o: 0.6, d: ell(14, 8, 2, 1) + ell(20, 7.6, 2.4, 1.1) }], head: [{ f: g, d: SIGIL }],
+    tail: { tip: lighter(c, 0.5) }, fx: { alpha: 0.88, float: s === "leaf" || n === "Star spirit", glow: g, spark: s }, moves: m }, s === "ember" ? fire("#f08a2a", "#f8d040") : {}), 10, ["spirit"]));
 add("legendary", "Stone guardian", { fur: "#8a8480", ear: "fox", stripes: false, body: [{ s: "#80e0f0", w: 0.4, d: "M13 8L14 10L13 12M17 7.6H19M18 7.6V10.4M22 8.4L23.4 10L22 11.6" }], head: [{ f: "#80e0f0", d: SIGIL }], eye: "#80e0f0",
     fx: { glow: "#80e0f0" }, moves: ["roar"] }, 10, ["spirit"]);
 [["Hourglass", { fur: "#e8d8b0", shade: "#b8a070", stripes: false, body: [{ f: "#60ffffff", s: "#a07818", w: 0.35, d: "M15 6.4H21L18.6 9.6L21 12.8H15L17.4 9.6Z" }, { f: "#d8a040", d: "M16 12.6H20L18 10.6Z" }], fx: { glow: "#f2d27a", spark: "sparkle" }, moves: ["opens a portal"] }],
  ["Diamond", { fur: "#f4fbff", shade: "#c8e4f4", inner: "#ffffff", eye: "#4a7a9a", stripes: false, body: [{ s: "#a8d8f0", w: 0.3, d: "M11 7L14 11L18 6.6L21 11.6L24 8M14 11L16 15M21 11.6L20 15.4" }], fx: { alpha: 0.8, glow: "#ffffff", spark: "sparkle" }, moves: ["shines"] }],
  ["Aurora", { fur: "#2a4a5a", stripes: false, body: [{ f: "#80f0d0", o: 0.5, d: "M11 8Q16 5 20 8Q24 11 27 9V11Q23 13 19 10Q15 7 11 10Z" }], fx: { hue: true, glow: "#80f0d0", spark: "sparkle" }, moves: ["wish star"] }],
- ["Everflame", { fur: "#c83a1a", shade: "#8a2010", inner: "#f8c040", iris: "#f8c040", stripes: false, tail: { w: 3, tip: "#f8c040" }, back: [{ f: "#f08a2a", d: FEATHER }], fx: { spark: "ember", glow: "#ff8a30" }, moves: ["rises from the ashes", "breathes fire"] }],
+ ["Everflame", merge(fire("#f08a2a", "#f8d040"), { fur: "#c83a1a", shade: "#8a2010", inner: "#f8c040", iris: "#f8c040", stripes: false, tail: { w: 3.4 }, fx: { spark: "ember", glow: "#ff8a30" }, moves: ["rises from the ashes", "breathes fire"] })],
  ["Constellation", { fur: "#141a3a", shade: "#0a0e24", inner: "#3a4a8a", eye: "#e8ecff", stripes: false, body: [{ s: "#a0b8ff", w: 0.2, d: "M12 8L15.4 7L18 9.6L21 8L23.6 11.4" }, { f: "#ffffff", d: ell(12, 8, 0.35, 0.35) + ell(15.4, 7, 0.3, 0.3) + ell(18, 9.6, 0.4, 0.4) + ell(21, 8, 0.3, 0.3) + ell(23.6, 11.4, 0.35, 0.35) }],
     fx: { glow: "#a0b8ff", spark: "star", float: true }, moves: ["wish star", "floats off"] }, 1]
 ].forEach(([n, s, w]) => add("mythic", n, s, w, ["eternal"]));
@@ -1033,7 +1045,9 @@ const H = [
                 behind: [{ f: "#f0f2f8", d: "M2.4 4.6Q3.6 0.2 8 0.4Q12 0.6 14.8 2.8Q18 5 22.4 4.4Q19.6 6.4 16.4 6.2Q18.6 8 21.6 8.2Q17.8 9.6 14.6 7.8Q15.2 10 17.4 11.4Q13.6 11.4 12.2 8.6Q11 10.6 11.8 12.6Q9.4 11 10.4 7.4Z" },
                     { s: "#b8c0d4", w: 0.3, d: "M9.6 1.6Q13 2.4 15.4 4.6Q18 6 21 5M11.2 3.6Q13.6 5.6 15.6 7.4Q17.4 8.4 19.6 8.4M11.4 5.6Q13 8 15.4 10.4" }],
                 head: [{ f: "#2a2a44", d: ell(4.9, 10.7, 0.7, 1.1) }], fx: { alpha: 0.75, float: true, glow: "#a0b0ff", spark: "dust" }, moves: ["boo", "fades through the bar"] })],
-            ["Will-o'-wisp", merge(ghostly, { fur: "#2e4a4c", shade: "#203436", dark: "#5a8a90", eye: "#a0e8ff", iris: "#e8faff", tail: { tip: "#a0e8ff" }, head: [], fx: { alpha: 0.85, float: true, glow: "#7ad0ff", spark: "foxfire" }, moves: ["foxfire", "floats off"] })]] },
+            // a will-o'-wisp: a drifting light, pale blue-green and glowing, a cold flame on its crown, its tail drawn to a wisp
+            ["Will-o'-wisp", merge(ghostly, { fur: "#bfeaee", shade: "#7cbcc6", inner: "#eafcff", dark: "#5a9aa4", eye: "#1e4a52", iris: "#1e4a52", nose: "#7cbcc6", tail: { tip: "#f2feff" }, head: [{ f: "#1e4a52", d: ell(5, 11, 0.6, 0.75) }],
+                top: [{ f: "#7ad0ff", d: CROWN_FLAME }, { f: "#f2feff", d: CROWN_CORE }], fx: { alpha: 0.85, float: true, glow: "#7ad0ff", spark: "foxfire" }, moves: ["foxfire", "floats off"] })]] },
     { id: "christmas", name: "Christmas", c: "#c0392b", at: y => md(y, "12-25"), from: -7, to: 1, charm: "star", spark: "snow", move: "snow flurry",
         pal: [["Holly", "#3a6a3a", "#c0392b"], ["Candy cane", "#f2efe8", "#c0392b"], ["Ginger snap", "#b0602a", "#f2efe8"], ["Tinsel", "#c8ccd4", "#d8a830"], ["Mistletoe", "#5a7a4a", "#f2efe8"], ["Eggnog", "#ecdcb0", "#a0603a"],
             ["Pine", "#2e4a34", "#d8a830"], ["Frost", "#dfe8f0", "#4b84b6"], ["Ember log", "#6a3a20", "#e8602a"]],
@@ -1096,7 +1110,7 @@ const H = [
                 plan: "dragon", stripes: false, back: batWing("#d8a020", "#8a6010"), body: [{ f: "#b8282a", d: "M12 6.4L13 4.8L14 6.2L15 4.6L16 6L17 4.6L18 6.2L19 5L20 6.6Z" }],
                 top: [{ f: "#f2efe8", d: "M3.4 3.6L2.4 0.2L4.6 2.8ZM9.2 2.8L11 -0.4L10.8 3.2Z" }], fx: { glow: "#ffd060" }, moves: ["breathes fire", "takes flight"] }],
             // a koi (plans koi): its dorsal fin along its back (laid on the body, uv), a pectoral fin folded back against its belly
-            ["Koi spirit", { fur: "#f2efe8", ear: "none", stripes: false, plan: "koi", nose: "#f2c6b0", tail: { c: "#f2efe8", w: 1.2 }, body: [{ f: "#e8802a", d: ell(14, 8, 2, 1.4) + ell(21, 10, 2.4, 1.6) },
+            ["Koi spirit", { fur: "#f2efe8", ear: "none", stripes: false, plan: "koi", nose: "#f2c6b0", tail: { c: "#f2efe8", w: 1.2 }, body: [coat({ s: "#cdbfae", w: 0.22, d: KOI_SCALES }), { f: "#e8802a", d: ell(14, 8, 2, 1.4) + ell(21, 10, 2.4, 1.6) },
                 { f: "#f2efe8", s: "#cbbfb0", w: 0.25, o: 0.8, uv: true, d: KOI_DORSAL }, { s: "#d8cdc0", w: 0.15, uv: true, d: KOI_RAYS },
                 { f: "#f2efe8", s: "#cbbfb0", w: 0.25, o: 0.85, uv: true, d: KOI_PECTORAL }], head: [{ f: "#e8802a", d: ell(9.4, 6, 1.6, 1.1) }, { s: "#ddd2c4", w: 0.35, d: KOI_GILL }],
                 fx: { float: true, alpha: 0.9, spark: "bubble", glow: "#ffc080" }, moves: ["blows bubbles", "floats off"] }]] },

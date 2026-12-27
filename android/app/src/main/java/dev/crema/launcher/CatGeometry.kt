@@ -724,7 +724,7 @@ object CatGeometry {
             m.add(along(p, u))
             val cat = w * (0.4 - 0.12 * u + 0.04 * sin(PI * u))
             r.add(if (soft) w * (0.14 + 0.5 * sin(PI * Math.pow(u, 1.5))) * Math.pow(1 - Math.pow(u, 6.0), 0.6) else if (fl != 0.0) cat + (w * (0.26 + 0.36 * sin(PI * Math.pow(u, 1.25))) * (1 - 0.62 * Math.pow(u, 3.0)) - cat) * fl else cat)
-            if (T.tuft != 0.0 && T.brush != 0.0) { val k = unit((u - 0.7 + 0.12 * T.point) / (0.3 + 0.12 * T.point)); r[i] = max(r[i] * (1 - k), w * 0.62 * T.tuft * sin(PI * Math.pow(k, 0.6 - 0.2 * T.point))) } // a pointed brush (point: longer, drawn out finer)
+            if (T.tuft != 0.0 && T.brush != 0.0) { val k = unit((u - 0.7 + 0.12 * T.point) / (0.3 + 0.12 * T.point)); r[i] = max(r[i] * (1 - k), w * 0.62 * T.tuft * sin(PI * Math.pow(k, 0.6 - 0.2 * T.point)) * Math.pow(1 - k, 0.6 * T.point)) } // a pointed brush (point: longer, drawn out finer)
             else if (T.tuft != 0.0) r[i] = max(r[i], w * 0.62 * T.tuft * sqrt(max(0.0, 1 - Math.pow((u - 0.88) / 0.15, 2.0))))
             if (T.taper != 0.0) r[i] += (w * (0.55 * Math.pow(1 - u, 1.1) + 0.05) - r[i]) * T.taper
         }

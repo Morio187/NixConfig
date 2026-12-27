@@ -1584,7 +1584,7 @@ function tailD(p, w, fluff, soft, T) {
         r.push(soft ? w * (0.14 + 0.5 * Math.sin(Math.PI * Math.pow(u, 1.5))) * Math.pow(1 - Math.pow(u, 6), 0.6) : f ? cat + (w * (0.26 + 0.36 * Math.sin(Math.PI * Math.pow(u, 1.25))) * (1 - 0.62 * Math.pow(u, 3)) - cat) * f : cat);
         if (tuft && T.brush) { // a pointed brush: the tail thins away into it, full a little past its root, drawn to a point
             const k = unit((u - 0.7 + 0.12 * T.point) / (0.3 + 0.12 * T.point)); // point: longer, full nearer its root, drawn out finer
-            r[i] = Math.max(r[i] * (1 - k), w * 0.62 * tuft * Math.sin(Math.PI * Math.pow(k, 0.6 - 0.2 * T.point)));
+            r[i] = Math.max(r[i] * (1 - k), w * 0.62 * tuft * Math.sin(Math.PI * Math.pow(k, 0.6 - 0.2 * T.point)) * Math.pow(1 - k, 0.6 * T.point)); // a point narrows to its end, no blunt paddle
         } else if (tuft)
             r[i] = Math.max(r[i], w * 0.62 * tuft * Math.sqrt(Math.max(0, 1 - Math.pow((u - 0.88) / 0.15, 2))));
         if (taper)
