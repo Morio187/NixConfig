@@ -464,7 +464,7 @@ const [c1, c2, c3] = ofTier("common");
     assert.deepEqual(walk, JSON.parse(JSON.stringify(D.M.roam([{ a: -80, b: -10, y: -30 }]))));
     assert.ok(walk.some(s => s.by <= -30), "up on the row");
     assert.deepEqual(walk.filter(s => s.bx !== undefined).pop().bx, 0, "and home");
-    assert.deepEqual(JSON.parse(D.catRoam(-40, -5, -30)), []);
+    assert.deepEqual(JSON.parse(D.catRoam(-40, -25, -30)), []); assert.ok(JSON.parse(D.catRoam(-40, -16, -30)).length, "a phone row's 24");
     assert.deepEqual(JSON.parse(D.catRoamHome(-30, -30)), JSON.parse(JSON.stringify(D.M.roamHome(-30, -30))));
 }
 { // the toys' full drawings (ToyArt.js) and their moves after a knock, for every piece and the room's own
