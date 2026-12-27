@@ -61,8 +61,11 @@ class OrderTicketsTest {
         sh("cmd notification ${if (had) "allow_listener" else "disallow_listener"} $component")
     }
 
+    // the made-up chat app's stubs: crema sends them at once (Tickets.act), and Android then queues the broadcast. A plain
+    // one waits in the background queue, which under a loaded emulator took past 3 s (p9 of 7a63cae4, 27 Dec); a
+    // chat app wants its reply heard at once too, so its intents ask for the foreground queue
     private fun pi(what: String, code: Int, mutable: Boolean = false) = PendingIntent.getBroadcast(ctx, code,
-        Intent("dev.crema.launcher.TICKET_TEST").setPackage(ctx.packageName).putExtra("what", what),
+        Intent("dev.crema.launcher.TICKET_TEST").setPackage(ctx.packageName).putExtra("what", what).addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
         PendingIntent.FLAG_UPDATE_CURRENT or if (mutable) PendingIntent.FLAG_MUTABLE else PendingIntent.FLAG_IMMUTABLE)
     private fun post(id: Int, title: String, actions: Boolean = false) {
         val b = Notification.Builder(ctx, "tickets-test").setSmallIcon(android.R.drawable.star_on).setContentTitle(title).setContentText("At the counter")
