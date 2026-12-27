@@ -1151,6 +1151,17 @@ const cap1 = s => s[0].toUpperCase() + s.slice(1);
 const coatStyles = [["", f => ({ fur: f })], [" tabby", (f, a) => merge({ fur: f }, pat.tabby(lum(f) < 0.25 ? lighter(f, 0.3) : darker(f, 0.35)))], [" with socks", f => merge({ fur: f }, pat.socks())],
     [" tuxedo", f => merge({ fur: f }, pat.tuxedo())], [" spotted", (f, a) => merge({ fur: f }, pat.spots(a))]];
 const rarePats = [f => pat.tabby(darker(f, 0.35)), () => pat.tuxedo(), () => pat.socks(), (f, a) => pat.spots(a), (f, a) => pat.tortie(a)];
+// an animal dressed up (the holidays' epics): Santa's whole suit, red with white fur trim at the collar and hem and a
+// black belt with a gold buckle; a bat's costume, black wings (whatever the palette) on a strap round the chest and a
+// headband of pointed bat ears, so the animal under it stays itself
+const BATC = "#2a2228", BAT_RIM = lighter(BATC, 0.35);
+const suits = {
+    santa: () => ({ stripes: false, body: [coat({ f: "#c0392b", d: "M-0.4 -0.2Q7 -0.6 14.4 -0.3Q15 5 14.7 10.3H-0.4Z" }), coat({ f: W, d: "M13.4 -0.3Q14.4 -0.4 15.8 -0.3Q16.4 5 16.1 10.3H13.8Q14.2 5 13.4 -0.3Z" }),
+            coat({ f: "#1c1410", d: "M7.2 -0.3H8.8V10.3H7.2Z" }), coat({ f: "#e8b830", d: "M6.9 5.4H9.1V7.8H6.9Z" }), coat({ f: "#1c1410", d: "M7.5 6H8.5V7.2H7.5Z" })],
+        top: [{ f: W, d: "M2 10.6Q6.5 13.6 11 10.6Q11.6 11.8 11.1 12.8Q6.5 15.4 1.9 12.8Q1.4 11.8 2 10.6Z" }, { s: "#d8ccbc", w: 0.25, d: "M2.6 12Q6.5 14.2 10.4 12" }] }),
+    batwings: () => ({ back: batWing(BATC, BAT_RIM), top: [{ s: BATC, w: 0.7, d: "M2.4 10.8Q6.4 12.8 10.4 10.8" }, { s: BATC, w: 0.6, d: "M2.2 4Q6.5 1.4 10.8 4" },
+        { f: BATC, s: BAT_RIM, w: 0.2, d: "M4 2.8L3.4 -0.8L5.8 2Z" + "M9 2.8L9.6 -0.8L7.2 2Z" }] })
+};
 H.forEach((h, hi) => {
     const gearOf = (g, c) => gear[g](c, lighter(c, 0.5));
     block(h.id, [h.id, "coat"]);
@@ -1163,7 +1174,7 @@ H.forEach((h, hi) => {
     block(h.id, [h.id, "menagerie"]);
     for (let j = 0; j < 12; j++) {
         const [n, mk] = roster[(hi * 5 + j) % roster.length], [g, r] = h.roles[j % 5], a = h.pal[j % 9][2];
-        add("epic", cap1(r) + " " + n, merge(mk(), merge(gearOf(g, a), { fx: { spark: h.spark }, moves: [h.move] })));
+        add("epic", cap1(r) + " " + n, merge(mk(), merge(merge(gearOf(g, a), suits[g] ? suits[g]() : {}), { fx: { spark: h.spark }, moves: [h.move] })));
     }
     block(h.id, [h.id, "legend"]);
     h.legends.forEach(([n, s]) => add("legendary", n, s));
