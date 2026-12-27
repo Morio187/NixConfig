@@ -31,9 +31,10 @@ class CatMomentsTest {
     private val rain = setOf("a raindrop", "shakes off the rain")
     private val music = setOf("bobs to the music", "dances")
 
+    // 2000 picks: a rare move (shivers is under 1 in 100) is missed 3 runs in 100 with 400, about never with 2000
     private fun picks(cx: String): Set<String> = runBlocking {
         val j = CatJs.open(ctx)!!
-        (1..400).map { JSONObject(j.call("catPick", cx, "[]", "[]", 60, false)).getString("n") }.toSet()
+        (1..2000).map { JSONObject(j.call("catPick", cx, "[]", "[]", 60, false)).getString("n") }.toSet()
     }
 
     @Test fun rainAndMusicBringTheirMoves() {
