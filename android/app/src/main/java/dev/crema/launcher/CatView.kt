@@ -278,7 +278,11 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
                 ) { ch, d ->
                     rub += kotlin.math.abs(d.x)
                     if (rub > 40 && clock.move(ch.uptimeMillis)) { count("pets"); if (Calendar.getInstance().get(Calendar.HOUR_OF_DAY) == 3) count("pet3", first = true) }
-                    if (!petting && rub > 40) { petting = true; rig.stop(); rig.set("eyes", "happy", 0); rig.set("earL", -5, 200); rig.set("earR", 5, 200); Sounds.play(ctx, "purr") }
+                    if (clock.swatted()) { // ten seconds of it: one soft swat, and the stroking is over (CafeCat.qml)
+                        petting = false; rub = 0f
+                        js?.let { j -> scope.launchPlay(rig, j, "swat", room) }
+                    }
+                    if (!petting && rub > 40 && !clock.cooling(ch.uptimeMillis)) { petting = true; rig.stop(); rig.set("eyes", "happy", 0); rig.set("earL", -5, 200); rig.set("earR", 5, 200); Sounds.play(ctx, "purr") }
                     if (petting) {
                         val x = ch.position.x / size.width * 30
                         rig.set("hx", max(-1f, min(1.5f, (x - 8) / 8)), 120)
@@ -353,12 +357,17 @@ private fun DrawScope.drawShelf(l: List<JSONObject>, room: Int): List<String> {
 // `calm`) are one pet, and after 10 s of one pet it swats and is not petted again for 4 s (`cooldown`)
 internal class PetClock {
     private var start = -1L; private var last = 0L; private var coolUntil = Long.MIN_VALUE
+    private var swat = false
+    // true once, right after the stroke that ran a pet past 10 s: then the cat swats (CafeCat.qml play(M.special.swat))
+    fun swatted(): Boolean = swat.also { swat = false }
+    // in the 4 s after a swat it is not petted again
+    fun cooling(t: Long) = t < coolUntil
     // a stroke moved at t (ms), rubbed past 40 px: true when that starts a new pet
     fun move(t: Long): Boolean {
         if (start >= 0 && t - last > 900) start = -1 // calm: that pet is over
         if (start < 0) { if (t < coolUntil) return false; start = t; last = t; return true }
         last = t
-        if (t - start > 10_000) { start = -1; coolUntil = t + 4000 } // the swat
+        if (t - start > 10_000) { start = -1; coolUntil = t + 4000; swat = true } // the swat
         return false
     }
 }

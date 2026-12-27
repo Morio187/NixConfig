@@ -20,4 +20,11 @@ class PetClockTest {
         assertEquals(1, pets(0L to 10_100L, 11_100L to 300L)) // a new stroke in the cooldown: none
         assertEquals(2, pets(0L to 10_100L, 14_200L to 300L))
     }
+    @Test fun theSwatComesOnceAndCoolsDown() {
+        val c = PetClock(); var swats = 0
+        for (t in 0L..13_000L step 50) { c.move(t); if (c.swatted()) swats++ }
+        assertEquals("one swat for one long pet", 1, swats)
+        assertEquals("still cooling 2.9 s after it", true, c.cooling(13_000))
+        assertEquals("not after 4 s", false, c.cooling(14_100))
+    }
 }
