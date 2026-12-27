@@ -76,6 +76,7 @@ import org.json.JSONObject
 import java.util.Calendar
 import kotlin.math.abs
 import kotlin.math.pow
+import kotlin.random.Random
 
 // The cat's place on the phone (the laptop's crema/modules/catplace: CatPlace.qml and the room in CatRoom.qml), stood
 // up for a portrait screen: the café wall with its window onto two hills under the real sky (Sky, the glance's
@@ -144,17 +145,18 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
             js = j
         }
     }
-    LaunchedEffect(js, rig.p1, rig.p2, treatKind) {
+    val kind = Sky.kind ?: "clear"
+    val month = remember { Calendar.getInstance().get(Calendar.MONTH) }
+    val drifting = drifts(month, kind)
+    LaunchedEffect(js, rig.p1, rig.p2, treatKind, drifting) {
         val j = js ?: return@LaunchedEffect
-        for (k in listOf(rig.p1, rig.p2, treatKind)) if (k.isNotEmpty() && k !in props) props[k] = JSONArray(j.call("catProp", k).also {
+        for (k in listOf(rig.p1, rig.p2, treatKind) + drifting.map { it.first }) if (k.isNotEmpty() && k !in props) props[k] = JSONArray(j.call("catProp", k).also {
             if (k == treatKind) kept.edit().putString("prop:$k", it).apply()
         })
     }
     // the garland sways only while one hangs
     val sway = if (hung.isEmpty()) null else rememberInfiniteTransition(label = "garland").animateFloat(-1f, 1f, infiniteRepeatable(tween(2600, easing = EaseInOutSine), RepeatMode.Reverse), label = "sway")
-    val kind = Sky.kind ?: "clear"
     val day = Sky.day
-    val month = remember { Calendar.getInstance().get(Calendar.MONTH) }
     var hour by remember { mutableFloatStateOf(Calendar.getInstance().let { it.get(Calendar.HOUR_OF_DAY) + it.get(Calendar.MINUTE) / 60f }) }
     var flash by remember { mutableFloatStateOf(0f) }
     // a flash now and then in a storm (7 to 16 s apart); the cat shivers at it
@@ -179,6 +181,14 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
         val floorY = h * 0.55f
         val ground = h * 0.78f // low on the floor, so the boards in front aren't dead space
         val m = with(dens) { 16.dp.toPx() } // the furniture stays this far inside the screen
+        // leaves and drops past the window's glass (CatRoom.qml's Drifts), in the pane's own coordinates
+        val pane = Rect(w * 0.2f, h * 0.13f, w * 0.8f, h * 0.43f)
+        val bits = remember(drifting, w, h) { drifting.map { (kd, n) -> kd to List(n) { DriftBit(it, pane.width, pane.height) } } }
+        LaunchedEffect(bits) {
+            owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                for ((kd, list) in bits) for (b in list) launch { b.drift(pane.width, pane.height, pane.height / (if (kd == "leaf") 9 else 14), if (kd == "leaf") 2 * k else 0f, Calm.on(ctx)) }
+            }
+        }
         var lamp by remember { mutableStateOf(true) } // the standing lamp (Lamp.qml); off after dark, the room goes dim
         var marks by remember { mutableFloatStateOf(0f) } // the post's claw marks, fading 0.1 every 15 s
         LaunchedEffect(marks > 0f) { while (marks > 0f) { delay(15_000); marks = (marks - 0.1f).coerceAtLeast(0f) } }
@@ -432,7 +442,10 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
                 }
             }
         }) {
-            room(w, h, floorY, ground, kind, day, month, hour)
+            room(w, h, floorY, ground, kind, day, month, hour) {
+                for ((kd, list) in bits) props[kd]?.let { l -> val s = (if (kd == "leaf") 2.5f else 1.36f) * k; list.forEach { b -> drawProp(l, pane.left + b.x, pane.top + b.y, b.r, s, 1f, 1f) } }
+                PlaceSeen.drift = bits.filter { props[it.first] != null }.joinToString(" ") { "${it.first}:${it.second.size}" }
+            }
             sway?.let { sw -> hung.forEach { garland(it, Rect(w * 0.2f, h * 0.13f, w * 0.8f, h * 0.43f), sw.value) } }
             if (flash > 0f) drawRect(Color.White, alpha = flash * 0.6f, size = Size(w, floorY))
             // the lamp (Lamp.qml): its glow after dark while on, its shade lit or not
@@ -511,7 +524,7 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
 // or moon, stars, clouds, two hills, snow, fog, rain on the glass) in its frame and glazing bars, the sill, the plank
 // floor and skirting with the mouse hole, a sun patch that moves with the hour, and the season's rug. Fixed colours,
 // as the laptop's: the room keeps its own wood and plaster in every look.
-private fun DrawScope.room(w: Float, h: Float, floorY: Float, ground: Float, kind: String, day: Boolean, month: Int, hour: Float) {
+private fun DrawScope.room(w: Float, h: Float, floorY: Float, ground: Float, kind: String, day: Boolean, month: Int, hour: Float, glass: DrawScope.() -> Unit) {
     fun c(hex: Long) = Color(hex)
     val grey = kind in listOf("cloudy", "fog", "drizzle", "rain", "snow", "storm")
     val wet = kind in listOf("drizzle", "rain", "storm")
@@ -552,6 +565,7 @@ private fun DrawScope.room(w: Float, h: Float, floorY: Float, ground: Float, kin
             if (kind == "snow") drawCircle(Color.White, 2.5f * density, Offset(x, y), alpha = 0.9f)
             else rotate(12f, Offset(x, y)) { drawRoundRect(c(0xFFD8E4EC), Offset(x - density, y), Size(2 * density, 14 * density), CornerRadius(density), alpha = 0.45f) }
         }
+        glass()
     }
     // the frame: wood round the glass, a cross of glazing bars and a deep sill
     val fw = 12 * density
@@ -580,11 +594,34 @@ private fun DrawScope.room(w: Float, h: Float, floorY: Float, ground: Float, kin
     drawRoundRect(rug.second, Offset(rx + 3 * density, ry + 3 * density), Size(rw - 6 * density, rh - 6 * density), CornerRadius(rh / 2), style = Stroke(6 * density), alpha = 0.8f)
 }
 
-// what the place played, by name (CatToysTest reads it): "lamp", "post", "basket", "flight"
+// what the place played, by name, and the bits drifting past its window (CatToysTest reads them): "lamp", "post", "basket", "flight"
 internal object PlaceSeen {
     private val n = java.util.concurrent.ConcurrentHashMap<String, Int>()
     fun played(what: String) { n.merge(what, 1, Int::plus) }
     operator fun get(what: String) = n[what] ?: 0
+    @Volatile var drift = "" // "leaf:7 drop:5", what is drawn
+}
+
+// what drifts past the window (CatRoom.qml): autumn leaves from September to November, drops down the glass while it rains
+internal fun drifts(month: Int, kind: String): List<Pair<String, Int>> =
+    listOfNotNull(("leaf" to 7).takeIf { month in 8..10 }, ("drop" to 5).takeIf { kind in listOf("drizzle", "rain", "storm") })
+
+// one of them (Drift.qml): a short step every so often (700 ms, 130 more for each next one), down and a little aside,
+// turned at random if it sways, and back at the top somewhere once it has left the glass; Less motion: each step at once
+internal class DriftBit(private val i: Int, w: Float, h: Float) {
+    var x by mutableFloatStateOf(i * 0.37f % 1 * w)
+    var y by mutableFloatStateOf(i * 0.61f % 1 * h)
+    var r by mutableFloatStateOf(0f)
+    suspend fun drift(w: Float, h: Float, fall: Float, sway: Float, still: Boolean) {
+        while (true) {
+            delay(700L + i * 130)
+            if (y > h + 10) { y = -10f; x = Random.nextFloat() * w; continue }
+            val tx = x + (Random.nextFloat() * 2 - 1) * sway; val ty = y + fall * (0.7f + Random.nextFloat() * 0.6f); val tr = if (sway > 0) Random.nextFloat() * 90 - 45 else r
+            if (still) { x = tx; y = ty; r = tr; continue }
+            val fx = x; val fy = y; val fr = r
+            animate(0f, 1f, animationSpec = tween(280, easing = EaseInOutSine)) { v, _ -> x = fx + (tx - fx) * v; y = fy + (ty - fy) * v; r = fr + (tr - fr) * v }
+        }
+    }
 }
 
 // the room's own pieces in ToyArt.js

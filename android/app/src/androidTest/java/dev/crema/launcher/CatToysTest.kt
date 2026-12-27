@@ -124,6 +124,19 @@ class CatToysTest {
         } finally { prefs.edit().putBoolean("still", calm).commit() }
     }
 
+    // while it rains, drops run down the window (CatRoom.qml's Drift), and go when it stops
+    @Test fun dropsRunDownTheGlassWhileItRains() {
+        openPlace()
+        val was = Sky.kind
+        try {
+            rule.runOnIdle { Sky.kind = "rain" }
+            rule.waitUntil(10000) { rule.mainClock.advanceTimeBy(50); "drop:5" in PlaceSeen.drift }
+            tick(1500); shot("room-drops")
+            rule.runOnIdle { Sky.kind = "clear" }
+            rule.waitUntil(5000) { rule.mainClock.advanceTimeBy(50); "drop" !in PlaceSeen.drift }
+        } finally { rule.runOnIdle { Sky.kind = was } }
+    }
+
     // the laptop's cat left a gift today (a made-up one, in this test's own doc): it sits on the rug, and a tap has the
     // cat nose it, its lid come off and the club count it, as Club.qml takeGift
     @Test fun theGiftOnTheRugIsTaken() {
