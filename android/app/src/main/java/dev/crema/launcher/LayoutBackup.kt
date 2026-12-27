@@ -207,16 +207,16 @@ fun LayoutBackupRows(look: Look, p: Palette, row: @Composable (label: String, su
         onDismissRequest = { confirm = false },
         containerColor = p.raised, titleContentColor = p.ink, textContentColor = p.inkSoft,
         shape = RoundedCornerShape((20 * look.world.round).dp),
-        title = { Text("Reset home's layout?", fontFamily = look.world.display, fontSize = 22.sp) },
-        text = { Text("Page 1, the dock, the app pages and widgets go back to how they were at first, and hidden apps show again. Your look and apps stay.", fontFamily = look.world.ui, fontSize = 15.sp) },
-        dismissButton = { TextButton({ confirm = false }) { Text("Cancel", color = p.inkSoft, fontFamily = look.world.ui) } },
+        title = { Text(Words.of("Reset home's layout?"), fontFamily = look.world.display, fontSize = 22.sp) },
+        text = { Text(Words.of("Page 1, the dock, the app pages and widgets go back to how they were at first, and hidden apps show again. Your look and apps stay."), fontFamily = look.world.ui, fontSize = 15.sp) },
+        dismissButton = { TextButton({ confirm = false }) { Text(Words.of("Cancel"), color = p.inkSoft, fontFamily = look.world.ui) } },
         confirmButton = {
             TextButton({
                 confirm = false
                 LayoutBackup.reset(ctx)
                 LayoutBackup.said.value = 2 to "Reset"
                 (ctx as Activity).recreate()
-            }, modifier = androidx.compose.ui.Modifier.testTag("layout-reset-confirm")) { Text("Reset", color = p.accent, fontFamily = look.world.ui) }
+            }, modifier = androidx.compose.ui.Modifier.testTag("layout-reset-confirm")) { Text(Words.of("Reset"), color = p.accent, fontFamily = look.world.ui) }
         },
     )
 }

@@ -199,7 +199,7 @@ object Search {
             buildList { while (c.moveToNext() && size < 5) add(Found(c.getString(1) ?: "", (c.getString(2) ?: "").trimEnd('/'), android.content.ContentUris.withAppendedId(all, c.getLong(0)), c.getString(3) ?: "*/*")) }
         }.orEmpty()
     }
-    fun open(ctx: Context, f: Found) = tryOpen(ctx, "No app opens ${f.name}") {
+    fun open(ctx: Context, f: Found) = tryOpen(ctx, Words.of(ctx, "No app opens %1\$s").format(f.name)) {
         ctx.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(f.uri, f.mime).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)); opened = true
     }
     // the dialer with the number typed (the user presses call there: crema asks for no phone permission), or a new message
@@ -249,7 +249,7 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<Str
     class Hit(val tag: String, val label: String, val sub: String?, val lead: @Composable () -> Unit, val tail: List<Tail> = emptyList(), val act: () -> Unit)
     fun group(name: String?, hits: List<Hit>) = item(span = { GridItemSpan(maxLineSpan) }) {
         Column {
-            if (name != null) Text(name, color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, bottom = 8.dp))
+            if (name != null) Text(Words.of(name), color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, bottom = 8.dp))
             Column(Modifier.fillMaxWidth().clip(shape).background(p.raised)) {
                 hits.forEachIndexed { i, h ->
                     Row(Modifier.fillMaxWidth().testTag(h.tag).clickable(onClick = h.act).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -261,7 +261,7 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<Str
                         }
                         for (t in h.tail) Box(Modifier.size(44.dp).testTag(t.tag).clip(RoundedCornerShape((10 * look.world.round).dp))
                             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = t.act)
-                            .semantics { contentDescription = t.say }, contentAlignment = Alignment.Center) { t.mark() }
+                            .semantics { contentDescription = Words.of(ctx, t.say) }, contentAlignment = Alignment.Center) { t.mark() }
                     }
                     if (i < hits.lastIndex) Box(Modifier.padding(start = 68.dp).fillMaxWidth().height(1.dp).background(p.inkFaint.copy(alpha = 0.25f)))
                 }
@@ -270,21 +270,21 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<Str
     }
     val ink = p.ink
     // what was typed, worked out: the top row, as on the laptop (a sum or a question matches no app)
-    Sums.answer(q)?.let { a -> group("Answer", listOf(Hit("answer", a.text, "${a.sub} · Tap to copy", { Equals(ink) }) { Search.copy(ctx, a.text) })) }
+    Sums.answer(q, say = { Words.of(ctx, it) })?.let { a -> group("Answer", listOf(Hit("answer", a.text, "${a.sub} · " + Words.of(ctx, "Tap to copy"), { Equals(ink) }) { Search.copy(ctx, a.text) })) }
     // apps come first (the grid above), then Settings, contacts and the web, as on the Pixel
     // crema's own: the café club, once the laptop's has synced
     val t = q.trim().lowercase()
     if (club != null && t.length >= 2 && listOf("café club", "cafe club", "club").any { it.startsWith(t) || t.startsWith(it) })
-        group("crema", listOf(Hit("search-club", "Café club", "Level, collection and achievements", {
+        group("crema", listOf(Hit("search-club", Words.of(ctx, "Café club"), Words.of(ctx, "Level, collection and achievements"), {
             androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, act = club)))
     if (counter != null && t.length >= 3 && listOf("the counter", "counter", "serve", "barista", "coffee game", "theke").any { it.startsWith(t) || t.startsWith(it) })
-        group("crema", listOf(Hit("search-counter", "The counter", "Serve the café's customers by hand", {
+        group("crema", listOf(Hit("search-counter", Words.of(ctx, "The counter"), Words.of(ctx, "Serve the café's customers by hand"), {
             androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, act = counter)))
     if (place != null && t.length >= 2 && listOf("the cat's place", "cat's place", "cat place", "cat").any { it.startsWith(t) || t.startsWith(it) })
-        group("crema", listOf(Hit("search-place", "The cat's place", "Treats, the laser dot and a pet", {
+        group("crema", listOf(Hit("search-place", Words.of(ctx, "The cat's place"), Words.of(ctx, "Treats, the laser dot and a pet"), {
             androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, act = place)))
     if (wall != null && t.length >= 3 && listOf("wallpapers", "background").any { it.startsWith(t) })
-        group("crema", listOf(Hit("search-wall", "Wallpaper", "crema's wallpapers and your own photos", {
+        group("crema", listOf(Hit("search-wall", Words.of(ctx, "Wallpaper"), Words.of(ctx, "crema's wallpapers and your own photos"), {
             androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, act = wall)))
     // Clean up, in English and German
     if (clean != null && t.length >= 3 && Search.cleanWords.any { it.startsWith(t) || t.startsWith(it) })
@@ -304,7 +304,7 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<Str
     }
     val emoji = Search.emoji(q)
     if (emoji.isNotEmpty()) group("Emoji", emoji.map { (c, name) ->
-        Hit("emoji-$name", name.replaceFirstChar { it.uppercase() }, "Tap to copy", { Text(c, fontSize = 20.sp) }) { Search.copy(ctx, c) } })
+        Hit("emoji-$name", name.replaceFirstChar { it.uppercase() }, Words.of(ctx, "Tap to copy"), { Text(c, fontSize = 20.sp) }) { Search.copy(ctx, c) } })
     // the apps' shortcuts whose name matches, under the apps, as on the Pixel
     val hits = Search.ranked(shortcuts, { (it.shortLabel ?: it.longLabel ?: "").toString() }, q, 4)
     if (hits.isNotEmpty()) group("Shortcuts", hits.map { sc ->
@@ -312,19 +312,19 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<Str
             tryOpen(ctx, "Shortcut isn't available") { ctx.getSystemService(LauncherApps::class.java).startShortcut(sc, null, null) } } })
     val pages = Search.settings(q)
     if (pages.isNotEmpty()) group("Settings", pages.map { (label, action) ->
-        Hit("setting-$label", label, null, { SettingsMark(ink) }) { runCatching { ctx.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); Search.opened = true } } })
+        Hit("setting-$label", Words.of(ctx, label), null, { SettingsMark(ink) }) { runCatching { ctx.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); Search.opened = true } } })
     if (people.isNotEmpty()) group("Contacts", people.map { (name, uri, number) ->
         Hit("contact-$name", name, null, { Text(name.trim().take(1).uppercase(), color = ink, fontFamily = look.world.display, fontSize = 18.sp) },
-            if (number == null) emptyList() else listOf(Tail("call-$name", "Call $name", { Handset(ink) }) { Search.call(ctx, number) }, Tail("message-$name", "Message $name", { Bubble(ink) }) { Search.message(ctx, number) })) {
+            if (number == null) emptyList() else listOf(Tail("call-$name", Words.of(ctx, "Call %1\$s").format(name), { Handset(ink) }) { Search.call(ctx, number) }, Tail("message-$name", Words.of(ctx, "Message %1\$s").format(name), { Bubble(ink) }) { Search.message(ctx, number) })) {
             ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); Search.opened = true } })
-    else if (!Search.canReadContacts(ctx)) group(null, listOf(Hit("ask-contacts", "Search your contacts too", "crema reads them on the phone only", { Person(ink) }, act = askContacts)))
+    else if (!Search.canReadContacts(ctx)) group(null, listOf(Hit("ask-contacts", Words.of(ctx, "Search your contacts too"), Words.of(ctx, "crema reads them on the phone only"), { Person(ink) }, act = askContacts)))
     if (events.isNotEmpty()) group("Calendar", events.mapIndexed { i, (title, at, open) ->
         Hit("event-$i", title, at, { CalendarMark(ink) }) { tryOpen(ctx, "No calendar app") { ctx.startActivity(open) } } })
     // files by name, a picture or film with its thumbnail (the laptop's Taste spoon, as a phone can); without All files access, a row to allow it
     if (files.isNotEmpty()) group("Files", files.mapIndexed { i, f -> Hit("file-$i", f.name, f.where.ifEmpty { null }, { FileMark(ink, f) }) { Search.open(ctx, f) } })
-    else if (q.trim().length >= 2 && !CleanUp.allowed()) group(null, listOf(Hit("ask-files", "Search your files too", "With All files access, as Clean up uses; on the phone only", { FileMark(ink, null) }) { CleanUp.ask(ctx) }))
-    group("Web", listOfNotNull(Hit("web", "Search the web for “${q.trim()}”", null, { if (look.world.house) HouseGlyph("travel_explore", ink, 22.dp) else Globe(ink) }) { Search.web(ctx, q.trim()) },
-        store?.let { pkg -> Hit("store", "Search apps for “${q.trim()}”", "In the app store", { SettingsMark(ink, pkg) }) { Search.storeSearch(ctx, q.trim(), pkg) } }))
+    else if (q.trim().length >= 2 && !CleanUp.allowed()) group(null, listOf(Hit("ask-files", Words.of(ctx, "Search your files too"), Words.of(ctx, "With All files access, as Clean up uses; on the phone only"), { FileMark(ink, null) }) { CleanUp.ask(ctx) }))
+    group("Web", listOfNotNull(Hit("web", Words.of(ctx, "Search the web for “%1\$s”").format(q.trim()), null, { if (look.world.house) HouseGlyph("travel_explore", ink, 22.dp) else Globe(ink) }) { Search.web(ctx, q.trim()) },
+        store?.let { pkg -> Hit("store", Words.of(ctx, "Search apps for “%1\$s”").format(q.trim()), Words.of(ctx, "In the app store"), { SettingsMark(ink, pkg) }) { Search.storeSearch(ctx, q.trim(), pkg) } }))
 }
 
 // the Settings app's own glyph (glyphOf), or another app's (the store), in the look's ink; a person or globe drawn in the same ink for the rest

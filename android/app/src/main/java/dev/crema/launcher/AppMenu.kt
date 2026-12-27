@@ -39,7 +39,7 @@ import androidx.core.graphics.drawable.toBitmap
 fun tryOpen(ctx: android.content.Context, note: String = "App isn't available", open: () -> Unit): Boolean =
     try { open(); Search.opened = true; true } catch (e: Exception) {
         android.util.Log.w("crema-open", note, e)
-        android.widget.Toast.makeText(ctx, note, android.widget.Toast.LENGTH_SHORT).show(); false
+        android.widget.Toast.makeText(ctx, Words.of(ctx, note), android.widget.Toast.LENGTH_SHORT).show(); false
     }
 
 // the system's uninstall dialog for an app (from its menu, or let go on Uninstall while carried)

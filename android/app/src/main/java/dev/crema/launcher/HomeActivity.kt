@@ -1393,7 +1393,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = {
                 // a name hit only: with category hits alone ("music") the key still searches the web, as before
                 val top = shown.firstOrNull()?.takeIf { Search.rank(it.title.lowercase(), q.trim().lowercase()) >= 0 }
-                val sum = Sums.answer(q)
+                val sum = Sums.answer(q, say = { Words.of(ctx, it) })
                 if (sum != null) Search.copy(ctx, sum.text) else if (q.isNotBlank() && top != null) tryOpen(ctx) { apps.startMainActivity(top.componentName, top.user, null, null) } else if (q.isNotBlank()) Search.web(ctx, q.trim())
             }),
             textStyle = TextStyle(color = p.ink, fontFamily = look.world.ui, fontSize = 18.sp),
@@ -1404,12 +1404,12 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             decorationBox = { inner ->
                 // 44 dp tall, buttons or not: with 4 dp above and below the field keeps its old height (14 dp each side of an 18 sp line)
                 Row(Modifier.heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) { if (q.isEmpty()) Text(look.world.word("search", "Search apps"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 18.sp); inner() }
+                    Box(Modifier.weight(1f)) { if (q.isEmpty()) Text(look.world.word("search", Words.of("Search apps")), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 18.sp); inner() }
                     // Voice and Lens, as on the Pixel, while nothing is typed; each only where an installed app does it
                     if (q.isEmpty()) for ((tag, say, can) in listOf(Triple("search-voice", "Voice search", voice), Triple("search-lens", "Search with Lens", lens))) if (can)
                         Box(Modifier.size(44.dp).testTag(tag).clip(androidx.compose.foundation.shape.CircleShape)
                             .clickable(role = androidx.compose.ui.semantics.Role.Button) { if (tag == "search-voice") Search.voice(ctx) else Search.lens(ctx) }
-                            .semantics { contentDescription = say }, contentAlignment = Alignment.Center) { if (tag == "search-voice") MicMark(p.inkSoft) else LensMark(p.inkSoft) }
+                            .semantics { contentDescription = Words.of(ctx, say) }, contentAlignment = Alignment.Center) { if (tag == "search-voice") MicMark(p.inkSoft) else LensMark(p.inkSoft) }
                 }
             },
         )
@@ -1553,11 +1553,11 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
     LazyColumn(Modifier.fillMaxSize().testTag("looks").background(Veil.of(p)).pageInsets().padding(start = 16.dp, top = 16.dp, end = 16.dp), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item(key = "find") {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                BasicTextField(query, { query = it }, Modifier.weight(1f).testTag("look-search").semantics { contentDescription = "Search looks" }, singleLine = true,
+                BasicTextField(query, { query = it }, Modifier.weight(1f).testTag("look-search").semantics { contentDescription = Words.of(ctx, "Search looks") }, singleLine = true,
                     textStyle = androidx.compose.ui.text.TextStyle(color = p.ink, fontFamily = current.world.ui, fontSize = 15.sp), cursorBrush = androidx.compose.ui.graphics.SolidColor(p.accent),
                     decorationBox = { field ->
                         Box(Modifier.heightIn(min = 48.dp).background(p.surface, RoundedCornerShape((24 * current.world.round).dp)).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
-                            if (query.isEmpty()) Text("Search looks", color = p.inkSoft, fontFamily = current.world.ui, fontSize = 15.sp)
+                            if (query.isEmpty()) Text(Words.of("Search looks"), color = p.inkSoft, fontFamily = current.world.ui, fontSize = 15.sp)
                             field()
                         }
                     })

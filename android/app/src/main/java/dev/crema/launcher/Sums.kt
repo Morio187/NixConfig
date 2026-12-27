@@ -18,11 +18,12 @@ import java.util.Locale
 object Sums {
     data class Answer(val text: String, val sub: String)
 
-    fun answer(query: String, now: ZonedDateTime = ZonedDateTime.now(), locale: Locale = Locale.getDefault()): Answer? {
+    // say: the answer's words in the app's language (Words.of), English without
+    fun answer(query: String, now: ZonedDateTime = ZonedDateTime.now(), locale: Locale = Locale.getDefault(), say: (String) -> String = { it }): Answer? {
         val q = query.trim().replace(Regex("\\s+"), " ").removeSuffix("?").trimEnd()
         if (q.isEmpty() || q.length > 100) return null // the length also bounds how deep brackets can nest
         val low = q.lowercase()
-        return dates(low, now.toLocalDate(), locale) ?: times(low, now, locale) ?: measure(q, locale) ?: sum(q, locale)
+        return dates(low, now.toLocalDate(), locale, say) ?: times(low, now, locale, say) ?: measure(q, locale) ?: sum(q, locale)
     }
 
     // ---- numbers
@@ -274,7 +275,7 @@ object Sums {
 
     private val asked = Regex("(?:what.* )?time(?: is it)? in (.+)|(.+) time")
     private val clock = Regex("(\\d{1,2})(?::(\\d{2}))? ?(?:(am|pm)\\b)? ?(.*)\\b(?:to|in) (.+)")
-    private fun times(q: String, now: ZonedDateTime, locale: Locale): Answer? {
+    private fun times(q: String, now: ZonedDateTime, locale: Locale, say: (String) -> String): Answer? {
         val hm = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
         asked.matchEntire(q)?.let { m ->
             val (name, id) = zone(m.groupValues[1] + m.groupValues[2]) ?: return null
@@ -293,8 +294,8 @@ object Sums {
         val start = now.withZoneSameInstant(fromId).with(LocalTime.of(hour, minute))
         val end = start.withZoneSameInstant(toId)
         val days = ChronoUnit.DAYS.between(start.toLocalDate(), end.toLocalDate()).toInt()
-        val day = when { days == 0 -> ""; days == 1 -> ", next day"; days == -1 -> ", day before"; days > 0 -> ", $days days on"; else -> ", ${-days} days before" }
-        return Answer("${hm.format(end)} in $toName$day", "${hm.format(start)} ${if (fromName == null) "here" else "in $fromName"}")
+        val day = when { days == 0 -> ""; days == 1 -> say(", next day"); days == -1 -> say(", day before"); days > 0 -> say(", %1\$d days on").format(days); else -> say(", %1\$d days before").format(-days) }
+        return Answer("${hm.format(end)} in $toName$day", "${hm.format(start)} ${if (fromName == null) say("here") else "in $fromName"}")
     }
 
     // ---- dates
@@ -324,14 +325,17 @@ object Sums {
     private val until = Regex("(?:how many )?days (until|till|to|since) (.+)")
     private val away = Regex("(in )?(\\d{1,4}) (day|week|month|year)s?( ago| from now)?")
     private val span = Regex("(.+) (?:to|until|till) (.+)")
-    private fun dates(q: String, today: LocalDate, locale: Locale): Answer? {
+    private fun dates(q: String, today: LocalDate, locale: Locale, say: (String) -> String): Answer? {
         fun full(d: LocalDate) = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", locale).format(d)
-        fun days(n: Long) = if (n == 1L) "1 day" else "$n days"
+        fun days(n: Long) = if (n == 1L) say("1 day") else say("%1\$d days").format(n)
+        // after "in" and "ago" German counts days in the dative, so these are whole texts of their own
+        fun inDays(n: Long, cap: Boolean) = if (n == 1L) say(if (cap) "In 1 day" else "in 1 day") else say(if (cap) "In %1\$d days" else "in %1\$d days").format(n)
+        fun ago(n: Long) = if (n == 1L) say("1 day ago") else say("%1\$d days ago").format(n)
         until.matchEntire(q)?.destructured?.let { (way, day) ->
             val since = way == "since"
             val d = date(day, today, locale, since) ?: return null
             val n = ChronoUnit.DAYS.between(today, d)
-            return Answer(if (since && n > 0) "in ${days(n)}" else if (!since && n < 0) "${days(-n)} ago" else days(Math.abs(n)), full(d))
+            return Answer(if (since && n > 0) inDays(n, false) else if (!since && n < 0) ago(-n) else days(Math.abs(n)), full(d))
         }
         away.matchEntire(q)?.destructured?.let { (ahead, n, unit, way) ->
             if (ahead.isEmpty() == way.isEmpty()) return null // "3 days" alone, or "in 3 days ago"
@@ -341,12 +345,12 @@ object Sums {
         fun named(s: String) = if (s.any { it in 'a'..'z' } || Regex("\\d{4}").containsMatchIn(s)) date(s, today, locale) else null
         named(q)?.let { d ->
             val n = ChronoUnit.DAYS.between(today, d)
-            return Answer(full(d), when { n == 0L -> "Today"; n > 0 -> "In ${days(n)}"; else -> "${days(-n)} ago" })
+            return Answer(full(d), when { n == 0L -> say("Today"); n > 0 -> inDays(n, true); else -> ago(-n) })
         }
         span.matchEntire(q)?.destructured?.let { (a, b) ->
             val start = named(a) ?: return null
             val end = date(b, start, locale) ?: return null
-            return Answer(days(Math.abs(ChronoUnit.DAYS.between(start, end))), "${full(start)} to ${full(end)}")
+            return Answer(days(Math.abs(ChronoUnit.DAYS.between(start, end))), say("%1\$s to %2\$s").format(full(start), full(end)))
         }
         return null
     }

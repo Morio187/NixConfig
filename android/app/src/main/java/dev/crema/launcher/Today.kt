@@ -72,11 +72,11 @@ object Today {
 
     // when an event starts, short: "Now", "Today 14:00", "Tomorrow", "Fri 09:30" ("Fri 9:30 AM" on a 12-hour phone). An
     // all-day event's times are midnight UTC
-    internal fun whenOf(begin: Long, allDay: Boolean, now: Long, zone: ZoneId, locale: Locale = Locale.getDefault(), h24: Boolean = true): String {
-        if (!allDay && begin <= now) return "Now"
+    internal fun whenOf(begin: Long, allDay: Boolean, now: Long, zone: ZoneId, locale: Locale = Locale.getDefault(), h24: Boolean = true, say: (String) -> String = { it }): String {
+        if (!allDay && begin <= now) return say("Now")
         val at = Instant.ofEpochMilli(begin).atZone(if (allDay) ZoneOffset.UTC else zone)
         val days = ChronoUnit.DAYS.between(Instant.ofEpochMilli(now).atZone(zone).toLocalDate(), at.toLocalDate())
-        val day = when { days <= 0 -> "Today"; days == 1L -> "Tomorrow"; else -> at.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, locale) }
+        val day = when { days <= 0 -> say("Today"); days == 1L -> say("Tomorrow"); else -> at.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, locale) }
         return if (allDay) day else if (h24) "%s %02d:%02d".format(day, at.hour, at.minute)
             else "$day ${at.format(java.time.format.DateTimeFormatter.ofPattern("h:mm a", locale))}"
     }
@@ -98,7 +98,7 @@ object Today {
                 "(${CalendarContract.Instances.ALL_DAY} = 0 AND ${CalendarContract.Instances.END} >= ?) OR (${CalendarContract.Instances.ALL_DAY} = 1 AND ${CalendarContract.Instances.END} > ?)",
                 arrayOf(now.toString(), today.toString()), "${CalendarContract.Instances.BEGIN} ASC")?.use { c ->
                 buildList {
-                    while (c.moveToNext() && size < 5) add(Event(c.getString(0) ?: "", whenOf(c.getLong(1), c.getInt(4) == 1, now, ZoneId.systemDefault(), h24 = h24),
+                    while (c.moveToNext() && size < 5) add(Event(c.getString(0) ?: "", whenOf(c.getLong(1), c.getInt(4) == 1, now, ZoneId.systemDefault(), h24 = h24) { Words.of(ctx, it) },
                         Intent(Intent.ACTION_VIEW, android.content.ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, c.getLong(3)))
                             .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, c.getLong(1)).putExtra(CalendarContract.EXTRA_EVENT_END_TIME, c.getLong(2))
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)))
@@ -156,7 +156,7 @@ fun TodaySheet(look: Look, p: Palette, radius: Dp, all: List<LauncherActivityInf
         item {
             card("To-dos", "today-todos", onClick = todos) {
                 if (todo.isEmpty()) line("Nothing on the spike", soft = true) else todo.take(5).forEach { line("•  $it") }
-                if (todo.size > 5) line("and ${todo.size - 5} more", soft = true)
+                if (todo.size > 5) line(Words.of(ctx, "and %1\$d more", todo.size - 5), soft = true)
             }
         }
         if (note.isNotEmpty()) item { card("Napkin", "today-napkin", onClick = napkin) { line(note.lines().take(3).joinToString("\n")) } }

@@ -381,7 +381,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
     // a row's choices as chips, the picked one in the accent
     @Composable fun <T> chips(options: List<Pair<T, String>>, picked: T, tag: String, onPick: (T) -> Unit) =
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for ((v, text) in options) Text(text, color = if (v == picked) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 16.sp,
+            for ((v, text) in options) Text(Words.of(text), color = if (v == picked) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 16.sp,
                 modifier = Modifier.testTag("$tag-$v").background(if (v == picked) p.accent else p.sunken, shape).clickable { onPick(v) }.padding(horizontal = 14.dp, vertical = 8.dp))
         }
     // Android's Night Light page, asked for once: null on a phone whose settings have none
@@ -412,7 +412,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         if (showHidden) {
             val apps = all.filter { it.componentName.packageName != ctx.packageName } // crema can't hide itself
             item { row("‹  Home settings", onClick = { hiddenList = false }) }
-            item { Spacer(Modifier.height(16.dp)); title("Hidden apps"); Text("Hidden apps stay installed and keep working; they only leave the drawer and its search.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 16.dp)) }
+            item { Spacer(Modifier.height(16.dp)); title("Hidden apps"); Text(Words.of("Hidden apps stay installed and keep working; they only leave the drawer and its search."), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 16.dp)) }
             itemsIndexed(apps, key = { _, a -> key(a) }) { i, a ->
                 val k = key(a)
                 row(a.label.toString(), tag = "hide-$k", i = i, n = apps.size, onClick = { Haptics.toggle(feel, k !in hidden); onHidden(if (k in hidden) hidden - k else hidden + k) }, lead = {
@@ -437,7 +437,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             val n = list.count { it.componentName.packageName in ticked }
             item { row("‹  Home settings", onClick = { uninstallPage = false }) }
             item { Spacer(Modifier.height(16.dp)); title("Uninstall apps")
-                Text("Tick the apps to go; Android asks about each one in turn. Work apps: hold one and choose Uninstall.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 12.dp)) }
+                Text(Words.of("Tick the apps to go; Android asks about each one in turn. Work apps: hold one and choose Uninstall."), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 12.dp)) }
             item {
                 Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (sz != null) chips(listOf(false to "Newest", true to "Largest"), bySize, "uninstall-sort") { bySize = it }
@@ -445,7 +445,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                     Box(Modifier.testTag("uninstall-go").heightIn(min = 48.dp).background(if (n > 0) p.accent else p.sunken, shape)
                         .clickable(enabled = n > 0 && asking == null, role = androidx.compose.ui.semantics.Role.Button) { queue.clear(); queue.addAll(list.map { it.componentName.packageName }.filter { it in ticked }) }
                         .padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
-                        Text(if (n == 0) "Uninstall" else "Uninstall $n", color = if (n > 0) p.accentInk else p.inkFaint, fontFamily = look.world.ui, fontSize = 16.sp)
+                        Text(if (n == 0) Words.of("Uninstall") else Words.of(ctx, "Uninstall %1\$d", n), color = if (n > 0) p.accentInk else p.inkFaint, fontFamily = look.world.ui, fontSize = 16.sp)
                     }
                 }
             }
@@ -454,7 +454,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                 val pkg = a.componentName.packageName
                 val date = dt?.get(pkg)?.takeIf { it > 0 }?.let { java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy").format(java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault())) }
                 val size = sz?.get(pkg)?.takeIf { it >= 0 }?.let { android.text.format.Formatter.formatShortFileSize(ctx, it) }
-                row(a.label.toString(), listOfNotNull(date?.let { "Installed $it" }, size).joinToString(" · ").ifEmpty { null }, tag = "uninstall-$pkg", i = i, n = list.size,
+                row(a.label.toString(), listOfNotNull(date?.let { Words.of(ctx, "Installed %1\$s").format(it) }, size).joinToString(" · ").ifEmpty { null }, tag = "uninstall-$pkg", i = i, n = list.size,
                     onClick = { Haptics.toggle(feel, pkg !in ticked); if (pkg in ticked) ticked.remove(pkg) else ticked.add(pkg) }, lead = {
                     Box(Modifier.size(36.dp).background(p.sunken, RoundedCornerShape((10 * look.world.round).dp)), contentAlignment = Alignment.Center) {
                         glyph(a)?.let { Image(it, contentDescription = null, modifier = Modifier.size(22.dp), colorFilter = ColorFilter.tint(p.ink)) }
@@ -464,7 +464,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                         colors = androidx.compose.material3.CheckboxDefaults.colors(checkedColor = p.accent, uncheckedColor = p.inkSoft, checkmarkColor = p.accentInk))
                 }
             }
-            if (dt == null) item { Text("Reading your apps…", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp)) }
+            if (dt == null) item { Text(Words.of("Reading your apps…"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp)) }
             else if (list.isEmpty()) item { row("No apps of your own to uninstall", tag = "uninstall-none", i = 0, n = 1) }
             return@LazyColumn
         }
@@ -477,7 +477,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             val most = maxOf(3_600_000L, totals.max())
             item { row("‹  Home settings", onClick = { screenTimePage = false }) }
             item { Spacer(Modifier.height(16.dp)); title("Screen time")
-                Text("From Android's own usage record; crema keeps nothing and sends nothing.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 16.dp)) }
+                Text(Words.of("From Android's own usage record; crema keeps nothing and sends nothing."), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 16.dp)) }
             if (w == null) return@LazyColumn // still reading: nothing that would say "none"
             item { Text(ScreenTime.span(totals.last()), color = p.ink, fontFamily = look.world.display, fontSize = 40.sp, modifier = Modifier.padding(start = 6.dp).testTag("screen-time-today")) }
             item {
@@ -538,10 +538,10 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             fun swap(a: Int, b: Int) = arrange(pages.indices.toMutableList().apply { java.util.Collections.swap(this, a, b) })
             fun holds(i: Int) = pages[i].any { it != "~" && it != Grid.ADDED } || Widgets.specs(ctx).any { it.page == i }
             item { row("‹  Home settings", onClick = { pagesList = false }) }
-            item { Spacer(Modifier.height(16.dp)); title("App pages"); Text("Page 1 always comes first. A deleted page's apps leave home and stay in the drawer.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 16.dp)) }
+            item { Spacer(Modifier.height(16.dp)); title("App pages"); Text(Words.of("Page 1 always comes first. A deleted page's apps leave home and stay in the drawer."), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 16.dp)) }
             itemsIndexed(pages) { i, l ->
                 val n = l.count { it != "~" && it != Grid.ADDED }
-                row("Page ${i + 2}", if (n == 0) "Empty" else "$n on it", tag = "page-$i", i = i, n = pages.size + 1) {
+                row(Words.of(ctx, "Page %1\$d", i + 2), if (n == 0) "Empty" else Words.of(ctx, "%1\$d on it", n), tag = "page-$i", i = i, n = pages.size + 1) {
                     chips(listOfNotNull(("up" to "↑").takeIf { i > 0 }, ("down" to "↓").takeIf { i < pages.lastIndex }, "delete" to "Delete"), "", "page-$i") { c ->
                         Haptics.play(feel, androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick, "page")
                         when (c) { "up" -> swap(i, i - 1); "down" -> swap(i, i + 1); else -> if (holds(i)) deleting = i else arrange(pages.indices - i) }
@@ -554,11 +554,11 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                     onDismissRequest = { deleting = null },
                     containerColor = p.raised, titleContentColor = p.ink, textContentColor = p.inkSoft,
                     shape = RoundedCornerShape((20 * look.world.round).dp),
-                    title = { Text("Delete page ${d + 2}?", fontFamily = look.world.display, fontSize = 22.sp) },
-                    text = { Text("Its apps, folders and widgets leave home. The apps stay installed, in the drawer.", fontFamily = look.world.ui, fontSize = 15.sp) },
-                    dismissButton = { androidx.compose.material3.TextButton({ deleting = null }) { Text("Cancel", color = p.inkSoft, fontFamily = look.world.ui) } },
+                    title = { Text(Words.of(ctx, "Delete page %1\$d?", d + 2), fontFamily = look.world.display, fontSize = 22.sp) },
+                    text = { Text(Words.of("Its apps, folders and widgets leave home. The apps stay installed, in the drawer."), fontFamily = look.world.ui, fontSize = 15.sp) },
+                    dismissButton = { androidx.compose.material3.TextButton({ deleting = null }) { Text(Words.of("Cancel"), color = p.inkSoft, fontFamily = look.world.ui) } },
                     confirmButton = { androidx.compose.material3.TextButton({ deleting = null; if (d in pages.indices) arrange(pages.indices - d) }, modifier = Modifier.testTag("page-delete-confirm")) {
-                        Text("Delete", color = p.accent, fontFamily = look.world.ui) } },
+                        Text(Words.of("Delete"), color = p.accent, fontFamily = look.world.ui) } },
                 ) }
             }
             return@LazyColumn
@@ -666,7 +666,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         item {
             var v by remember { mutableStateOf(Sounds.volume(ctx)) }
             row("Volume", "Quiet while the phone is on silent or Do not disturb", i = 0, n = 4) {
-                androidx.compose.material3.Slider(v, { v = it }, Modifier.width(140.dp).testTag("sound-volume").semantics { this.contentDescription = "Volume of crema's sounds" },
+                androidx.compose.material3.Slider(v, { v = it }, Modifier.width(140.dp).testTag("sound-volume").semantics { this.contentDescription = Words.of(ctx, "Volume of crema's sounds") },
                     onValueChangeFinished = { Sounds.volume(ctx, v); Sounds.play(ctx, "chirp", sample = true) },
                     colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = p.accent, activeTrackColor = p.accent, inactiveTrackColor = p.sunken))
             }
@@ -713,7 +713,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         item {
             // the way back from "Don't suggest this app": shown only while some are left out
             val left = HomePrefs.unsuggestedTurn.intValue.let { HomePrefs.unsuggested(ctx).size }
-            if (left > 0) row("Suggest all apps again", "$left left out of the suggested row", tag = "suggest-again", i = 4, n = 5, onClick = { HomePrefs.suggestAllAgain(ctx) })
+            if (left > 0) row("Suggest all apps again", Words.of(ctx, "%1\$d left out of the suggested row", left), tag = "suggest-again", i = 4, n = 5, onClick = { HomePrefs.suggestAllAgain(ctx) })
         }
         item { header("Apps") }
         item {
@@ -724,11 +724,11 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                     .putExtra(android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, android.content.ComponentName(ctx, Dots::class.java).flattenToString()))
             })
         }
-        item { row("Hidden apps", if (hidden.isEmpty()) "None" else "${hidden.size} hidden", tag = "hidden-apps", i = 1, n = 5, nav = true, onClick = { hiddenList = true }) }
+        item { row("Hidden apps", if (hidden.isEmpty()) "None" else Words.of(ctx, "%1\$d hidden", hidden.size), tag = "hidden-apps", i = 1, n = 5, nav = true, onClick = { hiddenList = true }) }
         item {
             // usage access is the system's to give: asked for from here, by its own screen
             val granted = DrawerSort.canUsage(ctx)
-            row("Screen time", if (!granted) "Needs usage access" else week?.let { "${ScreenTime.span(it[java.time.LocalDate.now()]?.values?.sum() ?: 0L)} today" }, tag = "screen-time", i = 2, n = 5, nav = true,
+            row("Screen time", if (!granted) "Needs usage access" else week?.let { Words.of(ctx, "%1\$s today").format(ScreenTime.span(it[java.time.LocalDate.now()]?.values?.sum() ?: 0L)) }, tag = "screen-time", i = 2, n = 5, nav = true,
                 onClick = { if (granted) screenTimePage = true else DrawerSort.askUsage(ctx) })
         }
         item { row("Uninstall apps", "Several at once, with their install dates and sizes", tag = "uninstall-apps", i = 3, n = 5, nav = true, onClick = { uninstallPage = true }) }
