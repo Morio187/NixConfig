@@ -1084,11 +1084,11 @@ const shapes = {
         sitT: [[14, 5.4], [16.2, 4.6], [20, 6.6], [23, 10.2], [23.8, 13.2], [23, 13.8]], sitB: [[12.6, 9], [10, 8.4], [8.8, 12.4], [14.6, 15.95], [18.4, 15.95], [21.6, 15.95]],
         head: [[1.8, 5.6], [2, 3.6], [10, -2.6]], chest: [12.6, 10.2], elbow: [14.4, 12.2], shins: true },
     // a hamster: one egg from the head to the rump, highest over its middle, only its feet under the belly; sitting
-    // up, a pear; lying, a low loaf
-    egg: { lieT: [[7.6, 7.6], [11.6, 5.4], [15.6, 4.9], [19.8, 5], [23.8, 6.2], [26.6, 9.8]], lieB: [[7, 14.6], [9.6, 15.9], [14, 15.95], [18.4, 15.95], [22.6, 15.95], [26.4, 14.6]],
+    // up, a pear; lying, a low loaf, its rump rounded down to the floor
+    egg: { lieT: [[7.6, 7.6], [11.6, 5.4], [15.6, 4.9], [19.8, 5], [23.8, 6.4], [26.3, 10.4]], lieB: [[7, 14.6], [9.6, 15.9], [14, 15.95], [18.4, 15.95], [22.2, 15.95], [25, 15.3]],
         upT: [[7.8, 5.2], [11.6, 3.5], [15.6, 2.2], [20, 2.6], [24, 5], [26.4, 9.2]], upB: [[7, 13.6], [10, 14.7], [14.4, 15.1], [18.8, 15.1], [22.6, 14.6], [25.4, 12.8]],
         sitT: [[13.4, 3.4], [18, 3.4], [22, 6.2], [24.2, 10], [24.4, 13.8], [23.2, 15.7]], sitB: [[10.8, 9.6], [8.4, 10], [7.2, 13.2], [10.2, 15.95], [16.6, 15.95], [21.6, 15.95]],
-        head: [[1, 2.7], [1.2, 2.2], [7.4, -1.6]], chest: [8.6, 11.2] },
+        head: [[1, 2.7], [1.2, 2.2], [7.4, -1.6]], chest: [9.6, 11.2] },
     // a horse (a unicorn's, a kirin's): a deep body high on long straight legs, the back level from the withers to the
     // croup, the breast out in front; its neck rises arched (crest: how far its top line bows up) from the withers to a
     // head held high. Lying, it rests on its folded legs with its head up; sitting, its rump down, its front legs folded
@@ -1460,7 +1460,7 @@ tailA.flat = [40, 14, 2, 0, 0];
 Object.assign(tailA, { down: [42, 64, 80, 92, 104], sickle: [-75, -115, -160, -200, -235], fold: [66, 100, 146, 176, 186] });
 // sickleSit: a husky's sitting, down off the rump to the floor in one short sweep close round the haunch, the end
 // turned a little up; it gives way to the curl by how far it sits rather than stands (tailP), never a pop
-tailA.sickleSit = [75, 140, 178, 192, 232];
+tailA.sickleSit = [75, 140, 180, 208, 250];
 // hook: a big cat's, hung low off the rump and the end turned up and out
 tailA.hook = [34, 66, 84, 52, -8];
 // train: a firebird's long tail feathers, trailing back and a little down; swim: a fish's, straight back off its body.
@@ -1510,7 +1510,7 @@ function tailP(c, kind, up, swing, flick, room) {
             if (q) // standing, hung down and forward; sitting, raised up behind the back
                 a = mix(a, mix(tailA.fold[i], tailA.cat[i], c.sit), q);
             const s = bone[kind] * T.len * (kind === "cat" ? 1 + 0.65 * (c.ring || 0) : 1) // curled, it reaches round the front to its nose
-                * (sickle ? 1 - 0.2 * c.sit : 1) // a husky's sitting sweep kept short, close round the haunch
+                * (sickle ? 1 - 0.32 * c.sit : 1) // a husky's sitting sweep kept short, close round the haunch
                 * mix(1, Math.min(1, 1.12 / T.len), w) // round the feet a long one comes toward you, seen shorter: its end no further than the front paw
                 * (kind === "cat" && T.lieRoot ? mix(1, i < 2 ? 1 / T.len : 1 + 2 * (T.len - 1) / (3 * T.len), T.lieRoot * (1 - up) * (1 - c.sit) * (1 - c.sh)) : 1); // lying, rooted in the haunch (lieRoot)
             const x = s * Math.cos(a * Math.PI / 180), y = Math.min(c.floor - 0.8, p[i][1] + s * Math.sin(a * Math.PI / 180)), dy = y - p[i][1]; // on the floor it runs along it
@@ -1604,8 +1604,10 @@ function tailD(p, w, fluff, soft, T) {
         rings += `M${n2(a[0] + y * k)} ${n2(a[1] - x * k)}L${n2(b[0] + y * k)} ${n2(b[1] - x * k)}L${n2(b[0] - y * k)} ${n2(b[1] + x * k)}L${n2(a[0] - y * k)} ${n2(a[1] + x * k)}Z`;
     }
     const tipAt = soft ? n - 5 : f ? n - 4 - Math.round(2 * f) : n - 4;
+    // the part in front, from a third down; its edge open across the cut, so no line shows at the back of the haunch
+    const front = cut(6, n + 1), frontEdge = front.slice(0, front.lastIndexOf("A"));
     if (!f)
-        return Object.assign({ d: cut(0, n + 1) + flip, front: cut(6, n + 1), rings, tip: cut(tipAt, n + 1) }, fins);
+        return Object.assign({ d: cut(0, n + 1) + flip, front, frontEdge, rings, tip: cut(tipAt, n + 1) }, fins);
     // a lock: a leaf of fur from the edge at i, laid back toward the tip and out; a few along the top, fewer under,
     // and the brush's end drawn out to a point between two more, in the tip's colour
     const pt = q => `${n2(q[0])} ${n2(q[1])}`;
@@ -1626,7 +1628,7 @@ function tailD(p, w, fluff, soft, T) {
     // and its shaded side, under the light from above: a crescent along the lower edge
     const under = m.map((q, i) => side(i, 0.55 * down));
     const edge = cut(0, n + 1); // the brush's own outline, without its locks (a fan's tails are outlined, the locks break the line)
-    return Object.assign({ d: edge + locks, front: cut(6, n + 1), rings, tip: cut(tipAt, n + 1) + tipLocks, shade: limb(under, r.map(x => x * 0.45)), tipLine: [m[tipAt - 2], m[n]], edge, locks,
+    return Object.assign({ d: edge + locks, front, frontEdge, rings, tip: cut(tipAt, n + 1) + tipLocks, shade: limb(under, r.map(x => x * 0.45)), tipLine: [m[tipAt - 2], m[n]], edge, locks,
         top: limb(m.map((q, i) => side(i, -0.5 * down)), r.map(x => x * 0.5)) }, fins);
 }
 

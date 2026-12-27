@@ -176,10 +176,10 @@ object CatGeometry {
             pts(14.0, 5.4, 16.2, 4.6, 20.0, 6.6, 23.0, 10.2, 23.8, 13.2, 23.0, 13.8), pts(12.6, 9.0, 10.0, 8.4, 8.8, 12.4, 14.6, 15.95, 18.4, 15.95, 21.6, 15.95),
             pts(1.8, 5.6, 2.0, 3.6, 10.0, -2.6), pt(12.6, 10.2), shins = true, elbow = pt(14.4, 12.2)),
         // a hamster: one egg from the head to the rump, only its feet under the belly; sitting up, a pear; lying, a low loaf
-        "egg" to Shape(pts(7.6, 7.6, 11.6, 5.4, 15.6, 4.9, 19.8, 5.0, 23.8, 6.2, 26.6, 9.8), pts(7.0, 14.6, 9.6, 15.9, 14.0, 15.95, 18.4, 15.95, 22.6, 15.95, 26.4, 14.6),
+        "egg" to Shape(pts(7.6, 7.6, 11.6, 5.4, 15.6, 4.9, 19.8, 5.0, 23.8, 6.4, 26.3, 10.4), pts(7.0, 14.6, 9.6, 15.9, 14.0, 15.95, 18.4, 15.95, 22.2, 15.95, 25.0, 15.3),
             pts(7.8, 5.2, 11.6, 3.5, 15.6, 2.2, 20.0, 2.6, 24.0, 5.0, 26.4, 9.2), pts(7.0, 13.6, 10.0, 14.7, 14.4, 15.1, 18.8, 15.1, 22.6, 14.6, 25.4, 12.8),
             pts(13.4, 3.4, 18.0, 3.4, 22.0, 6.2, 24.2, 10.0, 24.4, 13.8, 23.2, 15.7), pts(10.8, 9.6, 8.4, 10.0, 7.2, 13.2, 10.2, 15.95, 16.6, 15.95, 21.6, 15.95),
-            pts(1.0, 2.7, 1.2, 2.2, 7.4, -1.6), pt(8.6, 11.2)),
+            pts(1.0, 2.7, 1.2, 2.2, 7.4, -1.6), pt(9.6, 11.2)),
         // a horse (a unicorn's, a kirin's): a deep body high on long straight legs, its neck arched up from the withers to a head held high;
         // lying on its folded legs, its head up; sitting, the rump down, the front legs folded under the chest, the neck up
         "steed" to Shape(pts(10.2, 9.4, 12.8, 8.2, 16.2, 8.6, 20.0, 8.6, 23.6, 8.2, 26.4, 10.6), pts(9.4, 12.8, 9.8, 13.6, 13.6, 15.95, 18.4, 15.95, 22.6, 15.95, 26.0, 15.2),
@@ -592,7 +592,7 @@ object CatGeometry {
         "down" to doubleArrayOf(42.0, 64.0, 80.0, 92.0, 104.0), "sickle" to doubleArrayOf(-75.0, -115.0, -160.0, -200.0, -235.0),
         // sickleSit: a husky's sitting, down off the rump to the floor in one short sweep close round the haunch, the end
         // turned a little up; it gives way to the curl by how far it sits rather than stands (tailP)
-        "sickleSit" to doubleArrayOf(75.0, 140.0, 178.0, 192.0, 232.0),
+        "sickleSit" to doubleArrayOf(75.0, 140.0, 180.0, 208.0, 250.0),
         // hook: a big cat's, hung low off the rump and the end turned up and out
         "hook" to doubleArrayOf(34.0, 66.0, 84.0, 52.0, -8.0),
         // flat: a sea otter's, down off the rump and along the floor behind it, however it stands, lies or sits
@@ -637,7 +637,7 @@ object CatGeometry {
                 (if (kind == "cat" && c.plan.carry == "train") 6.0 * i * c.sit else 0.0) + // a roosting firebird's tail feathers held lower
                 (if (snake && c.waveG != 0.0) 24 * c.waveG * cos(c.wave - 1.3 * (5 + i)) else 0.0) // a wyrm's walking hump runs on down it
             val s = (bone[kind] ?: 2.2) * c.plan.tailLen * (if (kind == "cat") 1 + 0.65 * c.ring else 1.0) *
-                (if (sickle) 1 - 0.2 * c.sit else 1.0) * // a husky's sitting sweep kept short, close round the haunch
+                (if (sickle) 1 - 0.32 * c.sit else 1.0) * // a husky's sitting sweep kept short, close round the haunch
                 mix(1.0, min(1.0, 1.12 / c.plan.tailLen), w) * // round the feet a long one comes toward you, seen shorter: its end no further than the front paw
                 (if (kind == "cat" && c.plan.lieRoot != 0.0) mix(1.0, if (i < 2) 1 / c.plan.tailLen else 1 + 2 * (c.plan.tailLen - 1) / (3 * c.plan.tailLen), c.plan.lieRoot * (1 - up) * (1 - c.sit) * (1 - c.sh)) else 1.0) // lying, rooted in the haunch (lieRoot)
             val x = s * cos(rad(a))
@@ -701,7 +701,9 @@ object CatGeometry {
 
     // a brush (fluff) adds its shaded side, the line its tip shades in along (tipLine), its outline without the locks (edge) and the locks
     class Tail(val d: String, val front: String, val rings: String, val tip: String, val shade: String = NONE, val tipLine: List<DoubleArray>? = null,
-               val edge: String = NONE, val locks: String = NONE, val fin: String? = null, val top: String = NONE)
+               val edge: String = NONE, val locks: String = NONE, val fin: String? = null, val top: String = NONE) {
+        val frontEdge: String get() = front.substring(0, front.lastIndexOf('A')) // open where it is cut, no line across the haunch
+    }
 
     // a tail w thick: the whole of it, the part in front of a cat lying on it, its rings and its tip, thinning all the way;
     // fluff (a plan's tail.fluff): a brush, narrow at the root, full past its middle, to a point, with locks of fur
@@ -744,7 +746,8 @@ object CatGeometry {
             i += 3
         }
         val tipAt = if (soft) n - 5 else if (fl != 0.0) n - 4 - Math.round(2 * fl).toInt() else n - 4
-        if (fl == 0.0) return Tail(cut(0, n + 1) + flip, cut(6, n + 1), rings.toString(), cut(tipAt, n + 1), fin = fin)
+        val front = cut(6, n + 1)
+        if (fl == 0.0) return Tail(cut(0, n + 1) + flip, front, rings.toString(), cut(tipAt, n + 1), fin = fin)
         fun ptS(q: DoubleArray) = f(q[0]) + " " + f(q[1])
         fun dir(i: Int): DoubleArray { val a = m[max(0, i - 1)]; val b = m[min(n, i + 1)]; val l = len(b[0] - a[0], b[1] - a[1]); return pt((b[0] - a[0]) / l, (b[1] - a[1]) / l) }
         fun side(i: Int, k: Double): DoubleArray { val u = dir(i); return pt(m[i][0] + u[1] * k * r[i], m[i][1] - u[0] * k * r[i]) }
@@ -764,7 +767,7 @@ object CatGeometry {
         // and its shaded side, under the light from above: a crescent along the lower edge
         val under = m.indices.map { side(it, 0.55 * down) }
         val edge = cut(0, n + 1)
-        return Tail(edge + locks, cut(6, n + 1), rings.toString(), cut(tipAt, n + 1) + tipLocks, limb(under, r.map { it * 0.45 }), listOf(m[tipAt - 2], m[n]), edge, locks.toString(), fin,
+        return Tail(edge + locks, front, rings.toString(), cut(tipAt, n + 1) + tipLocks, limb(under, r.map { it * 0.45 }), listOf(m[tipAt - 2], m[n]), edge, locks.toString(), fin,
             limb(m.indices.map { side(it, -0.5 * down) }, r.map { it * 0.5 })) // a brush's top: a band along its upper side (a skunk's white)
     }
 

@@ -42,10 +42,16 @@ Shape {
     }
     ShapePath { // a fan's tails each outlined, warmed by their tips' colour, to tell them apart
         strokeColor: tl.front ? tl.cat.shade : tl.outline ? Qt.tint(tl.cat.shade, Qt.rgba(tl.tipC.r, tl.tipC.g, tl.tipC.b, 0.35)) : tl.cat.edge // told apart from the belly behind it; a pale one from the ground
-        strokeWidth: tl.front ? 0.3 : tl.outline ? 0.22 : tl.cat.edge.a > 0 && !tl.fluff && !tl.d.fin ? 0.35 : -1 // a finned tail's edge is its fin's
+        strokeWidth: tl.front ? (tl.whole ? 0.3 : -1) : tl.outline ? 0.22 : tl.cat.edge.a > 0 && !tl.fluff && !tl.d.fin ? 0.35 : -1 // a finned tail's edge is its fin's
         fillColor: tl.coat
         fillRule: ShapePath.WindingFill
         PathSvg { path: tl.front && !tl.whole ? tl.d.front : tl.fluff ? tl.d.edge : tl.d.d }
+    }
+    ShapePath { // the part in front edged on its sides and end, not where it is cut (tailD frontEdge)
+        strokeColor: tl.front && !tl.whole ? tl.cat.shade : "transparent"
+        strokeWidth: tl.front && !tl.whole ? 0.3 : -1
+        fillColor: "transparent"
+        PathSvg { path: tl.front && !tl.whole ? tl.d.frontEdge : "M0 0" }
     }
     ShapePath { // a brush's locks, over its outline
         strokeWidth: -1
