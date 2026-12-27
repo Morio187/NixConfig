@@ -601,7 +601,7 @@ object CatGeometry {
         // a plan's carry: a fox's brush held out level; plume: a squirrel's S, up off the rump, over the back, the end turned back out
         "low" to doubleArrayOf(26.0, 16.0, 8.0, 2.0, -10.0), "plume" to doubleArrayOf(-58.0, -92.0, -122.0, -105.0, -50.0),
         // down: a wolf's, hung behind the hocks; sickle: a husky's, curled forward and down onto its back over the hip, standing or sitting
-        "down" to doubleArrayOf(42.0, 64.0, 80.0, 92.0, 104.0), "sickle" to doubleArrayOf(-75.0, -115.0, -160.0, -200.0, -235.0),
+        "down" to doubleArrayOf(30.0, 50.0, 64.0, 72.0, 78.0), "sickle" to doubleArrayOf(-75.0, -115.0, -160.0, -200.0, -235.0),
         // sickleSit: a husky's sitting, down off the rump to the floor in one short sweep close round the haunch, the end
         // turned a little up; it gives way to the curl by how far it sits rather than stands (tailP)
         "sickleSit" to doubleArrayOf(75.0, 140.0, 180.0, 208.0, 250.0),

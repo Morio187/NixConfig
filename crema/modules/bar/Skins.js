@@ -432,7 +432,7 @@ const plans = {
     // a wolf: big, long-legged and deep in the chest, high at the withers, a long muzzle with round amber eyes, the
     // brush hung straight down behind the hocks
     wolf: { size: 1.03, body: { depth: 0.96, hump: 0.35 }, legs: { len: 1.14, thick: 0.9, paw: 0.95 }, head: { muzzle: 0.9, slant: 0.45, nose: "dog", whiskers: 0.3, eye: "round" },
-        tail: { len: 1.05, fluff: 0.55, carry: "down" } },
+        tail: { len: 0.9, fluff: 0.55, carry: "down" } },
     // a husky: a smaller wolf, its tail a plume of even width curled up over the back, round at the end
     husky: { body: { depth: 0.95, hump: 0.2 }, legs: { len: 1.1, thick: 0.88, paw: 0.92 }, head: { muzzle: 0.72, slant: 0.5, nose: "dog", whiskers: 0.3, eye: "round" }, ear: { scale: 1.05 },
         tail: { len: 1.05, tuft: 0.5, carry: "sickle" } },
@@ -454,7 +454,7 @@ const plans = {
     bunny: { size: 0.78, body: { depth: 1.18, back: 3.4, hump: 0.9, rear: 3 }, legs: { len: 0.7, thick: 0.95, paw: 0.85, foot: "hare" }, head: { k: 0.86, muzzle: 0.18, nose: "bunny", whiskers: 0.7, eyeK: 0.86, eye: "round", drop: 0.5, eyeGap: 0.6 },
         ear: { scale: 1.12 }, gait: "hop" },
     // a hedgehog: small, low and round under a coat of spines, short legs, a long pointed snout with a button nose
-    hedgehog: { size: 0.66, body: { depth: 1.25, hump: 0.8 }, legs: { len: 0.45, thick: 0.85, paw: 0.8 }, head: { k: 0.84, muzzle: 0.95, nose: "button", whiskers: 0.4, eyeK: 0.78, eye: "round", drop: 0.8 },
+    hedgehog: { size: 0.66, body: { depth: 1.25, hump: 0.8 }, legs: { len: 0.32, thick: 0.85, paw: 0.8 }, head: { k: 0.84, muzzle: 0.95, nose: "button", whiskers: 0.4, eyeK: 0.55, eye: "round", drop: 0.8 },
         ear: { scale: 0.75 }, coat: { spines: 1.35 } }
 };
 // a look's plan: its named plan with its own changes over it
@@ -515,7 +515,7 @@ const sp = {
         body: [coat({ f: b, d: "M0 0Q5 -0.3 7.8 0Q8.6 5 7.6 10.5L0 10.5Z" })], sleeves: true, rim: lighter(b, 0.18),
         leg: [{ f: b, up: true, hind: true, d: "M0.6 -2.6Q-0.6 0 0.6 2.6Q5 4.6 10 5L10 -5Q5 -4.6 0.6 -2.6Z" }], // the hind leg dark from the hip, narrower than the haunch
         head: [{ f: b, d: "M2.9 5.5Q4.5 4.8 5.6 6.3Q6 8.3 4.5 8.9Q2.7 8.9 2.6 7.2Q2.5 6.1 2.9 5.5ZM10.1 5.5Q8.5 4.8 7.4 6.3Q7 8.3 8.5 8.9Q10.3 8.9 10.4 7.2Q10.5 6.1 10.1 5.5Z" }], moves: ["munches bamboo"] }),
-    ferret: (f, m, l) => ({ fur: f, inner: l, plan: "ferret", eye: "#1e1414", iris: "#3a2a24", ear: "small", stripes: false, legs: [m, m], paw: m, tail: { w: 1.8, c: m },
+    ferret: (f, m, l) => ({ fur: f, inner: l, plan: "ferret", eye: "#1e1414", iris: "#3a2a24", ear: "small", stripes: false, legs: [m, m], paw: m, rim: lum(m) < 0.3 ? lighter(m, 0.4) : "", tail: { w: 1.8, c: m },
         head: [{ f: l, d: MUZZLE }, { f: m, o: 0.8, d: "M2 7.4C2.6 5.8 5 5.8 6.5 6.8C8 5.8 10.4 5.8 11 7.4C10 8.4 8 8 6.5 7.6C5 8 3 8.4 2 7.4Z" }], moves: ["war dance"] }),
     // its eyes small and black, the gill fronds bold; the smile is the plan's
     axolotl: (f, g, s) => ({ fur: f, inner: lighter(f, 0.4), ear: "gills", earC: g, eye: "#1a1214", iris: "#1a1214", nose: darker(f, 0.45), stripes: false, tail: { w: 3.2, c: lighter(f, 0.12) }, paw: lighter(f, 0.3), plan: "axolotl",
@@ -676,6 +676,12 @@ const wraps = (c, l) => { const B = darker(c, 0.1), strip = (x, w, k, n, y0, y1)
         head: [{ f: B, d: "M1.6 3.8L11.6 3L11.6 4.4L1.4 5.2ZM1.4 8.2L11.6 7.4V8.8L1.6 9.6ZM2.4 10.4L10.6 9.8L10 11L3.2 11.6Z" },
             { s: l, w: 0.3, d: "M1.6 4.5L11.6 3.7M1.4 8.9L11.6 8.1M2.6 11L10.4 10.4" }, { f: darker(c, 0.24), d: "M2.8 5.4L9.8 4.9L9.9 8L2.8 8.4Z" }] }; };
 const FEATHER = "M16 7.4C14.6 4.6 15.6 2 18.4 1C18.4 2 19.2 2.6 20.2 2.4C20 3.4 20.8 4 21.8 3.8C21.4 5 22.4 5.8 23.4 5.8C21.6 7 19.6 7.8 17.4 8Z";
+// a wyrm's build: a long low serpent's body on four short legs (CatMoves.js shapes serpent), a dragon's head in profile
+// with one eye (skulls wyrm), a long tail out behind in a hump (tail carry serpent)
+// and a row of spines along its back from the shoulders to the rump
+const WYRM_RIDGE = c => coat({ f: c, under: false, d: "M1 0.3" + Array.from({ length: 13 }, (_, i) => { const u = 1 + i * 1.45; return `L${r2(u + 0.45)} ${r2(-1.3 + i * 0.05)}L${r2(u + 1.45)} 0.3`; }).join("") + "Z" });
+const WYRM = { body: { shape: "serpent", depth: 1 }, legs: { len: 0.4, paw: 0.8 }, head: { k: 0.68, skull: "wyrm", eyes: 1, eye: "round", eyeK: 0.9, eyeX: 3, eyeY: 0, muzzle: 0.55, slant: 0 },
+    tail: { len: 1.2, carry: "serpent" } };
 const mythic = [
     ["Dragon", { fur: "#4a8a5a", shade: "#2e5e3a", inner: "#c8d890", iris: "#f2c14e", ear: "frill", earIn: "#c8d890", stripes: false, plan: "dragon", tail: { ring: "#2e5e3a", tip: "#2e5e3a" },
         back: batWing("#3a7048", "#24442c"),
@@ -893,7 +899,7 @@ Object.assign(sp, {
     koala: (f, m) => ({ fur: f, inner: W, ear: "koala", earC: f, earIn: m, stripes: false, nose: "#2a2420", eye: "#1e1612", tail: { k: "none" }, plan: "koala", head: [{ f: lighter(f, 0.4), d: MUZZLE }], moves: ["scratches its back"] }),
     // its spines (tail.c, CafeCat draws the coat by the plan's coat.spines) dark with pale tips (tail.tip); a crest of
     // them behind the head
-    hedgehog: (f, s) => ({ fur: f, inner: lighter(f, 0.5), ear: "small", eye: "#1e1612", nose: "#1e1612", stripes: false, tail: { k: "none", c: s, tip: lighter(f, 0.55) }, plan: "hedgehog",
+    hedgehog: (f, s) => ({ fur: f, inner: lighter(f, 0.5), ear: "small", eye: "#1e1612", iris: "#2a1e18", nose: "#1e1612", stripes: false, tail: { k: "none", c: s, tip: lighter(f, 0.55) }, plan: "hedgehog",
         behind: [{ f: s, d: "M6.2 3.4L6.8 0.6L7.9 2.6L9.4 0.2L10 2.6L11.9 1.2L11.8 3.6L13.8 3.2L12.8 5.2L14.6 5.8L12.8 6.9L14.2 8.4L11.8 8.6Z" }],
         head: [{ f: lighter(f, 0.55), d: MUZZLE }], moves: ["scratches its back"] }),
     fawn: f => ({ fur: f, inner: W, plan: "fawn", eye: "#1e1414", iris: "#3a2a24", paw: "#3a2a20", ear: "deer", earIn: "#f0c8b8", stripes: false, tail: { k: "stub", c: W, w: 1.2 },
@@ -965,8 +971,10 @@ tenCoats.forEach(([n, c]) => add("uncommon", n + " blaze", merge({ fur: c }, pat
  ["Crystal", { fur: "#cfe8f4", shade: "#9ac8e0", inner: "#f0faff", eye: "#3a6a8a", stripes: false, body: [{ s: "#ffffff", w: 0.3, d: "M11 7L14 11L18 6.6L21 11.6L24 8M14 11L16 15M21 11.6L20 15.4" }],
     head: [{ s: "#ffffff", w: 0.25, d: "M3 3.6L5 6M10 3.6L8 6M6.5 2.6V4.4" }], fx: { alpha: 0.82, glow: "#bfefff", spark: "sparkle" }, moves: ["shines"] }],
  ["Eclipse", { fur: "#141018", shade: "#2a2430", inner: "#3a2a20", eye: "#f2c14e", nose: "#f2c14e", stripes: false, top: [{ s: "#f2c14e", w: 0.7, d: ell(6.5, -1, 3.2, 0.9) }], fx: { glow: "#f2c14e", spark: "star" }, moves: ["opens a portal", "shines"] }, 1],
- ["Leviathan", { fur: "#2a5a6a", shade: "#1a3a48", inner: "#7ad0c0", ear: "gills", earC: "#3aa08a", stripes: false, tail: { w: 3.6, tip: "#3aa08a" },
-    body: [{ f: "#3aa08a", d: "M12 6.4L13.6 3.8L15 6.2L16.6 3.4L18 6.2L19.6 3.8L21 6.6Z" }, { s: "#4a8a9a", w: 0.35, d: "M13 9Q14 8 15 9Q16 8 17 9Q18 8 19 9Q20 8 21 9Q22 8 23 9M14 11.4Q15 10.4 16 11.4Q17 10.4 18 11.4Q19 10.4 20 11.4Q21 10.4 22 11.4" }],
+ // a sea serpent: the wyrm's long build (WYRM) on fore-flippers, a fin along its back, its tail ending in a fluke
+ ["Leviathan", { fur: "#2a5a6a", shade: "#1a3a48", inner: "#7ad0c0", ear: "none", stripes: false, plan: "dragon", rim: "#4a8a9a", paw: "#3aa08a",
+    planOver: { body: WYRM.body, head: WYRM.head, legs: { len: 0.3, thick: 1.1, paw: 1.3, foot: "flipper" }, tail: { len: 1.2, carry: "serpent", taper: 1, flipper: 1.8 } }, tail: { w: 3, c: "#2a5a6a", tip: "#3aa08a" },
+    body: [WYRM_RIDGE("#3aa08a"), { s: "#4a8a9a", w: 0.35, d: "M13 9Q14 8 15 9Q16 8 17 9Q18 8 19 9Q20 8 21 9Q22 8 23 9M14 11.4Q15 10.4 16 11.4Q17 10.4 18 11.4Q19 10.4 20 11.4Q21 10.4 22 11.4" }],
     fx: { spark: "bubble", glow: "#40c0d0" }, moves: ["blows bubbles", "calls lightning"] }]
 ].forEach(([n, s, w]) => add("mythic", n, s, w));
 
@@ -1111,9 +1119,12 @@ const H = [
             ["Dumpling chef", merge({ fur: "#f2efe8" }, merge(gear.toque(), merge(gear.apron("#b8282a"), { fx: { spark: "steam" }, moves: ["pounds mochi"] })))],
             ["Plum poet", merge({ fur: "#7f8a99" }, merge(gear.mandarin("#2a2628"), merge(gear.blossom("#e8b8c8"), { fx: { spark: "petal" }, moves: ["paints"] })))],
             ["Drum master", merge({ fur: "#a07448" }, merge(gear.headband("#b8282a"), { body: [{ f: "#b8282a", d: ell(18, 10, 2.6, 2) }, { s: "#e8b830", w: 0.4, d: "M15.4 10H20.6" }], fx: { spark: "note" }, moves: ["drops a beat"] }))]],
-        mythics: [["Golden dragon", { fur: "#e8b830", shade: "#b8861c", inner: "#fff2b0", iris: "#b8282a", tail: { ring: "#b8861c" },
-                plan: "dragon", stripes: false, back: batWing("#d8a020", "#8a6010"), body: [{ f: "#b8282a", d: "M12 6.4L13 4.8L14 6.2L15 4.6L16 6L17 4.6L18 6.2L19 5L20 6.6Z" }],
-                top: [{ f: "#f2efe8", d: "M3.4 3.6L2.4 0.2L4.6 2.8ZM9.2 2.8L11 -0.4L10.8 3.2Z" }], fx: { glow: "#ffd060" }, moves: ["breathes fire", "takes flight"] }],
+        // a loong: no wings, the wyrm's long serpent build (WYRM) in gold, a red mane along its back, a red tuft at the
+        // nape, and two long whiskers flowing back from its snout
+        mythics: [["Golden dragon", { fur: "#e8b830", shade: "#b8861c", inner: "#fff2b0", iris: "#b8282a", ear: "none", stripes: false, plan: "dragon", planOver: WYRM, rim: "#8a6010",
+                tail: { w: 3, c: "#e8b830" }, body: [WYRM_RIDGE("#b8282a")],
+                head: [{ f: "#b8282a", d: "M10.6 6.4Q12.8 6.6 14 8.2Q12.6 8 12.8 9.2Q11.6 8.4 11.4 10Q10.6 8.6 10.6 6.4Z" }, { s: "#fff2b0", w: 0.9, d: "M2.2 8.6Q3.6 10.6 5.8 11.6Q7.8 12.4 9.8 11.8M2.6 9.6Q3.6 12 5.4 13Q7 13.8 8.6 13.4" }],
+                fx: { glow: "#ffd060" }, moves: ["breathes fire", "takes flight"] }],
             // a koi (plans koi): its dorsal fin along its back (laid on the body, uv), a pectoral fin folded back against its belly
             ["Koi spirit", { fur: "#f2efe8", ear: "none", stripes: false, plan: "koi", nose: "#f2c6b0", tail: { c: "#f2efe8", w: 1.2 }, body: [coat({ s: "#cdbfae", w: 0.22, d: KOI_SCALES }), { f: "#e8802a", d: ell(14, 8, 2, 1.4) + ell(21, 10, 2.4, 1.6) },
                 { f: "#f2efe8", s: "#cbbfb0", w: 0.25, o: 0.8, uv: true, d: KOI_DORSAL }, { s: "#d8cdc0", w: 0.15, uv: true, d: KOI_RAYS },
@@ -1230,12 +1241,6 @@ const wildFx = [
 ];
 const wildNames = ["Infinite", "Primordial", "Celestial", "Paradox", "Ascended"];
 const wild = (base, c, i, spark, move) => merge(merge(i === 1 ? recolour(base, darker(c, 0.4)) : base, { fx: { spark } }), merge(wildFx[i](c), { moves: [move], bigMove: "grand finale" }));
-// a wyrm's build: a long low serpent's body on four short legs (CatMoves.js shapes serpent), a dragon's head in profile
-// with one eye (skulls wyrm), a long tail out behind in a hump (tail carry serpent)
-// and a row of spines along its back from the shoulders to the rump
-const WYRM_RIDGE = c => coat({ f: c, under: false, d: "M1 0.3" + Array.from({ length: 13 }, (_, i) => { const u = 1 + i * 1.45; return `L${r2(u + 0.45)} ${r2(-1.3 + i * 0.05)}L${r2(u + 1.45)} 0.3`; }).join("") + "Z" });
-const WYRM = { body: { shape: "serpent", depth: 1 }, legs: { len: 0.4, paw: 0.8 }, head: { k: 0.68, skull: "wyrm", eyes: 1, eye: "round", eyeK: 0.9, eyeX: 3, eyeY: 0, muzzle: 0.55, slant: 0 },
-    tail: { len: 1.2, carry: "serpent" } };
 // a winged or horned beast for the mythics, in colour c
 const beasts = [
     ["dragon", c => merge(beastHorns(c), { plan: "dragon", ear: "frill", stripes: false, back: batWing(darker(c, 0.2), darker(c, 0.45)), tail: { w: 3.6 }, moves: ["breathes fire"] })],
@@ -1246,7 +1251,7 @@ const beasts = [
             nose: cm ? "#8e9199" : "#f0b030", paw: cm ? "#a8aed0" : "#e8a030", tail: { w: 1.5, c: cm ? "#c4d0f8" : lighter(c, 0.2), tip: cm ? "#8a6ae0" : "#f8d040", n: 3 },
             back: foldWing(lighter(c, 0.1), lighter(c, 0.25), hot, darker(c, 0.3)), fx: { spark: "ember", float: true }, moves: ["rises from the ashes"] }; }],
     // a comet's brush drawn out to a finer point (plans tail.point): pale, lying, it read as a paddle
-    ["griffin", (c, sky) => ({ plan: "griffin", planOver: sky === "Comet" ? { tail: { point: 1 } } : undefined, ear: "none", nose: "#d8a030", paw: "#77716c", shade: darker(c, 0.34), eye: "#1e1414", iris: "#f2c14e", head: [{ f: darker(c, 0.3), d: EAGLE_BROW }],
+    ["griffin", (c, sky) => ({ plan: "griffin", planOver: sky === "Comet" ? { tail: { point: 1 } } : undefined, ear: "none", stripes: false, nose: "#d8a030", paw: "#77716c", shade: darker(c, 0.34), eye: "#1e1414", iris: "#f2c14e", head: [{ f: darker(c, 0.3), d: EAGLE_BROW }],
         back: bigWing(lighter(c, 0.45), lighter(c, 0.25), darker(c, 0.25), darker(c, 0.2)), moves: ["takes flight"] })],
     // a kirin: a horse's head and neck (the unicorn's plan), a mane, two short horns curved back from the brow over
     // small laid-back ears, a small beard, scales along its back and flank, an ox's tail with a pointed brush
@@ -1405,7 +1410,7 @@ const arcade = [
     ["Star Brew Valley", "#c88a5a", "#6a9a4a", "straw+bandana", "leaf", "waves its tail", "wish star"],
     ["Undertail", "#e8e0d0", "#d64541", "hearthead", "heart", "beckons", "takes a bow"],
     ["Animal Crossaint", "#d8a868", "#6a9a4a", "leafcrown", "leaf", "waves its tail", "petal shower"],
-    ["Pac-Mew", "#f0d030", "#2a2420", "", "bean", "juggles beans", "victory lap"],
+    ["Pac-Mew", "#f0d030", "#2a2420", "", "", "juggles beans", "victory lap"],
     ["Spice Invaders", "#3ac060", "#2a2420", "horns", "star", "drums the bar", "glitches out"],
     ["Street Biter", "#e8d0b0", "#c0392b", "headband", "bang", "war dance", "somersault"],
     ["Kettle Gear Solid", "#7a7a6a", "#3a3a3a", "", "box", "vanishes in smoke", "fades through the bar"],
@@ -2325,7 +2330,7 @@ const costumes = {
             { f: "#a8d8e8", s: "#2a2420", w: 0.45, d: "M-0.4 6.4Q-0.6 3.6 1.8 4Q3.4 4.3 4.3 5.1Q5.2 4.3 6.8 4Q9.2 3.6 9 6.4Q8.8 8.8 6.6 8.8H2Q-0.2 8.8 -0.4 6.4Z" },
             { f: "#6a9aac", d: "M0.1 7.6Q0.6 8.4 2 8.4H6.6Q8.2 8.4 8.6 7.2Q8.4 8.8 6.6 8.8H2Q0.3 8.8 0.1 7.6Z" }, { f: W, o: 0.85, d: "M0.8 5.4Q1.2 4.6 2.6 4.8L3 5.4Q1.8 5.3 1.2 5.9Z" }] }),
     // a round yellow cat, ears and whiskers and a short tail, its wedge of a mouth open; a trail of coffee beans before it,
-    // and after it a wisp of coffee steam, cream edged brown
+    // and after it a wisp of coffee steam, cream edged brown; no spark (a bean on the ball read as a second mouth or eye)
     "pac-mew": () => ({ fur: "#f0d030", shade: "#d8b018", stripes: false, ear: "none", tail: { k: "none" }, plan: "hamster", planOver: { size: 0.9, body: { shape: "ball" }, head: { k: 1, pouch: 0, whiskers: 0 } },
         back: [{ f: "#f0e2c8", s: "#7a5434", w: 0.4, d: "M30.4 10.2Q29.6 8.4 31 7Q32.4 5.6 31.6 4Q31 2.6 32.4 1.8Q32.4 3.2 33.6 4.2Q35.4 5.8 34.4 7.6Q34 8.6 35 8.9Q36.2 9.2 36.8 8Q37.4 9.6 36 10.2Q33.2 10.8 30.4 10.2Z" },
             { s: "#c8a47c", w: 0.35, d: "M31.8 9.4Q31.2 8.2 32.4 7.2" }, { f: "#5a3a24", d: ell(31.9, 6.4, 0.4, 0.45) + ell(33.2, 6.4, 0.4, 0.45) }],
@@ -2335,7 +2340,7 @@ const costumes = {
             { s: "#5a4020", w: 0.35, d: "M3.8 4.4L0.4 2.4M4 5L0 3.4M3.8 10.4L0.2 12.2M4 11L0.8 13.2" },
             { f: "#7a4a28", s: "#c8946a", w: 0.2, d: ell(-1.4, 10.4, 0.8, 0.55) + ell(-4, 10.4, 0.8, 0.55) + ell(-6.6, 10.4, 0.8, 0.55) + ell(-9.6, 10.4, 1.3, 0.9) },
             { s: "#e0c090", w: 0.2, d: "M-1.9 10.5Q-1.4 10.2 -0.9 10.5M-4.5 10.5Q-4 10.2 -3.5 10.5M-7.1 10.5Q-6.6 10.2 -6.1 10.5M-10.4 10.6Q-9.6 10.1 -8.8 10.6" }],
-        fx: { spark: "bean" } }),
+    }),
     // a white cup for a head with a striped straw in it, red shorts, white gloves
     "mughead": () => ({ fur: "#f0e8e0", stripes: false,
         body: [{ f: "#c8302a", uv: true, d: "M12 -0.4Q16 -0.8 20.5 -0.3V10.6H12Z" }, { s: "#8a2020", w: 0.3, uv: true, d: "M12 -0.2V10.6M17 4V10.6" }, { f: W, uv: true, d: ell(14.6, 2.6, 0.6, 0.6) + ell(18.4, 2.6, 0.6, 0.6) }],

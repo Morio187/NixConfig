@@ -1469,7 +1469,7 @@ Object.assign(tailA, { low: [26, 16, 8, 2, -10], plume: [-58, -92, -122, -105, -
 tailA.flat = [40, 14, 2, 0, 0];
 // down: a wolf's, hung from the rump close behind the hocks; sickle: a husky's, up off the rump and curled forward and
 // down onto its back over the hip, standing or sitting (tailP); fold: a long tail drawn in on the bar (tailP's room), hung and swept forward along the floor
-Object.assign(tailA, { down: [42, 64, 80, 92, 104], sickle: [-75, -115, -160, -200, -235], fold: [66, 100, 146, 176, 186] });
+Object.assign(tailA, { down: [30, 50, 64, 72, 78], sickle: [-75, -115, -160, -200, -235], fold: [66, 100, 146, 176, 186] });
 // sickleSit: a husky's sitting, down off the rump to the floor in one short sweep close round the haunch, the end
 // turned a little up; it gives way to the curl by how far it sits rather than stands (tailP), never a pop
 tailA.sickleSit = [75, 140, 180, 208, 250];
