@@ -12,6 +12,7 @@ import androidx.test.uiautomator.UiDevice
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -155,12 +156,16 @@ class WidgetBesideAppsTest {
         launch(listOf(emptyList(), listOf(apps[8])), "${ids[1]}@0:2:2,${ids[0]}@0:2:2,${ids[2]}@0:2:2,${ids[3]}@0:2:6",
             "${ids[1]}@0:0,${ids[0]}@0:2,${ids[2]}@0:4,${ids[3]}@2:0", dock = apps[0])
         val was = saved()
-        val a0 = bounds("widget-${ids[0]}")
+        // home shrinks while an app is carried: A is measured against the page, not the screen
+        fun rel() = bounds("app-page-0").let { pg -> bounds("widget-${ids[0]}").let { Offset((it.left - pg.left) / pg.width, (it.top - pg.top) / pg.height) } }
+        val a0 = rel()
         carryApp("dock-0", { cell(0, 2) }) {
-            assertEquals("A stays", a0.left, bounds("widget-${ids[0]}").left, 2f)
+            val a1 = rel()
+            assertEquals("A stays", a0.x, a1.x, 0.01f); assertEquals("A stays", a0.y, a1.y, 0.01f)
             assertEquals("no place lit", 0, lit().size)
         }
         assertEquals("all as it was", was, saved())
+        assertTrue("the app back in the dock", rule.onAllNodes(hasTestTag("dock-0"), true).fetchSemanticsNodes().isNotEmpty())
     }
 
     @Test fun aWidgetBesideAppsSurvivesARestart() {
