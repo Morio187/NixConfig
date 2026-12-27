@@ -1139,6 +1139,54 @@ class InteractionTest {
         }
     }
 
+    // the glance's lines for what is near, seen on screen: the sunset within the hour on the weather line, a weather warning,
+    // poor air, and the next event's countdown. The services' answers are the test's own (fetchForTests); the event is in
+    // a local calendar of the test's. Run alone and last (part.sh tail): it grants crema the calendar, taken back after the run
+    @Test fun theGlanceShowsWhatIsNear() {
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val now = System.currentTimeMillis() / 1000
+        val iso = { t: Long -> java.time.OffsetDateTime.ofInstant(java.time.Instant.ofEpochSecond(t), java.time.ZoneId.systemDefault()).toString() }
+        fetchForTests = { url -> when {
+            "api.open-meteo.com/v1/forecast" in url && "minutely_15" in url -> """{"current":{"temperature_2m":14.2,"weather_code":0,"is_day":1},"minutely_15":{"time":[],"precipitation":[]},"daily":{"sunrise":[${now - 8 * 3600}],"sunset":[${now + 1800}]}}"""
+            "brightsky.dev/alerts" in url -> """{"alerts":[{"event_en":"Strong wind","event_de":"Sturmböen","severity":"moderate","onset":"${iso(now + 7200)}","effective":"${iso(now)}","expires":"${iso(now + 6 * 3600)}"}]}"""
+            "air-quality-api" in url -> """{"current":{"european_aqi":75}}"""
+            else -> ""
+        } }
+        ui.executeShellCommand("pm grant ${ctx.packageName} android.permission.READ_CALENDAR").close()
+        val asAdapter = android.provider.CalendarContract.Calendars.CONTENT_URI.buildUpon().appendQueryParameter(android.provider.CalendarContract.CALLER_IS_SYNCADAPTER, "true")
+            .appendQueryParameter(android.provider.CalendarContract.Calendars.ACCOUNT_NAME, "crema-test").appendQueryParameter(android.provider.CalendarContract.Calendars.ACCOUNT_TYPE, android.provider.CalendarContract.ACCOUNT_TYPE_LOCAL).build()
+        ui.adoptShellPermissionIdentity(android.Manifest.permission.WRITE_CALENDAR, android.Manifest.permission.READ_CALENDAR)
+        val cr = ctx.contentResolver
+        val cal = cr.insert(asAdapter, android.content.ContentValues().apply {
+            put(android.provider.CalendarContract.Calendars.ACCOUNT_NAME, "crema-test"); put(android.provider.CalendarContract.Calendars.ACCOUNT_TYPE, android.provider.CalendarContract.ACCOUNT_TYPE_LOCAL)
+            put(android.provider.CalendarContract.Calendars.NAME, "crema test"); put(android.provider.CalendarContract.Calendars.CALENDAR_DISPLAY_NAME, "crema test")
+            put(android.provider.CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL, android.provider.CalendarContract.Calendars.CAL_ACCESS_OWNER); put(android.provider.CalendarContract.Calendars.VISIBLE, 1)
+            put(android.provider.CalendarContract.Calendars.SYNC_EVENTS, 1)
+        })!!
+        try {
+            val start = (now + 1800) * 1000
+            cr.insert(android.provider.CalendarContract.Events.CONTENT_URI, android.content.ContentValues().apply {
+                put(android.provider.CalendarContract.Events.CALENDAR_ID, android.content.ContentUris.parseId(cal)); put(android.provider.CalendarContract.Events.TITLE, "Tasting at the roastery")
+                put(android.provider.CalendarContract.Events.DTSTART, start); put(android.provider.CalendarContract.Events.DTEND, start + 3_600_000L)
+                put(android.provider.CalendarContract.Events.EVENT_TIMEZONE, java.util.TimeZone.getDefault().id)
+            })
+            ui.dropShellPermissionIdentity()
+            relaunch()
+            rule.waitUntil(15000) { listOf("glance-weather", "glance-warning", "glance-air", "glance-event").all { rule.onAllNodesWithTag(it, true).fetchSemanticsNodes().isNotEmpty() } }
+            val hm = { t: Long -> java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(t * 1000)) }
+            node("glance-weather").assertTextContains("sunset ${hm(now + 1800)}", substring = true)
+            node("glance-warning").assertTextContains("Warning: Strong wind from ${hm(now + 7200)}")
+            node("glance-air").assertTextContains("Air: poor")
+            node("glance-event").assertTextContains("Tasting at the roastery · in ", substring = true)
+            shot("glance-near")
+        } finally {
+            fetchForTests = null
+            ui.adoptShellPermissionIdentity(android.Manifest.permission.WRITE_CALENDAR)
+            cr.delete(asAdapter.buildUpon().appendPath(android.content.ContentUris.parseId(cal).toString()).build(), null, null)
+            ui.dropShellPermissionIdentity()
+        }
+    }
+
     // a search that led out of home comes back as a chip under the search; a tap types it again; Clear forgets them all
     @Test fun recentSearchesComeBackAndClear() {
         openDrawer()

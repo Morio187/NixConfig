@@ -105,7 +105,8 @@ object Sky {
 }
 
 // a dead connection gives up (the plain URL read waited for good, and the clock with it)
-internal fun fetch(url: String, timeoutMs: Int = 10_000): String = (URL(url).openConnection() as java.net.HttpURLConnection).run {
+@Volatile internal var fetchForTests: ((String) -> String)? = null // the tests' answers in place of the services; never set in the app
+internal fun fetch(url: String, timeoutMs: Int = 10_000): String = fetchForTests?.invoke(url) ?: (URL(url).openConnection() as java.net.HttpURLConnection).run {
     connectTimeout = timeoutMs; readTimeout = timeoutMs
     try { inputStream.bufferedReader().use { it.readText() } } finally { disconnect() }
 }

@@ -39,10 +39,10 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 ## 2. Pixel Launcher: At a Glance (what public data allows)
 - [x] Tap targets: date → calendar, weather → forecast, event → the event
 - [x] Next alarm
-- [ ] Phone battery and charging time, rain soon, sunrise and sunset, event countdown (built; battery and rain seen on the emulator, the sun and the countdown not yet)
+- [x] Phone battery and charging time, rain soon, sunrise and sunset, event countdown (battery and rain seen on the emulator; the sunset and the countdown in `InteractionTest.theGlanceShowsWhatIsNear`)
 - [x] Running timer (`GlanceLinesTest.aRunningTimerShowsWhenItRings`)
 - [ ] Battery of Bluetooth devices
-- [ ] Weather warnings, air quality (built, `GlanceTest`; not yet seen on a screen)
+- [x] Weather warnings, air quality (`GlanceTest`; seen on the emulator's screen in `InteractionTest.theGlanceShowsWhatIsNear`, with the services' answers the test's own)
 - [x] Flashlight left on (`GlanceLinesTest.aFlashlightLeftOnShowsAndATapTurnsItOff`)
 - [x] Now playing, birthdays (P) (`GlanceLinesTest`)
 - [ ] Commute (P)
@@ -121,9 +121,9 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Wishlist (TinsTest passes on the emulator)
 - [x] Accessories shop, shiny switch (TinsTest passes on the emulator)
 - [x] Sets and the tin diary (TinsTest passes on the emulator)
-- [ ] Furniture and theme shop; the phone's cat doing the sets' tricks
+- [x] Furniture and theme shop; the phone's cat doing the sets' tricks
   - Theme shop: the club's Themes tab buys a look by the laptop's rules (cat-bridge.js lookBuy, tins-test.mjs), worn at once and open in the look picker; `TinsTest.aThemeIsBoughtOnceAndThenPicked` passes on the emulator
-  - The sets' tricks: home's cat draws the rewards of the finished sets switched on, one draw in eight as the laptop's (cat-bridge.js catGifts, tins-test.mjs). Furniture shop still open
+  - The sets' tricks: home's cat draws the rewards of the finished sets switched on, one draw in eight as the laptop's (cat-bridge.js catGifts, tins-test.mjs). Furniture shop: the back room buys it by the laptop's rules (Room.kt roomBuy; tins-test.mjs, TinsTest)
 - [x] Letters and the cat's gifts, shown (TinsTest passes on the emulator)
 - [x] Quests and today's order, shown (TinsTest passes on the emulator)
 - [x] Bean jar, streak, birthday, the cat's name and last week's receipt in the profile
