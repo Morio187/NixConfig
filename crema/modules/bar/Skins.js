@@ -760,10 +760,10 @@ Object.assign(gear, {
         { s: lighter(c, 0.22), w: 0.3, d: "M4.2 3.4Q3.8 1.6 4.4 0.4" }, { f: darker(c, 0.5), d: "M3.25 2.9Q6.5 3.4 9.75 2.9V3.9Q6.5 4.4 3.25 3.9Z" },
         { f: c, d: "M0 3.2Q1 4.4 6.5 4.4Q12 4.4 13 3.2Q13.4 4.8 11.4 5.3Q6.5 6.2 1.6 5.3Q-0.4 4.8 0 3.2Z" }, { f: darker(c, 0.3), d: "M1.6 5.3Q6.5 6.2 11.4 5.3Q10 6 6.5 6.1Q3 6 1.6 5.3Z" }] }),
     earmuffs: c => ({ top: [{ s: "#5a4a3a", w: 0.6, d: "M2 4.6C2 -0.2 11 -0.2 11 4.6" }, { f: c, d: ell(2, 5, 1.5, 1.5) + ell(11, 5, 1.5, 1.5) }] }),
-    // a bib over the chest, over the near shoulder (over), its strap round the neck under the jaw, and the waist ties
-    // round the body behind the front legs, knotted in a bow on the back
-    apron: c => ({ body: [{ f: c, over: true, d: "M5.7 13.7Q6.3 11.3 7.3 11.1Q8.5 10.8 9.3 10.3L10.1 15.8H5.5Z" },
-        { s: darker(c, 0.3), w: 0.35, over: true, d: "M12.1 9.2L12.35 15.6M6.2 13.6H9.1" }, { f: darker(c, 0.3), d: "M12.1 7.5L11.1 6.9V8.1ZM12.1 7.5L13.1 6.9V8.1Z" }],
+    // a bib laid on the chest over the tops of the front legs (on the trunk, so it goes with it however it stands, sits or lies, on any build), a pocket
+    // across it, its strap round the neck under the jaw, and the waist tie back along the flank to a bow with a hanging end
+    apron: c => ({ body: [{ f: c, uv: true, d: "M0 1.6Q2.8 1.4 4.2 3Q5.4 6.4 5 10.5L0 10.5Z" }, { s: darker(c, 0.3), w: 0.25, uv: true, d: "M0.8 7.4H3.9" },
+            coat({ s: darker(c, 0.3), w: 0.35, d: "M4.6 5.6Q7.6 5.2 10.2 5.6" }), coat({ f: darker(c, 0.3), d: "M10.4 5.6L9.6 5V6.2ZM10.4 5.6L11.2 5V6.2ZM10.3 5.7L10.6 7.4L10.9 7.3L10.6 5.7Z" })],
         top: [{ s: darker(c, 0.3), w: 0.45, d: "M2.6 10.6Q6.5 12.7 10.4 10.6" }] }),
     headband: c => ({ top: [{ f: c, d: "M1.6 4.2Q6.5 2.6 11.4 4.2V5.2Q6.5 3.6 1.6 5.2Z" }] }),
     // the streak tin's: metal c, stone g
@@ -1314,13 +1314,11 @@ const roster30 = roster.concat([["seal", () => sp.seal("#8a8a90", "#6a6a72")], [
 const jobs = [["barista", [["apron", "#3a7a5a"]]], ["chef", [["toque", "#f6efe4"]]], ["captain", [["cap", "#2e4a7a"], ["scarf", "#f6efe4"]]], ["dandy", [["tophat", "#2a2420"], ["monocle", "#d8a030"]]],
     ["bard", [["beret", "#8a4a8a"], ["scarf", "#d8a030"]]], ["ranger", [["leafcrown", "#6a9a4a"], ["scarf", "#7a5a3a"]]], ["cowpoke", [["cowboy", "#8a5a2a"], ["bandana", "#c0392b"]]],
     ["rocker", [["headphones", "#c0392b"], ["shades", "#2a2420"]]], ["monarch", [["crown", "#d8a030"], ["cape", "#8a2a3a"]]], ["sage", [["glasses", "#2a2420"], ["bowtie", "#3a5a8a"]]]];
-// an apron on a seal's or a squirrel's own trunk (CatMoves.js shapes): its bib and ties would not lie on it, so a bib laid on
-// its chest (inside its outline) under the neck strap; a capybara's big head hides its chest, so in place of an apron it
+// an apron: a capybara's big head hides its chest, so in place of an apron it
 // wears a small neckerchief knotted round its throat, its point down over the upper chest, hung from the head as the
 // seal's strap is, so it goes with the neck however it stands, sits or lies
 const shapeOf = o => plans[o.plan] && plans[o.plan].body && plans[o.plan].body.shape;
-const apronOn = (o, c) => /^(torpedo|hunch)$/.test(shapeOf(o)) ? { body: [coat({ f: c, d: "M0 3Q3.6 3.2 5.2 5.8Q6 8.8 5 10.5L0 10.5Z" })], top: gearOn("apron", c).top }
-    : shapeOf(o) === "barrel" ? { top: [{ f: c, s: darker(c, 0.35), w: 0.25, d: "M4.4 11.2Q7.8 12.6 11.2 10.8L8.2 14.2Z" }, { s: darker(c, 0.3), w: 0.45, d: "M4.4 11.2Q7.8 12.6 11.2 10.8" }] }
+const apronOn = (o, c) => shapeOf(o) === "barrel" ? { top: [{ f: c, s: darker(c, 0.35), w: 0.25, d: "M4.4 11.2Q7.8 12.6 11.2 10.8L8.2 14.2Z" }, { s: darker(c, 0.3), w: 0.45, d: "M4.4 11.2Q7.8 12.6 11.2 10.8" }] }
     : gearOn("apron", c);
 fill("epic", 280, weave(...jobs.map(([j, gs]) => roster30.map(([n, mk]) => [cap1(j) + " " + n, gs.reduce((o, [g, c]) => merge(o, g === "apron" ? apronOn(o, c) : gearOn(g, c)), mk()), [j]]))));
 
