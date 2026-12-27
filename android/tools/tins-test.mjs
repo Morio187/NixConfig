@@ -426,6 +426,47 @@ const [c1, c2, c3] = ofTier("common");
     const v1 = JSON.parse(doc()); delete v1.counters["club.json:catXp"]; v1.fields["club.json:catXp"] = field(10);
     assert.equal(B.placeGiftTake(JSON.stringify(v1), me, NOW, DAY), "null", "catXp a plain field");
 }
+{ // the dock's second cat, its visitors and its walk (Bar.qml second, Visitor.qml with Club.qml visit and tip, WindowWalk.qml)
+    const D = new Function(`${bundle}\nreturn { dockSecond, dockVisitor, dockVisit, dockTip, catRoam, catRoamHome, M };`)();
+    const doc = (o = {}) => { const d = JSON.parse(club()); d.fields["club.json:mood"] = field(o.mood ?? 50); d.counters["club.json:catXp"] = share(o.catXp ?? 0);
+        for (const k of ["second", "regulars", "letters"]) if (o[k] !== undefined) d.fields["club.json:" + k] = field(o[k]); return JSON.stringify(d); };
+    const cafe = r => file(r.doc, "club.json");
+    // the second cat from cat level 10, a skin it knows
+    assert.equal(D.dockSecond(doc({ second: "espresso", catXp: C.catNeed(10) })), "espresso");
+    assert.equal(D.dockSecond(doc({ second: "espresso", catXp: C.catNeed(10) - 1 })), "", "level 9");
+    assert.equal(D.dockSecond(doc({ second: "nope?", catXp: C.catNeed(12) })), "");
+    assert.equal(D.dockSecond(doc({ catXp: C.catNeed(12) })), "", "none picked");
+    // who comes: the fourteen by day, the owl only between 1 and 4 am, one in twenty the courier, a bird
+    const seen = h => { const n = {}; for (let i = 0; i < 4000; i++) { const v = JSON.parse(D.dockVisitor(h)); n[v.rare ? "courier" : v.kind] = (n[v.rare ? "courier" : v.kind] || 0) + 1; assert.deepEqual(v.gait, C.gaits[v.move]); } return n; };
+    const noon = seen(12), night = seen(2);
+    assert.equal(noon.owl, undefined); assert.equal(Object.keys(noon).length, 15, "fourteen kinds and the courier");
+    assert.ok(noon.courier > 120 && noon.courier < 300, `courier ${noon.courier} in 4000`);
+    assert.ok(night.owl > 1000, `the owl at 2 am: ${night.owl} in 4000`);
+    // a hello: as Club.qml visit, cheer(8), catGain(10), gain(5) and 2 beans
+    let r = JSON.parse(D.dockVisit(doc(), "frog", false, me, NOW, DAY, 12)), a = cafe(r);
+    assert.deepEqual([a.stats.visitors, a.regulars.frog, a.mood, a.catXp, a.xp, file(r.doc).beans, a.stats.rare, file(r.doc).tins], [1, 1, 58, 10, 5, 102, undefined, 3]);
+    // the tenth visit of a kind: its first heart, 50 beans
+    r = JSON.parse(D.dockVisit(doc({ regulars: { frog: 9 } }), "frog", false, me, NOW, DAY, 12));
+    assert.deepEqual([cafe(r).regulars.frog, file(r.doc).beans], [10, 152]);
+    // the courier: a tin and the first letter
+    r = JSON.parse(D.dockVisit(doc({ letters: [] }), "bird", true, me, NOW, DAY, 12)); a = cafe(r);
+    assert.deepEqual([a.stats.rare, file(r.doc).tins, a.letters], [1, 4, [{ i: 0, day: DAY, read: false }]]);
+    assert.equal(D.dockVisit('{"fields":{},"counters":{}}', "frog", false, me, NOW, DAY, 12), "null", "not synced");
+    // the tip: 1–5 beans, 10–25 for the courier or the owl, paid as earned
+    for (const [big, lo, hi] of [[false, 1, 5], [true, 10, 25]]) for (let i = 0; i < 40; i++) {
+        const t = JSON.parse(D.dockTip(doc(), big, me, NOW, DAY, 12));
+        assert.ok(t.n >= lo && t.n <= hi, `${big}: ${t.n}`);
+        assert.deepEqual([file(t.doc).beans, file(t.doc).earned, cafe(t).xp], [100 + t.n, 900 + t.n, 0]);
+    }
+    assert.equal(D.dockTip('{"fields":{},"counters":{}}', false, me, NOW, DAY, 12), "null");
+    // the walk: up onto the row and back to where it lay; a row too short, none
+    const walk = JSON.parse(D.catRoam(-80, -10, -30));
+    assert.deepEqual(walk, JSON.parse(JSON.stringify(D.M.roam([{ a: -80, b: -10, y: -30 }]))));
+    assert.ok(walk.some(s => s.by <= -30), "up on the row");
+    assert.deepEqual(walk.filter(s => s.bx !== undefined).pop().bx, 0, "and home");
+    assert.deepEqual(JSON.parse(D.catRoam(-40, -5, -30)), []);
+    assert.deepEqual(JSON.parse(D.catRoamHome(-30, -30)), JSON.parse(JSON.stringify(D.M.roamHome(-30, -30))));
+}
 { // the toys' full drawings (ToyArt.js) and their moves after a knock, for every piece and the room's own
     const B2 = new Function(`${bundle}\nreturn { toyArt, toyTrack, dockShelf, catPick, catGifts, S, A };`)();
     for (const id of B.C.furniture.map(f => f.id).concat(["roomGlow", "roomLamp", "roomPost", "roomBasketBack", "roomBasket"])) {

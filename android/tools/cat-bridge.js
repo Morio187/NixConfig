@@ -720,6 +720,55 @@ function placeGiftTake(doc, device, now, day) {
     return JSON.stringify({ doc: JSON.stringify(c.d) });
 }
 
+// ---- the dock's second cat, its visitors and its walk (Bar.qml second, Visitor.qml, WindowWalk.qml) ----
+// the second cat's skin, from cat level 10 (Bar.qml second); "" for none
+function dockSecond(doc) {
+    var a = fileOf(JSON.parse(doc), "club.json");
+    return a.second && S.byId[a.second] && C.levelOf(a.catXp || 0, C.catNeed) >= 10 ? a.second : "";
+}
+// who comes (Visitor.qml come): one in twenty the courier, a bird with an envelope; from 1 to 4 am one in three the owl.
+// hour comes from the phone; with its face, how it moves and its gait (Club.js visitors, gaits)
+function dockVisitor(hour) {
+    var day = C.visitors.filter(function (v) { return v.id !== "owl"; }), rare = Math.random() < 0.05;
+    var v = rare ? C.visitorById.bird : hour >= 1 && hour < 4 && Math.random() < 1 / 3 ? C.visitorById.owl : day[Math.floor(Math.random() * day.length)];
+    return JSON.stringify({ kind: v.id, rare: rare, face: v.face, move: v.move, gait: C.gaits[v.move] });
+}
+// a visitor greeted with a tap (Club.qml visit): a heart for a regular every 10 visits with 50 beans a heart, cheer(8),
+// catGain(10), gain(5) and 2 beans; the courier (rare) leaves a café tin and the next letter
+// shortcut: regulars and letters are plain fields, so a visit on each side while apart keeps only the later one; map counters if that matters
+function dockVisit(doc, kind, rare, device, now, day, hour) {
+    var c = tinClub(doc, device, day);
+    if (!c || (c.d.fields["club.json:catXp"] && !c.d.counters["club.json:catXp"])) return "null";
+    var a = c.a, st = { visitors: 1 }, beans = 2;
+    if (kind) {
+        var regs = Object.assign({}, a.regulars), n = (regs[kind] || 0) + 1, h = C.hearts(n);
+        regs[kind] = n;
+        Merge.setField(c.d, "club.json:regulars", regs, device, now);
+        if (h > C.hearts(n - 1)) beans += 50 * h;
+    }
+    cheerGain(c, 8, 10, st, device, now);
+    if (rare) {
+        st.rare = 1;
+        giveTins(c, "main", 1, device);
+        var had = a.letters || [];
+        if (C.letters[had.length]) Merge.setField(c.d, "club.json:letters", had.concat([{ i: had.length, day: day, read: false }]), device, now);
+    }
+    payOut(c, 5, beans, st, device, now, day, hour);
+    return JSON.stringify({ doc: JSON.stringify(c.d) });
+}
+// the tip a visitor leaves once the cat has said hello (Club.qml tip): 1–5 beans, 10–25 from the courier or the owl (big)
+function dockTip(doc, big, device, now, day, hour) {
+    var c = tinClub(doc, device, day);
+    if (!c) return "null";
+    var n = (big ? 10 + Math.floor(Math.random() * 16) : 1 + Math.floor(Math.random() * 5)) + c.boost.tips;
+    payOut(c, 0, n, {}, device, now, day, hour);
+    return JSON.stringify({ doc: JSON.stringify(c.d), n: n });
+}
+// the walk on home's row above the dock (M.roam on one window top): a..b where it may stand, y the row's top, in cat
+// units from where it lies; [] for a row too short to walk
+function catRoam(a, b, y) { return JSON.stringify(b - a >= 40 ? M.roam([{ a: a, b: b, y: y }]) : []); }
+function catRoamHome(bx, by) { return JSON.stringify(M.roamHome(bx, by)); }
+
 // ---- the counter (Counter.qml serve and earn, CounterPlace.qml's cup), served by hand on the phone ----
 // The café is the laptop's counter.json as synced: the phone reads its staff, upgrades and perks and adds its own
 // drinks to the café's totals, by the laptop's rules (Counter.js, as K). Its line and clock (`here`: line, arriveAt,

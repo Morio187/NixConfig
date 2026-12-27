@@ -113,8 +113,11 @@ private fun DrawScope.marks(a: JSONArray?, alpha: Float, at: (String) -> String 
 }
 
 // inPlace: only the moves that stay where it lies (the screensaver has no dock to walk along)
+// visit: the visitor by the dock it greets (Visitor.kt); row: home's row above the dock to walk along (rowTop), null for
+// none now; away: something changed the page, which sends it home from the row
 @Composable
-fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, modifier: Modifier = Modifier, inPlace: Boolean = false) {
+fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, modifier: Modifier = Modifier, inPlace: Boolean = false,
+        visit: Visit? = null, row: () -> FloatArray? = { null }, away: () -> Boolean = { false }) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val rig = remember { CatRig(scope) }
@@ -183,6 +186,9 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
     }
     // the bar furniture out beside it (Bar.qml's props row): drawn left of it, their tricks in its idle draw
     var shelf by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    // from cat level 10 a second cat naps just left of it, in the skin the collection picked (Bar.qml second): at rest, never moving
+    var second by remember { mutableStateOf<JSONObject?>(null) }
+    val rig2 = remember { CatRig(scope) }
     var gifts by remember { mutableStateOf("[]") } // the finished sets' rewards switched on, in its idle draw as on the laptop
     LaunchedEffect(js, Sync.saved.intValue) {
         val j = js ?: return@LaunchedEffect
@@ -192,6 +198,51 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
         val a = JSONArray(j.call("dockShelf", doc)); val l = List(a.length()) { a.getJSONObject(it) }
         ToyArts.load(j, l.map { it.getString("id") })
         shelf = l
+        val id = j.call("dockSecond", doc)
+        if (id.isNotEmpty()) rig2.init(j.call("catRest"))
+        second = if (id.isEmpty()) null else JSONObject(j.call("catLook", id, false, "")).put("id", id)
+    }
+    // a visitor stopped by it: it says hello if it is free (CafeCat.greet), and the visitor leaves a tip (Club.qml tip),
+    // counted only while synced
+    LaunchedEffect(visit?.arrived) {
+        val v = visit ?: return@LaunchedEffect
+        val j = js ?: return@LaunchedEffect
+        if (v.arrived == 0 || rig.busy || petting || still || Calm.on(ctx)) return@LaunchedEffect
+        CatVisits.greeted++
+        scope.launchPlay(rig, j, "greet", room)
+        val big = v.rare || v.kind == "owl"; val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        Sync.edit(ctx) { jj, doc, device ->
+            jj.call("dockTip", doc, big, device, System.currentTimeMillis(), java.time.LocalDate.now().toString(), hour).also { r -> if (r != "null") { v.tip = JSONObject(r).getInt("n"); v.tips++ } }
+        }
+    }
+    // now and then (every 20–40 min) it hops up off the dock onto the top of home's row above, walks along it, sits at the
+    // end to peer down, then runs back (WindowWalk.qml, M.roam). Never under Less motion or while home is hidden; anything
+    // that changes the page sends it straight home (M.roamHome)
+    var out by remember { mutableStateOf(false) }
+    val cut = remember { booleanArrayOf(false) } // already sent home
+    suspend fun home(j: CatJs) {
+        if (!out || cut[0]) return
+        cut[0] = true; CatWalks.cut++
+        val s = JSONArray(j.call("catRoamHome", rig["bx"].toDouble(), rig["by"].toDouble()))
+        rig.play(s) { JSONArray(j.call("catGo", rig["bx"].toDouble(), 0, "trot")) }
+    }
+    LaunchedEffect(js, still) {
+        val j = js ?: return@LaunchedEffect
+        if (still || inPlace || Calm.on(ctx)) return@LaunchedEffect
+        owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            launch { androidx.compose.runtime.snapshotFlow { away() }.collect { if (it) home(j) } }
+            try { while (true) {
+                delay(CatWalks.every.takeIf { it > 0 } ?: (1_200_000 + Math.random() * 1_200_000).toLong())
+                if (rig.busy || petting || away()) continue
+                val r = row() ?: continue
+                val s = JSONArray(j.call("catRoam", r[0].toDouble(), r[1].toDouble(), r[2].toDouble()))
+                if (s.length() == 0) continue
+                out = true; cut[0] = false; CatWalks.count++
+                rig.play(s) { JSONArray(j.call("catGo", rig["bx"].toDouble(), 0, "trot")) }
+                while (rig.busy) delay(200)
+                out = false
+            } } finally { scope.launch { home(j); out = false } } // hidden mid-walk: home at once
+        }
     }
     val spark = look?.optJSONObject("fx")?.optString("spark").orEmpty()
     LaunchedEffect(js, rig.p1, rig.p2, spark) {
@@ -260,6 +311,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
     val lk = look
     // a new look or shadow starts a new set of kept poses
     val lastPose = remember { arrayOfNulls<String>(1) } // the pose drawn last frame: one that holds is kept as a Picture
+    val secondPic = remember(second, shadow) { arrayOfNulls<android.graphics.Picture>(1) }
     val pictures = remember(lk, shadow) { object : LinkedHashMap<String, android.graphics.Picture>(32, 0.75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<String, android.graphics.Picture>?) = size > 24 } }
     Canvas(
         modifier.size(width, width * (16f / 30f))
@@ -284,7 +336,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
                         petting = false; rub = 0f
                         CatSwats.count++; js?.let { j -> scope.launchPlay(rig, j, "swat", room) }
                     }
-                    if (!petting && rub > 40 && !clock.cooling(ch.uptimeMillis)) { petting = true; rig.stop(); rig.set("eyes", "happy", 0); rig.set("earL", -5, 200); rig.set("earR", 5, 200); Sounds.play(ctx, "purr") }
+                    if (!petting && rub > 40 && !out && !clock.cooling(ch.uptimeMillis)) { petting = true; rig.stop(); rig.set("eyes", "happy", 0); rig.set("earL", -5, 200); rig.set("earR", 5, 200); Sounds.play(ctx, "purr") }
                     if (petting) {
                         val x = ch.position.x / size.width * 30
                         rig.set("hx", max(-1f, min(1.5f, (x - 8) / 8)), 120)
@@ -325,6 +377,24 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
             }
             drawIntoCanvas { it.nativeCanvas.save(); it.nativeCanvas.translate(-ml, -mt); it.nativeCanvas.drawPicture(pic); it.nativeCanvas.restore() }
         }
+        // the second cat's right end 2 bar px into the first's, the furniture 3 bar px left of it (Bar.qml); it never moves,
+        // so it is drawn once into a Picture, as a held pose is
+        val two = second
+        val edge = if (two == null) 0f else 2 / BAR_K - 30
+        if (two != null) {
+            val m = size.width
+            val pic = secondPic[0]?.takeIf { it.width == (3 * m).toInt() } ?: android.graphics.Picture().also { p ->
+                val c = p.beginRecording((3 * m).toInt(), (2 * m).toInt())
+                c.translate(m, m)
+                androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(c), size) {
+                    scale(k, k, pivot = Offset.Zero) { try { drawCat(rig2.still(two), two, shadow, 0f) } catch (e: Exception) { android.util.Log.e("crema-cat", "second", e) } }
+                }
+                p.endRecording()
+                secondPic[0] = p
+            }
+            drawIntoCanvas { it.nativeCanvas.save(); it.nativeCanvas.translate(edge * k - m, -m); it.nativeCanvas.drawPicture(pic); it.nativeCanvas.restore() }
+        }
+        DockSecond.drawn = two?.optString("id").orEmpty()
         scale(k, k, pivot = Offset.Zero) {
             props[spark]?.let { l ->
                 val falls = Twinkle.falls(spark)
@@ -332,7 +402,8 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
             }
             drawProp(props[rig.p1], rig["p1x"], rig["p1y"], rig["p1r"], rig["p1s"], rig["p1f"], rig["p1o"])
             drawProp(props[rig.p2], rig["p2x"], rig["p2y"], rig["p2r"], rig["p2s"], rig["p2f"], rig["p2o"])
-            DockToys.drawn = drawShelf(shelf, room)
+            val rim = drawShelf(shelf, room, edge)
+            visit?.let { it.from = -room.toFloat(); it.to = rim - 7 * 2.2f / BAR_K - 4 / BAR_K } // Bar.qml: short of the furniture by its width and 4 px
         }
     }
 }
@@ -341,8 +412,9 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
 // of the cat, the first out nearest, each centred w * s from its edges, 3 px apart; its foot 1 px under the cat's feet
 // (unit 16). Only what fits in the room the dock leaves to its left; returns the ids drawn
 private const val BAR_K = 1.75f
-private fun DrawScope.drawShelf(l: List<JSONObject>, room: Int): List<String> {
-    var x = -3 / BAR_K
+// from: the left end of what lies before it (the second cat); returns the row's left end
+private fun DrawScope.drawShelf(l: List<JSONObject>, room: Int, from: Float): Float {
+    var x = from - 3 / BAR_K
     val drawn = ArrayList<String>()
     for (f in l) {
         val a = ToyArts[f.getString("id")] ?: continue
@@ -352,7 +424,8 @@ private fun DrawScope.drawShelf(l: List<JSONObject>, room: Int): List<String> {
         drawn += f.getString("id")
         x -= 2 * half + 3 / BAR_K
     }
-    return drawn
+    DockToys.drawn = drawn
+    return x + 3 / BAR_K
 }
 
 // CafeCat.qml's petting clock, for what counts as a pet (Club.pet): strokes that go on within 900 ms of each other (its
@@ -376,6 +449,19 @@ internal class PetClock {
 
 // the shelf pieces the dock cat drew last (DockToysTest reads it)
 internal object DockToys { @Volatile var drawn: List<String> = emptyList() }
+
+// the second cat's skin drawn last, "" for none (DockCatsTest reads it)
+internal object DockSecond { @Volatile var drawn = "" }
+
+// test hooks, as the laptop's CREMA_WALK: ms between walks (0: 20–40 min), and how many went and were sent home
+internal object CatWalks { @Volatile var every = 0L; @Volatile var count = 0; @Volatile var cut = 0 }
+
+// home's row above the dock as a top to walk along (WindowWalk.qml tops), in the cat's units from where it lies: a..b where
+// its box may stand, in from the row's rounded ends, and y the row's top from the dock's; all in window px, cat its box
+internal fun rowTop(row: androidx.compose.ui.geometry.Rect, dockTop: Float, cat: androidx.compose.ui.geometry.Rect, inset: Float): FloatArray {
+    val k = cat.width / 30f
+    return floatArrayOf((row.left + inset - cat.left) / k, (row.right - inset - cat.left) / k - 30, (row.top - dockTop) / k)
+}
 
 // how often the dock cat batted at a new notification (CatMomentsTest reads it)
 internal object CatBats { @Volatile var count = 0 }

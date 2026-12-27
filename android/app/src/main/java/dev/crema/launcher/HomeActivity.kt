@@ -951,10 +951,20 @@ fun Home(apps: LauncherApps) {
             val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
             val garland = rememberDockGarland() // a holiday's string behind it (Garland.kt)
             // the garland on a layer of its own behind the cat: its sway redraws its strip, not the cat
-            Box(Modifier.align(Alignment.End).padding(end = 12.dp).offset(y = 10.dp)) {
-                if (garland != null) Spacer(Modifier.matchParentSize().graphicsLayer { }.drawBehind { garland(this) })
-                Cat(width = 132.dp, skinId = skinId, shadow = p["shadow"], still = placeOpen, // in its place meanwhile
-                    room = ((wide - 40 - 132 - 12) / (132f / 30f)).toInt())
+            // a visitor comes along the dock to its left now and then (Visitor.kt); the cat walks along page 1's row above
+            // (rowTop), and anything that changes the page sends it home
+            val visit = remember { Visit() }
+            val catAt = remember { arrayOfNulls<androidx.compose.ui.geometry.Rect>(1) }
+            val inset = with(androidx.compose.ui.platform.LocalDensity.current) { radius.toPx() }
+            Box(Modifier.fillMaxWidth().offset(y = 10.dp)) {
+                Box(Modifier.align(Alignment.TopEnd).padding(end = 12.dp).onGloballyPositioned { catAt[0] = it.boundsInWindow() }) {
+                    if (garland != null) Spacer(Modifier.matchParentSize().graphicsLayer { }.drawBehind { garland(this) })
+                    Cat(width = 132.dp, skinId = skinId, shadow = p["shadow"], still = placeOpen, // in its place meanwhile
+                        room = ((wide - 40 - 132 - 12) / (132f / 30f)).toInt(), visit = visit,
+                        row = { val r = panelAt[1]; val d = panelAt[2]; val c = catAt[0]; if (shownPage == 0 && r != null && d != null && c != null) rowTop(r, d.top, c, inset) else null },
+                        away = { pager.isScrollInProgress || drawer.progress > 0f || drag.dragging || shownPage != 0 || covered() })
+                }
+                Visitor(visit, 132.dp, p["brass"], Modifier.align(Alignment.TopEnd).padding(end = 12.dp), enabled = !placeOpen)
             }
             // the dock: the phone's everyday five, on the look's glass
             Row(
