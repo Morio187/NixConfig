@@ -15,6 +15,13 @@ class CatContextTest {
         assertEquals(false, c.getBoolean("flat"))
     }
 
+    // CafeCat.qml: cold under 3 °C, hot over 28 °C, neither before the weather is fetched
+    @Test fun coldAndHotFollowTheTemperature() {
+        fun c(t: Double?) = JSONObject(catContext(0, 8, false, "clear", true, null, t)).let { it.getBoolean("cold") to it.getBoolean("hot") }
+        assertEquals(true to false, c(-4.0)); assertEquals(true to false, c(2.9)); assertEquals(false to false, c(3.0))
+        assertEquals(false to false, c(28.0)); assertEquals(false to true, c(31.5)); assertEquals(false to false, c(null))
+    }
+
     @Test fun noWeatherYetIsAClearDay() = assertEquals("clear", JSONObject(catContext(5, 12, false, null, true, null)).getString("weather"))
 
     @Test fun onlyANearlyFlatBatteryNotChargingIsFlat() {

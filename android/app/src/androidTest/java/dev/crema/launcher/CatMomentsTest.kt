@@ -45,6 +45,16 @@ class CatMomentsTest {
         assertTrue("a clear day: $dry", dry.none { it in rain || it in music })
     }
 
+    // the glance's temperature (Sky.temp): under 3 °C it shivers, over 28 °C it lies flat out, as CafeCat.qml's cold and hot
+    @Test fun coldAndHotBringTheirMoves() {
+        val cold = picks(catContext(0, 12, false, "clear", true, null, -2.0))
+        assertTrue("cold: $cold", "shivers" in cold && "flat out in the heat" !in cold)
+        val hot = picks(catContext(6, 12, false, "clear", true, null, 31.0))
+        assertTrue("hot: $hot", "flat out in the heat" in hot && "shivers" !in hot)
+        val mild = picks(catContext(6, 12, false, "clear", true, null, 18.0))
+        assertTrue("mild: $mild", "shivers" !in mild && "flat out in the heat" !in mild)
+    }
+
     // a new app's dot: it bats once; another notification of the same app (the same dot) and a new dot under Less
     // motion: not again
     @Test fun aNewDotMakesItBatOnce() {

@@ -226,7 +226,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
                 delay(12_000 + (Math.random() * 18_000).toLong())
                 if (rig.busy || petting) continue
                 val c = Calendar.getInstance()
-                val cx = catContext(c.get(Calendar.MONTH), c.get(Calendar.HOUR_OF_DAY), Media.now?.playing == true, Sky.kind, Sky.day, Power.read(ctx))
+                val cx = catContext(c.get(Calendar.MONTH), c.get(Calendar.HOUR_OF_DAY), Media.now?.playing == true, Sky.kind, Sky.day, Power.read(ctx), Sky.temp)
                 val pick = JSONObject(j.call("catPick", cx,
                     JSONArray(recent).toString(), lk.optJSONArray("moves")?.toString() ?: "[]", room, inPlace, JSONArray(shelf.mapNotNull { it.optString("m").ifEmpty { null } }).toString(), gifts))
                 recent.add(pick.getString("n")); if (recent.size > 15) recent.removeAt(0)
@@ -382,10 +382,10 @@ internal object CatBats { @Volatile var count = 0 }
 internal object CatSwats { @Volatile var count = 0 }
 
 // what the idle draw knows of the world (CafeCat.qml's ctx): music playing, the weather (a clear day until fetched, as the
-// laptop), day or night, and a battery nearly flat that is not charging. No temperature on the phone yet: cold and hot stay off
-internal fun catContext(month: Int, hour: Int, music: Boolean, weather: String?, day: Boolean, power: PowerNow?): String = JSONObject()
+// laptop), day or night, cold under 3 °C and hot over 28 °C (neither until fetched), and a battery nearly flat that is not charging
+internal fun catContext(month: Int, hour: Int, music: Boolean, weather: String?, day: Boolean, power: PowerNow?, temp: Double? = null): String = JSONObject()
     .put("month", month).put("hour", hour).put("music", music).put("weather", weather ?: "clear").put("day", day)
-    .put("cold", false).put("hot", false).put("flat", power != null && power.level < 0.1f && !power.charging).toString()
+    .put("cold", temp != null && temp < 3).put("hot", temp != null && temp > 28).put("flat", power != null && power.level < 0.1f && !power.charging).toString()
 
 private fun kotlinx.coroutines.CoroutineScope.launchPlay(rig: CatRig, j: CatJs, special: String, room: Int) = launch {
     val m = JSONObject(j.call("catSpecial", special, room))
