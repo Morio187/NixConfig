@@ -197,7 +197,7 @@ const gear = {
             + "M9.2 12.8L8.9 13.8L10 13.9L10.1 13ZM10.4 12.8L11.2 13.7L12.1 13.4L11 12.6Z" },
             { s: darker(c, 0.3), w: 0.35, d: "M3.6 11.3L3.4 12.6M6.1 11.8V13.3M8.4 11.6L8.6 12.9M9 13.4H10M11 13.3L11.8 13" },
             { s: darker(c, 0.3), w: 0.22, d: "M9 13.8V14.3M9.5 13.85V14.35M9.95 13.85V14.3M11.3 13.75L11.5 14.1M11.7 13.6L11.9 13.95M12.1 13.45L12.3 13.8" }] }),
-    glasses: () => ({ top: [{ s: "#3a271a", w: 0.45, d: ell(4.3, 6.6, 1.55, 1.45) + ell(8.1, 6.6, 1.55, 1.45) + "M5.85 6.5Q6.2 6.2 6.55 6.5" }, { f: "#30ffffff", d: ell(4.3, 6.6, 1.4, 1.3) + ell(8.1, 6.6, 1.4, 1.3) }] }),
+    glasses: () => ({ top: [{ s: "#3a271a", w: 0.45, d: ell(4.3, 6.6, 1.55, 1.45) + ell(8.1, 6.6, 1.55, 1.45) + "M5.85 6.5Q6.2 6.2 6.55 6.5M2.75 6.3L1.4 5.5M9.65 6.3L11 5.5" }, { f: "#30ffffff", d: ell(4.3, 6.6, 1.4, 1.3) + ell(8.1, 6.6, 1.4, 1.3) }] }),
     bowtie: c => ({ top: [{ f: c, d: "M3.8 10.8L6.2 11.9L3.8 13ZM8.6 10.8L6.2 11.9L8.6 13Z" }, { f: darker(c, 0.3), d: ell(6.2, 11.9, 0.6, 0.6) }] }),
     flowers: c => ({ top: [{ s: "#6a9a4a", w: 0.6, d: "M2.2 4.8Q6.5 1.6 10.8 4.8" }, { f: c, d: ell(2.8, 4.2, 0.85, 0.85) + ell(6.5, 2.9, 0.85, 0.85) + ell(10.2, 4.2, 0.85, 0.85) },
         { f: W, d: ell(4.6, 3.3, 0.8, 0.8) + ell(8.4, 3.3, 0.8, 0.8) }, { f: "#f2c14e", d: ell(2.8, 4.2, 0.3, 0.3) + ell(6.5, 2.9, 0.3, 0.3) + ell(10.2, 4.2, 0.3, 0.3) + ell(4.6, 3.3, 0.3, 0.3) + ell(8.4, 3.3, 0.3, 0.3) }] }),
@@ -209,7 +209,7 @@ const gear = {
     headphones: c => ({ top: [{ s: "#2a2420", w: 0.9, d: "M1.8 6.4C1.6 0.4 11.4 0.4 11.2 6.4" }, { f: c, d: ell(1.8, 7.2, 1.1, 1.7) + ell(11.2, 7.2, 1.1, 1.7) }] }),
     bandana: c => ({ top: [{ f: c, d: "M2.4 10.6Q6.4 12 10.4 10.6L6.6 14.2Z" }, { f: W, d: ell(5, 11.8, 0.3, 0.3) + ell(7.6, 11.7, 0.3, 0.3) + ell(6.4, 13, 0.3, 0.3) }] }),
     bell: c => ({ top: [{ s: c, w: 0.8, d: "M2.4 10.8Q6.4 12.6 10.4 10.8" }, { f: "#e8b830", s: "#a07818", w: 0.25, d: ell(6.4, 12.4, 0.85, 0.85) }] }),
-    shades: () => ({ top: [{ f: "#16110d", d: "M2.4 5.6H10.6V6.2L10 7.8H7.6L7 6.4H6L5.4 7.8H3L2.4 6.2Z" }, { s: "#88ffffff", w: 0.3, d: "M3.4 6.2L4 7.2M7.8 6.2L8.4 7.2" }] }),
+    shades: () => ({ top: [{ f: "#16110d", d: "M2.4 5.6H10.6V6.2L10 7.8H7.6L7 6.4H6L5.4 7.8H3L2.4 6.2Z" }, { s: "#16110d", w: 0.4, d: "M2.6 5.8L1.3 5.1M10.4 5.8L11.7 5.1" }, { s: "#88ffffff", w: 0.3, d: "M3.4 6.2L4 7.2M7.8 6.2L8.4 7.2" }] }),
     toque: () => ({ top: [{ f: "#fbf8f2", s: "#d8d0c4", w: 0.3, d: "M3.6 3.8V1.6C2.2 1.4 2.2 -0.6 3.8 -0.6C4.2 -2 8.8 -2 9.2 -0.6C10.8 -0.6 10.8 1.4 9.4 1.6V3.8Z" }, { s: "#d8d0c4", w: 0.3, d: "M3.6 2.4H9.4" }] }),
     crown: () => ({ top: [{ f: "#e8b830", s: "#a07818", w: 0.25, d: "M3.6 3.8L3.2 0.6L5 2L6.6 -0.4L8.2 2L10 0.6L9.6 3.8Z" }, { f: "#d64541", d: ell(6.6, 2.6, 0.45, 0.45) }] }),
     santa: () => ({ top: [{ f: "#c0392b", d: "M2 4.6Q3.6 -1.2 9 0.2Q11.6 1 12 3.6Q10 2 8.6 2.6Q11 3.4 11 4.6Z" }, { f: W, d: "M1.6 4H11.4V5.4H1.6Z" + ell(12, 3.8, 0.9, 0.9) }] }),
@@ -475,7 +475,7 @@ const sp = {
         head: [{ f: W, d: MUZZLE + ell(4.2, 4.6, 0.9, 0.55) + ell(8.6, 4.6, 0.9, 0.55) }, { s: darker(f, 0.25), w: 0.7, d: "M3.8 7.6L3.4 10.4M8.6 7.6L9 10" }], moves: ["rears up"] }),
     raccoon: (f, m) => ({ fur: f, inner: W, ear: "round", earC: f, earIn: W, stripes: false, legs: [m, m], paw: m, tail: { w: 3.6, ring: m },
         head: [{ f: W, d: MUZZLE }, { f: m, d: "M1.6 7.6C2 5.4 5 5.6 6.5 6.6C8 5.6 11 5.4 11.4 7.6C11 8.4 8 8.2 6.5 7.6C5 8.2 2 8.4 1.6 7.6Z" }], eye: W, moves: ["washes a snack"] }),
-    lynx: (f, s) => merge({ fur: f, plan: "lynx", ear: "tuft", rim: lighter(f, 0.35), tail: { k: "bob", tip: "#2a2018" }, head: [{ f: lighter(f, 0.55), d: LYNX_RUFF + mx(LYNX_RUFF) }, { s: darker(f, 0.45), w: 0.45, d: LYNX_STREAK + mx(LYNX_STREAK) }], moves: ["ear tufts twitch", "mouse dive"] }, pat.spots(s)),
+    lynx: (f, s) => merge({ fur: f, plan: "lynx", ear: "tuft", rim: lighter(f, 0.35), tail: { k: "bob", tip: "#5e4e40" }, head: [{ f: lighter(f, 0.55), d: LYNX_RUFF + mx(LYNX_RUFF) }, { s: darker(f, 0.45), w: 0.45, d: LYNX_STREAK + mx(LYNX_STREAK) }], moves: ["ear tufts twitch", "mouse dive"] }, pat.spots(s)),
     // its flank stripes laid over the haunch, not under it (sitting, the near thigh would cover the back's hind half and
     // crowd them all forward of it), so the thigh's own upper bands go
     tiger: (f, s) => { const p = pat.tiger(s); return merge({ fur: f, inner: W, ear: "round", earIn: W, plan: "tiger", moves: ["roar"] },
@@ -690,10 +690,11 @@ const mythic = [
             { f: "#e8b830", s: "#a07818", w: 0.25, d: ell(6.4, 12.4, 0.85, 0.85) }, { s: "#a07818", w: 0.25, d: "M5.7 12.5H7.1" }],
         fx: { spark: "foxfire" }, moves: ["foxfire", "nine-tail fan"] }],
     ["Ghost", merge(ghostly, { fur: "#eef0f4", shade: "#c8ccd8", inner: "#ffffff", eye: "#2a2a44", iris: "#2a2a44", nose: "#b8bccc", fx: { alpha: 0.82, float: true, glow: "#c8d8ff" }, moves: ["boo", "fades through the bar", "floats off"] })],
-    // a robot: plated, no whiskers; seams and rivets on its head and body, round joints at the knees and elbows, a segmented tail
-    ["Robot", { fur: "#a8b0b8", shade: "#78808a", inner: "#d0d8e0", eye: "#40e0f0", nose: "#40e0f0", stripes: false, planOver: { head: { whiskers: 0 } }, tail: { ring: "#78808a" },
-        body: [{ s: "#78808a", w: 0.4, d: "M12 7V15M20 7.4V15" }, { f: "#5a626c", d: ell(13, 8.4, 0.35, 0.35) + ell(19, 8.6, 0.35, 0.35) + ell(13, 13.6, 0.35, 0.35) + ell(19, 13.6, 0.35, 0.35) }],
-        head: [{ s: "#6a727c", w: 0.4, d: "M1.6 6.6H4.2M8.8 6.6H11.4M6.5 2.6V4.4" }, { f: "#5a626c", d: ell(2.2, 8.4, 0.3, 0.3) + ell(10.8, 8.4, 0.3, 0.3) }],
+    // a robot: plated, no whiskers; two-tone plates with bold seams and rivets on its body, a jaw hinge and a crown seam on
+    // its head (off the eyes), round joints at the knees and elbows, a tail of separate links (light links, dark gaps)
+    ["Robot", { fur: "#a8b0b8", shade: "#78808a", inner: "#d0d8e0", eye: "#40e0f0", nose: "#40e0f0", stripes: false, planOver: { head: { whiskers: 0 } }, tail: { c: "#a8b0b8", ring: "#4a525c" },
+        body: [coat({ f: "#929aa4", s: "#4a525c", w: 0.5, d: "M1 0.8H7.2V9.2H1ZM13.8 0.8H19.2V9.2H13.8Z" }), coat({ f: "#bcc4cc", s: "#4a525c", w: 0.5, d: "M7.4 0.8H13.6V9.2H7.4Z" }), coat({ f: "#4a525c", d: ell(1.8, 1.6, 0.3, 0.3) + ell(1.8, 8.4, 0.3, 0.3) + ell(6.4, 1.6, 0.3, 0.3) + ell(6.4, 8.4, 0.3, 0.3) + ell(8.2, 1.6, 0.3, 0.3) + ell(8.2, 8.4, 0.3, 0.3) + ell(12.8, 1.6, 0.3, 0.3) + ell(12.8, 8.4, 0.3, 0.3) + ell(14.6, 1.6, 0.3, 0.3) + ell(14.6, 8.4, 0.3, 0.3) + ell(18.4, 1.6, 0.3, 0.3) + ell(18.4, 8.4, 0.3, 0.3) })],
+        head: [{ s: "#5a626c", w: 0.4, d: "M1.4 8.6Q2.2 10.8 4.4 11.8M11.6 8.6Q10.8 10.8 8.6 11.8M6.5 1.8V4" }, { f: "#4a525c", d: ell(1.5, 8.6, 0.4, 0.4) + ell(11.5, 8.6, 0.4, 0.4) }],
         leg: [{ f: "#5a626c", s: "#d0d8e0", w: 0.3, d: ell(0.2, 0, 1, 1) }],
         top: [{ s: "#5a626c", w: 0.5, d: "M6.5 3V0.2" }, { f: "#ff5a4a", d: ell(6.5, 0, 0.7, 0.7) }], moves: ["reboot", "scans"] }],
     ["Galaxy", { fur: "#2a2a5a", shade: "#1a1a3a", inner: "#5a4a9a", eye: "#f0e8ff", nose: "#c8b8ff", stripes: false,
@@ -760,10 +761,10 @@ Object.assign(gear, {
         { s: lighter(c, 0.22), w: 0.3, d: "M4.2 3.4Q3.8 1.6 4.4 0.4" }, { f: darker(c, 0.5), d: "M3.25 2.9Q6.5 3.4 9.75 2.9V3.9Q6.5 4.4 3.25 3.9Z" },
         { f: c, d: "M0 3.2Q1 4.4 6.5 4.4Q12 4.4 13 3.2Q13.4 4.8 11.4 5.3Q6.5 6.2 1.6 5.3Q-0.4 4.8 0 3.2Z" }, { f: darker(c, 0.3), d: "M1.6 5.3Q6.5 6.2 11.4 5.3Q10 6 6.5 6.1Q3 6 1.6 5.3Z" }] }),
     earmuffs: c => ({ top: [{ s: "#5a4a3a", w: 0.6, d: "M2 4.6C2 -0.2 11 -0.2 11 4.6" }, { f: c, d: ell(2, 5, 1.5, 1.5) + ell(11, 5, 1.5, 1.5) }] }),
-    // a bib over the chest, over the near shoulder (over), its strap round the neck under the jaw, and the waist ties
-    // round the body behind the front legs, knotted in a bow on the back
-    apron: c => ({ body: [{ f: c, over: true, d: "M5.7 13.7Q6.3 11.3 7.3 11.1Q8.5 10.8 9.3 10.3L10.1 15.8H5.5Z" },
-        { s: darker(c, 0.3), w: 0.35, over: true, d: "M12.1 9.2L12.35 15.6M6.2 13.6H9.1" }, { f: darker(c, 0.3), d: "M12.1 7.5L11.1 6.9V8.1ZM12.1 7.5L13.1 6.9V8.1Z" }],
+    // a bib laid on the chest over the tops of the front legs (on the trunk, so it goes with it however it stands, sits or lies, on any build), a pocket
+    // across it, its strap round the neck under the jaw, and the waist tie back along the flank to a bow with a hanging end
+    apron: c => ({ body: [{ f: c, uv: true, d: "M0 1.6Q2.8 1.4 4.2 3Q5.4 6.4 5 10.5L0 10.5Z" }, { s: darker(c, 0.3), w: 0.25, uv: true, d: "M0.8 7.4H3.9" },
+            coat({ s: darker(c, 0.3), w: 0.35, d: "M4.6 5.6Q7.6 5.2 10.2 5.6" }), coat({ f: darker(c, 0.3), d: "M10.4 5.6L9.6 5V6.2ZM10.4 5.6L11.2 5V6.2ZM10.3 5.7L10.6 7.4L10.9 7.3L10.6 5.7Z" })],
         top: [{ s: darker(c, 0.3), w: 0.45, d: "M2.6 10.6Q6.5 12.7 10.4 10.6" }] }),
     headband: c => ({ top: [{ f: c, d: "M1.6 4.2Q6.5 2.6 11.4 4.2V5.2Q6.5 3.6 1.6 5.2Z" }] }),
     // the streak tin's: metal c, stone g
@@ -991,13 +992,15 @@ const statues = [["fox", sp.fox("#d0702a", W, "#2a2018")], ["lynx", sp.lynx("#c8
 statues.forEach(([n, s]) => add("epic", "Bronze " + n, recolour(s, "#b8763a"), 10, ["statue", "bronze"]));
 statues.forEach(([n, s]) => add("epic", "Crystal " + n, merge(recolour(s, "#9ad0f0"), { fx: { alpha: 0.85, glow: "#bfefff" }, moves: ["shines"] }), 10, ["statue", "crystal"]));
 const SIGIL = "M6.5 2.6L7.1 3.6L6.5 4.6L5.9 3.6Z";
-// a fire creature's flames: tongues licking up off its back, laid back toward the rump (uv), hot cores inside them, a
-// flame on its crown between the ears (head pixels) and a brush of a tail tipped in the hot colour
-const tongues = (k, o) => Array.from({ length: 7 }, (_, i) => { const u = 1.2 + i * 2.6 + o, w = 2.9 * k, h = (2.4 + 0.9 * Math.abs(Math.sin(i * 1.9 + 0.6))) * k;
-    return `M${r2(u)} 0.6Q${r2(u + w * 0.2)} ${r2(-h * 0.55)} ${r2(u + w * 0.9)} ${r2(-h)}Q${r2(u + w * 0.7)} ${r2(-h * 0.35)} ${r2(u + w)} 0.6Z`; }).join("");
+// a fire creature's flames: a few tongues of different sizes licking up off its back, laid back toward the rump (uv), hot
+// cores inside them, a flame on its crown between the ears (head pixels) and a brush of a tail tipped in the flame's colour
+// four flames of different sizes, each leaning its own way back, with gaps between: [start, width, height, lean]
+const FLAMES = [[0.6, 3.6, 3.4, 1], [5, 2, 1.8, 0.3], [9.2, 4.4, 4.4, 1.8], [15.6, 2.4, 2.4, 0.6]];
+const tongues = (k, o) => FLAMES.map(([u0, w0, h0, l]) => { const w = w0 * k, h = h0 * k, u = u0 + w0 * (1 - k) * 0.3 + o;
+    return `M${r2(u)} 0.6Q${r2(u + w * 0.2)} ${r2(-h * 0.55)} ${r2(u + w * 0.9 + l * k)} ${r2(-h)}Q${r2(u + w * 0.7)} ${r2(-h * 0.35)} ${r2(u + w)} 0.6Z`; }).join("");
 const CROWN_FLAME = "M6.5 3.9Q4.3 3.1 5 0.8Q5.5 -0.6 6.9 -2.6Q6.7 -0.9 7.9 0.2Q8.9 1.4 8.2 2.9Q7.6 3.9 6.5 3.9Z", CROWN_CORE = "M6.6 3.5Q5.3 2.9 5.9 1.4Q6.2 0.6 6.9 -0.5Q7 0.8 7.6 1.6Q7.9 2.9 6.6 3.5Z";
-const fire = (c, hot) => ({ body: [coat({ f: c, under: false, d: tongues(1, 0) }), coat({ f: hot, under: false, d: tongues(0.5, 0.7) })], top: [{ f: c, d: CROWN_FLAME }, { f: hot, d: CROWN_CORE }],
-    tail: { tip: hot }, planOver: { tail: { fluff: 0.8 } } });
+const fire = (c, hot) => ({ body: [coat({ f: c, under: false, d: tongues(1, 0) }), coat({ f: hot, under: false, d: tongues(0.5, 0.3) })], top: [{ f: c, d: CROWN_FLAME }, { f: hot, d: CROWN_CORE }],
+    tail: { tip: c }, planOver: { tail: { fluff: 0.8 } } });
 [["Ember spirit", "#e0502a", "ember", "#ff9a40", ["breathes fire"]], ["Tide spirit", "#3a8ab0", "bubble", "#80d0f0", ["blows bubbles"]], ["Gale spirit", "#d8e4ec", "leaf", "#e8f4ff", ["floats off"]],
  ["Thunder spirit", "#4a5068", "bolt", "#f2d040", ["calls lightning"]], ["Frost spirit", "#e0f0fa", "snow", "#d0e8ff", ["snow flurry"]], ["Bloom spirit", "#f0b0c8", "petal", "#ffd0e0", ["petal shower"]],
  ["Sun spirit", "#f2c040", "sparkle", "#ffe080", ["shines"]], ["Moon spirit", "#c8ccdc", "star", "#e8ecff", ["wish star"]], ["Star spirit", "#2a2a5a", "star", "#a0b8ff", ["wish star", "floats off"]]
@@ -1151,6 +1154,17 @@ const cap1 = s => s[0].toUpperCase() + s.slice(1);
 const coatStyles = [["", f => ({ fur: f })], [" tabby", (f, a) => merge({ fur: f }, pat.tabby(lum(f) < 0.25 ? lighter(f, 0.3) : darker(f, 0.35)))], [" with socks", f => merge({ fur: f }, pat.socks())],
     [" tuxedo", f => merge({ fur: f }, pat.tuxedo())], [" spotted", (f, a) => merge({ fur: f }, pat.spots(a))]];
 const rarePats = [f => pat.tabby(darker(f, 0.35)), () => pat.tuxedo(), () => pat.socks(), (f, a) => pat.spots(a), (f, a) => pat.tortie(a)];
+// an animal dressed up (the holidays' epics): Santa's whole suit, red with white fur trim at the collar and hem and a
+// black belt with a gold buckle; a bat's costume, black wings (whatever the palette) on a strap round the chest and a
+// headband of pointed bat ears, so the animal under it stays itself
+const BATC = "#2a2228", BAT_RIM = lighter(BATC, 0.35);
+const suits = {
+    santa: () => ({ stripes: false, body: [coat({ f: "#c0392b", d: "M-0.4 -0.2Q7 -0.6 14.4 -0.3Q15 5 14.7 10.3H-0.4Z" }), coat({ f: W, d: "M13.4 -0.3Q14.4 -0.4 15.8 -0.3Q16.4 5 16.1 10.3H13.8Q14.2 5 13.4 -0.3Z" }),
+            coat({ f: "#1c1410", d: "M7.2 -0.3H8.8V10.3H7.2Z" }), coat({ f: "#e8b830", d: "M6.9 5.4H9.1V7.8H6.9Z" }), coat({ f: "#1c1410", d: "M7.5 6H8.5V7.2H7.5Z" })],
+        top: [{ f: W, d: "M2 10.6Q6.5 13.6 11 10.6Q11.6 11.8 11.1 12.8Q6.5 15.4 1.9 12.8Q1.4 11.8 2 10.6Z" }, { s: "#d8ccbc", w: 0.25, d: "M2.6 12Q6.5 14.2 10.4 12" }] }),
+    batwings: () => ({ back: batWing(BATC, BAT_RIM), top: [{ s: BATC, w: 0.7, d: "M2.4 10.8Q6.4 12.8 10.4 10.8" }, { s: BATC, w: 0.6, d: "M2.2 4Q6.5 1.4 10.8 4" },
+        { f: BATC, s: BAT_RIM, w: 0.2, d: "M4 2.8L3.4 -0.8L5.8 2Z" + "M9 2.8L9.6 -0.8L7.2 2Z" }] })
+};
 H.forEach((h, hi) => {
     const gearOf = (g, c) => gear[g](c, lighter(c, 0.5));
     block(h.id, [h.id, "coat"]);
@@ -1163,7 +1177,7 @@ H.forEach((h, hi) => {
     block(h.id, [h.id, "menagerie"]);
     for (let j = 0; j < 12; j++) {
         const [n, mk] = roster[(hi * 5 + j) % roster.length], [g, r] = h.roles[j % 5], a = h.pal[j % 9][2];
-        add("epic", cap1(r) + " " + n, merge(mk(), merge(gearOf(g, a), { fx: { spark: h.spark }, moves: [h.move] })));
+        add("epic", cap1(r) + " " + n, merge(mk(), merge(merge(gearOf(g, a), suits[g] ? suits[g]() : {}), { fx: { spark: h.spark }, moves: [h.move] })));
     }
     block(h.id, [h.id, "legend"]);
     h.legends.forEach(([n, s]) => add("legendary", n, s));
@@ -1303,13 +1317,11 @@ const roster30 = roster.concat([["seal", () => sp.seal("#8a8a90", "#6a6a72")], [
 const jobs = [["barista", [["apron", "#3a7a5a"]]], ["chef", [["toque", "#f6efe4"]]], ["captain", [["cap", "#2e4a7a"], ["scarf", "#f6efe4"]]], ["dandy", [["tophat", "#2a2420"], ["monocle", "#d8a030"]]],
     ["bard", [["beret", "#8a4a8a"], ["scarf", "#d8a030"]]], ["ranger", [["leafcrown", "#6a9a4a"], ["scarf", "#7a5a3a"]]], ["cowpoke", [["cowboy", "#8a5a2a"], ["bandana", "#c0392b"]]],
     ["rocker", [["headphones", "#c0392b"], ["shades", "#2a2420"]]], ["monarch", [["crown", "#d8a030"], ["cape", "#8a2a3a"]]], ["sage", [["glasses", "#2a2420"], ["bowtie", "#3a5a8a"]]]];
-// an apron on a seal's or a squirrel's own trunk (CatMoves.js shapes): its bib and ties would not lie on it, so a bib laid on
-// its chest (inside its outline) under the neck strap; a capybara's big head hides its chest, so in place of an apron it
+// an apron: a capybara's big head hides its chest, so in place of an apron it
 // wears a small neckerchief knotted round its throat, its point down over the upper chest, hung from the head as the
 // seal's strap is, so it goes with the neck however it stands, sits or lies
 const shapeOf = o => plans[o.plan] && plans[o.plan].body && plans[o.plan].body.shape;
-const apronOn = (o, c) => /^(torpedo|hunch)$/.test(shapeOf(o)) ? { body: [coat({ f: c, d: "M0 3Q3.6 3.2 5.2 5.8Q6 8.8 5 10.5L0 10.5Z" })], top: gearOn("apron", c).top }
-    : shapeOf(o) === "barrel" ? { top: [{ f: c, s: darker(c, 0.35), w: 0.25, d: "M4.4 11.2Q7.8 12.6 11.2 10.8L8.2 14.2Z" }, { s: darker(c, 0.3), w: 0.45, d: "M4.4 11.2Q7.8 12.6 11.2 10.8" }] }
+const apronOn = (o, c) => shapeOf(o) === "barrel" ? { top: [{ f: c, s: darker(c, 0.35), w: 0.25, d: "M4.4 11.2Q7.8 12.6 11.2 10.8L8.2 14.2Z" }, { s: darker(c, 0.3), w: 0.45, d: "M4.4 11.2Q7.8 12.6 11.2 10.8" }] }
     : gearOn("apron", c);
 fill("epic", 280, weave(...jobs.map(([j, gs]) => roster30.map(([n, mk]) => [cap1(j) + " " + n, gs.reduce((o, [g, c]) => merge(o, g === "apron" ? apronOn(o, c) : gearOn(g, c)), mk()), [j]]))));
 
@@ -2301,16 +2313,17 @@ const costumes = {
             { f: "#f6f2ea", s: "#c8c0b4", w: 0.2, d: ell(1.4, 11.6, 2.4, 1.6) + ell(-0.8, 9.4, 1.5, 1.3) + "M-2 8.6L-2.1 6.8L-1 8ZM-0.4 8L0.4 6.8L0.4 8.6Z" + "M3.4 12.4Q5.2 12.6 5.4 10.8" }, { f: "#3a8a7a", d: ell(-1.4, 9.2, 0.22, 0.22) + ell(-0.4, 9.2, 0.22, 0.22) }],
         fx: { spark: "petal" } }),
     // a crewmate: a round red suit on stub legs, a wide pale-blue visor across the eyes, a pack on the back
-    "a-mug-us": () => ({ fur: "#c0392b", stripes: false, plan: "hamster", planOver: { size: 0.85, body: { depth: 0.95, shape: "" }, legs: { len: 0.85, thick: 0.95, paw: 0.75 }, ear: { scale: 0.3 }, head: { k: 0.95, whiskers: 0, drop: 0.4, pouch: 0, eyeK: 0.85, whiskerLen: 1 } }, tail: { k: "stub", c: "#c0392b", w: 1 },
-        body: [{ f: "#c0392b", uv: true, d: "M-0.5 -0.3Q10 -0.8 20.5 -0.3V10.6H-0.5Z" }, { s: "#8a2620", w: 0.35, uv: true, d: "M0.6 8.4Q10 9.6 20 8.4" },
-            { f: "#a02c22", s: "#701c16", w: 0.3, d: "M15.4 5Q15.4 4.2 16.2 4.2H19Q19.8 4.2 19.8 5V9H15.4Z" }],
-        top: [{ f: "#c0392b", d: "M0.8 9Q0.2 2.6 6.5 1.6Q12.8 2.6 12.2 9Z" }, { f: "#a8d8e8", s: "#2a2420", w: 0.4, d: "M1.4 6.4Q1.4 4.6 3.6 4.6H9.4Q11.6 4.6 11.6 6.4Q11.6 8.4 9.4 8.4H3.6Q1.4 8.4 1.4 6.4Z" },
-            { f: W, o: 0.8, d: "M3.4 5.4H7.4Q7.6 5.9 7.2 6H3.4Q3 5.8 3.4 5.4Z" }],
+    "a-mug-us": () => ({ fur: "#c0392b", shade: "#8a2620", inner: "#a02c22", paw: "#a02c22", stripes: false, ear: "none", tail: { k: "none" }, plan: "hamster", planOver: { size: 0.95, body: { shape: "bean" }, legs: { len: 0.5, thick: 2, paw: 1.3 }, head: { k: 0.95, pouch: 0, whiskers: 0 } },
+        top: [{ f: "#a02c22", s: "#701c16", w: 0.3, d: "M11.4 4.4Q11.4 3.4 12.4 3.4H14Q15 3.4 15 4.4V11.6Q15 12.6 14 12.6H12.4Q11.4 12.6 11.4 11.6Z" },
+            { f: "#c0392b", s: "#8a2620", w: 0.3, d: "M0.4 12.4Q0 1.4 6.4 1.2Q12.8 1.4 12.4 12.4Q12.4 14.8 10.2 14.8H2.6Q0.4 14.8 0.4 12.4Z" }, { f: "#a02c22", d: "M9.6 3Q12.4 4.6 12.2 12.4Q12.2 14.4 10.4 14.6Q11.4 9 9.6 3Z" },
+            { f: "#a8d8e8", s: "#2a2420", w: 0.45, d: "M-0.4 6.6Q-0.4 4.4 2.2 4.4H7Q9 4.4 9 6.6Q9 8.8 7 8.8H2.2Q-0.4 8.8 -0.4 6.6Z" },
+            { f: "#6a9aac", d: "M0.2 7.6Q1 8.4 2.4 8.4H6.8Q8.2 8.4 8.6 7.2Q8.4 8.8 6.8 8.8H2.2Q0.4 8.8 0.2 7.6Z" }, { f: W, o: 0.85, d: "M1.4 5.4H5.4Q5.6 5.9 5.2 6H1.4Q1 5.8 1.4 5.4Z" }],
         fx: { spark: "mug" } }),
     // round and yellow; a trail of dots before it, and a wavy-hemmed ghost after it
-    "pac-mew": () => ({ fur: "#f0d030", stripes: false, plan: "hamster", planOver: { size: 0.8, body: { depth: 0.95, shape: "" }, legs: { len: 0.85, thick: 0.9, paw: 0.75 }, ear: { scale: 0.4 }, head: { k: 0.95, drop: 0.4, pouch: 0, eyeK: 0.85, whiskerLen: 1 } },
-        back: [{ f: "#e84040", d: "M30 10V5.6Q30 1.8 33.6 1.8Q37.2 1.8 37.2 5.6V10L36 9L34.8 10L33.6 9L32.4 10L31.2 9Z" }],
-        top: [{ f: "#f8e0a0", d: ell(-1.4, 10.4, 0.6, 0.6) + ell(-4, 10.4, 0.6, 0.6) + ell(-6.6, 10.4, 0.6, 0.6) }, { f: "#f8e0a0", d: ell(-9.6, 10.4, 1.2, 1.2) }],
+    "pac-mew": () => ({ fur: "#f0d030", shade: "#d8b018", stripes: false, ear: "none", tail: { k: "none" }, plan: "hamster", planOver: { size: 0.9, body: { shape: "ball" }, head: { k: 1, pouch: 0, whiskers: 0 } },
+        back: [{ f: "#e84040", d: "M30 10V5.6Q30 1.8 33.6 1.8Q37.2 1.8 37.2 5.6V10L36 9L34.8 10L33.6 9L32.4 10L31.2 9Z" }, { f: W, d: ell(32.4, 5.2, 0.9, 1) + ell(35, 5.2, 0.9, 1) }, { f: "#2a4ab0", d: ell(32.1, 5.5, 0.45, 0.5) + ell(34.7, 5.5, 0.45, 0.5) }],
+        top: [{ f: "#f0d030", s: "#c8a010", w: 0.3, d: ell(6.6, 7.2, 6.4, 6.4) }, { f: "#2a2420", d: "M7.2 7.4L0.3 3.2Q-0.4 7.4 0.3 11.6Z" }, { f: "#2a2420", d: ell(6.4, 3.4, 0.85, 0.85) },
+            { f: "#f8e0a0", d: ell(-1.4, 10.4, 0.6, 0.6) + ell(-4, 10.4, 0.6, 0.6) + ell(-6.6, 10.4, 0.6, 0.6) }, { f: "#f8e0a0", d: ell(-9.6, 10.4, 1.2, 1.2) }],
         fx: { spark: "bean" } }),
     // a white cup for a head with a striped straw in it, red shorts, white gloves
     "mughead": () => ({ fur: "#f0e8e0", stripes: false,

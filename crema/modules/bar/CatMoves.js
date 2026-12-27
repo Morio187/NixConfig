@@ -1111,6 +1111,18 @@ const shapes = {
         upT: [[11.6, 6], [13.8, 4.8], [17.2, 4.6], [20.8, 5.6], [24.2, 7.2], [27.2, 8.4]], upB: [[11.4, 12.2], [13.8, 13], [17.2, 13], [20.8, 12], [24.2, 10.6], [27.2, 9.8]],
         sitT: [[11.9, 6.8], [14.2, 5.8], [17.6, 5.9], [21.1, 7.2], [24.4, 9], [27.3, 10.4]], sitB: [[11.3, 13], [13.6, 14], [17, 14.2], [20.6, 13.5], [24.1, 12.4], [27.2, 11.8]],
         head: [[2.7, 5.1], [2.7, 2.2], [2.9, 2.6]], legs: 0 },
+    // a ball (an arcade chomper's): one small round trunk wholly behind its head, the head the ball itself; no legs, it
+    // rests on the floor lying, standing and sitting alike and glides along
+    ball: { lieT: [[7.4, 11], [8.2, 8.4], [10, 7.2], [12, 7.2], [13.8, 8.4], [14.6, 11]], lieB: [[7.4, 11.4], [8, 13.8], [9.6, 15], [12.4, 15], [14, 13.8], [14.6, 11.4]],
+        upT: [[7.4, 11], [8.2, 8.4], [10, 7.2], [12, 7.2], [13.8, 8.4], [14.6, 11]], upB: [[7.4, 11.4], [8, 13.8], [9.6, 15], [12.4, 15], [14, 13.8], [14.6, 11.4]],
+        sitT: [[7.4, 11], [8.2, 8.4], [10, 7.2], [12, 7.2], [13.8, 8.4], [14.6, 11]], sitB: [[7.4, 11.4], [8, 13.8], [9.6, 15], [12.4, 15], [14, 13.8], [14.6, 11.4]],
+        head: [[3, 2.2], [3, 2.2], [3, 2.2]], legs: 0, shadow: [10.2, 7] },
+    // a bean (a crewmate's): one upright rounded trunk under a domed head, the two together one bean; it stands on two
+    // stubby legs under its middle (legs 2), and lying or sitting it sinks down onto them
+    bean: { lieT: [[15, 11.8], [16, 8.8], [18.6, 7.4], [22.4, 7.4], [25, 8.8], [26, 11.8]], lieB: [[15, 12.4], [15.4, 15.2], [17.4, 15.95], [23.6, 15.95], [25.6, 15.2], [26, 12.4]],
+        upT: [[15, 8.6], [16, 5.6], [18.6, 4.2], [22.4, 4.2], [25, 5.6], [26, 8.6]], upB: [[15, 9.2], [15.4, 12], [17.4, 13.6], [23.6, 13.6], [25.6, 12], [26, 9.2]],
+        sitT: [[15, 10.2], [16, 7.2], [18.6, 5.8], [22.4, 5.8], [25, 7.2], [26, 10.2]], sitB: [[15, 10.8], [15.4, 13.6], [17.4, 15.2], [23.6, 15.2], [25.6, 13.6], [26, 10.8]],
+        head: [[14.4, 1.7], [14.4, -0.8], [14.4, 0.8]], hip: [20.6, 11.6], shins: true, legs: 2, shadow: [20.4, 6.4] },
     // a wyrm: a long low serpent's body, humped up off the floor between its short legs (shins) and drawn in to the
     // rump, as thick there as its tail's root (CafeCat hides the join), its head carried forward on a neck that runs on
     // into the back in one line. Lying, stretched out flat along the floor, its legs tucked under it (tuck); sitting,
@@ -1820,6 +1832,11 @@ function skullAt(H, k) {
     const b = S.lie.match(/-?\d*\.?\d+/g);
     let i = 0;
     return S.d.replace(/-?\d*\.?\d+/g, a => n2(+a + (b[i++] - a) * k));
+}
+// the soft shadow on the floor under it: a short build's (shapes shadow) only under it, not a cat's length
+function shadowD(P, sit, floor) {
+    const S = shapes[P.body.shape];
+    return S && S.shadow ? ell(S.shadow[0], floor, S.shadow[1], 0.7) : ell(16 - 1.5 * sit, floor, 12 - 4 * sit, 0.7);
 }
 const faceRimOf = H => skulls[H.skull] ? skulls[H.skull].rim : faceRim;
 // what is worn over the eyes (glasses) moved with a plan's eyes (head.eyeX, eyeY, eyeGap); a collar under them stays

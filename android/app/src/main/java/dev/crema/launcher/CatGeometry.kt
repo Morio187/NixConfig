@@ -152,7 +152,7 @@ object CatGeometry {
     private class Shape(val lieT: List<DoubleArray>, val lieB: List<DoubleArray>, val upT: List<DoubleArray>, val upB: List<DoubleArray>,
                         val sitT: List<DoubleArray>, val sitB: List<DoubleArray>, val head: List<DoubleArray>, val chest: DoubleArray? = null, val shins: Boolean = false,
                         val shoulder: DoubleArray? = null, val hip: DoubleArray? = null, val hoofed: Boolean = false, val crest: Double = 0.0, val elbow: DoubleArray? = null,
-                        val tuck: Boolean = false, val wave: Double = 0.0, val fore: Double = 0.0, val legs: Int = 4)
+                        val tuck: Boolean = false, val wave: Double = 0.0, val fore: Double = 0.0, val legs: Int = 4, val shadow: DoubleArray? = null)
     private val catShape = Shape(lieT, lieB, upT, upB, sitT, sitB, emptyList())
     private val shapes = mapOf(
         // a capybara: a deep barrel, the back level and the belly straight; its short legs show below it
@@ -198,6 +198,16 @@ object CatGeometry {
             pts(11.6, 6.0, 13.8, 4.8, 17.2, 4.6, 20.8, 5.6, 24.2, 7.2, 27.2, 8.4), pts(11.4, 12.2, 13.8, 13.0, 17.2, 13.0, 20.8, 12.0, 24.2, 10.6, 27.2, 9.8),
             pts(11.9, 6.8, 14.2, 5.8, 17.6, 5.9, 21.1, 7.2, 24.4, 9.0, 27.3, 10.4), pts(11.3, 13.0, 13.6, 14.0, 17.0, 14.2, 20.6, 13.5, 24.1, 12.4, 27.2, 11.8),
             pts(2.7, 5.1, 2.7, 2.2, 2.9, 2.6), null, legs = 0),
+        // a ball (an arcade chomper's): one small round trunk wholly behind its head, the head the ball itself; no legs
+        "ball" to Shape(pts(7.4, 11.0, 8.2, 8.4, 10.0, 7.2, 12.0, 7.2, 13.8, 8.4, 14.6, 11.0), pts(7.4, 11.4, 8.0, 13.8, 9.6, 15.0, 12.4, 15.0, 14.0, 13.8, 14.6, 11.4),
+            pts(7.4, 11.0, 8.2, 8.4, 10.0, 7.2, 12.0, 7.2, 13.8, 8.4, 14.6, 11.0), pts(7.4, 11.4, 8.0, 13.8, 9.6, 15.0, 12.4, 15.0, 14.0, 13.8, 14.6, 11.4),
+            pts(7.4, 11.0, 8.2, 8.4, 10.0, 7.2, 12.0, 7.2, 13.8, 8.4, 14.6, 11.0), pts(7.4, 11.4, 8.0, 13.8, 9.6, 15.0, 12.4, 15.0, 14.0, 13.8, 14.6, 11.4),
+            pts(3.0, 2.2, 3.0, 2.2, 3.0, 2.2), null, legs = 0, shadow = pt(10.2, 7.0)),
+        // a bean (a crewmate's): one upright rounded trunk under a domed head; two stubby legs under its middle
+        "bean" to Shape(pts(15.0, 11.8, 16.0, 8.8, 18.6, 7.4, 22.4, 7.4, 25.0, 8.8, 26.0, 11.8), pts(15.0, 12.4, 15.4, 15.2, 17.4, 15.95, 23.6, 15.95, 25.6, 15.2, 26.0, 12.4),
+            pts(15.0, 8.6, 16.0, 5.6, 18.6, 4.2, 22.4, 4.2, 25.0, 5.6, 26.0, 8.6), pts(15.0, 9.2, 15.4, 12.0, 17.4, 13.6, 23.6, 13.6, 25.6, 12.0, 26.0, 9.2),
+            pts(15.0, 10.2, 16.0, 7.2, 18.6, 5.8, 22.4, 5.8, 25.0, 7.2, 26.0, 10.2), pts(15.0, 10.8, 15.4, 13.6, 17.4, 15.2, 23.6, 15.2, 25.6, 13.6, 26.0, 10.8),
+            pts(14.4, 1.7, 14.4, -0.8, 14.4, 0.8), null, shins = true, hip = pt(20.6, 11.6), legs = 2, shadow = pt(20.4, 6.4)),
         // a wyrm: a long low serpent's body humped up between its short legs, drawn in to the rump as thick as its tail's root;
         // lying, stretched out flat with its legs tucked under it; sitting, its front half reared up; walking, its hump runs back along it
         "serpent" to Shape(pts(8.0, 11.6, 11.0, 11.8, 14.4, 11.6, 18.6, 11.4, 22.8, 12.0, 26.4, 12.4), pts(7.8, 15.2, 10.0, 15.9, 14.4, 15.95, 18.6, 15.95, 22.8, 15.95, 26.4, 15.95),
@@ -205,6 +215,8 @@ object CatGeometry {
             pts(12.6, 3.4, 14.0, 6.8, 15.8, 10.2, 18.8, 11.8, 21.6, 12.2, 23.6, 12.4), pts(8.8, 4.6, 10.0, 9.4, 11.6, 13.6, 14.6, 15.95, 19.0, 15.95, 23.6, 15.95),
             pts(-0.6, 7.4, -0.6, 2.8, 3.4, -2.4), null, shins = true, shoulder = pt(14.2, 12.2), hip = pt(23.0, 12.4), crest = 0.6, tuck = true, wave = 1.2, fore = 14.0))
     // a build with its own trunk whose legs show below it (CatMoves.js shapes shins)
+    // a short build's floor shadow (CatMoves.js shadowD): its middle and half-width, or null for the cat's
+    fun shadowOf(p: Plan): DoubleArray? = shapes[p.shape]?.shadow
     fun shins(p: Plan) = shapes[p.shape]?.shins == true
     // a hoofed build (CatMoves.js shapes hoofed): all four of its legs show
     fun hoofed(p: Plan) = shapes[p.shape]?.hoofed == true
