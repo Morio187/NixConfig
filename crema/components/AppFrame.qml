@@ -50,7 +50,7 @@ Item {
     }
     readonly property color ink: !sitsOnFace || contrast(drawn, face) >= 3 ? drawn : contrast("#15122b", face) >= contrast("#ffffff", face) ? "#15122b" : "#ffffff"
     readonly property color drawn: kind === "block" || kind === "rivet" ? blockInk : kind === "screen" ? Theme.c.accent : kind === "ring" ? "#ffffff"
-        : kind === "panel" || kind === "crate" || kind === "towel" ? Theme.c.ink : kind === "plate" && !Theme.dark ? Qt.darker(block, 1.7)
+        : kind === "panel" || kind === "crate" || kind === "towel" ? Theme.c.ink : (kind === "plate" || kind === "slime") && !Theme.dark ? Qt.darker(block, 1.7)
         : kind === "nest" ? Theme.c.accent : kind === "collar" ? "#f2f2f2" : kind === "dish" || kind === "suns" ? Theme.c.ink
         : kind === "banner" || kind === "shield" || kind === "door" || kind === "lantern" ? blockInk : kind === "flask" ? Theme.c.ink
         : kind === "leaf" ? "#ffffff" : kind === "tag" || kind === "plank" ? Theme.c.ink : kind === "amber" ? "#3a2006"

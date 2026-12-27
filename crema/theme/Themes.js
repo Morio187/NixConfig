@@ -466,7 +466,7 @@ const props = {
     papercompany: { emblem: "prop_stapler", tool: "prop_clip", battery: "prop_officemug", money: ["Schrute buck", "Schrute bucks", "prop_beet"], pip: ["prop_paper"], counter: "prop_phone", tray: "prop_cabinet", rail: "card" },
     dreamhouse: { emblem: "prop_heel", tool: "prop_car", battery: "prop_perfume", money: ["heart", "hearts", "prop_heart"], pip: ["prop_bow"], counter: "prop_lipstick", tray: "prop_purse", rail: "polaroid" },
     pride: { emblem: "prop_baobab", tool: "prop_tree", battery: "prop_waterpot", money: ["pawprint", "pawprints", "prop_paw"], pip: ["prop_sunrise"], counter: "prop_drum", tray: "prop_tuft", rail: "tag" },
-    spaceranger: { emblem: "prop_rocket", tool: "prop_laser", battery: "prop_fueltank", money: ["battery", "batteries", "prop_battery"], pip: ["prop_star5"], counter: "prop_helmet", tray: "prop_ufo", rail: "panel" },
+    spaceranger: { emblem: "prop_rocket", tool: "prop_laser", battery: "prop_fueltank", money: ["battery", "batteries", "prop_powercell"], pip: ["prop_star5"], counter: "prop_helmet", tray: "prop_ufo", rail: "panel" },
     balloonhouse: { emblem: "prop_balloonhouse", tool: "prop_cane", battery: "prop_balloon", money: ["badge", "badges", "prop_badge"], pip: ["prop_cloud"], counter: "prop_scrapbook", tray: "prop_mailbox", rail: "polaroid" },
     littlechef: { emblem: "prop_toque", tool: "prop_knife", battery: "prop_pot", money: ["cheese", "cheeses", "prop_wheel"], pip: ["prop_cheese"], counter: "prop_ladle", tray: "prop_mill", rail: "tag" }
 };
