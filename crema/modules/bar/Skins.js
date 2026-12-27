@@ -531,7 +531,7 @@ const sp = {
  ["Snow leopard", sp.leopard("#d8d4cc", "#5a5654")], ["Smoky snow leopard", sp.leopard("#b8b2aa", "#3a3634")],
  ["Lion cub", sp.lion("#d0a060", true)], ["White lion cub", sp.lion("#f0e6d4", true)],
  ["Red shiba", sp.shiba("#d8843a", W)], ["Black and tan shiba", merge(sp.shiba("#2a2420", W), { eye: "#e8c860" })], ["Cream shiba", sp.shiba("#ecdcc0", "#fbf6ee")],
- ["Grey wolf", sp.wolf("#8a8580", "#d8d2c8", "#4a4642")], ["Arctic wolf", sp.wolf("#ece8e2", "#ffffff", "#c0b8b0")], ["Black wolf", sp.wolf("#2e2c2c", "#5a5654", "#1a1818")],
+ ["Grey wolf", sp.wolf("#8a8580", "#d8d2c8", "#4a4642")], ["Arctic wolf", sp.wolf("#ece8e2", "#ffffff", "#c0b8b0")], ["Black wolf", Object.assign(sp.wolf("#2e2c2c", "#5a5654", "#1a1818"), { rim: "#8a847e" })],
  ["Brown bunny", sp.bunny("#9a7050")], ["Snow bunny", sp.bunny(W)], ["Lop bunny", sp.bunny("#c8a888", "lop")],
  ["Field mouse", sp.mouse("#9a7a5a")], ["White mouse", sp.mouse("#f2eee8")],
  // the dwarf's dark stripe: narrow and even, set in from the back's edge, a grey dark enough to read yet light enough that the back shows on a dark ground
@@ -1499,6 +1499,11 @@ const holidayPuns = {
     halloween: ["The Nightmare Before Catmas", "Hocus Mocha"], christmas: ["Home a Scone", "Pie Hard"], valentine: ["Love Catually", "Knotting Hill"], easter: ["The Great Eggscape", "Eggs Machina"],
     newyear: ["Midnight in Purris", "Saturday Night Purr"], lunar: ["Kung Fu Pawnda", "Crouching Tabby Hidden Dragon"], midsummer: ["A Midsummer Night's Cream", "Dirty Prancing"],
     birthday: ["Sixteen Crumbles", "Cake Expectations"] };
+// a pun whose name wants its own body, not a recolour of the holiday's mythic: a panda in a plain red cloth headband,
+// its tails knotted behind, and a gold cloth sash round its waist, the ends hanging from the knot
+const punLooks = { "Kung Fu Pawnda": () => merge(merge(sp.panda("#f4f2ee", "#2a2828"), gear.headband("#b8282a")), {
+    top: [{ f: "#b8282a", d: "M11.2 4.3Q13 4.4 14.4 6.2L13.6 6.6Q12.6 5.4 11.2 5.2Z" + "M11.2 4.6Q12.6 5.6 13 7.6L12.2 7.6Q11.8 6 11 5.2Z" }],
+    body: [{ f: "#d8a030", d: "M16.4 5.6H18.2V15.6H16.4Z" }, { f: "#b8861c", d: "M16.6 10.2L18 10.2L19 13.8L18.2 14Z" + "M16.8 10.4L16.2 14.2L15.4 14L16.2 10.2Z" }] }) };
 const holidayBig = { halloween: "vanishes in smoke", christmas: "wish star", valentine: "rainbow sneeze", easter: "somersault", newyear: "grand finale", lunar: "breathes fire",
     midsummer: "petal shower", birthday: "victory lap" };
 const holidayStyles = [[" ticked", (f, a) => pat.ticked(a)], [" smoke", (f, a) => merge({ fur: darker(f, 0.3) }, pat.ticked(lighter(f, 0.2)))], [" van", (f, a) => merge({ fur: W }, pat.van(f))],
@@ -1527,7 +1532,7 @@ H.forEach((h, hi) => {
     block(h.id, [h.id, "relic"]);
     fill("legendary", 24, weave(...relics.map(([r, mk]) => h.legends.map(([n, s]) => [r + " " + n, mk(s, h)]))));
     block(h.id, [h.id, "spectacle"]);
-    fill("mythic", 8, holidayPuns[h.id].map((n, i) => [n, merge(recolour(h.mythics[i][1], h.c), { fx: { glow: lighter(h.c, 0.4), spark: h.spark }, moves: [h.move], bigMove: holidayBig[h.id] })])
+    fill("mythic", 8, holidayPuns[h.id].map((n, i) => [n, merge(punLooks[n] ? punLooks[n]() : recolour(h.mythics[i][1], h.c), { fx: { glow: lighter(h.c, 0.4), spark: h.spark }, moves: [h.move], bigMove: holidayBig[h.id] })])
         .concat(weave(...relics.filter(([r]) => r !== "Frosted").concat([relics[2]]).map(([r, mk]) => h.mythics.map(([n, s]) => [r + " " + n, mk(s, h)])))));
     block(h.id, [h.id]);
     fill("insanity", 5, wildNames.map((w, i) => [w + " " + h.name, wild(h.mythics[i % 2][1], h.c, i, h.spark, h.move)]));
