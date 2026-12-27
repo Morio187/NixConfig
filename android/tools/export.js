@@ -54,8 +54,13 @@ fs.mkdirSync(path.join(__dirname, "../app/src/test/resources"), { recursive: tru
 fs.writeFileSync(path.join(__dirname, "../app/src/test/resources/geometry.json"), JSON.stringify(fx));
 // the shell's sounds (crema/assets/sounds, synthesised by crema/dev/make-sounds.py), copied as generated assets
 const soundsIn = path.join(crema, "assets/sounds"), soundsOut = path.join(__dirname, "../app/src/main/assets/sounds");
-fs.rmSync(soundsOut, { recursive: true, force: true });
-fs.cpSync(soundsIn, soundsOut, { recursive: true });
+// file by file through writeFileSync, so unchanged sounds keep their times; sounds the shell dropped go
+(function sync(a, b) {
+    fs.mkdirSync(b, { recursive: true });
+    for (const n of fs.readdirSync(b)) if (!fs.existsSync(path.join(a, n))) fs.rmSync(path.join(b, n), { recursive: true });
+    for (const e of fs.readdirSync(a, { withFileTypes: true }))
+        e.isDirectory() ? sync(path.join(a, e.name), path.join(b, e.name)) : fs.writeFileSync(path.join(b, e.name), fs.readFileSync(path.join(a, e.name)));
+})(soundsIn, soundsOut);
 // the tins, seals, sparks and medals (crema/components/TinArt.js), drawn once at the phone's sizes; only when a drawing changed
 const tinsOut = path.join(__dirname, "../app/src/main/assets/tins"), tinsFrom = [__filename, path.join(crema, "components/TinArt.js"), path.join(crema, "modules/bar/Skins.js"), path.join(crema, "services/Gifts.js")];
 const tinsJson = path.join(tinsOut, "tins.json");
