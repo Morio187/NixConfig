@@ -1450,7 +1450,8 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
                 }
             }
             }
-            searchResults(ctx, q, people, look, p, radius, club?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, place?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, wall?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, clean?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }, store, shortcuts, { sc -> all.firstOrNull { it.componentName.packageName == sc.`package` && it.user == sc.userHandle }?.label?.toString() }, events, sync?.let { open -> { keyboard?.hide(); focus.clearFocus(); q = ""; open() } }) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
+            // a page from the results: the query clears once the drawer is shut (motion.open above), not while the page opens over it
+            searchResults(ctx, q, people, look, p, radius, club?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, place?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, wall?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, clean?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, store, shortcuts, { sc -> all.firstOrNull { it.componentName.packageName == sc.`package` && it.user == sc.userHandle }?.label?.toString() }, events, sync?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
         }
         }
         // the A-Z scroller on the right edge (Scroller.kt), for the whole list only: a search's hits are ranked, not A-Z
