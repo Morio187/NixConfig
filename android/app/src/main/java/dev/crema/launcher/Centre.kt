@@ -492,7 +492,7 @@ fun LiveCup(look: Look, p: Palette, open: () -> Unit) {
     // ticks only while home is on screen: back on it, it reads the time at once
     LaunchedEffect(brew.end) { owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { while (brew.running()) { now = System.currentTimeMillis(); delay(1000) }; now = System.currentTimeMillis() } }
     if (!brew.running(now)) return
-    val text = "Brewing · ${clock(brew.left(now))}"
+    val text = Words.of("Brewing · %1\$s").format(clock(brew.left(now)))
     Row(Modifier.padding(top = 8.dp).testTag("live-cup").clip(RoundedCornerShape(50)).background(p.glass).clickable(onClick = open).padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Mug(brew.level(now), p, 20.dp)
@@ -542,7 +542,7 @@ fun ChargerSplash(look: Look, p: Palette) {
                     Box(Modifier.offset(x = (42 + (i - 1) * 16 * q).dp, y = (26 - up * 4).dp).size(10.dp).alpha(1 - q).background(p["liquid"], RoundedCornerShape(50)))
                 }
             }
-            Text("Charging · ${Math.round(level * 100)}%", color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
+            Text(Words.of("Charging · %1\$s").format("${Math.round(level * 100)}%"), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
         }
     }
 }

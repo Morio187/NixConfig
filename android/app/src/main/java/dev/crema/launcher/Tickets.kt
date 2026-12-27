@@ -138,7 +138,7 @@ fun OrderSpike(look: Look, p: Palette, opened: () -> Unit) {
             modifier = Modifier.testTag("tickets-clear-all").clip(RoundedCornerShape(8.dp)).clickable { Tickets.clearAll() }.padding(horizontal = 8.dp, vertical = 6.dp))
     }
     if (!Tickets.allowed(ctx)) {
-        Text("Allow notification access to see your orders here", color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
+        Text(Words.of("Allow notification access to see your orders here"), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
             modifier = Modifier.testTag("tickets-allow").fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(p.raised).clickable {
                 runCatching { ctx.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     .putExtra(android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, ComponentName(ctx, Dots::class.java).flattenToString())) }
@@ -148,8 +148,8 @@ fun OrderSpike(look: Look, p: Palette, opened: () -> Unit) {
     val groups = Tickets.byApp(Tickets.slips.value, { it.app }, { it.time })
     if (groups.isEmpty()) {
         Column(Modifier.fillMaxWidth().testTag("tickets-none"), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("No notifications", color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-            Text(if (look.world.props) "Nothing waiting." else "Nothing on the spike.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+            Text(Words.of("No notifications"), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            Text(Words.of(if (look.world.props) "Nothing waiting." else "Nothing on the spike."), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
         }
         return
     }
@@ -214,7 +214,7 @@ private fun Slip(look: Look, p: Palette, s: Tickets.Slip, opened: () -> Unit) {
                 BasicTextField(reply, { reply = it }, Modifier.fillMaxWidth().testTag("ticket-reply").padding(vertical = 6.dp), singleLine = true,
                     textStyle = TextStyle(color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp), cursorBrush = SolidColor(p.accent),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { send(stub, 0) }))
-                if (reply.isEmpty()) Text(stub.remoteInputs.firstOrNull { it.allowFreeFormInput }?.label?.toString()?.ifBlank { null } ?: "Write a reply",
+                if (reply.isEmpty()) Text(stub.remoteInputs.firstOrNull { it.allowFreeFormInput }?.label?.toString()?.ifBlank { null } ?: Words.of("Write a reply"),
                     color = p.inkFaint, fontFamily = look.world.ui, fontSize = 14.sp, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, modifier = Modifier.padding(vertical = 6.dp))
             }
         }
@@ -228,7 +228,7 @@ private fun Slip(look: Look, p: Palette, s: Tickets.Slip, opened: () -> Unit) {
                 for ((i, a) in shown) {
                     val isReply = i == 0 && Tickets.replies(a)
                     val send = isReply && replying
-                    Text(if (send) "Send" else if (isReply) "Reply" else a.title.toString(), color = if (send && reply.isBlank()) p.inkFaint else if (i == 0) p.accent else p.ink,
+                    Text(if (send) Words.of("Send") else if (isReply) Words.of("Reply") else a.title.toString(), color = if (send && reply.isBlank()) p.inkFaint else if (i == 0) p.accent else p.ink,
                         fontFamily = look.world.ui, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f).testTag("ticket-stub").heightIn(min = 40.dp).clickable {
                             when {

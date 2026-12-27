@@ -110,19 +110,19 @@ object CleanUp {
         fun all(n: Clean.Node) { if (!n.isDir) sizes[n.path] = n.size; n.children.forEach(::all) }
         all(tree)
         val binned = Clean.binned(trash())
-        return Scan(Clean.plan(tree, apps), Clean.find(tree, now, apps), binned, binned.associate { it.at to Clean.read(File(it.at)).total },
+        return Scan(Clean.plan(tree, apps) { Words.of(ctx, it) }, Clean.find(tree, now, apps), binned, binned.associate { it.at to Clean.read(File(it.at)).total },
             if (testRoot != null) emptyList() else systemTrash(ctx), Clean.runs(journal(ctx)), sizes)
     }
 
-    // each reason as the page says it
-    fun said(w: Clean.Why, note: String) = when (w) {
-        Clean.Why.EMPTY -> "Empty"
-        Clean.Why.LEFTOVER -> "Left by $note, which isn't installed"
-        Clean.Why.GUESS -> "Guess: maybe left by $note, not installed"
-        Clean.Why.STALE -> "Nothing changed for ${Clean.STALE_DAYS} days"
-        Clean.Why.INSTALLER -> "Installer file"
-        Clean.Why.LARGE -> "Large, unchanged for ${Clean.LARGE_DAYS} days"
-        Clean.Why.DUPLICATE -> "Same as $note"
+    // each reason as the page says it, in its language through say (English without)
+    fun said(w: Clean.Why, note: String, say: (String) -> String = { it }) = when (w) {
+        Clean.Why.EMPTY -> say("Empty")
+        Clean.Why.LEFTOVER -> say("Left by %1\$s, which isn't installed").format(note)
+        Clean.Why.GUESS -> say("Guess: maybe left by %1\$s, not installed").format(note)
+        Clean.Why.STALE -> say("Nothing changed for %1\$d days").format(Clean.STALE_DAYS)
+        Clean.Why.INSTALLER -> say("Installer file")
+        Clean.Why.LARGE -> say("Large, unchanged for %1\$d days").format(Clean.LARGE_DAYS)
+        Clean.Why.DUPLICATE -> say("Same as %1\$s").format(note)
     }
 }
 
@@ -168,8 +168,8 @@ fun CleanUpPage(look: Look, dark: Boolean, close: () -> Unit) {
     val r = (20 * look.world.round).dp
     val shape = RoundedCornerShape((12 * look.world.round).dp)
     val title = @Composable { s: String -> Text(Words.of(s), color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)) }
-    val header = @Composable { s: String -> Text(s, color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 8.dp)) }
-    val note = @Composable { s: String -> Text(s, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, end = 6.dp, bottom = 12.dp)) }
+    val header = @Composable { s: String -> Text(Words.of(s), color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 8.dp)) }
+    val note = @Composable { s: String -> Text(Words.of(s), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, end = 6.dp, bottom = 12.dp)) }
     // Home settings' rows: one rounded container a group, hairlines between
     @Composable fun row(label: String, sub: String? = null, tag: String = "", i: Int = 0, n: Int = 1, nav: Boolean = false,
                         onClick: (() -> Unit)? = null, end: @Composable () -> Unit = {}) {
@@ -199,16 +199,16 @@ fun CleanUpPage(look: Look, dark: Boolean, close: () -> Unit) {
     }
 
     LazyColumn(Modifier.fillMaxSize().testTag("clean-up").background(p.surface).pageInsets().padding(start = 16.dp, top = 16.dp, end = 16.dp), contentPadding = pageEnd()) {
-        item { row("‹  Back", tag = "clean-back", onClick = close) }
+        item { row(Words.of("‹  Back"), tag = "clean-back", onClick = close) }
         item { Spacer(Modifier.height(16.dp)); title("Clean up") }
         // the space, large, as the laptop's Grounds weighs the store
         item {
             val sp = space
             Column(Modifier.padding(start = 6.dp, end = 6.dp, bottom = 4.dp)) {
-                Text(if (sp == null) "Weighing…" else "${size(sp.second)} free", color = if (sp == null) p.inkFaint else p.ink, fontFamily = look.world.display, fontSize = 40.sp, modifier = Modifier.testTag("clean-free"))
+                Text(if (sp == null) Words.of("Weighing…") else Words.of("%1\$s free").format(size(sp.second)), color = if (sp == null) p.inkFaint else p.ink, fontFamily = look.world.display, fontSize = 40.sp, modifier = Modifier.testTag("clean-free"))
                 if (sp != null && sp.first > 0) {
                     val used = 1f - sp.second.toFloat() / sp.first
-                    Text("of ${size(sp.first)} · ${Math.round(used * 100)}% used", color = if (used > 0.9f) p["cherry"] else p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+                    Text(Words.of("of %1\$s · %2\$s used").format(size(sp.first), "${Math.round(used * 100)}%"), color = if (used > 0.9f) p["cherry"] else p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
                     Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(p.sunken)) {
                         Box(Modifier.fillMaxWidth(used.coerceIn(0.01f, 1f)).fillMaxHeight().background(if (used > 0.9f) p["cherry"] else p.accent))
                     }
@@ -218,19 +218,20 @@ fun CleanUpPage(look: Look, dark: Boolean, close: () -> Unit) {
         if (!allowed) {
             item { header("Your files") }
             item { note("To sort your files and find what you no longer use, crema needs All files access; it reads them on the phone only and moves nothing until you confirm.") }
-            item { row("Allow All files access", "Settings → Special app access → All files access", tag = "clean-allow", nav = true, onClick = { CleanUp.ask(ctx) }) }
+            item { row(Words.of("Allow All files access"), Words.of("Settings → Special app access → All files access"), tag = "clean-allow", nav = true, onClick = { CleanUp.ask(ctx) }) }
         }
         val s = scan
-        if (allowed && s == null) item { Text("Looking through your files…", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, top = 20.dp)) }
+        if (allowed && s == null) item { Text(Words.of("Looking through your files…"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, top = 20.dp)) }
         if (s != null) {
             val root = CleanUp.root()
             // ---- sort ----
             val moves = s.plan.moves
             val byDir = moves.groupBy { it.from.substringBeforeLast('/', "") }
-            fun where(dir: String) = dir.ifEmpty { "Phone storage" }
+            val phone = Words.of(ctx, "Phone storage")
+            fun where(dir: String) = dir.ifEmpty { phone }
             item { header("Sort files") }
             item { note("Every file goes by its type into Pictures, Documents, Music, Movies or Download, unless it is there already. Folders that belong together stay whole.") }
-            if (moves.isEmpty()) item { row("Nothing to sort", tag = "sort-none") }
+            if (moves.isEmpty()) item { row(Words.of("Nothing to sort"), tag = "sort-none") }
             val dirs = byDir.keys.sorted()
             itemsIndexed(dirs) { k, dir ->
                 val list = byDir.getValue(dir)
@@ -256,7 +257,8 @@ fun CleanUpPage(look: Look, dark: Boolean, close: () -> Unit) {
                 val chosen = moves.filter { it.from in sortTicks }
                 val bytes = chosen.sumOf { s.sizes[it.from] ?: 0L }
                 val n = chosen.size
-                go(when { armed == "sort" -> "Tap again to move $n ${if (n == 1) "file" else "files"} (${size(bytes)})"; n == 0 -> "Tick folders or files to sort"; else -> "Sort $n ${if (n == 1) "file" else "files"} · ${size(bytes)}" },
+                go(when { armed == "sort" -> Words.of(if (n == 1) "Tap again to move %1\$d file (%2\$s)" else "Tap again to move %1\$d files (%2\$s)").format(n, size(bytes))
+                    n == 0 -> Words.of("Tick folders or files to sort"); else -> Words.of(if (n == 1) "Sort %1\$d file · %2\$s" else "Sort %1\$d files · %2\$s").format(n, size(bytes)) },
                     "sort-go", n > 0, "sort") {
                     sortTicks.clear()
                     work { withContext(Dispatchers.IO) { Clean.sort(root, chosen, CleanUp.journal(ctx), System.currentTimeMillis()) { a, b -> CleanUp.scan(ctx, a, b) } } }
@@ -268,9 +270,9 @@ fun CleanUpPage(look: Look, dark: Boolean, close: () -> Unit) {
                 val runs = s.runs.withIndex().reversed()
                 itemsIndexed(runs) { k, (idx, run) ->
                     val at = java.time.format.DateTimeFormatter.ofPattern("d MMM, HH:mm").format(java.time.Instant.ofEpochMilli(run.t).atZone(java.time.ZoneId.systemDefault()))
-                    row(at, "${run.moves.size} ${if (run.moves.size == 1) "file" else "files"} sorted", tag = "sort-undo-$idx", i = k, n = runs.size,
+                    row(at, Words.of(if (run.moves.size == 1) "%1\$d file sorted" else "%1\$d files sorted").format(run.moves.size), tag = "sort-undo-$idx", i = k, n = runs.size,
                         onClick = { if (!busy) work { withContext(Dispatchers.IO) { Clean.undo(CleanUp.journal(ctx), idx) { a, b -> CleanUp.scan(ctx, a, b) } } } }) {
-                        Text("Put back", color = p.accent, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.padding(end = 8.dp))
+                        Text(Words.of("Put back"), color = p.accent, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.padding(end = 8.dp))
                     }
                 }
             }
@@ -281,7 +283,7 @@ fun CleanUpPage(look: Look, dark: Boolean, close: () -> Unit) {
                 item { header("Left alone") }
                 val n = alone.size + if (hidden > 0) 1 else 0
                 itemsIndexed(alone) { k, a -> row(a.path, a.why, tag = "alone-${a.path}", i = k, n = n) }
-                if (hidden > 0) item { row("$hidden hidden ${if (hidden == 1) "folder" else "folders"}", "Names starting with a dot stay as they are", tag = "alone-hidden", i = n - 1, n = n) }
+                if (hidden > 0) item { row(Words.of(if (hidden == 1) "%1\$d hidden folder" else "%1\$d hidden folders").format(hidden), Words.of("Names starting with a dot stay as they are"), tag = "alone-hidden", i = n - 1, n = n) }
             }
             if (s.plan.units.isNotEmpty()) {
                 item { header("Kept together") }
@@ -292,23 +294,23 @@ fun CleanUpPage(look: Look, dark: Boolean, close: () -> Unit) {
             val groups = listOf(
                 "Empty folders" to setOf(Clean.Why.EMPTY),
                 "Left by removed apps" to setOf(Clean.Why.LEFTOVER, Clean.Why.GUESS),
-                "Nothing changed for ${Clean.STALE_DAYS} days" to setOf(Clean.Why.STALE),
+                Words.of(ctx, "Nothing changed for %1\$d days").format(Clean.STALE_DAYS) to setOf(Clean.Why.STALE),
                 "Old installers" to setOf(Clean.Why.INSTALLER),
                 "Large old files" to setOf(Clean.Why.LARGE),
                 "Duplicates" to setOf(Clean.Why.DUPLICATE),
             )
             item { header("Folders and files no longer used") }
-            item { note("Changed in the last ${Clean.RECENT_DAYS} days, photos' folders, messengers' media and hidden things are never listed. Tick what can go: it stays ${Clean.TRASH_DAYS} days in a trash, to put back.") }
-            if (s.items.isEmpty()) item { row("Nothing found", tag = "clean-none") }
+            item { note(Words.of("Changed in the last %1\$d days, photos' folders, messengers' media and hidden things are never listed. Tick what can go: it stays %2\$d days in a trash, to put back.").format(Clean.RECENT_DAYS, Clean.TRASH_DAYS)) }
+            if (s.items.isEmpty()) item { row(Words.of("Nothing found"), tag = "clean-none") }
             var shown = emptySet<String>()
             for ((name, whys) in groups) {
                 val list = s.items.filter { it.node.path !in shown && it.why.keys.any { w -> w in whys } }
                 shown = shown + list.map { it.node.path }
                 if (list.isEmpty()) continue
-                item { Text(name, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 6.dp)) }
+                item { Text(Words.of(name), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 6.dp)) }
                 itemsIndexed(list) { k, c ->
                     val path = c.node.path
-                    val sub = listOf(where(path.substringBeforeLast('/', ""))) + c.why.map { (w, t) -> CleanUp.said(w, t) } + listOf(size(c.node.total), "changed ${day(c.node.newest)}")
+                    val sub = listOf(where(path.substringBeforeLast('/', ""))) + c.why.map { (w, t) -> CleanUp.said(w, t) { Words.of(ctx, it) } } + listOf(size(c.node.total), Words.of("changed %1\$s").format(day(c.node.newest)))
                     row(path.substringAfterLast('/'), sub.joinToString(" · "), tag = "clean-item-$path", i = k, n = list.size, onClick = { toggle(binTicks, path) }) {
                         tick(path in binTicks, "clean-tick-$path") { toggle(binTicks, path) }
                     }
@@ -318,7 +320,8 @@ fun CleanUpPage(look: Look, dark: Boolean, close: () -> Unit) {
                 val chosen = s.items.filter { it.node.path in binTicks }
                 val bytes = chosen.sumOf { it.node.total }
                 val n = chosen.size
-                go(when { armed == "bin" -> "Tap again to move $n (${size(bytes)}) to the trash"; n == 0 -> "Tick what can go"; else -> "Move $n to the trash · ${size(bytes)}" }, "clean-go", n > 0, "bin") {
+                go(when { armed == "bin" -> Words.of("Tap again to move %1\$d (%2\$s) to the trash").format(n, size(bytes)); n == 0 -> Words.of("Tick what can go")
+                    else -> Words.of("Move %1\$d to the trash · %2\$s").format(n, size(bytes)) }, "clean-go", n > 0, "bin") {
                     binTicks.clear()
                     work {
                         // photos, videos and music to Android's own trash (it asks once for them all), the rest to crema's
@@ -336,15 +339,15 @@ fun CleanUpPage(look: Look, dark: Boolean, close: () -> Unit) {
             // ---- crema's trash: put back any time; emptying is its own confirmed step ----
             if (s.binned.isNotEmpty()) {
                 val total = s.binned.sumOf { s.binSize[it.at] ?: 0L }
-                item { header("crema's trash · ${s.binned.size} · ${size(total)}") }
+                item { header(Words.of("crema's trash · %1\$d · %2\$s").format(s.binned.size, size(total))) }
                 val old = Clean.expired(s.binned, System.currentTimeMillis())
                 if (old.isNotEmpty()) item {
-                    row("${old.size} kept over ${Clean.TRASH_DAYS} days", "Tick them to empty them; crema never empties its trash by itself", tag = "trash-old", nav = true,
+                    row(Words.of("%1\$d kept over %2\$d days").format(old.size, Clean.TRASH_DAYS), Words.of("Tick them to empty them; crema never empties its trash by itself"), tag = "trash-old", nav = true,
                         onClick = { trashTicks.addAll(old.map { it.at }.filter { it !in trashTicks }) })
                     Spacer(Modifier.height(8.dp))
                 }
                 itemsIndexed(s.binned) { k, b ->
-                    row(b.from.substringAfterLast('/'), "from ${where(b.from.removePrefix(root.path).trim('/').substringBeforeLast('/', ""))} · ${size(s.binSize[b.at] ?: 0L)} · in the trash since ${day(b.t)}",
+                    row(b.from.substringAfterLast('/'), Words.of("from %1\$s · %2\$s · in the trash since %3\$s").format(where(b.from.removePrefix(root.path).trim('/').substringBeforeLast('/', "")), size(s.binSize[b.at] ?: 0L), day(b.t)),
                         tag = "trash-${b.at}", i = k, n = s.binned.size, onClick = { toggle(trashTicks, b.at) }) {
                         tick(b.at in trashTicks, "trash-tick-${b.at}") { toggle(trashTicks, b.at) }
                     }
@@ -353,26 +356,26 @@ fun CleanUpPage(look: Look, dark: Boolean, close: () -> Unit) {
                     val chosen = s.binned.filter { it.at in trashTicks }
                     val bytes = chosen.sumOf { s.binSize[it.at] ?: 0L }
                     val n = chosen.size
-                    go(if (armed == "restore") "Tap again to put $n back" else "Put back $n", "trash-restore", n > 0, "restore") {
+                    go(Words.of(if (armed == "restore") "Tap again to put %1\$d back" else "Put back %1\$d").format(n), "trash-restore", n > 0, "restore") {
                         trashTicks.clear(); work { withContext(Dispatchers.IO) { Clean.restore(CleanUp.trash(), chosen) { a, b -> CleanUp.scan(ctx, a, b) } } }
                     }
-                    go(if (armed == "empty") "Tap again to delete $n for good (${size(bytes)})" else "Empty $n · ${size(bytes)}", "trash-empty", n > 0, "empty") {
+                    go(Words.of(if (armed == "empty") "Tap again to delete %1\$d for good (%2\$s)" else "Empty %1\$d · %2\$s").format(n, size(bytes)), "trash-empty", n > 0, "empty") {
                         trashTicks.clear(); work { withContext(Dispatchers.IO) { Clean.empty(CleanUp.trash(), chosen) } }
                     }
                 }
             }
             // ---- Android's trash: its own 30 days; put back from here ----
             if (s.sys.isNotEmpty()) {
-                item { header("Android's trash · ${s.sys.size} · ${size(s.sys.sumOf { it.size })}") }
+                item { header(Words.of("Android's trash · %1\$d · %2\$s").format(s.sys.size, size(s.sys.sumOf { it.size }))) }
                 itemsIndexed(s.sys) { k, t ->
                     val key = t.uri.toString()
-                    row(t.name, "${size(t.size)} · Android deletes it on ${day(t.expires)}", tag = "system-trash-$k", i = k, n = s.sys.size, onClick = { toggle(sysTicks, key) }) {
+                    row(t.name, Words.of("%1\$s · Android deletes it on %2\$s").format(size(t.size), day(t.expires)), tag = "system-trash-$k", i = k, n = s.sys.size, onClick = { toggle(sysTicks, key) }) {
                         tick(key in sysTicks, "system-trash-tick-$k") { toggle(sysTicks, key) }
                     }
                 }
                 item {
                     val chosen = s.sys.filter { it.uri.toString() in sysTicks }
-                    go("Put back ${chosen.size}", "system-trash-restore", chosen.isNotEmpty(), "sys") {
+                    go(Words.of("Put back %1\$d").format(chosen.size), "system-trash-restore", chosen.isNotEmpty(), "sys") {
                         sysTicks.clear()
                         runCatching { system.launch(IntentSenderRequest.Builder(MediaStore.createTrashRequest(ctx.contentResolver, chosen.map { it.uri }, false).intentSender).build()) }
                     }
@@ -382,7 +385,7 @@ fun CleanUpPage(look: Look, dark: Boolean, close: () -> Unit) {
         // what Android keeps from every app, crema included: said, never guessed at
         item { header("Out of crema's reach") }
         item { note("Other apps' caches and their Android/data folders belong to each app: Android lets no other app see or weigh them. Its own storage settings can clear them.") }
-        item { row("Open storage settings", tag = "clean-system", nav = true, onClick = { CleanUp.system(ctx) }) }
+        item { row(Words.of("Open storage settings"), tag = "clean-system", nav = true, onClick = { CleanUp.system(ctx) }) }
         item { Spacer(Modifier.height(24.dp)) }
     }
 }

@@ -59,18 +59,18 @@ object Clean {
         "SHAREit" to "com.lenovo.anyshare.gps", "Xender" to "cn.xender")
     const val TRASH = ".crema-trash"
 
-    // why sorting leaves a folder where it is; null: it may be sorted
-    fun alone(n: Node, depth: Int, installed: Set<String>): String? {
+    // why sorting leaves a folder where it is; null: it may be sorted. say: the page's language (Words), English without
+    fun alone(n: Node, depth: Int, installed: Set<String>, say: (String) -> String = { it }): String? {
         val low = n.name.lowercase()
         return when {
-            n.name.startsWith(".") -> "Hidden"
-            depth == 1 && n.name == "Android" -> "Apps' own files: Android keeps them to each app"
-            depth == 1 && n.name == "DCIM" -> "The camera's photos: the gallery reads them here"
-            depth == 1 && n.name in SOUNDS -> "The phone plays its sounds from here"
-            low in MESSENGERS -> "${n.name} files its own media here"
-            low in RECORDERS -> "Android or an app files these itself"
-            low == "crema" -> "crema's own files"
-            n.name in installed || KNOWN[n.name]?.let { it in installed } == true -> "An installed app files these itself"
+            n.name.startsWith(".") -> say("Hidden")
+            depth == 1 && n.name == "Android" -> say("Apps' own files: Android keeps them to each app")
+            depth == 1 && n.name == "DCIM" -> say("The camera's photos: the gallery reads them here")
+            depth == 1 && n.name in SOUNDS -> say("The phone plays its sounds from here")
+            low in MESSENGERS -> say("%1\$s files its own media here").format(n.name)
+            low in RECORDERS -> say("Android or an app files these itself")
+            low == "crema" -> say("crema's own files")
+            n.name in installed || KNOWN[n.name]?.let { it in installed } == true -> say("An installed app files these itself")
             else -> null
         }
     }
@@ -79,17 +79,17 @@ object Clean {
         "go.mod", "Makefile", "CMakeLists.txt", "pyproject.toml", "setup.py", "index.html", "index.htm")
     private val MEDIA = setOf("Images", "Audio", "Video")
     // why a folder is one thing that sorting must not pull apart; null: its files may go their ways
-    fun unit(n: Node, siblings: List<Node>, depth: Int): String? {
+    fun unit(n: Node, siblings: List<Node>, depth: Int, say: (String) -> String = { it }): String? {
         if (depth == 0 || (depth == 1 && n.name in STANDARD)) return null
         val names = n.children.map { it.name }.toSet()
         val files = n.children.filter { !it.isDir && !it.name.startsWith(".") }
         return when {
-            ".nomedia" in names -> "Marked to stay together (.nomedia)"
-            ".git" in names -> "A git project"
-            names.any { it in PROJECT } -> "A project or a web page"
-            n.name.endsWith("_files") && siblings.any { !it.isDir && stem(it.name) == n.name.removeSuffix("_files") && ext(it.name).lowercase().startsWith("htm") } -> "A saved web page's files"
-            siblings.any { !it.isDir && kind(it.name) == "Archives" && stem(it.name) == n.name } -> "Unpacked from an archive beside it"
-            files.size >= 2 && n.children.none { it.isDir } && files.all { kind(it.name) in MEDIA } -> "An album"
+            ".nomedia" in names -> say("Marked to stay together (.nomedia)")
+            ".git" in names -> say("A git project")
+            names.any { it in PROJECT } -> say("A project or a web page")
+            n.name.endsWith("_files") && siblings.any { !it.isDir && stem(it.name) == n.name.removeSuffix("_files") && ext(it.name).lowercase().startsWith("htm") } -> say("A saved web page's files")
+            siblings.any { !it.isDir && kind(it.name) == "Archives" && stem(it.name) == n.name } -> say("Unpacked from an archive beside it")
+            files.size >= 2 && n.children.none { it.isDir } && files.all { kind(it.name) in MEDIA } -> say("An album")
             else -> null
         }
     }
@@ -99,7 +99,7 @@ object Clean {
     class Plan(val moves: List<Move>, val alone: List<Kept>, val units: List<Kept>)
 
     // what sorting would do: each loose file of a known type into its type's place, unless it is already somewhere in it
-    fun plan(root: Node, installed: Set<String> = emptySet()): Plan {
+    fun plan(root: Node, installed: Set<String> = emptySet(), say: (String) -> String = { it }): Plan {
         val moves = mutableListOf<Move>(); val left = mutableListOf<Kept>(); val units = mutableListOf<Kept>()
         val taken = HashSet<String>()
         fun all(n: Node) { taken += n.path; n.children.forEach(::all) }
@@ -108,8 +108,8 @@ object Clean {
             for (c in d.children.sortedBy { it.name }) {
                 if (c.link) continue
                 if (c.isDir) {
-                    val why = alone(c, depth + 1, installed)
-                    val whole = if (why == null) unit(c, d.children, depth + 1) else null
+                    val why = alone(c, depth + 1, installed, say)
+                    val whole = if (why == null) unit(c, d.children, depth + 1, say) else null
                     if (why != null) left += Kept(c.path, why, c.total)
                     else if (whole != null) units += Kept(c.path, whole, c.total)
                     else walk(c, depth + 1)

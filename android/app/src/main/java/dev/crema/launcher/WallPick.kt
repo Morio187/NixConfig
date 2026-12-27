@@ -75,7 +75,7 @@ fun WallSheet(look: Look, dark: Boolean, close: () -> Unit) {
     var onlyLock by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<String?>(null) } // a photo that couldn't be opened says so, not nothing
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) scope.launch { photo = decode(ctx, uri, screen); note = if (photo == null) "Couldn't open that photo" else null }
+        if (uri != null) scope.launch { photo = decode(ctx, uri, screen); note = if (photo == null) Words.of(ctx, "Couldn't open that photo") else null }
     }
     fun choose(lock: Boolean) { onlyLock = lock; pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
     // back steps out of the crop first, then the sheet
@@ -88,16 +88,16 @@ fun WallSheet(look: Look, dark: Boolean, close: () -> Unit) {
     @Composable fun row(label: String, sub: String, tag: String, onClick: (() -> Unit)? = null, below: @Composable () -> Unit = {}) =
         Column(Modifier.fillMaxWidth().testTag(tag).clip(RoundedCornerShape(r)).background(p.raised)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(horizontal = 16.dp, vertical = 14.dp)) {
-            Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
-            Text(sub, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+            Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
+            Text(Words.of(sub), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
             below()
         }
     LazyColumn(Modifier.fillMaxSize().testTag("wallpaper").background(Veil.of(p)).pageInsets().padding(start = 16.dp, top = 16.dp, end = 16.dp), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { Text("Wallpaper", color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(start = 6.dp, bottom = 8.dp)) }
+        item { Text(Words.of("Wallpaper"), color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(start = 6.dp, bottom = 8.dp)) }
         item { row("Choose a photo", note.takeIf { !onlyLock } ?: "For home, the lock screen or both", "wall-photo", onClick = { choose(false) }) }
         item { row("Lock screen photo", note.takeIf { onlyLock } ?: "Only the lock screen: home keeps its wallpaper", "wall-lock", onClick = { choose(true) }) }
         item {
-            row("Darken behind home", "${(WallDim.amount * 100).roundToInt()} %: icons and words stand out on a bright photo", "wall-dim") {
+            row("Darken behind home", Words.of("%1\$s: icons and words stand out on a bright photo").format("${(WallDim.amount * 100).roundToInt()} %"), "wall-dim") {
                 Slider(WallDim.amount, { WallDim.set(ctx, it) }, valueRange = 0f..0.5f, modifier = Modifier.testTag("wall-dim-slider"),
                     colors = SliderDefaults.colors(thumbColor = p.accent, activeTrackColor = p.accent, inactiveTrackColor = p.sunken))
             }
@@ -106,14 +106,14 @@ fun WallSheet(look: Look, dark: Boolean, close: () -> Unit) {
             Row(Modifier.fillMaxWidth().testTag("wall-tint").clip(RoundedCornerShape(r)).background(p.raised).clickable { DayWash.set(ctx, !DayWash.on) }
                 .padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Wallpaper follows the day", color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
-                    Text("A rose wash at dawn, amber at dusk, a deep roast at night, as on the laptop; the wallpaper itself stays", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+                    Text(Words.of("Wallpaper follows the day"), color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
+                    Text(Words.of("A rose wash at dawn, amber at dusk, a deep roast at night, as on the laptop; the wallpaper itself stays"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
                 }
                 androidx.compose.material3.Switch(DayWash.on, { DayWash.set(ctx, it) }, colors = switchColors(p), modifier = Modifier.padding(start = 12.dp))
             }
         }
         if (Walls.own(ctx)) item {
-            Text("Your photo stays when you pick a look. To let looks change the wallpaper again, turn on “Wallpaper follows the look” in Looks.",
+            Text(Words.of("Your photo stays when you pick a look. To let looks change the wallpaper again, turn on “Wallpaper follows the look” in Looks."),
                 color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp))
         }
     }
@@ -128,8 +128,8 @@ fun WallFollowsRow(look: Look, p: Palette) {
     val feel = LocalHapticFeedback.current
     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Wallpaper follows the look", color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
-            if (own) Text("Off: your photo stays. On: the look's wallpaper replaces it", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.testTag("wall-own"))
+            Text(Words.of("Wallpaper follows the look"), color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
+            if (own) Text(Words.of("Off: your photo stays. On: the look's wallpaper replaces it"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.testTag("wall-own"))
         }
         Switch(follows, { follows = it; Haptics.toggle(feel, it); Walls.follows(ctx, it) }, colors = switchColors(p))
     }
@@ -201,17 +201,17 @@ private fun Crop(photo: Bitmap, look: Look, p: Palette, onlyLock: Boolean, cance
         .onSizeChanged { box = it }
         .pointerInput(photo) { detectTransformGestures { c, pan, zoom, _ -> f.move(c - Offset(size.width / 2f, size.height / 2f), pan, zoom, size) } }) {
         Image(img, null, Modifier.fillMaxSize().graphicsLayer { scaleX = f.z; scaleY = f.z; translationX = f.tx; translationY = f.ty }, contentScale = ContentScale.Crop)
-        Text("Cancel", color = Color.White, fontFamily = look.world.ui, fontSize = 15.sp,
+        Text(Words.of("Cancel"), color = Color.White, fontFamily = look.world.ui, fontSize = 15.sp,
             modifier = Modifier.statusBarsPadding().padding(12.dp).clip(shape).background(Color.Black.copy(alpha = 0.35f)).clickable(onClick = cancel).padding(horizontal = 16.dp, vertical = 10.dp))
         // a shade under the choices, so they read on any photo
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f))))
             .navigationBarsPadding().padding(start = 20.dp, end = 20.dp, top = 48.dp, bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(if (failed) "The wallpaper couldn't be set. Try again" else if (busy) "Setting…" else "Drag to move, pinch to zoom",
+            Text(Words.of(if (failed) "The wallpaper couldn't be set. Try again" else if (busy) "Setting…" else "Drag to move, pinch to zoom"),
                 color = Color.White.copy(alpha = 0.85f), fontFamily = look.world.ui, fontSize = 13.sp)
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 @Composable fun choice(label: String, which: Int, tag: String, main: Boolean) =
-                    Text(label, color = if (main) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 15.sp,
+                    Text(Words.of(label), color = if (main) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 15.sp,
                         modifier = Modifier.testTag(tag).clip(shape).background(if (main) p.accent else p.raised)
                             .clickable(enabled = !busy) { set(which) }.padding(horizontal = 18.dp, vertical = 12.dp))
                 if (onlyLock) choice("Set on lock screen", WallpaperManager.FLAG_LOCK, "wall-set-lock", true)

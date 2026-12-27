@@ -140,7 +140,7 @@ internal val guide: List<Area> = listOf(
     )),
     Area("Looks and wallpaper", "Looks und Hintergrund", listOf(
         Tip("Looks", "Hold home → Looks. Star the ones you like, or tap Surprise me. On a paired phone the laptop unlocks them.",
-            "Looks", "Halte den Startbildschirm → Looks. Markiere deine liebsten mit einem Stern oder tippe auf Surprise me. Auf einem gekoppelten Handy schaltet der Laptop sie frei."),
+            "Looks", "Halte den Startbildschirm → Looks. Markiere deine liebsten mit einem Stern oder tippe auf Überrasch mich. Auf einem gekoppelten Handy schaltet der Laptop sie frei."),
         Tip("Another look at night", "Home settings → Look → Another look at night: one look for light, one for dark.",
             "Nachts ein anderer Look", "Startbildschirm-Einstellungen → Look → Nachts ein anderer Look: einer für hell, einer für dunkel."),
         Tip("Less motion", "Home settings → Look → Less motion. Panels snap into place and the cat rests.",
@@ -254,7 +254,7 @@ fun Guide(look: Look, p: Palette, close: () -> Unit) {
     // a page of its own, as the Café club: the same ground, margins and list end
     Box(Modifier.fillMaxSize().testTag("guide").background(p.surface)) {
         Column(Modifier.fillMaxSize().pageInsets().padding(horizontal = 16.dp)) {
-            Text(look.world.word("guide", "House guide"), Modifier.padding(start = 6.dp, top = 16.dp, bottom = 4.dp).semantics { heading() }, color = p.ink, fontFamily = look.world.display, fontSize = 28.sp)
+            Text(Words.of(look.world.word("guide", "House guide")), Modifier.padding(start = 6.dp, top = 16.dp, bottom = 4.dp).semantics { heading() }, color = p.ink, fontFamily = look.world.display, fontSize = 28.sp)
             BasicTextField(
                 q, { q = it }, Modifier.fillMaxWidth().padding(top = 8.dp).background(p.sunken, RoundedCornerShape((8 * look.world.round).dp)).padding(horizontal = 14.dp)
                     .testTag("guide-search").semantics { contentDescription = if (de) "Funktion finden" else "Find a feature" }, singleLine = true,

@@ -1567,10 +1567,10 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
                     })
                 Spacer(Modifier.width(8.dp))
                 val others = found.filter { it.id != current.id && !locked(it) }
-                Press("Surprise me", current, p, Modifier.testTag("look-random"), on = others.isNotEmpty()) { pick(others.random().id) }
+                Press(Words.of("Surprise me"), current, p, Modifier.testTag("look-random"), on = others.isNotEmpty()) { pick(others.random().id) }
             }
         }
-        if (found.isEmpty()) item(key = "none") { Text("No looks match", Modifier.padding(12.dp), color = p.inkSoft, fontFamily = current.world.ui, fontSize = 14.sp) }
+        if (found.isEmpty()) item(key = "none") { Text(Words.of("No looks match"), Modifier.padding(12.dp), color = p.inkSoft, fontFamily = current.world.ui, fontSize = 14.sp) }
         item(key = "wall") { WallFollowsRow(current, p) } // follows the look, or keeps the user's own photo (WallPick.kt)
         item(key = "you") { YouRow(current, p) } // the house's colours from the wallpaper (You.kt)
         items(found, key = { it.id }) { l ->
@@ -1593,7 +1593,7 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
                         Text(line, color = lp.inkSoft, fontFamily = l.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 val starred = l.id in stars
-                Box(Modifier.size(48.dp).testTag("star-${l.id}").semantics { contentDescription = "Favourite ${l.name}" }
+                Box(Modifier.size(48.dp).testTag("star-${l.id}").semantics { contentDescription = Words.of(ctx, "Favourite %1\$s").format(l.name) }
                     .toggleable(starred, role = androidx.compose.ui.semantics.Role.Checkbox) {
                         stars = if (starred) stars - l.id else stars + l.id
                         prefs(ctx).edit().putStringSet("starLooks", stars).apply()

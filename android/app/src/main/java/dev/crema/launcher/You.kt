@@ -126,8 +126,8 @@ fun YouRow(look: Look, p: Palette) {
     var on by remember { mutableStateOf(You.on(ctx)) }
     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("House colours from the wallpaper", color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
-            Text("House roast takes the wallpaper's hue", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+            Text(Words.of("House colours from the wallpaper"), color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
+            Text(Words.of("House roast takes the wallpaper's hue"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
         }
         Switch(on, { on = it; Haptics.toggle(feel, it); You.set(ctx, it) }, colors = switchColors(p), modifier = Modifier.testTag("house-you"))
     }

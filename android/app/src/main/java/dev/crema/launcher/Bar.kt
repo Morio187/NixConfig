@@ -113,20 +113,20 @@ object Brew {
     private fun save(ctx: Context) = prefs(ctx).edit().putLong("brewEnd", end).putInt("brewMin", minutes).putBoolean("brewPomo", pomodoro).putBoolean("brewRest", resting).apply()
     private fun alarm(ctx: Context) = PendingIntent.getBroadcast(ctx, 7, Intent(ctx, BrewDone::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
-    // what the end of a brew says, and the next round's minutes (null: it stops), as Brew.qml's tick
-    internal fun ended(minutes: Int, pomodoro: Boolean, resting: Boolean, lateMs: Long): Triple<String, String, Int?> = when {
-        pomodoro && lateMs > 60_000 -> Triple("Pomodoro stopped", "The phone slept through the end of a round, so the pomodoro stopped there.", null)
-        pomodoro -> if (resting) Triple("Back to work", "The break is over. Another 25 minutes are brewing.", 25) else Triple("Time for a break", "25 minutes done, take 5.", 5)
-        else -> Triple("Your brew is ready", "The $minutes-minute timer is done.", null)
+    // what the end of a brew says, and the next round's minutes (null: it stops), as Brew.qml's tick; say: the phone's language
+    internal fun ended(minutes: Int, pomodoro: Boolean, resting: Boolean, lateMs: Long, say: (String) -> String = { it }): Triple<String, String, Int?> = when {
+        pomodoro && lateMs > 60_000 -> Triple(say("Pomodoro stopped"), say("The phone slept through the end of a round, so the pomodoro stopped there."), null)
+        pomodoro -> if (resting) Triple(say("Back to work"), say("The break is over. Another 25 minutes are brewing."), 25) else Triple(say("Time for a break"), say("25 minutes done, take 5."), 5)
+        else -> Triple(say("Your brew is ready"), say("The %1\$d-minute timer is done.").format(minutes), null)
     }
 
     fun ring(ctx: Context, now: Long = System.currentTimeMillis()) {
         of(ctx)
         if (end == 0L || now < end - 1000) return // stopped, or an old alarm
-        val (title, text, next) = ended(minutes, pomodoro, resting, now - end)
+        val (title, text, next) = ended(minutes, pomodoro, resting, now - end) { Words.of(ctx, it) }
         val nm = ctx.getSystemService(NotificationManager::class.java)
         runCatching {
-            nm.createNotificationChannel(NotificationChannel("brew", "Brew timer", NotificationManager.IMPORTANCE_HIGH))
+            nm.createNotificationChannel(NotificationChannel("brew", Words.of(ctx, "Brew timer"), NotificationManager.IMPORTANCE_HIGH))
             nm.notify(7, android.app.Notification.Builder(ctx, "brew").setSmallIcon(R.drawable.ic_crema_mono).setContentTitle(title).setContentText(text)
                 .setStyle(android.app.Notification.BigTextStyle().bigText(text)).setAutoCancel(true)
                 .setContentIntent(PendingIntent.getActivity(ctx, 0, Intent(ctx, HomeActivity::class.java), PendingIntent.FLAG_IMMUTABLE)).build())

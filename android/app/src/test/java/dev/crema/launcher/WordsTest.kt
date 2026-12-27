@@ -40,4 +40,22 @@ class WordsTest {
         val tomorrow = ZonedDateTime.of(2026, 12, 24, 9, 0, 0, 0, zone).toInstant().toEpochMilli()
         assertEquals("Morgen 09:00", Today.whenOf(tomorrow, false, now.toInstant().toEpochMilli(), zone, Locale.GERMANY, say = german))
     }
+
+    // Clean up's reasons and the brew's ticket, also built outside Compose, take the same say
+    @Test fun cleanUpAndBrewAnswerInGerman() {
+        val en = words("values"); val de = words("values-de")
+        val byEn = en.entries.associate { it.value to de.getValue(it.key) }
+        val german = { s: String -> byEn[s] ?: s }
+        fun d(path: String, vararg kids: Clean.Node) = Clean.Node(path.substringAfterLast('/'), path, 0, 0, true, kids.toList())
+        fun f(path: String) = Clean.Node(path.substringAfterLast('/'), path, 10, 0, false)
+        val tree = Clean.Node("0", "", 0, 0, true, listOf(d("WhatsApp", f("WhatsApp/a.jpg")), d("Holiday", f("Holiday/1.jpg"), f("Holiday/2.jpg"))))
+        val plan = Clean.plan(tree, say = german)
+        assertEquals("WhatsApp legt hier seine eigenen Medien ab", plan.alone.single().why)
+        assertEquals("Ein Album", plan.units.single().why)
+        assertEquals("An album", Clean.plan(tree).units.single().why) // English unchanged without
+        assertEquals("Gleich wie Download/a.jpg", CleanUp.said(Clean.Why.DUPLICATE, "Download/a.jpg", german))
+        assertEquals("Seit 180 Tagen nichts geändert", CleanUp.said(Clean.Why.STALE, "", german))
+        val (t, x, _) = Brew.ended(5, pomodoro = false, resting = false, lateMs = 0, say = german)
+        assertEquals("Dein Aufguss ist fertig", t); assertEquals("Der 5-Minuten-Timer ist abgelaufen.", x)
+    }
 }
