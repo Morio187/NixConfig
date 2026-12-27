@@ -138,7 +138,7 @@ class DockCatsTest {
     // the walk: up from the dock onto the row above, and home at once when the page changes
     @Test fun theCatWalksTheRowAndComesHomeWhenThePageChanges() = setUp(still = false) {
         club(catXp = 100)
-        var rowAt: Rect? = null; var dockAt: Rect? = null; var catAt: Rect? = null
+        var rowAt: Rect? = null; var catAt: Rect? = null
         var away by mutableStateOf(false)
         val start = CatWalks.count; val cut = CatWalks.cut
         CatWalks.every = 1500
@@ -151,10 +151,10 @@ class DockCatsTest {
                 Box(Modifier.fillMaxWidth().offset(y = 10.dp)) {
                     Box(Modifier.align(Alignment.TopEnd).padding(end = 12.dp).onGloballyPositioned { catAt = it.boundsInWindow() }) {
                         Cat(132.dp, "house", Color(0x40000000), still = false, room = 50,
-                            row = { val r = rowAt; val d = dockAt; val c = catAt; if (r != null && d != null && c != null) rowTop(r, d.top, c, inset) else null }, away = { away })
+                            row = { val r = rowAt; val c = catAt; if (r != null && c != null) rowTop(r, c, inset) else null }, away = { away })
                     }
                 }
-                Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(72.dp).background(glass, RoundedCornerShape(14.dp)).onGloballyPositioned { dockAt = it.boundsInWindow() })
+                Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(72.dp).background(glass, RoundedCornerShape(14.dp)))
             }
         }
         rule.waitUntil(10000) { CatWalks.count == start + 1 }
@@ -163,6 +163,13 @@ class DockCatsTest {
         val top = rowAt!!.top.toInt() - rule.onNodeWithTag("home").fetchSemanticsNode().boundsInWindow.top.toInt()
         val shot = both("dock-walk", "home")
         assertTrue("the cat on the row's top", inked(shot, 0, top - (10 * k).toInt(), shot.width, top - k.toInt()) > 100)
+        // its soles on the top edge, not sunk into the row: nothing but the row's own grey just under its top
+        var sunk = 0
+        for (x in rowAt!!.left.toInt() + 60 until rowAt!!.right.toInt() - 60 step 2) for (y in top + 4 until top + (2 * k).toInt() step 2) { // clear of its round ends
+            val c = shot.getPixel(x, y)
+            if (Math.abs(android.graphics.Color.red(c) - 0x8A) + Math.abs(android.graphics.Color.green(c) - 0x7F) + Math.abs(android.graphics.Color.blue(c) - 0x74) > 60) sunk++
+        }
+        assertTrue("paws sunk into the row: $sunk", sunk < 10)
         rule.runOnIdle { away = true } // a swipe to another page
         rule.waitUntil(3000) { CatWalks.cut == cut + 1 }
         rule.mainClock.advanceTimeBy(4000)

@@ -237,11 +237,11 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
                 val r = row() ?: continue
                 val s = JSONArray(j.call("catRoam", r[0].toDouble(), r[1].toDouble(), r[2].toDouble()))
                 if (s.length() == 0) continue
-                out = true; cut[0] = false; CatWalks.count++
+                out = true; cut[0] = false; CatWalks.count++; CatWalks.out = true; CatWalks.row = r
                 rig.play(s) { JSONArray(j.call("catGo", rig["bx"].toDouble(), 0, "trot")) }
                 while (rig.busy) delay(200)
-                out = false
-            } } finally { scope.launch { home(j); out = false } } // hidden mid-walk: home at once
+                out = false; CatWalks.out = false
+            } } finally { scope.launch { home(j); out = false; CatWalks.out = false } } // hidden mid-walk: home at once
         }
     }
     val spark = look?.optJSONObject("fx")?.optString("spark").orEmpty()
@@ -454,13 +454,14 @@ internal object DockToys { @Volatile var drawn: List<String> = emptyList() }
 internal object DockSecond { @Volatile var drawn = "" }
 
 // test hooks, as the laptop's CREMA_WALK: ms between walks (0: 20–40 min), and how many went and were sent home
-internal object CatWalks { @Volatile var every = 0L; @Volatile var count = 0; @Volatile var cut = 0 }
+internal object CatWalks { @Volatile var every = 0L; @Volatile var count = 0; @Volatile var cut = 0; @Volatile var out = false; @Volatile var row: FloatArray? = null }
 
 // home's row above the dock as a top to walk along (WindowWalk.qml tops), in the cat's units from where it lies: a..b where
-// its box may stand, in from the row's rounded ends, and y the row's top from the dock's; all in window px, cat its box
-internal fun rowTop(row: androidx.compose.ui.geometry.Rect, dockTop: Float, cat: androidx.compose.ui.geometry.Rect, inset: Float): FloatArray {
+// its box may stand, in from the row's rounded ends, and y where its soles (unit 16 of its box, standing) meet the row's
+// top; all in window px, cat its box as drawn
+internal fun rowTop(row: androidx.compose.ui.geometry.Rect, cat: androidx.compose.ui.geometry.Rect, inset: Float): FloatArray {
     val k = cat.width / 30f
-    return floatArrayOf((row.left + inset - cat.left) / k, (row.right - inset - cat.left) / k - 30, (row.top - dockTop) / k)
+    return floatArrayOf((row.left + inset - cat.left) / k, (row.right - inset - cat.left) / k - 30, (row.top - cat.top) / k - 16)
 }
 
 // how often the dock cat batted at a new notification (CatMomentsTest reads it)

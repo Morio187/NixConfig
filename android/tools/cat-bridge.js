@@ -765,8 +765,9 @@ function dockTip(doc, big, device, now, day, hour) {
     return JSON.stringify({ doc: JSON.stringify(c.d), n: n });
 }
 // the walk on home's row above the dock (M.roam on one window top): a..b where it may stand, y the row's top, in cat
-// units from where it lies; [] for a row too short to walk
-function catRoam(a, b, y) { return JSON.stringify(b - a >= 40 ? M.roam([{ a: a, b: b, y: y }]) : []); }
+// units from where it lies; [] for a row too short to walk (20: a phone's row leaves 24–36 beside its 30-unit box, the
+// laptop's windows ask 40)
+function catRoam(a, b, y) { return JSON.stringify(b - a >= 20 ? M.roam([{ a: a, b: b, y: y }]) : []); }
 function catRoamHome(bx, by) { return JSON.stringify(M.roamHome(bx, by)); }
 
 // ---- the counter (Counter.qml serve and earn, CounterPlace.qml's cup), served by hand on the phone ----
