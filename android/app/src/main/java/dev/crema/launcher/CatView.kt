@@ -638,8 +638,9 @@ private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, rais
         // from the fur of the flank into the leg's own colour
         val e = j.p[1]; val f = j.p[2]
         if (!feetOnly || shins) drawPath(path(d.lower), Brush.linearGradient(0f to coat, 0.75f to sleeve, start = Offset(e[0].toFloat(), e[1].toFloat()), end = Offset(f[0].toFloat(), f[1].toFloat())), alpha = a)
-        fill(d.paw, if (far) darker(fr.pawC, 1.12f) else fr.pawC, a)
-        stroke(d.paw, rimC, 0.3f, a)
+        val paw = if (raised) CatGeometry.pawD(j.p[3], j.a, 1.25 * c.plan.paw, CatGeometry.footOf(c.plan, 2)) else d.paw // raised, the paw a size up: wider than the wrist, not a tube's end
+        fill(paw, if (far) darker(fr.pawC, 1.12f) else fr.pawC, a)
+        stroke(paw, rimC, 0.3f, a)
     }
     if (raised && r["pads"] > 0.05f) fill(CatGeometry.padsD(j.p[2], j.p[3], r["pads"].toDouble()), tint(fr.pawC, Color(0xa0d98a8a)), a) // turned open: a palm pad and four toe beans
     if (lower && !far && CatGeometry.footOf(fr.c.plan, i) != "hoof" && CatGeometry.footOf(fr.c.plan, i) != "talon") stroke(CatGeometry.toesD(j.p[3], j.a), rimC, 0.22f, a) // a hoof or a bird's foot has no toe lines
