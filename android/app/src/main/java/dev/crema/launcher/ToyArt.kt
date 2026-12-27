@@ -22,7 +22,7 @@ import org.json.JSONObject
 // The toys' full drawings and their moves, as the laptop's ToyArt.js has them (cat-bridge.js toyArt, toyTrack) and
 // PropShape.qml draws them: parts, each turning about its own pivot, of path layers filled and stroked in colours or
 // in gradients laid over the path's own bounds (SVG's objectBoundingBox). The parsing is plain data (UnitTest: ToyArtTest).
-internal class ToyArt(val box: FloatArray, val foot: Float, val parts: List<Part>) {
+internal class ToyArt(val box: FloatArray, val foot: Float, val parts: List<Part>, val sx: Float = 0f) { // sx: its shadow's middle, where that is off its origin
     class Part(val n: String, val px: Float, val py: Float, val o: Float, val back: Boolean, val l: List<Layer>)
     // a fill or stroke: one colour (argb), or a gradient: linear p = x1, y1, x2, y2; radial p = cx, cy, r; in shares of the bounds
     class Paint(val argb: Int, val radial: Boolean = false, val p: FloatArray? = null, val at: FloatArray? = null, val cs: IntArray? = null)
@@ -52,7 +52,7 @@ internal class ToyArt(val box: FloatArray, val foot: Float, val parts: List<Part
                     val l = ls.getJSONObject(j)
                     Layer(l.getString("d"), paint(l.opt("f")), paint(l.opt("s")), l.optDouble("w", 0.0).toFloat(), l.optDouble("o", 1.0).toFloat())
                 })
-            })
+            }, o.optDouble("sx", 0.0).toFloat())
         }
         // "#rrggbb" or "#aarrggbb", as Qt reads them
         fun argb(s: String): Int {
@@ -98,6 +98,17 @@ internal class ToyPose(val x: Float = 0f, val y: Float = 0f, val r: Float = 0f, 
     }
 }
 
+// a fling, every 1/30 s from let-go to landed (ToyArt.js flight, cat-bridge.js toyFlight): x a share of the way, lift in
+// cat units, spin in degrees, sx and sy its squash on a bounce
+internal class Flight(val x: Float, val lift: Float, val spin: Float, val sx: Float, val sy: Float) {
+    companion object {
+        fun track(json: String): List<Flight> = JSONArray(json).let { a -> List(a.length()) { i -> a.getJSONObject(i).let { o ->
+            fun f(k: String) = o.getDouble(k).toFloat()
+            Flight(f("x"), f("lift"), f("spin"), f("sx"), f("sy"))
+        } } }
+    }
+}
+
 // PropShape.qml's Moved: scaled, then turned, about its pivot, then shifted
 private inline fun DrawScope.moved(q: ToyPose?, px: Float, py: Float, block: DrawScope.() -> Unit) {
     if (q == null) return block()
@@ -130,4 +141,8 @@ internal object ToyArts {
     }
     // its move after a knock from the side d
     suspend fun track(j: CatJs, kind: String, d: Int): List<ToyPose?> = "$kind$d".let { key -> tracks[key] ?: ToyPose.track(j.call("toyTrack", kind, d)).also { tracks[key] = it } }
+    // a fling let go lift cat units up, to land dx cat units on; scale: its cat units a prop unit
+    suspend fun flight(j: CatJs, kind: String, scale: Float, lift: Float, dx: Float): List<Flight> = Flight.track(j.call("toyFlight", kind, scale.toDouble(), lift.toDouble(), dx.toDouble()))
+    // the room's lamp ("lamp", on: switched on), post ("post") or basket ("basket"), its move every 1/30 s, the last at rest
+    suspend fun room(j: CatJs, which: String, on: Boolean = true): List<ToyPose?> = "room$which$on".let { key -> tracks[key] ?: ToyPose.track(j.call("roomTrack", which, on)).also { tracks[key] = it } }
 }

@@ -1,8 +1,6 @@
 package dev.crema.launcher
 
 import androidx.compose.animation.core.EaseInOutSine
-import androidx.compose.animation.core.EaseOutBounce
-import androidx.compose.animation.core.EaseOutQuad
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
@@ -12,15 +10,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -43,7 +42,7 @@ internal val TOY_SPOTS = listOf(
 internal class Toy(o: JSONObject, spot: Triple<Float, Float, Float>, k: Float, private val w: Float, private val ground: Float, floor: Float, away: Boolean) {
     val id: String = o.getString("id")
     val name: String = o.getString("name")
-    private val scale: Float
+    private val scale: Float // px a prop unit
     val half: Float // of its width, on the screen
     private val low: Float // from its middle down to the floor
     val depth = spot.second * floor // how far before the rug's line it stands
@@ -55,7 +54,7 @@ internal class Toy(o: JSONObject, spot: Triple<Float, Float, Float>, k: Float, p
     }
     var x by mutableFloatStateOf(inside(spot.first * w))
     var lift by mutableFloatStateOf(0f)
-    private var turn by mutableFloatStateOf(lean)
+    private var spin by mutableFloatStateOf(0f) // turned while it flies
     private var pose by mutableStateOf<ToyPose?>(null) // its own move after a knock (ToyArt.js pose)
     var stow by mutableFloatStateOf(if (away) 1f else 0f) // 0 on the floor, 1 in the basket
     var job: Job? = null
@@ -65,11 +64,19 @@ internal class Toy(o: JSONObject, spot: Triple<Float, Float, Float>, k: Float, p
 
     fun hit(at: Offset, least: Float) = stow == 0f && abs(at.x - x) <= max(half, least) && at.y >= y - maxOf(low, half, least) && at.y <= y + max(low, least)
 
-    // let go of: it rolls on with the hand's speed (px per ms) and drops to the floor
-    suspend fun fling(vx: Float, rolled: (Float) -> Unit) = coroutineScope {
-        val from = x; val to = inside(x + vx * 280); val turned = turn
-        launch { animate(lift, 0f, animationSpec = tween(600, easing = EaseOutBounce)) { v, _ -> lift = v } }
-        animate(0f, 1f, animationSpec = tween(600, easing = EaseOutQuad)) { v, _ -> x = from + (to - from) * v; turn = turned + (x - from) / half * 40; rolled(x) }
+    // let go of with the hand's speed (px per ms): where it lands (Piece.qml), and its scale for ToyArt.js flight
+    fun landing(vx: Float) = inside(x + vx.coerceIn(-1.5f, 1.5f) * 280)
+    fun units(k: Float) = scale / k
+    // flung: it flies on, falls, bounces by what it is made of and rolls to a stop (cat-bridge.js toyFlight, one step every 1/30 s)
+    suspend fun fling(to: Float, track: List<Flight>, k: Float, rolled: (Float) -> Unit) {
+        val from = x
+        try {
+            animate(0f, (track.size - 1).toFloat(), animationSpec = tween((track.size - 1) * 1000 / 30, easing = LinearEasing)) { v, _ ->
+                val q = track[v.toInt()]
+                x = from + (to - from) * q.x; lift = q.lift * k; spin = q.spin; pose = ToyPose(sx = q.sx, sy = q.sy); rolled(x)
+            }
+            x = to; lift = 0f
+        } finally { spin = 0f; pose = null } // caught mid-air, it stays where the hand took it
     }
     // knocked: its own move (cat-bridge.js toyTrack, a pose every 1/30 s), then at rest
     suspend fun knock(track: List<ToyPose?>) {
@@ -78,14 +85,24 @@ internal class Toy(o: JSONObject, spot: Triple<Float, Float, Float>, k: Float, p
     }
     suspend fun put(away: Boolean, wait: Long) {
         delay(wait)
-        if (!away) { lift = 0f; turn = lean }
+        if (!away) lift = 0f
         animate(stow, if (away) 1f else 0f, animationSpec = tween(420, easing = EaseInOutSine)) { v, _ -> stow = v }
     }
 
     fun draw(on: DrawScope, basket: Rect, k: Float) {
         if (stow >= 1f) return
         val at = Offset(x + (basket.center.x - x) * stow, y + (basket.top + 4 * k - y) * stow - sin(PI.toFloat() * stow) * 30 * k)
-        ToyArts[id]?.let { on.drawToy(it, at.x, at.y, scale * (1 - 0.6f * stow), pose, 1 - stow * stow, turn) }
+        val a = ToyArts[id] ?: return
+        val f = 1 - 0.6f * stow; val alpha = 1 - stow * stow
+        if (id != "portal" && a.foot > 0f) { // its shadow on the floor, thrown a little right by the light from the left, smaller and fainter the higher it is
+            val q = pose
+            val part = 1 / (1 + max(0f, lift / k - (q?.y ?: 0f) * scale / k) / 24)
+            val sw = a.foot * scale * 2.5f * (0.6f + 0.4f * part) * (q?.sx?.takeIf { it > 0f } ?: 1f) * f
+            val sh = min(sw * 0.2f, 3 * k * f)
+            val c = Offset(at.x + (a.sx + (q?.x ?: 0f)) * scale * f + 0.05f * sw, at.y + (low + lift) * f - sh * 0.05f)
+            on.scale(1f, sh / sw, c) { drawCircle(Brush.radialGradient(0f to Color(0x8C1C0F08), 0.55f to Color(0x4D1C0F08), 1f to Color(0x001C0F08), center = c, radius = sw / 2), sw / 2, c, alpha = 0.9f * part * alpha) }
+        }
+        on.drawToy(a, at.x, at.y, scale * f, pose, alpha, lean + spin)
     }
 }
 

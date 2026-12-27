@@ -3,6 +3,8 @@ package dev.crema.launcher
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseInOutSine
 import androidx.compose.animation.core.EaseOutBounce
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -180,6 +182,22 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
         var lamp by remember { mutableStateOf(true) } // the standing lamp (Lamp.qml); off after dark, the room goes dim
         var marks by remember { mutableFloatStateOf(0f) } // the post's claw marks, fading 0.1 every 15 s
         LaunchedEffect(marks > 0f) { while (marks > 0f) { delay(15_000); marks = (marks - 0.1f).coerceAtLeast(0f) } }
+        // the room's own moves (ToyArt.js): the lamp's chain tugged (Lamp.qml), the post's pompom (Post.qml), the basket's hop (ToyBox.qml)
+        var lampQ by remember { mutableStateOf<ToyPose?>(null) }
+        var postQ by remember { mutableStateOf<ToyPose?>(null) }
+        var basketQ by remember { mutableStateOf<ToyPose?>(null) }
+        val moving = remember { HashMap<String, Job>() }
+        fun roomMove(which: String, on: Boolean = true, set: (ToyPose?) -> Unit) { // none under Less motion, as the laptop's pace 0
+            val j = js ?: return
+            if (Calm.on(ctx)) return
+            moving[which]?.cancel()
+            moving[which] = scope.launch {
+                val tr = ToyArts.room(j, which, on)
+                PlaceSeen.played(which)
+                animate(0f, (tr.size - 1).toFloat(), animationSpec = tween((tr.size - 1) * 1000 / 30, easing = LinearEasing)) { v, _ -> set(tr[v.toInt()]) }
+                set(null)
+            }
+        }
         val lampRect = Rect(m, floorY + 6 - 62 * k, m + 16 * k, floorY + 6)
         val basketRect = Rect(m, ground + k - 15 * k, m + 26 * k, ground + k)
         val postRect = Rect(w - m - 14 * k, ground + k - 44 * k, w - m, ground + k)
@@ -247,8 +265,11 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
         }
         fun flung(t: Toy, vx: Float) {
             if (t.id == "yarn") thread.start(scope, t.x)
+            val to = t.landing(vx); val lift = t.lift / k; val dx = (to - t.x) / k
             t.job = scope.launch {
-                t.fling(vx) { if (t.id == "yarn") thread.to = it }
+                val flight = js?.takeIf { !Calm.on(ctx) }?.let { ToyArts.flight(it, t.id, t.units(k), lift, dx) }
+                if (flight != null) { t.fling(to, flight, k) { if (t.id == "yarn") thread.to = it }; PlaceSeen.played("flight") }
+                else { t.x = to; t.lift = 0f; if (t.id == "yarn") thread.to = to } // no sandbox, or Less motion: it is there at once
                 count("flings")
                 val j = js ?: return@launch
                 var way = 1
@@ -259,6 +280,7 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
             away = !away
             val now = away
             toys.forEachIndexed { i, t -> t.job?.cancel(); t.job = scope.launch { t.put(now, i * 60L) } }
+            roomMove("basket") { basketQ = it }
             Sync.edit(ctx) { j, doc, device -> j.call("toysTidy", doc, now, device, System.currentTimeMillis(), java.time.LocalDate.now().toString()) }
             val j = js ?: return
             go { reach(if (now) basketRect.center.x else w / 2, 13 * k, "trot", { j.call("placeTidy", now) }) }
@@ -370,9 +392,9 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
                 val j = js
                 when {
                     up != null && j != null && giftArt != null && giftRect.inflate(2 * k).contains(down.position) -> takeGift()
-                    up != null && j != null && lampRect.inflate(2 * k).contains(down.position) -> lamp = !lamp
+                    up != null && j != null && lampRect.inflate(2 * k).contains(down.position) -> { lamp = !lamp; roomMove("lamp", lamp) { lampQ = it } }
                     up != null && j != null && postRect.inflate(2 * k).contains(down.position) -> go { // it sharpens its claws; the marks fade over minutes
-                        reach(postRect.center.x, postRect.width / 2, "trot", { j.call("placeScratch") }, 500) { marks = 1f }
+                        reach(postRect.center.x, postRect.width / 2, "trot", { j.call("placeScratch") }, 500) { marks = 1f; roomMove("post") { postQ = it } }
                     }
                     up != null && j != null && toys.isNotEmpty() && basketRect.inflate(2 * k).contains(down.position) -> tidy()
                     up != null && j != null && basketRect.inflate(2 * k).contains(down.position) -> go { // it trots over and looks in, ears down
@@ -415,12 +437,15 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
             if (flash > 0f) drawRect(Color.White, alpha = flash * 0.6f, size = Size(w, floorY))
             // the lamp (Lamp.qml): its glow after dark while on, its shade lit or not
             if (lamp && !day) ToyArts["roomGlow"]?.let { drawToy(it, lampRect.left, lampRect.top, k) }
-            ToyArts["roomLamp"]?.let { drawToy(it, lampRect.left, lampRect.top, k, ToyPose(parts = mapOf("lit" to ToyPose(o = if (lamp) 1f else 0f)))) }
-            // the basket (ToyBox.qml): its back, the toys peeking out, its front
-            ToyArts["roomBasketBack"]?.let { drawToy(it, basketRect.left, basketRect.top, k) }
-            peeking(if (toys.isNotEmpty() && toys.all { it.stow >= 1f }) owned else owned.drop(TOY_SPOTS.size), basketRect, k)
-            ToyArts["roomBasket"]?.let { drawToy(it, basketRect.left, basketRect.top, k) }
-            ToyArts["roomPost"]?.let { drawToy(it, postRect.left, postRect.top, k, ToyPose(parts = mapOf("marks" to ToyPose(o = marks)))) }
+            ToyArts["roomLamp"]?.let { drawToy(it, lampRect.left, lampRect.top, k, lampQ ?: ToyPose(parts = mapOf("lit" to ToyPose(o = if (lamp) 1f else 0f)))) }
+            // the basket (ToyBox.qml): its back, the toys peeking out, its front, hopping as one about its foot
+            val bq = basketQ
+            withTransform({ translate(0f, (bq?.y ?: 0f) * k); scale(bq?.sx ?: 1f, bq?.sy ?: 1f, Offset(basketRect.center.x, basketRect.bottom)) }) {
+                ToyArts["roomBasketBack"]?.let { drawToy(it, basketRect.left, basketRect.top, k) }
+                peeking(if (toys.isNotEmpty() && toys.all { it.stow >= 1f }) owned else owned.drop(TOY_SPOTS.size), basketRect, k)
+                ToyArts["roomBasket"]?.let { drawToy(it, basketRect.left, basketRect.top, k) }
+            }
+            ToyArts["roomPost"]?.let { drawToy(it, postRect.left, postRect.top, k, ToyPose(parts = (postQ?.parts ?: emptyMap()) + ("marks" to ToyPose(o = marks)))) }
             if (!day && !lamp) drawRect(Color(0xFF0C0806), alpha = 0.4f, size = Size(w, h)) // the lamp off after dark: the room goes dim
             // the treat on the floor, about a fish long
             val toy = { t: Toy -> if (t.id == "yarn") thread.draw(this, ground + t.depth); t.draw(this, basketRect, k) }
@@ -553,6 +578,13 @@ private fun DrawScope.room(w: Float, h: Float, floorY: Float, ground: Float, kin
     val rh = (h - floorY) * 0.28f; val rx = w * 0.25f; val ry = ground - rh * 0.55f; val rw = w * 0.5f // under the cat, clear of the basket and post
     drawRoundRect(rug.first, Offset(rx, ry), Size(rw, rh), CornerRadius(rh / 2), alpha = 0.8f)
     drawRoundRect(rug.second, Offset(rx + 3 * density, ry + 3 * density), Size(rw - 6 * density, rh - 6 * density), CornerRadius(rh / 2), style = Stroke(6 * density), alpha = 0.8f)
+}
+
+// what the place played, by name (CatToysTest reads it): "lamp", "post", "basket", "flight"
+internal object PlaceSeen {
+    private val n = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    fun played(what: String) { n.merge(what, 1, Int::plus) }
+    operator fun get(what: String) = n[what] ?: 0
 }
 
 // the room's own pieces in ToyArt.js

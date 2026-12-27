@@ -28,6 +28,14 @@ class ToyArtTest {
         assertEquals(1f, q.x); assertEquals(1f, q.sy); assertEquals(3f, q.py); assertNull(q.px)
         assertEquals(0.5f, q.parts["ball"]!!.o); assertEquals(0.9f, q.parts["ball"]!!.sx)
         assertNull(ToyArt.parse("null"))
+        assertEquals(0f, a.sx)
+        assertEquals(-2.8f, ToyArt.parse("""{"box":[-5.6,-1.2,0.1,1.15],"foot":2.4,"sx":-2.8,"parts":[]}""")!!.sx)
+    }
+
+    @Test fun aFlightReads() {
+        val f = Flight.track("""[{"x":0,"lift":12,"spin":0,"sx":1,"sy":1},{"x":0.5,"lift":0,"spin":-30.5,"sx":1.2,"sy":0.83}]""")
+        assertEquals(2, f.size)
+        assertEquals(12f, f[0].lift); assertEquals(0.5f, f[1].x); assertEquals(-30.5f, f[1].spin); assertEquals(0.83f, f[1].sy)
     }
 
     @Test fun everyToyInTheBundleHasADrawingAndAMove() {
@@ -35,10 +43,11 @@ class ToyArtTest {
         assumeTrue("run tools/export.js first", js.isFile)
         val script = """
             const src = require("fs").readFileSync(process.argv[1], "utf8");
-            const B = new Function(src + ";return { toyArt, toyTrack, C };")();
+            const B = new Function(src + ";return { toyArt, toyTrack, toyFlight, roomTrack, C };")();
             const out = {};
             for (const id of B.C.furniture.map(f => f.id).concat(["roomGlow", "roomLamp", "roomPost", "roomBasketBack", "roomBasket"]))
-                out[id] = { art: B.toyArt(id), right: B.toyTrack(id, 1), left: B.toyTrack(id, -1) };
+                out[id] = { art: B.toyArt(id), right: B.toyTrack(id, 1), left: B.toyTrack(id, -1), flight: B.toyFlight(id, 0.8, 10, -30) };
+            for (const w of ["lamp", "post", "basket"]) out["room-" + w] = { room: B.roomTrack(w, true) };
             process.stdout.write(JSON.stringify(out));
         """
         val got = try {
@@ -49,8 +58,15 @@ class ToyArtTest {
         assumeTrue("node is not on the PATH", got != null)
         val all = JSONObject(got!!)
         assertTrue("the club's 50 toys and the room's 5: ${all.length()}", all.length() >= 55)
-        for (id in all.keys()) {
+        for (w in listOf("lamp", "post", "basket")) {
+            val tr = ToyPose.track(all.getJSONObject("room-$w").getString("room"))
+            assertTrue(w, tr.size > 10 && tr.all { it != null })
+            all.remove("room-$w")
+        }
+        for (id in all.keys().asSequence().toList()) {
             val o = all.getJSONObject(id)
+            val fl = Flight.track(o.getString("flight"))
+            assertTrue(id, fl.size >= 2 && fl.first().lift == 10f && fl.last().x == 1f && fl.last().lift == 0f)
             val a = ToyArt.parse(o.getString("art"))
             assertNotNull(id, a)
             assertTrue(id, a!!.parts.isNotEmpty() && a.box[2] > a.box[0] && a.box[3] > a.box[1])

@@ -73,6 +73,19 @@ function toyTrack(kind, d) {
     for (var i = 0; i * 1000 / 30 < A.SPAN * 1000; i++) out.push(A.pose(kind, i / 30, d));
     return JSON.stringify(out);
 }
+// a fling (A.flight, as Piece.qml lets go): every 1/30 s from let-go to landed, { x: the share of dx, lift, spin, sx, sy }
+function toyFlight(kind, scale, lift, dx) {
+    var f = A.flight(kind, scale, lift, dx), n = Math.max(1, Math.round(f.ms * 30 / 1000)), at = [];
+    for (var i = 0; i <= n; i++) at.push(f.at(i / n));
+    return JSON.stringify(at);
+}
+// the room's own moves every 1/30 s, the last at rest: the lamp's tug (Lamp.qml, on: switched on), the post's pompom
+// (Post.qml, its marks left to the caller) and the basket's hop (ToyBox.qml)
+function roomTrack(which, on) {
+    var len = which === "lamp" ? 1 : which === "post" ? 1.6 : 0.6, out = [];
+    for (var i = 0; i <= Math.round(len * 30); i++) out.push(which === "lamp" ? A.lampPose(i / 30, on) : which === "post" ? A.postPose(i / 30, 0) : A.basketPose(i / 30));
+    return JSON.stringify(out);
+}
 // the bar furniture out beside the cat (club.json:shelf, Bar.qml's props row), first out first
 function dockShelf(doc) {
     var a = fileOf(JSON.parse(doc), "club.json");

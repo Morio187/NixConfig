@@ -439,6 +439,23 @@ const [c1, c2, c3] = ofTier("common");
         }
     }
     assert.equal(B2.toyArt("sofa?"), "null");
+    // a fling (ToyArt.js flight): from the hand's height to the floor dx on, every 1/30 s, landed and still at the end
+    const B3 = new Function(`${bundle}\nreturn { toyFlight, roomTrack };`)();
+    for (const id of ["yarn", "box", "balloon"]) {
+        const fl = JSON.parse(B3.toyFlight(id, 1, 12, 40)), f = B2.A.flight(id, 1, 12, 40);
+        assert.equal(fl.length, Math.round(f.ms * 30 / 1000) + 1, id);
+        assert.deepEqual([fl[0].x, fl[0].lift], [0, 12], `${id} leaves the hand`);
+        assert.deepEqual([fl.at(-1).x, fl.at(-1).lift, fl.at(-1).spin % 360], [1, 0, 0], `${id} lands where it was sent, upright`);
+        assert.ok(fl.every(q => ["x", "lift", "spin", "sx", "sy"].every(k => Number.isFinite(q[k]))), id);
+    }
+    assert.ok(JSON.parse(B3.toyFlight("yarn", 1, 12, 40)).some(q => q.sy < 0.99), "the yarn squashes as it lands");
+    // the room's own: each move ends at rest, the lamp lit or out as it was switched
+    for (const [w, n] of [["lamp", 31], ["post", 49], ["basket", 19]]) assert.equal(JSON.parse(B3.roomTrack(w, true)).length, n, w);
+    const lampOn = JSON.parse(B3.roomTrack("lamp", true)), lampOff = JSON.parse(B3.roomTrack("lamp", false));
+    assert.deepEqual([lampOn.at(-1).parts.lit.o, lampOff.at(-1).parts.lit.o, lampOn.at(-1).parts.chain.r], [1, 0, 0]);
+    assert.ok(lampOn.some(q => q.parts.chain.y > 1), "the chain is pulled");
+    assert.ok(JSON.parse(B3.roomTrack("post", true)).some(q => Math.abs(q.parts.pom.r) > 10), "the pompom swings");
+    assert.ok(JSON.parse(B3.roomTrack("basket", true)).some(q => q.y < -1), "the basket hops");
     const shelf = JSON.parse(club()); shelf.fields["club.json:shelf"] = field(["crown", "sofa?", "yarn"]);
     assert.deepEqual(JSON.parse(B2.dockShelf(JSON.stringify(shelf))).map(f => [f.id, f.m]), [["crown", "crowns itself"], ["yarn", ""]]);
     const ctx = JSON.stringify({ month: 5, hour: 12, weather: "clear", day: true });

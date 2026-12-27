@@ -87,16 +87,41 @@ class CatToysTest {
         room.performTouchInput { click(at(box)) }
         tick(2200); shot("toys-play")
         val other = TOY_SPOTS[order.indices.first { it != order.indexOf("box") && TOY_SPOTS[it].first < 0.4f }]
+        val flights = PlaceSeen["flight"]; val hops = PlaceSeen["basket"]
         room.performTouchInput { swipe(at(other), at(other) + Offset(width * 0.3f, -height * 0.05f), 150) }
         tick(1800); shot("toys-fling")
+        rule.waitUntil(10000) { rule.mainClock.advanceTimeBy(50); PlaceSeen["flight"] == flights + 1 } // it flew ToyArt.js's arc
         rule.waitUntil(20000) { rule.mainClock.advanceTimeBy(50); stat("flings") == 1L } // written once it is quiet
         assertEquals(1L, stat("toyPlays")); assertEquals(1L, stat("placeVisits"))
         room.performTouchInput { click(Offset(16.dp.toPx() + 13 * width / 86f, height * 0.78f - 6 * width / 86f)) }
         rule.waitUntil(10000) { rule.mainClock.advanceTimeBy(50); away() }
+        rule.waitUntil(5000) { rule.mainClock.advanceTimeBy(50); PlaceSeen["basket"] == hops + 1 } // and the basket hopped
         tick(2500); shot("toys-away")
         // in the basket nothing on the floor answers any more
         room.performTouchInput { click(at(box)) }
         tick(4500); assertEquals(1L, stat("toyPlays"))
+    }
+
+    // the room's own (ToyArt.js lampPose, postPose): a tap on the lamp tugs its chain, the cat's scratch swings the post's
+    // pompom; under Less motion the lamp only switches
+    @Test fun theLampIsTuggedAndThePompomSwings() {
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        openPlace()
+        val room = rule.onNodeWithContentDescription("The cat on its rug", useUnmergedTree = true)
+        val k = { w: Float -> w / 86f }
+        val lamp = PlaceSeen["lamp"]; val post = PlaceSeen["post"]
+        room.performTouchInput { click(Offset(16.dp.toPx() + 8 * k(width.toFloat()), height * 0.55f - 20 * k(width.toFloat()))) }
+        rule.waitUntil(5000) { rule.mainClock.advanceTimeBy(50); PlaceSeen["lamp"] == lamp + 1 }
+        tick(300); shot("room-lamp")
+        room.performTouchInput { click(Offset(width - 16.dp.toPx() - 7 * k(width.toFloat()), height * 0.78f - 30 * k(width.toFloat()))) }
+        rule.waitUntil(15000) { rule.mainClock.advanceTimeBy(50); PlaceSeen["post"] == post + 1 } // once its claws are in
+        tick(300); shot("room-pompom")
+        val calm = prefs.getBoolean("still", false)
+        try {
+            prefs.edit().putBoolean("still", true).commit()
+            room.performTouchInput { click(Offset(16.dp.toPx() + 8 * k(width.toFloat()), height * 0.55f - 20 * k(width.toFloat()))) }
+            tick(1500); assertEquals(lamp + 1, PlaceSeen["lamp"])
+        } finally { prefs.edit().putBoolean("still", calm).commit() }
     }
 
     // the laptop's cat left a gift today (a made-up one, in this test's own doc): it sits on the rug, and a tap has the
