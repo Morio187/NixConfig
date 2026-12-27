@@ -868,7 +868,7 @@ Object.assign(sp, {
     // black, no tip shading in); black ears, nose and feet
     skunk: (f, s) => ({ fur: f, inner: f, nose: "#1a1616", plan: "skunk", ear: "small", earIn: f, stripes: false, tail: { w: 5, c: f, tip: lum(f) < 0.3 ? "" : s, top: s }, body: [coat({ f: s, under: false, d: spine(0, 20, 3) })], head: [{ f: s, d: "M6.5 2.4L7.2 5.8L6.5 7.4L5.8 5.8Z" }], moves: ["vanishes in smoke"] }),
     // a white face, a black stripe from the nose over each eye back to the ear
-    badger: (f, w) => ({ fur: f, ear: "small", earIn: w, stripes: false, eye: "#2a1e18", iris: "#1a1210", plan: "badger", legs: ["#2a2420", "#2a2420"], paw: "#2a2420", tail: { k: "stub", c: f, w: 1.4 },
+    badger: (f, w) => ({ fur: f, ear: "small", earIn: w, stripes: false, eye: "#2a1e18", iris: "#1a1210", plan: "badger", rim: "#84766a", legs: ["#2a2420", "#2a2420"], paw: "#2a2420", tail: { k: "stub", c: f, w: 1.4 },
         head: [{ f: w, d: ell(6.5, 7.4, 5.4, 4.8) }, { f: "#2a2420", d: "M3.6 9.8Q3.1 7 2.2 4.3L3.9 3.4Q5.3 6 5.4 9.6ZM6 9.6Q6.9 6.4 9.2 3.3L10.9 4.1Q8.6 7 7.4 9.9Z" }], moves: ["scratches its back"] }),
     fennec: (f, w) => ({ fur: f, inner: w, ear: "fennec", earIn: "#f0c0b0", stripes: false, tail: { w: 3.8, tip: "#2a2018" }, body: [chest(w)], head: [{ f: w, d: MUZZLE }], moves: ["mouse dive"], plan: "fennec" }),
     // the cheetah's tear lines, bold enough to see on the bar, from the eye to the corner of the mouth
@@ -921,7 +921,7 @@ tenCoats.forEach(([n, c]) => add("uncommon", n + " blaze", merge({ fur: c }, pat
 ].forEach(([n, g], gi) => bases.forEach(([b, coat], bi) => add("rare", b + " " + n, merge(coat, gear[g](gearColours[(bi + gi + 2) % 5])), 10, ["gear", gearKind[g]])));
 // epic: more animals
 [["Red squirrel", sp.squirrel("#b8582a", "#f2e6d4")], ["Grey squirrel", greySquirrel("#8a8682", "#ece8e2")], ["Black squirrel", Object.assign(greySquirrel("#3c3632", "#544c46"), { rim: "#6e645c" })],
- ["Skunk", sp.skunk("#222024", W)], ["Cream skunk", sp.skunk("#e8d8b8", "#fbf6ee")], ["Badger", sp.badger("#8a8682", W)], ["Honey badger", merge(Object.assign(sp.badger("#2a2420", "#d8d0c4"), { head: [{ f: "#d8d0c4", d: "M1.4 6.2Q1.4 2.6 6.5 2.3Q11.6 2.6 11.6 6.2Q9 5.3 6.5 5.4Q4 5.3 1.4 6.2Z" }] }),
+ ["Skunk", sp.skunk("#222024", W)], ["Cream skunk", sp.skunk("#e8d8b8", "#fbf6ee")], ["Badger", sp.badger("#8a8682", W)], ["Honey badger", merge(Object.assign(sp.badger("#322b27", "#d8d0c4"), { head: [{ f: "#d8d0c4", d: "M1.4 6.2Q1.4 2.6 6.5 2.3Q11.6 2.6 11.6 6.2Q9 5.3 6.5 5.4Q4 5.3 1.4 6.2Z" }] }),
      { inner: "#2a2420", body: [coat({ f: "#d8d0c4", under: false, d: spine(0, 20, 4.2) })] })], // its face and snout black below a pale crown; the mantle along the back, its short legs black
  ["Fennec fox", sp.fennec("#e8c890", W)], ["Pale fennec", sp.fennec("#f2e6cc", W)], ["Cheetah", sp.cheetah("#e0b060", "#2a2018")], ["King cheetah", merge(sp.cheetah("#e0b060", "#2a2018"), { body: [coat({ f: "#2a2018", under: false, d: spine(2, 19, 1.5).replace(/(\d) (-?[\d.]+)/g, (m, x, y) => x + " " + r2(+y + 0.8)) })] })],
  ["Jaguar", sp.jaguar("#d89a48", "#2a1a10")], ["Black jaguar", merge(sp.jaguar("#2f2926", "#1f1a19"), { eye: "#e8c860", inner: "#3a3230", shade: "#37302d", rim: "#86776b", tail: { c: "#2c2624", ring: "#262120", w: 2.6 }, planOver: { tail: { carry: "low" } } })],
