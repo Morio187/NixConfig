@@ -181,10 +181,12 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
     }
     // the bar furniture out beside it (Bar.qml's props row): drawn left of it, their tricks in its idle draw
     var shelf by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var gifts by remember { mutableStateOf("[]") } // the finished sets' rewards switched on, in its idle draw as on the laptop
     LaunchedEffect(js, Sync.saved.intValue) {
         val j = js ?: return@LaunchedEffect
         if (inPlace) return@LaunchedEffect // the screensaver's cat has no bar beside it
         val doc = Sync.doc(ctx) ?: return@LaunchedEffect
+        gifts = j.call("catGifts", doc)
         val a = JSONArray(j.call("dockShelf", doc)); val l = List(a.length()) { a.getJSONObject(it) }
         ToyArts.load(j, l.map { it.getString("id") })
         shelf = l
@@ -226,7 +228,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
                 val c = Calendar.getInstance()
                 val cx = catContext(c.get(Calendar.MONTH), c.get(Calendar.HOUR_OF_DAY), Media.now?.playing == true, Sky.kind, Sky.day, Power.read(ctx))
                 val pick = JSONObject(j.call("catPick", cx,
-                    JSONArray(recent).toString(), lk.optJSONArray("moves")?.toString() ?: "[]", room, inPlace, JSONArray(shelf.mapNotNull { it.optString("m").ifEmpty { null } }).toString()))
+                    JSONArray(recent).toString(), lk.optJSONArray("moves")?.toString() ?: "[]", room, inPlace, JSONArray(shelf.mapNotNull { it.optString("m").ifEmpty { null } }).toString(), gifts))
                 recent.add(pick.getString("n")); if (recent.size > 15) recent.removeAt(0)
                 if (pick.getString("n") == "full-moon zoomies") count("moonZoomies", first = true)
                 rig.play(pick.getJSONArray("s"), pick.optBoolean("lies")) { JSONArray(j.call("catGo", rig["bx"].toDouble(), 0, "trot")) }

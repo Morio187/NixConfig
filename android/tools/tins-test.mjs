@@ -427,7 +427,7 @@ const [c1, c2, c3] = ofTier("common");
     assert.equal(B.placeGiftTake(JSON.stringify(v1), me, NOW, DAY), "null", "catXp a plain field");
 }
 { // the toys' full drawings (ToyArt.js) and their moves after a knock, for every piece and the room's own
-    const B2 = new Function(`${bundle}\nreturn { toyArt, toyTrack, dockShelf, catPick, A };`)();
+    const B2 = new Function(`${bundle}\nreturn { toyArt, toyTrack, dockShelf, catPick, catGifts, S, A };`)();
     for (const id of B.C.furniture.map(f => f.id).concat(["roomGlow", "roomLamp", "roomPost", "roomBasketBack", "roomBasket"])) {
         const a = JSON.parse(B2.toyArt(id));
         assert.ok(a && a.box.length === 4 && a.parts.length && a.parts.every(p => p.n && p.l.length && p.l.every(l => typeof l.d === "string" && (l.f || l.s))), id);
@@ -443,6 +443,18 @@ const [c1, c2, c3] = ofTier("common");
     assert.deepEqual(JSON.parse(B2.dockShelf(JSON.stringify(shelf))).map(f => [f.id, f.m]), [["crown", "crowns itself"], ["yarn", ""]]);
     const ctx = JSON.stringify({ month: 5, hour: 12, weather: "clear", day: true });
     assert.ok(Array.from({ length: 300 }, () => JSON.parse(B2.catPick(ctx, "[]", "[]", 60, false, '["crowns itself"]')).n).includes("crowns itself"), "the furniture's trick is drawn");
+    // the sets finished and switched on: their rewards in its idle draw, one in eight as on the laptop (CafeCat.qml gifts)
+    for (const st of [B2.S.sets.find(x => x.reward.m), B2.S.sets.find(x => !x.reward.m)]) {
+        const own = Object.fromEntries(st.skins.map(id => [id, 1])), g = JSON.parse(club({ owned: own }));
+        assert.deepEqual(JSON.parse(B2.catGifts(JSON.stringify(g))), [], "finished but off");
+        g.fields["club.json:rewardsOn"] = field({ [st.id]: true });
+        assert.deepEqual(JSON.parse(B2.catGifts(JSON.stringify(g))), [st.reward]);
+        const short = JSON.parse(JSON.stringify(g)); short.counters["wardrobe.json:owned"] = share({ [st.skins[0]]: 1 });
+        assert.deepEqual(JSON.parse(B2.catGifts(JSON.stringify(short))), [], "not finished");
+        const name = st.reward.m || "reward " + st.reward.t + " " + st.reward.p, gifts = B2.catGifts(JSON.stringify(g));
+        const drawn = Array.from({ length: 400 }, () => JSON.parse(B2.catPick(ctx, "[]", "[]", 60, false, "[]", gifts)));
+        assert.ok(drawn.some(m => m.n === name && m.s.length), `${st.id}'s reward is drawn`);
+    }
 }
 { // café themes (Club.qml buyTheme): paid once, never on credit, the renown's not for sale, and worn at once
     const L = new Function(`${bundle}\nreturn { lookView, lookBuy, LOOKS };`)();

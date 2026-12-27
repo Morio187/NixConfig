@@ -22,7 +22,8 @@ function catSkins() {
 }
 // ctx: { month, hour, weather, cold, hot, day, moon, flat, music }; recent: the last 15 move names; lookMoves: the skin's own
 // learnt: the tricks the bar furniture out beside it teaches (dockShelf's m), one draw in eight as on the laptop
-function catPick(ctxJson, recentJson, lookMovesJson, room, inPlace, learntJson) { // inPlace: only moves that stay where it lies (the cat's place has no 60 units to roam)
+// gifts: the rewards of the sets finished and switched on (catGifts), one draw in eight as on the laptop
+function catPick(ctxJson, recentJson, lookMovesJson, room, inPlace, learntJson, giftsJson) { // inPlace: only moves that stay where it lies (the cat's place has no 60 units to roam)
     var ctx = JSON.parse(ctxJson), recent = JSON.parse(recentJson), own = JSON.parse(lookMovesJson);
     ctx.at = {};
     ctx.moon = M.fullMoon(new Date());
@@ -30,13 +31,19 @@ function catPick(ctxJson, recentJson, lookMovesJson, room, inPlace, learntJson) 
     var fresh = m => m && !recent.includes(m.n) && fits(m) && (!inPlace || stays(m));
     var mine = own.map(n => M.extra[n]).filter(fresh);
     var learnt = (learntJson ? JSON.parse(learntJson) : []).map(n => M.extra[n] ?? M.moves.find(m => m.n === n)).filter(fresh);
+    var gifts = (giftsJson ? JSON.parse(giftsJson) : []).map(r => r.m ? M.extra[r.m] : { n: "reward " + r.t + " " + r.p, s: M.reward(r) }).filter(fresh);
     var now = M.moments.filter(m => fresh(m) && m.when(ctx));
     var x = Math.random();
-    var pool = now.length && Math.random() < 0.25 ? now : x < 0.3 && mine.length ? mine : x >= 0.57 && x < 0.69 && learnt.length ? learnt
+    var pool = now.length && Math.random() < 0.25 ? now : x < 0.3 && mine.length ? mine : x >= 0.3 && x < 0.42 && gifts.length ? gifts : x >= 0.57 && x < 0.69 && learnt.length ? learnt
         : (Math.random() < 0.6 ? M.big : M.moves).filter(m => fresh(m) && (!m.when || m.when(ctx)));
     if (!pool.length) pool = M.moves.filter(m => fresh(m) && (!m.when || m.when(ctx))); // the big ones all roam
     var m = pool[Math.floor(Math.random() * pool.length)];
     return JSON.stringify({ n: m.n, s: stepsOf(m, room), lies: !!m.lies }); // lies: done lying where it is, so it stays curled
+}
+// the rewards of the sets whose every skin is owned and which are switched on (Club.qml rewards)
+function catGifts(doc) {
+    var d = JSON.parse(doc), on = fileOf(d, "club.json").rewardsOn || {}, owned = fileOf(d, "wardrobe.json").owned || {};
+    return JSON.stringify(S.sets.filter(function (st) { return on[st.id] && st.skins.every(function (id) { return owned[id] > 0; }); }).map(function (st) { return st.reward; }));
 }
 function catSpecial(name, room) {
     var m = M.special[name];
