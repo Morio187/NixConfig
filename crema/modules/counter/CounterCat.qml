@@ -120,6 +120,7 @@ Item {
         id: cat
         visible: root.out
         alive: false
+        still: false // it walks the counter: no still picture's pose
         atBar: false
         scale: root.k
         transformOrigin: Item.TopLeft

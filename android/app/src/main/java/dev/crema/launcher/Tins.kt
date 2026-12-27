@@ -467,7 +467,7 @@ private fun Reel(p: Palette, one: JSONObject, r: Dp, at: () -> Float) {
                     .background(tier.copy(alpha = 0.12f).compositeOver(p.raised)).border(if (done && i == one.getInt("win")) 2.dp else 1.dp, if (done && i == one.getInt("win")) tier else p.inkFaint, RoundedCornerShape(r)), contentAlignment = Alignment.BottomCenter) {
                     Canvas(Modifier.offset(y = (-22).dp).size(63.dp, 33.6.dp)) {
                         val k = size.width / 30f
-                        scale(k, k, pivot = Offset.Zero) { try { drawCat(rig, lk, p["shadow"], 0f) } catch (e: Exception) { android.util.Log.e("crema-tins", "reel", e) } }
+                        scale(k, k, pivot = Offset.Zero) { try { drawCat(rig.still(lk), lk, p["shadow"], 0f) } catch (e: Exception) { android.util.Log.e("crema-tins", "reel", e) } }
                     }
                     Box(Modifier.offset(y = (-6).dp).size(64.dp, 4.dp).clip(CircleShape).background(tier))
                     Drawn("seal-" + cards[i].getString("t"), Modifier.align(Alignment.TopStart).padding(5.dp).size(20.dp))

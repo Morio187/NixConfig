@@ -463,10 +463,11 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 // a soft shadow under it, flat on the floor however it tilts, smaller and fainter the higher it jumps
                 if (!r.free) {
                     val k = max(0.4, 1 - lift / 18).toFloat()
-                    val sx0 = 16 - 1.5 * sit
+                    val ss = if (CatGeometry.folds(plan)) 0.0 else sit // bedded down, as long as lying
+                    val sx0 = 16 - 1.5 * ss
                     rotate(-rot * face, pivot = Offset(15 + face * (pivot - 15), pivotY)) {
                         translate(0f, lift.toFloat()) {
-                            scale(k, k, pivot = Offset(sx0.toFloat(), c.floor.toFloat())) { fill(CatGeometry.shadowOf(c.plan)?.let { CatGeometry.ell(it[0], c.floor, it[1], 0.7) } ?: CatGeometry.ell(sx0, c.floor, 12 - 4 * sit, 0.7), shadowColor, ga * 0.5f * k) }
+                            scale(k, k, pivot = Offset(sx0.toFloat(), c.floor.toFloat())) { fill(CatGeometry.shadowOf(c.plan)?.let { CatGeometry.ell(it[0], c.floor, it[1], 0.7) } ?: CatGeometry.ell(sx0, c.floor, 12 - 4 * ss, 0.7), shadowColor, ga * 0.5f * k) }
                         }
                     }
                 }
@@ -648,7 +649,7 @@ private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, rais
         val m = lm.getJSONObject(k)
         val up = m.optBoolean("up")
         if (!(if (up) !lower else lower || raised) || (m.has("hind") && m.optBoolean("hind") != (i % 2 == 1))) continue
-        mark(m, CatGeometry.legMarkD(c, i, j, m.optString("d"), up), a, if (far) 1.18f else 1f)
+        mark(m, CatGeometry.legMarkD(c, i, j, m.optString("d"), up), if (m.optBoolean("sit")) a * c.sit.toFloat() else a, if (far) 1.18f else 1f) // sit: only sitting (a honey badger's mantle over its haunch)
     }
 }
 
@@ -703,7 +704,7 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double, turn: Double) {
     }
 }
 
-// a skin at rest, still, for the club's collection: the home cat's rest pose and the skin's look from Skins.js
+// a skin at rest, still, for the club's collection: the home cat's rest pose (or its look's still pose, CatRig.still) and the skin's look from Skins.js
 private val skinLooks = object : LinkedHashMap<String, JSONObject>(64, 0.75f, true) {
     override fun removeEldestEntry(e: MutableMap.MutableEntry<String, JSONObject>?) = size > 160
 }
@@ -731,6 +732,6 @@ fun SkinPreview(skinId: String, shiny: Boolean, shadow: Color, modifier: Modifie
         if (posed < 0) return@Canvas // read, so the canvas follows it
         val k = size.width / 30f
         // lifted half a unit: the lying cat's paws reach a quarter unit under the 16-unit box, which a card would cut (CatBoxTest)
-        scale(k, k, pivot = Offset.Zero) { translate(0f, -0.5f) { try { drawCat(rig, lk, shadow, 0f) } catch (e: Exception) { android.util.Log.e("crema-cat", "preview", e) } } }
+        scale(k, k, pivot = Offset.Zero) { translate(0f, -0.5f) { try { drawCat(rig.still(lk), lk, shadow, 0f) } catch (e: Exception) { android.util.Log.e("crema-cat", "preview", e) } } }
     }
 }

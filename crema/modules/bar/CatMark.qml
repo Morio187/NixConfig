@@ -16,7 +16,7 @@ Shape {
 
     anchors.fill: parent
     preferredRendererType: Shape.CurveRenderer
-    opacity: modelData.o ?? 1
+    opacity: (modelData.o ?? 1) * (limb && modelData.sit ? limb.cat.sit : 1) // sit: on a leg only sitting (a honey badger's mantle over its haunch)
 
     ShapePath {
         fillColor: modelData.f ? Qt.darker(modelData.f, dk) : "transparent"
