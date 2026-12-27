@@ -398,7 +398,7 @@ fun Home(apps: LauncherApps) {
         return out
     }
     val appPages = appPagesState.value ?: run {
-        val saved = prefs(ctx).getString("pages", null)?.let { j -> runCatching { org.json.JSONArray(j) }.getOrNull()?.let { a -> (0 until a.length()).map { i -> a.getJSONArray(i).let { l -> (0 until l.length()).map { l.getString(it) } } } } }
+        val saved = Grid.saved(prefs(ctx).getString("pages", null))
         (saved ?: all.map(key).filter { it !in pins && it !in dock }.chunked(columns * 6)).also { appPagesState.value = it }
     }
     LaunchedEffect(all) {
@@ -523,6 +523,20 @@ fun Home(apps: LauncherApps) {
         val (gx, gy) = if (cd == null) 0 to 0 else (drag.grab.x / dens / cd.first).toInt() to (drag.grab.y / dens / cd.second).toInt()
         return (row - gy).coerceAtLeast(0) * columns + (col - gx).coerceAtLeast(0)
     }
+    // an app (not a widget) carried over a widget's cells on the app page in view: that widget moves aside (Grid.makeRoom),
+    // shown live, and the app goes to the place it leaves free: (page, the widgets so moved, that place); null for anything
+    // else, or when the widget has no room (the app is refused there). Read from the finger and the layout as saved, never
+    // from what is drawn, so the moved widget doesn't take its claim back
+    fun room(k: String?): Triple<Int, List<Widgets.Spec>, Int>? {
+        if (k == null || k.startsWith("widget:") || drag.page < 1) return null
+        val p = drag.page - 1
+        val r = drag.targets["page:$p"]?.takeIf { it.width > 0f && it.contains(drag.finger) } ?: return null
+        val c = ((drag.finger.y - r.top) / (r.height / Grid.ROWS)).toInt().coerceIn(0, Grid.ROWS - 1) * columns + ((drag.finger.x - r.left) / (r.width / columns)).toInt().coerceIn(0, columns - 1)
+        val moved = Grid.makeRoom(widgets, columns, p, c) ?: return null
+        val i = Grid.free(columns, moved.filter { it.page == p && it.x >= 0 }).indexOf(c).takeIf { it >= 0 } ?: return null
+        return Triple(p, moved, i)
+    }
+    drag.claim = { room(drag.key)?.let { (p, _, i) -> "cell:$p:$i" } }
     val owner0 = LocalLifecycleOwner.current
     LaunchedEffect(owner0, Shortcuts.queued.intValue) {
         owner0.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -575,6 +589,9 @@ fun Home(apps: LauncherApps) {
             return@drop
         }
         if (t0 == "uninstall") { app(k)?.let { uninstall(ctx, it) }; return@drop } // the system's dialog; home stays as it was
+        // let go over a widget's cells: that widget stays where it moved aside to, and the app takes the place it left
+        val claimed = drag.claimed; drag.claimed = null
+        if (t0 != null && t0 == claimed) room(k)?.takeIf { (p, _, i) -> t0 == "cell:$p:$i" }?.let { (_, moved, _) -> Widgets.save(ctx, moved); widgets = moved }
         val isApp = Folder.of(k) == null && Shortcuts.of(k) == null // a shortcut, as a folder, takes a place: no folder, no dock
         // a folder or shortcut let go on an entry's middle, or anything on a shortcut's, takes that entry's place (folders
         // don't nest, and a shortcut is no folder)
@@ -824,9 +841,25 @@ fun Home(apps: LauncherApps) {
                 } else Column(Modifier.fillMaxSize().padding(top = 16.dp)) {
                     // a page is columns × 6 cells whatever the font or display size: each widget covers a block of them (Spec
                     // x, y, w, h), the page's entries fill the others in reading order (Grid.free)
-                    val mine = widgets.filter { it.page == page - 1 && it.x >= 0 }
+                    // a carried widget over this page: the whole block it would take, lit, from the drop's own cell (widgetCell, clampCell)
+                    val cw = Widgets.carried
+                    val block = if (cw != null && drag.dragging && drag.key?.startsWith("widget:") == true && widgetPage(hot) == page - 1)
+                        widgetCell(page - 1)?.let { Grid.clampCell(columns, it, cw.w, cw.h) } else null
+                    // while something is carried over this page, the page as the drop would leave it, nothing saved till then: a
+                    // widget takes its block and what it covers moves aside (Grid.placeWidget, as putWidget), an app over a
+                    // widget's cells moves that widget aside (room)
+                    // the page in view only, and only when what it moves changes, not at every move of the finger
+                    val roomHere by remember(page) { androidx.compose.runtime.derivedStateOf(androidx.compose.runtime.structuralEqualityPolicy()) { if (pager.currentPage == page) room(drag.key) else null } }
+                    val carriedId = drag.key?.removePrefix("widget:")?.toIntOrNull()
+                    val shift: Pair<List<List<String>>, List<Widgets.Spec>>? = if (block != null && cw != null)
+                        Grid.placeWidget(appPages, widgets, columns, { e -> Folder.of(e) != null || app(e) != null || e in shortcuts },
+                            widgets.firstOrNull { it.id == carriedId } ?: Widgets.Spec(-1, w = cw.w, h = cw.h), page - 1, block).let { it.first to it.second }
+                        else roomHere?.let { appPages to it.second }
+                    val mine = (shift?.second ?: widgets).filter { it.page == page - 1 && it.x >= 0 }
                     val free = remember(mine, columns) { Grid.free(columns, mine) }
-                    val list = appPages.getOrElse(page - 1) { emptyList() }.filter { it == "~" || Folder.of(it) != null || app(it) != null || it in shortcuts }
+                    // the carried widget stays drawn where it was (its view holds the carry), unseen while the page shows it moved
+                    val drawn = if (shift == null) mine else mine.filter { it.id != carriedId } + widgets.filter { it.id == carriedId && it.page == page - 1 && it.x >= 0 }
+                    val list = (shift?.first ?: appPages).getOrElse(page - 1) { emptyList() }.filter { it == "~" || Folder.of(it) != null || app(it) != null || it in shortcuts }
                     // while something is carried every free cell is a place too (a gap, each a dot)
                     val places = if (drag.dragging) list + List(maxOf(0, free.size - list.size)) { "~" } else list
                     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().testTag("app-page-${page - 1}").semantics { this[GlassDark] = panelDark[3] }.panel(3) { !pager.isScrollInProgress && drawer.progress == 0f }.onGloballyPositioned { drag.targets["page:${page - 1}"] = it.boundsInWindow() }) {
@@ -848,11 +881,12 @@ fun Home(apps: LauncherApps) {
                             val f = scaleNow()
                             if (f == 1f) drawContent() else scale(f, Offset(size.width / 2, 0f)) { this@drawWithContent.drawContent() }
                         }
-                        mine.forEach { spec ->
+                        drawn.forEach { spec ->
                             androidx.compose.runtime.key(spec.id) {
                                 val t = "widget:${spec.id}"
                                 androidx.compose.runtime.DisposableEffect(t) { onDispose { drag.targets.remove(t) } }
-                                Box(Modifier.offset(cellW * spec.x, cellH * spec.y).onGloballyPositioned { drag.targets[t] = it.boundsInWindow() }) {
+                                val unseen = shift != null && spec.id == carriedId
+                                Box(Modifier.offset(cellW * spec.x, cellH * spec.y).graphicsLayer { alpha = if (unseen) 0f else 1f }.onGloballyPositioned { drag.targets[t] = it.boundsInWindow() }) {
                                     WidgetView(spec, columns, cellW, cellH, look, pal(3), radius, editingWidget == spec.id, drag,
                                         moves = Moves.ofWidget(spec.page, appPages.size, ctx, columns) { p -> Grid.spot(columns, Grid.covered(columns, widgets.filter { it.page == p && it.id != spec.id }), spec.w, spec.h) }
                                             .map { (l, t) -> l to { t.split(":").let { putWidget(spec, it[1].toInt(), it.getOrNull(2)?.toInt()) } } },
@@ -862,10 +896,6 @@ fun Home(apps: LauncherApps) {
                                 }
                             }
                         }
-                        // a carried widget over this page: the whole block it would take, lit, from the drop's own cell (widgetCell, clampCell)
-                        val cw = Widgets.carried
-                        val block = if (cw != null && drag.dragging && drag.key?.startsWith("widget:") == true && widgetPage(hot) == page - 1)
-                            widgetCell(page - 1)?.let { Grid.clampCell(columns, it, cw.w, cw.h) } else null
                         if (block != null && cw != null) Box(Modifier.offset(cellW * (block % columns), cellH * (block / columns))
                             .size(cellW * cw.w.coerceIn(1, columns), cellH * cw.h.coerceIn(1, Grid.ROWS)).padding(4.dp).testTag("widget-block").semantics { this[Landing] = true }
                             // as the app ring: a light core on a dark rim, so the line reads on a light or a dark wallpaper

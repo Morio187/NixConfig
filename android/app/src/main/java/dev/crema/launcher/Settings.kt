@@ -240,6 +240,17 @@ object Grid {
         val room = { p: Int -> columns * ROWS - covered(columns, ordered.filter { it.page == p }).size }
         return Triple(fit(grown, room, shown), ordered, away)
     }
+    // an app carried over cell `at` of `page`: the widget covering it moves to the nearest free block that leaves `at`
+    // free, the page's other widgets staying (same size, same page: its room and the apps' order stay). Null when no
+    // widget covers `at`, or that one has no such block: the app is refused there, as on the Pixel
+    fun makeRoom(specs: List<Widgets.Spec>, columns: Int, page: Int, at: Int): List<Widgets.Spec>? {
+        val mine = specs.filter { it.page == page && it.x >= 0 && it.y >= 0 }
+        val w = mine.firstOrNull { at in covered(columns, listOf(it)) } ?: return null
+        val s = spot(columns, covered(columns, mine.filter { it.id != w.id }) + at, w.w.coerceIn(1, columns), w.h.coerceIn(1, ROWS), near = w.y * columns + w.x) ?: return null
+        return specs.map { if (it.id == w.id) it.copy(x = s % columns, y = s / columns) else it }
+    }
+    // the app pages as saved ("pages": a JSON array of arrays of entries); null when there are none or they don't read
+    fun saved(json: String?): List<List<String>>? = json?.let { j -> runCatching { org.json.JSONArray(j) }.getOrNull()?.let { a -> (0 until a.length()).map { i -> a.getJSONArray(i).let { l -> (0 until l.length()).map { l.getString(it) } } } } }
     // widgets without a valid place get one, once: each keeps its saved size (the provider's own only when it has
     // none, `size`; none known, e.g. its app updating: it stays as it is, unplaced, covering nothing). Placed in order,
     // in the first free block of its page, else of a later page, else of a new one; then every page fits its room.

@@ -44,7 +44,7 @@ class DragState {
         private set
     var scale = 1f // the lifted plate's drawn scale (a full page on a large display draws its tiles smaller): the ghost's too
         private set
-    fun start(k: String, source: String, at: Offset, grabbed: Offset = Offset.Zero, drawn: Float = 1f) { key = k; from = source; finger = at; liftAt = Offset.Unspecified; away = false; grab = grabbed; scale = drawn; overRemove = null; TouchCancel.now = false }
+    fun start(k: String, source: String, at: Offset, grabbed: Offset = Offset.Zero, drawn: Float = 1f) { key = k; from = source; finger = at; liftAt = Offset.Unspecified; away = false; grab = grabbed; scale = drawn; overRemove = null; claimed = null; TouchCancel.now = false }
     // held and let go where it was lifted, a thing from home stays: no target counts until the finger is a touch slop
     // away from the lift (home shrinks as it lifts and Remove comes in over row 1, under a finger that has not moved)
     var slop = 0f // the touch slop, set by home
@@ -70,6 +70,10 @@ class DragState {
             else -> true
         }
     }
+    // a place home claims for a carried app whatever is under the finger: over a widget's cells, the place that widget
+    // moves aside for (HomeActivity's room); Remove and Uninstall still come first
+    var claim: () -> String? = { null }
+    var claimed: String? = null // the claim the last carry was let go on, till its drop reads it (not a TalkBack move's)
     // where a carried entry would land, the one answer for the highlight and the drop: what is under the finger (the
     // smallest: Remove, Uninstall, a dock slot, an entry's middle for a folder, a place), else the nearest place on the
     // page in view or in the dock, so a release anywhere on home lands. A widget: Remove, a page or another widget under
@@ -84,7 +88,9 @@ class DragState {
         val under = targets.entries.filter { (name, r) -> r.contains(finger) && inView(name) &&
             (if (widget) name == "remove" || name == "uninstall" || name.startsWith("page:") || name.startsWith("cell:") || name.startsWith("widget:") else !name.startsWith("page:")) &&
             !(name.startsWith("home:") && carries(name.substringAfter("|"))) }
-        under.minByOrNull { it.value.width * it.value.height }?.let { return it.key }
+        val u = under.minByOrNull { it.value.width * it.value.height }?.key
+        if (!widget && u != "remove" && u != "uninstall") claim()?.let { return it }
+        u?.let { return it }
         if (widget) return if (page > 0 && from == "picker") "page:${page - 1}" else null // a placed one let go off a page stays where it was
         return targets.entries.filter { (name, r) -> (name.startsWith("grid:") || name.startsWith("cell:") || name.startsWith("dock:")) && inView(name) && !r.isEmpty }
             .minByOrNull { (_, r) -> (r.center - finger).getDistanceSquared() }?.key
@@ -95,6 +101,7 @@ class DragState {
         val k = key ?: return null
         if (TouchCancel.now) { cancel(); return null } // Android took the touch away: everything stays where it was
         val t = target()
+        claimed = t?.takeIf { it == claim() }
         landing = Triple(k, finger - grab, android.os.SystemClock.uptimeMillis())
         key = null; Widgets.carried = null // a carried widget's picture goes with it, or every app ring after stays hidden
         return k to t
