@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.testTag
@@ -146,5 +147,48 @@ class CatWalkFramesTest {
             assertTrue("it walked", (rig?.get("bx") ?: 0f) != 0f)
             walking = false; Thread.sleep(300)
         }
+    }
+}
+
+// The legs kept from frame to frame (CatView legCache) draw the same pixels as legs worked out anew: each skin and pose is
+// drawn with the cache emptied, then again from it; files/shots/cat-legs-kept.png shows them
+class CatLegsKeptTest {
+    @get:Rule val rule = createComposeRule()
+    @get:Rule val timeout: Timeout = Timeout.seconds(120)
+    private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
+
+    @Test fun keptLegsDrawTheSamePixels() {
+        val j = runBlocking { CatJs.open(ctx) }!!
+        val rest = runBlocking { j.call("catRest") }
+        val skins = listOf("house", "unicorn", "phoenix", "harbour-seal", "brown-bunny", "griffin") // paw, hoof, talon, flipper, hare, a fore foot
+        val looks = skins.map { JSONObject(runBlocking { j.call("catLook", it, false, "") }) }
+        val poses = listOf(JSONObject(), JSONObject("""{"sit":1,"hy":-0.8,"eyes":"open"}"""), JSONObject("""{"stand":1,"by":-1.5,"eyes":"open","tailUp":1,"gait":1,"bx":-2.5}"""),
+            JSONObject("""{"stand":1,"by":-1.5,"eyes":"open","gait":2.3,"bx":-1}"""))
+        lateinit var rigs: List<CatRig>
+        rule.setContent { val scope = rememberCoroutineScope(); rigs = remember { List(poses.size) { CatRig(scope).also { r -> r.init(rest) } } } }
+        rule.waitForIdle()
+        rule.runOnIdle { for ((i, s) in poses.withIndex()) for (k in s.keys()) rigs[i].set(k, s.get(k), 0) }
+        rule.waitForIdle(); Thread.sleep(500); rule.waitForIdle()
+        val w = 300; val h = 200
+        val sheet = android.graphics.Bitmap.createBitmap(w * poses.size, h * skins.size, android.graphics.Bitmap.Config.ARGB_8888)
+        fun draw(rig: CatRig, lk: JSONObject): android.graphics.Bitmap {
+            val b = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+            androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(androidx.compose.ui.unit.Density(1f), androidx.compose.ui.unit.LayoutDirection.Ltr,
+                androidx.compose.ui.graphics.Canvas(b.asImageBitmap()), androidx.compose.ui.geometry.Size(w.toFloat(), h.toFloat())) {
+                drawRect(Color(0xff2b2724)); val k = w / 40f
+                translate(5 * k, h - 19 * k) { scale(k, k, pivot = Offset.Zero) { drawCat(rig, lk, Color(0x55000000), 0f) } }
+            }
+            return b
+        }
+        rule.runOnIdle {
+            for ((s, lk) in looks.withIndex()) for ((p, rig) in rigs.withIndex()) {
+                legCache.clear(); val fresh = draw(rig, lk)
+                assertTrue("legs were kept", legCache.isNotEmpty())
+                val kept = draw(rig, lk)
+                assertTrue("${skins[s]} pose $p: kept legs draw the same", fresh.sameAs(kept))
+                android.graphics.Canvas(sheet).drawBitmap(kept, (p * w).toFloat(), (s * h).toFloat(), null)
+            }
+        }
+        save(ctx, "cat-legs-kept", sheet)
     }
 }
