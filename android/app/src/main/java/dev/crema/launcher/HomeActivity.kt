@@ -51,6 +51,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -752,7 +756,7 @@ fun Home(apps: LauncherApps) {
                 val s = (1f - 0.06f * drawer.progress) * carry; scaleX = s; scaleY = s
                 if (carry < 1f) transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f) }
             .then(if (folderBlur > 0.dp) Modifier.blur(folderBlur) else Modifier)
-            .safeDrawingPadding().padding(horizontal = 20.dp)) {
+            .windowInsetsPadding(homeInsets).padding(horizontal = 20.dp)) {
             // the glance and the home grid sit on the look's glass, as the dock does: the ink is then always on its own
             // surface, never on whatever the wallpaper is behind it (the laptop's bar is a glass island for the same reason)
             // page 1 as it always was (the glance, its row of apps), then the app pages; widgets sit atop page 2
@@ -992,7 +996,7 @@ fun Home(apps: LauncherApps) {
             if (keyParts.size == 3) Box(Modifier.keyPart(keyParts, 2)) { HomeSearchBar(look, pal(2), radius) { drawer.forSearch = true; drawer.to(1f) } } // Home settings' option: home stays as it was without it
             Spacer(Modifier.height(8.dp))
         }
-        Morning(look, p, radius, Modifier.align(Alignment.Center).graphicsLayer { alpha = 1f - drawer.progress }.safeDrawingPadding().padding(horizontal = 20.dp)) // the free middle of page 1: over the dock it cut the cat in half
+        Morning(look, p, radius, Modifier.align(Alignment.Center).graphicsLayer { alpha = 1f - drawer.progress }.windowInsetsPadding(homeInsets).padding(horizontal = 20.dp)) // the free middle of page 1: over the dock it cut the cat in half
         // always composed, only moved: building the app list on every open cost 90 ms frames on the Pixel. Shut, its layer
         // sits a screen below, where it gets no touches; opening it changes only what is drawn
         // shut, the arrows never wander into it
@@ -1683,3 +1687,8 @@ fun Modifier.landing(name: String, hot: () -> String?, look: Look, p: Palette, d
 internal val menuIcon = mapOf("Looks" to "palette", "Wallpaper" to "wallpaper", "Widgets" to "widgets", "Café club" to "redeem",
     "The cat's place" to "pets", "More" to "expand_more", "Home settings" to "settings", "All apps" to "apps", "Today" to "calendar_month",
     "Napkin" to "draw", "Order pad" to "receipt_long", "To-dos" to "check", "House guide" to "info", "Control centre" to "tune")
+
+// home's room: clear of the bars and the cutout, never of the keyboard. The drawer's keyboard comes up over home; were home
+// padded by it (safeDrawing), every frame of its slide would lay out and recompose every app page under the drawer: 30-50 ms frames
+val homeInsets: androidx.compose.foundation.layout.WindowInsets
+    @Composable get() = androidx.compose.foundation.layout.WindowInsets.systemBars.union(androidx.compose.foundation.layout.WindowInsets.displayCutout)
