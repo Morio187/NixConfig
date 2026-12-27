@@ -177,6 +177,8 @@ internal val guide: List<Area> = listOf(
             "Synchronisierung mit dem Laptop", "Gekoppelt öffnet Startbildschirm-Einstellungen → Laptop die Synchronisierung mit dem Laptop: wann zuletzt synchronisiert wurde, wartende Änderungen, neu koppeln oder mit einem zweiten Tippen entkoppeln."),
         Tip("Profile", "Hold home → Café club, once the laptop's club has synced. Your level, the bean jar, the cat's name, your days, and the laptop's loyalty card with its badges.",
             "Profil", "Halte den Startbildschirm → Café-Club, sobald der Club des Laptops synchronisiert ist. Dein Level, das Bohnenglas, der Name der Katze, deine Tage und die Treuekarte des Laptops mit ihren Abzeichen."),
+        Tip("The counter", "Café club → Profile → Serve at the counter, or search \"counter\". The laptop's coffee game by hand: hold to grind, tamp and pull, foam or heat the milk, one tap fills the cup to its line. The café earns by itself on the laptop.",
+            "Die Theke", "Café-Club → Profil → An der Theke bedienen, oder such nach \"Theke\". Das Kaffeespiel des Laptops von Hand: halten zum Mahlen, Tampen und Ziehen, Milch aufschäumen oder erhitzen, ein Tippen füllt die Tasse bis zur Linie. Von selbst verdient das Café auf dem Laptop."),
         Tip("Collection", "Every skin and its odds. Hold one to wear or roast it or sell its spare shinies for ten times the beans, and wish for up to three you miss.",
             "Sammlung", "Jedes Fell und seine Chancen. Halte eines zum Tragen, zum Rösten oder um überzählige glänzende für zehnmal so viele Bohnen zu verkaufen, und wünsch dir bis zu drei, die dir fehlen."),
         Tip("Tins", "Order and open tins, trade spares in, and read the tin diary.",

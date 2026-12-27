@@ -9,6 +9,8 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.test.uiautomator.Until
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
@@ -388,6 +390,61 @@ class TinsTest {
         rule.onNodeWithText("Open 7 days in a row on the laptop", useUnmergedTree = true).assertExists() // earned: not "best 4"
         node("badge-rollback").assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, "not yet"))
         node("badge-regular").assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, "earned"))
+    }
+
+    /** The counter from the club's Profile: an espresso made by the laptop's hands (hold to grind, tamp, pull) is
+     *  served and paid once; a latte under way for the pictures; back comes to Profile. Font and look by argument. */
+    @Test fun theCounterServesByHand() {
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val font = InstrumentationRegistry.getArguments().getString("font", "1.3")
+        ui.executeShellCommand("settings put system font_scale $font").close()
+        try { counter(font) } finally { ui.executeShellCommand("settings put system font_scale 1.0").close() }
+    }
+    private fun counter(font: String) {
+        fun cafe(id: String): Long = JSONObject(doc.readText()).getJSONObject("counters").getJSONObject("counter.json:$id").let { c -> c.keys().asSequence().sumOf { c.getJSONObject(it).getLong("n") } }
+        val now = System.currentTimeMillis()
+        fun o(drink: String, ware: String, size: String, liquid: String) = JSONObject().put("drink", drink).put("size", size).put("ware", ware).put("shots", 1).put("liquid", liquid)
+            .put("syrup", "").put("topping", "").put("decaf", false).put("tea", "").put("note", "").put("pastry", "")
+        val line = JSONArray().put(JSONObject().put("id", 1).put("kind", "fox").put("vip", "").put("made", JSONArray()).put("orders", JSONArray().put(o("espresso", "demitasse", "S", ""))))
+            .put(JSONObject().put("id", 2).put("kind", "hedgehog").put("vip", "").put("made", JSONArray()).put("orders", JSONArray().put(o("latte", "glass", "M", "oat"))))
+        ctx.getSharedPreferences("crema-counter", Context.MODE_PRIVATE).edit().putString("here", JSONObject().put("line", line).put("arriveAt", now).put("next", 3).put("bank", 0).toString()).commit()
+        change {
+            fun count(id: String, n: Any) = getJSONObject("counters").put("counter.json:$id", JSONObject().put("laptop", JSONObject().put("n", n).put("s", 1)))
+            count("served", 40); count("byHand", 40); count("earned", 500); count("lv", JSONObject()); count("gens", JSONObject().put("apprentice", 3))
+            getJSONObject("fields").put("counter.json:perks", JSONObject().put("t", 1).put("d", "laptop").put("v", JSONArray()))
+        }
+        openClub()
+        node("club-tab-0").performScrollTo().performClick(); until("serve-counter")
+        if (font == "1.0") node("serve-counter").assertIsDisplayed() // in sight without scrolling
+        node("club-profile").performScrollToNode(androidx.compose.ui.test.hasTestTag("serve-counter")); node("serve-counter").performClick()
+        until("ticket", 15000); until("take-demitasse-S", 15000)
+        val beans = sum("beans")
+        // a hold runs a frame loop until the finger lifts: the clock goes by hand meanwhile, or the test waits for an idle that never comes
+        fun hold(tag: String, ms: Int) {
+            rule.mainClock.autoAdvance = false
+            try { node(tag).performTouchInput { down(center) }; repeat(ms / 16) { rule.mainClock.advanceTimeBy(16); Thread.sleep(16) }; node(tag).performTouchInput { up() }; rule.mainClock.advanceTimeBy(100) }
+            finally { rule.mainClock.autoAdvance = true }
+            tick(200)
+        }
+        node("take-demitasse-S").performScrollTo().performClick(); tick(200)
+        hold("grind", 1550); hold("tamp", 300)
+        node("lock").performClick(); tick(200)
+        hold("pull", 1120); rule.waitUntil(5000) { rule.onAllNodesWithText("Demitasse · 1 shot", substring = true, ignoreCase = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        node("serve").performClick()
+        rule.waitUntil(8000) { cafe("served") == 41L }
+        tick(600)
+        assert(sum("beans") > beans) { "paid" }
+        assertEquals("the customer has gone from the phone's line", 1, JSONObject(ctx.getSharedPreferences("crema-counter", Context.MODE_PRIVATE).getString("here", "")!!).getJSONArray("line").length())
+        node("serve").performClick(); tick(1000) // no cup in hand: nothing more
+        assertEquals("served once", 41L, cafe("served")); assertEquals("byHand once", 41L, cafe("byHand"))
+        // the latte under way, for the pictures: a glass, oat milk in the pitcher, foamed a little
+        node("take-glass-M").performScrollTo().performClick(); tick(200)
+        node("milk-oat").performClick(); tick(200)
+        hold("foam", 1500)
+        rule.waitUntil(5000) { rule.onAllNodesWithText("foam 0%", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isEmpty() } // the wand foamed it
+        rule.waitForIdle(); tick(400); shot("counter-$font-${InstrumentationRegistry.getArguments().getString("look", "")}")
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); tick(600)
+        gone("counter"); until("club-profile")
     }
 
     @Test fun theBackRoomFishesAndFurnishes() {

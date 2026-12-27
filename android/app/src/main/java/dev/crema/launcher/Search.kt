@@ -239,7 +239,7 @@ object Search {
 // the sections under the apps in the drawer while a query is typed, full width, in the look's surfaces
 fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<String, android.net.Uri, String?>>, look: Look, p: Palette,
                                 radius: androidx.compose.ui.unit.Dp, club: (() -> Unit)?, place: (() -> Unit)?, wall: (() -> Unit)?, clean: (() -> Unit)?, store: String?,
-                                shortcuts: List<android.content.pm.ShortcutInfo>, appName: (android.content.pm.ShortcutInfo) -> String?, events: List<Triple<String, String, Intent>>, sync: (() -> Unit)? = null, files: List<Search.Found> = emptyList(), askContacts: () -> Unit) {
+                                shortcuts: List<android.content.pm.ShortcutInfo>, appName: (android.content.pm.ShortcutInfo) -> String?, events: List<Triple<String, String, Intent>>, sync: (() -> Unit)? = null, files: List<Search.Found> = emptyList(), counter: (() -> Unit)? = null, askContacts: () -> Unit) {
     if (q.isBlank()) return
     val shape = RoundedCornerShape(radius)
     // a group is one rounded container, its rows split by hairlines, as in Home settings; one grid item, so the
@@ -277,6 +277,9 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<Str
     if (club != null && t.length >= 2 && listOf("café club", "cafe club", "club").any { it.startsWith(t) || t.startsWith(it) })
         group("crema", listOf(Hit("search-club", "Café club", "Level, collection and achievements", {
             androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, act = club)))
+    if (counter != null && t.length >= 3 && listOf("the counter", "counter", "serve", "barista", "coffee game", "theke").any { it.startsWith(t) || t.startsWith(it) })
+        group("crema", listOf(Hit("search-counter", "The counter", "Serve the café's customers by hand", {
+            androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, act = counter)))
     if (place != null && t.length >= 2 && listOf("the cat's place", "cat's place", "cat place", "cat").any { it.startsWith(t) || t.startsWith(it) })
         group("crema", listOf(Hit("search-place", "The cat's place", "Treats, the laser dot and a pet", {
             androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }, act = place)))

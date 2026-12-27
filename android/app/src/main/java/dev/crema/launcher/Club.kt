@@ -60,6 +60,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 // The café club on the phone, as the laptop's club window shows it (modules/club/ClubBody.qml): the account and the cat,
@@ -88,10 +89,11 @@ internal fun grouped(n: Long) = "%,d".format(n)
 internal fun hex(s: String) = Color(android.graphics.Color.parseColor(s))
 
 @Composable
-fun ClubSheet(look: Look, p: Palette, view: ClubView, startTab: Int = 0, wearLook: (String) -> Unit, equip: (String) -> Unit) {
+fun ClubSheet(look: Look, p: Palette, view: ClubView, startTab: Int = 0, startCounter: Boolean = false, wearLook: (String) -> Unit, equip: (String) -> Unit) {
     val feel = LocalHapticFeedback.current
     val r = (16 * look.world.round).dp
     var tab by remember { mutableStateOf(startTab) }
+    var serving by remember { mutableStateOf(startCounter) } // the counter (Counter.kt) over the club; back comes to Profile
     val ctx = LocalContext.current; val scope = rememberCoroutineScope()
     val tins = remember { TinCounter(ctx, scope) }
     var held by remember { mutableStateOf<String?>(null) } // the skin whose card is open
@@ -140,7 +142,7 @@ fun ClubSheet(look: Look, p: Palette, view: ClubView, startTab: Int = 0, wearLoo
         }
         Spacer(Modifier.height(12.dp))
         when (tab) {
-            0 -> Profile(look, p, v, tins, r) { reread() }
+            0 -> Profile(look, p, v, tins, r, { serving = true }) { reread() }
             1 -> Collection(look, p, v, tins, r, { reread() }, { held = it }) { id -> Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); equip(id) }
             2 -> Achievements(look, p, v, r)
             3 -> TinsTab(look, p, tins, v, r) { reread() }
@@ -155,6 +157,7 @@ fun ClubSheet(look: Look, p: Palette, view: ClubView, startTab: Int = 0, wearLoo
     TinShow(look, p, tins, r, equip) { reread() }
     held?.let { SkinCard(look, p, tins, v, it, r, { reread() }) { held = null } }
     Told(look, p, telling, r) { news = emptyList(); tab = 2 }
+    if (serving) CounterPage(look, p) { serving = false; tab = 0; scope.launch { reread() } }
     }
 }
 
@@ -183,7 +186,7 @@ internal fun Bar(p: Palette, frac: Float, color: Color = p.accent) =
     }
 
 @Composable
-private fun Profile(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, done: suspend () -> Unit) {
+private fun Profile(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, serve: () -> Unit, done: suspend () -> Unit) {
     val o = v.o
     val card = Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(16.dp)
     LaunchedEffect(v, CatJs.lost.intValue) { c.readStock() } // an order needs its turn
@@ -220,6 +223,8 @@ private fun Profile(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, d
                 }
             }
         }
+        // the laptop's coffee game, served by hand here (Counter.kt); right under the cat, in sight without scrolling
+        item { Press("Serve at the counter", look, p, Modifier.fillMaxWidth().testTag("serve-counter")) { serve() } }
         item {
             Text("${grouped(o.getLong("count"))} of ${grouped(o.getLong("all"))} skins collected",
                 color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp))

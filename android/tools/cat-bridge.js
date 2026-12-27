@@ -745,7 +745,7 @@ function counterView(doc, hereJson, now, day, hour) {
     return JSON.stringify({ here: h, level: cafe.lvl + 1, served: cafe.c.served || 0, next: lvls[cafe.lvl + 1] || 0, price: K.price(st),
         room: K.line(st), arriveIn: Math.max(0, h.arriveAt + K.arrive(st, cafe.ctx) - now), sweet: K.sweet(st), doser: K.up(st, "doser") > 0,
         frother: K.up(st, "frother") > 0, knock: K.perk(st, "knock"), milks: K.milksFor(st), syrups: K.syrups.concat(K.seasonal(cafe.ctx).map(function (x) { return K.drinkById[x] && K.drinkById[x].syrup; }).filter(Boolean)),
-        toppings: K.toppings, teas: K.teas, pastries: K.pastries, grind: K.GRIND, basket: K.BASKET, dose: K.DOSE, scald: K.SCALD,
+        toppings: K.toppings, teas: K.teas, pastries: K.pastries, grind: K.GRIND, basket: K.BASKET, dose: K.DOSE, scald: K.SCALD, shotFill: { demitasse: K.shotOf("demitasse"), other: K.shotOf("glass") }, wares: K.wares,
         names: { milk: K.milkNames, syrup: Object.assign({}, K.syrupNames), topping: K.toppingNames, pastry: K.pastryNames, ware: K.wareNames },
         line: h.line.map(function (c) {
             var v = C.visitors.filter(function (x) { return x.id === c.kind; })[0];
