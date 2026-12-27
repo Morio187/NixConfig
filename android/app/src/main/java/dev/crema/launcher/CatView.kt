@@ -616,7 +616,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 val top = fr.marks.optJSONArray("top")
                 val held = (0 until (top?.length() ?: 0)).map { top!!.getJSONObject(it) }.filter { it.optBoolean("paw") }
                 if (held.isNotEmpty()) {
-                    val p = CatGeometry.mixP(legs[2].p[3], CatGeometry.raisedJ(c, r["paw"].toDouble(), r["pawX"].toDouble(), r["pawY"].toDouble(), r["reach"].toDouble(), r["lift"].toDouble()).p[3], r["pawO"].toDouble())
+                    val p = CatGeometry.mixP(legs[2].p[3], CatGeometry.raisedJ(c, r["paw"].toDouble(), r["pawX"].toDouble(), r["pawY"].toDouble(), r["reach"].toDouble(), r["pawUp"].toDouble()).p[3], r["pawO"].toDouble())
                     val k = plan.headK.toFloat()
                     translate(p[0].toFloat(), p[1].toFloat()) { scale(k, k, pivot = Offset.Zero) { translate(-4.4f, -12.6f) { for (m in held) mark(m, m.optString("d"), ga) } } }
                 }
@@ -704,7 +704,7 @@ private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, rais
     if (o <= 0f || i != 2 && fr.c.plan.foot == "flipper" || i == 1 && CatGeometry.shins(fr.c.plan) && !CatGeometry.hoofed(fr.c.plan) && !CatGeometry.bipedal(fr.c.plan) || !CatGeometry.legShows(fr.c.plan, i)) return // a seal's hind flippers are its tail's, its far fore flipper behind it; a build whose legs show hides its far hind one behind the near (a hoofed one shows all four, a bird both of its two); a fish has none
     val r = fr.r; val c = fr.c
     val far = i < 2
-    val j = if (raised) CatGeometry.raisedJ(c, r["paw"].toDouble(), r["pawX"].toDouble(), r["pawY"].toDouble(), r["reach"].toDouble(), r["lift"].toDouble())
+    val j = if (raised) CatGeometry.raisedJ(c, r["paw"].toDouble(), r["pawX"].toDouble(), r["pawY"].toDouble(), r["reach"].toDouble(), r["pawUp"].toDouble())
         else if (i == 3 && r["scratch"] > 0f) CatGeometry.scratchJ(fr.legs[3], fr.onHead(11.0, 6.5), r["scratch"].toDouble()) else fr.legs[i]
     val d = fr.legD(i, j)
     // a build with its own trunk (CatGeometry shapes) has its legs inside it: only the foot shows, unless the paw is raised or the hind leg scratches

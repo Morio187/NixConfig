@@ -559,7 +559,7 @@ object CatGeometry {
     }
 
     // the raised front leg: its tip where the moves have always put it, turned by paw on a point by the chest
-    // CatMoves.js raisedJ: lift held up clear of the chest sitting; never longer than the front leg unless hung over an edge
+    // CatMoves.js raisedJ: pawUp held up clear of the chest sitting; never longer than the front leg unless hung over an edge
     fun raisedJ(c: Trunk, paw: Double, pawX: Double, pawY: Double, reach: Double, lift: Double = 0.0): Joints {
         val a = rad(paw); val A = c.shoulder; val up = lift * c.sit
         var tip = pt(5.6 + pawX - reach * sin(a) - 1.4 * up, 11 + pawY + reach * cos(a) - 1.8 * up)

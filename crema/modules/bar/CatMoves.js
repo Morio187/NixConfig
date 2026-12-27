@@ -13,7 +13,7 @@ const rest = {
     eyes: "shut", look: 0, lookY: 0,               // see eyeLayers; look -1 left .. 1 right
     mouth: 0, tongue: 0,
     paw: 70, pawO: 0, pawX: 0, pawY: 0, reach: 8,  // the raised front paw, hung from the shoulder
-    lift: 0,                                       // sitting, that paw held up clear of the chest (raisedJ)
+    pawUp: 0,                                      // sitting, that paw held up clear of the chest (raisedJ)
     pads: 0,                                       // that paw turned open, its pads to you (a high five)
     fa: 0, fb: 0, feet: 0, feetO: 1,               // the front paws under the chin
     tailUp: 0, tail: 0, flick: 0,                  // raised tail and its swing; the curled tip's lift
@@ -190,7 +190,7 @@ const special = {
     greet: { n: "says hello to a visitor", s: [{ d: 200, eyes: "wide", look: -1, hy: -1, earL: 10, earR: -10 }, { d: 120, mouth: 0.4 }, { d: 120, mouth: 0 }, { d: 120, mouth: 0.4 }, { d: 120, mouth: 0 },
         { d: 200, eyes: "happy", hy: 0, earL: 0, earR: 0, h: 600 }] },
     // had enough: the head comes up and the paw flicks up off the floor to under the chin, bent, pads out; the face stays clear
-    swat: { n: "had enough", s: [{ d: 120, eyes: "squint", earL: -35, earR: 35, flick: 20, hy: -1.5 }, { d: 0, paw: 40, pawX: 3.9, pawY: 1.5, reach: 3, lift: 1, pawO: 1 }, { d: 70, paw: 90, pads: 1, h: 220 }, { d: 120, paw: 40, pads: 0, h: 120 }, { d: 0, pawO: 0, h: 700 }, { d: 200, earL: 0, earR: 0, flick: 0, eyes: "half", h: 900 }] }
+    swat: { n: "had enough", s: [{ d: 120, eyes: "squint", earL: -35, earR: 35, flick: 20, hy: -1.5 }, { d: 0, paw: 40, pawX: 3.9, pawY: 1.5, reach: 3, pawUp: 1, pawO: 1 }, { d: 70, paw: 90, pads: 1, h: 220 }, { d: 120, paw: 40, pads: 0, h: 120 }, { d: 0, pawO: 0, h: 700 }, { d: 200, earL: 0, earR: 0, flick: 0, eyes: "half", h: 900 }] }
 };
 
 // ---- out along the island: it stands up and walks; r is the room it has to the island's far end ----
@@ -1455,7 +1455,7 @@ function toesD(p, a) {
     return `M${q(-1.05, 0)}Q${q(-1.2, 0.3)} ${q(-1.1, 0.6)}M${q(-0.45, -0.05)}Q${q(-0.6, 0.3)} ${q(-0.5, 0.6)}`;
 }
 // the raised front leg: its tip where the moves have always put it, turned by paw on a point by the chest
-// lift: sitting, the paw held up and out in front of the chest (a swat's), so its bent forearm shows. Never longer than
+// pawUp: sitting, the paw held up and out in front of the chest (a swat's), so its bent forearm shows. Never longer than
 // the front leg: a paw further out stops there, its elbow bent, and the move brings the cat or the toy closer instead;
 // a paw hung down over an edge (reach over 10) is the leg's whole length, as it hangs
 function raisedJ(c, paw, pawX, pawY, reach, lift) {
