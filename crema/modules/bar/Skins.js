@@ -939,7 +939,7 @@ tenCoats.forEach(([n, c]) => add("uncommon", n + " blaze", merge({ fur: c }, pat
 // epic: more animals
 [["Red squirrel", sp.squirrel("#b8582a", "#f2e6d4")], ["Grey squirrel", greySquirrel("#8a8682", "#ece8e2")], ["Black squirrel", Object.assign(greySquirrel("#3c3632", "#544c46"), { rim: "#6e645c" })],
  ["Skunk", sp.skunk("#222024", W)], ["Cream skunk", sp.skunk("#e8d8b8", "#fbf6ee")], ["Badger", sp.badger("#8a8682", W)], ["Honey badger", merge(Object.assign(sp.badger("#322b27", "#d8d0c4"), { head: [{ f: "#d8d0c4", d: "M1.4 6.2Q1.4 2.6 6.5 2.3Q11.6 2.6 11.6 6.2Q9 5.3 6.5 5.4Q4 5.3 1.4 6.2Z" }] }),
-     { inner: "#2a2420", body: [coat({ f: "#d8d0c4", under: false, d: spine(0, 20, 4.2) })],
+     { inner: "#2a2420", body: [coat({ f: "#d8d0c4", under: false, d: spine(0, 21.2, 4.2) })],
          leg: [{ f: "#d8d0c4", up: true, hind: true, sit: true, uv: true, d: spine(0, 20, 4.2).replace(/ 0L/g, " -4L") }] })], // its face and snout black below a pale crown; the mantle along the back, and sitting the same mantle (raised to cover the haunch above the back line) kept to the thigh, one lower edge from neck to tail; its short legs black
  ["Fennec fox", sp.fennec("#e8c890", W)], ["Pale fennec", sp.fennec("#f2e6cc", W)], ["Cheetah", sp.cheetah("#e0b060", "#2a2018")], ["King cheetah", merge(sp.cheetah("#e0b060", "#2a2018"), { body: [coat({ f: "#2a2018", under: false, d: spine(2, 19, 1.5).replace(/(\d) (-?[\d.]+)/g, (m, x, y) => x + " " + r2(+y + 0.8)) })] })],
  ["Jaguar", sp.jaguar("#d89a48", "#2a1a10")], ["Black jaguar", merge(sp.jaguar("#2f2926", "#1f1a19"), { eye: "#e8c860", inner: "#3a3230", shade: "#37302d", rim: "#86776b", tail: { c: "#2c2624", ring: "#262120", w: 2.6 }, planOver: { tail: { carry: "low" } } })],

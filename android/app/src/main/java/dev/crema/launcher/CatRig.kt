@@ -72,7 +72,7 @@ class CatRig(private val scope: CoroutineScope) {
         return stills.getOrPut(s.toString()) { CatRig(scope).also { r -> r.init(JSONObject(rest.toString()).also { p -> for (k in s.keys()) p.put(k, s.get(k)) }.toString()) } }
     }
 
-    private val pawPose = listOf("paw", "pawX", "pawY", "reach", "pads")
+    private val pawPose = listOf("paw", "pawX", "pawY", "reach", "pads", "lift")
     private val lags = mapOf("hx" to 1.12f, "hy" to 1.12f, "hr" to 1.12f, "earL" to 1.35f, "earR" to 1.35f, "tailUp" to 1.3f, "tail" to 1.45f, "flick" to 1.45f)
     val pose = CubicBezierEasing(0.42f, 0f, 0.2f, 1f) // a body eases in and out of a pose
     private val exit = CubicBezierEasing(0.5f, 0f, 0.75f, 0f)

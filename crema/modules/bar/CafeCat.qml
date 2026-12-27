@@ -113,6 +113,7 @@ Item {
     property real pawO: 0
     property real pawX: 0
     property real pawY: 0
+    property real lift: 0
     property real reach: 8
     property real pads: 0
     property real fa: 0
@@ -209,6 +210,7 @@ Item {
     Behavior on pawO { Move {} }
     Behavior on pawX { Move {} }
     Behavior on pawY { Move {} }
+    Behavior on lift { Move {} }
     Behavior on reach { Move {} }
     Behavior on pads { Move {} }
     Behavior on fa { Move {} }
@@ -246,7 +248,7 @@ Item {
     property bool busy: false
     property var steps: []
     property int at: 0
-    readonly property var pawPose: ["paw", "pawX", "pawY", "reach", "pads"] // the raised paw goes back once it has faded, or it swings out as it goes
+    readonly property var pawPose: ["paw", "pawX", "pawY", "reach", "pads", "lift"] // the raised paw goes back once it has faded, or it swings out as it goes
     property int pre: -1 // the step a front-first (or chest-first) step was already played for
     property var recent: []
 
@@ -733,6 +735,8 @@ Item {
     // a skin with dark eyes gets its iris round a dark pupil; a bright-eyed one keeps its colour as the iris
     readonly property bool darkEyed: Qt.color(lk.eye).hslLightness < 0.3
     readonly property color irisC: darkEyed ? lk.iris : lk.eye
+    // a dark eye's lines (squint, shut, happy) on a dark face: the look's rim, or the fur lightened, so they read on both grounds
+    readonly property color eyeLine: !silhouette && fur.hslLightness < 0.3 && Qt.color(lk.eye).hslLightness < 0.45 ? (lk.rim ? lk.rim : Qt.tint(fur, Qt.rgba(0.91, 0.86, 0.8, 0.6))) : lk.eye
     readonly property color pupilC: darkEyed || silhouette ? lk.eye : dark
     // a lynx's ear tufts, one per ear
     readonly property var tufts: lk.ear.x === "M0 0" ? [] : lk.ear.x.split("M").filter(s => s.trim()).map(s => "M" + s)
@@ -1142,7 +1146,7 @@ Item {
                 // eyes: lines, the iris in its dark rim, pupils, a shine
                 Layers {
                     anchors.fill: parent
-                    l: [{ f: root.irisC, s: root.dark, w: 0.32, d: root.faceD(head.eye.iris) }, { s: root.lk.eye, w: 0.75, d: root.faceD(head.eye.line) }, { f: root.pupilC, d: root.faceD(head.eye.pupil) }]
+                    l: [{ f: root.irisC, s: root.dark, w: 0.32, d: root.faceD(head.eye.iris) }, { s: root.eyeLine, w: 0.75, d: root.faceD(head.eye.line) }, { f: root.pupilC, d: root.faceD(head.eye.pupil) }]
                 }
                 Layers {
                     anchors.fill: parent
@@ -1163,7 +1167,7 @@ Item {
                 id: held
                 anchors.fill: parent
                 readonly property var marks: root.lk.marks.top.filter(m => m.paw)
-                readonly property var at: marks.length ? M.mixP(root.legs[2][3], M.raisedJ(root.trunk, root.paw, root.pawX, root.pawY, root.reach)[3], root.pawO) : [0, 0]
+                readonly property var at: marks.length ? M.mixP(root.legs[2][3], M.raisedJ(root.trunk, root.paw, root.pawX, root.pawY, root.reach, root.lift)[3], root.pawO) : [0, 0]
                 visible: marks.length > 0
                 transform: [Translate { x: -4.4; y: -12.6 }, Scale { xScale: root.plan.head.k; yScale: root.plan.head.k }, Translate { x: held.at[0]; y: held.at[1] }]
                 Repeater {

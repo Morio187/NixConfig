@@ -14,7 +14,7 @@ Shape {
     property bool raised: false
 
     readonly property bool far: i < 2
-    readonly property var j: raised ? M.raisedJ(cat.trunk, cat.paw, cat.pawX, cat.pawY, cat.reach) : i === 3 && cat.scratch > 0 ? M.scratchJ(cat.legs[3], cat.onHead(11, 6.5), cat.scratch) : cat.legs[i]
+    readonly property var j: raised ? M.raisedJ(cat.trunk, cat.paw, cat.pawX, cat.pawY, cat.reach, cat.lift) : i === 3 && cat.scratch > 0 ? M.scratchJ(cat.legs[3], cat.onHead(11, 6.5), cat.scratch) : cat.legs[i]
     readonly property var d: M.legD(cat.trunk, i, j)
     // a build with its own trunk (CatMoves.js shapes) has its legs inside it: only the foot shows, unless the paw is raised or the hind leg scratches
     readonly property bool feetOnly: cat.shaped && !raised && !(i === 3 && cat.scratch > 0)
@@ -25,6 +25,7 @@ Shape {
     readonly property color coat: cat.lk.sleeves && (i % 2 === 0 || lower) ? sleeve : skin
     // a dark leg on a pale coat (a panda's, a fox's stockings) has its own dark edge, not the coat's pale shade round it
     readonly property bool toes: !/hoof|talon/.test(M.footOf(cat.plan, i)) // a hoof or a bird's foot has no toe lines
+    readonly property bool farRim: far && !!cat.lk.rim && sleeve.hslLightness < 0.3 // a rimmed dark coat's far leg keeps its rim too: on espresso it would sink into the ground, its paw left floating
     readonly property color rimC: cat.lk.rim && sleeve.hslLightness < 0.3 ? cat.lk.rim : sleeve.hslLightness < 0.3 && !Qt.colorEqual(sleeve, skin) ? Qt.darker(sleeve, 1.35) : cat.edge.a > 0 ? cat.edge : cat.shade
 
     anchors.fill: parent
@@ -35,7 +36,7 @@ Shape {
         strokeWidth: -1
         fillColor: leg.rimC
         fillRule: ShapePath.WindingFill
-        PathSvg { path: (leg.lower && !leg.far || leg.raised) && (!leg.feetOnly || leg.shins) ? leg.d.edges : "M0 0" }
+        PathSvg { path: (leg.lower && (!leg.far || leg.farRim) || leg.raised) && (!leg.feetOnly || leg.shins) ? leg.d.edges : "M0 0" }
     }
     ShapePath {
         strokeWidth: -1

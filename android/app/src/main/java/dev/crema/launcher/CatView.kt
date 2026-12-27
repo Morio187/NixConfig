@@ -18,6 +18,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -529,7 +530,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 val top = fr.marks.optJSONArray("top")
                 val held = (0 until (top?.length() ?: 0)).map { top!!.getJSONObject(it) }.filter { it.optBoolean("paw") }
                 if (held.isNotEmpty()) {
-                    val p = CatGeometry.mixP(legs[2].p[3], CatGeometry.raisedJ(c, r["paw"].toDouble(), r["pawX"].toDouble(), r["pawY"].toDouble(), r["reach"].toDouble()).p[3], r["pawO"].toDouble())
+                    val p = CatGeometry.mixP(legs[2].p[3], CatGeometry.raisedJ(c, r["paw"].toDouble(), r["pawX"].toDouble(), r["pawY"].toDouble(), r["reach"].toDouble(), r["lift"].toDouble()).p[3], r["pawO"].toDouble())
                     val k = plan.headK.toFloat()
                     translate(p[0].toFloat(), p[1].toFloat()) { scale(k, k, pivot = Offset.Zero) { translate(-4.4f, -12.6f) { for (m in held) mark(m, m.optString("d"), ga) } } }
                 }
@@ -617,7 +618,7 @@ private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, rais
     if (o <= 0f || i != 2 && fr.c.plan.foot == "flipper" || i == 1 && CatGeometry.shins(fr.c.plan) && !CatGeometry.hoofed(fr.c.plan) && !CatGeometry.bipedal(fr.c.plan) || !CatGeometry.legShows(fr.c.plan, i)) return // a seal's hind flippers are its tail's, its far fore flipper behind it; a build whose legs show hides its far hind one behind the near (a hoofed one shows all four, a bird both of its two); a fish has none
     val r = fr.r; val c = fr.c
     val far = i < 2
-    val j = if (raised) CatGeometry.raisedJ(c, r["paw"].toDouble(), r["pawX"].toDouble(), r["pawY"].toDouble(), r["reach"].toDouble())
+    val j = if (raised) CatGeometry.raisedJ(c, r["paw"].toDouble(), r["pawX"].toDouble(), r["pawY"].toDouble(), r["reach"].toDouble(), r["lift"].toDouble())
         else if (i == 3 && r["scratch"] > 0f) CatGeometry.scratchJ(fr.legs[3], fr.onHead(11.0, 6.5), r["scratch"].toDouble()) else fr.legs[i]
     val d = fr.legD(i, j)
     // a build with its own trunk (CatGeometry shapes) has its legs inside it: only the foot shows, unless the paw is raised or the hind leg scratches
@@ -630,7 +631,8 @@ private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, rais
     // a dark leg on a pale coat (a panda's, a fox's stockings) has its own dark edge, not the coat's pale shade round it
     val rimC = if (lightness(sleeve) < 0.3f && fr.rim != null) fr.rim else if (lightness(sleeve) < 0.3f && sleeve != skin) darker(sleeve, 1.35f) else fr.edge ?: fr.shade
     val a = fr.ga * o
-    if ((lower && !far || raised) && (!feetOnly || shins)) fill(d.edges, rimC, a)
+    val farRim = far && fr.rim != null && lightness(sleeve) < 0.3f // a rimmed dark coat's far leg keeps its rim too: on espresso it would sink into the ground, its paw left floating
+    if ((lower && (!far || farRim) || raised) && (!feetOnly || shins)) fill(d.edges, rimC, a)
     if (!far && !lower && !feetOnly) fill(d.rim, if (sleeves) rimC else fr.shade, a)
     if (!lower && !feetOnly) fill(d.upper, coat, a)
     if (raised && c.plan.shape == "arch") fill(d.edges, rimC, a * 0.75f) // a sea otter's raised forearm, dark on its dark chest: its edges again over the shoulder, a soft line from elbow to paw
@@ -700,7 +702,9 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double, turn: Double) {
                 val iris = fc(e.iris)
                 fill(iris, if (darkEyed) color(lk.optString("iris")) else eye, a)
                 stroke(iris, fr.dark, 0.32f, a)
-                stroke(fc(e.line), eye, 0.75f, a)
+                // a dark eye's lines (squint, shut, happy) on a dark face: the look's rim, or the fur lightened, so they read on both grounds
+                val eyeLine = if (lightness(fr.fur) < 0.3f && lightness(eye) < 0.45f) fr.rim ?: lerp(fr.fur, Color(0.91f, 0.86f, 0.8f), 0.6f) else eye
+                stroke(fc(e.line), eyeLine, 0.75f, a)
                 fill(fc(e.pupil), if (darkEyed) eye else fr.dark, a)
                 fill(fc(e.shine), Color.White, a)
                 marks(fr.marks.optJSONArray("top"), a) { y(CatGeometry.pouchD(CatGeometry.eyesOn(it, plan), plan.pouch)) } // hats, glasses (on a plan's eyes), collars (round full cheek pouches)

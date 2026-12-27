@@ -112,3 +112,16 @@ console.log("body: ok,", marks.size, "marks,", gear, "stiff gear");
     assert(G.moves.filter(m => m.lies).length === 4, "four moves done lying curled");
     console.log("curled floor: ok,", n, "marks,", lifted, "of", marks.length, "looks lie with the head a little up");
 }
+// a raised paw is never further out than the front leg (its bones 3.2 + 3.6, the elbow kept bent), unless it hangs over an
+// edge (reach over 10); sitting, a lifted paw (a swat's) is held up and out in front of the chest, so its forearm shows
+{
+    const lie = G.trunk(0, 0, 0, 0, 0, 1, 1), sit = G.trunk(0, 1, 0, 0, 0, 1, 1);
+    for (const c of [lie, sit]) for (let paw = -40; paw <= 180; paw += 20) for (const reach of [1, 5, 8, 10]) {
+        const j = G.raisedJ(c, paw, 0, 0, reach);
+        assert(Math.hypot(j[3][0] - c.shoulder[0], j[3][1] - c.shoulder[1]) <= 6.4, "paw " + paw + " reach " + reach);
+    }
+    const held = G.raisedJ(sit, 90, 3.9, 1.5, 3, 1), low = G.raisedJ(sit, 90, 3.9, 1.5, 3, 0);
+    assert(held[3][1] < low[3][1] - 1 && held[3][0] < low[3][0] - 1, "a lifted paw sitting is up and out");
+    assert.deepStrictEqual(G.raisedJ(lie, 90, 3.9, 1.5, 3, 1), G.raisedJ(lie, 90, 3.9, 1.5, 3, 0), "lying, lift changes nothing");
+    console.log("raised paw: ok, never past the front leg");
+}

@@ -13,6 +13,7 @@ const rest = {
     eyes: "shut", look: 0, lookY: 0,               // see eyeLayers; look -1 left .. 1 right
     mouth: 0, tongue: 0,
     paw: 70, pawO: 0, pawX: 0, pawY: 0, reach: 8,  // the raised front paw, hung from the shoulder
+    lift: 0,                                       // sitting, that paw held up clear of the chest (raisedJ)
     pads: 0,                                       // that paw turned open, its pads to you (a high five)
     fa: 0, fb: 0, feet: 0, feetO: 1,               // the front paws under the chin
     tailUp: 0, tail: 0, flick: 0,                  // raised tail and its swing; the curled tip's lift
@@ -113,34 +114,34 @@ const moves = [
     { n: "flops on its side", s: [{ d: 160, sy: 1.04, hy: -0.5 }, { d: 420, e: "in", side: 1, sy: 1, hr: -12, hx: -1.2, hy: 1.6, earL: -20, eyes: "half", h: 2500 }, { d: 380, side: 0, hr: 0, hx: 0, hy: 0, earL: 0 }] },
     { n: "circles, settles", s: [{ eyes: "open", d: 0 }].concat(R(2, [{ d: 200, face: -1 }, { d: 200, face: 1 }]), [{ d: 280, sy: 0.94, eyes: "half", h: 300 }, { d: 200, sy: 1 }, // and curls up, nose to tail
         { d: 600, e: "in", ring: 1, feetO: 0, earL: -10, earR: 10, eyes: "shut", h: 300 }]) }, // then lays its head down and sleeps on (CafeCat.settle)
-    { n: "reaches a paw out", s: [{ d: 0, paw: 70, reach: 8 }, { d: 200, pawO: 1, paw: 80, eyes: "half" }, { d: 280, paw: 88, pawX: -1, h: 700 }, { d: 200, paw: 75, pawX: 0 }] },
+    { n: "reaches a paw out", s: [{ d: 0, paw: 70, pawX: 0.6, pawY: 4, reach: 1.6 }, { d: 200, pawO: 1, paw: 80, eyes: "half", hy: -1.5, lookY: 1 }, { d: 280, paw: 92, h: 700 }, { d: 200, paw: 75, hy: 0, lookY: 0 }] }, // the paw out no further than its leg, low under the chin: the head lifts clear of it
     { n: "downward cat", s: [{ eyes: "open", d: 600, stand: 1, by: -1.5, bow: 1, sx: 1.04, hy: 0.4, hx: -1, feet: -4, tailUp: 1, earL: -10, h: 1000 }] },
     { n: "sprawls", s: [{ d: 600, sx: 1.25, sy: 0.86, feet: -5, hx: -3, hy: 0.8, hr: -6, eyes: "happy", h: 3000 }] },
     { n: "sits up", s: [{ eyes: "open", d: 160, sy: 0.96, hy: 0.5 }, { d: 520, sit: 1, sy: 1, hy: -0.8, h: 2500 }, { d: 450, sit: 0, hy: 0 }] },
     { n: "sunbathes", when: c => c.day && c.weather === "clear", s: [put("p1", "sparkle", 20, 5, 0.6), { d: 280, p1o: 1, eyes: "happy", sx: 1.1, sy: 0.9, h: 300 }, { d: 280, p1s: 0.9, p1x: 22, h: 600 }, { d: 280, p1o: 0, h: 1800 }] },
     { n: "melts", s: [{ d: 280, sy: 0.8, sx: 1.15, hy: 1.5, hr: -8, h: 400 }, { d: 280, sy: 0.68, sx: 1.25, hy: 2.5, eyes: "happy", h: 2500 }] },
     // ---- play ----
-    { n: "bats at the clock", s: [{ d: 200, face: -1, eyes: "open" }, { d: 0, paw: 70, reach: 8 }, { d: 120, pawO: 1, paw: 95 }, { d: 70, paw: 60 }, { d: 70, paw: 95 }, { d: 120, paw: 70, h: 300 }, { d: 120, pawO: 0 }, { d: 200, face: 1 }] },
+    { n: "bats at the clock", s: [{ d: 200, face: -1, eyes: "open" }, { d: 0, paw: 70, pawX: 0.6, pawY: 4, reach: 1.6 }, { d: 200, bx: 4, hy: -1.5 }, { d: 120, pawO: 1, paw: 95 }, { d: 70, paw: 60 }, { d: 70, paw: 95 }, { d: 120, paw: 70, h: 300 }, { d: 120, pawO: 0 }, { d: 200, bx: 0, hy: 0 }, { d: 200, face: 1 }] }, // it creeps back to it
     { n: "rubs the clock", s: [{ d: 200, face: -1, eyes: "happy" }].concat(R(2, [{ d: 120, hx: -1.5, hr: -10 }, { d: 200, hx: 0, hr: 0, h: 200 }]), [{ d: 200, face: 1 }]) },
-    { n: "knocks a bean off", s: [put("p1", "bean", -4, 9.6, 1, 90), { d: 200, p1o: 1, eyes: "open", look: -1, h: 500 }, { eyes: "half", d: 0, h: 500 }, { d: 0, paw: 70, reach: 8 }, { d: 120, pawO: 1, paw: 86 },
-        { d: 200, p1x: -9, p1r: -110, paw: 70 }, { d: 280, p1x: -13, p1y: 30, p1r: -300, p1o: 0, e: "in", pawO: 0, eyes: "happy", look: 0, h: 800 }] },
-    { n: "pushes the coffee off", s: [put("p1", "cup", -5, 9.6), { d: 200, p1o: 1, eyes: "open", h: 700 }, { d: 0, eyes: "half", look: -1, h: 600 }, { d: 0, paw: 70, reach: 8 }, { d: 200, pawO: 1, paw: 78, h: 400 },
-        { d: 280, paw: 82, p1x: -6, h: 300 }, { d: 280, paw: 86, p1x: -7.5, p1r: -15, h: 200 }, { d: 280, p1x: -10, p1y: 30, p1r: -120, p1o: 0, e: "in", paw: 70 }, { d: 120, pawO: 0, eyes: "happy", look: 0, h: 1000 }] },
+    { n: "knocks a bean off", s: [put("p1", "bean", 3, 14.6, 1, 90), { d: 200, p1o: 1, eyes: "open", look: -1, lookY: 1, hy: -2, h: 500 }, { eyes: "half", d: 0, h: 500 }, { d: 0, paw: 70, pawX: 0.6, pawY: 4, reach: 1.6 }, { d: 120, pawO: 1, paw: 86 },
+        { d: 200, p1x: -2, p1r: -110, paw: 70 }, { d: 280, p1x: -6, p1y: 30, p1r: -300, p1o: 0, e: "in", pawO: 0, eyes: "happy", look: 0, lookY: 0, hy: 0, h: 800 }] }, // a bean under its nose: the paw no further out than its leg
+    { n: "pushes the coffee off", s: [put("p1", "cup", 3, 14.6), { d: 200, p1o: 1, eyes: "open", h: 700 }, { d: 0, eyes: "half", look: -1, lookY: 1, hy: -2, h: 600 }, { d: 0, paw: 70, pawX: 0.6, pawY: 4, reach: 1.6 }, { d: 200, pawO: 1, paw: 78, h: 400 },
+        { d: 280, paw: 82, p1x: 2, h: 300 }, { d: 280, paw: 86, p1x: 0.5, p1r: -15, h: 200 }, { d: 280, p1x: -3, p1y: 30, p1r: -120, p1o: 0, e: "in", paw: 70 }, { d: 120, pawO: 0, eyes: "happy", look: 0, lookY: 0, hy: 0, h: 1000 }] },
     { n: "chases its tail", s: [{ eyes: "wide", d: 0 }].concat(R(3, [{ d: 120, face: -1, bx: -1 }, { d: 120, face: 1, bx: 0 }]), [{ eyes: "dizzy", d: 0, h: 1000 }]) },
     { n: "pounces on a fly", s: [put("p1", "fly", -9, 7, 0.8), { d: 200, p1o: 1, eyes: "slit", look: -1, earL: 8, earR: -8 }, { d: 240, stand: 1, by: -1.5, crouch: 1, hy: 1.4, hx: -1, tailUp: 0.15 }]
         .concat(R(3, [{ d: 80, bow: 0.3, bx: 0.5 }, { d: 80, bow: 0.12, bx: 0 }]), pounce(-9).map((s, i) => i === 1 ? Object.assign({}, s, { p1x: -14, p1y: 3 }) : s), [gone("p1", -25, 1), { eyes: "open", d: 200, crouch: 0, bow: 0, hy: -1, hx: 0, h: 800 },
             { d: 200, face: -1 }, { d: 0, gait: 1, gaitLen: 7 }, { d: 200, bx: -4.5, e: "lin", tail: 7 }, { d: 200, bx: 0, e: "lin", tail: -7 }, { d: 160, gait: 0, tail: 0 }]) }, // and walks back
     { n: "chases the red dot", s: [put("p1", "laser", -6, 10.4), { d: 120, p1o: 1, eyes: "slit", look: -1 }, { d: 200, p1x: -16, h: 200 }, { d: 200, bx: -8, h: 150 }, { d: 120, p1x: -4 }, { d: 200, bx: -2, h: 200 },
         { d: 120, p1x: -20 }, { d: 280, bx: -12, by: -1.5 }, { d: 120, by: 0, p1x: 18, p1y: 8 }, { d: 200, face: -1, eyes: "wide", h: 500 }, { d: 70, p1o: 0 }, { d: 200, face: 1, eyes: "open" }].concat(walk(-6), walk(0)) },
-    { n: "plays with yarn", s: [put("p1", "yarn", -30, 9.2), { d: 280, p1o: 1, p1x: -15, p1r: 360, e: "lin" }, { d: 280, p1x: -5, p1r: 600, eyes: "wide", look: -1 }, { d: 0, paw: 70, reach: 8 }, { d: 120, pawO: 1, paw: 88 },
-        { d: 280, p1x: -22, p1r: 200, paw: 70, eyes: "happy" }, { d: 280, p1x: -35, p1r: -100, p1o: 0, pawO: 0, h: 600 }] },
+    { n: "plays with yarn", s: [put("p1", "yarn", -27, 14.1), { d: 280, p1o: 1, p1x: -12, p1r: 360, e: "lin" }, { d: 280, p1x: 3, p1r: 600, eyes: "wide", look: -1, lookY: 1, hy: -2 }, { d: 0, paw: 70, pawX: 0.6, pawY: 4, reach: 1.6 }, { d: 120, pawO: 1, paw: 88 },
+        { d: 280, p1x: -14, p1r: 200, paw: 70, eyes: "happy" }, { d: 280, p1x: -27, p1r: -100, p1o: 0, pawO: 0, lookY: 0, hy: 0, h: 600 }] },
     { n: "a mouse runs by", s: [put("p1", "mouse", -40, 9.8), { d: 280, p1o: 1, p1x: -22, e: "lin" }, { d: 280, p1x: -8, e: "lin" }, { d: 70, eyes: "wide", earL: 10, earR: -10, look: -1, h: 300 },
         { d: 280, p1x: -45, p1o: 0, e: "in" }, { d: 200, bx: -6, by: -1.5 }, { d: 120, by: 0, eyes: "open", h: 900 }].concat(walk(0)) },
     { n: "a butterfly lands on it", s: [put("p1", "butterfly", -14, 4, 0.8), { eyes: "open", d: 0 }].concat(flight("p1", [[-8, 3, -1, -1], [-2, 5, -1, -1], [4, 3, 0, -1], [7.5, 5.6, 0, -1]], 0.8), [{ d: 120, p1s: 0.55, eyes: "wide", h: 1500 }], flight("p1", [[0, 2, -1, -1], [-8, 4, -1, 0]], 0.8), [gone("p1", -16, 2), { eyes: "open", d: 0, h: 400 }]) },
-    { n: "the wand toy", s: [put("p1", "wand", -3, 1, 1, 30), { d: 200, p1o: 1, eyes: "wide", look: -1, lookY: -1 }, { d: 280, p1r: -25 }, { d: 280, p1r: 20 }, { d: 0, paw: 70, reach: 8 },
-        { d: 120, pawO: 1, paw: 110, p1r: -10 }, { d: 120, paw: 70, p1r: 35 }, { d: 280, p1r: -15 }, { d: 120, paw: 115, p1r: 30 }, { d: 120, paw: 70 }, { d: 280, p1y: -9, p1o: 0, pawO: 0, eyes: "open", lookY: 0 }] },
-    { n: "pops a bubble", s: [put("p1", "bubble", -20, 5, 1.3), { d: 280, p1o: 1, p1x: -12, p1y: 6, e: "lin" }, { d: 280, p1x: -5, p1y: 8, eyes: "wide", look: -1, e: "lin" }, { d: 0, paw: 70, reach: 8 }, { d: 120, pawO: 1, paw: 92 },
-        { d: 70, p1s: 2, p1o: 0, eyes: "squint" }, { d: 120, paw: 70, pawO: 0 }].concat(R(2, [{ d: 70, hr: -10 }, { d: 70, hr: 10 }]), [{ d: 120, hr: 0, eyes: "open", h: 500 }]) },
+    { n: "the wand toy", s: [put("p1", "wand", 2.2, 4.6, 1, 10), { d: 200, p1o: 1, eyes: "wide", look: -1, lookY: 1, hy: -2 }, { d: 280, p1r: -8 }, { d: 280, p1r: 14 }, { d: 0, paw: 70, pawX: 0.6, pawY: 4, reach: 1.6 },
+        { d: 120, pawO: 1, paw: 110, p1r: -6 }, { d: 120, paw: 70, p1r: 18 }, { d: 280, p1r: -4 }, { d: 120, paw: 115, p1r: 14 }, { d: 120, paw: 70 }, { d: 280, p1y: -6, p1o: 0, pawO: 0, eyes: "open", lookY: 0, hy: 0 }] }, // the toy dangles down to its paw, beside its face
+    { n: "pops a bubble", s: [put("p1", "bubble", -17, 9, 1.3), { d: 280, p1o: 1, p1x: -7, p1y: 11, e: "lin" }, { d: 280, p1x: 3, p1y: 13.8, eyes: "wide", look: -1, lookY: 1, hy: -2, e: "lin" }, { d: 0, paw: 70, pawX: 0.6, pawY: 4, reach: 1.6 }, { d: 120, pawO: 1, paw: 92 },
+        { d: 70, p1s: 2, p1o: 0, eyes: "squint" }, { d: 120, paw: 70, pawO: 0, lookY: 0, hy: 0 }].concat(R(2, [{ d: 70, hr: -10 }, { d: 70, hr: 10 }]), [{ d: 120, hr: 0, eyes: "open", h: 500 }]) },
     { n: "zoomies", s: [{ eyes: "wide", earL: -20, earR: 20, tailUp: 1, d: 120 }, { d: 200, bx: -30, e: "in" }, { d: 120, face: -1 }, { d: 200, bx: 0 }, { d: 120, face: 1 }, { d: 200, bx: -20 }, { d: 120, face: -1 }, { d: 200, bx: 0 }, { d: 120, face: 1, earL: 0, earR: 0, tailUp: 0, eyes: "open" }]
         .concat(R(3, [{ d: 120, mouth: 0.3, tongue: 1, sy: 1.04 }, { d: 120, mouth: 0.2, sy: 1 }])) },
     { n: "wiggles, then doesn't", s: [{ eyes: "slit", d: 120, look: -1, earL: 8, earR: -8 }].concat(wiggle, wiggle, [{ eyes: "half", look: 0, earL: 0, earR: 0, d: 200, h: 400 }, { d: 0, paw: 125, pawX: 2.5, pawY: 2, reach: 5.5 }, { d: 200, pawO: 1, hy: -1.5 }],
@@ -183,13 +184,13 @@ const moves = [
 // the cat's reactions; not in the random draw
 const special = {
     stretch: moves.find(m => m.n === "stretch"),
-    bat: { n: "bats at a ticket", s: [{ d: 120, hy: -1.5, eyes: "open" }, { d: 0, paw: 70, reach: 8, pawO: 1 }, { d: 120, paw: 0 }, { d: 70, paw: 45 }, { d: 70, paw: -8 }, { d: 120, paw: 70 }, { d: 0, pawO: 0, h: 700 }] },
+    bat: { n: "bats at a ticket", s: [{ d: 120, hy: -1.5, eyes: "open" }, { d: 0, paw: 70, pawX: 0.6, pawY: 3, reach: 1.6, pawO: 1 }, { d: 120, paw: 0 }, { d: 70, paw: 45 }, { d: 70, paw: -8 }, { d: 120, paw: 70 }, { d: 0, pawO: 0, h: 700 }] },
     boop: { n: "boop", s: [{ d: 70, eyes: "wide", hy: -0.6, earL: 10, earR: -10, h: 350 }, { eyes: "shut", d: 0, h: 110 }, { eyes: "happy", d: 120, hy: 0, earL: 0, earR: 0 }].concat(heart("p1"), [{ h: 300 }]) },
     // a visitor came along the rim: it looks over, ears up, and says hello twice (the visitor tips; Bar.qml)
     greet: { n: "says hello to a visitor", s: [{ d: 200, eyes: "wide", look: -1, hy: -1, earL: 10, earR: -10 }, { d: 120, mouth: 0.4 }, { d: 120, mouth: 0 }, { d: 120, mouth: 0.4 }, { d: 120, mouth: 0 },
         { d: 200, eyes: "happy", hy: 0, earL: 0, earR: 0, h: 600 }] },
     // had enough: the head comes up and the paw flicks up off the floor to under the chin, bent, pads out; the face stays clear
-    swat: { n: "had enough", s: [{ d: 120, eyes: "squint", earL: -35, earR: 35, flick: 20, hy: -1.5 }, { d: 0, paw: 40, pawX: 3.9, pawY: 1.5, reach: 3, pawO: 1 }, { d: 70, paw: 90, pads: 1, h: 220 }, { d: 120, paw: 40, pads: 0, h: 120 }, { d: 0, pawO: 0, h: 700 }, { d: 200, earL: 0, earR: 0, flick: 0, eyes: "half", h: 900 }] }
+    swat: { n: "had enough", s: [{ d: 120, eyes: "squint", earL: -35, earR: 35, flick: 20, hy: -1.5 }, { d: 0, paw: 40, pawX: 3.9, pawY: 1.5, reach: 3, lift: 1, pawO: 1 }, { d: 70, paw: 90, pads: 1, h: 220 }, { d: 120, paw: 40, pads: 0, h: 120 }, { d: 0, pawO: 0, h: 700 }, { d: 200, earL: 0, earR: 0, flick: 0, eyes: "half", h: 900 }] }
 };
 
 // ---- out along the island: it stands up and walks; r is the room it has to the island's far end ----
@@ -1454,8 +1455,14 @@ function toesD(p, a) {
     return `M${q(-1.05, 0)}Q${q(-1.2, 0.3)} ${q(-1.1, 0.6)}M${q(-0.45, -0.05)}Q${q(-0.6, 0.3)} ${q(-0.5, 0.6)}`;
 }
 // the raised front leg: its tip where the moves have always put it, turned by paw on a point by the chest
-function raisedJ(c, paw, pawX, pawY, reach) {
-    const a = paw * Math.PI / 180, A = c.shoulder, tip = [5.6 + pawX - reach * Math.sin(a), 11 + pawY + reach * Math.cos(a)];
+// lift: sitting, the paw held up and out in front of the chest (a swat's), so its bent forearm shows. Never longer than
+// the front leg: a paw further out stops there, its elbow bent, and the move brings the cat or the toy closer instead;
+// a paw hung down over an edge (reach over 10) is the leg's whole length, as it hangs
+function raisedJ(c, paw, pawX, pawY, reach, lift) {
+    const a = paw * Math.PI / 180, A = c.shoulder, up = (lift || 0) * (c.sit || 0);
+    let tip = [5.6 + pawX - reach * Math.sin(a) - 1.4 * up, 11 + pawY + reach * Math.cos(a) - 1.8 * up];
+    const dx = tip[0] - A[0], dy = tip[1] - A[1], dd = Math.hypot(dx, dy);
+    if (reach <= 10 && dd > 6.4) tip = [A[0] + dx * 6.4 / dd, A[1] + dy * 6.4 / dd];
     const E = knee(A, tip, 3.2, 3.6, -1), x = tip[0] - E[0], y = tip[1] - E[1], k = Math.hypot(x, y) || 1;
     const P = [tip[0] - x / k * 0.9, tip[1] - y / k * 0.9];
     return [A, E, [P[0] - x / k * 1.3, P[1] - y / k * 1.3], P, Math.atan2(-y, -x) * 180 / Math.PI];
