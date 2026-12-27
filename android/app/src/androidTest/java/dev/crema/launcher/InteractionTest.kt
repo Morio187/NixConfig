@@ -662,9 +662,8 @@ class InteractionTest {
         } finally { sync.edit().clear().commit(); if (was != null) doc.writeText(was) else doc.delete() }
     }
 
-    @Test fun clubShowsTheLaptopsAndWearsASkin() {
-        // a synced doc as the laptop's club and wardrobe would leave it (made up: no one's real state)
-        val doc = java.io.File(ctx.filesDir, "sync-doc.json")
+    // a synced doc as the laptop's club and wardrobe would leave it (made up: no one's real state); its six skins' ids
+    private fun clubDoc(doc: java.io.File): List<String> {
         val skins = org.json.JSONArray(kotlinx.coroutines.runBlocking { CatJs.open(ctx)!!.call("catSkins") })
         val ids = (0 until 6).map { skins.getJSONObject(it * 40).getString("id") }
         fun field(v: Any) = org.json.JSONObject().put("v", v).put("t", 1).put("d", "laptop")
@@ -678,6 +677,12 @@ class InteractionTest {
             "tins" to 2, "equipped" to ids[0], "equippedShiny" to false).forEach { (k, v) -> fields.put("wardrobe.json:$k", field(v)) }
         val counters = org.json.JSONObject().put("club.json:xp", counter(5000)).put("club.json:catXp", counter(900)).put("wardrobe.json:beans", counter(1234))
         doc.writeText(org.json.JSONObject().put("fields", fields).put("counters", counters).toString())
+        return ids
+    }
+
+    @Test fun clubShowsTheLaptopsAndWearsASkin() {
+        val doc = java.io.File(ctx.filesDir, "sync-doc.json")
+        val ids = clubDoc(doc)
         val crema = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
         try {
             relaunch()
@@ -703,6 +708,23 @@ class InteractionTest {
             node("club").assertExists()
             UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); rule.waitForIdle()
         } finally { doc.delete(); crema.edit().putString("skin", "house").commit() }
+    }
+
+    // the Pixel after a reboot: the club's first read found no sandbox (slow to start, or dropped after a call ran past
+    // its 8 s), and the club stayed away with no word until home came back. Now it reads again by itself
+    @Test fun theClubComesBackAfterTheSandboxWasGone() {
+        val doc = java.io.File(ctx.filesDir, "sync-doc.json")
+        clubDoc(doc)
+        try {
+            CatJs.kill(); CatJs.off = true
+            relaunch()
+            Thread.sleep(3_000) // that first read found none
+            CatJs.off = false
+            Thread.sleep(15_000) // its next tries: 2 s, then 4, 8... apart
+            homeMenu("Café club")
+            node("club").assertExists()
+            UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); rule.waitForIdle()
+        } finally { CatJs.off = false; doc.delete() }
     }
 
     private fun placeCat(awake: Boolean = true, ms: Long = 8000) = rule.waitUntil(ms) {

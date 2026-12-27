@@ -139,7 +139,7 @@ function clubView(doc) {
     var sets = S.sets.filter(function (st) { return st.skins.every(function (id) { return wj.owned[id]; }); }).length;
     var st = C.statsOf(a, w, owns, sets, 0, S.slots, S.accessories); // the counter game's best is the laptop's alone
     var L = C.levelOf(a.xp, C.need), cL = C.levelOf(a.catXp, C.catNeed);
-    var told = a.told || [];
+    var told = a.told || [], keep = [S.byId[wj.equipped] ? wj.equipped : "house"].concat(wj.wish || []);
     return JSON.stringify({
         level: L, frac: (a.xp - C.need(L)) / (C.need(L + 1) - C.need(L)), toNext: C.need(L + 1) - a.xp,
         title: C.titleAt(L) + ((st.cRenown || 0) >= 100 ? " · Café legend" : "") + (a.stars ? " " + "★".repeat(a.stars) : ""),
@@ -153,9 +153,9 @@ function clubView(doc) {
         wornShiny: !!wj.equippedShiny && (wj.shinies || {})[wj.equipped] > 0, wearing: wj.wearing || {},
         tiers: S.tiers.concat([S.tierOf.unique]).map(function (t) { return { id: t.id, name: t.name, c: t.c }; }),
         skins: S.list.filter(function (s) { return wj.owned[s.id]; }).map(function (s) {
-            var shy = (wj.shinies || {})[s.id] > 1 ? S.sellShinies(wj.owned, wj.shinies, [S.byId[wj.equipped] ? wj.equipped : "house"].concat(wj.wish || []), s.id) : { n: 0, beans: 0 };
-            return { shinySell: shy.n, shinyBeans: shy.beans, id: s.id, name: s.name, tier: s.tier, n: wj.owned[s.id], shiny: (wj.shinies || {})[s.id] || 0, pool: S.poolName(s.pool), odds: S.odds(s.id),
-                secret: !!S.secretOf[s.id], roast: S.roast(wj.owned, wj.shinies || {}, s.id) ? S.roastBeans(s.id) : 0, pays: S.roastBeans(s.id) };
+            var shy = S.spareShinies(wj.owned, wj.shinies || {}, keep, s.id); // per skin: a whole sale copies the collection each time
+            return { shinySell: shy, shinyBeans: shy * S.shinyBeans(s.id), id: s.id, name: s.name, tier: s.tier, n: wj.owned[s.id], shiny: (wj.shinies || {})[s.id] || 0, pool: S.poolName(s.pool), odds: S.odds(s.id),
+                secret: !!S.secretOf[s.id], roast: S.canRoast(wj.owned, wj.shinies || {}, s.id) ? S.roastBeans(s.id) : 0, pays: S.roastBeans(s.id) };
         }),
         missing: S.list.filter(function (s) { return !wj.owned[s.id]; }).map(function (s) {
             return { id: s.id, tier: s.tier, pool: S.poolName(s.pool), odds: S.odds(s.id, wj.wish || []), secret: !S.pools[s.pool] };

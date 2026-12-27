@@ -2839,8 +2839,12 @@ const ROAST = 10, ROASTED = 1.5; // the roastery takes ROAST plain copies and pa
 function roastBeans(id) {
     return Math.round(ROAST * tierOf[byId[id].tier].beans * ROASTED);
 }
+// whether that skin can be roasted, without copying the collection (the phone's club asks it of every skin)
+function canRoast(owned, shinies, id) {
+    return (owned[id] || 0) - (shinies[id] || 0) > ROAST;
+}
 function roast(owned, shinies, id) {
-    if ((owned[id] || 0) - (shinies[id] || 0) <= ROAST)
+    if (!canRoast(owned, shinies, id))
         return null;
     return { owned: Object.assign({}, owned, { [id]: owned[id] - ROAST }), beans: roastBeans(id) };
 }
@@ -2940,11 +2944,15 @@ const SHINY_SOLD = 10;
 function shinyBeans(id) {
     return SHINY_SOLD * tierOf[byId[id].tier].beans;
 }
+// that skin's shinies over the one kept, without copying the collection (the phone's club asks it of every skin)
+function spareShinies(owned, shinies, keep, id) {
+    return keep.includes(id) || !byId[id] ? 0 : Math.max(0, Math.min(shinies[id] || 0, owned[id] || 0) - 1);
+}
 function sellShinies(owned, shinies, keep, id) {
     const o = Object.assign({}, owned), sh = Object.assign({}, shinies);
     let n = 0, beans = 0;
     for (const k of id ? [id] : Object.keys(sh)) {
-        const x = keep.includes(k) || !byId[k] ? 0 : Math.max(0, Math.min(sh[k] || 0, o[k] || 0) - 1);
+        const x = spareShinies(o, sh, keep, k);
         if (x) {
             o[k] -= x;
             sh[k] -= x;

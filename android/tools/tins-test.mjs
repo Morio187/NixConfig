@@ -559,4 +559,17 @@ const [c1, c2, c3] = ofTier("common");
     assert.deepEqual(m, K.steam({ amount: 1, temp: 5, foam: 0 }, 0, 1, 0));
     assert.ok(JSON.parse(B.counterSteam(JSON.stringify({ amount: 1, temp: 5, foam: 0 }), true, 1, 0)).foam === 0, "deep only heats");
 }
+{ // a full collection's club opens in time: the phone's sandbox gives each call 8 s, and a club of 3,500 skins took 6-8 s
+    // on the emulator (each skin's shiny sale and roast copied the whole collection), so after a reboot the club was gone
+    const ids = S.list.slice(0, 3500).map(s => s.id), owned = {}, shinies = {};
+    ids.forEach((id, i) => { owned[id] = 1 + (i % 40) * 3; if (i % 30) shinies[id] = 1 + i % 5; });
+    const full = JSON.parse(club({ owned, shinies })); for (const [k, v] of Object.entries({ themes: [], regulars: {}, letters: [], furniture: [], told: [] })) full.fields["club.json:" + k] = field(v);
+    const t = Date.now(), v = JSON.parse(B.clubView(JSON.stringify(full))), ms = Date.now() - t;
+    assert.ok(ms < 1500, `clubView of 3,500 skins took ${ms} ms`);
+    // and says what the full sale and the roast of each skin alone say
+    for (const sk of v.skins) {
+        const shy = S.sellShinies(owned, shinies, ["house"], sk.id), r = S.roast(owned, shinies, sk.id);
+        assert.deepEqual([sk.shinySell, sk.shinyBeans, sk.roast], [shy.n, shy.beans, r ? S.roastBeans(sk.id) : 0], sk.id);
+    }
+}
 console.log("tins: all checks pass");

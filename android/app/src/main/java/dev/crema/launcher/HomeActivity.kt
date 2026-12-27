@@ -274,7 +274,27 @@ fun Home(apps: LauncherApps) {
     var guide by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var centre by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) } // the control centre (Centre.kt)
     var club by remember { mutableStateOf<ClubView?>(null) } // the laptop's club, from the synced doc; null until it has synced
-    LaunchedEffect(Unit) { club = ClubView.of(ctx) }
+    // read again until it comes: a sandbox slow or gone after a reboot kept the club away, with no word, until home came back.
+    // Only while home shows (its callers stop with RESUMED), and one at a time: a second ask has the one running read once more
+    var clubReading by remember { mutableStateOf(false) }; var clubAgain by remember { mutableStateOf(false) }
+    suspend fun readClub() {
+        if (clubReading) { clubAgain = true; return }
+        clubReading = true
+        try {
+            do {
+                clubAgain = false
+                var wait = 2_000L
+                while (true) {
+                    if (Sync.doc(ctx) == null) { club = null; break }
+                    try { if (CatJs.open(ctx) != null) { club = ClubView.of(ctx) ?: club; break } }
+                    catch (e: kotlinx.coroutines.CancellationException) { if (kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]?.isActive == false) throw e } // the sandbox went, not home
+                    delay(wait); wait = minOf(2 * wait, 60_000L)
+                }
+            } while (clubAgain)
+        } finally { clubReading = false }
+    }
+    val clubOwner = LocalLifecycleOwner.current
+    LaunchedEffect(clubOwner) { clubOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) { if (club == null) readClub() } }
     // the sync: on every return to home, and while it shows whenever the server says the laptop wrote, the phone pulls
     // and wears the laptop's look and cat skin
     val owner = LocalLifecycleOwner.current
@@ -286,7 +306,7 @@ fun Home(apps: LauncherApps) {
                 val v = try { Sync.pull(ctx, js) } catch (e: Exception) { android.util.Log.w("crema-sync", "pull", e); null } ?: return
                 v.optString("prefs.json:cafeTheme", null)?.let { if (it != lookId && DayLook.news(ctx, it)) { lookId = it; prefs(ctx).edit().putString("look", it).apply() }; DayLook.seen(ctx, it) }
                 v.optString("wardrobe.json:equipped", null)?.let { if (it != skinId) { skinId = it; prefs(ctx).edit().putString("skin", it).apply() } }
-                club = ClubView.of(ctx)
+                readClub()
             }
             wear()
             val changes = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
