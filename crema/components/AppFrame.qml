@@ -404,10 +404,11 @@ Item {
         Repeater {
             model: root.kind === "slime" ? 3 : 0
             Rectangle {
-                x: root.width * [0.18, 0.5, 0.74][index]
+                // the outer drips run down by the edges, the middle one stops above the app's mark
+                x: root.width * [0.05, 0.45, 0.84][index]
                 y: 0
                 width: root.u * 1.3
-                height: root.u * [3, 4.2, 2.6][index]
+                height: root.u * [3.4, 2.1, 2.8][index]
                 radius: width / 2
                 color: Theme.c.accent
             }

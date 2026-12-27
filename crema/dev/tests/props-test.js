@@ -7,6 +7,9 @@ const root = path.join(__dirname, "../..");
 const strip = f => fs.readFileSync(path.join(root, f), "utf8").replace(/^\.(pragma|import).*$/gm, "");
 const T = new Function(strip("theme/Themes.js") + "; return { worlds, props, worldOf };")();
 const B = new Function(strip("theme/glyphs/Props.js") + "; return drawings;")();
+// a key written twice in Props.js keeps only the later drawing, silently: two looks then share it unseen
+{ const keys = [...strip("theme/glyphs/Props.js").matchAll(/^    "([a-z_0-9]+)": /gm)].map(m => m[1]);
+  a.deepEqual(keys.filter((k, i) => keys.indexOf(k) !== i), [], "Props.js names a drawing twice"); }
 // a look with a set of its own (Glyphs.own) draws its props from that file, every other world from Props.js
 const ownSet = f => new Function(strip("theme/glyphs/" + f) + "; return { rule, drawings };")();
 const Nib = ownSet("Nib.js"), Circuit = ownSet("Circuit.js"), Pixel = ownSet("Pixel.js"), Console = ownSet("Console.js");
