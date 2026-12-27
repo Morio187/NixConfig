@@ -142,6 +142,7 @@ class TinCounter(private val ctx: Context, private val scope: CoroutineScope) {
         val turn = stock?.getLong("turn") ?: return
         if (!free(button)) return
         busy = true; said = null
+        val sale = fn == "tinSell" || fn == "tinRoast" || fn == "tinSellShiny"
         scope.launch(Dispatchers.Main.immediate) { // a test's own dispatcher comes back on a worker, and a redraw asked for there can get lost
             var got: JSONObject? = null
             try {
@@ -157,12 +158,15 @@ class TinCounter(private val ctx: Context, private val scope: CoroutineScope) {
                     null
                 }
                 failed = got == null
-                if (got != null && (fn == "tinSell" || fn == "tinRoast" || fn == "tinSellShiny")) said = fn to
-                    "${if (fn == "tinRoast") "Roasted ${grouped(got.getLong("n"))}×" else "Sold ${grouped(got.getLong("n"))}${if (fn == "tinSellShiny") " shiny" else ""}"} for ${some(got.getLong("beans"), "bean")}"
+                val told = if (got != null && sale) fn to
+                    "${if (fn == "tinRoast") "Roasted ${grouped(got.getLong("n"))}×" else "Sold ${grouped(got.getLong("n"))}${if (fn == "tinSellShiny") " shiny" else ""}"} for ${some(got.getLong("beans"), "bean")}" else null
                 if (got != null && fn == "fishReel") said = fn to if (got.getBoolean("tin")) "A café tin, on the line" else some(got.getLong("beans"), "bean")
                 if (fn == "tinOpen" || fn == "tinTrade") drawn = got // null closes the last one, so the note under it is seen
                 readStock()
+                // a sale or roast: its buttons stay shut, and it is told, once the cards show what is left; none is pressed on old counts
+                if (sale) { readRest(); if (got != null) done(); said = told }
             } finally { busy = false; last = button; lastAt = SystemClock.uptimeMillis() }
+            if (sale) return@launch
             readRest() // the other tabs, last: reading the whole club is slow, and Open right after Buy must not wait for it
             if (got != null) done()
         }

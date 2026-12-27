@@ -231,10 +231,14 @@ class TinsTest {
             node("club-tab-1").performScrollTo().performClick(); until("skin-$a"); tick(600)
             node("club-collection").performScrollToNode(hasTestTag("skin-$a")); node("skin-$a").performTouchInput { longClick() }
             until("sell-shiny"); shot("shiny-card-$font")
-            val beans = sum("beans"); node("sell-shiny").performClick()
+            val beans = sum("beans"); node("sell-shiny").performClick(); node("sell-shiny").performClick() // a quick second press
             rule.waitUntil(5000) { shinies()[a] == 1L }
-            assertEquals("three shinies gone, the plain two stay", 3L, owned()[a]); assertEquals("ten times a plain spare", beans + 3 * each, sum("beans"))
-            until("said"); shot("shiny-sold-$font")
+            until("said"); if (there("sell-shiny")) node("sell-shiny").performClick() // told it sold: a press on what still shows,
+            tick(450); if (there("sell-shiny")) node("sell-shiny").performClick() // and one past the double-tap guard
+            rule.waitUntil(5000) { !there("sell-shiny") } // the card shows what is left, its sale gone
+            rule.onAllNodesWithText("Drawn 3× · shiny 1", useUnmergedTree = true).assertCountEquals(1)
+            assertEquals("three shinies gone, the plain two stay", 3L, owned()[a]); assertEquals("ten times a plain spare, paid once", beans + 3 * each, sum("beans"))
+            rule.onAllNodesWithText("didn't go through", substring = true, useUnmergedTree = true).assertCountEquals(0); shot("shiny-sold-$font")
             UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); gone("skin-card"); tick(1000)
 
             node("club-tab-3").performScrollTo().performClick(); until("club-tins")
@@ -242,8 +246,9 @@ class TinsTest {
             val sale = ask("tradeView").getJSONObject("shinySale"); assertEquals("only b's spare: a is down to one, w is wished", 1L, sale.getLong("n"))
             val had = sum("beans"); node("sell-shinies").performClick(); tick(500)
             assertEquals("asks first", 2L, shinies()[b]); shot("shinies-ask-$font")
-            node("sell-shinies").performClick(); rule.waitUntil(5000) { shinies()[b] == 1L }
-            assertEquals(had + sale.getLong("beans"), sum("beans")); assertEquals(2L, owned()[b]); assertEquals("wished stays", 3L, shinies()[w]); assertEquals(4L, owned()[w])
+            node("sell-shinies").performClick(); node("sell-shinies").performClick(); tick(450); node("sell-shinies").performClick() // sells, then asked and pressed again on the old card
+            rule.waitUntil(5000) { shinies()[b] == 1L }; tick(1500)
+            assertEquals("paid once", had + sale.getLong("beans"), sum("beans")); assertEquals(1L, shinies()[b]); assertEquals(2L, owned()[b]); assertEquals("wished stays", 3L, shinies()[w]); assertEquals(4L, owned()[w])
             until("said"); shot("shinies-sold-$font")
         } finally { ui.executeShellCommand("settings put system font_scale 1.0").close() }
     }
