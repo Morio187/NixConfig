@@ -470,9 +470,9 @@ function planFor(s) {
 // a lynx's cheek ruff: pale fur hanging in points below the jaw, one dark streak through it (head pixels, the left; mx the right)
 const LYNX_RUFF = "M2.6 7.8Q1.2 8.8 0.3 10.2L1.2 10.4L0.4 12.4L1.8 11.6L2 13.2L3 11.8L3.6 12.8Q4 11 4.4 9.6Z", LYNX_STREAK = "M2.2 9.4Q1.6 10.4 1.5 11.4";
 const sp = {
-    fox: (f, w, l) => ({ fur: f, inner: w, ear: "fox", earIn: w, stripes: false, legs: [l, l], paw: l, tail: { w: 4.2, tip: w }, body: [chest(w)], head: [{ f: w, d: FOXMUZZLE }], moves: ["mouse dive"], plan: "fox" }),
-    redpanda: (f, l) => ({ fur: f, inner: W, ear: "round", earC: W, earIn: f, stripes: false, legs: [l, l], paw: l, tail: { w: 4, ring: lighter(f, 0.35) },
-        head: [{ f: W, d: MUZZLE + ell(4.2, 4.6, 0.9, 0.55) + ell(8.6, 4.6, 0.9, 0.55) }, { s: darker(f, 0.25), w: 0.7, d: "M3.8 7.6L3.4 10.4M8.6 7.6L9 10" }], moves: ["rears up"] }),
+    fox: (f, w, l) => ({ fur: f, inner: w, ear: "fox", earIn: w, stripes: false, legs: [l, l], paw: l, rim: lum(l) < 0.3 ? lighter(l, 0.4) : "", tail: { w: 4.2, tip: w }, body: [chest(w)], head: [{ f: w, d: FOXMUZZLE }], moves: ["mouse dive"], plan: "fox" }),
+    redpanda: (f, l) => ({ fur: f, inner: W, ear: "round", earC: W, earIn: f, stripes: false, legs: [l, l], paw: l, rim: lighter(l, 0.4), tail: { w: 4, ring: lighter(f, 0.35) },
+        head: [{ f: W, d: MUZZLE + ell(4.2, 4.6, 0.9, 0.55) + ell(8.6, 4.6, 0.9, 0.55) }, { s: darker(f, 0.25), w: 1.1, d: "M3.8 7.6L3.4 10.4M8.6 7.6L9 10" }], moves: ["rears up"] }),
     raccoon: (f, m) => ({ fur: f, inner: W, ear: "round", earC: f, earIn: W, stripes: false, legs: [m, m], paw: m, tail: { w: 3.6, ring: m },
         head: [{ f: W, d: MUZZLE }, { f: m, d: "M1.6 7.6C2 5.4 5 5.6 6.5 6.6C8 5.6 11 5.4 11.4 7.6C11 8.4 8 8.2 6.5 7.6C5 8.2 2 8.4 1.6 7.6Z" }], eye: W, moves: ["washes a snack"] }),
     lynx: (f, s) => merge({ fur: f, plan: "lynx", ear: "tuft", rim: lighter(f, 0.35), tail: { k: "bob", tip: "#5e4e40" }, head: [{ f: lighter(f, 0.55), d: LYNX_RUFF + mx(LYNX_RUFF) }, { s: darker(f, 0.45), w: 0.45, d: LYNX_STREAK + mx(LYNX_STREAK) }], moves: ["ear tufts twitch", "mouse dive"] }, pat.spots(s)),
@@ -493,10 +493,10 @@ const sp = {
     wolf: (f, w, d) => ({ fur: f, inner: w, ear: "fox", earIn: w, stripes: false, tail: { w: 4.2, tip: d }, plan: "wolf",
         body: [coat({ f: d, o: 0.55, d: "M2.6 0Q10 -0.3 17.4 0Q16.6 3 13 3.8Q8 4.2 4.6 2.8Q3 2 2.6 0Z" }), chest(w)],
         head: [{ f: w, d: MUZZLE + ell(3.3, 9.4, 1.2, 1.1) + ell(9.8, 9.3, 1.3, 1.2) }, { f: w, d: THROAT }, { f: d, o: 0.45, d: "M5.2 2.9Q6.5 2.4 7.8 2.9L7 5.4Q6.5 5.8 6 5.4Z" }], moves: ["howl"] }),
-    // on a darker coat its white scut has an edge as the white rabbit's has; a lop's ears a shade darker, edged, the near
+    // on a darker coat its white scut is a shade darker cream (it holds on latte) with an edge as the white rabbit's has; a lop's ears a shade darker, edged, the near
     // one hung in front of the cheek
     bunny: (f, ear) => Object.assign({ fur: f, inner: f === W ? "#f2c6c0" : lighter(f, 0.6), ear: ear ?? "long", earIn: "#f0c0b8", eye: "#1e1410", iris: "#4a3024", stripes: false,
-        tail: Object.assign({ k: "stub", c: W }, f === W ? {} : { edge: darker(W, 0.3) }), plan: "bunny", head: [{ f: lighter(f, 0.6), d: MUZZLE }], moves: ["binky"] },
+        tail: Object.assign({ k: "stub", c: W }, f === W ? {} : { c: mix(W, f, 0.25), edge: darker(W, 0.3) }), plan: "bunny", head: [{ f: lighter(f, 0.6), d: MUZZLE }], moves: ["binky"] },
         ear === "lop" ? { earC: darker(f, 0.14), top: [{ f: darker(f, 0.14), s: darker(f, 0.4), w: 0.3, d: mx(LOP) }] } : {}),
     mouse: f => ({ fur: f, plan: "mouse", eye: "#1e1414", iris: "#3a2a24", ear: "big", earIn: "#e8a8a8", stripes: false, tail: { k: "cat", w: 1.1, c: "#e0a0a0" }, paw: "#e8b0b0", moves: ["nibbles cheese"] }),
     // its cheek pouches are its plan's (head.pouch): the cheeks swollen in its own coat; a pale muzzle, and apart from it
@@ -1158,9 +1158,12 @@ const rarePats = [f => pat.tabby(darker(f, 0.35)), () => pat.tuxedo(), () => pat
 // black belt with a gold buckle; a bat's costume, black wings (whatever the palette) on a strap round the chest and a
 // headband of pointed bat ears, so the animal under it stays itself
 const BATC = "#2a2228", BAT_RIM = lighter(BATC, 0.35);
+// a garment's panel on the flank from x0 to x1, the back line down to under the belly, in steps (a mark bends only at its points)
+const flank = (x0, x1) => { const xs = Array.from({ length: 9 }, (_, i) => r2(x0 + (x1 - x0) * i / 8)); return `M${xs.map(x => x + " 0").join("L")}L${xs.reverse().map(x => x + " 10.3").join("L")}Z`; };
 const suits = {
-    santa: () => ({ stripes: false, body: [coat({ f: "#c0392b", d: "M-0.4 -0.2Q7 -0.6 14.4 -0.3Q15 5 14.7 10.3H-0.4Z" }), coat({ f: W, d: "M13.4 -0.3Q14.4 -0.4 15.8 -0.3Q16.4 5 16.1 10.3H13.8Q14.2 5 13.4 -0.3Z" }),
-            coat({ f: "#1c1410", d: "M7.2 -0.3H8.8V10.3H7.2Z" }), coat({ f: "#e8b830", d: "M6.9 5.4H9.1V7.8H6.9Z" }), coat({ f: "#1c1410", d: "M7.5 6H8.5V7.2H7.5Z" })],
+    // the coat in short steps so it lies along the back's curve (lying), and over the near legs so sitting keeps it on chest and back
+    santa: () => ({ stripes: false, body: [coat({ f: "#c0392b", over: true, d: flank(-0.4, 14.6) }), coat({ f: W, over: true, d: flank(13.4, 16.1) }),
+            coat({ f: "#1c1410", over: true, d: flank(7.2, 8.8) }), coat({ f: "#e8b830", over: true, d: "M6.9 5.4H9.1V7.8H6.9Z" }), coat({ f: "#1c1410", over: true, d: "M7.5 6H8.5V7.2H7.5Z" })],
         top: [{ f: W, d: "M2 10.6Q6.5 13.6 11 10.6Q11.6 11.8 11.1 12.8Q6.5 15.4 1.9 12.8Q1.4 11.8 2 10.6Z" }, { s: "#d8ccbc", w: 0.25, d: "M2.6 12Q6.5 14.2 10.4 12" }] }),
     batwings: () => ({ back: batWing(BATC, BAT_RIM), top: [{ s: BATC, w: 0.7, d: "M2.4 10.8Q6.4 12.8 10.4 10.8" }, { s: BATC, w: 0.6, d: "M2.2 4Q6.5 1.4 10.8 4" },
         { f: BATC, s: BAT_RIM, w: 0.2, d: "M4 2.8L3.4 -0.8L5.8 2Z" + "M9 2.8L9.6 -0.8L7.2 2Z" }] })
@@ -1410,7 +1413,7 @@ const arcade = [
     ["The Latte of Us", "#6a5a4a", "#3a6a3a", "beanie+bandana", "leaf", "sneaks a sip", "takes a bow"],
     ["Red Bread Redemption", "#8a4a2a", "#c0392b", "cowboy+bandana", "dust", "charges", "victory lap"],
     ["Mughead", "#f0e8e0", "#c0392b", "", "mug", "spins on the spot", "somersault"],
-    ["A Mug Us", "#c0392b", "#a8d8e8", "", "mug", "scans", "vanishes in smoke"],
+    ["A Mug Us", "#c0392b", "#a8d8e8", "", "", "scans", "vanishes in smoke"],
     ["Untitled Mouse Game", "#f6efe4", "#d8802a", "bell", "feather", "sneaks a sip", "charges"],
     ["Catamari", "#6ac040", "#d64541", "crown", "star", "spins on the spot", "rainbow sneeze"],
     ["Overbrewed", "#d8a868", "#c0392b", "toque+apron", "steam", "pulls a shot", "juggles beans"],
@@ -2312,18 +2315,26 @@ const costumes = {
             { f: "#141214", d: "M4.8 11.6L6.5 12.4L4.8 13.2ZM8.2 11.6L6.5 12.4L8.2 13.2Z" }, { f: "#c0302a", d: ell(10, 12.6, 0.65, 0.6) }, { s: "#3a7a3a", w: 0.25, d: "M10.2 13.2L10.6 14" },
             { f: "#f6f2ea", s: "#c8c0b4", w: 0.2, d: ell(1.4, 11.6, 2.4, 1.6) + ell(-0.8, 9.4, 1.5, 1.3) + "M-2 8.6L-2.1 6.8L-1 8ZM-0.4 8L0.4 6.8L0.4 8.6Z" + "M3.4 12.4Q5.2 12.6 5.4 10.8" }, { f: "#3a8a7a", d: ell(-1.4, 9.2, 0.22, 0.22) + ell(-0.4, 9.2, 0.22, 0.22) }],
         fx: { spark: "petal" } }),
-    // a crewmate: a round red suit on stub legs, a wide pale-blue visor across the eyes, a pack on the back
+    // a crewmate cat: a round red suit with cat ears on its helmet, a cat's tail low off its back, a visor of its own (two-lobed, a cat's
+    // mask) and a mug of coffee worn on its back where a pack would be, so nothing it carries (no flying mugs) crosses its visor
     "a-mug-us": () => ({ fur: "#c0392b", shade: "#8a2620", inner: "#a02c22", paw: "#a02c22", stripes: false, ear: "none", tail: { k: "none" }, plan: "hamster", planOver: { size: 0.95, body: { shape: "bean" }, legs: { len: 0.5, thick: 2, paw: 1.3 }, head: { k: 0.95, pouch: 0, whiskers: 0 } },
-        top: [{ f: "#a02c22", s: "#701c16", w: 0.3, d: "M11.4 4.4Q11.4 3.4 12.4 3.4H14Q15 3.4 15 4.4V11.6Q15 12.6 14 12.6H12.4Q11.4 12.6 11.4 11.6Z" },
+        top: [{ s: "#8a2620", w: 1.9, d: "M11.8 13Q15.6 14 17.2 12.4Q18.4 11.2 18.6 9.6" }, { s: "#c0392b", w: 1.2, d: "M11.8 13Q15.6 14 17.2 12.4Q18.4 11.2 18.6 9.6" }, { s: "#5a3a26", w: 1.2, d: "M14.6 6.4Q17 6.4 17 8.3Q17 10.2 14.6 10.2" }, { s: "#f0e8dc", w: 0.6, d: "M14.6 6.4Q17 6.4 17 8.3Q17 10.2 14.6 10.2" },
+            { f: "#f0e8dc", s: "#5a3a26", w: 0.35, d: "M11.2 4.2H15.4V11Q15.4 12.2 14.2 12.2H12.4Q11.2 12.2 11.2 11Z" }, { f: "#6a4428", d: "M11.4 4.4H15.2V5.3H11.4Z" },
+            { f: "#c0392b", s: "#8a2620", w: 0.3, d: "M1.4 4.4L2.2 -1.4L5.8 1.8Z" + "M7 1.8L10.6 -1.4L11.4 4.4Z" }, { f: "#e8a0a0", d: "M2.4 3L2.7 0.2L4.6 1.9Z" + "M8.2 1.9L10.1 0.2L10.4 3Z" },
             { f: "#c0392b", s: "#8a2620", w: 0.3, d: "M0.4 12.4Q0 1.4 6.4 1.2Q12.8 1.4 12.4 12.4Q12.4 14.8 10.2 14.8H2.6Q0.4 14.8 0.4 12.4Z" }, { f: "#a02c22", d: "M9.6 3Q12.4 4.6 12.2 12.4Q12.2 14.4 10.4 14.6Q11.4 9 9.6 3Z" },
-            { f: "#a8d8e8", s: "#2a2420", w: 0.45, d: "M-0.4 6.6Q-0.4 4.4 2.2 4.4H7Q9 4.4 9 6.6Q9 8.8 7 8.8H2.2Q-0.4 8.8 -0.4 6.6Z" },
-            { f: "#6a9aac", d: "M0.2 7.6Q1 8.4 2.4 8.4H6.8Q8.2 8.4 8.6 7.2Q8.4 8.8 6.8 8.8H2.2Q0.4 8.8 0.2 7.6Z" }, { f: W, o: 0.85, d: "M1.4 5.4H5.4Q5.6 5.9 5.2 6H1.4Q1 5.8 1.4 5.4Z" }],
-        fx: { spark: "mug" } }),
-    // round and yellow; a trail of dots before it, and a wavy-hemmed ghost after it
+            { f: "#a8d8e8", s: "#2a2420", w: 0.45, d: "M-0.4 6.4Q-0.6 3.6 1.8 4Q3.4 4.3 4.3 5.1Q5.2 4.3 6.8 4Q9.2 3.6 9 6.4Q8.8 8.8 6.6 8.8H2Q-0.2 8.8 -0.4 6.4Z" },
+            { f: "#6a9aac", d: "M0.1 7.6Q0.6 8.4 2 8.4H6.6Q8.2 8.4 8.6 7.2Q8.4 8.8 6.6 8.8H2Q0.3 8.8 0.1 7.6Z" }, { f: W, o: 0.85, d: "M0.8 5.4Q1.2 4.6 2.6 4.8L3 5.4Q1.8 5.3 1.2 5.9Z" }] }),
+    // a round yellow cat, ears and whiskers and a short tail, its wedge of a mouth open; a trail of coffee beans before it,
+    // and after it a wisp of coffee steam, cream edged brown
     "pac-mew": () => ({ fur: "#f0d030", shade: "#d8b018", stripes: false, ear: "none", tail: { k: "none" }, plan: "hamster", planOver: { size: 0.9, body: { shape: "ball" }, head: { k: 1, pouch: 0, whiskers: 0 } },
-        back: [{ f: "#e84040", d: "M30 10V5.6Q30 1.8 33.6 1.8Q37.2 1.8 37.2 5.6V10L36 9L34.8 10L33.6 9L32.4 10L31.2 9Z" }, { f: W, d: ell(32.4, 5.2, 0.9, 1) + ell(35, 5.2, 0.9, 1) }, { f: "#2a4ab0", d: ell(32.1, 5.5, 0.45, 0.5) + ell(34.7, 5.5, 0.45, 0.5) }],
-        top: [{ f: "#f0d030", s: "#c8a010", w: 0.3, d: ell(6.6, 7.2, 6.4, 6.4) }, { f: "#2a2420", d: "M7.2 7.4L0.3 3.2Q-0.4 7.4 0.3 11.6Z" }, { f: "#2a2420", d: ell(6.4, 3.4, 0.85, 0.85) },
-            { f: "#f8e0a0", d: ell(-1.4, 10.4, 0.6, 0.6) + ell(-4, 10.4, 0.6, 0.6) + ell(-6.6, 10.4, 0.6, 0.6) }, { f: "#f8e0a0", d: ell(-9.6, 10.4, 1.2, 1.2) }],
+        back: [{ f: "#f0e2c8", s: "#7a5434", w: 0.4, d: "M30.4 10.2Q29.6 8.4 31 7Q32.4 5.6 31.6 4Q31 2.6 32.4 1.8Q32.4 3.2 33.6 4.2Q35.4 5.8 34.4 7.6Q34 8.6 35 8.9Q36.2 9.2 36.8 8Q37.4 9.6 36 10.2Q33.2 10.8 30.4 10.2Z" },
+            { s: "#c8a47c", w: 0.35, d: "M31.8 9.4Q31.2 8.2 32.4 7.2" }, { f: "#5a3a24", d: ell(31.9, 6.4, 0.4, 0.45) + ell(33.2, 6.4, 0.4, 0.45) }],
+        top: [{ f: "#f0d030", s: "#c8a010", w: 0.3, d: "M11.8 8.6Q14.2 8.4 14.8 6.4Q15.2 5.2 16 5.6Q16.6 6.2 16 7.6Q15 10.2 12.2 10.8Z" + "M1.8 3.6L2.4 -1.2L5.8 1.4Z" + "M7.4 1.4L10.8 -1.2L11.4 3.6Z" },
+            { f: "#e0a030", d: "M2.8 2.6L3 0.2L4.6 1.5Z" + "M8.6 1.5L10.2 0.2L10.4 2.6Z" },
+            { f: "#f0d030", s: "#c8a010", w: 0.3, d: ell(6.6, 7.2, 6.4, 6.4) }, { f: "#2a2420", d: "M7.2 7.4L0.3 3.2Q-0.4 7.4 0.3 11.6Z" }, { f: "#2a2420", d: ell(6.4, 3.4, 0.85, 0.85) },
+            { s: "#5a4020", w: 0.35, d: "M3.8 4.4L0.4 2.4M4 5L0 3.4M3.8 10.4L0.2 12.2M4 11L0.8 13.2" },
+            { f: "#7a4a28", s: "#c8946a", w: 0.2, d: ell(-1.4, 10.4, 0.8, 0.55) + ell(-4, 10.4, 0.8, 0.55) + ell(-6.6, 10.4, 0.8, 0.55) + ell(-9.6, 10.4, 1.3, 0.9) },
+            { s: "#e0c090", w: 0.2, d: "M-1.9 10.5Q-1.4 10.2 -0.9 10.5M-4.5 10.5Q-4 10.2 -3.5 10.5M-7.1 10.5Q-6.6 10.2 -6.1 10.5M-10.4 10.6Q-9.6 10.1 -8.8 10.6" }],
         fx: { spark: "bean" } }),
     // a white cup for a head with a striped straw in it, red shorts, white gloves
     "mughead": () => ({ fur: "#f0e8e0", stripes: false,
