@@ -380,9 +380,6 @@ private fun kotlinx.coroutines.CoroutineScope.launchPlay(rig: CatRig, j: CatJs, 
     rig.play(m.getJSONArray("s"), m.optBoolean("lies")) { JSONArray(j.call("catGo", rig["bx"].toDouble(), 0, "trot")) }
 }
 
-// the legs of the last frames, by CatFrame.kept's key; a few cats (home, dock, widget) at four legs each
-internal val legCache = object : LinkedHashMap<List<Any>, CatGeometry.Leg>(64, 0.75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<List<Any>, CatGeometry.Leg>) = size > 48 }
-
 // what the parts of one frame share: the look's colours, the body's lines in this pose, where the head hangs, the skin's alpha
 private class CatFrame(val r: CatRig, val lk: JSONObject, val c: CatGeometry.Trunk, val legs: List<CatGeometry.Joints>, val head: DoubleArray, val ga: Float) {
     val fur = color(lk.optString("fur")) ?: Color.Gray
@@ -401,12 +398,7 @@ private class CatFrame(val r: CatRig, val lk: JSONObject, val c: CatGeometry.Tru
     val pawC = color(lk.optString("sock"))?.takeIf { it.alpha > 0f } ?: color(lk.optString("paw")) ?: inner
     // each leg is drawn in two parts (upper, then lower): its lines are worked out once
     private val legDs = arrayOfNulls<CatGeometry.Leg>(4)
-    fun legD(i: Int, j: CatGeometry.Joints) = if (j === legs[i]) legDs[i] ?: kept(i, j).also { legDs[i] = it } else kept(i, j)
-    // a still cat's legs are the same frame after frame: kept by every input of CatGeometry.legD, so the drawing is the same
-    private fun kept(i: Int, j: CatGeometry.Joints): CatGeometry.Leg {
-        val key = ArrayList<Any>(13).apply { add(c.plan); add(i); add(if (i % 2 == 1) c.sh else c.sf); add(c.sit); add(j.a); for (q in j.p) { add(q[0]); add(q[1]) } }
-        return legCache[key] ?: CatGeometry.legD(c, i, j).also { legCache[key] = it }
-    }
+    fun legD(i: Int, j: CatGeometry.Joints) = if (j === legs[i]) legDs[i] ?: CatGeometry.legD(c, i, j).also { legDs[i] = it } else CatGeometry.legD(c, i, j)
     // where a point of the head's own 13 x 13 is on the body
     fun onHead(x: Double, y: Double): DoubleArray {
         val p = CatGeometry.turn(doubleArrayOf(x, y), doubleArrayOf(6.5, 10.0), r["hr"].toDouble())
