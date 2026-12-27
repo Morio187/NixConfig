@@ -364,6 +364,32 @@ class TinsTest {
         rule.waitUntil(8000) { club("catName") == "Mochi" }
     }
 
+    /** The laptop's loyalty card and badges come through sync: 23 stamps are 3 on the card and 2 full ones; Regular stays
+     *  earned once told, though another laptop's best of 4 won. */
+    @Test fun theLoyaltyCardShowsStampsAndBadges() {
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val font = InstrumentationRegistry.getArguments().getString("font", "1.3") // pictures at 1.0 too, with -e font 1.0
+        ui.executeShellCommand("settings put system font_scale $font").close()
+        try { loyalty(font) } finally { ui.executeShellCommand("settings put system font_scale 1.0").close() }
+    }
+    private fun loyalty(font: String) {
+        change {
+            fun count(id: String, n: Int) = getJSONObject("counters").put(id, JSONObject().put("laptop", JSONObject().put("n", n).put("s", 1)))
+            fun put(id: String, v: Any) = getJSONObject("fields").put("badges.json:$id", JSONObject().put("t", 1).put("d", "laptop").put("v", v))
+            count("loyalty:stamps", 23); count("badges.json:poured", 101)
+            put("best", 4); put("streak", 2); put("rollback", false); put("told", JSONArray().put("poured").put("regular"))
+        }
+        openClub()
+        node("club-tab-0").performScrollTo().performClick(); until("club-profile")
+        node("club-profile").performScrollToNode(androidx.compose.ui.test.hasTestTag("loyalty")); node("loyalty").performScrollTo(); tick(400); shot("loyalty-$font-${InstrumentationRegistry.getArguments().getString("look", "")}")
+        rule.onNodeWithContentDescription("3 of 10 stamps", useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("2 full cards · the bar cup pours a swan", useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("100 windows brewed · 100 so far", useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("Open 7 days in a row · best 4", useUnmergedTree = true).assertExists()
+        node("badge-rollback").assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, "not yet"))
+        node("badge-regular").assert(androidx.compose.ui.test.SemanticsMatcher.keyNotDefined(androidx.compose.ui.semantics.SemanticsProperties.StateDescription))
+    }
+
     @Test fun theBackRoomFishesAndFurnishes() {
         fun club(id: String) = JSONObject(doc.readText()).getJSONObject("fields").optJSONObject("club.json:$id")?.get("v")?.toString()
         change {

@@ -227,6 +227,7 @@ private fun Profile(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, d
         item { CatName(look, p, v, c, card, done) }
         item { BeanJar(look, p, v, c, card, done) }
         item { Days(look, p, v, c, card, done) }
+        item { Loyalty(look, p, v, card) }
         item { Receipt(look, p, v, card) }
     }
 }

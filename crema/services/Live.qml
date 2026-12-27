@@ -96,16 +96,19 @@ Singleton {
         id: card
         path: Vault.kept("loyalty")
         printErrors: false // no card yet before the first stamp
+        watchChanges: true // crema sync (crema/sync/laptop.mjs) writes the other laptop's stamps in here
+        onFileChanged: reload()
         onLoaded: root.stamps = parseInt(text()) || 0
     }
 
     // Badges on the back of the loyalty card (the calendar page turns over to show them). Each prints a ticket once.
     readonly property int streak: b.streak // days in a row the café has been open
     readonly property int best: b.best
+    // told only grows, also through sync (merge.js ALL): a badge once earned stays even when another laptop's newer best wins
     readonly property var badges: [
         { id: "poured", icon: "local_cafe", title: "A hundred poured", sub: `100 windows brewed · ${Math.min(b.poured, 100)} so far`, got: b.poured >= 100 },
-        { id: "regular", icon: "event_repeat", title: "Regular", sub: `Open 7 days in a row · best ${b.best}`, got: b.best >= 7 },
-        { id: "rollback", icon: "history", title: "Second thoughts", sub: "Roll the system back once", got: b.rollback }
+        { id: "regular", icon: "event_repeat", title: "Regular", sub: `Open 7 days in a row · best ${b.best}`, got: b.best >= 7 || b.told.includes("regular") },
+        { id: "rollback", icon: "history", title: "Second thoughts", sub: "Roll the system back once", got: b.rollback || b.told.includes("rollback") }
     ]
     property bool read: false // the save loads key by key (poured before told): a badge looks new until it is all in
     onBadgesChanged: tell()
@@ -137,6 +140,8 @@ Singleton {
         id: badgeFile
         path: Vault.kept("badges.json")
         printErrors: false
+        watchChanges: true // crema sync writes the other laptop's badges in here
+        onFileChanged: reload()
         blockLoading: true
         // the day counts once the file is read: a visit before would be overwritten by the load
         onLoaded: {

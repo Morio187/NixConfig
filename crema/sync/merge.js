@@ -11,7 +11,7 @@
 //   FIRST  a map of dates: per key the earlier one
 //   MOST   a map of high marks (club.json:stats.max): per key the larger one
 //   ALL    a list that only grows (things bought, skins worn): every entry of both, sorted
-var FIRST = /:(gotOn|found)$/, MOST = /\.max$/, ALL = /:(worn|accs|furniture|themes|told)$/;
+var FIRST = /:(gotOn|found)$/, MOST = /\.max$/, ALL = /:(worn|accs|furniture|themes|told|perks|decorOwned|photos)$/;
 
 function newer(x, y) { return y.t > x.t || (y.t === x.t && y.d > x.d); }
 
@@ -20,8 +20,8 @@ function joined(id) { return FIRST.test(id) || MOST.test(id) || ALL.test(id); }
 function join(id, x, y) {
   var w = newer(x, y) ? y : x, v = {}, k;
   if (ALL.test(id)) {
-    x.v.concat(y.v).forEach(function (e) { v[e] = 1; });
-    return { v: Object.keys(v).sort(), t: w.t, d: w.d };
+    x.v.concat(y.v).forEach(function (e) { v[typeof e === "string" ? e : JSON.stringify(e)] = e; }); // photos are objects
+    return { v: Object.keys(v).sort().map(function (k) { return v[k]; }), t: w.t, d: w.d };
   }
   for (k in x.v) v[k] = x.v[k];
   for (k in y.v) if (!(k in v) || (MOST.test(id) ? y.v[k] > v[k] : y.v[k] < v[k])) v[k] = y.v[k];

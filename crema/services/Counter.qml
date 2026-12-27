@@ -216,8 +216,34 @@ Singleton {
     function save(): void {
         if (loaded && !broken) {
             file.writeAdapter();
+            mark();
             tell();
         }
+    }
+    // crema sync (crema/sync/laptop.mjs) writes in here what the phone and the other laptops served or bought. It is
+    // taken in as the change from what this shell last wrote (disk), never as a reload: the counts the shell has not
+    // written yet stay, and so does its own clock (paidAt, the line...), so no hour of the staff's pay comes twice
+    property var disk: ({})
+    function mark(): void {
+        disk = K.diskOf(a);
+    }
+    function take(t: string): void {
+        if (!loaded || broken)
+            return;
+        let j, moved = false;
+        try {
+            j = JSON.parse(t);
+        } catch (e) {
+            return;
+        }
+        const c = K.synced(disk, j);
+        for (const k in c.add)
+            a[k] += c.add[k];
+        for (const k in c.set)
+            a[k] = c.set[k];
+        moved = Object.keys(c.add).length + Object.keys(c.set).length > 0;
+        if (moved)
+            save();
     }
     // what the club's counter achievements read; set to the count, so none can count twice
     function tell(): void {
@@ -272,6 +298,7 @@ Singleton {
             a.tree = 2;
         }
         loaded = true; // after the whole file is in: the adapter fills key by key
+        mark();
         if (refund)
             save();
         run();
@@ -293,6 +320,13 @@ Singleton {
         }
     }
 
+    FileView { // the same file, watched for what crema sync writes (take); the adapter's own copy is never reloaded
+        path: Svc.Vault.kept("counter.json")
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: root.take(text())
+    }
     FileView {
         id: file
         path: Svc.Vault.kept("counter.json")

@@ -1,9 +1,10 @@
-// crema sync on the laptop: keeps the café club, the cat's wardrobe and the prefs in step with the phone
+// crema sync on the laptop: keeps the café club, the cat's wardrobe, the prefs, the badges and the loyalty card in step with the phone
 // through the crema-sync Worker. Everything is sealed here before it leaves (seal.mjs); merge.js settles
 // what both sides changed. Each top-level key of a file is one field (newest write wins), except:
 //   COUNTERS  numbers that only the devices' own changes move (beans, xp...): what both earn adds up
 //   MAPS      maps of numbers (owned skins, stats): one counter per map, a count per key, so each key adds up
 //             (MARKS, stats the shell sets rather than counts, keep the highest instead)
+//   LOCAL     keys each device keeps to itself (the counter's clock)
 //   and the joined fields of merge.js (gotOn, worn, accs...), which keep what both sides have
 // A count at 0 or below is gone from the file; a negative number is written as 0.
 //   node laptop.mjs pair   make the pairing key (once) and show it as a QR code for the phone
@@ -25,9 +26,19 @@ const KEY = process.env.CREMA_SYNC_KEY ?? path.join(os.homedir(), ".config/crema
 const SHELL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../shell.qml");
 const DIR = process.env.CREMA_SYNC_DIR ?? path.join(os.homedir(), ".local/state/quickshell/by-shell", createHash("md5").update(SHELL).digest("hex"));
 const STATE = path.join(DIR, "sync-state.json");
-const FILES = ["club.json", "wardrobe.json", "prefs.json"];
-const COUNTERS = { "club.json": ["xp", "catXp"], "wardrobe.json": ["beans", "tins", "opened", "earned"] };
-const MAPS = { "club.json": ["stats"], "wardrobe.json": ["owned", "shinies", "kinds", "months"] };
+const FILES = ["club.json", "wardrobe.json", "prefs.json", "badges.json", "loyalty", "counter.json"];
+// files that are not JSON: the loyalty card is its stamps as a plain number (Live.qml card); only the laptop stamps,
+// so it travels as one field for the phone to show
+const TEXT = { loyalty: { read: t => ({ stamps: parseInt(t, 10) || 0 }), write: j => String(j.stamps ?? 0) } };
+const COUNTERS = { "club.json": ["xp", "catXp"], "wardrobe.json": ["beans", "tins", "opened", "earned"], "badges.json": ["poured"], loyalty: ["stamps"],
+  "counter.json": ["served", "byHand", "perfect", "earned", "stars", "taught", "renown"] };
+const MAPS = { "club.json": ["stats"], "wardrobe.json": ["owned", "shinies", "kinds", "months"], "counter.json": ["lv", "gens"] };
+// each device's own, never in the doc: the counter's clock, line and bank. The staff's idle pay runs from paidAt on the
+// laptop alone (the phone serves by hand), so nothing another device sends can move it or pay those hours twice
+const LOCAL = { "counter.json": ["line", "arriveAt", "apprAt", "paidAt", "headAt", "next", "bank", "stock", "bakedDay", "starWeek", "tree", "manager"] };
+const local = (f, key) => LOCAL[f]?.includes(key);
+// shortcut: with two laptops each runs the staff's idle pay for the shared café, so it pays twice; upgrade (one laptop pays) if a second laptop syncs
+// shortcut: decor both laptops buy while offline is paid on both (decorOwned joins); upgrade (refund one) if a second laptop syncs
 const MARKS = /^c[A-Z]/; // Counter.qml tell(): cServed, cLevel...
 const MAIN = process.argv[1] === fileURLToPath(import.meta.url); // not when test.mjs imports the functions below
 const DEVICE = os.hostname();
@@ -57,7 +68,7 @@ const plain = v => v !== null && typeof v === "object" && !Array.isArray(v);
 export function readFiles(dir) {
   const out = {};
   for (const f of FILES) {
-    try { const text = fs.readFileSync(path.join(dir, f), "utf8"); out[f] = { text, json: JSON.parse(text) }; } catch { out[f] = null; }
+    try { const text = fs.readFileSync(path.join(dir, f), "utf8"); out[f] = { text, json: TEXT[f] ? TEXT[f].read(text) : JSON.parse(text) }; } catch { out[f] = null; }
   }
   return out;
 }
@@ -97,6 +108,7 @@ export function record(st, files, device, now) {
     if (!st.met[f] && [...Object.keys(st.doc.fields), ...Object.keys(st.doc.counters)].some(id => id.startsWith(f + ":"))) continue;
     for (const [key, v] of Object.entries(files[f]?.json ?? {})) {
       const id = `${f}:${key}`;
+      if (local(f, key)) continue;
       if (COUNTERS[f]?.includes(key)) {
         if (!num(v)) continue;
         const d = v - (st.seen[id] ?? total(st.doc, id));
@@ -132,13 +144,13 @@ export function apply(st, dir, files) {
     }
     for (const [id, x] of Object.entries(st.doc.fields)) {
       const key = id.slice(f.length + 1);
-      if (id.startsWith(f + ":") && !id.endsWith(".max") && ![...(COUNTERS[f] ?? []), ...(MAPS[f] ?? [])].includes(key)) put(key, x.v);
+      if (id.startsWith(f + ":") && !id.endsWith(".max") && !local(f, key) && ![...(COUNTERS[f] ?? []), ...(MAPS[f] ?? [])].includes(key)) put(key, x.v);
     }
     if (changed) {
       const p = path.join(dir, f);
       if (fs.readFileSync(p, "utf8") !== files[f].text) { again = true; continue; }
       if (!st.met[f]) fs.copyFileSync(p, p + ".before-sync");
-      fs.writeFileSync(p + ".sync", JSON.stringify(j, null, 2));
+      fs.writeFileSync(p + ".sync", TEXT[f] ? TEXT[f].write(j) : JSON.stringify(j, null, 2));
       fs.renameSync(p + ".sync", p); // the shell watches the file and reloads it
     }
     Object.assign(st.seen, seen);

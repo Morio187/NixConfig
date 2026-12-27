@@ -2,7 +2,10 @@ package dev.crema.launcher
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +32,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
@@ -140,3 +144,27 @@ internal fun Receipt(look: Look, p: Palette, v: ClubView, card: Modifier) = Colu
 }
 
 private fun day(iso: String) = runCatching { LocalDate.parse(iso).let { "${it.month.getDisplayName(Names.SHORT, Locale.ENGLISH)} ${it.dayOfMonth}" } }.getOrDefault(iso)
+
+// the laptop's loyalty card and the badges on its back (Live.qml): the laptop stamps and counts, the phone shows them (cardOf)
+@Composable
+internal fun Loyalty(look: Look, p: Palette, v: ClubView, card: Modifier) = Column(card.testTag("loyalty")) {
+    val o = v.o.optJSONObject("card") ?: return@Column
+    val on = o.getInt("on"); val full = o.getLong("full")
+    Head("Loyalty card", look, p)
+    Note(if (full > 0) "${some(full, "full card")} · the bar cup pours a swan" else "A stamp for each brew or rebuild on the laptop · ten fill the card", look, p)
+    Row(Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) { contentDescription = "$on of 10 stamps" }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        repeat(10) { i -> Box(Modifier.weight(1f).aspectRatio(1f).clip(CircleShape).background(if (i < on) p.accent else p.sunken)) }
+    }
+    val badges = o.getJSONArray("badges")
+    for (i in 0 until badges.length()) {
+        val b = badges.getJSONObject(i); val got = b.getBoolean("got")
+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("badge-${b.getString("id")}").semantics(mergeDescendants = true) { if (!got) stateDescription = "not yet" },
+            verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(10.dp).clip(CircleShape).background(if (got) p.accent else p.sunken))
+            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                Text(b.getString("title"), color = if (got) p.ink else p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp)
+                Text(b.getString("sub"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp)
+            }
+        }
+    }
+}

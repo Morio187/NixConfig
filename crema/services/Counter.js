@@ -631,3 +631,24 @@ function perkState(st, id) {
         return "locked";
     return perkPoints(st) >= p.cost ? "open" : "short";
 }
+
+// what crema sync wrote into counter.json (j) since the shell last wrote it (disk): the totals as the change to add,
+// the purchases as they are. The shell's own clock and line are not synced (crema/sync/laptop.mjs LOCAL)
+const SYNC_COUNTS = ["served", "byHand", "perfect", "earned", "stars", "taught", "renown"];
+const SYNC_KEPT = ["lv", "gens", "perks", "decorOwned", "photos", "decor"];
+function synced(disk, j) {
+    const add = {}, set = {};
+    for (const k of SYNC_COUNTS)
+        if (typeof j[k] === "number" && j[k] !== disk[k])
+            add[k] = j[k] - (disk[k] ?? 0);
+    for (const k of SYNC_KEPT)
+        if (j[k] !== undefined && JSON.stringify(j[k]) !== JSON.stringify(disk[k]))
+            set[k] = j[k];
+    return { add, set };
+}
+function diskOf(a) {
+    const o = {};
+    for (const k of SYNC_COUNTS.concat(SYNC_KEPT))
+        o[k] = JSON.parse(JSON.stringify(a[k] ?? null));
+    return o;
+}

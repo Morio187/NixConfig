@@ -106,6 +106,15 @@ function deed(a, q, base, paid) {
     return { id: q.id, name: q.name, desc: q.desc, n: q.n, xp: q.xp, beans: q.beans + (G.boosts(a.gifts || {}).quests || 0), paid: paid,
         at: paid ? q.n : Math.min(q.n, Math.max(0, (a.stats[q.key] || 0) - (base || 0))) };
 }
+// the loyalty card and its badges as the laptop keeps them (Live.qml: the stamps file and badges.json); only the laptop
+// stamps and counts, the phone shows them. shortcut: the three badges are Live.qml's list copied, keep the two in step
+function cardOf(d) {
+    var b = fileOf(d, "badges.json"), n = fileOf(d, "loyalty").stamps || 0, told = b.told || [], poured = b.poured || 0, best = b.best || 0;
+    return { stamps: n, on: n % 10 || (n ? 10 : 0), full: Math.floor(n / 10), badges: [
+        { id: "poured", title: "A hundred poured", sub: "100 windows brewed · " + Math.min(poured, 100) + " so far", got: poured >= 100 || told.indexOf("poured") >= 0 },
+        { id: "regular", title: "Regular", sub: "Open 7 days in a row · best " + best, got: best >= 7 || told.indexOf("regular") >= 0 },
+        { id: "rollback", title: "Second thoughts", sub: "Roll the system back once", got: !!b.rollback || told.indexOf("rollback") >= 0 }] };
+}
 function clubView(doc) {
     var d = JSON.parse(doc), a = fileOf(d, "club.json"), wj = fileOf(d, "wardrobe.json");
     if (typeof a.xp !== "number" || !a.stats || !wj.owned) return "null";
@@ -136,6 +145,7 @@ function clubView(doc) {
         missing: S.list.filter(function (s) { return !wj.owned[s.id]; }).map(function (s) {
             return { id: s.id, tier: s.tier, pool: S.poolName(s.pool), odds: S.odds(s.id, wj.wish || []), secret: !S.pools[s.pool] };
         }),
+        card: cardOf(d),
         ach: C.ach.map(function (x) { return { id: x.id, name: x.name, desc: x.desc, n: x.n, xp: x.xp, beans: x.beans, at: C.progress(x, st), done: told.indexOf(x.id) >= 0 }; })
     });
 }
