@@ -276,7 +276,7 @@ private fun BaristaModes(look: Look, p: Palette, open: (Intent) -> Unit) {
     var access by remember { mutableStateOf(Barista.access(ctx)) }
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     LaunchedEffect(Unit) { owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { access = Barista.access(ctx) } } // back from Android's page
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { // wraps with large text, no word broken
         for ((m, name) in listOf("work" to "Work mode", "game" to "Game mode"))
             Chip(look, p, Words.of(name), "mode-$m", on = mode == m) { Barista.set(ctx, if (mode == m) null else m) }
     }
