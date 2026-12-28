@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -63,6 +65,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -149,7 +154,7 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
                 return@Column
             }
             Text(Words.of("The café earns by itself on the laptop; here you serve by hand."), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp,
-                maxLines = 2, modifier = Modifier.padding(horizontal = 4.dp).padding(bottom = 8.dp))
+                modifier = Modifier.padding(horizontal = 4.dp).padding(bottom = 8.dp))
             val line = view.getJSONArray("line").let { a -> List(a.length()) { a.getJSONObject(it) } }
             val up = line.firstOrNull { it.getInt("id") == pick } ?: line.firstOrNull()
             val wants = up?.getJSONArray("orders")?.let { a -> List(a.length()) { a.getJSONObject(it) } } ?: emptyList()
@@ -163,22 +168,23 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
                 }
             }
             // the ticket: who orders, and what
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape((14 * look.world.round).dp)).background(p.raised).padding(10.dp).testTag("ticket"), verticalAlignment = Alignment.CenterVertically) {
+            // a long order at a large font scrolls in its ticket: the cup and the stations keep their room below
+            Row(Modifier.fillMaxWidth().heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.32f).dp).clip(RoundedCornerShape((14 * look.world.round).dp)).background(p.raised).padding(10.dp).testTag("ticket"), verticalAlignment = Alignment.CenterVertically) {
                 if (up == null) Text(Words.of("Nobody yet · the next customer in %1\$d s").format((view.getLong("arriveIn") + 999) / 1000), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(6.dp))
                 else {
                     val drawing = art.value[up.getString("kind")]
                     if (drawing != null && drawing.length() > 0) Canvas(Modifier.size(64.dp).semantics { contentDescription = up.getString("who") }) {
                         drawProp(drawing, size.width / 2, size.height * 0.74f, 0f, size.height / 7.5f, 1f, 1f) // feet at 1.2, ears at -3.4 units
                     }
-                    Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 10.dp)) {
                         Text(Words.of("%1\$s would like").format(up.getString("who").replaceFirstChar { it.uppercase() } + (if (up.getString("vip").isNotEmpty()) " · ${Words.of(vipName(up.getString("vip")))}" else "")),
-                            color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1)
+                            color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
                         if (wants.size > 1) Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             wants.forEachIndexed { i, o -> Chip("${i + 1}. ${o.getString("name")}", i == part, look, p, "part-$i") { part = i } }
                         }
                         if (order != null) {
-                            Text("${Words.of(order.getString("cup")).replaceFirstChar { it.uppercase() }} · ${order.getString("name")}", color = p.ink, fontFamily = look.world.display, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(orderText(ctx, order), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                            Text("${Words.of(order.getString("cup")).replaceFirstChar { it.uppercase() }} · ${order.getString("name")}", color = p.ink, fontFamily = look.world.display, fontSize = 18.sp)
+                            Text(orderText(ctx, order), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp) // the whole order: a ticket never ends in "…"
                         }
                     }
                 }
@@ -204,7 +210,9 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
                     Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(CircleShape).background(if (station == i) p.accent else Color.Transparent)
                         .alpha(if (need[i] || station == i) 1f else 0.55f).clickable(role = Role.Tab) { station = i }.testTag("step-$i")
                         .semantics { selected = station == i; stateDescription = if (done[i] && need[i]) stepSaid[0] else if (need[i]) stepSaid[1] else stepSaid[2] }, contentAlignment = Alignment.Center) {
-                        Text(mark + Words.of(s), color = if (station == i) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Clip)
+                        // five to a row: at a large font a step's name shrinks to its fifth rather than lose its end
+                        BasicText(mark + Words.of(s), style = TextStyle(if (station == i) p.accentInk else p.ink, fontFamily = look.world.ui), maxLines = 1, softWrap = false,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = 13.sp))
                     }
                 }
             }
@@ -394,7 +402,7 @@ private fun orderText(ctx: Context, o: JSONObject) = listOfNotNull(
 
 @Composable
 private fun Says(t: String, look: Look, p: Palette, tag: String) =
-    Text(t, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag(tag))
+    Text(t, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.testTag(tag)) // a station's word is read whole, never ending in "…"
 
 // a gauge: where the needle (or the bubble) is, the band to let go in
 @Composable

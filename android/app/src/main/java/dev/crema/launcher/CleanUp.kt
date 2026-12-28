@@ -178,7 +178,7 @@ fun CleanUpPage(look: Look, dark: Boolean, close: () -> Unit) {
         Column(Modifier.fillMaxWidth().testTag(tag).clip(seg).background(p.raised).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)) {
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp).heightIn(min = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
                     if (sub != null) Text(sub, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
                 }
                 end()

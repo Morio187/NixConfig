@@ -371,7 +371,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                 // at a large font the row's own controls go under its words, which would otherwise wrap a letter a line
                 val stack = LocalDensity.current.fontScale >= 1.5f
                 Column(Modifier.weight(1f)) {
-                    Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp) // a setting's name wraps, never ends in "…"
                     if (sub != null) Text(Words.of(sub), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
                     if (stack) Box(Modifier.padding(top = 8.dp)) { end() }
                 }

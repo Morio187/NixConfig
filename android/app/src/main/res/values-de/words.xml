@@ -852,4 +852,18 @@
     <string name="w_sky_snow">Schnee</string>
     <string name="w_sky_storm">Gewitter</string>
     <string name="w_place_treat">Leckerli</string>
+    <string name="w_tin_n_cafe">Café-Dose</string>
+    <string name="w_tin_n_streak">Serien-Dose</string>
+    <string name="w_tin_n_halloween">Halloween-Dose</string>
+    <string name="w_tin_n_christmas">Weihnachts-Dose</string>
+    <string name="w_tin_n_valentine">Valentins-Dose</string>
+    <string name="w_tin_n_easter">Oster-Dose</string>
+    <string name="w_tin_n_newyear">Silvester-Dose</string>
+    <string name="w_tin_n_lunar">Mondneujahrs-Dose</string>
+    <string name="w_tin_n_midsummer">Mittsommer-Dose</string>
+    <string name="w_tin_n_birthday">Geburtstags-Dose</string>
+    <string name="w_tin_n_sub_main">Für deine Zeit am Laptop oder für Bohnen</string>
+    <string name="w_tin_n_sub_streak">Für Tage in Folge am Laptop</string>
+    <string name="w_tin_n_sub_on">Jetzt da · eine am Tag, solange es läuft</string>
+    <string name="w_tin_n_sub_week">Kommt nur in ihrer Feiertagswoche</string>
 </resources>

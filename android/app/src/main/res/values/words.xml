@@ -853,4 +853,18 @@
     <string name="w_sky_snow">snow</string>
     <string name="w_sky_storm">storm</string>
     <string name="w_place_treat">Treat</string>
+    <string name="w_tin_n_cafe">Café tin</string>
+    <string name="w_tin_n_streak">Streak tin</string>
+    <string name="w_tin_n_halloween">Halloween tin</string>
+    <string name="w_tin_n_christmas">Christmas tin</string>
+    <string name="w_tin_n_valentine">Valentine\'s tin</string>
+    <string name="w_tin_n_easter">Easter tin</string>
+    <string name="w_tin_n_newyear">New Year\'s Eve tin</string>
+    <string name="w_tin_n_lunar">Lunar New Year tin</string>
+    <string name="w_tin_n_midsummer">Midsummer tin</string>
+    <string name="w_tin_n_birthday">Birthday tin</string>
+    <string name="w_tin_n_sub_main">From your time at the laptop, or for beans</string>
+    <string name="w_tin_n_sub_streak">From days in a row at the laptop</string>
+    <string name="w_tin_n_sub_on">On now · one a day while it lasts</string>
+    <string name="w_tin_n_sub_week">Only comes in its holiday week</string>
 </resources>

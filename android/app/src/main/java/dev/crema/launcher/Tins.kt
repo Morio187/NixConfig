@@ -292,13 +292,13 @@ private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans:
         Row(verticalAlignment = Alignment.CenterVertically) {
             TinPicture(id, Modifier.size(52.dp, 61.dp))
             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                Text(t.getString("name"), color = p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(t.getString("sub"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
+                Text(Words.of(t.getString("name")), color = p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 16.sp)
+                Text(Words.of(t.getString("sub")), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
                 Text(Words.of("%1\$s of %2\$s skins").format(grouped(t.getLong("mine")), grouped(t.getLong("total"))), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp)
             }
             // a count of billions shrinks rather than squeeze the tin's name to a letter a line
             BasicText("×${grouped(have)}", Modifier.widthIn(max = 132.dp).testTag("have-$id"), TextStyle(if (have > 0) p.ink else p.inkFaint, fontFamily = look.world.display),
-                maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 22.sp))
+                maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = 22.sp)) // 7: thirteen digits fit at font 2.0
         }
         if (going != null) Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }.testTag("opening-$id"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(p.sunken)) {

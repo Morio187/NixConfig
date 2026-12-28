@@ -857,6 +857,20 @@ object Words {
         "snow" to R.string.w_sky_snow,
         "storm" to R.string.w_sky_storm,
         "Treat" to R.string.w_place_treat,
+        "Café tin" to R.string.w_tin_n_cafe,
+        "Streak tin" to R.string.w_tin_n_streak,
+        "Halloween tin" to R.string.w_tin_n_halloween,
+        "Christmas tin" to R.string.w_tin_n_christmas,
+        "Valentine's tin" to R.string.w_tin_n_valentine,
+        "Easter tin" to R.string.w_tin_n_easter,
+        "New Year's Eve tin" to R.string.w_tin_n_newyear,
+        "Lunar New Year tin" to R.string.w_tin_n_lunar,
+        "Midsummer tin" to R.string.w_tin_n_midsummer,
+        "Birthday tin" to R.string.w_tin_n_birthday,
+        "From your time at the laptop, or for beans" to R.string.w_tin_n_sub_main,
+        "From days in a row at the laptop" to R.string.w_tin_n_sub_streak,
+        "On now · one a day while it lasts" to R.string.w_tin_n_sub_on,
+        "Only comes in its holiday week" to R.string.w_tin_n_sub_week,
     )
     @Composable fun of(en: String): String = ids[en]?.let { stringResource(it) } ?: en
     // the same outside composition (TalkBack's action names, built in semantics blocks and Moves); no context: the English.

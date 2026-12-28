@@ -58,6 +58,19 @@ class PageBoundsTest {
         doc.writeText(JSONObject().put("fields", fields).put("counters", counters).toString())
         // or a full café's doc, put in the app's own external files by adb (-e doc <name>): the pages with real lists
         InstrumentationRegistry.getArguments().getString("doc")?.let { File(ctx.getExternalFilesDir(null), it).copyTo(doc, true) }
+        // and the laptop's café synced, as TinsTest's, with the longest ticket there is at the counter: a catering
+        // order of eight birthday lattes, each with every extra, and a regular behind it
+        doc.writeText(JSONObject(doc.readText()).apply {
+            fun count(id: String, n: Any) = getJSONObject("counters").put("counter.json:$id", JSONObject().put("laptop", JSONObject().put("n", n).put("s", 1)))
+            count("served", 40); count("byHand", 40); count("earned", 500); count("lv", JSONObject()); count("gens", JSONObject().put("apprentice", 3))
+            getJSONObject("fields").put("counter.json:perks", JSONObject().put("t", 1).put("d", "laptop").put("v", JSONArray()))
+        }.toString())
+        val longest = JSONObject().put("drink", "birthday").put("size", "L").put("ware", "paper").put("shots", 2).put("liquid", "almond").put("syrup", "cake")
+            .put("topping", "shavings").put("decaf", true).put("tea", "").put("note", "extra foam").put("pastry", "cake")
+        val line = JSONArray().put(JSONObject().put("id", 1).put("kind", "rabbit").put("vip", "catering").put("made", JSONArray()).put("orders", JSONArray().apply { repeat(8) { put(longest) } }))
+            .put(JSONObject().put("id", 2).put("kind", "squirrel").put("vip", "").put("made", JSONArray()).put("orders", JSONArray().put(longest)))
+        ctx.getSharedPreferences("crema-counter", Context.MODE_PRIVATE).edit()
+            .putString("here", JSONObject().put("line", line).put("arriveAt", System.currentTimeMillis()).put("next", 3).put("bank", 0).toString()).commit()
         // in German (-e lang de), as Android's per-app language sets it
         InstrumentationRegistry.getArguments().getString("lang")?.let { l -> InstrumentationRegistry.getInstrumentation().runOnMainSync {
             ctx.getSystemService(android.app.LocaleManager::class.java).applicationLocales = android.os.LocaleList.forLanguageTags(l) } }
@@ -71,11 +84,14 @@ class PageBoundsTest {
     }
     @After fun stop() {
         scenario.close(); doc.delete(); Widgets.save(ctx, emptyList())
+        ctx.getSharedPreferences("crema-counter", Context.MODE_PRIVATE).edit().clear().commit()
         InstrumentationRegistry.getInstrumentation().runOnMainSync { ctx.getSystemService(android.app.LocaleManager::class.java).applicationLocales = android.os.LocaleList.getEmptyLocaleList() }
     }
     private fun word(en: String) = Words.of(ctx.createConfigurationContext(android.content.res.Configuration(ctx.resources.configuration).apply {
         setLocales(ctx.getSystemService(android.app.LocaleManager::class.java).applicationLocales.takeIf { !it.isEmpty } ?: android.os.LocaleList.getDefault()) }), en)
 
+    // what a page gets wrong in its looks, gathered over the whole walk and told at its end, every page at once
+    private val problems = mutableListOf<String>()
     private val scrollsDown = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
     private fun node(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true)
     private fun there(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
@@ -116,16 +132,26 @@ class PageBoundsTest {
         assertEquals("$tag right", w.toFloat(), root.right, one); assertEquals("$tag bottom", h.toFloat(), root.bottom, one)
         if (centred) {
             val widest = node(tag).fetchSemanticsNode().children.map { it.boundsInWindow }.filter { it.width > 0f }.maxBy { it.width }
-            assertEquals("$tag centred (left ${widest.left}, right margin ${w - widest.right})", widest.left, w - widest.right, two)
+            if (kotlin.math.abs(widest.left - (w - widest.right)) > two) problems += "$tag centred (left ${widest.left}, right margin ${w - widest.right})"
         }
-        // no text squeezed into breaking inside a word ("nebeneinande / r", a tin's name beside a count of billions)
+        // no text squeezed into breaking inside a word ("nebeneinande / r", a tin's name beside a count of billions), and none
+        // cut short, by "…" or clipped ("×4.000.000.00"), but a name the user or an app gave (marked Supplied)
         val squeezed = mutableListOf<String>()
         for (n in rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult) and hasAnyAncestor(hasTestTag(tag)), true).fetchSemanticsNodes()) {
             if (n.boundsInWindow.width <= 0f || n.boundsInWindow.height <= 0f) continue
+            if (n.config.getOrElseNullable(Supplied) { null } == true) continue
+            if (n.boundsInWindow.width < n.size.width - 1) continue // part scrolled out of sight (a row of chips running on): not cut
             val got = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
             n.config[SemanticsActions.GetTextLayoutResult].action?.invoke(got)
             for (t in got) {
                 val text = t.layoutInput.text.text
+                // a line drawn past the text's own box (clipped), more lines than it may have, or a "…" (the layout's own
+                // width is the wrap width, not the words': each line's drawn extent is what counts)
+                val wide = (0 until t.lineCount).maxOfOrNull { t.getLineRight(it) - t.getLineLeft(it) } ?: 0f
+                // a "…" text by its "…" alone: the layout a test is handed of one may be measured wider than the screen draws it
+                val clipped = t.layoutInput.overflow != androidx.compose.ui.text.style.TextOverflow.Ellipsis && (wide > t.size.width + 1 || t.multiParagraph.didExceedMaxLines)
+                if (clipped || (0 until t.lineCount).any { t.isLineEllipsized(it) } || t.getLineEnd(t.lineCount - 1) < text.length)
+                    squeezed += "cut short: \"$text\" (lines ${t.lineCount}, widest ${wide} in ${t.size.width}, more lines than allowed ${t.multiParagraph.didExceedMaxLines})"
                 // a line may end between words ("100 / hineinlegen"); one that ends inside a word is squeezed, unless German's
                 // hyphenation broke it at a syllable (a hyphen drawn, nothing in the text), which leaves 3 letters or more a side
                 val hyphenated = t.layoutInput.style.hyphens == androidx.compose.ui.text.style.Hyphens.Auto
@@ -138,7 +164,7 @@ class PageBoundsTest {
                 }
             }
         }
-        assertTrue("$tag: text broken inside a word (line|next): $squeezed", squeezed.isEmpty())
+        if (squeezed.isNotEmpty()) problems += "$tag: text broken inside a word (line|next) or cut short: $squeezed"
         // a list runs on under the gesture bar: its rows there scroll clear of it (reach checks the end), so only the bottom is theirs
         val listed = rule.onAllNodes(hasClickAction() and hasAnyAncestor(hasTestTag(tag)) and hasAnyAncestor(scrollsDown), true).fetchSemanticsNodes().map { it.id }.toSet()
         for (n in rule.onAllNodes(hasClickAction() and hasAnyAncestor(hasTestTag(tag)), true).fetchSemanticsNodes()) {
@@ -168,6 +194,12 @@ class PageBoundsTest {
             if (range().value() == was) break
         }
         repeat(2) { list.performTouchInput { swipeUp() }; rule.waitForIdle() } // and a finger's fling, which settles at the very end
+        // a grid whose last rows only now laid out (two-line names at a large font) has grown under the fling: on to its new end
+        for (i in 1..10) {
+            val was = range().value()
+            list.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 100000f) }; rule.waitForIdle()
+            if (range().value() == was) break
+        }
         // at its end. Where its last row then stops is left to the pictures: after a fling a lazy list's rows report places
         // from before it (rows from the middle of the list, while the screen shows its end)
         assertEquals("$tag: its list scrolls to its end", range().maxValue(), range().value(), 1f)
@@ -201,7 +233,7 @@ class PageBoundsTest {
 
     // every page in turn, each closed the way `close` does; `seen` names their pictures
     private fun all(seen: String, close: () -> Unit) {
-        fun see(tag: String, centred: Boolean = true, name: String = tag) { rule.waitUntil(5000) { there(tag) }; rule.waitForIdle(); Thread.sleep(300); shot("pages-$seen-$name"); check(tag, centred); reach(tag) }
+        fun see(tag: String, centred: Boolean = true, name: String = tag, list: Boolean = true) { rule.waitUntil(5000) { there(tag) }; rule.waitForIdle(); Thread.sleep(300); shot("pages-$seen-$name"); check(tag, centred); if (list) reach(tag) }
         fun page(tag: String, centred: Boolean = true) { see(tag, centred); close() }
         fun dialog(tag: String) { rule.waitUntil(5000) { there(tag) }; rule.waitForIdle(); Thread.sleep(300); shot("pages-$seen-$tag"); card(tag); closeCard(tag) }
         menu("Home settings"); page("settings")
@@ -223,7 +255,10 @@ class PageBoundsTest {
         // the coffee game, from the profile, where the café has a counter
         node("club-tab-0").performScrollTo().performClick(); rule.waitForIdle()
         if (there("club-profile") && runCatching { node("club-profile").performScrollToNode(hasTestTag("serve-counter")) }.isSuccess) {
-            node("serve-counter").performClick(); see("counter", name = "counter"); close()
+            node("serve-counter").performClick(); rule.waitUntil(15000) { there("ticket") }; see("counter", name = "counter", list = false) // no page list: only its ticket scrolls, inside its card
+            for (i in 0..4) { node("step-$i").assertIsDisplayed().performClick(); rule.waitUntil(5000) { there("station-$i") }; // the steps stay in sight under the longest ticket
+                 see("counter", name = "counter-station-$i", list = false) }
+            close()
         }
         close()
         menu("The cat's place"); page("cat-place", centred = false) // a room: its signs sit top left on purpose
@@ -236,6 +271,7 @@ class PageBoundsTest {
         // Clean up, from the control centre's storage jar (the centre itself is a card in its own window)
         menu("More", "Control centre"); rule.waitUntil(5000) { there("centre") }; rule.waitForIdle(); Thread.sleep(300); shot("pages-$seen-centre"); card("centre")
         rule.waitUntil(5000) { there("gauge-storage") }; node("gauge-storage").performClick(); page("clean-up")
+        assertTrue("pages that don't fit (${problems.size}):\n" + problems.joinToString("\n"), problems.isEmpty())
     }
 
     // a back swipe shrinks the page as it goes: the next page opens whole again

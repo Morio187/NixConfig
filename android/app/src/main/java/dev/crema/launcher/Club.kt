@@ -56,6 +56,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -208,7 +210,7 @@ private fun Profile(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, s
                     Column(Modifier.weight(1f).clip(RoundedCornerShape(r)).background(p.raised).padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         // a long total shrinks to its box; the fixed line height keeps the three boxes level
                         BasicText(grouped(n), Modifier.padding(horizontal = 8.dp).testTag("total-$label"), TextStyle(p.ink, fontFamily = look.world.display, lineHeight = 26.sp), maxLines = 1, softWrap = false,
-                            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 20.sp))
+                            autoSize = TextAutoSize.StepBased(minFontSize = 5.sp, maxFontSize = 20.sp)) // 5: seventeen digits fit a third at font 2.0
                         Text(Words.of(label), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
                     }
             }
@@ -260,8 +262,9 @@ private fun Collection(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp
                 }
             }
         }
-        LazyVerticalGrid(GridCells.Fixed(3), Modifier.fillMaxSize().testTag("club-collection"), contentPadding = pageEnd(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item(span = { GridItemSpan(3) }) {
+        // two across at a large font: three would break "Americano" inside the word
+        LazyVerticalGrid(GridCells.Fixed(if (LocalDensity.current.fontScale >= 1.5f) 2 else 3), Modifier.fillMaxSize().testTag("club-collection"), contentPadding = pageEnd(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
                 Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     val ctx = LocalContext.current
                     Text(if (find) Words.of("%1\$s still to find · tap one to wish for it, %2\$d of %3\$d wished").format(some(shown.size.toLong(), "skin", "skins", ctx), wish.size, c.trade?.optInt("wishes") ?: 3)
@@ -282,7 +285,9 @@ private fun Collection(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp
                     .then(if (worn) Modifier.border(2.dp, p.accent, RoundedCornerShape(r)) else Modifier)
                     .combinedClickable(onClickLabel = if (find) Words.of("Open") else if (worn) null else Words.of("Wear"), onLongClickLabel = Words.of("More"), onLongClick = { hold(id) }) { if (find) hold(id) else if (!worn) equip(id) }.padding(8.dp).testTag("skin-$id"), horizontalAlignment = Alignment.CenterHorizontally) {
                     SkinPreview(id, false, if (find) Color.Transparent else p["shadow"], Modifier.fillMaxWidth().aspectRatio(30f / 16f).then(if (find) Modifier.shape(p.inkFaint) else Modifier))
-                    Text(if (find) Words.of(if (s.getBoolean("secret")) "A secret" else "Not yet") else s.getString("name"), color = p.ink, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                    Text(if (find) Words.of(if (s.getBoolean("secret")) "A secret" else "Not yet") else s.getString("name"), color = p.ink, fontFamily = look.world.ui, fontSize = 12.sp, textAlign = TextAlign.Center,
+                        // two lines at a large font, the same two in every cell so a row's cards stand level
+                        maxLines = 2, minLines = if (LocalDensity.current.fontScale >= 1.5f) 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (t != null) Box(Modifier.size(6.dp).clip(CircleShape).background(hex(t.getString("c"))))
                         Text(if (find) (if (id in wish) " " + Words.of("Wished") else " ${t?.getString("name") ?: ""}") else (if (worn) " " + Words.of("Wearing") else " ×${s.getInt("n")}") + (if (s.getInt("shiny") > 0) " ✦" else ""), color = if (worn || id in wish) p.accent else p.inkSoft, fontFamily = look.world.ui, fontSize = 11.sp, maxLines = 1)

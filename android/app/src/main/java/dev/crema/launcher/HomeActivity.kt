@@ -232,6 +232,9 @@ val GlassDark = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean?>("Gl
 val BarIconsDark = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("BarIconsDark")
 // home draws the look's new still itself while the system puts it up (Walls.decode); read by the tests
 val WallBridge = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("WallBridge")
+// a text the user or an app gave (an app's name, a file's, an event's): it may end in "…" where crema's own words may not (PageBoundsTest)
+val Supplied = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("Supplied")
+fun Modifier.supplied() = semantics { this[Supplied] = true }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -1612,7 +1615,7 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
                     Text(if (l.world.caps) l.name.uppercase() else l.name, color = if (shut) lp.inkSoft else lp.ink, fontFamily = l.world.display, fontSize = 18.sp)
                     val line = if (shut && l.price > 0) Words.of("In the club: %1\$s beans").format(grouped(l.price)) else if (shut) Words.of("Unlock it on the laptop") else l.about(ctx)
                     if (line.isNotEmpty())
-                        Text(line, color = lp.inkSoft, fontFamily = l.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(line, color = lp.inkSoft, fontFamily = l.world.ui, fontSize = 12.sp)
                 }
                 val starred = l.id in stars
                 Box(Modifier.size(48.dp).testTag("star-${l.id}").semantics { contentDescription = Words.of(ctx, "Favourite %1\$s").format(l.name) }

@@ -65,7 +65,7 @@ internal fun SetsTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(14.dp).testTag("set-$id"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (i.getString("c").isNotEmpty()) Box(Modifier.padding(end = 8.dp).size(8.dp).clip(CircleShape).background(hex(i.getString("c"))))
-                        Text(i.getString("name"), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text(i.getString("name"), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.weight(1f))
                         Text("${i.getInt("have")} / ${i.getInt("n")}", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
                     }
                     Text(i.getString("reward"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)

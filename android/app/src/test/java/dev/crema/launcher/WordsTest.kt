@@ -36,8 +36,8 @@ class WordsTest {
         val res = File("src/main/res").listFiles()!!.filter { !it.name.startsWith("values") }.joinToString("\n") { read(it.path) } + File("src/main/AndroidManifest.xml").readText()
         fun kotlin(s: String) = s.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$")
         // texts that never stand whole as one literal: the counter's names come from Counter.js at run time
-        // (theCountersNamesHaveGermanTwins checks them against it)
-        val built = en.keys.filter { it.startsWith("w_counter_n_") }.toSet()
+        // (theCountersNamesHaveGermanTwins checks them against it), the tins' from Skins.js and cat-bridge.js (theTinsHaveGermanTwins)
+        val built = en.keys.filter { it.startsWith("w_counter_n_") || it.startsWith("w_tin_n_") }.toSet()
         val stale = en.filter { (k, v) ->
             k !in built && "R.string.$k" !in code && "@string/$k" !in res && "\"${kotlin(v)}\"" !in code && "\"$v\"" !in code
         }
@@ -58,6 +58,23 @@ class WordsTest {
         val heat = listOf("cold, over ice", "steamed to %1\$d°, %2\$s", "all foam", "deep foam", "some foam", "a thin foam", "mixed") // milkText's words
         val missing = (named + bare + arr("notes") + sized + heat).filter { it !in en }
         assertTrue("the counter's names without a German twin: $missing", missing.isEmpty())
+    }
+
+    // the tins' names and lines: Skins.js names them (a holiday's tin after its holiday), cat-bridge.js words their
+    // lines; they come synced in English and show in German through their twins here
+    @Test fun theTinsHaveGermanTwins() {
+        val en = words("values").values.toSet()
+        val skins = File("../../crema/modules/bar/Skins.js").readText()
+        val fixed = Regex("""const tins = \[(.*?)\]\.concat""").find(skins)!!.groupValues[1].let { t -> Regex("name: \"([^\"]+)\"").findAll(t).map { it.groupValues[1] }.toList() }
+        val holidays = skins.substring(skins.indexOf("const H = ["), skins.indexOf("const holidays")).let { h ->
+            Regex("""^    \{ id: "\w+", name: "([^"]+)"""", RegexOption.MULTILINE).findAll(h).map { it.groupValues[1] + " tin" }.toList() }
+        val bridge = File("../tools/cat-bridge.js").readText()
+        val lines = bridge.substring(bridge.indexOf("function tinView")).let { v -> v.substring(v.indexOf("sub:"), v.indexOf("};", v.indexOf("sub:"))) }
+            .let { Regex("\"([^\"]+)\"").findAll(it).map { m -> m.groupValues[1] }.filter { s -> ' ' in s }.toList() }
+        assertEquals("the café tin, the streak tin and eight holidays'", 10, fixed.size + holidays.size)
+        assertEquals("four lines", 4, lines.size)
+        val missing = (fixed + holidays + lines).filter { it !in en }
+        assertTrue("the tins' words without a German twin: $missing", missing.isEmpty())
     }
 
     // Sums' answers and Today's days, which are built outside Compose, speak German through their say: here the files' own twins
