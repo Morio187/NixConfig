@@ -39,7 +39,7 @@ object Contrast {
     @Composable
     fun of(look: Look): Look {
         val on = on(LocalContext.current)
-        return remember(look, on) { if (!on) look else Look(look.id, look.name, look.about, of(look.latte), of(look.espresso), look.world, look.seed, look.style) }
+        return remember(look, on) { if (!on) look else Look(look.id, look.name, look.about, of(look.latte), of(look.espresso), look.world, look.seed, look.style, aboutDe = look.aboutDe) }
     }
 }
 

@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.sp
 @Composable
 internal fun ThemesTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, wear: (String) -> Unit, done: suspend () -> Unit) {
     val feel = LocalHapticFeedback.current
+    val ctx = LocalContext.current
     LaunchedEffect(v, CatJs.lost.intValue) { c.read() }
     val s = c.looks
     if (s == null) {
@@ -47,7 +49,7 @@ internal fun ThemesTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp
             Row(card.testTag("theme-$id"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) {
                     Text(t.getString("name"), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Note(t.getString("about"), look, p)
+                    Note(Looks.all(ctx).firstOrNull { it.id == id }?.about(ctx) ?: t.getString("about"), look, p)
                 }
                 val go = Modifier.testTag("theme-go-$id")
                 if (t.getBoolean("mine")) Press(Words.of(if (worn) "Wearing" else "Wear"), look, p, go, fill = false, on = !worn) { Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); wear(id) }

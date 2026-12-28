@@ -49,8 +49,10 @@ class World(
 }
 
 class Look(val id: String, val name: String, val about: String, val latte: Palette, val espresso: Palette, val world: World,
-           val seed: String = "", val style: String = "", val price: Long = 0) { // price: beans in the club, 0 = not sold there // seed and style: the phone's own colours (SystemColors)
+           val seed: String = "", val style: String = "", val price: Long = 0, val aboutDe: String = "") { // price: beans in the club, 0 = not sold there // seed and style: the phone's own colours (SystemColors)
     fun palette(dark: Boolean) = if (dark) espresso else latte
+    // the about line in the app's own language (Settings → Apps → crema → Language), German from the laptop's Themes.js
+    fun about(ctx: Context) = if (aboutDe.isNotEmpty() && ctx.resources.configuration.locales[0].language == "de") aboutDe else about
 }
 
 object Looks {
@@ -92,6 +94,7 @@ object Looks {
                 id = l.getString("id"),
                 name = l.getString("name"),
                 about = l.optString("about"),
+                aboutDe = l.optString("aboutDe"),
                 price = l.optLong("price"),
                 latte = palette(l.getJSONObject("latte")),
                 espresso = palette(l.getJSONObject("espresso")),

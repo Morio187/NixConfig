@@ -1556,7 +1556,7 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
     // the open ones first, then the starred, as of opening: a tap on a star moves no row
     val looks = remember(owned) { Looks.all(ctx).sortedWith(compareBy({ locked(it) }, { it.id !in stars })) }
     var query by remember { mutableStateOf("") }
-    val found = looks.filter { l -> query.isBlank() || listOf(l.name, l.about).any { it.contains(query.trim(), ignoreCase = true) } }
+    val found = looks.filter { l -> query.isBlank() || listOf(l.name, l.about, l.aboutDe).any { it.contains(query.trim(), ignoreCase = true) } }
     val p = current.palette(dark)
     LazyColumn(Modifier.fillMaxSize().testTag("looks").background(Veil.of(p)).pageInsets().padding(start = 16.dp, top = 16.dp, end = 16.dp), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item(key = "find") {
@@ -1592,7 +1592,7 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(if (l.world.caps) l.name.uppercase() else l.name, color = if (shut) lp.inkSoft else lp.ink, fontFamily = l.world.display, fontSize = 18.sp)
-                    val line = if (shut && l.price > 0) Words.of("In the club: %1\$s beans").format(grouped(l.price)) else if (shut) Words.of("Unlock it on the laptop") else l.about
+                    val line = if (shut && l.price > 0) Words.of("In the club: %1\$s beans").format(grouped(l.price)) else if (shut) Words.of("Unlock it on the laptop") else l.about(ctx)
                     if (line.isNotEmpty())
                         Text(line, color = lp.inkSoft, fontFamily = l.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }

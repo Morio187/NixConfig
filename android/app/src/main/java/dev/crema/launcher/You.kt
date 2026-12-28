@@ -62,7 +62,7 @@ object You {
         return remember(base, on, n) {
             val s = if (on) seed(ctx) else null
             worn = s
-            if (s == null) base else Look(base.id, base.name, base.about, derive(base.latte, s), derive(base.espresso, s), base.world, base.seed, base.style)
+            if (s == null) base else Look(base.id, base.name, base.about, derive(base.latte, s), derive(base.espresso, s), base.world, base.seed, base.style, aboutDe = base.aboutDe)
         }
     }
 

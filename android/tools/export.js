@@ -26,7 +26,7 @@ const tokens = w => ({ round: w.round, border: w.border, bevel: !!w.bevel, displ
     track: w.track ?? 0, signature: w.signature ?? "", props: w.props ?? null, words: w.words ?? null, sound: w.sound ?? "" });
 // a look without a colour of its own takes the house's, as Theme.qml's pick does
 const looks = [{ id: "", name: "House roast", latte: house.latte, espresso: house.espresso, world: tokens(T.worldOf("")) }]
-    .concat(T.list.map(t => ({ id: t.id, name: t.name, about: t.about ?? "", price: t.price ?? 0, latte: { ...house.latte, ...t.latte }, espresso: { ...house.espresso, ...t.espresso }, world: tokens(T.worldOf(t.id)) })));
+    .concat(T.list.map(t => ({ id: t.id, name: t.name, about: t.about ?? "", aboutDe: t.aboutDe ?? "", price: t.price ?? 0, latte: { ...house.latte, ...t.latte }, espresso: { ...house.espresso, ...t.espresso }, world: tokens(T.worldOf(t.id)) })));
 // the looks' fonts (all open-licensed, from nixpkgs on this machine): one regular file per family into assets/fonts,
 // which is generated and gitignored, so no font file is committed
 const { execFileSync } = require("child_process");

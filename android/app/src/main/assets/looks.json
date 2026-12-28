@@ -267,6 +267,7 @@
    "id": "matcha",
    "name": "Matcha bar",
    "about": "Whisked green, bamboo and milk.",
+   "aboutDe": "Grün aufgeschlagen, Bambus und Milch.",
    "price": 800,
    "latte": {
     "glass": "#c8e9eedc",
@@ -335,6 +336,7 @@
    "id": "earlgrey",
    "name": "Earl Grey",
    "about": "Bergamot blue, porcelain and slate.",
+   "aboutDe": "Bergamottblau, Porzellan und Schiefer.",
    "price": 1100,
    "latte": {
     "glass": "#c8e8ebef",
@@ -403,6 +405,7 @@
    "id": "strawberry",
    "name": "Strawberry milk",
    "about": "Pink milk, cream and a cherry on top.",
+   "aboutDe": "Rosa Milch, Sahne und eine Kirsche obendrauf.",
    "price": 1400,
    "latte": {
     "glass": "#c8f6e6e6",
@@ -471,6 +474,7 @@
    "id": "lavender",
    "name": "Lavender latte",
    "about": "Lavender syrup, oat milk, dusk.",
+   "aboutDe": "Lavendelsirup, Hafermilch, Dämmerung.",
    "price": 1800,
    "latte": {
     "glass": "#c8ece8f2",
@@ -539,6 +543,7 @@
    "id": "diner",
    "name": "Midnight diner",
    "about": "Navy booths, chrome and a red neon sign.",
+   "aboutDe": "Marineblaue Nischen, Chrom und ein rotes Neonschild.",
    "price": 2400,
    "latte": {
     "glass": "#c8e6ebf0",
@@ -607,6 +612,7 @@
    "id": "gold",
    "name": "Black & gold",
    "about": "Lacquer, brass and gold leaf. The good china.",
+   "aboutDe": "Lack, Messing und Blattgold. Das gute Porzellan.",
    "price": 3000,
    "latte": {
     "glass": "#c8f2ecdc",
@@ -675,6 +681,7 @@
    "id": "spice",
    "name": "Spice harvest",
    "about": "Sand, two suns and eyes blue on blue.",
+   "aboutDe": "Sand, zwei Sonnen und Augen blau in blau.",
    "price": 1600,
    "latte": {
     "glass": "#f4f0e2c4",
@@ -788,6 +795,7 @@
    "id": "hyperspace",
    "name": "Hyperspace",
    "about": "Star fields and the hum of a laser sword.",
+   "aboutDe": "Sternenfelder und das Summen eines Laserschwerts.",
    "price": 2600,
    "latte": {
     "glass": "#f4f3ead6",
@@ -954,6 +962,7 @@
    "id": "upsidedown",
    "name": "The other side",
    "about": "Flickering fairy lights and a red sky.",
+   "aboutDe": "Flackernde Lichterketten und ein roter Himmel.",
    "price": 2200,
    "latte": {
     "glass": "#f4f2ece2",
@@ -1131,6 +1140,7 @@
    "id": "greenrain",
    "name": "Green rain",
    "about": "Falling code. Red pill or blue?",
+   "aboutDe": "Fallender Code. Rote Pille oder blaue?",
    "price": 2400,
    "latte": {
     "glass": "#f4f3f6ec",
@@ -1259,6 +1269,7 @@
    "id": "breakfast",
    "name": "Second breakfast",
    "about": "Round doors, moss and pipe smoke.",
+   "aboutDe": "Runde Türen, Moos und Pfeifenrauch.",
    "price": 1200,
    "latte": {
     "glass": "#f4f2f0e2",
@@ -1377,6 +1388,7 @@
    "id": "bathhouse",
    "name": "Spirit bathhouse",
    "about": "Lacquer red, steam and soot sprites.",
+   "aboutDe": "Lackrot, Dampf und Rußmännchen.",
    "price": 1800,
    "latte": {
     "glass": "#f4f5eee2",
@@ -1540,6 +1552,7 @@
    "id": "forestspirit",
    "name": "Forest spirit",
    "about": "Rain on a big leaf at the bus stop.",
+   "aboutDe": "Regen auf einem großen Blatt an der Bushaltestelle.",
    "price": 1500,
    "latte": {
     "glass": "#f4edf3ec",
@@ -1704,6 +1717,7 @@
    "id": "greathall",
    "name": "Great hall",
    "about": "Floating candles and house banners.",
+   "aboutDe": "Schwebende Kerzen und die Banner der Häuser.",
    "price": 2000,
    "latte": {
     "glass": "#f4f2e9d6",
@@ -1828,6 +1842,7 @@
    "id": "potions",
    "name": "Dungeon potions",
    "about": "Silver, serpent green and a cauldron.",
+   "aboutDe": "Silber, Schlangengrün und ein Kessel.",
    "price": 1700,
    "latte": {
     "glass": "#f4eef2f0",
@@ -2010,6 +2025,7 @@
    "id": "mushroomkingdom",
    "name": "Mushroom kingdom",
    "about": "Red caps, green pipes, coin blocks.",
+   "aboutDe": "Rote Pilzhüte, grüne Röhren, Münzblöcke.",
    "price": 1900,
    "latte": {
     "glass": "#f4e4f0ff",
@@ -2176,6 +2192,7 @@
    "id": "wilds",
    "name": "Hero of the wilds",
    "about": "A green tunic and a golden triangle.",
+   "aboutDe": "Eine grüne Tunika und ein goldenes Dreieck.",
    "price": 2100,
    "latte": {
     "glass": "#f4f1ecdc",
@@ -2339,6 +2356,7 @@
    "id": "blocks",
    "name": "Block by block",
    "about": "Dirt, grass and a creeper's hiss.",
+   "aboutDe": "Erde, Gras und das Zischen eines Creepers.",
    "price": 1300,
    "latte": {
     "glass": "#f4c6c6c6",
@@ -2505,6 +2523,7 @@
    "id": "pocket",
    "name": "Pocket monsters",
    "about": "Electric yellow and a red-and-white ball.",
+   "aboutDe": "Elektrisches Gelb und ein rot-weißer Ball.",
    "price": 1800,
    "latte": {
     "glass": "#f4fbfaf4",
@@ -2630,6 +2649,7 @@
    "id": "testchamber",
    "name": "Test chamber",
    "about": "White panels, an orange door and a blue one.",
+   "aboutDe": "Weiße Platten, eine orange Tür und eine blaue.",
    "price": 2300,
    "latte": {
     "glass": "#f4f3f4f5",
@@ -2801,6 +2821,7 @@
    "id": "lightcycle",
    "name": "Light cycle",
    "about": "Neon on black, the grid.",
+   "aboutDe": "Neon auf Schwarz, das Raster.",
    "price": 2500,
    "latte": {
     "glass": "#f4eef4f6",
@@ -2927,6 +2948,7 @@
    "id": "neonrain",
    "name": "Neon rain",
    "about": "Off-world ads in the drizzle.",
+   "aboutDe": "Werbung für die Kolonien im Nieselregen.",
    "price": 2200,
    "latte": {
     "glass": "#f4eeedf2",
@@ -3098,6 +3120,7 @@
    "id": "dreamhouse",
    "name": "Dream house",
    "about": "Everything pink, all the time.",
+   "aboutDe": "Alles pink, und zwar immer.",
    "price": 1600,
    "latte": {
     "glass": "#f4fff0f6",
@@ -3211,6 +3234,7 @@
    "id": "woe",
    "name": "Woe",
    "about": "Black dress, white collar, no smiling.",
+   "aboutDe": "Schwarzes Kleid, weißer Kragen, kein Lächeln.",
    "price": 1400,
    "latte": {
     "glass": "#f4f4f4f2",
@@ -3381,6 +3405,7 @@
    "id": "ghosttour",
    "name": "Ghost tour",
    "about": "Dusty purple halls and a ballroom of ghosts.",
+   "aboutDe": "Staubige lila Flure und ein Ballsaal voller Geister.",
    "price": 1500,
    "latte": {
     "glass": "#c8efe8f2",
@@ -3541,6 +3566,7 @@
    "id": "cursedrum",
    "name": "Cursed rum",
    "about": "Tar, rum and a cursed medallion.",
+   "aboutDe": "Teer, Rum und ein verfluchtes Medaillon.",
    "price": 2000,
    "latte": {
     "glass": "#f4efe6d2",
@@ -3705,6 +3731,7 @@
    "id": "reef",
    "name": "Reef swim",
    "about": "Coral, clownfish and a turtle current.",
+   "aboutDe": "Korallen, Clownfische und eine Schildkrötenströmung.",
    "price": 1700,
    "latte": {
     "glass": "#f4eaf4f6",
@@ -3868,6 +3895,7 @@
    "id": "wayfinder",
    "name": "Wayfinder",
    "about": "An ocean that picks you, sails at dawn.",
+   "aboutDe": "Ein Ozean, der dich erwählt, Segel im Morgengrauen.",
    "price": 1700,
    "latte": {
     "glass": "#f4f4efe4",
@@ -4037,6 +4065,7 @@
    "id": "letitsnow",
    "name": "Let it snow",
    "about": "Ice palaces and a snowman who likes hugs.",
+   "aboutDe": "Eispaläste und ein Schneemann, der Umarmungen mag.",
    "price": 1600,
    "latte": {
     "glass": "#c8f0f5fb",
@@ -4200,6 +4229,7 @@
    "id": "darkside",
    "name": "Dark side roast",
    "about": "Black helmets, red blades, heavy breathing.",
+   "aboutDe": "Schwarze Helme, rote Klingen, schweres Atmen.",
    "price": 2800,
    "latte": {
     "glass": "#f4ececee",
@@ -4365,6 +4395,7 @@
    "id": "frontier",
    "name": "Final frontier",
    "about": "Command gold, science blue. Engage.",
+   "aboutDe": "Kommandogold, Wissenschaftsblau. Energie!",
    "price": 2200,
    "latte": {
     "glass": "#f4f1efe8",
@@ -4490,6 +4521,7 @@
    "id": "towelday",
    "name": "Towel day",
    "about": "Don't panic, and bring a towel.",
+   "aboutDe": "Keine Panik, und nimm ein Handtuch mit.",
    "price": 1420,
    "latte": {
     "glass": "#f4f4f2e6",
@@ -4679,6 +4711,7 @@
    "id": "policebox",
    "name": "Police box blue",
    "about": "Bigger on the inside.",
+   "aboutDe": "Innen größer als außen.",
    "price": 2000,
    "latte": {
     "glass": "#f4eef1f8",
@@ -4832,6 +4865,7 @@
    "id": "donutyellow",
    "name": "Donut town",
    "about": "Yellow skin, pink donuts, blue sky.",
+   "aboutDe": "Gelbe Haut, rosa Donuts, blauer Himmel.",
    "price": 1300,
    "latte": {
     "glass": "#f4e6f2fb",
@@ -4945,6 +4979,7 @@
    "id": "orangecouch",
    "name": "Orange couch",
    "about": "Six friends and coffee that never ends.",
+   "aboutDe": "Sechs Freunde und Kaffee ohne Ende.",
    "price": 1200,
    "latte": {
     "glass": "#f4f6ece0",
@@ -5058,6 +5093,7 @@
    "id": "papercompany",
    "name": "Paper company",
    "about": "Beige walls, a stapler in jelly.",
+   "aboutDe": "Beige Wände, ein Tacker in Wackelpudding.",
    "price": 900,
    "latte": {
     "glass": "#f4f1ede2",
@@ -5171,6 +5207,7 @@
    "id": "cherrypie",
    "name": "Damn fine coffee",
    "about": "Red curtains, cherry pie and owls.",
+   "aboutDe": "Rote Vorhänge, Kirschkuchen und Eulen.",
    "price": 1900,
    "latte": {
     "glass": "#f4f6efe4",
@@ -5284,6 +5321,7 @@
    "id": "fluxtime",
    "name": "Eighty-eight",
    "about": "Steel doors and flaming tyre tracks.",
+   "aboutDe": "Stahltüren und brennende Reifenspuren.",
    "price": 2400,
    "latte": {
     "glass": "#f4e3e5e8",
@@ -5441,6 +5479,7 @@
    "id": "slimer",
    "name": "Who you gonna call",
    "about": "Slime green and a proton stream.",
+   "aboutDe": "Schleimgrün und ein Protonenstrahl.",
    "price": 1800,
    "latte": {
     "glass": "#f4eef3e6",
@@ -5624,6 +5663,7 @@
    "id": "islandpark",
    "name": "Island park",
    "about": "Ferns, amber and a jeep in the rain.",
+   "aboutDe": "Farne, Bernstein und ein Jeep im Regen.",
    "price": 2100,
    "latte": {
     "glass": "#f4eef0e2",
@@ -5776,6 +5816,7 @@
    "id": "pride",
    "name": "Pride rock",
    "about": "A savanna sunset and the circle of life.",
+   "aboutDe": "Ein Sonnenuntergang über der Savanne und der ewige Kreis.",
    "price": 1900,
    "latte": {
     "glass": "#f4f6ead2",
@@ -5894,6 +5935,7 @@
    "id": "spaceranger",
    "name": "Space ranger",
    "about": "Purple, green and on past infinity.",
+   "aboutDe": "Lila, Grün und bis zur Unendlichkeit und noch weiter.",
    "price": 2000,
    "latte": {
     "glass": "#f4f2eef8",
@@ -6077,6 +6119,7 @@
    "id": "balloonhouse",
    "name": "Balloon house",
    "about": "A thousand balloons and a grape soda badge.",
+   "aboutDe": "Tausend Ballons und ein Traubenlimo-Abzeichen.",
    "price": 1800,
    "latte": {
     "glass": "#f4f2f6fb",
@@ -6241,6 +6284,7 @@
    "id": "trashplanet",
    "name": "Trash planet",
    "about": "Rust, dust and one green sprout.",
+   "aboutDe": "Rost, Staub und ein grüner Spross.",
    "price": 1600,
    "latte": {
     "glass": "#f4ebe2cc",
@@ -6412,6 +6456,7 @@
    "id": "littlechef",
    "name": "Little chef",
    "about": "Copper pans and Paris at night.",
+   "aboutDe": "Kupferpfannen und Paris bei Nacht.",
    "price": 1700,
    "latte": {
     "glass": "#f4f6f1ea",
@@ -6525,6 +6570,7 @@
    "id": "fallingblocks",
    "name": "Falling blocks",
    "about": "Seven shapes and a folk tune on loop.",
+   "aboutDe": "Sieben Formen und ein Volkslied in Dauerschleife.",
    "price": 1500,
    "latte": {
     "glass": "#f4eceaf4",
@@ -6665,6 +6711,7 @@
    "id": "powerpellet",
    "name": "Power pellet",
    "about": "Maze blue, ghost pink, wakka wakka.",
+   "aboutDe": "Labyrinthblau, Geisterrosa, wakka wakka.",
    "price": 1500,
    "latte": {
     "glass": "#f4f4f2ea",
@@ -6804,6 +6851,7 @@
    "id": "blueblur",
    "name": "Gotta go roast",
    "about": "A blue blur and golden rings.",
+   "aboutDe": "Ein blauer Blitz und goldene Ringe.",
    "price": 2100,
    "latte": {
     "glass": "#f4eef3ff",
@@ -6969,6 +7017,7 @@
    "id": "islandlife",
    "name": "Island life",
    "about": "Bells, fossils and a raccoon landlord.",
+   "aboutDe": "Glocken, Fossilien und ein Waschbär als Vermieter.",
    "price": 1400,
    "latte": {
     "glass": "#f4f2f5e8",
@@ -7139,6 +7188,7 @@
    "id": "valleyfarm",
    "name": "Valley farm",
    "about": "Parsnips, a letter from grandpa, the town hall.",
+   "aboutDe": "Pastinaken, ein Brief vom Opa, das Rathaus.",
    "price": 1300,
    "latte": {
     "glass": "#f4f4ecd8",
@@ -7257,6 +7307,7 @@
    "id": "renowned",
    "name": "Renowned",
    "about": "Brass, cream and gold leaf on the window.",
+   "aboutDe": "Messing, Creme und Blattgold am Fenster.",
    "price": 0,
    "latte": {
     "glass": "#c8f6ede2",
