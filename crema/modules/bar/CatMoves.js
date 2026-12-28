@@ -1017,7 +1017,7 @@ const n2 = x => Math.round(x * 100) / 100;
 // on its toes), plant (a bear's: heel and sole flat on the floor) or hare (a rabbit's long hind foot); head.eyeK: eye size,
 // head.eye: cat (a slit pupil) or round, head.drop: the head carried lower, on a shorter neck (a rabbit's, a hedgehog's); gait: walk (the cat's), amble (a bear's: each side's pair close together, low
 // steps, a roll) or hop (front pair then hind pair together, the body bounding); coat.spines: a hedgehog's spine coat;
-// tail.brush: its tuft drawn out to a point (a griffin's, a kirin's), not a ball; tail.tuft: a lion's tassel at the end, taper: an otter's thick pointed tail, fin: an axolotl's membrane (tailD);
+// tail.brush: its tuft drawn out to a point (a griffin's, a kirin's), not a ball; tail.tuft: a lion's tassel at the end, taper: an otter's thick pointed tail, fin: an axolotl's membrane, links: a robot's jointed metal links (tailD);
 // tail.carry hook: a big cat's, low with the end turned up; tail.sweep: a varied fan turned back by so many degrees
 // legs.foot hoof (a horse's) or talon (a bird's: three clawed toes forward, one back); head.nose beak, horse, snout (a dragon's)
 // body.rear: sitting, the chest held up that much higher (a rabbit sat up tall); legs.foot flipper: a seal's, a paddle
@@ -1626,6 +1626,12 @@ function tailD(p, w, fluff, soft, T) {
         if (taper)
             r[i] += (w * (0.55 * Math.pow(1 - u, 1.1) + 0.05) - r[i]) * taper;
     }
+    const links = T ? T.links : 0; // a robot's: short metal links, the tail pinched a little at each joint (every other point), a cap on its end
+    if (links) {
+        for (let i = 2; i < n - 1; i += 2)
+            r[i] *= 1 - 0.18 * links;
+        r[n - 1] = r[n] = r[n - 2] * (1 + 0.6 * links); // and a round cap on its end
+    }
     const fins = fin ? { fin: limb(m, r.map((x, i) => x + w * 0.55 * fin * Math.sin(Math.PI * Math.pow(i / n, 0.7)))) } : {};
     let flip = "";
     if (T && T.flipper) {
@@ -1635,7 +1641,12 @@ function tailD(p, w, fluff, soft, T) {
             + `Q${at(0, -H * 0.55)} ${n2(a[0] - u[1] * rb)} ${n2(a[1] + u[0] * rb)}Z`;
     }
     let rings = "";
-    for (let i = 6; i < n - 1; i += 3) {
+    for (let i = links ? 2 : 6; i < n - 1; i += links ? 2 : 3) {
+        if (links) { // a thin joint line across the pinch, not a band
+            const a = m[i], b = m[i + 1], x = (b[0] - a[0]) * 0.14, y = (b[1] - a[1]) * 0.14, k = r[i] / (Math.hypot(x, y) || 1);
+            rings += `M${n2(a[0] - x + y * k)} ${n2(a[1] - y - x * k)}L${n2(a[0] + x + y * k)} ${n2(a[1] + y - x * k)}L${n2(a[0] + x - y * k)} ${n2(a[1] + y + x * k)}L${n2(a[0] - x - y * k)} ${n2(a[1] - y + x * k)}Z`;
+            continue;
+        }
         const a = m[i], b = m[i + 1], x = b[0] - a[0], y = b[1] - a[1], k = r[i] / (Math.hypot(x, y) || 1);
         rings += `M${n2(a[0] + y * k)} ${n2(a[1] - x * k)}L${n2(b[0] + y * k)} ${n2(b[1] - x * k)}L${n2(b[0] - y * k)} ${n2(b[1] + x * k)}L${n2(a[0] - y * k)} ${n2(a[1] + x * k)}Z`;
     }

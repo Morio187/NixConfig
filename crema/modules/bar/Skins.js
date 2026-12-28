@@ -704,13 +704,15 @@ const mythic = [
         fx: { spark: "foxfire" }, moves: ["foxfire", "nine-tail fan"] }],
     ["Ghost", merge(ghostly, { fur: "#eef0f4", shade: "#c8ccd8", inner: "#ffffff", eye: "#2a2a44", iris: "#2a2a44", nose: "#b8bccc", fx: { alpha: 0.82, float: true, glow: "#c8d8ff" }, moves: ["boo", "fades through the bar", "floats off"] })],
     // a robot, built from parts: rounded panels on its body, bolted joints at the shoulders, hips, elbows and knees, plate
-    // ears with a dark vent, a dark visor with two round lenses in it, a tail of links, one green status light on its shoulder
+    // ears with vent slots, a domed crown, a dark visor with two round lenses in it, a square jaw plate with a grille under it, a
+    // tapering metal tail of short links with thin joints ending in a cap (plans tail.links), one green status light on its shoulder
     ["Robot", { fur: "#a8b0b8", shade: "#78808a", inner: "#c4ccd4", eye: "#40e0f0", iris: "#40e0f0", nose: "#4a525c", paw: "#5a626c", ear: "plate", earIn: "#4a525c", dark: "#1a2026", stripes: false,
-        planOver: { head: { whiskers: 0, eye: "round" }, tail: { taper: 0.2 } }, tail: { c: "#a8b0b8", ring: "#6a727c" },
+        planOver: { head: { whiskers: 0, eye: "round" }, tail: { taper: 0.6, links: 1 } }, tail: { c: "#a8b0b8", ring: "#3a424c" },
         body: [coat({ f: "#b4bcc4", s: "#4a525c", w: 0.45, d: rrect(0.6, 0.8, 9.4, 9.4, 1.4) + rrect(10.2, 0.8, 19.4, 9.4, 1.4) }), coat({ s: "#d4dce4", w: 0.3, d: "M1.4 1.6H8.4M11 1.6H18.4" }),
             coat({ f: "#4a525c", d: [[1.8, 8.2], [8.2, 8.2], [11.4, 8.2], [18.2, 8.2]].map(([u, v]) => ell(u, v, 0.3, 0.3)).join("") }), coat({ f: "#6ad05a", s: "#2a5a2a", w: 0.15, d: ell(7.6, 2.8, 0.5, 0.5) })],
         head: [{ f: "#1a2026", d: "M1.8 5.3Q6.5 4.4 11.2 5.3Q11.7 6.6 11.2 7.9Q6.5 8.8 1.8 7.9Q1.3 6.6 1.8 5.3Z" }, { s: "#5a626c", w: 0.35, d: "M1.4 8.8Q2.2 10.8 4.4 11.8M11.6 8.8Q10.8 10.8 8.6 11.8" },
-            { f: "#4a525c", d: ell(1.5, 9, 0.4, 0.4) + ell(11.5, 9, 0.4, 0.4) }],
+            { f: "#4a525c", d: ell(1.5, 9, 0.4, 0.4) + ell(11.5, 9, 0.4, 0.4) },
+            { s: "#5a626c", w: 0.35, d: "M2.2 4.8Q6.5 1.8 10.8 4.8" }, { f: "#c4ccd4", s: "#4a525c", w: 0.35, d: rrect(2.6, 8.5, 10.4, 12, 1) }, { s: "#4a525c", w: 0.3, d: "M4.4 10.9H8.6M4.4 11.4H8.6" }],
         leg: [{ up: true, f: "#5a626c", s: "#d0d8e0", w: 0.3, d: ell(0.9, 0, 1.4, 1.4) }, { up: true, f: "#d0d8e0", d: ell(0.9, 0, 0.4, 0.4) }, { f: "#5a626c", s: "#d0d8e0", w: 0.3, d: ell(0.2, 0, 1, 1) }],
         moves: ["reboot", "scans"] }],
     ["Galaxy", { fur: "#2a2a5a", shade: "#1a1a3a", inner: "#5a4a9a", eye: "#f0e8ff", nose: "#c8b8ff", stripes: false,
