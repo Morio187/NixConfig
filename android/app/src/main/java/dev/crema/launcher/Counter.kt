@@ -197,12 +197,13 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
                     Modifier.fillMaxHeight().aspectRatio(0.8f).alpha(if (ghost) 0.3f else 1f), ghost)
             }
             // the step row: a station each, the order's marked, the done ticked; any can be opened
+            val stepSaid = listOf(Words.of("done"), Words.of("this order needs it"), Words.of("not needed")) // TalkBack's state of a step
             Row(Modifier.fillMaxWidth().clip(CircleShape).background(p.sunken).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 STEPS.forEachIndexed { i, s ->
                     val mark = if (done[i] && need[i]) "✓ " else if (need[i]) "• " else ""
                     Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(CircleShape).background(if (station == i) p.accent else Color.Transparent)
                         .alpha(if (need[i] || station == i) 1f else 0.55f).clickable(role = Role.Tab) { station = i }.testTag("step-$i")
-                        .semantics { selected = station == i; stateDescription = if (done[i] && need[i]) "done" else if (need[i]) "this order needs it" else "not needed" }, contentAlignment = Alignment.Center) {
+                        .semantics { selected = station == i; stateDescription = if (done[i] && need[i]) stepSaid[0] else if (need[i]) stepSaid[1] else stepSaid[2] }, contentAlignment = Alignment.Center) {
                         Text(mark + Words.of(s), color = if (station == i) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Clip)
                     }
                 }
@@ -409,8 +410,8 @@ private fun Meter(at: Float, band: ClosedFloatingPointRange<Float>, p: Palette, 
 // cut away so the layers show too. Espresso at the bottom, then the milk or water, the foam on top, ice in it, the
 // syrup a tint, the topping a dusting; the line the order wants dashed across.
 @Composable
-private fun CupDrawing(c: Cup, line: Double?, p: Palette, modifier: Modifier, ghost: Boolean = false) =
-    Canvas(modifier.testTag("cup").semantics { contentDescription = if (c.ware.isEmpty() || ghost) "No cup yet" else "Cup ${(c.fill * 100).toInt()}% full" }) {
+private fun CupDrawing(c: Cup, line: Double?, p: Palette, modifier: Modifier, ghost: Boolean = false, ctx: android.content.Context = LocalContext.current) =
+    Canvas(modifier.testTag("cup").semantics { contentDescription = if (c.ware.isEmpty() || ghost) Words.of(ctx, "No cup yet") else Words.of(ctx, "Cup %1\$d%% full", (c.fill * 100).toInt()) }) {
         if (c.ware.isEmpty()) { // the empty spot on the counter where a cup goes
             drawOval(p.sunken, Offset(size.width * 0.2f, size.height * 0.86f), Size(size.width * 0.6f, size.height * 0.1f))
             return@Canvas
@@ -472,9 +473,10 @@ private fun Chip(t: String, picked: Boolean, look: Look, p: Palette, tag: String
 private fun Hold(t: String, look: Look, p: Palette, tag: String, modifier: Modifier, on: Boolean, let: () -> Unit = {}, run: suspend () -> Unit) {
     val scope = rememberCoroutineScope()
     var held by remember { mutableStateOf(false) }
+    val heldWord = Words.of("held"); val holdWord = Words.of("hold")
     Box(modifier.alpha(if (on) 1f else 0.4f).heightIn(min = 72.dp).clip(RoundedCornerShape((18 * look.world.round).dp)).background(if (held) p.accent else p.raised)
         .border(1.5.dp, p.accent, RoundedCornerShape((18 * look.world.round).dp))
-        .semantics { role = Role.Button; stateDescription = if (held) "held" else "hold" }
+        .semantics { role = Role.Button; stateDescription = if (held) heldWord else holdWord }
         .pointerInput(on) {
             if (!on) return@pointerInput
             detectTapGestures(onPress = {

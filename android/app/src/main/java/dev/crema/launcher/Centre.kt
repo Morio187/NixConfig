@@ -162,11 +162,11 @@ internal fun weekLine(c: Calendar, pattern: String = "Week %1\$d · day %2\$d") 
 private fun ForecastSlate(look: Look, hours: List<Hour>) {
     val chalk = look.espresso.ink
     Row(Modifier.fillMaxWidth().testTag("forecast").background(slate, RoundedCornerShape((8 * look.world.round).dp)).padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-        for (h in hours) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "${h.hour}:00, ${h.temp}°, ${h.kind}" }) {
+        for (h in hours) { val kind = Words.of(h.kind); Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "${h.hour}:00, ${h.temp}°, $kind" }) {
             Text(h.hour, color = chalk.copy(alpha = 0.7f), fontFamily = look.world.ui, fontSize = 12.sp)
             SkyGlyph(h.kind, h.day, chalk, Modifier.size(22.dp).padding(vertical = 1.dp))
             Text("${h.temp}°", color = chalk, fontFamily = look.world.display, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-        }
+        } }
     }
 }
 
@@ -470,7 +470,8 @@ fun WeatherGlass(look: Look, p: Palette, modifier: Modifier) {
     }
     val drops = remember(kind) { scatter(if (kind == "drizzle") 22 else 36) }
     val rime = remember { scatter(48) }
-    Canvas(modifier.testTag("weather-glass").semantics { contentDescription = "weather: $kind" }) {
+    val said = Words.of("weather: %1\$s").format(Words.of(kind))
+    Canvas(modifier.testTag("weather-glass").semantics { contentDescription = said }) {
         val ink = p.ink
         when (kind) {
             "snow" -> for ((a, b, c) in rime) {

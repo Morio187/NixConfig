@@ -78,12 +78,14 @@ internal object LayoutFile {
     private val names = mapOf("pins" to "page 1", "pages" to "app pages", "dock" to "dock", "widgets" to "widgets",
         "widgetCells" to "widget places", "columns" to "grid", "hidden" to "hidden apps", "unsuggested" to "apps left out of suggestions", "blends" to "drawer shelf",
         "dockIdeas" to "suggested apps in the dock", "weatherGlass" to "weather glass", "look" to "look", "starLooks" to "favourite looks")
-    // lost: the file's widgets that couldn't come back (their ids belong to another phone or an earlier install)
-    fun said(p: Parsed, lost: Int = 0): String {
+    // lost: the file's widgets that couldn't come back (their ids belong to another phone or an earlier install).
+    // say: the phone's language (Words), else English
+    fun said(p: Parsed, lost: Int = 0, say: (String) -> String = { it }): String {
         val back = p.values.keys.filter { it != "widgetCells" && (it != "widgets" || lost < (p.values["widgets"] as? List<*>)?.size ?: 0) } // places are part of the widgets
-        return (if (p.values.isEmpty()) "Nothing to restore in that file" else if (back.isEmpty()) "Nothing could be restored" else "Restored " + back.joinToString(", ") { names[it]!! }) +
-            (if (p.skipped.isEmpty()) "" else "; left out, not valid: " + p.skipped.joinToString(", ") { names[it]!! }) +
-            (if (lost == 0) "" else "; $lost widget${if (lost == 1) "" else "s"} couldn't come back")
+        fun list(keys: List<String>) = keys.joinToString(", ") { say(names[it]!!) }
+        return (if (p.values.isEmpty()) say("Nothing to restore in that file") else if (back.isEmpty()) say("Nothing could be restored") else say("Restored %1\$s").format(list(back))) +
+            (if (p.skipped.isEmpty()) "" else say("; left out, not valid: %1\$s").format(list(p.skipped))) +
+            (if (lost == 0) "" else say(if (lost == 1) "; %1\$d widget couldn't come back" else "; %1\$d widgets couldn't come back").format(lost))
     }
 }
 
@@ -192,8 +194,8 @@ fun LayoutBackupRows(look: Look, p: Palette, row: @Composable (label: String, su
             val parsed = try { withContext(Dispatchers.IO) { LayoutFile.parse(LayoutBackup.read(ctx, uri)) } }
                 catch (e: IllegalArgumentException) { LayoutBackup.said.value = 1 to (e.message ?: "That file isn't a crema layout"); return@launch }
                 catch (e: Exception) { android.util.Log.w("crema", "layout restore", e); LayoutBackup.said.value = 1 to "Couldn't read that file"; return@launch }
-            if (parsed.values.isEmpty()) { LayoutBackup.said.value = 1 to LayoutFile.said(parsed); return@launch }
-            LayoutBackup.said.value = 1 to LayoutFile.said(parsed, LayoutBackup.apply(ctx, parsed))
+            if (parsed.values.isEmpty()) { LayoutBackup.said.value = 1 to LayoutFile.said(parsed) { Words.of(ctx, it) }; return@launch }
+            LayoutBackup.said.value = 1 to LayoutFile.said(parsed, LayoutBackup.apply(ctx, parsed)) { Words.of(ctx, it) }
             (ctx as Activity).recreate() // every layout state is read again; the settings sheet stays open
         }
     }

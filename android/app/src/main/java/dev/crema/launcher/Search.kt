@@ -48,28 +48,28 @@ import androidx.compose.ui.unit.sp
 // phone's contacts (once the user lets crema read them), the Settings pages a word names, and the web. Everything
 // stays on the phone except a web search the user starts.
 object Search {
-    // the Settings pages people look for, with the words they look for them by
+    // the Settings pages people look for, with the words they look for them by, in English and German
     internal val pages = listOf(
-        Triple("Wi-Fi", "wifi wlan internet network", Settings.ACTION_WIFI_SETTINGS),
-        Triple("Bluetooth", "bluetooth headphones pair", Settings.ACTION_BLUETOOTH_SETTINGS),
-        Triple("Mobile network", "mobile data sim roaming", Settings.ACTION_NETWORK_OPERATOR_SETTINGS),
-        Triple("Display", "display brightness dark theme screen", Settings.ACTION_DISPLAY_SETTINGS),
-        Triple("Sound & vibration", "sound volume ringtone vibration", Settings.ACTION_SOUND_SETTINGS),
-        Triple("Notifications", "notifications alerts", Settings.ACTION_NOTIFICATION_ASSISTANT_SETTINGS),
+        Triple("Wi-Fi", "wifi wlan internet network netzwerk", Settings.ACTION_WIFI_SETTINGS),
+        Triple("Bluetooth", "bluetooth headphones pair kopfhörer koppeln", Settings.ACTION_BLUETOOTH_SETTINGS),
+        Triple("Mobile network", "mobile data sim roaming mobilfunknetz mobilfunk daten", Settings.ACTION_NETWORK_OPERATOR_SETTINGS),
+        Triple("Display", "display brightness dark theme screen anzeige helligkeit dunkel bildschirm", Settings.ACTION_DISPLAY_SETTINGS),
+        Triple("Sound & vibration", "sound volume ringtone vibration ton lautstärke klingelton", Settings.ACTION_SOUND_SETTINGS),
+        Triple("Notifications", "notifications alerts benachrichtigungen mitteilungen", Settings.ACTION_NOTIFICATION_ASSISTANT_SETTINGS),
         // the past tickets: Android keeps the cleared ones itself, so crema stores none
-        Triple("Notification history", "history past tickets cleared", "android.settings.NOTIFICATION_HISTORY"),
-        Triple("Battery", "battery power saver", Intent.ACTION_POWER_USAGE_SUMMARY),
-        Triple("Apps", "apps applications default", Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS),
-        Triple("Storage", "storage space files", Settings.ACTION_INTERNAL_STORAGE_SETTINGS),
-        Triple("Location", "location gps", Settings.ACTION_LOCATION_SOURCE_SETTINGS),
-        Triple("Security & privacy", "security privacy lock password fingerprint", Settings.ACTION_SECURITY_SETTINGS),
-        Triple("Accessibility", "accessibility talkback font size", Settings.ACTION_ACCESSIBILITY_SETTINGS),
-        Triple("Date & time", "date time clock zone", Settings.ACTION_DATE_SETTINGS),
-        Triple("Languages", "language keyboard input", Settings.ACTION_LOCALE_SETTINGS),
-        Triple("Wallpaper & style", "wallpaper style colours colors theme", Intent.ACTION_SET_WALLPAPER),
-        Triple("Hotspot & tethering", "hotspot tethering share", "android.settings.TETHER_SETTINGS"),
-        Triple("NFC", "nfc tap pay", Settings.ACTION_NFC_SETTINGS),
-        Triple("About phone", "about phone android version", Settings.ACTION_DEVICE_INFO_SETTINGS),
+        Triple("Notification history", "history past tickets cleared verlauf mitteilungsverlauf benachrichtigungsverlauf", "android.settings.NOTIFICATION_HISTORY"),
+        Triple("Battery", "battery power saver akku energiesparmodus", Intent.ACTION_POWER_USAGE_SUMMARY),
+        Triple("Apps", "apps applications default anwendungen standard", Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS),
+        Triple("Storage", "storage space files speicher speicherplatz dateien", Settings.ACTION_INTERNAL_STORAGE_SETTINGS),
+        Triple("Location", "location gps standort", Settings.ACTION_LOCATION_SOURCE_SETTINGS),
+        Triple("Security & privacy", "security privacy lock password fingerprint sicherheit datenschutz sperre passwort fingerabdruck", Settings.ACTION_SECURITY_SETTINGS),
+        Triple("Accessibility", "accessibility talkback font size bedienungshilfen schriftgröße", Settings.ACTION_ACCESSIBILITY_SETTINGS),
+        Triple("Date & time", "date time clock zone datum uhrzeit uhr zeitzone", Settings.ACTION_DATE_SETTINGS),
+        Triple("Languages", "language keyboard input sprachen sprache tastatur eingabe", Settings.ACTION_LOCALE_SETTINGS),
+        Triple("Wallpaper & style", "wallpaper style colours colors theme hintergrund stil farben", Intent.ACTION_SET_WALLPAPER),
+        Triple("Hotspot & tethering", "hotspot tethering share teilen", "android.settings.TETHER_SETTINGS"),
+        Triple("NFC", "nfc tap pay bezahlen", Settings.ACTION_NFC_SETTINGS),
+        Triple("About phone", "about phone android version über telefon handy", Settings.ACTION_DEVICE_INFO_SETTINGS),
     )
     internal val cleanWords = listOf("clean up", "cleanup", "sort downloads", "sort files", "storage", "free space",
         "aufräumen", "speicher", "downloads sortieren", "dateien sortieren", "speicherplatz")

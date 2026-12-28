@@ -5,7 +5,7 @@ import androidx.compose.ui.res.stringResource
 
 // crema's texts are written in English in the code. Those with a twin in res (values/words.xml, values-de/words.xml) show
 // in the phone's or the app's own language (Settings → Apps → crema → Language), looked up here by their English, so the
-// code and its tests keep reading English. shortcut: about 760 of crema's ~1000 texts so far; the rest stay English until
+// code and its tests keep reading English. shortcut: about 800 of crema's ~1000 texts so far; the rest stay English until
 // each moves into words.xml
 object Words {
     private val ids = mapOf(
@@ -824,6 +824,38 @@ object Words {
         "deep foam" to R.string.w_counter_n_deep_foam,
         "some foam" to R.string.w_counter_n_some_foam,
         "a thin foam" to R.string.w_counter_n_thin_foam,
+        "done" to R.string.w_counter_done,
+        "this order needs it" to R.string.w_counter_needs,
+        "not needed" to R.string.w_counter_not_needed,
+        "held" to R.string.w_counter_held,
+        "No cup yet" to R.string.w_counter_no_cup,
+        "Cup %1\$d%% full" to R.string.w_counter_cup_full,
+        "Restored %1\$s" to R.string.w_backup_restored,
+        "; left out, not valid: %1\$s" to R.string.w_backup_invalid,
+        "; %1\$d widget couldn't come back" to R.string.w_backup_lost_one,
+        "; %1\$d widgets couldn't come back" to R.string.w_backup_lost,
+        "page 1" to R.string.w_backup_pins,
+        "app pages" to R.string.w_backup_pages,
+        "dock" to R.string.w_backup_dock,
+        "widgets" to R.string.w_backup_widgets,
+        "widget places" to R.string.w_backup_cells,
+        "grid" to R.string.w_backup_grid,
+        "hidden apps" to R.string.w_backup_hidden,
+        "apps left out of suggestions" to R.string.w_backup_unsuggested,
+        "drawer shelf" to R.string.w_backup_blends,
+        "suggested apps in the dock" to R.string.w_backup_dock_ideas,
+        "weather glass" to R.string.w_backup_glass,
+        "look" to R.string.w_backup_look,
+        "favourite looks" to R.string.w_backup_stars,
+        "weather: %1\$s" to R.string.w_weather_glass_said,
+        "clear" to R.string.w_sky_clear,
+        "partly" to R.string.w_sky_partly,
+        "cloudy" to R.string.w_sky_cloudy,
+        "fog" to R.string.w_sky_fog,
+        "drizzle" to R.string.w_sky_drizzle,
+        "rain" to R.string.w_sky_rain,
+        "snow" to R.string.w_sky_snow,
+        "storm" to R.string.w_sky_storm,
     )
     @Composable fun of(en: String): String = ids[en]?.let { stringResource(it) } ?: en
     // the same outside composition (TalkBack's action names, built in semantics blocks and Moves); no context: the English.
