@@ -106,7 +106,9 @@ object CatGeometry {
                     // a brush drawn out to a longer, finer point from nearer its root (a sky griffin's, a kirin's)
                     val point: Double = 0.0,
                     // sitting, it beds down on its folded legs, its head up (a deer's; CatMoves.js legs.fold, foldShape)
-                    val fold: Double = 0.0) {
+                    val fold: Double = 0.0,
+                    // a robot's tail of metal links: pinched at each joint, thin joint lines, a cap on its end (CatMoves.js tail.links)
+                    val links: Double = 0.0) {
         companion object {
             val CAT = Plan()
             private val read = HashMap<String, Plan>()
@@ -124,7 +126,7 @@ object CatGeometry {
                         t.optDouble("tuft", 0.0), t.optDouble("taper", 0.0), t.optDouble("fin", 0.0), t.optDouble("sweep", 0.0),
                         b.optDouble("rear", 0.0), t.optDouble("flipper", 0.0),
                         h.optDouble("eyeX", 0.0), h.optDouble("eyeY", 0.0), b.optString("shape", ""), h.optDouble("pouch", 0.0), h.optDouble("whiskerLen", 1.0),
-                        h.optString("skull", ""), h.optDouble("eyeGap", 0.0), l.optString("fore", ""), t.optDouble("brush", 0.0), h.optInt("eyes", 2), t.optDouble("lieRoot", 0.0), t.optDouble("point", 0.0), l.optDouble("fold", 0.0))
+                        h.optString("skull", ""), h.optDouble("eyeGap", 0.0), l.optString("fore", ""), t.optDouble("brush", 0.0), h.optInt("eyes", 2), t.optDouble("lieRoot", 0.0), t.optDouble("point", 0.0), l.optDouble("fold", 0.0), t.optDouble("links", 0.0))
                 } }
             }
         }
@@ -754,6 +756,10 @@ object CatGeometry {
             else if (T.tuft != 0.0) r[i] = max(r[i], w * 0.62 * T.tuft * sqrt(max(0.0, 1 - Math.pow((u - 0.88) / 0.15, 2.0))))
             if (T.taper != 0.0) r[i] += (w * (0.55 * Math.pow(1 - u, 1.1) + 0.05) - r[i]) * T.taper
         }
+        if (T.links != 0.0) { // a robot's: short metal links, the tail pinched a little at each joint (every other point), a cap on its end
+            for (j in 2 until n - 1 step 2) r[j] *= 1 - 0.18 * T.links
+            r[n - 1] = r[n - 2] * (1 + 0.6 * T.links); r[n] = r[n - 1]
+        }
         fun cut(a: Int, b: Int) = limb(m.subList(a, b), r.subList(a, b))
         val fin = if (T.fin != 0.0) limb(m, r.mapIndexed { i, x -> x + w * 0.55 * T.fin * sin(PI * Math.pow(i.toDouble() / n, 0.7)) }) else null
         var flip = "" // a seal's two hind flippers fanned back from its end
@@ -765,8 +771,15 @@ object CatGeometry {
                 "Q${at(0.0, -H * 0.55)} ${f(a[0] - uy * rb)} ${f(a[1] + ux * rb)}Z"
         }
         val rings = StringBuilder()
-        var i = 6
+        val links = T.links != 0.0
+        var i = if (links) 2 else 6
         while (i < n - 1) {
+            if (links) { // a thin joint line across the pinch, not a band
+                val a = m[i]; val b = m[i + 1]; val x = (b[0] - a[0]) * 0.14; val y = (b[1] - a[1]) * 0.14; val k = r[i] / len(x, y)
+                rings.append("M${f(a[0] - x + y * k)} ${f(a[1] - y - x * k)}L${f(a[0] + x + y * k)} ${f(a[1] + y - x * k)}L${f(a[0] + x - y * k)} ${f(a[1] + y + x * k)}L${f(a[0] - x - y * k)} ${f(a[1] - y + x * k)}Z")
+                i += 2
+                continue
+            }
             val a = m[i]; val b = m[i + 1]; val x = b[0] - a[0]; val y = b[1] - a[1]; val k = r[i] / len(x, y)
             rings.append("M${f(a[0] + y * k)} ${f(a[1] - x * k)}L${f(b[0] + y * k)} ${f(b[1] - x * k)}L${f(b[0] - y * k)} ${f(b[1] + x * k)}L${f(a[0] - y * k)} ${f(a[1] + x * k)}Z")
             i += 3
