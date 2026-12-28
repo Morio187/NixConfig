@@ -26,6 +26,23 @@ class WordsTest {
         }
     }
 
+    // Words.of finds a German twin by the exact English: an English text changed in the code (or in an asset) and not in
+    // words.xml would silently stay English. So every English text there must still stand in the app as a literal: in
+    // Kotlin with its $ escaped, or quoted in an asset's JSON. A word used by its id (R.string.w_…, @string/w_…) needs none
+    @Test fun everyEnglishTextIsStillInTheCode() {
+        val en = words("values")
+        fun read(dir: String) = File(dir).walk().filter { it.isFile && it.name != "Words.kt" }.joinToString("\n") { it.readText() }
+        val code = read("src/main/java") + read("src/main/assets")
+        val res = File("src/main/res").listFiles()!!.filter { !it.name.startsWith("values") }.joinToString("\n") { read(it.path) } + File("src/main/AndroidManifest.xml").readText()
+        fun kotlin(s: String) = s.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$")
+        // texts the code builds at run time, so they never stand whole as one literal: none so far
+        val built = emptySet<String>()
+        val stale = en.filter { (k, v) ->
+            k !in built && "R.string.$k" !in code && "@string/$k" !in res && "\"${kotlin(v)}\"" !in code && "\"$v\"" !in code
+        }
+        assertTrue("English texts in words.xml that no longer stand in the code (changed there? change words.xml too): $stale", stale.isEmpty())
+    }
+
     // Sums' answers and Today's days, which are built outside Compose, speak German through their say: here the files' own twins
     @Test fun sumsAndTodayAnswerInGerman() {
         val en = words("values"); val de = words("values-de")
