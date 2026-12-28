@@ -13,6 +13,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -36,10 +37,38 @@ object Walls {
     fun stamp(f: java.io.File) = "${f.name}:${f.length()}:${f.lastModified()}"
     fun needed(on: Boolean, own: Boolean, set: String?, stamp: String) = on && !own && set != stamp
 
+    private fun still(ctx: Context, lookId: String, dark: Boolean) = // pushed from the laptop, not shipped: third-party art
+        java.io.File(ctx.getExternalFilesDir("walls"), "${lookId.ifEmpty { "house" }}-${if (dark) "espresso" else "latte"}.webp")
+
+    // the still a look change is about to set behind home, or null: none to set, or crema's moving wallpaper is home's
+    fun next(ctx: Context, lookId: String, dark: Boolean): java.io.File? {
+        val file = still(ctx, lookId, dark)
+        if (!file.exists() || !needed(on(ctx), own(ctx), prefs(ctx).getString("wallSet", ""), stamp(file))) return null
+        return file.takeIf { WallpaperManager.getInstance(ctx).wallpaperInfo?.packageName != ctx.packageName }
+    }
+    // that still decoded for home to draw itself at once: the system takes a second or more to put a new wallpaper up,
+    // with a black frame between (WallpaperManagerService crops and stores it, then its wallpaper redraws)
+    suspend fun decode(f: java.io.File): androidx.compose.ui.graphics.ImageBitmap? = withContext(Dispatchers.IO) {
+        runCatching { android.graphics.BitmapFactory.decodeFile(f.path, android.graphics.BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.RGB_565 })
+            ?.asImageBitmap() }.getOrNull()
+    }
+    // until the system's new wallpaper is up: its colours are told once it is stored and decoded; then a moment for it
+    // to draw (at most 5 s in all)
+    suspend fun settled(ctx: Context) {
+        kotlinx.coroutines.withTimeoutOrNull(4500) {
+            kotlinx.coroutines.suspendCancellableCoroutine<Unit> { c ->
+                val wm = WallpaperManager.getInstance(ctx)
+                val l = WallpaperManager.OnColorsChangedListener { _, which -> if (which and WallpaperManager.FLAG_SYSTEM != 0 && c.isActive) c.resumeWith(Result.success(Unit)) }
+                wm.addOnColorsChangedListener(l, android.os.Handler(android.os.Looper.getMainLooper()))
+                c.invokeOnCancellation { wm.removeOnColorsChangedListener(l) }
+            }
+        }
+        kotlinx.coroutines.delay(500)
+    }
+
     suspend fun follow(ctx: Context, lookId: String, dark: Boolean) = withContext(Dispatchers.IO) {
         val prefs = prefs(ctx)
-        val name = "${lookId.ifEmpty { "house" }}-${if (dark) "espresso" else "latte"}.webp"
-        val file = java.io.File(ctx.getExternalFilesDir("walls"), name) // pushed from the laptop, not shipped: third-party art
+        val file = still(ctx, lookId, dark)
         if (!needed(on(ctx), own(ctx), prefs.getString("wallSet", ""), stamp(file))) return@withContext
         try {
             file.inputStream().use {

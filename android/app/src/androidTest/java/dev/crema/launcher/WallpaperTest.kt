@@ -89,6 +89,28 @@ class WallpaperTest {
         assertTrue("still the user's", Walls.own(ctx) && !Walls.on(ctx))
     }
 
+    // a look picked while the wallpaper follows: home draws the look's still itself at once (the system takes a second or
+    // more to put it up, with a black frame between), then hands over to the system's wallpaper once it is up
+    @Test fun aLookChangeShowsItsStillAtOnce() {
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        prefs.edit().putBoolean("wallFollows", true).remove("wallOwn").remove("wallSet").commit()
+        for (mode in listOf("latte", "espresso")) File(ctx.getExternalFilesDir("walls"), "matcha-$mode.webp").takeIf { !it.exists() }?.let { f ->
+            f.outputStream().use { Bitmap.createBitmap(108, 240, Bitmap.Config.ARGB_8888).apply { eraseColor(0xff4a7a3a.toInt()) }.compress(Bitmap.CompressFormat.WEBP_LOSSLESS, 100, it) }
+            made += f
+        }
+        val wm = WallpaperManager.getInstance(ctx)
+        val before = wm.getWallpaperId(WallpaperManager.FLAG_SYSTEM)
+        fun bridged() = runCatching { rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.expectValue(WallBridge, true), true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
+        val t0 = System.currentTimeMillis()
+        ctx.startActivity(android.content.Intent(ctx, HomeActivity::class.java).putExtra("look", "matcha").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        rule.waitUntil(3000) { bridged() }
+        val shown = System.currentTimeMillis() - t0
+        assertTrue("the still drawn by home within a second of the pick: $shown ms", shown < 1000)
+        rule.waitUntil(8000) { !bridged() }
+        assertTrue("the system has the look's still now", wm.getWallpaperId(WallpaperManager.FLAG_SYSTEM) != before)
+        assertTrue("set once, and kept as set", prefs.getString("wallSet", "")!!.startsWith("matcha-"))
+    }
+
     // a swipe to page 2 moves the wallpaper right, and back to page 1 brings it home to the left edge
     @Test fun pagesScrollTheWallpaper() {
         rule.waitUntil(5000) { WallMotion.x == 0f } // page 1 of several

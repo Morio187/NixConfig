@@ -225,6 +225,8 @@ internal val appPagesState = mutableStateOf<List<List<String>>?>(null) // pages 
 val GlassDark = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean?>("GlassDark")
 // whether the status bar's icons are dark (on light ground); read by the tests
 val BarIconsDark = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("BarIconsDark")
+// home draws the look's new still itself while the system puts it up (Walls.decode); read by the tests
+val WallBridge = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("WallBridge")
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -325,7 +327,14 @@ fun Home(apps: LauncherApps) {
     // a look asked for by intent is a pick too; taken once, or a re-created home would pick it again
     LaunchedEffect(lookAsked.value) { lookAsked.value?.let { lookId = it; pushLook(it); lookAsked.value = null } }
     // the look's wallpaper (tools/walls.js) behind home and lock, again when day turns to night
-    LaunchedEffect(lookId, dark) { Walls.follow(ctx, look.id, dark) }
+    // the look's still drawn by home itself from the moment the look changes until the system has put it up as the
+    // wallpaper (Walls.decode): the change shows at once, the system's black frame between never
+    var bridge by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    LaunchedEffect(lookId, dark) {
+        bridge = Walls.next(ctx, look.id, dark)?.let { Walls.decode(it) }
+        Walls.follow(ctx, look.id, dark)
+        if (bridge != null) { Walls.settled(ctx); bridge = null }
+    }
     LaunchedEffect(lookId) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { SystemColors.follow(ctx, look) } }
     LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Pens.load(ctx) } } // the looks' icon pens, off the main thread
     // every launchable app in every profile (a work profile's carry its badge), kept current as apps come and go
@@ -726,7 +735,11 @@ fun Home(apps: LauncherApps) {
         }
     }
     Box(
-        Modifier.fillMaxSize().testTag("home").semantics { this[BarIconsDark] = barIconsDark }.wallDim(ctx).drawBehind { if (wash.alpha > 0f) drawRect(wash) }
+        Modifier.fillMaxSize().testTag("home").semantics { this[BarIconsDark] = barIconsDark; if (bridge != null) this[WallBridge] = true }
+            .drawBehind { bridge?.let { b -> val k = maxOf(size.width / b.width, size.height / b.height) // as the system: cover, centred
+                drawImage(b, dstOffset = androidx.compose.ui.unit.IntOffset(((size.width - b.width * k) / 2).toInt(), ((size.height - b.height * k) / 2).toInt()),
+                    dstSize = androidx.compose.ui.unit.IntSize((b.width * k).toInt(), (b.height * k).toInt())) } }
+            .wallDim(ctx).drawBehind { if (wash.alpha > 0f) drawRect(wash) }
             .onSizeChanged { drawer.height = it.height.toFloat() }
             // up: the drawer follows the finger; down: the notification shade. Watched before the children (the pager,
             // the icons) and claimed once clearly vertical, so a swipe works from anywhere on home, over icons too
