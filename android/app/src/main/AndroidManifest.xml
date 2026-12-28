@@ -20,6 +20,7 @@
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
     <!-- only the debug proof hook posts one (HomeActivity, the notify extra) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" /> <!-- the barista modes' Do not disturb: Android lists crema on its access page only with it; the user switches it on there -->
     <!-- Clean up (CleanUp.kt): sorting the user's files and finding unused folders; only once the user turns on All files access -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
 

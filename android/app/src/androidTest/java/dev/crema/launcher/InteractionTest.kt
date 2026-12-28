@@ -1730,7 +1730,9 @@ class InteractionTest {
             relaunch()
             // asked by an app: the confirm sheet, then Add to home
             assertTrue(sm.requestPinShortcut(sc("test-ask", "Asked"), null))
-            rule.waitUntil(5000) { rule.onAllNodesWithTag("confirm-pin", true).fetchSemanticsNodes().isNotEmpty() }
+            // home pauses before the confirm window resumes: between the two no activity is resumed, so the rule finds
+            // no compose root and throws (twice after a cold boot, where that gap is longest); that moment is not a failure
+            rule.waitUntil(5000) { runCatching { rule.onAllNodesWithTag("confirm-pin", true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false) }
             shot("shortcut-confirm")
             rule.onNodeWithText("Add to home").performClick()
             rule.waitUntil(5000) { pages().contains("test-ask") }

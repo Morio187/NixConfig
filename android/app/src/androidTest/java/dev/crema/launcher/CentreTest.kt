@@ -158,4 +158,37 @@ class CentreTest {
             }
         } finally { freshModes() }
     }
+
+    // the access itself: crema asks for it (without that Android leaves crema off its Do not disturb page), and on
+    // that page the user really can switch it on: found and switched by hand here, no grant by command
+    @Test fun cremaAsksForTheDoNotDisturbAccess() {
+        val asked = ctx.packageManager.getPackageInfo(ctx.packageName, android.content.pm.PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty()
+        assertTrue("ACCESS_NOTIFICATION_POLICY not requested: ${asked.toList()}", android.Manifest.permission.ACCESS_NOTIFICATION_POLICY in asked)
+    }
+    @Test fun androidsOwnPageListsCremaAndSwitchesTheAccessOn() {
+        emulatorOnly()
+        val dots = "${ctx.packageName}/${Dots::class.java.name}"
+        val listening = android.provider.Settings.Secure.getString(ctx.contentResolver, "enabled_notification_listeners").orEmpty().contains(Dots::class.java.name) // dots' access also counts as this one: off for the check
+        d.executeShellCommand("cmd notification disallow_listener $dots")
+        d.executeShellCommand("cmd notification disallow_dnd ${ctx.packageName}")
+        try {
+            assertTrue("access before the page", !Barista.access(ctx))
+            ctx.startActivity(Barista.accessPage())
+            val row = d.wait(androidx.test.uiautomator.Until.findObject(androidx.test.uiautomator.By.text("crema")), 8000)
+                ?: run { d.findObject(androidx.test.uiautomator.By.scrollable(true))?.scrollUntil(androidx.test.uiautomator.Direction.DOWN, androidx.test.uiautomator.Until.findObject(androidx.test.uiautomator.By.text("crema"))) }
+            assertTrue("crema is not on Android's Do not disturb access page", row != null)
+            row!!.click()
+            val sw = d.wait(androidx.test.uiautomator.Until.findObject(androidx.test.uiautomator.By.checkable(true)), 5000)
+            assertTrue("no switch on crema's access page", sw != null)
+            sw!!.click()
+            d.wait(androidx.test.uiautomator.Until.findObject(androidx.test.uiautomator.By.text(java.util.regex.Pattern.compile("(?i)allow"))), 3000)?.click() // the confirm dialog
+            val until = System.currentTimeMillis() + 5000
+            while (!Barista.access(ctx) && System.currentTimeMillis() < until) Thread.sleep(200)
+            assertTrue("switched on, yet no access", Barista.access(ctx))
+        } finally {
+            d.executeShellCommand("cmd notification disallow_dnd ${ctx.packageName}")
+            if (listening) d.executeShellCommand("cmd notification allow_listener $dots")
+            d.pressHome()
+        }
+    }
 }
