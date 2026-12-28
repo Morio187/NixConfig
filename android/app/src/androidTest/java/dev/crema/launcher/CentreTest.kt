@@ -141,6 +141,10 @@ class CentreTest {
     }
     @Test fun withoutTheAccessAModeStillWorks() {
         emulatorOnly()
+        // the dots' listener also counts as this access (Android's rule): off for the test, as it was after
+        val dots = "${ctx.packageName}/${Dots::class.java.name}"
+        val listening = android.provider.Settings.Secure.getString(ctx.contentResolver, "enabled_notification_listeners").orEmpty().contains(Dots::class.java.name)
+        d.executeShellCommand("cmd notification disallow_listener $dots")
         d.executeShellCommand("cmd notification disallow_dnd ${ctx.packageName}")
         freshModes()
         val was = nm.currentInterruptionFilter
@@ -156,7 +160,7 @@ class CentreTest {
                 rule.waitUntil(3000) { Barista.mode.value == null }
                 assertEquals(was, nm.currentInterruptionFilter)
             }
-        } finally { freshModes() }
+        } finally { freshModes(); if (listening) d.executeShellCommand("cmd notification allow_listener $dots") }
     }
 
     // the access itself: crema asks for it (without that Android leaves crema off its Do not disturb page), and on

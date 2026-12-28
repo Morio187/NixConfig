@@ -59,6 +59,9 @@ $M "$T"/home{0..4}-l.png -background '#222' +append "$OUT/home.webp"
 # the Pixel Launcher's parity pieces: widgets (Android's own bind step granted ahead), pages and their dots, a folder,
 # a notification dot (crema's own test notification), the folder menu
 $A shell appwidget grantbind --package $PKG --user 0
+# the dots need the listener; it goes back off when the script ends, however it ends, unless it was on before (Android
+# counts a live listener as Do not disturb access: left on, CentreTest's no-access case can't happen)
+$A shell settings get secure enabled_notification_listeners | grep -q "$PKG.Dots" || trap '$A shell cmd notification disallow_listener $PKG/$PKG.Dots' EXIT
 $A shell cmd notification allow_listener $PKG/$PKG.Dots
 $A shell pm grant $PKG android.permission.POST_NOTIFICATIONS
 look "" no
