@@ -60,8 +60,9 @@ Item {
     // a pale creature's coat is edged a little darker round the trunk, the skull, the ears, the legs and the tail, so it reads on the
     // light ground as on the dark (not a house cat's: a white cat edged looks traced)
     // a look's rim (Skins.js): a light edge round its dark parts, so a dark coat holds on a dark ground
-    readonly property color edge: !silhouette && lk.rim && fur.hslLightness < 0.3 ? lk.rim : !silhouette && plan !== M.CAT && fur.hslLightness > 0.78 ? Qt.darker(shade, 1.4) : "transparent"
-    readonly property color earEdge: !silhouette && lk.rim && tint(lk.ear.c).hslLightness < 0.3 ? lk.rim : edge.a > 0 && tint(lk.ear.c).hslLightness > 0.78 ? edge : "transparent" // a dark ear on a pale coat keeps its own edge
+    readonly property var rimC: Theme.dark && lk.rimDark ? lk.rimDark : lk.rim // a look's rim, lighter on a dark ground if it has one there
+    readonly property color edge: !silhouette && rimC && fur.hslLightness < 0.3 ? rimC : !silhouette && plan !== M.CAT && fur.hslLightness > 0.78 ? Qt.darker(shade, 1.4) : "transparent"
+    readonly property color earEdge: !silhouette && rimC && tint(lk.ear.c).hslLightness < 0.3 ? rimC : edge.a > 0 && tint(lk.ear.c).hslLightness > 0.78 ? edge : "transparent" // a dark ear on a pale coat keeps its own edge
     // the skin's own colours, with its fur and shade following the rainbow's
     function tint(c: string): color {
         return c === lk.fur ? fur : c === lk.shade ? shade : c;
@@ -736,11 +737,11 @@ Item {
     readonly property bool darkEyed: Qt.color(lk.eye).hslLightness < 0.3
     readonly property color irisC: darkEyed ? lk.iris : lk.eye
     // a dark eye's lines (squint, shut, happy) on a dark face: the look's rim, or the fur lightened, so they read on both grounds
-    readonly property color eyeLine: !silhouette && fur.hslLightness < 0.3 && Qt.color(lk.eye).hslLightness < 0.45 ? (lk.rim ? lk.rim : Qt.tint(fur, Qt.rgba(0.91, 0.86, 0.8, 0.6))) : lk.eye
+    readonly property color eyeLine: !silhouette && fur.hslLightness < 0.3 && Qt.color(lk.eye).hslLightness < 0.45 ? (rimC ? rimC : Qt.tint(fur, Qt.rgba(0.91, 0.86, 0.8, 0.6))) : lk.eye
     readonly property color pupilC: darkEyed || silhouette ? lk.eye : dark
     // a lynx's ear tufts, one per ear
     readonly property var tufts: lk.ear.x === "M0 0" ? [] : lk.ear.x.split("M").filter(s => s.trim()).map(s => "M" + s)
-    readonly property color tuftRim: lk.rim && dark.hslLightness < 0.3 ? lk.rim : "transparent" // dark tufts hold on a dark ground (a look's rim)
+    readonly property color tuftRim: rimC && dark.hslLightness < 0.3 ? rimC : "transparent" // dark tufts hold on a dark ground (a look's rim)
 
     // a glitching skin skips sideways and flickers now and then; a floating one bobs
     property real jx: 0

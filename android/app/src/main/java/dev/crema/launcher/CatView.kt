@@ -100,8 +100,14 @@ private fun DrawScope.stroke(d: String, c: Color?, w: Float, alpha: Float = 1f) 
     if (c != null && d.isNotEmpty() && d != "M0 0") drawPath(path(d), c, alpha = alpha, style = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 // one mark of a skin (CatMark.qml) on the path d it is drawn along; dk: in shade, on a far leg
+// the ground the cat is drawn on is dark (the app's espresso, night colours): set by drawCat for its marks (CatMark.qml night)
+private var darkGround = false
+// on a dark ground a look's rimDark over its rim, if it has one (CafeCat.qml rimC); a night mark only on a dark ground (CatMark.qml)
+internal fun rimOf(lk: JSONObject, dark: Boolean): String = lk.optString("rimDark").takeIf { dark && it.isNotEmpty() } ?: lk.optString("rim")
+internal fun markShows(m: JSONObject, dark: Boolean) = dark || m.optInt("night", 0) == 0
 private fun DrawScope.mark(m: JSONObject, d: String, alpha: Float, dk: Float = 1f) {
     if (d.isEmpty() || d == "M0 0") return
+    if (!markShows(m, darkGround)) return
     val p = path(d)
     val a = alpha * m.optDouble("o", 1.0).toFloat()
     color(m.optString("f"))?.let { drawPath(p, if (dk != 1f) darker(it, dk) else it, alpha = a, style = Fill) }
@@ -119,6 +125,7 @@ private fun DrawScope.marks(a: JSONArray?, alpha: Float, at: (String) -> String 
 fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, modifier: Modifier = Modifier, inPlace: Boolean = false,
         visit: Visit? = null, row: () -> FloatArray? = { null }, away: () -> Boolean = { false }) {
     val ctx = LocalContext.current
+    val night = androidx.compose.foundation.isSystemInDarkTheme() // the ground it walks on: home in its night (espresso) colours
     val scope = rememberCoroutineScope()
     val rig = remember { CatRig(scope) }
     var js by remember { mutableStateOf<CatJs?>(null) }
@@ -357,10 +364,10 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
         lastPose[0] = pose
         if (!held) scale(k, k, pivot = Offset.Zero) {
             // a bad skin or move must never take the home screen down with it
-            try { drawCat(rig, lk, shadow, breath, idle) } catch (e: Exception) { android.util.Log.e("crema-cat", "draw", e) }
+            try { drawCat(rig, lk, shadow, breath, night, idle) } catch (e: Exception) { android.util.Log.e("crema-cat", "draw", e) }
         } else {
             val bq = kotlin.math.round(breath * 20f) / 20f
-            val key = "$pose|$bq|$size"
+            val key = "$pose|$bq|$size|$night" // a rim or a night mark changes with the ground
             // recorded with room round the box: it walks off it along the dock (up to `room` to the left), and a hat, a
             // raised tail or a leap reaches past it; a Picture would cut off what falls outside its bounds
             val m = size.width; val ml = m + room * k; val mt = 2 * m
@@ -369,7 +376,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
                 c.translate(ml, mt)
                 androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(c), size) {
                     scale(k, k, pivot = Offset.Zero) {
-                        try { drawCat(rig, lk, shadow, bq) } catch (e: Exception) { android.util.Log.e("crema-cat", "draw", e) }
+                        try { drawCat(rig, lk, shadow, bq, night) } catch (e: Exception) { android.util.Log.e("crema-cat", "draw", e) }
                     }
                 }
                 p.endRecording()
@@ -387,7 +394,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
                 val c = p.beginRecording((3 * m).toInt(), (2 * m).toInt())
                 c.translate(m, m)
                 androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(c), size) {
-                    scale(k, k, pivot = Offset.Zero) { try { drawCat(rig2.still(two), two, shadow, 0f) } catch (e: Exception) { android.util.Log.e("crema-cat", "second", e) } }
+                    scale(k, k, pivot = Offset.Zero) { try { drawCat(rig2.still(two), two, shadow, 0f, night) } catch (e: Exception) { android.util.Log.e("crema-cat", "second", e) } }
                 }
                 p.endRecording()
                 secondPic[0] = p
@@ -482,7 +489,7 @@ private fun kotlinx.coroutines.CoroutineScope.launchPlay(rig: CatRig, j: CatJs, 
 }
 
 // what the parts of one frame share: the look's colours, the body's lines in this pose, where the head hangs, the skin's alpha
-private class CatFrame(val r: CatRig, val lk: JSONObject, val c: CatGeometry.Trunk, val legs: List<CatGeometry.Joints>, val head: DoubleArray, val ga: Float) {
+private class CatFrame(val r: CatRig, val lk: JSONObject, val c: CatGeometry.Trunk, val legs: List<CatGeometry.Joints>, val head: DoubleArray, val ga: Float, dark: Boolean = false) {
     val fur = color(lk.optString("fur")) ?: Color.Gray
     val shade = color(lk.optString("shade")) ?: fur
     val inner = color(lk.optString("inner")) ?: fur
@@ -491,7 +498,7 @@ private class CatFrame(val r: CatRig, val lk: JSONObject, val c: CatGeometry.Tru
     // a pale creature's coat is edged a little darker round the trunk, the skull, the ears, the legs and the tail, so it reads on the
     // light ground as on the dark (not a house cat's: a white cat edged looks traced)
     // a look's rim: a light edge round its dark parts, so a dark coat holds on a dark ground
-    val rim = color(lk.optString("rim"))
+    val rim = color(rimOf(lk, dark)) // lighter on a dark ground if it has one there
     val edge = if (rim != null && lightness(fur) < 0.3f) rim else if (c.plan !== CatGeometry.Plan.CAT && lightness(fur) > 0.78f) darker(shade, 1.4f) else null
     val earC = color(lk.optJSONObject("ear")?.optString("c")) ?: fur
     val earEdge = if (rim != null && lightness(earC) < 0.3f) rim else edge?.takeIf { lightness(earC) > 0.78f } // a dark ear on a pale coat keeps its own edge
@@ -510,7 +517,9 @@ private class CatFrame(val r: CatRig, val lk: JSONObject, val c: CatGeometry.Tru
 // CafeCat.qml's drawing, part for part and in its order: the trunk and the tail by the pose, the legs by the walk too,
 // the skin's marks laid onto the body, the head on its neck with the face turned three-quarters (yaw)
 // idle: the breath's clock in radians, a varied fan's tails swaying at rest (CatMoves.js fanP)
-internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, breath: Float, idle: Double = 0.0) {
+// dark: the ground under it is dark (the app's night colours: isSystemInDarkTheme, or the ui mode where there is no composition)
+internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, breath: Float, dark: Boolean, idle: Double = 0.0) {
+    darkGround = dark
     val stand = r["stand"].toDouble(); val sit = r["sit"].toDouble()
     // what kind of animal it is drawn as (CatGeometry.Plan, from the look's plan): the house cat unless the look says
     val plan = CatGeometry.Plan.of(lk.optJSONObject("plan"))
@@ -523,7 +532,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
     val w = CatGeometry.Gait(phase, gait, gaitLen, r["stride"].toDouble(), r.gallop, r.strideDir, r.strideAmp.toDouble())
     val legs = (0..3).map { CatGeometry.legJ(c, it, w, r["feet"].toDouble(), (if (it != 0) r["fb"] else r["fa"]).toDouble()) }
     val h = CatGeometry.headAt(c)
-    val fr = CatFrame(r, lk, c, legs, doubleArrayOf(h[0] + r["hx"], h[1] + r["hy"] - 0.22 * breath), (lk.optJSONObject("fx")?.optDouble("alpha", 1.0) ?: 1.0).toFloat())
+    val fr = CatFrame(r, lk, c, legs, doubleArrayOf(h[0] + r["hx"], h[1] + r["hy"] - 0.22 * breath), (lk.optJSONObject("fx")?.optDouble("alpha", 1.0) ?: 1.0).toFloat(), dark)
     val ga = fr.ga
     // how far its face is turned from you toward where it goes: further on its feet, back toward you as it looks round;
     // a snout already turns a face, so a long one turns less on top (else its features crowd forward, one cheek left huge)
@@ -670,9 +679,12 @@ private fun DrawScope.drawTail(fr: CatFrame, line: List<DoubleArray>, t: JSONObj
     }
     fill(d.rings, color(t.optString("ring")), a)
     val tip = color(t.optString("tip")); val p = d.tipLine
+    val fade = t.optInt("fade", 0) != 0 // a comet's trail: the fur runs into the tip over all of it, faint lying down and none on the part in front
     if (tip != null && brush && p != null) { // comes in from the fur
-        drawPath(path(d.tip), Brush.linearGradient(0f to tint(coat, tip.copy(alpha = 0.4f)), 0.45f to tip, start = Offset(p[0][0].toFloat(), p[0][1].toFloat()), end = Offset(p[1][0].toFloat(), p[1][1].toFloat())), alpha = a)
-    } else if (!brush) fill(d.tip, tip, a)
+        val up = max(fr.r["stand"], fr.r["sit"])
+        drawPath(path(d.tip), Brush.linearGradient(*(if (fade) arrayOf(0f to coat, 1f to tint(coat, tip.copy(alpha = up))) else arrayOf(0f to tint(coat, tip.copy(alpha = 0.4f)), 0.45f to tip)),
+            start = Offset(p[0][0].toFloat(), p[0][1].toFloat()), end = Offset(p[1][0].toFloat(), p[1][1].toFloat())), alpha = a)
+    } else if (!brush && !(fade && front)) fill(d.tip, tip, a)
 }
 
 // the tail behind it: one, a fan of them, or a stub's pompom
@@ -807,6 +819,7 @@ private val skinLooks = object : LinkedHashMap<String, JSONObject>(64, 0.75f, tr
 @Composable
 fun SkinPreview(skinId: String, shiny: Boolean, shadow: Color, modifier: Modifier = Modifier, wearing: String = "") { // wearing: wardrobe.json:wearing
     val ctx = LocalContext.current
+    val night = androidx.compose.foundation.isSystemInDarkTheme() // its card in the app's night (espresso) colours
     val scope = rememberCoroutineScope()
     val kept = remember { ctx.getSharedPreferences("crema-cat", android.content.Context.MODE_PRIVATE) }
     val rig = remember { CatRig(scope).also { r -> kept.getString("rest", null)?.let { r.init(it) } } }
@@ -828,6 +841,6 @@ fun SkinPreview(skinId: String, shiny: Boolean, shadow: Color, modifier: Modifie
         if (posed < 0) return@Canvas // read, so the canvas follows it
         val k = size.width / 30f
         // lifted half a unit: the lying cat's paws reach a quarter unit under the 16-unit box, which a card would cut (CatBoxTest)
-        scale(k, k, pivot = Offset.Zero) { translate(0f, -0.5f) { try { drawCat(rig.still(lk), lk, shadow, 0f) } catch (e: Exception) { android.util.Log.e("crema-cat", "preview", e) } } }
+        scale(k, k, pivot = Offset.Zero) { translate(0f, -0.5f) { try { drawCat(rig.still(lk), lk, shadow, 0f, night) } catch (e: Exception) { android.util.Log.e("crema-cat", "preview", e) } } }
     }
 }

@@ -87,6 +87,7 @@ import kotlin.random.Random
 // it chases and pounces on, and the Treat sign drops its treat. The toys are in CatToys.kt; play here counts for the club.
 @Composable
 fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close: () -> Unit) {
+    val night = androidx.compose.foundation.isSystemInDarkTheme() // its room in the app's night (espresso) colours
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val owner = LocalLifecycleOwner.current
@@ -475,7 +476,7 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
             toys.forEach { if (it.depth < catD.value) toy(it) }
             look0?.let { lk ->
                 translate(catX, ground - 15.5f * k + catD.value) { scale(k, k, Offset.Zero) {
-                    try { drawCat(rig, lk, p["shadow"], 0f) } catch (e: Exception) { android.util.Log.e("crema-cat", "place", e) }
+                    try { drawCat(rig, lk, p["shadow"], 0f, night) } catch (e: Exception) { android.util.Log.e("crema-cat", "place", e) }
                     drawProp(props[rig.p1], rig["p1x"], rig["p1y"], rig["p1r"], rig["p1s"], rig["p1f"], rig["p1o"])
                     drawProp(props[rig.p2], rig["p2x"], rig["p2y"], rig["p2r"], rig["p2s"], rig["p2f"], rig["p2o"])
                 } }

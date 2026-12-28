@@ -19,6 +19,8 @@ Shape {
     readonly property real fluff: cat.plan.tail.fluff
     readonly property var d: M.tailD(line, cat.lk.tail.w, fluff, outline, cat.plan.tail)
     readonly property color tipC: cat.lk.tail.tip || "transparent"
+    readonly property bool fade: !!cat.lk.tail.fade // a comet's trail: the fur runs into the tip over all of it, faint lying down and none on the part in front
+    readonly property real up: Math.max(cat.stand, cat.sit)
     readonly property color coat: dim ? Qt.tint(cat.tint(cat.lk.tail.c), Qt.rgba(cat.shade.r, cat.shade.g, cat.shade.b, dim)) : cat.tint(cat.lk.tail.c)
 
     anchors.fill: parent
@@ -42,8 +44,8 @@ Shape {
     }
     ShapePath { // a dark tip's light rim (a look's rim), so it holds on a dark ground: the fur laid over it hides its inner half
         id: tipRim
-        readonly property bool on: !tl.front && !tl.fluff && !!tl.cat.lk.rim && !!tl.cat.lk.tail.tip && tl.tipC.hslLightness < 0.3
-        strokeColor: on ? tl.cat.lk.rim : "transparent"
+        readonly property bool on: !tl.front && !tl.fluff && !!tl.cat.rimC && !!tl.cat.lk.tail.tip && tl.tipC.hslLightness < 0.3
+        strokeColor: on ? tl.cat.rimC : "transparent"
         strokeWidth: on ? 0.6 : -1
         fillColor: "transparent"
         joinStyle: ShapePath.RoundJoin
@@ -88,7 +90,7 @@ Shape {
     }
     ShapePath {
         strokeWidth: -1
-        fillColor: tl.cat.lk.tail.tip && (!tl.fluff || tl.front) ? tl.cat.lk.tail.tip : "transparent"
+        fillColor: tl.cat.lk.tail.tip && (!tl.fluff || tl.front) && !(tl.fade && tl.front) ? tl.cat.lk.tail.tip : "transparent"
         fillRule: ShapePath.WindingFill
         PathSvg { path: tl.cat.lk.tail.tip && (!tl.fluff || tl.front) ? tl.d.tip : "M0 0" }
     }
@@ -98,8 +100,8 @@ Shape {
         fillGradient: LinearGradient {
             x1: tl.d.tipLine ? tl.d.tipLine[0][0] : 0; y1: tl.d.tipLine ? tl.d.tipLine[0][1] : 0
             x2: tl.d.tipLine ? tl.d.tipLine[1][0] : 1; y2: tl.d.tipLine ? tl.d.tipLine[1][1] : 0
-            GradientStop { position: 0; color: Qt.tint(tl.coat, Qt.rgba(tl.tipC.r, tl.tipC.g, tl.tipC.b, 0.4)) }
-            GradientStop { position: 0.45; color: tl.tipC }
+            GradientStop { position: 0; color: tl.fade ? tl.coat : Qt.tint(tl.coat, Qt.rgba(tl.tipC.r, tl.tipC.g, tl.tipC.b, 0.4)) }
+            GradientStop { position: tl.fade ? 1 : 0.45; color: tl.fade ? Qt.tint(tl.coat, Qt.rgba(tl.tipC.r, tl.tipC.g, tl.tipC.b, tl.up)) : tl.tipC }
         }
         PathSvg { path: tl.cat.lk.tail.tip && tl.fluff && !tl.front ? tl.d.tip : "M0 0" }
     }

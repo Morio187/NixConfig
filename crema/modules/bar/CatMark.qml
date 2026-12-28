@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import qs.theme
 import "CatMoves.js" as M
 
 // One mark of a cat skin (Skins.js), drawn in its parent's coordinates: { f: fill, s: stroke, w: stroke width, d: SVG path, o: opacity }
@@ -16,7 +17,7 @@ Shape {
 
     anchors.fill: parent
     preferredRendererType: Shape.CurveRenderer
-    opacity: (modelData.o ?? 1) * (limb && modelData.sit ? limb.cat.sit : 1) // sit: on a leg only sitting (a honey badger's mantle over its haunch)
+    opacity: (modelData.o ?? 1) * (modelData.night && !Theme.dark ? 0 : 1) * (limb && modelData.sit ? limb.cat.sit : 1) // night: only on a dark ground; sit: on a leg only sitting (a honey badger's mantle over its haunch)
 
     ShapePath {
         fillColor: modelData.f ? Qt.darker(modelData.f, dk) : "transparent"

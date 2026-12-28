@@ -56,8 +56,8 @@ abstract class CremaWidget : AppWidgetProvider() {
 class CatWidget : CremaWidget() {
     override fun views(ctx: Context, look: Look) = CremaWidgets.panel(ctx, look, R.layout.crema_widget_cat, CremaWidgets.home(ctx)).apply {
         val skin = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("skin", "house")!!
-        setIcon(R.id.crema_w_cat, "setImageIcon", Icon.createWithBitmap(CremaWidgets.cat(ctx, skin, look.latte)),
-            Icon.createWithBitmap(CremaWidgets.cat(ctx, skin, look.espresso)))
+        setIcon(R.id.crema_w_cat, "setImageIcon", Icon.createWithBitmap(CremaWidgets.cat(ctx, skin, look.latte, false)),
+            Icon.createWithBitmap(CremaWidgets.cat(ctx, skin, look.espresso, true)))
     }
 }
 
@@ -247,7 +247,7 @@ object CremaWidgets {
     }
 
     // the cat at rest, still, in its skin as home last drew it (CatView keeps both); the house cat before home ever has
-    internal fun cat(ctx: Context, skin: String, p: Palette): Bitmap {
+    internal fun cat(ctx: Context, skin: String, p: Palette, dark: Boolean): Bitmap { // dark: drawn for the espresso (night) widget
         val kept = ctx.getSharedPreferences("crema-cat", Context.MODE_PRIVATE)
         val rig = CatRig(kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)).apply { init(kept.getString("rest", null) ?: CatDefault.rest(ctx)) }
         val lk = kept.getString("look:$skin", null)?.let { JSONObject(it) } ?: CatDefault.look(ctx)
@@ -255,7 +255,7 @@ object CremaWidgets {
         val h = w * 16 / 30 // the cat's 30 × 16 units
         val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(b.asImageBitmap()), Size(w.toFloat(), h.toFloat())) {
-            scale(w / 30f, w / 30f, pivot = Offset.Zero) { runCatching { drawCat(rig.still(lk), lk, p["shadow"], 0f) }.onFailure { android.util.Log.e("crema-widgets", "cat", it) } }
+            scale(w / 30f, w / 30f, pivot = Offset.Zero) { runCatching { drawCat(rig.still(lk), lk, p["shadow"], 0f, dark) }.onFailure { android.util.Log.e("crema-widgets", "cat", it) } }
         }
         return b
     }

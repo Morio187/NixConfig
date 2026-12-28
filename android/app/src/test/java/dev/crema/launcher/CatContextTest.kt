@@ -31,4 +31,13 @@ class CatContextTest {
         assertEquals(false, flat(power(0.1f, false)))
         assertEquals(false, flat(null))
     }
+
+    // a look's rim and night marks follow the ground (CafeCat.qml rimC, CatMark.qml night): meowlien's lighter rim only on espresso
+    @Test fun rimAndNightMarksFollowTheGround() {
+        val lk = JSONObject("""{"rim":"#5a5a6a","rimDark":"#8c8ca4"}""")
+        assertEquals("#5a5a6a", rimOf(lk, false)); assertEquals("#8c8ca4", rimOf(lk, true))
+        assertEquals("#5a5a6a", rimOf(JSONObject("""{"rim":"#5a5a6a"}"""), true)); assertEquals("", rimOf(JSONObject("{}"), true))
+        val night = JSONObject("""{"night":1,"d":"M0 0"}"""); val plain = JSONObject("""{"d":"M0 0"}""")
+        assertEquals(false, markShows(night, false)); assertEquals(true, markShows(night, true)); assertEquals(true, markShows(plain, false))
+    }
 }

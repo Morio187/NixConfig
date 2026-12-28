@@ -61,7 +61,7 @@ class CatPoseTest {
                 for (row in 0..1) Row {
                     for (i in row * 3 until row * 3 + 3) Canvas(Modifier.size(150.dp, 100.dp)) {
                         val k = size.width / 40f
-                        translate(5 * k, size.height - 19 * k) { scale(k, k, pivot = Offset.Zero) { drawCat(rigs[i], poses[i].second.first, Color(0x55000000), 0f) } }
+                        translate(5 * k, size.height - 19 * k) { scale(k, k, pivot = Offset.Zero) { drawCat(rigs[i], poses[i].second.first, Color(0x55000000), 0f, false) } }
                     }
                 }
             }
@@ -134,7 +134,7 @@ class CatWalkFramesTest {
                     }
                     Canvas(Modifier.size(132.dp, 70.dp)) {
                         val k = size.width / 30f
-                        scale(k, k, pivot = Offset.Zero) { drawCat(r, lk, Color(0x55000000), 0f) } // as home draws a moving cat
+                        scale(k, k, pivot = Offset.Zero) { drawCat(r, lk, Color(0x55000000), 0f, false) } // as home draws a moving cat
                     }
                 }
             }

@@ -461,6 +461,7 @@ internal fun BoxScope.ShowCard(p: Palette, tier: Color, r: Dp, width: Dp, tag: S
 // the strip that rolls and stops at the skin drawn. Only the cards in view are there, and all share one rig at rest
 @Composable
 private fun Reel(p: Palette, one: JSONObject, r: Dp, at: () -> Float) {
+    val night = androidx.compose.foundation.isSystemInDarkTheme() // its cards in the app's night (espresso) colours
     val ctx = LocalContext.current; val scope = rememberCoroutineScope()
     val rig = remember { CatRig(scope).also { it.init(ctx.getSharedPreferences("crema-cat", Context.MODE_PRIVATE).getString("rest", null) ?: CatDefault.rest(ctx)) } }
     val cards = remember(one) { one.getJSONArray("reel").let { a: JSONArray -> List(a.length()) { a.getJSONObject(it) } } }
@@ -480,7 +481,7 @@ private fun Reel(p: Palette, one: JSONObject, r: Dp, at: () -> Float) {
                     .background(tier.copy(alpha = 0.12f).compositeOver(p.raised)).border(if (done && i == one.getInt("win")) 2.dp else 1.dp, if (done && i == one.getInt("win")) tier else p.inkFaint, RoundedCornerShape(r)), contentAlignment = Alignment.BottomCenter) {
                     Canvas(Modifier.offset(y = (-22).dp).size(63.dp, 33.6.dp)) {
                         val k = size.width / 30f
-                        scale(k, k, pivot = Offset.Zero) { try { drawCat(rig.still(lk), lk, p["shadow"], 0f) } catch (e: Exception) { android.util.Log.e("crema-tins", "reel", e) } }
+                        scale(k, k, pivot = Offset.Zero) { try { drawCat(rig.still(lk), lk, p["shadow"], 0f, night) } catch (e: Exception) { android.util.Log.e("crema-tins", "reel", e) } }
                     }
                     Box(Modifier.offset(y = (-6).dp).size(64.dp, 4.dp).clip(CircleShape).background(tier))
                     Drawn("seal-" + cards[i].getString("t"), Modifier.align(Alignment.TopStart).padding(5.dp).size(20.dp))

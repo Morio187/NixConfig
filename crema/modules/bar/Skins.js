@@ -1269,7 +1269,7 @@ const wild = (base, c, i, spark, move) => merge(merge(i === 1 ? recolour(base, d
 const farWing = (c, line) => batWing(c, line).map(m => Object.assign({}, m, { d: m.d.replace(/(-?\d*\.?\d+) (-?\d*\.?\d+)/g, (_, x, y) => r2(+x + 2.2 + (x - 17) * 0.05) + " " + r2(y - 1.6 - (x - 17) * 0.06)) }));
 const cometDragon = c => { const sh = darker(c, 0.34), ln = darker(c, 0.55), pl = mix(c, "#9ab4f4", 0.4);
     return { plan: "dragon", planOver: { head: WYRM.head, tail: { taper: 0.45, fluff: 0.85 } }, ear: "none", stripes: false, shade: sh, inner: pl, nose: ln, paw: sh, eye: "#1e1414", iris: "#5a7ae0",
-        back: farWing(darker(c, 0.42), ln).concat(batWing(mix(darker(c, 0.18), "#9ab4f4", 0.2), ln)), tail: { w: 3.2, c, tip: "#a8bef8" },
+        back: farWing(darker(c, 0.42), ln).concat(batWing(mix(darker(c, 0.18), "#9ab4f4", 0.2), ln)), tail: { w: 3.2, c, tip: "#a8bef8", fade: 1 },
         body: [WYRM_RIDGE(sh), coat({ f: pl, s: sh, w: 0.25, d: "M-0.6 3.2Q1.4 6.4 4 7.8Q9 8.8 14.6 8.4V10.8Q7 11.2 -0.6 10.8Z" }),
             coat({ s: ln, w: 0.22, d: "M-0.6 4.6L0.8 4.4M-0.6 6.2L1.8 5.9M-0.6 7.8L3 7.4" + [4.4, 6.2, 8, 9.8, 11.6, 13.4].map(u => `M${u} ${r2(8 + 0.03 * u)}V10.8`).join("") })],
         moves: ["breathes fire"] }; };
@@ -1414,17 +1414,17 @@ const screen = [
     ["Downton Tabby", "#c8a070", "#2a2420", "tabby+bowtie", "cup", "sips tea", "takes a bow"],
     ["Breaking Bread", "#c8b080", "#e8c030", "", "croissant", "pulls a shot", "vanishes in smoke"],
     ["Barks and Recreation", "#c89060", "#3a7a5a", "cap+scarf", "leaf", "waves its tail", "victory lap"],
-    ["The Walking Bread", "#8a9a7a", "#5a4a3a", "bandana", "croissant", "moonwalk", "rises from the ashes"],
+    ["The Walking Bread", "#8a9a7a", "#5a4a3a", "", "croissant", "moonwalk", "rises from the ashes"],
     ["Westwhirled", "#c89060", "#8a5a2a", "cowboy+bandana", "gear", "reboot", "glitches out"],
     ["The Bean", "#2a2a30", "#c0392b", "", "bean", "balances a bean", "juggles beans"],
-    ["Brooklyn Nine Lives", "#3a3a40", "#d8a030", "medal", "star", "high five", "victory lap"],
+    ["Brooklyn Nine Lives", "#3a3a40", "#d8a030", "", "star", "high five", "victory lap"],
     ["The Last Hairbender", "#e0a050", "#3a6ab8", "headband+ticked", "fluff", "spins on the spot", "leaf fall"],
     ["The Sopurranos", "#3a3a3a", "#e8e0d0", "chain+shades", "coin", "beckons", "crowns itself"],
     ["Gilmore Purrls", "#a87a5a", "#c0392b", "beanie+scarf", "mug", "sneaks a sip", "pulls a shot"],
     ["The Whisker Files", "#5a5a60", "#7ac060", "tie+glasses", "star", "scans", "opens a portal"],
     ["Furgo", "#f0f0f0", "#8a4a2a", "earmuffs+scarf", "snow", "snow flurry", "spins on the spot"],
-    ["True Defective", "#4a4440", "#6a5a4a", "tie+cap", "dust", "sulks", "fades through the bar"],
-    ["Mad Mew", "#c89870", "#2a2420", "tie+chain", "sparkle", "sips tea", "takes a bow"],
+    ["True Defective", "#4a4440", "#6a5a4a", "tie", "dust", "sulks", "fades through the bar"],
+    ["Mad Mew", "#c89870", "#2a2420", "tie", "sparkle", "sips tea", "takes a bow"],
     ["Twin Teaks", "#7a5a4a", "#c0392b", "cap", "mug", "sneaks a sip", "moonwalk"]
 ];
 const arcade = [
@@ -1831,7 +1831,7 @@ function look(id, shiny) {
         rim: s.rim ?? "", // a light edge round the dark parts (CafeCat edge), so a dark coat, ear or leg holds on a dark ground
         sleeves: s.sleeves ?? false, // the legs' colour runs up over the shoulder and thigh (a panda's), not only below the knee
         ear: { L: e.L, Li: e.Li, R: e.R ?? mx(e.L), Ri: e.Ri ?? mx(e.Li), x: e.x ?? "M0 0", c: s.earC ?? fur, inC: s.earIn ?? inner },
-        tail: { k: t.k ?? "cat", w: t.w ?? 2.6, c: t.c ?? (t.n > 1 ? fur : shade), tip: t.tip ?? "", ring: t.ring ?? "", top: t.top ?? "", edge: t.edge ?? "", n: t.n ?? 1 }, // a fan of tails is the coat's own colour
+        tail: Object.assign({ k: t.k ?? "cat", w: t.w ?? 2.6, c: t.c ?? (t.n > 1 ? fur : shade), tip: t.tip ?? "", ring: t.ring ?? "", top: t.top ?? "", edge: t.edge ?? "", n: t.n ?? 1 }, t.fade ? { fade: 1 } : {}), // a fan of tails is the coat's own colour
         plan,
         marks: {
             back: s.back ?? [],
@@ -1845,6 +1845,8 @@ function look(id, shiny) {
         moves: s.moves ?? [],
         bigMove: s.bigMove ?? "" // the cat's at level 100
     };
+    if (s.rimDark) // a lighter rim on a dark ground (CafeCat rimC), so a near-black coat holds on espresso as on latte
+        lk.rimDark = s.rimDark;
     if (s.still) // its own pose in still pictures, over CatMoves.js rest (CafeCat restPose, the phone's CatRig.still)
         lk.still = s.still;
     if (!shiny)
@@ -1852,7 +1854,7 @@ function look(id, shiny) {
     const turn = 140 + hash(s.id) % 80, k = c => shine(c, turn);
     const marks = m => m.map(o => Object.assign({}, o, o.f ? { f: k(o.f) } : {}, o.s ? { s: k(o.s) } : {}));
     return Object.assign(lk, {
-        shiny: true, rim: lk.rim && k(lk.rim), fur: k(fur), shade: k(shade), inner: k(inner), paw: k(lk.paw), sock: k(lk.sock), legs: lk.legs.map(k),
+        shiny: true, rim: lk.rim && k(lk.rim), rimDark: lk.rimDark && k(lk.rimDark), fur: k(fur), shade: k(shade), inner: k(inner), paw: k(lk.paw), sock: k(lk.sock), legs: lk.legs.map(k),
         ear: Object.assign(lk.ear, { c: k(lk.ear.c), inC: k(lk.ear.inC) }),
         tail: Object.assign(lk.tail, { c: k(lk.tail.c), tip: k(lk.tail.tip), ring: k(lk.tail.ring), top: k(lk.tail.top), edge: k(lk.tail.edge) }),
         marks: { back: marks(lk.marks.back), body: marks(lk.marks.body), leg: marks(lk.marks.leg), behind: marks(lk.marks.behind), head: marks(lk.marks.head), top: marks(lk.marks.top) },
@@ -2174,6 +2176,10 @@ Object.assign(gear, {
 // ---- IP pun skins drawn as their source (original drawings: no logos, no faces): a garment laid on the body (uv), a
 // head piece, the signature prop at the paw (top, the grip near 3.8 12), the source's palette and, for a creature, its
 // body plan. Applied over the pun's own row (its parts left empty) once the accessories' drawings above exist ----
+// a prop held in the front paw (top, paw: drawn round the grip 4.4 12.6), drawn 1.8 times the size so it reads at 1x;
+// its path in M L Q Z only, an oval as four Qs
+const oval = (cx, cy, rx, ry) => `M${r2(cx - rx)} ${cy}Q${r2(cx - rx)} ${r2(cy - ry)} ${cx} ${r2(cy - ry)}Q${r2(cx + rx)} ${r2(cy - ry)} ${r2(cx + rx)} ${cy}Q${r2(cx + rx)} ${r2(cy + ry)} ${cx} ${r2(cy + ry)}Q${r2(cx - rx)} ${r2(cy + ry)} ${r2(cx - rx)} ${cy}Z`;
+const held = m => Object.assign({ paw: true }, m, m.w ? { w: r2(m.w * 1.5) } : {}, { d: m.d.replace(/(-?\d*\.?\d+) (-?\d*\.?\d+)/g, (_, x, y) => r2(4.4 + (x - 4.4) * 1.8) + " " + r2(12.6 + (y - 12.6) * 1.8)) });
 const costumes = {
     // a pirate: a navy coat with gold trim and a red sash, a cutlass
     "pirate": () => merge(gear.tricorne(), merge(gear.eyepatch(), {
@@ -2402,15 +2408,48 @@ const costumes = {
             { f: "#f4f2ee", s: "#8a8a90", w: 0.2, d: "M5.2 12.8L1.2 10.4L1.8 8.8L5.8 11.4Z" }, { f: "#3a3a40", d: "M4 11.4L5.4 12.4L5 12.8L3.6 11.8Z" }, { f: "#2a8ae8", d: ell(1.2, 9.4, 0.8, 0.8) }, { f: "#c8ecff", d: ell(1.2, 9.4, 0.35, 0.35) }],
         fx: { glow: "#5ab0ff", spark: "portal" } }),
     // an alien cat of its own (no film creature's likeness): a long smooth skull swept back off its crown in place of ears,
-    // ribs across its back, a tail of tapering segments, a wet shine on its dark hide; green slit eyes, fangs; no drops
-    "meowlien": () => ({ fur: "#24242c", shade: "#16161c", inner: "#30303a", nose: "#16161c", paw: "#30303a", eye: "#0c0c10", iris: "#8ad860", ear: "none", stripes: false, rim: "#5a5a6a",
+    // ribs across its back, a tail of tapering segments, a wet shine on its dark hide; green slit eyes, fangs; no drops; on a dark ground its rim and the skull's edge lighter (rimDark, night)
+    "meowlien": () => ({ fur: "#24242c", shade: "#16161c", inner: "#30303a", nose: "#16161c", paw: "#30303a", eye: "#0c0c10", iris: "#8ad860", ear: "none", stripes: false, rim: "#5a5a6a", rimDark: "#8c8ca4",
         planOver: { head: { whiskers: 0 }, tail: { len: 1.25, taper: 0.8 } }, tail: { c: "#24242c", ring: "#3c3c48" },
         behind: [{ f: "#24242c", s: "#5a5a6a", w: 0.3, d: "M2.6 5Q3 1.6 7.4 0.8Q12 0 15.8 -1.6Q17.6 -2.2 17.4 -0.6Q16.8 2 13 4.8Q11.4 6.2 10.8 7.2Z" },
-            { s: "#c8d0e0", w: 0.35, o: 0.55, d: "M6.6 1.8Q10.6 0.6 15.6 -1.1" }],
+            { s: "#c8d0e0", w: 0.35, o: 0.55, d: "M6.6 1.8Q10.6 0.6 15.6 -1.1" },
+            { night: 1, s: "#8c8ca4", w: 0.35, d: "M2.6 5Q3 1.6 7.4 0.8Q12 0 15.8 -1.6Q17.6 -2.2 17.4 -0.6Q16.8 2 13 4.8" }],
         body: [coat({ f: "#34343e", s: "#14141a", w: 0.3, d: [2, 4.2, 6.4, 8.6, 10.8, 13, 15.2].map(u => `M${u} -0.2Q${r2(u + 1.4)} 0.4 ${r2(u + 1.6)} 3.6Q${r2(u + 0.8)} 3.8 ${r2(u + 0.2)} 3.2Z`).join("") }),
             coat({ s: "#c8d0e0", w: 0.25, o: 0.45, d: [2.4, 6.8, 11.2].map(u => `M${u} 0.4Q${r2(u + 0.8)} 0.6 ${r2(u + 1)} 1.6`).join("") + "M1 6Q6 7.6 12 7.2" })],
         head: [{ s: "#c8d0e0", w: 0.3, o: 0.5, d: "M3.6 3.8Q5.4 2.9 7.2 3" }],
         fx: { spark: "" } }),
+    // a white spacesuit with grey joints and a chest pack, under a clear round helmet
+    "a-space-mewdyssey": () => merge(gear.spacehelmet(), {
+        body: [{ f: "#ecebe6", uv: true, d: "M-0.5 -0.3Q10 -0.8 20.5 -0.3V10.6H-0.5Z" }, { s: "#b4b2ac", w: 0.35, uv: true, d: "M4 0.4V10.4M15 0.4V10.4M0 8.6H20" },
+            { f: "#c8c6c0", s: "#9a9892", w: 0.2, uv: true, d: "M0.6 2.4H4V6.2H0.6Z" }, { f: "#d84a3a", uv: true, d: "M1.2 3H2.2V3.8H1.2Z" }],
+        legs: ["#ecebe6", "#ecebe6"], sleeves: true, paw: "#b4b2ac" }),
+    // a grey suit and a fan of three playing cards held up in the paw
+    "ocean-s-elevenses": () => ({
+        body: [{ f: "#5a5e6a", uv: true, d: "M-0.5 -0.3Q10 -0.8 20.5 -0.3V10.6H-0.5Z" }, { s: "#44474f", w: 0.3, uv: true, d: "M0.6 0.6Q2.6 4 2.2 10.4M10 0.4V10.4" }],
+        top: [held({ f: "#f8f6f0", s: "#7a7a80", w: 0.15, d: "M0.89 9.94L2.39 9.14L3.51 11.26L2.01 12.06Z" }), held({ f: "#f8f6f0", s: "#7a7a80", w: 0.15, d: "M1.99 9.13L3.67 8.89L4.01 11.27L2.33 11.51Z" }),
+            held({ f: "#f8f6f0", s: "#7a7a80", w: 0.15, d: "M3.37 8.93L5.02 9.34L4.43 11.67L2.78 11.26Z" }), held({ f: "#c0392b", d: oval(4, 9.9, 0.32, 0.32) + oval(3.1, 9.8, 0.28, 0.28) })] }),
+    // a navy windbreaker, a gold detective's shield on a chain round its neck, a pair of handcuffs in the paw
+    "brooklyn-nine-lives": () => ({
+        body: [{ f: "#2a3450", uv: true, d: "M-0.5 -0.3Q10 -0.8 20.5 -0.3V10.6H-0.5Z" }, { s: "#1c2438", w: 0.3, uv: true, d: "M0.6 0.6Q2.4 4 2 10.4M-0.4 9.4H20" }],
+        top: [{ s: "#a8acb4", w: 0.3, d: "M3.8 10L5.8 11.6M9.2 10L7.2 11.6" }, { f: "#e0b840", s: "#8a6a20", w: 0.25, d: "M5.3 11.4L6.5 10.9L7.7 11.4L7.6 12.8Q7.3 13.7 6.5 14.1Q5.7 13.7 5.4 12.8Z" },
+            { f: "#8a6a20", d: oval(6.5, 12.2, 0.42, 0.42) },
+            held({ s: "#c8ccd4", w: 0.4, d: oval(2.2, 10.2, 0.85, 0.85) + oval(3.6, 11.6, 0.85, 0.85) }), held({ s: "#8a8e96", w: 0.35, d: "M2.8 10.8L3.1 11.1" })] }),
+    // a rumpled khaki suit, a thick dark ledger of case notes held in the paw
+    "true-defective": () => ({
+        body: [{ f: "#a89878", uv: true, d: "M-0.5 -0.3Q10 -0.8 20.5 -0.3V10.6H-0.5Z" }, { s: "#86785c", w: 0.3, uv: true, d: "M0.6 0.6Q2.6 4 2.2 10.4M9 0.6Q9.6 5 9.2 10.4M3 5.4Q6 6.2 8.4 5.2" }],
+        top: [held({ f: "#4a2e1e", s: "#24160c", w: 0.2, d: "M1.13 9.06L3.65 8.44L4.47 11.74L1.95 12.36Z" }), held({ f: "#e8dcc0", d: "M1.57 9.15L3.61 8.64L4.33 11.55L2.29 12.06Z" }), held({ f: "#4a2e1e", d: "M1.52 9.19L3.46 8.7L4.18 11.61L2.24 12.1Z" })] }),
+    // a slim charcoal suit with a white pocket square, a short glass of whisky on ice in the paw
+    "mad-mew": () => ({
+        body: [{ f: "#3a3c44", uv: true, d: "M-0.5 -0.3Q10 -0.8 20.5 -0.3V10.6H-0.5Z" }, { s: "#2a2c32", w: 0.3, uv: true, d: "M0.6 0.6Q2.6 4 2.2 10.4M10 0.4V10.4" }, { f: "#f4f2ec", uv: true, d: "M2.6 3.2L4.6 3L3.8 4.2Z" }],
+        top: [held({ f: "#c87a2a", d: "M1.9 10.9L4.5 10.9L4.3 12.4L2.1 12.4Z" }), held({ f: "#e8f0f4", d: "M2.5 10.6L3.6 10.6L3.6 11.6L2.5 11.6Z" }), held({ f: "#ffffff", o: 0.3, d: "M1.7 9.6L4.7 9.6L4.4 12.6L2 12.6Z" }), held({ s: "#4a5a64", w: 0.22, d: "M1.7 9.6L2 12.6L4.4 12.6L4.7 9.6" })] }),
+    // a sheriff's tan shirt with a star badge, a brown wide-brimmed hat
+    "the-walking-bread": () => merge(gear.cowboy("#7a5a3a"), {
+        body: [{ f: "#c8b088", uv: true, d: "M-0.5 -0.3Q10 -0.8 20.5 -0.3V10.6H-0.5Z" }, { s: "#a08a64", w: 0.3, uv: true, d: "M0.6 0.6Q2.4 4 2 10.4M3 2.6H6.4V5H3Z" }, { f: "#e0b840", s: "#8a6a20", w: 0.15, uv: true, d: "M4.7 2.15L5.02 2.96L5.89 3.01L5.22 3.57L5.43 4.41L4.7 3.95L3.97 4.41L4.18 3.57L3.51 3.01L4.38 2.96Z" }] }),
+    // a butler's black tailcoat over a white shirt front, a silver tray with a cup of tea held level in the paw
+    "downton-tabby": () => ({
+        body: [{ f: "#1c1a1e", uv: true, d: "M-0.5 -0.3Q10 -0.8 20.5 -0.3V10.6H-0.5Z" }, { f: "#f4f2ec", uv: true, d: "M-0.5 2.4Q1.8 2.8 3.2 5V10.6H-0.5Z" }, { s: "#3a383e", w: 0.3, uv: true, d: "M3.2 5Q3.6 8 3.2 10.4" }],
+        top: [held({ f: "#f4f2ec", s: "#a8a8b0", w: 0.15, d: "M1.6 10.2L3.6 10.2L3.4 11.6Q2.6 12 1.8 11.6Z" }), held({ s: "#f4f2ec", w: 0.3, d: "M3.6 10.5Q4.4 10.7 3.5 11.3" }),
+            held({ f: "#ccd0d8", s: "#7a7e86", w: 0.25, d: oval(2.8, 12, 2.8, 0.55) })] }),
     // a grey sneaking suit, a bandana whose long tails stream behind; the back half under a cardboard box
     "kettle-gear-solid": () => ({ fur: "#7a7060", stripes: false,
         body: [{ f: "#4a5058", uv: true, d: "M-0.5 -0.3Q10 -0.8 20.5 -0.3V10.6H-0.5Z" }, { s: "#30343a", w: 0.3, uv: true, d: "M0.6 5H10M4 0.4V10.4M8 0.4V10.4" },
