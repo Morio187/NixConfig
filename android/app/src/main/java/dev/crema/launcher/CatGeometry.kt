@@ -160,9 +160,9 @@ object CatGeometry {
                         val shoulder: DoubleArray? = null, val hip: DoubleArray? = null, val hoofed: Boolean = false, val crest: Double = 0.0, val elbow: DoubleArray? = null,
                         val tuck: Boolean = false, val wave: Double = 0.0, val fore: Double = 0.0, val legs: Int = 4, val shadow: DoubleArray? = null)
     private val catShape = Shape(lieT, lieB, upT, upB, sitT, sitB, emptyList())
-    // legs.fold's sit: lying, the chest a little up and the back level to the rump
-    private val foldShape = Shape(lieT, lieB, upT, upB, pts(8.0, 9.2, 11.6, 7.6, 15.0, 7.6, 18.8, 7.2, 22.8, 7.1, 26.4, 10.4),
-        pts(7.2, 12.4, 8.4, 15.1, 13.4, 15.9, 18.0, 15.95, 22.6, 15.95, 26.8, 14.2), emptyList())
+    // legs.fold's sit: lying, the chest a little up and set back under a neck rising forward, the back level to the rump
+    private val foldShape = Shape(lieT, lieB, upT, upB, pts(9.2, 9.4, 13.0, 7.4, 16.2, 7.4, 19.4, 7.2, 22.8, 7.1, 26.4, 10.4),
+        pts(8.6, 11.8, 9.0, 13.6, 12.2, 15.9, 18.0, 15.95, 22.6, 15.95, 26.8, 14.2), emptyList())
     fun folds(p: Plan) = shapes[p.shape] == null && p.fold > 0
     // body.upright's sit: the rump on the floor, the back steep up to high shoulders, the chest up over straight front legs (its
     // own heights: short legs lift nothing sitting); where its shoulder is sitting, and its front legs' elbow, wrist and paw (uprightFore)
@@ -308,7 +308,7 @@ object CatGeometry {
                 b[i] = pt(b[i][0], min(b[i][1] - d, floor - 0.05))
             }
         }
-        val shoulder = at(lie(pt(10.6, 11.4), pt(12.0, 12.0), pt(10.4, 12.6)), S?.shoulder ?: pt(11.2, 8.6), if (F) pt(10.8, 10.6) else if (V) uprightShoulder else pt(10.8, 10.4), sf, E * max(sf, Q) + R * Q)
+        val shoulder = at(lie(pt(10.6, 11.4), pt(12.0, 12.0), pt(10.4, 12.6)), S?.shoulder ?: pt(11.2, 8.6), if (F) pt(11.8, 10.8) else if (V) uprightShoulder else pt(10.8, 10.4), sf, E * max(sf, Q) + R * Q)
         val hip = at(lie(pt(22.3, 11.4), pt(21.6, 11.6), pt(22.6, 12.6)), S?.hip ?: pt(22.6, 8.4), if (F) pt(22.3, 11.4) else pt(19.2, 12.6), sh, arch + E * sh + (if (plan.foot == "hare") 0.0 else K * 0.75) * sh * (1 - sit)) // a rabbit's hip stays low in its round haunch
         var held = 0.0
         if (E < 0) { // a low, deep body (an otter's) is held up whole off its feet, its belly never down through the floor
@@ -472,7 +472,7 @@ object CatGeometry {
             else if (hind) mutableListOf(A, at(pt(18.2, 13.0), pt(14.2, 12.9), 0.0), at(pt(21.6, 14.9), pt(18.0, 15.1), 0.0), at(pt(16.6, 15.25), pt(13.3, 15.25), 0.0))
             else if (S?.tuck == true) mutableListOf(A, at(pt(14.2, 14.5), pt(13.4, 13.6), 0.0), at(pt(13.0, 15.0), pt(12.8, 14.8), 0.0), at(pt(14.6, 15.25), pt(13.6, 15.25), 0.0))
             else if (hoofed) mutableListOf(A, at(pt(12.0, 14.4), pt(12.0, 14.2), 0.0), at(pt(9.2, 15.1), pt(9.0, 15.0), 0.0), at(pt(12.0, 15.3), pt(11.8, 15.3), 0.0)) // lying and sitting, folded under the chest: the knee forward, the hoof back
-            else if (fold) mutableListOf(A, at(pt(11.8, 14.3), pt(12.0, 14.2), 0.0), at(pt(8 + feet * 0.7, 14.9), pt(9.0, 15.0), 0.0), at(pt(5.4 + feet, 15.25), pt(11.8, 15.3), 0.0)) // bedded down, as a hoofed build's
+            else if (fold) mutableListOf(A, at(pt(11.8, 14.3), pt(10.6, 13.4), 0.0), at(pt(8 + feet * 0.7, 14.9), pt(6.8, 14.9), 0.0), at(pt(5.4 + feet, 15.25), pt(9.8, 15.3), 0.0)) // bedded down, the knee folded out in front of the chest, the hoof back under it
             else mutableListOf(A, at(pt(11.8, 14.3), pt(11.5, 12.4), 0.65), at(pt(8 + feet * 0.7, 14.9), pt(10.0, 14.0), 0.25), at(pt(5.4 + feet, 15.25), pt(9.6, 15.25), 0.0))
         if (c.side != 0.0) { // flopped: front legs out forward, hind ones back, along the floor
             val out = if (hind) pts(0.0, 0.0, 25.6, 13.6, 27.8, 14.6, 29.4, 15.25) else pts(0.0, 0.0, 8.8, 14.2, 5.8, 14.9, 3.6, 15.25)
@@ -1031,7 +1031,7 @@ object CatGeometry {
         "bird" to Skull("M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9C11.8 5 12.2 6.6 12 8.2C11.8 9.8 10.8 11.4 9.2 12C7.8 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z", "M9.2 12C7.8 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9C11.3 4.4 11.6 4.9 11.8 5.5", listOf(pt(11.2, 5.2), pt(8.2, 12.3)), bare = true),
         // a badger's (a honey badger's), in profile: a long low wedge, the crown flat from the nape, the brow sloping down to a long snout
         "mustelid" to Skull("M12 5.2C11.6 4.2 10.6 3.7 9.2 3.6C7.6 3.5 6.2 3.8 5.2 4.4C4.2 5 3.2 6 2.4 7.1C1.8 7.9 1.5 8.5 1.6 9C1.7 9.6 2.3 9.9 3 10.1C4.4 10.6 6 11 7.6 11.1C9 11.2 10.3 10.9 11.1 10.2C11.9 9.4 12.3 8.2 12.3 7C12.3 6.3 12.2 5.7 12 5.2Z",
-            "M7.6 11.1C6 11 4.4 10.6 3 10.1C2.3 9.9 1.7 9.6 1.6 9C1.5 8.5 1.8 7.9 2.4 7.1C3.2 6 4.2 5 5.2 4.4C6.2 3.8 7.6 3.5 9.2 3.6", listOf(pt(11.6, 4.4), pt(10.2, 10.6)), pt(0.6, 0.9)),
+            "M7.6 11.1C6 11 4.4 10.6 3 10.1C2.3 9.9 1.7 9.6 1.6 9C1.5 8.5 1.8 7.9 2.4 7.1C3.2 6 4.2 5 5.2 4.4C6.2 3.8 7.6 3.5 9.2 3.6", listOf(pt(11.6, 4.4), pt(10.2, 10.6)), pt(0.6, 1.5)),
         // a koi's: no head piece of its own, the body runs on round its blunt snout (its neck: the top and the foot of the snout), its face on the front of the body
         "koi" to Skull("M0 0", "M0 0", listOf(pt(3.0, 5.8), pt(2.6, 10.4)), bare = true),
         // a wyrm's, in profile: a dragon's flat skull, its brow low over the eye, two long thin horns swept straight back, a deep snout over

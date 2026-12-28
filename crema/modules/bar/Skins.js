@@ -70,8 +70,9 @@ const HAT = "M1 4.6H12L9.4 3.4L8.4 0Q7.8 -2 5.6 -2.3Q7 -1 6.6 0.6L4 3.4Z"; // th
 const coat = o => Object.assign({ uv: true, under: true }, o);
 // a rectangle, its corners rounded r
 const rrect = (x0, y0, x1, y1, r) => `M${x0 + r} ${y0}H${x1 - r}Q${x1} ${y0} ${x1} ${y0 + r}V${y1 - r}Q${x1} ${y1} ${x1 - r} ${y1}H${x0 + r}Q${x0} ${y1} ${x0} ${y1 - r}V${y0 + r}Q${x0} ${y0} ${x0 + r} ${y0}Z`;
-// a lucky cat's still pose (a maneki-neko): sat up, its near front paw raised to beckon
-const BECKON = { sit: 1, eyes: "open", hy: -0.8, tailUp: 0.9, tail: -8, paw: 175, pawX: 6, pawY: -2, reach: 6.5, pawO: 1 };
+// a lucky cat's still pose (a maneki-neko figurine): sat up facing you, eyes shut in a smile, its near front paw raised
+// up by its ear, palm out, to beckon
+const BECKON = { sit: 1, eyes: "happy", hy: -1, tailUp: 0.9, tail: -8, paw: 185, pawX: 8.5, pawY: -5, reach: 5, pawO: 1, pads: 1, look: 1 };
 const r2 = x => Math.round(x * 100) / 100;
 // a stripe down the flank from the back line, tapering: x where it starts, l how far down, w half its width, k how far its end leans back
 const stripe = (x, l, w, k) => `M${r2(x - w)} 0Q${r2(x - w * 0.6 + k * 0.5)} ${r2(l * 0.55)} ${r2(x + k)} ${r2(l)}Q${r2(x + w * 0.6 + k * 0.5)} ${r2(l * 0.5)} ${r2(x + w)} 0Z`;
@@ -410,8 +411,8 @@ const plans = {
     ferret: { size: 0.78, body: { depth: 0.74, back: 1.8 }, legs: { len: 0.55, thick: 0.85, paw: 0.8 }, head: { k: 0.72, muzzle: 0.45, nose: "button", whiskers: 0.9, eyeK: 0.8, eye: "round" },
         tail: { len: 1, carry: "low", taper: 0.4 } },
     // a fawn: long thin legs on small dark hooves, the head held high on a long neck, a long muzzle, big dark eyes and ears;
-    // sitting, it beds down on its folded legs, its head up (legs.fold)
-    fawn: { size: 0.84, body: { depth: 0.88 }, legs: { len: 1.38, thick: 0.58, paw: 0.55, fold: 1 }, head: { k: 0.74, muzzle: 0.7, nose: "dog", whiskers: 0, eyeK: 1.1, eye: "round", drop: -0.8 }, ear: { scale: 1.1 } },
+    // sitting, it beds down on its folded legs, a knee out in front of its chest, its head held up high on its neck (legs.fold, head.low)
+    fawn: { size: 0.84, body: { depth: 0.88 }, legs: { len: 1.38, thick: 0.58, paw: 0.55, fold: 1 }, head: { k: 0.74, muzzle: 0.7, nose: "dog", whiskers: 0, eyeK: 1.1, eye: "round", drop: -0.8, low: -1.5 }, ear: { scale: 1.1 } },
     // a seal: no neck, flippers for feet, a dog's head with big dark eyes and no ears to speak of, lying low
     seal: { size: 0.95, body: { shape: "torpedo", rear: 4.6 }, legs: { len: 0.3, thick: 1.1, paw: 1.3, foot: "flipper" }, head: { k: 0.8, muzzle: 0.35, nose: "dog", whiskers: 0.6, eyeK: 1.15, eye: "round", drop: 1.8, skull: "seal" }, ear: { scale: 0 },
         tail: { len: 0.6, carry: "low", taper: 1, flipper: 1.3 } },
@@ -678,12 +679,12 @@ const bones = { stripes: false, nose: "#141216", eye: "#141216", iris: "#141216"
     head: [{ f: BONE, d: "M2 6.4C2 3.6 4.2 2.9 6.4 2.9C8.8 2.9 10.9 3.9 10.9 6.6C10.9 8.2 10.1 9 9 9.5L8.4 11.6H3.6L3.2 9.6C2.4 9 2 7.8 2 6.4Z" },
         { f: "#141216", d: ell(4.3, 6.6, 1.4, 1.35) + ell(8.1, 6.6, 1.4, 1.35) + "M5 8.3L4.3 9.5H5.7Z" },
         { s: "#141216", w: 0.28, d: "M3.8 10.5H8.2M4.7 10V11.2M5.7 10V11.2M6.7 10V11.2M7.6 10V11.2" }] };
-const wraps = (c, l) => { const B = darker(c, 0.1), strip = (x, w, k, n, y0, y1) => Array.from({ length: n }, (_, i) => { const a = x + i * w; return `M${r2(a)} ${y0}H${r2(a + w * 0.55)}L${r2(a + w * 0.55 + k)} ${y1}H${r2(a + k)}Z`; }).join("");
-    return { stripes: false, fur: c, shade: darker(c, 0.16), paw: darker(c, 0.08), tail: { ring: l },
-        body: [{ f: B, uv: true, d: strip(-3, 2.6, 3, 9, -0.3, 10.6) }, { s: l, w: 0.3, uv: true, d: "M-1.6 -0.3L2.4 10.6M3.6 -0.3L7.6 10.6M8.8 -0.3L12.8 10.6M14 -0.3L18 10.6" },
+const wraps = (c, l) => { const B = darker(c, 0.1), E = darker(c, 0.45), strip = (x, w, k, n, y0, y1) => Array.from({ length: n }, (_, i) => { const a = x + i * w; return `M${r2(a)} ${y0}H${r2(a + w * 0.55)}L${r2(a + w * 0.55 + k)} ${y1}H${r2(a + k)}Z`; }).join("");
+    return { stripes: false, fur: c, shade: darker(c, 0.16), paw: darker(c, 0.08), tail: { ring: l }, // each strip edged a shade darker (E), so the wraps read on a pale ground
+        body: [{ f: B, s: E, w: 0.3, uv: true, d: strip(-3, 2.6, 3, 9, -0.3, 10.6) }, { s: l, w: 0.3, uv: true, d: "M-1.6 -0.3L2.4 10.6M3.6 -0.3L7.6 10.6M8.8 -0.3L12.8 10.6M14 -0.3L18 10.6" },
             { f: c, s: l, w: 0.3, uv: true, d: "M9.4 -0.3H11L8.6 10.6H7Z" }],
-        leg: [{ up: true, f: B, d: strip(0, 2.6, 1.2, 4, -5, 5) }, { f: B, d: strip(0, 2.4, 1, 4, -5, 5) }, { s: l, w: 0.3, d: "M1.4 -5L2.4 5M4 -5L5 5M6.6 -5L7.6 5" }],
-        head: [{ f: B, d: "M1.6 3.8L11.6 3L11.6 4.4L1.4 5.2ZM1.4 8.2L11.6 7.4V8.8L1.6 9.6ZM2.4 10.4L10.6 9.8L10 11L3.2 11.6Z" },
+        leg: [{ up: true, f: B, s: E, w: 0.3, d: strip(0, 2.6, 1.2, 4, -5, 5) }, { f: B, s: E, w: 0.3, d: strip(0, 2.4, 1, 4, -5, 5) }, { s: l, w: 0.3, d: "M1.4 -5L2.4 5M4 -5L5 5M6.6 -5L7.6 5" }],
+        head: [{ f: B, s: E, w: 0.3, d: "M1.6 3.8L11.6 3L11.6 4.4L1.4 5.2ZM1.4 8.2L11.6 7.4V8.8L1.6 9.6ZM2.4 10.4L10.6 9.8L10 11L3.2 11.6Z" },
             { s: l, w: 0.3, d: "M1.6 4.5L11.6 3.7M1.4 8.9L11.6 8.1M2.6 11L10.4 10.4" }, { f: darker(c, 0.24), d: "M2.8 5.4L9.8 4.9L9.9 8L2.8 8.4Z" }] }; };
 const FEATHER = "M16 7.4C14.6 4.6 15.6 2 18.4 1C18.4 2 19.2 2.6 20.2 2.4C20 3.4 20.8 4 21.8 3.8C21.4 5 22.4 5.8 23.4 5.8C21.6 7 19.6 7.8 17.4 8Z";
 // a wyrm's build: a long low serpent's body on four short legs (CatMoves.js shapes serpent), a dragon's head in profile
@@ -830,7 +831,11 @@ Object.assign(gear, {
             { s: darker(c, 0.25), w: 0.3, uv: true, d: "M12.2 0V10.2M12.7 0V10.2" }, { s: W, w: 0.4, uv: true, d: "M0.4 5L1.8 4L3.2 5L4.6 4L6 5L7.4 4L8.8 5L10.2 4L11.6 5" }],
         top: [{ f: c, d: "M2 10.8Q6.5 13.8 11 10.8Q11.5 11.8 11.1 12.7Q6.5 15.6 1.9 12.7Q1.5 11.8 2 10.8Z" }, { s: darker(c, 0.25), w: 0.3, d: "M2.6 12Q6.5 14.4 10.4 12" }] }),
     hearthead: c => ({ top: [{ s: "#2a2420", w: 0.4, d: "M2 4.6C2 1 11 1 11 4.6M4.4 2.2L3.6 -0.4M8.6 2.2L9.4 -0.4" }, { f: c, d: hp(3.6, -0.6, 0.5) + hp(9.4, -0.6, 0.5) }] }),
-    cupidwings: c => ({ back: birdWing(c, darker(c, 0.16), darker(c, 0.3), darker(c, 0.5)) }),
+    // a cupid's: one small wing raised from the shoulder and swept up and back, four long primaries fanned out from under
+    // rounded coverts, each feather its own leaf edged dark, so the rows read and the wing holds on a pale coat and ground
+    cupidwings: c => ({ back: [{ f: darker(c, 0.1), s: darker(c, 0.5), w: 0.25, d: [[17.4, 5.6, 22.6, 0.9, 2], [17.6, 6.2, 22.9, 2.9, 2], [17.6, 6.7, 21.9, 4.9, 1.8], [17.4, 7.1, 20.3, 6.5, 1.6]].map(a => leaf(...a)).join("") },
+        { f: c, s: darker(c, 0.5), w: 0.3, d: "M15 7.6C14.6 4.8 16.2 2 19.6 0.8C20.8 0.4 21.4 1.2 20.6 2Q19.8 3.4 18.8 4.4Q18.4 5.2 18.6 5.8Q17.8 6.6 17.6 7.6Z" },
+        { s: darker(c, 0.5), w: 0.22, d: "M15.4 5.6Q16 4.9 16.6 5.4Q17 4.4 17.8 4.6Q18 3.4 18.9 3.4" }] }),
     // cupid: the wings and a small gold bow at the paw, a heart-tipped arrow on its string
     cupid: c => merge(gear.cupidwings(c), { top: [{ s: "#d8a830", w: 0.55, d: "M4.4 12.8Q0.4 11.2 1.4 6.6" }, { s: "#8a6a3a", w: 0.15, d: "M1.4 6.6L4.4 12.8" },
         { s: "#8a6a3a", w: 0.25, d: "M3.6 9.4L-1.4 9.8" }, { f: "#d64560", d: "M-1.4 9.8L-0.6 9.1Q-0.2 8.7 0.1 9.2Q0.5 9.7 0 10.1Z" }] }),
@@ -840,7 +845,11 @@ Object.assign(gear, {
     bigbow: c => ({ top: [{ f: c, d: "M6.4 11.8L3.4 10.2V13.4ZM6.4 11.8L9.4 10.2V13.4Z" }, { f: darker(c, 0.3), d: ell(6.4, 11.8, 0.8, 0.8) }] }),
     bunnyears: c => ({ top: [{ f: W, d: "M3.6 3.8C2.6 1 2.8 -2.2 4 -2.3C5.2 -2.4 5.6 0.6 5.2 3.4ZM7.6 3.4C7.6 0.4 8.6 -2.4 9.8 -2.2C10.8 -2 10.4 1 9.2 3.8Z" },
         { f: c, d: "M3.9 3C3.4 1 3.5 -1.4 4.1 -1.5C4.7 -1.5 4.9 0.8 4.8 2.8ZM8.1 2.8C8.2 0.8 8.7 -1.5 9.3 -1.4C9.8 -1.3 9.6 1 9 3Z" }, { s: "#2a2420", w: 0.35, d: "M2.6 4.4Q6.5 2 10.4 4.4" }] }),
-    eggshell: c => ({ top: [{ f: "#fbf6ea", s: "#d8ccb8", w: 0.25, d: "M2 4.4L2.6 1.6Q6.5 -1.6 10.4 1.6L11 4.4L9.6 3.4L8.2 4.6L6.6 3.4L5 4.6L3.4 3.4Z" }, { f: c, d: ell(6.5, 1.4, 0.6, 0.5) + ell(9, 2.4, 0.4, 0.35) }] }),
+    // the top half of the egg it hatched from, worn as a cap: a tall dome edged dark, its broken rim a row of sharp teeth
+    // with the shell's shaded inside showing between them, a shade down its far side, speckles (c)
+    eggshell: c => ({ top: [{ f: "#fbf6ea", s: "#9a8c74", w: 0.35, d: "M1.8 4.8L2.2 2.4Q3.4 -1.8 6.5 -2Q9.6 -1.8 10.8 2.4L11.2 4.8L10 3.4L9 5L7.8 3.4L6.5 5L5.2 3.4L4 5L3 3.4Z" },
+        { f: "#e0d4bc", d: "M8.4 -1.4Q10.6 -0.2 10.8 2.4L11.2 4.8L10 3.4L9.7 3.9Q10 0.8 8.4 -1.4Z" }, { f: "#c8b898", d: "M3 3.4L4 5L5.2 3.4L6.5 5L7.8 3.4L9 5L10 3.4L10.3 3.9Q6.5 2.8 2.7 3.9Z" },
+        { f: c, d: ell(5.6, 0.4, 0.6, 0.5) + ell(8.4, 1.4, 0.45, 0.4) + ell(4.2, 2.2, 0.35, 0.3) }] }),
     bonnet: c => ({ top: [{ f: c, d: "M1 6.6C0.6 1.6 4 0.8 7 1C10.4 1.2 12.6 3 12.2 6.2Q11 3.8 6.6 3.6Q2.4 3.6 1 6.6Z" }, { s: W, w: 0.5, d: "M1.4 6.6Q3.6 9.6 5 11.2" }, { f: "#f4b0c4", d: ell(10.6, 2.6, 0.7, 0.7) }] }),
     confetti: c => ({ body: [{ f: c, d: ell(12, 8, 0.4, 0.3) + ell(19, 10, 0.4, 0.3) + ell(25, 13, 0.4, 0.3) }, { f: "#4b84b6", d: ell(15, 7, 0.4, 0.3) + ell(22, 9, 0.4, 0.3) + ell(14, 13, 0.35, 0.3) },
         { f: "#f2c14e", d: ell(17, 12, 0.4, 0.3) + ell(13, 10.6, 0.35, 0.3) + ell(23.6, 11.4, 0.4, 0.3) }] }),
@@ -1906,8 +1915,12 @@ const secrets = [
     ["Storm cloud", "grumpy", 1, "Leave it alone long enough.", { fur: "#6a7280", shade: "#4a5260", inner: "#9aa2b0",
         head: [{ s: "#2a3038", w: 0.6, d: "M3 4.4L5.4 5.2M10 4.4L7.6 5.2" }], top: [{ f: "#c8ccd4", d: ell(5, -0.4, 1.4, 1) + ell(7, -0.8, 1.6, 1.2) + ell(8.8, -0.2, 1.2, 0.9) }], fx: { spark: "bubble" } }],
     ["Monk", "deskHours", 100, "A hundred hours at the counter.", merge({ fur: "#d8b890", shade: "#b89068" }, merge(gear.scarf("#d8802a"), { fx: { glow: "#ffe0a0" } }))],
-    ["Lucky", "pity", 1, "Twenty tins and nothing to show.", merge({ fur: "#f6efe4", inner: "#f8c8c0", stripes: false, head: [{ f: "#e8a040", d: ell(4.2, 3.6, 1.2, 1) }],
-        body: [{ f: "#2a2420", d: ell(20, 9, 2, 1.6) }] }, merge(gear.bell("#c0392b"), { fx: { spark: "sparkle" }, still: BECKON }))],
+    // a glazed figurine sat up tall: a short bobtail (a plan of its own, so its white coat gets a fired edge), a red bib under a
+    // collar, a big gold bell on it, a gloss on its crown and flank
+    ["Lucky", "pity", 1, "Twenty tins and nothing to show.", { fur: "#f6efe4", inner: "#f8c8c0", stripes: false, planOver: { body: { rear: 2 }, tail: { len: 0.5 } }, head: [{ f: "#e8a040", d: ell(4.2, 3.6, 1.2, 1) }, { f: "#ffffff", o: 0.9, d: "M7.6 3.4Q9.6 3.5 10.4 5.2Q9.2 4.3 7.6 4.1Z" }],
+        body: [{ f: "#2a2420", d: ell(20, 9, 2, 1.6) }, { f: "#ffffff", o: 0.8, under: false, uv: true, d: "M6 1.6Q10 0.9 14 1.8Q10 1.9 6 2.4Z" }],
+        top: [{ f: "#c0392b", s: "#8a2418", w: 0.25, d: "M2.2 10.6Q6.4 12.4 10.6 10.6Q10.2 13.6 6.4 14.2Q2.6 13.6 2.2 10.6Z" }, { f: "#e8b830", s: "#a07818", w: 0.3, d: ell(6.4, 13, 1.25, 1.25) },
+            { s: "#a07818", w: 0.25, d: "M5.3 13.2H7.5M6.4 13.2V14.2" }, { f: "#fff4c0", d: ell(6, 12.5, 0.35, 0.3) }], fx: { spark: "sparkle" }, still: BECKON }],
     ["Dawn", "early", 1, "Before the first customer.", { fur: "#f0b890", shade: "#d88a70", inner: "#f8d8c8", fx: { glow: "#ffd0a0", spark: "petal" } }],
     ["Owl", "night", 1, "A tin while the city sleeps.", { fur: "#8a6a4a", shade: "#5a4430", inner: "#c8a880",
         head: [{ s: "#e8d8b0", w: 0.5, d: ell(4.3, 6.6, 1.6, 1.5) + ell(8.1, 6.6, 1.6, 1.5) }], fx: { spark: "star" } }],

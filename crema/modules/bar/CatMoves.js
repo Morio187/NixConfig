@@ -1065,8 +1065,8 @@ const humpAt = [0.35, 1, 0.75, 0.25, 0, 0], backAt = [0, 0.15, 0.45, 0.8, 1, 0.8
 // where its legs hang from standing, if not the cat's (a tall build's higher, so its legs reach the floor straight); hoofed: standing, the wrist and hock over the hoof, and lying and
 // sitting, the front legs folded under the chest; elbow: where its elbow is sitting, in against its side; legs: how many legs it stands on (legShows), if not four. CatGeometry.kt's shapes mirror these
 const catShape = { lieT, lieB, upT, upB, sitT, sitB };
-// legs.fold's sit: lying, the chest a little up and the back level to the rump
-const foldShape = { lieT, lieB, upT, upB, sitT: [[8, 9.2], [11.6, 7.6], [15, 7.6], [18.8, 7.2], [22.8, 7.1], [26.4, 10.4]], sitB: [[7.2, 12.4], [8.4, 15.1], [13.4, 15.9], [18, 15.95], [22.6, 15.95], [26.8, 14.2]] };
+// legs.fold's sit: lying, the chest a little up and set back under a neck rising forward, the back level to the rump
+const foldShape = { lieT, lieB, upT, upB, sitT: [[9.2, 9.4], [13, 7.4], [16.2, 7.4], [19.4, 7.2], [22.8, 7.1], [26.4, 10.4]], sitB: [[8.6, 11.8], [9, 13.6], [12.2, 15.9], [18, 15.95], [22.6, 15.95], [26.8, 14.2]] };
 const shapes = {
     // a capybara: a deep barrel, the back level and the belly straight, no waist; its short legs show below it (shins)
     barrel: { lieT: [[8, 9.6], [11.4, 8.3], [15.2, 7.8], [19.2, 7.6], [23, 7.8], [26.2, 10.6]], lieB: [[7.6, 14.8], [10, 15.9], [14.4, 15.95], [18.6, 15.95], [22.6, 15.95], [25.4, 15.4]],
@@ -1181,7 +1181,7 @@ const skulls = {
     // a badger's (a honey badger's), in profile: a long low wedge, the crown flat from the nape, the brow sloping straight
     // down to a long snout (snoutD draws it out), a shallow jaw; its one small ear on the back of the crown (Skins.js ears mustelid)
     mustelid: { d: "M12 5.2C11.6 4.2 10.6 3.7 9.2 3.6C7.6 3.5 6.2 3.8 5.2 4.4C4.2 5 3.2 6 2.4 7.1C1.8 7.9 1.5 8.5 1.6 9C1.7 9.6 2.3 9.9 3 10.1C4.4 10.6 6 11 7.6 11.1C9 11.2 10.3 10.9 11.1 10.2C11.9 9.4 12.3 8.2 12.3 7C12.3 6.3 12.2 5.7 12 5.2Z",
-        rim: "M7.6 11.1C6 11 4.4 10.6 3 10.1C2.3 9.9 1.7 9.6 1.6 9C1.5 8.5 1.8 7.9 2.4 7.1C3.2 6 4.2 5 5.2 4.4C6.2 3.8 7.6 3.5 9.2 3.6", neck: [[11.6, 4.4], [10.2, 10.6]], hat: [0.6, 0.9] },
+        rim: "M7.6 11.1C6 11 4.4 10.6 3 10.1C2.3 9.9 1.7 9.6 1.6 9C1.5 8.5 1.8 7.9 2.4 7.1C3.2 6 4.2 5 5.2 4.4C6.2 3.8 7.6 3.5 9.2 3.6", neck: [[11.6, 4.4], [10.2, 10.6]], hat: [0.6, 1.5] },
     // a koi's: no head piece of its own, the body runs on round its blunt snout (its neck: the top and the foot of
     // the snout, which the trunk's outline closes round), its face drawn on the front of the body
     koi: { d: "M0 0", rim: "M0 0", neck: [[3, 5.8], [2.6, 10.4]], bare: true },
@@ -1238,7 +1238,7 @@ function trunk(stand, sit, bow, arch, crouch, sx, sy, ring, side, P, phase, gait
         }
     }
     const c = { t, b, sf, sh, sit, floor, ring, side,
-        shoulder: at(lie([10.6, 11.4], [12, 12], [10.4, 12.6]), S && S.shoulder || [11.2, 8.6], F ? [10.8, 10.6] : V ? uprightShape.shoulder : [10.8, 10.4], sf, E * Math.max(sf, Q) + R * Q), hip: at(lie([22.3, 11.4], [21.6, 11.6], [22.6, 12.6]), S && S.hip || [22.6, 8.4], F ? [22.3, 11.4] : [19.2, 12.6], sh, arch + E * sh + (P.legs.foot === "hare" ? 0 : K * 0.75) * sh * (1 - sit)) }; // a rabbit's hip stays low in its round haunch
+        shoulder: at(lie([10.6, 11.4], [12, 12], [10.4, 12.6]), S && S.shoulder || [11.2, 8.6], F ? [11.8, 10.8] : V ? uprightShape.shoulder : [10.8, 10.4], sf, E * Math.max(sf, Q) + R * Q), hip: at(lie([22.3, 11.4], [21.6, 11.6], [22.6, 12.6]), S && S.hip || [22.6, 8.4], F ? [22.3, 11.4] : [19.2, 12.6], sh, arch + E * sh + (P.legs.foot === "hare" ? 0 : K * 0.75) * sh * (1 - sit)) }; // a rabbit's hip stays low in its round haunch
     if (E < 0) { // a low, deep body (an otter's) is held up whole off its feet, its belly never down through the floor
         let up = 0;
         for (let i = 1; i < 5; i++)
@@ -1386,7 +1386,7 @@ function legJ(c, i, w, feet, lift) {
             : [A, at([18.2, 13], [14.2, 12.9], 0), at([21.6, 14.9], [18, 15.1], 0), at([16.6, 15.25], [13.3, 15.25], 0)]
         : S && S.tuck ? [A, at([14.2, 14.5], [13.4, 13.6], 0), at([13, 15], [12.8, 14.8], 0), at([14.6, 15.25], [13.6, 15.25], 0)]
         : hoofed ? [A, at([12, 14.4], [12, 14.2], 0), at([9.2, 15.1], [9, 15], 0), at([12, 15.3], [11.8, 15.3], 0)] // lying and sitting, folded under the chest: the knee forward, the hoof back
-        : fold ? [A, at([11.8, 14.3], [12, 14.2], 0), at([8 + feet * 0.7, 14.9], [9, 15], 0), at([5.4 + feet, 15.25], [11.8, 15.3], 0)] // bedded down, as a hoofed build's
+        : fold ? [A, at([11.8, 14.3], [10.6, 13.4], 0), at([8 + feet * 0.7, 14.9], [6.8, 14.9], 0), at([5.4 + feet, 15.25], [9.8, 15.3], 0)] // bedded down, the knee folded out in front of the chest, the hoof back under it
         : [A, at([11.8, 14.3], [11.5, 12.4], 0.65), at([8 + feet * 0.7, 14.9], [10, 14], 0.25), at([5.4 + feet, 15.25], [9.6, 15.25], 0)];
     if (c.side) { // flopped: front legs out forward, hind ones back, along the floor
         const out = hind ? [A, [25.6, 13.6], [27.8, 14.6], [29.4, 15.25]] : [A, [8.8, 14.2], [5.8, 14.9], [3.6, 15.25]];
