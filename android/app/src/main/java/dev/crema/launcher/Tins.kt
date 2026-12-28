@@ -349,7 +349,9 @@ internal fun Step(sign: String, says: String, look: Look, p: Palette, on: Boolea
 internal fun Press(text: String, look: Look, p: Palette, modifier: Modifier = Modifier, fill: Boolean = true, on: Boolean = true, lines: Int = 1, tap: () -> Unit) =
     Box(modifier.alpha(if (on) 1f else 0.4f).heightIn(min = 48.dp).clip(CircleShape).then(if (fill) Modifier.background(p.accent) else Modifier.border(1.dp, p.inkFaint, CircleShape))
         .clickable(enabled = on, role = Role.Button, onClick = tap).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-        Text(text, color = if (fill) p.accentInk else p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 14.sp, maxLines = lines, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+        // a button's word is never split: no hyphen inside a button, German's included (its row wraps instead)
+        Text(text, color = if (fill) p.accentInk else p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 14.sp, maxLines = lines, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+            style = androidx.compose.material3.LocalTextStyle.current.copy(hyphens = androidx.compose.ui.text.style.Hyphens.None))
     }
 
 // ---- what a tin gave, over the club ----

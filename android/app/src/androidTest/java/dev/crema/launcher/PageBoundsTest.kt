@@ -137,6 +137,9 @@ class PageBoundsTest {
         // no text squeezed into breaking inside a word ("nebeneinande / r", a tin's name beside a count of billions), and none
         // cut short, by "…" or clipped ("×4.000.000.00"), but a name the user or an app gave (marked Supplied)
         val squeezed = mutableListOf<String>()
+        // a button's text never breaks inside a word, not even at a German hyphen
+        val button = SemanticsMatcher.expectValue(SemanticsProperties.Role, androidx.compose.ui.semantics.Role.Button)
+        val onButtons = rule.onAllNodes(hasAnyAncestor(hasTestTag(tag)) and (button or hasAnyAncestor(button)), true).fetchSemanticsNodes().map { it.id }.toSet()
         for (n in rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult) and hasAnyAncestor(hasTestTag(tag)), true).fetchSemanticsNodes()) {
             if (n.boundsInWindow.width <= 0f || n.boundsInWindow.height <= 0f) continue
             if (n.config.getOrElseNullable(Supplied) { null } == true) continue
@@ -154,7 +157,7 @@ class PageBoundsTest {
                     squeezed += "cut short: \"$text\" (lines ${t.lineCount}, widest ${wide} in ${t.size.width}, more lines than allowed ${t.multiParagraph.didExceedMaxLines})"
                 // a line may end between words ("100 / hineinlegen"); one that ends inside a word is squeezed, unless German's
                 // hyphenation broke it at a syllable (a hyphen drawn, nothing in the text), which leaves 3 letters or more a side
-                val hyphenated = t.layoutInput.style.hyphens == androidx.compose.ui.text.style.Hyphens.Auto
+                val hyphenated = t.layoutInput.style.hyphens == androidx.compose.ui.text.style.Hyphens.Auto && n.id !in onButtons
                 for (l in 0 until t.lineCount - 1) {
                     val start = t.getLineStart(l); val end = t.getLineEnd(l)
                     if (end <= start || end >= text.length || !text[end - 1].isLetterOrDigit() || !text[end].isLetterOrDigit()) continue
@@ -249,6 +252,11 @@ class PageBoundsTest {
         menu("Widgets"); page("widgets")
         // the club and each of its tabs (a tab still waiting for the laptop's sync shows a line, not a list)
         menu("Café club"); see("club")
+        // the profile's three totals: cards of one height, their numbers on one line, whatever size each shrank to
+        if (there("total-Beans")) {
+            val totals = listOf("Beans", "Tins", "Opened").map { node("total-$it").fetchSemanticsNode().boundsInWindow }
+            if (totals.map { it.top }.distinct().size > 1 || totals.map { it.height }.distinct().size > 1) problems += "club: the totals stand at different heights: $totals"
+        }
         listOf("collection", "achievements", "tins", "gear", "quests", "sets", "post", "back-room", "themes").forEachIndexed { i, name ->
             node("club-tab-${i + 1}").performScrollTo().performClick(); rule.waitForIdle(); see("club", name = "club-$name")
         }
@@ -257,7 +265,11 @@ class PageBoundsTest {
         if (there("club-profile") && runCatching { node("club-profile").performScrollToNode(hasTestTag("serve-counter")) }.isSuccess) {
             node("serve-counter").performClick(); rule.waitUntil(15000) { there("ticket") }; see("counter", name = "counter", list = false) // no page list: only its ticket scrolls, inside its card
             for (i in 0..4) { node("step-$i").assertIsDisplayed().performClick(); rule.waitUntil(5000) { there("station-$i") }; // the steps stay in sight under the longest ticket
-                 see("counter", name = "counter-station-$i", list = false) }
+                 see("counter", name = "counter-station-$i", list = false)
+                // the cup is the game: under the longest ticket and the tallest station it keeps a readable size
+                val cup = rule.onAllNodes(hasTestTag("cup-room") or hasTestTag("cup"), true).fetchSemanticsNodes().maxOf { it.size.height } / dp // the room, or the drawing filling it
+                if (cup < 160f) problems += "counter, station $i: the cup is ${cup.toInt()} dp tall, under 160"
+            }
             close()
         }
         close()
@@ -270,6 +282,9 @@ class PageBoundsTest {
         menu("More", "To-dos"); dialog("spike-list")
         // Clean up, from the control centre's storage jar (the centre itself is a card in its own window)
         menu("More", "Control centre"); rule.waitUntil(5000) { there("centre") }; rule.waitForIdle(); Thread.sleep(300); shot("pages-$seen-centre"); card("centre")
+        // its volume sliders start at one line, whatever their labels' lengths
+        val starts = listOf("media", "ring", "alarm").filter { there("volume-$it") }.map { node("volume-$it").fetchSemanticsNode().positionOnScreen.x }
+        if (starts.distinct().size > 1) problems += "centre: the volume sliders start at $starts"
         rule.waitUntil(5000) { there("gauge-storage") }; node("gauge-storage").performClick(); page("clean-up")
         assertTrue("pages that don't fit (${problems.size}):\n" + problems.joinToString("\n"), problems.isEmpty())
     }

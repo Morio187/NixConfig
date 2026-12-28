@@ -866,4 +866,16 @@
     <string name="w_tin_n_sub_streak">Für Tage in Folge am Laptop</string>
     <string name="w_tin_n_sub_on">Jetzt da · eine am Tag, solange es läuft</string>
     <string name="w_tin_n_sub_week">Kommt nur in ihrer Feiertagswoche</string>
+    <string name="w_tier_n_common">Gewöhnlich</string>
+    <string name="w_tier_n_uncommon">Ungewöhnlich</string>
+    <string name="w_tier_n_rare">Selten</string>
+    <string name="w_tier_n_epic">Episch</string>
+    <string name="w_tier_n_legendary">Legendär</string>
+    <string name="w_tier_n_mythic">Mythisch</string>
+    <string name="w_tier_n_insanity">Wahnsinn</string>
+    <string name="w_slot_n_head">Kopf</string>
+    <string name="w_slot_n_face">Gesicht</string>
+    <string name="w_slot_n_neck">Hals</string>
+    <string name="w_slot_n_back">Rücken</string>
+    <string name="w_slot_n_paw">Pfote</string>
 </resources>

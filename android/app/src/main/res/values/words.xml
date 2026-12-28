@@ -867,4 +867,16 @@
     <string name="w_tin_n_sub_streak">From days in a row at the laptop</string>
     <string name="w_tin_n_sub_on">On now · one a day while it lasts</string>
     <string name="w_tin_n_sub_week">Only comes in its holiday week</string>
+    <string name="w_tier_n_common">Common</string>
+    <string name="w_tier_n_uncommon">Uncommon</string>
+    <string name="w_tier_n_rare">Rare</string>
+    <string name="w_tier_n_epic">Epic</string>
+    <string name="w_tier_n_legendary">Legendary</string>
+    <string name="w_tier_n_mythic">Mythic</string>
+    <string name="w_tier_n_insanity">Insanity</string>
+    <string name="w_slot_n_head">Head</string>
+    <string name="w_slot_n_face">Face</string>
+    <string name="w_slot_n_neck">Neck</string>
+    <string name="w_slot_n_back">Back</string>
+    <string name="w_slot_n_paw">Paw</string>
 </resources>

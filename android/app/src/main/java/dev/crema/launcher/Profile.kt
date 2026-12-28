@@ -1,6 +1,8 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package dev.crema.launcher
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Column
@@ -87,10 +89,11 @@ internal fun BeanJar(look: Look, p: Palette, v: ClubView, c: TinCounter, card: M
         Note(Words.of("Each day the beans that sat in it since yesterday grow 1%, up to 30. Take them out whenever you like."), look, p)
         Spacer(Modifier.height(6.dp))
         val on = c.stock != null
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Press(Words.of("Put in 100"), look, p, Modifier.weight(1f).testTag("jar-100"), fill = false, on = on && beans >= 100, lines = 2) { order("jarPut", 100) }
-            Press(Words.of("Put in all"), look, p, Modifier.weight(1f).testTag("jar-all"), fill = false, on = on && beans > 0, lines = 2) { order("jarPut", beans) }
-            Press(Words.of("Take out"), look, p, Modifier.weight(1f).testTag("jar-take"), on = on && jar > 0, lines = 2) { order("jarTake", 1) }
+        // three across while their words fit on one line each, else on to a second row: no word split inside a button
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Press(Words.of("Put in 100"), look, p, Modifier.weight(1f).testTag("jar-100"), fill = false, on = on && beans >= 100) { order("jarPut", 100) }
+            Press(Words.of("Put in all"), look, p, Modifier.weight(1f).testTag("jar-all"), fill = false, on = on && beans > 0) { order("jarPut", beans) }
+            Press(Words.of("Take out"), look, p, Modifier.weight(1f).testTag("jar-take"), on = on && jar > 0) { order("jarTake", 1) }
         }
         if (c.failed) Text(Words.of("That didn't go through, and nothing was changed. Try again in a moment."), color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
     }

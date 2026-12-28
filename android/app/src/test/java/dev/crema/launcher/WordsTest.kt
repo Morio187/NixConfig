@@ -17,7 +17,8 @@ class WordsTest {
         val en = words("values"); val de = words("values-de")
         assertEquals(en.keys, de.keys)
         assertTrue("the words are there", en.size > 80)
-        for ((k, v) in en) assertTrue("$k: \"$v\" is no text Words.of knows", Words.known(v))
+        // the gear's slots go by their id (Gear.kt's slotWords): "Back" there is not the way back
+        for ((k, v) in en) assertTrue("$k: \"$v\" is no text Words.of knows", k.startsWith("w_slot_n_") || Words.known(v))
         // the German says the same numbers and names: every %1$d, %2$s of the English, no more
         val args = Regex("""%\d\$[sd]""")
         for ((k, v) in en) {
@@ -37,7 +38,7 @@ class WordsTest {
         fun kotlin(s: String) = s.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$")
         // texts that never stand whole as one literal: the counter's names come from Counter.js at run time
         // (theCountersNamesHaveGermanTwins checks them against it), the tins' from Skins.js and cat-bridge.js (theTinsHaveGermanTwins)
-        val built = en.keys.filter { it.startsWith("w_counter_n_") || it.startsWith("w_tin_n_") }.toSet()
+        val built = en.keys.filter { it.startsWith("w_counter_n_") || it.startsWith("w_tin_n_") || it.startsWith("w_tier_n_") || it.startsWith("w_slot_n_") }.toSet()
         val stale = en.filter { (k, v) ->
             k !in built && "R.string.$k" !in code && "@string/$k" !in res && "\"${kotlin(v)}\"" !in code && "\"$v\"" !in code
         }
@@ -60,7 +61,7 @@ class WordsTest {
         assertTrue("the counter's names without a German twin: $missing", missing.isEmpty())
     }
 
-    // the tins' names and lines: Skins.js names them (a holiday's tin after its holiday), cat-bridge.js words their
+    // the tins' names and lines, and the club's tier and slot filters: Skins.js names them (a holiday's tin after its holiday), cat-bridge.js words their
     // lines; they come synced in English and show in German through their twins here
     @Test fun theTinsHaveGermanTwins() {
         val en = words("values").values.toSet()
@@ -73,7 +74,11 @@ class WordsTest {
             .let { Regex("\"([^\"]+)\"").findAll(it).map { m -> m.groupValues[1] }.filter { s -> ' ' in s }.toList() }
         assertEquals("the café tin, the streak tin and eight holidays'", 10, fixed.size + holidays.size)
         assertEquals("four lines", 4, lines.size)
-        val missing = (fixed + holidays + lines).filter { it !in en }
+        // and the club's filters: the skins' tiers and the gear's slots (their stored ids stay)
+        val filters = listOf("tiers", "slots").flatMap { n -> Regex("""const $n = \[(.*?)\];""", RegexOption.DOT_MATCHES_ALL).find(skins)!!.groupValues[1]
+            .let { t -> Regex("name: \"([^\"]+)\"").findAll(t).map { it.groupValues[1] }.toList() } }
+        assertEquals("seven tiers and five slots", 12, filters.size)
+        val missing = (fixed + holidays + lines + filters).filter { it !in en }
         assertTrue("the tins' words without a German twin: $missing", missing.isEmpty())
     }
 

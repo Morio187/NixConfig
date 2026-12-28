@@ -68,7 +68,7 @@ internal fun GearTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
     fun order(fn: String, kind: String) { if (c.free(kind)) { Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); c.order(fn, kind, 1, done) } }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            (slots.map { it.getString("id") to it.getString("name") } + ("mine" to Words.of("Mine · %1\$d").format(g.getInt("have")))).forEach { (id, name) ->
+            (slots.map { it.getString("id") to (slotWords[it.getString("id")]?.let { r -> androidx.compose.ui.res.stringResource(r) } ?: it.getString("name")) } + ("mine" to Words.of("Mine · %1\$d").format(g.getInt("have")))).forEach { (id, name) ->
                 val on = only == id
                 Text(name, color = if (on) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 1,
                     modifier = Modifier.clip(CircleShape).background(if (on) p.accent else p.raised).selectable(on, role = Role.Tab) { only = id }.padding(horizontal = 12.dp, vertical = 7.dp).testTag("slot-$id"))
@@ -113,3 +113,7 @@ internal fun GearTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
         }
     }
 }
+
+// the gear's slots on screen, by their id: "Back" is a slot here, not the way back (Words' "Back")
+private val slotWords = mapOf("head" to R.string.w_slot_n_head, "face" to R.string.w_slot_n_face, "neck" to R.string.w_slot_n_neck,
+    "back" to R.string.w_slot_n_back, "paw" to R.string.w_slot_n_paw)

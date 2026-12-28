@@ -339,11 +339,17 @@ private fun Volume(look: Look, p: Palette) {
     val ctx = LocalContext.current
     val audio = remember { ctx.getSystemService(AudioManager::class.java) }
     var turn by remember { mutableIntStateOf(0) }
-    for ((name, stream) in listOf("Media" to AudioManager.STREAM_MUSIC, "Ring" to AudioManager.STREAM_RING, "Alarm" to AudioManager.STREAM_ALARM)) {
+    val streams = listOf("Media" to AudioManager.STREAM_MUSIC, "Ring" to AudioManager.STREAM_RING, "Alarm" to AudioManager.STREAM_ALARM)
+    // the three sliders start at one line: the labels take the widest one's width (German, a large font widen it, unbroken)
+    val measure = androidx.compose.ui.text.rememberTextMeasurer()
+    val labelStyle = androidx.compose.ui.text.TextStyle(fontFamily = look.world.ui, fontSize = 14.sp)
+    val names = streams.map { Words.of(it.first) }
+    val label = with(androidx.compose.ui.platform.LocalDensity.current) { names.maxOf { measure.measure(it, labelStyle).size.width }.toDp() }.coerceAtLeast(64.dp) + 8.dp
+    for ((name, stream) in streams) {
         val max = audio.getStreamMaxVolume(stream).coerceAtLeast(1)
         val v = remember(turn) { audio.getStreamVolume(stream) }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(Words.of(name), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.widthIn(min = 64.dp).padding(end = 8.dp)) // a long word (German, a large font) widens it, unbroken
+            Text(Words.of(name), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.width(label).padding(end = 8.dp))
             Slider(v.toFloat(), { n -> runCatching { audio.setStreamVolume(stream, Math.round(n), 0) }; turn++ }, valueRange = 0f..max.toFloat(), steps = (max - 1).coerceAtLeast(0),
                 modifier = Modifier.weight(1f).testTag("volume-${name.lowercase()}"), colors = SliderDefaults.colors(thumbColor = p.accent, activeTrackColor = p.accent, inactiveTrackColor = p.sunken))
         }

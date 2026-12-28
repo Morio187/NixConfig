@@ -26,6 +26,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.layout.Layout
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -105,6 +110,21 @@ private data class Milk(val milk: String = "", val amount: Double = 0.0, val tem
 private fun list(a: JSONArray?) = List(a?.length() ?: 0) { a!!.getString(it) }
 private val STEPS = listOf("Cup", "Grind", "Pull", "Milk", "Extras")
 
+// the counter's page, top to bottom: the cup takes the height the rest leaves, never under `min` (the cup is the game;
+// 176: the cup itself 160 inside its room's 8 dp above and below);
+// with a long ticket, a tall station or a large font the page is taller than the screen and scrolls
+@Composable
+private fun CupColumn(min: Dp, modifier: Modifier, content: @Composable () -> Unit) = BoxWithConstraints(modifier) {
+    val room = constraints.maxHeight
+    Layout(content, Modifier.verticalScroll(rememberScrollState())) { parts, c ->
+        val free = c.copy(minHeight = 0, maxHeight = Constraints.Infinity)
+        val rest = parts.map { if (it.layoutId == "cup") null else it.measure(free) }
+        val cup = max(min.roundToPx(), room - rest.sumOf { it?.height ?: 0 })
+        val all = parts.mapIndexed { i, m -> rest[i] ?: m.measure(free.copy(minHeight = cup, maxHeight = cup)) }
+        layout(c.maxWidth, all.sumOf { it.height }) { var y = 0; for (p in all) { p.placeRelative(0, y); y += p.height } }
+    }
+}
+
 @Composable
 fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
     val ctx = LocalContext.current; val scope = rememberCoroutineScope(); val feel = LocalHapticFeedback.current
@@ -144,14 +164,14 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
 
     val view = v
     Box(Modifier.fillMaxSize().background(p.surface).testTag("counter")) {
-        Column(Modifier.fillMaxSize().pageInsets().navigationBarsPadding().padding(horizontal = 16.dp)) {
+        CupColumn(176.dp, Modifier.fillMaxSize().pageInsets().navigationBarsPadding().padding(horizontal = 16.dp)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp).padding(top = 12.dp), verticalAlignment = Alignment.Bottom) {
                 Text(Words.of("The counter"), color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.weight(1f))
                 if (view != null) Text(Words.of("Level %1\$d · %2\$s served").format(view.getInt("level"), grouped(view.getLong("served"))), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
             }
             if (view == null) {
                 Text(if (gone) Words.of("The counter opens here once the laptop's café has synced.") else "", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp))
-                return@Column
+                return@CupColumn
             }
             Text(Words.of("The café earns by itself on the laptop; here you serve by hand."), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp,
                 modifier = Modifier.padding(horizontal = 4.dp).padding(bottom = 8.dp))
@@ -196,7 +216,7 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
                 cup.shots.size >= o.getInt("shots"), cup.fill >= o.getDouble("fill") - 0.02 && (o.getString("liquid").isEmpty() || cup.liquid == o.getString("liquid")) && cup.ice == o.getBoolean("iced"),
                 cup.syrup == o.getString("syrupId") && cup.topping == o.getString("toppingId") && cup.tea == o.optString("tea") && cup.pastry == o.getString("pastryId")) } ?: List(5) { false }
             // the cup as it stands, as big as the room left allows
-            Box(Modifier.fillMaxWidth().weight(1f).padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.layoutId("cup").fillMaxWidth().padding(vertical = 8.dp).testTag("cup-room"), contentAlignment = Alignment.Center) {
                 // no cup yet: the one the order wants, faded, where it will stand
                 val ghost = cup.ware.isEmpty() && order != null
                 CupDrawing(if (ghost) Cup(ware = order!!.getString("ware"), size = order.getString("size")) else cup, order?.takeIf { it.getString("liquid").isNotEmpty() }?.getDouble("fill"), p,

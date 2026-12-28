@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -208,8 +209,9 @@ private fun Profile(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, s
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 for ((label, n) in listOf("Beans" to o.getLong("beans"), "Tins" to o.getLong("tins"), "Opened" to o.getLong("opened")))
                     Column(Modifier.weight(1f).clip(RoundedCornerShape(r)).background(p.raised).padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        // a long total shrinks to its box; the fixed line height keeps the three boxes level
-                        BasicText(grouped(n), Modifier.padding(horizontal = 8.dp).testTag("total-$label"), TextStyle(p.ink, fontFamily = look.world.display, lineHeight = 26.sp), maxLines = 1, softWrap = false,
+                        // a long total shrinks to its box; its baseline is set from the box's top and bottom, so the three boxes
+                        // stand the same height with their numbers on one line, whatever size each shrank to (10 below: under the deepest descent of a 20 sp number)
+                        BasicText(grouped(n), Modifier.padding(horizontal = 8.dp).testTag("total-$label").paddingFromBaseline(top = 24.sp, bottom = 10.sp), TextStyle(p.ink, fontFamily = look.world.display), maxLines = 1, softWrap = false,
                             autoSize = TextAutoSize.StepBased(minFontSize = 5.sp, maxFontSize = 20.sp)) // 5: seventeen digits fit a third at font 2.0
                         Text(Words.of(label), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
                     }
@@ -258,7 +260,7 @@ private fun Collection(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp
                 Row(Modifier.clip(CircleShape).background(if (on) p.accent else p.raised).clickable { only = id }.padding(horizontal = 12.dp, vertical = 7.dp).testTag("tier-${id ?: "all"}"),
                     verticalAlignment = Alignment.CenterVertically) {
                     if (t?.has("c") == true) { Box(Modifier.size(8.dp).clip(CircleShape).background(hex(t.getString("c")))); Spacer(Modifier.width(6.dp)) }
-                    Text(t?.getString("name") ?: Words.of("All"), color = if (on) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 13.sp)
+                    Text(Words.of(t?.getString("name") ?: "All"), color = if (on) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 13.sp)
                 }
             }
         }
@@ -290,7 +292,7 @@ private fun Collection(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp
                         maxLines = 2, minLines = if (LocalDensity.current.fontScale >= 1.5f) 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (t != null) Box(Modifier.size(6.dp).clip(CircleShape).background(hex(t.getString("c"))))
-                        Text(if (find) (if (id in wish) " " + Words.of("Wished") else " ${t?.getString("name") ?: ""}") else (if (worn) " " + Words.of("Wearing") else " ×${s.getInt("n")}") + (if (s.getInt("shiny") > 0) " ✦" else ""), color = if (worn || id in wish) p.accent else p.inkSoft, fontFamily = look.world.ui, fontSize = 11.sp, maxLines = 1)
+                        Text(if (find) (if (id in wish) " " + Words.of("Wished") else " ${t?.getString("name")?.let { Words.of(it) } ?: ""}") else (if (worn) " " + Words.of("Wearing") else " ×${s.getInt("n")}") + (if (s.getInt("shiny") > 0) " ✦" else ""), color = if (worn || id in wish) p.accent else p.inkSoft, fontFamily = look.world.ui, fontSize = 11.sp, maxLines = 1)
                     }
                 }
             }
