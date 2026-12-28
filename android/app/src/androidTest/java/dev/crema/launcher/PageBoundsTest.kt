@@ -269,6 +269,10 @@ class PageBoundsTest {
                 // the cup is the game: under the longest ticket and the tallest station it keeps a readable size
                 val cup = rule.onAllNodes(hasTestTag("cup-room") or hasTestTag("cup"), true).fetchSemanticsNodes().maxOf { it.size.height } / dp // the room, or the drawing filling it
                 if (cup < 160f) problems += "counter, station $i: the cup is ${cup.toInt()} dp tall, under 160"
+                // the five step names at one size, the one the longest needs
+                val sizes = (0..4).map { k -> rule.onAllNodes(hasAnyAncestor(hasTestTag("step-$k")) or hasTestTag("step-$k"), true).fetchSemanticsNodes()
+                    .firstNotNullOfOrNull { n -> n.config.getOrElseNullable(SemanticsActions.GetTextLayoutResult) { null }?.action?.let { a -> mutableListOf<androidx.compose.ui.text.TextLayoutResult>().also { a(it) }.firstOrNull()?.layoutInput?.style?.fontSize } } }
+                if (sizes.distinct().size > 1) problems += "counter: the step names at different sizes $sizes"
             }
             close()
         }

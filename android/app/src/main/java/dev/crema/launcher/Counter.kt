@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.layout.layoutId
@@ -70,8 +71,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -224,17 +223,23 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
             }
             // the step row: a station each, the order's marked, the done ticked; any can be opened
             val stepSaid = listOf(Words.of("done"), Words.of("this order needs it"), Words.of("not needed")) // TalkBack's state of a step
+            // five to a row, one size for all five: at a large font each name shrinks to what the longest needs to fit its fifth
+            val measure = androidx.compose.ui.text.rememberTextMeasurer()
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val tab = (maxWidth - 8.dp - 16.dp) / 5 - 4.dp // the row's padding and gaps; a little room inside each
+            val base = TextStyle(fontFamily = look.world.ui, fontSize = 13.sp)
+            val fit = with(LocalDensity.current) { STEPS.minOf { s -> tab.toPx() / measure.measure("✓ " + Words.of(s), base).size.width } }.coerceAtMost(1f)
+            val size = (13f * fit * 2).toInt() / 2f // down to a half sp: never wider than its fifth
             Row(Modifier.fillMaxWidth().clip(CircleShape).background(p.sunken).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 STEPS.forEachIndexed { i, s ->
                     val mark = if (done[i] && need[i]) "✓ " else if (need[i]) "• " else ""
                     Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(CircleShape).background(if (station == i) p.accent else Color.Transparent)
                         .alpha(if (need[i] || station == i) 1f else 0.55f).clickable(role = Role.Tab) { station = i }.testTag("step-$i")
                         .semantics { selected = station == i; stateDescription = if (done[i] && need[i]) stepSaid[0] else if (need[i]) stepSaid[1] else stepSaid[2] }, contentAlignment = Alignment.Center) {
-                        // five to a row: at a large font a step's name shrinks to its fifth rather than lose its end
-                        BasicText(mark + Words.of(s), style = TextStyle(if (station == i) p.accentInk else p.ink, fontFamily = look.world.ui), maxLines = 1, softWrap = false,
-                            autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = 13.sp))
+                        Text(mark + Words.of(s), color = if (station == i) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = size.sp, maxLines = 1, softWrap = false)
                     }
                 }
+            }
             }
             Spacer(Modifier.height(10.dp))
             val ok = cup.ware.isNotEmpty()
