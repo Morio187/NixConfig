@@ -49,7 +49,8 @@ import org.json.JSONObject
 // Spares: traded up, sold and roasted, and the skins wished for, as the laptop's TradeTab and CollectionTab. The rules
 // are the laptop's (tools/cat-bridge.js tradeView, tinTrade, tinSell, tinRoast, tinWish), the orders TinCounter's
 
-internal fun some(n: Long, one: String, many: String = one + "s") = "${grouped(n)} ${if (n == 1L) one else many}"
+// ctx: the word in the phone's language (Words), English without
+internal fun some(n: Long, one: String, many: String = one + "s", ctx: android.content.Context? = null) = "${grouped(n)} ${Words.of(ctx, if (n == 1L) one else many)}"
 
 // a button that asks once more: the second press counts for 4 s, and not as the second tap of a double tap
 @Composable
@@ -66,22 +67,23 @@ internal fun Twice(text: String, ask: String, sure: Any?, look: Look, p: Palette
 internal fun TradeAll(look: Look, p: Palette, c: TinCounter, t: JSONObject, r: Dp, done: suspend () -> Unit) {
     val feel = LocalHapticFeedback.current
     val trades = t.getLong("trades"); val sale = t.getJSONObject("sale"); val n = sale.getLong("n")
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     Column(Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Trade-in", color = p.ink, fontFamily = look.world.display, fontSize = 22.sp, modifier = Modifier.padding(horizontal = 6.dp))
-        Text("${t.getInt("need")} spares of a tier buy a skin of the tier above, one you don't have first. The most-doubled go first; one of every skin and all shinies stay.",
+        Text(Words.of("Trade-in"), color = p.ink, fontFamily = look.world.display, fontSize = 22.sp, modifier = Modifier.padding(horizontal = 6.dp))
+        Text(Words.of("%1\$d spares of a tier buy a skin of the tier above, one you don't have first. The most-doubled go first; one of every skin and all shinies stay.").format(t.getInt("need")),
             color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 6.dp))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(if (trades > 0) "Spares for ${some(trades, "trade-in")} across the tiers" else "No tier has ${t.getInt("need")} spares yet", color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp)
-            Press("Trade in all", look, p, Modifier.fillMaxWidth().testTag("trade-all"), on = trades > 0) {
+            Text(if (trades > 0) Words.of("Spares for %1\$s across the tiers").format(some(trades, "trade-in", "trade-ins", ctx)) else Words.of("No tier has %1\$d spares yet").format(t.getInt("need")), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp)
+            Press(Words.of("Trade in all"), look, p, Modifier.fillMaxWidth().testTag("trade-all"), on = trades > 0) {
                 if (c.free("all")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinTrade", "all", 1, done) }
             }
-            Twice("Sell all duplicates", "Sell ${some(n, "spare copy", "spare copies")} for ${some(sale.getLong("beans"), "bean")}? Press again.", n, look, p, Modifier.fillMaxWidth().testTag("sell-all"), on = n > 0) {
+            Twice(Words.of("Sell all duplicates"), Words.of("Sell %1\$s for %2\$s? Press again.").format(some(n, "spare copy", "spare copies", ctx), some(sale.getLong("beans"), "bean", "beans", ctx)), n, look, p, Modifier.fillMaxWidth().testTag("sell-all"), on = n > 0) {
                 if (c.free("all")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinSell", "all", n, done) }
             }
             Said(look, p, c, "tinSell")
             // the shinies past the first of each skin, 10x a plain duplicate; Sell all duplicates and the trade-in leave them
             val shy = t.optJSONObject("shinySale"); val sn = shy?.getLong("n") ?: 0
-            Twice("Sell duplicate shinies", "Sell ${some(sn, "spare shiny", "spare shinies")} for ${some(shy?.getLong("beans") ?: 0, "bean")}? Press again.", sn, look, p, Modifier.fillMaxWidth().testTag("sell-shinies"), on = sn > 0) {
+            Twice(Words.of("Sell duplicate shinies"), Words.of("Sell %1\$s for %2\$s? Press again.").format(some(sn, "spare shiny", "spare shinies", ctx), some(shy?.getLong("beans") ?: 0, "bean", "beans", ctx)), sn, look, p, Modifier.fillMaxWidth().testTag("sell-shinies"), on = sn > 0) {
                 if (c.free("all")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinSellShiny", "all", sn, done) }
             }
             Said(look, p, c, "tinSellShiny")
@@ -109,8 +111,8 @@ internal fun TradeTier(look: Look, p: Palette, c: TinCounter, x: JSONObject, nee
             Text("${minOf(spare, need.toLong())}/$need", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
         }
         Bar(p, spare.toFloat() / need, hex(x.getString("c")))
-        Text("${grouped(spare)} spare · " + (if (left > 0) "$left of ${x.getInt("total")} still to find" else "every one found"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
-        Press("Trade $need", look, p, Modifier.fillMaxWidth().testTag("trade-go-$id"), fill = false, on = spare >= need) {
+        Text(if (left > 0) Words.of("%1\$s spare · %2\$d of %3\$d still to find").format(grouped(spare), left, x.getInt("total")) else Words.of("%1\$s spare · every one found").format(grouped(spare)), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
+        Press(Words.of("Trade %1\$d").format(need), look, p, Modifier.fillMaxWidth().testTag("trade-go-$id"), fill = false, on = spare >= need) {
             if (c.free(id)) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinTrade", id, 1, done) }
         }
     }
@@ -133,30 +135,31 @@ internal fun SkinCard(look: Look, p: Palette, c: TinCounter, v: ClubView, id: St
     val tier = v.tiers.first { it.getString("id") == s.getString("tier") }; val secret = s.getBoolean("secret")
     val t = c.trade
     fun order(fn: String) { if (c.free(id)) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order(fn, id, 1, done) } }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     Box(Modifier.fillMaxSize().background(p.surface.copy(alpha = 0.94f)), contentAlignment = Alignment.Center) {
-        Behind("Close", "skin-behind", shut)
+        Behind(Words.of("Close"), "skin-behind", shut)
         ShowCard(p, hex(tier.getString("c")), r, 380.dp, "skin-card", Calm.still(androidx.compose.ui.platform.LocalContext.current), 0.92f, androidx.compose.animation.core.FastOutSlowInEasing) {
             Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SkinPreview(id, id == v.equipped && v.wornShiny, if (own == null) Color.Transparent else p["shadow"], Modifier.width(210.dp).aspectRatio(30f / 16f).then(if (own == null) Modifier.shape(p.inkFaint) else Modifier))
-                Text(own?.getString("name") ?: if (secret) "A secret" else "Not yet", color = p.ink, fontFamily = look.world.display, fontSize = 24.sp, textAlign = TextAlign.Center)
-                Text("${tier.getString("name")} · " + (if (secret) "no tin drops it" else "${s.getString("pool")} · ${s.getString("odds")}"),
+                Text(own?.getString("name") ?: Words.of(if (secret) "A secret" else "Not yet"), color = p.ink, fontFamily = look.world.display, fontSize = 24.sp, textAlign = TextAlign.Center)
+                Text(if (secret) Words.of("%1\$s · no tin drops it").format(tier.getString("name")) else "${tier.getString("name")} · ${s.getString("pool")} · ${s.getString("odds")}",
                     color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center)
-                if (own != null) Text("Drawn ${grouped(own.getLong("n"))}×" + (if (own.getInt("shiny") > 0) " · shiny ${own.getInt("shiny")}" else ""), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
-                if (own != null && own.getInt("shiny") > 0 && id == v.equipped) Press(if (v.wornShiny) "Wear it plain" else "Wear it shiny", look, p, Modifier.fillMaxWidth().testTag("shiny"), fill = !v.wornShiny) { order("wearShiny") }
+                if (own != null) Text(if (own.getInt("shiny") > 0) Words.of("Drawn %1\$s× · shiny %2\$d").format(grouped(own.getLong("n")), own.getInt("shiny")) else Words.of("Drawn %1\$s×").format(grouped(own.getLong("n"))), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+                if (own != null && own.getInt("shiny") > 0 && id == v.equipped) Press(Words.of(if (v.wornShiny) "Wear it plain" else "Wear it shiny"), look, p, Modifier.fillMaxWidth().testTag("shiny"), fill = !v.wornShiny) { order("wearShiny") }
                 // the shinies past the first, for 10x a plain duplicate's beans (Skins.js sellShinies)
-                if (own != null && own.optLong("shinySell") > 0) Press("Sell ${grouped(own.getLong("shinySell"))} shiny → ${some(own.getLong("shinyBeans"), "bean")}", look, p, Modifier.fillMaxWidth().testTag("sell-shiny"), fill = false) {
+                if (own != null && own.optLong("shinySell") > 0) Press(Words.of("Sell %1\$s shiny → %2\$s").format(grouped(own.getLong("shinySell")), some(own.getLong("shinyBeans"), "bean", "beans", ctx)), look, p, Modifier.fillMaxWidth().testTag("sell-shiny"), fill = false) {
                     if (c.free(id)) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinSellShiny", id, own.getLong("shinySell"), done) }
                 }
                 if (t != null && !secret) {
-                    if (own != null) Press("Roast ${t.getJSONObject("roast").getInt("of")} → ${some(own.getLong("pays"), "bean")}", look, p, Modifier.fillMaxWidth().testTag("roast"), on = own.getLong("roast") > 0) { order("tinRoast") }
+                    if (own != null) Press(Words.of("Roast %1\$d → %2\$s").format(t.getJSONObject("roast").getInt("of"), some(own.getLong("pays"), "bean", "beans", ctx)), look, p, Modifier.fillMaxWidth().testTag("roast"), on = own.getLong("roast") > 0) { order("tinRoast") }
                     else {
                         val wish = t.getJSONArray("wish"); val mine = (0 until wish.length()).any { wish.getString(it) == id }; val full = wish.length() >= t.getInt("wishes")
-                        Press(if (mine) "Unwish" else if (full) "Wishlist full · ${t.getInt("wishes")}" else "Wish · 2× odds", look, p, Modifier.fillMaxWidth().testTag("wish"), fill = !mine, on = mine || !full) { order("tinWish") }
+                        Press(if (mine) Words.of("Unwish") else if (full) Words.of("Wishlist full · %1\$d").format(t.getInt("wishes")) else Words.of("Wish · 2× odds"), look, p, Modifier.fillMaxWidth().testTag("wish"), fill = !mine, on = mine || !full) { order("tinWish") }
                     }
                 }
-                if (c.failed) Text("That didn't go through, and nothing was spent.", color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center)
+                if (c.failed) Text(Words.of("That didn't go through, and nothing was spent."), color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center)
                 if (own != null) { Said(look, p, c, "tinRoast"); Said(look, p, c, "tinSellShiny") }
-                Press("Close", look, p, Modifier.fillMaxWidth().testTag("skin-close"), fill = false, tap = shut)
+                Press(Words.of("Close"), look, p, Modifier.fillMaxWidth().testTag("skin-close"), fill = false, tap = shut)
             }
         }
     }

@@ -158,9 +158,9 @@ class TinCounter(private val ctx: Context, private val scope: CoroutineScope) {
                     null
                 }
                 failed = got == null
-                val told = if (got != null && sale) fn to
-                    "${if (fn == "tinRoast") "Roasted ${grouped(got.getLong("n"))}×" else "Sold ${grouped(got.getLong("n"))}${if (fn == "tinSellShiny") " shiny" else ""}"} for ${some(got.getLong("beans"), "bean")}" else null
-                if (got != null && fn == "fishReel") said = fn to if (got.getBoolean("tin")) "A café tin, on the line" else some(got.getLong("beans"), "bean")
+                val told = if (got != null && sale) fn to Words.of(ctx, if (fn == "tinRoast") "Roasted %1\$s× for %2\$s" else if (fn == "tinSellShiny") "Sold %1\$s shiny for %2\$s" else "Sold %1\$s for %2\$s")
+                    .format(grouped(got.getLong("n")), some(got.getLong("beans"), "bean", "beans", ctx)) else null
+                if (got != null && fn == "fishReel") said = fn to if (got.getBoolean("tin")) Words.of(ctx, "A café tin, on the line") else some(got.getLong("beans"), "bean", "beans", ctx)
                 if (fn == "tinOpen" || fn == "tinTrade") drawn = got // null closes the last one, so the note under it is seen
                 readStock()
                 // a sale or roast: its buttons stay shut, and it is told, once the cards show what is left; none is pressed on old counts
@@ -223,7 +223,7 @@ fun TinsTab(look: Look, p: Palette, c: TinCounter, view: ClubView, r: Dp, done: 
     LaunchedEffect(view, CatJs.lost.intValue) { c.read() }
     val s = c.stock
     if (s == null) {
-        if (c.asked) Text("The tins come here once the laptop has synced again.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(6.dp))
+        if (c.asked) Text(Words.of("The tins come here once the laptop has synced again."), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(6.dp))
         return
     }
     val beans = s.getLong("beans")
@@ -232,11 +232,11 @@ fun TinsTab(look: Look, p: Palette, c: TinCounter, view: ClubView, r: Dp, done: 
         item {
             Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.Bottom) {
                 Text(grouped(beans), color = p.ink, fontFamily = look.world.display, fontSize = 28.sp, modifier = Modifier.testTag("tins-beans"))
-                Text(" beans", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(bottom = 4.dp))
+                Text(" " + Words.of("beans"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(bottom = 4.dp))
             }
         }
         if (c.failed) item {
-            Text("That didn't go through, and nothing was spent. Try again in a moment.", color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp,
+            Text(Words.of("That didn't go through, and nothing was spent. Try again in a moment."), color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp,
                 modifier = Modifier.padding(horizontal = 6.dp).semantics { liveRegion = LiveRegionMode.Polite })
         }
         items(tins, key = { it.getString("id") }) { t -> TinCard(look, p, c, t, beans, s.getInt("most"), r, done) }
@@ -255,10 +255,10 @@ private fun TinDiary(look: Look, p: Palette, months: org.json.JSONArray, r: Dp) 
     val rows = List(months.length()) { months.getJSONObject(it).run { java.time.Month.of(getInt("m")) to getInt("n") } }
     val most = rows.maxOf { it.second }.coerceAtLeast(1)
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(16.dp).testTag("tin-diary"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Tin diary", color = p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 16.sp)
+        Text(Words.of("Tin diary"), color = p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 16.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
             rows.forEachIndexed { i, (month, n) ->
-                val name = month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH)
+                val name = month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
                 Column(Modifier.weight(1f).clearAndSetSemantics { contentDescription = "$name: $n" }, horizontalAlignment = Alignment.CenterHorizontally) {
                     if (n > 0) Text(grouped(n.toLong()), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 10.sp, maxLines = 1, softWrap = false)
                     Box(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(if (n > 0) (4 + 52f * n / most).dp else 2.dp).clip(RoundedCornerShape(2.dp))
@@ -272,6 +272,7 @@ private fun TinDiary(look: Look, p: Palette, months: org.json.JSONArray, r: Dp) 
 
 @Composable
 private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans: Long, most: Int, r: Dp, done: suspend () -> Unit) {
+    val ctx = LocalContext.current
     val feel = LocalHapticFeedback.current
     val id = t.getString("id"); val have = t.getLong("n"); val price = t.getInt("price") // Long: past 2,147,483,647
     val afford = if (price > 0) beans / price else 0L
@@ -287,7 +288,7 @@ private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans:
             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                 Text(t.getString("name"), color = p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(t.getString("sub"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
-                Text("${grouped(t.getLong("mine"))} of ${grouped(t.getLong("total"))} skins", color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp)
+                Text(Words.of("%1\$s of %2\$s skins").format(grouped(t.getLong("mine")), grouped(t.getLong("total"))), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp)
             }
             Text("×${grouped(have)}", color = if (have > 0) p.ink else p.inkFaint, fontFamily = look.world.display, fontSize = 22.sp, maxLines = 1, modifier = Modifier.testTag("have-$id"))
         }
@@ -295,17 +296,17 @@ private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans:
             Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(p.sunken)) {
                 Box(Modifier.fillMaxWidth(going.second.toFloat() / maxOf(1L, going.third)).fillMaxHeight().clip(CircleShape).background(p.accent))
             }
-            Text("Opening ${grouped(going.second)} of ${grouped(going.third)} tins", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
+            Text(Words.of("Opening %1\$s of %2\$s tins").format(grouped(going.second), grouped(going.third)), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
         }
         if (several) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Step("−", "One fewer", look, p, n > 1) { picked = n - 1 }
+                Step("−", Words.of("One fewer"), look, p, n > 1) { picked = n - 1 }
                 Text(grouped(n), color = p.ink, fontFamily = look.world.display, fontSize = 20.sp, textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.widthIn(min = 52.dp).padding(horizontal = 8.dp).testTag("amount-$id"))
-                Step("+", "One more", look, p, n < top) { picked = n + 1 }
+                Step("+", Words.of("One more"), look, p, n < top) { picked = n + 1 }
             }
             // the quick picks on their own row: beside a ten-digit amount they were cut off at the card's edge
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val quick = listOf("10" to 10L, "Open all" to have, "Buy most" to afford)
+                val quick = listOf("10" to 10L, Words.of("Open all") to have, Words.of("Buy most") to afford)
                 quick.filterIndexed { i, q -> if (i == 0) top >= 10 else q.second > 1 }.forEach { (label, m) ->
                     Box(Modifier.heightIn(min = 48.dp).clip(CircleShape).clickable(role = Role.Button) { picked = m }, contentAlignment = Alignment.Center) {
                         Text(label, color = if (n == m) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 1,
@@ -317,13 +318,13 @@ private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans:
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             // a big count is in the amount above: the buttons leave it out, and the price may take a second line, never cut
             val lines = if (n >= 100_000) 2 else 1
-            val many = if (n > 1 && lines == 1) " ${grouped(n)}" else ""
-            Press(if (going != null) "${going.second * 100 / maxOf(1L, going.third)} %" else "Open$many", look, p, Modifier.weight(1f).testTag("open-$id"), on = going == null && n <= have, lines = lines) {
+            val many = n > 1 && lines == 1
+            Press(if (going != null) "${going.second * 100 / maxOf(1L, going.third)} %" else if (many) Words.of("Open %1\$s").format(grouped(n)) else Words.of("Open"), look, p, Modifier.weight(1f).testTag("open-$id"), on = going == null && n <= have, lines = lines) {
                 if (n > most) { if (c.free("tinOpen $id")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.openAll(id, n, "tinOpen $id", done) } } else order("tinOpen")
             }
-            if (price > 0) Press("Buy$many · ${grouped(price.toLong() * n)}", look, p, Modifier.weight(1.3f).testTag("buy-$id"), fill = false, on = going == null && n <= afford, lines = lines) { order("tinBuy") }
+            if (price > 0) Press((if (many) Words.of("Buy %1\$s · %2\$s").format(grouped(n), grouped(price.toLong() * n)) else Words.of("Buy · %1\$s").format(grouped(price.toLong() * n))), look, p, Modifier.weight(1.3f).testTag("buy-$id"), fill = false, on = going == null && n <= afford, lines = lines) { order("tinBuy") }
             if (top > 1) Box(Modifier.size(48.dp).clip(CircleShape).background(if (several) p.sunken else Color.Transparent).border(1.dp, p.inkFaint, CircleShape)
-                .clickable(role = Role.Button) { several = !several }.semantics { contentDescription = if (several) "One at a time" else "Several at once" }.testTag("more-$id"), contentAlignment = Alignment.Center) {
+                .clickable(role = Role.Button) { several = !several }.semantics { contentDescription = Words.of(ctx, if (several) "One at a time" else "Several at once") }.testTag("more-$id"), contentAlignment = Alignment.Center) {
                 Text("×n", color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp)
             }
         }
@@ -368,13 +369,15 @@ fun TinShow(look: Look, p: Palette, c: TinCounter, r: Dp, equip: (String) -> Uni
 internal fun Behind(says: String, tag: String, tap: () -> Unit) =
     Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = says, onClick = tap).testTag(tag))
 
-private fun levelLine(got: JSONObject): String? = got.optJSONObject("up")?.let { u ->
+private fun levelLine(got: JSONObject, ctx: Context): String? = got.optJSONObject("up")?.let { u ->
     val tins = u.getInt("tins")
-    "Level ${u.getInt("level")} · ${grouped(u.getLong("beans"))} beans" + (if (tins == 1) " and a café tin" else if (tins > 1) " and $tins café tins" else "") + " on the house"
+    Words.of(ctx, if (tins == 1) "Level %1\$d · %2\$s beans and a café tin on the house" else if (tins > 1) "Level %1\$d · %2\$s beans and %3\$d café tins on the house" else "Level %1\$d · %2\$s beans on the house")
+        .format(u.getInt("level"), grouped(u.getLong("beans")), tins)
 }
 
 @Composable
 private fun BoxScope.Reveal(look: Look, p: Palette, c: TinCounter, got: JSONObject, r: Dp, more: Boolean, wear: () -> Unit, shut: () -> Unit, again: () -> Unit) {
+    val ctx = LocalContext.current
     val feel = LocalHapticFeedback.current
     val one = remember(got) { got.getJSONObject("one") }
     val still = LocalContext.current.let { remember { Calm.still(it) } } // the phone's "remove animations": the card at once
@@ -404,10 +407,10 @@ private fun BoxScope.Reveal(look: Look, p: Palette, c: TinCounter, got: JSONObje
             alpha = min(1f, up * 3); scaleX = 0.55f + 0.45f * e; scaleY = scaleX; translationY = 90.dp.toPx() * (1 - up) * (1 - up)
         }) { Reel(p, one, r) { roll.value } }
         if (!trade) TinPop(got.getString("kind"), rank, Modifier.offset(y = 26.dp).size(132.dp, 154.dp)) { clock.value }
-        Behind("Skip", "tin-reel") { if (c.free()) skip = true }
+        Behind(Words.of("Skip"), "tin-reel") { if (c.free()) skip = true }
         return
     }
-    Behind("Close", "tin-behind", shut)
+    Behind(Words.of("Close"), "tin-behind", shut)
     val tier = remember(one) { hex(one.getString("c")) }
     ShowCard(p, tier, r, 360.dp, "tin-card", still, 0.86f, outBack(if (rank >= 3) 2.4f else 1.2f)) { rise ->
         val beans = one.getInt("beans"); val shiny = one.getBoolean("shiny"); val left = got.getInt("left")
@@ -418,16 +421,16 @@ private fun BoxScope.Reveal(look: Look, p: Palette, c: TinCounter, got: JSONObje
                 // the tier's seal, struck on
                 Drawn("seal-" + one.getString("t"), Modifier.align(Alignment.BottomCenter).size(64.dp).graphicsLayer { val e = rise(); scaleX = 1 + (1 - e) * 0.8f; scaleY = scaleX; alpha = e.coerceIn(0f, 1f) })
             }
-            Text((if (shiny) "Shiny " else "") + one.getString("tier"), color = tier, fontFamily = look.world.ui, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp).testTag("tin-tier"))
+            Text(if (shiny) Words.of("Shiny %1\$s").format(one.getString("tier")) else one.getString("tier"), color = tier, fontFamily = look.world.ui, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp).testTag("tin-tier"))
             Text(one.getString("name"), color = p.ink, fontFamily = look.world.display, fontSize = 24.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
-            Text((if (one.getBoolean("isNew")) "New for the collection" else "Again · +${grouped(beans.toLong())} beans") + " · +${grouped(one.getLong("xp"))} XP" + one.getString("why"),
+            Text((if (one.getBoolean("isNew")) Words.of("New for the collection") else Words.of("Again · +%1\$s beans").format(grouped(beans.toLong()))) + " · +${grouped(one.getLong("xp"))} XP" + one.getString("why"),
                 color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
             Text(one.getString("odds"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
-            levelLine(got)?.let { Text(it, color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp)) }
+            levelLine(got, ctx)?.let { Text(it, color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp)) }
             Row(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Press("Wear it", look, p, Modifier.weight(1f).testTag("tin-wear"), fill = false, tap = wear)
-                if (left > 0) Press("Open another · ${grouped(left.toLong())}", look, p, Modifier.weight(1.6f).testTag("tin-again"), tap = again)
-                else Press("Done", look, p, Modifier.weight(1.6f).testTag("tin-done"), tap = shut)
+                Press(Words.of("Wear it"), look, p, Modifier.weight(1f).testTag("tin-wear"), fill = false, tap = wear)
+                if (left > 0) Press(Words.of("Open another · %1\$s").format(grouped(left.toLong())), look, p, Modifier.weight(1.6f).testTag("tin-again"), tap = again)
+                else Press(Words.of("Done"), look, p, Modifier.weight(1.6f).testTag("tin-done"), tap = shut)
             }
         }
     }
@@ -486,20 +489,21 @@ private fun Reel(p: Palette, one: JSONObject, r: Dp, at: () -> Float) {
 
 @Composable
 private fun Haul(look: Look, p: Palette, got: JSONObject, r: Dp, shut: () -> Unit) {
+    val ctx = LocalContext.current
     val h = remember(got) { got.getJSONObject("haul") }
     val rows = remember(h) { h.getJSONArray("rows").let { a -> List(a.length()) { a.getJSONObject(it) } } }
     val best = remember(rows) { hex(rows.maxBy { it.getInt("rank") }.getString("c")) }
     val still = LocalContext.current.let { remember { Calm.still(it) } }
-    Behind("Close", "tin-behind", shut)
+    Behind(Words.of("Close"), "tin-behind", shut)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val tall = maxHeight * 0.55f
         ShowCard(p, best, r, 560.dp, "tin-haul", still, 0.92f, outBack(1.2f)) {
             Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(some(h.getLong("n"), if (h.optBoolean("trade")) "trade" else "tin"), color = p.ink, fontFamily = look.world.display, fontSize = 24.sp)
-                Text("${grouped(h.getLong("fresh"))} new" + (if (h.getLong("shiny") > 0) " · ${grouped(h.getLong("shiny"))} shiny" else "") +
-                    (if (h.getLong("beans") > 0) " · +${grouped(h.getLong("beans"))} beans" else "") + " · +${grouped(h.getLong("xp"))} XP",
+                Text(if (h.optBoolean("trade")) some(h.getLong("n"), "trade", "trades", ctx) else some(h.getLong("n"), "tin", "tins", ctx), color = p.ink, fontFamily = look.world.display, fontSize = 24.sp)
+                Text(listOfNotNull(Words.of("%1\$s new").format(grouped(h.getLong("fresh"))), Words.of("%1\$s shiny").format(grouped(h.getLong("shiny"))).takeIf { h.getLong("shiny") > 0 },
+                    Words.of("+%1\$s beans").format(grouped(h.getLong("beans"))).takeIf { h.getLong("beans") > 0 }, "+${grouped(h.getLong("xp"))} XP").joinToString(" · "),
                     color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
-                levelLine(got)?.let { Text(it, color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp)) }
+                levelLine(got, ctx)?.let { Text(it, color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp)) }
                 LazyVerticalGrid(GridCells.Adaptive(92.dp), Modifier.padding(vertical = 14.dp).fillMaxWidth().heightIn(max = tall).testTag("haul-grid"),
                     horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(rows, key = { it.getString("id") + it.getBoolean("shiny") }) { x ->
@@ -508,7 +512,7 @@ private fun Haul(look: Look, p: Palette, got: JSONObject, r: Dp, shut: () -> Uni
                             Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
                                 SkinPreview(x.getString("id"), shiny, p["shadow"], Modifier.width(60.dp).aspectRatio(30f / 16f))
                                 Text(x.getString("name"), color = p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
-                                Text(listOfNotNull("Shiny".takeIf { shiny }, "New".takeIf { fresh }, "+${grouped(beans)}".takeIf { beans > 0 }).joinToString(" · "),
+                                Text(listOfNotNull(Words.of("Shiny").takeIf { shiny }, Words.of("New").takeIf { fresh }, "+${grouped(beans)}".takeIf { beans > 0 }).joinToString(" · "),
                                     color = if (fresh) tier else p.inkSoft, fontFamily = look.world.ui, fontSize = 11.sp, lineHeight = 13.sp, maxLines = 2, textAlign = TextAlign.Center) // a big Open's +160,500 on a line of its own, not cut
                             }
                             Drawn("seal-" + x.getString("t"), Modifier.padding(5.dp).size(20.dp))
@@ -516,7 +520,7 @@ private fun Haul(look: Look, p: Palette, got: JSONObject, r: Dp, shut: () -> Uni
                         }
                     }
                 }
-                Press("Done", look, p, Modifier.fillMaxWidth().testTag("tin-done"), tap = shut)
+                Press(Words.of("Done"), look, p, Modifier.fillMaxWidth().testTag("tin-done"), tap = shut)
             }
         }
     }

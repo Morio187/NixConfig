@@ -118,7 +118,7 @@ fun ClubSheet(look: Look, p: Palette, view: ClubView, startTab: Int = 0, startCo
     LaunchedEffect(telling) { if (telling.isNotEmpty()) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); Sounds.play(ctx, "quest"); kotlinx.coroutines.delay(5000); news = emptyList() } }
     Box(Modifier.fillMaxSize().testTag("club").background(p.surface)) {
     Column(Modifier.fillMaxSize().pageInsets().padding(horizontal = 16.dp)) {
-        Text("Café club", color = p.ink, fontFamily = look.world.display, fontSize = 28.sp, modifier = Modifier.padding(start = 6.dp, top = 16.dp, bottom = 12.dp))
+        Text(Words.of("Café club"), color = p.ink, fontFamily = look.world.display, fontSize = 28.sp, modifier = Modifier.padding(start = 6.dp, top = 16.dp, bottom = 12.dp))
         // the tabs, as the drawer's: one pill, the picked one filled
         // ten tabs do not fit one line at a readable size: the row scrolls, and fades out at an end where more tabs are
         val tabs = rememberScrollState(); val fade = 40.dp
@@ -136,7 +136,7 @@ fun ClubSheet(look: Look, p: Palette, view: ClubView, startTab: Int = 0, startCo
                 Box(Modifier.minimumInteractiveComponentSize().bringIntoViewRequester(sight).onSizeChanged { box = androidx.compose.ui.geometry.Size(it.width.toFloat(), it.height.toFloat()) }.clip(CircleShape).background(if (i == tab) p.accent else Color.Transparent)
                     .clickable { if (tab != i) { Haptics.play(feel, HapticFeedbackType.SegmentTick, "tab"); tab = i } }
                     .padding(horizontal = 14.dp, vertical = 9.dp).testTag("club-tab-$i"), contentAlignment = Alignment.Center) {
-                    Text(t, color = if (i == tab) p.accentInk else p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, maxLines = 1, softWrap = false)
+                    Text(Words.of(t), color = if (i == tab) p.accentInk else p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, maxLines = 1, softWrap = false)
                 }
             }
         }
@@ -172,9 +172,10 @@ private fun androidx.compose.foundation.layout.BoxScope.Told(look: Look, p: Pale
         if (l.isEmpty()) { Spacer(Modifier.fillMaxWidth()); return@AnimatedContent }
         Column(Modifier.safeDrawingPadding().padding(16.dp, 8.dp).fillMaxWidth().clip(RoundedCornerShape(r)).background(p.accent).clickable(onClick = open)
             .semantics(mergeDescendants = true) { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }.padding(16.dp, 14.dp).testTag("told")) {
-            Text(if (l.size == 1) "Achievement · ${l[0].getString("name")}" else "${l.size} achievements", color = p.accentInk, fontFamily = look.world.ui, fontSize = 16.sp)
-            Text((if (l.size == 1) l[0].getString("desc") else l.take(3).joinToString { it.getString("name") } + if (l.size > 3) " and more" else "") +
-                ". ${some(l.sumOf { it.getLong("beans") }, "bean")} and ${grouped(l.sumOf { it.getLong("xp") })} XP once the laptop has synced.",
+            val ctx = LocalContext.current
+            Text(if (l.size == 1) Words.of("Achievement · %1\$s").format(l[0].getString("name")) else Words.of("%1\$d achievements").format(l.size), color = p.accentInk, fontFamily = look.world.ui, fontSize = 16.sp)
+            val names = l.take(3).joinToString { it.getString("name") }.let { if (l.size > 3) Words.of("%1\$s and more").format(it) else it }
+            Text(Words.of("%1\$s. %2\$s and %3\$s XP once the laptop has synced.").format(if (l.size == 1) l[0].getString("desc") else names, some(l.sumOf { it.getLong("beans") }, "bean", "beans", ctx), grouped(l.sumOf { it.getLong("xp") })),
                 color = p.accentInk, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
         }
     }
@@ -198,7 +199,7 @@ private fun Profile(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, s
                     Text("  " + o.getString("title"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 2, modifier = Modifier.padding(bottom = 8.dp))
                 }
                 Spacer(Modifier.height(8.dp)); Bar(p, o.getDouble("frac").toFloat())
-                Text("${grouped(o.getLong("toNext"))} XP to level ${v.level + 1}", color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                Text(Words.of("%1\$s XP to level %2\$d").format(grouped(o.getLong("toNext")), v.level + 1), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
             }
         }
         item {
@@ -208,7 +209,7 @@ private fun Profile(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, s
                         // a long total shrinks to its box; the fixed line height keeps the three boxes level
                         BasicText(grouped(n), Modifier.padding(horizontal = 8.dp).testTag("total-$label"), TextStyle(p.ink, fontFamily = look.world.display, lineHeight = 26.sp), maxLines = 1, softWrap = false,
                             autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 20.sp))
-                        Text(label, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
+                        Text(Words.of(label), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
                     }
             }
         }
@@ -217,16 +218,16 @@ private fun Profile(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, s
                 SkinPreview(v.equipped, v.wornShiny, p["shadow"], Modifier.width(96.dp).aspectRatio(30f / 16f), v.wearing)
                 Spacer(Modifier.width(30.dp)) // a fan tail reaches some 17 dp past the picture's box
                 Column(Modifier.weight(1f)) {
-                    Text(o.getString("catName").ifEmpty { "The café cat" }, color = p.ink, fontFamily = look.world.display, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(o.getString("catName").ifEmpty { Words.of("The café cat") }, color = p.ink, fontFamily = look.world.display, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text("Level ${o.getInt("catLevel")} · ${o.getString("mood")}", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
                     Spacer(Modifier.height(8.dp)); Bar(p, o.getDouble("catFrac").toFloat())
                 }
             }
         }
         // the laptop's coffee game, served by hand here (Counter.kt); right under the cat, in sight without scrolling
-        item { Press("Serve at the counter", look, p, Modifier.fillMaxWidth().testTag("serve-counter")) { serve() } }
+        item { Press(Words.of("Serve at the counter"), look, p, Modifier.fillMaxWidth().testTag("serve-counter")) { serve() } }
         item {
-            Text("${grouped(o.getLong("count"))} of ${grouped(o.getLong("all"))} skins collected",
+            Text(Words.of("%1\$s of %2\$s skins collected").format(grouped(o.getLong("count")), grouped(o.getLong("all"))),
                 color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp))
         }
         item { CatName(look, p, v, c, card, done) }
@@ -250,27 +251,28 @@ private fun Collection(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp
     Column(Modifier.fillMaxSize()) {
         // a chip per tier the collection has, rarest last, as the laptop's filter row
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            (listOf<JSONObject?>(null) + have + listOfNotNull(JSONObject().put("id", "find").put("name", "To find").takeIf { v.missing.isNotEmpty() })).forEach { t ->
+            (listOf<JSONObject?>(null) + have + listOfNotNull(JSONObject().put("id", "find").put("name", Words.of("To find")).takeIf { v.missing.isNotEmpty() })).forEach { t ->
                 val id = t?.getString("id"); val on = only == id
                 Row(Modifier.clip(CircleShape).background(if (on) p.accent else p.raised).clickable { only = id }.padding(horizontal = 12.dp, vertical = 7.dp).testTag("tier-${id ?: "all"}"),
                     verticalAlignment = Alignment.CenterVertically) {
                     if (t?.has("c") == true) { Box(Modifier.size(8.dp).clip(CircleShape).background(hex(t.getString("c")))); Spacer(Modifier.width(6.dp)) }
-                    Text(t?.getString("name") ?: "All", color = if (on) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 13.sp)
+                    Text(t?.getString("name") ?: Words.of("All"), color = if (on) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 13.sp)
                 }
             }
         }
         LazyVerticalGrid(GridCells.Fixed(3), Modifier.fillMaxSize().testTag("club-collection"), contentPadding = pageEnd(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item(span = { GridItemSpan(3) }) {
                 Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(if (find) "${some(shown.size.toLong(), "skin")} still to find · tap one to wish for it, ${wish.size} of ${c.trade?.optInt("wishes") ?: 3} wished"
-                        else "${some(shown.size.toLong(), "skin")} · tap one to wear it here and on the laptop, hold it for more", color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp)
+                    val ctx = LocalContext.current
+                    Text(if (find) Words.of("%1\$s still to find · tap one to wish for it, %2\$d of %3\$d wished").format(some(shown.size.toLong(), "skin", "skins", ctx), wish.size, c.trade?.optInt("wishes") ?: 3)
+                        else Words.of("%1\$s · tap one to wear it here and on the laptop, hold it for more").format(some(shown.size.toLong(), "skin", "skins", ctx)), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp)
                     val roast = c.trade?.getJSONObject("roast"); val n = roast?.getLong("n") ?: 0
-                    if (find && wish.isNotEmpty()) Twice("Clear wishlist", "Clear ${some(wish.size.toLong(), "wish", "wishes")}? Press again.", wish, look, p, Modifier.fillMaxWidth().testTag("wish-none")) { c.order("tinWish", "none", 1, done) }
-                    if (only == null && n > 0) Twice("Roast all · ${grouped(n)}", "Roast ${grouped(n)}× for ${some(roast!!.getLong("beans"), "bean")}? Press again.", n, look, p, Modifier.fillMaxWidth().testTag("roast-all")) {
+                    if (find && wish.isNotEmpty()) Twice(Words.of("Clear wishlist"), Words.of("Clear %1\$s? Press again.").format(some(wish.size.toLong(), "wish", "wishes", ctx)), wish, look, p, Modifier.fillMaxWidth().testTag("wish-none")) { c.order("tinWish", "none", 1, done) }
+                    if (only == null && n > 0) Twice(Words.of("Roast all · %1\$s").format(grouped(n)), Words.of("Roast %1\$s× for %2\$s? Press again.").format(grouped(n), some(roast!!.getLong("beans"), "bean", "beans", ctx)), n, look, p, Modifier.fillMaxWidth().testTag("roast-all")) {
                         if (c.free("all")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinRoast", "all", n, done) }
                     }
                     if (only == null) Said(look, p, c, "tinRoast")
-                    if (c.failed) Text("That didn't go through, and nothing was spent. Try again in a moment.", color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp)
+                    if (c.failed) Text(Words.of("That didn't go through, and nothing was spent. Try again in a moment."), color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp)
                 }
             }
             items(shown, key = { it.getString("id") }) { s ->
@@ -278,12 +280,12 @@ private fun Collection(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp
                 val t = tierOf[s.getString("tier")]
                 Column(Modifier.clip(RoundedCornerShape(r)).background(p.raised)
                     .then(if (worn) Modifier.border(2.dp, p.accent, RoundedCornerShape(r)) else Modifier)
-                    .combinedClickable(onClickLabel = if (find) "Open" else if (worn) null else "Wear", onLongClickLabel = "More", onLongClick = { hold(id) }) { if (find) hold(id) else if (!worn) equip(id) }.padding(8.dp).testTag("skin-$id"), horizontalAlignment = Alignment.CenterHorizontally) {
+                    .combinedClickable(onClickLabel = if (find) Words.of("Open") else if (worn) null else Words.of("Wear"), onLongClickLabel = Words.of("More"), onLongClick = { hold(id) }) { if (find) hold(id) else if (!worn) equip(id) }.padding(8.dp).testTag("skin-$id"), horizontalAlignment = Alignment.CenterHorizontally) {
                     SkinPreview(id, false, if (find) Color.Transparent else p["shadow"], Modifier.fillMaxWidth().aspectRatio(30f / 16f).then(if (find) Modifier.shape(p.inkFaint) else Modifier))
-                    Text(if (find) (if (s.getBoolean("secret")) "A secret" else "Not yet") else s.getString("name"), color = p.ink, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                    Text(if (find) Words.of(if (s.getBoolean("secret")) "A secret" else "Not yet") else s.getString("name"), color = p.ink, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (t != null) Box(Modifier.size(6.dp).clip(CircleShape).background(hex(t.getString("c"))))
-                        Text(if (find) (if (id in wish) " Wished" else " ${t?.getString("name") ?: ""}") else (if (worn) " Wearing" else " ×${s.getInt("n")}") + (if (s.getInt("shiny") > 0) " ✦" else ""), color = if (worn || id in wish) p.accent else p.inkSoft, fontFamily = look.world.ui, fontSize = 11.sp, maxLines = 1)
+                        Text(if (find) (if (id in wish) " " + Words.of("Wished") else " ${t?.getString("name") ?: ""}") else (if (worn) " " + Words.of("Wearing") else " ×${s.getInt("n")}") + (if (s.getInt("shiny") > 0) " ✦" else ""), color = if (worn || id in wish) p.accent else p.inkSoft, fontFamily = look.world.ui, fontSize = 11.sp, maxLines = 1)
                     }
                 }
             }
@@ -300,24 +302,24 @@ private fun Quests(look: Look, p: Palette, v: ClubView, r: androidx.compose.ui.u
     val quests = v.o.getJSONArray("quests").let { a -> List(a.length()) { a.getJSONObject(it) } }.takeIf { v.o.getString("questWeek") == monday.toString() }.orEmpty()
     val paid = quests.count { it.getBoolean("paid") }
     val left = 7 - (today.dayOfWeek.value - 1)
-    @Composable fun note(text: String) = Text(text, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp))
+    @Composable fun note(text: String) = Text(Words.of(text), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp))
     @Composable fun card(q: JSONObject, title: String) {
         val ok = q.getBoolean("paid")
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(14.dp).testTag("quest-" + q.getString("id"))) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(if (ok) "Done" else "${grouped(q.getLong("at"))} / ${grouped(q.getLong("n"))}", color = if (ok) p.accent else p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(start = 10.dp))
+                Text(if (ok) Words.of("Done") else "${grouped(q.getLong("at"))} / ${grouped(q.getLong("n"))}", color = if (ok) p.accent else p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(start = 10.dp))
             }
-            Text("${q.getString("desc")}. ${q.getInt("beans")} beans, ${q.getInt("xp")} XP", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp, bottom = if (ok) 0.dp else 8.dp))
+            Text(Words.of("%1\$s. %2\$d beans, %3\$d XP").format(q.getString("desc"), q.getInt("beans"), q.getInt("xp")), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp, bottom = if (ok) 0.dp else 8.dp))
             if (!ok) Bar(p, (q.getDouble("at") / q.getDouble("n").coerceAtLeast(1.0)).toFloat())
         }
     }
     LazyColumn(Modifier.fillMaxSize().testTag("club-quests"), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { note("Done at the desk: one order a day, three quests a week.") }
-        item { if (order != null) card(order, "Today's order · " + order.getString("name")) else note("Today's order comes when the laptop is next on.") }
-        item { note(if (quests.isEmpty()) "This week's quests come when the laptop is next on." else if (left == 1) "New quests tomorrow" else "New quests in $left days") }
+        item { if (order != null) card(order, Words.of("Today's order · %1\$s").format(order.getString("name"))) else note("Today's order comes when the laptop is next on.") }
+        item { note(if (quests.isEmpty()) "This week's quests come when the laptop is next on." else if (left == 1) "New quests tomorrow" else Words.of("New quests in %1\$d days").format(left)) }
         items(quests, key = { it.getString("id") }) { card(it, it.getString("name")) }
-        if (quests.isNotEmpty()) item { note(if (paid == 3) "All three done: a café tin, on the house." else "$paid of 3 done. All three earn a café tin.") }
+        if (quests.isNotEmpty()) item { note(if (paid == 3) "All three done: a café tin, on the house." else Words.of("%1\$d of 3 done. All three earn a café tin.").format(paid)) }
     }
 }
 
@@ -327,7 +329,7 @@ private fun Achievements(look: Look, p: Palette, v: ClubView, r: androidx.compos
     val list = remember(v) { v.ach.sortedWith(compareBy<JSONObject> { it.getBoolean("done") }.thenByDescending { it.getDouble("at") / it.getDouble("n").coerceAtLeast(1.0) }) }
     val done = v.ach.count { it.getBoolean("done") }
     LazyColumn(Modifier.fillMaxSize().testTag("club-achievements"), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { Text("$done of ${v.ach.size} earned", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)) }
+        item { Text(Words.of("%1\$d of %2\$d earned").format(done, v.ach.size), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)) }
         items(list, key = { it.getString("id") }) { a ->
             val ok = a.getBoolean("done")
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -335,7 +337,7 @@ private fun Achievements(look: Look, p: Palette, v: ClubView, r: androidx.compos
               Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(a.getString("name"), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(if (ok) "✓" else if (reached(a)) "Reached" else "${grouped(a.getLong("at"))} / ${grouped(a.getLong("n"))}", color = if (ok) p.accent else p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
+                    Text(if (ok) "✓" else if (reached(a)) Words.of("Reached") else "${grouped(a.getLong("at"))} / ${grouped(a.getLong("n"))}", color = if (ok) p.accent else p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
                 }
                 Text(a.getString("desc"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp, bottom = if (ok) 0.dp else 8.dp))
                 if (!ok) Bar(p, (a.getDouble("at") / a.getDouble("n").coerceAtLeast(1.0)).toFloat())

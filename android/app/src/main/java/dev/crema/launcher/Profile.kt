@@ -61,15 +61,16 @@ internal fun CatName(look: Look, p: Palette, v: ClubView, c: TinCounter, card: M
     val now = v.o.getString("catName")
     var name by remember(now) { mutableStateOf(now) }
     val focus = LocalFocusManager.current; val feel = LocalHapticFeedback.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     fun save() { focus.clearFocus(); if (name.trim() != now && c.free(name)) { Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); c.order("nameCat", name, 1, done) } }
     Column(card) {
-        Head("The cat's name", look, p)
+        Head(Words.of("The cat's name"), look, p)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             BasicTextField(name, { name = it.take(16) }, singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { save() }),
                 textStyle = TextStyle(color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp), cursorBrush = SolidColor(p.accent),
-                modifier = Modifier.weight(1f).clip(CircleShape).background(p.sunken).heightIn(min = 48.dp).wrapContentHeight().padding(horizontal = 16.dp).testTag("cat-name").semantics { contentDescription = "The cat's name" })
-            Press("Save", look, p, Modifier.testTag("cat-name-save"), on = name.trim() != now && c.stock != null) { save() }
+                modifier = Modifier.weight(1f).clip(CircleShape).background(p.sunken).heightIn(min = 48.dp).wrapContentHeight().padding(horizontal = 16.dp).testTag("cat-name").semantics { contentDescription = Words.of(ctx, "The cat's name") })
+            Press(Words.of("Save"), look, p, Modifier.testTag("cat-name-save"), on = name.trim() != now && c.stock != null) { save() }
         }
     }
 }
@@ -78,19 +79,20 @@ internal fun CatName(look: Look, p: Palette, v: ClubView, c: TinCounter, card: M
 internal fun BeanJar(look: Look, p: Palette, v: ClubView, c: TinCounter, card: Modifier, done: suspend () -> Unit) {
     val feel = LocalHapticFeedback.current
     val jar = v.o.getLong("jar"); val beans = v.o.getLong("beans"); val next = v.o.getLong("jarNext")
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     fun order(fn: String, n: Long) { if (c.free(fn)) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order(fn, "", n.toLong(), fn, done) } }
     Column(card) {
-        Head(if (jar > 0) "${some(jar, "bean")} in the jar" else "The jar is empty", look, p)
-        if (next > 0) Text("+$next tomorrow", color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp)
-        Note("Each day the beans that sat in it since yesterday grow 1%, up to 30. Take them out whenever you like.", look, p)
+        Head(if (jar > 0) Words.of("%1\$s in the jar").format(some(jar, "bean", "beans", ctx)) else Words.of("The jar is empty"), look, p)
+        if (next > 0) Text(Words.of("+%1\$d tomorrow").format(next), color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp)
+        Note(Words.of("Each day the beans that sat in it since yesterday grow 1%, up to 30. Take them out whenever you like."), look, p)
         Spacer(Modifier.height(6.dp))
         val on = c.stock != null
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Press("Put in 100", look, p, Modifier.weight(1f).testTag("jar-100"), fill = false, on = on && beans >= 100, lines = 2) { order("jarPut", 100) }
-            Press("Put in all", look, p, Modifier.weight(1f).testTag("jar-all"), fill = false, on = on && beans > 0, lines = 2) { order("jarPut", beans) }
-            Press("Take out", look, p, Modifier.weight(1f).testTag("jar-take"), on = on && jar > 0, lines = 2) { order("jarTake", 1) }
+            Press(Words.of("Put in 100"), look, p, Modifier.weight(1f).testTag("jar-100"), fill = false, on = on && beans >= 100, lines = 2) { order("jarPut", 100) }
+            Press(Words.of("Put in all"), look, p, Modifier.weight(1f).testTag("jar-all"), fill = false, on = on && beans > 0, lines = 2) { order("jarPut", beans) }
+            Press(Words.of("Take out"), look, p, Modifier.weight(1f).testTag("jar-take"), on = on && jar > 0, lines = 2) { order("jarTake", 1) }
         }
-        if (c.failed) Text("That didn't go through, and nothing was changed. Try again in a moment.", color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+        if (c.failed) Text(Words.of("That didn't go through, and nothing was changed. Try again in a moment."), color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
     }
 }
 
@@ -99,22 +101,23 @@ internal fun Days(look: Look, p: Palette, v: ClubView, c: TinCounter, card: Modi
     val feel = LocalHapticFeedback.current
     val streak = v.o.getLong("streak"); val steps = v.o.getJSONArray("streakAt").let { a -> List(a.length()) { a.getInt(it) } }
     val saved = runCatching { MonthDay.parse("--" + v.o.getString("birthday")) }.getOrNull()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     var at by remember(saved) { mutableStateOf(saved) }
     fun order(day: String) { if (c.free(day)) { Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); c.order("setBirthday", day, 1, done) } }
     Column(card) {
-        Head("${some(streak, "day")} in a row", look, p)
-        Note(if (streak >= steps.last()) "Every milestone reached" else "Streak tins on days ${steps.dropLast(1).joinToString()} and ${steps.last()}", look, p)
+        Head(Words.of("%1\$s in a row").format(some(streak, "day", "days", ctx)), look, p)
+        Note(if (streak >= steps.last()) Words.of("Every milestone reached") else Words.of("Streak tins on days %1\$s and %2\$d").format(steps.dropLast(1).joinToString(), steps.last()), look, p)
         Spacer(Modifier.height(12.dp))
-        Head("Your birthday", look, p)
-        Note(if (saved != null) "Its tin comes in the week around it" else "For the birthday tin, a week of it each year", look, p)
+        Head(Words.of("Your birthday"), look, p)
+        Note(Words.of(if (saved != null) "Its tin comes in the week around it" else "For the birthday tin, a week of it each year"), look, p)
         val d = at
-        if (d == null) Press("Set the day", look, p, Modifier.fillMaxWidth().testTag("birthday-set"), fill = false) { at = MonthDay.from(LocalDate.now()) }
+        if (d == null) Press(Words.of("Set the day"), look, p, Modifier.fillMaxWidth().testTag("birthday-set"), fill = false) { at = MonthDay.from(LocalDate.now()) }
         else {
-            Turn(d.month.getDisplayName(Names.FULL, Locale.ENGLISH), "month", look, p) { at = d.with(d.month.plus(it.toLong())) }
+            Turn(d.month.getDisplayName(Names.FULL, Locale.getDefault()), "month", look, p) { at = d.with(d.month.plus(it.toLong())) }
             Turn("${d.dayOfMonth}", "day", look, p) { at = d.withDayOfMonth((d.dayOfMonth - 1 + it).mod(d.month.maxLength()) + 1) }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Press(if (saved == null) "Cancel" else "Remove", look, p, Modifier.weight(1f).testTag("birthday-none"), fill = false) { if (saved == null) at = null else order("") }
-                Press("Save", look, p, Modifier.weight(1f).testTag("birthday-save"), on = d != saved && c.stock != null) { order(d.toString().drop(2)) }
+                Press(Words.of(if (saved == null) "Cancel" else "Remove"), look, p, Modifier.weight(1f).testTag("birthday-none"), fill = false) { if (saved == null) at = null else order("") }
+                Press(Words.of("Save"), look, p, Modifier.weight(1f).testTag("birthday-save"), on = d != saved && c.stock != null) { order(d.toString().drop(2)) }
             }
         }
     }
@@ -123,9 +126,9 @@ internal fun Days(look: Look, p: Palette, v: ClubView, c: TinCounter, card: Modi
 @Composable
 private fun Turn(value: String, what: String, look: Look, p: Palette, by: (Int) -> Unit) =
     Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Step("‹", "Previous $what", look, p, true) { by(-1) }
+        Step("‹", Words.of(if (what == "month") "Previous month" else "Previous day"), look, p, true) { by(-1) }
         Text(value, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, textAlign = TextAlign.Center, modifier = Modifier.weight(1f).testTag("birthday-$what"))
-        Step("›", "Next $what", look, p, true) { by(1) }
+        Step("›", Words.of(if (what == "month") "Next month" else "Next day"), look, p, true) { by(1) }
     }
 
 private val LINES = listOf("Tins opened" to "opened", "New skins" to "count", "Shiny skins" to "shinies", "Pets" to "pets", "Visitors greeted" to "visitors", "Beans earned" to "earned",
@@ -134,19 +137,19 @@ private val LINES = listOf("Tins opened" to "opened", "New skins" to "count", "S
 @Composable
 internal fun Receipt(look: Look, p: Palette, v: ClubView, card: Modifier) = Column(card.testTag("receipt")) {
     val o = v.o.optJSONObject("receipt")
-    Head("Last week", look, p)
-    if (o == null) Note("The first receipt prints next Monday.", look, p)
+    Head(Words.of("Last week"), look, p)
+    if (o == null) Note(Words.of("The first receipt prints next Monday."), look, p)
     else {
         for ((label, key) in LINES) Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).semantics(mergeDescendants = true) {}) {
-            Text(label, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.weight(1f))
+            Text(Words.of(label), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.weight(1f))
             Text(grouped(o.optLong(key)), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp)
         }
         Spacer(Modifier.height(6.dp))
-        Note("${day(o.optString("from"))} to ${day(o.optString("to"))} · thank you for your custom", look, p)
+        Note(Words.of("%1\$s to %2\$s · thank you for your custom").format(day(o.optString("from")), day(o.optString("to"))), look, p)
     }
 }
 
-private fun day(iso: String) = runCatching { LocalDate.parse(iso).let { "${it.month.getDisplayName(Names.SHORT, Locale.ENGLISH)} ${it.dayOfMonth}" } }.getOrDefault(iso)
+private fun day(iso: String) = runCatching { LocalDate.parse(iso).let { "${it.month.getDisplayName(Names.SHORT, Locale.getDefault())} ${it.dayOfMonth}" } }.getOrDefault(iso)
 
 // the laptop's loyalty card and the badges on its back (Live.qml, CalendarPage.qml): the laptop stamps and counts, the
 // phone shows them (cardOf). A stamp is the laptop card's bean, stamped a little crooked; one to come a dashed ring;
@@ -155,9 +158,10 @@ private fun day(iso: String) = runCatching { LocalDate.parse(iso).let { "${it.mo
 internal fun Loyalty(look: Look, p: Palette, v: ClubView, card: Modifier) = Column(card.testTag("loyalty")) {
     val o = v.o.optJSONObject("card") ?: return@Column
     val on = o.getInt("on"); val full = o.getLong("full")
-    Head("Loyalty card", look, p)
-    Note(if (full > 0) "${some(full, "full card")} · the laptop's bar cup pours a swan" else "A stamp for each brew or rebuild on the laptop · ten fill the card", look, p)
-    Row(Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) { contentDescription = "$on of 10 stamps" }, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    Head(Words.of("Loyalty card"), look, p)
+    Note(if (full > 0) Words.of("%1\$s · the laptop's bar cup pours a swan").format(some(full, "full card", "full cards", ctx)) else Words.of("A stamp for each brew or rebuild on the laptop · ten fill the card"), look, p)
+    Row(Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) { contentDescription = Words.of(ctx, "%1\$d of 10 stamps").format(on) }, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         repeat(10) { i ->
             Canvas(Modifier.weight(1f).aspectRatio(1f)) {
                 if (i < on) rotate(90f + ((i + 1) * 47) % 40 - 20f) { coffee(Markers.bean, true, p.accent, p.raised) }
@@ -168,7 +172,7 @@ internal fun Loyalty(look: Look, p: Palette, v: ClubView, card: Modifier) = Colu
     val badges = o.getJSONArray("badges")
     for (i in 0 until badges.length()) {
         val b = badges.getJSONObject(i); val got = b.getBoolean("got"); val id = b.getString("id")
-        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("badge-$id").semantics(mergeDescendants = true) { stateDescription = if (got) "earned" else "not yet" },
+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("badge-$id").semantics(mergeDescendants = true) { stateDescription = Words.of(ctx, if (got) "earned" else "not yet") },
             verticalAlignment = Alignment.CenterVertically) {
             Drawn("pin-$id" + if (got) "" else "-blank", Modifier.size(40.dp))
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
