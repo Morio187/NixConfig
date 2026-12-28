@@ -233,7 +233,8 @@ class TinsTest {
             node("club-tab-1").performScrollTo().performClick(); until("skin-$a"); tick(600)
             node("club-collection").performScrollToNode(hasTestTag("skin-$a")); node("skin-$a").performTouchInput { longClick() }
             until("sell-shiny"); shot("shiny-card-$font")
-            val beans = sum("beans"); node("sell-shiny").performClick(); node("sell-shiny").performClick() // a quick second press
+            // a quick second press, 80 ms after the first in one gesture: it lands even when the first sale has already taken the button away
+            val beans = sum("beans"); node("sell-shiny").performTouchInput { click(); advanceEventTime(80); click() }
             rule.waitUntil(5000) { shinies()[a] == 1L }
             until("said"); if (there("sell-shiny")) node("sell-shiny").performClick() // told it sold: a press on what still shows,
             tick(450); if (there("sell-shiny")) node("sell-shiny").performClick() // and one past the double-tap guard
