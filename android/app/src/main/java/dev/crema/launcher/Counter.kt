@@ -141,14 +141,14 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
     Box(Modifier.fillMaxSize().background(p.surface).testTag("counter")) {
         Column(Modifier.fillMaxSize().pageInsets().navigationBarsPadding().padding(horizontal = 16.dp)) {
             Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 12.dp), verticalAlignment = Alignment.Bottom) {
-                Text("The counter", color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.weight(1f))
-                if (view != null) Text("Level ${view.getInt("level")} · ${grouped(view.getLong("served"))} served", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+                Text(Words.of("The counter"), color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.weight(1f))
+                if (view != null) Text(Words.of("Level %1\$d · %2\$s served").format(view.getInt("level"), grouped(view.getLong("served"))), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
             }
             if (view == null) {
-                Text(if (gone) "The counter opens here once the laptop's café has synced." else "", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(6.dp))
+                Text(if (gone) Words.of("The counter opens here once the laptop's café has synced.") else "", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(6.dp))
                 return@Column
             }
-            Text("The café earns by itself on the laptop; here you serve by hand.", color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp,
+            Text(Words.of("The café earns by itself on the laptop; here you serve by hand."), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp,
                 maxLines = 2, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
             val line = view.getJSONArray("line").let { a -> List(a.length()) { a.getJSONObject(it) } }
             val up = line.firstOrNull { it.getInt("id") == pick } ?: line.firstOrNull()
@@ -159,26 +159,26 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
             if (line.size > 1) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (c in line) {
                     val n = c.getJSONArray("orders").length(); val vip = c.getString("vip")
-                    Chip("${c.getString("who").replaceFirstChar { it.uppercase() }}${if (n > 1) " · $n" else ""}${if (vip.isNotEmpty()) " · ${vipName(vip)}" else ""}", c === up, look, p, "customer-${c.getInt("id")}") { pick = c.getInt("id"); part = 0 }
+                    Chip("${c.getString("who").replaceFirstChar { it.uppercase() }}${if (n > 1) " · $n" else ""}${if (vip.isNotEmpty()) " · ${Words.of(vipName(vip))}" else ""}", c === up, look, p, "customer-${c.getInt("id")}") { pick = c.getInt("id"); part = 0 }
                 }
             }
             // the ticket: who orders, and what
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape((14 * look.world.round).dp)).background(p.raised).padding(10.dp).testTag("ticket"), verticalAlignment = Alignment.CenterVertically) {
-                if (up == null) Text("Nobody yet · the next customer in ${(view.getLong("arriveIn") + 999) / 1000} s", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(6.dp))
+                if (up == null) Text(Words.of("Nobody yet · the next customer in %1\$d s").format((view.getLong("arriveIn") + 999) / 1000), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(6.dp))
                 else {
                     val drawing = art.value[up.getString("kind")]
                     if (drawing != null && drawing.length() > 0) Canvas(Modifier.size(64.dp).semantics { contentDescription = up.getString("who") }) {
                         drawProp(drawing, size.width / 2, size.height * 0.74f, 0f, size.height / 7.5f, 1f, 1f) // feet at 1.2, ears at -3.4 units
                     }
                     Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                        Text(up.getString("who").replaceFirstChar { it.uppercase() } + (if (up.getString("vip").isNotEmpty()) " · ${vipName(up.getString("vip"))}" else "") + " would like",
+                        Text(Words.of("%1\$s would like").format(up.getString("who").replaceFirstChar { it.uppercase() } + (if (up.getString("vip").isNotEmpty()) " · ${Words.of(vipName(up.getString("vip")))}" else "")),
                             color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1)
                         if (wants.size > 1) Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             wants.forEachIndexed { i, o -> Chip("${i + 1}. ${o.getString("name")}", i == part, look, p, "part-$i") { part = i } }
                         }
                         if (order != null) {
                             Text("${order.getString("cup").replaceFirstChar { it.uppercase() }} · ${order.getString("name")}", color = p.ink, fontFamily = look.world.display, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(orderText(order), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                            Text(orderText(ctx, order), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -203,7 +203,7 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
                     Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(CircleShape).background(if (station == i) p.accent else Color.Transparent)
                         .alpha(if (need[i] || station == i) 1f else 0.55f).clickable(role = Role.Tab) { station = i }.testTag("step-$i")
                         .semantics { selected = station == i; stateDescription = if (done[i] && need[i]) "done" else if (need[i]) "this order needs it" else "not needed" }, contentAlignment = Alignment.Center) {
-                        Text(mark + s, color = if (station == i) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Clip)
+                        Text(mark + Words.of(s), color = if (station == i) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Clip)
                     }
                 }
             }
@@ -218,17 +218,17 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
                         Flow {
                             for ((w, sizes) in view.getJSONObject("wares").let { o -> o.keys().asSequence().map { it to list(o.getJSONArray(it)) }.toList() })
                                 for (s in sizes) Chip(if (sizes.size > 1) "${wordOf("ware", w)} $s" else wordOf("ware", w), cup.ware == w && cup.size == s, look, p, "take-$w-$s") {
-                                    if (held) said = "Serve this cup or tap Bin first."
+                                    if (held) said = Words.of(ctx, "Serve this cup or tap Bin first.")
                                     else { cup = Cup(ware = w, size = s); said = null }
                                 }
                         }
                     }
                     1 -> {
                         val dose = view.getDouble("dose"); val aim = (order?.getInt("shots") ?: 1).coerceAtLeast(1) * dose
-                        Says("${"%.1f".format(grams)} g of ${"%.0f".format(aim)} g · ${if (tamp < 0) "not tamped" else "tamped ${(tamp * 100).toInt()}% level"}${if (locked) " · locked in" else ""}", look, p, "grind-says")
+                        Says(Words.of("%1\$s g of %2\$s g").format("%.1f".format(grams), "%.0f".format(aim)) + " · " + (if (tamp < 0) Words.of("not tamped") else Words.of("tamped %1\$d%% level").format((tamp * 100).toInt())) + (if (locked) " · " + Words.of("locked in") else ""), look, p, "grind-says")
                         if (bubble.floatValue <= 1.5f) Meter((bubble.floatValue + 1) / 2, 0.45f..0.55f, p, "bubble")
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Hold("Grind", look, p, "grind", Modifier.weight(1f), on = !locked && grams < view.getDouble("basket") - 1e-6) {
+                            Hold(Words.of("Grind"), look, p, "grind", Modifier.weight(1f), on = !locked && grams < view.getDouble("basket") - 1e-6) {
                                 val cap = if (view.getBoolean("doser")) min(view.getDouble("basket"), (floor(grams / dose + 1e-6) + 1) * dose) else view.getDouble("basket")
                                 var last = withFrameNanos { it }
                                 while (true) {
@@ -237,22 +237,22 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
                                     if (g > grams) { val k = if (decafOn) "decaf" else "beans"; grounds = if (grams <= 0 || grounds.isEmpty() || grounds == k) k else "mixed"; grams = g; tamp = -1.0 }
                                 }
                             }
-                            Hold("Tamp", look, p, "tamp", Modifier.weight(1f), on = !locked && grams > 0 && tamp < 0, let = { tamp = max(0.0, 1.0 - abs(bubble.floatValue.toDouble())); bubble.floatValue = 2f }) {
+                            Hold(Words.of("Tamp"), look, p, "tamp", Modifier.weight(1f), on = !locked && grams > 0 && tamp < 0, let = { tamp = max(0.0, 1.0 - abs(bubble.floatValue.toDouble())); bubble.floatValue = 2f }) {
                                 val t0 = withFrameNanos { it }
                                 while (true) { val t = (withFrameNanos { it } - t0) / 1e9 + 0.25; bubble.floatValue = (sin(t * 3.1) * 0.7 + sin(t * 7.3) * 0.3).toFloat() }
                             }
                         }
                         Flow {
-                            Chip(if (decafOn) "Decaf beans" else "Regular beans", decafOn, look, p, "decaf") { decafOn = !decafOn }
-                            Chip("Lock in", locked, look, p, "lock", on = !locked && tamp >= 0 && grams >= dose / 2) { locked = true; station = 2 }
-                            Chip("Knock out", false, look, p, "knock", on = grams > 0) { grams = 0.0; grounds = ""; tamp = -1.0; locked = false; spent = false }
+                            Chip(Words.of(if (decafOn) "Decaf beans" else "Regular beans"), decafOn, look, p, "decaf") { decafOn = !decafOn }
+                            Chip(Words.of("Lock in"), locked, look, p, "lock", on = !locked && tamp >= 0 && grams >= dose / 2) { locked = true; station = 2 }
+                            Chip(Words.of("Knock out"), false, look, p, "knock", on = grams > 0) { grams = 0.0; grounds = ""; tamp = -1.0; locked = false; spent = false }
                         }
                     }
                     2 -> {
-                        Says("${cup.shots.size} of ${order?.getInt("shots") ?: 0} shots${if (spent) " · the puck is spent: knock it out to pull again" else if (!locked) " · lock in a tamped handle first" else ""}", look, p, "pull-says")
+                        Says(Words.of("%1\$d of %2\$d shots").format(cup.shots.size, order?.getInt("shots") ?: 0) + (if (spent) " · " + Words.of("the puck is spent: knock it out to pull again") else if (!locked) " · " + Words.of("lock in a tamped handle first") else ""), look, p, "pull-says")
                         Meter(max(0f, gauge.floatValue), view.getJSONArray("sweet").let { it.getDouble(0).toFloat()..it.getDouble(1).toFloat() }, p, "gauge")
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Hold("Pull", look, p, "pull", Modifier.weight(2f), on = ok && locked && !spent && cup.shots.size < 3, let = {
+                            Hold(Words.of("Pull"), look, p, "pull", Modifier.weight(2f), on = ok && locked && !spent && cup.shots.size < 3, let = {
                                 val g = gauge.floatValue.toDouble(); gauge.floatValue = -1f
                                 scope.launch {
                                     val doc = Sync.doc(ctx) ?: return@launch; val js = CatJs.open(ctx) ?: return@launch; val t = LocalDateTime.now()
@@ -267,14 +267,14 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
                                 val t0 = withFrameNanos { it }
                                 while (true) { val t = ((withFrameNanos { it } - t0) / 8e8) % 2; gauge.floatValue = (if (t < 1) t else 2 - t).toFloat() }
                             }
-                            Chip("Knock out", false, look, p, "knock", on = grams > 0) { grams = 0.0; grounds = ""; tamp = -1.0; locked = false; spent = false; station = 1 }
+                            Chip(Words.of("Knock out"), false, look, p, "knock", on = grams > 0) { grams = 0.0; grounds = ""; tamp = -1.0; locked = false; spent = false; station = 1 }
                         }
                     }
                     3 -> {
                         val temp = order?.getDouble("temp"); val foam = order?.getDouble("foam")
                         // poured milk is the cup's now: its heat and foam stay as they went in
-                        Says(if (cup.milkIn > 0) "In the cup: ${milkName(view, cup.liquid)} at ${cup.temp.toInt()}°${temp?.let { ", ordered ${it.toInt()}°" } ?: ""} · foam ${(cup.foam * 100).toInt()}%${foam?.let { ", ordered ${(it * 100).toInt()}%" } ?: ""}"
-                            else if (milk.amount <= 0.005) "The pitcher is empty" else "${milkName(view, milk.milk)} · ${milk.temp.toInt()}°${temp?.let { " of ${it.toInt()}°" } ?: ""} · foam ${(milk.foam * 100).toInt()}%${foam?.let { " of ${(it * 100).toInt()}%" } ?: ""}", look, p, "milk-says")
+                        Says(if (cup.milkIn > 0) Words.of("In the cup: %1\$s at %2\$d°").format(milkName(view, cup.liquid), cup.temp.toInt()) + (temp?.let { ", " + Words.of("ordered %1\$d°").format(it.toInt()) } ?: "") + " · " + Words.of("foam %1\$d%%").format((cup.foam * 100).toInt()) + (foam?.let { ", " + Words.of("ordered %1\$d%%").format((it * 100).toInt()) } ?: "")
+                            else if (milk.amount <= 0.005) Words.of("The pitcher is empty") else "${milkName(view, milk.milk)} · ${milk.temp.toInt()}°" + (temp?.let { " " + Words.of("of %1\$d°").format(it.toInt()) } ?: "") + " · " + Words.of("foam %1\$d%%").format((milk.foam * 100).toInt()) + (foam?.let { " " + Words.of("of %1\$d%%").format((it * 100).toInt()) } ?: ""), look, p, "milk-says")
                         Flow {
                             for (m in list(view.getJSONArray("milks"))) Chip(milkName(view, m), milk.milk == m && milk.amount > 0, look, p, "milk-$m", on = milk.amount < 1.2) {
                                 val add = 1.2 - milk.amount // a carton into the pitcher, to its top (no pouring: one tap)
@@ -282,7 +282,7 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
                             }
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            for ((deep, label) in listOf(false to "Foam", true to "Heat")) Hold(label, look, p, if (deep) "heat" else "foam", Modifier.weight(1f), on = milk.amount > 0.005) {
+                            for ((deep, label) in listOf(false to "Foam", true to "Heat")) Hold(if (deep) androidx.compose.ui.res.stringResource(R.string.w_counter_heat) else Words.of(label), look, p, if (deep) "heat" else "foam", Modifier.weight(1f), on = milk.amount > 0.005) {
                                 while (true) {
                                     val js = CatJs.open(ctx) ?: return@Hold
                                     val stop = if (view.getBoolean("frother") && order != null) order.getDouble("temp") else 0.0
@@ -293,20 +293,20 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
                             }
                         }
                         Flow {
-                            Chip("Pitcher to the line", false, look, p, "pour-pitcher", on = ok && milk.amount > 0.005 && order != null && cup.fill < order.getDouble("fill")) {
+                            Chip(Words.of("Pitcher to the line"), false, look, p, "pour-pitcher", on = ok && milk.amount > 0.005 && order != null && cup.fill < order.getDouble("fill")) {
                                 val add = min(order!!.getDouble("fill") - cup.fill, milk.amount)
                                 cup = cup.copy(liquid = if (cup.liquid.isEmpty() || cup.liquid == milk.milk) milk.milk else "mixed", fill = min(1.0, cup.fill + add),
                                     temp = min(if (cup.ice) 6.0 else 100.0, (cup.temp * cup.milkIn + milk.temp * add) / (cup.milkIn + add)), foam = (cup.foam * cup.milkIn + milk.foam * add) / (cup.milkIn + add), milkIn = cup.milkIn + add)
                                 milk = if (milk.amount - add <= 0.005) Milk() else milk.copy(amount = milk.amount - add)
                             }
-                            Chip("Hot water to the line", false, look, p, "pour-water", on = ok && order != null && cup.fill < order.getDouble("fill")) {
+                            Chip(Words.of("Hot water to the line"), false, look, p, "pour-water", on = ok && order != null && cup.fill < order.getDouble("fill")) {
                                 cup = cup.copy(liquid = if (cup.liquid.isEmpty() || cup.liquid == "water") "water" else "mixed", fill = order!!.getDouble("fill"))
                             }
-                            Chip("Ice", cup.ice, look, p, "ice", on = ok && !cup.ice) { cup = cup.copy(ice = true, fill = min(1.0, cup.fill + 0.2), temp = if (cup.milkIn > 0) min(cup.temp, 6.0) else cup.temp) }
+                            Chip(Words.of("Ice"), cup.ice, look, p, "ice", on = ok && !cup.ice) { cup = cup.copy(ice = true, fill = min(1.0, cup.fill + 0.2), temp = if (cup.milkIn > 0) min(cup.temp, 6.0) else cup.temp) }
                         }
                     }
                     else -> Flow {
-                        for (t in list(view.getJSONArray("teas"))) Chip("$t tea", cup.tea == t, look, p, "tea-$t", on = ok) { cup = cup.copy(tea = if (cup.tea == t) "" else t) }
+                        for (t in list(view.getJSONArray("teas"))) Chip(Words.of("%1\$s tea").format(t), cup.tea == t, look, p, "tea-$t", on = ok) { cup = cup.copy(tea = if (cup.tea == t) "" else t) }
                         for (s in list(view.getJSONArray("syrups"))) Chip(wordOf("syrup", s), cup.syrup == s, look, p, "syrup-$s", on = ok) { cup = cup.copy(syrup = if (cup.syrup == s) "" else s) }
                         for (t in list(view.getJSONArray("toppings"))) Chip(wordOf("topping", t), cup.topping == t, look, p, "topping-$t", on = ok) { cup = cup.copy(topping = if (cup.topping == t) "" else t) }
                         for (k in list(view.getJSONArray("pastries"))) Chip(wordOf("pastry", k), cup.pastry == k, look, p, "pastry-$k", on = ok) { cup = cup.copy(pastry = if (cup.pastry == k) "" else k) }
@@ -314,12 +314,12 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
                 }
             }
             // what comes next, in one line
-            val next = said ?: nextStep(order, need, done, cup, milk, grams, tamp, locked, spent, view)
+            val next = said ?: nextStep(ctx, order, need, done, cup, milk, grams, tamp, locked, spent, view)
             Text(next, color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp).testTag("next"))
             Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Press("Bin", look, p, Modifier.weight(1f).testTag("bin"), fill = false, on = ok) { cup = Cup(); said = null; station = 0 }
-                Press("Serve", look, p, Modifier.weight(2f).testTag("serve"), on = ok && up != null && !busy) {
+                Press(Words.of("Bin"), look, p, Modifier.weight(1f).testTag("bin"), fill = false, on = ok) { cup = Cup(); said = null; station = 0 }
+                Press(Words.of("Serve"), look, p, Modifier.weight(2f).testTag("serve"), on = ok && up != null && !busy) {
                     val who = up!!.getInt("id"); busy = true
                     scope.launch {
                         try {
@@ -335,10 +335,10 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
                             }
                             val r = res
                             said = when {
-                                r == null -> "That customer has gone."
-                                r.getDouble("beans") <= 0 && !r.optBoolean("tray") -> "Handed back: ${r.getInt("score")} of 100. Make it again."
-                                r.optBoolean("tray") -> "On the tray · ${r.getInt("left")} still to make"
-                                else -> "${"★".repeat(r.getInt("stars"))} ${r.getInt("score")} of 100 · ${some(r.getDouble("beans").toLong(), "bean")}${if (r.optBoolean("rave")) " · a rave" else ""}"
+                                r == null -> Words.of(ctx, "That customer has gone.")
+                                r.getDouble("beans") <= 0 && !r.optBoolean("tray") -> Words.of(ctx, "Handed back: %1\$d of 100. Make it again.", r.getInt("score"))
+                                r.optBoolean("tray") -> Words.of(ctx, "On the tray · %1\$d still to make", r.getInt("left"))
+                                else -> "${"★".repeat(r.getInt("stars"))} ${Words.of(ctx, "%1\$d of 100", r.getInt("score"))} · ${some(r.getDouble("beans").toLong(), "bean", "beans", ctx)}${if (r.optBoolean("rave")) " · " + Words.of(ctx, "a rave") else ""}"
                             }
                             if (r != null && (r.getDouble("beans") > 0 || r.optBoolean("tray"))) {
                                 Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); cup = Cup(); milk = Milk(); part = 0; station = 0
@@ -354,38 +354,38 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
 }
 
 // the order's first step not done, in words
-private fun nextStep(o: JSONObject?, need: List<Boolean>, done: List<Boolean>, c: Cup, m: Milk, grams: Double, tamp: Double, locked: Boolean, spent: Boolean, view: JSONObject): String {
-    if (o == null) return "Wait for the next customer."
-    val i = (0 until 5).firstOrNull { need[it] && !done[it] } ?: return "Ready: tap Serve."
+private fun nextStep(ctx: Context, o: JSONObject?, need: List<Boolean>, done: List<Boolean>, c: Cup, m: Milk, grams: Double, tamp: Double, locked: Boolean, spent: Boolean, view: JSONObject): String {
+    if (o == null) return Words.of(ctx, "Wait for the next customer.")
+    val i = (0 until 5).firstOrNull { need[it] && !done[it] } ?: return Words.of(ctx, "Ready: tap Serve.")
     val dose = view.getDouble("dose") * o.getInt("shots").coerceAtLeast(1)
     return when (i) {
-        0 -> "Take a ${o.getString("cup")}."
+        0 -> Words.of(ctx, "Take a %1\$s.").format(o.getString("cup"))
         1 -> when {
-            spent -> "Knock out the puck and grind again."
-            grams < dose - 1 -> "Hold Grind to ${dose.toInt()} g."
-            grams > dose + 1.5 -> "Too much: knock it out and grind ${dose.toInt()} g."
-            tamp < 0 -> "Hold Tamp; let go when the bubble is in the middle."
-            else -> "Lock the handle in."
+            spent -> Words.of(ctx, "Knock out the puck and grind again.")
+            grams < dose - 1 -> Words.of(ctx, "Hold Grind to %1\$d g.", dose.toInt())
+            grams > dose + 1.5 -> Words.of(ctx, "Too much: knock it out and grind %1\$d g.", dose.toInt())
+            tamp < 0 -> Words.of(ctx, "Hold Tamp; let go when the bubble is in the middle.")
+            else -> Words.of(ctx, "Lock the handle in.")
         }
-        2 -> if (spent) "Knock out the puck and grind again." else if (!locked) "Grind, tamp and lock in first." else "Hold Pull; let go in the green."
+        2 -> Words.of(ctx, if (spent) "Knock out the puck and grind again." else if (!locked) "Grind, tamp and lock in first." else "Hold Pull; let go in the green.")
         3 -> when {
-            o.getString("liquid") == "water" -> "Tap Hot water to the line."
-            o.getBoolean("iced") && !c.ice -> "Add ice."
-            m.amount <= 0.005 && c.fill < o.getDouble("fill") - 0.02 -> "Put ${milkName(view, o.getString("liquid"))} in the pitcher."
-            !o.getBoolean("iced") && m.temp < o.getDouble("temp") - 4 -> if (m.foam < o.getDouble("foam") - 0.05) "Hold Foam to ${(o.getDouble("foam") * 100).toInt()}% foam." else "Hold Heat to ${o.getDouble("temp").toInt()}°."
-            else -> "Tap Pitcher to the line."
+            o.getString("liquid") == "water" -> Words.of(ctx, "Tap Hot water to the line.")
+            o.getBoolean("iced") && !c.ice -> Words.of(ctx, "Add ice.")
+            m.amount <= 0.005 && c.fill < o.getDouble("fill") - 0.02 -> Words.of(ctx, "Put %1\$s in the pitcher.").format(milkName(view, o.getString("liquid")))
+            !o.getBoolean("iced") && m.temp < o.getDouble("temp") - 4 -> if (m.foam < o.getDouble("foam") - 0.05) Words.of(ctx, "Hold Foam to %1\$d%% foam.", (o.getDouble("foam") * 100).toInt()) else Words.of(ctx, "Hold Heat to %1\$d°.", o.getDouble("temp").toInt())
+            else -> Words.of(ctx, "Tap Pitcher to the line.")
         }
-        else -> "Add ${listOfNotNull(o.getString("syrup").ifEmpty { null }, o.getString("topping").ifEmpty { null }, o.optString("tea").ifEmpty { null }?.let { "$it tea" }, o.getString("pastry").ifEmpty { null }).joinToString(", ")}."
+        else -> Words.of(ctx, "Add %1\$s.").format(listOfNotNull(o.getString("syrup").ifEmpty { null }, o.getString("topping").ifEmpty { null }, o.optString("tea").ifEmpty { null }?.let { Words.of(ctx, "%1\$s tea").format(it) }, o.getString("pastry").ifEmpty { null }).joinToString(", "))
     }
 }
 
 private fun vipName(v: String) = when (v) { "star" -> "famous guest"; else -> v }
 private fun milkName(view: JSONObject, m: String) = view.getJSONObject("names").getJSONObject("milk").optString(m, m)
-private fun orderText(o: JSONObject) = listOfNotNull(
-    "${o.getInt("shots")} shot${if (o.getInt("shots") == 1) "" else "s"}".takeIf { o.getInt("shots") > 0 }?.let { if (o.getBoolean("decaf")) "$it decaf" else it },
-    o.getString("milk").ifEmpty { null }, o.getString("heat").ifEmpty { null }, o.optString("tea").ifEmpty { null }?.let { "$it tea" },
-    o.getString("syrup").ifEmpty { null }, o.getString("topping").ifEmpty { null }?.let { "$it on top" }, o.optString("note").ifEmpty { null },
-    o.getString("pastry").ifEmpty { null }?.let { "with $it" }).joinToString(" · ")
+private fun orderText(ctx: Context, o: JSONObject) = listOfNotNull(
+    Words.of(ctx, if (o.getInt("shots") == 1) "%1\$d shot" else "%1\$d shots", o.getInt("shots")).takeIf { o.getInt("shots") > 0 }?.let { if (o.getBoolean("decaf")) Words.of(ctx, "%1\$s decaf").format(it) else it },
+    o.getString("milk").ifEmpty { null }, o.getString("heat").ifEmpty { null }, o.optString("tea").ifEmpty { null }?.let { Words.of(ctx, "%1\$s tea").format(it) },
+    o.getString("syrup").ifEmpty { null }, o.getString("topping").ifEmpty { null }?.let { Words.of(ctx, "%1\$s on top").format(it) }, o.optString("note").ifEmpty { null },
+    o.getString("pastry").ifEmpty { null }?.let { Words.of(ctx, "with %1\$s").format(it) }).joinToString(" · ")
 
 @Composable
 private fun Says(t: String, look: Look, p: Palette, tag: String) =
@@ -482,7 +482,7 @@ private fun Hold(t: String, look: Look, p: Palette, tag: String, modifier: Modif
         }.padding(horizontal = 12.dp).testTag(tag), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(t, color = if (held) p.accentInk else p.ink, fontFamily = look.world.display, fontSize = 18.sp, maxLines = 1)
-            Text(if (held) "let go to stop" else "hold", color = if (held) p.accentInk else p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1, textAlign = TextAlign.Center)
+            Text(Words.of(if (held) "let go to stop" else "hold"), color = if (held) p.accentInk else p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1, textAlign = TextAlign.Center)
         }
     }
 }
