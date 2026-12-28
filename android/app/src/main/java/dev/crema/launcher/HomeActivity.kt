@@ -151,7 +151,12 @@ class HomeActivity : ComponentActivity() {
             return
         }
         if (savedInstanceState == null) picked(intent) // a re-created activity would replay the look it was first started with
-        setContent(Calm.recomposer(this)) { Home(apps) }
+        setContent(Calm.recomposer(this)) {
+            // German's long compound words break at a syllable with a hyphen, not at whatever letter the line ends on
+            val german = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "de"
+            if (german) androidx.compose.material3.ProvideTextStyle(androidx.compose.material3.LocalTextStyle.current.copy(hyphens = androidx.compose.ui.text.style.Hyphens.Auto)) { Home(apps) }
+            else Home(apps)
+        }
     }
     // the cat's sandbox is a process of its own: hidden 10 minutes, or the system short of memory, home lets it go
     private val idle = android.os.Handler(android.os.Looper.getMainLooper())

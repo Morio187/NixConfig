@@ -3,6 +3,7 @@ package dev.crema.launcher
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,11 +47,11 @@ internal fun ThemesTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp
         if (c.failed) item { Note(Words.of("That didn't go through, and nothing was spent. Try again in a moment."), look, p) }
         items(all, key = { it.getString("id") }) { t ->
             val id = t.getString("id"); val price = t.getLong("price"); val renown = t.getInt("renown"); val worn = look.id == id
-            Row(card.testTag("theme-$id"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f)) {
-                    Text(t.getString("name"), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Note(Looks.all(ctx).firstOrNull { it.id == id }?.about(ctx) ?: t.getString("about"), look, p)
-                }
+            val words: @Composable (Modifier) -> Unit = { m -> Column(m) {
+                Text(t.getString("name"), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Note(Looks.all(ctx).firstOrNull { it.id == id }?.about(ctx) ?: t.getString("about"), look, p)
+            } }
+            val button: @Composable () -> Unit = {
                 val go = Modifier.testTag("theme-go-$id")
                 if (t.getBoolean("mine")) Press(Words.of(if (worn) "Wearing" else "Wear"), look, p, go, fill = false, on = !worn) { Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); wear(id) }
                 else if (renown > 0) Press(Words.of("At renown %1\$d").format(renown), look, p, go, fill = false, on = false) {}
@@ -58,6 +59,9 @@ internal fun ThemesTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp
                     if (c.free(id)) { Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); c.order("lookBuy", id, 1) { wear(id); done() } }
                 }
             }
+            // at a large font the button goes under the words, which beside it would wrap a few letters a line
+            if (LocalDensity.current.fontScale >= 1.5f) Column(card.testTag("theme-$id"), verticalArrangement = Arrangement.spacedBy(10.dp)) { words(Modifier); button() }
+            else Row(card.testTag("theme-$id"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { words(Modifier.weight(1f)); button() }
         }
     }
 }

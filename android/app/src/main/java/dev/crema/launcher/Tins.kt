@@ -37,6 +37,11 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -219,6 +224,7 @@ class TinCounter(private val ctx: Context, private val scope: CoroutineScope) {
 
 // ---- the tab ----
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 fun TinsTab(look: Look, p: Palette, c: TinCounter, view: ClubView, r: Dp, done: suspend () -> Unit) {
     LaunchedEffect(view, CatJs.lost.intValue) { c.read() }
     val s = c.stock
@@ -230,9 +236,9 @@ fun TinsTab(look: Look, p: Palette, c: TinCounter, view: ClubView, r: Dp, done: 
     val tins = remember(s) { s.getJSONArray("tins").let { a -> List(a.length()) { a.getJSONObject(it) } } }
     LazyColumn(Modifier.fillMaxSize().testTag("club-tins"), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.Bottom) {
+            FlowRow(Modifier.padding(horizontal = 6.dp), itemVerticalAlignment = Alignment.Bottom) { // the unit goes under a long total, never splits
                 Text(grouped(beans), color = p.ink, fontFamily = look.world.display, fontSize = 28.sp, modifier = Modifier.testTag("tins-beans"))
-                Text(" " + Words.of("beans"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(bottom = 4.dp))
+                Text(" " + Words.of("beans"), softWrap = false, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(bottom = 4.dp))
             }
         }
         if (c.failed) item {
@@ -290,7 +296,9 @@ private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans:
                 Text(t.getString("sub"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
                 Text(Words.of("%1\$s of %2\$s skins").format(grouped(t.getLong("mine")), grouped(t.getLong("total"))), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp)
             }
-            Text("×${grouped(have)}", color = if (have > 0) p.ink else p.inkFaint, fontFamily = look.world.display, fontSize = 22.sp, maxLines = 1, modifier = Modifier.testTag("have-$id"))
+            // a count of billions shrinks rather than squeeze the tin's name to a letter a line
+            BasicText("×${grouped(have)}", Modifier.widthIn(max = 132.dp).testTag("have-$id"), TextStyle(if (have > 0) p.ink else p.inkFaint, fontFamily = look.world.display),
+                maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 22.sp))
         }
         if (going != null) Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }.testTag("opening-$id"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(p.sunken)) {

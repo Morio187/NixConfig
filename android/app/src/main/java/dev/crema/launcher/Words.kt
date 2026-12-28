@@ -856,6 +856,7 @@ object Words {
         "rain" to R.string.w_sky_rain,
         "snow" to R.string.w_sky_snow,
         "storm" to R.string.w_sky_storm,
+        "Treat" to R.string.w_place_treat,
     )
     @Composable fun of(en: String): String = ids[en]?.let { stringResource(it) } ?: en
     // the same outside composition (TalkBack's action names, built in semantics blocks and Moves); no context: the English.

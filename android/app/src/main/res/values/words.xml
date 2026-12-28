@@ -852,4 +852,5 @@
     <string name="w_sky_rain">rain</string>
     <string name="w_sky_snow">snow</string>
     <string name="w_sky_storm">storm</string>
+    <string name="w_place_treat">Treat</string>
 </resources>

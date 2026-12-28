@@ -851,4 +851,5 @@
     <string name="w_sky_rain">Regen</string>
     <string name="w_sky_snow">Schnee</string>
     <string name="w_sky_storm">Gewitter</string>
+    <string name="w_place_treat">Leckerli</string>
 </resources>

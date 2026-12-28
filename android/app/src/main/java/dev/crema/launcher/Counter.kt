@@ -140,16 +140,16 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
     val view = v
     Box(Modifier.fillMaxSize().background(p.surface).testTag("counter")) {
         Column(Modifier.fillMaxSize().pageInsets().navigationBarsPadding().padding(horizontal = 16.dp)) {
-            Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 12.dp), verticalAlignment = Alignment.Bottom) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp).padding(top = 12.dp), verticalAlignment = Alignment.Bottom) {
                 Text(Words.of("The counter"), color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.weight(1f))
                 if (view != null) Text(Words.of("Level %1\$d · %2\$s served").format(view.getInt("level"), grouped(view.getLong("served"))), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
             }
             if (view == null) {
-                Text(if (gone) Words.of("The counter opens here once the laptop's café has synced.") else "", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(6.dp))
+                Text(if (gone) Words.of("The counter opens here once the laptop's café has synced.") else "", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp))
                 return@Column
             }
             Text(Words.of("The café earns by itself on the laptop; here you serve by hand."), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp,
-                maxLines = 2, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
+                maxLines = 2, modifier = Modifier.padding(horizontal = 4.dp).padding(bottom = 8.dp))
             val line = view.getJSONArray("line").let { a -> List(a.length()) { a.getJSONObject(it) } }
             val up = line.firstOrNull { it.getInt("id") == pick } ?: line.firstOrNull()
             val wants = up?.getJSONArray("orders")?.let { a -> List(a.length()) { a.getJSONObject(it) } } ?: emptyList()

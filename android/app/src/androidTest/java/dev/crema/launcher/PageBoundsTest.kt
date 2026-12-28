@@ -56,6 +56,11 @@ class PageBoundsTest {
         counter("wardrobe.json:owned", JSONObject().put("house", 1))
         for (k in listOf("shinies", "kinds", "months")) counter("wardrobe.json:$k", JSONObject())
         doc.writeText(JSONObject().put("fields", fields).put("counters", counters).toString())
+        // or a full café's doc, put in the app's own external files by adb (-e doc <name>): the pages with real lists
+        InstrumentationRegistry.getArguments().getString("doc")?.let { File(ctx.getExternalFilesDir(null), it).copyTo(doc, true) }
+        // in German (-e lang de), as Android's per-app language sets it
+        InstrumentationRegistry.getArguments().getString("lang")?.let { l -> InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            ctx.getSystemService(android.app.LocaleManager::class.java).applicationLocales = android.os.LocaleList.forLanguageTags(l) } }
         launch()
     }
     private fun launch() {
@@ -64,14 +69,20 @@ class PageBoundsTest {
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).wait(Until.gone(By.pkg("dev.crema.launcher.test")), 5000)
         Thread.sleep(1500) // the doc read on start
     }
-    @After fun stop() { scenario.close(); doc.delete(); Widgets.save(ctx, emptyList()) }
+    @After fun stop() {
+        scenario.close(); doc.delete(); Widgets.save(ctx, emptyList())
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { ctx.getSystemService(android.app.LocaleManager::class.java).applicationLocales = android.os.LocaleList.getEmptyLocaleList() }
+    }
+    private fun word(en: String) = Words.of(ctx.createConfigurationContext(android.content.res.Configuration(ctx.resources.configuration).apply {
+        setLocales(ctx.getSystemService(android.app.LocaleManager::class.java).applicationLocales.takeIf { !it.isEmpty } ?: android.os.LocaleList.getDefault()) }), en)
 
     private val scrollsDown = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
     private fun node(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true)
     private fun there(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
 
     // long-press an empty spot of home and pick from its menu (More stays open for its second list)
-    private fun menu(vararg items: String) {
+    private fun menu(vararg english: String) {
+        val items = english.map { word(it) }
         for (i in 1..3) {
             node("home").performTouchInput { longClick(Offset(width / 2f, height * 0.42f)) }
             if (runCatching { rule.waitUntil(3000) { rule.onAllNodesWithText(items[0]).fetchSemanticsNodes().isNotEmpty() } }.isSuccess) break
@@ -107,6 +118,27 @@ class PageBoundsTest {
             val widest = node(tag).fetchSemanticsNode().children.map { it.boundsInWindow }.filter { it.width > 0f }.maxBy { it.width }
             assertEquals("$tag centred (left ${widest.left}, right margin ${w - widest.right})", widest.left, w - widest.right, two)
         }
+        // no text squeezed into breaking inside a word ("nebeneinande / r", a tin's name beside a count of billions)
+        val squeezed = mutableListOf<String>()
+        for (n in rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult) and hasAnyAncestor(hasTestTag(tag)), true).fetchSemanticsNodes()) {
+            if (n.boundsInWindow.width <= 0f || n.boundsInWindow.height <= 0f) continue
+            val got = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            n.config[SemanticsActions.GetTextLayoutResult].action?.invoke(got)
+            for (t in got) {
+                val text = t.layoutInput.text.text
+                // a line may end between words ("100 / hineinlegen"); one that ends inside a word is squeezed, unless German's
+                // hyphenation broke it at a syllable (a hyphen drawn, nothing in the text), which leaves 3 letters or more a side
+                val hyphenated = t.layoutInput.style.hyphens == androidx.compose.ui.text.style.Hyphens.Auto
+                for (l in 0 until t.lineCount - 1) {
+                    val start = t.getLineStart(l); val end = t.getLineEnd(l)
+                    if (end <= start || end >= text.length || !text[end - 1].isLetterOrDigit() || !text[end].isLetterOrDigit()) continue
+                    val before = text.substring(start, end).takeLastWhile { it.isLetterOrDigit() }.length
+                    val after = text.substring(end).takeWhile { it.isLetterOrDigit() }.length
+                    if (!hyphenated || before < 3 || after < 3) squeezed += "\"${text.substring(start, end)}|${text.substring(end).take(12)}\""
+                }
+            }
+        }
+        assertTrue("$tag: text broken inside a word (line|next): $squeezed", squeezed.isEmpty())
         // a list runs on under the gesture bar: its rows there scroll clear of it (reach checks the end), so only the bottom is theirs
         val listed = rule.onAllNodes(hasClickAction() and hasAnyAncestor(hasTestTag(tag)) and hasAnyAncestor(scrollsDown), true).fetchSemanticsNodes().map { it.id }.toSet()
         for (n in rule.onAllNodes(hasClickAction() and hasAnyAncestor(hasTestTag(tag)), true).fetchSemanticsNodes()) {
@@ -188,6 +220,11 @@ class PageBoundsTest {
         listOf("collection", "achievements", "tins", "gear", "quests", "sets", "post", "back-room", "themes").forEachIndexed { i, name ->
             node("club-tab-${i + 1}").performScrollTo().performClick(); rule.waitForIdle(); see("club", name = "club-$name")
         }
+        // the coffee game, from the profile, where the café has a counter
+        node("club-tab-0").performScrollTo().performClick(); rule.waitForIdle()
+        if (there("club-profile") && runCatching { node("club-profile").performScrollToNode(hasTestTag("serve-counter")) }.isSuccess) {
+            node("serve-counter").performClick(); see("counter", name = "counter"); close()
+        }
         close()
         menu("The cat's place"); page("cat-place", centred = false) // a room: its signs sit top left on purpose
         menu("More", "Today"); page("today")
@@ -213,7 +250,7 @@ class PageBoundsTest {
         fun sh(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(ui.executeShellCommand(c)).bufferedReader().use { it.readText() }
         val font = sh("settings get system font_scale").trim()
         try {
-            sh("settings put system font_scale 1.3")
+            sh("settings put system font_scale ${InstrumentationRegistry.getArguments().getString("font", "1.3")}") // the largest is 2.0
             scenario.close(); launch()
             all("large", ::plainBack)
         } finally {

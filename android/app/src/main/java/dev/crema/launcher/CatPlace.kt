@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package dev.crema.launcher
 
 import androidx.compose.animation.core.Animatable
@@ -18,6 +19,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -496,14 +498,15 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
         gift?.let { g -> if (giftArt != null) Spacer(Modifier.testTag("place-gift").semantics { contentDescription = g.getString("title") + if (lid.value > 0f) ", opening" else "" }) }
 
         // the signs, top left, on the look's glass: a treat, the club, and the way out
-        Row(Modifier.safeDrawingPadding().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // at a large font the signs go on to a second line rather than squeeze a word to a letter a line
+        FlowRow(Modifier.safeDrawingPadding().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val sign = @Composable { label: String, tag: String, icon: DrawScope.(Color) -> Unit, act: () -> Unit ->
                 Row(Modifier.testTag(tag).background(p.glass, RoundedCornerShape((12 * look.world.round).dp))
                     .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.35f), RoundedCornerShape((12 * look.world.round).dp))
                     .clickable(onClick = act).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     Canvas(Modifier.size(18.dp)) { icon(p.ink) }
                     Spacer(Modifier.width(8.dp))
-                    Text(label, color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp)
+                    Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 1, softWrap = false)
                 }
             }
             val treatLayers = props[treatKind]

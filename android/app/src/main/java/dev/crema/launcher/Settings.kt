@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -367,12 +368,15 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         Column(Modifier.fillMaxWidth().testTag(if (tag.isEmpty() && checked != null) switchTag else tag).clip(seg).background(p.raised).then(whole)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (lead != null) { lead(); Spacer(Modifier.width(16.dp)) }
+                // at a large font the row's own controls go under its words, which would otherwise wrap a letter a line
+                val stack = LocalDensity.current.fontScale >= 1.5f
                 Column(Modifier.weight(1f)) {
                     Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (sub != null) Text(Words.of(sub), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+                    if (stack) Box(Modifier.padding(top = 8.dp)) { end() }
                 }
                 if (checked != null) Switch(checked, if (onClick == null) null else onCheck, colors = switchColors(p), modifier = if (tag.isEmpty()) Modifier else Modifier.testTag(switchTag))
-                end()
+                if (!stack) end()
                 if (nav) Text("›", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 24.sp, modifier = Modifier.padding(start = 12.dp))
             }
             if (i < n - 1) Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(1.dp).background(p.inkFaint.copy(alpha = 0.25f)))
