@@ -117,7 +117,7 @@ class CentreTest {
             ActivityScenario.launch(HomeActivity::class.java).use {
                 open()
                 assertTrue("no access line with the access", !has("mode-access"))
-                rule.onNodeWithTag("mode-work").performClick()
+                rule.onNodeWithTag("mode-work").performScrollTo().performClick()
                 rule.waitUntil(3000) { nm.currentInterruptionFilter == priority }
                 d.pressBack(); rule.waitUntil(5000) { has("live-cup") }
                 rule.onNodeWithTag("live-cup").assertTextContains("Work mode", substring = true).performClick() // a tap ends it, as on the laptop
@@ -148,7 +148,7 @@ class CentreTest {
             ActivityScenario.launch(HomeActivity::class.java).use {
                 open()
                 assertTrue("one line to Android's page", has("mode-access"))
-                rule.onNodeWithTag("mode-work").performClick()
+                rule.onNodeWithTag("mode-work").performScrollTo().performClick()
                 rule.waitUntil(3000) { Barista.mode.value == "work" }
                 assertEquals(was, nm.currentInterruptionFilter)
                 d.pressBack(); rule.waitUntil(5000) { has("live-cup") }
