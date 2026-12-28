@@ -963,7 +963,7 @@ fun Home(apps: LauncherApps) {
             Box(Modifier.fillMaxWidth().offset(y = 10.dp)) {
                 Box(Modifier.align(Alignment.TopEnd).padding(end = 12.dp).testTag("dock-cat").onGloballyPositioned { catAt[0] = it.boundsInWindow() }) {
                     if (garland != null) Spacer(Modifier.matchParentSize().graphicsLayer { }.drawBehind { garland(this) })
-                    Cat(width = 132.dp, skinId = skinId, shadow = p["shadow"], still = placeOpen, // in its place meanwhile
+                    Cat(width = 132.dp, skinId = skinId, shadow = p["shadow"], still = placeOpen || clubOpen, // in its place meanwhile; behind the club it kept breathing, 37 draws a second unseen
                         room = ((wide - 40 - 132 - 12) / (132f / 30f)).toInt(), visit = visit,
                         row = { val r = panelAt[1]; val c = catAt[0]; if (shownPage == 0 && r != null && c != null) rowTop(r, c, inset) else null },
                         away = { pager.isScrollInProgress || drawer.progress > 0f || drag.dragging || shownPage != 0 || covered() })
