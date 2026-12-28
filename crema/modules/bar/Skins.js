@@ -832,8 +832,9 @@ Object.assign(gear, {
         top: [{ f: c, d: "M2 10.8Q6.5 13.8 11 10.8Q11.5 11.8 11.1 12.7Q6.5 15.6 1.9 12.7Q1.5 11.8 2 10.8Z" }, { s: darker(c, 0.25), w: 0.3, d: "M2.6 12Q6.5 14.4 10.4 12" }] }),
     hearthead: c => ({ top: [{ s: "#2a2420", w: 0.4, d: "M2 4.6C2 1 11 1 11 4.6M4.4 2.2L3.6 -0.4M8.6 2.2L9.4 -0.4" }, { f: c, d: hp(3.6, -0.6, 0.5) + hp(9.4, -0.6, 0.5) }] }),
     // a cupid's: one small wing raised from the shoulder and swept up and back, four long primaries fanned out from under
-    // rounded coverts, each feather its own leaf edged dark, so the rows read and the wing holds on a pale coat and ground
-    cupidwings: c => ({ back: [{ f: darker(c, 0.1), s: darker(c, 0.5), w: 0.25, d: [[17.4, 5.6, 22.6, 0.9, 2], [17.6, 6.2, 22.9, 2.9, 2], [17.6, 6.7, 21.9, 4.9, 1.8], [17.4, 7.1, 20.3, 6.5, 1.6]].map(a => leaf(...a)).join("") },
+    // rounded coverts, each feather its own leaf edged dark, so the rows read and the wing holds on a pale coat and ground;
+    // one closed shape a shade darker behind them, so no ground shows between the feathers
+    cupidwings: c => ({ back: [{ f: darker(c, 0.18), d: "M17 7.4L17.4 5.2Q19.8 0.8 22.6 0.4Q23.7 1.7 23.3 2.9Q23.1 4.1 22.2 5Q21.5 6.1 20.5 6.7Q18.8 7.5 17 7.4Z" }, { f: darker(c, 0.1), s: darker(c, 0.5), w: 0.25, d: [[17.4, 5.6, 22.6, 0.9, 2], [17.6, 6.2, 22.9, 2.9, 2], [17.6, 6.7, 21.9, 4.9, 1.8], [17.4, 7.1, 20.3, 6.5, 1.6]].map(a => leaf(...a)).join("") },
         { f: c, s: darker(c, 0.5), w: 0.3, d: "M15 7.6C14.6 4.8 16.2 2 19.6 0.8C20.8 0.4 21.4 1.2 20.6 2Q19.8 3.4 18.8 4.4Q18.4 5.2 18.6 5.8Q17.8 6.6 17.6 7.6Z" },
         { s: darker(c, 0.5), w: 0.22, d: "M15.4 5.6Q16 4.9 16.6 5.4Q17 4.4 17.8 4.6Q18 3.4 18.9 3.4" }] }),
     // cupid: the wings and a small gold bow at the paw, a heart-tipped arrow on its string
@@ -845,11 +846,13 @@ Object.assign(gear, {
     bigbow: c => ({ top: [{ f: c, d: "M6.4 11.8L3.4 10.2V13.4ZM6.4 11.8L9.4 10.2V13.4Z" }, { f: darker(c, 0.3), d: ell(6.4, 11.8, 0.8, 0.8) }] }),
     bunnyears: c => ({ top: [{ f: W, d: "M3.6 3.8C2.6 1 2.8 -2.2 4 -2.3C5.2 -2.4 5.6 0.6 5.2 3.4ZM7.6 3.4C7.6 0.4 8.6 -2.4 9.8 -2.2C10.8 -2 10.4 1 9.2 3.8Z" },
         { f: c, d: "M3.9 3C3.4 1 3.5 -1.4 4.1 -1.5C4.7 -1.5 4.9 0.8 4.8 2.8ZM8.1 2.8C8.2 0.8 8.7 -1.5 9.3 -1.4C9.8 -1.3 9.6 1 9 3Z" }, { s: "#2a2420", w: 0.35, d: "M2.6 4.4Q6.5 2 10.4 4.4" }] }),
-    // the top half of the egg it hatched from, worn as a cap: a tall dome edged dark, its broken rim a row of sharp teeth
-    // with the shell's shaded inside showing between them, a shade down its far side, speckles (c)
-    eggshell: c => ({ top: [{ f: "#fbf6ea", s: "#9a8c74", w: 0.35, d: "M1.8 4.8L2.2 2.4Q3.4 -1.8 6.5 -2Q9.6 -1.8 10.8 2.4L11.2 4.8L10 3.4L9 5L7.8 3.4L6.5 5L5.2 3.4L4 5L3 3.4Z" },
-        { f: "#e0d4bc", d: "M8.4 -1.4Q10.6 -0.2 10.8 2.4L11.2 4.8L10 3.4L9.7 3.9Q10 0.8 8.4 -1.4Z" }, { f: "#c8b898", d: "M3 3.4L4 5L5.2 3.4L6.5 5L7.8 3.4L9 5L10 3.4L10.3 3.9Q6.5 2.8 2.7 3.9Z" },
-        { f: c, d: ell(5.6, 0.4, 0.6, 0.5) + ell(8.4, 1.4, 0.45, 0.4) + ell(4.2, 2.2, 0.35, 0.3) }] }),
+    // the top half of the egg it hatched from, worn on the crown between the ears: a tall dome edged dark, its broken rim
+    // four big teeth across the brow with the shell's shaded inside between them and a shadow right under them on the
+    // head, a shade down its far side, speckles (c)
+    eggshell: c => ({ top: [{ s: "#2a2018", o: 0.3, w: 0.55, d: "M3.2 4.6L3.6 5.5L4.45 3.5L5.3 5.5L6.15 3.5L7 5.5L7.85 3.5L8.7 5.5L9.8 4.6" },
+        { f: "#fbf6ea", s: "#9a8c74", w: 0.35, d: "M3 4L3.1 2.2Q3.8 -2.2 6.5 -2.4Q9.2 -2.2 9.9 2.2L10 4L8.7 5.1L7.85 3.1L7 5.1L6.15 3.1L5.3 5.1L4.45 3.1L3.6 5.1Z" },
+        { f: "#e0d4bc", d: "M8.2 -1.8Q9.8 -0.6 9.9 2.2L10 4L9.4 4.5Q9.6 0.8 8.2 -1.8Z" }, { f: "#c8b898", d: "M3.6 5.1L4.45 3.1L5.3 5.1L6.15 3.1L7 5.1L7.85 3.1L8.7 5.1L9.2 4.7Q6.3 3.7 3.3 4.7Z" },
+        { f: c, d: ell(5.4, 0.2, 0.55, 0.45) + ell(7.9, 1, 0.45, 0.4) + ell(4.4, 2, 0.35, 0.3) }] }),
     bonnet: c => ({ top: [{ f: c, d: "M1 6.6C0.6 1.6 4 0.8 7 1C10.4 1.2 12.6 3 12.2 6.2Q11 3.8 6.6 3.6Q2.4 3.6 1 6.6Z" }, { s: W, w: 0.5, d: "M1.4 6.6Q3.6 9.6 5 11.2" }, { f: "#f4b0c4", d: ell(10.6, 2.6, 0.7, 0.7) }] }),
     confetti: c => ({ body: [{ f: c, d: ell(12, 8, 0.4, 0.3) + ell(19, 10, 0.4, 0.3) + ell(25, 13, 0.4, 0.3) }, { f: "#4b84b6", d: ell(15, 7, 0.4, 0.3) + ell(22, 9, 0.4, 0.3) + ell(14, 13, 0.35, 0.3) },
         { f: "#f2c14e", d: ell(17, 12, 0.4, 0.3) + ell(13, 10.6, 0.35, 0.3) + ell(23.6, 11.4, 0.4, 0.3) }] }),
