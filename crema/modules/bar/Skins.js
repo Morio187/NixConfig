@@ -68,6 +68,8 @@ const HAT = "M1 4.6H12L9.4 3.4L8.4 0Q7.8 -2 5.6 -2.3Q7 -1 6.6 0.6L4 3.4Z"; // th
 // the coat's marks: on the body (uv, CatMoves layOut: x 0 at the chest to 20 at the rump, y 0 on the back line to 10 under the belly),
 // under the near legs; and on the legs (leg, CatMoves legMarkD: x 0..10 down the upper leg (up) or the lower one, y -5..5 across it)
 const coat = o => Object.assign({ uv: true, under: true }, o);
+// a rectangle, its corners rounded r
+const rrect = (x0, y0, x1, y1, r) => `M${x0 + r} ${y0}H${x1 - r}Q${x1} ${y0} ${x1} ${y0 + r}V${y1 - r}Q${x1} ${y1} ${x1 - r} ${y1}H${x0 + r}Q${x0} ${y1} ${x0} ${y1 - r}V${y0 + r}Q${x0} ${y0} ${x0 + r} ${y0}Z`;
 // a lucky cat's still pose (a maneki-neko): sat up, its near front paw raised to beckon
 const BECKON = { sit: 1, eyes: "open", hy: -0.8, tailUp: 0.9, tail: -8, paw: 175, pawX: 6, pawY: -2, reach: 6.5, pawO: 1 };
 const r2 = x => Math.round(x * 100) / 100;
@@ -139,6 +141,8 @@ const ears = {
     crest: { L: "M3.8 4.4Q1.6 2.4 1.4 -1.2Q2.6 0.6 3.4 1Q3 -0.4 3.6 -2Q4.6 0.8 5.6 3.4Z", Li: "M3.9 3.4Q2.6 1.8 2.4 0.4Q3.4 1.6 4.4 2.2Q4 1 4.1 -0.4Q4.8 1.4 5 3.1Z",
         R: "M7.8 3.4Q9.4 0.6 12.8 -0.8Q11.4 0.8 11 1.6Q12.2 1.2 13.2 1.6Q11.2 2.6 10 4.2Z", Ri: "M8.6 3.2Q10 1.4 11.6 0.4Q10.6 1.6 10.2 2.4Q11.2 2.2 12 2.4Q10.8 3 9.8 3.6Z" },
     frill: { L: "M3 4.8L0.2 1.2L1.8 2.1L1.4 -0.2L3.2 1.9L3.9 0.6L5.6 3.4Z", Li: "M3 4.2L1.8 2.4L3.3 2.9L4.7 3.5Z" },
+    // a robot's: a flat plate, its corners rounded, vent slots let into it
+    plate: { L: "M1.5 5.2L1.2 2.1Q1.2 1.4 1.9 1.4H4.3Q5 1.4 5 2.1L5.1 4.6Z", Li: "M1.9 4.3V2.4H2.4V4.3ZM2.85 4.3V2.4H3.35V4.3ZM3.8 4.3V2.4H4.3V4.3Z" },
     none: { L: "M0 0", Li: "M0 0", R: "M0 0", Ri: "M0 0" }, // a bird's, a fish's, a head under a cloth
     horse: { L: "M3 4.6Q2.2 1.8 3.1 -0.8Q4.7 1.3 5.1 3.8Z", Li: "M3.5 3.9Q3.1 2 3.4 0.5Q4.3 1.8 4.5 3.5Z" },
     // a horse's in profile (CatMoves.js skulls horse): two small upright ears on the poll, the far one just behind
@@ -699,13 +703,16 @@ const mythic = [
             { f: "#e8b830", s: "#a07818", w: 0.25, d: ell(6.4, 12.4, 0.85, 0.85) }, { s: "#a07818", w: 0.25, d: "M5.7 12.5H7.1" }],
         fx: { spark: "foxfire" }, moves: ["foxfire", "nine-tail fan"] }],
     ["Ghost", merge(ghostly, { fur: "#eef0f4", shade: "#c8ccd8", inner: "#ffffff", eye: "#2a2a44", iris: "#2a2a44", nose: "#b8bccc", fx: { alpha: 0.82, float: true, glow: "#c8d8ff" }, moves: ["boo", "fades through the bar", "floats off"] })],
-    // a robot: plated, no whiskers; two-tone plates with bold seams and rivets on its body, a jaw hinge and a crown seam on
-    // its head (off the eyes), round joints at the knees and elbows, a tail of separate links (light links, dark gaps)
-    ["Robot", { fur: "#a8b0b8", shade: "#78808a", inner: "#d0d8e0", eye: "#40e0f0", nose: "#40e0f0", stripes: false, planOver: { head: { whiskers: 0 } }, tail: { c: "#a8b0b8", ring: "#4a525c" },
-        body: [coat({ f: "#929aa4", s: "#4a525c", w: 0.5, d: "M1 0.8H7.2V9.2H1ZM13.8 0.8H19.2V9.2H13.8Z" }), coat({ f: "#bcc4cc", s: "#4a525c", w: 0.5, d: "M7.4 0.8H13.6V9.2H7.4Z" }), coat({ f: "#4a525c", d: ell(1.8, 1.6, 0.3, 0.3) + ell(1.8, 8.4, 0.3, 0.3) + ell(6.4, 1.6, 0.3, 0.3) + ell(6.4, 8.4, 0.3, 0.3) + ell(8.2, 1.6, 0.3, 0.3) + ell(8.2, 8.4, 0.3, 0.3) + ell(12.8, 1.6, 0.3, 0.3) + ell(12.8, 8.4, 0.3, 0.3) + ell(14.6, 1.6, 0.3, 0.3) + ell(14.6, 8.4, 0.3, 0.3) + ell(18.4, 1.6, 0.3, 0.3) + ell(18.4, 8.4, 0.3, 0.3) })],
-        head: [{ s: "#5a626c", w: 0.4, d: "M1.4 8.6Q2.2 10.8 4.4 11.8M11.6 8.6Q10.8 10.8 8.6 11.8M6.5 1.8V4" }, { f: "#4a525c", d: ell(1.5, 8.6, 0.4, 0.4) + ell(11.5, 8.6, 0.4, 0.4) }],
-        leg: [{ f: "#5a626c", s: "#d0d8e0", w: 0.3, d: ell(0.2, 0, 1, 1) }],
-        top: [{ s: "#5a626c", w: 0.5, d: "M6.5 3V0.2" }, { f: "#ff5a4a", d: ell(6.5, 0, 0.7, 0.7) }], moves: ["reboot", "scans"] }],
+    // a robot, built from parts: rounded panels on its body, bolted joints at the shoulders, hips, elbows and knees, plate
+    // ears with a dark vent, a dark visor with two round lenses in it, a tail of links, one green status light on its shoulder
+    ["Robot", { fur: "#a8b0b8", shade: "#78808a", inner: "#c4ccd4", eye: "#40e0f0", iris: "#40e0f0", nose: "#4a525c", paw: "#5a626c", ear: "plate", earIn: "#4a525c", dark: "#1a2026", stripes: false,
+        planOver: { head: { whiskers: 0, eye: "round" }, tail: { taper: 0.2 } }, tail: { c: "#a8b0b8", ring: "#6a727c" },
+        body: [coat({ f: "#b4bcc4", s: "#4a525c", w: 0.45, d: rrect(0.6, 0.8, 9.4, 9.4, 1.4) + rrect(10.2, 0.8, 19.4, 9.4, 1.4) }), coat({ s: "#d4dce4", w: 0.3, d: "M1.4 1.6H8.4M11 1.6H18.4" }),
+            coat({ f: "#4a525c", d: [[1.8, 8.2], [8.2, 8.2], [11.4, 8.2], [18.2, 8.2]].map(([u, v]) => ell(u, v, 0.3, 0.3)).join("") }), coat({ f: "#6ad05a", s: "#2a5a2a", w: 0.15, d: ell(7.6, 2.8, 0.5, 0.5) })],
+        head: [{ f: "#1a2026", d: "M1.8 5.3Q6.5 4.4 11.2 5.3Q11.7 6.6 11.2 7.9Q6.5 8.8 1.8 7.9Q1.3 6.6 1.8 5.3Z" }, { s: "#5a626c", w: 0.35, d: "M1.4 8.8Q2.2 10.8 4.4 11.8M11.6 8.8Q10.8 10.8 8.6 11.8" },
+            { f: "#4a525c", d: ell(1.5, 9, 0.4, 0.4) + ell(11.5, 9, 0.4, 0.4) }],
+        leg: [{ up: true, f: "#5a626c", s: "#d0d8e0", w: 0.3, d: ell(0.9, 0, 1.4, 1.4) }, { up: true, f: "#d0d8e0", d: ell(0.9, 0, 0.4, 0.4) }, { f: "#5a626c", s: "#d0d8e0", w: 0.3, d: ell(0.2, 0, 1, 1) }],
+        moves: ["reboot", "scans"] }],
     ["Galaxy", { fur: "#2a2a5a", shade: "#1a1a3a", inner: "#5a4a9a", eye: "#f0e8ff", nose: "#c8b8ff", stripes: false,
         body: [{ f: "#ffffff", d: ell(12, 8, 0.3, 0.3) + ell(15.4, 7, 0.25, 0.25) + ell(18, 9.6, 0.35, 0.35) + ell(21, 8, 0.25, 0.25) + ell(23.6, 11.4, 0.3, 0.3) + ell(14, 12, 0.25, 0.25) }, { f: "#806ac8", o: 0.5, d: ell(18, 9, 4, 1.6) }],
         head: [{ f: "#ffffff", d: ell(5.6, 4, 0.25, 0.25) + ell(9.6, 5.6, 0.3, 0.3) }], fx: { spark: "star" }, moves: ["wish star"] }],
@@ -1245,9 +1252,19 @@ const wildFx = [
 ];
 const wildNames = ["Infinite", "Primordial", "Celestial", "Paradox", "Ascended"];
 const wild = (base, c, i, spark, move) => merge(merge(i === 1 ? recolour(base, darker(c, 0.4)) : base, { fx: { spark } }), merge(wildFx[i](c), { moves: [move], bigMove: "grand finale" }));
+// a comet's dragon: the wyrm's dragon head in profile (horns and all) on the dragon's build, a ridge of spines down its back,
+// plates under its neck and belly, two membrane wings (the far one up behind the near), its tail drawn out into a comet's
+// trail of star-blue; its pale hide edged and shaded darker, so it holds on a pale ground
+const farWing = (c, line) => batWing(c, line).map(m => Object.assign({}, m, { d: m.d.replace(/(-?\d*\.?\d+) (-?\d*\.?\d+)/g, (_, x, y) => r2(+x + 2.2 + (x - 17) * 0.05) + " " + r2(y - 1.6 - (x - 17) * 0.06)) }));
+const cometDragon = c => { const sh = darker(c, 0.34), ln = darker(c, 0.55), pl = mix(c, "#9ab4f4", 0.4);
+    return { plan: "dragon", planOver: { head: WYRM.head, tail: { taper: 0.45, fluff: 0.85 } }, ear: "none", stripes: false, shade: sh, inner: pl, nose: ln, paw: sh, eye: "#1e1414", iris: "#5a7ae0",
+        back: farWing(darker(c, 0.42), ln).concat(batWing(mix(darker(c, 0.18), "#9ab4f4", 0.2), ln)), tail: { w: 3.2, c, tip: "#a8bef8" },
+        body: [WYRM_RIDGE(sh), coat({ f: pl, s: sh, w: 0.25, d: "M-0.6 3.2Q1.4 6.4 4 7.8Q9 8.8 14.6 8.4V10.8Q7 11.2 -0.6 10.8Z" }),
+            coat({ s: ln, w: 0.22, d: "M-0.6 4.6L0.8 4.4M-0.6 6.2L1.8 5.9M-0.6 7.8L3 7.4" + [4.4, 6.2, 8, 9.8, 11.6, 13.4].map(u => `M${u} ${r2(8 + 0.03 * u)}V10.8`).join("") })],
+        moves: ["breathes fire"] }; };
 // a winged or horned beast for the mythics, in colour c
 const beasts = [
-    ["dragon", c => merge(beastHorns(c), { plan: "dragon", ear: "frill", stripes: false, back: batWing(darker(c, 0.2), darker(c, 0.45)), tail: { w: 3.6 }, moves: ["breathes fire"] })],
+    ["dragon", (c, sky) => sky === "Comet" ? cometDragon(c) : merge(beastHorns(c), { plan: "dragon", ear: "frill", stripes: false, back: batWing(darker(c, 0.2), darker(c, 0.45)), tail: { w: 3.6 }, moves: ["breathes fire"] })],
     // a phoenix; a comet's (sky Comet) white, its crest and tail feathers in a comet's cool star-blue to violet, its beak a raptor's horn-grey;
     // a pale one's crest edged as its body is
     ["phoenix", (c, sky) => { const cm = sky === "Comet", hot = cm ? "#9ab4f4" : "#f8c040";
@@ -2373,6 +2390,16 @@ const costumes = {
         top: [{ f: "#f4f2ee", d: "M2.6 10.6Q6.5 12.8 10.4 10.6L10.6 12.2Q6.5 14.6 2.4 12.2Z" },
             { f: "#f4f2ee", s: "#8a8a90", w: 0.2, d: "M5.2 12.8L1.2 10.4L1.8 8.8L5.8 11.4Z" }, { f: "#3a3a40", d: "M4 11.4L5.4 12.4L5 12.8L3.6 11.8Z" }, { f: "#2a8ae8", d: ell(1.2, 9.4, 0.8, 0.8) }, { f: "#c8ecff", d: ell(1.2, 9.4, 0.35, 0.35) }],
         fx: { glow: "#5ab0ff", spark: "portal" } }),
+    // an alien cat of its own (no film creature's likeness): a long smooth skull swept back off its crown in place of ears,
+    // ribs across its back, a tail of tapering segments, a wet shine on its dark hide; green slit eyes, fangs; no drops
+    "meowlien": () => ({ fur: "#24242c", shade: "#16161c", inner: "#30303a", nose: "#16161c", paw: "#30303a", eye: "#0c0c10", iris: "#8ad860", ear: "none", stripes: false, rim: "#5a5a6a",
+        planOver: { head: { whiskers: 0 }, tail: { len: 1.25, taper: 0.8 } }, tail: { c: "#24242c", ring: "#3c3c48" },
+        behind: [{ f: "#24242c", s: "#5a5a6a", w: 0.3, d: "M2.6 5Q3 1.6 7.4 0.8Q12 0 15.8 -1.6Q17.6 -2.2 17.4 -0.6Q16.8 2 13 4.8Q11.4 6.2 10.8 7.2Z" },
+            { s: "#c8d0e0", w: 0.35, o: 0.55, d: "M6.6 1.8Q10.6 0.6 15.6 -1.1" }],
+        body: [coat({ f: "#34343e", s: "#14141a", w: 0.3, d: [2, 4.2, 6.4, 8.6, 10.8, 13, 15.2].map(u => `M${u} -0.2Q${r2(u + 1.4)} 0.4 ${r2(u + 1.6)} 3.6Q${r2(u + 0.8)} 3.8 ${r2(u + 0.2)} 3.2Z`).join("") }),
+            coat({ s: "#c8d0e0", w: 0.25, o: 0.45, d: [2.4, 6.8, 11.2].map(u => `M${u} 0.4Q${r2(u + 0.8)} 0.6 ${r2(u + 1)} 1.6`).join("") + "M1 6Q6 7.6 12 7.2" })],
+        head: [{ s: "#c8d0e0", w: 0.3, o: 0.5, d: "M3.6 3.8Q5.4 2.9 7.2 3" }],
+        fx: { spark: "" } }),
     // a grey sneaking suit, a bandana whose long tails stream behind; the back half under a cardboard box
     "kettle-gear-solid": () => ({ fur: "#7a7060", stripes: false,
         body: [{ f: "#4a5058", uv: true, d: "M-0.5 -0.3Q10 -0.8 20.5 -0.3V10.6H-0.5Z" }, { s: "#30343a", w: 0.3, uv: true, d: "M0.6 5H10M4 0.4V10.4M8 0.4V10.4" },
