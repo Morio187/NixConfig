@@ -68,4 +68,12 @@ class LayoutFileTest {
         // places are part of the widgets: never said on their own
         assertEquals("Restored widgets", LayoutFile.said(LayoutFile.parse(file(""","widgets":["12@0:2:1"],"widgetCells":["12@0:0"]"""))))
     }
+
+    // a stack: its ids in order, at least two, nothing else; part of the widgets, never said on its own
+    @Test fun widgetStacksAreChecked() {
+        assertEquals(listOf("12|7|30"), LayoutFile.parse(file(""","widgetStacks":["12|7|30"]""")).values["widgetStacks"])
+        for (bad in listOf("\"12\"", "\"12|\"", "\"12|x\"", "\"|12|7\"", "\"12,7\"", "3"))
+            assertEquals(bad, listOf("widgetStacks"), LayoutFile.parse(file(""","widgetStacks":[$bad]""")).skipped)
+        assertEquals("Restored widgets", LayoutFile.said(LayoutFile.parse(file(""","widgets":["12@0:2:1"],"widgetStacks":["12|7"]"""))))
+    }
 }

@@ -83,6 +83,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.luminance
@@ -415,6 +416,9 @@ fun Home(apps: LauncherApps) {
     // that, an app installed later joins the last page (as the Pixel Launcher adds new apps), one the user moved off stays off
     var widgets by remember { mutableStateOf(Widgets.specs(ctx)) }
     LaunchedEffect(Widgets.added.intValue) { widgets = Widgets.specs(ctx) } // a pinned widget an app asked for
+    // the stacks, read again with the widgets or after a change only to a stack's order or members (stackTick)
+    var stackTick by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val stacks = remember(widgets, stackTick) { Widgets.stacks(ctx) }
     fun savePages(v: List<List<String>>) {
         // a page with only gaps left goes (unless it holds a widget, or an app is being carried onto a new one); trailing
         // gaps are trimmed, and a widget's page follows its page to where it lands
@@ -617,6 +621,18 @@ fun Home(apps: LauncherApps) {
         else -> null
     }
     drag.slop = androidx.compose.ui.platform.LocalViewConfiguration.current.touchSlop
+    // a carried widget over another's middle (its inner 40 %), no bigger than that one (as shown, or at its smallest): it
+    // would join it. Read from the layout as saved, never from what is drawn: crossing a widget's edge moves it aside
+    // in the preview, and its middle must still be where the user aims. A stack carried joins none; the edges stay a move
+    drag.stackAt = stack@{
+        val cw = Widgets.carried?.takeIf { !it.stack } ?: return@stack null
+        val pg = drag.page - 1
+        val r = drag.targets["page:$pg"]?.takeIf { it.width > 0f } ?: return@stack null
+        val fx = (drag.finger.x - r.left) / (r.width / columns); val fy = (drag.finger.y - r.top) / (r.height / Grid.ROWS)
+        val onto = widgets.firstOrNull { it.page == pg && it.x >= 0 && "widget:${it.id}" != drag.key && fx >= it.x && fx < it.x + it.w && fy >= it.y && fy < it.y + it.h } ?: return@stack null
+        val mid = kotlin.math.abs(fx - (onto.x + onto.w / 2f)) < onto.w * 0.2f && kotlin.math.abs(fy - (onto.y + onto.h / 2f)) < onto.h * 0.2f
+        "stack:${onto.id}".takeIf { mid && minOf(cw.w, cw.minW) <= onto.w && minOf(cw.h, cw.minH) <= onto.h }
+    }
     drag.onDrop = drop@{ from, k, t0 ->
         android.util.Log.d("crema-drop", "${from.substringBefore(':')} -> ${t0?.substringBefore(':')}") // where drops land, for the suite; never the app
         // a drop that lands somewhere feels sure; one on nothing (and not from the drawer, whose apps then join the last page) is refused
@@ -625,7 +641,8 @@ fun Home(apps: LauncherApps) {
         if (k.startsWith("widget:")) {
             val id = k.removePrefix("widget:").toInt()
             val spec = widgets.firstOrNull { it.id == id }
-            if (t0 == "remove") { Undo.removing(ctx, id) { Widgets.save(ctx, Widgets.specs(ctx).filter { it.id != id }) }; widgets = Widgets.specs(ctx) }
+            if (t0 == "remove") { Undo.removing(ctx, Widgets.members(ctx, id)) { Widgets.save(ctx, Widgets.specs(ctx).filter { it.id != id }) }; widgets = Widgets.specs(ctx) }
+            else if (t0 != null && t0.startsWith("stack:")) { Undo.settle(); Widgets.join(ctx, t0.removePrefix("stack:").toInt(), id); widgets = Widgets.specs(ctx); stackTick++ }
             else if (spec != null) widgetPage(t0)?.let { pg -> putWidget(spec, pg, widgetCell(pg)) } // where its top-left is let go
             return@drop
         }
@@ -931,13 +948,21 @@ fun Home(apps: LauncherApps) {
                                 val t = "widget:${spec.id}"
                                 androidx.compose.runtime.DisposableEffect(t) { onDispose { drag.targets.remove(t) } }
                                 val unseen = shift != null && spec.id == carriedId
-                                Box(Modifier.offset(cellW * spec.x, cellH * spec.y).graphicsLayer { alpha = if (unseen) 0f else 1f }.onGloballyPositioned { drag.targets[t] = it.boundsInWindow() }) {
+                                // the one being edited above its neighbours: its chips may reach over the apps below
+                                Box(Modifier.offset(cellW * spec.x, cellH * spec.y).zIndex(if (editingWidget == spec.id) 1f else 0f).graphicsLayer { alpha = if (unseen) 0f else 1f }.onGloballyPositioned { drag.targets[t] = it.boundsInWindow() }) {
                                     WidgetView(spec, columns, cellW, cellH, look, pal(3), radius, editingWidget == spec.id, drag,
                                         moves = Moves.ofWidget(spec.page, appPages.size, ctx, columns) { p -> Grid.spot(columns, Grid.covered(columns, widgets.filter { it.page == p && it.id != spec.id }), spec.w, spec.h) }
                                             .map { (l, t) -> l to { t.split(":").let { putWidget(spec, it[1].toInt(), it.getOrNull(2)?.toInt()) } } },
+                                        members = stacks[spec.id] ?: listOf(spec.id), stackHot = hot == "stack:${spec.id}",
+                                        onStack = { what, m -> when (what) {
+                                            "remove" -> { Undo.removing(ctx, listOf(m)) { Widgets.leave(ctx, spec.id, m) }; widgets = Widgets.specs(ctx) }
+                                            "earlier", "later" -> { Undo.settle(); Widgets.shift(ctx, spec.id, m, if (what == "earlier") -1 else 1) }
+                                            // out onto the page at the stack's size, in the first free block (on a later page when this one is full)
+                                            else -> { Widgets.leave(ctx, spec.id, m); putWidget(Widgets.Spec(m, spec.page, spec.w, spec.h), spec.page, null) }
+                                        }; stackTick++ },
                                         onEdit = { on -> editingWidget = if (on) spec.id else null },
                                         onResize = { putWidget(it, it.page, it.y * columns + it.x) },
-                                        onRemove = { Undo.removing(ctx, spec.id) { Widgets.save(ctx, Widgets.specs(ctx).filter { it.id != spec.id }) }; widgets = Widgets.specs(ctx); editingWidget = null })
+                                        onRemove = { Undo.removing(ctx, Widgets.members(ctx, spec.id)) { Widgets.save(ctx, Widgets.specs(ctx).filter { it.id != spec.id }) }; widgets = Widgets.specs(ctx); editingWidget = null })
                                 }
                             }
                         }
@@ -1073,7 +1098,7 @@ fun Home(apps: LauncherApps) {
         UndoBar(look, p, radius, drag, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(start = 20.dp, end = 20.dp, bottom = 100.dp)) {
             pins = prefs(ctx).getString("pins", "")!!.split("\n").filter { it.isNotEmpty() }
             dock = prefs(ctx).getString("dock", null)?.split("\n")?.filter { it.isNotEmpty() } ?: dockOf(all).map(key)
-            appPagesState.value = null; widgets = Widgets.specs(ctx)
+            appPagesState.value = null; widgets = Widgets.specs(ctx); stackTick++
         }
         // home's long-press: the looks, widgets, and notification dots' access
         // anchored where the finger was, in the look's own colours and corners, as the app menu is
@@ -1137,7 +1162,8 @@ fun Home(apps: LauncherApps) {
         if (pairing) Pairing(look, p, radius) { ok -> pairing = false; if (ok) syncAsked.intValue++ }
         AnimatedVisibility(widgetPicker, preview, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
             WidgetPicker(look, p, drag) { id, at ->
-                if (id != null) widgetPage(at).let { pg -> if (pg != null) putWidget(Widgets.Spec(id), pg, widgetCell(pg)) else putWidget(Widgets.Spec(id), (shownPage - 1).coerceAtLeast(0), null) }
+                if (id != null && at?.startsWith("stack:") == true) { Undo.settle(); Widgets.join(ctx, at.removePrefix("stack:").toInt(), id); widgets = Widgets.specs(ctx); stackTick++ }
+                else if (id != null) widgetPage(at).let { pg -> if (pg != null) putWidget(Widgets.Spec(id), pg, widgetCell(pg)) else putWidget(Widgets.Spec(id), (shownPage - 1).coerceAtLeast(0), null) }
                 widgetPicker = false
             }
         }

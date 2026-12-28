@@ -25,6 +25,10 @@
     <string name="w_widget_remove">Entfernen</string>
     <string name="w_widget_settings">Widget-Einstellungen</string>
     <string name="w_widget_done">Fertig</string>
+    <string name="w_stack_earlier">Nach vorn</string>
+    <string name="w_stack_later">Nach hinten</string>
+    <string name="w_stack_out">Aus dem Stapel nehmen</string>
+    <string name="w_stack_of">Widget %1$d von %2$d</string>
     <string name="w_search">Suchen</string>
     <string name="w_set_back">‹  Startbildschirm-Einstellungen</string>
     <string name="w_set_layout">Layout</string>
@@ -834,6 +838,7 @@
     <string name="w_backup_dock">Dock</string>
     <string name="w_backup_widgets">Widgets</string>
     <string name="w_backup_cells">Widget-Plätze</string>
+    <string name="w_backup_stacks">Widget-Stapel</string>
     <string name="w_backup_grid">Raster</string>
     <string name="w_backup_hidden">ausgeblendete Apps</string>
     <string name="w_backup_unsuggested">nicht vorgeschlagene Apps</string>

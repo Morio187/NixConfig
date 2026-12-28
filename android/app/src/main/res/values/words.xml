@@ -26,6 +26,10 @@
     <string name="w_widget_remove">Remove</string>
     <string name="w_widget_settings">Widget settings</string>
     <string name="w_widget_done">Done</string>
+    <string name="w_stack_earlier">Move earlier</string>
+    <string name="w_stack_later">Move later</string>
+    <string name="w_stack_out">Take out of stack</string>
+    <string name="w_stack_of">Widget %1$d of %2$d</string>
     <string name="w_search">Search</string>
     <string name="w_set_back">‹  Home settings</string>
     <string name="w_set_layout">Layout</string>
@@ -835,6 +839,7 @@
     <string name="w_backup_dock">dock</string>
     <string name="w_backup_widgets">widgets</string>
     <string name="w_backup_cells">widget places</string>
+    <string name="w_backup_stacks">widget stacks</string>
     <string name="w_backup_grid">grid</string>
     <string name="w_backup_hidden">hidden apps</string>
     <string name="w_backup_unsuggested">apps left out of suggestions</string>

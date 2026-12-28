@@ -43,19 +43,19 @@ object Undo {
     class Layout(val prefs: Map<String, String?>, val widgets: List<Widgets.Spec>)
     var before by mutableStateOf<Layout?>(null)
         private set
-    private var widget: Int? = null // a removed widget's id, let go when the window ends
-    private val keys = listOf("pins", "pages", "dock")
+    private var widget = emptyList<Int>() // a removed widget's ids (a stack's all), let go when the window ends
+    private val keys = listOf("pins", "pages", "dock", "widgetStacks")
 
     // `remove` takes something off home; the layout before it is kept, and the bar offers it back
-    fun removing(ctx: Context, widgetId: Int? = null, remove: () -> Unit) {
+    fun removing(ctx: Context, widgetIds: List<Int> = emptyList(), remove: () -> Unit) {
         settle()
         val p = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
         val b = Layout(keys.associateWith { p.getString(it, null) }, Widgets.specs(ctx))
         remove()
-        before = b; widget = widgetId
+        before = b; widget = widgetIds
     }
     // the window is over, or a new change began: the removal stands
-    fun settle() { widget?.let { Widgets.host.deleteAppWidgetId(it) }; widget = null; before = null }
+    fun settle() { widget.forEach { Widgets.host.deleteAppWidgetId(it) }; widget = emptyList(); before = null }
     // the layout as it was; home then reads it again
     fun undo(ctx: Context) {
         val b = before ?: return
@@ -63,7 +63,7 @@ object Undo {
         b.prefs.forEach { (k, v) -> if (v == null) e.remove(k) else e.putString(k, v) }
         e.apply()
         Widgets.save(ctx, b.widgets)
-        widget = null; before = null
+        widget = emptyList(); before = null
     }
 }
 

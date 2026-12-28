@@ -3,6 +3,8 @@ package dev.crema.launcher
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.stateDescription
+import kotlinx.coroutines.launch
 import androidx.compose.ui.semantics.semantics
 import android.app.Activity
 import android.appwidget.AppWidgetHost
@@ -115,7 +117,8 @@ object Widgets {
     val added = androidx.compose.runtime.mutableIntStateOf(0)
     // a widget being carried: how home draws it under the finger (a snapshot of its view; the picker's preview for a new
     // one) and its size in cells, which also sizes the block lit where it would land
-    class Carried(val image: androidx.compose.ui.graphics.ImageBitmap?, val w: Int, val h: Int)
+    // minW, minH: the smallest it can be (resize); stack: it is one, and joins none
+    class Carried(val image: androidx.compose.ui.graphics.ImageBitmap?, val w: Int, val h: Int, val minW: Int = w, val minH: Int = h, val stack: Boolean = false)
     var carried by mutableStateOf<Carried?>(null)
     var cellDp: Pair<Float, Float>? = null // home's cell in dp (its first app page): the picker's widgets take their size at it
 
@@ -135,7 +138,47 @@ object Widgets {
         }
         return out
     }
-    fun remove(ctx: Context, id: Int) { host.deleteAppWidgetId(id); save(ctx, specs(ctx).filter { it.id != id }) }
+    fun remove(ctx: Context, id: Int) { members(ctx, id).forEach { host.deleteAppWidgetId(it) }; save(ctx, specs(ctx).filter { it.id != id }) }
+
+    // stacks: widgets in one place, one shown at a time, swiped through (as iOS's and One UI's). "widgetStacks" holds
+    // each as its ids in order ("5|9|12", groups by ","); the one of them in "widgets" is the stack's place on the grid
+    // (its anchor), the others live only here. A stack comes only from the user's own drop
+    fun stacks(ctx: Context): Map<Int, List<Int>> {
+        val placed = specs(ctx).map { it.id }.toSet()
+        return prefs(ctx).getString("widgetStacks", "")!!.split(",").mapNotNull { g ->
+            val ids = g.split("|").mapNotNull { it.toIntOrNull() }
+            ids.singleOrNull { it in placed }?.takeIf { ids.size > 1 }?.let { it to ids }
+        }.toMap()
+    }
+    fun members(ctx: Context, id: Int) = stacks(ctx)[id] ?: listOf(id)
+    // every id home holds: the grid's and the stacks' others
+    fun ids(ctx: Context) = specs(ctx).flatMap { members(ctx, it.id) }
+    private fun saveStacks(e: android.content.SharedPreferences.Editor, m: Map<Int, List<Int>>) =
+        e.putString("widgetStacks", m.values.filter { it.size > 1 }.joinToString(",") { it.joinToString("|") })
+    // `id` (a placed single widget, or a new one) into the stack or widget `onto`, shown last; it takes that place's size
+    fun join(ctx: Context, onto: Int, id: Int) {
+        if (id == onto || stacks(ctx).containsKey(id)) return
+        val m = stacks(ctx).toMutableMap()
+        m[onto] = members(ctx, onto).filter { it != id } + id
+        saveStacks(put(prefs(ctx).edit(), specs(ctx).filter { it.id != id }), m).apply()
+    }
+    // `id` out of the stack placed as `anchor`: gone (remove; its host id is the caller's, for Undo), or back on the grid
+    // as `out`. When the anchor itself leaves, the next one takes its place; one left is a single widget again
+    fun leave(ctx: Context, anchor: Int, id: Int, out: Spec? = null) {
+        val m = stacks(ctx).toMutableMap()
+        val rest = (m.remove(anchor) ?: return).filter { it != id }
+        val next = if (id == anchor) rest.first() else anchor
+        if (rest.size > 1) m[next] = rest
+        val specs = specs(ctx).map { if (it.id == anchor) it.copy(id = next) else it } + listOfNotNull(out)
+        saveStacks(put(prefs(ctx).edit(), specs), m).apply()
+    }
+    // the stack's order: `id` one place earlier (by -1) or later (+1)
+    fun shift(ctx: Context, anchor: Int, id: Int, by: Int) {
+        val l = members(ctx, anchor).toMutableList(); val i = l.indexOf(id); val j = i + by
+        if (i < 0 || j !in l.indices) return
+        l.add(j, l.removeAt(i))
+        saveStacks(prefs(ctx).edit(), stacks(ctx) + (anchor to l)).apply()
+    }
     fun update(ctx: Context, spec: Spec) = save(ctx, specs(ctx).map { if (it.id == spec.id) spec else it })
 
     // a provider's size in cells: its own (min) size, and the smallest it can be resized to
@@ -150,6 +193,8 @@ object Widgets {
     // clear it at each down and leave a vertical drag to a widget whose content can scroll that way, as the Pixel's do
     // weak: a view kept here would keep its home alive after a recreate (aRecreatedHomeIsLetGo)
     var under: Pair<java.lang.ref.WeakReference<android.view.View>, androidx.compose.ui.geometry.Offset>? = null
+    // the down was on a stack: a vertical swipe there goes through the stack, not to the drawer or the shade
+    var stackUnder = false
     // whether the view under window point x, y, or one inside it, can scroll its content in dir (as canScrollVertically)
     fun scrolls(v: android.view.View, x: Float, y: Float, dir: Int): Boolean {
         val at = IntArray(2).also { v.getLocationInWindow(it) }
@@ -161,25 +206,48 @@ object Widgets {
 // one placed widget, `w` x `h` grid cells, on the look's glass. A tap is the widget's own; a hold frames it with four
 // handles that resize it cell by cell (as the Pixel Launcher's do) and chips to remove or set it up again; a hold
 // and a move carries it (DragDrop.kt), to another page or to Remove. One whose provider is gone draws nothing at all
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit.Dp, cellH: androidx.compose.ui.unit.Dp,
                look: Look, p: Palette, radius: androidx.compose.ui.unit.Dp, editing: Boolean, drag: DragState,
-               moves: List<Pair<String, () -> Unit>> = emptyList(),
+               moves: List<Pair<String, () -> Unit>> = emptyList(), members: List<Int> = listOf(spec.id), stackHot: Boolean = false,
+               onStack: (what: String, id: Int) -> Unit = { _, _ -> },
                onEdit: (Boolean) -> Unit, onResize: (Widgets.Spec) -> Unit, onRemove: () -> Unit) {
     val ctx = LocalContext.current
-    val info = remember(spec.id) { AppWidgetManager.getInstance(ctx).getAppWidgetInfo(spec.id) } ?: return
+    val mgr = remember { AppWidgetManager.getInstance(ctx) }
+    val info = remember(spec.id) { mgr.getAppWidgetInfo(spec.id) } ?: return
+    // a stack: its widgets one above the other, one shown; a vertical swipe goes through them, the dots show only then
+    val stack = members.size > 1
+    val count = androidx.compose.runtime.rememberUpdatedState(members.size)
+    val pager = androidx.compose.foundation.pager.rememberPagerState { count.value }
+    val shown = members.getOrElse(pager.currentPage) { spec.id }
+    val shownInfo = remember(shown) { mgr.getAppWidgetInfo(shown) } ?: info
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    // a finger moving the stack (a raw scroll isn't the pager's own "in progress"), till it has settled
+    var moving by remember { mutableStateOf(false) }
+    // what a stack offers in its frame and to TalkBack: the shown one earlier or later, out onto the page
+    fun stackActs() = buildList<Pair<String, () -> Unit>> {
+        val n = pager.currentPage
+        // the pager keeps the shown one in view by its key as the order changes
+        if (n > 0) add("Move earlier" to { onStack("earlier", shown) })
+        if (n < members.size - 1) add("Move later" to { onStack("later", shown) })
+        add("Take out of stack" to { onStack("out", shown) })
+    }
     val density = ctx.resources.displayMetrics.density
     val c = remember(spec.id, cellW, cellH) { Widgets.cells(info, density, cellW.value, cellH.value, columns) }
     val w = (if (spec.w > 0) spec.w else c[0]).coerceIn(1, columns)
     val h = (if (spec.h > 0) spec.h else c[1]).coerceIn(1, 6)
-    val canW = info.resizeMode and AppWidgetProviderInfo.RESIZE_HORIZONTAL != 0
-    val canH = info.resizeMode and AppWidgetProviderInfo.RESIZE_VERTICAL != 0
+    // a stack resizes as one: only the way all of its widgets can
+    val infos = remember(members) { members.mapNotNull { mgr.getAppWidgetInfo(it) } }
+    val canW = infos.all { it.resizeMode and AppWidgetProviderInfo.RESIZE_HORIZONTAL != 0 }
+    val canH = infos.all { it.resizeMode and AppWidgetProviderInfo.RESIZE_VERTICAL != 0 }
     // the size being dragged to, in cells, while a handle is held
     var live by remember(spec) { mutableStateOf(w to h) }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val origin = remember { arrayOf(androidx.compose.ui.geometry.Offset.Zero) }
     val toWindow = remember { ToWindow() } // home shrinks while carrying: the finger through the layer, not beside it
-    val view = remember { arrayOfNulls<android.view.View>(1) }
+    val views = remember { HashMap<Int, android.view.View>() }
+    val view = arrayOf(views[shown])
     val (lw, lh) = live
     val shape = RoundedCornerShape(radius)
     val keyFocus = androidx.compose.ui.platform.LocalFocusManager.current
@@ -187,22 +255,53 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
         Modifier.testTag("widget-${spec.id}").size(cellW * lw, cellH * lh).padding(4.dp)
             // TalkBack: what the frame's handles and a carry do, as actions: a cell wider or narrower, taller or shorter
             // within what the widget allows, another page (Moves.kt), Remove
-            .semantics { customActions = buildList {
+            .semantics { if (stack) stateDescription = Words.of(ctx, "Widget %1\$d of %2\$d").format(pager.currentPage + 1, members.size)
+                customActions = buildList {
                 fun size(label: String, nw: Int, nh: Int, ok: Boolean) { if (ok) add(androidx.compose.ui.semantics.CustomAccessibilityAction(Words.of(ctx, label)) { onResize(spec.copy(w = nw, h = nh)); true }) }
                 size("Wider", w + 1, h, canW && w < columns); size("Narrower", w - 1, h, canW && w > c[2])
                 size("Taller", w, h + 1, canH && h < 6); size("Shorter", w, h - 1, canH && h > c[3])
                 moves.forEach { (l, act) -> add(androidx.compose.ui.semantics.CustomAccessibilityAction(l) { act(); true }) }
-                add(androidx.compose.ui.semantics.CustomAccessibilityAction(Words.of(ctx, "Remove")) { onRemove(); true })
+                if (stack) for ((label, act) in stackActs()) add(androidx.compose.ui.semantics.CustomAccessibilityAction(Words.of(ctx, label)) { act(); true })
+                add(androidx.compose.ui.semantics.CustomAccessibilityAction(Words.of(ctx, "Remove")) { if (stack) onStack("remove", shown) else onRemove(); true })
             } }
             .onGloballyPositioned { origin[0] = it.positionInWindow(); toWindow.at = it }
             // a keyboard: Enter goes into the widget's own views, Menu frames it as a hold does (Keys.kt)
             .keyStop(p, radius, { keyFocus.moveFocus(androidx.compose.ui.focus.FocusDirection.Enter) }) { onEdit(true) }
+            // a stack's vertical swipe, seen before the widget's own view (which then gets a cancel) and after home's
+            // swipes, which leave it to the stack (stackUnder); a sideways one stays the pager's
+            .then(if (!stack) Modifier else Modifier.pointerInput(spec.id) {
+                awaitEachGesture {
+                    val pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = pass)
+                    Widgets.stackUnder = true
+                    val vt = androidx.compose.ui.input.pointer.util.VelocityTracker()
+                    var total = androidx.compose.ui.geometry.Offset.Zero
+                    var swiping = false
+                    while (true) {
+                        val ch = awaitPointerEvent(pass).changes.firstOrNull { it.id == down.id } ?: break
+                        vt.addPosition(ch.uptimeMillis, ch.position)
+                        if (!ch.pressed) break
+                        val d = ch.position - ch.previousPosition
+                        total += d
+                        if (!swiping && kotlin.math.abs(total.y) > viewConfiguration.touchSlop && kotlin.math.abs(total.y) > kotlin.math.abs(total.x) * 1.2f) swiping = true
+                        else if (!swiping && kotlin.math.abs(total.x) > viewConfiguration.touchSlop) return@awaitEachGesture
+                        if (swiping) { ch.consume(); moving = true; pager.dispatchRawDelta(-d.y) }
+                    }
+                    if (swiping) {
+                        val vy = vt.calculateVelocity().y
+                        val to = when { vy < -600f -> pager.currentPage + (if (pager.currentPageOffsetFraction > 0f) 1 else 0)
+                            vy > 600f -> pager.currentPage - (if (pager.currentPageOffsetFraction < 0f) 1 else 0)
+                            else -> pager.currentPage }
+                        scope.launch { try { pager.animateScrollToPage(to.coerceIn(0, count.value - 1)) } finally { moving = false } }
+                    }
+                }
+            })
             // seen before the widget's own view: a hold is home's, anything shorter is the widget's
             .pointerInput(spec.id, drag) {
                 awaitEachGesture {
                     val pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial
                     val down = awaitFirstDown(requireUnconsumed = false, pass = pass)
-                    view[0]?.let { Widgets.under = java.lang.ref.WeakReference(it) to origin[0] + down.position } // after home's swipes saw this down: they ask on their slop
+                    views[members.getOrElse(pager.currentPage) { spec.id }]?.let { Widgets.under = java.lang.ref.WeakReference(it) to origin[0] + down.position } // after home's swipes saw this down: they ask on their slop
                     val held = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                         while (true) {
                             val ch = awaitPointerEvent(pass).changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull
@@ -219,7 +318,8 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
                         if (!ch.pressed) break
                         if (!carrying && !HomePrefs.locked(ctx) && (ch.position - down.position).getDistance() > viewConfiguration.touchSlop) {
                             carrying = true; onEdit(false)
-                            Widgets.carried = Widgets.Carried(view[0]?.takeIf { it.width > 0 && it.height > 0 }?.let { v -> runCatching { v.drawToBitmap().asImageBitmap() }.getOrNull() }, w, h)
+                            Widgets.carried = Widgets.Carried(views[members.getOrElse(pager.currentPage) { spec.id }]?.takeIf { it.width > 0 && it.height > 0 }?.let { v -> runCatching { v.drawToBitmap().asImageBitmap() }.getOrNull() }, w, h,
+                                c[2], c[3], stack)
                             drag.start("widget:${spec.id}", "page", toWindow(ch.position), down.position + androidx.compose.ui.geometry.Offset(4.dp.toPx(), 4.dp.toPx())) // where in its cells (inside its 4 dp inset): the cell taken lands under the finger
                         }
                         if (carrying) drag.move(toWindow(ch.position))
@@ -231,16 +331,33 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
     ) {
         androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(p.glass, shape).padding(6.dp)) {
             val colours = remember(p) { Widgets.colours(p) }
-            AndroidView(
-                factory = { Widgets.host.createView(it.applicationContext, spec.id, info).also { v -> view[0] = v } },
+            @Composable fun one(id: Int, i: AppWidgetProviderInfo) = AndroidView(
+                factory = { Widgets.host.createView(it.applicationContext, id, i).also { v -> views[id] = v } },
                 update = { v ->
                     v.updateAppWidgetSize(android.os.Bundle(), listOf(android.util.SizeF((cellW * lw).value - 20f, (cellH * lh).value - 20f)))
                     v.setColorResources(colours) // the same colours again are a no-op in AppWidgetHostView
                 },
+                onRelease = { views.remove(id) },
                 // the look's corners, inside the glass's: a widget's own background follows the look, not the system's radius
                 modifier = Modifier.fillMaxSize().clip(RoundedCornerShape((radius - 6.dp).coerceAtLeast(0.dp))),
             )
+            if (!stack) one(spec.id, info)
+            else androidx.compose.foundation.pager.VerticalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = false, key = { members.getOrElse(it) { -it } }) { n ->
+                val id = members.getOrElse(n) { return@VerticalPager }
+                val i = remember(id) { mgr.getAppWidgetInfo(id) } ?: return@VerticalPager // its provider is gone: an empty place
+                androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().testTag("stack-page-$id")) { one(id, i) }
+            }
+            // the dots, on the stack's end edge, only while it moves
+            val on = moving || pager.isScrollInProgress
+            val dots by androidx.compose.animation.core.animateFloatAsState(if (stack && on) 1f else 0f, androidx.compose.animation.core.tween(if (on) 120 else 400), label = "dots")
+            if (stack && dots > 0f) Column(Modifier.align(Alignment.CenterEnd).testTag("stack-dots").alpha(dots).padding(end = 2.dp)
+                .background(p.raised.copy(alpha = 0.7f), RoundedCornerShape(6.dp)).padding(horizontal = 3.dp, vertical = 4.dp),
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
+                members.indices.forEach { n -> androidx.compose.foundation.layout.Box(Modifier.size(6.dp).background(if (n == pager.currentPage) p.accent else p.inkFaint.copy(alpha = 0.6f), RoundedCornerShape(3.dp))) }
+            }
         }
+        // a widget carried over this one's middle: let go and it joins (DragDrop's "stack:")
+        if (stackHot) androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().testTag("stack-hot").border(4.dp, androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f), shape).padding(1.dp).border(3.dp, p.accent, shape))
         if (editing) {
             // the frame and its handles: drag one and the widget grows or shrinks a whole cell at a time
             androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().border(2.dp, p.accent, shape))
@@ -275,13 +392,16 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
             handle("handle-bottom", Alignment.BottomCenter, canH, 0, 1)
         }
     }
-    if (editing) Row(Modifier.padding(start = 4.dp, bottom = 6.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+    // a stack's chips wrap inside its width, so its five stay on screen at any font; a single widget's row as it was
+    if (editing) androidx.compose.foundation.layout.FlowRow((if (stack) Modifier.width(cellW * lw).padding(end = 4.dp) else Modifier).testTag("widget-chips").padding(start = 4.dp, bottom = 6.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
         @Composable fun chip(label: String, act: () -> Unit) = Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
             modifier = Modifier.background(p.raised, RoundedCornerShape(radius)).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), RoundedCornerShape(radius))
                 .clickable(onClick = act).padding(horizontal = 14.dp, vertical = 8.dp))
-        chip("Remove", onRemove)
-        if (info.configure != null && info.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE != 0)
-            chip("Widget settings") { tryOpen(ctx, "Widget settings aren't available") { Widgets.host.startAppWidgetConfigureActivityForResult(ctx as Activity, spec.id, 0, 0, null) } }
+        // in a stack: the widget shown (Remove, its settings), its place in the stack, and out of it
+        if (stack) chip("Remove") { onStack("remove", shown) } else chip("Remove", onRemove)
+        if (shownInfo.configure != null && shownInfo.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE != 0)
+            chip("Widget settings") { tryOpen(ctx, "Widget settings aren't available") { Widgets.host.startAppWidgetConfigureActivityForResult(ctx as Activity, shown, 0, 0, null) } }
+        if (stack) stackActs().forEach { (l, act) -> chip(l, act) }
         chip("Done") { onEdit(false) }
     }
 }
@@ -347,11 +467,11 @@ fun WidgetPicker(look: Look, p: Palette, drag: DragState, close: (Int?, String?)
                         ch.consume()
                         if (!lifted) { lifted = true; keyboard?.hide(); focus.clearFocus()
                             val c = Widgets.cellDp?.let { (cw, chh) -> Widgets.cells(info, ctx.resources.displayMetrics.density, cw, chh, ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getInt("columns", 4)) }
-                            Widgets.carried = Widgets.Carried(preview, c?.get(0) ?: 2, c?.get(1) ?: 2)
+                            Widgets.carried = Widgets.Carried(preview, c?.get(0) ?: 2, c?.get(1) ?: 2, c?.get(2) ?: 2, c?.get(3) ?: 2)
                             drag.start("widget:new", "picker", origin[0] + ch.position) } // the keyboard would cover home
                         drag.move(origin[0] + ch.position)
                     },
-                    onDragEnd = { if (lifted) drag.end()?.second?.takeIf { it.startsWith("cell:") || it.startsWith("page:") || it.startsWith("widget:") }?.let { pick(info, it) } },
+                    onDragEnd = { if (lifted) drag.end()?.second?.takeIf { it.startsWith("cell:") || it.startsWith("page:") || it.startsWith("widget:") || it.startsWith("stack:") }?.let { pick(info, it) } },
                     onDragCancel = { if (lifted) drag.cancel() },
                 )
             }

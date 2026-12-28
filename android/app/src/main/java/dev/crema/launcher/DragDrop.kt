@@ -73,6 +73,8 @@ class DragState {
     // a place home claims for a carried app whatever is under the finger: over a widget's cells, the place that widget
     // moves aside for (HomeActivity's room); Remove and Uninstall still come first
     var claim: () -> String? = { null }
+    // the stack a carried widget would join here ("stack:<id>"), home's: the finger on a widget's middle, the size fits
+    var stackAt: () -> String? = { null }
     var claimed: String? = null // the claim the last carry was let go on, till its drop reads it (not a TalkBack move's)
     // where a carried entry would land, the one answer for the highlight and the drop: what is under the finger (the
     // smallest: Remove, Uninstall, a dock slot, an entry's middle for a folder, a place), else the nearest place on the
@@ -89,6 +91,7 @@ class DragState {
             (if (widget) name == "remove" || name == "uninstall" || name.startsWith("page:") || name.startsWith("cell:") || name.startsWith("widget:") else !name.startsWith("page:")) &&
             !(name.startsWith("home:") && carries(name.substringAfter("|"))) }
         val u = under.minByOrNull { it.value.width * it.value.height }?.key
+        if (widget && u != "remove" && u != "uninstall") stackAt()?.let { return it } // let go: it joins that one's stack
         if (!widget && u != "remove" && u != "uninstall") claim()?.let { return it }
         u?.let { return it }
         if (widget) return if (page > 0 && from == "picker") "page:${page - 1}" else null // a placed one let go off a page stays where it was

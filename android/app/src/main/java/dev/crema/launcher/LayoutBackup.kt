@@ -33,6 +33,7 @@ internal object LayoutFile {
     private const val MAX_ENTRY = 2048 // one app, shortcut or folder entry (a folder holds its apps' keys)
     private val widget = Regex("\\d{1,9}@\\d{1,3}:\\d{1,2}:\\d{1,2}") // Widgets.Spec.entry
     private val widgetCell = Regex("\\d{1,9}@\\d{1,2}:\\d{1,2}") // Widgets.Spec.cellEntry
+    private val widgetStack = Regex("\\d{1,9}(\\|\\d{1,9}){1,31}") // a stack's ids in order (Widgets.stacks)
     private val lookId = Regex("[a-z0-9]{0,40}")
 
     // what was valid, by pref key, and the keys that were there but wrong (said to the user, never applied)
@@ -57,6 +58,7 @@ internal object LayoutFile {
             "pages" to { v -> (v as? JSONArray)?.takeIf { it.length() in 1..50 }?.let { a -> (0 until a.length()).map { list(a.opt(it), 30) ?: return@let null } } },
             "widgets" to { list(it, 64) { w -> (w as? String)?.takeIf { widget.matches(it) } } },
             "widgetCells" to { list(it, 64) { w -> (w as? String)?.takeIf { widgetCell.matches(it) } } }, // where on its page each sits
+            "widgetStacks" to { list(it, 64) { w -> (w as? String)?.takeIf { widgetStack.matches(it) } } },
             "columns" to { (it as? Int)?.takeIf { c -> c in 2..5 } },
             "hidden" to { list(it, 1000)?.toSet() },
             "unsuggested" to { list(it, 1000)?.toSet() }, // packages left out of the drawer's suggested row
@@ -76,12 +78,12 @@ internal object LayoutFile {
 
     // the user's words for what a restore brought back
     private val names = mapOf("pins" to "page 1", "pages" to "app pages", "dock" to "dock", "widgets" to "widgets",
-        "widgetCells" to "widget places", "columns" to "grid", "hidden" to "hidden apps", "unsuggested" to "apps left out of suggestions", "blends" to "drawer shelf",
+        "widgetCells" to "widget places", "widgetStacks" to "widget stacks", "columns" to "grid", "hidden" to "hidden apps", "unsuggested" to "apps left out of suggestions", "blends" to "drawer shelf",
         "dockIdeas" to "suggested apps in the dock", "weatherGlass" to "weather glass", "look" to "look", "starLooks" to "favourite looks")
     // lost: the file's widgets that couldn't come back (their ids belong to another phone or an earlier install).
     // say: the phone's language (Words), else English
     fun said(p: Parsed, lost: Int = 0, say: (String) -> String = { it }): String {
-        val back = p.values.keys.filter { it != "widgetCells" && (it != "widgets" || lost < (p.values["widgets"] as? List<*>)?.size ?: 0) } // places are part of the widgets
+        val back = p.values.keys.filter { it != "widgetCells" && it != "widgetStacks" && (it != "widgets" || lost < (p.values["widgets"] as? List<*>)?.size ?: 0) } // places are part of the widgets
         fun list(keys: List<String>) = keys.joinToString(", ") { say(names[it]!!) }
         return (if (p.values.isEmpty()) say("Nothing to restore in that file") else if (back.isEmpty()) say("Nothing could be restored") else say("Restored %1\$s").format(list(back))) +
             (if (p.skipped.isEmpty()) "" else say("; left out, not valid: %1\$s").format(list(p.skipped))) +
@@ -94,7 +96,7 @@ internal object LayoutFile {
 // (res/xml/crema_backup_rules.xml).
 object LayoutBackup {
     private const val NAME = "crema"
-    private val layoutKeys = listOf("pins", "pages", "dock", "widgets", "widgetCells", "columns", "hidden", "unsuggested", "blends", "dockIdeas", "weatherGlass")
+    private val layoutKeys = listOf("pins", "pages", "dock", "widgets", "widgetCells", "widgetStacks", "columns", "hidden", "unsuggested", "blends", "dockIdeas", "weatherGlass")
     // the last result, by row: kept outside the sheet, since a restore relaunches home under it
     internal val said = mutableStateOf<Pair<Int, String>?>(null)
 
@@ -108,6 +110,7 @@ object LayoutBackup {
         p.getString("pages", null)?.let { runCatching { o.put("pages", JSONArray(it)) } }
         lines("widgets", ",")?.let { o.put("widgets", it) }
         lines("widgetCells", ",")?.let { o.put("widgetCells", it) }
+        lines("widgetStacks", ",")?.let { o.put("widgetStacks", it) }
         if (p.contains("columns")) o.put("columns", p.getInt("columns", 4))
         p.getStringSet("hidden", null)?.let { o.put("hidden", JSONArray(it.sorted())) }
         p.getStringSet("unsuggested", null)?.let { o.put("unsuggested", JSONArray(it.sorted())) }
@@ -148,11 +151,16 @@ object LayoutBackup {
             val kept = listed.filter { it.id in ours }
             lost = listed.size - kept.size
             if (kept.isNotEmpty() || listed.isEmpty()) {
-                // the widgets on home now that the file doesn't place: let go, not left bound to nothing
-                Widgets.specs(ctx).filter { s -> kept.none { it.id == s.id } }.forEach { Widgets.host.deleteAppWidgetId(it.id) }
-                e.putString("widgets", kept.joinToString(",") { it.entry() })
-                // their places as the file had them; a file from before places has none: they settle into the top rows
+                // the file's stacks whose widgets are all still crema's, each on one kept widget
                 val ids = kept.map { it.id }.toSet()
+                val stacks = (v["widgetStacks"] as? List<*>)?.map { (it as String).split("|").map(String::toInt) }
+                    ?.filter { g -> g.all { it in ours } && g.count { it in ids } == 1 }.orEmpty()
+                val keep = ids + stacks.flatten()
+                // the widgets on home now that the file doesn't place: let go, not left bound to nothing
+                Widgets.ids(ctx).filter { it !in keep }.forEach { Widgets.host.deleteAppWidgetId(it) }
+                e.putString("widgets", kept.joinToString(",") { it.entry() })
+                e.putString("widgetStacks", stacks.joinToString(",") { it.joinToString("|") })
+                // their places as the file had them; a file from before places has none: they settle into the top rows
                 val cells = (v["widgetCells"] as? List<*>)?.map { it as String }?.filter { c -> c.substringBefore("@").toIntOrNull() in ids }
                 if (cells != null) e.putString("widgetCells", cells.joinToString(",")) else e.remove("widgetCells")
             }
@@ -166,7 +174,7 @@ object LayoutBackup {
     // nothing hidden. The look stays: it is the café, not the layout
     fun reset(ctx: Context) {
         Widgets.init(ctx)
-        Widgets.specs(ctx).forEach { Widgets.host.deleteAppWidgetId(it.id) }
+        Widgets.ids(ctx).forEach { Widgets.host.deleteAppWidgetId(it) }
         val e = ctx.getSharedPreferences(NAME, Context.MODE_PRIVATE).edit()
         layoutKeys.forEach { e.remove(it) }
         e.commit()
