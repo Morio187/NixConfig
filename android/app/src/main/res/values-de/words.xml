@@ -731,6 +731,7 @@
     <string name="w_counter_of_deg">von %1$d°</string>
     <string name="w_counter_of_pc">von %1$d%%</string>
     <string name="w_counter_foam">Schäumen</string>
+    <string name="w_counter_heat">Erhitzen</string>
     <string name="w_counter_pitcher">Kännchen bis zur Linie</string>
     <string name="w_counter_water">Heißes Wasser bis zur Linie</string>
     <string name="w_counter_ice">Eis</string>
@@ -755,8 +756,8 @@
     <string name="w_counter_tap_water">Tippe auf „Heißes Wasser bis zur Linie“.</string>
     <string name="w_counter_add_ice">Gib Eis dazu.</string>
     <string name="w_counter_put_milk">Gib %1$s ins Kännchen.</string>
-    <string name="w_counter_hold_foam">Halte Schäumen bis %1$d%% Schaum.</string>
-    <string name="w_counter_hold_heat">Halte Wärme bis %1$d°.</string>
+    <string name="w_counter_hold_foam">Halte „Schäumen“ bis %1$d%% Schaum.</string>
+    <string name="w_counter_hold_heat">Halte „Erhitzen“ bis %1$d°.</string>
     <string name="w_counter_tap_pitcher">Tippe auf „Kännchen bis zur Linie“.</string>
     <string name="w_counter_add">Gib %1$s dazu.</string>
     <string name="w_counter_shot">%1$d Shot</string>

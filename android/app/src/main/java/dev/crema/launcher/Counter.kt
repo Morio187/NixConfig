@@ -282,7 +282,7 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
                             }
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            for ((deep, label) in listOf(false to "Foam", true to "Heat")) Hold(Words.of(label), look, p, if (deep) "heat" else "foam", Modifier.weight(1f), on = milk.amount > 0.005) {
+                            for ((deep, label) in listOf(false to "Foam", true to "Heat")) Hold(if (deep) androidx.compose.ui.res.stringResource(R.string.w_counter_heat) else Words.of(label), look, p, if (deep) "heat" else "foam", Modifier.weight(1f), on = milk.amount > 0.005) {
                                 while (true) {
                                     val js = CatJs.open(ctx) ?: return@Hold
                                     val stop = if (view.getBoolean("frother") && order != null) order.getDouble("temp") else 0.0

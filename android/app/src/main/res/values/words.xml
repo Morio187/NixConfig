@@ -732,6 +732,7 @@
     <string name="w_counter_of_deg">of %1$d°</string>
     <string name="w_counter_of_pc">of %1$d%%</string>
     <string name="w_counter_foam">Foam</string>
+    <string name="w_counter_heat">Heat</string>
     <string name="w_counter_pitcher">Pitcher to the line</string>
     <string name="w_counter_water">Hot water to the line</string>
     <string name="w_counter_ice">Ice</string>
