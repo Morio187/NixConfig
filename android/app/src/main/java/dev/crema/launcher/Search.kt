@@ -270,7 +270,10 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<Str
     }
     val ink = p.ink
     // what was typed, worked out: the top row, as on the laptop (a sum or a question matches no app)
-    Sums.answer(q, say = { Words.of(ctx, it) })?.let { a -> group("Answer", listOf(Hit("answer", a.text, "${a.sub} · " + Words.of(ctx, "Tap to copy"), { Equals(ink) }) { Search.copy(ctx, a.text) })) }
+    // a currency first ("20 usd in eur"): its day's table is fetched once a currency is asked (Rates.kt)
+    (Rates.answer(q, Rates.table.value, fetching = Rates.fetching, say = { Words.of(ctx, it) }) ?: Sums.answer(q, say = { Words.of(ctx, it) }))?.let { a ->
+        val worked = a.text.any { it.isDigit() } // the line without rates copies nothing
+        group("Answer", listOf(Hit("answer", a.text, if (worked) "${a.sub} · " + Words.of(ctx, "Tap to copy") else a.sub, { Equals(ink) }) { if (worked) Search.copy(ctx, a.text) })) }
     // apps come first (the grid above), then Settings, contacts and the web, as on the Pixel
     // crema's own: the café club, once the laptop's has synced
     val t = q.trim().lowercase()

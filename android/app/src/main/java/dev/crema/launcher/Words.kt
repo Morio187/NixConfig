@@ -699,6 +699,9 @@ object Words {
         "Dear barista," to R.string.w_post_dear,
         "%1\$s · now %2\$s of %3\$s%4\$s" to R.string.w_post_gift_now,
         "Greetings from %1\$s" to R.string.w_post_greetings,
+        "Getting the day's exchange rates…" to R.string.w_rates_getting,
+        "No exchange rates yet: they need the internet once" to R.string.w_rates_none,
+        "%1\$s · ECB rates of %2\$s" to R.string.w_rates_of,
     )
     @Composable fun of(en: String): String = ids[en]?.let { stringResource(it) } ?: en
     // the same outside composition (TalkBack's action names, built in semantics blocks and Moves); no context: the English.

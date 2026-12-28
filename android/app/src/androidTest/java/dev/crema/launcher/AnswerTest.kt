@@ -145,4 +145,44 @@ class AnswerTest {
                 java.io.File(java.io.File(ctx.filesDir, "shots").apply { mkdirs() }, "search-files.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
         } finally { CleanUp.testRoot = null; for (u in made) r.delete(u, null, null) }
     }
+
+    // a currency: the ECB's whole day's table is fetched once, by its fixed address (nothing typed goes with it), then
+    // answers from the kept table; the services' answers are the test's own (fetchForTests)
+    private val ecb = """<gesmes:Envelope><Cube><Cube time='2026-12-24'><Cube currency='USD' rate='1.2500'/><Cube currency='GBP' rate='0.8000'/></Cube></Cube></gesmes:Envelope>"""
+    private fun freshRates() { java.io.File(ctx.filesDir, "ecb-rates.xml").delete(); Rates.table.value = null; Rates.triedAt = 0L }
+    private var open = false
+    private fun ask(q: String) {
+        if (!open) { node("home").performTouchInput { swipeUp(startY = bottom * 0.85f, endY = top + height * 0.3f, durationMillis = 200) }; rule.waitForIdle(); open = true }
+        node("drawer-search").performTextReplacement(q); rule.waitForIdle()
+    }
+    @Test fun aCurrencyIsConvertedFromTheDaysTable() {
+        freshRates()
+        val asked = java.util.Collections.synchronizedList(mutableListOf<String>())
+        fetchForTests = { url -> asked.add(url); if (url == Rates.URL) ecb else throw java.io.IOException("not this one") }
+        try {
+            ask("20 usd in eur")
+            rule.waitUntil(5000) { runCatching { rule.onNodeWithTag("answer").assertTextContains("16", substring = true) }.isSuccess }
+            rule.onNodeWithTag("answer").assertTextContains("16.00 EUR", substring = true).assertTextContains("ECB rates of", substring = true)
+            ask("20 $ in €"); rule.waitUntil(3000) { runCatching { rule.onNodeWithTag("answer").assertTextContains("16.00 EUR", substring = true) }.isSuccess }
+            ask("25 dollar in pound"); rule.waitUntil(3000) { runCatching { rule.onNodeWithTag("answer").assertTextContains("16.00 GBP", substring = true) }.isSuccess }
+            assertEquals("one fetch, of the table alone", listOf(Rates.URL), asked.toList())
+            node("answer").performClick()
+            rule.waitUntil(3000) { clip.primaryClip?.getItemAt(0)?.text?.toString() == "16.00 GBP" }
+        } finally { fetchForTests = null; freshRates() }
+    }
+    @Test fun withoutTheNetworkTheKeptTableAnswersOrItSaysSo() {
+        freshRates()
+        fetchForTests = { throw java.io.IOException("no network") }
+        try {
+            ask("20 usd in eur")
+            rule.waitUntil(5000) { runCatching { rule.onNodeWithTag("answer").assertTextContains("No exchange rates yet", substring = true) }.isSuccess }
+            // a table kept from two days ago answers offline, with its date
+            freshRates()
+            java.io.File(ctx.filesDir, "ecb-rates.xml").apply { writeText(ecb); setLastModified(System.currentTimeMillis() - 2 * 24 * 3600_000L) }
+            Rates.load(ctx)
+            ask("20 usd in euro")
+            rule.waitUntil(5000) { runCatching { rule.onNodeWithTag("answer").assertTextContains("16.00 EUR", substring = true) }.isSuccess }
+            rule.onNodeWithTag("answer").assertTextContains("2026", substring = true)
+        } finally { fetchForTests = null; freshRates() }
+    }
 }

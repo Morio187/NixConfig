@@ -693,4 +693,7 @@
     <string name="w_post_dear">Dear barista,</string>
     <string name="w_post_gift_now">%1$s · now %2$s of %3$s%4$s</string>
     <string name="w_post_greetings">Greetings from %1$s</string>
+    <string name="w_rates_getting">Getting the day\'s exchange rates…</string>
+    <string name="w_rates_none">No exchange rates yet: they need the internet once</string>
+    <string name="w_rates_of">%1$s · ECB rates of %2$s</string>
 </resources>

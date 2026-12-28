@@ -692,4 +692,7 @@
     <string name="w_post_dear">Hallo Barista,</string>
     <string name="w_post_gift_now">%1$s · jetzt %2$s von %3$s%4$s</string>
     <string name="w_post_greetings">Grüße aus %1$s</string>
+    <string name="w_rates_getting">Die Tageskurse werden geladen …</string>
+    <string name="w_rates_none">Noch keine Wechselkurse: Dafür braucht es einmal Internet</string>
+    <string name="w_rates_of">%1$s · EZB-Kurse vom %2$s</string>
 </resources>

@@ -14,7 +14,7 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 // What the drawer's search answers by itself: a date, a time elsewhere, a measure ("250 ml to oz", as the laptop's
-// launcher) or a sum. All on the phone, and typed text is only ever parsed, never run. No currencies: rates need the network.
+// launcher) or a sum. All on the phone, and typed text is only ever parsed, never run. Currencies are Rates.kt's: they need the day's table.
 object Sums {
     data class Answer(val text: String, val sub: String)
 
@@ -33,7 +33,7 @@ object Sums {
 
     // "1.234,5" and "1,234.5" both read; a lone separator is the decimal one ("1,5", "1.5"), unless it stands where this
     // phone's language groups thousands ("1.234" in German). A leading zero is a phone number or a date, not a number
-    private fun number(s: String, locale: Locale): BigDecimal? {
+    internal fun number(s: String, locale: Locale): BigDecimal? {
         val seps = s.count { it == '.' || it == ',' }
         val group = grouped.matchEntire(s)?.groupValues?.get(1)
         val plain = when {

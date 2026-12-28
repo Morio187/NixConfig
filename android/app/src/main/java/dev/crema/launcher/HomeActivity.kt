@@ -1310,6 +1310,10 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     val me = remember { android.os.Process.myUserHandle() }
     val appCtx = LocalContext.current
     val work = remember(all) { Work.user(appCtx) } // from the profiles: a paused profile lists no apps, but keeps its tab
+    // a currency asked: the kept rates, and the day's table once a day (Rates.kt); nothing typed is sent
+    LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Rates.load(appCtx) } }
+    val currency = Rates.asks(q)
+    LaunchedEffect(currency) { if (currency) Rates.want(appCtx) }
     // the tabs swipe as the Pixel's do: a fling before the hold is the pager's; a hold starts a carry instead
     val tabs = androidx.compose.foundation.pager.rememberPagerState { if (work != null) 2 else 1 }
     val tabScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -1397,7 +1401,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = {
                 // a name hit only: with category hits alone ("music") the key still searches the web, as before
                 val top = shown.firstOrNull()?.takeIf { Search.rank(it.title.lowercase(), q.trim().lowercase()) >= 0 }
-                val sum = Sums.answer(q, say = { Words.of(ctx, it) })
+                val sum = (Rates.answer(q, Rates.table.value) ?: Sums.answer(q, say = { Words.of(ctx, it) }))?.takeIf { a -> a.text.any { it.isDigit() } }
                 if (sum != null) Search.copy(ctx, sum.text) else if (q.isNotBlank() && top != null) tryOpen(ctx) { apps.startMainActivity(top.componentName, top.user, null, null) } else if (q.isNotBlank()) Search.web(ctx, q.trim())
             }),
             textStyle = TextStyle(color = p.ink, fontFamily = look.world.ui, fontSize = 18.sp),
