@@ -29,10 +29,11 @@ class CatJs private constructor(private val sandbox: JavaScriptSandbox, private 
 
     suspend fun call(fn: String, vararg args: Any): String = lock.withLock {
         // quoted off the caller's thread: a doc of 5,000 skins is ~300 KB, and the callers are mostly on the main thread
-        val a = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { args.joinToString(", ") { if (it is String) JSONObject.quote(it) else it.toString() } }
+        // the call's whole text too: "$fn($a)" on the main thread copied the doc again, 73 ms of a club opening (debug)
+        val code = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { args.joinToString(", ", "$fn(", ")") { if (it is String) JSONObject.quote(it) else it.toString() } }
         val t0 = android.os.SystemClock.uptimeMillis()
         val why: Exception = try {
-            val out = kotlinx.coroutines.withTimeoutOrNull(LIMIT) { eval("$fn($a)") }
+            val out = kotlinx.coroutines.withTimeoutOrNull(LIMIT) { eval(code) }
             val ms = android.os.SystemClock.uptimeMillis() - t0
             if (out != null && ms > 1_000) android.util.Log.w("crema-cat", "$fn took $ms ms") // the slow ones leave a trace
             if (out != null) backoff = 1_000L // it answers: a later failure starts from a short pause again
