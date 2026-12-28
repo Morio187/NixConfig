@@ -702,6 +702,10 @@ object Words {
         "Getting the day's exchange rates…" to R.string.w_rates_getting,
         "No exchange rates yet: they need the internet once" to R.string.w_rates_none,
         "%1\$s · ECB rates of %2\$s" to R.string.w_rates_of,
+        "Barista modes" to R.string.w_mode_title,
+        "Work mode" to R.string.w_mode_work,
+        "Game mode" to R.string.w_mode_game,
+        "Do not disturb needs crema's access, which Android's own page turns on" to R.string.w_mode_access,
     )
     @Composable fun of(en: String): String = ids[en]?.let { stringResource(it) } ?: en
     // the same outside composition (TalkBack's action names, built in semantics blocks and Moves); no context: the English.

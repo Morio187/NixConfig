@@ -695,4 +695,8 @@
     <string name="w_rates_getting">Die Tageskurse werden geladen …</string>
     <string name="w_rates_none">Noch keine Wechselkurse: Dafür braucht es einmal Internet</string>
     <string name="w_rates_of">%1$s · EZB-Kurse vom %2$s</string>
+    <string name="w_mode_title">Barista-Modi</string>
+    <string name="w_mode_work">Arbeitsmodus</string>
+    <string name="w_mode_game">Spielmodus</string>
+    <string name="w_mode_access">Für „Bitte nicht stören“ braucht crema Zugriff, den Androids eigene Seite einschaltet</string>
 </resources>

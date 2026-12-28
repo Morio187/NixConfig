@@ -259,10 +259,30 @@ fun ControlCentre(look: Look, p: Palette, clean: (() -> Unit)? = null, close: ()
             OrderSpike(look, p, close)
             title("Volume")
             Volume(look, p)
+            title("Barista modes")
+            BaristaModes(look, p, ::open)
             title("Toggles")
             Toggles(look, p, ::open)
         }
     }
+}
+
+// the laptop's barista modes (Barista.kt): a tap turns one on, again turns it off; without the access, one line to Android's page
+@Composable
+private fun BaristaModes(look: Look, p: Palette, open: (Intent) -> Unit) {
+    val ctx = LocalContext.current
+    LaunchedEffect(Unit) { Barista.load(ctx) }
+    val mode by Barista.mode
+    var access by remember { mutableStateOf(Barista.access(ctx)) }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(Unit) { owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { access = Barista.access(ctx) } } // back from Android's page
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        for ((m, name) in listOf("work" to "Work mode", "game" to "Game mode"))
+            Chip(look, p, Words.of(name), "mode-$m", on = mode == m) { Barista.set(ctx, if (mode == m) null else m) }
+    }
+    if (!access) Text(Words.of("Do not disturb needs crema's access, which Android's own page turns on") + "  ›", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp,
+        modifier = Modifier.padding(top = 8.dp).testTag("mode-access").clip(RoundedCornerShape((10 * look.world.round).dp))
+            .clickable(role = androidx.compose.ui.semantics.Role.Button) { open(Barista.accessPage()) }.padding(vertical = 6.dp))
 }
 
 @Composable
@@ -491,11 +511,15 @@ fun LiveCup(look: Look, p: Palette, open: () -> Unit) {
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     // ticks only while home is on screen: back on it, it reads the time at once
     LaunchedEffect(brew.end) { owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { while (brew.running()) { now = System.currentTimeMillis(); delay(1000) }; now = System.currentTimeMillis() } }
-    if (!brew.running(now)) return
-    val text = Words.of("Brewing · %1\$s").format(clock(brew.left(now)))
-    Row(Modifier.padding(top = 8.dp).testTag("live-cup").clip(RoundedCornerShape(50)).background(p.glass).clickable(onClick = open).padding(horizontal = 14.dp, vertical = 8.dp),
+    // a brew first, else a barista mode, which a tap ends (as the laptop's live cup)
+    val mode by Barista.mode
+    LaunchedEffect(Unit) { Barista.load(ctx) }
+    val brewing = brew.running(now)
+    if (!brewing && mode == null) return
+    val text = if (brewing) Words.of("Brewing · %1\$s").format(clock(brew.left(now))) else Words.of(if (mode == "game") "Game mode" else "Work mode")
+    Row(Modifier.padding(top = 8.dp).testTag("live-cup").clip(RoundedCornerShape(50)).background(p.glass).clickable(onClick = if (brewing) open else ({ Barista.set(ctx, null) })).padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Mug(brew.level(now), p, 20.dp)
+        Mug(if (brewing) brew.level(now) else 1f, p, 20.dp)
         Spacer(Modifier.width(8.dp))
         Text(text, color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 240.dp))
     }

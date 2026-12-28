@@ -15,6 +15,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 import org.junit.After
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
+import androidx.compose.ui.test.assertTextContains
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
@@ -95,5 +97,65 @@ class CentreTest {
                 Sky.kind = "clear"; rule.waitUntil(3000) { !has("weather-glass") }
             }
         } finally { weatherGlass(ctx, before) }
+    }
+
+    // the laptop's barista modes: Do not disturb on, and back as it was on leaving, also after a restart of crema, but
+    // never over a change made by hand. The access is granted here over adb, on the emulator only (on a phone the user
+    // turns it on in Android's page)
+    private val nm = ctx.getSystemService(android.app.NotificationManager::class.java)
+    private fun emulatorOnly() = org.junit.Assume.assumeTrue("emulator only", android.os.Build.FINGERPRINT.contains("generic") || android.os.Build.PRODUCT.contains("sdk"))
+    private fun freshModes() {
+        ctx.getSharedPreferences("crema", android.content.Context.MODE_PRIVATE).edit().remove("baristaMode").remove("dndBefore").remove("dndSet").commit()
+        Barista.mode.value = null
+    }
+    @Test fun aBaristaModeTurnsOnDoNotDisturbAndGivesItBack() {
+        emulatorOnly()
+        d.executeShellCommand("cmd notification allow_dnd ${ctx.packageName}")
+        val all = android.app.NotificationManager.INTERRUPTION_FILTER_ALL; val priority = android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY
+        try {
+            nm.setInterruptionFilter(all); freshModes()
+            ActivityScenario.launch(HomeActivity::class.java).use {
+                open()
+                assertTrue("no access line with the access", !has("mode-access"))
+                rule.onNodeWithTag("mode-work").performClick()
+                rule.waitUntil(3000) { nm.currentInterruptionFilter == priority }
+                d.pressBack(); rule.waitUntil(5000) { has("live-cup") }
+                rule.onNodeWithTag("live-cup").assertTextContains("Work mode", substring = true).performClick() // a tap ends it, as on the laptop
+                rule.waitUntil(3000) { nm.currentInterruptionFilter == all }
+                rule.waitUntil(3000) { !has("live-cup") }
+            }
+            // a restart of crema between: the mode and what was before come back from prefs
+            Barista.set(ctx, "game"); assertEquals(priority, nm.currentInterruptionFilter)
+            Barista.mode.value = null
+            Barista.set(ctx, null); assertEquals(all, nm.currentInterruptionFilter)
+            // a change made by hand meanwhile stays
+            Barista.set(ctx, "work")
+            nm.setInterruptionFilter(android.app.NotificationManager.INTERRUPTION_FILTER_ALARMS)
+            Thread.sleep(500)
+            Barista.set(ctx, null); Thread.sleep(500)
+            assertEquals(android.app.NotificationManager.INTERRUPTION_FILTER_ALARMS, nm.currentInterruptionFilter)
+        } finally {
+            freshModes(); runCatching { nm.setInterruptionFilter(all) }
+            d.executeShellCommand("cmd notification disallow_dnd ${ctx.packageName}")
+        }
+    }
+    @Test fun withoutTheAccessAModeStillWorks() {
+        emulatorOnly()
+        d.executeShellCommand("cmd notification disallow_dnd ${ctx.packageName}")
+        freshModes()
+        val was = nm.currentInterruptionFilter
+        try {
+            ActivityScenario.launch(HomeActivity::class.java).use {
+                open()
+                assertTrue("one line to Android's page", has("mode-access"))
+                rule.onNodeWithTag("mode-work").performClick()
+                rule.waitUntil(3000) { Barista.mode.value == "work" }
+                assertEquals(was, nm.currentInterruptionFilter)
+                d.pressBack(); rule.waitUntil(5000) { has("live-cup") }
+                rule.onNodeWithTag("live-cup").performClick()
+                rule.waitUntil(3000) { Barista.mode.value == null }
+                assertEquals(was, nm.currentInterruptionFilter)
+            }
+        } finally { freshModes() }
     }
 }

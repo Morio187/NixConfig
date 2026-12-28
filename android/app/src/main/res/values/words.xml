@@ -696,4 +696,8 @@
     <string name="w_rates_getting">Getting the day\'s exchange rates…</string>
     <string name="w_rates_none">No exchange rates yet: they need the internet once</string>
     <string name="w_rates_of">%1$s · ECB rates of %2$s</string>
+    <string name="w_mode_title">Barista modes</string>
+    <string name="w_mode_work">Work mode</string>
+    <string name="w_mode_game">Game mode</string>
+    <string name="w_mode_access">Do not disturb needs crema\'s access, which Android\'s own page turns on</string>
 </resources>
