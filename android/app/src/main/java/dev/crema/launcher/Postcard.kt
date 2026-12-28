@@ -38,7 +38,7 @@ internal fun Postcard(card: JSONObject, look: Look, p: Palette) {
         Canvas(Modifier.rotate(-3f).background(Color(0xFFFFFAF2)).border(1.dp, Color(0xFFE2D3BC)).padding(8.dp).size(208.dp, 131.2.dp).clipToBounds()) {
             scale(size.width / W, pivot = Offset.Zero) { scene(card.getString("who"), card.getString("sky"), card.getString("land").split(" ")) }
         }
-        Text("Greetings from ${card.getString("town")}", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, fontStyle = FontStyle.Italic, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(Words.of("Greetings from %1\$s").format(card.getString("town")), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, fontStyle = FontStyle.Italic, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

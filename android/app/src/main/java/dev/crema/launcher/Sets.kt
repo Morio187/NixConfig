@@ -42,7 +42,7 @@ internal fun SetsTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
     LaunchedEffect(v, CatJs.lost.intValue) { c.read() }
     val s = c.sets
     if (s == null) {
-        if (c.asked) Text("The sets come here once the laptop has synced again.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(6.dp))
+        if (c.asked) Text(Words.of("The sets come here once the laptop has synced again."), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(6.dp))
         return
     }
     var only by remember { mutableStateOf("near") }
@@ -52,14 +52,14 @@ internal fun SetsTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
     val shown = remember(s, only) { if (only == "done") all.filter { left(it) == 0 } else all.filter { left(it) > 0 }.sortedBy { left(it) } }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for ((id, name) in listOf("near" to "To finish · ${all.size - full}", "done" to "Complete · $full")) {
+            for ((id, name) in listOf("near" to Words.of("To finish · %1\$d").format(all.size - full), "done" to Words.of("Complete · %1\$d").format(full))) {
                 val on = only == id
                 Text(name, color = if (on) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 1,
                     modifier = Modifier.clip(CircleShape).background(if (on) p.accent else p.raised).selectable(on, role = Role.Tab) { only = id }.padding(horizontal = 12.dp, vertical = 7.dp).testTag("sets-$id"))
             }
         }
         LazyColumn(Modifier.fillMaxSize().testTag("club-sets"), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (shown.isEmpty()) item { Text(if (only == "done") "No set is complete yet." else "Every set is complete.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(6.dp)) }
+            if (shown.isEmpty()) item { Text(Words.of(if (only == "done") "No set is complete yet." else "Every set is complete."), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(6.dp)) }
             items(shown, key = { it.getString("id") }) { i ->
                 val id = i.getString("id")
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(14.dp).testTag("set-$id"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -70,7 +70,7 @@ internal fun SetsTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
                     }
                     Text(i.getString("reward"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
                     if (left(i) > 0) Bar(p, i.getInt("have").toFloat() / i.getInt("n"))
-                    else Press(if (i.getBoolean("on")) "Stop the trick" else "Let the cat do it", look, p, Modifier.fillMaxWidth().testTag("set-go-$id"), fill = !i.getBoolean("on")) {
+                    else Press(Words.of(if (i.getBoolean("on")) "Stop the trick" else "Let the cat do it"), look, p, Modifier.fillMaxWidth().testTag("set-go-$id"), fill = !i.getBoolean("on")) {
                         if (c.free(id)) { Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); c.order("setTrick", id, 1, done) }
                     }
                 }
@@ -85,7 +85,7 @@ internal fun PostTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp) 
     LaunchedEffect(v, CatJs.lost.intValue) { c.read() }
     val o = c.post
     if (o == null) {
-        if (c.asked) Text("The post comes here once the laptop has synced again.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(6.dp))
+        if (c.asked) Text(Words.of("The post comes here once the laptop has synced again."), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(6.dp))
         return
     }
     var only by remember { mutableStateOf("letters") }
@@ -94,7 +94,7 @@ internal fun PostTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp) 
     @Composable fun line(text: String, soft: Boolean = true) = Text(text, color = if (soft) p.inkSoft else p.ink, fontFamily = look.world.ui, fontSize = if (soft) 12.sp else 15.sp)
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for ((id, name) in listOf("letters" to "Letters · ${letters.size} of ${o.getInt("of")}", "gifts" to "Gifts · ${gifts.sumOf { it.getJSONArray("mine").length() }} of ${grouped(o.getLong("kinds"))}")) {
+            for ((id, name) in listOf("letters" to Words.of("Letters · %1\$d of %2\$d").format(letters.size, o.getInt("of")), "gifts" to Words.of("Gifts · %1\$d of %2\$s").format(gifts.sumOf { it.getJSONArray("mine").length() }, grouped(o.getLong("kinds"))))) {
                 val on = only == id
                 Text(name, color = if (on) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 1,
                     modifier = Modifier.clip(CircleShape).background(if (on) p.accent else p.raised).selectable(on, role = Role.Tab) { only = id }.padding(horizontal = 12.dp, vertical = 7.dp).testTag("post-$id"))
@@ -102,19 +102,20 @@ internal fun PostTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp) 
         }
         LazyColumn(Modifier.fillMaxSize().testTag("club-post"), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (only == "letters") {
-                if (letters.isEmpty()) item { Text("No post yet. Say hello to the bird with the envelope when it comes along the laptop's bar.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(6.dp)) }
+                if (letters.isEmpty()) item { Text(Words.of("No post yet. Say hello to the bird with the envelope when it comes along the laptop's bar."), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(6.dp)) }
                 items(letters, key = { "letter-${it.getInt("i")}" }) { l ->
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(16.dp).testTag("letter-${l.getInt("i")}"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Postcard(l.getJSONObject("card"), look, p)
-                        line(runCatching { java.time.LocalDate.parse(l.getString("day")).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.ENGLISH)) }.getOrDefault("") + if (l.getBoolean("read")) "" else " · not opened on the laptop yet")
-                        line("Dear barista,", false); line(l.getString("body"), false); line("— ${l.getString("from")}", false)
+                        val day = runCatching { java.time.LocalDate.parse(l.getString("day")).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.getDefault())) }.getOrDefault("")
+                        line(if (l.getBoolean("read")) day else Words.of("%1\$s · not opened on the laptop yet").format(day))
+                        line(Words.of("Dear barista,"), false); line(l.getString("body"), false); line("— ${l.getString("from")}", false)
                     }
                 }
             } else items(gifts, key = { "gift-${it.getString("id")}" }) { g ->
                 val mine = g.getJSONArray("mine").let { a -> List(a.length()) { a.getJSONObject(it) } }
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(14.dp).testTag("gift-${g.getString("id")}"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row { Text(g.getString("name"), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.weight(1f)); line("${mine.size} / ${g.getInt("total")}") }
-                    line("${g.getString("sub")} · now ${g.get("now")} of ${g.get("cap")}${g.getString("unit")}")
+                    line(Words.of("%1\$s · now %2\$s of %3\$s%4\$s").format(g.getString("sub"), g.get("now"), g.get("cap"), g.getString("unit")))
                     Bar(p, (g.getDouble("now") / g.getDouble("cap")).toFloat())
                     if (mine.isNotEmpty()) line(mine.joinToString { it.getString("name") + if (it.getInt("n") > 1) " ×${it.getInt("n")}" else "" })
                 }

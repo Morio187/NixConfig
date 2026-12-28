@@ -5,7 +5,7 @@ import androidx.compose.ui.res.stringResource
 
 // crema's texts are written in English in the code. Those with a twin in res (values/words.xml, values-de/words.xml) show
 // in the phone's or the app's own language (Settings → Apps → crema → Language), looked up here by their English, so the
-// code and its tests keep reading English. shortcut: about 665 of crema's ~1000 texts so far; the rest stay English until
+// code and its tests keep reading English. shortcut: about 690 of crema's ~1000 texts so far; the rest stay English until
 // each moves into words.xml
 object Words {
     private val ids = mapOf(
@@ -672,6 +672,33 @@ object Words {
         "Wishlist full · %1\$d" to R.string.w_skin_wish_full,
         "Wish · 2× odds" to R.string.w_skin_wish,
         "That didn't go through, and nothing was spent." to R.string.w_skin_failed,
+        "The accessories come here once the laptop has synced again." to R.string.w_gear_wait,
+        "Mine · %1\$d" to R.string.w_gear_mine,
+        "%1\$s to spend · %2\$d of %3\$d owned" to R.string.w_gear_spend,
+        "Red" to R.string.w_dye_red,
+        "Green" to R.string.w_dye_green,
+        "Amber" to R.string.w_dye_amber,
+        "Blue" to R.string.w_dye_blue,
+        "Plum" to R.string.w_dye_plum,
+        "Colour %1\$d" to R.string.w_dye_n,
+        "Nothing bought yet." to R.string.w_gear_none,
+        "Teaches: %1\$s" to R.string.w_gear_teaches,
+        "Take off" to R.string.w_gear_take_off,
+        "The sets come here once the laptop has synced again." to R.string.w_sets_wait,
+        "To finish · %1\$d" to R.string.w_sets_to_finish,
+        "Complete · %1\$d" to R.string.w_sets_complete,
+        "No set is complete yet." to R.string.w_sets_none_done,
+        "Every set is complete." to R.string.w_sets_all_done,
+        "Stop the trick" to R.string.w_sets_stop,
+        "Let the cat do it" to R.string.w_sets_do,
+        "The post comes here once the laptop has synced again." to R.string.w_post_wait,
+        "Letters · %1\$d of %2\$d" to R.string.w_post_letters,
+        "Gifts · %1\$d of %2\$s" to R.string.w_post_gifts,
+        "No post yet. Say hello to the bird with the envelope when it comes along the laptop's bar." to R.string.w_post_none,
+        "%1\$s · not opened on the laptop yet" to R.string.w_post_unread,
+        "Dear barista," to R.string.w_post_dear,
+        "%1\$s · now %2\$s of %3\$s%4\$s" to R.string.w_post_gift_now,
+        "Greetings from %1\$s" to R.string.w_post_greetings,
     )
     @Composable fun of(en: String): String = ids[en]?.let { stringResource(it) } ?: en
     // the same outside composition (TalkBack's action names, built in semantics blocks and Moves); no context: the English.

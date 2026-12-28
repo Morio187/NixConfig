@@ -53,10 +53,11 @@ private val DYES = listOf("Red", "Green", "Amber", "Blue", "Plum") // Skins.js g
 @Composable
 internal fun GearTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, done: suspend () -> Unit) {
     val feel = LocalHapticFeedback.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(v, CatJs.lost.intValue) { c.read() }
     val g = c.gear
     if (g == null) {
-        if (c.asked) Text("The accessories come here once the laptop has synced again.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(6.dp))
+        if (c.asked) Text(Words.of("The accessories come here once the laptop has synced again."), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(6.dp))
         return
     }
     var only by remember { mutableStateOf("head") } // a slot, or "mine"
@@ -67,7 +68,7 @@ internal fun GearTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
     fun order(fn: String, kind: String) { if (c.free(kind)) { Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); c.order(fn, kind, 1, done) } }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            (slots.map { it.getString("id") to it.getString("name") } + ("mine" to "Mine · ${g.getInt("have")}")).forEach { (id, name) ->
+            (slots.map { it.getString("id") to it.getString("name") } + ("mine" to Words.of("Mine · %1\$d").format(g.getInt("have")))).forEach { (id, name) ->
                 val on = only == id
                 Text(name, color = if (on) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 1,
                     modifier = Modifier.clip(CircleShape).background(if (on) p.accent else p.raised).selectable(on, role = Role.Tab) { only = id }.padding(horizontal = 12.dp, vertical = 7.dp).testTag("slot-$id"))
@@ -76,7 +77,7 @@ internal fun GearTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
         LazyVerticalGrid(GridCells.Fixed(2), Modifier.fillMaxSize().testTag("club-gear"), contentPadding = pageEnd(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item(span = { GridItemSpan(2) }) {
                 Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("${some(beans, "bean")} to spend · ${g.getInt("have")} of ${g.getInt("total")} owned", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+                    Text(Words.of("%1\$s to spend · %2\$d of %3\$d owned").format(some(beans, "bean", "beans", ctx), g.getInt("have"), g.getInt("total")), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
                     if (slot?.getBoolean("coloured") == true) Row(verticalAlignment = Alignment.CenterVertically) {
                         val worn = slot.getString("worn"); val colours = g.getJSONArray("colours")
                         Text(slot.getJSONArray("items").objects().first { it.getString("id") == worn }.getString("name"), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
@@ -84,13 +85,13 @@ internal fun GearTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
                         for (i in 0 until colours.length()) {
                             val dye = colours.getString(i); val on = dye == slot.getString("c")
                             Box(Modifier.size(48.dp).clip(CircleShape).selectable(on, role = Role.RadioButton) { if (!on) order("accWear", "$only|$worn|$dye") }
-                                .semantics { contentDescription = DYES.getOrElse(i) { "Colour ${i + 1}" } }.testTag("dye-$i"), contentAlignment = Alignment.Center) {
+                                .semantics { contentDescription = DYES.getOrNull(i)?.let { Words.of(ctx, it) } ?: Words.of(ctx, "Colour %1\$d").format(i + 1) }.testTag("dye-$i"), contentAlignment = Alignment.Center) {
                                 Box(Modifier.size(32.dp).then(if (on) Modifier.border(2.dp, p.ink, CircleShape) else Modifier).padding(5.dp).clip(CircleShape).background(hex(dye)))
                             }
                         }
                     }
-                    if (shown.isEmpty()) Text("Nothing bought yet.", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp)
-                    if (c.failed) Text("That didn't go through, and nothing was spent. Try again in a moment.", color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp)
+                    if (shown.isEmpty()) Text(Words.of("Nothing bought yet."), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp)
+                    if (c.failed) Text(Words.of("That didn't go through, and nothing was spent. Try again in a moment."), color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp)
                 }
             }
             items(shown, key = { it.second.getString("id") }) { (s, a) ->
@@ -102,11 +103,11 @@ internal fun GearTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
                     // the room over its ears is for the hats
                     SkinPreview(v.equipped, v.wornShiny, p["shadow"], Modifier.fillMaxWidth().padding(top = 22.dp).aspectRatio(30f / 16f), on)
                     Text(a.getString("name"), color = p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
-                    Text(a.getString("move").let { if (it.isEmpty()) " " else "Teaches: $it" }, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    Text(a.getString("move").let { if (it.isEmpty()) " " else Words.of("Teaches: %1\$s").format(it) }, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(bottom = 8.dp))
                     val wide = Modifier.fillMaxWidth().testTag("acc-go-$id")
-                    if (mine) Press(if (worn) "Take off" else "Wear", look, p, wide, fill = !worn) { order("accWear", if (worn) "$at||" else "$at|$id|$dye") }
-                    else Twice("Buy · ${grouped(price)}", "Press again", id, look, p, wide, on = beans >= price) { order("accBuy", id) }
+                    if (mine) Press(Words.of(if (worn) "Take off" else "Wear"), look, p, wide, fill = !worn) { order("accWear", if (worn) "$at||" else "$at|$id|$dye") }
+                    else Twice(Words.of("Buy · %1\$s").format(grouped(price)), Words.of("Press again"), id, look, p, wide, on = beans >= price) { order("accBuy", id) }
                 }
             }
         }
