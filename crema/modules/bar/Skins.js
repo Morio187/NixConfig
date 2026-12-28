@@ -395,8 +395,8 @@ const plans = {
         ear: { scale: 1 }, tail: { len: 1.05, fluff: 0.6, carry: "plume" }, gait: "hop" },
     // a badger: long, low and broad on short thick legs flat on the floor, long digging claws in front; a narrow wedge of
     // a head in profile (CatMoves.js skulls mustelid) carried low, a long snout, small eyes, a small ear; it sits up on its haunches
-    badger: { size: 0.92, body: { depth: 1.02, hump: 0.15, rear: 5 }, legs: { len: 0.6, thick: 1.35, paw: 1.05, foot: "plant", fore: "dig" },
-        head: { k: 0.7, muzzle: 0.45, nose: "button", whiskers: 0, eyeK: 0.6, eye: "round", eyes: 1, eyeX: 0.5, eyeY: -0.5, skull: "mustelid", drop: 2.2, low: 2.6 }, gait: "amble" },
+    badger: { size: 0.92, body: { depth: 1.02, hump: 0.15, upright: 1 }, legs: { len: 0.6, thick: 1.35, paw: 1.05, foot: "plant", fore: "dig" },
+        head: { k: 0.7, muzzle: 0.45, nose: "button", whiskers: 0, eyeK: 0.6, eye: "round", eyes: 1, eyeX: 0.5, eyeY: -0.5, skull: "mustelid", drop: 2.2, low: -3.6 }, gait: "amble" },
     // a lynx: long legs on big furred feet, a short muzzle, ears a fifth smaller than a cat's, a short tail
     lynx: { legs: { len: 1.1, thick: 1.02, paw: 1.25 }, head: { muzzle: 0.15 }, ear: { scale: 0.8 }, tail: { len: 0.55 } },
     // a skunk: small and low, a pointed face with small round ears, walking on its soles; a big brush held up over it
@@ -947,7 +947,7 @@ tenCoats.forEach(([n, c]) => add("uncommon", n + " blaze", merge({ fur: c }, pat
 ].forEach(([n, g], gi) => bases.forEach(([b, coat], bi) => add("rare", b + " " + n, merge(coat, gear[g](gearColours[(bi + gi + 2) % 5])), 10, ["gear", gearKind[g]])));
 // epic: more animals
 [["Red squirrel", sp.squirrel("#b8582a", "#f2e6d4")], ["Grey squirrel", greySquirrel("#8a8682", "#ece8e2")], ["Black squirrel", Object.assign(greySquirrel("#3c3632", "#544c46"), { rim: "#6e645c" })],
- ["Skunk", sp.skunk("#222024", W)], ["Cream skunk", sp.skunk("#e8d8b8", "#fbf6ee")], ["Badger", sp.badger("#8a8682", W)], ["Honey badger", merge(Object.assign(sp.badger("#322b27", "#d8d0c4"), { earC: "#d8d0c4", earIn: "#c4bcb0", body: [], planOver: { head: { k: 0.62 }, ear: { scale: 0.6 } }, head: [{ f: "#d8d0c4", d: "M3.3 5.9C4.1 5.1 4.6 4.7 5.2 4.4C6.2 3.8 7.6 3.5 9.2 3.6C10.4 3.7 11.2 4 11.7 4.4L14.8 5.3L16.6 5.9L16.6 9.6C14 8.4 12 7.1 10.6 6.5C8.6 5.8 6.6 5.5 5.2 5.5C4.4 5.5 3.8 5.7 3.3 5.9Z" }] }),
+ ["Skunk", sp.skunk("#222024", W)], ["Cream skunk", sp.skunk("#e8d8b8", "#fbf6ee")], ["Badger", sp.badger("#8a8682", W)], ["Honey badger", merge(Object.assign(sp.badger("#322b27", "#d8d0c4"), { earC: "#d8d0c4", earIn: "#c4bcb0", rim: "#a29486", body: [], planOver: { head: { k: 0.62 }, ear: { scale: 0.6 } }, head: [{ f: "#d8d0c4", d: "M3.3 5.9C4.1 5.1 4.6 4.7 5.2 4.4C6.2 3.8 7.6 3.5 9.2 3.6C10.4 3.7 11.2 4 11.7 4.4L14.8 5.3L16.6 5.9L16.6 9.6C14 8.4 12 7.1 10.6 6.5C8.6 5.8 6.6 5.5 5.2 5.5C4.4 5.5 3.8 5.7 3.3 5.9Z" }] }),
      { inner: "#2a2420", body: [coat({ f: "#d8d0c4", under: false, d: "M-0.6 0L21.4 0L21.4 3.2Q16 4.4 10 4.2Q4 4 -0.6 3.4Z" })],
          leg: [{ f: "#d8d0c4", up: true, hind: true, uv: true, d: spine(0, 20, 4.2).replace(/ 0L/g, " -4L") }] })], // its face black below the pale mantle, which runs in one piece from the brow back over the neck (head) and the back (body), its edge level along the side, over a small pale ear; and the same mantle (raised to cover the haunch above the back line) kept to the thigh, where the far haunch shows over the back lying, one lower edge from neck to tail; its short legs black
  ["Fennec fox", sp.fennec("#e8c890", W)], ["Pale fennec", sp.fennec("#f2e6cc", W)], ["Cheetah", sp.cheetah("#e0b060", "#2a2018")], ["King cheetah", merge(sp.cheetah("#e0b060", "#2a2018"), { body: [coat({ f: "#2a2018", under: false, d: spine(2, 19, 1.5).replace(/(\d) (-?[\d.]+)/g, (m, x, y) => x + " " + r2(+y + 0.8)) })] })],
