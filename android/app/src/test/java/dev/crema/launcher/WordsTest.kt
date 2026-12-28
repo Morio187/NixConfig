@@ -35,12 +35,29 @@ class WordsTest {
         val code = read("src/main/java") + read("src/main/assets")
         val res = File("src/main/res").listFiles()!!.filter { !it.name.startsWith("values") }.joinToString("\n") { read(it.path) } + File("src/main/AndroidManifest.xml").readText()
         fun kotlin(s: String) = s.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$")
-        // texts the code builds at run time, so they never stand whole as one literal: none so far
-        val built = emptySet<String>()
+        // texts that never stand whole as one literal: the counter's names come from Counter.js at run time
+        // (theCountersNamesHaveGermanTwins checks them against it)
+        val built = en.keys.filter { it.startsWith("w_counter_n_") }.toSet()
         val stale = en.filter { (k, v) ->
             k !in built && "R.string.$k" !in code && "@string/$k" !in res && "\"${kotlin(v)}\"" !in code && "\"$v\"" !in code
         }
         assertTrue("English texts in words.xml that no longer stand in the code (changed there? change words.xml too): $stale", stale.isEmpty())
+    }
+
+    // the coffee game's fixed names: Counter.js words them, and they are stored and synced in English; on the phone's
+    // screen each shows in German through its twin here (milks, cups, syrups, toppings, teas, notes, pastries, the heat)
+    @Test fun theCountersNamesHaveGermanTwins() {
+        val en = words("values").values.toSet()
+        val js = File("../../crema/services/Counter.js").readText()
+        fun obj(n: String) = Regex("""const $n = \{([^}]*)\}""").find(js)!!.groupValues[1]
+        fun quoted(t: String) = Regex("\"([^\"]+)\"").findAll(t).map { it.groupValues[1] }.toList()
+        fun arr(n: String) = quoted(Regex("""const $n = \[([^\]]*)\]""").find(js)!!.groupValues[1])
+        val named = listOf("milkNames", "wareNames", "pastryNames", "toppingNames", "syrupNames").flatMap { quoted(obj(it)) }
+        val bare = Regex("""(\w+):""").findAll(obj("syrupTones")).map { it.groupValues[1] }.filter { "$it:" !in obj("syrupNames") }.toList() + arr("teas")
+        val sized = listOf("glass", "to go").flatMap { w -> listOf("small", "medium", "large").map { "$it $w" } } // wareText's sizes
+        val heat = listOf("cold, over ice", "steamed to %1\$d°, %2\$s", "all foam", "deep foam", "some foam", "a thin foam", "mixed") // milkText's words
+        val missing = (named + bare + arr("notes") + sized + heat).filter { it !in en }
+        assertTrue("the counter's names without a German twin: $missing", missing.isEmpty())
     }
 
     // Sums' answers and Today's days, which are built outside Compose, speak German through their say: here the files' own twins

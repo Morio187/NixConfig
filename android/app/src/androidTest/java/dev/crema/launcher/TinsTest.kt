@@ -66,12 +66,12 @@ class TinsTest {
     private fun shot(name: String) { UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).takeScreenshot(File(ctx.filesDir, "shots").apply { mkdirs() }.resolve("$name.png")) }
     private fun tick(ms: Int) = repeat(ms / 50) { rule.mainClock.advanceTimeBy(50); Thread.sleep(45) }
 
-    private fun openClub() {
+    private fun openClub(label: String = "Café club") {
         for (i in 1..3) {
             node("home").performTouchInput { longClick(Offset(width / 2f, height * 0.42f)) }
-            if (runCatching { rule.waitUntil(3000) { rule.onAllNodesWithText("Café club").fetchSemanticsNodes().isNotEmpty() } }.isSuccess) break
+            if (runCatching { rule.waitUntil(3000) { rule.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() } }.isSuccess) break
         }
-        rule.onNodeWithText("Café club").performClick()
+        rule.onNodeWithText(label).performClick()
         until("club-tab-3"); node("club-tab-3").performScrollTo().performClick(); until("open-main", 25000) // a cold sandbox
     }
 
@@ -395,6 +395,44 @@ class TinsTest {
     /** The counter from the club's Profile, one station at a time: an espresso made by the laptop's hands (hold to
      *  grind, tamp, pull) is served and paid once; a latte under way at the milk station for the pictures; a cup in hand
      *  is never swapped for a new one (a group's waits); back comes to Profile. Font and look by argument. */
+    // the coffee game in German: the counter's fixed names (cup, milk, the heat, a syrup) show German on screen, while the
+    // order in the line stays as Counter.js words it, in English
+    @Test fun theCounterNamesItsIngredientsInGerman() {
+        val locales = ctx.getSystemService(android.app.LocaleManager::class.java)
+        val de = ctx.createConfigurationContext(android.content.res.Configuration(ctx.resources.configuration).apply { setLocale(java.util.Locale.GERMAN) })
+        val o = JSONObject().put("drink", "latte").put("size", "M").put("ware", "glass").put("shots", 1).put("liquid", "oat").put("syrup", "vanilla").put("topping", "")
+            .put("decaf", false).put("tea", "").put("note", "").put("pastry", "croissant")
+        val line = JSONArray().put(JSONObject().put("id", 1).put("kind", "rabbit").put("vip", "").put("made", JSONArray()).put("orders", JSONArray().put(o)))
+        val here = ctx.getSharedPreferences("crema-counter", Context.MODE_PRIVATE)
+        here.edit().putString("here", JSONObject().put("line", line).put("arriveAt", System.currentTimeMillis()).put("next", 2).put("bank", 0).toString()).commit()
+        change {
+            fun count(id: String, n: Any) = getJSONObject("counters").put("counter.json:$id", JSONObject().put("laptop", JSONObject().put("n", n).put("s", 1)))
+            count("served", 40); count("byHand", 40); count("earned", 500); count("lv", JSONObject()); count("gens", JSONObject().put("apprentice", 3))
+            getJSONObject("fields").put("counter.json:perks", JSONObject().put("t", 1).put("d", "laptop").put("v", JSONArray()))
+        }
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { locales.applicationLocales = android.os.LocaleList.forLanguageTags("de") }
+        try {
+            rule.waitUntil(10000) { runCatching { there("home") }.getOrDefault(false) }; Thread.sleep(1500) // home again, recreated in German
+            openClub(de.getString(R.string.w_menu_club))
+            node("club-tab-0").performScrollTo().performClick(); until("serve-counter")
+            node("club-profile").performScrollToNode(hasTestTag("serve-counter")); node("serve-counter").performClick()
+            until("ticket", 15000); until("take-glass-M", 15000)
+            fun says(t: String) = rule.waitUntil(5000) { rule.onAllNodesWithText(t, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+            says("Mittleres Glas · Latte"); says("Hafermilch · auf "); says("° gedämpft, "); says("Vanille"); says("mit einem Croissant")
+            says("Nimm: mittleres Glas.")
+            node("take-glass-M").performClick(); tick(200)
+            node("step-3").performClick(); until("station-3")
+            rule.onNode(hasText("Hafermilch") and hasAnyAncestor(hasTestTag("station-3")), true).assertExists()
+            node("milk-oat").performClick(); tick(200)
+            rule.onNode(hasText("Hafermilch ·", substring = true) and hasTestTag("milk-says"), true).assertExists()
+            assertTrue("no English name left on the ticket", rule.onAllNodesWithText("oat milk", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
+            val kept = JSONObject(here.getString("here", "")!!).getJSONArray("line").getJSONObject(0).getJSONArray("orders").getJSONObject(0)
+            assertEquals("the order stays as synced", "oat", kept.getString("liquid")); assertEquals("vanilla", kept.getString("syrup"))
+        } finally {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { locales.applicationLocales = android.os.LocaleList.getEmptyLocaleList() }
+        }
+    }
+
     @Test fun theCounterServesByHand() {
         val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
         val font = InstrumentationRegistry.getArguments().getString("font", "1.3")

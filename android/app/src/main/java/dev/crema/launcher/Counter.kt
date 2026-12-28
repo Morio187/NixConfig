@@ -177,7 +177,7 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
                             wants.forEachIndexed { i, o -> Chip("${i + 1}. ${o.getString("name")}", i == part, look, p, "part-$i") { part = i } }
                         }
                         if (order != null) {
-                            Text("${order.getString("cup").replaceFirstChar { it.uppercase() }} · ${order.getString("name")}", color = p.ink, fontFamily = look.world.display, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("${Words.of(order.getString("cup")).replaceFirstChar { it.uppercase() }} · ${order.getString("name")}", color = p.ink, fontFamily = look.world.display, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(orderText(ctx, order), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
                         }
                     }
@@ -209,7 +209,7 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
             }
             Spacer(Modifier.height(10.dp))
             val ok = cup.ware.isNotEmpty()
-            val wordOf = { k: String, id: String -> names.getJSONObject(k).optString(id, id) }
+            val wordOf = { k: String, id: String -> Words.of(ctx, names.getJSONObject(k).optString(id, id)) }
             // the station open: its controls only, its state in plain words beside its aim
             Column(Modifier.fillMaxWidth().testTag("station-$station"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 when (station) {
@@ -273,10 +273,10 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
                     3 -> {
                         val temp = order?.getDouble("temp"); val foam = order?.getDouble("foam")
                         // poured milk is the cup's now: its heat and foam stay as they went in
-                        Says(if (cup.milkIn > 0) Words.of("In the cup: %1\$s at %2\$d°").format(milkName(view, cup.liquid), cup.temp.toInt()) + (temp?.let { ", " + Words.of("ordered %1\$d°").format(it.toInt()) } ?: "") + " · " + Words.of("foam %1\$d%%").format((cup.foam * 100).toInt()) + (foam?.let { ", " + Words.of("ordered %1\$d%%").format((it * 100).toInt()) } ?: "")
-                            else if (milk.amount <= 0.005) Words.of("The pitcher is empty") else "${milkName(view, milk.milk)} · ${milk.temp.toInt()}°" + (temp?.let { " " + Words.of("of %1\$d°").format(it.toInt()) } ?: "") + " · " + Words.of("foam %1\$d%%").format((milk.foam * 100).toInt()) + (foam?.let { " " + Words.of("of %1\$d%%").format((it * 100).toInt()) } ?: ""), look, p, "milk-says")
+                        Says(if (cup.milkIn > 0) Words.of("In the cup: %1\$s at %2\$d°").format(milkName(ctx, view, cup.liquid), cup.temp.toInt()) + (temp?.let { ", " + Words.of("ordered %1\$d°").format(it.toInt()) } ?: "") + " · " + Words.of("foam %1\$d%%").format((cup.foam * 100).toInt()) + (foam?.let { ", " + Words.of("ordered %1\$d%%").format((it * 100).toInt()) } ?: "")
+                            else if (milk.amount <= 0.005) Words.of("The pitcher is empty") else "${milkName(ctx, view, milk.milk)} · ${milk.temp.toInt()}°" + (temp?.let { " " + Words.of("of %1\$d°").format(it.toInt()) } ?: "") + " · " + Words.of("foam %1\$d%%").format((milk.foam * 100).toInt()) + (foam?.let { " " + Words.of("of %1\$d%%").format((it * 100).toInt()) } ?: ""), look, p, "milk-says")
                         Flow {
-                            for (m in list(view.getJSONArray("milks"))) Chip(milkName(view, m), milk.milk == m && milk.amount > 0, look, p, "milk-$m", on = milk.amount < 1.2) {
+                            for (m in list(view.getJSONArray("milks"))) Chip(milkName(ctx, view, m), milk.milk == m && milk.amount > 0, look, p, "milk-$m", on = milk.amount < 1.2) {
                                 val add = 1.2 - milk.amount // a carton into the pitcher, to its top (no pouring: one tap)
                                 milk = Milk(if (milk.amount <= 0.005 || milk.milk == m) m else "mixed", 1.2, (milk.temp * milk.amount + 5 * add) / 1.2, milk.foam * milk.amount / 1.2)
                             }
@@ -306,7 +306,7 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
                         }
                     }
                     else -> Flow {
-                        for (t in list(view.getJSONArray("teas"))) Chip(Words.of("%1\$s tea").format(t), cup.tea == t, look, p, "tea-$t", on = ok) { cup = cup.copy(tea = if (cup.tea == t) "" else t) }
+                        for (t in list(view.getJSONArray("teas"))) Chip(Words.of("%1\$s tea").format(Words.of(t)), cup.tea == t, look, p, "tea-$t", on = ok) { cup = cup.copy(tea = if (cup.tea == t) "" else t) }
                         for (s in list(view.getJSONArray("syrups"))) Chip(wordOf("syrup", s), cup.syrup == s, look, p, "syrup-$s", on = ok) { cup = cup.copy(syrup = if (cup.syrup == s) "" else s) }
                         for (t in list(view.getJSONArray("toppings"))) Chip(wordOf("topping", t), cup.topping == t, look, p, "topping-$t", on = ok) { cup = cup.copy(topping = if (cup.topping == t) "" else t) }
                         for (k in list(view.getJSONArray("pastries"))) Chip(wordOf("pastry", k), cup.pastry == k, look, p, "pastry-$k", on = ok) { cup = cup.copy(pastry = if (cup.pastry == k) "" else k) }
@@ -359,7 +359,7 @@ private fun nextStep(ctx: Context, o: JSONObject?, need: List<Boolean>, done: Li
     val i = (0 until 5).firstOrNull { need[it] && !done[it] } ?: return Words.of(ctx, "Ready: tap Serve.")
     val dose = view.getDouble("dose") * o.getInt("shots").coerceAtLeast(1)
     return when (i) {
-        0 -> Words.of(ctx, "Take a %1\$s.").format(o.getString("cup"))
+        0 -> Words.of(ctx, "Take a %1\$s.").format(Words.of(ctx, o.getString("cup")))
         1 -> when {
             spent -> Words.of(ctx, "Knock out the puck and grind again.")
             grams < dose - 1 -> Words.of(ctx, "Hold Grind to %1\$d g.", dose.toInt())
@@ -371,21 +371,25 @@ private fun nextStep(ctx: Context, o: JSONObject?, need: List<Boolean>, done: Li
         3 -> when {
             o.getString("liquid") == "water" -> Words.of(ctx, "Tap Hot water to the line.")
             o.getBoolean("iced") && !c.ice -> Words.of(ctx, "Add ice.")
-            m.amount <= 0.005 && c.fill < o.getDouble("fill") - 0.02 -> Words.of(ctx, "Put %1\$s in the pitcher.").format(milkName(view, o.getString("liquid")))
+            m.amount <= 0.005 && c.fill < o.getDouble("fill") - 0.02 -> Words.of(ctx, "Put %1\$s in the pitcher.").format(milkName(ctx, view, o.getString("liquid")))
             !o.getBoolean("iced") && m.temp < o.getDouble("temp") - 4 -> if (m.foam < o.getDouble("foam") - 0.05) Words.of(ctx, "Hold Foam to %1\$d%% foam.", (o.getDouble("foam") * 100).toInt()) else Words.of(ctx, "Hold Heat to %1\$d°.", o.getDouble("temp").toInt())
             else -> Words.of(ctx, "Tap Pitcher to the line.")
         }
-        else -> Words.of(ctx, "Add %1\$s.").format(listOfNotNull(o.getString("syrup").ifEmpty { null }, o.getString("topping").ifEmpty { null }, o.optString("tea").ifEmpty { null }?.let { Words.of(ctx, "%1\$s tea").format(it) }, o.getString("pastry").ifEmpty { null }).joinToString(", "))
+        else -> Words.of(ctx, "Add %1\$s.").format(listOfNotNull(o.getString("syrup").ifEmpty { null }?.let { Words.of(ctx, it) }, o.getString("topping").ifEmpty { null }?.let { Words.of(ctx, it) }, o.optString("tea").ifEmpty { null }?.let { Words.of(ctx, "%1\$s tea").format(Words.of(ctx, it)) }, o.getString("pastry").ifEmpty { null }?.let { Words.of(ctx, it) }).joinToString(", "))
     }
 }
 
 private fun vipName(v: String) = when (v) { "star" -> "famous guest"; else -> v }
-private fun milkName(view: JSONObject, m: String) = view.getJSONObject("names").getJSONObject("milk").optString(m, m)
+// the counter's fixed names come in English from Counter.js (stored and synced so): Words shows them in the app's language
+private fun milkName(ctx: Context, view: JSONObject, m: String) = Words.of(ctx, view.getJSONObject("names").getJSONObject("milk").optString(m, m))
+// the order's milk in words, Counter.js's milkText: "steamed to 62°, some foam" or "cold, over ice"
+private fun heatText(ctx: Context, en: String) = Regex("steamed to (\\d+)°, (.+)").matchEntire(en)
+    ?.let { Words.of(ctx, "steamed to %1\$d°, %2\$s").format(it.groupValues[1].toInt(), Words.of(ctx, it.groupValues[2])) } ?: Words.of(ctx, en)
 private fun orderText(ctx: Context, o: JSONObject) = listOfNotNull(
     Words.of(ctx, if (o.getInt("shots") == 1) "%1\$d shot" else "%1\$d shots", o.getInt("shots")).takeIf { o.getInt("shots") > 0 }?.let { if (o.getBoolean("decaf")) Words.of(ctx, "%1\$s decaf").format(it) else it },
-    o.getString("milk").ifEmpty { null }, o.getString("heat").ifEmpty { null }, o.optString("tea").ifEmpty { null }?.let { Words.of(ctx, "%1\$s tea").format(it) },
-    o.getString("syrup").ifEmpty { null }, o.getString("topping").ifEmpty { null }?.let { Words.of(ctx, "%1\$s on top").format(it) }, o.optString("note").ifEmpty { null },
-    o.getString("pastry").ifEmpty { null }?.let { Words.of(ctx, "with %1\$s").format(it) }).joinToString(" · ")
+    o.getString("milk").ifEmpty { null }?.let { Words.of(ctx, it) }, o.getString("heat").ifEmpty { null }?.let { heatText(ctx, it) }, o.optString("tea").ifEmpty { null }?.let { Words.of(ctx, "%1\$s tea").format(Words.of(ctx, it)) },
+    o.getString("syrup").ifEmpty { null }?.let { Words.of(ctx, it) }, o.getString("topping").ifEmpty { null }?.let { Words.of(ctx, "%1\$s on top").format(Words.of(ctx, it)) }, o.optString("note").ifEmpty { null }?.let { Words.of(ctx, it) },
+    o.getString("pastry").ifEmpty { null }?.let { Words.of(ctx, "with $it") }).joinToString(" · ")
 
 @Composable
 private fun Says(t: String, look: Look, p: Palette, tag: String) =
