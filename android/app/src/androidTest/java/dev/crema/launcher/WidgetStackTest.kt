@@ -57,6 +57,9 @@ class WidgetStackTest {
         val mgr = AppWidgetManager.getInstance(ctx)
         val info = mgr.getInstalledProvidersForProfile(null).first { it.provider.className == TestListWidget::class.java.name }
         ids = List(3) { Widgets.host.allocateAppWidgetId().also { id -> assertTrue("bound", mgr.bindAppWidgetIdIfAllowed(id, info.provider)) } }
+        // D: a widget without a list (TestSettingsWidget), kept off home until a test places it
+        val plain = mgr.getInstalledProvidersForProfile(null).first { it.provider.className == TestSettingsWidget::class.java.name }
+        ids = ids + Widgets.host.allocateAppWidgetId().also { id -> assertTrue("bound", mgr.bindAppWidgetIdIfAllowed(id, plain.provider)) }
         ctx.getSharedPreferences("crema-guard", Context.MODE_PRIVATE).edit().clear().commit()
         prefs.edit().putString("look", "").putInt("columns", 4).remove("hidden").putBoolean("rotate", false).remove("locked").putBoolean("addNew", false)
             .putString("pins", "").putString("dock", "")
@@ -65,23 +68,27 @@ class WidgetStackTest {
             .remove("widgetStacks").commit()
         launch()
     }
-    private fun launch() {
+    private fun launch(first: Int = ids[1]) {
         appPagesState.value = null
         s = ActivityScenario.launch(HomeActivity::class.java)
         rule.waitUntil(10000) { rule.onAllNodes(hasTestTag("home"), true).fetchSemanticsNodes().size == 1 }
         d.wait(androidx.test.uiautomator.Until.gone(androidx.test.uiautomator.By.pkg("dev.crema.launcher.test")), 5000)
         rule.waitForIdle()
         node("pager").performTouchInput { swipeLeft(startX = right * 0.8f, endX = left + width * 0.15f) }
-        rule.waitUntil(5000) { has("widget-${ids[1]}") }
+        rule.waitUntil(5000) { has("widget-$first") }
         rule.waitForIdle()
     }
-    // B with A behind it, as a drop leaves them, then home opened again
-    private fun stacked() {
+    // B with A behind it (or the stack given, its first in B's place), as a drop leaves them; C at (cx, cy); home opened again
+    private fun stacked(stack: List<Int> = listOf(ids[1], ids[0]), cy: Int = 2) {
         s?.close()
-        prefs.edit().putString("widgets", "${ids[1]}@0:2:2,${ids[2]}@0:2:2").putString("widgetCells", "${ids[1]}@2:0,${ids[2]}@0:2")
-            .putString("widgetStacks", "${ids[1]}|${ids[0]}").commit()
-        launch()
+        prefs.edit().putString("widgets", "${stack[0]}@0:2:2,${ids[2]}@0:2:2").putString("widgetCells", "${stack[0]}@2:0,${ids[2]}@0:$cy")
+            .putString("widgetStacks", stack.joinToString("|")).commit()
+        launch(stack[0])
     }
+    private fun labels(id: Int) = node("widget-$id").fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label }
+    // a pull down from the widget's upper part (a list at its top can't go that way: the stack moves)
+    private fun pullDown(id: Int) = node("widget-$id").performTouchInput { swipeDown(startY = height * 0.2f, endY = height * 0.85f, durationMillis = 250) }
+    private fun screenRect(tag: String) = node(tag).fetchSemanticsNode().let { androidx.compose.ui.geometry.Rect(it.positionOnScreen, androidx.compose.ui.geometry.Size(it.size.width.toFloat(), it.size.height.toFloat())) }
     @After fun stop() {
         s?.close()
         ids.forEach { Widgets.host.deleteAppWidgetId(it) }
@@ -123,8 +130,9 @@ class WidgetStackTest {
         rule.onAllNodes(hasTestTagStartingWith("cell:0:"), true).fetchSemanticsNodes().forEach { assertFalse("an app under the stack", it.boundsInRoot.overlaps(st.deflate(4f))) }
         assertEquals("Widget 1 of 2", said(ids[1]))
         assertFalse("no dots at rest", has("stack-dots"))
-        // a swipe up: the dots while the finger moves, then the next widget, the drawer shut, the dots gone
-        node("widget-${ids[1]}").performTouchInput { down(center); repeat(6) { moveBy(Offset(0f, -height * 0.08f)); advanceEventTime(16) } }
+        // a pull down (B's list is at its top): the dots while the finger moves, then round to the last, the drawer and
+        // the shade shut, the dots gone
+        node("widget-${ids[1]}").performTouchInput { down(Offset(center.x, height * 0.2f)); repeat(6) { moveBy(Offset(0f, height * 0.08f)); advanceEventTime(16) } }
         rule.waitForIdle()
         assertTrue("dots while it moves", has("stack-dots"))
         d.takeScreenshot(File(ctx.filesDir, "shots/stack-swipe.png"))
@@ -133,8 +141,8 @@ class WidgetStackTest {
         rule.waitUntil(3000) { !has("stack-dots") }
         assertFalse("the drawer stays shut", has("drawer-grid") && runCatching { node("drawer-grid").assertIsDisplayed() }.isSuccess) // as WidgetScrollTest
         node("stack-page-${ids[0]}").assertIsDisplayed()
-        // and back down
-        node("widget-${ids[1]}").performTouchInput { swipeDown(startY = height * 0.3f, endY = height * 0.9f, durationMillis = 200) }
+        // and on round
+        pullDown(ids[1])
         rule.waitUntil(3000) { said(ids[1]) == "Widget 1 of 2" }
     }
 
@@ -194,6 +202,75 @@ class WidgetStackTest {
         node("stack-page-${ids[0]}").assertIsDisplayed()
     }
 
+    // the buttons fit the widget shown: the first only later, a middle both ways, the last only earlier
+    @Test fun theButtonsFitTheFirstAMiddleAndTheLastWidget() {
+        stacked(listOf(ids[1], ids[0], ids[3]))
+        assertEquals("Widget 1 of 3", said(ids[1]))
+        assertTrue("first: later", "Move later" in labels(ids[1])); assertFalse("first: not earlier", "Move earlier" in labels(ids[1]))
+        pullDown(ids[1]) // round to the last
+        rule.waitUntil(3000) { said(ids[1]) == "Widget 3 of 3" }
+        assertTrue("last: earlier", "Move earlier" in labels(ids[1])); assertFalse("last: not later", "Move later" in labels(ids[1]))
+        pullDown(ids[1])
+        rule.waitUntil(3000) { said(ids[1]) == "Widget 2 of 3" }
+        assertTrue("middle: both", "Move earlier" in labels(ids[1]) && "Move later" in labels(ids[1]))
+        // and so on the frame's card
+        node("widget-${ids[1]}").performTouchInput { longClick(center) }
+        rule.waitUntil(3000) { has("widget-chips") }
+        rule.onNodeWithText("Move earlier").assertExists(); rule.onNodeWithText("Move later").assertExists()
+    }
+
+    // a widget with a long list in a stack: the list scrolls first; at its end the stack moves, round to the first; a
+    // pull down at a list's top goes round to the last
+    @Test fun aListScrollsFirstThenTheStackGoesRound() {
+        stacked()
+        pullDown(ids[1])
+        rule.waitUntil(3000) { said(ids[1]) == "Widget 2 of 2" }
+        var swipes = 0
+        while (said(ids[1]) == "Widget 2 of 2" && swipes < 40) {
+            node("widget-${ids[1]}").performTouchInput { swipeUp(startY = height * 0.8f, endY = height * 0.3f, durationMillis = 300) }
+            rule.waitForIdle(); Thread.sleep(600); swipes++
+        }
+        assertEquals("round to the first once A's 40 rows were through", "Widget 1 of 2", said(ids[1]))
+        assertTrue("the list scrolled first ($swipes swipes)", swipes > 3)
+    }
+
+    // a stack of widgets without a list moves at the first swipe, either way
+    @Test fun aStackWithoutAListMovesStraightAway() {
+        stacked(listOf(ids[3], ids[1]))
+        node("widget-${ids[3]}").performTouchInput { swipeUp(startY = height * 0.8f, endY = height * 0.3f, durationMillis = 250) }
+        rule.waitUntil(3000) { said(ids[3]) == "Widget 2 of 2" }
+    }
+
+    // the frame's buttons on one card off the widget, inside the screen, never on the widget or a handle: a stack at the
+    // top and a single widget at the bottom, in English at 1.0 and German at 2.0
+    @Test fun theFramesCardStaysOffTheWidgetAndItsHandles() {
+        val font = sh("settings get system font_scale").trim()
+        try {
+            for ((lang, scale) in listOf("en" to "1.0", "de" to "2.0")) {
+                sh("settings put system font_scale $scale")
+                InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                    ctx.getSystemService(android.app.LocaleManager::class.java).applicationLocales = android.os.LocaleList.forLanguageTags(lang) }
+                stacked(cy = 4)
+                for (id in listOf(ids[1], ids[2])) {
+                    node("widget-$id").performTouchInput { longClick(center) }
+                    rule.waitUntil(3000) { has("widget-chips") }
+                    rule.waitForIdle()
+                    val card = screenRect("widget-chips"); val w = screenRect("widget-$id")
+                    assertFalse("$lang $scale: the card on widget $id", card.overlaps(w))
+                    for (h in listOf("handle-left", "handle-right", "handle-top", "handle-bottom")) if (has(h)) assertFalse("$lang $scale: the card on $h", card.overlaps(screenRect(h)))
+                    assertTrue("$lang $scale: the card inside the screen ($card)", card.left >= 0f && card.top >= 0f && card.right <= d.displayWidth && card.bottom <= d.displayHeight)
+                    d.takeScreenshot(File(ctx.filesDir, "shots/card-$lang-$scale-$id.png").apply { parentFile!!.mkdirs() })
+                    node("chip-done").performClick()
+                    rule.waitUntil(3000) { !has("widget-chips") }
+                }
+            }
+        } finally {
+            sh("settings put system font_scale ${font.takeIf { it.toFloatOrNull() != null } ?: "1.0"}")
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                ctx.getSystemService(android.app.LocaleManager::class.java).applicationLocales = android.os.LocaleList.getEmptyLocaleList() }
+        }
+    }
+
     // the sheet: one look light, one dark, each at rest, framed and mid-swipe (files/shots/stack-<look>-*.png); run with
     // -e lang de -e font 2.0 for German at the largest font
     @Test fun picturesOfAStack() {
@@ -209,7 +286,7 @@ class WidgetStackTest {
                 stacked()
                 val name = look.ifEmpty { "house" } + (if (night) "-dark" else "-light")
                 d.takeScreenshot(File(ctx.filesDir, "shots/stack-$name-rest.png").apply { parentFile!!.mkdirs() })
-                node("widget-${ids[1]}").performTouchInput { down(center); repeat(5) { moveBy(Offset(0f, -height * 0.07f)); advanceEventTime(16) } }
+                node("widget-${ids[1]}").performTouchInput { down(Offset(center.x, height * 0.2f)); repeat(5) { moveBy(Offset(0f, height * 0.07f)); advanceEventTime(16) } }
                 rule.waitForIdle()
                 d.takeScreenshot(File(ctx.filesDir, "shots/stack-$name-swipe.png"))
                 node("widget-${ids[1]}").performTouchInput { up() }

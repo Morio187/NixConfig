@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a list row in the system's theme colours (dynamic neutral ink, day and night), as Google's widgets draw: the home's
+     colours (Widgets.colours) and its day or night reach it -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/text1"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"
+    android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="16dp"
+    android:textSize="16sp" android:textColor="@color/test_row_ink" />

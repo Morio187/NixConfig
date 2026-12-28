@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -268,7 +270,9 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
             // a keyboard: Enter goes into the widget's own views, Menu frames it as a hold does (Keys.kt)
             .keyStop(p, radius, { keyFocus.moveFocus(androidx.compose.ui.focus.FocusDirection.Enter) }) { onEdit(true) }
             // a stack's vertical swipe, seen before the widget's own view (which then gets a cancel) and after home's
-            // swipes, which leave it to the stack (stackUnder); a sideways one stays the pager's
+            // swipes, which leave it to the stack (stackUnder); a sideways one stays the pager's. A list in the widget
+            // shown scrolls first: only once it is at its end that way does a swipe move the stack, which goes round
+            // (the last's next is the first), so a pull down at a list's top always reaches another widget
             .then(if (!stack) Modifier else Modifier.pointerInput(spec.id) {
                 awaitEachGesture {
                     val pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial
@@ -277,22 +281,28 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
                     val vt = androidx.compose.ui.input.pointer.util.VelocityTracker()
                     var total = androidx.compose.ui.geometry.Offset.Zero
                     var swiping = false
+                    var from = 0 // the page the swipe began on
                     while (true) {
                         val ch = awaitPointerEvent(pass).changes.firstOrNull { it.id == down.id } ?: break
                         vt.addPosition(ch.uptimeMillis, ch.position)
                         if (!ch.pressed) break
                         val d = ch.position - ch.previousPosition
                         total += d
-                        if (!swiping && kotlin.math.abs(total.y) > viewConfiguration.touchSlop && kotlin.math.abs(total.y) > kotlin.math.abs(total.x) * 1.2f) swiping = true
+                        if (!swiping && kotlin.math.abs(total.y) > viewConfiguration.touchSlop && kotlin.math.abs(total.y) > kotlin.math.abs(total.x) * 1.2f) {
+                            val v = views[members.getOrElse(pager.currentPage) { spec.id }]
+                            val at = origin[0] + down.position
+                            if (v != null && Widgets.scrolls(v, at.x, at.y, if (total.y < 0) 1 else -1)) return@awaitEachGesture // the list's
+                            swiping = true; from = pager.currentPage
+                        }
                         else if (!swiping && kotlin.math.abs(total.x) > viewConfiguration.touchSlop) return@awaitEachGesture
                         if (swiping) { ch.consume(); moving = true; pager.dispatchRawDelta(-d.y) }
                     }
                     if (swiping) {
+                        // far enough (a fifth of the widget) or quick enough: the next one that way, round the ends
                         val vy = vt.calculateVelocity().y
-                        val to = when { vy < -600f -> pager.currentPage + (if (pager.currentPageOffsetFraction > 0f) 1 else 0)
-                            vy > 600f -> pager.currentPage - (if (pager.currentPageOffsetFraction < 0f) 1 else 0)
-                            else -> pager.currentPage }
-                        scope.launch { try { pager.animateScrollToPage(to.coerceIn(0, count.value - 1)) } finally { moving = false } }
+                        val go = kotlin.math.abs(total.y) > size.height / 5f || kotlin.math.abs(vy) > 600f
+                        val to = if (go) (from + (if (total.y < 0) 1 else -1)).mod(count.value) else from
+                        scope.launch { try { pager.animateScrollToPage(to) } finally { moving = false } }
                     }
                 }
             })
@@ -392,17 +402,39 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
             handle("handle-bottom", Alignment.BottomCenter, canH, 0, 1)
         }
     }
-    // a stack's chips wrap inside its width, so its five stay on screen at any font; a single widget's row as it was
-    if (editing) androidx.compose.foundation.layout.FlowRow((if (stack) Modifier.width(cellW * lw).padding(end = 4.dp) else Modifier).testTag("widget-chips").padding(start = 4.dp, bottom = 6.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
-        @Composable fun chip(label: String, act: () -> Unit) = Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
-            modifier = Modifier.background(p.raised, RoundedCornerShape(radius)).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), RoundedCornerShape(radius))
-                .clickable(onClick = act).padding(horizontal = 14.dp, vertical = 8.dp))
-        // in a stack: the widget shown (Remove, its settings), its place in the stack, and out of it
-        if (stack) chip("Remove") { onStack("remove", shown) } else chip("Remove", onRemove)
-        if (shownInfo.configure != null && shownInfo.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE != 0)
-            chip("Widget settings") { tryOpen(ctx, "Widget settings aren't available") { Widgets.host.startAppWidgetConfigureActivityForResult(ctx as Activity, shown, 0, 0, null) } }
-        if (stack) stackActs().forEach { (l, act) -> chip(l, act) }
-        chip("Done") { onEdit(false) }
+    // the frame's buttons on one card off the widget: under it, or above it when there's no room below, side by side and
+    // wrapping, inside the screen; never on the widget's content or its handles (it may cover apps while the frame is open)
+    if (editing) {
+        val dens = androidx.compose.ui.platform.LocalDensity.current
+        val safe = androidx.compose.foundation.layout.WindowInsets.safeDrawing
+        val top = safe.getTop(dens); val bottom = safe.getBottom(dens)
+        val gap = with(dens) { 8.dp.roundToPx() }; val margin = with(dens) { 12.dp.roundToPx() }
+        val place = remember(top, bottom, gap, margin) { object : androidx.compose.ui.window.PopupPositionProvider {
+            override fun calculatePosition(anchorBounds: androidx.compose.ui.unit.IntRect, windowSize: androidx.compose.ui.unit.IntSize,
+                                           layoutDirection: androidx.compose.ui.unit.LayoutDirection, popupContentSize: androidx.compose.ui.unit.IntSize): androidx.compose.ui.unit.IntOffset {
+                val x = anchorBounds.left.coerceIn(margin, maxOf(margin, windowSize.width - margin - popupContentSize.width))
+                val below = anchorBounds.bottom + gap
+                val y = if (below + popupContentSize.height <= windowSize.height - bottom - margin) below
+                    else maxOf(top + margin, anchorBounds.top - gap - popupContentSize.height)
+                return androidx.compose.ui.unit.IntOffset(x, y)
+            }
+        } }
+        val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp - 24.dp
+        androidx.compose.ui.window.Popup(popupPositionProvider = place, properties = androidx.compose.ui.window.PopupProperties(focusable = false)) {
+            androidx.compose.foundation.layout.FlowRow(Modifier.widthIn(max = wide).testTag("widget-chips").background(p.raised, shape)
+                .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), shape).padding(8.dp),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                @Composable fun chip(label: String, tag: String = "", act: () -> Unit) = Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
+                    modifier = Modifier.then(if (tag.isEmpty()) Modifier else Modifier.testTag(tag)).background(p.sunken, RoundedCornerShape(radius))
+                        .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), RoundedCornerShape(radius)).clickable(onClick = act).padding(horizontal = 14.dp, vertical = 8.dp))
+                // in a stack: the widget shown (Remove, its settings), its place in the stack, and out of it
+                if (stack) chip("Remove") { onStack("remove", shown) } else chip("Remove", act = onRemove)
+                if (shownInfo.configure != null && shownInfo.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE != 0)
+                    chip("Widget settings") { tryOpen(ctx, "Widget settings aren't available") { Widgets.host.startAppWidgetConfigureActivityForResult(ctx as Activity, shown, 0, 0, null) } }
+                if (stack) stackActs().forEach { (l, act) -> chip(l, act = act) }
+                chip("Done", "chip-done") { onEdit(false) }
+            }
+        }
     }
 }
 

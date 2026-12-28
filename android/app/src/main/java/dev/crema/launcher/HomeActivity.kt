@@ -83,7 +83,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.luminance
@@ -948,8 +947,7 @@ fun Home(apps: LauncherApps) {
                                 val t = "widget:${spec.id}"
                                 androidx.compose.runtime.DisposableEffect(t) { onDispose { drag.targets.remove(t) } }
                                 val unseen = shift != null && spec.id == carriedId
-                                // the one being edited above its neighbours: its chips may reach over the apps below
-                                Box(Modifier.offset(cellW * spec.x, cellH * spec.y).zIndex(if (editingWidget == spec.id) 1f else 0f).graphicsLayer { alpha = if (unseen) 0f else 1f }.onGloballyPositioned { drag.targets[t] = it.boundsInWindow() }) {
+                                Box(Modifier.offset(cellW * spec.x, cellH * spec.y).graphicsLayer { alpha = if (unseen) 0f else 1f }.onGloballyPositioned { drag.targets[t] = it.boundsInWindow() }) {
                                     WidgetView(spec, columns, cellW, cellH, look, pal(3), radius, editingWidget == spec.id, drag,
                                         moves = Moves.ofWidget(spec.page, appPages.size, ctx, columns) { p -> Grid.spot(columns, Grid.covered(columns, widgets.filter { it.page == p && it.id != spec.id }), spec.w, spec.h) }
                                             .map { (l, t) -> l to { t.split(":").let { putWidget(spec, it[1].toInt(), it.getOrNull(2)?.toInt()) } } },
