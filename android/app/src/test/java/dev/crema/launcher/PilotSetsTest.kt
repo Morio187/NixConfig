@@ -7,7 +7,8 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.io.File
 
-// The pilot6 and batch 1 set change (Skins.js recast: fourteen Origins and two Ghost tabbies leave their sets), proved on a copy of a real
+// The pilot6 and batch 1 set change (Skins.js recast: fourteen Origins and two Ghost tabbies leave their sets), and skins
+// batches 2 and 3 (sixteen more Origins and three more Ghost tabbies: Origins 187 -> 171, Ghost tabbies 51 -> 48), proved on a copy of a real
 // save with the sets the phone runs (assets/cat.js: S.sets, and catGifts for the rewards it hands the cat). The copy is
 // a folder holding the laptop's wardrobe.json and club.json, given as -DpilotSave=<dir> or PILOT_SAVE=<dir>; without one
 // the test is skipped. Before: today's sets with the six put back. Rules: a set only gets smaller, no finished set comes
@@ -16,8 +17,11 @@ class PilotSetsTest {
     private val left = mapOf(
         "main-origins" to listOf("yemeni-anaerobic", "peruvian-anaerobic", "honduran-anaerobic", "sumatran-french-press", "sumatran-anaerobic",
             "panama-anaerobic", "kenyan-anaerobic", "brazilian-anaerobic", "java-anaerobic", "kona-anaerobic", "colombian-anaerobic",
-            "guatemalan-anaerobic", "costa-rican-anaerobic", "burundi-anaerobic"),
-        "main-ghost-tabbies" to listOf("coconut-ghost-tabby", "almond-ghost-tabby"))
+            "guatemalan-anaerobic", "costa-rican-anaerobic", "burundi-anaerobic",
+            "ethiopian-cold-brew", "ethiopian-french-press", "kenyan-cold-brew", "kenyan-french-press", "colombian-french-press",
+            "brazilian-cold-brew", "brazilian-french-press", "guatemalan-cold-brew", "guatemalan-french-press", "costa-rican-french-press",
+            "peruvian-cold-brew", "java-cold-brew", "java-french-press", "mexican-cold-brew", "mexican-french-press", "nicaraguan-anaerobic"),
+        "main-ghost-tabbies" to listOf("coconut-ghost-tabby", "almond-ghost-tabby", "cardamom-ghost-tabby", "honey-ghost-tabby", "magnolia-ghost-tabby"))
 
     @Test fun theSetChangeKeepsEveryFinishedSetAndReward() {
         val dir = System.getProperty("pilotSave") ?: System.getenv("PILOT_SAVE")
