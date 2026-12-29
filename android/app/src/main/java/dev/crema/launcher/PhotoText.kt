@@ -26,6 +26,7 @@ object PhotoText {
     fun allowed(ctx: Context) = listOf(android.Manifest.permission.READ_MEDIA_IMAGES, android.Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
         .any { ctx.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
     private fun file(ctx: Context) = File(ctx.filesDir, "photo-text.tsv")
+    private fun trying(ctx: Context) = File(ctx.filesDir, "photo-text.trying")
 
     fun switch(ctx: Context, on: Boolean) {
         prefs(ctx).edit().putBoolean(PREF, on).commit()
@@ -38,7 +39,7 @@ object PhotoText {
         js.schedule(JobInfo.Builder(JOB, ComponentName(ctx, PhotoTextJob::class.java))
             .setRequiresCharging(true).setRequiresDeviceIdle(true).setPeriodic(12 * 3_600_000L).build())
     }
-    fun forget(ctx: Context) = synchronized(lock) { file(ctx).delete() }
+    fun forget(ctx: Context) = synchronized(lock) { trying(ctx).delete(); file(ctx).delete() }
     fun count(ctx: Context) = synchronized(lock) { Store.read(file(ctx)).size }
 
     // every photo crema may see not read yet (or changed since) is read and added, one line each, so a stop loses at most
@@ -51,6 +52,7 @@ object PhotoText {
         }
         val done = synchronized(lock) {
             if (!on(ctx)) return
+            Store.recover(file(ctx), trying(ctx))
             val all = Store.read(file(ctx)); val kept = all.filterValues { seen[it.id]?.modified == it.modified }
             if (kept.size != all.size) Store.write(file(ctx), kept.values)
             kept
@@ -62,6 +64,7 @@ object PhotoText {
             if (!api.init(tessdata(ctx).path, "eng+deu", com.googlecode.tesseract.android.TessBaseAPI.OEM_LSTM_ONLY)) return
             for (p in todo) {
                 if (stopped() || !on(ctx)) return
+                Store.mark(trying(ctx), p)
                 val uri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, p.id)
                 val text = runCatching {
                     val bmp = android.graphics.ImageDecoder.decodeBitmap(android.graphics.ImageDecoder.createSource(ctx.contentResolver, uri)) { d, info, _ ->
@@ -71,7 +74,7 @@ object PhotoText {
                     }.let { if (it.config == android.graphics.Bitmap.Config.ARGB_8888) it else it.copy(android.graphics.Bitmap.Config.ARGB_8888, false) }
                     api.setImage(bmp); val t = api.getUTF8Text() ?: ""; api.clear(); bmp.recycle(); t
                 }.getOrDefault("") // a photo that won't open is kept as read, with no words, so it isn't tried each night
-                synchronized(lock) { if (on(ctx)) Store.append(file(ctx), p.copy(text = text)) else return }
+                synchronized(lock) { if (on(ctx)) { Store.append(file(ctx), p.copy(text = text)); trying(ctx).delete() } else return }
             }
         } finally { api.recycle() }
     }
@@ -88,14 +91,22 @@ object PhotoText {
         return dir
     }
 
-    // up to five photos whose words hold every word searched for, newest first, with the words around the match
+    // up to five photos whose words hold every word searched for, newest first, with the words around the match; only
+    // photos crema may still see now (a deleted or deselected one leaves the index at the job's next run, never shows before)
     fun find(ctx: Context, q: String): List<Search.Found> {
         if (q.trim().length < 2 || !on(ctx)) return emptyList()
         val all = synchronized(lock) { Store.read(file(ctx)) } // shortcut: read anew each key; fine to some 10k photos, cache it if search lags
-        return all.values.sortedByDescending { it.modified }.filter { matches(it.text, q) }.take(5).map {
+        val hits = all.values.filter { matches(it.text, q) }
+        if (hits.isEmpty()) return emptyList()
+        val seen = HashSet<Long>()
+        ctx.contentResolver.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.Images.Media._ID),
+            "${MediaStore.Images.Media._ID} IN (${hits.joinToString(",") { it.id.toString() }})", null, null)?.use { c -> while (c.moveToNext()) seen += c.getLong(0) }
+        return hits.filter { it.id in seen }.sortedByDescending { it.modified }.take(5).map {
             Search.Found(it.name, snippet(it.text, q), ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, it.id), "image/*")
         }
     }
+    // the words read from one photo, for the taste spoon; null while off or not read yet
+    fun text(ctx: Context, id: Long): String? = if (!on(ctx)) null else synchronized(lock) { Store.read(file(ctx))[id]?.text }
     internal fun words(q: String) = q.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
     internal fun matches(text: String, q: String) = words(q).let { w -> w.isNotEmpty() && w.all { text.contains(it, ignoreCase = true) } }
     // the read text round the first searched word, on one line, cut at about [n] letters with "…" where it goes on
@@ -113,11 +124,20 @@ object PhotoText {
         private fun clean(s: String) = s.replace(Regex("[\\t\\r\\n]+"), " ").trim()
         // the break goes first: a line cut by a stop mid-write stays apart from the next one, and is skipped on reading
         private fun line(e: Entry) = "\n${e.id}\t${e.modified}\t${clean(e.name)}\t${clean(e.text)}"
+        private fun parse(l: String): Entry? { val p = l.split('\t', limit = 4); val id = p[0].toLongOrNull()
+            return if (p.size == 4 && id != null) Entry(id, p[1].toLongOrNull() ?: 0, p[2], p[3]) else null }
         fun read(f: File): Map<Long, Entry> = if (!f.isFile) emptyMap() else LinkedHashMap<Long, Entry>().also { m ->
-            f.forEachLine { l -> val p = l.split('\t', limit = 4); val id = p[0].toLongOrNull()
-                if (p.size == 4 && id != null) m[id] = Entry(id, p[1].toLongOrNull() ?: 0, p[2], p[3]) }
+            f.forEachLine { l -> parse(l)?.let { m[it.id] = it } }
         }
         fun append(f: File, e: Entry) = f.appendText(line(e))
+        // the photo being read, marked first: one that takes the process down (a native crash in the decoder or Tesseract)
+        // is still marked at the next run, and kept as read with no words then, so it is never tried again
+        fun mark(trying: File, e: Entry) = trying.writeText(line(e.copy(text = "")))
+        fun recover(f: File, trying: File) {
+            if (!trying.isFile) return
+            trying.readLines().firstNotNullOfOrNull { parse(it) }?.let { if (read(f)[it.id]?.modified != it.modified) append(f, it) } // read and kept just before a stop: its words stay
+            trying.delete()
+        }
         fun write(f: File, all: Collection<Entry>) { val tmp = File(f.path + ".part"); tmp.writeText(all.joinToString("") { line(it) }); tmp.renameTo(f) }
     }
 }

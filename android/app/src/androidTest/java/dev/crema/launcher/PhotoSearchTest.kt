@@ -54,8 +54,7 @@ class PhotoSearchTest {
         }
     }
 
-    @Test fun aWordInAPhotoIsFoundAndDeleteEmptiesTheIndex() {
-        val name = "crema-photo-text-${System.currentTimeMillis()}.png"
+    private fun madePhoto(name: String): Uri {
         val bmp = Bitmap.createBitmap(1400, 420, Bitmap.Config.ARGB_8888)
         Canvas(bmp).apply {
             drawColor(Color.WHITE)
@@ -69,6 +68,12 @@ class PhotoSearchTest {
         val uri = ctx.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v)!!; photo = uri
         ctx.contentResolver.openOutputStream(uri)!!.use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         ctx.contentResolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
+        return uri
+    }
+
+    @Test fun aWordInAPhotoIsFoundAndDeleteEmptiesTheIndex() {
+        val name = "crema-photo-text-${System.currentTimeMillis()}.png"
+        madePhoto(name)
 
         // on, and read now: the job itself waits for charging and rest
         ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("photoText", true).commit()
@@ -92,5 +97,18 @@ class PhotoSearchTest {
             assertEquals(0, PhotoText.count(ctx))
             assertTrue(PhotoText.find(ctx, "kaffeebohne").isEmpty())
         }
+    }
+
+    // a photo gone from the phone (or no longer picked) never shows as a dead hit, even before the next run forgets it
+    @Test fun aPhotoNoLongerThereIsNotFound() {
+        val name = "crema-photo-gone-${System.currentTimeMillis()}.png"
+        val uri = madePhoto(name)
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("photoText", true).commit()
+        PhotoText.index(ctx) { false }
+        assertTrue(PhotoText.find(ctx, "kaffeebohne").any { it.name == name })
+        val before = PhotoText.count(ctx)
+        ctx.contentResolver.delete(uri, null, null); photo = null
+        assertEquals("still in the index until the next run", before, PhotoText.count(ctx))
+        assertTrue(PhotoText.find(ctx, "kaffeebohne").none { it.name == name })
     }
 }

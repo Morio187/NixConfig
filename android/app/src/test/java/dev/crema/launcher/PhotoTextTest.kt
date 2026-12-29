@@ -44,4 +44,22 @@ class PhotoTextTest {
         PhotoText.Store.write(f, listOf(PhotoText.Store.Entry(5, 1, "x", "tab\there")))
         assertEquals("tab here", PhotoText.Store.read(f)[5]!!.text)
     }
+
+    @Test fun aPhotoThatTookTheProcessDownIsKeptAsReadWithNoWords() {
+        val f = File.createTempFile("photo-text", ".tsv").apply { delete(); deleteOnExit() }
+        val trying = File(f.path + ".trying").apply { deleteOnExit() }
+        PhotoText.Store.recover(f, trying) // nothing marked: nothing changes
+        assertTrue(PhotoText.Store.read(f).isEmpty())
+        PhotoText.Store.append(f, PhotoText.Store.Entry(1, 10, "a.jpg", "kept"))
+        PhotoText.Store.mark(trying, PhotoText.Store.Entry(2, 20, "crash.jpg", "never"))
+        PhotoText.Store.recover(f, trying)
+        assertFalse(trying.exists())
+        assertEquals(PhotoText.Store.Entry(2, 20, "crash.jpg", ""), PhotoText.Store.read(f)[2])
+        assertEquals("kept", PhotoText.Store.read(f)[1]!!.text)
+        // read and kept, then stopped before the mark went: its words stay
+        PhotoText.Store.mark(trying, PhotoText.Store.Entry(1, 10, "a.jpg", ""))
+        PhotoText.Store.recover(f, trying)
+        assertEquals("kept", PhotoText.Store.read(f)[1]!!.text)
+        assertFalse(trying.exists())
+    }
 }
