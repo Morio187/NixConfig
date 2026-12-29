@@ -72,14 +72,15 @@ class CleanUpTest {
         shown("sort-tick-Download").performClick()
         shown("sort-go"); rule.onNodeWithTag("sort-go").assertTextContains("Sort 2 files", substring = true).performClick()
         rule.onNodeWithTag("sort-go").assertTextContains("Tap again", substring = true).performClick()
-        rule.waitUntil(10000) { File(root, "Documents/report.pdf").exists() }
+        rule.waitUntil(10000) { File(root, "Documents/report.pdf").exists() && File(root, "Download/Installers/old.apk").exists() }
         assertFalse(File(root, "Download/report.pdf").exists())
         assertTrue(File(root, "Download/Installers/old.apk").exists())
 
         // and put back where it was
         rule.waitUntil(10000) { runCatching { shown("sort-undo-0") }.isSuccess && rule.onAllNodesWithTag("sort-undo-0", true).fetchSemanticsNodes().isNotEmpty() }
         node("sort-undo-0").performClick()
-        rule.waitUntil(10000) { File(root, "Download/report.pdf").exists() }
+        // the undo moves its files back one by one off the main thread: wait for its end, both back, not its first file
+        rule.waitUntil(10000) { File(root, "Download/report.pdf").exists() && File(root, "Download/old.apk").exists() }
         assertFalse(File(root, "Documents/report.pdf").exists())
         assertTrue(File(root, "Download/old.apk").exists())
     }
