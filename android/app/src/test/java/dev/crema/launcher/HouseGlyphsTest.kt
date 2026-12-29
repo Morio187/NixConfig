@@ -36,9 +36,7 @@ class HouseGlyphsTest {
     @Test fun theHouseAndItsSevenCafeLooksUseTheSet() {
         val looks = JSONObject(File("src/main/assets/looks.json").readText()).getJSONArray("looks")
         val house = (0 until looks.length()).map { looks.getJSONObject(it) }.filter { it.getJSONObject("world").getBoolean("house") }
-        // and the five shaped looks, judged in greyscale before their own icons are drawn (Themes.js structures)
-        assertEquals(listOf("", "matcha", "earlgrey", "strawberry", "lavender", "diner", "gold", "renowned",
-            "templecrumb", "biggerboat", "marmalade", "pastrybox", "checkpoint"), house.map { it.getString("id") })
+        assertEquals(listOf("", "matcha", "earlgrey", "strawberry", "lavender", "diner", "gold", "renowned"), house.map { it.getString("id") })
         assertTrue("a look with a world of its own", house.all { it.getJSONObject("world").isNull("props") })
     }
 }

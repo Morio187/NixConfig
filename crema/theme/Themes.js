@@ -138,16 +138,7 @@ const brewed = [
 ];
 for (const [id, name, price, about, aboutDe, h, c, ph, x] of brewed)
     list.push(Object.assign({ id, name, price, about, aboutDe, icons: iconSets[x.icons] ?? null, motion: x.motion ?? "", idle: x.idle ?? "", renown: x.renown ?? 0 }, brew(h, c, ph)));
-// looks built shape first (structures below), in neutral greys until their own
-// colours, props, words and sounds come after the greyscale review
-const grey = {
-    latte: { surface: "#ececec", raised: "#dedede", sunken: "#cdcdcd", ink: "#1e1e1e", inkSoft: "#3c3c3c", inkFaint: "#555555",
-             accent: "#4a4a4a", accentInk: "#f6f6f6", accentSoft: "#c4c4c4", liquid: "#6e6e6e", foam: "#f8f8f8",
-             brass: "#8a8a8a", cherry: "#2a2a2a", sage: "#5a5a5a" },
-    espresso: { surface: "#161616", raised: "#242424", sunken: "#0e0e0e", ink: "#e8e8e8", inkSoft: "#c4c4c4", inkFaint: "#8e8e8e",
-             accent: "#c8c8c8", accentInk: "#181818", accentSoft: "#3e3e3e", liquid: "#5a5a5a", foam: "#dedede",
-             brass: "#5e5e5e", cherry: "#f0f0f0", sage: "#a0a0a0" }
-};
+// the shaped looks, built shape first (their worlds below, themes-next10.md): their own palettes (own), props, words and sounds
 const shaped = [
     { id: "templecrumb", name: "Temple of crumb", price: 1900, about: "Stone steps, a rope bridge and a golden sugar pot.", aboutDe: "Steinstufen, eine Hängebrücke und eine goldene Zuckerdose." },
     { id: "biggerboat", name: "Bigger boat", price: 2000, about: "A white hull, yellow barrels and a fin on the swell.", aboutDe: "Ein weißer Rumpf, gelbe Fässer und eine Flosse in der Dünung." },
@@ -156,7 +147,7 @@ const shaped = [
     { id: "checkpoint", name: "Border stamp", price: 1600, about: "Stamped papers, a booth window and a queue in the snow.", aboutDe: "Gestempelte Papiere, ein Schalterfenster und eine Schlange im Schnee." }
 ];
 for (const t of shaped)
-    list.push(Object.assign({ icons: null, motion: "", idle: "", renown: 0 }, t, grey));
+    list.push(Object.assign({ icons: null, motion: "", idle: "", renown: 0 }, t));
 // ---- worlds: what a theme changes beyond colour. A key a world leaves out keeps the house look. ----
 // round: corners, times the house radius (0 = square). border: panel edge in px; bevel: a lit top-left and a
 // shaded bottom-right edge instead of the brass hairline. solid: panels are opaque, not glass.
@@ -182,7 +173,7 @@ for (const t of shaped)
 // "hull" the four corners chamfered, "crt" the sides bowed out like an old screen, "taped" tape across two corners,
 // "notched" the four corners cut round into the panel).
 // button: the control tiles' ("pill", "square", "bevel", or one of the outlines above). slider: "bamboo", "straw" (CremaFill).
-// The shaped looks (structures) add outlines "stepped" (the top climbing in steps to a flat middle), "waterline" (a hull
+// The shaped looks add outlines "stepped" (the top climbing in steps to a flat middle), "waterline" (a hull
 // band along the foot under a wavy line), "suitcase" (a handle on top, two straps down), "box" (a lid band overhanging
 // the top, a string crossing both ways) and "dossier" (a sheet with its top right corner folded down and a staple);
 // sliders "bridge" (planks between two ropes), "barrel" (a line with a barrel float), "strap" (punched holes, a buckle),
@@ -215,25 +206,6 @@ const cafeLooks = {
     // a medal plate: panels cut like a shield (the bar's ends pointed, a popup's foot), heavy bevelled buttons, a thick
     // bevelled edge, brushed metal, a high-contrast Didone
     renowned: { round: 0.3, border: 2, bevel: true, outline: "shield", button: "bevel", display: "Bodoni Moda", weight: 700, texture: "brushed-cafe", frame: "shield", glyphs: "stud" }
-};
-// ---- the shaped looks: structure first, judged in greyscale before colour (themes-next10.md); like the café looks
-// they keep the house's props, words and sounds until their own are drawn ----
-const structures = {
-    // a temple front: panels step up to a flat middle, a rope-bridge slider, a pressure plate that sinks, a route on a map
-    templecrumb: { round: 0, border: 2, solid: true, display: "Oswald", ui: "Courier Prime", caps: true, track: 1, weight: 600,
-        outline: "stepped", button: "stepped", slider: "bridge", switch: "plate", pip: "route" },
-    // a boat: a hull band along every panel's foot, a fishing line with a barrel float, a float that bobs up, a fin in the waves
-    biggerboat: { round: 0.3, border: 2, solid: true, display: "Antonio", ui: "B612", caps: true, track: 1, weight: 700,
-        outline: "waterline", button: "waterline", slider: "barrel", switch: "float", pip: "fin" },
-    // a suitcase: a handle and two straps, a leather strap with a buckle, a jar lid that turns, luggage labels
-    marmalade: { round: 1, border: 2, solid: true, display: "Fraunces 144pt", ui: "Goudy Bookletter 1911", weight: 700,
-        outline: "suitcase", button: "suitcase", slider: "strap", switch: "lid", pip: "label" },
-    // a pastry box: a lid band and a string, a funicular up a slant, a desk bell, room keys on a board
-    pastrybox: { round: 0, border: 1, solid: true, display: "Jost*", ui: "EB Garamond", caps: true, track: 3, weight: 500,
-        sizes: { small: 13, body: 14, label: 15 }, outline: "box", button: "box", slider: "funicular", switch: "bell", pip: "keys" },
-    // a document: a dog-ear and a staple, a booth shutter, two rubber stamps, a queue of booth windows
-    checkpoint: { round: 0, border: 1, solid: true, display: "League Gothic", ui: "Courier Prime", caps: true, track: 1,
-        outline: "dossier", button: "dossier", slider: "shutter", switch: "stamps", pip: "window" }
 };
 const worlds = {
     // the well: square blocks with a lit edge, a playfield grid, motion that drops a row at a time
@@ -573,7 +545,24 @@ const worlds = {
     hollowroast: { round: 0, border: 1, solid: true, display: "Cinzel", ui: "Linden Hill", track: 1, text: 1.31,
         texture: "hatch", glyphs: "lumen", signature: "sink", edge: "straight", enter: "unfurl", trim: "double",
         outline: "notched", button: "notched",
-        pieces: ["#e8ecf0", "#3a5a8a", "#f2d86a", "#6a7a8a", "#0c1018", "#8ab0d8"] }
+        pieces: ["#e8ecf0", "#3a5a8a", "#f2d86a", "#6a7a8a", "#0c1018", "#8ab0d8"] },
+    // the shaped looks (themes-next10.md): structure first, judged in greyscale, then their colours, props, words and sounds
+
+    // a temple front: panels step up to a flat middle, a rope-bridge slider, a pressure plate that sinks, a route on a map
+    templecrumb: { glyphs: "carved", round: 0, border: 2, solid: true, display: "Oswald", ui: "Courier Prime", caps: true, track: 1, weight: 600,
+        outline: "stepped", button: "stepped", slider: "bridge", switch: "plate", pip: "route" },
+    // a boat: a hull band along every panel's foot, a fishing line with a barrel float, a float that bobs up, a fin in the waves
+    biggerboat: { glyphs: "barrel", round: 0.3, border: 2, solid: true, display: "Antonio", ui: "B612", caps: true, track: 1, weight: 700,
+        outline: "waterline", button: "waterline", slider: "barrel", switch: "float", pip: "fin" },
+    // a suitcase: a handle and two straps, a leather strap with a buckle, a jar lid that turns, luggage labels
+    marmalade: { glyphs: "luggage", round: 1, border: 2, solid: true, display: "Fraunces 144pt", ui: "Goudy Bookletter 1911", weight: 700,
+        outline: "suitcase", button: "suitcase", slider: "strap", switch: "lid", pip: "label" },
+    // a pastry box: a lid band and a string, a funicular up a slant, a desk bell, room keys on a board
+    pastrybox: { glyphs: "ribbon", round: 0, border: 1, solid: true, display: "Jost*", ui: "EB Garamond", caps: true, track: 3, weight: 500,
+        sizes: { small: 13, body: 14, label: 15 }, outline: "box", button: "box", slider: "funicular", switch: "bell", pip: "keys" },
+    // a document: a dog-ear and a staple, a booth shutter, two rubber stamps, a queue of booth windows
+    checkpoint: { glyphs: "stamp", round: 0, border: 1, solid: true, display: "League Gothic", ui: "Courier Prime", caps: true, track: 1,
+        outline: "dossier", button: "dossier", slider: "shutter", switch: "stamps", pip: "window" }
 };
 // ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
 // emblem: the bar's cup and the cup icon; tool: the hot cup and other tools; battery: what fills with charge;
@@ -633,7 +622,13 @@ const props = {
     shipscat: { emblem: "prop_carrier", tool: "prop_tracker", battery: "prop_pod", money: ["share", "shares", "prop_sharechit"], cpu: "prop_terminal", memory: "prop_tapereels", temp: "prop_valve", disk: "prop_blackbox", pip: ["prop_blip"], counter: "prop_dipbird", tray: "prop_helmet", rail: "panel" },
     macrodata: { emblem: "prop_mdr", tool: "prop_trackball", battery: "prop_bin", money: ["finger trap", "finger traps", "prop_fingertrap"], cpu: "prop_deskpod", memory: "prop_keycard", temp: "prop_thermostat", disk: "prop_lift", pip: ["prop_bins"], counter: "prop_melonbar", tray: "prop_waffle", rail: "card" },
     twentytwo: { emblem: "prop_mallowstick", tool: "prop_banjo", battery: "prop_oxtank", money: ["marshmallow", "marshmallows", "prop_mallow"], cpu: "prop_scout", memory: "prop_spiraltext", temp: "prop_campfire", disk: "prop_woodship", pip: ["prop_tinyplanet"], counter: "prop_hourglass", tray: "prop_mallowbag", rail: "plank" },
-    hollowroast: { emblem: "prop_bugjar", tool: "prop_quill", battery: "prop_vessel", money: ["shard", "shards", "prop_shard"], cpu: "prop_stagbell", memory: "prop_foldmap", temp: "prop_hotspring", disk: "prop_bench", pip: ["prop_lumafly"], counter: "prop_lamppost", tray: "prop_gate", rail: "arch" }
+    hollowroast: { emblem: "prop_bugjar", tool: "prop_quill", battery: "prop_vessel", money: ["shard", "shards", "prop_shard"], cpu: "prop_stagbell", memory: "prop_foldmap", temp: "prop_hotspring", disk: "prop_bench", pip: ["prop_lumafly"], counter: "prop_lamppost", tray: "prop_gate", rail: "arch" },
+    // the shaped looks' own things (HouseLooks.js: carved, barrel, luggage, ribbon, stamp); their gauges keep the house hand's
+    templecrumb: { emblem: "prop_idolpot", tool: "prop_torch", battery: "prop_sandbag", money: ["relic", "relics", "prop_relic"], counter: "prop_tablet", tray: "prop_temple", rail: "scroll" },
+    biggerboat: { emblem: "prop_barrel", tool: "prop_lifering", battery: "prop_jerrycan", money: ["fish", "fish", "prop_catch"], counter: "prop_porthole", tray: "prop_boat", rail: "plank" },
+    marmalade: { emblem: "prop_jar", tool: "prop_tag", battery: "prop_case", money: ["orange", "oranges", "prop_orange"], counter: "prop_stationclock", tray: "prop_hat", rail: "tag" },
+    pastrybox: { emblem: "prop_boxes", tool: "prop_deskbell", battery: "prop_cablecar", money: ["pastry", "pastries", "prop_choux"], counter: "prop_roomkey", tray: "prop_pillbox", rail: "arch" },
+    checkpoint: { emblem: "prop_stamp", tool: "prop_passport", battery: "prop_inkpot", money: ["credit", "credits", "prop_credit"], counter: "prop_booth", tray: "prop_drawer", rail: "card" }
 };
 // ---- words: each world's own idiom where the café had its own (the lock's door sign, the day and night hours, the
 // power menu, Keep awake), never a franchise's catchphrase or a character's name. Theme.word(key, plain) reads them; a
@@ -697,7 +692,12 @@ const words = {
     shipscat: vocab("Hyper", "Sleep", "Crew", "revived", "Ship day from", "Ship night from", "Abandon ship", "Lamps on", "radar", ["airlock sealed", "hypersleep", "leave the ship", "restart the ship", "other vessel", "self-destruct"]),
     macrodata: vocab("Floor", "Severed", "Welcome back,", "refiner", "Shift starts at", "Lights dim at", "Clock out", "Keep refining", "dataset", ["desk locked", "break room", "leave the floor", "new quarter", "other department", "power down the floor"]),
     twentytwo: vocab("Fire", "Banked", "Back at", "camp", "Sunrise from", "Stars out from", "Leave the system", "One more loop", "local_fire_department", ["fire banked", "nap by the fire", "launch", "new loop", "other planet", "supernova"]),
-    hollowroast: vocab("Bench", "Rest", "Back from the", "deep", "Lamplight from", "Darkness from", "Leave the kingdom", "Keep the lantern lit", "emoji_objects", ["bench rest", "dream", "leave the caverns", "wake again", "other kingdom", "lantern out"])
+    hollowroast: vocab("Bench", "Rest", "Back from the", "deep", "Lamplight from", "Darkness from", "Leave the kingdom", "Keep the lantern lit", "emoji_objects", ["bench rest", "dream", "leave the caverns", "wake again", "other kingdom", "lantern out"]),
+    templecrumb: vocab("Temple", "Sealed", "Back from the", "dig", "Sun up from", "Torchlight from", "Leave the temple", "Torch lit", "local_fire_department", ["seal the door", "rest at camp", "leave the dig", "dig again", "other site", "bury the temple"]),
+    biggerboat: vocab("Boat", "Moored", "Back on", "deck", "Daylight from", "Night watch from", "Back to shore", "Stay on watch", "sailing", ["drop anchor", "below deck", "go ashore", "cast off again", "other harbour", "scuttle"]),
+    marmalade: vocab("Case", "Shut", "Welcome", "home", "Daytime from", "Bedtime from", "Leave the station", "Stay up late", "nightlight", ["lock the case", "nap on the train", "step off", "next train", "other platform", "last stop"]),
+    pastrybox: vocab("Desk", "Closed", "Welcome,", "guest", "Day service from", "Night service from", "Check out", "Room service", "room_service", ["do not disturb", "turn down", "check out", "check in again", "other hotel", "close the hotel"]),
+    checkpoint: vocab("Booth", "Closed", "Papers", "in order", "Day shift from", "Night shift from", "End the shift", "Stay on duty", "badge", ["shutter down", "break", "clock out", "next in line", "other booth", "close the border"])
 };
 // each world's sound family (assets/sounds/<family>/, made by dev/make-sounds.py); none plays the house's own
 const soundFamilies = {
@@ -707,6 +707,9 @@ const soundFamilies = {
     chime: ["greathall", "potions", "letitsnow", "hollowroast"],
     wood: ["wilds", "bathhouse", "forestspirit", "islandlife", "valleyfarm", "islandpark", "breakfast", "spice", "cursedrum", "teashop", "refill", "twentytwo"],
     bubble: ["reef", "wayfinder"],
+    // the shaped looks, one family each (themes-next10.md): a stone grind, two low notes and a splash, a whistle and a latch,
+    // a desk bell and a lid set down, a stamp's thud and a drawer
+    stone: ["templecrumb"], deck: ["biggerboat"], platform: ["marmalade"], lobby: ["pastrybox"], booth: ["checkpoint"],
     toy: ["donutyellow", "orangecouch", "papercompany", "dreamhouse", "pride", "balloonhouse", "littlechef", "yeschef", "cupsaucer", "dalgona"]
 };
 // the sounds a family has its own take on; the rest stay the house's everywhere
@@ -729,7 +732,8 @@ const away = {
     pride: "WHEN THE SUN SETS", spaceranger: "BETWEEN MISSIONS", balloonhouse: "WHILE YOU DRIFT", littlechef: "OUT OF THE KITCHEN",
     teashop: "WHILE THE TEA STEEPS", yeschef: "BETWEEN SERVICES", cupsaucer: "AT INTERMISSION", dalgona: "BETWEEN GAMES",
     refill: "OFF ON A ROAD TRIP", phantom: "WHILE YOU LIE LOW",
-    shipscat: "IN HYPERSLEEP", macrodata: "WHILE YOU'RE OUTSIDE", twentytwo: "UNTIL THE NEXT LOOP", hollowroast: "WHILE YOU REST"
+    shipscat: "IN HYPERSLEEP", macrodata: "WHILE YOU'RE OUTSIDE", twentytwo: "UNTIL THE NEXT LOOP", hollowroast: "WHILE YOU REST",
+    templecrumb: "OUT ON A DIG", biggerboat: "GONE ASHORE", marmalade: "ON THE NEXT TRAIN", pastrybox: "OUT ON AN ERRAND", checkpoint: "OFF SHIFT"
 };
 // what every world says where it has no idiom of its own: plain words, never the café's
 const worldPlain = {
@@ -741,7 +745,7 @@ function wordsOf(id) {
     return words[id] ? Object.assign({}, worldPlain, away[id] ? { away: away[id] } : {}, words[id]) : null;
 }
 function worldOf(id) {
-    return Object.assign({}, house, cafeLooks[id] ?? worlds[id] ?? structures[id] ?? {}, props[id] ? { props: props[id] } : {}, { words: wordsOf(id), sound: soundOf(id) });
+    return Object.assign({}, house, cafeLooks[id] ?? worlds[id] ?? {}, props[id] ? { props: props[id] } : {}, { words: wordsOf(id), sound: soundOf(id) });
 }
 // A staircase easing for BezierSpline: n flat steps, each rising almost at once.
 function steps(n) {
@@ -1131,9 +1135,47 @@ const own = {
                  brass: "#6a7a8a", cherry: "#a8283a", sage: "#3a6a4a" },
         espresso: { surface: "#0c1018", raised: "#151b26", sunken: "#06080c", ink: "#e8ecf0", inkSoft: "#bcc4d0", inkFaint: "#8a94a4",
                  accent: "#a8c4e8", accentInk: "#0a1220", accentSoft: "#22324a", liquid: "#f2d86a", foam: "#f2d86a",
-                 brass: "#5a6878", cherry: "#ff7a8a", sage: "#8ac0a0" } }
+                 brass: "#5a6878", cherry: "#ff7a8a", sage: "#8ac0a0" } },
+    // the shaped looks, each beside its phone wallpaper: a temple's burnt orange and leather, a white hull over turquoise
+    // and deep blue (the one red the second colour), a blue coat with a red hat and a tan label, pastry pink with plum and
+    // gold, a near-black red with brick and grey green
+    templecrumb: {
+        latte: { surface: "#ecd9b4", raised: "#f6e8c8", sunken: "#dfc89c", ink: "#2c1a0c", inkSoft: "#4a3020", inkFaint: "#5e4430",
+                 accent: "#94461a", accentInk: "#fff4e2", accentSoft: "#efc69a", liquid: "#c8761e", foam: "#fbf1dc",
+                 brass: "#8a5a2a", cherry: "#a8341e", sage: "#5a6a2a" },
+        espresso: { surface: "#1a120a", raised: "#281c10", sunken: "#100a05", ink: "#f0dcb4", inkSoft: "#d4bc90", inkFaint: "#a88e68",
+                 accent: "#e8903a", accentInk: "#241000", accentSoft: "#4e2c10", liquid: "#d8862a", foam: "#f6d8a0",
+                 brass: "#7a5028", cherry: "#ff7a4a", sage: "#a8b86a" } },
+    biggerboat: {
+        latte: { surface: "#eef4f6", raised: "#fbfdfd", sunken: "#d8e7ec", ink: "#0c2234", inkSoft: "#23405a", inkFaint: "#3a566c",
+                 accent: "#0f6a86", accentInk: "#f4fbfd", accentSoft: "#bfe2ea", liquid: "#e0b81e", foam: "#ffffff",
+                 brass: "#5a8aa0", cherry: "#c0392b", sage: "#2a7a6a" },
+        espresso: { surface: "#08161f", raised: "#10242f", sunken: "#040d13", ink: "#e4f0f4", inkSoft: "#b4ccd6", inkFaint: "#84a0ae",
+                 accent: "#5cc4d8", accentInk: "#04202a", accentSoft: "#134656", liquid: "#f0d040", foam: "#d8f0f4",
+                 brass: "#2e5a6c", cherry: "#ff6a5a", sage: "#6ab8a0" } },
+    marmalade: {
+        latte: { surface: "#f2e8cc", raised: "#faf3e0", sunken: "#e6d9b4", ink: "#142c56", inkSoft: "#28446e", inkFaint: "#3e5680",
+                 accent: "#b4302a", accentInk: "#fff6ea", accentSoft: "#f2c0b4", liquid: "#e8902a", foam: "#fff8e6",
+                 brass: "#9a7a4a", cherry: "#b4302a", sage: "#4a6a3a" },
+        espresso: { surface: "#0f1a2e", raised: "#1a2842", sunken: "#08101e", ink: "#f2e8cc", inkSoft: "#d6caa8", inkFaint: "#a89c80",
+                 accent: "#f2705a", accentInk: "#2a0804", accentSoft: "#5a2420", liquid: "#f0a040", foam: "#f6d08a",
+                 brass: "#8a6a3e", cherry: "#ff6a5a", sage: "#8ab07a" } },
+    pastrybox: {
+        latte: { surface: "#f4dce2", raised: "#fbeef1", sunken: "#ebcbd4", ink: "#3a1a3a", inkSoft: "#563254", inkFaint: "#6a4466",
+                 accent: "#a4264a", accentInk: "#fff2f4", accentSoft: "#f0b8c6", liquid: "#c89a3a", foam: "#fbf3ea",
+                 brass: "#b08a4a", cherry: "#a4264a", sage: "#4a6a8a" },
+        espresso: { surface: "#1e1220", raised: "#2e1e30", sunken: "#140b16", ink: "#f4dce2", inkSoft: "#dcbcc6", inkFaint: "#ab8c98",
+                 accent: "#f08aa0", accentInk: "#2a0814", accentSoft: "#5a2438", liquid: "#d8b060", foam: "#f6e4c8",
+                 brass: "#8a6a3a", cherry: "#ff7a90", sage: "#9ab8d8" } },
+    checkpoint: {
+        latte: { surface: "#dcd0b6", raised: "#ebe2cc", sunken: "#cfc3a6", ink: "#1a1210", inkSoft: "#382a24", inkFaint: "#4a3c34",
+                 accent: "#9a2820", accentInk: "#fff2ea", accentSoft: "#e8b8a8", liquid: "#4a6a52", foam: "#f4ecd8",
+                 brass: "#6a6a58", cherry: "#9a2820", sage: "#3e5a44" },
+        espresso: { surface: "#170a0a", raised: "#261414", sunken: "#0e0404", ink: "#e2d6bc", inkSoft: "#c4b69c", inkFaint: "#9a8c78",
+                 accent: "#de6a60", accentInk: "#1a0404", accentSoft: "#4e1a18", liquid: "#4e6e58", foam: "#e2d6bc",
+                 brass: "#4a5a4a", cherry: "#ff6a5a", sage: "#7aa088" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
-list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, (worlds[t.id] ?? structures[t.id])?.solid), espresso: glassOf(t.espresso, true, (worlds[t.id] ?? structures[t.id])?.solid) }));
+list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));
 const byId = {};
 list.forEach(t => byId[t.id] = t);

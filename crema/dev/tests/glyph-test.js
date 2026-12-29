@@ -106,7 +106,7 @@ for (const [set, S] of Object.entries(sets)) {
     for (const [n, d] of Object.entries(S.drawings)) if (d.s) a.ok((pathOk(d.s.d) || !d.s.d && pathOk(d.s.fill)) && G.at(set, n, 16) === d.s && G.at(set, n, 24) === d, `${set} ${n}: small variant`);
     for (const [id, p] of Object.entries(T.props)) {
         if (T.worldOf(id).glyphs !== set) continue;
-        const slots = [...SLOTS.map(k => [k, p[k]]), ["money", p.money[2]], ...p.pip.map(g => ["pip", g])];
+        const slots = [...SLOTS.map(k => [k, p[k]]), ["money", p.money[2]], ...(p.pip ?? []).map(g => ["pip", g])];
         for (const [k, g] of slots) a.ok(g && S.drawings[g], `${id}.${k}: ${g} not in ${set}`);
         const names = slots.map(s => s[1]);
         a.strictEqual(new Set(names).size, names.length, `${id}: two slots share a drawing (${names.join(", ")})`);
@@ -135,12 +135,12 @@ for (const [set, S] of Object.entries(HL.sets)) {
     for (const [id, p] of Object.entries(T.props)) {
         if (T.worldOf(id).glyphs !== set) continue;
         // every slot it names (the gauges it leaves out fall back to the family's own chip, memory, flame and drive)
-        const slots = [...SLOTS.map(k => [k, p[k] ?? { cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" }[k]]), ["money", p.money[2]], ...p.pip.map(g => ["pip", g])];
+        const slots = [...SLOTS.map(k => [k, p[k] ?? { cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" }[k]]), ["money", p.money[2]], ...(p.pip ?? []).map(g => ["pip", g])];
         for (const [k, g] of slots) a.ok(g && S.drawings[g], `${id}.${k}: ${g} not in ${set}`);
         const names = slots.map(s => s[1]);
         a.strictEqual(new Set(names).size, names.length, `${id}: two slots share a drawing (${names.join(", ")})`);
         // a workspace mark: empty, with windows and active, three different shapes (not only a colour or a fill)
-        for (const g of p.pip) {
+        for (const g of p.pip ?? []) {
             const forms = [g + "_empty", g, g + "_active"].map(n => S.drawings[n]);
             a.ok(forms.every(Boolean), `${id}: ${g} has its empty and active forms`);
             for (const z of [16, 24]) {
@@ -202,7 +202,7 @@ for (const [set, S] of Object.entries(NL.sets)) {
     a.ok(!G.has(set, "app_terminal") && !G.has(set, "prop_wand"), `${set}: draws only its own`);
     for (const [id, p] of Object.entries(T.props)) {
         if (T.worldOf(id).glyphs !== set) continue;
-        const slots = [...SLOTS.map(k => [k, p[k] ?? { cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" }[k]]), ["money", p.money[2]], ...p.pip.map(g => ["pip", g])];
+        const slots = [...SLOTS.map(k => [k, p[k] ?? { cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" }[k]]), ["money", p.money[2]], ...(p.pip ?? []).map(g => ["pip", g])];
         for (const [k, g] of slots) a.ok(g && S.drawings[g], `${id}.${k}: ${g} not in ${set}`);
     }
 }
@@ -218,7 +218,7 @@ for (const [set, S] of Object.entries(IL.sets)) {
     }
     for (const [id, p] of Object.entries(T.props)) {
         if (T.worldOf(id).glyphs !== set) continue;
-        const slots = [...SLOTS.map(k => [k, p[k] ?? { cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" }[k]]), ["money", p.money[2]], ...p.pip.map(g => ["pip", g])];
+        const slots = [...SLOTS.map(k => [k, p[k] ?? { cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" }[k]]), ["money", p.money[2]], ...(p.pip ?? []).map(g => ["pip", g])];
         for (const [k, g] of slots) a.ok(g && S.drawings[g], `${id}.${k}: ${g} not in ${set}`);
         const own = slots.filter(([k]) => !["cpu", "memory", "temp", "disk"].includes(k)).map(s => s[1]);
         a.strictEqual(new Set(own).size, own.length, `${id}: two slots share a drawing (${own.join(", ")})`);

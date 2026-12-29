@@ -51,15 +51,24 @@ const four={cupsaucer:"inked/inked/straw",dalgona:"pricked/pricked/",refill:"gab
     templecrumb:"stepped/stepped/bridge",biggerboat:"waterline/waterline/barrel",marmalade:"suitcase/suitcase/strap",
     pastrybox:"box/box/funicular",checkpoint:"dossier/dossier/shutter"};
 for (const t of T.list) if (!T.cafeLooks[t.id]) a.strictEqual([T.worldOf(t.id).outline,T.worldOf(t.id).button,T.worldOf(t.id).slider].join("/"),four[t.id]??"//",t.id);
-// the shaped looks' switch and pip are theirs alone (SwitchMark.qml, ShapePip.qml; Centre.kt, Pages.kt), in greys only until
-// their colours come: every palette colour has r = g = b; no props, words or sounds of their own yet
+// the shaped looks' switch and pip are theirs alone (SwitchMark.qml, ShapePip.qml; Centre.kt, Pages.kt), with props,
+// words and a sound family of their own; every text and its ground reads at 4.5:1 at least by day and by night: the
+// three inks on the surface, the raised and the sunken, the accent as text on the surface and the raised, and the
+// accent's own ink on it (-v prints each look's lowest pair)
 const shaped={templecrumb:"plate/route",biggerboat:"float/fin",marmalade:"lid/label",pastrybox:"bell/keys",checkpoint:"stamps/window"};
 for (const t of T.list) {
     const w=T.worldOf(t.id);
     a.strictEqual([w.switch,shaped[t.id]?w.pip:""].join("/"),shaped[t.id]??"/",t.id);
     if (!shaped[t.id]) continue;
-    a.ok(!w.props && !w.words && !w.sound, `${t.id}: no props, words or sound yet`);
-    for (const m of ["latte","espresso"]) for (const [k,v] of Object.entries(t[m])) if (/^#[0-9a-f]{6}$/i.test(v))
-        a.ok(v.slice(1,3)===v.slice(3,5)&&v.slice(3,5)===v.slice(5,7), `${t.id} ${m}.${k} ${v} not grey`);
+    a.ok(w.props && w.words && w.sound && w.glyphs, `${t.id}: props, words, sound and glyphs of its own`);
+    for (const m of ["latte","espresso"]) {
+        const p=t[m], pairs=[];
+        for (const f of ["ink","inkSoft","inkFaint"]) for (const g of ["surface","raised","sunken"]) pairs.push([`${f} on ${g}`,cr(p[f],p[g])]);
+        for (const g of ["surface","raised"]) pairs.push([`accent on ${g}`,cr(p.accent,p[g])]);
+        pairs.push(["accentInk on accent",cr(p.accentInk,p.accent)]);
+        const low=pairs.reduce((x,y)=>y[1]<x[1]?y:x);
+        a.ok(low[1]>=4.5, `${t.id} ${m}: ${low[0]} ${low[1].toFixed(2)}`);
+        if (process.argv.includes("-v")) console.log(`${t.id} ${m}: lowest ${low[0]} ${low[1].toFixed(2)}`);
+    }
 }
 console.log("themes ok");

@@ -109,7 +109,7 @@ console.log(`props ok: ${Object.keys(T.worlds).length} worlds, ${Object.keys(sha
     for (const [id, p] of Object.entries(T.props))
         for (const mode of ["latte", "espresso"]) {
             const pal = P[id][mode], bar = rgb(pal.surface.length > 7 ? "#" + pal.surface.slice(3) : pal.surface), ink = rgb(pal.ink.length > 7 ? "#" + pal.ink.slice(3) : pal.ink);
-            for (const g of p.pip) {
+            for (const g of p.pip ?? []) {
                 const edges = G.paintLayers(g, T.worldOf(id).glyphs).filter(l => l.edge).map(l => rgb(l.color)).map(c => stand(c, bar, ink));
                 if (!edges.length) continue;
                 const act = Math.min(...edges.map(c => cr(c, bar))), off = Math.min(...edges.map(c => cr(mix(c, bar, 0.62), bar)));
