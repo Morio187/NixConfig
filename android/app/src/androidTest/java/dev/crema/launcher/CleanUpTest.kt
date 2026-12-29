@@ -84,4 +84,41 @@ class CleanUpTest {
         assertFalse(File(root, "Documents/report.pdf").exists())
         assertTrue(File(root, "Download/old.apk").exists())
     }
+
+    // a folder untouched for long: why in months and its first names; ticked and confirmed it goes to crema's trash, and
+    // comes back from there. Hidden folders and Android/ are never listed, nor anything in them (all made up here)
+    @Test fun anUnusedFolderSaysWhyShowsItsNamesAndComesBack() {
+        val old = System.currentTimeMillis() - 430 * 86_400_000L // 14 months
+        fun made(dir: String, vararg names: String) = File(root, dir).also { d -> d.mkdirs(); for (n in names) File(d, n).apply { writeText(n); setLastModified(old) }; d.setLastModified(old) }
+        val trip = made("Trip 2024", "b.jpg", "a.jpg", "c.jpg", "d.jpg", ".thumbs")
+        made(".hidden old", "x.txt"); made("Android/data/made.up", "x.txt"); File(root, "Android/data").setLastModified(old); File(root, "Android").setLastModified(old)
+        node("home").performTouchInput { swipeUp(startY = bottom * 0.85f, endY = top + height * 0.3f, durationMillis = 200) }
+        rule.waitForIdle()
+        node("drawer-search").performTextInput("clean up"); rule.waitForIdle()
+        node("search-clean").performClick()
+        rule.waitUntil(10000) { rule.onAllNodesWithTag("clean-up").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue("made old", trip.lastModified() <= old + 1000 && File(trip, "a.jpg").lastModified() <= old + 1000)
+        rule.waitUntil(15000) { rule.onAllNodesWithTag("sort-folder-Download", true).fetchSemanticsNodes().isNotEmpty() } // the scan is done
+        shown("clean-item-Trip 2024")
+        val row = hasAnyAncestor(hasTestTag("clean-item-Trip 2024"))
+        assertTrue(rule.onAllNodes(row and hasText("Untouched for 14 months", substring = true), true).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(rule.onAllNodes(row and hasText("a.jpg, b.jpg, c.jpg…", substring = true), true).fetchSemanticsNodes().isNotEmpty())
+        for (never in listOf(".hidden old", "Android", "Android/data", "Android/data/made.up"))
+            assertTrue(never, rule.onAllNodesWithTag("clean-item-$never", true).fetchSemanticsNodes().isEmpty())
+        // not ticked by itself; ticked, it goes only on the second tap
+        node("clean-tick-Trip 2024").assertIsOff().performClick()
+        shown("clean-go"); rule.onNodeWithTag("clean-go").performClick()
+        assertTrue(trip.exists())
+        rule.onNodeWithTag("clean-go").assertTextContains("Tap again", substring = true).performClick()
+        rule.waitUntil(10000) { !trip.exists() }
+        assertTrue(File(root, ".hidden old/x.txt").exists() && File(root, "Android/data/made.up/x.txt").exists())
+        // and back from crema's trash, whole
+        rule.waitUntil(10000) { runCatching { shown("trash-restore") }.isSuccess } // the trash's rows, at the page's foot
+        val at = rule.onAllNodes(SemanticsMatcher("trash tick") { n -> n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.TestTag) { null }?.startsWith("trash-tick-") == true }, true).fetchSemanticsNodes().single()
+            .config[androidx.compose.ui.semantics.SemanticsProperties.TestTag]
+        shown(at); node(at).performClick()
+        shown("trash-restore"); node("trash-restore").performClick(); node("trash-restore").performClick()
+        rule.waitUntil(10000) { File(trip, "d.jpg").exists() && File(trip, ".thumbs").exists() }
+        assertTrue(listOf("a.jpg", "b.jpg", "c.jpg").all { File(trip, it).readText() == it })
+    }
 }

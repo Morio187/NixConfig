@@ -310,7 +310,10 @@ fun CleanUpPage(look: Look, dark: Boolean, close: () -> Unit) {
                 item { Text(Words.of(name), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 6.dp)) }
                 itemsIndexed(list) { k, c ->
                     val path = c.node.path
-                    val sub = listOf(where(path.substringBeforeLast('/', ""))) + c.why.map { (w, t) -> CleanUp.said(w, t) { Words.of(ctx, it) } } + listOf(size(c.node.total), Words.of("changed %1\$s").format(day(c.node.newest)))
+                    // a folder untouched for long says for how many months, and shows its first names (the laptop's Downloads page)
+                    val why = c.why.map { (w, t) -> if (w == Clean.Why.STALE) Words.of("Untouched for %1\$d months").format(Clean.months(c.node.newest, System.currentTimeMillis())) else CleanUp.said(w, t) { Words.of(ctx, it) } }
+                    val names = if (c.node.isDir && Clean.Why.STALE in c.why) Clean.preview(c.node).takeIf { it.isNotEmpty() }?.let { listOf(it.joinToString(", ") + "…") } else null
+                    val sub = listOf(where(path.substringBeforeLast('/', ""))) + why + listOf(size(c.node.total), Words.of("changed %1\$s").format(day(c.node.newest))) + names.orEmpty()
                     row(path.substringAfterLast('/'), sub.joinToString(" · "), tag = "clean-item-$path", i = k, n = list.size, onClick = { toggle(binTicks, path) }) {
                         tick(path in binTicks, "clean-tick-$path") { toggle(binTicks, path) }
                     }

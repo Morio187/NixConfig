@@ -7,6 +7,8 @@ import qs.components
 
 // Downloads: what is lying loose in ~/Downloads, by type, and one button that files it into subfolders
 // (services/sortdl.py). Each sort is remembered and can be undone. It never sorts on its own.
+// Below it, folders in the user's own folders untouched for long, each with why and its first names: ticked and
+// confirmed they go to the trash, and the same undo list puts them back. Nothing goes on its own.
 ColumnLayout {
     id: root
 
@@ -19,7 +21,11 @@ ColumnLayout {
 
     property var kinds: ({}) // { Images: 3, ... }
     readonly property int total: Object.values(kinds).reduce((a, b) => a + b, 0)
-    property var batches: [] // the journal: [{ t, moves: [[from, to, inode]] }], oldest first
+    property var batches: [] // the journal: [{ t, moves: [[from, to, inode]], trash? }], oldest first
+    readonly property string home: Quickshell.env("HOME")
+    property var unused: [] // [{ path, months, preview }] (sortdl.py stale)
+    property var ticked: [] // their paths, ticked by the user
+    property bool armed: false // the trash button tapped once: a second tap moves them
 
     spacing: Theme.gap
 
@@ -29,6 +35,7 @@ ColumnLayout {
     }
     function look(): void {
         planner.running = true;
+        finder.running = true;
         journalFile.reload();
     }
     Component.onCompleted: look()
@@ -43,6 +50,20 @@ ColumnLayout {
                 } catch (e) {
                     root.kinds = {};
                 }
+            }
+        }
+    }
+    Process {
+        id: finder
+        command: ["python3", root.script, "stale", root.home]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.unused = JSON.parse(text);
+                } catch (e) {
+                    root.unused = [];
+                }
+                root.ticked = root.ticked.filter(p => root.unused.some(u => u.path === p));
             }
         }
     }
@@ -147,6 +168,77 @@ ColumnLayout {
         }
     }
 
+    Heading {
+        visible: root.unused.length > 0
+        text: "UNUSED FOR A LONG TIME"
+    }
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 0
+        visible: root.unused.length > 0
+
+        Repeater {
+            model: root.unused
+            PageRow {
+                required property var modelData
+                readonly property bool on: root.ticked.includes(modelData.path)
+                icon: on ? "check_circle" : "radio_button_unchecked"
+                current: on
+                title: modelData.path.replace(root.home + "/", "~/")
+                sub: `untouched for ${modelData.months} months · ` + (modelData.preview.length ? modelData.preview.join(", ") + "…" : "empty")
+                enabled: !job.running
+                onClicked: {
+                    root.armed = false;
+                    root.ticked = on ? root.ticked.filter(p => p !== modelData.path) : root.ticked.concat([modelData.path]);
+                }
+            }
+        }
+    }
+    Tap {
+        Layout.fillWidth: true
+        implicitHeight: 52
+        visible: root.unused.length > 0
+        enabled: root.ticked.length > 0 && !job.running
+        opacity: enabled ? 1 : 0.5
+        onClicked: {
+            if (!root.armed) {
+                root.armed = true;
+                return;
+            }
+            root.armed = false;
+            root.run(["trash", root.home, root.journal].concat(root.ticked));
+            root.ticked = [];
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            z: -2
+            radius: Theme.radius
+            color: root.armed ? Theme.c.accent : Theme.c.raised
+        }
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            x: 14
+            width: parent.width - 28
+            spacing: 1
+
+            Txt {
+                width: parent.width
+                readonly property int n: root.ticked.length
+                text: root.armed ? `Tap again to move ${n} to the trash` : n === 0 ? "Tick what can go" : `Move ${n} to the trash`
+                color: root.armed ? Theme.c.accentInk : Theme.c.ink
+                font.weight: Font.Medium
+            }
+            Txt {
+                width: parent.width
+                text: "Never on its own · Put back below brings them home"
+                color: root.armed ? Theme.c.accentInk : Theme.c.inkSoft
+                font.pixelSize: Theme.size.small
+                elide: Text.ElideRight
+            }
+        }
+    }
+
     // Past sorts, newest first; each one goes back on its own.
     Heading {
         visible: root.batches.length > 0
@@ -158,12 +250,12 @@ ColumnLayout {
         visible: root.batches.length > 0
 
         Repeater {
-            model: root.batches.map((b, i) => ({ i, t: b.t, n: b.moves.length })).reverse()
+            model: root.batches.map((b, i) => ({ i, t: b.t, n: b.moves.length, trash: !!b.trash })).reverse()
             PageRow {
                 required property var modelData
                 icon: "undo"
                 title: Qt.formatDateTime(new Date(modelData.t * 1000), "d MMM, HH:mm")
-                sub: modelData.n + (modelData.n === 1 ? " file sorted" : " files sorted")
+                sub: modelData.n + (modelData.trash ? (modelData.n === 1 ? " folder to the trash" : " folders to the trash") : modelData.n === 1 ? " file sorted" : " files sorted")
                 enabled: !job.running
                 onClicked: root.run(["undo", root.journal, String(modelData.i)])
                 Txt {

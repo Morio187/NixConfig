@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # The Downloads sorter on a temporary folder only (never the real ~/Downloads):
 # python3 crema/dev/tests/sortdl-test.py
-import json, os, sys, tempfile
+import json, os, sys, tempfile, time
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../services"))
-from sortdl import plan, sort, undo, load
+from sortdl import plan, sort, undo, load, stale, trash
 
 with tempfile.TemporaryDirectory() as d:
     j = os.path.join(d, "state", "journal.json")
@@ -66,4 +66,48 @@ with tempfile.TemporaryDirectory() as d:
     with open(j, "w") as f:
         json.dump(old, f)
     assert undo(j, 0) == {"back": 2, "missing": 0} and os.path.exists(os.path.join(dl, "b.txt"))  # a.pdf and b.txt
+
+# unused folders, on a made-up home only (never the real one): XDG_DATA_HOME points the trash into it too
+with tempfile.TemporaryDirectory() as d:
+    home, j = os.path.join(d, "home"), os.path.join(d, "state", "journal.json")
+    os.environ["XDG_DATA_HOME"] = os.path.join(home, ".local", "share")
+    now = time.time()
+    old = now - 430 * 86400  # 14 months ago
+
+    def mk(rel, t, files=()):
+        p = os.path.join(home, rel)
+        os.makedirs(p, exist_ok=True)
+        for n in files:
+            with open(os.path.join(p, n), "w") as f:
+                f.write(n)
+            os.utime(os.path.join(p, n), (t, t))
+        os.utime(p, (t, t))
+        return p
+
+    trip = mk("Pictures/Trip 2024", old, ["b.jpg", "a.jpg", "c.jpg", "d.jpg", ".thumbs"])
+    mk("Documents/Taxes", old, ["2023.pdf"])
+    with open(os.path.join(home, "Documents/Taxes/new.txt"), "w") as f:
+        f.write("x")  # changed now: the whole folder is in use
+    mk("Documents/.secret", old, ["x"])  # hidden: never
+    mk("Documents/.git", old)
+    mk("Projects/old", old, ["x"])  # not one of the user's own folders: never
+    mk(".config/app", old, ["x"])  # system: never
+    mk("Downloads", now)
+    os.symlink(trip, os.path.join(home, "Downloads", "link"))  # a link: never
+    for top in ["Pictures", "Documents"]:
+        os.utime(os.path.join(home, top), (old, old))
+    found = stale(home, now)
+    assert found == [{"path": trip, "months": 14, "preview": ["a.jpg", "b.jpg", "c.jpg"]}], found
+    # only what the list offers goes, ticked; a path outside it, or the home itself, is refused
+    assert trash(home, j, [os.path.join(home, ".config/app"), os.path.join(home, "Projects/old"), home, "/etc"], now) == {"trashed": 0}
+    assert trash(home, j, [trip], now) == {"trashed": 1}
+    tdir = os.path.join(home, ".local/share/Trash")
+    assert not os.path.exists(trip) and open(os.path.join(tdir, "files/Trip 2024/a.jpg")).read() == "a.jpg"
+    assert "Path=" + os.path.join(home, "Pictures/Trip%202024") in open(os.path.join(tdir, "info/Trip 2024.trashinfo")).read()
+    for stays in [".config/app", "Projects/old", "Documents/Taxes", "Documents/.secret"]:
+        assert os.path.exists(os.path.join(home, stays)), stays
+    # undo: back where it was, its trash note gone, the trash folders kept
+    assert undo(j, 0) == {"back": 1, "missing": 0}
+    assert sorted(os.listdir(trip)) == [".thumbs", "a.jpg", "b.jpg", "c.jpg", "d.jpg"]
+    assert os.listdir(os.path.join(tdir, "info")) == [] and os.path.isdir(os.path.join(tdir, "files")) and load(j) == []
 print("sortdl ok")

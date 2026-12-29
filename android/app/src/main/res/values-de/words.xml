@@ -903,4 +903,5 @@
     <string name="w_commute_cancelled">fällt aus</string>
     <string name="w_commute_scheduled">laut Plan</string>
     <string name="w_commute_on_time">pünktlich</string>
+    <string name="w_clean_untouched">Seit %1$d Monaten unberührt</string>
 </resources>

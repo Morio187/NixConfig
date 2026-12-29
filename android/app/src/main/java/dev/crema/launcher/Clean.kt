@@ -157,6 +157,11 @@ object Clean {
     }
 
     // everything offered for the trash, none of it ticked: the page ticks nothing itself
+    // an unused folder's why and preview, as the laptop's (sortdl.py stale): whole months since anything in it changed,
+    // and its first names (hidden ones never shown)
+    fun months(newest: Long, now: Long) = ((now - newest) / (30.44 * DAY)).toInt()
+    fun preview(n: Node, k: Int = 3) = n.children.map { it.name }.filter { !it.startsWith(".") }.sorted().take(k)
+
     fun find(root: Node, now: Long, installed: Set<String> = emptySet()): List<Item> {
         val out = LinkedHashMap<String, Pair<Node, MutableMap<Why, String>>>()
         fun add(n: Node, w: Why, note: String = "") { out.getOrPut(n.path) { n to LinkedHashMap() }.second[w] = note }

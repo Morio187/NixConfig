@@ -901,6 +901,7 @@ object Words {
         "cancelled" to R.string.w_commute_cancelled,
         "scheduled" to R.string.w_commute_scheduled,
         "on time" to R.string.w_commute_on_time,
+        "Untouched for %1\$d months" to R.string.w_clean_untouched,
     )
     @Composable fun of(en: String): String = ids[en]?.let { stringResource(it) } ?: en
     // the same outside composition (TalkBack's action names, built in semantics blocks and Moves); no context: the English.

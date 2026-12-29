@@ -256,4 +256,15 @@ class CleanTest {
         assertTrue(Clean.plan(t).moves.isEmpty())
         assertTrue(Clean.find(t, now).isEmpty())
     }
+
+    // an unused folder's why and preview, as the laptop's sortdl.py stale: whole months, its first three names, no hidden ones
+    @Test fun anUnusedFolderSaysItsMonthsAndItsFirstNames() {
+        val now = 2_000_000_000_000L
+        assertEquals(14, Clean.months(now - 430 * Clean.DAY, now))
+        assertEquals(5, Clean.months(now - 179 * Clean.DAY, now))
+        fun f(n: String) = Node(n, "Trip/$n", 1, 0, false)
+        val trip = Node("Trip", "Trip", 0, 0, true, listOf(f("d.jpg"), f(".thumbs"), f("b.jpg"), Node("Raw", "Trip/Raw", 0, 0, true), f("a.jpg")))
+        assertEquals(listOf("Raw", "a.jpg", "b.jpg"), Clean.preview(trip))
+        assertEquals(emptyList<String>(), Clean.preview(Node("E", "E", 0, 0, true)))
+    }
 }

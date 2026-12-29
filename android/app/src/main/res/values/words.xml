@@ -904,4 +904,5 @@
     <string name="w_commute_cancelled">cancelled</string>
     <string name="w_commute_scheduled">scheduled</string>
     <string name="w_commute_on_time">on time</string>
+    <string name="w_clean_untouched">Untouched for %1$d months</string>
 </resources>
