@@ -220,7 +220,7 @@ fun ControlCentre(look: Look, p: Palette, clean: (() -> Unit)? = null, close: ()
         // ticket's Send under it went below them at a large font); its scroll then shows what is asked into view
         val dv = androidx.compose.ui.platform.LocalView.current
         LaunchedEffect(dv) { (dv.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE) }
-        Column(Modifier.fillMaxWidth().padding(12.dp).heightIn(max = 760.dp).background(p.surface, RoundedCornerShape(r)).verticalScroll(rememberScrollState()).padding(18.dp).testTag("centre")) {
+        Column(Modifier.fillMaxWidth().padding(12.dp).heightIn(max = 760.dp).background(p.surface, homeShape(look, r)).lookMarks(look, p, homeShape(look, r)).verticalScroll(rememberScrollState()).padding(18.dp).testTag("centre")) {
             if (report) { BatteryReport(look, p, power) { report = false }; return@Column }
             // the clock and the mug, as the bar's two ends
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -472,11 +472,14 @@ private fun Toggles(look: Look, p: Palette, open: (Intent) -> Unit) {
     val penned = Pens.kit?.sets?.containsKey(look.world.pen) == true
     val measure = androidx.compose.ui.text.rememberTextMeasurer()
     val style = androidx.compose.ui.text.TextStyle(fontFamily = look.world.ui, fontSize = 14.sp)
+    val arrow = "\u00A0\u00A0›"
     BoxWithConstraints { val half = (maxWidth - 8.dp) / 2; Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        // two a row while the longest name fits half the width beside its mark; else one a row, no word broken
-        val longest = with(LocalDensity.current) { items.maxOf { (n, on) -> measure.measure(Words.of(n) + if (on == null) "  ›" else "", style).size.width }.toDp() }
-        val mark = if (look.world.switch.isNotEmpty()) 32.dp else 0.dp // a shaped look's switch beside the words (Shaped.kt)
-        val perRow = if (longest + 14.dp * 2 + 30.dp + mark <= half) 2 else 1
+        // two a row while the longest word fits half the width beside its mark (a name may take two lines, as a wide
+        // face's "Do not disturb" at font 1.0); else one a row, no word broken. The arrow keeps to its word (no-break spaces)
+        // a shaped look's switch (33 dp and its gap, Shaped.kt) sits beside the words of the toggles with a state
+        val mark = if (look.world.switch.isNotEmpty()) 43.dp else 0.dp
+        val longest = with(LocalDensity.current) { items.maxOf { (n, on) -> (Words.of(n) + if (on == null) arrow else "").split(' ').maxOf { measure.measure(it, style).size.width }.toDp() + if (on != null) mark else 0.dp } }
+        val perRow = if (longest + 14.dp * 2 + 30.dp <= half) 2 else 1
         for (row in items.chunked(perRow)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((name, on, act) in row) Row(Modifier.weight(1f).testTag("toggle-${name.lowercase().replace(' ', '-')}").heightIn(min = 48.dp).lookButton(look, p, if (on == true) p.accent else p.raised, (12 * look.world.round).dp)
                     // a pricked button's text clear of its needle line (inside the edge by the border and 3 dp) at any font size
@@ -488,7 +491,7 @@ private fun Toggles(look: Look, p: Palette, open: (Intent) -> Unit) {
                 // the look's own pen draws the toggle's mark (Pens.kt), as the laptop's control centre; a look whose pen has
                 // none for it keeps the place, so the words line up
                 if (!PenIcon(look, toggleIcon.getValue(name), ink, 20.dp, dark = ground.luminance() < 0.4f) && penned) Spacer(Modifier.size(20.dp))
-                Text(Words.of(name) + if (on == null) "  ›" else "", color = ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = if (look.world.switch.isNotEmpty()) Modifier.weight(1f, fill = false) else Modifier)
+                Text(Words.of(name) + if (on == null) arrow else "", color = ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = if (look.world.switch.isNotEmpty()) Modifier.weight(1f, fill = false) else Modifier)
                 if (on != null && look.world.switch.isNotEmpty()) SwitchMark(look.world.switch, on, ink, ground, Modifier.testTag("switch-mark"))
             }
             if (row.size < perRow) Spacer(Modifier.weight(1f))

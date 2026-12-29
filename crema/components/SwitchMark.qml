@@ -15,8 +15,11 @@ Shape {
     property color color: Theme.c.ink
     property color ground: Theme.c.raised // the tile under it: the water over the float's lower part
 
-    implicitWidth: 22
-    implicitHeight: 22
+    // drawn on a 22-unit grid, shown half as large again (33 px) so the thing reads at a glance
+    readonly property real k: 1.5
+    implicitWidth: 22 * k
+    implicitHeight: 22 * k
+    transform: Scale { xScale: root.k; yScale: root.k }
     visible: kind !== ""
     preferredRendererType: Shape.CurveRenderer
 

@@ -52,8 +52,10 @@ Shape {
     readonly property real run: tall ? 14 : 8
     readonly property real band: tall ? 14 : 6
     readonly property real lid: tall ? Math.min(30, Math.round(height * 0.2)) : Math.round(height * 0.22)
-    readonly property real overhang: tall ? 3 : 2
-    readonly property real ear: tall ? 16 : 8
+    readonly property real overhang: tall ? 6 : 3
+    readonly property real ear: tall ? 32 : 14
+    readonly property real lean: tall ? 8 : 3 // the hull's sides lean in by this much towards its foot
+    readonly property real swell: tall ? 4 : 2.5 // the wave's height above and below its line
     readonly property color faint: Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.16)
     readonly property color strap: Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.1) // straps and string, faint behind the content
     readonly property color mid: Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.5)
@@ -96,8 +98,8 @@ Shape {
             return `M${i} ${3 * s + i}H${r}V${2 * s + i}H${2 * r}V${s + i}H${3 * r}V${i}H${w - 3 * r}V${s + i}H${w - 2 * r}V${2 * s + i}H${w - r}V${3 * s + i}H${w - i}V${h - i}H${i}Z`;
         }
         if (kind === "waterline") {
-            const k = Math.max(0, Math.min(band, h / 2) - i);
-            return `M${i} ${i}H${w - i}V${h - i - k}Q${w - i} ${h - i} ${w - i - k} ${h - i}H${i + k}Q${i} ${h - i} ${i} ${h - i - k}Z`;
+            const k = Math.max(0, Math.min(band, h / 2) - i), L = lean;
+            return `M${i} ${i}H${w - i}L${w - i - L} ${h - i - k}Q${w - i - L} ${h - i} ${w - i - L - k} ${h - i}H${i + L + k}Q${i + L} ${h - i} ${i + L} ${h - i - k}Z`;
         }
         if (kind === "box") {
             const L = lid, o = overhang;
@@ -200,23 +202,23 @@ Shape {
         PathSvg {
             path: {
                 const k = marks.k, w = root.width, h = root.height, e = root.edge;
-                if (k === "waterline") { // the band, its top a wave
-                    const top = h - root.band, b = Math.max(0, Math.min(root.band, h / 2) - e);
-                    let d = `M${e} ${top}`;
-                    for (let x = e; x < w - e; x += 16)
-                        d += `Q${Math.min(x + 4, w - e)} ${top - 2} ${Math.min(x + 8, w - e)} ${top}Q${Math.min(x + 12, w - e)} ${top + 2} ${Math.min(x + 16, w - e)} ${top}`;
-                    return d + `V${h - e - b}Q${w - e} ${h - e} ${w - e - b} ${h - e}H${e + b}Q${e} ${h - e} ${e} ${h - e - b}Z`;
+                if (k === "waterline") { // the band, its top a wave, its sides along the leaning hull
+                    const top = h - root.band, b = Math.max(0, Math.min(root.band, h / 2) - e), L = root.lean, a = root.swell;
+                    const side = L * Math.max(0, top - e) / Math.max(1, h - e - b - e), x0 = e + side, x1 = w - e - side;
+                    let d = `M${x0} ${top}`;
+                    for (let x = x0; x < x1; x += 16)
+                        d += `Q${Math.min(x + 4, x1)} ${top - a} ${Math.min(x + 8, x1)} ${top}Q${Math.min(x + 12, x1)} ${top + a} ${Math.min(x + 16, x1)} ${top}`;
+                    return d + `L${w - e - L} ${h - e - b}Q${w - e - L} ${h - e} ${w - e - L - b} ${h - e}H${e + L + b}Q${e + L} ${h - e} ${e + L} ${h - e - b}Z`;
                 }
-                if (k === "suitcase" && root.tall) { // two straps a quarter in from each side, top to foot, a buckle near the top of each
+                if (k === "suitcase" && root.tall) { // the two straps only where they wrap the top and the foot, never behind the content
                     let d = "";
                     for (const c of [w / 4, w * 3 / 4])
-                        d += `M${c - 5} ${e}H${c + 5}V${h - e}H${c - 5}Z`;
+                        d += `M${c - 5} ${e}H${c + 5}V12H${c - 5}ZM${c - 5} ${h - 12}H${c + 5}V${h - e}H${c - 5}Z`;
                     return d;
                 }
-                if (k === "box" && root.tall) { // the string down the middle and across the body, two loops of the bow on the lid
-                    const cx = w / 2, cy = root.lid / 2, my = (root.lid + h) / 2;
-                    return `M${cx} ${cy}V${h - e}M${root.overhang + e} ${my}H${w - root.overhang - e}`
-                        + `M${cx} ${cy}C${cx - 14} ${cy - 10} ${cx - 16} ${cy + 8} ${cx} ${cy}C${cx + 14} ${cy - 10} ${cx + 16} ${cy + 8} ${cx} ${cy}`;
+                if (k === "box" && root.tall) { // the string down the middle and across the body
+                    const cx = w / 2, my = (root.lid + h) / 2;
+                    return `M${cx} 0V${h - e}M${root.overhang + e} ${my}H${w - root.overhang - e}`;
                 }
                 if (k === "dossier") // the folded corner, its tip down and left
                     return `M${w - root.ear} ${e / 2}V${root.ear}H${w - e / 2}Z`;
@@ -229,25 +231,47 @@ Shape {
         id: fittings
         readonly property string k: root.drawn && root.width > 0 ? root.kind : ""
         fillColor: "transparent"
-        strokeColor: k === "suitcase" ? root.ink : k === "dossier" ? Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.75) : "transparent"
-        strokeWidth: k === "dossier" ? (root.tall ? 2.5 : 2) : root.edge + 1
+        strokeColor: k === "suitcase" ? root.ink : k === "dossier" || k === "box" && root.tall ? Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.75) : "transparent"
+        strokeWidth: k === "dossier" ? (root.tall ? 2.5 : 2) : k === "box" ? 2 : root.edge + 1
         capStyle: ShapePath.RoundCap
         joinStyle: ShapePath.RoundJoin
         PathSvg {
             path: {
                 const k = fittings.k, w = root.width, h = root.height, t = root.tall;
                 if (k === "suitcase") {
-                    const cx = w / 2, hw = t ? 20 : 9, up = t ? 9 : 4;
-                    let d = `M${cx - hw} 0V${-up + 3}Q${cx - hw} ${-up} ${cx - hw + 3} ${-up}H${cx + hw - 3}Q${cx + hw} ${-up} ${cx + hw} ${-up + 3}V0`;
-                    if (t)
+                    const cx = w / 2, hw = t ? 30 : 12, up = t ? 12 : 6;
+                    let d = `M${cx - hw} 0V${-up + 4}Q${cx - hw} ${-up} ${cx - hw + 4} ${-up}H${cx + hw - 4}Q${cx + hw} ${-up} ${cx + hw} ${-up + 4}V0`;
+                    if (t) // a buckle on each strap's top piece
                         for (const c of [w / 4, w * 3 / 4])
-                            d += `M${c - 6} 14H${c + 6}V24H${c - 6}Z`;
+                            d += `M${c - 6} 3H${c + 6}V11H${c - 6}Z`;
                     return d;
+                }
+                if (k === "box" && t) { // the bow tied on the lid's top edge: two loops either side of a knot, the ends hanging
+                    const cx = w / 2;
+                    return `M${cx} 0C${cx - 10} -12 ${cx - 22} -6 ${cx - 18} 0C${cx - 15} 5 ${cx - 6} 3 ${cx} 0`
+                        + `C${cx + 10} -12 ${cx + 22} -6 ${cx + 18} 0C${cx + 15} 5 ${cx + 6} 3 ${cx} 0`
+                        + `M${cx} 0L${cx - 7} 12M${cx} 0L${cx + 7} 12`;
                 }
                 if (k === "dossier") { // a staple slanting across the top left corner, its legs folded under
                     const a = t ? 10 : 5, b = t ? 24 : 13, y0 = t ? 16 : 9, y1 = t ? 9 : 5;
                     return `M${a} ${y0}L${b} ${y1}`;
                 }
+                return "";
+            }
+        }
+    }
+    // the box's knot and the dossier's shadow under its folded corner
+    ShapePath {
+        id: shade
+        readonly property string k: root.drawn && root.width > 0 ? root.kind : ""
+        fillColor: k === "box" && root.tall ? Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.75)
+            : k === "dossier" ? Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.3) : "transparent"
+        strokeColor: "transparent"
+        PathSvg {
+            path: {
+                const k = shade.k, w = root.width, E = root.ear, t = root.tall ? 3 : 2;
+                if (k === "box" && root.tall) return `M${w / 2 - 4} 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z`;
+                if (k === "dossier") return `M${w - E - t} ${root.edge}H${w - E}V${E}H${w - root.edge}V${E + t}H${w - E - t}Z`;
                 return "";
             }
         }

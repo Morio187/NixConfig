@@ -155,8 +155,13 @@ fun Modifier.lookSurface(look: Look, p: Palette, shape: Shape, texture: Boolean 
 }
 
 // home's glass panels (the glance, page 1's row) and the app plates: an inked look's line and hard drop, as on the dock
-// and Today's cards; no texture, and nothing for the other looks
-fun Modifier.lookInk(look: Look, p: Palette, shape: Shape): Modifier = if (look.world.outline == "inked") lookSurface(look, p, shape, texture = false) else this
+// and Today's cards; a shaped look's marks (lookMarks); no texture, and nothing for the other looks
+fun Modifier.lookInk(look: Look, p: Palette, shape: Shape): Modifier = if (look.world.outline == "inked") lookSurface(look, p, shape, texture = false) else lookMarks(look, p, shape)
+
+// a shaped look's outline and marks where the other looks keep their rounded box: home's glance and greeting, page 1's
+// apps, the control centre (homeShape, lookMarks)
+fun homeShape(look: Look, radius: Dp): Shape = if (look.world.outline in shapedOutlines) lookShape(look, radius) else RoundedCornerShape(radius)
+fun Modifier.lookMarks(look: Look, p: Palette, shape: Shape): Modifier = if (look.world.outline in shapedOutlines) lookSurface(look, p, shape, texture = false) else this
 
 // Outline.qml's taped: a strip of tape across the top-right and the bottom-left corner, from 9 to 22 dp in from the
 // corner along both edges (4 to 12 on a short panel); kept inside the panel here, where the laptop's runs past the edge
@@ -181,54 +186,58 @@ internal val shapedOutlines = setOf("stepped", "waterline", "suitcase", "box", "
 // the dossier's folded corner and its staple. Made once per size; the lambda draws them.
 internal fun shapedMarks(kind: String, size: Size, tall: Boolean, p: Palette, edge: Float, d: Density): DrawScope.() -> Unit = with(d) {
     val w = size.width; val h = size.height
-    val faint = p.ink.copy(alpha = 0.16f); val strap = p.ink.copy(alpha = 0.1f); val mid = p.ink.copy(alpha = 0.5f)
+    val faint = p.ink.copy(alpha = 0.16f); val strap = p.ink.copy(alpha = 0.1f); val mid = p.ink.copy(alpha = 0.5f); val dark = p.ink.copy(alpha = 0.75f)
     when (kind) {
-        "waterline" -> {
-            val top = h - (if (tall) 14.dp else 6.dp).toPx(); val a = 2.dp.toPx(); val step = 16.dp.toPx()
-            val k = (if (tall) 14.dp else 6.dp).toPx().coerceAtMost(h / 2)
+        "waterline" -> { // the band along the leaning hull's foot, its top a wave
+            val top = h - (if (tall) 14.dp else 6.dp).toPx(); val a = (if (tall) 4.dp else 2.5.dp).toPx(); val step = 16.dp.toPx()
+            val k = (if (tall) 14.dp else 6.dp).toPx().coerceAtMost(h / 2); val lean = (if (tall) 8.dp else 3.dp).toPx()
+            val side = lean * top / max(1f, h - k); val x0 = side; val x1 = w - side
             val band = Path().apply {
-                moveTo(0f, top); var x = 0f
-                while (x < w) { quadraticTo(min(x + step / 4, w), top - a, min(x + step / 2, w), top); quadraticTo(min(x + step * 3 / 4, w), top + a, min(x + step, w), top); x += step }
-                lineTo(w, h - k); quadraticTo(w, h, w - k, h); lineTo(k, h); quadraticTo(0f, h, 0f, h - k); close()
+                moveTo(x0, top); var x = x0
+                while (x < x1) { quadraticTo(min(x + step / 4, x1), top - a, min(x + step / 2, x1), top); quadraticTo(min(x + step * 3 / 4, x1), top + a, min(x + step, x1), top); x += step }
+                lineTo(w - lean, h - k); quadraticTo(w - lean, h, w - lean - k, h); lineTo(lean + k, h); quadraticTo(lean, h, lean, h - k); close()
             }
             val line = Stroke(1.5.dp.toPx())
             return@with { drawPath(band, faint); drawPath(band, mid, style = line) }
         }
-        "suitcase" -> {
-            val hw = (if (tall) 20.dp else 9.dp).toPx(); val up = (if (tall) 9.dp else 4.dp).toPx(); val c = w / 2; val r = 3.dp.toPx()
+        "suitcase" -> { // the handle standing up from the top; on a tall panel the straps only where they wrap the top and the foot
+            val hw = (if (tall) 30.dp else 12.dp).toPx(); val up = (if (tall) 12.dp else 6.dp).toPx(); val c = w / 2; val r = 4.dp.toPx()
             val handle = Path().apply { moveTo(c - hw, 0f); lineTo(c - hw, -up + r); quadraticTo(c - hw, -up, c - hw + r, -up)
                 lineTo(c + hw - r, -up); quadraticTo(c + hw, -up, c + hw, -up + r); lineTo(c + hw, 0f) }
             val ring = Stroke(edge + 1.dp.toPx(), cap = StrokeCap.Round)
             val xs = if (tall) listOf(w / 4, w * 3 / 4) else emptyList()
-            val half = 5.dp.toPx(); val b = 6.dp.toPx()
+            val half = 5.dp.toPx(); val b = 6.dp.toPx(); val piece = 12.dp.toPx()
             return@with {
                 for (x in xs) {
-                    drawRect(strap, Offset(x - half, 0f), Size(2 * half, h))
-                    drawRect(p["brass"], Offset(x - b, 14.dp.toPx()), Size(2 * b, 10.dp.toPx()), style = ring)
+                    drawRect(strap, Offset(x - half, 0f), Size(2 * half, piece)); drawRect(strap, Offset(x - half, h - piece), Size(2 * half, piece))
+                    drawRect(p["brass"], Offset(x - b, 3.dp.toPx()), Size(2 * b, 8.dp.toPx()), style = ring)
                 }
                 drawPath(handle, p["brass"], style = ring)
             }
         }
-        "box" -> {
+        "box" -> { // the string down the middle and across the body, the bow tied on the lid's top edge
             if (!tall) return@with {}
-            val lid = min(30.dp.toPx(), (h * 0.2f).roundToInt().toFloat()); val o = 3.dp.toPx(); val cx = w / 2; val cy = lid / 2; val my = (lid + h) / 2
-            val s = 14.dp.toPx(); val t = 10.dp.toPx(); val u = 16.dp.toPx(); val v = 8.dp.toPx()
-            val string = Path().apply {
-                moveTo(cx, cy); lineTo(cx, h); moveTo(o, my); lineTo(w - o, my)
-                moveTo(cx, cy); cubicTo(cx - s, cy - t, cx - u, cy + v, cx, cy); cubicTo(cx + s, cy - t, cx + u, cy + v, cx, cy)
+            val lid = min(30.dp.toPx(), (h * 0.2f).roundToInt().toFloat()); val o = 6.dp.toPx(); val cx = w / 2; val my = (lid + h) / 2
+            val u = 1.dp.toPx()
+            val string = Path().apply { moveTo(cx, 0f); lineTo(cx, h); moveTo(o, my); lineTo(w - o, my) }
+            val bow = Path().apply {
+                moveTo(cx, 0f); cubicTo(cx - 10 * u, -12 * u, cx - 22 * u, -6 * u, cx - 18 * u, 0f); cubicTo(cx - 15 * u, 5 * u, cx - 6 * u, 3 * u, cx, 0f)
+                cubicTo(cx + 10 * u, -12 * u, cx + 22 * u, -6 * u, cx + 18 * u, 0f); cubicTo(cx + 15 * u, 5 * u, cx + 6 * u, 3 * u, cx, 0f)
+                moveTo(cx, 0f); lineTo(cx - 7 * u, 12 * u); moveTo(cx, 0f); lineTo(cx + 7 * u, 12 * u)
             }
-            val line = Stroke(1.5.dp.toPx())
-            return@with { drawPath(string, strap, style = line) }
+            val line = Stroke(1.5.dp.toPx()); val tie = Stroke(2.dp.toPx(), cap = StrokeCap.Round)
+            return@with { drawPath(string, strap, style = line); drawPath(bow, dark, style = tie); drawCircle(dark, 4 * u, Offset(cx, 0f)) }
         }
-        "dossier" -> {
-            val ear = (if (tall) 16.dp else 8.dp).toPx()
+        "dossier" -> { // the folded corner with its shadow, the staple
+            val ear = (if (tall) 32.dp else 14.dp).toPx(); val t = (if (tall) 3.dp else 2.dp).toPx()
             val fold = Path().apply { moveTo(w - ear, 0f); lineTo(w - ear, ear); lineTo(w, ear); close() }
+            val shadow = Path().apply { moveTo(w - ear - t, 0f); lineTo(w - ear, 0f); lineTo(w - ear, ear); lineTo(w, ear); lineTo(w, ear + t); lineTo(w - ear - t, ear + t); close() }
             val a = (if (tall) 10.dp else 5.dp).toPx(); val b = (if (tall) 24.dp else 13.dp).toPx()
             val y0 = (if (tall) 16.dp else 9.dp).toPx(); val y1 = (if (tall) 9.dp else 5.dp).toPx()
             val staple = (if (tall) 2.5.dp else 2.dp).toPx(); val line = Stroke(edge)
             return@with {
-                drawPath(fold, p.sunken); drawPath(fold, mid, style = line)
-                drawLine(p.ink.copy(alpha = 0.75f), Offset(a, y0), Offset(b, y1), staple, cap = StrokeCap.Round)
+                drawPath(shadow, p.ink.copy(alpha = 0.3f)); drawPath(fold, p.sunken); drawPath(fold, mid, style = line)
+                drawLine(dark, Offset(a, y0), Offset(b, y1), staple, cap = StrokeCap.Round)
             }
         }
         else -> return@with {}
@@ -274,12 +283,12 @@ internal class OutlineShape(private val kind: String) : Shape {
                     moveTo(0f, 3 * st); lineTo(r, 3 * st); lineTo(r, 2 * st); lineTo(2 * r, 2 * st); lineTo(2 * r, st); lineTo(3 * r, st); lineTo(3 * r, 0f)
                     lineTo(w - 3 * r, 0f); lineTo(w - 3 * r, st); lineTo(w - 2 * r, st); lineTo(w - 2 * r, 2 * st); lineTo(w - r, 2 * st); lineTo(w - r, 3 * st)
                     lineTo(w, 3 * st); lineTo(w, h); lineTo(0f, h) }
-                kind == "waterline" -> { val k = min(with(density) { (if (tall) 14.dp else 6.dp).toPx() }, h / 2)
-                    moveTo(0f, 0f); lineTo(w, 0f); lineTo(w, h - k); quadraticTo(w, h, w - k, h); lineTo(k, h); quadraticTo(0f, h, 0f, h - k) }
+                kind == "waterline" -> { val k = min(with(density) { (if (tall) 14.dp else 6.dp).toPx() }, h / 2); val l = with(density) { (if (tall) 8.dp else 3.dp).toPx() }
+                    moveTo(0f, 0f); lineTo(w, 0f); lineTo(w - l, h - k); quadraticTo(w - l, h, w - l - k, h); lineTo(l + k, h); quadraticTo(l, h, l, h - k) }
                 kind == "box" -> { val l = if (tall) min(with(density) { 30.dp.toPx() }, (h * 0.2f).roundToInt().toFloat()) else (h * 0.22f).roundToInt().toFloat()
-                    val o = with(density) { (if (tall) 3.dp else 2.dp).toPx() }
+                    val o = with(density) { (if (tall) 6.dp else 3.dp).toPx() }
                     moveTo(0f, 0f); lineTo(w, 0f); lineTo(w, l); lineTo(w - o, l); lineTo(w - o, h); lineTo(o, h); lineTo(o, l); lineTo(0f, l) }
-                kind == "dossier" -> { val e = with(density) { (if (tall) 16.dp else 8.dp).toPx() }
+                kind == "dossier" -> { val e = with(density) { (if (tall) 32.dp else 14.dp).toPx() }
                     moveTo(0f, 0f); lineTo(w - e, 0f); lineTo(w, e); lineTo(w, h); lineTo(0f, h) }
                 kind == "gable" -> { val k = if (tall) with(density) { 16.dp.toPx() } else (h * 0.22f).roundToInt().toFloat()
                     moveTo(0f, k); lineTo(w / 2, 0f); lineTo(w, k); lineTo(w, h); lineTo(0f, h) }

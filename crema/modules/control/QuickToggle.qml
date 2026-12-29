@@ -30,6 +30,9 @@ Tap {
 
     readonly property color fg: on ? Theme.c.accentInk : Theme.c.ink
 
+    Accessible.role: Accessible.Button
+    Accessible.name: root.title + (root.sub ? ", " + root.sub : "")
+
     implicitHeight: compact ? 40 : 56
     // a look's buttons (Theme.world.button): soft pills, square and calm, heavy bevelled plates, or one of the
     // outlines (inked, pricked, a gable, skewed: Outline.qml draws the face)
@@ -130,7 +133,7 @@ Tap {
             }
         }
         Txt {
-            visible: root.compact
+            visible: root.compact && !mark.visible // the switch shows the state; its word stays for screen readers (Accessible.name)
             Layout.leftMargin: -6 // the state sits closer to its title, so a long title keeps its size
             text: root.sub
             color: root.fg
@@ -138,8 +141,9 @@ Tap {
         }
         // a shaped look's switch: the state as a shape too, not only the tile's fill (SwitchMark.qml)
         SwitchMark {
-            Layout.preferredWidth: 22
-            Layout.preferredHeight: 22
+            id: mark
+            Layout.preferredWidth: implicitWidth
+            Layout.preferredHeight: implicitHeight
             on: root.on
             color: root.fg
             ground: root.on ? Theme.c.accent : Theme.c.raised

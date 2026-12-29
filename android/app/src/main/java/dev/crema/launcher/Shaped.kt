@@ -45,7 +45,7 @@ internal fun switchPaths(kind: String, on: Boolean): Pair<String, String> = when
 fun SwitchMark(kind: String, on: Boolean, color: Color, ground: Color, modifier: Modifier = Modifier) {
     val still = Calm.still(LocalContext.current)
     val turn by animateFloatAsState(if (kind == "lid" && on) 90f else 0f, tween(if (still) 0 else 120), label = "lid")
-    Canvas(modifier.size(22.dp)) {
+    Canvas(modifier.size(33.dp)) { // the 22-unit drawing half as large again, so the thing reads at a glance
         val (solid, lines) = switchPaths(kind, on)
         rotate(turn) {
             scale(size.width / 22f, pivot = Offset.Zero) {
