@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.rememberCoroutineScope
@@ -62,10 +63,13 @@ class CatWeatherFxTest {
         rule.setContent {
             val scope = rememberCoroutineScope()
             val rigs = looks.map { CatRig(scope).also { r -> r.init(rest) } }
-            Row(Modifier.background(Color(bg)).testTag("sheet")) {
-                for (i in looks.indices) Canvas(Modifier.size(240.dp, 160.dp).testTag("cat$i")) {
-                    val k = size.width / 60f
-                    translate(14 * k, 16 * k) { scale(k, k, pivot = Offset.Zero) { drawCat(rigs[i], looks[i], Color(0x55000000), 0f, true) } }
+            // two by two: four in a row ran past the screen's edge, and a cat out of sight has no size to capture
+            Column(Modifier.background(Color(bg)).testTag("sheet")) {
+                for (r in 0..1) Row {
+                    for (i in 2 * r..2 * r + 1) Canvas(Modifier.size(180.dp, 120.dp).testTag("cat$i")) {
+                        val k = size.width / 60f
+                        translate(14 * k, 16 * k) { scale(k, k, pivot = Offset.Zero) { drawCat(rigs[i], looks[i], Color(0x55000000), 0f, true) } }
+                    }
                 }
             }
         }

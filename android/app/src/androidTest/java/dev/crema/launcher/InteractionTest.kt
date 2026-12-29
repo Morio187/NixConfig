@@ -209,6 +209,19 @@ class InteractionTest {
     // granted on the emulator by tools/interact.sh, as the user grants it from the laptop
     @Test fun phoneColoursFollowTheLookAndGoBack() {
         val cr = ctx.contentResolver
+        // the dots' listener off for the test, as it was after: connected, it checks that crema is home (here it is not)
+        // and rightly gives the colours back mid-test (a run killed inside a test that grants it once left it on)
+        // emulator only: on a real phone the listener's access is the owner's to give, never a test's
+        val emu = android.os.Build.FINGERPRINT.contains("generic") || android.os.Build.PRODUCT.contains("sdk")
+        if (!emu) return followAndGoBack()
+        val dots = "${ctx.packageName}/${Dots::class.java.name}"
+        val listening = android.provider.Settings.Secure.getString(cr, "enabled_notification_listeners").orEmpty().contains(Dots::class.java.name)
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        ui.executeShellCommand("cmd notification disallow_listener $dots").close()
+        try { followAndGoBack() } finally { if (listening) ui.executeShellCommand("cmd notification allow_listener $dots").close() }
+    }
+    private fun followAndGoBack() {
+        val cr = ctx.contentResolver
         val mine = """{"android.theme.customization.system_palette":"112233","x":"kept"}"""
         android.provider.Settings.Secure.putString(cr, SystemColors.KEY, mine)
         ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().remove("systemBefore").putBoolean("systemColors", true).commit()
