@@ -2688,7 +2688,157 @@ const recast = {
             { f: "#ffd890", d: "M16.18 2.27Q17.46 1.54 17.9 1.42Q18.12 2.08 16.78 2.11ZM17.44 2.15Q18.67 1.83 19.19 1.87Q19 2.7 18.02 2.36ZM18.54 2.77Q19.6 2.74 20.08 2.99Q19.49 3.7 18.89 3.28ZM19.08 3.91Q19.85 4 20.14 4.42Q19.41 4.8 19.07 4.53ZM18.87 5.15Q19.44 5.15 19.45 5.58Q18.82 5.7 18.51 5.66Z" },
             { f: "#7d8a6c", s: "#e2cf88", w: 0.6, d: ell(17, 4.2, 2.1, 2.1) }, { s: "#f6f6e8", w: 0.4, d: "M15.5 4.3L16.6 3" }],
         leg: [],
-        fx: { spark: "petal" } })
+        fx: { spark: "petal" } }),
+    // ---- batch 1: ten more, the same way ----
+    // a midnight tuxedo: satin shawl lapels piped in gold over a white shirt front, gold at the cuffs, a wing collar and a
+    // black bow tie (in the head's marks, with a cool edge, so it holds on espresso), the satin lit on espresso; a small
+    // champagne coupe held low and forward, clear of the tie and the shirt: a wide shallow bowl, a thin stem, a round foot
+    "panama-anaerobic": () => ({ name: "The Great Catsby", tags: ["common"], fur: "#d6b585", shade: "#b38f62", stripes: false, legs: ["#121218", "#1a1a22"], sleeves: true, rimDark: "#7a8496",
+        body: [{ f: "#1a1a22", uv: true, d: "M-0.5 -0.6H21V10.6H-0.5Z" }, { s: "#34343f", w: 0.4, uv: true, d: "M5 0.3L12 0.5L18.6 0.3" }, { s: "#26262f", w: 0.3, uv: true, d: "M12.2 0.8L12.4 10.4" },
+            { f: W, uv: true, d: "M-0.5 1.6Q1.2 2 1.8 4.2L2 10.6H-0.5Z" }, { f: "#30303e", uv: true, d: "M-0.5 -0.6H1.4L2.2 0.6Q3.6 3.4 3.4 7L3 10.6H2L1.8 4.2Q1.2 2 -0.5 1.6Z" },
+            { s: "#6a6a7e", w: 0.3, uv: true, d: "M1.9 1Q2.9 3.4 2.8 6.4" }, { night: 1, s: "#9a9cb4", w: 0.3, uv: true, d: "M1.9 1Q2.9 3.4 2.8 6.4" }, { s: "#d4ac48", w: 0.35, uv: true, d: "M1.4 -0.6L2.2 0.6Q3.6 3.4 3.4 7L3 10.6" },
+            { night: 1, s: "#7a8496", w: 0.35, uv: true, d: "M-0.5 -0.6H21" }],
+        leg: [{ up: true, uv: true, f: "#1a1a22", d: "M-3 -4H24V10.6H-3Z" }, { hind: false, f: W, d: "M8.2 -5.5H9.2V5.5H8.2Z" }, { hind: false, s: "#d4ac48", w: 0.45, d: "M8 -5V5" }],
+        head: [{ f: "#30303e", d: "M0.6 10.2Q1.2 13 6.4 14.2Q11.6 13 12.4 10.2L11 10.4Q10.2 12.4 6.4 13.4Q2.8 12.4 2 10.4Z" }, { f: W, d: "M2 10.4Q2.8 12.4 6.4 13.4Q10.2 12.4 11 10.4Q6.5 12.6 2 10.4Z" },
+            { s: "#d4ac48", w: 0.3, d: "M2 10.4Q2.8 12.4 6.4 13.4Q10.2 12.4 11 10.4" }, { s: "#6a6a7e", w: 0.25, d: "M1.4 11Q2.4 13 5.4 13.8" }, { night: 1, s: "#9a9cb4", w: 0.3, d: "M1.4 11Q2.4 13 5.4 13.8M11.6 11Q10.6 13 7.6 13.8" },
+            { f: W, s: "#c8ccd4", w: 0.15, d: "M2.6 10.6Q6.5 12.6 10.4 10.6L10.6 12Q6.5 13.8 2.4 12Z" },
+            { f: "#121216", s: "#7a8496", w: 0.18, d: "M4 11.3L6.4 12.3L4 13.3ZM8.8 11.3L6.4 12.3L8.8 13.3Z" }, { f: "#121216", s: "#7a8496", w: 0.15, d: ell(6.4, 12.3, 0.55, 0.5) }],
+        top: [held({ f: "#e0b23a", d: "M-1.24 11.09H1.44Q1.24 12.03 0.1 12.09Q-1.04 12.03 -1.24 11.09Z" }), held({ f: "#e8f0f4", o: 0.3, d: "M-1.31 11.02H1.51Q1.31 12.09 0.1 12.16Q-1.11 12.09 -1.31 11.02Z" }),
+            held({ s: "#6a7682", w: 0.2, d: "M-1.31 11.02Q-1.11 12.09 0.1 12.16Q1.31 12.09 1.51 11.02" + oval(0.1, 11.02, 1.41, 0.17) }), held({ s: "#ffffff", w: 0.15, o: 0.85, d: "M-0.91 11.36Q-0.64 11.76 -0.17 11.83" }),
+            held({ s: "#b8c4cc", w: 0.22, d: "M0.1 12.16Q0.17 12.7 0.23 13.03" }), held({ f: "#d0dae0", s: "#8a96a2", w: 0.12, d: oval(0.3, 13.07, 0.67, 0.15) })] }),
+    // a dark blue-violet dress to the knee, the hem a little below the belly, sitting over the folded hind leg; a big red bow
+    // on the crown, two loops folded in, a knot and two short tails; a besom held up beside the head: a wooden stick, a
+    // bound bundle of twigs (a bread basket hung on the stick did not read at 1x)
+    "kenyan-anaerobic": () => ({ name: "Kiki's Delivery Purrvice", tags: ["common"], fur: "#b8875a", shade: "#96683e", stripes: false,
+        body: [{ f: "#2a2846", uv: true, low: true, d: "M-0.5 -0.6H21V11.4L16 11.8L10 11.6L4 11.8L-0.5 11.4Z" }, { s: "#1c1a30", w: 0.3, uv: true, low: true, d: "M6 2L5.4 11.6M12 2.4L12.2 11.6M17 2L17.6 11.6" },
+            { s: "#3a3860", w: 0.35, uv: true, d: "M5 0.2L12 0.4L18.6 0.2" }, { s: "#16142a", w: 0.35, uv: true, low: true, d: "M21 11.4L16 11.8L10 11.6L4 11.8L-0.5 11.4" },
+            { night: 1, s: "#8a8ca8", w: 0.35, uv: true, d: "M-0.5 -0.6H21" }],
+        leg: [{ up: true, uv: true, f: "#2a2846", d: "M-3 -4H24V11.4H-3Z" }, { hind: true, sit: true, f: "#2a2846", d: "M-3 -5.5H4.4V5.5H-3Z" }],
+        head: [{ f: "#2a2846", d: "M1.6 10.4Q6.5 12.8 11.4 10.4L11.6 11.8Q6.5 14.6 1.4 11.8Z" }],
+        top: [{ f: "#d42a3a", s: "#961826", w: 0.2, d: "M8 1.2Q5.6 -1.6 4.8 0.2Q4.4 1.8 5 3Q6.4 3.2 8 1.6ZM8.4 1.2Q10.8 -1.8 11.8 0Q12.2 1.6 11.6 2.8Q10.2 3.2 8.4 1.6Z" },
+            { f: "#961826", d: "M8 1.4Q6.6 0.4 5.6 1Q6.4 1.6 8 1.6ZM8.4 1.4Q9.8 0.3 11 0.9Q10 1.6 8.4 1.6Z" }, { s: "#f06070", w: 0.25, d: "M5.4 0.4Q6 -0.6 7 0.2M9.6 0Q10.6 -0.8 11.3 0" },
+            { f: "#d42a3a", s: "#961826", w: 0.18, d: "M7.8 2Q7.2 3.4 6.8 4.2L7.6 4L8 2.2ZM8.6 2Q9.4 3.4 10 4L9.2 4.2L8.4 2.2Z" }, { f: "#b82030", s: "#961826", w: 0.15, d: ell(8.2, 1.5, 0.75, 0.8) },
+            held({ lift: 1, laid: 17, s: "#5a3e24", w: 0.75, d: "M4.3 13.2L5.5 3.4" }), held({ lift: 1, laid: 17, s: "#a07850", w: 0.4, d: "M4.3 13.2L5.5 3.4" }),
+            held({ lift: 1, laid: 17, f: "#d0b070", s: "#8a6c3a", w: 0.15, d: "M5.1 2.4Q3.8 0 3.6 -2.8Q4.8 -2.4 5.6 -3Q6.7 -2.4 7.9 -2.6Q7.1 0 6.2 2.5Z" }),
+            held({ lift: 1, laid: 17, s: "#8a6c3a", w: 0.18, d: "M5.3 2Q4.5 -0.2 4.3 -2.4M5.7 2Q5.6 -0.4 5.7 -2.7M6 2Q6.7 -0.2 7.3 -2.4" }),
+            held({ lift: 1, laid: 17, f: "#6a4a2a", d: "M5.1 3.6L6.3 3.7L6.2 2.4L5.1 2.3Z" })] }),
+    // a blue parka to below the belly, zipped, a drawstring at the hem with its two ends, a flapped pocket, sleeves to the
+    // middle of the leg, its hood down at the nape; red hair, the ears standing through it, a side fringe over the brow and one long pointed
+    // lock falling behind the ear to the shoulder; a strawberry in the paw
+    "brazilian-anaerobic": () => ({ name: "Celestail", tags: ["common"], fur: "#ebdfcd", shade: "#cbbba4", stripes: false,
+        body: [{ f: "#3c66b0", uv: true, low: true, d: "M-0.5 -0.6H21.2L21.4 11.8L16 12.2L10 12L4 12.2L-0.5 11.8Z" }, { s: "#5a84cc", w: 0.35, uv: true, d: "M5 0.2L12 0.4L18.6 0.2" },
+            { s: "#2a4a86", w: 0.35, uv: true, low: true, d: "M-0.5 10.8L4 11.2L10 11L16 11.2L21.4 10.8M2.6 0.4L2.8 11.6M21.4 11.8L16 12.2L10 12L4 12.2L-0.5 11.8" },
+            { f: "#2a4a86", uv: true, d: "M10.4 5.8H13.6V6.8L12 7.1L10.4 6.8Z" }, { s: "#2a4a86", w: 0.25, uv: true, d: "M10.4 6.8V9.2H13.6V6.8" },
+            { s: "#f2eee6", w: 0.25, uv: true, low: true, d: "M3.4 11.2L3.6 13M4.2 11.2L4.6 12.8" }, { f: "#f2eee6", uv: true, low: true, d: ell(3.6, 13.1, 0.28, 0.3) + ell(4.6, 12.9, 0.28, 0.3) }],
+        leg: [{ up: true, uv: true, f: "#3c66b0", d: "M-3 -4H24V11.8H-3Z" }, { hind: false, f: "#3c66b0", d: "M-3 -5.5H4.6V5.5H-3Z" }, { hind: false, s: "#2a4a86", w: 0.3, d: "M4.4 -4.4V4.4" },
+            { hind: true, f: "#3c66b0", d: "M-3 -5.5H2.4V5.5H-3Z" }, { hind: true, sit: true, f: "#3c66b0", d: "M-3 -5.5H7.4V5.5H-3Z" }],
+        behind: [{ f: "#d63a2a", s: "#8e1e14", w: 0.2, d: "M9.2 2.4Q12.6 3 13.2 6.6Q13.6 9.4 13.6 12.6Q12.6 9.8 11.8 7.8Q11 5.8 9.4 4.6Z" }, { s: "#8e1e14", w: 0.2, d: "M10.6 3.6Q12.4 5.6 12.8 9.6" },
+            { f: "#3c66b0", s: "#2a4a86", w: 0.25, d: "M8.6 10.2Q11.6 8.4 13.6 10Q14.4 12 12.8 13.6Q10.6 14.2 9 13Z" }, { f: "#2a4a86", d: "M9.6 11Q11.6 9.8 13 10.8Q12.6 12.2 10.6 12.4Z" }],
+        head: [{ f: "#d63a2a", s: "#8e1e14", w: 0.2, d: "M4.4 2.4Q5.2 0.6 7 0.4Q8.6 0.4 9.4 1.6Q9.8 2.6 9.4 3.6Q8.2 3.2 7 3.6Q5.4 4 3.8 5.2Q2.8 5.6 2 5.4Q3 4.6 3.6 3.6Q3.9 2.9 4.4 2.4Z" },
+            { s: "#8e1e14", w: 0.2, d: "M8.8 1.8Q7 2 5.2 3.4M9 2.8Q7.4 2.8 5.6 4" }, { s: "#f06a4a", w: 0.25, d: "M5.4 1.6Q6.4 0.8 7.8 0.9" },
+            { f: "#3c66b0", s: "#2a4a86", w: 0.2, d: "M1.4 10.2Q6.5 13.4 11.6 10.2L11.8 12.4Q6.5 15.4 1.2 12.4Z" }],
+        top: [held({ f: "#d8283a", s: "#8a1420", w: 0.12, d: "M2.2 10.2Q3.4 9.6 4.4 10.2Q4.6 11.6 3.3 12.6Q2 11.6 2.2 10.2Z" }),
+            held({ f: "#f6d878", d: oval(2.8, 10.9, 0.1, 0.13) + oval(3.7, 10.8, 0.1, 0.13) + oval(3.2, 11.6, 0.1, 0.13) + oval(3.9, 11.5, 0.1, 0.13) }),
+            held({ f: "#3e8a3a", d: "M2.2 10.2Q2.6 9.4 3.3 9.9Q3.8 9.2 4.4 10.2Q3.3 10.6 2.2 10.2Z" }), held({ s: "#3e8a3a", w: 0.2, d: "M3.3 9.9L3.5 9.2" })] }),
+    // a hide parka, its hood up with a thick ruff of pale fur round the face, fur at the hem and the cuffs; bone snow goggles
+    // across the eyes, two slits; a lit lantern in the paw: a cage round the glass, a cap, a bail handle, a glow round it
+    "java-anaerobic": () => ({ name: "Frostpurr", tags: ["common"], stripes: false,
+        body: [{ f: "#6c5440", uv: true, low: true, d: "M-0.5 -0.6H21.2L21.4 11.6L16 12L10 11.8L4 12L-0.5 11.6Z" }, { s: "#8a6e54", w: 0.35, uv: true, d: "M4 0.3L11 0.5L18 0.3" },
+            { s: "#4a3828", w: 0.3, uv: true, d: "M2.6 0.4L2.8 11M9 0.6L9.2 10.8M15 0.6L15.2 10.8" }, { s: "#e8dfcc", w: 1, uv: true, low: true, d: "M-0.5 11.2L4 11.6L10 11.4L16 11.6L21.4 11.2" }],
+        leg: [{ up: true, uv: true, f: "#6c5440", d: "M-3 -4H24V11.6H-3Z" }, { hind: false, f: "#6c5440", d: "M-3 -5.5H5V5.5H-3Z" }, { hind: false, s: "#e8dfcc", w: 0.9, d: "M5 -5V5" },
+            { hind: true, f: "#6c5440", d: "M-3 -5.5H2.4V5.5H-3Z" }, { hind: true, sit: true, f: "#6c5440", d: "M-3 -5.5H7.4V5.5H-3Z" }],
+        behind: [{ f: "#2a1e16", d: HOOD + "L6.5 9Z" }],
+        top: [{ f: "#6c5440", d: HOOD + HOODRIM + "Z" }, { s: "#4a3828", w: 0.25, d: "M7.4 1.8Q11.6 2.6 12.3 7.4" },
+            { s: "#b0a48c", w: 1.6, d: "M9.4 13.4" + HOODRIM }, { s: "#e8dfcc", w: 1.2, d: "M9.4 13.4" + HOODRIM },
+            { s: "#b0a48c", w: 0.2, d: "M10.9 11L11.6 11.3M11.2 8.6L11.9 8.6M10.8 5.6L11.4 5.2M9.2 3.6L9.6 2.9M6.4 2.8V2.1M3.6 3.6L3.2 3M2.2 5.6L1.5 5.3" },
+            { f: "#d8ccb0", s: "#6a5a40", w: 0.2, d: "M2.2 5.6Q6.2 4.9 10 5.6L10 7.5Q6.2 7 2.2 7.4Z" }, { s: "#1a1410", w: 0.45, d: "M3.2 6.4Q4.3 6.1 5.4 6.4M7 6.3Q8.1 6 9.2 6.3" },
+            held({ f: "#ffc860", o: 0.22, d: oval(3.2, 10.6, 2.8, 2.8) }), held({ s: "#3a3a40", w: 0.22, d: "M2 8.8Q3.2 7 4.4 8.8" }), held({ f: "#4a4a52", d: "M2.2 8.9H4.2L4.5 9.5H1.9Z" }),
+            held({ f: "#ffd070", d: "M2.1 9.5H4.3Q4.8 10.9 4.3 12.1H2.1Q1.6 10.9 2.1 9.5Z" }), held({ f: "#fff2c0", d: oval(3.2, 10.9, 0.45, 0.7) }),
+            held({ s: "#3a3a40", w: 0.2, d: "M2.1 9.5Q1.6 10.9 2.1 12.1M4.3 9.5Q4.8 10.9 4.3 12.1M3.2 9.5V12.1" }), held({ f: "#4a4a52", d: "M1.8 12.1H4.6V12.7H1.8Z" })] }),
+    // an orange space suit in the café look's own orange (Twenty-two minutes: twentytwo), folds at the joints, a thigh
+    // pocket, a brown harness and belt, a metal neck ring; a marshmallow toasted on a stick, its far end browned, as the look's own
+    "kona-anaerobic": () => ({ name: "Outer Whisks", tags: ["common"], stripes: false, legs: ["#c8681e", "#ee8430"], sleeves: true,
+        body: [{ f: "#ee8430", uv: true, d: "M-0.5 -0.6H21V10.6H-0.5Z" }, { s: "#f6a860", w: 0.35, uv: true, d: "M5 0.2L12 0.4L18.6 0.2" },
+            { s: "#c0601e", w: 0.3, uv: true, d: "M6.4 1.4Q7 4 6.2 7M13.6 1.6Q14.4 4.6 13.8 7.4M4 8.4Q9 9.4 16 8.6" },
+            { f: "#d8701e", s: "#c0601e", w: 0.2, uv: true, d: "M15.6 4.4H18.4V7.4H15.6Z" }, { s: "#c0601e", w: 0.2, uv: true, d: "M15.6 5.2H18.4" },
+            { s: "#5a3a24", w: 0.95, uv: true, d: "M2.2 -0.6L2.4 10.6M9.6 -0.6L9.8 10.6M2.3 5H9.7" }, { s: "#8a5a3a", w: 0.65, uv: true, d: "M2.2 -0.6L2.4 10.6M9.6 -0.6L9.8 10.6M2.3 5H9.7" },
+            { f: "#b8bcc4", s: "#5a3a24", w: 0.15, uv: true, d: "M9 4.3H10.4V5.7H9Z" }],
+        leg: [{ up: true, uv: true, f: "#ee8430", d: "M-3 -4H24V10.6H-3Z" }, { hind: false, s: "#6a6e78", w: 0.6, d: "M8.4 -5V5" }],
+        head: [{ f: "#8a909a", s: "#4e525a", w: 0.2, d: "M1.6 10.6Q6.5 13.1 11.4 10.6L11.5 11.7Q6.5 14.3 1.5 11.7Z" }, { s: "#c8ccd4", w: 0.22, d: "M2.4 11Q6.5 13.2 10.6 11" }],
+        top: [held({ s: "#8a5a3a", w: 0.35, d: "M4.6 12.8L1.2 9.4" }), held({ f: "#f2e6c8", s: "#b08a5a", w: 0.15, d: "M0.5 7.36L-0.84 8.7L0.5 10.04L1.84 8.7Z" }),
+            held({ f: "#a8642a", d: "M0.5 7.36L-0.84 8.7L-0.17 9.37L1.17 8.03Z" })] }),
+    // a white hood up, its front edge drawn down to a point over the brow, falling into a short cape over the shoulders,
+    // its back in a cool shadow and its edge clear (white on latte); a white coat over the whole back,
+    // two tails at the haunch, its lower part in the cool shadow; a wide red sash over it round the waist, knotted, two ends hanging
+    "almond-ghost-tabby": () => ({ name: "Assassin's Cream", tags: ["uncommon"], fur: "#5e4636", shade: "#463428", stripes: false, tail: { ring: "" },
+        body: [{ f: "#f4f3ef", uv: true, low: true, d: "M-0.5 -0.6H5H10H15H21V10.6H-0.5ZM15.2 9.4L14.6 13.4L16.4 12.6L17.4 9.6ZM17.8 9.6L18.6 13.2L20.4 12.2L20.8 9.2Z" },
+            { f: "#cdd2dc", uv: true, low: true, d: "M-0.5 7L5 7.4L10 7.2L15 7.4L21 7V10.6H-0.5ZM15.2 9.4L14.6 13.4L16.4 12.6L17.4 9.6ZM17.8 9.6L18.6 13.2L20.4 12.2L20.8 9.2Z" },
+            { s: "#8c919c", w: 0.3, uv: true, d: "M-0.5 -0.6H21M-0.5 10.6H21" }, { s: "#8c919c", w: 0.25, uv: true, low: true, d: "M15.2 9.4L14.6 13.4L16.4 12.6L17.4 9.6M17.8 9.6L18.6 13.2L20.4 12.2L20.8 9.2" },
+            { f: "#f4f3ef", uv: true, d: "M-0.5 -0.6H3H6H8.8L9.2 2.8L8.8 6.8L6.8 7.4L4.6 7.8L2.4 7.6L-0.5 7.2Z" }, { f: "#cdd2dc", uv: true, d: "M-0.5 5.6L3 6.1L6 6L9 5.2L8.8 6.8L6.8 7.4L4.6 7.8L2.4 7.6L-0.5 7.2Z" },
+            { s: "#8c919c", w: 0.3, uv: true, d: "M-0.5 -0.6H8.8L9.2 2.8L8.8 6.8L6.8 7.4L4.6 7.8L2.4 7.6L-0.5 7.2" }, { s: "#cdd2dc", w: 0.3, uv: true, d: "M3 0.2L2.6 7.2M6 0.2L6.2 7.4" },
+            { f: "#b8202c", uv: true, d: "M10.2 -0.6H12.8L13 10.6H10.4Z" }, { s: "#7a121a", w: 0.25, uv: true, d: "M10.2 -0.6L10.4 10.6M12.8 -0.6L13 10.6" }, { s: "#d84a50", w: 0.25, uv: true, d: "M11.5 -0.4L11.7 10.4" },
+            { f: "#b8202c", s: "#7a121a", w: 0.2, uv: true, low: true, d: "M11 8.4L10.2 13.4L11.2 13.1L11.6 8.6ZM11.8 8.6L12.4 13L13.3 12.6L12.4 8.4Z" }, { f: "#9a1822", s: "#7a121a", w: 0.2, uv: true, d: ell(11.7, 8.2, 0.9, 0.8) }],
+        leg: [{ up: true, uv: true, f: "#f4f3ef", d: "M-3 -4H24V10.6H-3Z" }, { up: true, uv: true, f: "#cdd2dc", d: "M-3 7L24 7V10.6H-3Z" },
+            { up: true, uv: true, hind: false, f: "#f4f3ef", d: "M-0.5 -0.6H3H6H8.8L9.2 2.8L8.8 6.8L6.8 7.4L4.6 7.8L2.4 7.6L-0.5 7.2Z" }, { up: true, uv: true, hind: false, f: "#cdd2dc", d: "M-0.5 5.6L3 6.1L6 6L9 5.2L8.8 6.8L6.8 7.4L4.6 7.8L2.4 7.6L-0.5 7.2Z" }],
+        head: [],
+        behind: [{ f: "#9aa0ac", d: HOOD + "L6.5 9Z" }],
+        top: [{ f: "#f4f3ef", d: HOOD + "C10 12.4 10.4 11.2 10.5 9.6C10.6 7.6 10.3 5.6 9.2 4.4C8.4 3.7 7.6 3.6 7 4L6.1 5.6L5.4 3.9C4.6 3.6 3.6 3.9 3 4.6C2.3 5.2 1.9 5.9 1.8 6.7Z" },
+            { f: "#cdd2dc", d: "M11 3C12.2 4.4 12.8 6.4 12.7 8.2C12.6 10 12.2 11.4 11.6 12.4L10.6 12Q11.4 9.6 11.2 7Q11 4.8 9.8 3.4Z" },
+            { s: "#8c919c", w: 0.3, d: "M1.3 6.6C1 5 1.4 3.6 2 2.6C1.7 1.4 1.9 0.1 2.4 0C3.2 -0.1 5 1.4 6.2 2C6.9 1.8 7.3 1.8 7.8 1.7C8.8 0.9 10.2 0 10.7 0.2C11.2 0.4 11.2 2 11 3C12.2 4.4 12.8 6.4 12.7 8.2C12.6 10 12.2 11.4 11.6 12.4" },
+            { s: "#cdd2dc", w: 0.3, d: "M7.4 1.8Q10.2 2.4 11.2 4.4M6.2 5.1L6.6 2.4" },
+            { s: "#8c919c", w: 0.35, d: "M9.4 13.4C10 12.4 10.4 11.2 10.5 9.6C10.6 7.6 10.3 5.6 9.2 4.4C8.4 3.7 7.6 3.6 7 4L6.1 5.6L5.4 3.9C4.6 3.6 3.6 3.9 3 4.6C2.3 5.2 1.9 5.9 1.8 6.7" },
+            { f: "#f4f3ef", s: "#8c919c", w: 0.22, d: "M1.4 10.4Q6.5 13.4 11.6 10.4L12 12.6Q6.5 16 1 12.6Z" }, { s: "#cdd2dc", w: 0.3, d: "M2.4 12.2Q6.5 14.6 10.8 12.2" }] }),
+    // a red bandana tied over the crown, the ears through, its folded edge over the brow, a pale print, knotted behind with
+    // two ends; a spyglass held forward, two drawn brass tubes, a leather barrel and a brass lens end (the lantern at the hip did not read at 1x)
+    "colombian-anaerobic": () => ({ name: "Tea of Thieves", tags: ["common"], stripes: false,
+        top: [{ f: "#b82a2a", s: "#7a1616", w: 0.2, d: "M12.2 4.2Q13.6 5.6 13.4 7.6L12.6 7.2Q12.8 5.6 11.8 4.4ZM12.4 3.8Q14.2 4.2 14.8 6L14 6.2Q13.4 4.8 12.2 4.4Z" },
+            { f: "#b82a2a", s: "#7a1616", w: 0.2, d: "M1.4 4.8Q1.2 2.6 3 1.8Q6.5 0.6 10 1.8Q11.8 2.6 11.6 4.6Q6.5 3.2 1.4 4.8Z" }, { s: "#7a1616", w: 0.35, d: "M1.6 4.4Q6.5 3 11.4 4.2" },
+            { f: "#f2e4cc", d: ell(4, 2.8, 0.28, 0.28) + ell(6.4, 2, 0.28, 0.28) + ell(8.8, 2.6, 0.28, 0.28) + ell(5.2, 3.4, 0.2, 0.2) + ell(7.6, 3.2, 0.2, 0.2) },
+            { f: "#b82a2a", s: "#7a1616", w: 0.2, d: ell(11.8, 3.8, 0.8, 0.7) },
+            held({ f: "#c89a38", s: "#6a4a14", w: 0.12, d: "M4.93 12.33L3.73 11.73L3.47 12.27L4.67 12.87Z" }), held({ f: "#dcb04c", s: "#6a4a14", w: 0.12, d: "M3.79 11.62L2.19 10.82L1.81 11.58L3.41 12.38Z" }),
+            held({ f: "#a87c28", d: "M3.93 11.61L3.73 11.51L3.29 12.4L3.48 12.5Z" }), held({ f: "#4a2e1c", s: "#24160c", w: 0.12, d: "M2.27 10.66L-0.5 9.19L-1.1 10.41L1.73 11.74Z" }),
+            held({ s: "#7a5a40", w: 0.22, d: "M1.9 10.8L-0.4 9.6" }), held({ f: "#c89a38", s: "#6a4a14", w: 0.12, d: "M2.3 10.61L1.98 10.45L1.39 11.63L1.7 11.79ZM-0.16 9.29L-0.47 9.14L-1.13 10.46L-0.82 10.62Z" }),
+            held({ f: "#dcb04c", s: "#6a4a14", w: 0.12, d: "M-0.45 9.1L-1.14 8.73L-1.86 10.17L-1.15 10.5Z" }), held({ s: "#f4d88a", w: 0.18, d: "M3.6 11.8L2.3 11.1M-0.6 9.15L-1.1 8.9" })] }),
+    // a horned iron helmet over the ears: a round dome, its far side in shadow, a riveted rim, a spike on a knob on top, two
+    // pale horns curving out and up from its sides; a wolf-grey fur mantle over the shoulders, a ragged edge and a few long locks
+    "guatemalan-anaerobic": () => {
+        // a cold wolf-grey mass of fur over the shoulders (OKLab L .645 against the coat .403, more than the helmet .532), its ragged lower edge in dark grey, a few long locks hanging past it, pale tips here and there (b1-furcape)
+        const fur = [{ f: "#8a8e94", s: "#55585e", w: 0.3, d: "M-0.5 -0.8H2.5H5H7.5H10L10.6 1.2L9.8 2.4L10.8 3.6L9.4 4.2L9.8 5.8L8.4 5.2L8 7L6.8 5.8L6 7.4L5.2 6.2L4 7.8L3.4 6.2L2 7.2L1.6 5.8L0.2 6.8L-0.5 5.8Z" },
+            { f: "#7e8288", s: "#55585e", w: 0.2, d: "M0.4 3Q0.6 6.4 1.6 9.6Q2 6.4 1.8 3.2ZM3.8 3.4Q4 7 5.2 10.2Q5.4 6.8 5 3.6ZM7.2 2.8Q7.4 5.6 8.4 8.4Q8.6 5.4 8.2 3Z" },
+            { s: "#c8ccd0", w: 0.25, d: "M1.2 0.4Q1.8 1.8 1.4 3.2M4.6 0.2Q5.4 1.2 5 2.8M8.4 0.6Q8.6 2 9.2 3M2.8 3.6Q3.2 4.8 2.6 5.8M6.2 3Q6.4 4.6 7 5.2M1 6.2Q1.3 7.6 1.5 9M4.4 6.6Q4.8 8.2 5 9.6" }];
+        return { name: "The Elder Scones", tags: ["common"], stripes: false,
+        body: fur.map(m => Object.assign({ uv: true }, m)),
+        leg: fur.map(m => Object.assign({ up: true, uv: true, hind: false }, m)),
+        top: [{ f: "#e6dcc2", s: "#a8987a", w: 0.2, d: "M1.2 4.2Q-1 3.8 -1.8 1.6Q-2.2 0 -1.6 -1.4Q-1.2 0.2 -0.4 1Q0.3 1.8 1.1 2.4ZM11.8 4.2Q14 3.8 14.8 1.6Q15.2 0 14.6 -1.4Q14.2 0.2 13.4 1Q12.7 1.8 11.9 2.4Z" },
+            { s: "#a8987a", w: 0.2, d: "M-1.6 1.2Q-0.9 1.2 -0.6 0.6M14.6 1.2Q13.9 1.2 13.6 0.6" },
+            { s: "#44464e", w: 0.5, d: "M6.5 -1.4V-3.8" }, { f: "#6a6c74", s: "#9aa0ae", w: 0.15, d: ell(6.5, -1.8, 0.6, 0.45) },
+            { f: "#6a6c74", s: "#9aa0ae", w: 0.2, d: "M0.8 5.2C0.6 1 1.6 -1.6 6.5 -1.6C11.4 -1.6 12.4 1 12.2 5.2Z" }, { f: "#4c4e56", d: "M8.6 -1.4C11.4 -1 12.4 1 12.2 5.2H9.8Q10.2 1.4 8.6 -1.4Z" },
+            { s: "#a4a8b2", w: 0.35, d: "M2.2 3.4Q2.2 0.4 5 -0.8" }, { f: "#4c4e56", s: "#9aa0ae", w: 0.15, d: "M0.6 4.3H12.4V5.6H0.6Z" },
+            { f: "#a4a8b2", d: ell(2.2, 4.95, 0.25, 0.25) + ell(5, 4.95, 0.25, 0.25) + ell(8, 4.95, 0.25, 0.25) + ell(10.8, 4.95, 0.25, 0.25) }] }; },
+    // bone armour of laced plates in rows over the back and the shoulder, a leather strap across; an oversized greatsword
+    // carried across the back (laid on it, stiff, so it turns with the back and never swings): a broad blade with a lit
+    // edge, a wide cross-guard with a ring at each side, a long wrapped grip and a round pommel
+    "costa-rican-anaerobic": () => { const P = (v0, v1, o) => Array.from({ length: 11 }, (_, i) => { const u = r2(-0.6 + i * 2 + o), x = r2(u + 1.9); return `M${u} ${v0}H${x}V${r2(v1 - 0.5)}Q${x} ${v1} ${r2(x - 0.5)} ${v1}H${r2(u + 0.5)}Q${u} ${v1} ${u} ${r2(v1 - 0.5)}Z`; }).join("");
+        const S = "M8.23 -0.22M25.38 8.23"; // the sword's own bounds on every one of its marks, so all of them are laid stiff together (CatMoves layOut)
+        return { name: "Mouser Hunter", tags: ["common"], stripes: false,
+        body: [{ f: "#4a3626", uv: true, d: "M-0.5 -0.6H21V10.6H-0.5Z" }, { f: "#e4dac4", s: "#a89a7e", w: 0.2, uv: true, d: P(-0.6, 2.6, 0) + P(2.4, 5.4, 1) + P(5.2, 8.2, 0) },
+            { s: "#7a3a2a", w: 0.3, uv: true, d: "M-0.5 2.5H21M-0.5 5.3H21" }, { s: "#3a2618", w: 0.8, uv: true, d: "M1.6 -0.6L6 10.6" },
+            { s: "#4a4a52", w: 0.7, d: "M13.34 0.28L11.46 4.92" + S }, { s: "#4a4a52", w: 0.3, d: ell(13.5, 1.21, 0.5, 0.5) + ell(12.23, 4.36, 0.5, 0.5) + S }, { f: "#b8bec8", s: "#5a606c", w: 0.2, d: "M12.77 1.67L24.64 6.47L25.38 7.84L23.93 8.23L12.03 3.53Z" + S }, { s: "#7a808c", w: 0.35, d: "M12.72 2.62L24.12 7.23" + S }, { s: "#eef2f6", w: 0.25, d: "M13.05 2.05L24.55 6.7" + S }, { s: "#3a2418", w: 0.85, d: "M12.4 2.6L9.25 1.33" + S }, { s: "#6a4428", w: 0.55, d: "M12.4 2.6L9.25 1.33" + S }, { s: "#3a2418", w: 0.15, d: "M11.81 1.93L11.23 2.56M11.07 1.63L10.49 2.26M10.32 1.33L9.75 1.96" + S }, { f: "#6a6c74", s: "#3a3c44", w: 0.15, d: ell(8.78, 1.14, 0.55, 0.55) + S }],
+        leg: [{ up: true, uv: true, hind: false, f: "#e4dac4", s: "#a89a7e", w: 0.2, d: P(-0.6, 2.6, 0) + P(2.4, 5.4, 1) }, { up: true, uv: true, hind: false, s: "#7a3a2a", w: 0.3, d: "M-3 2.5H24" }] }; },
+    // a border guard's peaked cap: a stiff olive crown wider than its band, its far side in shadow, a dark band, a glossy
+    // black peak (in the head's marks, with a cool edge, so it holds on espresso), no badge; a plain grey-olive coat over the
+    // whole back, a dark collar, one row of buttons, no badge; a red rubber stamp held low in the paw, clear of the chin:
+    // a round wooden handle on a neck, a red block
+    "burundi-anaerobic": () => ({ name: "Papers, Fleas", tags: ["common"], stripes: false,
+        body: [{ f: "#6c705a", uv: true, d: "M-0.5 -0.6H5H10H15H21V10.6H-0.5Z" }, { s: "#868a72", w: 0.35, uv: true, d: "M5 0.2L12 0.4L18.6 0.2" },
+            { s: "#525642", w: 0.3, uv: true, d: "M3.6 0.4L3.8 10.4M12.4 0.8L12.6 10.4" }, { f: "#c8b070", s: "#7a6a3a", w: 0.1, uv: true, d: oval(4.4, 2.6, 0.32, 0.32) + oval(4.45, 5, 0.32, 0.32) + oval(4.5, 7.4, 0.32, 0.32) + oval(4.55, 9.6, 0.32, 0.32) }],
+        leg: [{ up: true, uv: true, f: "#6c705a", d: "M-3 -4H24V10.6H-3Z" }, { hind: false, f: "#6c705a", d: "M-3 -5.5H5V5.5H-3Z" }, { hind: false, s: "#525642", w: 0.35, d: "M4.8 -4.6V4.6" }],
+        head: [{ f: "#34362c", s: "#7a8496", w: 0.15, d: "M1.2 10.2Q6.5 13.2 11.8 10.2L12 11.8Q6.5 14.8 1 11.8Z" }, { f: "#53573f", s: "#6e7458", w: 0.2, d: "M0.4 1.4Q1.2 -0.8 6.5 -1.2Q11.8 -0.8 12.6 1.4L11.4 3H1.6Z" }, { f: "#3e4230", d: "M9.2 -0.8Q11.8 -0.6 12.6 1.4L11.4 3H9.6Q10.4 1.2 9.2 -0.8Z" },
+            { s: "#6e7458", w: 0.3, d: "M1.4 1Q6.5 -0.8 11.6 1" }, { f: "#2a2c22", s: "#7a8496", w: 0.12, d: "M1.5 2.6H11.5V3.8H1.5Z" },
+            { f: "#16161a", s: "#7a8496", w: 0.2, d: "M0.2 4Q3.6 3.2 8.2 3.8Q7.8 5 4.4 5.2Q1.6 5.2 0.2 4Z" }, { s: "#5c6270", w: 0.3, d: "M1.2 4.1Q3.6 3.6 6.4 3.9" }],
+        top: [held({ f: "#c02028", s: "#6a1014", w: 0.15, d: "M0.06 11.79H2.94V12.89H0.06Z" }), held({ f: "#4a0c10", d: "M0.23 12.89H2.78V13.4H0.23Z" }),
+            held({ f: "#c8a070", s: "#8a6440", w: 0.12, d: "M1.16 10.76H1.84V11.79H1.16Z" }), held({ f: "#d8b080", s: "#8a6440", w: 0.15, d: oval(1.5, 10.42, 0.77, 0.64) }),
+            held({ s: "#f0d8b0", w: 0.2, d: "M1.08 10.17Q1.33 9.91 1.67 9.91" })] })
 };
 for (const id in recast) {
     const r = recast[id]();
