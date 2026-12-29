@@ -2610,6 +2610,67 @@ const costumes = {
 };
 for (const id in costumes)
     Object.assign(byId[id], merge(byId[id], costumes[id]()));
+// ---- six plain coats redrawn as a film or a game (pilot6): each keeps its id, tier, tags (so its sets) and weight;
+// only its name and its drawing change, the old coat's marks replaced, not added to ----
+const recast = {
+    // a white headcloth over the ears, held by a doubled gold cord and falling to the shoulders; a long white robe edged
+    // in gold, a curved gold dagger at the sash; desert dust
+    "yemeni-anaerobic": () => ({ name: "Lawrence of Arabica", fur: "#c8945c", stripes: false, legs: ["#ddd5c6", "#f4f0e6"], sleeves: true,
+        behind: [{ f: "#e6dfd0", s: "#b4a890", w: 0.3, d: "M0.4 6Q-0.9 11 -0.2 14Q2.6 14.6 4.2 13.4Q3 11.6 3.2 9ZM12.6 6Q13.9 11 13.2 14Q10.4 14.6 8.8 13.4Q10 11.6 9.8 9Z" }],
+        body: [{ f: "#f4f0e6", uv: true, d: "M-0.5 -0.4Q10 -0.9 20.5 -0.4V10.8H-0.5Z" }, { s: "#d4cab6", w: 0.3, uv: true, d: "M5.4 1Q6 6 5.4 10.6M10.6 1Q11.4 6 11 10.6M15.6 1Q16.2 6 16 10.6" },
+            { s: "#c89a30", w: 0.45, uv: true, d: "M2.6 -0.3Q3.4 5 2.8 10.7" }, { f: "#c89a30", uv: true, d: "M-0.5 4.6Q6 5.2 12 4.6V5.6Q6 6.2 -0.5 5.6Z" },
+            { f: "#e0b040", s: "#7a5a18", w: 0.2, uv: true, d: "M6.2 4.4H7.4L7.4 6.4Q7.6 8 9 8.6Q7 8.8 6.4 7.2Z" }],
+        leg: [{ up: true, uv: true, f: "#f4f0e6", d: "M-0.5 -2.4H20.5V10.8H-0.5Z" }], // the robe over shoulder and thigh, up over the haunch where it stands above the back
+        top: [{ f: "#f4f0e6", s: "#b4a890", w: 0.3, d: "M0.2 12.6Q-0.8 6 0.8 2.4Q1.2 -0.4 2.6 -0.2Q4 0.6 4.8 1Q6.5 0.4 8.2 1Q9 0.6 10.4 -0.2Q11.8 -0.4 12.2 2.4Q13.8 6 12.8 12.6Q11.4 14.2 9.6 13.4Q11 9.4 10.4 6.4Q9.4 4 6.5 4Q3.6 4 2.6 6.4Q2 9.4 3.4 13.4Q1.6 14.2 0.2 12.6Z" },
+            { s: "#d4cab6", w: 0.3, d: "M1.4 4.6Q0.6 8 1.2 12M11.6 4.6Q12.4 8 11.8 12" },
+            { s: "#8a6a1e", w: 0.75, d: "M1 3.6Q6.5 1.8 12 3.6" }, { s: "#e0b040", w: 0.5, d: "M1 3.6Q6.5 1.8 12 3.6" }, { s: "#e0b040", w: 0.35, d: "M1.4 2.7Q6.5 0.9 11.6 2.7" }],
+        fx: { spark: "dust" } }),
+    // a dark brown wide-brimmed hat, its crown pinched, a black band, the brim snapped down at the front; a worn leather
+    // jacket open over a khaki shirt; a canvas satchel slung from the shoulder to the hip, a coiled bullwhip at the haunch
+    "peruvian-anaerobic": () => ({ name: "Indiana Scones", fur: "#b88a5a", stripes: false,
+        leg: [{ up: true, uv: true, hind: false, f: "#6a3e22", d: "M-0.5 -0.4Q10 -0.9 20.5 -0.4V10.6H-0.5Z" }],
+        body: [{ f: "#6a3e22", uv: true, d: "M-0.5 -0.4Q10 -0.9 20.5 -0.4V10.6H-0.5Z" }, { f: "#c8b488", uv: true, d: "M-0.5 -0.2Q2 -0.4 3.4 0.4V10.6H-0.5Z" }, { s: "#4e2e1a", w: 0.3, uv: true, d: "M3.4 0.4V10.4M12.6 0.6Q13 5 12.6 10.4" },
+            { s: "#8a6a40", w: 0.7, uv: true, d: "M2.2 -0.4L11.4 5.8" }, { f: "#b8a274", s: "#6a5838", w: 0.25, uv: true, d: "M9.6 5.2H14Q14.6 5.2 14.6 5.8V9.4Q14.6 10 14 10H10.2Q9.6 10 9.6 9.4Z" },
+            { f: "#9e8a5e", uv: true, d: "M9.6 5.2H14.6V7.4Q12.1 8 9.6 7.4Z" }, { f: "#6a5838", uv: true, d: "M11.8 7.1H12.6V8.2H11.8Z" },
+            { s: "#2e1c10", w: 0.5, uv: true, d: ell(16.8, 6.8, 1.7, 1.5) + ell(16.8, 6.8, 1.1, 0.95) }, { s: "#2e1c10", w: 0.6, uv: true, d: "M15.4 5.6L14.6 3.6" }],
+        top: [{ f: "#c8b488", d: "M2.6 10.6L6.5 13L10.4 10.6L10.8 12.2Q6.5 14.6 2.2 12.2Z" }, { f: "#6a3e22", d: "M1.2 10Q2.6 12.6 4.6 13.4L3.8 14.4Q1.4 13 0.8 11ZM11.8 10Q10.4 12.6 8.4 13.4L9.2 14.4Q11.6 13 12.2 11Z" },
+            { f: "#6a4a2e", d: "M2.6 4.2Q2.2 1.2 3.4 -0.3Q5 -0.7 6.5 0.2Q8 -0.7 9.6 -0.3Q10.8 1.2 10.4 4.2Z" }, { f: "#523820", d: "M6.5 0.2Q8 -0.7 9.6 -0.3Q10.8 1.2 10.4 4.2H7.8Q8.2 1.6 6.5 0.2Z" },
+            { f: "#1a120c", d: "M2.5 2.8Q6.5 3.4 10.5 2.8V4Q6.5 4.6 2.5 4Z" },
+            { f: "#6a4a2e", d: "M-1.6 5Q0.4 3.6 2.6 3.8Q6.5 4.4 10.4 3.8Q12.8 3.6 14.6 4.4Q13.4 5.8 6.5 6Q0.6 6 -1.6 5Z" }, { f: "#3e2816", d: "M-1.6 5Q0.6 6 6.5 6Q13.4 5.8 14.6 4.4Q13.6 6.4 6.5 6.6Q0.2 6.6 -1.6 5Z" },
+            { s: "#a07a4e", w: 0.3, d: "M-1.3 4.8Q0.4 3.8 2.6 4M10.4 4Q12.6 3.8 14.3 4.4M3 3.4Q2.7 1.2 3.6 0" }] }),
+    // a grey coat over a white belly, and a shark's fin standing up off the back; bubbles
+    "honduran-anaerobic": () => ({ name: "Claws", fur: "#7c868e", shade: "#5c646c", stripes: false,
+        back: [{ f: "#6a737b", s: "#3a4046", w: 0.3, d: "M14.4 7.6Q16.6 4 19.8 -0.8Q19.2 3.2 21.8 7.6Z" }, { f: "#a8b0b8", d: "M14.9 7Q16.8 3.8 19.6 -0.4Q17.6 3.4 16 7.2Z" }],
+        body: [coat({ f: W, under: false, d: "M-0.5 6.2Q5 7.2 10 6.6Q15 6 20.5 7V10.8H-0.5Z" }), chest(W)] }),
+    // a bright yellow raincoat, its pointed hood up over the ears, long to below the belly
+    "sumatran-french-press": () => ({ name: "Little Nightmeows", stripes: false,
+        body: [{ f: "#e8b520", uv: true, d: "M-0.5 -0.4Q8 -0.8 16 -0.2Q16.8 5 17.4 10.9Q12 11.4 8 10.8Q4 11.4 -0.5 10.9Z" }, { s: "#b88a10", w: 0.35, uv: true, d: "M2.6 0.4Q3 6 2.8 10.8M8.4 0.4Q9 5 8.8 10.6M13.4 0.4Q14 5 14.2 10.6" },
+            { f: "#c89814", uv: true, d: "M10 5.6H12.4V6.2H10Z" }],
+        leg: [{ up: true, uv: true, hind: false, f: "#e8b520", d: "M-0.5 -0.4Q8 -0.8 16 -0.2V10.9H-0.5Z" }], // its sleeves
+        behind: [{ f: "#6a4e0c", d: HOOD + "L6.5 9Z" }],
+        top: [{ f: "#e8b520", d: HOOD + HOODRIM + "Z" }, { s: "#b88a10", w: 0.25, d: "M7.4 1.8Q11.6 2.6 12.3 7.4" }, { s: "#8a6408", w: 0.35, d: "M9.4 13.4" + HOODRIM },
+            { f: "#e8b520", d: "M1.6 10.2Q6.5 13.2 11.4 10.2L11.8 12.6Q6.5 15.6 1.2 12.6Z" }, { s: "#b88a10", w: 0.3, d: "M6.5 12.2V13.6" }] }),
+    // a pale coat in black leather buckled with straps, black hair standing up between the ears, and from the near front
+    // paw a fan of long scissor blades; a snowfall, as from the ice he carves
+    "sumatran-anaerobic": () => ({ name: "Edward Whiskerhands", fur: "#d6d0ca", shade: "#b4aca4", rimDark: "#8a8a96", stripes: false, legs: ["#1e1e24", "#2a2a30"], sleeves: true,
+        body: [{ f: "#2a2a30", uv: true, d: "M-0.5 -0.4Q10 -0.9 20.5 -0.4V10.6H-0.5Z" }, { s: "#64646e", w: 0.45, uv: true, d: "M-0.4 2.4Q10 3.4 20.4 2.6M-0.4 5.4Q10 6.4 20.4 5.6M-0.4 8.4Q10 9.2 20.4 8.6" },
+            { f: "#c8ccd4", uv: true, d: "M4.6 2.4H5.6V3.6H4.6ZM11.6 5.6H12.6V6.8H11.6ZM7 8.4H8V9.6H7ZM16 2.6H17V3.8H16Z" }],
+        top: [{ f: "#16151a", s: "#5a5a64", w: 0.25, d: "M3.4 3.6Q2.2 2.6 2.6 1.2Q3.4 2 4 1.8Q3.4 0.2 4.2 -1Q4.8 0.4 5.4 0.4Q5.2 -1.4 6.4 -2.2Q6.6 -0.6 7.2 -0.2Q7.8 -1.8 9 -1.8Q8.4 -0.6 8.8 0.6Q9.8 0 10.6 0.6Q9.6 1.4 9.6 2.4Q10.4 2.6 10.4 3.4Q6.5 2.6 3.4 3.6Z" },
+            { f: "#2a2a30", d: "M1.2 10Q6.5 13.6 11.8 10L12.2 12.8Q6.5 16 0.8 12.8Z" }, { s: "#c8ccd4", w: 0.3, d: "M2.4 12Q6.5 14.6 10.6 12" },
+            held({ f: "#eef0f4", s: "#7a808a", w: 0.15, d: "M4.4 11.8L-0.6 9.2L4.2 12.5Z" }), held({ f: "#d4d8e0", s: "#7a808a", w: 0.15, d: "M4.4 12.1L-1.4 10.7L4.2 12.8Z" }),
+            held({ f: "#eef0f4", s: "#7a808a", w: 0.15, d: "M4.4 12.5L-1.4 12.1L4.3 13.1Z" }), held({ f: "#d4d8e0", s: "#7a808a", w: 0.15, d: "M4.4 12.8L-0.8 13.2L4.6 13.4Z" }),
+            held({ f: "#141216", d: oval(4.4, 12.7, 0.7, 0.6) }), held({ f: "#c8ccd4", d: oval(4.4, 12.7, 0.25, 0.25) })],
+        fx: { spark: "snow" } }),
+    // a white coat with red swirls along the back, over shoulder and haunch, a red mark on the brow; on its back a round
+    // disc of the sun ringed in flame; petals
+    "coconut-ghost-tabby": () => ({ name: "Okamilk", fur: "#f8f4ee", shade: "#dcd4ca", stripes: false, head: [{ f: "#c8202a", d: "M5.7 3.4Q6.5 1.8 7.3 3.4Q6.5 4.4 5.7 3.4Z" }], tail: { ring: "" },
+        back: [{ f: "#d8402a", d: fringe(18.6, 2.8, 2.6) }, { f: "#f0b030", s: "#a85a18", w: 0.2, d: ell(18.6, 2.8, 2, 2) }, { f: "#f8d870", d: ell(18.6, 2.8, 1.1, 1.1) }],
+        body: [coat({ s: "#c8202a", w: 0.75, d: "M1.6 0.2Q4.6 1.2 4.8 3.8Q4.8 5.4 3.4 5.4Q2.4 5.2 2.8 4.2Q3.2 3.6 3.8 4M7 0.2Q10.4 0.8 11 3Q11.2 4.4 10 4.4Q9.2 4.2 9.6 3.4M13.8 0.4Q17.6 1 18 4.2Q18 6 16.4 6Q15.2 5.8 15.6 4.6Q16 4 16.6 4.4" })],
+        leg: [],
+        fx: { spark: "petal" } })
+};
+for (const id in recast)
+    Object.assign(byId[id], recast[id]());
 // [id, name, slot, price, the move it teaches]; the id is its drawing in gear
 const accessories = [
     ["beanie", "Beanie", "head", 300], ["beret", "Beret", "head", 300], ["partyhat", "Party hat", "head", 250], ["flowers", "Flower crown", "head", 400],
