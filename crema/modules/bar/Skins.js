@@ -3099,6 +3099,132 @@ const recast = {
             { hind: false, f: "#c8202a", d: "M7.4 -5.5H10.4V5.5H7.4Z" }, { hind: false, s: "#6a0c12", w: 0.35, d: "M7.4 -5V5" },
             { hind: false, f: "#9a1018", s: "#4a060a", w: 0.12, d: "M6.6 -1.6L7.8 0L6.6 1.6ZM9 -1.6L7.8 0L9 1.6Z" }, { hind: false, f: "#ffc0c0", d: oval(8.6, -3.2, 0.3, 0.3) + oval(9.4, 2.8, 0.3, 0.3) + oval(8.8, 3.8, 0.2, 0.2) }],
         head: [{ f: "#f4f2ec", s: "#8c919c", w: 0.2, d: "M2.6 10.8Q4.2 13.4 6.5 12.6Q8.8 13.4 10.4 10.8L10.6 11.8Q9.2 14.2 6.5 13.6Q3.8 14.2 2.4 11.8Z" }] }),
+    // a wide pale felt hat, its far brim turned up against the crown, a dark band; a long white plume from the band, one
+    // curve over the crown and down behind, its edge ragged; a wide white lace collar flat on the shoulders
+    // (b4-cavalier/w2 for the brims and collar; b4-bicorne/w2 for the curled plume, drawn large)
+    "peruvian-french-press": () => ({ name: "The Three Mewsketeers", tags: ["common"], stripes: false,
+        top: [{ f: "#f4f0e8", s: "#8c919c", w: 0.25, d: "M0.6 10.2Q3.4 12.4 6.5 11.8Q9.6 12.4 12.4 10.2L12.8 12Q11.2 14.4 9 13.8Q7.6 14.8 6.5 13.8Q5.4 14.8 4 13.8Q1.8 14.4 0.2 12Z" },
+            { s: "#c6cbd5", w: 0.2, d: "M2.6 12.4L2.2 13.6M4.6 12.6L4.4 13.8M8.4 12.6L8.6 13.8M10.4 12.4L10.8 13.6" },
+            { f: "#cfcbc2", s: "#5e5a52", w: 0.25, d: "M2.8 4.4Q2.4 0.6 4.2 -0.6Q6.5 -1.4 8.8 -0.6Q10.4 0.4 10.2 4.4Z" }, { f: "#aeaaa0", d: "M7.6 -1Q10.4 -0.2 10.2 4.4H8.6Q9 0.8 7.6 -1Z" },
+            { f: "#5a2e22", d: "M2.7 2.6Q6.5 3.3 10.3 2.6V3.8Q6.5 4.5 2.7 3.8Z" },
+            { f: "#dad6ce", s: "#5e5a52", w: 0.25, d: "M-2.8 5.6Q-1.2 3.6 2.8 3.9Q6.5 4.5 10.2 3.9L11 -0.6Q12.6 -1.6 13.4 -0.6Q13.2 2.8 12 4.8Q9.6 6.2 6.5 6.2Q0.4 6.4 -2.8 5.6Z" },
+            { f: "#b6b2a8", d: "M10.4 3.6L11.2 -0.2Q12.4 -0.8 13 -0.4Q12.8 2.6 11.8 4.4Z" },
+            { f: "#f6f4ee", s: "#7c818c", w: 0.25, d: "M10.6 3Q11.8 -0.8 14.6 -1.6Q17.4 -2 18.4 0.4Q19 2.4 17.8 4.6L17.4 3.6L16.8 4.8L16.6 3.6L15.8 4.6L15.8 3.2Q15.6 1.4 14.4 1Q12.6 0.8 11.6 3.4Z" },
+            { f: "#d6d9e0", d: "M11.6 3.4Q12.6 0.8 14.4 1Q15.6 1.4 15.8 3.2L15.8 4.6L16.6 3.6L16.8 4.8L17.4 3.6Q17.6 1 15.8 0.2Q13.2 -0.6 11.6 3.4Z" },
+            { s: "#ffffff", w: 0.3, d: "M11.4 1.8Q12.8 -0.8 15.2 -1Q17.6 -1 17.9 1.6" }] }),
+    // a black bicorne worn side to side, high in the middle and pointed at both ends, a gold braid along its top edge, one
+    // red, white and blue cockade on the near side (b4-bicorne/w1 for the high middle; w4 for the cockade and braid)
+    "kona-french-press": () => ({ name: "Napawleon", tags: ["common"], stripes: false,
+        top: [{ f: "#1a1a20", s: "#4a4a56", w: 0.25, d: "M-3.4 3.6Q-0.6 2.4 1.8 0.6Q4.2 -2.8 6.5 -2.8Q8.8 -2.8 11.2 0.6Q13.6 2.4 16.4 3.6Q12 5.4 6.5 5.2Q1 5.4 -3.4 3.6Z" },
+            { f: "#2c2c36", d: "M6.5 -2.8Q8.8 -2.8 11.2 0.6Q13.6 2.4 16.4 3.6Q12 5.4 8.4 5.2Q10.4 2 6.5 -2.8Z" },
+            { s: "#d8a838", w: 0.45, d: "M-3 3.4Q-0.6 2.3 1.8 0.5Q4.2 -2.6 6.5 -2.6Q8.8 -2.6 11.2 0.5Q13.6 2.3 16 3.4" },
+            { f: "#1e3a8a", s: "#0e1a40", w: 0.15, d: oval(3.4, 1.4, 1.5, 1.5) }, { f: "#f4f2ec", d: oval(3.4, 1.4, 1, 1) }, { f: "#c8202a", d: oval(3.4, 1.4, 0.5, 0.5) },
+            { s: "#d8a838", w: 0.3, d: "M3.4 2.9V4.6" }] }),
+    // a tall black hair tower standing up and a little back from the brow, its strands sweeping up; one white zigzag up
+    // each side of it (b4-beehive/w2 and w1 for the mass and its strands; the zigzags are our own)
+    "panama-french-press": () => ({ name: "Bride of Frankenkitten", tags: ["common"], stripes: false,
+        top: [{ f: "#1c1a1e", s: "#4a4852", w: 0.25, d: "M1.4 4.6Q0.6 1 1.8 -2.4Q2.6 -6.2 5.6 -7.6Q9.4 -8.6 11.2 -5.6Q12.6 -2.6 12.2 1Q12 3.2 11.6 4.6Q9.6 3.2 6.5 3.4Q3.4 3.2 1.4 4.6Z" },
+            { s: "#3e3c44", w: 0.3, d: "M3.4 3.4Q3 -1.6 5.4 -5.8M6.2 3.2Q5.8 -2 7.6 -6.8M9 3.2Q9.6 -1.6 9.8 -6.2" },
+            { f: "#f4f2ec", s: "#8c919c", w: 0.15, d: "M1.8 3.4L2.8 1.2L1.9 0.2L3.2 -2.4L2.6 -3.2L4 -5.6L3.7 -3.4L4.3 -2.6L3.2 0.2L4 1.2L2.7 3.6Z" },
+            { f: "#f4f2ec", s: "#8c919c", w: 0.15, d: "M11.4 3.4L10.6 1.2L11.6 0L10.4 -2.4L11.2 -3.4L10.2 -5.8L11.8 -3.6L11 -2.4L12.2 0.2L11.6 1.2L12 3.6Z" }] }),
+    // one long green stem from the crown, bent once, its leaf held up at the top: one broad leaf, a pale midrib
+    // (b4-sprout/w3 for the bent stem and its single leaf; w1 for the leaf's surface)
+    "rwandan-french-press": () => ({ name: "Pikmeow", tags: ["common"], stripes: false,
+        top: [{ s: "#2e4a1c", w: 1.1, d: "M6.6 1.8Q6.2 -1.6 7.2 -3.4Q8.2 -5 7.8 -6.6" }, { s: "#6a9a3a", w: 0.7, d: "M6.6 1.8Q6.2 -1.6 7.2 -3.4Q8.2 -5 7.8 -6.6" },
+            { f: "#7cb848", s: "#2e4a1c", w: 0.25, d: "M7.8 -6.4Q7 -9 9 -10.4Q11.6 -11.8 14.2 -10.8Q13.4 -8 11.4 -6.8Q9.6 -5.8 7.8 -6.4Z" },
+            { f: "#5e9a34", d: "M7.8 -6.4Q11.2 -8.4 14.2 -10.8Q13.4 -8 11.4 -6.8Q9.6 -5.8 7.8 -6.4Z" }, { s: "#c8e898", w: 0.3, d: "M7.9 -6.5Q11 -8.4 13.6 -10.4" }] }),
+    // a stack of four cases on the back, straight and stiff, turning as one block: the largest in the middle, one signal
+    // orange, no writing; behind them one L of frame, an upright with a short shelf under the stack (b4-packframe/w4 for the bare
+    // frame; w1 for a load on a frame, from the side)
+    "rwandan-anaerobic": () => { const T = "M8 2M22 5"; // the frame and its stack laid stiff together, turning as one block
+        return { name: "Purr Stranding", tags: ["common"], stripes: false,
+        body: [{ s: "#3c4046", w: 0.8, d: "M19.8 5.4V-6.4M19.8 5.4H9.2" + T }, { s: "#b8bec6", w: 0.4, d: "M19.8 5.2V-6.2M19.6 5.4H9.4" + T },
+            { f: "#9a8a6a", s: "#4a4030", w: 0.25, d: "M10.6 2.4H18.2V5H10.6Z" + T }, { f: "#7a6c50", d: "M10.6 4.2H18.2V5H10.6Z" + T },
+            { f: "#6a7462", s: "#343a2e", w: 0.25, d: "M9.4 -1.4H19V2.4H9.4Z" + T }, { f: "#545c4c", d: "M9.4 1.4H19V2.4H9.4Z" + T },
+            { f: "#e8781e", s: "#6a3006", w: 0.25, d: "M11 -3.8H17.2V-1.4H11Z" + T }, { f: "#c45e10", d: "M11 -2.2H17.2V-1.4H11Z" + T },
+            { f: "#3c4048", s: "#1a1c20", w: 0.25, d: "M12.4 -5.6H16.4V-3.8H12.4Z" + T },
+            { s: "#e8e4d8", w: 0.25, d: "M10.8 2.8H18M9.6 -1H18.8M11.2 -3.4H17" + T }] }; },
+    // a grey coat over a pale belly; one huge leaf held up over the head like an umbrella, wider than the head, its veins
+    // fanning from the notch where the stem joins; the stem down to the shoulder (b4-bigleaf/w2 for outline, veins and notch; w4)
+    "ethiopian-anaerobic": () => ({ name: "My Neighbour Purroro", tags: ["common"], fur: "#8a8e94", shade: "#6c7076", stripes: false,
+        body: [coat({ f: "#e4dccb", under: false, d: "M-0.5 5.4Q5 6.6 10 6.2Q15 5.8 20.5 6.6V10.8H-0.5Z" }), coat({ s: "#6c7076", w: 0.25, under: false, d: "M-0.5 5.4Q5 6.6 10 6.2Q15 5.8 20.5 6.6" }), chest("#e4dccb")],
+        behind: [{ s: "#2e5a22", w: 0.9, d: "M12.4 12.6Q13.6 5 9.6 -2.6" }, { s: "#5e9a40", w: 0.55, d: "M12.4 12.6Q13.6 5 9.6 -2.6" }],
+        top: [{ f: "#4e9a3c", s: "#24501a", w: 0.3, d: "M-4.2 -2.4Q-2.6 -8.2 4.6 -9.2Q12.6 -9.6 16.2 -4Q16.8 -2.6 15.4 -2.8Q13 -3.6 10.6 -2.8L9.6 -4.4L8.4 -2.6Q5 -3.6 2 -2.6Q-1 -1.6 -4.2 -2.4Z" },
+            { f: "#3c7e2c", d: "M-4.2 -2.4Q-1 -1.6 2 -2.6Q5 -3.6 8.4 -2.6L9.6 -4.4L10.6 -2.8Q13 -3.6 15.4 -2.8Q16.8 -2.6 16.2 -4Q13.6 -5 9.6 -4.4Q4 -5.2 -4.2 -2.4Z" },
+            { s: "#9ad07a", w: 0.3, d: "M9.6 -4.6Q4 -7 -1.6 -6M9.6 -4.6Q7 -8 3.6 -8.6M9.6 -4.6Q10.2 -8 10.4 -9.2M9.6 -4.6Q13 -6.8 14.8 -5.6" }] }),
+    // two round golden buns high on the head, a long golden tail from each falling behind the ear along the neck and
+    // shoulder to a point, the far one in shade behind it; a plain navy sailor collar at the neck with one white stripe
+    // (b4-buns/w1 for where the two buns sit; w3 for a bun's volume; the long tails are our own)
+    "honduran-french-press": () => ({ name: "Sailor Mewn", tags: ["common"], stripes: false,
+        behind: [{ f: "#c89a28", s: "#8a6a18", w: 0.25, d: "M9.4 0.8Q15.2 1.6 16 5.6Q16.4 9.6 17.8 13.6Q15.8 12.6 15 9.6Q14.4 6.4 11.4 3.4Z" },
+            { f: "#f0c84a", s: "#8a6a18", w: 0.25, d: "M10.8 0.6Q13.8 1.8 14.4 5.6Q14.8 9.6 16.2 14Q14.2 12.8 13.4 9.8Q12.8 6.6 11.6 3.8Z" },
+            { s: "#fff0a8", w: 0.25, d: "M12 1.6Q13.4 3 13.6 5.6" }],
+        top: [{ f: "#1e3a6a", s: "#0e1a34", w: 0.2, d: "M1 10Q3.4 12.6 6.5 12.4Q9.6 12.6 12 10L12.4 11.8Q10.4 14.2 6.5 14Q2.6 14.2 0.6 11.8Z" }, { s: "#f4f2ec", w: 0.3, d: "M1.2 11.2Q3.6 13.2 6.5 13.1Q9.4 13.2 11.8 11.2" },
+            { f: "#f0c84a", s: "#8a6a18", w: 0.25, d: oval(2.6, 0.2, 2.1, 2) }, { f: "#c89a28", d: "M2.6 2.2Q4.6 2.2 4.7 0.2Q4.4 1.6 2.6 1.4Z" }, { s: "#fff0a8", w: 0.25, d: "M1.4 -0.8Q2.2 -1.4 3.2 -1.2" },
+            { f: "#f0c84a", s: "#8a6a18", w: 0.25, d: oval(10.4, 0.2, 2.1, 2) }, { f: "#c89a28", d: "M10.4 2.2Q12.4 2.2 12.5 0.2Q12.2 1.6 10.4 1.4Z" }, { s: "#fff0a8", w: 0.25, d: "M9.2 -0.8Q10 -1.4 11 -1.2" }] }),
+    // a green turtle shell on the back, domed and stiff, its large plates parted by dark seams, a pale rim where it meets
+    // the body; a warm ochre mask band across the eyes, two short knot ends behind the head (b5-shell/w4 for the dome and how it sits; w2 seams only)
+    "panama-light-roast": () => { const T = "M8 2M22 5"; // the shell laid stiff, turning as one block
+        return { name: "Teenage Mutant Ninja Kittens", tags: ["common"], stripes: false,
+        body: [{ f: "#4e7a32", s: "#22381a", w: 0.3, d: "M8.4 5.2Q8.4 -1.6 15 -2Q21.6 -1.6 21.6 5.2Z" + T }, { f: "#3e6428", d: "M15 -2Q21.6 -1.6 21.6 5.2H18.6Q19.2 -0.4 15 -2Z" + T },
+            { s: "#22381a", w: 0.35, d: "M11 4.6L11.8 1.2L15 -0.2L18.2 1.2L19 4.6M11.8 1.2L9.2 2.8M18.2 1.2L20.8 2.8M15 -0.2V-1.9M15 -0.2V4.6" + T },
+            { s: "#8ab060", w: 0.25, d: "M10 1.6Q11.4 -0.8 14.2 -1.4" + T }, { f: "#c8b070", s: "#6a5a30", w: 0.25, d: "M8.2 4.4H21.8V5.6H8.2Z" + T }] ,
+        behind: [{ f: "#e0a420", s: "#6a4a08", w: 0.2, d: "M11.8 6.2L14.6 5L14.2 6.4L11.8 7ZM11.8 6.6L14.4 7L15 8.4L11.8 7.4Z" }],
+        head: [{ f: "#e0a420", s: "#6a4a08", w: 0.2, d: "M0.6 5.6Q6.5 4.8 12.4 5.6V7.6Q6.5 6.8 0.6 7.6Z" }] }; },
+    // a standing stone carried upright on the back, heavy: nearly as wide as the back is long at its thickest, a third of
+    // the way up, a blunt uneven top, one side in shade, a crack and two patches of lichen (b5-menhir/w4 for the flat
+    // sides and the uneven top; w2 for its height; a thin pointed stone read as a blade)
+    "mexican-honey": () => { const T = "M8 2M22 5"; // the stone laid stiff
+        return { name: "Purrbelix", tags: ["common"], stripes: false,
+        body: [{ f: "#a2a29a", s: "#4a4a46", w: 0.3, d: "M10.4 5.2L9.4 0.6L9.6 -4.4L10.8 -8.6L12.4 -10.6L14.2 -10.2L15.4 -11L17 -9.4L18.4 -5L18.8 -0.4L17.8 5.2Z" + T },
+            { f: "#7c7c76", d: "M15.4 -11L17 -9.4L18.4 -5L18.8 -0.4L17.8 5.2H15.6L16.4 -0.6L16 -6Z" + T },
+            { s: "#c4c4bc", w: 0.35, d: "M10.6 3.6L10.2 0.4L10.4 -4.2L11.4 -8" + T }, { s: "#5e5e58", w: 0.3, d: "M13.2 -6.4L13.8 -3.6L13.2 -1.4" + T },
+            { f: "#b8b48a", o: 0.6, d: ell(12, 1.6, 0.9, 0.6) + ell(16.6, -3.2, 0.7, 0.5) + T }] }; },
+    // a blue knight's helmet over the whole head, one slit for the eyes, a steel ridge, two steel horns fixed to the bowl, curving
+    // up and forward; no shovel (b5-hornhelm/w2 for horns fixed to the bowl; w1 for the curve of the horns)
+    "java-espresso": () => ({ name: "Shovel Kitten", tags: ["common"], stripes: false,
+        top: [{ f: "#c8ccd2", s: "#4a4e56", w: 0.25, d: "M1.8 1.8Q-1.2 0.6 -1.6 -3.4Q0 -0.8 2.6 0.2ZM11.2 1.8Q14.2 0.6 14.6 -3.4Q13 -0.8 10.4 0.2Z" },
+            { f: "#3a6ac8", s: "#142a5a", w: 0.3, d: "M0.8 9.2C0.4 1.4 2.8 -1.8 6.5 -1.8C10.2 -1.8 12.6 1.4 12.2 9.2Q9.6 10 6.5 10Q3.4 10 0.8 9.2Z" },
+            { f: "#2a52a4", d: "M8.6 -1.6C11 -1 12.6 1.4 12.2 9.2Q11 9.6 9.8 9.8Q10.8 3 8.6 -1.6Z" }, { s: "#8ab0f0", w: 0.35, d: "M2 4Q2.2 0.4 5 -0.9" },
+            { f: "#10141e", d: "M2.4 5.4H10.6V6.6H2.4Z" }, { s: "#c8ccd2", w: 0.4, d: "M6.5 -1.6V5.2" }] }),
+    // a grey trilby, its crown pinched, a dark band, the brim turned down at the front; a small propeller standing well
+    // clear above the crown on a thin shaft, its two blades twisted (b5-trilby/w1 and w2; b5-propeller/w1 for twist and hub)
+    "sumatran-washed": () => ({ name: "Inspector Gadcat", tags: ["common"], stripes: false,
+        top: [{ s: "#3a3e44", w: 0.35, d: "M6.5 -0.6V-5" },
+            { f: "#c8ccd2", s: "#4a4e56", w: 0.2, d: "M6.5 -5.2Q4 -6.6 1.2 -5.8Q3.4 -4.6 6.5 -5.2ZM6.5 -5.2Q9 -3.8 11.8 -4.6Q9.6 -5.8 6.5 -5.2Z" },
+            { f: "#9aa0a8", d: "M6.5 -5.2Q3.6 -5 1.2 -5.8Q3.4 -4.6 6.5 -5.2ZM6.5 -5.2Q9.4 -5.4 11.8 -4.6Q9.6 -5.8 6.5 -5.2Z" }, { f: "#c0392b", s: "#5a1410", w: 0.15, d: oval(6.5, -5.2, 0.6, 0.45) },
+            { f: "#7e8288", s: "#2e3036", w: 0.25, d: "M2.6 3.8Q2.2 0.2 3.6 -0.8Q5 -0.2 6.5 -0.6Q8 -0.2 9.4 -0.8Q10.8 0.2 10.4 3.8Z" }, { f: "#686c72", d: "M7.6 -0.4Q8.6 -0.4 9.4 -0.8Q10.8 0.2 10.4 3.8H8.6Q9.2 1 7.6 -0.4Z" },
+            { f: "#2a2c30", d: "M2.5 2.4Q6.5 3 10.5 2.4V3.6Q6.5 4.2 2.5 3.6Z" },
+            { f: "#7e8288", s: "#2e3036", w: 0.25, d: "M-1.2 4.4Q0.8 3.2 2.6 3.6Q6.5 4.2 10.4 3.6Q12.2 3.2 14.2 4.4Q13 6.2 6.5 6.2Q0 6.2 -1.2 4.4Z" },
+            { s: "#a8acb2", w: 0.25, d: "M-0.8 4.4Q0.8 3.5 2.6 3.8M3 2Q2.8 0.4 3.6 -0.4" }] }),
+    // a yellow hard hat, two ridges over the crown, a brim all round, a shine on its near side (b5-hardhat/w3 for the
+    // side, ridges and brim, yellow as in w4)
+    "honduran-espresso": () => ({ name: "Bob the Mewlder", tags: ["common"], stripes: false,
+        top: [{ f: "#f2c21a", s: "#7a5a06", w: 0.3, d: "M1.4 4.4C1.2 0 3.4 -2.2 6.5 -2.2C9.6 -2.2 11.8 0 11.6 4.4Z" }, { f: "#d8a408", d: "M8.6 -2C10.8 -1.4 11.8 0.4 11.6 4.4H9.8Q10.2 0.4 8.6 -2Z" },
+            { s: "#a87e08", w: 0.45, d: "M5.6 -2Q5.3 1 5.5 4.2M7.4 -2Q7.7 1 7.5 4.2" }, { s: "#fff0a0", w: 0.35, d: "M2.6 2.6Q2.8 0 4.6 -1.2" },
+            { f: "#f2c21a", s: "#7a5a06", w: 0.3, d: "M-0.8 4.8Q0 3.8 1.4 4Q6.5 4.6 11.6 4Q13 3.8 13.8 4.8Q12 6.2 6.5 6.2Q1 6.2 -0.8 4.8Z" }, { f: "#c8960a", d: "M-0.8 4.8Q1 5.6 6.5 5.6Q12 5.6 13.8 4.8Q12 6.2 6.5 6.2Q1 6.2 -0.8 4.8Z" }] }),
+    // a tall battered brown pointed hat on a wide brim, its tip bent over to one side, creased and worn, one patch; no
+    // face in its folds (b5-witchhat/w1 for the cone, brim and cloth folds; the bent tip and the wear are our own)
+    "kona-light-roast": () => ({ name: "Harry Pawter", tags: ["common"], stripes: false,
+        top: [{ f: "#6a4a2e", s: "#2a1a0e", w: 0.3, d: "M2.8 4.2Q3.6 0 5.2 -3.6Q6 -6 7.6 -7.2Q10 -7.6 11.6 -5.2L10.8 -4.6Q9.8 -6 8.6 -5.4Q8.4 -2 10.2 4.2Z" },
+            { f: "#523820", d: "M8.6 -5.4Q8.4 -2 10.2 4.2H8.4Q7.4 -1 8.6 -5.4ZM10.8 -4.6Q9.8 -6 8.6 -5.4L9 -6.4Q10.4 -6.6 11.6 -5.2Z" },
+            { s: "#3a2614", w: 0.3, d: "M4 1.4L6.2 0.6M4.8 -1.4L6.8 -2.4M7.6 -3.6L8.4 -4.4M8.6 1.2L9.6 2.2" },
+            { f: "#8a6a44", s: "#3a2614", w: 0.15, d: "M5.6 2H7.2V3.4H5.6Z" },
+            { f: "#6a4a2e", s: "#2a1a0e", w: 0.3, d: "M-2.6 5Q-0.2 3.6 2.8 3.8Q6.5 4.4 10.2 3.8Q13.2 3.6 15.6 5Q13.6 6.6 6.5 6.6Q-0.6 6.6 -2.6 5Z" },
+            { f: "#523820", d: "M-2.6 5Q-0.6 6.6 6.5 6.6Q13.6 6.6 15.6 5Q13.4 5.8 6.5 5.8Q-0.4 5.8 -2.6 5Z" }, { s: "#8a6a44", w: 0.25, d: "M-1.8 4.8Q0.2 3.9 2.8 4.1" }] }),
+    // a stack of three pale pink pastry boxes on the back, all the same width, laid stiff, each lid a little wider than its
+    // box; one blue ribbon round the whole stack, tied in a bow on top; a small plain plum pillbox cap with a gold edge, no
+    // lettering (b5-giftbox/w1 for the ribbon crossing and the bow; b5-box/w3 for a plain box and its lid edge; b5-pillbox/w1, w4 for the cap)
+    "panama-cold-brew": () => { const T = "M8 2M22 5"; // the stack laid stiff, turning as one block
+        return { name: "The Grand Budapest Hotpaw", tags: ["common"], stripes: false,
+        body: [{ f: "#f2cdd6", s: "#7a4a5a", w: 0.25, d: "M10.8 5.2V2.6H18.4V5.2Z" + T }, { f: "#f8dde4", s: "#7a4a5a", w: 0.25, d: "M10.4 2.6V1.8H18.8V2.6Z" + T },
+            { f: "#f2cdd6", s: "#7a4a5a", w: 0.25, d: "M10.8 1.8V-0.8H18.4V1.8Z" + T }, { f: "#f8dde4", s: "#7a4a5a", w: 0.25, d: "M10.4 -0.8V-1.6H18.8V-0.8Z" + T },
+            { f: "#f2cdd6", s: "#7a4a5a", w: 0.25, d: "M10.8 -1.6V-4.2H18.4V-1.6Z" + T }, { f: "#f8dde4", s: "#7a4a5a", w: 0.25, d: "M10.4 -4.2V-5H18.8V-4.2Z" + T },
+            { f: "#d8aab6", d: "M16.6 5.2V-5H18.4V5.2Z" + T },
+            { f: "#5a8ac8", s: "#24406a", w: 0.2, d: "M14.2 5.2V-5H15.2V5.2Z" + T },
+            { f: "#5a8ac8", s: "#24406a", w: 0.2, d: "M14.7 -5Q12.8 -7 12.2 -5.6Q12.6 -4.8 14.7 -5ZM14.7 -5Q16.6 -7 17.2 -5.6Q16.8 -4.8 14.7 -5Z" + T }] ,
+        top: [{ f: "#5a2a5a", s: "#24102a", w: 0.25, d: "M3.4 1.4L3.6 -1.2Q6.5 -2 9.4 -1.2L9.6 1.4Q6.5 2.2 3.4 1.4Z" }, { f: "#7a4a7a", d: ell(6.5, -1.2, 2.9, 0.7) },
+            { s: "#d8a838", w: 0.35, d: "M3.5 0.9Q6.5 1.7 9.5 0.9" }] }; }
 };
 for (const id in recast) {
     const r = recast[id]();
