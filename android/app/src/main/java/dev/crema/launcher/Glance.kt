@@ -233,6 +233,15 @@ private fun charging(ctx: Context): String? = ctx.getSystemService(BatteryManage
     say("Charging", "Lädt") + " ${getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)}%" + if (left > 0) say(" · full in ", " · voll in ") + mins(left / 1000) else ""
 }
 
+// connected Bluetooth devices with their battery, as the laptop bar's to-go cups (crema/services/Bt.qml), read on the phone
+// only. BluetoothDevice.getBatteryLevel is hidden API: called by reflection; missing, refused or no level (-1, or off) gives null
+internal fun btLevel(d: Any): Int? = runCatching { d.javaClass.getMethod("getBatteryLevel").invoke(d) as Int }.getOrNull()?.takeIf { it in 0..100 }
+internal fun btLine(levels: List<Pair<String, Int?>>): String? = levels.mapNotNull { (n, l) -> l?.let { "$n $it%" } }.ifEmpty { null }?.joinToString(" · ")
+@android.annotation.SuppressLint("MissingPermission") // checked first
+private fun bluetooth(ctx: Context): String? = if (!granted(ctx, Manifest.permission.BLUETOOTH_CONNECT)) null else runCatching {
+    btLine(ctx.getSystemService(android.bluetooth.BluetoothManager::class.java).adapter?.bondedDevices.orEmpty().map { (it.alias ?: it.name ?: "") to btLevel(it) })
+}.getOrNull()
+
 private fun Context.open(i: Intent) { runCatching { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } // no app for it: nothing happens
 
 // the clock app itself: Android's "show alarms" page would need a permission of its own
@@ -274,7 +283,7 @@ private fun Modifier.tap(tag: String, onTap: () -> Unit): Modifier {
 object GlanceLines {
     private val turned = mutableIntStateOf(0) // home reads the switch behind the open settings
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
-    fun on(ctx: Context, id: String): Boolean { turned.intValue; return prefs(ctx).getBoolean("glance-$id", true) }
+    fun on(ctx: Context, id: String): Boolean { turned.intValue; return prefs(ctx).getBoolean("glance-$id", id != "bluetooth") } // Bluetooth battery: off until turned on, it asks for access
     fun switch(ctx: Context, id: String, on: Boolean) { prefs(ctx).edit().putBoolean("glance-$id", on).apply(); turned.intValue++ }
 }
 
@@ -284,6 +293,7 @@ fun Glance(look: Look, p: Palette, radius: Dp) {
     var now by remember { mutableStateOf(Date()) }
     var sky by remember { mutableStateOf<Weather?>(null) }
     var charge by remember { mutableStateOf<String?>(null) }
+    var bt by remember { mutableStateOf<String?>(null) }
     var event by remember { mutableStateOf<Pair<String, Intent>?>(null) }
     var alarm by remember { mutableStateOf<AlarmManager.AlarmClockInfo?>(null) }
     var warn by remember { mutableStateOf<String?>(null) }
@@ -292,18 +302,20 @@ fun Glance(look: Look, p: Palette, radius: Dp) {
     val warnOn = GlanceLines.on(ctx, "warning"); val airOn = GlanceLines.on(ctx, "air"); val birthdayOn = GlanceLines.on(ctx, "birthday")
     var asked by remember { mutableIntStateOf(0) }
     val skyOn = GlanceLines.on(ctx, "weather"); val alarmOn = GlanceLines.on(ctx, "alarm")
+    val btOn = GlanceLines.on(ctx, "bluetooth")
     val chargeOn = GlanceLines.on(ctx, "charge"); val eventOn = GlanceLines.on(ctx, "event")
     val prefs = remember { ctx.getSharedPreferences("crema", Context.MODE_PRIVATE) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { prefs.edit().putBoolean("glanceAsked", true).apply(); asked++ }
     val owner = LocalLifecycleOwner.current
     // the clock, the alarm, the battery and the calendar go by the minute, the weather every 30, and only while home is on screen
-    LaunchedEffect(owner, asked, skyOn, eventOn, warnOn, airOn, birthdayOn) {
+    LaunchedEffect(owner, asked, skyOn, eventOn, warnOn, airOn, birthdayOn, btOn) {
         owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             var minutes = 0
             while (true) {
                 now = Date()
                 alarm = nextAlarm(ctx)
                 charge = charging(ctx)
+                bt = if (btOn) bluetooth(ctx) else null
                 if (eventOn) launch { event = nextEvent(ctx)?.let { (text, open) -> text + countdown(open) to open } }
                 if (skyOn && minutes % 30 == 0) launch { sky = weather(ctx) } // its own: the clock never waits on the network
                 if (warnOn && minutes % 30 == 0) launch { warn = warning(ctx) }
@@ -338,6 +350,8 @@ fun Glance(look: Look, p: Palette, radius: Dp) {
             // the clock app's own page for it; the sender has to allow the start since Android 14
             runCatching { a.showIntent?.send(ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle()) } }) }
         charge?.takeIf { chargeOn }?.let { Text(caps(it), color = p.inkSoft, style = glanceLine, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-charge") { ctx.open(Intent(Intent.ACTION_POWER_USAGE_SUMMARY)) }) }
+        bt?.takeIf { btOn }?.let { Text(caps(it), color = p.inkSoft, style = glanceLine, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.tap("glance-bluetooth") { ctx.open(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)) }) }
         Dots.timer.value?.takeIf { GlanceLines.on(ctx, "timer") }?.let { Text(caps("${say("Timer until", "Timer bis")} ${hhmm(it)}"), color = p.inkSoft, style = glanceLine, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-timer") { openClock(ctx) }) }
         torch()?.takeIf { GlanceLines.on(ctx, "torch") }?.let { id -> Text(caps(say("Flashlight on · tap to turn off", "Taschenlampe an · zum Ausschalten tippen")), color = p.inkSoft, style = glanceLine, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-torch") {
             runCatching { ctx.getSystemService(CameraManager::class.java).setTorchMode(id, false) } }) } // refused while a camera app holds it

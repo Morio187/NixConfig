@@ -663,10 +663,16 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             Triple("charge", "Charging", "The level and when it is full, while it charges"), Triple("event", "Next event", "From the phone's calendar"),
             Triple("timer", "Running timer", "From the clock app, needs notification access"), Triple("torch", "Flashlight left on", "A tap on the line turns it off"),
             Triple("warning", "Weather warnings", "Germany only, as on the laptop"), Triple("air", "Bad air", "Only while the air here is poor"),
-            Triple("playing", "Now playing", "Needs notification access"), Triple("birthday", "Birthdays", "Today's and tomorrow's, once the app search may read contacts")).forEachIndexed { i, (id, label, sub) ->
+            Triple("playing", "Now playing", "Needs notification access"), Triple("birthday", "Birthdays", "Today's and tomorrow's, once the app search may read contacts"),
+            Triple("bluetooth", "Bluetooth battery", "Turned on, it asks for Bluetooth access, only to read your connected devices' battery here")).forEachIndexed { i, (id, label, sub) ->
             item {
                 val on = GlanceLines.on(ctx, id)
-                row(label, sub, i = i, n = 10, checked = on, switchTag = "glance-on-$id", onCheck = { Haptics.toggle(feel, it); GlanceLines.switch(ctx, id, it) })
+                // Bluetooth battery asks for its access as it is turned on; refused, the line stays empty and this says so
+                var btTurn by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+                val btAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { btTurn++ }
+                val refused = btTurn.let { id == "bluetooth" && on && ctx.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) != android.content.pm.PackageManager.PERMISSION_GRANTED }
+                row(label, if (refused) "Bluetooth access was refused, so no levels show" else sub, i = i, n = 11, checked = on, switchTag = "glance-on-$id", onCheck = { Haptics.toggle(feel, it); GlanceLines.switch(ctx, id, it)
+                    if (id == "bluetooth" && it) btAsk.launch(android.Manifest.permission.BLUETOOTH_CONNECT) })
             }
         }
         item { Column(Modifier.padding(top = 8.dp)) { row("Weather on the glass", "Raindrops, frost and fog over the glance", i = 0, n = 1, checked = weatherGlass(ctx), switchTag = "weather-glass-on", onCheck = { Haptics.toggle(feel, it); weatherGlass(ctx, it) }) } }

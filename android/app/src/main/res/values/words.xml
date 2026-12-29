@@ -892,4 +892,7 @@
     <string name="w_slot_n_paw">Paw</string>
     <string name="w_drawer_put_folder">Put in a folder</string>
     <string name="w_drawer_delete_folder">Delete folder</string>
+    <string name="w_glance_bt">Bluetooth battery</string>
+    <string name="w_glance_bt_sub">Turned on, it asks for Bluetooth access, only to read your connected devices\' battery here</string>
+    <string name="w_glance_bt_refused">Bluetooth access was refused, so no levels show</string>
 </resources>
