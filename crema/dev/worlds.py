@@ -6,6 +6,7 @@
 Everything is drawn here as data, no outside art. Glyph sets are pixel bitmaps: '#' is a lit cell.
 """
 import os
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -309,6 +310,18 @@ TEXTURES = {
                                 '<path d="M21 47h1v1h-1zM19 60h1v1h-1zM53 5h1v1h-1zM9 34h1v1H9zM43 26h1v1h-1zM61 58h1v1h-1zM36 15h1v1h-1zM2 2h1v1H2z" fill="#f2e0b0" fill-opacity=".08"/>'),
     },
 }
+
+# ---- the café looks' surfaces (Themes.js cafeLooks): a world's pattern, only ever lighter than a latte panel and darker
+# than an espresso one, so it moves away from the ink and never costs text contrast ----
+CAFE = {"fern": (.6, .3), "damask": (.45, .25), "polka": (.45, .25), "drapes": (.5, .25), "checker": (.25, .15),
+        "pinstripe": (.7, .35), "brushed": (.5, .3)}
+for tid, (light, dark) in CAFE.items():
+    def tone(text, colour, alpha):
+        text = re.sub(r'(fill|stroke)="#[0-9a-fA-F]{6}"', rf'\1="{colour}"', text)
+        text = re.sub(r'(fill|stroke)-opacity="[.\d]+"', rf'\1-opacity="{alpha}"', text)
+        return re.sub(r'<(path|rect|circle)(?![^>]*-opacity)([^>]*?)(/?)>', rf'<\1\2 fill-opacity="{alpha}"\3>', text)
+    base = TEXTURES[tid]["latte"]
+    TEXTURES[tid + "-cafe"] = {"latte": tone(base, "#ffffff", light), "espresso": tone(base, "#000000", dark)}
 
 
 def main():

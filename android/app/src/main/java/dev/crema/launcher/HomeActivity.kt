@@ -1016,7 +1016,7 @@ fun Home(apps: LauncherApps) {
             }
             // the dock: the phone's everyday five, on the look's glass
             Row(
-                Modifier.fillMaxWidth().testTag("dock").keyPart(keyParts, 1).semantics { this[GlassDark] = panelDark[2] }.panel(2) { drawer.progress == 0f }.background(pal(2).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(2).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(10.dp),
+                Modifier.fillMaxWidth().testTag("dock").keyPart(keyParts, 1).semantics { this[GlassDark] = panelDark[2] }.panel(2) { drawer.progress == 0f }.background(pal(2).glass, RoundedCornerShape(radius)).lookSurface(look, pal(2), RoundedCornerShape(radius)).border((look.world.border).dp, pal(2).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius)).padding(10.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 // five places, always: an empty one is still somewhere to drop, and shows itself while an app is carried

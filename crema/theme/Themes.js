@@ -151,6 +151,24 @@ for (const [id, name, price, about, aboutDe, h, c, ph, x] of brewed)
 const house = { round: 1, border: 1, bevel: false, solid: false, display: "Besley", ui: "Literata", caps: false, track: 0,
     sizes: null, texture: "", glyphs: "", tint: "", cursor: "", steps: 0, signature: "", pieces: [],
     edge: "zig", shadow: "soft", press: "dip", enter: "", frame: "", trim: "", slant: false, weight: 0, pip: "", props: null, words: null };
+// ---- the café looks: not worlds (no props, words or sounds: the bar keeps its coffee), the house's glass in their own
+// colours, each with its own outline, a faint surface and a display face; worldOf lays them over the house as a world ----
+const cafeLooks = {
+    // a tea leaf: round soft corners, a faint fern, a soft-shouldered serif, icons inked with a broad nib
+    matcha: { round: 1.6, display: "Fraunces 144pt Soft", texture: "fern-cafe", glyphs: "leaf" },
+    // porcelain: hard corners with a second line inside every popup, faint damask, small capitals, nib-inked icons
+    earlgrey: { round: 0.3, trim: "double", display: "Cormorant SC", caps: true, track: 1, texture: "damask-cafe", glyphs: "lace" },
+    // a milkshake: round corners and a thick edge, faint polka dots, a fat friendly face
+    strawberry: { round: 1.6, border: 2, display: "Sniglet", texture: "polka-cafe", glyphs: "puff" },
+    // a boudoir at dusk: faint drapes, an italic old-style face, tickets cut straight
+    lavender: { display: "Cormorant Infant", slant: true, weight: 600, texture: "drapes-cafe", edge: "straight", glyphs: "sprinkle" },
+    // chrome and tile: square corners, a faint checker floor, a sign-painter's script, tickets cut straight
+    diner: { round: 0, display: "Shrikhand", texture: "checker-cafe", edge: "straight", frame: "sign", glyphs: "neon" },
+    // art deco: square corners with a lit bevel, a fine pinstripe, Roman capitals spaced wide
+    gold: { round: 0, bevel: true, display: "Cinzel", caps: true, track: 2, weight: 700, texture: "pinstripe-cafe", glyphs: "facet" },
+    // a medal plate: hard corners, a thick bevelled edge, brushed metal, a high-contrast Didone
+    renowned: { round: 0.3, border: 2, bevel: true, display: "Bodoni Moda", weight: 700, texture: "brushed-cafe", frame: "shield", glyphs: "stud" }
+};
 const worlds = {
     // the well: square blocks with a lit edge, a playfield grid, motion that drops a row at a time
     fallingblocks: { round: 0, border: 3, bevel: true, solid: true, display: "Departure Mono", ui: "Departure Mono", caps: true, track: 1,
@@ -418,7 +436,7 @@ const worlds = {
         pieces: ["#ff5a6a", "#ffb84a", "#5ac8ff", "#a86ae8", "#7ad06a", "#ffe04a", "#ff8ad0"] },
     // a kitchen in the city at night: white tiles, a copper-warm italic, piped icons in copper pans, a chef's hat
     // per table; panels slide in and a ticket is tossed from the pan
-    littlechef: { round: 0.8, border: 1, solid: true, display: "Cormorant Infant", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, slant: true, weight: 700,
+    littlechef: { round: 0.3, border: 1, solid: true, display: "Cormorant Infant", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, slant: true, weight: 700,
         texture: "kitchen", glyphs: "piping", cursor: "whisk", signature: "toss", edge: "straight", enter: "slide", frame: "pan",
         pip: "toque",
         pieces: ["#c8743a", "#f2d47a", "#2a2a5a", "#e8e0d0", "#6a8a3a", "#a8261e"] },
@@ -584,7 +602,7 @@ function wordsOf(id) {
     return words[id] ? Object.assign({}, worldPlain, away[id] ? { away: away[id] } : {}, words[id]) : null;
 }
 function worldOf(id) {
-    return Object.assign({}, house, worlds[id] ?? {}, props[id] ? { props: props[id] } : {}, { words: wordsOf(id), sound: soundOf(id) });
+    return Object.assign({}, house, cafeLooks[id] ?? worlds[id] ?? {}, props[id] ? { props: props[id] } : {}, { words: wordsOf(id), sound: soundOf(id) });
 }
 // A staircase easing for BezierSpline: n flat steps, each rising almost at once.
 function steps(n) {

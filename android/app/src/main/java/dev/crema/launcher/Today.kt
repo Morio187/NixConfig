@@ -122,7 +122,7 @@ fun TodaySheet(look: Look, p: Palette, radius: Dp, all: List<LauncherActivityInf
     val recent = suggestedApps(all, 5)
     val shape = RoundedCornerShape(radius)
     @Composable fun card(title: String, tag: String, onClick: (() -> Unit)? = null, body: @Composable () -> Unit) =
-        Column(Modifier.fillMaxWidth().testTag(tag).background(p.raised, shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.3f), shape)
+        Column(Modifier.fillMaxWidth().testTag(tag).background(p.raised, shape).lookSurface(look, p, shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.3f), shape)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier).padding(16.dp)) {
             Text(Words.of(title), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(bottom = 6.dp))
             body()

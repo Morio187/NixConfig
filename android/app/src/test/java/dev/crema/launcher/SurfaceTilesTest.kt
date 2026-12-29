@@ -1,0 +1,48 @@
+package dev.crema.launcher
+
+import androidx.compose.ui.graphics.Color
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+// the looks' surfaces as looks.json carries them (tools/export.js from crema/theme/textures) and Surface.kt draws them
+class SurfaceTilesTest {
+    private val looks = JSONObject(File("src/main/assets/looks.json").readText()).getJSONArray("looks").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
+    private fun world(id: String) = looks.first { it.getString("id") == id }.getJSONObject("world")
+    private val cafe = listOf("matcha", "earlgrey", "strawberry", "lavender", "diner", "gold", "renowned")
+
+    @Test fun everyTextureHasBothTilesWithPaths() {
+        val textured = looks.filter { !it.getJSONObject("world").isNull("texture") }
+        assertTrue("textures exported (rerun tools/export.js): ${textured.size}", textured.size > 40)
+        for (l in textured) for (m in listOf("latte", "espresso")) {
+            val t = Tile.of(l.getJSONObject("world").getJSONObject("texture").getJSONObject(m))!!
+            assertTrue("${l.getString("id")} $m: a tile has a size", t.w > 0f && t.h > 0f)
+            assertTrue("${l.getString("id")} $m: a tile has paths", t.layers.isNotEmpty() && t.layers.all { it.d.startsWith("M") && it.color.alpha > 0f })
+        }
+        assertTrue("the house has no texture", world("").isNull("texture"))
+    }
+
+    // a café look's texture only lightens a latte panel and only darkens an espresso one: it never costs the ink contrast
+    @Test fun cafeTexturesMoveAwayFromTheInk() {
+        for (id in cafe) {
+            val tex = world(id).optJSONObject("texture")
+            assertTrue("$id has a texture", tex != null)
+            for ((m, c) in listOf("latte" to Color.White, "espresso" to Color.Black))
+                for (l in Tile.of(tex!!.getJSONObject(m))!!.layers)
+                    assertEquals("$id $m paints only in ${c}", c, l.color.copy(alpha = 1f))
+        }
+    }
+
+    @Test fun theCafeLooksOutlines() {
+        assertEquals("double", world("earlgrey").optString("trim"))
+        assertTrue("gold and renowned are bevelled", world("gold").optBoolean("bevel") && world("renowned").optBoolean("bevel"))
+        assertEquals("gold is square", 0.0, world("gold").getDouble("round"), 0.0)
+        assertTrue("renowned is hard, not square", world("renowned").getDouble("round") in 0.1..0.5)
+        assertEquals("renowned's thick edge", 2.0, world("renowned").getDouble("border"), 0.0)
+        // no two of the seven and the house share corners, edge, texture and face
+        val keys = (cafe + "").map { id -> world(id).let { listOf(it.getDouble("round"), it.getDouble("border"), it.optBoolean("bevel"), it.optString("trim"), it.optJSONObject("texture")?.toString(), it.getString("display")) } }
+        assertEquals(keys.size, keys.toSet().size)
+    }
+}

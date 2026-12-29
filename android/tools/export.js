@@ -22,8 +22,24 @@ const blend = /\{ name: "House roast", latte: "(#\w+)", espresso: "(#\w+)" \}/.e
 house.latte.accent = blend[1];
 house.espresso.accent = blend[2];
 
+// a look's surface tile (crema/theme/textures/<texture>-latte|espresso.svg, Texture.qml) as Surface.kt draws it: its size
+// and one layer per shape, rect and circle as path data, the colour #aarrggbb with its opacity, stroke its width (0: filled)
+const tile = (id, mode) => {
+    const svg = fs.readFileSync(path.join(crema, `theme/textures/${id}-${mode}.svg`), "utf8");
+    const attr = (s, k) => new RegExp(`\\s${k}="([^"]*)"`).exec(s)?.[1];
+    const layers = [...svg.matchAll(/<(path|rect|circle)\b([^>]*)\/?>/g)].map(([, kind, s]) => {
+        const n = k => +(attr(s, k) ?? 0);
+        const d = kind === "path" ? attr(s, "d") : kind === "rect" ? `M${n("x")} ${n("y")}h${attr(s, "width")}v${attr(s, "height")}h-${attr(s, "width")}Z`
+            : `M${n("cx") - n("r")} ${n("cy")}a${n("r")} ${n("r")} 0 1 0 ${2 * n("r")} 0a${n("r")} ${n("r")} 0 1 0 ${-2 * n("r")} 0Z`;
+        const stroke = attr(s, "stroke"), paint = stroke ?? attr(s, "fill") ?? "#000000";
+        const alpha = +(attr(s, stroke ? "stroke-opacity" : "fill-opacity") ?? 1);
+        return { d, color: "#" + Math.round(alpha * 255).toString(16).padStart(2, "0") + paint.slice(1), stroke: stroke ? +(attr(s, "stroke-width") ?? 1) : 0, evenOdd: attr(s, "fill-rule") === "evenodd" };
+    });
+    return { w: +attr(svg, "width"), h: +attr(svg, "height"), layers };
+};
 const tokens = w => ({ round: w.round, border: w.border, bevel: !!w.bevel, display: w.display, ui: w.ui, caps: !!w.caps,
-    track: w.track ?? 0, signature: w.signature ?? "", props: w.props ?? null, words: w.words ?? null, sound: w.sound ?? "" });
+    track: w.track ?? 0, signature: w.signature ?? "", props: w.props ?? null, words: w.words ?? null, sound: w.sound ?? "",
+    trim: w.trim ?? "", texture: w.texture ? { latte: tile(w.texture, "latte"), espresso: tile(w.texture, "espresso") } : null });
 // a look without a colour of its own takes the house's, as Theme.qml's pick does
 const looks = [{ id: "", name: "House roast", latte: house.latte, espresso: house.espresso, world: tokens(T.worldOf("")) }]
     .concat(T.list.map(t => ({ id: t.id, name: t.name, about: t.about ?? "", aboutDe: t.aboutDe ?? "", price: t.price ?? 0, latte: { ...house.latte, ...t.latte }, espresso: { ...house.espresso, ...t.espresso }, world: tokens(T.worldOf(t.id)) })));
