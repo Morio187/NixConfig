@@ -107,6 +107,7 @@ Tap {
 
             Txt {
                 Layout.fillWidth: true
+                Layout.preferredWidth: 0 // its own width never feeds back into the column it is sized from
                 id: titleText
                 text: root.title
                 // never under the state beside it (small) while it fits there; below that only when it truly doesn't, to the floor in house x-height (Theme.size.k)
