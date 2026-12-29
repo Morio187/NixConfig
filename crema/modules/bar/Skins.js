@@ -3162,6 +3162,69 @@ const recast = {
         top: [{ f: "#1e3a6a", s: "#0e1a34", w: 0.2, d: "M1 10Q3.4 12.6 6.5 12.4Q9.6 12.6 12 10L12.4 11.8Q10.4 14.2 6.5 14Q2.6 14.2 0.6 11.8Z" }, { s: "#f4f2ec", w: 0.3, d: "M1.2 11.2Q3.6 13.2 6.5 13.1Q9.4 13.2 11.8 11.2" },
             { f: "#f0c84a", s: "#8a6a18", w: 0.25, d: oval(2.6, 0.2, 2.1, 2) }, { f: "#c89a28", d: "M2.6 2.2Q4.6 2.2 4.7 0.2Q4.4 1.6 2.6 1.4Z" }, { s: "#fff0a8", w: 0.25, d: "M1.4 -0.8Q2.2 -1.4 3.2 -1.2" },
             { f: "#f0c84a", s: "#8a6a18", w: 0.25, d: oval(10.4, 0.2, 2.1, 2) }, { f: "#c89a28", d: "M10.4 2.2Q12.4 2.2 12.5 0.2Q12.2 1.6 10.4 1.4Z" }, { s: "#fff0a8", w: 0.25, d: "M9.2 -0.8Q10 -1.4 11 -1.2" }] }),
+    // a green turtle shell on the back, domed and stiff, its large plates parted by dark seams, a pale rim where it meets
+    // the body; a charcoal mask band across the eyes, its two ends tied behind (b5-shell/w4 for the dome and how it sits; w2 seams only)
+    "panama-light-roast": () => { const T = "M8 2M22 5"; // the shell laid stiff, turning as one block
+        return { name: "Teenage Mutant Ninja Kittens", tags: ["common"], stripes: false,
+        body: [{ f: "#4e7a32", s: "#22381a", w: 0.3, d: "M8.4 5.2Q8.4 -1.6 15 -2Q21.6 -1.6 21.6 5.2Z" + T }, { f: "#3e6428", d: "M15 -2Q21.6 -1.6 21.6 5.2H18.6Q19.2 -0.4 15 -2Z" + T },
+            { s: "#22381a", w: 0.35, d: "M11 4.6L11.8 1.2L15 -0.2L18.2 1.2L19 4.6M11.8 1.2L9.2 2.8M18.2 1.2L20.8 2.8M15 -0.2V-1.9M15 -0.2V4.6" + T },
+            { s: "#8ab060", w: 0.25, d: "M10 1.6Q11.4 -0.8 14.2 -1.4" + T }, { f: "#c8b070", s: "#6a5a30", w: 0.25, d: "M8.2 4.4H21.8V5.6H8.2Z" + T }] ,
+        behind: [{ f: "#34363c", s: "#141518", w: 0.2, d: "M11.8 6L14.8 5L14.4 6.4L15.4 7.6L11.8 7.2Z" }],
+        head: [{ f: "#34363c", s: "#141518", w: 0.2, d: "M0.6 5.6Q6.5 4.8 12.4 5.6V7.6Q6.5 6.8 0.6 7.6Z" }] }; },
+    // a tall grey standing stone carried upright on the back, taller than the cat, flat sided and pointed, one side in
+    // shade (b5-menhir/w4 for the flat sides and point; w2 for tall and narrow)
+    "mexican-honey": () => { const T = "M8 2M22 5"; // the stone laid stiff
+        return { name: "Purrbelix", tags: ["common"], stripes: false,
+        body: [{ f: "#a2a29a", s: "#4a4a46", w: 0.3, d: "M10.8 5.2L11.2 -2.4L10.6 -7.6L11.8 -12L12.6 -14.6L14 -13.2L15.6 -9.8L16.4 -5L17 -1.6L17.4 5.2Z" + T },
+            { f: "#7c7c76", d: "M14 -13.2L15.6 -9.8L16.4 -5L17 -1.6L17.4 5.2H14.8L15 -2L14.6 -7.4Z" + T },
+            { s: "#c4c4bc", w: 0.3, d: "M11.8 3.6L12.2 -2.6L11.7 -7.4L12.6 -11.6" + T }, { s: "#5e5e58", w: 0.25, d: "M12.4 -4.4L13.6 -3.6M12.6 0.4L13.8 1.2M13 -9.4L13.8 -8.6" + T },
+            { f: "#b8b48a", o: 0.6, d: ell(13, -1.2, 0.7, 0.5) + ell(15.8, 2.4, 0.6, 0.45) + T }] }; },
+    // a steel-grey armoured helmet over the whole head, open below; a wide gold visor across the eyes, the brightest thing on
+    // the cat (b5-visor/w2 for the visor opening and chin; w4 for the shape from several sides; no marks)
+    "guatemalan-medium-roast": () => ({ name: "Mewster Chief", tags: ["common"], stripes: false,
+        top: [{ f: "#6e747c", s: "#2a2e34", w: 0.3, d: "M0.6 8.8C0.2 1.4 2.6 -2 6.5 -2C10.4 -2 12.8 1.4 12.4 8.8L10.8 8.4L10.6 4.4H2.4L2.2 8.4Z" },
+            { f: "#585e66", d: "M8.6 -1.8C11 -1.2 12.8 1.4 12.4 8.8L10.8 8.4L10.6 4.4H9.6Q10.4 0.6 8.6 -1.8Z" }, { s: "#a4aab2", w: 0.3, d: "M2 3.4Q2.2 0 5 -1.2" },
+            { f: "#f2b82a", s: "#6a4a08", w: 0.25, d: "M2 4.4Q6.5 3.4 11 4.4L10.6 7.8Q6.5 8.6 2.4 7.8Z" }, { f: "#c88a14", d: "M2.3 6.8Q6.5 7.6 10.7 6.8L10.6 7.8Q6.5 8.6 2.4 7.8Z" },
+            { s: "#fff2a8", w: 0.4, d: "M3.4 5.2Q5 4.6 6.6 4.7" }] }),
+    // a red cap larger than life, its peak straight to the front, its panels sewn up to a button,
+    // the front left plain (b5-redcap/w1 for the panels and the brim)
+    "kenyan-washed": () => ({ name: "Super Mewio", tags: ["common"], stripes: false,
+        top: [{ f: "#d0281e", s: "#6a0e0a", w: 0.3, d: "M0.8 4.4C0.6 -0.8 2.8 -2.8 6.5 -2.8C10.2 -2.8 12.4 -0.8 12.2 4.4Z" }, { f: "#a81c14", d: "M8.4 -2.6C11 -2 12.4 -0.4 12.2 4.4H10.4Q10.8 0 8.4 -2.6Z" },
+            { s: "#8a140e", w: 0.25, d: "M6.5 -2.8V4.2M3.6 -2.2Q2.6 1 2.8 4.2M9.4 -2.2Q10.4 1 10.2 4.2" }, { f: "#a81c14", d: ell(6.5, -2.8, 0.5, 0.3) },
+            { f: "#b8201a", s: "#6a0e0a", w: 0.3, d: "M-0.6 4Q6.5 2.4 13.6 4Q13.8 6 6.5 6.2Q-0.8 6 -0.6 4Z" }, { f: "#8a140e", d: "M-0.6 4.4Q6.5 3.6 13.6 4.4Q13.8 6 6.5 6.2Q-0.8 6 -0.6 4.4Z" },
+            { s: "#f06a58", w: 0.3, d: "M2 -0.4Q3 -2 5 -2.4" }] }),
+    // a blue knight's helmet over the whole head, one slit for the eyes, a steel ridge, two steel horns fixed to the bowl, curving
+    // up and forward; no shovel (b5-hornhelm/w2 for horns fixed to the bowl; w1 for the curve of the horns)
+    "java-espresso": () => ({ name: "Shovel Kitten", tags: ["common"], stripes: false,
+        top: [{ f: "#c8ccd2", s: "#4a4e56", w: 0.25, d: "M1.8 1.8Q-1.2 0.6 -1.6 -3.4Q0 -0.8 2.6 0.2ZM11.2 1.8Q14.2 0.6 14.6 -3.4Q13 -0.8 10.4 0.2Z" },
+            { f: "#3a6ac8", s: "#142a5a", w: 0.3, d: "M0.8 9.2C0.4 1.4 2.8 -1.8 6.5 -1.8C10.2 -1.8 12.6 1.4 12.2 9.2Q9.6 10 6.5 10Q3.4 10 0.8 9.2Z" },
+            { f: "#2a52a4", d: "M8.6 -1.6C11 -1 12.6 1.4 12.2 9.2Q11 9.6 9.8 9.8Q10.8 3 8.6 -1.6Z" }, { s: "#8ab0f0", w: 0.35, d: "M2 4Q2.2 0.4 5 -0.9" },
+            { f: "#10141e", d: "M2.4 5.4H10.6V6.6H2.4Z" }, { s: "#c8ccd2", w: 0.4, d: "M6.5 -1.6V5.2" }] }),
+    // a grey trilby, its crown pinched, a dark band, the brim turned down at the front; a small propeller standing well
+    // clear above the crown on a thin shaft, its two blades twisted (b5-trilby/w1 and w2; b5-propeller/w1 for twist and hub)
+    "sumatran-washed": () => ({ name: "Inspector Gadcat", tags: ["common"], stripes: false,
+        top: [{ s: "#3a3e44", w: 0.35, d: "M6.5 -0.6V-5" },
+            { f: "#c8ccd2", s: "#4a4e56", w: 0.2, d: "M6.5 -5.2Q4 -6.6 1.2 -5.8Q3.4 -4.6 6.5 -5.2ZM6.5 -5.2Q9 -3.8 11.8 -4.6Q9.6 -5.8 6.5 -5.2Z" },
+            { f: "#9aa0a8", d: "M6.5 -5.2Q3.6 -5 1.2 -5.8Q3.4 -4.6 6.5 -5.2ZM6.5 -5.2Q9.4 -5.4 11.8 -4.6Q9.6 -5.8 6.5 -5.2Z" }, { f: "#c0392b", s: "#5a1410", w: 0.15, d: oval(6.5, -5.2, 0.6, 0.45) },
+            { f: "#7e8288", s: "#2e3036", w: 0.25, d: "M2.6 3.8Q2.2 0.2 3.6 -0.8Q5 -0.2 6.5 -0.6Q8 -0.2 9.4 -0.8Q10.8 0.2 10.4 3.8Z" }, { f: "#686c72", d: "M7.6 -0.4Q8.6 -0.4 9.4 -0.8Q10.8 0.2 10.4 3.8H8.6Q9.2 1 7.6 -0.4Z" },
+            { f: "#2a2c30", d: "M2.5 2.4Q6.5 3 10.5 2.4V3.6Q6.5 4.2 2.5 3.6Z" },
+            { f: "#7e8288", s: "#2e3036", w: 0.25, d: "M-1.2 4.4Q0.8 3.2 2.6 3.6Q6.5 4.2 10.4 3.6Q12.2 3.2 14.2 4.4Q13 6.2 6.5 6.2Q0 6.2 -1.2 4.4Z" },
+            { s: "#a8acb2", w: 0.25, d: "M-0.8 4.4Q0.8 3.5 2.6 3.8M3 2Q2.8 0.4 3.6 -0.4" }] }),
+    // a yellow hard hat, two ridges over the crown, a brim all round, a shine on its near side (b5-hardhat/w3 for the
+    // side, ridges and brim, yellow as in w4)
+    "honduran-espresso": () => ({ name: "Bob the Mewlder", tags: ["common"], stripes: false,
+        top: [{ f: "#f2c21a", s: "#7a5a06", w: 0.3, d: "M1.4 4.4C1.2 0 3.4 -2.2 6.5 -2.2C9.6 -2.2 11.8 0 11.6 4.4Z" }, { f: "#d8a408", d: "M8.6 -2C10.8 -1.4 11.8 0.4 11.6 4.4H9.8Q10.2 0.4 8.6 -2Z" },
+            { s: "#a87e08", w: 0.45, d: "M5.6 -2Q5.3 1 5.5 4.2M7.4 -2Q7.7 1 7.5 4.2" }, { s: "#fff0a0", w: 0.35, d: "M2.6 2.6Q2.8 0 4.6 -1.2" },
+            { f: "#f2c21a", s: "#7a5a06", w: 0.3, d: "M-0.8 4.8Q0 3.8 1.4 4Q6.5 4.6 11.6 4Q13 3.8 13.8 4.8Q12 6.2 6.5 6.2Q1 6.2 -0.8 4.8Z" }, { f: "#c8960a", d: "M-0.8 4.8Q1 5.6 6.5 5.6Q12 5.6 13.8 4.8Q12 6.2 6.5 6.2Q1 6.2 -0.8 4.8Z" }] }),
+    // a tall battered brown pointed hat on a wide brim, its tip bent over to one side, creased and worn, one patch; no
+    // face in its folds (b5-witchhat/w1 for the cone, brim and cloth folds; the bent tip and the wear are our own)
+    "kona-light-roast": () => ({ name: "Harry Pawter", tags: ["common"], stripes: false,
+        top: [{ f: "#6a4a2e", s: "#2a1a0e", w: 0.3, d: "M2.8 4.2Q3.6 0 5.2 -3.6Q6 -6 7.6 -7.2Q10 -7.6 11.6 -5.2L10.8 -4.6Q9.8 -6 8.6 -5.4Q8.4 -2 10.2 4.2Z" },
+            { f: "#523820", d: "M8.6 -5.4Q8.4 -2 10.2 4.2H8.4Q7.4 -1 8.6 -5.4ZM10.8 -4.6Q9.8 -6 8.6 -5.4L9 -6.4Q10.4 -6.6 11.6 -5.2Z" },
+            { s: "#3a2614", w: 0.3, d: "M4 1.4L6.2 0.6M4.8 -1.4L6.8 -2.4M7.6 -3.6L8.4 -4.4M8.6 1.2L9.6 2.2" },
+            { f: "#8a6a44", s: "#3a2614", w: 0.15, d: "M5.6 2H7.2V3.4H5.6Z" },
+            { f: "#6a4a2e", s: "#2a1a0e", w: 0.3, d: "M-2.6 5Q-0.2 3.6 2.8 3.8Q6.5 4.4 10.2 3.8Q13.2 3.6 15.6 5Q13.6 6.6 6.5 6.6Q-0.6 6.6 -2.6 5Z" },
+            { f: "#523820", d: "M-2.6 5Q-0.6 6.6 6.5 6.6Q13.6 6.6 15.6 5Q13.4 5.8 6.5 5.8Q-0.4 5.8 -2.6 5Z" }, { s: "#8a6a44", w: 0.25, d: "M-1.8 4.8Q0.2 3.9 2.8 4.1" }] })
 };
 for (const id in recast) {
     const r = recast[id]();
