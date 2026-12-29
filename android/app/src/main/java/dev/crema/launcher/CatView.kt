@@ -496,12 +496,13 @@ private class CatFrame(val r: CatRig, val lk: JSONObject, val c: CatGeometry.Tru
     val shade = color(lk.optString("shade")) ?: fur
     val inner = color(lk.optString("inner")) ?: fur
     val dark = color(lk.optString("dark")) ?: Color.Black
-    val light = tint(fur, if (lightness(fur) < 0.3f) Color(0x40a8b8d4) else Color(0x38fff6ec)) // the lit top of its back; on a dark coat a cool sheen
+    val light = tint(fur, if (lightness(fur) < 0.15f) Color(0x58a8b8d4) else if (lightness(fur) < 0.3f) Color(0x40a8b8d4) else Color(0x38fff6ec)) // the lit top of its back; on a dark coat a cool sheen
     // a pale creature's coat is edged a little darker round the trunk, the skull, the ears, the legs and the tail, so it reads on the
     // light ground as on the dark (a house cat's only on latte, where a white cat would sink into the ground)
     // a look's rim: a light edge round its dark parts, so a dark coat holds on a dark ground
     val rim = color(rimOf(lk, dark)) // lighter on a dark ground if it has one there
-    val edge = if (rim != null && lightness(fur) < 0.3f) rim else if ((c.plan !== CatGeometry.Plan.CAT || !dark) && lightness(fur) > 0.78f) darker(shade, 1.4f) else null
+    val edge = if (rim != null && lightness(fur) < 0.3f) rim else if ((c.plan !== CatGeometry.Plan.CAT || !dark) && lightness(fur) > 0.78f) darker(shade, if (dark) 1.4f else 1.6f) else null
+    val belly = if (!dark && lightness(fur) > 0.78f) darker(shade, 1.12f) else shade // a pale coat's belly a step darker on latte
     val earC = color(lk.optJSONObject("ear")?.optString("c")) ?: fur
     val earEdge = if (rim != null && lightness(earC) < 0.3f) rim else edge?.takeIf { lightness(earC) > 0.78f } // a dark ear on a pale coat keeps its own edge
     val marks = lk.optJSONObject("marks") ?: JSONObject()
@@ -596,7 +597,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                         val w = tail.optDouble("w", 2.6); val p = CatGeometry.stubAt(c)
                         fill(CatGeometry.ell(p[0], p[1], 0.4 + w * 0.45, 0.4 + w * 0.45), color(tail.optString("c")) ?: fr.shade, ga)
                     }
-                    fill(CatGeometry.bandD(c, 0.1, 0.95, 0.7, 1.0), fr.shade, if (plan.shape != "") ga * 0.45f * (1 - sit).toFloat() else ga) // the belly turns under (soft on a build with its own trunk, and no fold of it sitting up)
+                    fill(CatGeometry.bandD(c, 0.1, 0.95, 0.7, 1.0), fr.belly, if (plan.shape != "") ga * 0.45f * (1 - sit).toFloat() else ga) // the belly turns under (soft on a build with its own trunk, and no fold of it sitting up)
                     if (r["side"] > 0.01f) fill(CatGeometry.bandD(c, 0.12, 0.9, 0.5, 1.0), fr.inner, ga * 0.8f * r["side"]) // flopped, the pale belly to you
                     fill(CatGeometry.bandD(c, 0.14, 0.92, 0.0, 0.17), fr.light, (if (plan.shape != "") ga * 0.45f * (1 - sit).toFloat() else ga) * (if (lightness(fr.fur) < 0.3f) 1f else 0.5f)) // soft on a lighter coat: a hard pale strip reads as folded paper
                     if (plan.hem != 0.0) CatGeometry.hemD(c, plan.hem).let { (d, e) -> fill(d, fr.fur, ga); stroke(e, fr.edge ?: fr.shade, 0.35f, ga) } // a ghost's hem, its wavy lower line edged // and the light along the back (soft on a build with its own trunk, and not sitting up)
@@ -667,18 +668,19 @@ private fun DrawScope.drawTail(fr: CatFrame, line: List<DoubleArray>, t: JSONObj
     val base = color(t.optString("c")) ?: fr.shade
     val coat = if (dim != 0f) tint(base, fr.shade.copy(alpha = dim)) else base
     val brush = fluff != 0.0 && !front
+    val edge = fr.edge ?: fr.rim?.takeIf { lightness(coat) < 0.3f } // a pale coat's edge, or a look's rim round a dark tail on a lighter coat (a seal point's)
     if (d.fin != null && !front) { // an axolotl's fin, paler, round the tail; whole, so nothing behind it shows through
         fill(d.fin, tint(coat, Color(0x59fff8f0)), a)
         stroke(d.fin, fr.shade.copy(alpha = fr.shade.alpha * 0.6f), 0.2f, a)
     }
-    if (brush && !outline) { stroke(d.edge, fr.edge, 0.5f, a); stroke(d.locks, fr.edge, 0.5f, a) } // a pale brush's edge under its locks: one line, not broken where a lock stands out
+    if (brush && !outline) { stroke(d.edge, edge, 0.5f, a); stroke(d.locks, edge, 0.5f, a) } // a pale brush's edge under its locks: one line, not broken where a lock stands out
     val tipC = color(t.optString("tip"))
     if (!front && !brush && fr.rim != null && tipC != null && lightness(tipC) < 0.3f) stroke(d.tip, fr.rim, 0.6f, a) // a dark tip's light rim; the fur over it hides its inner half
     val part = if (whole) d.d else d.front
     fill(if (front) part else if (brush) d.edge else d.d, coat, a)
     if (front) stroke(if (whole) part else d.frontEdge, fr.shade, 0.3f, a) // told apart from the belly behind it
     else if (outline) stroke(d.edge, tint(fr.shade, (color(t.optString("tip")) ?: Color.Transparent).copy(alpha = 0.35f)), 0.22f, a) // warmed by the tip's colour
-    else if (!brush && d.fin == null) stroke(d.d, fr.edge, 0.35f, a) // a pale one from the ground; a finned tail's edge is its fin's
+    else if (!brush && d.fin == null) stroke(d.d, edge, 0.35f, a) // a pale one from the ground; a finned tail's edge is its fin's
     if (brush) {
         fill(d.locks, coat, a)
         fill(d.shade, fr.shade, a * (if (outline) 0.3f else 0.4f))
@@ -739,7 +741,7 @@ private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, rais
     val a = fr.ga * o
     val farRim = far && fr.rim != null && lightness(sleeve) < 0.3f // a rimmed dark coat's far leg keeps its rim too: on espresso it would sink into the ground, its paw left floating
     if ((lower && (!far || farRim) || raised) && (!feetOnly || shins)) fill(d.edges, rimC, a)
-    if (!far && !lower && !feetOnly) fill(d.rim, if (sleeves) rimC else darker(fr.shade, 1f + 0.3f * c.sit.toFloat()), a) // sitting, a darker line round the haunch and the shoulder keeps them apart
+    if (!far && !lower && !feetOnly) fill(d.rim, if (sleeves) rimC else if (fr.edge != null && lightness(fr.fur) > 0.78f) fr.edge else darker(fr.shade, 1f + 0.3f * c.sit.toFloat()), a) // a pale coat's haunch keeps its edge // sitting, a darker line round the haunch and the shoulder keeps them apart
     if (!lower && !feetOnly) fill(d.upper, coat, a)
     if (raised && c.plan.shape == "arch") fill(d.edges, rimC, a * 0.75f) // a sea otter's raised forearm, dark on its dark chest: its edges again over the shoulder, a soft line from elbow to paw
     if (lower || raised) {

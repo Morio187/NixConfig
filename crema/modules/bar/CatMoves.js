@@ -996,7 +996,7 @@ function eyeLayers(state, look, lookY) {
 // Everything hangs on six columns through the trunk, from the chest (0) to the rump (5), each a point on the back and
 // one on the belly. Three poses are drawn (lying, standing, sitting) with the floor at y 16; the rest is blends of
 // them. bow leans the blend: 1 the chest is down and the rump up (a stretch), -1 the other way (getting up).
-const lieT = [[7.6, 10.6], [11.6, 8.3], [15, 7.9], [18.8, 7.2], [22.8, 7], [26.4, 10.4]], lieB = [[7, 13], [8.4, 15.5], [13.4, 15.9], [18, 15.9], [22.6, 15.9], [26.8, 14.2]];
+const lieT = [[7.6, 10.6], [11.6, 8.5], [15, 7.6], [18.8, 7.1], [22.6, 7.6], [26.2, 10.4]], lieB = [[7, 13], [8.4, 15.5], [13.4, 15.9], [18, 15.9], [22.6, 15.9], [26.8, 14.2]];
 const upT = [[8.4, 7.2], [11.6, 5.4], [15, 6.1], [18.6, 6.1], [22.2, 5.4], [25.4, 7.4]], upB = [[7.9, 9.4], [10.4, 12], [14.2, 11.9], [18, 10.9], [21.2, 10.3], [24.5, 10.2]];
 // and two more ways of lying, blended into the lying one: curled into a round mound, and flat on its side
 const curlT = [[9.8, 12.6], [11.8, 8.6], [15.2, 6.4], [19, 6.2], [22.6, 7.8], [25, 11.6]], curlB = [[9.4, 14.8], [10.8, 15.9], [14.4, 15.95], [18.4, 15.95], [22, 15.95], [25.2, 14.8]];

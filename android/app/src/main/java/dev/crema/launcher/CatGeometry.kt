@@ -140,7 +140,7 @@ object CatGeometry {
 
     // ---- the body: six columns through the trunk, chest (0) to rump (5), a point on the back (t) and one on the belly (b) ----
     private fun pts(vararg v: Double) = List(v.size / 2) { pt(v[2 * it], v[2 * it + 1]) }
-    private val lieT = pts(7.6, 10.6, 11.6, 8.3, 15.0, 7.9, 18.8, 7.2, 22.8, 7.0, 26.4, 10.4)
+    private val lieT = pts(7.6, 10.6, 11.6, 8.5, 15.0, 7.6, 18.8, 7.1, 22.6, 7.6, 26.2, 10.4)
     private val lieB = pts(7.0, 13.0, 8.4, 15.5, 13.4, 15.9, 18.0, 15.9, 22.6, 15.9, 26.8, 14.2)
     private val upT = pts(8.4, 7.2, 11.6, 5.4, 15.0, 6.1, 18.6, 6.1, 22.2, 5.4, 25.4, 7.4)
     private val upB = pts(7.9, 9.4, 10.4, 12.0, 14.2, 11.9, 18.0, 10.9, 21.2, 10.3, 24.5, 10.2)

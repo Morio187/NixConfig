@@ -56,13 +56,13 @@ Item {
     readonly property color shade: lk.fx.hue ? Qt.hsla((hue + 0.06) % 1, 0.5, 0.5, 1) : lk.shade
     readonly property color inner: lk.inner
     readonly property color dark: lk.dark
-    readonly property color light: silhouette ? fur : Qt.tint(fur, fur.hslLightness < 0.3 ? "#40a8b8d4" : "#38fff6ec") // the lit top of its back; on a dark coat a cool sheen
+    readonly property color light: silhouette ? fur : Qt.tint(fur, fur.hslLightness < 0.15 ? "#58a8b8d4" : fur.hslLightness < 0.3 ? "#40a8b8d4" : "#38fff6ec") // the lit top of its back; on a dark coat a cool sheen
     // a pale creature's coat is edged a little darker round the trunk, the skull, the ears, the legs and the tail, so it reads on the
     // light ground as on the dark (a house cat's only on latte, where a white cat would sink into the ground)
     // a look's rim (Skins.js): a light edge round its dark parts, so a dark coat holds on a dark ground
     readonly property var hem: plan.body.hem ? M.hemD(trunk, plan.body.hem) : ({ d: "M0 0", edge: "M0 0" })
     readonly property var rimC: Theme.dark && lk.rimDark ? lk.rimDark : lk.rim // a look's rim, lighter on a dark ground if it has one there
-    readonly property color edge: !silhouette && rimC && fur.hslLightness < 0.3 ? rimC : !silhouette && (plan !== M.CAT || !Theme.dark) && fur.hslLightness > 0.78 ? Qt.darker(shade, 1.4) : "transparent"
+    readonly property color edge: !silhouette && rimC && fur.hslLightness < 0.3 ? rimC : !silhouette && (plan !== M.CAT || !Theme.dark) && fur.hslLightness > 0.78 ? Qt.darker(shade, Theme.dark ? 1.4 : 1.6) : "transparent"
     readonly property color earEdge: !silhouette && rimC && tint(lk.ear.c).hslLightness < 0.3 ? rimC : edge.a > 0 && tint(lk.ear.c).hslLightness > 0.78 ? edge : "transparent" // a dark ear on a pale coat keeps its own edge
     // the skin's own colours, with its fur and shade following the rainbow's
     function tint(c: string): color {
@@ -1013,9 +1013,10 @@ Item {
                         fillColor: root.tint(root.lk.tail.c)
                         PathSvg { path: root.tailKind === "stub" && root.edge.a > 0 ? M.ell(M.stubAt(root.trunk)[0], M.stubAt(root.trunk)[1], 0.4 + root.lk.tail.w * 0.45, 0.4 + root.lk.tail.w * 0.45) : "M0 0" }
                     }
-                    ShapePath { // the belly turns under
+                    ShapePath { // the belly turns under (a pale coat's a step darker on latte)
                         strokeWidth: -1
-                        fillColor: root.shaped ? Qt.rgba(root.shade.r, root.shade.g, root.shade.b, root.shade.a * 0.45 * (1 - root.sit)) : root.shade
+                        readonly property color belly: !Theme.dark && root.fur.hslLightness > 0.78 ? Qt.darker(root.shade, 1.12) : root.shade
+                        fillColor: root.shaped ? Qt.rgba(belly.r, belly.g, belly.b, belly.a * 0.45 * (1 - root.sit)) : belly
                         PathSvg { path: M.bandD(root.trunk, 0.1, 0.95, 0.7, 1) }
                     }
                     ShapePath { // flopped on its side, the pale belly turned to you

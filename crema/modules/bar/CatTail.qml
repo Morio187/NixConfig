@@ -21,6 +21,8 @@ Shape {
     readonly property color tipC: cat.lk.tail.tip || "transparent"
     readonly property bool fade: !!cat.lk.tail.fade // a comet's trail: the fur runs into the tip over all of it, faint lying down and none on the part in front
     readonly property real up: Math.max(cat.stand, cat.sit)
+    // its edge: a pale coat's, or a look's rim round a dark tail on a lighter coat (a seal point's), so it holds on espresso
+    readonly property color edgeC: cat.edge.a > 0 ? cat.edge : cat.rimC && coat.hslLightness < 0.3 ? cat.rimC : "transparent"
     readonly property color coat: dim ? Qt.tint(cat.tint(cat.lk.tail.c), Qt.rgba(cat.shade.r, cat.shade.g, cat.shade.b, dim)) : cat.tint(cat.lk.tail.c)
 
     anchors.fill: parent
@@ -35,8 +37,8 @@ Shape {
     }
     ShapePath { // a pale brush's edge round it, locks and all, laid under them: one line, not broken where a lock stands out
         id: rim
-        readonly property bool on: tl.fluff && !tl.front && !tl.outline && tl.cat.edge.a > 0
-        strokeColor: on ? tl.cat.edge : "transparent"
+        readonly property bool on: tl.fluff && !tl.front && !tl.outline && tl.edgeC.a > 0
+        strokeColor: on ? tl.edgeC : "transparent"
         strokeWidth: on ? 0.5 : -1
         fillColor: "transparent"
         joinStyle: ShapePath.RoundJoin
@@ -52,8 +54,8 @@ Shape {
         PathSvg { path: tipRim.on ? tl.d.tip : "M0 0" }
     }
     ShapePath { // a fan's tails each outlined, warmed by their tips' colour, to tell them apart
-        strokeColor: tl.front ? tl.cat.shade : tl.outline ? Qt.tint(tl.cat.shade, Qt.rgba(tl.tipC.r, tl.tipC.g, tl.tipC.b, 0.35)) : tl.cat.edge // told apart from the belly behind it; a pale one from the ground
-        strokeWidth: tl.front ? (tl.whole ? 0.3 : -1) : tl.outline ? 0.22 : tl.cat.edge.a > 0 && !tl.fluff && !tl.d.fin ? 0.35 : -1 // a finned tail's edge is its fin's
+        strokeColor: tl.front ? tl.cat.shade : tl.outline ? Qt.tint(tl.cat.shade, Qt.rgba(tl.tipC.r, tl.tipC.g, tl.tipC.b, 0.35)) : tl.edgeC // told apart from the belly behind it; a pale one from the ground
+        strokeWidth: tl.front ? (tl.whole ? 0.3 : -1) : tl.outline ? 0.22 : tl.edgeC.a > 0 && !tl.fluff && !tl.d.fin ? 0.35 : -1 // a finned tail's edge is its fin's
         fillColor: tl.coat
         fillRule: ShapePath.WindingFill
         PathSvg { path: tl.front && !tl.whole ? tl.d.front : tl.fluff ? tl.d.edge : tl.d.d }
