@@ -2908,12 +2908,12 @@ const recast = {
             { f: "#6a5430", d: "M-2.8 4.4Q6.5 5.8 15.8 4.4Q6.5 6.6 -2.8 4.4Z" }, { s: "#8a6c38", w: 0.25, d: "M-0.6 2.9Q6.5 4.2 13.6 2.9M1.8 1.3Q6.5 2.2 11.2 1.3M4.2 -0.3Q6.5 0.2 8.8 -0.3" },
             { f: "#8a6c38", d: ell(6.5, -1.9, 0.45, 0.3) }] }),
     // a tan pith helmet: a round dome, its far side in shade, a pleated band, a brim sloping down front and back, a button on
-    // top; a miner's lamp on the brow, a bright lens in a dark case and a glow round it; a coil of rope over the shoulder, its
-    // turns lit along their tops (b2-pith/w3; b2-headlamp/w3; b2-rope/w4)
+    // top; a miner's lamp on the brow, a bright lens in a dark case and a glow round it; a plain red neckerchief knotted at the
+    // throat, its point down (the rope across the body read as a scratch at 1x and is dropped) (b2-pith/w3; b2-headlamp/w3)
     "colombian-french-press": () => ({ name: "Spelunkitty", tags: ["common"], stripes: false,
-        body: [{ s: "#5a3e1a", w: 1.1, uv: true, d: "M0.6 -0.6L5 2.6L9.6 5.8L13.4 8.2" + ell(15, 8.4, 1.5, 1.3) }, { s: "#c8a464", w: 0.75, uv: true, d: "M0.6 -0.6L5 2.6L9.6 5.8L13.4 8.2" + ell(15, 8.4, 1.5, 1.3) },
-            { s: "#7a5a2a", w: 0.25, uv: true, d: "M1.6 -0.4L1.8 0.6M3.2 0.8L3.4 1.8M4.8 2L5 3M6.4 3.1L6.6 4.1M8 4.2L8.2 5.2M9.6 5.3L9.8 6.3M11.2 6.4L11.4 7.4" }],
-        top: [{ f: "#d8bc88", s: "#8a6a3a", w: 0.2, d: "M1.6 4.3C1.4 0.4 3.4 -1.6 6.5 -1.6C9.6 -1.6 11.6 0.4 11.4 4.3Z" }, { f: "#b89a68", d: "M8.2 -1.4C10.4 -0.8 11.6 1 11.4 4.3H9.6Q10 0.8 8.2 -1.4Z" },
+        top: [{ f: "#c0392b", s: "#7a1e16", w: 0.25, d: "M2.4 10.6Q6.4 12 10.4 10.6L6.6 14.2Z" }, { s: "#e06a5a", w: 0.2, d: "M3.6 11.3Q6.4 12.2 9.2 11.3" },
+            { f: "#a02a20", s: "#7a1e16", w: 0.2, d: "M9.4 10.4L11.2 10.9L10.8 12L9.6 11.6Z" },
+            { f: "#d8bc88", s: "#8a6a3a", w: 0.2, d: "M1.6 4.3C1.4 0.4 3.4 -1.6 6.5 -1.6C9.6 -1.6 11.6 0.4 11.4 4.3Z" }, { f: "#b89a68", d: "M8.2 -1.4C10.4 -0.8 11.6 1 11.4 4.3H9.6Q10 0.8 8.2 -1.4Z" },
             { f: "#a88a5c", d: "M1.5 2.6Q6.5 3.4 11.5 2.6L11.45 4.3Q6.5 5.1 1.55 4.3Z" }, { s: "#c4a674", w: 0.2, d: "M1.6 3.1Q6.5 3.9 11.4 3.1M1.6 3.7Q6.5 4.5 11.4 3.7" },
             { f: "#cdb07c", s: "#7a6038", w: 0.25, d: "M-1.4 5.7Q-0.4 3.9 1.6 4.2Q6.5 5 11.4 4.2Q13.4 4 14.4 5.3Q13 5.7 11 5.3Q6.5 6 2 5.5Q0.2 5.7 -1.4 5.7Z" },
             { f: "#a88a5c", d: ell(6.5, -1.7, 0.6, 0.35) }, { f: "#ffe680", o: 0.3, d: ell(5.4, 2.8, 2.2, 1.8) }, { f: "#3a3a40", s: "#8a8e96", w: 0.15, d: ell(5.4, 2.9, 1.1, 1.05) },
