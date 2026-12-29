@@ -3133,15 +3133,17 @@ const recast = {
         top: [{ s: "#2e4a1c", w: 1.1, d: "M6.6 1.8Q6.2 -1.6 7.2 -3.4Q8.2 -5 7.8 -6.6" }, { s: "#6a9a3a", w: 0.7, d: "M6.6 1.8Q6.2 -1.6 7.2 -3.4Q8.2 -5 7.8 -6.6" },
             { f: "#7cb848", s: "#2e4a1c", w: 0.25, d: "M7.8 -6.4Q7 -9 9 -10.4Q11.6 -11.8 14.2 -10.8Q13.4 -8 11.4 -6.8Q9.6 -5.8 7.8 -6.4Z" },
             { f: "#5e9a34", d: "M7.8 -6.4Q11.2 -8.4 14.2 -10.8Q13.4 -8 11.4 -6.8Q9.6 -5.8 7.8 -6.4Z" }, { s: "#c8e898", w: 0.3, d: "M7.9 -6.5Q11 -8.4 13.6 -10.4" }] }),
-    // an aluminium frame strapped to the back, its two uprights standing above it, and a tall stack of cases on it: four of
-    // different size, one signal orange, no writing (b4-packframe/w4 for the bare frame; w1 for a load on a frame, from the side)
-    "rwandan-anaerobic": () => ({ name: "Purr Stranding", tags: ["common"], stripes: false,
-        body: [{ s: "#5a6068", w: 0.9, uv: true, d: "M5 0.6V-11.4M15 0.6V-11.4" }, { s: "#b8bec6", w: 0.5, uv: true, d: "M5 0.6V-11.4M15 0.6V-11.4M5 -0.6H15" },
-            { f: "#9a8a6a", s: "#4a4030", w: 0.25, uv: true, d: "M5.4 -0.6H14.6V-4H5.4Z" }, { f: "#7a6c50", uv: true, d: "M5.4 -0.6H14.6V-1.4H5.4Z" },
-            { f: "#6a7462", s: "#343a2e", w: 0.25, uv: true, d: "M6 -4H13.6V-6.8H6Z" },
-            { f: "#e8781e", s: "#7a3a08", w: 0.25, uv: true, d: "M7.2 -6.8H12.2V-9H7.2Z" },
-            { f: "#3c4048", s: "#1a1c20", w: 0.25, uv: true, d: "M6.4 -9H10.8V-11H6.4Z" },
-            { s: "#c8ccd2", w: 0.3, uv: true, d: "M5.6 -3.6H14.4M6.2 -6.4H13.4M7.4 -8.6H12" }] }),
+    // a stack of four cases on the back, straight and stiff, turning as one block: the largest in the middle, one signal
+    // orange, no writing; behind them one L of frame, an upright with a short shelf under the stack (b4-packframe/w4 for the bare
+    // frame; w1 for a load on a frame, from the side)
+    "rwandan-anaerobic": () => { const T = "M8 2M22 5"; // the frame and its stack laid stiff together, turning as one block
+        return { name: "Purr Stranding", tags: ["common"], stripes: false,
+        body: [{ s: "#3c4046", w: 0.8, d: "M19.8 5.4V-6.4M19.8 5.4H9.2" + T }, { s: "#b8bec6", w: 0.4, d: "M19.8 5.2V-6.2M19.6 5.4H9.4" + T },
+            { f: "#9a8a6a", s: "#4a4030", w: 0.25, d: "M10.6 2.4H18.2V5H10.6Z" + T }, { f: "#7a6c50", d: "M10.6 4.2H18.2V5H10.6Z" + T },
+            { f: "#6a7462", s: "#343a2e", w: 0.25, d: "M9.4 -1.4H19V2.4H9.4Z" + T }, { f: "#545c4c", d: "M9.4 1.4H19V2.4H9.4Z" + T },
+            { f: "#e8781e", s: "#6a3006", w: 0.25, d: "M11 -3.8H17.2V-1.4H11Z" + T }, { f: "#c45e10", d: "M11 -2.2H17.2V-1.4H11Z" + T },
+            { f: "#3c4048", s: "#1a1c20", w: 0.25, d: "M12.4 -5.6H16.4V-3.8H12.4Z" + T },
+            { s: "#e8e4d8", w: 0.25, d: "M10.8 2.8H18M9.6 -1H18.8M11.2 -3.4H17" + T }] }; },
     // a grey coat over a pale belly; one huge leaf held up over the head like an umbrella, wider than the head, its veins
     // fanning from the notch where the stem joins; the stem down to the shoulder (b4-bigleaf/w2 for outline, veins and notch; w4)
     "ethiopian-anaerobic": () => ({ name: "My Neighbour Purroro", tags: ["common"], fur: "#8a8e94", shade: "#6c7076", stripes: false,
@@ -3150,27 +3152,16 @@ const recast = {
         top: [{ f: "#4e9a3c", s: "#24501a", w: 0.3, d: "M-4.2 -2.4Q-2.6 -8.2 4.6 -9.2Q12.6 -9.6 16.2 -4Q16.8 -2.6 15.4 -2.8Q13 -3.6 10.6 -2.8L9.6 -4.4L8.4 -2.6Q5 -3.6 2 -2.6Q-1 -1.6 -4.2 -2.4Z" },
             { f: "#3c7e2c", d: "M-4.2 -2.4Q-1 -1.6 2 -2.6Q5 -3.6 8.4 -2.6L9.6 -4.4L10.6 -2.8Q13 -3.6 15.4 -2.8Q16.8 -2.6 16.2 -4Q13.6 -5 9.6 -4.4Q4 -5.2 -4.2 -2.4Z" },
             { s: "#9ad07a", w: 0.3, d: "M9.6 -4.6Q4 -7 -1.6 -6M9.6 -4.6Q7 -8 3.6 -8.6M9.6 -4.6Q10.2 -8 10.4 -9.2M9.6 -4.6Q13 -6.8 14.8 -5.6" }] }),
-    // two thick red braids standing straight out to the sides from behind the ears, the weave crossing, each end turned up
-    // a little and tied (b4-braids/w3 for the weave lying sideways; w2 for the tied end)
-    "mexican-anaerobic": () => ({ name: "Pippi Longwhiskers", tags: ["common"], stripes: false,
-        behind: [{ f: "#e0662a", s: "#7a2a0a", w: 0.2, d: oval(1.4, 5.8, 0.95, 0.8) }, { f: "#e0662a", s: "#7a2a0a", w: 0.2, d: oval(0.1, 5.5, 0.95, 0.8) }, { f: "#e0662a", s: "#7a2a0a", w: 0.2, d: oval(-1.2, 5.2, 0.95, 0.8) }, { f: "#e0662a", s: "#7a2a0a", w: 0.2, d: oval(-2.5, 4.9, 0.95, 0.8) }, { f: "#e0662a", s: "#7a2a0a", w: 0.2, d: oval(11.6, 5.8, 0.95, 0.8) }, { f: "#e0662a", s: "#7a2a0a", w: 0.2, d: oval(12.9, 5.5, 0.95, 0.8) }, { f: "#e0662a", s: "#7a2a0a", w: 0.2, d: oval(14.2, 5.2, 0.95, 0.8) }, { f: "#e0662a", s: "#7a2a0a", w: 0.2, d: oval(15.5, 4.9, 0.95, 0.8) }, { s: "#f6a070", w: 0.25, d: "M1 5.4L1.6 5.3M-0.3 5.1L0.3 5M-1.6 4.8L-1 4.7M-2.9 4.5L-2.3 4.4M11.2 5.4L11.8 5.3M12.5 5.1L13.1 5M13.8 4.8L14.4 4.7M15.1 4.5L15.7 4.4" },
-            { s: "#2e7a2e", w: 0.7, d: "M-3.4 4.1L-3.6 5.7M16.4 4.1L16.6 5.7" },
-            { f: "#f08a4a", s: "#7a2a0a", w: 0.2, d: "M-3.6 4.3L-5.4 3.2L-5 4.4L-5.9 4.9L-5.1 5.4L-5.6 6.3L-3.8 5.6ZM16.6 4.3L18.4 3.2L18 4.4L18.9 4.9L18.1 5.4L18.6 6.3L16.8 5.6Z" }] }),
-    // sailor collar at the neck with one white stripe (b4-buns/w1 for where the two buns sit; w3 for a bun's volume; the long tails are our own)
+    // two round golden buns high on the head, a long golden tail from each falling behind the ear along the neck and
+    // shoulder to a point, the far one in shade behind it; a plain navy sailor collar at the neck with one white stripe
+    // (b4-buns/w1 for where the two buns sit; w3 for a bun's volume; the long tails are our own)
     "honduran-french-press": () => ({ name: "Sailor Mewn", tags: ["common"], stripes: false,
-        behind: [{ f: "#f0c84a", s: "#8a6a18", w: 0.25, d: "M1.2 0.4Q-1.6 3 -1.4 7.6Q-1.2 11.6 -2 14.1Q-0.6 13.9 0.1 12.2Q0.8 9 0.6 6Q0.8 3 2.6 1.6Z" },
-            { f: "#f0c84a", s: "#8a6a18", w: 0.25, d: "M11.8 0.4Q14.6 3 14.4 7.6Q14.2 11.6 15 14.1Q13.6 13.9 12.9 12.2Q12.2 9 12.4 6Q12.2 3 10.4 1.6Z" },
-            { s: "#c89a28", w: 0.3, d: "M0.2 3Q-0.6 8 -0.6 11.8M12.8 3Q13.6 8 13.6 11.8" }],
+        behind: [{ f: "#c89a28", s: "#8a6a18", w: 0.25, d: "M9.4 0.8Q15.2 1.6 16 5.6Q16.4 9.6 17.8 13.6Q15.8 12.6 15 9.6Q14.4 6.4 11.4 3.4Z" },
+            { f: "#f0c84a", s: "#8a6a18", w: 0.25, d: "M10.8 0.6Q13.8 1.8 14.4 5.6Q14.8 9.6 16.2 14Q14.2 12.8 13.4 9.8Q12.8 6.6 11.6 3.8Z" },
+            { s: "#fff0a8", w: 0.25, d: "M12 1.6Q13.4 3 13.6 5.6" }],
         top: [{ f: "#1e3a6a", s: "#0e1a34", w: 0.2, d: "M1 10Q3.4 12.6 6.5 12.4Q9.6 12.6 12 10L12.4 11.8Q10.4 14.2 6.5 14Q2.6 14.2 0.6 11.8Z" }, { s: "#f4f2ec", w: 0.3, d: "M1.2 11.2Q3.6 13.2 6.5 13.1Q9.4 13.2 11.8 11.2" },
             { f: "#f0c84a", s: "#8a6a18", w: 0.25, d: oval(2.6, 0.2, 2.1, 2) }, { f: "#c89a28", d: "M2.6 2.2Q4.6 2.2 4.7 0.2Q4.4 1.6 2.6 1.4Z" }, { s: "#fff0a8", w: 0.25, d: "M1.4 -0.8Q2.2 -1.4 3.2 -1.2" },
             { f: "#f0c84a", s: "#8a6a18", w: 0.25, d: oval(10.4, 0.2, 2.1, 2) }, { f: "#c89a28", d: "M10.4 2.2Q12.4 2.2 12.5 0.2Q12.2 1.6 10.4 1.4Z" }, { s: "#fff0a8", w: 0.25, d: "M9.2 -0.8Q10 -1.4 11 -1.2" }] }),
-    // a white glider wing lying flat above the back on two short struts, seen a little from the side: thick and smooth,
-    // rounded at its front edge, longer than the cat and wider than it is high (b4-glider/w4 for the white wing at an angle; w3 for its thickness)
-    "burundi-french-press": () => ({ name: "Nausicat of the Valley of the Wind", tags: ["common"], stripes: false,
-        body: [{ s: "#4a4e56", w: 0.5, uv: true, d: "M6 0.4V-3.8M13 0.4V-3.4" },
-            { f: "#d4d8e0", s: "#7c818c", w: 0.3, uv: true, d: "M-3.4 -4.4Q-3 -5.4 -1.6 -5.6L17.6 -8.6L18.4 -7.8L11.4 -4.8Z" },
-            { f: "#f6f6f2", s: "#7c818c", w: 0.3, uv: true, d: "M-3.4 -4.4L11.4 -4.8L20.2 -2.2L19.4 -1.4L-1.6 -3.4Q-3.2 -3.4 -3.4 -4.4Z" },
-            { s: "#ffffff", w: 0.3, uv: true, d: "M-2.4 -5L16.8 -7.9" }, { f: "#5a6a80", s: "#2a3240", w: 0.15, uv: true, d: "M-1.4 -4.8Q1 -6 3.4 -4.6Z" }] })
 };
 for (const id in recast) {
     const r = recast[id]();
