@@ -2976,36 +2976,33 @@ const recast = {
             { s: "#ffffff", w: 0.25, o: 0.6, d: "M3.2 6.4L3.8 7.4M7.6 6.4L8.2 7.4" }] }),
     // ---- batch 3: the same way ----
     // a green tunic over the back, its hem cut in points, a brown belt and buckle, sleeves to the middle of the leg; a pointed
-    // green felt cap, the point swept back, a dark cord round the band, a long red feather at its side; a leather quiver on
-    // the back laid stiff, red and white fletchings out of its mouth; a longbow held up in front: a thick wooden stave, dark
-    // nocks and grip, the string (b3-feathercap/w2, w5; b3-longbow/w1, w3; b3-quiver/w2)
-    "mexican-french-press": () => { const Q = "M11 -2.6M21 9.4"; // the kit's own bounds (quiver and bow) on each of its marks, laid stiff together as one
+    // green felt cap, the point swept back, a dark cord round the band, a long red feather at its side; a large leather quiver
+    // laid stiff on the back, three clear fletchings fanned out of its mouth, red, white, red (the bow did not read at 1x
+    // and is dropped) (b3-feathercap/w2, w5; b3-quiver/w2)
+    "mexican-french-press": () => { const Q = "M10.6 -1.9M18 7.9"; // the quiver's own bounds on each of its marks, laid stiff together
         return { name: "Robin Hoodie", tags: ["common"], fur: "#d8a868", shade: "#b88848", stripes: false,
         body: [{ f: "#2f6a34", uv: true, low: true, d: "M-0.5 -0.6H5H10H15H21V10.4L19 11.4L17 10.4L15 11.4L13 10.4L11 11.4L9 10.4L7 11.4L5 10.4L3 11.4L1 10.4L-0.5 11Z" },
             { s: "#4a8a48", w: 0.35, uv: true, d: "M5 0.2L12 0.4L18.6 0.2" }, { s: "#1e4a22", w: 0.3, uv: true, low: true, d: "M21 10.4L19 11.4L17 10.4L15 11.4L13 10.4L11 11.4L9 10.4L7 11.4L5 10.4L3 11.4L1 10.4L-0.5 11" },
             { f: "#6a4422", uv: true, d: "M8.8 -0.6H10.2L10.4 10.6H9Z" }, { f: "#d8b048", s: "#7a5a18", w: 0.15, uv: true, d: "M9 5H10.2V6.4H9Z" },
-            { s: "#3a2410", w: 1.15, d: "M12.6 9.2Q20.89 6.3 19.6 -2.4" + Q }, { s: "#c89058", w: 0.5, d: "M12.8 8.95Q20.5 6.2 19.35 -2" + Q }, { s: "#f2ead6", w: 0.4, d: "M12.6 9.2L19.6 -2.4" + Q }, { s: "#1e140a", w: 1.2, d: "M18.45 3.9L18.75 2.9" + Q },
-            { f: "#7a4a24", s: "#3a2210", w: 0.25, d: "M11.22 6.22L15.02 0.52L16.18 1.28L12.38 6.98Z" + Q }, { s: "#c89a5a", w: 0.45, d: "M14.9 0.75L16.1 1.55" + Q },
-            { f: "#d84a3a", d: "M15.2 0.7L15 -0.8L15.7 0.2ZM16.2 1.3L17 0L16.7 1.5Z" + Q }, { f: "#f2ece0", d: "M15.7 1L16 -0.5L16.3 1.2Z" + Q }],
+            { f: "#7a4a24", s: "#3a2210", w: 0.3, d: "M10.85 6.51L14.65 0.71L16.15 1.69L12.35 7.49Z" + Q }, { s: "#c89a5a", w: 0.5, d: "M14.65 0.71L16.15 1.69" + Q }, { s: "#e8dcc0", w: 0.3, d: "M14.94 0.9L15.13 0.44M15.4 1.2L15.67 0.78M15.86 1.5L16.21 1.14" + Q },
+            { f: "#d84a3a", s: "#6a1a12", w: 0.2, d: "M15.13 0.44L16.02 -0.28L15.97 -1.6L15 -0.7Z" + Q }, { f: "#f6f0e4", s: "#6a5a4a", w: 0.2, d: "M15.67 0.78L16.68 0.25L16.88 -1.06L15.76 -0.36Z" + Q }, { f: "#d84a3a", s: "#6a1a12", w: 0.2, d: "M16.21 1.14L17.3 0.81L17.74 -0.44L16.51 0.04Z" + Q }],
         leg: [{ up: true, uv: true, f: "#2f6a34", d: "M-3 -4H24V10.4H-3Z" }, { hind: false, f: "#2f6a34", d: "M-3 -5.5H4.4V5.5H-3Z" }, { hind: false, s: "#1e4a22", w: 0.35, d: "M4.3 -5V5" }],
         head: [{ f: "#2f6a34", s: "#1e4a22", w: 0.2, d: "M1.4 10.2Q6.5 13.2 11.6 10.2L11.8 12Q6.5 15 1.2 12Z" }],
         top: [{ f: "#4a8a3c", s: "#1e3a1a", w: 0.2, d: "M1.4 4.4Q1.8 1.2 5 0.1Q8.4 -0.9 12.8 -1.8Q11.4 0.6 11.8 2.6L12.2 4.4Z" }, { f: "#356a2c", d: "M8.4 -0.6Q10.6 -1.2 12.8 -1.8Q11.4 0.6 11.8 2.6L12.2 4.4H9.8Q10.2 1.6 8.4 -0.6Z" },
             { f: "#356a2c", s: "#1e3a1a", w: 0.2, d: "M0.6 4.9Q6.5 3.8 12.8 4.2L13.2 3.2Q13.4 5.4 6.5 5.6Q1.6 5.7 0.6 4.9Z" }, { s: "#1e3a1a", w: 0.4, d: "M1.4 4.3Q6.5 3.4 12.2 4" },
             { f: "#c83a2a", s: "#7a1a12", w: 0.15, d: "M10.2 3.8Q12.4 0.6 15.4 -1.6Q13.6 1.6 11 4.2Z" }, { s: "#f0a080", w: 0.15, d: "M10.6 4Q12.8 1 15 -1.2" }] }; },
-    // a khaki ranger's shirt over the back, short sleeves with a hem, two flapped chest pockets; a campaign hat: a tall crown
-    // pinched in four dents to a peak, a leather band, a flat wide brim, a leather chin strap; a handheld radio held low and
-    // forward: a black case with a cool edge, a screen, an orange key, a short thick antenna (b3-campaignhat/w1, w3; b3-radio/w2, w5)
+    // a khaki ranger's shirt over the back, short sleeves with a hem, two flapped chest pockets; a campaign hat: a low round
+    // crown with two dents, one dark leather band above a flat wide brim; a dark belt with a pale buckle (the radio is
+    // dropped) (b3-campaignhat/w1, w3)
     "guatemalan-french-press": () => ({ name: "Firewhisk", tags: ["common"], stripes: false,
         body: [{ f: "#c8b080", uv: true, d: "M-0.5 -0.6H5H10H15H21V10.6H-0.5Z" }, { s: "#e0cca0", w: 0.35, uv: true, d: "M5 0.2L12 0.4L18.6 0.2" }, { s: "#8a744a", w: 0.3, uv: true, d: "M-0.5 10.6H21M2.4 0.4L2.6 10.4" },
-            { f: "#b09868", s: "#8a744a", w: 0.2, uv: true, d: "M3.2 2.4H6V3.4L4.6 3.7L3.2 3.4Z" }, { s: "#8a744a", w: 0.2, uv: true, d: "M3.2 3.4V5.4H6V3.4" }],
+            { f: "#b09868", s: "#8a744a", w: 0.2, uv: true, d: "M3.2 2.4H6V3.4L4.6 3.7L3.2 3.4Z" }, { s: "#8a744a", w: 0.2, uv: true, d: "M3.2 3.4V5.4H6V3.4" },
+            { f: "#2e2014", uv: true, d: "M8.6 -0.6H10.2L10.4 10.6H8.8Z" }, { f: "#e8d8a8", s: "#7a6438", w: 0.15, uv: true, d: "M8.6 4.6H10.4V6.6H8.6Z" }, { f: "#2e2014", uv: true, d: "M9.1 5.1H9.9V6.1H9.1Z" }],
         leg: [{ up: true, uv: true, f: "#c8b080", d: "M-3 -4H24V10.6H-3Z" }, { hind: false, f: "#c8b080", d: "M-3 -5.5H1.4V5.5H-3Z" }, { hind: false, s: "#8a744a", w: 0.4, d: "M1.4 -5.2V5.2" }],
         head: [{ f: "#c8b080", s: "#8a744a", w: 0.2, d: "M1.4 10.2Q6.5 13.2 11.6 10.2L11.8 12Q6.5 15 1.2 12Z" },
-            { f: "#a8844c", s: "#5a4020", w: 0.2, d: "M3.4 3.9Q3.6 1.2 4.6 -0.6Q5.4 -2.4 6.1 -3L6.5 -2.5L6.9 -3Q7.6 -2.4 8.4 -0.6Q9.4 1.2 9.6 3.9Z" }, { f: "#8a6a38", d: "M6.9 -3Q7.6 -2.4 8.4 -0.6Q9.4 1.2 9.6 3.9H8.4Q8.4 0.6 6.9 -3Z" },
-            { s: "#6a4e28", w: 0.3, d: "M5.2 -0.8Q5.8 0.6 5.6 2.4M7.8 -0.8Q7.2 0.6 7.4 2.4M6.5 -2.5V-1.2" }, { f: "#5a3a20", d: "M3.45 2.8H9.55V3.9H3.45Z" },
-            { s: "#5a3a20", w: 0.3, d: "M2.2 4.6Q2.6 9.6 6.4 11.2Q10.2 9.6 10.8 4.6" },
-            { f: "#a8844c", s: "#5a4020", w: 0.2, d: "M-2 3.9H15Q15.6 4.3 15 4.8H-2Q-2.6 4.3 -2 3.9Z" }],
-        top: [held({ f: "#1c1c20", s: "#7a8496", w: 0.15, d: "M-0.6 10.6H1.2V12.8H-0.6Z" }), held({ f: "#8aa090", d: "M-0.35 10.9H0.95V11.5H-0.35Z" }),
-            held({ s: "#1c1c20", w: 0.5, d: "M0.85 10.6V8.6" }), held({ f: "#e86a2a", d: "M-0.4 10.25H0.1V10.6H-0.4Z" }), held({ f: "#4a4c54", d: oval(-0.1, 12, 0.12, 0.12) + oval(0.3, 12, 0.12, 0.12) + oval(0.7, 12, 0.12, 0.12) })] }),
+            { f: "#a8844c", s: "#5a4020", w: 0.2, d: "M3.4 3.9Q3.2 0.4 5 -0.6Q5.8 -1 6.5 -0.3Q7.2 -1 8 -0.6Q9.8 0.4 9.6 3.9Z" }, { f: "#8a6a38", d: "M7.2 -0.9Q9.8 0.2 9.6 3.9H8.4Q8.6 0.8 7.2 -0.9Z" },
+            { s: "#5a4020", w: 0.4, d: "M5.6 -0.6Q6 0.6 5.7 2M7.4 -0.6Q7 0.6 7.3 2" }, { f: "#2e1e10", d: "M3.4 2.5H9.6V3.9H3.4Z" },
+            { f: "#a8844c", s: "#5a4020", w: 0.2, d: "M-2 3.9H15Q15.6 4.3 15 4.8H-2Q-2.6 4.3 -2 3.9Z" }] }),
     // a duffle coat in deep teal to below the belly, a darker yoke over the shoulders, three pale toggles on dark loops down
     // the front, the hood down at the nape, sleeves to the middle of the leg; a soft raspberry bucket hat, its brim drooping
     // all round; a jar of marmalade held low and forward: an orange glass jar, a paper label, a pale lid (b3-duffle/w3, w5;
@@ -3036,19 +3033,18 @@ const recast = {
         behind: [{ f: "#f4f3ef", s: "#8c919c", w: 0.2, d: "M11.4 3.4L14.6 4.2L13.8 5L11.6 4.4ZM11.4 4L13.8 6.6L12.9 7L11.4 4.6Z" }],
         head: [{ f: "#f4f3ef", s: "#8c919c", w: 0.2, d: "M0.8 10Q1.4 12.8 6.4 14Q11.6 12.8 12.2 10L10.8 10.4Q10 12.4 6.4 13.2Q3 12.4 2.2 10.4Z" }, { s: "#b4bac6", w: 0.3, d: "M2.2 10.6L7.4 13.6" },
             { f: "#f4f3ef", s: "#8c919c", w: 0.2, d: "M1.6 3.2Q6.5 2 11.4 3.2L11.6 4.5Q6.5 3.3 1.4 4.5Z" }] }),
-    // a cream wool poncho hanging from the shoulders over the front half of the back and below the belly, bands of dark
-    // brown and rust across it, its hem fringed, its back edge clear; a dark brown hat, a round low crown, a pale band, a flat
+    // a deep olive wool poncho over the whole back line to the hip, hanging over the shoulder and the
+    // foreleg to the elbow in a pointed lower edge, one broad pale band with a rust zigzag across it (OKLab 0.35 on a 0.527 coat); a dark brown hat, a round low crown, a pale band, a flat
     // wide brim with a cool edge (b3-poncho/w4, w1; b3-cowboyhat/w1, w4)
-    "peruvian-cold-brew": () => ({ name: "The Good, the Bad and the Furry", tags: ["common"], stripes: false, rimDark: "#8a8ca8",
-        body: [{ f: "#d8c49a", uv: true, low: true, d: "M-0.5 -0.6H3H6H9H12H13.4L14 4L13.6 8.4L12 10.8L8 12.2L4 12.6L-0.5 12.4Z" },
-            { f: "#4a3020", uv: true, low: true, d: "M-0.5 3.2H13.9V4.2H-0.5ZM-0.5 8H13.5V9H-0.5Z" }, { f: "#b04a2a", uv: true, low: true, d: "M-0.5 4.5H13.95V5.1H-0.5ZM-0.5 9.3H13.1V9.9H-0.5Z" },
-            { s: "#7a6440", w: 0.35, uv: true, low: true, d: "M-0.5 -0.6H13.4L14 4L13.6 8.4L12 10.8L8 12.2L4 12.6L-0.5 12.4" },
-            { s: "#8a7450", w: 0.25, uv: true, low: true, d: "M11.6 11.2L11.9 11.9M10 11.8L10.2 12.6M8 12.5L8.1 13.2M6 12.7V13.4M4 12.9V13.6M2 12.8V13.5" }],
-        leg: [{ up: true, uv: true, hind: false, f: "#d8c49a", d: "M-3 -4H14V12.4H-3Z" }, { up: true, uv: true, hind: false, f: "#4a3020", d: "M-3 3.2H14V4.2H-3ZM-3 8H14V9H-3Z" },
-            { up: true, uv: true, hind: false, f: "#b04a2a", d: "M-3 4.5H14V5.1H-3ZM-3 9.3H14V9.9H-3Z" }],
-        head: [{ f: "#d8c49a", s: "#7a6440", w: 0.2, d: "M1.2 10.2Q6.5 13.2 11.8 10.2L12 12Q6.5 15 1 12Z" }, { s: "#4a3020", w: 0.4, d: "M1.4 11.2Q6.5 14 11.8 11.2" },
+    "peruvian-cold-brew": () => { const P = [{ f: "#36421e", d: "M-0.5 -0.6H3H6H9H12H15H18L18.6 3L18 6.4L14 7.6L9 9.6L5 12.2L2.4 10.4L-0.5 9.6Z" }, { f: "#e0d4b0", d: "M-0.5 3.2H18.7V5.6H-0.5Z" },
+            { s: "#7a3a1e", w: 0.4, d: "M-0.5 4.4L1 3.8L2.5 5L4 3.8L5.5 5L7 3.8L8.5 5L10 3.8L11.5 5L13 3.8L14.5 5L16 3.8L17.5 5" }, { s: "#1e2610", w: 0.4, d: "M18 -0.6L18.6 3L18 6.4L14 7.6L9 9.6L5 12.2L2.4 10.4L-0.5 9.6" },
+            { night: 1, s: "#8a8ca8", w: 0.35, d: "M-0.5 -0.6H18L18.6 3L18 6.4L14 7.6L9 9.6L5 12.2L2.4 10.4L-0.5 9.6" }];
+        return { name: "The Good, the Bad and the Furry", tags: ["common"], stripes: false, rimDark: "#8a8ca8",
+        body: P.map(m => Object.assign({ uv: true, low: true }, m)),
+        leg: P.map(m => Object.assign({ up: true, uv: true, low: true, hind: false }, m)),
+        head: [{ f: "#36421e", s: "#1e2610", w: 0.2, d: "M1.2 10.2Q6.5 13.2 11.8 10.2L12 12Q6.5 15 1 12Z" }, { s: "#e0d4b0", w: 0.5, d: "M1.4 11.2Q6.5 14 11.8 11.2" },
             { f: "#4a3626", s: "#7a8496", w: 0.2, d: "M3.4 3.9Q3.2 0.6 6.5 0.4Q9.8 0.6 9.6 3.9Z" }, { f: "#36261a", d: "M7.6 0.5Q9.8 0.8 9.6 3.9H8.2Q8.6 1.6 7.6 0.5Z" }, { f: "#a08868", d: "M3.4 2.9H9.6V3.6H3.4Z" },
-            { f: "#4a3626", s: "#7a8496", w: 0.2, d: "M-1.8 3.9H14.8Q15.4 4.3 14.8 4.8H-1.8Q-2.4 4.3 -1.8 3.9Z" }] }),
+            { f: "#4a3626", s: "#7a8496", w: 0.2, d: "M-1.8 3.9H14.8Q15.4 4.3 14.8 4.8H-1.8Q-2.4 4.3 -1.8 3.9Z" }] }; },
     // a wide sash in three bands, blue, white and red, from the shoulder across the back to the far hip, edged; a plain red
     // flag on a wooden pole held up in front, the cloth flying back above the head, its folds shaded, a gilt finial
     // (b3-sash/w2; b3-redflag/w1)
