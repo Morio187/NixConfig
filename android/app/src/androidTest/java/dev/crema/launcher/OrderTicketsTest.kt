@@ -40,6 +40,7 @@ class OrderTicketsTest {
     private val nm = ctx.getSystemService(NotificationManager::class.java)
     private val component = "${ctx.packageName}/${Dots::class.java.name}"
     private var had = false
+    private var font = ""
     private val got = mutableListOf<String>()
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
@@ -56,6 +57,7 @@ class OrderTicketsTest {
         ctx.registerReceiver(receiver, IntentFilter("dev.crema.launcher.TICKET_TEST"), Context.RECEIVER_NOT_EXPORTED)
     }
     @After fun tidy() {
+        if (font.isNotEmpty()) sh("settings put system font_scale $font")
         nm.cancelAll()
         runCatching { ctx.unregisterReceiver(receiver) }
         sh("cmd notification ${if (had) "allow_listener" else "disallow_listener"} $component")
@@ -122,6 +124,36 @@ class OrderTicketsTest {
             // a tap opens it, and as in the shade an auto-cancel one goes
             rule.onNode(hasText("Table four"), true).performScrollTo().performClick()
             rule.waitUntil(5000) { heard("open-3") && !live(3) }
+        }
+    }
+
+    // at font 2.0 the open reply field pushed Send under the keyboard (only the keyboard's own send key reached it): with
+    // the reply field focused and the keyboard up, Send shows above the keys without the test scrolling
+    @Test fun sendStaysAboveTheKeyboardAtLargeFont() {
+        font = sh("settings get system font_scale").trim().takeIf { it.isNotEmpty() && it != "null" } ?: "1.0"
+        sh("settings put system font_scale 2.0")
+        sh("cmd notification allow_listener $component")
+        post(1, "Flat white ready", actions = true)
+        rule.waitUntil(10_000) { Tickets.slips.value.any { it.title == "Flat white ready" } }
+        ActivityScenario.launch(HomeActivity::class.java).use {
+            open()
+            rule.waitUntil(5000) { shown("Flat white ready") }
+            rule.onNode(hasText("Reply") and hasTestTag("ticket-stub"), true).performScrollTo().performClick()
+            rule.waitUntil(3000) { has("ticket-reply") }
+            rule.onNodeWithTag("ticket-reply", true).performClick() // as a finger: the field takes the focus, the keyboard comes up
+            ui.serviceInfo = ui.serviceInfo.apply { flags = flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
+            val keys = { ui.windows.firstOrNull { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+                ?.let { w -> android.graphics.Rect().also { w.getBoundsInScreen(it) } }?.takeIf { it.height() > 0 } }
+            rule.waitUntil(5000) { keys() != null }
+            val send = { rule.onAllNodes(hasText("Send") and hasTestTag("ticket-stub"), true).fetchSemanticsNodes().singleOrNull() }
+            // whole inside the centre's scroll (its bounds in the root are clipped to the fold) and over the keys
+            val above = { send()?.let { n -> n.boundsInRoot.height >= n.size.height && n.positionOnScreen.y + n.size.height <= keys()!!.top && n.positionOnScreen.y >= 0 } == true }
+            try { rule.waitUntil(5000) { above() } } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
+                throw AssertionError("Send is not above the keyboard: its bottom ${send()?.let { it.positionOnScreen.y + it.size.height }}, the keys' top ${keys()?.top}, shown ${send()?.boundsInRoot?.height} of ${send()?.size?.height}", e)
+            }
+            rule.onNodeWithTag("ticket-reply", true).performTextInput("On my way")
+            rule.onNode(hasText("Send") and hasTestTag("ticket-stub"), true).performClick()
+            rule.waitUntil(3000) { heard("reply-1:On my way") }
         }
     }
 

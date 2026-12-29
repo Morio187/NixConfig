@@ -216,6 +216,10 @@ fun ControlCentre(look: Look, p: Palette, clean: (() -> Unit)? = null, close: ()
     fun open(i: Intent) = runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { android.util.Log.w("crema-centre", "no page for ${i.action}", it) }
     val title = @Composable { s: String -> Text(Words.of(s), color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp)) }
     Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) { LookText(look) {
+        // a keyboard shrinks the centre's window rather than panning it (it kept only the focused field over the keys, a
+        // ticket's Send under it went below them at a large font); its scroll then shows what is asked into view
+        val dv = androidx.compose.ui.platform.LocalView.current
+        LaunchedEffect(dv) { (dv.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE) }
         Column(Modifier.fillMaxWidth().padding(12.dp).heightIn(max = 760.dp).background(p.surface, RoundedCornerShape(r)).verticalScroll(rememberScrollState()).padding(18.dp).testTag("centre")) {
             if (report) { BatteryReport(look, p, power) { report = false }; return@Column }
             // the clock and the mug, as the bar's two ends

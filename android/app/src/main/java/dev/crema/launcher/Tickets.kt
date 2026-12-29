@@ -16,6 +16,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -205,6 +206,18 @@ private fun Slip(look: Look, p: Palette, s: Tickets.Slip, opened: () -> Unit) {
         }
         fun send(a: Notification.Action, i: Int) { if (reply.isNotBlank() && Tickets.act(ctx, a, reply.trim())) { torn = torn + i; replying = false; reply = "" } }
         val stub = s.stubs.firstOrNull()
+        // at a large font the window shrinks for the keyboard once the field has the focus, and only the field was kept in
+        // view: Send, under it, went below the fold. So the stubs are asked into view when the pen opens and whenever the
+        // window's height changes while it is open
+        val sight = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+        val view = androidx.compose.ui.platform.LocalView.current
+        androidx.compose.runtime.DisposableEffect(replying, view) {
+            if (!replying) return@DisposableEffect onDispose {}
+            val l = android.view.View.OnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+                if (bottom - top != oldBottom - oldTop) scope.launch { sight.bringIntoView() } }
+            view.addOnLayoutChangeListener(l); scope.launch { sight.bringIntoView() }
+            onDispose { view.removeOnLayoutChangeListener(l) }
+        }
         // the reply, written on a dotted line above the stubs; the keyboard's send or the Send stub sends it
         if (replying && stub != null && Tickets.replies(stub)) {
             val faint = p.inkFaint
@@ -222,7 +235,7 @@ private fun Slip(look: Look, p: Palette, s: Tickets.Slip, opened: () -> Unit) {
         val shown = s.stubs.withIndex().filter { it.index !in torn }
         if (shown.isNotEmpty()) {
             val faint = p.inkFaint
-            Row(Modifier.fillMaxWidth().drawBehind {
+            Row(Modifier.fillMaxWidth().bringIntoViewRequester(sight).drawBehind {
                 drawLine(faint, Offset(6.dp.toPx(), 0f), Offset(size.width - 6.dp.toPx(), 0f), 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(2f, 6f)))
             }) {
                 for ((i, a) in shown) {
