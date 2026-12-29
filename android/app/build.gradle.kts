@@ -1,3 +1,5 @@
+import java.security.MessageDigest
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -15,6 +17,7 @@ android {
         versionCode = 1
         versionName = "0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") } // the Pixel and the emulator: the OCR's native code only for these two
     }
     buildTypes {
         release {
@@ -32,6 +35,21 @@ android {
     androidResources { noCompress += "wav" } // SoundPool opens them as file descriptors
 }
 
+// the one JitPack file, pinned: preBuild, the first task of every variant (debug, release, their tests), checks it
+// before anything compiles, merges or packages it
+val tessAar = "cz.adaptech.tesseract4android:tesseract4android:4.9.0"
+val tessSha256 = "bce5d6413a1a5ae3d7240033fbbc851ba3217d0a08d9769400e17a077f42cb2a"
+val checkTessAar by tasks.registering {
+    val aar = configurations.detachedConfiguration(dependencies.create("$tessAar@aar")).apply { isTransitive = false }
+    inputs.files(aar)
+    doLast {
+        val f = aar.singleFile
+        val sum = MessageDigest.getInstance("SHA-256").digest(f.readBytes()).joinToString("") { "%02x".format(it) }
+        if (sum != tessSha256) throw GradleException("$tessAar: sha256 $sum is not the pinned $tessSha256 ($f); not building with it")
+    }
+}
+tasks.named("preBuild") { dependsOn(checkTessAar) }
+
 dependencies {
     val bom = platform("androidx.compose:compose-bom:2025.06.00")
     implementation(bom)
@@ -48,6 +66,7 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:1.4.2")
     implementation("androidx.camera:camera-view:1.4.2")
     implementation("com.google.zxing:core:3.5.3")
+    implementation(tessAar) // photo text search: Tesseract and Leptonica (Apache 2.0, BSD); licences in assets/licences
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")
     testImplementation("com.google.android.material:material:1.12.0") // its colour utilities: tools/MonetTable, the system scheme per look

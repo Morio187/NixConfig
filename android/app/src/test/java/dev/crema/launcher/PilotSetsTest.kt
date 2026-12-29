@@ -13,7 +13,8 @@ import java.io.File
 // save with the sets the phone runs (assets/cat.js: S.sets, and catGifts for the rewards it hands the cat). The copy is
 // a folder holding the laptop's wardrobe.json and club.json, given as -DpilotSave=<dir> or PILOT_SAVE=<dir>; without one
 // the test is skipped. Before: today's sets with the six put back. Rules: a set only gets smaller, no finished set comes
-// undone, no reward goes off, no set drops below 3. A set the change newly completes is printed, loudly, not failed.
+// undone, no reward goes off, no set drops below 3. A set the change newly completes is printed, loudly; only a set that
+// shrinks may become newly complete.
 class PilotSetsTest {
     private val left = mapOf(
         "main-origins" to listOf("yemeni-anaerobic", "peruvian-anaerobic", "honduran-anaerobic", "sumatran-french-press", "sumatran-anaerobic",
@@ -62,8 +63,13 @@ class PilotSetsTest {
             if (!done(b) && done(a)) fresh += id
             if (a.size != b.size) println("$id: ${b.count { owned.optInt(it) > 0 }}/${b.size} -> ${a.count { owned.optInt(it) > 0 }}/${a.size}" + if (done(a)) " complete" else " open")
         }
+        // only a set that shrinks may become newly complete; a reward only lights up where that set's switch was already on
+        // (the user switches a reward on only for a complete set: SetsTab shows the switch then, cat.js setTrick refuses otherwise)
+        val shrunk = after.filter { (id, a) -> a.size != before.getValue(id).size }.keys
+        assertTrue("newly complete without shrinking: ${fresh - shrunk}", shrunk.containsAll(fresh))
         val rewards = { m: Map<String, List<String>> -> m.filter { (id, s) -> on.optBoolean(id) && done(s) }.keys }
-        assertEquals("the same rewards on", rewards(before), rewards(after))
+        assertTrue("a reward went off", rewards(after).containsAll(rewards(before)))
+        assertTrue("a reward lit up outside the newly complete sets", fresh.containsAll(rewards(after) - rewards(before)))
         assertEquals("catGifts hands the cat every reward on", rewards(after).size, all.getInt("gifts"))
         println(if (fresh.isEmpty()) "no set newly completed" else "!!!!!!!! NEWLY COMPLETED BY THE CHANGE: ${fresh.joinToString()} !!!!!!!!")
     }
