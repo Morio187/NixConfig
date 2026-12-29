@@ -7,15 +7,17 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.io.File
 
-// The pilot6 set change (Skins.js recast: five Origins and one Ghost tabby leave their sets), proved on a copy of a real
+// The pilot6 and batch 1 set change (Skins.js recast: fourteen Origins and two Ghost tabbies leave their sets), proved on a copy of a real
 // save with the sets the phone runs (assets/cat.js: S.sets, and catGifts for the rewards it hands the cat). The copy is
 // a folder holding the laptop's wardrobe.json and club.json, given as -DpilotSave=<dir> or PILOT_SAVE=<dir>; without one
 // the test is skipped. Before: today's sets with the six put back. Rules: a set only gets smaller, no finished set comes
 // undone, no reward goes off, no set drops below 3. A set the change newly completes is printed, loudly, not failed.
 class PilotSetsTest {
     private val left = mapOf(
-        "main-origins" to listOf("yemeni-anaerobic", "peruvian-anaerobic", "honduran-anaerobic", "sumatran-french-press", "sumatran-anaerobic"),
-        "main-ghost-tabbies" to listOf("coconut-ghost-tabby"))
+        "main-origins" to listOf("yemeni-anaerobic", "peruvian-anaerobic", "honduran-anaerobic", "sumatran-french-press", "sumatran-anaerobic",
+            "panama-anaerobic", "kenyan-anaerobic", "brazilian-anaerobic", "java-anaerobic", "kona-anaerobic", "colombian-anaerobic",
+            "guatemalan-anaerobic", "costa-rican-anaerobic", "burundi-anaerobic"),
+        "main-ghost-tabbies" to listOf("coconut-ghost-tabby", "almond-ghost-tabby"))
 
     @Test fun theSetChangeKeepsEveryFinishedSetAndReward() {
         val dir = System.getProperty("pilotSave") ?: System.getenv("PILOT_SAVE")
