@@ -346,9 +346,10 @@ class TinsTest {
         node("sell-all-amount").performTextReplacement("6"); rule.waitForIdle()
         rule.onNode(hasTestTag("sell-all-beans") and hasText("7 beans · Commonest tier first"), true).assertExists() // 5 commons at 1, 1 uncommon at 2
         node("sell-all").performClick(); tick(500)
-        rule.onNode(hasTestTag("sell-all") and hasText("Sell 6 spare copies for 7 beans? Press again.", substring = true), true).assertExists(); shot("sell-some-ask")
+        // a button's words are its own child: they show on its tag in the merged tree only
+        rule.onNode(hasTestTag("sell-all") and hasText("Sell 6 spare copies for 7 beans? Press again.", substring = true), false).assertExists(); shot("sell-some-ask")
         node("sell-all-amount").performTextReplacement("5"); rule.waitForIdle() // a changed amount takes the question back
-        rule.onNode(hasTestTag("sell-all") and hasText("Sell all duplicates", substring = true), true).assertExists()
+        rule.onNode(hasTestTag("sell-all") and hasText("Sell all duplicates", substring = true), false).assertExists()
         node("sell-all").performClick(); tick(500); assertEquals("asked first", 6L, owned()[a])
         val had = sum("beans")
         node("sell-all").performClick(); node("sell-all").performClick() // the second, and a quick third: paid once
@@ -364,7 +365,7 @@ class TinsTest {
         node("club-collection").performScrollToNode(hasTestTag("skin-$b")); node("skin-$b").performTouchInput { longClick() }
         until("sell-shiny"); assertEquals("3", typed("sell-shiny-amount"))
         node("sell-shiny-amount").performTextReplacement("2"); rule.waitForIdle()
-        rule.onNode(hasTestTag("sell-shiny") and hasText("Sell 2 shiny → 20 beans"), true).assertExists(); shot("sell-shiny-some")
+        rule.onNode(hasTestTag("sell-shiny") and hasText("Sell 2 shiny → 20 beans"), false).assertExists(); shot("sell-shiny-some")
         val before = sum("beans"); node("sell-shiny").performTouchInput { click(); advanceEventTime(80); click() }
         rule.waitUntil(5000) { shinies()[b] == 2L }; tick(1500)
         assertEquals("two sold, paid once", before + 20, sum("beans")); assertEquals(2L, shinies()[b])

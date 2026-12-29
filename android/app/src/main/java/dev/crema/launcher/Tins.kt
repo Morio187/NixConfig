@@ -156,7 +156,10 @@ class TinCounter(private val ctx: Context, private val scope: CoroutineScope) {
     suspend fun read() = withContext(Dispatchers.Main.immediate) { readStock(); readRest() }
     fun order(fn: String, kind: String, n: Long, done: suspend () -> Unit) = order(fn, kind, n, kind, done)
     // button: named where one thing has two of them side by side (Buy and Open). Buy that turns into Wear is one button
-    fun order(fn: String, kind: String, n: Long, button: String, done: suspend () -> Unit) {
+    fun order(fn: String, kind: String, n: Long, button: String, done: suspend () -> Unit) = order(fn, kind, n, button, -1, done)
+    // a sale: beans, what its button said it pays; refused if it would pay otherwise (cat-bridge.js sold)
+    fun sell(fn: String, kind: String, n: Long, beans: Long, done: suspend () -> Unit) = order(fn, kind, n, kind, beans, done)
+    private fun order(fn: String, kind: String, n: Long, button: String, beans: Long, done: suspend () -> Unit) {
         val turn = stock?.getLong("turn") ?: return
         if (!free(button)) return
         busy = true; said = null
@@ -167,7 +170,7 @@ class TinCounter(private val ctx: Context, private val scope: CoroutineScope) {
                 val t = now()
                 got = try {
                     CatJs.open(ctx)?.let { js -> Sync.change(ctx) { doc, device ->
-                        val s = js.call(fn, doc, kind, n, turn, device, System.currentTimeMillis(), t.toLocalDate().toString(), t.hour, Sky.kind ?: "")
+                        val s = js.call(fn, doc, kind, n, turn, device, System.currentTimeMillis(), t.toLocalDate().toString(), t.hour, Sky.kind ?: "", beans)
                         if (s == "null") null else JSONObject(s)
                     } }
                 } catch (e: Exception) {

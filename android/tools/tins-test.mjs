@@ -124,7 +124,7 @@ const count = m => Object.values(m || {}).reduce((a, b) => a + b, 0);
 }
 // ---- trade-ins, sales, roasts and wishes ----
 const deal = (doc, o = {}) => JSON.parse(B.tradeView(doc, me, o.day ?? DAY));
-const act = (fn, doc, kind, n = 1, o = {}) => JSON.parse(B[fn](doc, kind, n, o.turn ?? deal(doc).turn, me, NOW, DAY, o.hour ?? 12, ""));
+const act = (fn, doc, kind, n = 1, o = {}) => JSON.parse(B[fn](doc, kind, n, o.turn ?? deal(doc).turn, me, NOW, DAY, o.hour ?? 12, "", o.beans));
 const ofTier = t => S.list.filter(s => s.tier === t && s.pool === "main" && s.id !== "house").map(s => s.id);
 const [c1, c2, c3] = ofTier("common");
 { // one trade-in: five spares go, one skin of the tier above comes, one plain copy of each stays
@@ -202,6 +202,14 @@ const [c1, c2, c3] = ofTier("common");
     const s = act("tinSellShiny", doc, u1, 1), ws = file(s.doc);
     assert.deepEqual([s.n, s.beans, ws.shinies[u1], ws.owned[u1]], [1, 20, 2, 2]);
     assert.equal(act("tinSellShiny", doc, u1, 3), null, "the last shiny stays");
+    // the beans the question told: paid as told, or nothing; a sync that brings more commons changes what 2 of them pay
+    assert.equal(act("tinSell", doc, "all", 2, { beans: 2 }).beans, 2);
+    assert.equal(act("tinSell", doc, "all", 2, { beans: 3 }), null, "another price than told");
+    const asked = club({ owned: { [c1]: 2, [u1]: 3 } }), q = deal(asked), synced = club({ owned: { [c1]: 4, [u1]: 3 } });
+    assert.deepEqual([q.sale.n, q.sale.beans], [3, 5]);
+    assert.equal(act("tinSell", synced, "all", 3, { beans: q.sale.beans }), null, "three commons now: 3 beans, not the 5 told");
+    assert.equal(act("tinSellShiny", doc, u1, 1, { beans: 20 }).beans, 20);
+    assert.equal(act("tinSellShiny", doc, u1, 1, { beans: 10 }), null);
     const mix = deal(club({ owned: { [c1]: 3, [u1]: 2, [c2]: 2 } })).sale.steps;
     assert.deepEqual(mix, [[3, 1], [1, 2]], "commonest first, one step a tier");
 }

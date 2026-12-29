@@ -82,15 +82,15 @@ internal fun TradeAll(look: Look, p: Palette, c: TinCounter, t: JSONObject, r: D
                 if (c.free("all")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinTrade", "all", 1, done) }
             }
             SellSome(n, steps(sale), "sell-all", look, p, { _, _ -> Words.of(ctx, "Sell all duplicates") },
-                { k, b -> Words.of(ctx, "Sell %1\$s for %2\$s? Press again.").format(some(k, "spare copy", "spare copies", ctx), some(b, "bean", "beans", ctx)) }) { k ->
-                if (c.free("all")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinSell", "all", k, done) }
+                { k, b -> Words.of(ctx, "Sell %1\$s for %2\$s? Press again.").format(some(k, "spare copy", "spare copies", ctx), some(b, "bean", "beans", ctx)) }) { k, b ->
+                if (c.free("all")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.sell("tinSell", "all", k, b, done) }
             }
             Said(look, p, c, "tinSell")
             // the shinies past the first of each skin, 10x a plain duplicate; Sell all duplicates and the trade-in leave them
             val shy = t.optJSONObject("shinySale"); val sn = shy?.getLong("n") ?: 0
             SellSome(sn, steps(shy), "sell-shinies", look, p, { _, _ -> Words.of(ctx, "Sell duplicate shinies") },
-                { k, b -> Words.of(ctx, "Sell %1\$s for %2\$s? Press again.").format(some(k, "spare shiny", "spare shinies", ctx), some(b, "bean", "beans", ctx)) }) { k ->
-                if (c.free("all")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinSellShiny", "all", k, done) }
+                { k, b -> Words.of(ctx, "Sell %1\$s for %2\$s? Press again.").format(some(k, "spare shiny", "spare shinies", ctx), some(b, "bean", "beans", ctx)) }) { k, b ->
+                if (c.free("all")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.sell("tinSellShiny", "all", k, b, done) }
             }
             Said(look, p, c, "tinSellShiny")
         }
@@ -103,7 +103,7 @@ private fun steps(sale: JSONObject?) = sale?.optJSONArray("steps")?.let { a -> L
 // a sale of every spare, or of as many as typed (AmountField), its beans shown before it goes. ask: the second press
 // the sales of all ask for; fewer than all of those go the commonest tier first (Skins.js saleOrder), and it says so
 @Composable
-internal fun SellSome(all: Long, steps: List<Pair<Long, Long>>, tag: String, look: Look, p: Palette, text: (n: Long, beans: Long) -> String, ask: ((n: Long, beans: Long) -> String)?, sell: (Long) -> Unit) {
+internal fun SellSome(all: Long, steps: List<Pair<Long, Long>>, tag: String, look: Look, p: Palette, text: (n: Long, beans: Long) -> String, ask: ((n: Long, beans: Long) -> String)?, sell: (n: Long, beans: Long) -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var typed by remember(all) { mutableStateOf("$all") } // everything until changed; a count changed by a sale or a sync starts over
     val n = amountOf(typed); val beans = beansFor(steps, n)
@@ -114,9 +114,9 @@ internal fun SellSome(all: Long, steps: List<Pair<Long, Long>>, tag: String, loo
             Text(if (n > all) Words.of("At most %1\$s to sell").format(grouped(all)) else if (n == 0L) "" else some(beans, "bean", "beans", ctx) + if (n < all && ask != null) " · " + Words.of("Commonest tier first") else "",
                 color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.weight(1f).padding(start = 12.dp).semantics { liveRegion = LiveRegionMode.Polite }.testTag("$tag-beans"))
         }
-        // a changed amount takes back a press that asked
-        if (ask != null) Twice(text(n, beans), ask(n, beans), n to all, look, p, Modifier.fillMaxWidth().testTag(tag), on = n in 1..all) { sell(n) }
-        else Press(text(n, beans), look, p, Modifier.fillMaxWidth().testTag(tag), fill = false, on = n in 1..all) { sell(n) }
+        // a changed amount or price takes back a press that asked; the sale pays what the button said, or nothing
+        if (ask != null) Twice(text(n, beans), ask(n, beans), Triple(n, all, beans), look, p, Modifier.fillMaxWidth().testTag(tag), on = n in 1..all) { sell(n, beans) }
+        else Press(text(n, beans), look, p, Modifier.fillMaxWidth().testTag(tag), fill = false, on = n in 1..all) { sell(n, beans) }
     }
 }
 
@@ -177,8 +177,8 @@ internal fun SkinCard(look: Look, p: Palette, c: TinCounter, v: ClubView, id: St
                 if (own != null && own.getInt("shiny") > 0 && id == v.equipped) Press(Words.of(if (v.wornShiny) "Wear it plain" else "Wear it shiny"), look, p, Modifier.fillMaxWidth().testTag("shiny"), fill = !v.wornShiny) { order("wearShiny") }
                 // the shinies past the first, for 10x a plain duplicate's beans (Skins.js sellShinies)
                 if (own != null && own.optLong("shinySell") > 0) own.getLong("shinySell").let { all ->
-                    SellSome(all, listOf(all to own.getLong("shinyBeans") / all), "sell-shiny", look, p, { k, b -> Words.of(ctx, "Sell %1\$s shiny → %2\$s").format(grouped(k), some(b, "bean", "beans", ctx)) }, null) { k ->
-                        if (c.free(id)) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order("tinSellShiny", id, k, done) }
+                    SellSome(all, listOf(all to own.getLong("shinyBeans") / all), "sell-shiny", look, p, { k, b -> Words.of(ctx, "Sell %1\$s shiny → %2\$s").format(grouped(k), some(b, "bean", "beans", ctx)) }, null) { k, b ->
+                        if (c.free(id)) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.sell("tinSellShiny", id, k, b, done) }
                     }
                 }
                 if (t != null && !secret) {

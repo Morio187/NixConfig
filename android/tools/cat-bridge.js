@@ -393,9 +393,10 @@ function tinTrade(doc, kind, n, turn, device, now, day, hour) {
     var t = S.tally(null, draws);
     return shown(c, kind, draws, t, payOut(c, t.xp, t.beans, { trades: draws.length }, device, now, day, hour), 0);
 }
-// n: the copies the button named, all or the amount typed (the commonest tier first); a sync in between may have changed them
-function sold(c, r, n, device, now, day, hour) {
-    if (!r || !r.beans || r.n !== n) return "null";
+// n: the copies the button named, all or the amount typed (the commonest tier first); beans: what its question said they pay,
+// if it asked. A sync in between may have changed them: then nothing is sold, never another price than the one told
+function sold(c, r, n, device, now, day, hour, beans) {
+    if (!r || !r.beans || r.n !== n || beans >= 0 && r.beans !== beans) return "null";
     own(c, r.owned, device, now, day);
     if (r.shinies) { // the shinies sold, as counts beside the copies
         var by = {};
@@ -405,15 +406,16 @@ function sold(c, r, n, device, now, day, hour) {
     payOut(c, 0, r.beans, {}, device, now, day, hour);
     return JSON.stringify({ doc: JSON.stringify(c.d), n: r.n, beans: r.beans });
 }
-function tinSell(doc, kind, n, turn, device, now, day, hour) {
+// sky: unused here (TinCounter.order passes every order the same); beans: as sold's
+function tinSell(doc, kind, n, turn, device, now, day, hour, sky, beans) {
     var c = tinClub(doc, device, day);
-    return !c || c.turn !== turn ? "null" : sold(c, S.sellAll(c.owned, c.shinies, keeps(c), n), n, device, now, day, hour);
+    return !c || c.turn !== turn ? "null" : sold(c, S.sellAll(c.owned, c.shinies, keeps(c), n), n, device, now, day, hour, beans);
 }
 // "Sell duplicate shinies" (S.sellShinies): kind, a skin's id or "all"
-function tinSellShiny(doc, kind, n, turn, device, now, day, hour) {
+function tinSellShiny(doc, kind, n, turn, device, now, day, hour, sky, beans) {
     var c = tinClub(doc, device, day);
     if (!c || c.turn !== turn || (kind !== "all" && !S.byId[kind])) return "null";
-    return sold(c, S.sellShinies(c.owned, c.shinies, keeps(c), kind === "all" ? undefined : kind, n), n, device, now, day, hour);
+    return sold(c, S.sellShinies(c.owned, c.shinies, keeps(c), kind === "all" ? undefined : kind, n), n, device, now, day, hour, beans);
 }
 // kind: a skin's id, or "all"
 function tinRoast(doc, kind, n, turn, device, now, day, hour) {
