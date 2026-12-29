@@ -190,9 +190,10 @@ Singleton {
 
     readonly property QtObject size: QtObject {
         readonly property var w: root.world.sizes ?? ({})
-        readonly property int small: w.small ?? 11
-        readonly property int body: w.body ?? 13
-        readonly property int label: w.label ?? 14
+        readonly property real k: root.world.text ?? 1 // a ui face with a small x-height, set to the house's
+        readonly property int small: Math.round((w.small ?? 11) * k)
+        readonly property int body: Math.round((w.body ?? 13) * k)
+        readonly property int label: Math.round((w.label ?? 14) * k)
         readonly property int title: w.title ?? 17
         readonly property int large: w.large ?? 24
         readonly property int huge: w.huge ?? 44

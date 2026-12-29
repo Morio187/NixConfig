@@ -758,6 +758,8 @@ fun Home(apps: LauncherApps) {
             }
         }
     }
+    // a look whose body face runs small (World.text: Hollow roast's Linden Hill) sets home's text larger, as the laptop's sizes
+    LookText(look) {
     Box(
         Modifier.fillMaxSize().testTag("home").semantics { this[BarIconsDark] = barIconsDark; if (bridge != null) this[WallBridge] = true }
             .drawBehind { bridge?.let { b -> val k = maxOf(size.width / b.width, size.height / b.height) // as the system: cover, centred
@@ -1102,7 +1104,7 @@ fun Home(apps: LauncherApps) {
         // anchored where the finger was, in the look's own colours and corners, as the app menu is
         Box(Modifier.offset { menuAt }.size(1.dp)) {
         androidx.compose.material3.DropdownMenu(homeMenu, { homeMenu = false }, containerColor = p.raised,
-            shape = RoundedCornerShape((10 * look.world.round).dp), border = androidx.compose.foundation.BorderStroke(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f))) {
+            shape = RoundedCornerShape((10 * look.world.round).dp), border = androidx.compose.foundation.BorderStroke(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f))) { LookText(look) {
             var more by remember { mutableStateOf(false) } // gone with the menu, so it always opens on the short list
             val penned = Pens.kit?.sets?.containsKey(look.world.pen) == true
             // At most seven rows a list: anything new goes under More.
@@ -1125,7 +1127,7 @@ fun Home(apps: LauncherApps) {
             )) androidx.compose.material3.DropdownMenuItem(text = { Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { if (label != "More") homeMenu = false; act() },
                 // the look's pen marks a row where it has a drawing for it (Pens.kt); a look without a pen keeps plain rows
                 leadingIcon = if (penned) { { PenIcon(look, menuIcon.getValue(label), p.ink, 20.dp, dark = p.raised.luminance() < 0.4f) } } else null) // the ground under it: p may be a washed copy
-        }
+        } }
         }
         openFolder?.let { e -> Folder.of(e)?.let { f ->
             FolderSheet(f, f.keys.mapNotNull(app), apps, look, pal(4), drag, folderAway, panel = preview,
@@ -1186,6 +1188,7 @@ fun Home(apps: LauncherApps) {
         }
         AnimatedVisibility(wallSheet, preview, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) { WallSheet(look, dark) { wallSheet = false } }
     }
+    } // LookText
 }
 
 // each app's glyph, made once off the main thread (a 144-px bitmap of a drawable cost a frame each in composition)

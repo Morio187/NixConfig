@@ -711,7 +711,8 @@ Scope {
                     }
                     Column {
                         spacing: 0
-                        topPadding: 4 // the date's fixed line leaves room under its glyphs: centre what shows
+                        topPadding: Theme.world.outline === "notched" ? 0 : 4 // the date's fixed line leaves room under its glyphs: centre what shows
+                        // (a notched look's date, Linden Hill at its larger size, would reach the foot's edge: board and date 2 px up, centred in the slot)
                         // the time on split-flap cards, like a café order board
                         Row {
                             anchors.horizontalCenter: parent.horizontalCenter

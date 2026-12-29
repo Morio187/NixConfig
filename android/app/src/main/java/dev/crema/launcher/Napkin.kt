@@ -37,7 +37,7 @@ fun Napkin(look: Look, p: Palette, close: () -> Unit) {
     val ctx = LocalContext.current
     var text by remember { mutableStateOf(ctx.getSharedPreferences("crema", android.content.Context.MODE_PRIVATE).getString("napkin", "")!!.let { TextFieldValue(it, TextRange(it.length)) }) }
     val at = remember { FocusRequester() }
-    Dialog(close) {
+    Dialog(close) { LookText(look) {
         LaunchedEffect(Unit) { at.requestFocus() }
         val fold = 22.dp
         Column(
@@ -56,5 +56,5 @@ fun Napkin(look: Look, p: Palette, close: () -> Unit) {
                 decorationBox = { field -> Box { if (text.text.isEmpty()) Text("Jot something down…", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp); field() } },
             )
         }
-    }
+    } }
 }

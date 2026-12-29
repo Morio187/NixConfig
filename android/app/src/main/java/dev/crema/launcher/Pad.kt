@@ -63,7 +63,7 @@ fun Pad(look: Look, p: Palette, close: () -> Unit) {
     val picture = rememberGraphicsLayer()
     var keeping by remember { mutableStateOf(false) }
     val drawn = PadInk.turn >= 0 && PadInk.strokes.isNotEmpty()
-    Dialog(close, DialogProperties(dismissOnClickOutside = false)) {
+    Dialog(close, DialogProperties(dismissOnClickOutside = false)) { LookText(look) {
         Column(Modifier.fillMaxWidth().background(p.surface).padding(20.dp), Arrangement.spacedBy(12.dp)) {
             Text(look.world.word("orderpad", "Order pad"), color = p.ink, fontFamily = look.world.display, fontSize = 20.sp)
             Canvas(
@@ -102,7 +102,7 @@ fun Pad(look: Look, p: Palette, close: () -> Unit) {
                 }
             }
         }
-    }
+    } }
 }
 
 // an app may add its own pictures without a permission. Pending until it is whole, and gone again if writing fails

@@ -57,7 +57,7 @@ fun Spike(look: Look, p: Palette, close: () -> Unit) {
     // the newest order is in sight, also when the list opens
     LaunchedEffect(orders.size) { if (orders.isNotEmpty()) list.scrollToItem(orders.size - 1) }
     DisposableEffect(Unit) { onDispose { add() } } // typed and not yet added isn't lost, however the list closes (back, a tap beside it, Home)
-    Dialog(close) {
+    Dialog(close) { LookText(look) {
         Column(Modifier.fillMaxWidth().background(p.surface, RoundedCornerShape((10 * look.world.round).dp)).padding(20.dp)) {
             Text(look.world.word("orders", "To-dos"), color = p.ink, fontFamily = look.world.display, fontSize = 20.sp)
             LazyColumn(Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(max = 320.dp).testTag("spike-list"), list) {
@@ -87,5 +87,5 @@ fun Spike(look: Look, p: Palette, close: () -> Unit) {
             }
             if (orders.any { it[0] == 'x' }) Press("Clear the done ones", look, p, Modifier.padding(top = 8.dp), fill = false) { keep(orders.filter { it[0] != 'x' }) }
         }
-    }
+    } }
 }

@@ -127,7 +127,7 @@ private fun FlapDigit(c: Char, look: Look, h: Dp) {
     @Composable fun half(ch: Char, top: Boolean, m: Modifier = Modifier) =
         Box(m.width(w).height(h / 2).clipToBounds().background(slate, if (top) RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp) else RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp))) {
             Box(Modifier.fillMaxWidth().wrapContentHeight(Alignment.Top, unbounded = true).height(h).offset(y = if (top) 0.dp else -h / 2), contentAlignment = Alignment.Center) {
-                Text(ch.toString(), color = chalk, fontFamily = look.world.display, fontSize = (h.value * 0.62f).sp, fontWeight = FontWeight.Medium)
+                Text(ch.toString(), color = chalk, fontFamily = look.world.figures, fontSize = (h.value * 0.62f).sp, fontWeight = FontWeight.Medium)
             }
         }
     val t = flip.value
@@ -212,7 +212,7 @@ fun ControlCentre(look: Look, p: Palette, clean: (() -> Unit)? = null, close: ()
     }
     fun open(i: Intent) = runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { android.util.Log.w("crema-centre", "no page for ${i.action}", it) }
     val title = @Composable { s: String -> Text(Words.of(s), color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp)) }
-    Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) { LookText(look) {
         Column(Modifier.fillMaxWidth().padding(12.dp).heightIn(max = 760.dp).background(p.surface, RoundedCornerShape(r)).verticalScroll(rememberScrollState()).padding(18.dp).testTag("centre")) {
             if (report) { BatteryReport(look, p, power) { report = false }; return@Column }
             // the clock and the mug, as the bar's two ends
@@ -264,7 +264,7 @@ fun ControlCentre(look: Look, p: Palette, clean: (() -> Unit)? = null, close: ()
             title("Toggles")
             Toggles(look, p, ::open)
         }
-    }
+    } }
 }
 
 // the laptop's barista modes (Barista.kt): a tap turns one on, again turns it off; without the access, one line to Android's page

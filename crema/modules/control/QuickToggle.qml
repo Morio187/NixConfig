@@ -107,7 +107,7 @@ Tap {
                 Layout.fillWidth: true
                 id: titleText
                 text: root.title
-                font.pixelSize: Math.max(Theme.size.body - 3, Math.floor(Theme.size.body * root.titleScale))
+                font.pixelSize: Math.max(Math.round(Theme.size.body - 3 * Theme.size.k), Math.floor(Theme.size.body * root.titleScale)) // the floor in house x-height (Theme.size.k)
                 elide: Text.ElideRight
                 color: root.fg
                 font.weight: Font.Medium

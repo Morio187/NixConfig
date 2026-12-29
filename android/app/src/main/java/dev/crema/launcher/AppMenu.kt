@@ -80,7 +80,7 @@ fun AppMenu(open: Boolean, app: LauncherActivityInfo, apps: LauncherApps, look: 
         },
         onDismissRequest = close,
         properties = androidx.compose.ui.window.PopupProperties(focusable = true),
-    ) {
+    ) { LookText(look) {
     androidx.compose.foundation.layout.Column(Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max)
         .background(p.raised, RoundedCornerShape((10 * look.world.round).dp))
         .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), RoundedCornerShape((10 * look.world.round).dp)).padding(vertical = 6.dp)) {
@@ -113,6 +113,6 @@ fun AppMenu(open: Boolean, app: LauncherActivityInfo, apps: LauncherApps, look: 
         if (facts != null) Text(facts, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp).testTag("app-facts"))
     }
-    }
+    } }
 }
 

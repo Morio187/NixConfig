@@ -2,8 +2,16 @@ package dev.crema.launcher
 
 import android.content.Context
 import android.graphics.Typeface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import kotlin.math.roundToInt
 import org.json.JSONObject
 
 // The laptop shell's looks (assets/looks.json, exported from crema/theme by android/tools/export.js): the house,
@@ -48,11 +56,37 @@ class World(
     val outline: String = "", // a look's panel outline: "arch", "tag", "shield", "bamboo", "inked", "pricked", "gable", "skew", "hull", "crt", "taped" or "notched" (Surface.kt lookShape, lookSurface)
     val button: String = "", // its buttons: "pill", "square", "bevel", "inked", "pricked", "gable", "skew", "hull", "crt", "taped" or "notched" (Surface.kt lookButton)
     val slider: String = "", // its sliders: "bamboo" or "straw" (Surface.kt lookTrack)
+    val text: Float = 1f, // its body face's size factor, where that face's x-height is small (Themes.js text; LookText)
+    figuresOf: () -> FontFamily = displayOf, // the flap clock's figures (FlapDigit.qml: Cinzel's looks keep the house's Besley)
 ) {
     // a look's faces load when it is first drawn, not all 56 at start (they cost a frame each on the main thread)
     val display: FontFamily by lazy(displayOf)
     val ui: FontFamily by lazy(uiOf)
+    val figures: FontFamily by lazy(figuresOf)
     fun word(key: String, plain: String): String = words?.get(key) as? String ?: plain
+}
+
+// a look whose body face has a small x-height (World.text) sets every sp that much larger, through the system's own
+// font scale, so its text matches the house's; never past what the largest system scale (2.0) gives the house. Home's
+// root wears it, and each popup and dialog again, as they start over from the system's density; a second wrap keeps one
+@Composable
+fun LookText(look: Look, content: @Composable () -> Unit) {
+    val d = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides remember(d, look.world.text) { textScaled(d, look.world.text) }, content = content)
+}
+
+private fun textScaled(d: Density, text: Float): Density {
+    if (d is TextScaled) return d
+    val k = minOf(text, 2f / d.fontScale).coerceAtLeast(1f)
+    return if (k == 1f) d else TextScaled(d, k)
+}
+
+private class TextScaled(val base: Density, val k: Float) : Density by base {
+    override val fontScale: Float get() = base.fontScale * k
+    override fun TextUnit.toDp(): Dp = with(base) { (this@toDp * k).toDp() }
+    override fun TextUnit.toPx(): Float = toDp().toPx()
+    override fun TextUnit.roundToPx(): Int = toPx().roundToInt()
+    override fun Dp.toSp(): TextUnit = with(base) { this@toSp.toSp() } / k
 }
 
 // a look's texture tile (crema/theme/textures, exported by tools/export.js): a w × h px grid of paths, each filled, or
@@ -146,6 +180,8 @@ object Looks {
                     outline = w.optString("outline"),
                     button = w.optString("button"),
                     slider = w.optString("slider"),
+                    text = w.optDouble("text", 1.0).toFloat(),
+                    figuresOf = w.getString("display").let { n -> { family(if (n == "Cinzel") "Besley" else n) } },
                 ),
             )
         }

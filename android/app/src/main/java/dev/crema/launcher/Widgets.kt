@@ -420,7 +420,7 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
             }
         } }
         val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp - 24.dp
-        androidx.compose.ui.window.Popup(popupPositionProvider = place, properties = androidx.compose.ui.window.PopupProperties(focusable = false)) {
+        androidx.compose.ui.window.Popup(popupPositionProvider = place, properties = androidx.compose.ui.window.PopupProperties(focusable = false)) { LookText(look) {
             androidx.compose.foundation.layout.FlowRow(Modifier.widthIn(max = wide).testTag("widget-chips").background(p.raised, shape)
                 .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), shape).padding(8.dp),
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
@@ -434,7 +434,7 @@ fun WidgetView(spec: Widgets.Spec, columns: Int, cellW: androidx.compose.ui.unit
                 if (stack) stackActs().forEach { (l, act) -> chip(l, act = act) }
                 chip("Done", "chip-done") { onEdit(false) }
             }
-        }
+        } }
     }
 }
 

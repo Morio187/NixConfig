@@ -39,7 +39,7 @@ const tile = (id, mode) => {
 };
 const tokens = w => ({ round: w.round, border: w.border, bevel: !!w.bevel, display: w.display, ui: w.ui, caps: !!w.caps,
     track: w.track ?? 0, signature: w.signature ?? "", props: w.props ?? null, words: w.words ?? null, sound: w.sound ?? "",
-    trim: w.trim ?? "", outline: w.outline ?? "", button: w.button ?? "", slider: w.slider ?? "", texture: w.texture ? { latte: tile(w.texture, "latte"), espresso: tile(w.texture, "espresso") } : null });
+    trim: w.trim ?? "", outline: w.outline ?? "", button: w.button ?? "", slider: w.slider ?? "", text: w.text ?? 1, texture: w.texture ? { latte: tile(w.texture, "latte"), espresso: tile(w.texture, "espresso") } : null });
 // a look without a colour of its own takes the house's, as Theme.qml's pick does
 const looks = [{ id: "", name: "House roast", latte: house.latte, espresso: house.espresso, world: tokens(T.worldOf("")) }]
     .concat(T.list.map(t => ({ id: t.id, name: t.name, about: t.about ?? "", aboutDe: t.aboutDe ?? "", price: t.price ?? 0, latte: { ...house.latte, ...t.latte }, espresso: { ...house.espresso, ...t.espresso }, world: tokens(T.worldOf(t.id)) })));

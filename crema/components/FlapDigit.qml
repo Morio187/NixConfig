@@ -10,6 +10,8 @@ Item {
     property int pixelSize: Theme.size.body
     readonly property color face: "#2e2c2b" // the slate's colours: a real board does not change with the theme
     readonly property color chalk: Theme.espresso.ink
+    // Cinzel's 1 is a bare stem, which the hinge cuts into a "!": its looks' boards keep the house's figures
+    readonly property string figures: Theme.display === "Cinzel" ? "Besley" : Theme.display
 
     property string cur: ""
     property string prev: ""
@@ -35,6 +37,7 @@ Item {
         display: true
         text: "0"
         font.pixelSize: root.pixelSize
+        font.family: root.figures
         font.weight: Font.Medium
     }
 
@@ -67,6 +70,7 @@ Item {
                 text: half.text
                 color: root.chalk
                 font.pixelSize: root.pixelSize
+                font.family: root.figures
                 font.weight: Font.Medium
             }
         }

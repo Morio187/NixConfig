@@ -155,6 +155,8 @@ for (const [id, name, price, about, aboutDe, h, c, ph, x] of brewed)
 // in (AppFrame.qml). trim: "double" (a second line inside every popup's edge), "fret" (a frame line with stepped corners on every
 // panel), "pass" (a steel bar with a rail, popups as torn tickets with feed holes; Trim.qml) or a strip along its foot
 // (theme/textures/<trim>-latte.svg…). slant: headings in italic. weight: the headings' weight (0 = the face's own).
+// text: the ui face's size factor, where its x-height is small (Linden Hill: 78 against Literata's 102): small, body
+// and label on the laptop, every sp on the phone (Looks.kt textScaled).
 // pip: "piece" keeps Falling blocks' falling pieces; every other world marks its workspaces with props.pip (PropPip.qml).
 // outline: the panels' shape (Outline.qml: "arch", "tag", "shield", "bamboo"; "inked" a thick ink line with a hard drop,
 // "pricked" a needle's dashed line inside a square edge, "gable" the top rising to a ridge, "skew" the sides leaning,
@@ -163,7 +165,7 @@ for (const [id, name, price, about, aboutDe, h, c, ph, x] of brewed)
 // button: the control tiles' ("pill", "square", "bevel", or one of the outlines above). slider: "bamboo", "straw" (CremaFill).
 const house = { round: 1, border: 1, bevel: false, solid: false, display: "Besley", ui: "Literata", caps: false, track: 0,
     sizes: null, texture: "", glyphs: "", tint: "", cursor: "", steps: 0, signature: "", pieces: [],
-    edge: "zig", shadow: "soft", press: "dip", enter: "", frame: "", trim: "", slant: false, weight: 0, pip: "", props: null, words: null,
+    edge: "zig", shadow: "soft", press: "dip", enter: "", frame: "", trim: "", slant: false, weight: 0, text: 1, pip: "", props: null, words: null,
     outline: "", button: "", slider: "" };
 // ---- the café looks: not worlds (no props, words or sounds: the bar keeps its coffee), the house's glass in their own
 // colours, each with its own outline, a faint surface and a display face; worldOf lays them over the house as a world ----
@@ -523,7 +525,7 @@ const worlds = {
     // a buried kingdom of bugs: every panel and button a carved frame, its corners notched round (outline and button
     // "notched"), a fine rule inside the edge, hand-inked hatching, carved Roman capitals over an old-style
     // book face, pale ink on blue-black; panels unfurl and a ticket sinks into the dark
-    hollowroast: { round: 0, border: 1, solid: true, display: "Cinzel", ui: "Linden Hill", track: 1,
+    hollowroast: { round: 0, border: 1, solid: true, display: "Cinzel", ui: "Linden Hill", track: 1, text: 1.31,
         texture: "hatch", glyphs: "lumen", signature: "sink", edge: "straight", enter: "unfurl", trim: "double",
         outline: "notched", button: "notched",
         pieces: ["#e8ecf0", "#3a5a8a", "#f2d86a", "#6a7a8a", "#0c1018", "#8ab0d8"] }
