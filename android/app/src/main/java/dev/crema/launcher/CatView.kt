@@ -631,11 +631,11 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 val held = (0 until (top?.length() ?: 0)).map { top!!.getJSONObject(it) }.filter { it.optBoolean("paw") }
                 if (held.isNotEmpty()) {
                     val p = CatGeometry.mixP(legs[2].p[3], CatGeometry.raisedJ(c, r["paw"].toDouble(), r["pawX"].toDouble(), r["pawY"].toDouble(), r["reach"].toDouble(), r["pawUp"].toDouble()).p[3], r["pawO"].toDouble())
-                    // what it holds up (dress lift: its size) stands up from the paw, sitting leant back a little, clear of the cheek; lying, it is laid down along the floor in front of the paws
+                    // what it holds up (dress lift: its size) is held out ahead of the paw, low, clear of the chest and the face; the staff (lift 1) stands up beside the head, sitting leant back clear of the cheek; lying, either is laid on the floor ahead of the paws
                     val lift = held.lastOrNull { it.optDouble("lift", 0.0) != 0.0 }?.optDouble("lift", 0.0) ?: 0.0
                     val lie = if (lift != 0.0) (1 - max(stand, sit)).toFloat() else 0f
                     val k = (plan.headK * (if (lift != 0.0) lift else 1.0)).toFloat()
-                    translate(p[0].toFloat(), p[1].toFloat()) { scale(k, k, pivot = Offset.Zero) { translate(0f, -1.6f * lie) { rotate(90f * lie + (if (lift != 0.0) 14f * sit.toFloat() else 0f), pivot = Offset.Zero) {
+                    translate(p[0].toFloat(), p[1].toFloat()) { scale(k, k, pivot = Offset.Zero) { translate(0f, 0.4f * lie) { rotate(if (lift > 1.0) -68f - 32f * lie else -90f * lie + (if (lift != 0.0) 14f * sit.toFloat() else 0f), pivot = Offset.Zero) {
                         translate(-4.4f, -12.6f) { for (m in held) mark(m, m.optString("d"), ga) } } } } }
                 }
              }

@@ -1188,10 +1188,10 @@ Item {
                 readonly property var marks: root.lk.marks.top.filter(m => m.paw)
                 readonly property var at: marks.length ? M.mixP(root.legs[2][3], M.raisedJ(root.trunk, root.paw, root.pawX, root.pawY, root.reach, root.pawUp)[3], root.pawO) : [0, 0]
                 visible: marks.length > 0
-                // what it holds up (dress lift) stands up from the paw, sitting leant back a little, clear of the cheek; lying, it is laid down along the floor in front of the paws
+                // what it holds up (dress lift: its size) is held out ahead of the paw, low, clear of the chest and the face; the staff (lift 1) stands up beside the head, sitting leant back clear of the cheek; lying, either is laid on the floor ahead of the paws
                 readonly property real lift: marks.reduce((a, m) => m.lift || a, 0) // its size (dress lift)
                 readonly property real lie: lift ? 1 - Math.max(root.stand, root.sit) : 0
-                transform: [Translate { x: -4.4; y: -12.6 }, Rotation { angle: 90 * held.lie + (held.lift ? 14 * root.sit : 0) }, Translate { y: -1.6 * held.lie }, Scale { xScale: root.plan.head.k * (held.lift || 1); yScale: root.plan.head.k * (held.lift || 1) }, Translate { x: held.at[0]; y: held.at[1] }]
+                transform: [Translate { x: -4.4; y: -12.6 }, Rotation { angle: held.lift > 1 ? -68 - 32 * held.lie : -90 * held.lie + (held.lift ? 14 * root.sit : 0) }, Translate { y: 0.4 * held.lie }, Scale { xScale: root.plan.head.k * (held.lift || 1); yScale: root.plan.head.k * (held.lift || 1) }, Translate { x: held.at[0]; y: held.at[1] }]
                 Repeater {
                     model: held.marks
                     CatMark {}
