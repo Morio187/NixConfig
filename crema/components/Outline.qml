@@ -11,7 +11,7 @@ import qs.theme
 // card thrown at a slant); "hull" (Ship's cat: a bulkhead plate, its four corners chamfered, a rivet in each of a tall
 // one's), "crt" (Macrodata refill: an old monitor's screen, its sides bowed out and its corners round), "taped" (Twenty-two
 // minutes: the rounded box with a strip of tape across its top-right and bottom-left corners) and "notched" (Hollow
-// roast: a carved frame, its four corners cut round into it). The shaped looks (Themes.js structures): "stepped" (the top
+// roast: a carved frame, its four corners cut round into it). The shaped looks (Themes.js worlds): "stepped" (the top
 // climbing in three steps to a flat middle, a temple front), "waterline" (square top, the foot rounded like a hull, a band
 // under a wavy line along it), "suitcase" (the rounded box, a handle standing up from the top's middle, two straps down a
 // tall one), "box" (a lid band overhanging the body, a tall one's string crossing both ways and tied at the lid) and
@@ -27,6 +27,8 @@ Shape {
     property real radius: Theme.radius // "inked"'s and "taped"'s corners
     property bool double: false
     property bool eyelet: true
+    // a small toggle's face: the silhouette only (the dossier keeps its folded corner); the detail is the panels'
+    property bool plain: false
     readonly property bool drawn: ["tag", "shield", "inked", "pricked", "gable", "skew", "hull", "crt", "taped", "notched",
         "stepped", "waterline", "suitcase", "box", "dossier"].includes(kind)
     property real tallFrom: 60
@@ -194,7 +196,7 @@ Shape {
     // suitcase's straps, the box's string, the dossier's folded corner
     ShapePath {
         id: marks
-        readonly property string k: root.drawn && root.width > 0 ? root.kind : ""
+        readonly property string k: root.drawn && root.width > 0 && (!root.plain || root.kind === "dossier") ? root.kind : ""
         fillColor: k === "dossier" ? Theme.c.sunken : k === "waterline" ? root.faint : k === "suitcase" ? root.strap : "transparent"
         strokeColor: k === "box" ? root.strap : k === "dossier" || k === "waterline" ? root.mid : "transparent"
         strokeWidth: k === "box" ? 1.5 : k === "waterline" ? 1.5 : root.edge
@@ -216,9 +218,9 @@ Shape {
                         d += `M${c - 5} ${e}H${c + 5}V12H${c - 5}ZM${c - 5} ${h - 12}H${c + 5}V${h - e}H${c - 5}Z`;
                     return d;
                 }
-                if (k === "box" && root.tall) { // the string down the middle and across the body
-                    const cx = w / 2, my = (root.lid + h) / 2;
-                    return `M${cx} 0V${h - e}M${root.overhang + e} ${my}H${w - root.overhang - e}`;
+                if (k === "box" && root.tall) { // the string only where it wraps the edges, never behind the content
+                    const cx = w / 2, my = (root.lid + h) / 2, o = root.overhang + e;
+                    return `M${cx} 0V10M${cx} ${h - 10}V${h - e}M${o} ${my}H${o + 10}M${w - o - 10} ${my}H${w - o}`;
                 }
                 if (k === "dossier") // the folded corner, its tip down and left
                     return `M${w - root.ear} ${e / 2}V${root.ear}H${w - e / 2}Z`;
@@ -226,10 +228,26 @@ Shape {
             }
         }
     }
+    // the suitcase's handle in the ink under its brass core, so it shows on light ground and on a dark one
+    ShapePath {
+        readonly property bool on: root.kind === "suitcase" && root.drawn && root.width > 0 && !root.plain
+        fillColor: "transparent"
+        strokeColor: on ? Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.75) : "transparent"
+        strokeWidth: root.edge + 3
+        capStyle: ShapePath.RoundCap
+        joinStyle: ShapePath.RoundJoin
+        PathSvg {
+            path: {
+                if (root.kind !== "suitcase" || root.width <= 0 || root.plain) return "";
+                const cx = root.width / 2, hw = root.tall ? 30 : 12, up = root.tall ? 12 : 6;
+                return `M${cx - hw} 0V${-up + 4}Q${cx - hw} ${-up} ${cx - hw + 4} ${-up}H${cx + hw - 4}Q${cx + hw} ${-up} ${cx + hw} ${-up + 4}V0`;
+            }
+        }
+    }
     // the straps' edges and buckles, the dossier's staple, the suitcase's handle (standing up above the top)
     ShapePath {
         id: fittings
-        readonly property string k: root.drawn && root.width > 0 ? root.kind : ""
+        readonly property string k: root.drawn && root.width > 0 && !root.plain ? root.kind : ""
         fillColor: "transparent"
         strokeColor: k === "suitcase" ? root.ink : k === "dossier" || k === "box" && root.tall ? Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.75) : "transparent"
         strokeWidth: k === "dossier" ? (root.tall ? 2.5 : 2) : k === "box" ? 2 : root.edge + 1

@@ -26,7 +26,7 @@ Rectangle {
     readonly property var names: Theme.world.props ? ["Power saver", "Balanced", "Performance"] : ["Light roast", "Medium roast", "Dark roast"]
     readonly property var subs: Theme.world.props ? ["Quiet and cool", "Day to day", "Full speed"] : ["Power saver", "Balanced", "Performance"]
 
-    implicitHeight: 40
+    implicitHeight: Theme.world.switch ? 48 : 40 // as tall as the switch tiles beside it (QuickToggle)
     readonly property string button: Theme.world.button // the look's button shape, as QuickToggle's
     radius: button === "pill" ? height / 2 : button === "square" ? 0 : Theme.radius
     color: face.drawn ? "transparent" : Theme.c.raised
@@ -44,6 +44,7 @@ Rectangle {
         radius: root.radius
         tallFrom: Infinity
         eyelet: false
+        plain: true
     }
 
     Bevel {
@@ -99,6 +100,9 @@ Rectangle {
                 id: titleText
                 text: root.names[root.level - 1]
                 font.pixelSize: Math.max(Theme.size.body - 3, Math.floor(Theme.size.body * root.titleScale))
+                // a wide face's name shrinks to fit before it is cut
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: Theme.size.small - 2
                 elide: Text.ElideRight
                 font.weight: Font.Medium
             }

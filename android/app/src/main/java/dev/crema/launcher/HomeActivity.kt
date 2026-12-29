@@ -890,7 +890,7 @@ fun Home(apps: LauncherApps) {
                         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                             val w = maxWidth / 5
                             Row(Modifier.panel(1, still).background(pal(1).glass, homeShape(look, radius)).lookInk(look, pal(1), homeShape(look, radius)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), homeShape(look, radius))
-                                .padding(vertical = 12.dp, horizontal = 6.dp).testTag("curated")) {
+                                .lookPad(look).padding(vertical = 12.dp, horizontal = 6.dp).testTag("curated")) {
                                 // keyed by place and entry: an entry that shifts gets a fresh node that reports its place again
                                 entries.forEachIndexed { i, e -> androidx.compose.runtime.key(i, e) { Box(Modifier.width(w).landing("grid:$i", { hot }, look, pal(1), dot = false), contentAlignment = Alignment.TopCenter) { cell(e, "grid:$i", "grid:$i", pal(1), Modifier) } } }
                             }
@@ -898,7 +898,7 @@ fun Home(apps: LauncherApps) {
                     else
                         // the glass's 12 dp inside the grid, not around it: a last name's descenders and shadow draw in it, unclipped
                         LazyVerticalGrid(GridCells.Fixed(5), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 12.dp),
-                            modifier = Modifier.panel(1, still).background(pal(1).glass, homeShape(look, radius)).lookInk(look, pal(1), homeShape(look, radius)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), homeShape(look, radius))) {
+                            modifier = Modifier.panel(1, still).background(pal(1).glass, homeShape(look, radius)).lookInk(look, pal(1), homeShape(look, radius)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), homeShape(look, radius)).lookPad(look)) {
                             // by index: the same app may sit on home twice (the Pixel Launcher allows it), and duplicate keys crash a grid
                             itemsIndexed(entries, key = { i, e -> "$i\t$e" }) { i, e -> Box { Box(Modifier.landing("grid:$i", { hot }, look, pal(1), dot = false)) { cell(e, "grid:$i", "grid:$i", pal(1), Modifier) } } } // place + entry: unique, and fresh when shifted
                         }
@@ -1333,8 +1333,9 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.size(side).onGloballyPositioned { origin[1] = it.positionInWindow(); plate[0] = it.boundsInRoot() }.dropRing(target, p.accent, corner)
-            .background(p.raised, RoundedCornerShape(corner)).lookInk(look, p, RoundedCornerShape(corner))
-            .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), RoundedCornerShape(corner)), contentAlignment = Alignment.Center) {
+            // a shaped look's tile: its silhouette only (plain), the detail is the cards' and the dock's
+            .background(p.raised, homeShape(look, corner)).lookInk(look, p, homeShape(look, corner), plain = true)
+            .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), homeShape(look, corner)), contentAlignment = Alignment.Center) {
             if (g != null && (shortcut != null || LiveIcons.kind(ctx, app) == null)) Image(g, contentDescription = app.title, modifier = Modifier.size(30.dp * ip.scale),
                 colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink))
             if (shortcut == null) LiveOverlay(app, look, p) // clock hands, calendar date, install ring, archived cloud (LiveIcons.kt)

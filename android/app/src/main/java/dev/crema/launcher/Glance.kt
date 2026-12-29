@@ -336,7 +336,7 @@ fun Glance(look: Look, p: Palette, radius: Dp) {
     @Suppress("DEPRECATION") val glanceLine = androidx.compose.material3.LocalTextStyle.current.copy(platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = true))
     Column(
         Modifier.padding(top = 24.dp).background(p.glass, homeShape(look, radius)).lookInk(look, p, homeShape(look, radius))
-            .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.3f), homeShape(look, radius))
+            .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.3f), homeShape(look, radius)).lookPad(look)
             .tap("glance") { if (missing.isNotEmpty()) ask.launch(missing.toTypedArray()) }
             .padding(horizontal = 18.dp, vertical = 10.dp),
     ) {
@@ -398,7 +398,7 @@ fun Morning(look: Look, p: Palette, radius: Dp, modifier: Modifier) {
     AnimatedVisibility(shown, modifier, enter = fadeIn(tween(160)) + slideInVertically(tween(200)) { it / 2 }, exit = fadeOut(tween(160))) {
         Column(Modifier.fillMaxWidth().testTag("morning").semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
             .background(p.raised, homeShape(look, radius)).lookMarks(look, p, homeShape(look, radius)).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), homeShape(look, radius))
-            .padding(horizontal = 16.dp, vertical = 12.dp)) {
+            .lookPad(look).padding(horizontal = 16.dp, vertical = 12.dp)) {
             Text(card.first, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
             Text(card.second, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
         }

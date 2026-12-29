@@ -3,7 +3,7 @@ import QtQuick.Shapes
 import qs.theme
 
 // A shaped look's switch (Theme.world.switch): the toggle's state as a shape beside its words, so it reads without
-// colour. "plate" a stone square standing raised (off) or sunk a step into its pit (on); "float" a barrel riding low in
+// colour. "plate" a stone plate standing clear above its base (off) or pressed flush into the base's pit (on); "float" a barrel riding low in
 // the water (off) or bobbing up out of it (on); "lid" a ridged jar lid whose mark points up (off) or a quarter turn to
 // the right (on); "bell" a desk bell, its plunger up (off) or pressed down with a ding (on); "stamps" two rubber stamps,
 // the right one down on the paper (off) or the left one (on). It moves only when the state changes.
@@ -33,8 +33,8 @@ Shape {
         PathSvg {
             path: {
                 const k = root.kind, on = root.on;
-                if (k === "plate") // raised: the stone and its side below; sunk: the stone low in its pit, the pit's shadow above it
-                    return on ? "M5 10H17V19H5ZM3 6H19V8H3Z" : "M4 3H18V14H4ZM5 15H17V18H5Z";
+                if (k === "plate") // the base, wider than the plate, its pit open; the plate standing clear above it (off) or pressed flush into it (on)
+                    return "M1 13H5V19H17V13H21V21H1Z" + (on ? "M6 13H16V18H6Z" : "M6 3H16V8H6Z");
                 if (k === "float") { // the barrel, high or low; the water covers its lower part below
                     const t = on ? 2 : 9;
                     return `M6 ${t + 2}Q6 ${t} 8 ${t}H14Q16 ${t} 16 ${t + 2}V${t + 9}Q16 ${t + 11} 14 ${t + 11}H8Q6 ${t + 11} 6 ${t + 9}Z`;
@@ -60,7 +60,6 @@ Shape {
         PathSvg {
             path: {
                 const k = root.kind, on = root.on;
-                if (k === "plate") return on ? "M2 5V20H20V5" : "";
                 if (k === "float") return "M0 14Q3 12 5.5 14T11 14T16.5 14T22 14V22H0Z";
                 if (k === "lid") {
                     let d = "M11 2A9 9 0 1 1 10.99 2Z";

@@ -3,6 +3,7 @@ package dev.crema.launcher
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
@@ -17,7 +18,9 @@ import org.junit.Test
 // Proof, not a check: every look's seven surfaces (page 1, a folder open, an app page, the drawer, Home settings, the
 // widget picker, the looks), and its control centre (8-centre, 9-toggles scrolled down, for the looks' greyscale
 // review), as small frames in files/sheets/<n>-<look>/, for tools/look-sheets.sh to lay out. Runs only
-// when asked (`-e sheets <from>-<to>`, indices into the looks), so the suite skips it.
+// when asked (`-e sheets <from>-<to>`, indices into the looks), so the suite skips it. `-e frames centre` takes only the
+// control centre; every look's toggle names are read at the font scale the device has, and a name cut or broken inside a
+// word is written to the look's cut.txt and fails the run at its end.
 class LookSheets {
     @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
@@ -40,6 +43,21 @@ class LookSheets {
             .compress(Bitmap.CompressFormat.JPEG, 88, java.io.File(dir, "$name.jpg").outputStream())
     }
     private fun back() { dev.pressBack(); rule.waitForIdle() }
+    // the toggles' names as laid out: one cut (an ellipsis) or broken inside a word (a line not ending at a space)
+    private fun cutToggles(): List<String> {
+        val inToggle = SemanticsMatcher("in a toggle") { n -> generateSequence(n.parent) { it.parent }.any { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.startsWith("toggle-") == true } }
+        return rule.onAllNodes(inToggle and SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.Text), true).fetchSemanticsNodes().mapNotNull { n ->
+            val res = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            n.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult)?.action?.invoke(res)
+            val l = res.firstOrNull() ?: return@mapNotNull null
+            val t = l.layoutInput.text.text
+            val broken = (0 until l.lineCount - 1).any { i -> val e = l.getLineEnd(i); e in 1..t.length && t[e - 1] != ' ' }
+            // not the layout's own overflow flags: the layout read through semantics reports every name overflowing,
+            // even "Torch"; a name too wide for its place wraps (a line broken inside a word) and that is what is read
+            val why = listOfNotNull("ellipsis".takeIf { (0 until l.lineCount).any { l.isLineEllipsized(it) } }, "broken in a word".takeIf { broken })
+            if (why.isNotEmpty()) "$t: ${why.joinToString()} (${l.lineCount} lines)" else null
+        }
+    }
     private fun menu(item: String) {
         repeat(3) {
             node("home").performTouchInput { longClick(Offset(width / 2f, height * 0.42f)) }
@@ -60,6 +78,8 @@ class LookSheets {
         val pins = listOf(Folder("", listOfNotNull(k("com.google.android.apps.maps"), k("com.google.android.gm"), k("com.google.android.calendar"))).entry()) +
             listOfNotNull(k("com.google.android.youtube"), k("com.android.chrome"), k("com.google.android.deskclock"))
         val root = java.io.File(ctx.filesDir, "sheets").apply { mkdirs() }
+        val centreOnly = InstrumentationRegistry.getArguments().getString("frames") == "centre"
+        val cut = mutableListOf<String>()
         try {
             Looks.all(ctx).withIndex().filter { it.index in from..to }.forEach { (i, l) ->
                 val dir = java.io.File(root, "%02d-%s".format(i, l.id.ifEmpty { "house" })).apply { deleteRecursively(); mkdirs() }
@@ -69,23 +89,28 @@ class LookSheets {
                 launch()
                 Thread.sleep(1200) // the live wallpaper turns to the look
                 frame(dir, "1-home")
-                rule.onNode(hasTestTag("folder-tile") and hasAnyAncestor(hasTestTag("grid:0")), true).performClick()
-                frame(dir, "2-folder"); back()
-                node("pager").performTouchInput { swipeLeft(startX = right * 0.8f, endX = left + width * 0.15f) }
-                frame(dir, "3-page")
-                node("pager").performTouchInput { swipeRight(startX = left + width * 0.2f, endX = right * 0.85f) }
-                rule.waitForIdle()
-                node("home").performTouchInput { swipeUp(startY = bottom * 0.85f, endY = top + height * 0.3f, durationMillis = 200) }
-                frame(dir, "4-drawer"); back()
-                menu("Home settings"); frame(dir, "5-settings"); back()
-                menu("Widgets"); frame(dir, "6-widgets"); back()
-                menu("Looks"); frame(dir, "7-looks"); back()
+                if (!centreOnly) {
+                    rule.onNode(hasTestTag("folder-tile") and hasAnyAncestor(hasTestTag("grid:0")), true).performClick()
+                    frame(dir, "2-folder"); back()
+                    node("pager").performTouchInput { swipeLeft(startX = right * 0.8f, endX = left + width * 0.15f) }
+                    frame(dir, "3-page")
+                    node("pager").performTouchInput { swipeRight(startX = left + width * 0.2f, endX = right * 0.85f) }
+                    rule.waitForIdle()
+                    node("home").performTouchInput { swipeUp(startY = bottom * 0.85f, endY = top + height * 0.3f, durationMillis = 200) }
+                    frame(dir, "4-drawer"); back()
+                    menu("Home settings"); frame(dir, "5-settings"); back()
+                    menu("Widgets"); frame(dir, "6-widgets"); back()
+                    menu("Looks"); frame(dir, "7-looks"); back()
+                }
                 menu("More"); rule.waitUntil(5000) { rule.onAllNodesWithText("Control centre").fetchSemanticsNodes().isNotEmpty() }
                 rule.onNodeWithText("Control centre").performClick(); rule.waitUntil(5000) { rule.onAllNodes(hasTestTag("centre"), true).fetchSemanticsNodes().isNotEmpty() }
                 frame(dir, "8-centre")
                 rule.onNode(hasTestTag("centre"), true).performTouchInput { swipeUp(startY = bottom * 0.9f, endY = top + height * 0.1f) }
-                frame(dir, "9-toggles"); back()
+                frame(dir, "9-toggles")
+                cutToggles().also { java.io.File(dir, "cut.txt").writeText(it.joinToString("\n")) }.forEach { cut += "${l.id.ifEmpty { "house" }}: $it" }
+                back()
             }
+            if (cut.isNotEmpty()) throw AssertionError("toggle names cut at font ${ctx.resources.configuration.fontScale}:\n" + cut.joinToString("\n"))
         } finally {
             prefs.edit().apply { keep.forEach { (k, v) -> if (v == null) remove(k) else putString(k, v) } }.commit()
             scenario?.close()

@@ -33,7 +33,7 @@ Tap {
     Accessible.role: Accessible.Button
     Accessible.name: root.title + (root.sub ? ", " + root.sub : "")
 
-    implicitHeight: compact ? 40 : 56
+    implicitHeight: compact ? (Theme.world.switch ? 48 : 40) : 56 // a switch mark (33) with even room above and below
     // a look's buttons (Theme.world.button): soft pills, square and calm, heavy bevelled plates, or one of the
     // outlines (inked, pricked, a gable, skewed: Outline.qml draws the face)
     readonly property string button: Theme.world.button
@@ -57,6 +57,7 @@ Tap {
             radius: root.radius
             tallFrom: Infinity
             eyelet: false
+            plain: true
         }
         Bevel {
             visible: root.button === "bevel"

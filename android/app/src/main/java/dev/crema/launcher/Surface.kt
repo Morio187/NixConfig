@@ -76,7 +76,7 @@ private fun bitmapOf(t: Tile, density: Float): ImageBitmap = tiles.getOrPut(t to
 }
 
 // on a panel already filled with p's glass or raised colour (put it after background), before its border and padding
-fun Modifier.lookSurface(look: Look, p: Palette, shape: Shape, texture: Boolean = true): Modifier {
+fun Modifier.lookSurface(look: Look, p: Palette, shape: Shape, texture: Boolean = true, plain: Boolean = false): Modifier {
     val w = look.world
     val dark = p === look.espresso
     val tile = if (!texture) null else if (dark) w.tileEspresso else w.tileLatte
@@ -126,7 +126,7 @@ fun Modifier.lookSurface(look: Look, p: Palette, shape: Shape, texture: Boolean 
         val rivets = if (w.outline == "hull" && tall) listOf(Offset(rivet, rivet), Offset(size.width - rivet, rivet),
             Offset(rivet, size.height - rivet), Offset(size.width - rivet, size.height - rivet)) else emptyList()
         val tape = if (w.outline == "taped") tapePath(size.width, size.height, this) else null
-        val marks = if (w.outline in shapedOutlines) shapedMarks(w.outline, size, tall, p, edge, this) else null
+        val marks = if (w.outline in shapedOutlines) shapedMarks(w.outline, size, tall, p, edge, this, plain) else null
         onDrawWithContent {
             marks?.invoke(this)
             drop?.let { clipPath(clip, ClipOp.Difference) { drawPath(it, dropColor) } }
@@ -156,12 +156,12 @@ fun Modifier.lookSurface(look: Look, p: Palette, shape: Shape, texture: Boolean 
 
 // home's glass panels (the glance, page 1's row) and the app plates: an inked look's line and hard drop, as on the dock
 // and Today's cards; a shaped look's marks (lookMarks); no texture, and nothing for the other looks
-fun Modifier.lookInk(look: Look, p: Palette, shape: Shape): Modifier = if (look.world.outline == "inked") lookSurface(look, p, shape, texture = false) else lookMarks(look, p, shape)
+fun Modifier.lookInk(look: Look, p: Palette, shape: Shape, plain: Boolean = false): Modifier = if (look.world.outline == "inked") lookSurface(look, p, shape, texture = false) else lookMarks(look, p, shape, plain)
 
 // a shaped look's outline and marks where the other looks keep their rounded box: home's glance and greeting, page 1's
 // apps, the control centre (homeShape, lookMarks)
 fun homeShape(look: Look, radius: Dp): Shape = if (look.world.outline in shapedOutlines) lookShape(look, radius) else RoundedCornerShape(radius)
-fun Modifier.lookMarks(look: Look, p: Palette, shape: Shape): Modifier = if (look.world.outline in shapedOutlines) lookSurface(look, p, shape, texture = false) else this
+fun Modifier.lookMarks(look: Look, p: Palette, shape: Shape, plain: Boolean = false): Modifier = if (look.world.outline in shapedOutlines) lookSurface(look, p, shape, texture = false, plain = plain) else this
 
 // Outline.qml's taped: a strip of tape across the top-right and the bottom-left corner, from 9 to 22 dp in from the
 // corner along both edges (4 to 12 on a short panel); kept inside the panel here, where the laptop's runs past the edge
@@ -177,18 +177,21 @@ internal fun tapePath(w: Float, h: Float, density: Density): Path = with(density
 // the tape's colour: masking tape, a little see-through
 internal fun tapeColor(dark: Boolean): Color = if (dark) Color(0.78f, 0.72f, 0.56f, 0.8f) else Color(0.88f, 0.8f, 0.54f, 0.85f)
 
-// the shaped looks' outlines (Themes.js structures): their silhouette in OutlineShape (a suitcase keeps the rounded box),
+// the shaped looks' outlines (Themes.js worlds): their silhouette in OutlineShape (a suitcase keeps the rounded box),
 // their marks in shapedMarks
 internal val shapedOutlines = setOf("stepped", "waterline", "suitcase", "box", "dossier")
 
 // Outline.qml's marks of the shaped looks, under the content: the hull band under its wave (14 dp, 6 on a short panel),
 // the suitcase's straps and buckles (tall) and its handle standing up above the top, the box's string and bow (tall),
 // the dossier's folded corner and its staple. Made once per size; the lambda draws them.
-internal fun shapedMarks(kind: String, size: Size, tall: Boolean, p: Palette, edge: Float, d: Density): DrawScope.() -> Unit = with(d) {
+// plain: a small toggle's or an app tile's, the silhouette only (the dossier keeps its folded corner): the detail is the
+// panels', cards' and the dock's
+internal fun shapedMarks(kind: String, size: Size, tall: Boolean, p: Palette, edge: Float, d: Density, plain: Boolean = false): DrawScope.() -> Unit = with(d) {
     val w = size.width; val h = size.height
     val faint = p.ink.copy(alpha = 0.16f); val strap = p.ink.copy(alpha = 0.1f); val mid = p.ink.copy(alpha = 0.5f); val dark = p.ink.copy(alpha = 0.75f)
     when (kind) {
         "waterline" -> { // the band along the leaning hull's foot, its top a wave
+            if (plain) return@with {}
             val top = h - (if (tall) 14.dp else 6.dp).toPx(); val a = (if (tall) 4.dp else 2.5.dp).toPx(); val step = 16.dp.toPx()
             val k = (if (tall) 14.dp else 6.dp).toPx().coerceAtMost(h / 2); val lean = (if (tall) 8.dp else 3.dp).toPx()
             val side = lean * top / max(1f, h - k); val x0 = side; val x1 = w - side
@@ -201,10 +204,13 @@ internal fun shapedMarks(kind: String, size: Size, tall: Boolean, p: Palette, ed
             return@with { drawPath(band, faint); drawPath(band, mid, style = line) }
         }
         "suitcase" -> { // the handle standing up from the top; on a tall panel the straps only where they wrap the top and the foot
+            if (plain) return@with {}
             val hw = (if (tall) 30.dp else 12.dp).toPx(); val up = (if (tall) 12.dp else 6.dp).toPx(); val c = w / 2; val r = 4.dp.toPx()
             val handle = Path().apply { moveTo(c - hw, 0f); lineTo(c - hw, -up + r); quadraticTo(c - hw, -up, c - hw + r, -up)
                 lineTo(c + hw - r, -up); quadraticTo(c + hw, -up, c + hw, -up + r); lineTo(c + hw, 0f) }
             val ring = Stroke(edge + 1.dp.toPx(), cap = StrokeCap.Round)
+            // the handle in the ink round a brass core, so it shows on light ground and on the dimmed home behind a dialog
+            val grip = Stroke(edge + 3.dp.toPx(), cap = StrokeCap.Round)
             val xs = if (tall) listOf(w / 4, w * 3 / 4) else emptyList()
             val half = 5.dp.toPx(); val b = 6.dp.toPx(); val piece = 12.dp.toPx()
             return@with {
@@ -212,14 +218,16 @@ internal fun shapedMarks(kind: String, size: Size, tall: Boolean, p: Palette, ed
                     drawRect(strap, Offset(x - half, 0f), Size(2 * half, piece)); drawRect(strap, Offset(x - half, h - piece), Size(2 * half, piece))
                     drawRect(p["brass"], Offset(x - b, 3.dp.toPx()), Size(2 * b, 8.dp.toPx()), style = ring)
                 }
-                drawPath(handle, p["brass"], style = ring)
+                drawPath(handle, dark, style = grip); drawPath(handle, p["brass"], style = ring)
             }
         }
-        "box" -> { // the string down the middle and across the body, the bow tied on the lid's top edge
-            if (!tall) return@with {}
+        "box" -> { // the string only where it wraps the edges (never behind the content), the bow tied on the lid's top edge
+            if (!tall || plain) return@with {}
             val lid = min(30.dp.toPx(), (h * 0.2f).roundToInt().toFloat()); val o = 6.dp.toPx(); val cx = w / 2; val my = (lid + h) / 2
             val u = 1.dp.toPx()
-            val string = Path().apply { moveTo(cx, 0f); lineTo(cx, h); moveTo(o, my); lineTo(w - o, my) }
+            val piece = 10.dp.toPx()
+            val string = Path().apply { moveTo(cx, 0f); lineTo(cx, piece); moveTo(cx, h - piece); lineTo(cx, h)
+                moveTo(o, my); lineTo(o + piece, my); moveTo(w - o - piece, my); lineTo(w - o, my) }
             val bow = Path().apply {
                 moveTo(cx, 0f); cubicTo(cx - 10 * u, -12 * u, cx - 22 * u, -6 * u, cx - 18 * u, 0f); cubicTo(cx - 15 * u, 5 * u, cx - 6 * u, 3 * u, cx, 0f)
                 cubicTo(cx + 10 * u, -12 * u, cx + 22 * u, -6 * u, cx + 18 * u, 0f); cubicTo(cx + 15 * u, 5 * u, cx + 6 * u, 3 * u, cx, 0f)
@@ -237,7 +245,7 @@ internal fun shapedMarks(kind: String, size: Size, tall: Boolean, p: Palette, ed
             val staple = (if (tall) 2.5.dp else 2.dp).toPx(); val line = Stroke(edge)
             return@with {
                 drawPath(shadow, p.ink.copy(alpha = 0.3f)); drawPath(fold, p.sunken); drawPath(fold, mid, style = line)
-                drawLine(dark, Offset(a, y0), Offset(b, y1), staple, cap = StrokeCap.Round)
+                if (!plain) drawLine(dark, Offset(a, y0), Offset(b, y1), staple, cap = StrokeCap.Round)
             }
         }
         else -> return@with {}
@@ -260,6 +268,11 @@ fun lookShape(look: Look, radius: Dp): Shape = when (val o = look.world.outline)
 
 // a skewed outline's lean at a panel's height (Outline.qml's cut): 14 dp from 60 dp up, else 0.3 of the height
 internal fun skewCut(h: Float, density: Density): Float = with(density) { if (h >= 60.dp.toPx()) 14.dp.toPx() else (h * 0.3f).roundToInt().toFloat() }
+
+// A shaped panel's content kept clear of its detail: below a stepped top's first step, above a hull's waterline (put it
+// after the panel's border, before its own padding)
+fun Modifier.lookPad(look: Look): Modifier = when (look.world.outline) {
+    "stepped" -> padding(top = 8.dp); "waterline" -> padding(bottom = 12.dp); else -> this }
 
 // A skewed panel's content kept inside its lean (Glass.qml's slant): padded on both sides by the lean at the panel's
 // height as laid out (the tall lean until it is). Put it after the panel's border, before its own padding.
@@ -335,10 +348,10 @@ fun Modifier.lookButton(look: Look, p: Palette, color: Color, radius: Dp): Modif
     // a shaped look's button: its silhouette, then its short marks (the band, the fold and staple) over the face and the
     // suitcase's handle above it, outside the clip
     if (b in shapedOutlines) return drawWithCache {
-        val m = shapedMarks(b, size, false, p, look.world.border.dp.toPx(), this)
+        val m = shapedMarks(b, size, false, p, look.world.border.dp.toPx(), this, plain = true)
         onDrawWithContent { drawContent(); if (b == "suitcase") m() }
     }.clip(shape).background(color).drawWithCache {
-        val m = shapedMarks(b, size, false, p, look.world.border.dp.toPx(), this)
+        val m = shapedMarks(b, size, false, p, look.world.border.dp.toPx(), this, plain = true)
         onDrawBehind { if (b != "suitcase") m() }
     }
     if (b == "inked") return drawWithCache { // the drop first, outside the clip

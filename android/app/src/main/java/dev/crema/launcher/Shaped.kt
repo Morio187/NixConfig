@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 
 // solid parts, then lines, of a switch in its state (SwitchMark.qml)
 internal fun switchPaths(kind: String, on: Boolean): Pair<String, String> = when (kind) {
-    "plate" -> (if (on) "M5 10H17V19H5ZM3 6H19V8H3Z" else "M4 3H18V14H4ZM5 15H17V18H5Z") to (if (on) "M2 5V20H20V5" else "")
+    "plate" -> ("M1 13H5V19H17V13H21V21H1Z" + if (on) "M6 13H16V18H6Z" else "M6 3H16V8H6Z") to ""
     "float" -> { val t = if (on) 2 else 9
         "M6 ${t + 2}Q6 $t 8 ${t}H14Q16 $t 16 ${t + 2}V${t + 9}Q16 ${t + 11} 14 ${t + 11}H8Q6 ${t + 11} 6 ${t + 9}Z" to "M0 14Q3 12 5.5 14T11 14T16.5 14T22 14V22H0Z" }
     "lid" -> "M10 3H12V11H10Z" to buildString {
