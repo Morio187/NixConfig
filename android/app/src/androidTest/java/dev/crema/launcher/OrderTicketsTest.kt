@@ -107,7 +107,7 @@ class OrderTicketsTest {
             stub("Reply").performScrollTo().performClick()
             rule.waitUntil(3000) { has("ticket-reply") }
             rule.onNodeWithTag("ticket-reply", true).performTextInput("On my way")
-            stub("Send").performClick()
+            stub("Send").performScrollTo().performClick() // as the other stubs: at a large font the open reply can push it below the fold
             rule.waitUntil(3000) { heard("reply-1:On my way") }
             // the chat's next message comes under the same id: its Reply stub is back (it stayed torn before)
             val replyStub = { rule.onAllNodes(hasText("Reply") and hasTestTag("ticket-stub"), true).fetchSemanticsNodes().isNotEmpty() }

@@ -77,6 +77,7 @@ class SleepTest {
         node("home").performTouchInput { longClick(Offset(width / 2f, height * 0.42f)) }
         rule.waitUntil(3000) { rule.onAllNodesWithText("Home settings").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Home settings").performClick(); rule.waitForIdle()
+        node("settings").performScrollToNode(hasTestTag("sleep")) // a lazy list: at a large font the row is not composed until scrolled to
         node("sleep").performClick()
         assertTrue("the system's settings opened", dev.wait(Until.hasObject(By.pkg("com.android.settings")), 5000))
         assertTrue(HomePrefs.sleeps(ctx))

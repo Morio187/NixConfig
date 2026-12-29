@@ -27,14 +27,19 @@ class InteractionTest {
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private lateinit var scenario: ActivityScenario<HomeActivity>
 
+    // the drawer's own folders, kept and put back: on a real phone they are the user's
+    private var keptFolders: String? = null
     @Before fun start() {
+        keptFolders = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("drawerFolders", null)
         ctx.getSharedPreferences("crema-guard", Context.MODE_PRIVATE).edit().clear().commit()
         ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).edit().clear().commit() // unpaired: no vault pull changes the look
-        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", "").putBoolean("wallFollows", false).putBoolean("systemColors", false).putInt("columns", 4).remove("hidden").remove("addNew").remove("drawerKeyboard").remove("recentSearches").putBoolean("rotate", false).commit()
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().remove("drawerFolders").putString("look", "").putBoolean("wallFollows", false).putBoolean("systemColors", false).putInt("columns", 4).remove("hidden").remove("addNew").remove("drawerKeyboard").remove("recentSearches").putBoolean("rotate", false).commit()
         scenario = ActivityScenario.launch(HomeActivity::class.java)
         rule.waitForIdle()
     }
-    @After fun stop() { scenario.close(); Widgets.save(ctx, emptyList()) }
+    @After fun stop() { scenario.close(); Widgets.save(ctx, emptyList())
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().apply { keptFolders?.let { putString("drawerFolders", it) } ?: remove("drawerFolders") }.commit()
+    }
 
     // a fresh home: until the old one's window is gone, every lookup would find two and a tap could go to the dying one
     private fun relaunch() {
@@ -648,6 +653,7 @@ class InteractionTest {
             homeMenu("Home settings")
             node("settings").performScrollToNode(hasTestTag("sync-row"))
             rule.waitUntil(3000) { rule.onAllNodesWithText("Paired with test-laptop").fetchSemanticsNodes().isNotEmpty() } // the laptop's name, from the doc
+            node("settings").performScrollToNode(hasTestTag("sync-row")) // a lazy list: scrolled to, not assumed on screen
             node("sync-row").performClick(); rule.waitForIdle()
             node("sync-status").assert(hasAnyDescendant(hasText("Paired with test-laptop"))).assert(hasAnyDescendant(hasText("Synced 2 min ago")))
             node("sync-pending").assert(hasAnyDescendant(hasText("Changes waiting to sync")))

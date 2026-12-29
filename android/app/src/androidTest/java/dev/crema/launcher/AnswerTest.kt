@@ -23,14 +23,19 @@ class AnswerTest {
     private val clip = ctx.getSystemService(ClipboardManager::class.java)
     private lateinit var scenario: ActivityScenario<HomeActivity>
 
+    // the drawer's own folders, kept and put back: on a real phone they are the user's
+    private var keptFolders: String? = null
     @Before fun start() {
+        keptFolders = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("drawerFolders", null)
         ctx.getSharedPreferences("crema-guard", Context.MODE_PRIVATE).edit().clear().commit()
         ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).edit().clear().commit()
-        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", "").putBoolean("wallFollows", false).putBoolean("systemColors", false).commit()
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().remove("drawerFolders").putString("look", "").putBoolean("wallFollows", false).putBoolean("systemColors", false).commit()
         scenario = ActivityScenario.launch(HomeActivity::class.java)
         rule.waitForIdle()
     }
-    @After fun stop() { clip.clearPrimaryClip(); scenario.close() }
+    @After fun stop() { clip.clearPrimaryClip(); scenario.close()
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().apply { keptFolders?.let { putString("drawerFolders", it) } ?: remove("drawerFolders") }.commit()
+    }
 
     private fun node(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true)
 
