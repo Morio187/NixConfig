@@ -112,8 +112,6 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.collectLatest
-import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -399,9 +397,17 @@ internal fun AmountField(text: String, set: (String) -> Unit, says: String, look
     val focus = LocalFocusManager.current
     var on by remember { mutableStateOf(false) }
     val ime = WindowInsets.ime; val d = LocalDensity.current
-    // once the keyboard stands (200 ms without a change): asked sooner, the list's own keeping of the field in view, as its
-    // window shrinks, came after and left the buttons under the keys
-    LaunchedEffect(on) { if (on) snapshotFlow { ime.getBottom(d) }.collectLatest { delay(200); area.bringIntoView() } }
+    // once, when the keyboard stands (the same height 150 ms apart): asked sooner, the list's own keeping of the field in
+    // view, as its window shrinks, came after and left the buttons under the keys. 3 s at most, then nothing is waited on
+    LaunchedEffect(on) {
+        if (!on) return@LaunchedEffect
+        var last = -1
+        repeat(20) {
+            delay(150); val now = ime.getBottom(d)
+            if (now > 0 && now == last) { area.bringIntoView(); return@LaunchedEffect }
+            last = now
+        }
+    }
     BasicTextField(text, { set(digits(it)) }, modifier.widthIn(min = 72.dp, max = 180.dp).clip(CircleShape).background(p.sunken).onFocusChanged { on = it.isFocused }.semantics { contentDescription = says },
         textStyle = TextStyle(p.ink, 20.sp, fontFamily = look.world.display, textAlign = TextAlign.Center), singleLine = true, cursorBrush = SolidColor(p.ink),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { focus.clearFocus() })) { inner ->

@@ -343,10 +343,14 @@ class TinsTest {
                     node("$t-amount").performImeAction(); rule.waitUntil(5000) { !ime() }
                     tick(1000); assertEquals("Done sold no shiny", 3L, shinies()[id])
                 }
+                // nothing left up for the next: the card shut, no focus, no keyboard (the next test once never went idle)
+                UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); gone("skin-card")
+                scenario.onActivity { it.currentFocus?.clearFocus(); androidx.core.view.WindowCompat.getInsetsController(it.window, it.window.decorView).hide(androidx.core.view.WindowInsetsCompat.Type.ime()) }
+                rule.waitUntil(5000) { !ime() }; rule.waitForIdle()
                 scenario.close(); scenario = ActivityScenario.launch(HomeActivity::class.java)
                 rule.waitUntil(10000) { rule.onAllNodes(hasTestTag("home"), true).fetchSemanticsNodes().size == 1 }; Thread.sleep(1500)
             }
-        } finally { sh("settings put system font_scale 1.0") }
+        } finally { sh("settings put system font_scale 1.0"); Thread.sleep(1000); rule.waitForIdle() }
     }
 
     // some of the spares: the beans told first, the commonest tier first and said so, the second press asked again after
