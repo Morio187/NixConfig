@@ -63,6 +63,8 @@ const leafC = c => { const [h, s] = hueSat(c); return s > 0.15 && h >= 30 && h <
 const metalC = c => { const [h, s] = hueSat(c); return s > 0.15 && h >= 30 && h <= 65 ? c : s <= 0.15 || h > 170 && h < 300 ? "#c8ccd4" : "#d8a830"; };
 // a worn piece as it reads at 1x: no stroke under 0.3 wide (a hairline is lost at that size); and metal (gold, silver, the
 // alloys) one clear lightness step (0.25) from the fur it lies on
+const alloys = [["Brass", "#c8a040"], ["Pewter", "#8a8a90"], ["Electrum", "#d8c878"], ["Rose gold", "#d89880"], ["Damascus", "#5a5a64"], ["Titanium", "#a8aab8"], ["Cobalt", "#3a5ab0"],
+    ["Orichalcum", "#d0803a"], ["Bismuth", "#a080c0"], ["Gunmetal", "#3e4248"]];
 let METALS = null;
 function worn(m, fur) {
     METALS = METALS ?? new Set(["#e8b830", "#d8a830", "#d8a030", "#c8ccd4", "#dcdce4", "#b8763a"].concat(alloys.map(a => a[1])));
@@ -1558,8 +1560,6 @@ const orePats = [["tabby", c => pat.tabby(darker(c, 0.35))], ["tuxedo", () => pa
     ["calico", c => pat.calico(lighter(c, 0.35), darker(c, 0.4))], ["tortie", c => pat.tortie(darker(c, 0.4))], ["spotted", c => pat.spots(darker(c, 0.4))],
     ["rosette", c => pat.rosettes(darker(c, 0.45))], ["masked", c => pat.mask(darker(c, 0.45))], ["blaze", () => pat.blaze()]];
 fill("uncommon", 220, weave(...orePats.map(([p, mk]) => ores.map(([n, c]) => [n + " " + p, merge({ fur: c }, mk(c)), ["ore", p]]))));
-const alloys = [["Brass", "#c8a040"], ["Pewter", "#8a8a90"], ["Electrum", "#d8c878"], ["Rose gold", "#d89880"], ["Damascus", "#5a5a64"], ["Titanium", "#a8aab8"], ["Cobalt", "#3a5ab0"],
-    ["Orichalcum", "#d0803a"], ["Bismuth", "#a080c0"], ["Gunmetal", "#3e4248"]];
 const alloyGear = ["circlet", "gemcollar", "laurel", "medal", "earring", "tiara", "halo", "chain", "crown", "beanie", "scarf", "bowtie", "beret", "cap", "tophat", "tie", "headband", "bell", "ribbon", "monocle"];
 fill("rare", 160, weave(...alloys.map(([n, c], ai) => alloyGear.map((g, gi) =>
     [n + " " + gearName[g], merge(merge({ fur: stones[(ai * 7 + gi) % stones.length][1] }, gearOn(g, c)), { fx: { spark: "sparkle" } }), [slug(n).replace("-", "")]]))));
