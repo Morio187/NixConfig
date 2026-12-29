@@ -41,11 +41,11 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Next alarm
 - [x] Phone battery and charging time, rain soon, sunrise and sunset, event countdown (battery and rain seen on the emulator; the sunset and the countdown in `InteractionTest.theGlanceShowsWhatIsNear`)
 - [x] Running timer (`GlanceLinesTest.aRunningTimerShowsWhenItRings`)
-- [ ] Battery of Bluetooth devices
+- [x] Battery of Bluetooth devices (`GlanceBluetoothTest`)
 - [x] Weather warnings, air quality (`GlanceTest`; seen on the emulator's screen in `InteractionTest.theGlanceShowsWhatIsNear`, with the services' answers the test's own)
 - [x] Flashlight left on (`GlanceLinesTest.aFlashlightLeftOnShowsAndATapTurnsItOff`)
 - [x] Now playing, birthdays (P) (`GlanceLinesTest`)
-- [ ] Commute (P)
+- [x] Commute (Commute.kt, `CommuteBoardTest`)
 - [x] Settings: choose what it shows
 
 ## 3. Pixel Launcher: gestures and motion
@@ -66,12 +66,13 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Search by category (a category's word, from 3 letters: games, music, video, photos, social, news, maps, productivity, accessibility; Android's category as each app declares it, after every name hit)
 - [x] Search: contacts with call and message buttons (P) (Call opens the dialer with the number typed: crema asks for no phone permission)
 - [x] Search: calendar events (P) (up to 3 whose title matches, yesterday to three months on, with day and time; a tap opens the calendar app)
-- [ ] Search: files and photos (P), web suggestions (sends typed text to a search engine: ask the user first, off until then)
+- [x] Search: files and photos (P), words in photos (Search.kt, PhotoText.kt, `PhotoSearchTest`, `TasteSpoonTest`)
+- [ ] Web suggestions while searching: DuckDuckGo, no key, off until turned on, the switch says typed text goes there; never for text that matches a contact, a sum or a command; request numbers to the peer first
 - [x] Voice search and Google Lens buttons, opening the installed apps (in the empty search field; each only where an app answers)
 - [x] ~~Private space tab, lock and unlock~~ not wanted (the user, 2026-12-23)
 - [x] Work tab: pause and resume (`workTabShowsWorkAppsAndPauses`); work-only search results: to check on the Pixel (search covers both profiles, work apps with the briefcase)
 - [x] Sort by name, use or install date; new-app marker (DrawerSort)
-- [ ] Drawer folders (not built, 2026-12-24: the Pixel Launcher's drawer has none either; it would change the drawer grid's own list, which another session is changing now)
+- [x] Drawer folders (`DrawerFolderTest`)
 - [x] Bulk uninstall, app size, install date, app info (Home settings → Apps → Uninstall apps: one system dialog at a time, sizes with usage access; App info from an app's menu). An uninstalled app leaves page 1, folders, the dock and the app pages
 
 ## 5. crema: bar, glance and system
@@ -79,7 +80,8 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Specials board: media title, cover, progress and controls (P: notification access) (in the control centre, through the dots' access; drag the progress to scrub; asks for the access when it is missing. `CentreTest.theControlCentreShowsTheBarAndTheCoffeeLevel`; with music playing: by hand)
 - [x] Split-flap clock, forecast board, weather on the glass (rain, snow, fog, storm) (the clock and the next six hours' slate head the control centre, the week and day under it; beads, rime, haze and a storm's flashes over the glance from the glance's own weather, with its own switch (Home settings → At a glance → Weather on the glass, off by default); the board's hours from the same Open-Meteo, asked as the centre opens. `CentreTest.rainAndSnowSitOnTheGlance`, `BarTest.theForecastBoardShowsTheNextSixHours`)
 - [x] Brew timer, bar cup, live cup (the bar cup in the control centre: 5, 25, 50 minutes or Pomodoro, draining as it runs, a ticket at the end by an inexact alarm: an exact one needs a new permission; the live cup under the glance shows a running brew only (the glance already says what plays) and opens the centre. The laptop's live cup modes (sharing, rebuilding) have no phone twin. `CentreTest.aBrewDrainsTheCupAndShowsInTheLiveCup`, `BarTest.aBrewEndsAsTheLaptopsDoes`)
-- [ ] Commute (BVG), Mensa menu, calendar page, coffee level
+- [x] Commute (BVG), calendar page as the Today sheet (`TodayPageTest`), coffee level (Centre.kt, a tap on the mug)
+- [ ] Mensa menu: Griebnitzsee as on the laptop (crema/services/Mensa.qml), off until turned on, one cached request a day when the page is opened
 - [x] Screen time (P: usage access) (Home settings → Apps → Screen time: today's total, the week as cups, today's apps; from Android's usage events, nothing kept)
 - [x] Night light: Home settings → Screen → Night light opens Android's own page and schedule; crema sets nothing (the user's choice; the laptop runs its own 21:00–07:00)
 - [x] Wallpaper follows the day: a wash on home, as the laptop's, off unless turned on
@@ -97,23 +99,28 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Sums, unit conversions, time zones, dates (AnswerTest)
 - [x] Currency conversions (rates need the network: ask the user first; built, the user approved it: one daily ECB table, fetched only when a currency is asked, kept offline, Rates.kt; `RatesTest`, `AnswerTest.aCurrencyIsConvertedFromTheDaysTable`, `withoutTheNetworkTheKeptTableAnswersOrItSaysSo`, passed in next4's full run)
 - [x] Settings by name, web, files, wallpapers, recent apps by use (P): Settings pages, the web and emoji were already in the search (AnswerTest); files by name, newest first, with All files access (Clean up's), a row to allow it otherwise (`AnswerTest.theSearchFindsFilesByName`); recent apps by use is the drawer's House blends (usage access)
-- [ ] Translator, dictation, photo search, clipboard (only what Android lets a launcher read), emoji
+- [x] Emoji ("emoji cat" in the search, Search.kt) and photo search
+- [ ] Translator: "translate …" in the search hands the text to an installed translator, only on a tap
+- [ ] Dictation: a mic on the napkin and the to-dos, with Android's own speech dialog
+- [ ] Clipboard: a plain "Paste" chip while the search field has focus; only the clip's description is read before the tap, clips marked sensitive are skipped
   - Dictation: the search field's mic (Voice). Emoji: in the search. Photo search: pictures by file name, with their thumbnail. Clipboard: left out, Android tells the user "crema pasted from your clipboard" on every read, so it would show at each search. Translator: no public API
 - [x] House blends (the shelf above the list) and pastry case (sort by kind): built, `DrawerSortTest`
-- [ ] Taste spoon (needs the files search first, section 4)
+- [x] Taste spoon (Taste.kt, `TasteSpoonTest`)
   - A file row shows a picture's or film's thumbnail; which apps have the file open, as the laptop says, Android does not tell a launcher
 - [x] Past tickets: "history" in the search opens Android's own notification history: tested on the emulator, not yet on the Pixel
 - [ ] Ask the barista, only through a service the user has chosen
 
 ## 7. crema: cat and its place
-- [ ] The cat on the dock walking the whole width, jumping between icons, reacting to touches, music, notifications, charging, weather, time and season (built: the whole width, touches, time and season; music, weather and day/night into its idle draw, and cold under 3 °C and hot over 28 °C from the glance's temperature (`Sky.temp`), as CafeCat.qml, `CatMomentsTest` (`coldAndHotBringTheirMoves`), `CatContextTest`; a new notification's dot makes it bat, not tested on screen. Not built: jumping between icons and moves at a bar spot (`at` is empty on the phone, so the battery worry stays off though `flat` is passed))
-- [ ] Moves that need the bar, adapted to the phone; second cat, visitors, window walk (built: from cat level 10 the second cat naps just left of the dock cat in the skin the collection picked, the furniture left of both, as Bar.qml, cat-bridge.js dockSecond; now and then (10–25 min) one of fifteen visitors comes along the dock in its gait, drawn from ToyArt.js, the owl only 1–4 am and one in twenty the courier with its envelope (dockVisitor): when it stops the dock cat says hello and it tips (dockTip, as Club.qml tip), a tap says hello (dockVisit, as Club.qml visit: a regular's hearts, cheer(8), catGain(10), gain(5), 2 beans, the courier's tin and letter), only while synced, as Visitor.qml; every 20–40 min the dock cat hops up onto page 1's row above the dock, walks along its top, sits at the end peering down and runs back (catRoam, M.roam on the row as one window top, as WindowWalk.qml), never under Less motion or while home is hidden, sent straight home (catRoamHome) by a swipe, the drawer, a carry, another page or a sheet; `tins-test.mjs`, `DockCatsTest`. Not built: the moves that need the bar)
+- [x] The cat on the dock walking the whole width, reacting to touches, music, notifications, weather, time and season (built: the whole width, touches, time and season; music, weather and day/night into its idle draw, and cold under 3 °C and hot over 28 °C from the glance's temperature (`Sky.temp`), as CafeCat.qml, `CatMomentsTest` (`coldAndHotBringTheirMoves`), `CatContextTest`; a new notification's dot makes it bat, `CatMomentsTest`. Jumping between icons: not wanted. Not built: moves at a bar spot (`at` is empty on the phone, so the battery worry stays off though `flat` is passed))
+- [ ] The dock cat reacts to charging
+- [x] Second cat, visitors, window walk (built: from cat level 10 the second cat naps just left of the dock cat in the skin the collection picked, the furniture left of both, as Bar.qml, cat-bridge.js dockSecond; now and then (10–25 min) one of fifteen visitors comes along the dock in its gait, drawn from ToyArt.js, the owl only 1–4 am and one in twenty the courier with its envelope (dockVisitor): when it stops the dock cat says hello and it tips (dockTip, as Club.qml tip), a tap says hello (dockVisit, as Club.qml visit: a regular's hearts, cheer(8), catGain(10), gain(5), 2 beans, the courier's tin and letter), only while synced, as Visitor.qml; every 20–40 min the dock cat hops up onto page 1's row above the dock, walks along its top, sits at the end peering down and runs back (catRoam, M.roam on the row as one window top, as WindowWalk.qml), never under Less motion or while home is hidden, sent straight home (catRoamHome) by a swipe, the drawer, a carry, another page or a sheet; `tins-test.mjs`, `DockCatsTest`. The moves that need the bar: dropped)
 - [x] Toys to tap and fling (seven on the floor, the rest in the basket); tap the basket to put them away (built: in ToyArt.js's full drawings with each toy's own move after a knock, none under Less motion; the room's lamp, post and basket drawn from ToyArt.js too; a flung toy flies ToyArt.js's arc (`flight`, cat-bridge.js toyFlight: it falls, bounces by what it is made of, squashes and rolls to a stop, its shadow shrinking with its height, as Piece.qml); a tap on the lamp tugs its chain and the light flickers on or fades (`lampPose`), the cat's scratch swings the post's pompom (`postPose`), and the basket hops as the toys go in or come out (`basketPose`), all none under Less motion; `tins-test.mjs`, `ToyArtTest`, `CatToysTest.toysArePlayedWithCountedAndPutAway`, `CatToysTest.theLampIsTuggedAndThePompomSwings`)
 - [x] Bar furniture beside the dock cat, as on the bar (built: the pieces out on the laptop, `club.json:shelf`, drawn left of the dock cat as far as the screen has room, and their tricks in its idle draw, `DockToysTest`, `ToyArtTest`. The laptop's bar doesn't knock or fling them either)
 - [x] Furniture, gifts, leaves and drops in the cat's place (built: the furniture is the laptop place's own, the club's toys bought in the back room on its floor (CatPlace.qml's Piece.qml), the entry above, each with its shadow; the gift the laptop's cat left today, on the rug before the cat; a tap has the cat trot over, the lid come off and the club count it as Club.qml takeGift, cat-bridge.js placeGift and placeGiftTake, `tins-test.mjs`, `CatToysTest.theGiftOnTheRugIsTaken` passes on the emulator; the phone never brings one itself; autumn leaves (September to November, 7) and drops while it rains (5) step down the window's glass as CatRoom.qml's Drift, each step at once under Less motion, `PlaceDriftTest`, `CatToysTest.dropsRunDownTheGlassWhileItRains`)
 - [x] The cat's place counts for the club (visits, weather, toys, flings, the dot, treats; not the rainbow: the phone draws none). Built, `CatToysTest`
 - [x] The dock cat's doings count for the club (strokes as `pets`, and `pet3` at 3 am, as Club.pet, with CafeCat.qml's limits: strokes within 900 ms are one pet, and 10 s of one pet ends in a 4 s cooldown, `PetClockTest`; the full-moon zoomies as `moonZoomies`, once; each pet also Club.pet's cheer(4) and catGain(2): mood, cat XP, `catXpGained`, `joy` and `grumpy` once, a tin every 5th cat level, shared with the gift's take; written through cat-bridge.js dockCount as home pauses or once a minute, only while synced. Not counted, as the bar's cat counts none of them: boops, the notification bat, music and weather moves). Built, `tins-test.mjs`, `CatMomentsTest` passes on the emulator
-- [ ] Moon, holidays and birthday events; the cat as a live wallpaper (built: the day's garland, birthday included, strung behind the dock cat, `DockGarlandTest`, and over its place's window, `GarlandTest`, both pass on the emulator)
+- [x] Moon, holidays and birthday events (built: the day's garland, birthday included, strung behind the dock cat, `DockGarlandTest`, and over its place's window, `GarlandTest`, both pass on the emulator)
+- [ ] The cat as a live wallpaper (a version of its own)
 
 ## 8. crema: club, wardrobe and counter
 - [x] Buy and open tins with the reveal, haul and skip (TinsTest passes on the emulator)
@@ -143,7 +150,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Look selector with search, favourites, random look
 - [x] Look by time of day: one for the light theme, one for the dark (DayLook.kt, DayLookTest; Home settings → Another look at night)
 - [x] Steam by the Playing line and the holiday garland in the cat's window: built; the garland has `GarlandTest`; the steam has `steamRisesByWhatPlays` (GlanceLinesTest: drawn while playing, gone when it stops, still under Less motion) and `theSteamRisesAndFalls` (GlanceTest: six wisps, 3 to 18 dp as the laptop's), both pass (`steamRisesByWhatPlays` on the emulator, `theSteamRisesAndFalls` in the JVM tests) (no pour or drain on the phone: the user, 2026-12-23)
-- [ ] Drips: they belong to the laptop's espresso machine, which the phone doesn't have
+- [x] ~~Drips~~: not on the phone: they belong to the laptop's espresso machine, which the phone doesn't have
 - [x] Sounds: the cat, the club, panels and pages, one volume and a switch each; silent mode and Do not disturb respected (Sounds.kt, SoundsTest). The laptop's USB, lock and shot sounds are the phone's own
 - [x] "Less motion" switch (Calm.kt, CalmTest)
 - [x] Screensaver (DreamService) with the café (seen on the emulator upright and sideways in the house look, the widest fonts, a script and wide capitals)
@@ -155,9 +162,9 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] ~~Ring the phone or laptop, battery of the other device~~ through the sync: dropped (the user)
 - [ ] Send text, links and files, shared clipboard on request
 - [x] ~~Media control of the laptop~~: out (the user)
-- [ ] Notes left at the lock screen
 - [x] Clear sync status, last sync, unpair, new device, offline changes kept (built, `SyncStatusTest` (JVM) and `InteractionTest.syncPageSaysWhereItStandsAndUnpairsOnASecondTap`, which passes on the emulator: Home settings → Laptop opens a sync page, also from the drawer's search "sync", "pairing", "Synchronisierung", "koppeln". Paired or not, with the laptop's hostname from the doc; the last sync that reached the server ("Synced 2 min ago") or that the last try failed; "Changes waiting to sync" or "All synced" (the phone keeps a change on its copy and sends it at the next sync: one waiting flag, so no count); unpair on a second tap, this phone only, its copy kept; pair again or a new laptop through the pairing sheet, on a second tap while changes wait, as pairing starts from the laptop's copy)
 
 ## 11. Not possible for an outside launcher (keep these rows, with the reason)
 - Recents screen, swipe-home animation into icons, back gesture and gesture bar, restyling Android's shade or lock screen (needs root), Google's own At a Glance data
+- Notes left at the lock screen: an outside launcher can't draw on the lock screen, only its wallpaper is ours
 - From the shell without a phone counterpart: tiling, ticket rail, hot corners, screen ruler, magnifier, click rings, keyboard layout tag, system tray, Nixpkgs search, sorting the laptop's downloads. Look for a sensible phone version before writing one off.
