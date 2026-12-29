@@ -2633,16 +2633,14 @@ const recast = {
         fx: { spark: "dust" } }),
     // a dark brown wide-brimmed hat, its crown pinched, a black band, the brim snapped down at the front; a dark leather
     // jacket catching the light along the back, open over a khaki shirt; an olive canvas strap from the shoulder to a pale
-    // canvas satchel; a bullwhip coiled in three turns on the hip, its handle and knob hanging below
+    // canvas satchel
     "peruvian-anaerobic": () => ({ name: "Indiana Scones", tags: ["common"], fur: "#b88a5a", stripes: false,
         leg: [{ up: true, uv: true, hind: false, f: "#4a2a18", d: "M-3 -4H24V10.6H-3Z" }],
         body: [{ f: "#4a2a18", uv: true, d: "M-0.5 -0.6H21V10.6H-0.5Z" }, { f: "#6a4028", uv: true, d: "M3.4 -0.6H21V1.4L12 1.8L3.4 1.4Z" }, { s: "#9a6a46", w: 0.3, uv: true, d: "M5 0.2L12 0.5L18.6 0.2" },
             { f: "#c8b488", uv: true, d: "M-0.5 -0.6H1.6L3.4 0.4V10.6H-0.5Z" }, { s: "#2a160c", w: 0.3, uv: true, d: "M3.4 0.4V10.4M13.4 1.6L13.6 10.4" },
             { s: "#5a4e30", w: 0.95, uv: true, d: "M2 -0.6L9.6 5.6" }, { s: "#8c7c50", w: 0.7, uv: true, d: "M2 -0.6L9.6 5.6" },
             { f: "#cbbb8e", s: "#6e623e", w: 0.25, uv: true, d: "M8.6 5.4H12.8V9.8H8.6Z" }, { f: "#b0a072", s: "#6e623e", w: 0.2, uv: true, d: "M8.6 5.4H12.8V7.6L10.7 8.1L8.6 7.6Z" },
-            { f: "#6e623e", uv: true, d: "M10.4 7.5H11V8.9H10.4Z" },
-            { s: "#3a1a0c", w: 0.52, d: ell(22.9, 11.1, 1.3, 1.25) }, { s: "#8a4426", w: 0.32, d: ell(22.9, 11.1, 1.3, 1.25) }, { s: "#3a1a0c", w: 0.52, d: ell(23.35, 11.4, 1.3, 1.25) }, { s: "#8a4426", w: 0.32, d: ell(23.35, 11.4, 1.3, 1.25) }, { s: "#3a1a0c", w: 0.52, d: ell(23.8, 11.7, 1.3, 1.25) }, { s: "#8a4426", w: 0.32, d: ell(23.8, 11.7, 1.3, 1.25) }, { s: "#c87a4e", w: 0.12, d: "M22.6 10.6Q23.3 10 24.3 10.3" },
-            { s: "#6a321c", w: 0.55, d: "M22.4 12.6L21.4 14.2" }, { f: "#4a2414", d: ell(21.3, 14.4, 0.38, 0.36) }],
+            { f: "#6e623e", uv: true, d: "M10.4 7.5H11V8.9H10.4Z" }],
         top: [{ f: "#c8b488", d: "M2.6 10.6L6.5 13L10.4 10.6L10.8 12.2Q6.5 14.6 2.2 12.2Z" }, { f: "#4a2a18", d: "M1.2 10Q2.6 12.6 4.6 13.4L3.8 14.4Q1.4 13 0.8 11ZM11.8 10Q10.4 12.6 8.4 13.4L9.2 14.4Q11.6 13 12.2 11Z" },
             { f: "#6a4a2e", d: "M2.6 4.2Q2.2 1.2 3.4 -0.3Q5 -0.7 6.5 0.2Q8 -0.7 9.6 -0.3Q10.8 1.2 10.4 4.2Z" }, { f: "#523820", d: "M6.5 0.2Q8 -0.7 9.6 -0.3Q10.8 1.2 10.4 4.2H7.8Q8.2 1.6 6.5 0.2Z" },
             { f: "#1a120c", d: "M2.5 2.8Q6.5 3.4 10.5 2.8V4Q6.5 4.6 2.5 4Z" },
@@ -2668,28 +2666,27 @@ const recast = {
         behind: [{ f: "#6a4e0c", d: HOOD + "L6.5 9Z" }],
         top: [{ f: "#e8b520", d: HOOD + HOODRIM + "Z" }, { s: "#b88a10", w: 0.25, d: "M7.4 1.8Q11.6 2.6 12.3 7.4" }, { s: "#8a6408", w: 0.35, d: "M9.4 13.4" + HOODRIM },
             { f: "#e8b520", d: "M1.6 10.2Q6.5 13.2 11.4 10.2L11.8 12.6Q6.5 15.6 1.2 12.6Z" }, { s: "#b88a10", w: 0.3, d: "M6.5 12.2V13.6" }] }),
-    // a pale coat in black leather buckled with straps, black hair standing up in separate spikes between the ears (in the
+    // a pale coat in black leather buckled with straps, a messy mop of black hair, wider than the head, tufts falling to the sides and over the brow (in the
     // head's marks: a black worn on top would get a warm edge on espresso, the hair keeps its own cool one), and from the
     // near front paw four scissor blades, one from each toe, of different lengths: a straight back, a straight edge with its
     // bevel, a pivot hole at the root
     "sumatran-anaerobic": () => ({ name: "Edward Whiskerhands", tags: ["common"], fur: "#d6d0ca", shade: "#b4aca4", rimDark: "#8a8a96", stripes: false, legs: ["#1e1e24", "#2a2a30"], sleeves: true,
         body: [{ f: "#2a2a30", uv: true, d: "M-0.5 -0.6H21V10.6H-0.5Z" }, { s: "#64646e", w: 0.45, uv: true, d: "M-0.4 2.4L10 3.2L20.4 2.6M-0.4 5.4L10 6.2L20.4 5.6M-0.4 8.4L10 9L20.4 8.6" },
             { f: "#c8ccd4", uv: true, d: "M4.6 2.4H5.6V3.6H4.6ZM11.6 5.6H12.6V6.8H11.6ZM7 8.4H8V9.6H7ZM16 2.6H17V3.8H16Z" }],
-        head: [{ f: "#141318", d: "M3 3.9Q2.6 2.2 4 1.1Q6.5 -0.1 9 1.1Q10.4 2.2 10 3.9Q8.9 3 7.8 3.6Q6.6 2.6 5.4 3.5Q4.2 2.9 3 3.9ZM3.2 3.2L0.9 1.8L4.2 1.8ZM3.6 2.2L1.9 -1L5 1.3ZM4.4 1.6Q4 -1 4.6 -3L6.2 1ZM5.6 1.1L6.9 -2L7.4 1ZM6.6 1Q8 -1 8.9 -3.1L8.4 1.3ZM7.9 1.3L10.9 -0.6L9.4 2.2ZM8.8 2L12 2.6L9.8 3.4Z" },
-            { s: "#6a7486", w: 0.14, d: "M3.2 3.2L0.9 1.8L4.2 1.8M3.6 2.2L1.9 -1L5 1.3M4.4 1.6Q4 -1 4.6 -3L6.2 1M5.6 1.1L6.9 -2L7.4 1M6.6 1Q8 -1 8.9 -3.1L8.4 1.3M7.9 1.3L10.9 -0.6L9.4 2.2M8.8 2L12 2.6L9.8 3.4" },
+        head: [{ f: "#141318", s: "#6a7486", w: 0.2, d: "M2.6 4.4Q1.4 4.6 0.2 5.8Q0.4 4.2 1.4 3.4Q-0.4 3.4 -0.8 2.2Q0.6 2.4 1.6 2Q0.8 0.6 1.6 -0.6Q2.4 0.6 3.4 0.6Q3.2 -1 4.4 -2Q4.6 -0.4 5.4 -0.2Q5.6 -2 7 -2.6Q6.8 -0.8 7.4 -0.2Q8.4 -1.8 9.8 -1.6Q9 -0.4 9.4 0.4Q10.8 -0.2 12 0.2Q10.8 1 10.8 1.6Q12.4 1.8 13.6 2.8Q12.2 2.8 11.4 3.2Q12.4 4 12.8 5.6Q11.6 4.6 10.6 4.2Q9.4 3.6 8.4 3.9Q7.6 3.4 7 4.6Q6.4 3.4 5.4 3.8Q4.6 3.4 3.6 4.4Q3.4 3.8 2.6 4.4Z" }, { s: "#34363e", w: 0.2, d: "M4 1.6Q4.6 0.6 5.4 0.4M7.4 1Q8.4 0.6 9 1.2M3 3Q3.6 2.4 4.6 2.6M9.4 2.8Q10.4 2.6 11 3.2" },
             { f: "#2a2a30", s: "#8a94a6", w: 0.22, d: "M1.2 10Q6.5 13.6 11.8 10L12.2 12.8Q6.5 16 0.8 12.8Z" }, { s: "#c8ccd4", w: 0.3, d: "M2.4 12Q6.5 14.6 10.6 12" }],
         top: [held({ f: "#e6e9ee", s: "#6c727c", w: 0.12, d: "M3.51 13.39L0.51 13.53L3.49 13.11ZM3.41 13.04L-0.87 12.59L3.43 12.76ZM3.47 12.69L-0.11 11.72L3.53 12.41ZM3.64 12.35L1.3 11.23L3.76 12.09Z" }),
             held({ s: "#a8aeb8", w: 0.1, d: "M3 13.27L0.86 13.5M2.92 12.84L-0.52 12.63M3.02 12.42L0.23 11.81M3.25 12L1.62 11.37" }),
             held({ f: "#2a2a30", d: oval(3.2, 13.27, 0.08, 0.08) + oval(3.12, 12.87, 0.08, 0.08) + oval(3.21, 12.48, 0.08, 0.08) + oval(3.43, 12.1, 0.08, 0.08) })] }),
     // a white coat with bold red markings over shoulder, back and haunch (laid over the legs, so the same in every pose), a
-    // red mark on the brow; on the back a dark round mirror with a bronze rim, flames licking back from behind it, each a
+    // red mark on the brow; on the back a round bronze mirror (a grey-green face, one bright diagonal highlight, a light rim), flames licking back round its back half, each a
     // pale core in an orange tongue (laid on the back as one stiff piece, so it sits on it in every pose); petals
     "coconut-ghost-tabby": () => ({ name: "Okamilk", tags: ["uncommon"], fur: "#f8f4ee", shade: "#dcd4ca", stripes: false, tail: { ring: "" },
         head: [{ f: "#c8202a", d: "M5.6 3.5Q6.5 1.5 7.4 3.5Q6.5 4.6 5.6 3.5Z" }],
         body: [{ s: "#c8202a", w: 0.95, uv: true, d: "M1.6 0.2Q4.6 1.2 4.8 3.8Q4.8 5.4 3.4 5.4Q2.4 5.2 2.8 4.2Q3.2 3.6 3.8 4M7 0.2Q10.4 0.8 11 3Q11.2 4.4 10 4.4Q9.2 4.2 9.6 3.4M13.8 0.4Q17.6 1 18 4.2Q18 6 16.4 6Q15.2 5.8 15.6 4.6Q16 4 16.6 4.4" },
-            { f: "#e8602a", d: "M15.18 3.5Q14.27 2.07 16.47 0.44Q16.55 1.63 16 2.53ZM15.94 2.56Q15.91 0.41 19.07 0.32Q18.22 1.69 17.17 2.26ZM17.1 2.25Q18.4 0.35 21.13 2.18Q19.52 2.86 18.28 2.73ZM18.23 2.68Q20.13 2.09 21.14 4.93Q19.7 4.58 18.9 3.76ZM18.77 3.38Q19.95 3.79 19.59 6.08Q19.01 5.56 18.9 4.64Z" },
-            { f: "#ffd890", d: "M15.2 3.12Q14.87 2.41 15.96 1.35Q15.85 2.05 15.68 2.57ZM16.18 2.27Q16.27 1.27 17.93 0.97Q17.36 1.66 16.89 2.1ZM17.47 2.15Q18.16 1.33 19.74 2.06Q18.81 2.33 18.14 2.44ZM18.58 2.82Q19.49 2.64 20.25 4.09Q19.48 3.76 18.96 3.45ZM19.03 3.66Q19.53 3.93 19.47 5.3Q19.23 4.84 19.09 4.38Z" },
-            { f: "#2c2830", s: "#b08a48", w: 0.45, d: ell(17, 4.2, 2.1, 2.1) }, { f: "#48425a", d: "M18.6 3Q19.4 4.4 18.4 5.6Q17 6.6 15.6 5.8Q17.4 5.6 18.2 4.6Q18.8 3.8 18.6 3Z" }, { s: "#d8d2e2", w: 0.3, d: "M15.6 3.8Q16 2.6 17.3 2.5" }],
+            { f: "#e8602a", d: "M15.99 2.59Q17.32 1.07 19.79 1.92Q18.35 2.03 17.07 2.3ZM17.1 2.3Q18.82 1.21 20.76 2.57Q19.27 2.74 18.14 2.68ZM18.17 2.7Q20.04 2.2 21.26 3.62Q19.74 3.85 18.81 3.61ZM18.82 3.64Q20.4 3.72 20.96 4.76Q19.54 5.03 18.82 4.76ZM18.81 4.79Q19.87 5.1 20.11 5.57Q18.81 5.91 18.17 5.7Z" },
+            { f: "#ffd890", d: "M16.18 2.27Q17.46 1.54 17.9 1.42Q18.12 2.08 16.78 2.11ZM17.44 2.15Q18.67 1.83 19.19 1.87Q19 2.7 18.02 2.36ZM18.54 2.77Q19.6 2.74 20.08 2.99Q19.49 3.7 18.89 3.28ZM19.08 3.91Q19.85 4 20.14 4.42Q19.41 4.8 19.07 4.53ZM18.87 5.15Q19.44 5.15 19.45 5.58Q18.82 5.7 18.51 5.66Z" },
+            { f: "#7d8a6c", s: "#e2cf88", w: 0.6, d: ell(17, 4.2, 2.1, 2.1) }, { s: "#f6f6e8", w: 0.4, d: "M15.5 4.3L16.6 3" }],
         leg: [],
         fx: { spark: "petal" } })
 };
