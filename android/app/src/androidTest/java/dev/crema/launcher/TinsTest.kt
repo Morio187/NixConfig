@@ -321,14 +321,14 @@ class TinsTest {
                 node("more-main").performClick(); rule.waitForIdle()
                 node("amount-main").performClick(); rule.waitUntil(5000) { ime() }; Thread.sleep(800) // its slide in
                 node("amount-main").performTextReplacement("2"); Thread.sleep(500); rule.waitForIdle()
-                shot("amount-keys-$font"); aboveKeys("amount-main"); aboveKeys("buy-main"); aboveKeys("open-main")
+                aboveKeys("amount-main"); aboveKeys("buy-main"); aboveKeys("open-main"); shot("amount-keys-$font") // the picture after the checks: the state they passed on
                 node("amount-main").performImeAction(); rule.waitUntil(5000) { !ime() }
                 tick(1000); assertEquals("Done bought nothing", 1L to 1000L, sum("tins") to sum("beans")); assertEquals("nor opened", 21L, sum("opened"))
 
                 node("club-tins").performScrollToNode(hasTestTag("sell-all")); rule.waitForIdle()
                 node("sell-all-amount").performClick(); rule.waitUntil(5000) { ime() }; Thread.sleep(800)
                 node("sell-all-amount").performTextReplacement("2"); Thread.sleep(500); rule.waitForIdle()
-                shot("sell-keys-$font"); aboveKeys("sell-all-amount"); aboveKeys("sell-all")
+                aboveKeys("sell-all-amount"); aboveKeys("sell-all"); shot("sell-keys-$font")
                 node("sell-all-amount").performImeAction(); rule.waitUntil(5000) { !ime() }
                 tick(1000); assertEquals("Done sold nothing", 6L, owned()[id])
                 for (tag in listOf("sell-shinies", "skin")) {
@@ -339,7 +339,7 @@ class TinsTest {
                     val t = if (tag == "skin") "sell-shiny" else tag
                     node("$t-amount").performClick(); rule.waitUntil(5000) { ime() }; Thread.sleep(800)
                     node("$t-amount").performTextReplacement("1"); Thread.sleep(500); rule.waitForIdle()
-                    shot("$t-keys-$font"); aboveKeys("$t-amount"); aboveKeys(t)
+                    aboveKeys("$t-amount"); aboveKeys(t); shot("$t-keys-$font")
                     node("$t-amount").performImeAction(); rule.waitUntil(5000) { !ime() }
                     tick(1000); assertEquals("Done sold no shiny", 3L, shinies()[id])
                 }
