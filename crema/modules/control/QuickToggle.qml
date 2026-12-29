@@ -10,7 +10,7 @@ Tap {
     id: root
 
     // how much of the title fits at the body size (1: all of it), and the scale the row's siblings agreed on
-    readonly property real fit: titleText.width > 0 && natural.width > 0 ? Math.min(1, titleText.width / natural.width) : 1
+    readonly property real fit: words.width > 0 && natural.width > 0 ? Math.min(1, words.width / natural.width) : 1
     property real titleScale: 1
     TextMetrics {
         id: natural
@@ -100,7 +100,9 @@ Tap {
             }
         }
         ColumnLayout {
+            id: words
             Layout.fillWidth: true
+            Layout.preferredWidth: 0 // the row's free width only, never the title's own: its size is read from this width
             spacing: 0
 
             Txt {
@@ -111,7 +113,7 @@ Tap {
                 font.pixelSize: {
                     const s = Math.floor(Theme.size.body * root.titleScale);
                     if (s >= Theme.size.small) return s;
-                    if (natural.width * Theme.size.small / Theme.size.body <= width) return Theme.size.small;
+                    if (natural.width * Theme.size.small / Theme.size.body <= words.width) return Theme.size.small;
                     return Math.max(Math.round(Theme.size.body - 3 * Theme.size.k), s);
                 }
                 elide: Text.ElideRight
