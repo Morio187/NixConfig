@@ -162,7 +162,7 @@ const [c1, c2, c3] = ofTier("common");
     assert.equal(w.earned, 900 + v.sale.beans);
     assert.equal(w.days[DAY], v.sale.beans);
     assert.equal(deal(club({ owned: { house: 9 } })).sale.n, 0, "the skin worn is not for sale");
-    assert.equal(act("tinSell", doc, "all", 2), null, "the button said something else");
+    assert.equal(act("tinSell", doc, "all", 4), null, "the button said more than there is (fewer is a partial sale)");
     assert.equal(act("tinSell", r.doc, "all", 3, { turn: v.turn }), null, "the same sale twice");
 }
 { // spare shinies: every one past the first of a skin, 10x a plain duplicate; the plain copies and the other sales stay as they were
@@ -175,7 +175,7 @@ const [c1, c2, c3] = ofTier("common");
     assert.deepEqual([w.owned[c1], w.shinies[c1], w.owned[c2], w.shinies[c2]], [3, 1, 3, 1]);
     assert.equal(w.owned[c1] - w.shinies[c1], 2, "the plain copies stay");
     assert.equal(w.beans, 100 + v.shinySale.beans);
-    assert.equal(act("tinSellShiny", doc, "all", 2), null, "the button said something else");
+    assert.equal(act("tinSellShiny", doc, "all", 4), null, "the button said more than there is (fewer is a partial sale)");
     assert.equal(act("tinSellShiny", r.doc, "all", 3, { turn: v.turn }), null, "the same sale twice");
     // one skin's
     const one = act("tinSellShiny", doc, c1, 3), w1 = file(one.doc);
@@ -190,6 +190,20 @@ const [c1, c2, c3] = ofTier("common");
     const big = club({ owned: { [c1]: 3_000_000_123 }, shinies: { [c1]: 11_718_751 } }), vb = deal(big), rb = act("tinSellShiny", big, "all", vb.shinySale.n), wb = file(rb.doc);
     assert.equal(vb.shinySale.n, 11_718_750);
     assert.deepEqual([wb.owned[c1], wb.shinies[c1]], [3_000_000_123 - 11_718_750, 1]);
+}
+{ // some of them (the phone's typed amount): the commonest tier first, exactly as many as asked or none; the price in steps by tier
+    const [u1] = ofTier("uncommon"), doc = club({ owned: { [c1]: 4, [c2]: 2, [u1]: 3 }, shinies: { [u1]: 3 } }), v = deal(doc);
+    assert.deepEqual([v.sale.n, v.sale.steps], [4, [[4, 1]]]);
+    assert.deepEqual(v.shinySale.steps, [[2, 20]]);
+    const r = act("tinSell", doc, "all", 2), w = file(r.doc);
+    assert.deepEqual([r.n, r.beans, w.owned[c1] + w.owned[c2], w.beans], [2, 2, 4, 102]);
+    assert.equal(act("tinSell", doc, "all", 5), null, "above the maximum: nothing, not the four there are");
+    assert.equal(act("tinSell", doc, "all", 0), null);
+    const s = act("tinSellShiny", doc, u1, 1), ws = file(s.doc);
+    assert.deepEqual([s.n, s.beans, ws.shinies[u1], ws.owned[u1]], [1, 20, 2, 2]);
+    assert.equal(act("tinSellShiny", doc, u1, 3), null, "the last shiny stays");
+    const mix = deal(club({ owned: { [c1]: 3, [u1]: 2, [c2]: 2 } })).sale.steps;
+    assert.deepEqual(mix, [[3, 1], [1, 2]], "commonest first, one step a tier");
 }
 { // a roast takes ten and needs eleven
     const doc = club({ owned: { [c1]: 11, [c2]: 10 } }), r = act("tinRoast", doc, c1), w = file(r.doc);

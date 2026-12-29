@@ -3017,12 +3017,13 @@ function tradeRun(owned, shinies, rand) {
 // an Uncommon, which takes about TIN / 0.26 = 96 beans of café tins to find (~19 a spare), while they sell
 // for 5; and a tin's draw sells for about 4 of its TIN beans on average, so buying tins to sell never pays. The
 // roastery's 1.5× stays the better price for the patient.
-function sellAll(owned, shinies, keep) {
+// max: at most that many (the phone's typed amount), the commonest tier first (saleOrder); without it, all of them
+function sellAll(owned, shinies, keep, max) {
     const o = Object.assign({}, owned);
     let n = 0, beans = 0;
-    for (const id in o) {
-        const k = keep.includes(id) || !byId[id] ? 0 : Math.max(0, o[id] - (shinies[id] || 0) - 1);
-        if (k) {
+    for (const id of max === undefined ? Object.keys(o) : saleOrder(Object.keys(o))) {
+        const k = keep.includes(id) || !byId[id] ? 0 : Math.min(Math.max(0, o[id] - (shinies[id] || 0) - 1), max === undefined ? Infinity : max - n);
+        if (k > 0) {
             o[id] -= k;
             n += k;
             beans += k * tierOf[byId[id].tier].beans;
@@ -3041,12 +3042,17 @@ function shinyBeans(id) {
 function spareShinies(owned, shinies, keep, id) {
     return keep.includes(id) || !byId[id] ? 0 : Math.max(0, Math.min(shinies[id] || 0, owned[id] || 0) - 1);
 }
-function sellShinies(owned, shinies, keep, id) {
+// the order a sale of only some goes in: the commonest tier first, then by id, so the same amount always sells the same copies
+function saleOrder(ids) {
+    return ids.filter(id => byId[id]).sort((a, b) => tierOf[byId[a].tier].rank - tierOf[byId[b].tier].rank || (a < b ? -1 : a > b ? 1 : 0));
+}
+// max: at most that many, as sellAll's
+function sellShinies(owned, shinies, keep, id, max) {
     const o = Object.assign({}, owned), sh = Object.assign({}, shinies);
     let n = 0, beans = 0;
-    for (const k of id ? [id] : Object.keys(sh)) {
-        const x = spareShinies(o, sh, keep, k);
-        if (x) {
+    for (const k of id ? [id] : max === undefined ? Object.keys(sh) : saleOrder(Object.keys(sh))) {
+        const x = Math.min(spareShinies(o, sh, keep, k), max === undefined ? Infinity : max - n);
+        if (x > 0) {
             o[k] -= x;
             sh[k] -= x;
             n += x;

@@ -647,6 +647,9 @@
     <string name="w_tins_haul_shiny">%1$s glänzend</string>
     <string name="w_tins_haul_beans">+%1$s Bohnen</string>
     <string name="w_tins_shiny">Glänzend</string>
+    <string name="w_tins_how_many">Wie viele Dosen</string>
+    <string name="w_tins_most_open">Höchstens %1$s zum Öffnen</string>
+    <string name="w_tins_most_buy">Höchstens %1$s zum Kaufen</string>
     <string name="w_trade_title">Eintausch</string>
     <string name="w_trade_intro">%1$d Doppelte einer Stufe kaufen ein Fell der Stufe darüber, zuerst eins, das du noch nicht hast. Die häufigsten Doppelten gehen zuerst; eins von jedem Fell und alle glänzenden bleiben.</string>
     <string name="w_trade_spares">Doppelte für %1$s über alle Stufen</string>
@@ -658,6 +661,9 @@
     <string name="w_trade_left">%1$s doppelt · %2$d von %3$d fehlen noch</string>
     <string name="w_trade_found">%1$s doppelt · alle gefunden</string>
     <string name="w_trade_n">%1$d tauschen</string>
+    <string name="w_trade_how_many">Wie viele verkaufen</string>
+    <string name="w_trade_most">Höchstens %1$s zum Verkaufen</string>
+    <string name="w_trade_commonest">Häufigste Stufe zuerst</string>
     <string name="w_skin_no_tin">%1$s · keine Dose gibt es her</string>
     <string name="w_skin_drawn_shiny">%1$s× gezogen · glänzend %2$d</string>
     <string name="w_skin_drawn">%1$s× gezogen</string>
