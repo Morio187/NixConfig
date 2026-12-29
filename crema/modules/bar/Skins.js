@@ -3224,14 +3224,7 @@ const recast = {
             { f: "#5a8ac8", s: "#24406a", w: 0.2, d: "M14.2 5.2V-5H15.2V5.2Z" + T },
             { f: "#5a8ac8", s: "#24406a", w: 0.2, d: "M14.7 -5Q12.8 -7 12.2 -5.6Q12.6 -4.8 14.7 -5ZM14.7 -5Q16.6 -7 17.2 -5.6Q16.8 -4.8 14.7 -5Z" + T }] ,
         top: [{ f: "#5a2a5a", s: "#24102a", w: 0.25, d: "M3.4 1.4L3.6 -1.2Q6.5 -2 9.4 -1.2L9.6 1.4Q6.5 2.2 3.4 1.4Z" }, { f: "#7a4a7a", d: ell(6.5, -1.2, 2.9, 0.7) },
-            { s: "#d8a838", w: 0.35, d: "M3.5 0.9Q6.5 1.7 9.5 0.9" }] }; },
-    // an aged brass shaving basin worn upside down: a shallow bowl, a very wide flat rim tilted a little, its round neck
-    // notch cut out of the front rim so the forehead shows in it; darker and browner than Bob's yellow hat, one pale rim
-    // light (b5-basin3/w3 for the rim and the neck notch; w1 for how shallow the bowl is)
-    "colombian-dark-roast": () => ({ name: "Don Purrxote", tags: ["common"], stripes: false,
-        top: [{ f: "#b4842e", s: "#4a300a", w: 0.3, d: "M-2.4 4.8C-2.4 3.97 1.58 3.03 6.5 2.7C11.42 2.37 15.4 2.77 15.4 3.6C15.4 4.43 11.42 5.37 8.1 5.55C8.1 4.7 7.4 4.3 6.5 4.3C5.6 4.3 4.9 4.8 4.9 5.82C1.58 6.03 -2.4 5.63 -2.4 4.8Z" },
-            { f: "#a8782a", s: "#4a300a", w: 0.3, d: "M2.4 4.45C2.4 1.9 4.2 1 6.5 1C8.8 1 10.6 1.7 10.6 3.95Z" }, { f: "#86591c", d: "M8.4 1.3C10 1.6 10.6 2.4 10.6 3.95H9.2Q9.3 2.2 8.4 1.3Z" },
-            { s: "#ecd08e", w: 0.3, d: "M-1.6 4.4Q1 3.2 4.6 2.85" }] })
+            { s: "#d8a838", w: 0.35, d: "M3.5 0.9Q6.5 1.7 9.5 0.9" }] }; }
 };
 for (const id in recast) {
     const r = recast[id]();
