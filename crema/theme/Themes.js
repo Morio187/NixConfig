@@ -165,7 +165,8 @@ const cafeLooks = {
     strawberry: { round: 1.6, border: 2, display: "Sniglet", texture: "polka-cafe", glyphs: "puff" },
     // a boudoir at dusk: panels and cards arched along the top like a window, soft pill buttons, faint drapes, an
     // italic old-style face, tickets cut straight
-    lavender: { outline: "arch", button: "pill", display: "Cormorant Infant", slant: true, weight: 600, texture: "drapes-cafe", edge: "straight", glyphs: "sprinkle" },
+    // lavender's figures in its ui face (figures: "ui"): its italic display figures read faint and small beside a slider
+    lavender: { outline: "arch", button: "pill", display: "Cormorant Infant", slant: true, weight: 600, figures: "ui", texture: "drapes-cafe", edge: "straight", glyphs: "sprinkle" },
     // chrome and tile: square corners, a faint checker floor, a sign-painter's script, tickets cut straight
     diner: { round: 0, display: "Shrikhand", texture: "checker-cafe", edge: "straight", frame: "sign", glyphs: "neon" },
     // art deco: square corners with a lit bevel, a fine pinstripe, Roman capitals spaced wide

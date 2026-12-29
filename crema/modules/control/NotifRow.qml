@@ -102,7 +102,7 @@ Item {
             id: content
             x: root.rodX + 14
             y: 8
-            width: parent.width - x - 4
+            width: parent.width - x - 4 - cut.cut // the close button whole inside a cut end (shield, tag)
             spacing: 10
 
             CoffeeIcon {

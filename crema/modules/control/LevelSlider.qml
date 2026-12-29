@@ -82,7 +82,7 @@ RowLayout {
     Txt {
         Layout.preferredWidth: 44
         horizontalAlignment: Text.AlignRight
-        display: true
+        display: Theme.world.figures !== "ui" // a look whose display figures are faint shows them in its ui face
         text: Math.round(root.shown * 100) + "%"
         font.pixelSize: Theme.size.label
     }
