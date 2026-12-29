@@ -3229,7 +3229,27 @@ const recast = {
             { s: "#3a2614", w: 0.3, d: "M4 1.4L6.2 0.6M4.8 -1.4L6.8 -2.4M7.6 -3.6L8.4 -4.4M8.6 1.2L9.6 2.2" },
             { f: "#8a6a44", s: "#3a2614", w: 0.15, d: "M5.6 2H7.2V3.4H5.6Z" },
             { f: "#6a4a2e", s: "#2a1a0e", w: 0.3, d: "M-2.6 5Q-0.2 3.6 2.8 3.8Q6.5 4.4 10.2 3.8Q13.2 3.6 15.6 5Q13.6 6.6 6.5 6.6Q-0.6 6.6 -2.6 5Z" },
-            { f: "#523820", d: "M-2.6 5Q-0.6 6.6 6.5 6.6Q13.6 6.6 15.6 5Q13.4 5.8 6.5 5.8Q-0.4 5.8 -2.6 5Z" }, { s: "#8a6a44", w: 0.25, d: "M-1.8 4.8Q0.2 3.9 2.8 4.1" }] })
+            { f: "#523820", d: "M-2.6 5Q-0.6 6.6 6.5 6.6Q13.6 6.6 15.6 5Q13.4 5.8 6.5 5.8Q-0.4 5.8 -2.6 5Z" }, { s: "#8a6a44", w: 0.25, d: "M-1.8 4.8Q0.2 3.9 2.8 4.1" }] }),
+    // a stack of three pale pink pastry boxes on the back, all the same width, laid stiff, each lid a little wider than its
+    // box; one blue ribbon round the whole stack, tied in a bow on top; a small plain plum pillbox cap with a gold edge, no
+    // lettering (b5-giftbox/w1 for the ribbon crossing and the bow; b5-box/w3 for a plain box and its lid edge; b5-pillbox/w1, w4 for the cap)
+    "panama-cold-brew": () => { const T = "M8 2M22 5"; // the stack laid stiff, turning as one block
+        return { name: "The Grand Budapest Hotpaw", tags: ["common"], stripes: false,
+        body: [{ f: "#f2cdd6", s: "#7a4a5a", w: 0.25, d: "M10.8 5.2V2.6H18.4V5.2Z" + T }, { f: "#f8dde4", s: "#7a4a5a", w: 0.25, d: "M10.4 2.6V1.8H18.8V2.6Z" + T },
+            { f: "#f2cdd6", s: "#7a4a5a", w: 0.25, d: "M10.8 1.8V-0.8H18.4V1.8Z" + T }, { f: "#f8dde4", s: "#7a4a5a", w: 0.25, d: "M10.4 -0.8V-1.6H18.8V-0.8Z" + T },
+            { f: "#f2cdd6", s: "#7a4a5a", w: 0.25, d: "M10.8 -1.6V-4.2H18.4V-1.6Z" + T }, { f: "#f8dde4", s: "#7a4a5a", w: 0.25, d: "M10.4 -4.2V-5H18.8V-4.2Z" + T },
+            { f: "#d8aab6", d: "M16.6 5.2V-5H18.4V5.2Z" + T },
+            { f: "#5a8ac8", s: "#24406a", w: 0.2, d: "M14.2 5.2V-5H15.2V5.2Z" + T },
+            { f: "#5a8ac8", s: "#24406a", w: 0.2, d: "M14.7 -5Q12.8 -7 12.2 -5.6Q12.6 -4.8 14.7 -5ZM14.7 -5Q16.6 -7 17.2 -5.6Q16.8 -4.8 14.7 -5Z" + T }] ,
+        top: [{ f: "#5a2a5a", s: "#24102a", w: 0.25, d: "M3.4 1.4L3.6 -1.2Q6.5 -2 9.4 -1.2L9.6 1.4Q6.5 2.2 3.4 1.4Z" }, { f: "#7a4a7a", d: ell(6.5, -1.2, 2.9, 0.7) },
+            { s: "#d8a838", w: 0.35, d: "M3.5 0.9Q6.5 1.7 9.5 0.9" }] }; },
+    // a brass shaving basin worn upside down as a helmet: a shallow bowl over the crown, a wide flat rim, its round neck
+    // notch cut at the front over the brow (b5-basin3/w3 for the rim and the neck notch; w1 for how deep the bowl is)
+    "colombian-dark-roast": () => ({ name: "Don Purrxote", tags: ["common"], stripes: false,
+        top: [{ f: "#c8962a", s: "#5a3a08", w: 0.3, d: "M1.8 3.8Q2 -1.8 6.5 -2Q11 -1.8 11.2 3.8Z" }, { f: "#a07418", d: "M8.4 -1.8Q11 -1 11.2 3.8H9.4Q9.6 0.2 8.4 -1.8Z" },
+            { s: "#f0cc70", w: 0.4, d: "M3 2.8Q3.2 -0.4 5.6 -1.2" },
+            { f: "#d4a238", s: "#5a3a08", w: 0.3, d: "M-1.4 4.4Q0 3.2 1.8 3.6H11.2Q13 3.2 14.4 4.4Q13.2 5.6 8.2 5.7Q8 4.4 6.5 4.4Q5 4.4 4.8 5.7Q-0.2 5.6 -1.4 4.4Z" },
+            { s: "#f6dc8a", w: 0.25, d: "M-0.8 4.3Q0.4 3.7 1.8 3.9M11.2 3.9Q12.6 3.7 13.8 4.3" }] })
 };
 for (const id in recast) {
     const r = recast[id]();
