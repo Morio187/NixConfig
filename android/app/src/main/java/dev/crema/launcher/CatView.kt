@@ -106,17 +106,18 @@ private var darkGround = false
 internal fun rimOf(lk: JSONObject, dark: Boolean): String = lk.optString("rimDark").takeIf { dark && it.isNotEmpty() } ?: lk.optString("rim")
 internal fun markShows(m: JSONObject, dark: Boolean) = dark || m.optInt("night", 0) == 0
 private val wornEdge = Color(0xFFB08C64) // CafeCat.qml's edge round a dark hat on a dark ground
-private fun DrawScope.mark(m: JSONObject, d: String, alpha: Float, dk: Float = 1f) {
+// worn: on a dark ground a dark fill (CatMoves.js edgedWorn) is lifted a little toward the warm edge (CatMark.qml worn)
+private fun DrawScope.mark(m: JSONObject, d: String, alpha: Float, dk: Float = 1f, worn: Boolean = false) {
     if (d.isEmpty() || d == "M0 0") return
     if (!markShows(m, darkGround)) return
     val p = path(d)
     val a = alpha * m.optDouble("o", 1.0).toFloat()
-    color(m.optString("f"))?.let { drawPath(p, if (dk != 1f) darker(it, dk) else it, alpha = a, style = Fill) }
+    color(m.optString("f"))?.let { drawPath(p, if (worn && lightness(it) < 0.22f) tint(it, wornEdge.copy(alpha = 0x38 / 255f)) else if (dk != 1f) darker(it, dk) else it, alpha = a, style = Fill) }
     val w = m.optDouble("w", 0.0).toFloat()
     if (w > 0) color(m.optString("s"))?.let { drawPath(p, if (dk != 1f) darker(it, dk) else it, alpha = a, style = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
 }
-private fun DrawScope.marks(a: JSONArray?, alpha: Float, at: (String) -> String = { it }) {
-    if (a != null) for (i in 0 until a.length()) a.getJSONObject(i).let { if (!it.optBoolean("paw")) mark(it, at(it.optString("d")), alpha) } // paw: held at the paw (drawCat)
+private fun DrawScope.marks(a: JSONArray?, alpha: Float, worn: Boolean = false, at: (String) -> String = { it }) {
+    if (a != null) for (i in 0 until a.length()) a.getJSONObject(i).let { if (!it.optBoolean("paw")) mark(it, at(it.optString("d")), alpha, worn = worn) } // paw: held at the paw (drawCat)
 }
 
 // inPlace: only the moves that stay where it lies (the screensaver has no dock to walk along)
@@ -817,7 +818,7 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double, turn: Double) {
                     val f = color(m.optString("f"))
                     if (!m.optBoolean("paw") && f != null && lightness(f) < 0.22f) stroke(y(CatGeometry.pouchD(CatGeometry.eyesOn(m.optString("d"), plan), plan.pouch)), wornEdge, 0.5f, a * m.optDouble("o", 1.0).toFloat())
                 }
-                marks(top, a) { y(CatGeometry.pouchD(CatGeometry.eyesOn(it, plan), plan.pouch)) } // hats, glasses (on a plan's eyes), collars (round full cheek pouches)
+                marks(top, a, worn = darkGround) { y(CatGeometry.pouchD(CatGeometry.eyesOn(it, plan), plan.pouch)) } // hats, glasses (on a plan's eyes), collars (round full cheek pouches)
             }
         }
     }
