@@ -2838,7 +2838,267 @@ const recast = {
             { f: "#16161a", s: "#7a8496", w: 0.2, d: "M0.2 4Q3.6 3.2 8.2 3.8Q7.8 5 4.4 5.2Q1.6 5.2 0.2 4Z" }, { s: "#5c6270", w: 0.3, d: "M1.2 4.1Q3.6 3.6 6.4 3.9" }],
         top: [held({ f: "#c02028", s: "#6a1014", w: 0.15, d: "M0.06 11.79H2.94V12.89H0.06Z" }), held({ f: "#4a0c10", d: "M0.23 12.89H2.78V13.4H0.23Z" }),
             held({ f: "#c8a070", s: "#8a6440", w: 0.12, d: "M1.16 10.76H1.84V11.79H1.16Z" }), held({ f: "#d8b080", s: "#8a6440", w: 0.15, d: oval(1.5, 10.42, 0.77, 0.64) }),
-            held({ s: "#f0d8b0", w: 0.2, d: "M1.08 10.17Q1.33 9.91 1.67 9.91" })] })
+            held({ s: "#f0d8b0", w: 0.2, d: "M1.08 10.17Q1.33 9.91 1.67 9.91" })] }),
+    // ---- batch 2: ten more, the same way ----
+    // a frock coat in a warm orange-brown to below the belly, closing down the front with two buttons, a seam at the waist and
+    // a vent at the back, sleeves to the paw over a white cuff; its collar round the neck; a very tall black top hat, the
+    // crown a little waisted, a contrasting tan band, the brim curled up at the sides (b2-tophat/c3, b2-frock/w1)
+    "kenyan-french-press": () => ({ name: "Professor Latte-ton", tags: ["common"], fur: "#efe2c8", shade: "#d2c2a4", stripes: false, rimDark: "#8a8a96",
+        body: [{ f: "#4a3020", uv: true, low: true, d: "M-0.5 -0.6H5H10H15H21.2L21.4 12.2L16 12.6L10 12.4L4 12.6L-0.5 12.2Z" }, { s: "#6a4a34", w: 0.35, uv: true, d: "M5 0.2L12 0.4L18.6 0.2" },
+            { s: "#2a1a10", w: 0.3, uv: true, low: true, d: "M2.6 0.4L2.8 12.2M3 5.8L10 6.1L18 5.8M17.8 6.4L18 12.4M21.4 12.2L16 12.6L10 12.4L4 12.6L-0.5 12.2" },
+            { night: 1, s: "#8a8a96", w: 0.35, uv: true, d: "M-0.5 -0.6H21" }, { f: "#c8a050", uv: true, d: ell(3.4, 3, 0.32, 0.32) + ell(3.45, 5, 0.32, 0.32) }],
+        leg: [{ up: true, uv: true, f: "#4a3020", d: "M-3 -4H24V12.2H-3Z" }, { hind: false, f: "#4a3020", d: "M-3 -5.5H8V5.5H-3Z" }, { hind: false, s: "#2a1a10", w: 0.35, d: "M7.8 -5V5" },
+            { hind: true, f: "#4a3020", d: "M-3 -5.5H2.4V5.5H-3Z" }, { hind: true, sit: true, f: "#4a3020", d: "M-3 -5.5H7.4V5.5H-3Z" }],
+        head: [{ f: "#4a3020", s: "#8a8a96", w: 0.2, d: "M0.8 10Q1.4 12.8 6.4 14Q11.6 12.8 12.2 10L10.8 10.4Q10 12.4 6.4 13.2Q3 12.4 2.2 10.4Z" },
+            { f: "#d8782a", s: "#9a4e14", w: 0.15, d: "M2.2 10.4Q3 12.4 6.4 13.2Q10 12.4 10.8 10.4Q6.5 12.4 2.2 10.4Z" },
+            { f: "#1c1a1e", s: "#7a8496", w: 0.2, d: "M3.7 4Q4.2 0.4 3.3 -3.2Q6.5 -3.8 9.7 -3.2Q8.8 0.4 9.3 4Z" }, { f: "#0e0d10", d: "M8.2 -3.5Q9 -3.4 9.7 -3.2Q8.8 0.4 9.3 4H8.2Q8.7 0.4 8.2 -3.5Z" },
+            { s: "#4a4c56", w: 0.3, d: "M4.4 -2.6Q4.8 0.4 4.4 3.4" }, { f: "#d08a42", s: "#7a4a1e", w: 0.15, d: "M3.85 2.2Q6.5 2.6 9.15 2.2L9.3 3.6Q6.5 4 3.7 3.6Z" },
+            { f: "#1c1a1e", s: "#7a8496", w: 0.2, d: "M1.2 4.4Q0.9 3.1 2.1 3.4Q6.5 4.4 10.9 3.4Q12.1 3.1 11.8 4.4Q11 5.2 6.5 5.3Q2 5.2 1.2 4.4Z" }] }),
+    // a yellow tracksuit, one black stripe down the flank and down each leg, a zip down the front; a stand-up collar with a
+    // black edge; a katana held up: a long gently curved blade, a small round black guard, a dark wrapped grip (b2-tracksuit/w4, w3; b2-katana/w2, w1)
+    "java-french-press": () => ({ name: "Krill Bill", tags: ["common"], stripes: false, legs: ["#d8a810", "#f2c21a"], sleeves: true,
+        body: [{ f: "#f2c21a", uv: true, d: "M-0.5 -0.6H5H10H15H21V10.6H-0.5Z" }, { s: "#f8dc6a", w: 0.35, uv: true, d: "M5 0.2L12 0.4L18.6 0.2" },
+            { f: "#141418", uv: true, d: "M-0.5 4.5L5 4.7L10 4.7L15 4.7L21 4.5V5.9L15 6.1L10 6.1L5 6.1L-0.5 5.9Z" }, { s: "#b88a0a", w: 0.3, uv: true, d: "M2.6 0.4L2.8 10.4" }],
+        leg: [{ up: true, uv: true, f: "#f2c21a", d: "M-3 -4H24V10.6H-3Z" }, { up: true, uv: true, f: "#141418", d: "M-3 4.5H24V5.9H-3Z" }, { s: "#141418", w: 1.1, d: "M-3 0H9.2" }],
+        head: [{ f: "#f2c21a", s: "#b88a0a", w: 0.2, d: "M1.4 10.2Q6.5 13 11.6 10.2L11.8 12Q6.5 15 1.2 12Z" }, { s: "#141418", w: 0.45, d: "M1.3 10.4Q6.5 13.2 11.7 10.4" }, { s: "#b88a0a", w: 0.3, d: "M6.5 12.6V13.9" }],
+        top: [held({ s: "#1c1c22", w: 0.7, d: "M5.5 12.95L3.95 12.55" }), held({ s: "#d8d0b8", w: 0.2, d: "M5.3 12.7L5.1 13.1M4.9 12.6L4.7 13M4.5 12.5L4.3 12.9" }),
+            held({ f: "#e6eaf0", s: "#5a606c", w: 0.15, d: "M3.55 12.3Q0 12.1 -3.6 11.1Q-0.2 12.6 3.55 12.75Z" }), held({ s: "#ffffff", w: 0.15, d: "M3.1 12.4Q0 12.25 -3 11.35" }),
+            held({ f: "#1a1a1e", s: "#c8a040", w: 0.15, d: oval(3.75, 12.52, 0.3, 0.62) })] }),
+    // a yellow scuba tank laid along the back as one stiff piece (a darker lower half, a light along its top, two black bands,
+    // the valve and its knob at the front), a black harness strap from each band down the flank; a round mask: a black rubber
+    // skirt round one oval glass, a thin steel rim, its strap back round the head; flippers for hind feet and blue gloves
+    // (b2-tank/w1, w2; b2-mask/w1, c4; b2-fins/c4)
+    "nicaraguan-anaerobic": () => { const T = "M8.1 2.5M22.3 5.5"; // the tank's own bounds on each of its marks, laid stiff together
+        return { name: "Subnauticat", tags: ["common"], stripes: false, paw: "#2a6ab8", planOver: { legs: { foot: "paw", fore: "flipper", paw: 1.3 } },
+        body: [{ s: "#141418", w: 0.6, uv: true, d: "M7 -0.2L6.4 9.6M12.6 -0.2L13.2 9.6" },
+            { f: "#f0c020", s: "#7a5a0a", w: 0.25, d: "M11 2.7H21Q22.2 2.7 22.2 4Q22.2 5.3 21 5.3H11Q9.8 5.3 9.8 4Q9.8 2.7 11 2.7Z" + T },
+            { f: "#c8960e", d: "M9.9 4.3H22.1Q22 5.3 21 5.3H11Q10 5.3 9.9 4.3Z" + T }, { s: "#fff0a0", w: 0.35, d: "M11 3.2H20.8" + T },
+            { s: "#141418", w: 0.55, d: "M13 2.65V5.35M18.6 2.65V5.35" + T }, { f: "#5a5e66", d: "M8.9 3.5H9.9V4.5H8.9Z" + T }, { f: "#2a2c32", s: "#8a8e96", w: 0.15, d: ell(8.6, 4, 0.5, 0.55) + T }],
+        head: [{ s: "#1e2228", w: 0.7, d: "M9.9 6.2L12.6 5.4M2.6 6.4L1.2 5.6" }],
+        top: [{ f: "#9ad8e8", o: 0.4, d: ell(6.2, 6.5, 3.5, 2.1) }, { s: "#1e2228", w: 0.8, d: ell(6.2, 6.5, 3.6, 2.2) }, { s: "#c8ccd4", w: 0.3, d: ell(6.2, 6.5, 3.1, 1.75) },
+            { s: "#ffffff", w: 0.3, o: 0.8, d: "M4 5.6L5.2 4.9" }] }; },
+    // a loose oatmeal bathrobe to the floor, its shawl collar a darker band round the neck and down the front, a belt round
+    // the waist knotted with two ends hanging, wide sleeves to the middle of the leg; a dark blue bowling ball held low and
+    // forward: three finger holes, one highlight, a cool rim for a dark ground (b2-bathrobe/c2, w1; b2-bowling/w4, w3)
+    "brazilian-french-press": () => ({ name: "The Big Lebrewski", tags: ["common"], stripes: false,
+        body: [{ f: "#d6c8ae", uv: true, low: true, d: "M-0.5 -0.6H5H10H15H21V10.4L18 10.2L15 11.4L10 12L4 12.4L-0.5 12.2Z" }, { s: "#8a7656", w: 0.35, uv: true, d: "M-0.5 -0.6H21" },
+            { s: "#5e4c32", w: 0.5, uv: true, low: true, d: "M21 10.4L18 10.2L15 11.4L10 12L4 12.4L-0.5 12.2" },
+            { f: "#8e7454", uv: true, low: true, d: "M-0.5 -0.6H1.8Q3.4 3 3.6 7L3.8 12.4H2.2L2 7Q1.6 3.4 -0.5 1.8Z" },
+            { f: "#8e7454", uv: true, d: "M8.8 -0.6H10.4L10.6 10.6H9Z" }, { f: "#8e7454", s: "#5e4c32", w: 0.2, uv: true, low: true, d: "M9.6 6.2L9 12.8L10 12.7L10.3 6.4Z" },
+            { f: "#7a6246", s: "#5e4c32", w: 0.2, uv: true, d: ell(9.8, 5.9, 0.9, 0.8) }],
+        leg: [{ up: true, uv: true, hind: false, f: "#d6c8ae", d: "M-3 -4H24V12.2H-3Z" }, { up: true, uv: true, hind: true, f: "#d6c8ae", d: "M-3 -4H24V10.4H-3Z" },
+            { up: true, uv: true, hind: true, s: "#5e4c32", w: 0.5, d: "M-3 10.4H24" },
+            { hind: false, f: "#d6c8ae", d: "M-3 -6H5.4V6H-3Z" }, { hind: false, f: "#e6dcca", d: "M4 -6H5.4V6H4Z" }, { hind: false, s: "#8a7656", w: 0.35, d: "M5.4 -5.6V5.6" }],
+        head: [{ f: "#8e7454", s: "#5e4c32", w: 0.2, d: "M0.8 10Q1.4 12.8 6.4 14Q11.6 12.8 12.2 10L10.8 10.4Q10 12.4 6.4 13.2Q3 12.4 2.2 10.4Z" }],
+        top: [held({ f: "#1e2a5a", s: "#8a9ac0", w: 0.15, d: oval(0.4, 12.1, 1.35, 1.35) }), held({ f: "#34488a", d: "M-0.6 11.4Q0.4 10.9 1.2 11.6Q0.2 11.8 -0.6 11.4Z" }),
+            held({ f: "#06060c", d: oval(0.05, 11.45, 0.22, 0.22) + oval(0.8, 11.45, 0.22, 0.22) + oval(0.6, 12.75, 0.24, 0.24) }), held({ s: "#ffffff", w: 0.2, o: 0.85, d: "M-0.5 11.6Q-0.6 12.4 -0.1 12.9" })] }),
+    // a dark indigo kimono over the back and the legs, a cool edge on a dark ground; a wide shallow straw kasa low over the
+    // ears, woven rings round it, its far side in shade, the dark rim under it; a long pale scarf round the neck, one end
+    // laid back over the shoulder and down the flank, a cool shadow and a clear edge; a sheathed katana at the hip, hilt
+    // forward: red lacquer, a gold guard, a white-wrapped grip (b2-kasa/w1, w4; b2-scarf/w2; b2-katana/w3)
+    "ethiopian-french-press": () => ({ name: "Ghost of Sushima", tags: ["common"], stripes: false, legs: ["#24262f", "#2c2e3a"], sleeves: true, rimDark: "#8a8ca8",
+        body: [{ f: "#2c2e3a", uv: true, d: "M-0.5 -0.6H5H10H15H21V10.6H-0.5Z" }, { s: "#40445a", w: 0.35, uv: true, d: "M5 0.2L12 0.4L18.6 0.2" }, { night: 1, s: "#8a8ca8", w: 0.35, uv: true, d: "M-0.5 -0.6H21" },
+            { s: "#5a1e1a", w: 0.9, uv: true, d: "M6.4 4.6L16.6 7.4" }, { s: "#a8382e", w: 0.5, uv: true, d: "M6.4 4.6L16.6 7.4" }, { s: "#ece6da", w: 0.7, uv: true, d: "M5.8 4.4L2.6 3.4" },
+            { f: "#d8a830", s: "#6a4a14", w: 0.15, uv: true, d: "M5.6 3.6L6.6 3.9L6.3 5.2L5.3 4.9Z" },
+            { f: "#ece6da", s: "#8c919c", w: 0.25, uv: true, d: "M-0.5 -0.6L2 -0.6L4.4 -0.2L6.2 1L7.2 3L7.8 6.2L8.4 9L6.9 9.4L6.2 6.6L5.4 3.8L4 2.2L2 1.6L-0.5 1.6Z" },
+            { s: "#b8bcc6", w: 0.3, uv: true, d: "M4.6 1L6 2.6L6.8 5.6" }],
+        leg: [{ up: true, uv: true, f: "#2c2e3a", d: "M-3 -4H24V10.6H-3Z" }],
+        head: [{ f: "#ece6da", s: "#8c919c", w: 0.22, d: "M1.4 10.2Q6.5 13.2 11.6 10.2L11.9 12.2Q6.5 15.4 1.1 12.2Z" }, { s: "#b8bcc6", w: 0.3, d: "M2.4 12Q6.5 14.4 10.8 12" },
+            { f: "#c9a866", s: "#7a6236", w: 0.2, d: "M-2.8 4.4L6.5 -1.9L15.8 4.4Q6.5 5.8 -2.8 4.4Z" }, { f: "#a88848", d: "M6.5 -1.9L15.8 4.4Q12.6 5 9.4 5.2Z" },
+            { f: "#6a5430", d: "M-2.8 4.4Q6.5 5.8 15.8 4.4Q6.5 6.6 -2.8 4.4Z" }, { s: "#8a6c38", w: 0.25, d: "M-0.6 2.9Q6.5 4.2 13.6 2.9M1.8 1.3Q6.5 2.2 11.2 1.3M4.2 -0.3Q6.5 0.2 8.8 -0.3" },
+            { f: "#8a6c38", d: ell(6.5, -1.9, 0.45, 0.3) }] }),
+    // a tan pith helmet: a round dome, its far side in shade, a pleated band, a brim sloping down front and back, a button on
+    // top; a miner's lamp on the brow, a bright lens in a dark case and a glow round it; a plain red neckerchief knotted at the
+    // throat, its point down (the rope across the body read as a scratch at 1x and is dropped) (b2-pith/w3; b2-headlamp/w3)
+    "colombian-french-press": () => ({ name: "Spelunkitty", tags: ["common"], stripes: false,
+        top: [{ f: "#c0392b", s: "#7a1e16", w: 0.25, d: "M2.4 10.6Q6.4 12 10.4 10.6L6.6 14.2Z" }, { s: "#e06a5a", w: 0.2, d: "M3.6 11.3Q6.4 12.2 9.2 11.3" },
+            { f: "#a02a20", s: "#7a1e16", w: 0.2, d: "M9.4 10.4L11.2 10.9L10.8 12L9.6 11.6Z" },
+            { f: "#d8bc88", s: "#8a6a3a", w: 0.2, d: "M1.6 4.3C1.4 0.4 3.4 -1.6 6.5 -1.6C9.6 -1.6 11.6 0.4 11.4 4.3Z" }, { f: "#b89a68", d: "M8.2 -1.4C10.4 -0.8 11.6 1 11.4 4.3H9.6Q10 0.8 8.2 -1.4Z" },
+            { f: "#a88a5c", d: "M1.5 2.6Q6.5 3.4 11.5 2.6L11.45 4.3Q6.5 5.1 1.55 4.3Z" }, { s: "#c4a674", w: 0.2, d: "M1.6 3.1Q6.5 3.9 11.4 3.1M1.6 3.7Q6.5 4.5 11.4 3.7" },
+            { f: "#cdb07c", s: "#7a6038", w: 0.25, d: "M-1.4 5.7Q-0.4 3.9 1.6 4.2Q6.5 5 11.4 4.2Q13.4 4 14.4 5.3Q13 5.7 11 5.3Q6.5 6 2 5.5Q0.2 5.7 -1.4 5.7Z" },
+            { f: "#a88a5c", d: ell(6.5, -1.7, 0.6, 0.35) }, { f: "#ffe680", o: 0.3, d: ell(5.4, 2.8, 2.2, 1.8) }, { f: "#3a3a40", s: "#8a8e96", w: 0.15, d: ell(5.4, 2.9, 1.1, 1.05) },
+            { f: "#fff4b0", d: ell(5.3, 2.9, 0.65, 0.62) }] }),
+    // a short black leather jacket over the back, open over the chest, a cool edge on a dark ground; a small silver cross on a
+    // chain at the throat; a wooden stake held point up and forward, three facets to its point; a small crossbow slung across
+    // the back, laid stiff: a wooden stock, a dark bow at its front, the pale string (b2-crossbow/w3, w1)
+    "magnolia-ghost-tabby": () => ({ name: "Fluffy the Vampire Slayer", tags: ["uncommon"], stripes: false, tail: { ring: "" },
+        body: [{ f: "#1e1c20", uv: true, d: "M-0.5 -0.6H5H10H15H21V8.4L15 8.8L10 8.6L5 8.8L-0.5 8.4Z" }, { f: "#f5e1d8", uv: true, d: "M-0.5 1.4Q1 1.8 1.6 4L1.8 8.6H-0.5Z" },
+            { s: "#4a4852", w: 0.35, uv: true, d: "M5 0.2L12 0.4L18.6 0.2M1.6 4L1.8 8.6" }, { s: "#5a5862", w: 0.3, uv: true, d: "M-0.5 8.4L5 8.8L10 8.6L15 8.8L21 8.4" }, { night: 1, s: "#8a8ca8", w: 0.35, uv: true, d: "M-0.5 -0.6H21" }],
+        leg: [{ up: true, uv: true, f: "#1e1c20", d: "M-3 -4H24V8.4H-3Z" }, { hind: false, f: "#1e1c20", d: "M-3 -5.5H4.4V5.5H-3Z" }],
+        head: [{ f: "#1e1c20", s: "#7a8496", w: 0.2, d: "M0.8 10Q1.4 12.6 4.4 13.6L4.8 12.6Q2.8 11.8 2.2 10.2ZM12.2 10Q11.6 12.6 8.6 13.6L8.2 12.6Q10.2 11.8 10.8 10.2Z" },
+            { s: "#c8ccd4", w: 0.25, d: "M4 11.6Q6.5 12.8 9 11.6" }, { f: "#e8ecf2", s: "#6a707a", w: 0.12, d: "M6.25 12.2H6.75V13.9H6.25ZM5.7 12.6H7.3V13.05H5.7Z" }],
+        top: [held({ f: "#c09060", s: "#5a3a1e", w: 0.12, d: "M3 11.9L3.1 12.4L0.6 12.1L-0.6 11.6L0.7 11.6Z" }), held({ f: "#9a6c40", d: "M3.05 12.15L3.1 12.4L0.6 12.1L-0.6 11.6L0.65 11.85Z" }),
+            held({ s: "#e0b888", w: 0.12, d: "M2.9 12L0.8 11.75" })] }),
+    // a black flat-crowned hat with a very wide flat brim; a black mask over the eyes, its ties behind; a black cape from a
+    // stand-up collar over the whole back, falling to the floor and flaring out past the rump in folds, a cool edge; black
+    // boots; a rapier held low and forward: a thin blade, a swept gold hilt (b2-cordobes/w1; b2-cape/w4; b2-rapier/w2)
+    "honey-ghost-tabby": () => ({ name: "The Mask of Purro", tags: ["uncommon"], stripes: false, tail: { ring: "" }, rimDark: "#8a8ca8",
+        body: [{ f: "#18161a", uv: true, low: true, d: "M-0.5 -0.6H5H10H15H21L22.6 6L23 12.4L19.4 12.8L16 12.4L12 12.8L8 12.4L4 12.8L-0.5 12.4Z" },
+            { s: "#3a3844", w: 0.3, uv: true, low: true, d: "M8 2L7.6 12.4M13.4 1.6L13.8 12.6M19 1.4L20.6 12.6" }, { night: 1, s: "#8a8ca8", w: 0.35, uv: true, low: true, d: "M-0.5 -0.6H21L22.6 6L23 12.4L19.4 12.8L16 12.4L12 12.8L8 12.4L4 12.8L-0.5 12.4" }],
+        leg: [{ up: true, uv: true, f: "#18161a", d: "M-3 -4H24V12.4H-3Z" }, { hind: true, sit: true, f: "#18161a", d: "M-3 -5.5H7.4V5.5H-3Z" }, { f: "#18161a", d: "M4.4 -5.5H10V5.5H4.4Z" }, { s: "#4a4852", w: 0.3, d: "M4.6 -5V5" }],
+        behind: [{ f: "#18161a", s: "#6a7486", w: 0.2, d: "M8.4 10Q11.6 7.2 13.6 8.6Q14 11.4 12.4 13.6L9.4 12.8Z" }],
+        head: [{ f: "#18161a", d: "M1 5.5Q6.5 4.4 12 5.5L11.8 7.9Q9.6 7.2 7.6 7.8Q6.5 7 5.4 7.8Q3.4 7.2 1.2 7.9Z" }, { f: "#18161a", d: "M11.6 5.6L13.6 5.2L13.2 6.4L14 7.6L11.8 7.2Z" },
+            { f: "#18161a", s: "#7a8496", w: 0.2, d: "M1.2 10.2Q6.5 12.8 11.8 10.2L12 11.6Q6.5 14.4 1 11.6Z" },
+            { f: "#18161a", s: "#7a8496", w: 0.2, d: "M3.5 3.6L3.6 0.2Q6.5 -0.2 9.4 0.2L9.5 3.6Z" }, { f: "#3a3842", d: "M3.5 2.6H9.5V3.4H3.5Z" },
+            { f: "#18161a", s: "#7a8496", w: 0.2, d: "M-2.6 3.6H15.6Q16.2 4 15.6 4.5H-2.6Q-3.2 4 -2.6 3.6Z" }],
+        top: [held({ s: "#dfe4ea", w: 0.22, d: "M3.6 12.5L-3.2 12.9" }), held({ s: "#5a606c", w: 0.12, d: "M3.6 12.7L-3.2 13" }), held({ s: "#c8a040", w: 0.25, d: "M3.9 11.4L3.7 13.4M3.7 11.6Q5.2 12.2 4.8 13.2Q4.2 13.7 3.6 13.4" }),
+            held({ s: "#3a2418", w: 0.45, d: "M3.9 12.6L5 12.5" }), held({ f: "#c8a040", d: oval(5.2, 12.5, 0.28, 0.28) })] }),
+    // a plain black suit over the back and the legs, narrow lapels over a white shirt front, a narrow black tie; a black
+    // trilby, the crown pinched, a narrow brim and a dark band; dark glasses in a thick black frame (b2-trilby/w2;
+    // b2-shades/w2; b2-blazer/w1)
+    "cardamom-ghost-tabby": () => ({ name: "The Mews Brothers", tags: ["uncommon"], stripes: false, tail: { ring: "" }, legs: ["#121218", "#1a1a22"], sleeves: true, rimDark: "#7a8496",
+        body: [{ f: "#1a1a22", uv: true, d: "M-0.5 -0.6H5H10H15H21V10.6H-0.5Z" }, { s: "#30303a", w: 0.4, uv: true, d: "M5 0.3L12 0.5L18.6 0.3M12.2 0.8L12.4 10.4" },
+            { f: W, uv: true, d: "M-0.5 1.6Q1.2 2 1.8 4.2L2 10.6H-0.5Z" }, { f: "#141418", uv: true, d: "M0.1 1.8L0.5 1.9L0.7 8.6L0.2 9.2L-0.3 8.6Z" },
+            { f: "#24242e", uv: true, d: "M-0.5 -0.6H1.4L2.2 0.6Q3.4 3.2 3.2 6.4L2.9 10.6H2L1.8 4.2Q1.2 2 -0.5 1.6Z" }, { night: 1, s: "#7a8496", w: 0.35, uv: true, d: "M-0.5 -0.6H21" }],
+        leg: [{ up: true, uv: true, f: "#1a1a22", d: "M-3 -4H24V10.6H-3Z" }],
+        head: [{ f: "#24242e", d: "M0.6 10.2Q1.2 13 6.4 14.1Q11.6 13 12.4 10.2L10.6 10.4L6.45 14L2.4 10.4Z" }, { f: W, s: "#c8ccd4", w: 0.15, d: "M2.4 10.4Q6.5 11.4 10.6 10.4L6.45 14Z" },
+            { night: 1, s: "#9a9cb4", w: 0.3, d: "M1.4 11Q2.4 13 5.4 13.8M11.6 11Q10.6 13 7.6 13.8" }, { f: "#0e0e12", d: "M6.1 10.9H6.8L6.9 13.2L6.45 13.8L6 13.2Z" },
+            { f: "#16161c", s: "#7a8496", w: 0.2, d: "M3.6 3.8Q3.2 1.2 4 0Q5.2 -0.6 6.5 0Q7.8 -0.6 9 0Q9.8 1.2 9.4 3.8Z" }, { f: "#0c0c10", d: "M6.5 0Q7.8 -0.6 9 0Q9.8 1.2 9.4 3.8H7.8Q8.2 1.8 6.5 0Z" },
+            { f: "#34343e", d: "M3.55 2.8H9.45V3.7H3.55Z" }, { s: "#4a4c58", w: 0.25, d: "M6.5 0.2V1.4" },
+            { f: "#16161c", s: "#7a8496", w: 0.2, d: "M2.2 3.8Q6.5 3.2 10.8 3.8Q11 4.7 9.8 4.7Q6.5 4.4 3.2 4.7Q2 4.7 2.2 3.8Z" },
+            { night: 1, s: "#8a94a6", w: 0.3, d: "M3.6 3.5Q3.2 1.2 4 0Q5.2 -0.6 6.5 0Q7.8 -0.6 9 0Q9.8 1.2 9.4 3.5M2.2 3.8Q2 4.7 3.2 4.7Q6.5 4.4 9.8 4.7Q11 4.7 10.8 3.8" }],
+        top: [{ f: "#0e0e12", s: "#5c6270", w: 0.2, d: "M2.2 5.4H10.8V6.3L10.2 8H7.5L6.9 6.5H6.1L5.5 8H2.8L2.2 6.3Z" }, { s: "#0e0e12", w: 0.5, d: "M2.4 5.6L1.1 4.9M10.6 5.6L11.9 4.9" }, { s: "#0e0e12", w: 0.7, d: "M2.1 5.5H10.9" },
+            { s: "#ffffff", w: 0.3, o: 0.5, d: "M3.4 6.2L4 7.2M7.8 6.2L8.4 7.2" }] }),
+    // a pastel pink jacket over the back, its sleeves pushed up to the middle of the leg with a rolled cuff, a patch pocket,
+    // open over a plain teal tee; a teal crew neck inside pink lapels; aviator sunglasses, dark teardrop lenses in a thin gold
+    // rim (b2-blazer/w2; b2-shades/w3)
+    "costa-rican-french-press": () => ({ name: "Miami Mice", tags: ["common"], stripes: false,
+        body: [{ f: "#f2b4c4", uv: true, d: "M-0.5 -0.6H5H10H15H21V9.2L15 9.4L10 9.4L5 9.4L-0.5 9.2Z" }, { s: "#b86a84", w: 0.35, uv: true, d: "M-0.5 -0.6H21" },
+            { s: "#a85a74", w: 0.5, uv: true, d: "M21 9.2L15 9.4L10 9.4L5 9.4L-0.5 9.2" },
+            { f: "#2aa8a8", uv: true, d: "M-0.5 0.6Q1.8 1.2 2.6 4.4L2.8 10.6H-0.5Z" }, { f: "#d886a0", s: "#a85a74", w: 0.2, uv: true, d: "M-0.5 -0.6H1.8L3 0.4Q4.4 3.4 4.2 6.6L4 9.3H2.8L2.6 4.4Q1.8 1.2 -0.5 0.6Z" },
+            { s: "#fad0da", w: 0.35, uv: true, d: "M6 0.2L12 0.4L18.6 0.2" }],
+        leg: [{ up: true, uv: true, f: "#f2b4c4", d: "M-3 -4H24V9.2H-3Z" }, { up: true, uv: true, s: "#a85a74", w: 0.5, d: "M-3 9.2H24" },
+            { hind: false, f: "#f2b4c4", d: "M-3 -5.5H2.6V5.5H-3Z" }, { hind: false, f: "#d886a0", d: "M2.6 -5.6H3.8V5.6H2.6Z" }, { hind: false, s: "#a85a74", w: 0.4, d: "M3.8 -5.4V5.4" }],
+        head: [{ f: "#2aa8a8", d: "M2.2 10.4Q6.5 11.4 10.8 10.4L6.45 14Z" }, { f: "#d886a0", s: "#a85a74", w: 0.2, d: "M0.6 10.2Q1.2 13 6.4 14Q11.6 13 12.4 10.2L10.8 10.4L6.45 14L2.2 10.4Z" },
+            { s: "#f2b4c4", w: 0.25, d: "M1.2 10.6Q2 12.6 5 13.6M11.8 10.6Q11 12.6 8 13.6" }],
+        top: [{ f: "#26323e", o: 0.92, d: "M2.5 5.8H5.9Q6.1 8.4 4.2 8.4Q2.4 8.2 2.5 5.8ZM6.9 5.8H10.3Q10.4 8.2 8.6 8.4Q6.7 8.4 6.9 5.8Z" },
+            { s: "#d8b048", w: 0.3, d: "M2.5 5.8H5.9Q6.1 8.4 4.2 8.4Q2.4 8.2 2.5 5.8ZM6.9 5.8H10.3Q10.4 8.2 8.6 8.4Q6.7 8.4 6.9 5.8ZM5.9 5.9Q6.4 5.6 6.9 5.9M5.9 5.4H6.9M2.5 5.9L1.3 5.3M10.3 5.9L11.6 5.3" },
+            { s: "#ffffff", w: 0.25, o: 0.6, d: "M3.2 6.4L3.8 7.4M7.6 6.4L8.2 7.4" }] }),
+    // ---- batch 3: the same way ----
+    // a green tunic over the back, its hem cut in points, a brown belt and buckle, sleeves to the middle of the leg; a pointed
+    // green felt cap, the point swept back, a dark cord round the band, a long red feather at its side; a large leather quiver
+    // laid stiff on the back, three clear fletchings fanned out of its mouth, red, white, red (the bow did not read at 1x
+    // and is dropped) (b3-feathercap/w2, w5; b3-quiver/w2)
+    "mexican-french-press": () => { const Q = "M10.6 -1.9M18 7.9"; // the quiver's own bounds on each of its marks, laid stiff together
+        return { name: "Robin Hoodie", tags: ["common"], fur: "#d8a868", shade: "#b88848", stripes: false,
+        body: [{ f: "#2f6a34", uv: true, low: true, d: "M-0.5 -0.6H5H10H15H21V10.4L19 11.4L17 10.4L15 11.4L13 10.4L11 11.4L9 10.4L7 11.4L5 10.4L3 11.4L1 10.4L-0.5 11Z" },
+            { s: "#4a8a48", w: 0.35, uv: true, d: "M5 0.2L12 0.4L18.6 0.2" }, { s: "#1e4a22", w: 0.3, uv: true, low: true, d: "M21 10.4L19 11.4L17 10.4L15 11.4L13 10.4L11 11.4L9 10.4L7 11.4L5 10.4L3 11.4L1 10.4L-0.5 11" },
+            { f: "#6a4422", uv: true, d: "M8.8 -0.6H10.2L10.4 10.6H9Z" }, { f: "#d8b048", s: "#7a5a18", w: 0.15, uv: true, d: "M9 5H10.2V6.4H9Z" },
+            { f: "#7a4a24", s: "#3a2210", w: 0.3, d: "M10.85 6.51L14.65 0.71L16.15 1.69L12.35 7.49Z" + Q }, { s: "#c89a5a", w: 0.5, d: "M14.65 0.71L16.15 1.69" + Q }, { s: "#e8dcc0", w: 0.3, d: "M14.94 0.9L15.13 0.44M15.4 1.2L15.67 0.78M15.86 1.5L16.21 1.14" + Q },
+            { f: "#d84a3a", s: "#6a1a12", w: 0.2, d: "M15.13 0.44L16.02 -0.28L15.97 -1.6L15 -0.7Z" + Q }, { f: "#f6f0e4", s: "#6a5a4a", w: 0.2, d: "M15.67 0.78L16.68 0.25L16.88 -1.06L15.76 -0.36Z" + Q }, { f: "#d84a3a", s: "#6a1a12", w: 0.2, d: "M16.21 1.14L17.3 0.81L17.74 -0.44L16.51 0.04Z" + Q }],
+        leg: [{ up: true, uv: true, f: "#2f6a34", d: "M-3 -4H24V10.4H-3Z" }, { hind: false, f: "#2f6a34", d: "M-3 -5.5H4.4V5.5H-3Z" }, { hind: false, s: "#1e4a22", w: 0.35, d: "M4.3 -5V5" }],
+        head: [{ f: "#2f6a34", s: "#1e4a22", w: 0.2, d: "M1.4 10.2Q6.5 13.2 11.6 10.2L11.8 12Q6.5 15 1.2 12Z" }],
+        top: [{ f: "#4a8a3c", s: "#1e3a1a", w: 0.2, d: "M1.4 4.4Q1.8 1.2 5 0.1Q8.4 -0.9 12.8 -1.8Q11.4 0.6 11.8 2.6L12.2 4.4Z" }, { f: "#356a2c", d: "M8.4 -0.6Q10.6 -1.2 12.8 -1.8Q11.4 0.6 11.8 2.6L12.2 4.4H9.8Q10.2 1.6 8.4 -0.6Z" },
+            { f: "#356a2c", s: "#1e3a1a", w: 0.2, d: "M0.6 4.9Q6.5 3.8 12.8 4.2L13.2 3.2Q13.4 5.4 6.5 5.6Q1.6 5.7 0.6 4.9Z" }, { s: "#1e3a1a", w: 0.4, d: "M1.4 4.3Q6.5 3.4 12.2 4" },
+            { f: "#c83a2a", s: "#7a1a12", w: 0.15, d: "M10.2 3.8Q12.4 0.6 15.4 -1.6Q13.6 1.6 11 4.2Z" }, { s: "#f0a080", w: 0.15, d: "M10.6 4Q12.8 1 15 -1.2" }] }; },
+    // a khaki ranger's shirt over the back, short sleeves with a hem, two flapped chest pockets; a campaign hat: a low round
+    // crown with two dents, one dark leather band above a flat wide brim; a dark belt with a pale buckle (the radio is
+    // dropped) (b3-campaignhat/w1, w3)
+    "guatemalan-french-press": () => ({ name: "Firewhisk", tags: ["common"], stripes: false,
+        body: [{ f: "#c8b080", uv: true, d: "M-0.5 -0.6H5H10H15H21V10.6H-0.5Z" }, { s: "#e0cca0", w: 0.35, uv: true, d: "M5 0.2L12 0.4L18.6 0.2" }, { s: "#8a744a", w: 0.3, uv: true, d: "M-0.5 10.6H21M2.4 0.4L2.6 10.4" },
+            { f: "#b09868", s: "#8a744a", w: 0.2, uv: true, d: "M3.2 2.4H6V3.4L4.6 3.7L3.2 3.4Z" }, { s: "#8a744a", w: 0.2, uv: true, d: "M3.2 3.4V5.4H6V3.4" },
+            { f: "#2e2014", uv: true, d: "M8.6 -0.6H10.2L10.4 10.6H8.8Z" }, { f: "#e8d8a8", s: "#7a6438", w: 0.15, uv: true, d: "M8.6 4.6H10.4V6.6H8.6Z" }, { f: "#2e2014", uv: true, d: "M9.1 5.1H9.9V6.1H9.1Z" }],
+        leg: [{ up: true, uv: true, f: "#c8b080", d: "M-3 -4H24V10.6H-3Z" }, { hind: false, f: "#c8b080", d: "M-3 -5.5H1.4V5.5H-3Z" }, { hind: false, s: "#8a744a", w: 0.4, d: "M1.4 -5.2V5.2" }],
+        head: [{ f: "#c8b080", s: "#8a744a", w: 0.2, d: "M1.4 10.2Q6.5 13.2 11.6 10.2L11.8 12Q6.5 15 1.2 12Z" },
+            { f: "#a8844c", s: "#5a4020", w: 0.2, d: "M3.4 3.9Q3.2 0.4 5 -0.6Q5.8 -1 6.5 -0.3Q7.2 -1 8 -0.6Q9.8 0.4 9.6 3.9Z" }, { f: "#8a6a38", d: "M7.2 -0.9Q9.8 0.2 9.6 3.9H8.4Q8.6 0.8 7.2 -0.9Z" },
+            { s: "#5a4020", w: 0.4, d: "M5.6 -0.6Q6 0.6 5.7 2M7.4 -0.6Q7 0.6 7.3 2" }, { f: "#2e1e10", d: "M3.4 2.5H9.6V3.9H3.4Z" },
+            { f: "#a8844c", s: "#5a4020", w: 0.2, d: "M-2 3.9H15Q15.6 4.3 15 4.8H-2Q-2.6 4.3 -2 3.9Z" }] }),
+    // a duffle coat in deep teal to below the belly, a darker yoke over the shoulders, three pale toggles on dark loops down
+    // the front, the hood down at the nape, sleeves to the middle of the leg; a soft raspberry bucket hat, its brim drooping
+    // all round; a jar of marmalade held low and forward: an orange glass jar, a paper label, a pale lid (b3-duffle/w3, w5;
+    // b3-buckethat/w3; b3-marmalade/w3). Its own colours: a nod, not a copy
+    "brazilian-cold-brew": () => ({ name: "Pawdington", tags: ["common"], fur: "#c89a5a", shade: "#a87a40", stripes: false,
+        body: [{ f: "#24607a", uv: true, low: true, d: "M-0.5 -0.6H5H10H15H21.2L21.4 11.8L16 12.2L10 12L4 12.2L-0.5 11.8Z" }, { s: "#3a7a96", w: 0.35, uv: true, d: "M9 0.3L14 0.4L18.6 0.2" },
+            { f: "#1a4e64", s: "#3a7a96", w: 0.2, uv: true, d: "M-0.5 -0.6H5H8.6V3L4 3.4L-0.5 3.2Z" }, { s: "#16404e", w: 0.35, uv: true, low: true, d: "M21.4 11.8L16 12.2L10 12L4 12.2L-0.5 11.8M2.6 0.4L2.8 11.6" },
+            { s: "#2a1e14", w: 0.3, uv: true, d: "M1.2 3.6H4.2M1.2 6.4H4.2M1.2 9.2H4.2" }, { f: "#efe4c8", s: "#8a7a5a", w: 0.15, uv: true, d: oval(2.7, 3.6, 0.85, 0.32) }, { f: "#efe4c8", s: "#8a7a5a", w: 0.15, uv: true, d: oval(2.7, 6.4, 0.85, 0.32) }, { f: "#efe4c8", s: "#8a7a5a", w: 0.15, uv: true, d: oval(2.7, 9.2, 0.85, 0.32) }],
+        leg: [{ up: true, uv: true, f: "#24607a", d: "M-3 -4H24V11.8H-3Z" }, { hind: false, f: "#24607a", d: "M-3 -5.5H4.6V5.5H-3Z" }, { hind: false, s: "#16404e", w: 0.35, d: "M4.4 -5V5" },
+            { hind: true, f: "#24607a", d: "M-3 -5.5H2.4V5.5H-3Z" }, { hind: true, sit: true, f: "#24607a", d: "M-3 -5.5H7.4V5.5H-3Z" }],
+        behind: [{ f: "#24607a", s: "#16404e", w: 0.25, d: "M8.6 10.2Q11.6 8.4 13.6 10Q14.4 12 12.8 13.6Q10.6 14.2 9 13Z" }, { f: "#16404e", d: "M9.6 11Q11.6 9.8 13 10.8Q12.6 12.2 10.6 12.4Z" }],
+        head: [{ f: "#24607a", s: "#16404e", w: 0.2, d: "M1.4 10.2Q6.5 13.4 11.6 10.2L11.8 12.4Q6.5 15.4 1.2 12.4Z" }],
+        top: [{ f: "#b8304c", s: "#6a1426", w: 0.2, d: "M1.6 4.8Q1.2 0.8 6.5 0.4Q11.8 0.8 11.4 4.8Z" }, { f: "#902238", d: "M8.4 0.7Q11.8 1.2 11.4 4.8H9.6Q10 2 8.4 0.7Z" },
+            { s: "#d8506a", w: 0.25, d: "M2.6 3.4Q3 1.4 5.6 1" },
+            { f: "#b8304c", s: "#6a1426", w: 0.2, d: "M-0.8 6Q0.4 4.2 2 4.4Q6.5 5.2 11 4.4Q12.6 4.2 13.8 6Q12.6 6.6 11 6Q6.5 6.6 2 6Q0.4 6.6 -0.8 6Z" },
+            held({ f: "#e8841e", s: "#9a4a0a", w: 0.15, d: "M-0.5 11.3Q-0.5 11 -0.2 11H1.2Q1.5 11 1.5 11.3V12.7Q1.5 13 1.2 13H-0.2Q-0.5 13 -0.5 12.7Z" }),
+            held({ f: "#f2e8d0", d: "M-0.3 11.7H1.3V12.4H-0.3Z" }), held({ f: "#d8d4cc", s: "#7a7670", w: 0.12, d: "M-0.6 10.5H1.6V11.05H-0.6Z" }), held({ s: "#ffd8a0", w: 0.15, d: "M1.2 11.2V12.8" })] }),
+    // a white karate gi to the hip, its skirt below the belly, a cool shadow on its lower half and a clear edge (white on
+    // latte); the lapels crossed at the chest; white trousers; a black belt round the waist, knotted, two ends hanging; a
+    // plain white headband round the brow, its two ends flying behind (b3-gi/w3, w2; b3-hachimaki/w2). The crane stance is a
+    // rig change and is left out
+    "kenyan-cold-brew": () => ({ name: "The Karate Kit", tags: ["common"], stripes: false, legs: ["#cdd2dc", "#f4f3ef"], sleeves: true,
+        body: [{ f: "#f4f3ef", uv: true, low: true, d: "M-0.5 -0.6H5H10H15H21V11.4L16 11.8L10 11.6L4 11.8L-0.5 11.4Z" }, { f: "#cdd2dc", uv: true, low: true, d: "M-0.5 7.4L5 7.8L10 7.6L15 7.8L21 7.4V11.4L16 11.8L10 11.6L4 11.8L-0.5 11.4Z" },
+            { s: "#8c919c", w: 0.35, uv: true, low: true, d: "M-0.5 -0.6H21M21 11.4L16 11.8L10 11.6L4 11.8L-0.5 11.4" }, { s: "#b4bac6", w: 0.3, uv: true, d: "M-0.5 0.6Q2.2 2 3.2 6.6" },
+            { f: "#1a1a1e", uv: true, d: "M8.4 -0.6H9.8L10 10.6H8.6Z" }, { f: "#1a1a1e", s: "#5a5e68", w: 0.15, uv: true, low: true, d: "M8.9 6L8.2 11.6L9.1 11.5L9.4 6.3ZM9.6 6.3L10.4 11.2L11.2 10.9L10 6Z" },
+            { f: "#2a2a30", s: "#5a5e68", w: 0.15, uv: true, d: ell(9.3, 5.9, 0.8, 0.7) }],
+        leg: [{ up: true, uv: true, f: "#f4f3ef", d: "M-3 -4H24V11.4H-3Z" }, { up: true, uv: true, f: "#cdd2dc", d: "M-3 7.4H24V11.4H-3Z" }, { hind: false, s: "#8c919c", w: 0.35, d: "M4.6 -5V5" }],
+        behind: [{ f: "#f4f3ef", s: "#8c919c", w: 0.2, d: "M11.4 3.4L14.6 4.2L13.8 5L11.6 4.4ZM11.4 4L13.8 6.6L12.9 7L11.4 4.6Z" }],
+        head: [{ f: "#f4f3ef", s: "#8c919c", w: 0.2, d: "M0.8 10Q1.4 12.8 6.4 14Q11.6 12.8 12.2 10L10.8 10.4Q10 12.4 6.4 13.2Q3 12.4 2.2 10.4Z" }, { s: "#b4bac6", w: 0.3, d: "M2.2 10.6L7.4 13.6" },
+            { f: "#f4f3ef", s: "#8c919c", w: 0.2, d: "M1.6 3.2Q6.5 2 11.4 3.2L11.6 4.5Q6.5 3.3 1.4 4.5Z" }] }),
+    // a deep olive wool poncho over the whole back line to the hip, hanging over the shoulder and the
+    // foreleg to the elbow in a pointed lower edge, one broad pale band with a rust zigzag across it (OKLab 0.35 on a 0.527 coat); a dark brown hat, a round low crown, a pale band, a flat
+    // wide brim with a cool edge (b3-poncho/w4, w1; b3-cowboyhat/w1, w4)
+    "peruvian-cold-brew": () => { const P = [{ f: "#36421e", d: "M-0.5 -0.6H3H6H9H12H15H18L18.6 3L18 6.4L14 7.6L9 9.6L5 12.2L2.4 10.4L-0.5 9.6Z" }, { f: "#e0d4b0", d: "M-0.5 3.2H18.7V5.6H-0.5Z" },
+            { s: "#7a3a1e", w: 0.4, d: "M-0.5 4.4L1 3.8L2.5 5L4 3.8L5.5 5L7 3.8L8.5 5L10 3.8L11.5 5L13 3.8L14.5 5L16 3.8L17.5 5" }, { s: "#1e2610", w: 0.4, d: "M18 -0.6L18.6 3L18 6.4L14 7.6L9 9.6L5 12.2L2.4 10.4L-0.5 9.6" },
+            { night: 1, s: "#8a8ca8", w: 0.35, d: "M-0.5 -0.6H18L18.6 3L18 6.4L14 7.6L9 9.6L5 12.2L2.4 10.4L-0.5 9.6" }];
+        return { name: "The Good, the Bad and the Furry", tags: ["common"], stripes: false, rimDark: "#8a8ca8",
+        body: P.map(m => Object.assign({ uv: true, low: true }, m)),
+        leg: P.map(m => Object.assign({ up: true, uv: true, low: true, hind: false }, m)),
+        head: [{ f: "#36421e", s: "#1e2610", w: 0.2, d: "M1.2 10.2Q6.5 13.2 11.8 10.2L12 12Q6.5 15 1 12Z" }, { s: "#e0d4b0", w: 0.5, d: "M1.4 11.2Q6.5 14 11.8 11.2" },
+            { f: "#4a3626", s: "#7a8496", w: 0.2, d: "M3.4 3.9Q3.2 0.6 6.5 0.4Q9.8 0.6 9.6 3.9Z" }, { f: "#36261a", d: "M7.6 0.5Q9.8 0.8 9.6 3.9H8.2Q8.6 1.6 7.6 0.5Z" }, { f: "#a08868", d: "M3.4 2.9H9.6V3.6H3.4Z" },
+            { f: "#4a3626", s: "#7a8496", w: 0.2, d: "M-1.8 3.9H14.8Q15.4 4.3 14.8 4.8H-1.8Q-2.4 4.3 -1.8 3.9Z" }] }; },
+    // a wide sash in three bands, blue, white and red, from the shoulder across the back to the far hip, edged; a plain red
+    // flag on a wooden pole held up in front, the cloth flying back above the head, its folds shaded, a gilt finial
+    // (b3-sash/w2; b3-redflag/w1)
+    "java-cold-brew": () => { const F = "M10.6 -10.6M23.2 7"; // the banner's own bounds on each of its marks, laid stiff together
+        return { name: "Les Mewsérables", tags: ["common"], stripes: false,
+        body: [{ f: "#2a4a9a", uv: true, d: "M-0.5 -0.6L0.6 -0.6L13 10.6L11.9 10.6Z" }, { f: "#f2efe8", uv: true, d: "M0.6 -0.6L1.7 -0.6L14.1 10.6L13 10.6Z" },
+            { f: "#c8242a", uv: true, d: "M1.7 -0.6L2.8 -0.6L15.2 10.6L14.1 10.6Z" }, { s: "#141018", w: 0.25, uv: true, d: "M-0.5 -0.6L11.9 10.6M2.8 -0.6L15.2 10.6" },
+            { s: "#5a3e1e", w: 0.7, d: "M11.4 6.2L12.6 -9.4" + F }, { s: "#a8844c", w: 0.25, d: "M11.25 5.8L12.4 -9" + F }, { f: "#d8a830", s: "#6a4a14", w: 0.15, d: "M12.65 -10.5L13.1 -9.7L12.6 -9.2L12.2 -9.8Z" + F },
+            { f: "#2a1e14", s: "#6a5a4a", w: 0.15, d: "M10.7 5L12.1 5.1L11.9 7L10.9 6.9Z" + F },
+            { f: "#c8242a", s: "#7a1014", w: 0.2, d: "M12.55 -8.8Q15.2 -9.9 17.8 -8.8Q20.4 -7.7 23 -8.8L23.2 -3.2Q20.6 -2.1 18 -3.2Q15.4 -4.3 12.2 -3.4Z" + F },
+            { s: "#9a1a20", w: 0.35, d: "M16.2 -9Q16.4 -6.4 16.2 -3.8M19.8 -7.8Q20 -5.2 19.8 -2.6" + F }],
+        head: [{ f: "#2a4a9a", d: "M1.6 10.4Q4 11.8 6 12.2L6.4 13.4Q3.6 13 1.4 11.6Z" }] }; },
+    // ---- batch 3, the last three ----
+    // a bronze helmet of the old Greek kind, short, ending above the muzzle: a round dome over the ears, its far side in
+    // shadow, a lit edge, a short nasal, a pointed cheek plate of its own on each side with a clear eye opening, so the face
+    // shows; a deep red horsehair crest swept from the brow to the nape (b3-helmet/w1; b3-roundshield/w4)
+    "ethiopian-cold-brew": () => ({ name: "Clawdiator", tags: ["common"], stripes: false,
+        top: [{ f: "#9a1c1c", s: "#4a0a0a", w: 0.25, d: "M5 -1.2Q4.2 -4.6 6.4 -6.2L7 -5.6L7.6 -6.8L8.2 -6L9 -7L9.4 -6.1L10.4 -6.8L10.6 -5.8L11.6 -6.2L11.6 -5.2L12.8 -5.2L12.4 -4.2L13.8 -3.8L13.2 -2.9L14.6 -2.2L13.8 -1.5L14.8 -0.4L13.6 0.2L14.2 1.6Q12.6 0.8 12 -0.4Q10.8 -2.2 8.4 -2.2Q6.6 -2.2 6.4 -1.2Z" },
+            { s: "#d04a3a", w: 0.3, d: "M6 -2Q6.4 -4.4 8.2 -5.2M8.4 -2.6Q9.8 -4.6 11.4 -4.6M10.6 -2Q12.4 -3 13.2 -2.4M12 -0.6Q13 -0.8 13.8 -0.2" },
+            { f: "#b8843a", s: "#4a2e10", w: 0.2, d: "M0.8 4.8C0.6 0.6 1.6 -1.6 6.5 -1.6C11.4 -1.6 12.4 0.6 12.2 4.8Q9.6 4.2 6.7 4.6V6.2H5.9V4.6Q3.4 4.2 0.8 4.8Z" },
+            { f: "#946426", d: "M8.6 -1.4C11.4 -1 12.4 0.6 12.2 4.8Q11 4.5 9.8 4.4Q10.4 1.6 8.6 -1.4Z" }, { s: "#f0cc80", w: 0.35, d: "M1.8 3.8Q1.8 0.4 5 -0.8" },
+            { f: "#b8843a", s: "#4a2e10", w: 0.2, d: "M0.6 4.6L2.9 4.8Q3 6.6 1.9 8.4Q0.9 7.2 0.6 4.6Z" }, { f: "#946426", s: "#4a2e10", w: 0.2, d: "M12.4 4.6L10.1 4.8Q10 6.6 11.1 8.4Q12.1 7.2 12.4 4.6Z" },
+            { f: "#d8a848", s: "#4a2e10", w: 0.15, d: "M5.6 -2.2H7.4V-1.2H5.6Z" }] }),
+    // a khaki scout shirt over the back, short sleeves with a hem, a flapped chest pocket; a yellow neckerchief round the neck,
+    // its point lying on the shoulders, its two ends in front through a brown slide; a fur cap with a ragged brim and a ringed
+    // tail hanging from its back down behind the ear (b3-scoutshirt/w2; b3-coonskin/w4, w5 and procyon-lotor-raccoon/3 for the tail)
+    "guatemalan-cold-brew": () => ({ name: "Moonrise Kittendom", tags: ["common"], stripes: false,
+        body: [{ f: "#c2ae7e", uv: true, d: "M-0.5 -0.6H5H10H15H21V10.6H-0.5Z" }, { s: "#dccaa0", w: 0.35, uv: true, d: "M5 0.2L12 0.4L18.6 0.2" }, { s: "#8a764c", w: 0.3, uv: true, d: "M-0.5 10.6H21" },
+            { f: "#e8bc2c", s: "#8a6a10", w: 0.2, uv: true, d: "M-0.5 -0.6H5.4L0.4 4.2L-0.5 3.4Z" },
+            { f: "#b09c6c", s: "#7a6a44", w: 0.2, uv: true, d: "M1.4 4.6H4.4V5.6L2.9 6L1.4 5.6Z" }, { s: "#7a6a44", w: 0.2, uv: true, d: "M1.4 5.6V8H4.4V5.6" }],
+        leg: [{ up: true, uv: true, f: "#c2ae7e", d: "M-3 -4H24V10.6H-3Z" }, { hind: false, f: "#c2ae7e", d: "M-3 -5.5H1.4V5.5H-3Z" }, { hind: false, s: "#8a764c", w: 0.4, d: "M1.4 -5.2V5.2" }],
+        behind: [{ f: "#a08c68", s: "#3a2e22", w: 0.2, d: "M10 1.2Q13.6 2 14.6 5.8Q15.2 9 14.4 12L12.8 11.8Q13.4 8.8 12.8 6.4Q12 3.8 9.6 3Z" },
+            { s: "#3a2e22", w: 0.7, d: "M12 2L11.2 3.6M13.6 3.6L12.4 4.8M14.6 6L13 6.6M14.9 8.6L13.2 8.8" }, { f: "#3a2e22", d: "M13.1 10.4L14.7 10.6L14.4 12L12.8 11.8Z" }],
+        head: [{ f: "#e8bc2c", s: "#8a6a10", w: 0.2, d: "M1.4 10.2Q6.5 13.2 11.6 10.2L11.8 11.8Q6.5 14.8 1.2 11.8Z" },
+            { f: "#e8bc2c", s: "#8a6a10", w: 0.2, d: "M5 12.6L4.2 14L5.4 13.9ZM6 12.6L6.6 14L7.4 13.6Z" }, { f: "#8a4a24", s: "#3a1e10", w: 0.15, d: oval(5.6, 12.7, 0.7, 0.5) }],
+        top: [{ f: "#94805e", s: "#4e3e2a", w: 0.2, d: "M1.2 4.6C1 0.8 2.6 -1.4 6.5 -1.4C10.4 -1.4 12 0.8 11.8 4.6L11 4.1L10.2 5L9.2 4.3L8.2 5L7.2 4.3L6.2 5L5.2 4.3L4.2 5L3.2 4.3L2.2 5Z" },
+            { f: "#76644a", d: "M8.6 -1.2C11 -0.6 12 1.2 11.8 4.6L11 4.1L10.2 5L9.6 4.6Q10.2 1.4 8.6 -1.2Z" },
+            { s: "#c8b896", w: 0.25, d: "M2.4 2.6L2.9 1.6M3.8 0.8L4.5 0.1M5.6 1.6L6.2 0.6M7.4 0.2L8 -0.6M4.2 3.2L4.8 2.2M7 2.8L7.6 1.8" }] }),
+    // a blue gingham pinafore over a white blouse: the pinafore smooth along the back, a fine soft check inside its outline,
+    // a gathered waist, the skirt below the belly to a clear white-trimmed hem; the blouse's puffed sleeves on the forelegs
+    // and its round white collar; red sparkling shoes with a round toe and a bow on the front paws; the basket did not
+    // read at 1x and is dropped (b3-pinafore/w2; b3-redshoes/w3, w4)
+    "mexican-cold-brew": () => ({ name: "The Wizard of Paws", tags: ["common"], stripes: false,
+        body: [{ f: "#f4f2ec", uv: true, d: "M-0.5 -0.6H5H10H15H21V10.6H-0.5Z" },
+            { f: "#7c9ed4", uv: true, low: true, d: "M2.4 -0.6H6H10H15H21V11.6L16 12L10 11.8L4 12L2.4 11.6Z" },
+            { s: "#5a82c4", w: 0.7, uv: true, low: true, d: "M4.4 0V11.2M6.4 0V11.4M8.4 0V11.4M10.4 0V11.4M12.4 0V11.4M14.4 0V11.4M16.4 0V11.4M18.4 0V11.4M20.2 0V11.2" },
+            { s: "#5a82c4", w: 0.7, o: 0.7, uv: true, low: true, d: "M2.8 0.8H20.6M2.8 2.8H20.6M2.8 4.8H20.6M2.8 8H20.6M2.8 10H20.6" },
+            { s: "#1e3a6a", w: 0.35, uv: true, d: "M2.4 6.2H21" }, { s: "#1e3a6a", w: 0.2, uv: true, d: "M3.6 6.4L3.4 7.4M5.6 6.4L5.4 7.4M7.6 6.4L7.4 7.4M9.6 6.4L9.4 7.4M11.6 6.4L11.4 7.4M13.6 6.4L13.4 7.4M15.6 6.4L15.4 7.4M17.6 6.4L17.4 7.4M19.6 6.4L19.4 7.4" },
+            { s: "#f4f2ec", w: 0.5, uv: true, low: true, d: "M20.8 11.1L16 11.5L10 11.3L4 11.5L2.6 11.1" },
+            { s: "#1e3a6a", w: 0.35, uv: true, low: true, d: "M2.4 11.6V-0.6H21M21 11.6L16 12L10 11.8L4 12L2.4 11.6" }],
+        leg: [{ up: true, uv: true, f: "#f4f2ec", d: "M-3 -4H24V10.6H-3Z" }, { hind: false, f: "#f4f2ec", s: "#b4bac6", w: 0.2, d: "M-3 -5.5H1.6Q2.6 0 1.6 5.5H-3Z" },
+            { hind: false, f: "#c8202a", d: "M7.4 -5.5H10.4V5.5H7.4Z" }, { hind: false, s: "#6a0c12", w: 0.35, d: "M7.4 -5V5" },
+            { hind: false, f: "#9a1018", s: "#4a060a", w: 0.12, d: "M6.6 -1.6L7.8 0L6.6 1.6ZM9 -1.6L7.8 0L9 1.6Z" }, { hind: false, f: "#ffc0c0", d: oval(8.6, -3.2, 0.3, 0.3) + oval(9.4, 2.8, 0.3, 0.3) + oval(8.8, 3.8, 0.2, 0.2) }],
+        head: [{ f: "#f4f2ec", s: "#8c919c", w: 0.2, d: "M2.6 10.8Q4.2 13.4 6.5 12.6Q8.8 13.4 10.4 10.8L10.6 11.8Q9.2 14.2 6.5 13.6Q3.8 14.2 2.4 11.8Z" }] }),
 };
 for (const id in recast) {
     const r = recast[id]();
