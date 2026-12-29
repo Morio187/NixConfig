@@ -247,9 +247,8 @@ class WidgetStackTest {
         val font = sh("settings get system font_scale").trim()
         try {
             for ((lang, scale) in listOf("en" to "1.0", "de" to "2.0")) {
-                sh("settings put system font_scale $scale")
-                InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                    ctx.getSystemService(android.app.LocaleManager::class.java).applicationLocales = android.os.LocaleList.forLanguageTags(lang) }
+                s?.close() // home closed first: a font or language changed under it relaunches it, lost to the scenario
+                Settled.font(scale); Settled.locales(lang)
                 stacked(cy = 4)
                 for (id in listOf(ids[1], ids[2])) {
                     node("widget-$id").performTouchInput { longClick(center) }
@@ -265,9 +264,7 @@ class WidgetStackTest {
                 }
             }
         } finally {
-            sh("settings put system font_scale ${font.takeIf { it.toFloatOrNull() != null } ?: "1.0"}")
-            InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                ctx.getSystemService(android.app.LocaleManager::class.java).applicationLocales = android.os.LocaleList.getEmptyLocaleList() }
+            s?.close(); Settled.font(font.takeIf { it.toFloatOrNull() != null } ?: "1.0"); Settled.locales("") // stop() closes it again
         }
     }
 
@@ -277,9 +274,9 @@ class WidgetStackTest {
         val font = sh("settings get system font_scale").trim()
         val args = InstrumentationRegistry.getArguments()
         try {
-            args.getString("font")?.let { sh("settings put system font_scale $it") }
-            args.getString("lang")?.let { l -> InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                ctx.getSystemService(android.app.LocaleManager::class.java).applicationLocales = android.os.LocaleList.forLanguageTags(l) } }
+            s?.close() // home closed first, as above; stacked() opens it anew
+            args.getString("font")?.let { Settled.font(it) }
+            args.getString("lang")?.let { Settled.locales(it) }
             for ((look, night) in listOf("" to false, "reef" to true)) {
                 sh("cmd uimode night ${if (night) "yes" else "no"}")
                 prefs.edit().putString("look", look).commit()
@@ -298,9 +295,8 @@ class WidgetStackTest {
             }
         } finally {
             sh("cmd uimode night no")
-            sh("settings put system font_scale ${font.takeIf { it.toFloatOrNull() != null } ?: "1.0"}")
-            if (args.getString("lang") != null) InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                ctx.getSystemService(android.app.LocaleManager::class.java).applicationLocales = android.os.LocaleList.getEmptyLocaleList() }
+            s?.close(); Settled.font(font.takeIf { it.toFloatOrNull() != null } ?: "1.0")
+            if (args.getString("lang") != null) Settled.locales("")
         }
     }
 

@@ -69,10 +69,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import android.view.WindowManager
-import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -83,6 +82,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
@@ -309,7 +309,7 @@ private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans:
     val top = maxOf(have, afford, 1L)
     val going = c.opening?.takeIf { it.first == id } // this tin's Open all, under way
     val n = if (several) amountOf(typed) else 1L
-    val area = remember { BringIntoViewRequester() }
+    val area = remember { Lift() }
     fun order(fn: String) { if (c.free("$fn $id")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order(fn, id, n, "$fn $id", done) } }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(16.dp).testTag("tin-$id"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -330,7 +330,7 @@ private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans:
             Text(Words.of("Opening %1\$s of %2\$s tins").format(grouped(going.second), grouped(going.third)), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
         }
         // the field down to the buttons, all shown over the number pad (AmountField); the tin's name may go
-        Column(Modifier.bringIntoViewRequester(area), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.lift(area), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (several) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Step("−", Words.of("One fewer"), look, p, n > 1) { typed = "${minOf(n - 1, top)}" }
@@ -398,11 +398,19 @@ internal fun beansFor(steps: List<Pair<Long, Long>>, n: Long): Long {
 
 private var padFocus = 0; private var padWas = 0 // AmountFields with the focus (one, but a move between two overlaps), and home's own mode
 
+// what must show over the number pad with an amount field (Modifier.lift on it). Its height is kept as state: at font
+// 2.0 the area grew by 143 px a few frames after it was brought into view (545 to 688), so the buttons, the last of
+// it, went back under the keys; asked again on every change of its height as well as of the keyboard's
+class Lift {
+    val ask = BringIntoViewRequester()
+    var tall by mutableIntStateOf(0)
+}
+fun Modifier.lift(l: Lift) = bringIntoViewRequester(l.ask).onSizeChanged { l.tall = it.height }
+
 // the one field for every amount (TinCard, SellSome): the number pad, whose Done only puts it away. area: what must
 // show above the keyboard with it, its buttons too
 @Composable
-@OptIn(ExperimentalLayoutApi::class)
-internal fun AmountField(text: String, set: (String) -> Unit, says: String, look: Look, p: Palette, area: BringIntoViewRequester, modifier: Modifier = Modifier) {
+internal fun AmountField(text: String, set: (String) -> Unit, says: String, look: Look, p: Palette, area: Lift, modifier: Modifier = Modifier) {
     val focus = LocalFocusManager.current
     var on by remember { mutableStateOf(false) }
     val ime = WindowInsets.ime; val d = LocalDensity.current
@@ -416,16 +424,14 @@ internal fun AmountField(text: String, set: (String) -> Unit, says: String, look
             win.setSoftInputMode(padWas and WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST.inv() or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE) }
         onDispose { if (--padFocus == 0) win.setSoftInputMode(padWas) }
     }
-    // once, when the keyboard has come all the way (its height at the target its animation runs to), a frame on: asked
-    // sooner, the list's own keeping of the field in view, as its window shrinks, came after and left the buttons under the
-    // keys. No clock: a wait timed in delays ran out at once on a test's clock, before the keyboard came; and nothing waits
-    // while no keyboard moves
-    val goal = WindowInsets.imeAnimationTarget
+    // the field down to its buttons above the keys: asked again, a frame on (once the list has laid out its shrunk window),
+    // each time the keyboard's height or the area's own (Lift) changes while the field has the focus, at most 120 times a focus. No clock, so a
+    // test's clock can't run it out; nothing waits while the keyboard stands still. (Waiting for imeAnimationTarget to be
+    // reached never fired: the area was never asked for, and at font 2.0 the buttons stayed under the keys)
     LaunchedEffect(on) {
         if (!on) return@LaunchedEffect
-        snapshotFlow { ime.getBottom(d).let { it > 0 && it == goal.getBottom(d) } }.first { it }
-        withFrameNanos {}
-        area.bringIntoView()
+        var left = 120
+        snapshotFlow { ime.getBottom(d) to area.tall }.collectLatest { (keys, _) -> if (keys > 0 && left-- > 0) { withFrameNanos {}; area.ask.bringIntoView() } }
     }
     BasicTextField(text, { set(digits(it)) }, modifier.widthIn(min = 72.dp, max = 180.dp).clip(CircleShape).background(p.sunken).onFocusChanged { on = it.isFocused }.semantics { contentDescription = says },
         textStyle = TextStyle(p.ink, 20.sp, fontFamily = look.world.display, textAlign = TextAlign.Center), singleLine = true, cursorBrush = SolidColor(p.ink),

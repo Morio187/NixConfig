@@ -1,8 +1,6 @@
 package dev.crema.launcher
 
-import android.app.LocaleManager
 import android.content.Context
-import android.os.LocaleList
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -19,14 +17,13 @@ class GermanTest {
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(120)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
-    private val locales = ctx.getSystemService(LocaleManager::class.java)
     private var scenario: ActivityScenario<HomeActivity>? = null
 
-    @After fun stop() { scenario?.close(); InstrumentationRegistry.getInstrumentation().runOnMainSync { locales.applicationLocales = LocaleList.getEmptyLocaleList() } }
+    @After fun stop() { scenario?.close(); Settled.locales("") }
 
     @Test fun homeSpeaksGerman() {
         ctx.getSharedPreferences("crema-guard", Context.MODE_PRIVATE).edit().clear().commit()
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { locales.applicationLocales = LocaleList.forLanguageTags("de") }
+        Settled.locales("de") // applied before home starts: a change under it relaunches it, lost to the scenario
         scenario = ActivityScenario.launch(HomeActivity::class.java)
         rule.waitUntil(10000) { rule.onAllNodesWithTag("home", true).fetchSemanticsNodes().size == 1 }
         rule.onNodeWithTag("home", true).performTouchInput { longClick(Offset(width / 2f, height * 0.42f)) }
