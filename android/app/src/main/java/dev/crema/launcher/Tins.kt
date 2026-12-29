@@ -31,6 +31,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -234,7 +247,7 @@ fun TinsTab(look: Look, p: Palette, c: TinCounter, view: ClubView, r: Dp, done: 
     }
     val beans = s.getLong("beans")
     val tins = remember(s) { s.getJSONArray("tins").let { a -> List(a.length()) { a.getJSONObject(it) } } }
-    LazyColumn(Modifier.fillMaxSize().testTag("club-tins"), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize().imePadding().testTag("club-tins"), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             FlowRow(Modifier.padding(horizontal = 6.dp), itemVerticalAlignment = Alignment.Bottom) { // the unit goes under a long total, never splits
                 Text(grouped(beans), color = p.ink, fontFamily = look.world.display, fontSize = 28.sp, modifier = Modifier.testTag("tins-beans"))
@@ -283,10 +296,11 @@ private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans:
     val id = t.getString("id"); val have = t.getLong("n"); val price = t.getInt("price") // Long: past 2,147,483,647
     val afford = if (price > 0) beans / price else 0L
     var several by remember { mutableStateOf(false) }
-    var picked by remember { androidx.compose.runtime.mutableLongStateOf(1L) }
+    var typed by remember { mutableStateOf("1") } // as typed: empty or 0 opens and buys nothing, and above a limit shows it, never another amount
     val top = maxOf(have, afford, 1L)
     val going = c.opening?.takeIf { it.first == id } // this tin's Open all, under way
-    val n = if (several) picked.coerceIn(1L, top) else 1L
+    val n = if (several) amountOf(typed) else 1L
+    val area = remember { BringIntoViewRequester() }
     fun order(fn: String) { if (c.free("$fn $id")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.order(fn, id, n, "$fn $id", done) } }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(16.dp).testTag("tin-$id"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -308,29 +322,33 @@ private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans:
         }
         if (several) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Step("−", Words.of("One fewer"), look, p, n > 1) { picked = n - 1 }
-                Text(grouped(n), color = p.ink, fontFamily = look.world.display, fontSize = 20.sp, textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.widthIn(min = 52.dp).padding(horizontal = 8.dp).testTag("amount-$id"))
-                Step("+", Words.of("One more"), look, p, n < top) { picked = n + 1 }
+                Step("−", Words.of("One fewer"), look, p, n > 1) { typed = "${minOf(n - 1, top)}" }
+                AmountField(typed, { typed = it }, Words.of("How many tins"), look, p, area, Modifier.padding(horizontal = 8.dp).testTag("amount-$id"))
+                Step("+", Words.of("One more"), look, p, n < top) { typed = "${n + 1}" }
             }
+            val over = listOfNotNull(Words.of("At most %1\$s to open").format(grouped(have)).takeIf { n > have }, Words.of("At most %1\$s to buy").format(grouped(afford)).takeIf { price > 0 && n > afford })
+            if (over.isNotEmpty()) Text(over.joinToString(" · "), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("most-$id"))
             // the quick picks on their own row: beside a ten-digit amount they were cut off at the card's edge
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val quick = listOf("10" to 10L, Words.of("Open all") to have, Words.of("Buy most") to afford)
                 quick.filterIndexed { i, q -> if (i == 0) top >= 10 else q.second > 1 }.forEach { (label, m) ->
-                    Box(Modifier.heightIn(min = 48.dp).clip(CircleShape).clickable(role = Role.Button) { picked = m }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.heightIn(min = 48.dp).clip(CircleShape).clickable(role = Role.Button) { typed = "$m" }, contentAlignment = Alignment.Center) {
                         Text(label, color = if (n == m) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 1,
                             modifier = Modifier.clip(CircleShape).background(if (n == m) p.accent else p.sunken).padding(horizontal = 14.dp, vertical = 8.dp))
                     }
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        // the buttons, shown over the number pad: the field stands just above them, the tin's name may go
+        Row(Modifier.bringIntoViewRequester(area), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             // a big count is in the amount above: the buttons leave it out, and the price may take a second line, never cut
             val lines = if (n >= 100_000) 2 else 1
             val many = n > 1 && lines == 1
-            Press(if (going != null) "${going.second * 100 / maxOf(1L, going.third)} %" else if (many) Words.of("Open %1\$s").format(grouped(n)) else Words.of("Open"), look, p, Modifier.weight(1f).testTag("open-$id"), on = going == null && n <= have, lines = lines) {
+            Press(if (going != null) "${going.second * 100 / maxOf(1L, going.third)} %" else if (many) Words.of("Open %1\$s").format(grouped(n)) else Words.of("Open"), look, p, Modifier.weight(1f).testTag("open-$id"), on = going == null && n in 1..have, lines = lines) {
                 if (n > most) { if (c.free("tinOpen $id")) { Haptics.play(feel, HapticFeedbackType.Confirm, "tin"); c.openAll(id, n, "tinOpen $id", done) } } else order("tinOpen")
             }
-            if (price > 0) Press((if (many) Words.of("Buy %1\$s · %2\$s").format(grouped(n), grouped(price.toLong() * n)) else Words.of("Buy · %1\$s").format(grouped(price.toLong() * n))), look, p, Modifier.weight(1.3f).testTag("buy-$id"), fill = false, on = going == null && n <= afford, lines = lines) { order("tinBuy") }
+            val cost = grouped(times(price.toLong(), n))
+            if (price > 0) Press((if (many) Words.of("Buy %1\$s · %2\$s").format(grouped(n), cost) else Words.of("Buy · %1\$s").format(cost)), look, p, Modifier.weight(1.3f).testTag("buy-$id"), fill = false, on = going == null && n in 1..afford, lines = lines) { order("tinBuy") }
             if (top > 1) Box(Modifier.size(48.dp).clip(CircleShape).background(if (several) p.sunken else Color.Transparent).border(1.dp, p.inkFaint, CircleShape)
                 .clickable(role = Role.Button) { several = !several }.semantics { contentDescription = Words.of(ctx, if (several) "One at a time" else "Several at once") }.testTag("more-$id"), contentAlignment = Alignment.Center) {
                 Text("×n", color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp)
@@ -353,6 +371,34 @@ internal fun Press(text: String, look: Look, p: Palette, modifier: Modifier = Mo
         Text(text, color = if (fill) p.accentInk else p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 14.sp, maxLines = lines, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
             style = androidx.compose.material3.LocalTextStyle.current.copy(hyphens = androidx.compose.ui.text.style.Hyphens.None))
     }
+
+// ---- an amount typed on the number pad: tins to buy or open, spares to sell ----
+// digits only (a paste keeps just its digits), no leading zeros, ten at most: 9,999,999,999 tops, far inside a Long
+internal fun digits(s: String) = s.filter { it in '0'..'9' }.let { d -> d.trimStart('0').ifEmpty { d.take(1) }.take(10) }
+internal fun amountOf(s: String) = s.toLongOrNull() ?: 0L // empty: 0, never 1
+// a price times an amount; Long.MAX_VALUE where that would overflow
+internal fun times(price: Long, n: Long) = if (n > 0 && price > Long.MAX_VALUE / n) Long.MAX_VALUE else price * n
+// what the first n of a sale bring: steps as tradeView gives them, [copies, beans each] the commonest tier first
+internal fun beansFor(steps: List<Pair<Long, Long>>, n: Long): Long {
+    var left = n; var beans = 0L
+    for ((k, each) in steps) { val x = minOf(k, left); left -= x; val b = times(each, x); beans = if (beans > Long.MAX_VALUE - b) Long.MAX_VALUE else beans + b }
+    return beans
+}
+
+// the one field for every amount (TinCard, SellSome): the number pad, whose Done only puts it away. area: what must
+// show above the keyboard with it, its buttons too
+@Composable
+internal fun AmountField(text: String, set: (String) -> Unit, says: String, look: Look, p: Palette, area: BringIntoViewRequester, modifier: Modifier = Modifier) {
+    val focus = LocalFocusManager.current
+    var on by remember { mutableStateOf(false) }
+    val ime = WindowInsets.ime.getBottom(LocalDensity.current)
+    LaunchedEffect(on, ime) { if (on) area.bringIntoView() } // again as the keyboard rises, until it stands
+    BasicTextField(text, { set(digits(it)) }, modifier.widthIn(min = 72.dp, max = 180.dp).clip(CircleShape).background(p.sunken).onFocusChanged { on = it.isFocused }.semantics { contentDescription = says },
+        textStyle = TextStyle(p.ink, 20.sp, fontFamily = look.world.display, textAlign = TextAlign.Center), singleLine = true, cursorBrush = SolidColor(p.ink),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { focus.clearFocus() })) { inner ->
+        Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) { inner() }
+    }
+}
 
 // ---- what a tin gave, over the club ----
 private val outQuint = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)

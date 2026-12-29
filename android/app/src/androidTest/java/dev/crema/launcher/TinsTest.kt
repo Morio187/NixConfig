@@ -256,6 +256,120 @@ class TinsTest {
         } finally { ui.executeShellCommand("settings put system font_scale 1.0").close() }
     }
 
+    // ---- amounts typed (AmountField): tins to buy and open, spares to sell ----
+    private fun sh(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(c)).bufferedReader().use { it.readText() }
+    private fun ime() = sh("dumpsys input_method").contains("mInputShown=true")
+    private fun keysTop(): Int = InstrumentationRegistry.getInstrumentation().uiAutomation.windows.firstOrNull { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+        ?.let { w -> android.graphics.Rect().also { w.getBoundsInScreen(it) }.top } ?: Int.MAX_VALUE
+    private fun typed(tag: String) = node(tag).fetchSemanticsNode().config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.EditableText) { null }?.text
+    // the node whole on screen and above the keyboard (its window's top), the pan of the window counted in
+    private fun aboveKeys(tag: String) {
+        val at = IntArray(2)
+        scenario.onActivity { (it.findViewById<android.view.ViewGroup>(android.R.id.content)).getChildAt(0).getLocationOnScreen(at) }
+        val b = node(tag).fetchSemanticsNode().boundsInRoot; val top = keysTop()
+        assertTrue("$tag on screen: ${b.top + at[1]}", b.top + at[1] >= 0)
+        assertTrue("$tag above the keyboard: its bottom ${b.bottom + at[1]}, the keyboard's top $top", b.bottom + at[1] <= top)
+    }
+    private fun beans(n: Long) = change { getJSONObject("counters").getJSONObject("wardrobe.json:beans").getJSONObject("laptop").put("n", n) }
+    private fun price() = JSONObject(runBlocking { CatJs.open(ctx)!!.call("tinView", doc.readText(), "phone", java.time.LocalDate.now().toString()) }).getJSONArray("tins").let { a -> List(a.length()) { a.getJSONObject(it) } }.first { it.getString("id") == "main" }.getLong("price")
+
+    // typed: digits only, an empty field stays empty and buys nothing, above a limit shows the most and buys nothing,
+    // and a quick double press buys the typed amount once
+    @Test fun anAmountOfTinsIsTyped() {
+        beans(1000); val price = price()
+        openClub()
+        node("more-main").performClick(); rule.waitForIdle()
+        node("amount-main").performTextClearance(); rule.waitForIdle()
+        assertEquals("empty stays empty, not 1", "", typed("amount-main"))
+        node("buy-main").assertIsNotEnabled(); node("open-main").assertIsNotEnabled()
+        node("amount-main").performTextInput("0"); rule.waitForIdle()
+        node("buy-main").assertIsNotEnabled(); node("open-main").assertIsNotEnabled()
+        node("amount-main").performTextReplacement("1,0x-"); rule.waitForIdle() // a paste keeps its digits
+        assertEquals("10", typed("amount-main"))
+        node("amount-main").performTextReplacement("9".repeat(30)); rule.waitForIdle()
+        assertEquals("ten digits at most", "9999999999", typed("amount-main"))
+        node("buy-main").assertIsNotEnabled(); node("open-main").assertIsNotEnabled()
+        rule.onNode(hasTestTag("most-main") and hasText("At most 1 to open · At most ${1000 / price} to buy"), true).assertExists()
+        node("amount-main").performTextReplacement("3"); rule.waitForIdle()
+        node("open-main").assertIsNotEnabled(); node("buy-main").assertIsEnabled()
+        node("buy-main").performTouchInput { doubleClick() }
+        rule.waitUntil(5000) { sum("tins") == 4L }
+        tick(1000)
+        assertEquals("three bought, paid once", 4L to 1000 - 3 * price, sum("tins") to sum("beans"))
+        node("amount-main").performTextReplacement("4"); rule.waitForIdle(); node("open-main").assertIsEnabled() // all four
+        node("amount-main").performTextReplacement("5"); rule.waitForIdle(); node("open-main").assertIsNotEnabled()
+        rule.onNode(hasTestTag("most-main") and hasText("At most 4 to open", substring = true), true).assertExists()
+        assertEquals("nothing opened", 21L, sum("opened"))
+    }
+
+    // the number pad: up with the field, the field and its buttons above it at the smallest and the largest font, and
+    // Done only puts it away: nothing bought, opened or sold
+    @Test fun theNumberPadLeavesTheButtonsInViewAndDoneDoesNothing() {
+        sh("settings put secure show_ime_with_hard_keyboard 1") // the emulator has a hardware keyboard: without this no soft one shows
+        val id = missing().first { it.getString("tier") == "common" }.getString("id")
+        give(id, 6); beans(1000)
+        try {
+            for (font in listOf("0.85", "2.0")) {
+                sh("settings put system font_scale $font"); Thread.sleep(1000)
+                openClub()
+                node("more-main").performClick(); rule.waitForIdle()
+                node("amount-main").performClick(); rule.waitUntil(5000) { ime() }; Thread.sleep(800) // its slide in
+                node("amount-main").performTextReplacement("2"); rule.waitForIdle(); Thread.sleep(500)
+                shot("amount-keys-$font"); aboveKeys("amount-main"); aboveKeys("buy-main"); aboveKeys("open-main")
+                node("amount-main").performImeAction(); rule.waitUntil(5000) { !ime() }
+                tick(1000); assertEquals("Done bought nothing", 1L to 1000L, sum("tins") to sum("beans")); assertEquals("nor opened", 21L, sum("opened"))
+
+                node("club-tins").performScrollToNode(hasTestTag("sell-all")); rule.waitForIdle()
+                node("sell-all-amount").performClick(); rule.waitUntil(5000) { ime() }; Thread.sleep(800)
+                node("sell-all-amount").performTextReplacement("2"); rule.waitForIdle(); Thread.sleep(500)
+                shot("sell-keys-$font"); aboveKeys("sell-all-amount"); aboveKeys("sell-all")
+                node("sell-all-amount").performImeAction(); rule.waitUntil(5000) { !ime() }
+                tick(1000); assertEquals("Done sold nothing", 6L, owned()[id])
+                scenario.close(); scenario = ActivityScenario.launch(HomeActivity::class.java)
+                rule.waitUntil(10000) { rule.onAllNodes(hasTestTag("home"), true).fetchSemanticsNodes().size == 1 }; Thread.sleep(1500)
+            }
+        } finally { sh("settings put system font_scale 1.0") }
+    }
+
+    // some of the spares: the beans told first, the commonest tier first and said so, the second press asked again after
+    // the amount changes, above the most nothing sold; one skin's shinies by the same field
+    @Test fun someSparesAreSold() {
+        val (a, b) = missing().filter { it.getString("tier") == "common" }.take(2).map { it.getString("id") }
+        val u = missing().first { it.getString("tier") == "uncommon" }.getString("id")
+        JSONObject(doc.readText()).let { o ->
+            o.getJSONObject("counters").getJSONObject("wardrobe.json:owned").getJSONObject("laptop").put("n", JSONObject().put("house", 1).put(a, 6).put(u, 4).put(b, 5))
+            o.getJSONObject("counters").getJSONObject("wardrobe.json:shinies").put("laptop", JSONObject().put("n", JSONObject().put(b, 4)).put("s", 1)); doc.writeText(o.toString())
+        }
+        openClub()
+        node("club-tins").performScrollToNode(hasTestTag("sell-all")); rule.waitForIdle()
+        assertEquals("everything, as before", "8", typed("sell-all-amount")) // a's 5 and u's 3; b's plain copy and its shinies stay
+        node("sell-all-amount").performTextReplacement("6"); rule.waitForIdle()
+        rule.onNode(hasTestTag("sell-all-beans") and hasText("7 beans · Commonest tier first"), true).assertExists() // 5 commons at 1, 1 uncommon at 2
+        node("sell-all").performClick(); tick(500)
+        rule.onNode(hasTestTag("sell-all") and hasText("Sell 6 spare copies for 7 beans? Press again.", substring = true), true).assertExists(); shot("sell-some-ask")
+        node("sell-all-amount").performTextReplacement("5"); rule.waitForIdle() // a changed amount takes the question back
+        rule.onNode(hasTestTag("sell-all") and hasText("Sell all duplicates", substring = true), true).assertExists()
+        node("sell-all").performClick(); tick(500); assertEquals("asked first", 6L, owned()[a])
+        val had = sum("beans")
+        node("sell-all").performClick(); node("sell-all").performClick() // the second, and a quick third: paid once
+        rule.waitUntil(5000) { owned()[a] == 1L }; tick(1500)
+        assertEquals("five commons, the uncommons kept", 4L to had + 5, owned()[u] to sum("beans"))
+        assertEquals("the field back at everything", "3", typed("sell-all-amount")); until("said"); shot("sell-some-sold")
+        node("sell-all-amount").performTextReplacement("4"); rule.waitForIdle()
+        node("sell-all").assertIsNotEnabled(); rule.onNode(hasTestTag("sell-all-beans") and hasText("At most 3 to sell"), true).assertExists()
+        node("sell-all-amount").performTextClearance(); rule.waitForIdle(); node("sell-all").assertIsNotEnabled()
+
+        // one skin's shinies, two of its three spare
+        node("club-tab-1").performScrollTo().performClick(); until("skin-$b"); tick(600)
+        node("club-collection").performScrollToNode(hasTestTag("skin-$b")); node("skin-$b").performTouchInput { longClick() }
+        until("sell-shiny"); assertEquals("3", typed("sell-shiny-amount"))
+        node("sell-shiny-amount").performTextReplacement("2"); rule.waitForIdle()
+        rule.onNode(hasTestTag("sell-shiny") and hasText("Sell 2 shiny → 20 beans"), true).assertExists(); shot("sell-shiny-some")
+        val before = sum("beans"); node("sell-shiny").performTouchInput { click(); advanceEventTime(80); click() }
+        rule.waitUntil(5000) { shinies()[b] == 2L }; tick(1500)
+        assertEquals("two sold, paid once", before + 20, sum("beans")); assertEquals(2L, shinies()[b])
+    }
+
     @Test fun aSkinIsWishedForAndTheListCleared() {
         val id = missing().first().getString("id")
         openClub()
