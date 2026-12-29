@@ -3241,19 +3241,19 @@ const recast = {
             { s: "#141518", w: 1, d: "M13.2 4.4Q12.6 9.4 10.4 8.8Q9.2 8.4 9.6 4.4" + T }, { s: "#555962", w: 0.3, d: "M13 5.6L12.3 5.6M12.6 7L11.9 6.8M11.6 8.4L11.4 7.8M10.2 8.4L10.4 7.8M9.6 7L9 7.2M9.6 5.6L9 5.6" + T },
             { f: "#1c1d20", s: "#0a0a0c", w: 0.2, d: "M8.8 -6.6H10.6V3H8.8Z" + T }, { f: "#c8ccd4", s: "#3a3e46", w: 0.15, d: "M9 -7.8H10.4V-6.6H9Z" + T },
             { f: "#c8dce4", s: "#4a5a62", w: 0.15, d: "M9.1 3H10.3V4.6H9.1Z" + T }, { s: "#9aa0aa", w: 0.25, d: "M9.3 -6.2V0" + T }] }; },
-    // a tall canvas pack on the back, laid stiff, a rolled blanket strapped across its top; the large thing is a round
-    // black frying pan hung flat on its side, its pale rim and the dark of its bowl, its long handle down over the
-    // shoulder; a coil of rope tied on behind it (b6-pan/w3 for the round pan, its rim and the long straight handle;
-    // w1 for the bowl inside the rim; b6-framepack/w4 for the straps round the load; w3 for a soft pack's flap)
+    // a tall olive canvas pack on the back, laid stiff, a rolled blanket strapped across its top, a coil of rope hung on its
+    // front edge; the large thing is a flat round frying pan in light steel with a dark rim, hung outside the pack at its back
+    // edge by its handle, the handle up (b6-pan/w3 for the round pan, its rim and the long straight handle; w1 for the
+    // flat bowl inside the rim; b6-framepack/w4 for the straps round the load; w3 for a soft pack's flap)
     "peruvian-ristretto": () => { const T = "M8 2M22 5"; // the pack, the pan and the rope laid stiff together
         return { name: "Samwhisker", tags: ["common"], stripes: false,
-        body: [{ f: "#8a7048", s: "#3a2c18", w: 0.3, d: "M11 5.2V-3.2Q11 -4 11.8 -4H18.8Q19.6 -4 19.6 -3.2V5.2Z" + T }, { f: "#6e5838", d: "M17.8 -4H18.8Q19.6 -4 19.6 -3.2V5.2H17.8Z" + T },
+        body: [{ s: "#2a2a2e", w: 1.2, d: "M22.6 -2.4L23.4 -8.4" + T }, { s: "#8a8e96", w: 0.5, d: "M22.6 -2.4L23.4 -8.4" + T }, { s: "#2a2a2e", w: 0.25, d: oval(23.3, -7.6, 0.25, 0.25) + T },
+            { f: "#3a3c42", s: "#141518", w: 0.35, d: oval(22.4, 1.6, 4.6, 4.3) + T }, { f: "#d4d8de", d: oval(22.4, 1.6, 3.9, 3.6) + T }, { f: "#a4a8b0", s: "#7a7e86", w: 0.2, d: oval(22.6, 1.9, 2.7, 2.4) + T }, { s: "#f2f4f6", w: 0.35, d: "M19.4 0.2Q20 -1.4 21.8 -1.8" + T },
+            { f: "#8a8a5a", s: "#34341c", w: 0.3, d: "M11 5.2V-3.2Q11 -4 11.8 -4H18.8Q19.6 -4 19.6 -3.2V5.2Z" + T }, { f: "#70703e", d: "M17.8 -4H18.8Q19.6 -4 19.6 -3.2V5.2H17.8Z" + T },
+            { s: "#34341c", w: 0.3, d: "M11.2 -1.6H19.4" + T },
             { f: "#c4b48c", s: "#4a4230", w: 0.3, d: "M11.4 -4Q9.8 -4 9.8 -5.6Q9.8 -7.2 11.4 -7.2H19.2Q20.8 -7.2 20.8 -5.6Q20.8 -4 19.2 -4Z" + T }, { s: "#5a5038", w: 0.25, d: oval(11.2, -5.6, 0.9, 1.3) + T },
             { s: "#3a2c18", w: 0.45, d: "M13.4 -7.3V-3.9M17.6 -7.3V-3.9" + T },
-            { s: "#d0ac68", w: 0.5, d: oval(19.4, 1.8, 1.3, 1.7) + oval(19.5, 1.9, 0.7, 1.1) + T },
-            { s: "#141416", w: 1, d: "M12.4 3.4L7.4 7.4" + T }, { s: "#4a4a50", w: 0.2, d: oval(7.9, 7, 0.25, 0.25) + T },
-            { f: "#1e1e22", s: "#0a0a0c", w: 0.3, d: oval(15, 1.4, 3.6, 3.3) + T }, { f: "#34343a", d: oval(15.2, 1.6, 2.7, 2.4) + T },
-            { s: "#a4a4ac", w: 0.4, d: "M11.6 2.6Q11.4 -1.4 15 -1.8Q18.4 -1.8 18.6 1" + T }] }; },
+            { s: "#d8b470", w: 0.5, d: oval(10.6, 1.6, 1, 1.6) + oval(10.4, 1.8, 0.6, 1.1) + T }] }; },
     // a round-topped blue shield over most of the back, laid stiff, a steel rim, its foot pointed over the flank, no
     // crest; a sword's hilt standing up behind it over the shoulder: a broad crossguard, a wrapped grip, a round pommel
     // (b6-shield/w1 for a shield's outline only; b6-hilt/w2 for the straight crossguard and the round pommel)
@@ -3279,12 +3279,14 @@ const recast = {
             { f: "#8a4a3a", s: "#2a1810", w: 0.25, d: "M18 -3.2V-6H19.4V-3.2Z" + T },
             { f: "#b84a30", s: "#4a1a0e", w: 0.3, d: "M15.4 0L16.8 -3.6H20.2L21.4 0Z" + T }, { s: "#7a2a18", w: 0.2, d: "M15.9 -1.2H20.9M16.4 -2.4H20.5" + T },
             { f: "#d8d6d0", o: 0.85, d: oval(19, -7.2, 0.9, 0.7) + oval(20.2, -8.2, 1.1, 0.8) + T }] }; },
-    // a charcoal coat; a row of big pale grey plates standing up along the back from the neck to the root of the tail,
-    // following it, the largest over the middle, each one broad like a leaf with a ragged edge; no wings (b6-plates/w3
-    // for the row from the side, the largest over the middle and their ragged edges; w2 for how they stand off the back)
+    // a charcoal coat; six big plates standing up along the back from the neck to the root of the tail, following it,
+    // pointed and ragged like maple leaves, small at the neck and tail and clearly biggest over the middle, mid grey with
+    // a pale edge, gaps between them so the row's top line is jagged; no wings (b6-plates/w3 for the row from the side,
+    // the largest over the middle and their ragged edges; w2 for how they stand off the back)
     "mexican-ristretto": () => ({ name: "Catzilla", tags: ["common"], fur: "#3c3c40", shade: "#28282c", stripes: false,
-        body: [{ f: "#c8c8c2", s: "#5e5e5a", w: 0.25, uv: true, d: [[1.6, 2.4, 2.6], [4.2, 3, 4], [7.2, 3.4, 5.4], [10.4, 3.6, 6.2], [13.6, 3.4, 5.6], [16.4, 3, 4.4], [19, 2.4, 3]]
-            .map(([c, w, h]) => `M${r2(c - w * 0.22)} 0.4L${r2(c - w * 0.5)} ${r2(-h * 0.4)}L${r2(c - w * 0.42)} ${r2(-h * 0.62)}L${r2(c - w * 0.5)} ${r2(-h * 0.7)}L${r2(c - w * 0.3)} ${r2(-h * 0.86)}L${r2(c - w * 0.12)} ${r2(-h * 0.84)}L${c} ${-h}L${r2(c + w * 0.14)} ${r2(-h * 0.86)}L${r2(c + w * 0.34)} ${r2(-h * 0.84)}L${r2(c + w * 0.4)} ${r2(-h * 0.66)}L${r2(c + w * 0.5)} ${r2(-h * 0.52)}L${r2(c + w * 0.44)} ${r2(-h * 0.36)}L${r2(c + w * 0.22)} 0.4Z`).join("") }] }),
+        body: [{ f: "#8c8c88", s: "#e8e8e2", w: 0.35, uv: true, d: [[1.8, 2.4, 2.4], [5, 3.6, 4.6], [9, 4.4, 7.4], [13, 4, 6], [16.4, 3.2, 4], [19.2, 2.2, 2.4]]
+            .map(([c, w, h]) => "M" + [[-0.12, 0], [-0.3, -0.24], [-0.5, -0.3], [-0.38, -0.44], [-0.5, -0.64], [-0.28, -0.6], [-0.3, -0.84], [-0.13, -0.7], [0, -1], [0.13, -0.7], [0.3, -0.84], [0.28, -0.6], [0.5, -0.64], [0.38, -0.44], [0.5, -0.3], [0.3, -0.24], [0.12, 0]]
+                .map(([x, y]) => r2(c + x * w) + " " + (y ? r2(y * h) : 0.4)).join("L") + "Z").join("") }] }),
     // a rounded one-colour orange suit over the whole cat, its back raised into a dome so the body reads as one bean; the
     // head inside a hood of the same suit, no ears, one wide pale visor across the face with a glint; a small square pack
     // on the dome of the back (b6-spacesuit/w1 for a one-colour suit with a wide dark-rimmed visor; w4 for a square pack
@@ -3327,17 +3329,7 @@ const recast = {
             { f: "#f0e6c8", s: "#6a5a3a", w: 0.3, d: "M11.4 0.6Q11.2 -3.6 12.2 -5Q13.4 -5.2 13.9 -3.8Q14.2 -1.2 13.9 0.6Z" + T },
             { f: "#c8945a", s: "#4a3016", w: 0.3, d: "M10.4 -0.4H20.6L19.6 5.2H11.4Z" + T }, { f: "#a8743e", d: "M18.2 -0.4H20.6L19.6 5.2H17.8Z" + T },
             { s: "#7a4e24", w: 0.3, d: "M10.6 1.4H20.4M10.9 3H20.1M11.2 4.5H19.8M13.4 -0.4V5.2M15.8 -0.4V5.2" + T },
-            { f: "#d8a868", s: "#4a3016", w: 0.3, d: "M10 -1.2H21V0.4H10Z" + T }] }; },
-    // a deerstalker: a round checked crown, a short peak at the front and one at the back, both bent down, the ear flaps
-    // turned up and tied over the top with a dark bow; a tan check with a fine red line (b6-deerstalker/w1 and w2 for the
-    // side, the two peaks and the flaps; w4 for the check and the bow on top)
-    "yemeni-ristretto": () => ({ name: "Sherlock Holmes", tags: ["common"], stripes: false,
-        top: [{ f: "#c4ac80", s: "#3a2c1a", w: 0.3, d: "M-0.4 6.6Q0.2 4.4 2 3.6Q2.2 -1.6 6.5 -1.8Q10.8 -1.6 11 3.6Q12.8 4.4 13.4 6.6Q12 5.6 10.6 5.4Q6.5 6 2.4 5.4Q1 5.6 -0.4 6.6Z" },
-            { f: "#a48a5e", d: "M8.6 -1.4Q10.8 -0.6 11 3.6Q12.8 4.4 13.4 6.6Q12 5.6 10.6 5.4L9.8 5.2Q10.2 0.8 8.6 -1.4Z" },
-            { s: "#4a3824", w: 0.3, o: 0.75, d: "M3.2 0.6V5.4M4.6 -0.8V5.6M6 -1.6V5.8M7.4 -1.6V5.8M8.8 -1V5.6M10.2 0.4V5.4M2.4 1.4H10.6M2.1 2.8H10.9M1.2 4.2H11.8M0.2 5.4H2.2M10.8 5.4H12.8" },
-            { s: "#b03828", w: 0.2, d: "M6.7 -1.7V5.8M2.2 2.1H10.8" },
-            { f: "#b49a6c", s: "#3a2c1a", w: 0.25, d: "M2.4 4.4Q2.2 0.8 4.4 -0.6Q5.6 -1.2 6.1 -1.4Q5 1.4 4.6 4.6Z" }, { f: "#b49a6c", s: "#3a2c1a", w: 0.25, d: "M10.6 4.4Q10.8 0.8 8.6 -0.6Q7.4 -1.2 6.9 -1.4Q8 1.4 8.4 4.6Z" },
-            { f: "#1e1612", d: "M6.5 -1.6Q5.2 -3.2 4.2 -2.4Q4.4 -1.2 6.5 -1.6ZM6.5 -1.6Q7.8 -3.2 8.8 -2.4Q8.6 -1.2 6.5 -1.6Z" }, { s: "#1e1612", w: 0.35, d: "M6.2 -1.5L5.2 0.4M6.8 -1.5L7.8 0.4" }] })
+            { f: "#d8a868", s: "#4a3016", w: 0.3, d: "M10 -1.2H21V0.4H10Z" + T }] }; }
 };
 for (const id in recast) {
     const r = recast[id]();
