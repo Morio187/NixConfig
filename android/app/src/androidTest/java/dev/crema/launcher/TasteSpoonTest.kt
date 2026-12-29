@@ -91,17 +91,7 @@ class TasteSpoonTest {
         ActivityScenario.launch(HomeActivity::class.java).use {
             search()
             rule.waitUntil(5000) { count("file-2") == 1 }
-            taste("$stem-notes.txt")
-            rule.onNode(hasTestTag("taste-lines") and hasText("Shopping list", substring = true), true).assertExists()
-            assertEquals(0, count("taste-text-off") + count("taste-copy")) // words are a photo's only
-            back()
-            rule.onNodeWithTag("drawer-search").assert(hasText(stem))
-
-            taste("$stem-menu.pdf")
-            rule.onNodeWithTag("taste-picture", true).assertExists()
-            back()
-
-            // the photo last: Copy text brings up Android's own clipboard preview over the screen
+            // Copy text brings up Android's own clipboard preview over the screen; the next file's paper must still open after it
             taste("$stem-photo.png")
             rule.onNodeWithTag("taste-picture", true).assertExists()
             rule.onNode(hasTestTag("taste-text") and hasText("Kaffeebohne", substring = true, ignoreCase = true), true).assertExists()
@@ -113,6 +103,16 @@ class TasteSpoonTest {
             rule.onNodeWithTag("taste-share", true).assertExists(); rule.onNodeWithTag("taste-open", true).assertExists()
             back()
             rule.onNodeWithTag("drawer-search").assert(hasText(stem))
+
+            taste("$stem-notes.txt")
+            rule.onNode(hasTestTag("taste-lines") and hasText("Shopping list", substring = true), true).assertExists()
+            assertEquals(0, count("taste-text-off") + count("taste-copy")) // words are a photo's only
+            back()
+            rule.onNodeWithTag("drawer-search").assert(hasText(stem))
+
+            taste("$stem-menu.pdf")
+            rule.onNodeWithTag("taste-picture", true).assertExists()
+            back()
             assertEquals(1, count("file-2"))
         }
     }

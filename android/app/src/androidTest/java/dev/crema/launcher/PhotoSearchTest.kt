@@ -31,9 +31,10 @@ class PhotoSearchTest {
     @get:Rule val timeout: Timeout = Timeout.seconds(240)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private var photo: Uri? = null
+    private val more = mutableListOf<Uri>()
 
     @Before fun start() { PhotoText.switch(ctx, false) }
-    @After fun stop() { PhotoText.switch(ctx, false); photo?.let { ctx.contentResolver.delete(it, null, null) } }
+    @After fun stop() { PhotoText.switch(ctx, false); photo?.let { ctx.contentResolver.delete(it, null, null) }; more.forEach { ctx.contentResolver.delete(it, null, null) } }
 
     private fun count(tag: String) = rule.onAllNodes(hasTestTag(tag), true).fetchSemanticsNodes().size
     private fun settings(home: ActivityScenario<HomeActivity>, tag: String) {
@@ -110,5 +111,19 @@ class PhotoSearchTest {
         ctx.contentResolver.delete(uri, null, null); photo = null
         assertEquals("still in the index until the next run", before, PhotoText.count(ctx))
         assertTrue(PhotoText.find(ctx, "kaffeebohne").none { it.name == name })
+    }
+
+    // a run Android cuts off (the phone off the charger, or used) keeps what it has read; the next run reads only the rest
+    @Test fun aRunCutOffKeepsWhatItReadAndTheNextReadsOnlyTheRest() {
+        repeat(4) { more += madePhoto("crema-photo-cut-$it-${System.currentTimeMillis()}.png") }; photo = null
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putBoolean("photoText", true).commit()
+        var asked = 0
+        PhotoText.index(ctx) { asked++ >= 2 } // asked before each photo: two are read, then the stop
+        assertEquals(2, PhotoText.count(ctx))
+        var read = 0
+        PhotoText.index(ctx) { read++; false }
+        val all = PhotoText.count(ctx)
+        assertTrue("all four in: $all", all >= 4 && more.all { u -> PhotoText.text(ctx, u.lastPathSegment!!.toLong()) != null })
+        assertEquals("the two read before are not read again", all - 2, read)
     }
 }
