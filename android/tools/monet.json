@@ -50,5 +50,7 @@
  "blueblur": {"seed":"6376A5","style":"VIBRANT","error":0.085},
  "islandlife": {"seed":"657C70","style":"TONAL_SPOT","error":0.033},
  "valleyfarm": {"seed":"767B3C","style":"TONAL_SPOT","error":0.027},
+ "teashop": {"seed":"0F1E12","style":"TONAL_SPOT","error":0.034},
+ "yeschef": {"seed":"6C788A","style":"TONAL_SPOT","error":0.044},
  "renowned": {"seed":"D0C2AF","style":"TONAL_SPOT","error":0.034}
 }

@@ -9161,6 +9161,10 @@
     "house": false,
     "pen": "jasmine",
     "icons": {}
+   },
+   "system": {
+    "seed": "0F1E12",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -9276,6 +9280,10 @@
     "house": false,
     "pen": "pass",
     "icons": {}
+   },
+   "system": {
+    "seed": "6C788A",
+    "style": "TONAL_SPOT"
    }
   },
   {
