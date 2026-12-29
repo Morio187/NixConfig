@@ -60,6 +60,7 @@ Item {
     // a pale creature's coat is edged a little darker round the trunk, the skull, the ears, the legs and the tail, so it reads on the
     // light ground as on the dark (not a house cat's: a white cat edged looks traced)
     // a look's rim (Skins.js): a light edge round its dark parts, so a dark coat holds on a dark ground
+    readonly property var hem: plan.body.hem ? M.hemD(trunk, plan.body.hem) : ({ d: "M0 0", edge: "M0 0" })
     readonly property var rimC: Theme.dark && lk.rimDark ? lk.rimDark : lk.rim // a look's rim, lighter on a dark ground if it has one there
     readonly property color edge: !silhouette && rimC && fur.hslLightness < 0.3 ? rimC : !silhouette && plan !== M.CAT && fur.hslLightness > 0.78 ? Qt.darker(shade, 1.4) : "transparent"
     readonly property color earEdge: !silhouette && rimC && tint(lk.ear.c).hslLightness < 0.3 ? rimC : edge.a > 0 && tint(lk.ear.c).hslLightness > 0.78 ? edge : "transparent" // a dark ear on a pale coat keeps its own edge
@@ -1027,6 +1028,17 @@ Item {
                         fillColor: root.shaped ? Qt.rgba(root.light.r, root.light.g, root.light.b, root.light.a * 0.45 * (1 - root.sit)) : root.light
                         PathSvg { path: M.bandD(root.trunk, 0.14, 0.92, 0, 0.17) }
                     }
+                    ShapePath { // a ghost's hem hangs on under the belly (a plan's body.hem, M.hemD), its wavy lower line edged
+                        strokeWidth: -1
+                        fillColor: root.plan.body.hem ? root.fur : "transparent"
+                        PathSvg { path: root.hem.d }
+                    }
+                    ShapePath {
+                        strokeWidth: root.plan.body.hem ? 0.35 : -1
+                        strokeColor: root.edge.a > 0 ? root.edge : root.shade
+                        fillColor: "transparent"
+                        PathSvg { path: root.hem.edge }
+                    }
                 }
                 Repeater {
                     model: root.lk.marks.body.filter(m => (m.under || M.underHaunch(m.d)) && !m.over) // over: worn over the near shoulder (an apron's bib); under: the coat's own, under the near legs
@@ -1153,10 +1165,15 @@ Item {
                     anchors.fill: parent
                     l: [{ f: root.silhouette || "#ffffff", d: root.faceD(head.eye.shine) }]
                 }
-                // hats, glasses (on a plan's eyes), collars
+                // hats, glasses (on a plan's eyes), collars; on a dark ground a dark one's thin warm edge under them all (M.edgedWorn),
+                // so it does not sink into the ground, its own parts drawn over the edges between them
+                Repeater {
+                    model: Theme.dark ? root.lk.marks.top.filter(m => !m.paw && M.edgedWorn(m)) : []
+                    CatMark { yaw: root.yaw; pouch: root.plan.head.pouch; eyes: root.plan.head; edge: true }
+                }
                 Repeater {
                     model: root.lk.marks.top.filter(m => !m.paw)
-                    CatMark { yaw: root.yaw; pouch: root.plan.head.pouch; eyes: root.plan.head }
+                    CatMark { yaw: root.yaw; pouch: root.plan.head.pouch; eyes: root.plan.head; worn: Theme.dark }
                 }
             }
 
@@ -1170,7 +1187,10 @@ Item {
                 readonly property var marks: root.lk.marks.top.filter(m => m.paw)
                 readonly property var at: marks.length ? M.mixP(root.legs[2][3], M.raisedJ(root.trunk, root.paw, root.pawX, root.pawY, root.reach, root.pawUp)[3], root.pawO) : [0, 0]
                 visible: marks.length > 0
-                transform: [Translate { x: -4.4; y: -12.6 }, Scale { xScale: root.plan.head.k; yScale: root.plan.head.k }, Translate { x: held.at[0]; y: held.at[1] }]
+                // what it holds up (dress lift) stands up from the paw; lying, it is laid down along the floor in front of the paws
+                readonly property real lift: marks.reduce((a, m) => m.lift || a, 0) // its size (dress lift)
+                readonly property real lie: lift ? 1 - Math.max(root.stand, root.sit) : 0
+                transform: [Translate { x: -4.4; y: -12.6 }, Rotation { angle: 90 * held.lie }, Translate { y: -1.6 * held.lie }, Scale { xScale: root.plan.head.k * (held.lift || 1); yScale: root.plan.head.k * (held.lift || 1) }, Translate { x: held.at[0]; y: held.at[1] }]
                 Repeater {
                     model: held.marks
                     CatMark {}

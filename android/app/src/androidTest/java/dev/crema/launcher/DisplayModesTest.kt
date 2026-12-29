@@ -1,9 +1,7 @@
 package dev.crema.launcher
 
-import android.app.LocaleManager
 import android.content.Context
 import android.content.pm.LauncherApps
-import android.os.LocaleList
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
@@ -39,7 +37,7 @@ class DisplayModesTest {
     }
     @After fun stop() {
         scenario?.close()
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { ctx.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.getEmptyLocaleList() }
+        Settled.locales("") // applied before the next test's home starts
         runCatching { dev.setOrientationNatural(); dev.unfreezeRotation() }
         prefs.edit().putString("pages", pagesBefore).putBoolean("rotate", false).remove("addNew").commit(); appPagesState.value = null
     }
@@ -53,7 +51,7 @@ class DisplayModesTest {
     private fun todayShown() = rule.onAllNodesWithTag("today", true).fetchSemanticsNodes().isNotEmpty()
 
     @Test fun rightToLeftTurnsThePagesTheOtherWay() {
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { ctx.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags("ar") }
+        Settled.locales("ar") // applied before home starts: a change under it relaunches it, lost to the scenario
         launch()
         node("pager").performTouchInput { swipeRight(startX = left + width * 0.2f, endX = right * 0.85f) } // the next page lies to the left
         rule.waitUntil(3000) { pageShown() }

@@ -105,17 +105,19 @@ private var darkGround = false
 // on a dark ground a look's rimDark over its rim, if it has one (CafeCat.qml rimC); a night mark only on a dark ground (CatMark.qml)
 internal fun rimOf(lk: JSONObject, dark: Boolean): String = lk.optString("rimDark").takeIf { dark && it.isNotEmpty() } ?: lk.optString("rim")
 internal fun markShows(m: JSONObject, dark: Boolean) = dark || m.optInt("night", 0) == 0
-private fun DrawScope.mark(m: JSONObject, d: String, alpha: Float, dk: Float = 1f) {
+private val wornEdge = Color(0xFFB08C64) // CafeCat.qml's edge round a dark hat on a dark ground
+// worn: on a dark ground a dark fill (CatMoves.js edgedWorn) is lifted a little toward the warm edge (CatMark.qml worn)
+private fun DrawScope.mark(m: JSONObject, d: String, alpha: Float, dk: Float = 1f, worn: Boolean = false) {
     if (d.isEmpty() || d == "M0 0") return
     if (!markShows(m, darkGround)) return
     val p = path(d)
     val a = alpha * m.optDouble("o", 1.0).toFloat()
-    color(m.optString("f"))?.let { drawPath(p, if (dk != 1f) darker(it, dk) else it, alpha = a, style = Fill) }
+    color(m.optString("f"))?.let { drawPath(p, if (worn && lightness(it) < 0.22f) tint(it, wornEdge.copy(alpha = 0x38 / 255f)) else if (dk != 1f) darker(it, dk) else it, alpha = a, style = Fill) }
     val w = m.optDouble("w", 0.0).toFloat()
     if (w > 0) color(m.optString("s"))?.let { drawPath(p, if (dk != 1f) darker(it, dk) else it, alpha = a, style = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
 }
-private fun DrawScope.marks(a: JSONArray?, alpha: Float, at: (String) -> String = { it }) {
-    if (a != null) for (i in 0 until a.length()) a.getJSONObject(i).let { if (!it.optBoolean("paw")) mark(it, at(it.optString("d")), alpha) } // paw: held at the paw (drawCat)
+private fun DrawScope.marks(a: JSONArray?, alpha: Float, worn: Boolean = false, at: (String) -> String = { it }) {
+    if (a != null) for (i in 0 until a.length()) a.getJSONObject(i).let { if (!it.optBoolean("paw")) mark(it, at(it.optString("d")), alpha, worn = worn) } // paw: held at the paw (drawCat)
 }
 
 // inPlace: only the moves that stay where it lies (the screensaver has no dock to walk along)
@@ -596,7 +598,8 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                     }
                     fill(CatGeometry.bandD(c, 0.1, 0.95, 0.7, 1.0), fr.shade, if (plan.shape != "") ga * 0.45f * (1 - sit).toFloat() else ga) // the belly turns under (soft on a build with its own trunk, and no fold of it sitting up)
                     if (r["side"] > 0.01f) fill(CatGeometry.bandD(c, 0.12, 0.9, 0.5, 1.0), fr.inner, ga * 0.8f * r["side"]) // flopped, the pale belly to you
-                    fill(CatGeometry.bandD(c, 0.14, 0.92, 0.0, 0.17), fr.light, if (plan.shape != "") ga * 0.45f * (1 - sit).toFloat() else ga) // and the light along the back (soft on a build with its own trunk, and not sitting up)
+                    fill(CatGeometry.bandD(c, 0.14, 0.92, 0.0, 0.17), fr.light, if (plan.shape != "") ga * 0.45f * (1 - sit).toFloat() else ga)
+                    if (plan.hem != 0.0) CatGeometry.hemD(c, plan.hem).let { (d, e) -> fill(d, fr.fur, ga); stroke(e, fr.edge ?: fr.shade, 0.35f, ga) } // a ghost's hem, its wavy lower line edged // and the light along the back (soft on a build with its own trunk, and not sitting up)
                     val body = fr.marks.optJSONArray("body")
                     bodyMarks(fr, body, under = true)
                     drawLeg(fr, 3)
@@ -627,8 +630,12 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 val held = (0 until (top?.length() ?: 0)).map { top!!.getJSONObject(it) }.filter { it.optBoolean("paw") }
                 if (held.isNotEmpty()) {
                     val p = CatGeometry.mixP(legs[2].p[3], CatGeometry.raisedJ(c, r["paw"].toDouble(), r["pawX"].toDouble(), r["pawY"].toDouble(), r["reach"].toDouble(), r["pawUp"].toDouble()).p[3], r["pawO"].toDouble())
-                    val k = plan.headK.toFloat()
-                    translate(p[0].toFloat(), p[1].toFloat()) { scale(k, k, pivot = Offset.Zero) { translate(-4.4f, -12.6f) { for (m in held) mark(m, m.optString("d"), ga) } } }
+                    // what it holds up (dress lift: its size) stands up from the paw; lying, it is laid down along the floor in front of the paws
+                    val lift = held.lastOrNull { it.optDouble("lift", 0.0) != 0.0 }?.optDouble("lift", 0.0) ?: 0.0
+                    val lie = if (lift != 0.0) (1 - max(stand, sit)).toFloat() else 0f
+                    val k = (plan.headK * (if (lift != 0.0) lift else 1.0)).toFloat()
+                    translate(p[0].toFloat(), p[1].toFloat()) { scale(k, k, pivot = Offset.Zero) { translate(0f, -1.6f * lie) { rotate(90f * lie, pivot = Offset.Zero) {
+                        translate(-4.4f, -12.6f) { for (m in held) mark(m, m.optString("d"), ga) } } } } }
                 }
              }
             }
@@ -806,7 +813,12 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double, turn: Double) {
                 stroke(fc(e.line), eyeLine, 0.75f, a)
                 fill(fc(e.pupil), if (darkEyed) eye else fr.dark, a)
                 fill(fc(e.shine), Color.White, a)
-                marks(fr.marks.optJSONArray("top"), a) { y(CatGeometry.pouchD(CatGeometry.eyesOn(it, plan), plan.pouch)) } // hats, glasses (on a plan's eyes), collars (round full cheek pouches)
+                val top = fr.marks.optJSONArray("top")
+                if (darkGround && top != null) for (i in 0 until top.length()) top.getJSONObject(i).let { m -> // on a dark ground a dark worn thing's thin warm edge under them all (CatMoves.js edgedWorn)
+                    val f = color(m.optString("f"))
+                    if (!m.optBoolean("paw") && f != null && lightness(f) < 0.22f) stroke(y(CatGeometry.pouchD(CatGeometry.eyesOn(m.optString("d"), plan), plan.pouch)), wornEdge, 0.5f, a * m.optDouble("o", 1.0).toFloat())
+                }
+                marks(top, a, worn = darkGround) { y(CatGeometry.pouchD(CatGeometry.eyesOn(it, plan), plan.pouch)) } // hats, glasses (on a plan's eyes), collars (round full cheek pouches)
             }
         }
     }

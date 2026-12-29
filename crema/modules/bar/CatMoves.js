@@ -1181,7 +1181,7 @@ const skulls = {
     // a badger's (a honey badger's), in profile: a long low wedge, the crown flat from the nape, the brow sloping straight
     // down to a long snout (snoutD draws it out), a shallow jaw; its one small ear on the back of the crown (Skins.js ears mustelid)
     mustelid: { d: "M12 5.2C11.6 4.2 10.6 3.7 9.2 3.6C7.6 3.5 6.2 3.8 5.2 4.4C4.2 5 3.2 6 2.4 7.1C1.8 7.9 1.5 8.5 1.6 9C1.7 9.6 2.3 9.9 3 10.1C4.4 10.6 6 11 7.6 11.1C9 11.2 10.3 10.9 11.1 10.2C11.9 9.4 12.3 8.2 12.3 7C12.3 6.3 12.2 5.7 12 5.2Z",
-        rim: "M7.6 11.1C6 11 4.4 10.6 3 10.1C2.3 9.9 1.7 9.6 1.6 9C1.5 8.5 1.8 7.9 2.4 7.1C3.2 6 4.2 5 5.2 4.4C6.2 3.8 7.6 3.5 9.2 3.6", neck: [[11.6, 4.4], [10.2, 10.6]], hat: [0.6, 1.5] },
+        rim: "M7.6 11.1C6 11 4.4 10.6 3 10.1C2.3 9.9 1.7 9.6 1.6 9C1.5 8.5 1.8 7.9 2.4 7.1C3.2 6 4.2 5 5.2 4.4C6.2 3.8 7.6 3.5 9.2 3.6", neck: [[11.6, 4.4], [10.2, 10.6]], hat: [1, 0.2] },
     // a koi's: no head piece of its own, the body runs on round its blunt snout (its neck: the top and the foot of
     // the snout, which the trunk's outline closes round), its face drawn on the front of the body
     koi: { d: "M0 0", rim: "M0 0", neck: [[3, 5.8], [2.6, 10.4]], bare: true },
@@ -1304,6 +1304,20 @@ function seamD(c) {
 function trunkD(c, nape, throat) {
     const S = c.P && shapes[c.P.body.shape], m = mixP(nape, c.t[1], 0.55);
     return through([nape, S && S.crest ? [m[0], m[1] - S.crest] : m].concat(c.t.slice(1), [[Math.max(c.t[5][0], c.b[5][0]) + 0.1, (c.t[5][1] + c.b[5][1]) / 2]], c.b.slice(1).reverse(), [throat]), true);
+}
+// a ghost's hem (a plan's body.hem, k): its coat hanging on under the belly in a row of rounded points, as a sheet's,
+// never below the floor (lying, it gathers up under it); d: the hem from just inside the belly; edge: its wavy lower line
+function hemD(c, k) {
+    const n = 10, top = [], f = c.floor - 0.15, low = (p, h) => [p[0], Math.min(p[1] + h * k, f)];
+    for (let i = 0; i <= n; i++)
+        top.push(along(c.b, 0.08 + 0.86 * i / n));
+    let edge = `M${n2(top[0][0])} ${n2(top[0][1])}`;
+    for (let i = 0; i < n; i++) {
+        const a = top[i], b = top[i + 1], m = low([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], 2.4), e = low(b, i === n - 1 ? 0 : 0.7);
+        edge += `Q${n2(m[0])} ${n2(m[1])} ${n2(e[0])} ${n2(e[1])}`;
+    }
+    const back = top.slice().reverse().map(p => `L${n2(p[0])} ${n2(p[1] - 0.6)}`).join("");
+    return { d: edge + back + "Z", edge };
 }
 // a band of the trunk between two depths (0 the back, 1 the belly) from u0 to u1, thin at both ends
 function bandD(c, u0, u1, v0, v1) {
@@ -1836,6 +1850,15 @@ function markD(d, c, w, uv) { // w: the width it is stroked, 0 for none; uv: see
     return out;
 }
 
+// a worn thing (a hat, glasses, a collar) dark enough to sink into a dark ground: a fill whose lightness (HSL) is under
+// 0.22 gets a thin warm edge there (CafeCat, the phone's CatView), one rule for every hat, none on a light ground
+function edgedWorn(m) {
+    const f = /^#([0-9a-f]{6}|[0-9a-f]{8})$/i.exec(m.f || ""); // #rrggbb or Qt's #aarrggbb
+    if (!f)
+        return false;
+    const v = [0, 2, 4].map(i => parseInt(f[1].slice(-6).substr(i, 2), 16) / 255);
+    return (Math.max(...v) + Math.min(...v)) / 2 < 0.22;
+}
 // ---- the head: 13 x 13 of its own pixels, where the skins' faces, hats and collars are drawn, worn at headK ----
 const headK = 0.8;
 // the live cat asleep (`asleep`) for a look: the head lies only as low as what hangs from it (a scarf's ends, a bell) still clears the floor

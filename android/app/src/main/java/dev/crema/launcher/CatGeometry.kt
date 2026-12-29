@@ -110,7 +110,9 @@ object CatGeometry {
                     // a robot's tail of metal links: pinched at each joint, thin joint lines, a cap on its end (CatMoves.js tail.links)
                     val links: Double = 0.0,
                     // sitting, it sits up straight on its haunches (a badger's; CatMoves.js body.upright, uprightShape); sitting, the head that much lower (head.low)
-                    val upright: Double = 0.0, val low: Double = 0.0) {
+                    val upright: Double = 0.0, val low: Double = 0.0,
+                    // a ghost's hem: its coat hanging on under the belly in a row of rounded points (CatMoves.js body.hem, hemD)
+                    val hem: Double = 0.0) {
         companion object {
             val CAT = Plan()
             private val read = HashMap<String, Plan>()
@@ -128,7 +130,7 @@ object CatGeometry {
                         t.optDouble("tuft", 0.0), t.optDouble("taper", 0.0), t.optDouble("fin", 0.0), t.optDouble("sweep", 0.0),
                         b.optDouble("rear", 0.0), t.optDouble("flipper", 0.0),
                         h.optDouble("eyeX", 0.0), h.optDouble("eyeY", 0.0), b.optString("shape", ""), h.optDouble("pouch", 0.0), h.optDouble("whiskerLen", 1.0),
-                        h.optString("skull", ""), h.optDouble("eyeGap", 0.0), l.optString("fore", ""), t.optDouble("brush", 0.0), h.optInt("eyes", 2), t.optDouble("lieRoot", 0.0), t.optDouble("point", 0.0), l.optDouble("fold", 0.0), t.optDouble("links", 0.0), b.optDouble("upright", 0.0), h.optDouble("low", 0.0))
+                        h.optString("skull", ""), h.optDouble("eyeGap", 0.0), l.optString("fore", ""), t.optDouble("brush", 0.0), h.optInt("eyes", 2), t.optDouble("lieRoot", 0.0), t.optDouble("point", 0.0), l.optDouble("fold", 0.0), t.optDouble("links", 0.0), b.optDouble("upright", 0.0), h.optDouble("low", 0.0), b.optDouble("hem", 0.0))
                 } }
             }
         }
@@ -371,6 +373,21 @@ object CatGeometry {
         through(listOf(nape, if (crest != 0.0) pt(m[0], m[1] - crest) else m) + c.t.subList(1, 6) + listOf(pt(max(c.t[5][0], c.b[5][0]) + 0.1, (c.t[5][1] + c.b[5][1]) / 2)) +
             c.b.subList(1, 6).reversed() + listOf(throat), true) }
 
+    // a ghost's hem (a plan's body.hem, k): its coat hanging on under the belly in a row of rounded points, as a sheet's,
+    // never below the floor (lying, it gathers up under it); first: the hem from just inside the belly; second: its wavy lower line
+    fun hemD(c: Trunk, k: Double): Pair<String, String> {
+        val n = 10; val fl = c.floor - 0.15
+        fun low(p: DoubleArray, h: Double) = pt(p[0], min(p[1] + h * k, fl))
+        val top = (0..n).map { along(c.b, 0.08 + 0.86 * it / n) }
+        val edge = StringBuilder("M${f(top[0][0])} ${f(top[0][1])}")
+        for (i in 0 until n) {
+            val a = top[i]; val b = top[i + 1]
+            val m = low(pt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), 2.4); val e = low(b, if (i == n - 1) 0.0 else 0.7)
+            edge.append("Q${f(m[0])} ${f(m[1])} ${f(e[0])} ${f(e[1])}")
+        }
+        val back = top.reversed().joinToString("") { "L${f(it[0])} ${f(it[1] - 0.6)}" }
+        return Pair(edge.toString() + back + "Z", edge.toString())
+    }
     // a band of the trunk between two depths (0 the back, 1 the belly) from u0 to u1, thin at both ends
     fun bandD(c: Trunk, u0: Double, u1: Double, v0: Double, v1: Double): String = per(c, listOf("band", u0, u1, v0, v1)) { bandOf(c, u0, u1, v0, v1) }
     private fun bandOf(c: Trunk, u0: Double, u1: Double, v0: Double, v1: Double): String {
@@ -1031,7 +1048,7 @@ object CatGeometry {
         "bird" to Skull("M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9C11.8 5 12.2 6.6 12 8.2C11.8 9.8 10.8 11.4 9.2 12C7.8 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z", "M9.2 12C7.8 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9C11.3 4.4 11.6 4.9 11.8 5.5", listOf(pt(11.2, 5.2), pt(8.2, 12.3)), bare = true),
         // a badger's (a honey badger's), in profile: a long low wedge, the crown flat from the nape, the brow sloping down to a long snout
         "mustelid" to Skull("M12 5.2C11.6 4.2 10.6 3.7 9.2 3.6C7.6 3.5 6.2 3.8 5.2 4.4C4.2 5 3.2 6 2.4 7.1C1.8 7.9 1.5 8.5 1.6 9C1.7 9.6 2.3 9.9 3 10.1C4.4 10.6 6 11 7.6 11.1C9 11.2 10.3 10.9 11.1 10.2C11.9 9.4 12.3 8.2 12.3 7C12.3 6.3 12.2 5.7 12 5.2Z",
-            "M7.6 11.1C6 11 4.4 10.6 3 10.1C2.3 9.9 1.7 9.6 1.6 9C1.5 8.5 1.8 7.9 2.4 7.1C3.2 6 4.2 5 5.2 4.4C6.2 3.8 7.6 3.5 9.2 3.6", listOf(pt(11.6, 4.4), pt(10.2, 10.6)), pt(0.6, 1.5)),
+            "M7.6 11.1C6 11 4.4 10.6 3 10.1C2.3 9.9 1.7 9.6 1.6 9C1.5 8.5 1.8 7.9 2.4 7.1C3.2 6 4.2 5 5.2 4.4C6.2 3.8 7.6 3.5 9.2 3.6", listOf(pt(11.6, 4.4), pt(10.2, 10.6)), pt(1.0, 0.2)),
         // a koi's: no head piece of its own, the body runs on round its blunt snout (its neck: the top and the foot of the snout), its face on the front of the body
         "koi" to Skull("M0 0", "M0 0", listOf(pt(3.0, 5.8), pt(2.6, 10.4)), bare = true),
         // a wyrm's, in profile: a dragon's flat skull, its brow low over the eye, two long thin horns swept straight back, a deep snout over

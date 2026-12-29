@@ -349,11 +349,18 @@ function own(c, owned, device, now, day) { // the copies that came or went, as c
 }
 function keeps(c) { return [S.byId[c.w.equipped] ? c.w.equipped : "house"].concat(c.w.wish || []); }
 function wishes(c) { return (c.w.wish || []).filter(function (x) { return S.byId[x] && !c.owned[x]; }); }
+// what a sale takes, tier by tier in its order (the commonest first), as [copies, beans each]: the phone prices a typed amount from these
+function saleSteps(before, after) {
+    var by = {};
+    Object.keys(after).forEach(function (k) { var d = (before[k] || 0) - after[k]; if (d > 0) by[S.byId[k].tier] = (by[S.byId[k].tier] || 0) + d; });
+    return S.tiers.concat([S.tierOf.unique]).filter(function (t) { return by[t.id]; }).map(function (t) { return [by[t.id], t.beans]; });
+}
 function tradeView(doc, device, day) {
     var c = tinClub(doc, device, day);
     if (!c) return "null";
     var sale = S.sellAll(c.owned, c.shinies, keeps(c)), all = S.roastAll(c.owned, c.shinies), shy = S.sellShinies(c.owned, c.shinies, keeps(c));
-    return JSON.stringify({ turn: c.turn, need: S.TRADE, trades: S.tradeCount(c.owned, c.shinies), sale: { n: sale.n, beans: sale.beans }, shinySale: { n: shy.n, beans: shy.beans }, roast: { n: all.n, beans: all.beans, of: S.ROAST },
+    return JSON.stringify({ turn: c.turn, need: S.TRADE, trades: S.tradeCount(c.owned, c.shinies), sale: { n: sale.n, beans: sale.beans, steps: saleSteps(c.owned, sale.owned) },
+        shinySale: { n: shy.n, beans: shy.beans, steps: saleSteps(c.owned, shy.owned).map(function (x) { return [x[0], x[1] * S.SHINY_SOLD]; }) }, roast: { n: all.n, beans: all.beans, of: S.ROAST },
         wish: wishes(c), wishes: S.WISH,
         tiers: S.tiers.slice(0, -2).map(function (t) {
             var up = S.tiers[t.rank + 1], pool = S.pools.main[up.id].skins;
@@ -386,8 +393,10 @@ function tinTrade(doc, kind, n, turn, device, now, day, hour) {
     var t = S.tally(null, draws);
     return shown(c, kind, draws, t, payOut(c, t.xp, t.beans, { trades: draws.length }, device, now, day, hour), 0);
 }
-function sold(c, r, n, device, now, day, hour) { // n: the copies the button named; a sync in between may have changed them
-    if (!r || !r.beans || r.n !== n) return "null";
+// n: the copies the button named, all or the amount typed (the commonest tier first); beans: what its question said they pay,
+// if it asked. A sync in between may have changed them: then nothing is sold, never another price than the one told
+function sold(c, r, n, device, now, day, hour, beans) {
+    if (!r || !r.beans || r.n !== n || beans >= 0 && r.beans !== beans) return "null";
     own(c, r.owned, device, now, day);
     if (r.shinies) { // the shinies sold, as counts beside the copies
         var by = {};
@@ -397,15 +406,16 @@ function sold(c, r, n, device, now, day, hour) { // n: the copies the button nam
     payOut(c, 0, r.beans, {}, device, now, day, hour);
     return JSON.stringify({ doc: JSON.stringify(c.d), n: r.n, beans: r.beans });
 }
-function tinSell(doc, kind, n, turn, device, now, day, hour) {
+// sky: unused here (TinCounter.order passes every order the same); beans: as sold's
+function tinSell(doc, kind, n, turn, device, now, day, hour, sky, beans) {
     var c = tinClub(doc, device, day);
-    return !c || c.turn !== turn ? "null" : sold(c, S.sellAll(c.owned, c.shinies, keeps(c)), n, device, now, day, hour);
+    return !c || c.turn !== turn ? "null" : sold(c, S.sellAll(c.owned, c.shinies, keeps(c), n), n, device, now, day, hour, beans);
 }
 // "Sell duplicate shinies" (S.sellShinies): kind, a skin's id or "all"
-function tinSellShiny(doc, kind, n, turn, device, now, day, hour) {
+function tinSellShiny(doc, kind, n, turn, device, now, day, hour, sky, beans) {
     var c = tinClub(doc, device, day);
     if (!c || c.turn !== turn || (kind !== "all" && !S.byId[kind])) return "null";
-    return sold(c, S.sellShinies(c.owned, c.shinies, keeps(c), kind === "all" ? undefined : kind), n, device, now, day, hour);
+    return sold(c, S.sellShinies(c.owned, c.shinies, keeps(c), kind === "all" ? undefined : kind, n), n, device, now, day, hour, beans);
 }
 // kind: a skin's id, or "all"
 function tinRoast(doc, kind, n, turn, device, now, day, hour) {

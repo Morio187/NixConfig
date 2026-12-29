@@ -48,6 +48,18 @@ const darker = (c, t) => mix(c, "#24160c", t);
 const lighter = (c, t) => mix(c, "#fff6ec", t);
 // darker in its own hue: a blue, green or pink coat's shadow stays blue, green or pink instead of going brown
 const deep = (c, t) => mix(c, hex(rgb(c).map(v => v * 0.3)), t);
+// its hue in degrees and its saturation (HSL), for gear that only comes in some colours
+function hueSat(c) {
+    const v = rgb(c).map(x => x / 255), mx = Math.max(...v), mn = Math.min(...v), d = mx - mn, l = (mx + mn) / 2;
+    if (!d)
+        return [0, 0];
+    const h = mx === v[0] ? ((v[1] - v[2]) / d + 6) % 6 : mx === v[1] ? (v[2] - v[0]) / d + 2 : (v[0] - v[1]) / d + 4;
+    return [h * 60, d / (1 - Math.abs(2 * l - 1))];
+}
+// a laurel is leaves, green, or gilt: a green or a gold colour kept, any other gold; a chain is metal: a gold one kept,
+// a grey or a cool one silver, any other gold
+const leafC = c => { const [h, s] = hueSat(c); return s > 0.15 && h >= 30 && h <= 170 ? c : "#d8a030"; };
+const metalC = c => { const [h, s] = hueSat(c); return s > 0.15 && h >= 30 && h <= 65 ? c : s <= 0.15 || h > 170 && h < 300 ? "#c8ccd4" : "#d8a830"; };
 function lum(c) {
     const [r, g, b] = rgb(c);
     return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
@@ -452,8 +464,9 @@ const plans = {
         tail: { fluff: 0.5 } },
     // a corgi: very short legs under a long, low body, big upright ears
     corgi: { size: 0.95, body: { depth: 1.04 }, legs: { len: 0.56, thick: 1.05, paw: 0.95 }, head: { muzzle: 0.62, slant: 0.3, nose: "dog", whiskers: 0.3, eye: "round" }, ear: { scale: 1.32 } },
-    // a ghost: no whiskers, big dark round eyes, slim legs that thin away (the skin fades them out), a tail drawn to a wisp
-    ghost: { legs: { len: 0.92, thick: 0.8, paw: 0.7 }, head: { whiskers: 0, eye: "round", eyeK: 1.2 }, tail: { len: 1.25, carry: "low", taper: 1 } },
+    // a ghost: still a cat (ears, whiskers, a cat's face with round dark eyes), no legs to be seen (the skin hides them), its
+    // coat hanging on under the belly in a wavy hem (CatMoves.js hemD), a short tail drawn to a wisp
+    ghost: { body: { hem: 1 }, legs: { len: 0.92, thick: 0.8, paw: 0.7 }, head: { whiskers: 0.6, eye: "round", eyeK: 1.05 }, tail: { len: 0.42, carry: "low", taper: 1 } },
     // a bear: heavy, a hump over the shoulders, short thick legs walking on the whole sole, small eyes and round ears on a
     // broad head, a bear's snout and nose; it ambles
     bear: { size: 1.14, body: { depth: 1.12, hump: 1.4 }, legs: { len: 0.84, thick: 1.4, paw: 1.25, foot: "plant" }, head: { k: 0.88, muzzle: 0.55, nose: "bear", whiskers: 0, eyeK: 0.7, eye: "round" },
@@ -669,7 +682,7 @@ const KIRIN_SCALES = scaleRow(1.4, 3.2, 17.6) + scaleRow(3, 4, 16.8) + scaleRow(
 const beastHorns = c => { const h = lum(c) > 0.55 ? mix(c, "#6a5038", 0.5) : lighter(c, 0.4), g = gear.horns(h); return { top: [Object.assign({}, g.top[0], { s: darker(h, 0.45), w: 0.3 })].concat(g.top.slice(1)) }; };
 // spooky: a leg that fades to nothing (CatLeg's gradient to a clear colour), a dark round mouth; a skeleton's bones; a mummy's wraps
 const CLEAR = "#00000000", BONE = "#ece6da";
-const ghostly = { stripes: false, plan: "ghost", legs: [CLEAR, CLEAR], paw: CLEAR, dark: "#9aa0b8", head: [{ f: "#2a2a44", d: ell(5, 11, 0.6, 0.75) }] };
+const ghostly = { stripes: false, plan: "ghost", legs: [CLEAR, CLEAR], paw: CLEAR, dark: "#9aa0b8" }; // a friendly cat's mouth: a banshee's wail and a wisp's O are their own
 const bones = { stripes: false, nose: "#141216", eye: "#141216", iris: "#141216", paw: "#cfc8ba", tail: { ring: BONE, w: 2.2 },
     body: [{ f: BONE, uv: true, d: [1, 2.6, 4.2, 5.8, 7.4, 9, 10.6, 12.2, 13.8].map(u => ell(u, 0.9, 0.55, 0.5)).join("") },
         { s: BONE, w: 0.8, uv: true, d: [2.4, 4.2, 6, 7.8, 9.6].map(u => `M${u} 1.4Q${r2(u + 1.6)} 4.4 ${r2(u + 0.6)} 7.4`).join("") },
@@ -790,9 +803,12 @@ Object.assign(gear, {
         top: [{ s: darker(c, 0.3), w: 0.45, d: "M2.6 10.6Q6.5 12.7 10.4 10.6" }] }),
     headband: c => ({ top: [{ f: c, d: "M1.6 4.2Q6.5 2.6 11.4 4.2V5.2Q6.5 3.6 1.6 5.2Z" }] }),
     // the streak tin's: metal c, stone g
-    circlet: (c, g) => ({ top: [{ s: c, w: 0.5, d: "M1.8 4.4Q6.5 2.8 11.2 4.4" }, { f: g, s: c, w: 0.2, d: ell(6.5, 3.4, 0.6, 0.6) }] }),
-    gemcollar: (c, g) => ({ top: [{ s: c, w: 0.7, d: COLLAR }, { f: g, s: c, w: 0.2, d: "M6.4 11.4L7.2 12.4L6.4 13.4L5.6 12.4Z" }] }),
-    laurel: c => ({ top: [{ s: c, w: 0.35, d: "M1.6 5Q3 2.4 6 2.2M11.4 5Q10 2.4 7 2.2" }, { f: c, d: ell(2.2, 3.8, 0.7, 0.4) + ell(3.4, 2.8, 0.7, 0.4) + ell(4.8, 2.3, 0.7, 0.4) + ell(10.8, 3.8, 0.7, 0.4) + ell(9.6, 2.8, 0.7, 0.4) + ell(8.2, 2.3, 0.7, 0.4) }] }),
+    // a band with a dark edge so it shows on a white or silver coat, the gem lit
+    circlet: (c, g) => ({ top: [{ s: darker(c, 0.6), w: 1, d: "M1.8 4.4Q6.5 2.8 11.2 4.4" }, { s: c, w: 0.6, d: "M1.8 4.4Q6.5 2.8 11.2 4.4" }, { f: g && lighter(g, 0.2), s: darker(c, 0.6), w: 0.3, d: ell(6.5, 3.4, 0.85, 0.85) }, { f: W, o: 0.8, d: ell(6.2, 3.1, 0.25, 0.25) }] }),
+    gemcollar: (c, g) => ({ top: [{ s: darker(c, 0.55), w: 1.1, d: COLLAR }, { s: c, w: 0.75, d: COLLAR }, { f: g && lighter(g, 0.15), s: darker(c, 0.55), w: 0.3, d: "M6.4 11.2L7.5 12.6L6.4 14L5.3 12.6Z" }, { f: W, o: 0.7, d: ell(6.1, 12.2, 0.22, 0.22) }] }),
+    // two sprays of a few large leaves, a stem each from behind the ears to the brow, open over the brow; a dark edge to every leaf so gold reads on a tan coat
+    laurel: c => (c = leafC(c), { top: [{ s: darker(c, 0.6), w: 0.45, d: "M1.8 5.2Q2.8 2.8 5.4 2.3M11.2 5.2Q10.2 2.8 7.6 2.3" },
+        { f: c, s: darker(c, 0.55), w: 0.18, d: [[2.06, 4.65, 1.53, 2.83], [10.94, 4.65, 11.47, 2.83], [2.92, 3.52, 2.96, 1.62], [10.08, 3.52, 10.04, 1.62], [4.16, 2.69, 4.79, 1], [8.84, 2.69, 8.21, 1], [2.54, 3.93, 4.14, 3.76], [10.46, 3.93, 8.86, 3.76], [3.82, 2.86, 5.36, 3.3], [9.18, 2.86, 7.64, 3.3], [5.1, 2.35, 6, 2.1], [7.9, 2.35, 7, 2.1]].map(q => leaf(q[0], q[1], q[2], q[3], 0.6)).join("") }] }),
     medal: (c, g) => ({ top: [{ s: g, w: 0.8, d: "M4.6 10.6L6.4 12.6L8.2 10.6" }, { f: c, s: darker(c, 0.3), w: 0.25, d: ell(6.4, 13.2, 1.1, 1.1) }] }),
     earring: (c, g) => ({ top: [{ s: c, w: 0.3, d: ell(10.8, 5.6, 0.5, 0.5) }, { f: g, d: ell(10.9, 6.6, 0.45, 0.6) }] }),
     // a tiara: a silver band rising to five points, the middle one tallest, a stone in each, the big one in g; worn
@@ -801,7 +817,7 @@ Object.assign(gear, {
         return { top: [{ f: m, d: "M2.3 4.3L2.9 2.6L4.2 3.3L5 1.6L6.5 -0.2L8 1.6L8.8 3.3L10.1 2.6L10.7 4.3Q6.5 3.5 2.3 4.3Z" }, { f: darker(m, 0.3), d: "M6.5 -0.2L8 1.6L8.8 3.3L10.1 2.6L10.7 4.3Q8.6 3.9 6.5 3.9Z" },
             { s: darker(m, 0.4), w: 0.2, d: "M2.3 4.3Q6.5 3.5 10.7 4.3" }, { f: s, d: ell(6.5, 2.1, 0.75, 0.9) + ell(4.4, 3.3, 0.35, 0.4) + ell(8.6, 3.3, 0.35, 0.4) }, { f: "#e0ffffff", d: ell(6.3, 1.8, 0.25, 0.3) }] }; },
     halo: c => ({ top: [{ s: c, w: 0.7, d: ell(6.5, -1, 3.2, 0.9) }], fx: { glow: lighter(c, 0.4) } }),
-    chain: c => ({ top: [{ s: c, w: 0.5, d: "M2.4 10.8Q6.4 13.4 10.4 10.8" }, { s: c, w: 0.3, d: "M3.4 11.6L3.8 12.2M5 12.2L5.4 12.7M7.4 12.7L7.8 12.2M9 12.2L9.4 11.6" }] }),
+    chain: c => (c = metalC(c), { top: [{ s: darker(c, 0.5), w: 0.6, d: ell(3, 11.32, 0.62, 0.4) + ell(4.1, 11.64, 0.62, 0.4) + ell(5.2, 11.83, 0.62, 0.4) + ell(6.4, 11.9, 0.62, 0.4) + ell(7.6, 11.83, 0.62, 0.4) + ell(8.7, 11.64, 0.62, 0.4) + ell(9.8, 11.32, 0.62, 0.4) }, { s: c, w: 0.32, d: ell(3, 11.32, 0.62, 0.4) + ell(4.1, 11.64, 0.62, 0.4) + ell(5.2, 11.83, 0.62, 0.4) + ell(6.4, 11.9, 0.62, 0.4) + ell(7.6, 11.83, 0.62, 0.4) + ell(8.7, 11.64, 0.62, 0.4) + ell(9.8, 11.32, 0.62, 0.4) }] }),
     // the holidays'
     // horns: two curved, ridged points; bat wings: the dragon's membrane wings, finger bones and all
     horns: c => ({ top: [{ f: c, d: "M2.6 4.2Q0.2 1.6 1.4 -3Q2.4 0.4 5.2 2.6ZM10.4 4.2Q12.8 1.6 11.6 -3Q10.6 0.4 7.8 2.6Z" }, { s: darker(c, 0.3), w: 0.3, d: "M1.6 1.4L2.8 0.8M1.4 -0.4L2.4 -0.8M11.4 1.4L10.2 0.8M11.6 -0.4L10.6 -0.8" }] }),
@@ -840,9 +856,9 @@ Object.assign(gear, {
     // cupid: the wings and a small gold bow at the paw, a heart-tipped arrow on its string
     cupid: c => merge(gear.cupidwings(c), { top: [{ s: "#d8a830", w: 0.55, d: "M4.4 12.8Q0.4 11.2 1.4 6.6" }, { s: "#8a6a3a", w: 0.15, d: "M1.4 6.6L4.4 12.8" },
         { s: "#8a6a3a", w: 0.25, d: "M3.6 9.4L-1.4 9.8" }, { f: "#d64560", d: "M-1.4 9.8L-0.6 9.1Q-0.2 8.7 0.1 9.2Q0.5 9.7 0 10.1Z" }] }),
-    rose: c => ({ top: [{ f: "#4a7a3a", d: "M8.6 4.4Q10 3 11.4 3.6Q10.4 4.8 8.6 4.4Z" }, { f: c, d: ell(9.6, 3.4, 1.2, 1.1) }, { s: darker(c, 0.35), w: 0.3, d: "M9 3.2Q9.6 2.6 10.2 3.4Q9.6 4 9.2 3.6" }] }),
+    rose: c => ({ top: [{ f: "#4a7a3a", s: "#24381a", w: 0.2, d: "M8.8 4.2Q7.4 5.4 6.6 4.6Q7.4 3.6 8.8 4.2Z" }, { f: c, s: darker(c, 0.55), w: 0.25, d: ell(9.6, 3.3, 1.3, 1.2) }, { s: darker(c, 0.55), w: 0.3, d: "M9.6 3.3Q10.2 3 9.9 2.6Q9.3 2.3 8.9 3Q8.7 4 9.7 4.2Q10.7 4.2 10.8 3.1Q10.7 2.3 10 2.1" }] }),
     heartglasses: c => ({ top: [{ f: c, o: 0.85, d: hp(4.3, 6.5, 0.75) + hp(8.1, 6.5, 0.75) }, { s: c, w: 0.35, d: "M5.6 6.2Q6.2 5.8 6.8 6.2" }] }),
-    ribbon: c => ({ top: [{ f: c, d: "M8.6 3L6.8 1.6V4.4ZM8.6 3L10.4 1.6V4.4Z" }, { f: darker(c, 0.3), d: ell(8.6, 3, 0.55, 0.55) }] }),
+    ribbon: c => ({ top: [{ f: c, s: darker(c, 0.5), w: 0.22, d: "M8.4 3.2L7.7 5.3L8.3 5.1L8.6 5.6L8.8 3.3ZM8.8 3.2L9.7 5.2L9.1 5.1L8.9 5.6L8.5 3.3ZM8.6 3C7.6 1.2 6 1.4 6.1 2.6C6.2 3.8 7.6 3.7 8.6 3ZM8.6 3C9.6 1.2 11.2 1.4 11.1 2.6C11 3.8 9.6 3.7 8.6 3Z" }, { f: darker(c, 0.3), s: darker(c, 0.5), w: 0.2, d: ell(8.6, 3, 0.55, 0.5) }] }),
     bigbow: c => ({ top: [{ f: c, d: "M6.4 11.8L3.4 10.2V13.4ZM6.4 11.8L9.4 10.2V13.4Z" }, { f: darker(c, 0.3), d: ell(6.4, 11.8, 0.8, 0.8) }] }),
     bunnyears: c => ({ top: [{ f: W, d: "M3.6 3.8C2.6 1 2.8 -2.2 4 -2.3C5.2 -2.4 5.6 0.6 5.2 3.4ZM7.6 3.4C7.6 0.4 8.6 -2.4 9.8 -2.2C10.8 -2 10.4 1 9.2 3.8Z" },
         { f: c, d: "M3.9 3C3.4 1 3.5 -1.4 4.1 -1.5C4.7 -1.5 4.9 0.8 4.8 2.8ZM8.1 2.8C8.2 0.8 8.7 -1.5 9.3 -1.4C9.8 -1.3 9.6 1 9 3Z" }, { s: "#2a2420", w: 0.35, d: "M2.6 4.4Q6.5 2 10.4 4.4" }] }),
@@ -866,9 +882,9 @@ Object.assign(gear, {
         { f: darker(c, 0.25), d: "M7.6 1.3C10 1.7 11 3 11 4.8H8.4Q8.6 2.8 7.6 1.3Z" }, { s: darker(c, 0.4), w: 0.2, d: "M6.5 1.4V4.4M4.2 1.9Q3.8 3 4 4.4M8.8 1.9Q9.2 3 9 4.4" },
         { f: "#1e1a1c", d: "M1.8 3.9Q6.5 3.3 11.2 3.9V5.1Q6.5 4.5 1.8 5.1Z" }, { f: "#d8a830", d: ell(6.5, 1.1, 0.6, 0.55) }, { f: "#fff0b0", d: ell(6.3, 0.9, 0.2, 0.18) }] }),
     knot: c => ({ top: [{ s: c, w: 0.6, d: COLLAR }, { f: c, d: "M6.4 11.6L7.4 12.6L6.4 13.6L5.4 12.6Z" }, { s: c, w: 0.3, d: "M6 13.6L5.7 14.3M6.8 13.6L7.1 14.3" }] }),
-    blossom: c => ({ top: [{ f: c, d: ell(9.6, 2.4, 0.6, 0.6) + ell(10.4, 3, 0.6, 0.6) + ell(10.1, 3.9, 0.6, 0.6) + ell(9.1, 3.9, 0.6, 0.6) + ell(8.8, 3, 0.6, 0.6) }, { f: "#f2c14e", d: ell(9.6, 3.2, 0.35, 0.35) }] }),
+    blossom: c => ({ top: [{ f: lighter(c, 0.15), s: darker(c, 0.4), w: 0.2, d: ell(9.6, 2.15, 0.62, 0.62) + ell(10.6, 2.88, 0.62, 0.62) + ell(10.22, 4.05, 0.62, 0.62) + ell(8.98, 4.05, 0.62, 0.62) + ell(8.6, 2.88, 0.62, 0.62) }, { f: "#f2c14e", s: "#a87a1e", w: 0.15, d: ell(9.6, 3.2, 0.45, 0.45) }] }),
     daisychain: () => ({ top: [{ s: "#6a9a4a", w: 0.4, d: COLLAR }, { f: W, d: ell(3.6, 11.4, 0.6, 0.6) + ell(6.4, 12.1, 0.6, 0.6) + ell(9.2, 11.4, 0.6, 0.6) }, { f: "#f2c14e", d: ell(3.6, 11.4, 0.25, 0.25) + ell(6.4, 12.1, 0.25, 0.25) + ell(9.2, 11.4, 0.25, 0.25) }] }),
-    leafcrown: c => ({ top: [{ s: "#5a8a3a", w: 0.5, d: "M1.8 4.6Q6.5 2 11.2 4.6" }, { f: c, d: ell(2.6, 3.8, 0.8, 0.45) + ell(4.4, 3, 0.8, 0.45) + ell(6.5, 2.6, 0.8, 0.45) + ell(8.6, 3, 0.8, 0.45) + ell(10.4, 3.8, 0.8, 0.45) }] }),
+    leafcrown: c => ({ top: [{ s: "#24381a", w: 1.1, d: "M1.8 4.6Q6.5 2 11.2 4.6" }, { s: "#6a9a44", w: 0.7, d: "M1.8 4.6Q6.5 2 11.2 4.6" }, { f: lighter(c, 0.3), s: darker(c, 0.6), w: 0.22, d: ell(2.6, 3.8, 0.9, 0.55) + ell(4.4, 3, 0.9, 0.55) + ell(6.5, 2.6, 0.9, 0.55) + ell(8.6, 3, 0.9, 0.55) + ell(10.4, 3.8, 0.9, 0.55) }] }),
     // a gold candle holder on the head: the dish, a candle in c with its wax run down, the flame lit within
     candle: c => ({ top: [{ f: c, d: "M5.7 3.4V0H7.3V3.4Z" }, { f: darker(c, 0.25), d: "M6.7 0H7.3V3.4H6.7Z" }, { f: lighter(c, 0.4), d: ell(6.5, 0, 0.8, 0.28) + "M5.7 0V1.6Q6 1.9 6.1 1.2V0Z" },
         { s: "#2a2420", w: 0.15, d: "M6.5 -0.1V-0.6" }, { f: "#f8a040", d: "M6.5 -0.4Q7.5 -1.4 6.5 -3.1Q5.5 -1.4 6.5 -0.4Z" }, { f: "#fff0a0", d: "M6.5 -0.6Q6.95 -1.2 6.5 -2.1Q6.05 -1.2 6.5 -0.6Z" },
@@ -1093,7 +1109,7 @@ const H = [
                     { s: "#b8c0d4", w: 0.3, d: "M9.6 1.6Q13 2.4 15.4 4.6Q18 6 21 5M11.2 3.6Q13.6 5.6 15.6 7.4Q17.4 8.4 19.6 8.4M11.4 5.6Q13 8 15.4 10.4" }],
                 head: [{ f: "#2a2a44", d: ell(4.9, 10.7, 0.7, 1.1) }], fx: { alpha: 0.75, float: true, glow: "#a0b0ff", spark: "dust" }, moves: ["boo", "fades through the bar"] })],
             // a will-o'-wisp: a drifting light, pale blue-green and glowing, a cold flame on its crown, its tail drawn to a wisp
-            ["Will-o'-wisp", merge(ghostly, { fur: "#bfeaee", shade: "#7cbcc6", inner: "#eafcff", dark: "#5a9aa4", eye: "#1e4a52", iris: "#1e4a52", nose: "#7cbcc6", tail: { tip: "#f2feff" }, head: [{ f: "#1e4a52", d: ell(5, 11, 0.6, 0.75) }],
+            ["Will-o'-wisp", merge(ghostly, { planOver: { size: 0.72 }, fur: "#bfeaee", shade: "#7cbcc6", inner: "#eafcff", dark: "#5a9aa4", eye: "#1e4a52", iris: "#1e4a52", nose: "#7cbcc6", tail: { tip: "#f2feff" }, head: [{ f: "#1e4a52", d: ell(5, 11, 0.6, 0.75) }],
                 top: [{ f: "#7ad0ff", d: CROWN_FLAME }, { f: "#f2feff", d: CROWN_CORE }], fx: { alpha: 0.85, float: true, glow: "#7ad0ff", spark: "foxfire" }, moves: ["foxfire", "floats off"] })]] },
     { id: "christmas", name: "Christmas", c: "#c0392b", at: y => md(y, "12-25"), from: -7, to: 1, charm: "star", spark: "snow", move: "snow flurry",
         pal: [["Holly", "#3a6a3a", "#c0392b"], ["Candy cane", "#f2efe8", "#c0392b"], ["Ginger snap", "#b0602a", "#f2efe8"], ["Tinsel", "#c8ccd4", "#d8a830"], ["Mistletoe", "#5a7a4a", "#f2efe8"], ["Eggnog", "#ecdcb0", "#a0603a"],
@@ -2027,7 +2043,7 @@ Object.assign(gear, {
     fedora: () => ({ top: [{ f: "#8a6a48", d: "M3 4.4Q2.6 1.6 3.5 0.5Q5 0.1 6.5 0.6Q8 0.1 9.5 0.5Q10.4 1.6 10 4.4Z" }, { f: "#6e5236", d: "M6.5 0.6Q8 0.1 9.5 0.5Q10.4 1.6 10 4.4H7.6Q8 2.4 6.5 0.6Z" },
         { s: "#4a3620", w: 0.25, d: "M4.4 0.9Q6.5 1.6 8.6 0.9" }, { s: "#a8885e", w: 0.3, d: "M3.9 3.4Q3.6 1.8 4.1 0.9" }, { f: "#3a2a1a", d: "M2.9 3.1Q6.5 3.6 10.1 3.1V4.2Q6.5 4.7 2.9 4.2Z" },
         { f: "#8a6a48", d: "M-0.2 4.3Q1.4 3.7 3 4Q6.5 4.6 10 4Q11.6 3.7 13.2 4.1Q12.2 5.4 6.5 5.6Q1 5.4 -0.2 4.3Z" }, { f: "#5e4630", d: "M1 5Q6.5 6 12.2 4.9Q11 5.6 6.5 5.7Q2.2 5.7 1 5Z" }] }),
-    deerstalker: () => ({ top: [{ f: "#a88a5a", d: "M1.6 4.8C1.6 1 11.4 1 11.4 4.8ZM-0.6 5L1.8 4V5.2ZM13.6 5L11.2 4V5.2Z" }, { s: "#6a5034", w: 0.2, d: "M3 2.4L4 4.6M5 1.8L6 4.6M7.2 1.8L7.6 4.6M9.4 2.4L9 4.6M2 3.4H11" }, { s: "#6a5034", w: 0.3, d: "M6.5 1.4V0.6" }] }),
+    deerstalker: () => ({ top: [{ f: "#b8995e", s: "#3e2c18", w: 0.25, d: "M2.2 4.8L1.9 7.4Q2.6 7.9 3.3 7.3L3.4 4.8ZM10.8 4.8L11.1 7.4Q10.4 7.9 9.7 7.3L9.6 4.8Z" }, { f: "#b8995e", s: "#3e2c18", w: 0.3, d: "M1.6 4.8C1.6 1 11.4 1 11.4 4.8ZM2 4.1L-1.2 5Q0.2 6 2.2 5.2ZM11 4.1L14.2 5Q12.8 6 10.8 5.2Z" }, { s: "#4e3620", w: 0.3, d: "M3.6 2.5V4.7M5.5 2V4.7M7.5 2V4.7M9.4 2.5V4.7M2.4 3.1H10.6M2 4H11M2.4 5.8V7.2M10.6 5.8V7.2" }, { s: "#e4cc94", w: 0.14, d: "M4.55 2.2V4.7M6.5 1.9V4.7M8.45 2.2V4.7M2.2 3.55H10.8" }, { s: "#3e2c18", w: 0.35, d: "M6.5 1.4V0.6" }] }),
     propeller: c => ({ top: [{ f: c, d: "M1.6 5C1.4 1.4 11.6 1.4 11.4 5Z" }, { f: "#f2c14e", d: "M6.5 1.6C9 1.6 11.4 2.6 11.4 5H6.5Z" }, { s: "#3a3a40", w: 0.4, d: "M6.5 1.6V0.2" }, { f: "#d84040", d: "M3.6 0Q6.5 -0.8 6.5 0.2Q6.5 1 3.6 0.2ZM9.4 0Q6.5 -0.8 6.5 0.2Q6.5 1 9.4 0.2Z" }] }),
     unicorn: () => ({ top: [{ f: "#f4e0f0", s: "#d8a8d8", w: 0.2, d: "M5.6 3L6.8 -3.2L7.6 3Z" }, { s: "#d8a8d8", w: 0.25, d: "M5.8 1.6L7.4 1.2M6.1 0L7.3 -0.4M6.4 -1.6L7.1 -1.9" }] }),
     jester: c => ({ top: [{ f: c, d: "M1.6 4.6Q1 1 -0.6 0.4Q2 0 4 2Q5.4 -1.6 6.5 -2.6Q7.6 -1.6 9 2Q11 0 13.6 0.4Q12 1 11.4 4.6Z" }, { f: darker(c, 0.3), d: "M6.5 -2.6Q7.6 -1.6 9 2Q11 0 13.6 0.4Q12 1 11.4 4.6H6.5Z" }, { f: "#f2c14e", d: ell(-0.6, 0.4, 0.5, 0.5) + ell(6.5, -2.6, 0.5, 0.5) + ell(13.6, 0.4, 0.5, 0.5) }] }),
@@ -2073,14 +2089,14 @@ Object.assign(gear, {
         return { top: [{ f: "#3a7a3a", d: leaf }, { f: darker(c, 0.25), d: at.slice(5).map(p => fl(...p)).join("") }, { f: c, d: at.slice(0, 5).filter((p, i) => i % 2 === 0).map(p => fl(...p)).join("") },
             { f: lighter(c, 0.45), d: at.slice(0, 5).filter((p, i) => i % 2).map(p => fl(...p)).join("") }, { f: "#f2c14e", d: at.map(([x, y]) => ell(x, y, 0.22, 0.22)).join("") }] };
     },
-    pearls: () => ({ top: [{ f: "#f6f2ea", s: "#c8c0b0", w: 0.15, d: [[2.6, 11], [3.6, 11.5], [4.7, 11.8], [5.8, 12], [7, 12], [8.1, 11.8], [9.2, 11.5], [10.2, 11]].map(([x, y]) => ell(x, y, 0.45, 0.45)).join("") }] }),
-    dogtag: () => ({ top: [{ s: "#b8b8c0", w: 0.25, d: COLLAR }, { f: "#c8ccd4", s: "#8a8e96", w: 0.2, d: "M5.6 12V14Q6.4 14.6 7.2 14V12Z" }, { s: "#8a8e96", w: 0.15, d: "M6 12.8H6.8M6 13.4H6.8" }] }),
+    pearls: () => ({ top: [{ s: "#a89c88", w: 0.15, d: COLLAR }, { f: "#f6f2ea", s: "#8a7e6c", w: 0.2, d: ell(2.8, 11.15, 0.58, 0.58) + ell(4.15, 11.55, 0.58, 0.58) + ell(5.55, 11.76, 0.58, 0.58) + ell(7.25, 11.76, 0.58, 0.58) + ell(8.65, 11.55, 0.58, 0.58) + ell(10, 11.15, 0.58, 0.58) }, { f: W, d: ell(2.62, 10.97, 0.16, 0.16) + ell(3.97, 11.37, 0.16, 0.16) + ell(5.37, 11.58, 0.16, 0.16) + ell(7.07, 11.58, 0.16, 0.16) + ell(8.47, 11.37, 0.16, 0.16) + ell(9.82, 10.97, 0.16, 0.16) }] }),
+    dogtag: () => ({ top: [{ s: "#8a8e96", w: 0.4, d: COLLAR }, { s: "#c8ccd4", w: 0.2, d: COLLAR }, { f: "#c8ccd4", s: "#5a5e66", w: 0.28, d: "M5.4 12.2Q5.4 11.7 5.9 11.7H6.9Q7.4 11.7 7.4 12.2V13.8Q7.4 14.3 6.9 14.3H5.9Q5.4 14.3 5.4 13.8Z" }, { f: "#5a5e66", d: ell(6.4, 12.15, 0.17, 0.17) }, { s: "#7a7e86", w: 0.2, d: "M5.9 12.85H6.9M5.9 13.35H6.9M5.9 13.85H6.5" }] }),
     ruff: () => ({ top: [{ f: W, s: "#d8d0c4", w: 0.2, d: "M1.4 10.6Q6.4 13.4 11.4 10.6L12 12Q6.4 15.4 0.8 12Z" }, { s: "#d8d0c4", w: 0.2, d: "M2.6 11.4L2.4 12.8M4.4 12L4.4 13.6M6.4 12.3V13.9M8.4 12V13.6M10.2 11.4L10.4 12.8" }] }),
     stethoscope: () => ({ top: [{ s: "#3a3a40", w: 0.4, d: "M3 10.4Q2.6 13.6 5 14Q7 14 7 12.8M9.8 10.4Q10.4 12.6 9 13.6" }, { f: "#b8b8c0", s: "#6a6a70", w: 0.15, d: ell(7, 12.4, 0.6, 0.6) }] }),
     camera: () => ({ top: [{ s: "#2a2420", w: 0.35, d: COLLAR }, { f: "#2a2420", d: "M4.4 12H8.6V14.4H4.4Z" }, { f: "#6a8ab0", s: "#b8b8c0", w: 0.2, d: ell(6.5, 13.3, 0.8, 0.8) }, { f: "#e8e8ec", d: "M7.6 12.3H8.3V12.8H7.6Z" }] }),
-    whistle: () => ({ top: [{ s: "#d84040", w: 0.3, d: COLLAR }, { f: "#c8ccd4", s: "#8a8e96", w: 0.15, d: "M5.4 12.2H7.6V13.6H5.6Q5 13 5.4 12.2Z" }] }),
-    locket: c => ({ top: [{ s: "#e8b830", w: 0.25, d: COLLAR }, { f: c, s: "#e8b830", w: 0.2, d: hp(6.4, 12.2, 0.55) }] }),
-    hourglass: () => ({ top: [{ s: "#e8b830", w: 0.25, d: COLLAR }, { f: "#f0e4b8", d: "M5.8 12.4H7L6.4 13.3L7 14.1H5.8L6.4 13.3Z" }, { f: "#e8b830", d: "M5.5 12H7.3V12.4H5.5ZM5.5 14.1H7.3V14.5H5.5Z" }] }),
+    whistle: () => ({ top: [{ s: "#a82e2e", w: 0.5, d: COLLAR }, { s: "#d84040", w: 0.3, d: COLLAR }, { f: "#d0d4dc", s: "#5a5e66", w: 0.25, d: "M4.6 12.2H7.3Q8.3 12.2 8.3 13.2Q8.3 14.2 7.3 14.2Q6.5 14.2 6.3 13.6H4.6Z" }, { f: "#3a3a40", d: "M5.8 12.2H6.6V12.7H5.8Z" }, { f: "#5a5e66", d: ell(7.3, 13.2, 0.3, 0.3) }] }),
+    locket: c => ({ top: [{ s: "#b08820", w: 0.4, d: COLLAR }, { s: "#e8b830", w: 0.22, d: COLLAR }, { f: c, s: "#e8b830", w: 0.35, d: hp(6.4, 12.4, 0.8) }, { f: W, o: 0.7, d: ell(5.6, 12.2, 0.22, 0.22) }] }),
+    hourglass: () => ({ top: [{ s: "#b08820", w: 0.4, d: COLLAR }, { s: "#e8b830", w: 0.22, d: COLLAR }, { f: "#f0e4b8", s: "#8a6a20", w: 0.22, d: "M5.6 12.2H7.2L6.55 13.05L7.2 13.9H5.6L6.25 13.05Z" }, { f: "#c08a28", d: "M5.85 13.85L6.4 13.4L6.95 13.85Z" }, { f: "#e8b830", s: "#8a6a20", w: 0.15, d: "M5.2 11.7H7.6V12.2H5.2ZM5.2 13.85H7.6V14.3H5.2Z" }] }),
     spikes: () => ({ top: [{ s: "#1e1a18", w: 0.9, d: COLLAR }, { f: "#c8ccd4", d: tri(3.4, 11.4) + tri(5, 11.9) + tri(6.4, 12) + tri(7.8, 11.9) + tri(9.4, 11.4) }] }),
     boa: c => ({ top: [{ f: c, d: ell(2.2, 10.8, 1, 0.9) + ell(3.6, 11.6, 1, 0.9) + ell(5.2, 12.1, 1, 0.9) + ell(6.8, 12.2, 1, 0.9) + ell(8.4, 11.9, 1, 0.9) + ell(9.9, 11.3, 1, 0.9) + ell(11, 10.6, 0.9, 0.8) }, { f: lighter(c, 0.3), d: ell(3.2, 11.2, 0.4, 0.3) + ell(6.4, 11.8, 0.4, 0.3) + ell(9.4, 11.1, 0.4, 0.3) }] }),
     // back
@@ -2142,20 +2158,34 @@ Object.assign(gear, {
     bindle: () => ({ body: [{ s: "#8a6a40", w: 0.45, d: "M11 9.6L21 1.8" }, { f: "#c0392b", d: ell(21.4, 1.8, 1.6, 1.3) }, { f: W, d: ell(21, 1.4, 0.25, 0.25) + ell(21.9, 2.2, 0.25, 0.25) + ell(20.6, 2.4, 0.25, 0.25) }] }),
     hoverboard: () => ({ body: [{ f: "#e85a9a", d: "M12.4 4.4Q12.4 3.4 13.6 3.4H23.4Q24.6 3.4 24.6 4.4Q24.6 5.4 23.4 5.4H13.6Q12.4 5.4 12.4 4.4Z" }, { f: "#5ad0f0", d: "M14 4.1H23V4.7H14Z" }] }),
     // paw, held out front
-    wand: () => ({ top: [{ s: "#5a3a24", w: 0.55, d: "M4.2 12.2L2.6 10L2.2 8.8L0.6 7" }, { f: "#5a3a24", d: ell(2.6, 10, 0.4, 0.4) + ell(2.2, 8.8, 0.35, 0.35) }, { f: "#fff4c0", d: starP(0.4, 6.6, 0.7, 0.4) }] }),
-    lasersword: c => ({ top: [{ s: c, w: 0.9, o: 0.5, d: "M3.4 11.2L-1.6 4.2" }, { s: lighter(c, 0.6), w: 0.4, d: "M3.4 11.2L-1.6 4.2" }, { s: "#8a8a90", w: 0.8, d: "M4.6 12.8L3.4 11.2" }] }),
+    // an elder twig wand: a knotted brown twig raised up, a small star of light at its tip
+    wand: () => ({ top: [{ s: "#5a3a24", w: 0.75, d: "M4.4 13.2L5 10.4L5.5 8.2L6.1 5.4" }, { f: "#5a3a24", d: ell(5, 10.4, 0.45, 0.45) + ell(5.5, 8.2, 0.4, 0.4) },
+        { f: "#fff4c0", o: 0.45, d: ell(6.3, 4.4, 1.3, 1.3) }, { f: "#fff4c0", s: "#d8b040", w: 0.15, d: starP(6.3, 4.4, 1.1, 0.45) }] }),
+    lasersword: c => ({ top: [{ s: c, w: 2, o: 0.35, d: "M5.05 9.6L6.7 1.4" }, { s: c, w: 1.1, d: "M5.05 9.6L6.7 1.4" }, { s: lighter(c, 0.7), w: 0.45, d: "M5.05 9.6L6.6 1.9" },
+        { s: "#8a8a92", w: 1, d: "M4.3 13.4L4.95 10.2" }, { s: "#4a4a52", w: 0.3, d: "M4.05 12.4L4.85 12.55M4.25 11.5L5.05 11.65M4.45 10.6L5.2 10.75" }, { s: "#5a5a62", w: 0.55, d: "M4.1 9.9L6 10.3" },
+        { f: "#3a3a42", d: ell(4.25, 13.6, 0.55, 0.45) }] }),
     mercblade: () => ({ top: [{ f: "#b8c0c8", s: "#6a7078", w: 0.2, d: "M3.6 11.2L-2.4 3.4L-1 2.4L4.6 10.4Z" }, { f: "#6a7078", d: ell(1.2, 7.4, 0.3, 0.3) + ell(2.2, 8.6, 0.3, 0.3) }, { f: "#5a4a3a", d: "M2.8 11.6L4.6 10L5 10.6L3.4 12.2Z" }, { s: "#3a2a20", w: 0.6, d: "M4 11.4L5.4 13.2" }] }),
     keysword: c => ({ top: [{ s: "#9aa0ac", w: 0.6, d: "M3.8 11.6L-0.6 5.2" }, { f: "#9aa0ac", d: "M-0.8 5.4L-1.8 6.6L-1.2 7.2L-0.6 6.4L-0.2 6.8L0.2 6.2Z" }, { s: c, w: 0.5, d: ell(4.2, 12.2, 0.9, 0.9) }] }),
-    staff: () => ({ top: [{ s: "#8a7a68", w: 0.6, d: "M4.6 13.4L1.2 0.8Q0.6 -0.6 1.8 -1.2" }, { f: "#e8f0ff", d: ell(1.2, -0.2, 0.55, 0.55) }] , fx: { glow: "#e8f0ff" } }),
-    hammer: () => ({ top: [{ s: "#7a5a3a", w: 0.6, d: "M4.4 12.6L1.6 8.4" }, { f: "#9aa0a8", s: "#5a6068", w: 0.2, d: "M-0.6 8.8L2 7L3.4 9L0.8 10.8Z" }] }),
+    // the grey pilgrim's staff: a knotted wooden shaft standing upright from the paw beside the head (leaning back, clear
+    // of the face), its crooked top holding a small light; no glow round the cat
+    staff: () => ({ top: [{ s: "#2e241c", w: 1.35, d: "M4.2 14L5.6 2L6.6 -6.2Q6.8 -7.6 5.8 -7.8" }, { s: "#7c6450", w: 0.85, d: "M4.2 14L5.6 2L6.6 -6.2Q6.8 -7.6 5.8 -7.8" }, { s: "#a89078", w: 0.22, d: "M4.55 12.6L5.7 2.6M5.85 1.2L6.6 -5.4" },
+        { f: "#5a4636", d: ell(5.3, 4.6, 0.6, 0.5) + ell(5.9, -1.4, 0.55, 0.5) }, { f: "#f4f6ff", o: 0.5, d: ell(5.9, -7, 1, 1) }, { f: "#ffffff", d: ell(5.9, -7, 0.45, 0.45) }] }),
+    // a thunder hammer: a long wrapped handle held up, a heavy dark steel head across the top, its faces bevelled
+    hammer: () => ({ top: [{ s: "#7a5a3a", w: 0.85, d: "M4.3 13.6L5.4 5.6" }, { s: "#4a3420", w: 0.3, d: "M4.45 12.6L5.15 12.7M4.6 11.6L5.3 11.7M4.75 10.6L5.45 10.7" },
+        { f: "#7a808a", s: "#3a3e46", w: 0.3, d: "M3 3.4L8 4.1L7.65 6.6L2.65 5.9Z" }, { f: "#5a6068", d: "M2.65 5.9L7.65 6.6L7.7 6.15L2.7 5.45Z" }, { s: "#b8c0c8", w: 0.22, d: "M3.4 3.9L7.6 4.5" },
+        { f: "#3a3e46", d: "M2.6 3.2L3.2 3.3L2.85 6.1L2.25 6Z" + "M7.8 3.9L8.4 4L8.05 6.8L7.45 6.7Z" }] }),
     trident: () => ({ top: [{ s: "#d8a830", w: 0.45, d: "M4.6 13L0.6 5.4M-0.6 6.2L1.8 4.6M-0.6 6.2L-1.8 4.6M0.6 5.4L-0.6 3.8M1.8 4.6L0.6 3" }] }),
     spyglass: () => ({ top: [{ s: "#b08030", w: 1.2, d: "M4.6 12.4L2.6 10.4" }, { s: "#d8a830", w: 0.9, d: "M2.6 10.4L0.2 8.2" }, { f: "#a8d0e8", d: ell(0.2, 8.2, 0.45, 0.45) }] }),
     brush: c => ({ top: [{ s: "#c89a60", w: 0.45, d: "M4.6 12.6L1.2 8.6" }, { s: "#b8b8c0", w: 0.6, d: "M1.2 8.6L0.7 8" }, { f: c, d: "M0.9 8L-0.4 6.6Q-0.4 5.6 0.4 6.2L1.3 7.5Z" }] }),
     teacup: c => ({ top: [{ s: "#80ffffff", w: 0.3, d: "M2.6 9.6Q3 8.8 2.6 8M3.6 9.6Q4 8.8 3.6 8" }, { s: c, w: 0.35, d: "M1.7 10.9Q0.8 11.2 1.8 12" }, { f: c, d: "M1.6 10.4H4.6L4.2 12.4Q3.1 13 2 12.4Z" }, { f: "#a0603a", d: ell(3.1, 10.45, 1.5, 0.3) }] }),
-    mallet: () => ({ top: [{ s: "#a07850", w: 0.5, d: "M4.4 12.6L1.8 8" }, { f: "#c8a070", s: "#8a6a40", w: 0.2, d: "M-0.4 8.6L2.2 6.8L3.4 8.6L0.8 10.4Z" }] }),
+    // a mochi mallet: a long pale handle raised, a big wooden barrel head across the top with two dark bands
+    mallet: () => ({ top: [{ s: "#4a3018", w: 1.05, d: "M4.3 13.6L5.4 6" }, { s: "#d8b080", w: 0.6, d: "M4.3 13.6L5.4 6" }, { f: "#b07c48", s: "#4a3018", w: 0.45, d: "M2.4 3.6Q2 5 2.4 6.4L8.4 7.2Q8.8 5.8 8.4 4.4Z" },
+        { s: "#6a4a28", w: 0.4, d: "M3.6 3.9Q3.3 5.2 3.6 6.6M7.2 4.3Q6.9 5.6 7.2 7" }, { s: "#c89a68", w: 0.25, d: "M3 4.1L8 4.7" }] }),
     bubblewand: c => ({ top: [{ s: c, w: 0.4, d: "M4.4 12.4L1.4 8.6" }, { s: c, w: 0.35, d: ell(0.8, 7.8, 1, 1) }, { s: "#a0d8f0", w: 0.25, d: ell(-1.4, 5.8, 0.7, 0.7) + ell(0.4, 4.4, 0.45, 0.45) }] }),
-    drumsticks: () => ({ top: [{ s: "#d8b07a", w: 0.45, d: "M4.4 12.6L0.4 9M5.6 12.6L2.6 8" }, { f: "#e8d0a8", d: ell(0.4, 9, 0.4, 0.4) + ell(2.6, 8, 0.4, 0.4) }] }),
-    mic: () => ({ top: [{ s: "#2a2420", w: 0.7, d: "M4.4 12.6L2.4 10.2" }, { f: "#a8a8b0", s: "#6a6a70", w: 0.2, d: ell(1.9, 9.6, 0.9, 0.9) }] }),
+    // a pair of drumsticks held up crossed, pale wood, bead tips
+    drumsticks: () => ({ top: [{ s: "#5a3a1c", w: 0.95, d: "M3.8 13.2L6.6 5.4M5.2 13.2L4.6 5.2" }, { s: "#d8a868", w: 0.55, d: "M3.8 13.2L6.6 5.4M5.2 13.2L4.6 5.2" }, { f: "#e8d0a8", s: "#a87a42", w: 0.15, d: ell(6.7, 5.1, 0.5, 0.5) + ell(4.55, 4.9, 0.5, 0.5) }] }),
+    mic: () => ({ top: [{ s: "#2a2420", w: 1, d: "M4.4 13.2L5.1 8.8" }, { s: "#5a5450", w: 0.3, d: "M4.7 10.6L5.2 10.7" }, { f: "#b8b8c0", s: "#5a5a62", w: 0.3, d: ell(5.35, 7.4, 1.45, 1.45) },
+        { s: "#7a7a82", w: 0.2, d: "M4.1 6.9Q5.35 6.5 6.6 6.9M3.95 7.6Q5.35 7.2 6.75 7.6M4.2 8.3Q5.35 7.95 6.5 8.3M5.35 6V8.8" }] }),
     torch: () => ({ top: [{ s: "#7a5a3a", w: 0.6, d: "M4.4 12.6L2 9.6" }, { f: "#f8a040", d: "M2 9.6Q0 9 0.8 6.4Q1.2 7.6 1.8 7.2Q1.6 6 2.4 5.6Q2.6 7 3.4 7.6Q3.6 9 2 9.6Z" }, { f: "#f8e060", d: ell(2, 8.6, 0.5, 0.7) }] }),
     umbrella: c => ({ top: [{ s: "#3a2a20", w: 0.35, d: "M1.4 3.4L3.6 12.6Q3.8 13.6 4.6 13.2" }, { f: c, d: "M-2.2 4.2Q1.4 -1.2 5 3Q4 2.4 3.2 3.4Q2.4 2.6 1.4 3.6Q0.4 2.8 -0.6 3.8Q-1.4 3.4 -2.2 4.2Z" }] }),
     balloon: c => ({ top: [{ s: "#6a5a4a", w: 0.2, d: "M4 12.2Q2.6 9 1.2 6.2" }, { f: c, d: ell(0.8, 3.8, 1.9, 2.4) + "M1.2 6L0.8 6.6L1.6 6.6Z" }, { f: "#60ffffff", d: ell(0.2, 3, 0.45, 0.7) }] }),
@@ -2174,9 +2204,12 @@ Object.assign(gear, {
     whip: () => ({ top: [{ s: "#6a4428", w: 0.4, d: "M3 11.4Q0.2 10.6 0 8.4Q0 6.4 2 6.6Q3.6 7 2.6 8.6Q1.6 9.6 -1.4 9" }, { s: "#3a2418", w: 0.7, d: "M4.6 12.8L3 11.4" }] }),
     pickaxe: () => ({ top: [{ s: "#8a6a40", w: 0.5, d: "M4.4 12.6L1.8 7.4" }, { f: "#5ad0c8", d: "M-0.8 9V8H0.2V7.2H1.2V6.6H2.6V7.4H3.6V8.2H2.2V7.8H1.4V8.4H0.4V9Z" }] }),
     // a plain gold ring the paw rests on, glowing a little, its band dark-edged to read on the floor, a glint
-    ring: () => ({ top: [{ f: "#f8d860", o: 0.25, d: ell(1.5, 12.15, 1.7, 1.7) }, { s: "#6a4a10", w: 0.7, d: ell(1.5, 12.15, 0.85, 0.95) }, { s: "#e8b830", w: 0.42, d: ell(1.5, 12.15, 0.85, 0.95) },
-        { s: "#fff0b0", w: 0.16, d: "M0.85 11.8Q1 11.25 1.55 11.2" }, { f: W, d: starP(0.7, 11.2, 0.5, 0.35) }] }),
-    sonic: () => ({ top: [{ s: "#7a6a5a", w: 0.7, d: "M4.4 12.6L2.2 9.8" }, { s: "#b8b8c0", w: 0.25, d: "M2.4 10.2L1.6 9.8M2.6 9.8L2.4 9" }, { f: "#7ad0f0", d: ell(1.8, 9.3, 0.5, 0.6) }] }),
+    // the precious ring held up between the toes: thick gold, a soft glow round it, a glint
+    ring: () => ({ top: [{ f: "#f8d860", o: 0.25, d: ell(5.2, 9, 2.1, 2.1) }, { s: "#e8b830", w: 0.3, d: "M4.4 12.8L4.9 10.5" }, { s: "#6a4a10", w: 0.95, d: ell(5.2, 9, 1.15, 1.3) },
+        { s: "#e8b830", w: 0.6, d: ell(5.2, 9, 1.15, 1.3) }, { s: "#fff0b0", w: 0.2, d: "M4.3 8.5Q4.5 7.8 5.2 7.7" }, { f: W, d: starP(4.3, 7.6, 0.6, 0.35) }] }),
+    // an original sonic tool: a slim grey-brown body with a ribbed collar and a short clawed head, a blue light at its tip
+    sonic: () => ({ top: [{ s: "#7a6a5a", w: 0.95, d: "M4.4 13.2L5.2 8.6" }, { s: "#b8b8c0", w: 0.75, d: "M5.15 8.9L5.35 7.6" }, { s: "#5a5a62", w: 0.25, d: "M4.75 11.2L5.45 11.3M4.85 10.6L5.55 10.7M4.95 10L5.65 10.1" },
+        { s: "#b8b8c0", w: 0.3, d: "M5.35 7.6L4.8 6.8M5.35 7.6L5.9 6.8" }, { f: "#7ad0f0", o: 0.5, d: ell(5.35, 6.7, 1, 1) }, { f: "#c8f0ff", d: ell(5.35, 6.8, 0.45, 0.5) }] }),
     fan: c => ({ top: [{ f: c, d: "M3.8 12.2L-1.6 8.4Q-1.2 5.6 1.4 5.2Z" }, { s: darker(c, 0.3), w: 0.2, d: "M3.8 12.2L-0.8 7M3.8 12.2L0 6M3.8 12.2L0.8 5.4" }] }),
     // a golden flutterball hovering over the paw: a shaded gold ball with its seams, a feathered silver wing each side
     snitch: () => ({ top: [{ f: "#e4e4dc", s: "#a8a8b0", w: 0.12, d: "M2.4 8.3Q3.6 6.6 4.9 6.9Q4.5 7.5 4 7.7Q4.7 7.8 4.9 8.1Q3.8 8.8 2.5 8.7Z" },
@@ -2244,7 +2277,7 @@ const costumes = {
     "doctor-mew": () => {
         const S = ["#c8902a", "#9a3a26", "#5a3a6a", "#6a7a3a", "#d8b888"];
         const bands = (x0, x1, y0, n, h) => Array.from({ length: n }, (_, i) => ({ f: S[i % 5], d: `M${x0} ${r2(y0 + i * h)}H${x1}V${r2(y0 + (i + 1) * h)}H${x0}Z` }));
-        return merge(gear.sonic(), { fur: "#8a6a48",
+        return merge({ top: [{ s: "#7a6a5a", w: 0.7, d: "M4.4 12.6L2.2 9.8" }, { s: "#b8b8c0", w: 0.25, d: "M2.4 10.2L1.6 9.8M2.6 9.8L2.4 9" }, { f: "#7ad0f0", d: ell(1.8, 9.3, 0.5, 0.6) }] }, { fur: "#8a6a48",
             body: [{ f: S[0], uv: true, d: "M3.6 -0.4L7 -0.4L15 10.6L11.6 10.6Z" }].concat([0.8, 2.6, 4.4, 6.2, 8, 9.6].map((v, i) => ({ s: S[(i + 1) % 5], w: 0.9, uv: true, d: `M${r2(3.9 + v * 0.73)} ${v}L${r2(6.7 + v * 0.73)} ${v}` }))),
             top: [{ f: S[0], d: "M2.2 10.4Q6.5 12.8 10.8 10.4Q11.3 11.2 11.1 12.1Q6.5 14.4 1.9 12.1Q1.7 11.2 2.2 10.4Z" },
                 { s: S[1], w: 0.8, d: "M4 11.6V13M6.5 12V13.6" }, { s: S[2], w: 0.8, d: "M5.2 11.9V13.4M8.6 11.6V13.1" }]
@@ -2524,6 +2557,8 @@ const accessories = [
 const accById = {};
 accessories.forEach(x => accById[x.id] = x);
 const slots = [{ id: "head", name: "Head" }, { id: "face", name: "Face" }, { id: "neck", name: "Neck" }, { id: "back", name: "Back" }, { id: "paw", name: "Paw" }];
+// the paw things held up in front of the chest (drawn standing up from the grip); lying, CafeCat lays them along the floor
+const RAISED = { lasersword: 1.3, mic: 1.3, wand: 1.3, drumsticks: 1.3, sonic: 1.3, ring: 1.3, hammer: 1.3, mallet: 1.3, staff: 1 }; // and drawn this much bigger
 // a look with its accessories on ({ head: { id, c }, ... }), and the moves they teach; neck first so a hat
 // sits over the glasses, and the paw's last so what it holds is in front
 function dress(lk, wearing) {
@@ -2535,8 +2570,9 @@ function dress(lk, wearing) {
         return lk;
     const g = on.map(w => {
         const p = gear[w.id](w.c || gearColours[0]);
-        if (accById[w.id].slot === "paw") // drawn round the grip (4.4, 12.6) and held at the front paw (CafeCat), not on the head
-            p.top = p.top.map(m => Object.assign({ paw: true }, m));
+        if (accById[w.id].slot === "paw") // drawn round the grip (4.4, 12.6) and held at the front paw (CafeCat), not on the head;
+            p.top = p.top.map(m => Object.assign({ paw: true }, RAISED[w.id] ? { lift: RAISED[w.id] } : {}, m)); // lift: held up (its size), laid down lying
+
         return merge(p, { moves: accById[w.id].move ? [accById[w.id].move] : [] });
     }).reduce(merge, {});
     const marks = {};
@@ -3017,12 +3053,13 @@ function tradeRun(owned, shinies, rand) {
 // an Uncommon, which takes about TIN / 0.26 = 96 beans of café tins to find (~19 a spare), while they sell
 // for 5; and a tin's draw sells for about 4 of its TIN beans on average, so buying tins to sell never pays. The
 // roastery's 1.5× stays the better price for the patient.
-function sellAll(owned, shinies, keep) {
+// max: at most that many (the phone's typed amount), the commonest tier first (saleOrder); without it, all of them
+function sellAll(owned, shinies, keep, max) {
     const o = Object.assign({}, owned);
     let n = 0, beans = 0;
-    for (const id in o) {
-        const k = keep.includes(id) || !byId[id] ? 0 : Math.max(0, o[id] - (shinies[id] || 0) - 1);
-        if (k) {
+    for (const id of max === undefined ? Object.keys(o) : saleOrder(Object.keys(o))) {
+        const k = keep.includes(id) || !byId[id] ? 0 : Math.min(Math.max(0, o[id] - (shinies[id] || 0) - 1), max === undefined ? Infinity : max - n);
+        if (k > 0) {
             o[id] -= k;
             n += k;
             beans += k * tierOf[byId[id].tier].beans;
@@ -3041,12 +3078,17 @@ function shinyBeans(id) {
 function spareShinies(owned, shinies, keep, id) {
     return keep.includes(id) || !byId[id] ? 0 : Math.max(0, Math.min(shinies[id] || 0, owned[id] || 0) - 1);
 }
-function sellShinies(owned, shinies, keep, id) {
+// the order a sale of only some goes in: the commonest tier first, then by id, so the same amount always sells the same copies
+function saleOrder(ids) {
+    return ids.filter(id => byId[id]).sort((a, b) => tierOf[byId[a].tier].rank - tierOf[byId[b].tier].rank || (a < b ? -1 : a > b ? 1 : 0));
+}
+// max: at most that many, as sellAll's
+function sellShinies(owned, shinies, keep, id, max) {
     const o = Object.assign({}, owned), sh = Object.assign({}, shinies);
     let n = 0, beans = 0;
-    for (const k of id ? [id] : Object.keys(sh)) {
-        const x = spareShinies(o, sh, keep, k);
-        if (x) {
+    for (const k of id ? [id] : max === undefined ? Object.keys(sh) : saleOrder(Object.keys(sh))) {
+        const x = Math.min(spareShinies(o, sh, keep, k), max === undefined ? Infinity : max - n);
+        if (x > 0) {
             o[k] -= x;
             sh[k] -= x;
             n += x;

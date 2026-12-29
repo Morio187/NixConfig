@@ -46,8 +46,9 @@ class PutBackTest {
         val faults = mutableListOf<String>()
         try {
             for (big in listOf(false, true)) {
-                if (big) { sh("wm size 1080x2410"); sh("wm density 540"); sh("settings put system font_scale 2.0") }
-                else { sh("wm size 1080x2400"); sh("wm density 420"); sh("settings put system font_scale 1.0") }
+                s?.close() // home closed before the font changes: changed under it, it is relaunched and lost to the scenario
+                if (big) { sh("wm size 1080x2410"); sh("wm density 540"); Settled.font("2.0") }
+                else { sh("wm size 1080x2400"); sh("wm density 420"); Settled.font("1.0") }
                 // A 2 × 2 in rows 1-2, B 2 × 2 in rows 3-4, both at the left; apps in the right half and the last two rows
                 for (what in listOf("app:0", "app:4", "widget:0", "widget:1")) for (how in listOf("still", "wobble", "lift")) {
                     s?.close()
@@ -116,7 +117,7 @@ class PutBackTest {
         } finally {
             s?.close()
             sh("wm size reset"); sh("wm density reset")
-            sh("settings put system font_scale ${font.takeIf { it.toFloatOrNull() != null } ?: "1.0"}")
+            Settled.font(font.takeIf { it.toFloatOrNull() != null } ?: "1.0")
             ids.forEach { Widgets.host.deleteAppWidgetId(it) }
             prefs.edit().apply { kept.forEach { (k, v) -> if (v == null) remove(k) else putString(k, v) } }.commit()
             appPagesState.value = null
