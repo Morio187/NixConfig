@@ -31,14 +31,24 @@ Tap {
     readonly property color fg: on ? Theme.c.accentInk : Theme.c.ink
 
     implicitHeight: compact ? 40 : 56
+    // a café look's buttons (Theme.world.button): soft pills, square and calm, or heavy bevelled plates
+    readonly property string button: Theme.world.button
+    radius: button === "pill" ? height / 2 : button === "square" ? 0 : Theme.radius
 
     Rectangle {
         anchors.fill: parent
         z: -2
         radius: root.radius
         color: root.on ? Theme.c.accent : Theme.c.raised
-        border.width: Theme.border
+        border.width: root.button === "bevel" ? 2 : Theme.border
         border.color: root.on ? Theme.c.accent : Theme.c.brass
+
+        Bevel {
+            visible: root.button === "bevel"
+            anchors.fill: parent
+            anchors.margins: 2
+            edge: 3
+        }
 
         Behavior on color { CAnim { duration: Theme.anim.fast } }
         Behavior on border.color { CAnim { duration: Theme.anim.fast } }
@@ -46,8 +56,8 @@ Tap {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 12
-        anchors.rightMargin: 12
+        anchors.leftMargin: root.button === "pill" ? 16 : 12 // clear of a pill's round ends
+        anchors.rightMargin: root.button === "pill" ? 16 : 12
         spacing: 10
 
         // with `more` the icon is its own round button; otherwise clicks fall through to the tile

@@ -48,4 +48,32 @@ Rectangle {
             Behavior on color { CAnim {} }
         }
     }
+    // Matcha's slider is a bamboo stalk (Theme.world.slider): a node across it every 36 px or so, a dark ring and a
+    // light one beside it, over the liquid and the trough alike
+    Repeater {
+        id: nodes
+        readonly property real length: root.vertical ? root.height : root.width
+        readonly property int n: Math.max(1, Math.round(length / 36))
+        model: Theme.world.slider === "bamboo" ? n - 1 : 0
+        Item {
+            required property int index
+            readonly property real at: Math.round((index + 1) * nodes.length / nodes.n)
+            x: root.vertical ? 0 : at
+            y: root.vertical ? at : 0
+            width: root.vertical ? root.width : 3
+            height: root.vertical ? 3 : root.height
+            Rectangle {
+                width: root.vertical ? parent.width : 2
+                height: root.vertical ? 2 : parent.height
+                color: Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.45)
+            }
+            Rectangle {
+                x: root.vertical ? 0 : 2
+                y: root.vertical ? 2 : 0
+                width: root.vertical ? parent.width : 1
+                height: root.vertical ? 1 : parent.height
+                color: Qt.rgba(Theme.c.foam.r, Theme.c.foam.g, Theme.c.foam.b, 0.6)
+            }
+        }
+    }
 }

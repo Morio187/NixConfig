@@ -2,27 +2,52 @@ import QtQuick
 import qs.theme
 
 // Frosted panel body. Blur comes from Hyprland's layer rule on the window namespace.
-// A theme world may make it solid, square, textured and bevelled (Themes.js, worlds).
+// A theme world may make it solid, square, textured and bevelled (Themes.js, worlds), and a café look give it an
+// outline of its own (Theme.world.outline): arched along the top, a tag, a shield (Outline.qml) or a bamboo frame (Nodes.qml).
 Rectangle {
-    property bool strong: false
+    id: glass
 
-    color: strong ? Theme.c.glassStrong : Theme.c.glass
+    property bool strong: false
+    readonly property string outline: Theme.world.outline
+    readonly property color body: strong ? Theme.c.glassStrong : Theme.c.glass
+    readonly property real arch: Math.min(height / 2, 40)
+
+    color: shape.drawn ? "transparent" : body
     radius: Theme.radius
-    border.width: Theme.world.bevel ? 1 : Theme.border
+    topLeftRadius: outline === "arch" ? arch : radius
+    topRightRadius: outline === "arch" ? arch : radius
+    bottomLeftRadius: outline === "arch" ? Math.min(radius, 2) : radius
+    bottomRightRadius: outline === "arch" ? Math.min(radius, 2) : radius
+    border.width: shape.drawn ? 0 : Theme.world.bevel ? 1 : Theme.border
     border.color: Theme.c.brass
 
+    Outline {
+        id: shape
+        anchors.fill: parent
+        fill: glass.body
+        edge: Theme.border
+        double: Theme.world.trim === "double"
+    }
     Texture {
         anchors.fill: parent
-        anchors.margins: parent.border.width + parent.radius / 3
+        anchors.margins: (shape.drawn ? Theme.border : parent.border.width) + parent.radius / 3
+        // kept inside a cut or arched outline
+        anchors.leftMargin: Math.max(anchors.margins, shape.tall ? 0 : shape.cut)
+        anchors.rightMargin: Math.max(anchors.margins, shape.tall || shape.kind === "tag" ? 0 : shape.cut)
+        anchors.topMargin: Math.max(anchors.margins, shape.tall && shape.kind === "tag" ? shape.cut / 2 : 0, glass.outline === "arch" ? glass.arch / 3 : 0)
     }
     Trim {
         anchors.fill: parent
         strong: parent.strong
         radius: parent.radius
         edge: parent.border.width
+        shaped: shape.drawn
+    }
+    Nodes {
+        edge: Theme.border
     }
     Bevel {
-        visible: Theme.world.bevel
+        visible: Theme.world.bevel && !shape.drawn
         anchors.fill: parent
         anchors.margins: 1
     }

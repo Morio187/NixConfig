@@ -37,5 +37,12 @@ for (const t of T.list) {
     }
     const key=id=>{const w=T.worldOf(id);return [w.round,w.border,w.bevel,w.trim,w.edge,w.texture,w.display].join("/");};
     a.strictEqual(new Set(["",...ids].map(key)).size,ids.length+1,"two café looks (or one and the house) share outline, surface and face");
+    // round 2: four looks read apart at real size by their outline, buttons and sliders (Outline.qml, Nodes.qml,
+    // QuickToggle, CremaFill); the house and the other three keep the plain box
+    const shape=id=>{const w=T.worldOf(id);return [w.outline,w.button,w.slider].join("/");};
+    a.deepStrictEqual(Object.fromEntries(["","matcha","earlgrey","lavender","renowned","strawberry","diner","gold"].map(id=>[id,shape(id)])),
+        {"":"//",matcha:"bamboo/square/bamboo",earlgrey:"tag//",lavender:"arch/pill/",renowned:"shield/bevel/",strawberry:"//",diner:"//",gold:"//"});
 }
+// every world outside the café looks keeps the plain box (the new fields default to "")
+for (const t of T.list) if (!T.cafeLooks[t.id]) a.ok(!T.worldOf(t.id).outline && !T.worldOf(t.id).button && !T.worldOf(t.id).slider, t.id);
 console.log("themes ok");

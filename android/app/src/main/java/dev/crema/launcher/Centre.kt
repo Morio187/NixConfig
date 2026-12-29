@@ -350,8 +350,10 @@ private fun Volume(look: Look, p: Palette) {
         val v = remember(turn) { audio.getStreamVolume(stream) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(Words.of(name), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.width(label).padding(end = 8.dp))
+            val colors = SliderDefaults.colors(thumbColor = p.accent, activeTrackColor = p.accent, inactiveTrackColor = p.sunken)
             Slider(v.toFloat(), { n -> runCatching { audio.setStreamVolume(stream, Math.round(n), 0) }; turn++ }, valueRange = 0f..max.toFloat(), steps = (max - 1).coerceAtLeast(0),
-                modifier = Modifier.weight(1f).testTag("volume-${name.lowercase()}"), colors = SliderDefaults.colors(thumbColor = p.accent, activeTrackColor = p.accent, inactiveTrackColor = p.sunken))
+                modifier = Modifier.weight(1f).testTag("volume-${name.lowercase()}"), colors = colors,
+                track = { SliderDefaults.Track(sliderState = it, modifier = Modifier.lookTrack(look, p), colors = colors) }) // the look's own stalk (Surface.kt)
         }
     }
 }
@@ -398,8 +400,8 @@ private fun Toggles(look: Look, p: Palette, open: (Intent) -> Unit) {
         val longest = with(LocalDensity.current) { items.maxOf { (n, on) -> measure.measure(Words.of(n) + if (on == null) "  ›" else "", style).size.width }.toDp() }
         val perRow = if (longest + 14.dp * 2 + 30.dp <= half) 2 else 1
         for (row in items.chunked(perRow)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for ((name, on, act) in row) Row(Modifier.weight(1f).testTag("toggle-${name.lowercase().replace(' ', '-')}").heightIn(min = 48.dp).clip(RoundedCornerShape((12 * look.world.round).dp))
-                    .background(if (on == true) p.accent else p.raised).clickable(onClick = act).padding(horizontal = 14.dp)
+            for ((name, on, act) in row) Row(Modifier.weight(1f).testTag("toggle-${name.lowercase().replace(' ', '-')}").heightIn(min = 48.dp).lookButton(look, p, if (on == true) p.accent else p.raised, (12 * look.world.round).dp)
+                    .clickable(onClick = act).padding(horizontal = 14.dp)
                     .semantics(mergeDescendants = true) { if (on != null) stateDescription = if (on) onWord else offWord },
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val ink = if (on == true) p.accentInk else p.ink

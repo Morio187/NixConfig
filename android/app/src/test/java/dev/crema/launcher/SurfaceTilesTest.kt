@@ -45,4 +45,15 @@ class SurfaceTilesTest {
         val keys = (cafe + "").map { id -> world(id).let { listOf(it.getDouble("round"), it.getDouble("border"), it.optBoolean("bevel"), it.optString("trim"), it.optJSONObject("texture")?.toString(), it.getString("display")) } }
         assertEquals(keys.size, keys.toSet().size)
     }
+
+    // round 2 (themes-test.js the same): four looks read apart by their outline, buttons and sliders, as Surface.kt's
+    // lookShape, lookButton and lookTrack draw them; the house and every other look keep the plain box
+    @Test fun theFourOutlinesButtonsAndSliders() {
+        val want = mapOf("matcha" to listOf("bamboo", "square", "bamboo"), "earlgrey" to listOf("tag", "", ""),
+            "lavender" to listOf("arch", "pill", ""), "renowned" to listOf("shield", "bevel", ""))
+        for (l in looks) {
+            val id = l.getString("id"); val w = l.getJSONObject("world")
+            assertEquals(id, want[id] ?: listOf("", "", ""), listOf(w.optString("outline"), w.optString("button"), w.optString("slider")))
+        }
+    }
 }

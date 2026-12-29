@@ -13,10 +13,11 @@ Item {
     property bool strong: false
     property real radius: 0
     property int edge: 1
+    property bool shaped: false // the panel's own outline (Outline.qml) draws its double line
     readonly property string kind: Theme.world.trim
 
     Rectangle {
-        visible: root.kind === "double"
+        visible: root.kind === "double" && !root.shaped
         anchors.fill: parent
         anchors.margins: root.edge + 2
         radius: Math.max(0, root.radius - root.edge - 2)

@@ -45,6 +45,9 @@ class World(
     val trim: String = "", // "double": a second line inside a panel's edge (Surface.kt); the laptop's other trims the phone doesn't draw
     val tileLatte: Tile? = null, // its texture by day and by night (Surface.kt), null for none
     val tileEspresso: Tile? = null,
+    val outline: String = "", // a café look's panel outline: "arch", "tag", "shield" or "bamboo" (Surface.kt lookShape, lookSurface)
+    val button: String = "", // its buttons: "pill", "square" or "bevel" (Surface.kt lookButton)
+    val slider: String = "", // its sliders: "bamboo" (Surface.kt lookTrack)
 ) {
     // a look's faces load when it is first drawn, not all 56 at start (they cost a frame each on the main thread)
     val display: FontFamily by lazy(displayOf)
@@ -140,6 +143,9 @@ object Looks {
                     trim = w.optString("trim"),
                     tileLatte = Tile.of(w.optJSONObject("texture")?.optJSONObject("latte")),
                     tileEspresso = Tile.of(w.optJSONObject("texture")?.optJSONObject("espresso")),
+                    outline = w.optString("outline"),
+                    button = w.optString("button"),
+                    slider = w.optString("slider"),
                 ),
             )
         }

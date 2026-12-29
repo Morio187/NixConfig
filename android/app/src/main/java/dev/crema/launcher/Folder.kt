@@ -149,7 +149,7 @@ fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherA
                 drag: DragState, away: Boolean, panel: Modifier, rename: (String) -> Unit, takeOut: (LauncherActivityInfo) -> Unit, remove: (LauncherActivityInfo) -> Unit, close: () -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var name by remember(f) { mutableStateOf(f.title(apps)) }
-    val shape = RoundedCornerShape((18 * look.world.round).dp)
+    val shape = lookShape(look, (18 * look.world.round).dp)
     // an app carried past the folder's edge: the folder goes from behind the finger but stays composed, its tile's gesture
     // still carrying the app; over the folder it takes a new place among its apps ("fold", "fold:<app key>": DragState.target)
     androidx.compose.runtime.DisposableEffect(away) { if (away) drag.targets.keys.removeAll { it.startsWith("fold") }; onDispose { drag.targets.keys.removeAll { it.startsWith("fold") } } }

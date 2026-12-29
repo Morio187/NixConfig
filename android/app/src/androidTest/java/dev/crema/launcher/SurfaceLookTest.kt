@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
@@ -72,5 +73,78 @@ class SurfaceLookTest {
         val x = (3 * d).toInt(); val brass = p["brass"].toArgb()
         val near = (x - 2..x + 2).any { lum(b.getPixel(it, b.height / 2)) < lum(p.raised.toArgb()) - 4 || b.getPixel(it, b.height / 2) == brass }
         assertTrue("a line 3 dp inside the left edge", near)
+    }
+
+    // round 2: the outlines, buttons and sliders (Surface.kt lookShape, lookButton, lookTrack) on a green backdrop, a
+    // pixel in dp where the look's shape must leave the backdrop showing or must fill it
+    private val green = Color(0xFF00FF00).toArgb()
+    // the rule takes its content once per test, so what it draws is state, as panel's
+    private val slot = mutableStateOf<Triple<Int, Int, @androidx.compose.runtime.Composable () -> Unit>?>(null)
+    private var set = false
+    private fun drawn(w: Int, h: Int, content: @androidx.compose.runtime.Composable () -> Unit): (Float, Float) -> Int {
+        if (!set) { set = true; rule.setContent { slot.value?.let { (sw, sh, c) -> Box(Modifier.size(sw.dp, sh.dp).background(Color(0xFF00FF00)).testTag("g")) { c() } } } }
+        slot.value = Triple(w, h, content)
+        rule.waitForIdle()
+        val b = rule.onNodeWithTag("g").captureToImage().asAndroidBitmap()
+        val d = ctx.resources.displayMetrics.density
+        return { x, y -> b.getPixel(((if (x < 0) w + x else x) * d).toInt().coerceIn(0, b.width - 1), ((if (y < 0) h + y else y) * d).toInt().coerceIn(0, b.height - 1)) }
+    }
+    private fun panelOf(id: String): (Float, Float) -> Int {
+        val look = Looks.byId(ctx, id); val p = look.palette(false); val shape = lookShape(look, (14 * look.world.round).dp)
+        return drawn(160, 96) { Box(Modifier.size(160.dp, 96.dp).background(p.raised, shape).lookSurface(look, p, shape)) }
+    }
+
+    @Test fun earlGreyIsATagWithItsCornersCut() {
+        val px = panelOf("earlgrey")
+        assertEquals("the top-left corner is cut", green, px(4f, 4f))
+        assertEquals("the top-right corner is cut", green, px(-4f, 4f))
+        assertTrue("the foot keeps its corners", px(3f, -3f) != green && px(-3f, -3f) != green)
+    }
+
+    @Test fun renownedIsAShieldWithAFoot() {
+        val px = panelOf("renowned")
+        assertEquals("the foot curves in at the left", green, px(3f, -3f))
+        assertEquals("and at the right", green, px(-3f, -3f))
+        assertTrue("its point reaches the foot", px(80f, -2f) != green)
+        assertTrue("the top is square", px(1.5f, 1.5f) != green)
+    }
+
+    @Test fun lavenderIsArchedAlongTheTop() {
+        val px = panelOf("lavender")
+        assertEquals("the top is round", green, px(6f, 6f))
+        assertTrue("the foot is square", px(3f, -3f) != green)
+    }
+
+    @Test fun matchaHasBambooNodes() {
+        val look = Looks.byId(ctx, "matcha"); val raised = lum(look.palette(false).raised.toArgb())
+        val px = panelOf("matcha")
+        assertTrue("a dark node across the top edge", (10 until 150).any { lum(px(it.toFloat(), 1f)) < raised - 30 })
+        val house = panelOf("")
+        assertTrue("the house's edge has none", (14 until 146).none { lum(house(it.toFloat(), 1f)) < lum(Looks.byId(ctx, "").palette(false).raised.toArgb()) - 30 })
+    }
+
+    @Test fun theButtons() {
+        fun button(id: String): (Float, Float) -> Int {
+            val look = Looks.byId(ctx, id); val p = look.palette(false)
+            return drawn(160, 48) { Box(Modifier.size(160.dp, 48.dp).lookButton(look, p, p.raised, (12 * look.world.round).dp)) }
+        }
+        val pill = button("lavender")
+        assertEquals("lavender's pill: round ends", green, pill(4f, 4f))
+        assertTrue("its middle filled", pill(80f, 24f) != green)
+        assertTrue("matcha's square: its corner filled", button("matcha")(0.5f, 0.5f) != green)
+        val plate = button("renowned"); val mid = lum(plate(80f, 24f))
+        assertTrue("renowned's bevel: lit along the top", lum(plate(80f, 1f)) > mid + 4)
+        assertTrue("and shaded along the foot", lum(plate(80f, -1f)) < mid - 4)
+    }
+
+    @Test fun matchaSliderIsAStalk() {
+        val look = Looks.byId(ctx, "matcha"); val p = look.palette(false)
+        val px = drawn(216, 16) { Box(Modifier.size(216.dp, 16.dp).background(p.sunken).lookTrack(look, p)) }
+        val ground = lum(p.sunken.toArgb())
+        // six nodes in 216 dp: one at 36 dp
+        assertTrue("a node at 36 dp", (35..37).any { lum(px(it.toFloat(), 8f)) < ground - 10 })
+        val house = Looks.byId(ctx, "")
+        val plain = drawn(216, 16) { Box(Modifier.size(216.dp, 16.dp).background(house.palette(false).sunken).lookTrack(house, house.palette(false))) }
+        assertEquals("the house's track is plain", 1, (0 until 216).map { plain(it.toFloat(), 8f) }.toSet().size)
     }
 }
