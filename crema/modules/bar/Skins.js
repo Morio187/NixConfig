@@ -2979,20 +2979,19 @@ const recast = {
     // green felt cap, the point swept back, a dark cord round the band, a long red feather at its side; a leather quiver on
     // the back laid stiff, red and white fletchings out of its mouth; a longbow held up in front: a thick wooden stave, dark
     // nocks and grip, the string (b3-feathercap/w2, w5; b3-longbow/w1, w3; b3-quiver/w2)
-    "mexican-french-press": () => { const Q = "M11 -0.9M17.1 7.1"; // the quiver's own bounds on each of its marks, laid stiff together
+    "mexican-french-press": () => { const Q = "M11 -2.6M21 9.4"; // the kit's own bounds (quiver and bow) on each of its marks, laid stiff together as one
         return { name: "Robin Hoodie", tags: ["common"], fur: "#d8a868", shade: "#b88848", stripes: false,
         body: [{ f: "#2f6a34", uv: true, low: true, d: "M-0.5 -0.6H5H10H15H21V10.4L19 11.4L17 10.4L15 11.4L13 10.4L11 11.4L9 10.4L7 11.4L5 10.4L3 11.4L1 10.4L-0.5 11Z" },
             { s: "#4a8a48", w: 0.35, uv: true, d: "M5 0.2L12 0.4L18.6 0.2" }, { s: "#1e4a22", w: 0.3, uv: true, low: true, d: "M21 10.4L19 11.4L17 10.4L15 11.4L13 10.4L11 11.4L9 10.4L7 11.4L5 10.4L3 11.4L1 10.4L-0.5 11" },
             { f: "#6a4422", uv: true, d: "M8.8 -0.6H10.2L10.4 10.6H9Z" }, { f: "#d8b048", s: "#7a5a18", w: 0.15, uv: true, d: "M9 5H10.2V6.4H9Z" },
+            { s: "#3a2410", w: 1.15, d: "M12.6 9.2Q20.89 6.3 19.6 -2.4" + Q }, { s: "#c89058", w: 0.5, d: "M12.8 8.95Q20.5 6.2 19.35 -2" + Q }, { s: "#f2ead6", w: 0.4, d: "M12.6 9.2L19.6 -2.4" + Q }, { s: "#1e140a", w: 1.2, d: "M18.45 3.9L18.75 2.9" + Q },
             { f: "#7a4a24", s: "#3a2210", w: 0.25, d: "M11.22 6.22L15.02 0.52L16.18 1.28L12.38 6.98Z" + Q }, { s: "#c89a5a", w: 0.45, d: "M14.9 0.75L16.1 1.55" + Q },
             { f: "#d84a3a", d: "M15.2 0.7L15 -0.8L15.7 0.2ZM16.2 1.3L17 0L16.7 1.5Z" + Q }, { f: "#f2ece0", d: "M15.7 1L16 -0.5L16.3 1.2Z" + Q }],
         leg: [{ up: true, uv: true, f: "#2f6a34", d: "M-3 -4H24V10.4H-3Z" }, { hind: false, f: "#2f6a34", d: "M-3 -5.5H4.4V5.5H-3Z" }, { hind: false, s: "#1e4a22", w: 0.35, d: "M4.3 -5V5" }],
         head: [{ f: "#2f6a34", s: "#1e4a22", w: 0.2, d: "M1.4 10.2Q6.5 13.2 11.6 10.2L11.8 12Q6.5 15 1.2 12Z" }],
         top: [{ f: "#4a8a3c", s: "#1e3a1a", w: 0.2, d: "M1.4 4.4Q1.8 1.2 5 0.1Q8.4 -0.9 12.8 -1.8Q11.4 0.6 11.8 2.6L12.2 4.4Z" }, { f: "#356a2c", d: "M8.4 -0.6Q10.6 -1.2 12.8 -1.8Q11.4 0.6 11.8 2.6L12.2 4.4H9.8Q10.2 1.6 8.4 -0.6Z" },
             { f: "#356a2c", s: "#1e3a1a", w: 0.2, d: "M0.6 4.9Q6.5 3.8 12.8 4.2L13.2 3.2Q13.4 5.4 6.5 5.6Q1.6 5.7 0.6 4.9Z" }, { s: "#1e3a1a", w: 0.4, d: "M1.4 4.3Q6.5 3.4 12.2 4" },
-            { f: "#c83a2a", s: "#7a1a12", w: 0.15, d: "M10.2 3.8Q12.4 0.6 15.4 -1.6Q13.6 1.6 11 4.2Z" }, { s: "#f0a080", w: 0.15, d: "M10.6 4Q12.8 1 15 -1.2" },
-            held({ lift: 1, laid: 17, s: "#3a2410", w: 0.95, d: "M3.5 13.2Q1.2 8.4 3.5 3.4" }), held({ lift: 1, laid: 17, s: "#c89058", w: 0.45, d: "M3.45 12.9Q1.3 8.4 3.45 3.7" }),
-            held({ lift: 1, laid: 17, s: "#f2ead6", w: 0.22, d: "M3.6 13.1L3.6 3.5" }), held({ lift: 1, laid: 17, s: "#1e140a", w: 0.95, d: "M2.35 7.9L2.35 9.1" })] }; },
+            { f: "#c83a2a", s: "#7a1a12", w: 0.15, d: "M10.2 3.8Q12.4 0.6 15.4 -1.6Q13.6 1.6 11 4.2Z" }, { s: "#f0a080", w: 0.15, d: "M10.6 4Q12.8 1 15 -1.2" }] }; },
     // a khaki ranger's shirt over the back, short sleeves with a hem, two flapped chest pockets; a campaign hat: a tall crown
     // pinched in four dents to a peak, a leather band, a flat wide brim, a leather chin strap; a handheld radio held low and
     // forward: a black case with a cool edge, a screen, an orange key, a short thick antenna (b3-campaignhat/w1, w3; b3-radio/w2, w5)
@@ -3053,14 +3052,15 @@ const recast = {
     // a wide sash in three bands, blue, white and red, from the shoulder across the back to the far hip, edged; a plain red
     // flag on a wooden pole held up in front, the cloth flying back above the head, its folds shaded, a gilt finial
     // (b3-sash/w2; b3-redflag/w1)
-    "java-cold-brew": () => ({ name: "Les Mewsérables", tags: ["common"], stripes: false,
+    "java-cold-brew": () => { const F = "M10.6 -10.6M23.2 7"; // the banner's own bounds on each of its marks, laid stiff together
+        return { name: "Les Mewsérables", tags: ["common"], stripes: false,
         body: [{ f: "#2a4a9a", uv: true, d: "M-0.5 -0.6L0.6 -0.6L13 10.6L11.9 10.6Z" }, { f: "#f2efe8", uv: true, d: "M0.6 -0.6L1.7 -0.6L14.1 10.6L13 10.6Z" },
-            { f: "#c8242a", uv: true, d: "M1.7 -0.6L2.8 -0.6L15.2 10.6L14.1 10.6Z" }, { s: "#141018", w: 0.25, uv: true, d: "M-0.5 -0.6L11.9 10.6M2.8 -0.6L15.2 10.6" }],
-        head: [{ f: "#2a4a9a", d: "M1.6 10.4Q4 11.8 6 12.2L6.4 13.4Q3.6 13 1.4 11.6Z" }],
-        top: [held({ lift: 1, laid: 17, s: "#5a3e1e", w: 0.6, d: "M3.4 13L3.4 1" }), held({ lift: 1, laid: 17, s: "#a8844c", w: 0.22, d: "M3.3 12.8L3.3 1.2" }),
-            held({ lift: 1, laid: 17, f: "#d8a830", d: "M3.4 0.2L3.75 0.9L3.4 1.3L3.05 0.9Z" }),
-            held({ lift: 1, laid: 17, f: "#c8242a", s: "#7a1014", w: 0.15, d: "M3.5 1.4Q5.4 0.6 7.2 1.4Q9 2.2 10.8 1.4L11 5.4Q9.2 6.2 7.4 5.4Q5.6 4.6 3.5 5.4Z" }),
-            held({ lift: 1, laid: 17, s: "#9a1a20", w: 0.3, d: "M6 1.4Q6.2 3.4 6.2 5M8.8 2Q9 4 9 5.8" })] })
+            { f: "#c8242a", uv: true, d: "M1.7 -0.6L2.8 -0.6L15.2 10.6L14.1 10.6Z" }, { s: "#141018", w: 0.25, uv: true, d: "M-0.5 -0.6L11.9 10.6M2.8 -0.6L15.2 10.6" },
+            { s: "#5a3e1e", w: 0.7, d: "M11.4 6.2L12.6 -9.4" + F }, { s: "#a8844c", w: 0.25, d: "M11.25 5.8L12.4 -9" + F }, { f: "#d8a830", s: "#6a4a14", w: 0.15, d: "M12.65 -10.5L13.1 -9.7L12.6 -9.2L12.2 -9.8Z" + F },
+            { f: "#2a1e14", s: "#6a5a4a", w: 0.15, d: "M10.7 5L12.1 5.1L11.9 7L10.9 6.9Z" + F },
+            { f: "#c8242a", s: "#7a1014", w: 0.2, d: "M12.55 -8.8Q15.2 -9.9 17.8 -8.8Q20.4 -7.7 23 -8.8L23.2 -3.2Q20.6 -2.1 18 -3.2Q15.4 -4.3 12.2 -3.4Z" + F },
+            { s: "#9a1a20", w: 0.35, d: "M16.2 -9Q16.4 -6.4 16.2 -3.8M19.8 -7.8Q20 -5.2 19.8 -2.6" + F }],
+        head: [{ f: "#2a4a9a", d: "M1.6 10.4Q4 11.8 6 12.2L6.4 13.4Q3.6 13 1.4 11.6Z" }] }; },
 };
 for (const id in recast) {
     const r = recast[id]();
