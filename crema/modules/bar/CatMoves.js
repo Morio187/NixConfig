@@ -1836,6 +1836,15 @@ function markD(d, c, w, uv) { // w: the width it is stroked, 0 for none; uv: see
     return out;
 }
 
+// a worn thing (a hat, glasses, a collar) dark enough to sink into a dark ground: a fill whose lightness (HSL) is under
+// 0.22 gets a thin warm edge there (CafeCat, the phone's CatView), one rule for every hat, none on a light ground
+function edgedWorn(m) {
+    const f = /^#([0-9a-f]{6}|[0-9a-f]{8})$/i.exec(m.f || ""); // #rrggbb or Qt's #aarrggbb
+    if (!f)
+        return false;
+    const v = [0, 2, 4].map(i => parseInt(f[1].slice(-6).substr(i, 2), 16) / 255);
+    return (Math.max(...v) + Math.min(...v)) / 2 < 0.22;
+}
 // ---- the head: 13 x 13 of its own pixels, where the skins' faces, hats and collars are drawn, worn at headK ----
 const headK = 0.8;
 // the live cat asleep (`asleep`) for a look: the head lies only as low as what hangs from it (a scarf's ends, a bell) still clears the floor

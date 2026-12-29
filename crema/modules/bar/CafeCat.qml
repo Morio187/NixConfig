@@ -1153,7 +1153,12 @@ Item {
                     anchors.fill: parent
                     l: [{ f: root.silhouette || "#ffffff", d: root.faceD(head.eye.shine) }]
                 }
-                // hats, glasses (on a plan's eyes), collars
+                // hats, glasses (on a plan's eyes), collars; on a dark ground a dark one's thin warm edge under them all (M.edgedWorn),
+                // so it does not sink into the ground, its own parts drawn over the edges between them
+                Repeater {
+                    model: Theme.dark ? root.lk.marks.top.filter(m => !m.paw && M.edgedWorn(m)) : []
+                    CatMark { yaw: root.yaw; pouch: root.plan.head.pouch; eyes: root.plan.head; edge: true }
+                }
                 Repeater {
                     model: root.lk.marks.top.filter(m => !m.paw)
                     CatMark { yaw: root.yaw; pouch: root.plan.head.pouch; eyes: root.plan.head }

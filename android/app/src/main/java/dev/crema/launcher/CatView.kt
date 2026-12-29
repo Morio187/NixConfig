@@ -105,6 +105,7 @@ private var darkGround = false
 // on a dark ground a look's rimDark over its rim, if it has one (CafeCat.qml rimC); a night mark only on a dark ground (CatMark.qml)
 internal fun rimOf(lk: JSONObject, dark: Boolean): String = lk.optString("rimDark").takeIf { dark && it.isNotEmpty() } ?: lk.optString("rim")
 internal fun markShows(m: JSONObject, dark: Boolean) = dark || m.optInt("night", 0) == 0
+private val wornEdge = Color(0xFFB08C64) // CafeCat.qml's edge round a dark hat on a dark ground
 private fun DrawScope.mark(m: JSONObject, d: String, alpha: Float, dk: Float = 1f) {
     if (d.isEmpty() || d == "M0 0") return
     if (!markShows(m, darkGround)) return
@@ -806,7 +807,12 @@ private fun DrawScope.drawHead(fr: CatFrame, yaw: Double, turn: Double) {
                 stroke(fc(e.line), eyeLine, 0.75f, a)
                 fill(fc(e.pupil), if (darkEyed) eye else fr.dark, a)
                 fill(fc(e.shine), Color.White, a)
-                marks(fr.marks.optJSONArray("top"), a) { y(CatGeometry.pouchD(CatGeometry.eyesOn(it, plan), plan.pouch)) } // hats, glasses (on a plan's eyes), collars (round full cheek pouches)
+                val top = fr.marks.optJSONArray("top")
+                if (darkGround && top != null) for (i in 0 until top.length()) top.getJSONObject(i).let { m -> // on a dark ground a dark worn thing's thin warm edge under them all (CatMoves.js edgedWorn)
+                    val f = color(m.optString("f"))
+                    if (!m.optBoolean("paw") && f != null && lightness(f) < 0.22f) stroke(y(CatGeometry.pouchD(CatGeometry.eyesOn(m.optString("d"), plan), plan.pouch)), wornEdge, 0.5f, a * m.optDouble("o", 1.0).toFloat())
+                }
+                marks(top, a) { y(CatGeometry.pouchD(CatGeometry.eyesOn(it, plan), plan.pouch)) } // hats, glasses (on a plan's eyes), collars (round full cheek pouches)
             }
         }
     }
