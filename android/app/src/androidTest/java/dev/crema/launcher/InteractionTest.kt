@@ -1290,7 +1290,8 @@ class InteractionTest {
             node("work-pause").performClick()
             waitFor { Work.paused(ctx, u!!) }
             assertTrue("paused", Work.paused(ctx, u!!))
-            rule.waitForIdle()
+            // the tab follows the profile's broadcast, which lands after the profile is paused (waitForIdle misses it)
+            rule.waitUntil(10000) { rule.onAllNodesWithTag("work-paused", true).fetchSemanticsNodes().isNotEmpty() }
             node("work-paused").assertExists()
             shot("work-paused")
             node("work-resume").performClick()

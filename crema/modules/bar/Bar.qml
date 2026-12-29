@@ -747,6 +747,8 @@ Scope {
                             anchors.horizontalCenter: parent.horizontalCenter
                             implicitWidth: Math.max(date.implicitWidth, week.implicitWidth)
                             implicitHeight: date.implicitHeight
+                            // an inked piece's thick outline would run under the date's baseline: lifted clear of it
+                            transform: Translate { y: Theme.world.outline === "inked" ? -1 : 0 }
                             // a pricked piece's needle line runs behind the date, not through it (Outline.qml)
                             Rectangle {
                                 visible: Theme.world.outline === "pricked"

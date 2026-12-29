@@ -9440,6 +9440,10 @@
     "house": false,
     "pen": "saucer",
     "icons": {}
+   },
+   "system": {
+    "seed": "D24827",
+    "style": "VIBRANT"
    }
   },
   {
@@ -9672,6 +9676,10 @@
     "house": false,
     "pen": "candy",
     "icons": {}
+   },
+   "system": {
+    "seed": "5A1834",
+    "style": "RAINBOW"
    }
   },
   {
@@ -9828,6 +9836,10 @@
     "house": false,
     "pen": "gazebo",
     "icons": {}
+   },
+   "system": {
+    "seed": "A46941",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -9984,6 +9996,10 @@
     "house": false,
     "pen": "calling",
     "icons": {}
+   },
+   "system": {
+    "seed": "A8655A",
+    "style": "RAINBOW"
    }
   },
   {
