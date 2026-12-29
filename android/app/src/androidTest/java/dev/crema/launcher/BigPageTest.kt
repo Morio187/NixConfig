@@ -41,7 +41,7 @@ class BigPageTest {
         prefs.edit().putString("look", "").putInt("columns", 4).remove("hidden").putBoolean("rotate", false).remove("locked").commit()
         Widgets.save(ctx, emptyList())
         try {
-            sh("wm size 1080x2410"); sh("wm density 540"); sh("settings put system font_scale 2.0")
+            sh("wm size 1080x2410"); sh("wm density 540"); Settled.font("2.0") // before home starts: a font change under it relaunches it, lost to the scenario
             // 23 apps and a free last place: the carried app goes there
             val page = k.take(23) + "~"
             prefs.edit().putString("pins", "").putString("dock", "").putString("pages", org.json.JSONArray(listOf(org.json.JSONArray(page))).toString()).commit()
@@ -98,7 +98,7 @@ class BigPageTest {
         } finally {
             s?.close()
             sh("wm size reset"); sh("wm density reset")
-            sh("settings put system font_scale ${font.takeIf { it.toFloatOrNull() != null } ?: "1.0"}")
+            Settled.font(font.takeIf { it.toFloatOrNull() != null } ?: "1.0")
             prefs.edit().apply { before.forEach { (key, v) -> putString(key, v) } }.commit()
             appPagesState.value = null
         }

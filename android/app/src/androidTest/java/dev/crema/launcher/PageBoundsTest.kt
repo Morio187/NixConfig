@@ -72,8 +72,7 @@ class PageBoundsTest {
         ctx.getSharedPreferences("crema-counter", Context.MODE_PRIVATE).edit()
             .putString("here", JSONObject().put("line", line).put("arriveAt", System.currentTimeMillis()).put("next", 3).put("bank", 0).toString()).commit()
         // in German (-e lang de), as Android's per-app language sets it
-        InstrumentationRegistry.getArguments().getString("lang")?.let { l -> InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            ctx.getSystemService(android.app.LocaleManager::class.java).applicationLocales = android.os.LocaleList.forLanguageTags(l) } }
+        InstrumentationRegistry.getArguments().getString("lang")?.let { Settled.locales(it) } // applied before home starts
         launch()
     }
     private fun launch() {
@@ -85,7 +84,7 @@ class PageBoundsTest {
     @After fun stop() {
         scenario.close(); doc.delete(); Widgets.save(ctx, emptyList())
         ctx.getSharedPreferences("crema-counter", Context.MODE_PRIVATE).edit().clear().commit()
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { ctx.getSystemService(android.app.LocaleManager::class.java).applicationLocales = android.os.LocaleList.getEmptyLocaleList() }
+        Settled.locales("") // home closed above; applied before the next test's starts
     }
     private fun word(en: String) = Words.of(ctx.createConfigurationContext(android.content.res.Configuration(ctx.resources.configuration).apply {
         setLocales(ctx.getSystemService(android.app.LocaleManager::class.java).applicationLocales.takeIf { !it.isEmpty } ?: android.os.LocaleList.getDefault()) }), en)
@@ -305,11 +304,12 @@ class PageBoundsTest {
         fun sh(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(ui.executeShellCommand(c)).bufferedReader().use { it.readText() }
         val font = sh("settings get system font_scale").trim()
         try {
-            sh("settings put system font_scale ${InstrumentationRegistry.getArguments().getString("font", "1.3")}") // the largest is 2.0
-            scenario.close(); launch()
+            // home closed first, the font applied, home anew: changed under home, the system relaunches it, lost to the scenario
+            scenario.close(); Settled.font(InstrumentationRegistry.getArguments().getString("font", "1.3")) // the largest is 2.0
+            launch()
             all("large", ::plainBack)
         } finally {
-            sh("settings put system font_scale ${font.takeIf { it.toFloatOrNull() != null } ?: "1.0"}")
+            scenario.close(); Settled.font(font.takeIf { it.toFloatOrNull() != null } ?: "1.0"); launch() // stop() closes it again
         }
     }
 }

@@ -94,21 +94,24 @@ class PagesTest {
             val below = node("cell:0:4").fetchSemanticsNode().boundsInRoot
             assertEquals("a short page's row", node("app-page-0").fetchSemanticsNode().boundsInRoot.height / 6, below.top - first.top, 1f)
             for ((density, scale) in listOf("600" to "1.0", "480" to "1.3")) {
-                sh("wm density $density"); sh("settings put system font_scale $scale")
+                scenario.close() // home closed before the font changes: changed under it, it is relaunched and lost to the scenario
+                sh("wm density $density"); Settled.font(scale) // layout() opens it anew
                 layout(emptyList(), listOf(k.take(24)))
                 node("pager").performTouchInput { swipeLeft() }
                 val shown = runCatching { rule.waitUntil(5000) { rule.onAllNodes(hasTestTag("cell:0:23"), true).fetchSemanticsNodes().isNotEmpty() } }.isSuccess
                 assertTrue("at $density dpi, font ×$scale: the last row is on the page at all", shown)
                 rule.waitForIdle()
                 val page = node("pager").fetchSemanticsNode().boundsInRoot // the page box ends where the pager does
-                val last = node("cell:0:23").fetchSemanticsNode().boundsInRoot
+                // its own extent: boundsInRoot is clipped to the pager, so a row running past the page's end read as ending there
+                val last = node("cell:0:23").fetchSemanticsNode().let { it.positionInRoot.y + it.size.height }
                 // the cell is the row; the tile draws inside it, smaller when it must (its descenders and shadow too)
-                assertTrue("at $density dpi, font ×$scale: the last row ($last) ends inside its page ($page)", last.bottom <= page.bottom + 0.5f)
+                assertTrue("at $density dpi, font ×$scale: the last row (bottom $last) ends inside its page ($page)", last <= page.bottom + 0.5f)
                 node("cell:0:23").assertIsDisplayed()
             }
         } finally {
+            scenario.close() // stop() closes it again
             sh(if (was != null) "wm density $was" else "wm density reset")
-            sh("settings put system font_scale ${font.takeIf { it.toFloatOrNull() != null } ?: "1.0"}")
+            Settled.font(font.takeIf { it.toFloatOrNull() != null } ?: "1.0")
         }
     }
 
