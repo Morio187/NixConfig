@@ -3180,24 +3180,6 @@ const recast = {
             { f: "#7c7c76", d: "M15.4 -11L17 -9.4L18.4 -5L18.8 -0.4L17.8 5.2H15.6L16.4 -0.6L16 -6Z" + T },
             { s: "#c4c4bc", w: 0.35, d: "M10.6 3.6L10.2 0.4L10.4 -4.2L11.4 -8" + T }, { s: "#5e5e58", w: 0.3, d: "M13.2 -6.4L13.8 -3.6L13.2 -1.4" + T },
             { f: "#b8b48a", o: 0.6, d: ell(12, 1.6, 0.9, 0.6) + ell(16.6, -3.2, 0.7, 0.5) + T }] }; },
-    // a desert-tan full helmet, a raised ridge over the brow from front to back; a wide gold visor across the eyes,
-    // wrapping round the sides, the brightest thing on the cat; a separate chin piece below it, so it is no bucket
-    // (b5-visor/w2 for the visor opening and chin; w4 for the shape from several sides; no marks)
-    "guatemalan-medium-roast": () => ({ name: "Mewster Chief", tags: ["common"], stripes: false,
-        top: [{ f: "#b09a6a", s: "#3a301c", w: 0.3, d: "M0.8 6.2C0.4 0.6 2.8 -2.2 6.5 -2.2C10.2 -2.2 12.6 0.6 12.2 6.2Z" },
-            { f: "#8e7a50", d: "M8.6 -2C11 -1.4 12.6 0.6 12.2 6.2H10.2Q10.8 1.2 8.6 -2Z" },
-            { f: "#c8b488", s: "#3a301c", w: 0.2, d: "M5.6 -2.1Q6.5 -2.6 7.4 -2.1L7.6 3.6H5.4Z" },
-            { f: "#b09a6a", s: "#3a301c", w: 0.3, d: "M1 7.8L2.6 8.2L3.2 10.2Q6.5 11.4 9.8 10.2L10.4 8.2L12 7.8L11.6 10.2Q9.4 12.6 6.5 12.6Q3.6 12.6 1.4 10.2Z" },
-            { f: "#f2b82a", s: "#6a4a08", w: 0.25, d: "M0.4 4.2Q6.5 3 12.6 4.2L12.4 7.4Q6.5 8.6 0.6 7.4Z" }, { f: "#c88a14", d: "M0.5 6.4Q6.5 7.4 12.5 6.4L12.4 7.4Q6.5 8.6 0.6 7.4Z" },
-            { s: "#fff2a8", w: 0.4, d: "M2 5Q4.2 4.2 6.6 4.3" }] }),
-    // a soft red cap larger than life: a puffy crown wider than the head, soft seams to a top button, the peak only at
-    // the front, no rim behind; the front left plain (b5-redcap/w1 for the panels and the peak)
-    "kenyan-washed": () => ({ name: "Super Mewio", tags: ["common"], stripes: false,
-        top: [{ f: "#d0281e", s: "#6a0e0a", w: 0.3, d: "M0.8 4.6C0.2 0.4 2.4 -2.8 6.8 -2.8C11.2 -2.8 13 0.2 12.2 4.6Q6.5 3.4 0.8 4.6Z" },
-            { f: "#a81c14", d: "M9 -2.4C11.6 -1.6 13 0.6 12.2 4.6Q11.2 4.3 10.2 4.1Q11 0 9 -2.4Z" },
-            { s: "#9a1810", w: 0.2, d: "M6.8 -2.8Q6.2 0.4 6.5 3.8M3.6 -1.9Q2.6 0.8 2.8 4.1" }, { f: "#a81c14", d: ell(6.8, -2.8, 0.55, 0.32) },
-            { s: "#f06a58", w: 0.35, d: "M1.4 0.4Q2.6 -2 5.2 -2.6" },
-            { f: "#d8301f", s: "#6a0e0a", w: 0.3, d: "M0.6 4.2Q6.5 3 12.4 4.2Q13.6 6.4 12.4 7.2Q6.5 8.4 0.6 7.2Q-0.6 6.4 0.6 4.2Z" }, { f: "#8a140e", d: "M0.2 6.4Q6.5 7.6 12.8 6.4Q13 7 12.4 7.2Q6.5 8.4 0.6 7.2Q0 7 0.2 6.4Z" }, { s: "#f2826e", w: 0.3, d: "M1.6 4.6Q6.5 3.7 11.4 4.6" }] }),
     // a blue knight's helmet over the whole head, one slit for the eyes, a steel ridge, two steel horns fixed to the bowl, curving
     // up and forward; no shovel (b5-hornhelm/w2 for horns fixed to the bowl; w1 for the curve of the horns)
     "java-espresso": () => ({ name: "Shovel Kitten", tags: ["common"], stripes: false,
@@ -3243,13 +3225,13 @@ const recast = {
             { f: "#5a8ac8", s: "#24406a", w: 0.2, d: "M14.7 -5Q12.8 -7 12.2 -5.6Q12.6 -4.8 14.7 -5ZM14.7 -5Q16.6 -7 17.2 -5.6Q16.8 -4.8 14.7 -5Z" + T }] ,
         top: [{ f: "#5a2a5a", s: "#24102a", w: 0.25, d: "M3.4 1.4L3.6 -1.2Q6.5 -2 9.4 -1.2L9.6 1.4Q6.5 2.2 3.4 1.4Z" }, { f: "#7a4a7a", d: ell(6.5, -1.2, 2.9, 0.7) },
             { s: "#d8a838", w: 0.35, d: "M3.5 0.9Q6.5 1.7 9.5 0.9" }] }; },
-    // a brass shaving basin worn upside down as a helmet: a shallow bowl over the crown, a wide flat rim, its round neck
-    // notch cut at the front over the brow (b5-basin3/w3 for the rim and the neck notch; w1 for how deep the bowl is)
+    // an aged brass shaving basin worn upside down: a shallow bowl, a very wide flat rim tilted a little, its round neck
+    // notch cut out of the front rim so the forehead shows in it; darker and browner than Bob's yellow hat, one pale rim
+    // light (b5-basin3/w3 for the rim and the neck notch; w1 for how shallow the bowl is)
     "colombian-dark-roast": () => ({ name: "Don Purrxote", tags: ["common"], stripes: false,
-        top: [{ f: "#c8962a", s: "#5a3a08", w: 0.3, d: "M1.8 3.8Q2 -1.8 6.5 -2Q11 -1.8 11.2 3.8Z" }, { f: "#a07418", d: "M8.4 -1.8Q11 -1 11.2 3.8H9.4Q9.6 0.2 8.4 -1.8Z" },
-            { s: "#f0cc70", w: 0.4, d: "M3 2.8Q3.2 -0.4 5.6 -1.2" },
-            { f: "#d4a238", s: "#5a3a08", w: 0.3, d: "M-1.4 4.4Q0 3.2 1.8 3.6H11.2Q13 3.2 14.4 4.4Q13.2 5.6 8.2 5.7Q8 4.4 6.5 4.4Q5 4.4 4.8 5.7Q-0.2 5.6 -1.4 4.4Z" },
-            { s: "#f6dc8a", w: 0.25, d: "M-0.8 4.3Q0.4 3.7 1.8 3.9M11.2 3.9Q12.6 3.7 13.8 4.3" }] })
+        top: [{ f: "#b4842e", s: "#4a300a", w: 0.3, d: "M-2.4 4.8C-2.4 3.97 1.58 3.03 6.5 2.7C11.42 2.37 15.4 2.77 15.4 3.6C15.4 4.43 11.42 5.37 8.1 5.55C8.1 4.7 7.4 4.3 6.5 4.3C5.6 4.3 4.9 4.8 4.9 5.82C1.58 6.03 -2.4 5.63 -2.4 4.8Z" },
+            { f: "#a8782a", s: "#4a300a", w: 0.3, d: "M2.4 4.45C2.4 1.9 4.2 1 6.5 1C8.8 1 10.6 1.7 10.6 3.95Z" }, { f: "#86591c", d: "M8.4 1.3C10 1.6 10.6 2.4 10.6 3.95H9.2Q9.3 2.2 8.4 1.3Z" },
+            { s: "#ecd08e", w: 0.3, d: "M-1.6 4.4Q1 3.2 4.6 2.85" }] })
 };
 for (const id in recast) {
     const r = recast[id]();
