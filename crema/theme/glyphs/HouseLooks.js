@@ -250,12 +250,12 @@ var jasmine = {
     prop_caddy: { d: "M7 8.5H17V19A1.5 1.5 0 0 1 15.5 20.5H8.5A1.5 1.5 0 0 1 7 19ZM12 11.5C14.4 12.8 14.6 15.6 12 17.8C9.4 15.6 9.6 12.8 12 11.5ZM12 12.6V17", fill: "M7 5H17A1 1 0 0 1 18 6V8.5H6V6A1 1 0 0 1 7 5ZM10.5 5V3.6H13.5V5Z", level: "M7 8.5H17V19A1.5 1.5 0 0 1 15.5 20.5H8.5A1.5 1.5 0 0 1 7 19Z" },
     // the money: a tea leaf, solid, its midrib cut out, a short stalk
     prop_tealeaf: { d: "M5.5 18.5C5.5 10.8 10.4 5.2 19 4.8C18.8 13.4 13.2 18.5 5.5 18.5ZM5.5 18.5L3.8 20.2", fill: "M5.5 18.5C5.5 10.8 10.4 5.2 19 4.8C18.8 13.4 13.2 18.5 5.5 18.5ZM7.2 17.4L16.6 8L17.1 8.5L7.7 17.9Z" },
-    // the workspaces: a lotus on the pond, told apart by outline; with windows half open, the solid bud and two petals spread in a V
-    prop_lotus: { d: "M12 17.5C8.4 17.4 5.6 14.2 4.6 8.6C8.6 9.4 11 12.6 12 17.5ZM12 17.5C15.6 17.4 18.4 14.2 19.4 8.6C15.4 9.4 13 12.6 12 17.5ZM12 17.5V19.5M6.5 20.5H17.5", fill: "M12 4C14.8 7 15.4 11.6 12 17.5C8.6 11.6 9.2 7 12 4Z" },
+    // the workspaces: a lotus on the pond, told apart by outline; with windows half open, the solid bud between two rounded petals, narrow
+    prop_lotus: { d: "M12 17.5C9.2 17.4 7.4 14.8 7 10.8Q7 10 7.8 10.3C10 11.2 11.4 13.8 12 17.5ZM12 17.5C14.8 17.4 16.6 14.8 17 10.8Q17 10 16.2 10.3C14 11.2 12.6 13.8 12 17.5ZM12 17.5V19.5M8 20.5H16", fill: "M12 4.5C14.6 7.2 15 11.4 12 16.5C9 11.4 9.4 7.2 12 4.5Z" },
     // empty a closed bud, narrow and solid on its stalk
     prop_lotus_empty: { d: "M12 17.5V19.5M8 20.5H16", fill: "M12 3.5C15.6 7 17 11 15.6 14.6C14.9 16.3 13.6 17.5 12 17.5C10.4 17.5 9.1 16.3 8.4 14.6C7 11 8.4 7 12 3.5Z" },
-    // active in full bloom, wide and flat: the solid bud, two petals up and two lying on the water
-    prop_lotus_active: { d: "M12 16.5C8.6 16.4 5.4 14 4.2 9.6C8.2 10.2 10.8 12.6 12 16.5ZM12 16.5C15.4 16.4 18.6 14 19.8 9.6C15.8 10.2 13.2 12.6 12 16.5ZM12 16.5C8.4 18.6 4.8 18 3 15.6C6 14.4 9.2 14.6 12 16.5ZM12 16.5C15.6 18.6 19.2 18 21 15.6C18 14.4 14.8 14.6 12 16.5ZM4 20.5H20", fill: "M12 4.5C14.6 7.2 15 11.4 12 16.5C9 11.4 9.4 7.2 12 4.5Z" },
+    // active in full bloom on its pad, wide and cupped: a broad rounded petal solid in the middle, two broad petals cupped up behind it and two lying out on the pad
+    prop_lotus_active: { d: "M11.4 16.6C7.8 16.4 5.4 13.8 5.2 10.4Q5.2 9.4 6.2 9.6C8.6 10.2 10.2 11.8 10.8 13.4M12.6 16.6C16.2 16.4 18.6 13.8 18.8 10.4Q18.8 9.4 17.8 9.6C15.4 10.2 13.8 11.8 13.2 13.4M10.6 17.4C7.6 18 4.8 17.2 3.6 15.4Q3.4 14.6 4.2 14.5C6.4 14.3 8.4 14.9 9.8 15.8M13.4 17.4C16.4 18 19.2 17.2 20.4 15.4Q20.6 14.6 19.8 14.5C17.6 14.3 15.6 14.9 14.2 15.8M3 19.8C5.6 21 18.4 21 21 19.8", fill: "M12 17.2C8.8 16 8.2 10.6 10.2 7.8Q12 5.6 13.8 7.8C15.8 10.6 15.2 16 12 17.2Z" },
     // the counter: the shop's abacus, its frame, beam and three rods; the beads solid
     prop_abacus: { d: "M3.5 4.5H20.5V19.5H3.5ZM3.5 9.5H20.5M8 4.5V19.5M12 4.5V19.5M16 4.5V19.5", fill: "M6.4 6H9.6V8H6.4ZM10.4 6H13.6V8H10.4ZM14.4 6H17.6V8H14.4ZM6.4 11H9.6V13H6.4ZM10.4 11H13.6V13H10.4ZM14.4 15.5H17.6V17.5H14.4ZM6.4 15.5H9.6V17.5H6.4ZM14.4 11H17.6V13H14.4ZM10.4 15.5H13.6V17.5H10.4Z" },
     // the tray: a paper lantern on its cord, ribs down its round body; the two end caps and the tassel solid
@@ -266,19 +266,18 @@ var jasmine = {
 var pass = {
     // the launcher: an order ticket torn off the printer, two lines of order; the band at its head, where the table goes, solid
     prop_slip: { d: "M7 3.5H17A1 1 0 0 1 18 4.5V20L16.5 19L15 20L13.5 19L12 20L10.5 19L9 20L7.5 19L6 20V4.5A1 1 0 0 1 7 3.5ZM8.5 11.5H15.5M8.5 15H13.5", fill: "M7 3.5H17A1 1 0 0 1 18 4.5V8H6V4.5A1 1 0 0 1 7 3.5Z" },
-    // the tool: kitchen tongs held open, the spring ring at the top, the arms spread wide, each ending in a solid scalloped paddle
-    prop_tongs: { d: "M13.6 4.6a1.6 1.6 0 1 1-3.2 0a1.6 1.6 0 1 1 3.2 0ZM11.1 6L6.6 15.4M12.9 6L17.4 15.4", fill: "M4.2 15.4H9V19.4A1.2 1.2 0 0 1 6.6 19.4A1.2 1.2 0 0 1 4.2 19.4ZM15 15.4H19.8V19.4A1.2 1.2 0 0 1 17.4 19.4A1.2 1.2 0 0 1 15 19.4Z" },
+    // the tool: kitchen tongs, the spring bent over at the top, straight arms, the wide scalloped ends solid and facing each other
+    prop_tongs: { d: "M9.4 6.6C9.4 3 14.6 3 14.6 6.6M9.4 6.6L7 14M14.6 6.6L17 14", fill: "M5.4 13.4L8.6 13.4L10 15.2L9.2 16.3L10.4 17.3L9.7 18.4L10.6 19.5C10 20.9 7.8 21.3 6.6 20C5 18.2 4.7 15.6 5.4 13.4ZM18.6 13.4L15.4 13.4L14 15.2L14.8 16.3L13.6 17.3L14.3 18.4L13.4 19.5C14 20.9 16.2 21.3 17.4 20C19 18.2 19.3 15.6 18.6 13.4Z" },
     // the battery: a deli quart, filling, a strip of label tape on its side; the snapped-on lid solid
     prop_deli: { d: "M6.2 8.5H17.8L17 19.2A1.4 1.4 0 0 1 15.6 20.5H8.4A1.4 1.4 0 0 1 7 19.2ZM9 11.5H15V14H9Z", fill: "M6 5.5H18A1 1 0 0 1 19 6.5V8.5H5V6.5A1 1 0 0 1 6 5.5Z", level: "M6.2 8.5H17.8L17 19.2A1.4 1.4 0 0 1 15.6 20.5H8.4A1.4 1.4 0 0 1 7 19.2Z" },
     // the money (a cover, the kitchen's count of guests): the dome on its plate, solid, the knob on top
     prop_cloche: { d: "M5 17.5A7 7 0 0 1 19 17.5ZM3.5 19.5H20.5M12 10.5V9.2M13 8.2a1 1 0 1 1-2 0a1 1 0 1 1 2 0Z", fill: "M5 17.5A7 7 0 0 1 19 17.5Z" },
-    // the workspaces: a gas burner from the side, the hob plate, the grate's two cast fingers reaching in, the burner's cap solid;
-    // with windows a low flame
-    prop_burner: { d: "M3 19.5H21M4.6 19.5V14H9.4V15.8M19.4 19.5V14H14.6V15.8", fill: "M9.6 19.5Q9.8 17.6 12 17.6Q14.2 17.6 14.4 19.5ZM12 9.6C13.8 11.4 14.4 13.6 13.6 16.4C13.2 15.6 12.7 15.2 12 15C11.3 15.2 10.8 15.6 10.4 16.4C9.6 13.6 10.2 11.4 12 9.6Z" },
-    // empty the burner cold under its grate
-    prop_burner_empty: { d: "M3 19.5H21M4.6 19.5V14H9.4V15.8M19.4 19.5V14H14.6V15.8", fill: "M9.6 19.5Q9.8 17.6 12 17.6Q14.2 17.6 14.4 19.5Z" },
-    // active a full flame standing over the grate, solid
-    prop_burner_active: { d: "M3 19.5H21M4.6 19.5V14H9.4V15.8M19.4 19.5V14H14.6V15.8", fill: "M9.6 19.5Q9.8 17.6 12 17.6Q14.2 17.6 14.4 19.5ZM12 3C13.4 5.2 16.4 7 16.4 10.4C16.4 12.6 15.4 14 14 14.6C14.4 13.2 14 11.8 12.9 11C12.7 12.2 12 13.2 11 13.4C11.2 12.3 10.8 11.4 10.2 10.9C9.3 11.8 9 13.2 9.8 14.6C8.4 14 7.6 12.6 7.6 10.6C7.6 7.2 10.8 6 12 3Z" },
+    // the workspaces: a gas burner from the side, the full height of the icon: the hob plate, the grate's two cast fingers reaching in, the burner's cap solid, told apart by the flame's height; with windows a flame half way up
+    prop_burner: { d: "M2.5 20.5H21.5M4 20.5V13.5H9.2V15.4M20 20.5V13.5H14.8V15.4", fill: "M8.6 20.5Q8.8 17.8 12 17.8Q15.2 17.8 15.4 20.5ZM12 8.4C14.2 10.4 15 12.8 14.2 15.6C13.8 16.8 13 17.4 12 17.4C11 17.4 10.2 16.8 9.8 15.6C9 12.8 9.8 10.4 12 8.4Z" },
+    // empty only the pilot, a small flame on the cap
+    prop_burner_empty: { d: "M2.5 20.5H21.5M4 20.5V13.5H9.2V15.4M20 20.5V13.5H14.8V15.4", fill: "M8.6 20.5Q8.8 17.8 12 17.8Q15.2 17.8 15.4 20.5ZM12 13.8C13 14.6 13.4 15.8 12.9 17.3H11.1C10.6 15.8 11 14.6 12 13.8Z" },
+    // active a full flame from the cap to the top of the icon, three tongues, solid
+    prop_burner_active: { d: "M2.5 20.5H21.5M4 20.5V13.5H9.2V15.4M20 20.5V13.5H14.8V15.4", fill: "M8.6 20.5Q8.8 17.8 12 17.8Q15.2 17.8 15.4 20.5ZM12 2.5C13.6 5 17 7 17 11.2C17 14.2 15.6 16.4 13.4 17.3C14 15.4 13.6 13.6 12.6 12.6C12.4 14 11.6 15 10.6 15.4C10.8 14.2 10.4 13 9.6 12.4C8.6 13.6 8.4 15.4 9.4 17.3C7.6 16.4 7 14.4 7 12.4C7 8.2 10.6 6.4 12 2.5Z" },
     // the counter: a side towel hung over the rail, folded over the top, the back layer's hem showing; its stripe and the rail's ends solid
     prop_sidetowel: { d: "M3 7H7M17 7H21M7 7C7 5.4 8 4.4 9.4 4.4H14.6C16 4.4 17 5.4 17 7V19.5H7ZM7 11H17", fill: "M7 15.4H17V17.2H7ZM3 5.8H4.4V8.2H3ZM19.6 5.8H21V8.2H19.6Z" },
     // the tray: a squeeze bottle, nozzle up; the cap solid
