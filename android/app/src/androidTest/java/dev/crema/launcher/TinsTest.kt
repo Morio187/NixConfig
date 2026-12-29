@@ -259,15 +259,20 @@ class TinsTest {
     // ---- amounts typed (AmountField): tins to buy and open, spares to sell ----
     private fun sh(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(c)).bufferedReader().use { it.readText() }
     private fun ime() = sh("dumpsys input_method").contains("mInputShown=true")
-    private fun keysTop(): Int = InstrumentationRegistry.getInstrumentation().uiAutomation.windows.firstOrNull { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }
-        ?.let { w -> android.graphics.Rect().also { w.getBoundsInScreen(it) }.top } ?: Int.MAX_VALUE
     private fun typed(tag: String) = node(tag).fetchSemanticsNode().config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.EditableText) { null }?.text
-    // the node whole on screen and above the keyboard (its window's top), the pan of the window counted in
+    // the node whole in the window and above the keyboard: its top read from the root view's insets (the keyboard's
+    // accessibility window is not listed to a test, and a check against no keyboard passed with the buttons under it)
     private fun aboveKeys(tag: String) {
-        val at = IntArray(2)
-        scenario.onActivity { (it.findViewById<android.view.ViewGroup>(android.R.id.content)).getChildAt(0).getLocationOnScreen(at) }
-        val b = node(tag).fetchSemanticsNode().boundsInRoot; val top = keysTop()
-        assertTrue("$tag on screen: ${b.top + at[1]}", b.top + at[1] >= 0)
+        rule.waitForIdle()
+        val at = IntArray(2); var keys = 0; var tall = 0
+        scenario.onActivity { a ->
+            val decor = a.window.decorView; tall = decor.height
+            keys = androidx.core.view.ViewCompat.getRootWindowInsets(decor)!!.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom
+            a.findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0).getLocationInWindow(at) // a pan of the window counted in
+        }
+        assertTrue("the keyboard is up, by the window's insets: $keys", keys > 0)
+        val b = node(tag).fetchSemanticsNode().boundsInRoot; val top = tall - keys
+        assertTrue("$tag in the window: ${b.top + at[1]}", b.top + at[1] >= 0)
         assertTrue("$tag above the keyboard: its bottom ${b.bottom + at[1]}, the keyboard's top $top", b.bottom + at[1] <= top)
     }
     private fun beans(n: Long) = change { getJSONObject("counters").getJSONObject("wardrobe.json:beans").getJSONObject("laptop").put("n", n) }
@@ -308,23 +313,36 @@ class TinsTest {
         sh("settings put secure show_ime_with_hard_keyboard 1") // the emulator has a hardware keyboard: without this no soft one shows
         val id = missing().first { it.getString("tier") == "common" }.getString("id")
         give(id, 6); beans(1000)
+        change { getJSONObject("counters").getJSONObject("wardrobe.json:shinies").put("laptop", JSONObject().put("n", JSONObject().put(id, 3)).put("s", 1)) } // 2 plain spares, 2 shiny
         try {
             for (font in listOf("0.85", "2.0")) {
                 sh("settings put system font_scale $font"); Thread.sleep(1000)
                 openClub()
                 node("more-main").performClick(); rule.waitForIdle()
                 node("amount-main").performClick(); rule.waitUntil(5000) { ime() }; Thread.sleep(800) // its slide in
-                node("amount-main").performTextReplacement("2"); rule.waitForIdle(); Thread.sleep(500)
+                node("amount-main").performTextReplacement("2"); Thread.sleep(500); rule.waitForIdle()
                 shot("amount-keys-$font"); aboveKeys("amount-main"); aboveKeys("buy-main"); aboveKeys("open-main")
                 node("amount-main").performImeAction(); rule.waitUntil(5000) { !ime() }
                 tick(1000); assertEquals("Done bought nothing", 1L to 1000L, sum("tins") to sum("beans")); assertEquals("nor opened", 21L, sum("opened"))
 
                 node("club-tins").performScrollToNode(hasTestTag("sell-all")); rule.waitForIdle()
                 node("sell-all-amount").performClick(); rule.waitUntil(5000) { ime() }; Thread.sleep(800)
-                node("sell-all-amount").performTextReplacement("2"); rule.waitForIdle(); Thread.sleep(500)
+                node("sell-all-amount").performTextReplacement("2"); Thread.sleep(500); rule.waitForIdle()
                 shot("sell-keys-$font"); aboveKeys("sell-all-amount"); aboveKeys("sell-all")
                 node("sell-all-amount").performImeAction(); rule.waitUntil(5000) { !ime() }
                 tick(1000); assertEquals("Done sold nothing", 6L, owned()[id])
+                for (tag in listOf("sell-shinies", "skin")) {
+                    if (tag == "skin") { // one skin's shinies, on its card over the club
+                        node("club-tab-1").performScrollTo().performClick(); until("skin-$id"); tick(600)
+                        node("club-collection").performScrollToNode(hasTestTag("skin-$id")); node("skin-$id").performTouchInput { longClick() }; until("sell-shiny")
+                    } else { node("club-tins").performScrollToNode(hasTestTag(tag)); rule.waitForIdle() }
+                    val t = if (tag == "skin") "sell-shiny" else tag
+                    node("$t-amount").performClick(); rule.waitUntil(5000) { ime() }; Thread.sleep(800)
+                    node("$t-amount").performTextReplacement("1"); Thread.sleep(500); rule.waitForIdle()
+                    shot("$t-keys-$font"); aboveKeys("$t-amount"); aboveKeys(t)
+                    node("$t-amount").performImeAction(); rule.waitUntil(5000) { !ime() }
+                    tick(1000); assertEquals("Done sold no shiny", 3L, shinies()[id])
+                }
                 scenario.close(); scenario = ActivityScenario.launch(HomeActivity::class.java)
                 rule.waitUntil(10000) { rule.onAllNodes(hasTestTag("home"), true).fetchSemanticsNodes().size == 1 }; Thread.sleep(1500)
             }

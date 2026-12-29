@@ -112,6 +112,8 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -323,6 +325,8 @@ private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans:
             }
             Text(Words.of("Opening %1\$s of %2\$s tins").format(grouped(going.second), grouped(going.third)), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
         }
+        // the field down to the buttons, all shown over the number pad (AmountField); the tin's name may go
+        Column(Modifier.bringIntoViewRequester(area), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (several) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Step("−", Words.of("One fewer"), look, p, n > 1) { typed = "${minOf(n - 1, top)}" }
@@ -342,8 +346,7 @@ private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans:
                 }
             }
         }
-        // the buttons, shown over the number pad: the field stands just above them, the tin's name may go
-        Row(Modifier.bringIntoViewRequester(area), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             // a big count is in the amount above: the buttons leave it out, and the price may take a second line, never cut
             val lines = if (n >= 100_000) 2 else 1
             val many = n > 1 && lines == 1
@@ -356,6 +359,7 @@ private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans:
                 .clickable(role = Role.Button) { several = !several }.semantics { contentDescription = Words.of(ctx, if (several) "One at a time" else "Several at once") }.testTag("more-$id"), contentAlignment = Alignment.Center) {
                 Text("×n", color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp)
             }
+        }
         }
     }
 }
@@ -394,8 +398,10 @@ internal fun beansFor(steps: List<Pair<Long, Long>>, n: Long): Long {
 internal fun AmountField(text: String, set: (String) -> Unit, says: String, look: Look, p: Palette, area: BringIntoViewRequester, modifier: Modifier = Modifier) {
     val focus = LocalFocusManager.current
     var on by remember { mutableStateOf(false) }
-    val ime = WindowInsets.ime.getBottom(LocalDensity.current)
-    LaunchedEffect(on, ime) { if (on) area.bringIntoView() } // again as the keyboard rises, until it stands
+    val ime = WindowInsets.ime; val d = LocalDensity.current
+    // once the keyboard stands (200 ms without a change): asked sooner, the list's own keeping of the field in view, as its
+    // window shrinks, came after and left the buttons under the keys
+    LaunchedEffect(on) { if (on) snapshotFlow { ime.getBottom(d) }.collectLatest { delay(200); area.bringIntoView() } }
     BasicTextField(text, { set(digits(it)) }, modifier.widthIn(min = 72.dp, max = 180.dp).clip(CircleShape).background(p.sunken).onFocusChanged { on = it.isFocused }.semantics { contentDescription = says },
         textStyle = TextStyle(p.ink, 20.sp, fontFamily = look.world.display, textAlign = TextAlign.Center), singleLine = true, cursorBrush = SolidColor(p.ink),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { focus.clearFocus() })) { inner ->
