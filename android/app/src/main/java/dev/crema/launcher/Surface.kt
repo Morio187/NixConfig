@@ -55,7 +55,7 @@ import kotlin.math.roundToInt
 // A look's panel beyond its colour, as the laptop's Glass.qml: its texture tiled over the panel (Texture.qml), a second
 // line inside the edge for trim "double" (Trim.qml), a lit top-left and a shaded bottom-right edge for a bevel (Bevel.qml),
 // a tag's eyelet and a bamboo frame's nodes (Outline.qml, Nodes.qml), an inked panel's ink line and hard drop and a pricked
-// one's dashed line (Outline.qml); its outline (lookShape), buttons and sliders.
+// one's dashed line, a hull plate's rivets and a taped one's tape (Outline.qml); its outline (lookShape), buttons and sliders.
 // Each tile is drawn once per look, mode and density into a small bitmap and repeated by a shader: nothing per frame.
 private val tiles = ConcurrentHashMap<Pair<Tile, Float>, ImageBitmap>()
 
@@ -79,21 +79,22 @@ fun Modifier.lookSurface(look: Look, p: Palette, shape: Shape): Modifier {
     val w = look.world
     val dark = p === look.espresso
     val tile = if (dark) w.tileEspresso else w.tileLatte
-    if (tile == null && w.trim != "double" && !w.bevel && w.outline !in listOf("tag", "bamboo", "inked", "pricked")) return this
+    if (tile == null && w.trim != "double" && !w.bevel && w.outline !in listOf("tag", "bamboo", "inked", "pricked", "hull", "taped")) return this
     return drawWithCache {
         val clip = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
         val brush = tile?.let { ShaderBrush(ImageShader(bitmapOf(it, density), TileMode.Repeated, TileMode.Repeated)) }
         val edge = w.border.dp.toPx()
-        // Trim.qml's double: inset by the edge and 2, a line the edge less one (one at least), in brass
+        val tall = size.height >= 60.dp.toPx()
+        // Trim.qml's double: inset by the edge and 2, a line the edge less one (one at least), in brass (a notched
+        // frame's only on a tall panel, as Outline.qml's)
         val inset = edge + 2.dp.toPx()
-        val inner = if (w.trim == "double" && size.width > 2 * inset && size.height > 2 * inset)
+        val inner = if (w.trim == "double" && (tall || w.outline != "notched") && size.width > 2 * inset && size.height > 2 * inset)
             shape.createOutline(Size(size.width - 2 * inset, size.height - 2 * inset), layoutDirection, this) else null
         val line = max(1.dp.toPx(), edge - 1.dp.toPx())
         // Bevel.qml: an edge the border less one, lit white, shaded black by night and in the ink by day
         val bevel = max(1.dp.toPx(), edge - 1.dp.toPx())
         val lit = if (dark) Color(0x38FFFFFF) else Color(0xD0FFFFFF)
         val shade = if (dark) Color(0x70000000) else p.ink.copy(alpha = 0.22f)
-        val tall = size.height >= 60.dp.toPx()
         // Outline.qml's eyelet: a brass ring on the tag's end (a tall panel's top, a short one's left), the hole through it
         val eye = if (w.outline == "tag") (if (tall) Offset(size.width / 2, edge / 2) else Offset(edge / 2, size.height / 2)) else null
         val ring = p["brass"].copy(alpha = 1f)
@@ -119,7 +120,12 @@ fun Modifier.lookSurface(look: Look, p: Palette, shape: Shape): Modifier {
         val dash = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx())))
         val node = 3.dp.toPx(); val nodeLight = 1.dp.toPx()
         val nodeDark = p.ink.copy(alpha = 0.7f); val nodeLit = p["foam"].copy(alpha = 0.7f)
-        onDrawBehind {
+        // its hull: a rivet in each chamfered corner of a tall plate, in brass; its taped: the tape, over the edge
+        val rivet = 8.5.dp.toPx()
+        val rivets = if (w.outline == "hull" && tall) listOf(Offset(rivet, rivet), Offset(size.width - rivet, rivet),
+            Offset(rivet, size.height - rivet), Offset(size.width - rivet, size.height - rivet)) else emptyList()
+        val tape = if (w.outline == "taped") tapePath(size.width, size.height, this) else null
+        onDrawWithContent {
             drop?.let { clipPath(clip, ClipOp.Difference) { drawPath(it, dropColor) } }
             pricked?.let { translate(prickIn, prickIn) { drawOutline(it, p.ink.copy(alpha = 0.6f), style = dash) } }
             clipPath(clip) {
@@ -138,19 +144,38 @@ fun Modifier.lookSurface(look: Look, p: Palette, shape: Shape): Modifier {
                 drawRect(nodeDark, o, if (across) Size(node, e) else Size(e, node))
                 drawRect(nodeLit, if (across) o + Offset(node, 0f) else o + Offset(0f, node), if (across) Size(nodeLight, e) else Size(e, nodeLight))
             }
+            for (r in rivets) drawCircle(p["brass"], 1.5.dp.toPx(), r)
+            drawContent()
+            tape?.let { drawPath(it, tapeColor(dark)) }
         }
     }
 }
 
+// Outline.qml's taped: a strip of tape across the top-right and the bottom-left corner, from 9 to 22 dp in from the
+// corner along both edges (4 to 12 on a short panel); kept inside the panel here, where the laptop's runs past the edge
+internal fun tapePath(w: Float, h: Float, density: Density): Path = with(density) {
+    val tall = h >= 60.dp.toPx()
+    val a = (if (tall) 9.dp else 4.dp).toPx(); val b = (if (tall) 22.dp else 12.dp).toPx()
+    Path().apply {
+        moveTo(w - a, 0f); lineTo(w - b, 0f); lineTo(w, b); lineTo(w, a); close()
+        moveTo(0f, h - a); lineTo(0f, h - b); lineTo(b, h); lineTo(a, h); close()
+    }
+}
+
+// the tape's colour: masking tape, a little see-through
+internal fun tapeColor(dark: Boolean): Color = if (dark) Color(0.78f, 0.72f, 0.56f, 0.8f) else Color(0.88f, 0.8f, 0.54f, 0.85f)
+
 // A café look's panel outline (Outline.qml, Glass.qml): "arch" round along the top like a window, "tag" its end's corners
 // cut (a tall panel's top, a short one's left), "shield" a short panel's ends cut to a point and a tall one's foot drawn
 // to a point (inside the panel here: the cards sit close, a foot below would reach the next), "gable" the top rising to a
-// ridge, "skew" the sides leaning right. Else the rounded box ("inked" and "pricked" too: lookSurface draws their line).
+// ridge, "skew" the sides leaning right, "hull" all four corners chamfered, "crt" the sides bowed out round corners,
+// "notched" the four corners cut round into the panel. Else the rounded box ("inked", "pricked" and "taped" too:
+// lookSurface draws their line or tape).
 // One shape per outline, kept; its path is made when a panel's size changes, never per frame.
 private val shapes = ConcurrentHashMap<String, Shape>()
 
 fun lookShape(look: Look, radius: Dp): Shape = when (val o = look.world.outline) {
-    "arch", "tag", "shield", "gable", "skew" -> shapes.getOrPut(o) { OutlineShape(o) }
+    "arch", "tag", "shield", "gable", "skew", "hull", "crt", "notched" -> shapes.getOrPut(o) { OutlineShape(o) }
     else -> RoundedCornerShape(radius)
 }
 
@@ -179,6 +204,19 @@ internal class OutlineShape(private val kind: String) : Shape {
                     moveTo(0f, k); lineTo(w / 2, 0f); lineTo(w, k); lineTo(w, h); lineTo(0f, h) }
                 kind == "skew" -> { val c = skewCut(h, density)
                     moveTo(c, 0f); lineTo(w, 0f); lineTo(w - c, h); lineTo(0f, h) }
+                kind == "hull" -> { val c = if (tall) with(density) { 10.dp.toPx() } else min(with(density) { 8.dp.toPx() }, (h * 0.22f).roundToInt().toFloat())
+                    moveTo(c, 0f); lineTo(w - c, 0f); lineTo(w, c); lineTo(w, h - c); lineTo(w - c, h); lineTo(c, h); lineTo(0f, h - c); lineTo(0f, c) }
+                kind == "crt" -> { val r = if (tall) with(density) { 16.dp.toPx() } else min(with(density) { 12.dp.toPx() }, (h * 0.32f).roundToInt().toFloat())
+                    val b = with(density) { (if (tall) 4.dp else 2.dp).toPx() }
+                    moveTo(r, b); quadraticTo(w / 2, -b, w - r, b); quadraticTo(w - b, b, w - b, r)
+                    quadraticTo(w + b, h / 2, w - b, h - r); quadraticTo(w - b, h - b, w - r, h - b)
+                    quadraticTo(w / 2, h + b, r, h - b); quadraticTo(b, h - b, b, h - r)
+                    quadraticTo(-b, h / 2, b, r); quadraticTo(b, b, r, b) }
+                kind == "notched" -> { val n = if (tall) with(density) { 10.dp.toPx() } else min(with(density) { 7.dp.toPx() }, (h * 0.2f).roundToInt().toFloat())
+                    val q = 0.552f * n // a quarter circle round each corner, bulging into the panel
+                    moveTo(n, 0f); lineTo(w - n, 0f); cubicTo(w - n, q, w - q, n, w, n); lineTo(w, h - n)
+                    cubicTo(w - q, h - n, w - n, h - q, w - n, h); lineTo(n, h)
+                    cubicTo(n, h - q, q, h - n, 0f, h - n); lineTo(0f, n); cubicTo(q, n, n, q, n, 0f) }
                 kind == "tag" && tall -> { val c = with(density) { 16.dp.toPx() }
                     moveTo(c, 0f); lineTo(w - c, 0f); lineTo(w, c); lineTo(w, h); lineTo(0f, h); lineTo(0f, c) }
                 kind == "tag" -> { val c = h * 0.3f
@@ -196,17 +234,22 @@ internal class OutlineShape(private val kind: String) : Shape {
 }
 
 // A look's buttons (QuickToggle.qml): soft pills, square and calm, heavy plates with a 3 dp bevel, or one of the outlines
-// (a gable, skewed, pricked with a needle's dashed line, inked with a hard drop: Outline.qml); else the rounded box of
+// (a gable, skewed, pricked with a needle's dashed line, inked with a hard drop, a hull plate, a screen, taped, notched:
+// Outline.qml); else the rounded box of
 // `radius`. Clips and fills the button in `color`: put it where clip and background stood.
 fun Modifier.lookButton(look: Look, p: Palette, color: Color, radius: Dp): Modifier {
     val b = look.world.button
     val shape = when (b) { "pill" -> RoundedCornerShape(50); "square", "pricked" -> RectangleShape
-        "gable", "skew" -> shapes.getOrPut(b) { OutlineShape(b) }; else -> RoundedCornerShape(radius) }
+        "gable", "skew", "hull", "crt", "notched" -> shapes.getOrPut(b) { OutlineShape(b) }; else -> RoundedCornerShape(radius) }
     val dark = p.surface.luminance() < 0.4f // p may be a copy, so its own colour says the mode
     if (b == "inked") return drawWithCache { // the drop first, outside the clip
         val o = shape.createOutline(size, layoutDirection, this); val drop = if (dark) Color.Black else p.ink
         onDrawBehind { translate(3.dp.toPx(), 3.dp.toPx()) { drawOutline(o, drop) } }
     }.clip(shape).background(color).border(look.world.border.dp, p.ink, shape)
+    if (b == "taped") return drawWithCache { // the tape over the face and its corners, outside the clip
+        val t = tapePath(size.width, size.height, this); val c = tapeColor(dark)
+        onDrawWithContent { drawContent(); drawPath(t, c) }
+    }.clip(shape).background(color)
     if (b == "pricked") return clip(shape).background(color).drawWithCache {
         val i = look.world.border.dp.toPx() + 3.dp.toPx(); val ink = p.ink.copy(alpha = 0.6f)
         val dash = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx())))

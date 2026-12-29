@@ -312,7 +312,7 @@ Motion is fast and never delays input. The tokens are tap 70 ms, fast 120, norma
 
 ## Theme worlds
 
-50 of the café themes are whole worlds, not recolours (`crema/theme/Themes.js` `worlds`, `own`, `props`). A world
+54 of the café themes are whole worlds, not recolours (`crema/theme/Themes.js` `worlds`, `own`, `props`). A world
 changes the shell's shape, type, texture, icons, cursor, motion and things; a key a world leaves out keeps the house
 look, and the house look (`Prefs.cafeTheme` "") never changes. Theme switching is instant and reversible.
 
@@ -331,13 +331,18 @@ and surface, lettering, icon construction, motion and a signature detail, never 
   `outline` (panels, the bar's pieces and notification slips: "arch" round along the top, "tag" corners cut with a brass
   eyelet, "shield" ends cut to a point and a popup's foot below it, "inked" a thick ink line with a hard ink drop below
   and right, "pricked" a needle's dashed line inside a square edge, "gable" the top rising to a ridge, "skew" the sides
-  leaning, `Outline.qml`; "bamboo" a node across the edge every 44 px, `Nodes.qml`), `button` (control tiles: "pill",
+  leaning, "hull" four chamfered corners with a rivet in each of a tall panel's, "crt" an old screen's sides bowed out,
+  "taped" a strip of tape across the top-right and bottom-left corners, "notched" four corners cut round into the
+  panel, `Outline.qml`; "bamboo" a node across the edge every 44 px, `Nodes.qml`), `button` (control tiles: "pill",
   "square", "bevel" a heavy 3 px bevel, or one of the drawn outlines, `QuickToggle`) and `slider` ("bamboo": `CremaFill`
-  with nodes; "straw": ink stripes slanting across it). The café looks and the four newest worlds (Cup and saucer inked,
-  Dalgona game pricked, Small-town refill gabled, Phantom roast skewed) set them; the phone draws the same (`Surface.kt`
+  with nodes; "straw": ink stripes slanting across it). The café looks and the eight newest worlds (Cup and saucer inked,
+  Dalgona game pricked, Small-town refill gabled, Phantom roast skewed, Ship's cat a hull plate, Macrodata refill a
+  screen, Twenty-two minutes taped, Hollow roast notched) set them; the phone draws the same (`Surface.kt`
   `lookShape`, `lookSurface`, `lookButton`, `lookTrack`). Text stays inside the outline: a skewed panel's content is inset by its lean on
   both sides (`Glass.slant`, the phone's `lookInset`), a gabled slip's text sits under its roof, and a pricked line
-  stops behind the bar's date (a pricked toggle's text is inset past it on the phone).
+  stops behind the bar's date (a pricked toggle's text is inset past it on the phone); a texture keeps clear of chamfered,
+  bowed and notched corners (`Outline.inset`), a notched frame draws its inner rule on tall panels only (a bar piece's
+  date would sit on it), and a taped slip keeps its tape off the punched hole.
 - **Theme selector** (`modules/selector/ThemeSelector.qml` + `SelectorCard.qml`, Part `selector`, Super + Y, `State.open === "selector"`): a strong Glass shelf 30 % of the screen high slides up from the bottom edge (`normal`, the world's own entrance), with a 200 px card per look: its first chosen Workshop wallpaper (whichever preview file Steam keeps, jpg, png or a gif's first frame; listed once per opening), or where none is downloaded the look's colours under its world's texture, never blank; its emblem (painted in its own colours, or in its icon set; the house cup), its name and four of its colours, a dot on the look worn when it opened. Keys only (the owner's call): ← → choose (`qs ipc call crema themeStep n` too), Enter wears the chosen look, buying it first when it isn't owned yet (a renown look is earned, not sold; short of money, the hint line says by how much for 3.5 s), Esc closes. Nothing changes while browsing; the wallpaper follows the look worn. Cards are buttons for screen readers.
 - **A wallpaper per theme** (`services/Wall.qml`): `~/.config/crema/theme-walls.json` maps a theme id ("house" for the default look) to Workshop ids, favourite first. Switching the theme shows the first one Steam has downloaded (nothing else changes when none is); a wallpaper picked with `#` in the launcher goes to the front of the current theme's list. Nothing is downloaded by crema; off in dev copies.
 - **Rail tags** (`modules/rail/Tags.js`, `props.rail`): in a world the Alt+Tab rail hangs the world's own tag instead of the café's torn order ticket: a game cartridge (arcade worlds), a HUD panel with two corners cut (sci-fi), a case file with a folder tab, a scroll (fantasy), a square polaroid, a driftwood plank (sea and islands), a luggage tag with an eyelet, an arched top (spooky); the icon and title keep the top-left, clear of every edge. A scroll has rolled ends and curls, a plank grain lines, a knot and a darker edge (`Tags.decor`, kept off the text); a polaroid puts the window on top and the name and title in its wide bottom margin. `props-test.js` fails on a world without one.

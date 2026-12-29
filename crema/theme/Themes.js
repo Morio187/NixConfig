@@ -129,6 +129,10 @@ const brewed = [
     ["dalgona", "Dalgona game", 1700, "Honeycomb candy, a needle and one shape to save.", "Waben-Karamell, eine Nadel und eine Form, die heil bleiben muss.", 355, 0.17, 75, { motion: "snappy", idle: "balances a bean" }],
     ["refill", "Small-town refill", 1500, "A gazebo on the square and a mug that never empties.", "Ein Pavillon am Marktplatz und ein Becher, der nie leer wird.", 35, 0.1, 70, { idle: "sneaks a sip" }],
     ["phantom", "Phantom roast", 2400, "Red, black and a calling card left on the counter.", "Rot, Schwarz und eine Visitenkarte auf dem Tresen.", 25, 0.2, 0, { motion: "snappy", idle: "vanishes in smoke" }],
+    ["shipscat", "Ship's cat", 2200, "A long haul, amber lamps and one cat who makes it home.", "Eine lange Fahrt, Bernsteinlampen und eine Katze, die heimkommt.", 70, 0.13, 145, { idle: "scans" }],
+    ["macrodata", "Macrodata refill", 1900, "Cold teal, numbers that feel wrong and a melon bar for a good quarter.", "Kaltes Petrol, Zahlen, die sich falsch anfühlen, und Melone für ein gutes Quartal.", 175, 0.08, 160, { idle: "reboot" }],
+    ["twentytwo", "Twenty-two minutes", 2000, "A campfire, a marshmallow and a sun about to go.", "Ein Lagerfeuer, ein Marshmallow und eine Sonne kurz vor dem Ende.", 55, 0.17, 280, { motion: "floaty", idle: "spyglass" }],
+    ["hollowroast", "Hollow roast", 2300, "Rain on a buried city and a lantern full of glowing bugs.", "Regen über einer versunkenen Stadt und eine Laterne voller Leuchtkäfer.", 255, 0.07, 255, { motion: "snappy", idle: "hot spring" }],
     // not for sale: the café counter's renown milestone at 50 (Club.qml grants it)
     ["renowned", "Renowned", 0, "Brass, cream and gold leaf on the window.", "Messing, Creme und Blattgold am Fenster.", 80, 0.13, 75, { idle: "pulls a shot", renown: 50 }]
 ];
@@ -153,7 +157,9 @@ for (const [id, name, price, about, aboutDe, h, c, ph, x] of brewed)
 // (theme/textures/<trim>-latte.svg…). slant: headings in italic. weight: the headings' weight (0 = the face's own).
 // pip: "piece" keeps Falling blocks' falling pieces; every other world marks its workspaces with props.pip (PropPip.qml).
 // outline: the panels' shape (Outline.qml: "arch", "tag", "shield", "bamboo"; "inked" a thick ink line with a hard drop,
-// "pricked" a needle's dashed line inside a square edge, "gable" the top rising to a ridge, "skew" the sides leaning).
+// "pricked" a needle's dashed line inside a square edge, "gable" the top rising to a ridge, "skew" the sides leaning,
+// "hull" the four corners chamfered, "crt" the sides bowed out like an old screen, "taped" tape across two corners,
+// "notched" the four corners cut round into the panel).
 // button: the control tiles' ("pill", "square", "bevel", or one of the outlines above). slider: "bamboo", "straw" (CremaFill).
 const house = { round: 1, border: 1, bevel: false, solid: false, display: "Besley", ui: "Literata", caps: false, track: 0,
     sizes: null, texture: "", glyphs: "", tint: "", cursor: "", steps: 0, signature: "", pieces: [],
@@ -491,7 +497,36 @@ const worlds = {
     phantom: { round: 0, border: 2, solid: true, display: "League Gothic", ui: "Barlow Semi Condensed", caps: true, track: 1, slant: true,
         texture: "halftone", glyphs: "calling", signature: "flip", edge: "zig", shadow: "hard", enter: "dash",
         outline: "skew", button: "skew",
-        pieces: ["#e8141e", "#f2d21e", "#f4f4f4", "#0e0e0e", "#3a3a3a", "#8a0a10"] }
+        pieces: ["#e8141e", "#f2d21e", "#f4f4f4", "#0e0e0e", "#3a3a3a", "#8a0a10"] },
+    // ---- the last four of the chosen ten, read apart the same way ----
+    // a towing ship's corridors: every panel and button a bulkhead plate, its four corners chamfered and a rivet in each
+    // of a big one's (outline and button "hull"), ribbed hull plating, tall condensed capitals over an old terminal mono, amber
+    // lamps on olive; screens warm up like old monitors and a ticket flickers out like a failing light
+    shipscat: { round: 0.3, border: 2, solid: true, display: "Antonio", ui: "IBM 3270", caps: true, track: 1, weight: 700,
+        texture: "ribs", glyphs: "hull", signature: "flicker", edge: "tractor", shadow: "hard", press: "drop", enter: "crt",
+        outline: "hull", button: "hull",
+        pieces: ["#e0a63a", "#6f8a6a", "#c9d8b4", "#1c2320", "#c8401e", "#8a8070"] },
+    // a severed office floor: every panel and button a curved old monitor screen, its sides bowed out (outline and
+    // button "crt"), faint numbers drifting on it, a light terminal mono over a plain grotesk, cold teal on white;
+    // panels slide in like the lift doors and a ticket is filed away into its bin
+    macrodata: { round: 0.6, border: 1, solid: true, display: "IBM Plex Mono", ui: "IBM Plex Sans", weight: 500, track: 0.5,
+        texture: "numbers", glyphs: "bins", signature: "file", edge: "straight", enter: "slide",
+        outline: "crt", button: "crt",
+        pieces: ["#2e7a6a", "#1e4a4a", "#6a7a72", "#e8ece8", "#d8b84a", "#c8503a"] },
+    // a wooden ship held together with tape: every panel and button a round box with tape across two corners (outline
+    // and button "taped"), spiral writing on the walls, a hand-drawn face, campfire orange on deep space; panels warp in
+    // and a ticket goes down like the sun at the end of the loop
+    twentytwo: { round: 1.2, border: 2, solid: true, display: "Shantell Sans", ui: "Nunito", weight: 800,
+        texture: "nomai", glyphs: "hearth", signature: "sunset", edge: "zig", enter: "warp",
+        outline: "taped", button: "taped",
+        pieces: ["#f28a2a", "#4a8ac8", "#e8d8a0", "#3a5a3a", "#8a5a3a", "#0e0e1e"] },
+    // a buried kingdom of bugs: every panel and button a carved frame, its corners notched round (outline and button
+    // "notched"), a fine rule inside the edge, hand-inked hatching, carved Roman capitals over an old-style
+    // book face, pale ink on blue-black; panels unfurl and a ticket sinks into the dark
+    hollowroast: { round: 0, border: 1, solid: true, display: "Cinzel", ui: "Linden Hill", track: 1,
+        texture: "hatch", glyphs: "lumen", signature: "sink", edge: "straight", enter: "unfurl", trim: "double",
+        outline: "notched", button: "notched",
+        pieces: ["#e8ecf0", "#3a5a8a", "#f2d86a", "#6a7a8a", "#0c1018", "#8ab0d8"] }
 };
 // ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
 // emblem: the bar's cup and the cup icon; tool: the hot cup and other tools; battery: what fills with charge;
@@ -547,7 +582,11 @@ const props = {
     cupsaucer: { emblem: "prop_strawcup", tool: "prop_reel", battery: "prop_milkbottle", money: ["sugar cube", "sugar cubes", "prop_sugarcube"], cpu: "prop_alarmclock", memory: "prop_filmstrip", temp: "prop_teapot", disk: "prop_trunk", pip: ["prop_cuppip"], counter: "prop_dice", tray: "prop_sugarbowl", rail: "polaroid" },
     dalgona: { emblem: "prop_dalgona", tool: "prop_ladle", battery: "prop_pigbank", money: ["marble", "marbles", "prop_marble"], cpu: "prop_paengi", memory: "prop_glassbridge", temp: "prop_briquette", disk: "prop_bunks", pip: ["prop_shapecircle", "prop_shapetri", "prop_shapesq"], counter: "prop_ddakji", tray: "prop_lunchbox", rail: "card" },
     refill: { emblem: "prop_bigmug", tool: "prop_book", battery: "prop_dinerpot", money: ["pie", "pies", "prop_pieslice"], cpu: "prop_jukebox", memory: "prop_catalog", temp: "prop_thermos", disk: "prop_record", pip: ["prop_gazebo"], counter: "prop_aframe", tray: "prop_basket", rail: "tag" },
-    phantom: { emblem: "prop_domino", tool: "prop_grapple", battery: "prop_siphon", money: ["jewel", "jewels", "prop_jewel"], cpu: "prop_pocketwatch", memory: "prop_safe", temp: "prop_smokebomb", disk: "prop_swag", pip: ["prop_jagcard"], counter: "prop_tophat", tray: "prop_attache", rail: "card" }
+    phantom: { emblem: "prop_domino", tool: "prop_grapple", battery: "prop_siphon", money: ["jewel", "jewels", "prop_jewel"], cpu: "prop_pocketwatch", memory: "prop_safe", temp: "prop_smokebomb", disk: "prop_swag", pip: ["prop_jagcard"], counter: "prop_tophat", tray: "prop_attache", rail: "card" },
+    shipscat: { emblem: "prop_carrier", tool: "prop_tracker", battery: "prop_pod", money: ["share", "shares", "prop_sharechit"], cpu: "prop_terminal", memory: "prop_tapereels", temp: "prop_valve", disk: "prop_blackbox", pip: ["prop_blip"], counter: "prop_dipbird", tray: "prop_helmet", rail: "panel" },
+    macrodata: { emblem: "prop_mdr", tool: "prop_trackball", battery: "prop_bin", money: ["finger trap", "finger traps", "prop_fingertrap"], cpu: "prop_deskpod", memory: "prop_keycard", temp: "prop_thermostat", disk: "prop_lift", pip: ["prop_bins"], counter: "prop_melonbar", tray: "prop_waffle", rail: "card" },
+    twentytwo: { emblem: "prop_mallowstick", tool: "prop_banjo", battery: "prop_oxtank", money: ["marshmallow", "marshmallows", "prop_mallow"], cpu: "prop_scout", memory: "prop_spiraltext", temp: "prop_campfire", disk: "prop_woodship", pip: ["prop_tinyplanet"], counter: "prop_hourglass", tray: "prop_mallowbag", rail: "plank" },
+    hollowroast: { emblem: "prop_bugjar", tool: "prop_quill", battery: "prop_vessel", money: ["shard", "shards", "prop_shard"], cpu: "prop_stagbell", memory: "prop_foldmap", temp: "prop_hotspring", disk: "prop_bench", pip: ["prop_lumafly"], counter: "prop_lamppost", tray: "prop_gate", rail: "arch" }
 };
 // ---- words: each world's own idiom where the café had its own (the lock's door sign, the day and night hours, the
 // power menu, Keep awake), never a franchise's catchphrase or a character's name. Theme.word(key, plain) reads them; a
@@ -607,15 +646,19 @@ const words = {
     cupsaucer: vocab("Reel", "Paused", "And we're", "rolling", "Matinee from", "Late show from", "Roll the credits", "One more reel", "movie", ["reel stopped", "intermission", "leave the show", "rewind", "other picture", "the end"]),
     dalgona: vocab("Game", "Paused", "Player", "returns", "Day games from", "Night games from", "Leave the game", "One more round", "videogame_asset", ["dorm locked", "bunk down", "walk away", "next round", "other game", "game over"]),
     refill: vocab("Shop", "Closed", "Back in", "town", "Town wakes at", "Town sleeps at", "Leave town", "All-nighter", "local_library", ["sign flipped", "nap on the couch", "drive to the city", "fresh start", "other town", "porch light off"]),
-    phantom: vocab("Mask", "Off", "Welcome back,", "thief", "Daylight from", "After dark from", "Leave the hideout", "Stay on the heist", "theater_comedy", ["hideout locked", "lie low", "slip away", "new heist", "other world", "vanish"])
+    phantom: vocab("Mask", "Off", "Welcome back,", "thief", "Daylight from", "After dark from", "Leave the hideout", "Stay on the heist", "theater_comedy", ["hideout locked", "lie low", "slip away", "new heist", "other world", "vanish"]),
+    shipscat: vocab("Hyper", "Sleep", "Crew", "revived", "Ship day from", "Ship night from", "Abandon ship", "Lamps on", "radar", ["airlock sealed", "hypersleep", "leave the ship", "restart the ship", "other vessel", "self-destruct"]),
+    macrodata: vocab("Floor", "Severed", "Welcome back,", "refiner", "Shift starts at", "Lights dim at", "Clock out", "Keep refining", "dataset", ["desk locked", "break room", "leave the floor", "new quarter", "other department", "power down the floor"]),
+    twentytwo: vocab("Fire", "Banked", "Back at", "camp", "Sunrise from", "Stars out from", "Leave the system", "One more loop", "local_fire_department", ["fire banked", "nap by the fire", "launch", "new loop", "other planet", "supernova"]),
+    hollowroast: vocab("Bench", "Rest", "Back from the", "deep", "Lamplight from", "Darkness from", "Leave the kingdom", "Keep the lantern lit", "emoji_objects", ["bench rest", "dream", "leave the caverns", "wake again", "other kingdom", "lantern out"])
 };
 // each world's sound family (assets/sounds/<family>/, made by dev/make-sounds.py); none plays the house's own
 const soundFamilies = {
     blip: ["fallingblocks", "mushroomkingdom", "blocks", "pocket", "powerpellet", "blueblur"],
-    synth: ["greenrain", "lightcycle", "neonrain", "testchamber", "fluxtime", "trashplanet", "hyperspace", "darkside", "frontier", "towelday", "policebox", "spaceranger", "phantom"],
+    synth: ["greenrain", "lightcycle", "neonrain", "testchamber", "fluxtime", "trashplanet", "hyperspace", "darkside", "frontier", "towelday", "policebox", "spaceranger", "phantom", "shipscat", "macrodata"],
     spooky: ["upsidedown", "woe", "ghosttour", "slimer", "cherrypie"],
-    chime: ["greathall", "potions", "letitsnow"],
-    wood: ["wilds", "bathhouse", "forestspirit", "islandlife", "valleyfarm", "islandpark", "breakfast", "spice", "cursedrum", "teashop", "refill"],
+    chime: ["greathall", "potions", "letitsnow", "hollowroast"],
+    wood: ["wilds", "bathhouse", "forestspirit", "islandlife", "valleyfarm", "islandpark", "breakfast", "spice", "cursedrum", "teashop", "refill", "twentytwo"],
     bubble: ["reef", "wayfinder"],
     toy: ["donutyellow", "orangecouch", "papercompany", "dreamhouse", "pride", "balloonhouse", "littlechef", "yeschef", "cupsaucer", "dalgona"]
 };
@@ -638,7 +681,8 @@ const away = {
     donutyellow: "AFTER THE SHIFT", orangecouch: "OFF THE COUCH", papercompany: "OUT OF THE OFFICE", dreamhouse: "WHEN YOU STEP OUT",
     pride: "WHEN THE SUN SETS", spaceranger: "BETWEEN MISSIONS", balloonhouse: "WHILE YOU DRIFT", littlechef: "OUT OF THE KITCHEN",
     teashop: "WHILE THE TEA STEEPS", yeschef: "BETWEEN SERVICES", cupsaucer: "AT INTERMISSION", dalgona: "BETWEEN GAMES",
-    refill: "OFF ON A ROAD TRIP", phantom: "WHILE YOU LIE LOW"
+    refill: "OFF ON A ROAD TRIP", phantom: "WHILE YOU LIE LOW",
+    shipscat: "IN HYPERSLEEP", macrodata: "WHILE YOU'RE OUTSIDE", twentytwo: "UNTIL THE NEXT LOOP", hollowroast: "WHILE YOU REST"
 };
 // what every world says where it has no idiom of its own: plain words, never the café's
 const worldPlain = {
@@ -1012,7 +1056,35 @@ const own = {
                  brass: "#0e0e0e", cherry: "#c8101a", sage: "#2a7a3a" },
         espresso: { surface: "#0e0e0e", raised: "#1a1a1a", sunken: "#060606", ink: "#f4f4f4", inkSoft: "#d0d0d0", inkFaint: "#a0a0a0",
                  accent: "#ff2a34", accentInk: "#0e0000", accentSoft: "#5a0a10", liquid: "#e8141e", foam: "#f2d21e",
-                 brass: "#e8141e", cherry: "#ff4a4a", sage: "#8ad08a" } }
+                 brass: "#e8141e", cherry: "#ff4a4a", sage: "#8ad08a" } },
+    shipscat: {
+        latte: { surface: "#e4e2d6", raised: "#f0eee4", sunken: "#d4d1c2", ink: "#141a16", inkSoft: "#2e3a32", inkFaint: "#4c5850",
+                 accent: "#8a5806", accentInk: "#fff8e8", accentSoft: "#eed4a4", liquid: "#c8861a", foam: "#fbf8ee",
+                 brass: "#5a7656", cherry: "#b0321a", sage: "#4a6a42" },
+        espresso: { surface: "#0b0f0c", raised: "#161d19", sunken: "#060807", ink: "#d2dfbe", inkSoft: "#aebc9c", inkFaint: "#80907a",
+                 accent: "#e0a63a", accentInk: "#1a1004", accentSoft: "#4a3612", liquid: "#e0a63a", foam: "#c9d8b4",
+                 brass: "#4e6a4c", cherry: "#ff6a44", sage: "#8ab878" } },
+    macrodata: {
+        latte: { surface: "#e8ece8", raised: "#f6f8f6", sunken: "#d8dfda", ink: "#0e2626", inkSoft: "#1e4a4a", inkFaint: "#3e5c58",
+                 accent: "#2a7464", accentInk: "#ffffff", accentSoft: "#c2ded6", liquid: "#2e7a6a", foam: "#f2f2ea",
+                 brass: "#8a9a92", cherry: "#b0382a", sage: "#2e7a4a" },
+        espresso: { surface: "#0b1414", raised: "#132020", sunken: "#060c0c", ink: "#e4ece8", inkSoft: "#b6c8c2", inkFaint: "#869892",
+                 accent: "#6ac8b0", accentInk: "#06201a", accentSoft: "#1a4840", liquid: "#4aa890", foam: "#f2f2ea",
+                 brass: "#3a5852", cherry: "#ff7a6a", sage: "#7ac8a0" } },
+    twentytwo: {
+        latte: { surface: "#f2ead4", raised: "#fbf6e8", sunken: "#e6dcc0", ink: "#1a1a2e", inkSoft: "#34344e", inkFaint: "#55556e",
+                 accent: "#b0500a", accentInk: "#fff6ea", accentSoft: "#f4cca4", liquid: "#e07a1e", foam: "#fffaf0",
+                 brass: "#4a7ab0", cherry: "#b0381a", sage: "#3a6a3a" },
+        espresso: { surface: "#0e0e1e", raised: "#1a1a30", sunken: "#08080f", ink: "#efe2b0", inkSoft: "#cfc296", inkFaint: "#968c6c",
+                 accent: "#f28a2a", accentInk: "#1e0c00", accentSoft: "#4a2a10", liquid: "#f28a2a", foam: "#e8d8a0",
+                 brass: "#3a6aa0", cherry: "#ff6a4a", sage: "#6aa86a" } },
+    hollowroast: {
+        latte: { surface: "#e6eaee", raised: "#f4f6f8", sunken: "#d4dae2", ink: "#0c1018", inkSoft: "#283040", inkFaint: "#485264",
+                 accent: "#34527e", accentInk: "#ffffff", accentSoft: "#c4d2e8", liquid: "#c8a020", foam: "#fffbe8",
+                 brass: "#6a7a8a", cherry: "#a8283a", sage: "#3a6a4a" },
+        espresso: { surface: "#0c1018", raised: "#151b26", sunken: "#06080c", ink: "#e8ecf0", inkSoft: "#bcc4d0", inkFaint: "#8a94a4",
+                 accent: "#a8c4e8", accentInk: "#0a1220", accentSoft: "#22324a", liquid: "#f2d86a", foam: "#f2d86a",
+                 brass: "#5a6878", cherry: "#ff7a8a", sage: "#8ac0a0" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));

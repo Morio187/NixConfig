@@ -10003,6 +10003,618 @@
    }
   },
   {
+   "id": "shipscat",
+   "name": "Ship's cat",
+   "about": "A long haul, amber lamps and one cat who makes it home.",
+   "aboutDe": "Eine lange Fahrt, Bernsteinlampen und eine Katze, die heimkommt.",
+   "price": 2200,
+   "latte": {
+    "glass": "#f4e4e2d6",
+    "glassStrong": "#fbe4e2d6",
+    "surface": "#e4e2d6",
+    "raised": "#f0eee4",
+    "sunken": "#d4d1c2",
+    "ink": "#141a16",
+    "inkSoft": "#2e3a32",
+    "inkFaint": "#4c5850",
+    "accentInk": "#fff8e8",
+    "accentSoft": "#eed4a4",
+    "liquid": "#c8861a",
+    "foam": "#fbf8ee",
+    "brass": "#5a7656",
+    "cherry": "#b0321a",
+    "sage": "#4a6a42",
+    "shadow": "#38000000",
+    "accent": "#8a5806"
+   },
+   "espresso": {
+    "glass": "#f40b0f0c",
+    "glassStrong": "#fb0b0f0c",
+    "surface": "#0b0f0c",
+    "raised": "#161d19",
+    "sunken": "#060807",
+    "ink": "#d2dfbe",
+    "inkSoft": "#aebc9c",
+    "inkFaint": "#80907a",
+    "accentInk": "#1a1004",
+    "accentSoft": "#4a3612",
+    "liquid": "#e0a63a",
+    "foam": "#c9d8b4",
+    "brass": "#4e6a4c",
+    "cherry": "#ff6a44",
+    "sage": "#8ab878",
+    "shadow": "#66000000",
+    "accent": "#e0a63a"
+   },
+   "world": {
+    "round": 0.3,
+    "border": 2,
+    "bevel": false,
+    "display": "Antonio",
+    "ui": "IBM 3270",
+    "caps": true,
+    "track": 1,
+    "signature": "flicker",
+    "props": {
+     "emblem": "prop_carrier",
+     "tool": "prop_tracker",
+     "battery": "prop_pod",
+     "money": [
+      "share",
+      "shares",
+      "prop_sharechit"
+     ],
+     "cpu": "prop_terminal",
+     "memory": "prop_tapereels",
+     "temp": "prop_valve",
+     "disk": "prop_blackbox",
+     "pip": [
+      "prop_blip"
+     ],
+     "counter": "prop_dipbird",
+     "tray": "prop_helmet",
+     "rail": "panel"
+    },
+    "words": {
+     "away": "IN HYPERSLEEP",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "Hyper",
+     "lockWord": "Sleep",
+     "unlockLead": "Crew",
+     "unlockWord": "revived",
+     "lightFrom": "Ship day from",
+     "darkFrom": "Ship night from",
+     "power": "Abandon ship",
+     "awake": "Lamps on",
+     "awakeIcon": "radar",
+     "notes": [
+      "airlock sealed",
+      "hypersleep",
+      "leave the ship",
+      "restart the ship",
+      "other vessel",
+      "self-destruct"
+     ]
+    },
+    "sound": "synth",
+    "trim": "",
+    "outline": "hull",
+    "button": "hull",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 32,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M0 0h32v1H0z",
+        "color": "#14141a16",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M0 1h32v1H0z",
+        "color": "#80ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M5 4h1v1H5zM21 4h1v1h-1z",
+        "color": "#24141a16",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M0 12h32v1H0z",
+        "color": "#08141a16",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 32,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M0 0h32v1H0z",
+        "color": "#0fc9d8b4",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M0 1h32v1H0z",
+        "color": "#59000000",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M5 4h1v1H5zM21 4h1v1h-1z",
+        "color": "#1ac9d8b4",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M0 12h32v1H0z",
+        "color": "#06c9d8b4",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
+    "pip": "prop",
+    "pieces": [
+     "#e0a63a",
+     "#6f8a6a",
+     "#c9d8b4",
+     "#1c2320",
+     "#c8401e",
+     "#8a8070"
+    ],
+    "pips": [
+     []
+    ],
+    "counter": [],
+    "house": false,
+    "pen": "hull",
+    "icons": {}
+   }
+  },
+  {
+   "id": "macrodata",
+   "name": "Macrodata refill",
+   "about": "Cold teal, numbers that feel wrong and a melon bar for a good quarter.",
+   "aboutDe": "Kaltes Petrol, Zahlen, die sich falsch anfühlen, und Melone für ein gutes Quartal.",
+   "price": 1900,
+   "latte": {
+    "glass": "#f4e8ece8",
+    "glassStrong": "#fbe8ece8",
+    "surface": "#e8ece8",
+    "raised": "#f6f8f6",
+    "sunken": "#d8dfda",
+    "ink": "#0e2626",
+    "inkSoft": "#1e4a4a",
+    "inkFaint": "#3e5c58",
+    "accentInk": "#ffffff",
+    "accentSoft": "#c2ded6",
+    "liquid": "#2e7a6a",
+    "foam": "#f2f2ea",
+    "brass": "#8a9a92",
+    "cherry": "#b0382a",
+    "sage": "#2e7a4a",
+    "shadow": "#38000000",
+    "accent": "#2a7464"
+   },
+   "espresso": {
+    "glass": "#f40b1414",
+    "glassStrong": "#fb0b1414",
+    "surface": "#0b1414",
+    "raised": "#132020",
+    "sunken": "#060c0c",
+    "ink": "#e4ece8",
+    "inkSoft": "#b6c8c2",
+    "inkFaint": "#869892",
+    "accentInk": "#06201a",
+    "accentSoft": "#1a4840",
+    "liquid": "#4aa890",
+    "foam": "#f2f2ea",
+    "brass": "#3a5852",
+    "cherry": "#ff7a6a",
+    "sage": "#7ac8a0",
+    "shadow": "#66000000",
+    "accent": "#6ac8b0"
+   },
+   "world": {
+    "round": 0.6,
+    "border": 1,
+    "bevel": false,
+    "display": "IBM Plex Mono",
+    "ui": "IBM Plex Sans",
+    "caps": false,
+    "track": 0.5,
+    "signature": "file",
+    "props": {
+     "emblem": "prop_mdr",
+     "tool": "prop_trackball",
+     "battery": "prop_bin",
+     "money": [
+      "finger trap",
+      "finger traps",
+      "prop_fingertrap"
+     ],
+     "cpu": "prop_deskpod",
+     "memory": "prop_keycard",
+     "temp": "prop_thermostat",
+     "disk": "prop_lift",
+     "pip": [
+      "prop_bins"
+     ],
+     "counter": "prop_melonbar",
+     "tray": "prop_waffle",
+     "rail": "card"
+    },
+    "words": {
+     "away": "WHILE YOU'RE OUTSIDE",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "Floor",
+     "lockWord": "Severed",
+     "unlockLead": "Welcome back,",
+     "unlockWord": "refiner",
+     "lightFrom": "Shift starts at",
+     "darkFrom": "Lights dim at",
+     "power": "Clock out",
+     "awake": "Keep refining",
+     "awakeIcon": "dataset",
+     "notes": [
+      "desk locked",
+      "break room",
+      "leave the floor",
+      "new quarter",
+      "other department",
+      "power down the floor"
+     ]
+    },
+    "sound": "synth",
+    "trim": "",
+    "outline": "crt",
+    "button": "crt",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 48,
+      "h": 48,
+      "layers": [
+       {
+        "d": "M3 4h1v1h-1zM5 4h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM5 7h1v1h-1zM5 8h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM19 2h1v1h-1zM19 3h1v1h-1zM18 4h1v1h-1zM18 5h1v1h-1zM18 6h1v1h-1zM31 9h1v1h-1zM32 9h1v1h-1zM33 9h1v1h-1zM31 10h1v1h-1zM33 10h1v1h-1zM31 11h1v1h-1zM33 11h1v1h-1zM31 12h1v1h-1zM33 12h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM33 13h1v1h-1zM42 3h1v1h-1zM43 3h1v1h-1zM44 3h1v1h-1zM42 4h1v1h-1zM44 4h1v1h-1zM42 5h1v1h-1zM43 5h1v1h-1zM44 5h1v1h-1zM44 6h1v1h-1zM42 7h1v1h-1zM43 7h1v1h-1zM44 7h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM11 19h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM9 21h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM25 22h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM27 24h1v1h-1zM25 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM40 25h1v1h-1zM39 26h1v1h-1zM40 26h1v1h-1zM40 27h1v1h-1zM40 28h1v1h-1zM39 29h1v1h-1zM40 29h1v1h-1zM41 29h1v1h-1zM4 33h1v1h-1zM5 33h1v1h-1zM6 33h1v1h-1zM4 34h1v1h-1zM6 34h1v1h-1zM4 35h1v1h-1zM5 35h1v1h-1zM6 35h1v1h-1zM4 36h1v1h-1zM6 36h1v1h-1zM4 37h1v1h-1zM5 37h1v1h-1zM6 37h1v1h-1zM18 37h1v1h-1zM19 37h1v1h-1zM20 37h1v1h-1zM20 38h1v1h-1zM19 39h1v1h-1zM20 39h1v1h-1zM20 40h1v1h-1zM18 41h1v1h-1zM19 41h1v1h-1zM20 41h1v1h-1zM33 40h1v1h-1zM34 40h1v1h-1zM35 40h1v1h-1zM33 41h1v1h-1zM33 42h1v1h-1zM34 42h1v1h-1zM35 42h1v1h-1zM33 43h1v1h-1zM35 43h1v1h-1zM33 44h1v1h-1zM34 44h1v1h-1zM35 44h1v1h-1z",
+        "color": "#1a1e4a4a",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 48,
+      "h": 48,
+      "layers": [
+       {
+        "d": "M3 4h1v1h-1zM5 4h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM5 7h1v1h-1zM5 8h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM19 2h1v1h-1zM19 3h1v1h-1zM18 4h1v1h-1zM18 5h1v1h-1zM18 6h1v1h-1zM31 9h1v1h-1zM32 9h1v1h-1zM33 9h1v1h-1zM31 10h1v1h-1zM33 10h1v1h-1zM31 11h1v1h-1zM33 11h1v1h-1zM31 12h1v1h-1zM33 12h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM33 13h1v1h-1zM42 3h1v1h-1zM43 3h1v1h-1zM44 3h1v1h-1zM42 4h1v1h-1zM44 4h1v1h-1zM42 5h1v1h-1zM43 5h1v1h-1zM44 5h1v1h-1zM44 6h1v1h-1zM42 7h1v1h-1zM43 7h1v1h-1zM44 7h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM11 19h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM9 21h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM25 22h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM27 24h1v1h-1zM25 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM40 25h1v1h-1zM39 26h1v1h-1zM40 26h1v1h-1zM40 27h1v1h-1zM40 28h1v1h-1zM39 29h1v1h-1zM40 29h1v1h-1zM41 29h1v1h-1zM4 33h1v1h-1zM5 33h1v1h-1zM6 33h1v1h-1zM4 34h1v1h-1zM6 34h1v1h-1zM4 35h1v1h-1zM5 35h1v1h-1zM6 35h1v1h-1zM4 36h1v1h-1zM6 36h1v1h-1zM4 37h1v1h-1zM5 37h1v1h-1zM6 37h1v1h-1zM18 37h1v1h-1zM19 37h1v1h-1zM20 37h1v1h-1zM20 38h1v1h-1zM19 39h1v1h-1zM20 39h1v1h-1zM20 40h1v1h-1zM18 41h1v1h-1zM19 41h1v1h-1zM20 41h1v1h-1zM33 40h1v1h-1zM34 40h1v1h-1zM35 40h1v1h-1zM33 41h1v1h-1zM33 42h1v1h-1zM34 42h1v1h-1zM35 42h1v1h-1zM33 43h1v1h-1zM35 43h1v1h-1zM33 44h1v1h-1zM34 44h1v1h-1zM35 44h1v1h-1z",
+        "color": "#0fe4ece8",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
+    "pip": "prop",
+    "pieces": [
+     "#2e7a6a",
+     "#1e4a4a",
+     "#6a7a72",
+     "#e8ece8",
+     "#d8b84a",
+     "#c8503a"
+    ],
+    "pips": [
+     []
+    ],
+    "counter": [],
+    "house": false,
+    "pen": "bins",
+    "icons": {}
+   }
+  },
+  {
+   "id": "twentytwo",
+   "name": "Twenty-two minutes",
+   "about": "A campfire, a marshmallow and a sun about to go.",
+   "aboutDe": "Ein Lagerfeuer, ein Marshmallow und eine Sonne kurz vor dem Ende.",
+   "price": 2000,
+   "latte": {
+    "glass": "#f4f2ead4",
+    "glassStrong": "#fbf2ead4",
+    "surface": "#f2ead4",
+    "raised": "#fbf6e8",
+    "sunken": "#e6dcc0",
+    "ink": "#1a1a2e",
+    "inkSoft": "#34344e",
+    "inkFaint": "#55556e",
+    "accentInk": "#fff6ea",
+    "accentSoft": "#f4cca4",
+    "liquid": "#e07a1e",
+    "foam": "#fffaf0",
+    "brass": "#4a7ab0",
+    "cherry": "#b0381a",
+    "sage": "#3a6a3a",
+    "shadow": "#38000000",
+    "accent": "#b0500a"
+   },
+   "espresso": {
+    "glass": "#f40e0e1e",
+    "glassStrong": "#fb0e0e1e",
+    "surface": "#0e0e1e",
+    "raised": "#1a1a30",
+    "sunken": "#08080f",
+    "ink": "#efe2b0",
+    "inkSoft": "#cfc296",
+    "inkFaint": "#968c6c",
+    "accentInk": "#1e0c00",
+    "accentSoft": "#4a2a10",
+    "liquid": "#f28a2a",
+    "foam": "#e8d8a0",
+    "brass": "#3a6aa0",
+    "cherry": "#ff6a4a",
+    "sage": "#6aa86a",
+    "shadow": "#66000000",
+    "accent": "#f28a2a"
+   },
+   "world": {
+    "round": 1.2,
+    "border": 2,
+    "bevel": false,
+    "display": "Shantell Sans",
+    "ui": "Nunito",
+    "caps": false,
+    "track": 0,
+    "signature": "sunset",
+    "props": {
+     "emblem": "prop_mallowstick",
+     "tool": "prop_banjo",
+     "battery": "prop_oxtank",
+     "money": [
+      "marshmallow",
+      "marshmallows",
+      "prop_mallow"
+     ],
+     "cpu": "prop_scout",
+     "memory": "prop_spiraltext",
+     "temp": "prop_campfire",
+     "disk": "prop_woodship",
+     "pip": [
+      "prop_tinyplanet"
+     ],
+     "counter": "prop_hourglass",
+     "tray": "prop_mallowbag",
+     "rail": "plank"
+    },
+    "words": {
+     "away": "UNTIL THE NEXT LOOP",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "Fire",
+     "lockWord": "Banked",
+     "unlockLead": "Back at",
+     "unlockWord": "camp",
+     "lightFrom": "Sunrise from",
+     "darkFrom": "Stars out from",
+     "power": "Leave the system",
+     "awake": "One more loop",
+     "awakeIcon": "local_fire_department",
+     "notes": [
+      "fire banked",
+      "nap by the fire",
+      "launch",
+      "new loop",
+      "other planet",
+      "supernova"
+     ]
+    },
+    "sound": "wood",
+    "trim": "",
+    "outline": "taped",
+    "button": "taped",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 72,
+      "h": 72,
+      "layers": [
+       {
+        "d": "M26 24a2 2 0 0 1 2 2a4 4 0 0 1-4 4a6 6 0 0 1-6-6a8 8 0 0 1 8-8a10 10 0 0 1 10 10l5 4M41 28l3-3M54 58a1.5 1.5 0 0 1 1.5 1.5a3 3 0 0 1-3 3a4.5 4.5 0 0 1-4.5-4.5a6 6 0 0 1 6-6",
+        "color": "#121a1a2e",
+        "stroke": 1,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 72,
+      "h": 72,
+      "layers": [
+       {
+        "d": "M26 24a2 2 0 0 1 2 2a4 4 0 0 1-4 4a6 6 0 0 1-6-6a8 8 0 0 1 8-8a10 10 0 0 1 10 10l5 4M41 28l3-3M54 58a1.5 1.5 0 0 1 1.5 1.5a3 3 0 0 1-3 3a4.5 4.5 0 0 1-4.5-4.5a6 6 0 0 1 6-6",
+        "color": "#0fe8d8a0",
+        "stroke": 1,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
+    "pip": "prop",
+    "pieces": [
+     "#f28a2a",
+     "#4a8ac8",
+     "#e8d8a0",
+     "#3a5a3a",
+     "#8a5a3a",
+     "#0e0e1e"
+    ],
+    "pips": [
+     []
+    ],
+    "counter": [],
+    "house": false,
+    "pen": "hearth",
+    "icons": {}
+   }
+  },
+  {
+   "id": "hollowroast",
+   "name": "Hollow roast",
+   "about": "Rain on a buried city and a lantern full of glowing bugs.",
+   "aboutDe": "Regen über einer versunkenen Stadt und eine Laterne voller Leuchtkäfer.",
+   "price": 2300,
+   "latte": {
+    "glass": "#f4e6eaee",
+    "glassStrong": "#fbe6eaee",
+    "surface": "#e6eaee",
+    "raised": "#f4f6f8",
+    "sunken": "#d4dae2",
+    "ink": "#0c1018",
+    "inkSoft": "#283040",
+    "inkFaint": "#485264",
+    "accentInk": "#ffffff",
+    "accentSoft": "#c4d2e8",
+    "liquid": "#c8a020",
+    "foam": "#fffbe8",
+    "brass": "#6a7a8a",
+    "cherry": "#a8283a",
+    "sage": "#3a6a4a",
+    "shadow": "#38000000",
+    "accent": "#34527e"
+   },
+   "espresso": {
+    "glass": "#f40c1018",
+    "glassStrong": "#fb0c1018",
+    "surface": "#0c1018",
+    "raised": "#151b26",
+    "sunken": "#06080c",
+    "ink": "#e8ecf0",
+    "inkSoft": "#bcc4d0",
+    "inkFaint": "#8a94a4",
+    "accentInk": "#0a1220",
+    "accentSoft": "#22324a",
+    "liquid": "#f2d86a",
+    "foam": "#f2d86a",
+    "brass": "#5a6878",
+    "cherry": "#ff7a8a",
+    "sage": "#8ac0a0",
+    "shadow": "#66000000",
+    "accent": "#a8c4e8"
+   },
+   "world": {
+    "round": 0,
+    "border": 1,
+    "bevel": false,
+    "display": "Cinzel",
+    "ui": "Linden Hill",
+    "caps": false,
+    "track": 1,
+    "signature": "sink",
+    "props": {
+     "emblem": "prop_bugjar",
+     "tool": "prop_quill",
+     "battery": "prop_vessel",
+     "money": [
+      "shard",
+      "shards",
+      "prop_shard"
+     ],
+     "cpu": "prop_stagbell",
+     "memory": "prop_foldmap",
+     "temp": "prop_hotspring",
+     "disk": "prop_bench",
+     "pip": [
+      "prop_lumafly"
+     ],
+     "counter": "prop_lamppost",
+     "tray": "prop_gate",
+     "rail": "arch"
+    },
+    "words": {
+     "away": "WHILE YOU REST",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "Bench",
+     "lockWord": "Rest",
+     "unlockLead": "Back from the",
+     "unlockWord": "deep",
+     "lightFrom": "Lamplight from",
+     "darkFrom": "Darkness from",
+     "power": "Leave the kingdom",
+     "awake": "Keep the lantern lit",
+     "awakeIcon": "emoji_objects",
+     "notes": [
+      "bench rest",
+      "dream",
+      "leave the caverns",
+      "wake again",
+      "other kingdom",
+      "lantern out"
+     ]
+    },
+    "sound": "chime",
+    "trim": "double",
+    "outline": "notched",
+    "button": "notched",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 40,
+      "h": 40,
+      "layers": [
+       {
+        "d": "M4 10l4-4M6 11l4-4M8 12l4-4M24 30l5-3M25 32l5-3M26 34l5-3M30 6l3 4M32 5l3 4M34 4l3 4",
+        "color": "#140c1018",
+        "stroke": 0.8,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 40,
+      "h": 40,
+      "layers": [
+       {
+        "d": "M4 10l4-4M6 11l4-4M8 12l4-4M24 30l5-3M25 32l5-3M26 34l5-3M30 6l3 4M32 5l3 4M34 4l3 4",
+        "color": "#0fe8ecf0",
+        "stroke": 0.8,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
+    "pip": "prop",
+    "pieces": [
+     "#e8ecf0",
+     "#3a5a8a",
+     "#f2d86a",
+     "#6a7a8a",
+     "#0c1018",
+     "#8ab0d8"
+    ],
+    "pips": [
+     []
+    ],
+    "counter": [],
+    "house": false,
+    "pen": "lumen",
+    "icons": {}
+   }
+  },
+  {
    "id": "renowned",
    "name": "Renowned",
    "about": "Brass, cream and gold leaf on the window.",

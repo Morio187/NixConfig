@@ -4,7 +4,7 @@
 // The house family: looks that keep the house's own hand (Themes.js glyphs "sprinkle": Donut town, "lattice": Damn
 // fine coffee, "round": Second breakfast, "piping": Little chef, "grain": Spice harvest, "tuft": Pride rock, "bean": Orange
 // couch, "staple": Paper company, "patch": Valley farm, "heart": Dream house, "jasmine": Uncle's tea shop, "pass": Yes, chef, "saucer": Cup and saucer, "candy": Dalgona game, "gazebo": Small-town
-// refill, "calling": Phantom roast). Their marks are the house's, unchanged (House.js, and the shared skeletons it draws in its pen:
+// refill, "calling": Phantom roast, "hull": Ship's cat, "bins": Macrodata refill, "hearth": Twenty-two minutes, "lumen": Hollow roast). Their marks are the house's, unchanged (House.js, and the shared skeletons it draws in its pen:
 // Glyphs.houseMark); their props are their own, drawn here in the house pen and by its rule (House.rule: a 24 px grid,
 // strokes centred in 3..21, outer corners 2 px and inner 1 px, round caps and joins, an outline with at most one solid
 // accent, the stroke 1.5 real px and the `s` variant at 18 px and under). HouseGlyph draws them.
@@ -427,9 +427,176 @@ var calling = {
         fill: "M9.1 7.6h5.8l-.4 1.8H9.5Z", level: "M9.6 9C6 10.4 4.3 13.6 4.6 16.6C4.9 19.4 8 20.5 12 20.5S19.1 19.4 19.4 16.6C19.7 13.6 18 10.4 14.4 9Z" }
 };
 
+// Ship's cat: a towing ship's corridors, its crew's things and the cat carrier that makes it home
+var hull = {
+    // the launcher: a cat carrier seen from the front, a handle on top, the barred door and air slots on its side; the latch solid
+    prop_carrier: { d: "M5 8.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5V10A1.5 1.5 0 0 1 5 8.5ZM9 8.5V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2.5M6.5 11h7.5v6H6.5ZM9 11v6M11.5 11v6M17.5 11.5v1.5M17.5 15v1.5",
+        fill: "M13.4 13.1h1.9v1.8h-1.9Z" },
+    // the tool: a handheld motion tracker, two rings of its sweep on the screen and the grip below; the blip solid
+    prop_tracker: { d: "M6 4.5h12a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 18 16H6a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 6 4.5ZM9.5 16v4.5h5V16M7 13.5a5 5 0 0 1 10 0M9.5 13.5a2.5 2.5 0 0 1 5 0",
+        fill: "M15.2 8.6a1.1 1.1 0 1 1-2.2 0a1.1 1.1 0 1 1 2.2 0Z" },
+    // the battery: a hypersleep pod standing, its lid's window over the sleeper's place, filling; the status lamp solid
+    prop_pod: { d: "M9 3.5h6a3.5 3.5 0 0 1 3.5 3.5v11a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 18V7A3.5 3.5 0 0 1 9 3.5ZM8.5 7.5a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5v5h-7Z",
+        fill: "M11 16.2h2v1.8h-2Z", level: "M9 3.5h6a3.5 3.5 0 0 1 3.5 3.5v11a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 18V7A3.5 3.5 0 0 1 9 3.5Z" },
+    // the money: a crew share chit, a punched card with its corner cut; the stripe solid
+    prop_sharechit: { d: "M8 4H17.5A1.5 1.5 0 0 1 19 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5V7ZM8.5 9h1M11.5 9h1M14.5 9h1M8.5 12h1M14.5 12h1M11.5 12h1",
+        fill: "M8.5 15h7v2h-7Z" },
+    // the gauges, each filling from its foot: CPU the ship's computer, a terminal over its keyboard; the cursor solid
+    prop_terminal: { d: "M5 4h14a1.5 1.5 0 0 1 1.5 1.5V15h-17V5.5A1.5 1.5 0 0 1 5 4ZM6.5 6.5h11v6h-11ZM4.5 15l-1 5.5h17l-1-5.5M7.5 18h9",
+        fill: "M8 8.5h2.2v1.6H8Z", level: "M5 4h14a1.5 1.5 0 0 1 1.5 1.5V15h-17V5.5A1.5 1.5 0 0 1 5 4Z" },
+    // memory a tape drive, two reels and the tape running between them; the hubs solid
+    prop_tapereels: { d: "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM11.5 10.5a3 3 0 1 1-6 0a3 3 0 1 1 6 0ZM18.5 10.5a3 3 0 1 1-6 0a3 3 0 1 1 6 0ZM8.5 13.5h7M6 16.5h12",
+        fill: "M9.4 10.5a.9 .9 0 1 1-1.8 0a.9 .9 0 1 1 1.8 0ZM16.4 10.5a.9 .9 0 1 1-1.8 0a.9 .9 0 1 1 1.8 0Z", level: "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" },
+    // temperature a steam valve, its wheel on the pipe; the hub solid
+    prop_valve: { d: "M18 9.5a6 6 0 1 1-12 0a6 6 0 1 1 12 0ZM12 3.5v12M6 9.5h12M10.5 15.5v5h3v-5M4 20.5h16",
+        fill: "M13.4 9.5a1.4 1.4 0 1 1-2.8 0a1.4 1.4 0 1 1 2.8 0Z", level: "M18 9.5a6 6 0 1 1-12 0a6 6 0 1 1 12 0Z" },
+    // disk the flight recorder, a carrying handle and a band round it; the plate solid
+    prop_blackbox: { d: "M5 8h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 8ZM9 8V5h6v3M3.5 12.5h17",
+        fill: "M6.5 15h4.5v2.5H6.5Z", level: "M5 8h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 8Z" },
+    // the workspaces: the motion tracker's round screen, its origin at the foot, told apart by outline; with windows a
+    // range ring and a blip on it
+    prop_blip: { d: "M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0ZM12 20v-2.5M7.5 14.5a4.5 4.5 0 0 1 9 0", fill: "M14 7a1.3 1.3 0 1 1-2.6 0a1.3 1.3 0 1 1 2.6 0Z" },
+    // empty the screen alone
+    prop_blip_empty: { d: "M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0ZM12 20v-2.5" },
+    // active the blip come close, right by the origin, its pulse round it
+    prop_blip_active: { d: "M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0ZM12 20v-2.5M15 13.5a3 3 0 1 1-6 0a3 3 0 1 1 6 0Z",
+        fill: "M13.4 13.5a1.4 1.4 0 1 1-2.8 0a1.4 1.4 0 1 1 2.8 0Z" },
+    // the counter: the galley's drinking bird dipping into its glass, on its stand; the beak solid
+    prop_dipbird: { d: "M10.5 6.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0ZM9.3 8.3L12.6 13.3M15 15a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0ZM7.5 20.5h9M12.5 11L10 20.5M12.5 11L15 20.5M17 12h3v8.5h-3",
+        fill: "M6.6 6L4 7.2L6.8 7.4Z" },
+    // the tray: a crew helmet, its domed visor on a neck ring; the lamp on top solid
+    prop_helmet: { d: "M5.5 15a6.5 6.5 0 0 1 13 0v2h-13ZM4.5 17h15v3.5h-15ZM8.5 15a3.5 3.5 0 0 1 7 0",
+        fill: "M11 5.5h2v2.2h-2Z" }
+};
+
+// Macrodata refill: a severed office floor, its terminals, its bins and the rewards for a good quarter
+var bins = {
+    // the launcher: the refiner's terminal, a curved screen in its case over the built-in keys; a group of numbers solid
+    prop_mdr: { d: "M6 3.5h12a2 2 0 0 1 2 2V14H4V5.5a2 2 0 0 1 2-2ZM7 6.5Q12 5.8 17 6.5Q17.6 9 17 11.5Q12 12.2 7 11.5Q6.4 9 7 6.5ZM4 14l-.5 3.5h17L20 14M3.5 17.5v1.5a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5v-1.5",
+        fill: "M8.6 8.2h1.5v1.6H8.6ZM11.25 8.2h1.5v1.6h-1.5ZM13.9 8.2h1.5v1.6h-1.5Z" },
+    // the tool: a trackball, the ball sunk in its low wedge of a case, two keys before it; the ball solid
+    prop_trackball: { d: "M3.5 16.5L5.5 11h13l2 5.5V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19ZM8.5 11a3.5 3.5 0 0 1 7 0M6.5 17.5h3.5M14 17.5h3.5",
+        fill: "M9.4 11a2.6 2.6 0 0 1 5.2 0Z" },
+    // the battery: a refining bin, its lid open above it, filling; the lid's label solid
+    prop_bin: { d: "M5.5 10h13v9a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19ZM4.5 6.5L19 4.2L19.4 6.6L4.9 8.9Z",
+        fill: "M10.6 6.1l3-.5.15 1-3 .5Z", level: "M5.5 10h13v9a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19Z" },
+    // the money: a finger trap, a woven tube with its weave crossing; one end solid
+    prop_fingertrap: { d: "M4.5 9.5h15a2.5 2.5 0 0 1 0 5h-15a2.5 2.5 0 0 1 0-5ZM8 9.5L11 14.5M11 9.5L14 14.5M14 9.5L17 14.5M11 9.5L8 14.5M14 9.5L11 14.5M17 9.5L14 14.5",
+        fill: "M4.5 9.5H6v5H4.5a2.5 2.5 0 0 1 0-5Z" },
+    // the gauges, each filling from its foot: CPU the four desks of the department, a cross of partitions between them; one desk taken, solid
+    prop_deskpod: { d: "M12 3.5v17M3.5 12h17M6 6h3.5v3.5H6ZM14.5 6H18v3.5h-3.5ZM6 14.5h3.5V18H6ZM14.5 14.5H18V18h-3.5Z",
+        fill: "M15 15h2.5v2.5H15Z", level: "M3.5 3.5h17v17h-17Z" },
+    // memory a key card on its clip, a blank photo square and a line of text; the photo solid
+    prop_keycard: { d: "M7 6h10a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 17 20H7a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 7 6ZM10 6V3.5h4V6M8.5 16.5h7",
+        fill: "M9.5 9h5v4.5h-5Z", level: "M7 6h10a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 17 20H7a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 7 6Z" },
+    // temperature a round wall thermostat, its scale in ticks and the pointer solid
+    prop_thermostat: { d: "M19.5 12a7.5 7.5 0 1 1-15 0a7.5 7.5 0 1 1 15 0ZM15.5 12a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0ZM7.4 7.4l1 1M12 6v1.4M16.6 7.4l-1 1",
+        fill: "M12.6 12.4L11.4 12.4L12 8.4Z", level: "M19.5 12a7.5 7.5 0 1 1-15 0a7.5 7.5 0 1 1 15 0Z" },
+    // disk the lift down to the floor, its two doors shut under the floor light; the light solid
+    prop_lift: { d: "M5 3.5h14v17H5ZM5 7.5h14M12 7.5v13M3.5 20.5h17",
+        fill: "M10.5 4.8h3v1.4h-3Z", level: "M5 3.5h14v17H5Z" },
+    // the workspaces: four refining bins in a row, told apart by outline; with windows a group of numbers over them
+    prop_bins: { d: "M3.5 13h3.5v6.5H3.5ZM8 13h3.5v6.5H8ZM12.5 13H16v6.5h-3.5ZM17 13h3.5v6.5H17Z",
+        fill: "M9.6 7.4a.9 .9 0 1 1-1.8 0a.9 .9 0 1 1 1.8 0ZM12.9 6.2a.9 .9 0 1 1-1.8 0a.9 .9 0 1 1 1.8 0ZM16.2 7.4a.9 .9 0 1 1-1.8 0a.9 .9 0 1 1 1.8 0ZM11.25 9.9a.9 .9 0 1 1-1.8 0a.9 .9 0 1 1 1.8 0ZM14.55 9.9a.9 .9 0 1 1-1.8 0a.9 .9 0 1 1 1.8 0Z" },
+    // empty the bins alone, lids on
+    prop_bins_empty: { d: "M3.5 13h3.5v6.5H3.5ZM8 13h3.5v6.5H8ZM12.5 13H16v6.5h-3.5ZM17 13h3.5v6.5H17ZM3 11.5h4.5M7.5 11.5h4.5M12 11.5h4.5M16.5 11.5h4.5" },
+    // active one bin's lid thrown open and the numbers falling into it
+    prop_bins_active: { d: "M3.5 13h3.5v6.5H3.5ZM8 13h3.5v6.5H8ZM12.5 13H16v6.5h-3.5ZM17 13h3.5v6.5H17ZM12.5 13L14.5 8.5",
+        fill: "M8.9 15.2h1.7v1.7H8.9ZM8.9 9.2h1.7v1.7H8.9ZM8.9 5.7h1.7v1.7H8.9Z" },
+    // the counter: a melon bar, three wedges standing on a long tray; one wedge solid
+    prop_melonbar: { d: "M3.5 17h17l-1.5 3H5ZM4.5 17a3.25 3.25 0 0 1 6.5 0M8.75 17a3.25 3.25 0 0 1 6.5 0M13 17a3.25 3.25 0 0 1 6.5 0",
+        fill: "M14.3 17a1.95 1.95 0 0 1 3.9 0Z" },
+    // the tray: a square waffle on its plate for the party, its grid; the pat of butter solid
+    prop_waffle: { d: "M6 5h12v12H6ZM10 5v12M14 5v12M6 9h12M6 13h12M3.5 19.5h17",
+        fill: "M10.6 9.6h2.8v2.8h-2.8Z" }
+};
+
+// Twenty-two minutes: a campfire on a tiny wooden planet, a ship held with tape and a sun about to go
+var hearth = {
+    // the launcher: a marshmallow toasted on a stick, its far end browned solid
+    prop_mallowstick: { d: "M4.5 19.5L13.5 10.5M16.1 4.6L19.4 7.9L15.1 12.2L11.8 8.9Z",
+        fill: "M16.1 4.6L19.4 7.9L17.9 9.4L14.6 6.1Z" },
+    // the tool: a banjo, its round drum, the neck and the head with its pegs; the drum's skin solid
+    prop_banjo: { d: "M14.5 15.5a5 5 0 1 1-10 0a5 5 0 1 1 10 0ZM13.1 11.9L18.5 5.5M17.2 3.6L20.4 6.8M17.4 4.6l1 1M8 15.5h3",
+        fill: "M12.5 15.5a3 3 0 1 1-6 0a3 3 0 1 1 6 0Z" },
+    // the battery: the suit's oxygen tank, a valve on its neck, filling; the band round it solid
+    prop_oxtank: { d: "M8 8a4 4 0 0 1 8 0v11a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 8 19ZM10.5 4.4V3.5h3v.9M15.5 6.5h2",
+        fill: "M8 10.5h8v1.8H8Z", level: "M8 8a4 4 0 0 1 8 0v11a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 8 19Z" },
+    // the money: a marshmallow standing, its top toasted solid
+    prop_mallow: { d: "M6.5 8a5.5 2 0 0 1 11 0v8.5a5.5 2 0 0 1-11 0ZM6.5 8a5.5 2 0 0 0 11 0",
+        fill: "M6.5 8a5.5 2 0 0 1 11 0a5.5 2 0 0 1-11 0Z" },
+    // the gauges, each filling from its foot: CPU the scout, a round probe, its lens and the aerial; the lens solid
+    prop_scout: { d: "M18.5 13.5a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0ZM12 7V3.5M10.5 3.5h3M5.5 13.5h3M15.5 13.5h3",
+        fill: "M14 13.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0Z", level: "M18.5 13.5a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0Z" },
+    // memory old writing on a stone tablet, its line running in a spiral; the spiral's heart solid
+    prop_spiraltext: { d: "M5 3.5h14a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5ZM12 12a1.3 1.3 0 0 1 1.3 1.3a2.6 2.6 0 0 1-2.6 2.6a3.9 3.9 0 0 1-3.9-3.9a5.2 5.2 0 0 1 5.2-5.2a5.2 5.2 0 0 1 5.2 5.2",
+        fill: "M12.9 12.6a.9 .9 0 1 1-1.8 0a.9 .9 0 1 1 1.8 0Z", level: "M5 3.5h14a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5Z" },
+    // temperature the campfire, its flame over two crossed logs; the heart of the fire solid
+    prop_campfire: { d: "M12 3.5c1.2 3 4.5 4.5 4.5 8.5a4.5 4.5 0 0 1-9 0c0-2 .8-3.3 2-4.3c0 1.5.8 2.4 1.6 2.8C10.6 8 11.2 5.5 12 3.5ZM4.5 20.5L19.5 17M4.5 17L19.5 20.5",
+        fill: "M12 11.2c.8 1 2 1.6 2 3a2 2 0 0 1-4 0c0-1.4 1.2-2 2-3Z", level: "M12 3.5c1.2 3 4.5 4.5 4.5 8.5a4.5 4.5 0 0 1-9 0c0-2 .8-3.3 2-4.3c0 1.5.8 2.4 1.6 2.8C10.6 8 11.2 5.5 12 3.5Z" },
+    // disk the little wooden ship on its three legs, a round window in its nose; the window solid
+    prop_woodship: { d: "M12 3.5c3.6 0 6 3.2 6 7.5V15H6v-4c0-4.3 2.4-7.5 6-7.5ZM6 15l-2 5.5M18 15l2 5.5M12 15v5.5M6.3 11.5h11.4",
+        fill: "M13.8 8.2a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0Z", level: "M12 3.5c3.6 0 6 3.2 6 7.5V15H6v-4c0-4.3 2.4-7.5 6-7.5Z" },
+    // the workspaces: a tiny planet, told apart by outline; with windows a tree stands on it
+    prop_tinyplanet: { d: "M18 14.5a6 6 0 1 1-12 0a6 6 0 1 1 12 0ZM12 8.5V7M10.2 7L12 3.8L13.8 7Z" },
+    // empty the planet bare
+    prop_tinyplanet_empty: { d: "M18 14.5a6 6 0 1 1-12 0a6 6 0 1 1 12 0Z" },
+    // active a campfire lit beside the tree, its flame solid, and the planet's horizon drawn
+    prop_tinyplanet_active: { d: "M18 14.5a6 6 0 1 1-12 0a6 6 0 1 1 12 0ZM12 8.5V7M10.2 7L12 3.8L13.8 7ZM6.6 12h10.8",
+        fill: "M16 5.6c.5.8 1.4 1.3 1.4 2.3a1.3 1.3 0 0 1-2.6 0c0-.7.6-1.2 1.2-2.3Z" },
+    // the counter: an hourglass, the twin bulbs and the sand piling in the lower one solid
+    prop_hourglass: { d: "M6.5 3.5h11M6.5 20.5h11M8 3.5c0 4.5 4 5.5 4 8.5s-4 4-4 8.5M16 3.5c0 4.5-4 5.5-4 8.5s4 4 4 8.5",
+        fill: "M9.1 19.6c.5-1.8 2.9-2.5 2.9-3.5c0 1 2.4 1.7 2.9 3.5Z" },
+    // the tray: a bag of marshmallows by the fire, rolled at the top; the label solid
+    prop_mallowbag: { d: "M7 7.5h10l1.5 13H5.5ZM7 7.5L8 4h8l1 3.5M8.5 5.8h7",
+        fill: "M14 13.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0Z" }
+};
+
+// Hollow roast: a buried kingdom of bugs in the rain, its lanterns, benches and old roads
+var lumen = {
+    // the launcher: a lantern jar of glowing bugs, its ring on top; the bug inside solid
+    prop_bugjar: { d: "M8 7.5h8v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2ZM7 7.5h10M9.5 7.5V5.5h5v2M10.5 5.5a1.5 1.5 0 0 1 3 0M10.4 12.4L9 11.4M13.6 12.4L15 11.4",
+        fill: "M13.2 13.8a1.2 1.7 0 1 1-2.4 0a1.2 1.7 0 1 1 2.4 0Z" },
+    // the tool: a mapmaker's quill, its vane swept back and the nib down; the nib solid
+    prop_quill: { d: "M20 4C14.5 4.5 10 9 8.5 15L7.5 18M8.5 15c3-.2 6.8-2.6 8.8-6M11.4 11.8L13.6 13",
+        fill: "M7.5 18L6.4 20.5L8.6 19.3Z" },
+    // the battery: a round vessel for the bugs' pale light, its stopper solid, filling
+    prop_vessel: { d: "M10 6h4v2.2a6.5 6.5 0 1 1-4 0Z",
+        fill: "M9.4 3.5h5.2v2.5H9.4Z", level: "M10 6h4v2.2a6.5 6.5 0 1 1-4 0Z" },
+    // the money: a pale shard of shell, its facets cut; the top facet solid
+    prop_shard: { d: "M12 3.5L18.5 9.5L16 20H8L5.5 9.5ZM5.5 9.5L12 12L18.5 9.5M12 12V20",
+        fill: "M12 3.5L18.5 9.5L12 12L5.5 9.5Z" },
+    // the gauges, each filling from its foot: CPU the bell at the travellers' station, hung from its bar; the clapper solid
+    prop_stagbell: { d: "M6 17.5C7 16 7 13 7.5 10.5a4.5 4.5 0 0 1 9 0c.5 2.5.5 5.5 1.5 7ZM4.5 17.5h15M12 6V3.5M8.5 3.5h7",
+        fill: "M13.3 19.2a1.3 1.3 0 1 1-2.6 0a1.3 1.3 0 1 1 2.6 0Z", level: "M6 17.5C7 16 7 13 7.5 10.5a4.5 4.5 0 0 1 9 0c.5 2.5.5 5.5 1.5 7Z" },
+    // memory a folded map of the caverns, a road wandering over it; the pin solid
+    prop_foldmap: { d: "M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2ZM9 4.5v13M15 6.5v13M5.5 14c1.5-2 3-1 4.5-3s3-1 4.5-2.5",
+        fill: "M18.4 10a1.4 1.4 0 1 1-2.8 0a1.4 1.4 0 1 1 2.8 0Z", level: "M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2Z" },
+    // temperature a hot spring, its pool steaming in three wisps; a stone at its edge solid
+    prop_hotspring: { d: "M3.5 15h17c-.6 3.3-4.2 5.5-8.5 5.5S4.1 18.3 3.5 15ZM8 12c-1-1.5 1-2.5 0-4M12 12c-1-1.5 1-2.5 0-4M16 12c-1-1.5 1-2.5 0-4",
+        fill: "M7.5 17.5h9a6 2 0 0 1-9 0Z", level: "M3.5 15h17c-.6 3.3-4.2 5.5-8.5 5.5S4.1 18.3 3.5 15Z" },
+    // disk the bench to rest on, two slats for its back, curled at the ends, on four legs; the seat solid
+    prop_bench: { d: "M5.5 5.5h13M5.5 9h13M5.5 5.5C4 5.5 3.5 7.5 5 7.5M18.5 5.5C20 5.5 20.5 7.5 19 7.5M6.5 5.5v7M17.5 5.5v7M3.5 12.5h17M5.5 14.5v6M18.5 14.5v6M8.5 14.5v4M15.5 14.5v4",
+        fill: "M3.5 12h17v2.5h-17Z", level: "M3.5 5h17v15.5h-17Z" },
+    // the workspaces: a glowing bug, told apart by outline; with windows its feelers up and its tail lit
+    prop_lumafly: { d: "M12 9a2 3 0 1 1 0 6a2 3 0 1 1 0-6ZM10.2 10.6C7.6 8.2 4.6 9 5 11.4C5.4 13.2 8 13.1 10 12.6M13.8 10.6C16.4 8.2 19.4 9 19 11.4C18.6 13.2 16 13.1 14 12.6M11.2 9.2L10 6.8M12.8 9.2L14 6.8",
+        fill: "M10.2 12.4a1.8 2.4 0 0 0 3.6 0Z" },
+    // empty a dim bug, body and wings
+    prop_lumafly_empty: { d: "M12 9a2 3 0 1 1 0 6a2 3 0 1 1 0-6ZM10.2 10.6C7.6 8.2 4.6 9 5 11.4C5.4 13.2 8 13.1 10 12.6M13.8 10.6C16.4 8.2 19.4 9 19 11.4C18.6 13.2 16 13.1 14 12.6" },
+    // active the bug lit whole, its light thrown out round it
+    prop_lumafly_active: { d: "M12 9a2 3 0 1 1 0 6a2 3 0 1 1 0-6ZM10.2 10.6C7.6 8.2 4.6 9 5 11.4C5.4 13.2 8 13.1 10 12.6M13.8 10.6C16.4 8.2 19.4 9 19 11.4C18.6 13.2 16 13.1 14 12.6M11.2 9.2L10 6.8M12.8 9.2L14 6.8M12 17.5v3M7.5 16.5l-1.5 2M16.5 16.5l1.5 2",
+        fill: "M12 9a2 3 0 1 1 0 6a2 3 0 1 1 0-6Z" },
+    // the counter: a lamp post of the city in the rain, its lantern lit solid
+    prop_lamppost: { d: "M12 20.5V10M8.5 20.5h7M8.5 10h7M9.2 10l.8-4.5h4l.8 4.5M12 5.5V3.5",
+        fill: "M10.5 6.5h3l.5 2.8h-4Z" },
+    // the tray: a pointed gate into the old city, its door dark solid
+    prop_gate: { d: "M6 20.5V11c0-3.8 2.7-6.6 6-7.5c3.3.9 6 3.7 6 7.5v9.5ZM4 20.5h16",
+        fill: "M9.5 20.5V12.5c0-2 1-3.5 2.5-4.2c1.5.7 2.5 2.2 2.5 4.2v8Z" }
+};
+
 for (var g in gauges)
     sprinkle[g] = lattice[g] = round[g] = piping[g] = grain[g] = tuft[g] = bean[g] = staple[g] = patch[g] = heart[g] = jasmine[g] = pass[g] =
-        saucer[g] = candy[g] = gazebo[g] = calling[g] = gauges[g];
+        saucer[g] = candy[g] = gazebo[g] = calling[g] = hull[g] = bins[g] = hearth[g] = lumen[g] = gauges[g];
 var sets = { sprinkle: { rule: rule, drawings: sprinkle }, lattice: { rule: rule, drawings: lattice },
     round: { rule: rule, drawings: round }, piping: { rule: rule, drawings: piping },
     grain: { rule: rule, drawings: grain }, tuft: { rule: rule, drawings: tuft },
@@ -437,4 +604,6 @@ var sets = { sprinkle: { rule: rule, drawings: sprinkle }, lattice: { rule: rule
     patch: { rule: rule, drawings: patch }, heart: { rule: rule, drawings: heart },
     jasmine: { rule: rule, drawings: jasmine }, pass: { rule: rule, drawings: pass },
     saucer: { rule: rule, drawings: saucer }, candy: { rule: rule, drawings: candy },
-    gazebo: { rule: rule, drawings: gazebo }, calling: { rule: rule, drawings: calling } };
+    gazebo: { rule: rule, drawings: gazebo }, calling: { rule: rule, drawings: calling },
+    hull: { rule: rule, drawings: hull }, bins: { rule: rule, drawings: bins },
+    hearth: { rule: rule, drawings: hearth }, lumen: { rule: rule, drawings: lumen } };

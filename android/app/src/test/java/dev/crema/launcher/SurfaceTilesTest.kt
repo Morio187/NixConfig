@@ -56,6 +56,16 @@ class SurfaceTilesTest {
             }
     }
 
+    // the last four worlds' surfaces: a texture each, in both modes (ribs, numbers, nomai, hatch)
+    @Test fun theLastFourHaveTheirSurfaces() {
+        for ((id, tex) in listOf("shipscat" to 32f, "macrodata" to 48f, "twentytwo" to 72f, "hollowroast" to 40f))
+            for (m in listOf("latte", "espresso")) {
+                val t = Tile.of(world(id).getJSONObject("texture").getJSONObject(m))!!
+                assertEquals("$id $m tile", tex, t.w, 0f)
+                assertTrue("$id $m: its layers", t.layers.isNotEmpty())
+            }
+    }
+
     // round 2 (themes-test.js the same): four looks read apart by their outline, buttons and sliders, as Surface.kt's
     // lookShape, lookButton and lookTrack draw them; the house and every other look keep the plain box
     @Test fun theFourOutlinesButtonsAndSliders() {
@@ -63,7 +73,10 @@ class SurfaceTilesTest {
             "lavender" to listOf("arch", "pill", ""), "renowned" to listOf("shield", "bevel", ""),
             // the next four worlds (themes-test.js the same): inked, pricked, a gable, skewed
             "cupsaucer" to listOf("inked", "inked", "straw"), "dalgona" to listOf("pricked", "pricked", ""),
-            "refill" to listOf("gable", "gable", ""), "phantom" to listOf("skew", "skew", ""))
+            "refill" to listOf("gable", "gable", ""), "phantom" to listOf("skew", "skew", ""),
+            // the last four (themes-test.js the same): a hull plate, a screen, taped, notched
+            "shipscat" to listOf("hull", "hull", ""), "macrodata" to listOf("crt", "crt", ""),
+            "twentytwo" to listOf("taped", "taped", ""), "hollowroast" to listOf("notched", "notched", ""))
         for (l in looks) {
             val id = l.getString("id"); val w = l.getJSONObject("world")
             assertEquals(id, want[id] ?: listOf("", "", ""), listOf(w.optString("outline"), w.optString("button"), w.optString("slider")))

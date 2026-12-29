@@ -3,8 +3,8 @@ import qs.theme
 
 // Frosted panel body. Blur comes from Hyprland's layer rule on the window namespace.
 // A theme world may make it solid, square, textured and bevelled (Themes.js, worlds), and a café look give it an
-// outline of its own (Theme.world.outline): arched along the top, a tag, a shield, inked, pricked, a gable, skewed
-// (Outline.qml) or a bamboo frame (Nodes.qml).
+// outline of its own (Theme.world.outline): arched along the top, a tag, a shield, inked, pricked, a gable, skewed, a
+// hull plate, a screen, taped, notched (Outline.qml) or a bamboo frame (Nodes.qml).
 Rectangle {
     id: glass
 
@@ -34,7 +34,8 @@ Rectangle {
     }
     Texture {
         anchors.fill: parent
-        anchors.margins: (shape.drawn ? Theme.border : parent.border.width) + parent.radius / 3
+        // kept clear of chamfered, round, bowed or notched corners too
+        anchors.margins: Math.max((shape.drawn ? Theme.border : parent.border.width) + parent.radius / 3, shape.inset)
         // kept inside a cut or arched outline
         anchors.leftMargin: Math.max(anchors.margins, shape.tall && shape.kind !== "skew" ? 0 : shape.cut)
         anchors.rightMargin: Math.max(anchors.margins, shape.tall && shape.kind !== "skew" || shape.kind === "tag" ? 0 : shape.cut)

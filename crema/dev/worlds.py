@@ -23,6 +23,19 @@ def svg(w, h, body):
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" shape-rendering="crispEdges">{body}</svg>\n'
 
 
+# Macrodata refill's loose digits: 3x5 cells, '#' lit, placed at (x, y) in a 48 px tile
+DIGITS = {"0": "###,#.#,#.#,#.#,###", "1": ".#.,##.,.#.,.#.,###", "2": "###,..#,###,#..,###", "3": "###,..#,.##,..#,###",
+          "4": "#.#,#.#,###,..#,..#", "5": "###,#..,###,..#,###", "6": "###,#..,###,#.#,###", "7": "###,..#,.#.,.#.,.#.",
+          "8": "###,#.#,###,#.#,###", "9": "###,#.#,###,..#,###"}
+NUMBERS = "".join(f"M{x + c} {y + r}h1v1h-1z" for d, x, y in [("4", 3, 4), ("7", 17, 2), ("0", 31, 9), ("9", 42, 3), ("2", 9, 18),
+                  ("5", 25, 21), ("1", 39, 25), ("8", 4, 33), ("3", 18, 37), ("6", 33, 40)]
+                  for r, row in enumerate(DIGITS[d].split(",")) for c, ch in enumerate(row) if ch == "#")
+# Twenty-two minutes' spiral writing: a line curling in by half-turns, a smaller one, a short branch off the first
+SPIRALS = ("M26 24a2 2 0 0 1 2 2a4 4 0 0 1-4 4a6 6 0 0 1-6-6a8 8 0 0 1 8-8a10 10 0 0 1 10 10l5 4M41 28l3-3"
+           "M54 58a1.5 1.5 0 0 1 1.5 1.5a3 3 0 0 1-3 3a4.5 4.5 0 0 1-4.5-4.5a6 6 0 0 1 6-6")
+# Hollow roast's hatching: three clumps of three strokes, each clump leaning its own way
+HATCH = "M4 10l4-4M6 11l4-4M8 12l4-4M24 30l5-3M25 32l5-3M26 34l5-3M30 6l3 4M32 5l3 4M34 4l3 4"
+
 # ---- textures: one tile per mode, tiled over every panel ----
 TEXTURES = {
     # the well: a playfield grid, a dot where the lines cross
@@ -327,6 +340,28 @@ TEXTURES = {
     "halftone": {
         "latte": svg(10, 10, '<circle cx="2.5" cy="2.5" r="1.2" fill="#0e0e0e" fill-opacity=".07"/><circle cx="7.5" cy="7.5" r="1.2" fill="#0e0e0e" fill-opacity=".07"/>'),
         "espresso": svg(10, 10, '<circle cx="2.5" cy="2.5" r="1.2" fill="#e8141e" fill-opacity=".12"/><circle cx="7.5" cy="7.5" r="1.2" fill="#e8141e" fill-opacity=".12"/>'),
+    },
+    # Ship's cat: hull plating, a rib across it every 24 px (a dark edge, a lit one under it) and a rivet pair on it
+    "ribs": {
+        "latte": svg(32, 24, '<path d="M0 0h32v1H0z" fill="#141a16" fill-opacity=".08"/><path d="M0 1h32v1H0z" fill="#ffffff" fill-opacity=".5"/>'
+                             '<path d="M5 4h1v1H5zM21 4h1v1h-1z" fill="#141a16" fill-opacity=".14"/><path d="M0 12h32v1H0z" fill="#141a16" fill-opacity=".03"/>'),
+        "espresso": svg(32, 24, '<path d="M0 0h32v1H0z" fill="#c9d8b4" fill-opacity=".06"/><path d="M0 1h32v1H0z" fill="#000000" fill-opacity=".35"/>'
+                                '<path d="M5 4h1v1H5zM21 4h1v1h-1z" fill="#c9d8b4" fill-opacity=".1"/><path d="M0 12h32v1H0z" fill="#c9d8b4" fill-opacity=".025"/>'),
+    },
+    # Macrodata refill: the numbers on a refiner's screen, a few small digits scattered loose
+    "numbers": {
+        "latte": svg(48, 48, '<path d="%s" fill="#1e4a4a" fill-opacity=".1"/>' % NUMBERS),
+        "espresso": svg(48, 48, '<path d="%s" fill="#e4ece8" fill-opacity=".06"/>' % NUMBERS),
+    },
+    # Twenty-two minutes: old spiral writing on the walls, two lines curling in, a branch off one
+    "nomai": {
+        "latte": svg(72, 72, '<path d="%s" fill="none" stroke="#1a1a2e" stroke-opacity=".07" stroke-width="1"/>' % SPIRALS),
+        "espresso": svg(72, 72, '<path d="%s" fill="none" stroke="#e8d8a0" stroke-opacity=".06" stroke-width="1"/>' % SPIRALS),
+    },
+    # Hollow roast: hand-inked hatching, a few clumps of short strokes leaning together
+    "hatch": {
+        "latte": svg(40, 40, '<path d="%s" fill="none" stroke="#0c1018" stroke-opacity=".08" stroke-width=".8"/>' % HATCH),
+        "espresso": svg(40, 40, '<path d="%s" fill="none" stroke="#e8ecf0" stroke-opacity=".06" stroke-width=".8"/>' % HATCH),
     },
 }
 

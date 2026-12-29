@@ -80,8 +80,9 @@ Item {
             // a slip is cut at its ends, never a foot below it; a gable's rise and a skew's lean are the panels' fixed
             // ones (a lean the buttons' at a slip's height), so they never grow with the text
             tallFrom: kind === "gable" || kind === "skew" ? 0 : Infinity
-            // a tag's cut end away from the hole; a skew leans as the buttons do (its hole at the foot, inside the lean)
-            transform: Scale { origin.x: cut.width / 2; xScale: cut.kind === "skew" ? 1 : -1 }
+            // a tag's cut end away from the hole; a skew leans as the buttons do (its hole at the foot, inside the lean), and
+            // tape keeps the buttons' corners, clear of the hole
+            transform: Scale { origin.x: cut.width / 2; xScale: cut.kind === "skew" || cut.kind === "taped" ? 1 : -1 }
         }
         // The punched hole, with the rod passing through it.
         Rectangle {

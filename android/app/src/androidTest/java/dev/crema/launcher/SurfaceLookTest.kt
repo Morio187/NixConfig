@@ -204,6 +204,50 @@ class SurfaceLookTest {
         assertTrue("a dashed line inside it", (10..150).map { lum(prick(it.toFloat(), 5f)) }.let { r -> r.any { it < mid - 20 } && r.any { it > mid - 3 } })
     }
 
+    // the last four worlds, each told apart by its outline at real size: Ship's cat a riveted hull plate, Macrodata refill
+    // an old screen bowed out, Twenty-two minutes taped across two corners, Hollow roast notched round at each corner
+    @Test fun shipsCatIsARivetedHullPlate() {
+        val px = panelOf("shipscat"); val raised = lum(Looks.byId(ctx, "shipscat").palette(false).raised.toArgb())
+        assertEquals("the top-left is chamfered", green, px(3f, 3f))
+        assertEquals("and the foot-right", green, px(-3f, -3f))
+        assertTrue("the top's middle stands", px(80f, 1.5f) != green)
+        assertTrue("a rivet in the corner", lum(px(8.5f, 8.5f)) < raised - 40)
+    }
+
+    @Test fun macrodataIsAnOldScreen() {
+        val px = panelOf("macrodata")
+        assertEquals("a round corner", green, px(2f, 2f))
+        assertEquals("the top bows down to its corner", green, px(16f, 2f))
+        assertTrue("and out at its middle", px(80f, 1f) != green)
+    }
+
+    @Test fun twentyTwoIsTapedAcrossTwoCorners() {
+        val px = panelOf("twentytwo")
+        assertTrue("tape across the top-right", lum(px(-8f, 8f)) < lum(px(8f, 8f)) - 15)
+        assertTrue("and the foot-left", lum(px(8f, -8f)) < lum(px(-8f, -8f)) - 15)
+    }
+
+    @Test fun hollowRoastIsNotchedRound() {
+        val px = panelOf("hollowroast")
+        assertEquals("the top-left notched", green, px(6f, 6f))
+        assertEquals("and the foot-right", green, px(-6f, -6f))
+        assertTrue("the edge past the notch stands", px(12f, 1f) != green)
+    }
+
+    @Test fun theLastFourButtons() {
+        fun button(id: String): (Float, Float) -> Int {
+            val look = Looks.byId(ctx, id); val p = look.palette(false)
+            return drawn(170, 56) { Box(Modifier.size(160.dp, 48.dp).lookButton(look, p, p.raised, (12 * look.world.round).dp)) }
+        }
+        val hull = button("shipscat")
+        assertEquals("ship's cat's hull: a chamfer", green, hull(2f, 2f))
+        assertTrue("its middle filled", hull(80f, 24f) != green)
+        assertEquals("macrodata's screen: a round corner", green, button("macrodata")(1.5f, 1.5f))
+        val tape = button("twentytwo")
+        assertTrue("twenty-two's tape on the top-right", lum(tape(154f, 4f)) < lum(tape(80f, 24f)) - 15)
+        assertEquals("hollow roast's notch", green, button("hollowroast")(2f, 2f))
+    }
+
     @Test fun cupAndSaucerSliderIsABendyStraw() {
         val look = Looks.byId(ctx, "cupsaucer"); val p = look.palette(false)
         val px = drawn(216, 16) { Box(Modifier.size(216.dp, 16.dp).background(p.sunken).lookTrack(look, p)) }
