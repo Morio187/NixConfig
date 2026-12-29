@@ -69,10 +69,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import android.view.WindowManager
-import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -401,7 +400,6 @@ private var padFocus = 0; private var padWas = 0 // AmountFields with the focus 
 // the one field for every amount (TinCard, SellSome): the number pad, whose Done only puts it away. area: what must
 // show above the keyboard with it, its buttons too
 @Composable
-@OptIn(ExperimentalLayoutApi::class)
 internal fun AmountField(text: String, set: (String) -> Unit, says: String, look: Look, p: Palette, area: BringIntoViewRequester, modifier: Modifier = Modifier) {
     val focus = LocalFocusManager.current
     var on by remember { mutableStateOf(false) }
@@ -416,16 +414,14 @@ internal fun AmountField(text: String, set: (String) -> Unit, says: String, look
             win.setSoftInputMode(padWas and WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST.inv() or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE) }
         onDispose { if (--padFocus == 0) win.setSoftInputMode(padWas) }
     }
-    // once, when the keyboard has come all the way (its height at the target its animation runs to), a frame on: asked
-    // sooner, the list's own keeping of the field in view, as its window shrinks, came after and left the buttons under the
-    // keys. No clock: a wait timed in delays ran out at once on a test's clock, before the keyboard came; and nothing waits
-    // while no keyboard moves
-    val goal = WindowInsets.imeAnimationTarget
+    // the field down to its buttons above the keys: asked again, a frame on (once the list has laid out its shrunk window),
+    // each time the keyboard's height changes while the field has the focus, at most 120 times a focus. No clock, so a
+    // test's clock can't run it out; nothing waits while the keyboard stands still. (Waiting for imeAnimationTarget to be
+    // reached never fired: the area was never asked for, and at font 2.0 the buttons stayed under the keys)
     LaunchedEffect(on) {
         if (!on) return@LaunchedEffect
-        snapshotFlow { ime.getBottom(d).let { it > 0 && it == goal.getBottom(d) } }.first { it }
-        withFrameNanos {}
-        area.bringIntoView()
+        var left = 120
+        snapshotFlow { ime.getBottom(d) }.collectLatest { if (it > 0 && left-- > 0) { withFrameNanos {}; area.bringIntoView() } }
     }
     BasicTextField(text, { set(digits(it)) }, modifier.widthIn(min = 72.dp, max = 180.dp).clip(CircleShape).background(p.sunken).onFocusChanged { on = it.isFocused }.semantics { contentDescription = says },
         textStyle = TextStyle(p.ink, 20.sp, fontFamily = look.world.display, textAlign = TextAlign.Center), singleLine = true, cursorBrush = SolidColor(p.ink),

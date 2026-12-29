@@ -101,9 +101,10 @@ class PagesTest {
                 assertTrue("at $density dpi, font ×$scale: the last row is on the page at all", shown)
                 rule.waitForIdle()
                 val page = node("pager").fetchSemanticsNode().boundsInRoot // the page box ends where the pager does
-                val last = node("cell:0:23").fetchSemanticsNode().boundsInRoot
+                // its own extent: boundsInRoot is clipped to the pager, so a row running past the page's end read as ending there
+                val last = node("cell:0:23").fetchSemanticsNode().let { it.positionInRoot.y + it.size.height }
                 // the cell is the row; the tile draws inside it, smaller when it must (its descenders and shadow too)
-                assertTrue("at $density dpi, font ×$scale: the last row ($last) ends inside its page ($page)", last.bottom <= page.bottom + 0.5f)
+                assertTrue("at $density dpi, font ×$scale: the last row (bottom $last) ends inside its page ($page)", last <= page.bottom + 0.5f)
                 node("cell:0:23").assertIsDisplayed()
             }
         } finally {

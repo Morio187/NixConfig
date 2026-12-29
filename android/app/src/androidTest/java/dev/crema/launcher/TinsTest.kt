@@ -271,9 +271,12 @@ class TinsTest {
             a.findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0).getLocationInWindow(at) // a pan of the window counted in
         }
         assertTrue("the keyboard is up, by the window's insets: $keys", keys > 0)
-        val b = node(tag).fetchSemanticsNode().boundsInRoot; val top = tall - keys
-        assertTrue("$tag in the window: ${b.top + at[1]}", b.top + at[1] >= 0)
-        assertTrue("$tag above the keyboard: its bottom ${b.bottom + at[1]}, the keyboard's top $top", b.bottom + at[1] <= top)
+        // its own extent, not boundsInRoot: that is clipped to the list, whose padded end is the keyboard's top, so a button
+        // under the keys read as ending right there and passed
+        val sn = node(tag).fetchSemanticsNode(); val y = sn.positionInRoot.y + at[1]; val h = sn.size.height; val top = tall - keys
+        assertTrue("$tag in the window: $y", y >= 0)
+        assertTrue("$tag above the keyboard: its bottom ${y + h}, the keyboard's top $top", y + h <= top)
+        assertEquals("$tag not clipped by its list", h.toFloat(), sn.boundsInRoot.height, 1f)
     }
     private fun beans(n: Long) = change { getJSONObject("counters").getJSONObject("wardrobe.json:beans").getJSONObject("laptop").put("n", n) }
     private fun price() = JSONObject(runBlocking { CatJs.open(ctx)!!.call("tinView", doc.readText(), "phone", java.time.LocalDate.now().toString()) }).getJSONArray("tins").let { a -> List(a.length()) { a.getJSONObject(it) } }.first { it.getString("id") == "main" }.getLong("price")
@@ -315,7 +318,7 @@ class TinsTest {
         give(id, 6); beans(1000)
         change { getJSONObject("counters").getJSONObject("wardrobe.json:shinies").put("laptop", JSONObject().put("n", JSONObject().put(id, 3)).put("s", 1)) } // 2 plain spares, 2 shiny
         try {
-            for (font in listOf("0.85", "2.0")) {
+            for (font in listOf("0.85", "1.0", "2.0")) {
                 sh("settings put system font_scale $font"); Thread.sleep(1000)
                 openClub()
                 node("more-main").performClick(); rule.waitForIdle()
