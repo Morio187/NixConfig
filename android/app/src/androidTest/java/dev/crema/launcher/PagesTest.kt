@@ -94,7 +94,8 @@ class PagesTest {
             val below = node("cell:0:4").fetchSemanticsNode().boundsInRoot
             assertEquals("a short page's row", node("app-page-0").fetchSemanticsNode().boundsInRoot.height / 6, below.top - first.top, 1f)
             for ((density, scale) in listOf("600" to "1.0", "480" to "1.3")) {
-                sh("wm density $density"); sh("settings put system font_scale $scale")
+                scenario.close() // home closed before the font changes: changed under it, it is relaunched and lost to the scenario
+                sh("wm density $density"); Settled.font(scale) // layout() opens it anew
                 layout(emptyList(), listOf(k.take(24)))
                 node("pager").performTouchInput { swipeLeft() }
                 val shown = runCatching { rule.waitUntil(5000) { rule.onAllNodes(hasTestTag("cell:0:23"), true).fetchSemanticsNodes().isNotEmpty() } }.isSuccess
@@ -108,8 +109,9 @@ class PagesTest {
                 node("cell:0:23").assertIsDisplayed()
             }
         } finally {
+            scenario.close() // stop() closes it again
             sh(if (was != null) "wm density $was" else "wm density reset")
-            sh("settings put system font_scale ${font.takeIf { it.toFloatOrNull() != null } ?: "1.0"}")
+            Settled.font(font.takeIf { it.toFloatOrNull() != null } ?: "1.0")
         }
     }
 

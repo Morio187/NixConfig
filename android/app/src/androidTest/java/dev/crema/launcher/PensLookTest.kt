@@ -1,8 +1,6 @@
 package dev.crema.launcher
 
-import android.app.LocaleManager
 import android.content.Context
-import android.os.LocaleList
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -78,15 +76,13 @@ class PensCentreTest {
     @Test fun theCentreInGermanAtTheLargestFontCutsNothingOff() {
         val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
         fun sh(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(ui.executeShellCommand(c)).bufferedReader().use { it.readText() }
-        val locales = ctx.getSystemService(LocaleManager::class.java)
         val font = sh("settings get system font_scale").trim()
         val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
         val was = prefs.getString("look", null)
         val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         try {
             ctx.getSharedPreferences("crema-guard", Context.MODE_PRIVATE).edit().clear().commit()
-            InstrumentationRegistry.getInstrumentation().runOnMainSync { locales.applicationLocales = LocaleList.forLanguageTags("de") }
-            sh("settings put system font_scale 2.0")
+            Settled.locales("de"); Settled.font("2.0") // both applied before home starts: changed under it, it is relaunched and lost
             for (look in listOf("", "greathall", "frontier")) {
                 prefs.edit().putString("look", look).commit()
                 ActivityScenario.launch(HomeActivity::class.java).use {
@@ -123,10 +119,10 @@ class PensCentreTest {
                 }
             }
         } finally {
-            InstrumentationRegistry.getInstrumentation().runOnMainSync { locales.applicationLocales = LocaleList.getEmptyLocaleList() }
-            // and through the shell: the call above alone left the app in German for the next runs (the emulator keeps its data)
-            sh("cmd locale set-app-locales ${ctx.packageName} --user current --locales \"\"")
-            sh("settings put system font_scale ${font.takeIf { it.toFloatOrNull() != null } ?: "1.0"}")
+            // home is closed here (each look's scenario is used and closed); waited for, so the next test starts on it
+            // and through the shell too: the call alone once left the app in German for the next runs (the emulator keeps its data)
+            Settled.locales(""); sh("cmd locale set-app-locales ${ctx.packageName} --user current --locales \"\"")
+            Settled.font(font.takeIf { it.toFloatOrNull() != null } ?: "1.0")
             prefs.edit().apply { if (was == null) remove("look") else putString("look", was) }.commit()
         }
     }

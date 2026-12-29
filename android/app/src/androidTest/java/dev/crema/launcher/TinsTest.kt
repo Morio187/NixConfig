@@ -50,12 +50,19 @@ class TinsTest {
         counter("wardrobe.json:owned", JSONObject().put("house", 1))
         for (k in listOf("shinies", "kinds", "months")) counter("wardrobe.json:$k", JSONObject())
         doc.writeText(JSONObject().put("fields", fields).put("counters", counters).toString())
+        launch()
+    }
+    private fun launch() {
         scenario = ActivityScenario.launch(HomeActivity::class.java)
         rule.waitUntil(10000) { rule.onAllNodes(hasTestTag("home"), true).fetchSemanticsNodes().size == 1 }
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).wait(Until.gone(By.pkg("dev.crema.launcher.test")), 5000)
         Thread.sleep(1500) // the doc read on start
     }
-    @After fun stop() { scenario.close(); doc.delete(); Widgets.save(ctx, emptyList()) }
+    // a font or language set with home closed, applied, then home anew (Settled): set under it, home was relaunched by the
+    // system, lost to the scenario, and the next test never went idle
+    private fun relaunch(set: () -> Unit) { scenario.close(); set(); launch() }
+    // back to 1.0 and the phone's languages with home closed, before the next test starts
+    @After fun stop() { scenario.close(); Settled.font("1.0"); Settled.locales(""); doc.delete(); Widgets.save(ctx, emptyList()) }
 
     private fun node(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true)
     private fun there(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
@@ -153,9 +160,8 @@ class TinsTest {
 
     // the page left midway, large font: nothing written, every tin still there, and the club opens them again
     @Test fun openAllLeftMidwayOpensNothing() {
-        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
-        ui.executeShellCommand("settings put system font_scale 1.3").close()
-        try {
+        relaunch { Settled.font("1.3") }
+        run {
             val many = 3_000_000_000L
             setTins(many)
             openAllChosen()
@@ -164,7 +170,7 @@ class TinsTest {
             Thread.sleep(2000)
             assertEquals("no tin opened", 21L, sum("opened"))
             assertEquals("every tin still there", many, sum("tins"))
-        } finally { ui.executeShellCommand("settings put system font_scale 1.0").close() }
+        }
     }
 
     private fun ask(fn: String) = JSONObject(runBlocking { CatJs.open(ctx)!!.call(fn, doc.readText(), "phone", java.time.LocalDate.now().toString()) })
@@ -218,10 +224,9 @@ class TinsTest {
 
     // spare shinies sell for ten times a plain spare, one skin from its card or all from Trade; the plain copies, the first shiny and a wished skin stay
     @Test fun spareShiniesSellForTenTimes() {
-        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
         val font = InstrumentationRegistry.getArguments().getString("font", "1.3") // pictures at 1.0 too, with -e font 1.0
-        ui.executeShellCommand("settings put system font_scale $font").close()
-        try {
+        relaunch { Settled.font(font) }
+        run {
             val (a, b, w) = missing().filter { it.getString("tier") == "common" }.take(3).map { it.getString("id") }
             JSONObject(doc.readText()).let { o ->
                 o.getJSONObject("counters").getJSONObject("wardrobe.json:owned").getJSONObject("laptop").put("n", JSONObject().put("house", 1).put(a, 6).put(b, 3).put(w, 4))
@@ -253,7 +258,7 @@ class TinsTest {
             rule.waitUntil(5000) { shinies()[b] == 1L }; tick(1500)
             assertEquals("paid once", had + sale.getLong("beans"), sum("beans")); assertEquals(1L, shinies()[b]); assertEquals(2L, owned()[b]); assertEquals("wished stays", 3L, shinies()[w]); assertEquals(4L, owned()[w])
             until("said"); shot("shinies-sold-$font")
-        } finally { ui.executeShellCommand("settings put system font_scale 1.0").close() }
+        }
     }
 
     // ---- amounts typed (AmountField): tins to buy and open, spares to sell ----
@@ -317,9 +322,9 @@ class TinsTest {
         val id = missing().first { it.getString("tier") == "common" }.getString("id")
         give(id, 6); beans(1000)
         change { getJSONObject("counters").getJSONObject("wardrobe.json:shinies").put("laptop", JSONObject().put("n", JSONObject().put(id, 3)).put("s", 1)) } // 2 plain spares, 2 shiny
-        try {
+        run {
             for (font in listOf("0.85", "1.0", "2.0")) {
-                sh("settings put system font_scale $font"); Thread.sleep(1000)
+                relaunch { Settled.font(font) }
                 openClub()
                 node("more-main").performClick(); rule.waitForIdle()
                 node("amount-main").performClick(); rule.waitUntil(5000) { ime() }; Thread.sleep(800) // its slide in
@@ -350,10 +355,8 @@ class TinsTest {
                 UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); gone("skin-card")
                 scenario.onActivity { it.currentFocus?.clearFocus(); androidx.core.view.WindowCompat.getInsetsController(it.window, it.window.decorView).hide(androidx.core.view.WindowInsetsCompat.Type.ime()) }
                 rule.waitUntil(5000) { !ime() }; rule.waitForIdle()
-                scenario.close(); scenario = ActivityScenario.launch(HomeActivity::class.java)
-                rule.waitUntil(10000) { rule.onAllNodes(hasTestTag("home"), true).fetchSemanticsNodes().size == 1 }; Thread.sleep(1500)
             }
-        } finally { sh("settings put system font_scale 1.0"); Thread.sleep(1000); rule.waitForIdle() }
+        }
     }
 
     // some of the spares: the beans told first, the commonest tier first and said so, the second press asked again after
@@ -510,10 +513,9 @@ class TinsTest {
     /** The laptop's loyalty card and badges come through sync: 23 stamps are 3 on the card and 2 full ones; Regular stays
      *  earned once told, though another laptop's best of 4 won. */
     @Test fun theLoyaltyCardShowsStampsAndBadges() {
-        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
         val font = InstrumentationRegistry.getArguments().getString("font", "1.3") // pictures at 1.0 too, with -e font 1.0
-        ui.executeShellCommand("settings put system font_scale $font").close()
-        try { loyalty(font) } finally { ui.executeShellCommand("settings put system font_scale 1.0").close() }
+        relaunch { Settled.font(font) }
+        loyalty(font)
     }
     private fun loyalty(font: String) {
         change {
@@ -539,7 +541,6 @@ class TinsTest {
     // the coffee game in German: the counter's fixed names (cup, milk, the heat, a syrup) show German on screen, while the
     // order in the line stays as Counter.js words it, in English
     @Test fun theCounterNamesItsIngredientsInGerman() {
-        val locales = ctx.getSystemService(android.app.LocaleManager::class.java)
         val de = ctx.createConfigurationContext(android.content.res.Configuration(ctx.resources.configuration).apply { setLocale(java.util.Locale.GERMAN) })
         val o = JSONObject().put("drink", "latte").put("size", "M").put("ware", "glass").put("shots", 1).put("liquid", "oat").put("syrup", "vanilla").put("topping", "")
             .put("decaf", false).put("tea", "").put("note", "").put("pastry", "croissant")
@@ -551,9 +552,8 @@ class TinsTest {
             count("served", 40); count("byHand", 40); count("earned", 500); count("lv", JSONObject()); count("gens", JSONObject().put("apprentice", 3))
             getJSONObject("fields").put("counter.json:perks", JSONObject().put("t", 1).put("d", "laptop").put("v", JSONArray()))
         }
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { locales.applicationLocales = android.os.LocaleList.forLanguageTags("de") }
-        try {
-            rule.waitUntil(10000) { runCatching { there("home") }.getOrDefault(false) }; Thread.sleep(1500) // home again, recreated in German
+        relaunch { Settled.locales("de") } // home anew, in German; back to the phone's languages in stop()
+        run {
             openClub(de.getString(R.string.w_menu_club))
             node("club-tab-0").performScrollTo().performClick(); until("serve-counter")
             node("club-profile").performScrollToNode(hasTestTag("serve-counter")); node("serve-counter").performClick()
@@ -569,16 +569,13 @@ class TinsTest {
             assertTrue("no English name left on the ticket", rule.onAllNodesWithText("oat milk", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
             val kept = JSONObject(here.getString("here", "")!!).getJSONArray("line").getJSONObject(0).getJSONArray("orders").getJSONObject(0)
             assertEquals("the order stays as synced", "oat", kept.getString("liquid")); assertEquals("vanilla", kept.getString("syrup"))
-        } finally {
-            InstrumentationRegistry.getInstrumentation().runOnMainSync { locales.applicationLocales = android.os.LocaleList.getEmptyLocaleList() }
         }
     }
 
     @Test fun theCounterServesByHand() {
-        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
         val font = InstrumentationRegistry.getArguments().getString("font", "1.3")
-        ui.executeShellCommand("settings put system font_scale $font").close()
-        try { counter(font) } finally { ui.executeShellCommand("settings put system font_scale 1.0").close() }
+        relaunch { Settled.font(font) }
+        counter(font)
     }
     private fun counter(font: String) {
         fun cafe(id: String): Long = JSONObject(doc.readText()).getJSONObject("counters").getJSONObject("counter.json:$id").let { c -> c.keys().asSequence().sumOf { c.getJSONObject(it).getLong("n") } }

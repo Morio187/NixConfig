@@ -55,7 +55,7 @@ class RowHeightTest {
         try {
             sh("wm size 1080x2410")
             for ((dpi, scale) in listOf(420 to "1.0", 420 to "2.0", 540 to "1.0", 540 to "2.0")) {
-                sh("wm density $dpi"); sh("settings put system font_scale $scale")
+                sh("wm density $dpi"); Settled.font(scale) // home is closed here (each show() is closed); applied before the next
                 val dp = dpi / 160f
                 val name = "$dpi-$scale"
                 // one row: the tile at its own size
@@ -86,7 +86,7 @@ class RowHeightTest {
             }
         } finally {
             sh("wm size reset"); sh("wm density reset")
-            sh("settings put system font_scale ${font.takeIf { it.toFloatOrNull() != null } ?: "1.0"}")
+            Settled.font(font.takeIf { it.toFloatOrNull() != null } ?: "1.0")
             prefs.edit().apply { before.forEach { (key, v) -> putString(key, v) } }.commit()
             appPagesState.value = null
             File(ctx.filesDir, "shots/rows.txt").writeText(out.toString())
