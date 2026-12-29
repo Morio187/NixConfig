@@ -125,6 +125,10 @@ const brewed = [
     ["valleyfarm", "Valley farm", 1300, "Parsnips, a letter from grandpa, the town hall.", "Pastinaken, ein Brief vom Opa, das Rathaus.", 95, 0.11, 75, { icons: "hill", idle: "kneads" }],
     ["teashop", "Uncle's tea shop", 1600, "Jasmine steam, lotus ponds and a slow afternoon.", "Jasmindampf, Lotusteiche und ein langsamer Nachmittag.", 150, 0.08, 85, { motion: "floaty", idle: "sips tea" }],
     ["yeschef", "Yes, chef", 1700, "Stainless steel, tickets on the rail. Heard.", "Edelstahl, Bons an der Leiste. Gehört.", 260, 0.1, 90, { motion: "snappy", idle: "pulls a shot" }],
+    ["cupsaucer", "Cup and saucer", 1800, "Rubber-hose ink and a teacup with a bendy straw.", "Gummischlauch-Tusche und eine Teetasse mit Knickstrohhalm.", 30, 0.16, 85, { motion: "bouncy", idle: "somersault" }],
+    ["dalgona", "Dalgona game", 1700, "Honeycomb candy, a needle and one shape to save.", "Waben-Karamell, eine Nadel und eine Form, die heil bleiben muss.", 355, 0.17, 75, { motion: "snappy", idle: "balances a bean" }],
+    ["refill", "Small-town refill", 1500, "A gazebo on the square and a mug that never empties.", "Ein Pavillon am Marktplatz und ein Becher, der nie leer wird.", 35, 0.1, 70, { idle: "sneaks a sip" }],
+    ["phantom", "Phantom roast", 2400, "Red, black and a calling card left on the counter.", "Rot, Schwarz und eine Visitenkarte auf dem Tresen.", 25, 0.2, 0, { motion: "snappy", idle: "vanishes in smoke" }],
     // not for sale: the café counter's renown milestone at 50 (Club.qml grants it)
     ["renowned", "Renowned", 0, "Brass, cream and gold leaf on the window.", "Messing, Creme und Blattgold am Fenster.", 80, 0.13, 75, { idle: "pulls a shot", renown: 50 }]
 ];
@@ -148,6 +152,9 @@ for (const [id, name, price, about, aboutDe, h, c, ph, x] of brewed)
 // panel), "pass" (a steel bar with a rail, popups as torn tickets with feed holes; Trim.qml) or a strip along its foot
 // (theme/textures/<trim>-latte.svg…). slant: headings in italic. weight: the headings' weight (0 = the face's own).
 // pip: "piece" keeps Falling blocks' falling pieces; every other world marks its workspaces with props.pip (PropPip.qml).
+// outline: the panels' shape (Outline.qml: "arch", "tag", "shield", "bamboo"; "inked" a thick ink line with a hard drop,
+// "pricked" a needle's dashed line inside a square edge, "gable" the top rising to a ridge, "skew" the sides leaning).
+// button: the control tiles' ("pill", "square", "bevel", or one of the outlines above). slider: "bamboo", "straw" (CremaFill).
 const house = { round: 1, border: 1, bevel: false, solid: false, display: "Besley", ui: "Literata", caps: false, track: 0,
     sizes: null, texture: "", glyphs: "", tint: "", cursor: "", steps: 0, signature: "", pieces: [],
     edge: "zig", shadow: "soft", press: "dip", enter: "", frame: "", trim: "", slant: false, weight: 0, pip: "", props: null, words: null,
@@ -458,7 +465,33 @@ const worlds = {
     // panels drop onto the pass and a ticket is cut through like a knife through an onion
     yeschef: { round: 0.3, border: 1, solid: true, display: "Oswald", ui: "IBM Plex Mono", caps: true, track: 1, weight: 600,
         trim: "pass", glyphs: "pass", signature: "slash", edge: "tractor", shadow: "hard", press: "drop", enter: "drop",
-        pieces: ["#2a4a8a", "#c82a1e", "#e8b830", "#3a7a3a", "#8a5a3a", "#e8e4d8"] }
+        pieces: ["#2a4a8a", "#c82a1e", "#e8b830", "#3a7a3a", "#8a5a3a", "#e8e4d8"] },
+    // ---- the next four of the chosen ten: each read apart at real size by its outline (Outline.qml, Surface.kt lookShape) ----
+    // a 1930s cartoon: every panel and button inked with a thick black line and a hard black drop (outline and button
+    // "inked"), sliders striped like a bendy straw, film grain, a fat soft serif; panels pop in and a ticket bursts
+    cupsaucer: { round: 1.4, border: 3, solid: true, display: "Fraunces 144pt SuperSoft", ui: "Nunito", weight: 900,
+        texture: "filmgrain", glyphs: "saucer", signature: "popbubble", edge: "straight", shadow: "hard", press: "drop", enter: "pop",
+        outline: "inked", button: "inked", slider: "straw",
+        pieces: ["#c82a1e", "#2a6ab8", "#e8c060", "#1a1210", "#f0e2c0", "#3a8a4a"] },
+    // a playground's games: every panel and button pricked with a needle's dashed line inside its square edge, as a shape
+    // is traced in honeycomb candy (outline and button "pricked"), bubbles in the sugar, black geometric capitals,
+    // circle, triangle and square for workspaces; panels drop in and a ticket snaps
+    dalgona: { round: 0, border: 2, solid: true, display: "Jost*", ui: "Lexend", caps: true, track: 1, weight: 900,
+        texture: "honeycomb", glyphs: "candy", signature: "snap", edge: "crenel", enter: "drop",
+        outline: "pricked", button: "pricked",
+        pieces: ["#e8287a", "#2a8a6a", "#d8a85a", "#1a1a1a", "#f2e8d8", "#f2d21e"] },
+    // a small town in autumn: every panel and button roofed like the gazebo on the square (outline and button "gable": the
+    // top rising to a ridge), flannel plaid, a bookish serif; panels open like the diner's door and a ticket steams off
+    refill: { round: 0.8, border: 1, solid: true, display: "Spectral", ui: "Lexend Deca", weight: 600,
+        texture: "plaid", glyphs: "gazebo", signature: "steam", edge: "straight", enter: "door",
+        outline: "gable", button: "gable",
+        pieces: ["#8a3a2a", "#3a5a3a", "#c8762a", "#6a4a2a", "#f4ead8", "#d8a84a"] },
+    // a gentleman thief's calling card: every panel and button thrown at a slant (outline and button "skew": the sides
+    // leaning), halftone dots, tall slanted condensed capitals, a jagged ticket end; panels dash in and a ticket flips away
+    phantom: { round: 0, border: 2, solid: true, display: "League Gothic", ui: "Barlow Semi Condensed", caps: true, track: 1, slant: true,
+        texture: "halftone", glyphs: "calling", signature: "flip", edge: "zig", shadow: "hard", enter: "dash",
+        outline: "skew", button: "skew",
+        pieces: ["#e8141e", "#f2d21e", "#f4f4f4", "#0e0e0e", "#3a3a3a", "#8a0a10"] }
 };
 // ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
 // emblem: the bar's cup and the cup icon; tool: the hot cup and other tools; battery: what fills with charge;
@@ -510,7 +543,11 @@ const props = {
     balloonhouse: { emblem: "prop_balloonhouse", tool: "prop_cane", battery: "prop_balloon", money: ["badge", "badges", "prop_badge"], pip: ["prop_cloud"], counter: "prop_scrapbook", tray: "prop_mailbox", rail: "polaroid" },
     littlechef: { emblem: "prop_toque", tool: "prop_knife", battery: "prop_pot", money: ["cheese", "cheeses", "prop_wheel"], pip: ["prop_cheese"], counter: "prop_ladle", tray: "prop_mill", rail: "tag" },
     teashop: { emblem: "prop_jasminepot", tool: "prop_teabowl", battery: "prop_caddy", money: ["tea leaf", "tea leaves", "prop_tealeaf"], pip: ["prop_lotus"], counter: "prop_abacus", tray: "prop_lantern", rail: "scroll" },
-    yeschef: { emblem: "prop_slip", tool: "prop_tongs", battery: "prop_deli", money: ["cover", "covers", "prop_cloche"], pip: ["prop_burner"], counter: "prop_sidetowel", tray: "prop_squeeze", rail: "tag" }
+    yeschef: { emblem: "prop_slip", tool: "prop_tongs", battery: "prop_deli", money: ["cover", "covers", "prop_cloche"], pip: ["prop_burner"], counter: "prop_sidetowel", tray: "prop_squeeze", rail: "tag" },
+    cupsaucer: { emblem: "prop_strawcup", tool: "prop_reel", battery: "prop_milkbottle", money: ["sugar cube", "sugar cubes", "prop_sugarcube"], pip: ["prop_cuppip"], counter: "prop_dice", tray: "prop_sugarbowl", rail: "polaroid" },
+    dalgona: { emblem: "prop_dalgona", tool: "prop_ladle", battery: "prop_pigbank", money: ["marble", "marbles", "prop_marble"], pip: ["prop_shapecircle", "prop_shapetri", "prop_shapesq"], counter: "prop_ddakji", tray: "prop_lunchbox", rail: "card" },
+    refill: { emblem: "prop_bigmug", tool: "prop_book", battery: "prop_dinerpot", money: ["pie", "pies", "prop_pieslice"], pip: ["prop_gazebo"], counter: "prop_aframe", tray: "prop_basket", rail: "tag" },
+    phantom: { emblem: "prop_domino", tool: "prop_grapple", battery: "prop_siphon", money: ["jewel", "jewels", "prop_jewel"], pip: ["prop_jagcard"], counter: "prop_tophat", tray: "prop_attache", rail: "card" }
 };
 // ---- words: each world's own idiom where the café had its own (the lock's door sign, the day and night hours, the
 // power menu, Keep awake), never a franchise's catchphrase or a character's name. Theme.word(key, plain) reads them; a
@@ -566,17 +603,21 @@ const words = {
     balloonhouse: vocab("Landed", "For now", "Up and", "away", "Clear skies from", "Stars out from", "Land", "Stay aloft", "air", ["door shut", "float a bit", "step off", "launch again", "other sky", "land"]),
     littlechef: vocab("Kitchen", "Closed", "Kitchen", "open", "Lunch from", "Dinner from", "Close the kitchen", "Keep cooking", "soup_kitchen", ["cover the pot", "rest the dough", "leave the kitchen", "new dishes", "other kitchen", "ovens off"]),
     teashop: vocab("Tea", "Steeping", "Welcome back,", "guest", "Morning tea from", "Evening tea from", "Leave the tea house", "Another pot", "emoji_food_beverage", ["cup covered", "nap by the pond", "take a walk", "new leaves", "other city", "lanterns out"]),
-    yeschef: vocab("Kitchen", "Closed", "Yes,", "chef", "Lunch service from", "Dinner service from", "Close the line", "Double shift", "skillet", ["wrap the station", "staff meal", "clock out", "reset the line", "other kitchen", "kill the burners"])
+    yeschef: vocab("Kitchen", "Closed", "Yes,", "chef", "Lunch service from", "Dinner service from", "Close the line", "Double shift", "skillet", ["wrap the station", "staff meal", "clock out", "reset the line", "other kitchen", "kill the burners"]),
+    cupsaucer: vocab("Reel", "Paused", "And we're", "rolling", "Matinee from", "Late show from", "Roll the credits", "One more reel", "movie", ["reel stopped", "intermission", "leave the show", "rewind", "other picture", "the end"]),
+    dalgona: vocab("Game", "Paused", "Player", "returns", "Day games from", "Night games from", "Leave the game", "One more round", "videogame_asset", ["dorm locked", "bunk down", "walk away", "next round", "other game", "game over"]),
+    refill: vocab("Shop", "Closed", "Back in", "town", "Town wakes at", "Town sleeps at", "Leave town", "All-nighter", "local_library", ["sign flipped", "nap on the couch", "drive to the city", "fresh start", "other town", "porch light off"]),
+    phantom: vocab("Mask", "Off", "Welcome back,", "thief", "Daylight from", "After dark from", "Leave the hideout", "Stay on the heist", "theater_comedy", ["hideout locked", "lie low", "slip away", "new heist", "other world", "vanish"])
 };
 // each world's sound family (assets/sounds/<family>/, made by dev/make-sounds.py); none plays the house's own
 const soundFamilies = {
     blip: ["fallingblocks", "mushroomkingdom", "blocks", "pocket", "powerpellet", "blueblur"],
-    synth: ["greenrain", "lightcycle", "neonrain", "testchamber", "fluxtime", "trashplanet", "hyperspace", "darkside", "frontier", "towelday", "policebox", "spaceranger"],
+    synth: ["greenrain", "lightcycle", "neonrain", "testchamber", "fluxtime", "trashplanet", "hyperspace", "darkside", "frontier", "towelday", "policebox", "spaceranger", "phantom"],
     spooky: ["upsidedown", "woe", "ghosttour", "slimer", "cherrypie"],
     chime: ["greathall", "potions", "letitsnow"],
-    wood: ["wilds", "bathhouse", "forestspirit", "islandlife", "valleyfarm", "islandpark", "breakfast", "spice", "cursedrum", "teashop"],
+    wood: ["wilds", "bathhouse", "forestspirit", "islandlife", "valleyfarm", "islandpark", "breakfast", "spice", "cursedrum", "teashop", "refill"],
     bubble: ["reef", "wayfinder"],
-    toy: ["donutyellow", "orangecouch", "papercompany", "dreamhouse", "pride", "balloonhouse", "littlechef", "yeschef"]
+    toy: ["donutyellow", "orangecouch", "papercompany", "dreamhouse", "pride", "balloonhouse", "littlechef", "yeschef", "cupsaucer", "dalgona"]
 };
 // the sounds a family has its own take on; the rest stay the house's everywhere
 const familySounds = ["notification", "lock", "unlock", "dismiss", "bell", "quest", "click", "whoosh"];
@@ -596,7 +637,8 @@ const away = {
     cursedrum: "WHILE ANCHORED", reef: "WHEN YOU SURFACE", wayfinder: "WHEN YOU MAKE LAND", letitsnow: "WHEN SNOWED IN",
     donutyellow: "AFTER THE SHIFT", orangecouch: "OFF THE COUCH", papercompany: "OUT OF THE OFFICE", dreamhouse: "WHEN YOU STEP OUT",
     pride: "WHEN THE SUN SETS", spaceranger: "BETWEEN MISSIONS", balloonhouse: "WHILE YOU DRIFT", littlechef: "OUT OF THE KITCHEN",
-    teashop: "WHILE THE TEA STEEPS", yeschef: "BETWEEN SERVICES"
+    teashop: "WHILE THE TEA STEEPS", yeschef: "BETWEEN SERVICES", cupsaucer: "AT INTERMISSION", dalgona: "BETWEEN GAMES",
+    refill: "OFF ON A ROAD TRIP", phantom: "WHILE YOU LIE LOW"
 };
 // what every world says where it has no idiom of its own: plain words, never the café's
 const worldPlain = {
@@ -942,7 +984,35 @@ const own = {
                  brass: "#8e949c", cherry: "#b8261a", sage: "#3a6a3a" },
         espresso: { surface: "#121416", raised: "#1c1f22", sunken: "#0a0b0c", ink: "#eceae4", inkSoft: "#c8c6c0", inkFaint: "#96948e",
                  accent: "#8eaaea", accentInk: "#0e1830", accentSoft: "#263a66", liquid: "#8a5a3a", foam: "#f0e8dc",
-                 brass: "#6a7078", cherry: "#ff6a5a", sage: "#8ac08a" } }
+                 brass: "#6a7078", cherry: "#ff6a5a", sage: "#8ac08a" } },
+    cupsaucer: {
+        latte: { surface: "#efe2c2", raised: "#f8eed6", sunken: "#e2d2aa", ink: "#1a1210", inkSoft: "#3a2c22", inkFaint: "#584638",
+                 accent: "#b8261a", accentInk: "#fff6e6", accentSoft: "#f2c4a8", liquid: "#2a6ab8", foam: "#fff8e8",
+                 brass: "#8a6a3a", cherry: "#b8261a", sage: "#3a7a3a" },
+        espresso: { surface: "#16110c", raised: "#221a12", sunken: "#0c0906", ink: "#f4e8cc", inkSoft: "#d8c8a4", inkFaint: "#a8987a",
+                 accent: "#ff6a4a", accentInk: "#2a0800", accentSoft: "#5a2014", liquid: "#5a9ae8", foam: "#ffe8b0",
+                 brass: "#6a5434", cherry: "#ff6a4a", sage: "#8ac08a" } },
+    dalgona: {
+        latte: { surface: "#f2e8d8", raised: "#faf4ea", sunken: "#e6d8c2", ink: "#1a1a1a", inkSoft: "#3a3636", inkFaint: "#55504c",
+                 accent: "#c01a5e", accentInk: "#fff4f8", accentSoft: "#f6c0d6", liquid: "#d8a85a", foam: "#fff6e4",
+                 brass: "#2a8a6a", cherry: "#c01a3a", sage: "#2a8a6a" },
+        espresso: { surface: "#121212", raised: "#1e1c1c", sunken: "#0a0a0a", ink: "#f4ece0", inkSoft: "#d4c8b8", inkFaint: "#a09484",
+                 accent: "#ff5a9a", accentInk: "#2a0614", accentSoft: "#5a1834", liquid: "#d8a85a", foam: "#ffe4b0",
+                 brass: "#2a8a6a", cherry: "#ff6a7a", sage: "#5ac8a0" } },
+    refill: {
+        latte: { surface: "#f4ead8", raised: "#fbf5ea", sunken: "#e8dcc4", ink: "#2a1c12", inkSoft: "#4a3626", inkFaint: "#5e4a38",
+                 accent: "#8a3a2a", accentInk: "#fff4ea", accentSoft: "#ecc8b8", liquid: "#c8762a", foam: "#fff8ec",
+                 brass: "#a07a4a", cherry: "#a8301e", sage: "#3a5a3a" },
+        espresso: { surface: "#16120e", raised: "#221b15", sunken: "#0d0a08", ink: "#f2e6d4", inkSoft: "#d6c6ae", inkFaint: "#a6967e",
+                 accent: "#f0a070", accentInk: "#2a1006", accentSoft: "#4e2a1a", liquid: "#c8762a", foam: "#ffe2c0",
+                 brass: "#7a5a36", cherry: "#ff7a5a", sage: "#9ac08a" } },
+    phantom: {
+        latte: { surface: "#f4f4f4", raised: "#ffffff", sunken: "#e2e2e2", ink: "#0e0e0e", inkSoft: "#2e2e2e", inkFaint: "#4a4a4a",
+                 accent: "#c8101a", accentInk: "#ffffff", accentSoft: "#f4b8bc", liquid: "#c8101a", foam: "#fff4c0",
+                 brass: "#0e0e0e", cherry: "#c8101a", sage: "#2a7a3a" },
+        espresso: { surface: "#0e0e0e", raised: "#1a1a1a", sunken: "#060606", ink: "#f4f4f4", inkSoft: "#d0d0d0", inkFaint: "#a0a0a0",
+                 accent: "#ff2a34", accentInk: "#0e0000", accentSoft: "#5a0a10", liquid: "#e8141e", foam: "#f2d21e",
+                 brass: "#e8141e", cherry: "#ff4a4a", sage: "#8ad08a" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));

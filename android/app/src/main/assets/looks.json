@@ -9287,6 +9287,690 @@
    }
   },
   {
+   "id": "cupsaucer",
+   "name": "Cup and saucer",
+   "about": "Rubber-hose ink and a teacup with a bendy straw.",
+   "aboutDe": "Gummischlauch-Tusche und eine Teetasse mit Knickstrohhalm.",
+   "price": 1800,
+   "latte": {
+    "glass": "#f4efe2c2",
+    "glassStrong": "#fbefe2c2",
+    "surface": "#efe2c2",
+    "raised": "#f8eed6",
+    "sunken": "#e2d2aa",
+    "ink": "#1a1210",
+    "inkSoft": "#3a2c22",
+    "inkFaint": "#584638",
+    "accentInk": "#fff6e6",
+    "accentSoft": "#f2c4a8",
+    "liquid": "#2a6ab8",
+    "foam": "#fff8e8",
+    "brass": "#8a6a3a",
+    "cherry": "#b8261a",
+    "sage": "#3a7a3a",
+    "shadow": "#38000000",
+    "accent": "#b8261a"
+   },
+   "espresso": {
+    "glass": "#f416110c",
+    "glassStrong": "#fb16110c",
+    "surface": "#16110c",
+    "raised": "#221a12",
+    "sunken": "#0c0906",
+    "ink": "#f4e8cc",
+    "inkSoft": "#d8c8a4",
+    "inkFaint": "#a8987a",
+    "accentInk": "#2a0800",
+    "accentSoft": "#5a2014",
+    "liquid": "#5a9ae8",
+    "foam": "#ffe8b0",
+    "brass": "#6a5434",
+    "cherry": "#ff6a4a",
+    "sage": "#8ac08a",
+    "shadow": "#66000000",
+    "accent": "#ff6a4a"
+   },
+   "world": {
+    "round": 1.4,
+    "border": 3,
+    "bevel": false,
+    "display": "Fraunces 144pt SuperSoft",
+    "ui": "Nunito",
+    "caps": false,
+    "track": 0,
+    "signature": "popbubble",
+    "props": {
+     "emblem": "prop_strawcup",
+     "tool": "prop_reel",
+     "battery": "prop_milkbottle",
+     "money": [
+      "sugar cube",
+      "sugar cubes",
+      "prop_sugarcube"
+     ],
+     "pip": [
+      "prop_cuppip"
+     ],
+     "counter": "prop_dice",
+     "tray": "prop_sugarbowl",
+     "rail": "polaroid"
+    },
+    "words": {
+     "away": "AT INTERMISSION",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "Reel",
+     "lockWord": "Paused",
+     "unlockLead": "And we're",
+     "unlockWord": "rolling",
+     "lightFrom": "Matinee from",
+     "darkFrom": "Late show from",
+     "power": "Roll the credits",
+     "awake": "One more reel",
+     "awakeIcon": "movie",
+     "notes": [
+      "reel stopped",
+      "intermission",
+      "leave the show",
+      "rewind",
+      "other picture",
+      "the end"
+     ]
+    },
+    "sound": "toy",
+    "trim": "",
+    "outline": "inked",
+    "button": "inked",
+    "slider": "straw",
+    "texture": {
+     "latte": {
+      "w": 48,
+      "h": 48,
+      "layers": [
+       {
+        "d": "M31 4h1v18h-1zM9 26h1v16H9z",
+        "color": "#0f1a1210",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M5 7h1v1H5zM17 3h1v1h-1zM40 12h1v1h-1zM23 19h1v1h-1zM44 30h1v1h-1zM13 36h1v1h-1zM28 41h1v1h-1zM36 46h1v1h-1zM2 21h1v1H2zM20 29h2v1h-2zM38 24h1v2h-1zM7 45h1v1H7z",
+        "color": "#241a1210",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 48,
+      "h": 48,
+      "layers": [
+       {
+        "d": "M31 4h1v18h-1zM9 26h1v16H9z",
+        "color": "#0df4e8cc",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M5 7h1v1H5zM17 3h1v1h-1zM40 12h1v1h-1zM23 19h1v1h-1zM44 30h1v1h-1zM13 36h1v1h-1zM28 41h1v1h-1zM36 46h1v1h-1zM2 21h1v1H2zM20 29h2v1h-2zM38 24h1v2h-1zM7 45h1v1H7z",
+        "color": "#1af4e8cc",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
+    "pip": "prop",
+    "pieces": [
+     "#c82a1e",
+     "#2a6ab8",
+     "#e8c060",
+     "#1a1210",
+     "#f0e2c0",
+     "#3a8a4a"
+    ],
+    "pips": [
+     []
+    ],
+    "counter": [],
+    "house": false,
+    "pen": "saucer",
+    "icons": {}
+   }
+  },
+  {
+   "id": "dalgona",
+   "name": "Dalgona game",
+   "about": "Honeycomb candy, a needle and one shape to save.",
+   "aboutDe": "Waben-Karamell, eine Nadel und eine Form, die heil bleiben muss.",
+   "price": 1700,
+   "latte": {
+    "glass": "#f4f2e8d8",
+    "glassStrong": "#fbf2e8d8",
+    "surface": "#f2e8d8",
+    "raised": "#faf4ea",
+    "sunken": "#e6d8c2",
+    "ink": "#1a1a1a",
+    "inkSoft": "#3a3636",
+    "inkFaint": "#55504c",
+    "accentInk": "#fff4f8",
+    "accentSoft": "#f6c0d6",
+    "liquid": "#d8a85a",
+    "foam": "#fff6e4",
+    "brass": "#2a8a6a",
+    "cherry": "#c01a3a",
+    "sage": "#2a8a6a",
+    "shadow": "#38000000",
+    "accent": "#c01a5e"
+   },
+   "espresso": {
+    "glass": "#f4121212",
+    "glassStrong": "#fb121212",
+    "surface": "#121212",
+    "raised": "#1e1c1c",
+    "sunken": "#0a0a0a",
+    "ink": "#f4ece0",
+    "inkSoft": "#d4c8b8",
+    "inkFaint": "#a09484",
+    "accentInk": "#2a0614",
+    "accentSoft": "#5a1834",
+    "liquid": "#d8a85a",
+    "foam": "#ffe4b0",
+    "brass": "#2a8a6a",
+    "cherry": "#ff6a7a",
+    "sage": "#5ac8a0",
+    "shadow": "#66000000",
+    "accent": "#ff5a9a"
+   },
+   "world": {
+    "round": 0,
+    "border": 2,
+    "bevel": false,
+    "display": "Jost*",
+    "ui": "Lexend",
+    "caps": true,
+    "track": 1,
+    "signature": "snap",
+    "props": {
+     "emblem": "prop_dalgona",
+     "tool": "prop_ladle",
+     "battery": "prop_pigbank",
+     "money": [
+      "marble",
+      "marbles",
+      "prop_marble"
+     ],
+     "pip": [
+      "prop_shapecircle",
+      "prop_shapetri",
+      "prop_shapesq"
+     ],
+     "counter": "prop_ddakji",
+     "tray": "prop_lunchbox",
+     "rail": "card"
+    },
+    "words": {
+     "away": "BETWEEN GAMES",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "Game",
+     "lockWord": "Paused",
+     "unlockLead": "Player",
+     "unlockWord": "returns",
+     "lightFrom": "Day games from",
+     "darkFrom": "Night games from",
+     "power": "Leave the game",
+     "awake": "One more round",
+     "awakeIcon": "videogame_asset",
+     "notes": [
+      "dorm locked",
+      "bunk down",
+      "walk away",
+      "next round",
+      "other game",
+      "game over"
+     ]
+    },
+    "sound": "toy",
+    "trim": "",
+    "outline": "pricked",
+    "button": "pricked",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 32,
+      "h": 32,
+      "layers": [
+       {
+        "d": "M3 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",
+        "color": "#1a8a5a1a",
+        "stroke": 1,
+        "evenOdd": false
+       },
+       {
+        "d": "M15 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z",
+        "color": "#1a8a5a1a",
+        "stroke": 1,
+        "evenOdd": false
+       },
+       {
+        "d": "M22 11a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z",
+        "color": "#1a8a5a1a",
+        "stroke": 1,
+        "evenOdd": false
+       },
+       {
+        "d": "M7.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z",
+        "color": "#1a8a5a1a",
+        "stroke": 1,
+        "evenOdd": false
+       },
+       {
+        "d": "M17.5 22a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z",
+        "color": "#1a8a5a1a",
+        "stroke": 1,
+        "evenOdd": false
+       },
+       {
+        "d": "M2 27a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z",
+        "color": "#1a8a5a1a",
+        "stroke": 1,
+        "evenOdd": false
+       },
+       {
+        "d": "M26.5 27a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z",
+        "color": "#1a8a5a1a",
+        "stroke": 1,
+        "evenOdd": false
+       },
+       {
+        "d": "M12.5 29a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z",
+        "color": "#1a8a5a1a",
+        "stroke": 1,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 32,
+      "h": 32,
+      "layers": [
+       {
+        "d": "M3 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",
+        "color": "#14d8a85a",
+        "stroke": 1,
+        "evenOdd": false
+       },
+       {
+        "d": "M15 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z",
+        "color": "#14d8a85a",
+        "stroke": 1,
+        "evenOdd": false
+       },
+       {
+        "d": "M22 11a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z",
+        "color": "#14d8a85a",
+        "stroke": 1,
+        "evenOdd": false
+       },
+       {
+        "d": "M7.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z",
+        "color": "#14d8a85a",
+        "stroke": 1,
+        "evenOdd": false
+       },
+       {
+        "d": "M17.5 22a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z",
+        "color": "#14d8a85a",
+        "stroke": 1,
+        "evenOdd": false
+       },
+       {
+        "d": "M2 27a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z",
+        "color": "#14d8a85a",
+        "stroke": 1,
+        "evenOdd": false
+       },
+       {
+        "d": "M26.5 27a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z",
+        "color": "#14d8a85a",
+        "stroke": 1,
+        "evenOdd": false
+       },
+       {
+        "d": "M12.5 29a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z",
+        "color": "#14d8a85a",
+        "stroke": 1,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
+    "pip": "prop",
+    "pieces": [
+     "#e8287a",
+     "#2a8a6a",
+     "#d8a85a",
+     "#1a1a1a",
+     "#f2e8d8",
+     "#f2d21e"
+    ],
+    "pips": [
+     [],
+     [],
+     []
+    ],
+    "counter": [],
+    "house": false,
+    "pen": "candy",
+    "icons": {}
+   }
+  },
+  {
+   "id": "refill",
+   "name": "Small-town refill",
+   "about": "A gazebo on the square and a mug that never empties.",
+   "aboutDe": "Ein Pavillon am Marktplatz und ein Becher, der nie leer wird.",
+   "price": 1500,
+   "latte": {
+    "glass": "#f4f4ead8",
+    "glassStrong": "#fbf4ead8",
+    "surface": "#f4ead8",
+    "raised": "#fbf5ea",
+    "sunken": "#e8dcc4",
+    "ink": "#2a1c12",
+    "inkSoft": "#4a3626",
+    "inkFaint": "#5e4a38",
+    "accentInk": "#fff4ea",
+    "accentSoft": "#ecc8b8",
+    "liquid": "#c8762a",
+    "foam": "#fff8ec",
+    "brass": "#a07a4a",
+    "cherry": "#a8301e",
+    "sage": "#3a5a3a",
+    "shadow": "#38000000",
+    "accent": "#8a3a2a"
+   },
+   "espresso": {
+    "glass": "#f416120e",
+    "glassStrong": "#fb16120e",
+    "surface": "#16120e",
+    "raised": "#221b15",
+    "sunken": "#0d0a08",
+    "ink": "#f2e6d4",
+    "inkSoft": "#d6c6ae",
+    "inkFaint": "#a6967e",
+    "accentInk": "#2a1006",
+    "accentSoft": "#4e2a1a",
+    "liquid": "#c8762a",
+    "foam": "#ffe2c0",
+    "brass": "#7a5a36",
+    "cherry": "#ff7a5a",
+    "sage": "#9ac08a",
+    "shadow": "#66000000",
+    "accent": "#f0a070"
+   },
+   "world": {
+    "round": 0.8,
+    "border": 1,
+    "bevel": false,
+    "display": "Spectral",
+    "ui": "Lexend Deca",
+    "caps": false,
+    "track": 0,
+    "signature": "steam",
+    "props": {
+     "emblem": "prop_bigmug",
+     "tool": "prop_book",
+     "battery": "prop_dinerpot",
+     "money": [
+      "pie",
+      "pies",
+      "prop_pieslice"
+     ],
+     "pip": [
+      "prop_gazebo"
+     ],
+     "counter": "prop_aframe",
+     "tray": "prop_basket",
+     "rail": "tag"
+    },
+    "words": {
+     "away": "OFF ON A ROAD TRIP",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "Shop",
+     "lockWord": "Closed",
+     "unlockLead": "Back in",
+     "unlockWord": "town",
+     "lightFrom": "Town wakes at",
+     "darkFrom": "Town sleeps at",
+     "power": "Leave town",
+     "awake": "All-nighter",
+     "awakeIcon": "local_library",
+     "notes": [
+      "sign flipped",
+      "nap on the couch",
+      "drive to the city",
+      "fresh start",
+      "other town",
+      "porch light off"
+     ]
+    },
+    "sound": "wood",
+    "trim": "",
+    "outline": "gable",
+    "button": "gable",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 24,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M0 8h24v6H0zM8 0h6v8H8zM8 14h6v10H8z",
+        "color": "#0d8a3a2a",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M0 18h24v1H0zM18 0h1v18h-1zM18 19h1v5h-1z",
+        "color": "#143a5a3a",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 24,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M0 8h24v6H0zM8 0h6v8H8zM8 14h6v10H8z",
+        "color": "#0af0a070",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M0 18h24v1H0zM18 0h1v18h-1zM18 19h1v5h-1z",
+        "color": "#0f9ac08a",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
+    "pip": "prop",
+    "pieces": [
+     "#8a3a2a",
+     "#3a5a3a",
+     "#c8762a",
+     "#6a4a2a",
+     "#f4ead8",
+     "#d8a84a"
+    ],
+    "pips": [
+     []
+    ],
+    "counter": [],
+    "house": false,
+    "pen": "gazebo",
+    "icons": {}
+   }
+  },
+  {
+   "id": "phantom",
+   "name": "Phantom roast",
+   "about": "Red, black and a calling card left on the counter.",
+   "aboutDe": "Rot, Schwarz und eine Visitenkarte auf dem Tresen.",
+   "price": 2400,
+   "latte": {
+    "glass": "#f4f4f4f4",
+    "glassStrong": "#fbf4f4f4",
+    "surface": "#f4f4f4",
+    "raised": "#ffffff",
+    "sunken": "#e2e2e2",
+    "ink": "#0e0e0e",
+    "inkSoft": "#2e2e2e",
+    "inkFaint": "#4a4a4a",
+    "accentInk": "#ffffff",
+    "accentSoft": "#f4b8bc",
+    "liquid": "#c8101a",
+    "foam": "#fff4c0",
+    "brass": "#0e0e0e",
+    "cherry": "#c8101a",
+    "sage": "#2a7a3a",
+    "shadow": "#38000000",
+    "accent": "#c8101a"
+   },
+   "espresso": {
+    "glass": "#f40e0e0e",
+    "glassStrong": "#fb0e0e0e",
+    "surface": "#0e0e0e",
+    "raised": "#1a1a1a",
+    "sunken": "#060606",
+    "ink": "#f4f4f4",
+    "inkSoft": "#d0d0d0",
+    "inkFaint": "#a0a0a0",
+    "accentInk": "#0e0000",
+    "accentSoft": "#5a0a10",
+    "liquid": "#e8141e",
+    "foam": "#f2d21e",
+    "brass": "#e8141e",
+    "cherry": "#ff4a4a",
+    "sage": "#8ad08a",
+    "shadow": "#66000000",
+    "accent": "#ff2a34"
+   },
+   "world": {
+    "round": 0,
+    "border": 2,
+    "bevel": false,
+    "display": "League Gothic",
+    "ui": "Barlow Semi Condensed",
+    "caps": true,
+    "track": 1,
+    "signature": "flip",
+    "props": {
+     "emblem": "prop_domino",
+     "tool": "prop_grapple",
+     "battery": "prop_siphon",
+     "money": [
+      "jewel",
+      "jewels",
+      "prop_jewel"
+     ],
+     "pip": [
+      "prop_jagcard"
+     ],
+     "counter": "prop_tophat",
+     "tray": "prop_attache",
+     "rail": "card"
+    },
+    "words": {
+     "away": "WHILE YOU LIE LOW",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "Mask",
+     "lockWord": "Off",
+     "unlockLead": "Welcome back,",
+     "unlockWord": "thief",
+     "lightFrom": "Daylight from",
+     "darkFrom": "After dark from",
+     "power": "Leave the hideout",
+     "awake": "Stay on the heist",
+     "awakeIcon": "theater_comedy",
+     "notes": [
+      "hideout locked",
+      "lie low",
+      "slip away",
+      "new heist",
+      "other world",
+      "vanish"
+     ]
+    },
+    "sound": "synth",
+    "trim": "",
+    "outline": "skew",
+    "button": "skew",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 10,
+      "h": 10,
+      "layers": [
+       {
+        "d": "M1.3 2.5a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z",
+        "color": "#120e0e0e",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M6.3 7.5a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z",
+        "color": "#120e0e0e",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 10,
+      "h": 10,
+      "layers": [
+       {
+        "d": "M1.3 2.5a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z",
+        "color": "#1fe8141e",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M6.3 7.5a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z",
+        "color": "#1fe8141e",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
+    "pip": "prop",
+    "pieces": [
+     "#e8141e",
+     "#f2d21e",
+     "#f4f4f4",
+     "#0e0e0e",
+     "#3a3a3a",
+     "#8a0a10"
+    ],
+    "pips": [
+     []
+    ],
+    "counter": [],
+    "house": false,
+    "pen": "calling",
+    "icons": {}
+   }
+  },
+  {
    "id": "renowned",
    "name": "Renowned",
    "about": "Brass, cream and gold leaf on the window.",

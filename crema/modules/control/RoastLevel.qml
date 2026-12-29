@@ -29,10 +29,22 @@ Rectangle {
     implicitHeight: 40
     readonly property string button: Theme.world.button // the look's button shape, as QuickToggle's
     radius: button === "pill" ? height / 2 : button === "square" ? 0 : Theme.radius
-    color: Theme.c.raised
-    border.width: button === "bevel" ? 2 : Theme.border
+    color: face.drawn ? "transparent" : Theme.c.raised
+    border.width: face.drawn ? 0 : button === "bevel" ? 2 : Theme.border
     border.color: Theme.c.brass
     Behavior on color { CAnim { duration: Theme.anim.fast } }
+
+    Outline { // a button drawn as one of the outlines (QuickToggle's face)
+        id: face
+        anchors.fill: parent
+        z: -1
+        kind: root.button
+        fill: Theme.c.raised
+        edge: Theme.border
+        radius: root.radius
+        tallFrom: Infinity
+        eyelet: false
+    }
 
     Bevel {
         visible: root.button === "bevel"

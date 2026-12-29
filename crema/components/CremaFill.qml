@@ -48,6 +48,21 @@ Rectangle {
             Behavior on color { CAnim {} }
         }
     }
+    // Cup and saucer's slider is a bendy straw (Theme.world.slider "straw"): ink stripes slanting across it every 10 px,
+    // over the liquid and the trough alike
+    Repeater {
+        model: Theme.world.slider === "straw" ? Math.ceil((root.vertical ? root.height : root.width) / 10) + 2 : 0
+        Rectangle {
+            required property int index
+            readonly property real across: root.vertical ? root.width : root.height
+            width: 4
+            height: across * 3
+            rotation: root.vertical ? 55 : 35
+            x: root.vertical ? (root.width - width) / 2 : index * 10 - 10
+            y: root.vertical ? index * 10 - 10 - height / 2 : (root.height - height) / 2
+            color: Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.28)
+        }
+    }
     // Matcha's slider is a bamboo stalk (Theme.world.slider): a node across it every 36 px or so, a dark ring and a
     // light one beside it, over the liquid and the trough alike
     Repeater {

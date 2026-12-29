@@ -31,7 +31,8 @@ Tap {
     readonly property color fg: on ? Theme.c.accentInk : Theme.c.ink
 
     implicitHeight: compact ? 40 : 56
-    // a café look's buttons (Theme.world.button): soft pills, square and calm, or heavy bevelled plates
+    // a look's buttons (Theme.world.button): soft pills, square and calm, heavy bevelled plates, or one of the
+    // outlines (inked, pricked, a gable, skewed: Outline.qml draws the face)
     readonly property string button: Theme.world.button
     radius: button === "pill" ? height / 2 : button === "square" ? 0 : Theme.radius
 
@@ -39,10 +40,21 @@ Tap {
         anchors.fill: parent
         z: -2
         radius: root.radius
-        color: root.on ? Theme.c.accent : Theme.c.raised
-        border.width: root.button === "bevel" ? 2 : Theme.border
+        color: face.drawn ? "transparent" : root.on ? Theme.c.accent : Theme.c.raised
+        border.width: face.drawn ? 0 : root.button === "bevel" ? 2 : Theme.border
         border.color: root.on ? Theme.c.accent : Theme.c.brass
 
+        Outline {
+            id: face
+            anchors.fill: parent
+            kind: root.button
+            fill: root.on ? Theme.c.accent : Theme.c.raised
+            line: parent.border.color
+            edge: Theme.border
+            radius: root.radius
+            tallFrom: Infinity
+            eyelet: false
+        }
         Bevel {
             visible: root.button === "bevel"
             anchors.fill: parent

@@ -308,6 +308,25 @@ TEXTURES = {
                              '<path d="M21 47h1v1h-1zM19 60h1v1h-1zM53 5h1v1h-1zM9 34h1v1H9zM43 26h1v1h-1zM61 58h1v1h-1zM36 15h1v1h-1zM2 2h1v1H2z" fill="#5a4220" fill-opacity=".14"/>'),
         "espresso": svg(64, 64, '<path d="M20 19h10v1H20zM4 12h9v1H4zM32 30h4v1h-4zM46 3h7v1h-7zM27 40h1v4h-1zM40 11h10v1H40zM6 52h6v1H6zM9 25h8v1H9zM43 37h5v1h-5zM50 47h9v1h-9zM31 56h9v1h-9zM14 41h8v1h-8zM56 22h1v5h-1zM33 63h9v1h-9z" fill="#f2e0b0" fill-opacity=".04"/>'
                                 '<path d="M21 47h1v1h-1zM19 60h1v1h-1zM53 5h1v1h-1zM9 34h1v1H9zM43 26h1v1h-1zM61 58h1v1h-1zM36 15h1v1h-1zM2 2h1v1H2z" fill="#f2e0b0" fill-opacity=".08"/>'),
+    },    # Cup and saucer: old film, a few specks of grain and two scratches down it
+    "filmgrain": {
+        "latte": svg(48, 48, '<path d="M31 4h1v18h-1zM9 26h1v16H9z" fill="#1a1210" fill-opacity=".06"/><path d="M5 7h1v1H5zM17 3h1v1h-1zM40 12h1v1h-1zM23 19h1v1h-1zM44 30h1v1h-1zM13 36h1v1h-1zM28 41h1v1h-1zM36 46h1v1h-1zM2 21h1v1H2zM20 29h2v1h-2zM38 24h1v2h-1zM7 45h1v1H7z" fill="#1a1210" fill-opacity=".14"/>'),
+        "espresso": svg(48, 48, '<path d="M31 4h1v18h-1zM9 26h1v16H9z" fill="#f4e8cc" fill-opacity=".05"/><path d="M5 7h1v1H5zM17 3h1v1h-1zM40 12h1v1h-1zM23 19h1v1h-1zM44 30h1v1h-1zM13 36h1v1h-1zM28 41h1v1h-1zM36 46h1v1h-1zM2 21h1v1H2zM20 29h2v1h-2zM38 24h1v2h-1zM7 45h1v1H7z" fill="#f4e8cc" fill-opacity=".1"/>'),
+    },
+    # Dalgona game: the bubbles in honeycomb candy, rings of all sizes
+    "honeycomb": {
+        "latte": svg(32, 32, '<circle cx="6" cy="7" r="3" fill="none" stroke="#8a5a1a" stroke-opacity=".1"/><circle cx="17" cy="5" r="2" fill="none" stroke="#8a5a1a" stroke-opacity=".1"/><circle cx="26" cy="11" r="4" fill="none" stroke="#8a5a1a" stroke-opacity=".1"/><circle cx="10" cy="18" r="2.5" fill="none" stroke="#8a5a1a" stroke-opacity=".1"/><circle cx="21" cy="22" r="3.5" fill="none" stroke="#8a5a1a" stroke-opacity=".1"/><circle cx="4" cy="27" r="2" fill="none" stroke="#8a5a1a" stroke-opacity=".1"/><circle cx="29" cy="27" r="2.5" fill="none" stroke="#8a5a1a" stroke-opacity=".1"/><circle cx="14" cy="29" r="1.5" fill="none" stroke="#8a5a1a" stroke-opacity=".1"/>'),
+        "espresso": svg(32, 32, '<circle cx="6" cy="7" r="3" fill="none" stroke="#d8a85a" stroke-opacity=".08"/><circle cx="17" cy="5" r="2" fill="none" stroke="#d8a85a" stroke-opacity=".08"/><circle cx="26" cy="11" r="4" fill="none" stroke="#d8a85a" stroke-opacity=".08"/><circle cx="10" cy="18" r="2.5" fill="none" stroke="#d8a85a" stroke-opacity=".08"/><circle cx="21" cy="22" r="3.5" fill="none" stroke="#d8a85a" stroke-opacity=".08"/><circle cx="4" cy="27" r="2" fill="none" stroke="#d8a85a" stroke-opacity=".08"/><circle cx="29" cy="27" r="2.5" fill="none" stroke="#d8a85a" stroke-opacity=".08"/><circle cx="14" cy="29" r="1.5" fill="none" stroke="#d8a85a" stroke-opacity=".08"/>'),
+    },
+    # Small-town refill: flannel plaid, two wide bands crossing and a thin green line
+    "plaid": {
+        "latte": svg(24, 24, '<path d="M0 8h24v6H0zM8 0h6v8H8zM8 14h6v10H8z" fill="#8a3a2a" fill-opacity=".05"/><path d="M0 18h24v1H0zM18 0h1v18h-1zM18 19h1v5h-1z" fill="#3a5a3a" fill-opacity=".08"/>'),
+        "espresso": svg(24, 24, '<path d="M0 8h24v6H0zM8 0h6v8H8zM8 14h6v10H8z" fill="#f0a070" fill-opacity=".04"/><path d="M0 18h24v1H0zM18 0h1v18h-1zM18 19h1v5h-1z" fill="#9ac08a" fill-opacity=".06"/>'),
+    },
+    # Phantom roast: a comic's halftone, dots on the diagonal
+    "halftone": {
+        "latte": svg(10, 10, '<circle cx="2.5" cy="2.5" r="1.2" fill="#0e0e0e" fill-opacity=".07"/><circle cx="7.5" cy="7.5" r="1.2" fill="#0e0e0e" fill-opacity=".07"/>'),
+        "espresso": svg(10, 10, '<circle cx="2.5" cy="2.5" r="1.2" fill="#e8141e" fill-opacity=".12"/><circle cx="7.5" cy="7.5" r="1.2" fill="#e8141e" fill-opacity=".12"/>'),
     },
 }
 

@@ -147,4 +147,68 @@ class SurfaceLookTest {
         val plain = drawn(216, 16) { Box(Modifier.size(216.dp, 16.dp).background(house.palette(false).sunken).lookTrack(house, house.palette(false))) }
         assertEquals("the house's track is plain", 1, (0 until 216).map { plain(it.toFloat(), 8f) }.toSet().size)
     }
+
+    // the next four worlds (Surface.kt lookShape, lookSurface, lookButton, lookTrack), each told apart by its outline at
+    // real size: Small-town refill roofed like the gazebo, Phantom roast leaning like a thrown card, Cup and saucer inked
+    // with a hard drop, Dalgona game pricked with a needle's dashed line
+    @Test fun refillIsRoofedLikeTheGazebo() {
+        val px = panelOf("refill")
+        assertEquals("the top-left eave is open", green, px(3f, 3f))
+        assertEquals("and the top-right", green, px(-3f, 3f))
+        assertTrue("the ridge is the top's middle", px(80f, 1.5f) != green)
+        assertTrue("the foot keeps its corners", px(1.5f, -1.5f) != green && px(-1.5f, -1.5f) != green)
+    }
+
+    @Test fun phantomLeansLikeAThrownCard() {
+        val px = panelOf("phantom")
+        assertEquals("the top-left is cut", green, px(4f, 3f))
+        assertEquals("the foot-right is cut", green, px(-4f, -3f))
+        assertTrue("the top-right and the foot-left stand", px(-1.5f, 1.5f) != green && px(1.5f, -1.5f) != green)
+    }
+
+    @Test fun cupAndSaucerIsInkedWithAHardDrop() {
+        val look = Looks.byId(ctx, "cupsaucer"); val p = look.palette(false); val shape = lookShape(look, (14 * look.world.round).dp)
+        val px = drawn(176, 112) { Box(Modifier.size(160.dp, 96.dp).background(p.raised, shape).lookSurface(look, p, shape)) }
+        val raised = lum(p.raised.toArgb())
+        assertTrue("a thick ink edge down the left", lum(px(1f, 48f)) < raised - 60)
+        assertTrue("the drop beside the right edge", lum(px(161.5f, 50f)) < raised - 60)
+        assertEquals("and nothing past it", green, px(168f, 50f))
+    }
+
+    @Test fun dalgonaIsPrickedInsideItsEdge() {
+        val look = Looks.byId(ctx, "dalgona"); val raised = lum(look.palette(false).raised.toArgb())
+        val px = panelOf("dalgona")
+        // the dashed line runs the border and 3 dp in (Outline.qml: edge + 3): dashes and gaps down the left side
+        val side = (20..76).map { lum(px(5f, it.toFloat())) }
+        assertTrue("dashes", side.any { it < raised - 20 })
+        assertTrue("and gaps", side.any { it > raised - 3 })
+    }
+
+    @Test fun theNextFourButtons() {
+        fun button(id: String): (Float, Float) -> Int {
+            val look = Looks.byId(ctx, id); val p = look.palette(false)
+            return drawn(170, 56) { Box(Modifier.size(160.dp, 48.dp).lookButton(look, p, p.raised, (12 * look.world.round).dp)) }
+        }
+        val ink = button("cupsaucer")
+        assertTrue("cup and saucer's inked: its edge", lum(ink(1f, 24f)) < lum(ink(80f, 24f)) - 60)
+        assertTrue("and its drop", ink(161.5f, 30f) != green)
+        val skew = button("phantom")
+        assertEquals("phantom's skewed: its top-left cut", green, skew(3f, 3f))
+        assertEquals("and its foot-right", green, skew(157f, 45f))
+        assertTrue("its middle filled", skew(80f, 24f) != green)
+        val gable = button("refill")
+        assertEquals("refill's gable: its eaves open", green, gable(3f, 3f))
+        assertTrue("its ridge filled", gable(80f, 1f) != green)
+        val prick = button("dalgona"); val mid = lum(prick(80f, 24f))
+        assertTrue("dalgona's pricked: a square corner", prick(0.5f, 0.5f) != green)
+        assertTrue("a dashed line inside it", (10..150).map { lum(prick(it.toFloat(), 5f)) }.let { r -> r.any { it < mid - 20 } && r.any { it > mid - 3 } })
+    }
+
+    @Test fun cupAndSaucerSliderIsABendyStraw() {
+        val look = Looks.byId(ctx, "cupsaucer"); val p = look.palette(false)
+        val px = drawn(216, 16) { Box(Modifier.size(216.dp, 16.dp).background(p.sunken).lookTrack(look, p)) }
+        val ground = lum(p.sunken.toArgb())
+        val row = (0 until 216).map { lum(px(it.toFloat(), 8f)) }
+        assertTrue("stripes across it", row.any { it < ground - 10 } && row.any { it > ground - 2 })
+    }
 }

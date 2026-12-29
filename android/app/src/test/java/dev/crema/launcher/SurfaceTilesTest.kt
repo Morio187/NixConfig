@@ -46,11 +46,24 @@ class SurfaceTilesTest {
         assertEquals(keys.size, keys.toSet().size)
     }
 
+    // the next four worlds' surfaces: a texture each, in both modes (filmgrain, honeycomb, plaid, halftone)
+    @Test fun theNextFourHaveTheirSurfaces() {
+        for ((id, tex) in listOf("cupsaucer" to 48f, "dalgona" to 32f, "refill" to 24f, "phantom" to 10f))
+            for (m in listOf("latte", "espresso")) {
+                val t = Tile.of(world(id).getJSONObject("texture").getJSONObject(m))!!
+                assertEquals("$id $m tile", tex, t.w, 0f)
+                assertTrue("$id $m: its layers", t.layers.isNotEmpty())
+            }
+    }
+
     // round 2 (themes-test.js the same): four looks read apart by their outline, buttons and sliders, as Surface.kt's
     // lookShape, lookButton and lookTrack draw them; the house and every other look keep the plain box
     @Test fun theFourOutlinesButtonsAndSliders() {
         val want = mapOf("matcha" to listOf("bamboo", "square", "bamboo"), "earlgrey" to listOf("tag", "", ""),
-            "lavender" to listOf("arch", "pill", ""), "renowned" to listOf("shield", "bevel", ""))
+            "lavender" to listOf("arch", "pill", ""), "renowned" to listOf("shield", "bevel", ""),
+            // the next four worlds (themes-test.js the same): inked, pricked, a gable, skewed
+            "cupsaucer" to listOf("inked", "inked", "straw"), "dalgona" to listOf("pricked", "pricked", ""),
+            "refill" to listOf("gable", "gable", ""), "phantom" to listOf("skew", "skew", ""))
         for (l in looks) {
             val id = l.getString("id"); val w = l.getJSONObject("world")
             assertEquals(id, want[id] ?: listOf("", "", ""), listOf(w.optString("outline"), w.optString("button"), w.optString("slider")))

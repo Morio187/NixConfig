@@ -3,7 +3,8 @@ import qs.theme
 
 // Frosted panel body. Blur comes from Hyprland's layer rule on the window namespace.
 // A theme world may make it solid, square, textured and bevelled (Themes.js, worlds), and a café look give it an
-// outline of its own (Theme.world.outline): arched along the top, a tag, a shield (Outline.qml) or a bamboo frame (Nodes.qml).
+// outline of its own (Theme.world.outline): arched along the top, a tag, a shield, inked, pricked, a gable, skewed
+// (Outline.qml) or a bamboo frame (Nodes.qml).
 Rectangle {
     id: glass
 
@@ -26,15 +27,16 @@ Rectangle {
         anchors.fill: parent
         fill: glass.body
         edge: Theme.border
+        radius: glass.radius
         double: Theme.world.trim === "double"
     }
     Texture {
         anchors.fill: parent
         anchors.margins: (shape.drawn ? Theme.border : parent.border.width) + parent.radius / 3
         // kept inside a cut or arched outline
-        anchors.leftMargin: Math.max(anchors.margins, shape.tall ? 0 : shape.cut)
-        anchors.rightMargin: Math.max(anchors.margins, shape.tall || shape.kind === "tag" ? 0 : shape.cut)
-        anchors.topMargin: Math.max(anchors.margins, shape.tall && shape.kind === "tag" ? shape.cut / 2 : 0, glass.outline === "arch" ? glass.arch / 3 : 0)
+        anchors.leftMargin: Math.max(anchors.margins, shape.tall && shape.kind !== "skew" ? 0 : shape.cut)
+        anchors.rightMargin: Math.max(anchors.margins, shape.tall && shape.kind !== "skew" || shape.kind === "tag" ? 0 : shape.cut)
+        anchors.topMargin: Math.max(anchors.margins, shape.tall && shape.kind === "tag" ? shape.cut / 2 : 0, glass.outline === "arch" ? glass.arch / 3 : 0, shape.rise)
     }
     Trim {
         anchors.fill: parent

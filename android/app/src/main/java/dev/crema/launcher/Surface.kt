@@ -1,6 +1,7 @@
 package dev.crema.launcher
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -13,11 +14,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.PaintingStyle
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
@@ -29,6 +32,7 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Density
@@ -42,7 +46,8 @@ import kotlin.math.roundToInt
 
 // A look's panel beyond its colour, as the laptop's Glass.qml: its texture tiled over the panel (Texture.qml), a second
 // line inside the edge for trim "double" (Trim.qml), a lit top-left and a shaded bottom-right edge for a bevel (Bevel.qml),
-// a tag's eyelet and a bamboo frame's nodes (Outline.qml, Nodes.qml); its outline (lookShape), buttons and sliders.
+// a tag's eyelet and a bamboo frame's nodes (Outline.qml, Nodes.qml), an inked panel's ink line and hard drop and a pricked
+// one's dashed line (Outline.qml); its outline (lookShape), buttons and sliders.
 // Each tile is drawn once per look, mode and density into a small bitmap and repeated by a shader: nothing per frame.
 private val tiles = ConcurrentHashMap<Pair<Tile, Float>, ImageBitmap>()
 
@@ -66,7 +71,7 @@ fun Modifier.lookSurface(look: Look, p: Palette, shape: Shape): Modifier {
     val w = look.world
     val dark = p === look.espresso
     val tile = if (dark) w.tileEspresso else w.tileLatte
-    if (tile == null && w.trim != "double" && !w.bevel && w.outline != "tag" && w.outline != "bamboo") return this
+    if (tile == null && w.trim != "double" && !w.bevel && w.outline !in listOf("tag", "bamboo", "inked", "pricked")) return this
     return drawWithCache {
         val clip = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
         val brush = tile?.let { ShaderBrush(ImageShader(bitmapOf(it, density), TileMode.Repeated, TileMode.Repeated)) }
@@ -95,9 +100,20 @@ fun Modifier.lookSurface(look: Look, p: Palette, shape: Shape): Modifier {
                 for (k in 1..ny) { add(Triple(Offset(out, k * sy), false, e)); add(Triple(Offset(box.width - e - out, k * sy + sy * 0.3f), false, e)) }
             }
         }
+        // Outline.qml's inked: the edge in the ink, a hard drop 3 dp below and right, outside the panel only (black by night)
+        val inked = w.outline == "inked"
+        val drop = if (inked) Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)); translate(Offset(3.dp.toPx(), 3.dp.toPx())) } else null
+        val dropColor = if (dark) Color.Black else p.ink
+        // its pricked: a dashed line in the ink at 0.6, inside the edge by the edge and 3
+        val prickIn = edge + 3.dp.toPx()
+        val pricked = if (w.outline == "pricked" && size.width > 2 * prickIn && size.height > 2 * prickIn)
+            shape.createOutline(Size(size.width - 2 * prickIn, size.height - 2 * prickIn), layoutDirection, this) else null
+        val dash = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx())))
         val node = 3.dp.toPx(); val nodeLight = 1.dp.toPx()
         val nodeDark = p.ink.copy(alpha = 0.7f); val nodeLit = p["foam"].copy(alpha = 0.7f)
         onDrawBehind {
+            drop?.let { clipPath(clip, ClipOp.Difference) { drawPath(it, dropColor) } }
+            pricked?.let { translate(prickIn, prickIn) { drawOutline(it, p.ink.copy(alpha = 0.6f), style = dash) } }
             clipPath(clip) {
                 brush?.let { drawRect(it) }
                 if (w.bevel) {
@@ -107,6 +123,7 @@ fun Modifier.lookSurface(look: Look, p: Palette, shape: Shape): Modifier {
                     drawRect(shade, Offset(size.width - bevel, 0f), Size(bevel, size.height))
                 }
             }
+            if (inked) drawPath(clip, p.ink, style = Stroke(edge))
             inner?.let { translate(inset, inset) { drawOutline(it, p["brass"], style = Stroke(line)) } }
             eye?.let { drawCircle(p.sunken, 4.dp.toPx(), it); drawCircle(ring, 4.dp.toPx(), it, style = Stroke(2.dp.toPx())) }
             for ((o, across, e) in nodes) {
@@ -119,12 +136,13 @@ fun Modifier.lookSurface(look: Look, p: Palette, shape: Shape): Modifier {
 
 // A café look's panel outline (Outline.qml, Glass.qml): "arch" round along the top like a window, "tag" its end's corners
 // cut (a tall panel's top, a short one's left), "shield" a short panel's ends cut to a point and a tall one's foot drawn
-// to a point (inside the panel here: the cards sit close, a foot below would reach the next). Else the rounded box. One
-// shape per outline, kept; its path is made when a panel's size changes, never per frame.
+// to a point (inside the panel here: the cards sit close, a foot below would reach the next), "gable" the top rising to a
+// ridge, "skew" the sides leaning right. Else the rounded box ("inked" and "pricked" too: lookSurface draws their line).
+// One shape per outline, kept; its path is made when a panel's size changes, never per frame.
 private val shapes = ConcurrentHashMap<String, Shape>()
 
 fun lookShape(look: Look, radius: Dp): Shape = when (val o = look.world.outline) {
-    "arch", "tag", "shield" -> shapes.getOrPut(o) { OutlineShape(o) }
+    "arch", "tag", "shield", "gable", "skew" -> shapes.getOrPut(o) { OutlineShape(o) }
     else -> RoundedCornerShape(radius)
 }
 
@@ -138,6 +156,10 @@ internal class OutlineShape(private val kind: String) : Shape {
         }
         return Outline.Generic(Path().apply {
             when {
+                kind == "gable" -> { val k = if (tall) with(density) { 16.dp.toPx() } else (h * 0.22f).roundToInt().toFloat()
+                    moveTo(0f, k); lineTo(w / 2, 0f); lineTo(w, k); lineTo(w, h); lineTo(0f, h) }
+                kind == "skew" -> { val c = if (tall) with(density) { 14.dp.toPx() } else (h * 0.3f).roundToInt().toFloat()
+                    moveTo(c, 0f); lineTo(w, 0f); lineTo(w - c, h); lineTo(0f, h) }
                 kind == "tag" && tall -> { val c = with(density) { 16.dp.toPx() }
                     moveTo(c, 0f); lineTo(w - c, 0f); lineTo(w, c); lineTo(w, h); lineTo(0f, h); lineTo(0f, c) }
                 kind == "tag" -> { val c = h * 0.3f
@@ -154,14 +176,25 @@ internal class OutlineShape(private val kind: String) : Shape {
     }
 }
 
-// A café look's buttons (QuickToggle.qml): soft pills, square and calm, or heavy plates with a 3 dp bevel; else the
-// rounded box of `radius`. Clips and fills the button in `color`: put it where clip and background stood.
+// A look's buttons (QuickToggle.qml): soft pills, square and calm, heavy plates with a 3 dp bevel, or one of the outlines
+// (a gable, skewed, pricked with a needle's dashed line, inked with a hard drop: Outline.qml); else the rounded box of
+// `radius`. Clips and fills the button in `color`: put it where clip and background stood.
 fun Modifier.lookButton(look: Look, p: Palette, color: Color, radius: Dp): Modifier {
     val b = look.world.button
-    val shape = when (b) { "pill" -> RoundedCornerShape(50); "square" -> RectangleShape; else -> RoundedCornerShape(radius) }
+    val shape = when (b) { "pill" -> RoundedCornerShape(50); "square", "pricked" -> RectangleShape
+        "gable", "skew" -> shapes.getOrPut(b) { OutlineShape(b) }; else -> RoundedCornerShape(radius) }
+    val dark = p.surface.luminance() < 0.4f // p may be a copy, so its own colour says the mode
+    if (b == "inked") return drawWithCache { // the drop first, outside the clip
+        val o = shape.createOutline(size, layoutDirection, this); val drop = if (dark) Color.Black else p.ink
+        onDrawBehind { translate(3.dp.toPx(), 3.dp.toPx()) { drawOutline(o, drop) } }
+    }.clip(shape).background(color).border(look.world.border.dp, p.ink, shape)
+    if (b == "pricked") return clip(shape).background(color).drawWithCache {
+        val i = look.world.border.dp.toPx() + 3.dp.toPx(); val ink = p.ink.copy(alpha = 0.6f)
+        val dash = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx())))
+        onDrawBehind { drawRect(ink, Offset(i, i), Size(size.width - 2 * i, size.height - 2 * i), style = dash) }
+    }
     val filled = clip(shape).background(color)
     if (b != "bevel") return filled
-    val dark = p.surface.luminance() < 0.4f // p may be a copy, so its own colour says the mode
     return filled.drawWithCache {
         val e = 3.dp.toPx()
         val lit = if (dark) Color(0x38FFFFFF) else Color(0xD0FFFFFF)
@@ -176,8 +209,16 @@ fun Modifier.lookButton(look: Look, p: Palette, color: Color, radius: Dp): Modif
 }
 
 // Matcha's slider a bamboo stalk (CremaFill.qml): over the track, a node across it every 36 dp or so, dark with a light
-// ring beside it. Put it on a Slider's track; the thumb stays above it.
-fun Modifier.lookTrack(look: Look, p: Palette): Modifier = if (look.world.slider != "bamboo") this else drawWithContent {
+// ring beside it; Cup and saucer's a bendy straw, ink stripes slanting across it every 10 dp. Put it on a Slider's track;
+// the thumb stays above it.
+fun Modifier.lookTrack(look: Look, p: Palette): Modifier = if (look.world.slider == "straw") drawWithCache {
+    val ink = p.ink.copy(alpha = 0.28f); val step = 10.dp.toPx(); val w = 4.dp.toPx(); val lean = size.height * 0.7f // tan 35° across the track
+    val stripes = Path().apply {
+        var x = -lean
+        while (x < size.width) { moveTo(x, size.height); lineTo(x + w, size.height); lineTo(x + w + lean, 0f); lineTo(x + lean, 0f); close(); x += step }
+    }
+    onDrawWithContent { drawContent(); clipRect { drawPath(stripes, ink) } }
+} else if (look.world.slider != "bamboo") this else drawWithContent {
     drawContent()
     val n = max(1, (size.width / 36.dp.toPx()).roundToInt())
     val dark = p.ink.copy(alpha = 0.45f); val lit = p["foam"].copy(alpha = 0.6f)

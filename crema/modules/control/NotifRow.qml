@@ -75,6 +75,7 @@ Item {
             anchors.fill: parent
             fill: paper.color
             line: paper.border.color
+            radius: paper.radius
             eyelet: false // the punched hole is its eyelet
             tallFrom: Infinity // a slip is cut at its ends, never a foot below it
             transform: Scale { origin.x: cut.width / 2; xScale: -1 } // a tag's cut end away from the hole

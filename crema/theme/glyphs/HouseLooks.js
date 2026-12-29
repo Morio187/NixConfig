@@ -3,7 +3,8 @@
 
 // The house family: looks that keep the house's own hand (Themes.js glyphs "sprinkle": Donut town, "lattice": Damn
 // fine coffee, "round": Second breakfast, "piping": Little chef, "grain": Spice harvest, "tuft": Pride rock, "bean": Orange
-// couch, "staple": Paper company, "patch": Valley farm, "heart": Dream house, "jasmine": Uncle's tea shop, "pass": Yes, chef). Their marks are the house's, unchanged (House.js, and the shared skeletons it draws in its pen:
+// couch, "staple": Paper company, "patch": Valley farm, "heart": Dream house, "jasmine": Uncle's tea shop, "pass": Yes, chef, "saucer": Cup and saucer, "candy": Dalgona game, "gazebo": Small-town
+// refill, "calling": Phantom roast). Their marks are the house's, unchanged (House.js, and the shared skeletons it draws in its pen:
 // Glyphs.houseMark); their props are their own, drawn here in the house pen and by its rule (House.rule: a 24 px grid,
 // strokes centred in 3..21, outer corners 2 px and inner 1 px, round caps and joins, an outline with at most one solid
 // accent, the stroke 1.5 real px and the `s` variant at 18 px and under). HouseGlyph draws them.
@@ -284,11 +285,108 @@ var pass = {
     prop_squeeze: { d: "M8 10H16V19A1.5 1.5 0 0 1 14.5 20.5H9.5A1.5 1.5 0 0 1 8 19ZM12 7V3.5", fill: "M8.6 10L10 7H14L15.4 10Z" }
 };
 
+// Cup and saucer: a 1930s cartoon, a teacup with a bendy straw on a saucer
+var saucer = {
+    // the launcher: a teacup on its saucer, a bendy straw standing in it bent over at the top; the saucer solid
+    prop_strawcup: { d: "M4.5 10H16.5C16.5 14.6 14.2 17.6 10.5 17.6S4.5 14.6 4.5 10ZM16.4 11.4H17.8A2 2 0 0 1 17.8 15.4H15.4M12 10V5.6C12 4.4 12.8 3.6 14 3.6H18.5M11.4 6.8H12.6M11.4 8.2H12.6", fill: "M3.5 18.6H17.5C17 20 15 20.6 12.5 20.6H8.5C6 20.6 4 20 3.5 18.6Z" },
+    // the tool: a film reel, three windows through it and the film running off its foot; the hub solid
+    prop_reel: { d: "M19.5 11.5a7.5 7.5 0 1 1-15 0a7.5 7.5 0 1 1 15 0ZM13.9 7.9a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0ZM17.02 13.3a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0ZM10.78 13.3a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0ZM12 19H20.5", fill: "M13.1 11.5a1.1 1.1 0 1 1-2.2 0a1.1 1.1 0 1 1 2.2 0Z" },
+    // the battery: a glass milk bottle, filling; its cap solid
+    prop_milkbottle: { d: "M9.5 5H14.5V7C14.5 8.4 17 9.2 17 11.4V19A1.5 1.5 0 0 1 15.5 20.5H8.5A1.5 1.5 0 0 1 7 19V11.4C7 9.2 9.5 8.4 9.5 7Z", fill: "M9 3H15V5.4H9Z", level: "M7 11.4H17V19A1.5 1.5 0 0 1 15.5 20.5H8.5A1.5 1.5 0 0 1 7 19Z" },
+    // the money: a sugar cube, its top face solid
+    prop_sugarcube: { d: "M12 3.5L19.5 7.5V16.5L12 20.5L4.5 16.5V7.5ZM4.5 7.5L12 11.5L19.5 7.5M12 11.5V20.5", fill: "M12 3.5L19.5 7.5L12 11.5L4.5 7.5Z" },
+    // the workspaces: a saucer, told apart by outline; with windows a cup on it
+    prop_cuppip: { d: "M3.5 17.5H20.5C19.8 19.4 16.6 20.5 12 20.5S4.2 19.4 3.5 17.5ZM6.5 8.5H16.5C16.5 12.8 14.6 15.8 11.5 15.8S6.5 12.8 6.5 8.5ZM16.4 10H17.6A1.9 1.9 0 0 1 17.6 13.8H15.6" },
+    // empty the saucer alone
+    prop_cuppip_empty: { d: "M3.5 17.5H20.5C19.8 19.4 16.6 20.5 12 20.5S4.2 19.4 3.5 17.5Z" },
+    // active the cup with its bendy straw, the tea in it solid
+    prop_cuppip_active: { d: "M3.5 17.5H20.5C19.8 19.4 16.6 20.5 12 20.5S4.2 19.4 3.5 17.5ZM6.5 8.5H16.5C16.5 12.8 14.6 15.8 11.5 15.8S6.5 12.8 6.5 8.5ZM16.4 10H17.6A1.9 1.9 0 0 1 17.6 13.8H15.6M12.5 8.5V4.8C12.5 3.9 13.1 3.3 14 3.3H17", fill: "M7.2 10H15.8C15.4 13 13.8 14.9 11.5 14.9S7.6 13 7.2 10Z" },
+    // the counter: a pair of dice, one behind the other; the front one's five pips solid
+    prop_dice: { d: "M6 9.5H11.5A2 2 0 0 1 13.5 11.5V17A2 2 0 0 1 11.5 19H6A2 2 0 0 1 4 17V11.5A2 2 0 0 1 6 9.5ZM13.5 13H18A2 2 0 0 0 20 11V6.5A2 2 0 0 0 18 4.5H12.5A2 2 0 0 0 10.5 6.5V9.5", fill: "M7.5 12.1a0.9 0.9 0 1 1-1.8 0a0.9 0.9 0 1 1 1.8 0ZM11.8 12.1a0.9 0.9 0 1 1-1.8 0a0.9 0.9 0 1 1 1.8 0ZM9.65 14.25a0.9 0.9 0 1 1-1.8 0a0.9 0.9 0 1 1 1.8 0ZM7.5 16.4a0.9 0.9 0 1 1-1.8 0a0.9 0.9 0 1 1 1.8 0ZM11.8 16.4a0.9 0.9 0 1 1-1.8 0a0.9 0.9 0 1 1 1.8 0ZM17.5 7.6a0.9 0.9 0 1 1-1.8 0a0.9 0.9 0 1 1 1.8 0Z" },
+    // the tray: a sugar bowl with two ear handles and a domed lid; the lid's knob solid
+    prop_sugarbowl: { d: "M6 11.5H18C18 16 15.6 19 12 19S6 16 6 11.5ZM5 11.5H19M7 11.5C7 9 9.2 7.8 12 7.8S17 9 17 11.5M6.3 13.2C4.4 13.4 3.6 11.8 4.6 10.8M17.7 13.2C19.6 13.4 20.4 11.8 19.4 10.8M9.6 19L9.2 20.5H14.8L14.4 19", fill: "M13.4 6.2a1.4 1.4 0 1 1-2.8 0a1.4 1.4 0 1 1 2.8 0Z" }
+};
+
+// Dalgona game: honeycomb candy pressed with a shape, a needle to trace it, a playground's games
+var candy = {
+    // the launcher: a honeycomb candy, a star pressed into it, solid, and the needle laid across its edge
+    prop_dalgona: { d: "M18.5 12.5a7.5 7.5 0 1 1-15 0a7.5 7.5 0 1 1 15 0ZM15.2 20.6L20.8 15M19.8 16.8L19 16", fill: "M11 8.6L12.06 11.34L14.99 11.5L12.71 13.36L13.47 16.2L11 14.6L8.53 16.2L9.29 13.36L7.01 11.5L9.94 11.34Z" },
+    // the tool: the ladle the sugar melts in, a long handle off its rim; the melted sugar solid
+    prop_ladle: { d: "M3.5 12.5H13.5C13.5 16 11.3 18.5 8.5 18.5S3.5 16 3.5 12.5ZM13.5 12.5L20.5 4.5", fill: "M4.8 13.9H12.2C11.8 16 10.4 17.3 8.5 17.3S5.2 16 4.8 13.9Z" },
+    // the battery: a piggy bank, filling, a coin going into its slot; the coin solid
+    prop_pigbank: { d: "M5 13C5 9.6 8 7.5 12 7.5S19 9.6 19 13S16 18 12 18S5 16.4 5 13ZM19 11.6H20.5V14.4H19M8 17.4V20M15.5 17.4V20M8.4 8.6L8 6L10.4 7.6M5.1 12.4C3.6 12.4 3.4 10.8 4.4 10.4M10.6 9.4H13.4", fill: "M11 3.5H13V7.6H11Z", level: "M5 13C5 9.6 8 7.5 12 7.5S19 9.6 19 13S16 18 12 18S5 16.4 5 13Z" },
+    // the money: a glass marble, the swirl through it solid
+    prop_marble: { d: "M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0Z", fill: "M6.4 15.6C8.2 11.4 14.6 12.6 16.6 6.6C18.2 8.4 18.6 11.2 17.4 13.6C15.4 17.4 9.8 18.6 6.4 15.6Z" },
+    // the workspaces, a circle, a triangle and a square in turn, told apart by outline: with windows the candy with the shape pressed in
+    prop_shapecircle: { d: "M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0ZM15.6 12a3.6 3.6 0 1 1-7.2 0a3.6 3.6 0 1 1 7.2 0Z" },
+    // empty the shape alone, traced
+    prop_shapecircle_empty: { d: "M18 12a6 6 0 1 1-12 0a6 6 0 1 1 12 0Z" },
+    // active the shape broken out whole, solid in the candy
+    prop_shapecircle_active: { d: "M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0Z", fill: "M16.2 12a4.2 4.2 0 1 1-8.4 0a4.2 4.2 0 1 1 8.4 0Z" },
+    prop_shapetri: { d: "M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0ZM12 7.4L16.37 14.85L7.63 14.85Z" },
+    prop_shapetri_empty: { d: "M12 4.2L19.6 17.6L4.4 17.6Z" },
+    prop_shapetri_active: { d: "M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0Z", fill: "M12 6.8L16.94 15.22L7.06 15.22Z" },
+    prop_shapesq: { d: "M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0ZM8.6 8.6H15.4V15.4H8.6Z" },
+    prop_shapesq_empty: { d: "M7 5.5H17A1.5 1.5 0 0 1 18.5 7V17A1.5 1.5 0 0 1 17 18.5H7A1.5 1.5 0 0 1 5.5 17V7A1.5 1.5 0 0 1 7 5.5Z" },
+    prop_shapesq_active: { d: "M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0Z", fill: "M8.1 8.1H15.9V15.9H8.1Z" },
+    // the counter: a folded paper tile for flipping, its two folds crossing; one flap solid
+    prop_ddakji: { d: "M6.5 4.5H17.5A2 2 0 0 1 19.5 6.5V17.5A2 2 0 0 1 17.5 19.5H6.5A2 2 0 0 1 4.5 17.5V6.5A2 2 0 0 1 6.5 4.5ZM5 5L19 19M19 5L5 19", fill: "M6.4 5H17.6L12 10.6Z" },
+    // the tray: a tin lunch box, a domed lid and a handle on top; the clasp solid
+    prop_lunchbox: { d: "M4.5 12H19.5V19A1.5 1.5 0 0 1 18 20.5H6A1.5 1.5 0 0 1 4.5 19ZM4.5 12C4.5 9.4 7 8 12 8S19.5 9.4 19.5 12M9.5 8.2V5.5H14.5V8.2", fill: "M10.8 11H13.2V14.6H10.8Z" }
+};
+
+// Small-town refill: a gazebo on the town square, an oversized mug, a diner and a bookshop
+var gazebo = {
+    // the launcher: an oversized mug, a handle wide enough for the whole hand; a band round its rim solid
+    prop_bigmug: { d: "M4 5.5H15.5V18A2.5 2.5 0 0 1 13 20.5H6.5A2.5 2.5 0 0 1 4 18ZM15.5 8.5H17.5A3.25 3.25 0 0 1 17.5 15H15.5", fill: "M4.6 7H14.9V9.2H4.6Z" },
+    // the tool: a book lying open, a ribbon marking the page; the ribbon solid
+    prop_book: { d: "M12 6.5C10 5.2 7 4.8 3.5 5.2V18C7 17.6 10 18 12 19.3C14 18 17 17.6 20.5 18V5.2C17 4.8 14 5.2 12 6.5ZM12 6.5V19.3", fill: "M15 5.2V10.6L16.25 9.5L17.5 10.6V5Z" },
+    // the battery: a diner's glass pot on the warmer, filling, its handle off the neck; the collar solid
+    prop_dinerpot: { d: "M8.4 4.5H15.6L15.2 9.2C17.6 10.4 18.6 12.6 18.6 15C18.6 18.4 15.8 20.5 12 20.5S5.4 18.4 5.4 15C5.4 12.6 6.4 10.4 8.8 9.2ZM15.4 6H19V13.5L17.9 13.5", fill: "M8.5 5.6H15.5L15.3 8H8.7Z", level: "M8.8 9.2C6.4 10.4 5.4 12.6 5.4 15C5.4 18.4 8.2 20.5 12 20.5S18.6 18.4 18.6 15C18.6 12.6 17.6 10.4 15.2 9.2Z" },
+    // the money: a slice of pie, its crust along the back, the filling showing down its side solid
+    prop_pieslice: { d: "M3.5 15L18.5 7.5L20.5 13.5ZM3.5 15V17.8L20.5 16.3V13.5M18.5 7.5C19.8 7.6 20.8 9 20.6 10.4", fill: "M4.6 15.6L19.8 14.2V15.7L4.6 17.1Z" },
+    // the workspaces: the gazebo on the square, told apart by outline; with windows its rail on and its roof solid
+    prop_gazebo: { d: "M3.5 10L12 4.5L20.5 10ZM5.5 10V19.5M18.5 10V19.5M3.5 19.5H20.5M5.5 15H18.5M12 15V19.5", fill: "M6.2 9.3L12 5.5L17.8 9.3Z" },
+    // empty its bare frame, roof and posts
+    prop_gazebo_empty: { d: "M3.5 10L12 4.5L20.5 10ZM5.5 10V19.5M18.5 10V19.5M3.5 19.5H20.5" },
+    // active lit for the evening: a string of lights hung between the posts and a pennant on the roof
+    prop_gazebo_active: { d: "M3.5 10L12 4.5L20.5 10ZM5.5 10V19.5M18.5 10V19.5M3.5 19.5H20.5M5.5 15H18.5M12 4.5V3M12 3H14.6L12 4.2M5.5 11.6Q8.75 14 12 11.6Q15.25 14 18.5 11.6", fill: "M6.2 9.3L12 5.5L17.8 9.3Z" },
+    // the counter: an A-frame board on the pavement, its header solid
+    prop_aframe: { d: "M7.5 4.5H16.5L18.5 17.5H5.5ZM5.5 17.5L5 20.5M18.5 17.5L19 20.5M8.5 12H15.5M8 14.8H13", fill: "M7.4 6H16.6L16.9 8.4H7.1Z" },
+    // the tray: a picnic basket for the auction, its handle arched over; a gingham band solid
+    prop_basket: { d: "M4 11H20L18 20.5H6ZM7 11C7 5.4 17 5.4 17 11M5 14H19", fill: "M5.2 15.2H18.8L18.5 16.8H5.5Z" }
+};
+
+// Phantom roast: a gentleman thief's calling card, a back-street café's siphon
+var calling = {
+    // the launcher: a domino mask, its two eye holes cut out, solid
+    prop_domino: { d: "M3.5 9C6.5 7.6 9.5 8 12 9.8C14.5 8 17.5 7.6 20.5 9C21 13 19.4 16.4 16.4 16.4C14.4 16.4 13 15.2 12 13.8C11 15.2 9.6 16.4 7.6 16.4C4.6 16.4 3 13 3.5 9Z", fill: "M3.5 9C6.5 7.6 9.5 8 12 9.8C14.5 8 17.5 7.6 20.5 9C21 13 19.4 16.4 16.4 16.4C14.4 16.4 13 15.2 12 13.8C11 15.2 9.6 16.4 7.6 16.4C4.6 16.4 3 13 3.5 9ZM5.6 11.2C7.2 10.4 9.4 10.8 10.4 12.2C9.2 13.8 6.6 13.8 5.6 11.2ZM18.4 11.2C16.8 10.4 14.6 10.8 13.6 12.2C14.8 13.8 17.4 13.8 18.4 11.2Z" },
+    // the tool: a grappling hook, three claws, the outer two curled back up, a ring for the rope; the ring solid
+    prop_grapple: { d: "M12 6.6V20.5M12 14C8.5 14 6 15.5 5.2 18.4C4.4 17 4 15.2 4.4 13.2M12 14C15.5 14 18 15.5 18.8 18.4C19.6 17 20 15.2 19.6 13.2M13.4 4.2C15.5 3.4 17.5 4.4 20 3.4", fill: "M13.6 5a1.6 1.6 0 1 1-3.2 0a1.6 1.6 0 1 1 3.2 0ZM12.7 5a0.7 0.7 0 1 1-1.4 0a0.7 0.7 0 1 1 1.4 0Z" },
+    // the battery: a siphon brewer, the top chamber over the round globe, filling; the top's rim solid
+    prop_siphon: { d: "M9 4.6H15V8.8C15 10 13.2 10.6 12.6 11.4V12.6H11.4V11.4C10.8 10.6 9 10 9 8.8ZM12 12.6C15.6 12.6 17.5 14.6 17.5 17C17.5 19.4 15.3 20.5 12 20.5S6.5 19.4 6.5 17C6.5 14.6 8.4 12.6 12 12.6ZM17.2 15.4H19.5V20.5H15.4", fill: "M8.4 3.2H15.6V4.6H8.4Z", level: "M12 12.6C15.6 12.6 17.5 14.6 17.5 17C17.5 19.4 15.3 20.5 12 20.5S6.5 19.4 6.5 17C6.5 14.6 8.4 12.6 12 12.6Z" },
+    // the money: a cut jewel, its crown facets drawn, the table solid
+    prop_jewel: { d: "M7 5H17L20.5 9.5L12 20L3.5 9.5ZM3.5 9.5H20.5M9.5 5L8 9.5L12 20L16 9.5L14.5 5", fill: "M8 9.5L9.5 5H14.5L16 9.5Z" },
+    // the workspaces: a calling card thrown at a slant, told apart by outline; with windows a jagged star on it
+    prop_jagcard: { d: "M5.65 6.19L15.44 4.11L18.35 17.81L8.56 19.89ZM11.24 7.67L12.88 10.2L15.11 10.35L13.98 12.28L15.48 15.36L12.35 13.97L10.36 15.36L10.23 12.94L7.86 11.42L10.56 10.61Z" },
+    // empty the card alone
+    prop_jagcard_empty: { d: "M5.65 6.19L15.44 4.11L18.35 17.81L8.56 19.89Z" },
+    // active the star bursting off the card, ragged, its heart solid
+    prop_jagcard_active: { d: "M11.06 3.05L13.55 7.67L17 7.07L16.35 10.51L20.49 13.02L15.88 14.48L15.31 17.36L12.48 16.57L8.96 20.47L8.72 15.23L5.02 14.39L7.43 11.45L5.17 7.64L9.58 8.09Z", fill: "M11.37 8.45L12.75 10.47L15.18 10.31L13.68 12.24L14.59 14.5L12.3 13.67L10.42 15.24L10.5 12.8L8.44 11.5L10.78 10.82Z" },
+    // the counter: a top hat, its band solid
+    prop_tophat: { d: "M9.5 4.5H14.5A2 2 0 0 1 16.5 6.5V16H7.5V6.5A2 2 0 0 1 9.5 4.5ZM3.5 17.2C6 15.6 18 15.6 20.5 17.2C18 18.8 6 18.8 3.5 17.2Z", fill: "M7.5 12.6H16.5V14.8H7.5Z" },
+    // the tray: an attaché case, two straps over it; the lock solid
+    prop_attache: { d: "M5 8H19A1.5 1.5 0 0 1 20.5 9.5V18.5A1.5 1.5 0 0 1 19 20H5A1.5 1.5 0 0 1 3.5 18.5V9.5A1.5 1.5 0 0 1 5 8ZM9 8V5.6A1 1 0 0 1 10 4.6H14A1 1 0 0 1 15 5.6V8M7.5 8V20M16.5 8V20", fill: "M10.6 11.4H13.4V14.6H10.6Z" }
+};
+
 for (var g in gauges)
-    sprinkle[g] = lattice[g] = round[g] = piping[g] = grain[g] = tuft[g] = bean[g] = staple[g] = patch[g] = heart[g] = jasmine[g] = pass[g] = gauges[g];
+    sprinkle[g] = lattice[g] = round[g] = piping[g] = grain[g] = tuft[g] = bean[g] = staple[g] = patch[g] = heart[g] = jasmine[g] = pass[g] =
+        saucer[g] = candy[g] = gazebo[g] = calling[g] = gauges[g];
 var sets = { sprinkle: { rule: rule, drawings: sprinkle }, lattice: { rule: rule, drawings: lattice },
     round: { rule: rule, drawings: round }, piping: { rule: rule, drawings: piping },
     grain: { rule: rule, drawings: grain }, tuft: { rule: rule, drawings: tuft },
     bean: { rule: rule, drawings: bean }, staple: { rule: rule, drawings: staple },
     patch: { rule: rule, drawings: patch }, heart: { rule: rule, drawings: heart },
-    jasmine: { rule: rule, drawings: jasmine }, pass: { rule: rule, drawings: pass } };
+    jasmine: { rule: rule, drawings: jasmine }, pass: { rule: rule, drawings: pass },
+    saucer: { rule: rule, drawings: saucer }, candy: { rule: rule, drawings: candy },
+    gazebo: { rule: rule, drawings: gazebo }, calling: { rule: rule, drawings: calling } };
