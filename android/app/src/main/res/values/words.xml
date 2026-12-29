@@ -919,4 +919,10 @@
     <string name="w_taste_no_share">No app can share this</string>
     <string name="w_licences">Licences</string>
     <string name="w_licences_sub">The open-source parts crema is made with</string>
+    <string name="w_wall_import">Import looks\' wallpapers</string>
+    <string name="w_wall_import_sub">From the zip made on the laptop</string>
+    <string name="w_wall_import_none">No look wallpapers in that file</string>
+    <string name="w_wall_import_done">Wallpapers for %1$d looks are in</string>
+    <string name="w_wall_import_skipped">%1$d files skipped</string>
+    <string name="w_wall_import_full">Stopped at 300 MB</string>
 </resources>

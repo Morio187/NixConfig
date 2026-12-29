@@ -339,7 +339,7 @@ fun Home(apps: LauncherApps) {
     // the look's still drawn by home itself from the moment the look changes until the system has put it up as the
     // wallpaper (Walls.decode): the change shows at once, the system's black frame between never
     var bridge by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
-    LaunchedEffect(lookId, dark) {
+    LaunchedEffect(lookId, dark, Walls.imported.intValue) {
         bridge = Walls.next(ctx, look.id, dark)?.let { Walls.decode(it) }
         Walls.follow(ctx, look.id, dark)
         if (bridge != null) { Walls.settled(ctx); bridge = null }

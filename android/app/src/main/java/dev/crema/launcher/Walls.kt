@@ -24,6 +24,7 @@ import kotlinx.coroutines.withContext
 object Walls {
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
     fun on(ctx: Context) = prefs(ctx).getBoolean("wallFollows", true)
+    val imported = androidx.compose.runtime.mutableIntStateOf(0) // WallImport: new stills came in, the worn look's is set again
     // the user's own photo is behind home or the lock screen: no look replaces it until they turn following back on
     fun own(ctx: Context) = prefs(ctx).getBoolean("wallOwn", false)
     // turning following on is the user choosing to give their photo up to the look's wallpaper

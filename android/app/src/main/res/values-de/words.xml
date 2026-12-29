@@ -918,4 +918,10 @@
     <string name="w_taste_no_share">Keine App kann das teilen</string>
     <string name="w_licences">Lizenzen</string>
     <string name="w_licences_sub">Die Open-Source-Teile, aus denen crema gemacht ist</string>
+    <string name="w_wall_import">Hintergründe der Looks importieren</string>
+    <string name="w_wall_import_sub">Aus dem ZIP vom Laptop</string>
+    <string name="w_wall_import_none">In dieser Datei sind keine Hintergründe für Looks</string>
+    <string name="w_wall_import_done">Hintergründe für %1$d Looks sind da</string>
+    <string name="w_wall_import_skipped">%1$d Dateien übersprungen</string>
+    <string name="w_wall_import_full">Bei 300 MB angehalten</string>
 </resources>
