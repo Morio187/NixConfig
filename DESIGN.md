@@ -312,9 +312,14 @@ Motion is fast and never delays input. The tokens are tap 70 ms, fast 120, norma
 
 ## Theme worlds
 
-44 of the café themes are whole worlds, not recolours (`crema/theme/Themes.js` `worlds`, `own`, `props`). A world
+46 of the café themes are whole worlds, not recolours (`crema/theme/Themes.js` `worlds`, `own`, `props`). A world
 changes the shell's shape, type, texture, icons, cursor, motion and things; a key a world leaves out keeps the house
 look, and the house look (`Prefs.cafeTheme` "") never changes. Theme switching is instant and reversible.
+
+**One theme per franchise.** Every reference skin (film, series, game, book …) has a matching café theme, one theme
+per franchise. A skin may ship before its theme is built; the themes plan lists the planned ones. A new world must be
+told apart from its nearest look with the name and wallpaper hidden: it differs in at least three of outline, border
+and surface, lettering, icon construction, motion and a signature detail, never in hue alone.
 
 - **Tokens** (`Theme.world`, merged over `house` by `Themes.worldOf`): `round` (corners × the house radius), `border`,
   `bevel`, `solid`, `display` / `ui` (fonts from nixpkgs, open licence), `caps`, `track`, `weight`, `slant`, `sizes` (pixel

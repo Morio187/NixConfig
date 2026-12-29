@@ -123,6 +123,8 @@ const brewed = [
     ["blueblur", "Gotta go roast", 2100, "A blue blur and golden rings.", "Ein blauer Blitz und goldene Ringe.", 255, 0.17, null, { icons: "arcade", motion: "snappy", idle: "victory lap" }],
     ["islandlife", "Island life", 1400, "Bells, fossils and a raccoon landlord.", "Glocken, Fossilien und ein Waschbär als Vermieter.", 150, 0.1, 110, { icons: "nature", motion: "floaty", idle: "waves its tail" }],
     ["valleyfarm", "Valley farm", 1300, "Parsnips, a letter from grandpa, the town hall.", "Pastinaken, ein Brief vom Opa, das Rathaus.", 95, 0.11, 75, { icons: "hill", idle: "kneads" }],
+    ["teashop", "Uncle's tea shop", 1600, "Jasmine steam, lotus ponds and a slow afternoon.", "Jasmindampf, Lotusteiche und ein langsamer Nachmittag.", 150, 0.08, 85, { motion: "floaty", idle: "sips tea" }],
+    ["yeschef", "Yes, chef", 1700, "Stainless steel, tickets on the rail. Heard.", "Edelstahl, Bons an der Leiste. Gehört.", 260, 0.1, 90, { motion: "snappy", idle: "pulls a shot" }],
     // not for sale: the café counter's renown milestone at 50 (Club.qml grants it)
     ["renowned", "Renowned", 0, "Brass, cream and gold leaf on the window.", "Messing, Creme und Blattgold am Fenster.", 80, 0.13, 75, { idle: "pulls a shot", renown: 50 }]
 ];
@@ -418,7 +420,19 @@ const worlds = {
     littlechef: { round: 0.8, border: 1, solid: true, display: "Cormorant Infant", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, slant: true, weight: 700,
         texture: "kitchen", glyphs: "piping", cursor: "whisk", signature: "toss", edge: "straight", enter: "slide", frame: "pan",
         pip: "toque",
-        pieces: ["#c8743a", "#f2d47a", "#2a2a5a", "#e8e0d0", "#6a8a3a", "#a8261e"] }
+        pieces: ["#c8743a", "#f2d47a", "#2a2a5a", "#e8e0d0", "#6a8a3a", "#a8261e"] },
+    // ---- tea and service ----
+    // a tea house over the city walls: rice paper and jade, soft round corners, a plain humanist face, lotus icons
+    // in the house's hand; panels unroll like a hanging scroll and a ticket drifts down like a tea leaf
+    teashop: { round: 1.2, border: 1, solid: true, display: "Recursive", ui: "Lexend", weight: 600,
+        glyphs: "jasmine", signature: "leaffall", edge: "straight", enter: "unfurl",
+        pieces: ["#3a6a4a", "#c83a1e", "#2a6ab8", "#d8c27a", "#b07a2a", "#f6f2e4"] },
+    // a restaurant line at service: stainless and hard edges, condensed ticket capitals over a printer's mono,
+    // tickets with the printer's feed holes, burners for workspaces; panels drop onto the pass and a ticket is cut
+    // through like a knife through an onion
+    yeschef: { round: 0.3, border: 1, solid: true, display: "Oswald", ui: "IBM Plex Mono", caps: true, track: 1, weight: 600,
+        glyphs: "pass", signature: "slash", edge: "tractor", shadow: "hard", press: "drop", enter: "drop",
+        pieces: ["#2a4a8a", "#c82a1e", "#e8b830", "#3a7a3a", "#8a5a3a", "#e8e4d8"] }
 };
 // ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
 // emblem: the bar's cup and the cup icon; tool: the hot cup and other tools; battery: what fills with charge;
@@ -468,7 +482,9 @@ const props = {
     pride: { emblem: "prop_baobab", tool: "prop_tree", battery: "prop_waterpot", money: ["pawprint", "pawprints", "prop_paw"], pip: ["prop_sunrise"], counter: "prop_drum", tray: "prop_tuft", rail: "tag" },
     spaceranger: { emblem: "prop_rocket", tool: "prop_laser", battery: "prop_fueltank", money: ["battery", "batteries", "prop_energycell"], pip: ["prop_star5"], counter: "prop_helmet", tray: "prop_ufo", rail: "panel" },
     balloonhouse: { emblem: "prop_balloonhouse", tool: "prop_cane", battery: "prop_balloon", money: ["badge", "badges", "prop_badge"], pip: ["prop_cloud"], counter: "prop_scrapbook", tray: "prop_mailbox", rail: "polaroid" },
-    littlechef: { emblem: "prop_toque", tool: "prop_knife", battery: "prop_pot", money: ["cheese", "cheeses", "prop_wheel"], pip: ["prop_cheese"], counter: "prop_ladle", tray: "prop_mill", rail: "tag" }
+    littlechef: { emblem: "prop_toque", tool: "prop_knife", battery: "prop_pot", money: ["cheese", "cheeses", "prop_wheel"], pip: ["prop_cheese"], counter: "prop_ladle", tray: "prop_mill", rail: "tag" },
+    teashop: { emblem: "prop_jasminepot", tool: "prop_teabowl", battery: "prop_caddy", money: ["tea leaf", "tea leaves", "prop_tealeaf"], pip: ["prop_lotus"], counter: "prop_mooncake", tray: "prop_scroll", rail: "scroll" },
+    yeschef: { emblem: "prop_slip", tool: "prop_tongs", battery: "prop_deli", money: ["cover", "covers", "prop_cloche"], pip: ["prop_burner"], counter: "prop_sidetowel", tray: "prop_squeeze", rail: "tag" }
 };
 // ---- words: each world's own idiom where the café had its own (the lock's door sign, the day and night hours, the
 // power menu, Keep awake), never a franchise's catchphrase or a character's name. Theme.word(key, plain) reads them; a
@@ -522,7 +538,9 @@ const words = {
     pride: vocab("Pride", "Asleep", "The sun", "rises", "Sunrise from", "Sundown from", "Rest", "Keep watch", "wb_twilight", ["den shut", "nap in the shade", "leave the rock", "new dawn", "other land", "sleep"]),
     spaceranger: vocab("Mission", "Paused", "Mission", "resumed", "Day mission from", "Night mission from", "Return to base", "Stay on mission", "rocket_launch", ["helmet on", "hypersleep", "back to the box", "relaunch", "other planet", "power down"]),
     balloonhouse: vocab("Landed", "For now", "Up and", "away", "Clear skies from", "Stars out from", "Land", "Stay aloft", "air", ["door shut", "float a bit", "step off", "launch again", "other sky", "land"]),
-    littlechef: vocab("Kitchen", "Closed", "Kitchen", "open", "Lunch from", "Dinner from", "Close the kitchen", "Keep cooking", "soup_kitchen", ["cover the pot", "rest the dough", "leave the kitchen", "new dishes", "other kitchen", "ovens off"])
+    littlechef: vocab("Kitchen", "Closed", "Kitchen", "open", "Lunch from", "Dinner from", "Close the kitchen", "Keep cooking", "soup_kitchen", ["cover the pot", "rest the dough", "leave the kitchen", "new dishes", "other kitchen", "ovens off"]),
+    teashop: vocab("Tea", "Steeping", "Welcome back,", "guest", "Morning tea from", "Evening tea from", "Leave the tea house", "Another pot", "emoji_food_beverage", ["cup covered", "nap by the pond", "take a walk", "new leaves", "other city", "lanterns out"]),
+    yeschef: vocab("Kitchen", "Closed", "Yes,", "chef", "Lunch service from", "Dinner service from", "Close the line", "Double shift", "skillet", ["wrap the station", "staff meal", "clock out", "reset the line", "other kitchen", "kill the burners"])
 };
 // each world's sound family (assets/sounds/<family>/, made by dev/make-sounds.py); none plays the house's own
 const soundFamilies = {
@@ -530,9 +548,9 @@ const soundFamilies = {
     synth: ["greenrain", "lightcycle", "neonrain", "testchamber", "fluxtime", "trashplanet", "hyperspace", "darkside", "frontier", "towelday", "policebox", "spaceranger"],
     spooky: ["upsidedown", "woe", "ghosttour", "slimer", "cherrypie"],
     chime: ["greathall", "potions", "letitsnow"],
-    wood: ["wilds", "bathhouse", "forestspirit", "islandlife", "valleyfarm", "islandpark", "breakfast", "spice", "cursedrum"],
+    wood: ["wilds", "bathhouse", "forestspirit", "islandlife", "valleyfarm", "islandpark", "breakfast", "spice", "cursedrum", "teashop"],
     bubble: ["reef", "wayfinder"],
-    toy: ["donutyellow", "orangecouch", "papercompany", "dreamhouse", "pride", "balloonhouse", "littlechef"]
+    toy: ["donutyellow", "orangecouch", "papercompany", "dreamhouse", "pride", "balloonhouse", "littlechef", "yeschef"]
 };
 // the sounds a family has its own take on; the rest stay the house's everywhere
 const familySounds = ["notification", "lock", "unlock", "dismiss", "bell", "quest", "click", "whoosh"];
@@ -551,7 +569,8 @@ const away = {
     forestspirit: "WHEN THE WOODS SLEEP", islandlife: "WHILE GONE FISHING", valleyfarm: "OFF THE FIELDS", islandpark: "WHEN THE GATES SHUT",
     cursedrum: "WHILE ANCHORED", reef: "WHEN YOU SURFACE", wayfinder: "WHEN YOU MAKE LAND", letitsnow: "WHEN SNOWED IN",
     donutyellow: "AFTER THE SHIFT", orangecouch: "OFF THE COUCH", papercompany: "OUT OF THE OFFICE", dreamhouse: "WHEN YOU STEP OUT",
-    pride: "WHEN THE SUN SETS", spaceranger: "BETWEEN MISSIONS", balloonhouse: "WHILE YOU DRIFT", littlechef: "OUT OF THE KITCHEN"
+    pride: "WHEN THE SUN SETS", spaceranger: "BETWEEN MISSIONS", balloonhouse: "WHILE YOU DRIFT", littlechef: "OUT OF THE KITCHEN",
+    teashop: "WHILE THE TEA STEEPS", yeschef: "BETWEEN SERVICES"
 };
 // what every world says where it has no idiom of its own: plain words, never the café's
 const worldPlain = {
@@ -883,7 +902,21 @@ const own = {
                  brass: "#b06a3a", cherry: "#a8261e", sage: "#3a6a3a" },
         espresso: { surface: "#0e0c1c", raised: "#16142a", sunken: "#080612", ink: "#f4eee6", inkSoft: "#d2c8c0", inkFaint: "#a29a94",
                  accent: "#e8945a", accentInk: "#200c02", accentSoft: "#4a2a16", liquid: "#f2d47a", foam: "#ffdcc0",
-                 brass: "#8a5a3a", cherry: "#ff6a5a", sage: "#8ac08a" } }
+                 brass: "#8a5a3a", cherry: "#ff6a5a", sage: "#8ac08a" } },
+    teashop: {
+        latte: { surface: "#f2ead6", raised: "#faf5e8", sunken: "#e4d8bc", ink: "#1c261d", inkSoft: "#38463a", inkFaint: "#4c5a4c",
+                 accent: "#33603f", accentInk: "#f6f2e4", accentSoft: "#c4d8b8", liquid: "#b07a2a", foam: "#fffbf0",
+                 brass: "#a8883a", cherry: "#b8351c", sage: "#33603f" },
+        espresso: { surface: "#121812", raised: "#1d261d", sunken: "#0b0f0b", ink: "#efe8d4", inkSoft: "#cfc6ae", inkFaint: "#9e967f",
+                 accent: "#8ec89c", accentInk: "#0f1e12", accentSoft: "#2c4834", liquid: "#b07a2a", foam: "#f2e0b0",
+                 brass: "#8a7030", cherry: "#ff7a5a", sage: "#8ec89c" } },
+    yeschef: {
+        latte: { surface: "#efeeea", raised: "#fbfaf7", sunken: "#dedcd5", ink: "#141414", inkSoft: "#34343a", inkFaint: "#48484e",
+                 accent: "#24457f", accentInk: "#f2f4fa", accentSoft: "#c0cce4", liquid: "#8a5a3a", foam: "#ffffff",
+                 brass: "#8e949c", cherry: "#b8261a", sage: "#3a6a3a" },
+        espresso: { surface: "#121416", raised: "#1c1f22", sunken: "#0a0b0c", ink: "#eceae4", inkSoft: "#c8c6c0", inkFaint: "#96948e",
+                 accent: "#8eaaea", accentInk: "#0e1830", accentSoft: "#263a66", liquid: "#8a5a3a", foam: "#f0e8dc",
+                 brass: "#6a7078", cherry: "#ff6a5a", sage: "#8ac08a" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));

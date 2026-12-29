@@ -7304,6 +7304,226 @@
    }
   },
   {
+   "id": "teashop",
+   "name": "Uncle's tea shop",
+   "about": "Jasmine steam, lotus ponds and a slow afternoon.",
+   "aboutDe": "Jasmindampf, Lotusteiche und ein langsamer Nachmittag.",
+   "price": 1600,
+   "latte": {
+    "glass": "#f4f2ead6",
+    "glassStrong": "#fbf2ead6",
+    "surface": "#f2ead6",
+    "raised": "#faf5e8",
+    "sunken": "#e4d8bc",
+    "ink": "#1c261d",
+    "inkSoft": "#38463a",
+    "inkFaint": "#4c5a4c",
+    "accentInk": "#f6f2e4",
+    "accentSoft": "#c4d8b8",
+    "liquid": "#b07a2a",
+    "foam": "#fffbf0",
+    "brass": "#a8883a",
+    "cherry": "#b8351c",
+    "sage": "#33603f",
+    "shadow": "#38000000",
+    "accent": "#33603f"
+   },
+   "espresso": {
+    "glass": "#f4121812",
+    "glassStrong": "#fb121812",
+    "surface": "#121812",
+    "raised": "#1d261d",
+    "sunken": "#0b0f0b",
+    "ink": "#efe8d4",
+    "inkSoft": "#cfc6ae",
+    "inkFaint": "#9e967f",
+    "accentInk": "#0f1e12",
+    "accentSoft": "#2c4834",
+    "liquid": "#b07a2a",
+    "foam": "#f2e0b0",
+    "brass": "#8a7030",
+    "cherry": "#ff7a5a",
+    "sage": "#8ec89c",
+    "shadow": "#66000000",
+    "accent": "#8ec89c"
+   },
+   "world": {
+    "round": 1.2,
+    "border": 1,
+    "bevel": false,
+    "display": "Recursive",
+    "ui": "Lexend",
+    "caps": false,
+    "track": 0,
+    "signature": "leaffall",
+    "props": {
+     "emblem": "prop_jasminepot",
+     "tool": "prop_teabowl",
+     "battery": "prop_caddy",
+     "money": [
+      "tea leaf",
+      "tea leaves",
+      "prop_tealeaf"
+     ],
+     "pip": [
+      "prop_lotus"
+     ],
+     "counter": "prop_mooncake",
+     "tray": "prop_scroll",
+     "rail": "scroll"
+    },
+    "words": {
+     "away": "WHILE THE TEA STEEPS",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "Tea",
+     "lockWord": "Steeping",
+     "unlockLead": "Welcome back,",
+     "unlockWord": "guest",
+     "lightFrom": "Morning tea from",
+     "darkFrom": "Evening tea from",
+     "power": "Leave the tea house",
+     "awake": "Another pot",
+     "awakeIcon": "emoji_food_beverage",
+     "notes": [
+      "cup covered",
+      "nap by the pond",
+      "take a walk",
+      "new leaves",
+      "other city",
+      "lanterns out"
+     ]
+    },
+    "sound": "wood",
+    "pip": "prop",
+    "pieces": [
+     "#3a6a4a",
+     "#c83a1e",
+     "#2a6ab8",
+     "#d8c27a",
+     "#b07a2a",
+     "#f6f2e4"
+    ],
+    "pips": [
+     []
+    ],
+    "counter": [],
+    "house": false,
+    "pen": "jasmine",
+    "icons": {}
+   }
+  },
+  {
+   "id": "yeschef",
+   "name": "Yes, chef",
+   "about": "Stainless steel, tickets on the rail. Heard.",
+   "aboutDe": "Edelstahl, Bons an der Leiste. Gehört.",
+   "price": 1700,
+   "latte": {
+    "glass": "#f4efeeea",
+    "glassStrong": "#fbefeeea",
+    "surface": "#efeeea",
+    "raised": "#fbfaf7",
+    "sunken": "#dedcd5",
+    "ink": "#141414",
+    "inkSoft": "#34343a",
+    "inkFaint": "#48484e",
+    "accentInk": "#f2f4fa",
+    "accentSoft": "#c0cce4",
+    "liquid": "#8a5a3a",
+    "foam": "#ffffff",
+    "brass": "#8e949c",
+    "cherry": "#b8261a",
+    "sage": "#3a6a3a",
+    "shadow": "#38000000",
+    "accent": "#24457f"
+   },
+   "espresso": {
+    "glass": "#f4121416",
+    "glassStrong": "#fb121416",
+    "surface": "#121416",
+    "raised": "#1c1f22",
+    "sunken": "#0a0b0c",
+    "ink": "#eceae4",
+    "inkSoft": "#c8c6c0",
+    "inkFaint": "#96948e",
+    "accentInk": "#0e1830",
+    "accentSoft": "#263a66",
+    "liquid": "#8a5a3a",
+    "foam": "#f0e8dc",
+    "brass": "#6a7078",
+    "cherry": "#ff6a5a",
+    "sage": "#8ac08a",
+    "shadow": "#66000000",
+    "accent": "#8eaaea"
+   },
+   "world": {
+    "round": 0.3,
+    "border": 1,
+    "bevel": false,
+    "display": "Oswald",
+    "ui": "IBM Plex Mono",
+    "caps": true,
+    "track": 1,
+    "signature": "slash",
+    "props": {
+     "emblem": "prop_slip",
+     "tool": "prop_tongs",
+     "battery": "prop_deli",
+     "money": [
+      "cover",
+      "covers",
+      "prop_cloche"
+     ],
+     "pip": [
+      "prop_burner"
+     ],
+     "counter": "prop_sidetowel",
+     "tray": "prop_squeeze",
+     "rail": "tag"
+    },
+    "words": {
+     "away": "BETWEEN SERVICES",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "Kitchen",
+     "lockWord": "Closed",
+     "unlockLead": "Yes,",
+     "unlockWord": "chef",
+     "lightFrom": "Lunch service from",
+     "darkFrom": "Dinner service from",
+     "power": "Close the line",
+     "awake": "Double shift",
+     "awakeIcon": "skillet",
+     "notes": [
+      "wrap the station",
+      "staff meal",
+      "clock out",
+      "reset the line",
+      "other kitchen",
+      "kill the burners"
+     ]
+    },
+    "sound": "toy",
+    "pip": "prop",
+    "pieces": [
+     "#2a4a8a",
+     "#c82a1e",
+     "#e8b830",
+     "#3a7a3a",
+     "#8a5a3a",
+     "#e8e4d8"
+    ],
+    "pips": [
+     []
+    ],
+    "counter": [],
+    "house": false,
+    "pen": "pass",
+    "icons": {}
+   }
+  },
+  {
    "id": "renowned",
    "name": "Renowned",
    "about": "Brass, cream and gold leaf on the window.",
