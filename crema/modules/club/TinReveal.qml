@@ -93,7 +93,7 @@ Item {
         width: 132
         visible: !root.rolled && !root.got?.trade
         opacity: backdrop.opacity
-        kind: root.got?.kind ?? "main"
+        kind: root.got?.pool?.startsWith("wx-") ? root.got.pool : root.got?.kind ?? "main" // a weather draw opens its weather's tin
         rank: root.t.rank
         light: settle.running ? root.t.c : "#ffdf9a" // the reel has stopped: the tin glows in the find's colour
         Behavior on light { ColorAnimation { duration: Theme.anim.normal } }

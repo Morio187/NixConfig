@@ -496,7 +496,7 @@ private fun BoxScope.Reveal(look: Look, p: Palette, c: TinCounter, got: JSONObje
             val up = ((clock.value - pop - 90) / 300).coerceIn(0f, 1f); val e = 1 - (1 - up) * (1 - up)
             alpha = min(1f, up * 3); scaleX = 0.55f + 0.45f * e; scaleY = scaleX; translationY = 90.dp.toPx() * (1 - up) * (1 - up)
         }) { Reel(p, one, r) { roll.value } }
-        if (!trade) TinPop(got.getString("kind"), rank, Modifier.offset(y = 26.dp).size(132.dp, 154.dp)) { clock.value }
+        if (!trade) TinPop(got.optString("pool").takeIf { it.startsWith("wx-") } ?: got.getString("kind"), rank, Modifier.offset(y = 26.dp).size(132.dp, 154.dp)) { clock.value }
         Behind(Words.of("Skip"), "tin-reel") { if (c.free()) skip = true }
         return
     }

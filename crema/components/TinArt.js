@@ -58,14 +58,37 @@ function wrap(a, y, rx, ry, k, inner) {
 const RX = 45, RY = 9;
 function mouth(c, y, rx, ry) { // the open rim from above, dark inside, lit far wall
     return `<defs>${grad("in", [[0, deep(c, 0.8)], [0.6, deep(c, 0.62)], [1, deep(c, 0.4)]], 60 - rx, 0, 60 + rx, 0)}</defs>`
-        + E(60, y, rx, ry, "url(#in)", line(c), 2.2) + P(`M${60 - rx + 3} ${y}A${rx - 3} ${ry - 2} 0 0 1 ${60 + rx - 3} ${y}`, null, lit(c, 0.2), 1.4, 'opacity="0.7"');
+        + E(60, y, rx + 1.6, ry + 1.4, null, lit(c, 0.55), 1.8) + E(60, y, rx, ry, "url(#in)", line(c), 2.2)
+        + P(`M${60 - rx + 3} ${y}A${rx - 3} ${ry - 2} 0 0 1 ${60 + rx - 3} ${y}`, null, lit(c, 0.42), 2, 'opacity="0.85"'); // the lit lip reads on espresso
 }
-function can(c, y1, y2, trim) { // the wall, its two pressed beads and the foot
+function can(c, y1, y2, trim, rx, ry) { // the wall, its two pressed beads and the foot
     const t = trim ?? c;
-    return `<defs>${metal("wall", c, 60 - RX, 60 + RX)}${metal("trim", t, 60 - RX, 60 + RX)}</defs>`
-        + P(band(y1, y2, RX, RY), "url(#wall)", line(c), 2.4)
-        + P(band(y2 - 6, y2, RX, RY), "url(#trim)", line(t), 1.4)
-        + P(hoop(y1 + 1.5, RX - 1, RY), null, lit(t, 0.45), 1.6, 'opacity="0.8"');
+    rx = rx ?? RX; ry = ry ?? RY;
+    return `<defs>${metal("wall", c, 60 - rx, 60 + rx)}${metal("trim", t, 60 - rx, 60 + rx)}</defs>`
+        + P(band(y1, y2, rx, ry), "url(#wall)", line(c), 2.4)
+        + P(band(y2 - 6, y2, rx, ry), "url(#trim)", line(t), 1.4)
+        + P(hoop(y1 + 1.5, rx - 1, ry), null, lit(t, 0.45), 1.6, 'opacity="0.8"');
+}
+// a pail: the wall flares from r1 at the mouth to r2 at the foot
+const flare = (y, y1, y2, r1, r2) => r1 + (r2 - r1) * (y - y1) / (y2 - y1);
+function pail(c, y1, y2, r1, r2, trim) {
+    const r = y => n2(flare(y, y1, y2, r1, r2)), wall = (a, b) => `M${n2(60 - r(a))} ${a}A${r(a)} ${RY} 0 0 0 ${n2(60 + r(a))} ${a}L${n2(60 + r(b))} ${b}A${r(b)} ${RY} 0 0 1 ${n2(60 - r(b))} ${b}Z`;
+    return `<defs>${metal("wall", c, 60 - r2, 60 + r2)}${metal("trim", trim, 60 - r2, 60 + r2)}</defs>`
+        + P(wall(y1, y2), "url(#wall)", line(c), 2.4) + P(wall(y2 - 7, y2), "url(#trim)", line(trim), 1.4) + P(wall(y1, y1 + 5), "url(#trim)", line(trim), 1.4);
+}
+// the café's own canister: a round belly between a narrow shoulder and foot, so it is not a can; rim at y 42, rx 36
+const BELLY = "M24 42A36 8 0 0 0 96 42C110 58 112 104 100 126A40 9 0 0 1 20 126C8 104 10 58 24 42Z";
+function bellied(c, paper, ink) {
+    return `<defs>${metal("bw", c, 10, 110)}${metal("bf", GOLD, 18, 102)}${radial("ov", [[0, lit(paper, 0.6)], [0.6, paper], [1, deep(paper, 0.16)]], 52, 78, 34)}</defs>`
+        + P(BELLY, "url(#bw)", line(c), 2.4)
+        + P("M19.300 118A41 9 0 0 0 100.700 118C100.600 121 100.400 123.500 100 126A40 9 0 0 1 20 126C19.600 123.500 19.400 121 19.300 118Z", "url(#bf)", line(GOLD), 1.4)
+        + P(hoop(44.5, 35, 8), null, lit(GOLD, 0.2), 2.2) + P(hoop(47, 37.6, 8.4), null, line(GOLD), 1)
+        + E(60, 84, 29, 23, "url(#ov)", ink, 1.8) + E(60, 84, 25.5, 19.5, null, ink, 1)
+        + P("M21 60C15 76 15 98 21 112", null, "#ffffff", 4.5, 'opacity="0.4"') + P("M101 64C104 78 104 96 100 108", null, "#ffffff", 1.6, 'opacity="0.28"');
+}
+// its slip lid and a finial for a knob: a turned wooden one for the café, a weather's own for its pool
+function belliedLid(c, finial) {
+    return cap(c, 32, 13, 40, 8.5) + P("M55 31C56 27 54 25 54 22H66C66 25 64 27 65 31Z", deep(c, 0.45), line(c), 1.8) + finial;
 }
 function cap(c, y, h, rx, ry) { // a slip lid: skirt, top, and a pressed step
     rx = rx ?? 49; ry = ry ?? 10;
@@ -115,33 +138,33 @@ function bow(c) { // a tied satin bow, its knot at 0,0
 // ---- the ten ----
 const GOLD = "#d9a441", CREAM = "#f6ead2";
 const tins = {
-    // the café's own: a copper canister, a cream paper wrap with a bean between two leaves, a turned wooden knob
+    // the café's own: a copper canister with a round belly, an oval cream label with a bean between two leaves, a gold foot, a turned wooden knob
     main: {
         c: "#c0794a",
-        body: c => can(c, 42, 126, GOLD) + label(CREAM, 58, 112, "#8a4b2a")
-            + G("translate(60 94)", G("translate(-9 7)", leaf("#6f8f4a", -64)) + G("translate(9 7)", leaf("#5f8044", 64)) + G("scale(1.25)", bean("#7a4526", 24)))
-            + wrap(-0.62, 85, RX, RY, 0.5, bean("#a8683c", -20)) + wrap(0.62, 85, RX, RY, 0.5, bean("#a8683c", 40)) + gloss(45, 126, 0.42),
-        lid: c => cap(c, 32, 13) + `<defs>${radial("knob", [[0, "#c78d5c"], [0.55, "#8a5230"], [1, "#4a2816"]], 56, 15, 14)}</defs>`
-            + P("M55 31C56 27 54 25 54 22H66C66 25 64 27 65 31Z", "#6a3c22", "#33190d", 1.8) + E(60, 17, 11, 8.5, "url(#knob)", "#33190d", 2) + P("M53 14C54 11.5 57 10.6 60 10.8", null, "#f3cfa4", 1.9),
-        rim: 42, rx: RX, ry: RY
+        body: c => bellied(c, CREAM, "#8a4b2a")
+            + G("translate(60 86)", G("translate(-9 7)", leaf("#6f8f4a", -64)) + G("translate(9 7)", leaf("#5f8044", 64)) + G("scale(1.25)", bean("#7a4526", 24))),
+        lid: c => belliedLid(c, `<defs>${radial("knob", [[0, "#c78d5c"], [0.55, "#8a5230"], [1, "#4a2816"]], 56, 15, 14)}</defs>`
+            + E(60, 17, 11, 8.5, "url(#knob)", "#33190d", 2) + P("M53 14C54 11.500 57 10.600 60 10.800", null, "#f3cfa4", 1.9)),
+        rim: 42, rx: 36, ry: 8
     },
-    // days in a row: speckled blue enamelware with a navy lip, a flame in a white dial and seven day pips, a wire handle
+    // days in a row: a speckled blue enamel pail, flared to its foot, navy lips, a wire bail over it; a flame in a white dial and seven day pips
     streak: {
         c: "#3f7cb4",
         body: c => {
-            let s = can(c, 42, 126, "#22395c");
-            for (const [a, y, r] of [[-0.82, 52, 1.1], [-0.7, 104, 1.5], [-0.5, 47, 1.3], [-0.55, 113, 1], [-0.2, 112, 1.4], [0.1, 45, 1.2], [0.3, 110, 1.1], [0.52, 50, 1.5], [0.7, 62, 1.1], [0.78, 96, 1.4], [0.6, 114, 1.2], [-0.86, 78, 1.2], [0.86, 78, 1], [-0.3, 44, 0.9]])
-                s += wrap(a, y, RX, RY, r, C(0, 0, 1, "#e8f1f8"));
-            s += `<defs>${radial("dial", [[0, "#ffffff"], [0.7, "#f3ead9"], [1, "#d9ccb6"]], 52, 72, 34)}${grad("fire", [[0, "#ffd65a"], [0.45, "#f58a2a"], [1, "#d1402a"]], 60, 100, 60, 62)}</defs>`
-                + E(60, 83, 25, 25.5, "url(#dial)", line(c), 2.2) + E(60, 83, 21.5, 22, null, "#22395c", 1.3);
-            s += G("translate(60 82) scale(1.18)", P(flame, "url(#fire)", "#7a2216", 1.8) + P("M0 11C-4 11 -5.5 7 -3 3.5C-1.5 1.5 0 0 0 -2.5C4 1 6 5 4.5 8.5C3.6 10.2 2 11 0 11Z", "#ffe9a0"));
+            const r = y => flare(y, 44, 126, 37, 48);
+            let s = P("M23 58C16 -22 104 -22 97 58", null, "#1b2c48", 4.6) + P("M23 58C16 -22 104 -22 97 58", null, "#b8c8d6", 2.2) + P("M24 36C24 12 40 1 60 0", null, "#f4f9fc", 1.2, 'opacity="0.8"')
+                + pail(c, 44, 126, 37, 48, "#22395c") + E(21.500, 58, 3.6, 4.4, "#5a6f86", "#1b2c48", 1.4) + E(98.500, 58, 3.6, 4.4, "#5a6f86", "#1b2c48", 1.4);
+            for (const [a, y, k] of [[-0.82, 56, 1.1], [-0.7, 104, 1.5], [-0.5, 54, 1.3], [-0.55, 113, 1], [-0.2, 112, 1.4], [0.1, 53, 1.2], [0.3, 110, 1.1], [0.52, 57, 1.5], [0.7, 64, 1.1], [0.78, 96, 1.4], [0.6, 114, 1.2], [-0.86, 80, 1.2], [0.86, 80, 1]])
+                s += wrap(a, y, r(y) - 2, RY, k, C(0, 0, 1, "#e8f1f8"));
+            s += `<defs>${radial("dial", [[0, "#ffffff"], [0.7, "#f3ead9"], [1, "#d9ccb6"]], 52, 76, 34)}${grad("fire", [[0, "#ffd65a"], [0.45, "#f58a2a"], [1, "#d1402a"]], 60, 104, 60, 66)}</defs>`
+                + E(60, 86, 24, 24.5, "url(#dial)", line(c), 2.2) + E(60, 86, 20.5, 21, null, "#22395c", 1.3);
+            s += G("translate(60 85) scale(1.12)", P(flame, "url(#fire)", "#7a2216", 1.8) + P("M0 11C-4 11 -5.500 7 -3 3.500C-1.500 1.500 0 0 0 -2.500C4 1 6 5 4.500 8.500C3.600 10.200 2 11 0 11Z", "#ffe9a0"));
             for (let i = 0; i < 7; i++)
-                s += wrap((i - 3) * 0.19, 113, RX, RY, 1, C(0, 0, 2.7, i < 5 ? "#ffcf5a" : "#cfe0ee", "#1b2c48", 1.2));
-            return s + gloss(45, 126, 0.42);
+                s += wrap((i - 3) * 0.19, 114, r(114), RY, 1, C(0, 0, 2.7, i < 5 ? "#ffcf5a" : "#cfe0ee", "#1b2c48", 1.2));
+            return s + P("M24 58L18 112", null, "#ffffff", 4.5, 'opacity="0.38"') + P("M93 60L99 108", null, "#ffffff", 1.6, 'opacity="0.26"');
         },
-        lid: c => P("M46 27C44 8 76 8 74 27", null, "#1b2c48", 6.4) + P("M46 27C44 8 76 8 74 27", null, "#9fb2c4", 3.2) + P("M47.4 20C49 13.6 55 11.6 60 11.8", null, "#f4f9fc", 1.6)
-            + cap(c, 32, 13) + P(hoop(45, 48.6, 10), null, "#22395c", 3.4) + E(46, 28.5, 3.4, 2, "#5a6f86", "#1b2c48", 1.3) + E(74, 28.5, 3.4, 2, "#5a6f86", "#1b2c48", 1.3),
-        rim: 42, rx: RX, ry: RY
+        lid: c => cap(c, 34, 10, 40, 8.4) + P(hoop(44, 39.6, 8.4), null, "#22395c", 3.4) + E(60, 30, 6.4, 3.6, "#22395c", "#13213a", 1.4) + E(60, 27.600, 4.4, 2.6, "#5a7ea4", "#13213a", 1.2),
+        rim: 44, rx: 37, ry: 8
     },
     // a pumpkin tin: pressed ribs, a carved grin lit from inside, the cut top with its stalk for a lid
     halloween: {
@@ -174,7 +197,16 @@ const tins = {
             s += P("M15 101Q24 95 36 101T62 104T88 98T105 100L105 112A45 9 0 0 1 15 112Z", "url(#snow)", "#4b678c", 1.2);
             return s + wrap(-0.55, 101, RX, RY, 1.05, fir(26, "#2c6e4c")) + wrap(0.5, 100, RX, RY, 1.15, fir(28, "#266042")) + wrap(0, 104, RX, RY, 1.3, fir(34, "#358558")) + gloss(51, 126, 0.36);
         },
-        lid: c => cap(c, 38, 13) + P(hoop(51, 48.6, 10), null, GOLD, 3) + P("M52 28.500C52 40 52 52 52.500 60.600Q60 61.400 67.500 60.600C68 52 68 40 68 28.500Q60 27.600 52 28.500Z", GOLD, line(GOLD), 1.6) + P("M55 30V59", null, "#ffe9b0", 1.6) + G("translate(60 33) scale(1.25)", bow(GOLD)),
+        // a high domed lid over a short skirt, gold beads at its foot, a sprig of holly and three berries on the crown
+        lid: c => {
+            const holly = r => G(`rotate(${r})`, P("M0 0L3 -3.600L5.600 -2.400L8 -5.800L10.200 -3.800L13 -6.200L17 -0.400L13.200 3.400L10.600 2L8.200 4.800L5.600 2.200L3 3.600Z", "#2f7a4c", "#0d2a20", 1.4) + P("M1.400 0L15.600 -0.800", null, "#8cc79a", 1.1));
+            return `<defs>${metal("csk", c, 11, 109)}${radial("dome", [[0, lit(c, 0.6)], [0.35, lit(c, 0.12)], [0.75, c], [1, deep(c, 0.32)]], 44, 20, 64)}</defs>`
+                + P("M11 40V51A49 10 0 0 0 109 51V40Z", "url(#csk)", line(c), 2.4)
+                + P("M11 40C11 22 33 12 60 12C87 12 109 22 109 40A49 10 0 0 1 11 40Z", "url(#dome)", line(c), 2.4)
+                + P(hoop(40, 49, 10), null, GOLD, 3) + P(hoop(49.5, 48.6, 10), null, GOLD, 2.4)
+                + P("M24 30C28 22 36 17 46 15", null, "#ffffff", 3.4, 'opacity="0.55"')
+                + G("translate(60 20)", holly(-158) + holly(-22) + C(-3.400, 1.800, 3.300, "#d2324a", "#5a0f1c", 1.4) + C(3.400, 1.800, 3.300, "#c0283e", "#5a0f1c", 1.4) + C(0, -2.200, 3.300, "#e0384e", "#5a0f1c", 1.4) + C(-1, -3.300, 1, "#ffd9dc"));
+        },
         rim: 48, rx: RX, ry: RY
     },
     // a heart-shaped chocolate tin with a lace edge, a gold seam and a key's lock for a clasp
@@ -222,24 +254,25 @@ const tins = {
     newyear: {
         c: "#2c3563",
         body: c => {
-            let s = can(c, 44, 126, GOLD) + P(hoop(52, RX, RY), null, GOLD, 2.4);
-            for (const [a, y, r] of [[-0.78, 62, 0.42], [-0.66, 104, 0.55], [0.7, 60, 0.55], [0.8, 100, 0.42], [-0.8, 84, 0.3], [0.84, 80, 0.3], [-0.5, 112, 0.3], [0.52, 112, 0.34]])
-                s += wrap(a, y, RX, RY, r, P(star(11, 3.4, 4), "#ffe08a"));
+            let s = can(c, 34, 126, GOLD, 34, 7) + P(hoop(42, 34, 7), null, GOLD, 2.4);
+            for (const [a, y, r] of [[-0.74, 52, 0.42], [-0.6, 118, 0.5], [0.66, 50, 0.55], [0.8, 112, 0.42], [-0.86, 88, 0.3], [0.86, 84, 0.3], [-0.3, 52, 0.3], [0.3, 120, 0.34]])
+                s += wrap(a, y, 34, 7, r, P(star(11, 3.4, 4), "#ffe08a"));
             s += `<defs>${radial("cl", [[0, "#fffdf4"], [0.7, "#f6ead2"], [1, "#dcc79c"]], 53, 80, 34)}${grad("ring", [[0, "#fff0bd"], [0.4, GOLD], [1, "#7a5418"]], 40, 64, 82, 116)}</defs>`
-                + C(60, 90, 28.5, "url(#ring)", line(GOLD), 2.2) + C(60, 90, 23.5, "url(#cl)", line(GOLD), 1.5);
+                + C(60, 86, 26, "url(#ring)", line(GOLD), 2.2) + C(60, 86, 21.500, "url(#cl)", line(GOLD), 1.5);
             for (let i = 0; i < 12; i++) {
-                const a = i * Math.PI / 6, q = i % 3 ? 19 : 16.5;
-                s += P(`M${n2(60 + q * Math.sin(a))} ${n2(90 - q * Math.cos(a))}L${n2(60 + 21 * Math.sin(a))} ${n2(90 - 21 * Math.cos(a))}`, null, "#3a2b1e", i % 3 ? 1.5 : 2.8);
+                const a = i * Math.PI / 6, q = i % 3 ? 17.200 : 14.800;
+                s += P(`M${n2(60 + q * Math.sin(a))} ${n2(86 - q * Math.cos(a))}L${n2(60 + 19.200 * Math.sin(a))} ${n2(86 - 19.200 * Math.cos(a))}`, null, "#3a2b1e", i % 3 ? 1.5 : 2.8);
             }
-            return s + P("M60 90L51.500 75", null, "#241a3a", 0) + P("M60 90L59.200 78", null, "#241a3a", 4) + P("M60 90L51.200 74.500", null, "#241a3a", 2.8) + C(60, 90, 3, "#c0392b", "#3a1016", 1.2)
-                + P("M41 81C43 75 47 71 52 69.500", null, "#ffffff", 2.2, 'opacity="0.8"') + gloss(47, 126, 0.3);
+            return s + P("M60 86L59.300 75", null, "#241a3a", 4) + P("M60 86L52 72", null, "#241a3a", 2.8) + C(60, 86, 3, "#c0392b", "#3a1016", 1.2)
+                + P("M43 78C45 72.500 48.500 69 53 67.500", null, "#ffffff", 2.2, 'opacity="0.8"') + P("M35 44L35 116", null, "#ffffff", 4, 'opacity="0.3"') + P("M90.500 46L90.500 114", null, "#ffffff", 1.4, 'opacity="0.22"');
         },
-        lid: c => cap(c, 34, 13) + P(hoop(47, 48.6, 10), null, GOLD, 3)
-            + `<defs>${grad("cork", [[0, "#8a5a30"], [0.3, "#f0cc94"], [0.6, "#d3a468"], [1, "#80522c"]], 46, 0, 74, 0)}</defs>`
+        // a tall slim canister like a bottle's case, the wired cork standing on its shallow lid
+        lid: c => cap(c, 26, 10, 37, 7.4) + P(hoop(36, 36.6, 7.4), null, GOLD, 3)
+            + G("translate(0 -8)", `<defs>${grad("cork", [[0, "#8a5a30"], [0.3, "#f0cc94"], [0.6, "#d3a468"], [1, "#80522c"]], 46, 0, 74, 0)}</defs>`
             + P("M52 34C52 26 49 22 48 17C46 6 74 6 72 17C71 22 68 26 68 34Q60 37 52 34Z", "url(#cork)", "#4a2c14", 2)
             + C(55, 13.5, 1.1, "#80522c") + C(63, 16.5, 1.2, "#80522c") + C(66, 11.5, 0.9, "#80522c") + C(58, 21, 0.9, "#80522c")
-            + P("M50 25Q60 29 70 25M49 18L52 26M71 18L68 26M60 9V27.500M49 18Q54 11 60 9Q66 11 71 18", null, "#6b5020", 3) + P("M50 25Q60 29 70 25M49 18L52 26M71 18L68 26M60 9V27.500M49 18Q54 11 60 9Q66 11 71 18", null, "#ffe08a", 1.4),
-        rim: 44, rx: RX, ry: RY
+            + P("M50 25Q60 29 70 25M49 18L52 26M71 18L68 26M60 9V27.500M49 18Q54 11 60 9Q66 11 71 18", null, "#6b5020", 3) + P("M50 25Q60 29 70 25M49 18L52 26M71 18L68 26M60 9V27.500M49 18Q54 11 60 9Q66 11 71 18", null, "#ffe08a", 1.4)),
+        rim: 34, rx: 34, ry: 7
     },
     // a paper lantern in red tin: bowed ribs, gold collars, a cash coin, tassels from the lid
     lunar: {
@@ -265,16 +298,18 @@ const tins = {
     midsummer: {
         c: "#5f9448",
         body: c => {
-            let s = can(c, 44, 126, "#e8c95a") + label("#fdf0c4", 58, 114, "#5a8240") + `<defs>${radial("sun", [[0, "#fff7c8"], [0.5, "#ffd45a"], [1, "#f0a63a"]], 60, 104, 30)}${grad("mead", [[0, "#2e5a2c"], [0.27, "#8fc05c"], [0.6, "#5f9a44"], [1, "#2c5528"]], 15, 0, 105, 0)}</defs>`;
-            for (let i = -3; i <= 3; i++) {
-                const a = i * 0.42;
-                s += P(`M${n2(60 + 23 * Math.sin(a))} ${n2(106 - 23 * Math.cos(a))}L${n2(60 + 30 * Math.sin(a))} ${n2(106 - 30 * Math.cos(a))}`, null, "#f0a63a", 2.6);
+            let s = can(c, 44, 126, "#e8c95a") + label("#fdf0c4", 58, 114, "#5a8240") + `<defs>${radial("sun", [[0, "#fff7c8"], [0.5, "#ffd45a"], [1, "#f0a63a"]], 55, 80, 20)}${grad("mead", [[0, "#2e5a2c"], [0.27, "#8fc05c"], [0.6, "#5f9a44"], [1, "#2c5528"]], 15, 0, 105, 0)}</defs>`;
+            // the longest day: a big sun, long and short rays, standing over the meadow with field flowers in the grass
+            for (let i = 0; i < 12; i++) {
+                const a = i * Math.PI / 6 + Math.PI / 12, q = i % 2 ? 22 : 26;
+                const d = `M${n2(60 + 17.500 * Math.sin(a))} ${n2(85 - 17.500 * Math.cos(a))}L${n2(60 + q * Math.sin(a))} ${n2(85 - q * Math.cos(a))}`;
+                s += P(d, null, "#a8661c", 5) + P(d, null, "#f6b23a", 2.8);
             }
-            s += P("M41 113A19.500 19.500 0 0 1 79 113Z", "url(#sun)", "#a8661c", 1.6) + P("M15.500 106Q34 108 60 111.500Q86 108 104.500 106L104.500 111A45 9 0 0 1 15.500 111Z", "url(#mead)", "#23431f", 1.6);
-            s += P("M60 117V72M44 82H76", null, "#23431f", 5.6) + P("M60 117V72M44 82H76", null, "#7fb552", 2.8);
-            for (const x of [45, 75])
-                s += C(x, 90, 6, null, "#23431f", 4.6) + C(x, 90, 6, null, "#7fb552", 2.4) + [[0, -6], [5.2, 3], [-5.2, 3]].map(([dx, dy], i) => C(x + dx, 90 + dy, 1.7, ["#e8577a", "#ffffff", "#4b84d6"][i], "#23431f", 0.8)).join("");
-            return s + G("translate(60 71)", daisy("#ffffff", "#f3b63a", 6.5, 7)) + gloss(47, 126, 0.36);
+            s += C(60, 85, 15, "url(#sun)", "#a8661c", 1.8) + P("M51 78C53 74 56.500 72 60.500 71.600", null, "#ffffff", 2.2, 'opacity="0.75"')
+                + P("M15.500 102Q34 98 60 104Q86 98 104.500 102L104.500 111A45 9 0 0 1 15.500 111Z", "url(#mead)", "#23431f", 1.6);
+            for (const [x, y, k] of [[30, 106, 0], [46, 109, 1], [74, 109, 2], [90, 106, 0]])
+                s += G(`translate(${x} ${y})`, daisy(["#ffffff", "#ee5f80", "#5b86de"][k], "#f3b63a", 4.2, 7));
+            return s + gloss(47, 126, 0.36);
         },
         lid: c => {
             let s = cap(c, 34, 13);
@@ -312,6 +347,38 @@ const tins = {
         rim: 50, rx: RX, ry: RY
     }
 };
+// ---- the weather pools' tins: the café canister in the weather's enamel, its weather on the oval label, and a finial
+// of its own for the knob, so each reads by its top as well as its colour ----
+const cloud = (c, k) => G(`scale(${k})`, P("M-12 5C-17.500 5 -17.500 -3 -11.500 -3C-11.500 -10 -2.500 -11.500 0 -5.500C2 -11 11.500 -10 10.500 -3C16.500 -3.500 17.500 5 11.500 5Z", c, line(c), 1.6));
+const raindrop = c => P("M0 -6.500C3 -2 4.600 1 4.600 3.200A4.600 4.600 0 0 1 -4.600 3.200C-4.600 1 -3 -2 0 -6.500Z", c, line(c), 1.3);
+const BOLT = "M4 -13L-6 2H0.500L-4 13L8 -3H1.500Z";
+function sun(r, rays) {
+    let s = "";
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, d = `M${n2((r + 2) * Math.sin(a))} ${n2(-(r + 2) * Math.cos(a))}L${n2((r + rays) * Math.sin(a))} ${n2(-(r + rays) * Math.cos(a))}`; s += P(d, null, "#a8661c", 4.4) + P(d, null, "#f6b23a", 2.4); }
+    return s + C(0, 0, r, "#ffd45a", "#a8661c", 1.6) + P(`M${-r * 0.55} ${-r * 0.2}C${-r * 0.5} ${-r * 0.55} ${-r * 0.2} ${-r * 0.7} ${r * 0.1} ${-r * 0.7}`, null, "#fff7c8", 1.6);
+}
+function flake(r, c, ink) { // six arms, each with a pair of side twigs
+    const pt = (x, y, t) => n2(x * Math.cos(t) - y * Math.sin(t)) + " " + n2(x * Math.sin(t) + y * Math.cos(t));
+    let d = "";
+    for (let i = 0; i < 6; i++) { const t = i * Math.PI / 3; d += `M0 0L${pt(0, -r, t)}M${pt(0, -r * 0.55, t)}L${pt(-r * 0.3, -r * 0.8, t)}M${pt(0, -r * 0.55, t)}L${pt(r * 0.3, -r * 0.8, t)}`; }
+    return P(d, null, ink, 4) + P(d, null, c, 2);
+}
+const WXTIN = {
+    clear: ["#d9a032", sun(7, 8), sun(5, 5.500)],
+    partly: ["#6f9cc4", G("translate(6 -5)", sun(6, 6)) + G("translate(-3 4)", cloud("#ffffff", 1)), G("translate(4 -3)", sun(4, 4)) + G("translate(-2 2)", cloud("#ffffff", 0.62))],
+    cloudy: ["#7f8790", G("translate(6 -6)", cloud("#c8ced6", 0.8)) + G("translate(-3 3)", cloud("#f2f4f6", 1.05)), cloud("#e4e8ec", 0.78)],
+    fog: ["#a7a79e", G("translate(0 -6)", cloud("#e4e4de", 0.9)) + P("M-17 4Q-12 1.500 -7 4T3 4T13 4M-14 10Q-9 7.500 -4 10T6 10T16 10", null, "#6a6a62", 3.6) + P("M-17 4Q-12 1.500 -7 4T3 4T13 4M-14 10Q-9 7.500 -4 10T6 10T16 10", null, "#f4f4ee", 1.8),
+        P("M-11 -2Q-7 -4.500 -3 -2T5 -2T11 -2M-11 3Q-7 0.500 -3 3T5 3T11 3", null, "#4a4a44", 3.6) + P("M-11 -2Q-7 -4.500 -3 -2T5 -2T11 -2M-11 3Q-7 0.500 -3 3T5 3T11 3", null, "#eeeee6", 1.8)],
+    drizzle: ["#5f93a8", G("translate(0 -5)", cloud("#e4ecf0", 0.95)) + P("M-7 7L-8.500 11M0 8L-1.500 12M7 7L5.500 11", null, "#2a5a70", 2.6),
+        [-5, 0, 5].map((x, i) => G(`translate(${x} ${i === 1 ? -2 : 1}) scale(0.5)`, raindrop("#8fc8e0"))).join("")],
+    rain: ["#3a6694", G("translate(0 -7)", cloud("#d8e2ee", 1)) + [-8, 0, 8].map((x, i) => G(`translate(${x} ${i % 2 ? 9 : 7}) scale(0.62)`, raindrop("#4f9ad8"))).join(""), G("scale(1.05)", raindrop("#5fa8e6"))],
+    snow: ["#d4dde8", flake(14, "#ffffff", "#5a7290"), flake(8.500, "#ffffff", "#4a6280")],
+    storm: ["#3b3658", G("translate(0 -6)", cloud("#5a5672", 1.05)) + G("translate(1 8) scale(0.7)", P(BOLT, "#ffd23a", "#7a4a10", 1.8)), G("scale(0.82)", P(BOLT, "#ffd23a", "#7a4a10", 1.8))]
+};
+for (const k in WXTIN) {
+    const [col, emblem, finial] = WXTIN[k];
+    tins["wx-" + k] = { c: col, body: c => bellied(c, CREAM, deep(c, 0.5)) + G("translate(60 85) scale(1.15)", emblem), lid: c => belliedLid(c, G("translate(60 14) scale(1.4)", finial)), rim: 42, rx: 36, ry: 8 };
+}
 const of = id => tins[id] ?? tins.main;
 
 function doc(inner, w, h) {
