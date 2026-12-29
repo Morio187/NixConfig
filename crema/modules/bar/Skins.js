@@ -3058,17 +3058,19 @@ const recast = {
             { s: "#9a1a20", w: 0.35, d: "M16.2 -9Q16.4 -6.4 16.2 -3.8M19.8 -7.8Q20 -5.2 19.8 -2.6" + F }],
         head: [{ f: "#2a4a9a", d: "M1.6 10.4Q4 11.8 6 12.2L6.4 13.4Q3.6 13 1.4 11.6Z" }] }; },
     // ---- batch 3, the last four ----
-    // a bronze helmet of the old Greek kind: a round dome over the ears, cheek guards down past the eyes, a short nasal, its far
-    // side in shadow and a lit edge; a tall black horsehair crest standing on it from the brow to the nape; a round bronze
-    // shield laid flat on the flank, one rim ring and one boss, no emblem (b3-helmet/w1; b3-roundshield/w4, w3; b3-shield/w2)
-    "ethiopian-cold-brew": () => { const H = "M12.4 4.5M19.2 13.1"; // the shield's own bounds on each of its marks, laid stiff together
-        return { name: "Clawdiator", tags: ["common"], stripes: false,
-        body: [{ f: "#b07a30", s: "#4a2e10", w: 0.3, d: oval(15.8, 8.8, 3.3, 4.2) + H }, { f: "#8a5a20", d: "M18.4 6.2Q19.6 9.4 18 11.6Q16.4 13.2 14.2 12.6Q17.2 11.8 18.1 9.2Q18.6 7.6 18.4 6.2Z" + H },
-            { s: "#e8c070", w: 0.4, d: oval(15.8, 8.8, 2.5, 3.3) + H }, { f: "#d8a848", s: "#5a3a12", w: 0.2, d: oval(15.8, 8.8, 0.8, 1) + H }, { f: "#f8e0a0", d: oval(15.5, 8.5, 0.3, 0.3) + H }],
-        top: [{ f: "#221a14", s: "#7a8496", w: 0.25, d: "M5 -1.2Q4.2 -4.6 6.4 -6.2L7 -5.6L7.6 -6.8L8.2 -6L9 -7L9.4 -6.1L10.4 -6.8L10.6 -5.8L11.6 -6.2L11.6 -5.2L12.8 -5.2L12.4 -4.2L13.8 -3.8L13.2 -2.9L14.6 -2.2L13.8 -1.5L14.8 -0.4L13.6 0.2L14.2 1.6Q12.6 0.8 12 -0.4Q10.8 -2.2 8.4 -2.2Q6.6 -2.2 6.4 -1.2Z" }, { s: "#5e5048", w: 0.3, d: "M6 -2Q6.4 -4.4 8.2 -5.2M8.4 -2.6Q9.8 -4.6 11.4 -4.6M10.6 -2Q12.4 -3 13.2 -2.4M12 -0.6Q13 -0.8 13.8 -0.2" },
-            { f: "#b07a30", s: "#4a2e10", w: 0.2, d: "M0.6 9.6L0.6 4.6C0.4 0.6 1.6 -1.6 6.5 -1.6C11.4 -1.6 12.6 0.6 12.4 4.6L12.4 9.6L10.6 9.8Q10.2 7.4 10.4 5.6Q9 4.6 6.6 4.9V7.6H5.8V4.9Q3.8 4.6 2.6 5.6Q2.8 7.4 2.4 9.8Z" },
-            { f: "#8a5a20", d: "M8.6 -1.4C11.4 -1 12.6 1 12.4 4.6L12.4 9.6L10.6 9.8Q10.2 7.4 10.4 5.6Q10.6 2 8.6 -1.4Z" }, { s: "#f0cc80", w: 0.35, d: "M1.8 4Q1.8 0.4 5 -0.8" },
-            { f: "#d8a848", s: "#4a2e10", w: 0.15, d: "M5.6 -2.2H7.4V-1.2H5.6Z" }] }; },
+    // a bronze helmet of the old Greek kind, short, ending above the muzzle: a round dome over the ears, its far side in
+    // shadow, a lit edge, a short nasal, a pointed cheek plate of its own on each side with a clear eye opening, so the face
+    // shows; a deep red horsehair crest swept from the brow to the nape; a broad round bronze shield flat on the flank, below the back line,
+    // a plain face, a thin rim and a small boss, no emblem (b3-helmet/w1; b3-roundshield/w4, w3; b3-shield/w2)
+    "ethiopian-cold-brew": () => ({ name: "Clawdiator", tags: ["common"], stripes: false,
+        body: [{ f: "#b8843a", s: "#4a2e10", w: 0.3, uv: true, d: oval(10.8, 5.4, 4.6, 3.9) }, { s: "#946426", w: 0.7, uv: true, d: "M14.8 4.2Q15.2 8.6 11 9.2" },
+            { s: "#e8c070", w: 0.25, uv: true, d: oval(10.8, 5.4, 4.15, 3.4) }, { f: "#d8a848", s: "#5a3a12", w: 0.15, uv: true, d: oval(10.8, 5.4, 0.6, 0.7) }],
+        top: [{ f: "#9a1c1c", s: "#4a0a0a", w: 0.25, d: "M5 -1.2Q4.2 -4.6 6.4 -6.2L7 -5.6L7.6 -6.8L8.2 -6L9 -7L9.4 -6.1L10.4 -6.8L10.6 -5.8L11.6 -6.2L11.6 -5.2L12.8 -5.2L12.4 -4.2L13.8 -3.8L13.2 -2.9L14.6 -2.2L13.8 -1.5L14.8 -0.4L13.6 0.2L14.2 1.6Q12.6 0.8 12 -0.4Q10.8 -2.2 8.4 -2.2Q6.6 -2.2 6.4 -1.2Z" },
+            { s: "#d04a3a", w: 0.3, d: "M6 -2Q6.4 -4.4 8.2 -5.2M8.4 -2.6Q9.8 -4.6 11.4 -4.6M10.6 -2Q12.4 -3 13.2 -2.4M12 -0.6Q13 -0.8 13.8 -0.2" },
+            { f: "#b8843a", s: "#4a2e10", w: 0.2, d: "M0.8 4.8C0.6 0.6 1.6 -1.6 6.5 -1.6C11.4 -1.6 12.4 0.6 12.2 4.8Q9.6 4.2 6.7 4.6V6.2H5.9V4.6Q3.4 4.2 0.8 4.8Z" },
+            { f: "#946426", d: "M8.6 -1.4C11.4 -1 12.4 0.6 12.2 4.8Q11 4.5 9.8 4.4Q10.4 1.6 8.6 -1.4Z" }, { s: "#f0cc80", w: 0.35, d: "M1.8 3.8Q1.8 0.4 5 -0.8" },
+            { f: "#b8843a", s: "#4a2e10", w: 0.2, d: "M0.6 4.6L2.9 4.8Q3 6.6 1.9 8.4Q0.9 7.2 0.6 4.6Z" }, { f: "#946426", s: "#4a2e10", w: 0.2, d: "M12.4 4.6L10.1 4.8Q10 6.6 11.1 8.4Q12.1 7.2 12.4 4.6Z" },
+            { f: "#d8a848", s: "#4a2e10", w: 0.15, d: "M5.6 -2.2H7.4V-1.2H5.6Z" }] }),
     // a khaki scout shirt over the back, short sleeves with a hem, a flapped chest pocket; a yellow neckerchief round the neck,
     // its point lying on the shoulders, its two ends in front through a brown slide; a fur cap with a ragged brim and a ringed
     // tail hanging from its back down behind the ear (b3-scoutshirt/w2; b3-coonskin/w4, w5 and procyon-lotor-raccoon/3 for the tail)
@@ -3084,32 +3086,34 @@ const recast = {
         top: [{ f: "#94805e", s: "#4e3e2a", w: 0.2, d: "M1.2 4.6C1 0.8 2.6 -1.4 6.5 -1.4C10.4 -1.4 12 0.8 11.8 4.6L11 4.1L10.2 5L9.2 4.3L8.2 5L7.2 4.3L6.2 5L5.2 4.3L4.2 5L3.2 4.3L2.2 5Z" },
             { f: "#76644a", d: "M8.6 -1.2C11 -0.6 12 1.2 11.8 4.6L11 4.1L10.2 5L9.6 4.6Q10.2 1.4 8.6 -1.2Z" },
             { s: "#c8b896", w: 0.25, d: "M2.4 2.6L2.9 1.6M3.8 0.8L4.5 0.1M5.6 1.6L6.2 0.6M7.4 0.2L8 -0.6M4.2 3.2L4.8 2.2M7 2.8L7.6 1.8" }] }),
-    // a blue gingham pinafore over a white blouse: the pinafore over the back and the belly, its skirt below the belly, the
-    // blouse's puffed sleeves on the forelegs and its round white collar; red sparkling shoes with a round toe and a bow on the
-    // front paws; a wicker basket held low and forward, a cloth over it (b3-pinafore/w2; b3-redshoes/w3, w4; b3-basket/w4)
+    // a blue gingham pinafore over a white blouse: the pinafore smooth along the back, a fine soft check inside its outline,
+    // a gathered waist, the skirt below the belly to a clear white-trimmed hem; the blouse's puffed sleeves on the forelegs
+    // and its round white collar; red sparkling shoes with a round toe and a bow on the front paws; the basket did not
+    // read at 1x and is dropped (b3-pinafore/w2; b3-redshoes/w3, w4)
     "mexican-cold-brew": () => ({ name: "The Wizard of Paws", tags: ["common"], stripes: false,
         body: [{ f: "#f4f2ec", uv: true, d: "M-0.5 -0.6H5H10H15H21V10.6H-0.5Z" },
             { f: "#7c9ed4", uv: true, low: true, d: "M2.4 -0.6H6H10H15H21V11.6L16 12L10 11.8L4 12L2.4 11.6Z" },
-            { s: "#2c5aa4", w: 1.1, uv: true, low: true, d: "M3.6 -0.6V11.8M6.4 -0.6V11.8M9.2 -0.6V11.8M12 -0.6V11.8M14.8 -0.6V11.8M17.6 -0.6V11.8M20.4 -0.6V11.8" },
-            { s: "#2c5aa4", w: 1.1, o: 0.7, uv: true, low: true, d: "M2.4 0.8H21M2.4 3.6H21M2.4 6.4H21M2.4 9.2H21" },
-            { s: "#1e3a6a", w: 0.35, uv: true, low: true, d: "M2.4 -0.6V11.6M21 11.6L16 12L10 11.8L4 12L2.4 11.6" }],
+            { s: "#5a82c4", w: 0.7, uv: true, low: true, d: "M4.4 0V11.2M6.4 0V11.4M8.4 0V11.4M10.4 0V11.4M12.4 0V11.4M14.4 0V11.4M16.4 0V11.4M18.4 0V11.4M20.2 0V11.2" },
+            { s: "#5a82c4", w: 0.7, o: 0.7, uv: true, low: true, d: "M2.8 0.8H20.6M2.8 2.8H20.6M2.8 4.8H20.6M2.8 8H20.6M2.8 10H20.6" },
+            { s: "#1e3a6a", w: 0.35, uv: true, d: "M2.4 6.2H21" }, { s: "#1e3a6a", w: 0.2, uv: true, d: "M3.6 6.4L3.4 7.4M5.6 6.4L5.4 7.4M7.6 6.4L7.4 7.4M9.6 6.4L9.4 7.4M11.6 6.4L11.4 7.4M13.6 6.4L13.4 7.4M15.6 6.4L15.4 7.4M17.6 6.4L17.4 7.4M19.6 6.4L19.4 7.4" },
+            { s: "#f4f2ec", w: 0.5, uv: true, low: true, d: "M20.8 11.1L16 11.5L10 11.3L4 11.5L2.6 11.1" },
+            { s: "#1e3a6a", w: 0.35, uv: true, low: true, d: "M2.4 11.6V-0.6H21M21 11.6L16 12L10 11.8L4 12L2.4 11.6" }],
         leg: [{ up: true, uv: true, f: "#f4f2ec", d: "M-3 -4H24V10.6H-3Z" }, { hind: false, f: "#f4f2ec", s: "#b4bac6", w: 0.2, d: "M-3 -5.5H1.6Q2.6 0 1.6 5.5H-3Z" },
             { hind: false, f: "#c8202a", d: "M7.4 -5.5H10.4V5.5H7.4Z" }, { hind: false, s: "#6a0c12", w: 0.35, d: "M7.4 -5V5" },
             { hind: false, f: "#9a1018", s: "#4a060a", w: 0.12, d: "M6.6 -1.6L7.8 0L6.6 1.6ZM9 -1.6L7.8 0L9 1.6Z" }, { hind: false, f: "#ffc0c0", d: oval(8.6, -3.2, 0.3, 0.3) + oval(9.4, 2.8, 0.3, 0.3) + oval(8.8, 3.8, 0.2, 0.2) }],
-        head: [{ f: "#f4f2ec", s: "#8c919c", w: 0.2, d: "M2.6 10.8Q4.2 13.4 6.5 12.6Q8.8 13.4 10.4 10.8L10.6 11.8Q9.2 14.2 6.5 13.6Q3.8 14.2 2.4 11.8Z" }],
-        top: [held({ f: "#b8884a", s: "#5a3a18", w: 0.15, d: "M-0.8 11.2H2L1.6 13H-0.4Z" }), held({ s: "#8a6230", w: 0.12, d: "M-0.7 11.8H1.9M-0.5 12.4H1.7" }),
-            held({ s: "#7a5228", w: 0.25, d: "M-0.5 11.2Q0.6 8.8 1.7 11.2" }), held({ f: "#f0ece2", s: "#8c8478", w: 0.1, d: "M-0.6 11.2Q0.2 10.5 0.8 10.9Q1.4 10.5 1.9 11.2Z" })] }),
-    // a tartan kilt round the hips only, green with dark bands and a thin red line, pleated, ending in a clear pale-edged hem
-    // above the hocks, a broad brown belt at the waist; one half of the face painted blue, a pale edge down its middle
-    // (b3-kilt/w2, w1)
-    "burundi-cold-brew": () => { const K = [{ f: "#5e8e5a", d: "M11.6 -0.6H15H21V12.8L19.8 13.4L18.6 12.8L17.4 13.4L16.2 12.8L15 13.4L13.8 12.8L12.6 13.4L11.6 12.8Z" },
-            { s: "#22303e", w: 1.1, d: "M11.6 2.4H21M11.6 7.4H21M11.6 11.6H21M14.4 -0.6V13M18.4 -0.6V13" }, { s: "#c83a2a", w: 0.3, d: "M11.6 4.9H21M11.6 9.6H21M16.4 -0.6V13" },
-            { s: "#e8dcc0", w: 0.45, d: "M21 12.8L19.8 13.4L18.6 12.8L17.4 13.4L16.2 12.8L15 13.4L13.8 12.8L12.6 13.4L11.6 12.8" },
-            { f: "#4a2e18", d: "M11 -0.6H12.6V12.8H11Z" }, { f: "#d8c080", s: "#5a4418", w: 0.15, d: "M11.1 4.8H12.5V6.4H11.1Z" }];
-        return { name: "Purrveheart", tags: ["common"], stripes: false,
+        head: [{ f: "#f4f2ec", s: "#8c919c", w: 0.2, d: "M2.6 10.8Q4.2 13.4 6.5 12.6Q8.8 13.4 10.4 10.8L10.6 11.8Q9.2 14.2 6.5 13.6Q3.8 14.2 2.4 11.8Z" }] }),
+    // a warm red tartan kilt from the waist to just above the hock, dark bands and one pale line, pleated, a clear hem, a
+    // broad brown belt at the waist; a strip of the same tartan from the shoulder across the back to the belt; one half of the
+    // face painted blue, a pale edge down its middle; the coat a step lighter, so the kilt reads on it (b3-kilt/w2, w1)
+    "burundi-cold-brew": () => { const K = [{ f: "#a0301e", d: "M10.8 -0.6H15H21V14.6L19.8 15.2L18.6 14.6L17.4 15.2L16.2 14.6L15 15.2L13.8 14.6L12.6 15.2L10.8 14.6Z" },
+            { s: "#2a2030", w: 1.1, d: "M10.8 2.4H21M10.8 7.4H21M10.8 12.2H21M14.4 -0.6V14.8M18.6 -0.6V14.8" }, { s: "#efe2c4", w: 0.3, d: "M10.8 4.9H21M10.8 9.8H21M16.5 -0.6V14.8" },
+            { s: "#3a1410", w: 0.4, d: "M21 14.6L19.8 15.2L18.6 14.6L17.4 15.2L16.2 14.6L15 15.2L13.8 14.6L12.6 15.2L10.8 14.6" },
+            { f: "#a0301e", d: "M-0.5 -0.6H2.4L11 4V7.4L-0.5 1.8Z" }, { s: "#2a2030", w: 0.9, d: "M-0.5 0.6L11 5.7" }, { s: "#efe2c4", w: 0.3, d: "M0.6 -0.6L11 4.8" },
+            { f: "#4a2e18", d: "M10.4 -0.6H12V14.6H10.4Z" }, { f: "#d8c080", s: "#5a4418", w: 0.15, d: "M10.5 4.8H11.9V6.4H10.5Z" }];
+        return { name: "Purrveheart", tags: ["common"], fur: "#8a5a40", shade: "#6e4630", stripes: false,
         body: K.map(m => Object.assign({ uv: true, low: true }, m)),
-        leg: K.map(m => Object.assign({ up: true, uv: true, low: true, hind: true }, m)),
-        head: [{ f: "#2a5cb8", d: "M6.2 3.2Q3.4 3.2 1.9 4.6Q1 6 1.1 7.6Q1.4 9.4 2.9 10.6Q4.1 11.3 5.4 11.3L5.6 9Q6 5.8 6.2 3.2Z" }, { s: "#eef2fa", w: 0.4, d: "M6.2 3.2Q6 5.8 5.6 9L5.4 11.3" }] }; }
+        leg: K.slice(0, 4).map(m => Object.assign({ up: true, uv: true, low: true, hind: true }, m)),
+        head: [{ f: "#2a5cb8", d: "M6.2 3.2Q3.4 3.2 1.9 4.6Q1 6 1.1 7.6Q1.4 9.4 2.9 10.6Q4.1 11.3 5.4 11.3L5.6 9Q6 5.8 6.2 3.2Z" }, { s: "#eef2fa", w: 0.4, d: "M6.2 3.2Q6 5.8 5.6 9L5.4 11.3" }] }; },
 };
 for (const id in recast) {
     const r = recast[id]();
