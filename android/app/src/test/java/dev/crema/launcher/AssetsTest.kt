@@ -20,9 +20,11 @@ class AssetsTest {
 
     // a colour a look lacks is drawn magenta: 51 looks once had no shadow, and the cat lay on a pink one
     @Test fun everyLookHasEveryColour() {
-        val looks = File("src/main/assets/looks.json").readText().split("\"latte\":").drop(1)
-        assertTrue("looks.json has no looks", looks.isNotEmpty())
-        for (l in looks) for (c in listOf("shadow", "cherry", "brass", "sage", "surface", "ink", "accent"))
-            assertTrue("$c missing from a palette: ${l.take(60)}", Regex("\"$c\":").findAll(l).count() >= 2)
+        // read as JSON: a look's surface tiles carry "latte" keys of their own, so splitting the text there no longer finds palettes
+        val looks = org.json.JSONObject(File("src/main/assets/looks.json").readText()).getJSONArray("looks")
+        assertTrue("looks.json has no looks", looks.length() > 0)
+        for (i in 0 until looks.length()) { val l = looks.getJSONObject(i)
+            for (m in listOf("latte", "espresso")) for (c in listOf("shadow", "cherry", "brass", "sage", "surface", "ink", "accent"))
+                assertTrue("$c missing from ${l.optString("id")}'s $m", l.getJSONObject(m).has(c)) }
     }
 }

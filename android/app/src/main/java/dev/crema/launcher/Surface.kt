@@ -85,13 +85,14 @@ fun Modifier.lookSurface(look: Look, p: Palette, shape: Shape): Modifier {
         val eye = if (w.outline == "tag") (if (tall) Offset(size.width / 2, edge / 2) else Offset(edge / 2, size.height / 2)) else null
         val ring = p["brass"].copy(alpha = 1f)
         // Nodes.qml: across the edge every 44 dp or so, along the top and the foot (and the sides of a tall panel)
+        val box = size // inside buildList, size is the list's
         val nodes = if (w.outline != "bamboo") emptyList() else buildList {
             val e = edge + 4.dp.toPx(); val out = -2.dp.toPx()
-            val nx = max(1, (size.width / 44.dp.toPx()).roundToInt()); val sx = size.width / (nx + 1)
-            for (k in 1..nx) { add(Triple(Offset(k * sx, out), true, e)); add(Triple(Offset(k * sx + sx * 0.3f, size.height - e - out), true, e)) }
+            val nx = max(1, (box.width / 44.dp.toPx()).roundToInt()); val sx = box.width / (nx + 1)
+            for (k in 1..nx) { add(Triple(Offset(k * sx, out), true, e)); add(Triple(Offset(k * sx + sx * 0.3f, box.height - e - out), true, e)) }
             if (tall) {
-                val ny = max(1, (size.height / 44.dp.toPx()).roundToInt()); val sy = size.height / (ny + 1)
-                for (k in 1..ny) { add(Triple(Offset(out, k * sy), false, e)); add(Triple(Offset(size.width - e - out, k * sy + sy * 0.3f), false, e)) }
+                val ny = max(1, (box.height / 44.dp.toPx()).roundToInt()); val sy = box.height / (ny + 1)
+                for (k in 1..ny) { add(Triple(Offset(out, k * sy), false, e)); add(Triple(Offset(box.width - e - out, k * sy + sy * 0.3f), false, e)) }
             }
         }
         val node = 3.dp.toPx(); val nodeLight = 1.dp.toPx()

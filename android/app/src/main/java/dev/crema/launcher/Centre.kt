@@ -335,6 +335,7 @@ private fun MediaBoard(look: Look, p: Palette) {
 
 // the volume sliders (AudioManager: no permission); a step the phone refuses (ring in Do not disturb) stays where it was
 @Composable
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class) // the Slider's track slot, for the look's own stalk
 private fun Volume(look: Look, p: Palette) {
     val ctx = LocalContext.current
     val audio = remember { ctx.getSystemService(AudioManager::class.java) }
