@@ -97,9 +97,12 @@ fun TasteSpoon(look: Look, p: Palette, f: Search.Found, close: () -> Unit) {
         Column(
             Modifier.fillMaxWidth().testTag("taste").drawWithContent {
                 val k = fold.toPx(); val w = size.width; val h = size.height
-                drawPath(Path().apply { moveTo(0f, 0f); lineTo(w, 0f); lineTo(w, h - k); lineTo(w - k, h); lineTo(0f, h); this.close() }, p.surface)
+                val paper = Path().apply { moveTo(0f, 0f); lineTo(w, 0f); lineTo(w, h - k); lineTo(w - k, h); lineTo(0f, h); this.close() }
+                drawPath(paper, p.surface)
                 drawContent()
                 drawPath(Path().apply { moveTo(w, h - k); lineTo(w - k, h - k); lineTo(w - k, h); this.close() }, p.sunken)
+                // the look's outline, so on a dark look the paper keeps its edge over the dimmed search
+                drawPath(paper, p.inkFaint, style = Stroke(look.world.border.coerceAtLeast(1f).dp.toPx()))
             }.verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -128,7 +131,7 @@ fun TasteSpoon(look: Look, p: Palette, f: Search.Found, close: () -> Unit) {
                         color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(bottom = fold), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 button("Open", "taste-open", Modifier.weight(1f)) { close(); Search.open(ctx, f) }
                 button("Share", "taste-share", Modifier.weight(1f)) { Taste.share(ctx, f) }
             }
@@ -136,10 +139,12 @@ fun TasteSpoon(look: Look, p: Palette, f: Search.Found, close: () -> Unit) {
     } }
 }
 
-// a tasting spoon, in the look's ink, for the file hits' quick look
+// a tasting spoon from the side, in the look's ink, for the file hits' quick look: a deep oval bowl and a stem
+// bending up, so at 20 dp it reads as a spoon (an outlined ring on a straight line read as a key or a magnifier)
 @Composable
 fun SpoonMark(ink: Color) = Canvas(Modifier.size(20.dp)) {
-    val w = size.width; val st = Stroke(1.6.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
-    drawOval(ink, Offset(w * 0.52f, w * 0.08f), Size(w * 0.36f, w * 0.44f), style = st)
-    drawLine(ink, Offset(w * 0.62f, w * 0.5f), Offset(w * 0.16f, w * 0.92f), st.width, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+    val w = size.width
+    drawArc(ink, 0f, 180f, true, Offset(w * 0.04f, w * 0.35f), Size(w * 0.52f, w * 0.34f))
+    drawPath(Path().apply { moveTo(w * 0.56f, w * 0.52f); quadraticTo(w * 0.73f, w * 0.51f, w * 0.96f, w * 0.32f) }, ink,
+        style = Stroke(1.6.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
 }

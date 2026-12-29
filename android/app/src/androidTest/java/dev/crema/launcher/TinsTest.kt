@@ -692,18 +692,23 @@ class TinsTest {
         assertEquals("paid once", 200L, sum("beans"))
     }
 
-    // a locked look the club sells says so in the picker, and a tap there opens the club on its Themes tab
+    // a locked look the club sells says so in the picker, and a tap there opens the club on its Themes tab, scrolled to
+    // that look (the last in the list, so the page has to move) and ringed for a moment; nothing is bought by it
     @Test fun aLockedLookLeadsToTheClubsThemes() {
-        org.junit.Assert.assertTrue("shut in the picker", Looks.locked(Sync.looks(ctx), "matcha"))
+        org.junit.Assert.assertTrue("shut in the picker", Looks.locked(Sync.looks(ctx), "checkpoint"))
+        val beans = sum("beans")
         for (i in 1..3) {
             node("home").performTouchInput { longClick(Offset(width / 2f, height * 0.42f)) }
             if (runCatching { rule.waitUntil(3000) { rule.onAllNodesWithText("Looks").fetchSemanticsNodes().isNotEmpty() } }.isSuccess) break
         }
         rule.onNodeWithText("Looks").performClick(); until("looks")
-        node("looks").performScrollToNode(androidx.compose.ui.test.hasTestTag("look-matcha"))
-        rule.onNodeWithText("In the club: ${grouped(800)} beans", useUnmergedTree = true).assertExists(); shot("look-locked")
-        node("look-matcha").performClick(); until("theme-go-matcha", 15000); tick(600); shot("look-to-themes")
+        node("looks").performScrollToNode(androidx.compose.ui.test.hasTestTag("look-checkpoint"))
+        rule.onNodeWithText("In the club: ${grouped(1600)} beans", useUnmergedTree = true).assertExists(); shot("look-locked")
+        node("look-checkpoint").performClick(); until("theme-go-checkpoint", 15000); shot("look-to-themes")
+        node("theme-checkpoint").assertIsDisplayed()
+        org.junit.Assert.assertTrue("the first look scrolled away", !there("theme-matcha"))
         org.junit.Assert.assertTrue("the picker closed", !there("looks"))
+        assertEquals("nothing bought", beans, sum("beans"))
     }
 
     // 2.954.798.500 beans ran out of their box, and the cat's fan tail over its name

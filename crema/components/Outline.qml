@@ -270,8 +270,8 @@ Shape {
                         + `C${cx + 10} -12 ${cx + 22} -6 ${cx + 18} 0C${cx + 15} 5 ${cx + 6} 3 ${cx} 0`
                         + `M${cx} 0L${cx - 7} 12M${cx} 0L${cx + 7} 12`;
                 }
-                if (k === "dossier") { // a staple slanting across the top left corner, its legs folded under
-                    const a = t ? 10 : 5, b = t ? 24 : 13, y0 = t ? 16 : 9, y1 = t ? 9 : 5;
+                if (k === "dossier") { // a staple slanting across the top left corner, its legs folded under; tight in the corner, clear of a heading
+                    const a = t ? 4 : 3, b = t ? 16 : 11, y0 = t ? 9 : 7, y1 = t ? 3 : 3;
                     return `M${a} ${y0}L${b} ${y1}`;
                 }
                 return "";

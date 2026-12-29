@@ -108,6 +108,11 @@ class LookSheets {
                 rule.onNode(hasTestTag("centre"), true).performTouchInput { swipeUp(startY = bottom * 0.9f, endY = top + height * 0.1f) }
                 frame(dir, "9-toggles")
                 cutToggles().also { java.io.File(dir, "cut.txt").writeText(it.joinToString("\n")) }.forEach { cut += "${l.id.ifEmpty { "house" }}: $it" }
+                // every toggle read, the last ones too ("Do not disturb"): the centre is one scrolling column, all of it laid out
+                val read = rule.onAllNodes(SemanticsMatcher("a toggle") { n -> n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.startsWith("toggle-") == true }, true)
+                    .fetchSemanticsNodes().map { it.config[androidx.compose.ui.semantics.SemanticsProperties.TestTag] }
+                java.io.File(dir, "toggles.txt").writeText(read.joinToString("\n"))
+                if (read.size < 8 || "toggle-do-not-disturb" !in read) cut += "${l.id.ifEmpty { "house" }}: only ${read.size} toggles read"
                 back()
             }
             if (cut.isNotEmpty()) throw AssertionError("toggle names cut at font ${ctx.resources.configuration.fontScale}:\n" + cut.joinToString("\n"))

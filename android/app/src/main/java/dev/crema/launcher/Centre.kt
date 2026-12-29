@@ -323,7 +323,7 @@ private fun CommuteBoards(look: Look, p: Palette) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("commute-on").toggleable(on, role = androidx.compose.ui.semantics.Role.Switch) { on = it; Commute.switch(ctx, it) },
         verticalAlignment = Alignment.CenterVertically) {
         Text(Words.of("Departures from v6.bvg.transport.rest: only a stop name you search for (when you press search) and your stops are sent"), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.weight(1f).padding(end = 12.dp))
-        androidx.compose.material3.Switch(on, null, colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = p.accent, checkedThumbColor = p.accentInk))
+        androidx.compose.material3.Switch(on, null, colors = switchColors(p)) // the look's colours off as well as on (Settings.kt)
     }
     if (!on) return
     val b = boards

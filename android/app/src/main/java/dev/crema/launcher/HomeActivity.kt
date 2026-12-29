@@ -281,7 +281,8 @@ fun Home(apps: LauncherApps) {
     var clubOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var clubTab by remember { mutableStateOf(0) } // the tab the club opens on: Themes from a locked look
     var clubCounter by remember { mutableStateOf(false) } // the club opens on the counter: from the search
-    LaunchedEffect(clubOpen) { if (!clubOpen) { clubTab = 0; clubCounter = false } }
+    var clubLook by remember { mutableStateOf<String?>(null) } // the locked look the club's Themes page scrolls to
+    LaunchedEffect(clubOpen) { if (!clubOpen) { clubTab = 0; clubCounter = false; clubLook = null } }
     var placeOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) } // the cat's place (CatPlace.kt)
     var napkin by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var spike by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
@@ -1148,7 +1149,7 @@ fun Home(apps: LauncherApps) {
         }
         AnimatedVisibility(clubOpen && club != null, preview, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
             // a café theme worn (or bought) in the club: as a pick in the look picker; the club read again opens it there
-            club?.let { c -> ClubSheet(look, p, c, startTab = clubTab, startCounter = clubCounter, wearLook = { id ->
+            club?.let { c -> ClubSheet(look, p, c, startTab = clubTab, startCounter = clubCounter, focusLook = clubLook, wearLook = { id ->
                 lookId = id; prefs(ctx).edit().putString("look", id).apply(); pushLook(id)
                 scope.launch { club = ClubView.of(ctx) ?: club }
             }) { id ->
@@ -1175,7 +1176,7 @@ fun Home(apps: LauncherApps) {
         }
         AnimatedVisibility(cleanUp, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) { CleanUpPage(look, dark) { cleanUp = false } }
         AnimatedVisibility(picker, preview, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
-            LookPicker(look, dark, radius, remember(club) { Sync.looks(ctx) }, toClub = { if (club != null) { picker = false; clubTab = 9; clubOpen = true } }) { id ->
+            LookPicker(look, dark, radius, remember(club) { Sync.looks(ctx) }, toClub = { id -> if (club != null) { picker = false; clubTab = 9; clubLook = id; clubOpen = true } }) { id ->
                 lookId = id
                 prefs(ctx).edit().putString("look", id).apply()
                 pushLook(id)
@@ -1629,7 +1630,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
 
 // Every look as a row: its two swatches, its name in its own face, the café line under it
 @Composable
-fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp, owned: Set<String>?, toClub: () -> Unit = {}, pick: (String) -> Unit) {
+fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp, owned: Set<String>?, toClub: (String) -> Unit = {}, pick: (String) -> Unit) {
     val ctx = LocalContext.current
     var stars by remember { mutableStateOf(prefs(ctx).getStringSet("starLooks", emptySet())!!.toSet()) }
     // the look being worn stays open, whatever the laptop says
@@ -1664,7 +1665,7 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
             Row(
                 Modifier.fillMaxWidth().background(lp.surface, RoundedCornerShape((12 * l.world.round).dp))
                     .border(if (l.id == current.id) 2.dp else (l.world.border).dp, if (l.id == current.id) lp.accent else lp.inkFaint.copy(alpha = 0.4f), RoundedCornerShape((12 * l.world.round).dp))
-                    .combinedClickable(enabled = !shut || l.price > 0, onClick = { if (shut) toClub() else pick(l.id) }).testTag("look-${l.id}").padding(14.dp),
+                    .combinedClickable(enabled = !shut || l.price > 0, onClick = { if (shut) toClub(l.id) else pick(l.id) }).testTag("look-${l.id}").padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(28.dp).alpha(if (shut) 0.4f else 1f).background(lp.accent, RoundedCornerShape((14 * l.world.round).dp)))

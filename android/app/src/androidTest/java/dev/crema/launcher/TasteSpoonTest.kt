@@ -12,6 +12,7 @@ import android.provider.MediaStore
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
@@ -112,6 +113,10 @@ class TasteSpoonTest {
             taste("$stem-notes.txt")
             rule.onNode(hasTestTag("taste-lines") and hasText("Shopping list", substring = true), true).assertExists()
             assertEquals(0, count("taste-text-off") + count("taste-copy")) // words are a photo's only
+            // no empty strip under the buttons: the paper ends at its 20 dp edge (the fold sits in that edge)
+            val paper = rule.onNodeWithTag("taste", true).getBoundsInRoot().bottom
+            val open = rule.onNodeWithTag("taste-open", true).getBoundsInRoot().bottom
+            assertTrue("strip ${paper - open}", paper - open <= 21.dp)
             back()
             rule.onNodeWithTag("drawer-search").assert(hasText(stem))
 
@@ -120,6 +125,29 @@ class TasteSpoonTest {
             back()
             assertEquals(1, count("file-2"))
         }
+    }
+
+    // on a dark look the paper keeps its edge over the dimmed search: the look's outline (Neon rain, at night)
+    @Test fun onADarkLookThePaperKeepsItsEdge() {
+        put("$stem-notes.txt", "text/plain") { it.write("Shopping list\nbeans\nmilk\n".toByteArray()) }
+        ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", "neonrain").commit()
+        val night = sh("cmd uimode night").contains("yes")
+        sh("cmd uimode night yes")
+        try {
+            ActivityScenario.launch(HomeActivity::class.java).use {
+                search()
+                taste("$stem-notes.txt")
+                rule.waitForIdle()
+                val n = rule.onNodeWithTag("taste", true).fetchSemanticsNode()
+                val shot = ui.takeScreenshot()!!
+                java.io.File(ctx.filesDir, "shots/taste-dark.png").apply { parentFile!!.mkdirs() }.outputStream().use { shot.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                val x = n.positionOnScreen.x.toInt(); val y = (n.positionOnScreen.y + n.size.height / 2f).toInt()
+                fun px(x: Int) = shot.getPixel(x, y).let { intArrayOf(Color.red(it), Color.green(it), Color.blue(it)) }
+                val edge = px(x); val out = px(x - 8)
+                val d = edge.indices.maxOf { kotlin.math.abs(edge[it] - out[it]) }
+                assertTrue("edge ${edge.toList()} against ${out.toList()}", d >= 24)
+            }
+        } finally { if (!night) sh("cmd uimode night no") }
     }
 
     @Test fun withPhotoTextSearchOffOneLineSaysSoAndNothingIsRead() {

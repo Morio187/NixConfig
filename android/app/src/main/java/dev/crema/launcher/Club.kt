@@ -92,7 +92,7 @@ internal fun grouped(n: Long) = "%,d".format(n)
 internal fun hex(s: String) = Color(android.graphics.Color.parseColor(s))
 
 @Composable
-fun ClubSheet(look: Look, p: Palette, view: ClubView, startTab: Int = 0, startCounter: Boolean = false, wearLook: (String) -> Unit, equip: (String) -> Unit) {
+fun ClubSheet(look: Look, p: Palette, view: ClubView, startTab: Int = 0, startCounter: Boolean = false, focusLook: String? = null, wearLook: (String) -> Unit, equip: (String) -> Unit) {
     val feel = LocalHapticFeedback.current
     val r = (16 * look.world.round).dp
     var tab by remember { mutableStateOf(startTab) }
@@ -154,7 +154,7 @@ fun ClubSheet(look: Look, p: Palette, view: ClubView, startTab: Int = 0, startCo
             6 -> SetsTab(look, p, v, tins, r) { reread() }
             7 -> PostTab(look, p, v, tins, r)
             8 -> RoomTab(look, p, v, tins, r) { reread() }
-            else -> ThemesTab(look, p, v, tins, r, wearLook) { reread() }
+            else -> ThemesTab(look, p, v, tins, r, wearLook, focusLook) { reread() }
         }
     }
     TinShow(look, p, tins, r, equip) { reread() }

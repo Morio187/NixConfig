@@ -15,6 +15,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.border
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,7 +35,7 @@ import androidx.compose.ui.unit.sp
 // The café themes, as the laptop's ThemesTab.qml: the phone's looks, bought with beans by the laptop's rules
 // (cat-bridge.js lookBuy) and worn at once, here and on the laptop; the look picker then opens them too.
 @Composable
-internal fun ThemesTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, wear: (String) -> Unit, done: suspend () -> Unit) {
+internal fun ThemesTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, wear: (String) -> Unit, focus: String? = null, done: suspend () -> Unit) {
     val feel = LocalHapticFeedback.current
     val ctx = LocalContext.current
     LaunchedEffect(v, CatJs.lost.intValue) { c.read() }
@@ -42,7 +47,15 @@ internal fun ThemesTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp
     val beans = s.getLong("beans")
     val all = remember(s) { s.getJSONArray("looks").let { a -> List(a.length()) { a.getJSONObject(it) } } }
     val card = Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(14.dp)
-    LazyColumn(Modifier.fillMaxSize().testTag("club-themes"), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // from the Looks sheet: the look picked there scrolled into view and ringed for a moment; buying stays the user's tap
+    val list = rememberLazyListState()
+    var marked by remember { mutableStateOf(focus) }
+    LaunchedEffect(all) {
+        val i = all.indexOfFirst { it.getString("id") == marked }
+        if (i >= 0) { list.scrollToItem(i + 1 + (if (c.failed) 1 else 0)); kotlinx.coroutines.delay(1600) }
+        marked = null
+    }
+    LazyColumn(Modifier.fillMaxSize().testTag("club-themes"), state = list, contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { Text(Words.of("%1\$s beans · %2\$d of %3\$d owned").format(grouped(beans), s.getInt("have"), s.getInt("total")), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 6.dp)) }
         if (c.failed) item { Note(Words.of("That didn't go through, and nothing was spent. Try again in a moment."), look, p) }
         items(all, key = { it.getString("id") }) { t ->
@@ -60,8 +73,9 @@ internal fun ThemesTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp
                 }
             }
             // at a large font the button goes under the words, which beside it would wrap a few letters a line
-            if (LocalDensity.current.fontScale >= 1.5f) Column(card.testTag("theme-$id"), verticalArrangement = Arrangement.spacedBy(10.dp)) { words(Modifier); button() }
-            else Row(card.testTag("theme-$id"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { words(Modifier.weight(1f)); button() }
+            val ring = if (id == marked) Modifier.border(2.dp, p.accent, RoundedCornerShape(r)) else Modifier
+            if (LocalDensity.current.fontScale >= 1.5f) Column(ring.then(card).testTag("theme-$id"), verticalArrangement = Arrangement.spacedBy(10.dp)) { words(Modifier); button() }
+            else Row(ring.then(card).testTag("theme-$id"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { words(Modifier.weight(1f)); button() }
         }
     }
 }
