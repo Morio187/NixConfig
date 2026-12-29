@@ -14,6 +14,7 @@ import org.junit.Test
 
 // "Less motion": the switch is kept, home comes back with settings still open, and off gives the motion back
 class CalmTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
     private val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)

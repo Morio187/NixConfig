@@ -18,6 +18,7 @@ import org.junit.rules.Timeout
 // reached with a carried app, a drop, the drawer carried past its open point. Heard through Haptics.heard; each
 // moment must sound exactly once, as a double buzz is as wrong as none. Setup as InteractionTest's
 class HapticsTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(180)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

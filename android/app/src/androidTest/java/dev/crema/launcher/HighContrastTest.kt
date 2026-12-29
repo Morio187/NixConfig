@@ -15,6 +15,7 @@ import org.junit.Test
 // "High contrast": untouched it follows the phone's high-contrast text; Home settings' switch turns it on and off and
 // is kept (the palettes themselves: ContrastTest)
 class HighContrastTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     private val ins = InstrumentationRegistry.getInstrumentation()
     private val ctx = ins.targetContext

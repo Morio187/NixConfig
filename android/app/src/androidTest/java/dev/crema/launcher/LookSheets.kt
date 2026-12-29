@@ -18,6 +18,7 @@ import org.junit.Test
 // widget picker, the looks) as small frames in files/sheets/<n>-<look>/, for tools/look-sheets.sh to lay out. Runs only
 // when asked (`-e sheets <from>-<to>`, indices into the looks), so the suite skips it.
 class LookSheets {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private val dev = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())

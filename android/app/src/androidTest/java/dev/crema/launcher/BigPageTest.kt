@@ -18,6 +18,7 @@ import java.io.File
 // six rows, each app inside the page and tappable, and an app carried into the last row lands there. The screen's size,
 // density and font go back after, also when it fails
 class BigPageTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(240)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

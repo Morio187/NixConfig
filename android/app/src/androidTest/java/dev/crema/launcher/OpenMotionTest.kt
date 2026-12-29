@@ -19,6 +19,7 @@ import org.junit.rules.Timeout
 
 // an app opening out of its icon (openFrom) and home's swipes down: the shade, the drawer's search, quick settings (Gestures.kt)
 class OpenMotionTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(120)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

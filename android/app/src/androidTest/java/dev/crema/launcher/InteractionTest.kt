@@ -22,6 +22,7 @@ import org.junit.rules.Timeout
 // Every interaction on crema's surfaces, driven as a finger would, each asserting what it should do.
 // The rows are listed in android/INTERACTIONS.md; run with tools/interact.sh before every phone install.
 class InteractionTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(180)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

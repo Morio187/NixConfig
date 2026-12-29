@@ -22,6 +22,7 @@ import java.io.File
 // size (540 dpi: the 320 dp smallest width), an app tile's own height, today's row pitch on a full page, and the page's
 // height (the fixed grid's row is a sixth of it). Written to files/shots/rows.txt, with a picture of page 1 and the full page
 class RowHeightTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(400)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

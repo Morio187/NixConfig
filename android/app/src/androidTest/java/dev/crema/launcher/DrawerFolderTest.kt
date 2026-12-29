@@ -17,6 +17,7 @@ import org.junit.rules.Timeout
 // the drawer's own folders: an app's menu puts it in one, it leaves the list, the search still finds it, the folder opens
 // as home's; taking it out or deleting the folder brings it back, and the app stays installed throughout
 class DrawerFolderTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(120)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

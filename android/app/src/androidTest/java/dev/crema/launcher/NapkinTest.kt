@@ -24,6 +24,7 @@ import java.io.File
 
 // the napkin: opened from home's long-press menu, kept as it is typed, put away by back
 class NapkinTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
     private val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())

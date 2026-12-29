@@ -17,6 +17,7 @@ import org.junit.rules.Timeout
 // Carrying several apps at once, as the Pixel Launcher does: hold one and move it, tap others with a second finger, and
 // the stack lands together, in the places after the first, into one folder, or off home by Remove.
 class MultiCarryTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(180)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

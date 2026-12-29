@@ -19,6 +19,7 @@ import org.junit.rules.Timeout
 // TalkBack's custom actions (Moves.kt): an app moves to another page or the dock, a widget to another page and a cell
 // wider, each as a carry would; a tile reads as one that opens on a double tap
 class TalkBackMovesTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(120)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

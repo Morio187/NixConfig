@@ -17,6 +17,7 @@ import org.junit.rules.Timeout
 
 // The drawer's search answers a sum or a measure itself, and a tap copies the answer
 class AnswerTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(180)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

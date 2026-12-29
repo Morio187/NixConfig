@@ -70,6 +70,7 @@ class PensLookTest {
 
 // the control centre's penned toggles in German at the largest font: nothing cut off
 class PensCentreTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
 

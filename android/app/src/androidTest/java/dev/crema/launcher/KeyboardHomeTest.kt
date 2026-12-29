@@ -17,6 +17,7 @@ import org.junit.rules.Timeout
 // a hardware keyboard on home (Keys.kt), its keys sent through the instrumentation as a real keyboard's: the arrows bring
 // a ring and move it, Tab goes to the dock and the search bar, Menu and Shift+F10 show an app's menu, Enter opens
 class KeyboardHomeTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(120)
     private val ins = InstrumentationRegistry.getInstrumentation()

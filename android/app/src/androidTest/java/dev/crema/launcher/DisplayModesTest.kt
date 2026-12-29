@@ -18,6 +18,7 @@ import org.junit.rules.Timeout
 // allowed) the pages, the dock and the drawer still work. Large text and display size: PagesTest's
 // aFullPageKeepsItsLastRowAtALargeDisplaySize; reduced motion: CalmTest
 class DisplayModesTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(120)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

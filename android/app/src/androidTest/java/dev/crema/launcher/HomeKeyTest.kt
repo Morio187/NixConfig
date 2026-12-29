@@ -22,6 +22,7 @@ import org.junit.rules.Timeout
 // The audit's rows 12, 13, 16 and 17: the Home key, launches that can't open, an away app's dock place, a pin confirmed
 // while home was not up. Setup and helpers as InteractionTest's; the fake apps are tools/fakeapps.sh's
 class HomeKeyTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(180)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

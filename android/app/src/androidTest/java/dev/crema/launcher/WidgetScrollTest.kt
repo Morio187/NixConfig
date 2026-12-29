@@ -24,6 +24,7 @@ import org.junit.rules.Timeout
 // drawer. Needs a widget provider with a list on the device (Gmail, a calendar agenda) and bind granted (interact.sh):
 // without one it is skipped, not passed.
 class WidgetScrollTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(180)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

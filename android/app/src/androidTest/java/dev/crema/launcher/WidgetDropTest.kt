@@ -21,6 +21,7 @@ import java.io.File
 // a widget in cells: carried onto another widget's cells it takes them and that one moves to the nearest free block;
 // TalkBack's move names the row and column; Undo after a removal brings back widgets, their cells and the pages
 class WidgetDropTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(180)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

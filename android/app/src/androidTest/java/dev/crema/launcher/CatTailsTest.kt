@@ -29,6 +29,7 @@ import java.io.File
 // accessory worn by the plain cat, measured as CatBoxTest does (the canvas does not clip). Per skin its tail kind and how
 // far it reaches past each edge of the box; then the worst per tail kind and per accessory. files/shots/cattails.txt
 class CatTailsTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(1800)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

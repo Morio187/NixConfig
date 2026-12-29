@@ -21,6 +21,7 @@ import org.junit.Test
 // the glance's Bluetooth battery: off until turned on in Home settings; turned on it asks for Bluetooth access, and
 // refused it says so in one line, shows no level and no error
 class GlanceBluetoothTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
     private val ui = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())

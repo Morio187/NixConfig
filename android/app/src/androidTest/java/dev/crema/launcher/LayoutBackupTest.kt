@@ -6,10 +6,12 @@ import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.Rule
 
 // a backup round trip through a real file: back up, change the layout, restore, and page 1, the pages and the dock
 // are as they were. The user's own layout is put back afterwards
 class LayoutBackupTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
 

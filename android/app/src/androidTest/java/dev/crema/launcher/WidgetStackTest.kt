@@ -24,6 +24,7 @@ import java.io.File
 // only while it moves; the frame and TalkBack reorder, take out and remove (Undo brings it back); a stack resizes as one,
 // keeps through a restart, and takes its block of the grid like any widget. Single widgets stay single
 class WidgetStackTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(240)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

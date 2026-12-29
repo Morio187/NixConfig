@@ -28,6 +28,7 @@ import java.io.File
 
 // the looks picker's search, stars and "Surprise me"
 class LookPickerTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
     private val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)

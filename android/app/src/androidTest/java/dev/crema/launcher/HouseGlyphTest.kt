@@ -28,6 +28,7 @@ class HouseGlyphTest {
 
 // The drawer's web row shows the house's magnifier-and-globe in the house look, and the drawn globe in a world
 class HouseSearchTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(180)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

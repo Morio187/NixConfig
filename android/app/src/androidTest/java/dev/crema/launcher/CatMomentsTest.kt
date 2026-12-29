@@ -26,6 +26,7 @@ import org.junit.Test
 // the dock cat's idle draw follows the world it is told (catContext): rain brings its rain moves, music its music
 // moves, and a clear day never a rain move
 class CatMomentsTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private val rain = setOf("a raindrop", "shakes off the rain")

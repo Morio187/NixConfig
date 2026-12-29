@@ -24,6 +24,7 @@ import java.io.File
 // the lying cat's real extent (body and tail, no shadow) as the club's profile card draws it: SkinPreview in a 96 dp box
 // (Club.kt), measured on a wide ground around it, since the canvas does not clip. Written to files/shots/catbox.txt
 class CatBoxTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createComposeRule()
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
 

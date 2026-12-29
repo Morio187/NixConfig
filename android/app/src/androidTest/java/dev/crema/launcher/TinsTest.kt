@@ -26,6 +26,7 @@ import java.io.File
 
 // The club's tins, bought and opened as a finger would, on a made-up doc: what is saved is checked in the doc itself
 class TinsTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(900) // Open all of 1.6 billion tins: well under 10 minutes, timed below
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

@@ -18,6 +18,7 @@ import org.junit.Test
 // the brew timer's countdown notification exists only while something brews, and without exact alarms the timer still
 // runs on the inexact one and the control centre says so in one line
 class BrewExactTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
     private val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())

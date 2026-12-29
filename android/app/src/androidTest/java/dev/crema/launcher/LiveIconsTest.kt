@@ -21,6 +21,7 @@ import org.junit.rules.Timeout
 // the live icons (LiveIcons.kt), found in the drawer as a person would: the clock's hands, the calendar's date, an
 // install's ring, and the minute tick that runs only while home is up
 class LiveIconsTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(120)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

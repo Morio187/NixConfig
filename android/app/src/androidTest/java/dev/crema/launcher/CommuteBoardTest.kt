@@ -18,6 +18,7 @@ import org.junit.Test
 // remove button, their numbers never shown; only the picked stops' numbers are asked for, here from a fake receiver
 // (no real network); no answer gives one calm line
 class CommuteBoardTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
     private fun clear() = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().remove("commuteOn").remove("commuteStops").remove("commutePicked").commit()

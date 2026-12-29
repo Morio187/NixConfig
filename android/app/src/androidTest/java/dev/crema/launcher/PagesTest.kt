@@ -19,6 +19,7 @@ import org.junit.rules.Timeout
 
 // Home settings' app pages (moved, added, deleted; page 1 never), the layout lock, and new apps to home (off by default)
 class PagesTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(180)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

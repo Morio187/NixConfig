@@ -18,6 +18,7 @@ import org.junit.rules.Timeout
 // FEATURES-TODO 1: Undo after a removal (the layout exactly as before, a widget's id kept until the bar goes), and the
 // Remove and Uninstall targets while an app is carried. Setup and helpers as InteractionTest's; tools/fakeapps.sh's apps
 class UndoTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(180)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

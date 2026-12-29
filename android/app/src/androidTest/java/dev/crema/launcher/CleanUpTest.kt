@@ -18,6 +18,7 @@ import java.io.File
 // Clean up, from the drawer's search, on a made-up tree in crema's own folder (CleanUp.testRoot): never the user's files.
 // Nothing comes ticked; a tick shows the count and the size; a sort files a test file and its undo puts it back
 class CleanUpTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(180)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

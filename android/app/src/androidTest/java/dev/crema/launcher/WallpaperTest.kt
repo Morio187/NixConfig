@@ -23,6 +23,7 @@ import java.io.File
 // The wallpaper as home moves it and as the user sets it (WallPick.kt, Walls.kt). Same setup as InteractionTest.
 // Runs on the emulator only: it sets the device's wallpaper to a flat test colour.
 class WallpaperTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(180)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

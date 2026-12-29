@@ -18,6 +18,7 @@ import org.junit.rules.Timeout
 // shrinks) and row 3, not moved, wobbled under the touch slop, and lifted then let go next to where it was lifted; at
 // the usual display size and the largest (540 dpi, font 2.0). Pages, dock and widgets are the same after
 class PutBackTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(420)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

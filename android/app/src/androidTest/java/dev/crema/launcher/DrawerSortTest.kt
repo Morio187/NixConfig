@@ -19,6 +19,7 @@ import org.junit.rules.Timeout
 
 // the drawer's sort, the new-app dot and the long-press menu's facts (DrawerSort.kt)
 class DrawerSortTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(120)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

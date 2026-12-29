@@ -16,6 +16,7 @@ import org.junit.rules.Timeout
 // the left-most page (Today.kt): a pull right past page 1 or home's menu opens it, with the open to-dos; Close, Back and
 // Home close it
 class TodayPageTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(120)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

@@ -18,6 +18,7 @@ import org.junit.Test
 
 // Home settings choose the glance's lines; the charging line stands in for all six
 class GlanceLinesTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
     private fun sh(c: String) = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).executeShellCommand(c)

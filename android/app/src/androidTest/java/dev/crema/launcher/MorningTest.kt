@@ -13,6 +13,7 @@ import java.io.File
 
 // the morning menu: at the day's first look at home, gone by itself, and not again that day
 class MorningTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
     private val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)

@@ -16,6 +16,7 @@ import org.junit.Test
 
 // the sound switches and the volume in Home settings, listened to on Sounds.heard
 class SoundsTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
     private val heard = mutableListOf<String>()

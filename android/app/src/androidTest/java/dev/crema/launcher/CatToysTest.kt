@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 
 // The club's toys in the cat's place, played with as a finger would, on a made-up doc: what counts is checked in the doc
 class CatToysTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(180)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

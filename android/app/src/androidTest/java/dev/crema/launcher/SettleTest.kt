@@ -18,6 +18,7 @@ import java.io.File
 // the apps follow in their order, the ones without room go to the front of the next page, none lost, none twice; page 1
 // stays as it was. Pictures of page 1 and the app pages: files/shots/settle-*.png
 class SettleTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(180)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

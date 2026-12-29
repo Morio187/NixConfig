@@ -15,6 +15,7 @@ import org.junit.Test
 
 // "Another look at night": each side keeps its own look, home changes with the phone's theme, a seen laptop look stays seen
 class DayLookTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
     private val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)

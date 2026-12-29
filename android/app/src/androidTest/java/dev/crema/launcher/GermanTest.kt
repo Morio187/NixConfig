@@ -14,6 +14,7 @@ import org.junit.rules.Timeout
 // crema in German (Settings → Apps → crema → Language, as Android's per-app language sets it): home's menu and Home
 // settings speak German where words.xml has the word (Words.kt)
 class GermanTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(120)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

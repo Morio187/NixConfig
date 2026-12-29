@@ -24,6 +24,7 @@ import java.io.File
 // The dock cat's walk on the real page 1 (HomeActivity): it stands on the row's top, the apps under it still open and
 // hold while it is up there, and page 1's row keeps its place before, during and after. Picture: files/shots/home-walk.png
 class DockWalkHomeTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(180)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

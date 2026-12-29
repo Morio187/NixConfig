@@ -16,6 +16,7 @@ import org.junit.rules.Timeout
 
 // profile badges (Badges.kt) and the icon options of Home settings (IconPrefs): the defaults draw home as it was
 class BadgesTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(120)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

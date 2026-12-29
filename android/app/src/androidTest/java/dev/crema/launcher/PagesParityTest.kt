@@ -16,6 +16,7 @@ import java.io.File
 // the house family's page markers beside the laptop bar's (Pages.kt, PropPip.qml): for each look, home with three app
 // pages (the focused one, one with apps, an empty one) and the counter, the page indicator saved to shots/parity-<look>.png
 class PagesParityTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(300)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

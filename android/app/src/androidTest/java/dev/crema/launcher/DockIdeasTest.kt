@@ -17,6 +17,7 @@ import org.junit.rules.Timeout
 // the dock's free places hold suggested apps, as the Pixel's: the latest used, ringed, and "Don't suggest this app" in
 // their menu takes one out (HomeActivity's dock, DrawerSort's suggestedApps)
 class DockIdeasTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(120)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

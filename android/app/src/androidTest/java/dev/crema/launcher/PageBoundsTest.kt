@@ -30,6 +30,7 @@ import java.io.File
 // every later page shrunk and off to one side (HomeActivity's back preview kept its last progress)
 // The cards in their own windows (the control centre, the napkin, the order pad, the to-dos) sit centred inside the safe area
 class PageBoundsTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(600) // some thirty pages a run
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

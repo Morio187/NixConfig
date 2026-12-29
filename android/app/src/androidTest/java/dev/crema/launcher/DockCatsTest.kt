@@ -39,6 +39,7 @@ import java.io.File
 // The laptop's bar cat's company on the dock: the second cat from cat level 10 (Bar.qml), a visitor now and then
 // (Visitor.qml), and the walk along the row above (WindowWalk.qml). Proof pictures go to files/shots/dock-*.png
 class DockCatsTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private val doc = File(ctx.filesDir, "sync-doc.json")

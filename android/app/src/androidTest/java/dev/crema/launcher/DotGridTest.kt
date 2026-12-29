@@ -20,6 +20,7 @@ import org.junit.rules.Timeout
 // Moving an app on home (DragDrop.target): free places show as dots, the place it would land in is lit, and a release
 // anywhere on home lands on the lit place, the nearest one when nothing is under the finger
 class DotGridTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(180)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

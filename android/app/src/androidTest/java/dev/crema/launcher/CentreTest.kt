@@ -24,6 +24,7 @@ import java.io.File
 // the bar on the phone (Centre.kt): the control centre from home's menu, its coffee level, the brew timer and the live
 // cup it puts under the glance, the charger splash, and the weather on the glass (its own switch, off by default)
 class CentreTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
     private val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())

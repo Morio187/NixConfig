@@ -26,6 +26,7 @@ import java.io.File
 
 // to-dos: opened from home's long-press menu, added, done, undone, cleared, and still there next time
 class SpikeTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
     private val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())

@@ -24,6 +24,7 @@ import java.io.File
 // page comes back the same after a restart. Layout: widget A 2 × 2 at column 0, row 2 (cells 8, 9, 12, 13) of app page
 // 0, eight apps in the free cells 0 to 7; app page 1 holds one more
 class WidgetBesideAppsTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(180)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

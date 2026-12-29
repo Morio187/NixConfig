@@ -15,6 +15,7 @@ import org.junit.rules.Timeout
 
 // a folder of more than 16 apps opens in pages, 4 × 4, with dots, as the Pixel's (Folder.kt)
 class FolderPagesTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(120)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

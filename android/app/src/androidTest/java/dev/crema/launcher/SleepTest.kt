@@ -20,6 +20,7 @@ import org.junit.rules.Timeout
 // Double tap to sleep (Sleep.kt): off by default, a double tap on home's empty area does nothing; turned on, the row
 // sends the user to the system's accessibility page for crema's service; with the service on, a double tap locks
 class SleepTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     @get:Rule val rule = createEmptyComposeRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(180)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext

@@ -10,10 +10,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.io.File
+import org.junit.Rule
 
 // The phone's copy of the synced state after a write cut short (the phone died, the battery went): a damaged doc is no
 // doc, it is kept aside, and nothing is sent that would put it over the server's good one
 class SyncDocTest {
+    @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private val prefs = ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE)
     private val doc = File(ctx.filesDir, "sync-doc.json")
