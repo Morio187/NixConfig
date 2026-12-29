@@ -301,6 +301,13 @@ TEXTURES = {
         "latte": svg(32, 16, '<path d="M0 7h32v1H0zM0 15h32v1H0zM15 0h1v7h-1zM31 8h1v7h-1z" fill="#1e1612" fill-opacity=".06"/>'),
         "espresso": svg(32, 16, '<path d="M0 7h32v1H0zM0 15h32v1H0zM15 0h1v7h-1zM31 8h1v7h-1z" fill="#f2d47a" fill-opacity=".04"/>'),
     },
+    # Uncle's tea shop: rice paper, a few long fibres and specks of bark in it, faint
+    "ricepaper": {
+        "latte": svg(64, 64, '<path d="M20 19h10v1H20zM4 12h9v1H4zM32 30h4v1h-4zM46 3h7v1h-7zM27 40h1v4h-1zM40 11h10v1H40zM6 52h6v1H6zM9 25h8v1H9zM43 37h5v1h-5zM50 47h9v1h-9zM31 56h9v1h-9zM14 41h8v1h-8zM56 22h1v5h-1zM33 63h9v1h-9z" fill="#5a4220" fill-opacity=".07"/>'
+                             '<path d="M21 47h1v1h-1zM19 60h1v1h-1zM53 5h1v1h-1zM9 34h1v1H9zM43 26h1v1h-1zM61 58h1v1h-1zM36 15h1v1h-1zM2 2h1v1H2z" fill="#5a4220" fill-opacity=".14"/>'),
+        "espresso": svg(64, 64, '<path d="M20 19h10v1H20zM4 12h9v1H4zM32 30h4v1h-4zM46 3h7v1h-7zM27 40h1v4h-1zM40 11h10v1H40zM6 52h6v1H6zM9 25h8v1H9zM43 37h5v1h-5zM50 47h9v1h-9zM31 56h9v1h-9zM14 41h8v1h-8zM56 22h1v5h-1zM33 63h9v1h-9z" fill="#f2e0b0" fill-opacity=".04"/>'
+                                '<path d="M21 47h1v1h-1zM19 60h1v1h-1zM53 5h1v1h-1zM9 34h1v1H9zM43 26h1v1h-1zM61 58h1v1h-1zM36 15h1v1h-1zM2 2h1v1H2z" fill="#f2e0b0" fill-opacity=".08"/>'),
+    },
 }
 
 

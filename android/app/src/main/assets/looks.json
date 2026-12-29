@@ -7348,10 +7348,10 @@
     "accent": "#8ec89c"
    },
    "world": {
-    "round": 1.2,
+    "round": 0,
     "border": 1,
     "bevel": false,
-    "display": "Recursive",
+    "display": "Cormorant Garamond",
     "ui": "Lexend",
     "caps": false,
     "track": 0,
@@ -7368,8 +7368,8 @@
      "pip": [
       "prop_lotus"
      ],
-     "counter": "prop_mooncake",
-     "tray": "prop_scroll",
+     "counter": "prop_abacus",
+     "tray": "prop_lantern",
      "rail": "scroll"
     },
     "words": {

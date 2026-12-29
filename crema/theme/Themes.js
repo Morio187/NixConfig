@@ -144,7 +144,8 @@ for (const [id, name, price, about, aboutDe, h, c, ph, x] of brewed)
 // "straight" a plain cut).
 // shadow: "soft" (blurred, the house) or "hard" (a flat offset block). press: "dip" (shrinks) or "drop" (sinks 2 px).
 // enter: how panels arrive (Arrive.qml: pop, crt, slide, unfurl, warp, dash, drop, rez, portal, door, sweep, flip). frame: what an app's tile sits
-// in (AppFrame.qml). trim: "double" (a second line inside every popup's edge) or a strip along its foot
+// in (AppFrame.qml). trim: "double" (a second line inside every popup's edge), "fret" (a frame line with stepped corners on every
+// panel), "pass" (a steel bar with a rail, popups as torn tickets with feed holes; Trim.qml) or a strip along its foot
 // (theme/textures/<trim>-latte.svg…). slant: headings in italic. weight: the headings' weight (0 = the face's own).
 // pip: "piece" keeps Falling blocks' falling pieces; every other world marks its workspaces with props.pip (PropPip.qml).
 const house = { round: 1, border: 1, bevel: false, solid: false, display: "Besley", ui: "Literata", caps: false, track: 0,
@@ -422,16 +423,17 @@ const worlds = {
         pip: "toque",
         pieces: ["#c8743a", "#f2d47a", "#2a2a5a", "#e8e0d0", "#6a8a3a", "#a8261e"] },
     // ---- tea and service ----
-    // a tea house over the city walls: rice paper and jade, soft round corners, a plain humanist face, lotus icons
-    // in the house's hand; panels unroll like a hanging scroll and a ticket drifts down like a tea leaf
-    teashop: { round: 1.2, border: 1, solid: true, display: "Recursive", ui: "Lexend", weight: 600,
-        glyphs: "jasmine", signature: "leaffall", edge: "straight", enter: "unfurl",
+    // a tea house over the city walls: rice paper in a square window frame whose corners step in, a calm old-style
+    // serif over a plain humanist face, lotus icons in the house's hand; panels unroll like a hanging scroll and a
+    // ticket drifts down like a tea leaf
+    teashop: { round: 0, border: 1, solid: true, display: "Cormorant Garamond", ui: "Lexend", weight: 600,
+        texture: "ricepaper", trim: "fret", glyphs: "jasmine", signature: "leaffall", edge: "straight", enter: "unfurl",
         pieces: ["#3a6a4a", "#c83a1e", "#2a6ab8", "#d8c27a", "#b07a2a", "#f6f2e4"] },
-    // a restaurant line at service: stainless and hard edges, condensed ticket capitals over a printer's mono,
-    // tickets with the printer's feed holes, burners for workspaces; panels drop onto the pass and a ticket is cut
-    // through like a knife through an onion
+    // a restaurant line at service: the bar brushed steel with a rail along its foot, every popup an order ticket
+    // with feed holes and a torn-off foot, condensed ticket capitals over a printer's mono, burners for workspaces;
+    // panels drop onto the pass and a ticket is cut through like a knife through an onion
     yeschef: { round: 0.3, border: 1, solid: true, display: "Oswald", ui: "IBM Plex Mono", caps: true, track: 1, weight: 600,
-        glyphs: "pass", signature: "slash", edge: "tractor", shadow: "hard", press: "drop", enter: "drop",
+        trim: "pass", glyphs: "pass", signature: "slash", edge: "tractor", shadow: "hard", press: "drop", enter: "drop",
         pieces: ["#2a4a8a", "#c82a1e", "#e8b830", "#3a7a3a", "#8a5a3a", "#e8e4d8"] }
 };
 // ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
@@ -483,7 +485,7 @@ const props = {
     spaceranger: { emblem: "prop_rocket", tool: "prop_laser", battery: "prop_fueltank", money: ["battery", "batteries", "prop_energycell"], pip: ["prop_star5"], counter: "prop_helmet", tray: "prop_ufo", rail: "panel" },
     balloonhouse: { emblem: "prop_balloonhouse", tool: "prop_cane", battery: "prop_balloon", money: ["badge", "badges", "prop_badge"], pip: ["prop_cloud"], counter: "prop_scrapbook", tray: "prop_mailbox", rail: "polaroid" },
     littlechef: { emblem: "prop_toque", tool: "prop_knife", battery: "prop_pot", money: ["cheese", "cheeses", "prop_wheel"], pip: ["prop_cheese"], counter: "prop_ladle", tray: "prop_mill", rail: "tag" },
-    teashop: { emblem: "prop_jasminepot", tool: "prop_teabowl", battery: "prop_caddy", money: ["tea leaf", "tea leaves", "prop_tealeaf"], pip: ["prop_lotus"], counter: "prop_mooncake", tray: "prop_scroll", rail: "scroll" },
+    teashop: { emblem: "prop_jasminepot", tool: "prop_teabowl", battery: "prop_caddy", money: ["tea leaf", "tea leaves", "prop_tealeaf"], pip: ["prop_lotus"], counter: "prop_abacus", tray: "prop_lantern", rail: "scroll" },
     yeschef: { emblem: "prop_slip", tool: "prop_tongs", battery: "prop_deli", money: ["cover", "covers", "prop_cloche"], pip: ["prop_burner"], counter: "prop_sidetowel", tray: "prop_squeeze", rail: "tag" }
 };
 // ---- words: each world's own idiom where the café had its own (the lock's door sign, the day and night hours, the
