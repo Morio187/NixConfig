@@ -58,7 +58,8 @@ function hueSat(c) {
 }
 // a laurel is leaves, green, or gilt: a green or a gold colour kept, any other gold; a chain is metal: a gold one kept,
 // a grey or a cool one silver, any other gold
-const leafC = c => { const [h, s] = hueSat(c); return s > 0.15 && h >= 30 && h <= 170 ? c : "#d8a030"; };
+const GILT = "#d8a030", LAUREL = "M6.05 3.95Q4.6 3.8 3.3 2.85";
+const leafC = c => { const [h, s] = hueSat(c); return s > 0.15 && h >= 30 && h <= 170 ? c : GILT; };
 const metalC = c => { const [h, s] = hueSat(c); return s > 0.15 && h >= 30 && h <= 65 ? c : s <= 0.15 || h > 170 && h < 300 ? "#c8ccd4" : "#d8a830"; };
 // a worn piece as it reads at 1x: no stroke under 0.3 wide (a hairline is lost at that size); and metal (gold, silver, the
 // alloys) one clear lightness step (0.25) from the fur it lies on
@@ -74,6 +75,9 @@ function worn(m, fur) {
         // the way it already leans: a gold a little lighter than a tan coat goes paler, not muddy; darker only where paler cannot reach
         return l >= lf && lf + 0.25 <= 0.92 ? mix(c, "#fff6ec", Math.min(0.75, (lf + 0.25 - l) / (0.96 - l))) : mix(c, "#24160c", Math.min(0.6, (l - lf + 0.25) / (l - 0.08)));
     };
+    const [h, sat] = hueSat(fur);
+    if (m.green && sat > 0.3 && h >= 10 && h <= 45) // a ginger or brown coat: its leaves green, not gilt lost on the fur
+        m = Object.assign({}, m, { f: m.green, s: darker(m.green, 0.5) });
     const f = m.f && off(m.f), sc = m.s && off(m.s), w = m.s && m.w && m.w < 0.3 ? 0.3 : m.w;
     return f === m.f && sc === m.s && w === m.w ? m : Object.assign({}, m, m.f ? { f } : {}, m.s ? { s: sc } : {}, m.w ? { w } : {});
 }
@@ -824,11 +828,13 @@ Object.assign(gear, {
     // a band with a dark edge so it shows on a white or silver coat, the gem lit
     circlet: (c, g) => ({ top: [{ s: darker(c, 0.6), w: 1, d: "M1.8 4.4Q6.5 2.8 11.2 4.4" }, { s: c, w: 0.6, d: "M1.8 4.4Q6.5 2.8 11.2 4.4" }, { f: g && lighter(g, 0.2), s: darker(c, 0.6), w: 0.3, d: ell(6.5, 3.4, 0.85, 0.85) }] }),
     gemcollar: (c, g) => ({ top: [{ s: darker(c, 0.55), w: 1.1, d: COLLAR }, { s: c, w: 0.75, d: COLLAR }, { f: g && lighter(g, 0.15), s: darker(c, 0.55), w: 0.3, d: "M6.4 11.2L7.5 12.6L6.4 14L5.3 12.6Z" }] }),
-    // a slim band low on the brow, under the ears, open over the middle: three leaves along each half, lying close to it
-    // and pointing up and back, the far ear's last one short; a dark edge so gold reads on a tan coat
-    laurel: c => (c = leafC(c), { top: [{ s: darker(c, 0.45), w: 0.5, d: "M2.6 5.35Q4 4.7 5.9 4.55M7.1 4.55Q9 4.7 10.4 5.35" }, { s: c, w: 0.3, d: "M2.75 5.28Q4 4.7 5.75 4.56M7.25 4.56Q9 4.7 10.25 5.28" },
-        { f: c, s: darker(c, 0.45), w: 0.3, d: [[3.4, 5.05, 2.3, 4.72], [4.5, 4.75, 3.62, 4.08], [5.6, 4.57, 4.85, 3.72], [7.4, 4.57, 8.18, 3.76], [8.5, 4.75, 9.42, 4.15], [9.5, 5, 10.45, 4.62]]
-            .map(q => leaf(q[0], q[1], q[2], q[3], 0.9)).join("") }] }),
+    // a wreath set up between the ears and over their roots, open in the middle, well clear of the eyes: from a gold tie at
+    // each root a gold stem runs up and out, three leaves along it pointing up and outward and one at its end; on a
+    // ginger or brown coat a gilt leaf would vanish, so its leaves go green there (worn: green), the tie and stem stay gold
+    laurel: c => (c = leafC(c), { top: [{ s: darker(GILT, 0.55), w: 0.5, d: LAUREL + mx(LAUREL) }, { s: GILT, w: 0.3, d: LAUREL + mx(LAUREL) },
+        Object.assign({ f: c, s: darker(c, 0.55), w: 0.3, d: [[5.6, 3.9, 5.25, 2.35], [4.6, 3.66, 3.95, 2.1], [3.7, 3.2, 2.8, 1.85], [3.3, 2.85, 2.05, 2.4]]
+            .map(q => leaf(...q, 0.75)).map(l => l + mx(l)).join("") }, c === GILT ? { green: "#4f8a3c" } : {}),
+        { f: GILT, s: darker(GILT, 0.55), w: 0.3, d: ell(6.05, 3.95, 0.38, 0.32) + ell(6.95, 3.95, 0.38, 0.32) }] }),
     medal: (c, g) => ({ top: [{ s: g, w: 0.8, d: "M4.6 10.6L6.4 12.6L8.2 10.6" }, { f: c, s: darker(c, 0.3), w: 0.25, d: ell(6.4, 13.2, 1.1, 1.1) }] }),
     earring: (c, g) => ({ top: [{ s: c, w: 0.3, d: ell(10.8, 5.6, 0.5, 0.5) }, { f: g, d: ell(10.9, 6.6, 0.45, 0.6) }] }),
     // a tiara: a silver band rising to five points, the middle one tallest, a stone in each, the big one in g; worn
@@ -1687,36 +1693,59 @@ WX.forEach((x, xi) => {
 // (ids, names, tiers and pools as they were). Spikes and rain run off the body (uv: above the back, low: below the belly)
 {
     const r1 = v => Math.round(v * 100) / 100;
-    const xs = (a, b, n) => Array.from({ length: n }, (_, i) => r1(a + (b - a) * i / (n - 1)));
-    // a thundercloud: puffs heaped over the back rising to a flat anvil drawn out toward the rump, its belly lit from
-    // inside, rain under it, a forked bolt for a tail
+    // a thundercloud: its back and rump are the cloud's own outline, four round billows lit on top with creases between,
+    // a flat dark underside raining, a flicker inside it; its tail one thick bolt standing off the rump
     const cb = "#4e5268";
+    const bil = [[2.2, 6.6, 1.5], [6.6, 11.4, 2.5], [11.4, 15.8, 2], [15.8, 19.8, 1.7]];
     Object.assign(byId["wx-storm-thunder"], { fur: cb, tail: { k: "none" }, body: [
-        { f: cb, uv: true, d: "M0.8 0.8Q0.6 -1 2.4 -1.2Q3 -2.7 4.8 -2.4Q5.4 -4.4 7.6 -4.2Q8.2 -5.6 10 -5.5L19.4 -5.7Q21.2 -5.5 20.6 -4.7Q18.6 -4.2 16.8 -3.9Q18.6 -3.3 18.4 -1.8Q19.8 -1.4 19.8 0.8Z" },
-        { s: "#2e3244", w: 0.4, uv: true, d: "M9.6 -3.7Q13.4 -3.3 16.8 -3.9M5.2 -2.1Q6.4 -1.6 7.6 -2.2M2.8 -0.9Q3.6 -0.5 4.6 -0.9" },
-        { s: "#a4aac6", w: 0.4, uv: true, d: "M1.2 -0.6Q1.6 -1.2 2.4 -1.2M3.4 -2.3Q4 -2.6 4.8 -2.4M5.9 -3.9Q6.6 -4.3 7.6 -4.2M8.6 -5.3Q9.2 -5.5 10 -5.5L19 -5.7" },
-        coat({ f: "#cfc6ee", o: 0.9, d: "M0.4 6.4Q10 5.6 19.8 6.6V10.6H0.4Z" }),
-        { s: "#fff3b0", w: 0.45, uv: true, d: "M7.4 8.4L8.8 7.4L8.6 8.6L10.2 7.6" },
+        { f: cb, uv: true, d: "M2.2 0.8L2.2 -0.2" + bil.map(([a, b, h]) => `Q${a} ${-h} ${r1((a + b) / 2)} ${-h}Q${b} ${-h} ${b} -0.2`).join("") + "L19.8 0.8Z" },
+        { s: "#8a90b0", w: 0.45, uv: true, d: bil.map(([a, b, h]) => `M${r1(a + 0.5)} -0.5Q${r1(a + 0.5)} ${r1(0.3 - h)} ${r1((a + b) / 2)} ${r1(0.3 - h)}`).join("") },
+        { s: "#33364a", w: 0.35, uv: true, d: "M6.6 -0.2Q6.9 0.4 6.6 1M11.4 -0.2Q11.7 0.4 11.4 1M15.8 -0.2Q16.1 0.4 15.8 1" },
+        coat({ f: "#2c2f40", d: "M0.4 7.2L19.8 7.2V10.6H0.4Z" }),
+        { s: "#fff3b0", w: 0.45, uv: true, d: "M7.4 9.2L8.8 8.2L8.6 9.4L10.2 8.4" },
         { s: "#7fa6d8", w: 0.4, uv: true, low: true, d: "M3.4 11.2L2.9 14.2M6.2 11.6L5.7 14.8M9 11.2L8.5 14.4M11.8 11.6L11.3 14.8M14.6 11.2L14.1 14.2M17.2 11.4L16.8 13.8" },
-        { f: "#ffd23a", s: "#7a4a10", w: 0.3, uv: true, d: "M19.2 0.2L20.2 -3.2L19.1 -3.3L20.5 -7.6L18.4 -2.6L19.5 -2.5L18.6 0.2Z" }] });
-    // static: every hair stands straight out, the back and the belly bristling, a ruff round the face, a bottle-brush tail
-    const sf = "#8c88b8", tip = "#f2eeff"; // a charged violet grey, its hair tips catching the light
-    const backS = xs(0.8, 19.6, 17).map((x, i) => `M${x} 0.4L${r1(x + (x - 10) * 0.06)} ${i % 2 ? -1.9 : -2.5}`).join("");
-    const bellyS = xs(1.4, 19, 15).map((x, i) => `M${x} 9.6L${r1(x + (x - 10) * 0.05)} ${i % 2 ? 11.8 : 12.4}`).join("");
-    const headS = "M1.9 7.4L0.2 7.2M1.8 8.8L0.1 9.4M2.3 10.2L0.9 11.3M3.6 11.3L2.9 12.9M5.2 11.9L5 13.5M11.2 7L12.9 6.6M11.4 8.5L13.1 8.9M11 10L12.4 11.1M9.8 11.2L10.6 12.7M6.3 3.3L6.1 1.8M7.3 3.3L7.6 1.9";
-    Object.assign(byId["wx-storm-lightning"], { fur: sf, tail: { k: "cat", w: 4.4, c: sf }, fx: { spark: "bolt" }, body: [
-        { s: sf, w: 0.6, uv: true, d: backS }, { s: tip, w: 0.35, uv: true, d: backS.replace(/M([\d.]+) 0.4L/g, (m, x) => `M${x} -1.2L`) },
-        { s: sf, w: 0.6, uv: true, low: true, d: bellyS }, { s: tip, w: 0.35, uv: true, low: true, d: bellyS.replace(/M([\d.]+) 9.6L/g, (m, x) => `M${x} 11L`) }],
-        head: [{ s: sf, w: 0.6, d: headS }, { s: tip, w: 0.3, d: headS }] });
-    // frost: a crest of ice crystals grown along the spine, hoar on the back line
-    const shard = (x, h, lean) => `M${r1(x - 0.42)} 0.4L${r1(x + lean)} ${-h}L${r1(x + 0.42)} 0.4Z`;
+        { f: "#ffd23a", s: "#9a6a10", w: 0.3, uv: true, d: "M17.4 0.5L19 -3.2L17.9 -3.4L19.7 -8.2L19.4 -4.4L20.2 -4.2L18.9 0.5Z" }] });
+    // static: all its fur puffed out, the outline ragged all round (back, belly, cheeks, crown) in uneven tufts, a
+    // shade layer between them; dark hair lines so it holds on latte; a bottle-brush tail (a brush's locks)
+    const sf = "#8c88b8", sl = darker(sf, 0.42);
+    const tufts = (x0, x1, y, dir, ws, hs, js) => { // a ragged edge from x0 to x1 standing off y (dir -1 up, 1 down)
+        let x = x0, i = 0, d = `M${x0} ${y}`;
+        while (x < x1 - 0.4) {
+            const w = Math.min(ws[i % ws.length], x1 - x), m = x + w / 2;
+            d += `L${r1(m + (m - 10) * 0.07 + js[i % js.length])} ${r1(y + dir * hs[i % hs.length])}L${r1(x + w)} ${r1(y + dir * 0.2 * (i % 2))}`;
+            x += w; i++;
+        }
+        return [d + `L${x1} ${r1(y - dir)}L${x0} ${r1(y - dir)}Z`, d];
+    };
+    const W1 = [1.2, 0.9, 1.4, 1, 1.3, 0.8, 1.1, 1.5, 0.9], J = [-0.3, 0.2, 0, -0.2, 0.3, 0.1, -0.1];
+    const [bkF, bkL] = tufts(0.4, 20, 0.5, -1, W1, [1.5, 2.3, 1.7, 2.7, 1.9, 2.4, 1.3, 2.1, 2.9, 1.8, 2.4, 1.6], J);
+    const [bkS] = tufts(1, 19.6, 0.5, -1, W1.slice(3).concat(W1.slice(0, 3)), [2.4, 1.8, 2.8, 2, 2.6, 1.9, 2.5], J.slice(2).concat(J.slice(0, 2)));
+    const [blF, blL] = tufts(0.8, 19.6, 9.4, 1, W1.slice(2).concat(W1.slice(0, 2)), [1.2, 1.8, 1.4, 2, 1.1, 1.7, 1.5], J);
+    const cheek = "M2.3 6.2L0.3 6.6L1.6 7.5L-0.2 8.5L1.4 9L0.2 10.5L1.9 10.3L1.2 12L2.8 11.1L2.8 12.9L3.9 11.7L4.5 13.4L5.4 12";
+    const crown = "M5.5 3.7L5.3 2L6.1 3.1L6.5 1.4L7 3L7.8 2L7.6 3.6";
+    Object.assign(byId["wx-storm-lightning"], { fur: sf, tail: { k: "cat", w: 4.4, c: sf }, planOver: { tail: { fluff: 1 } }, fx: {}, body: [
+        { f: darker(sf, 0.18), uv: true, d: bkS }, { f: sf, uv: true, d: bkF }, { s: sl, w: 0.3, uv: true, d: bkL },
+        { f: sf, uv: true, low: true, d: blF }, { s: sl, w: 0.3, uv: true, low: true, d: blL }],
+        head: [{ f: sf, d: cheek + "Q2.6 11 2.3 6.2Z" + mx(cheek + "Q2.6 11 2.3 6.2Z") + crown + "Z" }, { s: sl, w: 0.3, d: cheek + mx(cheek) + crown }] });
+    // frost: a few big ice shards of different sizes grown from the shoulders and the back, each a clear crystal, its lit
+    // facet and its shaded one; icicles hanging under the belly and the chin; hoar on the back line
+    const ice = "#eef7ff", iceS = "#b4d0ec", iceL = "#4a6e98";
+    const shard = (x, h, b, lean) => [ // a crystal: its sides straight up two thirds, then to its point; the facet line down its middle
+        `M${r1(x - b)} 0.6L${r1(x - b + lean * 0.66)} ${r1(-h * 0.66)}L${r1(x + lean)} ${-h}L${r1(x + b + lean * 0.66)} ${r1(-h * 0.66)}L${r1(x + b)} 0.6Z`,
+        `M${x} 0.6L${r1(x + lean * 0.66)} ${r1(-h * 0.66)}L${r1(x + lean)} ${-h}L${r1(x + b + lean * 0.66)} ${r1(-h * 0.66)}L${r1(x + b)} 0.6Z`,
+        `M${x} 0.6L${r1(x + lean * 0.66)} ${r1(-h * 0.66)}L${r1(x + lean)} ${-h}`];
+    const sh = [[3.4, 3.6, 0.8, -1], [5.6, 2.2, 0.6, -0.4], [10.6, 4.4, 0.95, 0.3], [13.2, 2.6, 0.65, 0.7], [16.6, 1.7, 0.5, 0.6]].map(a => shard(...a));
+    const icicle = (x, y, l) => `M${r1(x - 0.35)} ${y}L${r1(x + 0.05)} ${r1(y + l)}L${r1(x + 0.35)} ${y}Z`;
+    const bellyI = [[3.6, 1.4], [5, 2.2], [8.4, 1.2], [11.4, 1.9], [12.6, 1.1], [15.8, 1.6]].map(([x, l]) => icicle(x, 9.6, l)).join("");
+    const chinI = [[4.4, 1.1], [5.6, 1.8], [6.8, 1.3], [8, 0.9]].map(([x, l]) => icicle(x, 11.7, l)).join("");
     Object.assign(byId["wx-snow-frostbite"], { body: [
         { s: "#ffffff", w: 0.5, uv: true, d: "M0.6 0.5Q10 0.1 19.6 0.6" },
-        { f: "#e6f3ff", s: "#5a7ea8", w: 0.3, uv: true, d: xs(1.4, 18.6, 10).map((x, i) => shard(x, [1.6, 2.6, 2, 2.8, 1.8][i % 5], (x - 10) * 0.04)).join("") },
-        { s: "#5a7ea8", w: 0.3, uv: true, d: xs(1.4, 18.6, 10).map((x, i) => `M${x} 0.2L${r1(x + (x - 10) * 0.02)} ${r1(-[1.6, 2.6, 2, 2.8, 1.8][i % 5] * 0.6)}`).join("") }],
-        head: [{ f: "#e6f3ff", s: "#5a7ea8", w: 0.3, d: "M5.9 3.6L6.3 1.9L6.7 3.5ZM6.8 3.5L7.4 1.6L7.8 3.4Z" }] });
-    // fog: whole at the head, the edges going and the cat thinning to nothing toward the tail (CafeCat fade)
-    Object.assign(byId["wx-fog-mist"], { fx: { fade: true } });
+        { f: ice, s: iceL, w: 0.3, uv: true, d: sh.map(s => s[0]).join("") }, { f: iceS, uv: true, d: sh.map(s => s[1]).join("") }, { s: iceL, w: 0.3, uv: true, d: sh.map(s => s[2]).join("") },
+        { f: ice, s: iceL, w: 0.3, uv: true, low: true, d: bellyI }],
+        head: [{ f: ice, s: iceL, w: 0.3, d: chinI }] });
+    // fog: whole at the head, the edges going and the cat thinning to nothing toward the tail (CafeCat fade); on latte
+    // a darker edge (rimLight) so its face does not melt into the ground
+    Object.assign(byId["wx-fog-mist"], { fx: { fade: true }, rimLight: "#7a7a72" });
     // a puddle: it stands in rainwater, its reflection upside down in it (CafeCat puddle)
     Object.assign(byId["wx-drizzle-damp"], { fx: { puddle: true } });
     // a clear night: a night-blue coat with the Plough on its flank and Cassiopeia over the rump, the stars joined by fine lines
@@ -1923,6 +1952,7 @@ function look(id, shiny) {
         sock: s.sock ?? "transparent",
         legs: s.legs ?? [shade, fur],
         rim: s.rim ?? "", // a light edge round the dark parts (CafeCat edge), so a dark coat, ear or leg holds on a dark ground
+        rimLight: s.rimLight ?? "", // a darker edge round a pale-ish coat on a light ground only (CafeCat edge): a fog's face on latte
         sleeves: s.sleeves ?? false, // the legs' colour runs up over the shoulder and thigh (a panda's), not only below the knee
         ear: { L: e.L, Li: e.Li, R: e.R ?? mx(e.L), Ri: e.Ri ?? mx(e.Li), x: e.x ?? "M0 0", c: s.earC ?? fur, inC: s.earIn ?? inner },
         tail: Object.assign({ k: t.k ?? "cat", w: t.w ?? 2.6, c: t.c ?? (t.n > 1 || dk ? fur : white && !s.shade ? mix(fur, shade, 0.45) : shade), tip: t.tip ?? "", ring: t.ring ?? "", top: t.top ?? "", edge: t.edge ?? "", n: t.n ?? 1 }, t.fade ? { fade: 1 } : {}), // a fan of tails is the coat's own colour
@@ -1955,7 +1985,7 @@ function look(id, shiny) {
     const turn = 140 + hash(s.id) % 80, k = c => shine(c, turn);
     const marks = m => m.map(o => Object.assign({}, o, o.f ? { f: k(o.f) } : {}, o.s ? { s: k(o.s) } : {}));
     return Object.assign(lk, {
-        shiny: true, rim: lk.rim && k(lk.rim), rimDark: lk.rimDark && k(lk.rimDark), fur: k(fur), shade: k(shade), inner: k(inner), paw: k(lk.paw), sock: k(lk.sock), legs: lk.legs.map(k),
+        shiny: true, rim: lk.rim && k(lk.rim), rimLight: lk.rimLight && k(lk.rimLight), rimDark: lk.rimDark && k(lk.rimDark), fur: k(fur), shade: k(shade), inner: k(inner), paw: k(lk.paw), sock: k(lk.sock), legs: lk.legs.map(k),
         ear: Object.assign(lk.ear, { c: k(lk.ear.c), inC: k(lk.ear.inC) }),
         tail: Object.assign(lk.tail, { c: k(lk.tail.c), tip: k(lk.tail.tip), ring: k(lk.tail.ring), top: k(lk.tail.top), edge: k(lk.tail.edge) }),
         marks: { back: marks(lk.marks.back), body: marks(lk.marks.body), leg: marks(lk.marks.leg), behind: marks(lk.marks.behind), head: marks(lk.marks.head), top: marks(lk.marks.top) },
@@ -2631,6 +2661,7 @@ accessories.forEach(x => accById[x.id] = x);
 const slots = [{ id: "head", name: "Head" }, { id: "face", name: "Face" }, { id: "neck", name: "Neck" }, { id: "back", name: "Back" }, { id: "paw", name: "Paw" }];
 // the paw things held up in front of the chest (drawn standing up from the grip); lying, CafeCat lays them along the floor
 const RAISED = { lasersword: 1.3, mic: 1.3, wand: 1.3, sonic: 1.3, staff: 1 }; // and drawn this much bigger
+const LAID = { staff: 7, lasersword: 4 }; // lying, slid back this far along itself through the paw, so a long one does not reach far out ahead
 // a look with its accessories on ({ head: { id, c }, ... }), and the moves they teach; neck first so a hat
 // sits over the glasses, and the paw's last so what it holds is in front
 function dress(lk, wearing) {
@@ -2643,7 +2674,7 @@ function dress(lk, wearing) {
     const g = on.map(w => {
         const p = gear[w.id](w.c || gearColours[0]);
         if (accById[w.id].slot === "paw") // drawn round the grip (4.4, 12.6) and held at the front paw (CafeCat), not on the head;
-            p.top = p.top.map(m => Object.assign({ paw: true }, RAISED[w.id] ? { lift: RAISED[w.id] } : {}, m)); // lift: held up (its size), laid down lying
+            p.top = p.top.map(m => Object.assign({ paw: true }, RAISED[w.id] ? { lift: RAISED[w.id] } : {}, LAID[w.id] ? { laid: LAID[w.id] } : {}, m)); // lift: held up (its size), laid down lying
 
         return merge(p, { moves: accById[w.id].move ? [accById[w.id].move] : [] });
     }).reduce(merge, {});

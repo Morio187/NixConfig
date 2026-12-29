@@ -1005,6 +1005,12 @@ const sitT = [[8.6, 8.9], [12.2, 7.7], [15.7, 8.4], [18.9, 10.1], [21.8, 12.4], 
 const mixP = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 const unit = x => Math.max(0, Math.min(1, x));
 const n2 = x => Math.round(x * 100) / 100;
+// a puddle (a puddle skin's, CafeCat): an uneven edge round (cx, cy), radii rx ry, smooth through the midpoints
+const PUDDLE = [[1, 0.1], [0.82, 0.7], [0.4, 0.95], [-0.05, 0.8], [-0.5, 1.05], [-0.92, 0.55], [-1.05, -0.05], [-0.72, -0.72], [-0.2, -0.9], [0.18, -1.1], [0.66, -0.8]];
+function puddleD(cx, cy, rx, ry) {
+    const p = PUDDLE.map(([x, y]) => [cx + x * rx, cy + y * ry]), m = (a, b) => `${n2((a[0] + b[0]) / 2)} ${n2((a[1] + b[1]) / 2)}`;
+    return `M${m(p[p.length - 1], p[0])}` + p.map((q, i) => `Q${n2(q[0])} ${n2(q[1])} ${m(q, p[(i + 1) % p.length])}`).join("") + "Z";
+}
 
 // ---- the body plan: what kind of animal the drawing is (Skins.js plans, a look's lk.plan). Every number here is the
 // house cat as drawn above, so a look without a plan draws exactly as it always has. CatGeometry.kt's Plan mirrors it.

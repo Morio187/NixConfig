@@ -8,6 +8,7 @@ module.exports = bundle => {
     for (const [t, k] of [[0, 0], [0.4, 0], [1, 0.6], [0.8, 1]]) fx.tongue.push({ args: [t, k], out: Mx.tongueD(t, k) });
     for (const m of [0, 0.5, 0.9, 1]) fx.fangs.push({ args: [m], out: Mx.fangsD(m) });
     fx.ell.push({ args: [6.5, 7.3, 4.9, 4.5], out: Mx.ell(6.5, 7.3, 4.9, 4.5) });
+    fx.puddle = [[15, 15.1, 14.5, 2.4], [13.5, 14.6, 11.5, -12.5]].map(a => ({ args: a, out: Mx.puddleD(...a) }));
     // the body over a spread of poses (trunk's args: stand, sit, bow, arch, crouch, sx, sy, ring, side), its legs walking, trotting,
     // galloping, the raised paw, the scratch, the tails, the skins' marks laid on it, the face turned (yaw) and the ears
     const Sx = new Function(bundle + "; return S;")();

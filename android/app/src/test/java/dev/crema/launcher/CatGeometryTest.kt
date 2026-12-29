@@ -46,6 +46,10 @@ class CatGeometryTest {
         for (i in 0 until a.length()) { val o = a.getJSONObject(i); val g = args(o)
             same(o.getString("out"), CatGeometry.ell(g.getDouble(0), g.getDouble(1), g.getDouble(2), g.getDouble(3)), "ell") }
     }
+    @Test fun puddle() = fx.getJSONArray("puddle").let { a ->
+        for (i in 0 until a.length()) { val o = a.getJSONObject(i); val g = args(o)
+            same(o.getString("out"), CatGeometry.puddleD(g.getDouble(0), g.getDouble(1), g.getDouble(2), g.getDouble(3)), "puddle $g") }
+    }
     @Test fun tongue() = fx.getJSONArray("tongue").let { a ->
         for (i in 0 until a.length()) { val o = a.getJSONObject(i); val g = args(o)
             same(o.getString("out"), CatGeometry.tongueD(g.getDouble(0), g.getDouble(1)), "tongue $g") }

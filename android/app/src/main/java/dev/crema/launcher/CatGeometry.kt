@@ -34,6 +34,14 @@ object CatGeometry {
     fun ell(cx: Double, cy: Double, rx: Double, ry: Double): String =
         "M${n(cx - rx)} ${n(cy)}A${n(rx)} ${n(ry)} 0 1 0 ${n(cx + rx)} ${n(cy)}A${n(rx)} ${n(ry)} 0 1 0 ${n(cx - rx)} ${n(cy)}Z"
 
+    // a puddle (a puddle skin's, CatView): an uneven edge round (cx, cy), radii rx ry, smooth through the midpoints (CatMoves.js puddleD)
+    private val PUDDLE = arrayOf(pt(1.0, 0.1), pt(0.82, 0.7), pt(0.4, 0.95), pt(-0.05, 0.8), pt(-0.5, 1.05), pt(-0.92, 0.55), pt(-1.05, -0.05), pt(-0.72, -0.72), pt(-0.2, -0.9), pt(0.18, -1.1), pt(0.66, -0.8))
+    fun puddleD(cx: Double, cy: Double, rx: Double, ry: Double): String {
+        val p = PUDDLE.map { pt(cx + it[0] * rx, cy + it[1] * ry) }
+        fun m(a: DoubleArray, b: DoubleArray) = "${f((a[0] + b[0]) / 2)} ${f((a[1] + b[1]) / 2)}"
+        return "M${m(p.last(), p[0])}" + p.indices.joinToString("") { i -> "Q${f(p[i][0])} ${f(p[i][1])} ${m(p[i], p[(i + 1) % p.size])}" } + "Z"
+    }
+
     fun tongueD(t: Double, k: Double): String {
         val l = 0.5 + 1.7 * t
         val y = 10.4 + l

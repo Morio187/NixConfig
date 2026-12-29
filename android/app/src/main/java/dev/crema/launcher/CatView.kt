@@ -15,10 +15,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -501,7 +505,7 @@ private class CatFrame(val r: CatRig, val lk: JSONObject, val c: CatGeometry.Tru
     // light ground as on the dark (a house cat's only on latte, where a white cat would sink into the ground)
     // a look's rim: a light edge round its dark parts, so a dark coat holds on a dark ground
     val rim = color(rimOf(lk, dark)) // lighter on a dark ground if it has one there
-    val edge = if (rim != null && lightness(fur) < 0.3f) rim else if ((c.plan !== CatGeometry.Plan.CAT || !dark) && lightness(fur) > 0.78f) darker(shade, if (dark) 1.4f else 1.6f) else null
+    val edge = if (rim != null && lightness(fur) < 0.3f) rim else if ((c.plan !== CatGeometry.Plan.CAT || !dark) && lightness(fur) > 0.78f) darker(shade, if (dark) 1.4f else 1.6f) else if (!dark) color(lk.optString("rimLight")) else null // a fog's darker edge on latte (Skins rimLight)
     val belly = if (!dark && lightness(fur) > 0.78f) darker(shade, 1.12f) else shade // a pale coat's belly a step darker on latte
     val earC = color(lk.optJSONObject("ear")?.optString("c")) ?: fur
     val earEdge = if (rim != null && lightness(earC) < 0.3f) rim else edge?.takeIf { lightness(earC) > 0.78f } // a dark ear on a pale coat keeps its own edge
@@ -561,8 +565,18 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
              scale(plan.size.toFloat(), plan.size.toFloat(), pivot = Offset(16f, c.floor.toFloat())) {
                 // a skin's glow: a soft halo behind it
                 lk.optJSONObject("fx")?.optString("glow")?.let { g -> halo(g)?.let { drawCircle(it, 13f, Offset(15f, 10f), alpha = ga) } }
+                // a puddle skin (fx.puddle): it stands in rainwater, the shadow is the puddle (CafeCat puddle)
+                val puddle = lk.optJSONObject("fx")?.optBoolean("puddle") == true && !r.free
+                val fade = lk.optJSONObject("fx")?.optBoolean("fade") == true
+                val floor = c.floor.toFloat()
+                // an uneven edge, flat on the floor, pale with the sky so its reflection shows dark in it (CafeCat pud)
+                val pud = CatGeometry.puddleD(15 - 1.5 * sit, c.floor + 1.1, 14.5 - 3 * sit, 2.4)
+                if (puddle) {
+                    fill(pud, Color(0xff9fb4c4), ga)
+                    stroke(pud, Color(0xff6c869a), 0.3f, ga)
+                }
                 // a soft shadow under it, flat on the floor however it tilts, smaller and fainter the higher it jumps
-                if (!r.free) {
+                else if (!r.free) {
                     val k = max(0.4, 1 - lift / 18).toFloat()
                     val ss = if (CatGeometry.folds(plan)) 0.0 else sit // bedded down, as long as lying
                     val sx0 = 16 - 1.5 * ss
@@ -572,6 +586,8 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                         }
                     }
                 }
+                // the cat itself, tail to held item: drawn once, or twice on a puddle (its reflection first)
+                val figure: () -> Unit = {
                 val tail = lk.optJSONObject("tail") ?: JSONObject()
                 drawTails(fr, tail, phase, gait, idle)
                 // the far legs, in shade
@@ -634,15 +650,37 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                     // what it holds up (dress lift: its size) is held out ahead of the paw, low, clear of the chest and the face; the staff (lift 1) stands up beside the head, sitting leant back clear of the cheek; lying, either is laid on the floor ahead of the paws
                     val lift = held.lastOrNull { it.optDouble("lift", 0.0) != 0.0 }?.optDouble("lift", 0.0) ?: 0.0
                     val lie = if (lift != 0.0) (1 - max(stand, sit)).toFloat() else 0f
+                    val laid = (held.lastOrNull { it.optDouble("laid", 0.0) != 0.0 }?.optDouble("laid", 0.0) ?: 0.0).toFloat() // lying, slid back along itself (dress laid)
                     val k = (plan.headK * (if (lift != 0.0) lift else 1.0)).toFloat()
                     translate(p[0].toFloat(), p[1].toFloat()) { scale(k, k, pivot = Offset.Zero) { translate(0f, 0.4f * lie) { rotate(if (lift > 1.0) -68f - 32f * lie else -90f * lie + (if (lift != 0.0) 14f * sit.toFloat() else 0f), pivot = Offset.Zero) {
-                        translate(-4.4f, -12.6f) { for (m in held) mark(m, m.optString("d"), ga) } } } } }
+                        translate(0f, laid * lie) { translate(-4.4f, -12.6f) { for (m in held) mark(m, m.optString("d"), ga) } } } } } }
                 }
+                }
+                // a fog skin (fx.fade): whole at the head, thinning to nothing toward the tail; one layer so the parts fade as one
+                val drawn = if (!fade) figure else ({
+                    drawIntoCanvas { it.saveLayer(Rect(-12f, -14f, 42f, 18f), Paint()) }
+                    figure()
+                    drawRect(fadeMask, Offset(-12f, -14f), Size(54f, 32f), blendMode = BlendMode.DstIn)
+                    drawIntoCanvas { it.restore() }
+                })
+                if (puddle) {
+                    // its reflection upside down in the puddle, squashed, faint as a whole, kept inside the puddle's edge
+                    clipPath(path(pud)) {
+                        drawIntoCanvas { it.saveLayer(Rect(-12f, floor - 1f, 42f, floor + 4f), Paint().apply { alpha = 0.55f }) }
+                        scale(1f, -0.18f, pivot = Offset(0f, floor)) { drawn() }
+                        drawIntoCanvas { it.restore() }
+                    }
+                    stroke(CatGeometry.ell(7 - 1.5 * sit, c.floor + 2, 1.2, 0.32) + CatGeometry.ell(7 - 1.5 * sit, c.floor + 2, 2.5, 0.7), Color(0xffe4eef6), 0.25f, ga) // a drop's two rings
+                }
+                drawn()
              }
             }
         }
     }
 }
+
+// CafeCat fadeMask over the layer box (-12 .. 42): alpha 1 to 43 %, 0.5 at 62 %, 0x10 at 83 %
+private val fadeMask = Brush.horizontalGradient(0.43f to Color.White, 0.62f to Color.White.copy(alpha = 0.5f), 0.83f to Color.White.copy(alpha = 0x10 / 255f), startX = -12f, endX = 42f)
 
 // a skin's glow (fx.glow, "#rrggbb"): its colour at 0x90, 0x40 halfway out, gone at the rim; one brush per colour
 private val halos = HashMap<String, Brush?>()

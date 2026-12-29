@@ -34,6 +34,8 @@ Item {
     property bool stay: false // stops where a move ends instead of walking home (the cat's place moves its home there)
     property var acc: skinId === Wardrobe.equipped ? Wardrobe.wearing : ({}) // accessories, over the skin
     property real px: 8 // texture pixels per unit for what is drawn through a layer (a puddle's reflection, a fog's fade): sharp up to 8x
+    readonly property var pud: [15 - 1.5 * sit, trunk.floor + 1.1, 14.5 - 3 * sit, 2.4] // a puddle skin's puddle: centre, radii (M.puddleD)
+    readonly property real refl: 0.18 // how squashed its reflection lies in it
     readonly property var lk: silhouette ? S.shadow(S.look(skinId), silhouette) : S.dress(S.look(skinId, shiny), acc)
     // a still picture holds its look's own still pose (Skins.js still: a lucky cat sits beckoning) where a live cat rests
     property bool still: !alive
@@ -64,7 +66,7 @@ Item {
     // a look's rim (Skins.js): a light edge round its dark parts, so a dark coat holds on a dark ground
     readonly property var hem: plan.body.hem ? M.hemD(trunk, plan.body.hem) : ({ d: "M0 0", edge: "M0 0" })
     readonly property var rimC: Theme.dark && lk.rimDark ? lk.rimDark : lk.rim // a look's rim, lighter on a dark ground if it has one there
-    readonly property color edge: !silhouette && rimC && fur.hslLightness < 0.3 ? rimC : !silhouette && (plan !== M.CAT || !Theme.dark) && fur.hslLightness > 0.78 ? Qt.darker(shade, Theme.dark ? 1.4 : 1.6) : "transparent"
+    readonly property color edge: !silhouette && rimC && fur.hslLightness < 0.3 ? rimC : !silhouette && (plan !== M.CAT || !Theme.dark) && fur.hslLightness > 0.78 ? Qt.darker(shade, Theme.dark ? 1.4 : 1.6) : !silhouette && !Theme.dark && lk.rimLight ? lk.rimLight : "transparent"
     readonly property color earEdge: !silhouette && rimC && tint(lk.ear.c).hslLightness < 0.3 ? rimC : edge.a > 0 && tint(lk.ear.c).hslLightness > 0.78 ? edge : "transparent" // a dark ear on a pale coat keeps its own edge
     // the skin's own colours, with its fur and shade following the rainbow's
     function tint(c: string): color {
@@ -946,30 +948,56 @@ Item {
                 }
             }
 
-            // a puddle skin (fx.puddle): it stands in rainwater, the shadow is the puddle, and its reflection lies upside
-            // down in it, squashed flat and faint
+            // a puddle skin (fx.puddle): it stands in rainwater, the shadow is the puddle (an uneven edge, flat on the floor,
+            // pale with the sky so its reflection shows dark in it), the reflection upside down and squashed, kept inside the
+            // puddle's edge (puddleMask); a drop's two rings
             Shape {
                 anchors.fill: parent
                 visible: root.lk.fx.puddle && !root.free
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
-                    fillColor: "#7f98ac"
-                    strokeColor: "#c4d6e4"
+                    fillColor: "#9fb4c4"
+                    strokeColor: "#6c869a"
                     strokeWidth: 0.3
-                    PathSvg { path: M.ell(15 - 1.5 * root.sit, root.trunk.floor + 0.9, 14 - 3 * root.sit, 1.7) }
+                    PathSvg { path: M.puddleD(...root.pud) }
                 }
             }
-            ShaderEffectSource {
+            ShaderEffectSource { // the figure as it stands, for its reflection
+                id: reflection
+                visible: false
+                sourceItem: root.lk.fx.puddle && !root.free ? figureBox : null
+                width: 54
+                height: 32
+                textureSize: Qt.size(54 * root.px, 32 * root.px)
+            }
+            MultiEffect { // upside down and squashed about the floor, faint, kept inside the puddle's edge
                 visible: root.lk.fx.puddle && !root.free
-                sourceItem: visible ? figure : null
+                source: reflection
                 x: -12
                 y: -14
                 width: 54
                 height: 32
-                sourceRect: Qt.rect(-12, -14, 54, 32)
-                textureSize: Qt.size(54 * root.px, 32 * root.px)
-                opacity: 0.38
-                transform: Scale { origin.y: root.trunk.floor + 14; yScale: -0.24 }
+                opacity: 0.55
+                maskEnabled: true
+                maskSource: puddleMask
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1
+                transform: Scale { origin.y: root.trunk.floor + 14; yScale: -root.refl }
+            }
+            Shape { // the puddle as the reflection sees it before it is flipped and squashed (its box -12 .. 42, -14 .. 18), unseen
+                id: puddleMask
+                visible: root.lk.fx.puddle && !root.free
+                opacity: 0 // not visible: false, which leaves a Shape unbuilt and the mask empty
+                width: 54
+                height: 32
+                layer.enabled: visible
+                layer.textureSize: Qt.size(54 * root.px, 32 * root.px)
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    fillColor: "white"
+                    strokeWidth: -1
+                    PathSvg { path: M.puddleD(root.pud[0] + 12, root.trunk.floor + 14 - (root.pud[1] - root.trunk.floor) / root.refl, root.pud[2] - 0.15, (0.15 - root.pud[3]) / root.refl) }
+                }
             }
             Shape {
                 anchors.fill: parent
@@ -977,25 +1005,33 @@ Item {
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
                     fillColor: "transparent"
-                    strokeColor: "#d8e6f0"
+                    strokeColor: "#e4eef6"
                     strokeWidth: 0.25
-                    PathSvg { path: M.ell(8 - 1.5 * root.sit, root.trunk.floor + 1.2, 2.6, 0.55) } // one ripple ring where a drop fell
+                    PathSvg { path: M.ell(7 - 1.5 * root.sit, root.trunk.floor + 2, 1.2, 0.32) + M.ell(7 - 1.5 * root.sit, root.trunk.floor + 2, 2.5, 0.7) }
                 }
             }
 
             // the cat itself; a fog skin (fx.fade) is whole at the head and thins to nothing toward the tail
-            Item {
-                id: figure
-                anchors.fill: parent
+            Item { // the layer's box (-12 .. 42, -14 .. 18): a layer sized to its own item, no sourceRect, which the effect stretched to nothing
+                id: figureBox
+                x: -12
+                y: -14
+                width: 54
+                height: 32
                 layer.enabled: root.lk.fx.fade
-                layer.sourceRect: Qt.rect(-12, -14, 54, 32)
                 layer.textureSize: Qt.size(54 * root.px, 32 * root.px)
                 layer.effect: MultiEffect {
                     maskEnabled: true
                     maskSource: fadeMask
-                    maskThresholdMin: 0
+                    maskThresholdMin: 0.5 // with spread 1 the mask alpha maps 0..1 straight to 0..1 (at 0 every alpha passed)
                     maskSpreadAtMin: 1
                 }
+            Item {
+                id: figure
+                x: 12
+                y: 14
+                width: 30
+                height: 16
 
                 // the tail: round the front, hanging or up. A bobtail is short, a curly tail curls over the back, a stub is
                 // a pompom, a fan is nine tails up at once.
@@ -1245,12 +1281,14 @@ Item {
                     // what it holds up (dress lift: its size) is held out ahead of the paw, low, clear of the chest and the face; the staff (lift 1) stands up beside the head, sitting leant back clear of the cheek; lying, either is laid on the floor ahead of the paws
                     readonly property real lift: marks.reduce((a, m) => m.lift || a, 0) // its size (dress lift)
                     readonly property real lie: lift ? 1 - Math.max(root.stand, root.sit) : 0
-                    transform: [Translate { x: -4.4; y: -12.6 }, Rotation { angle: held.lift > 1 ? -68 - 32 * held.lie : -90 * held.lie + (held.lift ? 14 * root.sit : 0) }, Translate { y: 0.4 * held.lie }, Scale { xScale: root.plan.head.k * (held.lift || 1); yScale: root.plan.head.k * (held.lift || 1) }, Translate { x: held.at[0]; y: held.at[1] }]
+                    readonly property real laid: marks.reduce((a, m) => m.laid || a, 0) // lying, slid back along itself (dress laid)
+                    transform: [Translate { x: -4.4; y: -12.6 }, Translate { y: held.laid * held.lie }, Rotation { angle: held.lift > 1 ? -68 - 32 * held.lie : -90 * held.lie + (held.lift ? 14 * root.sit : 0) }, Translate { y: 0.4 * held.lie }, Scale { xScale: root.plan.head.k * (held.lift || 1); yScale: root.plan.head.k * (held.lift || 1) }, Translate { x: held.at[0]; y: held.at[1] }]
                     Repeater {
                         model: held.marks
                         CatMark {}
                     }
                 }
+            }
             }
             Rectangle { // the fade's mask over the figure's layer (-12 .. 42): whole to x 11, a trace left by x 33
                 id: fadeMask

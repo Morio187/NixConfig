@@ -6,6 +6,7 @@
 // A tin comes in three parts on one 120 × 140 board, so the lid can come off: back (the open mouth), body, lid.
 
 const W = 120, H = 140;
+const GOLD = "#d9a441", CREAM = "#f6ead2";
 
 function rgb(h) {
     return [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
@@ -136,7 +137,6 @@ function bow(c) { // a tied satin bow, its knot at 0,0
 }
 
 // ---- the ten ----
-const GOLD = "#d9a441", CREAM = "#f6ead2";
 const tins = {
     // the café's own: a copper canister with a round belly, an oval cream label with a bean between two leaves, a gold foot, a turned wooden knob
     main: {
@@ -366,13 +366,13 @@ function flake(r, c, ink) { // six arms, each with a pair of side twigs
 const WXTIN = {
     clear: ["#d9a032", sun(7, 8), sun(5, 5.500)],
     partly: ["#6f9cc4", G("translate(6 -5)", sun(6, 6)) + G("translate(-3 4)", cloud("#ffffff", 1)), G("translate(4 -3)", sun(4, 4)) + G("translate(-2 2)", cloud("#ffffff", 0.62))],
-    cloudy: ["#7f8790", G("translate(6 -6)", cloud("#c8ced6", 0.8)) + G("translate(-3 3)", cloud("#f2f4f6", 1.05)), cloud("#e4e8ec", 0.78)],
-    fog: ["#a7a79e", G("translate(0 -6)", cloud("#e4e4de", 0.9)) + P("M-17 4Q-12 1.500 -7 4T3 4T13 4M-14 10Q-9 7.500 -4 10T6 10T16 10", null, "#6a6a62", 3.6) + P("M-17 4Q-12 1.500 -7 4T3 4T13 4M-14 10Q-9 7.500 -4 10T6 10T16 10", null, "#f4f4ee", 1.8),
+    cloudy: ["#5f6874", G("translate(6 -6)", cloud("#c8ced6", 0.8)) + G("translate(-3 3)", cloud("#f2f4f6", 1.05)), cloud("#e4e8ec", 0.78)],
+    fog: ["#b9b5a6", G("translate(0 -6)", cloud("#e4e4de", 0.9)) + P("M-17 4Q-12 1.500 -7 4T3 4T13 4M-14 10Q-9 7.500 -4 10T6 10T16 10", null, "#6a6a62", 3.6) + P("M-17 4Q-12 1.500 -7 4T3 4T13 4M-14 10Q-9 7.500 -4 10T6 10T16 10", null, "#f4f4ee", 1.8),
         P("M-11 -2Q-7 -4.500 -3 -2T5 -2T11 -2M-11 3Q-7 0.500 -3 3T5 3T11 3", null, "#4a4a44", 3.6) + P("M-11 -2Q-7 -4.500 -3 -2T5 -2T11 -2M-11 3Q-7 0.500 -3 3T5 3T11 3", null, "#eeeee6", 1.8)],
     drizzle: ["#5f93a8", G("translate(0 -5)", cloud("#e4ecf0", 0.95)) + P("M-7 7L-8.500 11M0 8L-1.500 12M7 7L5.500 11", null, "#2a5a70", 2.6),
         [-5, 0, 5].map((x, i) => G(`translate(${x} ${i === 1 ? -2 : 1}) scale(0.5)`, raindrop("#8fc8e0"))).join("")],
     rain: ["#3a6694", G("translate(0 -7)", cloud("#d8e2ee", 1)) + [-8, 0, 8].map((x, i) => G(`translate(${x} ${i % 2 ? 9 : 7}) scale(0.62)`, raindrop("#4f9ad8"))).join(""), G("scale(1.05)", raindrop("#5fa8e6"))],
-    snow: ["#d4dde8", flake(14, "#ffffff", "#5a7290"), flake(8.500, "#ffffff", "#4a6280")],
+    snow: ["#eef2f8", flake(14, "#ffffff", "#5a7290"), flake(8.500, "#ffffff", "#4a6280")],
     storm: ["#3b3658", G("translate(0 -6)", cloud("#5a5672", 1.05)) + G("translate(1 8) scale(0.7)", P(BOLT, "#ffd23a", "#7a4a10", 1.8)), G("scale(0.82)", P(BOLT, "#ffd23a", "#7a4a10", 1.8))]
 };
 for (const k in WXTIN) {
