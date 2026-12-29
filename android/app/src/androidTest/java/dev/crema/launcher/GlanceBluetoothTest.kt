@@ -25,8 +25,11 @@ class GlanceBluetoothTest {
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
     private val ui = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
     private fun clear() = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).edit().remove("glance-bluetooth").commit()
-    @Before fun start() { clear() }
-    @After fun stop() { clear() }
+    // a refusal is remembered (twice refused, Android stops asking): forget it, so the system's dialog comes every run;
+    // clearing the flags takes nothing back, so the app is not killed
+    private fun forget() = ui.executeShellCommand("pm clear-permission-flags ${ctx.packageName} ${android.Manifest.permission.BLUETOOTH_CONNECT} user-set user-fixed")
+    @Before fun start() { clear(); forget() }
+    @After fun stop() { clear(); forget() }
     private fun count(tag: String) = rule.onAllNodes(hasTestTag(tag), true).fetchSemanticsNodes().size
 
     @Test fun refusedItShowsNoLevelAndSaysSo() {
