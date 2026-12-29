@@ -427,7 +427,8 @@ class InteractionTest {
             node("settings").performScrollToNode(hasTestTag("uninstall-go"))
             rule.onNode(hasTestTag("uninstall-go") and hasText("Uninstall 1")).assertExists()
             // gone from home: the folder's other app stands alone in its place, a gap on the app page
-            rule.waitUntil(8000) { prefs.getString("pins", "") == kc }
+            // pins, pages and dock are written one after another: wait for the last of them, not the first
+            rule.waitUntil(8000) { prefs.getString("pins", "") == kc && !prefs.getString("dock", "")!!.contains(ka) && !prefs.getString("pages", "")!!.contains(ka) }
             assertFalse("dock", prefs.getString("dock", "")!!.contains(ka))
             assertFalse("pages", prefs.getString("pages", "")!!.contains(ka))
             d.pressBack(); d.pressBack()

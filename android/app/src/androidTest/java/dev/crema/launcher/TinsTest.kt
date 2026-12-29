@@ -681,7 +681,9 @@ class TinsTest {
         node("theme-go-earlgrey").assertIsNotEnabled() // 1,100 beans, 1,000 there
         node("theme-go-matcha").performClick(); tick(500); assertEquals("asked first", 1000L, sum("beans"))
         node("theme-go-matcha").performClick(); rule.waitUntil(8000) { sum("beans") == 200L }
-        rule.waitUntil(8000) { ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("look", null) == "matcha" }
+        // the look, the bought list and the laptop's copy are written in turn: wait for all three, not the first
+        rule.waitUntil(8000) { ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("look", null) == "matcha" && themes() == "[\"matcha\"]" &&
+            runCatching { JSONObject(doc.readText()).getJSONObject("fields").getJSONObject("prefs.json:cafeTheme").getString("v") == "matcha" }.getOrDefault(false) }
         assertEquals("[\"matcha\"]", themes())
         assertEquals("worn on the laptop too", "matcha", JSONObject(doc.readText()).getJSONObject("fields").getJSONObject("prefs.json:cafeTheme").getString("v"))
         org.junit.Assert.assertTrue("open in the picker now", !Looks.locked(Sync.looks(ctx), "matcha"))

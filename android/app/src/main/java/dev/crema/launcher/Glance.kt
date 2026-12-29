@@ -319,6 +319,9 @@ fun Glance(look: Look, p: Palette, radius: Dp) {
     // never asked yet: any tap asks first
     val first = missing.isNotEmpty() && !prefs.getBoolean("glanceAsked", false)
     val askOr = { go: () -> Unit -> if (first) ask.launch(missing.toTypedArray()) else go() }
+    // a body face whose letters reach past its own line box (Linden Hill's tall ascenders and old-style figures) gets the room
+    // they need, so the lines never touch; a face that stays inside its box keeps its spacing
+    @Suppress("DEPRECATION") val glanceLine = androidx.compose.material3.LocalTextStyle.current.copy(platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = true))
     Column(
         Modifier.padding(top = 24.dp).background(p.glass, RoundedCornerShape(radius)).lookInk(look, p, RoundedCornerShape(radius))
             .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius))
@@ -326,25 +329,25 @@ fun Glance(look: Look, p: Palette, radius: Dp) {
             .padding(horizontal = 18.dp, vertical = 10.dp),
     ) {
         Text(SimpleDateFormat("HH:mm", Locale.getDefault()).format(now), color = p.ink, fontFamily = look.world.display, fontSize = 64.sp.base, letterSpacing = look.world.track.sp.base, modifier = Modifier.tap("glance-clock") { askOr { openClock(ctx) } })
-        Text(caps(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(now)), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-date") {
+        Text(caps(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(now)), color = p.inkSoft, style = glanceLine, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-date") {
             askOr { ctx.open(Intent(Intent.ACTION_VIEW, ContentUris.withAppendedId(CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build(), System.currentTimeMillis()))) } })
-        sky?.takeIf { skyOn }?.let { w -> Text(caps(listOfNotNull(w.line, soon(w.rainAt, w.sun, now.time / 1000)).joinToString(" · ")), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-weather") { askOr { openWeather(ctx) } }) }
-        warn?.takeIf { warnOn }?.let { Text(caps(it), color = p.accent, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 2, modifier = Modifier.tap("glance-warning") { openWeather(ctx) }) }
-        air?.takeIf { airOn }?.let { Text(caps(it), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-air") { openWeather(ctx) }) }
-        alarm?.takeIf { alarmOn }?.let { a -> Text(caps("${say("Alarm", "Wecker")} ${hhmm(a.triggerTime)}"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-alarm") {
+        sky?.takeIf { skyOn }?.let { w -> Text(caps(listOfNotNull(w.line, soon(w.rainAt, w.sun, now.time / 1000)).joinToString(" · ")), color = p.inkSoft, style = glanceLine, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-weather") { askOr { openWeather(ctx) } }) }
+        warn?.takeIf { warnOn }?.let { Text(caps(it), color = p.accent, style = glanceLine, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 2, modifier = Modifier.tap("glance-warning") { openWeather(ctx) }) }
+        air?.takeIf { airOn }?.let { Text(caps(it), color = p.inkSoft, style = glanceLine, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-air") { openWeather(ctx) }) }
+        alarm?.takeIf { alarmOn }?.let { a -> Text(caps("${say("Alarm", "Wecker")} ${hhmm(a.triggerTime)}"), color = p.inkSoft, style = glanceLine, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-alarm") {
             // the clock app's own page for it; the sender has to allow the start since Android 14
             runCatching { a.showIntent?.send(ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle()) } }) }
-        charge?.takeIf { chargeOn }?.let { Text(caps(it), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-charge") { ctx.open(Intent(Intent.ACTION_POWER_USAGE_SUMMARY)) }) }
-        Dots.timer.value?.takeIf { GlanceLines.on(ctx, "timer") }?.let { Text(caps("${say("Timer until", "Timer bis")} ${hhmm(it)}"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-timer") { openClock(ctx) }) }
-        torch()?.takeIf { GlanceLines.on(ctx, "torch") }?.let { id -> Text(caps(say("Flashlight on · tap to turn off", "Taschenlampe an · zum Ausschalten tippen")), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-torch") {
+        charge?.takeIf { chargeOn }?.let { Text(caps(it), color = p.inkSoft, style = glanceLine, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-charge") { ctx.open(Intent(Intent.ACTION_POWER_USAGE_SUMMARY)) }) }
+        Dots.timer.value?.takeIf { GlanceLines.on(ctx, "timer") }?.let { Text(caps("${say("Timer until", "Timer bis")} ${hhmm(it)}"), color = p.inkSoft, style = glanceLine, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-timer") { openClock(ctx) }) }
+        torch()?.takeIf { GlanceLines.on(ctx, "torch") }?.let { id -> Text(caps(say("Flashlight on · tap to turn off", "Taschenlampe an · zum Ausschalten tippen")), color = p.inkSoft, style = glanceLine, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-torch") {
             runCatching { ctx.getSystemService(CameraManager::class.java).setTorchMode(id, false) } }) } // refused while a camera app holds it
-        Dots.playing.value?.takeIf { GlanceLines.on(ctx, "playing") }?.let { m -> Text(caps(m.line), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.tap("glance-playing") {
+        Dots.playing.value?.takeIf { GlanceLines.on(ctx, "playing") }?.let { m -> Text(caps(m.line), color = p.inkSoft, style = glanceLine, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.tap("glance-playing") {
             ctx.packageManager.getLaunchIntentForPackage(m.pkg)?.let { ctx.open(it) } }.then(steam(p.inkSoft))) }
-        birthday?.takeIf { birthdayOn }?.let { (text, open) -> Text(text, color = p.accent, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.tap("glance-birthday") { ctx.open(open) }) }
-        event?.takeIf { eventOn }?.let { (text, open) -> Text(text, color = p.accent, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 1, modifier = Modifier.tap("glance-event") { ctx.open(open) }) }
+        birthday?.takeIf { birthdayOn }?.let { (text, open) -> Text(text, color = p.accent, style = glanceLine, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.tap("glance-birthday") { ctx.open(open) }) }
+        event?.takeIf { eventOn }?.let { (text, open) -> Text(text, color = p.accent, style = glanceLine, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 1, modifier = Modifier.tap("glance-event") { ctx.open(open) }) }
         // the hint until access was asked for once or the glance already shows weather or an event; a tap still asks
         if (first && (sky == null || !skyOn) && (event == null || !eventOn))
-            Text(if (!eventOn) say("Tap for weather here", "Tippen für das Wetter hier") else if (!skyOn) say("Tap for your next event", "Tippen für deinen nächsten Termin") else look.world.word("glanceAsk", say("Tap for weather here and your next event", "Tippen für das Wetter hier und deinen nächsten Termin")), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+            Text(if (!eventOn) say("Tap for weather here", "Tippen für das Wetter hier") else if (!skyOn) say("Tap for your next event", "Tippen für deinen nächsten Termin") else look.world.word("glanceAsk", say("Tap for weather here and your next event", "Tippen für das Wetter hier und deinen nächsten Termin")), color = p.inkFaint, style = glanceLine, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
     }
 }
 
