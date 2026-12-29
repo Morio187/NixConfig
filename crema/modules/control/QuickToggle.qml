@@ -112,6 +112,8 @@ Tap {
             Txt {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 0 // its own width never feeds back into the column it is sized from
+                Layout.preferredHeight: Math.ceil(natural.height) // nor its height: the size follows the width, and a new line height mid-layout made the row arrange itself again
+                verticalAlignment: Text.AlignVCenter
                 id: titleText
                 text: root.title
                 // never under the state beside it (small) while it fits there; below that only when it truly doesn't, to the floor in house x-height (Theme.size.k)
@@ -140,9 +142,11 @@ Tap {
             color: root.fg
             font.pixelSize: Theme.size.small
         }
-        // a shaped look's switch: the state as a shape too, not only the tile's fill (SwitchMark.qml)
+        // a shaped look's switch: the state as a shape too, not only the tile's fill (SwitchMark.qml). In the compact tiles
+        // only, in place of the state's word; the tall ones keep the word, and "Bluetooth" its width
         SwitchMark {
             id: mark
+            visible: root.compact && kind !== ""
             Layout.preferredWidth: implicitWidth
             Layout.preferredHeight: implicitHeight
             on: root.on
