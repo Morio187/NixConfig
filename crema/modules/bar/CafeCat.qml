@@ -1173,7 +1173,7 @@ Item {
                 }
                 Repeater {
                     model: root.lk.marks.top.filter(m => !m.paw)
-                    CatMark { yaw: root.yaw; pouch: root.plan.head.pouch; eyes: root.plan.head }
+                    CatMark { yaw: root.yaw; pouch: root.plan.head.pouch; eyes: root.plan.head; worn: Theme.dark }
                 }
             }
 

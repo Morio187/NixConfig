@@ -16,6 +16,7 @@ Shape {
     property real pouch: 0 // and worn round full cheek pouches (M.pouchD, the plan's head.pouch): what is worn under the jaw sits under them
     property var eyes: null // and glasses on a plan's eyes where it sets them (M.eyesOn, the plan's head)
     property bool edge: false // only a thin warm edge round it (CafeCat: under what is worn, a dark hat's on a dark ground)
+    property bool worn: false // worn on a dark ground: a dark fill (M.edgedWorn) lifted a little toward the warm edge, so it reads as a solid thing, not a wire outline
     readonly property string d: limb ? M.legMarkD(limb.cat.trunk, limb.i, limb.j, modelData.d, !!modelData.up, !!modelData.uv) : trunk ? M.markD(modelData.d, trunk, modelData.s ? modelData.w : 0, modelData.uv) : yaw || snout || pouch || eyes ? M.yawD(M.snoutD(M.pouchD(eyes ? M.eyesOn(modelData.d, eyes) : modelData.d, pouch), snout), yaw) : modelData.d
 
     anchors.fill: parent
@@ -23,7 +24,7 @@ Shape {
     opacity: (modelData.o ?? 1) * (modelData.night && !Theme.dark ? 0 : 1) * (limb && modelData.sit ? limb.cat.sit : 1) // night: only on a dark ground; sit: on a leg only sitting (a honey badger's mantle over its haunch)
 
     ShapePath {
-        fillColor: modelData.f && !mark.edge ? Qt.darker(modelData.f, dk) : "transparent"
+        fillColor: modelData.f && !mark.edge ? (mark.worn && M.edgedWorn(modelData) ? Qt.tint(modelData.f, "#38b08c64") : Qt.darker(modelData.f, dk)) : "transparent"
         strokeColor: mark.edge ? "#b08c64" : modelData.s ? Qt.darker(modelData.s, dk) : "transparent"
         strokeWidth: mark.edge ? 0.5 : modelData.w || -1
         capStyle: ShapePath.RoundCap

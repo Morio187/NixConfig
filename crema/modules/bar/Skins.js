@@ -48,6 +48,18 @@ const darker = (c, t) => mix(c, "#24160c", t);
 const lighter = (c, t) => mix(c, "#fff6ec", t);
 // darker in its own hue: a blue, green or pink coat's shadow stays blue, green or pink instead of going brown
 const deep = (c, t) => mix(c, hex(rgb(c).map(v => v * 0.3)), t);
+// its hue in degrees and its saturation (HSL), for gear that only comes in some colours
+function hueSat(c) {
+    const v = rgb(c).map(x => x / 255), mx = Math.max(...v), mn = Math.min(...v), d = mx - mn, l = (mx + mn) / 2;
+    if (!d)
+        return [0, 0];
+    const h = mx === v[0] ? ((v[1] - v[2]) / d + 6) % 6 : mx === v[1] ? (v[2] - v[0]) / d + 2 : (v[0] - v[1]) / d + 4;
+    return [h * 60, d / (1 - Math.abs(2 * l - 1))];
+}
+// a laurel is leaves, green, or gilt: a green or a gold colour kept, any other gold; a chain is metal: a gold one kept,
+// a grey or a cool one silver, any other gold
+const leafC = c => { const [h, s] = hueSat(c); return s > 0.15 && h >= 30 && h <= 170 ? c : "#d8a030"; };
+const metalC = c => { const [h, s] = hueSat(c); return s > 0.15 && h >= 30 && h <= 65 ? c : s <= 0.15 || h > 170 && h < 300 ? "#c8ccd4" : "#d8a830"; };
 function lum(c) {
     const [r, g, b] = rgb(c);
     return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
@@ -794,7 +806,7 @@ Object.assign(gear, {
     // a band with a dark edge so it shows on a white or silver coat, the gem lit
     circlet: (c, g) => ({ top: [{ s: darker(c, 0.6), w: 1, d: "M1.8 4.4Q6.5 2.8 11.2 4.4" }, { s: c, w: 0.6, d: "M1.8 4.4Q6.5 2.8 11.2 4.4" }, { f: g && lighter(g, 0.2), s: darker(c, 0.6), w: 0.3, d: ell(6.5, 3.4, 0.85, 0.85) }, { f: W, o: 0.8, d: ell(6.2, 3.1, 0.25, 0.25) }] }),
     gemcollar: (c, g) => ({ top: [{ s: darker(c, 0.55), w: 1.1, d: COLLAR }, { s: c, w: 0.75, d: COLLAR }, { f: g && lighter(g, 0.15), s: darker(c, 0.55), w: 0.3, d: "M6.4 11.2L7.5 12.6L6.4 14L5.3 12.6Z" }, { f: W, o: 0.7, d: ell(6.1, 12.2, 0.22, 0.22) }] }),
-    laurel: c => ({ top: [{ s: darker(c, 0.6), w: 0.9, d: "M1.6 5Q3 2.4 6 2.2M11.4 5Q10 2.4 7 2.2" }, { s: c, w: 0.5, d: "M1.6 5Q3 2.4 6 2.2M11.4 5Q10 2.4 7 2.2" }, { f: lighter(c, 0.3), s: darker(c, 0.6), w: 0.22, d: ell(2.2, 3.8, 0.8, 0.45) + ell(3.3, 2.8, 0.8, 0.45) + ell(4.7, 2.2, 0.8, 0.45) + ell(10.8, 3.8, 0.8, 0.45) + ell(9.7, 2.8, 0.8, 0.45) + ell(8.3, 2.2, 0.8, 0.45) }] }),
+    laurel: c => (c = leafC(c), { top: [{ s: darker(c, 0.6), w: 0.9, d: "M1.6 5Q3 2.4 6 2.2M11.4 5Q10 2.4 7 2.2" }, { s: c, w: 0.5, d: "M1.6 5Q3 2.4 6 2.2M11.4 5Q10 2.4 7 2.2" }, { f: lighter(c, 0.3), s: darker(c, 0.6), w: 0.22, d: ell(2.2, 3.8, 0.8, 0.45) + ell(3.3, 2.8, 0.8, 0.45) + ell(4.7, 2.2, 0.8, 0.45) + ell(10.8, 3.8, 0.8, 0.45) + ell(9.7, 2.8, 0.8, 0.45) + ell(8.3, 2.2, 0.8, 0.45) }] }),
     medal: (c, g) => ({ top: [{ s: g, w: 0.8, d: "M4.6 10.6L6.4 12.6L8.2 10.6" }, { f: c, s: darker(c, 0.3), w: 0.25, d: ell(6.4, 13.2, 1.1, 1.1) }] }),
     earring: (c, g) => ({ top: [{ s: c, w: 0.3, d: ell(10.8, 5.6, 0.5, 0.5) }, { f: g, d: ell(10.9, 6.6, 0.45, 0.6) }] }),
     // a tiara: a silver band rising to five points, the middle one tallest, a stone in each, the big one in g; worn
@@ -803,7 +815,7 @@ Object.assign(gear, {
         return { top: [{ f: m, d: "M2.3 4.3L2.9 2.6L4.2 3.3L5 1.6L6.5 -0.2L8 1.6L8.8 3.3L10.1 2.6L10.7 4.3Q6.5 3.5 2.3 4.3Z" }, { f: darker(m, 0.3), d: "M6.5 -0.2L8 1.6L8.8 3.3L10.1 2.6L10.7 4.3Q8.6 3.9 6.5 3.9Z" },
             { s: darker(m, 0.4), w: 0.2, d: "M2.3 4.3Q6.5 3.5 10.7 4.3" }, { f: s, d: ell(6.5, 2.1, 0.75, 0.9) + ell(4.4, 3.3, 0.35, 0.4) + ell(8.6, 3.3, 0.35, 0.4) }, { f: "#e0ffffff", d: ell(6.3, 1.8, 0.25, 0.3) }] }; },
     halo: c => ({ top: [{ s: c, w: 0.7, d: ell(6.5, -1, 3.2, 0.9) }], fx: { glow: lighter(c, 0.4) } }),
-    chain: c => ({ top: [{ s: darker(c, 0.5), w: 0.6, d: ell(3, 11.32, 0.62, 0.4) + ell(4.1, 11.64, 0.62, 0.4) + ell(5.2, 11.83, 0.62, 0.4) + ell(6.4, 11.9, 0.62, 0.4) + ell(7.6, 11.83, 0.62, 0.4) + ell(8.7, 11.64, 0.62, 0.4) + ell(9.8, 11.32, 0.62, 0.4) }, { s: c, w: 0.32, d: ell(3, 11.32, 0.62, 0.4) + ell(4.1, 11.64, 0.62, 0.4) + ell(5.2, 11.83, 0.62, 0.4) + ell(6.4, 11.9, 0.62, 0.4) + ell(7.6, 11.83, 0.62, 0.4) + ell(8.7, 11.64, 0.62, 0.4) + ell(9.8, 11.32, 0.62, 0.4) }] }),
+    chain: c => (c = metalC(c), { top: [{ s: darker(c, 0.5), w: 0.6, d: ell(3, 11.32, 0.62, 0.4) + ell(4.1, 11.64, 0.62, 0.4) + ell(5.2, 11.83, 0.62, 0.4) + ell(6.4, 11.9, 0.62, 0.4) + ell(7.6, 11.83, 0.62, 0.4) + ell(8.7, 11.64, 0.62, 0.4) + ell(9.8, 11.32, 0.62, 0.4) }, { s: c, w: 0.32, d: ell(3, 11.32, 0.62, 0.4) + ell(4.1, 11.64, 0.62, 0.4) + ell(5.2, 11.83, 0.62, 0.4) + ell(6.4, 11.9, 0.62, 0.4) + ell(7.6, 11.83, 0.62, 0.4) + ell(8.7, 11.64, 0.62, 0.4) + ell(9.8, 11.32, 0.62, 0.4) }] }),
     // the holidays'
     // horns: two curved, ridged points; bat wings: the dragon's membrane wings, finger bones and all
     horns: c => ({ top: [{ f: c, d: "M2.6 4.2Q0.2 1.6 1.4 -3Q2.4 0.4 5.2 2.6ZM10.4 4.2Q12.8 1.6 11.6 -3Q10.6 0.4 7.8 2.6Z" }, { s: darker(c, 0.3), w: 0.3, d: "M1.6 1.4L2.8 0.8M1.4 -0.4L2.4 -0.8M11.4 1.4L10.2 0.8M11.6 -0.4L10.6 -0.8" }] }),
@@ -2154,8 +2166,8 @@ Object.assign(gear, {
     keysword: c => ({ top: [{ s: "#9aa0ac", w: 0.6, d: "M3.8 11.6L-0.6 5.2" }, { f: "#9aa0ac", d: "M-0.8 5.4L-1.8 6.6L-1.2 7.2L-0.6 6.4L-0.2 6.8L0.2 6.2Z" }, { s: c, w: 0.5, d: ell(4.2, 12.2, 0.9, 0.9) }] }),
     // the grey pilgrim's staff: a knotted wooden shaft standing upright from the paw beside the head (leaning back, clear
     // of the face), its crooked top holding a small light; no glow round the cat
-    staff: () => ({ top: [{ s: "#7a5634", w: 0.95, d: "M4.2 14L5.6 2L6.6 -6.2Q6.8 -7.6 5.8 -7.8" }, { s: "#a07a50", w: 0.25, d: "M4.55 12.6L5.7 2.6M5.85 1.2L6.6 -5.4" },
-        { f: "#7a5634", d: ell(5.3, 4.6, 0.6, 0.5) + ell(5.9, -1.4, 0.55, 0.5) }, { f: "#f4f6ff", o: 0.5, d: ell(5.9, -7, 1, 1) }, { f: "#ffffff", d: ell(5.9, -7, 0.45, 0.45) }] }),
+    staff: () => ({ top: [{ s: "#a87a4a", w: 0.95, d: "M4.2 14L5.6 2L6.6 -6.2Q6.8 -7.6 5.8 -7.8" }, { s: "#d0a874", w: 0.25, d: "M4.55 12.6L5.7 2.6M5.85 1.2L6.6 -5.4" },
+        { f: "#8a6038", d: ell(5.3, 4.6, 0.6, 0.5) + ell(5.9, -1.4, 0.55, 0.5) }, { f: "#f4f6ff", o: 0.5, d: ell(5.9, -7, 1, 1) }, { f: "#ffffff", d: ell(5.9, -7, 0.45, 0.45) }] }),
     // a thunder hammer: a long wrapped handle held up, a heavy dark steel head across the top, its faces bevelled
     hammer: () => ({ top: [{ s: "#7a5a3a", w: 0.85, d: "M4.3 13.6L5.4 5.6" }, { s: "#4a3420", w: 0.3, d: "M4.45 12.6L5.15 12.7M4.6 11.6L5.3 11.7M4.75 10.6L5.45 10.7" },
         { f: "#7a808a", s: "#3a3e46", w: 0.3, d: "M3 3.4L8 4.1L7.65 6.6L2.65 5.9Z" }, { f: "#5a6068", d: "M2.65 5.9L7.65 6.6L7.7 6.15L2.7 5.45Z" }, { s: "#b8c0c8", w: 0.22, d: "M3.4 3.9L7.6 4.5" },
