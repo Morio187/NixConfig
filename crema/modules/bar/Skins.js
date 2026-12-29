@@ -3057,14 +3057,11 @@ const recast = {
             { f: "#c8242a", s: "#7a1014", w: 0.2, d: "M12.55 -8.8Q15.2 -9.9 17.8 -8.8Q20.4 -7.7 23 -8.8L23.2 -3.2Q20.6 -2.1 18 -3.2Q15.4 -4.3 12.2 -3.4Z" + F },
             { s: "#9a1a20", w: 0.35, d: "M16.2 -9Q16.4 -6.4 16.2 -3.8M19.8 -7.8Q20 -5.2 19.8 -2.6" + F }],
         head: [{ f: "#2a4a9a", d: "M1.6 10.4Q4 11.8 6 12.2L6.4 13.4Q3.6 13 1.4 11.6Z" }] }; },
-    // ---- batch 3, the last four ----
+    // ---- batch 3, the last three ----
     // a bronze helmet of the old Greek kind, short, ending above the muzzle: a round dome over the ears, its far side in
     // shadow, a lit edge, a short nasal, a pointed cheek plate of its own on each side with a clear eye opening, so the face
-    // shows; a deep red horsehair crest swept from the brow to the nape; a broad round bronze shield flat on the flank, below the back line,
-    // a plain face, a thin rim and a small boss, no emblem (b3-helmet/w1; b3-roundshield/w4, w3; b3-shield/w2)
+    // shows; a deep red horsehair crest swept from the brow to the nape (b3-helmet/w1; b3-roundshield/w4)
     "ethiopian-cold-brew": () => ({ name: "Clawdiator", tags: ["common"], stripes: false,
-        body: [{ f: "#b8843a", s: "#4a2e10", w: 0.3, uv: true, d: oval(10.8, 5.4, 4.6, 3.9) }, { s: "#946426", w: 0.7, uv: true, d: "M14.8 4.2Q15.2 8.6 11 9.2" },
-            { s: "#e8c070", w: 0.25, uv: true, d: oval(10.8, 5.4, 4.15, 3.4) }, { f: "#d8a848", s: "#5a3a12", w: 0.15, uv: true, d: oval(10.8, 5.4, 0.6, 0.7) }],
         top: [{ f: "#9a1c1c", s: "#4a0a0a", w: 0.25, d: "M5 -1.2Q4.2 -4.6 6.4 -6.2L7 -5.6L7.6 -6.8L8.2 -6L9 -7L9.4 -6.1L10.4 -6.8L10.6 -5.8L11.6 -6.2L11.6 -5.2L12.8 -5.2L12.4 -4.2L13.8 -3.8L13.2 -2.9L14.6 -2.2L13.8 -1.5L14.8 -0.4L13.6 0.2L14.2 1.6Q12.6 0.8 12 -0.4Q10.8 -2.2 8.4 -2.2Q6.6 -2.2 6.4 -1.2Z" },
             { s: "#d04a3a", w: 0.3, d: "M6 -2Q6.4 -4.4 8.2 -5.2M8.4 -2.6Q9.8 -4.6 11.4 -4.6M10.6 -2Q12.4 -3 13.2 -2.4M12 -0.6Q13 -0.8 13.8 -0.2" },
             { f: "#b8843a", s: "#4a2e10", w: 0.2, d: "M0.8 4.8C0.6 0.6 1.6 -1.6 6.5 -1.6C11.4 -1.6 12.4 0.6 12.2 4.8Q9.6 4.2 6.7 4.6V6.2H5.9V4.6Q3.4 4.2 0.8 4.8Z" },
@@ -3102,18 +3099,6 @@ const recast = {
             { hind: false, f: "#c8202a", d: "M7.4 -5.5H10.4V5.5H7.4Z" }, { hind: false, s: "#6a0c12", w: 0.35, d: "M7.4 -5V5" },
             { hind: false, f: "#9a1018", s: "#4a060a", w: 0.12, d: "M6.6 -1.6L7.8 0L6.6 1.6ZM9 -1.6L7.8 0L9 1.6Z" }, { hind: false, f: "#ffc0c0", d: oval(8.6, -3.2, 0.3, 0.3) + oval(9.4, 2.8, 0.3, 0.3) + oval(8.8, 3.8, 0.2, 0.2) }],
         head: [{ f: "#f4f2ec", s: "#8c919c", w: 0.2, d: "M2.6 10.8Q4.2 13.4 6.5 12.6Q8.8 13.4 10.4 10.8L10.6 11.8Q9.2 14.2 6.5 13.6Q3.8 14.2 2.4 11.8Z" }] }),
-    // a warm red tartan kilt from the waist to just above the hock, dark bands and one pale line, pleated, a clear hem, a
-    // broad brown belt at the waist; a strip of the same tartan from the shoulder across the back to the belt; one half of the
-    // face painted blue, a pale edge down its middle; the coat a step lighter, so the kilt reads on it (b3-kilt/w2, w1)
-    "burundi-cold-brew": () => { const K = [{ f: "#a0301e", d: "M10.8 -0.6H15H21V14.6L19.8 15.2L18.6 14.6L17.4 15.2L16.2 14.6L15 15.2L13.8 14.6L12.6 15.2L10.8 14.6Z" },
-            { s: "#2a2030", w: 1.1, d: "M10.8 2.4H21M10.8 7.4H21M10.8 12.2H21M14.4 -0.6V14.8M18.6 -0.6V14.8" }, { s: "#efe2c4", w: 0.3, d: "M10.8 4.9H21M10.8 9.8H21M16.5 -0.6V14.8" },
-            { s: "#3a1410", w: 0.4, d: "M21 14.6L19.8 15.2L18.6 14.6L17.4 15.2L16.2 14.6L15 15.2L13.8 14.6L12.6 15.2L10.8 14.6" },
-            { f: "#a0301e", d: "M-0.5 -0.6H2.4L11 4V7.4L-0.5 1.8Z" }, { s: "#2a2030", w: 0.9, d: "M-0.5 0.6L11 5.7" }, { s: "#efe2c4", w: 0.3, d: "M0.6 -0.6L11 4.8" },
-            { f: "#4a2e18", d: "M10.4 -0.6H12V14.6H10.4Z" }, { f: "#d8c080", s: "#5a4418", w: 0.15, d: "M10.5 4.8H11.9V6.4H10.5Z" }];
-        return { name: "Purrveheart", tags: ["common"], fur: "#8a5a40", shade: "#6e4630", stripes: false,
-        body: K.map(m => Object.assign({ uv: true, low: true }, m)),
-        leg: K.slice(0, 4).map(m => Object.assign({ up: true, uv: true, low: true, hind: true }, m)),
-        head: [{ f: "#2a5cb8", d: "M6.2 3.2Q3.4 3.2 1.9 4.6Q1 6 1.1 7.6Q1.4 9.4 2.9 10.6Q4.1 11.3 5.4 11.3L5.6 9Q6 5.8 6.2 3.2Z" }, { s: "#eef2fa", w: 0.4, d: "M6.2 3.2Q6 5.8 5.6 9L5.4 11.3" }] }; },
 };
 for (const id in recast) {
     const r = recast[id]();
