@@ -2610,6 +2610,92 @@ const costumes = {
 };
 for (const id in costumes)
     Object.assign(byId[id], merge(byId[id], costumes[id]()));
+// ---- six plain coats redrawn as a film or a game (pilot6): each keeps its id, tier and weight; only its name, its
+// drawing and its tags change, the old coat's marks replaced, not added to. Its tags drop the family it was made in, so it
+// leaves that family's set (tags: its tier, as add() tags an untagged skin); a set only gets smaller.
+// A garment's edge over the back is drawn with straight runs (H, L): markD lays a curve by its control points only, so one
+// long curve would cut across the bend of the back and leave a strip of fur above it
+const recast = {
+    // a white headcloth over the ears, a doubled gold cord flat and high on the crown, the cloth falling behind in straight
+    // folds over the nape; a long white robe with a cool shadow side and a cool edge (white on latte), a gold edge down its
+    // front, a gold sash and a curved dagger; desert dust
+    "yemeni-anaerobic": () => ({ name: "Lawrence of Arabica", tags: ["common"], fur: "#c8945c", stripes: false, legs: ["#c6cbd5", "#f3f2ed"], sleeves: true, rimLight: "#8c919c",
+        behind: [{ f: "#e2e5ea", s: "#8c919c", w: 0.3, d: "M0.6 5.6L-0.6 13.8L3.6 13.8L3.1 8.6ZM12.3 5.2L15.6 9.4L15.4 14.2L9.2 13.8L9.9 8.8Z" },
+            { s: "#c6cbd5", w: 0.3, d: "M1.5 7.6L0.9 13.6M13.6 8.4L13.4 14M11.6 8.6L11.4 13.8" }],
+        body: [{ f: "#f3f2ed", uv: true, d: "M-0.5 -0.6H21V10.8H-0.5Z" }, { f: "#cdd2dc", uv: true, d: "M-0.5 6.4L5 6.8L10 6.9L15 6.8L21 6.4V10.8H-0.5Z" },
+            { s: "#d6dae2", w: 0.3, uv: true, d: "M5.4 0.6L5.6 6.4M10.8 0.6L11 6.4M15.8 0.6L16 6.4" }, { s: "#8c919c", w: 0.35, uv: true, d: "M-0.5 -0.6H21" },
+            { s: "#c89a30", w: 0.45, uv: true, d: "M2.6 -0.5L2.8 10.7" }, { f: "#c89a30", uv: true, d: "M-0.5 4.6L6 4.9L12 4.6V5.6L6 5.9L-0.5 5.6Z" },
+            { f: "#e0b040", s: "#7a5a18", w: 0.2, uv: true, d: "M6.2 4.4H7.4L7.4 6.4Q7.6 8 9 8.6Q7 8.8 6.4 7.2Z" }],
+        leg: [{ up: true, uv: true, f: "#f3f2ed", d: "M-3 -4H24V10.8H-3Z" }], // the robe over shoulder and thigh, up over the haunch where it stands above the back
+        top: [{ f: "#f3f2ed", s: "#8c919c", w: 0.3, d: "M0.2 12.6Q-0.8 6 0.8 2.4Q1.2 -0.4 2.6 -0.2Q4 0.6 4.8 1Q6.5 0.4 8.2 1Q9 0.6 10.4 -0.2Q11.8 -0.4 12.2 2.4Q13.8 6 12.8 12.6Q11.4 14.2 9.6 13.4Q11 9.4 10.4 6.4Q9.4 4 6.5 4Q3.6 4 2.6 6.4Q2 9.4 3.4 13.4Q1.6 14.2 0.2 12.6Z" },
+            { s: "#cdd2dc", w: 0.5, d: "M3.1 13.5Q1.7 9.4 2.3 6.3Q3.4 3.7 6.5 3.7Q9.6 3.7 10.7 6.3Q11.3 9.4 9.9 13.5" }, { s: "#d6dae2", w: 0.3, d: "M1.2 4.6L0.9 12M11.8 4.6L12.1 12" },
+            { s: "#6a4e14", w: 0.8, d: "M1.4 1.7Q6.5 1.1 11.6 1.7M1.2 2.7Q6.5 2.1 11.8 2.7" }, { s: "#e0b040", w: 0.5, d: "M1.4 1.7Q6.5 1.1 11.6 1.7M1.2 2.7Q6.5 2.1 11.8 2.7" }],
+        fx: { spark: "dust" } }),
+    // a dark brown wide-brimmed hat, its crown pinched, a black band, the brim snapped down at the front; a dark leather
+    // jacket catching the light along the back, open over a khaki shirt; an olive canvas strap from the shoulder to a pale
+    // canvas satchel
+    "peruvian-anaerobic": () => ({ name: "Indiana Scones", tags: ["common"], fur: "#b88a5a", stripes: false,
+        leg: [{ up: true, uv: true, hind: false, f: "#4a2a18", d: "M-3 -4H24V10.6H-3Z" }],
+        body: [{ f: "#4a2a18", uv: true, d: "M-0.5 -0.6H21V10.6H-0.5Z" }, { f: "#6a4028", uv: true, d: "M3.4 -0.6H21V1.4L12 1.8L3.4 1.4Z" }, { s: "#9a6a46", w: 0.3, uv: true, d: "M5 0.2L12 0.5L18.6 0.2" },
+            { f: "#c8b488", uv: true, d: "M-0.5 -0.6H1.6L3.4 0.4V10.6H-0.5Z" }, { s: "#2a160c", w: 0.3, uv: true, d: "M3.4 0.4V10.4M13.4 1.6L13.6 10.4" },
+            { s: "#5a4e30", w: 0.95, uv: true, d: "M2 -0.6L9.6 5.6" }, { s: "#8c7c50", w: 0.7, uv: true, d: "M2 -0.6L9.6 5.6" },
+            { f: "#cbbb8e", s: "#6e623e", w: 0.25, uv: true, d: "M8.6 5.4H12.8V9.8H8.6Z" }, { f: "#b0a072", s: "#6e623e", w: 0.2, uv: true, d: "M8.6 5.4H12.8V7.6L10.7 8.1L8.6 7.6Z" },
+            { f: "#6e623e", uv: true, d: "M10.4 7.5H11V8.9H10.4Z" }],
+        top: [{ f: "#c8b488", d: "M2.6 10.6L6.5 13L10.4 10.6L10.8 12.2Q6.5 14.6 2.2 12.2Z" }, { f: "#4a2a18", d: "M1.2 10Q2.6 12.6 4.6 13.4L3.8 14.4Q1.4 13 0.8 11ZM11.8 10Q10.4 12.6 8.4 13.4L9.2 14.4Q11.6 13 12.2 11Z" },
+            { f: "#6a4a2e", d: "M2.6 4.2Q2.2 1.2 3.4 -0.3Q5 -0.7 6.5 0.2Q8 -0.7 9.6 -0.3Q10.8 1.2 10.4 4.2Z" }, { f: "#523820", d: "M6.5 0.2Q8 -0.7 9.6 -0.3Q10.8 1.2 10.4 4.2H7.8Q8.2 1.6 6.5 0.2Z" },
+            { f: "#1a120c", d: "M2.5 2.8Q6.5 3.4 10.5 2.8V4Q6.5 4.6 2.5 4Z" },
+            { f: "#6a4a2e", d: "M-1.6 5Q0.4 3.6 2.6 3.8Q6.5 4.4 10.4 3.8Q12.8 3.6 14.6 4.4Q13.4 5.8 6.5 6Q0.6 6 -1.6 5Z" }, { f: "#3e2816", d: "M-1.6 5Q0.6 6 6.5 6Q13.4 5.8 14.6 4.4Q13.6 6.4 6.5 6.6Q0.2 6.6 -1.6 5Z" },
+            { s: "#a07a4e", w: 0.3, d: "M-1.3 4.8Q0.4 3.8 2.6 4M10.4 4Q12.6 3.8 14.3 4.4M3 3.4Q2.7 1.2 3.6 0" }] }),
+    // a grey coat over a white belly, a hard dark line between them, three gill slits behind the cheek, and a shark's fin
+    // growing out of the back (laid on it, so its base keeps to the back in every pose): broad at the base, leaning back,
+    // the rear edge curved in
+    "honduran-anaerobic": () => ({ name: "Claws", tags: ["common"], fur: "#7c868e", shade: "#5c646c", stripes: false,
+        body: [coat({ f: W, under: false, d: "M-0.5 6.2Q5 7.2 10 6.6Q15 6 20.5 7V10.8H-0.5Z" }), coat({ s: "#4e565e", w: 0.25, under: false, d: "M-0.5 6.2Q5 7.2 10 6.6Q15 6 20.5 7" }), chest(W),
+            { s: "#454d55", w: 0.3, uv: true, d: "M3.2 2Q3.7 3.4 3.4 4.8M4.3 1.8Q4.8 3.2 4.5 4.6M5.4 1.6Q5.9 3 5.6 4.4" },
+            { f: "#6a737b", uv: true, d: "M8.4 0.8L9 -0.2Q10.2 -3.8 14.6 -6Q13 -2.6 13.4 -0.2L14 0.8Z" }, { f: "#a8b0b8", uv: true, d: "M9.6 -0.3Q10.8 -3.4 14 -5.6Q11.8 -2.8 11.4 -0.3Z" },
+            { s: "#3a4046", w: 0.3, uv: true, d: "M9 -0.2Q10.2 -3.8 14.6 -6Q13 -2.6 13.4 -0.2" }] }),
+    // a bright yellow raincoat, its pointed hood up over the ears; long: over the haunch, a hem below the belly that falls
+    // to the floor sitting, sleeves to the middle of the leg; a placket of snaps down the front, a flapped pocket
+    "sumatran-french-press": () => ({ name: "Little Nightmeows", tags: ["common"], stripes: false,
+        body: [{ f: "#e8b520", uv: true, low: true, d: "M-0.5 -0.6H21.2L21.4 12.4L16 12.8L10 12.6L4 12.8L-0.5 12.4Z" }, { s: "#a87c0c", w: 0.35, uv: true, low: true, d: "M21.4 12.4L16 12.8L10 12.6L4 12.8L-0.5 12.4" },
+            { s: "#b88a10", w: 0.35, uv: true, d: "M2.6 0.4L2.8 10.8" }, { f: "#7a5806", uv: true, d: ell(2.7, 3.4, 0.22, 0.22) + ell(2.75, 6.4, 0.22, 0.22) + ell(2.8, 9.4, 0.22, 0.22) },
+            { f: "#c89814", s: "#a87c0c", w: 0.2, uv: true, d: "M10.4 5.8H13.6V6.8L12 7.1L10.4 6.8Z" }, { s: "#b88a10", w: 0.25, uv: true, d: "M10.4 6.8V9.4H13.6V6.8" }],
+        leg: [{ up: true, uv: true, f: "#e8b520", d: "M-3 -4H24V12.4H-3Z" }, // over the shoulders and the haunch
+            { hind: false, f: "#e8b520", d: "M-3 -5.5H4.6V5.5H-3Z" }, { hind: false, s: "#a87c0c", w: 0.3, d: "M4.4 -4.4V4.4" }, // the sleeves, to mid-leg
+            { hind: true, f: "#e8b520", d: "M-3 -5.5H2.4V5.5H-3Z" }, { hind: true, sit: true, f: "#e8b520", d: "M-3 -5.5H7.4V5.5H-3Z" }], // sitting, the coat down over the folded hind leg to the floor
+        behind: [{ f: "#6a4e0c", d: HOOD + "L6.5 9Z" }],
+        top: [{ f: "#e8b520", d: HOOD + HOODRIM + "Z" }, { s: "#b88a10", w: 0.25, d: "M7.4 1.8Q11.6 2.6 12.3 7.4" }, { s: "#8a6408", w: 0.35, d: "M9.4 13.4" + HOODRIM },
+            { f: "#e8b520", d: "M1.6 10.2Q6.5 13.2 11.4 10.2L11.8 12.6Q6.5 15.6 1.2 12.6Z" }, { s: "#b88a10", w: 0.3, d: "M6.5 12.2V13.6" }] }),
+    // a pale coat in black leather buckled with straps, a messy mop of black hair, wider than the head, tufts falling to the sides and over the brow (in the
+    // head's marks: a black worn on top would get a warm edge on espresso, the hair keeps its own cool one), and from the
+    // near front paw four scissor blades, one from each toe, of different lengths: a straight back, a straight edge with its
+    // bevel, a pivot hole at the root
+    "sumatran-anaerobic": () => ({ name: "Edward Whiskerhands", tags: ["common"], fur: "#d6d0ca", shade: "#b4aca4", rimDark: "#8a8a96", stripes: false, legs: ["#1e1e24", "#2a2a30"], sleeves: true,
+        body: [{ f: "#2a2a30", uv: true, d: "M-0.5 -0.6H21V10.6H-0.5Z" }, { s: "#64646e", w: 0.45, uv: true, d: "M-0.4 2.4L10 3.2L20.4 2.6M-0.4 5.4L10 6.2L20.4 5.6M-0.4 8.4L10 9L20.4 8.6" },
+            { f: "#c8ccd4", uv: true, d: "M4.6 2.4H5.6V3.6H4.6ZM11.6 5.6H12.6V6.8H11.6ZM7 8.4H8V9.6H7ZM16 2.6H17V3.8H16Z" }],
+        head: [{ f: "#141318", s: "#6a7486", w: 0.2, d: "M2.6 4.4Q1.4 4.6 0.2 5.8Q0.4 4.2 1.4 3.4Q-0.4 3.4 -0.8 2.2Q0.6 2.4 1.6 2Q0.8 0.6 1.6 -0.6Q2.4 0.6 3.4 0.6Q3.2 -1 4.4 -2Q4.6 -0.4 5.4 -0.2Q5.6 -2 7 -2.6Q6.8 -0.8 7.4 -0.2Q8.4 -1.8 9.8 -1.6Q9 -0.4 9.4 0.4Q10.8 -0.2 12 0.2Q10.8 1 10.8 1.6Q12.4 1.8 13.6 2.8Q12.2 2.8 11.4 3.2Q12.4 4 12.8 5.6Q11.6 4.6 10.6 4.2Q9.4 3.6 8.4 3.9Q7.6 3.4 7 4.6Q6.4 3.4 5.4 3.8Q4.6 3.4 3.6 4.4Q3.4 3.8 2.6 4.4Z" }, { s: "#34363e", w: 0.2, d: "M4 1.6Q4.6 0.6 5.4 0.4M7.4 1Q8.4 0.6 9 1.2M3 3Q3.6 2.4 4.6 2.6M9.4 2.8Q10.4 2.6 11 3.2" },
+            { f: "#2a2a30", s: "#8a94a6", w: 0.22, d: "M1.2 10Q6.5 13.6 11.8 10L12.2 12.8Q6.5 16 0.8 12.8Z" }, { s: "#c8ccd4", w: 0.3, d: "M2.4 12Q6.5 14.6 10.6 12" }],
+        top: [held({ f: "#e6e9ee", s: "#6c727c", w: 0.12, d: "M3.51 13.39L0.51 13.53L3.49 13.11ZM3.41 13.04L-0.87 12.59L3.43 12.76ZM3.47 12.69L-0.11 11.72L3.53 12.41ZM3.64 12.35L1.3 11.23L3.76 12.09Z" }),
+            held({ s: "#a8aeb8", w: 0.1, d: "M3 13.27L0.86 13.5M2.92 12.84L-0.52 12.63M3.02 12.42L0.23 11.81M3.25 12L1.62 11.37" }),
+            held({ f: "#2a2a30", d: oval(3.2, 13.27, 0.08, 0.08) + oval(3.12, 12.87, 0.08, 0.08) + oval(3.21, 12.48, 0.08, 0.08) + oval(3.43, 12.1, 0.08, 0.08) })] }),
+    // a white coat with bold red markings over shoulder, back and haunch (laid over the legs, so the same in every pose), a
+    // red mark on the brow; on the back a round bronze mirror (a grey-green face, one bright diagonal highlight, a light rim), flames licking back round its back half, each a
+    // pale core in an orange tongue (laid on the back as one stiff piece, so it sits on it in every pose); petals
+    "coconut-ghost-tabby": () => ({ name: "Okamilk", tags: ["uncommon"], fur: "#f8f4ee", shade: "#dcd4ca", stripes: false, tail: { ring: "" },
+        head: [{ f: "#c8202a", d: "M5.6 3.5Q6.5 1.5 7.4 3.5Q6.5 4.6 5.6 3.5Z" }],
+        body: [{ s: "#c8202a", w: 0.95, uv: true, d: "M1.6 0.2Q4.6 1.2 4.8 3.8Q4.8 5.4 3.4 5.4Q2.4 5.2 2.8 4.2Q3.2 3.6 3.8 4M7 0.2Q10.4 0.8 11 3Q11.2 4.4 10 4.4Q9.2 4.2 9.6 3.4M13.8 0.4Q17.6 1 18 4.2Q18 6 16.4 6Q15.2 5.8 15.6 4.6Q16 4 16.6 4.4" },
+            { f: "#e8602a", d: "M15.99 2.59Q17.32 1.07 19.79 1.92Q18.35 2.03 17.07 2.3ZM17.1 2.3Q18.82 1.21 20.76 2.57Q19.27 2.74 18.14 2.68ZM18.17 2.7Q20.04 2.2 21.26 3.62Q19.74 3.85 18.81 3.61ZM18.82 3.64Q20.4 3.72 20.96 4.76Q19.54 5.03 18.82 4.76ZM18.81 4.79Q19.87 5.1 20.11 5.57Q18.81 5.91 18.17 5.7Z" },
+            { f: "#ffd890", d: "M16.18 2.27Q17.46 1.54 17.9 1.42Q18.12 2.08 16.78 2.11ZM17.44 2.15Q18.67 1.83 19.19 1.87Q19 2.7 18.02 2.36ZM18.54 2.77Q19.6 2.74 20.08 2.99Q19.49 3.7 18.89 3.28ZM19.08 3.91Q19.85 4 20.14 4.42Q19.41 4.8 19.07 4.53ZM18.87 5.15Q19.44 5.15 19.45 5.58Q18.82 5.7 18.51 5.66Z" },
+            { f: "#7d8a6c", s: "#e2cf88", w: 0.6, d: ell(17, 4.2, 2.1, 2.1) }, { s: "#f6f6e8", w: 0.4, d: "M15.5 4.3L16.6 3" }],
+        leg: [],
+        fx: { spark: "petal" } })
+};
+for (const id in recast) {
+    const r = recast[id]();
+    if (r.tags) // the sets were read from the tags above: it leaves each set whose tags it no longer carries
+        sets.forEach(st => { if (!st.tags.every(t => r.tags.includes(t))) st.skins = st.skins.filter(x => x !== id); });
+    Object.assign(byId[id], r);
+}
 // [id, name, slot, price, the move it teaches]; the id is its drawing in gear
 const accessories = [
     ["beanie", "Beanie", "head", 300], ["beret", "Beret", "head", 300], ["partyhat", "Party hat", "head", 250], ["flowers", "Flower crown", "head", 400],
