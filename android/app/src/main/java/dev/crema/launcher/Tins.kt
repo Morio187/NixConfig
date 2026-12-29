@@ -67,6 +67,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
+import android.view.WindowManager
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -390,6 +392,8 @@ internal fun beansFor(steps: List<Pair<Long, Long>>, n: Long): Long {
     return beans
 }
 
+private var padFocus = 0; private var padWas = 0 // AmountFields with the focus (one, but a move between two overlaps), and home's own mode
+
 // the one field for every amount (TinCard, SellSome): the number pad, whose Done only puts it away. area: what must
 // show above the keyboard with it, its buttons too
 @Composable
@@ -397,6 +401,16 @@ internal fun AmountField(text: String, set: (String) -> Unit, says: String, look
     val focus = LocalFocusManager.current
     var on by remember { mutableStateOf(false) }
     val ime = WindowInsets.ime; val d = LocalDensity.current
+    // home pans its window for a keyboard (adjustPan); here the list makes room for it itself (imePadding), and both at
+    // once lifted the window and cut the list short above the keys, the button under the field outside it. So while a
+    // field here has the focus the window only resizes, which edge to edge leaves to the insets
+    val win = (LocalContext.current as? android.app.Activity)?.window
+    DisposableEffect(on, win) {
+        if (!on || win == null) return@DisposableEffect onDispose {}
+        if (padFocus++ == 0) { padWas = win.attributes.softInputMode
+            win.setSoftInputMode(padWas and WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST.inv() or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE) }
+        onDispose { if (--padFocus == 0) win.setSoftInputMode(padWas) }
+    }
     // once, when the keyboard stands (the same height 150 ms apart): asked sooner, the list's own keeping of the field in
     // view, as its window shrinks, came after and left the buttons under the keys. 3 s at most, then nothing is waited on
     LaunchedEffect(on) {
