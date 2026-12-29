@@ -10238,6 +10238,10 @@
     "house": false,
     "pen": "hull",
     "icons": {}
+   },
+   "system": {
+    "seed": "897457",
+    "style": "RAINBOW"
    }
   },
   {
@@ -10383,6 +10387,10 @@
     "house": false,
     "pen": "bins",
     "icons": {}
+   },
+   "system": {
+    "seed": "008678",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -10528,6 +10536,10 @@
     "house": false,
     "pen": "hearth",
     "icons": {}
+   },
+   "system": {
+    "seed": "A26A3E",
+    "style": "RAINBOW"
    }
   },
   {
@@ -10673,6 +10685,10 @@
     "house": false,
     "pen": "lumen",
     "icons": {}
+   },
+   "system": {
+    "seed": "6A7989",
+    "style": "TONAL_SPOT"
    }
   },
   {

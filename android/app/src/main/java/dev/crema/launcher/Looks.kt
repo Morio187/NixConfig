@@ -86,10 +86,10 @@ private fun textScaled(d: Density, text: Float): Density {
 
 private class TextScaled(val base: Density, val k: Float) : Density by base {
     override val fontScale: Float get() = base.fontScale * k
-    override fun TextUnit.toDp(): Dp = with(base) { (this@toDp * k).toDp() }
+    override fun TextUnit.toDp(): Dp = with(this@TextScaled.base) { (this@toDp * k).toDp() }
     override fun TextUnit.toPx(): Float = toDp().toPx()
     override fun TextUnit.roundToPx(): Int = toPx().roundToInt()
-    override fun Dp.toSp(): TextUnit = with(base) { this@toSp.toSp() } / k
+    override fun Dp.toSp(): TextUnit = with(this@TextScaled.base) { this@toSp.toSp() } / k
 }
 
 // a look's texture tile (crema/theme/textures, exported by tools/export.js): a w × h px grid of paths, each filled, or
