@@ -894,6 +894,13 @@ object Words {
         "Bluetooth access was refused, so no levels show" to R.string.w_glance_bt_refused,
         "Brewing now" to R.string.w_brew_channel,
         "Without exact alarms the end may come a little late; tap to allow them" to R.string.w_brew_inexact,
+        "Commute" to R.string.w_commute,
+        "Departures from v6.bvg.transport.rest: only the stop numbers you add are sent" to R.string.w_commute_switch,
+        "Stop numbers, as 900100003, comma between" to R.string.w_commute_stops,
+        "No departures just now: offline, or BVG isn't answering." to R.string.w_commute_silent,
+        "cancelled" to R.string.w_commute_cancelled,
+        "scheduled" to R.string.w_commute_scheduled,
+        "on time" to R.string.w_commute_on_time,
     )
     @Composable fun of(en: String): String = ids[en]?.let { stringResource(it) } ?: en
     // the same outside composition (TalkBack's action names, built in semantics blocks and Moves); no context: the English.

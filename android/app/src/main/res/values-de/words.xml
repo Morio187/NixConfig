@@ -896,4 +896,11 @@
     <string name="w_glance_bt_refused">Bluetooth-Zugriff wurde abgelehnt, darum steht hier kein Akkustand</string>
     <string name="w_brew_channel">Brüht gerade</string>
     <string name="w_brew_inexact">Ohne genaue Wecker kommt das Ende vielleicht etwas später; tippen, um sie zu erlauben</string>
+    <string name="w_commute">Arbeitsweg</string>
+    <string name="w_commute_switch">Abfahrten von v6.bvg.transport.rest: gesendet werden nur die Haltestellennummern, die du einträgst</string>
+    <string name="w_commute_stops">Haltestellennummern, etwa 900100003, mit Komma dazwischen</string>
+    <string name="w_commute_silent">Gerade keine Abfahrten: offline, oder die BVG antwortet nicht.</string>
+    <string name="w_commute_cancelled">fällt aus</string>
+    <string name="w_commute_scheduled">laut Plan</string>
+    <string name="w_commute_on_time">pünktlich</string>
 </resources>

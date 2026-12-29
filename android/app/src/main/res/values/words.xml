@@ -897,4 +897,11 @@
     <string name="w_glance_bt_refused">Bluetooth access was refused, so no levels show</string>
     <string name="w_brew_channel">Brewing now</string>
     <string name="w_brew_inexact">Without exact alarms the end may come a little late; tap to allow them</string>
+    <string name="w_commute">Commute</string>
+    <string name="w_commute_switch">Departures from v6.bvg.transport.rest: only the stop numbers you add are sent</string>
+    <string name="w_commute_stops">Stop numbers, as 900100003, comma between</string>
+    <string name="w_commute_silent">No departures just now: offline, or BVG isn\'t answering.</string>
+    <string name="w_commute_cancelled">cancelled</string>
+    <string name="w_commute_scheduled">scheduled</string>
+    <string name="w_commute_on_time">on time</string>
 </resources>

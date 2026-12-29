@@ -70,6 +70,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -259,6 +260,8 @@ fun ControlCentre(look: Look, p: Palette, clean: (() -> Unit)? = null, close: ()
             if (!exact) Text(Words.of("Without exact alarms the end may come a little late; tap to allow them"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp,
                 modifier = Modifier.padding(top = 8.dp).testTag("brew-inexact").clip(RoundedCornerShape(r))
                     .clickable { open(Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:" + ctx.packageName))) })
+            title("Commute")
+            CommuteBoards(look, p)
             title("Specials board")
             MediaBoard(look, p)
             OrderSpike(look, p, close)
@@ -288,6 +291,44 @@ private fun BaristaModes(look: Look, p: Palette, open: (Intent) -> Unit) {
     if (!access) Text(Words.of("Do not disturb needs crema's access, which Android's own page turns on") + "  ›", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp,
         modifier = Modifier.padding(top = 8.dp).testTag("mode-access").clip(RoundedCornerShape((10 * look.world.round).dp))
             .clickable(role = androidx.compose.ui.semantics.Role.Button) { open(Barista.accessPage()) }.padding(vertical = 6.dp))
+}
+
+// the commute (Commute.kt): off until turned on, its switch naming where the stop numbers go; read only while the centre
+// shows and home is in front (never with the screen off), every 2 minutes as the laptop's
+@Composable
+private fun CommuteBoards(look: Look, p: Palette) {
+    val ctx = LocalContext.current
+    var on by remember { mutableStateOf(Commute.on(ctx)) }
+    var typed by remember { mutableStateOf(Commute.typed(ctx)) }
+    var boards by remember { mutableStateOf<List<Commute.Board>?>(emptyList()) }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val stops = Commute.stops(typed)
+    LaunchedEffect(on, stops) {
+        boards = emptyList()
+        if (on && stops.isNotEmpty()) { delay(1000) // a number still being typed isn't sent
+            owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { while (true) {
+                boards = withContext(Dispatchers.IO) { Commute.read(ctx) }; delay(120_000) } } }
+    }
+    val small = @Composable { s: String, tag: String -> Text(s, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.testTag(tag).padding(top = 6.dp)) }
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("commute-on").toggleable(on, role = androidx.compose.ui.semantics.Role.Switch) { on = it; Commute.switch(ctx, it) },
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(Words.of("Departures from v6.bvg.transport.rest: only the stop numbers you add are sent"), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.weight(1f).padding(end = 12.dp))
+        androidx.compose.material3.Switch(on, null, colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = p.accent, checkedThumbColor = p.accentInk))
+    }
+    if (!on) return
+    androidx.compose.foundation.text.BasicTextField(typed, { typed = it; Commute.type(ctx, it) }, singleLine = true,
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+        textStyle = androidx.compose.ui.text.TextStyle(color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp), cursorBrush = androidx.compose.ui.graphics.SolidColor(p.accent),
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("commute-stops"),
+        decorationBox = { field -> Box(Modifier.heightIn(min = 44.dp).background(p.sunken, RoundedCornerShape((10 * look.world.round).dp)).padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
+            if (typed.isEmpty()) Text(Words.of("Stop numbers, as 900100003, comma between"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 15.sp); field() } })
+    val b = boards
+    if (stops.isEmpty()) return
+    if (b == null) small(Words.of("No departures just now: offline, or BVG isn't answering."), "commute-calm")
+    else for ((i, board) in b.withIndex()) Column(Modifier.testTag("commute-board-$i").padding(top = 8.dp)) {
+        Text(board.name, color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        for (l in board.lines) Text(l, color = if ("+" in l || l.endsWith(Words.of("cancelled"))) p["cherry"] else p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+    }
 }
 
 @Composable
