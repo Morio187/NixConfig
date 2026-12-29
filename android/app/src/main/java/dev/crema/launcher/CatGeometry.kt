@@ -110,7 +110,9 @@ object CatGeometry {
                     // a robot's tail of metal links: pinched at each joint, thin joint lines, a cap on its end (CatMoves.js tail.links)
                     val links: Double = 0.0,
                     // sitting, it sits up straight on its haunches (a badger's; CatMoves.js body.upright, uprightShape); sitting, the head that much lower (head.low)
-                    val upright: Double = 0.0, val low: Double = 0.0) {
+                    val upright: Double = 0.0, val low: Double = 0.0,
+                    // a ghost's hem: its coat hanging on under the belly in a row of rounded points (CatMoves.js body.hem, hemD)
+                    val hem: Double = 0.0) {
         companion object {
             val CAT = Plan()
             private val read = HashMap<String, Plan>()
@@ -128,7 +130,7 @@ object CatGeometry {
                         t.optDouble("tuft", 0.0), t.optDouble("taper", 0.0), t.optDouble("fin", 0.0), t.optDouble("sweep", 0.0),
                         b.optDouble("rear", 0.0), t.optDouble("flipper", 0.0),
                         h.optDouble("eyeX", 0.0), h.optDouble("eyeY", 0.0), b.optString("shape", ""), h.optDouble("pouch", 0.0), h.optDouble("whiskerLen", 1.0),
-                        h.optString("skull", ""), h.optDouble("eyeGap", 0.0), l.optString("fore", ""), t.optDouble("brush", 0.0), h.optInt("eyes", 2), t.optDouble("lieRoot", 0.0), t.optDouble("point", 0.0), l.optDouble("fold", 0.0), t.optDouble("links", 0.0), b.optDouble("upright", 0.0), h.optDouble("low", 0.0))
+                        h.optString("skull", ""), h.optDouble("eyeGap", 0.0), l.optString("fore", ""), t.optDouble("brush", 0.0), h.optInt("eyes", 2), t.optDouble("lieRoot", 0.0), t.optDouble("point", 0.0), l.optDouble("fold", 0.0), t.optDouble("links", 0.0), b.optDouble("upright", 0.0), h.optDouble("low", 0.0), b.optDouble("hem", 0.0))
                 } }
             }
         }
@@ -371,6 +373,21 @@ object CatGeometry {
         through(listOf(nape, if (crest != 0.0) pt(m[0], m[1] - crest) else m) + c.t.subList(1, 6) + listOf(pt(max(c.t[5][0], c.b[5][0]) + 0.1, (c.t[5][1] + c.b[5][1]) / 2)) +
             c.b.subList(1, 6).reversed() + listOf(throat), true) }
 
+    // a ghost's hem (a plan's body.hem, k): its coat hanging on under the belly in a row of rounded points, as a sheet's,
+    // never below the floor (lying, it gathers up under it); first: the hem from just inside the belly; second: its wavy lower line
+    fun hemD(c: Trunk, k: Double): Pair<String, String> {
+        val n = 10; val fl = c.floor - 0.15
+        fun low(p: DoubleArray, h: Double) = pt(p[0], min(p[1] + h * k, fl))
+        val top = (0..n).map { along(c.b, 0.08 + 0.86 * it / n) }
+        val edge = StringBuilder("M${f(top[0][0])} ${f(top[0][1])}")
+        for (i in 0 until n) {
+            val a = top[i]; val b = top[i + 1]
+            val m = low(pt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), 2.4); val e = low(b, if (i == n - 1) 0.0 else 0.7)
+            edge.append("Q${f(m[0])} ${f(m[1])} ${f(e[0])} ${f(e[1])}")
+        }
+        val back = top.reversed().joinToString("") { "L${f(it[0])} ${f(it[1] - 0.6)}" }
+        return Pair(edge.toString() + back + "Z", edge.toString())
+    }
     // a band of the trunk between two depths (0 the back, 1 the belly) from u0 to u1, thin at both ends
     fun bandD(c: Trunk, u0: Double, u1: Double, v0: Double, v1: Double): String = per(c, listOf("band", u0, u1, v0, v1)) { bandOf(c, u0, u1, v0, v1) }
     private fun bandOf(c: Trunk, u0: Double, u1: Double, v0: Double, v1: Double): String {

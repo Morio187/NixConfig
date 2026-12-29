@@ -1305,6 +1305,20 @@ function trunkD(c, nape, throat) {
     const S = c.P && shapes[c.P.body.shape], m = mixP(nape, c.t[1], 0.55);
     return through([nape, S && S.crest ? [m[0], m[1] - S.crest] : m].concat(c.t.slice(1), [[Math.max(c.t[5][0], c.b[5][0]) + 0.1, (c.t[5][1] + c.b[5][1]) / 2]], c.b.slice(1).reverse(), [throat]), true);
 }
+// a ghost's hem (a plan's body.hem, k): its coat hanging on under the belly in a row of rounded points, as a sheet's,
+// never below the floor (lying, it gathers up under it); d: the hem from just inside the belly; edge: its wavy lower line
+function hemD(c, k) {
+    const n = 10, top = [], f = c.floor - 0.15, low = (p, h) => [p[0], Math.min(p[1] + h * k, f)];
+    for (let i = 0; i <= n; i++)
+        top.push(along(c.b, 0.08 + 0.86 * i / n));
+    let edge = `M${n2(top[0][0])} ${n2(top[0][1])}`;
+    for (let i = 0; i < n; i++) {
+        const a = top[i], b = top[i + 1], m = low([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], 2.4), e = low(b, i === n - 1 ? 0 : 0.7);
+        edge += `Q${n2(m[0])} ${n2(m[1])} ${n2(e[0])} ${n2(e[1])}`;
+    }
+    const back = top.slice().reverse().map(p => `L${n2(p[0])} ${n2(p[1] - 0.6)}`).join("");
+    return { d: edge + back + "Z", edge };
+}
 // a band of the trunk between two depths (0 the back, 1 the belly) from u0 to u1, thin at both ends
 function bandD(c, u0, u1, v0, v1) {
     const a = [], b = [];
