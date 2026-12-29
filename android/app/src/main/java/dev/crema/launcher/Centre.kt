@@ -31,6 +31,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -293,41 +295,60 @@ private fun BaristaModes(look: Look, p: Palette, open: (Intent) -> Unit) {
             .clickable(role = androidx.compose.ui.semantics.Role.Button) { open(Barista.accessPage()) }.padding(vertical = 6.dp))
 }
 
-// the commute (Commute.kt): off until turned on, its switch naming where the stop numbers go; read only while the centre
-// shows and home is in front (never with the screen off), every 2 minutes as the laptop's
+// the commute (Commute.kt): off until turned on, its switch naming what goes where; stops are found by name, the name sent
+// only on pressing search; the boards read only while the centre shows and home is in front (never with the screen off),
+// every 2 minutes as the laptop's
 @Composable
 private fun CommuteBoards(look: Look, p: Palette) {
     val ctx = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     var on by remember { mutableStateOf(Commute.on(ctx)) }
-    var typed by remember { mutableStateOf(Commute.typed(ctx)) }
+    var picked by remember { mutableStateOf(Commute.picked(ctx)) }
+    var query by remember { mutableStateOf("") }
+    var found by remember { mutableStateOf<List<Commute.Stop>?>(emptyList()) }
+    var searched by remember { mutableStateOf(false) }
     var boards by remember { mutableStateOf<List<Commute.Board>?>(emptyList()) }
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    val stops = Commute.stops(typed)
-    LaunchedEffect(on, stops) {
+    LaunchedEffect(on, picked) {
         boards = emptyList()
-        if (on && stops.isNotEmpty()) { delay(1000) // a number still being typed isn't sent
-            owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { while (true) {
-                boards = withContext(Dispatchers.IO) { Commute.read(ctx) }; delay(120_000) } } }
+        if (on && picked.isNotEmpty()) owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { while (true) {
+            boards = withContext(Dispatchers.IO) { Commute.read(ctx) }; delay(120_000) } }
     }
+    fun search() { if (query.isNotBlank()) scope.launch { found = withContext(Dispatchers.IO) { Commute.search(query) }; searched = true } }
     val small = @Composable { s: String, tag: String -> Text(s, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.testTag(tag).padding(top = 6.dp)) }
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("commute-on").toggleable(on, role = androidx.compose.ui.semantics.Role.Switch) { on = it; Commute.switch(ctx, it) },
         verticalAlignment = Alignment.CenterVertically) {
-        Text(Words.of("Departures from v6.bvg.transport.rest: only the stop numbers you add are sent"), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.weight(1f).padding(end = 12.dp))
+        Text(Words.of("Departures from v6.bvg.transport.rest: only a stop name you search for (when you press search) and your stops are sent"), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.weight(1f).padding(end = 12.dp))
         androidx.compose.material3.Switch(on, null, colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = p.accent, checkedThumbColor = p.accentInk))
     }
     if (!on) return
-    androidx.compose.foundation.text.BasicTextField(typed, { typed = it; Commute.type(ctx, it) }, singleLine = true,
-        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
-        textStyle = androidx.compose.ui.text.TextStyle(color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp), cursorBrush = androidx.compose.ui.graphics.SolidColor(p.accent),
-        modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("commute-stops"),
-        decorationBox = { field -> Box(Modifier.heightIn(min = 44.dp).background(p.sunken, RoundedCornerShape((10 * look.world.round).dp)).padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
-            if (typed.isEmpty()) Text(Words.of("Stop numbers, as 900100003, comma between"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 15.sp); field() } })
     val b = boards
-    if (stops.isEmpty()) return
-    if (b == null) small(Words.of("No departures just now: offline, or BVG isn't answering."), "commute-calm")
-    else for ((i, board) in b.withIndex()) Column(Modifier.testTag("commute-board-$i").padding(top = 8.dp)) {
-        Text(board.name, color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-        for (l in board.lines) Text(l, color = if ("+" in l || l.endsWith(Words.of("cancelled"))) p["cherry"] else p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+    for ((i, stop) in picked.withIndex()) Column(Modifier.testTag("commute-board-$i").padding(top = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stop.name.ifEmpty { b?.getOrNull(i)?.name ?: "…" }, color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            // the × as small as drawn, its touch the 48 dp a finger needs
+            Text("×", color = p.ink, fontSize = 20.sp, modifier = Modifier.testTag("commute-remove-$i").semantics { contentDescription = Words.of(ctx, "Remove") }
+                .clip(RoundedCornerShape(50)).clickable { picked = picked - stop; Commute.pick(ctx, picked) }.sizeIn(minWidth = 48.dp, minHeight = 48.dp).wrapContentSize().padding(horizontal = 10.dp))
+        }
+        for (l in b?.getOrNull(i)?.lines.orEmpty()) Text(l, color = if ("+" in l || l.endsWith(Words.of("cancelled"))) p["cherry"] else p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+    }
+    if (picked.isNotEmpty() && b == null) small(Words.of("No departures just now: offline, or BVG isn't answering."), "commute-calm")
+    if (picked.size >= 4) return
+    Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.foundation.text.BasicTextField(query, { query = it }, singleLine = true,
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+            keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { search() }),
+            textStyle = androidx.compose.ui.text.TextStyle(color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp), cursorBrush = androidx.compose.ui.graphics.SolidColor(p.accent),
+            modifier = Modifier.weight(1f).padding(end = 8.dp).testTag("commute-find"),
+            decorationBox = { field -> Box(Modifier.heightIn(min = 44.dp).background(p.sunken, RoundedCornerShape((10 * look.world.round).dp)).padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
+                if (query.isEmpty()) Text(Words.of("Find a stop by name"), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 15.sp); field() } })
+        Chip(look, p, Words.of("Search"), "commute-search") { search() }
+    }
+    val f = found
+    if (searched && f.isNullOrEmpty()) small(Words.of("No stop found: try another name, or BVG isn't answering."), "commute-none")
+    FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        for ((i, stop) in f.orEmpty().filter { s -> picked.none { it.id == s.id } }.withIndex())
+            Chip(look, p, stop.name, "commute-found-$i") { picked = picked + stop; Commute.pick(ctx, picked); found = emptyList(); searched = false; query = "" }
     }
 }
 

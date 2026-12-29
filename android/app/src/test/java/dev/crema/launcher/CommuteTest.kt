@@ -39,4 +39,19 @@ class CommuteTest {
         fetchForTests = { "<html>busy</html>" }
         assertNull(Commute.read(listOf("900230999")) { it })
     }
+
+    @Test fun aStopIsFoundByNameAndOnlyStopsComeBack() {
+        val asked = mutableListOf<String>()
+        fetchForTests = { asked.add(it); """[{"type":"stop","id":"900230003","name":"S Griebnitzsee Bhf"},{"type":"station","id":"900230003","name":"S Griebnitzsee Bhf"},
+            {"type":"stop","id":"de:12054:900230999","name":"Griebnitzsee/Ufer"},{"type":"location","id":"1","name":"Griebnitzstraße 5"},
+            {"type":"stop","id":"900230004","name":""},{"type":"station","id":"900230005","name":"Griebnitzsee, Rudolf-Breitscheid-Str."}]""" }
+        assertEquals(listOf("900230003" to "S Griebnitzsee Bhf", "900230005" to "Griebnitzsee, Rudolf-Breitscheid-Str."),
+            Commute.search(" Griebnitzsee & Co ")!!.map { it.id to it.name })
+        assertEquals(listOf("https://v6.bvg.transport.rest/locations?query=Griebnitzsee+%26+Co&results=6&poi=false&addresses=false"), asked)
+        assertTrue(asked.all { java.net.URI(it).host == Commute.HOST })
+        fetchForTests = { throw java.io.IOException("offline") }
+        assertNull(Commute.search("Griebnitzsee"))
+        fetchForTests = { "<html>busy</html>" }
+        assertNull(Commute.search("Griebnitzsee"))
+    }
 }

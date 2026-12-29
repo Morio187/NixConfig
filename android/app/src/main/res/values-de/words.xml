@@ -897,8 +897,9 @@
     <string name="w_brew_channel">Brüht gerade</string>
     <string name="w_brew_inexact">Ohne genaue Wecker kommt das Ende vielleicht etwas später; tippen, um sie zu erlauben</string>
     <string name="w_commute">Arbeitsweg</string>
-    <string name="w_commute_switch">Abfahrten von v6.bvg.transport.rest: gesendet werden nur die Haltestellennummern, die du einträgst</string>
-    <string name="w_commute_stops">Haltestellennummern, etwa 900100003, mit Komma dazwischen</string>
+    <string name="w_commute_switch">Abfahrten von v6.bvg.transport.rest: gesendet werden nur ein Haltestellenname, den du suchst (wenn du auf Suchen tippst), und deine Haltestellen</string>
+    <string name="w_commute_find">Haltestelle nach Namen suchen</string>
+    <string name="w_commute_none">Keine Haltestelle gefunden: versuch einen anderen Namen, oder die BVG antwortet nicht.</string>
     <string name="w_commute_silent">Gerade keine Abfahrten: offline, oder die BVG antwortet nicht.</string>
     <string name="w_commute_cancelled">fällt aus</string>
     <string name="w_commute_scheduled">laut Plan</string>
