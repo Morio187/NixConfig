@@ -254,6 +254,11 @@ fun ControlCentre(look: Look, p: Palette, clean: (() -> Unit)? = null, close: ()
                     Chip(look, p, "Pomodoro", "brew-pomodoro") { brewFor(25, pomo = true) }
                 }
             }
+            // without exact alarms the end stays inexact, as before: one line says so, a tap opens Android's page to allow them
+            val exact = remember(tick) { Brew.exact(ctx) }
+            if (!exact) Text(Words.of("Without exact alarms the end may come a little late; tap to allow them"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp,
+                modifier = Modifier.padding(top = 8.dp).testTag("brew-inexact").clip(RoundedCornerShape(r))
+                    .clickable { open(Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:" + ctx.packageName))) })
             title("Specials board")
             MediaBoard(look, p)
             OrderSpike(look, p, close)

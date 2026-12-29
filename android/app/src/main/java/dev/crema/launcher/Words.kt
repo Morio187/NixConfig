@@ -892,6 +892,8 @@ object Words {
         "Bluetooth battery" to R.string.w_glance_bt,
         "Turned on, it asks for Bluetooth access, only to read your connected devices' battery here" to R.string.w_glance_bt_sub,
         "Bluetooth access was refused, so no levels show" to R.string.w_glance_bt_refused,
+        "Brewing now" to R.string.w_brew_channel,
+        "Without exact alarms the end may come a little late; tap to allow them" to R.string.w_brew_inexact,
     )
     @Composable fun of(en: String): String = ids[en]?.let { stringResource(it) } ?: en
     // the same outside composition (TalkBack's action names, built in semantics blocks and Moves); no context: the English.

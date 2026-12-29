@@ -895,4 +895,6 @@
     <string name="w_glance_bt">Bluetooth battery</string>
     <string name="w_glance_bt_sub">Turned on, it asks for Bluetooth access, only to read your connected devices\' battery here</string>
     <string name="w_glance_bt_refused">Bluetooth access was refused, so no levels show</string>
+    <string name="w_brew_channel">Brewing now</string>
+    <string name="w_brew_inexact">Without exact alarms the end may come a little late; tap to allow them</string>
 </resources>

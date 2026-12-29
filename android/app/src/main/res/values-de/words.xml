@@ -894,4 +894,6 @@
     <string name="w_glance_bt">Bluetooth-Akku</string>
     <string name="w_glance_bt_sub">Eingeschaltet fragt es nach Bluetooth-Zugriff, nur um hier den Akku deiner verbundenen Geräte zu lesen</string>
     <string name="w_glance_bt_refused">Bluetooth-Zugriff wurde abgelehnt, darum steht hier kein Akkustand</string>
+    <string name="w_brew_channel">Brüht gerade</string>
+    <string name="w_brew_inexact">Ohne genaue Wecker kommt das Ende vielleicht etwas später; tippen, um sie zu erlauben</string>
 </resources>

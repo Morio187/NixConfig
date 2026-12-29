@@ -20,6 +20,7 @@
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
     <!-- only the debug proof hook posts one (HomeActivity, the notify extra) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" /> <!-- the brew timer's end on the dot, once the user allows it on Android's page; never USE_EXACT_ALARM -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" /> <!-- the glance's Bluetooth battery line, asked as it is turned on: connected devices' levels, read on the phone only -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" /> <!-- the barista modes' Do not disturb: Android lists crema on its access page only with it; the user switches it on there -->
     <!-- Clean up (CleanUp.kt): sorting the user's files and finding unused folders; only once the user turns on All files access -->

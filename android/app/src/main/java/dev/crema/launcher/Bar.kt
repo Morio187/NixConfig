@@ -83,7 +83,9 @@ object Gauges {
 
 // The brew timer (crema/services/Brew.qml): a countdown from the bar cup, a ticket when it ends. Pomodoro: 25 minutes on,
 // 5 off, round and round until stopped. The end is an alarm, so it rings with home closed.
-// shortcut: an inexact alarm (exact ones need a permission crema hasn't), so the ticket may come a little late in deep sleep
+// The end is exact once the user allows exact alarms (SCHEDULE_EXACT_ALARM, Android's own page, from the brew timer's line);
+// without it the alarm stays inexact, so the ticket may come a little late in deep sleep. While something brews an ongoing
+// notification counts down to the end; it goes when the brew ends or is stopped
 // shortcut: a restart drops the alarm, so a brew running then never rings (the cup still drains, from the kept end); a
 // BOOT_COMPLETED receiver setting it again (one more permission) if brews must outlive a restart
 object Brew {
@@ -103,12 +105,26 @@ object Brew {
 
     fun start(ctx: Context, min: Int, pomo: Boolean = pomodoro, rest: Boolean = false, from: Long = System.currentTimeMillis()) {
         of(ctx); minutes = min; end = from + min * 60_000L; pomodoro = pomo; resting = rest; save(ctx)
-        runCatching { ctx.getSystemService(AlarmManager::class.java).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, end, alarm(ctx)) }
+        runCatching { ctx.getSystemService(AlarmManager::class.java).run {
+            if (exact(ctx)) setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, end, alarm(ctx)) else setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, end, alarm(ctx)) } }
             .onFailure { android.util.Log.w("crema-brew", "no alarm", it) }
+        brewing(ctx)
     }
+    fun exact(ctx: Context) = ctx.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+    // the countdown while it brews: ongoing, quiet, a chronometer counting down to the end (none without notifications allowed)
+    private fun brewing(ctx: Context) = runCatching {
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel("brewing", Words.of(ctx, "Brewing now"), NotificationManager.IMPORTANCE_LOW))
+        val title = if (!pomodoro) Words.of(ctx, "%1\$d-minute brew").format(minutes) else Words.of(ctx, if (resting) "Pomodoro · break" else "Pomodoro · work")
+        nm.notify(BREWING, android.app.Notification.Builder(ctx, "brewing").setSmallIcon(R.drawable.ic_crema_mono).setContentTitle(title)
+            .setOngoing(true).setOnlyAlertOnce(true).setWhen(end).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
+            .setContentIntent(PendingIntent.getActivity(ctx, 0, Intent(ctx, HomeActivity::class.java), PendingIntent.FLAG_IMMUTABLE)).build())
+    }
+    const val BREWING = 8
     fun stop(ctx: Context) {
         of(ctx); end = 0; minutes = 0; pomodoro = false; resting = false; save(ctx)
         runCatching { ctx.getSystemService(AlarmManager::class.java).cancel(alarm(ctx)) }
+        runCatching { ctx.getSystemService(NotificationManager::class.java).cancel(BREWING) }
     }
     private fun save(ctx: Context) = prefs(ctx).edit().putLong("brewEnd", end).putInt("brewMin", minutes).putBoolean("brewPomo", pomodoro).putBoolean("brewRest", resting).apply()
     private fun alarm(ctx: Context) = PendingIntent.getBroadcast(ctx, 7, Intent(ctx, BrewDone::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
