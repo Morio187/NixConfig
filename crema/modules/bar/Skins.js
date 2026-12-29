@@ -3224,7 +3224,114 @@ const recast = {
             { f: "#5a8ac8", s: "#24406a", w: 0.2, d: "M14.2 5.2V-5H15.2V5.2Z" + T },
             { f: "#5a8ac8", s: "#24406a", w: 0.2, d: "M14.7 -5Q12.8 -7 12.2 -5.6Q12.6 -4.8 14.7 -5ZM14.7 -5Q16.6 -7 17.2 -5.6Q16.8 -4.8 14.7 -5Z" + T }] ,
         top: [{ f: "#5a2a5a", s: "#24102a", w: 0.25, d: "M3.4 1.4L3.6 -1.2Q6.5 -2 9.4 -1.2L9.6 1.4Q6.5 2.2 3.4 1.4Z" }, { f: "#7a4a7a", d: ell(6.5, -1.2, 2.9, 0.7) },
-            { s: "#d8a838", w: 0.35, d: "M3.5 0.9Q6.5 1.7 9.5 0.9" }] }; }
+            { s: "#d8a838", w: 0.35, d: "M3.5 0.9Q6.5 1.7 9.5 0.9" }] }; },
+    // a dark pack on the back, laid stiff: a tall case, a ribbed block on top, a lit blue bar on its face, a big round
+    // drum at its foot standing out behind it, red lights round the drum's rim; the wand clipped upright at its front,
+    // a silver tip at the top and a clear tube at the bottom, a black ribbed hose hanging from the pack's foot in one loop
+    // to the wand's foot; no emblem (b6-pack2/w2 for the case, the ribbed block, the blue bar and the round drum at its
+    // foot with its red lights; w3 for the wand clipped upright at the side and its hose)
+    "kona-ristretto": () => { const T = "M8 2M22 5"; // the pack, hose and wand laid stiff together
+        return { name: "Ghostpurrsters", tags: ["common"], stripes: false,
+        body: [{ f: "#40444c", s: "#141518", w: 0.3, d: "M11.8 4.4V-5.4Q11.8 -6.2 12.6 -6.2H17.6Q18.4 -6.2 18.4 -5.4V0.4H15.6V4.4Z" + T },
+            { s: "#9aa0aa", w: 0.3, d: "M12.2 4V-5.3Q12.2 -5.8 12.7 -5.8H16.4" + T },
+            { f: "#6e737c", s: "#141518", w: 0.25, d: "M12.6 -7.8H16V-6.2H12.6Z" + T }, { s: "#3a3d44", w: 0.25, d: "M13.7 -7.7V-6.3M14.9 -7.7V-6.3" + T },
+            { f: "#5ab4f0", s: "#123a5a", w: 0.15, d: "M16.6 -5H17.6V-1.4H16.6Z" + T },
+            { f: "#2a2c32", s: "#141518", w: 0.3, d: oval(16.8, 2.4, 3.2, 3) + T }, { s: "#8a8e98", w: 0.35, d: oval(16.8, 2.4, 2.2, 2) + T },
+            { f: "#ff3a1e", s: "#5a0a04", w: 0.12, d: oval(14.7, 2.6, 0.45, 0.45) + oval(16.8, 0.4, 0.45, 0.45) + oval(18.9, 2.2, 0.45, 0.45) + oval(16.6, 4.4, 0.45, 0.45) + T },
+            { s: "#141518", w: 1, d: "M13.2 4.4Q12.6 9.4 10.4 8.8Q9.2 8.4 9.6 4.4" + T }, { s: "#555962", w: 0.3, d: "M13 5.6L12.3 5.6M12.6 7L11.9 6.8M11.6 8.4L11.4 7.8M10.2 8.4L10.4 7.8M9.6 7L9 7.2M9.6 5.6L9 5.6" + T },
+            { f: "#1c1d20", s: "#0a0a0c", w: 0.2, d: "M8.8 -6.6H10.6V3H8.8Z" + T }, { f: "#c8ccd4", s: "#3a3e46", w: 0.15, d: "M9 -7.8H10.4V-6.6H9Z" + T },
+            { f: "#c8dce4", s: "#4a5a62", w: 0.15, d: "M9.1 3H10.3V4.6H9.1Z" + T }, { s: "#9aa0aa", w: 0.25, d: "M9.3 -6.2V0" + T }] }; },
+    // a tall olive canvas pack on the back, laid stiff, a rolled blanket strapped across its top, a coil of rope hung on its
+    // front edge; the large thing is a flat round frying pan in light steel with a dark rim, hung outside the pack at its back
+    // edge by its handle, the handle up (b6-pan/w3 for the round pan, its rim and the long straight handle; w1 for the
+    // flat bowl inside the rim; b6-framepack/w4 for the straps round the load; w3 for a soft pack's flap)
+    "peruvian-ristretto": () => { const T = "M8 2M22 5"; // the pack, the pan and the rope laid stiff together
+        return { name: "Samwhisker", tags: ["common"], stripes: false,
+        body: [{ s: "#2a2a2e", w: 1.2, d: "M22.6 -2.4L23.4 -8.4" + T }, { s: "#8a8e96", w: 0.5, d: "M22.6 -2.4L23.4 -8.4" + T }, { s: "#2a2a2e", w: 0.25, d: oval(23.3, -7.6, 0.25, 0.25) + T },
+            { f: "#3a3c42", s: "#141518", w: 0.35, d: oval(22.4, 1.6, 4.6, 4.3) + T }, { f: "#d4d8de", d: oval(22.4, 1.6, 3.9, 3.6) + T }, { f: "#a4a8b0", s: "#7a7e86", w: 0.2, d: oval(22.6, 1.9, 2.7, 2.4) + T }, { s: "#f2f4f6", w: 0.35, d: "M19.4 0.2Q20 -1.4 21.8 -1.8" + T },
+            { f: "#8a8a5a", s: "#34341c", w: 0.3, d: "M11 5.2V-3.2Q11 -4 11.8 -4H18.8Q19.6 -4 19.6 -3.2V5.2Z" + T }, { f: "#70703e", d: "M17.8 -4H18.8Q19.6 -4 19.6 -3.2V5.2H17.8Z" + T },
+            { s: "#34341c", w: 0.3, d: "M11.2 -1.6H19.4" + T },
+            { f: "#c4b48c", s: "#4a4230", w: 0.3, d: "M11.4 -4Q9.8 -4 9.8 -5.6Q9.8 -7.2 11.4 -7.2H19.2Q20.8 -7.2 20.8 -5.6Q20.8 -4 19.2 -4Z" + T }, { s: "#5a5038", w: 0.25, d: oval(11.2, -5.6, 0.9, 1.3) + T },
+            { s: "#3a2c18", w: 0.45, d: "M13.4 -7.3V-3.9M17.6 -7.3V-3.9" + T },
+            { s: "#d8b470", w: 0.5, d: oval(10.6, 1.6, 1, 1.6) + oval(10.4, 1.8, 0.6, 1.1) + T }] }; },
+    // a round-topped blue shield over most of the back, laid stiff, a steel rim, its foot pointed over the flank, no
+    // crest; a sword's hilt standing up behind it over the shoulder: a broad crossguard, a wrapped grip, a round pommel
+    // (b6-shield/w1 for a shield's outline only; b6-hilt/w2 for the straight crossguard and the round pommel)
+    "panama-ristretto": () => { const T = "M8 2M22 5"; // the shield and hilt laid stiff together
+        return { name: "The Legend of Kitda", tags: ["common"], stripes: false,
+        body: [{ s: "#a8b0bc", w: 0.9, d: "M11.2 -7.4L13.6 -2" + T },
+            { f: "#2e5aa8", s: "#101e3e", w: 0.35, d: "M8.8 2.4V-2.2Q8.8 -7.2 15 -7.2Q21.2 -7.2 21.2 -2.2V2.4Q21.2 6.8 15 9.6Q8.8 6.8 8.8 2.4Z" + T },
+            { f: "#24488a", d: "M18 -6.8Q21.2 -5.6 21.2 -2.2V2.4Q21.2 6.8 15 9.6Q19.2 6.6 19.2 2.4V-2.2Q19.2 -5 18 -6.8Z" + T },
+            { s: "#c0c8d4", w: 0.55, d: "M9.6 2.4V-2.2Q9.6 -6.4 15 -6.4Q20.4 -6.4 20.4 -2.2V2.4Q20.4 6.2 15 8.7Q9.6 6.2 9.6 2.4" + T },
+            { s: "#3a2416", w: 1.2, d: "M11.2 -7.4L9.9 -10.4" + T }, { s: "#8a5a34", w: 0.7, d: "M11.2 -7.4L9.9 -10.4" + T }, { s: "#d8c8a0", w: 0.25, d: "M10.6 -8.6L11.3 -8.9M10.2 -9.6L10.9 -9.9" + T },
+            { s: "#2a3040", w: 1.1, d: "M9.2 -6.5L13.2 -8.3" + T }, { s: "#a8b8d0", w: 0.6, d: "M9.2 -6.5L13.2 -8.3" + T },
+            { f: "#a8b8d0", s: "#2a3040", w: 0.25, d: oval(9.6, -11, 0.9, 0.9) + T }] }; },
+    // a small crooked house on the back, laid stiff: a timbered lower floor, a narrower floor leaning on it under a
+    // steep slate turret roof, a red tiled roof of another pitch beside it with a brick chimney and a puff of smoke,
+    // lit windows (b6-crookedhouse/w2 for the dark timbers on pale walls and a pitched tiled roof; w1 for windows
+    // set into a timbered upper floor; the lean and the mismatch are our own)
+    "ethiopian-ristretto": () => { const T = "M8 2M22 5"; // the house laid stiff
+        return { name: "Howl's Meowing Castle", tags: ["common"], stripes: false,
+        body: [{ f: "#e8dcc0", s: "#3a2a1a", w: 0.3, d: "M10.2 5.2L10.4 -0.2H20.2L20 5.2Z" + T }, { s: "#4a3222", w: 0.35, d: "M13.6 -0.1V5.1M17 -0.1V5.1M10.4 2.4H20M13.6 2.4L17 -0.1" + T },
+            { f: "#f2c050", s: "#4a3222", w: 0.15, d: "M11.4 3.2H12.8V4.6H11.4ZM17.8 3.2H19.2V4.6H17.8Z" + T },
+            { f: "#a8b0b8", s: "#2e3238", w: 0.3, d: "M11 -0.1L11.8 -5H15.8L15.8 -0.1Z" + T }, { f: "#f2c050", s: "#2e3238", w: 0.15, d: "M12.8 -3.8H14.4V-2.2H12.8Z" + T },
+            { f: "#4a5a7a", s: "#1e2638", w: 0.3, d: "M10.8 -4.8L13.4 -11L16.6 -4.8Z" + T }, { f: "#3a4862", d: "M13.4 -11L16.6 -4.8H14.8Z" + T },
+            { f: "#8a4a3a", s: "#2a1810", w: 0.25, d: "M18 -3.2V-6H19.4V-3.2Z" + T },
+            { f: "#b84a30", s: "#4a1a0e", w: 0.3, d: "M15.4 0L16.8 -3.6H20.2L21.4 0Z" + T }, { s: "#7a2a18", w: 0.2, d: "M15.9 -1.2H20.9M16.4 -2.4H20.5" + T },
+            { f: "#d8d6d0", o: 0.85, d: oval(19, -7.2, 0.9, 0.7) + oval(20.2, -8.2, 1.1, 0.8) + T }] }; },
+    // a charcoal coat; six big plates standing up along the back from the neck to the root of the tail, following it,
+    // pointed and ragged like maple leaves, small at the neck and tail and clearly biggest over the middle, mid grey with
+    // a pale edge, gaps between them so the row's top line is jagged; no wings (b6-plates/w3 for the row from the side,
+    // the largest over the middle and their ragged edges; w2 for how they stand off the back)
+    // a thin dark outline under the pale edge, as the other props have: on latte the pale edge alone melted into the cream
+    "mexican-ristretto": () => { const d = [[1.8, 2.4, 2.4], [5, 3.6, 4.6], [9, 4.4, 7.4], [13, 4, 6], [16.4, 3.2, 4], [19.2, 2.2, 2.4]]
+            .map(([c, w, h]) => "M" + [[-0.12, 0], [-0.3, -0.24], [-0.5, -0.3], [-0.38, -0.44], [-0.5, -0.64], [-0.28, -0.6], [-0.3, -0.84], [-0.13, -0.7], [0, -1], [0.13, -0.7], [0.3, -0.84], [0.28, -0.6], [0.5, -0.64], [0.38, -0.44], [0.5, -0.3], [0.3, -0.24], [0.12, 0]]
+                .map(([x, y]) => r2(c + x * w) + " " + (y ? r2(y * h) : 0.4)).join("L") + "Z").join("");
+        return { name: "Catzilla", tags: ["common"], fur: "#3c3c40", shade: "#28282c", stripes: false,
+        body: [{ f: "#8c8c88", s: "#1e1e22", w: 0.8, uv: true, d }, { f: "#8c8c88", s: "#e8e8e2", w: 0.35, uv: true, d }] }; },
+    // a rounded one-colour orange suit over the whole cat, its back raised into a dome so the body reads as one bean; the
+    // head inside a hood of the same suit, no ears, one wide pale visor across the face with a glint; a small square pack
+    // on the dome of the back (b6-spacesuit/w1 for a one-colour suit with a wide dark-rimmed visor; w4 for a square pack
+    // on the back; drawn round and plain, away from our white bubble-helmet Astronaut)
+    "brazilian-ristretto": () => ({ name: "Among Paws", tags: ["common"], fur: "#e07a2a", shade: "#b45a1a", ear: "none", stripes: false,
+        body: [coat({ f: "#e07a2a", under: false, d: "M-0.6 0.6Q4 -2.6 10 -2.8Q16 -2.6 20.6 0.6V10.6H-0.6Z" }), coat({ f: "#b45a1a", under: false, d: "M14 -2.4Q18.4 -1.6 20.6 0.6V10.6H18.6Q19.4 4 14 -2.4Z" }),
+            { f: "#c4661e", s: "#6a3008", w: 0.3, uv: true, d: "M7.6 -2.6V-6.6H12.4V-2.6Z" }, { f: "#a8521a", uv: true, d: "M11 -2.6V-6.6H12.4V-2.6Z" }],
+        top: [{ f: "#e07a2a", s: "#6a3008", w: 0.3, d: "M0.6 8.6Q0 1.6 6.5 1.2Q13 1.6 12.4 8.6Z" }, { f: "#b45a1a", d: "M9.6 1.8Q13 2.8 12.4 8.6H10.8Q11.4 4 9.6 1.8Z" },
+            { f: "#b8dcea", s: "#3a4a58", w: 0.35, d: "M1.4 6Q1.4 3.8 4.4 3.8H8.6Q11.6 3.8 11.6 6Q11.6 8.2 8.6 8.2H4.4Q1.4 8.2 1.4 6Z" }, { f: "#8ab0c4", d: "M1.6 6.8Q4 8.2 8.6 8.2Q11.6 8.2 11.6 6Q10.4 7.4 6.5 7.4Q3 7.4 1.6 6.8Z" },
+            { s: "#ffffff", w: 0.4, d: "M3.2 5Q4.4 4.5 6.4 4.5" }] }),
+    // a pale grey cube carried on the back, laid stiff: a big rounded plate on each corner, a short one on the middle of
+    // each edge, a round plate in the middle with one soft pink spot, no heart (b6-cube2/w5 for the corner and edge
+    // plates round a round middle plate; w4 for the grey of the plain cube under them)
+    "guatemalan-ristretto": () => { const T = "M8 2M22 5"; // the cube laid stiff
+        return { name: "Weighted Companion Cat", tags: ["common"], stripes: false,
+        body: [{ f: "#9aa0a6", s: "#3e4248", w: 0.3, d: "M10.6 5.2V-4.4H20.2V5.2Z" + T },
+            { f: "#e8eaec", s: "#5e6268", w: 0.25, d: ["M10.4 -4.6H13.8Q14.1 -4.6 14.1 -4.3V-1.6Q14.1 -1.3 13.8 -1.3H10.9L10.4 -1.8Z", "M20.4 -4.6H17Q16.7 -4.6 16.7 -4.3V-1.6Q16.7 -1.3 17 -1.3H19.9L20.4 -1.8Z",
+                "M10.4 5.4H13.8Q14.1 5.4 14.1 5.1V2.4Q14.1 2.1 13.8 2.1H10.9L10.4 2.6Z", "M20.4 5.4H17Q16.7 5.4 16.7 5.1V2.4Q16.7 2.1 17 2.1H19.9L20.4 2.6Z",
+                "M14.7 -4.6H16.1V-3.6H14.7Z", "M14.7 5.4H16.1V4.4H14.7Z", "M10.4 -0.1H11.4V1.5H10.4Z", "M20.4 -0.1H19.4V1.5H20.4Z"].join("") + T },
+            { f: "#dcdee0", s: "#5e6268", w: 0.25, d: oval(15.4, 0.4, 1.9, 1.9) + T }, { f: "#f2a4c4", d: oval(15.4, 0.4, 1, 1) + T }] }; },
+    // in square steps: a grass-topped dirt block on the back, laid stiff, its grass edge dripping down in steps; behind
+    // it a pickaxe of square steps, its handle from the block up over the shoulder, its blue head across the top end
+    // (b6-sod2/w5 for green grass on brown earth; b6-pickaxe/w3 for the head across the end of a long handle, curving
+    // back at both points; the steps are our own)
+    "burundi-ristretto": () => { const T = "M8 2M22 5", sq = cells => cells.map(([x, y]) => `M${x} ${y}H${x + 1}V${y + 1}H${x}Z`).join(""); // the block and pick laid stiff together
+        return { name: "Minecat", tags: ["common"], stripes: false,
+        body: [{ f: "#7a5232", s: "#2e1c0e", w: 0.2, d: sq([[10, -8], [11, -7], [12, -6], [13, -5], [14, -4], [15, -3]]) + T },
+            { f: "#5ac8c0", s: "#1e4a48", w: 0.2, d: sq([[8, -5], [8, -6], [8, -7], [9, -8], [9, -9], [10, -9], [11, -10], [12, -10], [13, -10]]) + T },
+            { f: "#8a5a34", s: "#2e1c0e", w: 0.3, d: "M11.4 5.2V-2.8H19.4V5.2Z" + T }, { f: "#6a4426", d: sq([[12.4, 0.4], [16.4, 1.4], [14, 3], [17.6, -0.6]]) + T },
+            { f: "#5aa03a", s: "#24481a", w: 0.25, d: "M11.4 -2.8H19.4V-0.6H18.4V0.4H17.4V-0.6H15.4V0.4H14.4V-0.6H13.4V0.4H12.4V-0.6H11.4Z" + T }, { f: "#7cc04a", d: sq([[12.4, -2.8], [16.4, -2.8]]) + T }] }; },
+    // a wicker basket on the back, laid stiff, wider at the rim than its foot, a thick rim; over the rim a big round
+    // striped melon, a pale parsnip standing up with its leaves, a purple aubergine leaning out (b6-basket2/w1 for the
+    // woven rows and the thick rim; w2 for a round basket's rim; b6-basket/w1 for a root's taper and the leaves from its
+    // crown; w3 for the aubergine's curve and green cap)
+    "rwandan-ristretto": () => { const T = "M8 2M22 5"; // the basket and what is in it laid stiff together
+        return { name: "Purrdew Valley", tags: ["common"], stripes: false,
+        body: [{ f: "#5e2a6a", s: "#2a0e30", w: 0.25, d: "M17.8 0.4Q19 -3.4 21.6 -4.4Q23 -4.4 22.6 -3Q21.4 -0.4 19.8 0.8Z" + T }, { f: "#7cb040", d: "M17.8 0.2Q18.2 -1.2 19.2 -1.8L20.2 0.2Z" + T },
+            { f: "#3e8a3a", s: "#1a3e18", w: 0.3, d: oval(16.2, -1.2, 3.1, 2.9) + T }, { s: "#a8d070", w: 0.35, d: "M14.4 -3.6Q13.6 -1.2 14.4 1.2M16.2 -4V1.6M18 -3.6Q18.8 -1.2 18 1.2" + T },
+            { s: "#3e7a2a", w: 0.5, d: "M12.6 -5Q11.6 -8 10 -8.8M12.8 -5Q12.6 -8.4 13.4 -9.6M13 -5Q14.2 -7.2 15.6 -7.8" + T },
+            { f: "#f0e6c8", s: "#6a5a3a", w: 0.3, d: "M11.4 0.6Q11.2 -3.6 12.2 -5Q13.4 -5.2 13.9 -3.8Q14.2 -1.2 13.9 0.6Z" + T },
+            { f: "#c8945a", s: "#4a3016", w: 0.3, d: "M10.4 -0.4H20.6L19.6 5.2H11.4Z" + T }, { f: "#a8743e", d: "M18.2 -0.4H20.6L19.6 5.2H17.8Z" + T },
+            { s: "#7a4e24", w: 0.3, d: "M10.6 1.4H20.4M10.9 3H20.1M11.2 4.5H19.8M13.4 -0.4V5.2M15.8 -0.4V5.2" + T },
+            { f: "#d8a868", s: "#4a3016", w: 0.3, d: "M10 -1.2H21V0.4H10Z" + T }] }; }
 };
 for (const id in recast) {
     const r = recast[id]();
