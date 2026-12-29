@@ -73,7 +73,12 @@ class TasteSpoonTest {
         rule.waitUntil(10000) { rule.onAllNodesWithText(name, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         val i = (0..4).first { rule.onAllNodes(hasTestTag("file-$it") and hasAnyDescendant(hasText(name)), true).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("file-$i-taste", true).performScrollTo().performClick() // back from the paper, the keyboard may come up over the hits
-        rule.waitUntil(10000) { count("taste") == 1 }
+        // a rare miss (about 1 in 28, cause not found yet): say what was there, so the raw holds the evidence
+        var seen = -1
+        runCatching { rule.waitUntil(10000) { count("taste").also { seen = it } == 1 } }.onFailure {
+            throw AssertionError("the paper for $name did not show: $seen \"taste\" nodes, ${count("taste-details")} details, " +
+                "${rule.onAllNodesWithText(name, useUnmergedTree = true).fetchSemanticsNodes().size} nodes named $name", it)
+        }
         rule.waitUntil(10000) { count("taste-details") == 1 && rule.onAllNodesWithText("Reading…", useUnmergedTree = true).fetchSemanticsNodes().isEmpty() }
     }
     private fun back() { UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); rule.waitUntil(5000) { count("taste") == 0 } }
