@@ -348,7 +348,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             }
         }
     }
-    val title = @Composable { s: String -> Text(Words.of(s), color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)) }
+    val title = @Composable { s: String -> Text(Words.of(s), color = p.ink, fontFamily = look.world.display, fontSize = 26.sp.base, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)) }
     // a group's name over its container, as Android's settings head theirs
     val header = @Composable { s: String -> Text(Words.of(s), color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 8.dp)) }
     // row i of a group of n: the group is one rounded container, its rows split by hairlines; nav rows end in a chevron
@@ -483,7 +483,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             item { Spacer(Modifier.height(16.dp)); title("Screen time")
                 Text(Words.of("From Android's own usage record; crema keeps nothing and sends nothing."), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 16.dp)) }
             if (w == null) return@LazyColumn // still reading: nothing that would say "none"
-            item { Text(ScreenTime.span(totals.last()), color = p.ink, fontFamily = look.world.display, fontSize = 40.sp, modifier = Modifier.padding(start = 6.dp).testTag("screen-time-today")) }
+            item { Text(ScreenTime.span(totals.last()), color = p.ink, fontFamily = look.world.display, fontSize = 40.sp.base, modifier = Modifier.padding(start = 6.dp).testTag("screen-time-today")) }
             item {
                 Row(Modifier.fillMaxWidth().height(140.dp).padding(top = 16.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
                     for ((i, d) in days.withIndex()) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clearAndSetSemantics {
@@ -558,11 +558,11 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                     onDismissRequest = { deleting = null },
                     containerColor = p.raised, titleContentColor = p.ink, textContentColor = p.inkSoft,
                     shape = RoundedCornerShape((20 * look.world.round).dp),
-                    title = { Text(Words.of(ctx, "Delete page %1\$d?", d + 2), fontFamily = look.world.display, fontSize = 22.sp) },
-                    text = { Text(Words.of("Its apps, folders and widgets leave home. The apps stay installed, in the drawer."), fontFamily = look.world.ui, fontSize = 15.sp) },
-                    dismissButton = { androidx.compose.material3.TextButton({ deleting = null }) { Text(Words.of("Cancel"), color = p.inkSoft, fontFamily = look.world.ui) } },
+                    title = { LookText(look) { Text(Words.of(ctx, "Delete page %1\$d?", d + 2), fontFamily = look.world.display, fontSize = 22.sp.base) } }, // a dialog starts over from the system's density
+                    text = { LookText(look) { Text(Words.of("Its apps, folders and widgets leave home. The apps stay installed, in the drawer."), fontFamily = look.world.ui, fontSize = 15.sp) } },
+                    dismissButton = { androidx.compose.material3.TextButton({ deleting = null }) { LookText(look) { Text(Words.of("Cancel"), color = p.inkSoft, fontFamily = look.world.ui) } } },
                     confirmButton = { androidx.compose.material3.TextButton({ deleting = null; if (d in pages.indices) arrange(pages.indices - d) }, modifier = Modifier.testTag("page-delete-confirm")) {
-                        Text(Words.of("Delete"), color = p.accent, fontFamily = look.world.ui) } },
+                        LookText(look) { Text(Words.of("Delete"), color = p.accent, fontFamily = look.world.ui) } } },
                 ) }
             }
             return@LazyColumn

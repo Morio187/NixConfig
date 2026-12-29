@@ -254,7 +254,7 @@ fun Guide(look: Look, p: Palette, close: () -> Unit) {
     // a page of its own, as the Café club: the same ground, margins and list end
     Box(Modifier.fillMaxSize().testTag("guide").background(p.surface)) {
         Column(Modifier.fillMaxSize().pageInsets().padding(horizontal = 16.dp)) {
-            Text(Words.of(look.world.word("guide", "House guide")), Modifier.padding(start = 6.dp, top = 16.dp, bottom = 4.dp).semantics { heading() }, color = p.ink, fontFamily = look.world.display, fontSize = 28.sp)
+            Text(Words.of(look.world.word("guide", "House guide")), Modifier.padding(start = 6.dp, top = 16.dp, bottom = 4.dp).semantics { heading() }, color = p.ink, fontFamily = look.world.display, fontSize = 28.sp.base)
             BasicTextField(
                 q, { q = it }, Modifier.fillMaxWidth().padding(top = 8.dp).background(p.sunken, RoundedCornerShape((8 * look.world.round).dp)).padding(horizontal = 14.dp)
                     .testTag("guide-search").semantics { contentDescription = if (de) "Funktion finden" else "Find a feature" }, singleLine = true,
@@ -273,7 +273,7 @@ fun Guide(look: Look, p: Palette, close: () -> Unit) {
             if (found.isEmpty()) Text(if (de) "Nichts im Hausführer passt dazu" else "Nothing in the guide matches", Modifier.padding(top = 20.dp), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp)
             LazyColumn(Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp).testTag("guide-list"), list, contentPadding = pageEnd()) {
                 found.forEach { (area, items) ->
-                    item { Text(area, Modifier.padding(top = 16.dp, bottom = 4.dp).semantics { heading() }, color = p.accent, fontFamily = look.world.display, fontSize = 17.sp) }
+                    item { Text(area, Modifier.padding(top = 16.dp, bottom = 4.dp).semantics { heading() }, color = p.accent, fontFamily = look.world.display, fontSize = 17.sp.base) }
                     items(items.size) { i ->
                         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp).semantics(mergeDescendants = true) {}) {
                             Text(items[i].first, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)

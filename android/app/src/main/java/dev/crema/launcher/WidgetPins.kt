@@ -60,7 +60,7 @@ class ConfirmWidgetPin : ComponentActivity() {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)).clickable { finish() }, contentAlignment = Alignment.BottomCenter) {
                 Column(Modifier.fillMaxWidth().padding(12.dp).background(p.raised, shape).lookSurface(look, p, shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), shape)
                     .clickable(enabled = false) {}.lookInset(look).padding(20.dp).testTag("confirm-widget-pin"), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(look.world.word("pinAsk", "Add to home screen"), color = p.ink, fontFamily = look.world.display, fontSize = 20.sp)
+                    Text(look.world.word("pinAsk", "Add to home screen"), color = p.ink, fontFamily = look.world.display, fontSize = 20.sp.base)
                     if (preview != null) Image(preview, null, Modifier.padding(16.dp).size(180.dp, 120.dp).background(p.sunken, RoundedCornerShape((12 * look.world.round).dp)))
                     Text(label, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp)
                     Row(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)) {

@@ -69,7 +69,7 @@ fun Pairing(look: Look, p: Palette, radius: Dp, done: (Boolean) -> Unit) {
     Box(Modifier.fillMaxSize().background(p.surface.copy(alpha = 0.6f)).clickable { done(false) }, contentAlignment = Alignment.Center) {
         Column(Modifier.fillMaxWidth(0.88f).background(p.raised, RoundedCornerShape(radius)).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), RoundedCornerShape(radius))
             .clickable(enabled = false) {}.padding(18.dp)) {
-            Text("Pair with the laptop", color = p.ink, fontFamily = look.world.display, fontSize = 22.sp)
+            Text("Pair with the laptop", color = p.ink, fontFamily = look.world.display, fontSize = 22.sp.base)
             Text("On the laptop, run crema's pairing (node crema/sync/laptop.mjs pair) and point the camera at its code.",
                 style = ui(13f), modifier = Modifier.padding(vertical = 10.dp))
             val frame = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(radius)).background(p.sunken, RoundedCornerShape(radius))

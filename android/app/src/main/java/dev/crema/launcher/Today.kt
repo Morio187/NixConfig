@@ -139,7 +139,7 @@ fun TodaySheet(look: Look, p: Palette, radius: Dp, all: List<LauncherActivityInf
         item {
             val now = java.time.LocalDateTime.now()
             Column(Modifier.padding(start = 6.dp, bottom = 6.dp)) {
-                Text(Words.of(greeting(now.hour)), color = p.ink, fontFamily = look.world.display, fontSize = 28.sp)
+                Text(Words.of(greeting(now.hour)), color = p.ink, fontFamily = look.world.display, fontSize = 28.sp.base)
                 Text(java.text.SimpleDateFormat("EEEE d MMMM", Locale.getDefault()).format(java.util.Date()), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 15.sp)
             }
         }

@@ -163,7 +163,7 @@ fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherA
             BasicTextField(name, { name = it; if (it.isNotBlank()) rename(it.trim()) }, singleLine = true,
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
                 keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { focus.clearFocus() }),
-                textStyle = TextStyle(color = p.ink, fontFamily = look.world.display, fontSize = 22.sp, textAlign = TextAlign.Center),
+                textStyle = TextStyle(color = p.ink, fontFamily = look.world.display, fontSize = 22.sp.base, textAlign = TextAlign.Center),
                 cursorBrush = SolidColor(p.accent), modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp).testTag("folder-name"))
             // more than a page's apps: pages side by side with dots under them, as the Pixel's folder
             // shortcut: an app carried inside doesn't turn the folder's pages (swipe to its page first); add an edge flip if missed

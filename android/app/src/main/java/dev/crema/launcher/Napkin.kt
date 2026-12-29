@@ -48,7 +48,7 @@ fun Napkin(look: Look, p: Palette, close: () -> Unit) {
                 drawPath(Path().apply { moveTo(w, h - f); lineTo(w - f, h - f); lineTo(w - f, h); this.close() } /* the outline, not the napkin */, p.sunken)
             }.padding(20.dp),
         ) {
-            Text(look.world.word("napkin", "Napkin"), color = p.ink, fontFamily = look.world.display, fontSize = 20.sp)
+            Text(look.world.word("napkin", "Napkin"), color = p.ink, fontFamily = look.world.display, fontSize = 20.sp.base)
             BasicTextField(
                 text, { text = it; ctx.getSharedPreferences("crema", android.content.Context.MODE_PRIVATE).edit().putString("napkin", it.text).apply() },
                 Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 120.dp, max = 320.dp).focusRequester(at).testTag("napkin").semantics { contentDescription = "Napkin" },

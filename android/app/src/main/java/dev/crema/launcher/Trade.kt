@@ -71,7 +71,7 @@ internal fun TradeAll(look: Look, p: Palette, c: TinCounter, t: JSONObject, r: D
     val trades = t.getLong("trades"); val sale = t.getJSONObject("sale"); val n = sale.getLong("n")
     val ctx = androidx.compose.ui.platform.LocalContext.current
     Column(Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(Words.of("Trade-in"), color = p.ink, fontFamily = look.world.display, fontSize = 22.sp, modifier = Modifier.padding(horizontal = 6.dp))
+        Text(Words.of("Trade-in"), color = p.ink, fontFamily = look.world.display, fontSize = 22.sp.base, modifier = Modifier.padding(horizontal = 6.dp))
         Text(Words.of("%1\$d spares of a tier buy a skin of the tier above, one you don't have first. The most-doubled go first; one of every skin and all shinies stay.").format(t.getInt("need")),
             color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 6.dp))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -168,7 +168,7 @@ internal fun SkinCard(look: Look, p: Palette, c: TinCounter, v: ClubView, id: St
         ShowCard(p, hex(tier.getString("c")), r, 380.dp, "skin-card", Calm.still(androidx.compose.ui.platform.LocalContext.current), 0.92f, androidx.compose.animation.core.FastOutSlowInEasing) {
             Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) { // scrolls above the keyboard
                 SkinPreview(id, id == v.equipped && v.wornShiny, if (own == null) Color.Transparent else p["shadow"], Modifier.width(210.dp).aspectRatio(30f / 16f).then(if (own == null) Modifier.shape(p.inkFaint) else Modifier))
-                Text(own?.getString("name") ?: Words.of(if (secret) "A secret" else "Not yet"), color = p.ink, fontFamily = look.world.display, fontSize = 24.sp, textAlign = TextAlign.Center)
+                Text(own?.getString("name") ?: Words.of(if (secret) "A secret" else "Not yet"), color = p.ink, fontFamily = look.world.display, fontSize = 24.sp.base, textAlign = TextAlign.Center)
                 Text(if (secret) Words.of("%1\$s · no tin drops it").format(tier.getString("name")) else "${tier.getString("name")} · ${s.getString("pool")} · ${s.getString("odds")}",
                     color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center)
                 if (own != null) Text(if (own.getInt("shiny") > 0) Words.of("Drawn %1\$s× · shiny %2\$d").format(grouped(own.getLong("n")), own.getInt("shiny")) else Words.of("Drawn %1\$s×").format(grouped(own.getLong("n"))), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)

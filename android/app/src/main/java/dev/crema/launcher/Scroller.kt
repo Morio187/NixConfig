@@ -103,7 +103,7 @@ fun FastScroller(grid: LazyGridState, labels: List<String>, look: Look, p: Palet
             val half = with(density) { 28.dp.toPx() }
             Box(Modifier.offset { IntOffset(-with(density) { 52.dp.roundToPx() }, (y - half).toInt().coerceIn(0, (constraints.maxHeight - 2 * half).toInt().coerceAtLeast(0))) }
                 .requiredSize(56.dp).background(p.accent, CircleShape).testTag("scroller-letter"), contentAlignment = Alignment.Center) {
-                Text(l, color = p.accentInk, fontFamily = look.world.display, fontSize = 26.sp)
+                Text(l, color = p.accentInk, fontFamily = look.world.display, fontSize = 26.sp.base)
             }
             // the track lights while held, so the finger's place reads
             Box(Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(4.dp).background(p.accent.copy(alpha = 0.35f), RoundedCornerShape(2.dp)))

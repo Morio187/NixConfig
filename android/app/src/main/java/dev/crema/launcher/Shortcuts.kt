@@ -112,7 +112,7 @@ class ConfirmPin : ComponentActivity() {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)).clickable { finish() }, contentAlignment = Alignment.BottomCenter) {
                 Column(Modifier.fillMaxWidth().padding(12.dp).background(p.raised, shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), shape)
                     .clickable(enabled = false) {}.padding(20.dp).testTag("confirm-pin"), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(look.world.word("pinAsk", "Add to home screen"), color = p.ink, fontFamily = look.world.display, fontSize = 20.sp)
+                    Text(look.world.word("pinAsk", "Add to home screen"), color = p.ink, fontFamily = look.world.display, fontSize = 20.sp.base)
                     Box(Modifier.padding(16.dp).size(52.dp).background(p.surface, RoundedCornerShape((14 * look.world.round).dp)), contentAlignment = Alignment.Center) {
                         if (icon != null) Image(icon, null, Modifier.size(30.dp), colorFilter = ColorFilter.tint(p.ink))
                     }

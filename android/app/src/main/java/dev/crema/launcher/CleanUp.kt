@@ -167,7 +167,7 @@ fun CleanUpPage(look: Look, dark: Boolean, close: () -> Unit) {
 
     val r = (20 * look.world.round).dp
     val shape = RoundedCornerShape((12 * look.world.round).dp)
-    val title = @Composable { s: String -> Text(Words.of(s), color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)) }
+    val title = @Composable { s: String -> Text(Words.of(s), color = p.ink, fontFamily = look.world.display, fontSize = 26.sp.base, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)) }
     val header = @Composable { s: String -> Text(Words.of(s), color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 8.dp)) }
     val note = @Composable { s: String -> Text(Words.of(s), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, end = 6.dp, bottom = 12.dp)) }
     // Home settings' rows: one rounded container a group, hairlines between
@@ -205,7 +205,7 @@ fun CleanUpPage(look: Look, dark: Boolean, close: () -> Unit) {
         item {
             val sp = space
             Column(Modifier.padding(start = 6.dp, end = 6.dp, bottom = 4.dp)) {
-                Text(if (sp == null) Words.of("Weighing…") else Words.of("%1\$s free").format(size(sp.second)), color = if (sp == null) p.inkFaint else p.ink, fontFamily = look.world.display, fontSize = 40.sp, modifier = Modifier.testTag("clean-free"))
+                Text(if (sp == null) Words.of("Weighing…") else Words.of("%1\$s free").format(size(sp.second)), color = if (sp == null) p.inkFaint else p.ink, fontFamily = look.world.display, fontSize = 40.sp.base, modifier = Modifier.testTag("clean-free"))
                 if (sp != null && sp.first > 0) {
                     val used = 1f - sp.second.toFloat() / sp.first
                     Text(Words.of("of %1\$s · %2\$s used").format(size(sp.first), "${Math.round(used * 100)}%"), color = if (used > 0.9f) p["cherry"] else p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)

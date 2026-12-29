@@ -66,7 +66,7 @@ class World(
     fun word(key: String, plain: String): String = words?.get(key) as? String ?: plain
 }
 
-// a look whose body face has a small x-height (World.text) sets every sp that much larger, through the system's own
+// a look whose body face has a small x-height (World.text) sets every sp that much larger (display sizes opt out: .base), through the system's own
 // font scale, so its text matches the house's; never past what the largest system scale (2.0) gives the house. Home's
 // root wears it, and each popup and dialog again, as they start over from the system's density; a second wrap keeps one
 @Composable
@@ -74,6 +74,9 @@ fun LookText(look: Look, content: @Composable () -> Unit) {
     val d = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides remember(d, look.world.text) { textScaled(d, look.world.text) }, content = content)
 }
+
+// a display size (look.world.display, the figures) LookText leaves alone: only the body face grows, as on the laptop
+val TextUnit.base: TextUnit @Composable get() = (LocalDensity.current as? TextScaled)?.let { this / it.k } ?: this
 
 private fun textScaled(d: Density, text: Float): Density {
     if (d is TextScaled) return d

@@ -517,7 +517,7 @@ fun WidgetPicker(look: Look, p: Palette, drag: DragState, close: (Int?, String?)
         }
     }
     LazyColumn(Modifier.fillMaxSize().testTag("widgets").graphicsLayer { alpha = if (carrying) 0f else 1f }.background(Veil.of(p)).pageInsets().padding(start = 16.dp, top = 16.dp, end = 16.dp), contentPadding = pageEnd()) {
-        item { Text("Widgets", color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(bottom = 12.dp)) }
+        item { Text("Widgets", color = p.ink, fontFamily = look.world.display, fontSize = 26.sp.base, modifier = Modifier.padding(bottom = 12.dp)) }
         item {
             androidx.compose.foundation.text.BasicTextField(query, { query = it }, singleLine = true,
                 textStyle = androidx.compose.ui.text.TextStyle(color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp),

@@ -75,10 +75,10 @@ private fun bitmapOf(t: Tile, density: Float): ImageBitmap = tiles.getOrPut(t to
 }
 
 // on a panel already filled with p's glass or raised colour (put it after background), before its border and padding
-fun Modifier.lookSurface(look: Look, p: Palette, shape: Shape): Modifier {
+fun Modifier.lookSurface(look: Look, p: Palette, shape: Shape, texture: Boolean = true): Modifier {
     val w = look.world
     val dark = p === look.espresso
-    val tile = if (dark) w.tileEspresso else w.tileLatte
+    val tile = if (!texture) null else if (dark) w.tileEspresso else w.tileLatte
     if (tile == null && w.trim != "double" && !w.bevel && w.outline !in listOf("tag", "bamboo", "inked", "pricked", "hull", "taped")) return this
     return drawWithCache {
         val clip = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
@@ -150,6 +150,10 @@ fun Modifier.lookSurface(look: Look, p: Palette, shape: Shape): Modifier {
         }
     }
 }
+
+// home's glass panels (the glance, page 1's row) and the app plates: an inked look's line and hard drop, as on the dock
+// and Today's cards; no texture, and nothing for the other looks
+fun Modifier.lookInk(look: Look, p: Palette, shape: Shape): Modifier = if (look.world.outline == "inked") lookSurface(look, p, shape, texture = false) else this
 
 // Outline.qml's taped: a strip of tape across the top-right and the bottom-left corner, from 9 to 22 dp in from the
 // corner along both edges (4 to 12 on a short panel); kept inside the panel here, where the laptop's runs past the edge

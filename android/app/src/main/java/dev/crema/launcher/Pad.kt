@@ -65,7 +65,7 @@ fun Pad(look: Look, p: Palette, close: () -> Unit) {
     val drawn = PadInk.turn >= 0 && PadInk.strokes.isNotEmpty()
     Dialog(close, DialogProperties(dismissOnClickOutside = false)) { LookText(look) {
         Column(Modifier.fillMaxWidth().background(p.surface).padding(20.dp), Arrangement.spacedBy(12.dp)) {
-            Text(look.world.word("orderpad", "Order pad"), color = p.ink, fontFamily = look.world.display, fontSize = 20.sp)
+            Text(look.world.word("orderpad", "Order pad"), color = p.ink, fontFamily = look.world.display, fontSize = 20.sp.base)
             Canvas(
                 Modifier.fillMaxWidth().height(360.dp).testTag("pad").semantics { contentDescription = "Napkin to draw on" }
                     .drawWithContent { picture.record { this@drawWithContent.drawContent() }; drawLayer(picture) }

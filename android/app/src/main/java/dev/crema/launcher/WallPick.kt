@@ -93,7 +93,7 @@ fun WallSheet(look: Look, dark: Boolean, close: () -> Unit) {
             below()
         }
     LazyColumn(Modifier.fillMaxSize().testTag("wallpaper").background(Veil.of(p)).pageInsets().padding(start = 16.dp, top = 16.dp, end = 16.dp), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { Text(Words.of("Wallpaper"), color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(start = 6.dp, bottom = 8.dp)) }
+        item { Text(Words.of("Wallpaper"), color = p.ink, fontFamily = look.world.display, fontSize = 26.sp.base, modifier = Modifier.padding(start = 6.dp, bottom = 8.dp)) }
         item { row("Choose a photo", note.takeIf { !onlyLock } ?: "For home, the lock screen or both", "wall-photo", onClick = { choose(false) }) }
         item { row("Lock screen photo", note.takeIf { onlyLock } ?: "Only the lock screen: home keeps its wallpaper", "wall-lock", onClick = { choose(true) }) }
         item {

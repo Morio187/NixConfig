@@ -165,7 +165,7 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
     Box(Modifier.fillMaxSize().background(p.surface).testTag("counter")) {
         CupColumn(176.dp, Modifier.fillMaxSize().pageInsets().navigationBarsPadding().padding(horizontal = 16.dp)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp).padding(top = 12.dp), verticalAlignment = Alignment.Bottom) {
-                Text(Words.of("The counter"), color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.weight(1f))
+                Text(Words.of("The counter"), color = p.ink, fontFamily = look.world.display, fontSize = 26.sp.base, modifier = Modifier.weight(1f))
                 if (view != null) Text(Words.of("Level %1\$d · %2\$s served").format(view.getInt("level"), grouped(view.getLong("served"))), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
             }
             if (view == null) {
@@ -202,7 +202,7 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
                             wants.forEachIndexed { i, o -> Chip("${i + 1}. ${o.getString("name")}", i == part, look, p, "part-$i") { part = i } }
                         }
                         if (order != null) {
-                            Text("${Words.of(order.getString("cup")).replaceFirstChar { it.uppercase() }} · ${order.getString("name")}", color = p.ink, fontFamily = look.world.display, fontSize = 18.sp)
+                            Text("${Words.of(order.getString("cup")).replaceFirstChar { it.uppercase() }} · ${order.getString("name")}", color = p.ink, fontFamily = look.world.display, fontSize = 18.sp.base)
                             Text(orderText(ctx, order), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp) // the whole order: a ticket never ends in "…"
                         }
                     }
@@ -520,7 +520,7 @@ private fun Hold(t: String, look: Look, p: Palette, tag: String, modifier: Modif
             })
         }.padding(horizontal = 12.dp).testTag(tag), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(t, color = if (held) p.accentInk else p.ink, fontFamily = look.world.display, fontSize = 18.sp, maxLines = 1)
+            Text(t, color = if (held) p.accentInk else p.ink, fontFamily = look.world.display, fontSize = 18.sp.base, maxLines = 1)
             Text(Words.of(if (held) "let go to stop" else "hold"), color = if (held) p.accentInk else p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1, textAlign = TextAlign.Center)
         }
     }

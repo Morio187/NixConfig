@@ -127,7 +127,7 @@ private fun FlapDigit(c: Char, look: Look, h: Dp) {
     @Composable fun half(ch: Char, top: Boolean, m: Modifier = Modifier) =
         Box(m.width(w).height(h / 2).clipToBounds().background(slate, if (top) RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp) else RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp))) {
             Box(Modifier.fillMaxWidth().wrapContentHeight(Alignment.Top, unbounded = true).height(h).offset(y = if (top) 0.dp else -h / 2), contentAlignment = Alignment.Center) {
-                Text(ch.toString(), color = chalk, fontFamily = look.world.figures, fontSize = (h.value * 0.62f).sp, fontWeight = FontWeight.Medium)
+                Text(ch.toString(), color = chalk, fontFamily = look.world.figures, fontSize = (h.value * 0.62f).sp.base, fontWeight = FontWeight.Medium)
             }
         }
     val t = flip.value
@@ -165,7 +165,7 @@ private fun ForecastSlate(look: Look, hours: List<Hour>) {
         for (h in hours) { val kind = Words.of(h.kind); Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "${h.hour}:00, ${h.temp}°, $kind" }) {
             Text(h.hour, color = chalk.copy(alpha = 0.7f), fontFamily = look.world.ui, fontSize = 12.sp)
             SkyGlyph(h.kind, h.day, chalk, Modifier.size(22.dp).padding(vertical = 1.dp))
-            Text("${h.temp}°", color = chalk, fontFamily = look.world.display, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            Text("${h.temp}°", color = chalk, fontFamily = look.world.display, fontSize = 14.sp.base, fontWeight = FontWeight.Medium)
         } }
     }
 }
@@ -185,7 +185,7 @@ private fun Gauge(look: Look, p: Palette, name: String, level: Float, value: Str
         Box(Modifier.size(36.dp, 44.dp).clip(RoundedCornerShape(bottomStart = 10.dp, bottomEnd = 10.dp, topStart = 3.dp, topEnd = 3.dp)).background(p.sunken), contentAlignment = Alignment.BottomCenter) {
             Box(Modifier.fillMaxWidth().fillMaxHeight(level.coerceIn(0.02f, 1f)).background(if (hot) p["cherry"] else p["liquid"]))
         }
-        Text(value, color = if (hot) p["cherry"] else p.ink, fontFamily = look.world.display, fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp))
+        Text(value, color = if (hot) p["cherry"] else p.ink, fontFamily = look.world.display, fontSize = 15.sp.base, modifier = Modifier.padding(top = 4.dp))
         Text(name, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
     }
 
@@ -245,7 +245,7 @@ fun ControlCentre(look: Look, p: Palette, clean: (() -> Unit)? = null, close: ()
                 Spacer(Modifier.width(12.dp))
                 if (brew.running(now)) {
                     Column(Modifier.weight(1f)) {
-                        Text(clock(brew.left(now)), color = p.ink, fontFamily = look.world.display, fontSize = 24.sp, modifier = Modifier.testTag("brew-left"))
+                        Text(clock(brew.left(now)), color = p.ink, fontFamily = look.world.display, fontSize = 24.sp.base, modifier = Modifier.testTag("brew-left"))
                         Text(if (!brew.pomodoro) Words.of("%1\$d-minute brew").format(brew.minutes) else Words.of(if (brew.resting) "Pomodoro · break" else "Pomodoro · work"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
                     }
                     Chip(look, p, Words.of("Stop"), "brew-stop") { Brew.stop(ctx) }
@@ -312,7 +312,7 @@ private fun MediaBoard(look: Look, p: Palette) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             m.art?.let { Image(remember(it) { it.asImageBitmap() }, null, Modifier.size(56.dp).clip(RoundedCornerShape(6.dp)), contentScale = ContentScale.Crop); Spacer(Modifier.width(12.dp)) }
             Column(Modifier.weight(1f)) {
-                Text(m.title, color = chalk, fontFamily = look.world.display, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(m.title, color = chalk, fontFamily = look.world.display, fontSize = 16.sp.base, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (m.artist.isNotEmpty()) Text(m.artist, color = chalk.copy(alpha = 0.7f), fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -425,10 +425,10 @@ private fun BatteryReport(look: Look, p: Palette, power: PowerNow?, back: () -> 
     val ctx = LocalContext.current
     androidx.activity.compose.BackHandler { back() }
     Text(Words.of("‹  Control centre"), color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.testTag("report-back").clickable(onClick = back).padding(vertical = 8.dp))
-    Text(Words.of("Coffee level"), color = p.ink, fontFamily = look.world.display, fontSize = 26.sp, modifier = Modifier.padding(top = 8.dp))
+    Text(Words.of("Coffee level"), color = p.ink, fontFamily = look.world.display, fontSize = 26.sp.base, modifier = Modifier.padding(top = 8.dp))
     if (power == null) { Text(Words.of("The battery doesn't say"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp); return }
     val full = remember { Power.toFull(ctx) }
-    Text("${Math.round(power.level * 100)}%", color = p.ink, fontFamily = look.world.display, fontSize = 40.sp, modifier = Modifier.testTag("report-level"))
+    Text("${Math.round(power.level * 100)}%", color = p.ink, fontFamily = look.world.display, fontSize = 40.sp.base, modifier = Modifier.testTag("report-level"))
     Text(when { power.level >= 1f && power.plugged -> Words.of("Full"); power.charging -> full?.let { Words.of("%1\$s to full").format(mins(it / 1000)) } ?: Words.of("Charging"); else -> Words.of("On battery") },
         color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
     val now = System.currentTimeMillis() / 1000
@@ -455,7 +455,7 @@ private fun BatteryReport(look: Look, p: Palette, power: PowerNow?, back: () -> 
     Spacer(Modifier.height(12.dp))
     for ((k, v) in rows) Row(Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("report-$k")) {
         Text(Words.of(k), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.weight(1f))
-        Text(Words.of(v), color = p.ink, fontFamily = look.world.display, fontSize = 15.sp) // the health's word; numbers pass as they are
+        Text(Words.of(v), color = p.ink, fontFamily = look.world.display, fontSize = 15.sp.base) // the health's word; numbers pass as they are
     }
 }
 

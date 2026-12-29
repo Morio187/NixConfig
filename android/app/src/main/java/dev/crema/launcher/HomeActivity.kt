@@ -888,7 +888,7 @@ fun Home(apps: LauncherApps) {
                         // a short row: the glass fits its apps and sits centred, each at the grid's cell width (in line with the dock)
                         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                             val w = maxWidth / 5
-                            Row(Modifier.panel(1, still).background(pal(1).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius))
+                            Row(Modifier.panel(1, still).background(pal(1).glass, RoundedCornerShape(radius)).lookInk(look, pal(1), RoundedCornerShape(radius)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius))
                                 .padding(vertical = 12.dp, horizontal = 6.dp).testTag("curated")) {
                                 // keyed by place and entry: an entry that shifts gets a fresh node that reports its place again
                                 entries.forEachIndexed { i, e -> androidx.compose.runtime.key(i, e) { Box(Modifier.width(w).landing("grid:$i", { hot }, look, pal(1), dot = false), contentAlignment = Alignment.TopCenter) { cell(e, "grid:$i", "grid:$i", pal(1), Modifier) } } }
@@ -897,7 +897,7 @@ fun Home(apps: LauncherApps) {
                     else
                         // the glass's 12 dp inside the grid, not around it: a last name's descenders and shadow draw in it, unclipped
                         LazyVerticalGrid(GridCells.Fixed(5), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 12.dp),
-                            modifier = Modifier.panel(1, still).background(pal(1).glass, RoundedCornerShape(radius)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius))) {
+                            modifier = Modifier.panel(1, still).background(pal(1).glass, RoundedCornerShape(radius)).lookInk(look, pal(1), RoundedCornerShape(radius)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius))) {
                             // by index: the same app may sit on home twice (the Pixel Launcher allows it), and duplicate keys crash a grid
                             itemsIndexed(entries, key = { i, e -> "$i\t$e" }) { i, e -> Box { Box(Modifier.landing("grid:$i", { hot }, look, pal(1), dot = false)) { cell(e, "grid:$i", "grid:$i", pal(1), Modifier) } } } // place + entry: unique, and fresh when shifted
                         }
@@ -1332,7 +1332,7 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.size(side).onGloballyPositioned { origin[1] = it.positionInWindow(); plate[0] = it.boundsInRoot() }.dropRing(target, p.accent, corner)
-            .background(p.raised, RoundedCornerShape(corner))
+            .background(p.raised, RoundedCornerShape(corner)).lookInk(look, p, RoundedCornerShape(corner))
             .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), RoundedCornerShape(corner)), contentAlignment = Alignment.Center) {
             if (g != null && (shortcut != null || LiveIcons.kind(ctx, app) == null)) Image(g, contentDescription = app.title, modifier = Modifier.size(30.dp * ip.scale),
                 colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink))
@@ -1501,7 +1501,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             // paused: the apps rest; one button wakes them, as on the Pixel
             Column(modifier.fillMaxSize().testTag("work-paused"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 Briefcase(p.inkSoft, 40.dp)
-                Text("Work apps are paused", color = p.ink, fontFamily = look.world.display, fontSize = 22.sp, modifier = Modifier.padding(top = 16.dp))
+                Text("Work apps are paused", color = p.ink, fontFamily = look.world.display, fontSize = 22.sp.base, modifier = Modifier.padding(top = 16.dp))
                 Text("You won't get notifications from them", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp, bottom = 20.dp))
                 Text("Unpause", color = p.accentInk, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.testTag("work-resume").clip(RoundedCornerShape(radius))
                     .background(p.accent).clickable { Work.pause(ctx, work, false) }.padding(horizontal = 24.dp, vertical = 12.dp))
@@ -1639,7 +1639,7 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
                 Box(Modifier.size(28.dp).alpha(if (shut) 0.4f else 1f).background(lp.raised, RoundedCornerShape((14 * l.world.round).dp)))
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(if (l.world.caps) l.name.uppercase() else l.name, color = if (shut) lp.inkSoft else lp.ink, fontFamily = l.world.display, fontSize = 18.sp)
+                    Text(if (l.world.caps) l.name.uppercase() else l.name, color = if (shut) lp.inkSoft else lp.ink, fontFamily = l.world.display, fontSize = 18.sp.base)
                     val line = if (shut && l.price > 0) Words.of("In the club: %1\$s beans").format(grouped(l.price)) else if (shut) Words.of("Unlock it on the laptop") else l.about(ctx)
                     if (line.isNotEmpty())
                         Text(line, color = lp.inkSoft, fontFamily = l.world.ui, fontSize = 12.sp)

@@ -107,7 +107,13 @@ Tap {
                 Layout.fillWidth: true
                 id: titleText
                 text: root.title
-                font.pixelSize: Math.max(Math.round(Theme.size.body - 3 * Theme.size.k), Math.floor(Theme.size.body * root.titleScale)) // the floor in house x-height (Theme.size.k)
+                // never under the state beside it (small) while it fits there; below that only when it truly doesn't, to the floor in house x-height (Theme.size.k)
+                font.pixelSize: {
+                    const s = Math.floor(Theme.size.body * root.titleScale);
+                    if (s >= Theme.size.small) return s;
+                    if (natural.width * Theme.size.small / Theme.size.body <= width) return Theme.size.small;
+                    return Math.max(Math.round(Theme.size.body - 3 * Theme.size.k), s);
+                }
                 elide: Text.ElideRight
                 color: root.fg
                 font.weight: Font.Medium
@@ -122,6 +128,7 @@ Tap {
         }
         Txt {
             visible: root.compact
+            Layout.leftMargin: -6 // the state sits closer to its title, so a long title keeps its size
             text: root.sub
             color: root.fg
             font.pixelSize: Theme.size.small

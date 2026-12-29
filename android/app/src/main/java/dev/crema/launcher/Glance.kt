@@ -320,12 +320,12 @@ fun Glance(look: Look, p: Palette, radius: Dp) {
     val first = missing.isNotEmpty() && !prefs.getBoolean("glanceAsked", false)
     val askOr = { go: () -> Unit -> if (first) ask.launch(missing.toTypedArray()) else go() }
     Column(
-        Modifier.padding(top = 24.dp).background(p.glass, RoundedCornerShape(radius))
+        Modifier.padding(top = 24.dp).background(p.glass, RoundedCornerShape(radius)).lookInk(look, p, RoundedCornerShape(radius))
             .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.3f), RoundedCornerShape(radius))
             .tap("glance") { if (missing.isNotEmpty()) ask.launch(missing.toTypedArray()) }
             .padding(horizontal = 18.dp, vertical = 10.dp),
     ) {
-        Text(SimpleDateFormat("HH:mm", Locale.getDefault()).format(now), color = p.ink, fontFamily = look.world.display, fontSize = 64.sp, letterSpacing = look.world.track.sp, modifier = Modifier.tap("glance-clock") { askOr { openClock(ctx) } })
+        Text(SimpleDateFormat("HH:mm", Locale.getDefault()).format(now), color = p.ink, fontFamily = look.world.display, fontSize = 64.sp.base, letterSpacing = look.world.track.sp.base, modifier = Modifier.tap("glance-clock") { askOr { openClock(ctx) } })
         Text(caps(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(now)), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-date") {
             askOr { ctx.open(Intent(Intent.ACTION_VIEW, ContentUris.withAppendedId(CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build(), System.currentTimeMillis()))) } })
         sky?.takeIf { skyOn }?.let { w -> Text(caps(listOfNotNull(w.line, soon(w.rainAt, w.sun, now.time / 1000)).joinToString(" · ")), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-weather") { askOr { openWeather(ctx) } }) }
