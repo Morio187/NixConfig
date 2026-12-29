@@ -806,7 +806,9 @@ Object.assign(gear, {
     // a band with a dark edge so it shows on a white or silver coat, the gem lit
     circlet: (c, g) => ({ top: [{ s: darker(c, 0.6), w: 1, d: "M1.8 4.4Q6.5 2.8 11.2 4.4" }, { s: c, w: 0.6, d: "M1.8 4.4Q6.5 2.8 11.2 4.4" }, { f: g && lighter(g, 0.2), s: darker(c, 0.6), w: 0.3, d: ell(6.5, 3.4, 0.85, 0.85) }, { f: W, o: 0.8, d: ell(6.2, 3.1, 0.25, 0.25) }] }),
     gemcollar: (c, g) => ({ top: [{ s: darker(c, 0.55), w: 1.1, d: COLLAR }, { s: c, w: 0.75, d: COLLAR }, { f: g && lighter(g, 0.15), s: darker(c, 0.55), w: 0.3, d: "M6.4 11.2L7.5 12.6L6.4 14L5.3 12.6Z" }, { f: W, o: 0.7, d: ell(6.1, 12.2, 0.22, 0.22) }] }),
-    laurel: c => (c = leafC(c), { top: [{ s: darker(c, 0.6), w: 0.9, d: "M1.6 5Q3 2.4 6 2.2M11.4 5Q10 2.4 7 2.2" }, { s: c, w: 0.5, d: "M1.6 5Q3 2.4 6 2.2M11.4 5Q10 2.4 7 2.2" }, { f: lighter(c, 0.3), s: darker(c, 0.6), w: 0.22, d: ell(2.2, 3.8, 0.8, 0.45) + ell(3.3, 2.8, 0.8, 0.45) + ell(4.7, 2.2, 0.8, 0.45) + ell(10.8, 3.8, 0.8, 0.45) + ell(9.7, 2.8, 0.8, 0.45) + ell(8.3, 2.2, 0.8, 0.45) }] }),
+    // two sprays of a few large leaves, a stem each from behind the ears to the brow, open over the brow; a dark edge to every leaf so gold reads on a tan coat
+    laurel: c => (c = leafC(c), { top: [{ s: darker(c, 0.6), w: 0.45, d: "M1.8 5.2Q2.8 2.8 5.4 2.3M11.2 5.2Q10.2 2.8 7.6 2.3" },
+        { f: c, s: darker(c, 0.55), w: 0.18, d: [[2.06, 4.65, 1.53, 2.83], [10.94, 4.65, 11.47, 2.83], [2.92, 3.52, 2.96, 1.62], [10.08, 3.52, 10.04, 1.62], [4.16, 2.69, 4.79, 1], [8.84, 2.69, 8.21, 1], [2.54, 3.93, 4.14, 3.76], [10.46, 3.93, 8.86, 3.76], [3.82, 2.86, 5.36, 3.3], [9.18, 2.86, 7.64, 3.3], [5.1, 2.35, 6, 2.1], [7.9, 2.35, 7, 2.1]].map(q => leaf(q[0], q[1], q[2], q[3], 0.6)).join("") }] }),
     medal: (c, g) => ({ top: [{ s: g, w: 0.8, d: "M4.6 10.6L6.4 12.6L8.2 10.6" }, { f: c, s: darker(c, 0.3), w: 0.25, d: ell(6.4, 13.2, 1.1, 1.1) }] }),
     earring: (c, g) => ({ top: [{ s: c, w: 0.3, d: ell(10.8, 5.6, 0.5, 0.5) }, { f: g, d: ell(10.9, 6.6, 0.45, 0.6) }] }),
     // a tiara: a silver band rising to five points, the middle one tallest, a stone in each, the big one in g; worn
@@ -2166,8 +2168,8 @@ Object.assign(gear, {
     keysword: c => ({ top: [{ s: "#9aa0ac", w: 0.6, d: "M3.8 11.6L-0.6 5.2" }, { f: "#9aa0ac", d: "M-0.8 5.4L-1.8 6.6L-1.2 7.2L-0.6 6.4L-0.2 6.8L0.2 6.2Z" }, { s: c, w: 0.5, d: ell(4.2, 12.2, 0.9, 0.9) }] }),
     // the grey pilgrim's staff: a knotted wooden shaft standing upright from the paw beside the head (leaning back, clear
     // of the face), its crooked top holding a small light; no glow round the cat
-    staff: () => ({ top: [{ s: "#a87a4a", w: 0.95, d: "M4.2 14L5.6 2L6.6 -6.2Q6.8 -7.6 5.8 -7.8" }, { s: "#d0a874", w: 0.25, d: "M4.55 12.6L5.7 2.6M5.85 1.2L6.6 -5.4" },
-        { f: "#8a6038", d: ell(5.3, 4.6, 0.6, 0.5) + ell(5.9, -1.4, 0.55, 0.5) }, { f: "#f4f6ff", o: 0.5, d: ell(5.9, -7, 1, 1) }, { f: "#ffffff", d: ell(5.9, -7, 0.45, 0.45) }] }),
+    staff: () => ({ top: [{ s: "#2e241c", w: 1.35, d: "M4.2 14L5.6 2L6.6 -6.2Q6.8 -7.6 5.8 -7.8" }, { s: "#7c6450", w: 0.85, d: "M4.2 14L5.6 2L6.6 -6.2Q6.8 -7.6 5.8 -7.8" }, { s: "#a89078", w: 0.22, d: "M4.55 12.6L5.7 2.6M5.85 1.2L6.6 -5.4" },
+        { f: "#5a4636", d: ell(5.3, 4.6, 0.6, 0.5) + ell(5.9, -1.4, 0.55, 0.5) }, { f: "#f4f6ff", o: 0.5, d: ell(5.9, -7, 1, 1) }, { f: "#ffffff", d: ell(5.9, -7, 0.45, 0.45) }] }),
     // a thunder hammer: a long wrapped handle held up, a heavy dark steel head across the top, its faces bevelled
     hammer: () => ({ top: [{ s: "#7a5a3a", w: 0.85, d: "M4.3 13.6L5.4 5.6" }, { s: "#4a3420", w: 0.3, d: "M4.45 12.6L5.15 12.7M4.6 11.6L5.3 11.7M4.75 10.6L5.45 10.7" },
         { f: "#7a808a", s: "#3a3e46", w: 0.3, d: "M3 3.4L8 4.1L7.65 6.6L2.65 5.9Z" }, { f: "#5a6068", d: "M2.65 5.9L7.65 6.6L7.7 6.15L2.7 5.45Z" }, { s: "#b8c0c8", w: 0.22, d: "M3.4 3.9L7.6 4.5" },

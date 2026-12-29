@@ -1181,7 +1181,7 @@ const skulls = {
     // a badger's (a honey badger's), in profile: a long low wedge, the crown flat from the nape, the brow sloping straight
     // down to a long snout (snoutD draws it out), a shallow jaw; its one small ear on the back of the crown (Skins.js ears mustelid)
     mustelid: { d: "M12 5.2C11.6 4.2 10.6 3.7 9.2 3.6C7.6 3.5 6.2 3.8 5.2 4.4C4.2 5 3.2 6 2.4 7.1C1.8 7.9 1.5 8.5 1.6 9C1.7 9.6 2.3 9.9 3 10.1C4.4 10.6 6 11 7.6 11.1C9 11.2 10.3 10.9 11.1 10.2C11.9 9.4 12.3 8.2 12.3 7C12.3 6.3 12.2 5.7 12 5.2Z",
-        rim: "M7.6 11.1C6 11 4.4 10.6 3 10.1C2.3 9.9 1.7 9.6 1.6 9C1.5 8.5 1.8 7.9 2.4 7.1C3.2 6 4.2 5 5.2 4.4C6.2 3.8 7.6 3.5 9.2 3.6", neck: [[11.6, 4.4], [10.2, 10.6]], hat: [0.6, 1.5] },
+        rim: "M7.6 11.1C6 11 4.4 10.6 3 10.1C2.3 9.9 1.7 9.6 1.6 9C1.5 8.5 1.8 7.9 2.4 7.1C3.2 6 4.2 5 5.2 4.4C6.2 3.8 7.6 3.5 9.2 3.6", neck: [[11.6, 4.4], [10.2, 10.6]], hat: [1, 0.2] },
     // a koi's: no head piece of its own, the body runs on round its blunt snout (its neck: the top and the foot of
     // the snout, which the trunk's outline closes round), its face drawn on the front of the body
     koi: { d: "M0 0", rim: "M0 0", neck: [[3, 5.8], [2.6, 10.4]], bare: true },

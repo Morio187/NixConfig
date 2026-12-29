@@ -1048,7 +1048,7 @@ object CatGeometry {
         "bird" to Skull("M2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9C11.8 5 12.2 6.6 12 8.2C11.8 9.8 10.8 11.4 9.2 12C7.8 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9Z", "M9.2 12C7.8 12.5 6.4 12.4 5.3 12.35C3.8 12.3 2.6 11.6 2.1 10.6C1.3 9.7 1 8.6 1.1 7.4C1.2 5.9 1.8 4.6 2.6 3.9C3.9 2.6 5.3 2.4 6.7 2.4C8.4 2.4 9.8 2.9 10.8 3.9C11.3 4.4 11.6 4.9 11.8 5.5", listOf(pt(11.2, 5.2), pt(8.2, 12.3)), bare = true),
         // a badger's (a honey badger's), in profile: a long low wedge, the crown flat from the nape, the brow sloping down to a long snout
         "mustelid" to Skull("M12 5.2C11.6 4.2 10.6 3.7 9.2 3.6C7.6 3.5 6.2 3.8 5.2 4.4C4.2 5 3.2 6 2.4 7.1C1.8 7.9 1.5 8.5 1.6 9C1.7 9.6 2.3 9.9 3 10.1C4.4 10.6 6 11 7.6 11.1C9 11.2 10.3 10.9 11.1 10.2C11.9 9.4 12.3 8.2 12.3 7C12.3 6.3 12.2 5.7 12 5.2Z",
-            "M7.6 11.1C6 11 4.4 10.6 3 10.1C2.3 9.9 1.7 9.6 1.6 9C1.5 8.5 1.8 7.9 2.4 7.1C3.2 6 4.2 5 5.2 4.4C6.2 3.8 7.6 3.5 9.2 3.6", listOf(pt(11.6, 4.4), pt(10.2, 10.6)), pt(0.6, 1.5)),
+            "M7.6 11.1C6 11 4.4 10.6 3 10.1C2.3 9.9 1.7 9.6 1.6 9C1.5 8.5 1.8 7.9 2.4 7.1C3.2 6 4.2 5 5.2 4.4C6.2 3.8 7.6 3.5 9.2 3.6", listOf(pt(11.6, 4.4), pt(10.2, 10.6)), pt(1.0, 0.2)),
         // a koi's: no head piece of its own, the body runs on round its blunt snout (its neck: the top and the foot of the snout), its face on the front of the body
         "koi" to Skull("M0 0", "M0 0", listOf(pt(3.0, 5.8), pt(2.6, 10.4)), bare = true),
         // a wyrm's, in profile: a dragon's flat skull, its brow low over the eye, two long thin horns swept straight back, a deep snout over
