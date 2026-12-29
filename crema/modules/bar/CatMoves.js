@@ -1801,13 +1801,14 @@ function pieces(d) {
 }
 const laid = {};
 // uv: a mark drawn on the new body itself (Skins.js garments): x is 20 × how far along it (0 the chest at the neck,
-// 20 the rump), y 10 × how deep (0 the back line, 10 the belly), below 0 how high above the back
-function layOut(d, uv) {
-    const key = (uv ? "uv" : "") + d;
+// 20 the rump), y 10 × how deep (0 the back line, 10 the belly), below 0 how high above the back; low: past 10 it goes
+// on down below the belly (rain under a cloud), up to 30
+function layOut(d, uv, low) {
+    const key = (uv ? low ? "uvlow" : "uv" : "") + d;
     if (laid[key])
         return laid[key];
     if (uv)
-        return laid[key] = pieces(d).map(s => ({ z: s.z, c: null, p: s.p.map(p => ({ u: p[0] / 20, v: Math.max(0, Math.min(1.05, p[1] / 10)), h: Math.max(0, -p[1]) })) }));
+        return laid[key] = pieces(d).map(s => ({ z: s.z, c: null, p: s.p.map(p => ({ u: p[0] / 20, v: Math.max(0, Math.min(low ? 3 : 1.05, p[1] / 10)), h: Math.max(0, -p[1]) })) }));
     const all = pieces(d), px = [], py = [];
     all.forEach(s => s.p.forEach(p => { px.push(p[0]); py.push(p[1]); }));
     // what stands off the back (wings, packs, a shell) is stiff: all of it turns as one, about the same spot; spines grow from the back and follow it
@@ -1822,7 +1823,7 @@ function layOut(d, uv) {
 }
 // a mark hangs over the haunch, unless it is the belly's own
 const underHaunch = d => { const y = pieces(d).reduce((a, s) => a.concat(s.p.map(p => p[1])), []); return Math.min(...y) > 9 && Math.max(...y) > 15; };
-function markD(d, c, w, uv) { // w: the width it is stroked, 0 for none; uv: see layOut
+function markD(d, c, w, uv, below) { // w: the width it is stroked, 0 for none; uv, low: see layOut
     const R = [Math.max(c.t[5][0], c.b[5][0]) + 0.1, (c.t[5][1] + c.b[5][1]) / 2], top = [R, c.b[5]], low = [R, c.t[5]]; // trunkD's rump
     const at = q => {
         const t = along(c.t, q.u, top), e = along(c.b, q.u, low);
@@ -1833,13 +1834,15 @@ function markD(d, c, w, uv) { // w: the width it is stroked, 0 for none; uv: see
         return [p[0] + nx / m * q.h, p[1] + ny / m * q.h];
     };
     let out = "";
-    for (const s of layOut(d, uv)) {
+    for (const s of layOut(d, uv, below)) {
         let p;
         if (s.c) {
             const o = at(s.c), a = along(c.t, s.c.u - 0.05), b = along(c.t, s.c.u + 0.05), x = b[0] - a[0], y = b[1] - a[1], k = (Math.hypot(x, y) || 1) / 0.9;
             p = s.p.map(q => [o[0] + (q[0] * x - q[1] * y) / k, o[1] + (q[0] * y + q[1] * x) / k]);
         } else
             p = s.p.map(at);
+        if (below && p.every(q => q[1] >= c.floor)) // what falls below the belly and has no room (lying) is not there
+            continue;
         p = p.map(q => [q[0], Math.min(q[1], c.floor)]); // nothing worn or grown goes under the floor
         out += `M${n2(p[0][0])} ${n2(p[0][1])}`;
         for (let i = 1; i < p.length; i += 3)

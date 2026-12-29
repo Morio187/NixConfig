@@ -1683,6 +1683,50 @@ WX.forEach((x, xi) => {
     block(pool, ["weather", pool]);
     fill("insanity", 5, wildNames.map((w, i) => [w + " " + x.word.toLowerCase(), wild(merge({ fur: x.c }, beasts[i][1](x.c)), x.c, i, x.spark, x.move)]));
 });
+// six weather coats drawn as their weather, not only in its colours: the outline or the stuff of the cat changes
+// (ids, names, tiers and pools as they were). Spikes and rain run off the body (uv: above the back, low: below the belly)
+{
+    const r1 = v => Math.round(v * 100) / 100;
+    const xs = (a, b, n) => Array.from({ length: n }, (_, i) => r1(a + (b - a) * i / (n - 1)));
+    // a thundercloud: puffs heaped over the back rising to a flat anvil drawn out toward the rump, its belly lit from
+    // inside, rain under it, a forked bolt for a tail
+    const cb = "#4e5268";
+    Object.assign(byId["wx-storm-thunder"], { fur: cb, tail: { k: "none" }, body: [
+        { f: cb, uv: true, d: "M0.8 0.8Q0.6 -1 2.4 -1.2Q3 -2.7 4.8 -2.4Q5.4 -4.4 7.6 -4.2Q8.2 -5.6 10 -5.5L19.4 -5.7Q21.2 -5.5 20.6 -4.7Q18.6 -4.2 16.8 -3.9Q18.6 -3.3 18.4 -1.8Q19.8 -1.4 19.8 0.8Z" },
+        { s: "#2e3244", w: 0.4, uv: true, d: "M9.6 -3.7Q13.4 -3.3 16.8 -3.9M5.2 -2.1Q6.4 -1.6 7.6 -2.2M2.8 -0.9Q3.6 -0.5 4.6 -0.9" },
+        { s: "#a4aac6", w: 0.4, uv: true, d: "M1.2 -0.6Q1.6 -1.2 2.4 -1.2M3.4 -2.3Q4 -2.6 4.8 -2.4M5.9 -3.9Q6.6 -4.3 7.6 -4.2M8.6 -5.3Q9.2 -5.5 10 -5.5L19 -5.7" },
+        coat({ f: "#cfc6ee", o: 0.9, d: "M0.4 6.4Q10 5.6 19.8 6.6V10.6H0.4Z" }),
+        { s: "#fff3b0", w: 0.45, uv: true, d: "M7.4 8.4L8.8 7.4L8.6 8.6L10.2 7.6" },
+        { s: "#7fa6d8", w: 0.4, uv: true, low: true, d: "M3.4 11.2L2.9 14.2M6.2 11.6L5.7 14.8M9 11.2L8.5 14.4M11.8 11.6L11.3 14.8M14.6 11.2L14.1 14.2M17.2 11.4L16.8 13.8" },
+        { f: "#ffd23a", s: "#7a4a10", w: 0.3, uv: true, d: "M19.2 0.2L20.2 -3.2L19.1 -3.3L20.5 -7.6L18.4 -2.6L19.5 -2.5L18.6 0.2Z" }] });
+    // static: every hair stands straight out, the back and the belly bristling, a ruff round the face, a bottle-brush tail
+    const sf = "#8c88b8", tip = "#f2eeff"; // a charged violet grey, its hair tips catching the light
+    const backS = xs(0.8, 19.6, 17).map((x, i) => `M${x} 0.4L${r1(x + (x - 10) * 0.06)} ${i % 2 ? -1.9 : -2.5}`).join("");
+    const bellyS = xs(1.4, 19, 15).map((x, i) => `M${x} 9.6L${r1(x + (x - 10) * 0.05)} ${i % 2 ? 11.8 : 12.4}`).join("");
+    const headS = "M1.9 7.4L0.2 7.2M1.8 8.8L0.1 9.4M2.3 10.2L0.9 11.3M3.6 11.3L2.9 12.9M5.2 11.9L5 13.5M11.2 7L12.9 6.6M11.4 8.5L13.1 8.9M11 10L12.4 11.1M9.8 11.2L10.6 12.7M6.3 3.3L6.1 1.8M7.3 3.3L7.6 1.9";
+    Object.assign(byId["wx-storm-lightning"], { fur: sf, tail: { k: "cat", w: 4.4, c: sf }, fx: { spark: "bolt" }, body: [
+        { s: sf, w: 0.6, uv: true, d: backS }, { s: tip, w: 0.35, uv: true, d: backS.replace(/M([\d.]+) 0.4L/g, (m, x) => `M${x} -1.2L`) },
+        { s: sf, w: 0.6, uv: true, low: true, d: bellyS }, { s: tip, w: 0.35, uv: true, low: true, d: bellyS.replace(/M([\d.]+) 9.6L/g, (m, x) => `M${x} 11L`) }],
+        head: [{ s: sf, w: 0.6, d: headS }, { s: tip, w: 0.3, d: headS }] });
+    // frost: a crest of ice crystals grown along the spine, hoar on the back line
+    const shard = (x, h, lean) => `M${r1(x - 0.42)} 0.4L${r1(x + lean)} ${-h}L${r1(x + 0.42)} 0.4Z`;
+    Object.assign(byId["wx-snow-frostbite"], { body: [
+        { s: "#ffffff", w: 0.5, uv: true, d: "M0.6 0.5Q10 0.1 19.6 0.6" },
+        { f: "#e6f3ff", s: "#5a7ea8", w: 0.3, uv: true, d: xs(1.4, 18.6, 10).map((x, i) => shard(x, [1.6, 2.6, 2, 2.8, 1.8][i % 5], (x - 10) * 0.04)).join("") },
+        { s: "#5a7ea8", w: 0.3, uv: true, d: xs(1.4, 18.6, 10).map((x, i) => `M${x} 0.2L${r1(x + (x - 10) * 0.02)} ${r1(-[1.6, 2.6, 2, 2.8, 1.8][i % 5] * 0.6)}`).join("") }],
+        head: [{ f: "#e6f3ff", s: "#5a7ea8", w: 0.3, d: "M5.9 3.6L6.3 1.9L6.7 3.5ZM6.8 3.5L7.4 1.6L7.8 3.4Z" }] });
+    // fog: whole at the head, the edges going and the cat thinning to nothing toward the tail (CafeCat fade)
+    Object.assign(byId["wx-fog-mist"], { fx: { fade: true } });
+    // a puddle: it stands in rainwater, its reflection upside down in it (CafeCat puddle)
+    Object.assign(byId["wx-drizzle-damp"], { fx: { puddle: true } });
+    // a clear night: a night-blue coat with the Plough on its flank and Cassiopeia over the rump, the stars joined by fine lines
+    const night = "#1e2748", stars = [[3.6, 5.4, 0.5], [5.8, 4.6, 0.45], [8, 5, 0.5], [10, 5.9, 0.55], [10.4, 8.2, 0.5], [13.4, 8.4, 0.55], [13.6, 6.2, 0.6], [15, 1.8, 0.45], [16.2, 3.1, 0.5], [17.2, 1.7, 0.55], [18.3, 3, 0.45], [19.2, 1.6, 0.5]];
+    Object.assign(byId["wx-clear-haze"], { fur: night, legs: undefined, body: [
+        { s: "#b8c4ec", w: 0.3, o: 0.75, uv: true, d: "M3.6 5.4L5.8 4.6L8 5L10 5.9L10.4 8.2L13.4 8.4L13.6 6.2L10 5.9M15 1.8L16.2 3.1L17.2 1.7L18.3 3L19.2 1.6" },
+        { f: "#fff4c8", uv: true, d: stars.map(([x, y, r]) => ell(x, y, r, r)).join("") },
+        { f: "#c8d0f0", uv: true, d: [[2, 2.4], [7, 2.2], [12, 3], [6.4, 8.2], [16.6, 6.6], [11.6, 1.4]].map(([x, y]) => ell(x, y, 0.28, 0.28)).join("") }],
+        head: [{ f: "#fff4c8", d: ell(4.6, 4.4, 0.32, 0.32) + ell(9.2, 4.8, 0.28, 0.28) }] });
+}
 const weatherAt = { clear: "in the sunshine", partly: "under sun and cloud", cloudy: "under cloud", fog: "in the fog", drizzle: "in the drizzle", rain: "in the rain", snow: "in the snow", storm: "in the storm" };
 const weathers = WX.map(x => ({ id: "wx-" + x.kind, kind: x.kind, name: x.name, c: x.c, at: weatherAt[x.kind] }));
 block("main", []);
@@ -1891,7 +1935,7 @@ function look(id, shiny) {
             head: s.head ?? [],
             top: (s.top ?? []).map(m => worn(m, fur))
         },
-        fx: Object.assign({ alpha: 1, float: false, hue: false, glow: "", spark: "", glitch: false }, s.fx),
+        fx: Object.assign({ alpha: 1, float: false, hue: false, glow: "", spark: "", glitch: false, fade: false, puddle: false }, s.fx),
         moves: s.moves ?? [],
         bigMove: s.bigMove ?? "" // the cat's at level 100
     };
@@ -1926,7 +1970,7 @@ function shadow(lk, c) {
         ear: Object.assign({}, lk.ear, { c, inC: c }),
         tail: Object.assign({}, lk.tail, { c, tip: lk.tail.tip ? c : "", ring: "", top: lk.tail.top ? c : "", edge: "" }),
         marks: { back: flat(lk.marks.back), body: flat(lk.marks.body), leg: flat(lk.marks.leg), behind: flat(lk.marks.behind), head: flat(lk.marks.head), top: flat(lk.marks.top) },
-        fx: { alpha: 1, float: false, hue: false, glow: "", spark: "", glitch: false }
+        fx: { alpha: 1, float: false, hue: false, glow: "", spark: "", glitch: false, fade: false, puddle: false }
     });
 }
 

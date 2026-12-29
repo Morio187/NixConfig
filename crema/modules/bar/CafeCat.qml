@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import QtQuick.Effects
 import qs.theme
 import qs.components
 import qs.services
@@ -32,6 +33,7 @@ Item {
     property var paused: null // the rest of the trip, kept while it is stroked
     property bool stay: false // stops where a move ends instead of walking home (the cat's place moves its home there)
     property var acc: skinId === Wardrobe.equipped ? Wardrobe.wearing : ({}) // accessories, over the skin
+    property real px: 8 // texture pixels per unit for what is drawn through a layer (a puddle's reflection, a fog's fade): sharp up to 8x
     readonly property var lk: silhouette ? S.shadow(S.look(skinId), silhouette) : S.dress(S.look(skinId, shiny), acc)
     // a still picture holds its look's own still pose (Skins.js still: a lucky cat sits beckoning) where a live cat rests
     property bool still: !alive
@@ -928,6 +930,7 @@ Item {
             Shape {
                 id: floorShadow
                 anchors.fill: parent
+                visible: !root.lk.fx.puddle
                 readonly property real k: Math.max(0.4, 1 - root.lift / 18)
                 transform: [
                     Scale { origin.x: 16 - 1.5 * root.sit; origin.y: root.trunk.floor; xScale: floorShadow.k; yScale: floorShadow.k },
@@ -943,258 +946,323 @@ Item {
                 }
             }
 
-            // the tail: round the front, hanging or up. A bobtail is short, a curly tail curls over the back, a stub is
-            // a pompom, a fan is nine tails up at once.
-            Repeater {
-                model: root.tailKind === "stub" || root.tailKind === "none" ? 0 : root.tailKind === "fan" ? root.lk.tail.n : 1
-                CatTail {
-                    required property int index
-                    readonly property bool fan: root.tailKind === "fan"
-                    cat: root
-                    // a fan's tails a little darker the further back they lie, so each stands off the next
-                    dim: fan && root.plan.tail.vary ? 0.16 * (1 - index / (root.lk.tail.n - 1)) : 0
-                    line: fan ? M.fanP(root.trunk, index, root.lk.tail.n, root.tailUp, root.tail, root.flick, root.phase, root.gait, 2 * Math.PI * root.breathAt / (root.watching ? 2300 : 4100), root.tailRoom) : M.tailP(root.trunk, root.tailKind, root.tailUp, root.tail, root.flick, root.tailRoom)
+            // a puddle skin (fx.puddle): it stands in rainwater, the shadow is the puddle, and its reflection lies upside
+            // down in it, squashed flat and faint
+            Shape {
+                anchors.fill: parent
+                visible: root.lk.fx.puddle && !root.free
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    fillColor: "#7f98ac"
+                    strokeColor: "#c4d6e4"
+                    strokeWidth: 0.3
+                    PathSvg { path: M.ell(15 - 1.5 * root.sit, root.trunk.floor + 0.9, 14 - 3 * root.sit, 1.7) }
                 }
+            }
+            ShaderEffectSource {
+                visible: root.lk.fx.puddle && !root.free
+                sourceItem: visible ? figure : null
+                x: -12
+                y: -14
+                width: 54
+                height: 32
+                sourceRect: Qt.rect(-12, -14, 54, 32)
+                textureSize: Qt.size(54 * root.px, 32 * root.px)
+                opacity: 0.38
+                transform: Scale { origin.y: root.trunk.floor + 14; yScale: -0.24 }
             }
             Shape {
                 anchors.fill: parent
-                visible: root.tailKind === "stub"
+                visible: root.lk.fx.puddle && !root.free
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
-                    fillColor: root.tint(root.lk.tail.c)
-                    strokeColor: root.lk.tail.edge || root.edge // a white scut on a darker coat has its own edge
-                    strokeWidth: root.lk.tail.edge || root.edge.a > 0 ? 0.3 : -1
-                    PathSvg { path: M.ell(M.stubAt(root.trunk)[0], M.stubAt(root.trunk)[1], 0.6 + root.lk.tail.w * 0.45, 0.6 + root.lk.tail.w * 0.45) }
+                    fillColor: "transparent"
+                    strokeColor: "#d8e6f0"
+                    strokeWidth: 0.25
+                    PathSvg { path: M.ell(8 - 1.5 * root.sit, root.trunk.floor + 1.2, 2.6, 0.55) } // one ripple ring where a drop fell
                 }
             }
 
-            // the far legs, in shade
-            CatLeg { cat: root; i: 1 }
-            CatLeg { cat: root; i: 1; lower: true }
-            CatLeg { cat: root; i: 0 }
-            CatLeg { cat: root; i: 0; lower: true; opacity: Math.max(root.feetO, root.trunk.sf, root.sit) }
-
-            // what grows from its back (wings), swung by the rig's wing, going with the withers
+            // the cat itself; a fog skin (fx.fade) is whole at the head and thins to nothing toward the tail
             Item {
-                id: withers
+                id: figure
                 anchors.fill: parent
-                readonly property var at: M.along(root.trunk.t, 0.45)
-                transform: [
-                    Rotation { origin.x: 17; origin.y: 7.5; angle: root.wing + (M.legShows(root.plan, 0) ? (root.lk.marks.back.some(m => m.fold) ? 38 : -30) * root.sit * (1 - root.stand) : 0) }, // a bird's folded wing lies down along the sloped back; on a two-legged build (a firebird's) it lies as drawn however it sits
-                    Translate { x: withers.at[0] - 17; y: withers.at[1] - 6.6 }
-                ]
+                layer.enabled: root.lk.fx.fade
+                layer.sourceRect: Qt.rect(-12, -14, 54, 32)
+                layer.textureSize: Qt.size(54 * root.px, 32 * root.px)
+                layer.effect: MultiEffect {
+                    maskEnabled: true
+                    maskSource: fadeMask
+                    maskThresholdMin: 0
+                    maskSpreadAtMin: 1
+                }
+
+                // the tail: round the front, hanging or up. A bobtail is short, a curly tail curls over the back, a stub is
+                // a pompom, a fan is nine tails up at once.
                 Repeater {
-                    model: root.lk.marks.back
-                    CatMark {}
+                    model: root.tailKind === "stub" || root.tailKind === "none" ? 0 : root.tailKind === "fan" ? root.lk.tail.n : 1
+                    CatTail {
+                        required property int index
+                        readonly property bool fan: root.tailKind === "fan"
+                        cat: root
+                        // a fan's tails a little darker the further back they lie, so each stands off the next
+                        dim: fan && root.plan.tail.vary ? 0.16 * (1 - index / (root.lk.tail.n - 1)) : 0
+                        line: fan ? M.fanP(root.trunk, index, root.lk.tail.n, root.tailUp, root.tail, root.flick, root.phase, root.gait, 2 * Math.PI * root.breathAt / (root.watching ? 2300 : 4100), root.tailRoom) : M.tailP(root.trunk, root.tailKind, root.tailUp, root.tail, root.flick, root.tailRoom)
+                    }
                 }
-            }
-
-            // the trunk with the neck, the skin's marks laid on it, and the near legs
-            Item {
-                anchors.fill: parent
-                transform: Scale { origin.x: 27; origin.y: root.trunk.floor; yScale: 1 + 0.035 * root.breathAmp * root.breath }
                 Shape {
                     anchors.fill: parent
+                    visible: root.tailKind === "stub"
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
-                        strokeWidth: root.edge.a > 0 ? 0.35 : -1
-                        strokeColor: root.edge
-                        fillColor: root.fur
-                        fillRule: ShapePath.WindingFill
-                        PathSvg { path: M.trunkD(root.trunk, root.onHead(root.neck[0][0], root.neck[0][1]), root.onHead(root.neck[1][0], root.neck[1][1])) }
-                    }
-                    ShapePath { // a wyrm's tail runs on out of its rump with no seam
-                        strokeWidth: -1
-                        fillColor: root.fur
-                        PathSvg { path: root.plan.tail.carry === "serpent" ? M.seamD(root.trunk) : "M0 0" }
-                    }
-                    ShapePath { // an edged stub runs on into the rump: only its outer side edged, no ring
-                        strokeWidth: -1
                         fillColor: root.tint(root.lk.tail.c)
-                        PathSvg { path: root.tailKind === "stub" && root.edge.a > 0 ? M.ell(M.stubAt(root.trunk)[0], M.stubAt(root.trunk)[1], 0.4 + root.lk.tail.w * 0.45, 0.4 + root.lk.tail.w * 0.45) : "M0 0" }
-                    }
-                    ShapePath { // the belly turns under (a pale coat's a step darker on latte)
-                        strokeWidth: -1
-                        readonly property color belly: !Theme.dark && root.fur.hslLightness > 0.78 ? Qt.darker(root.shade, 1.12) : root.shade
-                        fillColor: root.shaped ? Qt.rgba(belly.r, belly.g, belly.b, belly.a * 0.45 * (1 - root.sit)) : belly
-                        PathSvg { path: M.bandD(root.trunk, 0.1, 0.95, 0.7, 1) }
-                    }
-                    ShapePath { // flopped on its side, the pale belly turned to you
-                        strokeWidth: -1
-                        fillColor: Qt.rgba(root.inner.r, root.inner.g, root.inner.b, 0.8 * root.side)
-                        PathSvg { path: root.side > 0.01 ? M.bandD(root.trunk, 0.12, 0.9, 0.5, 1) : "M0 0" }
-                    }
-                    ShapePath { // and the light runs along the back (sitting up, not on a build with its own trunk: it would fold it); soft on a lighter coat, where a hard pale strip reads as folded paper
-                        strokeWidth: -1
-                        fillColor: Qt.rgba(root.light.r, root.light.g, root.light.b, root.light.a * (root.shaped ? 0.45 * (1 - root.sit) : 1) * (root.fur.hslLightness < 0.3 ? 1 : 0.5))
-                        PathSvg { path: M.bandD(root.trunk, 0.14, 0.92, 0, 0.17) }
-                    }
-                    ShapePath { // a ghost's hem hangs on under the belly (a plan's body.hem, M.hemD), its wavy lower line edged
-                        strokeWidth: -1
-                        fillColor: root.plan.body.hem ? root.fur : "transparent"
-                        PathSvg { path: root.hem.d }
-                    }
-                    ShapePath {
-                        strokeWidth: root.plan.body.hem ? 0.35 : -1
-                        strokeColor: root.edge.a > 0 ? root.edge : root.shade
-                        fillColor: "transparent"
-                        PathSvg { path: root.hem.edge }
+                        strokeColor: root.lk.tail.edge || root.edge // a white scut on a darker coat has its own edge
+                        strokeWidth: root.lk.tail.edge || root.edge.a > 0 ? 0.3 : -1
+                        PathSvg { path: M.ell(M.stubAt(root.trunk)[0], M.stubAt(root.trunk)[1], 0.6 + root.lk.tail.w * 0.45, 0.6 + root.lk.tail.w * 0.45) }
                     }
                 }
-                Repeater {
-                    model: root.lk.marks.body.filter(m => (m.under || M.underHaunch(m.d)) && !m.over) // over: worn over the near shoulder (an apron's bib); under: the coat's own, under the near legs
-                    CatMark { trunk: root.trunk }
-                }
-                CatLeg { cat: root; i: 3 }
-                CatLeg { cat: root; i: 2; opacity: 1 - root.pawO }
-                Repeater {
-                    model: root.lk.marks.body.filter(m => !(m.under || M.underHaunch(m.d)) || m.over)
-                    CatMark { trunk: root.trunk }
-                }
-                // a hedgehog's spines over its back, in the tail's colours (M.spinesD)
-                Shape {
-                    id: spines
+
+                // the far legs, in shade
+                CatLeg { cat: root; i: 1 }
+                CatLeg { cat: root; i: 1; lower: true }
+                CatLeg { cat: root; i: 0 }
+                CatLeg { cat: root; i: 0; lower: true; opacity: Math.max(root.feetO, root.trunk.sf, root.sit) }
+
+                // what grows from its back (wings), swung by the rig's wing, going with the withers
+                Item {
+                    id: withers
                     anchors.fill: parent
-                    visible: root.plan.coat.spines > 0
-                    preferredRendererType: Shape.CurveRenderer
-                    readonly property var sp: visible ? M.spinesD(root.trunk, root.plan.coat.spines) : ({ d: "M0 0", tips: "M0 0" })
-                    ShapePath {
-                        strokeWidth: 0.25
-                        strokeColor: root.shade
-                        joinStyle: ShapePath.MiterJoin
-                        fillColor: root.tint(root.lk.tail.c)
-                        PathSvg { path: spines.sp.d }
+                    readonly property var at: M.along(root.trunk.t, 0.45)
+                    transform: [
+                        Rotation { origin.x: 17; origin.y: 7.5; angle: root.wing + (M.legShows(root.plan, 0) ? (root.lk.marks.back.some(m => m.fold) ? 38 : -30) * root.sit * (1 - root.stand) : 0) }, // a bird's folded wing lies down along the sloped back; on a two-legged build (a firebird's) it lies as drawn however it sits
+                        Translate { x: withers.at[0] - 17; y: withers.at[1] - 6.6 }
+                    ]
+                    Repeater {
+                        model: root.lk.marks.back
+                        CatMark {}
                     }
-                    ShapePath {
-                        strokeWidth: 0.35
-                        strokeColor: root.lk.tail.tip || root.light
-                        fillColor: "transparent"
-                        capStyle: ShapePath.RoundCap
-                        PathSvg { path: spines.sp.tips }
+                }
+
+                // the trunk with the neck, the skin's marks laid on it, and the near legs
+                Item {
+                    anchors.fill: parent
+                    transform: Scale { origin.x: 27; origin.y: root.trunk.floor; yScale: 1 + 0.035 * root.breathAmp * root.breath }
+                    Shape {
+                        anchors.fill: parent
+                        preferredRendererType: Shape.CurveRenderer
+                        ShapePath {
+                            strokeWidth: root.edge.a > 0 ? 0.35 : -1
+                            strokeColor: root.edge
+                            fillColor: root.fur
+                            fillRule: ShapePath.WindingFill
+                            PathSvg { path: M.trunkD(root.trunk, root.onHead(root.neck[0][0], root.neck[0][1]), root.onHead(root.neck[1][0], root.neck[1][1])) }
+                        }
+                        ShapePath { // a wyrm's tail runs on out of its rump with no seam
+                            strokeWidth: -1
+                            fillColor: root.fur
+                            PathSvg { path: root.plan.tail.carry === "serpent" ? M.seamD(root.trunk) : "M0 0" }
+                        }
+                        ShapePath { // an edged stub runs on into the rump: only its outer side edged, no ring
+                            strokeWidth: -1
+                            fillColor: root.tint(root.lk.tail.c)
+                            PathSvg { path: root.tailKind === "stub" && root.edge.a > 0 ? M.ell(M.stubAt(root.trunk)[0], M.stubAt(root.trunk)[1], 0.4 + root.lk.tail.w * 0.45, 0.4 + root.lk.tail.w * 0.45) : "M0 0" }
+                        }
+                        ShapePath { // the belly turns under (a pale coat's a step darker on latte)
+                            strokeWidth: -1
+                            readonly property color belly: !Theme.dark && root.fur.hslLightness > 0.78 ? Qt.darker(root.shade, 1.12) : root.shade
+                            fillColor: root.shaped ? Qt.rgba(belly.r, belly.g, belly.b, belly.a * 0.45 * (1 - root.sit)) : belly
+                            PathSvg { path: M.bandD(root.trunk, 0.1, 0.95, 0.7, 1) }
+                        }
+                        ShapePath { // flopped on its side, the pale belly turned to you
+                            strokeWidth: -1
+                            fillColor: Qt.rgba(root.inner.r, root.inner.g, root.inner.b, 0.8 * root.side)
+                            PathSvg { path: root.side > 0.01 ? M.bandD(root.trunk, 0.12, 0.9, 0.5, 1) : "M0 0" }
+                        }
+                        ShapePath { // and the light runs along the back (sitting up, not on a build with its own trunk: it would fold it); soft on a lighter coat, where a hard pale strip reads as folded paper
+                            strokeWidth: -1
+                            fillColor: Qt.rgba(root.light.r, root.light.g, root.light.b, root.light.a * (root.shaped ? 0.45 * (1 - root.sit) : 1) * (root.fur.hslLightness < 0.3 ? 1 : 0.5))
+                            PathSvg { path: M.bandD(root.trunk, 0.14, 0.92, 0, 0.17) }
+                        }
+                        ShapePath { // a ghost's hem hangs on under the belly (a plan's body.hem, M.hemD), its wavy lower line edged
+                            strokeWidth: -1
+                            fillColor: root.plan.body.hem ? root.fur : "transparent"
+                            PathSvg { path: root.hem.d }
+                        }
+                        ShapePath {
+                            strokeWidth: root.plan.body.hem ? 0.35 : -1
+                            strokeColor: root.edge.a > 0 ? root.edge : root.shade
+                            fillColor: "transparent"
+                            PathSvg { path: root.hem.edge }
+                        }
+                    }
+                    Repeater {
+                        model: root.lk.marks.body.filter(m => (m.under || M.underHaunch(m.d)) && !m.over) // over: worn over the near shoulder (an apron's bib); under: the coat's own, under the near legs
+                        CatMark { trunk: root.trunk }
+                    }
+                    CatLeg { cat: root; i: 3 }
+                    CatLeg { cat: root; i: 2; opacity: 1 - root.pawO }
+                    Repeater {
+                        model: root.lk.marks.body.filter(m => !(m.under || M.underHaunch(m.d)) || m.over)
+                        CatMark { trunk: root.trunk }
+                    }
+                    // a hedgehog's spines over its back, in the tail's colours (M.spinesD)
+                    Shape {
+                        id: spines
+                        anchors.fill: parent
+                        visible: root.plan.coat.spines > 0
+                        preferredRendererType: Shape.CurveRenderer
+                        readonly property var sp: visible ? M.spinesD(root.trunk, root.plan.coat.spines) : ({ d: "M0 0", tips: "M0 0" })
+                        ShapePath {
+                            strokeWidth: 0.25
+                            strokeColor: root.shade
+                            joinStyle: ShapePath.MiterJoin
+                            fillColor: root.tint(root.lk.tail.c)
+                            PathSvg { path: spines.sp.d }
+                        }
+                        ShapePath {
+                            strokeWidth: 0.35
+                            strokeColor: root.lk.tail.tip || root.light
+                            fillColor: "transparent"
+                            capStyle: ShapePath.RoundCap
+                            PathSvg { path: spines.sp.tips }
+                        }
+                    }
+                }
+                CatLeg { cat: root; i: 3; lower: true }
+
+                // the tail where it lies round the front
+                CatTail {
+                    cat: root
+                    visible: root.tailKind === "cat" && root.low > 0.01
+                    opacity: root.low
+                    front: true
+                    line: M.tailP(root.trunk, "cat", root.tailUp, root.tail, root.flick)
+                }
+                // a husky's, all of it, curled over its back, fading in over the one behind as it curls
+                CatTail {
+                    cat: root
+                    visible: root.tailKind === "cat" && root.tailCurl > 0.01
+                    opacity: root.tailCurl
+                    front: true
+                    whole: true
+                    line: M.tailP(root.trunk, "cat", root.tailUp, root.tail, root.flick, root.tailRoom)
+                }
+                CatLeg { cat: root; i: 2; lower: true; opacity: (1 - root.pawO) * Math.max(root.feetO, root.trunk.sf, root.sit) }
+
+                // the head
+                Item {
+                    id: head
+                    x: root.headAt[0]
+                    y: root.headAt[1]
+                    width: 13
+                    height: 13
+                    transform: [Rotation { origin.x: 6.5; origin.y: 10; angle: root.hr }, Scale { xScale: root.plan.head.k; yScale: root.plan.head.k }]
+
+                    readonly property var eye: M.planEyes(M.eyeLayers(root.eyes, root.look, root.lookY), root.plan.head)
+
+                    // a mane or what hangs behind the head
+                    Repeater {
+                        model: root.lk.marks.behind
+                        CatMark {}
+                    }
+                    Layers { // a pale coat's edge round the skull, the skull over its inner half; not over the crown between the ears
+                        anchors.fill: parent
+                        visible: root.edge.a > 0
+                        l: [{ s: root.edge, w: 0.6, d: M.snoutD(M.pouchD(root.shaped || root.plan.head.skull ? M.faceRimOf(root.plan.head) : M.skullRim, root.plan.head.pouch), root.plan.head.muzzle) }]
+                    }
+                    Layers {
+                        anchors.fill: parent
+                        transform: [Scale { origin.x: 4.2; origin.y: 4.4; xScale: root.plan.ear.scale; yScale: root.plan.ear.scale }, Rotation { origin.x: 4.2; origin.y: 4.4; angle: root.earL }]
+                        l: [{ f: root.tint(root.lk.ear.c), s: root.earEdge, w: 0.35, d: M.earD(root.lk.ear.L) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Li) }, root.tufts[0] ? { f: root.dark, s: root.tuftRim, w: 0.3, d: root.tufts[0] } : {}]
+                    }
+                    Layers {
+                        anchors.fill: parent
+                        transform: [Scale { origin.x: 9; origin.y: 4.2; xScale: root.plan.ear.scale; yScale: root.plan.ear.scale }, Rotation { origin.x: 9; origin.y: 4.2; angle: root.earR }]
+                        l: [{ f: root.tint(root.lk.ear.c), s: root.earEdge, w: 0.35, d: M.earD(root.lk.ear.R) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Ri) }, root.tufts[1] ? { f: root.dark, s: root.tuftRim, w: 0.3, d: root.tufts[1] } : {}]
+                    }
+                    // skull (a plan's own, M.skullOf), the shade under its cheek, the light on its brow (the cat's round skull's); the face on it turned three-quarters (yaw); a plan's cheek pouches swell the first two
+                    Layers {
+                        anchors.fill: parent
+                        l: [{ f: root.fur, d: M.snoutD(M.pouchD(M.skullAt(root.plan.head, (1 - root.trunk.sf) * (1 - root.trunk.sit)), root.plan.head.pouch), root.plan.head.muzzle) }, { f: root.shade, d: root.shaped || root.plan.head.skull ? "M0 0" : root.faceD(M.pouchD(M.cheek, root.plan.head.pouch)) }, { f: root.light, d: root.plan.head.skull ? "M0 0" : root.faceD(M.brow) }]
+                    }
+                    // muzzle: chin and whisker pads
+                    Layers {
+                        anchors.fill: parent
+                        l: [{ f: root.inner, d: (M.skulls[root.plan.head.skull] || {}).bare ? "M0 0" : root.faceD(M.muzzle) }] // not on a horse's face or a bird's beak
+                    }
+                    Repeater {
+                        model: root.lk.marks.head
+                        CatMark { yaw: root.yaw; snout: root.plan.head.muzzle }
+                    }
+                    Layers {
+                        anchors.fill: parent
+                        readonly property var nz: M.noses[root.plan.head.nose]
+                        l: [{ f: root.lk.nose, d: M.tipD(nz.nose, nz.nose, root.plan.head.muzzle, root.turn) }, { s: root.dark, w: 0.28, d: M.tipD(nz.mouth, nz.nose, root.plan.head.muzzle, root.turn) }]
+                    }
+                    // whiskers, fine and pale, fanned from the muzzle
+                    Layers {
+                        anchors.fill: parent
+                        opacity: 0.75 * root.plan.head.whiskers
+                        l: [{ s: root.silhouette || Qt.lighter(root.lk.inner, 1.25), w: 0.2, d: root.faceD(M.whiskersD(root.plan.head.whiskerLen)) }]
+                    }
+                    // the mouth when it opens, and the tongue
+                    Layers {
+                        anchors.fill: parent
+                        visible: root.mouth > 0.01 || root.tongue > 0.01
+                        l: [{ f: root.dark, d: root.faceD(M.ell(5, 10.2 + 0.5 * root.mouth, 0.85 * root.mouth, 1.05 * root.mouth)) }, { f: Qt.rgba(0.9, 0.48, 0.48, Math.min(1, root.tongue * 4)), d: root.faceD(M.tongueD(root.tongue, root.lap)) }, { f: "#f4ead8", d: root.faceD(M.fangsD(root.mouth)) }]
+                    }
+                    // eyes: lines, the iris in its dark rim, pupils, a shine
+                    Layers {
+                        anchors.fill: parent
+                        l: [{ f: root.irisC, s: root.dark, w: 0.32, d: root.faceD(head.eye.iris) }, { s: root.eyeLine, w: 0.75, d: root.faceD(head.eye.line) }, { f: root.pupilC, d: root.faceD(head.eye.pupil) }]
+                    }
+                    Layers {
+                        anchors.fill: parent
+                        l: [{ f: root.silhouette || "#ffffff", d: root.faceD(head.eye.shine) }]
+                    }
+                    // hats, glasses (on a plan's eyes), collars; on a dark ground a dark one's thin warm edge under them all (M.edgedWorn),
+                    // so it does not sink into the ground, its own parts drawn over the edges between them
+                    Repeater {
+                        model: Theme.dark ? root.lk.marks.top.filter(m => !m.paw && M.edgedWorn(m)) : []
+                        CatMark { yaw: root.yaw; pouch: root.plan.head.pouch; eyes: root.plan.head; edge: true }
+                    }
+                    Repeater {
+                        model: root.lk.marks.top.filter(m => !m.paw)
+                        CatMark { yaw: root.yaw; pouch: root.plan.head.pouch; eyes: root.plan.head; worn: Theme.dark }
+                    }
+                }
+
+                // scratching, the near hind foot comes up behind the ear; and the raised front paw, which swipes, licks, washes
+                CatLeg { cat: root; i: 2; raised: true; opacity: root.pawO }
+
+                // what it holds (Skins.js dress: paw), its grip on the near front paw, down or raised, at the head's size
+                Item {
+                    id: held
+                    anchors.fill: parent
+                    readonly property var marks: root.lk.marks.top.filter(m => m.paw)
+                    readonly property var at: marks.length ? M.mixP(root.legs[2][3], M.raisedJ(root.trunk, root.paw, root.pawX, root.pawY, root.reach, root.pawUp)[3], root.pawO) : [0, 0]
+                    visible: marks.length > 0
+                    // what it holds up (dress lift: its size) is held out ahead of the paw, low, clear of the chest and the face; the staff (lift 1) stands up beside the head, sitting leant back clear of the cheek; lying, either is laid on the floor ahead of the paws
+                    readonly property real lift: marks.reduce((a, m) => m.lift || a, 0) // its size (dress lift)
+                    readonly property real lie: lift ? 1 - Math.max(root.stand, root.sit) : 0
+                    transform: [Translate { x: -4.4; y: -12.6 }, Rotation { angle: held.lift > 1 ? -68 - 32 * held.lie : -90 * held.lie + (held.lift ? 14 * root.sit : 0) }, Translate { y: 0.4 * held.lie }, Scale { xScale: root.plan.head.k * (held.lift || 1); yScale: root.plan.head.k * (held.lift || 1) }, Translate { x: held.at[0]; y: held.at[1] }]
+                    Repeater {
+                        model: held.marks
+                        CatMark {}
                     }
                 }
             }
-            CatLeg { cat: root; i: 3; lower: true }
-
-            // the tail where it lies round the front
-            CatTail {
-                cat: root
-                visible: root.tailKind === "cat" && root.low > 0.01
-                opacity: root.low
-                front: true
-                line: M.tailP(root.trunk, "cat", root.tailUp, root.tail, root.flick)
-            }
-            // a husky's, all of it, curled over its back, fading in over the one behind as it curls
-            CatTail {
-                cat: root
-                visible: root.tailKind === "cat" && root.tailCurl > 0.01
-                opacity: root.tailCurl
-                front: true
-                whole: true
-                line: M.tailP(root.trunk, "cat", root.tailUp, root.tail, root.flick, root.tailRoom)
-            }
-            CatLeg { cat: root; i: 2; lower: true; opacity: (1 - root.pawO) * Math.max(root.feetO, root.trunk.sf, root.sit) }
-
-            // the head
-            Item {
-                id: head
-                x: root.headAt[0]
-                y: root.headAt[1]
-                width: 13
-                height: 13
-                transform: [Rotation { origin.x: 6.5; origin.y: 10; angle: root.hr }, Scale { xScale: root.plan.head.k; yScale: root.plan.head.k }]
-
-                readonly property var eye: M.planEyes(M.eyeLayers(root.eyes, root.look, root.lookY), root.plan.head)
-
-                // a mane or what hangs behind the head
-                Repeater {
-                    model: root.lk.marks.behind
-                    CatMark {}
-                }
-                Layers { // a pale coat's edge round the skull, the skull over its inner half; not over the crown between the ears
-                    anchors.fill: parent
-                    visible: root.edge.a > 0
-                    l: [{ s: root.edge, w: 0.6, d: M.snoutD(M.pouchD(root.shaped || root.plan.head.skull ? M.faceRimOf(root.plan.head) : M.skullRim, root.plan.head.pouch), root.plan.head.muzzle) }]
-                }
-                Layers {
-                    anchors.fill: parent
-                    transform: [Scale { origin.x: 4.2; origin.y: 4.4; xScale: root.plan.ear.scale; yScale: root.plan.ear.scale }, Rotation { origin.x: 4.2; origin.y: 4.4; angle: root.earL }]
-                    l: [{ f: root.tint(root.lk.ear.c), s: root.earEdge, w: 0.35, d: M.earD(root.lk.ear.L) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Li) }, root.tufts[0] ? { f: root.dark, s: root.tuftRim, w: 0.3, d: root.tufts[0] } : {}]
-                }
-                Layers {
-                    anchors.fill: parent
-                    transform: [Scale { origin.x: 9; origin.y: 4.2; xScale: root.plan.ear.scale; yScale: root.plan.ear.scale }, Rotation { origin.x: 9; origin.y: 4.2; angle: root.earR }]
-                    l: [{ f: root.tint(root.lk.ear.c), s: root.earEdge, w: 0.35, d: M.earD(root.lk.ear.R) }, { f: root.lk.ear.inC, d: M.earD(root.lk.ear.Ri) }, root.tufts[1] ? { f: root.dark, s: root.tuftRim, w: 0.3, d: root.tufts[1] } : {}]
-                }
-                // skull (a plan's own, M.skullOf), the shade under its cheek, the light on its brow (the cat's round skull's); the face on it turned three-quarters (yaw); a plan's cheek pouches swell the first two
-                Layers {
-                    anchors.fill: parent
-                    l: [{ f: root.fur, d: M.snoutD(M.pouchD(M.skullAt(root.plan.head, (1 - root.trunk.sf) * (1 - root.trunk.sit)), root.plan.head.pouch), root.plan.head.muzzle) }, { f: root.shade, d: root.shaped || root.plan.head.skull ? "M0 0" : root.faceD(M.pouchD(M.cheek, root.plan.head.pouch)) }, { f: root.light, d: root.plan.head.skull ? "M0 0" : root.faceD(M.brow) }]
-                }
-                // muzzle: chin and whisker pads
-                Layers {
-                    anchors.fill: parent
-                    l: [{ f: root.inner, d: (M.skulls[root.plan.head.skull] || {}).bare ? "M0 0" : root.faceD(M.muzzle) }] // not on a horse's face or a bird's beak
-                }
-                Repeater {
-                    model: root.lk.marks.head
-                    CatMark { yaw: root.yaw; snout: root.plan.head.muzzle }
-                }
-                Layers {
-                    anchors.fill: parent
-                    readonly property var nz: M.noses[root.plan.head.nose]
-                    l: [{ f: root.lk.nose, d: M.tipD(nz.nose, nz.nose, root.plan.head.muzzle, root.turn) }, { s: root.dark, w: 0.28, d: M.tipD(nz.mouth, nz.nose, root.plan.head.muzzle, root.turn) }]
-                }
-                // whiskers, fine and pale, fanned from the muzzle
-                Layers {
-                    anchors.fill: parent
-                    opacity: 0.75 * root.plan.head.whiskers
-                    l: [{ s: root.silhouette || Qt.lighter(root.lk.inner, 1.25), w: 0.2, d: root.faceD(M.whiskersD(root.plan.head.whiskerLen)) }]
-                }
-                // the mouth when it opens, and the tongue
-                Layers {
-                    anchors.fill: parent
-                    visible: root.mouth > 0.01 || root.tongue > 0.01
-                    l: [{ f: root.dark, d: root.faceD(M.ell(5, 10.2 + 0.5 * root.mouth, 0.85 * root.mouth, 1.05 * root.mouth)) }, { f: Qt.rgba(0.9, 0.48, 0.48, Math.min(1, root.tongue * 4)), d: root.faceD(M.tongueD(root.tongue, root.lap)) }, { f: "#f4ead8", d: root.faceD(M.fangsD(root.mouth)) }]
-                }
-                // eyes: lines, the iris in its dark rim, pupils, a shine
-                Layers {
-                    anchors.fill: parent
-                    l: [{ f: root.irisC, s: root.dark, w: 0.32, d: root.faceD(head.eye.iris) }, { s: root.eyeLine, w: 0.75, d: root.faceD(head.eye.line) }, { f: root.pupilC, d: root.faceD(head.eye.pupil) }]
-                }
-                Layers {
-                    anchors.fill: parent
-                    l: [{ f: root.silhouette || "#ffffff", d: root.faceD(head.eye.shine) }]
-                }
-                // hats, glasses (on a plan's eyes), collars; on a dark ground a dark one's thin warm edge under them all (M.edgedWorn),
-                // so it does not sink into the ground, its own parts drawn over the edges between them
-                Repeater {
-                    model: Theme.dark ? root.lk.marks.top.filter(m => !m.paw && M.edgedWorn(m)) : []
-                    CatMark { yaw: root.yaw; pouch: root.plan.head.pouch; eyes: root.plan.head; edge: true }
-                }
-                Repeater {
-                    model: root.lk.marks.top.filter(m => !m.paw)
-                    CatMark { yaw: root.yaw; pouch: root.plan.head.pouch; eyes: root.plan.head; worn: Theme.dark }
-                }
-            }
-
-            // scratching, the near hind foot comes up behind the ear; and the raised front paw, which swipes, licks, washes
-            CatLeg { cat: root; i: 2; raised: true; opacity: root.pawO }
-
-            // what it holds (Skins.js dress: paw), its grip on the near front paw, down or raised, at the head's size
-            Item {
-                id: held
-                anchors.fill: parent
-                readonly property var marks: root.lk.marks.top.filter(m => m.paw)
-                readonly property var at: marks.length ? M.mixP(root.legs[2][3], M.raisedJ(root.trunk, root.paw, root.pawX, root.pawY, root.reach, root.pawUp)[3], root.pawO) : [0, 0]
-                visible: marks.length > 0
-                // what it holds up (dress lift: its size) is held out ahead of the paw, low, clear of the chest and the face; the staff (lift 1) stands up beside the head, sitting leant back clear of the cheek; lying, either is laid on the floor ahead of the paws
-                readonly property real lift: marks.reduce((a, m) => m.lift || a, 0) // its size (dress lift)
-                readonly property real lie: lift ? 1 - Math.max(root.stand, root.sit) : 0
-                transform: [Translate { x: -4.4; y: -12.6 }, Rotation { angle: held.lift > 1 ? -68 - 32 * held.lie : -90 * held.lie + (held.lift ? 14 * root.sit : 0) }, Translate { y: 0.4 * held.lie }, Scale { xScale: root.plan.head.k * (held.lift || 1); yScale: root.plan.head.k * (held.lift || 1) }, Translate { x: held.at[0]; y: held.at[1] }]
-                Repeater {
-                    model: held.marks
-                    CatMark {}
+            Rectangle { // the fade's mask over the figure's layer (-12 .. 42): whole to x 11, a trace left by x 33
+                id: fadeMask
+                visible: false
+                layer.enabled: true
+                width: 54
+                height: 32
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.43; color: "#ffffffff" }
+                    GradientStop { position: 0.62; color: "#80ffffff" }
+                    GradientStop { position: 0.83; color: "#10ffffff" }
                 }
             }
         }

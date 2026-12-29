@@ -934,8 +934,9 @@ object CatGeometry {
     // a mark's piece, laid out: c, the [u, v, h] its points are turned and moved to whole (then p are offsets), or null (then p are [u, v, h])
     class Laid(val z: Boolean, val c: DoubleArray?, val p: List<DoubleArray>)
 
-    fun layOut(d: String, uv: Boolean): List<Laid> = laid.keep((if (uv) "uv" else "") + d) {
-        if (uv) pieces(d).map { s -> Laid(s.z, null, s.p.map { doubleArrayOf(it[0] / 20, max(0.0, min(1.05, it[1] / 10)), max(0.0, -it[1])) }) }
+    // low: past 10 a uv mark goes on down below the belly (rain under a cloud), up to 30
+    fun layOut(d: String, uv: Boolean, low: Boolean = false): List<Laid> = laid.keep((if (uv) if (low) "uvlow" else "uv" else "") + d) {
+        if (uv) pieces(d).map { s -> Laid(s.z, null, s.p.map { doubleArrayOf(it[0] / 20, max(0.0, min(if (low) 3.0 else 1.05, it[1] / 10)), max(0.0, -it[1])) }) }
         else {
             val all = pieces(d)
             val px = all.flatMap { s -> s.p.map { it[0] } }
@@ -976,8 +977,8 @@ object CatGeometry {
     }
 
     // a body mark in this pose; w: the width it is stroked, 0 for none; uv: drawn on the new body itself
-    fun markD(d: String, c: Trunk, w: Double, uv: Boolean): String = per(c, listOf("mark", d, w, uv)) { markOf(d, c, w, uv) }
-    private fun markOf(d: String, c: Trunk, w: Double, uv: Boolean): String {
+    fun markD(d: String, c: Trunk, w: Double, uv: Boolean, below: Boolean = false): String = per(c, listOf("mark", d, w, uv, below)) { markOf(d, c, w, uv, below) }
+    private fun markOf(d: String, c: Trunk, w: Double, uv: Boolean, below: Boolean): String {
         val rump = pt(max(c.t[5][0], c.b[5][0]) + 0.1, (c.t[5][1] + c.b[5][1]) / 2); val top = listOf(rump, c.b[5]); val low = listOf(rump, c.t[5]) // trunkD's rump
         fun at(q: DoubleArray): DoubleArray {
             val t = along(c.t, q[0], top); val e = along(c.b, q[0], low)
@@ -988,13 +989,14 @@ object CatGeometry {
             return pt(t[0] + nx / m * q[2], t[1] + ny / m * q[2])
         }
         val out = StringBuilder()
-        for (s in layOut(d, uv)) {
+        for (s in layOut(d, uv, below)) {
             val cc = s.c
             val p = if (cc != null) {
                 val o = at(cc); val a = along(c.t, cc[0] - 0.05); val b = along(c.t, cc[0] + 0.05)
                 val x = b[0] - a[0]; val y = b[1] - a[1]; val k = len(x, y) / 0.9
                 s.p.map { q -> pt(o[0] + (q[0] * x - q[1] * y) / k, o[1] + (q[0] * y + q[1] * x) / k) }
             } else s.p.map { at(it) }
+            if (below && p.all { it[1] >= c.floor }) continue // what falls below the belly and has no room (lying) is not there
             cubics(out, p.map { pt(it[0], min(it[1], c.floor)) }, s.z) // nothing worn or grown goes under the floor
         }
         return out.toString()

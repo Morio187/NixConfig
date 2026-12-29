@@ -716,7 +716,7 @@ private fun DrawScope.bodyMarks(fr: CatFrame, a: JSONArray?, under: Boolean) {
         val d = m.optString("d")
         if (d.isEmpty() || d == CatGeometry.NONE) continue
         if (((m.optBoolean("under") || CatGeometry.underHaunch(d)) && !m.optBoolean("over")) != under) continue
-        mark(m, CatGeometry.markD(d, fr.c, if (m.optString("s").isNotEmpty()) m.optDouble("w", 0.0) else 0.0, m.optBoolean("uv")), fr.ga)
+        mark(m, CatGeometry.markD(d, fr.c, if (m.optString("s").isNotEmpty()) m.optDouble("w", 0.0) else 0.0, m.optBoolean("uv"), m.optBoolean("low")), fr.ga)
     }
 }
 

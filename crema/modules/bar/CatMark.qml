@@ -17,7 +17,7 @@ Shape {
     property var eyes: null // and glasses on a plan's eyes where it sets them (M.eyesOn, the plan's head)
     property bool edge: false // only a thin warm edge round it (CafeCat: under what is worn, a dark hat's on a dark ground)
     property bool worn: false // worn on a dark ground: a dark fill (M.edgedWorn) lifted a little toward the warm edge, so it reads as a solid thing, not a wire outline
-    readonly property string d: limb ? M.legMarkD(limb.cat.trunk, limb.i, limb.j, modelData.d, !!modelData.up, !!modelData.uv) : trunk ? M.markD(modelData.d, trunk, modelData.s ? modelData.w : 0, modelData.uv) : yaw || snout || pouch || eyes ? M.yawD(M.snoutD(M.pouchD(eyes ? M.eyesOn(modelData.d, eyes) : modelData.d, pouch), snout), yaw) : modelData.d
+    readonly property string d: limb ? M.legMarkD(limb.cat.trunk, limb.i, limb.j, modelData.d, !!modelData.up, !!modelData.uv) : trunk ? M.markD(modelData.d, trunk, modelData.s ? modelData.w : 0, modelData.uv, !!modelData.low) : yaw || snout || pouch || eyes ? M.yawD(M.snoutD(M.pouchD(eyes ? M.eyesOn(modelData.d, eyes) : modelData.d, pouch), snout), yaw) : modelData.d
 
     anchors.fill: parent
     preferredRendererType: Shape.CurveRenderer
