@@ -910,4 +910,13 @@
     <string name="w_photo_text_sub">Asks for your photos; read on the phone while it charges, never sent</string>
     <string name="w_photo_text_refused">Photo access was refused, so it stays off</string>
     <string name="w_photo_text_delete">Delete photo text index</string>
+    <string name="w_taste">Taste spoon</string>
+    <string name="w_taste_reading">Reading…</string>
+    <string name="w_taste_none">Nothing to show for this kind of file</string>
+    <string name="w_taste_text_off">Photo text search is off</string>
+    <string name="w_taste_copy">Copy text</string>
+    <string name="w_taste_share">Share</string>
+    <string name="w_taste_no_share">No app can share this</string>
+    <string name="w_licences">Licences</string>
+    <string name="w_licences_sub">The open-source parts crema is made with</string>
 </resources>

@@ -1435,6 +1435,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     val shortcuts = remember(read, all) { read.filter { sc -> all.any { it.componentName.packageName == sc.`package` && it.user == sc.userHandle } } }
     // contacts are read only once the user allows it (the system's own dialog, from the row that asks)
     var canContacts by remember { mutableStateOf(Search.canReadContacts(ctx)) }
+    var tasting by remember { mutableStateOf<Search.Found?>(null) } // the taste spoon's file (Taste.kt), over the search as it is
     val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { canContacts = it }
     val people by androidx.compose.runtime.produceState(emptyList<Triple<String, android.net.Uri, String?>>(), q, canContacts) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Search.contacts(ctx, q) }
@@ -1592,7 +1593,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             }
             }
             // a page from the results: the query clears once the drawer is shut (motion.open above), not while the page opens over it
-            searchResults(ctx, q, people, look, p, radius, club?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, place?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, wall?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, clean?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, store, shortcuts, { sc -> all.firstOrNull { it.componentName.packageName == sc.`package` && it.user == sc.userHandle }?.label?.toString() }, events, sync?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, files = files, counter = counter?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
+            searchResults(ctx, q, people, look, p, radius, club?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, place?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, wall?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, clean?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, store, shortcuts, { sc -> all.firstOrNull { it.componentName.packageName == sc.`package` && it.user == sc.userHandle }?.label?.toString() }, events, sync?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, files = files, counter = counter?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, taste = { keyboard?.hide(); tasting = it }) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
         }
         }
         // the A-Z scroller on the right edge (Scroller.kt), for the whole list only: a search's hits are ranked, not A-Z
@@ -1619,6 +1620,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             takeOut = { a -> val l = DrawerFolders.takeOut(HomePrefs.drawerFolders(ctx), dk(a)); if (l.size < dFolders.size) openDF = null; saveFolders(l) },
             remove = onPin) { openDF = null }
     } }
+    tasting?.let { f -> TasteSpoon(look, p, f) { tasting = null } }
     putting?.let { a -> FolderPick(dFolders.map { f -> f.title(f.keys.mapNotNull { k -> all.find { dk(it) == k } }) }, look, p, radius,
         pick = { i -> saveFolders(DrawerFolders.put(HomePrefs.drawerFolders(ctx), dk(a), i)); putting = null }) { putting = null } }
     }

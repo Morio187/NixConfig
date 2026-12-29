@@ -305,11 +305,14 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
     var screenTimePage by remember { mutableStateOf(false) }
     var uninstallPage by remember { mutableStateOf(false) }
     var syncPage by remember { mutableStateOf(syncFirst) } // search's "sync" opens settings here
-    // Back from a page goes to Home settings, not out of them (home's own handler closes settings)
-    androidx.activity.compose.BackHandler(hiddenList || pagesList || screenTimePage || uninstallPage || syncPage) { hiddenList = false; pagesList = false; screenTimePage = false; uninstallPage = false; syncPage = false }
+    var licencesPage by remember { mutableStateOf(false) }
+    var licence by remember { mutableStateOf<Pair<String, String>?>(null) } // the part and its licence's asset, open over the list
+    // Back from a page goes to Home settings, not out of them (home's own handler closes settings); from a licence, to the list
+    androidx.activity.compose.BackHandler(hiddenList || pagesList || screenTimePage || uninstallPage || syncPage || licencesPage) {
+        if (licence != null) licence = null else { hiddenList = false; pagesList = false; screenTimePage = false; uninstallPage = false; syncPage = false; licencesPage = false } }
     // each page opens at its top; the main list keeps its place for the way back
     val mainList = androidx.compose.foundation.lazy.rememberLazyListState()
-    val pageList = remember(hiddenList, pagesList, screenTimePage, uninstallPage, syncPage) { androidx.compose.foundation.lazy.LazyListState() }
+    val pageList = remember(hiddenList, pagesList, screenTimePage, uninstallPage, syncPage, licencesPage, licence) { androidx.compose.foundation.lazy.LazyListState() }
     // the week's screen time, read off the main thread as settings open, as the page does, and back from the system's
     // usage access screen; null until read
     var resumed by remember { mutableStateOf(0) }
@@ -396,7 +399,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
     val nightPage = remember { android.content.Intent(android.provider.Settings.ACTION_NIGHT_DISPLAY_SETTINGS).takeIf { it.resolveActivity(ctx.packageManager) != null } }
     // which page shows, read here once: read in the list's items, a flip would reach them before the list gets its state and
     // measure the main list against a short page, losing the user's place
-    val showHidden = hiddenList; val showPages = pagesList; val showScreenTime = screenTimePage; val showUninstall = uninstallPage; val showSync = syncPage
+    val showHidden = hiddenList; val showPages = pagesList; val showScreenTime = screenTimePage; val showUninstall = uninstallPage; val showSync = syncPage; val showLicences = licencesPage
     // the sync's state, read again whenever a sync is tried, the pairing changes or the doc is saved, and each half minute for "2 min ago"
     val now by androidx.compose.runtime.produceState(System.currentTimeMillis()) { while (true) { kotlinx.coroutines.delay(30_000); value = System.currentTimeMillis() } }
     val syncTurn = Sync.state.intValue + Sync.saved.intValue
@@ -416,7 +419,10 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
     var pairArmed by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(pairArmed) { if (pairArmed) { kotlinx.coroutines.delay(3000); pairArmed = false } }
     val pair: () -> Unit = { if (!dirty || pairArmed) { pairArmed = false; onPair() } else pairArmed = true }
-    LazyColumn(state = if (showHidden || showPages || showScreenTime || showUninstall || showSync) pageList else mainList, contentPadding = pageEnd(), modifier = Modifier.fillMaxSize().testTag("settings").background(p.surface).pageInsets().padding(start = 16.dp, top = 16.dp, end = 16.dp)) {
+    // the Licences page's list and the open licence's text, small assets read as the page opens
+    val licenceParts = remember(showLicences) { if (!showLicences) emptyList() else openSourceParts(runCatching { ctx.assets.open("licences/fonts/index.tsv").bufferedReader().use { it.readText() } }.getOrDefault("")) }
+    val licenceText = remember(licence) { licence?.let { l -> runCatching { ctx.assets.open(l.second).bufferedReader().use { it.readText() } }.getOrDefault("") } ?: "" }
+    LazyColumn(state = if (showHidden || showPages || showScreenTime || showUninstall || showSync || showLicences) pageList else mainList, contentPadding = pageEnd(), modifier = Modifier.fillMaxSize().testTag("settings").background(p.surface).pageInsets().padding(start = 16.dp, top = 16.dp, end = 16.dp)) {
         if (showHidden) {
             val apps = all.filter { it.componentName.packageName != ctx.packageName } // crema can't hide itself
             item { row("‹  Home settings", onClick = { hiddenList = false }) }
@@ -505,6 +511,19 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                 row(name, ScreenTime.span(ms), tag = "screen-time-$pkg", i = i, n = apps.size)
             }
             if (apps.isEmpty()) item { row("Nothing yet today", i = 0, n = 1) }
+            return@LazyColumn
+        }
+        if (showLicences) {
+            val open = licence
+            if (open != null) {
+                item { row("‹  Licences", onClick = { licence = null }) }
+                item { Spacer(Modifier.height(16.dp)); title(open.first) }
+                item { androidx.compose.foundation.text.selection.SelectionContainer { Text(licenceText, color = p.ink, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.testTag("licence-text").padding(horizontal = 6.dp)) } }
+            } else {
+                item { row("‹  Home settings", onClick = { licencesPage = false }) }
+                item { Spacer(Modifier.height(16.dp)); title("Licences") }
+                itemsIndexed(licenceParts) { i, part -> row(part.first, tag = "licence-$i", i = i, n = licenceParts.size, nav = true, onClick = { licence = part }) }
+            }
             return@LazyColumn
         }
         if (showSync) {
@@ -773,8 +792,17 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         item { header("Laptop") }
         item { if (paired) row(Sync.headline(true, laptop, say), Sync.lastLine(synced, failed, now, say), tag = "sync-row", nav = true, onClick = { syncPage = true })
             else row("Pair with the laptop", "The look, the cat and the café, kept in step", tag = "sync-row", nav = true, onClick = { syncPage = true }) }
+        item { Spacer(Modifier.height(20.dp)); row("Licences", "The open-source parts crema is made with", tag = "licences", nav = true, onClick = { licencesPage = true }) }
     }
 }
+
+// the open-source parts crema ships, each with its licence's asset: the photo text search's, then the looks' fonts, one row
+// a licence ([fontIndex]: font file, tab, licence file), named by the fonts it covers
+internal fun openSourceParts(fontIndex: String): List<Pair<String, String>> = listOf(
+    "Tesseract" to "licences/tesseract.txt", "Tesseract4Android" to "licences/tesseract4android.txt", "Leptonica" to "licences/leptonica.txt",
+    "libjpeg-turbo" to "licences/libjpeg-turbo.txt", "libpng" to "licences/libpng.txt", "tessdata_fast language data" to "tessdata/LICENSE",
+) + fontIndex.lines().mapNotNull { l -> l.split('\t').takeIf { it.size == 2 } }.groupBy({ it[1] }, { it[0].substringBeforeLast('.').trim('_').replace('_', ' ') })
+    .map { (lic, fonts) -> fonts.joinToString(", ") to "licences/fonts/$lic" }
 
 // every switch in crema wears the look, never Material's purple
 @Composable

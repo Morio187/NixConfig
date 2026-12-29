@@ -909,4 +909,13 @@
     <string name="w_photo_text_sub">Fragt nach deinen Fotos; gelesen auf dem Handy beim Laden, nie gesendet</string>
     <string name="w_photo_text_refused">Zugriff auf Fotos abgelehnt, darum bleibt es aus</string>
     <string name="w_photo_text_delete">Fotoindex löschen</string>
+    <string name="w_taste">Probierlöffel</string>
+    <string name="w_taste_reading">Wird gelesen…</string>
+    <string name="w_taste_none">Für diese Art Datei gibt es nichts zu zeigen</string>
+    <string name="w_taste_text_off">Text in Fotos suchen ist aus</string>
+    <string name="w_taste_copy">Text kopieren</string>
+    <string name="w_taste_share">Teilen</string>
+    <string name="w_taste_no_share">Keine App kann das teilen</string>
+    <string name="w_licences">Lizenzen</string>
+    <string name="w_licences_sub">Die Open-Source-Teile, aus denen crema gemacht ist</string>
 </resources>

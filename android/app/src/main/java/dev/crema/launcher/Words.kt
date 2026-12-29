@@ -907,6 +907,15 @@ object Words {
         "Asks for your photos; read on the phone while it charges, never sent" to R.string.w_photo_text_sub,
         "Photo access was refused, so it stays off" to R.string.w_photo_text_refused,
         "Delete photo text index" to R.string.w_photo_text_delete,
+        "Taste spoon" to R.string.w_taste,
+        "Reading…" to R.string.w_taste_reading,
+        "Nothing to show for this kind of file" to R.string.w_taste_none,
+        "Photo text search is off" to R.string.w_taste_text_off,
+        "Copy text" to R.string.w_taste_copy,
+        "Share" to R.string.w_taste_share,
+        "No app can share this" to R.string.w_taste_no_share,
+        "Licences" to R.string.w_licences,
+        "The open-source parts crema is made with" to R.string.w_licences_sub,
     )
     @Composable fun of(en: String): String = ids[en]?.let { stringResource(it) } ?: en
     // the same outside composition (TalkBack's action names, built in semantics blocks and Moves); no context: the English.

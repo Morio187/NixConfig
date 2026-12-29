@@ -87,6 +87,8 @@ internal val guide: List<Area> = listOf(
             "App-Benachrichtigungspunkte", "Ein Punkt markiert eine App oder einen Ordner mit etwas Neuem. Startbildschirm-Einstellungen → Apps → App-Benachrichtigungspunkte fragt nach dem Benachrichtigungszugriff."),
         Tip("Backup", "Home settings → Backup saves home's layout to a file, brings it back, or resets home to how it began.",
             "Sicherung", "Startbildschirm-Einstellungen → Sicherung speichert das Layout in einer Datei, holt es zurück oder setzt den Startbildschirm auf den Anfang zurück."),
+        Tip("Licences", "The last row of Home settings lists the open-source parts crema is made with, the text recognition and the looks' fonts, each with its licence.",
+            "Lizenzen", "Die letzte Zeile der Startbildschirm-Einstellungen listet die Open-Source-Teile, aus denen crema gemacht ist, die Texterkennung und die Schriften der Looks, jedes mit seiner Lizenz."),
     )),
     Area("The top of home", "Oben auf dem Startbildschirm", listOf(
         Tip("Clock, date and alarm", "Tap the clock for the clock app, the date for the calendar, the alarm for your alarms.",
@@ -123,6 +125,8 @@ internal val guide: List<Area> = listOf(
             "Arten von Apps", "Tippe eine Art, etwa „games“, „music“ oder „photos“."),
         Tip("Contacts, calendar, files and settings", "Search finds people to call or message (it asks to read contacts first), events, files by name with All files access, a picture with its thumbnail, and Android's settings pages.",
             "Kontakte, Kalender, Dateien und Einstellungen", "Die Suche findet Leute zum Anrufen oder Schreiben (sie fragt zuerst, ob sie Kontakte lesen darf), Termine, Dateien nach Namen mit Zugriff auf alle Dateien, ein Bild mit seiner Vorschau, und Androids Einstellungsseiten."),
+        Tip("Taste spoon", "The spoon at the end of a file or photo in the search shows it on a paper first: the picture, a PDF's first page or a text's first lines, its details, Open and Share, and a photo's words once photo text search has read them.",
+            "Probierlöffel", "Der Löffel am Ende einer Datei oder eines Fotos in der Suche zeigt es erst auf einem Zettel: das Bild, die erste Seite eines PDFs oder die ersten Zeilen eines Texts, seine Angaben, Öffnen und Teilen, und die Wörter eines Fotos, sobald Text in Fotos suchen sie gelesen hat."),
         Tip("crema's own pages", "Type \"club\", \"cat\", \"wallpaper\", \"clean up\" or \"sync\" to open them from the search.",
             "cremas eigene Seiten", "Tippe „club“, „cat“, „wallpaper“, „aufräumen“ oder „synchronisieren“, um sie aus der Suche zu öffnen."),
         Tip("Sums, units and time zones", "Type a sum, a conversion or a time somewhere else. The search key copies the answer.",

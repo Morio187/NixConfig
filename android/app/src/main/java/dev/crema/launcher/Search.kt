@@ -239,7 +239,7 @@ object Search {
 // the sections under the apps in the drawer while a query is typed, full width, in the look's surfaces
 fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<String, android.net.Uri, String?>>, look: Look, p: Palette,
                                 radius: androidx.compose.ui.unit.Dp, club: (() -> Unit)?, place: (() -> Unit)?, wall: (() -> Unit)?, clean: (() -> Unit)?, store: String?,
-                                shortcuts: List<android.content.pm.ShortcutInfo>, appName: (android.content.pm.ShortcutInfo) -> String?, events: List<Triple<String, String, Intent>>, sync: (() -> Unit)? = null, files: List<Search.Found> = emptyList(), counter: (() -> Unit)? = null, askContacts: () -> Unit) {
+                                shortcuts: List<android.content.pm.ShortcutInfo>, appName: (android.content.pm.ShortcutInfo) -> String?, events: List<Triple<String, String, Intent>>, sync: (() -> Unit)? = null, files: List<Search.Found> = emptyList(), counter: (() -> Unit)? = null, taste: ((Search.Found) -> Unit)? = null, askContacts: () -> Unit) {
     if (q.isBlank()) return
     val shape = RoundedCornerShape(radius)
     // a group is one rounded container, its rows split by hairlines, as in Home settings; one grid item, so the
@@ -324,7 +324,9 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<Str
     if (events.isNotEmpty()) group("Calendar", events.mapIndexed { i, (title, at, open) ->
         Hit("event-$i", title, at, { CalendarMark(ink) }) { tryOpen(ctx, "No calendar app") { ctx.startActivity(open) } } })
     // files by name, a picture or film with its thumbnail (the laptop's Taste spoon, as a phone can); without All files access, a row to allow it
-    if (files.isNotEmpty()) group("Files", files.mapIndexed { i, f -> Hit("file-$i", f.name, f.where.ifEmpty { null }, { FileMark(ink, f) }) { Search.open(ctx, f) } })
+    // a tap opens it as before; the spoon at the row's end tastes it first (Taste.kt)
+    if (files.isNotEmpty()) group("Files", files.mapIndexed { i, f -> Hit("file-$i", f.name, f.where.ifEmpty { null }, { FileMark(ink, f) },
+        tail = if (taste == null) emptyList() else listOf(Tail("file-$i-taste", "Taste spoon", { SpoonMark(ink) }) { taste(f) })) { Search.open(ctx, f) } })
     else if (q.trim().length >= 2 && !CleanUp.allowed()) group(null, listOf(Hit("ask-files", Words.of(ctx, "Search your files too"), Words.of(ctx, "With All files access, as Clean up uses; on the phone only"), { FileMark(ink, null) }) { CleanUp.ask(ctx) }))
     group("Web", listOfNotNull(Hit("web", Words.of(ctx, "Search the web for “%1\$s”").format(q.trim()), null, { if (look.world.house) HouseGlyph("travel_explore", ink, 22.dp) else Globe(ink) }) { Search.web(ctx, q.trim()) },
         store?.let { pkg -> Hit("store", Words.of(ctx, "Search apps for “%1\$s”").format(q.trim()), Words.of(ctx, "In the app store"), { SettingsMark(ink, pkg) }) { Search.storeSearch(ctx, q.trim(), pkg) } }))
