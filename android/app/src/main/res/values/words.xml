@@ -906,4 +906,8 @@
     <string name="w_commute_scheduled">scheduled</string>
     <string name="w_commute_on_time">on time</string>
     <string name="w_clean_untouched">Untouched for %1$d months</string>
+    <string name="w_photo_text">Search text in photos</string>
+    <string name="w_photo_text_sub">Asks for your photos; read on the phone while it charges, never sent</string>
+    <string name="w_photo_text_refused">Photo access was refused, so it stays off</string>
+    <string name="w_photo_text_delete">Delete photo text index</string>
 </resources>

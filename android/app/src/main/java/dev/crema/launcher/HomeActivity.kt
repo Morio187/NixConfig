@@ -150,6 +150,7 @@ class HomeActivity : ComponentActivity() {
             setContent { SafeHome(apps, guard.getString("why", "") ?: "") { guard.edit().clear().commit(); recreate() } }
             return
         }
+        PhotoText.keep(this) // Search text in photos, if on: its job is not kept over a reboot
         if (savedInstanceState == null) picked(intent) // a re-created activity would replay the look it was first started with
         setContent(Calm.recomposer(this)) {
             // German's long compound words break at a syllable with a hyphen, not at whatever letter the line ends on
@@ -1439,7 +1440,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Search.contacts(ctx, q) }
     }
     val files by androidx.compose.runtime.produceState(emptyList<Search.Found>(), q) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { Search.files(ctx, q) }.getOrDefault(emptyList()) }
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { (runCatching { Search.files(ctx, q) }.getOrDefault(emptyList()) + runCatching { PhotoText.find(ctx, q) }.getOrDefault(emptyList())).distinctBy { it.uri.lastPathSegment } } // a photo by its name and its words shows once
     }
     val events by androidx.compose.runtime.produceState(emptyList<Triple<String, String, android.content.Intent>>(), q) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { Search.events(ctx, q) }.getOrDefault(emptyList()) }

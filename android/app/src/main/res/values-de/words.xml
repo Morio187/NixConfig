@@ -905,4 +905,8 @@
     <string name="w_commute_scheduled">laut Plan</string>
     <string name="w_commute_on_time">pünktlich</string>
     <string name="w_clean_untouched">Seit %1$d Monaten unberührt</string>
+    <string name="w_photo_text">Text in Fotos suchen</string>
+    <string name="w_photo_text_sub">Fragt nach deinen Fotos; gelesen auf dem Handy beim Laden, nie gesendet</string>
+    <string name="w_photo_text_refused">Zugriff auf Fotos abgelehnt, darum bleibt es aus</string>
+    <string name="w_photo_text_delete">Fotoindex löschen</string>
 </resources>

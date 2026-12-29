@@ -729,6 +729,22 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             val left = HomePrefs.unsuggestedTurn.intValue.let { HomePrefs.unsuggested(ctx).size }
             if (left > 0) row("Suggest all apps again", Words.of(ctx, "%1\$d left out of the suggested row", left), tag = "suggest-again", i = 4, n = 5, onClick = { HomePrefs.suggestAllAgain(ctx) })
         }
+        item {
+            // Search text in photos: its reason shows under the switch before anything is asked; turned on, it asks for the
+            // photos (all, or only the ones picked) and stays off if refused. Off, or deleted: the whole index goes at once
+            var on by remember { mutableStateOf(PhotoText.on(ctx)) }
+            var refused by remember { mutableStateOf(false) }
+            val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) {
+                refused = !PhotoText.allowed(ctx); on = !refused; PhotoText.switch(ctx, on)
+            }
+            Column(Modifier.padding(top = 8.dp)) {
+                row("Search text in photos", if (refused) "Photo access was refused, so it stays off" else "Asks for your photos; read on the phone while it charges, never sent",
+                    i = 0, n = 2, checked = on, switchTag = "photo-text", onCheck = { Haptics.toggle(feel, it)
+                        if (!it) { on = false; PhotoText.switch(ctx, false) } else if (PhotoText.allowed(ctx)) { on = true; refused = false; PhotoText.switch(ctx, true) }
+                        else ask.launch(arrayOf(android.Manifest.permission.READ_MEDIA_IMAGES, android.Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)) })
+                row("Delete photo text index", tag = "photo-text-delete", i = 1, n = 2, onClick = { PhotoText.forget(ctx) })
+            }
+        }
         item { header("Apps") }
         item {
             // dots need notification access, which is the system's to give: this row says where it stands and goes there

@@ -25,6 +25,9 @@
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" /> <!-- the barista modes' Do not disturb: Android lists crema on its access page only with it; the user switches it on there -->
     <!-- Clean up (CleanUp.kt): sorting the user's files and finding unused folders; only once the user turns on All files access -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <!-- Search text in photos (PhotoText.kt): asked as it is turned on; all photos or only the ones the user picks -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
 
     <application
         android:allowBackup="true"
@@ -154,5 +157,7 @@
             </intent-filter>
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/crema_sleep" />
         </service>
+        <!-- Search text in photos: reads them only while the phone charges and rests; only the system binds it -->
+        <service android:name=".PhotoTextJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>

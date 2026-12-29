@@ -903,6 +903,10 @@ object Words {
         "scheduled" to R.string.w_commute_scheduled,
         "on time" to R.string.w_commute_on_time,
         "Untouched for %1\$d months" to R.string.w_clean_untouched,
+        "Search text in photos" to R.string.w_photo_text,
+        "Asks for your photos; read on the phone while it charges, never sent" to R.string.w_photo_text_sub,
+        "Photo access was refused, so it stays off" to R.string.w_photo_text_refused,
+        "Delete photo text index" to R.string.w_photo_text_delete,
     )
     @Composable fun of(en: String): String = ids[en]?.let { stringResource(it) } ?: en
     // the same outside composition (TalkBack's action names, built in semantics blocks and Moves); no context: the English.
