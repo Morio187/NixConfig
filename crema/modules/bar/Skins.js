@@ -3283,10 +3283,12 @@ const recast = {
     // pointed and ragged like maple leaves, small at the neck and tail and clearly biggest over the middle, mid grey with
     // a pale edge, gaps between them so the row's top line is jagged; no wings (b6-plates/w3 for the row from the side,
     // the largest over the middle and their ragged edges; w2 for how they stand off the back)
-    "mexican-ristretto": () => ({ name: "Catzilla", tags: ["common"], fur: "#3c3c40", shade: "#28282c", stripes: false,
-        body: [{ f: "#8c8c88", s: "#e8e8e2", w: 0.35, uv: true, d: [[1.8, 2.4, 2.4], [5, 3.6, 4.6], [9, 4.4, 7.4], [13, 4, 6], [16.4, 3.2, 4], [19.2, 2.2, 2.4]]
+    // a thin dark outline under the pale edge, as the other props have: on latte the pale edge alone melted into the cream
+    "mexican-ristretto": () => { const d = [[1.8, 2.4, 2.4], [5, 3.6, 4.6], [9, 4.4, 7.4], [13, 4, 6], [16.4, 3.2, 4], [19.2, 2.2, 2.4]]
             .map(([c, w, h]) => "M" + [[-0.12, 0], [-0.3, -0.24], [-0.5, -0.3], [-0.38, -0.44], [-0.5, -0.64], [-0.28, -0.6], [-0.3, -0.84], [-0.13, -0.7], [0, -1], [0.13, -0.7], [0.3, -0.84], [0.28, -0.6], [0.5, -0.64], [0.38, -0.44], [0.5, -0.3], [0.3, -0.24], [0.12, 0]]
-                .map(([x, y]) => r2(c + x * w) + " " + (y ? r2(y * h) : 0.4)).join("L") + "Z").join("") }] }),
+                .map(([x, y]) => r2(c + x * w) + " " + (y ? r2(y * h) : 0.4)).join("L") + "Z").join("");
+        return { name: "Catzilla", tags: ["common"], fur: "#3c3c40", shade: "#28282c", stripes: false,
+        body: [{ f: "#8c8c88", s: "#1e1e22", w: 0.8, uv: true, d }, { f: "#8c8c88", s: "#e8e8e2", w: 0.35, uv: true, d }] }; },
     // a rounded one-colour orange suit over the whole cat, its back raised into a dome so the body reads as one bean; the
     // head inside a hood of the same suit, no ears, one wide pale visor across the face with a glint; a small square pack
     // on the dome of the back (b6-spacesuit/w1 for a one-colour suit with a wide dark-rimmed visor; w4 for a square pack
