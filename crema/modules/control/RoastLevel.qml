@@ -27,16 +27,23 @@ Rectangle {
     readonly property var subs: Theme.world.props ? ["Quiet and cool", "Day to day", "Full speed"] : ["Power saver", "Balanced", "Performance"]
 
     implicitHeight: 40
-    radius: Theme.radius
+    readonly property string button: Theme.world.button // the look's button shape, as QuickToggle's
+    radius: button === "pill" ? height / 2 : button === "square" ? 0 : Theme.radius
     color: Theme.c.raised
-    border.width: Theme.border
+    border.width: button === "bevel" ? 2 : Theme.border
     border.color: Theme.c.brass
     Behavior on color { CAnim { duration: Theme.anim.fast } }
 
+    Bevel {
+        visible: root.button === "bevel"
+        anchors.fill: parent
+        anchors.margins: 2
+        edge: 3
+    }
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 6
-        anchors.rightMargin: 12
+        anchors.leftMargin: root.button === "pill" ? 12 : 6
+        anchors.rightMargin: root.button === "pill" ? 16 : 12
         spacing: 8
 
         Row {

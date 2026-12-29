@@ -19,9 +19,10 @@ Text {
     readonly property string glyph: Theme.icons[icon] ?? (house ? House.swap[icon] : undefined) ?? icon // a café theme may swap the glyph
     // the house draws its own where a Material Symbol doesn't name its thing at 16 px (House.js), and the shared
     // skeletons it names in its pen (House.pen, Skeleton.js), so the bar is one hand
-    readonly property bool own: house && (!!House.of(glyph) || House.pen.includes(glyph) && Sk.has(glyph))
     // the world's set may draw the plain name itself (a look's own set redraws what its swap got wrong), or the swapped one
     readonly property string drawn: Glyphs.has(Theme.world.glyphs, icon) ? icon : Glyphs.has(Theme.world.glyphs, glyph) ? glyph : ""
+    // a café look's own set (Matcha's nib) draws over the house's hand, never both
+    readonly property bool own: house && drawn === "" && (!!House.of(glyph) || House.pen.includes(glyph) && Sk.has(glyph))
     readonly property var rule: Glyphs.ruleOf(Theme.world.glyphs) // a look's own set also picks its Material Symbols style
     readonly property bool pixel: drawn !== ""
 

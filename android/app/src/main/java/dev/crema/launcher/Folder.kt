@@ -149,12 +149,12 @@ fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherA
                 drag: DragState, away: Boolean, panel: Modifier, rename: (String) -> Unit, takeOut: (LauncherActivityInfo) -> Unit, remove: (LauncherActivityInfo) -> Unit, close: () -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var name by remember(f) { mutableStateOf(f.title(apps)) }
-    val shape = RoundedCornerShape((18 * look.world.round).dp)
+    val shape = lookShape(look, (18 * look.world.round).dp)
     // an app carried past the folder's edge: the folder goes from behind the finger but stays composed, its tile's gesture
     // still carrying the app; over the folder it takes a new place among its apps ("fold", "fold:<app key>": DragState.target)
     androidx.compose.runtime.DisposableEffect(away) { if (away) drag.targets.keys.removeAll { it.startsWith("fold") }; onDispose { drag.targets.keys.removeAll { it.startsWith("fold") } } }
     Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (away) 0f else 1f }.background(Color.Black.copy(alpha = 0.35f)).combinedClickableNoRipple(close), contentAlignment = Alignment.Center) {
-        Column(Modifier.fillMaxWidth(0.86f).then(panel).onGloballyPositioned { if (!away) drag.targets["fold"] = it.boundsInWindow() }.background(p.raised, shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), shape).padding(18.dp)) {
+        Column(Modifier.fillMaxWidth(0.86f).then(panel).onGloballyPositioned { if (!away) drag.targets["fold"] = it.boundsInWindow() }.background(p.raised, shape).lookSurface(look, p, shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), shape).padding(18.dp)) {
             val focus = androidx.compose.ui.platform.LocalFocusManager.current
             val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
             // an app lifted (the folder stays composed, and hides once it is carried out): the keyboard goes

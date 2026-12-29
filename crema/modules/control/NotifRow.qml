@@ -48,19 +48,36 @@ Item {
         ]
 
         Rectangle { // shadow
+            visible: !cut.drawn
             x: 1
             y: 1.5
             width: parent.width
             height: parent.height
             radius: Theme.r(2)
+            topLeftRadius: paper.topLeftRadius
+            topRightRadius: paper.topRightRadius
             color: Theme.c.shadow
         }
         Rectangle {
+            id: paper
+            visible: !cut.drawn
             anchors.fill: parent
             radius: Theme.r(2)
+            // a café look's card outline (Theme.world.outline): arched along the top, or cut as a tag or a shield
+            topLeftRadius: Theme.world.outline === "arch" ? Math.min(height / 2, 14) : radius
+            topRightRadius: topLeftRadius
             color: Theme.dark ? Theme.c.raised : Theme.c.foam
             border.width: 1
             border.color: root.critical ? Theme.c.cherry : Theme.c.brass
+        }
+        Outline {
+            id: cut
+            anchors.fill: parent
+            fill: paper.color
+            line: paper.border.color
+            eyelet: false // the punched hole is its eyelet
+            tallFrom: Infinity // a slip is cut at its ends, never a foot below it
+            transform: Scale { origin.x: cut.width / 2; xScale: -1 } // a tag's cut end away from the hole
         }
         // The punched hole, with the rod passing through it.
         Rectangle {
@@ -85,7 +102,7 @@ Item {
             id: content
             x: root.rodX + 14
             y: 8
-            width: parent.width - x - 4
+            width: parent.width - x - 4 - cut.cut // the close button whole inside a cut end (shield, tag)
             spacing: 10
 
             CoffeeIcon {

@@ -41,11 +41,31 @@ class World(
     val icons: Map<String, String> = emptyMap(), // the Material names a café theme swaps (Theme.icons)
     val pipNames: List<String> = emptyList(), // its props' names (Themes.js props.pip, props.counter): a pen draws them by name (Pages.kt)
     val counterName: String = "",
+    val bevel: Boolean = false, // a lit top-left and a shaded bottom-right edge (Surface.kt)
+    val trim: String = "", // "double": a second line inside a panel's edge (Surface.kt); the laptop's other trims the phone doesn't draw
+    val tileLatte: Tile? = null, // its texture by day and by night (Surface.kt), null for none
+    val tileEspresso: Tile? = null,
+    val outline: String = "", // a café look's panel outline: "arch", "tag", "shield" or "bamboo" (Surface.kt lookShape, lookSurface)
+    val button: String = "", // its buttons: "pill", "square" or "bevel" (Surface.kt lookButton)
+    val slider: String = "", // its sliders: "bamboo" (Surface.kt lookTrack)
 ) {
     // a look's faces load when it is first drawn, not all 56 at start (they cost a frame each on the main thread)
     val display: FontFamily by lazy(displayOf)
     val ui: FontFamily by lazy(uiOf)
     fun word(key: String, plain: String): String = words?.get(key) as? String ?: plain
+}
+
+// a look's texture tile (crema/theme/textures, exported by tools/export.js): a w × h px grid of paths, each filled, or
+// stroked when stroke is its width, in a colour that carries its own opacity
+class TileLayer(val d: String, val color: Color, val stroke: Float, val evenOdd: Boolean)
+class Tile(val w: Float, val h: Float, val layers: List<TileLayer>) {
+    companion object {
+        fun of(o: JSONObject?): Tile? = o?.let {
+            val a = it.getJSONArray("layers")
+            Tile(it.getDouble("w").toFloat(), it.getDouble("h").toFloat(), (0 until a.length()).map { i -> a.getJSONObject(i) }.map { l ->
+                TileLayer(l.getString("d"), Looks.color(l.getString("color")), l.optDouble("stroke", 0.0).toFloat(), l.optBoolean("evenOdd")) })
+        }
+    }
 }
 
 class Look(val id: String, val name: String, val about: String, val latte: Palette, val espresso: Palette, val world: World,
@@ -65,7 +85,7 @@ object Looks {
     fun locked(owned: Set<String>?, id: String) = owned != null && id.isNotEmpty() && id !in owned
 
     // #rrggbb or #aarrggbb, as Qt writes them
-    private fun color(hex: String): Color {
+    internal fun color(hex: String): Color {
         val v = hex.removePrefix("#").toLong(16)
         return if (hex.length == 9) Color(v.toInt()) else Color((0xFF000000 or v).toInt())
     }
@@ -119,6 +139,13 @@ object Looks {
                     icons = w.optJSONObject("icons")?.let { o -> o.keys().asSequence().associateWith { o.getString(it) } } ?: emptyMap(),
                     pipNames = w.optJSONObject("props")?.optJSONArray("pip")?.let { a -> List(a.length()) { a.getString(it) } } ?: emptyList(),
                     counterName = w.optJSONObject("props")?.optString("counter").orEmpty(),
+                    bevel = w.optBoolean("bevel"),
+                    trim = w.optString("trim"),
+                    tileLatte = Tile.of(w.optJSONObject("texture")?.optJSONObject("latte")),
+                    tileEspresso = Tile.of(w.optJSONObject("texture")?.optJSONObject("espresso")),
+                    outline = w.optString("outline"),
+                    button = w.optString("button"),
+                    slider = w.optString("slider"),
                 ),
             )
         }

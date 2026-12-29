@@ -3,6 +3,12 @@
  "fonts": {
   "Besley": "fonts/Besley.otf",
   "Literata": "fonts/Literata.ttf",
+  "Fraunces 144pt Soft": "fonts/Fraunces_144pt_Soft.otf",
+  "Cormorant SC": "fonts/Cormorant_SC.otf",
+  "Sniglet": "fonts/Sniglet.otf",
+  "Cormorant Infant": "fonts/Cormorant_Infant.otf",
+  "Shrikhand": "fonts/Shrikhand.otf",
+  "Cinzel": "fonts/Cinzel.ttf",
   "Major Mono Display": "fonts/Major_Mono_Display.ttf",
   "Barlow Semi Condensed": "fonts/Barlow_Semi_Condensed.otf",
   "Oswald": "fonts/Oswald.otf",
@@ -10,7 +16,6 @@
   "Bodoni Moda": "fonts/Bodoni_Moda.ttf",
   "TT2020Base": "fonts/TT2020Base.ttf",
   "VT323": "fonts/VT323.ttf",
-  "Fraunces 144pt Soft": "fonts/Fraunces_144pt_Soft.otf",
   "EB Garamond": "fonts/EB_Garamond.otf",
   "Fraunces 72pt": "fonts/Fraunces_72pt.otf",
   "Spectral": "fonts/Spectral.otf",
@@ -19,8 +24,6 @@
   "Cormorant Unicase": "fonts/Cormorant_Unicase.otf",
   "Goudy Bookletter 1911": "fonts/Goudy_Bookletter_1911.otf",
   "Cormorant Garamond": "fonts/Cormorant_Garamond.otf",
-  "Sniglet": "fonts/Sniglet.otf",
-  "Cormorant SC": "fonts/Cormorant_SC.otf",
   "Fraunces 9pt": "fonts/Fraunces_9pt.otf",
   "Ark Pixel 12px P latin": "fonts/Ark_Pixel_12px_P_latin.otf",
   "Ark Pixel 16px M latin": "fonts/Ark_Pixel_16px_M_latin.otf",
@@ -37,10 +40,8 @@
   "Lexend Zetta": "fonts/Lexend_Zetta.ttf",
   "Lexend": "fonts/Lexend.ttf",
   "Fraunces 144pt": "fonts/Fraunces_144pt.otf",
-  "Cinzel": "fonts/Cinzel.ttf",
   "IBM Plex Mono": "fonts/IBM_Plex_Mono.otf",
   "Barlow Condensed": "fonts/Barlow_Condensed.otf",
-  "Shrikhand": "fonts/Shrikhand.otf",
   "Shantell Sans": "fonts/Shantell_Sans.ttf",
   "IBM Plex Sans Condensed": "fonts/IBM_Plex_Sans_Condensed.otf",
   "Knewave": "fonts/Knewave.otf",
@@ -51,7 +52,6 @@
   "IBM 3270": "fonts/IBM_3270.otf",
   "Lexend Deca": "fonts/Lexend_Deca.ttf",
   "The Neue": "fonts/The_Neue.otf",
-  "Cormorant Infant": "fonts/Cormorant_Infant.otf",
   "Departure Mono": "fonts/Departure_Mono.otf",
   "Pixel Code": "fonts/Pixel_Code.otf",
   "Kanit": "fonts/Kanit.otf",
@@ -250,6 +250,11 @@
     "props": null,
     "words": null,
     "sound": "",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": null,
     "pip": "bean",
     "pieces": [],
     "pips": [],
@@ -308,10 +313,10 @@
     "accent": "#b4cc7c"
    },
    "world": {
-    "round": 1,
-    "border": 1,
+    "round": 0.5,
+    "border": 2,
     "bevel": false,
-    "display": "Besley",
+    "display": "Fraunces 144pt Soft",
     "ui": "Literata",
     "caps": false,
     "track": 0,
@@ -319,6 +324,36 @@
     "props": null,
     "words": null,
     "sound": "",
+    "trim": "",
+    "outline": "bamboo",
+    "button": "square",
+    "slider": "bamboo",
+    "texture": {
+     "latte": {
+      "w": 64,
+      "h": 64,
+      "layers": [
+       {
+        "d": "M14 58Q22 34 40 10M19 46l-8-3M21 41l-9-5M24 35l-8-7M27 29l-7-8M31 23l-5-8M23 44l8-1M26 38l9-2M29 32l8-3M33 26l7-4M36 20l6-5",
+        "color": "#99ffffff",
+        "stroke": 1,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 64,
+      "h": 64,
+      "layers": [
+       {
+        "d": "M14 58Q22 34 40 10M19 46l-8-3M21 41l-9-5M24 35l-8-7M27 29l-7-8M31 23l-5-8M23 44l8-1M26 38l9-2M29 32l8-3M33 26l7-4M36 20l6-5",
+        "color": "#4d000000",
+        "stroke": 1,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "bean",
     "pieces": [],
     "pips": [],
@@ -377,17 +412,59 @@
     "accent": "#9bbbe0"
    },
    "world": {
-    "round": 1,
+    "round": 0.3,
     "border": 1,
     "bevel": false,
-    "display": "Besley",
+    "display": "Cormorant SC",
     "ui": "Literata",
-    "caps": false,
-    "track": 0,
+    "caps": true,
+    "track": 1,
     "signature": "",
     "props": null,
     "words": null,
     "sound": "",
+    "trim": "double",
+    "outline": "tag",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 24,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M12 3l6 9-6 9-6-9zM12 7l-3 5 3 5 3-5z",
+        "color": "#73ffffff",
+        "stroke": 0,
+        "evenOdd": true
+       },
+       {
+        "d": "M11 11h2v2h-2Z",
+        "color": "#73ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 24,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M12 3l6 9-6 9-6-9zM12 7l-3 5 3 5 3-5z",
+        "color": "#40000000",
+        "stroke": 0,
+        "evenOdd": true
+       },
+       {
+        "d": "M11 11h2v2h-2Z",
+        "color": "#40000000",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "bean",
     "pieces": [],
     "pips": [],
@@ -446,10 +523,10 @@
     "accent": "#f09aae"
    },
    "world": {
-    "round": 1,
-    "border": 1,
+    "round": 1.6,
+    "border": 2,
     "bevel": false,
-    "display": "Besley",
+    "display": "Sniglet",
     "ui": "Literata",
     "caps": false,
     "track": 0,
@@ -457,6 +534,48 @@
     "props": null,
     "words": null,
     "sound": "",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 24,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M3.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z",
+        "color": "#73ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M15.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z",
+        "color": "#73ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 24,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M3.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z",
+        "color": "#40000000",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M15.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z",
+        "color": "#40000000",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "bean",
     "pieces": [],
     "pips": [],
@@ -518,7 +637,7 @@
     "round": 1,
     "border": 1,
     "bevel": false,
-    "display": "Besley",
+    "display": "Cormorant Infant",
     "ui": "Literata",
     "caps": false,
     "track": 0,
@@ -526,6 +645,48 @@
     "props": null,
     "words": null,
     "sound": "",
+    "trim": "",
+    "outline": "arch",
+    "button": "pill",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 24,
+      "h": 8,
+      "layers": [
+       {
+        "d": "M2 0h3v8H2zM14 0h4v8h-4z",
+        "color": "#80ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M8 0h2v8H8zM20 0h1v8h-1z",
+        "color": "#80ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 24,
+      "h": 8,
+      "layers": [
+       {
+        "d": "M2 0h3v8H2zM14 0h4v8h-4z",
+        "color": "#40000000",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M8 0h2v8H8zM20 0h1v8h-1z",
+        "color": "#40000000",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "bean",
     "pieces": [],
     "pips": [],
@@ -584,10 +745,10 @@
     "accent": "#ff5a64"
    },
    "world": {
-    "round": 1,
+    "round": 0,
     "border": 1,
     "bevel": false,
-    "display": "Besley",
+    "display": "Shrikhand",
     "ui": "Literata",
     "caps": false,
     "track": 0,
@@ -595,6 +756,36 @@
     "props": null,
     "words": null,
     "sound": "",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 32,
+      "h": 32,
+      "layers": [
+       {
+        "d": "M0 0h16v16H0zM16 16h16v16H16z",
+        "color": "#40ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 32,
+      "h": 32,
+      "layers": [
+       {
+        "d": "M0 0h16v16H0zM16 16h16v16H16z",
+        "color": "#26000000",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "bean",
     "pieces": [],
     "pips": [],
@@ -653,17 +844,47 @@
     "accent": "#e6c25a"
    },
    "world": {
-    "round": 1,
+    "round": 0,
     "border": 1,
-    "bevel": false,
-    "display": "Besley",
+    "bevel": true,
+    "display": "Cinzel",
     "ui": "Literata",
-    "caps": false,
-    "track": 0,
+    "caps": true,
+    "track": 2,
     "signature": "",
     "props": null,
     "words": null,
     "sound": "",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 10,
+      "h": 4,
+      "layers": [
+       {
+        "d": "M0 0h1v4h-1Z",
+        "color": "#b3ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 10,
+      "h": 4,
+      "layers": [
+       {
+        "d": "M0 0h1v4h-1Z",
+        "color": "#59000000",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "bean",
     "pieces": [],
     "pips": [],
@@ -769,6 +990,36 @@
      ]
     },
     "sound": "wood",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 64,
+      "h": 20,
+      "layers": [
+       {
+        "d": "M0 8q16-6 32 0t32 0M0 18q16-5 32 0t32 0",
+        "color": "#0f2a1e0c",
+        "stroke": 1,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 64,
+      "h": 20,
+      "layers": [
+       {
+        "d": "M0 8q16-6 32 0t32 0M0 18q16-5 32 0t32 0",
+        "color": "#12e0a050",
+        "stroke": 1,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#f0a030",
@@ -884,6 +1135,48 @@
      ]
     },
     "sound": "synth",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 64,
+      "h": 64,
+      "layers": [
+       {
+        "d": "M7 9h1v1H7zM41 4h1v1h-1zM23 30h1v1h-1zM55 22h1v1h-1zM12 47h1v1h-1zM36 57h1v1h-1zM60 44h1v1h-1z",
+        "color": "#1f24190c",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M48 36h1v1h-1zM28 12h1v1h-1z",
+        "color": "#408a5200",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 64,
+      "h": 64,
+      "layers": [
+       {
+        "d": "M7 9h1v1H7zM41 4h1v1h-1zM23 30h1v1h-1zM55 22h1v1h-1zM12 47h1v1h-1zM36 57h1v1h-1zM60 44h1v1h-1z",
+        "color": "#38ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M48 36h1v1h-1zM28 12h1v1h-1z",
+        "color": "#8cfff0b0",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#ffd84a",
@@ -1050,6 +1343,36 @@
      ]
     },
     "sound": "spooky",
+    "trim": "lights",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 40,
+      "h": 40,
+      "layers": [
+       {
+        "d": "M5 7h1v1H5zM29 3h1v1h-1zM17 21h2v1h-2zM34 27h1v1h-1zM9 33h1v1H9zM24 36h1v1h-1z",
+        "color": "#1a231a16",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 40,
+      "h": 40,
+      "layers": [
+       {
+        "d": "M5 7h1v1H5zM29 3h1v1h-1zM17 21h2v1h-2zM34 27h1v1h-1zM9 33h1v1H9zM24 36h1v1h-1z",
+        "color": "#24ffc8b0",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#ff4a3a",
@@ -1229,6 +1552,36 @@
      ]
     },
     "sound": "synth",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 4,
+      "h": 48,
+      "layers": [
+       {
+        "d": "M0 0h4v24h-4Z",
+        "color": "#121d6b34",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 4,
+      "h": 3,
+      "layers": [
+       {
+        "d": "M0 0h4v1h-4Z",
+        "color": "#0b5cff84",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [],
     "pips": [
@@ -1357,6 +1710,36 @@
      ]
     },
     "sound": "wood",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 32,
+      "h": 32,
+      "layers": [
+       {
+        "d": "M4 5h3v2H4zM5 4h1v1H5zM21 13h3v2h-3zM12 25h4v2h-4zM13 24h2v1h-2zM27 28h2v2h-2z",
+        "color": "#173f6a1a",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 32,
+      "h": 32,
+      "layers": [
+       {
+        "d": "M4 5h3v2H4zM5 4h1v1H5zM21 13h3v2h-3zM12 25h4v2h-4zM13 24h2v1h-2zM27 28h2v2h-2z",
+        "color": "#12a8d060",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#3f7a2a",
@@ -1476,6 +1859,36 @@
      ]
     },
     "sound": "wood",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 32,
+      "h": 48,
+      "layers": [
+       {
+        "d": "M31 0h1v48h-1zM0 47h31v1H0zM15 0h1v47h-1z",
+        "color": "#128a4a30",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 32,
+      "h": 48,
+      "layers": [
+       {
+        "d": "M31 0h1v48h-1zM0 47h31v1H0zM15 0h1v47h-1z",
+        "color": "#4d000000",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#c8301e",
@@ -1640,6 +2053,36 @@
      ]
     },
     "sound": "wood",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 20,
+      "h": 40,
+      "layers": [
+       {
+        "d": "M4 3h1v6H4zM13 18h1v7h-1zM8 31h1v5H8z",
+        "color": "#1a2a5a8a",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 20,
+      "h": 40,
+      "layers": [
+       {
+        "d": "M4 3h1v6H4zM13 18h1v7h-1zM8 31h1v5H8z",
+        "color": "#1a8ab8e0",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#4a9a3a",
@@ -1809,6 +2252,36 @@
      ]
     },
     "sound": "chime",
+    "trim": "double",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 48,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M0 11h48v1H0zM0 23h48v1H0zM19 0h1v11h-1zM40 0h1v11h-1zM8 12h1v11H8zM31 12h1v11h-1z",
+        "color": "#0f241a10",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 48,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M0 11h48v1H0zM0 23h48v1H0zM19 0h1v11h-1zM40 0h1v11h-1zM8 12h1v11H8zM31 12h1v11h-1z",
+        "color": "#59000000",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#a8262a",
@@ -1930,6 +2403,36 @@
      ]
     },
     "sound": "chime",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 16,
+      "h": 8,
+      "layers": [
+       {
+        "d": "M0 8a8 8 0 0 1 16 0M-8 4a8 8 0 0 1 16 0M8 4a8 8 0 0 1 16 0",
+        "color": "#141a6a4a",
+        "stroke": 1,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 16,
+      "h": 8,
+      "layers": [
+       {
+        "d": "M0 8a8 8 0 0 1 16 0M-8 4a8 8 0 0 1 16 0M8 4a8 8 0 0 1 16 0",
+        "color": "#125ae0a8",
+        "stroke": 1,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#5ae0a8",
@@ -2114,6 +2617,36 @@
      ]
     },
     "sound": "blip",
+    "trim": "ground",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 16,
+      "h": 8,
+      "layers": [
+       {
+        "d": "M0 3h16v1H0zM0 7h16v1H0zM7 0h1v3H7zM15 4h1v3h-1z",
+        "color": "#0d2a1a12",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 16,
+      "h": 8,
+      "layers": [
+       {
+        "d": "M0 3h16v1H0zM0 7h16v1H0zM7 0h1v3H7zM15 4h1v3h-1z",
+        "color": "#294a66c8",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#f5b324",
@@ -2280,6 +2813,36 @@
      ]
     },
     "sound": "wood",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 80,
+      "h": 80,
+      "layers": [
+       {
+        "d": "M10 40c0-16 14-26 30-26s30 10 30 26-14 26-30 26S10 56 10 40zM24 40c0-8 7-14 16-14s16 6 16 14-7 14-16 14-16-6-16-14z",
+        "color": "#0d1c2014",
+        "stroke": 1,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 80,
+      "h": 80,
+      "layers": [
+       {
+        "d": "M10 40c0-16 14-26 30-26s30 10 30 26-14 26-30 26S10 56 10 40zM24 40c0-8 7-14 16-14s16 6 16 14-7 14-16 14-16-6-16-14z",
+        "color": "#0f6ad07a",
+        "stroke": 1,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#2f8a3a",
@@ -2445,6 +3008,48 @@
      ]
     },
     "sound": "blip",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 16,
+      "h": 16,
+      "layers": [
+       {
+        "d": "M2 1h2v2H2zM11 3h2v2h-2zM6 7h2v2H6zM14 9h2v2h-2zM1 12h2v2H1zM9 13h2v2H9z",
+        "color": "#123a2a1a",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M7 2h2v2H7zM13 14h2v2h-2zM3 6h2v2H3zM11 9h2v2h-2z",
+        "color": "#33ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 16,
+      "h": 16,
+      "layers": [
+       {
+        "d": "M2 1h2v2H2zM11 3h2v2h-2zM6 7h2v2H6zM14 9h2v2h-2zM1 12h2v2H1zM9 13h2v2H9z",
+        "color": "#09ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M7 2h2v2H7zM13 14h2v2h-2zM3 6h2v2H3zM11 9h2v2h-2z",
+        "color": "#40000000",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#5a9a34",
@@ -2615,6 +3220,36 @@
      ]
     },
     "sound": "blip",
+    "trim": "double",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 3,
+      "h": 3,
+      "layers": [
+       {
+        "d": "M2 0h1v3H2zM0 2h2v1H0z",
+        "color": "#08202030",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 3,
+      "h": 3,
+      "layers": [
+       {
+        "d": "M2 0h1v3H2zM0 2h2v1H0z",
+        "color": "#38000000",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#e8602c",
@@ -2737,6 +3372,48 @@
      ]
     },
     "sound": "synth",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 48,
+      "h": 48,
+      "layers": [
+       {
+        "d": "M47 0h1v48h-1zM0 47h47v1H0z",
+        "color": "#121b1f24",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M0 0h47v1H0zM0 1h1v46H0z",
+        "color": "#b3ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 48,
+      "h": 48,
+      "layers": [
+       {
+        "d": "M47 0h1v48h-1zM0 47h47v1H0z",
+        "color": "#59000000",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M0 0h47v1H0zM0 1h1v46H0z",
+        "color": "#09ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#ff9a2e",
@@ -2913,6 +3590,36 @@
      ]
     },
     "sound": "synth",
+    "trim": "trail",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 24,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M23 0h1v24h-1zM0 23h23v1H0z",
+        "color": "#12006a84",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 24,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M23 0h1v24h-1zM0 23h23v1H0z",
+        "color": "#123ae4ff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#3ae4ff",
@@ -3036,6 +3743,36 @@
      ]
     },
     "sound": "synth",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 12,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M9 2h1v3H9zM8 5h1v2H8zM3 13h1v3H3zM2 16h1v2H2z",
+        "color": "#143a3060",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 12,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M9 2h1v3H9zM8 5h1v2H8zM3 13h1v3H3zM2 16h1v2H2z",
+        "color": "#219a8cff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#ff4fa3",
@@ -3208,6 +3945,48 @@
      ]
     },
     "sound": "toy",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 24,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M3.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z",
+        "color": "#0fc8186e",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M15.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z",
+        "color": "#0fc8186e",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 24,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M3.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z",
+        "color": "#12ff6ab4",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M15.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z",
+        "color": "#12ff6ab4",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#ff6ab4",
@@ -3322,6 +4101,36 @@
      ]
     },
     "sound": "spooky",
+    "trim": "double",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 10,
+      "h": 4,
+      "layers": [
+       {
+        "d": "M0 0h1v4h-1Z",
+        "color": "#0d101012",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 10,
+      "h": 4,
+      "layers": [
+       {
+        "d": "M0 0h1v4h-1Z",
+        "color": "#0affffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#e8e8ec",
@@ -3494,6 +4303,48 @@
      ]
     },
     "sound": "spooky",
+    "trim": "double",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 24,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M12 3l6 9-6 9-6-9zM12 7l-3 5 3 5 3-5z",
+        "color": "#0b5e2f8e",
+        "stroke": 0,
+        "evenOdd": true
+       },
+       {
+        "d": "M11 11h2v2h-2Z",
+        "color": "#0f5e2f8e",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 24,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M12 3l6 9-6 9-6-9zM12 7l-3 5 3 5 3-5z",
+        "color": "#0dc8a6ff",
+        "stroke": 0,
+        "evenOdd": true
+       },
+       {
+        "d": "M11 11h2v2h-2Z",
+        "color": "#12c8a6ff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#c8a6ff",
@@ -3654,6 +4505,48 @@
      ]
     },
     "sound": "wood",
+    "trim": "rope",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 14,
+      "h": 48,
+      "layers": [
+       {
+        "d": "M13 0h1v48h-1zM0 30h13v1H0z",
+        "color": "#141e180e",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M6 14h1v1H6z",
+        "color": "#331e180e",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 14,
+      "h": 48,
+      "layers": [
+       {
+        "d": "M13 0h1v48h-1zM0 30h13v1H0z",
+        "color": "#66000000",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M6 14h1v1H6z",
+        "color": "#33d8a84a",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#d8a84a",
@@ -3819,6 +4712,36 @@
      ]
     },
     "sound": "bubble",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 64,
+      "h": 48,
+      "layers": [
+       {
+        "d": "M0 14q10-6 18 2t20-2 26 4M6 48q4-14 16-18t22 2 20-8M30 0q-2 8 6 16",
+        "color": "#120f7a7a",
+        "stroke": 1.5,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 64,
+      "h": 48,
+      "layers": [
+       {
+        "d": "M0 14q10-6 18 2t20-2 26 4M6 48q4-14 16-18t22 2 20-8M30 0q-2 8 6 16",
+        "color": "#123ad0d0",
+        "stroke": 1.5,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#ff8a5a",
@@ -3983,6 +4906,36 @@
      ]
     },
     "sound": "bubble",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 96,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M0 12q24-8 48 0t48 0",
+        "color": "#120f5a8a",
+        "stroke": 1,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 96,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M0 12q24-8 48 0t48 0",
+        "color": "#173aa0d8",
+        "stroke": 1,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#0f6aa0",
@@ -4153,6 +5106,36 @@
      ]
     },
     "sound": "chime",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 48,
+      "h": 48,
+      "layers": [
+       {
+        "d": "M8 10h6M11 7v6M9 8l4 4M13 8l-4 4M32 30h8M36 26v8M33 27l6 6M39 27l-6 6M24 42h4M26 40v4",
+        "color": "#141a5aa8",
+        "stroke": 1,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 48,
+      "h": 48,
+      "layers": [
+       {
+        "d": "M8 10h6M11 7v6M9 8l4 4M13 8l-4 4M32 30h8M36 26v8M33 27l6 6M39 27l-6 6M24 42h4M26 40v4",
+        "color": "#1ae8f6ff",
+        "stroke": 1,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#8ad0ff",
@@ -4317,6 +5300,48 @@
      ]
     },
     "sound": "synth",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 8,
+      "h": 6,
+      "layers": [
+       {
+        "d": "M0 4h8v1h-8Z",
+        "color": "#0f111113",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M0 5h8v1h-8Z",
+        "color": "#80ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 8,
+      "h": 6,
+      "layers": [
+       {
+        "d": "M0 4h8v1h-8Z",
+        "color": "#73000000",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M0 5h8v1h-8Z",
+        "color": "#08ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#ff3030",
@@ -4487,6 +5512,11 @@
      ]
     },
     "sound": "synth",
+    "trim": "console",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": null,
     "pip": "prop",
     "pieces": [
      "#f2a93a",
@@ -4609,6 +5639,48 @@
      ]
     },
     "sound": "synth",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 8,
+      "h": 40,
+      "layers": [
+       {
+        "d": "M0 1h1v1H0zM4 1h1v1H4zM2 3h1v1H2zM6 3h1v1H6zM0 5h1v1H0zM4 5h1v1H4z",
+        "color": "#0f1a2018",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M0 30h8v4h-8Z",
+        "color": "#0f2f6e12",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 8,
+      "h": 40,
+      "layers": [
+       {
+        "d": "M0 1h1v1H0zM4 1h1v1H4zM2 3h1v1H2zM6 3h1v1H6zM0 5h1v1H0zM4 5h1v1H4z",
+        "color": "#0affffff",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M0 30h8v4h-8Z",
+        "color": "#0d9ae05a",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#9ae05a",
@@ -4799,6 +5871,36 @@
      ]
     },
     "sound": "synth",
+    "trim": "double",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 96,
+      "h": 96,
+      "layers": [
+       {
+        "d": "M8 8h80v80H8zM9 9v78h78V9zM22 22h52v52H22zM23 23v50h50V23zM34 34h28v28H34zM35 35v26h26V35z",
+        "color": "#121d3f9a",
+        "stroke": 0,
+        "evenOdd": true
+       }
+      ]
+     },
+     "espresso": {
+      "w": 96,
+      "h": 96,
+      "layers": [
+       {
+        "d": "M8 8h80v80H8zM9 9v78h78V9zM22 22h52v52H22zM23 23v50h50V23zM34 34h28v28H34zM35 35v26h26V35z",
+        "color": "#176a8ad8",
+        "stroke": 0,
+        "evenOdd": true
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#ffe08a",
@@ -4953,6 +6055,36 @@
      ]
     },
     "sound": "toy",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 120,
+      "h": 64,
+      "layers": [
+       {
+        "d": "M20 30a8 8 0 0 1 14-6 10 10 0 0 1 18 2 7 7 0 0 1 2 14H22a6 6 0 0 1-2-10z",
+        "color": "#8cffffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 120,
+      "h": 64,
+      "layers": [
+       {
+        "d": "M20 30a8 8 0 0 1 14-6 10 10 0 0 1 18 2 7 7 0 0 1 2 14H22a6 6 0 0 1-2-10z",
+        "color": "#09ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#ff7ab0",
@@ -5067,6 +6199,36 @@
      ]
     },
     "sound": "toy",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 24,
+      "h": 12,
+      "layers": [
+       {
+        "d": "M0 5h24v1H0zM0 11h24v1H0zM11 0h1v5h-1zM23 6h1v5h-1z",
+        "color": "#12a84a10",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 24,
+      "h": 12,
+      "layers": [
+       {
+        "d": "M0 5h24v1H0zM0 11h24v1H0zM11 0h1v5h-1zM23 6h1v5h-1z",
+        "color": "#4d000000",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#f28a3a",
@@ -5181,6 +6343,48 @@
      ]
     },
     "sound": "toy",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 40,
+      "h": 40,
+      "layers": [
+       {
+        "d": "M39 0h1v40h-1zM0 39h39v1H0z",
+        "color": "#121e1c16",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M8 9h1v1H8zM22 15h1v1h-1zM14 27h1v1h-1zM30 31h1v1h-1z",
+        "color": "#1a1e1c16",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 40,
+      "h": 40,
+      "layers": [
+       {
+        "d": "M39 0h1v40h-1zM0 39h39v1H0z",
+        "color": "#59000000",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M8 9h1v1H8zM22 15h1v1h-1zM14 27h1v1h-1zM30 31h1v1h-1z",
+        "color": "#0dffffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#e8c060",
@@ -5295,6 +6499,48 @@
      ]
     },
     "sound": "spooky",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 24,
+      "h": 8,
+      "layers": [
+       {
+        "d": "M2 0h3v8H2zM14 0h4v8h-4z",
+        "color": "#0da8141e",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M8 0h2v8H8zM20 0h1v8h-1z",
+        "color": "#66ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 24,
+      "h": 8,
+      "layers": [
+       {
+        "d": "M2 0h3v8H2zM14 0h4v8h-4z",
+        "color": "#4d000000",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M8 0h2v8H8zM20 0h1v8h-1z",
+        "color": "#0dff6a5a",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#c8141e",
@@ -5409,6 +6655,48 @@
      ]
     },
     "sound": "synth",
+    "trim": "tracks",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 64,
+      "h": 8,
+      "layers": [
+       {
+        "d": "M0 1h40v1H0zM22 4h42v1H22zM0 6h18v1H0zM46 6h18v1H46z",
+        "color": "#0a14171b",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M8 2h50v1H8zM0 7h30v1H0z",
+        "color": "#59ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 64,
+      "h": 8,
+      "layers": [
+       {
+        "d": "M0 1h40v1H0zM22 4h42v1H22zM0 6h18v1H0zM46 6h18v1H46z",
+        "color": "#08ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M8 2h50v1H8zM0 7h30v1H0z",
+        "color": "#2e000000",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#ff8a1e",
@@ -5567,6 +6855,36 @@
      ]
     },
     "sound": "spooky",
+    "trim": "ooze",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 48,
+      "h": 48,
+      "layers": [
+       {
+        "d": "M8 10h4v3H8zM31 22h5v4h-5zM16 37h3v3h-3z",
+        "color": "#122e7a0a",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 48,
+      "h": 48,
+      "layers": [
+       {
+        "d": "M8 10h4v3H8zM31 22h5v4h-5zM16 37h3v3h-3z",
+        "color": "#0f7aff3a",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#7aff3a",
@@ -5751,6 +7069,36 @@
      ]
     },
     "sound": "wood",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 64,
+      "h": 64,
+      "layers": [
+       {
+        "d": "M14 58Q22 34 40 10M19 46l-8-3M21 41l-9-5M24 35l-8-7M27 29l-7-8M31 23l-5-8M23 44l8-1M26 38l9-2M29 32l8-3M33 26l7-4M36 20l6-5",
+        "color": "#143f7a2a",
+        "stroke": 1,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 64,
+      "h": 64,
+      "layers": [
+       {
+        "d": "M14 58Q22 34 40 10M19 46l-8-3M21 41l-9-5M24 35l-8-7M27 29l-7-8M31 23l-5-8M23 44l8-1M26 38l9-2M29 32l8-3M33 26l7-4M36 20l6-5",
+        "color": "#146ab04a",
+        "stroke": 1,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#e89020",
@@ -5904,6 +7252,36 @@
      ]
     },
     "sound": "toy",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 40,
+      "h": 40,
+      "layers": [
+       {
+        "d": "M6 40q1-10-3-16M9 40q0-8 4-13M26 40q-1-12 3-18M29 40q1-7-3-11",
+        "color": "#175a7a2a",
+        "stroke": 1,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 40,
+      "h": 40,
+      "layers": [
+       {
+        "d": "M6 40q1-10-3-16M9 40q0-8 4-13M26 40q-1-12 3-18M29 40q1-7-3-11",
+        "color": "#12ff9a3a",
+        "stroke": 1,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#ff9a3a",
@@ -6023,6 +7401,36 @@
      ]
     },
     "sound": "synth",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 24,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M0 24L24 0h4L4 24z",
+        "color": "#0a5a2aa8",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 24,
+      "h": 24,
+      "layers": [
+       {
+        "d": "M0 24L24 0h4L4 24z",
+        "color": "#0a7aea5a",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#7aea5a",
@@ -6207,6 +7615,36 @@
      ]
     },
     "sound": "toy",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 120,
+      "h": 64,
+      "layers": [
+       {
+        "d": "M20 30a8 8 0 0 1 14-6 10 10 0 0 1 18 2 7 7 0 0 1 2 14H22a6 6 0 0 1-2-10z",
+        "color": "#8cffffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 120,
+      "h": 64,
+      "layers": [
+       {
+        "d": "M20 30a8 8 0 0 1 14-6 10 10 0 0 1 18 2 7 7 0 0 1 2 14H22a6 6 0 0 1-2-10z",
+        "color": "#09ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#ff5a6a",
@@ -6372,6 +7810,48 @@
      ]
     },
     "sound": "synth",
+    "trim": "hazard",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 8,
+      "h": 8,
+      "layers": [
+       {
+        "d": "M1 0h1v8h-1Z",
+        "color": "#66ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M5 0h2v8h-2Z",
+        "color": "#0b2a2116",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 8,
+      "h": 8,
+      "layers": [
+       {
+        "d": "M1 0h1v8h-1Z",
+        "color": "#08ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M5 0h2v8h-2Z",
+        "color": "#33000000",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#c8642a",
@@ -6497,7 +7977,7 @@
     "accent": "#e8945a"
    },
    "world": {
-    "round": 0.8,
+    "round": 0.3,
     "border": 1,
     "bevel": false,
     "display": "Cormorant Infant",
@@ -6544,6 +8024,36 @@
      ]
     },
     "sound": "toy",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 32,
+      "h": 16,
+      "layers": [
+       {
+        "d": "M0 7h32v1H0zM0 15h32v1H0zM15 0h1v7h-1zM31 8h1v7h-1z",
+        "color": "#0f1e1612",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 32,
+      "h": 16,
+      "layers": [
+       {
+        "d": "M0 7h32v1H0zM0 15h32v1H0zM15 0h1v7h-1zM31 8h1v7h-1z",
+        "color": "#0af2d47a",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#c8743a",
@@ -6660,6 +8170,48 @@
      ]
     },
     "sound": "blip",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 12,
+      "h": 12,
+      "layers": [
+       {
+        "d": "M11 0h1v12h-1zM0 11h11v1H0z",
+        "color": "#0e1d1838",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M11 11h1v1h-1Z",
+        "color": "#291d1838",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 12,
+      "h": 12,
+      "layers": [
+       {
+        "d": "M11 0h1v12h-1zM0 11h11v1H0z",
+        "color": "#0becebff",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M11 11h1v1h-1Z",
+        "color": "#24ecebff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "piece",
     "pieces": [
      "#3cc6d8",
@@ -6799,6 +8351,36 @@
      ]
     },
     "sound": "blip",
+    "trim": "double",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 16,
+      "h": 16,
+      "layers": [
+       {
+        "d": "M7 7h2v2h-2Z",
+        "color": "#291f2fc8",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 16,
+      "h": 16,
+      "layers": [
+       {
+        "d": "M7 7h2v2h-2Z",
+        "color": "#33ffcfae",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#ff3b3b",
@@ -6939,6 +8521,36 @@
      ]
     },
     "sound": "blip",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 32,
+      "h": 32,
+      "layers": [
+       {
+        "d": "M0 0h16v16H0zM16 16h16v16H16z",
+        "color": "#0a1a4fd8",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 32,
+      "h": 32,
+      "layers": [
+       {
+        "d": "M0 0h16v16H0zM16 16h16v16H16z",
+        "color": "#1a2a5cf0",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#ffc62a",
@@ -7105,6 +8717,48 @@
      ]
     },
     "sound": "wood",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 32,
+      "h": 32,
+      "layers": [
+       {
+        "d": "M3 4h1v1H3zM17 9h1v1h-1zM26 3h1v1h-1zM9 19h1v1H9zM22 24h1v1h-1zM5 28h1v1H5zM29 16h1v1h-1z",
+        "color": "#248a6a30",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M13 13h3v1h-3zM14 12h1v1h-1z",
+        "color": "#59f0a0a0",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 32,
+      "h": 32,
+      "layers": [
+       {
+        "d": "M3 4h1v1H3zM17 9h1v1h-1zM26 3h1v1h-1zM9 19h1v1H9zM22 24h1v1h-1zM5 28h1v1H5zM29 16h1v1h-1z",
+        "color": "#17f2c860",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M13 13h3v1h-3zM14 12h1v1h-1z",
+        "color": "#24f0a0a0",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#6ac08a",
@@ -7276,6 +8930,60 @@
      ]
     },
     "sound": "wood",
+    "trim": "",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 64,
+      "h": 16,
+      "layers": [
+       {
+        "d": "M0 15h64v1H0zM40 0h1v15h-1z",
+        "color": "#1a45382a",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M38 7h1v1h-1zM42 7h1v1h-1z",
+        "color": "#4d45382a",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M0 0h64v1H0z",
+        "color": "#73ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 64,
+      "h": 16,
+      "layers": [
+       {
+        "d": "M0 15h64v1H0zM40 0h1v15h-1z",
+        "color": "#66000000",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M38 7h1v1h-1zM42 7h1v1h-1z",
+        "color": "#40d2c8ae",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M0 0h64v1H0z",
+        "color": "#08ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "prop",
     "pieces": [
      "#6aa83a",
@@ -7301,6 +9009,273 @@
    "system": {
     "seed": "767B3C",
     "style": "TONAL_SPOT"
+   }
+  },
+  {
+   "id": "teashop",
+   "name": "Uncle's tea shop",
+   "about": "Jasmine steam, lotus ponds and a slow afternoon.",
+   "aboutDe": "Jasmindampf, Lotusteiche und ein langsamer Nachmittag.",
+   "price": 1600,
+   "latte": {
+    "glass": "#f4f2ead6",
+    "glassStrong": "#fbf2ead6",
+    "surface": "#f2ead6",
+    "raised": "#faf5e8",
+    "sunken": "#e4d8bc",
+    "ink": "#1c261d",
+    "inkSoft": "#38463a",
+    "inkFaint": "#4c5a4c",
+    "accentInk": "#f6f2e4",
+    "accentSoft": "#c4d8b8",
+    "liquid": "#b07a2a",
+    "foam": "#fffbf0",
+    "brass": "#a8883a",
+    "cherry": "#b8351c",
+    "sage": "#33603f",
+    "shadow": "#38000000",
+    "accent": "#33603f"
+   },
+   "espresso": {
+    "glass": "#f4121812",
+    "glassStrong": "#fb121812",
+    "surface": "#121812",
+    "raised": "#1d261d",
+    "sunken": "#0b0f0b",
+    "ink": "#efe8d4",
+    "inkSoft": "#cfc6ae",
+    "inkFaint": "#9e967f",
+    "accentInk": "#0f1e12",
+    "accentSoft": "#2c4834",
+    "liquid": "#b07a2a",
+    "foam": "#f2e0b0",
+    "brass": "#8a7030",
+    "cherry": "#ff7a5a",
+    "sage": "#8ec89c",
+    "shadow": "#66000000",
+    "accent": "#8ec89c"
+   },
+   "world": {
+    "round": 0,
+    "border": 1,
+    "bevel": false,
+    "display": "Cormorant Garamond",
+    "ui": "Lexend",
+    "caps": false,
+    "track": 0,
+    "signature": "leaffall",
+    "props": {
+     "emblem": "prop_jasminepot",
+     "tool": "prop_teabowl",
+     "battery": "prop_caddy",
+     "money": [
+      "tea leaf",
+      "tea leaves",
+      "prop_tealeaf"
+     ],
+     "pip": [
+      "prop_lotus"
+     ],
+     "counter": "prop_abacus",
+     "tray": "prop_lantern",
+     "rail": "scroll"
+    },
+    "words": {
+     "away": "WHILE THE TEA STEEPS",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "Tea",
+     "lockWord": "Steeping",
+     "unlockLead": "Welcome back,",
+     "unlockWord": "guest",
+     "lightFrom": "Morning tea from",
+     "darkFrom": "Evening tea from",
+     "power": "Leave the tea house",
+     "awake": "Another pot",
+     "awakeIcon": "emoji_food_beverage",
+     "notes": [
+      "cup covered",
+      "nap by the pond",
+      "take a walk",
+      "new leaves",
+      "other city",
+      "lanterns out"
+     ]
+    },
+    "sound": "wood",
+    "trim": "fret",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 64,
+      "h": 64,
+      "layers": [
+       {
+        "d": "M20 19h10v1H20zM4 12h9v1H4zM32 30h4v1h-4zM46 3h7v1h-7zM27 40h1v4h-1zM40 11h10v1H40zM6 52h6v1H6zM9 25h8v1H9zM43 37h5v1h-5zM50 47h9v1h-9zM31 56h9v1h-9zM14 41h8v1h-8zM56 22h1v5h-1zM33 63h9v1h-9z",
+        "color": "#125a4220",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M21 47h1v1h-1zM19 60h1v1h-1zM53 5h1v1h-1zM9 34h1v1H9zM43 26h1v1h-1zM61 58h1v1h-1zM36 15h1v1h-1zM2 2h1v1H2z",
+        "color": "#245a4220",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 64,
+      "h": 64,
+      "layers": [
+       {
+        "d": "M20 19h10v1H20zM4 12h9v1H4zM32 30h4v1h-4zM46 3h7v1h-7zM27 40h1v4h-1zM40 11h10v1H40zM6 52h6v1H6zM9 25h8v1H9zM43 37h5v1h-5zM50 47h9v1h-9zM31 56h9v1h-9zM14 41h8v1h-8zM56 22h1v5h-1zM33 63h9v1h-9z",
+        "color": "#0af2e0b0",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M21 47h1v1h-1zM19 60h1v1h-1zM53 5h1v1h-1zM9 34h1v1H9zM43 26h1v1h-1zM61 58h1v1h-1zM36 15h1v1h-1zM2 2h1v1H2z",
+        "color": "#14f2e0b0",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
+    "pip": "prop",
+    "pieces": [
+     "#3a6a4a",
+     "#c83a1e",
+     "#2a6ab8",
+     "#d8c27a",
+     "#b07a2a",
+     "#f6f2e4"
+    ],
+    "pips": [
+     []
+    ],
+    "counter": [],
+    "house": false,
+    "pen": "jasmine",
+    "icons": {}
+   }
+  },
+  {
+   "id": "yeschef",
+   "name": "Yes, chef",
+   "about": "Stainless steel, tickets on the rail. Heard.",
+   "aboutDe": "Edelstahl, Bons an der Leiste. Gehört.",
+   "price": 1700,
+   "latte": {
+    "glass": "#f4efeeea",
+    "glassStrong": "#fbefeeea",
+    "surface": "#efeeea",
+    "raised": "#fbfaf7",
+    "sunken": "#dedcd5",
+    "ink": "#141414",
+    "inkSoft": "#34343a",
+    "inkFaint": "#48484e",
+    "accentInk": "#f2f4fa",
+    "accentSoft": "#c0cce4",
+    "liquid": "#8a5a3a",
+    "foam": "#ffffff",
+    "brass": "#8e949c",
+    "cherry": "#b8261a",
+    "sage": "#3a6a3a",
+    "shadow": "#38000000",
+    "accent": "#24457f"
+   },
+   "espresso": {
+    "glass": "#f4121416",
+    "glassStrong": "#fb121416",
+    "surface": "#121416",
+    "raised": "#1c1f22",
+    "sunken": "#0a0b0c",
+    "ink": "#eceae4",
+    "inkSoft": "#c8c6c0",
+    "inkFaint": "#96948e",
+    "accentInk": "#0e1830",
+    "accentSoft": "#263a66",
+    "liquid": "#8a5a3a",
+    "foam": "#f0e8dc",
+    "brass": "#6a7078",
+    "cherry": "#ff6a5a",
+    "sage": "#8ac08a",
+    "shadow": "#66000000",
+    "accent": "#8eaaea"
+   },
+   "world": {
+    "round": 0.3,
+    "border": 1,
+    "bevel": false,
+    "display": "Oswald",
+    "ui": "IBM Plex Mono",
+    "caps": true,
+    "track": 1,
+    "signature": "slash",
+    "props": {
+     "emblem": "prop_slip",
+     "tool": "prop_tongs",
+     "battery": "prop_deli",
+     "money": [
+      "cover",
+      "covers",
+      "prop_cloche"
+     ],
+     "pip": [
+      "prop_burner"
+     ],
+     "counter": "prop_sidetowel",
+     "tray": "prop_squeeze",
+     "rail": "tag"
+    },
+    "words": {
+     "away": "BETWEEN SERVICES",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "Kitchen",
+     "lockWord": "Closed",
+     "unlockLead": "Yes,",
+     "unlockWord": "chef",
+     "lightFrom": "Lunch service from",
+     "darkFrom": "Dinner service from",
+     "power": "Close the line",
+     "awake": "Double shift",
+     "awakeIcon": "skillet",
+     "notes": [
+      "wrap the station",
+      "staff meal",
+      "clock out",
+      "reset the line",
+      "other kitchen",
+      "kill the burners"
+     ]
+    },
+    "sound": "toy",
+    "trim": "pass",
+    "outline": "",
+    "button": "",
+    "slider": "",
+    "texture": null,
+    "pip": "prop",
+    "pieces": [
+     "#2a4a8a",
+     "#c82a1e",
+     "#e8b830",
+     "#3a7a3a",
+     "#8a5a3a",
+     "#e8e4d8"
+    ],
+    "pips": [
+     []
+    ],
+    "counter": [],
+    "house": false,
+    "pen": "pass",
+    "icons": {}
    }
   },
   {
@@ -7348,10 +9323,10 @@
     "accent": "#e6b14e"
    },
    "world": {
-    "round": 1,
-    "border": 1,
-    "bevel": false,
-    "display": "Besley",
+    "round": 0.3,
+    "border": 2,
+    "bevel": true,
+    "display": "Bodoni Moda",
     "ui": "Literata",
     "caps": false,
     "track": 0,
@@ -7359,6 +9334,48 @@
     "props": null,
     "words": null,
     "sound": "",
+    "trim": "",
+    "outline": "shield",
+    "button": "bevel",
+    "slider": "",
+    "texture": {
+     "latte": {
+      "w": 64,
+      "h": 8,
+      "layers": [
+       {
+        "d": "M0 1h40v1H0zM22 4h42v1H22zM0 6h18v1H0zM46 6h18v1H46z",
+        "color": "#80ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M8 2h50v1H8zM0 7h30v1H0z",
+        "color": "#80ffffff",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     },
+     "espresso": {
+      "w": 64,
+      "h": 8,
+      "layers": [
+       {
+        "d": "M0 1h40v1H0zM22 4h42v1H22zM0 6h18v1H0zM46 6h18v1H46z",
+        "color": "#4d000000",
+        "stroke": 0,
+        "evenOdd": false
+       },
+       {
+        "d": "M8 2h50v1H8zM0 7h30v1H0z",
+        "color": "#4d000000",
+        "stroke": 0,
+        "evenOdd": false
+       }
+      ]
+     }
+    },
     "pip": "bean",
     "pieces": [],
     "pips": [],
