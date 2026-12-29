@@ -20,8 +20,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -107,8 +105,8 @@ internal fun SellSome(all: Long, steps: List<Pair<Long, Long>>, tag: String, loo
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var typed by remember(all) { mutableStateOf("$all") } // everything until changed; a count changed by a sale or a sync starts over
     val n = amountOf(typed); val beans = beansFor(steps, n)
-    val area = remember { BringIntoViewRequester() }
-    Column(Modifier.bringIntoViewRequester(area).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val area = remember { Lift() }
+    Column(Modifier.lift(area).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (all > 0) Row(verticalAlignment = Alignment.CenterVertically) {
             AmountField(typed, { typed = it }, Words.of("How many to sell"), look, p, area, Modifier.testTag("$tag-amount"))
             Text(if (n > all) Words.of("At most %1\$s to sell").format(grouped(all)) else if (n == 0L) "" else some(beans, "bean", "beans", ctx) + if (n < all && ask != null) " · " + Words.of("Commonest tier first") else "",
