@@ -2800,12 +2800,12 @@ const recast = {
             held({ s: "#7a5a40", w: 0.22, d: "M1.9 10.8L-0.4 9.6" }), held({ f: "#c89a38", s: "#6a4a14", w: 0.12, d: "M2.3 10.61L1.98 10.45L1.39 11.63L1.7 11.79ZM-0.16 9.29L-0.47 9.14L-1.13 10.46L-0.82 10.62Z" }),
             held({ f: "#dcb04c", s: "#6a4a14", w: 0.12, d: "M-0.45 9.1L-1.14 8.73L-1.86 10.17L-1.15 10.5Z" }), held({ s: "#f4d88a", w: 0.18, d: "M3.6 11.8L2.3 11.1M-0.6 9.15L-1.1 8.9" })] }),
     // a horned iron helmet over the ears: a round dome, its far side in shadow, a riveted rim, a spike on a knob on top, two
-    // pale horns curving out and up from its sides; a dark fur mantle over the shoulders, a ragged edge and a few long locks
+    // pale horns curving out and up from its sides; a wolf-grey fur mantle over the shoulders, a ragged edge and a few long locks
     "guatemalan-anaerobic": () => {
-        // a dark mass of fur over the shoulders with a ragged lower edge, a few long locks hanging past it, pale tips here and there (b1-furcape)
-        const fur = [{ f: "#4e4236", d: "M-0.5 -0.8H2.5H5H7.5H10L10.6 1.2L9.8 2.4L10.8 3.6L9.4 4.2L9.8 5.8L8.4 5.2L8 7L6.8 5.8L6 7.4L5.2 6.2L4 7.8L3.4 6.2L2 7.2L1.6 5.8L0.2 6.8L-0.5 5.8Z" },
-            { f: "#806e58", d: "M0.4 3Q0.6 6.4 1.6 9.6Q2 6.4 1.8 3.2ZM3.8 3.4Q4 7 5.2 10.2Q5.4 6.8 5 3.6ZM7.2 2.8Q7.4 5.6 8.4 8.4Q8.6 5.4 8.2 3Z" },
-            { s: "#a8967c", w: 0.25, d: "M1.2 0.4Q1.8 1.8 1.4 3.2M4.6 0.2Q5.4 1.2 5 2.8M8.4 0.6Q8.6 2 9.2 3M2.8 3.6Q3.2 4.8 2.6 5.8M6.2 3Q6.4 4.6 7 5.2M1 6.2Q1.3 7.6 1.5 9M4.4 6.6Q4.8 8.2 5 9.6" }];
+        // a cold wolf-grey mass of fur over the shoulders (OKLab L .645 against the coat .403, more than the helmet .532), its ragged lower edge in dark grey, a few long locks hanging past it, pale tips here and there (b1-furcape)
+        const fur = [{ f: "#8a8e94", s: "#55585e", w: 0.3, d: "M-0.5 -0.8H2.5H5H7.5H10L10.6 1.2L9.8 2.4L10.8 3.6L9.4 4.2L9.8 5.8L8.4 5.2L8 7L6.8 5.8L6 7.4L5.2 6.2L4 7.8L3.4 6.2L2 7.2L1.6 5.8L0.2 6.8L-0.5 5.8Z" },
+            { f: "#7e8288", s: "#55585e", w: 0.2, d: "M0.4 3Q0.6 6.4 1.6 9.6Q2 6.4 1.8 3.2ZM3.8 3.4Q4 7 5.2 10.2Q5.4 6.8 5 3.6ZM7.2 2.8Q7.4 5.6 8.4 8.4Q8.6 5.4 8.2 3Z" },
+            { s: "#c8ccd0", w: 0.25, d: "M1.2 0.4Q1.8 1.8 1.4 3.2M4.6 0.2Q5.4 1.2 5 2.8M8.4 0.6Q8.6 2 9.2 3M2.8 3.6Q3.2 4.8 2.6 5.8M6.2 3Q6.4 4.6 7 5.2M1 6.2Q1.3 7.6 1.5 9M4.4 6.6Q4.8 8.2 5 9.6" }];
         return { name: "The Elder Scones", tags: ["common"], stripes: false,
         body: fur.map(m => Object.assign({ uv: true }, m)),
         leg: fur.map(m => Object.assign({ up: true, uv: true, hind: false }, m)),
