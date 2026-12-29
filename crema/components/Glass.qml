@@ -12,6 +12,8 @@ Rectangle {
     readonly property string outline: Theme.world.outline
     readonly property color body: strong ? Theme.c.glassStrong : Theme.c.glass
     readonly property real arch: Math.min(height / 2, 40)
+    // a skewed outline's lean (its cut at the top left and the foot right): content kept that far in on both sides stays inside
+    readonly property real slant: shape.kind === "skew" ? shape.cut : 0
 
     color: shape.drawn ? "transparent" : body
     radius: Theme.radius

@@ -747,6 +747,14 @@ Scope {
                             anchors.horizontalCenter: parent.horizontalCenter
                             implicitWidth: Math.max(date.implicitWidth, week.implicitWidth)
                             implicitHeight: date.implicitHeight
+                            // a pricked piece's needle line runs behind the date, not through it (Outline.qml)
+                            Rectangle {
+                                visible: Theme.world.outline === "pricked"
+                                anchors.fill: parent
+                                anchors.leftMargin: -2
+                                anchors.rightMargin: -2
+                                color: Theme.c.glass
+                            }
                             Txt {
                                 id: date
                                 anchors.horizontalCenter: parent.horizontalCenter

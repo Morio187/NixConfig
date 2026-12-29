@@ -402,7 +402,8 @@ private fun Toggles(look: Look, p: Palette, open: (Intent) -> Unit) {
         val perRow = if (longest + 14.dp * 2 + 30.dp <= half) 2 else 1
         for (row in items.chunked(perRow)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((name, on, act) in row) Row(Modifier.weight(1f).testTag("toggle-${name.lowercase().replace(' ', '-')}").heightIn(min = 48.dp).lookButton(look, p, if (on == true) p.accent else p.raised, (12 * look.world.round).dp)
-                    .clickable(onClick = act).padding(horizontal = 14.dp)
+                    // a pricked button's text clear of its needle line (inside the edge by the border and 3 dp) at any font size
+                    .clickable(onClick = act).padding(horizontal = 14.dp, vertical = if (look.world.button == "pricked") (look.world.border + 6).dp else 0.dp)
                     .semantics(mergeDescendants = true) { if (on != null) stateDescription = if (on) onWord else offWord },
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val ink = if (on == true) p.accentInk else p.ink

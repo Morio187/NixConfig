@@ -86,7 +86,7 @@ PanelWindow {
         Glass {
             id: panel
             strong: true
-            width: 400
+            width: 400 + 2 * slant // a skewed panel wider by its lean, so the content keeps its width inside the slant
             height: stage.height + 2 * Theme.pad
             x: parent.width - width - 10
             y: Theme.barTop + Theme.barHeight + 6 - (1 - win.t) * 10
@@ -98,9 +98,9 @@ PanelWindow {
 
             Item {
                 id: stage
-                x: Theme.pad
+                x: Theme.pad + panel.slant
                 y: Theme.pad
-                width: parent.width - 2 * Theme.pad
+                width: parent.width - 2 * Theme.pad - 2 * panel.slant
                 readonly property real subHeight: pageLoader.item ? pageLoader.item.implicitHeight : col.implicitHeight
                 height: col.implicitHeight + (subHeight - col.implicitHeight) * win.pg
                 clip: win.pg > 0 && win.pg < 1

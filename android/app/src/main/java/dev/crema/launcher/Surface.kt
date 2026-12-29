@@ -2,8 +2,14 @@ package dev.crema.launcher
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
@@ -35,6 +41,8 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -146,6 +154,17 @@ fun lookShape(look: Look, radius: Dp): Shape = when (val o = look.world.outline)
     else -> RoundedCornerShape(radius)
 }
 
+// a skewed outline's lean at a panel's height (Outline.qml's cut): 14 dp from 60 dp up, else 0.3 of the height
+internal fun skewCut(h: Float, density: Density): Float = with(density) { if (h >= 60.dp.toPx()) 14.dp.toPx() else (h * 0.3f).roundToInt().toFloat() }
+
+// A skewed panel's content kept inside its lean (Glass.qml's slant): padded on both sides by the lean at the panel's
+// height as laid out (the tall lean until it is). Put it after the panel's border, before its own padding.
+fun Modifier.lookInset(look: Look): Modifier = if (look.world.outline != "skew") this else composed {
+    var h by remember { mutableFloatStateOf(Float.MAX_VALUE) }
+    val density = LocalDensity.current
+    onSizeChanged { h = it.height.toFloat() }.padding(horizontal = with(density) { skewCut(h, density).toDp() })
+}
+
 internal class OutlineShape(private val kind: String) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val w = size.width; val h = size.height
@@ -158,7 +177,7 @@ internal class OutlineShape(private val kind: String) : Shape {
             when {
                 kind == "gable" -> { val k = if (tall) with(density) { 16.dp.toPx() } else (h * 0.22f).roundToInt().toFloat()
                     moveTo(0f, k); lineTo(w / 2, 0f); lineTo(w, k); lineTo(w, h); lineTo(0f, h) }
-                kind == "skew" -> { val c = if (tall) with(density) { 14.dp.toPx() } else (h * 0.3f).roundToInt().toFloat()
+                kind == "skew" -> { val c = skewCut(h, density)
                     moveTo(c, 0f); lineTo(w, 0f); lineTo(w - c, h); lineTo(0f, h) }
                 kind == "tag" && tall -> { val c = with(density) { 16.dp.toPx() }
                     moveTo(c, 0f); lineTo(w - c, 0f); lineTo(w, c); lineTo(w, h); lineTo(0f, h); lineTo(0f, c) }

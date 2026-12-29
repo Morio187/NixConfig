@@ -39,7 +39,7 @@ Item {
     Item {
         id: slip
         width: parent.width - 4
-        height: content.implicitHeight + 16
+        height: content.implicitHeight + 16 + cut.rise // a gable's text under its roof
         opacity: 1 - root.pull
         // Slips never land square: each hangs a little off true, turned around its hole.
         transform: [
@@ -77,13 +77,16 @@ Item {
             line: paper.border.color
             radius: paper.radius
             eyelet: false // the punched hole is its eyelet
-            tallFrom: Infinity // a slip is cut at its ends, never a foot below it
-            transform: Scale { origin.x: cut.width / 2; xScale: -1 } // a tag's cut end away from the hole
+            // a slip is cut at its ends, never a foot below it; a gable's rise and a skew's lean are the panels' fixed
+            // ones (a lean the buttons' at a slip's height), so they never grow with the text
+            tallFrom: kind === "gable" || kind === "skew" ? 0 : Infinity
+            // a tag's cut end away from the hole; a skew leans as the buttons do (its hole at the foot, inside the lean)
+            transform: Scale { origin.x: cut.width / 2; xScale: cut.kind === "skew" ? 1 : -1 }
         }
         // The punched hole, with the rod passing through it.
         Rectangle {
             x: root.rodX - 5
-            y: 7
+            y: cut.kind === "skew" ? slip.height - 17 : 7 + cut.rise
             width: 10
             height: 10
             radius: Theme.r(5)
@@ -102,7 +105,7 @@ Item {
         RowLayout {
             id: content
             x: root.rodX + 14
-            y: 8
+            y: 8 + cut.rise
             width: parent.width - x - 4 - cut.cut // the close button whole inside a cut end (shield, tag)
             spacing: 10
 

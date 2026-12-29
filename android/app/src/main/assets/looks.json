@@ -9348,6 +9348,10 @@
       "sugar cubes",
       "prop_sugarcube"
      ],
+     "cpu": "prop_alarmclock",
+     "memory": "prop_filmstrip",
+     "temp": "prop_teapot",
+     "disk": "prop_trunk",
      "pip": [
       "prop_cuppip"
      ],
@@ -9500,6 +9504,10 @@
       "marbles",
       "prop_marble"
      ],
+     "cpu": "prop_paengi",
+     "memory": "prop_glassbridge",
+     "temp": "prop_briquette",
+     "disk": "prop_bunks",
      "pip": [
       "prop_shapecircle",
       "prop_shapetri",
@@ -9728,6 +9736,10 @@
       "pies",
       "prop_pieslice"
      ],
+     "cpu": "prop_jukebox",
+     "memory": "prop_catalog",
+     "temp": "prop_thermos",
+     "disk": "prop_record",
      "pip": [
       "prop_gazebo"
      ],
@@ -9880,6 +9892,10 @@
       "jewels",
       "prop_jewel"
      ],
+     "cpu": "prop_pocketwatch",
+     "memory": "prop_safe",
+     "temp": "prop_smokebomb",
+     "disk": "prop_swag",
      "pip": [
       "prop_jagcard"
      ],

@@ -304,7 +304,19 @@ var saucer = {
     // the counter: a pair of dice, one behind the other; the front one's five pips solid
     prop_dice: { d: "M6 9.5H11.5A2 2 0 0 1 13.5 11.5V17A2 2 0 0 1 11.5 19H6A2 2 0 0 1 4 17V11.5A2 2 0 0 1 6 9.5ZM13.5 13H18A2 2 0 0 0 20 11V6.5A2 2 0 0 0 18 4.5H12.5A2 2 0 0 0 10.5 6.5V9.5", fill: "M7.5 12.1a0.9 0.9 0 1 1-1.8 0a0.9 0.9 0 1 1 1.8 0ZM11.8 12.1a0.9 0.9 0 1 1-1.8 0a0.9 0.9 0 1 1 1.8 0ZM9.65 14.25a0.9 0.9 0 1 1-1.8 0a0.9 0.9 0 1 1 1.8 0ZM7.5 16.4a0.9 0.9 0 1 1-1.8 0a0.9 0.9 0 1 1 1.8 0ZM11.8 16.4a0.9 0.9 0 1 1-1.8 0a0.9 0.9 0 1 1 1.8 0ZM17.5 7.6a0.9 0.9 0 1 1-1.8 0a0.9 0.9 0 1 1 1.8 0Z" },
     // the tray: a sugar bowl with two ear handles and a domed lid; the lid's knob solid
-    prop_sugarbowl: { d: "M6 11.5H18C18 16 15.6 19 12 19S6 16 6 11.5ZM5 11.5H19M7 11.5C7 9 9.2 7.8 12 7.8S17 9 17 11.5M6.3 13.2C4.4 13.4 3.6 11.8 4.6 10.8M17.7 13.2C19.6 13.4 20.4 11.8 19.4 10.8M9.6 19L9.2 20.5H14.8L14.4 19", fill: "M13.4 6.2a1.4 1.4 0 1 1-2.8 0a1.4 1.4 0 1 1 2.8 0Z" }
+    prop_sugarbowl: { d: "M6 11.5H18C18 16 15.6 19 12 19S6 16 6 11.5ZM5 11.5H19M7 11.5C7 9 9.2 7.8 12 7.8S17 9 17 11.5M6.3 13.2C4.4 13.4 3.6 11.8 4.6 10.8M17.7 13.2C19.6 13.4 20.4 11.8 19.4 10.8M9.6 19L9.2 20.5H14.8L14.4 19", fill: "M13.4 6.2a1.4 1.4 0 1 1-2.8 0a1.4 1.4 0 1 1 2.8 0Z" },
+    // the gauges, each filling from its foot: CPU a wind-up alarm clock, two bells on top and the hammer between them solid, on two legs
+    prop_alarmclock: { d: "M18.5 13.5a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0ZM4.6 8.4A3.2 3.2 0 0 1 9 4ZM19.4 8.4A3.2 3.2 0 0 0 15 4ZM12 10v3.5l2.4 1.4M7.9 18.6L6.4 20.6M16.1 18.6l1.5 2",
+        fill: "M11.2 4.6h1.6v2.4h-1.6Z", level: "M18.5 13.5a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0Z" },
+    // memory a strip of film, two frames and the sprocket holes along both edges
+    prop_filmstrip: { d: "M5 5h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM6.4 9.5h4.85v5H6.4ZM12.75 9.5h4.85v5h-4.85ZM7.4 7.2h.4M11.8 7.2h.4M16.2 7.2h.4M7.4 16.8h.4M11.8 16.8h.4M16.2 16.8h.4",
+        level: "M5 5h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" },
+    // temperature a round teapot, spout and handle, its lid's knob solid
+    prop_teapot: { d: "M5.5 13.5C5.5 10.3 8.4 8.5 12 8.5S18.5 10.3 18.5 13.5S16 19 12 19S5.5 16.7 5.5 13.5ZM9 8.5C9 7.1 10.3 6.4 12 6.4S15 7.1 15 8.5M5.9 15.2C4.2 14.6 3.6 12.2 3.4 9.4L5.9 11.8M18.3 11C20.9 10.8 21.1 15.6 17.9 15.8M9 19l-.5 1.5h7L15 19",
+        fill: "M13.1 4.9a1.1 1.1 0 1 1-2.2 0a1.1 1.1 0 1 1 2.2 0Z", level: "M5.5 13.5C5.5 10.3 8.4 8.5 12 8.5S18.5 10.3 18.5 13.5S16 19 12 19S5.5 16.7 5.5 13.5Z" },
+    // disk a steamer trunk, its lid domed, two straps round it; the latch solid
+    prop_trunk: { d: "M4 10.5h16v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5ZM4 10.5C4 7 7.5 5 12 5S20 7 20 10.5M8 5.6V20M16 5.6V20",
+        fill: "M10.9 9.3h2.2v2.8h-2.2Z", level: "M4 10.5C4 7 7.5 5 12 5S20 7 20 10.5v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5Z" }
 };
 
 // Dalgona game: honeycomb candy pressed with a shape, a needle to trace it, a playground's games
@@ -332,7 +344,19 @@ var candy = {
     // the counter: a folded paper tile for flipping, its two folds crossing; one flap solid
     prop_ddakji: { d: "M6.5 4.5H17.5A2 2 0 0 1 19.5 6.5V17.5A2 2 0 0 1 17.5 19.5H6.5A2 2 0 0 1 4.5 17.5V6.5A2 2 0 0 1 6.5 4.5ZM5 5L19 19M19 5L5 19", fill: "M6.4 5H17.6L12 10.6Z" },
     // the tray: a tin lunch box, a domed lid and a handle on top; the clasp solid
-    prop_lunchbox: { d: "M4.5 12H19.5V19A1.5 1.5 0 0 1 18 20.5H6A1.5 1.5 0 0 1 4.5 19ZM4.5 12C4.5 9.4 7 8 12 8S19.5 9.4 19.5 12M9.5 8.2V5.5H14.5V8.2", fill: "M10.8 11H13.2V14.6H10.8Z" }
+    prop_lunchbox: { d: "M4.5 12H19.5V19A1.5 1.5 0 0 1 18 20.5H6A1.5 1.5 0 0 1 4.5 19ZM4.5 12C4.5 9.4 7 8 12 8S19.5 9.4 19.5 12M9.5 8.2V5.5H14.5V8.2", fill: "M10.8 11H13.2V14.6H10.8Z" },
+    // the gauges, each filling from its foot: CPU a spinning top, its peg up, the string's groove round the cone; the rim solid
+    prop_paengi: { d: "M7 9.5V7.5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v2M5 9.5h14V11l-7 9.5L5 11ZM12 6.5V3.5M7.8 14h8.4",
+        fill: "M5 9.5h14V11H5Z", level: "M7 6.5h10v3h2V11l-7 9.5L5 11V9.5h2Z" },
+    // memory the glass bridge seen down its length, two panes a step; one pane solid
+    prop_glassbridge: { d: "M8 4h8l4 16.5H4ZM12 4v16.5M6.75 9.2h10.5M5.4 14.6h13.2",
+        fill: "M7.7 10.5H10.9V13.3H6.95Z", level: "M8 4h8l4 16.5H4Z" },
+    // temperature a charcoal briquette for the sugar's burner, its holes on top solid
+    prop_briquette: { d: "M5.5 7.5a6.5 2.5 0 0 1 13 0v11a6.5 2.5 0 0 1-13 0ZM5.5 7.5a6.5 2.5 0 0 0 13 0",
+        fill: "M10.2 7.5a.9 .9 0 1 1-1.8 0a.9 .9 0 1 1 1.8 0ZM12.9 6.6a.9 .9 0 1 1-1.8 0a.9 .9 0 1 1 1.8 0ZM15.6 7.5a.9 .9 0 1 1-1.8 0a.9 .9 0 1 1 1.8 0ZM12.9 8.4a.9 .9 0 1 1-1.8 0a.9 .9 0 1 1 1.8 0Z", level: "M5.5 7.5a6.5 2.5 0 0 1 13 0v11a6.5 2.5 0 0 1-13 0Z" },
+    // disk the dormitory's bunks, stacked three high; one blanket solid
+    prop_bunks: { d: "M5 3.5v17M19 3.5v17M5 8h14M5 13.5h14M5 19h14M6.5 8a1.6 1.3 0 0 1 3.2 0M6.5 13.5a1.6 1.3 0 0 1 3.2 0",
+        fill: "M10.8 11.6h7v1.9h-7Z", level: "M5 3.5h14v17H5Z" }
 };
 
 // Small-town refill: a gazebo on the town square, an oversized mug, a diner and a bookshop
@@ -354,7 +378,19 @@ var gazebo = {
     // the counter: an A-frame board on the pavement, its header solid
     prop_aframe: { d: "M7.5 4.5H16.5L18.5 17.5H5.5ZM5.5 17.5L5 20.5M18.5 17.5L19 20.5M8.5 12H15.5M8 14.8H13", fill: "M7.4 6H16.6L16.9 8.4H7.1Z" },
     // the tray: a picnic basket for the auction, its handle arched over; a gingham band solid
-    prop_basket: { d: "M4 11H20L18 20.5H6ZM7 11C7 5.4 17 5.4 17 11M5 14H19", fill: "M5.2 15.2H18.8L18.5 16.8H5.5Z" }
+    prop_basket: { d: "M4 11H20L18 20.5H6ZM7 11C7 5.4 17 5.4 17 11M5 14H19", fill: "M5.2 15.2H18.8L18.5 16.8H5.5Z" },
+    // the gauges, each filling from its foot: CPU the diner's jukebox, arched, its grille below; the lit arch solid
+    prop_jukebox: { d: "M5 20.5V10a7 7 0 0 1 14 0v10.5ZM8 13V10.4a4 4 0 0 1 8 0V13ZM8 16h8M8 18.5h8",
+        fill: "M8.9 12.2V10.5a3.1 3.1 0 0 1 6.2 0v1.7Z", level: "M5 20.5V10a7 7 0 0 1 14 0v10.5Z" },
+    // memory the library's card catalogue, four drawers with their pulls; the label plates solid
+    prop_catalog: { d: "M4.5 4.5h15a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1ZM3.5 12.5h17M12 4.5v16M7 10.2h2.5M14.5 10.2h2.5M7 18.2h2.5M14.5 18.2h2.5",
+        fill: "M6.6 6.9h3.3v1.4H6.6ZM14.1 6.9h3.3v1.4h-3.3ZM6.6 14.9h3.3v1.4H6.6ZM14.1 14.9h3.3v1.4h-3.3Z", level: "M4.5 4.5h15a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1Z" },
+    // temperature a thermos, its cup for a cap, a handle down its side; the band round it solid
+    prop_thermos: { d: "M8 8h8v11a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 8 19ZM8.6 8V4.6a1 1 0 0 1 1-1h4.8a1 1 0 0 1 1 1V8M16 10.5h1.25a1.25 1.25 0 0 1 1.25 1.25v4a1.25 1.25 0 0 1-1.25 1.25H16",
+        fill: "M8.6 11.4h6.8v2.6H8.6Z", level: "M8 8h8v11a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 8 19Z" },
+    // disk a record from the shop on the square, two grooves catching the light; the label solid
+    prop_record: { d: "M20.5 12a8.5 8.5 0 1 1-17 0a8.5 8.5 0 1 1 17 0ZM12 6.4a5.6 5.6 0 0 1 5.6 5.6M12 17.6a5.6 5.6 0 0 1-5.6-5.6",
+        fill: "M14.7 12a2.7 2.7 0 1 1-5.4 0a2.7 2.7 0 1 1 5.4 0ZM12.75 12a.75 .75 0 1 0-1.5 0a.75 .75 0 1 0 1.5 0Z", level: "M20.5 12a8.5 8.5 0 1 1-17 0a8.5 8.5 0 1 1 17 0Z" }
 };
 
 // Phantom roast: a gentleman thief's calling card, a back-street café's siphon
@@ -376,7 +412,19 @@ var calling = {
     // the counter: a top hat, its band solid
     prop_tophat: { d: "M9.5 4.5H14.5A2 2 0 0 1 16.5 6.5V16H7.5V6.5A2 2 0 0 1 9.5 4.5ZM3.5 17.2C6 15.6 18 15.6 20.5 17.2C18 18.8 6 18.8 3.5 17.2Z", fill: "M7.5 12.6H16.5V14.8H7.5Z" },
     // the tray: an attaché case, two straps over it; the lock solid
-    prop_attache: { d: "M5 8H19A1.5 1.5 0 0 1 20.5 9.5V18.5A1.5 1.5 0 0 1 19 20H5A1.5 1.5 0 0 1 3.5 18.5V9.5A1.5 1.5 0 0 1 5 8ZM9 8V5.6A1 1 0 0 1 10 4.6H14A1 1 0 0 1 15 5.6V8M7.5 8V20M16.5 8V20", fill: "M10.6 11.4H13.4V14.6H10.6Z" }
+    prop_attache: { d: "M5 8H19A1.5 1.5 0 0 1 20.5 9.5V18.5A1.5 1.5 0 0 1 19 20H5A1.5 1.5 0 0 1 3.5 18.5V9.5A1.5 1.5 0 0 1 5 8ZM9 8V5.6A1 1 0 0 1 10 4.6H14A1 1 0 0 1 15 5.6V8M7.5 8V20M16.5 8V20", fill: "M10.6 11.4H13.4V14.6H10.6Z" },
+    // the gauges, each filling from its foot: CPU a pocket watch, its bow and crown on top, the hands at ten past; the crown solid
+    prop_pocketwatch: { d: "M18.5 14a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0ZM11 5.5h2v2h-2ZM10 5.5a2 2 0 0 1 4 0M12 10.5V14l2.5 1.5M16.9 14h-.8M12 18.9v-.8M7.1 14h.8",
+        fill: "M11 5.5h2v2h-2Z", level: "M18.5 14a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0Z" },
+    // memory a wall safe on short feet, its dial on the door and the handle beside it; the dial's hub solid
+    prop_safe: { d: "M5 5h14a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 5 5ZM6 19v1.5M18 19v1.5M13.6 12a2.85 2.85 0 1 1-5.7 0a2.85 2.85 0 1 1 5.7 0ZM10.75 7.6v1.55M17.5 10v4",
+        fill: "M11.75 12a1 1 0 1 1-2 0a1 1 0 1 1 2 0Z", level: "M5 5h14a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 5 5Z" },
+    // temperature the smoke bomb, its fuse lit; the spark solid
+    prop_smokebomb: { d: "M17 14.5a6 6 0 1 1-12 0a6 6 0 1 1 12 0ZM9.6 8.8V6.9h2.8v1.9M11 6.9C11 5 12.6 4.1 14.6 4.6M7.7 13.6a3.4 3.4 0 0 1 2.3-2.4",
+        fill: "M16.4 3L17 4.2L18.3 4.1L17.6 5.2L18.4 6.2L17.1 6.3L16.8 7.6L16.1 6.5L14.9 6.9L15.3 5.7L14.4 4.8L15.7 4.5Z", level: "M17 14.5a6 6 0 1 1-12 0a6 6 0 1 1 12 0Z" },
+    // disk a swag bag, gathered at the neck, a patch sewn on; the tie solid
+    prop_swag: { d: "M9.6 9C6 10.4 4.3 13.6 4.6 16.6C4.9 19.4 8 20.5 12 20.5S19.1 19.4 19.4 16.6C19.7 13.6 18 10.4 14.4 9ZM9.6 9L8.4 5.2Q12 3.6 15.6 5.2L14.4 9M14 14.6l2.4-.5.5 2.4-2.4.5Z",
+        fill: "M9.1 7.6h5.8l-.4 1.8H9.5Z", level: "M9.6 9C6 10.4 4.3 13.6 4.6 16.6C4.9 19.4 8 20.5 12 20.5S19.1 19.4 19.4 16.6C19.7 13.6 18 10.4 14.4 9Z" }
 };
 
 for (var g in gauges)
