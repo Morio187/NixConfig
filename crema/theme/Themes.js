@@ -138,6 +138,25 @@ const brewed = [
 ];
 for (const [id, name, price, about, aboutDe, h, c, ph, x] of brewed)
     list.push(Object.assign({ id, name, price, about, aboutDe, icons: iconSets[x.icons] ?? null, motion: x.motion ?? "", idle: x.idle ?? "", renown: x.renown ?? 0 }, brew(h, c, ph)));
+// looks built shape first (structures below), in neutral greys until their own
+// colours, props, words and sounds come after the greyscale review
+const grey = {
+    latte: { surface: "#ececec", raised: "#dedede", sunken: "#cdcdcd", ink: "#1e1e1e", inkSoft: "#3c3c3c", inkFaint: "#555555",
+             accent: "#4a4a4a", accentInk: "#f6f6f6", accentSoft: "#c4c4c4", liquid: "#6e6e6e", foam: "#f8f8f8",
+             brass: "#8a8a8a", cherry: "#2a2a2a", sage: "#5a5a5a" },
+    espresso: { surface: "#161616", raised: "#242424", sunken: "#0e0e0e", ink: "#e8e8e8", inkSoft: "#c4c4c4", inkFaint: "#8e8e8e",
+             accent: "#c8c8c8", accentInk: "#181818", accentSoft: "#3e3e3e", liquid: "#5a5a5a", foam: "#dedede",
+             brass: "#5e5e5e", cherry: "#f0f0f0", sage: "#a0a0a0" }
+};
+const shaped = [
+    { id: "templecrumb", name: "Temple of crumb", price: 1900, about: "Stone steps, a rope bridge and a golden sugar pot.", aboutDe: "Steinstufen, eine Hängebrücke und eine goldene Zuckerdose." },
+    { id: "biggerboat", name: "Bigger boat", price: 2000, about: "A white hull, yellow barrels and a fin on the swell.", aboutDe: "Ein weißer Rumpf, gelbe Fässer und eine Flosse in der Dünung." },
+    { id: "marmalade", name: "Marmalade platform", price: 1500, about: "A battered suitcase, a luggage label and a jar of marmalade.", aboutDe: "Ein ramponierter Koffer, ein Gepäckanhänger und ein Glas Orangenmarmelade." },
+    { id: "pastrybox", name: "Pastry box pink", price: 1700, about: "Pastry boxes tied with string and a bell on the desk.", aboutDe: "Konditorschachteln mit Schnur und eine Glocke am Empfang." },
+    { id: "checkpoint", name: "Border stamp", price: 1600, about: "Stamped papers, a booth window and a queue in the snow.", aboutDe: "Gestempelte Papiere, ein Schalterfenster und eine Schlange im Schnee." }
+];
+for (const t of shaped)
+    list.push(Object.assign({ icons: null, motion: "", idle: "", renown: 0 }, t, grey));
 // ---- worlds: what a theme changes beyond colour. A key a world leaves out keeps the house look. ----
 // round: corners, times the house radius (0 = square). border: panel edge in px; bevel: a lit top-left and a
 // shaded bottom-right edge instead of the brass hairline. solid: panels are opaque, not glass.
@@ -163,10 +182,17 @@ for (const [id, name, price, about, aboutDe, h, c, ph, x] of brewed)
 // "hull" the four corners chamfered, "crt" the sides bowed out like an old screen, "taped" tape across two corners,
 // "notched" the four corners cut round into the panel).
 // button: the control tiles' ("pill", "square", "bevel", or one of the outlines above). slider: "bamboo", "straw" (CremaFill).
+// The shaped looks (structures) add outlines "stepped" (the top climbing in steps to a flat middle), "waterline" (a hull
+// band along the foot under a wavy line), "suitcase" (a handle on top, two straps down), "box" (a lid band overhanging
+// the top, a string crossing both ways) and "dossier" (a sheet with its top right corner folded down and a staple);
+// sliders "bridge" (planks between two ropes), "barrel" (a line with a barrel float), "strap" (punched holes, a buckle),
+// "funicular" (a slanted rail and a cable car), "shutter" (slats and a pull) (CremaFill); switch: a toggle's state as a
+// shape beside its words, readable without colour (SwitchMark.qml: "plate", "float", "lid", "bell", "stamps");
+// pip "route", "fin", "label", "keys", "window" (ShapePip.qml: drawn, not props).
 const house = { round: 1, border: 1, bevel: false, solid: false, display: "Besley", ui: "Literata", caps: false, track: 0,
     sizes: null, texture: "", glyphs: "", tint: "", cursor: "", steps: 0, signature: "", pieces: [],
     edge: "zig", shadow: "soft", press: "dip", enter: "", frame: "", trim: "", slant: false, weight: 0, text: 1, pip: "", props: null, words: null,
-    outline: "", button: "", slider: "" };
+    outline: "", button: "", slider: "", switch: "" };
 // ---- the café looks: not worlds (no props, words or sounds: the bar keeps its coffee), the house's glass in their own
 // colours, each with its own outline, a faint surface and a display face; worldOf lays them over the house as a world ----
 const cafeLooks = {
@@ -189,6 +215,25 @@ const cafeLooks = {
     // a medal plate: panels cut like a shield (the bar's ends pointed, a popup's foot), heavy bevelled buttons, a thick
     // bevelled edge, brushed metal, a high-contrast Didone
     renowned: { round: 0.3, border: 2, bevel: true, outline: "shield", button: "bevel", display: "Bodoni Moda", weight: 700, texture: "brushed-cafe", frame: "shield", glyphs: "stud" }
+};
+// ---- the shaped looks: structure first, judged in greyscale before colour (themes-next10.md); like the café looks
+// they keep the house's props, words and sounds until their own are drawn ----
+const structures = {
+    // a temple front: panels step up to a flat middle, a rope-bridge slider, a pressure plate that sinks, a route on a map
+    templecrumb: { round: 0, border: 2, solid: true, display: "Oswald", ui: "Courier Prime", caps: true, track: 1, weight: 600,
+        outline: "stepped", button: "stepped", slider: "bridge", switch: "plate", pip: "route" },
+    // a boat: a hull band along every panel's foot, a fishing line with a barrel float, a float that bobs up, a fin in the waves
+    biggerboat: { round: 0.3, border: 2, solid: true, display: "Antonio", ui: "B612", caps: true, track: 1, weight: 700,
+        outline: "waterline", button: "waterline", slider: "barrel", switch: "float", pip: "fin" },
+    // a suitcase: a handle and two straps, a leather strap with a buckle, a jar lid that turns, luggage labels
+    marmalade: { round: 1, border: 2, solid: true, display: "Fraunces 144pt", ui: "Goudy Bookletter 1911", weight: 700,
+        outline: "suitcase", button: "suitcase", slider: "strap", switch: "lid", pip: "label" },
+    // a pastry box: a lid band and a string, a funicular up a slant, a desk bell, room keys on a board
+    pastrybox: { round: 0, border: 1, solid: true, display: "Jost*", ui: "EB Garamond", caps: true, track: 3, weight: 500,
+        sizes: { small: 13, body: 14, label: 15 }, outline: "box", button: "box", slider: "funicular", switch: "bell", pip: "keys" },
+    // a document: a dog-ear and a staple, a booth shutter, two rubber stamps, a queue of booth windows
+    checkpoint: { round: 0, border: 1, solid: true, display: "League Gothic", ui: "Courier Prime", caps: true, track: 1,
+        outline: "dossier", button: "dossier", slider: "shutter", switch: "stamps", pip: "window" }
 };
 const worlds = {
     // the well: square blocks with a lit edge, a playfield grid, motion that drops a row at a time
@@ -696,7 +741,7 @@ function wordsOf(id) {
     return words[id] ? Object.assign({}, worldPlain, away[id] ? { away: away[id] } : {}, words[id]) : null;
 }
 function worldOf(id) {
-    return Object.assign({}, house, cafeLooks[id] ?? worlds[id] ?? {}, props[id] ? { props: props[id] } : {}, { words: wordsOf(id), sound: soundOf(id) });
+    return Object.assign({}, house, cafeLooks[id] ?? worlds[id] ?? structures[id] ?? {}, props[id] ? { props: props[id] } : {}, { words: wordsOf(id), sound: soundOf(id) });
 }
 // A staircase easing for BezierSpline: n flat steps, each rising almost at once.
 function steps(n) {
@@ -1089,6 +1134,6 @@ const own = {
                  brass: "#5a6878", cherry: "#ff7a8a", sage: "#8ac0a0" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
-list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));
+list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, (worlds[t.id] ?? structures[t.id])?.solid), espresso: glassOf(t.espresso, true, (worlds[t.id] ?? structures[t.id])?.solid) }));
 const byId = {};
 list.forEach(t => byId[t.id] = t);

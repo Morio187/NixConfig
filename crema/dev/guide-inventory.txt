@@ -66,6 +66,7 @@ modules/bar/Visitor.qml: Visitors
 modules/bar/WeatherGlass.qml: Weather on the glass
 modules/bar/WindowWalk.qml: Window walk
 modules/bar/PropPip.qml: Bean workspaces
+modules/bar/ShapePip.qml: Bean workspaces
 modules/bar/Workspaces.qml: Bean workspaces
 modules/barista/AskPanel.qml: Ask the barista
 modules/barista/HousePanel.qml: The house blend

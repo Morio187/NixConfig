@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -8,7 +9,8 @@ import qs.services as Svc // bare State would be QtQuick's State type
 
 // Workspaces as coffee beans on a roast scale: empty outline, occupied medium roast, focused dark roast.
 // A world with a pip shows its own marker instead: "piece" a four-cell falling piece (empty ones as ghosts),
-// anything else PropPip.qml (the world's own prop).
+// anything else PropPip.qml (the world's own prop); a shaped look's drawn kind ShapePip.qml, its fin gliding to the
+// focused one (only on a change, at once with Less motion).
 // Sugar cubes: the apps on a table sit beside its bean as small icons. Hover a bean to peek at that table live.
 // Each screen's bar shows the ten its monitor is on (1–10 on the laptop, 11–20 on the second; hyprland.lua).
 Row {
@@ -22,6 +24,8 @@ Row {
     readonly property var spaces: Hyprland.workspaces.values.filter(w => w.id > base && w.id <= base + 10)
     readonly property int count: Math.max(5, ...spaces.map(w => w.id - base))
     property Item peeking: null // the bean the pointer rests on
+    readonly property bool shaped: ["route", "fin", "label", "keys", "window"].includes(Theme.world.pip)
+    property real finX: 0 // where the fin last swam: the newly focused workspace's fin glides in from there
     onPeekingChanged: Svc.State.peeking = peeking !== null
 
     function iconOf(t: var): string {
@@ -108,6 +112,11 @@ Row {
             width: 26 + cubes.length * 14
             height: Theme.barHeight - 8
             onClicked: root.go(wsId)
+            onFocusedChanged: if (focused && Theme.world.pip === "fin") {
+                glide.from = root.finX - tap.x;
+                glide.restart();
+                root.finX = tap.x;
+            }
             onContainsMouseChanged: {
                 if (containsMouse && occupied && !focused) {
                     leave.stop();
@@ -185,8 +194,34 @@ Row {
                 index: tap.index
             }
 
+            ShapePip {
+                visible: root.shaped
+                x: 3
+                anchors.verticalCenter: parent.verticalCenter
+                focused: tap.focused
+                occupied: tap.occupied
+                span: tap.width
+            }
+
+            // the fin over the focused one's wave, gliding in from the last one (Less motion: at once)
+            Shape {
+                visible: tap.focused && Theme.world.pip === "fin"
+                x: 3
+                anchors.verticalCenter: parent.verticalCenter
+                width: 20
+                height: 20
+                preferredRendererType: Shape.CurveRenderer
+                transform: Translate { id: swim }
+                Anim { id: glide; target: swim; property: "x"; to: 0; duration: Theme.anim.normal }
+                ShapePath {
+                    fillColor: Theme.dark ? Theme.c.accent : Theme.c.ink
+                    strokeColor: "transparent"
+                    PathSvg { path: "M4 14Q9 10 11 2Q14 9 17 14Z" }
+                }
+            }
+
             CoffeeIcon {
-                visible: !Theme.world.props // the house's beans; every world draws its own prop
+                visible: !Theme.world.props && !root.shaped // the house's beans; every world draws its own prop
                 x: 4
                 anchors.verticalCenter: parent.verticalCenter
                 name: "bean"

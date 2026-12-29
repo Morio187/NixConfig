@@ -136,6 +136,14 @@ Tap {
             color: root.fg
             font.pixelSize: Theme.size.small
         }
+        // a shaped look's switch: the state as a shape too, not only the tile's fill (SwitchMark.qml)
+        SwitchMark {
+            Layout.preferredWidth: 22
+            Layout.preferredHeight: 22
+            on: root.on
+            color: root.fg
+            ground: root.on ? Theme.c.accent : Theme.c.raised
+        }
         MIcon {
             visible: root.more
             Layout.rightMargin: -4

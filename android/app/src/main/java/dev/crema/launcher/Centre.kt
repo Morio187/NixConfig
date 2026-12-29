@@ -423,9 +423,14 @@ private fun Volume(look: Look, p: Palette) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(Words.of(name), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.width(label).padding(end = 8.dp))
             val colors = SliderDefaults.colors(thumbColor = p.accent, activeTrackColor = p.accent, inactiveTrackColor = p.sunken)
+            // a shaped look draws its slider's thumb on the track itself (Surface.kt lookTrack), so the Slider's own keeps only its place
+            val shaped = look.world.slider in shapedSliders
+            val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
             Slider(v.toFloat(), { n -> runCatching { audio.setStreamVolume(stream, Math.round(n), 0) }; turn++ }, valueRange = 0f..max.toFloat(), steps = (max - 1).coerceAtLeast(0),
-                modifier = Modifier.weight(1f).testTag("volume-${name.lowercase()}"), colors = colors,
-                track = { SliderDefaults.Track(sliderState = it, modifier = Modifier.lookTrack(look, p), colors = colors) }) // the look's own stalk (Surface.kt)
+                modifier = Modifier.weight(1f).testTag("volume-${name.lowercase()}"), colors = colors, interactionSource = source,
+                thumb = { if (shaped) Spacer(Modifier.size(4.dp, 20.dp)) else SliderDefaults.Thumb(interactionSource = source, colors = colors) },
+                track = { st -> SliderDefaults.Track(sliderState = st, colors = colors, modifier = if (!shaped) Modifier.lookTrack(look, p) // the look's own stalk (Surface.kt)
+                    else Modifier.lookTrack(look, p) { (st.value - st.valueRange.start) / (st.valueRange.endInclusive - st.valueRange.start).coerceAtLeast(1f) }) })
         }
     }
 }
@@ -470,7 +475,8 @@ private fun Toggles(look: Look, p: Palette, open: (Intent) -> Unit) {
     BoxWithConstraints { val half = (maxWidth - 8.dp) / 2; Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // two a row while the longest name fits half the width beside its mark; else one a row, no word broken
         val longest = with(LocalDensity.current) { items.maxOf { (n, on) -> measure.measure(Words.of(n) + if (on == null) "  ›" else "", style).size.width }.toDp() }
-        val perRow = if (longest + 14.dp * 2 + 30.dp <= half) 2 else 1
+        val mark = if (look.world.switch.isNotEmpty()) 32.dp else 0.dp // a shaped look's switch beside the words (Shaped.kt)
+        val perRow = if (longest + 14.dp * 2 + 30.dp + mark <= half) 2 else 1
         for (row in items.chunked(perRow)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((name, on, act) in row) Row(Modifier.weight(1f).testTag("toggle-${name.lowercase().replace(' ', '-')}").heightIn(min = 48.dp).lookButton(look, p, if (on == true) p.accent else p.raised, (12 * look.world.round).dp)
                     // a pricked button's text clear of its needle line (inside the edge by the border and 3 dp) at any font size
@@ -482,7 +488,8 @@ private fun Toggles(look: Look, p: Palette, open: (Intent) -> Unit) {
                 // the look's own pen draws the toggle's mark (Pens.kt), as the laptop's control centre; a look whose pen has
                 // none for it keeps the place, so the words line up
                 if (!PenIcon(look, toggleIcon.getValue(name), ink, 20.dp, dark = ground.luminance() < 0.4f) && penned) Spacer(Modifier.size(20.dp))
-                Text(Words.of(name) + if (on == null) "  ›" else "", color = ink, fontFamily = look.world.ui, fontSize = 14.sp)
+                Text(Words.of(name) + if (on == null) "  ›" else "", color = ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = if (look.world.switch.isNotEmpty()) Modifier.weight(1f, fill = false) else Modifier)
+                if (on != null && look.world.switch.isNotEmpty()) SwitchMark(look.world.switch, on, ink, ground, Modifier.testTag("switch-mark"))
             }
             if (row.size < perRow) Spacer(Modifier.weight(1f))
         }

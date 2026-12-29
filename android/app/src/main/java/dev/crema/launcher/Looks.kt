@@ -40,7 +40,7 @@ class World(
     val words: Map<String, Any>?,
     val sound: String,
     val props: Boolean, // a theme world (its own things, icons and words), not the house or a café palette
-    val pip: String, // the page markers, as the bar's workspaces: "bean", "piece" or "prop" (Pages.kt)
+    val pip: String, // the page markers, as the bar's workspaces: "bean", "piece", "prop" or a shaped look's drawn kind (Pages.kt, Shaped.kt)
     val pieces: List<androidx.compose.ui.graphics.Color>,
     val pips: List<List<Layer>>,
     val counter: List<Layer>, // page 1's marker: the world's counter prop
@@ -55,7 +55,8 @@ class World(
     val tileEspresso: Tile? = null,
     val outline: String = "", // a look's panel outline: "arch", "tag", "shield", "bamboo", "inked", "pricked", "gable", "skew", "hull", "crt", "taped" or "notched" (Surface.kt lookShape, lookSurface)
     val button: String = "", // its buttons: "pill", "square", "bevel", "inked", "pricked", "gable", "skew", "hull", "crt", "taped" or "notched" (Surface.kt lookButton)
-    val slider: String = "", // its sliders: "bamboo" or "straw" (Surface.kt lookTrack)
+    val slider: String = "", // its sliders: "bamboo", "straw", or a shaped look's "bridge", "barrel", "strap", "funicular", "shutter" (Surface.kt lookTrack)
+    val switch: String = "", // a shaped look's toggle state as a shape: "plate", "float", "lid", "bell", "stamps" (Shaped.kt SwitchMark)
     val text: Float = 1f, // its body face's size factor, where that face's x-height is small (Themes.js text; LookText)
     figuresOf: () -> FontFamily = displayOf, // the flap clock's figures (FlapDigit.qml: Cinzel's looks keep the house's Besley)
 ) {
@@ -183,6 +184,7 @@ object Looks {
                     outline = w.optString("outline"),
                     button = w.optString("button"),
                     slider = w.optString("slider"),
+                    switch = w.optString("switch"),
                     text = w.optDouble("text", 1.0).toFloat(),
                     figuresOf = w.getString("display").let { n -> { family(if (n == "Cinzel") "Besley" else n) } },
                 ),

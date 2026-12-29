@@ -1,6 +1,7 @@
 package dev.crema.launcher
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.PathParser
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -76,10 +77,35 @@ class SurfaceTilesTest {
             "refill" to listOf("gable", "gable", ""), "phantom" to listOf("skew", "skew", ""),
             // the last four (themes-test.js the same): a hull plate, a screen, taped, notched
             "shipscat" to listOf("hull", "hull", ""), "macrodata" to listOf("crt", "crt", ""),
-            "twentytwo" to listOf("taped", "taped", ""), "hollowroast" to listOf("notched", "notched", ""))
+            "twentytwo" to listOf("taped", "taped", ""), "hollowroast" to listOf("notched", "notched", ""),
+            // the shaped looks (themes-test.js the same): outline, button and slider of their own
+            "templecrumb" to listOf("stepped", "stepped", "bridge"), "biggerboat" to listOf("waterline", "waterline", "barrel"),
+            "marmalade" to listOf("suitcase", "suitcase", "strap"), "pastrybox" to listOf("box", "box", "funicular"),
+            "checkpoint" to listOf("dossier", "dossier", "shutter"))
         for (l in looks) {
             val id = l.getString("id"); val w = l.getJSONObject("world")
             assertEquals(id, want[id] ?: listOf("", "", ""), listOf(w.optString("outline"), w.optString("button"), w.optString("slider")))
+        }
+    }
+
+    // the shaped looks' switch and page mark (Shaped.kt, as SwitchMark.qml and ShapePip.qml): exported, and every state
+    // of each draws something and parses, the two states of a switch and the three of a mark each a different shape
+    @Test fun theShapedLooksSwitchesAndPips() {
+        val want = mapOf("templecrumb" to ("plate" to "route"), "biggerboat" to ("float" to "fin"), "marmalade" to ("lid" to "label"),
+            "pastrybox" to ("bell" to "keys"), "checkpoint" to ("stamps" to "window"))
+        for (l in looks) {
+            val id = l.getString("id"); val w = l.getJSONObject("world")
+            assertEquals(id, want[id]?.first ?: "", w.optString("switch"))
+            if (id in want) assertEquals(id, want.getValue(id).second, w.optString("pip"))
+        }
+        for ((sw, pip) in want.values) {
+            val states = listOf(false, true).map { switchPaths(sw, it) }
+            for ((a, b) in states) for (d in listOf(a, b).filter { it.isNotEmpty() }) assertTrue("$sw: $d", PathParser().parsePathString(d).toNodes().isNotEmpty())
+            assertTrue("$sw draws its solid part", states.all { it.first.isNotEmpty() })
+            assertTrue("$sw: on and off differ", states[0] != states[1] || sw == "lid") // the lid turns instead
+            val marks = listOf(false to false, false to true, true to false).map { (f, o) -> pipPaths(pip, f, o) }
+            for (m in marks) for (d in m.toList().filter { it.isNotEmpty() }) assertTrue("$pip: $d", PathParser().parsePathString(d).toNodes().isNotEmpty())
+            assertTrue("$pip: empty, windows and here differ", marks.toSet().size == 3 || pip == "fin") // the fin marks here over the wave
         }
     }
 }

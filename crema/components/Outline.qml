@@ -11,7 +11,11 @@ import qs.theme
 // card thrown at a slant); "hull" (Ship's cat: a bulkhead plate, its four corners chamfered, a rivet in each of a tall
 // one's), "crt" (Macrodata refill: an old monitor's screen, its sides bowed out and its corners round), "taped" (Twenty-two
 // minutes: the rounded box with a strip of tape across its top-right and bottom-left corners) and "notched" (Hollow
-// roast: a carved frame, its four corners cut round into it). "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
+// roast: a carved frame, its four corners cut round into it). The shaped looks (Themes.js structures): "stepped" (the top
+// climbing in three steps to a flat middle, a temple front), "waterline" (square top, the foot rounded like a hull, a band
+// under a wavy line along it), "suitcase" (the rounded box, a handle standing up from the top's middle, two straps down a
+// tall one), "box" (a lid band overhanging the body, a tall one's string crossing both ways and tied at the lid) and
+// "dossier" (a sheet, its top right corner folded down, a staple at the top left). "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
 // outline runs again 3 px inside, in a thinner line (trim "double"). A button's face draws its own kind (QuickToggle).
 Shape {
     id: root
@@ -23,7 +27,8 @@ Shape {
     property real radius: Theme.radius // "inked"'s and "taped"'s corners
     property bool double: false
     property bool eyelet: true
-    readonly property bool drawn: ["tag", "shield", "inked", "pricked", "gable", "skew", "hull", "crt", "taped", "notched"].includes(kind)
+    readonly property bool drawn: ["tag", "shield", "inked", "pricked", "gable", "skew", "hull", "crt", "taped", "notched",
+        "stepped", "waterline", "suitcase", "box", "dossier"].includes(kind)
     property real tallFrom: 60
     readonly property bool tall: height >= tallFrom
     // how far in from the left and right a short panel's cut reaches (a skewed one's at any height), so a texture can stay inside it
@@ -42,6 +47,16 @@ Shape {
     readonly property real inset: kind === "hull" ? Math.ceil(chamfer / 2) + 1 : kind === "crt" ? Math.ceil(corner * 0.3) + bow
         : kind === "notched" ? Math.ceil(notch * 0.75) : 0
     readonly property color ink: kind === "inked" ? Theme.c.ink : line
+    // the shaped looks' measures: a step's rise and run, the hull band, the lid band and its overhang, the dog-ear
+    readonly property real step: tall ? 6 : 3
+    readonly property real run: tall ? 14 : 8
+    readonly property real band: tall ? 14 : 6
+    readonly property real lid: tall ? Math.min(30, Math.round(height * 0.2)) : Math.round(height * 0.22)
+    readonly property real overhang: tall ? 3 : 2
+    readonly property real ear: tall ? 16 : 8
+    readonly property color faint: Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.16)
+    readonly property color strap: Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.1) // straps and string, faint behind the content
+    readonly property color mid: Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.5)
 
     visible: drawn
     preferredRendererType: Shape.CurveRenderer
@@ -72,6 +87,25 @@ Shape {
                 + `C${R} ${h - i - q} ${i + q} ${h - R} ${i} ${h - R}L${i} ${R}C${i + q} ${R} ${R} ${i + q} ${R} ${i}Z`;
         }
         if (kind === "inked" || kind === "pricked" || kind === "taped") {
+            const q = Math.max(0, Math.min(radius, h / 2, w / 2) - i);
+            return `M${i + q} ${i}H${w - i - q}A${q} ${q} 0 0 1 ${w - i} ${i + q}V${h - i - q}A${q} ${q} 0 0 1 ${w - i - q} ${h - i}`
+                + `H${i + q}A${q} ${q} 0 0 1 ${i} ${h - i - q}V${i + q}A${q} ${q} 0 0 1 ${i + q} ${i}Z`;
+        }
+        if (kind === "stepped") {
+            const s = step, r = run;
+            return `M${i} ${3 * s + i}H${r}V${2 * s + i}H${2 * r}V${s + i}H${3 * r}V${i}H${w - 3 * r}V${s + i}H${w - 2 * r}V${2 * s + i}H${w - r}V${3 * s + i}H${w - i}V${h - i}H${i}Z`;
+        }
+        if (kind === "waterline") {
+            const k = Math.max(0, Math.min(band, h / 2) - i);
+            return `M${i} ${i}H${w - i}V${h - i - k}Q${w - i} ${h - i} ${w - i - k} ${h - i}H${i + k}Q${i} ${h - i} ${i} ${h - i - k}Z`;
+        }
+        if (kind === "box") {
+            const L = lid, o = overhang;
+            return `M${i} ${i}H${w - i}V${L}H${w - o - i}V${h - i}H${o + i}V${L}H${i}Z`;
+        }
+        if (kind === "dossier")
+            return `M${i} ${i}H${w - ear}L${w - i} ${ear}V${h - i}H${i}Z`;
+        if (kind === "suitcase") {
             const q = Math.max(0, Math.min(radius, h / 2, w / 2) - i);
             return `M${i + q} ${i}H${w - i - q}A${q} ${q} 0 0 1 ${w - i} ${i + q}V${h - i - q}A${q} ${q} 0 0 1 ${w - i - q} ${h - i}`
                 + `H${i + q}A${q} ${q} 0 0 1 ${i} ${h - i - q}V${i + q}A${q} ${q} 0 0 1 ${i + q} ${i}Z`;
@@ -152,6 +186,70 @@ Shape {
         PathSvg {
             path: !rivets.on ? "" : rivets.dot(rivets.o, rivets.o) + rivets.dot(root.width - rivets.o, rivets.o)
                 + rivets.dot(rivets.o, root.height - rivets.o) + rivets.dot(root.width - rivets.o, root.height - rivets.o)
+        }
+    }
+    // the shaped looks' marks inside the outline, under the content: the hull band (faint) under its wavy line, the
+    // suitcase's straps, the box's string, the dossier's folded corner
+    ShapePath {
+        id: marks
+        readonly property string k: root.drawn && root.width > 0 ? root.kind : ""
+        fillColor: k === "dossier" ? Theme.c.sunken : k === "waterline" ? root.faint : k === "suitcase" ? root.strap : "transparent"
+        strokeColor: k === "box" ? root.strap : k === "dossier" || k === "waterline" ? root.mid : "transparent"
+        strokeWidth: k === "box" ? 1.5 : k === "waterline" ? 1.5 : root.edge
+        joinStyle: ShapePath.MiterJoin
+        PathSvg {
+            path: {
+                const k = marks.k, w = root.width, h = root.height, e = root.edge;
+                if (k === "waterline") { // the band, its top a wave
+                    const top = h - root.band, b = Math.max(0, Math.min(root.band, h / 2) - e);
+                    let d = `M${e} ${top}`;
+                    for (let x = e; x < w - e; x += 16)
+                        d += `Q${Math.min(x + 4, w - e)} ${top - 2} ${Math.min(x + 8, w - e)} ${top}Q${Math.min(x + 12, w - e)} ${top + 2} ${Math.min(x + 16, w - e)} ${top}`;
+                    return d + `V${h - e - b}Q${w - e} ${h - e} ${w - e - b} ${h - e}H${e + b}Q${e} ${h - e} ${e} ${h - e - b}Z`;
+                }
+                if (k === "suitcase" && root.tall) { // two straps a quarter in from each side, top to foot, a buckle near the top of each
+                    let d = "";
+                    for (const c of [w / 4, w * 3 / 4])
+                        d += `M${c - 5} ${e}H${c + 5}V${h - e}H${c - 5}Z`;
+                    return d;
+                }
+                if (k === "box" && root.tall) { // the string down the middle and across the body, two loops of the bow on the lid
+                    const cx = w / 2, cy = root.lid / 2, my = (root.lid + h) / 2;
+                    return `M${cx} ${cy}V${h - e}M${root.overhang + e} ${my}H${w - root.overhang - e}`
+                        + `M${cx} ${cy}C${cx - 14} ${cy - 10} ${cx - 16} ${cy + 8} ${cx} ${cy}C${cx + 14} ${cy - 10} ${cx + 16} ${cy + 8} ${cx} ${cy}`;
+                }
+                if (k === "dossier") // the folded corner, its tip down and left
+                    return `M${w - root.ear} ${e / 2}V${root.ear}H${w - e / 2}Z`;
+                return "";
+            }
+        }
+    }
+    // the straps' edges and buckles, the dossier's staple, the suitcase's handle (standing up above the top)
+    ShapePath {
+        id: fittings
+        readonly property string k: root.drawn && root.width > 0 ? root.kind : ""
+        fillColor: "transparent"
+        strokeColor: k === "suitcase" ? root.ink : k === "dossier" ? Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.75) : "transparent"
+        strokeWidth: k === "dossier" ? (root.tall ? 2.5 : 2) : root.edge + 1
+        capStyle: ShapePath.RoundCap
+        joinStyle: ShapePath.RoundJoin
+        PathSvg {
+            path: {
+                const k = fittings.k, w = root.width, h = root.height, t = root.tall;
+                if (k === "suitcase") {
+                    const cx = w / 2, hw = t ? 20 : 9, up = t ? 9 : 4;
+                    let d = `M${cx - hw} 0V${-up + 3}Q${cx - hw} ${-up} ${cx - hw + 3} ${-up}H${cx + hw - 3}Q${cx + hw} ${-up} ${cx + hw} ${-up + 3}V0`;
+                    if (t)
+                        for (const c of [w / 4, w * 3 / 4])
+                            d += `M${c - 6} 14H${c + 6}V24H${c - 6}Z`;
+                    return d;
+                }
+                if (k === "dossier") { // a staple slanting across the top left corner, its legs folded under
+                    const a = t ? 10 : 5, b = t ? 24 : 13, y0 = t ? 16 : 9, y1 = t ? 9 : 5;
+                    return `M${a} ${y0}L${b} ${y1}`;
+                }
+                return "";
+            }
         }
     }
     // the tag's eyelet: a brass ring on its end, the hole through it

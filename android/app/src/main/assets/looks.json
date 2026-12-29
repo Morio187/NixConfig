@@ -254,6 +254,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": null,
     "pip": "bean",
@@ -329,6 +330,7 @@
     "outline": "bamboo",
     "button": "square",
     "slider": "bamboo",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -429,6 +431,7 @@
     "outline": "tag",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -541,6 +544,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -653,6 +657,7 @@
     "outline": "arch",
     "button": "pill",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -765,6 +770,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -865,6 +871,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -1001,6 +1008,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -1147,6 +1155,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -1356,6 +1365,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -1566,6 +1576,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -1725,6 +1736,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -1875,6 +1887,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -2070,6 +2083,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -2270,6 +2284,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -2422,6 +2437,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -2637,6 +2653,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -2834,6 +2851,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -3030,6 +3048,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -3243,6 +3262,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -3396,6 +3416,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -3615,6 +3636,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -3769,6 +3791,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -3972,6 +3995,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -4129,6 +4153,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -4332,6 +4357,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -4535,6 +4561,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -4743,6 +4770,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -4938,6 +4966,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -5139,6 +5168,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -5334,6 +5364,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -5547,6 +5578,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": null,
     "pip": "prop",
@@ -5675,6 +5707,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -5908,6 +5941,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -6093,6 +6127,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -6238,6 +6273,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -6383,6 +6419,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -6540,6 +6577,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -6697,6 +6735,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -6898,6 +6937,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -7113,6 +7153,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -7297,6 +7338,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -7447,6 +7489,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -7662,6 +7705,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -7858,6 +7902,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -8073,6 +8118,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -8220,6 +8266,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -8402,6 +8449,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -8573,6 +8621,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -8770,6 +8819,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -8984,6 +9034,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -9158,6 +9209,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -9315,6 +9367,7 @@
     "outline": "",
     "button": "",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": null,
     "pip": "prop",
@@ -9439,6 +9492,7 @@
     "outline": "inked",
     "button": "inked",
     "slider": "straw",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -9602,6 +9656,7 @@
     "outline": "pricked",
     "button": "pricked",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -9837,6 +9892,7 @@
     "outline": "gable",
     "button": "gable",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -9998,6 +10054,7 @@
     "outline": "skew",
     "button": "skew",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -10159,6 +10216,7 @@
     "outline": "hull",
     "button": "hull",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -10344,6 +10402,7 @@
     "outline": "crt",
     "button": "crt",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -10493,6 +10552,7 @@
     "outline": "taped",
     "button": "taped",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -10642,6 +10702,7 @@
     "outline": "notched",
     "button": "notched",
     "slider": "",
+    "switch": "",
     "text": 1.31,
     "texture": {
      "latte": {
@@ -10751,6 +10812,7 @@
     "outline": "shield",
     "button": "bevel",
     "slider": "",
+    "switch": "",
     "text": 1,
     "texture": {
      "latte": {
@@ -10801,6 +10863,386 @@
    "system": {
     "seed": "D0C2AF",
     "style": "TONAL_SPOT"
+   }
+  },
+  {
+   "id": "templecrumb",
+   "name": "Temple of crumb",
+   "about": "Stone steps, a rope bridge and a golden sugar pot.",
+   "aboutDe": "Steinstufen, eine Hängebrücke und eine goldene Zuckerdose.",
+   "price": 1900,
+   "latte": {
+    "glass": "#f4ececec",
+    "glassStrong": "#fbececec",
+    "surface": "#ececec",
+    "raised": "#dedede",
+    "sunken": "#cdcdcd",
+    "ink": "#1e1e1e",
+    "inkSoft": "#3c3c3c",
+    "inkFaint": "#555555",
+    "accentInk": "#f6f6f6",
+    "accentSoft": "#c4c4c4",
+    "liquid": "#6e6e6e",
+    "foam": "#f8f8f8",
+    "brass": "#8a8a8a",
+    "cherry": "#2a2a2a",
+    "sage": "#5a5a5a",
+    "shadow": "#38000000",
+    "accent": "#4a4a4a"
+   },
+   "espresso": {
+    "glass": "#f4161616",
+    "glassStrong": "#fb161616",
+    "surface": "#161616",
+    "raised": "#242424",
+    "sunken": "#0e0e0e",
+    "ink": "#e8e8e8",
+    "inkSoft": "#c4c4c4",
+    "inkFaint": "#8e8e8e",
+    "accentInk": "#181818",
+    "accentSoft": "#3e3e3e",
+    "liquid": "#5a5a5a",
+    "foam": "#dedede",
+    "brass": "#5e5e5e",
+    "cherry": "#f0f0f0",
+    "sage": "#a0a0a0",
+    "shadow": "#66000000",
+    "accent": "#c8c8c8"
+   },
+   "world": {
+    "round": 0,
+    "border": 2,
+    "bevel": false,
+    "display": "Oswald",
+    "ui": "Courier Prime",
+    "caps": true,
+    "track": 1,
+    "signature": "",
+    "props": null,
+    "words": null,
+    "sound": "",
+    "trim": "",
+    "outline": "stepped",
+    "button": "stepped",
+    "slider": "bridge",
+    "switch": "plate",
+    "text": 1,
+    "texture": null,
+    "pip": "route",
+    "pieces": [],
+    "pips": [],
+    "counter": [],
+    "house": true,
+    "pen": "house",
+    "icons": {}
+   },
+   "system": {
+    "seed": "5E5E5E",
+    "style": "CONTENT"
+   }
+  },
+  {
+   "id": "biggerboat",
+   "name": "Bigger boat",
+   "about": "A white hull, yellow barrels and a fin on the swell.",
+   "aboutDe": "Ein weißer Rumpf, gelbe Fässer und eine Flosse in der Dünung.",
+   "price": 2000,
+   "latte": {
+    "glass": "#f4ececec",
+    "glassStrong": "#fbececec",
+    "surface": "#ececec",
+    "raised": "#dedede",
+    "sunken": "#cdcdcd",
+    "ink": "#1e1e1e",
+    "inkSoft": "#3c3c3c",
+    "inkFaint": "#555555",
+    "accentInk": "#f6f6f6",
+    "accentSoft": "#c4c4c4",
+    "liquid": "#6e6e6e",
+    "foam": "#f8f8f8",
+    "brass": "#8a8a8a",
+    "cherry": "#2a2a2a",
+    "sage": "#5a5a5a",
+    "shadow": "#38000000",
+    "accent": "#4a4a4a"
+   },
+   "espresso": {
+    "glass": "#f4161616",
+    "glassStrong": "#fb161616",
+    "surface": "#161616",
+    "raised": "#242424",
+    "sunken": "#0e0e0e",
+    "ink": "#e8e8e8",
+    "inkSoft": "#c4c4c4",
+    "inkFaint": "#8e8e8e",
+    "accentInk": "#181818",
+    "accentSoft": "#3e3e3e",
+    "liquid": "#5a5a5a",
+    "foam": "#dedede",
+    "brass": "#5e5e5e",
+    "cherry": "#f0f0f0",
+    "sage": "#a0a0a0",
+    "shadow": "#66000000",
+    "accent": "#c8c8c8"
+   },
+   "world": {
+    "round": 0.3,
+    "border": 2,
+    "bevel": false,
+    "display": "Antonio",
+    "ui": "B612",
+    "caps": true,
+    "track": 1,
+    "signature": "",
+    "props": null,
+    "words": null,
+    "sound": "",
+    "trim": "",
+    "outline": "waterline",
+    "button": "waterline",
+    "slider": "barrel",
+    "switch": "float",
+    "text": 1,
+    "texture": null,
+    "pip": "fin",
+    "pieces": [],
+    "pips": [],
+    "counter": [],
+    "house": true,
+    "pen": "house",
+    "icons": {}
+   },
+   "system": {
+    "seed": "5E5E5E",
+    "style": "CONTENT"
+   }
+  },
+  {
+   "id": "marmalade",
+   "name": "Marmalade platform",
+   "about": "A battered suitcase, a luggage label and a jar of marmalade.",
+   "aboutDe": "Ein ramponierter Koffer, ein Gepäckanhänger und ein Glas Orangenmarmelade.",
+   "price": 1500,
+   "latte": {
+    "glass": "#f4ececec",
+    "glassStrong": "#fbececec",
+    "surface": "#ececec",
+    "raised": "#dedede",
+    "sunken": "#cdcdcd",
+    "ink": "#1e1e1e",
+    "inkSoft": "#3c3c3c",
+    "inkFaint": "#555555",
+    "accentInk": "#f6f6f6",
+    "accentSoft": "#c4c4c4",
+    "liquid": "#6e6e6e",
+    "foam": "#f8f8f8",
+    "brass": "#8a8a8a",
+    "cherry": "#2a2a2a",
+    "sage": "#5a5a5a",
+    "shadow": "#38000000",
+    "accent": "#4a4a4a"
+   },
+   "espresso": {
+    "glass": "#f4161616",
+    "glassStrong": "#fb161616",
+    "surface": "#161616",
+    "raised": "#242424",
+    "sunken": "#0e0e0e",
+    "ink": "#e8e8e8",
+    "inkSoft": "#c4c4c4",
+    "inkFaint": "#8e8e8e",
+    "accentInk": "#181818",
+    "accentSoft": "#3e3e3e",
+    "liquid": "#5a5a5a",
+    "foam": "#dedede",
+    "brass": "#5e5e5e",
+    "cherry": "#f0f0f0",
+    "sage": "#a0a0a0",
+    "shadow": "#66000000",
+    "accent": "#c8c8c8"
+   },
+   "world": {
+    "round": 1,
+    "border": 2,
+    "bevel": false,
+    "display": "Fraunces 144pt",
+    "ui": "Goudy Bookletter 1911",
+    "caps": false,
+    "track": 0,
+    "signature": "",
+    "props": null,
+    "words": null,
+    "sound": "",
+    "trim": "",
+    "outline": "suitcase",
+    "button": "suitcase",
+    "slider": "strap",
+    "switch": "lid",
+    "text": 1,
+    "texture": null,
+    "pip": "label",
+    "pieces": [],
+    "pips": [],
+    "counter": [],
+    "house": true,
+    "pen": "house",
+    "icons": {}
+   },
+   "system": {
+    "seed": "5E5E5E",
+    "style": "CONTENT"
+   }
+  },
+  {
+   "id": "pastrybox",
+   "name": "Pastry box pink",
+   "about": "Pastry boxes tied with string and a bell on the desk.",
+   "aboutDe": "Konditorschachteln mit Schnur und eine Glocke am Empfang.",
+   "price": 1700,
+   "latte": {
+    "glass": "#f4ececec",
+    "glassStrong": "#fbececec",
+    "surface": "#ececec",
+    "raised": "#dedede",
+    "sunken": "#cdcdcd",
+    "ink": "#1e1e1e",
+    "inkSoft": "#3c3c3c",
+    "inkFaint": "#555555",
+    "accentInk": "#f6f6f6",
+    "accentSoft": "#c4c4c4",
+    "liquid": "#6e6e6e",
+    "foam": "#f8f8f8",
+    "brass": "#8a8a8a",
+    "cherry": "#2a2a2a",
+    "sage": "#5a5a5a",
+    "shadow": "#38000000",
+    "accent": "#4a4a4a"
+   },
+   "espresso": {
+    "glass": "#f4161616",
+    "glassStrong": "#fb161616",
+    "surface": "#161616",
+    "raised": "#242424",
+    "sunken": "#0e0e0e",
+    "ink": "#e8e8e8",
+    "inkSoft": "#c4c4c4",
+    "inkFaint": "#8e8e8e",
+    "accentInk": "#181818",
+    "accentSoft": "#3e3e3e",
+    "liquid": "#5a5a5a",
+    "foam": "#dedede",
+    "brass": "#5e5e5e",
+    "cherry": "#f0f0f0",
+    "sage": "#a0a0a0",
+    "shadow": "#66000000",
+    "accent": "#c8c8c8"
+   },
+   "world": {
+    "round": 0,
+    "border": 1,
+    "bevel": false,
+    "display": "Jost*",
+    "ui": "EB Garamond",
+    "caps": true,
+    "track": 3,
+    "signature": "",
+    "props": null,
+    "words": null,
+    "sound": "",
+    "trim": "",
+    "outline": "box",
+    "button": "box",
+    "slider": "funicular",
+    "switch": "bell",
+    "text": 1,
+    "texture": null,
+    "pip": "keys",
+    "pieces": [],
+    "pips": [],
+    "counter": [],
+    "house": true,
+    "pen": "house",
+    "icons": {}
+   },
+   "system": {
+    "seed": "5E5E5E",
+    "style": "CONTENT"
+   }
+  },
+  {
+   "id": "checkpoint",
+   "name": "Border stamp",
+   "about": "Stamped papers, a booth window and a queue in the snow.",
+   "aboutDe": "Gestempelte Papiere, ein Schalterfenster und eine Schlange im Schnee.",
+   "price": 1600,
+   "latte": {
+    "glass": "#f4ececec",
+    "glassStrong": "#fbececec",
+    "surface": "#ececec",
+    "raised": "#dedede",
+    "sunken": "#cdcdcd",
+    "ink": "#1e1e1e",
+    "inkSoft": "#3c3c3c",
+    "inkFaint": "#555555",
+    "accentInk": "#f6f6f6",
+    "accentSoft": "#c4c4c4",
+    "liquid": "#6e6e6e",
+    "foam": "#f8f8f8",
+    "brass": "#8a8a8a",
+    "cherry": "#2a2a2a",
+    "sage": "#5a5a5a",
+    "shadow": "#38000000",
+    "accent": "#4a4a4a"
+   },
+   "espresso": {
+    "glass": "#f4161616",
+    "glassStrong": "#fb161616",
+    "surface": "#161616",
+    "raised": "#242424",
+    "sunken": "#0e0e0e",
+    "ink": "#e8e8e8",
+    "inkSoft": "#c4c4c4",
+    "inkFaint": "#8e8e8e",
+    "accentInk": "#181818",
+    "accentSoft": "#3e3e3e",
+    "liquid": "#5a5a5a",
+    "foam": "#dedede",
+    "brass": "#5e5e5e",
+    "cherry": "#f0f0f0",
+    "sage": "#a0a0a0",
+    "shadow": "#66000000",
+    "accent": "#c8c8c8"
+   },
+   "world": {
+    "round": 0,
+    "border": 1,
+    "bevel": false,
+    "display": "League Gothic",
+    "ui": "Courier Prime",
+    "caps": true,
+    "track": 1,
+    "signature": "",
+    "props": null,
+    "words": null,
+    "sound": "",
+    "trim": "",
+    "outline": "dossier",
+    "button": "dossier",
+    "slider": "shutter",
+    "switch": "stamps",
+    "text": 1,
+    "texture": null,
+    "pip": "window",
+    "pieces": [],
+    "pips": [],
+    "counter": [],
+    "house": true,
+    "pen": "house",
+    "icons": {}
+   },
+   "system": {
+    "seed": "5E5E5E",
+    "style": "CONTENT"
    }
   }
  ]

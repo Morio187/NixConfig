@@ -1,12 +1,12 @@
-// café themes: 61 (one the renown milestone gives), every palette readable (WCAG contrast) by day and by night, extras that exist
+// café themes: 66 (one the renown milestone gives), every palette readable (WCAG contrast) by day and by night, extras that exist
 const fs=require("fs"),a=require("assert");
 const T=new Function(fs.readFileSync(__dirname + "/../../theme/Themes.js","utf8").replace(".pragma library","")+";return {list,byId,cafeLooks,worldOf}")();
 const M=new Function(fs.readFileSync(__dirname + "/../../modules/bar/CatMoves.js","utf8").replace(".pragma library","")+";return {extra}")();
 const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(-6).slice(i-1,i+1),16)/255).map(c=>c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4));return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2];};
 const cr=(x,y)=>{const [p,q]=[lum(x),lum(y)].sort((m,n)=>n-m);return (p+0.05)/(q+0.05);};
-a.strictEqual(T.list.length,61);
-a.strictEqual(new Set(T.list.map(t=>t.id)).size,61);
-a.strictEqual(new Set(T.list.map(t=>t.name)).size,61);
+a.strictEqual(T.list.length,66);
+a.strictEqual(new Set(T.list.map(t=>t.id)).size,66);
+a.strictEqual(new Set(T.list.map(t=>t.name)).size,66);
 a.ok(new Set(T.list.map(t=>t.price)).size>=15);
 a.ok(T.list.filter(t=>t.icons).length>=20 && T.list.filter(t=>t.motion).length>=15 && T.list.filter(t=>t.idle).length>=30);
 for (const t of T.list) {
@@ -46,6 +46,20 @@ for (const t of T.list) {
 // the next four worlds read apart at real size by their outline, their buttons drawn the same (Outline.qml, QuickToggle,
 // CremaFill; Surface.kt lookShape, lookButton, lookTrack); every other world keeps the plain box (the fields default to "")
 const four={cupsaucer:"inked/inked/straw",dalgona:"pricked/pricked/",refill:"gable/gable/",phantom:"skew/skew/",
-    shipscat:"hull/hull/",macrodata:"crt/crt/",twentytwo:"taped/taped/",hollowroast:"notched/notched/"};
+    shipscat:"hull/hull/",macrodata:"crt/crt/",twentytwo:"taped/taped/",hollowroast:"notched/notched/",
+    // the shaped looks (structures): outline, button, slider of their own, judged in greyscale first
+    templecrumb:"stepped/stepped/bridge",biggerboat:"waterline/waterline/barrel",marmalade:"suitcase/suitcase/strap",
+    pastrybox:"box/box/funicular",checkpoint:"dossier/dossier/shutter"};
 for (const t of T.list) if (!T.cafeLooks[t.id]) a.strictEqual([T.worldOf(t.id).outline,T.worldOf(t.id).button,T.worldOf(t.id).slider].join("/"),four[t.id]??"//",t.id);
+// the shaped looks' switch and pip are theirs alone (SwitchMark.qml, ShapePip.qml; Centre.kt, Pages.kt), in greys only until
+// their colours come: every palette colour has r = g = b; no props, words or sounds of their own yet
+const shaped={templecrumb:"plate/route",biggerboat:"float/fin",marmalade:"lid/label",pastrybox:"bell/keys",checkpoint:"stamps/window"};
+for (const t of T.list) {
+    const w=T.worldOf(t.id);
+    a.strictEqual([w.switch,shaped[t.id]?w.pip:""].join("/"),shaped[t.id]??"/",t.id);
+    if (!shaped[t.id]) continue;
+    a.ok(!w.props && !w.words && !w.sound, `${t.id}: no props, words or sound yet`);
+    for (const m of ["latte","espresso"]) for (const [k,v] of Object.entries(t[m])) if (/^#[0-9a-f]{6}$/i.test(v))
+        a.ok(v.slice(1,3)===v.slice(3,5)&&v.slice(3,5)===v.slice(5,7), `${t.id} ${m}.${k} ${v} not grey`);
+}
 console.log("themes ok");

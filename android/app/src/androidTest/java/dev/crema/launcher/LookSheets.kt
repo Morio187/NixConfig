@@ -15,7 +15,8 @@ import org.junit.Rule
 import org.junit.Test
 
 // Proof, not a check: every look's seven surfaces (page 1, a folder open, an app page, the drawer, Home settings, the
-// widget picker, the looks) as small frames in files/sheets/<n>-<look>/, for tools/look-sheets.sh to lay out. Runs only
+// widget picker, the looks), and its control centre (8-centre, 9-toggles scrolled down, for the looks' greyscale
+// review), as small frames in files/sheets/<n>-<look>/, for tools/look-sheets.sh to lay out. Runs only
 // when asked (`-e sheets <from>-<to>`, indices into the looks), so the suite skips it.
 class LookSheets {
     @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
@@ -34,7 +35,8 @@ class LookSheets {
     private fun frame(dir: java.io.File, name: String) {
         rule.waitForIdle(); dev.waitForIdle(); Thread.sleep(400) // sheets fade in
         val b = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return
-        Bitmap.createScaledBitmap(b, b.width * 3 / 10, b.height * 3 / 10, true)
+        val pct = InstrumentationRegistry.getArguments().getString("scale")?.toIntOrNull() ?: 30 // `-e scale 60` for a closer look
+        Bitmap.createScaledBitmap(b, b.width * pct / 100, b.height * pct / 100, true)
             .compress(Bitmap.CompressFormat.JPEG, 88, java.io.File(dir, "$name.jpg").outputStream())
     }
     private fun back() { dev.pressBack(); rule.waitForIdle() }
@@ -78,6 +80,11 @@ class LookSheets {
                 menu("Home settings"); frame(dir, "5-settings"); back()
                 menu("Widgets"); frame(dir, "6-widgets"); back()
                 menu("Looks"); frame(dir, "7-looks"); back()
+                menu("More"); rule.waitUntil(5000) { rule.onAllNodesWithText("Control centre").fetchSemanticsNodes().isNotEmpty() }
+                rule.onNodeWithText("Control centre").performClick(); rule.waitUntil(5000) { rule.onAllNodes(hasTestTag("centre"), true).fetchSemanticsNodes().isNotEmpty() }
+                frame(dir, "8-centre")
+                rule.onNode(hasTestTag("centre"), true).performTouchInput { swipeUp(startY = bottom * 0.9f, endY = top + height * 0.1f) }
+                frame(dir, "9-toggles"); back()
             }
         } finally {
             prefs.edit().apply { keep.forEach { (k, v) -> if (v == null) remove(k) else putString(k, v) } }.commit()

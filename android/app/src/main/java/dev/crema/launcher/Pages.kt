@@ -142,6 +142,9 @@ fun PageSelector(look: Look, p: Palette, dark: Boolean, pager: PagerState, occup
                                 pen(ctx, w.pen, if (form in fam) form else n, if (focused) p.accent else if (quiet) lerp(p.ink, p.surface, 0.5f) else p.ink, solid = true)
                             }
                             i == 0 -> coffee(Markers.cup, focused, ink, p.accentInk)
+                            // a shaped look's drawn mark (Shaped.kt, ShapePip.qml): the route and the key board run through
+                            // the whole cell (40 dp, the canvas 24: 6.7 units either side)
+                            w.pip in shapedPips -> shapePip(w.pip, focused, full, ink, p.inkSoft, p.surface, 20f * 8f / 24f)
                             w.pip == "piece" -> piece(i - 1, w.pieces.getOrElse((i - 1) % 7) { p.accent }, !focused && !full, p.inkSoft)
                             w.pip == "prop" && w.pips.isNotEmpty() -> paint(w.pips[(i - 1) % w.pips.size], p.surface)
                             else -> coffee(Markers.bean, focused || full, ink, p.accentInk)
@@ -149,6 +152,14 @@ fun PageSelector(look: Look, p: Palette, dark: Boolean, pager: PagerState, occup
                     }
                 }
             }
+        }
+        // the fin over the focused page's wave, gliding with the pager as the coaster does (only as the pages move);
+        // none over page 1, the counter's cup
+        if (w.pip == "fin") Box(Modifier.size(item, 34.dp).graphicsLayer {
+            val at = pager.currentPage + pager.currentPageOffsetFraction
+            translationX = at * item.toPx(); alpha = at.coerceIn(0f, 1f)
+        }, contentAlignment = Alignment.Center) {
+            Canvas(Modifier.size(24.dp)) { scale(size.width / 20f, pivot = Offset.Zero) { drawPath(Pens.path(FIN), if (dark) p.accent else p.ink) } }
         }
     }
 }
