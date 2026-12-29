@@ -40,7 +40,7 @@ Shape {
     }
     ShapePath {
         strokeWidth: -1
-        fillColor: leg.cat.lk.sleeves && leg.i % 2 === 0 ? leg.rimC : leg.cat.shade
+        fillColor: leg.cat.lk.sleeves && leg.i % 2 === 0 ? leg.rimC : Qt.darker(leg.cat.shade, 1 + 0.3 * leg.cat.sit) // sitting, a darker line round the haunch and the shoulder keeps them apart from the body and each other
         fillRule: ShapePath.WindingFill
         PathSvg { path: leg.far || leg.lower || leg.feetOnly ? "M0 0" : leg.d.rim }
     }

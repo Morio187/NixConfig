@@ -496,12 +496,12 @@ private class CatFrame(val r: CatRig, val lk: JSONObject, val c: CatGeometry.Tru
     val shade = color(lk.optString("shade")) ?: fur
     val inner = color(lk.optString("inner")) ?: fur
     val dark = color(lk.optString("dark")) ?: Color.Black
-    val light = tint(fur, Color(0x38fff6ec)) // the lit top of its back
+    val light = tint(fur, if (lightness(fur) < 0.3f) Color(0x40a8b8d4) else Color(0x38fff6ec)) // the lit top of its back; on a dark coat a cool sheen
     // a pale creature's coat is edged a little darker round the trunk, the skull, the ears, the legs and the tail, so it reads on the
-    // light ground as on the dark (not a house cat's: a white cat edged looks traced)
+    // light ground as on the dark (a house cat's only on latte, where a white cat would sink into the ground)
     // a look's rim: a light edge round its dark parts, so a dark coat holds on a dark ground
     val rim = color(rimOf(lk, dark)) // lighter on a dark ground if it has one there
-    val edge = if (rim != null && lightness(fur) < 0.3f) rim else if (c.plan !== CatGeometry.Plan.CAT && lightness(fur) > 0.78f) darker(shade, 1.4f) else null
+    val edge = if (rim != null && lightness(fur) < 0.3f) rim else if ((c.plan !== CatGeometry.Plan.CAT || !dark) && lightness(fur) > 0.78f) darker(shade, 1.4f) else null
     val earC = color(lk.optJSONObject("ear")?.optString("c")) ?: fur
     val earEdge = if (rim != null && lightness(earC) < 0.3f) rim else edge?.takeIf { lightness(earC) > 0.78f } // a dark ear on a pale coat keeps its own edge
     val marks = lk.optJSONObject("marks") ?: JSONObject()
@@ -598,7 +598,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                     }
                     fill(CatGeometry.bandD(c, 0.1, 0.95, 0.7, 1.0), fr.shade, if (plan.shape != "") ga * 0.45f * (1 - sit).toFloat() else ga) // the belly turns under (soft on a build with its own trunk, and no fold of it sitting up)
                     if (r["side"] > 0.01f) fill(CatGeometry.bandD(c, 0.12, 0.9, 0.5, 1.0), fr.inner, ga * 0.8f * r["side"]) // flopped, the pale belly to you
-                    fill(CatGeometry.bandD(c, 0.14, 0.92, 0.0, 0.17), fr.light, if (plan.shape != "") ga * 0.45f * (1 - sit).toFloat() else ga)
+                    fill(CatGeometry.bandD(c, 0.14, 0.92, 0.0, 0.17), fr.light, (if (plan.shape != "") ga * 0.45f * (1 - sit).toFloat() else ga) * (if (lightness(fr.fur) < 0.3f) 1f else 0.5f)) // soft on a lighter coat: a hard pale strip reads as folded paper
                     if (plan.hem != 0.0) CatGeometry.hemD(c, plan.hem).let { (d, e) -> fill(d, fr.fur, ga); stroke(e, fr.edge ?: fr.shade, 0.35f, ga) } // a ghost's hem, its wavy lower line edged // and the light along the back (soft on a build with its own trunk, and not sitting up)
                     val body = fr.marks.optJSONArray("body")
                     bodyMarks(fr, body, under = true)
@@ -630,11 +630,11 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 val held = (0 until (top?.length() ?: 0)).map { top!!.getJSONObject(it) }.filter { it.optBoolean("paw") }
                 if (held.isNotEmpty()) {
                     val p = CatGeometry.mixP(legs[2].p[3], CatGeometry.raisedJ(c, r["paw"].toDouble(), r["pawX"].toDouble(), r["pawY"].toDouble(), r["reach"].toDouble(), r["pawUp"].toDouble()).p[3], r["pawO"].toDouble())
-                    // what it holds up (dress lift: its size) stands up from the paw; lying, it is laid down along the floor in front of the paws
+                    // what it holds up (dress lift: its size) stands up from the paw, sitting leant back a little, clear of the cheek; lying, it is laid down along the floor in front of the paws
                     val lift = held.lastOrNull { it.optDouble("lift", 0.0) != 0.0 }?.optDouble("lift", 0.0) ?: 0.0
                     val lie = if (lift != 0.0) (1 - max(stand, sit)).toFloat() else 0f
                     val k = (plan.headK * (if (lift != 0.0) lift else 1.0)).toFloat()
-                    translate(p[0].toFloat(), p[1].toFloat()) { scale(k, k, pivot = Offset.Zero) { translate(0f, -1.6f * lie) { rotate(90f * lie, pivot = Offset.Zero) {
+                    translate(p[0].toFloat(), p[1].toFloat()) { scale(k, k, pivot = Offset.Zero) { translate(0f, -1.6f * lie) { rotate(90f * lie + (if (lift != 0.0) 14f * sit.toFloat() else 0f), pivot = Offset.Zero) {
                         translate(-4.4f, -12.6f) { for (m in held) mark(m, m.optString("d"), ga) } } } } }
                 }
              }
@@ -739,7 +739,7 @@ private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, rais
     val a = fr.ga * o
     val farRim = far && fr.rim != null && lightness(sleeve) < 0.3f // a rimmed dark coat's far leg keeps its rim too: on espresso it would sink into the ground, its paw left floating
     if ((lower && (!far || farRim) || raised) && (!feetOnly || shins)) fill(d.edges, rimC, a)
-    if (!far && !lower && !feetOnly) fill(d.rim, if (sleeves) rimC else fr.shade, a)
+    if (!far && !lower && !feetOnly) fill(d.rim, if (sleeves) rimC else darker(fr.shade, 1f + 0.3f * c.sit.toFloat()), a) // sitting, a darker line round the haunch and the shoulder keeps them apart
     if (!lower && !feetOnly) fill(d.upper, coat, a)
     if (raised && c.plan.shape == "arch") fill(d.edges, rimC, a * 0.75f) // a sea otter's raised forearm, dark on its dark chest: its edges again over the shoulder, a soft line from elbow to paw
     if (lower || raised) {

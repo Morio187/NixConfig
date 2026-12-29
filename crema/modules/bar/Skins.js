@@ -93,6 +93,8 @@ const spine = (x0, x1, h) => { const xs = Array.from({ length: 11 }, (_, i) => r
 const bands = xs => xs.map(x => `M${x} -4.2Q${x + 0.7} 0 ${x} 4.2`).join(""); // round a leg
 // in rows along the flank, each [y, first x, how many, size]; f(x, y, r) draws one (a round one is taller in y: the flank's y is squeezed)
 const inRows = (rs, f) => rs.map(([y, x0, n, r]) => Array.from({ length: n }, (_, i) => f(r2(x0 + i * 18 / n), r2(y + (i % 3 - 1) * 0.6), r2(r * (1 - 0.18 * (i % 2))))).join("")).join("");
+// a mackerel tabby's stripe: as stripe, bowed back b at its middle as a rib runs round the flank
+const rib = (x, l, w, k, b) => `M${r2(x - w)} 0C${r2(x - w * 0.8 + b)} ${r2(l * 0.35)} ${r2(x - w * 0.3 + k + b * 0.4)} ${r2(l * 0.75)} ${r2(x + k)} ${r2(l)}C${r2(x + w * 0.3 + k + b * 0.4)} ${r2(l * 0.7)} ${r2(x + w * 0.8 + b)} ${r2(l * 0.3)} ${r2(x + w)} 0Z`;
 const STRIPES = stripe(8.6, 6.4, 0.65, 0.4) + stripe(12.2, 5.8, 0.6, 0.6); // a plain coat's two faint stripes
 const CHEST = "M0 3.4Q2.4 4 3.4 6.4Q3.9 8.8 3.2 10.5L0 10.5Z";
 const chest = f => coat({ f, d: CHEST });
@@ -175,14 +177,14 @@ for (const k in ears)
 // head: on the face, under the nose and eyes; top: over the eyes (glasses, hats)
 const pat = {
     tabby: st => ({ stripes: false, tail: { ring: st },
-        body: [coat({ f: st, d: spine(0.6, 20, 1.4) }), coat({ f: st, d: [[2.8, 6, 0.5, -0.4], [5.6, 7, 0.55, -0.2], [8.4, 7.4, 0.55, 0], [11.2, 7.2, 0.55, 0.3], [14, 6.6, 0.5, 0.5], [16.8, 5.6, 0.45, 0.7]].map(a => stripe(...a)).join("") })],
+        body: [coat({ f: st, d: spine(0.6, 20, 1.4) }), coat({ f: st, d: [[2.8, 6, 0.5, -0.6, 0.5], [5.6, 7, 0.55, -0.4, 0.7], [8.4, 7.4, 0.55, -0.1, 0.8], [11.2, 7.2, 0.55, 0.2, 0.8], [14, 6.6, 0.5, 0.5, 0.7], [16.8, 5.6, 0.45, 0.8, 0.5]].map(a => rib(...a)).join("") })],
         leg: [{ s: st, w: 0.6, up: true, hind: true, d: bands([2.6, 5.2, 7.8]) }, { s: st, w: 0.45, hind: true, d: bands([1.8, 4.4, 7]) },
             { s: st, w: 0.35, up: true, hind: false, d: bands([6]) }, { s: st, w: 0.3, hind: false, d: bands([3, 6.4]) }],
         head: [{ s: st, w: 0.6, d: "M5.2 3.4L5.7 4.8M6.5 3L6.5 4.6M7.8 3.4L7.3 4.8M1.8 7.6L3 7.8M11.2 7.6L10 7.8" }] }),
     tuxedo: () => ({ stripes: false, paw: W, sock: W, body: [coat({ f: W, d: "M0 2.6Q2.2 3.4 3.4 5.6Q4.6 7.8 8 8.4Q12 8.8 15 9.4L15.4 10.5L0 10.5Z" })],
         head: [{ f: W, d: THROAT }, { f: W, d: MUZZLE }, { f: W, d: "M5 10L5.4 5.6Q6.2 4.7 7 5.6Z" }] }),
     socks: () => ({ paw: W, sock: W, tail: { tip: W } }),
-    point: p => ({ stripes: false, earC: p, legs: [p, p], paw: p, tail: { c: p }, head: [{ f: p, o: 0.85, d: ell(5.2, 9, 3.3, 2.8) }] }),
+    point: p => ({ stripes: false, earC: p, legs: [p, p], paw: p, tail: { c: p }, head: [{ f: p, o: 0.85, d: ell(5.2, 9.7, 3, 2.1) }] }),
     calico: (a, b) => ({ stripes: false, tail: { c: a, tip: b },
         body: [coat({ f: a, d: "M4 0C6 -0.1 9.6 -0.1 11.2 0.4C11.8 2.4 11 4.6 9 5.2C7.2 5.8 5 5 4.2 3.4C3.6 2.2 3.6 1 4 0ZM0 1C1.4 0.6 2.6 1.2 2.6 2.8C2.4 4.2 1 4.6 0 4.2Z" }),
             coat({ f: b, d: "M13.6 0.2C15.6 -0.1 18.6 0 20 0.6L20 5.6C18.4 6.6 16 6.4 14.6 5C13.2 3.6 12.8 1.6 13.6 0.2Z" })],
@@ -303,7 +305,7 @@ function commonTag(n) {
 const HOUSE = { fur: "#c08550", shade: "#94603a", inner: "#e8b48c" };
 
 // common: the house cat in other coats, named for the café's drinks and bakes, and for real coats
-add("common", "House caramel", HOUSE, 10, ["coat"]);
+add("common", "House caramel", merge(HOUSE, pat.tabby(darker(HOUSE.fur, 0.35))), 10, ["coat"]); // a mackerel tabby
 [["Espresso", "#4a2e1f"], ["Ristretto", "#3b2418"], ["Americano", "#6b4429"], ["Lungo", "#7a5034"], ["Cortado", "#a57650"], ["Macchiato", "#b98a5e"],
  ["Flat white", "#d8c0a0"], ["Latte", "#cfa982"], ["Cappuccino", "#b8875a"], ["Mocha", "#6a3e28"], ["Café au lait", "#c9a27a"], ["Affogato", "#e6d3b3"],
  ["Breve", "#e0c49c"], ["Red eye", "#7b3b2a"], ["Doppio", "#52321f"], ["Galão", "#d2b48c"], ["Frappé", "#bf9b78"], ["Cold brew", "#5c4434"],
@@ -319,7 +321,7 @@ add("common", "House caramel", HOUSE, 10, ["coat"]);
  ["Sand", "#d8c09a"], ["Rust", "#b0502a"], ["Copper", "#b8693a"], ["Honey", "#d8a040"], ["Apricot", "#e8b080"], ["Peach", "#f0b890"],
  ["Champagne", "#e8d2a8"], ["Chocolate", "#5a3220"], ["Sable", "#4a3426"], ["Slate", "#5a6068"], ["Pewter", "#8a8a8e"], ["Storm", "#4a5058"],
  ["Mink", "#8a6e5a"], ["Oatmeal", "#d8c8a8"], ["Biscuit", "#c8a070"], ["Tawny", "#b88040"], ["Cardamom", "#9a8a5a"]
-].forEach(([n, f]) => add("common", n, { fur: f }, 10, [commonTag(n)]));
+].forEach(([n, f]) => add("common", n, n === "Ginger" ? merge({ fur: f }, pat.tabby(deep(f, 0.4))) : { fur: f }, 10, [commonTag(n)])); // a ginger cat is a mackerel tabby
 
 // uncommon: real coat patterns
 [["Brown", "#a07448", "#5a3a20"], ["Ginger", "#d9822b", "#9a4e14"], ["Silver", "#b8b8b8", "#5a5a5e"], ["Cream", "#e8d0a8", "#c09868"], ["Blue", "#8890a0", "#555c6a"],
@@ -538,7 +540,7 @@ const sp = {
     panda: (f, b) => ({ fur: f, shade: mix(f, b, 0.15), inner: f, ear: "round", earC: b, earIn: b, stripes: false, legs: [b, b], paw: b, eye: "#1a1414", iris: "#3a3030", tail: { k: "stub", c: f, w: 1 }, plan: "bear",
         body: [coat({ f: b, d: "M0 0Q5 -0.3 7.8 0Q8.6 5 7.6 10.5L0 10.5Z" })], sleeves: true, rim: lighter(b, 0.18),
         leg: [{ f: b, up: true, hind: true, d: "M0.6 -2.6Q-0.6 0 0.6 2.6Q5 4.6 10 5L10 -5Q5 -4.6 0.6 -2.6Z" }], // the hind leg dark from the hip, narrower than the haunch
-        head: [{ f: b, d: "M2.9 5.5Q4.5 4.8 5.6 6.3Q6 8.3 4.5 8.9Q2.7 8.9 2.6 7.2Q2.5 6.1 2.9 5.5ZM10.1 5.5Q8.5 4.8 7.4 6.3Q7 8.3 8.5 8.9Q10.3 8.9 10.4 7.2Q10.5 6.1 10.1 5.5Z" }], moves: ["munches bamboo"] }),
+        head: [{ f: b, d: "M5.5 5.3Q6.1 6.6 5.6 7.9Q4.8 9.3 3.3 9.2Q2.2 8.9 2.5 7.7Q3.1 5.9 5.5 5.3ZM7.5 5.3Q6.9 6.6 7.4 7.9Q8.2 9.3 9.7 9.2Q10.8 8.9 10.5 7.7Q9.9 5.9 7.5 5.3Z" }], moves: ["munches bamboo"] }),
     ferret: (f, m, l) => ({ fur: f, inner: l, plan: "ferret", eye: "#1e1414", iris: "#3a2a24", ear: "small", stripes: false, legs: [m, m], paw: m, rim: lum(m) < 0.3 ? lighter(m, 0.4) : "", tail: { w: 1.8, c: m },
         head: [{ f: l, d: MUZZLE }, { f: m, o: 0.8, d: "M2 7.4C2.6 5.8 5 5.8 6.5 6.8C8 5.8 10.4 5.8 11 7.4C10 8.4 8 8 6.5 7.6C5 8 3 8.4 2 7.4Z" }], moves: ["war dance"] }),
     // its eyes small and black, the gill fronds bold; the smile is the plan's
@@ -562,7 +564,7 @@ const sp = {
  ["Golden hamster", sp.hamster("#d89a50", W)], ["Dwarf hamster", merge(sp.hamster("#a09a94", W), { body: [coat({ f: "#5e5852", under: false, d: "M1 0.95L2.8 0.5L4.6 0.5L6.4 0.5L8.2 0.5L10 0.5L11.8 0.5L13.6 0.5L15.4 0.5L17.2 0.5L19 0.95L17.2 1.4L15.4 1.4L13.6 1.4L11.8 1.4L10 1.4L8.2 1.4L6.4 1.4L4.6 1.4L2.8 1.4Z" })] })], ["Cream hamster", sp.hamster("#ecd8b8", W)],
  ["River otter", sp.otter("#6a4a32", "#c8a888")], ["Sea otter", sp.seaotter("#4a3428", "#e6dac6", "#c8b498")],
  ["Brown bear cub", sp.bear("#7a5030", "#b08860")], ["Black bear cub", sp.bear("#2a2422", "#b8a088")], ["Polar bear cub", merge(sp.bear("#f4f0e4", "#e8e0d0"), { planOver: { head: { k: 0.8, muzzle: 0.8 }, body: { hump: 0.8 } } })],
- ["Giant panda", sp.panda("#f4f2ee", "#2a2828")], ["Qinling panda", sp.panda("#ece2d6", "#5e4234")],
+ ["Giant panda", sp.panda("#f2ebdf", "#2a2828")], ["Qinling panda", sp.panda("#ece2d6", "#5e4234")],
  ["Sable ferret", sp.ferret("#7a5a3a", "#3a2a1e", "#ecdcc4")], ["Albino ferret", merge(sp.ferret("#f4ecdc", "#e8dcc8", "#fbf6ee"), { eye: "#d86a7a" })],
  ["Pink axolotl", sp.axolotl("#f2a8b8", "#d8607a")], ["Golden axolotl", sp.axolotl("#f0cc70", "#e08840")], ["Wild axolotl", sp.axolotl("#5a6a4a", "#3a4a30", "#2a3420")],
  ["Capybara", sp.capybara("#9a7050")], ["Golden capybara", sp.capybara("#b8884e")]
@@ -1839,7 +1841,8 @@ function shine(c, turn) {
 function look(id, shiny) {
     const s = byId[id] ?? byId.house;
     const fur = s.fur, L = lum(fur), dk = L < 0.2;
-    const shade = s.shade ?? (dk ? lighter(fur, 0.14) : deep(fur, 0.34));
+    const white = L > 0.82 && Math.max(...rgb(fur)) - Math.min(...rgb(fur)) < 24; // a white or near-white coat: its shade a cool blue-grey, not a warm grey that reads as dirt
+    const shade = s.shade ?? (dk ? lighter(fur, 0.14) : white ? mix(fur, "#7484a4", 0.36) : deep(fur, 0.34));
     const inner = s.inner ?? (dk ? mix(fur, "#c89890", 0.5) : L > 0.82 ? "#f2c6c0" : mix(lighter(fur, 0.46), "#f0a8a0", 0.2)); // pads and inner ears a little pink, as the house cat's
     const dark = s.dark ?? "#3a271a";
     const e = ears[s.ear ?? "cat"];
@@ -1859,11 +1862,11 @@ function look(id, shiny) {
         rim: s.rim ?? "", // a light edge round the dark parts (CafeCat edge), so a dark coat, ear or leg holds on a dark ground
         sleeves: s.sleeves ?? false, // the legs' colour runs up over the shoulder and thigh (a panda's), not only below the knee
         ear: { L: e.L, Li: e.Li, R: e.R ?? mx(e.L), Ri: e.Ri ?? mx(e.Li), x: e.x ?? "M0 0", c: s.earC ?? fur, inC: s.earIn ?? inner },
-        tail: Object.assign({ k: t.k ?? "cat", w: t.w ?? 2.6, c: t.c ?? (t.n > 1 ? fur : shade), tip: t.tip ?? "", ring: t.ring ?? "", top: t.top ?? "", edge: t.edge ?? "", n: t.n ?? 1 }, t.fade ? { fade: 1 } : {}), // a fan of tails is the coat's own colour
+        tail: Object.assign({ k: t.k ?? "cat", w: t.w ?? 2.6, c: t.c ?? (t.n > 1 ? fur : white && !s.shade ? mix(fur, shade, 0.45) : shade), tip: t.tip ?? "", ring: t.ring ?? "", top: t.top ?? "", edge: t.edge ?? "", n: t.n ?? 1 }, t.fade ? { fade: 1 } : {}), // a fan of tails is the coat's own colour
         plan,
         marks: {
             back: s.back ?? [],
-            body: (s.stripes === false ? [] : [coat({ f: shade, d: STRIPES })]).concat(s.body ?? []),
+            body: (s.stripes === false || white ? [] : [coat({ f: shade, d: STRIPES })]).concat(s.body ?? []), // a plain white cat has no tabby stripes
             leg: s.leg ?? [],
             behind: plan.head && plan.head.pouch ? (s.behind ?? []).map(low) : s.behind ?? [],
             head: s.head ?? [],
@@ -1875,6 +1878,8 @@ function look(id, shiny) {
     };
     if (s.rimDark) // a lighter rim on a dark ground (CafeCat rimC), so a near-black coat holds on espresso as on latte
         lk.rimDark = s.rimDark;
+    else if (L < 0.25) // any dark coat gets one: a cool light edge that keeps its far legs, tail and head apart from espresso
+        lk.rimDark = mix(s.rim || fur, "#c4cede", s.rim ? 0.3 : 0.4);
     if (s.still) // its own pose in still pictures, over CatMoves.js rest (CafeCat restPose, the phone's CatRig.still)
         lk.still = s.still;
     if (!shiny)

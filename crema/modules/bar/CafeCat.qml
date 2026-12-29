@@ -56,13 +56,13 @@ Item {
     readonly property color shade: lk.fx.hue ? Qt.hsla((hue + 0.06) % 1, 0.5, 0.5, 1) : lk.shade
     readonly property color inner: lk.inner
     readonly property color dark: lk.dark
-    readonly property color light: silhouette ? fur : Qt.tint(fur, "#38fff6ec") // the lit top of its back
+    readonly property color light: silhouette ? fur : Qt.tint(fur, fur.hslLightness < 0.3 ? "#40a8b8d4" : "#38fff6ec") // the lit top of its back; on a dark coat a cool sheen
     // a pale creature's coat is edged a little darker round the trunk, the skull, the ears, the legs and the tail, so it reads on the
-    // light ground as on the dark (not a house cat's: a white cat edged looks traced)
+    // light ground as on the dark (a house cat's only on latte, where a white cat would sink into the ground)
     // a look's rim (Skins.js): a light edge round its dark parts, so a dark coat holds on a dark ground
     readonly property var hem: plan.body.hem ? M.hemD(trunk, plan.body.hem) : ({ d: "M0 0", edge: "M0 0" })
     readonly property var rimC: Theme.dark && lk.rimDark ? lk.rimDark : lk.rim // a look's rim, lighter on a dark ground if it has one there
-    readonly property color edge: !silhouette && rimC && fur.hslLightness < 0.3 ? rimC : !silhouette && plan !== M.CAT && fur.hslLightness > 0.78 ? Qt.darker(shade, 1.4) : "transparent"
+    readonly property color edge: !silhouette && rimC && fur.hslLightness < 0.3 ? rimC : !silhouette && (plan !== M.CAT || !Theme.dark) && fur.hslLightness > 0.78 ? Qt.darker(shade, 1.4) : "transparent"
     readonly property color earEdge: !silhouette && rimC && tint(lk.ear.c).hslLightness < 0.3 ? rimC : edge.a > 0 && tint(lk.ear.c).hslLightness > 0.78 ? edge : "transparent" // a dark ear on a pale coat keeps its own edge
     // the skin's own colours, with its fur and shade following the rainbow's
     function tint(c: string): color {
@@ -1023,9 +1023,9 @@ Item {
                         fillColor: Qt.rgba(root.inner.r, root.inner.g, root.inner.b, 0.8 * root.side)
                         PathSvg { path: root.side > 0.01 ? M.bandD(root.trunk, 0.12, 0.9, 0.5, 1) : "M0 0" }
                     }
-                    ShapePath { // and the light runs along the back (sitting up, not on a build with its own trunk: it would fold it)
+                    ShapePath { // and the light runs along the back (sitting up, not on a build with its own trunk: it would fold it); soft on a lighter coat, where a hard pale strip reads as folded paper
                         strokeWidth: -1
-                        fillColor: root.shaped ? Qt.rgba(root.light.r, root.light.g, root.light.b, root.light.a * 0.45 * (1 - root.sit)) : root.light
+                        fillColor: Qt.rgba(root.light.r, root.light.g, root.light.b, root.light.a * (root.shaped ? 0.45 * (1 - root.sit) : 1) * (root.fur.hslLightness < 0.3 ? 1 : 0.5))
                         PathSvg { path: M.bandD(root.trunk, 0.14, 0.92, 0, 0.17) }
                     }
                     ShapePath { // a ghost's hem hangs on under the belly (a plan's body.hem, M.hemD), its wavy lower line edged
@@ -1187,10 +1187,10 @@ Item {
                 readonly property var marks: root.lk.marks.top.filter(m => m.paw)
                 readonly property var at: marks.length ? M.mixP(root.legs[2][3], M.raisedJ(root.trunk, root.paw, root.pawX, root.pawY, root.reach, root.pawUp)[3], root.pawO) : [0, 0]
                 visible: marks.length > 0
-                // what it holds up (dress lift) stands up from the paw; lying, it is laid down along the floor in front of the paws
+                // what it holds up (dress lift) stands up from the paw, sitting leant back a little, clear of the cheek; lying, it is laid down along the floor in front of the paws
                 readonly property real lift: marks.reduce((a, m) => m.lift || a, 0) // its size (dress lift)
                 readonly property real lie: lift ? 1 - Math.max(root.stand, root.sit) : 0
-                transform: [Translate { x: -4.4; y: -12.6 }, Rotation { angle: 90 * held.lie }, Translate { y: -1.6 * held.lie }, Scale { xScale: root.plan.head.k * (held.lift || 1); yScale: root.plan.head.k * (held.lift || 1) }, Translate { x: held.at[0]; y: held.at[1] }]
+                transform: [Translate { x: -4.4; y: -12.6 }, Rotation { angle: 90 * held.lie + (held.lift ? 14 * root.sit : 0) }, Translate { y: -1.6 * held.lie }, Scale { xScale: root.plan.head.k * (held.lift || 1); yScale: root.plan.head.k * (held.lift || 1) }, Translate { x: held.at[0]; y: held.at[1] }]
                 Repeater {
                     model: held.marks
                     CatMark {}
