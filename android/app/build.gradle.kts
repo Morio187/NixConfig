@@ -22,7 +22,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("debug") // a local test build; the real key never enters the repo
         }
     }
@@ -32,6 +32,7 @@ android {
     }
     kotlin { jvmToolchain(17) }
     buildFeatures { compose = true }
+    packaging { jniLibs { useLegacyPackaging = true } } // the OCR's native code compressed in the APK (about half), unpacked at install
     androidResources { noCompress += "wav" } // SoundPool opens them as file descriptors
 }
 
