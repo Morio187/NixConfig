@@ -70,7 +70,7 @@ class DrawerFolderTest {
         menu(inGrid, "Put in a folder")
         rule.onNodeWithText("New folder").performClick()
         rule.waitUntil(5000) { count(hasTestTag("folder-tile")) == 1 }
-        menu(hasTestTag("folder-tile"), "Delete folder")
+        menu(hasTestTag("folder-tile"), "Remove folder, keep its apps")
         rule.waitUntil(5000) { count(inGrid) > 0 && count(hasTestTag("folder-tile")) == 0 }
         assertTrue(mine.any { key(it) == key(app) })
     }

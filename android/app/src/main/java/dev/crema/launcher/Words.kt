@@ -888,7 +888,7 @@ object Words {
         "On now · one a day while it lasts" to R.string.w_tin_n_sub_on,
         "Only comes in its holiday week" to R.string.w_tin_n_sub_week,
         "Put in a folder" to R.string.w_drawer_put_folder,
-        "Delete folder" to R.string.w_drawer_delete_folder,
+        "Remove folder, keep its apps" to R.string.w_drawer_delete_folder,
         "Bluetooth battery" to R.string.w_glance_bt,
         "Turned on, it asks for Bluetooth access, only to read your connected devices' battery here" to R.string.w_glance_bt_sub,
         "Bluetooth access was refused, so no levels show" to R.string.w_glance_bt_refused,

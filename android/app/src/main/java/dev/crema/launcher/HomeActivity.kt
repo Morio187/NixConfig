@@ -1572,7 +1572,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             if (home) {
                 val inside = dFolders.mapIndexed { i, f -> Triple(i, f, f.keys.mapNotNull { k -> all.find { dk(it) == k } }) }.filter { it.third.isNotEmpty() }
                 itemsIndexed(inside, key = { _, it -> "dfolder-${it.first}\t${it.second.entry()}" }) { _, (i, f, in_) ->
-                    FolderTile(f, in_, look, p, inert, "dfolder-$i", "drawer", target = false, onWall = false, removeLabel = "Delete folder",
+                    FolderTile(f, in_, look, p, inert, "dfolder-$i", "drawer", target = false, onWall = false, removeLabel = "Remove folder, keep its apps",
                         onRemove = { saveFolders(DrawerFolders.delete(dFolders, i)) }) { openDF = i } // the apps go back into the list
                 }
             }
