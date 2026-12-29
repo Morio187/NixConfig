@@ -889,4 +889,6 @@
     <string name="w_slot_n_neck">Hals</string>
     <string name="w_slot_n_back">Rücken</string>
     <string name="w_slot_n_paw">Pfote</string>
+    <string name="w_drawer_put_folder">In einen Ordner legen</string>
+    <string name="w_drawer_delete_folder">Ordner löschen</string>
 </resources>

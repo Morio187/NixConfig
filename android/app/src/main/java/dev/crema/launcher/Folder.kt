@@ -8,6 +8,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -86,10 +90,26 @@ data class Folder(val name: String, val keys: List<String>) {
     }
 }
 
+// The drawer's folders hold app keys only: an app in one leaves the drawer's list but stays installed, in the search and on
+// home; taking it out or deleting the folder puts it back in the list. Folders here never touch home's entries
+object DrawerFolders {
+    // into folder i, or a new unnamed one at the end (i null); out of any other first: an app sits in one folder at most
+    fun put(l: List<Folder>, k: String, i: Int?): List<Folder> {
+        val out = takeOut(l, k)
+        return if (i == null || i !in out.indices) out + Folder("", listOf(k)) else out.mapIndexed { j, f -> if (j == i) Folder(f.name, f.keys + k) else f }
+    }
+    // out of every folder; a folder left empty goes
+    fun takeOut(l: List<Folder>, k: String): List<Folder> = l.map { Folder(it.name, it.keys - k) }.filter { it.keys.isNotEmpty() }
+    fun delete(l: List<Folder>, i: Int): List<Folder> = l.filterIndexed { j, _ -> j != i }
+    fun rename(l: List<Folder>, i: Int, name: String): List<Folder> = l.mapIndexed { j, f -> if (j == i) Folder(name, f.keys) else f }
+    // the apps the drawer's list shows: all but those inside a folder
+    fun <T> loose(apps: List<T>, l: List<Folder>, key: (T) -> String): List<T> { val inside = l.flatMap { it.keys }.toSet(); return apps.filter { key(it) !in inside } }
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palette, drag: DragState, dragKey: String, source: String,
-               target: Boolean, onWall: Boolean, moves: List<Pair<String, () -> Unit>> = emptyList(), onRemove: () -> Unit, open: () -> Unit) {
+               target: Boolean, onWall: Boolean, moves: List<Pair<String, () -> Unit>> = emptyList(), removeLabel: String = "Remove from home", onRemove: () -> Unit, open: () -> Unit) {
     val tileScale = LocalTileScale.current // drawn smaller on a full page: where its plate really is
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val ip = IconPrefs.of(ctx); val side = 52.dp * ip.scale // Home settings' size and shape, as an app's tile
@@ -102,7 +122,7 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
     Box {
         androidx.compose.material3.DropdownMenu(menu, { menu = false }, containerColor = p.raised, shape = RoundedCornerShape((10 * look.world.round).dp),
             border = androidx.compose.foundation.BorderStroke(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f))) { LookText(look) {
-            for ((label, act) in listOf("Open" to open, "Remove from home" to onRemove))
+            for ((label, act) in listOf("Open" to open, removeLabel to onRemove))
                 androidx.compose.material3.DropdownMenuItem(text = { Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp) }, onClick = { menu = false; act() })
         } }
     }
@@ -146,7 +166,7 @@ fun FolderTile(f: Folder, apps: List<LauncherActivityInfo>, look: Look, p: Palet
 
 @Composable
 fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherApps, look: Look, p: Palette,
-                drag: DragState, away: Boolean, panel: Modifier, rename: (String) -> Unit, takeOut: (LauncherActivityInfo) -> Unit, remove: (LauncherActivityInfo) -> Unit, close: () -> Unit) {
+                drag: DragState, away: Boolean, panel: Modifier, pinned: (LauncherActivityInfo) -> Boolean = { true }, rename: (String) -> Unit, takeOut: (LauncherActivityInfo) -> Unit, remove: (LauncherActivityInfo) -> Unit, close: () -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var name by remember(f) { mutableStateOf(f.title(apps)) }
     val shape = lookShape(look, (18 * look.world.round).dp)
@@ -176,7 +196,7 @@ fun FolderSheet(f: Folder, apps: List<LauncherActivityInfo>, launcher: LauncherA
                     val k = a.componentName.flattenToString() + "#" + a.user.hashCode()
                     androidx.compose.runtime.DisposableEffect(k) { onDispose { drag.targets.remove("fold:$k") } }
                     Box(Modifier.onGloballyPositioned { if (!away) drag.targets["fold:$k"] = it.boundsInWindow() }) {
-                        Tile(a, launcher, look, p, label = true, pinned = true, extra = listOf("Take out of folder" to { takeOut(a) }),
+                        Tile(a, launcher, look, p, label = true, pinned = pinned(a), extra = listOf("Take out of folder" to { takeOut(a) }),
                             drag = drag, dragKey = k, source = "folder:" + f.entry()) { remove(a) }
                     }
                 }
@@ -199,4 +219,19 @@ fun Modifier.dropRing(on: Boolean, color: androidx.compose.ui.graphics.Color, co
     val out = 4.dp.toPx()
     drawRoundRect(color, androidx.compose.ui.geometry.Offset(-out, -out), androidx.compose.ui.geometry.Size(size.width + 2 * out, size.height + 2 * out),
         androidx.compose.ui.geometry.CornerRadius(corner.toPx() + out), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+}
+
+// "Put in a folder" from a drawer app's menu: its folders by name, then a new one; a tap outside leaves it where it was
+@Composable
+fun FolderPick(names: List<String>, look: Look, p: Palette, radius: androidx.compose.ui.unit.Dp, pick: (Int?) -> Unit, close: () -> Unit) {
+    val shape = lookShape(look, (18 * look.world.round).dp)
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)).combinedClickableNoRipple(close), contentAlignment = Alignment.Center) {
+        Column(Modifier.fillMaxWidth(0.86f).testTag("folder-pick").background(p.raised, shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), shape)
+            .verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(12.dp)) {
+            Text(Words.of("Put in a folder"), color = p.ink, fontFamily = look.world.display, fontSize = 20.sp, modifier = Modifier.padding(8.dp))
+            for ((i, n) in names.withIndex() + IndexedValue(-1, Words.of("New folder")))
+                Text(n, color = if (i < 0) p.accent else p.ink, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.fillMaxWidth()
+                    .heightIn(min = 48.dp).clip(RoundedCornerShape(radius)).clickable { pick(i.takeIf { it >= 0 }) }.padding(horizontal = 8.dp, vertical = 12.dp))
+        }
+    }
 }

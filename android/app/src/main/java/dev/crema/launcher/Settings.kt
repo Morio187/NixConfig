@@ -89,6 +89,10 @@ object HomePrefs {
     val blendsTurn = androidx.compose.runtime.mutableIntStateOf(0)
     fun blends(ctx: Context): List<String> = prefs(ctx).getString("blends", null)?.split("\n")?.filter { it.isNotEmpty() } ?: emptyList()
     fun setBlends(ctx: Context, keys: List<String>) { prefs(ctx).edit().putString("blends", keys.joinToString("\n")).commit(); blendsTurn.intValue++ }
+    // the drawer's own folders (DrawerFolders), one Folder.entry() a line; only on this phone, never on home or in the sync
+    val drawerFoldersTurn = androidx.compose.runtime.mutableIntStateOf(0)
+    fun drawerFolders(ctx: Context): List<Folder> = prefs(ctx).getString("drawerFolders", null)?.split("\n")?.mapNotNull { Folder.of(it) } ?: emptyList()
+    fun setDrawerFolders(ctx: Context, l: List<Folder>) { prefs(ctx).edit().putString("drawerFolders", l.joinToString("\n") { it.entry() }).commit(); drawerFoldersTurn.intValue++ }
     fun suggestAllAgain(ctx: Context) { prefs(ctx).edit().remove("unsuggested").commit(); unsuggestedTurn.intValue++ }
     // double tap on home to sleep (Sleep.kt), off by default. Snapshot state: home's tap detector is keyed on it
     private var sleepState: androidx.compose.runtime.MutableState<Boolean>? = null

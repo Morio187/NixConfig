@@ -890,4 +890,6 @@
     <string name="w_slot_n_neck">Neck</string>
     <string name="w_slot_n_back">Back</string>
     <string name="w_slot_n_paw">Paw</string>
+    <string name="w_drawer_put_folder">Put in a folder</string>
+    <string name="w_drawer_delete_folder">Delete folder</string>
 </resources>

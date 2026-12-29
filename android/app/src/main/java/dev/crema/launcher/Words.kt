@@ -887,6 +887,8 @@ object Words {
         "From days in a row at the laptop" to R.string.w_tin_n_sub_streak,
         "On now · one a day while it lasts" to R.string.w_tin_n_sub_on,
         "Only comes in its holiday week" to R.string.w_tin_n_sub_week,
+        "Put in a folder" to R.string.w_drawer_put_folder,
+        "Delete folder" to R.string.w_drawer_delete_folder,
     )
     @Composable fun of(en: String): String = ids[en]?.let { stringResource(it) } ?: en
     // the same outside composition (TalkBack's action names, built in semantics blocks and Moves); no context: the English.

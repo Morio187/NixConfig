@@ -1354,6 +1354,15 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
 fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: Palette, radius: androidx.compose.ui.unit.Dp, motion: DrawerMotion, drag: DragState,
            pinned: (LauncherActivityInfo) -> Boolean, onPin: (LauncherActivityInfo) -> Unit, club: (() -> Unit)? = null, place: (() -> Unit)? = null, wall: (() -> Unit)? = null, clean: (() -> Unit)? = null, sync: (() -> Unit)? = null, counter: (() -> Unit)? = null, close: () -> Unit) {
     var q by remember { mutableStateOf("") }
+    // the drawer's own folders (DrawerFolders, Folder.kt): an app's menu puts it in one, a tap opens one as home's folder sheet
+    val dk = { a: LauncherActivityInfo -> a.componentName.flattenToString() + "#" + a.user.hashCode() }
+    val appCtx0 = LocalContext.current
+    val dFolders = HomePrefs.drawerFoldersTurn.intValue.let { HomePrefs.drawerFolders(appCtx0) }
+    var openDF by remember { mutableStateOf<Int?>(null) }
+    var putting by remember { mutableStateOf<LauncherActivityInfo?>(null) }
+    val inert = remember { DragState() } // a drawer folder's apps are moved with their menus, never carried onto home from in there
+    fun saveFolders(l: List<Folder>) = HomePrefs.setDrawerFolders(appCtx0, l)
+    BackHandler(openDF != null || putting != null) { openDF = null; putting = null }
     // with a work profile, Personal and Work tabs as on the Pixel; a search looks through both
     val me = remember { android.os.Process.myUserHandle() }
     val appCtx = LocalContext.current
@@ -1392,7 +1401,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     var offered by remember { mutableStateOf(false) }
     // shut by any way (a swipe, back, home): its search starts empty next time, as on the Pixel; ON_STOP below covers an app opened
-    LaunchedEffect(motion.open) { if (!motion.open) { offered = false; q = ""; motion.forSearch = false } }
+    LaunchedEffect(motion.open) { if (!motion.open) { offered = false; q = ""; motion.forSearch = false; openDF = null; putting = null } }
     LaunchedEffect(motion.restedOpen) {
         if (motion.restedOpen && !offered) { offered = true; if (HomePrefs.drawerKeyboard(ctx) || motion.forSearch) { runCatching { searchFocus.requestFocus() }; keyboard?.show() } }
     }
@@ -1438,6 +1447,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     // a pull down outside the list (search field, tabs, paused panel) closes it too, as on the Pixel; the list's own
     // drags are consumed by the list and never reach here
     val pull = androidx.compose.foundation.gestures.rememberDraggableState { motion.dragBy(it) }
+    Box {
     Column(Modifier.fillMaxSize().background(Veil.of(p)).safeDrawingPadding()
         .draggable(pull, androidx.compose.foundation.gestures.Orientation.Vertical, onDragStopped = { motion.settle(it) })
         .padding(16.dp)) {
@@ -1496,7 +1506,9 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             }
         }
         // one tab's body: its own grid, scroller and tint; the work tab's paused panel or pause pill
-        @Composable fun body(list: List<LauncherActivityInfo>, t: Int, modifier: Modifier) {
+        @Composable fun body(listIn: List<LauncherActivityInfo>, t: Int, modifier: Modifier) {
+        val home = t == 0 && q.isBlank() // the drawer's folders: on Personal, not in a search, which finds every app in them
+        val list = if (home) DrawerFolders.loose(listIn, dFolders, dk) else listIn
         if (work != null && q.isBlank() && t == 1 && paused) {
             // paused: the apps rest; one button wakes them, as on the Pixel
             Column(modifier.fillMaxSize().testTag("work-paused"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -1519,6 +1531,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
         // the laptop's house blends: a shelf of up to five kept apps, put there and taken off from an app's menu
         val shelfKey = { a: LauncherActivityInfo -> a.componentName.flattenToString() + "#" + a.user.hashCode() }
         val kept = HomePrefs.blendsTurn.intValue.let { HomePrefs.blends(ctx) }.mapNotNull { k -> all.find { shelfKey(it) == k } }
+        fun folderItem(a: LauncherActivityInfo) = if (a.user == me) listOf("Put in a folder" to { putting = a }) else emptyList()
         fun shelfItem(a: LauncherActivityInfo) = when {
             a.user != me -> emptyList()
             a in kept -> listOf("Take off the shelf" to { HomePrefs.setBlends(ctx, (kept - a).map(shelfKey)) })
@@ -1556,6 +1569,13 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
         LazyVerticalGrid(GridCells.Fixed(5), state = grid, verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 6.dp), // room for the last names' tails
             modifier = Modifier.fillMaxSize().testTag("drawer-grid").nestedScroll(motion.nested)) {
             // by kind, the laptop's pastry case: a named shelf per category
+            if (home) {
+                val inside = dFolders.mapIndexed { i, f -> Triple(i, f, f.keys.mapNotNull { k -> all.find { dk(it) == k } }) }.filter { it.third.isNotEmpty() }
+                itemsIndexed(inside, key = { _, it -> "dfolder-${it.first}\t${it.second.entry()}" }) { _, (i, f, in_) ->
+                    FolderTile(f, in_, look, p, inert, "dfolder-$i", "drawer", target = false, onWall = false, removeLabel = "Delete folder",
+                        onRemove = { saveFolders(DrawerFolders.delete(dFolders, i)) }) { openDF = i } // the apps go back into the list
+                }
+            }
             val shelves = if (q.isBlank() && DrawerSort.effective == "kind") list.groupBy(Folder::kind) else mapOf("" to list)
             for ((kind, shelf) in shelves) {
             if (kind.isNotEmpty()) item(key = "shelf-$kind", span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
@@ -1565,7 +1585,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
                 Box(Modifier.drawBehind { if (held?.contains(i) == true) drawRoundRect(p.accent.copy(alpha = 0.18f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(16.dp.toPx())) }) {
                 // carried out of the drawer, the drawer gets out of the way and the app goes onto home
                 Tile(a, apps, look, p, label = true, pinned = pinned(a), drag = drag, dragKey = a.componentName.flattenToString() + "#" + a.user.hashCode(),
-                    source = "drawer", onLifted = { keyboard?.hide(); focus.clearFocus(); motion.to(0f) }, extra = shelfItem(a)) { onPin(a) } // the search's keyboard goes too
+                    source = "drawer", onLifted = { keyboard?.hide(); focus.clearFocus(); motion.to(0f) }, extra = shelfItem(a) + folderItem(a)) { onPin(a) } // the search's keyboard goes too
                 NewDot(a, p)
                 }
             }
@@ -1591,6 +1611,15 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
                 body(tabList(t), t, Modifier.fillMaxSize())
             }
         else body(shown, 0, Modifier.weight(1f))
+    }
+    openDF?.let { i -> dFolders.getOrNull(i)?.let { f ->
+        FolderSheet(f, f.keys.mapNotNull { k -> all.find { dk(it) == k } }, apps, look, p, inert, away = false, panel = Modifier.testTag("drawer-folder"), pinned = pinned,
+            rename = { n -> saveFolders(DrawerFolders.rename(HomePrefs.drawerFolders(ctx), i, n)) },
+            takeOut = { a -> val l = DrawerFolders.takeOut(HomePrefs.drawerFolders(ctx), dk(a)); if (l.size < dFolders.size) openDF = null; saveFolders(l) },
+            remove = onPin) { openDF = null }
+    } }
+    putting?.let { a -> FolderPick(dFolders.map { f -> f.title(f.keys.mapNotNull { k -> all.find { dk(it) == k } }) }, look, p, radius,
+        pick = { i -> saveFolders(DrawerFolders.put(HomePrefs.drawerFolders(ctx), dk(a), i)); putting = null }) { putting = null } }
     }
 }
 
