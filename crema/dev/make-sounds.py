@@ -287,6 +287,17 @@ families = {
         "click": tone(400, 0.03, wood, decay=160, attack=0.001),
         "whoosh": shape(noise(0.3, 0.95), lambda t, d: math.sin(math.pi * t / d) ** 2),
     },
+    # group two (themes-g2-design.md)
+    "grove": {  # Golden tree: a low horn over a held fifth, leaves stirring, a small bright bell far off
+        "notification": struck((587, 880), chimes, 5, 0.16, 0.8),
+        "unlock": mix(glide(147, 147, 0.9, ((1, 1), (2, 0.4), (3, 0.15)), attack=0.15, release=0.35), [0.6 * x for x in glide(220, 220, 0.75, ((1, 1), (2, 0.3)), attack=0.15, release=0.35, start=0.15)]),
+        "lock": mix(glide(220, 147, 0.7, ((1, 1), (2, 0.35)), attack=0.08, release=0.35), [0.15 * x for x in shape(noise(0.7, 0.9), lambda t, d: math.sin(math.pi * t / d) ** 2)]),
+        "dismiss": shape(noise(0.22, 0.85), lambda t, d: math.sin(math.pi * t / d) ** 2 * (0.7 + 0.3 * math.sin(2 * math.pi * 11 * t))),
+        "bell": struck((880, 1175), chimes, 3.5, 0.3, 1.1),
+        "quest": struck((294, 440, 587, 880), chimes, 5, 0.12, 0.8),
+        "click": tone(1200, 0.03, wood, decay=150, attack=0.001),
+        "whoosh": shape(noise(0.45, 0.92), lambda t, d: math.sin(math.pi * t / d) ** 2 * (0.8 + 0.2 * math.sin(2 * math.pi * 7 * t))),
+    },
 }
 # the house set's average loudness (RMS), kept per sound in every family
 levels = {"notification": 0.095, "unlock": 0.145, "lock": 0.108, "dismiss": 0.082, "bell": 0.082, "quest": 0.108, "click": 0.051, "whoosh": 0.03}

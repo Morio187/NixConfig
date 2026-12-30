@@ -571,7 +571,7 @@ const worlds = {
         outline: "dossier", button: "dossier", slider: "shutter", switch: "stamps", pip: "window" },
     // group two, five games (plans/themes-g2-design.md); their glyphs, props, words and sounds come after the grey verdict
     // a gothic window's point over every panel, a branch in leaf, a bud that opens, a sprout
-    erdgold: { round: 0, border: 1, solid: true, display: "Cormorant Unicase", ui: "EB Garamond", track: 1, weight: 600, text: 1.08,
+    erdgold: { glyphs: "gilt", round: 0, border: 1, solid: true, display: "Cormorant Unicase", ui: "EB Garamond", track: 1, weight: 600, text: 1.08,
         outline: "ogee", button: "ogee", slider: "bough", switch: "bud", pip: "leaf" },
     // pillars, a red river with its ferry, a coin that turns its face, a pomegranate
     underworld: { round: 0, border: 2, solid: true, display: "Cormorant SC", ui: "Spectral", track: 2, weight: 700,
@@ -650,7 +650,8 @@ const props = {
     biggerboat: { emblem: "prop_barrel", tool: "prop_lifering", battery: "prop_jerrycan", money: ["fish", "fish", "prop_catch"], counter: "prop_porthole", tray: "prop_boat", rail: "plank" },
     marmalade: { emblem: "prop_jar", tool: "prop_tag", battery: "prop_case", money: ["orange", "oranges", "prop_orange"], counter: "prop_stationclock", tray: "prop_hat", rail: "tag" },
     pastrybox: { emblem: "prop_boxes", tool: "prop_deskbell", battery: "prop_cablecar", money: ["pastry", "pastries", "prop_choux"], counter: "prop_roomkey", tray: "prop_pillbox", rail: "arch" },
-    checkpoint: { emblem: "prop_stamp", tool: "prop_passport", battery: "prop_inkpot", money: ["credit", "credits", "prop_credit"], counter: "prop_booth", tray: "prop_drawer", rail: "card" }
+    checkpoint: { emblem: "prop_stamp", tool: "prop_passport", battery: "prop_inkpot", money: ["credit", "credits", "prop_credit"], counter: "prop_booth", tray: "prop_drawer", rail: "card" },
+    erdgold: { emblem: "prop_goldtree", tool: "prop_longsword", battery: "prop_flask", money: ["sliver", "slivers", "prop_goldshard"], counter: "prop_waystone", tray: "prop_chest", rail: "arch" }
 };
 // ---- words: each world's own idiom where the café had its own (the lock's door sign, the day and night hours, the
 // power menu, Keep awake), never a franchise's catchphrase or a character's name. Theme.word(key, plain) reads them; a
@@ -719,7 +720,8 @@ const words = {
     biggerboat: vocab("Boat", "Moored", "Back on", "deck", "Daylight from", "Night watch from", "Back to shore", "Stay on watch", "sailing", ["drop anchor", "below deck", "go ashore", "cast off again", "other harbour", "scuttle"]),
     marmalade: vocab("Case", "Shut", "Welcome", "home", "Daytime from", "Bedtime from", "Leave the station", "Stay up late", "nightlight", ["lock the case", "nap on the train", "step off", "next train", "other platform", "last stop"]),
     pastrybox: vocab("Desk", "Closed", "Welcome,", "guest", "Day service from", "Night service from", "Check out", "Room service", "room_service", ["do not disturb", "turn down", "check out", "check in again", "other hotel", "close the hotel"]),
-    checkpoint: vocab("Booth", "Closed", "Papers", "in order", "Day shift from", "Night shift from", "End the shift", "Stay on duty", "badge", ["shutter down", "break", "clock out", "next in line", "other booth", "close the border"])
+    checkpoint: vocab("Booth", "Closed", "Papers", "in order", "Day shift from", "Night shift from", "End the shift", "Stay on duty", "badge", ["shutter down", "break", "clock out", "next in line", "other booth", "close the border"]),
+    erdgold: vocab("Tree", "Resting", "Back under the", "tree", "Gold light from", "Dusk from", "Leave the plains", "Keep the glow", "park", ["rest by the tree", "doze in the grass", "ride on", "rise again", "other road", "let the leaves fall"])
 };
 // each world's sound family (assets/sounds/<family>/, made by dev/make-sounds.py); none plays the house's own
 const soundFamilies = {
@@ -732,6 +734,8 @@ const soundFamilies = {
     // the shaped looks, one family each (themes-next10.md): a stone grind, two low notes and a splash, a whistle and a latch,
     // a desk bell and a lid set down, a stamp's thud and a drawer
     stone: ["templecrumb"], deck: ["biggerboat"], platform: ["marmalade"], lobby: ["pastrybox"], booth: ["checkpoint"],
+    // group two: a low horn over a held chord, leaves in the wind
+    grove: ["erdgold"],
     toy: ["donutyellow", "orangecouch", "papercompany", "dreamhouse", "pride", "balloonhouse", "littlechef", "yeschef", "cupsaucer", "dalgona"]
 };
 // the sounds a family has its own take on; the rest stay the house's everywhere
@@ -755,7 +759,8 @@ const away = {
     teashop: "WHILE THE TEA STEEPS", yeschef: "BETWEEN SERVICES", cupsaucer: "AT INTERMISSION", dalgona: "BETWEEN GAMES",
     refill: "OFF ON A ROAD TRIP", phantom: "WHILE YOU LIE LOW",
     shipscat: "IN HYPERSLEEP", macrodata: "WHILE YOU'RE OUTSIDE", twentytwo: "UNTIL THE NEXT LOOP", hollowroast: "WHILE YOU REST",
-    templecrumb: "OUT ON A DIG", biggerboat: "GONE ASHORE", marmalade: "ON THE NEXT TRAIN", pastrybox: "OUT ON AN ERRAND", checkpoint: "OFF SHIFT"
+    templecrumb: "OUT ON A DIG", biggerboat: "GONE ASHORE", marmalade: "ON THE NEXT TRAIN", pastrybox: "OUT ON AN ERRAND", checkpoint: "OFF SHIFT",
+    erdgold: "RIDING THE PLAINS"
 };
 // what every world says where it has no idiom of its own: plain words, never the café's
 const worldPlain = {

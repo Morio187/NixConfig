@@ -5,7 +5,7 @@
 // fine coffee, "round": Second breakfast, "piping": Little chef, "grain": Spice harvest, "tuft": Pride rock, "bean": Orange
 // couch, "staple": Paper company, "patch": Valley farm, "heart": Dream house, "jasmine": Uncle's tea shop, "pass": Yes, chef, "saucer": Cup and saucer, "candy": Dalgona game, "gazebo": Small-town
 // refill, "calling": Phantom roast, "hull": Ship's cat, "bins": Macrodata refill, "hearth": Twenty-two minutes, "lumen": Hollow roast, "carved": Temple of crumb, "barrel": Bigger boat, "luggage": Marmalade platform,
-// "ribbon": Pastry box pink, "stamp": Border stamp). Their marks are the house's, unchanged (House.js, and the shared skeletons it draws in its pen:
+// "ribbon": Pastry box pink, "stamp": Border stamp, "gilt": Golden tree). Their marks are the house's, unchanged (House.js, and the shared skeletons it draws in its pen:
 // Glyphs.houseMark); their props are their own, drawn here in the house pen and by its rule (House.rule: a 24 px grid,
 // strokes centred in 3..21, outer corners 2 px and inner 1 px, round caps and joins, an outline with at most one solid
 // accent, the stroke 1.5 real px and the `s` variant at 18 px and under). HouseGlyph draws them.
@@ -705,10 +705,32 @@ var stamp = {
         fill: "M10 15.3h4v1.6h-4Z" }
 };
 
+// Golden tree: a vast tree of light over grey plains, ruins under it, a flask, a sword and a chest left behind
+var gilt = {
+    // the launcher: the tree, a broad crown in three billows on a trunk that parts into roots; the trunk's light solid
+    prop_goldtree: { d: "M10.5 14.5H7.5a4 4 0 0 1-1.2-7.8a6 6 0 0 1 11.4 0a4 4 0 0 1-1.2 7.8h-3M10.5 14.5c0 3-1.5 4.8-4.5 6M13.5 14.5c0 3 1.5 4.8 4.5 6",
+        fill: "M12 8.5c.9 2 1.2 4 1.2 6c0 2.4.4 4.2 1.3 6h-5c.9-1.8 1.3-3.6 1.3-6c0-2 .3-4 1.2-6Z" },
+    // the tool: a sword point down, a straight guard; the round pommel solid
+    prop_longsword: { d: "M10.5 9.5v8L12 21l1.5-3.5v-8M6.5 9.5h11M12 9.5V6",
+        fill: "M13.6 4.6a1.6 1.6 0 1 1-3.2 0a1.6 1.6 0 1 1 3.2 0Z" },
+    // the battery: a traveller's flask, round with a short neck and a ring for its strap, filling; the stopper solid
+    prop_flask: { d: "M10 7.5v2.2a6 6 0 1 0 4 0V7.5ZM14 8.5h2.5v3",
+        fill: "M9.5 4h5v2.2h-5Z", level: "M10 7.5v2.2a6 6 0 1 0 4 0V7.5Z" },
+    // the money: a shard of gold broken off something larger, its facets meeting at one point; the lit facet solid
+    prop_goldshard: { d: "M12 3.5L18 9l-2.5 9L10 20.5L6 13ZM12 3.5L11.5 12L18 9M11.5 12L6 13M11.5 12L10 20.5",
+        fill: "M12.9 6.6L15.8 9.2L12.6 10.6Z" },
+    // the counter: a wayside stone with a map cut in it, set in the grass; the place marked on it solid
+    prop_waystone: { d: "M7 20.5V9a5 5 0 0 1 10 0v11.5M4 20.5h16M9.5 17c1.5-1.2 1.5-3 3-3.5s2-1.5 2-3",
+        fill: "M12.2 8.8a1.4 1.4 0 1 1-2.8 0a1.4 1.4 0 1 1 2.8 0Z" },
+    // the tray: a chest with a round lid, two bands over it; the lock solid
+    prop_chest: { d: "M4 11.5a4.5 5 0 0 1 4.5-5h7a4.5 5 0 0 1 4.5 5v8H4ZM4 12h6M14 12h6M7.5 6.6v12.9M16.5 6.6v12.9",
+        fill: "M10.5 10.5h3v3.8h-3Z" }
+};
+
 for (var g in gauges)
     sprinkle[g] = lattice[g] = round[g] = piping[g] = grain[g] = tuft[g] = bean[g] = staple[g] = patch[g] = heart[g] = jasmine[g] = pass[g] =
         saucer[g] = candy[g] = gazebo[g] = calling[g] = hull[g] = bins[g] = hearth[g] = lumen[g] =
-        carved[g] = barrel[g] = luggage[g] = ribbon[g] = stamp[g] = gauges[g];
+        carved[g] = barrel[g] = luggage[g] = ribbon[g] = stamp[g] = gilt[g] = gauges[g];
 var sets = { sprinkle: { rule: rule, drawings: sprinkle }, lattice: { rule: rule, drawings: lattice },
     round: { rule: rule, drawings: round }, piping: { rule: rule, drawings: piping },
     grain: { rule: rule, drawings: grain }, tuft: { rule: rule, drawings: tuft },
@@ -720,4 +742,5 @@ var sets = { sprinkle: { rule: rule, drawings: sprinkle }, lattice: { rule: rule
     hull: { rule: rule, drawings: hull }, bins: { rule: rule, drawings: bins },
     hearth: { rule: rule, drawings: hearth }, lumen: { rule: rule, drawings: lumen },
     carved: { rule: rule, drawings: carved }, barrel: { rule: rule, drawings: barrel }, luggage: { rule: rule, drawings: luggage },
-    ribbon: { rule: rule, drawings: ribbon }, stamp: { rule: rule, drawings: stamp } };
+    ribbon: { rule: rule, drawings: ribbon }, stamp: { rule: rule, drawings: stamp },
+    gilt: { rule: rule, drawings: gilt } };
