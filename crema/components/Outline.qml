@@ -45,7 +45,7 @@ Shape {
     // how far in from the left and right a short panel's cut reaches (a skewed one's at any height), so a texture can stay inside it
     readonly property real cut: kind === "tag" ? (tall ? 16 : Math.round(height * 0.3)) : kind === "shield" ? (tall ? 0 : Math.round(height * 0.32))
         : kind === "skew" ? (tall ? 14 : Math.round(height * 0.3)) : 0
-    readonly property real rise: kind === "ogee" ? (tall ? 12 : 6) : kind === "gable" ? (tall ? 16 : Math.round(height * 0.22)) : kind === "picket" ? (tall ? 13 : 7) : kind === "ironwork" ? (tall ? 13 : 8) : 0 // the gable's rise above its eaves, the ogee's point
+    readonly property real rise: kind === "ogee" ? (tall ? 12 : 6) : kind === "gable" ? (tall ? 16 : Math.round(height * 0.22)) : kind === "picket" ? (tall ? 13 : 7) : kind === "ironwork" ? (tall ? 9 : 8) : 0 // the gable's rise above its eaves, the ogee's point
     readonly property real foot: kind === "shield" && tall ? 18 : 0 // below the panel
     // the hull's chamfer, the screen's corner and bow, the notch's radius, the tape's band (from the corner, along it)
     readonly property real chamfer: tall ? 10 : Math.min(8, Math.round(height * 0.22))
@@ -353,7 +353,7 @@ Shape {
                 if (root.kind === "ticket") return `M0 0H${w}V${b}H0Z` + [0.2, 0.8].map(p => `M${w * p - (t ? 9 : 5)} ${b}H${w * p + (t ? 9 : 5)}V${b + (t ? 5 : 2)}H${w * p - (t ? 9 : 5)}Z`).join("");
                 if (root.kind === "cabin") return `M0 ${b}L${t ? 5 : 2} 0H${w - (t ? 5 : 2)}L${w} ${b}ZM${root.stand - 2} ${h - root.legs}H${w - root.stand + 2}V${h - root.legs + (t ? 3 : 2)}H${root.stand - 2}Z`;
                 if (root.kind === "ironwork") { // spears with wide gaps, none under the lantern; the lantern's cap and foot
-                    const y = root.rise, up = t ? 13 : 7, n = Math.max(2, Math.round((w - (t ? 72 : 42)) / 34)), g = (w - (t ? 72 : 42)) / n, r = t ? 1 : 0.7, x = w - (t ? 30 : 18), c = t ? 8.5 : 5.2, top = y - (t ? 19 : 11.5);
+                    const y = root.rise, up = t ? 13 : 7, n = Math.max(2, Math.round((w - (t ? 72 : 42)) / 34)), g = (w - (t ? 72 : 42)) / n, r = t ? 1 : 0.7, x = w - (t ? 30 : 18), c = t ? 8 : 5.2, top = y - (t ? 16.5 : 11.5);
                     let d = "";
                     for (let k = 0; k <= n; k++) { const p = (t ? 5 : 3) + k * g; d += `M${p - r} ${y}V${y - up * 0.55}L${p - 2.4 * r} ${y - up * 0.6}L${p} ${y - up}L${p + 2.4 * r} ${y - up * 0.6}L${p + r} ${y - up * 0.55}V${y}Z`; }
                     return d + `M${x} ${top}L${x + c} ${top + c * 0.75}H${x - c}ZM${x - c * 0.7} ${y - (t ? 1.5 : 0.8)}H${x + c * 0.7}V${y}H${x - c * 0.7}Z`;
@@ -378,7 +378,7 @@ Shape {
                     return d;
                 }
                 if (root.kind === "ironwork") {
-                    const y = root.rise, x = w - (t ? 30 : 18), c = t ? 8.5 : 5.2, top = y - (t ? 19 : 11.5);
+                    const y = root.rise, x = w - (t ? 30 : 18), c = t ? 8 : 5.2, top = y - (t ? 16.5 : 11.5);
                     return `M${x - c * 0.8} ${top + c * 0.75}H${x + c * 0.8}L${x + c * 0.5} ${y - 1}H${x - c * 0.5}Z`;
                 }
                 return "";
@@ -393,7 +393,7 @@ Shape {
         PathSvg {
             path: {
                 if (root.kind !== "ironwork" || root.width <= 0) return "";
-                const w = root.width, y = root.rise, t = root.tall, u = t ? 1.15 : 0.68, p = w - 4 * u, a = y - 20 * u, x = w - (t ? 30 : 18);
+                const w = root.width, y = root.rise, t = root.tall, u = t ? 1 : 0.68, p = w - 4 * u, a = y - 20 * u, x = w - (t ? 30 : 18);
                 return `M${p} ${y}V${a + 5 * u}Q${p} ${a} ${p - 6 * u} ${a}H${x - 8 * u}q${-6 * u} 0 ${-6 * u} ${5 * u}q0 ${4 * u} ${4 * u} ${4 * u}q${3 * u} 0 ${3 * u} ${-3 * u}M${x} ${a}V${y - 16.5 * u}M${p} ${a + 12 * u}Q${p - 8 * u} ${a + 10 * u} ${p - 9 * u} ${a}`;
             }
         }

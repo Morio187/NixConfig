@@ -273,17 +273,28 @@ Rectangle {
                     if (k === "gauge") { const c = Math.max(4, Math.min(w - 4, x)); return `M${c - 3} 0.75H${c + 3}V${h - 0.75}H${c - 3}ZM${c - 1} 3V${h - 3}M${c + 1} 3V${h - 3}`; }
                     if (k === "belt") { // an onion, its sprout up, two skins showing
                         const c = Math.max(8, Math.min(w - 8, x)), b = h - 8; return `M${c} ${b - 10}Q${c + 0.8} ${b - 8} ${c + 4} ${b - 7}Q${c + 7} ${b - 5} ${c + 6} ${b - 2}Q${c + 5} ${b} ${c + 2} ${b}H${c - 2}Q${c - 5} ${b} ${c - 6} ${b - 2}Q${c - 7} ${b - 5} ${c - 4} ${b - 7}Q${c - 0.8} ${b - 8} ${c} ${b - 10}ZM${c - 1} ${b - 7}Q${c - 3.5} ${b - 4} ${c - 1.5} ${b}M${c + 1} ${b - 7}Q${c + 3.5} ${b - 4} ${c + 1.5} ${b}`; }
-                    if (k === "clump") { // what it picked up stands out all round it
-                        const r = shaped.big(), c = Math.max(r + 3, Math.min(w - r - 3, x)), y = h - 4 - r;
-                        let d = "";
-                        for (let i = 0; i < 6; i++) { const a = ([0, 47, 118, 170, 238, 300][i] + 200 * root.shown) * Math.PI / 180, u = Math.cos(a), v = Math.sin(a), q = [1, 2.2, 1.2, 2.6, 1, 1.8][i], e = [3.6, 2, 3, 1.4, 3.8, 2.2][i]; d += `M${c + u * r - v * q} ${y + v * r + u * q}L${c + u * (r + e) - v * q} ${y + v * (r + e) + u * q}L${c + u * (r + e) + v * q} ${y + v * (r + e) - u * q}L${c + u * r + v * q} ${y + v * r - u * q}Z`; }
-                        return d + `M${c - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+                    if (k === "clump") { // a stripe across it, two uneven things stuck to its upper half
+                        const r = shaped.big(), c = Math.max(r + 1, Math.min(w - r - 2.5, x)), y = h - 2 - r, q = r * 0.5, e = r * 0.2;
+                        return `M${c - r} ${y}a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1 ${-2 * r} 0ZM${c - q - e} ${y + q - e}L${c - q + e} ${y + q + e}L${c + q + e} ${y - q + e}L${c + q - e} ${y - q - e}Z`
+                            + `M${c - r * 0.78} ${y - r * 0.62}L${c - r * 0.6 - 1.4} ${y - r * 0.8 - 2.6}L${c - r * 0.3} ${y - r * 0.95}ZM${c + r * 0.93} ${y - r * 0.36}H${c + r + 1.8}V${y + r * 0.05}H${c + r}Z`;
                     }
-                    if (k === "climb") { const c = Math.max(7, Math.min(w - 7, x)), t = h / 2 - 5; return `M${c} ${t + 1}Q${c + 7} ${t - 1} ${c + 6} ${t + 5}Q${c + 5} ${t + 10} ${c} ${t + 13}Q${c - 5} ${t + 10} ${c - 6} ${t + 5}Q${c - 7} ${t - 1} ${c} ${t + 1}ZM${c - 5} ${t - 2}L${c} ${t + 1}L${c + 5} ${t - 2}`; }
+                    if (k === "climb") { const c = Math.max(7, Math.min(w - 7, x)), t = h / 2 - 5; return `M${c - 6} ${t + 4}Q${c - 6} ${t + 1} ${c - 3} ${t + 1}H${c + 3}Q${c + 6} ${t + 1} ${c + 6} ${t + 4}Q${c + 5} ${t + 10} ${c} ${t + 13}Q${c - 5} ${t + 10} ${c - 6} ${t + 4}Z`; }
                     if (k === "trail") { const c = Math.max(6, Math.min(w - 6, x)), b = Math.min(h - 1, shaped.bend(c) + 1), t = Math.max(1, b - 15); return `M${c} ${b}Q${c - 5.5} ${t + 9} ${c - 5.5} ${t + 5.5}A5.5 5.5 0 0 1 ${c + 5.5} ${t + 5.5}Q${c + 5.5} ${t + 9} ${c} ${b}ZM${c - 1.5} ${t + 5.5}a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z`; }
                     if (k === "wick") { const f = 6 + (h - 8) * root.shown, b = h - 2, q = 2.2 + f * 0.2, c = Math.max(q * 1.4, Math.min(w - q * 1.4, x)); return `M${c} ${b}Q${c - q * 1.8} ${b - f * 0.15} ${c - q} ${b - f * 0.5}Q${c - q * 0.3} ${b - f * 0.72} ${c + q * 0.2} ${b - f}Q${c + q * 1.7} ${b - f * 0.55} ${c + q} ${b - f * 0.2}Q${c + q * 0.6} ${b} ${c} ${b}Z`; }
                     if (k === "shutter") { const c = Math.max(3, Math.min(w - 3, x)); return `M${c - 2} 0H${c + 2}V${h}H${c - 2}ZM${c - 5} ${h / 2 - 2}H${c + 5}V${h / 2 + 2}H${c - 5}Z`; }
                     return "";
+                }
+            }
+        }
+        ShapePath { // the strawberry's leaves and seeds
+            fillColor: root.kind === "climb" ? root.liquid : "transparent"
+            strokeColor: root.kind === "climb" ? Theme.c.ink : "transparent"
+            strokeWidth: 0.6
+            PathSvg {
+                path: {
+                    if (root.kind !== "climb") return "";
+                    const c = Math.max(7, Math.min(shaped.w - 7, shaped.x0)), t = shaped.h / 2 - 5, seed = (x, y) => `M${c + x} ${t + y}L${c + x + 0.8} ${t + y + 1}L${c + x} ${t + y + 2.2}L${c + x - 0.8} ${t + y + 1}Z`;
+                    return `M${c - 7} ${t - 1}L${c - 2.5} ${t - 0.4}L${c} ${t - 3.5}L${c + 2.5} ${t - 0.4}L${c + 7} ${t - 1}L${c + 3.8} ${t + 3}L${c + 1.4} ${t + 1.8}L${c} ${t + 4}L${c - 1.4} ${t + 1.8}L${c - 3.8} ${t + 3}Z` + seed(-2.8, 5) + seed(2.8, 5) + seed(0, 7.4);
                 }
             }
         }
