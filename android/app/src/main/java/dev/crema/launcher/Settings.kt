@@ -766,6 +766,10 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                 row("Delete photo text index", tag = "photo-text-delete", i = 1, n = 2, onClick = { PhotoText.forget(ctx) })
             }
         }
+        item { Column(Modifier.padding(top = 8.dp)) {
+            row("Web suggestions", if (Search.canReadContacts(ctx)) "What you type in the search goes to DuckDuckGo; contacts and sums don't" else "What you type in the search goes to DuckDuckGo, names too: crema can't see your contacts",
+                i = 0, n = 1, checked = WebSuggest.on(ctx), switchTag = "web-suggest-on", onCheck = { Haptics.toggle(feel, it); WebSuggest.switch(ctx, it) })
+        } }
         item { header("Apps") }
         item {
             // dots need notification access, which is the system's to give: this row says where it stands and goes there

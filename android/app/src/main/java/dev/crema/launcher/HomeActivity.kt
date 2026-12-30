@@ -1448,6 +1448,13 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     val events by androidx.compose.runtime.produceState(emptyList<Triple<String, String, android.content.Intent>>(), q) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { Search.events(ctx, q) }.getOrDefault(emptyList()) }
     }
+    // web suggestions (WebSuggest.kt), off until turned on; a pasted text is not asked for until it is edited
+    var pasted by remember { mutableStateOf<String?>(null) }
+    val openSearch = remember(motion.open) { WebSuggest.Open() }
+    val web by androidx.compose.runtime.produceState(emptyList<String>(), q, WebSuggest.on(ctx)) {
+        value = emptyList()
+        if (q != pasted) value = WebSuggest.of(ctx, q, openSearch)
+    }
     // a pull down outside the list (search field, tabs, paused panel) closes it too, as on the Pixel; the list's own
     // drags are consumed by the list and never reach here
     val pull = androidx.compose.foundation.gestures.rememberDraggableState { motion.dragBy(it) }
@@ -1491,7 +1498,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 16.dp).testTag("drawer-recents"),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (paste) Text(Words.of("Paste"), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.testTag("search-paste").clip(RoundedCornerShape(radius))
-                    .background(p.sunken).clickable { q = HandOff.clip(ctx) }.padding(horizontal = 14.dp, vertical = 8.dp))
+                    .background(p.sunken).clickable { q = HandOff.clip(ctx); pasted = q }.padding(horizontal = 14.dp, vertical = 8.dp))
                 for (r in recents) Text(r, color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, maxLines = 1, modifier = Modifier.clip(RoundedCornerShape(radius))
                     .background(p.sunken).clickable { q = r; runCatching { searchFocus.requestFocus() } }.padding(horizontal = 14.dp, vertical = 8.dp))
                 if (recents.isNotEmpty()) Text("Clear", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.testTag("recents-clear").clip(RoundedCornerShape(radius))
@@ -1599,7 +1606,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             }
             }
             // a page from the results: the query clears once the drawer is shut (motion.open above), not while the page opens over it
-            searchResults(ctx, q, people, look, p, radius, club?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, place?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, wall?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, clean?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, store, shortcuts, { sc -> all.firstOrNull { it.componentName.packageName == sc.`package` && it.user == sc.userHandle }?.label?.toString() }, events, sync?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, files = files, counter = counter?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, taste = { keyboard?.hide(); tasting = it }) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
+            searchResults(ctx, q, people, look, p, radius, club?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, place?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, wall?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, clean?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, store, shortcuts, { sc -> all.firstOrNull { it.componentName.packageName == sc.`package` && it.user == sc.userHandle }?.label?.toString() }, events, sync?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, files = files, counter = counter?.let { open -> { keyboard?.hide(); focus.clearFocus(); open() } }, taste = { keyboard?.hide(); tasting = it }, web = web) { ask.launch(android.Manifest.permission.READ_CONTACTS) }
         }
         }
         // the A-Z scroller on the right edge (Scroller.kt), for the whole list only: a search's hits are ranked, not A-Z

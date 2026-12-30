@@ -344,6 +344,9 @@
     <string name="w_search_translate">Translate “%1$s”</string>
     <string name="w_search_paste">Paste</string>
     <string name="w_dictate">Dictate</string>
+    <string name="w_websuggest">Web suggestions</string>
+    <string name="w_websuggest_sub">What you type in the search goes to DuckDuckGo; contacts and sums don\'t</string>
+    <string name="w_websuggest_sub_names">What you type in the search goes to DuckDuckGo, names too: crema can\'t see your contacts</string>
     <string name="w_mensa">Mensa menu</string>
     <string name="w_mensa_sub">Griebnitzsee, on the page left of home; from openmensa.org, once a day</string>
     <string name="w_mensa_reading">Reading the menu…</string>

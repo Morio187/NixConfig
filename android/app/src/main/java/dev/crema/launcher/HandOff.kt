@@ -37,6 +37,8 @@ object HandOff {
     private val askWords = Regex("^(ask|frag|frage)(\\s+(the|den)\\s+barista)?\\s*[:,]?\\s+(.+)$", RegexOption.IGNORE_CASE)
     // the question in a search: what follows "ask", or a line that ends in a question mark; null for anything else
     internal fun question(q: String): String? { val t = q.trim(); return askWords.find(t)?.groupValues?.get(4) ?: t.takeIf { it.length > 3 && it.endsWith("?") } }
+    // a line that is, or starts to be, one of the two commands
+    internal fun isCommand(t: String) = Regex("^(ask|frag|frage|translate|übersetzen?|uebersetzen?)\\b.*", RegexOption.IGNORE_CASE).matches(t.trim())
     private fun send(text: String) = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
     fun hasClaude(ctx: Context) = ctx.packageManager.resolveActivity(send("").setPackage(claude), 0) != null
     fun ask(ctx: Context, text: String) = tryOpen(ctx) {
