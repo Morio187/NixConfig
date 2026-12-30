@@ -35,6 +35,8 @@ Singleton {
     readonly property real wallGradeStrength: a.wallGradeStrength // 0.5 subtle … 1.5 strong, times the measured need
     readonly property bool screenTime: a.screenTime // count each app's focused time, on this laptop only (ScreenTime.qml)
 
+    readonly property bool sendText: a.sendText // text and links to and from the phone, through the sync (Send.qml)
+
     function set(key: string, value: var): void {
         a[key] = value;
         Qt.callLater(save); // one write for several changes: back-to-back writes lose all but one
@@ -123,6 +125,7 @@ Singleton {
             property bool findMouse: true
             property bool screenTime: true
             property string cafeTheme: ""
+            property bool sendText: false
         }
     }
 }

@@ -448,12 +448,14 @@ Scope {
 
                 // The phone at the counter (KDE Connect): its battery, filled while it charges.
                 // Hovered, it names what a click does: send the clipboard to it. Drop files on it to send them.
+                // Out of KDE Connect's reach, the text goes through the sync, if that is on (Send.qml).
                 Slot {
                     id: phone
-                    visible: Phone.device !== ""
-                    onClicked: Phone.sendClipboard()
+                    visible: Phone.device !== "" || Send.on
+                    onClicked: Phone.device !== "" ? Phone.sendClipboard() : Send.sendClipboard()
                     DropArea {
                         id: drop
+                        enabled: Phone.device !== ""
                         parent: phone
                         anchors.fill: parent
                         onDropped: d => Phone.send(d.urls.map(u => decodeURIComponent(String(u).replace(/^file:\/\//, ""))))

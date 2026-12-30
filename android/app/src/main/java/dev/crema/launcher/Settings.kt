@@ -411,6 +411,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             Sync.laptop(Sync.doc(ctx), ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).getString("device", null)) }
     }
+    val texts = remember(SendText.turn.intValue) { SendText.received(ctx).reversed() }
     // unpairing asks twice: the first tap arms it for three seconds (CleanUp's, the laptop's Grounds page)
     var unpairArmed by remember { mutableStateOf(false) }
     val say = { en: String -> Words.of(ctx, en) } // the sync's lines, built from parts, in the phone's language
@@ -534,6 +535,23 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             if (paired) {
                 item { row(Sync.headline(true, laptop, say), Sync.lastLine(synced, failed, now, say), tag = "sync-status", i = 0, n = 2) }
                 item { row(Sync.pending(dirty, synced, say), if (dirty) "Made on this phone and kept here; they go at the next sync" else null, tag = "sync-pending", i = 1, n = 2) }
+                item { header("Text and links") }
+                item { row("Send text and links", "To and from the laptop: share a text to crema, or type “send” and the words in the search", checked = SendText.on(ctx), switchTag = "send-text",
+                        onCheck = { Haptics.toggle(feel, it); SendText.switch(ctx, it) }) }
+                // what the laptop sent: a tap copies it, a link opens only from its own button
+                if (texts.isNotEmpty()) item { header("From the laptop") }
+                itemsIndexed(texts, key = { _, x -> "text-${x.t}" }) { _, x ->
+                    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("laptop-text").clip(shape).background(p.raised).clickable(onClickLabel = Words.of("Copy")) { Search.copy(ctx, x.text) }.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                        Text(x.text, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
+                        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            val small = @Composable { label: String, tag: String, act: () -> Unit -> Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
+                                modifier = Modifier.testTag(tag).clip(shape).background(p.sunken).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = act).padding(horizontal = 14.dp, vertical = 12.dp)) }
+                            small("Copy", "laptop-text-copy") { Search.copy(ctx, x.text) }
+                            SendText.link(x.text)?.let { u -> small("Open link", "laptop-text-open") { tryOpen(ctx, "No app opens this link") { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } } }
+                            small("Remove", "laptop-text-remove") { SendText.forget(ctx, x.t) }
+                        }
+                    }
+                }
                 item { header("This phone") }
                 item { row(if (pairArmed) "Tap again to pair" else "Pair again or with a new laptop", if (pairArmed) "The changes waiting on this phone will be lost" else "Scan the laptop's code; the phone then takes the laptop's copy", tag = "sync-pair", nav = true, onClick = pair) }
                 item {

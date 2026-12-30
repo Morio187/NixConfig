@@ -939,4 +939,18 @@
     <string name="w_wall_import_done">Wallpapers for %1$d looks are in</string>
     <string name="w_wall_import_skipped">%1$d files skipped</string>
     <string name="w_wall_import_full">Stopped at 300 MB</string>
+    <string name="w_send_text">Send text and links</string>
+    <string name="w_send_text_head">Text and links</string>
+    <string name="w_send_text_sub">To and from the laptop: share a text to crema, or type “send” and the words in the search</string>
+    <string name="w_send_from">From the laptop</string>
+    <string name="w_send_to">Send to the laptop</string>
+    <string name="w_send_to_words">Send to the laptop: “%1$s”</string>
+    <string name="w_send_done">On its way to the laptop</string>
+    <string name="w_send_none">There is no text to send</string>
+    <string name="w_send_long">Not sent: longer than 4,000 characters</string>
+    <string name="w_send_full">Not sent: 10 texts are waiting for the laptop already</string>
+    <string name="w_send_unpaired">Not sent: no laptop is paired</string>
+    <string name="w_send_open">Open link</string>
+    <string name="w_send_no_app">No app opens this link</string>
+    <string name="w_send_copy">Copy</string>
 </resources>

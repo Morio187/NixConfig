@@ -280,6 +280,9 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<Str
             androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }) { HandOff.ask(ctx, ask) })) }
     HandOff.toTranslate(q)?.let { words -> HandOff.translator(ctx)?.let { t -> group("crema", listOf(Hit("translate", Words.of(ctx, "Translate “%1\$s”").format(words), t.name, { Globe(ink) }) {
         tryOpen(ctx) { ctx.startActivity(t.intent(words).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } })) } }
+    // "send …": the words go to the laptop, on a tap (SendText.kt)
+    if (SendText.on(ctx) && sync != null && Sync.paired(ctx)) SendText.toSend(q)?.let { words -> group("crema", listOf(Hit("send-laptop", Words.of(ctx, "Send to the laptop: “%1\$s”").format(words), null, {
+        androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }) { SendText.send(ctx, words) })) }
     // apps come first (the grid above), then Settings, contacts and the web, as on the Pixel
     // crema's own: the café club, once the laptop's has synced
     val t = q.trim().lowercase()

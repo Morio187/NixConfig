@@ -146,6 +146,8 @@
         <!-- the brew timer's end: an alarm crema set itself (Bar.kt) -->
         <receiver android:name=".BrewDone" android:exported="false" />
         <activity android:name=".ConfirmWidgetPin" android:exported="true" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar"><intent-filter><action android:name="android.content.pm.action.CONFIRM_PIN_APPWIDGET" /></intent-filter></activity>
+        <!-- text shared to the laptop: off, and not in the share sheet, until the user turns Send text and links on (SendText.kt) -->
+        <activity android:name=".SendToLaptop" android:enabled="false" android:exported="true" android:label="@string/w_send_to" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar"><intent-filter><action android:name="android.intent.action.SEND" /><category android:name="android.intent.category.DEFAULT" /><data android:mimeType="text/plain" /></intent-filter></activity>
         <!-- double tap to sleep: only the system can bind it; it reads nothing, it only locks (Sleep.kt) -->
         <service
             android:name=".SleepService"

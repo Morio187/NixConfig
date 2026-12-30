@@ -26,7 +26,7 @@ const KEY = process.env.CREMA_SYNC_KEY ?? path.join(os.homedir(), ".config/crema
 const SHELL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../shell.qml");
 const DIR = process.env.CREMA_SYNC_DIR ?? path.join(os.homedir(), ".local/state/quickshell/by-shell", createHash("md5").update(SHELL).digest("hex"));
 const STATE = path.join(DIR, "sync-state.json");
-const FILES = ["club.json", "wardrobe.json", "prefs.json", "badges.json", "loyalty", "counter.json"];
+const FILES = ["club.json", "wardrobe.json", "prefs.json", "badges.json", "loyalty", "counter.json", "send.json"];
 // files that are not JSON: the loyalty card is its stamps as a plain number (Live.qml card); only the laptop stamps,
 // so it travels as one field for the phone to show
 const TEXT = { loyalty: { read: t => ({ stamps: parseInt(t, 10) || 0 }), write: j => String(j.stamps ?? 0) } };
@@ -36,6 +36,9 @@ const MAPS = { "club.json": ["stats", "heartsPaid"], "wardrobe.json": ["owned", 
 // each device's own, never in the doc: the counter's clock, line and bank. The staff's idle pay runs from paidAt on the
 // laptop alone (the phone serves by hand), so nothing another device sends can move it or pay those hours twice
 const LOCAL = { "counter.json": ["line", "arriveAt", "apprAt", "paidAt", "headAt", "next", "bank", "stock", "bakedDay", "starWeek", "tree", "manager"] };
+// the phone's side of send.json (services/Send.js): written into the file, never taken from it, so a stale copy the shell
+// saves can't undo what the phone sent
+const THEIRS = { "send.json": ["fromPhone", "gotPhone"] };
 const local = (f, key) => LOCAL[f]?.includes(key);
 // shortcut: with two laptops each runs the staff's idle pay for the shared café, so it pays twice; upgrade (one laptop pays) if a second laptop syncs
 // shortcut: decor both laptops buy while offline is paid on both (decorOwned joins); upgrade (refund one) if a second laptop syncs
@@ -108,7 +111,7 @@ export function record(st, files, device, now) {
     if (!st.met[f] && [...Object.keys(st.doc.fields), ...Object.keys(st.doc.counters)].some(id => id.startsWith(f + ":"))) continue;
     for (const [key, v] of Object.entries(files[f]?.json ?? {})) {
       const id = `${f}:${key}`;
-      if (local(f, key)) continue;
+      if (local(f, key) || THEIRS[f]?.includes(key)) continue;
       if (COUNTERS[f]?.includes(key)) {
         if (!num(v)) continue;
         const d = v - (st.seen[id] ?? total(st.doc, id));
@@ -225,7 +228,7 @@ function listen(wait = 1_000) {
 }
 
 if (MAIN) {
-  fs.watch(DIR, (_, name) => { if (FILES.includes(name)) soon(false, Math.max(10_000, lastPush + GAP - Date.now())); });
+  fs.watch(DIR, (_, name) => { if (FILES.includes(name)) soon(false, name === "send.json" ? 1_000 : Math.max(10_000, lastPush + GAP - Date.now())); }); // a text goes at once
   setInterval(() => soon(true, 0), 15 * 60_000); // in case a ping was missed
   soon(true, 0);
   listen();

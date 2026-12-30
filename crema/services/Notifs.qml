@@ -55,6 +55,7 @@ Singleton {
         property string image: notif?.image ?? ""
         property int urgency: notif?.urgency ?? NotificationUrgency.Normal
         property var actions: notif?.actions ?? [] // a fake passes plain { identifier, text, invoke() } objects
+        property bool lasting: false // a fake whose buttons and whole text stay in the history: a text from the phone
         property var lines: [] // a fake's itemised rows, printed like a receipt: { text, value, beans }
         property bool hasReply: notif?.hasInlineReply ?? false
         property string replyHint: notif?.inlineReplyPlaceholder ?? ""

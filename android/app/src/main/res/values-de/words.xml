@@ -938,4 +938,18 @@
     <string name="w_wall_import_done">Hintergründe für %1$d Looks sind da</string>
     <string name="w_wall_import_skipped">%1$d Dateien übersprungen</string>
     <string name="w_wall_import_full">Bei 300 MB angehalten</string>
+    <string name="w_send_text">Text und Links senden</string>
+    <string name="w_send_text_head">Text und Links</string>
+    <string name="w_send_text_sub">Vom und zum Laptop: teile einen Text mit crema, oder tippe „sende“ und die Worte in die Suche</string>
+    <string name="w_send_from">Vom Laptop</string>
+    <string name="w_send_to">An den Laptop senden</string>
+    <string name="w_send_to_words">An den Laptop senden: „%1$s“</string>
+    <string name="w_send_done">Auf dem Weg zum Laptop</string>
+    <string name="w_send_none">Es gibt keinen Text zum Senden</string>
+    <string name="w_send_long">Nicht gesendet: länger als 4.000 Zeichen</string>
+    <string name="w_send_full">Nicht gesendet: 10 Texte warten schon auf den Laptop</string>
+    <string name="w_send_unpaired">Nicht gesendet: kein Laptop ist gekoppelt</string>
+    <string name="w_send_open">Link öffnen</string>
+    <string name="w_send_no_app">Keine App öffnet diesen Link</string>
+    <string name="w_send_copy">Kopieren</string>
 </resources>

@@ -183,7 +183,8 @@ class HomeActivity : ComponentActivity() {
     private fun picked(intent: android.content.Intent?) {
         intent?.getStringExtra("look")?.let { getSharedPreferences("crema", Context.MODE_PRIVATE).edit().putString("look", it).apply(); lookAsked.value = it }
         if (intent?.getBooleanExtra("looks", false) == true) looksAsked.value = true // the quick-settings tile
-        intent?.removeExtra("look"); intent?.removeExtra("looks") // taken once
+        if (intent?.getBooleanExtra("sync", false) == true) syncPageAsked.value = true // a text from the laptop
+        intent?.removeExtra("look"); intent?.removeExtra("looks"); intent?.removeExtra("sync") // taken once
         // debug builds only (the sync test): a pairing code by adb, as pasting it would do
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
             intent?.getStringExtra("pair64")?.let { // base64, so the JSON survives adb's shell quoting
@@ -222,6 +223,7 @@ class HomeActivity : ComponentActivity() {
 private fun prefs(ctx: Context) = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
 private val lookAsked = mutableStateOf<String?>(null)
 private val looksAsked = mutableStateOf(false)
+private val syncPageAsked = mutableStateOf(false)
 private val syncAsked = androidx.compose.runtime.mutableIntStateOf(0) // a new pairing: pull now
 private val homePressed = androidx.compose.runtime.mutableIntStateOf(0) // the home button or gesture, while home is up
 private var homeAgain = false // Home came while home already showed (not a return from an app): only then to page 1
@@ -322,6 +324,7 @@ fun Home(apps: LauncherApps) {
                 val v = try { Sync.pull(ctx, js) } catch (e: Exception) { android.util.Log.w("crema-sync", "pull", e); null } ?: return
                 v.optString("prefs.json:cafeTheme", null)?.let { if (it != lookId && DayLook.news(ctx, it)) { lookId = it; prefs(ctx).edit().putString("look", it).apply() }; DayLook.seen(ctx, it) }
                 v.optString("wardrobe.json:equipped", null)?.let { if (it != skinId) { skinId = it; prefs(ctx).edit().putString("skin", it).apply() } }
+                try { SendText.take(ctx) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { android.util.Log.w("crema-sync", "text", e) }
                 readClub()
             }
             wear()
@@ -722,6 +725,7 @@ fun Home(apps: LauncherApps) {
         drawer.to(0f); picker = false; widgetPicker = false; openFolder = null; homeMenu = false
         settings = false; cleanUp = false; pairing = false; clubOpen = false; placeOpen = false; napkin = false; spike = false; pad = false; guide = false; centre = false; editingWidget = null; wallSheet = false
     }
+    LaunchedEffect(syncPageAsked.value) { if (syncPageAsked.value) { closeAll(); syncFirst = true; settings = true; syncPageAsked.value = false } }
     LaunchedEffect(looksAsked.value) { if (looksAsked.value) { closeAll(); picker = true; looksAsked.value = false } }
     // followed here, not read in composition: a press (every return from an app) would recompose all of home in its first frame
     LaunchedEffect(Unit) { androidx.compose.runtime.snapshotFlow { homePressed.intValue }.collectLatest { n ->

@@ -536,6 +536,29 @@ const v1doc = () => ({
   }
 }
 
+// 11. text to and from the phone (services/Send.js, send.json): each side writes its own two fields only, so texts sent at
+// the same moment both arrive, a stale file the shell saves can't undo the phone's, and a taken text leaves the state
+{
+  server = doc();
+  const a = device("laptop"), F = id => server.fields[`send.json:${id}`]?.v;
+  const phone = (id, v) => { server = setField(structuredClone(server), `send.json:${id}`, v, "phone", clock++); };
+  phone("fromPhone", [{ t: 5, text: "before the laptop had the file" }]);
+  step(a);
+  assert.equal(fs.existsSync(path.join(a.dir, "send.json")), false, "switched off: no file, nothing taken");
+  put(a, "send.json", { fromLaptop: [], fromPhone: [], gotLaptop: 0, gotPhone: 0 }); step(a);
+  assert.equal(get(a, "send.json").fromPhone[0].t, 5);
+  const stale = get(a, "send.json");
+  phone("fromPhone", [{ t: 5, text: "x" }, { t: 6, text: "y" }]); // the phone sends while the laptop does
+  put(a, "send.json", { ...stale, fromLaptop: [{ t: 9, text: "from here" }], gotLaptop: 5 }); step(a);
+  assert.deepEqual([F("fromPhone").length, F("fromLaptop").length, F("gotLaptop")], [2, 1, 5]);
+  assert.equal(get(a, "send.json").fromPhone.length, 2);
+  phone("fromPhone", [{ t: 6, text: "y" }]); phone("gotPhone", 9); step(a); // both took: both drop
+  assert.deepEqual([get(a, "send.json").fromPhone.length, get(a, "send.json").gotPhone], [1, 9]);
+  put(a, "send.json", { ...get(a, "send.json"), fromLaptop: [], gotLaptop: 6 }); step(a);
+  phone("fromPhone", []); step(a);
+  assert.equal(JSON.stringify(server).includes("from here"), false, "a taken text is gone from the state");
+}
+
 function sumsOf(d, id) { return Object.fromEntries(Object.entries(sums(d, id)).filter(([, n]) => n)); }
 fs.rmSync(tmp, { recursive: true });
 console.log("crema sync: all checks pass");

@@ -138,6 +138,13 @@ ColumnLayout {
         on: Prefs.findMouse
         onFlip: v => Prefs.set("findMouse", v)
     }
+    Toggle {
+        icon: "smartphone"
+        title: "Send text and links"
+        sub: "To and from the paired phone, sealed in the sync"
+        on: Prefs.sendText
+        onFlip: v => Prefs.set("sendText", v)
+    }
     PageRow {
         visible: !root.embedded
         icon: "hourglass_empty"

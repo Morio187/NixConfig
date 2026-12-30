@@ -134,8 +134,22 @@ Item {
                     text: root.modelData?.body ?? ""
                     textFormat: Text.StyledText
                     wrapMode: Text.WordWrap
-                    maximumLineCount: 2
+                    maximumLineCount: root.modelData?.lasting ? 12 : 2
                     color: Theme.c.inkSoft
+                }
+                Row {
+                    visible: root.modelData?.lasting ?? false
+                    spacing: 6
+                    Repeater {
+                        model: root.modelData?.lasting ? Array.from(root.modelData.actions) : []
+                        Tap {
+                            required property var modelData
+                            width: label.implicitWidth + 16
+                            height: 28
+                            onClicked: modelData.invoke()
+                            Txt { id: label; anchors.centerIn: parent; text: parent.modelData.text; color: Theme.c.accent; font.weight: Font.Medium }
+                        }
+                    }
                 }
                 Txt {
                     Layout.fillWidth: true

@@ -49,7 +49,7 @@ object WebSuggest {
 
     // the suggestions for q. The pause and the request end at once with the caller (the next letter typed)
     suspend fun of(ctx: Context, q: String, open: Open): List<String> {
-        if (!on(ctx)) return emptyList()
+        if (!on(ctx) || SendText.on(ctx) && SendText.toSend(q) != null) return emptyList()
         val t = wants(q, open.pasted) ?: return emptyList()
         open.answers[t]?.let { return it }
         delay(PAUSE)
