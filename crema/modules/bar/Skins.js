@@ -3331,7 +3331,72 @@ const recast = {
             { f: "#f0e6c8", s: "#6a5a3a", w: 0.3, d: "M11.4 0.6Q11.2 -3.6 12.2 -5Q13.4 -5.2 13.9 -3.8Q14.2 -1.2 13.9 0.6Z" + T },
             { f: "#c8945a", s: "#4a3016", w: 0.3, d: "M10.4 -0.4H20.6L19.6 5.2H11.4Z" + T }, { f: "#a8743e", d: "M18.2 -0.4H20.6L19.6 5.2H17.8Z" + T },
             { s: "#7a4e24", w: 0.3, d: "M10.6 1.4H20.4M10.9 3H20.1M11.2 4.5H19.8M13.4 -0.4V5.2M15.8 -0.4V5.2" + T },
-            { f: "#d8a868", s: "#4a3016", w: 0.3, d: "M10 -1.2H21V0.4H10Z" + T }] }; }
+            { f: "#d8a868", s: "#4a3016", w: 0.3, d: "M10 -1.2H21V0.4H10Z" + T }] }; },
+    // a white shirt with a red tie; over the shoulder a cricket bat laid stiff: a long wrapped grip low at the front, round
+    // shoulders, then a broad flat willow blade standing up behind the head, a paler edge down one side, a scuffed toe
+    // (b7-bat/w4 for the blade's width against the grip and its shoulders; w3 for the ridge down the back of the blade)
+    "kenyan-ristretto": () => { const T = "M8 2M22 5"; // the bat laid stiff
+        return { name: "Shaun of the Bread", tags: ["common"], stripes: false,
+        body: [{ f: "#f2f2ee", uv: true, d: "M-0.5 -0.6H21V8.4H-0.5Z" }, { f: "#d2d6dc", uv: true, d: "M-0.5 5.6H21V8.4H-0.5Z" }, { s: "#8c919c", w: 0.3, uv: true, d: "M-0.5 -0.6H21V8.4H-0.5M12.6 0V8.2" },
+            { s: "#1c1a1c", w: 1.6, d: "M8.2 6.4L10.6 1" + T }, { s: "#c23a30", w: 1, d: "M8.2 6.4L10.6 1" + T }, { s: "#7a1e18", w: 0.25, d: "M8 5.4L9.2 5.9M8.5 4.2L9.7 4.7M9 3L10.2 3.5M9.6 1.8L10.8 2.3" + T },
+            { f: "#e2c084", s: "#4a3216", w: 0.35, d: "M9.9 0.9Q8.3 0.2 8.7 -1.2L12.8 -11Q15.4 -11.8 17.2 -9.2L13.2 0.4Q12.6 1.7 11 1.4Z" + T },
+            { f: "#c69c5a", d: "M11 1.4Q12.6 1.7 13.2 0.4L17.2 -9.2Q16.6 -10.2 15.8 -10.7L11.6 -0.4Z" + T }, { s: "#f4dfb0", w: 0.4, d: "M10 -1L13.8 -10.2" + T }],
+        top: [{ f: "#f2f2ee", s: "#8c919c", w: 0.25, d: "M2 10L6.5 12.2L5.1 13.7L1.4 11.6Z" }, { f: "#f2f2ee", s: "#8c919c", w: 0.25, d: "M11 10L6.5 12.2L7.9 13.7L11.6 11.6Z" },
+            { f: "#c8281e", s: "#6a100a", w: 0.25, d: "M5.5 11.5H7.5L7 12.3L7.6 13.4L6.5 14.1L5.4 13.4L6 12.3Z" }] }; },
+    // a big white blanket over the whole cat, up over the ears as a hood and falling to the floor in heavy folds, a woven
+    // blue band near its edge; between its edges at the chest one warm light glows through (the basket of the first draft
+    // bent with the back, so it was dropped; b7-towel/w6 for the heavy folds of a thrown blanket)
+    "colombian-ristretto": () => ({ name: "E.T. the Extra-Purrestrial", tags: ["common"], stripes: false,
+        body: [{ f: "#f1f0ea", uv: true, low: true, d: "M-0.5 -0.9H21.2L21.6 12.6L18 13L14 12.5L9 13L4 12.6L-0.5 13Z" }, { f: "#d3d7de", uv: true, low: true, d: "M-0.5 7.6L6 8.4L13 7.8L21.4 8.6L21.6 12.6L18 13L14 12.5L9 13L4 12.6L-0.5 13Z" },
+            { s: "#6f93bd", w: 0.7, uv: true, low: true, d: "M-0.5 10.8L4 10.5L9 10.9L14 10.4L18 10.9L21.5 10.5" }, { s: "#9aa2ae", w: 0.35, uv: true, low: true, d: "M21.6 12.6L18 13L14 12.5L9 13L4 12.6L-0.5 13M4.6 1L5.4 9M10 0.4L9.6 9.4M15.6 0.8L16.4 9M-0.5 -0.9H21.2" }],
+        leg: [{ up: true, uv: true, f: "#f1f0ea", d: "M-3 -4H24V12.4H-3Z" }],
+        behind: [{ f: "#b9bfc9", d: HOOD + "L6.5 9Z" }],
+        top: [{ f: "#f1f0ea", s: "#9aa2ae", w: 0.3, d: HOOD + HOODRIM + "Z" }, { s: "#9aa2ae", w: 0.4, d: "M9.4 13.4" + HOODRIM }, { s: "#d3d7de", w: 0.4, d: "M7.4 1.8Q11.4 2.8 12.2 7.6" },
+            { f: "#ff9a4a", o: 0.35, d: oval(6.5, 13.2, 1.9, 1.25) }, { f: "#ff5a2a", d: oval(6.5, 13.25, 1.05, 0.95) }, { f: "#ffd8a0", d: oval(6.3, 13.1, 0.45, 0.4) }] }),
+    // a bulky orange life vest in stitched panels, a dark opening at the neck, two black straps with pale buckles; on the
+    // back, laid stiff, a short wooden oar with a long narrow blade (b7-vest/w5 for the padded panels, the thick collar and
+    // the straps round it; b7-oar/w1 for the oar's long blade running into its shaft)
+    "sumatran-ristretto": () => { const T = "M8 2M22 5"; // the oar laid stiff
+        return { name: "Life of Pie", tags: ["common"], stripes: false,
+        body: [{ s: "#3a2410", w: 1.3, d: "M9.6 5.6L15 0.4" + T }, { s: "#c08a4a", w: 0.8, d: "M9.6 5.6L15 0.4" + T },
+            { f: "#d8a45e", s: "#3a2410", w: 0.3, d: "M13.8 0.4Q14.6 -2.4 19.6 -6.4Q21.6 -6.9 21.4 -4.8Q18.8 0.4 15.6 2Z" + T }, { s: "#f0cc90", w: 0.3, d: "M15.4 0.4L20.2 -5" + T },
+            { f: "#ef7a1c", s: "#8a3a06", w: 0.35, uv: true, d: "M0.6 -1.8Q7 -2.6 13.6 -1.8V9.8Q7 10.6 0.6 9.8Z" }, { f: "#c85a0c", uv: true, d: "M0.6 7H13.6V9.8Q7 10.6 0.6 9.8Z" },
+            { s: "#8a3a06", w: 0.35, uv: true, d: "M4.8 -2.1V10M9.2 -2.1V10" }, { s: "#ffb060", w: 0.35, uv: true, d: "M1.6 -0.9H4M5.8 -1.1H8.2M10.2 -0.9H12.6" },
+            { s: "#1c1a1c", w: 0.9, uv: true, d: "M0.6 2H13.6M0.6 6H13.6" }, { f: "#d8dce0", s: "#1c1a1c", w: 0.2, uv: true, d: "M6 1.2H8V2.8H6Z" }, { f: "#d8dce0", s: "#1c1a1c", w: 0.2, uv: true, d: "M6 5.2H8V6.8H6Z" }],
+        top: [{ f: "#ef7a1c", s: "#8a3a06", w: 0.3, d: "M0.8 9.6Q6.5 13.2 12.2 9.6L12.8 12.1Q6.5 16.2 0.2 12.1Z" }, { s: "#ffb060", w: 0.35, d: "M2 11.1Q6.5 13.7 11 11.1" }] }; },
+    // white hair swept back from the brow and down the nape; two sword hilts over one shoulder, laid stiff, crossed, one
+    // long and one short, each with a straight guard and a round pommel; dark studded leather (b7-swords/w4 and w6 for the
+    // long grip, the straight guard and the round pommel)
+    "honduran-ristretto": () => { const T = "M8 2M22 5"; // the two swords laid stiff
+        return { name: "The Itcher", tags: ["common"], stripes: false,
+        body: [{ s: "#141518", w: 1.5, d: "M18 8.8L12.4 -0.8M10.4 8.8L16.2 1.2" + T }, { s: "#5a4630", w: 0.9, d: "M18 8.8L12.4 -0.8M10.4 8.8L16.2 1.2" + T },
+            { f: "#3a3436", uv: true, d: "M-0.5 -0.6H21V9.6H-0.5Z" }, { f: "#2a2528", uv: true, d: "M-0.5 6H21V9.6H-0.5Z" }, { s: "#6e6468", w: 0.35, uv: true, d: "M-0.5 -0.6H21" },
+            { f: "#b8bcc4", uv: true, d: [3, 6, 9, 12, 15, 18].map(x => oval(x, 2, 0.35, 0.35) + oval(x + 1.5, 4.6, 0.35, 0.35)).join("") }, { s: "#7a5a34", w: 0.8, uv: true, d: "M4 -0.6L10 9.4" },
+            { s: "#141518", w: 1.4, d: "M16.2 1.2L18.6 -2" + T }, { s: "#8a5a34", w: 0.85, d: "M16.2 1.2L18.6 -2" + T }, { s: "#1e2026", w: 1.2, d: "M14.2 0L18 2.8" + T }, { s: "#c4c8d0", w: 0.7, d: "M14.2 0L18 2.8" + T }, { f: "#c4c8d0", s: "#1e2026", w: 0.25, d: oval(18.9, -2.5, 0.8, 0.8) + T },
+            { s: "#141518", w: 1.4, d: "M12.4 -0.8L9.6 -5.8" + T }, { s: "#6a3a2a", w: 0.85, d: "M12.4 -0.8L9.6 -5.8" + T }, { s: "#1e2026", w: 1.2, d: "M10.2 0.4L14.6 -2" + T }, { s: "#d8c070", w: 0.7, d: "M10.2 0.4L14.6 -2" + T }, { f: "#d8c070", s: "#1e2026", w: 0.25, d: oval(9.2, -6.5, 0.85, 0.85) + T }],
+        behind: [{ f: "#dfe3ea", s: "#7e8696", w: 0.3, d: "M3 4.6Q3.2 0.2 6.8 -0.2Q10.4 0 11.6 2.6Q13.8 4.6 14.6 8.2Q15 11.4 16 13.4Q13.8 13.2 13 12Q12.8 13.4 11.6 14.2L8.6 9Z" }],
+        top: [{ f: "#eef0f4", s: "#7e8696", w: 0.25, d: "M4.2 3.9Q4.2 1.2 6.4 0.6Q8.6 0.4 9.2 2.2Q9.4 3 9 4.2Q8 2.9 7 3.2Q6.4 3.4 6 4.6Q5.4 3.4 4.2 3.9Z" }, { s: "#b4bcc8", w: 0.3, d: "M5.2 3Q5.6 1.8 6.8 1.4M7.6 2.6Q7.8 1.8 7.4 1.2" }, { s: "#c4ccd6", w: 0.35, d: "M12 6.6Q13.2 9 13.6 11.4" }] }; },
+    // a saucepan worn upside down between the ears: a flat base on top, straight sides, a rolled rim, one long dark handle
+    // out to the side and slightly up (b7-pan/w5 for the straight sides, the rim and the long black handle with its socket)
+    "java-ristretto": () => { const T = "M8 2M22 5"; // the flower laid stiff
+        return { name: "Plants vs. Zoomies", tags: ["common"], stripes: false,
+        body: [{ s: "#1e4a18", w: 1.2, d: "M14.6 5.4Q15.8 1.4 15 -2.4" + T }, { s: "#58a838", w: 0.7, d: "M14.6 5.4Q15.8 1.4 15 -2.4" + T },
+            { f: "#58a838", s: "#1e4a18", w: 0.25, d: "M15.2 2.6Q17 -0.4 20 0.6Q18.6 3.4 15.2 2.6ZM15 3.4Q12.8 0.8 10.2 2.2Q11.8 4.6 15 3.4Z" + T },
+            { f: "#ffc822", s: "#8a5a04", w: 0.25, d: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => { const a = k * Math.PI / 5; return oval(r2(15 + 2.7 * Math.cos(a)), r2(-5 + 2.7 * Math.sin(a)), 1.25, 1.25); }).join("") + T },
+            { f: "#7a4a1c", s: "#4a2a0c", w: 0.25, d: oval(15, -5, 2.1, 2.1) + T }, { f: "#a8702c", d: oval(14.5, -5.5, 0.9, 0.8) + T }],
+        top: [{ s: "#6c6e78", w: 1.7, d: "M3 1.9L-5.4 -0.7" }, { s: "#26262b", w: 1.1, d: "M0.6 1.2L-5.2 -0.6" }, { s: "#b4bac4", w: 0.9, d: "M3 1.9L0.4 1.1" },
+            { f: "#b4bac4", s: "#3a3e46", w: 0.35, d: "M2.2 3.4L2.5 -0.9Q2.6 -1.8 3.5 -1.8H9.5Q10.4 -1.8 10.5 -0.9L10.8 3.4Z" }, { f: "#8a909c", d: "M8.6 -1.8H9.5Q10.4 -1.8 10.5 -0.9L10.8 3.4H8.8Z" }, { s: "#eef1f5", w: 0.5, d: "M3.9 -0.8L3.7 2.4" },
+            { f: "#ccd1d8", s: "#3a3e46", w: 0.3, d: "M1.6 3H11.4V4.2H1.6Z" }] }; },
+    // a tartan dressing gown to below the belly, a plain shawl collar; over the back the large thing, a
+    // plain cream towel hanging past the hem, two teal bands near its end and a short fringe (b7-robe/w3 for the shawl collar and the
+    // belt; b7-tartan/w1 for the broad bands with fine lines; b7-towel/w3 for the towel's woven band)
+    "costa-rican-ristretto": () => ({ name: "The Hitchpurrer's Guide to the Galaxy", tags: ["common"], stripes: false,
+        body: [{ f: "#8e2a2e", uv: true, d: "M-0.5 -0.6H21V11H-0.5Z" }, { s: "#24344e", w: 1.5, o: 0.75, uv: true, d: "M3.4 0.4V10M10.2 0.4V10M17 0.4V10M0.4 3H20M0.4 9H20" }, { s: "#e8c86a", w: 0.25, uv: true, d: "M6.8 -0.6V11M13.6 -0.6V11M-0.5 0.9H21M-0.5 6.2H21" },
+            { s: "#4a1216", w: 0.4, uv: true, d: "M-0.5 11H21" }, 
+            { f: "#f4efdc", s: "#6e6a52", w: 0.35, uv: true, low: true, d: "M8.6 -1.9Q11.4 -2.7 14 -1.9L15.2 5L15.4 12.4H8.6L8.2 5Z" }, { f: "#d6cfb2", uv: true, low: true, d: "M12.8 -2.2L14 -1.9L15.2 5L15.4 12.4H13.4L13.4 5Z" },
+            { s: "#c4bc9a", w: 0.3, uv: true, low: true, d: "M10 -1.8L10 7M11.8 -2L11.8 7" }, { s: "#3f8f8a", w: 0.8, uv: true, low: true, d: "M8.5 8.6H15.3M8.5 10.2H15.4" }, { s: "#6e6a52", w: 0.35, uv: true, low: true, d: "M9 12.4V13.6M10.2 12.4V13.6M11.4 12.4V13.6M12.6 12.4V13.6M13.8 12.4V13.6M15 12.4V13.6" }],
+        leg: [{ up: true, uv: true, hind: true, f: "#8e2a2e", d: "M-3 -4H24V11H-3Z" }, { hind: true, sit: true, f: "#8e2a2e", d: "M-3 -5.5H5.4V5.5H-3Z" }],
+        top: [{ f: "#2c4468", s: "#101a2a", w: 0.3, d: "M0.8 9.2Q3 11.2 6.4 11.9Q10 11.2 12.2 9.2L12.8 11.3Q10.6 13.5 6.7 14.3Q2.4 13.5 0.2 11.3Z" }, { s: "#6f8cb8", w: 0.3, d: "M1.5 10.5Q3.4 12.4 6.6 13.1Q10 12.4 11.7 10.5" }] })
 };
 for (const id in recast) {
     const r = recast[id]();
