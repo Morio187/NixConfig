@@ -141,7 +141,7 @@ ColumnLayout {
     Toggle {
         icon: "smartphone"
         title: "Send text and links"
-        sub: "To and from the paired phone, sealed in the sync"
+        sub: "The phone gets it when its home is next open"
         on: Prefs.sendText
         onFlip: v => Prefs.set("sendText", v)
     }

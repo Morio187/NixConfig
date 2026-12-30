@@ -536,7 +536,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                 item { row(Sync.headline(true, laptop, say), Sync.lastLine(synced, failed, now, say), tag = "sync-status", i = 0, n = 2) }
                 item { row(Sync.pending(dirty, synced, say), if (dirty) "Made on this phone and kept here; they go at the next sync" else null, tag = "sync-pending", i = 1, n = 2) }
                 item { header("Text and links") }
-                item { row("Send text and links", "To and from the laptop: share a text to crema, or type “send” and the words in the search", checked = SendText.on(ctx), switchTag = "send-text",
+                item { row("Send text and links", "To and from the laptop: share a text to crema, or type “send” and the words in the search. What the laptop sends arrives when home is next open", checked = SendText.on(ctx), switchTag = "send-text",
                         onCheck = { Haptics.toggle(feel, it); SendText.switch(ctx, it) }) }
                 // what the laptop sent: a tap copies it, a link opens only from its own button
                 if (texts.isNotEmpty()) item { header("From the laptop") }

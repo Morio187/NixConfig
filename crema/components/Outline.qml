@@ -71,6 +71,7 @@ Shape {
     visible: drawn
     preferredRendererType: Shape.CurveRenderer
 
+    property int turn: 0 // which place the paint's drips take (a tile gives its name's length), so no two tiles drip alike
     readonly property real slab: tall ? 9 : 5 // the block's top and right faces
     // a closed line through points, soft at each of them (the paint's edge)
     function soft(p: var): string {
@@ -85,11 +86,12 @@ Shape {
         const nx = Math.max(3, Math.round(w / step)), ny = Math.max(2, Math.round(h / step));
         for (let k = 0; k < nx; k++) p.push([i + (w - 2 * i) * (k + 0.5) / nx, at(n++)]);
         for (let k = 0; k < ny; k++) p.push([w - at(n++), i + (h - 2 * i) * (k + 0.5) / ny]);
-        const drip = (x, r, l) => p.push([x + r * 1.9, h - i - 1], [x + r, h - i + 1], [x + r, h - i + l], [x - r, h - i + l], [x - r, h - i + 1], [x - r * 1.9, h - i - 1]);
-        const drips = tall ? [[w * 0.8, 4.5, 13], [w * 0.7, 3, 7]] : [[w * 0.76, 3, 5]];
+        const drip = (x, r, l) => p.push([x + r * 2.2, h - i - 0.5], [x + r * 0.9, h - i], [x + r * 0.8, h - i + l * 0.5], [x + r * 1.5, h - i + l * 0.75], [x + r * 0.9, h - i + l + r * 0.6], [x - r * 0.9, h - i + l + r * 0.6], [x - r * 1.5, h - i + l * 0.75], [x - r * 0.8, h - i + l * 0.5], [x - r * 0.9, h - i], [x - r * 2.2, h - i - 0.5]);
+        const u = turn * 0.37 % 1, near = turn % 2 ? 1 : -1; // the long drip's place, the short one before or after it
+        const drips = (tall ? [[w * 0.8, 5, 13], [w * 0.7, 3.6, 6]] : [[w * (0.24 + 0.5 * u), 3.2, 6], [w * (0.24 + 0.5 * u) + near * 17, 2.6, 2.5]]).sort((a, b) => b[0] - a[0]);
         for (let k = nx - 1; k >= 0; k--) {
             const x = i + (w - 2 * i) * (k + 0.5) / nx;
-            if (drips.length && x < drips[0][0]) drip(...drips.shift());
+            while (drips.length && x < drips[0][0]) drip(...drips.shift());
             p.push([x, h - at(n++)]);
         }
         for (let k = ny - 1; k >= 0; k--) p.push([at(n++), i + (h - 2 * i) * (k + 0.5) / ny]);
@@ -183,7 +185,7 @@ Shape {
             return d + `V${h - i}Z`;
         }
         if (kind === "fan") { // each upper corner three scallops on a quarter circle round (R, R)
-            const R = tall ? 18 : Math.min(13, h * 0.32), q = R - i, at = a => [R - q * Math.cos(a), R - q * Math.sin(a)], t = Math.PI / 6;
+            const R = tall ? 21 : Math.min(15, h * 0.32), q = R - i, at = a => [R - q * Math.cos(a), R - q * Math.sin(a)], t = Math.PI / 6;
             const [ax, ay] = at(t), [bx, by] = at(2 * t), r = q * 0.3;
             return `M${i} ${h - i}V${R}A${r} ${r} 0 0 1 ${ax} ${ay}A${r} ${r} 0 0 1 ${bx} ${by}A${r} ${r} 0 0 1 ${R} ${i}H${w - R}`
                 + `A${r} ${r} 0 0 1 ${w - bx} ${by}A${r} ${r} 0 0 1 ${w - ax} ${ay}A${r} ${r} 0 0 1 ${w - i} ${R}V${h - i}Z`;
@@ -228,20 +230,37 @@ Shape {
         joinStyle: ShapePath.MiterJoin
         PathSvg { path: root.drawn && root.width > 0 ? root.d(root.width, root.height, root.edge / 2) : "" }
     }
-    // group three's second colour: the brush stroke, the block's top face, the shell's ribs are lines (below)
+    // group three's second colour: the brush stroke, the block's top face, the brass shells (their ribs are lines, below)
     ShapePath {
         readonly property string k: root.drawn && root.width > 0 ? root.kind : ""
-        fillColor: k === "brushed" ? Theme.c.ink : k === "block" ? Theme.c.accentSoft : "transparent"
+        fillColor: k === "brushed" ? Theme.c.ink : k === "block" ? Theme.c.accentSoft : k === "fan" ? Theme.c.brass : "transparent"
         strokeColor: "transparent"
         PathSvg {
             path: {
                 const w = root.width, h = root.height, t = root.tall, s = root.slab;
                 if (root.kind === "block" && w > 0) return `M0 ${s}L${s} 0H${w}L${w - s} ${s}Z`;
+                if (root.kind === "fan" && w > 0) { // the two shells, filled
+                    const R = t ? 21 : Math.min(15, h * 0.32), q = R - 0.5, r = q * 0.3, T = Math.PI / 6, X = n => R - q * Math.cos(n * T), Y = n => R - q * Math.sin(n * T);
+                    const half = (f, s) => `M${f(R)} ${R}L${f(0.5)} ${R}` + [1, 2, 3].map(n => `A${r} ${r} 0 0 ${s} ${f(X(n))} ${Y(n)}`).join("") + "Z";
+                    return half(x => x, 1) + half(x => w - x, 0);
+                }
                 if (root.kind !== "brushed" || w <= 0) return "";
                 const a = t ? 10 : 5, b = a * 0.75, e = w * (t ? 0.94 : 0.9), f = h * (t ? 0.86 : 0.8), o = t ? 3 : 1.5; // the two arms' weight, their ends, the overshoot
                 return `M${-o} ${a * 0.4}Q${-o} ${-o} ${a} ${-o}C${w * 0.3} ${-o - 0.6} ${w * 0.6} ${0.4} ${e} ${-0.4}L${e - a * 2.2} ${a * 0.16}H${e + a}L${e - a * 1.4} ${a * 0.42}L${e - a * 0.4} ${a * 0.6}`
                     + `C${w * 0.6} ${a * 0.62} ${w * 0.3} ${a * 0.8} ${b + 2} ${a - o * 0.4}Q${b - 0.4} ${a} ${b - 0.6} ${a + 3}C${b - 0.2} ${h * 0.35} ${b * 0.7} ${h * 0.6} ${b * 0.6} ${f - a}`
                     + `L${b * 0.35} ${f + a * 0.8}L${b * 0.2} ${f - a * 0.6}L${-0.4} ${f + a * 0.2}C${-o * 0.8} ${h * 0.6} ${-o * 0.4} ${h * 0.3} ${-o} ${a * 0.4}Z`;
+            }
+        }
+    }
+    ShapePath { // the shells' ribs, cut into the brass
+        fillColor: "transparent"
+        strokeColor: root.drawn && root.kind === "fan" ? Theme.c.surface : "transparent"
+        strokeWidth: root.tall ? 1.2 : 0.9
+        PathSvg {
+            path: {
+                if (root.kind !== "fan" || root.width <= 0) return "";
+                const w = root.width, R = root.tall ? 21 : Math.min(15, root.height * 0.32), q = R - 1;
+                return [15, 30, 45, 60, 75].map(g => { const c = R - q * Math.cos(g * Math.PI / 180), y = R - q * Math.sin(g * Math.PI / 180); return `M${R} ${R}L${c} ${y}M${w - R} ${R}L${w - c} ${y}`; }).join("");
             }
         }
     }
@@ -328,10 +347,8 @@ Shape {
                         + `M${w - e} ${h - 30}Q${w - e - 3} ${h - 6} ${w - e - 30} ${h - e}M${w - e} ${h - 18}Q${w - e - 3} ${h - 5} ${w - e - 18} ${h - e}`;
                 if (k === "pillars" && root.tall) // a flute down each shaft, clear of the content
                     return [8.5, w - 8.5].map(x => `M${x} 14V${h - 14}`).join("");
-                if (k === "fan") { // the ribs from the shell's hinge, and two more upright lines inside each side
-                    const R = root.tall ? 18 : Math.min(13, h * 0.32), t = Math.PI / 6, rib = a => { const x = R - (R - 3) * Math.cos(a), y = R - (R - 3) * Math.sin(a); return `M${R} ${R}L${x} ${y}M${w - R} ${R}L${w - x} ${y}`; };
-                    return rib(t) + rib(2 * t) + (root.tall ? `M4 ${R}V${h}M7 ${R}V${h}M${w - 4} ${R}V${h}M${w - 7} ${R}V${h}` + rib(0) + rib(3 * t) : "");
-                }
+                if (k === "fan") // two more upright lines inside each side
+                    return root.tall ? `M4 22V${h}M7 22V${h}M${w - 4} 22V${h}M${w - 7} 22V${h}` : "";
                 if (k === "picket" && root.tall) // grass at the foot of both ends
                     return `M4 ${h - 1}Q3 ${h - 10} 1 ${h - 14}M7 ${h - 1}Q7 ${h - 12} 9 ${h - 17}M11 ${h - 1}Q12 ${h - 7} 16 ${h - 10}`
                         + `M${w - 4} ${h - 1}Q${w - 3} ${h - 10} ${w - 1} ${h - 14}M${w - 7} ${h - 1}Q${w - 7} ${h - 12} ${w - 9} ${h - 17}M${w - 11} ${h - 1}Q${w - 12} ${h - 7} ${w - 16} ${h - 10}`;

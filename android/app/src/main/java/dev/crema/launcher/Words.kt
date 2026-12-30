@@ -357,7 +357,7 @@ object Words {
         "Mensa menu" to R.string.w_mensa,
         "Send text and links" to R.string.w_send_text,
         "Text and links" to R.string.w_send_text_head,
-        "To and from the laptop: share a text to crema, or type “send” and the words in the search" to R.string.w_send_text_sub,
+        "To and from the laptop: share a text to crema, or type “send” and the words in the search. What the laptop sends arrives when home is next open" to R.string.w_send_text_sub,
         "From the laptop" to R.string.w_send_from,
         "Send to the laptop" to R.string.w_send_to,
         "Send to the laptop: “%1\$s”" to R.string.w_send_to_words,

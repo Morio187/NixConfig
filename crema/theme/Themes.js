@@ -592,19 +592,19 @@ const worlds = {
         outline: "pixel", button: "pixel", slider: "strike", switch: "choice", pip: "heart" },
     // group three, five games (plans/themes-g3-design.md)
     // paint over the edge with two drips, a roller, a tank that fills, a splat
-    inkturf: { round: 0, border: 2, solid: true, display: "Knewave", ui: "Kanit", weight: 500,
+    inkturf: { glyphs: "wetpaint", round: 0, border: 2, solid: true, display: "Knewave", ui: "Kanit", figures: "all", weight: 500, second: ["#2fd65c", "#3aff6a"], titleGap: 6,
         outline: "splat", button: "splat", slider: "roller", switch: "ink", pip: "splash" },
     // one heavy stroke along the top and down the left, a stroke up to the value, a ring that closes, a blossom
-    sumie: { round: 0, border: 0, solid: true, display: "Linden Hill", ui: "Goudy Bookletter 1911", track: 1, text: 1.08,
+    sumie: { glyphs: "inkwash", round: 0, border: 0, solid: true, display: "Linden Hill", ui: "Goudy Bookletter 1911", track: 1, text: 1.08,
         outline: "brushed", button: "brushed", slider: "stroke", switch: "ring", pip: "blossom" },
-    // a slab with a lit top and a shaded side, steps to the value, a crank that joins a path, a cube
-    impossible: { round: 0, border: 0, solid: true, display: "Lexend Exa", ui: "Lexend", figures: "ui", track: 1, weight: 500,
-        outline: "block", button: "block", slider: "stairs", switch: "crank", pip: "cube" },
+    // a slab with a lit top and a shaded side, steps to the value, a path that joins up, a cube
+    impossible: { glyphs: "isles", round: 0, border: 0, solid: true, display: "Lexend Exa", ui: "Lexend", figures: "ui", track: 1, weight: 500,
+        outline: "block", button: "block", slider: "stairs", switch: "path", pip: "cube" },
     // fence tips, a hose and its nozzle, a gate, webbed prints
-    gardenhonk: { round: 0, border: 2, solid: true, display: "Sniglet", ui: "Nunito", weight: 700,
+    gardenhonk: { glyphs: "hedge", round: 0, border: 2, solid: true, display: "Sniglet", ui: "Nunito", figures: "all", weight: 700,
         outline: "picket", button: "picket", slider: "hose", switch: "gate", pip: "print" },
     // a shell in each upper corner, a glass pipe, a valve wheel, a porthole
-    rapture: { round: 0, border: 1, solid: true, display: "Jost*", ui: "Spectral", figures: "ui", caps: true, track: 4, weight: 600,
+    rapture: { glyphs: "deepbrass", round: 0, border: 1, solid: true, display: "Jost*", ui: "Spectral", figures: "ui", caps: true, track: 4, weight: 600,
         outline: "fan", button: "fan", slider: "gauge", switch: "valve", pip: "porthole" }
 };
 // ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
@@ -676,7 +676,12 @@ const props = {
     underworld: { emblem: "prop_crest", tool: "prop_bident", battery: "prop_amphora", money: ["obol", "obols", "prop_obol"], counter: "prop_lyre", tray: "prop_ferry", rail: "scroll" },
     vaultbrew: { emblem: "prop_shelter", tool: "prop_spanner", battery: "prop_powercell", money: ["bottle cap", "bottle caps", "prop_crimpcap"], counter: "prop_wireless", tray: "prop_lunchtin", rail: "plank" },
     powersuit: { emblem: "prop_divehelm", tool: "prop_grapple", battery: "prop_airtank", money: ["spore", "spores", "prop_spore"], counter: "prop_mapscreen", tray: "prop_crate", rail: "card" },
-    determination: { emblem: "prop_spark", tool: "prop_twig", battery: "prop_heartcell", money: ["button", "buttons", "prop_button"], counter: "prop_signpost", tray: "prop_carton", rail: "card" }
+    determination: { emblem: "prop_spark", tool: "prop_twig", battery: "prop_heartcell", money: ["button", "buttons", "prop_button"], counter: "prop_signpost", tray: "prop_carton", rail: "card" },
+    inkturf: { emblem: "prop_paintroller", tool: "prop_widebrush", battery: "prop_inktank", money: ["drop", "drops", "prop_inkdrop"], counter: "prop_turfflag", tray: "prop_paintbucket", rail: "tag" },
+    sumie: { emblem: "prop_inkbrush", tool: "prop_foldfan", battery: "prop_gourd", money: ["petal", "petals", "prop_petalfive"], counter: "prop_hangscroll", tray: "prop_inkstone", rail: "scroll" },
+    impossible: { emblem: "prop_onionspire", tool: "prop_handcrank", battery: "prop_glasslamp", money: ["tile", "tiles", "prop_isocube"], counter: "prop_oddgate", tray: "prop_twindrawer", rail: "card" },
+    gardenhonk: { emblem: "prop_rosecan", tool: "prop_trowel", battery: "prop_teaflask", money: ["carrot", "carrots", "prop_pulledcarrot"], counter: "prop_lawnsign", tray: "prop_picnicbasket", rail: "plank" },
+    rapture: { emblem: "prop_sealight", tool: "prop_handtorch", battery: "prop_glasscell", money: ["token", "tokens", "prop_shelltoken"], counter: "prop_domeradio", tray: "prop_bathysphere", rail: "arch" }
 };
 // ---- words: each world's own idiom where the café had its own (the lock's door sign, the day and night hours, the
 // power menu, Keep awake), never a franchise's catchphrase or a character's name. Theme.word(key, plain) reads them; a
@@ -750,7 +755,12 @@ const words = {
     underworld: vocab("River", "Crossed", "Back from", "below", "Torches up from", "Embers from", "Leave the halls", "Keep the fires fed", "local_fire_department", ["bar the gate", "doze by the river", "take the ferry", "try again", "other hall", "put the fires out"]),
     vaultbrew: vocab("Door", "Sealed", "Welcome back,", "neighbour", "Lamps up from", "Lamps low from", "Leave the shelter", "Generator on", "bolt", ["seal the door", "bunk down", "go outside", "new fuse", "other shelter", "last one out"]),
     powersuit: vocab("Hatch", "Closed", "Suit", "ready", "Glow up from", "Glow down from", "Leave the cavern", "Keep tanks full", "bolt", ["close the hatch", "rest in the suit", "surface", "dive again", "other cavern", "power down"]),
-    determination: vocab("Taking a", "Breather", "Still", "here", "Lights on from", "Lights off from", "Walk away", "Stay awake", "favorite", ["close the door", "nap on the floor", "walk away", "try once more", "other room", "switch it off"])
+    determination: vocab("Taking a", "Breather", "Still", "here", "Lights on from", "Lights off from", "Walk away", "Stay awake", "favorite", ["close the door", "nap on the floor", "walk away", "try once more", "other room", "switch it off"]),
+    inkturf: vocab("Paint", "Drying", "Fresh", "coat", "Bright ink from", "Dark ink from", "Rinse the brushes", "Keep it wet", "format_paint", ["let it dry", "lie down in the wet", "leave the turf", "roll again", "other team", "cap the tanks"]),
+    sumie: vocab("Brush", "Rests", "The sun", "is up", "Morning paper from", "Night ink from", "Roll up the scroll", "Keep the ink wet", "brush", ["cover the stone", "sit under the branch", "leave the table", "a new sheet", "other painter", "wash the brush"]),
+    impossible: vocab("Path", "Folded", "The path", "joins", "Pale stone from", "Violet hour from", "Leave the tower", "Keep it turning", "stairs", ["fold the path", "rest on the steps", "step off", "turn it again", "other traveller", "let the tower sink"]),
+    gardenhonk: vocab("Garden", "Closed", "The gate", "is open", "Gardening from", "Bedtime from", "Leave the garden", "Stay on the lawn", "grass", ["shut the gate", "tuck the beak in", "waddle off", "start over", "other garden", "lock up the garden"]),
+    rapture: vocab("Airlock", "Sealed", "Pressure", "is good", "Lamps up from", "Deep water from", "Leave the city", "Pumps on", "water_drop", ["seal the airlock", "drift a while", "surface", "restart the pumps", "other quarters", "shut the city down"])
 };
 // each world's sound family (assets/sounds/<family>/, made by dev/make-sounds.py); none plays the house's own
 const soundFamilies = {
@@ -766,6 +776,9 @@ const soundFamilies = {
     // group two: a low horn over a held fifth, leaves in the wind; a plucked lyre and a stone door; a relay, a hiss of air
     // and a steel door; a sonar note in a wide cave; short square blips
     grove: ["erdgold"], styx: ["underworld"], bunker: ["vaultbrew"], cavern: ["powersuit"], blips: ["determination"],
+    // group three: wet slaps and drops; a plucked silk string and a wood block; soft bells climbing; a gate, a bicycle
+    // horn far off; a ship's bell under water
+    slosh: ["inkturf"], koto: ["sumie"], isle: ["impossible"], yard: ["gardenhonk"], abyss: ["rapture"],
     toy: ["donutyellow", "orangecouch", "papercompany", "dreamhouse", "pride", "balloonhouse", "littlechef", "yeschef", "cupsaucer", "dalgona"]
 };
 // the sounds a family has its own take on; the rest stay the house's everywhere
@@ -791,7 +804,8 @@ const away = {
     shipscat: "IN HYPERSLEEP", macrodata: "WHILE YOU'RE OUTSIDE", twentytwo: "UNTIL THE NEXT LOOP", hollowroast: "WHILE YOU REST",
     templecrumb: "OUT ON A DIG", biggerboat: "GONE ASHORE", marmalade: "ON THE NEXT TRAIN", pastrybox: "OUT ON AN ERRAND", checkpoint: "OFF SHIFT",
     erdgold: "RIDING THE PLAINS",
-    underworld: "ACROSS THE RIVER", vaultbrew: "OUT IN THE DUST", powersuit: "DEEPER DOWN", determination: "SOMEWHERE ELSE"
+    underworld: "ACROSS THE RIVER", vaultbrew: "OUT IN THE DUST", powersuit: "DEEPER DOWN", determination: "SOMEWHERE ELSE",
+    inkturf: "WHILE IT DRIES", sumie: "UNTIL THE INK DRIES", impossible: "ROUND THE CORNER", gardenhonk: "OUT ON THE LAWN", rapture: "GONE TO THE SURFACE"
 };
 // what every world says where it has no idiom of its own: plain words, never the café's
 const worldPlain = {

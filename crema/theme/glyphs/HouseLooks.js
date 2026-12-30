@@ -6,7 +6,7 @@
 // couch, "staple": Paper company, "patch": Valley farm, "heart": Dream house, "jasmine": Uncle's tea shop, "pass": Yes, chef, "saucer": Cup and saucer, "candy": Dalgona game, "gazebo": Small-town
 // refill, "calling": Phantom roast, "hull": Ship's cat, "bins": Macrodata refill, "hearth": Twenty-two minutes, "lumen": Hollow roast, "carved": Temple of crumb, "barrel": Bigger boat, "luggage": Marmalade platform,
 // "ribbon": Pastry box pink, "stamp": Border stamp, "gilt": Golden tree, "marble": Underworld espresso, "shelter": Vault brew,
-// "visor": Orange power suit). Their marks are the house's, unchanged (House.js, and the shared skeletons it draws in its pen:
+// "visor": Orange power suit, "wetpaint": Ink turf, "inkwash": Sumi-e sunrise, "isles": Impossible pour, "hedge": Garden honk, "deepbrass": Rapture deco). Their marks are the house's, unchanged (House.js, and the shared skeletons it draws in its pen:
 // Glyphs.houseMark); their props are their own, drawn here in the house pen and by its rule (House.rule: a 24 px grid,
 // strokes centred in 3..21, outer corners 2 px and inner 1 px, round caps and joins, an outline with at most one solid
 // accent, the stroke 1.5 real px and the `s` variant at 18 px and under). HouseGlyph draws them.
@@ -794,10 +794,121 @@ var visor = {
         fill: "M10.5 12h3v3.6h-3Z" }
 };
 
+// Ink turf: wet paint, what spreads it and what holds it
+var wetpaint = {
+    // the launcher: a paint roller on its bent wire; the grip solid
+    prop_paintroller: { d: "M4.5 4H17V9.5H4.5ZM17 6.5H20V12.5H12V15.5",
+        fill: "M10.6 15.5h2.8v5.5h-2.8Z" },
+    // the tool: a wide wall brush; the metal band solid
+    prop_widebrush: { d: "M10 11.5V6a2 2 0 0 1 4 0V11.5M7 14.5V16L8 20.5h8l1-4.5V14.5M10.3 17v3.5M13.7 17v3.5",
+        fill: "M6.5 11.5h11v3h-11Z" },
+    // the battery: a glass tank of ink, filling; the cap solid
+    prop_inktank: { d: "M6.5 8h11v12.5h-11ZM9.5 8V5.5h5V8",
+        fill: "M8.5 3h7v2.5h-7Z", level: "M6.5 8h11v12.5h-11Z" },
+    // the money: a drop of ink; its light solid
+    prop_inkdrop: { d: "M12 3.5C9 8 6 11 6 14.5a6 6 0 0 0 12 0C18 11 15 8 12 3.5Z",
+        fill: "M15.7 15.5a1.7 1.7 0 1 1 -3.4 0a1.7 1.7 0 1 1 3.4 0Z" },
+    // the counter: a flag on its pole; the blot on it solid
+    prop_turfflag: { d: "M6 21V3.5M6 4.5C9 3 11 6 14 4.8C16 4 17.5 4.5 19 5V13.5C17 12.6 16 12.6 14 13.4C11 14.6 9 11.5 6 13",
+        fill: "M14.5 9.2a2.1 2.1 0 1 1 -4.2 0a2.1 2.1 0 1 1 4.2 0ZM16.7 7.8a0.9 0.9 0 1 1 -1.8 0a0.9 0.9 0 1 1 1.8 0Z" },
+    // the tray: a paint bucket and its wire handle; the paint run over its rim solid
+    prop_paintbucket: { d: "M5.5 9h13l-1.3 11.5H6.8ZM5.5 9a6.5 5.5 0 0 1 13 0",
+        fill: "M5.5 9h13l-.3 2.6c-.2 1.4-2 1.2-2 0c0-.9-1.6-.9-1.6 0v3.2c0 1.7-2.4 1.7-2.4 0v-2.6c0-1-1.7-1-1.7 0c0 1.4-2 1.4-2 0c0-.8-1.4-1-2.5-.6Z" }
+};
+
+// Sumi-e sunrise: a painter's table, one brush, one stone, a branch outside
+var inkwash = {
+    // the launcher: a pointed brush held at a slant; the wet hairs solid
+    prop_inkbrush: { d: "M18.8 3L21 5.2L13.8 12.6L11.4 10.2Z",
+        fill: "M10.4 9.4L14.6 13.6C13.6 17.4 8.6 18.8 3 21C5.2 15.4 6.6 10.4 10.4 9.4Z" },
+    // the tool: a folding fan, open; the rivet solid
+    prop_foldfan: { d: "M12 19L3.5 9.5A12 12 0 0 1 20.5 9.5ZM12 19L7.6 6.9M12 19V6M12 19L16.4 6.9",
+        fill: "M13.6 19a1.6 1.6 0 1 1 -3.2 0a1.6 1.6 0 1 1 3.2 0Z" },
+    // the battery: a water gourd, filling; the stopper solid
+    prop_gourd: { d: "M12 5.5c2 0 3 1.4 3 3c0 1.2-.5 1.8-.5 2.4c2.4.7 4 2.6 4 4.9a6.5 5 0 0 1-13 0c0-2.3 1.6-4.2 4-4.9c0-.6-.5-1.2-.5-2.4c0-1.6 1-3 3-3Z",
+        fill: "M10.7 2.8h2.6v2.8h-2.6Z", level: "M12 5.5c2 0 3 1.4 3 3c0 1.2-.5 1.8-.5 2.4c2.4.7 4 2.6 4 4.9a6.5 5 0 0 1-13 0c0-2.3 1.6-4.2 4-4.9c0-.6-.5-1.2-.5-2.4c0-1.6 1-3 3-3Z" },
+    // the money: a blossom of five petals; its heart solid
+    prop_petalfive: { d: "M15.1 7.5a3.1 3.1 0 1 1 -6.2 0a3.1 3.1 0 1 1 6.2 0ZM19.38 10.61a3.1 3.1 0 1 1 -6.2 0a3.1 3.1 0 1 1 6.2 0ZM17.75 15.64a3.1 3.1 0 1 1 -6.2 0a3.1 3.1 0 1 1 6.2 0ZM12.45 15.64a3.1 3.1 0 1 1 -6.2 0a3.1 3.1 0 1 1 6.2 0ZM10.82 10.61a3.1 3.1 0 1 1 -6.2 0a3.1 3.1 0 1 1 6.2 0Z",
+        fill: "M13.6 12a1.6 1.6 0 1 1 -3.2 0a1.6 1.6 0 1 1 3.2 0Z" },
+    // the counter: a hanging scroll on its cord; the sun painted on it solid
+    prop_hangscroll: { d: "M8 6h8v13.5H8ZM5.8 6h12.4M5.8 19.5h12.4M12 6V3M10 16.5l4-2.2",
+        fill: "M13.7 10.3a1.7 1.7 0 1 1 -3.4 0a1.7 1.7 0 1 1 3.4 0Z" },
+    // the tray: an ink stone with its well; the ink stick beside it solid
+    prop_inkstone: { d: "M3.5 7.5h17v12h-17ZM6 10h7v7H6Z",
+        fill: "M15.3 10h2.6v7h-2.6Z" }
+};
+
+// Impossible pour: towers, water and blocks that join where they can't
+var isles = {
+    // the launcher: a tower under an onion dome; its door solid
+    prop_onionspire: { d: "M8 20.5V12h8v8.5ZM12 2.5V5M8 12C4.8 9.8 8.6 7.2 12 5C15.4 7.2 19.2 9.8 16 12Z",
+        fill: "M10.4 20.5v-3.6a1.6 1.6 0 0 1 3.2 0v3.6Z" },
+    // the tool: a crank on its round axle; the knob solid
+    prop_handcrank: { d: "M12.5 15.5a4.5 4.5 0 1 1-9 0a4.5 4.5 0 1 1 9 0ZM8 15.5L17.5 10.5V7",
+        fill: "M15.7 3h3.6v4.5h-3.6Z" },
+    // the battery: a glass lamp under a pointed roof, filling; its finial solid
+    prop_glasslamp: { d: "M7.5 8.5h9V19h-9ZM6 8.5L12 4.5l6 4ZM5.5 19h13",
+        fill: "M10.9 2h2.2v2.8h-2.2Z", level: "M7.5 8.5h9V19h-9Z" },
+    // the money: a cube seen from its corner; the lit top solid
+    prop_isocube: { d: "M4.5 7.8V16.2L12 20.5L19.5 16.2V7.8M12 12V20.5",
+        fill: "M12 3.5L19.5 7.8L12 12L4.5 7.8Z" },
+    // the counter: an arch with a stair in it; the stair solid
+    prop_oddgate: { d: "M5 20.5V10a7 7 0 0 1 14 0V20.5ZM8.5 20.5V10.5a3.5 3.5 0 0 1 7 0V20.5",
+        fill: "M8.5 20.5v-2.2h2.3v-2.2h2.4v-2.2h2.3v6.6Z" },
+    // the tray: a block with two drawers; their pulls solid
+    prop_twindrawer: { d: "M5 7.5h11v13H5ZM5 7.5L8.5 4H19.5L16 7.5M19.5 4V17L16 20.5M5 14h11",
+        fill: "M9 10h3v1.6H9ZM9 16.6h3v1.6H9Z" }
+};
+
+// Garden honk: a tidy garden, before the bird
+var hedge = {
+    // the launcher: a watering can, spout and two handles; the rose solid
+    prop_rosecan: { d: "M7.5 10h8.5v10.5H7.5ZM16 17.5L20 10M9 10V8a3 3 0 0 1 5.5 0V10M7.5 12C3.8 12 3.8 18 7.5 18",
+        fill: "M18 6.6L22.4 9.4L21.2 11.4L16.8 8.6Z" },
+    // the tool: a hand trowel; the grip solid
+    prop_trowel: { d: "M12 21C8.4 17.5 8.4 14 9 10.5h6C15.6 14 15.6 17.5 12 21ZM12 10.5V8",
+        fill: "M10.5 2.5h3V8h-3Z" },
+    // the battery: a gardener's flask of tea, filling; its cup lid solid
+    prop_teaflask: { d: "M7.5 8h9v12.5h-9ZM16.5 11h2.5v5h-2.5",
+        fill: "M8.5 3.5h7V8h-7Z", level: "M7.5 8h9v12.5h-9Z" },
+    // the money: a carrot; its greens solid
+    prop_pulledcarrot: { d: "M13.8 7.8C17 8.8 17.4 11.2 16.2 13L4.5 20.5C5.6 16 8 10 11 7.8C12 7.2 13 7.4 13.8 7.8ZM9.4 12.4l2.2 1.5M7.9 16l1.6 1",
+        fill: "M14.6 8.4C13.8 5.6 15.2 3.6 16.8 3C17.2 4.4 17.1 5.4 16.7 6.4C18.2 5.6 20 5.7 21.2 6.8C19.8 8.7 17.2 9.5 14.6 8.4Z" },
+    // the counter: a notice on two stakes; the print on it solid
+    prop_lawnsign: { d: "M4 5h16v10H4ZM7 15v6M17 15v6",
+        fill: "M12 13.6L10.8 11.4L8.2 7.9L10.9 8.4L12 6.4L13.1 8.4L15.8 7.9L13.2 11.4Z" },
+    // the tray: a picnic basket under its hoop; the cloth over its rim solid
+    prop_picnicbasket: { d: "M4.5 11h15l-1.5 9.5H6ZM6.5 11a5.5 6.8 0 0 1 11 0M5.4 16.5h13.2",
+        fill: "M9 11h10.5l-2.2 3.8l-2.4-1.7l-2.6 2.1Z" }
+};
+
+// Rapture deco: a proud city under the sea, its brass, its glass and its lamps
+var deepbrass = {
+    // the launcher: a lighthouse, a beam to each side; its roof solid
+    prop_sealight: { d: "M8.8 20.5L10 10.5h4l1.2 10ZM8.5 10.5h7M10 10.5V7h4v3.5M9.4 15.5h5.2M7.5 8.5L4 7.5M16.5 8.5L20 7.5",
+        fill: "M8.8 7L12 3l3.2 4Z" },
+    // the tool: a diver's torch, ribbed; the lens solid
+    prop_handtorch: { d: "M9 10.5h6v10H9ZM6.5 6.5h11L15 10.5H9ZM9 14h6M9 17h6",
+        fill: "M6 3.5h12v3H6Z" },
+    // the battery: a glass cell between two brass caps, filling; the upper cap solid
+    prop_glasscell: { d: "M8 6.5h8v11H8ZM6.5 17.5h11v3h-11Z",
+        fill: "M6.5 3.5h11v3h-11Z", level: "M8 6.5h8v11H8Z" },
+    // the money: a brass token; the shell struck on it solid
+    prop_shelltoken: { d: "M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0Z",
+        fill: "M12 16.8L7 11.2Q7 8.8 9 8.8Q9.8 7.2 12 7.2Q14.2 7.2 15 8.8Q17 8.8 17 11.2Z" },
+    // the counter: a round-topped radio, its grille in three bars; the two knobs solid
+    prop_domeradio: { d: "M5.5 20.5V10.5a6.5 7 0 0 1 13 0V20.5ZM9 9v5M12 7.5V14M15 9v5",
+        fill: "M10.8 17.4a1.4 1.4 0 1 1 -2.8 0a1.4 1.4 0 1 1 2.8 0ZM16 17.4a1.4 1.4 0 1 1 -2.8 0a1.4 1.4 0 1 1 2.8 0Z" },
+    // the tray: a diving sphere on its cable; the round window solid
+    prop_bathysphere: { d: "M19 13a7 7 0 1 1-14 0a7 7 0 1 1 14 0ZM12 6V2.5M9.5 6h5M8 19L6.5 21.5M16 19l1.5 2.5",
+        fill: "M15.2 13a3.2 3.2 0 1 1 -6.4 0a3.2 3.2 0 1 1 6.4 0Z" }
+};
+
 for (var g in gauges)
     sprinkle[g] = lattice[g] = round[g] = piping[g] = grain[g] = tuft[g] = bean[g] = staple[g] = patch[g] = heart[g] = jasmine[g] = pass[g] =
         saucer[g] = candy[g] = gazebo[g] = calling[g] = hull[g] = bins[g] = hearth[g] = lumen[g] =
-        carved[g] = barrel[g] = luggage[g] = ribbon[g] = stamp[g] = gilt[g] = marble[g] = shelter[g] = visor[g] = gauges[g];
+        carved[g] = barrel[g] = luggage[g] = ribbon[g] = stamp[g] = gilt[g] = marble[g] = shelter[g] = visor[g] =
+        wetpaint[g] = inkwash[g] = isles[g] = hedge[g] = deepbrass[g] = gauges[g];
 var sets = { sprinkle: { rule: rule, drawings: sprinkle }, lattice: { rule: rule, drawings: lattice },
     round: { rule: rule, drawings: round }, piping: { rule: rule, drawings: piping },
     grain: { rule: rule, drawings: grain }, tuft: { rule: rule, drawings: tuft },
@@ -811,4 +922,9 @@ var sets = { sprinkle: { rule: rule, drawings: sprinkle }, lattice: { rule: rule
     carved: { rule: rule, drawings: carved }, barrel: { rule: rule, drawings: barrel }, luggage: { rule: rule, drawings: luggage },
     ribbon: { rule: rule, drawings: ribbon }, stamp: { rule: rule, drawings: stamp },
     gilt: { rule: rule, drawings: gilt }, marble: { rule: rule, drawings: marble },
-    shelter: { rule: rule, drawings: shelter }, visor: { rule: rule, drawings: visor } };
+    shelter: { rule: rule, drawings: shelter }, visor: { rule: rule, drawings: visor },
+    wetpaint: { rule: rule, drawings: wetpaint },
+    inkwash: { rule: rule, drawings: inkwash },
+    isles: { rule: rule, drawings: isles },
+    hedge: { rule: rule, drawings: hedge },
+    deepbrass: { rule: rule, drawings: deepbrass } };

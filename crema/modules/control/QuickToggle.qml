@@ -51,6 +51,7 @@ Tap {
             id: face
             anchors.fill: parent
             kind: root.button
+            turn: root.title.length
             fill: root.on ? Theme.c.accent : Theme.c.raised
             line: parent.border.color
             edge: Theme.border

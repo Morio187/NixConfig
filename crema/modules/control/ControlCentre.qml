@@ -141,7 +141,7 @@ PanelWindow {
                                     x: 6
                                     y: 2
                                     width: parent.width - 12
-                                    spacing: 0
+                                    spacing: Theme.world.titleGap ?? 0 // a brush face hangs its tails into the date
 
                                     Txt {
                                         display: true
@@ -315,6 +315,7 @@ PanelWindow {
                                 icon: Audio.muted || Audio.volume <= 0 ? "volume_off" : Audio.volume < 0.34 ? "volume_mute" : Audio.volume < 0.67 ? "volume_down" : "volume_up"
                                 value: Audio.volume
                                 dimmed: Audio.muted
+                                second: true
                                 iconActive: true
                                 enabled: Audio.ready
                                 opacity: enabled ? 1 : 0.5

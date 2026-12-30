@@ -14,6 +14,7 @@ RowLayout {
     property real value: 0          // from the service
     property bool iconActive: false // icon is a button
     property bool dimmed: false     // e.g. muted
+    property bool second: false // a look with two inks (Theme.world.second) fills it with the other one
     signal moved(real v)
     signal iconClicked
 
@@ -55,7 +56,7 @@ RowLayout {
         Layout.preferredHeight: 28
         value: root.shown
         live: root.dragging
-        liquid: root.dimmed ? Theme.c.inkFaint : Theme.c.liquid
+        liquid: root.dimmed ? Theme.c.inkFaint : root.second && Theme.world.second ? Theme.world.second[Theme.dark ? 1 : 0] : Theme.c.liquid
 
         MouseArea {
             anchors.fill: parent

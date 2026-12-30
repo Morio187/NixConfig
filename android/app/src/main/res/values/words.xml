@@ -941,7 +941,7 @@
     <string name="w_wall_import_full">Stopped at 300 MB</string>
     <string name="w_send_text">Send text and links</string>
     <string name="w_send_text_head">Text and links</string>
-    <string name="w_send_text_sub">To and from the laptop: share a text to crema, or type “send” and the words in the search</string>
+    <string name="w_send_text_sub">To and from the laptop: share a text to crema, or type “send” and the words in the search. What the laptop sends arrives when home is next open</string>
     <string name="w_send_from">From the laptop</string>
     <string name="w_send_to">Send to the laptop</string>
     <string name="w_send_to_words">Send to the laptop: “%1$s”</string>

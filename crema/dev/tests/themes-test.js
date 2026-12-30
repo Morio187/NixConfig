@@ -59,7 +59,7 @@ for (const t of T.list) if (!T.cafeLooks[t.id]) a.strictEqual([T.worldOf(t.id).o
 // accent's own ink on it (-v prints each look's lowest pair)
 const shaped={templecrumb:"plate/route",biggerboat:"float/fin",marmalade:"lid/label",pastrybox:"bell/keys",checkpoint:"stamps/window",
     erdgold:"bud/leaf",underworld:"coin/seeds",vaultbrew:"vault/cap",powersuit:"door/rooms",determination:"choice/heart",
-    inkturf:"ink/splash",sumie:"ring/blossom",impossible:"crank/cube",gardenhonk:"gate/print",rapture:"valve/porthole"};
+    inkturf:"ink/splash",sumie:"ring/blossom",impossible:"path/cube",gardenhonk:"gate/print",rapture:"valve/porthole"};
 for (const t of T.list) {
     const w=T.worldOf(t.id);
     a.strictEqual([w.switch,shaped[t.id]?w.pip:""].join("/"),shaped[t.id]??"/",t.id);

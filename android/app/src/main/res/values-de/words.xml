@@ -940,7 +940,7 @@
     <string name="w_wall_import_full">Bei 300 MB angehalten</string>
     <string name="w_send_text">Text und Links senden</string>
     <string name="w_send_text_head">Text und Links</string>
-    <string name="w_send_text_sub">Vom und zum Laptop: teile einen Text mit crema, oder tippe „sende“ und die Worte in die Suche</string>
+    <string name="w_send_text_sub">Vom und zum Laptop: teile einen Text mit crema, oder tippe „sende“ und die Worte in die Suche. Was der Laptop schickt, kommt an, sobald der Startbildschirm wieder offen ist</string>
     <string name="w_send_from">Vom Laptop</string>
     <string name="w_send_to">An den Laptop senden</string>
     <string name="w_send_to_words">An den Laptop senden: „%1$s“</string>
