@@ -6,9 +6,9 @@ import qs.theme
 // colour. "plate" a stone plate standing clear above its base (off) or pressed flush into the base's pit (on); "float" a barrel riding low in
 // the water (off) or bobbing up out of it (on); "lid" a ridged jar lid whose mark points up (off) or a quarter turn to
 // the right (on); "bell" a desk bell, its plunger up (off) or pressed down with a ding (on); "stamps" two rubber stamps,
-// the right one down on the paper (off) or the left one (on); "bud" a bud shut (off) or opened (on); "coin" a coin on its
-// edge (off) or its face (on); "vault" a cog door in its frame (off) or rolled aside (on); "door" a blast door's halves
-// shut (off) or drawn apart (on); "choice" a heart by the lower of two lines (off) or the upper (on). It moves only when the state changes.
+// the right one down on the paper (off) or the left one (on); "bud" a bud shut between its two sepals (off) or opened (on); "coin" a coin on its
+// ridged edge (off) or its face (on); "vault" a cog door in its frame (off) or rolled aside (on); "door" a blast door's halves
+// shut (off) or drawn apart (on); "choice" a heart in the lower of two places (off) or the upper (on), a bar in the other. It moves only when the state changes.
 Item {
     id: root
 
@@ -19,7 +19,7 @@ Item {
 
     // drawn on a 22-unit grid, shown half as large again (33 px) so the thing reads at a glance
     readonly property real k: 1.5
-    implicitWidth: (kind === "choice" ? 15 : 22) * k // two short lines: a pixel face needs the width for its words
+    implicitWidth: (kind === "choice" ? 13.34 : 22) * k // narrow: a pixel face needs the width for its words
     implicitHeight: 22 * k
     visible: kind !== ""
 
@@ -57,11 +57,11 @@ Item {
                             return `M${x + 2} ${y + 1}H${x + 7}V${y + 5}H${x + 2}ZM${x + 3.5} ${y + 5}H${x + 5.5}V${y + 9}H${x + 3.5}ZM${x} ${y + 9}H${x + 9}V${y + 14}H${x}Z`; };
                         return s(1, on) + s(12, !on) + (on ? "M0 21H11V22H0Z" : "M11 21H22V22H11Z");
                     }
-                    if (k === "bud") return on ? "M11 11Q8 5 11 1Q14 5 11 11ZM11 12Q3 11 1 4Q9 5 11 12ZM11 12Q19 11 21 4Q13 5 11 12Z" : "M11 4Q5 10 11 15Q17 10 11 4Z";
-                    if (k === "coin") return on ? "M10.5 17Q4 14 7 6Q10 10 10.5 17ZM11.5 17Q18 14 15 6Q12 10 11.5 17Z" : "M9 3Q9 2 10 2H12Q13 2 13 3V19Q13 20 12 20H10Q9 20 9 19Z";
+                    if (k === "bud") return on ? "M11 11Q8 5 11 1Q14 5 11 11ZM11 12Q3 11 1 4Q9 5 11 12ZM11 12Q19 11 21 4Q13 5 11 12Z" : "M11 1.5Q5.5 7 8 12L11 15.5L14 12Q16.5 7 11 1.5ZM11 17.5Q5 17.5 4 11.5Q8 12.5 11 17.5ZM11 17.5Q17 17.5 18 11.5Q14 12.5 11 17.5Z";
+                    if (k === "coin") return on ? "M10.5 17Q4 14 7 6Q10 10 10.5 17ZM11.5 17Q18 14 15 6Q12 10 11.5 17Z" : "";
                     if (k === "vault") return on ? "M15.33 6.22l0.16 -1.36l1.62 0l0.16 1.36l1.02 0.42l1.07 -0.85l1.15 1.15l-0.85 1.07l0.42 1.02l1.36 0.15l-0 1.63l-1.36 0.16l-0.42 1.01l0.85 1.07l-1.15 1.15l-1.07 -0.85l-1.02 0.42l-0.16 1.36l-1.62 0l-0.16 -1.36l-1.02 -0.42l-1.07 0.85l-1.15 -1.15l0.85 -1.07l-0.42 -1.01l-1.36 -0.16l0 -1.63l1.36 -0.15l0.42 -1.02l-0.85 -1.07l1.15 -1.15l1.07 0.85z" : "M5.53 6.22l0.16 -1.36l1.62 0l0.16 1.36l1.02 0.42l1.07 -0.85l1.15 1.15l-0.85 1.07l0.42 1.02l1.36 0.15l-0 1.63l-1.36 0.16l-0.42 1.01l0.85 1.07l-1.15 1.15l-1.07 -0.85l-1.02 0.42l-0.16 1.36l-1.62 0l-0.16 -1.36l-1.02 -0.42l-1.07 0.85l-1.15 -1.15l0.85 -1.07l-0.42 -1.01l-1.36 -0.16l0 -1.63l1.36 -0.15l0.42 -1.02l-0.85 -1.07l1.15 -1.15l1.07 0.85z";
                     if (k === "door") return on ? "M1 4H6L4 18H1ZM18 4H21V18H16Z" : "M1 4H13L9 18H1ZM14.5 4H21V18H10.5Z";
-                    if (k === "choice") return on ? "M2 3h2v1h1v-1h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-2h1z" : "M2 13h2v1h1v-1h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-2h1z";
+                    if (k === "choice") return on ? "M3.33 1.33H6V2.67H7.33V1.33H10V2.67H11.33V5.33H10V6.67H8.67V8H7.33V9.33H6V8H4.67V6.67H3.33V5.33H2V2.67H3.33ZM2 15.33H11.33V18H2Z" : "M3.33 12.67H6V14H7.33V12.67H10V14H11.33V16.67H10V18H8.67V19.33H7.33V20.67H6V19.33H4.67V18H3.33V16.67H2V14H3.33ZM2 4H11.33V6.67H2Z";
                     return "";
                 }
             }
@@ -84,11 +84,10 @@ Item {
                         return d;
                     }
                     if (k === "bell") return on ? "M2 5L5 7M20 5L17 7" : "";
-                    if (k === "bud") return on ? "M3 21H19M11 21V12" : "M3 21H19M11 21V14";
-                    if (k === "coin") return on ? "M11 2A9 9 0 1 1 10.99 2Z" : "";
+                    if (k === "bud") return on ? "M11 21.5V12" : "M11 21.5V17.5";
+                    if (k === "coin") return on ? "M11 2A9 9 0 1 1 10.99 2Z" : "M6.5 11A3 9 0 1 0 12.5 11A3 9 0 1 0 6.5 11ZM9.5 2H12.5A3 9 0 0 1 12.5 20H9.5M12.1 6.5H15M12.5 11H15.5M12.1 15.5H15";
                     if (k === "vault") return "M0.8 10A5.7 5.7 0 1 0 12.2 10A5.7 5.7 0 1 0 0.8 10ZM1 19H21";
                     if (k === "door") return "M1 2H21M1 20H21";
-                    if (k === "choice") return "M11 6H14M11 16H14";
                     return "";
                 }
             }

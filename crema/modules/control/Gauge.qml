@@ -90,6 +90,7 @@ RowLayout {
 
     ColumnLayout {
         Layout.alignment: Qt.AlignBottom
+        Layout.bottomMargin: 4 // the object stands on the shelf, the words' descenders keep off it
         spacing: Theme.world.props ? 1 : -2 // a world's display face may stand taller than the house serif
 
         Txt {

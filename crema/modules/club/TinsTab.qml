@@ -78,6 +78,9 @@ ColumnLayout {
         spacing: Theme.gap
 
         Repeater {
+            id: cards
+            // a wide face's second line under a name makes every card that much taller, so the rows stay even
+            readonly property real extra: { let x = 0; for (let i = 0; i < count; i++) x = Math.max(x, itemAt(i)?.extra ?? 0); return x; }
             model: root.now
             Rectangle {
                 id: card
@@ -88,7 +91,8 @@ ColumnLayout {
                 readonly property int total: S.list.filter(s => s.pool === kind).length
                 readonly property int mine: S.list.filter(s => s.pool === kind && Svc.Wardrobe.has(s.id)).length
                 width: (root.width - Theme.gap) / 2
-                height: 132
+                readonly property real extra: subText.lineCount > 1 ? subText.implicitHeight / 2 : 0
+                height: 132 + cards.extra
                 radius: Theme.radius
                 color: Theme.c.raised
 
@@ -119,10 +123,13 @@ ColumnLayout {
                         }
                     }
                     Txt {
+                        id: subText
                         Layout.fillWidth: true
                         text: root.sub(card.kind)
                         color: Theme.c.inkSoft
                         font.pixelSize: Theme.size.small
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 2
                         elide: Text.ElideRight
                     }
                     Txt { // a big Open: how many of its tins are drawn so far
@@ -223,6 +230,8 @@ ColumnLayout {
                         color: Theme.c.inkSoft
                         font.pixelSize: Theme.size.small
                         font.features: { "tnum": 1 }
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 2
                         elide: Text.ElideRight
                     }
                 }

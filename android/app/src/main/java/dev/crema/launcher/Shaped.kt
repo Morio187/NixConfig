@@ -36,11 +36,11 @@ internal fun switchPaths(kind: String, on: Boolean): Pair<String, String> = when
     "stamps" -> { fun s(x: Int, down: Boolean): String { val y = if (down) 6 else 0
             return "M${x + 2} ${y + 1}H${x + 7}V${y + 5}H${x + 2}ZM${x + 3.5} ${y + 5}H${x + 5.5}V${y + 9}H${x + 3.5}ZM$x ${y + 9}H${x + 9}V${y + 14}H${x}Z" }
         s(1, on) + s(12, !on) + (if (on) "M0 21H11V22H0Z" else "M11 21H22V22H11Z") to "" }
-    "bud" -> (if (on) "M11 11Q8 5 11 1Q14 5 11 11ZM11 12Q3 11 1 4Q9 5 11 12ZM11 12Q19 11 21 4Q13 5 11 12Z" else "M11 4Q5 10 11 15Q17 10 11 4Z") to (if (on) "M3 21H19M11 21V12" else "M3 21H19M11 21V14")
-    "coin" -> (if (on) "M10.5 17Q4 14 7 6Q10 10 10.5 17ZM11.5 17Q18 14 15 6Q12 10 11.5 17Z" else "M9 3Q9 2 10 2H12Q13 2 13 3V19Q13 20 12 20H10Q9 20 9 19Z") to (if (on) "M11 2A9 9 0 1 1 10.99 2Z" else "")
+    "bud" -> (if (on) "M11 11Q8 5 11 1Q14 5 11 11ZM11 12Q3 11 1 4Q9 5 11 12ZM11 12Q19 11 21 4Q13 5 11 12Z" else "M11 1.5Q5.5 7 8 12L11 15.5L14 12Q16.5 7 11 1.5ZM11 17.5Q5 17.5 4 11.5Q8 12.5 11 17.5ZM11 17.5Q17 17.5 18 11.5Q14 12.5 11 17.5Z") to (if (on) "M11 21.5V12" else "M11 21.5V17.5")
+    "coin" -> (if (on) "M10.5 17Q4 14 7 6Q10 10 10.5 17ZM11.5 17Q18 14 15 6Q12 10 11.5 17Z" else "") to (if (on) "M11 2A9 9 0 1 1 10.99 2Z" else "M6.5 11A3 9 0 1 0 12.5 11A3 9 0 1 0 6.5 11ZM9.5 2H12.5A3 9 0 0 1 12.5 20H9.5M12.1 6.5H15M12.5 11H15.5M12.1 15.5H15")
     "vault" -> (if (on) "M15.33 6.22l0.16 -1.36l1.62 0l0.16 1.36l1.02 0.42l1.07 -0.85l1.15 1.15l-0.85 1.07l0.42 1.02l1.36 0.15l-0 1.63l-1.36 0.16l-0.42 1.01l0.85 1.07l-1.15 1.15l-1.07 -0.85l-1.02 0.42l-0.16 1.36l-1.62 0l-0.16 -1.36l-1.02 -0.42l-1.07 0.85l-1.15 -1.15l0.85 -1.07l-0.42 -1.01l-1.36 -0.16l0 -1.63l1.36 -0.15l0.42 -1.02l-0.85 -1.07l1.15 -1.15l1.07 0.85z" else "M5.53 6.22l0.16 -1.36l1.62 0l0.16 1.36l1.02 0.42l1.07 -0.85l1.15 1.15l-0.85 1.07l0.42 1.02l1.36 0.15l-0 1.63l-1.36 0.16l-0.42 1.01l0.85 1.07l-1.15 1.15l-1.07 -0.85l-1.02 0.42l-0.16 1.36l-1.62 0l-0.16 -1.36l-1.02 -0.42l-1.07 0.85l-1.15 -1.15l0.85 -1.07l-0.42 -1.01l-1.36 -0.16l0 -1.63l1.36 -0.15l0.42 -1.02l-0.85 -1.07l1.15 -1.15l1.07 0.85z") to "M0.8 10A5.7 5.7 0 1 0 12.2 10A5.7 5.7 0 1 0 0.8 10ZM1 19H21"
     "door" -> (if (on) "M1 4H6L4 18H1ZM18 4H21V18H16Z" else "M1 4H13L9 18H1ZM14.5 4H21V18H10.5Z") to "M1 2H21M1 20H21"
-    "choice" -> (if (on) "M2 3h2v1h1v-1h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-2h1z" else "M2 13h2v1h1v-1h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-2h1z") to "M11 6H14M11 16H14"
+    "choice" -> (if (on) "M3.33 1.33H6V2.67H7.33V1.33H10V2.67H11.33V5.33H10V6.67H8.67V8H7.33V9.33H6V8H4.67V6.67H3.33V5.33H2V2.67H3.33ZM2 15.33H11.33V18H2Z" else "M3.33 12.67H6V14H7.33V12.67H10V14H11.33V16.67H10V18H8.67V19.33H7.33V20.67H6V19.33H4.67V18H3.33V16.67H2V14H3.33ZM2 4H11.33V6.67H2Z") to ""
     else -> "" to ""
 }
 
@@ -50,10 +50,10 @@ internal fun switchPaths(kind: String, on: Boolean): Pair<String, String> = when
 fun SwitchMark(kind: String, on: Boolean, color: Color, ground: Color, modifier: Modifier = Modifier) {
     val still = Calm.still(LocalContext.current)
     val turn by animateFloatAsState(if (kind == "lid" && on) 90f else 0f, tween(if (still) 0 else 120), label = "lid")
-    Canvas(modifier.size(33.dp)) { // the 22-unit drawing half as large again, so the thing reads at a glance
+    Canvas(modifier.size(if (kind == "choice") 20.dp else 33.dp, 33.dp)) { // the 22-unit drawing half as large again, so the thing reads at a glance
         val (solid, lines) = switchPaths(kind, on)
         rotate(turn) {
-            scale(size.width / 22f, pivot = Offset.Zero) {
+            scale(size.height / 22f, pivot = Offset.Zero) {
                 if (solid.isNotEmpty()) drawPath(Pens.path(solid), color)
                 if (lines.isNotEmpty()) {
                     if (kind == "float") drawPath(Pens.path(lines), ground.copy(alpha = 0.75f))
