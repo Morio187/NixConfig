@@ -76,11 +76,14 @@ object HandOff {
 // whether the clipboard has text to paste, while `on` (the search field has the focus): Android tells only the app in front
 @Composable
 fun canPaste(on: Boolean): Boolean {
-    val cm = LocalContext.current.getSystemService(ClipboardManager::class.java)
+    // the app's, not the Activity's: adding and even removing a listener hands the system a reference to this manager, and it
+    // kept every closed home until the system next cleaned up (heap dump, 2026-12-30)
+    val cm = LocalContext.current.applicationContext.getSystemService(ClipboardManager::class.java)
     var can by remember { mutableStateOf(false) }
     DisposableEffect(on) {
+        if (!on) return@DisposableEffect onDispose {}
         val look = ClipboardManager.OnPrimaryClipChangedListener { can = HandOff.pastes(cm.primaryClipDescription) }
-        if (on) { look.onPrimaryClipChanged(); cm.addPrimaryClipChangedListener(look) }
+        look.onPrimaryClipChanged(); cm.addPrimaryClipChangedListener(look)
         onDispose { cm.removePrimaryClipChangedListener(look) }
     }
     return on && can
