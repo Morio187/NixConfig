@@ -9,7 +9,7 @@ import java.io.File
 
 // The pilot6 and batch 1 set change (Skins.js recast: fourteen Origins and two Ghost tabbies leave their sets), and skins
 // batches 2 and 3 (sixteen more Origins and three more Ghost tabbies: Origins 187 -> 171, Ghost tabbies 51 -> 48), and skins batches 4
-// and 5 (fourteen more Origins: 171 -> 157), proved on a copy of a real
+// and 5 (fourteen more Origins: 171 -> 157), batches 6 and 7 (fifteen more: 157 -> 142), proved on a copy of a real
 // save with the sets the phone runs (assets/cat.js: S.sets, and catGifts for the rewards it hands the cat). The copy is
 // a folder holding the laptop's wardrobe.json and club.json, given as -DpilotSave=<dir> or PILOT_SAVE=<dir>; without one
 // the test is skipped. Before: today's sets with the six put back. Rules: a set only gets smaller, no finished set comes
@@ -25,7 +25,10 @@ class PilotSetsTest {
             "peruvian-cold-brew", "java-cold-brew", "java-french-press", "mexican-cold-brew", "mexican-french-press", "nicaraguan-anaerobic",
             "peruvian-french-press", "kona-french-press", "panama-french-press", "rwandan-french-press", "rwandan-anaerobic", "ethiopian-anaerobic",
             "honduran-french-press", "panama-light-roast", "mexican-honey", "java-espresso", "sumatran-washed", "honduran-espresso",
-            "kona-light-roast", "panama-cold-brew"),
+            "kona-light-roast", "panama-cold-brew",
+            "kona-ristretto", "peruvian-ristretto", "panama-ristretto", "guatemalan-ristretto", "burundi-ristretto", "rwandan-ristretto",
+            "ethiopian-ristretto", "mexican-ristretto", "brazilian-ristretto",
+            "kenyan-ristretto", "colombian-ristretto", "sumatran-ristretto", "honduran-ristretto", "java-ristretto", "costa-rican-ristretto"),
         "main-ghost-tabbies" to listOf("coconut-ghost-tabby", "almond-ghost-tabby", "cardamom-ghost-tabby", "honey-ghost-tabby", "magnolia-ghost-tabby"))
 
     @Test fun theSetChangeKeepsEveryFinishedSetAndReward() {
