@@ -3485,17 +3485,17 @@ const recast = {
         top: [{ f: "#dcd0f2", s: "#6a5a94", w: 0.3, d: "M1.4 9.6Q3.4 11.4 6.4 11.9Q9.8 11.4 11.6 9.6L12 11Q10 12.8 6.6 13.3Q3 12.8 1 11Z" }] }; },
     // two thick tentacles from a cap between the ears, hanging beside the cheeks, pale suckers up their inner side, the ends
     // dipped in the other colour; an ink tank strapped on the back, two thirds full; blots of the second colour on a bright coat
-    // (from the known form, no photo)
+    // (b9-tentacle/w2 for the suckers in rings, larger towards the thick part)
     "sumatran-espresso": () => { const T = "M8 2M22 5", A = "#ff7a22", D = "#8e3204", B = "#3a50e8", E = "#141c78";
         const arm = "M4 2.6C1.6 2.5 -1.6 3.7 -2.5 6.6C-3.2 9 -2.8 11.6 -1.6 13.4C-1 14.4 0.4 14 0.5 12.9C0.6 11 0.6 9.4 1 7.8C1.3 6.2 2.6 5.2 4.4 4.8Z", arm2 = "M8.8 2.6C11.2 2.5 14.4 3.7 15.3 6.6C16 9 15.6 11.6 14.4 13.4C13.8 14.4 12.4 14 12.3 12.9C12.2 11 12.2 9.4 11.8 7.8C11.5 6.2 10.2 5.2 8.4 4.8Z";
         return { name: "Splatabby", tags: ["common"], fur: "#ffd23c", shade: "#dca41c", stripes: false, tail: { tip: B },
         body: [{ f: B, uv: true, d: "M3.6 3.4Q4.6 1.6 6.2 3Q8.4 2.4 8 4.6Q9.6 6.2 7.4 6.8Q7 9 5.2 7.4Q2.6 8 3.4 5.8Q2 4.4 3.6 3.4Z" }, { f: B, uv: true, d: "M16.6 4.4Q18 3 18.8 4.8Q20 5.4 18.8 6.6Q18.2 8.2 17 6.8Q15.4 6.4 16.6 4.4Z" + oval(10.4, 7.8, 0.7, 0.9) + oval(14.6, 8.4, 0.5, 0.7) },
             { s: "#26262e", w: 1.1, uv: true, low: true, d: "M12.2 -1V11.4" },
-            { f: "#e4f4ff", s: "#1c2430", w: 0.4, d: "M11.6 -5.2H18V3.4Q18 5 16.4 5H13.2Q11.6 5 11.6 3.4Z" + T }, { f: B, d: "M12.2 -1.9Q13.7 -2.8 14.9 -1.9T17.4 -1.9V3.3Q17.4 4.4 16.3 4.4H13.3Q12.2 4.4 12.2 3.3Z" + T },
+            { f: "#e4f4ff", s: "#1c2430", w: 0.4, d: "M11.6 -5.2H18V4.6Q18 6.2 16.4 6.2H13.2Q11.6 6.2 11.6 4.6Z" + T }, { f: B, d: "M12.2 -1.9Q13.7 -2.8 14.9 -1.9T17.4 -1.9V4.5Q17.4 5.6 16.3 5.6H13.3Q12.2 5.6 12.2 4.5Z" + T },
             { f: "#7c8cff", d: oval(13.8, 1.8, 0.5, 0.5) + oval(15.6, 0.2, 0.4, 0.4) + oval(15, 3, 0.35, 0.35) + T }, { s: "#ffffff", w: 0.6, d: "M12.9 -4V2.6" + T },
             { f: "#2e3440", s: "#12161e", w: 0.3, d: "M11 -7H18.6V-5H11Z" + T }, { f: "#2e3440", s: "#12161e", w: 0.3, d: "M13.4 -8.6H16.2V-7H13.4Z" + T }, { s: "#2e3440", w: 0.7, d: "M18.2 -6Q20.6 -5.6 20 -2.6Q19.6 -0.6 20.2 1.4" + T }],
         top: [{ f: A, s: D, w: 0.4, d: arm }, { f: A, s: D, w: 0.4, d: arm2 }, { f: B, s: E, w: 0.3, d: "M-2.7 9.6C-2.7 11.2 -2.3 12.4 -1.6 13.4C-1 14.4 0.4 14 0.5 12.9C0.6 12 0.6 11 0.6 10.2Q-1 10.9 -2.7 9.6Z" }, { f: B, s: E, w: 0.3, d: "M15.5 9.6C15.5 11.2 15.1 12.4 14.4 13.4C13.8 14.4 12.4 14 12.3 12.9C12.2 12 12.2 11 12.2 10.2Q13.8 10.9 15.5 9.6Z" },
-            { f: "#ffe0c0", s: D, w: 0.15, d: oval(1.4, 5.2, 0.5, 0.55) + oval(0.3, 7, 0.45, 0.5) + oval(-0.1, 8.8, 0.4, 0.45) + oval(11.4, 5.2, 0.5, 0.55) + oval(12.5, 7, 0.45, 0.5) + oval(12.9, 8.8, 0.4, 0.45) },
+            { f: "#ffe0c0", s: D, w: 0.15, d: oval(1.6, 5.1, 0.65, 0.65) + oval(0.2, 6.6, 0.55, 0.6) + oval(-0.2, 8.1, 0.42, 0.45) + oval(-0.2, 9.2, 0.3, 0.32) + oval(11.2, 5.1, 0.65, 0.65) + oval(12.6, 6.6, 0.55, 0.6) + oval(13, 8.1, 0.42, 0.45) + oval(13, 9.2, 0.3, 0.32) }, { f: "#d88a58", d: oval(1.6, 5.1, 0.25, 0.25) + oval(0.2, 6.6, 0.22, 0.22) + oval(11.2, 5.1, 0.25, 0.25) + oval(12.6, 6.6, 0.22, 0.22) },
             { f: A, s: D, w: 0.35, d: "M3.2 4.9Q4 1.9 6.4 1.8Q8.8 1.9 9.6 4.9Q8.2 4 6.4 4.1Q4.6 4 3.2 4.9Z" }, { s: "#ffc08a", w: 0.5, d: "M-1.4 6.2Q-0.4 4.2 1.6 3.6M4.8 3Q5.6 2.5 6.8 2.6" }] }; },
     // a one-piece work suit, zipped, one broad yellow stripe down its side and round the collar, a leather belt; on the front leg
     // a wide cuff with a small lit screen (from the known form, no photo)
@@ -3515,14 +3515,14 @@ const recast = {
         leg: [{ up: true, uv: true, f: N, d: "M-3 -4H24V13H-3Z" }, { up: true, uv: true, hind: true, s: C, w: 0.6, d: "M14.6 5.6L16.4 7.4H19" }, { s: G, w: 1.6, d: "M3 -5V5" }, { s: C, w: 0.7, d: "M3 -5V5" }],
         top: [{ f: N, s: "#4a5a72", w: 0.3, d: "M0.9 9.2Q3 11.4 6.4 12Q10 11.4 12 9.2L12.6 11Q10.6 13.2 6.6 13.9Q2.4 13.2 0.4 11Z" }, ...glow({}, "M1.6 10.6Q3.6 12.3 6.5 12.8Q10 12.3 11.6 10.6"),
             { s: N, w: 1.9, d: "M2 4.7Q6.2 2.9 10.6 4.7" }, ...glow({}, "M2.2 4.7Q6.2 3 10.4 4.7")] }; },
-    // a dark office suit, white shirt and a narrow green tie, one blue badge on a white band at the chest and a white key card
+    // a dark office suit, white shirt and a narrow green tie, one blue badge, an upright card on a clip at the chest and a white key card
     // with a blue strip clipped to the flank; no letters on either (own drawing)
     "rwandan-espresso": () => ({ name: "Severpaws", tags: ["common"], fur: "#c9c4bc", shade: "#a39d94", stripes: false,
         body: [{ f: "#2b3442", uv: true, low: true, d: "M-0.5 -0.7H21V11.2H-0.5Z" }, { f: "#1f2632", uv: true, low: true, d: "M-0.5 8.6Q10 9.8 21 8.6V11.2H-0.5Z" }, { s: "#566278", w: 0.35, uv: true, d: "M-0.5 -0.5H21M8 0.4Q7.6 5 8 10.8" },
             { f: "#fbfcfe", s: "#10151e", w: 0.3, d: "M13.6 7.4H16.9V10.2H13.6Z" }, { f: "#1f7af0", d: "M13.6 8.3H16.9V9.3H13.6Z" }],
         leg: [{ up: true, uv: true, f: "#2b3442", d: "M-3 -4H24V11.6H-3Z" }, { f: "#2b3442", d: "M-3 -5.5H4.6V5.5H-3Z" }, { f: "#fbfcfe", d: "M4.6 -5.5H5.8V5.5H4.6Z" }],
         top: [{ f: "#2b3442", s: "#10151e", w: 0.3, d: "M0.9 9.2Q3 11.4 6.4 12Q10 11.4 12 9.2L12.8 11.4Q10.6 13.6 6.6 14.2Q2.4 13.6 0.2 11.4Z" }, { f: "#fbfcfe", d: "M3.6 11.2Q5 11.9 6.4 12Q8 11.9 9.4 11.2L6.6 14.3Z" }, 
-            { f: "#1f7af0", s: "#fbfcfe", w: 0.5, d: "M4.3 11.5H8.8V14.2H4.3Z" }, { f: "#fbfcfe", d: "M5.9 12.2H7.2V13.4H5.9Z" }] }),
+            { f: "#c8ced8", s: "#10151e", w: 0.2, d: "M5.9 9.9H7.3V11.1H5.9Z" }, { f: "#1f7af0", s: "#fbfcfe", w: 0.5, d: "M5 10.9H8.2V14.2H5Z" }, { f: "#fbfcfe", d: "M5.9 11.6H7.3V12.8H5.9Z" }] }),
     // the five older cats that showed nothing of their game: drawings only
     // a wide green headpiece lying across behind the ears, round ends, a band before each, a thin antenna with a round tip
     "catamari": () => ({ fur: "#eadcc4", shade: "#c8b494", stripes: false, head: [], body: [{ f: "#7a4fb0", uv: true, d: "M0.2 -0.4Q7 -0.8 12 0V10.5H0Z" }, { f: "#ffd23c", uv: true, d: "M9.8 -0.3L12 0V10.5H9.8Z" }, { s: "#3e2468", w: 0.35, uv: true, d: "M12 -0.2V10.4" }],
