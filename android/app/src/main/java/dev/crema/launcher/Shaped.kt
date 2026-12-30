@@ -36,6 +36,11 @@ internal fun switchPaths(kind: String, on: Boolean): Pair<String, String> = when
     "stamps" -> { fun s(x: Int, down: Boolean): String { val y = if (down) 6 else 0
             return "M${x + 2} ${y + 1}H${x + 7}V${y + 5}H${x + 2}ZM${x + 3.5} ${y + 5}H${x + 5.5}V${y + 9}H${x + 3.5}ZM$x ${y + 9}H${x + 9}V${y + 14}H${x}Z" }
         s(1, on) + s(12, !on) + (if (on) "M0 21H11V22H0Z" else "M11 21H22V22H11Z") to "" }
+    "bud" -> (if (on) "M11 11Q8 5 11 1Q14 5 11 11ZM11 12Q3 11 1 4Q9 5 11 12ZM11 12Q19 11 21 4Q13 5 11 12Z" else "M11 4Q5 10 11 15Q17 10 11 4Z") to (if (on) "M3 21H19M11 21V12" else "M3 21H19M11 21V14")
+    "coin" -> (if (on) "M10.5 17Q4 14 7 6Q10 10 10.5 17ZM11.5 17Q18 14 15 6Q12 10 11.5 17Z" else "M9 3Q9 2 10 2H12Q13 2 13 3V19Q13 20 12 20H10Q9 20 9 19Z") to (if (on) "M11 2A9 9 0 1 1 10.99 2Z" else "")
+    "vault" -> (if (on) "M15.33 6.22l0.16 -1.36l1.62 0l0.16 1.36l1.02 0.42l1.07 -0.85l1.15 1.15l-0.85 1.07l0.42 1.02l1.36 0.15l-0 1.63l-1.36 0.16l-0.42 1.01l0.85 1.07l-1.15 1.15l-1.07 -0.85l-1.02 0.42l-0.16 1.36l-1.62 0l-0.16 -1.36l-1.02 -0.42l-1.07 0.85l-1.15 -1.15l0.85 -1.07l-0.42 -1.01l-1.36 -0.16l0 -1.63l1.36 -0.15l0.42 -1.02l-0.85 -1.07l1.15 -1.15l1.07 0.85z" else "M5.53 6.22l0.16 -1.36l1.62 0l0.16 1.36l1.02 0.42l1.07 -0.85l1.15 1.15l-0.85 1.07l0.42 1.02l1.36 0.15l-0 1.63l-1.36 0.16l-0.42 1.01l0.85 1.07l-1.15 1.15l-1.07 -0.85l-1.02 0.42l-0.16 1.36l-1.62 0l-0.16 -1.36l-1.02 -0.42l-1.07 0.85l-1.15 -1.15l0.85 -1.07l-0.42 -1.01l-1.36 -0.16l0 -1.63l1.36 -0.15l0.42 -1.02l-0.85 -1.07l1.15 -1.15l1.07 0.85z") to "M0.8 10A5.7 5.7 0 1 0 12.2 10A5.7 5.7 0 1 0 0.8 10ZM1 19H21"
+    "door" -> (if (on) "M1 4H6L4 18H1ZM18 4H21V18H16Z" else "M1 4H13L9 18H1ZM14.5 4H21V18H10.5Z") to "M1 2H21M1 20H21"
+    "choice" -> (if (on) "M2 3h2v1h1v-1h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-2h1z" else "M2 13h2v1h1v-1h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-2h1z") to "M11 6H21M11 16H21"
     else -> "" to ""
 }
 
@@ -60,7 +65,7 @@ fun SwitchMark(kind: String, on: Boolean, color: Color, ground: Color, modifier:
 }
 
 // the page marks' drawn kinds (ShapePip.qml): the outline, the solid part and the cut, by state
-internal val shapedPips = setOf("route", "fin", "label", "keys", "window")
+internal val shapedPips = setOf("route", "fin", "label", "keys", "window", "leaf", "seeds", "cap", "rooms", "heart")
 internal fun pipPaths(kind: String, focused: Boolean, full: Boolean): Triple<String, String, String> {
     val f = focused; val o = full
     return when (kind) {
@@ -73,6 +78,11 @@ internal fun pipPaths(kind: String, focused: Boolean, full: Boolean): Triple<Str
         "keys" -> Triple("M10 2V5" + (if (f) "M8 5A2 2 0 1 0 12 5" else if (o) "" else "M8 8A2 2 0 1 0 12 8A2 2 0 1 0 8 8ZM10 10V18M10 15H13M10 17.5H12.5"),
             if (o && !f) "M7 8A3 3 0 1 0 13 8A3 3 0 1 0 7 8ZM9 10H11V18H9ZM11 14.5H13.5V16H11ZM11 17H13V18.5H11Z" else "", "")
         "window" -> Triple("M3 3H17V18H3Z" + (if (f || o) "" else "M3 7H17M3 10.5H17M3 14H17"), if (f) "M3 3H17V6.5H3Z" else if (o) "M3 3H17V18H3Z" else "", "")
+        "leaf" -> Triple(if (f) "M10 19V12" else if (o) "M10 18V11" else "M10 18V11M10 12Q4 8 10 2Q16 8 10 12Z", if (f) "M10 13Q6 7 10 1Q14 7 10 13ZM10 15Q3 14 1 7Q8 8 10 15ZM10 15Q17 14 19 7Q12 8 10 15Z" else if (o) "M10 13Q3 8 10 1Q17 8 10 13Z" else "", "")
+        "seeds" -> Triple("M3.5 11.5A6.5 6.5 0 1 0 16.5 11.5A6.5 6.5 0 1 0 3.5 11.5ZM7.5 5V2L10 3.5L12.5 2V5", if (f) "M8.6 8.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM5.6 11a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM11.6 11a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM7.1 14.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM10.1 14.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0Z" else if (o) "M3.5 11.5A6.5 6.5 0 1 0 16.5 11.5A6.5 6.5 0 1 0 3.5 11.5ZM7.5 5.5V2L10 3.5L12.5 2V5.5Z" else "", "")
+        "cap" -> Triple(if (f) "" else if (o) "" else "M9.04 3.37l0.22 -1.54l1.47 0l0.23 1.54l1.05 0.24l0.87 -1.29l1.32 0.64l-0.46 1.48l0.85 0.68l1.34 -0.79l0.91 1.15l-1.06 1.14l0.47 0.97l1.55 -0.12l0.32 1.43l-1.44 0.56l-0 1.08l1.44 0.56l-0.32 1.43l-1.55 -0.12l-0.47 0.98l1.06 1.13l-0.91 1.15l-1.34 -0.78l-0.85 0.67l0.46 1.48l-1.32 0.64l-0.87 -1.29l-1.05 0.24l-0.23 1.54l-1.47 -0l-0.22 -1.54l-1.05 -0.24l-0.87 1.29l-1.33 -0.64l0.47 -1.48l-0.85 -0.67l-1.34 0.78l-0.91 -1.15l1.06 -1.13l-0.47 -0.98l-1.55 0.12l-0.33 -1.43l1.45 -0.56l0 -1.08l-1.45 -0.56l0.33 -1.43l1.55 0.12l0.47 -0.97l-1.06 -1.14l0.91 -1.15l1.34 0.79l0.85 -0.68l-0.47 -1.48l1.33 -0.64l0.87 1.29z", if (f) "M9.04 3.37l0.22 -1.54l1.47 0l0.23 1.54l1.05 0.24l0.87 -1.29l1.32 0.64l-0.46 1.48l0.85 0.68l1.34 -0.79l0.91 1.15l-1.06 1.14l0.47 0.97l1.55 -0.12l0.32 1.43l-1.44 0.56l-0 1.08l1.44 0.56l-0.32 1.43l-1.55 -0.12l-0.47 0.98l1.06 1.13l-0.91 1.15l-1.34 -0.78l-0.85 0.67l0.46 1.48l-1.32 0.64l-0.87 -1.29l-1.05 0.24l-0.23 1.54l-1.47 -0l-0.22 -1.54l-1.05 -0.24l-0.87 1.29l-1.33 -0.64l0.47 -1.48l-0.85 -0.67l-1.34 0.78l-0.91 -1.15l1.06 -1.13l-0.47 -0.98l-1.55 0.12l-0.33 -1.43l1.45 -0.56l0 -1.08l-1.45 -0.56l0.33 -1.43l1.55 0.12l0.47 -0.97l-1.06 -1.14l0.91 -1.15l1.34 0.79l0.85 -0.68l-0.47 -1.48l1.33 -0.64l0.87 1.29z" else if (o) "M9.04 3.37l0.22 -1.54l1.47 0l0.23 1.54l1.05 0.24l0.87 -1.29l1.32 0.64l-0.46 1.48l0.85 0.68l1.34 -0.79l0.91 1.15l-1.06 1.14l0.47 0.97l1.55 -0.12l0.32 1.43l-1.44 0.56l-0 1.08l1.44 0.56l-0.32 1.43l-1.55 -0.12l-0.47 0.98l1.06 1.13l-0.91 1.15l-1.34 -0.78l-0.85 0.67l0.46 1.48l-1.32 0.64l-0.87 -1.29l-1.05 0.24l-0.23 1.54l-1.47 -0l-0.22 -1.54l-1.05 -0.24l-0.87 1.29l-1.33 -0.64l0.47 -1.48l-0.85 -0.67l-1.34 0.78l-0.91 -1.15l1.06 -1.13l-0.47 -0.98l-1.55 0.12l-0.33 -1.43l1.45 -0.56l0 -1.08l-1.45 -0.56l0.33 -1.43l1.55 0.12l0.47 -0.97l-1.06 -1.14l0.91 -1.15l1.34 0.79l0.85 -0.68l-0.47 -1.48l1.33 -0.64l0.87 1.29z" else "", if (f) "M6 10A4 4 0 1 0 14 10A4 4 0 1 0 6 10Z" else "")
+        "rooms" -> Triple(if (f) "M3 3H17V17H3Z" else if (o) "" else "M6 6H14V14H6Z", if (f) "M6.5 6.5H13.5V13.5H6.5Z" else if (o) "M5.5 5.5H14.5V14.5H5.5Z" else "", "")
+        "heart" -> Triple(if (f) "M1 1H19V19H1Z" else if (o) "" else "M5 4h4v2h2v-2h4v2h2v4h-2v2h-2v2h-2v2h-2v-2h-2v-2h-2v-2h-2v-4h2z", if (f) "M5 4h4v2h2v-2h4v2h2v4h-2v2h-2v2h-2v2h-2v-2h-2v-2h-2v-2h-2v-4h2z" else if (o) "M5 4h4v2h2v-2h4v2h2v4h-2v2h-2v2h-2v2h-2v-2h-2v-2h-2v-2h-2v-4h2z" else "", "")
         else -> Triple("", "", "")
     }
 }
@@ -87,6 +97,7 @@ internal fun DrawScope.shapePip(kind: String, focused: Boolean, full: Boolean, i
         val through = soft.copy(alpha = 0.6f * soft.alpha)
         if (kind == "route") drawLine(through, Offset(-span, 10f), Offset(20f + span, 10f), 1.5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(2f, 2f)))
         if (kind == "keys") drawLine(through, Offset(-span, 2f), Offset(20f + span, 2f), 2f)
+        if (kind == "rooms") { drawLine(through, Offset(-span, 10f), Offset(3f, 10f), 1.5f); drawLine(through, Offset(17f, 10f), Offset(20f + span, 10f), 1.5f) }
         val a = if (focused || full) 1f else 0.55f
         if (line.isNotEmpty()) drawPath(Pens.path(line), ink.copy(alpha = ink.alpha * a), style = Stroke(if (kind == "route" && focused) 2.5f else 1.5f, cap = StrokeCap.Round, join = StrokeJoin.Round))
         if (solid.isNotEmpty()) drawPath(Pens.path(solid), ink)

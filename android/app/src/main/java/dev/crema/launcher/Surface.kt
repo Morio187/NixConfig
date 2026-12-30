@@ -179,7 +179,7 @@ internal fun tapeColor(dark: Boolean): Color = if (dark) Color(0.78f, 0.72f, 0.5
 
 // the shaped looks' outlines (Themes.js worlds): their silhouette in OutlineShape (a suitcase keeps the rounded box),
 // their marks in shapedMarks
-internal val shapedOutlines = setOf("stepped", "waterline", "suitcase", "box", "dossier")
+internal val shapedOutlines = setOf("stepped", "waterline", "suitcase", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel")
 
 // Outline.qml's marks of the shaped looks, under the content: the hull band under its wave (14 dp, 6 on a short panel),
 // the suitcase's straps and buckles (tall) and its handle standing up above the top, the box's string and bow (tall),
@@ -248,7 +248,38 @@ internal fun shapedMarks(kind: String, size: Size, tall: Boolean, p: Palette, ed
                 if (!plain) drawLine(dark, Offset(a, y0), Offset(b, y1), staple, cap = StrokeCap.Round)
             }
         }
+        "ogee" -> { // roots curling out of a tall panel's lower corners
+            if (!tall || plain) return@with {}
+            val u = 1.dp.toPx(); val line = Stroke(edge)
+            val roots = Path().apply { for ((x, s) in listOf(0f to u, w to -u)) for (r in listOf(30f, 18f)) { moveTo(x, h - r * u); quadraticTo(x + 3 * s, h - r / 4 * u, x + r * s, h) } }
+            return@with { drawPath(roots, mid, style = line) }
+        }
+        "pillars" -> { // two flutes down each shaft
+            if (!tall || plain) return@with {}
+            val u = 1.dp.toPx()
+            return@with { for (x in listOf(9 * u, 12 * u, w - 12 * u, w - 9 * u)) drawLine(faint, Offset(x, 14 * u), Offset(x, h - 14 * u), edge) }
+        }
+        "pauldron" -> { // the seam under each shoulder
+            if (!tall || plain) return@with {}
+            val u = 1.dp.toPx(); val line = Stroke(edge)
+            val seam = Path().apply { moveTo(7 * u, 34 * u); lineTo(26 * u, 34 * u); lineTo(30 * u, 30 * u); moveTo(w - 7 * u, 34 * u); lineTo(w - 26 * u, 34 * u); lineTo(w - 30 * u, 30 * u) }
+            return@with { drawPath(seam, mid, style = line) }
+        }
+        "pixel" -> { // the second rule inside the border
+            if (!tall || plain) return@with {}
+            val i = edge + 2.5.dp.toPx(); val line = Stroke(1.dp.toPx()); val rule = pixelPath(w, h, i, this)
+            return@with { drawPath(rule, p["brass"], style = line) }
+        }
         else -> return@with {}
+    }
+}
+
+// Outline.qml's pixel: the four corners cut in two square steps, the whole i px in from the edge
+private fun pixelPath(w: Float, h: Float, i: Float, d: Density): Path = with(d) {
+    val tall = h >= 60.dp.toPx(); val a = (if (tall) 4.dp else 3.dp).toPx() + i; val b = (if (tall) 8.dp else 6.dp).toPx() + i
+    Path().apply {
+        moveTo(b, i); lineTo(w - b, i); lineTo(w - b, a); lineTo(w - a, a); lineTo(w - a, b); lineTo(w - i, b); lineTo(w - i, h - b); lineTo(w - a, h - b); lineTo(w - a, h - a); lineTo(w - b, h - a)
+        lineTo(w - b, h - i); lineTo(b, h - i); lineTo(b, h - a); lineTo(a, h - a); lineTo(a, h - b); lineTo(i, h - b); lineTo(i, b); lineTo(a, b); lineTo(a, a); lineTo(b, a); close()
     }
 }
 
@@ -262,7 +293,7 @@ internal fun shapedMarks(kind: String, size: Size, tall: Boolean, p: Palette, ed
 private val shapes = ConcurrentHashMap<String, Shape>()
 
 fun lookShape(look: Look, radius: Dp): Shape = when (val o = look.world.outline) {
-    "arch", "tag", "shield", "gable", "skew", "hull", "crt", "notched", "stepped", "waterline", "box", "dossier" -> shapes.getOrPut(o) { OutlineShape(o) }
+    "arch", "tag", "shield", "gable", "skew", "hull", "crt", "notched", "stepped", "waterline", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel" -> shapes.getOrPut(o) { OutlineShape(o) }
     else -> RoundedCornerShape(radius)
 }
 
@@ -272,7 +303,7 @@ internal fun skewCut(h: Float, density: Density): Float = with(density) { if (h 
 // A shaped panel's content kept clear of its detail: below a stepped top's first step, above a hull's waterline (put it
 // after the panel's border, before its own padding)
 fun Modifier.lookPad(look: Look): Modifier = when (look.world.outline) {
-    "stepped" -> padding(top = 8.dp); "waterline" -> padding(bottom = 12.dp); else -> this }
+    "stepped" -> padding(top = 8.dp); "ogee" -> padding(top = 10.dp); "waterline" -> padding(bottom = 12.dp); else -> this }
 
 // A skewed panel's content kept inside its lean (Glass.qml's slant): padded on both sides by the lean at the panel's
 // height as laid out (the tall lean until it is). Put it after the panel's border, before its own padding.
@@ -290,8 +321,25 @@ internal class OutlineShape(private val kind: String) : Shape {
             val a = CornerRadius(min(h / 2, with(density) { 40.dp.toPx() })); val b = CornerRadius(with(density) { 2.dp.toPx() })
             return Outline.Rounded(RoundRect(0f, 0f, w, h, a, a, b, b))
         }
+        if (kind == "pixel") return Outline.Generic(pixelPath(w, h, 0f, density))
+        val u = density.density
         return Outline.Generic(Path().apply {
             when {
+                kind == "ogee" -> { val r = if (tall) 16 * u else (h * 0.22f).roundToInt().toFloat(); val s = min(w * 0.32f, (if (tall) 110 else 40) * u); val c = w / 2
+                    moveTo(0f, r); lineTo(c - s, r); cubicTo(c - s * 0.45f, r, c - s * 0.2f, r * 0.55f, c, 0f); cubicTo(c + s * 0.2f, r * 0.55f, c + s * 0.45f, r, c + s, r)
+                    lineTo(w, r); lineTo(w, h); lineTo(0f, h) }
+                kind == "pillars" -> { val c = (if (tall) 10 else 3) * u; val o = (if (tall) 5 else 2) * u
+                    moveTo(0f, 0f); lineTo(w, 0f); lineTo(w, c); lineTo(w - o, c); lineTo(w - o, h - c); lineTo(w, h - c); lineTo(w, h)
+                    lineTo(0f, h); lineTo(0f, h - c); lineTo(o, h - c); lineTo(o, c); lineTo(0f, c) }
+                kind == "cog" -> { val t = (if (tall) 5 else 3) * u; val n = if (tall) max(1, (h / (44 * u)).roundToInt()) else 1; val half = if (tall) 9 * u else h * 0.24f; val g = h / n; val b = 3 * u
+                    moveTo(t, 0f); lineTo(w - t, 0f)
+                    for (k in 0 until n) { val m = (k + 0.5f) * g; lineTo(w - t, m - half); lineTo(w, m - half + b); lineTo(w, m + half - b); lineTo(w - t, m + half) }
+                    lineTo(w - t, h); lineTo(t, h)
+                    for (k in n - 1 downTo 0) { val m = (k + 0.5f) * g; lineTo(t, m + half); lineTo(0f, m + half - b); lineTo(0f, m - half + b); lineTo(t, m - half) } }
+                kind == "pauldron" -> { val s = if (tall) 34 * u else (h * 0.42f).roundToInt().toFloat(); val o = (if (tall) 7 else 3) * u; val r = if (tall) 16 * u else min(10 * u, s * 0.6f)
+                    val q = if (tall) 12 * u else min(5 * u, s * 0.3f); val c = (if (tall) 12 else 5) * u; val z = r * 0.448f // a quarter circle's cubic
+                    moveTo(r, 0f); lineTo(w - r, 0f); cubicTo(w - z, 0f, w, z, w, r); lineTo(w, s - q); quadraticTo(w, s, w - o, s); lineTo(w - o, h - c); lineTo(w - o - c, h)
+                    lineTo(o + c, h); lineTo(o, h - c); lineTo(o, s); quadraticTo(0f, s, 0f, s - q); lineTo(0f, r); cubicTo(0f, z, z, 0f, r, 0f) }
                 kind == "stepped" -> { val st = with(density) { (if (tall) 6.dp else 3.dp).toPx() }; val r = with(density) { (if (tall) 14.dp else 8.dp).toPx() }
                     moveTo(0f, 3 * st); lineTo(r, 3 * st); lineTo(r, 2 * st); lineTo(2 * r, 2 * st); lineTo(2 * r, st); lineTo(3 * r, st); lineTo(3 * r, 0f)
                     lineTo(w - 3 * r, 0f); lineTo(w - 3 * r, st); lineTo(w - 2 * r, st); lineTo(w - 2 * r, 2 * st); lineTo(w - r, 2 * st); lineTo(w - r, 3 * st)
@@ -343,7 +391,7 @@ internal class OutlineShape(private val kind: String) : Shape {
 fun Modifier.lookButton(look: Look, p: Palette, color: Color, radius: Dp): Modifier {
     val b = look.world.button
     val shape = when (b) { "pill" -> RoundedCornerShape(50); "square", "pricked" -> RectangleShape
-        "gable", "skew", "hull", "crt", "notched", "stepped", "waterline", "box", "dossier" -> shapes.getOrPut(b) { OutlineShape(b) }; else -> RoundedCornerShape(radius) }
+        "gable", "skew", "hull", "crt", "notched", "stepped", "waterline", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel" -> shapes.getOrPut(b) { OutlineShape(b) }; else -> RoundedCornerShape(radius) }
     val dark = p.surface.luminance() < 0.4f // p may be a copy, so its own colour says the mode
     // a shaped look's button: its silhouette, then its short marks (the band, the fold and staple) over the face and the
     // suitcase's handle above it, outside the clip
@@ -387,7 +435,7 @@ fun Modifier.lookButton(look: Look, p: Palette, color: Color, radius: Dp): Modif
 // plank standing proud; "barrel" a line, thick up to the value, a barrel float; "funicular" a rail rising to the right,
 // the ground under it filled, a car on it (these three without the Slider's own track); "strap" punched holes and a
 // buckle; "shutter" slats over the filled part and a pull
-internal val shapedSliders = setOf("bridge", "barrel", "strap", "funicular", "shutter")
+internal val shapedSliders = setOf("bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike")
 
 fun Modifier.lookTrack(look: Look, p: Palette, at: () -> Float): Modifier = when (val k = look.world.slider) {
     !in shapedSliders -> lookTrack(look, p)
@@ -408,6 +456,48 @@ fun Modifier.lookTrack(look: Look, p: Palette, at: () -> Float): Modifier = when
                 val c = x.coerceIn(9 * u, w - 9 * u); val o = Offset(c - 8 * u, -3 * u); val s = Size(16 * u, h + 6 * u)
                 drawRoundRect(p["foam"], o, s, CornerRadius(3 * u)); drawRoundRect(p.ink, o, s, CornerRadius(3 * u), style = Stroke(1.5f * u))
                 drawLine(p.ink, Offset(c - 4 * u, -3 * u), Offset(c - 4 * u, h + 3 * u), 1.5f * u); drawLine(p.ink, Offset(c + 4 * u, -3 * u), Offset(c + 4 * u, h + 3 * u), 1.5f * u)
+            }
+            "bough" -> { // the branch, in leaf up to the value, bare twigs after it, a tall leaf as thumb
+                val m = h / 2; val a = m + 2 * u; val lw = 1.5f * u; drawLine(lineInk, Offset(0f, m), Offset(w, m), lw)
+                val leaves = Path(); var px = 2 * u; var s = 1f
+                while (px + 4 * u <= w) {
+                    if (px + 8 * u <= x) leaves.apply { moveTo(px, m); quadraticTo(px + u, m - s * a, px + 8 * u, m - s * a); quadraticTo(px + 8 * u, m - s * a * 0.2f, px, m); close() }
+                    else drawLine(lineInk, Offset(px, m), Offset(px + 4 * u, m - s * h * 0.35f), lw)
+                    px += 7 * u; s = -s
+                }
+                drawPath(leaves, liquid)
+                val c = x.coerceIn(6 * u, w - 6 * u); val top = -4 * u; val foot = h + 4 * u; val y = h * 0.55f
+                val leaf = Path().apply { moveTo(c, foot); quadraticTo(c - 9 * u, y, c, top); quadraticTo(c + 9 * u, y, c, foot); close() }
+                drawPath(leaf, p["foam"]); drawPath(leaf, p.ink, style = Stroke(lw)); drawLine(p.ink, Offset(c, foot), Offset(c, h * 0.35f), lw)
+            }
+            "river" -> { // the water filled under its wave up to the value, a boat with its pole
+                val m = h * 0.4f; val a = 3 * u; val wave = Path().apply { moveTo(0f, m); var px = 0f; var s = -a; while (px < w) { quadraticTo(px + 4 * u, m + s, px + 8 * u, m); px += 8 * u; s = -s } }
+                val water = Path().apply { addPath(wave); lineTo(w + 8 * u, h); lineTo(0f, h); close() }
+                clipRect(0f, -a, x, h) { drawPath(water, liquid) }; clipRect(0f, -a, w, h) { drawPath(wave, lineInk, style = Stroke(1.5f * u)) }
+                val c = x.coerceIn(12 * u, w - 12 * u); val y = m
+                val boat = Path().apply { moveTo(c - 11 * u, y - 5 * u); quadraticTo(c - 8 * u, y - u, c - 5 * u, y - u); lineTo(c + 5 * u, y - u); quadraticTo(c + 8 * u, y - u, c + 11 * u, y - 6 * u)
+                    quadraticTo(c + 10 * u, y + 4 * u, c + 5 * u, y + 4 * u); lineTo(c - 5 * u, y + 4 * u); quadraticTo(c - 10 * u, y + 4 * u, c - 11 * u, y - 5 * u); close() }
+                drawPath(boat, p["foam"]); drawPath(boat, p.ink, style = Stroke(1.5f * u)); drawLine(p.ink, Offset(c - 2 * u, y - u), Offset(c - 2 * u, y - 11 * u), 1.5f * u)
+            }
+            "dial" -> { // a scale, its foot filled to the value, a needle
+                drawLine(lineInk, Offset(0f, h - 2 * u), Offset(w, h - 2 * u), u); if (x > 0) drawRect(liquid, Offset(0f, h - 3 * u), Size(x, 4 * u))
+                var px = 0.5f * u; var i = 0
+                while (px < w) { drawLine(lineInk, Offset(px, h - 3 * u), Offset(px, h - (if (i % 5 == 0) 13 else 7) * u), u); px += 6 * u; i++ }
+                val c = x.coerceIn(5 * u, w - 5 * u); val y = h - 6 * u
+                drawPath(Path().apply { moveTo(c - 5 * u, h - 17 * u); lineTo(c + 5 * u, h - 17 * u); lineTo(c + 1.5f * u, y); lineTo(c + 1.5f * u, h + 2 * u); lineTo(c - 1.5f * u, h + 2 * u); lineTo(c - 1.5f * u, y); close() }, p.ink)
+            }
+            "tanks" -> { // square cells filled one after another, the current one framed
+                val gap = 3 * u; val th = h + 6 * u; val n = max(4, (w / (th + gap)).roundToInt()); val cw = (w + gap) / n - gap; val y = -3 * u
+                for (k in 0 until n) { val px = k * (cw + gap)
+                    drawRect(lineInk, Offset(px + 0.75f * u, y + 0.75f * u), Size(cw - 1.5f * u, th - 1.5f * u), style = Stroke(1.5f * u))
+                    val f = min(cw - 5 * u, x - px - 2.5f * u); if (f > 0) drawRect(liquid, Offset(px + 2.5f * u, y + 2.5f * u), Size(f, th - 5 * u)) }
+                val px = min(n - 1, (x / (cw + gap)).toInt()) * (cw + gap); drawRect(p.ink, Offset(px + 1.25f * u, y + 1.25f * u), Size(cw - 2.5f * u, th - 2.5f * u), style = Stroke(2.5f * u))
+            }
+            "strike" -> { // bars growing towards the middle, solid up to the value, a double bar
+                var px = u
+                while (px + 3 * u <= w) { val a = (h / 2 + 3 * u) * (0.35f + 0.65f * (1 - kotlin.math.abs(2 * (px + 1.5f * u) / w - 1)))
+                    if (px + 3 * u <= x) drawRect(liquid, Offset(px, h / 2 - a), Size(3 * u, 2 * a)) else drawLine(lineInk, Offset(px + 1.5f * u, h / 2 - a), Offset(px + 1.5f * u, h / 2 + a), u); px += 5 * u }
+                val c = x.coerceIn(5 * u, w - 5 * u); for (o in listOf(-4f, 1f)) drawRect(p.ink, Offset(c + o * u, -5 * u), Size(3 * u, h + 10 * u))
             }
             "funicular" -> {
                 fun rail(t: Float) = h - 2 * u - (h - 4 * u) * t / w

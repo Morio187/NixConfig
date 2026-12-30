@@ -55,8 +55,8 @@ class World(
     val tileEspresso: Tile? = null,
     val outline: String = "", // a look's panel outline: "arch", "tag", "shield", "bamboo", "inked", "pricked", "gable", "skew", "hull", "crt", "taped" or "notched" (Surface.kt lookShape, lookSurface)
     val button: String = "", // its buttons: "pill", "square", "bevel", "inked", "pricked", "gable", "skew", "hull", "crt", "taped" or "notched" (Surface.kt lookButton)
-    val slider: String = "", // its sliders: "bamboo", "straw", or a shaped look's "bridge", "barrel", "strap", "funicular", "shutter" (Surface.kt lookTrack)
-    val switch: String = "", // a shaped look's toggle state as a shape: "plate", "float", "lid", "bell", "stamps" (Shaped.kt SwitchMark)
+    val slider: String = "", // its sliders: "bamboo", "straw", or a shaped look's "bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike" (Surface.kt lookTrack)
+    val switch: String = "", // a shaped look's toggle state as a shape: "plate", "float", "lid", "bell", "stamps", "bud", "coin", "vault", "door", "choice" (Shaped.kt SwitchMark)
     val text: Float = 1f, // its body face's size factor, where that face's x-height is small (Themes.js text; LookText)
     figuresOf: () -> FontFamily = displayOf, // the flap clock's figures (FlapDigit.qml: Cinzel's looks keep the house's Besley)
 ) {

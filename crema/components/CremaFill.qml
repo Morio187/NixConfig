@@ -18,8 +18,8 @@ Rectangle {
     property real shown: level
     // the shaped looks' own sliders (Theme.world.slider), on a lying track tall enough for a thumb; a standing fill (the
     // mug's coffee) and a thin bar keep the house's liquid
-    readonly property string kind: !vertical && height >= 10 && ["bridge", "barrel", "strap", "funicular", "shutter"].includes(Theme.world.slider) ? Theme.world.slider : ""
-    readonly property bool open: kind === "bridge" || kind === "barrel" || kind === "funicular" // no trough: the ropes, the line, the rail
+    readonly property string kind: !vertical && height >= 10 && ["bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike"].includes(Theme.world.slider) ? Theme.world.slider : ""
+    readonly property bool open: kind !== "" && kind !== "strap" && kind !== "shutter" // no trough: the ropes, the line, the rail
 
     color: open ? "transparent" : Theme.c.sunken
     radius: Theme.radiusSmall
@@ -57,12 +57,17 @@ Rectangle {
     // "bridge" planks between two ropes, those up to the level laid dark, the thumb a plank standing proud; "barrel" a
     // line, thick up to the level, a barrel float on it; "strap" punched holes along the strap, a buckle at the level;
     // "funicular" a rail rising to the right, the ground under it filled to the level, a cable car on it; "shutter"
-    // slats over the filled part, a pull at its edge
+    // slats over the filled part, a pull at its edge; "bough" a branch in leaf up to the level, bare twigs after it, a tall
+    // leaf; "river" waves filled to the level, a ferry boat on them; "dial" a scale of ticks, a needle; "tanks" a row of
+    // square cells, the one being filled framed; "strike" bars growing towards the middle, a double bar
     Shape {
         id: shaped
         readonly property real w: root.width
         readonly property real h: root.height
         readonly property real x0: Math.round(w * root.shown)
+        readonly property int cells: Math.max(4, Math.round(w / (h + 3)))
+        readonly property real cell: (w + 3) / cells - 3
+        function tall(p: real): real { return (h / 2 - 1) * (0.35 + 0.65 * (1 - Math.abs(2 * p / Math.max(1, w) - 1))); }
         function rail(x: real): real { return h - 4 - (h - 8) * x / Math.max(1, w); }
         anchors.fill: parent
         visible: root.kind !== ""
@@ -79,6 +84,28 @@ Rectangle {
                         return d;
                     }
                     if (k === "barrel") return x > 0 ? `M0 ${h / 2 - 2}H${x}V${h / 2 + 2}H0Z` : "";
+                    if (k === "bough") {
+                        let d = "", s = 1;
+                        for (let p = 2; p + 8 <= x; p += 7, s = -s) { const m = h / 2, a = s * (h / 2 - 1); d += `M${p} ${m}Q${p + 1} ${m - a} ${p + 8} ${m - a}Q${p + 8} ${m - a * 0.2} ${p} ${m}Z`; }
+                        return d;
+                    }
+                    if (k === "river") { // the water under a wave, cut off at the level
+                        const m = h * 0.55;
+                        let d = `M0 ${h}V${m}`;
+                        for (let p = 0; p < x; p += 8) { const e = Math.min(p + 8, x); d += `Q${(p + e) / 2} ${m + ((p / 8) % 2 ? 3 : -3)} ${e} ${m}`; }
+                        return x > 0 ? d + `V${h}Z` : "";
+                    }
+                    if (k === "dial") return x > 0 ? `M0 ${h - 4}H${x}V${h}H0Z` : "";
+                    if (k === "tanks") {
+                        let d = "";
+                        for (let c = 0; c < shaped.cells; c++) { const p = c * (shaped.cell + 3), f = Math.min(shaped.cell - 5, x - p - 2.5); if (f > 0) d += `M${p + 2.5} 3.5H${p + 2.5 + f}V${h - 3.5}H${p + 2.5}Z`; }
+                        return d;
+                    }
+                    if (k === "strike") {
+                        let d = "";
+                        for (let p = 1; p + 3 <= x; p += 5) { const a = shaped.tall(p + 1.5); d += `M${p} ${h / 2 - a}H${p + 3}V${h / 2 + a}H${p}Z`; }
+                        return d;
+                    }
                     if (k === "funicular") return x > 0 ? `M0 ${h}V${shaped.rail(0)}L${x} ${shaped.rail(x)}V${h}Z` : "";
                     return "";
                 }
@@ -87,7 +114,7 @@ Rectangle {
         ShapePath { // the lines: ropes, the fishing line, the rail, the slats, the strap's holes
             fillColor: root.kind === "strap" ? Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.45) : "transparent"
             strokeColor: root.kind === "strap" ? "transparent" : Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, root.kind === "shutter" ? 0.4 : 0.6)
-            strokeWidth: root.kind === "barrel" ? 1.5 : root.kind === "shutter" ? 1 : 2
+            strokeWidth: ["barrel", "river", "tanks", "bough"].includes(root.kind) ? 1.5 : ["shutter", "dial", "strike"].includes(root.kind) ? 1 : 2
             PathSvg {
                 path: {
                     const k = root.kind, w = shaped.w, h = shaped.h, x = shaped.x0;
@@ -98,6 +125,31 @@ Rectangle {
                     }
                     if (k === "barrel") return `M0 ${h / 2}H${w}`;
                     if (k === "funicular") return `M0 ${shaped.rail(0)}L${w} ${shaped.rail(w)}`;
+                    if (k === "bough") {
+                        let d = `M0 ${h / 2}H${w}`, n = Math.max(0, Math.ceil((x - 10) / 7));
+                        for (let p = 2 + n * 7, s = n % 2 ? -1 : 1; p + 4 <= w; p += 7, s = -s) d += `M${p} ${h / 2}L${p + 4} ${h / 2 - s * h * 0.25}`;
+                        return d;
+                    }
+                    if (k === "river") {
+                        let d = `M0 ${h * 0.55}`;
+                        for (let p = 0, s = -3; p < w; p += 8, s = -s) d += `Q${p + 4} ${h * 0.55 + s} ${p + 8} ${h * 0.55}`;
+                        return d;
+                    }
+                    if (k === "dial") {
+                        let d = `M0 ${h - 4.5}H${w}`;
+                        for (let p = 0.5, i = 0; p < w; p += 6, i++) d += `M${p} ${h - 4}V${i % 5 ? h - 8 : Math.max(1, h - 13)}`;
+                        return d;
+                    }
+                    if (k === "tanks") {
+                        let d = "";
+                        for (let c = 0; c < shaped.cells; c++) { const p = c * (shaped.cell + 3); d += `M${p + 0.75} 1.75H${p + shaped.cell - 0.75}V${h - 1.75}H${p + 0.75}Z`; }
+                        return d;
+                    }
+                    if (k === "strike") {
+                        let d = "";
+                        for (let p = 1 + Math.max(0, Math.floor((x - 4) / 5) + 1) * 5; p + 3 <= w; p += 5) { const a = shaped.tall(p + 1.5); d += `M${p + 1.5} ${h / 2 - a}V${h / 2 + a}`; }
+                        return d;
+                    }
                     if (k === "shutter") {
                         let d = "";
                         for (let p = 5; p < x; p += 5) d += `M${p} 2V${h - 2}`;
@@ -113,9 +165,9 @@ Rectangle {
             }
         }
         ShapePath { // the thumb
-            fillColor: root.kind === "strap" ? "transparent" : root.kind === "funicular" || root.kind === "shutter" || root.kind === "bridge" ? Theme.c.ink : Theme.c.foam
+            fillColor: root.kind === "strap" || root.kind === "tanks" ? "transparent" : ["funicular", "shutter", "bridge", "dial", "strike"].includes(root.kind) ? Theme.c.ink : Theme.c.foam
             strokeColor: Theme.c.ink
-            strokeWidth: root.kind === "strap" ? 2.5 : 1.5
+            strokeWidth: root.kind === "strap" || root.kind === "tanks" ? 2.5 : root.kind === "dial" || root.kind === "strike" ? 0.5 : 1.5
             joinStyle: ShapePath.MiterJoin
             PathSvg {
                 path: {
@@ -131,6 +183,14 @@ Rectangle {
                         const c = Math.max(10, Math.min(w - 10, x)), y = shaped.rail(c), top = Math.max(1, y - 14);
                         return `M${c - 9} ${y + 1}L${c + 9} ${y - 1}V${top}H${c - 9}Z`;
                     }
+                    if (k === "bough") { const c = Math.max(6, Math.min(w - 6, x)); return `M${c} ${h - 1}Q${c - 9} ${h * 0.55} ${c} 1Q${c + 9} ${h * 0.55} ${c} ${h - 1}ZM${c} ${h - 1}V${h * 0.4}`; }
+                    if (k === "river") { // a boat, both ends turned up, its pole standing in it
+                        const c = Math.max(12, Math.min(w - 12, x)), m = h * 0.6;
+                        return `M${c - 11} ${m - 5}Q${c - 8} ${m - 1} ${c - 5} ${m - 1}H${c + 5}Q${c + 8} ${m - 1} ${c + 11} ${m - 6}Q${c + 10} ${m + 4} ${c + 5} ${m + 4}H${c - 5}Q${c - 10} ${m + 4} ${c - 11} ${m - 5}ZM${c - 2} ${m - 1}V1`;
+                    }
+                    if (k === "dial") { const c = Math.max(5, Math.min(w - 5, x)); return `M${c - 4.5} 0.5H${c + 4.5}L${c + 1.2} ${h * 0.55}V${h}H${c - 1.2}V${h * 0.55}Z`; }
+                    if (k === "tanks") { const p = Math.min(shaped.cells - 1, Math.floor(x / (shaped.cell + 3))) * (shaped.cell + 3); return `M${p + 1.25} 1.25H${p + shaped.cell - 1.25}V${h - 1.25}H${p + 1.25}Z`; }
+                    if (k === "strike") { const c = Math.max(5, Math.min(w - 5, x)); return `M${c - 4} 0H${c - 1}V${h}H${c - 4}ZM${c + 1} 0H${c + 4}V${h}H${c + 1}Z`; }
                     if (k === "shutter") { const c = Math.max(3, Math.min(w - 3, x)); return `M${c - 2} 0H${c + 2}V${h}H${c - 2}ZM${c - 5} ${h / 2 - 2}H${c + 5}V${h / 2 + 2}H${c - 5}Z`; }
                     return "";
                 }

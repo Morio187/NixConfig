@@ -15,7 +15,10 @@ import qs.theme
 // climbing in three steps to a flat middle, a temple front), "waterline" (square top, the foot rounded like a hull, a band
 // under a wavy line along it), "suitcase" (the rounded box, a handle standing up from the top's middle, two straps down a
 // tall one), "box" (a lid band overhanging the body, a tall one's string crossing both ways and tied at the lid) and
-// "dossier" (a sheet, its top right corner folded down, a staple at the top left). "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
+// "dossier" (a sheet, its top right corner folded down, a staple at the top left), "ogee" (the top swelling to a point
+// like a gothic window, roots in a tall one's lower corners), "pillars" (a capital and a base standing out, fluted shafts
+// between), "cog" (gear teeth along both sides), "pauldron" (round shoulders wider than the body, the foot's corners cut)
+// and "pixel" (the four corners cut in two square steps). "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
 // outline runs again 3 px inside, in a thinner line (trim "double"). A button's face draws its own kind (QuickToggle).
 Shape {
     id: root
@@ -30,13 +33,13 @@ Shape {
     // a small toggle's face: the silhouette only (the dossier keeps its folded corner); the detail is the panels'
     property bool plain: false
     readonly property bool drawn: ["tag", "shield", "inked", "pricked", "gable", "skew", "hull", "crt", "taped", "notched",
-        "stepped", "waterline", "suitcase", "box", "dossier"].includes(kind)
+        "stepped", "waterline", "suitcase", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel"].includes(kind)
     property real tallFrom: 60
     readonly property bool tall: height >= tallFrom
     // how far in from the left and right a short panel's cut reaches (a skewed one's at any height), so a texture can stay inside it
     readonly property real cut: kind === "tag" ? (tall ? 16 : Math.round(height * 0.3)) : kind === "shield" ? (tall ? 0 : Math.round(height * 0.32))
         : kind === "skew" ? (tall ? 14 : Math.round(height * 0.3)) : 0
-    readonly property real rise: kind === "gable" ? (tall ? 16 : Math.round(height * 0.22)) : 0 // the gable's rise above its eaves
+    readonly property real rise: kind === "gable" || kind === "ogee" ? (tall ? 16 : Math.round(height * 0.22)) : 0 // the gable's rise above its eaves
     readonly property real foot: kind === "shield" && tall ? 18 : 0 // below the panel
     // the hull's chamfer, the screen's corner and bow, the notch's radius, the tape's band (from the corner, along it)
     readonly property real chamfer: tall ? 10 : Math.min(8, Math.round(height * 0.22))
@@ -109,6 +112,33 @@ Shape {
         }
         if (kind === "dossier")
             return `M${i} ${i}H${w - ear}L${w - i} ${ear}V${h - i}H${i}Z`;
+        if (kind === "ogee") {
+            const c = w / 2, s = Math.min(w * 0.32, tall ? 110 : 40), y = rise + i;
+            return `M${i} ${y}H${c - s}C${c - s * 0.45} ${y} ${c - s * 0.2} ${rise * 0.55 + i} ${c} ${i}C${c + s * 0.2} ${rise * 0.55 + i} ${c + s * 0.45} ${y} ${c + s} ${y}H${w - i}V${h - i}H${i}Z`;
+        }
+        if (kind === "pillars") {
+            const c = tall ? 10 : 3, o = (tall ? 5 : 2) + i;
+            return `M${i} ${i}H${w - i}V${c}H${w - o}V${h - c}H${w - i}V${h - i}H${i}V${h - c}H${o}V${c}H${i}Z`;
+        }
+        if (kind === "cog") { // a tooth every 44 px or so, its flanks slanting
+            const t = (tall ? 5 : 3) + i, n = tall ? Math.max(1, Math.round(h / 44)) : 1, half = tall ? 9 : h * 0.24, p = h / n;
+            let right = "", left = "";
+            for (let k = 0; k < n; k++) {
+                const a = (k + 0.5) * p - half, b = (k + 0.5) * p + half;
+                right += `L${w - t} ${a}L${w - i} ${a + 3}V${b - 3}L${w - t} ${b}`;
+                left = `L${t} ${b}L${i} ${b - 3}V${a + 3}L${t} ${a}` + left;
+            }
+            return `M${t} ${i}H${w - t}${right}V${h - i}H${t}${left}Z`;
+        }
+        if (kind === "pauldron") {
+            const P = tall ? 34 : Math.round(h * 0.42), o = (tall ? 7 : 3) + i, r = tall ? 16 : Math.min(10, P * 0.6), q = tall ? 12 : Math.min(5, P * 0.3), c = tall ? 12 : 5;
+            return `M${i + r} ${i}H${w - i - r}A${r} ${r} 0 0 1 ${w - i} ${i + r}V${P - q}Q${w - i} ${P} ${w - o} ${P}V${h - i - c}L${w - o - c} ${h - i}`
+                + `H${o + c}L${o} ${h - i - c}V${P}Q${i} ${P} ${i} ${P - q}V${i + r}A${r} ${r} 0 0 1 ${i + r} ${i}Z`;
+        }
+        if (kind === "pixel") {
+            const a = (tall ? 4 : 3) + i, b = (tall ? 8 : 6) + i;
+            return `M${b} ${i}H${w - b}V${a}H${w - a}V${b}H${w - i}V${h - b}H${w - a}V${h - a}H${w - b}V${h - i}H${b}V${h - a}H${a}V${h - b}H${i}V${b}H${a}V${a}H${b}Z`;
+        }
         if (kind === "suitcase") {
             const q = Math.max(0, Math.min(radius, h / 2, w / 2) - i);
             return `M${i + q} ${i}H${w - i - q}A${q} ${q} 0 0 1 ${w - i} ${i + q}V${h - i - q}A${q} ${q} 0 0 1 ${w - i - q} ${h - i}`
@@ -198,7 +228,7 @@ Shape {
         id: marks
         readonly property string k: root.drawn && root.width > 0 && (!root.plain || root.kind === "dossier") ? root.kind : ""
         fillColor: k === "dossier" ? Theme.c.sunken : k === "waterline" ? root.faint : k === "suitcase" ? root.strap : "transparent"
-        strokeColor: k === "box" ? root.strap : k === "dossier" || k === "waterline" ? root.mid : "transparent"
+        strokeColor: k === "box" ? root.strap : k === "pillars" ? root.faint : ["dossier", "waterline", "ogee", "pauldron"].includes(k) ? root.mid : "transparent"
         strokeWidth: k === "box" ? 1.5 : k === "waterline" ? 1.5 : root.edge
         joinStyle: ShapePath.MiterJoin
         PathSvg {
@@ -222,6 +252,13 @@ Shape {
                     const cx = w / 2, my = (root.lid + h) / 2, o = root.overhang + e;
                     return `M${cx} 0V10M${cx} ${h - 10}V${h - e}M${o} ${my}H${o + 10}M${w - o - 10} ${my}H${w - o}`;
                 }
+                if (k === "ogee" && root.tall) // roots curling out of the lower corners
+                    return `M${e} ${h - 30}Q${e + 3} ${h - 6} ${e + 30} ${h - e}M${e} ${h - 18}Q${e + 3} ${h - 5} ${e + 18} ${h - e}`
+                        + `M${w - e} ${h - 30}Q${w - e - 3} ${h - 6} ${w - e - 30} ${h - e}M${w - e} ${h - 18}Q${w - e - 3} ${h - 5} ${w - e - 18} ${h - e}`;
+                if (k === "pillars" && root.tall) // two flutes down each shaft
+                    return [9, 12, w - 12, w - 9].map(x => `M${x} 14V${h - 14}`).join("");
+                if (k === "pauldron" && root.tall) // the seam under each shoulder
+                    return `M7 34H26L30 30M${w - 7} 34H${w - 26}L${w - 30} 30`;
                 if (k === "dossier") // the folded corner, its tip down and left
                     return `M${w - root.ear} ${e / 2}V${root.ear}H${w - e / 2}Z`;
                 return "";

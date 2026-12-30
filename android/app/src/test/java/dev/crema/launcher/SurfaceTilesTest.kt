@@ -81,7 +81,9 @@ class SurfaceTilesTest {
             // the shaped looks (themes-test.js the same): outline, button and slider of their own
             "templecrumb" to listOf("stepped", "stepped", "bridge"), "biggerboat" to listOf("waterline", "waterline", "barrel"),
             "marmalade" to listOf("suitcase", "suitcase", "strap"), "pastrybox" to listOf("box", "box", "funicular"),
-            "checkpoint" to listOf("dossier", "dossier", "shutter"))
+            "checkpoint" to listOf("dossier", "dossier", "shutter"),
+            "erdgold" to listOf("ogee", "ogee", "bough"), "underworld" to listOf("pillars", "pillars", "river"), "vaultbrew" to listOf("cog", "cog", "dial"),
+            "powersuit" to listOf("pauldron", "pauldron", "tanks"), "determination" to listOf("pixel", "pixel", "strike"))
         for (l in looks) {
             val id = l.getString("id"); val w = l.getJSONObject("world")
             assertEquals(id, want[id] ?: listOf("", "", ""), listOf(w.optString("outline"), w.optString("button"), w.optString("slider")))
@@ -92,7 +94,8 @@ class SurfaceTilesTest {
     // of each draws something and parses, the two states of a switch and the three of a mark each a different shape
     @Test fun theShapedLooksSwitchesAndPips() {
         val want = mapOf("templecrumb" to ("plate" to "route"), "biggerboat" to ("float" to "fin"), "marmalade" to ("lid" to "label"),
-            "pastrybox" to ("bell" to "keys"), "checkpoint" to ("stamps" to "window"))
+            "pastrybox" to ("bell" to "keys"), "checkpoint" to ("stamps" to "window"),
+            "erdgold" to ("bud" to "leaf"), "underworld" to ("coin" to "seeds"), "vaultbrew" to ("vault" to "cap"), "powersuit" to ("door" to "rooms"), "determination" to ("choice" to "heart"))
         for (l in looks) {
             val id = l.getString("id"); val w = l.getJSONObject("world")
             assertEquals(id, want[id]?.first ?: "", w.optString("switch"))

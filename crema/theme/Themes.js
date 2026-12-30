@@ -144,7 +144,12 @@ const shaped = [
     { id: "biggerboat", name: "Bigger boat", price: 2000, about: "A white hull, yellow barrels and a fin on the swell.", aboutDe: "Ein weißer Rumpf, gelbe Fässer und eine Flosse in der Dünung." },
     { id: "marmalade", name: "Marmalade platform", price: 1500, about: "A battered suitcase, a luggage label and a jar of marmalade.", aboutDe: "Ein ramponierter Koffer, ein Gepäckanhänger und ein Glas Orangenmarmelade." },
     { id: "pastrybox", name: "Pastry box pink", price: 1700, about: "Pastry boxes tied with string and a bell on the desk.", aboutDe: "Konditorschachteln mit Schnur und eine Glocke am Empfang." },
-    { id: "checkpoint", name: "Border stamp", price: 1600, about: "Stamped papers, a booth window and a queue in the snow.", aboutDe: "Gestempelte Papiere, ein Schalterfenster und eine Schlange im Schnee." }
+    { id: "checkpoint", name: "Border stamp", price: 1600, about: "Stamped papers, a booth window and a queue in the snow.", aboutDe: "Gestempelte Papiere, ein Schalterfenster und eine Schlange im Schnee." },
+    { id: "erdgold", name: "Golden tree", price: 2100, about: "A great golden tree over grey plains, its leaves drifting down.", aboutDe: "Ein großer goldener Baum über grauen Ebenen, seine Blätter wehen herab." },
+    { id: "underworld", name: "Underworld espresso", price: 2000, about: "Marble pillars, a red river and a ferry that waits.", aboutDe: "Marmorsäulen, ein roter Fluss und eine Fähre, die wartet." },
+    { id: "vaultbrew", name: "Vault brew", price: 1800, about: "A cog door in the hill, a needle on its scale and a cap for change.", aboutDe: "Eine Zahnradtür im Hügel, eine Nadel auf der Skala und ein Kronkorken als Wechselgeld." },
+    { id: "powersuit", name: "Orange power suit", price: 1900, about: "Round shoulders, full tanks and a map of rooms.", aboutDe: "Runde Schultern, volle Tanks und eine Karte voller Räume." },
+    { id: "determination", name: "Determination drip", price: 1700, about: "A white line on black and one small red heart.", aboutDe: "Eine weiße Linie auf Schwarz und ein kleines rotes Herz." }
 ];
 for (const t of shaped)
     list.push(Object.assign({ icons: null, motion: "", idle: "", renown: 0 }, t));
@@ -177,7 +182,8 @@ for (const t of shaped)
 // band along the foot under a wavy line), "suitcase" (a handle on top, two straps down), "box" (a lid band overhanging
 // the top, a string crossing both ways) and "dossier" (a sheet with its top right corner folded down and a staple);
 // sliders "bridge" (planks between two ropes), "barrel" (a line with a barrel float), "strap" (punched holes, a buckle),
-// "funicular" (a slanted rail and a cable car), "shutter" (slats and a pull) (CremaFill); switch: a toggle's state as a
+// "funicular" (a slanted rail and a cable car), "shutter" (slats and a pull) (CremaFill); group two's outlines "ogee", "pillars",
+// "cog", "pauldron", "pixel", sliders "bough", "river", "dial", "tanks", "strike"; switch: a toggle's state as a
 // shape beside its words, readable without colour (SwitchMark.qml: "plate", "float", "lid", "bell", "stamps");
 // pip "route", "fin", "label", "keys", "window" (ShapePip.qml: drawn, not props).
 const house = { round: 1, border: 1, bevel: false, solid: false, display: "Besley", ui: "Literata", caps: false, track: 0,
@@ -562,7 +568,23 @@ const worlds = {
         sizes: { small: 13, body: 14, label: 15 }, outline: "box", button: "box", slider: "funicular", switch: "bell", pip: "keys" },
     // a document: a dog-ear and a staple, a booth shutter, two rubber stamps, a queue of booth windows
     checkpoint: { glyphs: "stamp", round: 0, border: 1, solid: true, display: "League Gothic", ui: "Courier Prime", caps: true, track: 1,
-        outline: "dossier", button: "dossier", slider: "shutter", switch: "stamps", pip: "window" }
+        outline: "dossier", button: "dossier", slider: "shutter", switch: "stamps", pip: "window" },
+    // group two, five games (plans/themes-g2-design.md); their glyphs, props, words and sounds come after the grey verdict
+    // a gothic window's point over every panel, a branch in leaf, a bud that opens, a sprout
+    erdgold: { round: 0, border: 1, solid: true, display: "Cormorant Unicase", ui: "EB Garamond", track: 1, weight: 600, text: 1.08,
+        outline: "ogee", button: "ogee", slider: "bough", switch: "bud", pip: "leaf" },
+    // pillars, a red river with its ferry, a coin that turns its face, a pomegranate
+    underworld: { round: 0, border: 2, solid: true, display: "Cormorant SC", ui: "Spectral", track: 2, weight: 700,
+        outline: "pillars", button: "pillars", slider: "river", switch: "coin", pip: "seeds" },
+    // gear teeth, a needle on a scale, a cog door that rolls aside, bottle caps
+    vaultbrew: { round: 0, border: 2, solid: true, display: "Jost*", ui: "IBM Plex Mono", track: 1, weight: 700,
+        outline: "cog", button: "cog", slider: "dial", switch: "vault", pip: "cap" },
+    // round shoulders, a row of tanks, a blast door, a map's rooms
+    powersuit: { round: 0.5, border: 2, solid: true, display: "Orbitron", ui: "Barlow Semi Condensed", track: 1, weight: 700,
+        outline: "pauldron", button: "pauldron", slider: "tanks", switch: "door", pip: "rooms" },
+    // a text box in square steps, bars to stop on, a heart that chooses
+    determination: { round: 0, border: 3, solid: true, display: "Departure Mono", ui: "Departure Mono", trim: "double",
+        outline: "pixel", button: "pixel", slider: "strike", switch: "choice", pip: "heart" }
 };
 // ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
 // emblem: the bar's cup and the cup icon; tool: the hot cup and other tools; battery: what fills with charge;
@@ -1173,7 +1195,42 @@ const own = {
                  brass: "#6a6a58", cherry: "#9a2820", sage: "#3e5a44" },
         espresso: { surface: "#170a0a", raised: "#261414", sunken: "#0e0404", ink: "#e2d6bc", inkSoft: "#c4b69c", inkFaint: "#9a8c78",
                  accent: "#de6a60", accentInk: "#1a0404", accentSoft: "#4e1a18", liquid: "#4e6e58", foam: "#e2d6bc",
-                 brass: "#4a5a4a", cherry: "#ff6a5a", sage: "#7aa088" } }
+                 brass: "#4a5a4a", cherry: "#ff6a5a", sage: "#7aa088" } },
+    erdgold: {
+        latte: { surface: "#e4e2d6", raised: "#f3f1e6", sunken: "#d5d2c3", ink: "#22201a", inkSoft: "#3e3a2e", inkFaint: "#545040",
+                 accent: "#7a5608", accentInk: "#fff8e2", accentSoft: "#ecd48e", liquid: "#d8a828", foam: "#fbf6e2",
+                 brass: "#a88430", cherry: "#a8341e", sage: "#5a6a3a" },
+        espresso: { surface: "#100e0a", raised: "#1e1b13", sunken: "#080705", ink: "#f2e4b0", inkSoft: "#d0c290", inkFaint: "#a09468",
+                 accent: "#e8c060", accentInk: "#221800", accentSoft: "#4a3a12", liquid: "#e8c060", foam: "#fbf0c4",
+                 brass: "#8a7a4a", cherry: "#ff7a5a", sage: "#a8b880" } },
+    underworld: {
+        latte: { surface: "#ebe4da", raised: "#f8f3ec", sunken: "#dbd2c6", ink: "#280e1a", inkSoft: "#46283a", inkFaint: "#5c4050",
+                 accent: "#a81c2c", accentInk: "#fff2ee", accentSoft: "#f0b4ac", liquid: "#d22e2c", foam: "#fdf6ea",
+                 brass: "#a07a34", cherry: "#a81c2c", sage: "#1e6e52" },
+        espresso: { surface: "#140a10", raised: "#24121c", sunken: "#0a0508", ink: "#e8dcc8", inkSoft: "#ccb8aa", inkFaint: "#a08c88",
+                 accent: "#ff6a5a", accentInk: "#2a0406", accentSoft: "#5a1620", liquid: "#e8302a", foam: "#f4e4cc",
+                 brass: "#9a7430", cherry: "#ff6a5a", sage: "#3ae8a8" } },
+    vaultbrew: {
+        latte: { surface: "#e8e0c8", raised: "#f5efdc", sunken: "#d8cfb2", ink: "#14233e", inkSoft: "#2c3c58", inkFaint: "#42506a",
+                 accent: "#2a4a8a", accentInk: "#fdf6dc", accentSoft: "#b8c8e4", liquid: "#e8b41e", foam: "#fff8e0",
+                 brass: "#8a6a3a", cherry: "#a83a22", sage: "#4a6a3a" },
+        espresso: { surface: "#12171e", raised: "#1e2733", sunken: "#0a0e13", ink: "#e8e0c8", inkSoft: "#c6c0ac", inkFaint: "#979486",
+                 accent: "#f2c82a", accentInk: "#1c1600", accentSoft: "#2a4a8a", liquid: "#f2c82a", foam: "#fbf0c8",
+                 brass: "#8a6038", cherry: "#ff7a5a", sage: "#9ab87a" } },
+    powersuit: {
+        latte: { surface: "#dce4e4", raised: "#eef4f3", sunken: "#c9d4d5", ink: "#12202a", inkSoft: "#2a3c48", inkFaint: "#3e505c",
+                 accent: "#9e400a", accentInk: "#fff4ea", accentSoft: "#f6c8a0", liquid: "#e8782a", foam: "#fbfaf0",
+                 brass: "#6a7e88", cherry: "#b0301e", sage: "#1a6e48" },
+        espresso: { surface: "#0a0e14", raised: "#17212b", sunken: "#05080c", ink: "#e8e0c8", inkSoft: "#bcc4c4", inkFaint: "#8a969c",
+                 accent: "#f58a3c", accentInk: "#260e00", accentSoft: "#5a2c0c", liquid: "#e8782a", foam: "#c8f4d8",
+                 brass: "#4a6272", cherry: "#ff6a5a", sage: "#3ac87a" } },
+    determination: {
+        latte: { surface: "#f2f2f2", raised: "#ffffff", sunken: "#e0e0e0", ink: "#0a0a0a", inkSoft: "#303030", inkFaint: "#4c4c4c",
+                 accent: "#c01818", accentInk: "#ffffff", accentSoft: "#f6bcbc", liquid: "#e8282a", foam: "#ffffff",
+                 brass: "#0a0a0a", cherry: "#c01818", sage: "#6a5a00" },
+        espresso: { surface: "#000000", raised: "#141414", sunken: "#000000", ink: "#f4f4f4", inkSoft: "#c8c8c8", inkFaint: "#9a9a9a",
+                 accent: "#ff5a5a", accentInk: "#200000", accentSoft: "#4a1010", liquid: "#e8282a", foam: "#ffffff",
+                 brass: "#f4f4f4", cherry: "#ff5a5a", sage: "#f2d21e" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));
