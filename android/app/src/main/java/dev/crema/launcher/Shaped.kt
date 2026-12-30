@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -46,6 +47,11 @@ internal fun switchPaths(kind: String, on: Boolean): Pair<String, String> = when
     "path" -> "M14 14.5V10.5Q14 6.5 17.4 5.6V3H18.6V5.6Q22 6.5 22 10.5V14.5ZM16.6 14.5H19.4V12Q18 9.8 16.6 12Z" + ((if (on) "M0 14.5H22V19.5H0Z" else "M0 14.5H6V19.5H0ZM14 14.5H22V19.5H14Z")) to ""
     "gate" -> (if (on) "M1 3H4V21H1ZM18 3H21V21H18ZM5 7L10 10.5V21.5L5 19Z" else "M2.5 7L4.75 3.5L7 7V21H2.5ZM8.75 7L11 3.5L13.25 7V21H8.75ZM15 7L17.25 3.5L19.5 7V21H15ZM0.5 9.5H2.5V12.0H0.5ZM7 9.5H8.75V12.0H7ZM13.25 9.5H15V12.0H13.25ZM19.5 9.5H21.5V12.0H19.5ZM0.5 15.5H2.5V18.0H0.5ZM7 15.5H8.75V18.0H7ZM13.25 15.5H15V18.0H13.25ZM19.5 15.5H21.5V18.0H19.5Z") to ""
     "valve" -> "M10 12H12V16H10Z" + ((if (on) "M0 15.5H22V21H0Z" else "")) to "M5 6.8A6 6 0 1 0 17 6.8A6 6 0 1 0 5 6.8ZM11 0.8V12.8M5 6.8H17M0 15.5H22M0 21H22"
+    "hob" -> ("M1 18.5H21V21H1ZM8 16H14V18.5H8ZM5 14H17V16H5Z" + (if (on) "M11 1Q12 4 14.5 6.5Q17 9.5 14.5 12.5H7.5Q5 9.5 7 6.5Q8 8 9 8Q9.5 4 11 1ZM3 5Q5 7.5 4.6 10.5H2.4Q1 8 3 5ZM19 5Q21 8 19.6 10.5H17.4Q17 7.5 19 5Z" else "")) to ("M2 18V12.5H5M20 18V12.5H17")
+    "ball" -> (if (on) "M3.8 12A7.2 7.2 0 1 1 18.2 12A7.2 7.2 0 1 1 3.8 12ZM6.1 14.6L7.4 16.8L8.9 14.9L9.3 7.9L6.7 7.7ZM11.6 8.1L11.2 11.3L14.4 11.7L14.8 8.5ZM11.2 15.4A1.8 1.8 0 1 0 14.8 15.4A1.8 1.8 0 1 0 11.2 15.4ZM9.6 4.9L9.6 3.4L12 1.6L14.4 3.4L14.2 5.4L12 4.7ZM17.7 9.1L19.6 8.5L20 10.6L18.1 11Z" else "") to (if (on) "" else "M11 3.5A7.5 7.5 0 1 1 10.9 3.5Z")
+    "crystal" -> (if (on) "M11 4L15 9V14L11 19L7 14V9Z" else "") to (if (on) "M11 0.8V1.8M11 21.2V20.8M2 5L4.5 7M20 5L17.5 7M1 11.5H4M21 11.5H18M2 18L4.5 16M20 18L17.5 16" else "M11 2L16 8V14.5L11 20.5L6 14.5V8ZM6 8L11 10.5L16 8M11 10.5V20.5")
+    "beacon" -> ("M3 6L11 1L19 6ZM4 17H18V20H4Z" + (if (on) "M6 6H8V17H6ZM14 6H16V17H14ZM9.5 9H12.5V14H9.5Z" else "M6 6H16V8H6ZM6 9H16V11H6ZM6 12H16V14H6ZM6 15H16V17H6Z")) to (if (on) "M18.5 9L21.5 7.5M18.5 11.5H21.5M18.5 14L21.5 15.5M3.5 9L0.5 7.5M3.5 11.5H0.5M3.5 14L0.5 15.5" else "")
+    "lantern" -> ("M11 2L17 7H5ZM7 18.5H15V21H7Z" + (if (on) "M11.2 8.5Q14.5 12.5 13 15.5Q12.4 17 11 17Q8.6 17 8.8 14.2Q10.8 12.5 11.2 8.5Z" else "")) to ("M6 7.5L7.5 18M16 7.5L14.5 18" + (if (on) "M3.5 11H1M3.8 15L1.5 16.5M18.5 11H21M18.2 15L20.5 16.5" else ""))
     else -> "" to ""
 }
 
@@ -59,7 +65,7 @@ fun SwitchMark(kind: String, on: Boolean, color: Color, ground: Color, modifier:
         val (solid, lines) = switchPaths(kind, on)
         rotate(turn) {
             scale(size.height / 22f, pivot = Offset.Zero) {
-                if (solid.isNotEmpty()) drawPath(Pens.path(solid), color)
+                if (solid.isNotEmpty()) drawPath(cutPath(kind, solid), color)
                 if (lines.isNotEmpty()) {
                     if (kind == "float") drawPath(Pens.path(lines), ground.copy(alpha = 0.75f))
                     drawPath(Pens.path(lines), color, style = Stroke(1.5f, cap = StrokeCap.Round))
@@ -69,8 +75,11 @@ fun SwitchMark(kind: String, on: Boolean, color: Color, ground: Color, modifier:
     }
 }
 
+// the ball's things are cut out of it, whichever way round they are drawn (Qt fills even-odd)
+private fun cutPath(kind: String, d: String) = Pens.path(d).also { if (kind == "ball" || kind == "lump") it.fillType = PathFillType.EvenOdd }
+
 // the page marks' drawn kinds (ShapePip.qml): the outline, the solid part and the cut, by state
-internal val shapedPips = setOf("route", "fin", "label", "keys", "window", "leaf", "seeds", "cap", "rooms", "heart", "splash", "blossom", "cube", "print", "porthole")
+internal val shapedPips = setOf("route", "fin", "label", "keys", "window", "leaf", "seeds", "cap", "rooms", "heart", "splash", "blossom", "cube", "print", "porthole", "dish", "lump", "berry", "tower", "cobble")
 internal fun pipPaths(kind: String, focused: Boolean, full: Boolean): Triple<String, String, String> {
     val f = focused; val o = full
     return when (kind) {
@@ -93,6 +102,11 @@ internal fun pipPaths(kind: String, focused: Boolean, full: Boolean): Triple<Str
         "cube" -> Triple((if (f || o) "" else "M10 9L18 13L10 17L2 13Z"), (if (f) "M2.5 11L9.5 14.5V20L2.5 16.5ZM17.5 11L10.5 14.5V20L17.5 16.5ZM10 6.5L17 10L10 13.5L3 10ZM6 8.2Q6 2 10 1Q14 2 14 8.2Q10 10.5 6 8.2Z" else (if (o) "M2.5 8L9.5 11.5V18.5L2.5 15ZM17.5 8L10.5 11.5V18.5L17.5 15ZM10 3L17 6.5L10 10L3 6.5Z" else "")), "")
         "print" -> Triple((if (f || o) "" else "M10 17.04Q9.14 14.88 8.13 12.79L3.52 7.32Q3.09 5.81 4.67 5.95Q7.12 7.03 8.85 6.31L9.28 4.22Q10 2.86 10.72 4.22L11.15 6.31Q12.88 7.03 15.33 5.95Q16.91 5.81 16.48 7.32L11.87 12.79Q10.86 14.88 10 17.04Z"), (if (f) "M10 19.5Q8.8 16.5 7.4 13.6L1 6Q0.4 3.9 2.6 4.1Q6 5.6 8.4 4.6L9 1.7Q10 -0.2 11 1.7L11.6 4.6Q14 5.6 17.4 4.1Q19.6 3.9 19 6L12.6 13.6Q11.2 16.5 10 19.5Z" else (if (o) "M10 17.04Q9.14 14.88 8.13 12.79L3.52 7.32Q3.09 5.81 4.67 5.95Q7.12 7.03 8.85 6.31L9.28 4.22Q10 2.86 10.72 4.22L11.15 6.31Q12.88 7.03 15.33 5.95Q16.91 5.81 16.48 7.32L11.87 12.79Q10.86 14.88 10 17.04Z" else "")), if (f) "M10 15.5V5M8.9 13L4 7M11.1 13L16 7" else "")
         "porthole" -> Triple(if (f) "M10 1.5A8.5 8.5 0 1 1 9.99 1.5Z" else "M10 2.5A7.5 7.5 0 1 1 9.99 2.5Z" + (if (o) "" else "M10 5.5A4.5 4.5 0 1 1 9.99 5.5Z"), (if (f) "M10 5.5A4.5 4.5 0 1 1 9.99 5.5ZM9 2.4h2v1.6h-2ZM9 16h2v1.6h-2ZM2.4 9h1.6v2h-1.6ZM16 9h1.6v2h-1.6Z" else (if (o) "M10 5.5A4.5 4.5 0 1 1 9.99 5.5Z" else "")), "")
+        "dish" -> Triple("M1.5 14.5A8.5 3.6 0 1 1 18.5 14.5A8.5 3.6 0 1 1 1.5 14.5Z" + (if (o || f) "" else "M4.8 14.3A5.2 1.8 0 1 1 15.2 14.3A5.2 1.8 0 1 1 4.8 14.3Z") + (if (f) "M6 5Q4.8 3.8 6 2.5T6 0.5M10 5Q8.8 3.8 10 2.5T10 0.5M14 5Q12.8 3.8 14 2.5T14 0.5" else ""), if (o || f) "M5 14.2Q5 7 10 7Q15 7 15 14.2Q10 16.6 5 14.2Z" else "", "")
+        "lump" -> Triple(if (f || o) "" else "M10 8.5A3.5 3.5 0 1 1 9.99 8.5Z", if (f) "M2.8 11.5A7.2 7.2 0 1 1 17.2 11.5A7.2 7.2 0 1 1 2.8 11.5ZM5.1 14.1L6.4 16.3L7.9 14.4L8.3 7.4L5.7 7.2ZM10.6 7.6L10.2 10.8L13.4 11.2L13.8 8ZM10.2 14.9A1.8 1.8 0 1 0 13.8 14.9A1.8 1.8 0 1 0 10.2 14.9ZM8.6 4.4L8.6 2.9L11 1.1L13.4 2.9L13.2 4.9L11 4.2ZM16.7 8.6L18.6 8L19 10.1L17.1 10.5Z" else if (o) "M10 6A5.5 5.5 0 1 1 9.99 6Z" else "", "")
+        "berry" -> Triple(if (f || o) "" else "M10 8L13.5 12L10 16L6.5 12Z", if (f) "M10 5Q18 2.5 17 9Q15.5 15.5 10 19.5Q4.5 15.5 3 9Q2 2.5 10 5ZM10 4L4.5 0.8L9 1.2L10 0L11 1.2L15.5 0.8Z" else if (o) "M10 2L14.5 7.5V13L10 18.5L5.5 13V7.5Z" else "", if (f) "M7 8.5V9M13 8.5V9M10 11V11.5M7.5 13V13.5M12.5 13V13.5" else "")
+        "tower" -> Triple(if (f) "M5.5 11L3.5 19M14.5 11L16.5 19M5 13L16 18M15 13L4 18" else if (o) "" else "M7 12.5V17.5H13V12.5M7 12.5A3 1.4 0 1 0 13 12.5A3 1.4 0 1 0 7 12.5Z", if (f) "M2.5 5L10 0.5L17.5 5ZM5 6H15V11.5H5Z" else if (o) "M10 1L14.5 7.5H12.5L16 13H11.2V18.5H8.8V13H4L7.5 7.5H5.5Z" else "", "")
+        "cobble" -> Triple(if (f) "M5.5 7L7 17M14.5 7L13 17M10 2.5V0.8" else if (o) "" else "M3 14Q3 8.5 9 8.5Q17 8.5 17 14Q17 17 13 17H7Q3 17 3 14Z", if (f) "M10 2L16 7H4ZM6.5 17H13.5V19H6.5ZM10.2 8Q13 11.5 11.8 14.2Q11.3 15.5 10 15.5Q7.8 15.5 8 13Q9.8 11.5 10.2 8Z" else if (o) "M2.5 14Q2.5 8 9 8Q17.5 8 17.5 14Q17.5 17.5 13 17.5H7Q2.5 17.5 2.5 14Z" else "", if (o && !f) "M5.5 12.5Q6.5 10.5 9 10.5" else "")
         else -> Triple("", "", "")
     }
 }
@@ -110,6 +124,6 @@ internal fun DrawScope.shapePip(kind: String, focused: Boolean, full: Boolean, i
         if (kind == "rooms") { drawLine(through, Offset(-span, 10f), Offset(3f, 10f), 1.5f); drawLine(through, Offset(17f, 10f), Offset(20f + span, 10f), 1.5f) }
         val a = if (focused || full) 1f else 0.55f
         if (line.isNotEmpty()) drawPath(Pens.path(line), ink.copy(alpha = ink.alpha * a), style = Stroke(if (kind == "route" && focused) 2.5f else 1.5f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        if (solid.isNotEmpty()) drawPath(Pens.path(solid), ink)
+        if (solid.isNotEmpty()) drawPath(cutPath(kind, solid), ink)
         if (mark.isNotEmpty()) drawPath(Pens.path(mark), cut, style = Stroke(1.5f, cap = StrokeCap.Round))
     }

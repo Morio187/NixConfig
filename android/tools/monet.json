@@ -75,5 +75,10 @@
  "sumie": {"seed":"926F69","style":"RAINBOW","error":0.052},
  "impossible": {"seed":"8A8AD0","style":"CONTENT","error":0.075},
  "gardenhonk": {"seed":"637C75","style":"EXPRESSIVE","error":0.048},
- "rapture": {"seed":"1A9A8E","style":"TONAL_SPOT","error":0.035}
+ "rapture": {"seed":"1A9A8E","style":"TONAL_SPOT","error":0.035},
+ "lineon": {"seed":"B66028","style":"RAINBOW","error":0.055},
+ "rollroast": {"seed":"6077A4","style":"VIBRANT","error":0.094},
+ "summit": {"seed":"7E6FA2","style":"RAINBOW","error":0.067},
+ "lookout": {"seed":"B6587A","style":"TONAL_SPOT","error":0.06},
+ "gaslamp": {"seed":"8D7259","style":"RAINBOW","error":0.069}
 }
