@@ -189,7 +189,7 @@ private fun Gauge(look: Look, p: Palette, name: String, level: Float, value: Str
             Box(Modifier.fillMaxWidth().fillMaxHeight(level.coerceIn(0.02f, 1f)).background(if (hot) p["cherry"] else p["liquid"]))
         }
         Text(value, color = if (hot) p["cherry"] else p.ink, fontFamily = look.world.display, fontSize = 15.sp.base, modifier = Modifier.padding(top = 4.dp))
-        Text(name, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
+        Text(name, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, modifier = Modifier.padding(bottom = 4.dp)) // off the shelf (Gauge.qml)
     }
 
 private fun clock(sec: Long) = "%d:%02d".format(sec / 60, sec % 60)

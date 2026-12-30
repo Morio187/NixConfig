@@ -300,10 +300,11 @@ fun lookShape(look: Look, radius: Dp): Shape = when (val o = look.world.outline)
 // a skewed outline's lean at a panel's height (Outline.qml's cut): 14 dp from 60 dp up, else 0.3 of the height
 internal fun skewCut(h: Float, density: Density): Float = with(density) { if (h >= 60.dp.toPx()) 14.dp.toPx() else (h * 0.3f).roundToInt().toFloat() }
 
-// A shaped panel's content kept clear of its detail: below a stepped top's first step, above a hull's waterline (put it
+// A shaped panel's content kept clear of its detail: below a stepped top's first step, above a hull's waterline, inside the
+// seams under a pauldron's shoulders (put it
 // after the panel's border, before its own padding)
 fun Modifier.lookPad(look: Look): Modifier = when (look.world.outline) {
-    "stepped" -> padding(top = 8.dp); "ogee" -> padding(top = 10.dp); "waterline" -> padding(bottom = 12.dp); else -> this }
+    "stepped" -> padding(top = 8.dp); "ogee" -> padding(top = 10.dp); "waterline" -> padding(bottom = 12.dp); "pauldron" -> padding(start = 14.dp, top = 8.dp, end = 14.dp); else -> this }
 
 // A skewed panel's content kept inside its lean (Glass.qml's slant): padded on both sides by the lean at the panel's
 // height as laid out (the tall lean until it is). Put it after the panel's border, before its own padding.

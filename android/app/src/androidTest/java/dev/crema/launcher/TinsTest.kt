@@ -703,7 +703,7 @@ class TinsTest {
         }
         rule.onNodeWithText("Looks").performClick(); until("looks")
         node("looks").performScrollToNode(androidx.compose.ui.test.hasTestTag("look-determination"))
-        rule.onNodeWithText("In the club: ${grouped(1700)} beans", useUnmergedTree = true).assertExists(); shot("look-locked")
+        rule.onNode(androidx.compose.ui.test.hasText("In the club: ${grouped(1700)} beans") and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("look-determination")), useUnmergedTree = true).assertExists(); shot("look-locked")
         node("look-determination").performClick(); until("theme-go-determination", 15000); shot("look-to-themes")
         node("theme-determination").assertIsDisplayed()
         org.junit.Assert.assertTrue("the first look scrolled away", !there("theme-matcha"))

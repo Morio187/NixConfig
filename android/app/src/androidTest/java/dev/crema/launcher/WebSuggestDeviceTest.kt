@@ -39,7 +39,9 @@ class WebSuggestDeviceTest {
     private fun shown(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun node(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true)
     private fun type(q: String) { node("drawer-search").performTextReplacement(q); rule.waitForIdle() }
-    private fun quiet() { Thread.sleep(WebSuggest.PAUSE + 600); rule.waitForIdle() } // long enough for a request that should not come
+    // time passing for the hand and for the search: its pause runs on the test's clock, which sleeping alone does not move
+    private fun pause(ms: Long) { repeat((ms / 10).toInt()) { rule.mainClock.advanceTimeBy(10, ignoreFrameDuration = true); Thread.sleep(10) }; rule.waitForIdle() }
+    private fun quiet() = pause(WebSuggest.PAUSE + 600) // long enough for a request that should not come
 
     @Test fun aPauseAsksOnceAndShowsThreeUnderTheWeb() {
         type("esp"); type("espre"); type("espresso") // no pause between: one request
@@ -76,12 +78,14 @@ class WebSuggestDeviceTest {
     // ten searches typed letter by letter as a hand does (180 ms a letter, 450 ms after a word): how many requests each makes
     @Test fun tenTypedSearchesStayUnderThreeRequestsEach() {
         val ten = listOf("weather potsdam", "pasta recipe", "bvg strike", "how to descale", "cat asleep all day", "cinema berlin", "usb c cable", "train to leipzig", "python list sort", "oat milk")
+        rule.mainClock.autoAdvance = false // only the hand's own pauses pass: waiting for idle runs the clock on while the list settles
         val each = ten.map { q ->
             val before = asked.size; type("")
-            for (i in 1..q.length) { type(q.take(i)); Thread.sleep(if (q[i - 1] == ' ') 450 else 180) }
+            for (i in 1..q.length) { type(q.take(i)); pause(if (q[i - 1] == ' ') 450 else 180) }
             quiet(); asked.size - before
         }
-        android.util.Log.i("crema-count", "requests for ten searches: $each")
+        android.util.Log.i("crema-count", "requests for ten searches: $each $asked")
+        assertTrue("every search asks: $each", each.all { it > 0 })
         assertTrue("requests each: $each", each.average() <= 3.0)
     }
 }

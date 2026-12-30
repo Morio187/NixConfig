@@ -67,7 +67,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Search: contacts with call and message buttons (P) (Call opens the dialer with the number typed: crema asks for no phone permission)
 - [x] Search: calendar events (P) (up to 3 whose title matches, yesterday to three months on, with day and time; a tap opens the calendar app)
 - [x] Search: files and photos (P), words in photos (Search.kt, PhotoText.kt, `PhotoSearchTest`, `TasteSpoonTest`)
-- [ ] Web suggestions while searching: DuckDuckGo, no key, off until turned on, the switch says typed text goes there; never for text that matches a contact, a sum or a command; request numbers to the peer first
+- [x] Web suggestions while searching: DuckDuckGo, no key, off until turned on, the switch says typed text goes there; never for text that matches a contact, a sum or a command; nor for pasted text until it is edited; 2.6 requests a search on average over ten typed ones (`WebSuggestDeviceTest`, `WebSuggestTest`)
 - [x] Voice search and Google Lens buttons, opening the installed apps (in the empty search field; each only where an app answers)
 - [x] ~~Private space tab, lock and unlock~~ not wanted (the user, 2026-12-23)
 - [x] Work tab: pause and resume (`workTabShowsWorkAppsAndPauses`); work-only search results: to check on the Pixel (search covers both profiles, work apps with the briefcase)
