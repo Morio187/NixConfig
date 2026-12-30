@@ -84,9 +84,9 @@ Shape {
         fillColor: "transparent"
         PathSvg { path: leg.lower && !leg.far && leg.toes ? M.toesD(leg.j[3], leg.j[4]) : "M0 0" }
     }
-    // the coat's marks on this part of it (Skins.js leg): up on the upper leg, the rest below; hind: only on the hind legs, or (false) the front
+    // the coat's marks on this part of it (Skins.js leg): up on the upper leg, the rest below; hind: only on the hind legs, or (false) the front; near: only on this side
     Repeater {
-        model: leg.feetOnly && !(leg.shins && leg.lower) ? [] : leg.cat.lk.marks.leg.filter(m => (m.up ? !leg.lower : leg.lower || leg.raised) && (m.hind === undefined || m.hind === (leg.i % 2 === 1)))
+        model: leg.feetOnly && !(leg.shins && leg.lower) ? [] : leg.cat.lk.marks.leg.filter(m => (m.up ? !leg.lower : leg.lower || leg.raised) && (m.hind === undefined || m.hind === (leg.i % 2 === 1)) && !(m.near && leg.far))
         CatMark { limb: leg }
     }
 }

@@ -1004,7 +1004,8 @@ object CatGeometry {
             val p = if (cc != null) {
                 val o = at(cc); val a = along(c.t, cc[0] - 0.05); val b = along(c.t, cc[0] + 0.05)
                 val x = if (s.up) 1.0 else b[0] - a[0]; val y = if (s.up) 0.0 else b[1] - a[1]; val k = len(x, y) / 0.9
-                s.p.map { q -> pt(o[0] + (q[0] * x - q[1] * y) / k, o[1] + (q[0] * y + q[1] * x) / k) }
+                val back = if (s.up) 0.2 * c.sit else 0.0 // sitting, what floats leans a little back, clear of the head
+                s.p.map { q -> pt(o[0] + (q[0] * x - q[1] * y) / k - back * min(0.0, q[1]), o[1] + (q[0] * y + q[1] * x) / k) }
             } else s.p.map { at(it) }
             if (below && p.all { it[1] >= c.floor }) continue // what falls below the belly and has no room (lying) is not there
             cubics(out, p.map { pt(it[0], min(it[1], c.floor)) }, s.z) // nothing worn or grown goes under the floor

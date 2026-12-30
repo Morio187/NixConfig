@@ -1855,7 +1855,8 @@ function markD(d, c, w, uv, below) { // w: the width it is stroked, 0 for none; 
         let p;
         if (s.c) {
             const o = at(s.c), a = along(c.t, s.c.u - 0.05), b = along(c.t, s.c.u + 0.05), x = s.up ? 1 : b[0] - a[0], y = s.up ? 0 : b[1] - a[1], k = (Math.hypot(x, y) || 1) / 0.9;
-            p = s.p.map(q => [o[0] + (q[0] * x - q[1] * y) / k, o[1] + (q[0] * y + q[1] * x) / k]);
+            const back = s.up ? 0.2 * c.sit : 0; // sitting, what floats leans a little back, clear of the head
+            p = s.p.map(q => [o[0] + (q[0] * x - q[1] * y) / k - back * Math.min(0, q[1]), o[1] + (q[0] * y + q[1] * x) / k]);
         } else
             p = s.p.map(at);
         if (below && p.every(q => q[1] >= c.floor)) // what falls below the belly and has no room (lying) is not there

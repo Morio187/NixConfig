@@ -93,6 +93,24 @@ console.log("body: ok,", marks.size, "marks,", gear, "stiff gear");
     bodies.forEach(m => assert(low(G.markD(m.d, c, 0, m.uv)) <= c.floor + 1e-9, "under the floor: " + m.d));
     console.log("floor: ok,", heads.size, "head and", bodies.size, "body marks");
 }
+{ // a strap round the body ends on the belly line in every skin: no loose end below it (without low the rig itself stops at 10.5), none under the floor in any pose
+    let n = 0;
+    const bad = [], poses = [[0, 0, 0, 0], [1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1]].map(([st, si, wk, cu]) => G.trunk(st, si, wk, 0, 0, 1, 1, cu, 0));
+    S.list.forEach(s => { const uv = (S.look(s.id).marks.body ?? []).filter(m => m.uv);
+        // a robe that hangs below the belly carries its folds down with it
+        const hem = Math.max(11, ...uv.filter(m => m.f && m.low).flatMap(m => G.pieces(m.d)).filter(q => Math.max(...q.p.map(p => p[0])) - Math.min(...q.p.map(p => p[0])) > 6).map(q => Math.max(...q.p.map(p => p[1]))));
+        uv.forEach(m => {
+        for (const q of G.pieces(m.d)) {
+            const xs = q.p.map(p => p[0]), ys = q.p.map(p => m.low ? p[1] : Math.min(p[1], 10.5)), half = m.s ? (m.w || 0) / 2 : 0;
+            if (Math.min(...ys) > 1 || Math.max(...ys) < 8 || Math.max(...xs) - Math.min(...xs) > 3) continue; // across the body, and narrow
+            n++;
+            if (Math.max(...ys) + half > hem + 0.2) bad.push(s.name + ": " + m.d + " ends at " + (Math.max(...ys) + half));
+            poses.forEach((c, i) => { for (const o of G.pieces(G.markD(m.d, c, 0, true, m.low))) for (const p of o.p) if (p[1] > c.floor + 1e-9) bad.push(s.name + " under the floor, pose " + i); });
+        }
+    }); });
+    assert(bad.length === 0, "loose straps:\n" + [...new Set(bad)].join("\n"));
+    console.log("straps: ok,", n);
+}
 { // asleep, curled into a ring: the same, with the head turned and dropped as it lies (CafeCat.onHead), and the move that wakes it puts it all back
     const c = G.trunk(0, 0, 0, 0, 0, 1, 1, 1, 0), h = G.headAt(c);
     const low = (d, f) => { let m = -1e9; for (const s of G.pieces(d)) { const p = s.p.map(f); m = Math.max(m, p[0][1]);

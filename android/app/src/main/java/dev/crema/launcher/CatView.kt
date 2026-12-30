@@ -814,13 +814,13 @@ private fun DrawScope.drawLeg(fr: CatFrame, i: Int, lower: Boolean = false, rais
     }
     if (raised && r["pads"] > 0.05f) fill(CatGeometry.padsD(j.p[2], j.p[3], r["pads"].toDouble()), tint(fr.pawC, Color(0xa0d98a8a)), a) // turned open: a palm pad and four toe beans
     if (lower && !far && CatGeometry.footOf(fr.c.plan, i) != "hoof" && CatGeometry.footOf(fr.c.plan, i) != "talon") stroke(CatGeometry.toesD(j.p[3], j.a), rimC, 0.22f, a) // a hoof or a bird's foot has no toe lines
-    // the coat's marks on this part of it: up on the upper leg, the rest below; hind: only on the hind legs, or (false) the front
+    // the coat's marks on this part of it: up on the upper leg, the rest below; hind: only on the hind legs, or (false) the front; near: only on this side
     if (feetOnly && !(shins && lower)) return
     val lm = fr.marks.optJSONArray("leg") ?: return
     for (k in 0 until lm.length()) {
         val m = lm.getJSONObject(k)
         val up = m.optBoolean("up")
-        if (!(if (up) !lower else lower || raised) || (m.has("hind") && m.optBoolean("hind") != (i % 2 == 1))) continue
+        if (!(if (up) !lower else lower || raised) || (m.has("hind") && m.optBoolean("hind") != (i % 2 == 1)) || (far && m.optBoolean("near"))) continue
         val ma = if (m.optBoolean("sit")) a * c.sit.toFloat() else a // sit: only sitting (a honey badger's mantle over its haunch)
         // uv: laid on the trunk as a coat's and kept inside the upper leg (CatMoves.js legMarkD, clipD), its lower edge running on from the coat's
         if (m.optBoolean("uv")) clipPath(path(d.upper)) { mark(m, CatGeometry.markD(m.optString("d"), c, 0.0, true), ma, if (far) 1.18f else 1f) }
