@@ -228,7 +228,7 @@ private fun Day(look: Look, p: Palette, label: String, s: Float) {
         with(d) {
             BasicText(week, style = TextStyle(color = p.accent, fontFamily = look.world.ui, fontWeight = FontWeight.SemiBold, fontSize = (7.dp * s).toSp(),
                 lineHeight = (7.dp * s).toSp(), letterSpacing = (0.6.dp * s).toSp(), lineHeightStyle = tight, textAlign = TextAlign.Center))
-            BasicText(date, style = TextStyle(color = p.ink, fontFamily = look.world.display, fontSize = (18.dp * s).toSp(),
+            BasicText(date, style = TextStyle(color = p.ink, fontFamily = look.world.digits, fontSize = (18.dp * s).toSp(),
                 lineHeight = (18.dp * s).toSp(), lineHeightStyle = tight, fontFeatureSettings = "tnum", textAlign = TextAlign.Center))
         }
     }

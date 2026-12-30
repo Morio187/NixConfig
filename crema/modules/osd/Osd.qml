@@ -174,7 +174,7 @@ Scope {
                 width: parent.width - 50 - 72
                 height: 12
                 value: root.level
-                liquid: root.muted ? Theme.c.inkFaint : Theme.c.liquid
+                liquid: root.muted ? Theme.c.inkFaint : root.kind === "volume" && Theme.world.second ? Theme.world.second[Theme.dark ? 1 : 0] : Theme.c.liquid
                 foam: root.muted ? Theme.c.inkFaint : Theme.c.foam
             }
             Txt {

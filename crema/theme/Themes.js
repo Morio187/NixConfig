@@ -601,7 +601,7 @@ const worlds = {
     impossible: { glyphs: "isles", round: 0, border: 0, solid: true, display: "Lexend Exa", ui: "Lexend", figures: "ui", track: 1, weight: 500,
         outline: "block", button: "block", slider: "stairs", switch: "path", pip: "cube" },
     // fence tips, a hose and its nozzle, a gate, webbed prints
-    gardenhonk: { glyphs: "hedge", round: 0, border: 2, solid: true, display: "Sniglet", ui: "Nunito", figures: "all", weight: 700,
+    gardenhonk: { glyphs: "hedge", round: 0, border: 2, solid: true, display: "Sniglet", ui: "Nunito", figures: "all", displayFrom: 20, weight: 700,
         outline: "picket", button: "picket", slider: "hose", switch: "gate", pip: "print" },
     // a shell in each upper corner, a glass pipe, a valve wheel, a porthole
     rapture: { glyphs: "deepbrass", round: 0, border: 1, solid: true, display: "Jost*", ui: "Spectral", figures: "ui", caps: true, track: 4, weight: 600,

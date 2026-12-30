@@ -39,7 +39,7 @@ const tile = (id, mode) => {
 };
 const tokens = w => ({ round: w.round, border: w.border, bevel: !!w.bevel, display: w.display, ui: w.ui, caps: !!w.caps,
     track: w.track ?? 0, signature: w.signature ?? "", props: w.props ?? null, words: w.words ?? null, sound: w.sound ?? "",
-    trim: w.trim ?? "", outline: w.outline ?? "", button: w.button ?? "", slider: w.slider ?? "", switch: w.switch ?? "", text: w.text ?? 1, texture: w.texture ? { latte: tile(w.texture, "latte"), espresso: tile(w.texture, "espresso") } : null });
+    trim: w.trim ?? "", outline: w.outline ?? "", button: w.button ?? "", slider: w.slider ?? "", switch: w.switch ?? "", text: w.text ?? 1, figures: w.figures ?? "", displayFrom: w.displayFrom ?? 0, second: w.second ?? [], texture: w.texture ? { latte: tile(w.texture, "latte"), espresso: tile(w.texture, "espresso") } : null });
 // a look without a colour of its own takes the house's, as Theme.qml's pick does
 const looks = [{ id: "", name: "House roast", latte: house.latte, espresso: house.espresso, world: tokens(T.worldOf("")) }]
     .concat(T.list.map(t => ({ id: t.id, name: t.name, about: t.about ?? "", aboutDe: t.aboutDe ?? "", price: t.price ?? 0, latte: { ...house.latte, ...t.latte }, espresso: { ...house.espresso, ...t.espresso }, world: tokens(T.worldOf(t.id)) })));
@@ -131,7 +131,7 @@ const painted = (name, set) => G.paintLayers(name, set).map(l => { const g = G.l
 for (const l of looks) {
     const w = T2.worldOf(l.id), pr = T2.props[l.id];
     // a shaped look's pip is drawn, not a prop (ShapePip.qml; Shaped.kt)
-    l.world.pip = w.pip === "piece" || ["route", "fin", "label", "keys", "window", "leaf", "seeds", "cap", "rooms", "heart"].includes(w.pip) ? w.pip : pr?.pip?.length ? "prop" : "bean";
+    l.world.pip = w.pip === "piece" || ["route", "fin", "label", "keys", "window", "leaf", "seeds", "cap", "rooms", "heart", "splash", "blossom", "cube", "print", "porthole"].includes(w.pip) ? w.pip : pr?.pip?.length ? "prop" : "bean";
     l.world.pieces = w.pieces ?? [];
     // a look with a pen of its own draws its props in that pen (pens.json's props, by name: Pages.kt), never in Props.js's
     // painted colours, but for the pixel family's sprites in their colours (Glyphs.paintLayers by the look's set)

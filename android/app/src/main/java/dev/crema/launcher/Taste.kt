@@ -123,7 +123,7 @@ fun TasteSpoon(look: Look, p: Palette, f: Search.Found, close: () -> Unit) {
                 }
             }
             Column(Modifier.testTag("taste-details")) {
-                Text(f.name, color = p.ink, fontFamily = look.world.display, fontSize = 18.sp)
+                Text(f.name, color = p.ink, fontFamily = look.world.head, fontSize = 18.sp)
                 s?.facts?.let { d ->
                     if (d.folder.isNotEmpty()) Text(d.folder, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
                     Text(android.text.format.Formatter.formatShortFileSize(ctx, d.size) + " · " +

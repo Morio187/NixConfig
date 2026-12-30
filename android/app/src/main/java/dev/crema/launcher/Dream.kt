@@ -147,7 +147,7 @@ private fun DreamFace(look: Look, skin: String) {
         val measurer = rememberTextMeasurer()
         val hundred = with(density) { 100f.toSp() }
         val room = w - with(density) { 64.dp.toPx() }
-        val clock = TextStyle(fontFamily = look.world.display, fontSize = hundred, letterSpacing = (look.world.track / 64).em)
+        val clock = TextStyle(fontFamily = look.world.digits, fontSize = hundred, letterSpacing = (look.world.track / 64).em)
         val clockPx = remember(look, w, h, density) {
             val digits = (0..9).map { measurer.measure("$it$it:$it$it", clock, softWrap = false, maxLines = 1).size }
             100 * min(room / digits.maxOf { it.width }, min(h * 0.36f, w * 0.45f) / digits.maxOf { it.height })

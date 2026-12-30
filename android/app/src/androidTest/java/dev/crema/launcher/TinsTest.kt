@@ -695,17 +695,17 @@ class TinsTest {
     // a locked look the club sells says so in the picker, and a tap there opens the club on its Themes tab, scrolled to
     // that look (the last in the list, so the page has to move) and ringed for a moment; nothing is bought by it
     @Test fun aLockedLookLeadsToTheClubsThemes() {
-        org.junit.Assert.assertTrue("shut in the picker", Looks.locked(Sync.looks(ctx), "determination"))
+        org.junit.Assert.assertTrue("shut in the picker", Looks.locked(Sync.looks(ctx), "rapture"))
         val beans = sum("beans")
         for (i in 1..3) {
             node("home").performTouchInput { longClick(Offset(width / 2f, height * 0.42f)) }
             if (runCatching { rule.waitUntil(3000) { rule.onAllNodesWithText("Looks").fetchSemanticsNodes().isNotEmpty() } }.isSuccess) break
         }
         rule.onNodeWithText("Looks").performClick(); until("looks")
-        node("looks").performScrollToNode(androidx.compose.ui.test.hasTestTag("look-determination"))
-        rule.onNode(androidx.compose.ui.test.hasText("In the club: ${grouped(1700)} beans") and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("look-determination")), useUnmergedTree = true).assertExists(); shot("look-locked")
-        node("look-determination").performClick(); until("theme-go-determination", 15000); shot("look-to-themes")
-        node("theme-determination").assertIsDisplayed()
+        node("looks").performScrollToNode(androidx.compose.ui.test.hasTestTag("look-rapture"))
+        rule.onNode(androidx.compose.ui.test.hasText("In the club: ${grouped(2000)} beans") and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("look-rapture")), useUnmergedTree = true).assertExists(); shot("look-locked")
+        node("look-rapture").performClick(); until("theme-go-rapture", 15000); shot("look-to-themes")
+        node("theme-rapture").assertIsDisplayed()
         org.junit.Assert.assertTrue("the first look scrolled away", !there("theme-matcha"))
         org.junit.Assert.assertTrue("the picker closed", !there("looks"))
         assertEquals("nothing bought", beans, sum("beans"))

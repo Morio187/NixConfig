@@ -256,6 +256,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": null,
     "pip": "bean",
     "pieces": [],
@@ -332,6 +335,9 @@
     "slider": "bamboo",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 64,
@@ -433,6 +439,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 24,
@@ -546,6 +555,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 24,
@@ -659,6 +671,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "ui",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 24,
@@ -772,6 +787,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 32,
@@ -873,6 +891,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 10,
@@ -1010,6 +1031,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 64,
@@ -1157,6 +1181,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 64,
@@ -1367,6 +1394,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 40,
@@ -1578,6 +1608,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 4,
@@ -1738,6 +1771,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 32,
@@ -1889,6 +1925,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 32,
@@ -2085,6 +2124,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 20,
@@ -2286,6 +2328,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 48,
@@ -2439,6 +2484,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 16,
@@ -2655,6 +2703,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 16,
@@ -2853,6 +2904,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 80,
@@ -3023,6 +3077,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 16,
@@ -3061,7 +3118,7 @@
       ]
      }
     },
-    "pip": "prop",
+    "pip": "cube",
     "pieces": [
      "#5a9a34",
      "#8a5a3a",
@@ -3071,34 +3128,7 @@
      "#3fc8c0",
      "#c8281e"
     ],
-    "pips": [
-     [
-      {
-       "d": "M2 2H22V4H2ZM2 4H22V6H2Z",
-       "color": "#7cc850",
-       "stroke": false,
-       "edge": true
-      },
-      {
-       "d": "M2 6H22V8H2ZM4 8H6V10H4ZM10 8H12V10H10ZM18 8H20V10H18Z",
-       "color": "#3f8a26",
-       "stroke": false,
-       "edge": false
-      },
-      {
-       "d": "M2 8H4V10H2ZM6 8H10V10H6ZM12 8H18V10H12ZM20 8H22V10H20ZM2 10H22V12H2ZM2 12H6V14H2ZM8 12H22V14H8ZM2 14H14V16H2ZM16 14H22V16H16ZM2 16H22V18H2ZM2 18H4V20H2ZM6 18H22V20H6ZM2 20H18V22H2ZM20 20H22V22H20Z",
-       "color": "#a06c3c",
-       "stroke": false,
-       "edge": true
-      },
-      {
-       "d": "M6 12H8V14H6ZM14 14H16V16H14ZM4 18H6V20H4ZM18 20H20V22H18Z",
-       "color": "#6a4424",
-       "stroke": false,
-       "edge": false
-      }
-     ]
-    ],
+    "pips": [],
     "counter": [
      {
       "d": "M22 0H24V2H22ZM20 2H24V4H20ZM18 4H22V6H18ZM16 6H20V8H16ZM14 8H18V10H14ZM12 10H16V12H12ZM10 12H14V14H10Z",
@@ -3237,6 +3267,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 3,
@@ -3391,6 +3424,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 48,
@@ -3611,6 +3647,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 24,
@@ -3766,6 +3805,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 12,
@@ -3970,6 +4012,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 24,
@@ -4128,6 +4173,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 10,
@@ -4332,6 +4380,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 24,
@@ -4536,6 +4587,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 14,
@@ -4745,6 +4799,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 64,
@@ -4941,6 +4998,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 96,
@@ -5143,6 +5203,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 48,
@@ -5339,6 +5402,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 8,
@@ -5553,6 +5619,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": null,
     "pip": "prop",
     "pieces": [
@@ -5682,6 +5751,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 8,
@@ -5916,6 +5988,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 96,
@@ -6102,6 +6177,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 120,
@@ -6248,6 +6326,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 24,
@@ -6394,6 +6475,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 40,
@@ -6552,6 +6636,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 24,
@@ -6710,6 +6797,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 64,
@@ -6912,6 +7002,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 48,
@@ -7128,6 +7221,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 64,
@@ -7313,6 +7409,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 40,
@@ -7464,6 +7563,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 24,
@@ -7680,6 +7782,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 120,
@@ -7877,6 +7982,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 8,
@@ -8093,6 +8201,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 32,
@@ -8241,6 +8352,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 12,
@@ -8424,6 +8538,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 16,
@@ -8596,6 +8713,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 32,
@@ -8794,6 +8914,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 32,
@@ -9009,6 +9132,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 64,
@@ -9184,6 +9310,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 64,
@@ -9342,6 +9471,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": null,
     "pip": "prop",
     "pieces": [
@@ -9467,6 +9599,9 @@
     "slider": "straw",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 48,
@@ -9631,6 +9766,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 32,
@@ -9867,6 +10005,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 24,
@@ -10029,6 +10170,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 10,
@@ -10191,6 +10335,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 32,
@@ -10377,6 +10524,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 48,
@@ -10527,6 +10677,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 72,
@@ -10677,6 +10830,9 @@
     "slider": "",
     "switch": "",
     "text": 1.31,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 40,
@@ -10787,6 +10943,9 @@
     "slider": "",
     "switch": "",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": {
      "latte": {
       "w": 64,
@@ -10933,6 +11092,9 @@
     "slider": "bridge",
     "switch": "plate",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": null,
     "pip": "route",
     "pieces": [],
@@ -11042,6 +11204,9 @@
     "slider": "barrel",
     "switch": "float",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": null,
     "pip": "fin",
     "pieces": [],
@@ -11151,6 +11316,9 @@
     "slider": "strap",
     "switch": "lid",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": null,
     "pip": "label",
     "pieces": [],
@@ -11260,6 +11428,9 @@
     "slider": "funicular",
     "switch": "bell",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": null,
     "pip": "keys",
     "pieces": [],
@@ -11369,6 +11540,9 @@
     "slider": "shutter",
     "switch": "stamps",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": null,
     "pip": "window",
     "pieces": [],
@@ -11478,6 +11652,9 @@
     "slider": "bough",
     "switch": "bud",
     "text": 1.08,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": null,
     "pip": "leaf",
     "pieces": [],
@@ -11587,6 +11764,9 @@
     "slider": "river",
     "switch": "coin",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": null,
     "pip": "seeds",
     "pieces": [],
@@ -11696,6 +11876,9 @@
     "slider": "dial",
     "switch": "vault",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": null,
     "pip": "cap",
     "pieces": [],
@@ -11805,6 +11988,9 @@
     "slider": "tanks",
     "switch": "door",
     "text": 1,
+    "figures": "ui",
+    "displayFrom": 0,
+    "second": [],
     "texture": null,
     "pip": "rooms",
     "pieces": [],
@@ -11914,6 +12100,9 @@
     "slider": "strike",
     "switch": "choice",
     "text": 1,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
     "texture": null,
     "pip": "heart",
     "pieces": [],
@@ -11926,6 +12115,569 @@
    "system": {
     "seed": "BB5A4A",
     "style": "VIBRANT"
+   }
+  },
+  {
+   "id": "inkturf",
+   "name": "Ink turf",
+   "about": "Wet paint over every edge, a roller and a tank to fill.",
+   "aboutDe": "Nasse Farbe über jeder Kante, eine Rolle und ein Tank zum Füllen.",
+   "price": 1600,
+   "latte": {
+    "glass": "#f4f0f0f4",
+    "glassStrong": "#fbf0f0f4",
+    "surface": "#f0f0f4",
+    "raised": "#ffffff",
+    "sunken": "#dcdce6",
+    "ink": "#14141a",
+    "inkSoft": "#32323e",
+    "inkFaint": "#484856",
+    "accentInk": "#ffffff",
+    "accentSoft": "#ffb4d2",
+    "liquid": "#ff3a8a",
+    "foam": "#ffffff",
+    "brass": "#3a3ad8",
+    "cherry": "#b80f56",
+    "sage": "#0a6a34",
+    "shadow": "#38000000",
+    "accent": "#b80f56"
+   },
+   "espresso": {
+    "glass": "#f4121218",
+    "glassStrong": "#fb121218",
+    "surface": "#121218",
+    "raised": "#20202a",
+    "sunken": "#0a0a0e",
+    "ink": "#f4f4f8",
+    "inkSoft": "#cacad6",
+    "inkFaint": "#9c9cae",
+    "accentInk": "#2a0014",
+    "accentSoft": "#5a1034",
+    "liquid": "#ff3a8a",
+    "foam": "#ffffff",
+    "brass": "#7a7aff",
+    "cherry": "#ff6a7a",
+    "sage": "#3aff6a",
+    "shadow": "#66000000",
+    "accent": "#ff5c9e"
+   },
+   "world": {
+    "round": 0,
+    "border": 2,
+    "bevel": false,
+    "display": "Knewave",
+    "ui": "Kanit",
+    "caps": false,
+    "track": 0,
+    "signature": "",
+    "props": {
+     "emblem": "prop_paintroller",
+     "tool": "prop_widebrush",
+     "battery": "prop_inktank",
+     "money": [
+      "drop",
+      "drops",
+      "prop_inkdrop"
+     ],
+     "counter": "prop_turfflag",
+     "tray": "prop_paintbucket",
+     "rail": "tag"
+    },
+    "words": {
+     "away": "WHILE IT DRIES",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "Paint",
+     "lockWord": "Drying",
+     "unlockLead": "Fresh",
+     "unlockWord": "coat",
+     "lightFrom": "Bright ink from",
+     "darkFrom": "Dark ink from",
+     "power": "Rinse the brushes",
+     "awake": "Keep it wet",
+     "awakeIcon": "format_paint",
+     "notes": [
+      "let it dry",
+      "lie down in the wet",
+      "leave the turf",
+      "roll again",
+      "other team",
+      "cap the tanks"
+     ]
+    },
+    "sound": "slosh",
+    "trim": "",
+    "outline": "splat",
+    "button": "splat",
+    "slider": "roller",
+    "switch": "ink",
+    "text": 1,
+    "figures": "all",
+    "displayFrom": 0,
+    "second": [
+     "#2fd65c",
+     "#3aff6a"
+    ],
+    "texture": null,
+    "pip": "splash",
+    "pieces": [],
+    "pips": [],
+    "counter": [],
+    "house": false,
+    "pen": "wetpaint",
+    "icons": {}
+   },
+   "system": {
+    "seed": "B80F56",
+    "style": "VIBRANT"
+   }
+  },
+  {
+   "id": "sumie",
+   "name": "Sumi-e sunrise",
+   "about": "Heavy black brush strokes, a red sun and a branch in blossom.",
+   "aboutDe": "Schwere schwarze Pinselstriche, eine rote Sonne und ein Zweig in Blüte.",
+   "price": 1800,
+   "latte": {
+    "glass": "#f4f2ead6",
+    "glassStrong": "#fbf2ead6",
+    "surface": "#f2ead6",
+    "raised": "#fbf5e6",
+    "sunken": "#e2d8c0",
+    "ink": "#1a1a1a",
+    "inkSoft": "#38342e",
+    "inkFaint": "#4e483e",
+    "accentInk": "#fff6ea",
+    "accentSoft": "#ecbcb8",
+    "liquid": "#1a1a1a",
+    "foam": "#fffaf0",
+    "brass": "#8a7a5a",
+    "cherry": "#b8241a",
+    "sage": "#2e5a40",
+    "shadow": "#38000000",
+    "accent": "#a82018"
+   },
+   "espresso": {
+    "glass": "#f4141210",
+    "glassStrong": "#fb141210",
+    "surface": "#141210",
+    "raised": "#221f1b",
+    "sunken": "#0b0a08",
+    "ink": "#f0e8d6",
+    "inkSoft": "#ccc2ae",
+    "inkFaint": "#a0967f",
+    "accentInk": "#2a0604",
+    "accentSoft": "#5a1a14",
+    "liquid": "#e8e0ce",
+    "foam": "#fff8ea",
+    "brass": "#a08c64",
+    "cherry": "#f0705e",
+    "sage": "#8ab89a",
+    "shadow": "#66000000",
+    "accent": "#f0705e"
+   },
+   "world": {
+    "round": 0,
+    "border": 0,
+    "bevel": false,
+    "display": "Linden Hill",
+    "ui": "Goudy Bookletter 1911",
+    "caps": false,
+    "track": 1,
+    "signature": "",
+    "props": {
+     "emblem": "prop_inkbrush",
+     "tool": "prop_foldfan",
+     "battery": "prop_gourd",
+     "money": [
+      "petal",
+      "petals",
+      "prop_petalfive"
+     ],
+     "counter": "prop_hangscroll",
+     "tray": "prop_inkstone",
+     "rail": "scroll"
+    },
+    "words": {
+     "away": "UNTIL THE INK DRIES",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "Brush",
+     "lockWord": "Rests",
+     "unlockLead": "The sun",
+     "unlockWord": "is up",
+     "lightFrom": "Morning paper from",
+     "darkFrom": "Night ink from",
+     "power": "Roll up the scroll",
+     "awake": "Keep the ink wet",
+     "awakeIcon": "brush",
+     "notes": [
+      "cover the stone",
+      "sit under the branch",
+      "leave the table",
+      "a new sheet",
+      "other painter",
+      "wash the brush"
+     ]
+    },
+    "sound": "koto",
+    "trim": "",
+    "outline": "brushed",
+    "button": "brushed",
+    "slider": "stroke",
+    "switch": "ring",
+    "text": 1.08,
+    "figures": "",
+    "displayFrom": 0,
+    "second": [],
+    "texture": null,
+    "pip": "blossom",
+    "pieces": [],
+    "pips": [],
+    "counter": [],
+    "house": false,
+    "pen": "inkwash",
+    "icons": {}
+   },
+   "system": {
+    "seed": "926F69",
+    "style": "RAINBOW"
+   }
+  },
+  {
+   "id": "impossible",
+   "name": "Impossible pour",
+   "about": "Stairs that meet where they can't, domes and a crank to turn.",
+   "aboutDe": "Treppen, die sich unmöglich treffen, Kuppeln und eine Kurbel.",
+   "price": 1900,
+   "latte": {
+    "glass": "#f4f4e8e0",
+    "glassStrong": "#fbf4e8e0",
+    "surface": "#f4e8e0",
+    "raised": "#fdf6f0",
+    "sunken": "#e6d6cc",
+    "ink": "#2e2a50",
+    "inkSoft": "#464070",
+    "inkFaint": "#565078",
+    "accentInk": "#ffffff",
+    "accentSoft": "#f0b49e",
+    "liquid": "#8a8ad0",
+    "foam": "#fff8f0",
+    "brass": "#d8a860",
+    "cherry": "#a83a3a",
+    "sage": "#2a6460",
+    "shadow": "#38000000",
+    "accent": "#5a4a9a"
+   },
+   "espresso": {
+    "glass": "#f41c1a34",
+    "glassStrong": "#fb1c1a34",
+    "surface": "#1c1a34",
+    "raised": "#2a2748",
+    "sunken": "#121024",
+    "ink": "#f2e6e4",
+    "inkSoft": "#ccc2d8",
+    "inkFaint": "#a298b8",
+    "accentInk": "#2c1008",
+    "accentSoft": "#6a6ab8",
+    "liquid": "#8ac8c8",
+    "foam": "#fff4e8",
+    "brass": "#d8b070",
+    "cherry": "#ff8a80",
+    "sage": "#8ac8c8",
+    "shadow": "#66000000",
+    "accent": "#f0a68c"
+   },
+   "world": {
+    "round": 0,
+    "border": 0,
+    "bevel": false,
+    "display": "Lexend Exa",
+    "ui": "Lexend",
+    "caps": false,
+    "track": 1,
+    "signature": "",
+    "props": {
+     "emblem": "prop_onionspire",
+     "tool": "prop_handcrank",
+     "battery": "prop_glasslamp",
+     "money": [
+      "tile",
+      "tiles",
+      "prop_isocube"
+     ],
+     "counter": "prop_oddgate",
+     "tray": "prop_twindrawer",
+     "rail": "card"
+    },
+    "words": {
+     "away": "ROUND THE CORNER",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "Path",
+     "lockWord": "Folded",
+     "unlockLead": "The path",
+     "unlockWord": "joins",
+     "lightFrom": "Pale stone from",
+     "darkFrom": "Violet hour from",
+     "power": "Leave the tower",
+     "awake": "Keep it turning",
+     "awakeIcon": "stairs",
+     "notes": [
+      "fold the path",
+      "rest on the steps",
+      "step off",
+      "turn it again",
+      "other traveller",
+      "let the tower sink"
+     ]
+    },
+    "sound": "isle",
+    "trim": "",
+    "outline": "block",
+    "button": "block",
+    "slider": "stairs",
+    "switch": "path",
+    "text": 1,
+    "figures": "ui",
+    "displayFrom": 0,
+    "second": [],
+    "texture": null,
+    "pip": "cube",
+    "pieces": [],
+    "pips": [],
+    "counter": [],
+    "house": false,
+    "pen": "isles",
+    "icons": {}
+   },
+   "system": {
+    "seed": "8A8AD0",
+    "style": "CONTENT"
+   }
+  },
+  {
+   "id": "gardenhonk",
+   "name": "Garden honk",
+   "about": "A picket fence, a garden hose and muddy webbed prints.",
+   "aboutDe": "Ein Lattenzaun, ein Gartenschlauch und matschige Schwimmfüße.",
+   "price": 1500,
+   "latte": {
+    "glass": "#f4eef2e0",
+    "glassStrong": "#fbeef2e0",
+    "surface": "#eef2e0",
+    "raised": "#fafbf2",
+    "sunken": "#dce4c8",
+    "ink": "#22301f",
+    "inkSoft": "#38482f",
+    "inkFaint": "#485a40",
+    "accentInk": "#fff8ee",
+    "accentSoft": "#f6cc9c",
+    "liquid": "#4a9ac8",
+    "foam": "#fffef6",
+    "brass": "#a8782a",
+    "cherry": "#b0321e",
+    "sage": "#2e6a2e",
+    "shadow": "#38000000",
+    "accent": "#9a4408"
+   },
+   "espresso": {
+    "glass": "#f4121a12",
+    "glassStrong": "#fb121a12",
+    "surface": "#121a12",
+    "raised": "#1f2a1e",
+    "sunken": "#0a100a",
+    "ink": "#eaf0dc",
+    "inkSoft": "#c0ccb0",
+    "inkFaint": "#94a288",
+    "accentInk": "#2a1200",
+    "accentSoft": "#54300e",
+    "liquid": "#5aaad8",
+    "foam": "#fffef0",
+    "brass": "#b88a3a",
+    "cherry": "#ff7a5a",
+    "sage": "#7aba6a",
+    "shadow": "#66000000",
+    "accent": "#f59a48"
+   },
+   "world": {
+    "round": 0,
+    "border": 2,
+    "bevel": false,
+    "display": "Sniglet",
+    "ui": "Nunito",
+    "caps": false,
+    "track": 0,
+    "signature": "",
+    "props": {
+     "emblem": "prop_rosecan",
+     "tool": "prop_trowel",
+     "battery": "prop_teaflask",
+     "money": [
+      "carrot",
+      "carrots",
+      "prop_pulledcarrot"
+     ],
+     "counter": "prop_lawnsign",
+     "tray": "prop_picnicbasket",
+     "rail": "plank"
+    },
+    "words": {
+     "away": "OUT ON THE LAWN",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "Garden",
+     "lockWord": "Closed",
+     "unlockLead": "The gate",
+     "unlockWord": "is open",
+     "lightFrom": "Gardening from",
+     "darkFrom": "Bedtime from",
+     "power": "Leave the garden",
+     "awake": "Stay on the lawn",
+     "awakeIcon": "grass",
+     "notes": [
+      "shut the gate",
+      "tuck the beak in",
+      "waddle off",
+      "start over",
+      "other garden",
+      "lock up the garden"
+     ]
+    },
+    "sound": "yard",
+    "trim": "",
+    "outline": "picket",
+    "button": "picket",
+    "slider": "hose",
+    "switch": "gate",
+    "text": 1,
+    "figures": "all",
+    "displayFrom": 20,
+    "second": [],
+    "texture": null,
+    "pip": "print",
+    "pieces": [],
+    "pips": [],
+    "counter": [],
+    "house": false,
+    "pen": "hedge",
+    "icons": {}
+   },
+   "system": {
+    "seed": "637C75",
+    "style": "EXPRESSIVE"
+   }
+  },
+  {
+   "id": "rapture",
+   "name": "Rapture deco",
+   "about": "Brass shells, a glass pipe and lit portholes in deep water.",
+   "aboutDe": "Messingmuscheln, ein Glasrohr und helle Bullaugen im tiefen Wasser.",
+   "price": 2000,
+   "latte": {
+    "glass": "#f4dfe8e4",
+    "glassStrong": "#fbdfe8e4",
+    "surface": "#dfe8e4",
+    "raised": "#f0f5f1",
+    "sunken": "#ccd8d3",
+    "ink": "#0e2226",
+    "inkSoft": "#28403f",
+    "inkFaint": "#3c5452",
+    "accentInk": "#f4fff8",
+    "accentSoft": "#a8dcd2",
+    "liquid": "#1a9a8e",
+    "foam": "#f8f4e2",
+    "brass": "#8a6a24",
+    "cherry": "#98321f",
+    "sage": "#2a5e3a",
+    "shadow": "#38000000",
+    "accent": "#0e5e5a"
+   },
+   "espresso": {
+    "glass": "#f4081418",
+    "glassStrong": "#fb081418",
+    "surface": "#081418",
+    "raised": "#13242a",
+    "sunken": "#040c0f",
+    "ink": "#e8dcc0",
+    "inkSoft": "#c4bca4",
+    "inkFaint": "#959482",
+    "accentInk": "#02201c",
+    "accentSoft": "#124a48",
+    "liquid": "#2ac8b8",
+    "foam": "#f4ecd0",
+    "brass": "#c8a24a",
+    "cherry": "#ff7a62",
+    "sage": "#8ac890",
+    "shadow": "#66000000",
+    "accent": "#3ad0c0"
+   },
+   "world": {
+    "round": 0,
+    "border": 1,
+    "bevel": false,
+    "display": "Jost*",
+    "ui": "Spectral",
+    "caps": true,
+    "track": 4,
+    "signature": "",
+    "props": {
+     "emblem": "prop_sealight",
+     "tool": "prop_handtorch",
+     "battery": "prop_glasscell",
+     "money": [
+      "token",
+      "tokens",
+      "prop_shelltoken"
+     ],
+     "counter": "prop_domeradio",
+     "tray": "prop_bathysphere",
+     "rail": "arch"
+    },
+    "words": {
+     "away": "GONE TO THE SURFACE",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "Airlock",
+     "lockWord": "Sealed",
+     "unlockLead": "Pressure",
+     "unlockWord": "is good",
+     "lightFrom": "Lamps up from",
+     "darkFrom": "Deep water from",
+     "power": "Leave the city",
+     "awake": "Pumps on",
+     "awakeIcon": "water_drop",
+     "notes": [
+      "seal the airlock",
+      "drift a while",
+      "surface",
+      "restart the pumps",
+      "other quarters",
+      "shut the city down"
+     ]
+    },
+    "sound": "abyss",
+    "trim": "",
+    "outline": "fan",
+    "button": "fan",
+    "slider": "gauge",
+    "switch": "valve",
+    "text": 1,
+    "figures": "ui",
+    "displayFrom": 0,
+    "second": [],
+    "texture": null,
+    "pip": "porthole",
+    "pieces": [],
+    "pips": [],
+    "counter": [],
+    "house": false,
+    "pen": "deepbrass",
+    "icons": {}
+   },
+   "system": {
+    "seed": "1A9A8E",
+    "style": "TONAL_SPOT"
    }
   }
  ]

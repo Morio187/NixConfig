@@ -279,7 +279,7 @@ fun Guide(look: Look, p: Palette, close: () -> Unit) {
             if (found.isEmpty()) Text(if (de) "Nichts im Hausführer passt dazu" else "Nothing in the guide matches", Modifier.padding(top = 20.dp), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp)
             LazyColumn(Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp).testTag("guide-list"), list, contentPadding = pageEnd()) {
                 found.forEach { (area, items) ->
-                    item { Text(area, Modifier.padding(top = 16.dp, bottom = 4.dp).semantics { heading() }, color = p.accent, fontFamily = look.world.display, fontSize = 17.sp.base) }
+                    item { Text(area, Modifier.padding(top = 16.dp, bottom = 4.dp).semantics { heading() }, color = p.accent, fontFamily = look.world.head, fontSize = 17.sp.base) }
                     items(items.size) { i ->
                         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp).semantics(mergeDescendants = true) {}) {
                             Text(items[i].first, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)

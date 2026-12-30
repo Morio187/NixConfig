@@ -53,7 +53,7 @@ import java.util.Locale
 // The rest of the club's profile, as ProfileTab.qml has it: the cat's name, the bean jar, the streak and birthday, last week's receipt.
 
 @Composable
-internal fun Head(t: String, look: Look, p: Palette, m: Modifier = Modifier) = Text(t, color = p.ink, fontFamily = look.world.display, fontSize = 18.sp.base, modifier = m.padding(bottom = 4.dp))
+internal fun Head(t: String, look: Look, p: Palette, m: Modifier = Modifier) = Text(t, color = p.ink, fontFamily = look.world.head, fontSize = 18.sp.base, modifier = m.padding(bottom = 4.dp))
 
 @Composable
 internal fun Note(t: String, look: Look, p: Palette) = Text(t, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(bottom = 4.dp))

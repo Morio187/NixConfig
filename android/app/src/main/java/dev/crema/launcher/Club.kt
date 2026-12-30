@@ -198,7 +198,7 @@ private fun Profile(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, s
         item {
             Column(card) {
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text("${v.level}", color = p.ink, fontFamily = look.world.display, fontSize = 44.sp.base)
+                    Text("${v.level}", color = p.ink, fontFamily = look.world.digits, fontSize = 44.sp.base)
                     Text("  " + o.getString("title"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 15.sp, maxLines = 2, modifier = Modifier.padding(bottom = 8.dp))
                 }
                 Spacer(Modifier.height(8.dp)); Bar(p, o.getDouble("frac").toFloat())
@@ -211,7 +211,7 @@ private fun Profile(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, s
                     Column(Modifier.weight(1f).clip(RoundedCornerShape(r)).background(p.raised).padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         // a long total shrinks to its box; its baseline is set from the box's top and bottom, so the three boxes
                         // stand the same height with their numbers on one line, whatever size each shrank to (10 below: under the deepest descent of a 20 sp number)
-                        BasicText(grouped(n), Modifier.padding(horizontal = 8.dp).testTag("total-$label").paddingFromBaseline(top = 24.sp.base, bottom = 10.sp.base), TextStyle(p.ink, fontFamily = look.world.display), maxLines = 1, softWrap = false,
+                        BasicText(grouped(n), Modifier.padding(horizontal = 8.dp).testTag("total-$label").paddingFromBaseline(top = 24.sp.base, bottom = 10.sp.base), TextStyle(p.ink, fontFamily = look.world.digits), maxLines = 1, softWrap = false,
                             autoSize = TextAutoSize.StepBased(minFontSize = 5.sp.base, maxFontSize = 20.sp.base)) // 5: seventeen digits fit a third at font 2.0
                         Text(Words.of(label), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
                     }
@@ -222,7 +222,7 @@ private fun Profile(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, s
                 SkinPreview(v.equipped, v.wornShiny, p["shadow"], Modifier.width(96.dp).aspectRatio(30f / 16f), v.wearing)
                 Spacer(Modifier.width(30.dp)) // a fan tail reaches some 17 dp past the picture's box
                 Column(Modifier.weight(1f)) {
-                    Text(o.getString("catName").ifEmpty { Words.of("The café cat") }, color = p.ink, fontFamily = look.world.display, fontSize = 18.sp.base, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(o.getString("catName").ifEmpty { Words.of("The café cat") }, color = p.ink, fontFamily = look.world.head, fontSize = 18.sp.base, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text("Level ${o.getInt("catLevel")} · ${o.getString("mood")}", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
                     Spacer(Modifier.height(8.dp)); Bar(p, o.getDouble("catFrac").toFloat())
                 }

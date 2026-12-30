@@ -1688,7 +1688,7 @@ fun LookPicker(current: Look, dark: Boolean, radius: androidx.compose.ui.unit.Dp
                 Box(Modifier.size(28.dp).alpha(if (shut) 0.4f else 1f).background(lp.raised, RoundedCornerShape((14 * l.world.round).dp)))
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(if (l.world.caps) l.name.uppercase() else l.name, color = if (shut) lp.inkSoft else lp.ink, fontFamily = l.world.display, fontSize = 18.sp.base)
+                    Text(if (l.world.caps) l.name.uppercase() else l.name, color = if (shut) lp.inkSoft else lp.ink, fontFamily = l.world.head, fontSize = 18.sp.base)
                     val line = if (shut && l.price > 0) Words.of("In the club: %1\$s beans").format(grouped(l.price)) else if (shut) Words.of("Unlock it on the laptop") else l.about(ctx)
                     if (line.isNotEmpty())
                         Text(line, color = lp.inkSoft, fontFamily = l.world.ui, fontSize = 12.sp)

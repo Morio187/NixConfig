@@ -202,7 +202,7 @@ fun CounterPage(look: Look, p: Palette, close: () -> Unit) {
                             wants.forEachIndexed { i, o -> Chip("${i + 1}. ${o.getString("name")}", i == part, look, p, "part-$i") { part = i } }
                         }
                         if (order != null) {
-                            Text("${Words.of(order.getString("cup")).replaceFirstChar { it.uppercase() }} · ${order.getString("name")}", color = p.ink, fontFamily = look.world.display, fontSize = 18.sp.base)
+                            Text("${Words.of(order.getString("cup")).replaceFirstChar { it.uppercase() }} · ${order.getString("name")}", color = p.ink, fontFamily = look.world.head, fontSize = 18.sp.base)
                             Text(orderText(ctx, order), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp) // the whole order: a ticket never ends in "…"
                         }
                     }
@@ -520,7 +520,7 @@ private fun Hold(t: String, look: Look, p: Palette, tag: String, modifier: Modif
             })
         }.padding(horizontal = 12.dp).testTag(tag), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(t, color = if (held) p.accentInk else p.ink, fontFamily = look.world.display, fontSize = 18.sp.base, maxLines = 1)
+            Text(t, color = if (held) p.accentInk else p.ink, fontFamily = look.world.head, fontSize = 18.sp.base, maxLines = 1)
             Text(Words.of(if (held) "let go to stop" else "hold"), color = if (held) p.accentInk else p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1, textAlign = TextAlign.Center)
         }
     }

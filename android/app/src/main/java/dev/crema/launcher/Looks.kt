@@ -55,15 +55,20 @@ class World(
     val tileEspresso: Tile? = null,
     val outline: String = "", // a look's panel outline: "arch", "tag", "shield", "bamboo", "inked", "pricked", "gable", "skew", "hull", "crt", "taped" or "notched" (Surface.kt lookShape, lookSurface)
     val button: String = "", // its buttons: "pill", "square", "bevel", "inked", "pricked", "gable", "skew", "hull", "crt", "taped" or "notched" (Surface.kt lookButton)
-    val slider: String = "", // its sliders: "bamboo", "straw", or a shaped look's "bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike" (Surface.kt lookTrack)
-    val switch: String = "", // a shaped look's toggle state as a shape: "plate", "float", "lid", "bell", "stamps", "bud", "coin", "vault", "door", "choice" (Shaped.kt SwitchMark)
+    val slider: String = "", // its sliders: "bamboo", "straw", or a shaped look's "bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike", "roller", "stroke", "stairs", "hose", "gauge" (Surface.kt lookTrack)
+    val switch: String = "", // a shaped look's toggle state as a shape: "plate", "float", "lid", "bell", "stamps", "bud", "coin", "vault", "door", "choice", "ink", "ring", "path", "gate", "valve" (Shaped.kt SwitchMark)
     val text: Float = 1f, // its body face's size factor, where that face's x-height is small (Themes.js text; LookText)
     figuresOf: () -> FontFamily = displayOf, // the flap clock's figures (FlapDigit.qml: Cinzel's looks keep the house's Besley)
+    digitsOf: () -> FontFamily = displayOf, // its other numbers: a look whose display face is for titles only (Themes.js figures: "all") shows them in its ui face, bold
+    headOf: () -> FontFamily = displayOf, // its titles under 20 sp, where the display face is hard to read small (Themes.js displayFrom)
+    val second: List<Color> = emptyList(), // a second ink for the volume, by day and by night
 ) {
     // a look's faces load when it is first drawn, not all 56 at start (they cost a frame each on the main thread)
     val display: FontFamily by lazy(displayOf)
     val ui: FontFamily by lazy(uiOf)
     val figures: FontFamily by lazy(figuresOf)
+    val digits: FontFamily by lazy(digitsOf)
+    val head: FontFamily by lazy(headOf)
     fun word(key: String, plain: String): String = words?.get(key) as? String ?: plain
 }
 
@@ -141,12 +146,17 @@ object Looks {
                 FontFamily.Serif
             }
         }
+        fun bold(name: String): FontFamily = families.getOrPut("$name bold") {
+            if (!fontFiles.has(name)) FontFamily.Serif
+            else try { FontFamily(Typeface.create(Typeface.createFromAsset(ctx.assets, fontFiles.getString(name)), Typeface.BOLD)) } catch (e: RuntimeException) { FontFamily.Serif }
+        }
         fun palette(o: JSONObject) = Palette(o.keys().asSequence().associateWith { color(o.getString(it)) })
         Markers.load(root.getJSONObject("markers"))
         val looks = root.getJSONArray("looks")
         return (0 until looks.length()).map { i ->
             val l = looks.getJSONObject(i)
             val w = l.getJSONObject("world")
+            val ui = w.getString("ui"); val titles = w.optString("figures") == "all"
             val words = w.optJSONObject("words")?.let { o -> o.keys().asSequence().associateWith { o.get(it) } }
             Look(
                 id = l.getString("id"),
@@ -160,7 +170,7 @@ object Looks {
                 style = l.optJSONObject("system")?.optString("style").orEmpty(),
                 world = World(
                     round = w.optDouble("round", 1.0).toFloat(),
-                    border = w.optDouble("border", 1.0).toFloat(),
+                    border = w.optDouble("border", 1.0).toFloat().let { if (it == 0f) -1f else it }, // no edge at all: a border of 0 dp would still draw a hairline
                     caps = w.optBoolean("caps"),
                     track = w.optDouble("track", 0.0).toFloat(),
                     displayOf = w.getString("display").let { n -> { family(n) } },
@@ -186,7 +196,10 @@ object Looks {
                     slider = w.optString("slider"),
                     switch = w.optString("switch"),
                     text = w.optDouble("text", 1.0).toFloat(),
-                    figuresOf = w.getString("display").let { n -> { family(if (n == "Cinzel") "Besley" else n) } },
+                    figuresOf = w.getString("display").let { n -> { if (titles) bold(ui) else family(if (n == "Cinzel") "Besley" else n) } },
+                    digitsOf = { if (titles) bold(ui) else family(w.getString("display")) },
+                    headOf = { if (w.optInt("displayFrom") > 0) bold(ui) else family(w.getString("display")) },
+                    second = w.optJSONArray("second")?.let { a -> (0 until a.length()).map { color(a.getString(it)) } }.orEmpty(),
                 ),
             )
         }

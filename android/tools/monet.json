@@ -70,5 +70,10 @@
  "underworld": {"seed":"D24827","style":"VIBRANT","error":0.065},
  "vaultbrew": {"seed":"5075C3","style":"RAINBOW","error":0.07},
  "powersuit": {"seed":"F58A3C","style":"RAINBOW","error":0.046},
- "determination": {"seed":"BB5A4A","style":"VIBRANT","error":0.091}
+ "determination": {"seed":"BB5A4A","style":"VIBRANT","error":0.091},
+ "inkturf": {"seed":"B80F56","style":"VIBRANT","error":0.062},
+ "sumie": {"seed":"926F69","style":"RAINBOW","error":0.052},
+ "impossible": {"seed":"8A8AD0","style":"CONTENT","error":0.075},
+ "gardenhonk": {"seed":"637C75","style":"EXPRESSIVE","error":0.048},
+ "rapture": {"seed":"1A9A8E","style":"TONAL_SPOT","error":0.035}
 }

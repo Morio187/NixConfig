@@ -326,7 +326,7 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<Str
     if (pages.isNotEmpty()) group("Settings", pages.map { (label, action) ->
         Hit("setting-$label", Words.of(ctx, label), null, { SettingsMark(ink) }) { runCatching { ctx.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); Search.opened = true } } })
     if (people.isNotEmpty()) group("Contacts", people.map { (name, uri, number) ->
-        Hit("contact-$name", name, null, { Text(name.trim().take(1).uppercase(), color = ink, fontFamily = look.world.display, fontSize = 18.sp.base) },
+        Hit("contact-$name", name, null, { Text(name.trim().take(1).uppercase(), color = ink, fontFamily = look.world.head, fontSize = 18.sp.base) },
             if (number == null) emptyList() else listOf(Tail("call-$name", Words.of(ctx, "Call %1\$s").format(name), { Handset(ink) }) { Search.call(ctx, number) }, Tail("message-$name", Words.of(ctx, "Message %1\$s").format(name), { Bubble(ink) }) { Search.message(ctx, number) })) {
             ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); Search.opened = true } })
     else if (!Search.canReadContacts(ctx)) group(null, listOf(Hit("ask-contacts", Words.of(ctx, "Search your contacts too"), Words.of(ctx, "crema reads them on the phone only"), { Person(ink) }, act = askContacts)))

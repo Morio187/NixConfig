@@ -381,7 +381,7 @@ families = {
     "abyss": {  # Rapture deco: a ship's bell through deep water, a wheel turned, a pipe filling
         "notification": mix(tone(440, 0.9, glass, decay=5), [0.3 * x for x in tone(440, 0.6, ((1, 1), (2, 0.2)), decay=6, start=0.3)]),
         "unlock": mix(*(tone(196, 0.07, glass, decay=60, start=i * 0.09) for i in range(4)), [0.6 * x for x in shape(noise(0.7, 0.97), lambda t, d: 0 if t < 0.3 else math.sin(math.pi * (t - 0.3) / (d - 0.3)) ** 2)]),
-        "lock": mix([0.7 * x for x in shape(noise(0.4, 0.97), lambda t, d: 1 - t / d)], tone(98, 0.5, glass, decay=9, start=0.3)),
+        "lock": mix([0.7 * x for x in shape(noise(0.4, 0.97), lambda t, d: min(1, t / 0.02) * (1 - t / d))], tone(98, 0.5, glass, decay=9, start=0.3)),
         "dismiss": glide(300, 520, 0.12, ((1, 1), (2, 0.15)), attack=0.01, release=0.05),
         "bell": struck((440, 440, 330), glass, 4, 0.3, 1.1),
         "quest": struck((220, 330, 440, 554, 659), ((1, 1), (2, 0.3), (3, 0.2)), 5, 0.12, 0.9),

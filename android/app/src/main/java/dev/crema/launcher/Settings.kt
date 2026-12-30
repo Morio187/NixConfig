@@ -494,7 +494,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             item { Spacer(Modifier.height(16.dp)); title("Screen time")
                 Text(Words.of("From Android's own usage record; crema keeps nothing and sends nothing."), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 16.dp)) }
             if (w == null) return@LazyColumn // still reading: nothing that would say "none"
-            item { Text(ScreenTime.span(totals.last()), color = p.ink, fontFamily = look.world.display, fontSize = 40.sp.base, modifier = Modifier.padding(start = 6.dp).testTag("screen-time-today")) }
+            item { Text(ScreenTime.span(totals.last()), color = p.ink, fontFamily = look.world.digits, fontSize = 40.sp.base, modifier = Modifier.padding(start = 6.dp).testTag("screen-time-today")) }
             item {
                 Row(Modifier.fillMaxWidth().height(140.dp).padding(top = 16.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
                     for ((i, d) in days.withIndex()) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clearAndSetSemantics {
@@ -542,7 +542,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
                 if (texts.isNotEmpty()) item { header("From the laptop") }
                 itemsIndexed(texts, key = { _, x -> "text-${x.t}" }) { _, x ->
                     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("laptop-text").clip(shape).background(p.raised).clickable(onClickLabel = Words.of("Copy")) { Search.copy(ctx, x.text) }.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                        Text(x.text, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp)
+                        Text(x.text, color = p.ink, fontFamily = look.world.ui, fontSize = 16.sp, maxLines = 8, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) // a long one must not bury its buttons; Copy takes all of it
                         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             val small = @Composable { label: String, tag: String, act: () -> Unit -> Text(Words.of(label), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
                                 modifier = Modifier.testTag(tag).clip(shape).background(p.sunken).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = act).padding(horizontal = 14.dp, vertical = 12.dp)) }

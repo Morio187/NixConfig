@@ -83,7 +83,9 @@ class SurfaceTilesTest {
             "marmalade" to listOf("suitcase", "suitcase", "strap"), "pastrybox" to listOf("box", "box", "funicular"),
             "checkpoint" to listOf("dossier", "dossier", "shutter"),
             "erdgold" to listOf("ogee", "ogee", "bough"), "underworld" to listOf("pillars", "pillars", "river"), "vaultbrew" to listOf("cog", "cog", "dial"),
-            "powersuit" to listOf("pauldron", "pauldron", "tanks"), "determination" to listOf("pixel", "pixel", "strike"))
+            "powersuit" to listOf("pauldron", "pauldron", "tanks"), "determination" to listOf("pixel", "pixel", "strike"),
+            "inkturf" to listOf("splat", "splat", "roller"), "sumie" to listOf("brushed", "brushed", "stroke"), "impossible" to listOf("block", "block", "stairs"),
+            "gardenhonk" to listOf("picket", "picket", "hose"), "rapture" to listOf("fan", "fan", "gauge"))
         for (l in looks) {
             val id = l.getString("id"); val w = l.getJSONObject("world")
             assertEquals(id, want[id] ?: listOf("", "", ""), listOf(w.optString("outline"), w.optString("button"), w.optString("slider")))
@@ -95,7 +97,8 @@ class SurfaceTilesTest {
     @Test fun theShapedLooksSwitchesAndPips() {
         val want = mapOf("templecrumb" to ("plate" to "route"), "biggerboat" to ("float" to "fin"), "marmalade" to ("lid" to "label"),
             "pastrybox" to ("bell" to "keys"), "checkpoint" to ("stamps" to "window"),
-            "erdgold" to ("bud" to "leaf"), "underworld" to ("coin" to "seeds"), "vaultbrew" to ("vault" to "cap"), "powersuit" to ("door" to "rooms"), "determination" to ("choice" to "heart"))
+            "erdgold" to ("bud" to "leaf"), "underworld" to ("coin" to "seeds"), "vaultbrew" to ("vault" to "cap"), "powersuit" to ("door" to "rooms"), "determination" to ("choice" to "heart"),
+            "inkturf" to ("ink" to "splash"), "sumie" to ("ring" to "blossom"), "impossible" to ("path" to "cube"), "gardenhonk" to ("gate" to "print"), "rapture" to ("valve" to "porthole"))
         for (l in looks) {
             val id = l.getString("id"); val w = l.getJSONObject("world")
             assertEquals(id, want[id]?.first ?: "", w.optString("switch"))

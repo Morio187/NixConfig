@@ -259,7 +259,7 @@ fun TinsTab(look: Look, p: Palette, c: TinCounter, view: ClubView, r: Dp, done: 
     LazyColumn(Modifier.fillMaxSize().imePadding().testTag("club-tins"), contentPadding = pageEnd(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             FlowRow(Modifier.padding(horizontal = 6.dp), itemVerticalAlignment = Alignment.Bottom) { // the unit goes under a long total, never splits
-                Text(grouped(beans), color = p.ink, fontFamily = look.world.display, fontSize = 28.sp.base, modifier = Modifier.testTag("tins-beans"))
+                Text(grouped(beans), color = p.ink, fontFamily = look.world.digits, fontSize = 28.sp.base, modifier = Modifier.testTag("tins-beans"))
                 Text(" " + Words.of("beans"), softWrap = false, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.padding(bottom = 4.dp))
             }
         }
@@ -320,7 +320,7 @@ private fun TinCard(look: Look, p: Palette, c: TinCounter, t: JSONObject, beans:
                 Text(Words.of("%1\$s of %2\$s skins").format(grouped(t.getLong("mine")), grouped(t.getLong("total"))), color = p.inkFaint, fontFamily = look.world.ui, fontSize = 12.sp)
             }
             // a count of billions shrinks rather than squeeze the tin's name to a letter a line
-            BasicText("×${grouped(have)}", Modifier.widthIn(max = 132.dp).testTag("have-$id"), TextStyle(if (have > 0) p.ink else p.inkFaint, fontFamily = look.world.display),
+            BasicText("×${grouped(have)}", Modifier.widthIn(max = 132.dp).testTag("have-$id"), TextStyle(if (have > 0) p.ink else p.inkFaint, fontFamily = look.world.digits),
                 maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(minFontSize = 7.sp.base, maxFontSize = 22.sp.base)) // 7: thirteen digits fit at font 2.0
         }
         if (going != null) Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }.testTag("opening-$id"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -434,7 +434,7 @@ internal fun AmountField(text: String, set: (String) -> Unit, says: String, look
         snapshotFlow { ime.getBottom(d) to area.tall }.collectLatest { (keys, _) -> if (keys > 0 && left-- > 0) { withFrameNanos {}; area.ask.bringIntoView() } }
     }
     BasicTextField(text, { set(digits(it)) }, modifier.widthIn(min = 72.dp, max = 180.dp).clip(CircleShape).background(p.sunken).onFocusChanged { on = it.isFocused }.semantics { contentDescription = says },
-        textStyle = TextStyle(p.ink, 20.sp.base, fontFamily = look.world.display, textAlign = TextAlign.Center), singleLine = true, cursorBrush = SolidColor(p.ink),
+        textStyle = TextStyle(p.ink, 20.sp.base, fontFamily = look.world.digits, textAlign = TextAlign.Center), singleLine = true, cursorBrush = SolidColor(p.ink),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { focus.clearFocus() })) { inner ->
         Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) { inner() }
     }
@@ -596,7 +596,7 @@ private fun Haul(look: Look, p: Palette, got: JSONObject, r: Dp, shut: () -> Uni
         val tall = maxHeight * 0.55f
         ShowCard(p, best, r, 560.dp, "tin-haul", still, 0.92f, outBack(1.2f)) {
             Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(if (h.optBoolean("trade")) some(h.getLong("n"), "trade", "trades", ctx) else some(h.getLong("n"), "tin", "tins", ctx), color = p.ink, fontFamily = look.world.display, fontSize = 24.sp.base)
+                Text(if (h.optBoolean("trade")) some(h.getLong("n"), "trade", "trades", ctx) else some(h.getLong("n"), "tin", "tins", ctx), color = p.ink, fontFamily = look.world.digits, fontSize = 24.sp.base)
                 Text(listOfNotNull(Words.of("%1\$s new").format(grouped(h.getLong("fresh"))), Words.of("%1\$s shiny").format(grouped(h.getLong("shiny"))).takeIf { h.getLong("shiny") > 0 },
                     Words.of("+%1\$s beans").format(grouped(h.getLong("beans"))).takeIf { h.getLong("beans") > 0 }, "+${grouped(h.getLong("xp"))} XP").joinToString(" · "),
                     color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
