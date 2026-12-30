@@ -154,7 +154,12 @@ const shaped = [
     { id: "sumie", name: "Sumi-e sunrise", price: 1800, about: "Heavy black brush strokes, a red sun and a branch in blossom.", aboutDe: "Schwere schwarze Pinselstriche, eine rote Sonne und ein Zweig in Blüte." },
     { id: "impossible", name: "Impossible pour", price: 1900, about: "Stairs that meet where they can't, domes and a crank to turn.", aboutDe: "Treppen, die sich unmöglich treffen, Kuppeln und eine Kurbel." },
     { id: "gardenhonk", name: "Garden honk", price: 1500, about: "A picket fence, a garden hose and muddy webbed prints.", aboutDe: "Ein Lattenzaun, ein Gartenschlauch und matschige Schwimmfüße." },
-    { id: "rapture", name: "Rapture deco", price: 2000, about: "Brass shells, a glass pipe and lit portholes in deep water.", aboutDe: "Messingmuscheln, ein Glasrohr und helle Bullaugen im tiefen Wasser." }
+    { id: "rapture", name: "Rapture deco", price: 2000, about: "Brass shells, a glass pipe and lit portholes in deep water.", aboutDe: "Messingmuscheln, ein Glasrohr und helle Bullaugen im tiefen Wasser." },
+    { id: "lineon", name: "Kitchen on fire", price: 1600, about: "Order slips on a rail, a conveyor belt and a hob alight.", aboutDe: "Bestellzettel an der Schiene, ein Förderband und ein Herd in Flammen." },
+    { id: "rollroast", name: "Roll the roast", price: 1700, about: "Bright knobs all round and a ball that grows as it rolls.", aboutDe: "Bunte Noppen ringsum und eine Kugel, die beim Rollen wächst." },
+    { id: "summit", name: "Summit strawberry", price: 1800, about: "Ice crystals, a rope on its pegs and a strawberry at the top.", aboutDe: "Eiskristalle, ein Seil an Haken und eine Erdbeere am Gipfel." },
+    { id: "lookout", name: "Fire lookout", price: 1700, about: "A cabin on tall legs, a trail through the pines and evening light.", aboutDe: "Eine Hütte auf hohen Beinen, ein Pfad durch die Kiefern und Abendlicht." },
+    { id: "gaslamp", name: "Gaslamp hunt", price: 2000, about: "Wet cobbles, wrought iron and one lantern still lit.", aboutDe: "Nasses Pflaster, Schmiedeeisen und eine Laterne, die noch brennt." }
 ];
 for (const t of shaped)
     list.push(Object.assign({ icons: null, motion: "", idle: "", renown: 0 }, t));
@@ -605,7 +610,23 @@ const worlds = {
         outline: "picket", button: "picket", slider: "hose", switch: "gate", pip: "print" },
     // a shell in each upper corner, a glass pipe, a valve wheel, a porthole
     rapture: { glyphs: "deepbrass", round: 0, border: 1, solid: true, display: "Jost*", ui: "Spectral", figures: "ui", caps: true, track: 4, weight: 600,
-        outline: "fan", button: "fan", slider: "gauge", switch: "valve", pip: "porthole" }
+        outline: "fan", button: "fan", slider: "gauge", switch: "valve", pip: "porthole" },
+    // group four, five games (plans/themes-g4-design.md)
+    // a slip on a steel rail, a conveyor belt, a burner, a plate
+    lineon: { round: 0, border: 1, solid: true, display: "Barlow Condensed", ui: "Barlow Semi Condensed", weight: 700,
+        outline: "ticket", button: "ticket", slider: "belt", switch: "hob", pip: "dish" },
+    // knobs in four colours, a ball that grows
+    rollroast: { round: 1.4, border: 1, solid: true, display: "Comfortaa", ui: "Nunito", figures: "ui", weight: 700,
+        outline: "knobs", button: "knobs", slider: "clump", switch: "ball", pip: "lump" },
+    // crystals out of two corners, a rope, a strawberry
+    summit: { round: 0, border: 1, solid: true, display: "Antonio", ui: "Lexend Deca", figures: "ui", caps: true, track: 2, weight: 700,
+        outline: "shards", button: "shards", slider: "climb", switch: "crystal", pip: "berry" },
+    // a roof, crossed legs, a trail on a map
+    lookout: { round: 0, border: 1, solid: true, display: "League Gothic", ui: "IBM Plex Sans", figures: "ui", caps: true, track: 1,
+        outline: "cabin", button: "cabin", slider: "trail", switch: "beacon", pip: "tower" },
+    // thin iron and a lantern, a flame that grows
+    gaslamp: { round: 0, border: 1, solid: true, display: "Junicode", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, weight: 600,
+        outline: "ironwork", button: "ironwork", slider: "wick", switch: "lantern", pip: "cobble" }
 };
 // ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
 // emblem: the bar's cup and the cup icon; tool: the hot cup and other tools; battery: what fills with charge;
@@ -1315,7 +1336,42 @@ const own = {
                  brass: "#8a6a24", cherry: "#98321f", sage: "#2a5e3a" },
         espresso: { surface: "#081418", raised: "#13242a", sunken: "#040c0f", ink: "#e8dcc0", inkSoft: "#c4bca4", inkFaint: "#959482",
                  accent: "#3ad0c0", accentInk: "#02201c", accentSoft: "#124a48", liquid: "#2ac8b8", foam: "#f4ecd0",
-                 brass: "#c8a24a", cherry: "#ff7a62", sage: "#8ac890" } }
+                 brass: "#c8a24a", cherry: "#ff7a62", sage: "#8ac890" } },
+    lineon: {
+        latte: { surface: "#fbf8f0", raised: "#ffffff", sunken: "#e8e4d8", ink: "#1e1e22", inkSoft: "#3a3a42", inkFaint: "#50505a",
+                 accent: "#b8330e", accentInk: "#ffffff", accentSoft: "#fad86a", liquid: "#e8502a", foam: "#fff4d0",
+                 brass: "#66707c", cherry: "#b8330e", sage: "#1c5f94" },
+        espresso: { surface: "#17181c", raised: "#25272d", sunken: "#0d0e11", ink: "#f4f2ea", inkSoft: "#c8c6be", inkFaint: "#9c9b95",
+                 accent: "#ff8458", accentInk: "#2a0c00", accentSoft: "#5a2812", liquid: "#f0602e", foam: "#ffe9a8",
+                 brass: "#98a4b2", cherry: "#ff8458", sage: "#6ab8ec" } },
+    rollroast: {
+        latte: { surface: "#fbe9f2", raised: "#fff8fc", sunken: "#f0d2e2", ink: "#1f1c4a", inkSoft: "#3c3868", inkFaint: "#504b7c",
+                 accent: "#1c5ac0", accentInk: "#ffffff", accentSoft: "#f8d838", liquid: "#ff6ab8", foam: "#fffdf0",
+                 brass: "#f0b81e", cherry: "#b0186c", sage: "#1e7a2c" },
+        espresso: { surface: "#17143a", raised: "#24204e", sunken: "#0e0c28", ink: "#fbeaf6", inkSoft: "#d2c4e2", inkFaint: "#a89cc4",
+                 accent: "#6ab0ff", accentInk: "#04183c", accentSoft: "#8a6a10", liquid: "#ff6ab8", foam: "#fff6d0",
+                 brass: "#f8d838", cherry: "#ff8ac4", sage: "#5ae070" } },
+    summit: {
+        latte: { surface: "#e9e8f8", raised: "#f8f7ff", sunken: "#d4d2ee", ink: "#1e1746", inkSoft: "#3b3268", inkFaint: "#4f467e",
+                 accent: "#6434b4", accentInk: "#ffffff", accentSoft: "#cbb8f2", liquid: "#5ab4dc", foam: "#ffffff",
+                 brass: "#7a68b8", cherry: "#b01e54", sage: "#1c6472" },
+        espresso: { surface: "#1a1438", raised: "#281f52", sunken: "#110c28", ink: "#f2f0ff", inkSoft: "#c8c0ec", inkFaint: "#a096cc",
+                 accent: "#c49cff", accentInk: "#1c0a40", accentSoft: "#4c2f8c", liquid: "#3ac8e8", foam: "#dff8ff",
+                 brass: "#8a72d8", cherry: "#ff6a98", sage: "#6adcc8" } },
+    lookout: {
+        latte: { surface: "#f3ddd2", raised: "#fdf0e6", sunken: "#e2c2b8", ink: "#331628", inkSoft: "#4e2c40", inkFaint: "#604052",
+                 accent: "#6e2448", accentInk: "#fff0e4", accentSoft: "#e4a6a4", liquid: "#f08038", foam: "#fff2d8",
+                 brass: "#58283f", cherry: "#a8321a", sage: "#3e5e34" },
+        espresso: { surface: "#231020", raised: "#361a30", sunken: "#170914", ink: "#fbe6d6", inkSoft: "#dcbcb8", inkFaint: "#b09098",
+                 accent: "#f0a0a8", accentInk: "#320c1e", accentSoft: "#6a2c4c", liquid: "#f08038", foam: "#ffe6b8",
+                 brass: "#8c5068", cherry: "#ff8a6a", sage: "#a4c07c" } },
+    gaslamp: {
+        latte: { surface: "#dcdad2", raised: "#ebe9e1", sunken: "#c6c4ba", ink: "#141216", inkSoft: "#302c32", inkFaint: "#443f46",
+                 accent: "#7e1c16", accentInk: "#fbf2e4", accentSoft: "#d4a89a", liquid: "#e0962a", foam: "#fff0c4",
+                 brass: "#1c1a20", cherry: "#7e1c16", sage: "#34523c" },
+        espresso: { surface: "#0e0c10", raised: "#1c191f", sunken: "#070608", ink: "#e2dac8", inkSoft: "#b8ae9e", inkFaint: "#928a7e",
+                 accent: "#e8b04a", accentInk: "#241400", accentSoft: "#4a1a16", liquid: "#e8a030", foam: "#ffeab0",
+                 brass: "#a8a2b0", cherry: "#f0705e", sage: "#8ab08e" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));

@@ -21,7 +21,10 @@ import qs.theme
 // and "pixel" (the four corners cut in two square steps). Group three: "splat" (a wet edge of paint, two drips running off its
 // foot), "brushed" (one ink stroke along the top and down the left, heavy where it starts, dry where it ends; no line on the
 // other sides), "block" (a slab seen from above: a light top face, a dark right one, no line), "picket" (pointed fence tips
-// along the top) and "fan" (the upper corners scalloped like a shell, upright lines down both sides). "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
+// along the top) and "fan" (the upper corners scalloped like a shell, upright lines down both sides). Group four: "ticket" (an order slip under a
+// steel rail, two clips, its foot torn in zigzag), "knobs" (round knobs of two sizes all the way round, each side its own colour),
+// "shards" (ice crystals out of two opposite corners), "cabin" (a flat roof overhanging, crossed legs under the floor) and
+// "ironwork" (thin iron spears with wide gaps, a lantern hung from a scrolled bracket). "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
 // outline runs again 3 px inside, in a thinner line (trim "double"). A button's face draws its own kind (QuickToggle).
 Shape {
     id: root
@@ -36,13 +39,13 @@ Shape {
     // a small toggle's face: the silhouette only (the dossier keeps its folded corner); the detail is the panels'
     property bool plain: false
     readonly property bool drawn: ["tag", "shield", "inked", "pricked", "gable", "skew", "hull", "crt", "taped", "notched",
-        "stepped", "waterline", "suitcase", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel", "splat", "brushed", "block", "picket", "fan"].includes(kind)
+        "stepped", "waterline", "suitcase", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel", "splat", "brushed", "block", "picket", "fan", "ticket", "knobs", "shards", "cabin", "ironwork"].includes(kind)
     property real tallFrom: 60
     readonly property bool tall: height >= tallFrom
     // how far in from the left and right a short panel's cut reaches (a skewed one's at any height), so a texture can stay inside it
     readonly property real cut: kind === "tag" ? (tall ? 16 : Math.round(height * 0.3)) : kind === "shield" ? (tall ? 0 : Math.round(height * 0.32))
         : kind === "skew" ? (tall ? 14 : Math.round(height * 0.3)) : 0
-    readonly property real rise: kind === "ogee" ? (tall ? 12 : 6) : kind === "gable" ? (tall ? 16 : Math.round(height * 0.22)) : kind === "picket" ? (tall ? 13 : 7) : 0 // the gable's rise above its eaves, the ogee's point
+    readonly property real rise: kind === "ogee" ? (tall ? 12 : 6) : kind === "gable" ? (tall ? 16 : Math.round(height * 0.22)) : kind === "picket" ? (tall ? 13 : 7) : kind === "ironwork" ? (tall ? 13 : 8) : 0 // the gable's rise above its eaves, the ogee's point
     readonly property real foot: kind === "shield" && tall ? 18 : 0 // below the panel
     // the hull's chamfer, the screen's corner and bow, the notch's radius, the tape's band (from the corner, along it)
     readonly property real chamfer: tall ? 10 : Math.min(8, Math.round(height * 0.22))
@@ -96,6 +99,36 @@ Shape {
         }
         for (let k = ny - 1; k >= 0; k--) p.push([at(n++), i + (h - 2 * i) * (k + 0.5) / ny]);
         return soft(p);
+    }
+
+    // group four: how far the body stands in from the knobs, the roof's end or the rail's; the roof's and the rail's height, the legs'
+    readonly property real stand: kind === "knobs" ? (tall ? 7 : 3.5) : kind === "cabin" ? (tall ? 7 : 3) : kind === "ticket" ? (tall ? 5 : 2) : 0
+    readonly property real beam: tall ? 8 : 4
+    readonly property real legs: tall ? 13 : 6
+    function disc(x: real, y: real, r: real): string { return `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`; }
+    // what stands behind the body, in up to four colours: the knobs side by side, the ice's lit and shaded facets
+    function behind(n: int): string {
+        const w = width, h = height, t = tall, s = stand;
+        if (!drawn || w <= 0) return "";
+        if (kind === "knobs") { // top, right, foot, left
+            const len = n % 2 ? h : w, m = Math.max(2, Math.round((len - 4 * s) / (t ? 38 : 23)));
+            let d = "";
+            for (let k = 0; k < m; k++) {
+                const p = 2 * s + (len - 4 * s) * (k + 0.5) / m, r = ((k + n) % 2 ? 1 : 0.7) * (s + (t ? 3 : 2));
+                d += n === 0 ? disc(p, s, r) : n === 1 ? disc(w - s, p, r) : n === 2 ? disc(p, h - s, r) : disc(s, p, r);
+            }
+            return d;
+        }
+        if (kind === "shards" && n < 2) { // each a point on a shaft, split down its middle: n 0 the lit half, 1 the shaded one
+            const u = t ? 1 : 0.5, ice = (x, y, a, l, b) => {
+                const c = Math.cos(a), q = Math.sin(a), at = (f, g) => `${(x + c * f - q * g).toFixed(1)} ${(y + q * f + c * g).toFixed(1)}`, g = n ? b : -b;
+                return `M${at(0, 0)}L${at(0, g * 0.7)}L${at(l * 0.66, g)}L${at(l, 0)}Z`;
+            }, A = Math.PI / 180;
+            const from = (x, y, turn) => [[-4, 4, -45, 24, 6], [-20, 5, -72, 16, 4.5], [-5, 20, -18, 15, 4.5], [-34, 5, -100, 10, 3], [-5, 34, 8, 9, 3]]
+                .map(i => ice(x + turn * i[0] * u, y + turn * i[1] * u, (i[2] + (turn < 0 ? 180 : 0)) * A, i[3] * u, i[4] * u)).join("");
+            return from(w, 0, 1) + from(0, h, -1);
+        }
+        return "";
     }
 
     // the outline inset by i (half the stroke, or the double's distance)
@@ -190,6 +223,26 @@ Shape {
             return `M${i} ${h - i}V${R}A${r} ${r} 0 0 1 ${ax} ${ay}A${r} ${r} 0 0 1 ${bx} ${by}A${r} ${r} 0 0 1 ${R} ${i}H${w - R}`
                 + `A${r} ${r} 0 0 1 ${w - bx} ${by}A${r} ${r} 0 0 1 ${w - ax} ${ay}A${r} ${r} 0 0 1 ${w - i} ${R}V${h - i}Z`;
         }
+        if (kind === "ticket") { // under the rail, the foot torn
+            const o = stand + i, y = h - i, z = tall ? 5 : 3, n = Math.max(4, Math.round((w - 2 * o) / (tall ? 11 : 8))), p = (w - 2 * o) / n;
+            let d = `M${o} ${beam / 2}H${w - o}V${y - z}`;
+            for (let k = n - 1; k >= 0; k--) d += `L${o + (k + 0.5) * p} ${y}L${o + k * p} ${y - z}`;
+            return d + "Z";
+        }
+        if (kind === "knobs") {
+            const o = stand + i, q = tall ? 12 : 7;
+            return `M${o + q} ${o}H${w - o - q}A${q} ${q} 0 0 1 ${w - o} ${o + q}V${h - o - q}A${q} ${q} 0 0 1 ${w - o - q} ${h - o}H${o + q}A${q} ${q} 0 0 1 ${o} ${h - o - q}V${o + q}A${q} ${q} 0 0 1 ${o + q} ${o}Z`;
+        }
+        if (kind === "shards") {
+            const c = tall ? 18 : 9;
+            return `M${i} ${i}H${w - c}L${w - i} ${c}V${h - i}H${c}L${i} ${h - c}Z`;
+        }
+        if (kind === "cabin") {
+            const o = stand + i;
+            return `M${o} ${beam / 2}H${w - o}V${h - legs}H${o}Z`;
+        }
+        if (kind === "ironwork")
+            return `M${i} ${rise + i}H${w - i}V${h - i}H${i}Z`;
         if (kind === "suitcase") {
             const q = Math.max(0, Math.min(radius, h / 2, w / 2) - i);
             return `M${i + q} ${i}H${w - i - q}A${q} ${q} 0 0 1 ${w - i} ${i + q}V${h - i - q}A${q} ${q} 0 0 1 ${w - i - q} ${h - i}`
@@ -222,6 +275,27 @@ Shape {
             strokeColor: "transparent"
             PathSvg { path: root.kind === "inked" && root.width > 0 ? root.d(root.width, root.height, 0) : "" }
         }
+    }
+    // group four's parts behind the body
+    ShapePath {
+        fillColor: root.kind === "knobs" ? Theme.c.liquid : root.kind === "shards" ? Theme.c.foam : "transparent"
+        strokeColor: "transparent"
+        PathSvg { path: root.behind(0) }
+    }
+    ShapePath {
+        fillColor: root.kind === "knobs" ? Theme.c.brass : root.kind === "shards" ? Theme.c.liquid : "transparent"
+        strokeColor: "transparent"
+        PathSvg { path: root.behind(1) }
+    }
+    ShapePath {
+        fillColor: root.kind === "knobs" ? Theme.c.accent : "transparent"
+        strokeColor: "transparent"
+        PathSvg { path: root.kind === "knobs" ? root.behind(2) : "" }
+    }
+    ShapePath {
+        fillColor: root.kind === "knobs" ? Theme.c.sage : "transparent"
+        strokeColor: "transparent"
+        PathSvg { path: root.kind === "knobs" ? root.behind(3) : "" }
     }
     ShapePath {
         fillColor: root.fill
@@ -268,6 +342,61 @@ Shape {
         fillColor: root.kind === "block" ? Theme.c.accent : "transparent"
         strokeColor: "transparent"
         PathSvg { path: root.kind === "block" && root.width > 0 ? `M${root.width - root.slab} ${root.slab}L${root.width} 0V${root.height - root.slab}L${root.width - root.slab} ${root.height}Z` : "" }
+    }
+    ShapePath { // group four over the body's edge: the rail and its clips, the roof, the floor beam, the iron
+        fillColor: root.kind === "ticket" || root.kind === "cabin" || root.kind === "ironwork" ? Theme.c.brass : "transparent"
+        strokeColor: "transparent"
+        PathSvg {
+            path: {
+                const w = root.width, h = root.height, t = root.tall, b = root.beam;
+                if (w <= 0) return "";
+                if (root.kind === "ticket") return `M0 0H${w}V${b}H0Z` + [0.2, 0.8].map(p => `M${w * p - (t ? 9 : 5)} ${b}H${w * p + (t ? 9 : 5)}V${b + (t ? 5 : 2)}H${w * p - (t ? 9 : 5)}Z`).join("");
+                if (root.kind === "cabin") return `M0 ${b}L${t ? 5 : 2} 0H${w - (t ? 5 : 2)}L${w} ${b}ZM${root.stand - 2} ${h - root.legs}H${w - root.stand + 2}V${h - root.legs + (t ? 3 : 2)}H${root.stand - 2}Z`;
+                if (root.kind === "ironwork") { // spears with wide gaps, none under the lantern; the lantern's cap and foot
+                    const y = root.rise, up = t ? 13 : 7, n = Math.max(2, Math.round((w - (t ? 72 : 42)) / 34)), g = (w - (t ? 72 : 42)) / n, r = t ? 1 : 0.7, x = w - (t ? 30 : 18), c = t ? 8.5 : 5.2, top = y - (t ? 19 : 11.5);
+                    let d = "";
+                    for (let k = 0; k <= n; k++) { const p = (t ? 5 : 3) + k * g; d += `M${p - r} ${y}V${y - up * 0.55}L${p - 2.4 * r} ${y - up * 0.6}L${p} ${y - up}L${p + 2.4 * r} ${y - up * 0.6}L${p + r} ${y - up * 0.55}V${y}Z`; }
+                    return d + `M${x} ${top}L${x + c} ${top + c * 0.75}H${x - c}ZM${x - c * 0.7} ${y - (t ? 1.5 : 0.8)}H${x + c * 0.7}V${y}H${x - c * 0.7}Z`;
+                }
+                return "";
+            }
+        }
+    }
+    ShapePath { // the crossed legs, the bracket and its scroll, the lantern's glass
+        fillColor: root.kind === "ironwork" ? Theme.c.liquid : "transparent"
+        strokeColor: root.kind === "cabin" || root.kind === "ironwork" ? Theme.c.brass : "transparent"
+        strokeWidth: root.tall ? (root.kind === "cabin" ? 2.5 : 1.5) : root.kind === "cabin" ? 1.5 : 1
+        PathSvg {
+            path: {
+                const w = root.width, h = root.height, t = root.tall;
+                if (w <= 0) return "";
+                if (root.kind === "cabin") { // posts, a cross in each bay
+                    const o = root.stand + 2, y = h - root.legs + 2, n = Math.max(2, Math.round((w - 2 * o) / (t ? 30 : 16))), p = (w - 2 * o) / n;
+                    let d = "";
+                    for (let k = 0; k <= n; k++) d += `M${o + k * p} ${y}V${h}`;
+                    for (let k = 0; k < n; k++) d += `M${o + k * p} ${y}L${o + (k + 1) * p} ${h}M${o + (k + 1) * p} ${y}L${o + k * p} ${h}`;
+                    return d;
+                }
+                if (root.kind === "ironwork") {
+                    const y = root.rise, x = w - (t ? 30 : 18), c = t ? 8.5 : 5.2, top = y - (t ? 19 : 11.5);
+                    return `M${x - c * 0.8} ${top + c * 0.75}H${x + c * 0.8}L${x + c * 0.5} ${y - 1}H${x - c * 0.5}Z`;
+                }
+                return "";
+            }
+        }
+    }
+    ShapePath { // the bracket: a post at the corner, an arm over the lantern, its end rolled up
+        fillColor: "transparent"
+        strokeColor: root.kind === "ironwork" ? Theme.c.brass : "transparent"
+        strokeWidth: root.tall ? 2 : 1.2
+        capStyle: ShapePath.RoundCap
+        PathSvg {
+            path: {
+                if (root.kind !== "ironwork" || root.width <= 0) return "";
+                const w = root.width, y = root.rise, t = root.tall, u = t ? 1.15 : 0.68, p = w - 4 * u, a = y - 20 * u, x = w - (t ? 30 : 18);
+                return `M${p} ${y}V${a + 5 * u}Q${p} ${a} ${p - 6 * u} ${a}H${x - 8 * u}q${-6 * u} 0 ${-6 * u} ${5 * u}q0 ${4 * u} ${4 * u} ${4 * u}q${3 * u} 0 ${3 * u} ${-3 * u}M${x} ${a}V${y - 16.5 * u}M${p} ${a + 12 * u}Q${p - 8 * u} ${a + 10 * u} ${p - 9 * u} ${a}`;
+            }
+        }
     }
     // the double rule (a notched frame's only on a tall panel: a short piece's text would sit on it), or the needle's dashed line
     ShapePath {

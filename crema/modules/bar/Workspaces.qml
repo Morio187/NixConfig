@@ -24,7 +24,7 @@ Row {
     readonly property var spaces: Hyprland.workspaces.values.filter(w => w.id > base && w.id <= base + 10)
     readonly property int count: Math.max(5, ...spaces.map(w => w.id - base))
     property Item peeking: null // the bean the pointer rests on
-    readonly property bool shaped: ["route", "fin", "label", "keys", "window", "leaf", "seeds", "cap", "rooms", "heart", "splash", "blossom", "cube", "print", "porthole"].includes(Theme.world.pip)
+    readonly property bool shaped: ["route", "fin", "label", "keys", "window", "leaf", "seeds", "cap", "rooms", "heart", "splash", "blossom", "cube", "print", "porthole", "dish", "lump", "berry", "tower", "cobble"].includes(Theme.world.pip)
     property real finX: 0 // where the fin last swam: the newly focused workspace's fin glides in from there
     onPeekingChanged: Svc.State.peeking = peeking !== null
 

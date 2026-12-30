@@ -18,7 +18,7 @@ Rectangle {
     property real shown: level
     // the shaped looks' own sliders (Theme.world.slider), on a lying track tall enough for a thumb; a standing fill (the
     // mug's coffee) and a thin bar keep the house's liquid
-    readonly property string kind: !vertical && height >= 10 && ["bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike", "roller", "stroke", "stairs", "hose", "gauge"].includes(Theme.world.slider) ? Theme.world.slider : ""
+    readonly property string kind: !vertical && height >= 10 && ["bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike", "roller", "stroke", "stairs", "hose", "gauge", "belt", "clump", "climb", "trail", "wick"].includes(Theme.world.slider) ? Theme.world.slider : ""
     readonly property bool open: kind !== "" && kind !== "strap" && kind !== "shutter" // no trough: the ropes, the line, the rail
 
     color: open ? "transparent" : Theme.c.sunken
@@ -61,7 +61,9 @@ Rectangle {
     // leaf; "river" waves filled to the level, a ferry boat on them; "dial" a scale of ticks, a needle; "tanks" a row of
     // square cells, the one being filled framed; "strike" bars growing towards the middle, a double bar; "roller" a wet track
     // behind a paint roller; "stroke" one heavy brush stroke, split where it dries, a blank seal; "stairs" steps up to the
-    // level, flat ground after, a domed pillar; "hose" water in a garden hose, a nozzle; "gauge" bubbles in a ringed glass pipe
+    // level, flat ground after, a domed pillar; "hose" water in a garden hose, a nozzle; "gauge" bubbles in a ringed glass pipe;
+    // "belt" a conveyor on its rollers, an onion riding it; "clump" a ball that grows as it rolls, things stuck to it; "climb" a
+    // rope on ice pegs, a strawberry; "trail" a winding path in dashes, dots after the pin; "wick" a wick burnt up to a flame that grows
     Shape {
         id: shaped
         readonly property real w: root.width
@@ -70,6 +72,8 @@ Rectangle {
         readonly property int cells: Math.max(4, Math.round(w / (h + 3)))
         readonly property real cell: (w + 3) / cells - 3
         function tall(p: real): real { return (h / 2 - 1) * (0.35 + 0.65 * (1 - Math.abs(2 * p / Math.max(1, w) - 1))); }
+        function bend(x: real): real { return h * 0.66 - Math.sin(x / 11) * 2.5; } // the trail
+        function big(): real { return 3 + (h / 2 - 6) * root.shown; } // the ball's radius
         function rail(x: real): real { return h - 4 - (h - 8) * x / Math.max(1, w); }
         anchors.fill: parent
         visible: root.kind !== ""
@@ -131,6 +135,19 @@ Rectangle {
                         for (let p = 9, i = 0; p + 4 < x; p += 11, i++) { const r = 1.2 + i % 3 * 0.6, y = h / 2 + [2, -2.5, 0.5][i % 3]; d += `M${p - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`; }
                         return d;
                     }
+                    if (k === "belt") { const y = h - 4.5, e = Math.max(4, x); return x > 0 ? `M4 ${y - 3.5}H${e}V${y + 3.5}H4A3.5 3.5 0 0 1 4 ${y - 3.5}Z` : ""; }
+                    if (k === "clump") return x > 0 ? `M0 ${h - 4}H${x}V${h - 1}H0Z` : "";
+                    if (k === "climb") { // the rope's twisted strands
+                        let d = "";
+                        for (let p = 0; p + 5 <= x; p += 5) d += `M${p} ${h / 2 + 2.5}L${p + 3} ${h / 2 - 2.5}H${p + 6}L${p + 3} ${h / 2 + 2.5}Z`;
+                        return d;
+                    }
+                    if (k === "trail") {
+                        let d = "";
+                        for (let p = 1; p + 6 <= x; p += 9) { const a = shaped.bend(p), b = shaped.bend(p + 6); d += `M${p} ${a - 2}L${p + 6} ${b - 2}V${b + 2}L${p} ${a + 2}Z`; }
+                        return d;
+                    }
+                    if (k === "wick") { return x > 0 ? `M0 ${h - 5}H${x}V${h - 2}H0Z` : ""; }
                     if (k === "funicular") return x > 0 ? `M0 ${h}V${shaped.rail(0)}L${x} ${shaped.rail(x)}V${h}Z` : "";
                     return "";
                 }
@@ -139,7 +156,7 @@ Rectangle {
         ShapePath { // the lines: ropes, the fishing line, the rail, the slats, the strap's holes
             fillColor: root.kind === "strap" ? Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.45) : "transparent"
             strokeColor: root.kind === "strap" ? "transparent" : Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, root.kind === "shutter" ? 0.4 : 0.6)
-            strokeWidth: ["barrel", "river", "tanks", "bough"].includes(root.kind) ? 1.5 : ["shutter", "dial", "strike", "stroke"].includes(root.kind) ? 1 : ["hose", "gauge", "roller"].includes(root.kind) ? 1.5 : 2
+            strokeWidth: ["barrel", "river", "tanks", "bough"].includes(root.kind) ? 1.5 : ["shutter", "dial", "strike", "stroke"].includes(root.kind) ? 1 : ["hose", "gauge", "roller", "belt", "clump", "climb", "wick"].includes(root.kind) ? 1.5 : 2
             PathSvg {
                 path: {
                     const k = root.kind, w = shaped.w, h = shaped.h, x = shaped.x0;
@@ -178,6 +195,24 @@ Rectangle {
                     if (k === "roller") return `M${x} ${h / 2}H${w}`;
                     if (k === "stroke") return `M${x} ${h / 2}H${w}`;
                     if (k === "stairs") return `M${x} ${h - 1.5}H${w}`;
+                    if (k === "belt") { // the belt round its rollers
+                        const y = h - 4.5;
+                        let d = `M4 ${y - 3.5}H${w - 4}A3.5 3.5 0 0 1 ${w - 4} ${y + 3.5}H4A3.5 3.5 0 0 1 4 ${y - 3.5}Z`;
+                        for (let p = 4.5, n = Math.max(2, Math.round((w - 9) / 12)), i = 0; i <= n; i++) { const c = p + i * (w - 9) / n; d += `M${c - 1} ${y}a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z`; }
+                        return d;
+                    }
+                    if (k === "clump") return `M0 ${h - 1}H${w}`;
+                    if (k === "climb") { // the thin rope ahead, the pegs that hold it
+                        let d = `M${x} ${h / 2}H${w}`;
+                        for (let p = 12; p < w - 4; p += 26) d += `M${p - 3} ${h / 2 + 3.5}H${p + 3}L${p} ${h - 0.5}Z`;
+                        return d;
+                    }
+                    if (k === "trail") {
+                        let d = "";
+                        for (let p = 1 + Math.ceil(x / 9) * 9; p < w; p += 9) d += `M${p} ${shaped.bend(p)}h1.5`;
+                        return d;
+                    }
+                    if (k === "wick") return `M0 ${h - 2}H${w}`;
                     if (k === "hose") { // the hose's two walls, a ring every 24 px
                         let d = `M1 ${h / 2 - 4}H${w - 1}M1 ${h / 2 + 4}H${w - 1}`;
                         for (let p = 14; p < w - 4; p += 24) d += `M${p} ${h / 2 - 4}V${h / 2 + 4}`;
@@ -203,7 +238,7 @@ Rectangle {
             }
         }
         ShapePath { // the thumb
-            fillColor: root.kind === "strap" || root.kind === "tanks" ? "transparent" : root.kind === "stroke" ? Theme.c.cherry : root.kind === "hose" ? Theme.c.brass : ["funicular", "shutter", "bridge", "dial", "strike"].includes(root.kind) ? Theme.c.ink : Theme.c.foam
+            fillColor: root.kind === "strap" || root.kind === "tanks" ? "transparent" : root.kind === "stroke" || root.kind === "climb" || root.kind === "trail" ? Theme.c.cherry : root.kind === "clump" ? Theme.c.brass : root.kind === "wick" ? Theme.c.liquid : root.kind === "hose" ? Theme.c.brass : ["funicular", "shutter", "bridge", "dial", "strike"].includes(root.kind) ? Theme.c.ink : Theme.c.foam
             strokeColor: Theme.c.ink
             strokeWidth: root.kind === "strap" || root.kind === "tanks" ? 2.5 : root.kind === "dial" || root.kind === "strike" ? 0.5 : 1.5
             joinStyle: ShapePath.MiterJoin
@@ -236,6 +271,17 @@ Rectangle {
                         const c = Math.max(5, Math.min(w - 5, x)), n = Math.max(1, Math.round(w / 30)), b = x > 0 ? h - 3 - (h - 7) * Math.ceil(c / w * n) / n : h - 3, t = Math.max(1, b - 13); return `M${c - 3.5} ${b + 2}V${t + 5}Q${c - 3.5} ${t} ${c} ${t}Q${c + 3.5} ${t} ${c + 3.5} ${t + 5}V${b + 2}Z`; }
                     if (k === "hose") { const c = Math.max(9, Math.min(w - 9, x)), m = h / 2; return `M${c - 8} ${m - 5.5}H${c - 1}L${c + 7} ${m - 3}V${m + 3}L${c - 1} ${m + 5.5}H${c - 8}Z`; }
                     if (k === "gauge") { const c = Math.max(4, Math.min(w - 4, x)); return `M${c - 3} 0.75H${c + 3}V${h - 0.75}H${c - 3}ZM${c - 1} 3V${h - 3}M${c + 1} 3V${h - 3}`; }
+                    if (k === "belt") { // an onion, its sprout up, two skins showing
+                        const c = Math.max(8, Math.min(w - 8, x)), b = h - 8; return `M${c} ${b - 10}Q${c + 0.8} ${b - 8} ${c + 4} ${b - 7}Q${c + 7} ${b - 5} ${c + 6} ${b - 2}Q${c + 5} ${b} ${c + 2} ${b}H${c - 2}Q${c - 5} ${b} ${c - 6} ${b - 2}Q${c - 7} ${b - 5} ${c - 4} ${b - 7}Q${c - 0.8} ${b - 8} ${c} ${b - 10}ZM${c - 1} ${b - 7}Q${c - 3.5} ${b - 4} ${c - 1.5} ${b}M${c + 1} ${b - 7}Q${c + 3.5} ${b - 4} ${c + 1.5} ${b}`; }
+                    if (k === "clump") { // what it picked up stands out all round it
+                        const r = shaped.big(), c = Math.max(r + 3, Math.min(w - r - 3, x)), y = h - 4 - r;
+                        let d = "";
+                        for (let i = 0; i < 6; i++) { const a = ([0, 47, 118, 170, 238, 300][i] + 200 * root.shown) * Math.PI / 180, u = Math.cos(a), v = Math.sin(a), q = [1, 2.2, 1.2, 2.6, 1, 1.8][i], e = [3.6, 2, 3, 1.4, 3.8, 2.2][i]; d += `M${c + u * r - v * q} ${y + v * r + u * q}L${c + u * (r + e) - v * q} ${y + v * (r + e) + u * q}L${c + u * (r + e) + v * q} ${y + v * (r + e) - u * q}L${c + u * r + v * q} ${y + v * r - u * q}Z`; }
+                        return d + `M${c - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+                    }
+                    if (k === "climb") { const c = Math.max(7, Math.min(w - 7, x)), t = h / 2 - 5; return `M${c} ${t + 1}Q${c + 7} ${t - 1} ${c + 6} ${t + 5}Q${c + 5} ${t + 10} ${c} ${t + 13}Q${c - 5} ${t + 10} ${c - 6} ${t + 5}Q${c - 7} ${t - 1} ${c} ${t + 1}ZM${c - 5} ${t - 2}L${c} ${t + 1}L${c + 5} ${t - 2}`; }
+                    if (k === "trail") { const c = Math.max(6, Math.min(w - 6, x)), b = Math.min(h - 1, shaped.bend(c) + 1), t = Math.max(1, b - 15); return `M${c} ${b}Q${c - 5.5} ${t + 9} ${c - 5.5} ${t + 5.5}A5.5 5.5 0 0 1 ${c + 5.5} ${t + 5.5}Q${c + 5.5} ${t + 9} ${c} ${b}ZM${c - 1.5} ${t + 5.5}a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z`; }
+                    if (k === "wick") { const f = 6 + (h - 8) * root.shown, b = h - 2, q = 2.2 + f * 0.2, c = Math.max(q * 1.4, Math.min(w - q * 1.4, x)); return `M${c} ${b}Q${c - q * 1.8} ${b - f * 0.15} ${c - q} ${b - f * 0.5}Q${c - q * 0.3} ${b - f * 0.72} ${c + q * 0.2} ${b - f}Q${c + q * 1.7} ${b - f * 0.55} ${c + q} ${b - f * 0.2}Q${c + q * 0.6} ${b} ${c} ${b}Z`; }
                     if (k === "shutter") { const c = Math.max(3, Math.min(w - 3, x)); return `M${c - 2} 0H${c + 2}V${h}H${c - 2}ZM${c - 5} ${h / 2 - 2}H${c + 5}V${h / 2 + 2}H${c - 5}Z`; }
                     return "";
                 }

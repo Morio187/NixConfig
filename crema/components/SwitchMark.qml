@@ -11,7 +11,9 @@ import qs.theme
 // shut (off) or drawn apart (on); "choice" a heart in the lower of two places (off) or the upper (on), a bar in the other. Group three: "ink" a tank with a
 // puddle in it (off) or full and splashing over (on); "ring" one brushed ring left open (off) or closed round a sun (on);
 // "path" a path to a dome, a gap in it (off) or joined (on); "gate" three pickets on two rails (off) or swung
-// open (on); "valve" a wheel over a pipe, dry (off) or full (on). It moves only when the state changes.
+// open (on); "valve" a wheel over a pipe, dry (off) or full (on). Group four: "hob" a burner, cold (off) or alight (on); "ball" a bare ball (off) or one full of
+// what it rolled over (on); "crystal" dull (off) or bursting (on); "beacon" a lookout's lamp, shuttered (off) or sending its beam
+// (on); "lantern" dark (off) or lit (on). It moves only when the state changes.
 Item {
     id: root
 
@@ -68,6 +70,11 @@ Item {
                     if (k === "path") return "M14 14.5V10.5Q14 6.5 17.4 5.6V3H18.6V5.6Q22 6.5 22 10.5V14.5ZM16.6 14.5H19.4V12Q18 9.8 16.6 12Z" + (on ? "M0 14.5H22V19.5H0Z" : "M0 14.5H6V19.5H0ZM14 14.5H22V19.5H14Z");
                     if (k === "gate") return on ? "M1 3H4V21H1ZM18 3H21V21H18ZM5 7L10 10.5V21.5L5 19Z" : "M2.5 7L4.75 3.5L7 7V21H2.5ZM8.75 7L11 3.5L13.25 7V21H8.75ZM15 7L17.25 3.5L19.5 7V21H15ZM0.5 9.5H2.5V12.0H0.5ZM7 9.5H8.75V12.0H7ZM13.25 9.5H15V12.0H13.25ZM19.5 9.5H21.5V12.0H19.5ZM0.5 15.5H2.5V18.0H0.5ZM7 15.5H8.75V18.0H7ZM13.25 15.5H15V18.0H13.25ZM19.5 15.5H21.5V18.0H19.5Z";
                     if (k === "valve") return "M10 12H12V16H10Z" + (on ? "M0 15.5H22V21H0Z" : "");
+                    if (k === "hob") return "M1 18.5H21V21H1ZM8 16H14V18.5H8ZM5 14H17V16H5Z" + (on ? "M11 1Q12 4 14.5 6.5Q17 9.5 14.5 12.5H7.5Q5 9.5 7 6.5Q8 8 9 8Q9.5 4 11 1ZM3 5Q5 7.5 4.6 10.5H2.4Q1 8 3 5ZM19 5Q21 8 19.6 10.5H17.4Q17 7.5 19 5Z" : "");
+                    if (k === "ball") return on ? "M11 5.5A6.5 6.5 0 1 1 10.9 5.5ZM8.4 5.2V2.8L11.4 0.4L14.4 2.8V5.6L11 4.7ZM18.3 10.2L21.8 9.4L21.6 13.4L18.3 13.2ZM17.9 16.4A2 2 0 1 1 17.8 16.4ZM5.4 15.6L1.6 18.4L0.4 21.4L3.6 20.8L7.4 17.8ZM3.8 9.4L1.2 7.6L2.6 5.2L5.2 7Z" : "";
+                    if (k === "crystal") return on ? "M11 4L15 9V14L11 19L7 14V9Z" : "";
+                    if (k === "beacon") return "M3 6L11 1L19 6ZM4 17H18V20H4Z" + (on ? "M6 6H8V17H6ZM14 6H16V17H14ZM9.5 9H12.5V14H9.5Z" : "M6 6H16V8H6ZM6 9H16V11H6ZM6 12H16V14H6ZM6 15H16V17H6Z");
+                    if (k === "lantern") return "M11 2L17 7H5ZM7 18.5H15V21H7Z" + (on ? "M11.2 8.5Q14.5 12.5 13 15.5Q12.4 17 11 17Q8.6 17 8.8 14.2Q10.8 12.5 11.2 8.5Z" : "");
                     if (k === "door") return on ? "M1 4H6L4 18H1ZM18 4H21V18H16Z" : "M1 4H13L9 18H1ZM14.5 4H21V18H10.5Z";
                     if (k === "choice") return on ? "M3.33 1.33H6V2.67H7.33V1.33H10V2.67H11.33V5.33H10V6.67H8.67V8H7.33V9.33H6V8H4.67V6.67H3.33V5.33H2V2.67H3.33ZM2 15.33H11.33V18H2Z" : "M3.33 12.67H6V14H7.33V12.67H10V14H11.33V16.67H10V18H8.67V19.33H7.33V20.67H6V19.33H4.67V18H3.33V16.67H2V14H3.33ZM2 4H11.33V6.67H2Z";
                     return "";
@@ -98,6 +105,11 @@ Item {
                     if (k === "ink") return "M4 4V19.5Q4 21 5.5 21H16.5Q18 21 18 19.5V4";
                     if (k === "valve") return "M5 6.8A6 6 0 1 0 17 6.8A6 6 0 1 0 5 6.8ZM11 0.8V12.8M5 6.8H17M0 15.5H22M0 21H22";
                     if (k === "door") return "M1 2H21M1 20H21";
+                    if (k === "ball") return on ? "" : "M11 3.5A7.5 7.5 0 1 1 10.9 3.5Z";
+                    if (k === "hob") return "M2 18V12.5H5M20 18V12.5H17";
+                    if (k === "crystal") return on ? "M11 0.8V1.8M11 21.2V20.8M2 5L4.5 7M20 5L17.5 7M1 11.5H4M21 11.5H18M2 18L4.5 16M20 18L17.5 16" : "M11 2L16 8V14.5L11 20.5L6 14.5V8ZM6 8L11 10.5L16 8M11 10.5V20.5";
+                    if (k === "beacon") return on ? "M18.5 9L21.5 7.5M18.5 11.5H21.5M18.5 14L21.5 15.5M3.5 9L0.5 7.5M3.5 11.5H0.5M3.5 14L0.5 15.5" : "";
+                    if (k === "lantern") return "M6 7.5L7.5 18M16 7.5L14.5 18" + (on ? "M3.5 11H1M3.8 15L1.5 16.5M18.5 11H21M18.2 15L20.5 16.5" : "");
                     return "";
                 }
             }

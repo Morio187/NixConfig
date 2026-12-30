@@ -11,7 +11,9 @@ import qs.theme
 // a sprout of three; "seeds" a pomegranate, cut open where the guest is; "cap" a crimped cap, its ring showing; "rooms" a
 // map's rooms on one corridor, the marked one larger; "heart" a pixel heart, in a box; "splash" a drop, a blot,
 // a splat with its spatter; "blossom" five petals, on a branch where the guest is; "cube" a tile, a cube, a domed one;
-// "print" a webbed foot, a large one with its toes cut in; "porthole" a ring, a lit pane, one with bolts. `span` is the workspace's width:
+// "print" a webbed foot, a large one with its toes cut in; "porthole" a ring, a lit pane, one with bolts;
+// "dish" a plate, food on it, steam over it; "lump" a knob, a ball, a big one with things stuck to it; "berry" a chip of ice, a
+// crystal, a strawberry; "tower" a stump, a pine, a lookout on its legs; "cobble" a stone, a wet one, a lit lantern. `span` is the workspace's width:
 // the route and the key board run through all of them.
 Shape {
     id: root
@@ -58,6 +60,11 @@ Shape {
                 if (k === "cube") return f || o ? "" : "M10 9L18 13L10 17L2 13Z";
                 if (k === "print") return f || o ? "" : "M10 17.04Q9.14 14.88 8.13 12.79L3.52 7.32Q3.09 5.81 4.67 5.95Q7.12 7.03 8.85 6.31L9.28 4.22Q10 2.86 10.72 4.22L11.15 6.31Q12.88 7.03 15.33 5.95Q16.91 5.81 16.48 7.32L11.87 12.79Q10.86 14.88 10 17.04Z";
                 if (k === "porthole") return f ? "M10 1.5A8.5 8.5 0 1 1 9.99 1.5Z" : "M10 2.5A7.5 7.5 0 1 1 9.99 2.5Z" + (o ? "" : "M10 5.5A4.5 4.5 0 1 1 9.99 5.5Z");
+                if (k === "dish") return (o || f ? "" : "M2 14H18Q16 18 10 18Q4 18 2 14Z") + (f ? "M6 5Q4.8 3.8 6 2.5T6 0.5M10 5Q8.8 3.8 10 2.5T10 0.5M14 5Q12.8 3.8 14 2.5T14 0.5" : "");
+                if (k === "lump") return f || o ? "" : "M10 8.5A3.5 3.5 0 1 1 9.99 8.5Z";
+                if (k === "berry") return f || o ? "" : "M10 8L13.5 12L10 16L6.5 12Z";
+                if (k === "tower") return f ? "M5.5 11L3.5 19M14.5 11L16.5 19M5 13L16 18M15 13L4 18" : o ? "" : "M7 12.5V17.5H13V12.5M7 12.5A3 1.4 0 1 0 13 12.5A3 1.4 0 1 0 7 12.5Z";
+                if (k === "cobble") return f ? "M5.5 7L7 17M14.5 7L13 17M10 2.5V0.8" : o ? "" : "M3 14Q3 8.5 9 8.5Q17 8.5 17 14Q17 17 13 17H7Q3 17 3 14Z";
                 if (k === "rooms") return f ? "M3 3H17V17H3Z" : o ? "" : "M6 6H14V14H6Z";
                 if (k === "heart") return f ? "M1 1H19V19H1Z" : o ? "" : "M5 4h4v2h2v-2h4v2h2v4h-2v2h-2v2h-2v2h-2v-2h-2v-2h-2v-2h-2v-4h2z";
                 return "";
@@ -82,6 +89,11 @@ Shape {
                 if (k === "cube") return f ? "M2.5 11L9.5 14.5V20L2.5 16.5ZM17.5 11L10.5 14.5V20L17.5 16.5ZM10 6.5L17 10L10 13.5L3 10ZM6 8.2Q6 2 10 1Q14 2 14 8.2Q10 10.5 6 8.2Z" : o ? "M2.5 8L9.5 11.5V18.5L2.5 15ZM17.5 8L10.5 11.5V18.5L17.5 15ZM10 3L17 6.5L10 10L3 6.5Z" : "";
                 if (k === "print") return f ? "M10 19.5Q8.8 16.5 7.4 13.6L1 6Q0.4 3.9 2.6 4.1Q6 5.6 8.4 4.6L9 1.7Q10 -0.2 11 1.7L11.6 4.6Q14 5.6 17.4 4.1Q19.6 3.9 19 6L12.6 13.6Q11.2 16.5 10 19.5Z" : o ? "M10 17.04Q9.14 14.88 8.13 12.79L3.52 7.32Q3.09 5.81 4.67 5.95Q7.12 7.03 8.85 6.31L9.28 4.22Q10 2.86 10.72 4.22L11.15 6.31Q12.88 7.03 15.33 5.95Q16.91 5.81 16.48 7.32L11.87 12.79Q10.86 14.88 10 17.04Z" : "";
                 if (k === "porthole") return f ? "M10 5.5A4.5 4.5 0 1 1 9.99 5.5ZM9 2.4h2v1.6h-2ZM9 16h2v1.6h-2ZM2.4 9h1.6v2h-1.6ZM16 9h1.6v2h-1.6Z" : o ? "M10 5.5A4.5 4.5 0 1 1 9.99 5.5Z" : "";
+                if (k === "dish") return o || f ? "M1.5 14.5H18.5Q16.5 18.5 10 18.5Q3.5 18.5 1.5 14.5ZM4.5 13Q4.5 7 10 7Q15.5 7 15.5 13Z" : "";
+                if (k === "lump") return f ? "M10 4.8A6 6 0 1 1 9.9 4.8ZM7.6 4.4V2.4L10.4 0.2L13.2 2.4V4.8L10 4ZM16.8 9L19.8 8.4L19.6 12L16.8 11.8ZM16.4 15A1.8 1.8 0 1 1 16.3 15ZM4.8 14.2L1.4 16.8L0.3 19.6L3.2 19L6.6 16.3ZM3.4 8.4L1 6.8L2.3 4.6L4.7 6.2Z" : o ? "M10 6A5.5 5.5 0 1 1 9.99 6Z" : "";
+                if (k === "berry") return f ? "M10 5Q18 2.5 17 9Q15.5 15.5 10 19.5Q4.5 15.5 3 9Q2 2.5 10 5ZM10 4L4.5 0.8L9 1.2L10 0L11 1.2L15.5 0.8Z" : o ? "M10 2L14.5 7.5V13L10 18.5L5.5 13V7.5Z" : "";
+                if (k === "tower") return f ? "M2.5 5L10 0.5L17.5 5ZM5 6H15V11.5H5Z" : o ? "M10 1L14.5 7.5H12.5L16 13H11.2V18.5H8.8V13H4L7.5 7.5H5.5Z" : "";
+                if (k === "cobble") return f ? "M10 2L16 7H4ZM6.5 17H13.5V19H6.5ZM10.2 8Q13 11.5 11.8 14.2Q11.3 15.5 10 15.5Q7.8 15.5 8 13Q9.8 11.5 10.2 8Z" : o ? "M2.5 14Q2.5 8 9 8Q17.5 8 17.5 14Q17.5 17.5 13 17.5H7Q2.5 17.5 2.5 14Z" : "";
                 if (k === "rooms") return f ? "M6.5 6.5H13.5V13.5H6.5Z" : o ? "M5.5 5.5H14.5V14.5H5.5Z" : "";
                 if (k === "heart") return f ? "M5 4h4v2h2v-2h4v2h2v4h-2v2h-2v2h-2v2h-2v-2h-2v-2h-2v-2h-2v-4h2z" : o ? "M5 4h4v2h2v-2h4v2h2v4h-2v2h-2v2h-2v2h-2v-2h-2v-2h-2v-2h-2v-4h2z" : "";
                 return "";
@@ -90,9 +102,9 @@ Shape {
     }
     ShapePath { // what is cut into a solid part: the label's writing, the key's bow hole
         fillColor: "transparent"
-        strokeColor: ["label", "cap", "print"].includes(root.kind) && root.focused ? Theme.c.surface : "transparent"
+        strokeColor: ["label", "cap", "print", "berry"].includes(root.kind) && root.focused || root.kind === "cobble" && root.occupied && !root.focused ? Theme.c.surface : "transparent"
         strokeWidth: 1.5
         capStyle: ShapePath.RoundCap
-        PathSvg { path: root.kind === "print" && root.focused ? "M10 15.5V5M8.9 13L4 7M11.1 13L16 7" : root.kind === "label" && root.focused ? "M4 14.5Q5 12 6 14T8 13.5T10 14" : root.kind === "cap" && root.focused ? "M6 10A4 4 0 1 0 14 10A4 4 0 1 0 6 10Z" : "" }
+        PathSvg { path: root.kind === "berry" && root.focused ? "M7 8.5V9M13 8.5V9M10 11V11.5M7.5 13V13.5M12.5 13V13.5" : root.kind === "cobble" && root.occupied && !root.focused ? "M5.5 12.5Q6.5 10.5 9 10.5" : root.kind === "print" && root.focused ? "M10 15.5V5M8.9 13L4 7M11.1 13L16 7" : root.kind === "label" && root.focused ? "M4 14.5Q5 12 6 14T8 13.5T10 14" : root.kind === "cap" && root.focused ? "M6 10A4 4 0 1 0 14 10A4 4 0 1 0 6 10Z" : "" }
     }
 }
