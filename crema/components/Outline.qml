@@ -39,7 +39,7 @@ Shape {
     // how far in from the left and right a short panel's cut reaches (a skewed one's at any height), so a texture can stay inside it
     readonly property real cut: kind === "tag" ? (tall ? 16 : Math.round(height * 0.3)) : kind === "shield" ? (tall ? 0 : Math.round(height * 0.32))
         : kind === "skew" ? (tall ? 14 : Math.round(height * 0.3)) : 0
-    readonly property real rise: kind === "gable" || kind === "ogee" ? (tall ? 16 : Math.round(height * 0.22)) : 0 // the gable's rise above its eaves
+    readonly property real rise: kind === "ogee" ? (tall ? 12 : 6) : kind === "gable" ? (tall ? 16 : Math.round(height * 0.22)) : 0 // the gable's rise above its eaves, the ogee's point
     readonly property real foot: kind === "shield" && tall ? 18 : 0 // below the panel
     // the hull's chamfer, the screen's corner and bow, the notch's radius, the tape's band (from the corner, along it)
     readonly property real chamfer: tall ? 10 : Math.min(8, Math.round(height * 0.22))
@@ -255,8 +255,8 @@ Shape {
                 if (k === "ogee" && root.tall) // roots curling out of the lower corners
                     return `M${e} ${h - 30}Q${e + 3} ${h - 6} ${e + 30} ${h - e}M${e} ${h - 18}Q${e + 3} ${h - 5} ${e + 18} ${h - e}`
                         + `M${w - e} ${h - 30}Q${w - e - 3} ${h - 6} ${w - e - 30} ${h - e}M${w - e} ${h - 18}Q${w - e - 3} ${h - 5} ${w - e - 18} ${h - e}`;
-                if (k === "pillars" && root.tall) // two flutes down each shaft
-                    return [9, 12, w - 12, w - 9].map(x => `M${x} 14V${h - 14}`).join("");
+                if (k === "pillars" && root.tall) // a flute down each shaft, clear of the content
+                    return [8.5, w - 8.5].map(x => `M${x} 14V${h - 14}`).join("");
                 if (k === "pauldron" && root.tall) // the seam under each shoulder
                     return `M7 34H26L30 30M${w - 7} 34H${w - 26}L${w - 30} 30`;
                 if (k === "dossier") // the folded corner, its tip down and left

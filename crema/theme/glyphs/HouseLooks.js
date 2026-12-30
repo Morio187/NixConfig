@@ -777,18 +777,18 @@ var visor = {
     // the launcher: a round diving helmet on its collar, a bolt at each side; the wide window solid
     prop_divehelm: { d: "M5.5 16V11a6.5 6.5 0 0 1 13 0v5M4.5 16h15l-1.5 4.5H6ZM5.5 11.5H3.5M18.5 11.5h2",
         fill: "M8 9.2h8a1 1 0 0 1 1 1V12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-1.8a1 1 0 0 1 1-1Z" },
-    // the tool: a grapple, three claws on its line; the hub solid
-    prop_grapple: { d: "M12 13.5V21M10.2 11.5C6.5 11 5 8 5.5 4M13.8 11.5c3.7-.5 5.2-3.5 4.7-7.5M12 10V3.5",
-        fill: "M10.2 10h3.6v3.5h-3.6Z" },
+    // the tool: a grapple on its line, three claws open under the hub, the outer two bent in at the tips; the hub solid
+    prop_grapple: { d: "M12 7V3M9.5 9C5.5 9.5 4.5 12 4.8 15.5L8.5 20M14.5 9C18.5 9.5 19.5 12 19.2 15.5L15.5 20M12 11V17",
+        fill: "M9.5 7h5v4h-5Z" },
     // the battery: a round-ended air tank held at both sides, filling; the valve solid
     prop_airtank: { d: "M10 6.5h4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3ZM7 13.5H4M17 13.5h3",
         fill: "M10.5 3.5h3v3h-3Z", level: "M10 6.5h4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3Z" },
     // the money: a spore of the cavern's glowing plants, six threads round it; its heart solid
     prop_spore: { d: "M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0ZM12 6.6L12 4M16.68 9.3L18.93 8M16.68 14.7L18.93 16M12 17.4L12 20M7.32 14.7L5.07 16M7.32 9.3L5.07 8",
         fill: "M13.6 12a1.6 1.6 0 1 1-3.2 0a1.6 1.6 0 1 1 3.2 0Z" },
-    // the counter: a map screen on its stand, a way drawn through the rooms; the room it stands in solid
-    prop_mapscreen: { d: "M4.5 4.5h15v10h-15ZM12 14.5v3.5M8 20.5L12 18l4 2.5M7.5 7.5v3.5H11V7.5h2.5",
-        fill: "M13.5 7.5h3.5V11h-3.5Z" },
+    // the counter: a map screen on its stand, two rooms and the shaft between them; the room it stands in solid
+    prop_mapscreen: { d: "M4.5 4.5h15v10h-15ZM12 14.5v3.5M8 20.5L12 18l4 2.5M7 7.7h3.4v3.6H7ZM10.4 9.5h3.2",
+        fill: "M13.6 7.4h3.6v4.2h-3.6Z" },
     // the tray: a supply crate, its lid's slant and two bands; the lock solid
     prop_crate: { d: "M4 8.5h16v11H4ZM4 8.5l3-4h10l3 4M8 8.5v11M16 8.5v11",
         fill: "M10.5 12h3v3.6h-3Z" }

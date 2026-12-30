@@ -580,7 +580,7 @@ const worlds = {
     vaultbrew: { glyphs: "shelter", round: 0, border: 2, solid: true, display: "Jost*", ui: "IBM Plex Mono", track: 1, weight: 700,
         outline: "cog", button: "cog", slider: "dial", switch: "vault", pip: "cap" },
     // round shoulders, a row of tanks, a blast door, a map's rooms
-    powersuit: { glyphs: "visor", round: 0.5, border: 2, solid: true, display: "Orbitron", ui: "Barlow Semi Condensed", track: 1, weight: 700,
+    powersuit: { glyphs: "visor", round: 0.5, border: 2, solid: true, display: "Orbitron", ui: "Barlow Semi Condensed", figures: "ui", track: 1, weight: 700,
         outline: "pauldron", button: "pauldron", slider: "tanks", switch: "door", pip: "rooms" },
     // a text box in square steps, bars to stop on, a heart that chooses
     determination: { glyphs: "mercy", round: 0, border: 3, solid: true, display: "Departure Mono", ui: "Departure Mono", trim: "double",
@@ -728,7 +728,7 @@ const words = {
     erdgold: vocab("Leaves", "Settle", "Back under the", "tree", "Gold light from", "Dusk from", "Leave the plains", "Keep the glow", "park", ["rest by the tree", "doze in the grass", "ride on", "rise again", "other road", "let the leaves fall"]),
     underworld: vocab("River", "Crossed", "Back from", "below", "Torches up from", "Embers from", "Leave the halls", "Keep the fires fed", "local_fire_department", ["bar the gate", "doze by the river", "take the ferry", "try again", "other hall", "put the fires out"]),
     vaultbrew: vocab("Door", "Sealed", "Welcome back,", "neighbour", "Lamps up from", "Lamps low from", "Leave the shelter", "Generator on", "bolt", ["seal the door", "bunk down", "go outside", "new fuse", "other shelter", "last one out"]),
-    powersuit: vocab("Hatch", "Closed", "Suit", "ready", "Glow up from", "Glow down from", "Leave the cavern", "Keep the tanks full", "bolt", ["close the hatch", "rest in the suit", "surface", "dive again", "other cavern", "power down"]),
+    powersuit: vocab("Hatch", "Closed", "Suit", "ready", "Glow up from", "Glow down from", "Leave the cavern", "Keep tanks full", "bolt", ["close the hatch", "rest in the suit", "surface", "dive again", "other cavern", "power down"]),
     determination: vocab("Taking a", "Breather", "Still", "here", "Lights on from", "Lights off from", "Walk away", "Stay awake", "favorite", ["close the door", "nap on the floor", "walk away", "try once more", "other room", "switch it off"])
 };
 // each world's sound family (assets/sounds/<family>/, made by dev/make-sounds.py); none plays the house's own

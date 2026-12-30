@@ -254,10 +254,10 @@ internal fun shapedMarks(kind: String, size: Size, tall: Boolean, p: Palette, ed
             val roots = Path().apply { for ((x, s) in listOf(0f to u, w to -u)) for (r in listOf(30f, 18f)) { moveTo(x, h - r * u); quadraticTo(x + 3 * s, h - r / 4 * u, x + r * s, h) } }
             return@with { drawPath(roots, mid, style = line) }
         }
-        "pillars" -> { // two flutes down each shaft
+        "pillars" -> { // a flute down each shaft, clear of the content
             if (!tall || plain) return@with {}
             val u = 1.dp.toPx()
-            return@with { for (x in listOf(9 * u, 12 * u, w - 12 * u, w - 9 * u)) drawLine(faint, Offset(x, 14 * u), Offset(x, h - 14 * u), edge) }
+            return@with { for (x in listOf(8.5f * u, w - 8.5f * u)) drawLine(faint, Offset(x, 14 * u), Offset(x, h - 14 * u), edge) }
         }
         "pauldron" -> { // the seam under each shoulder
             if (!tall || plain) return@with {}
@@ -325,7 +325,7 @@ internal class OutlineShape(private val kind: String) : Shape {
         val u = density.density
         return Outline.Generic(Path().apply {
             when {
-                kind == "ogee" -> { val r = if (tall) 16 * u else (h * 0.22f).roundToInt().toFloat(); val s = min(w * 0.32f, (if (tall) 110 else 40) * u); val c = w / 2
+                kind == "ogee" -> { val r = (if (tall) 12 else 6) * u; val s = min(w * 0.32f, (if (tall) 110 else 40) * u); val c = w / 2
                     moveTo(0f, r); lineTo(c - s, r); cubicTo(c - s * 0.45f, r, c - s * 0.2f, r * 0.55f, c, 0f); cubicTo(c + s * 0.2f, r * 0.55f, c + s * 0.45f, r, c + s, r)
                     lineTo(w, r); lineTo(w, h); lineTo(0f, h) }
                 kind == "pillars" -> { val c = (if (tall) 10 else 3) * u; val o = (if (tall) 5 else 2) * u

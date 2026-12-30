@@ -19,7 +19,7 @@ Item {
 
     // drawn on a 22-unit grid, shown half as large again (33 px) so the thing reads at a glance
     readonly property real k: 1.5
-    implicitWidth: 22 * k
+    implicitWidth: (kind === "choice" ? 15 : 22) * k // two short lines: a pixel face needs the width for its words
     implicitHeight: 22 * k
     visible: kind !== ""
 
@@ -88,7 +88,7 @@ Item {
                     if (k === "coin") return on ? "M11 2A9 9 0 1 1 10.99 2Z" : "";
                     if (k === "vault") return "M0.8 10A5.7 5.7 0 1 0 12.2 10A5.7 5.7 0 1 0 0.8 10ZM1 19H21";
                     if (k === "door") return "M1 2H21M1 20H21";
-                    if (k === "choice") return "M11 6H21M11 16H21";
+                    if (k === "choice") return "M11 6H14M11 16H14";
                     return "";
                 }
             }

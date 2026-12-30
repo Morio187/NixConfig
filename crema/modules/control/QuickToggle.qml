@@ -72,6 +72,7 @@ Tap {
 
     RowLayout {
         anchors.fill: parent
+        anchors.topMargin: root.button === "ogee" ? face.rise : 0 // centred in the body under the point
         anchors.leftMargin: root.button === "pill" ? 16 : 12 // clear of a pill's round ends
         anchors.rightMargin: root.button === "pill" ? 16 : 12
         spacing: 10
