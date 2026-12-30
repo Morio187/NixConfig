@@ -6,7 +6,7 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.SoundPool
 
-// The laptop's sounds (assets/sounds, made by crema/dev/make-sounds.py), with its gaps: a sound plays at most once
+// The laptop's sounds (assets/sounds, made by crema/dev/make-sounds.py, Ogg here), with its gaps: a sound plays at most once
 // in its gap, so a purr re-plays just before its 2.6 s file fades. A look with a sound family plays its own take.
 // Three groups, each with its switch in Home settings, under one volume; the phone on silent, on vibrate or in
 // Do not disturb mutes them all, as the laptop's Do not disturb does.
@@ -37,7 +37,7 @@ object Sounds {
         heard?.let { synchronized(it) { it.add(name) } }
         val p = pool ?: SoundPool.Builder().setMaxStreams(4)
             .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).build()).build().also { pool = it }
-        val file = if (family.isNotEmpty() && name in familySounds) "sounds/$family/$name.wav" else "sounds/$name.wav"
+        val file = if (family.isNotEmpty() && name in familySounds) "sounds/$family/$name.ogg" else "sounds/$name.ogg"
         val id = ids[file]
         if (id != null) { p.play(id, v, v, 0, 0, 1f); return }
         // the first play loads it and plays once loaded

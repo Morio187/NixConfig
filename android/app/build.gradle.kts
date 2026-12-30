@@ -33,7 +33,7 @@ android {
     kotlin { jvmToolchain(17) }
     buildFeatures { compose = true }
     packaging { jniLibs { useLegacyPackaging = true } } // the OCR's native code compressed in the APK (about half), unpacked at install
-    androidResources { noCompress += "wav" } // SoundPool opens them as file descriptors
+    androidResources { noCompress += "ogg" } // SoundPool opens them as file descriptors
 }
 
 // the one JitPack file, pinned: preBuild, the first task of every variant (debug, release, their tests), checks it

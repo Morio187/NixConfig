@@ -68,15 +68,27 @@ fs.writeFileSync(path.join(__dirname, "../app/src/main/assets/cat-default.json")
 const fx = require("./geometry.js")(bundle);
 fs.mkdirSync(path.join(__dirname, "../app/src/test/resources"), { recursive: true });
 fs.writeFileSync(path.join(__dirname, "../app/src/test/resources/geometry.json"), JSON.stringify(fx));
-// the shell's sounds (crema/assets/sounds, synthesised by crema/dev/make-sounds.py), copied as generated assets
-const soundsIn = path.join(crema, "assets/sounds"), soundsOut = path.join(__dirname, "../app/src/main/assets/sounds");
-// file by file through writeFileSync, so unchanged sounds keep their times; sounds the shell dropped go
-(function sync(a, b) {
+// the shell's sounds (crema/assets/sounds, synthesised by crema/dev/make-sounds.py) as Ogg Vorbis, a tenth of the WAVs' size;
+// only what changed is encoded again, sounds the shell dropped go. Each one's length and start go to SoundFilesTest
+const soundsIn = path.join(crema, "assets/sounds"), soundsOut = path.join(__dirname, "../app/src/main/assets/sounds"), soundFacts = {};
+(function sync(rel) {
+    const a = path.join(soundsIn, rel), b = path.join(soundsOut, rel), oggOf = n => n.replace(/\.wav$/, ".ogg");
     fs.mkdirSync(b, { recursive: true });
-    for (const n of fs.readdirSync(b)) if (!fs.existsSync(path.join(a, n))) fs.rmSync(path.join(b, n), { recursive: true });
-    for (const e of fs.readdirSync(a, { withFileTypes: true }))
-        e.isDirectory() ? sync(path.join(a, e.name), path.join(b, e.name)) : fs.writeFileSync(path.join(b, e.name), fs.readFileSync(path.join(a, e.name)));
-})(soundsIn, soundsOut);
+    const from = fs.readdirSync(a, { withFileTypes: true }), keep = new Set(from.map(e => oggOf(e.name)));
+    for (const n of fs.readdirSync(b)) if (!keep.has(n)) fs.rmSync(path.join(b, n), { recursive: true });
+    for (const e of from) {
+        if (e.isDirectory()) { sync(path.join(rel, e.name)); continue; }
+        const wav = path.join(a, e.name), ogg = path.join(b, oggOf(e.name)), raw = fs.readFileSync(wav);
+        const pcm = new Int16Array(raw.buffer.slice(raw.byteOffset + 44, raw.byteOffset + raw.length)); // make-sounds.py: a 44-byte header, mono, 16 bit
+        const whole = pcm.reduce((m, v) => m + v * v, 0); // it starts where a hundredth of its energy has passed
+        let sum = 0;
+        soundFacts[path.join(rel, oggOf(e.name))] = { frames: pcm.length, start: pcm.findIndex(v => (sum += v * v) >= whole / 100) };
+        if (!fs.existsSync(ogg) || fs.statSync(ogg).mtimeMs < fs.statSync(wav).mtimeMs)
+            execFileSync("ffmpeg", ["-v", "error", "-y", "-i", wav, "-c:a", "libvorbis", "-q:a", "5", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", ogg],
+                { env: Object.assign({}, process.env, { LD_LIBRARY_PATH: "" }) });
+    }
+})("");
+fs.writeFileSync(path.join(__dirname, "../app/src/androidTest/assets/sounds.json"), JSON.stringify(soundFacts));
 // the tins, seals, sparks and medals (crema/components/TinArt.js), drawn once at the phone's sizes; only when a drawing changed
 const tinsOut = path.join(__dirname, "../app/src/main/assets/tins"), tinsFrom = [__filename, path.join(crema, "components/TinArt.js"), path.join(crema, "modules/bar/Skins.js"), path.join(crema, "services/Gifts.js")];
 const tinsJson = path.join(tinsOut, "tins.json");
