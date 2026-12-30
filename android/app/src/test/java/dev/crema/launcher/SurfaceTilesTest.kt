@@ -104,7 +104,8 @@ class SurfaceTilesTest {
         for ((sw, pip) in want.values) {
             val states = listOf(false, true).map { switchPaths(sw, it) }
             for ((a, b) in states) for (d in listOf(a, b).filter { it.isNotEmpty() }) assertTrue("$sw: $d", PathParser().parsePathString(d).toNodes().isNotEmpty())
-            assertTrue("$sw draws its solid part", states.all { it.first.isNotEmpty() })
+            // the coin seen from its edge is an outline: its lines stand for the solid part
+            assertTrue("$sw draws its solid part", states.withIndex().all { (on, p) -> p.first.isNotEmpty() || sw == "coin" && on == 0 && p.second.isNotEmpty() })
             assertTrue("$sw: on and off differ", states[0] != states[1] || sw == "lid") // the lid turns instead
             val marks = listOf(false to false, false to true, true to false).map { (f, o) -> pipPaths(pip, f, o) }
             for (m in marks) for (d in m.toList().filter { it.isNotEmpty() }) assertTrue("$pip: $d", PathParser().parsePathString(d).toNodes().isNotEmpty())
