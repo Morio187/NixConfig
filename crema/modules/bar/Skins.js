@@ -3417,44 +3417,47 @@ const recast = {
             { f: "#7a5230", s: "#2e1c0e", w: 0.35, d: "M8.4 3.8H21.8L21.2 6.6H9.2Z" + T }, { s: "#4e3018", w: 0.25, d: "M8.8 5.2H21.4" + T },
             { f: "#40000000", d: wheel(12) + wheel(18.8) + T }, { s: "#d8703a", w: 0.35, d: spokes(12) + spokes(18.8) + T }, { s: "#8e3c1a", w: 0.7, d: wheel(12) + wheel(18.8) + T },
             { f: "#e8b070", s: "#4a1e0c", w: 0.2, d: oval(12, 7.6, 0.5, 0.5) + oval(18.8, 7.6, 0.5, 0.5) + T }] }; },
-    // a lit taxi roof light on the crown, over the folded ears: a low yellow box, its top corners round, a flat dark foot, one
-    // row of black and white chequers, a warm glow round it; no lettering (from the known form, no photo)
-    "colombian-espresso": () => ({ name: "Crazy Tabby", tags: ["common"], stripes: false,
-        behind: [{ f: "#30ffd860", d: oval(6.5, -0.4, 7.4, 4.8) }, { f: "#40ffe07a", d: oval(6.5, -0.4, 6.2, 3.6) }],
-        top: [{ f: "#ffc81e", s: "#6a4604", w: 0.4, d: "M1.7 2.2V-1.4Q1.7 -3 3.3 -3H9.7Q11.3 -3 11.3 -1.4V2.2Z" }, { f: "#fff0a0", d: "M2.6 -0.7V-1.3Q2.6 -2.2 3.5 -2.2H9.5Q10.4 -2.2 10.4 -1.3V-0.7Z" },
-            { f: "#fbf8ee", d: "M1.9 -0.1H11.1V1.9H1.9Z" }, { f: "#1a1816", d: [0, 1, 2, 3].map(k => `M${r2(1.9 + k * 2.3)} -0.1H${r2(3.05 + k * 2.3)}V0.9H${r2(1.9 + k * 2.3)}ZM${r2(3.05 + k * 2.3)} 0.9H${r2(4.2 + k * 2.3)}V1.9H${r2(3.05 + k * 2.3)}Z`).join("") },
-            { f: "#3a3632", s: "#141210", w: 0.25, d: "M0.9 2.1H12.1V3.3H0.9Z" }] }),
+    // a ginger mackerel tabby; on its crown, between the ears and clear of both, a lit taxi roof light: a low yellow box, its
+    // top corners round, a flat dark foot, one row of black and white chequers, a warm glow round it; no lettering (from
+    // the known form, no photo)
+    "colombian-espresso": () => merge({ name: "Crazy Tabby", tags: ["common"], fur: "#d9822b", shade: "#b5651c",
+        behind: [{ f: "#30ffd860", d: oval(6.6, -0.8, 5.2, 4) }, { f: "#40ffe07a", d: oval(6.6, -0.8, 4.2, 3) }],
+        top: [{ f: "#ffd02a", s: "#5a3a04", w: 0.4, d: "M3.9 1.4V-1.3Q3.9 -2.7 5.3 -2.7H7.9Q9.3 -2.7 9.3 -1.3V1.4Z" }, { f: "#fff4b4", d: "M4.6 -0.9V-1.3Q4.6 -2 5.4 -2H7.8Q8.6 -2 8.6 -1.3V-0.9Z" },
+            { f: "#fbf8ee", d: "M4.1 -0.5H9.1V1.1H4.1Z" }, { f: "#1a1816", d: [0, 1].map(k => `M${r2(4.1 + k * 2.5)} -0.5H${r2(5.35 + k * 2.5)}V0.3H${r2(4.1 + k * 2.5)}ZM${r2(5.35 + k * 2.5)} 0.3H${r2(6.6 + k * 2.5)}V1.1H${r2(5.35 + k * 2.5)}Z`).join("") },
+            { f: "#3a3632", s: "#141210", w: 0.25, d: "M3.8 1.2H9.4L8.7 2.6H4.7Z" }] }, pat.tabby("#8e4410")),
     // a great double axe slung over the back, laid stiff: one wide golden blade each side of the shaft, waisted at the
-    // socket and flaring to horned corners, a pale ground edge; a bound wooden shaft down the flank, a strap round the
-    // chest (b8-axe/w6 for the waisted blade, its concave flanks and the drawn out corners)
+    // socket and flaring to horned corners, a pale ground edge; a bound wooden shaft held by a small
+    // leather loop (b8-axe/w6 for the waisted blade, its concave flanks and the drawn out corners)
     "brazilian-espresso": () => { const T = "M8 2M22 5", A = 0.47, B = 0.88; // the axe laid stiff, leaning back: along its shaft (A, B)
         const at = (x, y) => `${r2(13.4 + x * B + y * A)} ${r2(-1 - x * A + y * B)}`, P = (...q) => q.map(([c, ...n]) => c + [0, 2].filter(i => i < n.length).map(i => at(n[i], n[i + 1])).join(" ")).join("") + T;
         const blade = m => P(["M", 0.4 * m, -1.5], ["Q", 3 * m, -1.7, 4.4 * m, -4.6], ["Q", 7 * m, 0, 4.4 * m, 4.6], ["Q", 3 * m, 1.7, 0.4 * m, 1.5]).replace(T, "Z" + T);
         const edge = m => P(["M", 4.4 * m, -4.4], ["Q", 6.8 * m, 0, 4.4 * m, 4.4]);
-        return { name: "Golden Snacks", tags: ["common"], stripes: false,
+        return { name: "Golden Snacks", tags: ["common"], fur: "#d6ab5c", shade: "#b4873c", stripes: false,
         body: [
             { s: "#2e1a0c", w: 1.5, d: P(["M", 0, -3], ["L", 0, 11.2]) }, { s: "#8a5a34", w: 0.9, d: P(["M", 0, -3], ["L", 0, 11.2]) }, { s: "#e8c890", w: 0.3, d: P(["M", -0.5, 5], ["L", 0.5, 5.5], ["M", -0.5, 6.2], ["L", 0.5, 6.7], ["M", -0.5, 7.4], ["L", 0.5, 7.9]) },
             { f: "#f0b422", s: "#6a4204", w: 0.4, d: blade(1) }, { f: "#d8941a", s: "#6a4204", w: 0.4, d: blade(-1) }, { s: "#fff0b4", w: 0.7, d: edge(1) + edge(-1) },
-            { f: "#b87a14", s: "#5a3804", w: 0.3, d: P(["M", -1, -2.4], ["L", 1, -2.4], ["L", 1, 2.4], ["L", -1, 2.4]).replace(T, "Z" + T) }, { f: "#f0b422", s: "#6a4204", w: 0.3, d: P(["M", -0.8, -2.4], ["L", 0, -4.6], ["L", 0.8, -2.4]).replace(T, "Z" + T) }, { s: "#4a2e18", w: 0.9, uv: true, d: "M14.6 1Q11 3 7 9.8" }] }; },
+            { f: "#b87a14", s: "#5a3804", w: 0.3, d: P(["M", -1, -2.4], ["L", 1, -2.4], ["L", 1, 2.4], ["L", -1, 2.4]).replace(T, "Z" + T) }, { f: "#f0b422", s: "#6a4204", w: 0.3, d: P(["M", -0.8, -2.4], ["L", 0, -4.6], ["L", 0.8, -2.4]).replace(T, "Z" + T) }, { s: "#3a2010", w: 1.3, d: P(["M", -0.9, 8.6], ["Q", 0, 9.3, 0.9, 8.6]) }, { s: "#a8683a", w: 0.6, d: P(["M", -0.9, 8.6], ["Q", 0, 9.3, 0.9, 8.6]) }] }; },
     // a miner's hard helmet over the ears, a ridge from front to back and a short brim, a big round lamp at its brow, lit,
-    // its cable over the crown and down behind the ear (b8-minerhelmet/w6 for the large lamp in a dark rim standing off the
+    // its cable over the crown to a small battery at the back; a short
+    // braided beard under the chin, clear of the muzzle (b8-minerhelmet/w6 for the large lamp in a dark rim standing off the
     // front, the ribbed crown, the brim turned out all round and the cable)
-    "guatemalan-espresso": () => ({ name: "Deep Rock Galactose", tags: ["common"], stripes: false,
-        behind: [{ s: "#26262b", w: 0.7, d: "M9.6 -2Q13.6 0 12.6 5.4Q12 8 10 9.4" }],
+    "guatemalan-espresso": () => ({ name: "Deep Rock Galactose", tags: ["common"], fur: "#868a92", shade: "#646870", stripes: false,
         top: [{ f: "#c8582a", s: "#3e1608", w: 0.4, d: "M1.4 3.4C1.2 -5 11.8 -5 11.6 3.4Z" }, { f: "#9a3e1a", d: "M8.4 -2.4C10.6 -1.2 11.6 1 11.6 3.4H9.4C9.6 1 9.4 -1 8.4 -2.4Z" },
             { s: "#ee8a56", w: 0.6, d: "M2.6 1.2Q3 -1.4 4.6 -2.2" }, { s: "#7a2e12", w: 0.4, d: "M7.6 -2.8Q9 -0.4 9 3" },
             { f: "#a84620", s: "#3e1608", w: 0.35, d: "M0.6 3.1Q6.5 1.9 12.4 3.1L12.8 4.4Q6.5 3 0.2 4.4Z" },
-            { s: "#26262b", w: 0.6, d: "M6.6 -1.6Q8.4 -3.6 10 -2" },
-            { f: "#38fff0b0", d: oval(5.2, -0.2, 3.7, 3.5) }, { f: "#4a4e56", s: "#1a1c20", w: 0.35, d: oval(5.2, -0.2, 2.5, 2.4) }, { f: "#fff2b4", s: "#c8a030", w: 0.3, d: oval(5.2, -0.2, 1.7, 1.6) }, { f: "#ffffff", d: oval(4.7, -0.7, 0.7, 0.6) }] }),
-    "peruvian-espresso": () => ({ name: "Furball Guys", tags: ["common"], stripes: false,
-        // a one-piece jellybean suit, plump over the back, smooth and round, one light along the top, the face in its round opening; a
-        // small crown set between the ears (from the known form: a bean's smooth outline, no face or sign on it)
-        body: [{ f: "#f0609c", s: "#8a2450", w: 0.35, uv: true, d: "M-0.5 -0.4Q3 -2.2 10 -2.4Q18 -2.2 21 -0.2V11H-0.5Z" },
-            { s: "#ffa0c4", w: 0.7, uv: true, d: "M5 -0.9Q10 -1.7 15.4 -0.9" }],
-        leg: [{ up: true, uv: true, f: "#f0609c", d: "M-3 -4H24V11H-3Z" }, { f: "#f0609c", d: "M-3 -5.5H8V5.5H-3Z" }, { s: "#8a2450", w: 0.35, d: "M7.9 -4.4V4.4" }],
-        behind: [{ f: "#8a2450", d: HOOD + "L6.5 9Z" }],
-        top: [{ f: "#f0609c", d: HOOD + HOODRIM + "Z" }, { s: "#ffa0c4", w: 0.5, d: "M8.6 2.6Q11 4 11.6 7" }, { s: "#8a2450", w: 0.35, d: "M9.4 13.4" + HOODRIM }, { f: "#f0609c", d: "M1.6 10.2Q6.5 13.2 11.4 10.2L11.8 12.6Q6.5 15.6 1.2 12.6Z" },
-            { f: "#ffcc2a", s: "#7a5204", w: 0.35, d: "M4.2 2.2L3.6 -2.2L5.4 -0.6L6.6 -3L7.8 -0.6L9.6 -2.2L9 2.2Z" }, { s: "#fff0a8", w: 0.4, d: "M4.7 1.2H8.6" }] })
+            { s: "#26262b", w: 0.6, d: "M6.6 -1.6Q8.4 -3.4 10 -1.9Q11.2 -0.8 11.4 0.8" }, { f: "#3a3e46", s: "#141518", w: 0.3, d: "M10.4 0.6H12.6V3.2H10.4Z" }, { s: "#ffcc2a", w: 0.4, d: "M11 1.3H12" },
+            { f: "#38fff0b0", d: oval(5.2, -0.2, 3.7, 3.5) }, { f: "#4a4e56", s: "#1a1c20", w: 0.35, d: oval(5.2, -0.2, 2.5, 2.4) }, { f: "#fff2b4", s: "#c8a030", w: 0.3, d: oval(5.2, -0.2, 1.7, 1.6) }, { f: "#ffffff", d: oval(4.7, -0.7, 0.7, 0.6) },
+            { f: "#c8641e", s: "#5e2808", w: 0.35, d: "M1.9 9.6Q3 11.4 5.8 11.5Q8.7 11.4 10.2 9.4Q10.9 11.8 9 13L8 14.1L7 13.3L5.8 14.2L4.6 13.3L3.6 14.1L2.8 13Q1.2 11.8 1.9 9.6Z" },
+            { s: "#f09a50", w: 0.35, d: "M3.4 11.8L4 12.6M8.6 11.7L8 12.5M5.2 12L5.8 12.6L6.4 12" }, { s: "#ffd24a", w: 0.6, d: "M5.1 13.2H6.5" }] }),
+    // a one-piece jellybean suit, round over the back and under the belly, one light along the top, its hood closed snug
+    // round the face and under the chin; a small crown set between the ears (from the known form: a bean's smooth
+    // outline, no face or sign on it)
+    "peruvian-espresso": () => { const face = "M5.8 3.8C3.2 3.8 1.8 5.6 1.8 7.8C1.8 10 3.2 11.8 5.8 11.9C8.6 12 10.5 10.6 10.5 8.2C10.5 5.8 8.6 3.8 5.8 3.8Z"; // wound against the hood, so it is its opening
+        return { name: "Furball Guys", tags: ["common"], stripes: false, legs: ["#cc4680", "#f0609c"], sleeves: true,
+        body: [{ f: "#f0609c", uv: true, low: true, d: "M-0.5 0Q3 -2.6 9.6 -3.4Q16.6 -3.2 20.6 -0.4Q22 5 20.4 10.4Q14 13 8 12.6Q2 12.4 -0.5 9Z" }, { s: "#8a2450", w: 0.35, uv: true, d: "M3 -1.8Q6 -3 9.6 -3.4Q16.6 -3.2 20.6 -0.4" }, { s: "#ffa8cc", w: 0.8, uv: true, d: "M6.4 -1.4Q10 -2.3 15.2 -1.5" }],
+        leg: [{ up: true, uv: true, f: "#f0609c", d: "M-3 -4H24V13H-3Z" }],
+        top: [{ f: "#f0609c", d: HOOD + "C12.8 4.8 13.2 8 12.2 10.2C11 12.8 8.4 13.6 5.6 13.3C2.6 13 0.8 10.8 0.7 8.2Q0.7 7.2 1.3 6.6Z" + face }, { s: "#8a2450", w: 0.35, d: "M11.6 3.8C13 6 13 8.6 12.2 10.2C11 12.8 8.4 13.6 5.6 13.3" }, { s: "#8a2450", w: 0.35, d: face }, { s: "#ffa8cc", w: 0.5, d: "M9.4 3Q11.4 4.6 11.7 7.2" },
+            { f: "#ffcc2a", s: "#7a5204", w: 0.35, d: "M4.2 2.2L3.6 -2.2L5.4 -0.6L6.6 -3L7.8 -0.6L9.6 -2.2L9 2.2Z" }, { s: "#fff0a8", w: 0.4, d: "M4.7 1.2H8.6" }] }; }
 };
 for (const id in recast) {
     const r = recast[id]();
