@@ -774,9 +774,9 @@ var shelter = {
 
 // Orange power suit: a lone diver's gear in a glowing cavern, its tanks, a grapple and a map that fills in
 var visor = {
-    // the launcher: a tall diving helmet, a ridge over the dome, its jaw drawn in, an upright vent in each cheek; the visor, narrow in the middle, solid
-    prop_divehelm: { d: "M4.5 11A7.5 8 0 0 1 19.5 11V17.5L16.5 21H7.5L4.5 17.5ZM12 3V7.5M9 16.5V21M15 16.5V21",
-        fill: "M4.5 9.5L12 11.2L19.5 9.5V14L12 13L4.5 14Z" },
+    // the launcher: a tall diving helmet, a ridge over the dome, its jaw drawn in; the visor, narrow in the middle, and a thin vent in each cheek solid
+    prop_divehelm: { d: "M4.5 11A7.5 8 0 0 1 19.5 11V17.5L16.5 21H7.5L4.5 17.5ZM12 3V7.5",
+        fill: "M4.5 9.5L12 11.2L19.5 9.5V14L12 13L4.5 14ZM8.4 15.8H9.4V18.2H8.4ZM14.6 15.8H15.6V18.2H14.6Z" },
     // the tool: a grapple on its line, three claws open under the hub, the outer two bent in at the tips; the hub solid
     prop_grapple: { d: "M12 7V3M9.5 9C5.5 9.5 4.5 12 4.8 15.5L8.5 20M14.5 9C18.5 9.5 19.5 12 19.2 15.5L15.5 20M12 11V17",
         fill: "M9.5 7h5v4h-5Z" },
