@@ -73,7 +73,7 @@ Rectangle {
         readonly property real cell: (w + 3) / cells - 3
         function tall(p: real): real { return (h / 2 - 1) * (0.35 + 0.65 * (1 - Math.abs(2 * p / Math.max(1, w) - 1))); }
         function bend(x: real): real { return h * 0.66 - Math.sin(x / 11) * 2.5; } // the trail
-        function big(): real { return 3 + (h / 2 - 6) * root.shown; } // the ball's radius
+        function big(): real { return 4.5 + (h / 2 - 7.5) * root.shown; } // the ball's radius
         function rail(x: real): real { return h - 4 - (h - 8) * x / Math.max(1, w); }
         anchors.fill: parent
         visible: root.kind !== ""
@@ -273,10 +273,10 @@ Rectangle {
                     if (k === "gauge") { const c = Math.max(4, Math.min(w - 4, x)); return `M${c - 3} 0.75H${c + 3}V${h - 0.75}H${c - 3}ZM${c - 1} 3V${h - 3}M${c + 1} 3V${h - 3}`; }
                     if (k === "belt") { // an onion, its sprout up, two skins showing
                         const c = Math.max(8, Math.min(w - 8, x)), b = h - 8; return `M${c} ${b - 10}Q${c + 0.8} ${b - 8} ${c + 4} ${b - 7}Q${c + 7} ${b - 5} ${c + 6} ${b - 2}Q${c + 5} ${b} ${c + 2} ${b}H${c - 2}Q${c - 5} ${b} ${c - 6} ${b - 2}Q${c - 7} ${b - 5} ${c - 4} ${b - 7}Q${c - 0.8} ${b - 8} ${c} ${b - 10}ZM${c - 1} ${b - 7}Q${c - 3.5} ${b - 4} ${c - 1.5} ${b}M${c + 1} ${b - 7}Q${c + 3.5} ${b - 4} ${c + 1.5} ${b}`; }
-                    if (k === "clump") { // a stripe across it, two uneven things stuck to its upper half
+                    if (k === "clump") { // a stripe across it, two uneven things stuck to its upper half once it has rolled
                         const r = shaped.big(), c = Math.max(r + 1, Math.min(w - r - 2.5, x)), y = h - 2 - r, q = r * 0.5, e = r * 0.2;
                         return `M${c - r} ${y}a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1 ${-2 * r} 0ZM${c - q - e} ${y + q - e}L${c - q + e} ${y + q + e}L${c + q + e} ${y - q + e}L${c + q - e} ${y - q - e}Z`
-                            + `M${c - r * 0.78} ${y - r * 0.62}L${c - r * 0.6 - 1.4} ${y - r * 0.8 - 2.6}L${c - r * 0.3} ${y - r * 0.95}ZM${c + r * 0.93} ${y - r * 0.36}H${c + r + 1.8}V${y + r * 0.05}H${c + r}Z`;
+                            + (root.shown < 0.15 ? "" : `M${c - r * 0.78} ${y - r * 0.62}L${c - r * 0.6 - 1.4} ${y - r * 0.8 - 2.6}L${c - r * 0.3} ${y - r * 0.95}ZM${c + r * 0.93} ${y - r * 0.36}H${c + r + 1.8}V${y + r * 0.05}H${c + r}Z`);
                     }
                     if (k === "climb") { const c = Math.max(7, Math.min(w - 7, x)), t = h / 2 - 5; return `M${c - 6} ${t + 4}Q${c - 6} ${t + 1} ${c - 3} ${t + 1}H${c + 3}Q${c + 6} ${t + 1} ${c + 6} ${t + 4}Q${c + 5} ${t + 10} ${c} ${t + 13}Q${c - 5} ${t + 10} ${c - 6} ${t + 4}Z`; }
                     if (k === "trail") { const c = Math.max(6, Math.min(w - 6, x)), b = Math.min(h - 1, shaped.bend(c) + 1), t = Math.max(1, b - 15); return `M${c} ${b}Q${c - 5.5} ${t + 9} ${c - 5.5} ${t + 5.5}A5.5 5.5 0 0 1 ${c + 5.5} ${t + 5.5}Q${c + 5.5} ${t + 9} ${c} ${b}ZM${c - 1.5} ${t + 5.5}a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z`; }

@@ -114,7 +114,7 @@ class CatGeometryTest {
         for (k in 0 until list.length()) assertEquals("underHaunch $k", under.getBoolean(k), CatGeometry.underHaunch(list.getJSONObject(k).getString("d")))
         for (n in 0 until a.length()) { val o = a.getJSONObject(n); val c = trunkOf(args(o)); val out = o.getJSONArray("out")
             for (k in 0 until list.length()) { val m = list.getJSONObject(k)
-                same(out.getString(k), CatGeometry.markD(m.getString("d"), c, m.getDouble("w"), m.getBoolean("uv")), "mark $k ${args(o)}", body) } }
+                same(out.getString(k), CatGeometry.markD(m.getString("d"), c, m.getDouble("w"), m.getBoolean("uv"), m.optBoolean("low")), "mark $k ${args(o)}", body) } }
     }
     @Test fun yaw() = fx.getJSONArray("yaw").let { a ->
         for (i in 0 until a.length()) { val o = a.getJSONObject(i); val g = args(o)

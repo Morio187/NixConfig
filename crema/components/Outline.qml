@@ -343,10 +343,25 @@ Shape {
         strokeColor: "transparent"
         PathSvg { path: root.kind === "block" && root.width > 0 ? `M${root.width - root.slab} ${root.slab}L${root.width} 0V${root.height - root.slab}L${root.width - root.slab} ${root.height}Z` : "" }
     }
+    // the iron stands on the wallpaper: a thin light edge by day, or it is lost on a dark one
+    ShapePath {
+        fillColor: "transparent"
+        strokeColor: root.kind === "ironwork" ? Qt.rgba(Theme.c.surface.r, Theme.c.surface.g, Theme.c.surface.b, 0.55) : "transparent"
+        strokeWidth: 1.5
+        PathSvg { path: root.kind === "ironwork" ? iron.path : "" }
+    }
+    ShapePath {
+        fillColor: "transparent"
+        strokeColor: root.kind === "ironwork" ? Qt.rgba(Theme.c.surface.r, Theme.c.surface.g, Theme.c.surface.b, 0.55) : "transparent"
+        strokeWidth: root.tall ? 3.5 : 2.7
+        capStyle: ShapePath.RoundCap
+        PathSvg { path: bracket.path }
+    }
     ShapePath { // group four over the body's edge: the rail and its clips, the roof, the floor beam, the iron
         fillColor: root.kind === "ticket" || root.kind === "cabin" || root.kind === "ironwork" ? Theme.c.brass : "transparent"
         strokeColor: "transparent"
         PathSvg {
+            id: iron
             path: {
                 const w = root.width, h = root.height, t = root.tall, b = root.beam;
                 if (w <= 0) return "";
@@ -391,6 +406,7 @@ Shape {
         strokeWidth: root.tall ? 2 : 1.2
         capStyle: ShapePath.RoundCap
         PathSvg {
+            id: bracket
             path: {
                 if (root.kind !== "ironwork" || root.width <= 0) return "";
                 const w = root.width, y = root.rise, t = root.tall, u = t ? 1 : 0.68, p = w - 4 * u, a = y - 20 * u, x = w - (t ? 30 : 18);

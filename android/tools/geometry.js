@@ -21,10 +21,10 @@ module.exports = bundle => {
     const looks2 = Sx.list.map(s => Sx.look(s.id));
     const accs = Sx.accessories.map(a => Array.isArray(a) ? { id: a[0], slot: a[2] } : a);
     for (const a of accs) looks2.push(Sx.dress(Sx.look("house"), { [a.slot]: { id: a.id } }));
-    const distinct = (list, n) => [...new Map(list.map(m => [JSON.stringify([m.d, m.uv, m.s, m.w, m.up]), m])).values()].filter((m, i, all) => i % Math.max(1, Math.floor(all.length / n)) === 0).slice(0, n);
+    const distinct = (list, n) => [...new Map(list.map(m => [JSON.stringify([m.d, m.uv, m.s, m.w, m.up, m.low]), m])).values()].filter((m, i, all) => i % Math.max(1, Math.floor(all.length / n)) === 0).slice(0, n);
     const legMarks = looks2.flatMap(l => l.marks.leg);
     fx.legMarkDs = distinct(legMarks.filter(m => m.up), 3).concat(distinct(legMarks.filter(m => !m.up), 3)).map(m => ({ d: m.d, up: !!m.up }));
-    fx.bodyMarks = distinct(looks2.flatMap(l => l.marks.body), 40).map(m => ({ d: m.d, w: m.s ? m.w || 0 : 0, uv: !!m.uv }));
+    fx.bodyMarks = distinct(looks2.flatMap(l => l.marks.body), 40).map(m => ({ d: m.d, w: m.s ? m.w || 0 : 0, uv: !!m.uv, low: !!m.low })).concat({ d: "M14 4L12 -6L16 -5Z", w: 0.3, uv: false, low: true }); // the last one floats
     Object.assign(fx, { trunk: [], legs: [], raised: [], scratch: [], tails: [], marks: [], yaw: [], ears: [] });
     for (const [name, a] of Object.entries(poses)) {
         const c = Mx.trunk(...a);
@@ -49,7 +49,7 @@ module.exports = bundle => {
                 fx.tails.push({ args: a, kind, up, swing, flick, p, d: Mx.tailD(p, 2.6) });
             }
         if (["rest", "stand", "ring", "side", "mix"].includes(name))
-            fx.marks.push({ args: a, out: fx.bodyMarks.map(m => Mx.markD(m.d, c, m.w, m.uv)) });
+            fx.marks.push({ args: a, out: fx.bodyMarks.map(m => Mx.markD(m.d, c, m.w, m.uv, m.low)) });
     }
     fx.underHaunch = fx.bodyMarks.map(m => Mx.underHaunch(m.d));
     const eye = Mx.eyeLayers("open", 0.3, 0);

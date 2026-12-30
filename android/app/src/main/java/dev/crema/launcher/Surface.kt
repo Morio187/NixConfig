@@ -126,7 +126,7 @@ fun Modifier.lookSurface(look: Look, p: Palette, shape: Shape, texture: Boolean 
         val rivets = if (w.outline == "hull" && tall) listOf(Offset(rivet, rivet), Offset(size.width - rivet, rivet),
             Offset(rivet, size.height - rivet), Offset(size.width - rivet, size.height - rivet)) else emptyList()
         val tape = if (w.outline == "taped") tapePath(size.width, size.height, this) else null
-        val parts = if (w.outline in partedOutlines) partsFour(w.outline, size, p, this) else null
+        val parts = if (w.outline in partedOutlines && !(plain && w.outline in bareTiles)) partsFour(w.outline, size, p, this) else null
         val marks = if (w.outline in shapedOutlines) shapedMarks(w.outline, size, tall, p, edge, this, plain) else null
         onDrawWithContent {
             marks?.invoke(this)
@@ -164,6 +164,9 @@ fun Modifier.lookInk(look: Look, p: Palette, shape: Shape, plain: Boolean = fals
 // a shaped look's outline and marks where the other looks keep their rounded box: home's glance and greeting, page 1's
 // apps, the control centre (homeShape, lookMarks)
 fun homeShape(look: Look, radius: Dp): Shape = if (look.world.outline in shapedOutlines) lookShape(look, radius) else RoundedCornerShape(radius)
+// an app tile's: no knobs, ice or iron round so small a thing, so no room kept for them
+private val bareTiles = setOf("knobs", "shards", "ironwork")
+fun tileShape(look: Look, radius: Dp): Shape = if (look.world.outline in setOf("knobs", "ironwork")) RoundedCornerShape(radius) else homeShape(look, radius)
 fun Modifier.lookMarks(look: Look, p: Palette, shape: Shape, plain: Boolean = false): Modifier = if (look.world.outline in shapedOutlines) lookSurface(look, p, shape, texture = false, plain = plain) else this
 
 // Outline.qml's taped: a strip of tape across the top-right and the bottom-left corner, from 9 to 22 dp in from the
@@ -379,8 +382,10 @@ internal fun partsFour(kind: String, size: Size, p: Palette, d: Density): Pair<D
             "M$q ${y}V${a + 5 * v}Q$q $a ${q - 6 * v} ${a}H${x - 8 * v}q${-6 * v} 0 ${-6 * v} ${5 * v}q0 ${4 * v} ${4 * v} ${4 * v}q${3 * v} 0 ${3 * v} ${-3 * v}M$x ${a}V${y - 16.5f * v}M$q ${a + 12 * v}Q${q - 8 * v} ${a + 10 * v} ${q - 9 * v} $a" }
         else -> "" }
     val solidPath = dpPath(solid, u); val glassPath = dpPath(glass, u); val linePath = dpPath(lines, u)
+    val halo = p.surface.copy(alpha = 0.55f) // the iron stands on the wallpaper: a thin light edge by day, or it is lost on a dark one
     val pane = Stroke((if (t) 1.5f else 1f) * u); val bar = if (kind == "cabin") Stroke((if (t) 2.5f else 1.5f) * u) else Stroke((if (t) 2f else 1.2f) * u, cap = StrokeCap.Round)
     return Pair({ for ((path, ink) in back) drawPath(path, ink) }, {
+        if (kind == "ironwork") { drawPath(solidPath, halo, style = Stroke(1.5f * u)); drawPath(linePath, halo, style = Stroke(((if (t) 2f else 1.2f) + 1.5f) * u, cap = StrokeCap.Round)) }
         drawPath(solidPath, brass)
         if (glass.isNotEmpty()) { drawPath(glassPath, p["liquid"]); drawPath(glassPath, brass, style = pane) }
         if (lines.isNotEmpty()) drawPath(linePath, brass, style = bar)
@@ -412,9 +417,9 @@ private fun DrawScope.trackFour(k: String, w: Float, x: Float, u: Float, p: Pale
         "belt" -> { val c = x.coerceIn(8f, w - 8); val b = h - 8 // an onion, its sprout up, two skins showing
             "M$c ${b - 10}Q${c + 0.8f} ${b - 8} ${c + 4} ${b - 7}Q${c + 7} ${b - 5} ${c + 6} ${b - 2}Q${c + 5} $b ${c + 2} ${b}H${c - 2}Q${c - 5} $b ${c - 6} ${b - 2}Q${c - 7} ${b - 5} ${c - 4} ${b - 7}Q${c - 0.8f} ${b - 8} $c ${b - 10}Z" +
                 "M${c - 1} ${b - 7}Q${c - 3.5f} ${b - 4} ${c - 1.5f} ${b}M${c + 1} ${b - 7}Q${c + 3.5f} ${b - 4} ${c + 1.5f} $b" }
-        "clump" -> { val r = 3 + (h / 2 - 6) * at; val c = x.coerceIn(r + 1, w - r - 2.5f); val y = h - 2 - r; val q = r * 0.5f; val e = r * 0.2f // a stripe across it, two uneven things stuck to it
+        "clump" -> { val r = 4.5f + (h / 2 - 7.5f) * at; val c = x.coerceIn(r + 1, w - r - 2.5f); val y = h - 2 - r; val q = r * 0.5f; val e = r * 0.2f // a stripe across it, two uneven things stuck to it once it has rolled
             disc(c, y, r) + "M${c - q - e} ${y + q - e}L${c - q + e} ${y + q + e}L${c + q + e} ${y - q + e}L${c + q - e} ${y - q - e}Z" +
-                "M${c - r * 0.78f} ${y - r * 0.62f}L${c - r * 0.6f - 1.4f} ${y - r * 0.8f - 2.6f}L${c - r * 0.3f} ${y - r * 0.95f}ZM${c + r * 0.93f} ${y - r * 0.36f}H${c + r + 1.8f}V${y + r * 0.05f}H${c + r}Z" }
+                if (at < 0.15f) "" else "M${c - r * 0.78f} ${y - r * 0.62f}L${c - r * 0.6f - 1.4f} ${y - r * 0.8f - 2.6f}L${c - r * 0.3f} ${y - r * 0.95f}ZM${c + r * 0.93f} ${y - r * 0.36f}H${c + r + 1.8f}V${y + r * 0.05f}H${c + r}Z" }
         "climb" -> { val c = x.coerceIn(7f, w - 7); val t = m - 5; fun seed(a: Float, b: Float) = "M${c + a} ${t + b}L${c + a + 0.8f} ${t + b + 1}L${c + a} ${t + b + 2.2f}L${c + a - 0.8f} ${t + b + 1}Z"
             leaves = "M${c - 7} ${t - 1}L${c - 2.5f} ${t - 0.4f}L$c ${t - 3.5f}L${c + 2.5f} ${t - 0.4f}L${c + 7} ${t - 1}L${c + 3.8f} ${t + 3}L${c + 1.4f} ${t + 1.8f}L$c ${t + 4}L${c - 1.4f} ${t + 1.8f}L${c - 3.8f} ${t + 3}Z" + seed(-2.8f, 5f) + seed(2.8f, 5f) + seed(0f, 7.4f)
             "M${c - 6} ${t + 4}Q${c - 6} ${t + 1} ${c - 3} ${t + 1}H${c + 3}Q${c + 6} ${t + 1} ${c + 6} ${t + 4}Q${c + 5} ${t + 10} $c ${t + 13}Q${c - 5} ${t + 10} ${c - 6} ${t + 4}Z" }

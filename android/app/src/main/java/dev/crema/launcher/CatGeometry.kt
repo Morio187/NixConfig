@@ -940,11 +940,13 @@ object CatGeometry {
     fun pieces(d: String): List<Piece> = parsed.keep(d) { piecesOf(d) }
 
     // a mark's piece, laid out: c, the [u, v, h] its points are turned and moved to whole (then p are offsets), or null (then p are [u, v, h])
-    class Laid(val z: Boolean, val c: DoubleArray?, val p: List<DoubleArray>)
+    class Laid(val z: Boolean, val c: DoubleArray?, val p: List<DoubleArray>, val up: Boolean = false)
 
-    // low: past 10 a uv mark goes on down below the belly (rain under a cloud), up to 30
-    fun layOut(d: String, uv: Boolean, low: Boolean = false): List<Laid> = laid.keep((if (uv) if (low) "uvlow" else "uv" else "") + d) {
+    // low: past 10 a uv mark goes on down below the belly (rain under a cloud), up to 30. low without uv: it floats, tied to the back
+    // at its first point and never turned with it (balloons on a string)
+    fun layOut(d: String, uv: Boolean, low: Boolean = false): List<Laid> = laid.keep((if (uv) if (low) "uvlow" else "uv" else if (low) "low" else "") + d) {
         if (uv) pieces(d).map { s -> Laid(s.z, null, s.p.map { doubleArrayOf(it[0] / 20, max(0.0, min(if (low) 3.0 else 1.05, it[1] / 10)), max(0.0, -it[1])) }) }
+        else if (low) { val all = pieces(d); val (x, y) = all[0].p[0]; all.map { s -> Laid(s.z, onHill(x, y), s.p.map { pt(it[0] - x, it[1] - y) }, up = true) } }
         else {
             val all = pieces(d)
             val px = all.flatMap { s -> s.p.map { it[0] } }
@@ -1001,7 +1003,7 @@ object CatGeometry {
             val cc = s.c
             val p = if (cc != null) {
                 val o = at(cc); val a = along(c.t, cc[0] - 0.05); val b = along(c.t, cc[0] + 0.05)
-                val x = b[0] - a[0]; val y = b[1] - a[1]; val k = len(x, y) / 0.9
+                val x = if (s.up) 1.0 else b[0] - a[0]; val y = if (s.up) 0.0 else b[1] - a[1]; val k = len(x, y) / 0.9
                 s.p.map { q -> pt(o[0] + (q[0] * x - q[1] * y) / k, o[1] + (q[0] * y + q[1] * x) / k) }
             } else s.p.map { at(it) }
             if (below && p.all { it[1] >= c.floor }) continue // what falls below the belly and has no room (lying) is not there

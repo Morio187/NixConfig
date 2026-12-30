@@ -1814,14 +1814,19 @@ function pieces(d) {
 const laid = {};
 // uv: a mark drawn on the new body itself (Skins.js garments): x is 20 × how far along it (0 the chest at the neck,
 // 20 the rump), y 10 × how deep (0 the back line, 10 the belly), below 0 how high above the back; low: past 10 it goes
-// on down below the belly (rain under a cloud), up to 30
+// on down below the belly (rain under a cloud), up to 30. low without uv: it floats (balloons on a string): tied to the back at its
+// first point and never turned with it, so it stands straight up in every pose
 function layOut(d, uv, low) {
-    const key = (uv ? low ? "uvlow" : "uv" : "") + d;
+    const key = (uv ? low ? "uvlow" : "uv" : low ? "low" : "") + d;
     if (laid[key])
         return laid[key];
     if (uv)
         return laid[key] = pieces(d).map(s => ({ z: s.z, c: null, p: s.p.map(p => ({ u: p[0] / 20, v: Math.max(0, Math.min(low ? 3 : 1.05, p[1] / 10)), h: Math.max(0, -p[1]) })) }));
     const all = pieces(d), px = [], py = [];
+    if (low) {
+        const [x, y] = all[0].p[0];
+        return laid[key] = all.map(s => ({ z: s.z, c: onHill(x, y), up: true, p: s.p.map(p => [p[0] - x, p[1] - y]) }));
+    }
     all.forEach(s => s.p.forEach(p => { px.push(p[0]); py.push(p[1]); }));
     // what stands off the back (wings, packs, a shell) is stiff: all of it turns as one, about the same spot; spines grow from the back and follow it
     const up = Math.min(...py), stiff = (up < 3.3 || up < 5.5 && py[0] < 6.1) && Math.max(...py) < 10.5 && Math.min(...px) + Math.max(...px) > 23.8;
@@ -1849,7 +1854,7 @@ function markD(d, c, w, uv, below) { // w: the width it is stroked, 0 for none; 
     for (const s of layOut(d, uv, below)) {
         let p;
         if (s.c) {
-            const o = at(s.c), a = along(c.t, s.c.u - 0.05), b = along(c.t, s.c.u + 0.05), x = b[0] - a[0], y = b[1] - a[1], k = (Math.hypot(x, y) || 1) / 0.9;
+            const o = at(s.c), a = along(c.t, s.c.u - 0.05), b = along(c.t, s.c.u + 0.05), x = s.up ? 1 : b[0] - a[0], y = s.up ? 0 : b[1] - a[1], k = (Math.hypot(x, y) || 1) / 0.9;
             p = s.p.map(q => [o[0] + (q[0] * x - q[1] * y) / k, o[1] + (q[0] * y + q[1] * x) / k]);
         } else
             p = s.p.map(at);

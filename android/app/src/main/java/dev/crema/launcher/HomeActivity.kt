@@ -1340,8 +1340,8 @@ fun Tile(app: LauncherActivityInfo, apps: LauncherApps, look: Look, p: Palette, 
     ) {
         Box(Modifier.size(side).onGloballyPositioned { origin[1] = it.positionInWindow(); plate[0] = it.boundsInRoot() }.dropRing(target, p.accent, corner)
             // a shaped look's tile: its silhouette only (plain), the detail is the cards' and the dock's
-            .background(p.raised, homeShape(look, corner)).lookInk(look, p, homeShape(look, corner), plain = true)
-            .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), homeShape(look, corner)), contentAlignment = Alignment.Center) {
+            .background(p.raised, tileShape(look, corner)).lookInk(look, p, tileShape(look, corner), plain = true)
+            .border(look.world.border.dp, p.inkFaint.copy(alpha = 0.4f), tileShape(look, corner)), contentAlignment = Alignment.Center) {
             if (g != null && (shortcut != null || LiveIcons.kind(ctx, app) == null)) Image(g, contentDescription = app.title, modifier = Modifier.size(30.dp * ip.scale),
                 colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.ink))
             if (shortcut == null) LiveOverlay(app, look, p) // clock hands, calendar date, install ring, archived cloud (LiveIcons.kt)

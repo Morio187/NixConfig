@@ -29,7 +29,8 @@ class PilotSetsTest {
             "kona-ristretto", "peruvian-ristretto", "panama-ristretto", "guatemalan-ristretto", "burundi-ristretto", "rwandan-ristretto",
             "ethiopian-ristretto", "mexican-ristretto", "brazilian-ristretto",
             "kenyan-ristretto", "colombian-ristretto", "sumatran-ristretto", "honduran-ristretto", "java-ristretto", "costa-rican-ristretto",
-            "ethiopian-espresso", "kenyan-espresso", "colombian-espresso", "brazilian-espresso", "guatemalan-espresso", "peruvian-espresso"),
+            "ethiopian-espresso", "kenyan-espresso", "colombian-espresso", "brazilian-espresso", "guatemalan-espresso", "peruvian-espresso",
+            "sumatran-espresso", "yemeni-espresso", "kona-espresso", "costa-rican-espresso", "rwandan-espresso", "panama-espresso"),
         "main-ghost-tabbies" to listOf("coconut-ghost-tabby", "almond-ghost-tabby", "cardamom-ghost-tabby", "honey-ghost-tabby", "magnolia-ghost-tabby"))
 
     @Test fun theSetChangeKeepsEveryFinishedSetAndReward() {

@@ -42,7 +42,7 @@ for (const P of [M.CAT, {}, undefined]) {
     }
     for (const m of fx.marks) {
         const c = tr(m.args);
-        eq(fx.bodyMarks.map(b => M.markD(b.d, c, b.w, b.uv)), m.out, "marks");
+        eq(fx.bodyMarks.map(b => M.markD(b.d, c, b.w, b.uv, b.low)), m.out, "marks");
     }
     // a cat's fan: nine of its tails up, 11 degrees apart, as CafeCat drew it before fanP
     const c = tr([1, 0, 0, 0, 0, 1, 1, 0, 0]);
