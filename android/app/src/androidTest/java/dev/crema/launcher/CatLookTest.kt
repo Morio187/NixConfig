@@ -73,6 +73,37 @@ class CatPoseTest {
         assertTrue("dressed it lies with its head up", rigs[5]["hy"] < rigs[3]["hy"])
         save(ctx, "cat-poses", rule.onNodeWithTag("sheet").captureToImage().asAndroidBitmap())
     }
+
+    // a leg mark for the near leg only (Pawlout's screen) and something that floats (Catch Up's balloons), sitting and walking
+    @Test fun oneScreenAndUprightBalloons() {
+        val j = runBlocking { CatJs.open(ctx) }!!
+        val rest = runBlocking { j.call("catRest") }
+        val sit = JSONObject("""{"sit":1,"hy":-0.8,"eyes":"open"}"""); val walk = JSONObject("""{"stand":1,"by":-1.5,"eyes":"open","tailUp":1,"gait":1,"bx":-2.5}""")
+        val poses = listOf("yemeni-espresso" to sit, "yemeni-espresso" to walk, "panama-espresso" to sit, "panama-espresso" to walk)
+            .map { (id, p) -> JSONObject(runBlocking { j.call("catLook", id, false, "") }) to p }
+        lateinit var rigs: List<CatRig>
+        rule.setContent {
+            val scope = rememberCoroutineScope()
+            rigs = poses.map { CatRig(scope).also { r -> r.init(rest) } }
+            Row(Modifier.background(Color(0xff2b2724)).testTag("sheet")) {
+                for (i in poses.indices) Canvas(Modifier.size(90.dp, 90.dp)) {
+                    val k = size.width / 40f
+                    translate(5 * k, size.height - 14 * k) { scale(k, k, pivot = Offset.Zero) { drawCat(rigs[i], poses[i].first, Color(0x55000000), 0f, false) } }
+                }
+            }
+        }
+        rule.waitForIdle()
+        rule.runOnIdle { for ((i, p) in poses.withIndex()) for (k in p.second.keys()) rigs[i].set(k, p.second.get(k), 0) }
+        rule.waitForIdle(); Thread.sleep(500); rule.waitForIdle()
+        val b = rule.onNodeWithTag("sheet").captureToImage().asAndroidBitmap()
+        save(ctx, "cat-near-float", b)
+        val w = b.width / 4; val u = w / 40f
+        fun of(i: Int, c: Int) = (0 until b.height).flatMap { y -> (i * w until (i + 1) * w).filter { b.getPixel(it, y) == c }.map { it / u to y / u } }
+        for (i in 0..1) { val g = of(i, 0xff7dff7a.toInt()); assertTrue("a screen, cat $i", g.isNotEmpty())
+            assertTrue("one screen only, cat $i", g.maxOf { it.first } - g.minOf { it.first } < 4) }
+        for (i in 2..3) { val l = of(i, 0xff58b858.toInt()); val r = of(i, 0xfff08838.toInt()); assertTrue("both balloons, cat $i", l.isNotEmpty() && r.isNotEmpty())
+            val dy = l.map { it.second }.average() - r.map { it.second }.average(); assertTrue("the bunch stays level, cat $i: $dy", Math.abs(dy) < 1.5) }
+    }
 }
 
 // The cat on home and in the cat's place, as a person sees it: pictures only, so the old app gives them too
