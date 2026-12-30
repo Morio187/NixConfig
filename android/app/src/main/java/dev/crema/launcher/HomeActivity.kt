@@ -1490,8 +1490,8 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
         if (q.isBlank() && (paste || recents.isNotEmpty())) {
             Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 16.dp).testTag("drawer-recents"),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (paste) Text(Words.of("Paste"), color = p.accentInk, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.testTag("search-paste").clip(RoundedCornerShape(radius))
-                    .background(p.accent).clickable { q = HandOff.clip(ctx) }.padding(horizontal = 14.dp, vertical = 8.dp))
+                if (paste) Text(Words.of("Paste"), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.testTag("search-paste").clip(RoundedCornerShape(radius))
+                    .background(p.sunken).clickable { q = HandOff.clip(ctx) }.padding(horizontal = 14.dp, vertical = 8.dp))
                 for (r in recents) Text(r, color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, maxLines = 1, modifier = Modifier.clip(RoundedCornerShape(radius))
                     .background(p.sunken).clickable { q = r; runCatching { searchFocus.requestFocus() } }.padding(horizontal = 14.dp, vertical = 8.dp))
                 if (recents.isNotEmpty()) Text("Clear", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.testTag("recents-clear").clip(RoundedCornerShape(radius))
