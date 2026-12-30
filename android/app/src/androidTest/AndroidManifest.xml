@@ -14,5 +14,11 @@
         <activity android:name="dev.crema.launcher.TestSettingsWidget$Setup" android:exported="true">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
         </activity>
+        <!-- an app that takes a question, words to translate and speech, for HandOffTest: it only has to be found, its start is caught -->
+        <activity-alias android:name="dev.crema.launcher.FakeHandOff" android:targetActivity="dev.crema.launcher.TestSettingsWidget$Setup" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.SEND" /><category android:name="android.intent.category.DEFAULT" /><data android:mimeType="text/plain" /></intent-filter>
+            <intent-filter><action android:name="android.intent.action.TRANSLATE" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
+            <intent-filter><action android:name="android.speech.action.RECOGNIZE_SPEECH" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
+        </activity-alias>
     </application>
 </manifest>

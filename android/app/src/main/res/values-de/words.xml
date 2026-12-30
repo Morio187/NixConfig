@@ -337,6 +337,17 @@
     <string name="w_search_store_for">Apps zu „%1$s“ suchen</string>
     <string name="w_search_store_sub">Im App-Store</string>
     <string name="w_search_apps">Apps suchen</string>
+    <string name="w_search_ask">Den Barista fragen: „%1$s“</string>
+    <string name="w_search_ask_claude">Gibt sie an die Claude-App</string>
+    <string name="w_search_ask_pick">Du wählst die App</string>
+    <string name="w_search_translate">„%1$s“ übersetzen</string>
+    <string name="w_search_paste">Einfügen</string>
+    <string name="w_dictate">Diktieren</string>
+    <string name="w_mensa">Mensa-Speiseplan</string>
+    <string name="w_mensa_sub">Griebnitzsee, auf der Seite links vom Start; von openmensa.org, einmal am Tag</string>
+    <string name="w_mensa_reading">Speiseplan wird gelesen…</string>
+    <string name="w_mensa_none">Gerade kein Speiseplan</string>
+    <string name="w_mensa_closed">In den nächsten Tagen gibt es nichts</string>
     <string name="w_search_voice">Sprachsuche</string>
     <string name="w_search_lens">Mit Lens suchen</string>
     <string name="w_search_looks">Looks suchen</string>

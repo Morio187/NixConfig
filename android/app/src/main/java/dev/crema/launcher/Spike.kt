@@ -83,6 +83,7 @@ fun Spike(look: Look, p: Palette, close: () -> Unit) {
                     keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done), keyboardActions = KeyboardActions { add() },
                     decorationBox = { field -> Box(Modifier.heightIn(min = 48.dp), Alignment.CenterStart) { if (text.isEmpty()) Text("Something to do…", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 16.sp); field() } },
                 )
+                Dictate(p) { text = "$text $it".trim() }
                 Press("Add", look, p, on = text.isNotBlank()) { add() }
             }
             if (orders.any { it[0] == 'x' }) Press("Clear the done ones", look, p, Modifier.padding(top = 8.dp), fill = false) { keep(orders.filter { it[0] != 'x' }) }

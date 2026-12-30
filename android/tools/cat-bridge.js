@@ -20,7 +20,7 @@ function catWorn(id, docText) {
 function catSkins() {
     return JSON.stringify(S.list.map(s => ({ id: s.id, name: s.name, tier: s.tier })));
 }
-// ctx: { month, hour, weather, cold, hot, day, moon, flat, music }; recent: the last 15 move names; lookMoves: the skin's own
+// ctx: { month, hour, weather, cold, hot, day, moon, flat, charging, music }; recent: the last 15 move names; lookMoves: the skin's own
 // learnt: the tricks the bar furniture out beside it teaches (dockShelf's m), one draw in eight as on the laptop
 // gifts: the rewards of the sets finished and switched on (catGifts), one draw in eight as on the laptop
 function catPick(ctxJson, recentJson, lookMovesJson, room, inPlace, learntJson, giftsJson) { // inPlace: only moves that stay where it lies (the cat's place has no 60 units to roam)
@@ -37,6 +37,7 @@ function catPick(ctxJson, recentJson, lookMovesJson, room, inPlace, learntJson, 
     var pool = now.length && Math.random() < 0.25 ? now : x < 0.3 && mine.length ? mine : x >= 0.3 && x < 0.42 && gifts.length ? gifts : x >= 0.57 && x < 0.69 && learnt.length ? learnt
         : (Math.random() < 0.6 ? M.big : M.moves).filter(m => fresh(m) && (!m.when || m.when(ctx)));
     if (!pool.length) pool = M.moves.filter(m => fresh(m) && (!m.when || m.when(ctx))); // the big ones all roam
+    if (M.calms(ctx)) pool = M.calm.filter(m => !m.when || m.when(ctx));
     var m = pool[Math.floor(Math.random() * pool.length)];
     return JSON.stringify({ n: m.n, s: stepsOf(m, room), lies: !!m.lies }); // lies: done lying where it is, so it stays curled
 }

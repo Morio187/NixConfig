@@ -57,6 +57,35 @@ class CatMomentsTest {
         assertTrue("mild: $mild", "shivers" !in mild && "flat out in the heat" !in mild)
     }
 
+    // plugged in: one purr; charging, most draws are done lying where it is; under Less motion a plug moves nothing
+    @Test fun theChargerMakesItPurrAndStayCurled() {
+        val prefs = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
+        val calm = prefs.contains("still"); val calmWas = prefs.getBoolean("still", false)
+        fun shell(c: String) = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(c).let { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).use { s -> s.readBytes() } }
+        try {
+            prefs.edit().putBoolean("still", false).commit()
+            shell("dumpsys battery unplug")
+            val j = runBlocking { CatJs.awaitOpen(ctx) }!!
+            val cx = catContext(5, 12, false, null, true, PowerNow(0.5f, true, true, 25f, 4f, 2, 0))
+            val lying = runBlocking { (1..400).count { JSONObject(j.call("catPick", cx, "[]", "[]", 60, false)).optBoolean("lies") } }
+            assertTrue("lying draws of 400: $lying", lying > 240)
+            rule.setContent { Cat(132.dp, "house", Color(0x40000000), still = false, room = 60) }
+            Thread.sleep(3000) // its sandbox and first look are in
+            val start = CatPlugs.count
+            shell("dumpsys battery set ac 1")
+            rule.waitUntil(5000) { CatPlugs.count == start + 1 }
+            Thread.sleep(6000) // the purr played out
+            assertEquals("one plug, one purr", start + 1, CatPlugs.count)
+            prefs.edit().putBoolean("still", true).commit()
+            shell("dumpsys battery unplug"); shell("dumpsys battery set ac 1")
+            Thread.sleep(3000)
+            assertEquals("a plug under Less motion", start + 1, CatPlugs.count)
+        } finally {
+            shell("dumpsys battery reset")
+            prefs.edit().apply { if (calm) putBoolean("still", calmWas) else remove("still") }.commit()
+        }
+    }
+
     // a new app's dot: it bats once; another notification of the same app (the same dot) and a new dot under Less
     // motion: not again
     @Test fun aNewDotMakesItBatOnce() {

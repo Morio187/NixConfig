@@ -120,6 +120,7 @@ fun TodaySheet(look: Look, p: Palette, radius: Dp, all: List<LauncherActivityInf
     val todo = remember { Today.openTodos(prefs.getString("spike", "")!!) }
     val note = remember { prefs.getString("napkin", "")!!.trim() }
     val recent = suggestedApps(all, 5)
+    val menu by produceState(false to null as String?) { if (Mensa.on(ctx)) value = true to Mensa.load(ctx) } // asked: what is kept
     val shape = lookShape(look, radius)
     @Composable fun card(title: String, tag: String, onClick: (() -> Unit)? = null, body: @Composable () -> Unit) =
         Column(Modifier.fillMaxWidth().testTag(tag).background(p.raised, shape).lookSurface(look, p, shape).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.3f), shape)
@@ -150,6 +151,21 @@ fun TodaySheet(look: Look, p: Palette, radius: Dp, all: List<LauncherActivityInf
                 for (e in events) Row(Modifier.fillMaxWidth().clickable { tryOpen(ctx, "No calendar app") { ctx.startActivity(e.open) } }, verticalAlignment = Alignment.CenterVertically) {
                     Text(e.whenText, color = p.accent, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.width(96.dp))
                     line(e.title, modifier = Modifier.weight(1f))
+                }
+            }
+        }
+        if (Mensa.on(ctx)) item {
+            card("Mensa Griebnitzsee", "today-mensa") {
+                val day = remember(menu) { menu.second?.let { runCatching { Mensa.pick(it, java.time.LocalDateTime.now()) }.getOrNull() } }
+                if (day == null) line(if (!menu.first) "Reading the menu…" else if (menu.second == null) "No menu right now" else "Nothing served in the next days", soft = true)
+                else {
+                    val days = ChronoUnit.DAYS.between(LocalDate.now(), day.date)
+                    line(if (days == 0L) "Today" else if (days == 1L) "Tomorrow" else java.text.SimpleDateFormat("EEEE d MMMM", Locale.getDefault()).format(java.sql.Date.valueOf(day.date.toString())), soft = true)
+                    if (day.meals.isEmpty()) line("No menu right now", soft = true)
+                    for (m in day.meals) Row(Modifier.fillMaxWidth().testTag("mensa-meal"), verticalAlignment = Alignment.CenterVertically) {
+                        line(m.name, modifier = Modifier.weight(1f))
+                        line(m.price, soft = true, modifier = Modifier.padding(start = 12.dp))
+                    }
                 }
             }
         }

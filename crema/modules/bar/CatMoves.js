@@ -189,9 +189,15 @@ const special = {
     // a visitor came along the rim: it looks over, ears up, and says hello twice (the visitor tips; Bar.qml)
     greet: { n: "says hello to a visitor", s: [{ d: 200, eyes: "wide", look: -1, hy: -1, earL: 10, earR: -10 }, { d: 120, mouth: 0.4 }, { d: 120, mouth: 0 }, { d: 120, mouth: 0.4 }, { d: 120, mouth: 0 },
         { d: 200, eyes: "happy", hy: 0, earL: 0, earR: 0, h: 600 }] },
+    // the charger went in: it looks up at it, then purrs with a heart and curls up again
+    plug: { n: "feels the charger", s: [{ d: 200, eyes: "wide", hy: -1, earL: 10, earR: -10, h: 450 }, { d: 200, eyes: "happy", hy: 0, earL: 0, earR: 0 }]
+        .concat(heart("p1"), R(8, [{ d: 70, sy: 1.02 }, { d: 70, sy: 0.99 }]), [{ d: 120, sy: 1, h: 500 }]) },
     // had enough: the head comes up and the paw flicks up off the floor to under the chin, bent, pads out; the face stays clear
     swat: { n: "had enough", s: [{ d: 120, eyes: "squint", earL: -35, earR: 35, flick: 20, hy: -1.5 }, { d: 0, paw: 40, pawX: 3.9, pawY: 1.5, reach: 3, pawUp: 1, pawO: 1 }, { d: 70, paw: 90, pads: 1, h: 220 }, { d: 120, paw: 40, pads: 0, h: 120 }, { d: 0, pawO: 0, h: 700 }, { d: 200, earL: 0, earR: 0, flick: 0, eyes: "half", h: 900 }] }
 };
+// while the battery charges it mostly stays curled: three draws in four are only the moves it does lying
+const calm = moves.filter(m => m.lies);
+const calms = c => c.charging && Math.random() < 0.75;
 
 // ---- out along the island: it stands up and walks; r is the room it has to the island's far end ----
 

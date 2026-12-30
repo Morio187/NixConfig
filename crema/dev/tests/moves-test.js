@@ -125,3 +125,9 @@ console.log("body: ok,", marks.size, "marks,", gear, "stiff gear");
     assert.deepStrictEqual(G.raisedJ(lie, 90, 3.9, 1.5, 3, 1), G.raisedJ(lie, 90, 3.9, 1.5, 3, 0), "lying, lift changes nothing");
     console.log("raised paw: ok, never past the front leg");
 }
+// charging: about three draws in four are calm, only moves done lying; not charging, never
+const K = new Function(fs.readFileSync(__dirname + "/../../modules/bar/CatMoves.js", "utf8").replace(".pragma library", "") + ";return {calm,calms,special}")();
+assert(K.calm.length >= 3 && K.calm.every(m => m.lies) && K.special.plug.s.length > 5);
+let calmed = 0;
+for (let i = 0; i < 4000; i++) { calmed += K.calms({ charging: true }) ? 1 : 0; assert(!K.calms({ charging: false }) && !K.calms({})); }
+assert(calmed > 2800 && calmed < 3200, "calm " + calmed);

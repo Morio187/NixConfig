@@ -43,6 +43,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -309,6 +310,14 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
         if (dots.size > seen[0] && !still && !inPlace && !rig.busy && !petting && !Calm.on(ctx)) { CatBats.count++; scope.launchPlay(rig, j, "bat", room) }
         seen[0] = dots.size
     }
+    // the charger went in: it looks up and purrs (CafeCat.qml's onOnBatteryChanged), on home only
+    LaunchedEffect(js, still) {
+        val j = js ?: return@LaunchedEffect
+        if (still || inPlace) return@LaunchedEffect
+        owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            CatPlugs.flow(ctx).collect { if (!rig.busy && !petting && !Calm.on(ctx)) { CatPlugs.count++; scope.launchPlay(rig, j, "plug", room) } }
+        }
+    }
     // asleep it breathes: slow and deep, stepped 15 times a second, while home shows; not with the phone's animations off
     LaunchedEffect(still) {
         if (still || Calm.still(ctx)) return@LaunchedEffect
@@ -480,14 +489,26 @@ internal fun rowTop(row: androidx.compose.ui.geometry.Rect, cat: androidx.compos
 // how often the dock cat batted at a new notification (CatMomentsTest reads it)
 internal object CatBats { @Volatile var count = 0 }
 
+// the charger going in, as the splash hears it (ChargerSplash), and how often the dock cat purred at it (CatMomentsTest reads it)
+internal object CatPlugs {
+    @Volatile var count = 0
+    fun flow(ctx: Context) = kotlinx.coroutines.flow.callbackFlow {
+        val r = object : android.content.BroadcastReceiver() { override fun onReceive(c: Context, i: android.content.Intent) { trySend(Unit) } }
+        ctx.registerReceiver(r, android.content.IntentFilter(android.content.Intent.ACTION_POWER_CONNECTED), Context.RECEIVER_NOT_EXPORTED)
+        awaitClose { ctx.unregisterReceiver(r) }
+    }
+}
+
 // how often the dock cat swatted a long stroke (CatMomentsTest reads it)
 internal object CatSwats { @Volatile var count = 0 }
 
 // what the idle draw knows of the world (CafeCat.qml's ctx): music playing, the weather (a clear day until fetched, as the
-// laptop), day or night, cold under 3 °C and hot over 28 °C (neither until fetched), and a battery nearly flat that is not charging
+// laptop), day or night, cold under 3 °C and hot over 28 °C (neither until fetched), a battery nearly flat that is not
+// charging, and one that charges and is not full yet
 internal fun catContext(month: Int, hour: Int, music: Boolean, weather: String?, day: Boolean, power: PowerNow?, temp: Double? = null): String = JSONObject()
     .put("month", month).put("hour", hour).put("music", music).put("weather", weather ?: "clear").put("day", day)
-    .put("cold", temp != null && temp < 3).put("hot", temp != null && temp > 28).put("flat", power != null && power.level < 0.1f && !power.charging).toString()
+    .put("cold", temp != null && temp < 3).put("hot", temp != null && temp > 28).put("flat", power != null && power.level < 0.1f && !power.charging)
+    .put("charging", power != null && power.charging && power.level < 1f).toString()
 
 private fun kotlinx.coroutines.CoroutineScope.launchPlay(rig: CatRig, j: CatJs, special: String, room: Int) = launch {
     val m = JSONObject(j.call("catSpecial", special, room))

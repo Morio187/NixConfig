@@ -32,6 +32,14 @@ class CatContextTest {
         assertEquals(false, flat(null))
     }
 
+    @Test fun onlyABatteryFillingUpIsCharging() {
+        fun charging(p: PowerNow?) = JSONObject(catContext(5, 12, false, null, true, p)).getBoolean("charging")
+        assertEquals(true, charging(power(0.6f, true)))
+        assertEquals(false, charging(power(1f, true))) // full: awake as ever, however long it stays plugged in
+        assertEquals(false, charging(power(0.6f, false)))
+        assertEquals(false, charging(null))
+    }
+
     // a look's rim and night marks follow the ground (CafeCat.qml rimC, CatMark.qml night): meowlien's lighter rim only on espresso
     @Test fun rimAndNightMarksFollowTheGround() {
         val lk = JSONObject("""{"rim":"#5a5a6a","rimDark":"#8c8ca4"}""")

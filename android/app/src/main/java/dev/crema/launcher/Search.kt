@@ -328,6 +328,12 @@ fun LazyGridScope.searchResults(ctx: Context, q: String, people: List<Triple<Str
     if (files.isNotEmpty()) group("Files", files.mapIndexed { i, f -> Hit("file-$i", f.name, f.where.ifEmpty { null }, { FileMark(ink, f) },
         tail = if (taste == null) emptyList() else listOf(Tail("file-$i-taste", "Taste spoon", { SpoonMark(ink) }) { taste(f) })) { Search.open(ctx, f) } })
     else if (q.trim().length >= 2 && !CleanUp.allowed()) group(null, listOf(Hit("ask-files", Words.of(ctx, "Search your files too"), Words.of(ctx, "With All files access, as Clean up uses; on the phone only"), { FileMark(ink, null) }) { CleanUp.ask(ctx) }))
+    // a question handed to the Claude app (else the app the user picks), and words to a translator: only on a tap (HandOff.kt)
+    HandOff.question(q)?.let { ask -> group("crema", listOf(Hit("ask-barista", Words.of(ctx, "Ask the barista: “%1\$s”").format(ask),
+        Words.of(ctx, if (HandOff.hasClaude(ctx)) "Hands it to the Claude app" else "You pick the app"), {
+            androidx.compose.foundation.Canvas(Modifier.size(22.dp)) { coffee(Markers.cup, false, ink, ink) } }) { HandOff.ask(ctx, ask) })) }
+    HandOff.toTranslate(q)?.let { words -> HandOff.translator(ctx)?.let { t -> group("crema", listOf(Hit("translate", Words.of(ctx, "Translate “%1\$s”").format(words), t.name, { Globe(ink) }) {
+        tryOpen(ctx) { ctx.startActivity(t.intent(words).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } })) } }
     group("Web", listOfNotNull(Hit("web", Words.of(ctx, "Search the web for “%1\$s”").format(q.trim()), null, { if (look.world.house) HouseGlyph("travel_explore", ink, 22.dp) else Globe(ink) }) { Search.web(ctx, q.trim()) },
         store?.let { pkg -> Hit("store", Words.of(ctx, "Search apps for “%1\$s”").format(q.trim()), Words.of(ctx, "In the app store"), { SettingsMark(ink, pkg) }) { Search.storeSearch(ctx, q.trim(), pkg) } }))
 }

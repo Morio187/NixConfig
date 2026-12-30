@@ -1484,13 +1484,17 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             },
         )
         Spacer(Modifier.height(16.dp))
-        // the recent searches, a tap types one again; Clear forgets them all
-        if (q.isBlank() && recents.isNotEmpty()) {
+        // the recent searches, a tap types one again; Clear forgets them all. Before them Paste, while the field has the focus
+        // and something is copied: the clip itself is read only on its tap
+        val paste = canPaste(searching)
+        if (q.isBlank() && (paste || recents.isNotEmpty())) {
             Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 16.dp).testTag("drawer-recents"),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (paste) Text(Words.of("Paste"), color = p.accentInk, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.testTag("search-paste").clip(RoundedCornerShape(radius))
+                    .background(p.accent).clickable { q = HandOff.clip(ctx) }.padding(horizontal = 14.dp, vertical = 8.dp))
                 for (r in recents) Text(r, color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, maxLines = 1, modifier = Modifier.clip(RoundedCornerShape(radius))
                     .background(p.sunken).clickable { q = r; runCatching { searchFocus.requestFocus() } }.padding(horizontal = 14.dp, vertical = 8.dp))
-                Text("Clear", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.testTag("recents-clear").clip(RoundedCornerShape(radius))
+                if (recents.isNotEmpty()) Text("Clear", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.testTag("recents-clear").clip(RoundedCornerShape(radius))
                     .clickable { Search.forget(ctx); recents = emptyList() }.padding(horizontal = 14.dp, vertical = 8.dp))
             }
         }

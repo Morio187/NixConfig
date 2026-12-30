@@ -56,6 +56,25 @@ class TodayPageTest {
         rule.waitUntil(3000) { !shown() }
     }
 
+    // the Mensa's menu: nothing shown or asked until it is turned on, then asked once a day, however often the page opens
+    @Test fun theMensaMenuIsOffUntilTurnedOnAndAskedOnceADay() {
+        val asked = java.util.concurrent.CopyOnWriteArrayList<String>()
+        val day = java.time.LocalDate.now().plusDays(1)
+        fetchForTests = { u -> asked.add(u); if (u == Mensa.URL) """[{"date":"$day","closed":false,"meals":[{"name":"Test pasta, salad","category":"Angebot 1","prices":{"students":2.5}}]}]""" else throw java.io.IOException("not in this test") }
+        fun open() { node("pager").performTouchInput { swipeRight(startX = left + width * 0.15f, endX = right * 0.9f, durationMillis = 300) }; rule.waitUntil(3000) { shown() } }
+        fun shut() { node("today-close").performClick(); rule.waitUntil(3000) { !shown() } }
+        try {
+            prefs.edit().remove("mensaDay").remove("mensaDays").commit(); rule.runOnUiThread { Mensa.switch(ctx, false) }
+            open(); rule.onAllNodesWithTag("today-mensa", true).assertCountEquals(0); shut()
+            org.junit.Assert.assertFalse("off, yet asked: $asked", Mensa.URL in asked)
+            rule.runOnUiThread { Mensa.switch(ctx, true) }
+            open(); rule.waitUntil(5000) { rule.onAllNodesWithText("Test pasta", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithText("2,50", useUnmergedTree = true).assertExists(); shut()
+            open(); rule.waitUntil(5000) { rule.onAllNodesWithText("Test pasta", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+            org.junit.Assert.assertEquals("asked once a day", 1, asked.count { it == Mensa.URL })
+        } finally { fetchForTests = null; rule.runOnUiThread { Mensa.switch(ctx, false) } }
+    }
+
     // a swipe left from page 1 still goes to the app pages, never to Today
     @Test fun aSwipeLeftStillTurnsThePage() {
         node("pager").performTouchInput { swipeLeft(startX = right * 0.8f, endX = left + width * 0.15f) }

@@ -386,7 +386,8 @@ Item {
             const d = new Date();
             const ctx = { month: d.getMonth(), hour: d.getHours(), music: Players.active?.isPlaying ?? false, weather: Weather.kind, cold: Weather.ok && Weather.temp < 3, day: Weather.day, at: root.spots,
                 hot: Weather.ok && Weather.temp > 28, moon: M.fullMoon(d),
-                flat: UPower.displayDevice.isPresent && UPower.displayDevice.percentage < 0.1 && UPower.displayDevice.state !== UPowerDeviceState.Charging };
+                flat: UPower.displayDevice.isPresent && UPower.displayDevice.percentage < 0.1 && UPower.displayDevice.state !== UPowerDeviceState.Charging,
+                charging: UPower.displayDevice.state === UPowerDeviceState.Charging };
             const fresh = m => m && !root.recent.includes(m.n) && root.fits(m);
             const named = n => M.extra[n] ?? M.moves.find(m => m.n === n);
             const big = root.club && Club.catLevel >= 100 && root.lk.bigMove ? [root.lk.bigMove] : []; // a skin's big move, from cat level 100
@@ -398,7 +399,7 @@ Item {
             const gifts = root.club ? Club.rewards.map(r => r.m ? M.extra[r.m] : { n: "reward " + r.t + " " + r.p, s: M.reward(r) }).filter(fresh) : [];
             const now = M.moments.filter(m => fresh(m) && m.when(ctx)); // the weather, the moon, the battery: one draw in four
             const x = Math.random();
-            const pool = now.length && Math.random() < 0.25 ? now : x < 0.3 && own.length ? own : x >= 0.3 && x < 0.42 && gifts.length ? gifts
+            const pool = M.calms(ctx) ? M.calm.filter(m => !m.when || m.when(ctx)) : now.length && Math.random() < 0.25 ? now : x < 0.3 && own.length ? own : x >= 0.3 && x < 0.42 && gifts.length ? gifts
                 : x >= 0.42 && x < 0.57 && moody.length ? moody : x >= 0.57 && x < 0.69 && learnt.length ? learnt
                 : (Math.random() < 0.6 ? M.big : M.moves).filter(m => fresh(m) && (!m.when || m.when(ctx)));
             const m = pool[Math.floor(Math.random() * pool.length)];
@@ -435,6 +436,15 @@ Item {
         id: comeBack
         interval: Theme.anim.shutter + 200
         onTriggered: root.stretch()
+    }
+    // the charger went in: it looks up and purrs
+    Connections {
+        target: UPower
+        enabled: root.alive
+        function onOnBatteryChanged(): void {
+            if (!UPower.onBattery && root.awake && Live.mode !== "game" && !root.busy && !root.petting && !root.roaming)
+                root.play(M.special.plug);
+        }
     }
     property int tickets: Notifs.list.length
     onTicketsChanged: {
