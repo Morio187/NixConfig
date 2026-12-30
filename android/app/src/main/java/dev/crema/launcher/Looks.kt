@@ -138,17 +138,23 @@ object Looks {
         val fontFiles = root.getJSONObject("fonts")
         val families = java.util.concurrent.ConcurrentHashMap<String, FontFamily>()
         var warned = false
+        // files that hold every weight and start at a thin one (Nunito at 200, Shantell Sans at 300): asked for by number, as the laptop's font matching does
+        val thin = setOf("Nunito", "Shantell Sans")
+        fun face(name: String, weight: Int): Typeface = fontFiles.getString(name).let { file ->
+            if (name in thin) Typeface.Builder(ctx.assets, file).setFontVariationSettings("'wght' $weight").build() ?: throw RuntimeException("not a font: $file")
+            else Typeface.createFromAsset(ctx.assets, file).let { if (weight == 700) Typeface.create(it, Typeface.BOLD) else it }
+        }
         // a font file missing from the APK (assets/fonts is generated, not committed) must never stop home: Serif, logged once
         fun family(name: String): FontFamily = families.getOrPut(name) {
             if (!fontFiles.has(name)) FontFamily.Serif
-            else try { FontFamily(Typeface.createFromAsset(ctx.assets, fontFiles.getString(name))) } catch (e: RuntimeException) {
+            else try { FontFamily(face(name, 400)) } catch (e: RuntimeException) {
                 if (!warned) { warned = true; android.util.Log.e("crema", "font missing from the APK, Serif instead: ${fontFiles.getString(name)}", e) }
                 FontFamily.Serif
             }
         }
         fun bold(name: String): FontFamily = families.getOrPut("$name bold") {
             if (!fontFiles.has(name)) FontFamily.Serif
-            else try { FontFamily(Typeface.create(Typeface.createFromAsset(ctx.assets, fontFiles.getString(name)), Typeface.BOLD)) } catch (e: RuntimeException) { FontFamily.Serif }
+            else try { FontFamily(face(name, 700)) } catch (e: RuntimeException) { FontFamily.Serif }
         }
         fun palette(o: JSONObject) = Palette(o.keys().asSequence().associateWith { color(o.getString(it)) })
         Markers.load(root.getJSONObject("markers"))

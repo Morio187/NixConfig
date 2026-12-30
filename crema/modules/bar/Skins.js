@@ -3396,7 +3396,65 @@ const recast = {
             { f: "#f4efdc", s: "#6e6a52", w: 0.35, uv: true, low: true, d: "M8.6 -1.9Q11.4 -2.7 14 -1.9L15.2 5L15.4 12.4H8.6L8.2 5Z" }, { f: "#d6cfb2", uv: true, low: true, d: "M12.8 -2.2L14 -1.9L15.2 5L15.4 12.4H13.4L13.4 5Z" },
             { s: "#c4bc9a", w: 0.3, uv: true, low: true, d: "M10 -1.8L10 7M11.8 -2L11.8 7" }, { s: "#3f8f8a", w: 0.8, uv: true, low: true, d: "M8.5 8.6H15.3M8.5 10.2H15.4" }, { s: "#6e6a52", w: 0.35, uv: true, low: true, d: "M9 12.4V13.6M10.2 12.4V13.6M11.4 12.4V13.6M12.6 12.4V13.6M13.8 12.4V13.6M15 12.4V13.6" }],
         leg: [{ up: true, uv: true, hind: true, f: "#8e2a2e", d: "M-3 -4H24V11H-3Z" }, { hind: true, sit: true, f: "#8e2a2e", d: "M-3 -5.5H5.4V5.5H-3Z" }],
-        top: [{ f: "#2c4468", s: "#101a2a", w: 0.3, d: "M0.8 9.2Q3 11.2 6.4 11.9Q10 11.2 12.2 9.2L12.8 11.3Q10.6 13.5 6.7 14.3Q2.4 13.5 0.2 11.3Z" }, { s: "#6f8cb8", w: 0.3, d: "M1.5 10.5Q3.4 12.4 6.6 13.1Q10 12.4 11.7 10.5" }] })
+        top: [{ f: "#2c4468", s: "#101a2a", w: 0.3, d: "M0.8 9.2Q3 11.2 6.4 11.9Q10 11.2 12.2 9.2L12.8 11.3Q10.6 13.5 6.7 14.3Q2.4 13.5 0.2 11.3Z" }, { s: "#6f8cb8", w: 0.3, d: "M1.5 10.5Q3.4 12.4 6.6 13.1Q10 12.4 11.7 10.5" }] }),
+    // a cut green crystal hanging above the head, a clear gap to the brow and both ears: a long double point, three faces
+    // above the girdle and three below, light on the left, dark on the right (b8-crystal/w6 for the light and dark
+    // facets side by side; the double point is the reference's own form)
+    "ethiopian-espresso": () => ({ name: "The Sips", tags: ["common"], stripes: false,
+        top: [{ f: "#3fce5e", s: "#0c4a1e", w: 0.45, d: "M6.5 -8.8L9.1 -4.5L6.5 -0.2L3.9 -4.5Z" },
+            { f: "#a4f4b0", d: "M6.5 -8.8L3.9 -4.5L5.6 -3.9Z" }, { f: "#48d868", d: "M6.5 -8.8L5.6 -3.9L7.7 -3.9Z" }, { f: "#1f9a44", d: "M6.5 -8.8L7.7 -3.9L9.1 -4.5Z" },
+            { f: "#62e07c", d: "M3.9 -4.5L5.6 -3.9L6.5 -0.2Z" }, { f: "#26ac4c", d: "M5.6 -3.9L7.7 -3.9L6.5 -0.2Z" }, { f: "#127030", d: "M7.7 -3.9L9.1 -4.5L6.5 -0.2Z" },
+            { s: "#e8ffec", w: 0.35, d: "M5.9 -7L4.8 -4.9" }] }),
+    // a covered wagon over the back, laid stiff: white canvas over hoops, sagging a little between them, its round mouth
+    // open to the front and dark inside, a plank bed under it, two spoked wheels against the flank (b8-wagon/w6 for the
+    // canvas higher and wider at the mouth, the hoops showing through, the plank bed and the rust red wheels)
+    "kenyan-espresso": () => { const T = "M8 2M22 5"; // canvas, bed and wheels laid stiff together
+        const wheel = x => oval(x, 7.6, 2.2, 2.2), spokes = x => `M${r2(x - 2)} 7.6H${r2(x + 2)}M${x} 5.6V9.6M${r2(x - 1.4)} 6.2L${r2(x + 1.4)} 9M${r2(x - 1.4)} 9L${r2(x + 1.4)} 6.2`;
+        return { name: "The Oregon Tail", tags: ["common"], stripes: false,
+        body: [{ f: "#f6f1e4", s: "#5a5040", w: 0.35, d: "M9.4 4L8.8 -3.2Q9.4 -6.8 11.4 -6.6Q12.6 -5.7 13.8 -5.9Q15.2 -5.1 16.6 -5.3Q18 -4.5 19.4 -4.6Q21.6 -4 21.6 -1.4L21 4Z" + T },
+            { f: "#d6ccb6", d: "M9.4 4L9.3 2.1Q15 2.9 21.2 1.9L21 4Z" + T }, { s: "#b4a88e", w: 0.4, d: "M13.7 -5.6Q14.4 -0.8 14 3.8M16.6 -5Q17.2 -0.8 16.8 3.8M19.4 -4.3Q19.9 -0.8 19.4 3.8" + T },
+            { f: "#3a2e24", s: "#f6f1e4", w: 0.9, d: oval(10, -1.3, 1.7, 4.5) + T }, { s: "#5a5040", w: 0.25, d: oval(10, -1.3, 2.2, 5) + T },
+            { f: "#7a5230", s: "#2e1c0e", w: 0.35, d: "M8.4 3.8H21.8L21.2 6.6H9.2Z" + T }, { s: "#4e3018", w: 0.25, d: "M8.8 5.2H21.4" + T },
+            { f: "#40000000", d: wheel(12) + wheel(18.8) + T }, { s: "#d8703a", w: 0.35, d: spokes(12) + spokes(18.8) + T }, { s: "#8e3c1a", w: 0.7, d: wheel(12) + wheel(18.8) + T },
+            { f: "#e8b070", s: "#4a1e0c", w: 0.2, d: oval(12, 7.6, 0.5, 0.5) + oval(18.8, 7.6, 0.5, 0.5) + T }] }; },
+    // a lit taxi roof light on the crown, over the folded ears: a low yellow box, its top corners round, a flat dark foot, one
+    // row of black and white chequers, a warm glow round it; no lettering (from the known form, no photo)
+    "colombian-espresso": () => ({ name: "Crazy Tabby", tags: ["common"], stripes: false,
+        behind: [{ f: "#30ffd860", d: oval(6.5, -0.4, 7.4, 4.8) }, { f: "#40ffe07a", d: oval(6.5, -0.4, 6.2, 3.6) }],
+        top: [{ f: "#ffc81e", s: "#6a4604", w: 0.4, d: "M1.7 2.2V-1.4Q1.7 -3 3.3 -3H9.7Q11.3 -3 11.3 -1.4V2.2Z" }, { f: "#fff0a0", d: "M2.6 -0.7V-1.3Q2.6 -2.2 3.5 -2.2H9.5Q10.4 -2.2 10.4 -1.3V-0.7Z" },
+            { f: "#fbf8ee", d: "M1.9 -0.1H11.1V1.9H1.9Z" }, { f: "#1a1816", d: [0, 1, 2, 3].map(k => `M${r2(1.9 + k * 2.3)} -0.1H${r2(3.05 + k * 2.3)}V0.9H${r2(1.9 + k * 2.3)}ZM${r2(3.05 + k * 2.3)} 0.9H${r2(4.2 + k * 2.3)}V1.9H${r2(3.05 + k * 2.3)}Z`).join("") },
+            { f: "#3a3632", s: "#141210", w: 0.25, d: "M0.9 2.1H12.1V3.3H0.9Z" }] }),
+    // a great double axe slung over the back, laid stiff: one wide golden blade each side of the shaft, waisted at the
+    // socket and flaring to horned corners, a pale ground edge; a bound wooden shaft down the flank, a strap round the
+    // chest (b8-axe/w6 for the waisted blade, its concave flanks and the drawn out corners)
+    "brazilian-espresso": () => { const T = "M8 2M22 5", A = 0.47, B = 0.88; // the axe laid stiff, leaning back: along its shaft (A, B)
+        const at = (x, y) => `${r2(13.4 + x * B + y * A)} ${r2(-1 - x * A + y * B)}`, P = (...q) => q.map(([c, ...n]) => c + [0, 2].filter(i => i < n.length).map(i => at(n[i], n[i + 1])).join(" ")).join("") + T;
+        const blade = m => P(["M", 0.4 * m, -1.5], ["Q", 3 * m, -1.7, 4.4 * m, -4.6], ["Q", 7 * m, 0, 4.4 * m, 4.6], ["Q", 3 * m, 1.7, 0.4 * m, 1.5]).replace(T, "Z" + T);
+        const edge = m => P(["M", 4.4 * m, -4.4], ["Q", 6.8 * m, 0, 4.4 * m, 4.4]);
+        return { name: "Golden Snacks", tags: ["common"], stripes: false,
+        body: [
+            { s: "#2e1a0c", w: 1.5, d: P(["M", 0, -3], ["L", 0, 11.2]) }, { s: "#8a5a34", w: 0.9, d: P(["M", 0, -3], ["L", 0, 11.2]) }, { s: "#e8c890", w: 0.3, d: P(["M", -0.5, 5], ["L", 0.5, 5.5], ["M", -0.5, 6.2], ["L", 0.5, 6.7], ["M", -0.5, 7.4], ["L", 0.5, 7.9]) },
+            { f: "#f0b422", s: "#6a4204", w: 0.4, d: blade(1) }, { f: "#d8941a", s: "#6a4204", w: 0.4, d: blade(-1) }, { s: "#fff0b4", w: 0.7, d: edge(1) + edge(-1) },
+            { f: "#b87a14", s: "#5a3804", w: 0.3, d: P(["M", -1, -2.4], ["L", 1, -2.4], ["L", 1, 2.4], ["L", -1, 2.4]).replace(T, "Z" + T) }, { f: "#f0b422", s: "#6a4204", w: 0.3, d: P(["M", -0.8, -2.4], ["L", 0, -4.6], ["L", 0.8, -2.4]).replace(T, "Z" + T) }, { s: "#4a2e18", w: 0.9, uv: true, d: "M14.6 1Q11 3 7 9.8" }] }; },
+    // a miner's hard helmet over the ears, a ridge from front to back and a short brim, a big round lamp at its brow, lit,
+    // its cable over the crown and down behind the ear (b8-minerhelmet/w6 for the large lamp in a dark rim standing off the
+    // front, the ribbed crown, the brim turned out all round and the cable)
+    "guatemalan-espresso": () => ({ name: "Deep Rock Galactose", tags: ["common"], stripes: false,
+        behind: [{ s: "#26262b", w: 0.7, d: "M9.6 -2Q13.6 0 12.6 5.4Q12 8 10 9.4" }],
+        top: [{ f: "#c8582a", s: "#3e1608", w: 0.4, d: "M1.4 3.4C1.2 -5 11.8 -5 11.6 3.4Z" }, { f: "#9a3e1a", d: "M8.4 -2.4C10.6 -1.2 11.6 1 11.6 3.4H9.4C9.6 1 9.4 -1 8.4 -2.4Z" },
+            { s: "#ee8a56", w: 0.6, d: "M2.6 1.2Q3 -1.4 4.6 -2.2" }, { s: "#7a2e12", w: 0.4, d: "M7.6 -2.8Q9 -0.4 9 3" },
+            { f: "#a84620", s: "#3e1608", w: 0.35, d: "M0.6 3.1Q6.5 1.9 12.4 3.1L12.8 4.4Q6.5 3 0.2 4.4Z" },
+            { s: "#26262b", w: 0.6, d: "M6.6 -1.6Q8.4 -3.6 10 -2" },
+            { f: "#38fff0b0", d: oval(5.2, -0.2, 3.7, 3.5) }, { f: "#4a4e56", s: "#1a1c20", w: 0.35, d: oval(5.2, -0.2, 2.5, 2.4) }, { f: "#fff2b4", s: "#c8a030", w: 0.3, d: oval(5.2, -0.2, 1.7, 1.6) }, { f: "#ffffff", d: oval(4.7, -0.7, 0.7, 0.6) }] }),
+    "peruvian-espresso": () => ({ name: "Furball Guys", tags: ["common"], stripes: false,
+        // a one-piece jellybean suit, plump over the back, smooth and round, one light along the top, the face in its round opening; a
+        // small crown set between the ears (from the known form: a bean's smooth outline, no face or sign on it)
+        body: [{ f: "#f0609c", s: "#8a2450", w: 0.35, uv: true, d: "M-0.5 -0.4Q3 -2.2 10 -2.4Q18 -2.2 21 -0.2V11H-0.5Z" },
+            { s: "#ffa0c4", w: 0.7, uv: true, d: "M5 -0.9Q10 -1.7 15.4 -0.9" }],
+        leg: [{ up: true, uv: true, f: "#f0609c", d: "M-3 -4H24V11H-3Z" }, { f: "#f0609c", d: "M-3 -5.5H8V5.5H-3Z" }, { s: "#8a2450", w: 0.35, d: "M7.9 -4.4V4.4" }],
+        behind: [{ f: "#8a2450", d: HOOD + "L6.5 9Z" }],
+        top: [{ f: "#f0609c", d: HOOD + HOODRIM + "Z" }, { s: "#ffa0c4", w: 0.5, d: "M8.6 2.6Q11 4 11.6 7" }, { s: "#8a2450", w: 0.35, d: "M9.4 13.4" + HOODRIM }, { f: "#f0609c", d: "M1.6 10.2Q6.5 13.2 11.4 10.2L11.8 12.6Q6.5 15.6 1.2 12.6Z" },
+            { f: "#ffcc2a", s: "#7a5204", w: 0.35, d: "M4.2 2.2L3.6 -2.2L5.4 -0.6L6.6 -3L7.8 -0.6L9.6 -2.2L9 2.2Z" }, { s: "#fff0a8", w: 0.4, d: "M4.7 1.2H8.6" }] })
 };
 for (const id in recast) {
     const r = recast[id]();
