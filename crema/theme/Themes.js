@@ -613,19 +613,19 @@ const worlds = {
         outline: "fan", button: "fan", slider: "gauge", switch: "valve", pip: "porthole" },
     // group four, five games (plans/themes-g4-design.md)
     // a slip on a steel rail, a conveyor belt, a burner, a plate
-    lineon: { round: 0, border: 1, solid: true, display: "Barlow Condensed", ui: "Barlow Semi Condensed", weight: 700,
+    lineon: { glyphs: "galley", round: 0, border: 1, solid: true, display: "Barlow Condensed", ui: "Barlow Semi Condensed", weight: 700,
         outline: "ticket", button: "ticket", slider: "belt", switch: "hob", pip: "dish" },
     // knobs in four colours, a ball that grows
-    rollroast: { round: 1.4, border: 1, solid: true, display: "Comfortaa", ui: "Nunito", figures: "ui", weight: 700,
+    rollroast: { glyphs: "scraps", round: 1.4, border: 1, solid: true, display: "Comfortaa", ui: "Nunito", figures: "ui", weight: 700,
         outline: "knobs", button: "knobs", slider: "clump", switch: "ball", pip: "lump" },
     // crystals out of two corners, a rope, a strawberry
-    summit: { round: 0, border: 1, solid: true, display: "Antonio", ui: "Lexend Deca", figures: "ui", caps: true, track: 2, weight: 700,
+    summit: { glyphs: "icefall", round: 0, border: 1, solid: true, display: "Antonio", ui: "Lexend Deca", figures: "ui", caps: true, track: 2, weight: 700,
         outline: "shards", button: "shards", slider: "climb", switch: "crystal", pip: "berry" },
     // a roof, crossed legs, a trail on a map
-    lookout: { round: 0, border: 1, solid: true, display: "League Gothic", ui: "IBM Plex Sans", figures: "ui", caps: true, track: 1,
+    lookout: { glyphs: "ranger", round: 0, border: 1, solid: true, display: "League Gothic", ui: "IBM Plex Sans", figures: "ui", caps: true, track: 1,
         outline: "cabin", button: "cabin", slider: "trail", switch: "beacon", pip: "tower" },
     // thin iron and a lantern, a flame that grows
-    gaslamp: { round: 0, border: 1, solid: true, display: "Junicode", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, weight: 600,
+    gaslamp: { glyphs: "nightwatch", round: 0, border: 1, solid: true, display: "Junicode", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, weight: 600,
         outline: "ironwork", button: "ironwork", slider: "wick", switch: "lantern", pip: "cobble" }
 };
 // ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
@@ -702,7 +702,12 @@ const props = {
     sumie: { emblem: "prop_inkbrush", tool: "prop_foldfan", battery: "prop_gourd", money: ["petal", "petals", "prop_petalfive"], counter: "prop_hangscroll", tray: "prop_inkstone", rail: "scroll" },
     impossible: { emblem: "prop_onionspire", tool: "prop_handcrank", battery: "prop_glasslamp", money: ["tile", "tiles", "prop_isocube"], counter: "prop_oddgate", tray: "prop_twindrawer", rail: "card" },
     gardenhonk: { emblem: "prop_rosecan", tool: "prop_trowel", battery: "prop_teaflask", money: ["carrot", "carrots", "prop_pulledcarrot"], counter: "prop_lawnsign", tray: "prop_picnicbasket", rail: "plank" },
-    rapture: { emblem: "prop_sealight", tool: "prop_handtorch", battery: "prop_glasscell", money: ["token", "tokens", "prop_shelltoken"], counter: "prop_domeradio", tray: "prop_bathysphere", rail: "arch" }
+    rapture: { emblem: "prop_sealight", tool: "prop_handtorch", battery: "prop_glasscell", money: ["token", "tokens", "prop_shelltoken"], counter: "prop_domeradio", tray: "prop_bathysphere", rail: "arch" },
+    lineon: { emblem: "prop_stockpot", tool: "prop_cleaver", battery: "prop_extinguisher", money: ["onion", "onions", "prop_onionbulb"], counter: "prop_orderslip", tray: "prop_fryingpan", rail: "tag" },
+    rollroast: { emblem: "prop_stickyball", tool: "prop_pencilstub", battery: "prop_sweetjar", money: ["marble", "marbles", "prop_glassmarble"], counter: "prop_toyhouse", tray: "prop_toychest", rail: "cartridge" },
+    summit: { emblem: "prop_iceaxe", tool: "prop_carabiner", battery: "prop_snowflask", money: ["berry", "berries", "prop_wildberry"], counter: "prop_peakflag", tray: "prop_basecamp", rail: "card" },
+    lookout: { emblem: "prop_watchcabin", tool: "prop_fieldradio", battery: "prop_fieldcanteen", money: ["cone", "cones", "prop_fircone"], counter: "prop_trailpost", tray: "prop_rucksack", rail: "plank" },
+    gaslamp: { emblem: "prop_streetlamp", tool: "prop_handbell", battery: "prop_lampoil", money: ["match", "matches", "prop_litmatch"], counter: "prop_innsign", tray: "prop_doctorbag", rail: "arch" }
 };
 // ---- words: each world's own idiom where the café had its own (the lock's door sign, the day and night hours, the
 // power menu, Keep awake), never a franchise's catchphrase or a character's name. Theme.word(key, plain) reads them; a
@@ -781,7 +786,12 @@ const words = {
     sumie: vocab("Brush", "Rests", "The sun", "is up", "Morning paper from", "Night ink from", "Roll up the scroll", "Keep the ink wet", "brush", ["cover the stone", "sit under the branch", "leave the table", "a new sheet", "other painter", "wash the brush"]),
     impossible: vocab("Path", "Folded", "The path", "joins", "Pale stone from", "Violet hour from", "Leave the tower", "Keep it turning", "stairs", ["fold the path", "rest on the steps", "step off", "turn it again", "other traveller", "let the tower sink"]),
     gardenhonk: vocab("Garden", "Closed", "The gate", "is open", "Gardening from", "Bedtime from", "Leave the garden", "Stay on the lawn", "grass", ["shut the gate", "tuck the beak in", "waddle off", "start over", "other garden", "lock up the garden"]),
-    rapture: vocab("Airlock", "Sealed", "Pressure", "is good", "Lamps up from", "Deep water from", "Leave the city", "Pumps on", "water_drop", ["seal the airlock", "drift a while", "surface", "restart the pumps", "other quarters", "shut the city down"])
+    rapture: vocab("Airlock", "Sealed", "Pressure", "is good", "Lamps up from", "Deep water from", "Leave the city", "Pumps on", "water_drop", ["seal the airlock", "drift a while", "surface", "restart the pumps", "other quarters", "shut the city down"]),
+    lineon: vocab("Kitchen", "Closed", "Orders", "up", "Lunch rush from", "Late shift from", "Hang up the apron", "Keep the hob on", "local_fire_department", ["bar the pantry", "sit on the flour", "leave the pass", "fire it again", "other cook", "kill the gas"]),
+    rollroast: vocab("The ball", "Rests", "Rolling", "again", "Bright rug from", "Night sky from", "Let it roll away", "Keep it rolling", "sports_baseball", ["park the ball", "nap on the pile", "roll off", "start small again", "other roller", "send it to the stars"]),
+    summit: vocab("Camp", "Asleep", "One more", "ledge", "Snow light from", "Aurora from", "Climb down", "Hold on", "landscape", ["zip the tent", "rest on the ledge", "climb down", "try the jump again", "other climber", "bury the fire"]),
+    lookout: vocab("Radio", "Silent", "The tower", "is manned", "Golden hour from", "After dusk from", "Leave the tower", "Keep watch", "visibility", ["lock the hatch", "doze in the chair", "hike out", "call in again", "other lookout", "close for the season"]),
+    gaslamp: vocab("The bell", "Is still", "The lamp", "is lit", "Grey morning from", "Lamps lit from", "Go back indoors", "Sit up tonight", "local_fire_department", ["bolt the door", "rest by the lamp", "slip away", "wake again", "other hunter", "put out the lamps"])
 };
 // each world's sound family (assets/sounds/<family>/, made by dev/make-sounds.py); none plays the house's own
 const soundFamilies = {
@@ -800,6 +810,8 @@ const soundFamilies = {
     // group three: wet slaps and drops; a plucked silk string and a wood block; soft bells climbing; a gate, a bicycle
     // horn far off; a ship's bell under water
     slosh: ["inkturf"], koto: ["sumie"], isle: ["impossible"], yard: ["gardenhonk"], abyss: ["rapture"],
+    // group four: pans and a pass bell; wooden toys tumbling; ice ringing; a radio among the trees; iron and a far church bell
+    pans: ["lineon"], toybox: ["rollroast"], glacier: ["summit"], ridge: ["lookout"], cobble: ["gaslamp"],
     toy: ["donutyellow", "orangecouch", "papercompany", "dreamhouse", "pride", "balloonhouse", "littlechef", "yeschef", "cupsaucer", "dalgona"]
 };
 // the sounds a family has its own take on; the rest stay the house's everywhere
@@ -826,7 +838,8 @@ const away = {
     templecrumb: "OUT ON A DIG", biggerboat: "GONE ASHORE", marmalade: "ON THE NEXT TRAIN", pastrybox: "OUT ON AN ERRAND", checkpoint: "OFF SHIFT",
     erdgold: "RIDING THE PLAINS",
     underworld: "ACROSS THE RIVER", vaultbrew: "OUT IN THE DUST", powersuit: "DEEPER DOWN", determination: "SOMEWHERE ELSE",
-    inkturf: "WHILE IT DRIES", sumie: "UNTIL THE INK DRIES", impossible: "ROUND THE CORNER", gardenhonk: "OUT ON THE LAWN", rapture: "GONE TO THE SURFACE"
+    inkturf: "WHILE IT DRIES", sumie: "UNTIL THE INK DRIES", impossible: "ROUND THE CORNER", gardenhonk: "OUT ON THE LAWN", rapture: "GONE TO THE SURFACE",
+    lineon: "OUT FOR ONIONS", rollroast: "ROLLED OFF", summit: "ABOVE THE CLOUDS", lookout: "OUT ON THE TRAIL", gaslamp: "OUT IN THE FOG"
 };
 // what every world says where it has no idiom of its own: plain words, never the café's
 const worldPlain = {
