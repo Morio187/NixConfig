@@ -37,6 +37,8 @@ object HandOff {
     private val askWords = Regex("^(ask|frag|frage)(\\s+(the|den)\\s+barista)?\\s*[:,]?\\s+(.+)$", RegexOption.IGNORE_CASE)
     // the question in a search: what follows "ask", or a line that ends in a question mark; null for anything else
     internal fun question(q: String): String? { val t = q.trim(); return askWords.find(t)?.groupValues?.get(4) ?: t.takeIf { it.length > 3 && it.endsWith("?") } }
+    // a line that is, or starts to be, one of the two commands
+    internal fun isCommand(t: String) = Regex("^(ask|frag|frage|translate|übersetzen?|uebersetzen?)\\b.*", RegexOption.IGNORE_CASE).matches(t.trim())
     private fun send(text: String) = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
     fun hasClaude(ctx: Context) = ctx.packageManager.resolveActivity(send("").setPackage(claude), 0) != null
     fun ask(ctx: Context, text: String) = tryOpen(ctx) {
@@ -74,11 +76,14 @@ object HandOff {
 // whether the clipboard has text to paste, while `on` (the search field has the focus): Android tells only the app in front
 @Composable
 fun canPaste(on: Boolean): Boolean {
-    val cm = LocalContext.current.getSystemService(ClipboardManager::class.java)
+    // the app's, not the Activity's: adding and even removing a listener hands the system a reference to this manager, and it
+    // kept every closed home until the system next cleaned up (heap dump, 2026-12-30)
+    val cm = LocalContext.current.applicationContext.getSystemService(ClipboardManager::class.java)
     var can by remember { mutableStateOf(false) }
     DisposableEffect(on) {
+        if (!on) return@DisposableEffect onDispose {}
         val look = ClipboardManager.OnPrimaryClipChangedListener { can = HandOff.pastes(cm.primaryClipDescription) }
-        if (on) { look.onPrimaryClipChanged(); cm.addPrimaryClipChangedListener(look) }
+        look.onPrimaryClipChanged(); cm.addPrimaryClipChangedListener(look)
         onDispose { cm.removePrimaryClipChangedListener(look) }
     }
     return on && can

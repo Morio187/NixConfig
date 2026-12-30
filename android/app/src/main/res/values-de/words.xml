@@ -343,6 +343,9 @@
     <string name="w_search_translate">„%1$s“ übersetzen</string>
     <string name="w_search_paste">Einfügen</string>
     <string name="w_dictate">Diktieren</string>
+    <string name="w_websuggest">Web-Vorschläge</string>
+    <string name="w_websuggest_sub">Was du in die Suche tippst, geht an DuckDuckGo; Kontakte und Rechnungen nicht</string>
+    <string name="w_websuggest_sub_names">Was du in die Suche tippst, geht an DuckDuckGo, auch Namen: crema sieht deine Kontakte nicht</string>
     <string name="w_mensa">Mensa-Speiseplan</string>
     <string name="w_mensa_sub">Griebnitzsee, auf der Seite links vom Start; von openmensa.org, einmal am Tag</string>
     <string name="w_mensa_reading">Speiseplan wird gelesen…</string>
