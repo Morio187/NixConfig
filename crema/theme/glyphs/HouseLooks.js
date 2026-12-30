@@ -5,7 +5,8 @@
 // fine coffee, "round": Second breakfast, "piping": Little chef, "grain": Spice harvest, "tuft": Pride rock, "bean": Orange
 // couch, "staple": Paper company, "patch": Valley farm, "heart": Dream house, "jasmine": Uncle's tea shop, "pass": Yes, chef, "saucer": Cup and saucer, "candy": Dalgona game, "gazebo": Small-town
 // refill, "calling": Phantom roast, "hull": Ship's cat, "bins": Macrodata refill, "hearth": Twenty-two minutes, "lumen": Hollow roast, "carved": Temple of crumb, "barrel": Bigger boat, "luggage": Marmalade platform,
-// "ribbon": Pastry box pink, "stamp": Border stamp, "gilt": Golden tree). Their marks are the house's, unchanged (House.js, and the shared skeletons it draws in its pen:
+// "ribbon": Pastry box pink, "stamp": Border stamp, "gilt": Golden tree, "marble": Underworld espresso, "shelter": Vault brew,
+// "visor": Orange power suit). Their marks are the house's, unchanged (House.js, and the shared skeletons it draws in its pen:
 // Glyphs.houseMark); their props are their own, drawn here in the house pen and by its rule (House.rule: a 24 px grid,
 // strokes centred in 3..21, outer corners 2 px and inner 1 px, round caps and joins, an outline with at most one solid
 // accent, the stroke 1.5 real px and the `s` variant at 18 px and under). HouseGlyph draws them.
@@ -727,10 +728,76 @@ var gilt = {
         fill: "M10.5 10.5h3v3.8h-3Z" }
 };
 
+// Underworld espresso: marble halls under the ground, a river to cross and the fare for it
+var marble = {
+    // the launcher: an old bronze helmet in profile, a cheek guard and the slit for the eye; the crest over it solid
+    prop_crest: { d: "M7.5 20.5V12.5a5.2 5.2 0 0 1 10.4 0V14H14l2.5 2.5l-1 4ZM14 14v-1.8h3.8",
+        fill: "M4.6 14C3.8 7.4 7.8 3.2 12.6 3.2c3.6 0 6.2 1.8 7.2 4.7c-1.9-1.6-4.3-2.4-7-2.4C9.2 5.5 6.4 8.8 6.4 14Z" },
+    // the tool: a spear with two prongs; the binding under them solid
+    prop_bident: { d: "M12 11v10M8 3.5V7a4 4 0 0 0 8 0V3.5M10 17h4",
+        fill: "M10.6 11.6h2.8v2.8h-2.8Z" },
+    // the battery: an amphora, two handles from its neck to its shoulders, filling; the lip solid
+    prop_amphora: { d: "M9.5 5.5V8C7 9.5 6.5 11.5 6.5 13c0 3.5 2.5 5.5 4 7.5h3c1.5-2 4-4 4-7.5c0-1.5-.5-3.5-3-5V5.5ZM9.5 6.5H7C4.8 6.5 4.6 9 6.7 11.2M14.5 6.5H17c2.2 0 2.4 2.5.3 4.7",
+        fill: "M8.8 3.5h6.4v2H8.8Z", level: "M9.5 5.5V8C7 9.5 6.5 11.5 6.5 13c0 3.5 2.5 5.5 4 7.5h3c1.5-2 4-4 4-7.5c0-1.5-.5-3.5-3-5V5.5Z" },
+    // the money: the ferryman's fare, a coin struck with a boat; its sail solid
+    prop_obol: { d: "M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0ZM7.5 13.5h9l-1.8 2.8H9.3ZM11.5 13.5V7.5",
+        fill: "M12.5 7.8l3.3 4.4h-3.3Z" },
+    // the counter: a lyre, two curved arms, the bar across and three strings; the bridge solid
+    prop_lyre: { d: "M9 20.5h6M9.5 20.5c-4-2-5.4-6-4.8-9.5c.3-2 1.6-3.2 1.3-6.5M14.5 20.5c4-2 5.4-6 4.8-9.5c-.3-2-1.6-3.2-1.3-6.5M5.8 8h12.4M10 8v8.5M12 8v8.5M14 8v8.5",
+        fill: "M8.6 16.5h6.8v1.8H8.6Z" },
+    // the tray: the ferry, a long hull turned up at both ends, a lantern hung at its bow; the lantern solid
+    prop_ferry: { d: "M3.5 13.5c1 4.5 3.5 6 5.5 6h6c2 0 4.5-1.5 5.5-6c-2 1.4-4 1.8-6 1.8H9.5c-2 0-4-.4-6-1.8ZM17.5 14.5V4.5h-4V7",
+        fill: "M12.2 7h2.6v3.6h-2.6Z" }
+};
+
+// Vault brew: a shelter under a hill, its tools, its tins and what passes for money outside
+var shelter = {
+    // the launcher: the round warning sign on a shelter's door, three blades and a hub, solid
+    prop_shelter: { d: "M20.5 12a8.5 8.5 0 1 1-17 0a8.5 8.5 0 1 1 17 0Z",
+        fill: "M9.1 12L5.8 12A6.2 6.2 0 0 1 8.9 6.63L10.55 9.49A2.9 2.9 0 0 0 9.1 12ZM13.45 9.49L15.1 6.63A6.2 6.2 0 0 1 18.2 12L14.9 12A2.9 2.9 0 0 0 13.45 9.49ZM13.45 14.51L15.1 17.37A6.2 6.2 0 0 1 8.9 17.37L10.55 14.51A2.9 2.9 0 0 0 13.45 14.51ZM13.5 12a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0Z" },
+    // the tool: a spanner, its jaw open at the top; the hole in its handle solid
+    prop_spanner: { d: "M9.5 3.8v3.7L12 9l2.5-1.5V3.8a4.8 4.8 0 0 1-.5 8.3v6.7a2 2 0 0 1-4 0v-6.7a4.8 4.8 0 0 1-.5-8.3Z",
+        fill: "M13 18.5a1 1 0 1 1-2 0a1 1 0 1 1 2 0Z" },
+    // the battery: a power cell, two bands round it, filling; the contact on top solid
+    prop_powercell: { d: "M7 7h10v13.5H7ZM7 10h10M7 17.5h10",
+        fill: "M9.5 4h5v3h-5Z", level: "M7 7h10v13.5H7Z" },
+    // the money: a bottle cap from above, its crimped edge in fourteen folds; the middle solid
+    prop_crimpcap: { d: "M12 3.4Q13.56 5.18 15.73 4.25Q16.36 6.53 18.72 6.64Q18.31 8.96 20.38 10.09Q19 12 20.38 13.91Q18.31 15.04 18.72 17.36Q16.36 17.47 15.73 19.75Q13.56 18.82 12 20.6Q10.44 18.82 8.27 19.75Q7.64 17.47 5.28 17.36Q5.69 15.04 3.62 13.91Q5 12 3.62 10.09Q5.69 8.96 5.28 6.64Q7.64 6.53 8.27 4.25Q10.44 5.18 12 3.4ZM17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0Z",
+        fill: "M13.6 12a1.6 1.6 0 1 1-3.2 0a1.6 1.6 0 1 1 3.2 0Z" },
+    // the counter: a wireless, its aerial out, the speaker and the scale; the knob solid
+    prop_wireless: { d: "M5.5 9h13a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM7 9l8.5-5.5M11.6 14.5a2.6 2.6 0 1 1-5.2 0a2.6 2.6 0 1 1 5.2 0ZM14 12h4",
+        fill: "M17.4 16.3a1.4 1.4 0 1 1-2.8 0a1.4 1.4 0 1 1 2.8 0Z" },
+    // the tray: a workman's lunch tin, a domed lid and a handle; the latch solid
+    prop_lunchtin: { d: "M4 12.5a8 6 0 0 1 16 0v7H4ZM4 12.5h6M14 12.5h6M9.5 6.6V4.5h5v2.1",
+        fill: "M10.5 11h3v3.6h-3Z" }
+};
+
+// Orange power suit: a lone diver's gear in a glowing cavern, its tanks, a grapple and a map that fills in
+var visor = {
+    // the launcher: a round diving helmet on its collar, a bolt at each side; the wide window solid
+    prop_divehelm: { d: "M5.5 16V11a6.5 6.5 0 0 1 13 0v5M4.5 16h15l-1.5 4.5H6ZM5.5 11.5H3.5M18.5 11.5h2",
+        fill: "M8 9.2h8a1 1 0 0 1 1 1V12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-1.8a1 1 0 0 1 1-1Z" },
+    // the tool: a grapple, three claws on its line; the hub solid
+    prop_grapple: { d: "M12 13.5V21M10.2 11.5C6.5 11 5 8 5.5 4M13.8 11.5c3.7-.5 5.2-3.5 4.7-7.5M12 10V3.5",
+        fill: "M10.2 10h3.6v3.5h-3.6Z" },
+    // the battery: a round-ended air tank held at both sides, filling; the valve solid
+    prop_airtank: { d: "M10 6.5h4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3ZM7 13.5H4M17 13.5h3",
+        fill: "M10.5 3.5h3v3h-3Z", level: "M10 6.5h4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3Z" },
+    // the money: a spore of the cavern's glowing plants, six threads round it; its heart solid
+    prop_spore: { d: "M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0ZM12 6.6L12 4M16.68 9.3L18.93 8M16.68 14.7L18.93 16M12 17.4L12 20M7.32 14.7L5.07 16M7.32 9.3L5.07 8",
+        fill: "M13.6 12a1.6 1.6 0 1 1-3.2 0a1.6 1.6 0 1 1 3.2 0Z" },
+    // the counter: a map screen on its stand, a way drawn through the rooms; the room it stands in solid
+    prop_mapscreen: { d: "M4.5 4.5h15v10h-15ZM12 14.5v3.5M8 20.5L12 18l4 2.5M7.5 7.5v3.5H11V7.5h2.5",
+        fill: "M13.5 7.5h3.5V11h-3.5Z" },
+    // the tray: a supply crate, its lid's slant and two bands; the lock solid
+    prop_crate: { d: "M4 8.5h16v11H4ZM4 8.5l3-4h10l3 4M8 8.5v11M16 8.5v11",
+        fill: "M10.5 12h3v3.6h-3Z" }
+};
+
 for (var g in gauges)
     sprinkle[g] = lattice[g] = round[g] = piping[g] = grain[g] = tuft[g] = bean[g] = staple[g] = patch[g] = heart[g] = jasmine[g] = pass[g] =
         saucer[g] = candy[g] = gazebo[g] = calling[g] = hull[g] = bins[g] = hearth[g] = lumen[g] =
-        carved[g] = barrel[g] = luggage[g] = ribbon[g] = stamp[g] = gilt[g] = gauges[g];
+        carved[g] = barrel[g] = luggage[g] = ribbon[g] = stamp[g] = gilt[g] = marble[g] = shelter[g] = visor[g] = gauges[g];
 var sets = { sprinkle: { rule: rule, drawings: sprinkle }, lattice: { rule: rule, drawings: lattice },
     round: { rule: rule, drawings: round }, piping: { rule: rule, drawings: piping },
     grain: { rule: rule, drawings: grain }, tuft: { rule: rule, drawings: tuft },
@@ -743,4 +810,5 @@ var sets = { sprinkle: { rule: rule, drawings: sprinkle }, lattice: { rule: rule
     hearth: { rule: rule, drawings: hearth }, lumen: { rule: rule, drawings: lumen },
     carved: { rule: rule, drawings: carved }, barrel: { rule: rule, drawings: barrel }, luggage: { rule: rule, drawings: luggage },
     ribbon: { rule: rule, drawings: ribbon }, stamp: { rule: rule, drawings: stamp },
-    gilt: { rule: rule, drawings: gilt } };
+    gilt: { rule: rule, drawings: gilt }, marble: { rule: rule, drawings: marble },
+    shelter: { rule: rule, drawings: shelter }, visor: { rule: rule, drawings: visor } };

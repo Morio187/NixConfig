@@ -569,21 +569,21 @@ const worlds = {
     // a document: a dog-ear and a staple, a booth shutter, two rubber stamps, a queue of booth windows
     checkpoint: { glyphs: "stamp", round: 0, border: 1, solid: true, display: "League Gothic", ui: "Courier Prime", caps: true, track: 1,
         outline: "dossier", button: "dossier", slider: "shutter", switch: "stamps", pip: "window" },
-    // group two, five games (plans/themes-g2-design.md); their glyphs, props, words and sounds come after the grey verdict
+    // group two, five games (plans/themes-g2-design.md)
     // a gothic window's point over every panel, a branch in leaf, a bud that opens, a sprout
     erdgold: { glyphs: "gilt", round: 0, border: 1, solid: true, display: "Cormorant Unicase", ui: "EB Garamond", track: 1, weight: 600, text: 1.08,
         outline: "ogee", button: "ogee", slider: "bough", switch: "bud", pip: "leaf" },
     // pillars, a red river with its ferry, a coin that turns its face, a pomegranate
-    underworld: { round: 0, border: 2, solid: true, display: "Cormorant SC", ui: "Spectral", track: 2, weight: 700,
+    underworld: { glyphs: "marble", round: 0, border: 2, solid: true, display: "Cormorant SC", ui: "Spectral", track: 2, weight: 700,
         outline: "pillars", button: "pillars", slider: "river", switch: "coin", pip: "seeds" },
     // gear teeth, a needle on a scale, a cog door that rolls aside, bottle caps
-    vaultbrew: { round: 0, border: 2, solid: true, display: "Jost*", ui: "IBM Plex Mono", track: 1, weight: 700,
+    vaultbrew: { glyphs: "shelter", round: 0, border: 2, solid: true, display: "Jost*", ui: "IBM Plex Mono", track: 1, weight: 700,
         outline: "cog", button: "cog", slider: "dial", switch: "vault", pip: "cap" },
     // round shoulders, a row of tanks, a blast door, a map's rooms
-    powersuit: { round: 0.5, border: 2, solid: true, display: "Orbitron", ui: "Barlow Semi Condensed", track: 1, weight: 700,
+    powersuit: { glyphs: "visor", round: 0.5, border: 2, solid: true, display: "Orbitron", ui: "Barlow Semi Condensed", track: 1, weight: 700,
         outline: "pauldron", button: "pauldron", slider: "tanks", switch: "door", pip: "rooms" },
     // a text box in square steps, bars to stop on, a heart that chooses
-    determination: { round: 0, border: 3, solid: true, display: "Departure Mono", ui: "Departure Mono", trim: "double",
+    determination: { glyphs: "mercy", round: 0, border: 3, solid: true, display: "Departure Mono", ui: "Departure Mono", trim: "double",
         outline: "pixel", button: "pixel", slider: "strike", switch: "choice", pip: "heart" }
 };
 // ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
@@ -651,7 +651,11 @@ const props = {
     marmalade: { emblem: "prop_jar", tool: "prop_tag", battery: "prop_case", money: ["orange", "oranges", "prop_orange"], counter: "prop_stationclock", tray: "prop_hat", rail: "tag" },
     pastrybox: { emblem: "prop_boxes", tool: "prop_deskbell", battery: "prop_cablecar", money: ["pastry", "pastries", "prop_choux"], counter: "prop_roomkey", tray: "prop_pillbox", rail: "arch" },
     checkpoint: { emblem: "prop_stamp", tool: "prop_passport", battery: "prop_inkpot", money: ["credit", "credits", "prop_credit"], counter: "prop_booth", tray: "prop_drawer", rail: "card" },
-    erdgold: { emblem: "prop_goldtree", tool: "prop_longsword", battery: "prop_flask", money: ["sliver", "slivers", "prop_goldshard"], counter: "prop_waystone", tray: "prop_chest", rail: "arch" }
+    erdgold: { emblem: "prop_goldtree", tool: "prop_longsword", battery: "prop_flask", money: ["sliver", "slivers", "prop_goldshard"], counter: "prop_waystone", tray: "prop_chest", rail: "arch" },
+    underworld: { emblem: "prop_crest", tool: "prop_bident", battery: "prop_amphora", money: ["obol", "obols", "prop_obol"], counter: "prop_lyre", tray: "prop_ferry", rail: "scroll" },
+    vaultbrew: { emblem: "prop_shelter", tool: "prop_spanner", battery: "prop_powercell", money: ["bottle cap", "bottle caps", "prop_crimpcap"], counter: "prop_wireless", tray: "prop_lunchtin", rail: "plank" },
+    powersuit: { emblem: "prop_divehelm", tool: "prop_grapple", battery: "prop_airtank", money: ["spore", "spores", "prop_spore"], counter: "prop_mapscreen", tray: "prop_crate", rail: "card" },
+    determination: { emblem: "prop_spark", tool: "prop_twig", battery: "prop_heartcell", money: ["button", "buttons", "prop_button"], counter: "prop_signpost", tray: "prop_carton", rail: "card" }
 };
 // ---- words: each world's own idiom where the café had its own (the lock's door sign, the day and night hours, the
 // power menu, Keep awake), never a franchise's catchphrase or a character's name. Theme.word(key, plain) reads them; a
@@ -721,7 +725,11 @@ const words = {
     marmalade: vocab("Case", "Shut", "Welcome", "home", "Daytime from", "Bedtime from", "Leave the station", "Stay up late", "nightlight", ["lock the case", "nap on the train", "step off", "next train", "other platform", "last stop"]),
     pastrybox: vocab("Desk", "Closed", "Welcome,", "guest", "Day service from", "Night service from", "Check out", "Room service", "room_service", ["do not disturb", "turn down", "check out", "check in again", "other hotel", "close the hotel"]),
     checkpoint: vocab("Booth", "Closed", "Papers", "in order", "Day shift from", "Night shift from", "End the shift", "Stay on duty", "badge", ["shutter down", "break", "clock out", "next in line", "other booth", "close the border"]),
-    erdgold: vocab("Tree", "Resting", "Back under the", "tree", "Gold light from", "Dusk from", "Leave the plains", "Keep the glow", "park", ["rest by the tree", "doze in the grass", "ride on", "rise again", "other road", "let the leaves fall"])
+    erdgold: vocab("Leaves", "Settle", "Back under the", "tree", "Gold light from", "Dusk from", "Leave the plains", "Keep the glow", "park", ["rest by the tree", "doze in the grass", "ride on", "rise again", "other road", "let the leaves fall"]),
+    underworld: vocab("River", "Crossed", "Back from", "below", "Torches up from", "Embers from", "Leave the halls", "Keep the fires fed", "local_fire_department", ["bar the gate", "doze by the river", "take the ferry", "try again", "other hall", "put the fires out"]),
+    vaultbrew: vocab("Door", "Sealed", "Welcome back,", "neighbour", "Lamps up from", "Lamps low from", "Leave the shelter", "Generator on", "bolt", ["seal the door", "bunk down", "go outside", "new fuse", "other shelter", "last one out"]),
+    powersuit: vocab("Hatch", "Closed", "Suit", "ready", "Glow up from", "Glow down from", "Leave the cavern", "Keep the tanks full", "bolt", ["close the hatch", "rest in the suit", "surface", "dive again", "other cavern", "power down"]),
+    determination: vocab("Taking a", "Breather", "Still", "here", "Lights on from", "Lights off from", "Walk away", "Stay awake", "favorite", ["close the door", "nap on the floor", "walk away", "try once more", "other room", "switch it off"])
 };
 // each world's sound family (assets/sounds/<family>/, made by dev/make-sounds.py); none plays the house's own
 const soundFamilies = {
@@ -734,8 +742,9 @@ const soundFamilies = {
     // the shaped looks, one family each (themes-next10.md): a stone grind, two low notes and a splash, a whistle and a latch,
     // a desk bell and a lid set down, a stamp's thud and a drawer
     stone: ["templecrumb"], deck: ["biggerboat"], platform: ["marmalade"], lobby: ["pastrybox"], booth: ["checkpoint"],
-    // group two: a low horn over a held chord, leaves in the wind
-    grove: ["erdgold"],
+    // group two: a low horn over a held fifth, leaves in the wind; a plucked lyre and a stone door; a relay, a hiss of air
+    // and a steel door; a sonar note in a wide cave; short square blips
+    grove: ["erdgold"], styx: ["underworld"], bunker: ["vaultbrew"], cavern: ["powersuit"], blips: ["determination"],
     toy: ["donutyellow", "orangecouch", "papercompany", "dreamhouse", "pride", "balloonhouse", "littlechef", "yeschef", "cupsaucer", "dalgona"]
 };
 // the sounds a family has its own take on; the rest stay the house's everywhere
@@ -760,7 +769,8 @@ const away = {
     refill: "OFF ON A ROAD TRIP", phantom: "WHILE YOU LIE LOW",
     shipscat: "IN HYPERSLEEP", macrodata: "WHILE YOU'RE OUTSIDE", twentytwo: "UNTIL THE NEXT LOOP", hollowroast: "WHILE YOU REST",
     templecrumb: "OUT ON A DIG", biggerboat: "GONE ASHORE", marmalade: "ON THE NEXT TRAIN", pastrybox: "OUT ON AN ERRAND", checkpoint: "OFF SHIFT",
-    erdgold: "RIDING THE PLAINS"
+    erdgold: "RIDING THE PLAINS",
+    underworld: "ACROSS THE RIVER", vaultbrew: "OUT IN THE DUST", powersuit: "DEEPER DOWN", determination: "SOMEWHERE ELSE"
 };
 // what every world says where it has no idiom of its own: plain words, never the café's
 const worldPlain = {

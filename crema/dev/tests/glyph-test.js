@@ -183,7 +183,7 @@ for (const [set, S] of Object.entries(PL.sets)) {
     for (const [id, p] of Object.entries(T.props)) {
         if (T.worldOf(id).glyphs !== set) continue;
         const slots = [...SLOTS.map(k => [k, p[k] ?? { cpu: "prop_chip", memory: "prop_ram", temp: "prop_flame", disk: "prop_drive" }[k]]), ["money", p.money[2]]];
-        for (const [k, g] of [...slots, ...p.pip.map(g => ["pip", g])]) a.ok(g && S.drawings[g], `${id}.${k}: ${g} not in ${set}`);
+        for (const [k, g] of [...slots, ...(p.pip ?? []).map(g => ["pip", g])]) a.ok(g && S.drawings[g], `${id}.${k}: ${g} not in ${set}`);
         const names = slots.map(s => s[1]), fills = names.map(g => S.drawings[g].fill);
         a.strictEqual(new Set(fills).size, names.length, `${id}: two slots share a drawing (${names.join(", ")})`);
     }

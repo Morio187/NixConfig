@@ -21,7 +21,7 @@
 // that draws it (rule.engine: "nib" or "circuit", WorldGlyph) and the pen's switches. A Material name such a set doesn't
 // draw itself it draws from the shared skeletons (Skeleton.js) in its own pen. The house family (HouseLooks.js, engine
 // "house", HouseGlyph) draws its own props, and the house's own marks for every Material name the house draws. The pixel
-// family (PixelLooks.js: Falling blocks, Blocks, Power pellet, Green rain) draws Pocket's marks and its own sprites; the
+// family (PixelLooks.js: Falling blocks, Blocks, Power pellet, Green rain, Determination drip) draws Pocket's marks and its own sprites; the
 // nib family (NibLooks.js: Potions, Wilds, Cursed rum, Woe) Great hall's marks and its Props.js props, inked by the nib;
 // the painted families (PaintLooks.js: the island looks, Island life, Island park, Reef, Wayfinder, and the tech looks,
 // Neon rain, Test chamber, Flux time, Trash planet, and the space looks, Hyperspace, Dark side, Space ranger, Towel
